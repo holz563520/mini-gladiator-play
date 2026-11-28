@@ -154,6 +154,7 @@ self.onmessage=function(e){var d=e.data;
   warLetzt=-1;   // G6c   // G6b   // G4a: Welt aus dem Spielstand, Erde und Stücke neu aus dem Seed
   if(ausS)for(var j=0;j<ausS.auftraege.length;j++)V.auf(ausS.auftraege[j]);rwNull();selbst=fremd=verloren=gesamt=0;schuld=0;laeuft=true;modus='takt';letzt=performance.now();neuesBild=true;
   self.postMessage({art:'bereit',helfer:helfer.length});plane(0)}
+ else if(d.art==='leute'){try{if(!self.AT3LEUTE)importScripts('stadtleute.js'+self.location.search);self.AT3LEUTE.anfrage(z,d).then(function(r){self.postMessage(r)})}catch(x){self.postMessage({art:'leute',id:d.id,fehler:String(x&&x.message||x)})}}      // N9a: Leute eines Orts aus dem Seed (stadtleute.js)
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
  else if(d.art==='befehl'){if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
   if(f){self.postMessage({art:'abgelehnt',nr:d.nr,grund:f});return}

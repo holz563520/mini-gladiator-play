@@ -1,0 +1,114 @@
+// WAS DIE DATEI TUT: Leute eines Orts aus dem Seed (AT3 Schritt N9a, Rangordnung „The Pecking Order“): Chef, Leiter und Vorarbeiter jedes Gebäudes fest nummeriert,
+// die Belegschaft je Gebäude erst bei Bedarf (seitenweise je 20), gleiche Nummer = gleiche Person auf jedem Gerät, gespeichert wird eine Person erst bei Kontakt.
+// Grundlage: die Gebäudeliste des Orts (stadtliste.js über ortsbild.js wahl, dieselbe Liste wie im Stadtbild), Personen wie herrscher.js (Namen je Kultur, Zug, Laster,
+// Haltung zur Arena); der Chef ist genau der Vorsteher der Stadtkarte (herrscher.vorsteher). Wohnort kommt in N9a2, Anzeige in N9b, Figur und Profil in N9c.
+// Nummern (fest für einen Ort, Grundgröße): 0 = Chef, danach je Gebäude (Reihenfolge der Gebäudeliste, Haushalte ausgenommen) Leiter und Vorarbeiter,
+// danach die Arbeiter je Gebäude in einem zusammenhängenden Block. Eine Person entsteht nur aus Seed, Ortsnummer und Nummer, nie aus einer Liste aller Leute.
+// Zahlen sind Vorschläge (Regel 11): ERWERB (Anteil der Einwohner mit Arbeit), VORARB (ein Vorarbeiter je so viele Plätze), Stand je Zweig, Vermögen und Alter je Stand.
+// Kerne: Rechnung im Weltkern (Nachricht „leute“ in weltkern.js, Antwort „leute“), eingebettet ohne eigenen Kern; Abhängigkeiten und Daten erst mit der ersten Anfrage.
+// Kosten: Aufbau einmal je angefragtem Ort (Gebäudeliste, höchstens einige Hundert Gebäude), höchstens MERK Orte gemerkt; eine Person wenige Mikrosekunden,
+// eine Seite 20 Personen. Nichts hängt von der Weltgröße oder der Zahl der Orte ab (Regel 14). Kontakte: z.leu im Spielstand (kern.js stand/ausStand), nicht im Fingerabdruck.
+// Notausschalter ?n9a=0: Anfrage antwortet „aus“, nichts wird geladen.
+(function(root){
+'use strict';
+var AUS=!!(root.location&&/[?&]n9a=0/.test(root.location.search||''));
+var ERWERB=0.45, VORARB=10, SEITE=20, MERK=16, MAX_KONTAKT=100000;
+// Stand 1–6 (Wretches … Nobles) der Arbeiter je Hauptzweig/Unterzweig; Leiter einen Stand höher (höchstens 5), Verwaltungsleiter 5
+var STAND_ZWEIG={underworld:1,'economy/land':2,'economy/food':2,'economy/entertainment':2,'economy/crafts':3,'economy/trade':3,military:2,faith:3,administration:3};
+var GOLD=[[0,5],[2,30],[10,120],[50,600],[300,5000],[2000,50000]];   // je Stand 1–6
+var ALTER={arbeiter:[14,60],vorarbeiter:[22,62],kopf:[25,70]};
+// Kontakt-Bits (für spätere Schritte): 1 angegriffen, 2 bestochen, 4 angeworben, 8 wichtig für die Geschichte
+var KONTAKT={angegriffen:1,bestochen:2,angeworben:4,geschichte:8};
+function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.exports?require('./herrscher.js'):null)}
+function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
+// 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
+function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
+function ortSeed(seed,k){return mix((seed>>>0)^mix(Math.imul(k+1,0x9e3779b1)^0x5eed1e75))}
+function zz(s,n,k){return mix(s^mix(Math.imul(n,0x85ebca77)+Math.imul(k+1,0xc2b2ae3d)))}
+function rund(g){var s=g<100?1:g<1000?5:g<10000?50:500;return Math.round(g/s)*s}
+function standVon(zweig){var u=zweig.split('/').slice(0,2).join('/'),h=zweig.split('/')[0];return STAND_ZWEIG[u]||STAND_ZWEIG[h]||2}
+
+// Aufbau eines Orts. L = Gebäudeliste (stadtliste.liste/ausBilanz), G = Gebäude nach Kennung (stadtliste.daten().G), o = {seed, k, kultur, einw, chef (herrscher.vorsteher, wahlweise)}
+function aufbau(o,L,G){var seed=o.seed>>>0,k=o.k|0,geb=[],i,j,sw=0;
+ L.gebaeude.forEach(function(e){if(e.haupt==='households')return;var x=G[e.id]||{},w=0;(x.arbeit||[]).forEach(function(a){w+=a.n|0});if(w<1)w=1;var t=x.arbeit&&x.arbeit[0]?x.arbeit[0].t:'';
+  for(var q=0;q<e.n;q++){geb.push({nr:geb.length,id:e.id,i:q,zweig:e.zweig,lage:e.lage,t:t,w:w,plaetze:0,vor:0,kopf:0,f0:0,ab:0,arb:0});sw+=w}});
+ // Plätze: ERWERB der Einwohner ohne Chef und Leiter, nach Gewicht (Arbeitsplätze in gebaeude.json) verteilt, Rest nach größtem Bruchteil (gleichauf: Liste)
+ var W=Math.max(0,Math.round(o.einw*ERWERB)-1-geb.length),rest=W,fr=[];
+ for(i=0;i<geb.length;i++){var e=W*geb[i].w/sw,f=Math.floor(e);geb[i].plaetze=f;rest-=f;fr.push([e-f,i])}
+ fr.sort(function(a,b){return b[0]-a[0]||a[1]-b[1]});for(i=0;i<rest&&i<fr.length;i++)geb[fr[i][1]].plaetze++;
+ // Nummern: 0 Chef, je Gebäude Leiter + Vorarbeiter, dann Arbeiterblöcke
+ var nf=1,fG=[-1],fR=[0];
+ for(i=0;i<geb.length;i++){var g=geb[i];g.vor=Math.floor(g.plaetze/VORARB);g.arb=g.plaetze-g.vor;g.kopf=nf;fG.push(i);fR.push(1);nf++;g.f0=nf;for(j=0;j<g.vor;j++){fG.push(i);fR.push(2);nf++}}
+ var n=nf,ab=new Int32Array(geb.length);for(i=0;i<geb.length;i++){geb[i].ab=n;ab[i]=n;n+=geb[i].arb}
+ var sitz=-1;['royal-palace','governor','senate','forum','beggar-guild'].some(function(id){for(var q=0;q<geb.length;q++)if(geb[q].id===id){sitz=q;return true}return false});
+ return{seed:seed,ps:ortSeed(seed,k),k:k,kultur:Math.max(1,Math.min(24,o.kultur|0||1)),g:L.g,einw:o.einw|0,chef:o.chef||null,geb:geb,nf:nf,n:n,fG:Int32Array.from(fG),fR:Int8Array.from(fR),ab:ab,sitz:sitz}}
+
+// Gebäude eines Arbeiters (Nummer ≥ nf): Suche in den Blockanfängen
+function gebVon(O,nr){var a=0,b=O.ab.length-1;while(a<b){var m=(a+b+1)>>1;if(O.ab[m]<=nr)a=m;else b=m-1}return a}
+// Person Nummer nr (0 … n−1) oder null. M = Kontaktspeicher (z.leu, wahlweise)
+function person(O,nr,M){nr=nr|0;if(nr<0||nr>=O.n)return null;var p;
+ if(nr===0){var c=O.chef;if(c){p={};for(var x in c)p[x]=c[x]}else p=gen(O,0,'chef',O.g>=5?5:4,ALTER.kopf);
+  p.nr=0;p.rolle='chef';p.geb=O.sitz;p.stand=O.g>=5?5:4;p.t='govern'}
+ else{var gi,r;if(nr<O.nf){gi=O.fG[nr];r=O.fR[nr]===1?'kopf':'vorarbeiter'}else{gi=gebVon(O,nr);r='arbeiter'}
+  var g=O.geb[gi],st=standVon(g.zweig);if(r!=='arbeiter')st=g.zweig.indexOf('administration')===0&&r==='kopf'?5:Math.min(5,st+1);
+  p=gen(O,nr,r,st,ALTER[r]);p.geb=gi;p.t=g.t}
+ p.k=O.k;var m=M&&hole(M,O.k,nr);if(m)p.kontakt=m.was;return p}
+function gen(O,nr,rolle,stand,A){var s=O.ps,r=function(q){return zz(s,nr,q)},HE=H(),c=O.kultur;
+ var lo=GOLD[stand-1][0],hi=GOLD[stand-1][1],f=(r(6)%1000)/1000,gold=rund(lo+(hi-lo)*f*f*(0.6+0.2*HE.GIER[c-1]));
+ var sp=[-2,-1,-1,0,0,0,0,1,1,2][r(5)%10];
+ return{nr:nr,rolle:rolle,kultur:c,vor:r(1)%8,fam:r(2)%6,alter:A[0]+r(3)%(A[1]-A[0]+1),zug:r(4)%HE.ZUEGE,laster:r(7)%HE.LASTER,arena:Math.max(1,Math.min(5,HE.ARENA[c-1]+sp)),gold:gold,stand:stand}}
+function name(p){return H().name(p)}
+// Gebäude gi mit Leiter, Vorarbeitern und Zahl der Arbeiter (ohne die Arbeiter selbst)
+function gebaeude(O,gi,M){var g=O.geb[gi];if(!g)return null;var V=[];for(var j=0;j<g.vor;j++)V.push(person(O,g.f0+j,M));
+ return{nr:gi,id:g.id,i:g.i,zweig:g.zweig,lage:g.lage,t:g.t,plaetze:g.plaetze,kopf:person(O,g.kopf,M),vorarbeiter:V,arbeiter:g.arb,seiten:Math.ceil(g.arb/SEITE)}}
+// Seite s (ab 0) der Arbeiter von Gebäude gi: höchstens SEITE Personen
+function seite(O,gi,s,M){var g=O.geb[gi];if(!g||s<0)return[];var L=[],a=s*SEITE;for(var j=a;j<g.arb&&j<a+SEITE;j++)L.push(person(O,g.ab+j,M));return L}
+// Überblick: Chef, Zahlen, alle Gebäude kurz (Leiter als Nummer; Leiter-Personen nur mit mitKopf)
+function ueberblick(O,M,mitKopf){return{k:O.k,g:O.g,einw:O.einw,leute:O.n,funktion:O.nf,arbeiter:O.n-O.nf,chef:person(O,0,M),
+ geb:O.geb.map(function(g){var e={nr:g.nr,id:g.id,i:g.i,zweig:g.zweig,plaetze:g.plaetze,kopf:g.kopf};if(mitKopf)e.kopfP=person(O,g.kopf,M);return e})}}
+
+// ── Kontakt: gespeichert wird eine Person erst, wenn der Spieler etwas mit ihr getan hat ──
+function neuSpeicher(){return{m:new Map()}}
+function schl(k,nr){return k*4194304+nr}
+function hole(M,k,nr){return M&&M.m.get(schl(k,nr))||null}
+function merke(z,k,nr,was,tick){if(!z.leu)z.leu=neuSpeicher();var M=z.leu,s=schl(k,nr),e=M.m.get(s);
+ if(!e){if(M.m.size>=MAX_KONTAKT)return false;e={k:k,nr:nr,seit:tick|0,was:0};M.m.set(s,e)}e.was|=was|0;return true}
+function stand(M){var L=[];M.m.forEach(function(e){L.push([e.k,e.nr,e.seit,e.was])});L.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});return{format:1,k:L}}
+function ausStand(d){if(!d||d.format!==1||!Array.isArray(d.k)||d.k.length>MAX_KONTAKT)return null;var M=neuSpeicher();
+ for(var i=0;i<d.k.length;i++){var e=d.k[i];if(!Array.isArray(e)||e.length!==4||!e.every(function(v){return v===(v|0)&&v>=0})||e[1]>=4194304)return null;M.m.set(schl(e[0],e[1]),{k:e[0],nr:e[1],seit:e[2],was:e[3]})}return M}
+
+// ── Im Weltkern: Daten und Abhängigkeiten erst mit der ersten Anfrage ──
+var DATEN=null, LADEN=null, CACHE=new Map();
+function setzeDaten(D){DATEN=D;LADEN=Promise.resolve(D)}
+function bereit(){if(LADEN)return LADEN;var s=root,q=s.location&&s.location.search||'',L=[];
+ [['orte.js','AT3ORTE'],['ortsnamen.js','AT3ORTSNAMEN'],['stadtliste.js','AT3_STADTLISTE'],['ortsbild.js','AT3ORTSBILD'],['herrschaften.js','AT3HERRSCHAFT'],['herrscher.js','AT3HERRSCHER']].forEach(function(d){if(!s[d[1]])L.push(d[0]+q)});
+ if(L.length)s.importScripts.apply(s,L);
+ var json=function(f){return s.fetch('daten/'+f+'.json'+q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})};
+ LADEN=Promise.all(['gebaeude','rezepte','kulturen','religionen'].map(json)).then(function(r){var O=s.AT3ORTE,SL=s.AT3_STADTLISTE;
+  DATEN={O:O,DD:O.daten(r[0],r[1],r[2]),SL:SL,SLD:SL.daten(r[0]),REL:r[3].religionen,KK:r[2].kulturkreise,OB:s.AT3ORTSBILD,ON:s.AT3ORTSNAMEN};return DATEN});
+ LADEN.catch(function(){LADEN=null});return LADEN}
+// Ort k der Welt (seed, gen, A = Ansicht der Erde) mit den Daten D, gemerkt (höchstens MERK Orte)
+function ortVon(seed,gen,A,k,D){var key=gen+':'+(seed>>>0)+':'+k,O=CACHE.get(key);if(O){CACHE.delete(key);CACHE.set(key,O);return O}
+ if(!A||!A.orte||k<0||k>=A.kopf[0])return null;
+ var w=D.OB.wahl(seed,A,k,D,D.ON),r=w.roh,u=A.hs&&A.hs.ort?A.hs.ort[k]:0,chef=null;
+ if(u&&HR()&&H()&&!H().AUS){var e=HR().einheit(A.hs,A.vk,u-1);chef=H().vorsteher(seed,k,A.orte[k]>>>24,e)}
+ O=aufbau({seed:seed,k:k,kultur:r.kultur,einw:w.bilanz.einwohner,chef:chef},w.opt.liste,D.SLD.G);O.name=w.name;
+ CACHE.set(key,O);if(CACHE.size>MERK)CACHE.delete(CACHE.keys().next().value);return O}
+// Anfrage d = {art:'leute', id, k, frage: 'ort' | 'geb' | 'seite' | 'person', geb, seite, nr}. Antwort {art:'leute', id, frage, k, ms, …} (Promise)
+function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
+ if(AUS){a.fehler='aus';return Promise.resolve(a)}
+ if(!z||!z.wg||!z.wg.ans){a.fehler='keine Welt';return Promise.resolve(a)}
+ return bereit().then(function(D){var t=Date.now(),w=z.wg,O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
+  if(!O){a.fehler='kein Ort';return a}
+  if(d.frage==='ort')a.ort=ueberblick(O,M,!!d.mitKopf);
+  else if(d.frage==='geb')a.geb=gebaeude(O,d.geb|0,M);
+  else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M)}
+  else if(d.frage==='person')a.person=person(O,d.nr|0,M);
+  else a.fehler='unbekannte Frage';
+  a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
+
+var P={AUS:AUS,ERWERB:ERWERB,VORARB:VORARB,SEITE:SEITE,MERK:MERK,GOLD:GOLD,ALTER:ALTER,STAND_ZWEIG:STAND_ZWEIG,KONTAKT:KONTAKT,
+ ortSeed:ortSeed,aufbau:aufbau,person:person,name:name,gebaeude:gebaeude,seite:seite,ueberblick:ueberblick,
+ merke:merke,hole:hole,stand:stand,ausStand:ausStand,setzeDaten:setzeDaten,bereit:bereit,ortVon:ortVon,anfrage:anfrage,_cache:CACHE};
+if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3LEUTE=P;
+})(typeof self!=='undefined'?self:this);
