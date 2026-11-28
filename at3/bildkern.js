@@ -50,12 +50,13 @@ function bauFrei(X,Y){return BAUB.frei(holeBau,X,Y)}
 function natFrei(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
 function bauHat(k){var a=BAU.get(k);if(!a)return false;for(var i=0;i<4096;i++)if(a[i])return true;return false}
 function ofl(){if(!N7A2||OFL===false)return null;if(OFL)return OFL;try{if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);importScripts('ortsflaeche.js'+self.location.search,'orte.js'+self.location.search,'aussenposten.js'+self.location.search);
-  OFL=self.AT3ORTSFLAECHE.neu(G,BB);OFL.postenAn(N7A2C);if(!OR&&OR!==false)OR=self.AT3ORTE.AUS?false:self.AT3ORTE;if(AP==null)AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN;if(!OR||!AP)OFL=false}catch(x){OFL=false}return OFL||null}
+  OFL=self.AT3ORTSFLAECHE.neu(G,BB);OFL.postenAn(N7A2C);if(OFL.zeitGroesse)OFL.zeitGroesse(function(k){return EP&&GRT?GRT[k]:0});   // N7c2
+  if(!OR&&OR!==false)OR=self.AT3ORTE.AUS?false:self.AT3ORTE;if(AP==null)AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN;if(!OR||!AP)OFL=false}catch(x){OFL=false}return OFL||null}
 // Anfrage an den Ortskern (Port) oder eingebettet (ohne zweiten Hintergrundkern: hier planen, je Pause ein Ort)
 function zumOrtskern(m){if(OKP){OKP.postMessage(m);return}if(!OK){try{self.AT3_ORTSKERN_EINGEBETTET=true;self.AT3_ORTSKERN_ANTWORT=vomOrtskern;importScripts('ortskern.js'+self.location.search);OK=self.AT3ORTSKERN;OKE=true;if(WB)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:WB})}catch(x){OK=false}}
  if(OK)OK.nachricht(m)}
 function ortsBedarf(){var O=ofl();if(!O||!A||kx<0)return;var b=O.bedarf(A,seed,OR,AP,kx,ky,HALB,bauHat);
- if(b.vergessen.length)zumOrtskern({art:'vergiss',liste:b.vergessen});b.neu.forEach(function(k){zumOrtskern({art:'plan',gen:gen,k:k})});
+ if(b.vergessen.length)zumOrtskern({art:'vergiss',liste:b.vergessen});b.neu.forEach(function(k){zumOrtskern({art:'plan',gen:gen,k:k,ep:EP})});   // N7c2: Epoche der Spielzeit
  (b.neuP||[]).forEach(function(k){zumOrtskern({art:'posten',gen:gen,k:k})});   // N7a2c: Postenlisten der Orte im weiten Umkreis
  if(b.stuecke&&b.stuecke.length){echteBoeden();var S=[];b.stuecke.forEach(function(k){if(S.indexOf(k)<0)S.push(k)});eingeebnet(S);var ps=O.postenStand();
   self.postMessage({art:'ortNeu',gen:gen,stuecke:S,posten:ps.posten,postenListen:ps.orteMitListe,postenMs:ps.maxMs})}}
@@ -85,9 +86,9 @@ var N7A3C1=!/[?&]n7a3c1=0/.test(self.location.search),MINI_GR=4194304,MINI=new M
 function miniLut(){if(MINILUT&&MINILUT.F===F)return MINILUT;var O=self.AT3ORTSFLAECHE;if(!O||!F)return null;var t=new Uint8Array(256);
  for(var v=0;v<64;v++)t[v]=v;for(var c=0;c<O.CODES.length;c++)t[128+c]=naechste(F.pal,O.FARBE_RGB[c]);t.F=F;return MINILUT=t}
 function naechste(p,c){var b=0,bd=1e9;for(var i=0;i<64;i++){var v=p[i],dr=(v&255)-c[0],dg=((v>>8)&255)-c[1],db=((v>>16)&255)-c[2],d=dr*dr*3+dg*dg*6+db*db;if(d<bd){bd=d;b=i}}return b}
-function miniHole(k){var e=MINI.get(k);if(e){MINI.delete(k);MINI.set(k,e);return e}if(!MINIF.has(k)){MINIF.add(k);zumOrtskern({art:'mini',gen:gen,k:k})}return null}
+function miniHole(k){var e=MINI.get(k);if(e){MINI.delete(k);MINI.set(k,e);return e}if(!MINIF.has(k)){MINIF.add(k);zumOrtskern({art:'mini',gen:gen,k:k,ep:EP})}return null}
 function miniDa(k,o){if(!o||!o.m||!o.W)return;MINIF.delete(k);var e=MINI.get(k);if(e){MINIB-=e.m.length;MINI.delete(k)}
- MINI.set(k,{x0:o.x0,y0:o.y0,W:o.W,m:o.m});MINIB+=o.m.length;while(MINIB>MINI_GR&&MINI.size>1){var k0=MINI.keys().next().value,e0=MINI.get(k0);MINIB-=e0.m.length;MINI.delete(k0);MINIST.raus++}
+ MINI.set(k,{x0:o.x0,y0:o.y0,W:o.W,m:o.m,sig:o.sig||null});zeitVomOrtskern(k,o);MINIB+=o.m.length;while(MINIB>MINI_GR&&MINI.size>1){var k0=MINI.keys().next().value,e0=MINI.get(k0);MINIB-=e0.m.length;MINI.delete(k0);MINIST.raus++}
  if(o.ms!=null){MINIST.n++;MINIST.ms=o.ms;if(o.ms>MINIST.maxMs)MINIST.maxMs=o.ms}
  if(e)return;MININ.push([o.x0,o.y0,o.W]);if(!MINIT)MINIT=setTimeout(miniMelden,BUENDEL)}
 function miniMelden(){MINIT=0;if(!MININ.length)return;var L=MININ;MININ=[];self.postMessage({art:'fernNeu',gen:gen,flaechen:L,minis:MINI.size,miniB:MINIB,miniMs:MINIST.maxMs,miniRaus:MINIST.raus})}
@@ -98,7 +99,7 @@ FB.n7h2An(!/[?&]n7h2=0/.test(self.location.search));   // N7h2: Flüsse und Stra
 function groeAn(){if(!N7B1||!A){FB.groesseAn(null);return false}
  if(!OR&&OR!==false){try{importScripts('orte.js'+self.location.search);OR=self.AT3ORTE.AUS?false:self.AT3ORTE}catch(x){OR=false}}
  if(!OR){FB.groesseAn(null);return false}
- if(!GRT){var O=A.orte,n=Math.min(O.length,A.kopf?A.kopf[0]:O.length);GRT=new Uint8Array(O.length);for(var k=0;k<n;k++)GRT[k]=OR.groesse(seed,A,k)}
+ if(!GRT){var O=A.orte,n=Math.min(O.length,A.kopf?A.kopf[0]:O.length);GRT=new Uint8Array(O.length);for(var k=0;k<n;k++)GRT[k]=OR.groesse(seed,A,k);GR0=GRT.slice();EWT=new Uint16Array(O.length);if(EP)zeitTafel()}
  FB.groesseAn(function(k){return GRT[k]||2});return true}
 function globusOrte(){if(GORTE)return GORTE;if(!groeAn())return null;return GORTE=FB.globusOrte(G,A,seed,function(k){return GRT[k]||2})}
 // N7b2 (27.11.2026): Stadtkarte beim Antippen. stadtInfo(k) = Rohdaten des Orts (orte.js roh) mit Nummer, Zellart (1 Dorf, 2 Stadt, 3 Hafendorf, 4 Hafenstadt),
@@ -112,7 +113,7 @@ function orLaden(){if(!OR&&OR!==false){try{importScripts('orte.js'+self.location
 function stadtInfo(k){if(!orLaden()||!A||!A.orte||k==null||k<0||k>=A.orte.length)return null;onLaden();var c=A.orte[k],z=c&0xffffff,r=OR.roh(seed,A,k,ON),pp=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),u=A.hs&&A.hs.ort?A.hs.ort[k]:0;
  r.k=k;r.art=A.ort?A.ort[z]&15:0;r.punkt=[pp[0],pp[1]];r.kette=u&&HR?HR.info(A.hs,A.vk,A.orte,u-1,seed,ON):null;
  if(AP==null){try{importScripts('aussenposten.js'+self.location.search);AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN}catch(x){AP=false}}
- if(AP){r.umg=AP.umgebung(seed,A,k);r.fremd=AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,OR):null}return r}
+ if(AP){r.umg=AP.umgebung(seed,A,k);r.fremd=AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,OR):null}return zeitRoh(k,r)}
 function stadtSuche(d){if(!N7B2||!groeAn())return null;var O=A.orte,n=Math.min(O.length,A.kopf?A.kopf[0]:O.length),best=-1,bd=1e18,T2=d.T*d.T,glob=d.glob,k;
  if(!glob&&AP==null){try{importScripts('aussenposten.js'+self.location.search);AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN}catch(x){AP=false}}
  var cl=glob?Math.cos(glob.lat):0,sl=glob?Math.sin(glob.lat):0,WF=G.WF,HF=G.GH*G.ZF;
@@ -137,16 +138,55 @@ function namen(d,m,t){var lod=d.lod|0,gmin=NAMEN_G[lod];m.namen=[];if(!gmin||!A.
  var zus=!!d.zus;if(zus&&(PD==null||NTX==null)){Promise.all([PD==null?postenDaten():0,NTX==null?namenTexte():0]).then(function(){if(d.gen!==gen||!A){m.fehlt=true;self.postMessage(m);return}namen(d,m,performance.now())});return}
  var ZF=G.ZF,za=Math.floor(d.x0/ZF),ze=Math.floor(d.x1/ZF),ya=Math.max(0,Math.floor(d.y0/ZF)),ye=Math.min(G.GH-1,Math.floor(d.y1/ZF)),x,y;if(ze-za>=G.GW)ze=za+G.GW-1;
  for(y=ya;y<=ye;y++)for(x=za;x<=ze;x++){var X=((x%G.GW)+G.GW)%G.GW,z=y*G.GW+X;if(!(A.ort[z]&15))continue;var k=OR.ortNr(A,z);if(k==null)continue;
-  var e=NAMK.get(k);if(!e){var g=OR.groesse(seed,A,k);if(g<gmin)continue;var r=OR.roh(seed,A,k,ON),pp=G.ortPunkt(seed,A,X,y);
+  var e=NAMK.get(k);if(!e){var g=gzT(k);if(g<gmin)continue;var r=zeitRoh(k,OR.roh(seed,A,k,ON)),pp=G.ortPunkt(seed,A,X,y);   // N7c2: Größe zur Spielzeit
    e={k:k,x:pp[0],y:pp[1],g:r.g,h:AP&&AP.HALB?(AP.HALB[r.g]||AP.HALB[7]):24,name:r.name,r:r};NAMK.set(k,e);if(NAMK.size>NAMEN_MAX)NAMK.delete(NAMK.keys().next().value)}
   if(e.g<gmin)continue;
-  if(zus&&e.zus===undefined){e.zus=null;try{var b=PD?OR.bilanz(seed,e.r,PD):null;if(b&&b.zusatz&&NTX){var tx=NTX['ort.zusatz.'+b.zusatz.gruppe+'.'+b.zusatz.n];if(tx)e.zus=tx}}catch(q){}}
+  if(zus&&e.zus===undefined){e.zus=null;try{var b=PD?OR.bilanz(seed,e.r,PD,e.r.einwZ):null;if(b&&b.zusatz&&NTX){var tx=NTX['ort.zusatz.'+b.zusatz.gruppe+'.'+b.zusatz.n];if(tx)e.zus=tx}}catch(q){}}
   m.namen.push([e.k,e.x,e.y,e.g,e.h,e.name,zus?e.zus:undefined])}
  m.us=(performance.now()-t)*1000;self.postMessage(m)}
+// ── N7c2 (Thomas 28.11.2026): Orte zeigen ihre Größe zur Spielzeit (ortswachstum.js). Der Hauptkern meldet den Spieltag („spieltag“, einmal je Tag), hier zählt
+// nur die Epoche EP (alle 10 Spieltage). Größentafel GRT (Symbole, Globus, Suche, Namen) zur Spielzeit, Grundtafel GR0; Platz für die nächste Größe je Ort (GPL,
+// Posten ohne Wasser, sobald der Ortskern einen Plan geschickt hat dessen Wert mit Wasser). Beim Epochenwechsel: Tafel in Zeitanteilen (je ZT_MS) neu, danach nur
+// die Orte, deren Stand wechselt: Fernbilder dort neu („fernNeu“ alle Stufen), Mini-Plan neu, Namen neu; gehaltene Ortspläne fragen den Ortskern (pruef, gleich →
+// nichts). Straßen, Posten und Sitze bleiben bei der Grundgröße. Notausschalter ?n7c2=0 (auch ?n7c=0): alles wie vorher.
+var N7C2=!/[?&]n7c2=0/.test(self.location.search), WAG=null, EP=0, GR0=null, EWT=null, GPL=null, ZT=null, ZT_MS=6, ZST={wechsel:0,orte:0,ms:0,maxMs:0,stand:0};
+function waLaden(){if(WAG===null){try{if(!self.AT3WACHSTUM)importScripts('ortswachstum.js'+self.location.search);WAG=self.AT3WACHSTUM&&!self.AT3WACHSTUM.AUS?self.AT3WACHSTUM:false}catch(x){WAG=false}}return WAG||null}
+function apLaden(){if(AP==null){try{importScripts('aussenposten.js'+self.location.search);AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN}catch(x){AP=false}}return AP||null}
+// Platz je Ort (g0 oder g0 + 1); ohne Daten null (dann wächst er hier nicht über die Grundgröße)
+function gpl(k){if(!GPL)GPL=new Uint8Array(A.orte.length);var v=GPL[k];if(v)return v-1;if(!PD||!apLaden()||!orLaden())return null;onLaden();
+ try{var z=A.orte[k]&0xffffff,r=OR.roh(seed,A,k,ON),b=OR.bilanz(seed,r,PD),P0=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),F2=AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,OR):null;
+  v=WAG.platz(AP,r.g,AP.posten(seed,b,AP.umgebung(seed,A,k),PD,P0,F2),P0,F2)}catch(x){v=OR.groesse(seed,A,k)}GPL[k]=v+1;return v}
+// Stand zur Spielzeit, null = Grundstand
+function zst(k){if(!N7C2||!EP||!A||!waLaden()||!orLaden())return null;var g=gpl(k);if(g==null)return null;var o=WAG.ort(OR,seed,A,k,g),s=WAG.stand(seed,o,EP);
+ return s.g===o.g0&&s.einw===o.einw0?null:s}
+// Größe zur Spielzeit aus der Tafel (sonst Grundgröße)
+function gzT(k){return GRT&&GRT[k]?GRT[k]:OR.groesse(seed,A,k)}
+// Rohdaten zur Spielzeit: g zur Spielzeit, g0 Grundgröße, einwZ Einwohner zur Spielzeit (spiel.js Stadtkarte und Ortsinfo)
+function zeitRoh(k,r){if(!r||!EP||!N7C2)return r;var s=zst(k);if(!s)return r;var c=waLaden().roh(r,s);c.einwZ=s.einw;c.ep=EP;return c}
+// Antwort des Ortskerns trägt Größe und Platz mit Wasser: Tafel angleichen
+function zeitVomOrtskern(k,m){if(!N7C2||m.gPlatz==null||!A||(m.ep|0)!==EP)return;if(!GPL)GPL=new Uint8Array(A.orte.length);GPL[k]=m.gPlatz+1;
+ if(GRT&&m.g&&GRT[k]!==m.g&&!ZT){var a=GRT[k];GRT[k]=m.g;zeitMelden([[k,a,m.g]])}}
+function spieltag(tag){if(!N7C2||!A||!waLaden())return;var ep=WAG.epoche(tag|0);if(ep===EP)return;EP=ep;ZST.wechsel++;
+ if(OFL)OFL.orte.forEach(function(o){if(!o.posten)zumOrtskern({art:'plan',gen:gen,k:o.k,ep:EP,pruef:true,sig:o.sig||null})});   // gehaltene Pläne prüfen
+ if(!PD)postenDaten().then(function(){if(A)zeitTafel()});else zeitTafel()}
+// Tafel in Zeitanteilen neu (bricht ab und beginnt neu, wenn die Epoche dazwischen wechselt)
+function zeitTafel(){if(!GRT){if(!groeAn())return}if(!PD)return;var n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);
+ ZT={ep:EP,gen:gen,k:0,n:n,g:new Uint8Array(A.orte.length),e:new Uint16Array(A.orte.length),ms:0};setTimeout(zeitSchritt,0)}
+function zeitSchritt(){var T=ZT;if(!T||T.gen!==gen)return;if(T.ep!==EP){zeitTafel();return}var t0=performance.now();
+ while(T.k<T.n&&performance.now()-t0<ZT_MS){var k=T.k++,s=zst(k);T.g[k]=s?s.g:GR0[k];T.e[k]=s?s.einw:0}
+ T.ms+=performance.now()-t0;if(T.k<T.n){setTimeout(zeitSchritt,0);return}
+ var L=[];for(var k=0;k<T.n;k++)if(T.g[k]!==GRT[k]||T.e[k]!==EWT[k])L.push([k,GRT[k],T.g[k]]);
+ GRT=T.g;EWT=T.e;ZT=null;ZST.orte=L.length;ZST.ms=T.ms;if(T.ms>ZST.maxMs)ZST.maxMs=T.ms;ZST.stand=EP;zeitMelden(L,true);ortsBedarf()}
+// Orte mit neuem Stand: Mini-Plan, Namen und Globus neu, Fernbilder dort neu holen
+function zeitMelden(L,tafel){var FL=[],glob=false;
+ L.forEach(function(q){var k=q[0],e=MINI.get(k);if(e){MINIB-=e.m.length;MINI.delete(k)}MINIF.delete(k);NAMK.delete(k);if(q[1]>=6||q[2]>=6)glob=true;
+  var z=A.orte[k]&0xffffff,pp=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),h=apLaden()?AP.halb(Math.max(q[1],q[2])):200;FL.push([pp[0]-h,pp[1]-h,2*h+1,q[1]!==q[2]?1:0])});
+ if(glob)GORTE=null;
+ self.postMessage({art:'fernNeu',gen:gen,flaechen:FL,alle:true,glob:glob,minis:MINI.size,miniB:MINIB,miniMs:MINIST.maxMs,miniRaus:MINIST.raus,spieltag:tafel?{ep:EP,orte:L.length,ms:ZST.ms,maxMs:ZST.maxMs}:null})}
 function miniLeeren(){MINI.clear();MINIB=0;MINIF.clear();MININ=[];if(MINIT){clearTimeout(MINIT);MINIT=0}}
 function vomOrtskern(m){if(m.gen!==gen)return;if(m.art==='mini'){if(m.fehler)MINIF.delete(m.k);else if(N7A3C1)miniDa(m.k,m);return}if(N7A3C1&&m.art==='plan'&&m.mini)miniDa(m.k,m.mini);if(!OFL)return;
  if(m.art==='posten'){OFL.postenListe(m);ortsBedarf();return}   // N7a2c: Postenliste da → berührende Posten aufnehmen
- if(m.art!=='plan')return;echteBoeden();if(m.ms!=null)ORTMS.push(m.ms);var L=OFL.aufnehmen(m,bauHat);if(!L.length)return;
+ if(m.art!=='plan')return;if(m.gleich)return;zeitVomOrtskern(m.k,m);echteBoeden();if(m.ms!=null)ORTMS.push(m.ms);var L=OFL.aufnehmen(m,bauHat);if(!L.length)return;   // N7c2: gleich = Stand unverändert → nichts zu tun
  eingeebnet(L);
  self.postMessage({art:'ortNeu',gen:gen,stuecke:L,k:m.k,name:m.name,ms:m.ms,ersatz:m.ersatz||null,fpNeu:fpBeruehrt(L)})}   // N7b3: Plan im First-Person-Ausschnitt → neu holen
 // N7a2c Startplatz: Postenpunkte rechnet der Bildkern selbst (Ortsbilanz + aussenposten.js, rund 0,3 ms je Ort, kein Plan), damit die Wahl nie auf den
@@ -239,7 +279,7 @@ function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.f
   if(!OR&&OR!==false){try{importScripts('orte.js'+self.location.search);OR=self.AT3ORTE.AUS?false:self.AT3ORTE}catch(x){OR=false}}   // N5b: nächster Ort im Umkreis von 3 × 3 Zellen (Rohdaten, Name)
   if(OR&&A.ort){var bp=null,bo=-1,be=1.6*G.ZF*G.ZF*1.6,x0=(d.x%G.WF+G.WF)%G.WF,du,dv;for(dv=-1;dv<=1;dv++)for(du=-1;du<=1;du++){var Y=zy+dv,X=(zx+du+G.GW)%G.GW;if(Y<0||Y>=G.GH||!(A.ort[Y*G.GW+X]&15))continue;
    var pp=G.ortPunkt(seed,A,X,Y),ex=pp[0]-x0,ey=pp[1]-d.y;if(ex>G.WF/2)ex-=G.WF;else if(ex<-G.WF/2)ex+=G.WF;var ee=ex*ex+ey*ey;if(ee<be){be=ee;bo=Y*G.GW+X;bp=pp}}
-   if(bo>=0){var kk=OR.ortNr(A,bo);if(kk!=null){m.ort=OR.roh(seed,A,kk,ON);
+   if(bo>=0){var kk=OR.ortNr(A,bo);if(kk!=null){m.ort=zeitRoh(kk,OR.roh(seed,A,kk,ON));
     if(AP==null){try{importScripts('aussenposten.js'+self.location.search);AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN}catch(x){AP=false}}   // N5c: Umgebung für die Außenposten (Notausschalter ?n5c=0)
     if(AP){m.ort.umg=AP.umgebung(seed,A,kk);m.ort.punkt=[bp[0],bp[1]];m.ort.fremd=AP.fremde?AP.fremde(seed,A,kk,G.ortPunkt,OR):null}}}}
   if(OR&&A.kanten){if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}   // N5d: Straße unter dem Finger (Notausschalter ?n5d=0)
@@ -276,7 +316,7 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN})}
- else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=null;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter()}
+ else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}
  else if(d.art==='ortskernWeg'){OKP=null;if(OFL)OFL.vergessenAlle();ortsBedarf()}   // Ortskern ausgefallen: ab jetzt eingebettet   // N7a2a: eigener Hintergrundkern für die Ortspläne
@@ -296,6 +336,7 @@ self.onmessage=function(e){var d=e.data;
   if(N7B2&&fd&&fd.x!=null&&!fd.bau&&OFL&&OFL.ortBei){var sk=OFL.ortBei(fd.x,fd.y);if(sk!=null)fd.stadt=stadtInfo(sk)}   // N7b2: Feld in einem Ort → Stadtkarte
   if(fd&&ob)fd.obj=ob;else if(ob)fd={obj:ob};
   self.postMessage({art:'feld',id:d.id,feld:fd})}
+ else if(d.art==='spieltag')spieltag(d.tag);   // N7c2
  else if(d.art==='scharf')scharfListe(d);   // N7h1
  else if(d.art==='gscharf')gscharf(d);   // N7h3
  else if(d.art==='wahl')wahl(d);

@@ -71,7 +71,8 @@ function wegSenden(){if(!z.weg||!z.weg.meld.length)return;var M=self.AT3WEGSTROM
 // Fälligkeitstick wie bei einem langsamen Helfer. Notausschalter ?n7a4a2=0. An den Hauptkern höchstens 1× je Sekunde eine kleine Messnachricht.
 var OW=null, OW_AUS=/[?&]n7a4a2=0/.test(self.location.search), ORTSPORT=false, OKP, owLetzt=-99;
 self.AT3_N7A4A2_AUS=OW_AUS;   // für wegstrom.js/karren.js (gilt) und helfer
-function ow(){if(OW)return OW;var q=self.location.search,L=['ortsweg.js'+q];if(!self.AT3ORTSSPERRE)L.push('ortssperre.js'+q);importScripts.apply(self,L);
+function ow(){if(OW)return OW;var q=self.location.search,L=['ortsweg.js'+q];if(!self.AT3ORTSSPERRE)L.push('ortssperre.js'+q);if(!self.AT3WACHSTUM)L.push('ortswachstum.js'+q);   // N7c2: Epoche der Wegaufträge
+ importScripts.apply(self,L);
  OW=self.AT3ORTSWEG.neu({hang:!/[?&]n7a4b1=0/.test(self.location.search),aus:OW_AUS,port:ORTSPORT&&OKP===undefined,wach:owWach});if(OKP!==undefined)OW.kanal(OKP||null);return OW}
 var OW_ARTEN={weg:1,kweg:1,pweg:1};
 function owOk(a){if(OW_AUS||!a||!(a.art in OW_ARTEN))return true;return ow().bereit(z,a)}

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='4776e47f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='01b230a8', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -94,7 +94,8 @@ function stimmeUmschalten(){
 var KARTE=null, KERN=null, kernAbdruck=null, uhrSek=-1, uhrTempo=-1, uhrLage='';
 function zeitText(sek){var h=Math.floor(sek/3600),m=Math.floor(sek/60)%60,s=sek%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 function uhrKnoepfe(){return document.querySelectorAll('#uhr [data-tempo]')}
-function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(sek!==uhrSek){uhrSek=sek;$('uhrZeit').textContent=t('uhr.zeit',{t:zeitText(sek)})}
+function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(KARTE&&KARTE.spieltag)KARTE.spieltag(Math.floor(Z.tick/12000));   // N7c2: Spieltag an die Karte (Ortsgrößen zur Spielzeit)
+ if(sek!==uhrSek){uhrSek=sek;$('uhrZeit').textContent=t('uhr.zeit',{t:zeitText(sek)})}
  if(Z.tempo!==uhrTempo){uhrTempo=Z.tempo;[].forEach.call(uhrKnoepfe(),function(k){k.setAttribute('aria-pressed',+k.dataset.tempo===Z.tempo?'true':'false')})}
  var lage=Z.tempo===0?'uhr.pausiert':Z.ueber?'uhr.ueberlast':'';if(lage!==uhrLage){uhrLage=lage;$('uhrInfo').textContent=lage?t(lage):''}}
 function kernAusfall(g){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=true});$('uhrInfo').innerHTML='<span class="schlecht">'+esc(t('uhr.ausfall',{e:g}))+'</span>';uhrLage='aus';window.AT3SPIEL_KERN_AUS=g;if(!$('mess').hidden)messZeigen()}
@@ -138,7 +139,7 @@ function hrLaden(){return HRL||(HRL=Promise.all([['herrschaften.js','AT3HERRSCHA
 // und Herr (Herrscher der Herrschaft, zu der der Ort gehört; herrscher.js aus Seed und Nummer). Rechnung beim Antippen im Hauptkern, wenige Mikrosekunden.
 var STADT_LETZT=null;
 function stadtKarte(r){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
- var D=x[0],O=window.AT3ORTE,P=window.AT3HERRSCHER,b=O.bilanz(WSEED,r,D),name=O.voll(b,t),gr=O.groesseName(r.g,t),e=r.kette&&r.kette[0],vor=null,herr=null;
+ var D=x[0],O=window.AT3ORTE,P=window.AT3HERRSCHER,b=O.bilanz(WSEED,r,D,r.einwZ),name=O.voll(b,t),gr=O.groesseName(r.g,t),e=r.kette&&r.kette[0],vor=null,herr=null;
  if(P&&!P.AUS&&e){vor=P.vorsteher(WSEED,r.k,r.art||1,e);herr=P.herrscher(WSEED,e)}
  var vw=vor?P.titelName(vor,t):'',hw=herr?P.titelName(herr,t):'',witz=t('stadt.witz.'+r.g);
  window.AT3SPIEL.stadtKarte={k:r.k,name:name,g:r.g,groesse:gr,einwohner:b.einwohner,vorsteher:vw,herr:hw};window.AT3SPIEL.angetippt='stadt:'+r.k;
@@ -147,7 +148,8 @@ function stadtKarte(r){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLade
  sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz)},function(){})}
 function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
  ortLaden()
- .then(function(D){if(tip!==ORT_LETZT)return;var O=window.AT3ORTE,b=O.bilanz(WSEED,r,D),AP=window.AT3POSTEN,PO=AP&&!AP.AUS&&r.umg?AP.posten(WSEED,b,r.umg,D,r.punkt,r.fremd):null;b.posten=PO||[];
+ .then(function(D){if(tip!==ORT_LETZT)return;var O=window.AT3ORTE,b=O.bilanz(WSEED,r,D,r.einwZ),AP=window.AT3POSTEN,b0=r.g0!=null&&r.g0!==r.g?O.bilanz(WSEED,Object.assign({},r,{g:r.g0}),D):b,PO=AP&&!AP.AUS&&r.umg?AP.posten(WSEED,b0,r.umg,D,r.punkt,r.fremd):null;   // N7c2: Größe und Einwohner zur Spielzeit, Posten nach der Grundgröße
+  b.posten=PO||[];
   window.AT3SPIEL.ort={name:O.voll(b,t),g:r.g,einwohner:b.einwohner,leit:b.leit.map(function(l){return l.id}),posten:PO?PO.map(function(p){return p.id}):null};
   ORT_HTML='<br><b>'+esc(O.zeile(b,t))+'</b>'+(PO?'<br>'+esc(AP.kurzListe(PO,t)):'');infoZeigen();
   // N6b4b2: Ortsbilanz der Landwirtschaft (Bedarf, Ernte, Zukauf, Überschuss je Ware; landwirtschaft.js, 10–30 µs je Ort; Notausschalter ?flur=0)

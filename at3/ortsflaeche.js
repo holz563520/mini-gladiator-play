@@ -47,6 +47,8 @@ function randE(x0,y0,i,j,R,W,S){if(S==null)S=R;var dx=i<R?R-i:i>=R+W?i-R-W+1:0,d
 // (Rauschen auf 6-Felder-Raster, Weltkoordinaten, also gleich über Nachbarorte) plus 0–1 je Feld (unregelmäßiges Auslaufen). Einmal je Ort, W² Byte.
 // Notausschalter ?n7a5e=0.
 var N7A5E=!(typeof self!=='undefined'&&self.location&&/[?&]n7a5e=0/.test(self.location.search||''));
+// N7c2 (Thomas 28.11.2026): Orte wachsen mit der Spielzeit; Suchradius mit der größeren von Grund- und Zeitgröße, gleicher Ort mit neuem Plan ersetzt den alten. ?n7c2=0 / ?n7c=0 aus.
+var N7C2=!(typeof self!=='undefined'&&self.location&&/[?&]n7c2?=0/.test(self.location.search||'')), GZ=null;   // GZ(k) = Größe zur Spielzeit (Bildkern, zeitGroesse)
 function wbHs(x,y){var h=Math.imul(x,0x27d4eb2d)^Math.imul(y,0x165667b1)^0x5e1a;h^=h>>>15;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return h>>>0}
 function wbGrenze(X,Y){var gx=Math.floor(X/6),gy=Math.floor(Y/6),fx=X-gx*6,fy=Y-gy*6,a=wbHs(gx,gy)%3,b=wbHs(gx+1,gy)%3,c=wbHs(gx,gy+1)%3,d=wbHs(gx+1,gy+1)%3,
  v=((a*(6-fx)+b*fx)*(6-fy)+(c*(6-fx)+d*fx)*fy+18)/36|0;return 2+v+((wbHs(X+977,Y+331)>>>7)&1)}
@@ -86,7 +88,9 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
   var OSx=OSm();o.WN=OSx&&o.WB&&OSx.weltNatur?OSx.weltNatur(P,o.WB):null;   // N7a5e2: dort wächst die Natur der Welt, die Plan-Natur fällt weg
   var R=o.R,X0=o.x0-R,Y0=o.y0-R,N=W+2*R;
   for(var cy=Math.max(0,Y0>>6);cy<=Math.min(BB.SY-1,(Y0+N-1)>>6);cy++)for(var cx=X0>>6;cx<=(X0+N-1)>>6;cx++){var k=((cx%BB.SX+BB.SX)%BB.SX)*8192+cy;if(bau(k))o.aus.add(k)}
-  if(orte.has(m.k))raus(orte.get(m.k));orte.set(m.k,o);rein(o);halten();return stuecke(o)}
+  o.sig=m.sig||null;o.kv=o.sig?m.k+'.'+o.sig:m.k;   // N7c2: Stand zur Spielzeit; Hausbilder je Stand getrennt
+  var alt=orte.get(m.k),AL=alt?stuecke(alt):null;if(alt)raus(alt);orte.set(m.k,o);rein(o);halten();var L0=stuecke(o);   // N7c2: neuer Plan desselben Orts → auch die Stücke des alten neu
+  if(AL)AL.forEach(function(k){if(L0.indexOf(k)<0)L0.push(k)});return L0}
  // N7a2c: Verzeichnis Kartenstück → Orte/Posten, deren Fläche (ohne Hang) es berührt (für bei/frei)
  function rein(o){for(var cy=Math.max(0,o.y0>>6);cy<=Math.min(BB.SY-1,(o.y0+o.W-1)>>6);cy++)for(var cx=o.x0>>6;cx<=(o.x0+o.W-1)>>6;cx++){var k=((cx%BB.SX+BB.SX)%BB.SX)*8192+cy,a=IDX.get(k);if(!a)IDX.set(k,a=[]);a.push(o)}}
  function raus(o){IDX.forEach(function(a,k){var q=a.indexOf(o);if(q>=0){a.splice(q,1);if(!a.length)IDX.delete(k)}})}
@@ -102,7 +106,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
  function bedarf(A,seed,OR,AP,kx,ky,HALB,bau){var fx0=(kx-HALB)*ST,fy0=(ky-HALB)*ST,fn=(2*HALB+1)*ST,mx=fx0+(fn>>1),my=fy0+(fn>>1),L=[],da=new Set(),R=RMAX;   // N7a7: Hang kann bis RMAX wachsen
   var zx0=Math.floor((fx0-600)/G.ZF),zx1=Math.floor((fx0+fn+600)/G.ZF),zy0=Math.max(0,Math.floor((fy0-600)/G.ZF)),zy1=Math.min(G.GH-1,Math.floor((fy0+fn+600)/G.ZF));
   for(var zy=zy0;zy<=zy1;zy++)for(var zx=zx0;zx<=zx1;zx++){var X=((zx%G.GW)+G.GW)%G.GW,z=zy*G.GW+X;if(!(A.ort[z]&15))continue;var k=OR.ortNr(A,z);if(k==null)continue;
-   var p=G.ortPunkt(seed,A,X,zy),h=AP.halb(OR.groesse(seed,A,k))+R+2,dx=p[0]-mx;if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;var dy=p[1]-my;
+   var g7=OR.groesse(seed,A,k);if(N7C2&&GZ){var gz=GZ(k);if(gz>g7)g7=gz}var p=G.ortPunkt(seed,A,X,zy),h=AP.halb(g7)+R+2,dx=p[0]-mx;if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;var dy=p[1]-my;   // N7c2: Suchradius mit der größeren von Grund- und Zeitgröße
    if(Math.abs(dx)>h+(fn>>1)||Math.abs(dy)>h+(fn>>1))continue;da.add(k);var o=orte.get(k);if(o){o.t=++zeit;continue}if(!gefragt.has(k))L.push([dx*dx+dy*dy,k])}
   L.sort(function(a,b){return a[0]-b[0]});var neuL=L.map(function(a){gefragt.add(a[1]);return a[1]}),weg=[];gefragt.forEach(function(k){if(!da.has(k)){weg.push(k)}});weg.forEach(function(k){gefragt.delete(k)});
   // N7a2c: Orte, deren Posten das Fenster erreichen können: gemerkte Liste → berührende Posten aufnehmen, sonst Liste beim Ortskern anfragen (nächste zuerst)
@@ -170,7 +174,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
   for(;f.ix<N;f.ix++){if((f.ix&1023)===0&&f.ix&&aus()){f.t+=jetzt()-t0;return false}var e=L[f.ix];if(!e.k)continue;var v=e.fi+e.fj;if(v>f.R)f.R=v;f.RT[f.ix]=f.R;
    var key=(e.fi>>3)*4096+(e.fj>>3),a=f.F.get(key);if(!a)f.F.set(key,a=[]);a.push(f.ix)}
   o.EF=f.F;o.RT=f.RT;o.fuell=null;f.t+=jetzt()-t0;HST.listen++;HST.listeMs=Math.max(HST.listeMs,f.t);stuecke(o).forEach(function(k){FERTIG.add(k)});return true}
- function hausKey(o,q){return o.k+':'+q}
+ function hausKey(o,q){return(o.kv!=null?o.kv:o.k)+':'+q}
  function hausRein(key,r){HB.set(key,r);HBB+=r.sp.px.length;while(HBB>HGR&&HB.size>1){var alt=HB.keys().next().value;HBB-=HB.get(alt).sp.px.length;HB.delete(alt)}}
  // N7a3a: halbe Bilder merken (Schlüssel = 1×-Bild oder Gebäude-Schlüssel), höchstens K2GR Bytes, älteste fallen heraus
  function k2Rein(key,r){var a=K2.get(key);if(a){K2B-=a.sp.px.length;K2.delete(key)}K2.set(key,r);K2B+=r.sp.px.length;while(K2B>K2GR&&K2.size>1){var alt=K2.keys().next().value;K2B-=K2.get(alt).sp.px.length;K2.delete(alt);H2ST.verworfen++}}
@@ -296,7 +300,8 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
  return{RAMPE:RAMPE,HALTEN:HALTEN,orte:orte,postenListe:postenListe,imPosten:imPosten,orteUm:orteUm,postenFehlen:function(A,seed,OR,x,y){return orteUm(A,seed,OR,x,y,true)},PL:PL,
   ortBei:function(X,Y){var b=null;orte.forEach(function(o){if(b!=null||o.posten)return;var i=lok(o,X),j=Y-o.y0;if(i>=0&&i<o.W&&j>=0&&j<o.W)b=o.k});return b},   // N7b2: Ort (Nummer), dessen Planquadrat das Feld enthält (nur Orte, keine Posten)
   fpFarben:function(f){return farben(f)},   // N7b3: Boden-, Dach-, Wand- und Mauerfarben für die Kulisse in First Person (fpausschnitt.js)
-  postenAn:function(an){POSTEN=!!an},   // N7a2c: Posten einschalten (Notausschalter ?n7a2c=0 lässt es aus)
+  postenAn:function(an){POSTEN=!!an},zeitGroesse:function(f){GZ=f||null},   // N7c2
+    // N7a2c: Posten einschalten (Notausschalter ?n7a2c=0 lässt es aus)
   postenStand:function(){var n=0,b=0;orte.forEach(function(o){if(o.posten){n++;if(o.EF)b++}});return{posten:n,listen:LIP.length,orteMitListe:PL.size,anfragen:gefragtP.size,ms:PST.ms,maxMs:PST.maxMs}},aufnehmen:aufnehmen,stuecke:stuecke,bedarf:bedarf,flachen:flachen,bei:bei,frei:frei,fuerBild:fuerBild,imOrt:imOrt,hinaus:hinaus,
   // N7a2b1: echte Böden einschalten (sb = stadtbild.js, kl = karteilader.js neu(…)); wartende() → Kartenstücke der Orte, die auf Kartei-Bilder gewartet haben
   bilder:function(sb,kl,opt){SBx=sb||null;KL=kl||null;ECHT=!(opt&&opt.haeuser===false);HGR=opt&&opt.hausSpeicher||HAUS;ABSCHNITTE=!(opt&&opt.abschnitte===false);HALBAN=!(opt&&opt.halb===false);K2GR=opt&&opt.halbSpeicher||HALB_GR;VIERAN=!(opt&&opt.viertel===false);K4GR=opt&&opt.viertelSpeicher||VIERTEL_GR},   // N7a3b: opt.viertel:false (?n7a3b=0)   // N7a3a: opt.halb:false = ½ bleibt bei den Klötzen (?n7a3=0), halbSpeicher nur für Tests   // N7a2b3: opt.abschnitte:false = Gebäudebilder am Stück (Notausschalter ?n7a2b3=0)   // hausSpeicher: nur für Tests   // N7a2b2: opt.haeuser:false = Gebäude bleiben Klötze (Notausschalter ?n7a2b2=0)
