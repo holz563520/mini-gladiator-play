@@ -62,14 +62,23 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
   if(kind==='claw'||kind==='slam'){const zone=kind==='slam'?'slam':TS.zoneOf(limb,o.back),key=(V.id??V.g.name)+'|'+kind+'|'+zone;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN||seen.has(key)))return false;nahForce=false;seen.add(key);
    TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='slam'?'Hieb von oben':'Prankenhieb: '+STELLE_DE[zone]+(zone==='face'&&o.sloth?' (Sichelkrallen)':''))+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
+  // B5c3: Wegzerren zeigt den ersten Biss beim Zerren je Opfer (wie Abriss und Kopfbiss ohne Schadensschwelle), der Genickbiss immer
+  if(kind==='pin'&&o.drag){const key=(V.id??V.g.name)+'|drag';if(seenB!==run.b){seenB=run.b;seen.clear();}if(!nahForce&&(TS.active||seen.has(key)))return false;nahForce=false;seen.add(key);
+   TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo='Wegzerren: '+(BSTELLE_DE[limb]||limb);return true;}
+  if(kind==='nape'){TS.play({kind,limb:'neck',victim:V,beast:TS.bear(b),...o});nahInfo='Genickbiss';return true;}
   if(kind==='bite'||kind==='pin'){const zone=TS.biteZone(limb),key=(V.id??V.g.name)+'|'+kind+'|'+zone,min=kind==='pin'?NAH_MIN_PIN:NAH_MIN_BISS;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<min||seen.has(key)))return false;nahForce=false;seen.add(key);
    TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='pin'?'Niederdrücken: ':o.held?'Biss (gepackt): ':'Biss: ')+(BSTELLE_DE[limb]||limb)+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
-  TS.play({kind,limb,victim:V,beast:TS.bear(b)});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb);return true;};
+  TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb)+(o.toss?', Glied schleudern':'');return true;};
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>TS.skip();
+ $('nahSchleudern').checked=!!K.OPT.schleudern;$('nahSchleudern').addEventListener('change',()=>{K.OPT.schleudern=$('nahSchleudern').checked?1:0;});$('nahGenick').checked=!!K.OPT.genick;$('nahGenick').addEventListener('change',()=>{K.OPT.genick=$('nahGenick').checked?1:0;});// B5c3
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
  document.addEventListener('click',ev=>{const k=ev.target.closest('[data-nah]')?.dataset.nah;if(!k)return;build();const b=S.battle,a=b.actors.find(x=>x.bear&&x.team===0),pu=b.actors.find(x=>!x.bear&&!x.dog);if(!a||!pu)return;const limb=val('nahGlied');
   const wie=val('nahWie'),st=val('nahStelle');
+  if(k==='nape'||k==='drag'){// B5c3
+   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force=k;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
+   else{TS.play({kind:k==='nape'?'nape':'pin',limb:k==='nape'?'neck':(Math.random()<.5?'ls':'rs'),drag:k==='drag',victim:pu,beast:TS.bear(a),kill:k==='nape',armored:false,preview:true});nahInfo=(k==='nape'?'Genickbiss':'Wegzerren')+' (nur Nahaufnahme)';}
+   return;}
   if(k==='bite'||k==='pin'){const part=val('nahBiss');
    if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force=k;K.forceAt=part;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
    else{TS.play({kind:k,limb:part,victim:pu,beast:TS.bear(a),kill:$('nahTod').checked,armored:false,preview:true});nahInfo=(k==='pin'?'Niederdrücken: ':'Biss: ')+BSTELLE_DE[part]+' (nur Nahaufnahme)';}
@@ -79,7 +88,7 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
    else{TS.play({kind:k,limb:part,back,victim:pu,beast:TS.bear(a),kill:$('nahTod').checked,armored:false,preview:true});nahInfo=(k==='slam'?'Hieb von oben':'Prankenhieb: '+$('nahStelle').selectedOptions[0].textContent)+' (nur Nahaufnahme)';}
    return;}
   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;K.force=k==='flay'&&wie==='claw'?'flayclaw':k;K.forceLimb=k==='tear'?limb:null;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
-  else{TS.play({kind:k,limb:k==='flay'?wie:limb,victim:pu,beast:TS.bear(a),preview:true});nahInfo=k==='crush'?'Kopfbiss (nur Nahaufnahme)':k==='flay'?'Gesicht abziehen mit '+(wie==='claw'?'Krallen':'Zähnen')+' (nur Nahaufnahme)':'Abriss: '+LIMB_DE[limb]+' (nur Nahaufnahme)';}});
+  else{TS.play({kind:k,limb:k==='flay'?wie:limb,victim:pu,beast:TS.bear(a),preview:true,toss:!!K.OPT.schleudern});nahInfo=k==='crush'?'Kopfbiss (nur Nahaufnahme)':k==='flay'?'Gesicht abziehen mit '+(wie==='claw'?'Krallen':'Zähnen')+' (nur Nahaufnahme)':'Abriss: '+LIMB_DE[limb]+' (nur Nahaufnahme)';}});
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(TS.cur||TS.q.length){if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));if(TS.cur){if(shotCv.hidden)shotCv.hidden=false;TS.paint(shotCv);}}
   if(!TS.cur&&!TS.q.length&&!shotCv.hidden)shotCv.hidden=true;};requestAnimationFrame(frame);}
@@ -95,7 +104,7 @@ $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['artA','artB','zahlA','zahlB','sorteA','sorteB','rasseA','rasseB','stufeA','stufeB','waffeA','waffeB','ruestA','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of ['tear','head','skalp','schaden','haerte','tempo'])$(id).addEventListener('input',sync);
 $('reakt').checked=!!K.OPT.reakt;$('reakt').addEventListener('change',()=>{K.OPT.reakt=$('reakt').checked?1:0;});
-for(const [id,en,de,text] of K.ATTACKS)if(!['leave','flee'].includes(id))$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
+for(const [id,en,de,text] of K.ATTACKS)if(!['leave','flee','toss'].includes(id))$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
 $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;const b=S.battle?.actors.find(a=>a.bear&&a.team===0&&!a.g.dead);if(b){b.cool=0;if(k==='threat')b.threatDone=false;}};
 
 // ---------- Zustand ----------
@@ -105,7 +114,7 @@ function karte(a){
  if(a.bear){const D=a.bear,Br=B.breed(D.breed);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(Br.name)} · ${D.weight} kg · Seite ${a.team?'B':'A'}<br>`+
   (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:a.fled?'<span class="tot">geflohen</span>':`${esc(MODE_DE[a.mode]||a.mode)}`)+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Mut ${bar(a.morale)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
-  `</div><small>Treffer ${a.hits} · getötet ${a.kills} · abgerissen ${a.torn||0} · Kopfbisse ${a.crushed||0} · Gesichter abgezogen ${a.flayed||0} · gepackt ${a.grapples||0} · umgesprungen ${a.pounces||0} · geschleudert ${a.flung||0} · weggezerrt ${a.dragged||0}`+(K.lame(a)>0?` · lahmt ${Math.round(K.lame(a)*100)} %`:'')+`</small></div>`;}
+  `</div><small>Treffer ${a.hits} · getötet ${a.kills} · abgerissen ${a.torn||0} · geschleudert (Glied) ${a.tossed||0} · Kopfbisse ${a.crushed||0} · Genickbisse ${a.napes||0} · Gesichter abgezogen ${a.flayed||0} · gepackt ${a.grapples||0} · umgesprungen ${a.pounces||0} · geschleudert ${a.flung||0} · weggezerrt ${a.dragged||0}`+(K.lame(a)>0?` · lahmt ${Math.round(K.lame(a)*100)} %`:'')+`</small></div>`;}
  if(a.dog){return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(a.dog.breedName||'Hund')} · ${a.dog.weight} kg · Seite ${a.team?'B':'A'}<br>`+(a.g.dead?'<span class="tot">tot</span>':a.fled?'<span class="tot">geflohen</span>':a.submit?'<span class="tot">unterwirft sich</span>':`Gesundheit ${bar(DOG.health(a))} Blut ${bar(a.blood,1)}`)+'</div>';}
  const g=a.g,weg=Object.entries(g.body).filter(([,p])=>p.missing).map(([id])=>M.partName?M.partName(id):id);
  return `<div class="karte"><b>${esc(g.name)}</b> · Mensch · Seite ${a.team?'B':'A'}<br>`+(g.dead?`<span class="tot">tot: ${esc(g.cause||'')}</span>`:a.pinnedBy?'<span class="tot">liegt unter dem Bären</span>':a.grabbedBy?'<span class="tot">vom Bären gepackt</span>':a.down?'<span class="tot">am Boden</span>':`Gesundheit ${bar(M.health(g))} Blut ${bar(g.blood??100,1)}`)+
@@ -130,7 +139,7 @@ const cam={x:520,y:390};M.battleCamera=b=>{if(!b?.baer||!run)return null;const z
 
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
- $('serie').innerHTML=`Seite A gewinnt <b>${R.wins[0]}</b> · Seite B gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Bären ${R.deadBears} · geflohene Bären ${R.fled} · abgerissene Gliedmaßen ${R.torn} · Kopfbisse ${R.crushed} · Gesichter abgezogen ${R.flayed} · gepackt ${R.grapples} · geschleudert ${R.flung} · weggezerrt ${R.dragged} · Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+ $('serie').innerHTML=`Seite A gewinnt <b>${R.wins[0]}</b> · Seite B gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Bären ${R.deadBears} · geflohene Bären ${R.fled} · abgerissene Gliedmaßen ${R.torn} · Genickbisse ${R.napes} · Kopfbisse ${R.crushed} · Gesichter abgezogen ${R.flayed} · gepackt ${R.grapples} · geschleudert ${R.flung} · weggezerrt ${R.dragged} · Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
 for(const k of ['tear','head','skalp'])if(K.OPT[k]===0)$(k).value='0';// Notausschalter aus der Adresse
 sync();wSync();setTab('kampf');
 window.BAER_KAMPF_ED={build,spec,setTab,shots:TS};
