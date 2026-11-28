@@ -73,6 +73,15 @@ function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0
    for(j=0;j<n;j++){var hv=mix(h+j);if(hv&1&&v>=0)los(gi,v>>3,hv);else if(deg)los(gi,N.zu[N.ab[k]+(hv>>>1)%deg],hv)}}}
  z.rei.gr.zahl+=neu;return z.rei.n-n0}
 
+// N15b: Handels- und Versorgungsfahrten (Grund 0 und 1) eines Orts am Tag d für den Marktkern, ohne Weltkern: genau dieselbe Formel, dieselben Ziele und Lose
+// wie ort() (Test at3-n15b vergleicht). w = weltFuer(seed, A) bei gesetztem Netz (reisen.netzSetzen). out: flache Liste [Grund, Ziel, Los]*; Rückgabe Zahl der Fahrten.
+function weltFuer(seed,A){return welt({wg:{ans:A,seed:seed>>>0}})}
+function fahrten(w,k,d,out){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),m=0;out.length=0;
+ function f(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;out.push(gi,ziel,h);m++}
+ for(var gi=0;gi<2;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),n=anzahl(R.je[g],h),j;if(!n)continue;
+  if(gi===0){var L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(!L.length)continue;for(j=0;j<n;j++){var hj=mix(h+j);f(0,L[hj%L.length],mix(hj^0x55))}}
+  else{var v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)f(1,v>>3,mix(h+j))}}
+ return m}
 // Je Tick (aus reisen.schritt, vor den Ereignissen): Orte des Zeitfensters für die Ticks seit dem letzten Aufruf
 function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWeltkern(z))return;var w=welt(z),nO=w.nO;
  if(z.tick-gr.bis>TAG)gr.bis=z.tick-1;
@@ -116,7 +125,7 @@ function zaehler(z){var g=z.rei,o={an:!!(g&&g.gr),zahl:g&&g.gr?g.gr.zahl:0,je:{}
 function stand(gr){return gr?[gr.seit,gr.bis,gr.zahl]:null}
 function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!==3||!G(a[0],0,2147483647)||!G(a[1],-1,2147483647)||!G(a[2],0,4294967295))return null;return{seit:a[0],bis:a[1],zahl:a[2]}}
 
-var RG={GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
+var RG={weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
  zustand:zustand,person:person,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RG;else root.AT3REISEGRUND=RG;
 })(typeof self!=='undefined'?self:this);

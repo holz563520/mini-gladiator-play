@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "hinweis": "N15b Händler gleichen aus (AT3_NEUAUSRICHTUNG 9a.1, 7.3). Händler fahren mit den Handels- und Versorgungsreisen aus N13b, kaufen billig, verkaufen teuer, zahlen Zoll an den Herrscher des Ziels und halten Sperren ein. Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben.",
+ "ladung": [20, 80, 40, 240],
+ "ladungHinweis": "Höchstmenge je Fahrt in Wareneinheiten nach Art: 0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane",
+ "maxWaren": 4,
+ "maxWarenHinweis": "höchstens so viele Warengruppen je Fahrt (gemischte Ladung, die lohnendste zuerst)",
+ "spanne": 0.1,
+ "frachtJeTag": 0.03,
+ "restSoll": 0.5,
+ "zielSoll": 2,
+ "zielSollHinweis": "Händler füllen das Ziel bis zielSoll × Sollvorrat auf; 2 = Vorrat, bei dem markt.js ohne eigenes Angebot den Preis 1 rechnet",
+ "rastTage": [0, 1],
+ "zoll": {"empire": 0.08, "kingdom": 0.1, "principality": 0.12, "republic": 0.05, "merchant-league": 0.02, "theocracy": 0.1, "tribal-lands": 0.06, "robber-barony": 0.25},
+ "zollStreuung": 0.5,
+ "binnenzoll": 0.02,
+ "sperreProm": 80,
+ "sperreTage": 30,
+ "warenSperren": {"theocracy": ["vice"], "republic": [], "merchant-league": []},
+ "mittelTage": 10
+}

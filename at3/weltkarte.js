@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='fa7c2d34', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='04a7b98b', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -84,7 +84,7 @@ function starten(o){
     okern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{okern.terminate()}catch(x){}okern=null;if(bk)bk.postMessage({art:'ortskernWeg'});if(kern&&kern.ortskernWeg)kern.ortskernWeg()}}catch(e){okern=null}}}
   if(!okern&&kern&&kern.ortskern)kern.ortskern(null);   // N7a4a2: kein eigener Ortskern → Weltkern rechnet die Sperrkarten eingebettet
   // N15a: Marktkern (marktkern.js) = eigener Hintergrundkern für Markt und Preis je Ort; fehlt er, rechnet der Bildkern ihn eingebettet (Regel 13). ?n15a=0 aus, ?n15ak=0 nur eingebettet.
-  if(N15A&&!/[?&]n15ak=0/.test(location.search)){try{mkern=new Worker(BASIS+'marktkern.js?v='+V+(/[?&]n7c2=0/.test(location.search)?'&n7c2=0':''));mkern.onmessage=function(e){mkAntwort(e.data)};
+  if(N15A&&!/[?&]n15ak=0/.test(location.search)){try{mkern=new Worker(BASIS+'marktkern.js?v='+V+(/[?&]n7c2=0/.test(location.search)?'&n7c2=0':'')+(/[?&]n15b=0/.test(location.search)?'&n15b=0':''));mkern.onmessage=function(e){mkAntwort(e.data)};
     mkern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{mkern.terminate()}catch(x){}mkern=null;mkT=-1;mkTag(spTagM)}}catch(e){mkern=null}}
 
  // ── Vom Weltkern (über kernstart.js beiWs): Erde und Kartenstücke weiterreichen ──

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='fa7c2d34', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='04a7b98b', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -177,12 +177,17 @@ function reiseHtml(o){if(!o.wegN&&!o.gastN&&!o.kommenN)return '<br><span class="
  var top=Object.keys(o.weg).sort(function(a,b){return o.weg[b]-o.weg[a]})[0]||Object.keys(o.gast)[0]||'village';
  return '<br>'+esc(L.join(' · '))+'<br><span class="leise">'+esc(t('reise.witz.'+top))+'</span>'}
 // N15a: aufklappbare Markttabelle. Kopf: teuerste und billigste Gruppe; je Gruppe Preis (Ampel), Vorrat, Angebot, Bedarf, Fehlmenge je Spieltag; darunter Einzelwaren
+// N15b1: Händler, Zoll und Sperren unter der Markttabelle (Mittel der letzten Tage aus handel.js)
+function handelHtml(H){if(!H)return '';var h='<p class="leise">'+esc(t(H.zoll>=0.5?'handel.zoll':'handel.zoll0',{satz:Math.round(H.satz*100),binnen:Math.round(H.binnen*100),gold:flurZahl(H.zoll),herr:t('handel.sys.'+(H.sys||'none'))}));
+ if(H.sperrWaren&&H.sperrWaren.length)h+=' '+esc(t('handel.verbot',{waren:H.sperrWaren.join(', ')}));
+ if(H.gesperrt>0.05)h+=' '+esc(t('handel.fehde',{n:flurZahl(H.gesperrt)}));
+ return h+'</p>'}
 function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1)});if(!G.length)return '';
  var teuer=G.filter(function(x){return x.ampel==='dear'}).length,billig=G.filter(function(x){return x.ampel==='cheap'}).length,
   kopf=t('markt.zeile',{tag:m.tag,teuer:G[0].name,billig:G[G.length-1].name,nt:teuer,nb:billig}),
-  h='<details class="flur markt"><summary>'+esc(kopf)+'</summary><table><tr><th>'+esc(t('markt.gruppe'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.vorrat'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th><th>'+esc(t('markt.fehl'))+'</th></tr>';
- G.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td class="'+(x.ampel==='dear'?'schlecht':x.ampel==='cheap'?'gut':'')+'">'+flurZahl(x.preis)+' <span class="leise">'+esc(t('markt.ampel.'+x.ampel))+'</span></td><td>'+flurZahl(x.v)+'</td><td>'+(x.an>1e-9?flurZahl(x.an):'–')+'</td><td>'+(x.be>1e-9?flurZahl(x.be):'–')+'</td><td>'+(x.fehl>1e-9?'<b>'+flurZahl(x.fehl)+'</b>':'–')+'</td></tr>'});
- h+='</table>';
+  h='<details class="flur markt"><summary>'+esc(kopf)+'</summary><table><tr><th>'+esc(t('markt.gruppe'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.vorrat'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th><th>'+esc(t('markt.fehl'))+'</th>'+(m.handel?'<th>'+esc(t('handel.ein'))+'</th><th>'+esc(t('handel.aus'))+'</th>':'')+'</tr>';
+ G.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td class="'+(x.ampel==='dear'?'schlecht':x.ampel==='cheap'?'gut':'')+'">'+flurZahl(x.preis)+' <span class="leise">'+esc(t('markt.ampel.'+x.ampel))+'</span></td><td>'+flurZahl(x.v)+'</td><td>'+(x.an>1e-9?flurZahl(x.an):'–')+'</td><td>'+(x.be>1e-9?flurZahl(x.be):'–')+'</td><td>'+(x.fehl>1e-9?'<b>'+flurZahl(x.fehl)+'</b>':'–')+'</td>'+(m.handel?'<td>'+(x.ein>0.05?flurZahl(x.ein):'–')+'</td><td>'+(x.aus>0.05?flurZahl(x.aus):'–')+'</td>':'')+'</tr>'});
+ h+='</table>'+handelHtml(m.handel);
  if(m.waren&&m.waren.length){h+='<table><tr><th>'+esc(t('flur.ware'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th></tr>';
   m.waren.forEach(function(w){h+='<tr><td>'+esc(w.name)+'</td><td>'+flurZahl(w.preis)+'</td><td>'+(w.an>1e-9?flurZahl(w.an):'–')+'</td><td>'+(w.be>1e-9?flurZahl(w.be):'–')+'</td></tr>'});h+='</table>'}
  return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'}

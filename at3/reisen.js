@@ -60,6 +60,10 @@ function route(A,Z,p){var n=NETZ;if(A===Z)return[A];var s=++n.stamp,g=n.g,vor=n.
   for(var j=n.ab[u];j<n.ab[u+1];j++){var v=n.zu[j];if(fe[v]===s)continue;var k=kosten(n.ka[j],p);if(k<0)continue;var c=g[u]+k+1;
    if(st[v]!==s||c<g[v]){st[v]=s;g[v]=c;vor[v]=u;hPush(v,c)}}}
  if(fe[Z]!==s)return null;var L=[];for(var w=Z;w!==-1;w=vor[w])L.push(w);L.reverse();return L.length>MAX_KNOTEN?null:L}
+// N15b: Fahrzeit von → nach bei Tempo p in Ticks wie eine echte Reise (gleiche Route und Zeiten wie routeNeu). Ohne Route für Karren/Karawane zu Fuß
+// (wie reisegruende.ohneRoute). Rückgabe {p, t, n} oder null (keine Verbindung). Für den Marktkern (Händler, N15b); setzt ein Netz voraus (netzSetzen).
+function dauer(von,nach,p){if(!NETZ||von>=NETZ.nO||nach>=NETZ.nO)return null;var L=route(von,nach,p);if(!L&&p!==0){p=0;L=route(von,nach,0)}if(!L)return null;
+ var d=0;for(var i=1;i<L.length;i++){var e=kante(L[i-1],L[i],p);d+=e>=0?zeit(e,p):1}return{p:p,t:d,n:L.length}}
 // Helferauftrag „reise“: a.paare = [von, nach, p]*; Antwort Int32Array [n, Knoten …]* (n = 0: keine Route)
 function rechnen(a){if(a.netz){netzSetzen(a.netz.roh,a.netz.key);a.netz=null}
  var P=a.paare,m=P.length/3,out=[],i,j;if(!netzHat(a.key)){for(i=0;i<m;i++)out.push(0);return Int32Array.from(out)}
@@ -209,6 +213,6 @@ function ausStand(d,z){var M=2147483647,i;
 
 var RS={ARTEN:ARTEN,STAND:STAND,TEMPO:TEMPO,SEE:SEE,LEN:LEN,FRIST:FRIST,JE_TICK:JE_TICK,JE_AUFTRAG:JE_AUFTRAG,MAX_REISEN:MAX_REISEN,FREI:FREI,ROUTE:ROUTE,WARTET:WARTET,UNTERWEGS:UNTERWEGS,
  neu:neu,befehl:befehl,vorab:vorab,schritt:schritt,uebernehmen:uebernehmen,rechnen:rechnen,anlegen:anlegen,lage:lage,zielOrt:zielOrt,abdruck:abdruck,stand:stand,ausStand:ausStand,
- zaehler:zaehler,bytes:bytes,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,netz:function(){return NETZ},_stand:stand_};
+ zaehler:zaehler,bytes:bytes,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_};
 if(typeof module!=='undefined'&&module.exports)module.exports=RS;else root.AT3REISEN=RS;
 })(typeof self!=='undefined'?self:this);
