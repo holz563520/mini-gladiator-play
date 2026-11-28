@@ -1,0 +1,151 @@
+{
+ "format":1,
+ "hinweis":"Ziele, Beziehungen und Ereignisse von Arena Theory 3.0 (Schritt N9e, 28.11.2026, AT3_NEUAUSRICHTUNG.md 14.1–14.2, Paket I00). Nur Datenmodell und Prüfung im Master-Editor; das Spiel lädt diese Datei noch nicht, gehandelt wird erst mit D1a. Englische Texte (en) und Gewichte (einfluss, rangwert) sind Entwurf und Vorschlag (Regel 11), frei:false bis Thomas sie freigibt. Kultur, Religion, Herrschaft und Familie sind getrennte Zugehörigkeiten.",
+ "zugehoerigkeiten":[
+   {"id":"kultur","de":"Kultur","quelle":"kulturen.json (Nummer 1–24)","en":"Culture","frei":false},
+   {"id":"religion","de":"Religion","quelle":"religionen.json (Kennung)","en":"Faith","frei":false},
+   {"id":"herrschaft","de":"Herrschaft","quelle":"weltgen.js Herrschaften (Einheit)","en":"Realm","frei":false},
+   {"id":"familie","de":"Familie","quelle":"Familienkennung (Haus)","en":"House","frei":false}
+ ],
+ "bereiche":[
+   {"id":"verwaltung","de":"Verwaltung","ketten":["Reich","Rat"],"en":"Administration"},
+   {"id":"familie","de":"Familie","ketten":[],"en":"Family"},
+   {"id":"militaer","de":"Militär","ketten":["truppen"],"en":"Military"},
+   {"id":"gilde","de":"Gilden","ketten":["Rat"],"en":"Guilds"},
+   {"id":"religion","de":"Religion","ketten":["Tempel"],"en":"Faith"},
+   {"id":"unterwelt","de":"Unterwelt","ketten":["Außerhalb"],"en":"Underworld"}
+ ],
+ "beziehungsarten":[
+   {"id":"familie","de":"Familie","gerichtet":false,"rollen":{"elternteil":"kind","kind":"elternteil","ehe":"ehe","geschwister":"geschwister"},"bereiche":["familie"],"hebel":"","erbe":"ja","einfluss":0,"en":"family","frei":false},
+   {"id":"freundschaft","de":"Freundschaft (Vertrauen)","gerichtet":true,"bereiche":["verwaltung","familie","militaer","gilde","religion","unterwelt"],"hebel":"","erbe":"nein","einfluss":0,"en":"trusts","frei":false},
+   {"id":"feindschaft","de":"Feindschaft (Misstrauen)","gerichtet":true,"bereiche":["verwaltung","familie","militaer","gilde","religion","unterwelt"],"hebel":"","erbe":"pruefen","einfluss":0,"en":"distrusts","frei":false},
+   {"id":"gefaelligkeit","de":"Gefälligkeit (von hat etwas gut bei zu)","gerichtet":true,"bereiche":["verwaltung","familie","militaer","gilde","religion","unterwelt"],"hebel":"von","erbe":"nein","einfluss":10,"ueber":"a favour he owes {n}","en":"is owed a favour by","frei":false},
+   {"id":"schuld","de":"Schuld (von ist Gläubiger von zu)","gerichtet":true,"bereiche":["verwaltung","familie","gilde","unterwelt","religion"],"hebel":"von","erbe":"ja","einfluss":30,"ueber":"his debts to {n}","en":"holds the debts of","frei":false},
+   {"id":"patronage","de":"Patronage (von ist Patron von zu)","gerichtet":true,"bereiche":["verwaltung","militaer","gilde","religion","unterwelt"],"hebel":"von","erbe":"pruefen","einfluss":20,"ueber":"his patron {n}","en":"is the patron of","frei":false},
+   {"id":"glaube","de":"Religiöse Bindung (von folgt dem Priester zu)","gerichtet":true,"bereiche":["religion"],"hebel":"zu","erbe":"nein","einfluss":10,"ueber":"his priest {n}","en":"listens to the sermons of","frei":false},
+   {"id":"buendnis","de":"Bündnis","gerichtet":false,"bereiche":["verwaltung","militaer","familie"],"hebel":"","erbe":"pruefen","einfluss":5,"en":"is allied with","frei":false},
+   {"id":"geheimnis","de":"Geheimnis (von weiß etwas über zu)","gerichtet":true,"bereiche":["verwaltung","familie","militaer","gilde","religion","unterwelt"],"hebel":"von","erbe":"nein","einfluss":25,"ueber":"what {n} knows","en":"knows something about","frei":false}
+ ],
+ "lagen":[
+   {"id":"amt-frei","de":"Ein Amt ist frei oder wackelt","en":"a chair is empty"},
+   {"id":"erbe-offen","de":"Nachfolge ungeklärt","en":"the succession is unclear"},
+   {"id":"oberherr-schwach","de":"Oberherr schwach oder fern","en":"the overlord is weak or far away"},
+   {"id":"kasse-leer","de":"Kasse leer, Schulden drücken","en":"the purse is empty"},
+   {"id":"handel-gesperrt","de":"Handel gesperrt oder verteuert","en":"trade is blocked"},
+   {"id":"tempel-arm","de":"Tempel arm, Gläubige laufen weg","en":"the temple is poor"},
+   {"id":"fehde-offen","de":"Offene Fehde","en":"a feud is open"},
+   {"id":"gunst-fehlt","de":"Keine Gunst bei Höhergestellten","en":"nobody important returns his letters"},
+   {"id":"ruhe","de":"Nichts drückt","en":"nothing presses"}
+ ],
+ "mittel":[
+   {"id":"gold","de":"Gold","en":"gold"},
+   {"id":"truppen","de":"Truppen","en":"soldiers"},
+   {"id":"stimmen","de":"Stimmen","en":"votes"},
+   {"id":"anspruch","de":"Anspruch (Urkunde, Blut)","en":"a claim"},
+   {"id":"gunst","de":"Gunst Höherer","en":"favour"},
+   {"id":"wissen","de":"Wissen, Akten","en":"knowledge"},
+   {"id":"waren","de":"Waren","en":"goods"},
+   {"id":"glaeubige","de":"Gläubige","en":"the faithful"},
+   {"id":"kontakte","de":"Kontakte","en":"friends in useful places"},
+   {"id":"zeit","de":"Geduld","en":"patience"}
+ ],
+ "hindernisse":[
+   {"id":"rivale","de":"Rivale","en":"a rival"},
+   {"id":"schulden","de":"eigene Schulden","en":"his own debts"},
+   {"id":"kein-anspruch","de":"kein Anspruch","en":"no claim worth the parchment"},
+   {"id":"gesetz","de":"Gesetz, Brauch","en":"the law"},
+   {"id":"oberherr","de":"Oberherr","en":"his overlord"},
+   {"id":"misstrauen","de":"Misstrauen","en":"distrust"},
+   {"id":"armut","de":"Armut","en":"poverty"},
+   {"id":"entfernung","de":"Entfernung","en":"the distance"},
+   {"id":"feind","de":"Feind","en":"an enemy"}
+ ],
+ "handlungen":[
+   {"id":"unterstuetzer-werben","de":"Unterstützer werben","mittel":["kontakte","gunst"],"en":"court supporters"},
+   {"id":"bestechen","de":"Bestechen","mittel":["gold"],"en":"bribe someone"},
+   {"id":"stimmen-kaufen","de":"Stimmen kaufen","mittel":["gold","stimmen"],"systeme":["republic","merchant-league"],"en":"buy votes"},
+   {"id":"verhandeln","de":"Verhandeln","mittel":["kontakte"],"en":"negotiate"},
+   {"id":"heirat-anbahnen","de":"Heirat anbahnen","mittel":["anspruch","gunst"],"en":"arrange a marriage"},
+   {"id":"kredit-aufnehmen","de":"Kredit aufnehmen","mittel":["kontakte"],"en":"borrow money"},
+   {"id":"schulden-tilgen","de":"Schulden tilgen","mittel":["gold","waren"],"en":"pay what he owes"},
+   {"id":"spenden","de":"Spenden, Opfer","mittel":["gold","waren"],"en":"donate loudly"},
+   {"id":"klagen","de":"Klagen, Urkunde vorlegen","mittel":["anspruch","wissen"],"en":"sue"},
+   {"id":"druck-machen","de":"Mit Wissen Druck machen","mittel":["wissen"],"en":"mention what he knows"},
+   {"id":"buendnis-suchen","de":"Bündnis suchen","mittel":["kontakte","truppen"],"en":"look for allies"},
+   {"id":"abspalten","de":"Sich abspalten","mittel":["truppen","gold"],"en":"stop paying tribute"},
+   {"id":"spiele-ausrichten","de":"Spiele ausrichten","mittel":["gold"],"en":"throw games"},
+   {"id":"predigen","de":"Predigen","mittel":["glaeubige"],"en":"preach"},
+   {"id":"versoehnen","de":"Versöhnung anbieten","mittel":["gold","kontakte"],"en":"offer peace and a goat"},
+   {"id":"abwarten","de":"Abwarten","mittel":["zeit"],"en":"wait"}
+ ],
+ "zielarten":[
+   {"id":"amt-gewinnen","de":"Amt gewinnen","anlaesse":["amt-frei","tod","absetzung"],"mittel":["gold","stimmen","gunst","kontakte"],"hindernisse":["rivale","gesetz","misstrauen"],"handlungen":["unterstuetzer-werben","bestechen","stimmen-kaufen","spiele-ausrichten"],"neigung":["greed","arena-love"],"neu":["amtswechsel","wahl","tod"],"en":"Wants a bigger chair.","frei":false},
+   {"id":"erbe-sichern","de":"Erbanspruch sichern","anlaesse":["erbe-offen","tod","geburt"],"mittel":["anspruch","gunst","truppen"],"hindernisse":["rivale","kein-anspruch","gesetz"],"handlungen":["heirat-anbahnen","klagen","unterstuetzer-werben","buendnis-suchen"],"neigung":["honour"],"neu":["erbfall","heirat","geburt","tod"],"en":"Wants to inherit before anyone else does.","frei":false},
+   {"id":"unabhaengigkeit","de":"Unabhängigkeit erreichen","anlaesse":["oberherr-schwach","demuetigung"],"mittel":["truppen","gold","kontakte"],"hindernisse":["oberherr","armut"],"handlungen":["buendnis-suchen","abspalten","unterstuetzer-werben"],"neigung":["honour","cruelty"],"neu":["krieg-ende","vertrag","amtswechsel"],"en":"Wants to stop answering to anyone.","frei":false},
+   {"id":"schulden-abbauen","de":"Schulden abbauen","anlaesse":["kasse-leer","schuld-aufgenommen"],"mittel":["gold","waren","kontakte","zeit"],"hindernisse":["schulden","armut"],"handlungen":["schulden-tilgen","verhandeln","kredit-aufnehmen"],"neigung":["greed"],"neu":["schuld-beglichen","schuld-aufgenommen"],"en":"Wants his creditors to forget his name.","frei":false},
+   {"id":"handel-oeffnen","de":"Handel öffnen","anlaesse":["handel-gesperrt"],"mittel":["waren","kontakte","gold"],"hindernisse":["gesetz","rivale","entfernung"],"handlungen":["verhandeln","bestechen","buendnis-suchen"],"neigung":["greed"],"neu":["vertrag","vertragsbruch"],"en":"Wants the road open and the toll closed.","frei":false},
+   {"id":"tempel-staerken","de":"Tempel stärken","anlaesse":["tempel-arm","spende"],"mittel":["glaeubige","gold"],"hindernisse":["armut","rivale"],"handlungen":["predigen","spenden","spiele-ausrichten"],"neigung":["piety"],"neu":["spende","demuetigung"],"en":"Wants fuller pews and heavier offering bowls.","frei":false},
+   {"id":"fehde-beilegen","de":"Fehde beilegen","anlaesse":["fehde-offen","fehde-beginn"],"mittel":["gold","kontakte","gunst","zeit"],"hindernisse":["feind","misstrauen"],"handlungen":["versoehnen","verhandeln","heirat-anbahnen"],"neigung":["piety"],"neu":["fehde-beigelegt","verrat"],"en":"Wants the feud buried, ideally not with him in it.","frei":false},
+   {"id":"rache","de":"Rache nehmen","anlaesse":["demuetigung","verrat","fehde-beginn"],"mittel":["truppen","wissen","gold"],"hindernisse":["feind","gesetz"],"handlungen":["druck-machen","klagen","buendnis-suchen"],"neigung":["honour","cruelty"],"neu":["fehde-beigelegt","tod"],"en":"Wants someone to regret something.","frei":false},
+   {"id":"gunst-gewinnen","de":"Gunst gewinnen","anlaesse":["gunst-fehlt"],"mittel":["gold","kontakte"],"hindernisse":["rivale","misstrauen"],"handlungen":["spenden","unterstuetzer-werben","spiele-ausrichten"],"neigung":["arena-love","greed"],"neu":["amtswechsel","hilfe"],"en":"Wants to be invited to the good dinners.","frei":false},
+   {"id":"bewahren","de":"Bestehendes bewahren (ruhige Phase)","anlaesse":["ruhe"],"mittel":["zeit"],"hindernisse":[],"handlungen":["abwarten"],"neigung":[],"neu":["tod","demuetigung","schuld-aufgenommen"],"en":"Wants nothing to change, for once.","frei":false}
+ ],
+ "ereignisarten":[
+   {"id":"tod","de":"Tod","rollen":["verstorben"],"natur":true,"feindlich":false,"folgen":["amt","besitz","beziehung"],"erinnerung":true,"en":"a death","frei":false},
+   {"id":"geburt","de":"Geburt","rollen":["kind","elternteil"],"natur":true,"feindlich":false,"folgen":["beziehung"],"erinnerung":true,"en":"a birth","frei":false},
+   {"id":"amtswechsel","de":"Amtswechsel","rollen":["neu","alt"],"natur":false,"feindlich":false,"folgen":["amt"],"erinnerung":true,"en":"a change of office","frei":false},
+   {"id":"absetzung","de":"Absetzung","rollen":["abgesetzt","verursacher"],"natur":false,"feindlich":true,"folgen":["amt","beziehung"],"erinnerung":true,"en":"a dismissal","frei":false},
+   {"id":"wahl","de":"Wahl","rollen":["gewaehlt","verlierer"],"natur":false,"feindlich":false,"folgen":["amt","beziehung"],"erinnerung":true,"en":"an election","frei":false},
+   {"id":"erbfall","de":"Erbfall","rollen":["erbe","erblasser"],"natur":false,"feindlich":false,"folgen":["besitz","amt","beziehung"],"erinnerung":true,"en":"an inheritance","frei":false},
+   {"id":"heirat","de":"Heirat","rollen":["partner","partner"],"natur":false,"feindlich":false,"folgen":["beziehung"],"erinnerung":true,"en":"a wedding","frei":false},
+   {"id":"schuld-aufgenommen","de":"Schuld aufgenommen","rollen":["glaeubiger","schuldner"],"natur":false,"feindlich":false,"folgen":["beziehung","besitz"],"erinnerung":true,"en":"a loan","frei":false},
+   {"id":"schuld-beglichen","de":"Schuld beglichen","rollen":["glaeubiger","schuldner"],"natur":false,"feindlich":false,"folgen":["beziehung","besitz"],"erinnerung":false,"en":"a repaid debt","frei":false},
+   {"id":"hilfe","de":"Hilfe","rollen":["helfer","empfaenger"],"natur":false,"feindlich":false,"folgen":["beziehung"],"erinnerung":true,"en":"a helping hand","frei":false},
+   {"id":"verrat","de":"Verrat","rollen":["verraeter","opfer"],"natur":false,"feindlich":true,"folgen":["beziehung","ziel"],"erinnerung":true,"en":"a betrayal","frei":false},
+   {"id":"demuetigung","de":"Demütigung","rollen":["verursacher","opfer"],"natur":false,"feindlich":true,"folgen":["beziehung","ziel"],"erinnerung":true,"en":"a public humiliation","frei":false},
+   {"id":"spende","de":"Spende","rollen":["spender","empfaenger"],"natur":false,"feindlich":false,"folgen":["beziehung","besitz"],"erinnerung":false,"en":"a donation","frei":false},
+   {"id":"vertrag","de":"Vertrag","rollen":["partei","partei"],"natur":false,"feindlich":false,"folgen":["beziehung","besitz"],"erinnerung":true,"en":"a treaty","frei":false},
+   {"id":"vertragsbruch","de":"Vertragsbruch","rollen":["verursacher","opfer"],"natur":false,"feindlich":true,"folgen":["beziehung"],"erinnerung":true,"en":"a broken treaty","frei":false},
+   {"id":"fehde-beginn","de":"Fehde beginnt","rollen":["verursacher","opfer"],"natur":false,"feindlich":true,"folgen":["beziehung","ziel"],"erinnerung":true,"en":"the start of a feud","frei":false},
+   {"id":"fehde-beigelegt","de":"Fehde beigelegt","rollen":["partei","partei"],"natur":false,"feindlich":false,"folgen":["beziehung","ziel"],"erinnerung":true,"en":"a buried feud","frei":false},
+   {"id":"krieg-ende","de":"Krieg endet","rollen":["partei","partei"],"natur":false,"feindlich":false,"folgen":["besitz","beziehung"],"erinnerung":true,"en":"a peace","frei":false}
+ ],
+ "schutz":{"spieler":"spieler","regel":"Keine feindliche NPC-Handlung gegen Spieler, eigene Personen, Besitz und geschützte Lieferungen (AT3_INTRIGENWIRTSCHAFT.md 3, Neuausrichtung 14.5). Feindliche Ereignisse mit dem Spieler als Betroffenem nur, wenn der Spieler selbst Verursacher ist.","opferrollen":["opfer","abgesetzt"]},
+ "rangwert":{"hinweis":"Vorschlag: formaler Rang je Stufe der Amtskette, oberste Stufe 100, jede Stufe darunter 15 weniger, mindestens 10","oben":100,"schritt":15,"min":10},
+ "beispiel":{
+  "herrschaften":[
+    {"id":"h:1","sys":"empire","ober":""},
+    {"id":"h:7","sys":"principality","ober":"h:1"},
+    {"id":"h:9","sys":"principality","ober":"h:1"}
+  ],
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel): Hof eines Herzogtums unter dem Velarischen Reich, Nachbar gleicher Kultur verfeindet, Schatzmeister mit mehr Einfluss als Rang.",
+  "tag":140,
+  "personen":[
+    {"id":"p1","name":"Maxentius Cassivel","kultur":1,"religion":"thunderous-pantheon","herrschaft":"h:7","familie":"cassivel","amt":{"kette":"Reich","stufe":"Governor / Duke"},"ziel":{"art":"unabhaengigkeit","anlass":"e2","mittel":["truppen","kontakte"],"hindernisse":["oberherr","armut"],"unterstuetzer":["p5"],"naechste":"buendnis-suchen","seit":131}},
+    {"id":"p2","name":"Velius Tullaris","kultur":1,"religion":"thunderous-pantheon","herrschaft":"h:7","familie":"tullaris","amt":{"kette":"Reich","stufe":"Mayor / Magistrate"},"ziel":{"art":"amt-gewinnen","anlass":"amt-frei","mittel":["gold","gunst"],"hindernisse":["rivale"],"unterstuetzer":[],"naechste":"bestechen","seit":120}},
+    {"id":"p3","name":"Thalon Naukratos","kultur":2,"religion":"tide-ledger","herrschaft":"h:7","familie":"naukratos","amt":{"kette":"Tempel","stufe":"Priest"},"ziel":{"art":"tempel-staerken","anlass":"e3","mittel":["glaeubige"],"hindernisse":["armut"],"unterstuetzer":["p4"],"naechste":"predigen","seit":133}},
+    {"id":"p4","name":"Octavan Maxenta","kultur":1,"religion":"thunderous-pantheon","herrschaft":"h:7","familie":"maxenta","amt":{"kette":"Rat","stufe":"Guild Master"},"ziel":{"art":"handel-oeffnen","anlass":"handel-gesperrt","mittel":["waren","kontakte"],"hindernisse":["gesetz"],"unterstuetzer":[],"naechste":"verhandeln","seit":90}},
+    {"id":"p5","name":"Severan Cassivel","kultur":1,"religion":"thunderous-pantheon","herrschaft":"h:7","familie":"cassivel","amt":{"kette":"truppen","stufe":"Centurion"},"ziel":{"art":"gunst-gewinnen","anlass":"gunst-fehlt","mittel":["kontakte"],"hindernisse":["rivale"],"unterstuetzer":[],"naechste":"unterstuetzer-werben","seit":100}},
+    {"id":"p6","name":"Lucretan Aurelan","kultur":1,"religion":"thunderous-pantheon","herrschaft":"h:9","familie":"aurelan","amt":{"kette":"Reich","stufe":"Governor / Duke"},"ziel":{"art":"rache","anlass":"e4","mittel":["truppen","wissen"],"hindernisse":["feind"],"unterstuetzer":[],"naechste":"druck-machen","seit":136}},
+    {"id":"p7","name":"Rookery Nob","kultur":1,"religion":"thunderous-pantheon","herrschaft":"h:7","familie":"","amt":{"kette":"Außerhalb","stufe":"Rookery King"},"ziel":{"art":"bewahren","anlass":"ruhe","mittel":["zeit"],"hindernisse":[],"unterstuetzer":[],"naechste":"abwarten","seit":1}}
+  ],
+  "beziehungen":[
+    {"von":"p1","zu":"p5","art":"familie","rolle":"elternteil","bereich":"familie","wert":40,"seit":1,"anlass":""},
+    {"von":"p5","zu":"p1","art":"familie","rolle":"kind","bereich":"familie","wert":20,"seit":1,"anlass":""},
+    {"von":"p1","zu":"p2","art":"freundschaft","bereich":"verwaltung","wert":60,"seit":40,"anlass":""},
+    {"von":"p2","zu":"p1","art":"feindschaft","bereich":"verwaltung","wert":-40,"seit":120,"anlass":"e1"},
+    {"von":"p2","zu":"p1","art":"schuld","bereich":"verwaltung","wert":80,"seit":120,"anlass":"e1"},
+    {"von":"p4","zu":"p3","art":"gefaelligkeit","bereich":"gilde","wert":30,"seit":133,"anlass":"e3"},
+    {"von":"p1","zu":"p5","art":"patronage","bereich":"militaer","wert":50,"seit":100,"anlass":""},
+    {"von":"p4","zu":"p3","art":"glaube","bereich":"religion","wert":35,"seit":20,"anlass":""},
+    {"von":"p6","zu":"p1","art":"feindschaft","bereich":"verwaltung","wert":-70,"seit":136,"anlass":"e4"},
+    {"von":"p7","zu":"p2","art":"geheimnis","bereich":"unterwelt","wert":60,"seit":125,"anlass":"","geheim":true}
+  ],
+  "ereignisse":[
+    {"id":"e1","art":"schuld-aufgenommen","tag":120,"ort":210,"beteiligte":[{"person":"p2","rolle":"glaeubiger"},{"person":"p1","rolle":"schuldner"}],"anlass":"kasse-leer","folgen":[{"art":"beziehung","von":"p2","zu":"p1","bez":"schuld"}]},
+    {"id":"e2","art":"demuetigung","tag":131,"ort":210,"beteiligte":[{"person":"p6","rolle":"verursacher"},{"person":"p1","rolle":"opfer"}],"anlass":"fehde-offen","folgen":[{"art":"ziel","person":"p1","ziel":"unabhaengigkeit"}]},
+    {"id":"e3","art":"spende","tag":133,"ort":210,"beteiligte":[{"person":"p4","rolle":"spender"},{"person":"p3","rolle":"empfaenger"}],"anlass":"tempel-arm","folgen":[{"art":"beziehung","von":"p4","zu":"p3","bez":"gefaelligkeit"}]},
+    {"id":"e4","art":"verrat","tag":136,"ort":211,"beteiligte":[{"person":"p1","rolle":"verraeter"},{"person":"p6","rolle":"opfer"}],"anlass":"e2","folgen":[{"art":"beziehung","von":"p6","zu":"p1","bez":"feindschaft"},{"art":"ziel","person":"p6","ziel":"rache"}]}
+  ]
+ }
+}
