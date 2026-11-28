@@ -433,6 +433,7 @@
   "att.grund.no_world": "The world is not ready yet.",
   "att.hinweis": "No arena yet. Open Build \u203a Attractions \u203a Arena and pick a spot; the gods prefer flat ground.",
   "stadt.zeile": "{groesse} \u00b7 {leute} souls",
+  "leute.knopf": "The Pecking Order",
   "stadt.vorsteher": "Run by: {wer}",
   "stadt.keinVorsteher": "Run by: whoever shouts loudest.",
   "stadt.herr": "Lord: {wer}",

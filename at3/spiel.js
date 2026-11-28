@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='617275e8', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='3a5808b8', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -149,8 +149,13 @@ function stadtKarte(r){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLade
  var vw=vor?P.titelName(vor,t):'',hw=herr?P.titelName(herr,t):'',witz=t('stadt.witz.'+r.g);
  window.AT3SPIEL.stadtKarte={k:r.k,name:name,g:r.g,groesse:gr,einwohner:b.einwohner,vorsteher:vw,herr:hw};window.AT3SPIEL.angetippt='stadt:'+r.k;
  $('karte').innerHTML='<b>'+esc(name)+'</b><br>'+esc(t('stadt.zeile',{groesse:gr,leute:O.zahl(b.einwohner)}))+'<br>'+esc(vw?t('stadt.vorsteher',{wer:vw}):t('stadt.keinVorsteher'))+
-  '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>';
+  '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>'+(LEUTE_AUS||!KERN||!KERN.leute?'':'<br><button class="knopf klein" id="leuteKnopf">'+esc(t('leute.knopf'))+'</button>');
+ if($('leuteKnopf'))$('leuteKnopf').onclick=function(){leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw})};
  sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz)},function(){})}
+// N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
+var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
+function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
+ .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
 function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
  ortLaden()
  .then(function(D){if(tip!==ORT_LETZT)return;var O=window.AT3ORTE,b=O.bilanz(WSEED,r,D,r.einwZ),AP=window.AT3POSTEN,b0=r.g0!=null&&r.g0!==r.g?O.bilanz(WSEED,Object.assign({},r,{g:r.g0}),D):b,PO=AP&&!AP.AUS&&r.umg?AP.posten(WSEED,b0,r.umg,D,r.punkt,r.fremd):null;   // N7c2: Größe und Einwohner zur Spielzeit, Posten nach der Grundgröße
