@@ -50,11 +50,23 @@ const LIMB_DE={lh:'linke Hand',rh:'rechte Hand',lfa:'linker Unterarm',rfa:'recht
 let nahInfo='';
 if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='rfa'?' selected':''}>${LIMB_DE[id]}</option>`);
  // Der Kampfkern ruft K.shot im Bild des Geschehens. Nur im sichtbaren Kampf, nie in gerechneten Serien (dort ist S.battle ein anderer Kampf).
- K.shot=(kind,b,V,limb)=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;TS.play({kind,limb,victim:V,beast:TS.bear(b)});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb);return true;};
+ // B5c1: Prankenhieb und Hieb von oben im Kampf wie bei den Hunden (DOG.shotNote): nur schwere Treffer (ab NAH_MIN Schaden), jede Art je Opfer einmal im Kampf,
+ // ein tödlicher Treffer immer; läuft schon eine Nahaufnahme, entfällt die neue. Vom Knopf ausgelöste Angriffe (nahForce) zeigen sie immer.
+ const NAH_MIN=35,seen=new Set();let seenB=null,nahForce=false;$('nahMin').textContent=NAH_MIN;
+ const STELLE_DE={face:'Gesicht',chest:'Brust',belly:'Bauch',back:'Rücken',arm:'Arm'};
+ K.shot=(kind,b,V,limb,o={})=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
+  if(kind==='claw'||kind==='slam'){const zone=kind==='slam'?'slam':TS.zoneOf(limb,o.back),key=(V.id??V.g.name)+'|'+kind+'|'+zone;if(seenB!==run.b){seenB=run.b;seen.clear();}
+   if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN||seen.has(key)))return false;nahForce=false;seen.add(key);
+   TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='slam'?'Hieb von oben':'Prankenhieb: '+STELLE_DE[zone]+(zone==='face'&&o.sloth?' (Sichelkrallen)':''))+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
+  TS.play({kind,limb,victim:V,beast:TS.bear(b)});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb);return true;};
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>TS.skip();
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
  document.addEventListener('click',ev=>{const k=ev.target.closest('[data-nah]')?.dataset.nah;if(!k)return;build();const b=S.battle,a=b.actors.find(x=>x.bear&&x.team===0),pu=b.actors.find(x=>!x.bear&&!x.dog);if(!a||!pu)return;const limb=val('nahGlied');
-  const wie=val('nahWie');
+  const wie=val('nahWie'),st=val('nahStelle');
+  if(k==='claw'||k==='slam'){const back=k==='claw'&&st==='back',part=back?'chest':st;
+   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=back;K.force=k==='claw'?'swipe':'slam';K.forceAt=k==='claw'?part:null;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
+   else{TS.play({kind:k,limb:part,back,victim:pu,beast:TS.bear(a),kill:$('nahTod').checked,armored:false,preview:true});nahInfo=(k==='slam'?'Hieb von oben':'Prankenhieb: '+$('nahStelle').selectedOptions[0].textContent)+' (nur Nahaufnahme)';}
+   return;}
   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;K.force=k==='flay'&&wie==='claw'?'flayclaw':k;K.forceLimb=k==='tear'?limb:null;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
   else{TS.play({kind:k,limb:k==='flay'?wie:limb,victim:pu,beast:TS.bear(a),preview:true});nahInfo=k==='crush'?'Kopfbiss (nur Nahaufnahme)':k==='flay'?'Gesicht abziehen mit '+(wie==='claw'?'Krallen':'Zähnen')+' (nur Nahaufnahme)':'Abriss: '+LIMB_DE[limb]+' (nur Nahaufnahme)';}});
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;

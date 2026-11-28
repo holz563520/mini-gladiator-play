@@ -88,9 +88,16 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn primary" type="button" data-nah="tear">Glied abreißen<br><small>Limb torn off</small></button>
  <button class="btn primary" type="button" data-nah="flay">Gesicht abziehen<br><small>Face torn off</small></button>
  <label>mit<select id="nahWie"><option value="bite">Zähnen</option><option value="claw">Krallen (Lippenbär, am Stehenden)</option></select></label>
+</div>
+<div class="bbar"><label>Stelle<select id="nahStelle"><option value="head">Gesicht</option><option value="chest" selected>Brust</option><option value="belly">Bauch</option><option value="back">Rücken</option><option value="ls">linke Schulter</option><option value="rs">rechte Schulter</option><option value="lua">linker Arm</option><option value="rua">rechter Arm</option><option value="lfa">linker Unterarm</option><option value="rfa">rechter Unterarm</option></select></label>
+ <button class="btn primary" type="button" data-nah="claw">Prankenhieb<br><small>Paw swipe</small></button>
+ <button class="btn primary" type="button" data-nah="slam">Hieb von oben<br><small>Overhead slam</small></button>
+ <label class="frei"><input type="checkbox" id="nahTod"> tödlich (nur Nahaufnahme)</label></div>
+<div class="bbar">
  <label class="frei"><input type="checkbox" id="nahKampf" checked> im Kampf (Bär führt den Angriff in der Arena aus)</label>
  <button class="btn" type="button" id="nahStop">Nahaufnahme abbrechen</button></div>
-<p class="sub" id="nahText"></p></div>
+<p class="sub" id="nahText"></p>
+<p class="sub">Im Kampf kommen die Nahaufnahmen von Prankenhieb und Hieb von oben wie bei den Hunden nur bei schweren Treffern (ab <span id="nahMin"></span> Schaden), jede Art je Opfer einmal im Kampf, ein tödlicher Treffer immer. Die Knöpfe oben zeigen sie immer. Prankenhieb ins Gesicht mit einem Lippenbären: Sichelkrallen. Rücken im Kampf: die Übungsfigur dreht sich vom Bären weg.</p></div>
 <h2 data-tabs="kampf attacken">Angriff auslösen</h2>
 <div data-tabs="attacken"><div class="bbar">
  <label class="frei"><input type="checkbox" id="zeigen" checked> Reichweite und Treffpunkt zeigen</label>
@@ -122,7 +129,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.BAER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Wurfnetz-Editor), danach die Bären. Die Bärendateien werden nur hier und im Bären-Editor geladen.
-(async()=>{const V='37ab86be',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='286a1ac0',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','baer','baer-koepfe','baer-mini','baer-kampf','baer-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
