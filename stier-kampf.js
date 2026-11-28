@@ -57,7 +57,7 @@ K.makeFighter=function(D,team,x,y){
  const PR=probe(D,P.SH),u=P.sz*K.SCALE;
  Object.assign(a,{rex:true,stier:D,fig,P,PR,x,y,r:15*P.sz,ext:PR.stand[0]*u,tissue,max,wounds:[],blood:100,bleed:{},morale:100,energy:100,spray:[],dust:[],pool:null,velocity:0,a:team?Math.PI:0,
   mode:'approach',clock:0,duration:0,cool:rnd(.3,1),hit:0,victim:null,targetId:null,kills:0,hits:0,attacks:{},taken:0,lox:fig.ox,loz:fig.oz,ty:null,threatDone:false,phase:0,ticks:0,
-  charges:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0});
+  charges:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0,butts:0,caved:0});
  return a;};
 const out=a=>a.stier?a.g.dead||a.fled:a.down||a.surrendered||a.g.dead;K.out=out;
 K.health=b=>cl(Math.min(...['kopf','hals','brust'].map(p=>b.tissue[p]/b.max[p]),(b.tissue.bauch+b.tissue.vl+b.tissue.hl)/(b.max.bauch+b.max.vl+b.max.hl))*100*Math.min(1,b.blood/70),0,100);
@@ -145,8 +145,14 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
  if(landed){b.hits++;const p=t.g.body[partId];// Hornstich = tiefer Stich wie im Spiel (registerCombatInjury in sim.js): Stichzähler hoch, Blutung mindestens 3 + Stiche
   if(p&&kind==='gore'){p.deepStabs=Math.min(24,(p.deepStabs||0)+1);p.bleed=Math.max((p.bleed||0)+(1+dmg*.03)*f,3+p.deepStabs);}
   if(kind==='gore'){b.hornBlood=Math.min(1,(b.hornBlood||0)+.35);try{const pt=M.contactAnchor(t,partId||'chest');spray(b,pt.x,pt.y+8,Math.max(4,t.y-pt.y),8+dmg*.35,b.a);}catch{}}
-  if(!wasDead&&t.g.dead)b.kills++;}
+  if(!wasDead&&t.g.dead)b.kills++;
+  if(!t.g.dead&&!t.down&&t.g.body.chest&&!(t.g.body.chest.hp>0))caveIn(b,t);}
  return landed;}
+// Eingedrückter Brustkorb: 1.0 zählt eine Brust mit 0 erst unter Gesundheit 62 (sim.js, incapacitated). Gegen ein halbes Tonnengewicht gilt hier fest:
+// ist der Brustkorb eingedrückt, steht er nicht mehr auf (wie down() in sim.js, nur die Kampfwerte; Moral und Spielstand bleiben unberührt)
+function caveIn(b,t){M.fallFx?.onDown?.(t);t.hitsAtDown??=t.hitsTaken||0;t.healthAtDown??=Math.round(M.health(t.g));
+ t.down=true;t.kneeTimer=0;t.state='down';t.wind=0;t.block=false;t.reason='Ribcage caved in by '+b.g.name;t.downWhy='Brustkorb';b.caved++;
+ log(t.g.name+"'s ribcage has gone in like a basket under a cart. He stays down and breathes in very small pieces.");}
 function strike(b,t,kind,dmg,at){if(!t||t.g.dead)return false;
  if(t.stier){const wd=hurt(t,pick([['kopf',.3],['hals',.2],['brust',.2],['bauch',.2],['vl',.1]]),dmg*K.OPT.schaden,kind==='gore'?'stab':'blunt',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
  if(!human(t))return false;return hurtHuman(b,t,kind,at,dmg);}
@@ -187,7 +193,7 @@ const minRun=b=>cl(200+80*b.P.wild,200,280)*Math.sqrt(b.P.sz);// so viel Anlauf 
 function foes(b){return S.battle.actors.filter(a=>a.team!==b.team&&!a.g.dead&&!a.surrendered&&!(a.stier&&a.fled));}
 function chooseTarget(b){const L=foes(b);if(!L.length)return null;
  const g=b.grudge&&L.find(a=>a.id===b.grudge);if(g&&dist(g,b)<420)return g;
- const up=L.filter(a=>a.stier||!(a.down&&M.health(a.g)<20));
+ const up=L.filter(a=>a.stier||!a.down);// wer kampfunfähig liegt, ist kein Ziel, solange noch einer steht
  const score=a=>dist(a,b)-(a.moveSpeed||a.velocity||0)*.6-(a.id===b.targetId?60:0);
  return (up.length?up:L).sort((p,q)=>score(p)-score(q))[0];}
 
@@ -239,7 +245,7 @@ function stepBull(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
  if(m==='approach'){let fc=K.force&&b.team===0?K.force:null;if(fc){K.force=null;
    if(fc==='blown'){b.energy=10;}else if(fc==='gore'){if(human(T)&&!fallen(T)){M.knockdown(T,'Knocked down for the test',6);bestSide(b,T,f);}b.wantGore=true;}
    else if(fc==='charge'){b.energy=Math.max(b.energy,60);b.wantCharge=true;}else if(fc==='space')b.wantSpace=true;else if(fc==='threat')b.threatDone=false;}
-  if(fallen(T)&&!T.g.dead&&(K.OPT.nach||b.wantGore)&&b.energy>10&&(b.wantGore||b.cool<=0)){b.wantGore=false;b.targetId=T.id;b.gorePart=null;state(b,'gore');}
+  if(fallen(T)&&!T.g.dead&&(K.OPT.nach||b.wantGore)&&b.energy>10&&(b.wantGore||b.cool<=0)){b.wantGore=false;b.targetId=T.id;b.gorePart=null;b.fallSeen=null;b.buttN=0;state(b,'gore');}
   else if(b.energy<25&&!b.wantCharge){state(b,'blown',rnd(3,5));b.blows++;C.head(fig,'low');log(b.g.name+' stands with its tongue out and its flanks pumping. It will be back.');}
   else if(fallen(T)){halt(b);faceTo(b,T);}
   else if(b.wantSpace||d<minRun(b)&&!b.wantCharge||b.wantCharge&&d<minRun(b)*.8){b.wantSpace=false;startSpace(b,T);}
@@ -271,7 +277,8 @@ function stepBull(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
  else if(m==='gore')gore(b,T,dt,t);
  animate(b,dt,t);}
 // Abstand schaffen: der Bogen zurück (Wenden im Lauf, Halbmesser 85 Einheiten) frisst ein Stück des Abstands
-function startSpace(b,T,again){const P=b.P,want=minRun(b)+60;let away=b.x<T.x?-1:1;const X=xb(b);if(!again)b.tries=0;
+function startSpace(b,T,again,short){const P=b.P,want=short?minRun(b)*.55+20:minRun(b)+60;// short: nach dem Nachsetzen nur ein paar Sprünge zurück, dann kurzer Anlauf
+let away=b.x<T.x?-1:1;const X=xb(b);if(!again)b.tries=0;
  if((away<0?b.x-X[0]:X[1]-b.x)<want*.8)away=-away;// an der Wand: er trabt am Gegner vorbei auf die andere Seite
  const x=cl(T.x+away*want,X[0],X[1]),y=cl(b.y+(b.y<T.y?-1:1)*rnd(20,60),BY[0]+10,BY[1]-10);
  b.away={x,y,dir:away,want};b.targetId=T.id;b.okAt=null;b.standTurn=null;state(b,'space');b.spaces++;C.head(b.fig,'up');}
@@ -320,7 +327,12 @@ const GORE_AT=[['belly',.34],['chest',.34],['lt',.1],['rt',.1],['neck',.06],['ls
 // Das Horn sucht, was noch heil ist (zerstörte Stellen werden seltener getroffen)
 const gorePick=T=>safePart(T,pick(GORE_AT.map(([p,w])=>[p,T.g.body[p]?.hp>0?w:w*.15])));
 function gore(b,T,dt,t){const fig=b.fig,P=b.P,u=uOf(b);
- if(!T||T.g.dead||!fallen(T)){C.head(fig,'up');if(T&&!T.g.dead&&!fallen(T))startSpace(b,T);else state(b,'approach');b.cool=.5;return;}
+ // Steht er auf, während der Stier über ihm ist: noch wackelig und vor dem Kopf → Stirnstoß, er liegt wieder; steht er schon fest → zurück und kurz anrennen
+ if(T&&!T.g.dead&&!fallen(T)){if(butt(b,T,t))return;C.head(fig,'up');b.gorePart=null;startSpace(b,T,false,true);b.cool=.3;return;}
+ if(!T||T.g.dead){C.head(fig,'up');state(b,'approach');b.cool=.5;return;}
+ b.fallSeen=t;
+ // liegt er kampfunfähig und steht noch ein anderer: der Stehende ist die Gefahr
+ if(T.down){const o=chooseTarget(b);if(o&&o!==T&&!o.down){C.head(fig,'up');b.gorePart=null;state(b,'approach');b.cool=.3;return;}}
  if(!b.gorePart)b.gorePart=gorePick(T);
  const gp=groundPoint(T,b.gorePart),reach=b.PR.down[0]*u;
  // Seite wählen: von da, wo er schon steht; der Kopf reicht bis an die Stelle
@@ -340,6 +352,17 @@ function gore(b,T,dt,t){const fig=b.fig,P=b.P,u=uOf(b);
     // eine andere Stelle braucht einen anderen Platz
     const g2=groundPoint(T,b.gorePart);if(Math.abs((g2.x+sideX*reach)-b.x)>10)b.phase=0;}
    else{b.gorePart=null;b.cool=rnd(1.5,2.5);startSpace(b,T);}}}}
+
+// Stirnstoß aus dem Stand: der Mann kommt eben erst hoch (vor weniger als 0,7 s lag er noch) und steht vor dem Kopf; der Stier reißt den Kopf hoch
+// und stößt ihn mit der Stirn zurück in den Sand, dann setzt er wieder nach. Höchstens zweimal je Nachsetzen, danach kurzer Anlauf.
+function butt(b,T,t){const fig=b.fig,P=b.P,u=uOf(b),f=facing(b),w=brow(b);
+ if(b.fallSeen==null||t-b.fallSeen>.7||(b.buttN||0)>=2||(T.x-b.x)*f<=0)return false;
+ if(Math.hypot(T.x-w.x,(T.y-b.y)*1.6)>34*u+(T.r||12))return false;
+ b.buttN=(b.buttN||0)+1;b.butts++;b.fallSeen=null;b.gorePart=null;b.phase=0;b.clock=0;C.head(fig,'up');C.expr(fig,'toss',t);
+ const part=impactPart(b,T),dmg=P.ram*.22*K.OPT.wucht*rnd(.85,1.15);contact('ram',b,T,part);strike(b,T,'ram',dmg,part);
+ if(!T.g.dead&&!T.down){M.knockdown(T,'Butted down by '+b.g.name,2.2);bestSide(b,T,f);
+  const D=cl(18+10*Math.sqrt(P.mass/(T.g.weight||80)),18,45),tt=.25+D/400,side=T.y>=b.y?1:-1;T.kx=T.ky=0;b.toss={id:T.id,vx:f*2*D/tt,vy:side*D*.2*2/tt,left:tt,T:tt};}
+ log(T.g.name+' gets halfway up. '+b.g.name+' puts him back down with its forehead, the way one shuts a drawer.');return true;}
 
 // ---------------------------------------------------------------- Bild: Skelett rechnen, Ort aus den Hufen übernehmen
 function animate(b,dt,t){const fig=b.fig;C.step(fig,dt,t);
@@ -396,7 +419,7 @@ K.fixed=fixed;
 const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.stier)return inner.apply(this,arguments);return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
-const CNT=['charges','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces'];K.CNT=CNT;
+const CNT=['charges','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces','butts','caved'];K.CNT=CNT;
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,deadBulls:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
  for(let i=0;i<n;i++){const b=K.build(make());b.time=b.startTime=0;S.battle=b;M.stains.length=0;let k=0;while(!b.ende&&k++<maxSeconds*60)fixed(1/60);
   const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;for(const a of b.actors)if(a.stier){for(const k of CNT)R[k]+=a[k]||0;if(a.g.dead)R.deadBulls++;}}

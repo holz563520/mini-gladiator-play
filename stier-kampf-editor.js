@@ -56,7 +56,7 @@ function karte(a){
  if(a.stier){const D=a.stier,st=C.state(a.fig);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(D.breedName)} · ${D.form==='ox'?'Ochse':'Stier'} · ${D.weight} kg · Seite A<br>`+
   (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:`${esc(MODE_DE[a.mode]||a.mode)}${PHASE_DE[a.mode]?' · '+PHASE_DE[a.mode][Math.min(2,a.phase)]:''} · ${nf(st.kmh)} km/h`)+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Kraft ${bar(a.energy)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
-  `</div><small>Anläufe ${a.charges} · umgerammt ${a.rams} · gestreift ${a.grazes} · verfehlt ${a.misses} · herumgeworfen ${a.throws} · in die Wand ${a.walls} · nachgesetzt ${a.gores} · getrampelt ${a.tramples} · Abstand geschaffen ${a.spaces} · verschnauft ${a.blows} · getötet ${a.kills}</small></div>`;}
+  `</div><small>Anläufe ${a.charges} · umgerammt ${a.rams} · gestreift ${a.grazes} · verfehlt ${a.misses} · herumgeworfen ${a.throws} · in die Wand ${a.walls} · nachgesetzt ${a.gores} · Stirnstoß ${a.butts||0} · Brustkorb eingedrückt ${a.caved||0} · getrampelt ${a.tramples} · Abstand geschaffen ${a.spaces} · verschnauft ${a.blows} · getötet ${a.kills}</small></div>`;}
  const g=a.g,weg=Object.entries(g.body).filter(([,p])=>p.missing).map(([id])=>M.partName?M.partName(id):id);
  return `<div class="karte"><b>${esc(g.name)}</b> · Mensch · Seite B<br>`+(g.dead?`<span class="tot">tot: ${esc(g.cause||'')}</span>`:a.down||(a.fallTimer||0)>0?'<span class="tot">am Boden</span>':`Gesundheit ${bar(M.health(g))} Blut ${bar(g.blood??100,1)}`)+
   (weg.length?`<br><small>fehlt: ${esc(weg.join(', '))}</small>`:'')+'</div>';}
