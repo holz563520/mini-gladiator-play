@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9e5033b5', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c73cf65d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -73,6 +73,11 @@ function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,inf
  k.innerHTML=ersatz?'<b>'+esc(t('spiel.ersatzName'))+': '+esc(name)+'</b><br>'+esc(t('spiel.ersatzInfo')):'<b>'+esc(name)+'</b><br>'+esc(info);
  window.AT3SPIEL.angetippt=id;
  if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info)}
+// N7e1: Rastplatz am Weg angetippt: Kartei-Bild wie oben, dazu der Spruch des Haltepunkts (strassen.js); bei Ersatzbildern (Herberge, Karawanserei, Fort bis N7e2)
+// steht die Art als Überschrift, das Ersatzbild nur als Beschreibung darunter.
+function haltZeile(o){var k=$('karte'),z=t('strasse.halt.'+o.halt);window.AT3SPIEL.halt=o.halt;
+ if(o.haltErsatz)k.innerHTML='<b>'+esc(z.split(':')[0])+'</b><br>'+esc(z)+'<br><span class="leise">'+esc(OBJTXT[o.id+'.info']||'')+'</span>';
+ else k.innerHTML+='<br><span class="leise">'+esc(z)+'</span>';sprich(z)}
 // ── Stimme (V1): erst beim Einschalten laden, Rechnen im Hintergrundkern, hier nur Knopf und Anzeige ──
 var STIMME=null, stimmeLaedt=null, tonCtx=null, ersatzGesagt=false, stimmeGewuenscht=false;
 function sprich(x){if(STIMME&&STIMME.istAn())STIMME.sag(x)}
@@ -202,7 +207,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
-  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
+  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
  bauAnschliessen();warenAnschliessen();

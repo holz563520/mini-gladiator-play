@@ -23,6 +23,7 @@ var UF=UFm();
 // bis dahin und mit ?n7d1=0 Wege in flacher Farbe wie vorher.
 function BLm(){if(root.AT3BELAG)return root.AT3BELAG;try{if(typeof module!=='undefined'&&module.exports)return require('./strassenbelag.js');if(typeof importScripts==='function'){importScripts('strassenbelag.js'+((root.location&&root.location.search)||''));return root.AT3BELAG||null}}catch(e){}return null}
 var BL=BLm();if(BL&&BL.AUS)BL=null;
+var RST=null;   // N7e1: Rastplätze (rastplatz.js neu(…), vom Bildkern gesetzt; null = keine)
 var RGK=null, BLC=new Int32Array(7), BLR=new Int32Array(7), WH=null, WWM=null, WCX=-1, WCY=-1, wpk=-1, wpW=null;
 function rgZelle(X,Y){X%=WX;if(X<0)X+=WX;return(Y>>10)*BL.GW+(X>>10)}
 function wegFarbe(X,Y,wv,b){if(RGK&&(wv===1||wv===2)&&Y>=0&&Y<WY){var t=BL.art(RGK[rgZelle(X,Y)],b);if(t)return BL.grund(t,BFARBE[b],BHE)}return WFARBE[wv]}
@@ -69,12 +70,14 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
  var gb=BA?BA.hole(x0>>6,y0>>6):null;if(gb&&gb.length<=GW)gb=null;
  var ob=0,bz=-1,ab=BA&&BA.hole(x0>>6,y0>>6)?function(X,Y){return BA.M.frei(BA.hole,X,Y)}:null,oz=-1,nk=0;
  if(OT){var ab0=ab;ab=ab0?function(X,Y){return OT.frei(X,Y)&&ab0(X,Y)}:OT.frei}
+ var abR=ab,nr=0;if(RST&&lod<STUFEN){var ab1=ab;ab=ab1?function(X,Y){return RST.frei(X,Y)&&ab1(X,Y)}:RST.frei}   // N7e1: auf Rastplätzen keine Natur
  var WM=OT&&OT.weg?OT.weg(W):null;if(WM)W=WM.W;WH=hole;WWM=WM;BHE=he;WCX=x0>>6;WCY=y0>>6;wpk=-1;BLT=0;                                              // N7a5b1: Weltwege im Hangring an die Ausgänge (ortsanschluss.js), auch für die Natur
  if(WE)weichRaster(hole,x0,y0,n,lod,BA,OT,WM,he,du);
  var NL=NT?NT.N.sammeln(NT.seed,x0,y0,n,lod,ECK,B,W,NLISTE,ab):null;
  if(NL)for(i=0;i<NL.length;i++){NL[i].sp=NT.BILD[NL[i].t].L[lod];NL[i].o=1;NL[i].m=0}
  if(BA){if(!NL){NLISTE.length=0;NL=NLISTE}bz=BA.M.sammeln(BA,x0,y0,n,lod,ECK,NL,BOD);if(bz>0)NL.sort(function(p,q2){return p.tief-q2.tief||p.i-q2.i||p.o-q2.o})}
  if(OT){if(!NL){NLISTE.length=0;NL=NLISTE}nk=OT.kloetze(NL);if(nk&&NL.length>nk)NL.sort(function(p,q2){return p.tief-q2.tief||p.i-q2.i||p.o-q2.o})}   // N7a2a: Klötze mit Natur und Bau in einer Reihenfolge
+ if(RST&&lod<STUFEN){if(!NL){NLISTE.length=0;NL=NLISTE}nr=RST.sammeln(x0,y0,n,lod,ECK,NL,abR);if(nr&&NL.length>nr)NL.sort(function(p,q2){return p.tief-q2.tief||p.i-q2.i||p.o-q2.o})}   // N7e1: Rast- und Handelsplätze am Weg (rastplatz.js)
  if(NL&&NL.length){var l0=0,r0=w,t0=0,b0=h;for(i=0;i<NL.length;i++){o2=NL[i];sp=o2.sp;var X1=ox+o2.x-sp.ax,Y1=oy+o2.y-sp.ay;
    if(X1<l0)l0=X1;if(X1+sp.w>r0)r0=X1+sp.w;if(Y1<t0)t0=Y1;if(Y1+sp.h>b0)b0=Y1+sp.h}
   ox-=l0;oy-=t0;w=r0-l0;h=b0-t0}
@@ -112,7 +115,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
  if(bz>=0)BA.M.boden(px,w,h,ox,oy,n,lod,ECK,BOD,pal,he,du);                                 // G5b: Boden der Gebäudefelder (unter allen Bildern)
  if(NL)for(i=0;i<NL.length;i++){o2=NL[i];sp=o2.sp;if(o2.m||o2.o!==1){BA.M.malen(px,w,ox,oy,pal,o2,lod);continue}var sx=ox+o2.x-sp.ax,sy=oy+o2.y-sp.ay,spx=sp.px,sw=sp.w;   // hinten zuerst, Bildpunkt für Bildpunkt
   for(j=0;j<sp.h;j++){var zo=(sy+j)*w+sx,zs=j*sw;for(var k2=0;k2<sw;k2++){var c2=spx[zs+k2];if(c2!==255)px[zo+k2]=pal[c2]}}}
- return{w:w,h:h,ox:ox,oy:oy,px:px,natur:NL?NL.length-(bz>0?bz:0)-nk:0,bau:bz>0?bz:0,ort:nk,ortBoden:ob}}
+ return{w:w,h:h,ox:ox,oy:oy,px:px,natur:NL?NL.length-(bz>0?bz:0)-nk-nr:0,rast:nr,bau:bz>0?bz:0,ort:nk,ortBoden:ob}}
 // N7a6 (26.11.2026): weiche Übergänge im ganzen Bodenbild. Statt harter Rautenkanten zwischen Biomen, an Wegrändern und zwischen Hangflächen verschiedener
 // Helligkeit franst die Grenze aus: nahe einer Kante nimmt ein Bildpunkt mit wachsender Wahrscheinlichkeit die Farbe des Nachbarfelds (an der Kante die Hälfte),
 // Muster aus Weltkoordinaten (grobe Flecken je Viertelfeld plus feines Korn), daher ohne Naht zwischen Bildern. Nur Palettenfarben, keine Zwischenfarben (AT3-64).
@@ -186,6 +189,6 @@ function feld(hole,PX,PY){var u=(PX/32+PY/16)/2,v=(PY/16-PX/32)/2;
   var s=sicht(p),q=((y&63)<<6)|(x&63),l=stufe(s.H[q]);if(l>=4*t)return{x:x,xu:xu,y:y,bio:s.B[q],weg:s.W[q],hoehe:s.H[q]-MEER}}
  return null}
 
-var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||''))},sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;return!!RGK},belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden};
+var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||''))},sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;return!!RGK},belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden,rast:function(R){RST=R||null;return!!RST}};
 if(typeof module!=='undefined'&&module.exports)module.exports=BB;else root.AT3BB=BB;
 })(typeof self!=='undefined'?self:this);

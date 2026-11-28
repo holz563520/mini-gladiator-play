@@ -240,6 +240,20 @@ function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;v
  while(j.i<j.Z.length&&performance.now()-t<BEL_MS){BB.BL.karte(j.J,A,SN,j.Z,j.i,j.i+8192);j.i+=8192}   // Karte in Stücken zu 8.192 Zellen
  BELM.karteMs+=performance.now()-t2;BELM.ms+=performance.now()-t;if(j.i<j.Z.length){BELL=true;setTimeout(belagSchritt,0);return}BELJ=null;
  if(BB.strassen(j.Z))self.postMessage({art:'wegNeu',gen:gen,ms:BELM.ms,karteMs:BELM.karteMs,schritte:BELM.schritte})}
+// N7e1 (28.11.2026): Rast- und Handelsplätze am Weg (rastplatz.js). Sobald das Straßennetz fertig ist (N7d1 rechnet es nach jeder neuen Welt), stehen die
+// Haltepunkte als Kartei-Bilder neben der Straße in den Bodenbildern (1× bis ⅛) und sind antippbar. Eigener kleiner Kartei-Lader (höchstens 1 MB); fehlt ein
+// Bild, zeigt das Bodenbild den Platz noch nicht und wird nach dem Laden neu geholt („ortNeu“ mit den wartenden Stücken). Lage einmal je Zelle, gemerkt.
+// Fehlt das Kartenstück unter einem Platz, rechnet rastStueck es selbst (höchstens 8 gemerkt). Notausschalter ?n7e1=0.
+var N7E1=!/[?&]n7e1=0/.test(self.location.search),RP=null,RPK=null,RPL=false,RPN=false,RPS=new Map();
+function rastStueck(cx,cy){var p=hole(cx,cy);if(p)return p;var k=um(cx)*8192+cy;p=RPS.get(k);if(p)return p;if(cy<0||cy>=BB.SY)return null;
+ p=G.ausschnitt(A,um(cx),cy,new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:um(cx),cy:cy,daten:p});p._s=null;if(RPS.size>=8)RPS.delete(RPS.keys().next().value);RPS.set(k,p);return p}
+function rastAn(){var J=A&&A._n5d;if(!N7E1||!BB.rast||!J||!J.fertig||J.seed!==seed){if(RP){RP=null;BB.rast(null)}return}if(RP&&RP.A===A&&RP.J===J)return;
+ var Q=self.location.search;try{if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q);
+  if(!self.AT3STRASSEN)importScripts('strassen.js'+Q)}catch(x){N7E1=false;return}
+ if(!RPK)RPK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576);RPS.clear();
+ RP=self.AT3RAST.neu({G:G,A:A,J:J,HALT:self.AT3STRASSEN.HALT,seed:seed,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,kartei:RPK.hole,ZEICHEN:self.AT3_64.ZEICHEN});BB.rast(RP)}
+function rastLaden(){if(!RP||!RPK||!RPK.wuensche())return;if(RPL){RPN=true;return}RPL=true;var g=gen;
+ RPK.laden().then(function(){RPL=false;if(g===gen&&RP){var L=RP.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}if(RPN){RPN=false;rastLaden()}})}
 // N7h1 Weltansicht schärfer (27.11.2026): Wunschliste der scharfen Fernbilder vom Hauptkern (nur wenn der Blick ruht, Bildmitte zuerst). Immer nur ein Auftrag
 // in Arbeit, je Durchlauf höchstens SCH_MS Rechenzeit, dazwischen kommen grobe Bilder und Kartenstücke dran. Eine neue Liste verwirft alles, was nicht mehr
 // darauf steht (auch den laufenden Auftrag). Fertige Bilder gehen als „scharf“ an den Hauptkern, der sie merkt und einblendet. Notausschalter ?n7h=0 (Hauptkern).
@@ -358,9 +372,9 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='bau'){if(d.leer)BAU.clear();(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])})
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
      var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});weiter()}}}           // G5b: Bau-Kartenstücke (dünn)
- else if(d.art==='bild'){var t=performance.now();if(d.lod>=BB.STUFEN&&d.lod<=FB.MINI_BIS&&A&&F)miniAn();if(d.lod>=BB.STUFEN&&A&&F)groeAn();var r=d.gen!==gen||!F?null:d.lod>=BB.STUFEN?(A?FB.kachel(G,A,seed,d.x0,d.y0,d.lod,F,d.lod>=FB.U_AB?ueb():null,reiche()):null):BB.bild(hole,d.x0,d.y0,d.lod,F,NBILD?{N:NAT,seed:seed,BILD:NBILD}:null,BA(d.offen),OFL?OFL.fuerBild(d.x0,d.y0,BB.TEIL<<d.lod,d.lod,F):null),m={art:'bild',gen:d.gen,nv:d.nv,key:d.key,x0:d.x0,y0:d.y0,lod:d.lod};
+ else if(d.art==='bild'){rastAn();var t=performance.now();if(d.lod>=BB.STUFEN&&d.lod<=FB.MINI_BIS&&A&&F)miniAn();if(d.lod>=BB.STUFEN&&A&&F)groeAn();var r=d.gen!==gen||!F?null:d.lod>=BB.STUFEN?(A?FB.kachel(G,A,seed,d.x0,d.y0,d.lod,F,d.lod>=FB.U_AB?ueb():null,reiche()):null):BB.bild(hole,d.x0,d.y0,d.lod,F,NBILD?{N:NAT,seed:seed,BILD:NBILD}:null,BA(d.offen),OFL?OFL.fuerBild(d.x0,d.y0,BB.TEIL<<d.lod,d.lod,F):null),m={art:'bild',gen:d.gen,nv:d.nv,key:d.key,x0:d.x0,y0:d.y0,lod:d.lod};
   if(!r){m.fehlt=true;self.postMessage(m);return}
-  m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();
+  m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.rast=r.rast||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();rastLaden();
   if(BMP)createImageBitmap(new ImageData(new Uint8ClampedArray(r.px.buffer),r.w,r.h)).then(function(b){m.bmp=b;self.postMessage(m,[b])},function(){BMP=false;m.buf=r.px;self.postMessage(m,[r.px.buffer])});
   else{m.buf=r.px;self.postMessage(m,[r.px.buffer])}}
  else if(d.art==='feld'){var fd=BB.feld(hole,d.px,d.py),ob=NBILD&&A?NAT.treffer(hole,d.px,d.py,seed,NBILD,BB.sicht,fd&&fd.xu,fd&&fd.y,natFrei()):null;
@@ -368,6 +382,7 @@ self.onmessage=function(e){var d=e.data;
    if(bt&&(!ob||bt.tief>=(ob.x+ob.y)*4+1))ob=bt;var bf=fd&&fd.x!=null?BAUB.feld(holeBau,fd.x,fd.y):null;if(bf){fd.bau=bf}else if(bt&&bt.raum&&fd)fd.bau=BAUB.feld(holeBau,bt.x,bt.y)||{raum:bt.raum,art:0,zustand:bt.zustand}}
   if(BAU.size&&fd&&fd.x!=null&&!fd.bau){var ga=holeBau(fd.x>>6,fd.y>>6),gv=ga&&ga.length>32768?ga[32768+(((fd.y&63)<<6)|(fd.x&63))]:0;if(gv)fd.bweg=[gv&7,(gv>>4)&3]}   // G6a: gebauter Weg
   if(N7B2&&fd&&fd.x!=null&&!fd.bau&&OFL&&OFL.ortBei){var sk=OFL.ortBei(fd.x,fd.y);if(sk!=null)fd.stadt=stadtInfo(sk)}   // N7b2: Feld in einem Ort → Stadtkarte
+  if(N7E1&&fd&&fd.x!=null&&!fd.bau){rastAn();if(RP){var rt=RP.treffer(d.px,d.py,fd.xu,fd.y);if(rt&&(!ob||ob.tief==null&&rt.tief>=ob.x+ob.y))ob=rt}}   // N7e1: Rastplatz vor der Natur?
   if(fd&&ob)fd.obj=ob;else if(ob)fd={obj:ob};
   self.postMessage({art:'feld',id:d.id,feld:fd})}
  else if(d.art==='spieltag')spieltag(d.tag);   // N7c2
