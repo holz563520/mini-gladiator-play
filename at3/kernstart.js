@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='3a5808b8', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='ec9ddc4b', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -29,6 +29,8 @@ function starten(opt){opt=opt||{};
   wsZurueck:function(buf){if(welt&&buf&&buf.buffer.byteLength)welt.postMessage({art:'wsPuffer',buf:buf},[buf.buffer])},
   // G5b: Bauvorschau (bau.js pruefen im Weltkern, ändert nichts): {ok, grund, kosten, felder, …}
   glaDaten:function(wo){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'glaDaten',id:id,wo:wo})})},      // G9c1
+  wildAn:function(an){if(welt)welt.postMessage({art:'wildAn',an:!!an})},      // T1b: Wildtiere im Sichtbereich an die Karte (nur bei Änderung)
+  tierProfil:function(id){return new Promise(function(ok){if(!welt)return ok(null);var q=++frage;wartend[q]=function(d){ok(d.profil)};welt.postMessage({art:'tierProfil',id:q,tier:id})})},      // T1b: Tierprofil
   gelPruefen:function(w){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.erg)};welt.postMessage({art:'gelPruefen',id:id,wert:w})})},   // N11a1: Geländevorschau
   leute:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage,m={};for(var x in d)m[x]=d[x];m.art='leute';m.id=id;wartend[id]=ok;welt.postMessage(m)})},      // N9b: Leute eines Orts (stadtleute.js im Weltkern; Fragen ort, geb, seite, person)
   reiseInfo:function(plaetze){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'reiseInfo',id:id,plaetze:plaetze||[]})})},      // N13a: Zähler und Lage einzelner Reisen
@@ -41,7 +43,7 @@ function starten(opt){opt=opt||{};
  if(typeof Worker==='undefined'||typeof MessageChannel==='undefined'){setTimeout(function(){ausfall('no background cores')},0);return H}
  try{
   var n=opt.helfer==null?helferZahl(navigator.hardwareConcurrency||1):opt.helfer, ports=[];
-  welt=new Worker(BASIS+'weltkern.js?v='+V+(location.search.match(/[?&]((n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a)=0)/g)||[]).join('').replace(/\?/g,'&'));   // Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
+  welt=new Worker(BASIS+'weltkern.js?v='+V+(location.search.match(/[?&]((n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b)=0)/g)||[]).join('').replace(/\?/g,'&'));   // Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
   welt.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('world core failed')};
   for(var i=0;i<n;i++){var h=new Worker(BASIS+'helfer.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n7a5a0|n7a5a3b0)=0/g)||[]).join('').replace(/\?/g,'&')),k=new MessageChannel();
    h.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('helper core failed')};
@@ -56,6 +58,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='karren'){if(opt.beiKarren)try{opt.beiKarren(d)}catch(x){}}   // G6c: Karren nach jedem Takt (solange es welche gibt)
    else if(d.art==='personen'){if(opt.beiPersonen)try{opt.beiPersonen(d)}catch(x){}}   // G7: Arbeiter nach jedem Takt
    else if(d.art==='besucher'){if(opt.beiBesucher)try{opt.beiBesucher(d)}catch(x){}}   // AR2b: Zuschauer der großen Arena nach jedem Takt (solange es welche gibt)
+   else if(d.art==='wild'){if(opt.beiWild)try{opt.beiWild(d)}catch(x){}}   // T1b: Wildtiere der sichtbaren Kartenstücke (nur bei Änderung)
    else if(d.art==='tiere'){if(opt.beiTiere)try{opt.beiTiere(d)}catch(x){}}   // G8: Rehe nach jedem Takt (solange es welche gibt)
    else if(d.art==='waren'){if(opt.beiWaren)try{opt.beiWaren(d)}catch(x){}}   // G7: Bestände und Aufträge, nur bei Änderung
    else if(d.art==='gladiatoren'){if(opt.beiGladiatoren)try{opt.beiGladiatoren(d)}catch(x){}}   // G9c1: Gladiatoren und Sklavenmarkt, nur bei Änderung
@@ -67,7 +70,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='glaDaten'||d.art==='reiseInfo'||d.art==='leute'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='glaDaten'||d.art==='reiseInfo'||d.art==='leute'||d.art==='tierProfil'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}

@@ -69,6 +69,11 @@ function wegLaden(){wsLaden();bauLaden();if(!self.AT3WEG)importScripts('begehbar
 var REI_AUS=/[?&]n13a=0/.test(self.location.search), reiLetzt=-99;
 function reiLaden(){wegLaden();if(!self.AT3REISEN)importScripts('reisen.js'+self.location.search)}
 function tieLaden(){if(!self.AT3TIERE)importScripts('tiere.js'+self.location.search)}   // T1a: Tiergerüst, lädt daten/tiere.json synchron
+// T1b: Wildtiere im Sichtbereich (wildsicht.js) erst, wenn die Karte sie wünscht (wildAn); dann je Takt eine kurze Prüfung, an den Hauptkern nur bei Änderung.
+// Tierprofil auf Nachfrage (tierProfil). Notausschalter ?t1b=0 (und ?t1a=0): nichts geladen, keine Wildtiere auf der Karte.
+var WILD_AUS=/[?&]t1[ab]=0/.test(self.location.search), wildAn=false, WILD=null;
+function wildLaden(){tieLaden();if(!self.AT3WILD)importScripts('wildsicht.js'+self.location.search);if(!WILD)WILD=self.AT3WILD.neu()}
+function wildSenden(immer){if(!wildAn||!z||!z.wg)return;var a=self.AT3WILD.sammeln(WILD,z,immer);if(!a)return;self.postMessage({art:'wild',tick:z.tick,arten:self.AT3WILD.arten(),ms:WILD.ms,buf:a},[a.buffer])}
 function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})}
 function wegSenden(){if(!z.weg||!z.weg.meld.length)return;var M=self.AT3WEGSTROM.meld(z.weg),tr=[];
  for(var i=0;i<M.length;i++){var m=M[i];m.us=wegUs[m.nr]||0;delete wegUs[m.nr];m.helfer=helfer.length;if(m.punkte)tr.push(m.punkte.buffer);if(m.orte)tr.push(m.orte.buffer)}
@@ -129,13 +134,13 @@ function senden(){if(!neuesBild||!puffer.length)return;neuesBild=false;var b=puf
 
 function takt(){if(modus==='lauf'){laufen();return}
  var jetzt=performance.now(),dt=jetzt-letzt;letzt=jetzt;
- if(!laeuft||!sichtbar||z.tempo===0){schuld=0;ueber=false;senden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();return}       // Pause: kein Zeitgeber, weiter erst nach Befehl
+ if(!laeuft||!sichtbar||z.tempo===0){schuld=0;ueber=false;senden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();wildSenden();return}       // Pause: kein Zeitgeber, weiter erst nach Befehl
  schuld+=dt*z.tempo*K.TICKS/1000;
  if(schuld>MAXNACH){verloren+=Math.floor(schuld-MAXNACH);schuld=MAXNACH;ueber=true}
  var ende=jetzt+SCHEIBE;
  while(schuld>=1){if(!einTick())break;schuld-=1;if(performance.now()>ende)break}
  if(schuld<1)ueber=false;
- senden();rwSenden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();owSenden();reiSenden();if(OW)OW.pruefen();
+ senden();rwSenden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();wildSenden();owSenden();reiSenden();if(OW)OW.pruefen();
  if(wartet)return;                                                              // ein Helferergebnis weckt den Takt
  if(!helfer.length&&schuld<1){var a=V.naechster(owOk);if(a)selbstRechnen(a)}        // ohne Helfer: Aufträge in freien Scheiben vorrechnen
  plane(schuld>=1?0:Math.max(1,(1-schuld)*1000/(z.tempo*K.TICKS)))}
@@ -174,6 +179,8 @@ self.onmessage=function(e){var d=e.data;
   if(ausS)for(var j=0;j<ausS.auftraege.length;j++)V.auf(ausS.auftraege[j]);rwNull();selbst=fremd=verloren=gesamt=0;schuld=0;laeuft=true;modus='takt';letzt=performance.now();neuesBild=true;
   self.postMessage({art:'bereit',helfer:helfer.length});plane(0)}
  else if(d.art==='leute'){try{if(!self.AT3LEUTE)importScripts('stadtleute.js'+self.location.search);self.AT3LEUTE.anfrage(z,d).then(function(r){self.postMessage(r)})}catch(x){self.postMessage({art:'leute',id:d.id,fehler:String(x&&x.message||x)})}}      // N9a: Leute eines Orts aus dem Seed (stadtleute.js)
+ else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
+ else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
  else if(d.art==='reiseInfo'){var ri=z&&z.rei&&self.AT3REISEN,L=[];if(ri)for(var k=0;k<(d.plaetze||[]).length&&k<256;k++)L.push(self.AT3REISEN.lage(z,d.plaetze[k]|0,z.tick));self.postMessage({art:'reiseInfo',id:d.id,tick:z?z.tick:0,st:ri?self.AT3REISEN.zaehler(z):null,lage:L})}   // N13a
  else if(d.art==='befehl'){if(K.TIE_ARTEN[d.befehl])tieLaden();if(K.REI_ARTEN[d.befehl]){if(REI_AUS){self.postMessage({art:'abgelehnt',nr:d.nr,grund:'n13a=0'});return}reiLaden()}if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.GEL_ARTEN[d.befehl])gelLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
