@@ -35,10 +35,18 @@ const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ease=v=>{v=cl(v);return v*v*(3-2*v);},rnd=(a
 T.ready=()=>!!(M.faceShot&&M.injuryShots);
 
 // ---------------------------------------------------------------- Das Tier: Bär
-T.bear=function(a){const B=window.BAER,A=B.actor(a.bear,'stand');A.SH=a.fig?.SH||B.shapeOf(a.bear);const sz=A.P.sz,hs=A.SH.headS;
- return {name:a.g?.name||a.bear.name||'The bear',col:a.bear.appearance?.colors||null,kg:a.bear.weight||250,sloth:a.P?.bauart==='B',polar:a.P?.bauart==='H',keys:[[0x3a,0x15,0x12],[0x6e,0x2a,0x25],[0xb6,0x5c,0x53]],cm:B.CM,
-  draw(c,P,o){A.over={he:o.he||0,ne:o.ne||0,mouth:o.mouth,lip:1,ear:-1};A.mouthBlood=o.blood||0;const R=B.rig(A,o.t),k=o.k,mx=R.hcx+Math.cos(R.he)*11*hs,my=R.hcy-Math.sin(R.he)*11*hs+1.6*hs;
-   B.draw(c,A,Math.round(P.x+k*sz*mx),Math.round(P.y-k*sz*my),k,-1,{time:o.t,noShadow:true,px:1/k});}};};
+// Kopf und Tatze je Sorte (Wunsch Thomas 28.11.2026): Aussehen aus dist/baer-nahkopf.js (BAER_NAH), der Kopf dort Punkt für Punkt gemalt wie die Tatze;
+// der Körper im Bild trägt dieselben Fellfarben. Ohne BAER_NAH oder mit ?baerNahKopf=0 wie vorher.
+T.bear=function(a){const B=window.BAER,N=window.BAER_NAH,NL=N&&!N.off?N.look(a.bear):null,bauart=B.breed?.(a.bear.breed)?.bauart,
+  D=NL?{...a.bear,appearance:{...a.bear.appearance,colors:NL.col}}:a.bear,A=B.actor(D,'stand');A.SH=a.fig?.SH||B.shapeOf(a.bear);const sz=A.P.sz,hs=A.SH.headS;let bl=0;
+ const headArt=NL?(c,pc,f)=>N.drawHead(c,NL,pc,f,bl):null;
+ return {name:a.g?.name||a.bear.name||'The bear',col:NL?NL.paw:a.bear.appearance?.colors||null,look:NL,kg:a.bear.weight||250,sloth:bauart==='B'||a.P?.bauart==='B',polar:bauart==='H'||a.P?.bauart==='H',keys:[[0x3a,0x15,0x12],[0x6e,0x2a,0x25],[0xb6,0x5c,0x53]],cm:B.CM,
+  draw(c,P,o){A.over={he:o.he||0,ne:o.ne||0,mouth:o.mouth,lip:1,ear:-1};A.mouthBlood=o.blood||0;bl=o.blood||0;const R=B.rig(A,o.t),k=o.k,mx=R.hcx+Math.cos(R.he)*11*hs,my=R.hcy-Math.sin(R.he)*11*hs+1.6*hs;
+   B.draw(c,A,Math.round(P.x+k*sz*mx),Math.round(P.y-k*sz*my),k,-1,{time:o.t,noShadow:true,px:1/k,headArt});}};};
+
+// Kopf eines Bären vormalen (beim Aufbau des Kampfs, in Leerlaufpausen): Größen der Nahaufnahmen (Maßstab 1,84 … 2,05 × cm)
+T.prewarm=function(a){const B=window.BAER,N=window.BAER_NAH;if(!N||N.off||!a?.bear)return;const SH=a.fig?.SH||B.shapeOf(a.bear),sz=B.params(a.bear).sz,f=B.CM*sz*SH.headS;
+ N.prewarm(N.look(a.bear),[1.84,1.95,2,2.05].map(k=>k*f));};
 
 // ---------------------------------------------------------------- Texte (Englisch)
 const SIDE=id=>id[0]==='l'?'left':'right',LIMB_EN={h:'hand',fa:'forearm',ua:'arm',f:'foot',sh:'leg below the knee',t:'leg'},JOINT_EN={h:'at the wrist',fa:'at the elbow',ua:'at the shoulder',f:'at the ankle',sh:'at the knee',t:'at the hip'};
@@ -298,7 +306,8 @@ function flapMask(o,e,B,x0,y0,t,sw){const A=e.g?.appearance||{},hx=c=>/^#[0-9a-f
 // hornfarben, an der Wurzel dunkler; Lippenbär rund 9 cm, lange Sichelkrallen; Eisbär kurz und dunkel); dicker Unterarm mit zottigem Fell, längere Haare
 // an der Rückseite. Gezeichnet einmal je Nahaufnahme als Bild in Pixeln der Ebene (Maßstab: Bildpunkte je Zentimeter wie beim Opfer), dann nur gedreht hingelegt.
 function pawDims(e){const kg=e.beast?.kg||250,f=Math.cbrt(kg/250),w=pawCm(e),pol=e.beast?.polar,sl=e.beast?.sloth;
- return {f,wr:w,pw:w*1.22,pl:w*1.08,arm:w*1.35,cl:(sl?9.5:pol?4.5:7)*f,cw:(sl?1.1:1.45)*f,curl:sl?.5:.3};}
+ const N=e.beast?.look;// Krallen je Sorte (dist/baer-nahkopf.js)
+ return {f,wr:w,pw:w*1.22,pl:w*1.08,arm:w*1.35,cl:(N?N.cl:sl?9.5:pol?4.5:7)*f,cw:(N?N.cw:sl?1.1:1.45)*f,curl:N?N.curl:sl?.5:.3};}
 function pawSprite(e,pxcm,bloody){const key=pxcm.toFixed(2)+(bloody?'b':'');e.paws??={};if(e.paws[key])return e.paws[key];
  const K=e.beast.col||{base:'#3a2a20',light:'#5a4430',shade:'#22180f',dark:'#120c08',claw:'#d8c8a2'},D=pawDims(e),AL=30,sd=(e.seed*7+3)|0,pc=pxcm;
  const Wc=D.arm+6,Lc=AL+D.pl+D.cl+3,cw=Math.ceil(Lc*pc),ch=Math.ceil(Wc*pc),ox=AL*pc,oy=ch/2,cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const q=cv.getContext('2d'),im=q.createImageData(cw,ch),d=im.data;
@@ -326,7 +335,7 @@ function pawSprite(e,pxcm,bloody){const key=pxcm.toFixed(2)+(bloody?'b':'');e.pa
  const A=new Uint8Array(cw*ch);for(let k=0;k<cw*ch;k++)A[k]=d[k*4+3];for(let v=1;v<ch-1;v++)for(let u=1;u<cw-1;u++){const k=v*cw+u;if(A[k]&&(!A[k-1]||!A[k+1]||!A[k-cw]||!A[k+cw])&&(u-ox)/pc>D.pl*.62){const i4=k*4;d[i4]=cD[0];d[i4+1]=cD[1];d[i4+2]=cD[2];}}
  q.putImageData(im,0,0);
  // Krallen: kommen unter dem Fell der Zehen hervor, an der Wurzel dick und dunkel, zur Spitze hell und spitz, im Bogen nach vorn unten; Glanzkante oben, Schatten unten
- const cc=K.claw||'#d8c8a2',pol=e.beast?.polar,tone=c=>pol?mixC(c,'#16120f',.65):c,cRoot=tone(mixC(cc,'#2a2118',.6)),cMid=tone(mixC(cc,'#5a4a38',.25)),cHi=tone(mixC(cc,'#ffffff',.3)),cLo=tone(mixC(cc,'#2a2118',.45)),cTip=tone(mixC(cc,'#ffffff',.15));
+ const cc=K.claw||'#d8c8a2',pol=e.beast?.polar&&!e.beast?.look,tone=c=>pol?mixC(c,'#16120f',.65):c,cRoot=tone(mixC(cc,'#2a2118',.6)),cMid=tone(mixC(cc,'#5a4a38',.25)),cHi=tone(mixC(cc,'#ffffff',.3)),cLo=tone(mixC(cc,'#2a2118',.45)),cTip=tone(mixC(cc,'#ffffff',.15));
  let tip=null;
  TO.forEach((t,i)=>{const L=D.cl*(i===0?.78:Math.abs(i-2)===2?.9:1),n=Math.max(8,Math.round(L*pc*2.5)),sp=(t.y/D.pw)*.35;
   for(let j=0;j<=n;j++){const g=j/n,X=t.x+t.r*.55+g*L*(1-.3*g*D.curl),Y=t.y+g*L*sp+g*g*L*D.curl,w=Math.max(1,D.cw*Math.pow(1-g,.8)*pc),x=ox+X*pc,y=oy+Y*pc;

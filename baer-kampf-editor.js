@@ -38,7 +38,7 @@ const spec=()=>tab==='kampf'?{blue:seite('A',0),red:seite('B',1),title:'Bear pit
 let run=null;
 function build(){TS?.skip();K.force=null;K.forceLimb=null;S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.fx?.forEach?.(p=>p.active=false);/* kein Blut aus dem vorigen Kampf */M.stains.length=0;if(M.limbs)M.limbs.length=0;
  const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');
- if(tab!=='kampf'){const pu=b.actors.find(a=>!a.bear&&!a.dog);if(pu)pu.puppe=!(tab==='attacken'&&$('wehrt').checked);for(const a of b.actors)if(a.bear)a.threatDone=true;}$('pause').textContent='⏸ Pause';logLen=-1;}
+ if(tab!=='kampf'){const pu=b.actors.find(a=>!a.bear&&!a.dog);if(pu)pu.puppe=!(tab==='attacken'&&$('wehrt').checked);for(const a of b.actors)if(a.bear)a.threatDone=true;}$('pause').textContent='⏸ Pause';logLen=-1;for(const a of b.actors)if(a.bear)TS?.prewarm?.(a);}// Bärenkopf der Nahaufnahme vormalen
 $('go').onclick=build;
 function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('primary',k.dataset.tab===t);for(const e of document.querySelectorAll('[data-tabs]'))e.hidden=!e.dataset.tabs.split(' ').includes(t);
  K.OPT.ueben=t==='kampf'?0:1;K.OPT.zeigen=t==='attacken'&&$('zeigen').checked?1:0;K.force=null;build();}

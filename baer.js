@@ -348,10 +348,11 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  // ---- Kopf (Zeichner je Sorte)
  {const hs=SH.headS,o={t,breathe:R.breathe,prim:BAER.prim,f:R.face};M[1]=0;M[2]=0;M[3]=1;M[4]=HX;M[5]=Math.min(R.hcy,G-6.5*hs);TS=1;
   if(Math.abs(ch)>=.5){// von der Seite; beim Wenden wird die Schnauze kürzer, je weiter der Kopf zum Betrachter dreht
-   M[0]=F*ch<0?-1:1;push(0,0,-R.he,hs);(BAER.HEADS[SH.head]||headPlain)(c,D,Y?{...SH,snout:SH.snout*(.4+1.2*(Math.abs(ch)-.5))}:SH,col,o);}
+   M[0]=F*ch<0?-1:1;if(opt.headArt){c.save();c.translate(HX,M[5]);c.scale(M[0],1);c.rotate(-R.he);c.scale(hs,hs);opt.headArt(c,k*sz*hs,R.face||{});c.restore();push(0,0,0,1);}// Nahaufnahme: feiner Kopf je Sorte (dist/baer-nahkopf.js)
+   else{push(0,0,-R.he,hs);(BAER.HEADS[SH.head]||headPlain)(c,D,Y?{...SH,snout:SH.snout*(.4+1.2*(Math.abs(ch)-.5))}:SH,col,o);}}
   else{M[0]=1;push(0,0,0,hs);o.yaw=F*ch*2;o.pitch=R.he;(BAER.HEADS_FRONT[SH.head]||headFront)(c,D,SH,col,o);}// von vorn
   pop();lay(0);}
- if(a.wounds&&a.wounds.length||a.mouthBlood>0)drawWounds(c,a,R,SH);
+ if(a.wounds&&a.wounds.length||a.mouthBlood>0&&!opt.headArt)drawWounds(c,a,R,SH);
  c.restore();return R;}
 // Kopf von vorn (Ersatz, wenn die Sorte keinen eigenen hat): o.yaw -1…1 schiebt Schnauze und Augen zur Seite, in die der Kopf schaut
 function headFront(c,D,SH,col,o){const mx=(o.yaw||0)*3;disk(c,-5.4,-6.2,2.6,col.base);disk(c,5.4,-6.2,2.6,col.base);disk(c,0,0,8,col.base);disk(c,mx,2.6,4,col.muzzle||col.light);rr(c,mx-1.4,.6,2.8,2,'#17100c');rr(c,mx*.6-4.2,-2.8,1.3,1.3,'#120c08');rr(c,mx*.6+2.9,-2.8,1.3,1.3,'#120c08');}
