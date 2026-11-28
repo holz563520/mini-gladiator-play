@@ -27,16 +27,32 @@ function mensch(i){const q=+val('stufeB'),rng=S.rng,g=M.makeGladiator(q,true);S.
  const w=val('waffeB'),mat=val('ruestB'),armor={};if(mat!=='none')for(const d of M.armorDefs)armor[d.id]=M.makeItem('armor',d.id,Math.min(q,4),mat);
  g.enemyGear={weapon:w==='fist'?null:M.makeItem('weapon',w,Math.min(q,4),'metal'),secondary:null,shield:null,armor};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};return {kind:'human',g,key:'B'+i};}
 function katze(i){const id=val('sorteA'),D=C.create(id);if(val('werte')==='typisch')D.stats={...C.breed(id).werte};return {kind:'cat',D,key:'A'+i};}
+// „alt neben neu“ (KA3d): der Löwe aus 1.0 (arena-beasts.js, unverändert) mit typischen Werten, gesund und satt
+function alterLoewe(i){return {kind:'lion',key:'A'+i,L:{id:'alt'+i+Date.now().toString(36),name:i?'Rex '+(i+1):'Rex',epithet:'',age:8,stats:{kraft:60,tempo:60,zaeh:50,wild:60},condition:{health:100,blood:100,rear:100,hunger:0},wounds:[],scars:0,wins:0,kills:0,fights:0}};}
 const reihe=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-const spec=()=>({blue:reihe(+val('zahlA'),katze),red:reihe(+val('zahlB'),mensch),title:'Cat pit'});
+let tab='kampf';
+// Reiter Attacken und Wunden (KA3d, wie Bär B3b2): erste Katze der Seite A gegen eine Übungsfigur mit der Ausrüstung der Seite B
+const spec=(alt=tab==='kampf'&&val('altneu')==='alt')=>tab==='kampf'?{blue:reihe(+val('zahlA'),alt?alterLoewe:katze),red:reihe(+val('zahlB'),mensch),title:'Cat pit'}:{blue:[katze(0)],red:[mensch(0)],title:'Cat pit'};
 let run=null,logLen=-1;
 function build(){S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.stains.length=0;if(M.limbs)M.limbs.length=0;
- const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');$('pause').textContent='⏸ Pause';logLen=-1;}
+ K.force=null;const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');
+ if(tab!=='kampf'){const pu=b.actors.find(a=>!a.katze);if(pu)pu.puppe=!(tab==='attacken'&&$('wehrt').checked);for(const a of b.actors)if(a.katze)a.threatDone=true;}
+ $('pause').textContent='⏸ Pause';logLen=-1;}
 $('go').onclick=build;
+function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('primary',k.dataset.tab===t);for(const e of document.querySelectorAll('[data-tabs]'))e.hidden=!e.dataset.tabs.split(' ').includes(t);
+ K.OPT.ueben=t==='kampf'?0:1;K.OPT.zeigen=t==='attacken'&&$('zeigen').checked?1:0;build();}
+$('tabs').onclick=e=>{const t=e.target.closest('[data-tab]')?.dataset.tab;if(t)setTab(t);};
+$('zeigen').onchange=()=>{K.OPT.zeigen=tab==='attacken'&&$('zeigen').checked?1:0;};$('wehrt').onchange=build;$('puppeNeu').onclick=build;
+// ---------- Wunden von Hand ----------
+for(const p of K.PARTS)$('wStelle').insertAdjacentHTML('beforeend',`<option value="${p}"${p==='bauch'?' selected':''}>${K.PART_DE[p]}</option>`);
+const ersteKatze=()=>S.battle?.actors.find(a=>a.katze&&a.team===0);
+const wSync=()=>{$('wStarkText').textContent=nf(+val('wStark'),1);};$('wStark').addEventListener('input',wSync);wSync();
+$('wSetzen').onclick=()=>{const b=ersteKatze();if(!b||b.g.dead)return;K.wound(b,val('wStelle'),val('wArt'),+val('wStark'));};
+$('wHeilen').onclick=()=>{const b=ersteKatze();if(!b)return;if(b.g.dead)build();else K.heal(b);};
 $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('pause').textContent=b.paused?'▶ Weiter':'⏸ Pause';};
 $('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/60);b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
-for(const id of ['zahlA','zahlB','sorteA','stufeB','waffeB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
+for(const id of ['zahlA','zahlB','sorteA','altneu','stufeB','waffeB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);
 $('sprung').checked=!!K.OPT.sprung;$('sprung').addEventListener('change',sync);$('reakt').checked=!!K.OPT.reakt;$('reakt').addEventListener('change',sync);
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
@@ -45,7 +61,9 @@ $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.an
 // ---------- Zustand ----------
 const MODE_DE={approach:'geht auf den Gegner zu',dead:'tot',gone:'geflohen',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
 const bar=(v,rot)=>`<span class="bar${rot?' rot':''}"><i style="width:${Math.round(Math.max(0,Math.min(100,v)))}%"></i></span>`;
+const BZ=window.Beasts;
 function karte(a){
+ if(a.lion&&!a.katze){return `<div class="karte"><b>${esc(a.g.name)}</b> · Löwe aus 1.0 (alt) · Seite A<br>`+(a.g.dead?`<span class="tot">tot: ${esc(a.g.cause||'')}</span>`:`${esc(a.mode||'')} · Gesundheit ${bar(BZ?.health?.(a)??0)} Blut ${bar(a.blood??100,1)}`)+`<br><small>getötet ${a.kills||0}</small></div>`;}
  if(a.katze){const D=a.katze,Br=C.breed(D.breed);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(Br.name)} · ${D.weight} kg · Seite A<br>`+
   (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:a.fled?'<span class="tot">geflohen</span>':`${esc(MODE_DE[a.mode]||a.mode)}`+(K.fury(a)?' · <span class="tot">verwundet und wütend</span>':''))+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Mut ${bar(a.morale)} Kraft ${bar(a.energy)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
@@ -57,18 +75,29 @@ function tick(){const r=run;if(!r||S.battle!==r.b)return;const b=r.b;
  let h=`<div class="karte">Zeit <b>${nf(b.time-b.startTime)} s</b> · Zeichenzeit je Katze <b>${nf(K.drawMs||0,2)} ms</b><br>`+(b.ende?`<b>${b.ende.winner<0?(b.ende.timeout?'Zeit abgelaufen':'Niemand steht mehr'):'Seite '+(b.ende.winner?'B':'A')+' gewinnt'}</b>`:'Kampf läuft')+'</div>';
  for(const a of b.actors)h+=karte(a);$('hud').innerHTML=h;
  if(b.log.length!==logLen||b.log[0]!==r.top){logLen=b.log.length;r.top=b.log[0];$('log').innerHTML=b.log.slice(0,40).map(l=>`<div><span>${l.time} s</span> ${esc(l.text)}</div>`).join('');}
+ if(tab==='attacken'){const a=ersteKatze(),pu=b.actors.find(x=>!x.katze);if(a){const m=a.mark,s=a.P.sz*K.SCALE,cm=px=>nf(px/s*2.2,0),h=pu?K.helm(pu):null,HELM={open:'offen (Leder oder Schienen): halbiert die Chance',closed:'geschlossen (Metall): verhindert es'},LL=K.lastLanding;
+   const tr=pu?K.limbsFor(a,pu,'pin'):[],tp=pu&&tr.length?K.tearChance(a,pu,tr[0])*100:0,sk=pu?K.skalpChance(a,pu)*100:0;
+   $('messung').innerHTML=`Reichweite nach vorn <b>${nf(K.reach(a),0)}</b> Bildpunkte (${cm(K.reach(a))} cm), seitlich ±22. Ansprung von <b>${nf(K.leapMin(a),0)}</b> bis <b>${nf(K.leapMax(a),0)}</b> Bildpunkte (${cm(K.leapMin(a))} bis ${cm(K.leapMax(a))} cm).`+
+    (m?` Letzter Treffer (${esc(MODE_DE[m.kind]||m.kind)}): Abstand von ${['swipe','box','grab'].includes(m.kind)?'Krallen':'Maul'} zur Trefferstelle <b>${nf(m.d,1)}</b> Einheiten (${nf(m.d*2.2,0)} cm).`:' Noch kein Treffer gemessen.')+
+    (LL&&b.time-LL.t<30?` Letzte Landung: <b>${nf(LL.gap,0)}</b> Bildpunkte neben dem Ziel (trifft unter 34).`:'')+
+    `<br>Helm der Übungsfigur: ${h?HELM[h.art]:'keiner'}. Gesicht abziehen von selbst: ${a.P.skulls<4?'nie (erst Löwen und Großkatzen ab ☠4)':sk>0?nf(sk,1)+' % je Biss ins Gesicht':'nie'}. Abreißen von selbst: ${tp>0?nf(tp,2)+' % je Schnapper (alle 0,5 s am Gehaltenen)':'nie (diese Klasse oder nichts mehr abzureißen)'}. Die Knöpfe erzwingen beides immer.`;}}
+ if(tab==='wunden'){const a=ersteKatze();if(a)$('wText').innerHTML=a.g.dead?`<b>Tot:</b> ${esc(a.g.cause)}. „Alle Wunden heilen“ stellt eine neue Katze auf.`:`Wunden an der Katze: <b>${a.wounds.length}</b> (höchstens 20) · Gesundheit ${nf(K.health(a),0)} % · Blut ${nf(a.blood,0)} % · Mut ${nf(a.morale,0)} % · lahmt ${nf(K.lame(a)*100,0)} %. Kopf, Hals oder Brust auf 0 % töten die Katze.`;}
  if(b.ende&&!r.end)r.end=performance.now();
  if(r.end&&performance.now()-r.end>3500&&$('loop').checked)build();}
 setInterval(tick,150);
 
 // Kamera: auf die Mitte aller Lebenden (folgt weich)
-const cam={x:520,y:390};M.battleCamera=b=>{if(!b?.katze||!run)return null;const z=+val('zoom');if(z<=1.01)return null;const L=b.actors.filter(a=>!a.g.dead&&!a.fled);const P=L.length?L:b.actors;
+const cam={x:520,y:390};M.battleCamera=b=>{if(!b?.katze||!run)return null;const z=tab==='wunden'?Math.max(2.6,+val('zoom')):+val('zoom');if(z<=1.01)return null;const L=tab==='wunden'?b.actors.filter(a=>a.katze):b.actors.filter(a=>!a.g.dead&&!a.fled);const P=L.length?L:b.actors;
  const tx=P.reduce((n,a)=>n+a.x,0)/P.length,ty=P.reduce((n,a)=>n+a.y,0)/P.length-30;cam.x+=(tx-cam.x)*.06;cam.y+=(ty-cam.y)*.06;return {zoom:z,x:cam.x,y:cam.y};};
 
 // ---------- Viele Kämpfe ----------
-$('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
+$('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(()=>spec(),30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
  $('serie').innerHTML=`Seite A (Katzen) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Katzen ${R.deadCats} · geflohene Katzen ${R.fled} · Ansprünge ${R.pounces} (gelandet ${R.landed}) · Haltebisse ${R.pins} (Nacken ${R.napes}) · Anschleichen ${R.stalks} · Scheinangriffe ${R.feints} · Boxen ${R.boxes} · Festkrallen ${R.grabs} · Aufschlitzen ${R.rakes} · Wegzerren ${R.dragged} · ausgewichen ${R.dodges} · zurückgeworfen ${R.recoils} · Gegenangriffe ${R.retorts}<br>Kämpfe mit Abriss <b>${R.fightsTear||0}</b> · Kämpfe mit abgezogenem Gesicht <b>${R.fightsScalp||0}</b> · tote Menschen ${R.deadHumans||0}<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+// „alt neben neu“ in Zahlen: dieselbe Aufstellung mit der gewählten Katze und mit dem Löwen aus 1.0
+$('vergleichGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let N,A;try{N=K.series(()=>spec(false),30);A=K.series(()=>spec(true),30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
+ const z=(R,cat)=>`<td>${R.wins[0]}</td><td>${R.wins[1]}</td><td>${R.draw}</td><td>${nf(R.time)} s</td><td>${R.deadHumans||0}</td><td>${cat?R.deadCats:R.deadLions||0}</td><td>${R.fightsTear||0}</td><td>${nf(R.ms/R.n,0)} ms</td>`;
+ $('serie').innerHTML=`<table style="border-collapse:collapse"><tr><th></th><th>Katze siegt</th><th>Menschen siegen</th><th>ohne Sieger</th><th>Dauer</th><th>tote Menschen</th><th>tote Katzen</th><th>Kämpfe mit Abriss</th><th>Rechenzeit</th></tr><tr><td>neu: ${esc(C.breed(val('sorteA')).name)}</td>${z(N,1)}</tr><tr><td>alt: Löwe aus 1.0</td>${z(A,0)}</tr></table><small>je ${N.n} Kämpfe gegen dieselbe Seite B, jedes Mal frisch gewürfelt</small>`;},30);};
 if(K.OPT.maehne===0)$('maehne').value='0';if(K.OPT.tear===0)$('tear').value='0';if(K.OPT.skalp===0)$('skalp').value='0';// Notausschalter aus der Adresse
 sync();build();
-window.KATZE_KAMPF_ED={build,spec};
+window.KATZE_KAMPF_ED={build,spec,setTab,get tab(){return tab;}};
 })();

@@ -35,15 +35,19 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 .err{color:#f29b83;white-space:pre-wrap}
 </style></head><body><div class="wrap">
 <div class="tl">Arena Theory · Werkzeug · <a href="katze-editor.html">zurück zum Katzen-Editor</a></div><h1>Katzen · Kampf-Editor</h1>
-<p class="sub">Raubkatzen gegen Menschen, mit der echten Kampflogik des Spiels. Testversion (Schritte KA3a und KA3b): Drohen, Anschleichen und Umkreisen (lauert geduckt, springt von hinten an), Scheinangriff, Ansprung, Prankenhieb, Prankenfolge, aufgerichtet boxen, Festkrallen und Heranziehen, Biss, Niederhalten mit Würgebiss oder Nackenbiss, Aufschlitzen mit den Hinterläufen, Wegzerren von den Helfern, Ausweichen, Zucken an der getroffenen Stelle, Zurückgeworfen, Gegenangriff, Lahmen, Flucht und Tod auf der Seite; die Mähne schützt den Hals. Die Werte sind vorläufig und noch nicht eingemessen. Bisher hat nur der Berberlöwe eine eigene Gestalt, alle anderen Sorten (mit * markiert) kämpfen mit ihren eigenen Werten in seinem Körper. Katze gegen Tiere folgt in KA4. Dein Spielstand wird nicht verändert.</p>
+<p class="sub">Raubkatzen gegen Menschen, mit der echten Kampflogik des Spiels. Testversion (Schritte KA3a bis KA3d): Drohen, Anschleichen und Umkreisen (lauert geduckt, springt von hinten an), Scheinangriff, Ansprung, Prankenhieb, Prankenfolge, aufgerichtet boxen, Festkrallen und Heranziehen, Biss, Niederhalten mit Würgebiss oder Nackenbiss, Aufschlitzen mit den Hinterläufen, Wegzerren von den Helfern, Ausweichen, Zucken an der getroffenen Stelle, Zurückgeworfen, Gegenangriff, Lahmen, Flucht und Tod auf der Seite; die Mähne schützt den Hals. Die Werte sind vorläufig und noch nicht eingemessen. Bisher hat nur der Berberlöwe eine eigene Gestalt, alle anderen Sorten (mit * markiert) kämpfen mit ihren eigenen Werten in seinem Körper. Katze gegen Tiere folgt in KA4. Dein Spielstand wird nicht verändert.</p>
+<div class="bbar" id="tabs"><button class="btn primary" type="button" data-tab="kampf">Kampf</button><button class="btn" type="button" data-tab="attacken">Attacken</button><button class="btn" type="button" data-tab="wunden">Wunden</button></div>
+<p class="sub" data-tabs="attacken" hidden>Attacken einzeln ansehen (KA3d): Die erste Katze der Seite A steht einer Übungsfigur gegenüber (ein Mensch mit Stufe, Waffe und Rüstung der Seite B). Die Katze greift nur an, wenn du unten einen Angriff antippst, und geht dafür erst an ihren Platz vor der Figur. Am besten mit Tempo ¼ und „Bild vor“ ansehen.</p>
+<p class="sub" data-tabs="wunden" hidden>Wunden von Hand auf die erste Katze der Seite A setzen, um Aussehen und Folgen zu prüfen (Blut, Lahmen, Mut, Tod). Die Katze greift hier nicht von selbst an.</p>
 <div class="teams">
  <div class="team"><h3>Seite A (links): Katzen</h3><div class="bbar">
-  <label>Anzahl<select id="zahlA"></select></label>
+  <label data-tabs="kampf">Anzahl<select id="zahlA"></select></label>
   <label>Katzensorte<select id="sorteA"></select></label>
+  <label data-tabs="kampf" title="alt neben neu: der Löwe aus 1.0 (Rex Vetus, lion.js und arena-beasts.js, unverändert) kämpft gegen dieselbe Seite B">Katze<select id="altneu"><option value="neu" selected>neu: gewählte Sorte</option><option value="alt">alt: Löwe aus 1.0</option></select></label>
   <label>Werte der Katzen<select id="werte"><option value="frisch" selected>frisch gewürfelt (Istwerte)</option><option value="typisch">typisch (Sortenwerte)</option></select></label>
  </div></div>
  <div class="team"><h3>Seite B (rechts): Menschen</h3><div class="bbar">
-  <label>Anzahl<select id="zahlB"></select></label>
+  <label data-tabs="kampf">Anzahl<select id="zahlB"></select></label>
   <label>Stufe<select id="stufeB"></select></label>
   <label>Waffe<select id="waffeB"></select></label>
   <label>Rüstung<select id="ruestB"></select></label>
@@ -59,10 +63,26 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 </div>
 <div class="stage"><canvas id="arenaCanvas" width="1040" height="720"></canvas></div>
 <div class="hud" id="hud">Lädt …</div>
-<h2>Angriff auslösen</h2>
-<p class="sub">Die erste Katze der Seite A nimmt den gewählten Angriff als Nächstes. Für den Ansprung nimmt sie erst Abstand, wenn der Gegner zu nah steht; für „Niederhalten und Würgebiss“, „Nackenbiss“, „Aufschlitzen“, „Wegzerren“, „Gliedmaße abreißen“ und „Gesicht abziehen“ reißt sie ihn vorher um (liegt er schon unter ihr, macht sie es gleich); „Ausweichen“ und „Zurückgeworfen“ gelten für den nächsten Schlag eines Menschen. Am besten in Zeitlupe und mit „Bild vor“ ansehen: Pranke und Maul treffen die Stelle, an der der Schaden entsteht.</p>
-<div class="bbar" id="angriffe"></div>
+<div data-tabs="wunden" hidden><h2>Wunde setzen</h2>
 <div class="bbar">
+ <label>Stelle<select id="wStelle"></select></label>
+ <label>Art<select id="wArt"><option value="claw">Krallen</option><option value="bite">Biss</option><option value="cut" selected>Schnitt</option><option value="stab">Stich</option><option value="blunt">stumpf</option></select></label>
+ <label>Schwere (Gewebepunkte): <span id="wStarkText"></span><input type="range" id="wStark" min="0.5" max="14" step="0.5" value="4"></label>
+ <button class="btn primary" id="wSetzen" type="button">Wunde setzen</button>
+ <button class="btn" id="wHeilen" type="button">Alle Wunden heilen</button>
+</div>
+<p class="sub" id="wText"></p></div>
+<h2 data-tabs="kampf attacken">Angriff auslösen</h2>
+<div data-tabs="attacken" hidden><div class="bbar">
+ <label class="frei"><input type="checkbox" id="zeigen" checked> Reichweite, Treffpunkt und Sprungbahn zeigen</label>
+ <label class="frei"><input type="checkbox" id="wehrt"> Übungsfigur wehrt sich (für Ausweichen und Zurückgeworfen)</label>
+ <button class="btn" id="puppeNeu" type="button">Übungsfigur neu aufstellen</button>
+</div>
+<p class="sub">Gestrichelter gelber Rahmen am Boden: In dieser Zone trifft die Katze mit Pranke oder Maul. Orange Striche darunter: so weit kann sie springen (kürzester bis weitester Ansprung). Gelbes Kreuz: die Stelle, auf die sie zielt. Nach dem Treffer: weißes Kreuz = Trefferstelle, roter Punkt = wo Krallen oder Maul im Trefferbild wirklich waren. Orange Punkte in der Luft: die Bahn des letzten Sprungs (Brust der Katze).</p>
+<p class="sub" id="messung"></p></div>
+<p class="sub" data-tabs="kampf attacken">Die erste Katze der Seite A nimmt den gewählten Angriff als Nächstes. Für den Ansprung nimmt sie erst Abstand, wenn der Gegner zu nah steht; für „Niederhalten und Würgebiss“, „Nackenbiss“, „Aufschlitzen“, „Wegzerren“, „Gliedmaße abreißen“ und „Gesicht abziehen“ reißt sie ihn vorher um (liegt er schon unter ihr, macht sie es gleich); „Ausweichen“ und „Zurückgeworfen“ gelten für den nächsten Schlag eines Menschen. Am besten in Zeitlupe und mit „Bild vor“ ansehen: Pranke und Maul treffen die Stelle, an der der Schaden entsteht.</p>
+<div class="bbar" id="angriffe" data-tabs="kampf attacken"></div>
+<div class="bbar" data-tabs="kampf attacken">
  <label>Schaden der Katzen: <span id="schadenText"></span><input type="range" id="schaden" min="0.4" max="2" step="0.05" value="1"></label>
  <label>Härte der Katzen: <span id="haerteText"></span><input type="range" id="haerte" min="0.4" max="2.5" step="0.05" value="1"></label>
  <label title="Wie stark die Mähne den Hals schützt. 0 = aus (auch über die Adresse ?katzeMaehne=0)">Schutz der Mähne: <span id="maehneText"></span><input type="range" id="maehne" min="0" max="2" step="0.1" value="1"></label>
@@ -73,16 +93,16 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 </div>
 <h2>Kampfbericht (Englisch wie im Spiel)</h2>
 <div id="log"></div>
-<h2>Viele Kämpfe rechnen</h2>
+<div data-tabs="kampf"><h2>Viele Kämpfe rechnen</h2>
 <p class="sub">Rechnet dieselbe Aufstellung ohne Bild mehrmals durch (jedes Mal frisch gewürfelt) und zeigt, wer wie oft gewinnt.</p>
-<div class="bbar"><button class="btn" id="serieGo" type="button">30 Kämpfe rechnen</button></div>
-<div id="serie"></div>
+<div class="bbar"><button class="btn" id="serieGo" type="button">30 Kämpfe rechnen</button><button class="btn" id="vergleichGo" type="button">Neu und alt vergleichen (je 30 Kämpfe)</button></div>
+<div id="serie"></div></div>
 <p class="sub err" id="err" hidden></p>
 </div>
 <script>window.KATZE_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Bären-Kampf-Editor), danach die Katzen. Die Katzendateien werden nur hier und im Katzen-Editor geladen.
-(async()=>{const V='5d2e88db',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='43790b72',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','katze','katze-koepfe','katze-kampf','katze-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
