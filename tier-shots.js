@@ -19,6 +19,8 @@
 //   Einmal je Nahaufnahme vorgezeichnet (rawFace), je Bild nur Ausschnitt, Lappen und Blut.
 // · B5c1 Prankenhiebe (kind:'claw', limb = getroffene Stelle, back, sloth, armored, kill) und Hieb von oben (kind:'slam'): Krallenfurchen an der echten Stelle,
 //   Pranke in der Größe des Bären; Abschnitt „B5c1“ unten.
+// · B5c2 Bisse (kind:'bite', limb = gebissene Stelle, held, armored, kill) mit Schütteln und Niederdrücken (kind:'pin', von oben, Pranke auf dem Liegenden);
+//   Abschnitt „B5c2“ unten.
 // Braucht face-shots.js und injury-shots.js (TIER_SHOTS.ready). Nur Darstellung, ändert keinen Kampfwert. Texte Englisch (Spielinhalt).
 // =====================================================================================================
 (()=>{
@@ -42,12 +44,13 @@ const helmOf=g=>{try{for(const i of M.armorItems(g)||[])if(i.def==='helm'){const
 
 // ---------------------------------------------------------------- Ablauf
 const CR={s1:.7,s2:1.4,s3:2.1,len:5},TE={tear:1.85,len:4.5},FL={grip:.8,det:1.8,drop:3,len:5.2},FC={hook:.45,rip:.85,len:4.2};
-T.make=function(o){const v=o.victim,g=v?.g||o.g,e={kind:['tear','flay','claw','slam'].includes(o.kind)?o.kind:'crush',limb:o.limb||'rfa',g,team:v?.team??o.team??1,beast:o.beast,t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,preview:!!o.preview,onEnd:o.onEnd||null};
+T.make=function(o){const v=o.victim,g=v?.g||o.g,e={kind:['tear','flay','claw','slam','bite','pin'].includes(o.kind)?o.kind:'crush',limb:o.limb||'rfa',g,team:v?.team??o.team??1,beast:o.beast,t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,preview:!!o.preview,onEnd:o.onEnd||null};
  const att=o.beast?.name||'The beast',name=g?.name||'Someone';
  if(e.kind==='flay'){e.how=o.limb==='claw'||o.how==='claw'?'claw':'bite';e.len=e.how==='claw'?FC.len:FL.len;e.helm=helmOf(g);e.title='Face torn off';
   e.line1=e.how==='claw'?att+' hooks its claws under '+name+"'s brow:":att+' sinks its teeth into '+name+"'s face:";
   e.line3=e.helm?'the cap stays on. The face does not.':e.how==='claw'?'five sickle claws, one pull. The face goes with them.':'brow to chin, in one piece. He keeps the eyes. No lids, though.';}
  else if(e.kind==='claw'||e.kind==='slam')clawMake(e,o,att,name);
+ else if(e.kind==='bite'||e.kind==='pin')biteMake(e,o,att,name);
  else if(e.kind==='crush'){e.len=CR.len;e.helm=helmOf(g);e.title='Head crushed';e.line1=att+' closes its jaws around '+name+"'s head:";e.line3=e.helm?(e.helm.mat==='metal'?'the helmet folds first, then the skull':'the leather cap does nothing at all'):'bone gives way in stages';
   e.cracks=[];for(let i=0;i<22;i++)e.cracks.push({o:i%2,an:-2.6+hsh(e.seed+i)*3.4,len:5+hsh(e.seed+i*3)*13,st:i<5?0:i<11?1:i<17?2:3,jit:e.seed+i*7});}
  else{const k=e.limb.slice(1);e.right=e.limb[0]==='r';e.view=M.injuryShots?.viewOf(e.limb)||'forearm';e.A=LIMBV[e.view]||LIMBV.forearm;e.len=TE.len;const s=SIDE(e.limb);e.title=s[0].toUpperCase()+s.slice(1)+' '+LIMB_EN[k]+' torn off';e.line1=att+' tears at '+name+"'s "+s+' '+LIMB_EN[k]+':';e.line3='skin, muscle, sinew, bone. In that order.';}
@@ -69,6 +72,7 @@ function stepEntry(e,dt){e.t+=dt;const t=e.t;
   if(S.a>CR.s3&&S.a<CR.s3+1.2){e.acc2=(e.acc2||0)+dt;if(e.acc2>.07){e.acc2=0;brain(e,80+rnd(-3,3),84,1,70+rnd(0,50),-1.57,.5);if(Math.random()<.4)blood(e,80,84,1,90,-1.57,.4,BONE[(Math.random()*3)|0]);}}// Hirnmasse und Splitter quellen aus dem Halsstumpf
   if(S.a>CR.s1){e.acc=(e.acc||0)+dt;if(e.acc>(S.st>2?.03:.09)){e.acc=0;blood(e,x+rnd(-8,12),y+rnd(4,20),S.st>2?2:1,S.st>2?70:40,rnd(-2.6,-.5));}}}
  else if(e.kind==='claw'||e.kind==='slam')clawStep(e,dt);
+ else if(e.kind==='bite'||e.kind==='pin')biteStep(e,dt);
  else if(e.kind==='flay'){const S=flayState(e),x=82,y=24+S.p*44,claw=e.how==='claw';
   if(once(e,'b',IMP)){e.shake=2;blood(e,x,24,claw?14:8,claw?90:60,-2.1);}
   if(!claw&&once(e,'r1',IMP+FL.grip)){e.shake=3;e.flash=.2;blood(e,x,y,14,80,-1.9,1.3);}
@@ -416,6 +420,106 @@ function paintSlam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt
  drops(o,e);const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  vign(ctx,W,H,a>0?.35:0);finish(ctx,W,H,e,a);}
+// ---------------------------------------------------------------- B5c2 Bisse und Niederdrücken
+// Echtes Tier: Der Bär schnappt mit offenem Maul zu, die Eckzähne schlagen zuerst ein (oben und unten je zwei große Löcher, dazwischen die Schneidezähne),
+// dann schließt er die Kiefer und schüttelt mit Kopf und Nacken in kurzen, heftigen Rucken; die Löcher reißen dabei quer auf. Danach lässt er los oder fasst nach.
+// Am Liegenden steht er mit einer Vorderpranke auf ihm (Brust oder das Glied) und beißt von oben, er drückt ihn in den Sand, reißt am Fleisch und schüttelt.
+// Bilder: Biss am Stehenden in den Kopf (Gesicht des Spiels M.faceShot, Zahnlöcher über den Anschluss onHead, unter dem Helm nur Dellen), in Nacken, Schulter, Arm,
+// Hand, Bein, Fuß, Brust oder Bauch (Ansichten des Spiels M.injuryShots ohne Wunde, echte Rüstung, rechts gespiegelt); der echte Bär (BAER.draw) beißt an der Stelle.
+// Niederdrücken von oben: Kopf, Nacken, Schultern, Brust, Bauch auf dem liegenden Gesichtsbild des Spiels (M.faceShot mit ground: Sand, schräg liegend),
+// Arm und Bein auf ihrer Ansicht mit Sand ringsum; die Pranke drückt ihn nieder, der Bärenkopf kommt von oben. Zahnabstand nach der Größe des Bären.
+const BI={grip:.12,sh0:.3,sh1:1.75,rel:2.05,len:3.7},PN={sh0:.35,sh1:2.1,rel:2.45,len:4.2};
+T.biteZone=p=>p==='head'?'head':p==='neck'||p==='ls'||p==='rs'?'neck':p==='chest'||p==='belly'?'body':/^[lr](t|sh|f)$/.test(p)?'leg':'arm';
+const VIEWB={...VIEWA,...LIMBV,neck:[88,54]};
+const BPART_EN={head:'head',neck:'neck',ls:'left shoulder',rs:'right shoulder',chest:'chest',belly:'belly',lua:'left arm',rua:'right arm',lfa:'left forearm',rfa:'right forearm',lh:'left hand',rh:'right hand',lt:'left thigh',rt:'right thigh',lsh:'left calf',rsh:'right calf',lf:'left foot',rf:'right foot'};
+const TOPV=['head','neck','ls','rs'];// Brust und Bauch liegen im liegenden Gesichtsbild am Rand oder außerhalb: ihre Ansicht mit Sand
+const jawCm=e=>(e.beast?.sloth?5.5:7)*Math.cbrt((e.beast?.kg||250)/250);// Abstand der Eckzähne in cm
+function biteMake(e,o,att,name){const p=e.part=BPART_EN[o.limb]?o.limb:'neck',pin=e.kind==='pin',kg=Math.round(e.beast?.kg||250),nm=BPART_EN[p];
+ e.zone=T.biteZone(p);e.kill=!!o.kill;e.armored=!!o.armored;e.held=!!o.held;e.helm=helmOf(e.g);e.geo=geoOf(e.g);e.imp=IMP;e.len=(pin?PN.len:BI.len)+(e.kill?.5:0);
+ e.top=pin&&TOPV.includes(p);e.face=!pin&&p==='head';e.right=!e.face&&p[0]==='r'&&p!=='rs'||p==='rs'&&!e.top;e.mirror=e.top&&(p==='rs');
+ if(!e.face&&!e.top){e.view=M.injuryShots?.viewOf(p)||'chest';e.A=VIEWB[e.view]||VIEWB.chest;}
+ const Cap=s=>s[0].toUpperCase()+s.slice(1);
+ if(pin){e.title=e.kill?'Mauled to death':'Pinned and mauled';e.line1=att+' stands on '+name+' and bites into the '+nm+':';
+  e.line3=e.kill?'he stops struggling. The bear does not.':p==='head'?(e.helm?'the helmet is the only thing between him and the sand. It is losing.':'face in the sand, bear on the face.'):
+   e.zone==='leg'||e.zone==='arm'?'one paw holds it down, the jaws do the rest.':kg+' kilos on his chest. Breathing is optional.';return;}
+ e.title=e.kill?(p==='head'?'Skull bitten through':p==='neck'?'Neck bitten through':'Bitten to death'):(p==='head'?'Bitten in the head':Cap(nm)+' bitten');
+ e.line1=e.held?att+' holds '+name+' in both paws and bites the '+nm+':':att+' bites '+name+"'s "+nm+' and shakes:';
+ e.line3=e.kill?'the shaking stops when he does.':e.face?(e.helm?(e.helm.mat==='metal'?'the helmet takes the teeth. The neck takes the shaking.':'the leather cap is food now.'):'scalp, ear, cheek. Bears are not fussy.'):
+  e.armored?'the bronze bends. So does what is under it.':e.zone==='neck'?'shaken like a wet dog. He is not a wet dog.':e.zone==='leg'?'he will limp. If he walks again.':e.zone==='body'?'the ribs creak between the jaws.':'teeth to the bone, then the shaking.';}
+// Zustand: a seit dem Zubeißen, g Kiefer geschlossen, env Schütteln, sx/sy Ruck, rel Loslassen, lunge Anlauf
+function biteState(e){const pin=e.kind==='pin',Z=pin?PN:BI,a=e.t-e.imp,g=a<0?0:ease(a/BI.grip),env=a>Z.sh0&&a<Z.sh1?Math.sin((a-Z.sh0)/(Z.sh1-Z.sh0)*Math.PI):0,
+  rel=e.kill?0:a>Z.rel?ease((a-Z.rel)/.4):0,f=pin?19:24,hold=e.kill&&a>Z.sh1?Math.max(0,1-(a-Z.sh1)/.6):1;
+ return {a,g,env:env*hold,rel,sx:Math.sin(a*f)*(pin?3:3.5)*env,sy:Math.cos(a*f*.5)*1.6*env,he:Math.sin(a*f+.7)*.09*env,rip:cl((a-Z.sh0)/(Z.sh1-Z.sh0))*(a>Z.sh0?1:0),lunge:1-ease(e.t/e.imp)};}
+function biteStep(e,dt){const S=biteState(e),P=e.bp||{x:80,y:50};
+ if(once(e,'bite',e.imp)){e.shake=e.kind==='pin'?5:4;e.flash=e.kill?.45:.25;blood(e,P.x,P.y,e.armored?5:14,80,-1.9,1.3);}
+ if(S.env>.2){e.acc=(e.acc||0)+dt;if(e.acc>.07){e.acc=0;e.shake=Math.max(e.shake,2*S.env);blood(e,P.x+rnd(-6,6),P.y+rnd(-3,3),e.armored?1:2,60+60*S.env,(S.sx>0?-.4:-2.7)+rnd(-.4,.4),.6);}}
+ if(once(e,'rel',e.imp+(e.kind==='pin'?PN.rel:BI.rel))&&!e.kill)blood(e,P.x,P.y,e.armored?4:12,90,-1.4,1.4);
+ if(S.a>.1){e.acc2=(e.acc2||0)+dt;if(e.acc2>.16){e.acc2=0;blood(e,P.x+rnd(-8,8),P.y+rnd(0,6),1,25,1.57,.4);}}}
+// Zahnlöcher: zwei Reihen (Ober- und Unterkiefer) quer zur Bissrichtung. Eckzähne groß, Schneidezähne klein, beim Schütteln reißen sie quer auf.
+// Ausgabe Liste {x,y,w,h,big}; B malt (mit Maske), hard: Dellen und Kratzer statt Löchern.
+function bitePunct(e,key,cx,cy,jw,gap,ang){const k='bp'+key;if(e[k])return e[k];const d={x:Math.cos(ang),y:Math.sin(ang)},n={x:-d.y,y:d.x},L=[];
+ for(const row of [-1,1])for(const [u,big] of [[-1.3,0],[-1,1],[-.5,0],[-.17,0],[.17,0],[.5,0],[1,1],[1.3,0]]){const sd=e.seed+u*13+row*7;
+  if(!big&&hsh(sd)<(Math.abs(u)>1.1?.5:.2))continue;const w=row*(gap-u*u*2)+(hsh(sd*1.7)-.5)*1.5;
+  L.push({x:cx+d.x*u*jw/2+n.x*w,y:cy+d.y*u*jw/2+n.y*w,big,pm:Math.abs(u)>1.1,sd});}
+ return e[k]=L;}
+// Loch: dunkler Kern, darüber rohes Fleisch am Rand; beim Schütteln reißt es quer auf (ausgefranst), Blut quillt unten heraus und läuft nach unten
+function paintPunct(B,L,S,hard,dir,wk=1){const rx=S.rip*3.2*wk;
+ for(const p of L){const s=p.big?3:p.pm?1:2,el=Math.round(rx*(p.big?1:.55)*(.5+hsh(p.sd))),x=Math.round(p.x-s/2-el*(hsh(p.sd*3.3)<.5?1:0)),y=Math.round(p.y-s/2),w=s+el;
+  if(hard){B(x,y,w,s,'#2a2622');B(x,y-1,w,1,'#eef1f2');if(el>1)B(x+1,y+s,w-1,1,'#6c6f70');continue;}
+  for(let i=0;i<w;i++){const j=(hsh(p.sd+i*1.9)-.5)*(el>2?1.2:0);B(x+i,y+j,1,s,i===0||i===w-1?'#5a0e0a':'#240302');}
+  if(p.big||el>1){B(x,y-1,w,1,'#c9584a');B(x+1,y+s,w-1,1,'#8d2219');}
+  if(S.a>.08&&hsh(p.sd*2.7)<(p.big?.95:.5)){const L2=Math.min(28*wk,(S.a-.08)*(7+11*hsh(p.sd*1.3))*wk),xx=x+Math.floor(w/2);for(let j=0;j<L2;j++)B(xx+Math.round(Math.sin(j*.35+p.sd)*.6),y+s+j,p.big?2:1,1,j%6===4?'#6b2420':'#a3261b');
+   if(L2>3)B(xx-1,y+s+L2,p.big?3:2,2,'#6b2420');}}}
+// Bär von rechts (Biss am Stehenden an Arm, Bein, Rumpf, Nacken; wie beim Abreißen), Kopf von rechts oben (Kopf), von oben (Niederdrücken)
+function biteBeast(o,e,S,A,k,he,from,see){const mouth=S.a<0?.8:S.rel>0?.42+.38*S.rel:.8-.38*S.g,away=S.rel,P={x:A.x+S.sx+from.x*(30*S.lunge+44*away),y:A.y+S.sy*.6+from.y*(26*S.lunge+34*away)};
+ beast(o,e,P,{k,he:he+S.he,mouth,blood:cl(.06+S.a*.08,0,.25),t:e.t},see);
+ if(S.rel>0&&S.rel<1&&!e.armored){const B=Bx(o);for(let i=0;i<3;i++){const t=hsh(e.seed+i*4.4),x0=A.x-4+i*4,len=Math.round(S.rel*24*(.5+t));for(let j=0;j<len;j++)B(x0+from.x*j*.8+Math.sin(j*.3+i)*1,A.y+from.y*j*.6+j*.25,1,1,j%3?'#8d2219':'#b8352a');}}}// Blutfäden zwischen Maul und Wunde
+const SAND=['#b38c54','#c9a268','#96733f','#7d5e33'];
+// Sand dort, wo im Grundbild kein Körper ist (Maske MK, ungekürzt), mit Schatten am Körperrand; einmal je Nahaufnahme gemerkt
+function sandOver(e,o,flip){if(!e.sandCv){const c=document.createElement('canvas');c.width=FW;c.height=FH;const q=c.getContext('2d'),B=Bx(q);
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const k=y*FW+x;if(MK[k])continue;const sh=(x>2&&y>2&&MK[k-2*FW-2])||(x>1&&y>1&&MK[k-FW-1]),n=hsh(x*12.9898+y*78.233);B(x,y,1,1,sh?SAND[3]:n>.82?SAND[1]:n<.12?SAND[2]:SAND[0]);}
+  e.sandCv=c;}o.drawImage(e.sandCv,0,0);}
+function paintBite(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=biteState(e),a=S.a,o=layers(W,H),bg=gBase.getContext('2d');bg.imageSmoothingEnabled=false;
+ const pin=e.kind==='pin',jaw=jawCm(e),hard=e.armored,cm=e.beast.cm||2.2;
+ if(e.face||e.top){// Gesicht des Spiels: Kopf (Biss am Stehenden) oder liegend von oben (Niederdrücken)
+  const G=e.geo,TZ=(pin?.9:.84)*Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),lie=-.22,kill=e.kill&&a>(pin?PN.sh1:BI.sh1),
+   sink=a<0?0:(pin?2:3)+S.sy*(pin?.5:1)+(kill?ease((a-(pin?PN.sh1:BI.sh1))/1)*8:0),tilt=a<0?0:S.sx*.012+(kill?.1:0);
+  // Bissstelle in Bildpunkten des Gesichtsbilds (Rumpf), am Kopf in Kopfkoordinaten (onHead) für die Löcher
+  const HP={x:16,y:24},hp=l2o(e,HP.x,HP.y,sink),TP={neck:{x:93,y:80},ls:{x:112,y:85},rs:{x:112,y:85}}[e.part]||hp;
+  const toO=pin?(p=>{const c=Math.cos(lie),s2=Math.sin(lie),x=p.x-80,y=p.y-50;return {x:80+.86*(c*x-s2*y),y:56+.86*(s2*x+c*y)};}):(p=>p),bp=e.bp=toO(e.part==='head'?hp:TP);
+  const pc=(pin?.86:1)*3.2*(e.helm&&e.part==='head'?.78:1),jw=jaw*pc;
+  const head=e.part==='head'?(hq,T2,t2,yaw)=>{if(a<0)return;const cx=80+Math.round(yaw*4),R=T2.r,B2=(x,y,w,h,c)=>{const sp=span(y);if(!sp||x<sp[0]+1||x>sp[1]-1)return;R(Math.round(cx+x*G.sx),Math.round(10+y*G.sy),w,h,c);};
+    paintPunct(B2,bitePunct(e,'H',HP.x-2,HP.y,jaw*3.2/G.sx,jaw*3.2*.55,1.35),S,!!e.helm&&e.helm.mat==='metal',{x:0,y:1},.8);}:undefined;
+  M.faceShot.paint(bg,W,H,{g:e.g,team:e.team,mood:a<0?'terror':kill?'out':a<.9?'shock':'pain',yaw:pin?-.1:-.16,pale:cl((a-.6)/1.8)*.6,blood:cl(a/1.4)*.6,hurt:cl(a/1),sink,tilt,zoom:TZ,shake:0,
+   black:!pin,ground:pin,lie,onHead:head,dark:cl((a-(e.len-1.4))/1)*.45},tt);
+  const z=TZ*1.12*(1+.07*ease(tt/5)),s=Math.max(W/160,H/104)*z,x0=Math.round(W/2-160*s/2),y0=Math.round(Math.min(0,(H-104*s)*.42)),B=Bx(o);
+  for(const st of e.stains)B(st.x,st.y,st.w,1,st.c||'#8a2a22');
+  if(e.part!=='head'&&a>=0){const M0=bodyMask(gBase,W,H,x0,y0,s,false);
+   paintPunct(Bm(B,M0),bitePunct(e,'T',bp.x,bp.y,jw,jw*.42,pin?lie+.25:.15),S,hard,{x:0,y:1},pin?.55:1);}
+  if(pin){// Pranke auf der Brust, Brust des Bären oben im Bild, sein Schatten über dem Mann
+   const ch=toO({x:56,y:90}),press=a<0?ease(tt/e.imp):1,K=e.beast.col||{base:'#3a2a20',shade:'#22180f',dark:'#120c08'};
+   pawArt(o,e,{x:ch.x+S.sx*.3+18*(1-press),y:ch.y-8*(1-press)+S.sy*.3},Math.PI-.35,pc,a>.5);// die Pranke kommt von rechts und drückt ihn an der Brust nieder
+   const h=Math.round(7+3*S.env);for(let y=0;y<h;y++)for(let x=60;x<FW;x+=2){const n=hsh(e.seed+x*1.3+y*7.9);if(y>=h-2&&n<.5||x<60+(h-y)*3)continue;B(x,y,2,1,y>h-3?K.dark:n<.3?K.shade:K.base);}}
+  biteBeast(o,e,S,bp,(pin?2.0*.86*.9/.84:2.0)*cm,pin?-.5:-.3,pin?{x:.7,y:-1}:{x:.8,y:-.7},e.part==='head');
+  drops(o,e);const shx=Math.round(S.sx*s*.25+rnd(-1,1)*e.shake*s*.3),shy=Math.round(S.sy*s*.2+rnd(-1,1)*e.shake*s*.2);
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.save();if(e.mirror){ctx.translate(W,0);ctx.scale(-1,1);}ctx.drawImage(gBase,shx,shy);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));ctx.restore();
+  if(pin){const gr=ctx.createLinearGradient(W,0,W*.35,H*.7);gr.addColorStop(0,'rgba(20,10,4,.55)');gr.addColorStop(1,'rgba(20,10,4,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}// Schatten des Bären
+  vign(ctx,W,H,a>0?.2+.2*S.env:0);finish(ctx,W,H,e,a);return;}
+ // Arm, Bein, Nacken, Schulter, Rumpf: Ansicht des Spiels ohne Wunde, echte Rüstung; am Liegenden Sand ringsum und die Pranke am Glied
+ M.injuryShots.paint(bg,W,H,{g:e.g,part:e.part,kind:'scrape',cls:'none',mute:true,noFace:true,textScale:.001},Math.min(.5,tt*.12));
+ const zoom=1+.04*ease(tt/3),s=Math.max(W/160,H/100)*zoom,x0=Math.max(W-160*s,Math.min(0,Math.round(W/2-80*s))),y0=Math.max(H-100*s,Math.min(0,Math.round(H/2-50*s))),B=Bx(o),[ax,ay]=e.A,pc=3.2,jw=jaw*pc;
+ const M0=bodyMask(gBase,W,H,x0,y0,s,e.right);if(pin)sandOver(e,o,e.right);e.bp={x:ax,y:ay};
+ for(const st of e.stains)B(st.x,st.y,st.w,1,'#8a2a22');
+ const dir={upperarm:.48,forearm:.6,thigh:.46,shin:.6,hand:0,foot:.2}[e.view],ang=dir!=null?dir+Math.PI/2:.12;// Kiefer quer zum Glied
+ if(a>=0)paintPunct(Bm(B,M0),bitePunct(e,'L',ax,ay,jw,{hand:9,foot:8,forearm:11,shin:12,upperarm:13,thigh:16}[e.view]||jw*.42,ang),S,hard,{x:0,y:1},pin?.55:1);// am Liegenden läuft das Blut kaum, es sammelt sich
+ if(pin){const far=({upperarm:[142,96],forearm:[16,20],hand:[22,52],thigh:[142,94],shin:[14,12],foot:[62,18],chest:[40,30],belly:[34,30]})[e.view]||[40,30],press=a<0?ease(tt/e.imp):1;
+  pawArt(o,e,{x:far[0]+S.sx*.3,y:far[1]-12*(1-press)},1.57,pc,a>.5);}
+ biteBeast(o,e,S,{x:ax,y:ay},1.95*cm,pin?.1:.42,pin?{x:.5,y:-1}:{x:.75,y:.65},true);
+ drops(o,e);const shx=Math.round(S.sx*s*.3+rnd(-1,1)*e.shake*s*.3),shy=Math.round(S.sy*s*.25+rnd(-1,1)*e.shake*s*.2);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#120c09';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);
+ ctx.save();if(e.right){ctx.translate(W,0);ctx.scale(-1,1);}ctx.drawImage(gOver,0,0,FW,FH,x0+(e.right?-shx:shx),y0+shy,Math.round(FW*s),Math.round(FH*s));ctx.restore();
+ vign(ctx,W,H,a>0?.18+.2*S.env:0);finish(ctx,W,H,e,a);}
 // Maske des Körpers im Grundbild (einmal je Nahaufnahme, in Bildpunkten der Ebene): Furchen und Blut nur dort, wo der Gladiator ist, nicht im Schwarz daneben
 let gMask=null;const MK=new Uint8Array(FW*FH),MK2=new Uint8Array(FW*FH);
 // Maske des Körpers (Rückmeldung Thomas 28.11.2026: Krallenspuren nie über den Gladiator hinaus): in jedem Bild aus dem Grundbild in die Ebene verkleinert
@@ -440,5 +544,5 @@ function finish(g,w,h,e,k){if(e.flash>0){g.fillStyle=`rgba(255,246,220,${e.flash
   const big=e.title.toUpperCase();fit(big,32,true);g.fillStyle='#17201c';g.fillText(big,w/2+2,by+8*u+2);g.fillStyle='#f29b83';g.fillText(big,w/2,by+8*u);
   fit(e.line3,16);g.fillStyle='#efe0b3';g.fillText(e.line3+(e.preview?'':'   ·   tap to skip'),w/2,by+43*u);}
  g.restore();}
-T.paint=function(cv,e=T.cur){if(!e||!cv||!T.ready()||!e.beast)return false;const t0=performance.now();(e.kind==='crush'?paintCrush:e.kind==='flay'?paintFlay:e.kind==='claw'?paintClaw:e.kind==='slam'?paintSlam:paintTear)(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
+T.paint=function(cv,e=T.cur){if(!e||!cv||!T.ready()||!e.beast)return false;const t0=performance.now();(e.kind==='crush'?paintCrush:e.kind==='flay'?paintFlay:e.kind==='claw'?paintClaw:e.kind==='slam'?paintSlam:e.kind==='bite'||e.kind==='pin'?paintBite:paintTear)(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
 })();

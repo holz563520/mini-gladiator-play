@@ -53,16 +53,27 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  // B5c1: Prankenhieb und Hieb von oben im Kampf wie bei den Hunden (DOG.shotNote): nur schwere Treffer (ab NAH_MIN Schaden), jede Art je Opfer einmal im Kampf,
  // ein tödlicher Treffer immer; läuft schon eine Nahaufnahme, entfällt die neue. Vom Knopf ausgelöste Angriffe (nahForce) zeigen sie immer.
  const NAH_MIN=35,seen=new Set();let seenB=null,nahForce=false;$('nahMin').textContent=NAH_MIN;
+ // B5c2: Bisse wie die Prankenhiebe; Schwellen nach Messung (Braunbär gegen Stufe 3 in Leder: Biss am Stehenden im Mittel 13 Schaden, am Liegenden 21)
+ const NAH_MIN_BISS=20,NAH_MIN_PIN=35;$('nahMinBiss').textContent=NAH_MIN_BISS;$('nahMinPin').textContent=NAH_MIN_PIN;
+ const BISS_DE={head:'Kopf',neck:'Nacken/Schulter',arm:'Arm',leg:'Bein',body:'Rumpf'},BSTELLE_DE={head:'Kopf',neck:'Nacken',ls:'linke Schulter',rs:'rechte Schulter',chest:'Brust',belly:'Bauch',lua:'linker Oberarm',rua:'rechter Oberarm',lfa:'linker Unterarm',rfa:'rechter Unterarm',lh:'linke Hand',rh:'rechte Hand',lt:'linker Oberschenkel',rt:'rechter Oberschenkel',lsh:'linke Wade',rsh:'rechte Wade',lf:'linker Fuß',rf:'rechter Fuß'};
+ for(const [id,de] of Object.entries(BSTELLE_DE))$('nahBiss').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='neck'?' selected':''}>${de}</option>`);
  const STELLE_DE={face:'Gesicht',chest:'Brust',belly:'Bauch',back:'Rücken',arm:'Arm'};
  K.shot=(kind,b,V,limb,o={})=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
   if(kind==='claw'||kind==='slam'){const zone=kind==='slam'?'slam':TS.zoneOf(limb,o.back),key=(V.id??V.g.name)+'|'+kind+'|'+zone;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN||seen.has(key)))return false;nahForce=false;seen.add(key);
    TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='slam'?'Hieb von oben':'Prankenhieb: '+STELLE_DE[zone]+(zone==='face'&&o.sloth?' (Sichelkrallen)':''))+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
+  if(kind==='bite'||kind==='pin'){const zone=TS.biteZone(limb),key=(V.id??V.g.name)+'|'+kind+'|'+zone,min=kind==='pin'?NAH_MIN_PIN:NAH_MIN_BISS;if(seenB!==run.b){seenB=run.b;seen.clear();}
+   if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<min||seen.has(key)))return false;nahForce=false;seen.add(key);
+   TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='pin'?'Niederdrücken: ':o.held?'Biss (gepackt): ':'Biss: ')+(BSTELLE_DE[limb]||limb)+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
   TS.play({kind,limb,victim:V,beast:TS.bear(b)});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb);return true;};
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>TS.skip();
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
  document.addEventListener('click',ev=>{const k=ev.target.closest('[data-nah]')?.dataset.nah;if(!k)return;build();const b=S.battle,a=b.actors.find(x=>x.bear&&x.team===0),pu=b.actors.find(x=>!x.bear&&!x.dog);if(!a||!pu)return;const limb=val('nahGlied');
   const wie=val('nahWie'),st=val('nahStelle');
+  if(k==='bite'||k==='pin'){const part=val('nahBiss');
+   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force=k;K.forceAt=part;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
+   else{TS.play({kind:k,limb:part,victim:pu,beast:TS.bear(a),kill:$('nahTod').checked,armored:false,preview:true});nahInfo=(k==='pin'?'Niederdrücken: ':'Biss: ')+BSTELLE_DE[part]+' (nur Nahaufnahme)';}
+   return;}
   if(k==='claw'||k==='slam'){const back=k==='claw'&&st==='back',part=back?'chest':st;
    if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=back;K.force=k==='claw'?'swipe':'slam';K.forceAt=k==='claw'?part:null;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
    else{TS.play({kind:k,limb:part,back,victim:pu,beast:TS.bear(a),kill:$('nahTod').checked,armored:false,preview:true});nahInfo=(k==='slam'?'Hieb von oben':'Prankenhieb: '+$('nahStelle').selectedOptions[0].textContent)+' (nur Nahaufnahme)';}

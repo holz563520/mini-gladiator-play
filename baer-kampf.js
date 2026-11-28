@@ -20,6 +20,8 @@
 //   (K.OPT.brei, Adresse ?baerBrei=0: Kopf fehlt, am Boden Knochenbrei und der zerdrückte Helm), offener und geschlossener Helm beim Kopfbiss (K.helm).
 // · B5c1: Nahaufnahmen für Prankenhieb und Hieb von oben (clawShot nach dem Treffer, K.shot('claw'|'slam', bär, opfer, stelle, {dmg,kill,armored,back,sloth})),
 //   K.forceAt (Editor: getroffene Stelle vorgeben), a.puppeBack (Übungsfigur dreht dem Bären den Rücken zu).
+// · B5c2: Nahaufnahmen für Bisse (biteShot nach dem Biss: K.shot('bite', …, {dmg,kill,armored,held}) am Stehenden, auch gepackt; K.shot('pin', …) beim Biss am
+//   Liegenden). Editor: b.pinForce (Stelle beim Niederdrücken vorgeben, dann ohne Schlussangriff).
 // · B5a: Nahaufnahmen für Kopfbiss und Abreißen (dist/tier-shots.js). Der Kern ruft nur K.shot(art,bär,opfer,glied) im Bild des Geschehens und hält an,
 //   solange TIER_SHOTS.active gilt; K.shot setzt der Kampf-Editor. Ohne K.shot (Serien, Tests) ändert sich nichts. Schalter K.OPT.nah, Adresse ?baerNah=0.
 // · B5b: Skalpieren (Angriff 14, Startwerte aus BAER_FAHRPLAN.md, Abschnitt „Skalpieren“): Biss ins Gesicht des Liegenden oder Gepackten, der Bär zieht
@@ -190,6 +192,9 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
 // tödliche immer), entscheidet der Kampf-Editor in K.shot. Rücken: das Opfer steht und schaut vom Bären weg.
 function clawShot(b,kind){const h=b.lastHurt;b.lastHurt=null;if(!h||!K.OPT.nah||!K.shot||!human(h.t))return false;const t=h.t,back=h.back;
  return K.shot(kind,b,t,h.part,{dmg:h.dmg,kill:h.kill,armored:h.armored,back,sloth:b.P.bauart==='B'});}
+// B5c2: Nahaufnahme eines Bisses (Stehender, auch gepackt) oder eines Bisses am Liegenden (Niederdrücken) im Bild des Bisses; Auswahl wie bei clawShot im Editor.
+function biteShot(b,kind,o={}){const h=b.lastHurt;b.lastHurt=null;if(!h||!K.OPT.nah||!K.shot||!human(h.t))return false;
+ return K.shot(kind,b,h.t,h.part,{dmg:h.dmg,kill:h.kill,armored:h.armored,...o});}
 function strike(b,t,kind,dmg,at){b.lastHurt=null;if(!t||t.g.dead)return false;
  if(t.bear){const part=pick(DOG_AT),wd=hurt(t,part,dmg*K.OPT.schaden,kind==='bite'||kind==='pin'?'bite':kind==='ram'?'blunt':'claw',b);b.hits++;if(kind==='bite')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+.15);if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
  if(t.dog){const D=DG(),dodge=!t.down&&t.mode!=='grip'&&Math.random()<(t.P.evade||.2)*(kind==='ram'?.6:.9);if(dodge){D.state?.(t,'evade',.35);t.escapeAngle=M.angle(b,t);return false;}
@@ -430,7 +435,7 @@ function chooseTarget(b){const L=foes(b);if(!L.length)return null;
  const up=L.filter(a=>a.bear||a.dog||!(a.down&&M.health(a.g)<25));
  return (up.length?up:L).sort((p,q)=>dist(p,b)-dist(q,b))[0];}
 const fallen=t=>!t.bear&&!t.dog&&((t.fallTimer||0)>0||t.down||t.state==='fallen');
-function chooseAttack(b,t){const f=K.force;if(f&&b.team===0){K.force=null;if(['tear','crush','flay','pin'].includes(f)&&!t.bear&&!t.dog){if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial=f==='pin'?null:f;return 'pin';}if(f==='drag'&&human(t)){if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial='drag';return 'pin';}
+function chooseAttack(b,t){const f=K.force;if(f&&b.team===0){K.force=null;if(['tear','crush','flay','pin'].includes(f)&&!t.bear&&!t.dog){b.pinForce=f==='pin'&&K.forceAt||null;if(b.pinForce)b.pinPart=b.pinForce;/* B5c2 */if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial=f==='pin'?null:f;return 'pin';}if(f==='drag'&&human(t)){if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial='drag';return 'pin';}
   if((f==='grapple'||f==='fling')&&human(t)&&!fallen(t))return f;if(f==='flayclaw'&&human(t)&&!fallen(t)){b.flayNext=true;return 'swipe';}/* B5b, Editor: Sichelkrallen ins Gesicht am Stehenden */if(['swipe','slam','bite','charge','threat','bluff'].includes(f))return f;}
  if(fallen(t))return 'pin';
  if(b.flayNext&&human(t))return 'swipe';
@@ -482,10 +487,10 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    if(b.landed&&b.swat&&tg.dog){tg.kbx=(tg.kbx||0)+(tg.x>=b.x?1:-1)*70;log(b.g.name+' swats '+tg.g.name+' off.');}
    if(b.landed&&m==='swipe'&&!tg.bear&&!tg.dog&&Math.random()<cl(P.mass/(tg.g.weight||80)/9,.1,.75)){fell(b,tg,'Swatted down by '+b.g.name,2.2,60);log(b.g.name+' swats '+tg.g.name+' off his feet.');}
    const fn=b.flayNext;if(b.landed)b.flayNext=false;/* Editor: versucht es, bis ein Hieb ins Gesicht trifft */if(b.landed&&m==='swipe'&&at==='head'&&up0&&!tg.g.dead&&(fn&&!tg.flayed&&helmOf(tg)?.art!=='closed'||P.bauart==='B'&&Math.random()<flayChance(b,tg))){if(K.OPT.nah)K.shot?.('flay',b,tg,'claw');flayFace(b,tg,'claw');b.lastHurt=null;}// B5b: Sichelkrallen ziehen das Gesicht ab
-   if(b.landed&&m==='swipe')clawShot(b,'claw');else b.lastHurt=null;
+   if(b.landed&&m==='swipe')clawShot(b,'claw');else if(b.landed&&m==='bite'&&!(rip&&!tg.g.dead))biteShot(b,'bite');/* B5c2 */else b.lastHurt=null;
    if(!b.landed&&m==='bite')b.duration=Math.min(b.duration,b.clock+.35);
    if(rip&&b.landed&&!tg.g.dead&&!tg.g.body[rip]?.missing){finisher(b,tg,'tear',rip);animate(b,dt,t);return;}}// der Bär reißt den Mann am Glied zu Boden
-  if(m==='bite'&&b.landed&&b.struck&&tg&&!tg.g.dead){const n=Math.floor((b.clock-b.duration*.34)/.22);if(n>b.ticks&&b.ticks<3&&b.clock<b.duration*.82){b.ticks=n;strike(b,tg,'bite',P.shake*rnd(.8,1.2));if(!tg.bear&&!tg.dog){tg.kx=(tg.kx||0)+(Math.random()<.5?-1:1)*18;}}}
+  if(m==='bite'&&b.landed&&b.struck&&tg&&!tg.g.dead){const n=Math.floor((b.clock-b.duration*.34)/.22);if(n>b.ticks&&b.ticks<3&&b.clock<b.duration*.82){b.ticks=n;if(strike(b,tg,'bite',P.shake*rnd(.8,1.2)))biteShot(b,'bite');if(!tg.bear&&!tg.dog){tg.kx=(tg.kx||0)+(Math.random()<.5?-1:1)*18;}}}
   if(b.clock>=b.duration){b.swat=false;state(b,'approach');b.cool=rnd(.3,.75)*(b.energy<25?1.6:1)*(1.3-P.wild*.5);}}
  else if(m==='slam'){halt(b);const tg=bt.actors.find(a=>a.id===b.aim);
   if(b.phase===0){if(fig.mode!=='rear'&&!fig.want)B.pose(fig,'rear');if(fig.mode==='rear'&&!B.moving(fig)&&b.clock>.5||b.clock>3.2){b.phase=1;b.clock=0;b.duration=(1.5+.45*cl(b.bear.weight/400,.3,2))/fig.rate;B.pose(fig,'stand');}}
@@ -506,7 +511,7 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    const hx=b.x+B.facing(fig)*(15*P.sz*K.SCALE+(V.r||14)*.5),k=Math.min(1,dt*9);V.x+=(hx-V.x)*k;V.y+=(b.y-1-V.y)*k;V.kx=V.ky=0;V.state='grabbed';
    const n=Math.floor(b.clock/.7);if(n>b.ticks){b.ticks=n;const gp=()=>grPick(b),part=b.grPart||gp(),pid=V.g.body[part]?.missing?'chest':part;b.grLast=pid;b.grPart=gp();b.chk={kind:'grapple',V,part:pid};
     const limb=Math.random()<tearChance(b,V,pid)?limbFor(b,V,pid):null,kopf=!limb&&pid==='head'&&Math.random()<headChance(b,V),skalp=!limb&&!kopf&&pid==='head'&&Math.random()<flayChance(b,V);// Schlussangriffe: entschieden vor dem Biss
-    hurtHuman(b,V,'bite',pid,P.bite*.55*rnd(.8,1.2));
+    if(hurtHuman(b,V,'bite',pid,P.bite*.55*rnd(.8,1.2))&&!(!V.g.dead&&(limb||kopf||skalp)))biteShot(b,'bite',{held:true});/* B5c2: gepackt (nicht, wenn ein Schlussangriff folgt) */
     if(!V.g.dead){
      if(limb&&!V.g.body[limb]?.missing){finisher(b,V,'tear',limb);}
      else if(kopf){finisher(b,V,'crush');}
@@ -518,7 +523,7 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
  else if(m==='fling'){halt(b);const V=bt.actors.find(a=>a.id===b.victim);
   if(b.held&&fig.mode!=='rear'&&!fig.want&&b.ticks<1)B.pose(fig,'rear');
   if(!b.struck&&b.clock>=b.duration*.28){b.struck=true;const ok=V&&!V.g.dead&&!fallen(V)&&Math.abs(V.x-b.x)<reachOf(b)+(V.r||14)+16&&Math.abs(V.y-b.y)<26;
-   b.landed=ok&&hurtHuman(b,V,'bite',pick([['ls',.3],['rs',.3],['lua',.15],['rua',.15],['chest',.1]]),P.bite*.7*rnd(.85,1.15));
+   b.landed=ok&&hurtHuman(b,V,'bite',pick([['ls',.3],['rs',.3],['lua',.15],['rua',.15],['chest',.1]]),P.bite*.7*rnd(.85,1.15));if(b.landed)biteShot(b,'bite',{held:true});
    if(b.landed&&!V.g.dead&&!fallen(V))hold(b,V),b.held=false;else if(!b.landed)b.duration=Math.min(b.duration,b.clock+.35);}
   if(b.landed&&V&&V.grabbedBy===b.id&&b.ticks<1){const hx=b.x+B.facing(fig)*(b.rearFinish&&fig.mode==='rear'?15*P.sz*K.SCALE+(V.r||14)*.5:Math.max(reachOf(b),mouthAt(b)-2)),k=Math.min(1,dt*9);V.x+=(hx-V.x)*k;V.kx=V.ky=0;V.state='grabbed';}
   if(b.landed&&b.ticks<1&&b.clock>=b.duration*.6){b.ticks=1;if(V&&!V.g.dead){unhold(b,V);
@@ -565,7 +570,7 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
     else if(m==='charge'&&d<reach&&(fig.v||0)>110){const v=fig.v;if(strike(b,T,'ram',P.ram*(v/250)*rnd(.85,1.15))){if(!T.bear&&!T.dog){fell(b,T,'Run down by '+b.g.name,2.6,95);log(b.g.name+' runs '+T.g.name+' down.');}else if(T.dog){T.kbx=(T.kbx||0)+Math.cos(b.a)*90;}}state(b,'approach');b.cool=.5;b.energy-=12;}
     else if(b.clock>6)state(b,'approach');}}}
  else if(m==='pin'||m==='tear'||m==='crush'||m==='flay'){const V=bt.actors.find(a=>a.id===b.victim);if(!V){state(b,'approach');}
-  else{const sp=pinSpot(b,V),d=Math.hypot(sp.x-b.x,sp.y-b.y);if(m==='pin'&&!fig.turn&&(!b.pinPart||K.OPT.ziel&&human(V)&&!pinOk(b,V,b.pinPart)))b.pinPart=pinPick(b,V);if(d>10&&m==='pin')head(b,sp.x,sp.y,b.rush&&d>45?'run':'walk');else{b.rush=false;halt(b);if(fig.mode==='rear'&&!fig.want)B.pose(fig,'stand');faceTo(b,K.OPT.ziel&&human(V)?groundPoint(V,'chest'):V);}
+  else{const sp=pinSpot(b,V),d=Math.hypot(sp.x-b.x,sp.y-b.y);if(m==='pin'&&!fig.turn&&!b.pinForce&&(!b.pinPart||K.OPT.ziel&&human(V)&&!pinOk(b,V,b.pinPart)))b.pinPart=pinPick(b,V);if(d>10&&m==='pin')head(b,sp.x,sp.y,b.rush&&d>45?'run':'walk');else{b.rush=false;halt(b);if(fig.mode==='rear'&&!fig.want)B.pose(fig,'stand');faceTo(b,K.OPT.ziel&&human(V)?groundPoint(V,'chest'):V);}
    V.pinnedBy=b.id;if(!(V.fallTimer>0)&&!V.down)M.knockdown(V,'Held down by '+b.g.name,2.6);
    if(m==='pin'&&d<=14&&!(K.OPT.ziel&&human(V)&&(fig.turn||fig.turnWant))){const n=Math.floor(b.clock/.75);if(n>b.ticks){b.ticks=n;let sp0=b.wantSpecial;b.wantSpecial=null;if(!sp0&&b.team===0&&(K.force==='tear'||K.force==='crush'||K.force==='flay'||K.force==='drag')){sp0=K.force;K.force=null;}
      // Wegzerren: Stören andere Gegner in der Nähe, zerrt der Bär seine Beute von ihnen weg (höchstens alle 7 s)
@@ -574,13 +579,14 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
       b.dragTo={x:cl(b.x+ax/l*130,BX[0]+30,BX[1]-30),y:cl(b.y+ay/l*90,BY[0]+10,BY[1]-10)};b.dragPart=K.OPT.reakt?(Math.random()<.5?'ls':'rs'):(Math.random()<.5?['lt','rt']:['rt','lt']).find(id=>!V.g.body[id]?.missing)||'belly';/* B3c3: an der Schulter gepackt wie Rex Vetus, die Beine schleifen nach */
       b.dragged++;state(b,'drag',K.OPT.reakt?4.4:3.4);log(b.g.name+' drags '+V.g.name+' away by the '+(b.dragPart==='belly'?'belt':b.dragPart[1]==='s'?'shoulder':'leg')+'.');animate(b,dt,t);return;}
      // Biss am Liegenden: erst die Stelle wählen, dann entscheidet sich, ob daraus ein Abriss oder ein Kopfbiss wird (Schlussangriffe)
-     const part=b.pinPart&&!V.g.body[b.pinPart]?.missing?b.pinPart:pinPick(b,V),forced=sp0==='tear'?(K.forceLimb&&limbFor(b,V,K.forceLimb)||['lfa','rfa','lua','rua','lsh','rsh','lh','rh','lf','rf'].map(x=>limbFor(b,V,x)).find(Boolean)||null):null;
-     const limb=sp0==='tear'?forced:!sp0&&Math.random()<tearChance(b,V,part)?limbFor(b,V,part):null;
+     const pf=!sp0&&b.pinForce&&!V.g.body[b.pinForce]?.missing?b.pinForce:null;b.pinForce=null;/* B5c2, Editor: vorgegebene Stelle, ohne Schlussangriff */
+     const part=pf||(b.pinPart&&!V.g.body[b.pinPart]?.missing?b.pinPart:pinPick(b,V)),forced=sp0==='tear'?(K.forceLimb&&limbFor(b,V,K.forceLimb)||['lfa','rfa','lua','rua','lsh','rsh','lh','rh','lf','rf'].map(x=>limbFor(b,V,x)).find(Boolean)||null):null;
+     const limb=sp0==='tear'?forced:!sp0&&!pf&&Math.random()<tearChance(b,V,part)?limbFor(b,V,part):null;
      if(limb){b.limb=limb;V.tornOnce=true;state(b,'tear',1.9);log(b.g.name+' sinks its teeth into '+V.g.name+"'s "+LIMB_EN[b.limb]+'.');}
-     else if(sp0==='crush'||!sp0&&part==='head'&&Math.random()<headChance(b,V)){state(b,'crush',2.2);log(b.g.name+' closes its jaws around '+V.g.name+"'s head."+(helmOf(V)?' The helmet starts to fold.':''));}
+     else if(sp0==='crush'||!sp0&&!pf&&part==='head'&&Math.random()<headChance(b,V)){state(b,'crush',2.2);log(b.g.name+' closes its jaws around '+V.g.name+"'s head."+(helmOf(V)?' The helmet starts to fold.':''));}
      else if(sp0==='flay'&&helmOf(V)?.art==='closed'){log(b.g.name+' tries for '+V.g.name+"'s face and gets a mouthful of helmet.");hurtHuman(b,V,'pin','head',P.bite*.6*rnd(.8,1.2));b.pinLast='head';b.pinPart=pinPick(b,V);}
-     else if(sp0==='flay'&&!V.flayed||!sp0&&part==='head'&&Math.random()<flayChance(b,V)){state(b,'flay',2.4);log(b.g.name+' sinks its teeth into '+V.g.name+"'s face, just below the brow.");}
-     else{hurtHuman(b,V,'pin',part,P.bite*.6*rnd(.8,1.2));b.pinLast=part;b.pinPart=pinPick(b,V);b.chk={kind:'pin',V,part};
+     else if(sp0==='flay'&&!V.flayed||!sp0&&!pf&&part==='head'&&Math.random()<flayChance(b,V)){state(b,'flay',2.4);log(b.g.name+' sinks its teeth into '+V.g.name+"'s face, just below the brow.");}
+     else{if(hurtHuman(b,V,'pin',part,P.bite*.6*rnd(.8,1.2)))biteShot(b,'pin',{force:!!pf});/* B5c2 */b.pinLast=part;b.pinPart=pinPick(b,V);b.chk={kind:'pin',V,part};
       // Ablassen: Braunbären (und Höhlenbären) verlieren das Interesse an einem reglosen Opfer, wenn es noch andere Gegner gibt
       if(!V.g.dead&&['G','I','C'].includes(P.bauart)&&M.health(V.g)<38&&b.ticks>=3&&foes(b).length>1&&Math.random()<.3){log(b.g.name+' loses interest in '+V.g.name+'. Playing dead works. Mostly.');state(b,'leave');releaseVictim(b);b.shun=V.id;state(b,'approach');b.cool=.6;}
       else if(!V.g.dead&&Math.random()<.05*((V.g.stats.strength||50)/50)*(M.health(V.g)/100)){log(V.g.name+' rolls out from under '+b.g.name+'.');releaseVictim(b);state(b,'approach');b.cool=1;}}}}
