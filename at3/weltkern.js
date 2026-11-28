@@ -67,7 +67,8 @@ function wegLaden(){wsLaden();bauLaden();if(!self.AT3WEG)importScripts('begehbar
 // (Netz je Helfer einmal je Welt). An den Hauptkern höchstens 1× je Sekunde die Zähler (reiSenden), die Lage einzelner Reisen nur auf Nachfrage (reiseInfo).
 // Notausschalter ?n13a=0: Befehl reiseProbe wird abgelehnt.
 var REI_AUS=/[?&]n13a=0/.test(self.location.search), reiLetzt=-99;
-function reiLaden(){wegLaden();if(!self.AT3REISEN)importScripts('reisen.js'+self.location.search)}
+function reiLaden(){wegLaden();if(!self.AT3REISEN)importScripts('reisen.js'+self.location.search);if(!self.AT3REISEGRUND)importScripts('orte.js'+self.location.search,'reisegruende.js'+self.location.search)}   // N13b: wer reist warum (Ortsgrößen aus orte.js)
+var RG_AUS=/[?&]n13b=0/.test(self.location.search);   // N13b: Notausschalter, Befehl reiseGruende wird abgelehnt
 function tieLaden(){if(!self.AT3TIERE)importScripts('tiere.js'+self.location.search)}   // T1a: Tiergerüst, lädt daten/tiere.json synchron
 // T1b: Wildtiere im Sichtbereich (wildsicht.js) erst, wenn die Karte sie wünscht (wildAn); dann je Takt eine kurze Prüfung, an den Hauptkern nur bei Änderung.
 // Tierprofil auf Nachfrage (tierProfil). Notausschalter ?t1b=0 (und ?t1a=0): nichts geladen, keine Wildtiere auf der Karte.
@@ -182,8 +183,9 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
  else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
+ else if(d.art==='reiseOrt'){var ro=z&&z.rei&&self.AT3REISEGRUND;self.postMessage({art:'reiseOrt',id:d.id,k:d.k,tick:z?z.tick:0,an:!!(ro&&z.rei.gr),zahlen:ro?self.AT3REISEGRUND.zahlen(z,d.k|0):null})}   // N13b: Reisende eines Orts (weg, zu Gast, im Kommen)
  else if(d.art==='reiseInfo'){var ri=z&&z.rei&&self.AT3REISEN,L=[];if(ri)for(var k=0;k<(d.plaetze||[]).length&&k<256;k++)L.push(self.AT3REISEN.lage(z,d.plaetze[k]|0,z.tick));self.postMessage({art:'reiseInfo',id:d.id,tick:z?z.tick:0,st:ri?self.AT3REISEN.zaehler(z):null,lage:L})}   // N13a
- else if(d.art==='befehl'){if(K.TIE_ARTEN[d.befehl])tieLaden();if(K.REI_ARTEN[d.befehl]){if(REI_AUS){self.postMessage({art:'abgelehnt',nr:d.nr,grund:'n13a=0'});return}reiLaden()}if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.GEL_ARTEN[d.befehl])gelLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
+ else if(d.art==='befehl'){if(K.TIE_ARTEN[d.befehl])tieLaden();if(K.REI_ARTEN[d.befehl]){if(REI_AUS||(RG_AUS&&d.befehl==='reiseGruende')){self.postMessage({art:'abgelehnt',nr:d.nr,grund:REI_AUS?'n13a=0':'n13b=0'});return}reiLaden()}if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.GEL_ARTEN[d.befehl])gelLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
   if(f){self.postMessage({art:'abgelehnt',nr:d.nr,grund:f});return}
   if(modus==='takt'&&(z.tempo===0||!sichtbar)){anw();version();neuesBild=true;letzt=performance.now();senden();bauSenden();gelSenden();warSenden();glaSenden();if(z.tempo>0&&sichtbar)plane(0)}}
  else if(d.art==='puffer'){if(puffer.length<3)puffer.push(d.buf);if(neuesBild&&modus==='takt')senden()}

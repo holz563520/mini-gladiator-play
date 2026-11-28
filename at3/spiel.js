@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='24ab1c4e', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a9e94d52', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -167,7 +167,15 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
    window.AT3SPIEL.ort.flur={felder:o.felder,stufe:o.stufe.id,fehl:o.fehl,ueber:o.ueber,waren:o.zeilen.length};ORT_HTML+=flurHtml(o,LD);infoZeigen()},function(){});
   // N15a: Markt des Orts vom Marktkern (Preis je Warengruppe, Vorrat, Angebot, Bedarf; Notausschalter ?n15a=0)
   if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
-   ORT_HTML+=marktHtml(m);infoZeigen()},function(){})},function(){})}
+   ORT_HTML+=marktHtml(m);infoZeigen()},function(){});
+  // N13b: Reisende des Orts vom Weltkern (weg, zu Gast, auf dem Weg hierher; reisegruende.js, Notausschalter ?n13b=0)
+  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen);infoZeigen()},function(){})},function(){})}
+// N13b: eine Zeile Reisende (je Gruppe die häufigsten Gründe) und ein Spruch
+function reiseHtml(o){if(!o.wegN&&!o.gastN&&!o.kommenN)return '<br><span class="leise">'+esc(t('reise.keiner'))+'</span>';
+ var g=function(M){return Object.keys(M).sort(function(a,b){return M[b]-M[a]||(a<b?-1:1)}).slice(0,3).map(function(k){return t('reise.grund.'+k)+' '+M[k]}).join(', ')},
+  L=[];if(o.wegN)L.push(t('reise.weg',{n:o.wegN,g:g(o.weg)}));if(o.gastN)L.push(t('reise.gast',{n:o.gastN,g:g(o.gast)}));if(o.kommenN)L.push(t('reise.kommen',{n:o.kommenN,g:g(o.kommen)}));
+ var top=Object.keys(o.weg).sort(function(a,b){return o.weg[b]-o.weg[a]})[0]||Object.keys(o.gast)[0]||'village';
+ return '<br>'+esc(L.join(' · '))+'<br><span class="leise">'+esc(t('reise.witz.'+top))+'</span>'}
 // N15a: aufklappbare Markttabelle. Kopf: teuerste und billigste Gruppe; je Gruppe Preis (Ampel), Vorrat, Angebot, Bedarf, Fehlmenge je Spieltag; darunter Einzelwaren
 function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1)});if(!G.length)return '';
  var teuer=G.filter(function(x){return x.ampel==='dear'}).length,billig=G.filter(function(x){return x.ampel==='cheap'}).length,
@@ -222,6 +230,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
  $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
+ if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));
   if(/[?&]nosave\b/.test(location.search)&&/[?&]karrenprobe\b/.test(location.search))karrenprobe();
@@ -738,7 +747,7 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('weltTitel').textContent=t('welt.titel');$('bodenTitel').textContent=t('spiel.boden');$('bodenInfo').textContent=t('spiel.bodenInfo');$('karte').textContent=t('spiel.tippen');
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
-window.AT3SPIEL={medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
+window.AT3SPIEL={reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};

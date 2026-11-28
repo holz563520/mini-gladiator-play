@@ -1,0 +1,122 @@
+// WAS DIE DATEI TUT: Wer reist warum (AT3 Schritt N13b, Neuausrichtung 7.3): erzeugt aus Seed und Spieltag echte Reisen zwischen allen Orten (Handel, Versorgung,
+// Steuern, Arena, Glaube, Politik, Dorfleben) als Datensätze in reisen.js (N13a). Jede Reise gehört einer Person aus der Rangordnung des Heimatorts (stadtleute.js, N9a):
+// im Feld „wer“ stehen Heimatort, Grund, Hin/Rück und ein Los; welche Person das ist, folgt erst beim Antippen aus dem Los (gleiche Reise = gleiche Person).
+// Ablauf: reihum je Tick ein kleiner Teil der Orte (alle Orte einmal je Spieltag), je Ort und Grund eine Zahl Reisen aus dem Seed; nach der Ankunft bleibt die Person
+// eine Weile am Ziel (die Rückreise wartet dort auf die Abfahrt) und reist dann heim. Wer unterwegs oder zu Gast ist, fehlt daheim (abwesend) und taucht am Ziel auf (gaeste).
+// Händler tragen noch keine Ware und richten sich noch nicht nach dem Preis: das kommt mit N15b (Händler gleichen aus). Soldaten kommen mit N13c, Figuren mit N13d.
+// Alle Zahlen sind Vorschläge (Regel 11): Häufigkeit je Ortsgröße, Aufenthalt, Abstände für Steuern und Boten, Feiertage, Wallfahrtsorte, Obergrenze.
+// Kerne: nur Weltkern (Befehl reiseGruende, Schritt in reisen.schritt), Routen wie alle Reisen in den Helferkernen, nichts auf dem Hauptkern (Regel 13).
+// Kosten: je Tick nur die Orte des Zeitfensters (Weltorte / 12.000 Ticks), Nachbarn je Ort einmal gesucht und gemerkt (Breitensuche bis 5 Schritte); Anfragen zählen
+// die Reisen einmal durch. Nichts wächst mit der Weltfläche (Regel 14). Nur ganze Zahlen. Notausschalter ?n13b=0 (Weltkern lehnt reiseGruende ab, Spiel sendet ihn nicht).
+(function(root){
+'use strict';
+function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
+function OR(){return root.AT3ORTE||(typeof module!=='undefined'&&module.exports?require('./orte.js'):null)}
+var TAG=12000, MAX_N=120000, MAX_ORTE=32768, GRUND_BIT=32, RUECK=1<<18;
+var GRUENDE=['trade','supply','tax','arena','faith','politics','village'];
+// Vorschläge (Regel 11). p: 0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane. rast: Aufenthalt am Ziel in Ticks [von, bis). je: Reisen je Ort und Tag in Promille nach Größe 0–7.
+var GR=[
+ {p:3,rast:[3000,12000],je:[0,0,0,0,1500,3000,6000,10000]},   // Handel: Händler der Marktflecken und Städte zu einer Stadt bis 3 Schritte weit (Preis und Ware mit N15b)
+ {p:1,rast:[1500,4000], je:[0,0,1000,2000,0,0,0,0]},          // Versorgung: Weiler und Dörfer liefern zur nächsten Stadt
+ {p:2,rast:[2000,6000], alle:30},                              // Steuern: alle 30 Tage je Ort zum Sitz seiner Herrschaft, jeder Sitz zum Sitz seines Oberherrn
+ {p:0,rast:[4000,8000], je:[0,0,500,1000,2000,3000,4000,6000]},// Arena: Besucher zur nächsten großen Stadt (G5+) bis 4 Schritte, je weiter, desto seltener
+ {p:0,rast:[8000,20000],je:[0,0,200,400,800,1200,1600,2500],fest:10,festMal:4},   // Glaube: Pilger zum nächsten Wallfahrtsort bis 5 Schritte, jeder 10. Tag Feiertag × 4
+ {p:2,rast:[1500,4000], alle:10},                              // Politik: Sitz → Sitz des Oberherrn täglich, jeder Ort alle 10 Tage ein Bote zum eigenen Sitz
+ {p:0,rast:[1500,6000], je:[0,0,2000,1500,0,0,0,0]}           // Dorfleben: Bauern zum Markt der nächsten Stadt, Verwandtenbesuch im Nachbarort
+];
+var STADT_G=4, ARENA_G=5, SCHREIN=32, HOPS_HANDEL=3, HOPS_ARENA=4, HOPS_PILGER=5;
+// Zweig der Person je Grund (stadtleute.js); null oder nichts Passendes: irgendwer aus dem Ort
+var ZWEIG=['economy/trade','economy/land','administration',null,'faith','administration','economy/land'];
+function G(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
+function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
+function zz(s,a,b){return mix((s>>>0)^mix(Math.imul(a+1,0x9e3779b1)^Math.imul(b+1,0x85ebca6b)))}
+// wer: Bits 0–14 Heimatort, 15–17 Grund, 18 Rückreise, 19–31 Los
+function wer(heim,gr,rueck,los){return(heim&0x7fff)|(gr<<15)|(rueck?RUECK:0)|((los&0x1fff)<<19)}
+function dekod(w){return{heim:w&0x7fff,grund:(w>>>15)&7,rueck:!!(w&RUECK),los:(w>>>19)&0x1fff}}
+
+// ── Welt: Größen, Sitze, Nachbarn (je Welt einmal, Orte erst bei Bedarf) ──
+var W=null;
+function welt(z){var N=RS().netz(),A=z.wg.ans;if(W&&W.key===N.key)return W;var nO=Math.min(N.nO,MAX_ORTE),hs=A.hs,sitzU=new Int32Array(nO).fill(-1);
+ if(hs){var T=hs.tab,n=hs.zahl[0];for(var u=0;u<n;u++){var s=T[u*4+1];if(s<nO&&sitzU[s]<0)sitzU[s]=u}}
+ W={key:N.key,seed:z.wg.seed>>>0,A:A,N:N,nO:nO,g:new Int8Array(nO),sitzU:sitzU,nah:new Int32Array(nO*4).fill(-2),
+  st:new Int32Array(nO),hop:new Int32Array(nO),stamp:0,q:new Int32Array(nO)};return W}
+function gr_(w,k){var g=w.g[k];if(!g){g=OR().groesse(w.seed,w.A,k);w.g[k]=g}return g}
+function schrein(w,k){return gr_(w,k)>=3&&zz(w.seed,k,0x5c4e)%SCHREIN===0}
+function sitzVon(w,k){var hs=w.A.hs;if(!hs||!hs.ort)return -1;var u=hs.ort[k];if(!u)return -1;var s=hs.tab[(u-1)*4+1];return s<w.nO?s:-1}
+function oberSitz(w,k){var u=w.sitzU[k];if(u<0)return -1;var ob=w.A.hs.tab[u*4]-1;if(ob<0)return -1;var s=w.A.hs.tab[ob*4+1];return s<w.nO&&s!==k?s:-1}
+// Breitensuche bis H Schritte; f(k, Schritte) → true = gefunden. Gibt [Ort, Schritte] oder null; mit alle: Liste aller Treffer
+function suche(w,k0,H,f,alle){var N=w.N,s=++w.stamp,st=w.st,hop=w.hop,q=w.q,a=0,b=0,L=alle?[]:null;st[k0]=s;hop[k0]=0;q[b++]=k0;
+ while(a<b){var u=q[a++];if(hop[u]>=H)continue;for(var j=N.ab[u];j<N.ab[u+1];j++){var v=N.zu[j];if(v>=w.nO||st[v]===s)continue;st[v]=s;hop[v]=hop[u]+1;
+   if(f(v)){if(!alle)return[v,hop[v]];L.push(v)}q[b++]=v}}
+ return alle?L:null}
+// Gemerkte nächste Ziele je Ort: 0 Stadt (G4+, 3 Schritte), 1 Arena (G5+), 2 Wallfahrtsort; Wert Ort·8 + Schritte, −1 = keins
+function nah(w,k,art){var p=k*4+art,v=w.nah[p];if(v!==-2)return v;var r=null;
+ if(art===0)r=suche(w,k,3,function(o){return gr_(w,o)>=STADT_G});
+ else if(art===1)r=suche(w,k,HOPS_ARENA,function(o){return gr_(w,o)>=ARENA_G});
+ else r=suche(w,k,HOPS_PILGER,function(o){return schrein(w,o)});
+ v=r?r[0]*8+r[1]:-1;w.nah[p]=v;return v}
+function anzahl(q,h){return((q/1000)|0)+((h%1000)<q%1000?1:0)}
+
+// ── Reisen eines Orts für den Tag d (Aufruf zur Zeit t) ──
+function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0,L;
+ function los(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;if(z.rei.n>=MAX_N)return;
+  var i=RS().anlegen(z,k,ziel,GR[gi].p,t+(h%TAG),wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++}}
+ for(var gi=0;gi<GR.length;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),j,n,v;
+  if(gi===0){n=anzahl(R.je[g],h);if(!n)continue;L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(!L.length)continue;
+   for(j=0;j<n;j++){var hj=mix(h+j);los(gi,L[hj%L.length],mix(hj^0x55))}}
+  else if(gi===1){n=anzahl(R.je[g],h);if(!n)continue;v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)los(gi,v>>3,mix(h+j))}
+  else if(gi===2){if(d%R.alle!==zz(w.seed,k,0x7a8)%R.alle)continue;los(gi,sitzVon(w,k),h);los(gi,oberSitz(w,k),mix(h^0x11))}
+  else if(gi===3){if(g>=ARENA_G)continue;v=nah(w,k,1);if(v<0)continue;n=anzahl(Math.floor(R.je[g]/Math.max(1,v&7)),h);for(j=0;j<n;j++)los(gi,v>>3,mix(h+j))}
+  else if(gi===4){v=nah(w,k,2);if(v<0)continue;n=anzahl(R.je[g]*(d%R.fest===0?R.festMal:1),h);for(j=0;j<n;j++)los(gi,v>>3,mix(h+j))}
+  else if(gi===5){los(gi,oberSitz(w,k),h);if(d%R.alle===zz(w.seed,k,0x9b1)%R.alle)los(gi,sitzVon(w,k),mix(h^0x22))}
+  else{n=anzahl(R.je[g],h);if(!n)continue;var N=w.N,deg=N.ab[k+1]-N.ab[k];v=nah(w,k,0);
+   for(j=0;j<n;j++){var hv=mix(h+j);if(hv&1&&v>=0)los(gi,v>>3,hv);else if(deg)los(gi,N.zu[N.ab[k]+(hv>>>1)%deg],hv)}}}
+ z.rei.gr.zahl+=neu;return z.rei.n-n0}
+
+// Je Tick (aus reisen.schritt, vor den Ereignissen): Orte des Zeitfensters für die Ticks seit dem letzten Aufruf
+function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWeltkern(z))return;var w=welt(z),nO=w.nO;
+ if(z.tick-gr.bis>TAG)gr.bis=z.tick-1;
+ for(var t=gr.bis+1;t<=z.tick;t++){var s=t%TAG,d=(t/TAG)|0,a=Math.floor(nO*s/TAG),b=Math.floor(nO*(s+1)/TAG);for(var k=a;k<b&&g.n<MAX_N;k++)ort(z,w,k,d,t)}
+ gr.bis=z.tick}
+// Nach der Ankunft (aus reisen.ankunft): Hinreise → Aufenthalt, dann Rückreise heim; Rückreise → wieder daheim
+function ankunft(z,ziel,w0,p,h){var d=dekod(w0);if(d.rueck)return;var R=GR[d.grund]||GR[0],r=R.rast[0]+(mix(h)%(R.rast[1]-R.rast[0]));
+ var i=RS().anlegen(z,ziel,d.heim,p,z.tick+r,w0|RUECK,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
+// Keine Route für Karren oder Karawane (nur Pfade): dieselbe Person geht zu Fuß (Packesel, Kiepe), Abfahrt wie geplant
+function ohneRoute(z,von,nach,p,w0,ab){var i=RS().anlegen(z,von,nach,0,ab,w0,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
+function befehl(z,w){var g=z.rei;if(w.an){if(!g.gr)g.gr={seit:z.tick,bis:z.tick-1,zahl:0}}else g.gr=null}
+
+// ── Wo ist eine Person? Zustand einer Reise (Platz i) ──
+// zu: 'bald' (noch daheim, bricht auf), 'weg' (unterwegs zum Ziel), 'gast' (am Ziel), 'heim' (unterwegs nach Hause); ort = wo sie ist oder wohin sie geht
+function zustand(z,i){var g=z.rei,inf=g.info[i];if(!(inf&GRUND_BIT))return null;var S=RS(),s=(inf>>2)&3,von,nach,d=dekod(g.wer[i]);if(!s)return null;
+ if(s===S.ROUTE){von=g.ro[i];nach=g.an[i]}else{var r=g.ro[i];von=g.pool[g.rOff[r]];nach=g.pool[g.rOff[r]+g.rN[r]-1]}
+ var zu=d.rueck?(s===S.UNTERWEGS?'heim':'gast'):(s===S.UNTERWEGS?'weg':'bald');
+ return{platz:i,heim:d.heim,grund:GRUENDE[d.grund],gi:d.grund,los:d.los,zu:zu,von:von,nach:nach,ab:g.ab[i],an:s===S.ROUTE?-1:g.an[i]}}
+// Person der Reise im Ort O (stadtleute.aufbau): aus dem Los eine Person des passenden Zweigs (Leiter, Vorarbeiter oder Arbeiter), sonst irgendwer außer dem Chef
+function person(O,gi,los){var C=O._rg||(O._rg=[]),L=C[gi];
+ if(!L){var pre=ZWEIG[gi];L=[];for(var q=0;q<O.geb.length;q++)if(pre&&O.geb[q].zweig.indexOf(pre)===0)L.push(q);if(!L.length)for(q=0;q<O.geb.length;q++)L.push(q);
+  var sum=0,cum=[];L.forEach(function(q){sum+=1+O.geb[q].vor+O.geb[q].arb;cum.push(sum)});L={geb:L,cum:cum,sum:sum};C[gi]=L}
+ if(!L.sum)return O.n>1?1:0;var x=mix(Math.imul(los+1,0x2545f491)^Math.imul(gi+1,0x9e3779b9))%L.sum,a=0,b=L.cum.length-1;
+ while(a<b){var m=(a+b)>>1;if(L.cum[m]>x)b=m;else a=m+1}var gb=O.geb[L.geb[a]],o=x-(a?L.cum[a-1]:0);
+ return o===0?gb.kopf:o<=gb.vor?gb.f0+o-1:gb.ab+(o-1-gb.vor)}
+// Alle Reisenden aus Ort O, die gerade nicht daheim sind (oder gleich aufbrechen): Map Nummer → Zustand
+function abwesend(z,O){var M=new Map(),g=z.rei;if(!g)return M;for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||(g.wer[i]&0x7fff)!==O.k)continue;
+  var e=zustand(z,i);if(!e)continue;e.nr=person(O,e.gi,e.los);var alt=M.get(e.nr);if(!alt||(alt.zu==='bald'&&e.zu!=='bald'))M.set(e.nr,e)}return M}
+// Gäste am Ort k (am Ziel angekommen, Rückreise wartet): Liste der Zustände (ohne Person; die braucht den Heimatort)
+function gaeste(z,k){var L=[],g=z.rei;if(!g)return L;for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||!(g.wer[i]&RUECK))continue;var e=zustand(z,i);if(e&&e.zu==='gast'&&e.von===k)L.push(e)}return L}
+// Zahlen für die Ortsinfo: je Grund weg (unterwegs oder zu Gast woanders), zu Gast hier, auf dem Weg hierher
+function zahlen(z,k){var g=z.rei,o={weg:{},gast:{},kommen:{},wegN:0,gastN:0,kommenN:0};if(!g)return o;
+ for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT))continue;var e=zustand(z,i);if(!e)continue;var n=e.grund;
+  if(e.heim===k&&e.zu!=='bald'){o.weg[n]=(o.weg[n]||0)+1;o.wegN++}
+  if(e.zu==='gast'&&e.von===k){o.gast[n]=(o.gast[n]||0)+1;o.gastN++}
+  if(e.zu==='weg'&&e.nach===k){o.kommen[n]=(o.kommen[n]||0)+1;o.kommenN++}}
+ return o}
+function zaehler(z){var g=z.rei,o={an:!!(g&&g.gr),zahl:g&&g.gr?g.gr.zahl:0,je:{}};if(!g)return o;
+ for(var i=0;i<g.hoch;i++)if(g.info[i]&GRUND_BIT){var n=GRUENDE[(g.wer[i]>>>15)&7];o.je[n]=(o.je[n]||0)+1}return o}
+// Spielstand (in reisen.stand): [seit, bis, zahl]
+function stand(gr){return gr?[gr.seit,gr.bis,gr.zahl]:null}
+function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!==3||!G(a[0],0,2147483647)||!G(a[1],-1,2147483647)||!G(a[2],0,4294967295))return null;return{seit:a[0],bis:a[1],zahl:a[2]}}
+
+var RG={GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
+ zustand:zustand,person:person,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
+if(typeof module!=='undefined'&&module.exports)module.exports=RG;else root.AT3REISEGRUND=RG;
+})(typeof self!=='undefined'?self:this);

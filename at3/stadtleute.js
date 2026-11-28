@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: Leute eines Orts aus dem Seed (AT3 Schritt N9a, Rangordnung „The Pecking Order“): Chef, Leiter und Vorarbeiter jedes Gebäudes fest nummeriert,
 // die Belegschaft je Gebäude erst bei Bedarf (seitenweise je 20), gleiche Nummer = gleiche Person auf jedem Gerät, gespeichert wird eine Person erst bei Kontakt.
 // Grundlage: die Gebäudeliste des Orts (stadtliste.js über ortsbild.js wahl, dieselbe Liste wie im Stadtbild), Personen wie herrscher.js (Namen je Kultur, Zug, Laster,
-// Haltung zur Arena); der Chef ist genau der Vorsteher der Stadtkarte (herrscher.vorsteher). Wohnort kommt in N9a2, Anzeige in N9b, Figur und Profil in N9c.
+// Haltung zur Arena); der Chef ist genau der Vorsteher der Stadtkarte (herrscher.vorsteher). Seit N13b: wer reist (reisegruende.js), fehlt daheim, Gäste mit frage 'gaeste'. Wohnort kommt in N9a2, Anzeige in N9b, Figur und Profil in N9c.
 // Nummern (fest für einen Ort, Grundgröße): 0 = Chef, danach je Gebäude (Reihenfolge der Gebäudeliste, Haushalte ausgenommen) Leiter und Vorarbeiter,
 // danach die Arbeiter je Gebäude in einem zusammenhängenden Block. Eine Person entsteht nur aus Seed, Ortsnummer und Nummer, nie aus einer Liste aller Leute.
 // Zahlen sind Vorschläge (Regel 11): ERWERB (Anteil der Einwohner mit Arbeit), VORARB (ein Vorarbeiter je so viele Plätze), Stand je Zweig, Vermögen und Alter je Stand.
@@ -20,6 +20,7 @@ var ALTER={arbeiter:[14,60],vorarbeiter:[22,62],kopf:[25,70]};
 // Kontakt-Bits (für spätere Schritte): 1 angegriffen, 2 bestochen, 4 angeworben, 8 wichtig für die Geschichte
 var KONTAKT={angegriffen:1,bestochen:2,angeworben:4,geschichte:8};
 function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.exports?require('./herrscher.js'):null)}
+function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 // 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
@@ -100,10 +101,15 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  if(!z||!z.wg||!z.wg.ans){a.fehler='keine Welt';return Promise.resolve(a)}
  return bereit().then(function(D){var t=Date.now(),w=z.wg,O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
   if(!O){a.fehler='kein Ort';return a}
-  if(d.frage==='ort')a.ort=ueberblick(O,M,!!d.mitKopf);
-  else if(d.frage==='geb')a.geb=gebaeude(O,d.geb|0,M);
-  else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M)}
-  else if(d.frage==='person')a.person=person(O,d.nr|0,M);
+  // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
+  var RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};return p};
+  if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);an(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){an(e.kopfP)});if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
+  else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){an(a.geb.kopf);a.geb.vorarbeiter.forEach(an)}}
+  else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(an)}
+  else if(d.frage==='person')a.person=an(person(O,d.nr|0,M));
+  else if(d.frage==='gaeste'){var GL=RG?RG.gaeste(z,O.k):[],s0=(d.seite|0)*SEITE;a.zahl=GL.length;a.seite=d.seite|0;a.gaeste=[];
+   for(var q=s0;q<GL.length&&q<s0+SEITE;q++){var e=GL[q],HO=ortVon(w.seed>>>0,w.gen,w.ans,e.heim,D);if(!HO)continue;var hp=person(HO,RG.person(HO,e.gi,e.los),M);
+    hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;a.gaeste.push(hp)}}
   else a.fehler='unbekannte Frage';
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 

@@ -59,7 +59,7 @@ var GEL_ARTEN={gelAendern:1};
 // Reisen (N13a): reisen.js = Reisen als Datensätze, Ereignis-Warteschlange, Routen als Helferauftrag „reise“, Spielstand (nur Weltkern; Routen in den Helfern).
 // Ohne Befehl reiseProbe bleibt z.rei leer, die Datei wird nicht geladen und der Fingerabdruck ist derselbe wie bisher.
 function REI(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
-var REI_ARTEN={reiseProbe:1};
+var REI_ARTEN={reiseProbe:1,reiseGruende:1};   // N13b: reiseGruende {an} = wer reist warum (reisegruende.js)
 function TIE(){return root.AT3TIERE||(typeof module!=='undefined'&&module.exports?require('./tiere.js'):null)}   // T1a: Tiergerüst (nur Änderungen, Nachwachsen als Ereignis)
 var TIE_ARTEN={tierWeg:1,tierWunde:1};
 var BAU_ARTEN={bauBoden:1,bauEntfernen:1,bauWand:1,bauTuer:1,bauDach:1,bauHuelle:1,bauPause:1,bauAbbruch:1,bauWaende:1,bauTuerWechsel:1,bauWeg:1};   // G6a: bauWeg
