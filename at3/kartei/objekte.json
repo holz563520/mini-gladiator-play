@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 7336,
+ "typMax": 8655,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -24042,6 +24042,2310 @@
    "name": "Workbench",
    "status": "geprueft",
    "datei": "obj/werk-bank.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 8400,
+   "kat": "anlage",
+   "name": "Taiga Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 8401,
+   "kat": "anlage",
+   "name": "Taiga Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 8402,
+   "kat": "anlage",
+   "name": "Taiga Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 8403,
+   "kat": "anlage",
+   "name": "Taiga Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 8404,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 8405,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 8406,
+   "kat": "anlage",
+   "name": "Taiga Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 8407,
+   "kat": "anlage",
+   "name": "Taiga Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 8408,
+   "kat": "anlage",
+   "name": "Taiga Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-1-sued",
+   "version": 1,
+   "typ": 8409,
+   "kat": "anlage",
+   "name": "Log Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-2-sued",
+   "version": 1,
+   "typ": 8410,
+   "kat": "anlage",
+   "name": "Log Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 8411,
+   "kat": "anlage",
+   "name": "Taiga Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 8412,
+   "kat": "anlage",
+   "name": "Taiga Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 8413,
+   "kat": "anlage",
+   "name": "Taiga Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 8414,
+   "kat": "anlage",
+   "name": "Taiga Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 8415,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 8416,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 8417,
+   "kat": "anlage",
+   "name": "Taiga Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 8418,
+   "kat": "anlage",
+   "name": "Taiga Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 8419,
+   "kat": "anlage",
+   "name": "Taiga Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-1-ost",
+   "version": 1,
+   "typ": 8420,
+   "kat": "anlage",
+   "name": "Log Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-2-ost",
+   "version": 1,
+   "typ": 8421,
+   "kat": "anlage",
+   "name": "Log Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 8422,
+   "kat": "anlage",
+   "name": "Taiga Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 8423,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 8424,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 8425,
+   "kat": "anlage",
+   "name": "Taiga Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-1-nord",
+   "version": 1,
+   "typ": 8426,
+   "kat": "anlage",
+   "name": "Log Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-2-nord",
+   "version": 1,
+   "typ": 8427,
+   "kat": "anlage",
+   "name": "Log Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-1-west",
+   "version": 1,
+   "typ": 8428,
+   "kat": "anlage",
+   "name": "Log Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-taiga-huette-2-2-west",
+   "version": 1,
+   "typ": 8429,
+   "kat": "anlage",
+   "name": "Log Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 8430,
+   "kat": "anlage",
+   "name": "Taiga Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 8431,
+   "kat": "anlage",
+   "name": "Taiga Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 8432,
+   "kat": "anlage",
+   "name": "Taiga Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 8433,
+   "kat": "anlage",
+   "name": "Taiga Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 8434,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 8435,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 8436,
+   "kat": "anlage",
+   "name": "Taiga Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 8437,
+   "kat": "anlage",
+   "name": "Taiga Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 8438,
+   "kat": "anlage",
+   "name": "Taiga Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-1-sued",
+   "version": 1,
+   "typ": 8439,
+   "kat": "anlage",
+   "name": "Log Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-2-sued",
+   "version": 1,
+   "typ": 8440,
+   "kat": "anlage",
+   "name": "Log Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 8441,
+   "kat": "anlage",
+   "name": "Taiga Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 8442,
+   "kat": "anlage",
+   "name": "Taiga Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 8443,
+   "kat": "anlage",
+   "name": "Taiga Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 8444,
+   "kat": "anlage",
+   "name": "Taiga Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 8445,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 8446,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 8447,
+   "kat": "anlage",
+   "name": "Taiga Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 8448,
+   "kat": "anlage",
+   "name": "Taiga Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 8449,
+   "kat": "anlage",
+   "name": "Taiga Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-1-ost",
+   "version": 1,
+   "typ": 8450,
+   "kat": "anlage",
+   "name": "Log Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-2-ost",
+   "version": 1,
+   "typ": 8451,
+   "kat": "anlage",
+   "name": "Log Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 8452,
+   "kat": "anlage",
+   "name": "Taiga Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 8453,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 8454,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 8455,
+   "kat": "anlage",
+   "name": "Taiga Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-1-nord",
+   "version": 1,
+   "typ": 8456,
+   "kat": "anlage",
+   "name": "Log Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-2-nord",
+   "version": 1,
+   "typ": 8457,
+   "kat": "anlage",
+   "name": "Log Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 8458,
+   "kat": "anlage",
+   "name": "Taiga Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 8459,
+   "kat": "anlage",
+   "name": "Taiga Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 8460,
+   "kat": "anlage",
+   "name": "Taiga Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-taiga-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 8461,
+   "kat": "anlage",
+   "name": "Taiga Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-1-west",
+   "version": 1,
+   "typ": 8462,
+   "kat": "anlage",
+   "name": "Log Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-taiga-huette-3-2-west",
+   "version": 1,
+   "typ": 8463,
+   "kat": "anlage",
+   "name": "Log Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-taiga-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 8464,
+   "kat": "anlage",
+   "name": "Laub Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 8465,
+   "kat": "anlage",
+   "name": "Laub Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 8466,
+   "kat": "anlage",
+   "name": "Laub Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 8467,
+   "kat": "anlage",
+   "name": "Laub Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 8468,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 8469,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 8470,
+   "kat": "anlage",
+   "name": "Laub Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 8471,
+   "kat": "anlage",
+   "name": "Laub Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 8472,
+   "kat": "anlage",
+   "name": "Laub Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-laub-huette-2-1-sued",
+   "version": 1,
+   "typ": 8473,
+   "kat": "anlage",
+   "name": "Timber Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-laub-huette-2-2-sued",
+   "version": 1,
+   "typ": 8474,
+   "kat": "anlage",
+   "name": "Timber Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 8475,
+   "kat": "anlage",
+   "name": "Laub Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 8476,
+   "kat": "anlage",
+   "name": "Laub Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 8477,
+   "kat": "anlage",
+   "name": "Laub Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 8478,
+   "kat": "anlage",
+   "name": "Laub Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 8479,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 8480,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 8481,
+   "kat": "anlage",
+   "name": "Laub Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 8482,
+   "kat": "anlage",
+   "name": "Laub Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 8483,
+   "kat": "anlage",
+   "name": "Laub Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-laub-huette-2-1-ost",
+   "version": 1,
+   "typ": 8484,
+   "kat": "anlage",
+   "name": "Timber Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-laub-huette-2-2-ost",
+   "version": 1,
+   "typ": 8485,
+   "kat": "anlage",
+   "name": "Timber Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 8486,
+   "kat": "anlage",
+   "name": "Laub Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 8487,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 8488,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 8489,
+   "kat": "anlage",
+   "name": "Laub Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-laub-huette-2-1-nord",
+   "version": 1,
+   "typ": 8490,
+   "kat": "anlage",
+   "name": "Timber Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-laub-huette-2-2-nord",
+   "version": 1,
+   "typ": 8491,
+   "kat": "anlage",
+   "name": "Timber Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-laub-huette-2-1-west",
+   "version": 1,
+   "typ": 8492,
+   "kat": "anlage",
+   "name": "Timber Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-laub-huette-2-2-west",
+   "version": 1,
+   "typ": 8493,
+   "kat": "anlage",
+   "name": "Timber Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 8494,
+   "kat": "anlage",
+   "name": "Laub Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 8495,
+   "kat": "anlage",
+   "name": "Laub Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 8496,
+   "kat": "anlage",
+   "name": "Laub Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 8497,
+   "kat": "anlage",
+   "name": "Laub Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 8498,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 8499,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 8500,
+   "kat": "anlage",
+   "name": "Laub Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 8501,
+   "kat": "anlage",
+   "name": "Laub Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 8502,
+   "kat": "anlage",
+   "name": "Laub Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-laub-huette-3-1-sued",
+   "version": 1,
+   "typ": 8503,
+   "kat": "anlage",
+   "name": "Timber Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-laub-huette-3-2-sued",
+   "version": 1,
+   "typ": 8504,
+   "kat": "anlage",
+   "name": "Timber Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 8505,
+   "kat": "anlage",
+   "name": "Laub Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 8506,
+   "kat": "anlage",
+   "name": "Laub Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 8507,
+   "kat": "anlage",
+   "name": "Laub Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 8508,
+   "kat": "anlage",
+   "name": "Laub Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 8509,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 8510,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 8511,
+   "kat": "anlage",
+   "name": "Laub Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 8512,
+   "kat": "anlage",
+   "name": "Laub Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 8513,
+   "kat": "anlage",
+   "name": "Laub Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-laub-huette-3-1-ost",
+   "version": 1,
+   "typ": 8514,
+   "kat": "anlage",
+   "name": "Timber Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-laub-huette-3-2-ost",
+   "version": 1,
+   "typ": 8515,
+   "kat": "anlage",
+   "name": "Timber Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 8516,
+   "kat": "anlage",
+   "name": "Laub Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 8517,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 8518,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 8519,
+   "kat": "anlage",
+   "name": "Laub Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-laub-huette-3-1-nord",
+   "version": 1,
+   "typ": 8520,
+   "kat": "anlage",
+   "name": "Timber Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-laub-huette-3-2-nord",
+   "version": 1,
+   "typ": 8521,
+   "kat": "anlage",
+   "name": "Timber Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 8522,
+   "kat": "anlage",
+   "name": "Laub Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 8523,
+   "kat": "anlage",
+   "name": "Laub Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 8524,
+   "kat": "anlage",
+   "name": "Laub Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-laub-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 8525,
+   "kat": "anlage",
+   "name": "Laub Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-laub-huette-3-1-west",
+   "version": 1,
+   "typ": 8526,
+   "kat": "anlage",
+   "name": "Timber Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-laub-huette-3-2-west",
+   "version": 1,
+   "typ": 8527,
+   "kat": "anlage",
+   "name": "Timber Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-laub-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 8528,
+   "kat": "anlage",
+   "name": "Tundra Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 8529,
+   "kat": "anlage",
+   "name": "Tundra Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 8530,
+   "kat": "anlage",
+   "name": "Tundra Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 8531,
+   "kat": "anlage",
+   "name": "Tundra Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 8532,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 8533,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 8534,
+   "kat": "anlage",
+   "name": "Tundra Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 8535,
+   "kat": "anlage",
+   "name": "Tundra Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 8536,
+   "kat": "anlage",
+   "name": "Tundra Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-1-sued",
+   "version": 1,
+   "typ": 8537,
+   "kat": "anlage",
+   "name": "Sod Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-2-sued",
+   "version": 1,
+   "typ": 8538,
+   "kat": "anlage",
+   "name": "Sod Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 8539,
+   "kat": "anlage",
+   "name": "Tundra Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 8540,
+   "kat": "anlage",
+   "name": "Tundra Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 8541,
+   "kat": "anlage",
+   "name": "Tundra Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 8542,
+   "kat": "anlage",
+   "name": "Tundra Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 8543,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 8544,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 8545,
+   "kat": "anlage",
+   "name": "Tundra Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 8546,
+   "kat": "anlage",
+   "name": "Tundra Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 8547,
+   "kat": "anlage",
+   "name": "Tundra Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-1-ost",
+   "version": 1,
+   "typ": 8548,
+   "kat": "anlage",
+   "name": "Sod Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-2-ost",
+   "version": 1,
+   "typ": 8549,
+   "kat": "anlage",
+   "name": "Sod Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 8550,
+   "kat": "anlage",
+   "name": "Tundra Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 8551,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 8552,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 8553,
+   "kat": "anlage",
+   "name": "Tundra Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-1-nord",
+   "version": 1,
+   "typ": 8554,
+   "kat": "anlage",
+   "name": "Sod Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-2-nord",
+   "version": 1,
+   "typ": 8555,
+   "kat": "anlage",
+   "name": "Sod Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-1-west",
+   "version": 1,
+   "typ": 8556,
+   "kat": "anlage",
+   "name": "Sod Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-tundra-huette-2-2-west",
+   "version": 1,
+   "typ": 8557,
+   "kat": "anlage",
+   "name": "Sod Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 8558,
+   "kat": "anlage",
+   "name": "Tundra Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 8559,
+   "kat": "anlage",
+   "name": "Tundra Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 8560,
+   "kat": "anlage",
+   "name": "Tundra Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 8561,
+   "kat": "anlage",
+   "name": "Tundra Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 8562,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 8563,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 8564,
+   "kat": "anlage",
+   "name": "Tundra Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 8565,
+   "kat": "anlage",
+   "name": "Tundra Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 8566,
+   "kat": "anlage",
+   "name": "Tundra Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-1-sued",
+   "version": 1,
+   "typ": 8567,
+   "kat": "anlage",
+   "name": "Sod Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-2-sued",
+   "version": 1,
+   "typ": 8568,
+   "kat": "anlage",
+   "name": "Sod Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 8569,
+   "kat": "anlage",
+   "name": "Tundra Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 8570,
+   "kat": "anlage",
+   "name": "Tundra Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 8571,
+   "kat": "anlage",
+   "name": "Tundra Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 8572,
+   "kat": "anlage",
+   "name": "Tundra Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 8573,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 8574,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 8575,
+   "kat": "anlage",
+   "name": "Tundra Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 8576,
+   "kat": "anlage",
+   "name": "Tundra Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 8577,
+   "kat": "anlage",
+   "name": "Tundra Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-1-ost",
+   "version": 1,
+   "typ": 8578,
+   "kat": "anlage",
+   "name": "Sod Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-2-ost",
+   "version": 1,
+   "typ": 8579,
+   "kat": "anlage",
+   "name": "Sod Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 8580,
+   "kat": "anlage",
+   "name": "Tundra Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 8581,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 8582,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 8583,
+   "kat": "anlage",
+   "name": "Tundra Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-1-nord",
+   "version": 1,
+   "typ": 8584,
+   "kat": "anlage",
+   "name": "Sod Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-2-nord",
+   "version": 1,
+   "typ": 8585,
+   "kat": "anlage",
+   "name": "Sod Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 8586,
+   "kat": "anlage",
+   "name": "Tundra Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 8587,
+   "kat": "anlage",
+   "name": "Tundra Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 8588,
+   "kat": "anlage",
+   "name": "Tundra Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-tundra-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 8589,
+   "kat": "anlage",
+   "name": "Tundra Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-1-west",
+   "version": 1,
+   "typ": 8590,
+   "kat": "anlage",
+   "name": "Sod Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-tundra-huette-3-2-west",
+   "version": 1,
+   "typ": 8591,
+   "kat": "anlage",
+   "name": "Sod Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-tundra-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 8592,
+   "kat": "anlage",
+   "name": "Schnee Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 8593,
+   "kat": "anlage",
+   "name": "Schnee Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 8594,
+   "kat": "anlage",
+   "name": "Schnee Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 8595,
+   "kat": "anlage",
+   "name": "Schnee Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 8596,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 8597,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 8598,
+   "kat": "anlage",
+   "name": "Schnee Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 8599,
+   "kat": "anlage",
+   "name": "Schnee Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 8600,
+   "kat": "anlage",
+   "name": "Schnee Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-1-sued",
+   "version": 1,
+   "typ": 8601,
+   "kat": "anlage",
+   "name": "Snow Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-2-sued",
+   "version": 1,
+   "typ": 8602,
+   "kat": "anlage",
+   "name": "Snow Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 8603,
+   "kat": "anlage",
+   "name": "Schnee Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 8604,
+   "kat": "anlage",
+   "name": "Schnee Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 8605,
+   "kat": "anlage",
+   "name": "Schnee Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 8606,
+   "kat": "anlage",
+   "name": "Schnee Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 8607,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 8608,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 8609,
+   "kat": "anlage",
+   "name": "Schnee Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 8610,
+   "kat": "anlage",
+   "name": "Schnee Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 8611,
+   "kat": "anlage",
+   "name": "Schnee Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-1-ost",
+   "version": 1,
+   "typ": 8612,
+   "kat": "anlage",
+   "name": "Snow Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-2-ost",
+   "version": 1,
+   "typ": 8613,
+   "kat": "anlage",
+   "name": "Snow Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 8614,
+   "kat": "anlage",
+   "name": "Schnee Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 8615,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 8616,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 8617,
+   "kat": "anlage",
+   "name": "Schnee Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-1-nord",
+   "version": 1,
+   "typ": 8618,
+   "kat": "anlage",
+   "name": "Snow Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-2-nord",
+   "version": 1,
+   "typ": 8619,
+   "kat": "anlage",
+   "name": "Snow Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-1-west",
+   "version": 1,
+   "typ": 8620,
+   "kat": "anlage",
+   "name": "Snow Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-schnee-huette-2-2-west",
+   "version": 1,
+   "typ": 8621,
+   "kat": "anlage",
+   "name": "Snow Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 8622,
+   "kat": "anlage",
+   "name": "Schnee Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 8623,
+   "kat": "anlage",
+   "name": "Schnee Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 8624,
+   "kat": "anlage",
+   "name": "Schnee Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 8625,
+   "kat": "anlage",
+   "name": "Schnee Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 8626,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 8627,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 8628,
+   "kat": "anlage",
+   "name": "Schnee Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 8629,
+   "kat": "anlage",
+   "name": "Schnee Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 8630,
+   "kat": "anlage",
+   "name": "Schnee Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-1-sued",
+   "version": 1,
+   "typ": 8631,
+   "kat": "anlage",
+   "name": "Snow Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-2-sued",
+   "version": 1,
+   "typ": 8632,
+   "kat": "anlage",
+   "name": "Snow Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 8633,
+   "kat": "anlage",
+   "name": "Schnee Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 8634,
+   "kat": "anlage",
+   "name": "Schnee Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 8635,
+   "kat": "anlage",
+   "name": "Schnee Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 8636,
+   "kat": "anlage",
+   "name": "Schnee Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 8637,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 8638,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 8639,
+   "kat": "anlage",
+   "name": "Schnee Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 8640,
+   "kat": "anlage",
+   "name": "Schnee Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 8641,
+   "kat": "anlage",
+   "name": "Schnee Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-1-ost",
+   "version": 1,
+   "typ": 8642,
+   "kat": "anlage",
+   "name": "Snow Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-2-ost",
+   "version": 1,
+   "typ": 8643,
+   "kat": "anlage",
+   "name": "Snow Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 8644,
+   "kat": "anlage",
+   "name": "Schnee Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 8645,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 8646,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 8647,
+   "kat": "anlage",
+   "name": "Schnee Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-1-nord",
+   "version": 1,
+   "typ": 8648,
+   "kat": "anlage",
+   "name": "Snow Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-2-nord",
+   "version": 1,
+   "typ": 8649,
+   "kat": "anlage",
+   "name": "Snow Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 8650,
+   "kat": "anlage",
+   "name": "Schnee Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 8651,
+   "kat": "anlage",
+   "name": "Schnee Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 8652,
+   "kat": "anlage",
+   "name": "Schnee Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-schnee-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 8653,
+   "kat": "anlage",
+   "name": "Schnee Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-1-west",
+   "version": 1,
+   "typ": 8654,
+   "kat": "anlage",
+   "name": "Snow Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-schnee-huette-3-2-west",
+   "version": 1,
+   "typ": 8655,
+   "kat": "anlage",
+   "name": "Snow Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-schnee-huette-3-2-west.json"
   }
  ]
 }

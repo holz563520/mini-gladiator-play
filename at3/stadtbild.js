@@ -77,17 +77,17 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
 var BIOME={
  mediterranean:{klasse:'brick',dach:'sattel',wand:STEIN,satz:'putz',pflaster:true,felder:true,boden:BODEN_MM,weg:'boden-weg',baeume:BAEUME_MM,dichte:.16,feld:'bk-feld'},
  grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
- broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',bilder:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
+ broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',bilder:'laub',posten:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
  desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],bilder:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
  savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
- conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
+ conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
  coast:{klasse:'brick',dach:'sattel',satz:'kueste',platz:'bk-kueste-boden',boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',bilder:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
  rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],bilder:'regen',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
- tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
- snow:{klasse:'marble',dach:'flach',boden:['boden-fels'],weg:'boden-fels',baeume:['fels-block'],dichte:.03,feld:'boden-fels',nurAussenposten:true}};
+ tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',posten:'tundra',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
+ snow:{klasse:'marble',dach:'flach',posten:'schnee',boden:['boden-fels'],weg:'boden-fels',baeume:['fels-block'],dichte:.03,feld:'boden-fels',nurAussenposten:true}};
 // Baustile der Kulturen (daten/ortsbilder.json, zweite Achse): überschreiben Bauklasse, Dach und Farben; Boden und Pflanzen bleiben vom Biom.
 var STILE={
  mudbrick:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND},
@@ -2547,12 +2547,15 @@ var FISCHER_LAGER=['fischer-netze','fischer-boot'],UFER_LAGER={'reed-cutter':['u
  SALZ_LAGER=['salz-haufen','salz-koerbe','salz-pfanne'],SALZ_BECKEN=['salz-becken-sole','salz-becken-kruste','salz-becken-ernte'],JAGD_LAGER={hunter:['jagd-raeucher','jagd-fellrahmen'],trapper:['jagd-fallen','jagd-fellrahmen']};
 function beckenBild(i,j,seed){var r=rausch(i,j,seed+237);return SALZ_BECKEN[r<.45?0:r<.85?1:2]}
 function stumpfBild(i,j,seed){var r=rausch(i,j,seed+618);return r<.1?'natur-stumpf-kerbe':r<.55?'natur-stumpf-frisch':'natur-stumpf-alt'}
-function postenBildAn(B,opt){return !!(B&&B.felder&&!(opt&&opt.postenbild===false))}
+// N8a (Parallelbetrieb Thomas 28.11.2026, tools/at3-posten-biome.py): Biome mit B.posten (Kürzel) bekommen dieselben Postenbilder, die Hütte im eigenen Stil
+// 'posten-<kit>-huette-…' (b.pk) und Zubehör 'posten-<kit>-zubehoer-…', wo es sich vom Mittelmeer unterscheidet (sonst das Mittelmeer-Teilbild).
+// Lager, Stollentor, Abbauwand, Meiler, Becken, Stümpfe sind biomneutral. N8a1: Nadelwald, Laubwald, Tundra, Schnee. Notausschalter opt.postenbild:false.
+function postenBildAn(B,opt){return !!(B&&(B.felder||B.posten)&&!(opt&&opt.postenbild===false))}
 function postenGanz(b){if(!b.pv||!b.tuer||(b.rolle!=='posten'&&b.rolle!=='stollen'))return null;var r=HOF_RICHT[b.tuer[2]+','+b.tuer[3]];if(!r)return null;
  var lang=r==='sued'||r==='nord'?b.w:b.h,quer=r==='sued'||r==='nord'?b.h:b.w,ti=b.tuer[0]-b.i,tj=b.tuer[1]-b.j,o=lang===3?1:hofTuerOff(r,2);
  if(b.rolle==='stollen'?(lang!==2||quer!==1):(quer!==2||(lang!==2&&lang!==3)))return null;
  if(r==='sued'?(tj!==b.h-1||ti!==o):r==='nord'?(tj!==0||ti!==o):r==='ost'?(ti!==b.w-1||tj!==o):(ti!==0||tj!==o))return null;
- return b.rolle==='stollen'?{id:'posten-stollen-'+b.pv+'-'+r,spiegel:false,rel:null,hr:r}:{id:'posten-huette-'+lang+'-'+b.pv+'-'+r,spiegel:false,rel:null,hr:r,zub:b.pa,zw:lang}}
+ return b.rolle==='stollen'?{id:'posten-stollen-'+b.pv+'-'+r,spiegel:false,rel:null,hr:r}:{id:'posten-'+(b.pk?b.pk+'-':'')+'huette-'+lang+'-'+b.pv+'-'+r,spiegel:false,rel:null,hr:r,zub:b.pa,zw:lang,zk:b.pk||null}}
 function postenPlan(opt){var id=opt.art,an=POSTEN_ANLAGE[id]||(POSTEN_HOF[id]?'hof':null);if(!an)throw new Error('Unbekannter Außenposten: '+id);
  var B=BIOME[opt.biom];if(!B)throw new Error('Unbekanntes Biom: '+opt.biom);var pb=postenBildAn(B,opt);var ST=opt.stil?STILE[opt.stil]:null;
  var seed=opt.seed>>>0,ra=rng(hashT([seed,id,opt.biom,'posten'].join('|'))),arb=opt.arb==null?4:Math.max(1,opt.arb|0),gross=arb>=POSTEN_GROSS;
@@ -2602,7 +2605,7 @@ function postenPlan(opt){var id=opt.art,an=POSTEN_ANLAGE[id]||(POSTEN_HOF[id]?'h
    if(id==='peat-cut')for(i=1;i<W-1;i++)for(j=fuss(i)+1;j<fuss(i)+3;j++)if(rausch(i,j,seed+617)<.5)Z[j*W+i]='e'}   // Torfstiche
   // Hütte (Vorarbeiter und Leute) seitlich im Hof, Tür zum Hof; Wiese des Bioms ringsum mit lichten Bäumen
   var hy=Math.min(W-hh[1]-1,an==='salz'?fuss(mitte)+8:Math.max(fuss(hs),fuss(hs+hh[0]-1))+(an==='mine'||an==='bruch'?3:2));
-  var hu=haus(hs,hy,hh[0],hh[1],'posten','posten-'+an);if(pb){hu.pv=rausch(hs,hy,seed+234)<POSTEN_SELTEN?2:1;hu.pa=an}P.bauten.push(hu);
+  var hu=haus(hs,hy,hh[0],hh[1],'posten','posten-'+an);if(pb){hu.pv=rausch(hs,hy,seed+234)<POSTEN_SELTEN?2:1;hu.pa=an;if(B.posten)hu.pk=B.posten}P.bauten.push(hu);
   for(k=0;k<WW;k++){i=k%W;j=(k/W)|0;if(Z[k]!=='g'||j<=fuss(i)+(TF[1]?0:1)||(HZ&&HZ[k]!=='0'))continue;
    if(Math.abs(i-mitte)<5&&j<fuss(mitte)+7)continue;if(i>=hs-1&&i<=hs+hh[0]&&j>=hy-1&&j<=hy+hh[1]+1)continue;
    if(rausch(i,j,seed+41)<B.dichte*.5+.03)P.dinge.push({id:B.baeume[Math.floor(rausch(i,j,seed+42)*B.baeume.length)],i:i,j:j})}}
@@ -3049,7 +3052,7 @@ function ganzBild(b,hole){var g=tempelGanz(b)||theaterGanz(b)||statthalterGanz(b
  var F=o.karte&&o.karte.flaeche,r={w:sp.w,h:sp.h,ax:sp.ax-(F?(F.w-F.h)*16:0),ay:sp.ay-(F?(F.w+F.h)*8:0),px:new Uint8Array(sp.px)},teile=1,fehlt=[];
  (o.schilder||[]).forEach(function(s){if(s.teil.indexOf('presse-')===0){if(g.hp&&s.teil==='presse-'+g.hp){var tp=malbild(hole('hofpresse-'+g.hp+'-'+g.hr));   // N6b4c4 Teilbild in der Gutshof-Ecke
    if(tp){blit(r,tp,s.x+r.ax,s.y+r.ay);teile++}else fehlt.push('hofpresse-'+g.hp+'-'+g.hr)}return}
-  if(s.teil.indexOf('zubehoer-')===0){if(g.zub&&s.teil==='zubehoer-'+g.zub){var tz=malbild(hole('posten-zubehoer-'+g.zub+'-'+g.zw+'-'+g.hr));if(tz){blit(r,tz,s.x+r.ax,s.y+r.ay);teile++}}return}   // N6b4d1 Zubehör der Anlage
+  if(s.teil.indexOf('zubehoer-')===0){if(g.zub&&s.teil==='zubehoer-'+g.zub){var zs='zubehoer-'+g.zub+'-'+g.zw+'-'+g.hr,tz=(g.zk&&malbild(hole('posten-'+g.zk+'-'+zs)))||malbild(hole('posten-'+zs));if(tz){blit(r,tz,s.x+r.ax,s.y+r.ay);teile++}}return}   // N6b4d1 Zubehör der Anlage (N8a: erst das des Bioms)
   var id=g.schild?g.schild+s.teil+'-':'tempel-'+s.teil+'-'+gr+'-',k2=g.schild?g.herr:rk,t=k2?malbild(hole(id+k2+suf)):null;if(!t)t=malbild(hole(id+'ohne'+suf));if(!t){fehlt.push(id+'ohne'+suf);return}
   blit(r,t,s.x+r.ax,s.y+r.ay);teile++});
  // Schilder sitzen in Bildkoordinaten (x, y ab Anker); gespiegelt wird das fertige Bild, so passen sie mit
