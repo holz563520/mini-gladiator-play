@@ -201,9 +201,24 @@ function strike(b,t,kind,dmg,at){b.lastHurt=null;if(!t||t.g.dead)return false;
   const dead0=t.g.dead;D.hurt(t,pick(DOG_AT),dmg*2.2*K.OPT.schaden,kind==='bite'||kind==='pin'?'bite':kind==='ram'?'crush':'tear',b);b.hits++;if(t.mode==='grip'&&t.victim===b.id)D.release?.(t);if(!dead0&&t.g.dead)b.kills++;return true;}
  const part=at||humanPart(b,t,kind);return hurtHuman(b,t,kind,part,dmg);}
 function fell(b,t,why,dur,push){if(t.bear||t.dog||t.g.dead)return;M.knockdown(t,why,dur);t.kx=(t.kx||0)+Math.cos(b.a)*push;t.ky=(t.ky||0)+Math.sin(b.a)*push*.3;}
-// Schwenk beenden: liegt der Körper gespiegelt (lieSX<0), zeigt er jetzt wirklich zur anderen Seite; das Bild bleibt gleich, die Füße bleiben stehen
-function lieFix(V){if(!V)return;delete V.dragF;delete V.lieChest;delete V.lieTx;if(V.lieSX==null)return;if(V.lieSX<0)V.a=Math.PI-(V.a||0);V.lieSX=null;}
-function releaseVictim(b){const t=S.battle?.actors.find(a=>a.id===b.victim);if(t){lieFix(t);if(t.pinnedBy===b.id)delete t.pinnedBy;if(t.grabbedBy===b.id)delete t.grabbedBy;}delete b.rearFinish;b.held=false;b.victim=null;b.interrupt=0;b.pinPart=b.pinLast=b.grPart=b.grLast=null;}
+// Körperkette des Gezerrten (Rückmeldung Thomas 28.11.): Knoten auf dem Boden (x, Tiefe), Brust am Maul, darunter Hüfte, Knie, Füße.
+// Jeder Knoten folgt dem oberen in fester Gliedlänge (wie ein geschleifter Körper), die Gelenke bleiben etwas steif. Daraus der Winkel jedes Stücks
+// gegen die Liegerichtung des Bildes; arena.js dreht jedes Stück auf dem Boden und verkürzt es in der Tiefe. Zeigt der Körper überwiegend
+// zur anderen Seite, liegt er ab dann gespiegelt (gleiches Bild, Winkel um eine halbe Drehung versetzt).
+const LIE_S=[0,.2,.4,.58,.74,1],LIE_C=4,LIE_K=.5;
+function lieChain(V,dt,ux,uz){const gh=groundPoint(V,'head'),gc=groundPoint(V,'chest'),Lw=Math.max(30,Math.abs(gh.x-V.x)),hs=gh.x>=V.x?1:-1,A={x:gc.x,z:gc.y/LIE_K};
+ let N=V.lieChain;if(!N){N=V.lieChain=LIE_S.slice(0,LIE_C+1).map(s=>({x:A.x+(s-LIE_S[LIE_C])*Lw*hs,z:A.z}));}
+ N[LIE_C].x=A.x;N[LIE_C].z=A.z;// Brust am Maul; der Oberkörper bis zur Hüfte hängt fest im Biss und zeigt mit dem Kopf des Bären nach außen
+ {const l=Math.hypot(ux,uz)||1,seg=(LIE_S[LIE_C]-LIE_S[LIE_C-1])*Lw;N[LIE_C-1].x=A.x+ux/l*seg;N[LIE_C-1].z=A.z+uz/l*seg;}
+ for(let j=LIE_C-2;j>=0;j--){const up=N[j+1],up2=N[j+2]||{x:up.x+hs,z:up.z};let dx=N[j].x-up.x+.35*(up.x-up2.x),dz=N[j].z-up.z+.35*(up.z-up2.z);const l=Math.hypot(dx,dz)||1,seg=(LIE_S[j+1]-LIE_S[j])*Lw;N[j].x=up.x+dx/l*seg;N[j].z=up.z+dz/l*seg;}
+ const e=hs>0?0:Math.PI,wr=w=>Math.atan2(Math.sin(w),Math.cos(w));let ph=[];for(let j=0;j<LIE_C;j++)ph.push(wr(Math.atan2(N[j+1].z-N[j].z,N[j+1].x-N[j].x)-e));
+ if(ph.reduce((n,w)=>n+Math.cos(w),0)/ph.length<-.2){// überwiegend zur anderen Seite: ab jetzt gespiegelt liegen, Brust bleibt am Maul
+  V.a=Math.PI-(V.a||0);const g2=groundPoint(V,'chest');V.x+=gc.x-g2.x;V.lieRb=(V.lieRb||0)+1;ph=ph.map(w=>wr(w-Math.PI));}
+ ph.push(ph[LIE_C-1]);// Kopf und Hals steif mit dem Oberkörper
+ V.lieWarp={s:LIE_S,ph,pc:LIE_C,k:LIE_K};}
+// nach dem Zerren: Kette weg, die Glieder legen sich in kurzer Zeit gerade
+function lieRelax(V,dt){delete V.lieChain;const W=V.lieWarp;if(!W)return;const f=Math.exp(-5*dt);W.ph=W.ph.map(w=>w*f);if(W.ph.every(w=>Math.abs(w)<.03))delete V.lieWarp;}
+function releaseVictim(b){const t=S.battle?.actors.find(a=>a.id===b.victim);if(t){delete t.lieChain;if(t.pinnedBy===b.id)delete t.pinnedBy;if(t.grabbedBy===b.id)delete t.grabbedBy;}delete b.rearFinish;b.held=false;b.victim=null;b.interrupt=0;b.pinPart=b.pinLast=b.grPart=b.grLast=null;}
 // Packen (B3b1): Der Stehende wird über den vorhandenen Griff des Spiels gehalten (sim.js: grabbedBy am Opfer, rearFinish am Halter).
 // Solange das gilt, handelt das Opfer nicht; lässt der Bär los oder stirbt er, löst sim.js den Griff von selbst.
 function hold(b,V){V.grabbedBy=b.id;V.state='grabbed';V.wind=0;V.pendingStrike=null;V.swing=0;V.kx=V.ky=0;b.rearFinish={target:V.id,left:.85,bear:true};b.held=true;}
@@ -542,23 +557,19 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    else d=head(b,b.dragTo.x,b.dragTo.y,'walk');
    const Y=B.yaw(fig,t),off=b.dragOff||reachOf(b)-8*P.sz,ox=V.x,oy=V.y;
    // das Opfer hängt im Maul: liegt vor den Vorderpranken unter dem Kopf und schwenkt beim Wenden mit dem Kopf herum
-   V.x=cl(b.x+(Y?Y.F*Math.cos(Y.h):B.facing(fig))*off,BX[0],BX[1]);V.y=cl(b.y+2+(Y?4*Math.sin(Y.h):0),BY[0],BY[1]);V.kx=V.ky=0;b.dragLen=(b.dragLen||0)+Math.hypot(V.x-ox,V.y-oy);
+   V.x=cl(b.x+(Y?Y.F*Math.cos(Y.h):B.facing(fig))*off,BX[0],BX[1]);V.y=cl(b.y+2+(Y?(K.OPT.reakt?10:4)*Math.sin(Y.h):0),BY[0],BY[1]);/* reakt: beim Wenden schwingt das Maul mit dem Opfer weit nach vorn */V.kx=V.ky=0;b.dragLen=(b.dragLen||0)+Math.hypot(V.x-ox,V.y-oy);
    if(!K.OPT.reakt)V.fallSide=-(Y?(Math.cos(Y.h)>=0?Y.F:-Y.F):B.facing(fig))*(Math.cos(V.a)>=0?1:-1);// der Liegende zeigt mit dem Kopf nach hinten (Lage der Figur wie in arena.js)
    if(K.OPT.reakt){// die gepackte Schulter liegt am Maul, Kopf beim Bären, die Beine schleifen nach; das Opfer rutscht weich in den Griff
-    if(!Y){lieFix(V);const F=B.facing(fig);let best=1,bx=-1e9;for(const fs of [-1,1]){V.fallSide=fs;const x=-(groundPoint(V,'head').x-V.x)*F;if(x>bx){bx=x;best=fs;}}V.fallSide=best;V.dragF=F;
-     const gp=groundPoint(V,'chest');V.x=cl(b.x+F*31*P.sz*K.SCALE-(gp.x-V.x),BX[0],BX[1]);b.dragOff=Math.abs(V.x-b.x);// Abstand wie beim Niederdrücken (pinSpot): nach dem Zerren steht der Bär schon richtig am Liegenden
-     const lim=(220+(fig.v||0)*P.sz*K.SCALE)*dt;V.x=ox+cl(V.x-ox,-lim,lim);V.y=oy+cl(V.y-oy,-lim,lim);}// der Körper schleift nach, er springt nie
-    else{// Wenden mit dem Opfer im Maul (Rückmeldung Thomas 28.11.): kein Umklappen. Der Körper schwenkt um die Brust am Maul durch die Vorderseite,
-     // erscheint dabei verkürzt (lieSX in arena.js) und liegt danach gespiegelt; die Füße schleifen im Bogen mit
-     if(V.dragF==null)V.dragF=-Math.sign(groundPoint(V,'head').x-V.x)||Y.F;/* Zerren begann mitten im Wenden: Lage aus dem Liegenden ablesen */
-     const c=Y.F*Math.cos(Y.h),sx0=Y.F*Math.cos(Y.b)*V.dragF,/* Kopf führt (h), der Körper folgt dem Rumpf (b): weicher */sx=Math.abs(sx0)<.18?(sx0<0?-.18:.18):sx0;/* nie ganz dünn: ganz von vorn verschwände der Körper zum Strich */
-     const px=groundPoint(V,'chest').x-V.x,tx=b.x+c*31*P.sz*K.SCALE;if(V.lieChest==null){V.lieChest=ox+(V.lieSX??1)*px;V.lieTx=tx;}
-     // die Brust hängt am Maul: sie folgt dem Maul, liegt sie noch daneben (Zerren begann gerade), gleitet sie weich hin; die Füße schwenken frei im Bogen
-     const lim=260*dt+Math.abs(tx-V.lieTx);V.lieChest+=cl(tx-V.lieChest,-lim,lim);V.lieTx=tx;V.lieSX=sx;
-     V.x=cl(V.lieChest-sx*px,BX[0],BX[1]);const ly=(220+(fig.v||0)*P.sz*K.SCALE)*dt;V.y=oy+cl(V.y-oy,-ly,ly);}}
+    // Wenden mit dem Opfer im Maul (Rückmeldung Thomas 28.11.): keine Bilddrehung. Die Brust hängt am Maul und dreht mit dem Kopf des Bären,
+    // Hüfte, Knie und Füße schleifen als Kette über den Boden hinterher (lieChain); arena.js zeichnet den Körper Stück für Stück entlang dieser Kette (lieWarp)
+    const c=Y?Y.F*Math.cos(Y.h):B.facing(fig);
+    if(!V.lieChain){const F=Y?Y.F:B.facing(fig);let best=1,bx=-1e9;for(const fs of [-1,1]){V.fallSide=fs;const x=-(groundPoint(V,'head').x-V.x)*F;if(x>bx){bx=x;best=fs;}}V.fallSide=best;}
+    const tx=b.x+c*31*P.sz*K.SCALE,gc=groundPoint(V,'chest');V.x=cl(tx-(gc.x-V.x),BX[0],BX[1]);if(!Y)b.dragOff=Math.abs(V.x-b.x);// Abstand wie beim Niederdrücken (pinSpot)
+    const lim=(Y?420:220+(fig.v||0)*P.sz*K.SCALE)*dt;V.x=ox+cl(V.x-ox,-lim,lim);V.y=oy+cl(V.y-oy,-lim,lim);// die Brust gleitet in den Griff, sie springt nie
+    lieChain(V,dt,Y?Y.F*Math.cos(Y.h):B.facing(fig),Y?Math.sin(Y.h):0);}// der Oberkörper zeigt mit dem Maul nach außen, der Rest schleift nach
    if(Math.random()<dt*9&&(fig.v||0)>4)stain(V.x,V.y,1.2+Math.random()*1.6);
    const n=Math.floor(b.clock/.8);if(n>b.ticks){b.ticks=n;hurtHuman(b,V,'pin',b.dragPart,P.bite*(K.OPT.reakt?.5:.22)*rnd(.8,1.2));/* B3c3: er zieht öfter weg, dafür reißt das Zerren mehr auf (Siegquote wie vorher, gemessen) */}
-   if((d<14||b.clock>=b.duration)&&!fig.turn||b.clock>=b.duration+2){lieFix(V);b.dragUntil=bt.time+(K.OPT.reakt?4.5:7);state(b,'pin');b.ticks=0;if(K.OPT.reakt)b.pinPart=null;/* neue Stelle suchen: das Opfer liegt jetzt anders */}}}
+   if((d<14||b.clock>=b.duration)&&!fig.turn||b.clock>=b.duration+2){delete V.lieChain;b.dragUntil=bt.time+(K.OPT.reakt?4.5:7);state(b,'pin');b.ticks=0;if(K.OPT.reakt)b.pinPart=null;/* neue Stelle suchen: das Opfer liegt jetzt anders */}}}
  else if(m==='threat'&&K.OPT.sturm){halt(b);const nah=!b.thrForce&&foes(b).some(a=>!fallen(a)&&dist(a,b)<115);// kommt ihm einer zu nah, bricht er das Drohen ab
   if(b.phase===0){if(nah){b.phase=2;b.clock=0;B.pose(fig,'stand');}else{if(fig.mode!=='rear'&&!fig.want)B.pose(fig,'rear');if(fig.mode==='rear'&&!B.moving(fig)&&b.clock>.4||b.clock>3.2){b.phase=1;b.clock=0;B.sound?.('roar',b);}}}
   else if(b.phase===1){if(b.clock>=1.9||nah){b.phase=2;b.clock=0;B.pose(fig,'stand');}}
@@ -674,7 +685,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
    if(a.bear){stepBear(a,dt);continue;}
    if(a.dog){DG().step(a,dt);a._px=a.x;a._py=a.y;continue;}
    const x=a.x,y=a.y,p=a.phase||0,pin=a.pinnedBy&&b.actors.find(l=>l.id===a.pinnedBy&&!l.g.dead&&l.victim===a.id);
-   if(a.lieSX!=null&&!(pin&&pin.mode==='drag'))lieFix(a);
+   if(a.lieWarp&&!(pin&&pin.mode==='drag'))lieRelax(a,dt);
    if(pin&&!a.g.dead){// liegt unter dem Bären: fällt zu Ende, steht aber nicht auf und schlägt nicht
     a.wind=0;a.pendingStrike=null;M.updateActor(a,dt*1.12);if(!a.g.dead&&!a.down)a.fallTimer=Math.max(a.fallTimer||0,(a.riseDuration||1)+.45);a.wind=0;a.pendingStrike=null;}
    else if(a.puppe&&!a.g.dead){// Übungsfigur (B3b2): steht still und schlägt nicht; fällt, fliegt und wird gepackt wie jeder andere
