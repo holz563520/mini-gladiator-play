@@ -58,8 +58,9 @@ function bauFrei(X,Y){return BAUB.frei(holeBau,X,Y)}
 // N7a2a: Natur frei = nicht gebaut und nicht in einer Ortsfläche
 function natFrei(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
 function bauHat(k){var a=BAU.get(k);if(!a)return false;for(var i=0;i<4096;i++)if(a[i])return true;return false}
-function ofl(){if(!N7A2||OFL===false)return null;if(OFL)return OFL;try{if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);importScripts('ortsflaeche.js'+self.location.search,'orte.js'+self.location.search,'aussenposten.js'+self.location.search);
+function ofl(){if(!N7A2||OFL===false)return null;if(OFL)return OFL;try{if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);importScripts('ortsflaeche.js'+self.location.search,'ortsbaustelle.js'+self.location.search,'orte.js'+self.location.search,'aussenposten.js'+self.location.search);
   OFL=self.AT3ORTSFLAECHE.neu(G,BB);OFL.postenAn(N7A2C);if(OFL.zeitGroesse)OFL.zeitGroesse(function(k){return EP&&GRT?GRT[k]:0});   // N7c2
+  if(OFL.bauZeit&&TAGB!=null)OFL.bauZeit(TAGB);   // N7c3
   if(!OR&&OR!==false)OR=self.AT3ORTE.AUS?false:self.AT3ORTE;if(AP==null)AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN;if(!OR||!AP)OFL=false}catch(x){OFL=false}return OFL||null}
 // Anfrage an den Ortskern (Port) oder eingebettet (ohne zweiten Hintergrundkern: hier planen, je Pause ein Ort)
 function zumOrtskern(m){if(OKP){OKP.postMessage(m);return}if(!OK){try{self.AT3_ORTSKERN_EINGEBETTET=true;self.AT3_ORTSKERN_ANTWORT=vomOrtskern;importScripts('ortskern.js'+self.location.search);OK=self.AT3ORTSKERN;OKE=true;if(WB)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:WB})}catch(x){OK=false}}
@@ -175,7 +176,11 @@ function zeitRoh(k,r){if(!r||!EP||!N7C2)return r;var s=zst(k);if(!s)return r;var
 // Antwort des Ortskerns trägt Größe und Platz mit Wasser: Tafel angleichen
 function zeitVomOrtskern(k,m){if(!N7C2||m.gPlatz==null||!A||(m.ep|0)!==EP)return;if(!GPL)GPL=new Uint8Array(A.orte.length);GPL[k]=m.gPlatz+1;
  if(GRT&&m.g&&GRT[k]!==m.g&&!ZT){var a=GRT[k];GRT[k]=m.g;zeitMelden([[k,a,m.g]])}}
-function spieltag(tag){if(!N7C2||!A||!waLaden())return;var ep=WAG.epoche(tag|0);if(ep===EP)return;EP=ep;ZST.wechsel++;
+// N7c3 (Thomas 28.11.2026): Spieltag kommt mit Bruchteil (Achtel, weltkarte.js); Orte im ersten Tag nach dem Wechsel zeigen ihre Baustelle (ortsflaeche.js bauZeit,
+// ortsbaustelle.js), bei jedem neuen Bauschritt werden nur ihre Kartenstücke neu gezeichnet. ?n7c3=0 aus.
+var TAGB=null, N7C3=N7C2&&!/[?&]n7c3=0/.test(self.location.search);
+function spieltag(tag){if(N7C3){TAGB=+tag;if(OFL&&OFL.bauZeit){var LB=OFL.bauZeit(TAGB);if(LB.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:LB,baustelle:true})}}
+ if(!N7C2||!A||!waLaden())return;var ep=WAG.epoche(tag|0);if(ep===EP)return;EP=ep;ZST.wechsel++;
  if(OFL)OFL.orte.forEach(function(o){if(!o.posten)zumOrtskern({art:'plan',gen:gen,k:o.k,ep:EP,pruef:true,sig:o.sig||null})});   // gehaltene Pläne prüfen
  if(!PD)postenDaten().then(function(){if(A)zeitTafel()});else zeitTafel()}
 // Tafel in Zeitanteilen neu (bricht ab und beginnt neu, wenn die Epoche dazwischen wechselt)
@@ -197,7 +202,7 @@ function vomOrtskern(m){if(m.gen!==gen)return;if(m.art==='mini'){if(m.fehler)MIN
  if(m.art==='posten'){OFL.postenListe(m);ortsBedarf();return}   // N7a2c: Postenliste da → berührende Posten aufnehmen
  if(m.art!=='plan')return;if(m.gleich)return;zeitVomOrtskern(m.k,m);echteBoeden();if(m.ms!=null)ORTMS.push(m.ms);var L=OFL.aufnehmen(m,bauHat);if(!L.length)return;   // N7c2: gleich = Stand unverändert → nichts zu tun
  eingeebnet(L);
- self.postMessage({art:'ortNeu',gen:gen,stuecke:L,k:m.k,name:m.name,ms:m.ms,ersatz:m.ersatz||null,fpNeu:fpBeruehrt(L)})}   // N7b3: Plan im First-Person-Ausschnitt → neu holen
+ var ob=OFL.orte.get(m.k);self.postMessage({art:'ortNeu',gen:gen,stuecke:L,k:m.k,name:m.name,ms:m.ms,ersatz:m.ersatz||null,fpNeu:fpBeruehrt(L),baustelle:!!(ob&&ob.b8<8)})}   // N7c3: neuer Plan als Baustelle   // N7b3: Plan im First-Person-Ausschnitt → neu holen
 // N7a2c Startplatz: Postenpunkte rechnet der Bildkern selbst (Ortsbilanz + aussenposten.js, rund 0,3 ms je Ort, kein Plan), damit die Wahl nie auf den
 // Ortskern warten muss (der plant gerade vielleicht eine Großstadt). Daten (3 Dateien) einmal laden; je Ort gemerkt (höchstens 64 Orte).
 function postenDaten(){if(PDL)return PDL;var Q=self.location.search;

@@ -48,7 +48,12 @@ function randE(x0,y0,i,j,R,W,S){if(S==null)S=R;var dx=i<R?R-i:i>=R+W?i-R-W+1:0,d
 // Notausschalter ?n7a5e=0.
 var N7A5E=!(typeof self!=='undefined'&&self.location&&/[?&]n7a5e=0/.test(self.location.search||''));
 // N7c2 (Thomas 28.11.2026): Orte wachsen mit der Spielzeit; Suchradius mit der größeren von Grund- und Zeitgröße, gleicher Ort mit neuem Plan ersetzt den alten. ?n7c2=0 / ?n7c=0 aus.
-var N7C2=!(typeof self!=='undefined'&&self.location&&/[?&]n7c2?=0/.test(self.location.search||'')), GZ=null;   // GZ(k) = Größe zur Spielzeit (Bildkern, zeitGroesse)
+var N7C2=!(typeof self!=='undefined'&&self.location&&/[?&]n7c2?=0/.test(self.location.search||'')), GZ=null;
+// N7c3 (Thomas 28.11.2026): Baustelle beim Wechsel (ortsbaustelle.js). m.bau = erster Spieltag des neuen Stands (Ortskern), BT = Spieltag mit Bruchteil (bauZeit),
+// o.b8 = gezeichneter Schritt im Bautag; Häuser und Klötze des Plans in Bauzustand nach ortsbaustelle.zustand. ?n7c3=0 aus.
+var BT=null;function OBm(){return root.AT3ORTSBAU||(typeof module!=='undefined'&&module.exports?require('./ortsbaustelle.js'):null)}
+function b8(o){var M=OBm();return M&&o.bau!=null?M.schritt(BT,o.bau):8}
+function bauSp(o,i,j,sp){if(o.b8>=8||!sp)return sp;var M=OBm(),z=M.zustand(o.k,i,j,o.b8);return z?M.bild(sp,z):sp}   // GZ(k) = Größe zur Spielzeit (Bildkern, zeitGroesse)
 function wbHs(x,y){var h=Math.imul(x,0x27d4eb2d)^Math.imul(y,0x165667b1)^0x5e1a;h^=h>>>15;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return h>>>0}
 function wbGrenze(X,Y){var gx=Math.floor(X/6),gy=Math.floor(Y/6),fx=X-gx*6,fy=Y-gy*6,a=wbHs(gx,gy)%3,b=wbHs(gx+1,gy)%3,c=wbHs(gx,gy+1)%3,d=wbHs(gx+1,gy+1)%3,
  v=((a*(6-fx)+b*fx)*(6-fy)+(c*(6-fx)+d*fx)*fy+18)/36|0;return 2+v+((wbHs(X+977,Y+331)>>>7)&1)}
@@ -89,6 +94,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
   var R=o.R,X0=o.x0-R,Y0=o.y0-R,N=W+2*R;
   for(var cy=Math.max(0,Y0>>6);cy<=Math.min(BB.SY-1,(Y0+N-1)>>6);cy++)for(var cx=X0>>6;cx<=(X0+N-1)>>6;cx++){var k=((cx%BB.SX+BB.SX)%BB.SX)*8192+cy;if(bau(k))o.aus.add(k)}
   o.sig=m.sig||null;o.kv=o.sig?m.k+'.'+o.sig:m.k;   // N7c2: Stand zur Spielzeit; Hausbilder je Stand getrennt
+  o.bau=m.bau!=null?m.bau:null;o.b8=b8(o);   // N7c3: Baustelle im ersten Tag des neuen Stands
   var alt=orte.get(m.k),AL=alt?stuecke(alt):null;if(alt)raus(alt);orte.set(m.k,o);rein(o);halten();var L0=stuecke(o);   // N7c2: neuer Plan desselben Orts → auch die Stücke des alten neu
   if(AL)AL.forEach(function(k){if(L0.indexOf(k)<0)L0.push(k)});return L0}
  // N7a2c: Verzeichnis Kartenstück → Orte/Posten, deren Fläche (ohne Hang) es berührt (für bei/frei)
@@ -250,6 +256,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
       if(!lod){if(!INQ.has(key)){INQ.add(key);AUF.push({k:o.k,q:q,key:key,E:E,fi:e.fi,fj:e.fj})}else if(HN.has(key))voll(key)}
       else if(lod===1){if(!INQ2.has(key)){INQ2.add(key);AUF2.push({k:o.k,q:q,key:key,E:E,fi:e.fi,fj:e.fj})}}
       else{var id=lod+'h'+key;if(!INQ4.has(id)){INQ4.add(id);AUF4.push({k:o.k,q:q,key:key,E:E,fi:e.fi,fj:e.fj,L:lod})}}}}   // N7a3b
+    if(e.k!==1&&o.b8<8)sp=bauSp(o,e.b?e.b.i:e.fi,e.b?e.b.j:e.fj,sp);   // N7c3
     aus.push({tief:tief,i:vi,o:1,m:0,sp:sp,x:x,y:y});z++}}
   return z}
  // ein für ½ angestoßener 1×-Bau wird auch in 1× gebraucht: dann meldet er sich auch für 1× fertig
@@ -286,7 +293,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
      if(echtLod(lod)&&ECHT&&SBx&&KL&&o.E!==false){listeWunsch(o);if(o.EF&&o.E){z+=elementeIns(o,aus,i0,j0,n,lod);return}}   // N7a3a: ½ wie 1×, verkleinert   // N7a2b2: echte Häuser, Mauern, Dinge (bis die Liste da ist: Klötze)
      for(var fj=Math.max(0,j0)>>3;fj<=Math.min(o.W-1,j0+n-1)>>3;fj++)for(var fi=Math.max(0,i0)>>3;fi<=Math.min(o.W-1,i0+n-1)>>3;fi++){var f=o.fach.get(fi*4096+fj);if(!f)continue;
       for(var a=0;a<f.length;a++){var e=f[a],vi=e.i+e.w-1-i0,vj=e.j+e.h-1-j0;if(vi<0||vj<0||vi>=n||vj>=n)continue;
-       var hb=(e.m?20:28)>>lod,sp=klotz(e.w,e.h,hb,lod,e.m),li=e.i-i0,lj=e.j-j0;
+       var hb=(e.m?20:28)>>lod,sp=bauSp(o,e.i,e.j,klotz(e.w,e.h,hb,lod,e.m)),li=e.i-i0,lj=e.j-j0;   // N7c3: auch der Klotz als Baustelle
        aus.push({tief:vi+vj,i:vi,o:1,m:0,sp:sp,x:(li-lj)*hw,y:(li+lj)*hh-o.s0*st});z++}}});return z}}}
  // Startplatz: liegt das Weltfeld (x, y) in der größtmöglichen Fläche eines Orts (ohne Plan, nach aussenposten.halb)? Gibt {k, x, y, halb} oder null.
  function imOrt(A,seed,OR,AP,x,y,rand){rand=rand||8;var zx=Math.floor(x/G.ZF),zy=Math.floor(y/G.ZF),best=null;
@@ -301,6 +308,9 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
   ortBei:function(X,Y){var b=null;orte.forEach(function(o){if(b!=null||o.posten)return;var i=lok(o,X),j=Y-o.y0;if(i>=0&&i<o.W&&j>=0&&j<o.W)b=o.k});return b},   // N7b2: Ort (Nummer), dessen Planquadrat das Feld enthält (nur Orte, keine Posten)
   fpFarben:function(f){return farben(f)},   // N7b3: Boden-, Dach-, Wand- und Mauerfarben für die Kulisse in First Person (fpausschnitt.js)
   postenAn:function(an){POSTEN=!!an},zeitGroesse:function(f){GZ=f||null},   // N7c2
+  // N7c3: Spieltag mit Bruchteil; gibt die Kartenstücke der Orte, deren Bauschritt wechselt (neu zeichnen)
+  bauZeit:function(t){BT=t==null?null:+t;var L=[];orte.forEach(function(o){if(o.bau==null&&o.b8>=8)return;var s=b8(o);if(s===o.b8)return;o.b8=s;stuecke(o).forEach(function(k){L.push(k)})});return L},
+  baustellen:function(){var n=0,b=0;orte.forEach(function(o){if(o.b8<8){n++;b=Math.max(b,o.b8)}});return{orte:n,BT:BT}},
     // N7a2c: Posten einschalten (Notausschalter ?n7a2c=0 lässt es aus)
   postenStand:function(){var n=0,b=0;orte.forEach(function(o){if(o.posten){n++;if(o.EF)b++}});return{posten:n,listen:LIP.length,orteMitListe:PL.size,anfragen:gefragtP.size,ms:PST.ms,maxMs:PST.maxMs}},aufnehmen:aufnehmen,stuecke:stuecke,bedarf:bedarf,flachen:flachen,bei:bei,frei:frei,fuerBild:fuerBild,imOrt:imOrt,hinaus:hinaus,
   // N7a2b1: echte Böden einschalten (sb = stadtbild.js, kl = karteilader.js neu(…)); wartende() → Kartenstücke der Orte, die auf Kartei-Bilder gewartet haben

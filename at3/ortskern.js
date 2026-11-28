@@ -27,6 +27,9 @@ var WA=self.AT3WACHSTUM, N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, GPL=new Map(
 function gPlatz(k){var v=GPL.get(k);if(v!=null)return v;var L=postenVon(k),F=AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,O):null;
  v=WA.platz(AP,O.groesse(seed,A,k),L.map(function(q){return q.p}),OB.punkt(G,seed,A,k),F);GPL.set(k,v);return v}
 function zstand(k,ep){if(!N7C2||!(ep>0))return null;var o=WA.ort(O,seed,A,k,gPlatz(k)),s=WA.stand(seed,o,ep);if(s.g===o.g0&&s.einw===o.einw0)return null;s.sig=s.g+'.'+s.einw;s.gPlatz=o.gPlatz;return s}
+// N7c3 (Thomas 28.11.2026): erster Spieltag des Stands, wenn er sich zu Beginn der Epoche ep geändert hat (Baustelle im Bildkern, ortsbaustelle.js), sonst null
+var N7C3=N7C2&&!/[?&]n7c3=0/.test(Q);
+function bauSeit(k,ep){if(!N7C3||!(ep>0))return null;var o=WA.ort(O,seed,A,k,gPlatz(k)),s=WA.stand(seed,o,ep),v=WA.stand(seed,o,ep-1);return v.g!==s.g||v.einw!==s.einw?ep*WA.EPOCHE:null}
 function gMax(k,ep){var g=O.groesse(seed,A,k),z=zstand(k,ep);return z&&z.g>g?z.g:g}   // Suchradius: größere von Grund- und Zeitgröße
 function json(f){return fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
 function daten(){if(laden)return laden;
@@ -61,7 +64,8 @@ function planRoh(k,ep){var zs=zstand(k,ep),pk=zs?k+'|'+zs.sig:k,p=PLAN.get(pk);i
  for(var mz=0;mz<2&&r.P.weltwasser&&w.opt.welt.wasser>0&&r.P.W+2*OB.MASKE_R>w.opt.welt.N;mz++){w.opt.welt=maske(k,w,r.P.W+2*OB.MASKE_R+32);r=OB.planen(SB,w.opt);MST.neu=(MST.neu|0)+1}p={w:w,r:r,L:OB.lage(G,seed,A,k,r.P)};p.h0=hoehe(p.L.punkt[0],p.L.punkt[1]);p.H=hangR(p.L.x0,p.L.y0,r.P.W,p.h0,RAMPE);anschluss(p,k,w);   // N7a7: Hangbreite vor dem Anschluss
  p.zs=zs;PLAN.set(pk,p);while(PLAN.size>PLM)PLAN.delete(PLAN.keys().next().value);return p}
 function planen(k,ep){var t=performance.now(),q=planRoh(k,ep),w=q.w,r=q.r,L=q.L;
- var m={k:k,g:w.roh.g,sig:q.zs?q.zs.sig:null,einw:w.bilanz.einwohner,gPlatz:N7C2?gPlatz(k):null,ep:ep|0,name:w.name,P:r.P,lage:L,h0:q.h0,R:q.H.R,RS:q.H.RS,FS:q.H.FS,ersatz:r.ersatz||null,ausweich:r.ausweich||0,an:q.an||null,ms:performance.now()-t};if(N7A3C1)m.mini=miniAus(q);return m}
+ var m={k:k,g:w.roh.g,sig:q.zs?q.zs.sig:null,einw:w.bilanz.einwohner,gPlatz:N7C2?gPlatz(k):null,ep:ep|0,name:w.name,P:r.P,lage:L,h0:q.h0,R:q.H.R,RS:q.H.RS,FS:q.H.FS,ersatz:r.ersatz||null,ausweich:r.ausweich||0,an:q.an||null,bau:bauSeit(k,ep),ms:performance.now()-t};   // N7c3: bau
+ if(N7A3C1)m.mini=miniAus(q);return m}
 // N7a3c1 (Thomas 25.11.2026): Mini-Plan der Fernstufen (ortsbild.js mini, W² Byte) aus dem Plan; jede Planantwort bringt ihn mit, ferne Orte fragen mit „mini“
 // (Warteschlange hinter Sperre, Posten und Plan; gemerkter Plan PLAN, sonst planen). Notausschalter ?n7a3c1=0.
 var N7A3C1=!/[?&]n7a3c1=0/.test(Q);

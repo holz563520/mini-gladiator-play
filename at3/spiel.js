@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='172d48d4', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7da59d9a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -94,7 +94,7 @@ function stimmeUmschalten(){
 var KARTE=null, KERN=null, kernAbdruck=null, uhrSek=-1, uhrTempo=-1, uhrLage='';
 function zeitText(sek){var h=Math.floor(sek/3600),m=Math.floor(sek/60)%60,s=sek%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 function uhrKnoepfe(){return document.querySelectorAll('#uhr [data-tempo]')}
-function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(KARTE&&KARTE.spieltag)KARTE.spieltag(Math.floor(Z.tick/12000));   // N7c2: Spieltag an die Karte (Ortsgrößen zur Spielzeit)
+function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(KARTE&&KARTE.spieltag)KARTE.spieltag(Z.tick/12000);   // N7c2: Spieltag an die Karte (Ortsgrößen zur Spielzeit); N7c3: mit Bruchteil, die Karte rundet auf Achtel
  if(sek!==uhrSek){uhrSek=sek;$('uhrZeit').textContent=t('uhr.zeit',{t:zeitText(sek)})}
  if(Z.tempo!==uhrTempo){uhrTempo=Z.tempo;[].forEach.call(uhrKnoepfe(),function(k){k.setAttribute('aria-pressed',+k.dataset.tempo===Z.tempo?'true':'false')})}
  var lage=Z.tempo===0?'uhr.pausiert':Z.ueber?'uhr.ueberlast':'';if(lage!==uhrLage){uhrLage=lage;$('uhrInfo').textContent=lage?t(lage):''}}
