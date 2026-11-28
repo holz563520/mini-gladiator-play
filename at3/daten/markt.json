@@ -1,0 +1,16 @@
+{
+ "format": 1,
+ "hinweis": "N15a Markt und Preis je Ort (AT3_NEUAUSRICHTUNG 9a.1). Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben.",
+ "sollTage": 10,
+ "kapTage": 30,
+ "elast": 0.6,
+ "pMin": 0.25,
+ "pMax": 4,
+ "daempf": 0.2,
+ "maxSchritt": 0.08,
+ "verderbJeHaltbar": 0.25,
+ "kopfGrund": 0.02,
+ "kopfZusatz": 0.01,
+ "billig": 0.8,
+ "teuer": 1.25
+}

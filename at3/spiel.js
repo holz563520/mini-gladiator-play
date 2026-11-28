@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='339d09dd', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='04e0fd16', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -154,7 +154,20 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
   ORT_HTML='<br><b>'+esc(O.zeile(b,t))+'</b>'+(PO?'<br>'+esc(AP.kurzListe(PO,t)):'');infoZeigen();
   // N6b4b2: Ortsbilanz der Landwirtschaft (Bedarf, Ernte, Zukauf, Überschuss je Ware; landwirtschaft.js, 10–30 µs je Ort; Notausschalter ?flur=0)
   if(!/[?&]flur=0/.test(location.search))landwLaden().then(function(LD){if(tip!==ORT_LETZT)return;var o=window.AT3LANDW.ausBilanz(LD,b);
-   window.AT3SPIEL.ort.flur={felder:o.felder,stufe:o.stufe.id,fehl:o.fehl,ueber:o.ueber,waren:o.zeilen.length};ORT_HTML+=flurHtml(o,LD);infoZeigen()},function(){})},function(){})}
+   window.AT3SPIEL.ort.flur={felder:o.felder,stufe:o.stufe.id,fehl:o.fehl,ueber:o.ueber,waren:o.zeilen.length};ORT_HTML+=flurHtml(o,LD);infoZeigen()},function(){});
+  // N15a: Markt des Orts vom Marktkern (Preis je Warengruppe, Vorrat, Angebot, Bedarf; Notausschalter ?n15a=0)
+  if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
+   ORT_HTML+=marktHtml(m);infoZeigen()},function(){})},function(){})}
+// N15a: aufklappbare Markttabelle. Kopf: teuerste und billigste Gruppe; je Gruppe Preis (Ampel), Vorrat, Angebot, Bedarf, Fehlmenge je Spieltag; darunter Einzelwaren
+function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1)});if(!G.length)return '';
+ var teuer=G.filter(function(x){return x.ampel==='dear'}).length,billig=G.filter(function(x){return x.ampel==='cheap'}).length,
+  kopf=t('markt.zeile',{tag:m.tag,teuer:G[0].name,billig:G[G.length-1].name,nt:teuer,nb:billig}),
+  h='<details class="flur markt"><summary>'+esc(kopf)+'</summary><table><tr><th>'+esc(t('markt.gruppe'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.vorrat'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th><th>'+esc(t('markt.fehl'))+'</th></tr>';
+ G.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td class="'+(x.ampel==='dear'?'schlecht':x.ampel==='cheap'?'gut':'')+'">'+flurZahl(x.preis)+' <span class="leise">'+esc(t('markt.ampel.'+x.ampel))+'</span></td><td>'+flurZahl(x.v)+'</td><td>'+(x.an>1e-9?flurZahl(x.an):'–')+'</td><td>'+(x.be>1e-9?flurZahl(x.be):'–')+'</td><td>'+(x.fehl>1e-9?'<b>'+flurZahl(x.fehl)+'</b>':'–')+'</td></tr>'});
+ h+='</table>';
+ if(m.waren&&m.waren.length){h+='<table><tr><th>'+esc(t('flur.ware'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th></tr>';
+  m.waren.forEach(function(w){h+='<tr><td>'+esc(w.name)+'</td><td>'+flurZahl(w.preis)+'</td><td>'+(w.an>1e-9?flurZahl(w.an):'–')+'</td><td>'+(w.be>1e-9?flurZahl(w.be):'–')+'</td></tr>'});h+='</table>'}
+ return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'}
 // N6b4b2: Landwirtschaft nur beim Antippen eines Orts laden (Skript und vier Datendateien, einmal je Sitzung)
 var LWL=null;
 function landwLaden(){return LWL||(LWL=new Promise(function(ok,no){if(window.AT3LANDW)return ok();var s=document.createElement('script');s.src='landwirtschaft.js?v='+V;s.onload=ok;s.onerror=function(){LWL=null;no(new Error('landwirtschaft.js'))};document.head.appendChild(s)})
