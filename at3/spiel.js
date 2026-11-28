@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a12af7a3', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7f97cc0f', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -143,19 +143,28 @@ function hrLaden(){return HRL||(HRL=Promise.all([['herrschaften.js','AT3HERRSCHA
 // N7b2 (27.11.2026): einfache Stadtkarte beim Antippen eines Orts (Fernstufen, Globus, Ortsfläche in der Kartenansicht): Name, Größe mit Einwohnern, Vorsteher
 // und Herr (Herrscher der Herrschaft, zu der der Ort gehört; herrscher.js aus Seed und Nummer). Rechnung beim Antippen im Hauptkern, wenige Mikrosekunden.
 var STADT_LETZT=null;
-function stadtKarte(r){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
+function stadtKarte(r,haus){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
  var D=x[0],O=window.AT3ORTE,P=window.AT3HERRSCHER,b=O.bilanz(WSEED,r,D,r.einwZ),name=O.voll(b,t),gr=O.groesseName(r.g,t),e=r.kette&&r.kette[0],vor=null,herr=null;
  if(P&&!P.AUS&&e){vor=P.vorsteher(WSEED,r.k,r.art||1,e);herr=P.herrscher(WSEED,e)}
  var vw=vor?P.titelName(vor,t):'',hw=herr?P.titelName(herr,t):'',witz=t('stadt.witz.'+r.g);
  window.AT3SPIEL.stadtKarte={k:r.k,name:name,g:r.g,groesse:gr,einwohner:b.einwohner,vorsteher:vw,herr:hw};window.AT3SPIEL.angetippt='stadt:'+r.k;
  $('karte').innerHTML='<b>'+esc(name)+'</b><br>'+esc(t('stadt.zeile',{groesse:gr,leute:O.zahl(b.einwohner)}))+'<br>'+esc(vw?t('stadt.vorsteher',{wer:vw}):t('stadt.keinVorsteher'))+
   '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>'+(LEUTE_AUS||!KERN||!KERN.leute?'':'<br><button class="knopf klein" id="leuteKnopf">'+esc(t('leute.knopf'))+'</button>');
- if($('leuteKnopf'))$('leuteKnopf').onclick=function(){leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw})};
+ if($('leuteKnopf'))$('leuteKnopf').onclick=function(){leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt})};
+ if(haus&&$('leuteKnopf')){KARTE.hausMarke(haus);leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,haus:haus})}   // N9a2: Wohnhaus angetippt → seine Bewohner
  sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz)},function(){})}
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
- .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
+ .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
+ // N9a2: „Show home“: Karte zum Ort (nah), dann beim Bildkern nach Haus q fragen, bis der Stadtplan da ist; hinschauen und das Haus mit einer Raute hervorheben
+var HEIM_NR=0;
+function heimZeigen(k,w,punkt){if(!KARTE||!w||w.art!=='haus')return Promise.resolve(false);var nr=++HEIM_NR;KARTE.hausMarke(null);
+ for(var i=0;i<24;i++){var c=KARTE.kamera();if(!c.globus&&c.lod<=1)break;KARTE.zoom(-1)}if(punkt)KARTE.zeigeAuf(punkt[0],punkt[1]);
+ try{$('weltCv').scrollIntoView({block:'center'})}catch(x){}window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,sucht:true};
+ return new Promise(function(ok){var n=0;(function suche(){if(nr!==HEIM_NR)return ok(false);KARTE.frage('haus',{k:k,hid:w.id,q:w.q,n:w.n}).then(function(a){if(nr!==HEIM_NR)return ok(false);
+  if(a&&a.haus){var h=a.haus;KARTE.zeigeAuf(h.x+h.w/2,h.y+h.h/2);KARTE.hausMarke(h);window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,x:h.x,y:h.y,w:h.w,h:h.h,m:h.m,M:h.M};return ok(true)}
+  if(a&&a.da||++n>60){window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,fehlt:true};return ok(false)}setTimeout(suche,500)})})()})}
 function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
  ortLaden()
  .then(function(D){if(tip!==ORT_LETZT)return;var O=window.AT3ORTE,b=O.bilanz(WSEED,r,D,r.einwZ),AP=window.AT3POSTEN,b0=r.g0!=null&&r.g0!==r.g?O.bilanz(WSEED,Object.assign({},r,{g:r.g0}),D):b,PO=AP&&!AP.AUS&&r.umg?AP.posten(WSEED,b0,r.umg,D,r.punkt,r.fremd):null;   // N7c2: Größe und Einwohner zur Spielzeit, Posten nach der Grundgröße
@@ -226,7 +235,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
-  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
+  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
  bauAnschliessen();warenAnschliessen();

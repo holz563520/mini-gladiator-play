@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: Leute eines Orts aus dem Seed (AT3 Schritt N9a, Rangordnung „The Pecking Order“): Chef, Leiter und Vorarbeiter jedes Gebäudes fest nummeriert,
 // die Belegschaft je Gebäude erst bei Bedarf (seitenweise je 20), gleiche Nummer = gleiche Person auf jedem Gerät, gespeichert wird eine Person erst bei Kontakt.
 // Grundlage: die Gebäudeliste des Orts (stadtliste.js über ortsbild.js wahl, dieselbe Liste wie im Stadtbild), Personen wie herrscher.js (Namen je Kultur, Zug, Laster,
-// Haltung zur Arena); der Chef ist genau der Vorsteher der Stadtkarte (herrscher.vorsteher). Seit N13b: wer reist (reisegruende.js), fehlt daheim, Gäste mit frage 'gaeste'. Wohnort kommt in N9a2, Anzeige in N9b, Figur und Profil in N9c.
+// Haltung zur Arena); der Chef ist genau der Vorsteher der Stadtkarte (herrscher.vorsteher). Seit N13b: wer reist (reisegruende.js), fehlt daheim, Gäste mit frage 'gaeste'. Wohnort seit N9a2 (wohnort.js, Fragen heim und haus), Anzeige in N9b, Figur und Profil in N9c.
 // Nummern (fest für einen Ort, Grundgröße): 0 = Chef, danach je Gebäude (Reihenfolge der Gebäudeliste, Haushalte ausgenommen) Leiter und Vorarbeiter,
 // danach die Arbeiter je Gebäude in einem zusammenhängenden Block. Eine Person entsteht nur aus Seed, Ortsnummer und Nummer, nie aus einer Liste aller Leute.
 // Zahlen sind Vorschläge (Regel 11): ERWERB (Anteil der Einwohner mit Arbeit), VORARB (ein Vorarbeiter je so viele Plätze), Stand je Zweig, Vermögen und Alter je Stand.
@@ -21,6 +21,7 @@ var ALTER={arbeiter:[14,60],vorarbeiter:[22,62],kopf:[25,70]};
 var KONTAKT={angegriffen:1,bestochen:2,angeworben:4,geschichte:8};
 function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.exports?require('./herrscher.js'):null)}
 function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
+function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.exports?require('./wohnort.js'):null)}   // N9a2
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 // 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
@@ -42,7 +43,7 @@ function aufbau(o,L,G){var seed=o.seed>>>0,k=o.k|0,geb=[],i,j,sw=0;
  for(i=0;i<geb.length;i++){var g=geb[i];g.vor=Math.floor(g.plaetze/VORARB);g.arb=g.plaetze-g.vor;g.kopf=nf;fG.push(i);fR.push(1);nf++;g.f0=nf;for(j=0;j<g.vor;j++){fG.push(i);fR.push(2);nf++}}
  var n=nf,ab=new Int32Array(geb.length);for(i=0;i<geb.length;i++){geb[i].ab=n;ab[i]=n;n+=geb[i].arb}
  var sitz=-1;['royal-palace','governor','senate','forum','beggar-guild'].some(function(id){for(var q=0;q<geb.length;q++)if(geb[q].id===id){sitz=q;return true}return false});
- return{seed:seed,ps:ortSeed(seed,k),k:k,kultur:Math.max(1,Math.min(24,o.kultur|0||1)),g:L.g,einw:o.einw|0,chef:o.chef||null,geb:geb,nf:nf,n:n,fG:Int32Array.from(fG),fR:Int8Array.from(fR),ab:ab,sitz:sitz}}
+ return{seed:seed,ps:ortSeed(seed,k),k:k,kultur:Math.max(1,Math.min(24,o.kultur|0||1)),g:L.g,einw:o.einw|0,chef:o.chef||null,geb:geb,nf:nf,n:n,fG:Int32Array.from(fG),fR:Int8Array.from(fR),ab:ab,sitz:sitz,wohnen:L.wohnen||[],hausLos:(L.gebaeude.filter(function(e){return e.haupt==='households'})[0]||{}).id||null}}
 
 // Gebäude eines Arbeiters (Nummer ≥ nf): Suche in den Blockanfängen
 function gebVon(O,nr){var a=0,b=O.ab.length-1;while(a<b){var m=(a+b+1)>>1;if(O.ab[m]<=nr)a=m;else b=m-1}return a}
@@ -82,7 +83,7 @@ function ausStand(d){if(!d||d.format!==1||!Array.isArray(d.k)||d.k.length>MAX_KO
 var DATEN=null, LADEN=null, CACHE=new Map();
 function setzeDaten(D){DATEN=D;LADEN=Promise.resolve(D)}
 function bereit(){if(LADEN)return LADEN;var s=root,q=s.location&&s.location.search||'',L=[];
- [['orte.js','AT3ORTE'],['ortsnamen.js','AT3ORTSNAMEN'],['stadtliste.js','AT3_STADTLISTE'],['ortsbild.js','AT3ORTSBILD'],['herrschaften.js','AT3HERRSCHAFT'],['herrscher.js','AT3HERRSCHER']].forEach(function(d){if(!s[d[1]])L.push(d[0]+q)});
+ [['orte.js','AT3ORTE'],['ortsnamen.js','AT3ORTSNAMEN'],['stadtliste.js','AT3_STADTLISTE'],['ortsbild.js','AT3ORTSBILD'],['herrschaften.js','AT3HERRSCHAFT'],['herrscher.js','AT3HERRSCHER'],['wohnort.js','AT3WOHNORT']].forEach(function(d){if(!s[d[1]])L.push(d[0]+q)});
  if(L.length)s.importScripts.apply(s,L);
  var json=function(f){return s.fetch('daten/'+f+'.json'+q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})};
  LADEN=Promise.all(['gebaeude','rezepte','kulturen','religionen'].map(json)).then(function(r){var O=s.AT3ORTE,SL=s.AT3_STADTLISTE;
@@ -102,7 +103,8 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  return bereit().then(function(D){var t=Date.now(),w=z.wg,O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
-  var RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};return p};
+  var RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
+   if(p&&WO&&!WO.AUS&&p.k===O.k){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}return p};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
   if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);an(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){an(e.kopfP)});if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
   else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){an(a.geb.kopf);a.geb.vorarbeiter.forEach(an)}}
   else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(an)}
@@ -110,11 +112,18 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   else if(d.frage==='gaeste'){var GL=RG?RG.gaeste(z,O.k):[],s0=(d.seite|0)*SEITE;a.zahl=GL.length;a.seite=d.seite|0;a.gaeste=[];
    for(var q=s0;q<GL.length&&q<s0+SEITE;q++){var e=GL[q],HO=ortVon(w.seed>>>0,w.gen,w.ans,e.heim,D);if(!HO)continue;var hp=person(HO,RG.person(HO,e.gi,e.los),M);
     hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;a.gaeste.push(hp)}}
+  else if(d.frage==='heim'){a.nr=d.nr|0;a.wohn=WO&&!WO.AUS?WO.heim(O,P,d.nr|0):null}
+  // N9a2: Bewohner eines Wohnhauses hid. Aus dem Plan (hid, m, M: Planhaus m von M) oder aus der Liste (id, q); seitenweise je SEITE
+  else if(d.frage==='haus'){if(!WO||WO.AUS){a.fehler='aus';return a}var ar=WO.arten(O,P),art=ar.filter(function(x){return x.haus===d.hid})[0];
+   if(!art){a.haus={id:d.hid,leer:true,qs:[],zahl:0,leute:[]};a.ms=Date.now()-t;return a}
+   var qs=d.M!=null?WO.listeVonPlan(d.m|0,d.M|0,art.n):[d.q|0].filter(function(q){return q>=0&&q<art.n}),nrs=[];qs.forEach(function(q){var b=WO.bewohner(O,P,d.hid,q);if(b)nrs=nrs.concat(b.nr)});
+   var s1=Math.max(0,d.seite|0),L1=[];for(var q1=s1*SEITE;q1<nrs.length&&q1<s1*SEITE+SEITE;q1++)L1.push(an(person(O,nrs[q1],M)));
+   a.haus={id:d.hid,qs:qs,n:art.n,je:art.je,stand:art.stand,zahl:nrs.length,seite:s1,seiten:Math.max(1,Math.ceil(nrs.length/SEITE)),leute:L1}}
   else a.fehler='unbekannte Frage';
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 
 var P={AUS:AUS,ERWERB:ERWERB,VORARB:VORARB,SEITE:SEITE,MERK:MERK,GOLD:GOLD,ALTER:ALTER,STAND_ZWEIG:STAND_ZWEIG,KONTAKT:KONTAKT,
  ortSeed:ortSeed,aufbau:aufbau,person:person,name:name,gebaeude:gebaeude,seite:seite,ueberblick:ueberblick,
- merke:merke,hole:hole,stand:stand,ausStand:ausStand,setzeDaten:setzeDaten,bereit:bereit,ortVon:ortVon,anfrage:anfrage,_cache:CACHE};
+ standVon:standVon,merke:merke,hole:hole,stand:stand,ausStand:ausStand,setzeDaten:setzeDaten,bereit:bereit,ortVon:ortVon,anfrage:anfrage,_cache:CACHE};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3LEUTE=P;
 })(typeof self!=='undefined'?self:this);

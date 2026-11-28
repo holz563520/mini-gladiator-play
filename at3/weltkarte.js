@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='a12af7a3', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='7f97cc0f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -60,7 +60,7 @@ function starten(o){
  function ab(a,b){var d=Math.abs(a-b);return d>SX-d?SX-d:d}                     // Abstand zweier Stückspalten über die Naht
  function modu(a,m){a%=m;return a<0?a+m:a}
  var gsch=null, gsKey='', gsSeit=0, gsWeg='';   // N7h3: scharfer Globus {c,w,h,s,R,key,t}, Ansicht seit, geschickter Wunsch
- var glob=null, gimg=null, gimgKey='', globOffen=false, wahl=null, marke=null;   // G4d: Globus {g Stufe, lon, lat} (null = Karte), letztes Bild
+ var glob=null, gimg=null, gimgKey='', globOffen=false, wahl=null, marke=null, hmarke=null;   // N9a2: hmarke = hervorgehobenes Wohnhaus {x, y, w, h}   // G4d: Globus {g Stufe, lon, lat} (null = Karte), letztes Bild
  var cam={x:WX/2,y:WY/2,z:0,lod:0,nah:false}, hatKam=false, zFest=false, gen=-1, seed=0, blickK=-1;
  var BAUM=new Map(), TR=new Map(), altB=new Set(), fest=new Set(), OFFEN=[], offenS='', hoverR=0, WZ=null, wzRahmen=null, BV=0, stV=new Map();   // G5b
  var okern=null, fragen={}, frageNr=0, NV=0, bekannt=new Map(), bilder=new Map(), offen=new Map(), fehlt=new Map(), bytes=0, bildNr=0, geplant=false, zoomZeit=0, feldNr=0, feldOk={};
@@ -217,6 +217,7 @@ var t0=performance.now();
   if(N7A3C2&&!(lod>=STUFEN&&lod<=NAMEN_BIS&&!glob))M.namen=0;
   if(N7A3C2&&lod>=STUFEN&&lod<=NAMEN_BIS&&!glob){var tn=performance.now();namenMalen(CX,CY,Z,W,H,lod,ruht);M.namenMs=performance.now()-tn;if(M.namenMs>(M.maxNamenMs||0))M.maxNamenMs=M.namenMs}      // N7a3c2: Ortsnamen
   if(marke){var mx=marke.x+Math.round((cam.x-marke.x)/WX)*WX,mh=lod<STUFEN?hoeheBei(marke.x,marke.y):0;kreuz(((mx-marke.y)*32-CX)/Z+W/2,((mx+marke.y)*16-(mh==null?cam.z:mh)*8-CY)/Z+H/2)}
+  if(hmarke&&lod<STUFEN)hausRahmen(CX,CY,Z,W,H);   // N9a2: „Show home“
   M.sichtbar=LISTE.length;M.ersatz=ersatz;M.veraltet=veraltet;M.offen=OFFEN.slice();M.rand=randN;M.bilder=bilder.size;M.bytes=bytes;if(bytes>M.maxBytes)M.maxBytes=bytes;M.fertig=gen>=0&&hatKam&&LISTE.length>0&&!ersatz&&!veraltet&&!weiter;
   var ms=performance.now()-t0;M.zeichnen++;M.zeichenMs+=ms;if(ms>M.maxZeichenMs)M.maxZeichenMs=ms;
   if(weiter)plan()}
@@ -238,6 +239,10 @@ var t0=performance.now();
   if(wahl&&wahl.bereit&&key===gimgKey){var bb=wahl.bereit;wahl.bereit=null;bb()}
   M.globus=glob.g;M.sichtbar=1;M.ersatz=key===gimgKey?0:1;M.fertig=gen>=0&&key===gimgKey;
   var ms=performance.now()-t0;M.zeichnen++;M.zeichenMs+=ms;if(ms>M.maxZeichenMs)M.maxZeichenMs=ms}
+ // N9a2: Raute um ein Wohnhaus (Grundfläche w × h Felder ab x, y), dunkler Rand und helle Linie wie das Kreuz
+ function hausRahmen(CX,CY,Z,W,H){var m=hmarke,ox=m.x+Math.round((cam.x-m.x)/WX)*WX,hh=hoeheBei(umX(Math.floor(m.x+m.w/2)),Math.floor(m.y+m.h/2));if(hh==null)hh=cam.z;
+  var P=[[ox,m.y],[ox+m.w,m.y],[ox+m.w,m.y+m.h],[ox,m.y+m.h]].map(function(q){return[((q[0]-q[1])*32-CX)/Z+W/2,((q[0]+q[1])*16-hh*8-CY)/Z+H/2]});
+  [['#2a0604',5],['#f4c8a0',2]].forEach(function(f){g.strokeStyle=f[0];g.lineWidth=f[1];g.beginPath();g.moveTo(P[0][0],P[0][1]);for(var i=1;i<4;i++)g.lineTo(P[i][0],P[i][1]);g.closePath();g.stroke()})}
  function kreuz(x,y){x=Math.round(x);y=Math.round(y);g.fillStyle='#2a0604';g.fillRect(x-6,y-2,13,5);g.fillRect(x-2,y-6,5,13);g.fillStyle='#f4c8a0';g.fillRect(x-5,y-1,11,3);g.fillRect(x-1,y-5,3,11)}
  function hoeheBei(x,y){var p=bekannt.get((x>>6)*8192+(y>>6));if(!p)return null;var i=Math.min(8,Math.round((x&63)/8)),j=Math.min(8,Math.round((y&63)/8));return p.hg[j*9+i]}
  // Bildschirmpunkt → Feld der Welt ohne Bildkern (Globus: Kugel umkehren; Karte: flach auf Kamerahöhe). null außerhalb der Kugel.
@@ -728,6 +733,7 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
   wahlStart:function(beiTipp,beiBereit){wahl={beiTipp:beiTipp,bereit:beiBereit||null};marke=null;hatKam=true;glob={g:99,lon:Math.PI,lat:.3};plan();melden()},
   wahlEnde:function(){wahl=null;marke=null;plan()},
   marke:function(x,y){marke=x==null?null:{x:x+.5,y:y+.5};plan()},
+  hausMarke:function(h){hmarke=h&&h.w>0?{x:h.x,y:h.y,w:h.w,h:h.h}:null;plan()},hausMarkeIst:function(){return hmarke},   // N9a2
   zeigeAuf:function(x,y){if(glob){glob.lon=modu(x/WX*ZP,ZP);glob.lat=Math.max(-1.35,Math.min(1.35,(.5-y/WY)*Math.PI))}else{cam.x=umX(x);cam.y=halteY(y);zFest=false;blick()}plan()}}}
 
 // N7c2 (Thomas 28.11.2026): Spieltag an den Bildkern (nur beim Wechsel; der zählt die Epochen). Notausschalter ?n7c2=0: nichts gemeldet.

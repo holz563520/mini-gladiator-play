@@ -123,6 +123,8 @@ var N7B2=!/[?&]n7b2=0/.test(self.location.search);
 var N7B3=!/[?&]n7b3=0/.test(self.location.search),FPL=null;   // N7b3: Stadt als Kulisse in First Person; FPL = Lage des letzten Ausschnitts (Pläne, die später kommen, holen ihn neu)
 function onLaden(){if(!ON){try{importScripts('ortsnamen.js'+self.location.search);ON=self.AT3ORTSNAMEN}catch(x){ON=null}}return ON}
 function orLaden(){if(!OR&&OR!==false){try{importScripts('orte.js'+self.location.search);OR=self.AT3ORTE.AUS?false:self.AT3ORTE}catch(x){OR=false}}return OR||null}
+// N9a2: Wohnhäuser im Stadtplan (wohnort.js, erst beim ersten Antippen in einem Ort geladen; Notausschalter ?n9a2=0)
+var WO;function woL(){if(WO===undefined){try{importScripts('wohnort.js'+self.location.search);WO=self.AT3WOHNORT&&!self.AT3WOHNORT.AUS?self.AT3WOHNORT:null}catch(x){WO=null}}return WO}
 function stadtInfo(k){if(!orLaden()||!A||!A.orte||k==null||k<0||k>=A.orte.length)return null;onLaden();var c=A.orte[k],z=c&0xffffff,r=OR.roh(seed,A,k,ON),pp=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),u=A.hs&&A.hs.ort?A.hs.ort[k]:0;
  r.k=k;r.art=A.ort?A.ort[z]&15:0;r.punkt=[pp[0],pp[1]];r.kette=u&&HR?HR.info(A.hs,A.vk,A.orte,u-1,seed,ON):null;
  if(AP==null){try{importScripts('aussenposten.js'+self.location.search);AP=self.AT3POSTEN.AUS?false:self.AT3POSTEN}catch(x){AP=false}}
@@ -308,6 +310,7 @@ function dunkelste(p){var b=0,bl=1e9;for(var i=0;i<p.length;i++){var c=p[i],l=(c
 function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.fehlt=true;self.postMessage(m);return}var t=performance.now();
  if(d.frage==='fp'){fp(d,m,t);return}
  if(d.frage==='namen'){namen(d,m,t);return}
+ if(d.frage==='haus'){var oh=OFL&&woL()?OFL.orte.get(d.k|0):null;m.da=!!(oh&&oh.P);m.haus=oh?WO.hausWo(oh,d.hid,d.q|0,d.n|0,BB.WX):null;self.postMessage(m);return}   // N9a2: wo liegt Haus q (Show home)
  if(d.frage==='stadt'){m.ort=stadtSuche(d);m.us=(performance.now()-t)*1000;self.postMessage(m);return}      // N7b2: Ort unter dem Finger (Fernstufen, Globus)      // N7a3c2: Ortsnamen im Ausschnitt
  if(d.frage==='globus'){texAn();var gl=FB.globus(TEX,TEXD,d.W,d.H,d.R,d.lon,d.lat,d.s,F.pal[F.dunkel],globusOrte(),F,d.fein?gtFein(8):null);   // N7h3: gemerkte feine Kacheln auch beim Drehen
  m.w=gl.w;m.h=gl.h;m.buf=gl.px;tr.push(gl.px.buffer)}
@@ -383,7 +386,7 @@ self.onmessage=function(e){var d=e.data;
   if(BAU.size&&BBILD&&A){var bt=BAUB.treffer(holeBau,hole,BB.sicht,d.px,d.py,BBILD,d.offen&&d.offen.length?new Set(d.offen):null,fd&&fd.xu,fd&&fd.y);   // G5b: Bauteil vor oder hinter der Natur?
    if(bt&&(!ob||bt.tief>=(ob.x+ob.y)*4+1))ob=bt;var bf=fd&&fd.x!=null?BAUB.feld(holeBau,fd.x,fd.y):null;if(bf){fd.bau=bf}else if(bt&&bt.raum&&fd)fd.bau=BAUB.feld(holeBau,bt.x,bt.y)||{raum:bt.raum,art:0,zustand:bt.zustand}}
   if(BAU.size&&fd&&fd.x!=null&&!fd.bau){var ga=holeBau(fd.x>>6,fd.y>>6),gv=ga&&ga.length>32768?ga[32768+(((fd.y&63)<<6)|(fd.x&63))]:0;if(gv)fd.bweg=[gv&7,(gv>>4)&3]}   // G6a: gebauter Weg
-  if(N7B2&&fd&&fd.x!=null&&!fd.bau&&OFL&&OFL.ortBei){var sk=OFL.ortBei(fd.x,fd.y);if(sk!=null)fd.stadt=stadtInfo(sk)}   // N7b2: Feld in einem Ort → Stadtkarte
+  if(N7B2&&fd&&fd.x!=null&&!fd.bau&&OFL&&OFL.ortBei){var sk=OFL.ortBei(fd.x,fd.y);if(sk!=null){fd.stadt=stadtInfo(sk);var oh=fd.stadt&&woL()?OFL.orte.get(sk):null,hb=oh?WO.hausBei(oh,fd.x,fd.y,BB.WX):null;if(hb)fd.haus=hb}}   // N9a2: Wohnhaus unter dem Finger   // N7b2: Feld in einem Ort → Stadtkarte
   if(N7E1&&fd&&fd.x!=null&&!fd.bau){rastAn();if(RP){var rt=RP.treffer(d.px,d.py,fd.xu,fd.y);if(rt&&(!ob||ob.tief==null&&rt.tief>=ob.x+ob.y))ob=rt}}   // N7e1: Rastplatz vor der Natur?
   if(fd&&ob)fd.obj=ob;else if(ob)fd={obj:ob};
   self.postMessage({art:'feld',id:d.id,feld:fd})}
