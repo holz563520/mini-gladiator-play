@@ -52,6 +52,9 @@ function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
 var WAR_ARTEN={wirtschaft:1,lieferung:1,personRolle:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaBehandle:1};      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
+// N11a1 Geländemodus: gelaendemodus.js (nur Weltkern), erst mit dem ersten Befehl gelAendern. Ohne ihn bleibt z.gel leer und der Fingerabdruck wie bisher.
+function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}
+var GEL_ARTEN={gelAendern:1};
 var BAU_ARTEN={bauBoden:1,bauEntfernen:1,bauWand:1,bauTuer:1,bauDach:1,bauHuelle:1,bauPause:1,bauAbbruch:1,bauWaende:1,bauTuerWechsel:1,bauWeg:1};   // G6a: bauWeg
 
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -73,6 +76,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.gla=null;                          // Gladiatoren und Sklavenmarkt (G9c1), entstehen erst mit dem Befehl gladiatoren
  z.ket=null;                          // Erste Ketten (G8), entstehen erst mit dem Befehl ketten
  z.leu=null;                          // N9a: Stadtleute mit Kontakt (stadtleute.js), entstehen erst mit dem ersten Kontakt
+ z.gel=null;                          // Geländemodus (N11a1), entsteht erst mit dem ersten Befehl gelAendern
  z.offen=[];z.warte=[];return z}
 
 // ── Zufall: getrennte Ströme, Stand liegt im Zustand ──
@@ -86,7 +90,7 @@ var ARTEN={
  neu:function(w){return typeof w==='number'&&w>=0&&w<=4294967295&&w===Math.floor(w)}
 };
 function befehl(z,b){
- var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art]));
+ var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(GEL_ARTEN[b.art]&&GELM()&&GELM().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art]));
  if(!pruef)return'unbekannter Befehl';
  if(!pruef(b.wert))return'ungültiger Wert';
  if(!(b.nr===(b.nr|0)&&b.nr>=0))return'keine Laufnummer';
@@ -100,8 +104,9 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art])BAU().befehl(z,b.art,b.wert,b.nr);
+  else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(WEG_ARTEN[b.art])WEG().befehl(z,b.art,b.wert,b.nr);
   else if(WAR_ARTEN[b.art])WAR().befehl(z,b.art,b.wert);
   else RW().befehl(z,b.art,b.wert);
@@ -150,6 +155,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.rw)RW().abdruck(z.rw,f);
  if(z.wg)WS().abdruck(z.wg,f);
  if(z.bau)BAU().abdruck(z.bau,f);
+ if(z.gel)GELM().abdruck(z.gel,f);
  if(z.weg)WEG().abdruck(z.weg,f);
  if(z.kar)KAR().abdruck(z.kar,f);
  if(z.war)WAR().abdruck(z.war,f);
@@ -170,7 +176,7 @@ function stand(z){var off=[],ganz=!z.rw,i;
  return{format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
-  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null}}
+  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null}}
 // Prüft streng (fremde oder kaputte Stände werden abgelehnt, nicht halb geladen). Gibt {z, auftraege} oder {fehler} zurück.
 function ausStand(d,version){
  function ganzZ(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -180,12 +186,13 @@ function ausStand(d,version){
  if(!U32(d.seed)||!ganzZ(d.tick,0,MAXT)||!ARTEN.tempo(d.tempo)||!ARTEN.last(d.last)||!ganzZ(d.auftragNr,0,MAXT)||!ganzZ(d.angewandt,0,MAXT))return{fehler:'Kopfwerte'};
  if(!liste(d.zufall,STROEME.length,function(v){return U32(v)&&v>0})||!liste(d.fern,FERN,I32)||!liste(d.e,d.last*5,I32))return{fehler:'Zahlenfelder'};
  if(!liste(d.offen,-1,function(o){return Array.isArray(o)&&o.length===5&&ganzZ(o[0],0,d.auftragNr-1)&&ganzZ(o[1],0,FERN-1)&&ganzZ(o[2],0,MAXT)&&I32(o[3])&&ganzZ(o[4],0,MAXT)})||d.offen.length>MAX_SCHLANGE)return{fehler:'offene Aufträge'};
- if(!liste(d.warte,-1,function(b){return Array.isArray(b)&&b.length===4&&((ARTEN[b[2]]&&ARTEN[b[2]](b[3]))||(BAU_ARTEN[b[2]]&&BAU()&&BAU().ARTEN[b[2]](b[3]))||(WEG_ARTEN[b[2]]&&WEG()&&WEG().ARTEN[b[2]](b[3]))||(WAR_ARTEN[b[2]]&&WAR()&&WAR().ARTEN[b[2]](b[3])))&&ganzZ(b[0],0,MAXT)&&ganzZ(b[1],0,MAXT)})||d.warte.length>MAX_WARTE)return{fehler:'wartende Befehle'};
+ if(!liste(d.warte,-1,function(b){return Array.isArray(b)&&b.length===4&&((ARTEN[b[2]]&&ARTEN[b[2]](b[3]))||(BAU_ARTEN[b[2]]&&BAU()&&BAU().ARTEN[b[2]](b[3]))||(GEL_ARTEN[b[2]]&&GELM()&&GELM().ARTEN[b[2]](b[3]))||(WEG_ARTEN[b[2]]&&WEG()&&WEG().ARTEN[b[2]](b[3]))||(WAR_ARTEN[b[2]]&&WAR()&&WAR().ARTEN[b[2]](b[3])))&&ganzZ(b[0],0,MAXT)&&ganzZ(b[1],0,MAXT)})||d.warte.length>MAX_WARTE)return{fehler:'wartende Befehle'};
  var z=neu(d.seed,version);
  z.tick=d.tick;z.tempo=d.tempo;z.last=d.last;z.auftragNr=d.auftragNr;z.angewandt=d.angewandt;
  z.zufall=Uint32Array.from(d.zufall);z.fern=Int32Array.from(d.fern);z.e=Int32Array.from(d.e);
  z.warte=d.warte.map(function(b){return{nr:b[0],tick:b[1],art:b[2],wert:b[3]}});
  if(d.bau){z.bau=BAU()&&BAU().ausStand(d.bau);if(!z.bau)return{fehler:'Bau'}}
+ if(d.gel){z.gel=GELM()&&GELM().ausStand(d.gel);if(!z.gel)return{fehler:'Gelände'}}   // N11a1: vor der Welt, weltstrom.js wendet es auf die Stücke an
  if(d.war){z.war=WAR()&&WAR().ausStand(d.war);if(!z.war)return{fehler:'Waren'}}
  if(d.ket){z.ket=d.war&&KET()?KET().ausStand(d.ket):null;if(!z.ket)return{fehler:'Ketten'}}
  if(d.gla){z.gla=d.war&&GLA()?GLA().ausStand(d.gla):null;if(!z.gla)return{fehler:'Gladiatoren'}}
@@ -208,7 +215,7 @@ function verteiler(max){max=max||MAX_SCHLANGE;var schlange=[],fertig={},version=
   verwerfen:function(neueVersion){version=neueVersion;schlange=[];fertig={};nFertig=0},
   version:function(){return version},laenge:function(){return schlange.length},fertige:function(){return nFertig},max:max}}
 
-var K={WAR_ARTEN:WAR_ARTEN,BAU_ARTEN:BAU_ARTEN,WEG_ARTEN:WEG_ARTEN,RW_ARTEN:RW_ARTEN,WS_ARTEN:WS_ARTEN,WG_AUFTRAG:WG_AUFTRAG,TICKS:TICKS,STROEME:STROEME,MAX_LAST:MAX_LAST,MAX_WARTE:MAX_WARTE,FELD:FELD,RAND:RAND,FERN:FERN,JE_TICK:JE_TICK,FRIST:FRIST,MAX_SCHLANGE:MAX_SCHLANGE,
+var K={WAR_ARTEN:WAR_ARTEN,BAU_ARTEN:BAU_ARTEN,GEL_ARTEN:GEL_ARTEN,WEG_ARTEN:WEG_ARTEN,RW_ARTEN:RW_ARTEN,WS_ARTEN:WS_ARTEN,WG_AUFTRAG:WG_AUFTRAG,TICKS:TICKS,STROEME:STROEME,MAX_LAST:MAX_LAST,MAX_WARTE:MAX_WARTE,FELD:FELD,RAND:RAND,FERN:FERN,JE_TICK:JE_TICK,FRIST:FRIST,MAX_SCHLANGE:MAX_SCHLANGE,
  neu:neu,zufall:zufall,zufallBis:zufallBis,befehl:befehl,anwenden:anwenden,faellig:faellig,auftragRechnen:auftragRechnen,schritt:schritt,abdruck:abdruck,
  verteiler:verteiler,stand:stand,ausStand:ausStand,STAND:STAND};
 if(typeof module!=='undefined'&&module.exports)module.exports=K;else root.AT3KERN=K;

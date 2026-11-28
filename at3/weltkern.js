@@ -83,6 +83,13 @@ function bauSenden(){var b=z.bau;if(b!==bauVon){bauVon=b;if(bauGesendet){self.po
  if(!b){bauLetzt=-1;return}if(!b.meld.length&&b.zaehler===bauLetzt&&!b.neu.size)return;bauLetzt=b.zaehler;
  var L=self.AT3BAU.geaendert(b),st=[],tr=[];for(var i=0;i<L.length;i++){var a=self.AT3BAU.stueck(b,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}bauGesendet=true;
  self.postMessage({art:'bau',zaehler:b.zaehler,gold:b.gold,baustellen:b.auf.length,meld:b.meld.splice(0),stuecke:st},tr)}
+// N11a1 Geländemodus: gelaendemodus.js mit dem ersten Befehl gelAendern oder einem Spielstand mit Gelände (dazu Bau, weil Gold und gebaute Felder dort liegen).
+// An den Hauptkern geht nur bei einer Änderung eine Nachricht mit den Ergebnissen und den geänderten Kartenstücken (je ein Puffer); nach neuer Welt einmal „leer“.
+var gelGesendet=false, gelVon=null;
+function gelLaden(){bauLaden();if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.location.search)}
+function gelSenden(){var g=z.gel;if(g!==gelVon){gelVon=g;if(gelGesendet){gelGesendet=false;self.postMessage({art:'gel',leer:true,zaehler:0,meld:[],stuecke:[]})}}
+ if(!g||(!g.neu.size&&!g.meld.length))return;var L=self.AT3GELM.geaendert(g),st=[],tr=[];for(var i=0;i<L.length;i++){var a=self.AT3GELM.stueck(g,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}
+ gelGesendet=true;self.postMessage({art:'gel',zaehler:g.zaehler,meld:g.meld.splice(0),stuecke:st},tr)}
 function anw(){var t=performance.now();if(K.anwenden(z)){var d=performance.now()-t;if(d>setzMs)setzMs=d}}
 function rwNull(){rwLetzt=-99;rwUs={nation:0,stueck:0};rwJobs={nation:0,stueck:0};warteMs=warteMal=0;setzMs=0}
 function rwSenden(){var r=z.rw;if(!r||(z.tick-rwLetzt<5&&z.tick>=rwLetzt))return;rwLetzt=z.tick;
@@ -114,13 +121,13 @@ function senden(){if(!neuesBild||!puffer.length)return;neuesBild=false;var b=puf
 
 function takt(){if(modus==='lauf'){laufen();return}
  var jetzt=performance.now(),dt=jetzt-letzt;letzt=jetzt;
- if(!laeuft||!sichtbar||z.tempo===0){schuld=0;ueber=false;senden();wsSenden();bauSenden();wegSenden();karSenden();warSenden();glaSenden();return}       // Pause: kein Zeitgeber, weiter erst nach Befehl
+ if(!laeuft||!sichtbar||z.tempo===0){schuld=0;ueber=false;senden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();return}       // Pause: kein Zeitgeber, weiter erst nach Befehl
  schuld+=dt*z.tempo*K.TICKS/1000;
  if(schuld>MAXNACH){verloren+=Math.floor(schuld-MAXNACH);schuld=MAXNACH;ueber=true}
  var ende=jetzt+SCHEIBE;
  while(schuld>=1){if(!einTick())break;schuld-=1;if(performance.now()>ende)break}
  if(schuld<1)ueber=false;
- senden();rwSenden();wsSenden();bauSenden();wegSenden();karSenden();warSenden();glaSenden();owSenden();if(OW)OW.pruefen();
+ senden();rwSenden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();owSenden();if(OW)OW.pruefen();
  if(wartet)return;                                                              // ein Helferergebnis weckt den Takt
  if(!helfer.length&&schuld<1){var a=V.naechster(owOk);if(a)selbstRechnen(a)}        // ohne Helfer: Aufträge in freien Scheiben vorrechnen
  plane(schuld>=1?0:Math.max(1,(1-schuld)*1000/(z.tempo*K.TICKS)))}
@@ -141,6 +148,7 @@ self.onmessage=function(e){var d=e.data;
  if(d.art==='ortskern'){OKP=d.port||null;if(OW)OW.kanal(OKP);return}   // N7a4a2: Kanal zum Ortskern der Karte (null = eingebettet)
  if(d.art==='ortskernWeg'){OKP=null;if(OW)OW.kanal(null);return}
  if(d.art==='start'){ORTSPORT=!!d.ortsPort;(d.ports||[]).forEach(function(p){var h={port:p,frei:true};p.onmessage=vonHelfer(h);helfer.push(h)});
+  if(d.stand&&(d.stand.gel||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.GEL_ARTEN&&K.GEL_ARTEN[b[2]]}))))gelLaden();gelVon=undefined;gelGesendet=true;   // N11a1: beim Start einmal „leer“ an die Karte, dann die Stücke des Spielstands
   var ausS=null;if(d.stand&&(d.stand.bau||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.BAU_ARTEN[b[2]]}))))bauLaden();
   if(d.stand&&(d.stand.war||d.stand.per||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.WAR_ARTEN[b[2]]}))))warLaden();
   if(d.stand&&(d.stand.weg||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.WEG_ARTEN[b[2]]}))))wegLaden();bauLetzt=-1;
@@ -156,18 +164,19 @@ self.onmessage=function(e){var d=e.data;
   self.postMessage({art:'bereit',helfer:helfer.length});plane(0)}
  else if(d.art==='leute'){try{if(!self.AT3LEUTE)importScripts('stadtleute.js'+self.location.search);self.AT3LEUTE.anfrage(z,d).then(function(r){self.postMessage(r)})}catch(x){self.postMessage({art:'leute',id:d.id,fehler:String(x&&x.message||x)})}}      // N9a: Leute eines Orts aus dem Seed (stadtleute.js)
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
- else if(d.art==='befehl'){if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
+ else if(d.art==='befehl'){if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.GEL_ARTEN[d.befehl])gelLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
   if(f){self.postMessage({art:'abgelehnt',nr:d.nr,grund:f});return}
-  if(modus==='takt'&&(z.tempo===0||!sichtbar)){anw();version();neuesBild=true;letzt=performance.now();senden();bauSenden();warSenden();glaSenden();if(z.tempo>0&&sichtbar)plane(0)}}
+  if(modus==='takt'&&(z.tempo===0||!sichtbar)){anw();version();neuesBild=true;letzt=performance.now();senden();bauSenden();gelSenden();warSenden();glaSenden();if(z.tempo>0&&sichtbar)plane(0)}}
  else if(d.art==='puffer'){if(puffer.length<3)puffer.push(d.buf);if(neuesBild&&modus==='takt')senden()}
  else if(d.art==='sichtbar'){sichtbar=!!d.an;letzt=performance.now();schuld=0;if(sichtbar&&modus==='takt')plane(0)}
  else if(d.art==='stand'){var t1=performance.now(),st=K.stand(z);self.postMessage({art:'stand',id:d.id,stand:st,tick:z.tick,abdruck:K.abdruck(z),ms:performance.now()-t1})}   // G3: an einer Tickgrenze (Nachrichten kommen nur zwischen Ticks an)
  else if(d.art==='bauPruefen'){bauLaden();var pr=self.AT3BAU.ARTEN.bauWeg(d.wert)?self.AT3BAU.pruefenWeg(z,d.wert):self.AT3BAU.ARTEN.bauWaende(d.wert)?self.AT3BAU.pruefenWaende(z,d.wert):self.AT3BAU.ARTEN.bauBoden(d.wert)||self.AT3BAU.ARTEN.bauEntfernen(d.wert)?(d.wert.art?self.AT3BAU.pruefen(z,d.wert):{ok:true}):{ok:false,grund:'invalid'};self.postMessage({art:'bauPruefen',id:d.id,erg:pr})}   // G5b: Vorschau beim Ziehen (nichts ändert sich)
+ else if(d.art==='gelPruefen'){gelLaden();self.postMessage({art:'gelPruefen',id:d.id,erg:self.AT3GELM.pruefen(z,d.wert)})}   // N11a1: Vorschau (nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)
  else if(d.art==='wsPuffer'){if(wsPool.length<8)wsPool.push(d.buf)}
  else if(d.art==='rwStand'){var t0=performance.now(),st=z.rw?self.AT3RW.stand(z.rw):null;self.postMessage({art:'rwStand',id:d.id,stand:st,ms:performance.now()-t0,bytes:z.rw?self.AT3RW.bytes(z.rw)+z.e.byteLength:z.e.byteLength})}
- else if(d.art==='lauf'){if(d.befehle.some(function(b){return K.RW_ARTEN[b.art]}))rwLaden();if(d.befehle.some(function(b){return K.WS_ARTEN[b.art]})){wsLaden();wsNull()}if(d.befehle.some(function(b){return K.BAU_ARTEN[b.art]}))bauLaden();if(d.befehle.some(function(b){return K.WAR_ARTEN[b.art]}))warLaden();rwNull();if(timer!=null){clearTimeout(timer);timer=null}z=K.neu(d.seed>>>0,V.version()+1);version();selbst=fremd=0;wartet=false;
+ else if(d.art==='lauf'){if(d.befehle.some(function(b){return K.RW_ARTEN[b.art]}))rwLaden();if(d.befehle.some(function(b){return K.WS_ARTEN[b.art]})){wsLaden();wsNull()}if(d.befehle.some(function(b){return K.BAU_ARTEN[b.art]}))bauLaden();if(d.befehle.some(function(b){return K.GEL_ARTEN[b.art]}))gelLaden();if(d.befehle.some(function(b){return K.WAR_ARTEN[b.art]}))warLaden();rwNull();if(timer!=null){clearTimeout(timer);timer=null}z=K.neu(d.seed>>>0,V.version()+1);version();selbst=fremd=0;wartet=false;
   lauf={id:d.id,befehle:d.befehle.slice().sort(function(a,b){return a.tick-b.tick}),bis:d.bis,i:0,s:0,nr:0,t0:performance.now()};modus='lauf';laufen()}
  else if(d.art==='testAusfall'){throw new Error('Probe-Ausfall im Weltkern')}};

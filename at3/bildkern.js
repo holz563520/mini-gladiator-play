@@ -45,6 +45,15 @@ function um(cx){cx%=SX;return cx<0?cx+SX:cx}                                    
 function ab(a,b){var d=Math.abs(a-b);return d>SX-d?SX-d:d}
 function hole(cx,cy){return st.get(um(cx)*8192+cy)||null}
 function holeBau(cx,cy){return BAU.size?BAU.get(um(cx)*8192+cy)||null:null}
+// N11a1 Geländemodus: geänderte Höhen und Biome je Kartenstück vom Weltkern (über die Karte), dünn; gelaendemodus.js erst mit der ersten Änderung geladen.
+// Neu gerechnete Stücke bekommen sie vor dem Einebnen der Orte (Orte gewinnen), schon gerechnete werden an Ort und Stelle geändert.
+var GEL=new Map();
+function gelAuf(b,k){var a=GEL.size?GEL.get(k):null;if(a&&self.AT3GELM)self.AT3GELM.ausPack(a,b)}
+function beiGel(d){if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.location.search);
+ if(d.leer){GEL.forEach(function(a,k){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}});GEL.clear()}
+ (d.stuecke||[]).forEach(function(e){var k=e[0],b=st.get(k);if(!e[1]){GEL.delete(k);return}GEL.set(k,e[1]);
+  if(b){self.AT3GELM.ausPack(e[1],b);if(OFL)OFL.flachen(b,(k/8192)|0,k%8192);b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
+ weiter()}
 function bauFrei(X,Y){return BAUB.frei(holeBau,X,Y)}
 // N7a2a: Natur frei = nicht gebaut und nicht in einer Ortsfläche
 function natFrei(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
@@ -205,7 +214,7 @@ function BA(offen){return BBILD?{M:BAUB,hole:holeBau,BILD:BBILD,offen:offen&&off
 // Nächstes fehlendes Stück im Fenster rechnen, dann dem Hauptkern die Kurzauskunft schicken. Immer nur eins je Durchlauf (Bildanfragen kommen dazwischen dran).
 function arbeit(){laeuft=false;if(!A||kx<0)return;
  for(var i=0;i<ORDNUNG.length;i++){var cx=um(kx+ORDNUNG[i][0]),cy=ky+ORDNUNG[i][1];if(cy<0||cy>=SY)continue;var k=cx*8192+cy;if(st.has(k))continue;
-  var t=performance.now(),b=G.ausschnitt(A,cx,cy,lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:cx,cy:cy,daten:b});b._s=null;if(OFL)OFL.flachen(b,cx,cy);st.set(k,b);stUs+=(performance.now()-t)*1000;stN++;
+  var t=performance.now(),b=G.ausschnitt(A,cx,cy,lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:cx,cy:cy,daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,cx,cy);st.set(k,b);stUs+=(performance.now()-t)*1000;stN++;
   var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:cx,cy:cy,mm:q.mm,hg:q.hg,stUs:stUs/stN},[q.mm.buffer,q.hg.buffer]);weiter();return}}
 function weiter(){if(!laeuft){laeuft=true;setTimeout(arbeit,0)}}
 // N7h1 Weltansicht schärfer (27.11.2026): Wunschliste der scharfen Fernbilder vom Hauptkern (nur wenn der Blick ruht, Bildmitte zuerst). Immer nur ein Auftrag
@@ -298,7 +307,7 @@ function fp(d,m,t){if(!FPA){importScripts('fpausschnitt.js'+self.location.search
  var L=FPA.stuecke(BB,d.ox,d.oy),mx=L[0][0]+((L[L.length-1][0]-L[0][0]+SX)%SX>>1),my=(L[0][1]+L[L.length-1][1])>>1,neu=0;kx=um(mx);ky=my;
  st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});
  ortsBedarf();
- L.forEach(function(c){var k=um(c[0])*8192+c[1];if(st.has(k))return;var b=G.ausschnitt(A,c[0],c[1],lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:c[0],cy:c[1],daten:b});b._s=null;if(OFL)OFL.flachen(b,um(c[0]),c[1]);st.set(k,b);neu++});
+ L.forEach(function(c){var k=um(c[0])*8192+c[1];if(st.has(k))return;var b=G.ausschnitt(A,c[0],c[1],lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:c[0],cy:c[1],daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,um(c[0]),c[1]);st.set(k,b);neu++});
  var sp=new Uint8Array(NAT.ARTEN.length);(d.sperr||[]).forEach(function(id){var i=NAT.ARTEN.indexOf(id);if(i>=0)sp[i]=1});
  var w=FPA.bauen(BB,NAT,hole,seed,d.ox,d.oy,sp,F,natFrei(),BAU.size?{hole:holeBau,BODEN:BAUB.BODEN,PUNKT:BAUB.PUNKT,DACHF:dachF()}:null,anl(d.anl),kuli());m.welt=w;FPL={ox:w.ox,oy:w.oy};if(w.kulisse)w.orte=fpOrte(w);m.arten=NAT.ARTEN;m.neu=neu;m.us=(performance.now()-t)*1000;self.postMessage(m,FPA.puffer(w));weiter()}
 // N7b3: Orte im Ausschnitt als Kulisse (fpausschnitt.js kulisse), Stadtkarte fürs Antippen (Lage in Ausschnitt-Feldern, nur Orte, keine Posten)
@@ -321,6 +330,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}
  else if(d.art==='ortskernWeg'){OKP=null;if(OFL)OFL.vergessenAlle();ortsBedarf()}   // Ortskern ausgefallen: ab jetzt eingebettet   // N7a2a: eigener Hintergrundkern für die Ortspläne
  else if(d.art==='natur'){NBILD=NAT.vorbereiten(d.liste,d.grau,d.rand);if(d.bau)BBILD=BAUB.vorbereiten(d.bau,d.grau,d.rand)}   // G4b: Bilder der Naturobjekte (nur übernommene, Rest grau); G5b: Bauteile
+ else if(d.art==='gel')beiGel(d)   // N11a1
  else if(d.art==='bau'){if(d.leer)BAU.clear();(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])})
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
      var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});weiter()}}}           // G5b: Bau-Kartenstücke (dünn)

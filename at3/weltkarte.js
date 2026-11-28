@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='6b36cf6f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='172d48d4', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -521,6 +521,11 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // Dach offen (wie 2.0): nur in 1×, Raum in der Bildmitte, unter der Maus und angetippte
  function offenSetzen(){var L=[];if(!glob&&cam.lod===0&&BAUM.size&&!wahl){fest.forEach(function(r){L.push(r)});var m=raumBei(Math.floor(cam.x),Math.floor(cam.y));if(m&&L.indexOf(m)<0)L.push(m);if(hoverR&&L.indexOf(hoverR)<0)L.push(hoverR)}
   L.sort(function(a,b){return a-b});var t=L.join(',');if(t!==offenS){offenS=t;OFFEN=L}}
+ // N11a1: geänderte Geländestücke vom Weltkern (kernstart.js beiGel) an den Bildkern; nur Bilder dieser Stücke und der Nachbarn links/oben (teilen Ecken) neu
+ function beiGel(d){if(tot)return;var L=d.stuecke||[],tr=[],neuK=[];for(var i=0;i<L.length;i++){if(L[i][1])tr.push(L[i][1].buffer);neuK.push(L[i][0])}
+  if(!neuK.length&&!d.leer)return;if(bk)bk.postMessage({art:'gel',leer:!!d.leer,stuecke:L},tr);
+  var nach=new Set();neuK.forEach(function(k){var cx=(k/8192)|0,cy=k%8192;nach.add(k);nach.add(modu(cx-1,SX)*8192+cy);if(cy>0){nach.add(cx*8192+cy-1);nach.add(modu(cx-1,SX)*8192+cy-1)}});
+  nach.forEach(function(k){stV.set(k,++BV)});bilder.forEach(function(b,key){if(b.lod<STUFEN&&nach.has(stk(b.x0,b.y0)))altB.add(key)});M.gelStuecke=(M.gelStuecke||0)+neuK.length;plan()}
  // Vom Weltkern (über kernstart.js beiBau): geänderte Stücke an den Bildkern, Raumnummern behalten, betroffene Bilder als alt markieren
  function beiBau(d){if(tot)return;var L=d.stuecke||[],tr=[],neuK=[];
   if(d.leer){BAUM.forEach(function(v,k){neuK.push(k)});BAUM.clear();TR.clear();fest.clear()}
@@ -629,7 +634,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function frage(f,w){return new Promise(function(ok){if(!bk||gen<0)return ok({fehlt:true});var id=++frageNr,m={art:'wahl',frage:f,id:id,gen:gen};for(var k in w)m[k]=w[k];fragen[id]=ok;bk.postMessage(m)})}
  function spSetzen(t){t=t|0;if(!N7C2||t===spTag)return;spTag=t;if(bk&&gen>=0)bk.postMessage({art:'spieltag',tag:t})}
  return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){if(spProbe!=null)return;spSetzen(t)},spieltagProbe:function(t){spProbe=t==null?null:t|0;if(spProbe!=null)spSetzen(spProbe)},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
-  messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},
+  messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,beiGel:beiGel,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},

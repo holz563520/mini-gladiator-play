@@ -12,6 +12,7 @@
 // Wiederverwendet: Fenster, Reihenfolge „nächste zuerst“ und Pufferumlauf aus riesenwelt.js (MK1); Verteiler und Tickübernahme aus kern.js (G2).
 (function(root){
 'use strict';
+function GLM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}   // N11a1: Geländeänderungen auf neue Stücke
 function WG(){return root.AT3WG||(typeof module!=='undefined'&&module.exports?require('./weltgen.js'):null)}
 var N7A5A3C1=!(typeof location!=='undefined'&&/[?&]n7a5a3c1=0/.test(location.search||''));   // N7a5a3c1 Notausschalter ?n7a5a3c1=0: Fortsetzen wie vorher (Erde doppelt gefestigt, ohne Völker und Herrschaften)
 var FENSTER=7, HALB=3, ST_JE_TICK=2, FRIST=4, SX=9600, SY=4800, LAGER=8;   // W1c: Welt 9.600 × 4.800 Stücke, in x läuft sie um (Naht)
@@ -55,7 +56,7 @@ function uebernehmen(z,o,d){var w=z.wg,G=WG(),s,i;if(!w||!d||o.gen!==w.gen)retur
  if(w.bestellt.get(o.key)!==o.nr)return;w.bestellt.delete(o.key);
  s=0x811c9dc5;for(i=0;i<G.ST_BYTES;i+=7)s=Math.imul(s^d[i],0x01000193);w.summe=mix(w.summe^s^o.key);w.fertig++;
  var cx=(o.key/8192)|0,cy=o.key%8192;
- if(ab(cx,w.kx)<=HALB&&Math.abs(cy-w.ky)<=HALB){w.stuecke.set(o.key,d);if(w.frisch.length<FENSTER*FENSTER)w.frisch.push(o.key)}
+ if(ab(cx,w.kx)<=HALB&&Math.abs(cy-w.ky)<=HALB){if(z.gel)GLM().aufStueck(z.gel,o.key,d);w.stuecke.set(o.key,d);if(w.frisch.length<FENSTER*FENSTER)w.frisch.push(o.key)}
  else if(w.lager.length<LAGER)w.lager.push(d)}
 
 function abdruck(w,f){f(w.an?1:0);f(w.seed);f(w.dichte);f(w.teil);f(w.kx);f(w.ky);f(w.fertig);f(w.summe);f(w.erdSumme)}
@@ -76,7 +77,7 @@ function ausStand(d,z){var G=WG(),U=function(v,max){return typeof v==='number'&&
  beginn(w);if(d.teil<G.TEILE)return[];                                            // Erde war noch im Bau: neu anfangen (Stand war als nicht exakt gemeldet)
  w.erde=N7A5A3C1?G.erde(w.seed,w.dichte):G.fest(G.erde(w.seed,w.dichte));   // N7a5a3c1: erde() liefert schon den festen Teil; ein zweites fest() verlor Völker und Herrschaften
  w.ans=G.ansicht(w.erde.buffer);w.teil=G.TEILE;w.fertig=d.fertig;w.summe=d.summe;w.erdSumme=d.erdSumme;w.suche=!!d.suche;
- for(i=0;i<d.da.length;i++){var k=d.da[i],cx=(k/8192)|0,cy=k%8192,b=G.ausschnitt(w.ans,cx,cy,new Uint8Array(G.GEL_BYTES));G.gelaende({seed:w.seed,cx:cx,cy:cy,daten:b});w.stuecke.set(k,b)}
+ for(i=0;i<d.da.length;i++){var k=d.da[i],cx=(k/8192)|0,cy=k%8192,b=G.ausschnitt(w.ans,cx,cy,new Uint8Array(G.GEL_BYTES));G.gelaende({seed:w.seed,cx:cx,cy:cy,daten:b});if(z.gel)GLM().aufStueck(z.gel,k,b);w.stuecke.set(k,b)}
  var neuL=[];for(i=0;i<d.auf.length;i++){var q=d.auf[i],x=(q[1]/8192)|0,y=q[1]%8192;w.bestellt.set(q[1],q[0]);
   z.offen.push({nr:q[0],art:'gelaende',key:q[1],gen:w.gen,faellig:q[2]});
   neuL.push({nr:q[0],version:z.version,vorrang:1,art:'gelaende',seed:w.seed,cx:x,cy:y,daten:G.ausschnitt(w.ans,x,y,new Uint8Array(G.GEL_BYTES)),faellig:q[2]})}
