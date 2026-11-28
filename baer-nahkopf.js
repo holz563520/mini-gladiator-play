@@ -6,9 +6,9 @@
 //   Fellfarben (BAER.COATS[id]), gelten deren Farben; sonst die Farben hier (bis die Sorte gebaut ist, B9–B27).
 // · BAER_NAH.head(look,pc,f,blood): Kopf von der Seite als Pixelbild, Punkt für Punkt gemalt wie die Tatze (Fell in Strähnen, ausgefranster Rand,
 //   Licht von oben vorn, Nasenleder, Auge mit Glanz, Lefzen, Zahnfleisch, Zähne, Maul auf/zu um das Kiefergelenk). pc = Bildpunkte je Kopfeinheit.
-//   Kopfrahmen wie BAER.HEADS: Schädelmitte 0,0, Schnauze nach +x, oben −y. Die Mundhöhle trägt genau die drei Schlüsselfarben von TIER_SHOTS.bear
-//   (#3a1512 Rachen, #6e2a25 Gaumen, #b65c53 Zunge), damit der Kopf des Opfers im Maul zu sehen bleibt.
-// · Leistung: ein Bild je Größe, Maulstufe (12 Stufen) und Blutstufe, einmal gemalt und gemerkt (rund 1–3 ms je neues Bild), danach nur drawImage.
+//   Kopfrahmen wie BAER.HEADS: Schädelmitte 0,0, Schnauze nach +x, oben −y. Zwischen den Zähnen ist es durchsichtig (keine Mundhöhle,
+//   Wunsch Thomas 28.11.2026): im Maul sieht man das Opfer oder den Hintergrund.
+// · Leistung: ein Bild je Größe, Maulstufe (12 Stufen) und Blutstufe, einmal gemalt und gemerkt (Ebenen in Leerlaufpausen vorgemalt), danach nur drawImage.
 // Notausschalter: ?baerNahKopf=0 (alter Kopf aus dem Spiel-Zeichner).
 (()=>{
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ease=v=>{v=cl(v);return v*v*(3-2*v);},hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -81,7 +81,7 @@ function look(bear){const id=bear?.breed||'brown',key=id+'|'+(bear?.appearance?.
  LOOKS.set(key,L);return L;}
 
 // ---------------------------------------------------------------- Kopf von der Seite, Punkt für Punkt
-const THROAT=[0x3a,0x15,0x12],PALATE=[0x6e,0x2a,0x25],TONGUE=[0xb6,0x5c,0x53],GUM=[0x84,0x34,0x2c],GUM2=[0x5e,0x1d,0x18],TOOTH=[0xe8,0xdc,0xc0],TOOTH2=[0xb5,0xa4,0x84],LIPC=[0x1a,0x12,0x10];
+const GUM=[0x84,0x34,0x2c],GUM2=[0x5e,0x1d,0x18],TOOTH=[0xe8,0xdc,0xc0],TOOTH2=[0xb5,0xa4,0x84],LIPC=[0x1a,0x12,0x10];
 const BLOOD=[[0x8d,0x22,0x19],[0x5a,0x0e,0x0a],[0xa8,0x2c,0x20]];
 // Maße des Kopfs je Sorte (Kopfeinheiten): Schädel, Backen, Schnauze (Ober- und Unterkante), Kiefergelenk, Auge, Ohren
 function geo(L){if(L.geo)return L.geo;const sn=L.sn,tip=6.4+8*sn,crH=L.crH,crW=L.crW,ck=L.cheek||1,Hx=2.6+.6*(sn-1),Hy=2.7,jl=tip-1.2-Hx;
@@ -96,8 +96,8 @@ function geo(L){if(L.geo)return L.geo;const sn=L.sn,tip=6.4+8*sn,crH=L.crH,crW=L
  return L.geo={sn,tip,crH,crW,Hx,Hy,jl,top,lipY,cr,ch,crTop,eye:[ex,ey],er,ear:[ea,crTop(ea)+er*(L.earOut?.15:.32)-(L.earT-1)*1.1],far:[fa,crTop(fa)+er*.5-(L.earT-1)*1.1]};}
 const jawTop=(G,x)=>G.lipY(G.Hx+x)-G.Hy+.02;
 const jawBot=(G,L,x)=>{const f=jawTop(G,G.jl)+(L.lip?2.9:2.5);return 3.6+(f-3.4)*Math.pow(cl((x+2.5)/(G.jl+2.5)),1.1);};
-// Lage im Kopf: 0 nichts, 1 Schädel/Backen, 2 Schnauze oben, 3 Unterkiefer, 4 Nase, 5 Rachen, 6 Gaumen, 7 Zunge, 8 Zahnfleisch, 9 Zahn, 10 Auge, 11 Ohr innen, 12 Ohr, 13 fernes Ohr, 14 Hals/Krause, 15 Lippe
-// Drei Ebenen (Leistung): Oberkopf (einmal je Größe), Unterkiefer im eigenen Rahmen (einmal je Größe, beim Zeichnen um das Gelenk gedreht), Mundhöhle (klein, je Maulstufe).
+// Lage im Kopf: 0 nichts, 1 Schädel/Backen, 2 Schnauze oben, 3 Unterkiefer, 4 Nase, 8 Zahnfleisch, 9 Zahn, 10 Auge, 11 Ohr innen, 12 Ohr, 13 fernes Ohr, 14 Hals/Krause, 15 Lippe
+// Zwei Ebenen (Leistung): Oberkopf (einmal je Größe), Unterkiefer im eigenen Rahmen (einmal je Größe, beim Zeichnen um das Gelenk gedreht). Zwischen den Zähnen ist es durchsichtig.
 function upperPart(L,G,X,Y,lp){const {tip,Hx,top,lipY,cr,ch}=G;
  const lipUp=X2=>lipY(X2)-lp*1.0*ease((X2-Hx-.6)/2.4)*(1-.35*ease((X2-(tip-1.6))/1.3));
  const mid=(top(tip)+lipY(tip))/2,hh=(lipY(tip)-top(tip))/2+.25,front=Y2=>tip+.3-1.0*((Y2-mid)/hh)**2;
@@ -119,7 +119,7 @@ function upperPart(L,G,X,Y,lp){const {tip,Hx,top,lipY,cr,ch}=G;
  const F=G.far,fr=er*.92;if(((X-F[0])/fr)**2+((Y-F[1])/(fr*L.earT))**2<=1)return 13;
  const rr=L.ruff||0;if(X<0&&((X+4.6)/(5.2+1.6*rr))**2+((Y-2.4)/(6.2+1.5*rr))**2<=1)return 14;
  return 0;}
-// Unterkiefer im eigenen Rahmen (x längs vom Gelenk, y nach unten): Fell, Unterlippe, untere Zähne (die Zunge liegt in der Mundhöhle)
+// Unterkiefer im eigenen Rahmen (x längs vom Gelenk, y nach unten): Fell, Unterlippe, untere Zähne
 function jawPart(L,G,jx,jy){const jl=G.jl,jt=jawTop(G,jx);
  if(jx>-3.2&&jx<=jl+.3&&jy>=jt&&jy<=jawBot(G,L,jx)){const jb=jawBot(G,L,jl),fm=(jt+jb)/2;if(!(jx>jl-.6&&(jx-(jl-.6))/.9>Math.sqrt(Math.max(0,1-((jy-fm)/((jb-jawTop(G,jl))/2+.05))**2))))return jy<jt+.32&&jx>-.6?15:3;}
  if(jx>.2&&jx<jl+.05&&jy<jt&&jy>jt-1.8){const xc=jl-1.45,yy=jt-jy;
@@ -168,7 +168,6 @@ function paintLayer(L,G,pc,X0,Y0,X1,Y1,part,jaw){{const ax=jaw?G.Hx:0,ay=jaw?G.H
   else if(p===11)c=mixA(furR[0],[0x6a,0x44,0x3a],.25);
   else if(p===15)c=LIPC;else if(p===8)c=(u+v*3)%5===0?GUM2:GUM;
   else if(p===9)c=(u+v)%4===0?TOOTH2:TOOTH;
-  else if(p===7)c=TONGUE;
   const i4=k*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
  // dunkler Rand an Kinn, Kehle und Schnauze, damit der Kopf vor dem Opfer steht (nicht an den Fellspitzen)
  for(let v=1;v<H-1;v++)for(let u=1;u<W-1;u++){const k=v*W+u,p=P2[k];if(!(p===2||p===3||p===15)||!P[k])continue;if(!P2[k+W]||!P2[k+1]){const i4=k*4;d[i4]=d[i4]*.5|0;d[i4+1]=d[i4+1]*.5|0;d[i4+2]=d[i4+2]*.5|0;}}
@@ -181,18 +180,12 @@ function bloodLayer(L,G,S,bq,jaw){const cv=document.createElement('canvas');cv.w
  if(jaw&&bq>.15)for(let i=0;i<3;i++){const X=1.2+i*1.7+hsh(sd+i)*.8,u=Math.round((X-X0)*pc);if(u<0||u>=W)continue;let v0=-1;for(let v=H-1;v>0;v--){const pp=P[v*W+u];if(pp===3||pp===15){v0=v;break;}}if(v0<0)continue;
   const n=Math.round(bq*pc*4*(.5+hsh(sd+i*3)));for(let j=1;j<=n&&v0+j<H;j++){const i4=((v0+j)*W+u)*4,c=BLOOD[j%2];d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}}
  q.putImageData(im,0,0);return cv;}
-// Mundhöhle je Maulstufe: nur das kleine Feld zwischen Oberkiefer und gedrehtem Unterkiefer (Rachen hinten und unten, Gaumen oben, Zunge auf dem Kieferboden); Schlüsselfarben
-function cavity(L,G,pc,m){const an=m*.72,ca=Math.cos(an),sa=Math.sin(an),{Hx,Hy,jl,tip,lipY}=G,X0=Math.floor((Hx-1.4)*pc)/pc,X1=tip,Y0=Math.floor((Hy-2.2)*pc)/pc,Y1=Hy+jl*sa+1,W=Math.max(1,Math.ceil((X1-X0)*pc)),H=Math.max(1,Math.ceil((Y1-Y0)*pc));
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d'),im=q.createImageData(W,H),d=im.data;
- for(let v=0;v<H;v++)for(let u=0;u<W;u++){const X=X0+(u+.5)/pc,Y=Y0+(v+.5)/pc,ly=lipY(X);if(X<Hx-1.1||X>tip-.15||Y<=ly-.2)continue;const dx=X-Hx,dy=Y-Hy,jx=dx*ca+dy*sa,jy=-dx*sa+dy*ca;
-  const jt=jawTop(G,jx);if(jy>=jt+.1||jx<-1.2||jx>jl+.1)continue;const c=m>.2&&jy>jt-.9&&jx>.5&&jx<jl-1?TONGUE:X<Hx+1.5?THROAT:Y<ly+.9?PALATE:THROAT,i4=(v*W+u)*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
- q.putImageData(im,0,0);return {cv,X0,Y0,pc};}
 const pcQ=pc=>Math.max(1,Math.round(pc*4)/4);// Größe in Viertelstufen: wenige Bilder je Bär
 // Oberkopf und Unterkiefer werden erst gemalt, wenn sie gebraucht werden (oder vorher in Leerlaufpausen über prewarm)
 function layers(L,pc,lp){const G=geo(L),key=pc+'|'+lp;L.lay??=new Map();let S=L.lay.get(key);if(!S){if(L.lay.size>12)L.lay.clear();
  const rr=L.ruff||0,X0=-11.5-1.8*rr-L.shag*1.2,Y0=-11.5-(L.earT-1)*2.5-(L.earOut?1:0),U={};
  S={get up(){return U.up??=paintLayer(L,G,pc,X0,Y0,G.tip+1,G.Hy+5+1.6*rr+L.shag,(X,Y)=>upperPart(L,G,X,Y,lp),false);},
-  get jaw(){return U.jaw??=paintLayer(L,G,pc,-3.6,-2.6,G.jl+.6,4.6+L.shag*.6,(x,y)=>jawPart(L,G,x,y),true);},U,cav:new Map(),bl:new Map()};L.lay.set(key,S);}
+  get jaw(){return U.jaw??=paintLayer(L,G,pc,-3.6,-2.6,G.jl+.6,4.6+L.shag*.6,(x,y)=>jawPart(L,G,x,y),true);},U,bl:new Map()};L.lay.set(key,S);}
  return S;}
 // Vormalen in Leerlaufpausen (je Pause eine Ebene), damit die erste Nahaufnahme nicht ruckelt: pcs = erwartete Größen
 const QUEUE=[];let busy=false;
@@ -200,10 +193,10 @@ const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:1500}):f
 function pump(){if(!QUEUE.length){busy=false;return;}busy=true;idle(()=>{const t0=performance.now();while(QUEUE.length&&performance.now()-t0<12)QUEUE.shift()();pump();});}
 function prewarm(L,pcs,lp=1){if(OFF)return;for(const p0 of pcs){const S=layers(L,pcQ(p0),lp);if(!S.U.up)QUEUE.push(()=>S.up);if(!S.U.jaw)QUEUE.push(()=>S.jaw);}if(!busy)pump();}
 function bloodOf(L,S,bq){let B=S.bl.get(bq);if(!B){const G=geo(L);B={up:bloodLayer(L,G,S.up,bq,false),jaw:bloodLayer(L,G,S.jaw,bq,true)};S.bl.set(bq,B);}return B;}
-// In den Kopfrahmen der Zeichenfläche legen (c ist schon auf Kopfeinheiten gestellt, pc = Bildpunkte je Einheit): Höhle, gedrehter Unterkiefer, Oberkopf, Blut
+// In den Kopfrahmen der Zeichenfläche legen (c ist schon auf Kopfeinheiten gestellt, pc = Bildpunkte je Einheit): gedrehter Unterkiefer, Oberkopf, Blut
 function drawHead(c,L,pc0,f,blood){const G=geo(L),pc=pcQ(pc0),m=Math.round(cl(f.mouth||0)*16)/16,lp=Math.round(cl(f.lip||0)*4)/4,bq=Math.round(cl(blood||0,0,.4)*10)/10,S=layers(L,pc,lp);
  const put=(T,cv)=>c.drawImage(cv||T.cv,-T.ox/pc,-T.oy/pc,T.W/pc,T.H/pc);c.save();c.imageSmoothingEnabled=false;
- if(m>.02){let C=S.cav.get(m);if(!C){C=cavity(L,G,pc,m);S.cav.set(m,C);}c.drawImage(C.cv,C.X0,C.Y0,C.cv.width/pc,C.cv.height/pc);}
+ // zwischen den Zähnen bleibt es durchsichtig (Wunsch Thomas 28.11.2026): keine Mundhöhle, dahinter sieht man Opfer oder Hintergrund
  const B=bq>0?bloodOf(L,S,bq):null;
  c.save();c.translate(G.Hx,G.Hy);c.rotate(m*.72);put(S.jaw);if(B)put(S.jaw,B.jaw);c.restore();
  put(S.up);if(B)put(S.up,B.up);c.restore();}
