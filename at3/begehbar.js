@@ -11,6 +11,11 @@
 // Pferchzäune; ohne holeB.ort alles wie vorher. Kartenstücke mit Gebautem des Spielers gehören nie zum Ort (Park gewinnt).
 // N7a4b1: Hang und Natur rechnen mit dem eingeebneten Gelände der Orte (holeB.ort.hoch), wie der Bildkern es zeigt.
 // G8: ein gefällter Baum (Stumpf, Feld-Merker Bit 3 aus bau.js) sperrt nicht mehr.
+// N12a (Thomas 18.11.2026, AT3_WIRTSCHAFT.md 3.5 Punkt 2, umgesetzt 28.11.2026): Karren fahren überall. Tempo für Karren (von Thomas angenommen): Steinstraße 1,15 ·
+// Pflaster 1,1 · Kiesweg 1,0 · Trampelpfad 0,8 · Wiese, Erde, Sand 0,6 · Wald ohne Bäume 0,45 · Sumpf 0,25 · Schnee 0,3 · Hang halbes Tempo. Vorschläge (Regel 11): Fels-Boden
+// und Eis 0,3 wie Schnee, Buschland 0,5, Regenwald 0,35, Mangroven 0,2, Furt 0,3, Weltpfad 0,8 wie Trampelpfad; Hang gilt je Feld in beide Richtungen (die Wegsuche
+// kennt nur Feldtempo, nicht Richtung). Gesperrt bleiben Wasser ohne Furt oder Brücke, Steg, Fähre, Gebäude (außer Ladestelle), Bäume, Fels, Hang ab zwei Stufen.
+// Notausschalter ?n12a=0 (Karren wie G6a nur auf Kiesweg und besser); in Node BG.alt(true).
 // Vorschlagswerte (G6a, noch nicht von Thomas bestätigt): Hang mit einer Stufe zu Fuß ×0,9, Karren ×0,85; Hang mit zwei und mehr Stufen zu Fuß ×0,7, Karren gesperrt;
 // Furt zu Fuß 0,6, Karren gesperrt; Fähre vorerst gesperrt; Gebäudeboden zu Fuß 0,85; geplante Wände sperren nicht, begonnene und fertige schon (wie FP2a).
 (function(root){
@@ -24,8 +29,12 @@ var FUSS=0, KARREN=1, PROFIL=['fuss','karren'];
 var BIOM=[0,0,85,85,85,75,45,75,60,60,0,0,60,85,85,80,60,40];
 // Weltstraße (weltgen W1b: 1 Pfad, 2 Straße, 3 Brücke, 4 Furt, 5 Steg, 6 Ortsplatz, 7 Fähre) je Profil
 var WELT=[[0,95,100,100,60,100,100,0],[0,0,100,100,0,0,100,0]];
+// N12a: Karren je Biom und auf Weltstraße und gebautem Weg (Reihenfolge wie BIOM, WELT, GEBAUT)
+var BIOM_K=[0,0,60,60,60,45,25,60,30,30,0,0,30,60,60,50,35,20], WELT_K=[0,80,100,100,30,0,100,0], GEBAUT_K=[0,80,100,110,115,0];
+var ALT=!!(root.location&&/[?&]n12a=0/.test(root.location.search||'')), WELT_A=WELT[1], GEBAUT_A=[0,0,100,110,115,0];
 // Gebauter Weg (bau.js: 1 Trampelpfad, 2 Kiesweg, 3 Pflaster, 4 Steinstraße) je Profil, nur wenn fertig
-var GEBAUT=[[0,95,100,110,115,100],[0,0,100,110,115,0]];   // AR1b: 5 Queue Path nur zu Fuß (Besucher führt später AR2)
+var GEBAUT=[[0,95,100,110,115,100],GEBAUT_K.slice()];
+function alt(an){ALT=!!an;WELT[1]=ALT?WELT_A:WELT_K;var g=ALT?GEBAUT_A:GEBAUT_K;for(var i=0;i<6;i++)GEBAUT[1][i]=g[i]}alt(ALT);   // AR1b: 5 Queue Path nur zu Fuß (Besucher führt später AR2)
 var DX=[0,-1,0,1], DY=[-1,0,1,0];
 function um(X){return X<0?X+WX:X>=WX?X-WX:X}
 function stufe(h){h=(h-MEER)>>LS;return h<0?0:h}
@@ -48,10 +57,10 @@ function tempo(hole,holeB,seed,X,Y,p){if(Y<0||Y>=WY)return 0;X=um(X);
  else{var g=a&&a.length>GW?a[GW+q]:0;
   if(g&&((g>>4)&3)===Z_FERTIG)t=GEBAUT[p][g&7];
   else if(wv)t=WELT[p][wv];
-  else{t=p===FUSS?BIOM[b]:0;
+  else{t=p===FUSS?BIOM[b]:ALT?0:BIOM_K[b];
    if(t&&!(a&&(a[3*F+q]&(F_ROD|8)))){var n=NAT().art(seed,X,Y,b,0,steil);if(NAT().sperrt(n))t=0}}}   // natur.js: Bäume und Fels sperren (N2d: Tabelle dort)
  if(!t)return 0;
- if(steil>=2){if(p===KARREN)return 0;t=(t*70/100)|0}else if(steil===1)t=(t*(p===KARREN?85:90)/100)|0;
+ if(steil>=2){if(p===KARREN)return 0;t=(t*70/100)|0}else if(steil===1)t=(t*(p===KARREN?(ALT?85:50):90)/100)|0;
  return t}
 
 // Darf man über die Kante an Seite s (0 Nord, 1 West, 2 Süd, 3 Ost) des Felds X,Y? Wand sperrt alle, Tür nur Karren, Tor niemanden; geplant sperrt nicht.
@@ -79,6 +88,6 @@ function karte(hole,holeB,seed,cx,cy,p,aus){var x0=cx*ST,y0=cy*ST,i,j,X,Y,v;
 // wenn die Ortsbilder in die Kartenstücke kommen; bis dahin nutzen Ortsplan und Tests diese Funktion direkt.
 function LWm(){return root.AT3LANDW||(typeof module!=='undefined'&&module.exports?require('./landwirtschaft.js'):null)}
 function feldart(LD,id,p){var L=LWm(),b=L&&LD?L.begehbar(LD,id):null;return !b||p===KARREN?0:b.fuss}
-var BG={FUSS:FUSS,KARREN:KARREN,PROFIL:PROFIL,BIOM:BIOM,WELT:WELT,GEBAUT:GEBAUT,tempo:tempo,kante:kante,schritt:schritt,karte:karte,feldart:feldart,hoehe:hoehe};
+var BG={alt:alt,get ALT(){return ALT},BIOM_K:BIOM_K,FUSS:FUSS,KARREN:KARREN,PROFIL:PROFIL,BIOM:BIOM,WELT:WELT,GEBAUT:GEBAUT,tempo:tempo,kante:kante,schritt:schritt,karte:karte,feldart:feldart,hoehe:hoehe};
 if(typeof module!=='undefined'&&module.exports)module.exports=BG;else root.AT3BEGEH=BG;
 })(typeof self!=='undefined'?self:this);

@@ -48,6 +48,7 @@ function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.export
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 // Erste Ketten (G8): ketten.js = Holz, Nahrung, Wasser, Essen, Rehe, Stümpfe, Automatik mit Sollbeständen. Nur im Weltkern, eingeschaltet mit dem Befehl
 // „ketten“ (nach „wirtschaft“). Ohne den Befehl bleibt z.ket leer und alles läuft wie in G7.
+function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}   // N12a: Trampelpfade aus Verkehr
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
@@ -82,6 +83,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.leu=null;                          // N9a: Stadtleute mit Kontakt (stadtleute.js), entstehen erst mit dem ersten Kontakt
  z.gel=null;                          // Geländemodus (N11a1), entsteht erst mit dem ersten Befehl gelAendern
  z.rei=null;                          // Reisen (N13a), entstehen erst mit dem Befehl reiseProbe
+ z.tp=null;                           // N12a: Trampelpfade aus Verkehr, entstehen erst mit dem ersten Schritt einer Figur auf freiem Parkboden
  z.offen=[];z.warte=[];return z}
 
 // ── Zufall: getrennte Ströme, Stand liegt im Zustand ──
@@ -109,7 +111,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.rei=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.rei=null;z.tp=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art])BAU().befehl(z,b.art,b.wert,b.nr);
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(WEG_ARTEN[b.art])WEG().befehl(z,b.art,b.wert,b.nr);
@@ -150,6 +152,7 @@ function schritt(z,holen){
  if(z.bau)BAU().schritt(z);
  if(z.war){WAR().schritt(z);if(z.ket)KET().schritt(z);PERS().schritt(z,neuL);if(z.gla)GLA().schritt(z)}      // G7: nach dem Bau (sehen fertige Lager und Baustellen dieses Ticks), vor den Karren
  if(z.bau&&KAR())KAR().schritt(z,neuL);              // G6c: Karren nach dem Bau (sehen die Änderungen dieses Ticks)
+ if(z.tp&&TP())TP().schritt(z);                     // N12a: ein Kartenstück je Tick auf Zuwachsen prüfen
  if(z.weg)WEG().ausgeben(z,neuL);                    // G6b: nach dem Bau, damit das Paket alle Änderungen dieses Ticks sieht
  if(z.rei){REI().vorab(z);REI().schritt(z,neuL)}      // N13a: Ereignisse dieses Ticks, dann Routenaufträge
  z.tick++;return neuL}
@@ -170,6 +173,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.ket)KET().abdruck(z.ket,f);
  if(z.gla)GLA().abdruck(z.gla,f);
  if(z.rei)REI().abdruck(z.rei,f);
+ if(z.tp)TP().abdruck(z.tp,f);
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
 
 // ── Spielstand (G3): Zustand an einer Tickgrenze als einfache Zahlenlisten (JSON-tauglich) und zurück ──
@@ -184,7 +188,7 @@ function stand(z){var off=[],ganz=!z.rw,i;
  return{format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
-  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,rei:z.rei?REI().stand(z.rei,z):null}}
+  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null}}
 // Prüft streng (fremde oder kaputte Stände werden abgelehnt, nicht halb geladen). Gibt {z, auftraege} oder {fehler} zurück.
 function ausStand(d,version){
  function ganzZ(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -205,6 +209,7 @@ function ausStand(d,version){
  if(d.ket){z.ket=d.war&&KET()?KET().ausStand(d.ket):null;if(!z.ket)return{fehler:'Ketten'}}
  if(d.gla){z.gla=d.war&&GLA()?GLA().ausStand(d.gla):null;if(!z.gla)return{fehler:'Gladiatoren'}}
  if(d.leu){z.leu=LEU()?LEU().ausStand(d.leu):null;if(!z.leu)return{fehler:'Leute'}}      // N9a: nur Personen mit Kontakt      // G9c1      // G7: Personen (per) kommen nach der Welt (personen.js ausStand)
+ if(d.tp){z.tp=d.bau&&TP()?TP().ausStand(d.tp):null;if(!z.tp)return{fehler:'Trampelpfade'}}      // N12a
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});
   return{nr:o[0],region:o[1],faellig:o[2],ein:o[3],runden:o[4]}});

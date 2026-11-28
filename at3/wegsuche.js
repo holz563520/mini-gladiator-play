@@ -62,8 +62,18 @@ function hPop(){var u=hN[0],lu=hN[--hLen],lf=hF[hLen],i=0;for(;;){var c=2*i+1;if
 var tem=null, temS, gS, par, stp, zu, stamp=0;
 function speicher(){if(tem)return;tem=new Int16Array(NN);temS=new Uint32Array(NN);gS=new Int32Array(NN);par=new Int32Array(NN);stp=new Uint32Array(NN);zu=new Uint32Array(NN)}
 
+// N12a: nächstes Feld mit Netzstraße (AN = 1) im Fenster nach Schrittabstand (gerade 1, schräg 1,414) von s0, −1 = keins. Kosten fest (25 Kartenstücke × 4.096 Felder).
+function strasseNah(T,AN,s0){var sx=s0%FS,sy=(s0/FS)|0,best=-1,bd=1e9;
+ for(var i=0;i<FEN*FEN;i++){var t=T[i];if(!t)continue;var ox=(i%FEN)*ST,oy=((i/FEN)|0)*ST;
+  for(var q=0;q<F;q++){if(AN[t[3*F+q]]!==1)continue;var lx=ox+(q&63),ly=oy+(q>>6),dx=lx-sx,dy=ly-sy;if(dx<0)dx=-dx;if(dy<0)dy=-dy;var d=dx>dy?dx*1000+dy*414:dy*1000+dx*414;if(d<bd){bd=d;best=ly*FS+lx}}}
+ return best}
 // ── Rechnung eines Auftrags {p, x0, y0, x1, y1, cx0, cy0, seed, fern, daten, tab} ──
-function rechnen(a){speicher();var G=WG(),B=BG(),d=a.daten,tab=a.tab,T=new Array(FEN*FEN),BU=new Array(FEN*FEN),i,p=a.p,seed=a.seed>>>0;
+// N12a: Karren fahren überall. Anschluss-Suche eines Karrens (nächste Netzstraße) flutete sonst das ganze Fenster über die Wiese (gemessen 600 ms):
+// darum erst die nächste Netzstraße im Fenster suchen (Feldabstand) und mit Schätzung dorthin fahren; gibt es keine, gilt für diese Suche die alte Regel
+// (nur gebaute Wege bis zu ihrem Ende, wie G6c). ALTG merkt, dass BG.alt für diese eine Suche umgestellt ist.
+var ALTG=false;
+function rechnen(a){try{return rechnen0(a)}finally{if(ALTG){ALTG=false;BG().alt(false)}}}
+function rechnen0(a){speicher();var G=WG(),B=BG(),d=a.daten,tab=a.tab,T=new Array(FEN*FEN),BU=new Array(FEN*FEN),i,p=a.p,seed=a.seed>>>0;
  for(i=0;i<FEN*FEN;i++){var o=tab[i*3],ty=tab[i*3+1],ob=tab[i*3+2];T[i]=null;BU[i]=ob>=0?d.subarray(ob,ob+BAUB):null;
   if(ty===1)T[i]=d.subarray(o,o+TERR);
   else if(ty===2){var r=new Uint8Array(G.GEL_BYTES);r.set(d.subarray(o,o+G.GEL_BYTES));G.gelaende({seed:seed,cx:umS(a.cx0+i%FEN),cy:a.cy0+((i/FEN)|0),daten:r});T[i]=r}}
@@ -78,11 +88,12 @@ function rechnen(a){speicher();var G=WG(),B=BG(),d=a.daten,tab=a.tab,T=new Array
  function schritt(u,s){var lx=u%FS,ly=(u/FS)|0,nx=lx+DX[s],ny=ly+DY[s];if(nx<0||ny<0||nx>=FS||ny>=FS)return -1;
   if(!B.kante(holeB,umX(OX+lx),OY+ly,s,p))return -1;var v=ny*FS+nx;return tp(v)>0?v:-1}
  var s0=lokal(a.x0,a.y0),z0=a.fern||AS?-1:lokal(a.x1,a.y1),zx=z0%FS,zy=(z0/FS)|0;
- var AS=!!a.anschl,TP=!!a.temp;
+ var AS=!!a.anschl,TP=!!a.temp,ASK=false;
+ if(AS&&p===B.KARREN&&!B.ALT&&!a.fern&&s0>=0){var nz=strasseNah(T,ANSCHLUSS[p],s0);if(nz>=0){AS=false;ASK=true;z0=nz;zx=z0%FS;zy=(z0/FS)|0}else{ALTG=true;B.alt(true)}}
  function aus(code,modus,L,kosten,knoten,orte,nk){var nF=L?L.length:0,nO=orte?orte.length:0,r=new Int32Array(KOPF+nF*2+nO+(TP?nF:0));
   r[0]=code;r[1]=modus;r[2]=nF;r[3]=kosten|0;r[4]=nO;r[5]=knoten|0;r[6]=nk|0;
   for(var j=0;j<nF;j++){r[KOPF+j*2]=umX(OX+L[j]%FS);r[KOPF+j*2+1]=OY+((L[j]/FS)|0)}for(j=0;j<nO;j++)r[KOPF+nF*2+j]=orte[j];if(TP)for(j=0;j<nF;j++)r[KOPF+nF*2+nO+j]=tem[L[j]];return r}
- var modus=a.fern?1:AS?2:0;
+ var modus=a.fern?1:AS||ASK?2:0;
  if(s0<0||(!a.fern&&!AS&&z0<0)||!hole(a.x0>>6,a.y0>>6))return aus(2,modus);
  if(!tp(s0)){if(!a.startFrei)return aus(3,modus);tem[s0]=1}      // G6c: ein Karren auf einem gesperrten Feld (Weg darunter abgerissen) darf noch wegfahren
  if(!a.fern&&!AS&&!tp(z0))return aus(4,modus);

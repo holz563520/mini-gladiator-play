@@ -26,6 +26,7 @@ function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?r
 function WE(){return root.AT3WEGSTROM||(typeof module!=='undefined'&&module.exports?require('./wegstrom.js'):null)}
 function BG(){return root.AT3BEGEH||(typeof module!=='undefined'&&module.exports?require('./begehbar.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
+function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}
 function KAR(){return root.AT3KARREN||(typeof module!=='undefined'&&module.exports?require('./karren.js'):null)}
 function W(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
@@ -110,7 +111,7 @@ function bewegen(z,g,c){var Wn=W(),o;
   var n=c.pf.length>>1;if(c.i>=n-1){ankunft(z,c);return}
   var X=c.pf[c.i*2+2],Y=c.pf[c.i*2+3],dx=dx1(c.x,X),dy=Y-c.y;c.nx=X;c.ny=Y;c.len=dx&&dy?LEN_D:LEN_O;c.sub=0;c.dir=richtung(dx,dy)}
  var v=(c.tp[c.i+1]||1)*VF;if(traegt(c))v=Math.floor(v*(200+c.f0)/200);if(c.hu)v>>=1;var hp=gesund(z,c.id);if(hp<100)v=Math.floor(v*Math.max(TEMPO_MIN,hp)/100);c.sub+=v;      // G9d3: Verletzte langsamer
- if(c.sub>=c.len){c.x=c.nx;c.y=c.ny;c.nx=-1;c.ny=-1;c.sub=0;c.i++}}
+ if(c.sub>=c.len){c.x=c.nx;c.y=c.ny;c.nx=-1;c.ny=-1;c.sub=0;c.i++;if(TP())TP().tritt(z,c.x,c.y,TP().FUSS)}}   // N12a: Verkehr zählt
 function zuteilen(z,g){var Wn=W(),war=z.war,b=z.bau,F=[],i,n=0,q;if(!b)return;
  var AR=z.gla&&z.gla.ar&&z.gla.ar.termin&&z.gla.ar.termin.zu>=1?root.AT3ARENA||require('./arena.js'):null;      // G9d2: zur Arena Gerufene bekommen keine Arbeit
  for(i=0;i<g.p.length;i++)if(g.p[i].zust===Z_FREI&&!(AR&&AR.ruft(z,g.p[i].id)))F.push(g.p[i]);if(!F.length)return;

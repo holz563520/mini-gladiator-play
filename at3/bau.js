@@ -200,7 +200,7 @@ function planWeg(z,w){var b=z.bau||LEER,C=new Map(),art=WEG[w.art],L=[],i,j,X,Y;
  if(!z.wg||!z.wg.ans)return{fehler:'no_world'};if(w.y+w.h>WY-1)return{fehler:'edge'};
  for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;
   if(artAt(b,X,Y))return{fehler:'occupied',x:X,y:Y};
-  var v=wegAt(b,X,Y);if((v&7)===art)continue;
+  var v=wegAt(b,X,Y);if((v&7)===art&&!(v&8))continue;                                   // N12a: ausgetretener Pfad (Bit 3) wird beim Bauen zum festen Weg
   var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return{fehler:g,x:X,y:Y};L.push(X,Y,g)}
  if(!L.length)return{fehler:'nothing'};
  return{art:art,felder:L,kosten:(L.length/3)*PREIS}}
@@ -376,7 +376,7 @@ function ausStand(d){var i,j;
  var b=neu();b.gold=d.gold;b.id=d.id;b.nr=d.nr;b.zaehler=d.zaehler;
  for(i=0;i<d.st.length;i++){var e=d.st[i];if(!Array.isArray(e)||e.length!==2||!G(e[0],0,SX*8192)||((e[0]/8192)|0)>=SX||e[0]%8192>=SY||b.st.has(e[0])||!Array.isArray(e[1])||e[1].length%FW||!e[1].length)return null;
   var s=leerStk(),L=e[1];
-  for(j=0;j<L.length;j+=FW){var wv=FW===7?L[j+6]:0;if(!G(wv,0,53)||(wv&&(!(wv&7)||(wv&7)>5||!((wv>>4)&3)||(wv&8)||L[j+1])))return null;s.weg[L[j]]=wv;var q=L[j];if(!G(q,0,FELDER-1)||!G(L[j+1],0,7)||!G(L[j+2],0,4294967295)||!G(L[j+3],0,63)||!G(L[j+4],0,63)||!G(L[j+5],0,63)||(!L[j+1])!==(!L[j+2]))return null;
+  for(j=0;j<L.length;j+=FW){var wv=FW===7?L[j+6]:0;if(!G(wv,0,63)||(wv&&(!(wv&7)||(wv&7)>5||!((wv>>4)&3)||((wv&8)&&wv!==T_PFAD)||L[j+1])))return null;s.weg[L[j]]=wv;var q=L[j];if(!G(q,0,FELDER-1)||!G(L[j+1],0,7)||!G(L[j+2],0,4294967295)||!G(L[j+3],0,63)||!G(L[j+4],0,63)||!G(L[j+5],0,63)||(!L[j+1])!==(!L[j+2]))return null;
    s.art[q]=L[j+1];s.raum[q]=L[j+2];s.kn[q]=L[j+3];s.kw[q]=L[j+4];s.flag[q]=L[j+5]}
   b.st.set(e[0],s);b.neu.add(e[0])}
  for(i=0;i<d.raeume.length;i++){var r=d.raeume[i];if(!Array.isArray(r)||r.length!==5||!G(r[0],1,d.id-1)||!G(r[1],1,5)||!G(r[2],1,MAX_RAUM)||!G(r[3],0,WX-1)||!G(r[4],0,WY-1)||b.raeume.has(r[0])||raumAt(b,r[3],r[4])!==r[0])return null;
@@ -422,11 +422,19 @@ function wegTyp(z,X,Y,C){var v=wegAt(z.bau||LEER,X,Y);if(v)return((v>>4)&3)===Z_
  var s=sicht(z,X>>6,Y>>6,C||new Map());if(!s)return 0;var w=s.W[qi(X,Y)];return w&&w!==7?10+w:0}
 // G5b: Bau eines Kartenstücks für die Karte (Bildkern) als ein Puffer: art, kn, kw, flag je 4.096 Byte, danach raum (4.096 × 4 Byte), G6a: danach weg (4.096 Byte).
 var PACK=FELDER*9;
+// ── N12a: Trampelpfad aus Verkehr (trampel.js). Weg-Byte 1 | Bit 3 „ausgetreten“ | fertig: entsteht ohne Bauarbeit und Kosten, wächst ohne Verkehr wieder zu.
+// Nur in Kartenstücken, in denen schon etwas gebaut ist (dort gewinnt der Park ohnehin vor den Orten), nur auf freiem Land wie ein gebauter Weg (bodenWeg),
+// nicht auf Weltstraßen, Gebäuden oder vorhandenen Wegen. Büsche und Blumen werden dabei niedergetreten (gerodet).
+var T_PFAD=1|8|(Z_FERTIG<<4);
+function trampelSetzen(z,X,Y){var b=z.bau;if(!b||!z.wg||!z.wg.ans||Y<0||Y>=WY-1)return false;var s=stk(b,X,Y);if(!s)return false;var q=qi(X,Y);if(s.art[q]||s.weg[q])return false;
+ var C=new Map(),w=sicht(z,X>>6,Y>>6,C);if(!w||w.W[q])return false;var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return false;
+ b.tk=z.tick;merk(b,X,Y);s.weg[q]=T_PFAD;if(g)s.flag[q]|=F_ROD;b.zaehler++;return true}
+function trampelWeg(z,X,Y){var b=z.bau;if(!b)return false;var s=stk(b,X,Y),q=qi(X,Y);if(!s||s.weg[q]!==T_PFAD)return false;b.tk=z.tick;merk(b,X,Y);s.weg[q]=0;leerRaeumen(b,X,Y);b.zaehler++;return true}
 function stueck(b,k){var s=b.st.get(k);if(!s)return null;var a=new Uint8Array(PACK);a.set(s.art,0);a.set(s.kn,FELDER);a.set(s.kw,FELDER*2);a.set(s.flag,FELDER*3);
  new Uint32Array(a.buffer,FELDER*4,FELDER).set(s.raum);a.set(s.weg,FELDER*8);return a}
 function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear();return L}
 
-var B={neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
+var B={T_PFAD:T_PFAD,trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
  ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},
  feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};

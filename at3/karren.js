@@ -25,6 +25,7 @@
 'use strict';
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
 function WE(){return root.AT3WEGSTROM||(typeof module!=='undefined'&&module.exports?require('./wegstrom.js'):null)}
+function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}
 function BG(){return root.AT3BEGEH||(typeof module!=='undefined'&&module.exports?require('./begehbar.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
@@ -248,7 +249,7 @@ function bewegen(z,g,c){
    return}
   g.bel.set(k,c.id);los(c,X,Y)}
  c.sub+=c.tp[c.i+1]*VF;
- if(c.sub>=c.len){if(g.bel.get(fk(c.x,c.y))===c.id)g.bel.delete(fk(c.x,c.y));gib(g,c,fk(c.x,c.y));c.x=c.nx;c.y=c.ny;c.nx=-1;c.ny=-1;c.sub=0;c.i++}}
+ if(c.sub>=c.len){if(g.bel.get(fk(c.x,c.y))===c.id)g.bel.delete(fk(c.x,c.y));gib(g,c,fk(c.x,c.y));c.x=c.nx;c.y=c.ny;c.nx=-1;c.ny=-1;c.sub=0;c.i++;if(TP())TP().tritt(z,c.x,c.y,TP().KARREN)}}   // N12a: Verkehr zählt
 
 // Wegauftrag: Fenster um das jetzige Feld, Ziel Straße (Anschluss) oder Ladestelle (naher Weg), Tempo je Feld zurück
 function auftrag(z,c,nr,faellig,ab,versuch){var w=z.wg,b=z.bau,x1=c.ziel===0?c.x:c.ziel===2?c.zx:c.lx,y1=c.ziel===0?c.y:c.ziel===2?c.zy:c.ly,e={x0:c.x,y0:c.y,x1:x1,y1:y1},f=WE().fenster(e);
