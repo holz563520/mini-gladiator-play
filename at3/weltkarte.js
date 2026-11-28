@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='04a7b98b', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='a12af7a3', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -467,7 +467,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    if(e.px!==px||e.py!==py||e.pr!==pr)neuB=true;e.px=px;e.py=py;e.st=st;e.typ=a[o2+4];e.sitz=a[o2+5];e.pr=pr;e.dir=a[o2+7];e.sp=a[o2+8];neuM.set(id,e)}
   if(neuM.size!==BESU.size)neuB=true;BESU=neuM;besT=t;M.besucher=n;if(neuB&&cam.lod<STUFEN&&!glob)plan()}
  // Arena für die Innenwege: {x,y (linke obere Ecke), w,h, ein,aus ([x,y,seite] oder null)} und die Sitzdaten (arena-sitze.js)
- function besucherArena(A,SZ){BINFO=A&&SZ&&A.x>=0?{x:A.x,y:A.y,cx:A.x+A.w/2,cy:A.y+A.h/2,ein:A.ein,aus:A.aus,S:SZ}:null}
+ function besucherArena(A,SZ){BINFO=A&&SZ&&A.x>=0?{x:A.x,y:A.y,cx:A.x+A.w/2,cy:A.y+A.h/2,ein:A.tor&&A.ein?A.tor[0]:A.ein,aus:A.tor&&A.aus?A.tor[1]:A.aus,S:SZ}:null}      // N12cb: im Tormodus beginnt der Innenweg am Tor
  function besucherBlaetter(r){if(!r)return;var rgb=f1Rgb(),t=performance.now();if(r.posen)r.posen.forEach(function(p){FK[p.id]=p.ab});if(r.n)FK.n=r.n;if(r.fw){FK.w=r.fw;FK.h=r.fh;FK.ax=r.ax;FK.ay=r.ay}
   (r.blaetter||[]).forEach(function(b){var c=f1Canvas(b.w,b.h,b.p64,rgb);BFIG.set(b.pid,{c:c,p64:b.p64,w:b.w,h:b.h,vh:b.vh||null})});if(r.vhN)FK.vhN=r.vhN;      /* AR2c1: Nummern und vorn/hinten bleiben für First Person */M.besFigurenMs=(M.besFigurenMs||0)+performance.now()-t;M.besFiguren=BFIG.size;plan()}
  // Weg drinnen bei Anteil f (0 = am Häuschen, 1 = auf dem Platz): [x, y, Höhe in Bildpunkten über dem Boden der Arena-Mitte, oder null = Boden des Häuschens]

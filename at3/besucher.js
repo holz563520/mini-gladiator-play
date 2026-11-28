@@ -17,6 +17,9 @@
 // nichts hängt von der Weltgröße ab (Regel 14). Notausschalter ?ar2=0 (arena.js): keine Zuschauer, Tickets wie bisher nach der Formel.
 // Wiederverwendet: Ablauf und Regeln aus 2.0 welt-besucher.js/welt-arena.js (Schlange, Einlass, Plätze, Adel, murrend gehen), Laufen und Wegsuche aus
 // personen.js/karren.js (G6/G7), Schlange aus attraktion.js (AR1b), Sitzplätze aus demselben Bauplan wie die Bilder (arena-sitze.js, AR1a-Werkzeug).
+// N12cb (28.11.2026, Regel 20): Im Tormodus der Anlage (attraktion.js rec.m) kommen die Zuschauer am Eingangshäuschen an der Straße an, die Schlange führt
+// von dort über den Queue Path zum Tor (vorn = Feld vor Tür IN), drinnen geht es ab dem Tor zum Platz, hinaus durch Tür OUT und über den Weg vom Tor
+// zum Ausgangshäuschen, dann heim. Alte Anlagen (Häuschen am Rand) wie bisher. Rechnung, Kosten und Spielstand unverändert (ein Heimweg je Ankunftspunkt).
 (function(root){
 'use strict';
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
@@ -41,6 +44,10 @@ function richtung(dx,dy){return dx>0?0:dx<0?3:dy>0?1:2}
 function zz(b){var s=b.rng;s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;b.rng=s||1;return b.rng}
 function bis(b,n){return n>0?zz(b)%n:0}
 function adel(typ){return typ%20>=17}
+// N12cb: Stelle, an der man die Anlage betritt bzw. verlässt: im Tormodus das Feld vor Tür IN/OUT, sonst das Häuschen
+function tuer(anl,aus){var T=ATT().torVor(anl);return T?T[aus?1:0]:aus?anl.aus:anl.ein}
+// N12cb: zwei Wege hintereinander (das gemeinsame Feld nur einmal)
+function verbinden(a,b){if(!a||!b)return null;var pf=a.pf.concat(b.pf.slice(2)),tp=a.tp.concat(b.tp.slice(1));return pf.length>MAX_PF?null:{pf:pf,tp:tp}}
 
 // ── Weg zu Fuß, einmal im Weltkern gerechnet (gleiche Rechnung wie die Helfer, gleiches Ergebnis) → {pf:[X,Y,…], tp:[…]} oder null ──
 function weg(z,x0,y0,x1,y1){var w=z.wg,b=z.bau;if(!w||!w.ans||!SU()||!WE())return null;var e={x0:x0,y0:y0,x1:x1,y1:y1};if(!WE().nah(e))return null;
@@ -112,17 +119,18 @@ function schritt(z,a,r){var t=r.termin,b=r.bes,anl=r.anl;if(anl)TYP=anl.typ;
  var IX=null;if(b.Q.length>16){IX=new Map();for(i=0;i<b.v.length;i++)IX.set(b.v[i].id,b.v[i])}      // AR4: lange Schlangen (bis 1.600 Zuschauer) ohne Suchen je Platz
  for(i=0;i<b.Q.length;i++){v=IX?IX.get(b.Q[i]):finde(b,b.Q[i]);if(!v)continue;var ziel=Math.min(qm,i*ABSTAND);if(v.q>ziel)v.q=Math.max(ziel,v.q-SCHRITT_Q)}
  if(!b.ende&&b.Q.length&&z.tick>=b.ein){v=finde(b,b.Q[0]);if(v&&v.q<=0){b.Q.shift();b.ein=z.tick+EIN;var s=platz(b,v);
-   if(s<0){v.st=B_RAUS}else{b.sitz[s]=1;v.sitz=s;v.st=B_HINEIN;v.t0=z.tick;v.t=z.tick+dauer(b,s,anl.ein);b.tk++;if(z.bau){z.bau.gold+=TICKET;z.bau.zaehler++}}}}
+   if(s<0){v.st=B_RAUS}else{b.sitz[s]=1;v.sitz=s;v.st=B_HINEIN;v.t0=z.tick;v.t=z.tick+dauer(b,s,tuer(anl,0));b.tk++;if(z.bau){z.bau.gold+=TICKET;z.bau.zaehler++}}}}
  var weg2=false;
  for(i=0;i<b.v.length;i++){v=b.v[i];
   if(v.st===B_HIN){if(laufen(v,b.P[v.pi])){if(b.ende||!b.K)kehren(b,v);else anstellen(b,v)}}
   else if(v.st===B_KEHRT){if(laufen(v,b.P[v.pi]))v.st=0}
   else if(v.st===B_RAUS){if(v.q<qm)v.q=Math.min(qm,v.q+SCHRITT_Q);else kehren(b,v)}
   else if(v.st===B_HINEIN){if(z.tick>=v.t)v.st=B_SITZT}
-  else if(v.st===B_SITZT){if(b.ende&&z.tick>=v.t){v.st=B_HINAUS;v.t0=z.tick;v.t=anl.aus?z.tick+dauer(b,v.sitz,anl.aus):z.tick;b.sitz[v.sitz]=0}}
+  else if(v.st===B_SITZT){if(b.ende&&z.tick>=v.t){v.st=B_HINAUS;v.t0=z.tick;v.t=anl.aus?z.tick+dauer(b,v.sitz,tuer(anl,1)):z.tick;b.sitz[v.sitz]=0}}
   else if(v.st===B_HINAUS){if(z.tick>=v.t){if(!anl.aus){v.st=0;continue}var sp=b.sp[v.sp];
-    if(b.W[v.sp]<0){var w=weg(z,anl.aus[0],anl.aus[1],sp[0],sp[1]);if(w){b.P.push(w);b.W[v.sp]=b.P.length-1}else b.W[v.sp]=M31}
-    if(b.W[v.sp]===M31){v.st=0;continue}v.st=B_HEIM;v.pi=b.W[v.sp];v.i=0;v.rv=0;v.x=anl.aus[0];v.y=anl.aus[1];v.nx=-1;v.sub=0;v.sitz=-1}}
+    var tu=tuer(anl,1);      // N12cb: im Tormodus vom Tor über den Weg zum Ausgangshäuschen, dann heim
+    if(b.W[v.sp]<0){var w=weg(z,anl.aus[0],anl.aus[1],sp[0],sp[1]);if(w&&tu!==anl.aus)w=verbinden(weg(z,tu[0],tu[1],anl.aus[0],anl.aus[1]),w);if(w){b.P.push(w);b.W[v.sp]=b.P.length-1}else b.W[v.sp]=M31}
+    if(b.W[v.sp]===M31){v.st=0;continue}v.st=B_HEIM;v.pi=b.W[v.sp];v.i=0;v.rv=0;v.x=tu[0];v.y=tu[1];v.nx=-1;v.sub=0;v.sitz=-1}}
   else if(v.st===B_HEIM){if(laufen(v,b.P[v.pi]))v.st=0}
   if(!v.st)weg2=true}
  if(weg2)b.v=b.v.filter(function(v){return v.st!==0});
@@ -143,7 +151,7 @@ function meld(z){var r=z.gla&&z.gla.ar,b=r&&r.bes;if(!b)return new Int32Array(1)
  for(var i=0;i<n;i++){var v=b.v[i],o=1+i*MELD,px=v.x*256+128,py=v.y*256+128,pr=0,dir=v.dir;
   if(v.st===B_SCHLANGE||v.st===B_RAUS){if(K){var j=v.q>>8,fr=v.q&255,m=(K.length>>1)-1;if(j>m){j=m;fr=0}px=K[j*2]*256+128;py=K[j*2+1]*256+128;
     if(j<m&&fr){var ddx=dx1(K[j*2],K[j*2+2]),ddy=K[j*2+3]-K[j*2+1];px+=ddx*fr;py+=ddy*fr;dir=v.st===B_RAUS?richtung(ddx,ddy):richtung(-ddx,-ddy)}}}
-  else if(v.st===B_HINEIN||v.st===B_HINAUS){var h=v.st===B_HINEIN?anl.ein:anl.aus;if(h){px=h[0]*256+128;py=h[1]*256+128}pr=v.t>v.t0?Math.min(256,Math.floor((z.tick-v.t0)*256/(v.t-v.t0))):256}
+  else if(v.st===B_HINEIN||v.st===B_HINAUS){var h=anl[v.st===B_HINEIN?'ein':'aus']?tuer(anl,v.st===B_HINAUS):null;if(h){px=h[0]*256+128;py=h[1]*256+128}pr=v.t>v.t0?Math.min(256,Math.floor((z.tick-v.t0)*256/(v.t-v.t0))):256}
   else if(v.st===B_SITZT&&v.sitz>=0){px=(b.ax*16+S[v.sitz][0])*16;py=(b.ay*16+S[v.sitz][1])*16;pr=256}
   else if(v.nx>=0&&v.len){var f=Math.floor(v.sub*256/v.len);if(f>256)f=256;px+=dx1(v.x,v.nx)*f;py+=(v.ny-v.y)*f}
   if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256;

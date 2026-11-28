@@ -66,10 +66,10 @@
    },
    "anlage": "sandviertel",
    "tor": {
-    "ein": -1,
-    "aus": 1
+    "ein": -2,
+    "aus": 2
    },
-   "notiz": "Fläche = attraktion.js ANLAGEN.sandviertel (N12j1), Doppeltor IN/OUT in der Mitte der Südseite, Ausbau bis zum Great Amphitheatre 47 × 47",
+   "notiz": "Fläche = attraktion.js ANLAGEN.sandviertel (N12j1), Doppeltor IN/OUT in der Mitte der Südseite (Türen 2 Felder links und rechts der Mitte wie im Bild, N12cb), Ausbau bis zum Great Amphitheatre 47 × 47",
    "liefer": "n"
   },
   "stands": {
