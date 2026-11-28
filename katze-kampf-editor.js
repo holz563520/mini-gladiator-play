@@ -10,7 +10,7 @@ const nf=(v,d=1)=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maxi
 const STUFEN=['0 · Gewöhnlich','1 · Erfahren','2 · Talentiert','3 · Elite','4 · Champion','5 · Ausnahmetalent','6 · Legende'];
 const WAFFEN=[['gladius','Gladius'],['short','Kurzschwert'],['long','Langschwert'],['dagger','Dolch'],['spear','Speer'],['trident','Dreizack'],['axe','Axt'],['doubleaxe','Doppelaxt'],['club','Keule'],['mace','Streitkolben'],['hammer','Hammer'],['halberd','Hellebarde'],['greatsword','Zweihandschwert'],['fist','Fäuste']];
 const RUEST=[['none','keine'],['leather','Leder'],['medium','Schienen'],['metal','Metall']];
-const val=id=>$(id).value,REGLER=['schaden','haerte','maehne'];
+const val=id=>$(id).value,REGLER=['schaden','haerte','maehne','tear','skalp'];
 
 // ---------- Auswahlfelder ----------
 for(let i=1;i<=3;i++)$('zahlA').insertAdjacentHTML('beforeend',`<option value="${i}"${i===1?' selected':''}>${i}</option>`);
@@ -49,10 +49,10 @@ function karte(a){
  if(a.katze){const D=a.katze,Br=C.breed(D.breed);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(Br.name)} · ${D.weight} kg · Seite A<br>`+
   (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:a.fled?'<span class="tot">geflohen</span>':`${esc(MODE_DE[a.mode]||a.mode)}`+(K.fury(a)?' · <span class="tot">verwundet und wütend</span>':''))+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Mut ${bar(a.morale)} Kraft ${bar(a.energy)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
-  `</div><small>Treffer ${a.hits} · getötet ${a.kills} · Ansprünge ${a.pounces} (gelandet ${a.landed}) · Würgebisse ${a.pins} (Nacken ${a.napes}) · Boxen ${a.boxes} · Festkrallen ${a.grabs} · Aufschlitzen ${a.rakes} · Wegzerren ${a.dragged} · Lauern ${a.lurks} · Scheinangriffe ${a.feints} · ausgewichen ${a.dodges} · zurückgeworfen ${a.recoils} · Gegenangriffe ${a.retorts}`+(K.lame(a)>0?` · lahmt ${Math.round(K.lame(a)*100)} %`:'')+`</small></div>`;}
+  `</div><small>Treffer ${a.hits} · getötet ${a.kills} · Ansprünge ${a.pounces} (gelandet ${a.landed}) · Würgebisse ${a.pins} (Nacken ${a.napes}) · Boxen ${a.boxes} · Festkrallen ${a.grabs} · Aufschlitzen ${a.rakes} · Wegzerren ${a.dragged} · Lauern ${a.lurks} · Scheinangriffe ${a.feints} · ausgewichen ${a.dodges} · zurückgeworfen ${a.recoils} · Gegenangriffe ${a.retorts} · Glieder abgerissen ${a.tears} · Gesichter abgezogen ${a.scalps} (Bisse ins Gesicht ${a.faces})`+(K.lame(a)>0?` · lahmt ${Math.round(K.lame(a)*100)} %`:'')+`</small></div>`;}
  const g=a.g,weg=Object.entries(g.body).filter(([,p])=>p.missing).map(([id])=>M.partName?M.partName(id):id);
  return `<div class="karte"><b>${esc(g.name)}</b> · Mensch · Seite B<br>`+(g.dead?`<span class="tot">tot: ${esc(g.cause||'')}</span>`:a.pinnedBy?'<span class="tot">liegt unter der Katze</span>':a.down?'<span class="tot">am Boden</span>':`Gesundheit ${bar(M.health(g))} Blut ${bar(g.blood??100,1)}`)+
-  (weg.length?`<br><small>fehlt: ${esc(weg.join(', '))}</small>`:'')+'</div>';}
+  (weg.length?`<br><small>fehlt: ${esc(weg.join(', '))}</small>`:'')+(g.flayed?'<br><small class="tot">Gesicht abgezogen</small>':'')+'</div>';}
 function tick(){const r=run;if(!r||S.battle!==r.b)return;const b=r.b;
  let h=`<div class="karte">Zeit <b>${nf(b.time-b.startTime)} s</b> · Zeichenzeit je Katze <b>${nf(K.drawMs||0,2)} ms</b><br>`+(b.ende?`<b>${b.ende.winner<0?(b.ende.timeout?'Zeit abgelaufen':'Niemand steht mehr'):'Seite '+(b.ende.winner?'B':'A')+' gewinnt'}</b>`:'Kampf läuft')+'</div>';
  for(const a of b.actors)h+=karte(a);$('hud').innerHTML=h;
@@ -67,8 +67,8 @@ const cam={x:520,y:390};M.battleCamera=b=>{if(!b?.katze||!run)return null;const 
 
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
- $('serie').innerHTML=`Seite A (Katzen) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Katzen ${R.deadCats} · geflohene Katzen ${R.fled} · Ansprünge ${R.pounces} (gelandet ${R.landed}) · Haltebisse ${R.pins} (Nacken ${R.napes}) · Anschleichen ${R.stalks} · Scheinangriffe ${R.feints} · Boxen ${R.boxes} · Festkrallen ${R.grabs} · Aufschlitzen ${R.rakes} · Wegzerren ${R.dragged} · ausgewichen ${R.dodges} · zurückgeworfen ${R.recoils} · Gegenangriffe ${R.retorts}<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
-if(K.OPT.maehne===0)$('maehne').value='0';// Notausschalter aus der Adresse
+ $('serie').innerHTML=`Seite A (Katzen) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Katzen ${R.deadCats} · geflohene Katzen ${R.fled} · Ansprünge ${R.pounces} (gelandet ${R.landed}) · Haltebisse ${R.pins} (Nacken ${R.napes}) · Anschleichen ${R.stalks} · Scheinangriffe ${R.feints} · Boxen ${R.boxes} · Festkrallen ${R.grabs} · Aufschlitzen ${R.rakes} · Wegzerren ${R.dragged} · ausgewichen ${R.dodges} · zurückgeworfen ${R.recoils} · Gegenangriffe ${R.retorts}<br>Kämpfe mit Abriss <b>${R.fightsTear||0}</b> · Kämpfe mit abgezogenem Gesicht <b>${R.fightsScalp||0}</b> · tote Menschen ${R.deadHumans||0}<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+if(K.OPT.maehne===0)$('maehne').value='0';if(K.OPT.tear===0)$('tear').value='0';if(K.OPT.skalp===0)$('skalp').value='0';// Notausschalter aus der Adresse
 sync();build();
 window.KATZE_KAMPF_ED={build,spec};
 })();
