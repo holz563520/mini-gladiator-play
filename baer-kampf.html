@@ -86,6 +86,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <div class="bbar"><button class="btn primary" type="button" data-nah="crush">Kopf zerdrücken<br><small>Head crushed</small></button>
  <label>Glied<select id="nahGlied"></select></label>
  <button class="btn primary" type="button" data-nah="tear">Glied abreißen<br><small>Limb torn off</small></button>
+ <button class="btn primary" type="button" data-nah="flay">Gesicht abziehen<br><small>Face torn off</small></button>
+ <label>mit<select id="nahWie"><option value="bite">Zähnen</option><option value="claw">Krallen (Lippenbär, am Stehenden)</option></select></label>
  <label class="frei"><input type="checkbox" id="nahKampf" checked> im Kampf (Bär führt den Angriff in der Arena aus)</label>
  <button class="btn" type="button" id="nahStop">Nahaufnahme abbrechen</button></div>
 <p class="sub" id="nahText"></p></div>
@@ -102,6 +104,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <div class="bbar" data-tabs="kampf attacken">
  <label>Abreißen, Häufigkeit (0 = aus): <span id="tearText"></span><input type="range" id="tear" min="0" max="10" step="0.5" value="1"></label>
  <label>Kopfbiss, Häufigkeit (0 = aus): <span id="headText"></span><input type="range" id="head" min="0" max="10" step="0.5" value="1"></label>
+ <label title="B5b: Gesicht abziehen (Bären ab ☠2; 5 % je Biss ins Gesicht am Liegenden oder Gepackten, Lippenbär 10 % und auch mit den Krallen am Stehenden; offener Helm halbiert, geschlossener verhindert es). Ganz aus: Adresse ?skalp=0">Skalpieren, Häufigkeit (0 = aus): <span id="skalpText"></span><input type="range" id="skalp" min="0" max="10" step="0.5" value="1"></label>
  <label>Schaden der Bären: <span id="schadenText"></span><input type="range" id="schaden" min="0.4" max="2" step="0.05" value="1"></label>
  <label>Härte der Bären: <span id="haerteText"></span><input type="range" id="haerte" min="0.4" max="2.5" step="0.05" value="1"></label>
  <label title="Vielfaches des Galopps beim Anrennen und beim Scheinangriff. 1 = Tempo wie vor B3c2. Ganz aus: Adresse ?baerSturm=0">Tempo beim Anrennen: <span id="tempoText"></span><input type="range" id="tempo" min="1" max="2.5" step="0.05" value="1.75"></label>
@@ -119,7 +122,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.BAER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Wurfnetz-Editor), danach die Bären. Die Bärendateien werden nur hier und im Bären-Editor geladen.
-(async()=>{const V='8db7b1ff',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='2a0ae8ba',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','baer','baer-koepfe','baer-mini','baer-kampf','baer-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
