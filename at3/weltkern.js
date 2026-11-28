@@ -68,6 +68,7 @@ function wegLaden(){wsLaden();bauLaden();if(!self.AT3WEG)importScripts('begehbar
 // Notausschalter ?n13a=0: Befehl reiseProbe wird abgelehnt.
 var REI_AUS=/[?&]n13a=0/.test(self.location.search), reiLetzt=-99;
 function reiLaden(){wegLaden();if(!self.AT3REISEN)importScripts('reisen.js'+self.location.search)}
+function tieLaden(){if(!self.AT3TIERE)importScripts('tiere.js'+self.location.search)}   // T1a: Tiergerüst, lädt daten/tiere.json synchron
 function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})}
 function wegSenden(){if(!z.weg||!z.weg.meld.length)return;var M=self.AT3WEGSTROM.meld(z.weg),tr=[];
  for(var i=0;i<M.length;i++){var m=M[i];m.us=wegUs[m.nr]||0;delete wegUs[m.nr];m.helfer=helfer.length;if(m.punkte)tr.push(m.punkte.buffer);if(m.orte)tr.push(m.orte.buffer)}
@@ -160,6 +161,7 @@ self.onmessage=function(e){var d=e.data;
   if(d.stand&&(d.stand.war||d.stand.per||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.WAR_ARTEN[b[2]]}))))warLaden();
   if(d.stand&&(d.stand.weg||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.WEG_ARTEN[b[2]]}))))wegLaden();bauLetzt=-1;
   if(d.stand&&(d.stand.rei||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.REI_ARTEN[b[2]]}))))reiLaden();   // N13a
+  if(d.stand&&(d.stand.tie||(Array.isArray(d.stand.warte)&&d.stand.warte.some(function(b){return b&&K.TIE_ARTEN[b[2]]}))))tieLaden();   // T1a
   if(d.stand){ausS=K.ausStand(d.stand,V.version()+1);if(ausS.fehler){self.postMessage({art:'standFehler',grund:ausS.fehler});return}}   // G3: aus Spielstand
   z=ausS?ausS.z:K.neu(d.seed>>>0,V.version()+1);
   version();
@@ -174,7 +176,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='leute'){try{if(!self.AT3LEUTE)importScripts('stadtleute.js'+self.location.search);self.AT3LEUTE.anfrage(z,d).then(function(r){self.postMessage(r)})}catch(x){self.postMessage({art:'leute',id:d.id,fehler:String(x&&x.message||x)})}}      // N9a: Leute eines Orts aus dem Seed (stadtleute.js)
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
  else if(d.art==='reiseInfo'){var ri=z&&z.rei&&self.AT3REISEN,L=[];if(ri)for(var k=0;k<(d.plaetze||[]).length&&k<256;k++)L.push(self.AT3REISEN.lage(z,d.plaetze[k]|0,z.tick));self.postMessage({art:'reiseInfo',id:d.id,tick:z?z.tick:0,st:ri?self.AT3REISEN.zaehler(z):null,lage:L})}   // N13a
- else if(d.art==='befehl'){if(K.REI_ARTEN[d.befehl]){if(REI_AUS){self.postMessage({art:'abgelehnt',nr:d.nr,grund:'n13a=0'});return}reiLaden()}if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.GEL_ARTEN[d.befehl])gelLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
+ else if(d.art==='befehl'){if(K.TIE_ARTEN[d.befehl])tieLaden();if(K.REI_ARTEN[d.befehl]){if(REI_AUS){self.postMessage({art:'abgelehnt',nr:d.nr,grund:'n13a=0'});return}reiLaden()}if(K.RW_ARTEN[d.befehl])rwLaden();if(K.WS_ARTEN[d.befehl]){wsLaden();if(d.befehl==='weltseed')wsNull()}if(K.BAU_ARTEN[d.befehl])bauLaden();if(K.GEL_ARTEN[d.befehl])gelLaden();if(K.WEG_ARTEN[d.befehl])wegLaden();if(K.WAR_ARTEN[d.befehl])warLaden();var f=K.befehl(z,{nr:d.nr,art:d.befehl,wert:d.wert});
   if(f){self.postMessage({art:'abgelehnt',nr:d.nr,grund:f});return}
   if(modus==='takt'&&(z.tempo===0||!sichtbar)){anw();version();neuesBild=true;letzt=performance.now();senden();bauSenden();gelSenden();warSenden();glaSenden();if(z.tempo>0&&sichtbar)plane(0)}}
  else if(d.art==='puffer'){if(puffer.length<3)puffer.push(d.buf);if(neuesBild&&modus==='takt')senden()}
@@ -187,6 +189,6 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)
  else if(d.art==='wsPuffer'){if(wsPool.length<8)wsPool.push(d.buf)}
  else if(d.art==='rwStand'){var t0=performance.now(),st=z.rw?self.AT3RW.stand(z.rw):null;self.postMessage({art:'rwStand',id:d.id,stand:st,ms:performance.now()-t0,bytes:z.rw?self.AT3RW.bytes(z.rw)+z.e.byteLength:z.e.byteLength})}
- else if(d.art==='lauf'){if(d.befehle.some(function(b){return K.RW_ARTEN[b.art]}))rwLaden();if(d.befehle.some(function(b){return K.WS_ARTEN[b.art]})){wsLaden();wsNull()}if(d.befehle.some(function(b){return K.BAU_ARTEN[b.art]}))bauLaden();if(d.befehle.some(function(b){return K.GEL_ARTEN[b.art]}))gelLaden();if(d.befehle.some(function(b){return K.WAR_ARTEN[b.art]}))warLaden();if(d.befehle.some(function(b){return K.REI_ARTEN[b.art]}))reiLaden();rwNull();if(timer!=null){clearTimeout(timer);timer=null}z=K.neu(d.seed>>>0,V.version()+1);version();selbst=fremd=0;wartet=false;
+ else if(d.art==='lauf'){if(d.befehle.some(function(b){return K.RW_ARTEN[b.art]}))rwLaden();if(d.befehle.some(function(b){return K.WS_ARTEN[b.art]})){wsLaden();wsNull()}if(d.befehle.some(function(b){return K.BAU_ARTEN[b.art]}))bauLaden();if(d.befehle.some(function(b){return K.GEL_ARTEN[b.art]}))gelLaden();if(d.befehle.some(function(b){return K.WAR_ARTEN[b.art]}))warLaden();if(d.befehle.some(function(b){return K.REI_ARTEN[b.art]}))reiLaden();if(d.befehle.some(function(b){return K.TIE_ARTEN[b.art]}))tieLaden();rwNull();if(timer!=null){clearTimeout(timer);timer=null}z=K.neu(d.seed>>>0,V.version()+1);version();selbst=fremd=0;wartet=false;
   lauf={id:d.id,befehle:d.befehle.slice().sort(function(a,b){return a.tick-b.tick}),bis:d.bis,i:0,s:0,nr:0,t0:performance.now()};modus='lauf';laufen()}
  else if(d.art==='testAusfall'){throw new Error('Probe-Ausfall im Weltkern')}};

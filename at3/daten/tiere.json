@@ -1,0 +1,60 @@
+{
+  "_info": "Tierarten von Arena Theory 3.0 (Schritt T1a, AT3_GEBAEUDE.md 9a). Alle Zahlen sind Vorschläge (Regel 11). Biome = Nummern aus weltgen.js BIOM (3 Wüste, 4 Steppe, 5 Wald, 6 Sumpf, 7 Tundra, 8 Fels, 9 Schnee, 13 Grasland, 14 Savanne, 15 Mittelmeer-Buschland, 16 Regenwald, 17 Mangroven). dichte = erwartete Gruppen je Kartenstück (64 × 64 Felder) in Tausendsteln, wenn das ganze Stück passt; anteilig nach passenden Feldern. herde = [min, max] Tiere je Gruppe. werte 0–100 wie Hunde und Bären in 1.0 (kraft, tempo, ausdauer, wild, gehorsam), je [min, max]. beute = Waren aus waren.json beim Erlegen. lebend = Wert lebend (Faktor wie waren.json preis). nachwachsen = Spieltage, bis ein erlegtes oder gefangenes Tier ersetzt ist; heilen = Spieltage, bis eine Wunde verheilt. alter = [min, max] Jahre beim Entstehen, leben = Lebenserwartung. nahMensch: nur in Kartenstücken mit Straße oder Ortsplatz. quelle = Vorbild in 1.0 (Regel 17).",
+  "fassung": 1,
+  "arten": [
+    {
+      "id": "reh", "name": "Roe Deer", "gruppe": "jagdwild",
+      "info": "A roe deer, all eyes and nerves. It grazes, it listens, and it has no idea there is a kitchen in its future.",
+      "biome": [4, 5, 13, 15], "dichte": 3000, "herde": [1, 3],
+      "werte": {"kraft": [15, 25], "tempo": [70, 85], "ausdauer": [55, 70], "wild": [20, 35], "gehorsam": [0, 5]},
+      "beute": {"meat": 8, "hides": 1, "bones": 1}, "lebend": 6,
+      "nachwachsen": 10, "heilen": 3, "alter": [1, 8], "leben": 12, "gefahr": 0,
+      "quelle": {"datei": "outside-art.js", "art": "reh", "flucht": 260, "gehen": 24, "rennen": 260, "kartei": "tier-reh"}
+    },
+    {
+      "id": "wildschwein", "name": "Wild Boar", "gruppe": "jagdwild",
+      "info": "A wild boar: bristles, tusks and a firm opinion about anyone who comes too close. The opinion is usually right.",
+      "biome": [5, 6, 13, 15], "dichte": 1500, "herde": [3, 8], "leittier": true,
+      "werte": {"kraft": [50, 65], "tempo": [45, 55], "ausdauer": [55, 65], "wild": [60, 75], "gehorsam": [0, 5]},
+      "beute": {"meat": 14, "hides": 1, "bones": 1, "tallow": 1}, "lebend": 8,
+      "nachwachsen": 8, "heilen": 3, "alter": [1, 7], "leben": 10, "gefahr": 1,
+      "quelle": {"datei": "outside-art.js", "art": "schwein", "flucht": 120, "gehen": 14, "rennen": 110}
+    },
+    {
+      "id": "hase", "name": "Hare", "gruppe": "jagdwild",
+      "info": "A hare. Fast, flat-footed and fond of zigzags. Makes a fine stew and a poor gladiator.",
+      "biome": [4, 5, 7, 13, 14, 15], "dichte": 4000, "herde": [1, 2],
+      "werte": {"kraft": [3, 8], "tempo": [75, 90], "ausdauer": [40, 55], "wild": [10, 20], "gehorsam": [0, 5]},
+      "beute": {"meat": 2, "furs": 1}, "lebend": 1,
+      "nachwachsen": 3, "heilen": 2, "alter": [0, 3], "leben": 5, "gefahr": 0,
+      "quelle": {"datei": "outside-art.js", "art": "hase", "flucht": 200, "gehen": 20, "rennen": 240}
+    },
+    {
+      "id": "wolf", "name": "Wolf", "gruppe": "gefaehrlich",
+      "info": "A wolf. It travels with family, eats with family, and considers you a meal the family has not met yet.",
+      "biome": [4, 5, 7, 8], "dichte": 300, "herde": [3, 7], "leittier": true,
+      "werte": {"kraft": [68, 80], "tempo": [60, 72], "ausdauer": [88, 98], "wild": [86, 96], "gehorsam": [0, 10]},
+      "beute": {"meat": 6, "furs": 1, "bones": 1}, "lebend": 20,
+      "nachwachsen": 20, "heilen": 4, "alter": [1, 8], "leben": 10, "gefahr": 2,
+      "quelle": {"datei": "hund.js", "rasse": "wolf", "kampf": "dog"}
+    },
+    {
+      "id": "baer", "name": "Brown Bear", "gruppe": "gefaehrlich",
+      "info": "A brown bear, the plain kind every legion learned to fear. Plain is relative at three hundred kilos.",
+      "biome": [5, 7, 8], "dichte": 150, "herde": [1, 1],
+      "werte": {"kraft": [63, 75], "tempo": [52, 64], "ausdauer": [54, 66], "wild": [54, 66], "gehorsam": [0, 5]},
+      "beute": {"meat": 30, "furs": 2, "bones": 2, "tallow": 3}, "lebend": 60,
+      "nachwachsen": 40, "heilen": 5, "alter": [3, 20], "leben": 25, "gefahr": 3,
+      "quelle": {"datei": "baer.js", "sorte": "brown"}
+    },
+    {
+      "id": "hund", "name": "Stray Dog", "gruppe": "nahMensch",
+      "info": "A stray dog. Somebody's guard dog once, now everybody's problem. Hangs around roads, waiting for carts and mistakes.",
+      "biome": [3, 4, 5, 6, 7, 8, 13, 14, 15, 16, 17], "dichte": 500, "herde": [3, 6], "leittier": true, "nahMensch": true,
+      "werte": {"kraft": [45, 70], "tempo": [55, 70], "ausdauer": [50, 70], "wild": [40, 65], "gehorsam": [10, 40]},
+      "beute": {"meat": 4, "hides": 1}, "lebend": 10,
+      "nachwachsen": 6, "heilen": 3, "alter": [1, 9], "leben": 12, "gefahr": 1,
+      "quelle": {"datei": "hund.js", "rassen": ["alaunt", "molosser", "presa", "dogo", "fila", "boerboel", "owtscharka", "dogge", "tosa"], "kampf": "dog"}
+    }
+  ]
+}
