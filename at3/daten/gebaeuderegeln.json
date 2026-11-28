@@ -1,0 +1,309 @@
+{
+ "format": "at3-gebaeuderegeln",
+ "version": 1,
+ "hinweis": "N12ca (28.11.2026, AT3_NEUAUSRICHTUNG.md 3.3, Fahrplan Regel 20): Gebäuderegeln für das Arena-Gelände. Die Art kommt aus dem Feld „zugang“ in gebaeude.json (attraktion / bude / tuer / teil), hier stehen Fläche, Zugangsseite, Breite von Tor, Theke oder Tür, Lieferzugang, Ausbaureserve und Ausbaufläche. Alles im Bauplan des Gebäudes mit der Vorderseite nach Süden (Seite s), gedreht wird beim Setzen (dreh 0–3, gegen den Uhrzeigersinn auf der Karte). „liefer“: n/w/s/e = eigene Seite, „tuer“ = durch die Tür, „theke“ = über die Theke, null = keine Lieferung. Zahlen sind Vorschläge (Regel 11), „vorschlag“ nennt die Angaben ohne Vorlage. Gerechnet wird in gebaeuderegeln.js.",
+ "arten": {
+  "attraktion": {
+   "de": "Attraktion",
+   "en": "Attraction",
+   "zugang": "tor",
+   "seite": "s",
+   "breite": 2,
+   "haeuschen": true,
+   "schlange": true,
+   "reserve": 2,
+   "liefer": "n",
+   "text": "Ein Tor für hinein und hinaus. Eingangs- und Ausgangshäuschen an der Straße, Warteschlange vom Eingangshäuschen zum Tor, normaler Weg vom Tor zum Ausgangshäuschen."
+  },
+  "bude": {
+   "de": "Bude / Besucherdienst",
+   "en": "Stall / visitor service",
+   "zugang": "theke",
+   "seite": "s",
+   "breite": 2,
+   "haeuschen": false,
+   "schlange": false,
+   "reserve": 0,
+   "liefer": "n",
+   "anstehen": 1,
+   "text": "Theke zum normalen Weg, keine Warteschlange, keine Häuschen. Kurzes Anstehen vor der Theke darf den Durchgang nicht sperren. Lieferung von hinten oder über die Theke."
+  },
+  "tuer": {
+   "de": "Betriebsgebäude",
+   "en": "Service building",
+   "zugang": "tuer",
+   "seite": "s",
+   "breite": 1,
+   "haeuschen": false,
+   "schlange": false,
+   "reserve": 1,
+   "liefer": "tuer",
+   "text": "Eine erreichbare Tür, Lieferung durch die Tür oder einen eigenen Lieferzugang. Keine Besucherwarteschlange."
+  },
+  "teil": {
+   "de": "Teil einer Anlage",
+   "en": "Part of a structure",
+   "zugang": null,
+   "seite": null,
+   "breite": 0,
+   "haeuschen": false,
+   "schlange": false,
+   "reserve": 0,
+   "liefer": null,
+   "text": "Gehört zu einer Anlage (Ränge, Queue Path, Segelmast, Sprühturm), kein eigener Zugang."
+  }
+ },
+ "gebaeude": {
+  "arena": {
+   "w": 25,
+   "h": 17,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "ausbau": {
+    "w": 47,
+    "h": 47
+   },
+   "anlage": "sandviertel",
+   "tor": {
+    "ein": -1,
+    "aus": 1
+   },
+   "notiz": "Fläche = attraktion.js ANLAGEN.sandviertel (N12j1), Doppeltor IN/OUT in der Mitte der Südseite, Ausbau bis zum Great Amphitheatre 47 × 47",
+   "liefer": "n"
+  },
+  "stands": {
+   "w": 4,
+   "h": 2,
+   "vorschlag": [
+    "Fläche"
+   ]
+  },
+  "fighting-pit": {
+   "w": 9,
+   "h": 9,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "liefer": "n"
+  },
+  "training-yard": {
+   "w": 8,
+   "h": 8,
+   "vorschlag": [
+    "Fläche"
+   ]
+  },
+  "racetrack": {
+   "w": 12,
+   "h": 36,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "ausbau": {
+    "w": 28,
+    "h": 96
+   },
+   "liefer": "n"
+  },
+  "beastrium": {
+   "w": 10,
+   "h": 10,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "liefer": "n"
+  },
+  "menagerie": {
+   "w": 12,
+   "h": 10,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "liefer": "n"
+  },
+  "waffenkammer": {
+   "w": 5,
+   "h": 5,
+   "vorschlag": [
+    "Fläche"
+   ]
+  },
+  "unterkunft": {
+   "w": 6,
+   "h": 8,
+   "vorschlag": [
+    "Fläche"
+   ]
+  },
+  "queue": {
+   "w": 1,
+   "h": 1,
+   "vorschlag": [
+    "Fläche"
+   ]
+  },
+  "stall-porridge": {
+   "w": 3,
+   "h": 3
+  },
+  "stall-fish": {
+   "w": 3,
+   "h": 3
+  },
+  "stall-sausage": {
+   "w": 4,
+   "h": 4
+  },
+  "stall-pie": {
+   "w": 4,
+   "h": 4
+  },
+  "stall-roast": {
+   "w": 4,
+   "h": 4
+  },
+  "stall-exotic": {
+   "w": 6,
+   "h": 6
+  },
+  "stall-beer": {
+   "w": 4,
+   "h": 4
+  },
+  "stall-wine": {
+   "w": 4,
+   "h": 4
+  },
+  "stall-water": {
+   "w": 2,
+   "h": 2,
+   "liefer": "theke"
+  },
+  "stall-souvenir": {
+   "w": 4,
+   "h": 4
+  },
+  "stall-portrait": {
+   "w": 6,
+   "h": 4
+  },
+  "stall-programme": {
+   "w": 2,
+   "h": 2,
+   "liefer": "theke"
+  },
+  "stall-cushion": {
+   "w": 2,
+   "h": 2,
+   "liefer": "theke"
+  },
+  "betting": {
+   "w": 4,
+   "h": 4
+  },
+  "massage": {
+   "w": 6,
+   "h": 6,
+   "liefer": "n"
+  },
+  "arena-bath": {
+   "w": 12,
+   "h": 12,
+   "liefer": "n"
+  },
+  "fortune": {
+   "w": 4,
+   "h": 4
+  },
+  "healer-stall": {
+   "w": 4,
+   "h": 4
+  },
+  "sparsiones": {
+   "w": 2,
+   "h": 2
+  },
+  "petal-thrower": {
+   "w": 2,
+   "h": 2,
+   "liefer": "theke"
+  },
+  "rotten-fruit": {
+   "w": 2,
+   "h": 2,
+   "liefer": "theke"
+  },
+  "public-latrine": {
+   "w": 4,
+   "h": 4,
+   "liefer": "n",
+   "notiz": "Lieferzugang hinten = Abholung durch den Kloakenkarren"
+  },
+  "sand-store": {
+   "w": 4,
+   "h": 4
+  },
+  "velarium": {
+   "w": 1,
+   "h": 1
+  },
+  "torch-store": {
+   "w": 4,
+   "h": 4
+  },
+  "banner-hall": {
+   "w": 5,
+   "h": 6
+  },
+  "spoliarium": {
+   "w": 7,
+   "h": 7,
+   "liefer": "n"
+  },
+  "infirmary": {
+   "w": 8,
+   "h": 9,
+   "liefer": "n"
+  },
+  "cells": {
+   "w": 6,
+   "h": 6,
+   "liefer": "n"
+  },
+  "slave-market": {
+   "w": 8,
+   "h": 8,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "liefer": "n"
+  },
+  "kennels": {
+   "w": 7,
+   "h": 7,
+   "liefer": "n"
+  },
+  "beast-catcher": {
+   "w": 7,
+   "h": 7,
+   "liefer": "n"
+  },
+  "fodder-store": {
+   "w": 4,
+   "h": 4
+  },
+  "hall-of-dead": {
+   "w": 8,
+   "h": 10,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "liefer": "n"
+  },
+  "vice-tent": {
+   "w": 4,
+   "h": 4
+  }
+ }
+}
