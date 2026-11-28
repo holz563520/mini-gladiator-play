@@ -45,6 +45,8 @@ function sitze(A){var O=A.orte;if(O._n5bSitz)return O._n5bSitz;var nO=O.length,S
  try{Object.defineProperty(O,'_n5bSitz',{value:S})}catch(x){}return S}
 // Größe 2–7 des Orts k
 function groesse(seed,A,k){var c=A.orte[k],z=c&0xffffff,art=c>>>24,h=zz(seed,z,1)&1,g=art===2?4:art===4?5:art===3?3+h:2+h;return Math.max(g,sitze(A)[k])}
+// Einwohner aus dem Seed zur Größe g (Grundstand ohne Wachstum, N7c1 herausgelöst, Rechnung unverändert)
+function grundEinw(seed,z,g){var E=EINW[g];return Math.round(E[0]*Math.pow(E[1]/E[0],u01(zz(seed,z,2))))}
 // Ort k (Nummer in A.orte) in Zelle suchen
 function ortNr(A,zelle){var O=A.orte;if(!O._n5bNr){var M=new Map();for(var k=0;k<O.length;k++)M.set(O[k]&0xffffff,k);try{Object.defineProperty(O,'_n5bNr',{value:M})}catch(x){return M.get(zelle)}}return O._n5bNr.get(zelle)}
 
@@ -89,10 +91,11 @@ function daten(geb,rez,kul){var G=geb.gebaeude,zon={},bz={},aus={},K=[];
  return{G:G,kand:kand,zon:zon,K:K}}
 
 // Ortsbilanz aus Rohdaten und Daten: Einwohner je Stufe, Leitgebäude [{nr,id,name,n}], Zusatz {gruppe,n} oder null
-function bilanz(seed,r,D){var g=r.g,z=r.zelle,K=D.K[r.kultur]||null,an={},s;
+// N7c1: einw (optional) = Einwohner zur Spielzeit aus ortswachstum.js (r.g ist dann die Größe zur Spielzeit); ohne einw wie vorher
+function bilanz(seed,r,D,einw){var g=r.g,z=r.zelle,K=D.K[r.kultur]||null,an={},s;
  r.zonen.forEach(function(e){an[e[0]]=e[1]/100});
  // Einwohner: gleichmäßig auf der Log-Skala in der Spanne der Größe, verteilt auf die Stufen bis zur höchsten
- var E=EINW[g],ges=Math.round(E[0]*Math.pow(E[1]/E[0],u01(zz(seed,z,2)))),hoch=HOCH[g],sum=0,i,je=[0,0,0,0,0,0];
+ var ges=einw!=null?einw:grundEinw(seed,z,g),hoch=HOCH[g],sum=0,i,je=[0,0,0,0,0,0];
  for(i=0;i<hoch;i++)sum+=ANTEIL[i];var rest=ges;for(i=hoch-1;i>0;i--){je[i]=Math.round(ges*ANTEIL[i]/sum);rest-=je[i]}je[0]=rest;
  // Leitgebäude: Punkte = Anteil der passenden Zonen + Küste + Fluss, mal Eigenart (Wurzel aus 2 / (1 + Zahl der Zonen)), mal Lieblingsware der Kultur, mal Zufall; Häfen setzen den Hafen nach vorn
  var C=[];D.kand.forEach(function(b){if(b.stufe>STUFE[g])return;s=0;for(var q in an)if(b.zonen&(1<<q))s+=an[q];
@@ -143,6 +146,6 @@ function entpack(a,D){var v=new DataView(a.buffer,a.byteOffset,a.byteLength),lei
  return{posten:po,format:a[0],g:a[1],kultur:a[2],art:a[3],zelle:v.getUint32(4,true),einheit:v.getUint16(8,true),zusatz:a[10]?{gruppe:GRUPPEN[a[10]-1],n:a[11]}:null,leit:leit,stufen:st,einwohner:e}}
 
 var P={AUS:AUS,GNAME:GNAME,EINW:EINW,HOCH:HOCH,ANTEIL:ANTEIL,LEIT:LEIT,ARBEIT:ARBEIT,ZUS:ZUS,GEB_ZUS:GEB_ZUS,BYTES:BYTES,
- sitze:sitze,groesse:groesse,ortNr:ortNr,roh:roh,flussAchse:flussAchse,kuesteSeite:kuesteSeite,huegel:huegel,BERG:BERG,daten:daten,bilanz:bilanz,voll:voll,groesseName:groesseName,zeile:zeile,stufenText:stufenText,zahl:zahl,pack:pack,entpack:entpack};
+ sitze:sitze,groesse:groesse,grundEinw:grundEinw,ortNr:ortNr,roh:roh,flussAchse:flussAchse,kuesteSeite:kuesteSeite,huegel:huegel,BERG:BERG,daten:daten,bilanz:bilanz,voll:voll,groesseName:groesseName,zeile:zeile,stufenText:stufenText,zahl:zahl,pack:pack,entpack:entpack};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3ORTE=P;
 })(typeof self!=='undefined'?self:this);

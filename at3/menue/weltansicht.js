@@ -19,6 +19,8 @@
 // N5b: Einfärbung „Ortsgrößen“ (Orte nach Größe G2–G7, Städte als Kreuz), Antippen zeigt Ortskarte (voller Name, Größe, Einwohner je Stufe, Leitgebäude,
 // Zonenmischung), darunter Zahlen je Größe, häufigste Spezialisierungen und die größten Orte. orte.js und die Daten erst beim ersten Umschalten;
 // alle Orte werden in Scheiben zu höchstens rund 4 ms gerechnet (nie je Bild).
+// N7c1: unter „Ortsgrößen“ Regler „Spieltag“ (0–3.000): Karte färbt jeden Ort in seiner Größe an dem Tag, Zahlen gewachsen/geschrumpft/nur dichter, Auswahl
+// der Orte, Antippen zeigt Stand am Tag und Grundstand. ortswachstum.js mit den Ortsdaten geladen (Notausschalter ?n7c=0: Regler aus).
 // N5c: Einfärbung „Außenposten“ (Posten je Gruppe als Punkt neben ihrem Ort, Gehöfte hell), Antippen eines Orts oder Postens zeigt die Posten,
 // darunter Zahlen je Art und Gruppe und je Ortsgröße. aussenposten.js mit den Ortsdaten geladen (Notausschalter ?n5c=0: keine Posten).
 // N5d: Einfärbung „Straßenränge“ (Straßenzellen nach Rang Trail … Imperial Road, Caravan Route, Haltepunkte als Punkte; Region: Linienbreite nach Rang,
@@ -106,7 +108,7 @@ var GFARBE=[0,0,3,5,52,37,35,48];
 function ortBild(d){var bio=erd.bio,i,k,O=OD.O;
  for(i=0;i<N;i++){var b=erd.flu[i]>1&&bio[i]!==12?10:bio[i];d[i]=farbeVon(b,erd.E[i],0)}
  function px(x,y,c){if(y<0||y>=GH)return;d[y*GW+((x%GW)+GW)%GW]=pal[c]}
- for(k=0;k<erd.orte.length;k++){var z=erd.orte[k]&0xffffff,x=z%GW,y=(z/GW)|0,g=O.groesse(erd.seed>>>0,erd,k),c=GFARBE[g];
+ for(k=0;k<erd.orte.length;k++){var z=erd.orte[k]&0xffffff,x=z%GW,y=(z/GW)|0,ws=WTAG?wStand(k):null,g=ws?ws.g:O.groesse(erd.seed>>>0,erd,k),c=GFARBE[g];   // N7c1: Größe am gewählten Spieltag
   if(g===7){for(var a=-2;a<=2;a++){px(x+a,y,1);px(x,y+a,1)}}if(g>=5){px(x-1,y,c);px(x+1,y,c);px(x,y-1,c);px(x,y+1,c)}px(x,y,c)}}
 // N5c: Orte dunkel, Posten je Gruppe als Punkt (erst wenn alle Orte gerechnet sind, sonst nur die Orte und die Rechnung startet)
 var PFARBE={mine:48,stein:52,holz:5,nass:35,jagd:37,hof:3};
@@ -139,14 +141,21 @@ function sListe(o){if(!erd||!erd.kanten){o.innerHTML='<p class="leise">Noch kein
  h+='<p><b>Am Weg</b>: '+SD.S.HALT.slice(1).map(function(n,x){return '<i class="amp" style="background:'+F[35]+'"></i>'+SHDE[n]+' '+tsd(Z.halt[x+1])}).join(' · ')+'</p>';
  o.innerHTML=h+'<p class="leise">Alle Wege führen nach Rom. Die meisten davon sind Trampelpfade, und an jedem steht einer, der Zoll will.</p>'}
 function ortLaden(){return odLaden||(odLaden=Promise.all([window.AT3ED.lade('welt','orte.js'),helfer(),window.AT3ED.lade('welt','aussenposten.js').catch(function(){}),window.AT3ED.lade('welt','daten/gebaeude.json'),window.AT3ED.lade('welt','daten/rezepte.json'),
-  window.AT3ED.lade('welt','daten/kulturen.json'),window.AT3ED.lade('welt','sprache/en.json')]).then(function(r){var O=window.AT3ORTE;if(O.AUS)throw new Error('aus');
-  var AP=window.AT3POSTEN;OD={O:O,D:O.daten(r[3],r[4],r[5]),TX:r[6].texte,AP:AP&&!AP.AUS?AP:null};vListe();erdBild()}))}
+  window.AT3ED.lade('welt','daten/kulturen.json'),window.AT3ED.lade('welt','sprache/en.json'),window.AT3ED.lade('welt','ortswachstum.js').catch(function(){})]).then(function(r){var O=window.AT3ORTE;if(O.AUS)throw new Error('aus');
+  var AP=window.AT3POSTEN,WA=window.AT3WACHSTUM;OD={O:O,D:O.daten(r[3],r[4],r[5]),TX:r[6].texte,AP:AP&&!AP.AUS?AP:null,W:WA&&!WA.AUS?WA:null};vListe();erdBild()}))}
 function otx(k,w){var s=OD.TX[k];if(s==null)return k;for(var x in w||{})s=s.split('{'+x+'}').join(w[x]);return s}
 function ortBilanz(k){var sd=erd.seed>>>0,b=OD.O.bilanz(sd,OD.O.roh(sd,erd,k,ONh),OD.D),z=b.roh.zelle;      // N5c: mit Außenposten
- var oP=WGh&&WGh.ortPunkt;b.posten=OD.AP?OD.AP.posten(sd,b,OD.AP.umgebung(sd,erd,k),OD.D,oP?oP(sd,erd,z%GW,(z/GW)|0):null,OD.AP.fremde&&oP?OD.AP.fremde(sd,erd,k,oP,OD.O):null):[];return b}   // N6b4b1: Abstand zu fremden Orten
+ var oP=WGh&&WGh.ortPunkt,P0=oP?oP(sd,erd,z%GW,(z/GW)|0):null,F=OD.AP&&OD.AP.fremde&&oP?OD.AP.fremde(sd,erd,k,oP,OD.O):null;
+ b.posten=OD.AP?OD.AP.posten(sd,b,OD.AP.umgebung(sd,erd,k),OD.D,P0,F):[];   // N6b4b1: Abstand zu fremden Orten
+ if(OD.W)b.gPlatz=OD.W.platz(OD.AP,b.roh.g,b.posten,P0,F);return b}   // N7c1: Platz für die nächste Größe zwischen den eigenen Posten
+// N7c1: Stand des Orts k am Spieltag WTAG (null = noch nicht alle Orte gerechnet oder Wachstum aus)
+var WTAG=0, wRaf=0;
+function wStand(k){if(!OD||!OD.W||!OB||OB.erd!==erd)return null;var b=OB.B[k];if(!b)return null;var sd=erd.seed>>>0;
+ if(!b._wo)b._wo=OD.W.ort(OD.O,sd,erd,k,b.gPlatz);return OD.W.amTag(sd,b._wo,WTAG)}
 function ortText(i){if(!erd||!erd.orte)return '';if(OD&&OD.O.AUS)return 'Ortskarten aus (Notausschalter ?n5b=0). · ';if(!OD)return 'Die Orte werden gezählt … · ';if(!(erd.ort[i]&15))return '';
  var k=ortNr0(i);if(k==null)return '';var b=ortBilanz(k),r=b.roh,O=OD.O;
- return 'Ort: '+O.voll(b,otx)+' · G'+r.g+' '+O.groesseName(r.g,otx)+(r.sitz?' (Sitz)':'')+' · '+O.zahl(b.einwohner)+' Einwohner ('+O.stufenText(b,otx)+') · Leitgebäude: '+
+ var ws=WTAG?wStand(k):null,wt=ws?'Am Spieltag '+O.zahl(WTAG)+': G'+ws.g+' '+O.groesseName(ws.g,otx)+', '+O.zahl(ws.einw)+' Einwohner'+(ws.g>r.g?' (gewachsen)':ws.g<r.g?' (geschrumpft)':ws.dicht?' (will wachsen, kein Platz: nur dichter)':'')+' · Grundstand: ':'';   // N7c1
+ return 'Ort: '+O.voll(b,otx)+' · '+wt+'G'+r.g+' '+O.groesseName(r.g,otx)+(r.sitz?' (Sitz)':'')+' · '+O.zahl(b.einwohner)+' Einwohner ('+O.stufenText(b,otx)+') · Leitgebäude: '+
   b.leit.map(function(l){return l.name+' ×'+l.n}).join(', ')+' · Umgebung: '+r.zonen.map(function(e){return ZONEN[e[0]]+' '+e[1]+' %'}).join(', ')+(r.kueste?', Küste':'')+(r.fluss?', Fluss':'')+' · '+postenText(b)}
 function postenText(b){if(!OD.AP)return farbe===8?'Außenposten aus (Notausschalter ?n5c=0). · ':'';var r=b.roh,nm=r.name;
  return b.posten.length?'Außenposten: '+b.posten.map(function(p){return OD.AP.zeile(p,nm,otx)+' (Zelle '+(p.dx>0?'+':'')+p.dx+' / '+(p.dy>0?'+':'')+p.dy+')'}).join(' · ')+' · ':'Keine Außenposten. · '}
@@ -180,7 +189,24 @@ function oListe(o){if(!erd||!erd.orte){o.innerHTML='<p class="leise">Noch keine 
  h+='<details class="leise"><summary>Die 40 größten Orte</summary>'+L.map(function(b){return '<p>'+esc(O.zeile(b,otx))+'</p>'}).join('')+'</details>';
  var Z=B.filter(function(b){return b.zusatz}).slice(0,40);
  h+='<details class="leise"><summary>Beinamen (Auswahl)</summary>'+Z.map(function(b){return '<p>'+esc(O.voll(b,otx))+' ('+O.groesseName(b.roh.g,otx)+', '+b.zusatz.gruppe+')</p>'}).join('')+'</details>';
- o.innerHTML=h+'<p class="leise">Jeder Ort hält sich für unverzichtbar. Die Steuerlisten sehen das genauso.</p>'}
+ o.innerHTML=wKopf()+h+'<p class="leise">Jeder Ort hält sich für unverzichtbar. Die Steuerlisten sehen das genauso.</p>';wFeld()}
+// N7c1: Wachsen und Schrumpfen: Regler Spieltag (Karte zeigt die Größe an dem Tag), Zahlen und Auswahl der gewachsenen und geschrumpften Orte
+function wKopf(){if(!OD.W)return '<p class="leise">Wachsen und Schrumpfen aus (Notausschalter ?n7c=0 oder ortswachstum.js fehlt).</p>';
+ return '<div class="wZeile"><b>Wachsen und Schrumpfen (N7c1)</b> <label>Spieltag <input type="range" id="waTag" min="0" max="3000" step="10" value="'+WTAG+'" style="width:14em;vertical-align:middle"></label> <span id="waTagZ"></span></div><div id="waWachs"></div>'}
+function wFeld(){var r=q('#waTag');if(!r)return;r.oninput=function(){WTAG=+r.value;wStat();if(!wRaf)wRaf=requestAnimationFrame(function(){wRaf=0;erdBild()})};wStat()}
+function wStat(){var o=q('#waWachs'),z=q('#waTagZ');if(!o||!OB||OB.erd!==erd)return;var O=OD.O,W=OD.W,sd=erd.seed>>>0,B=OB.B,F=window.AT3_64.PALETTEN.A.farben;
+ if(z)z.textContent='Tag '+O.zahl(WTAG)+' (Epoche '+W.epoche(WTAG)+', '+W.EPOCHE+' Tage je Stand)';
+ var nG=[0,0,0,0,0,0,0,0],gw=0,gs=0,di=0,ne=0,e0=0,e1=0,jetzt=0,LW=[],LS=[];
+ B.forEach(function(b,k){var s=wStand(k);if(!s)return;var g0=b.roh.g;nG[s.g]++;e0+=b.einwohner;e1+=s.einw;if(s.einw!==b.einwohner)ne++;if(s.dicht)di++;
+  if(WTAG&&W.wechsel(sd,b._wo,WTAG).vorher)jetzt++;
+  var t=O.voll(b,otx)+': G'+g0+' → G'+s.g+' '+O.groesseName(s.g,otx)+', '+O.zahl(b.einwohner)+' → '+O.zahl(s.einw)+' Einwohner';
+  if(s.g>g0){gw++;if(LW.length<25)LW.push(t)}else if(s.g<g0){gs++;if(LS.length<25)LS.push(t)}});
+ var h='<p>'+[2,3,4,5,6,7].map(function(q2){return '<i class="amp" style="background:'+F[GFARBE[q2]]+'"></i>G'+q2+' '+O.zahl(nG[q2])}).join(' · ')+'</p>';
+ h+='<p class="leise">Größer als im Grundstand: '+O.zahl(gw)+' · kleiner: '+O.zahl(gs)+' · Einwohner geändert: '+O.zahl(ne)+' · will wachsen, kein Platz (nur dichter): '+O.zahl(di)+
+  ' · Wechsel genau zu Beginn dieser Epoche: '+O.zahl(jetzt)+' · Einwohner gesamt '+O.zahl(e0)+' → '+O.zahl(e1)+'</p>';
+ h+='<details class="leise"><summary>Gewachsen (Auswahl)</summary>'+(LW.length?LW.map(function(x){return '<p>'+esc(x)+'</p>'}).join(''):'<p>Keiner. Noch.</p>')+'</details>';
+ h+='<details class="leise"><summary>Geschrumpft (Auswahl)</summary>'+(LS.length?LS.map(function(x){return '<p>'+esc(x)+'</p>'}).join(''):'<p>Keiner. Die Seuche wartet noch.</p>')+'</details>';
+ o.innerHTML=h+'<p class="leise">Wo es Brot gibt, ziehen Leute hin. Wo es keins gibt, ziehen sie weiter, meist mit Fackeln.</p>'}
 // W1b: Netz der Erde als eigenes durchsichtiges Bild (ein Punkt je Zelle), einmal je Welt; liegt in der Erdansicht über dem Erdbild
 function netzBild(){if(!erd||!erd.ort)return;var g=netzCv.getContext('2d'),im=g.createImageData(GW,GH),d=new Uint32Array(im.data.buffer),ort=erd.ort,weg=erd.weg,bio=erd.bio;
  for(var i=0;i<N;i++){var o=ort[i]&15,w=weg[i];
