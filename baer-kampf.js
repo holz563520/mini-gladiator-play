@@ -184,11 +184,11 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
  if(landed){b.hits++;if(kind!=='ram')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+(kind==='swipe'||kind==='slam'?.03:.2));const p=t.g.body[partId];if(p&&kind!=='ram')p.bleed=(p.bleed||0)+(.6+dmg*.025)*f;
   try{const pt=M.contactAnchor(t,partId||'chest');spray(b,pt.x,pt.y+8,Math.max(4,t.y-pt.y),8+dmg*.35,b.a);}catch{}
   if(!wasDead&&t.g.dead){b.kills++;}}
- b.lastHurt=landed?{t,part:partId,dmg:t.taken-old,kill:!wasDead&&t.g.dead,armored:f<.95,kind}:null;// B5c1: für die Nahaufnahme des Treffers
+ b.lastHurt=landed?{t,part:partId,dmg:t.taken-old,kill:!wasDead&&t.g.dead,armored:f<.95,kind,back:!fallen(t)&&Math.cos(t.a||0)*(t.x-b.x)>0}:null;// Rücken im Augenblick des Treffers (der Hieb kann ihn danach umwerfen)// B5c1: für die Nahaufnahme des Treffers
  return landed;}
 // B5c1: Nahaufnahme eines Prankenhiebs (Krallen) oder Hiebs von oben im Bild des Treffers; ob sie gezeigt wird (nur schwere Treffer, je Art einmal je Opfer,
 // tödliche immer), entscheidet der Kampf-Editor in K.shot. Rücken: das Opfer steht und schaut vom Bären weg.
-function clawShot(b,kind){const h=b.lastHurt;b.lastHurt=null;if(!h||!K.OPT.nah||!K.shot||!human(h.t))return false;const t=h.t,back=!fallen(t)&&Math.cos(t.a||0)*(t.x-b.x)>0;
+function clawShot(b,kind){const h=b.lastHurt;b.lastHurt=null;if(!h||!K.OPT.nah||!K.shot||!human(h.t))return false;const t=h.t,back=h.back;
  return K.shot(kind,b,t,h.part,{dmg:h.dmg,kill:h.kill,armored:h.armored,back,sloth:b.P.bauart==='B'});}
 function strike(b,t,kind,dmg,at){b.lastHurt=null;if(!t||t.g.dead)return false;
  if(t.bear){const part=pick(DOG_AT),wd=hurt(t,part,dmg*K.OPT.schaden,kind==='bite'||kind==='pin'?'bite':kind==='ram'?'blunt':'claw',b);b.hits++;if(kind==='bite')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+.15);if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
@@ -665,7 +665,8 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
     if(!(a.fallTimer>0)&&!a.down&&!a.grabbedBy&&a.state!=='fallen'&&Math.abs(a.kx||0)+Math.abs(a.ky||0)<.5&&!b.actors.some(l=>l.bear&&l.toss&&l.toss.id===a.id)){a.x=x;a.y=y;}
     if(a.puppeBack){const br=b.actors.find(l=>l.bear&&!l.g.dead);if(br)a.a=br.x>a.x?Math.PI:0;}}// B5c1: Übungsfigur dreht dem Bären den Rücken zu
    else{if(a.pinnedBy)delete a.pinnedBy;const held=b.hasDogs&&DG().humanPre(a);if(!held)M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);if(held){a.wind=0;a.pendingStrike=null;}}
-   M.updateLocomotion(a,x,y,p,dt*1.12);}
+   M.updateLocomotion(a,x,y,p,dt*1.12);
+   if(a.puppeBack&&a.puppe&&!a.g.dead){const br=b.actors.find(l=>l.bear&&!l.g.dead);if(br)a.a=br.x>a.x?Math.PI:0;}}// B5c1: bleibt auch nach dem Laufschritt weggedreht
   if(b.hasDogs)for(const d of b.actors)if(d.dog&&d.mode==='grip'&&d.victim){const v=b.actors.find(a=>a.id===d.victim);if(v)DG().holdOn(d,v,dt);}
   M.collisionPairs({actors:b.actors.filter(a=>!a.dog&&!a.bear&&!a.grabbedBy?.startsWith?.('hund-'))});
   // Menschen stehen nicht im Bären: der Schwerere bleibt, der Leichtere weicht

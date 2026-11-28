@@ -30,7 +30,7 @@ T.ready=()=>!!(M.faceShot&&M.injuryShots);
 
 // ---------------------------------------------------------------- Das Tier: Bär
 T.bear=function(a){const B=window.BAER,A=B.actor(a.bear,'stand');A.SH=a.fig?.SH||B.shapeOf(a.bear);const sz=A.P.sz,hs=A.SH.headS;
- return {name:a.g?.name||a.bear.name||'The bear',col:a.bear.appearance?.colors||null,kg:a.bear.weight||250,sloth:a.P?.bauart==='B',keys:[[0x3a,0x15,0x12],[0x6e,0x2a,0x25],[0xb6,0x5c,0x53]],cm:B.CM,
+ return {name:a.g?.name||a.bear.name||'The bear',col:a.bear.appearance?.colors||null,kg:a.bear.weight||250,sloth:a.P?.bauart==='B',polar:a.P?.bauart==='H',keys:[[0x3a,0x15,0x12],[0x6e,0x2a,0x25],[0xb6,0x5c,0x53]],cm:B.CM,
   draw(c,P,o){A.over={he:o.he||0,ne:o.ne||0,mouth:o.mouth,lip:1,ear:-1};A.mouthBlood=o.blood||0;const R=B.rig(A,o.t),k=o.k,mx=R.hcx+Math.cos(R.he)*11*hs,my=R.hcy-Math.sin(R.he)*11*hs+1.6*hs;
    B.draw(c,A,Math.round(P.x+k*sz*mx),Math.round(P.y-k*sz*my),k,-1,{time:o.t,noShadow:true,px:1/k});}};};
 
@@ -252,15 +252,53 @@ function flapMask(o,e,B,x0,y0,t,sw){const A=e.g?.appearance||{},hx=c=>/^#[0-9a-f
   if(beard&&beard!==4&&y>46)B(cx-hw*.8+((j*3)%5),yy,hw*.5,1,hair);}
  if(((t*2.3)%1)<.06&&e.parts.length<500)e.parts.push({x:x0+Math.sin(t*4)*2,y:y0+Lm,vx:0,vy:25,life:1,s:2,c:null});}
 // Pranke des Lippenbären (Krallen-Fassung): vom oberen rechten Rand, Fell in den Farben des Bären, fünf lange Sichelkrallen; C = Krallenspitzen
-function paw(o,e,B,C,ang,O={}){const K=e.beast.col||{base:'#3a2a20',light:'#5a4430',shade:'#22180f',dark:'#120c08',claw:'#d8c8a2'},dx=Math.cos(ang),dy=Math.sin(ang),s=O.s||1,cn=O.L??18,a0=O.an0??1.75,bl=O.bloody??(e.t-IMP>FC.hook),pc={x:C.x+(O.ox??11)*s,y:C.y+(O.oy??-12)*s},st=Math.max(1.5,1.5*s),px=Math.max(1,Math.round(s));
- // Unterarm vom Pfotenballen schräg aus dem Bild (dickes Fell, ausgefranster Rand); s: Größe (Bildpunkte je Zentimeter wie beim Opfer)
- for(let i=0;i<60;i++){const x=pc.x+dx*i*1.3*s,y=pc.y+dy*i*1.3*s,w=(19+Math.min(8,i*.3))*s;for(let k=-w/2;k<w/2;k+=st){const px2=x+dy*k,py=y-dx*k,n=hsh(e.seed+i*3.1+k*7.7),edge=Math.abs(k)>w/2-2*s;if(edge&&n<.4)continue;B(px2,py,2*s,2*s,k<-w/2+3*s?K.light:k>w/2-3*s?K.dark:n<.25?K.shade:n>.86?K.light:K.base);}}
- // Pfote: runder Ballen mit fünf Zehen
- const R1=12*s,R2=11*s;for(let v=-R2;v<=R2;v+=px)for(let u=-R1;u<=R1;u+=px){const k=Math.hypot(u/R1,v/R2);if(k>1)continue;const n=hsh(e.seed+u*5.1+v*9.3);B(pc.x+u,pc.y+v,px,px,k>.86?K.dark:v<-5*s?K.light:n<.2?K.shade:K.base);}
- for(let i=0;i<5;i++){const an=a0+i*.33,tx=pc.x+Math.cos(an)*11*s,ty=pc.y+Math.sin(an)*10*s,r=3*s;for(let v=-r;v<=r;v+=px)for(let u=-r;u<=r;u+=px)if(u*u+v*v<=r*r)B(tx+u,ty+v,px,px,u*u+v*v>r*r*.55?K.dark:K.shade);
-  // Kralle aus jeder Zehe, im Bogen nach vorn (Lippenbär: lange Sichelkrallen, sonst kürzer und kräftiger)
-  const n=Math.max(4,Math.round(cn*s)),bx=O.bx??1,by=O.by??1;for(let j=0;j<n;j++){const q=j/(n-1),x=tx+Math.cos(an)*(2+q*cn*.5)*s-q*q*cn*.28*s*bx,y=ty+Math.sin(an)*(2+q*cn*.5)*s+q*cn*.44*s*by,w=Math.max(1,Math.round((j<n*.33?3:j<n*.72?2:1)*Math.min(1.6,s)));
-   B(x,y,w,w,j<2?K.dark:j>n*.82?'#9e8c72':j%5===2?'#b8a682':K.claw);if(bl&&j>n*.62)B(x+1,y+1,1,1,'#8d2219');}}}
+// Vorderpranke des Bären (Rückmeldung Thomas 28.11.2026: „gute Tatzen, die realistisch aussehen“). Echtes Tier: breite, ganz behaarte Pfote, etwas breiter
+// als lang; fünf Zehen in flachem Bogen, der innerste etwas kleiner und zurückgesetzt; aus jeder Zehe eine gebogene Hornkralle (Braunbär rund 7 cm, hell
+// hornfarben, an der Wurzel dunkler; Lippenbär rund 9 cm, lange Sichelkrallen; Eisbär kurz und dunkel); dicker Unterarm mit zottigem Fell, längere Haare
+// an der Rückseite. Gezeichnet einmal je Nahaufnahme als Bild in Pixeln der Ebene (Maßstab: Bildpunkte je Zentimeter wie beim Opfer), dann nur gedreht hingelegt.
+function pawDims(e){const kg=e.beast?.kg||250,f=Math.cbrt(kg/250),w=pawCm(e),pol=e.beast?.polar,sl=e.beast?.sloth;
+ return {f,wr:w,pw:w*1.22,pl:w*1.08,arm:w*1.35,cl:(sl?9.5:pol?4.5:7)*f,cw:(sl?1.1:1.45)*f,curl:sl?.5:.3};}
+function pawSprite(e,pxcm,bloody){const key=pxcm.toFixed(2)+(bloody?'b':'');e.paws??={};if(e.paws[key])return e.paws[key];
+ const K=e.beast.col||{base:'#3a2a20',light:'#5a4430',shade:'#22180f',dark:'#120c08',claw:'#d8c8a2'},D=pawDims(e),AL=30,sd=(e.seed*7+3)|0,pc=pxcm;
+ const Wc=D.arm+6,Lc=AL+D.pl+D.cl+3,cw=Math.ceil(Lc*pc),ch=Math.ceil(Wc*pc),ox=AL*pc,oy=ch/2,cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const q=cv.getContext('2d'),im=q.createImageData(cw,ch),d=im.data;
+ const cB=hexRGB(K.base),cL=hexRGB(K.light),cS=hexRGB(K.shade),cD=hexRGB(K.dark),mid=(a,b)=>a.map((v,i)=>(v+b[i])>>1),cBL=mid(cB,cL),cBS=mid(cB,cS);
+ // Zehenballen: flacher Bogen über die Vorderkante, außen etwas zurück, der innerste (oben) kleiner
+ const TO=[-2,-1,0,1,2].map(i=>({y:i*D.pw*.2,x:D.pl-D.pw*.12-Math.abs(i)*.11*D.pw-(i===-2?.06*D.pw:0),r:D.pw*(i===-2?.115:.13)}));
+ const armHW=X=>X<-8?D.arm/2:X<0?D.wr/2+(D.arm-D.wr)/2*(-X/8):0;// Unterarm verjüngt sich zum Handgelenk
+ const padHW=X=>{const k=(X-D.pl*.45)/(D.pl*.55);return k>1?0:D.pw/2*Math.sqrt(Math.max(0,1-Math.max(0,k)**2))*(X<D.pl*.45?.9+.1*X/(D.pl*.45):1);};
+ const inside=(X,Y)=>{if(X<0)return Math.abs(Y)<=armHW(X);if(X<=D.pl&&Math.abs(Y)<=Math.max(D.wr/2*(1-X/D.pl),padHW(X)))return true;for(const t of TO)if((X-t.x)**2+(Y-t.y)**2<=t.r*t.r)return true;return false;};
+ const tuft=(X,side)=>{if(X>D.pl*.5)return 0;const c=Math.floor(X*pc/2.2),n=hsh(sd+c*3.7+side*91),n2=hsh(sd+c*1.3+side*17);return n<.35?0:(side>0?.9:.5)*(n2*1.4+.3)*(X<0?1:.6);};// Fellbüschel am Rand, unten länger
+ const toeOf=(X,Y)=>{let a1=1e9,a2=1e9,ti=-1;for(let k=0;k<5;k++){const t=TO[k],dd=Math.hypot(X-t.x,Y-t.y)-t.r;if(dd<a1){a2=a1;a1=dd;ti=k;}else if(dd<a2)a2=dd;}return {a1,a2,ti};};
+ for(let v=0;v<ch;v++)for(let u=0;u<cw;u++){const X=(u+.5-ox)/pc,Y=(v+.5-oy)/pc;let ins=inside(X,Y),hair=false;
+  if(!ins){const hw=X<0?armHW(X):Math.max(D.wr/2*(1-X/D.pl),padHW(X));if(X<D.pl*.5&&(Y<0?-Y<=hw+tuft(X,-1):Y<=hw+tuft(X,1))){ins=true;hair=true;}}
+  if(!ins)continue;
+  const hw=X<0?armHW(X):Math.max(D.wr/2,padHW(X)),sY=Y/(hw+.01);
+  // Fell in Büscheln: kurze Strähnen längs der Wuchsrichtung (am Arm längs, auf der Pfote zu den Zehen hin), nur leichte Unterschiede
+  const dirY=X>0?Y/(D.pl+4):0,row=Math.round((Y-dirY*X)*pc/1.6),col=Math.floor((X*pc+hsh(sd+row*7.7)*9)/5),n=hsh(sd+row*13.7+col*3.1),tipK=((X*pc+hsh(sd+row*7.7)*9)%5)/5;
+  let c=sY<-.7?cL:sY<-.3?cBL:sY>.8?cD:sY>.45?cS:sY>.15?cBS:cB;
+  if(n<.22)c=tipK>.6?(sY<.2?cBL:cB):(sY>.2?cD:cS);else if(n>.82&&tipK>.5&&sY<.55)c=sY<-.2?cL:cBL;
+  if(hair)c=sY<0?(n<.5?cBL:cL):(n<.5?cS:cD);
+  // Zehen: obere Seite heller, untere dunkler, tiefe Furche zwischen den Ballen
+  if(X>D.pl*.45&&!hair){const T2=toeOf(X,Y);if(T2.a1<=0){const t=TO[T2.ti],ry=(Y-t.y)/t.r,rx=(X-t.x)/t.r;c=ry<-.45||rx>.55&&ry<.2?cBL:ry>.5?cS:cB;if(ry<-.7&&rx<.3)c=cL;}if(T2.a2-T2.a1<.4&&X>D.pl*.7&&T2.a1<.2)c=cS;if(T2.a2-T2.a1<.25&&X>D.pl*.78&&T2.a1<0)c=cD;}
+  const i4=(v*cw+u)*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
+ // Umriss an Pfote und Zehen dunkel (nicht am zottigen Arm)
+ const A=new Uint8Array(cw*ch);for(let k=0;k<cw*ch;k++)A[k]=d[k*4+3];for(let v=1;v<ch-1;v++)for(let u=1;u<cw-1;u++){const k=v*cw+u;if(A[k]&&(!A[k-1]||!A[k+1]||!A[k-cw]||!A[k+cw])&&(u-ox)/pc>D.pl*.62){const i4=k*4;d[i4]=cD[0];d[i4+1]=cD[1];d[i4+2]=cD[2];}}
+ q.putImageData(im,0,0);
+ // Krallen: kommen unter dem Fell der Zehen hervor, an der Wurzel dick und dunkel, zur Spitze hell und spitz, im Bogen nach vorn unten; Glanzkante oben, Schatten unten
+ const cc=K.claw||'#d8c8a2',pol=e.beast?.polar,tone=c=>pol?mixC(c,'#16120f',.65):c,cRoot=tone(mixC(cc,'#2a2118',.6)),cMid=tone(mixC(cc,'#5a4a38',.25)),cHi=tone(mixC(cc,'#ffffff',.3)),cLo=tone(mixC(cc,'#2a2118',.45)),cTip=tone(mixC(cc,'#ffffff',.15));
+ let tip=null;
+ TO.forEach((t,i)=>{const L=D.cl*(i===0?.78:Math.abs(i-2)===2?.9:1),n=Math.max(8,Math.round(L*pc*2.5)),sp=(t.y/D.pw)*.35;
+  for(let j=0;j<=n;j++){const g=j/n,X=t.x+t.r*.55+g*L*(1-.3*g*D.curl),Y=t.y+g*L*sp+g*g*L*D.curl,w=Math.max(1,D.cw*Math.pow(1-g,.8)*pc),x=ox+X*pc,y=oy+Y*pc;
+   for(let k=-w/2;k<=w/2+.01;k+=.5){const top=k<-w*.2,bot=k>w*.2;let c=g<.18?cRoot:g>.8?cTip:top?cHi:bot?cLo:cMid;
+    if(bloody&&g>.4&&hsh(sd+j*2.3+i*7+k*3)<.55)c=hsh(sd+j*1.7+i)<.5?'#8d2219':'#5a0e0a';q.fillStyle=c;q.fillRect(Math.round(x),Math.round(y+k),1,1);}
+   if(i===2&&j===n)tip={x,y};}});
+ // Fell der Zehen liegt über der Krallenwurzel
+ for(const t of TO){const R=t.r*pc*.95;for(let v=-Math.ceil(R);v<=R;v++)for(let u=-Math.ceil(R);u<=R;u++){if(u*u+v*v>R*R)continue;const ry=v/R,rx=u/R,x=Math.round(ox+t.x*pc+u),y=Math.round(oy+t.y*pc+v);const c=ry<-.7&&rx<.3?cL:ry<-.45||rx>.55&&ry<.2?cBL:ry>.5?cS:cB;
+  const edge=u*u+v*v>R*R*.8&&rx>.35;const cc2=edge?cD:c;q.fillStyle=`rgb(${cc2[0]},${cc2[1]},${cc2[2]})`;q.fillRect(x,y,1,1);}}
+ return e.paws[key]={cv,tip};}
+// Pranke hinlegen: Spitze der mittleren Kralle auf C, Krallen zeigen in Richtung fwd; flip spiegelt quer (linke Pranke)
+T._paw=(e,p,b)=>pawSprite(e,p,b);
+function pawArt(o,e,C,fwd,pxcm,bloody,flip){const S=pawSprite(e,pxcm,bloody);o.save();o.imageSmoothingEnabled=false;o.translate(Math.round(C.x),Math.round(C.y));o.rotate(fwd);if(flip)o.scale(1,-1);o.drawImage(S.cv,-Math.round(S.tip.x),-Math.round(S.tip.y));o.restore();}
 function paintFlay(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=flayState(e),a=S.a,o=layers(W,H),bg=gBase.getContext('2d');bg.imageSmoothingEnabled=false;e.geo??=geoOf(e.g);
  const TZ=.84*Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),claw=e.how==='claw',mood=a<0?'terror':S.p<.6?'pain':'shock',sink=12+(a<0?0:Math.min(5,1+S.p*4)),tilt=claw?-.05*S.p:.04*S.p;
  M.faceShot.paint(bg,W,H,{g:e.g,team:e.team,mood,yaw:FYAW,pale:cl((a-.8)/1.6)*.8,blood:cl((a-.2)/1.2),hurt:cl(a/1.4),sink,tilt,zoom:TZ,shake:0,black:true,onHead:flayHead(e,S),dark:cl((a-(claw?3:3.9))/1)*.5},tt);
@@ -276,7 +314,7 @@ function paintFlay(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt
  else{const k=S.rip,C=a<0?{x:G0.x+12+40*(1-ease(tt/IMP)),y:G0.y-14-30*(1-ease(tt/IMP))}:a<FC.hook?{x:G0.x+12,y:G0.y-14}:a<FC.rip?{x:G0.x+12-14*ease(k),y:G0.y-14+(FBOT-FTOP)*e.geo.sy*ease(k)}:{x:G0.x-2-60*ease((a-FC.rip)/.6),y:G0.y+38+50*ease((a-FC.rip)/.6)};
   if(a>=FC.rip&&a<FC.rip+1.6){const q=a-FC.rip,fy=G0.y+30+70*q*q;if(fy<FH+10)flapMask(o,e,B,G0.x-8-q*12,fy,tt,.5);}
   if(a>=FC.hook&&a<FC.rip){const top=l2o(e,0,FTOP,sink).y,tip=C.y+10;for(let i=0;i<5;i++){const x=C.x-6-i*3.6;B(x,top,2,Math.max(1,tip-top),i%2?'#5a0e0a':'#8d2219');}}// Furchen hinter den Krallen
-  if(a<FC.rip+.6)paw(o,e,B,C,-.75);}
+  if(a<FC.rip+.6)pawArt(o,e,C,2.3,(e.helm?.78:1)*3.2,a>FC.hook);}
  drops(o,e);
  const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
@@ -342,12 +380,12 @@ function paintClaw(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt
  // Lage der Krallenspitzen: holt rechts oben aus, fährt schnell durch die Furchen, schwingt nach links unten aus dem Bild
  const tip=(C,L)=>a<0?{x:C.x+d.x*(-L/2-8)-d.x*55*(1-ease(tt/IMP)),y:C.y+d.y*(-L/2-8)-d.y*55*(1-ease(tt/IMP))}:a<SW.sw?{x:C.x+d.x*(-L/2-8+(L+16)*u),y:C.y+d.y*(-L/2-8+(L+16)*u)}:{x:C.x+d.x*(L/2+8+95*ease((a-SW.sw)/.4)),y:C.y+d.y*(L/2+8+95*ease((a-SW.sw)/.4))};
  if(e.zone==='face'){const G=e.geo,kill=e.kill&&a>1.2,sink=12+(a<0?0:Math.min(4,a*10))+(e.kill?ease((a-1.2)/1)*10:0),tilt=a<0?0:-.06*ease(a/.2)+(e.kill?ease((a-1.2)/1)*.15:0);
-  const L=46,FH0=furrows(e,'H',2,33,L,e.sloth?10:9,e.sloth?5:4,2.0);
+  const L=46,FH0=furrows(e,'H',2,33,L,Math.max(7,pawCm(e)*.2*3.2),e.sloth?5:4,2.0);
   const head=(hq,T2,t2,yaw)=>{const cx=80+Math.round(yaw*4),R=T2.r,B2=(x,y,w,h,c)=>{const sp=span(y);if(!sp||x<sp[0]+1||x>sp[1]-1)return;R(Math.round(cx+x*G.sx),Math.round(10+y*G.sy),w,h,c);};paintFurrows(B2,FH0,u,a,e.sloth?1.3:1.15,24);};
   M.faceShot.paint(bg,W,H,{g:e.g,team:e.team,mood:a<0?'terror':kill?'out':a<.8?'shock':'pain',yaw:FYAW,pale:cl((a-.6)/1.6)*.6,blood:cl(a/1.2)*.7,hurt:cl(a/1),sink,tilt,zoom:.84*Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),shake:0,black:true,onHead:head,dark:cl((a-3)/1)*.5},tt);
   const TZ=.84*Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),z=TZ*1.12*(1+.07*ease(tt/5)),s=Math.max(W/160,H/104)*z,x0=Math.round(W/2-160*s/2),y0=Math.round(Math.min(0,(H-104*s)*.42)),B=Bx(o);
   for(const st of e.stains)B(st.x,st.y,st.w,1,st.c||'#8a2a22');
-  const pc=(e.helm?.78:1)*3.2,c0=l2o(e,3,33,sink),T0=tip(c0,L*(e.helm?.78:1));if(a<SW.sw+.5)paw(o,e,B,T0,-1.05,{s:pc*pawCm(e)/24,L:sw,an0:1.45,bloody:a>0});
+  const pc=(e.helm?.78:1)*3.2,c0=l2o(e,3,33,sink),T0=tip(c0,L*(e.helm?.78:1));if(a<SW.sw+.5)pawArt(o,e,T0,2.0,pc,a>0);
   drops(o,e);const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
   vign(ctx,W,H,a>0?.3:0);finish(ctx,W,H,e,a);return;}
@@ -356,10 +394,10 @@ function paintClaw(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt
  else M.injuryShots.paint(bg,W,H,{g:e.g,part:e.part,kind:'scrape',cls:'none',mute:true,noFace:true,textScale:.001},Math.min(.5,tt*.12));
  const zoom=1+.04*ease(tt/3),s=Math.max(W/160,H/100)*zoom,x0=Math.max(W-160*s,Math.min(0,Math.round(W/2-80*s))),y0=Math.max(H-100*s,Math.min(0,Math.round(H/2-50*s))),B=Bx(o);
  if(back){if(!e.backCv){const c=document.createElement('canvas');c.width=FW;c.height=FH;const q=c.getContext('2d');paintBack(q,e,Bx(q));e.backCv=c;}o.drawImage(e.backCv,0,0);}// einmal vorgezeichnet
- const pc=arm?3.2:3,L=(arm?({hand:8,forearm:11,upperarm:14,shoulder:16})[e.view]||14:24)*pc,F=furrows(e,'B',e.C.x,e.C.y,L,(e.sloth?2.6:3)*pc,e.sloth?5:4,2.16);
+ const pc=arm?3.2:3,L=(arm?({hand:8,forearm:11,upperarm:14,shoulder:16})[e.view]||14:24)*pc,F=furrows(e,'B',e.C.x,e.C.y,L,pawCm(e)*.2*pc,e.sloth?5:4,2.16);
  for(const st of e.stains)B(st.x,st.y,st.w,1,'#8a2a22');
- paintFurrows(back?B:Bm(B,bodyMask(e,bg,W,H,x0,y0,s,e.right)),F,u,a,(e.armored?.6:1)*(arm?.8:1),arm?20:34);
- if(a<SW.sw+.5)paw(o,e,B,tip(e.C,L),-.98,{s:pc*pawCm(e)/24,L:sw,an0:1.5,bloody:a>0});
+ paintFurrows(Bm(B,back?bodyMask(e.backCv,W,H,0,0,1,false,true):bodyMask(gBase,W,H,x0,y0,s,e.right)),F,u,a,(e.armored?.6:1)*(arm?.8:1),arm?20:34);
+ if(a<SW.sw+.5)pawArt(o,e,tip(e.C,L),2.16,pc,a>0);
  drops(o,e);const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#120c09';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);
  ctx.save();if(e.right){ctx.translate(W,0);ctx.scale(-1,1);}ctx.drawImage(gOver,0,0,FW,FH,x0+(e.right?-shx:shx),y0+shy,Math.round(FW*s),Math.round(FH*s));ctx.restore();
@@ -372,16 +410,20 @@ function paintSlam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt
  const z=TZ*1.12*(1+.07*ease(tt/5)),s=Math.max(W/160,H/104)*z,x0=Math.round(W/2-160*s/2),y0=Math.round(Math.min(0,(H-104*s)*.42)),B=Bx(o);
  for(const st of e.stains)B(st.x,st.y,st.w,1,'#8a2a22');
  const pc=2.6,ps=pc*pawCm(e)/24,Y0=e.C.y+2+Math.max(0,sink)*.5,K=e.beast.col||{base:'#3a2a20',light:'#5a4430',shade:'#22180f',dark:'#120c08'};
- for(const sx of [-1,1]){const X=e.C.x+sx*58,F=furrows(e,sx<0?'L':'R',X,Y0+5*pc,9*pc,(e.sloth?2.6:3)*pc,4,1.57-sx*.12);if(a>0)paintFurrows(Bm(B,bodyMask(e,bg,W,H,x0,y0,s,false)),F,dr,a,e.armored?.6:1,26);
-  const C={x:X,y:a<0?Y0-110*(1-ease(tt/SL.hit)):Y0+8*pc*dr-130*lift};paw(o,e,B,C,-1.57-sx*.22,{s:ps,L:e.sloth?18:10,an0:.95,bx:0,ox:0,oy:-15,bloody:a>0});}
+ const M0=a>0?bodyMask(gBase,W,H,x0,y0,s,false):null;for(const sx of [-1,1]){const X=e.C.x+sx*58,F=furrows(e,sx<0?'L':'R',X,Y0+5*pc,9*pc,pawCm(e)*.2*pc,4,1.57-sx*.12);if(a>0)paintFurrows(Bm(B,M0),F,dr,a,e.armored?.6:1,26);
+  const C={x:X,y:a<0?Y0-110*(1-ease(tt/SL.hit)):Y0+8*pc*dr-130*lift};pawArt(o,e,C,1.57-sx*.18,pc,a>0,sx<0);}
  if(a>-.3&&lift<1){const h=Math.round((6+8*ease((a+.3)/.4))*(1-lift));for(let y=0;y<h;y++)for(let x=0;x<FW;x+=2){const n=hsh(e.seed+x*1.3+y*7.9);if(y===h-1&&n<.5)continue;B(x,y,2,1,y>h-3?K.dark:n<.3?K.shade:K.base);}}// Brust des Bären über dem Mann
  drops(o,e);const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  vign(ctx,W,H,a>0?.35:0);finish(ctx,W,H,e,a);}
 // Maske des Körpers im Grundbild (einmal je Nahaufnahme, in Bildpunkten der Ebene): Furchen und Blut nur dort, wo der Gladiator ist, nicht im Schwarz daneben
-function bodyMask(e,bg,W,H,x0,y0,s,flip){if(e.mask)return e.mask;const im=bg.getImageData(0,0,W,H).data,m=new Uint8Array(FW*FH);
- for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){let X=Math.round(x0+(x+.5)*s),Y=Math.round(y0+(y+.5)*s);if(flip)X=W-X;if(X<0||Y<0||X>=W||Y>=H)continue;const i=(Y*W+X)*4;if(im[i+3]>200&&im[i]+im[i+1]+im[i+2]>70)m[y*FW+x]=1;}
- return e.mask=m;}
+let gMask=null;const MK=new Uint8Array(FW*FH),MK2=new Uint8Array(FW*FH);
+// Maske des Körpers (Rückmeldung Thomas 28.11.2026: Krallenspuren nie über den Gladiator hinaus): in jedem Bild aus dem Grundbild in die Ebene verkleinert
+// (16 000 Bildpunkte, kaum Aufwand), Körper = deckend und nicht schwarz; danach um ein Kästchen nach innen gezogen, damit nichts am Rand übersteht.
+function bodyMask(src,W,H,x0,y0,s,flip,alpha){gMask??=document.createElement('canvas');gMask.width=FW;gMask.height=FH;const q=gMask.getContext('2d',{willReadFrequently:true});q.imageSmoothingEnabled=false;q.clearRect(0,0,FW,FH);
+ if(alpha)q.drawImage(src,0,0);else{q.save();if(flip){q.translate(FW,0);q.scale(-1,1);q.drawImage(src,-(W-x0-FW*s)/s,-y0/s,W/s,H/s);}else q.drawImage(src,-x0/s,-y0/s,W/s,H/s);q.restore();}
+ const d=q.getImageData(0,0,FW,FH).data;for(let k=0;k<FW*FH;k++){const i=k*4;MK[k]=d[i+3]>200&&(alpha||d[i]+d[i+1]+d[i+2]>70)?1:0;}
+ MK2.fill(0);for(let y=1;y<FH-1;y++)for(let x=1;x<FW-1;x++){const k=y*FW+x;MK2[k]=MK[k]&&MK[k-1]&&MK[k+1]&&MK[k-FW]&&MK[k+FW]?1:0;}return MK2;}
 const Bm=(B,m)=>(x,y,w,h,c)=>{const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=FW||Y>=FH||!m[Y*FW+X])return;B(X,Y,w,h,c);};
 function vign(ctx,W,H,v){if(v<=0)return;const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(130,6,4,${v})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
 
