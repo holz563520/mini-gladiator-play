@@ -1,0 +1,51 @@
+{
+ "format": "at3-baumeister",
+ "version": 1,
+ "quelle": "N12f2a (Thomas 27.11.2026, E35; AT3_NEUAUSRICHTUNG.md 3.4 „Die Figur“). Eine Figur, Baumeister und Erfinder in einer Person. Alle Zahlen, Namen und Farben sind Vorschläge (Fahrplan Regel 11). Texte englisch in sprache/baumeister-en.json.",
+ "vorschlag": true,
+ "figur": {
+  "id": "at3-baumeister",
+  "name": "bm.name",
+  "titel": "bm.titel",
+  "alternativen": ["bm.alt.1", "bm.alt.2"],
+  "alter": 58,
+  "groesse": 168,
+  "gewicht": 71,
+  "muskel": 31,
+  "fett": 21,
+  "aussehen": { "skin": "#d3a08a", "shade": "#a17561", "hair": "#b1a592", "style": 3, "beard": 6, "cloth": "#6f5a3c", "voice": 0.9 },
+  "beschreibung": "bm.info"
+ },
+ "stimmen": {
+  "builder": { "name": "bm.stimme.builder", "tonhoehe": 0.92, "tempo": 0.94 },
+  "inventor": { "name": "bm.stimme.inventor", "tonhoehe": 1.08, "tempo": 1.12 }
+ },
+ "anlaesse": {
+  "gruss":      { "stimmen": ["builder", "inventor"], "text": "Antippen der Figur ohne wartenden Vorschlag" },
+  "warten":     { "stimmen": ["builder", "inventor"], "text": "Leerlauf an der Bauhütte, höchstens alle abstand Sekunden", "abstand": 45 },
+  "vorschlag":  { "stimmen": ["builder", "inventor"], "text": "Stellt einen Bauvorschlag vor ({building}, {cost})" },
+  "angenommen": { "stimmen": ["builder", "inventor"], "text": "Confirm & build" },
+  "abgelehnt":  { "stimmen": ["builder", "inventor"], "text": "Vorschlag abgelehnt (Cancel)" },
+  "spaeter":    { "stimmen": ["builder", "inventor"], "text": "Später (kein Drängeln)" },
+  "anderswo":   { "stimmen": ["builder"], "text": "Find another location" },
+  "anderes":    { "stimmen": ["inventor"], "text": "Suggest another building" },
+  "vonhand":    { "stimmen": ["builder", "inventor"], "text": "Place manually" },
+  "pleite":     { "stimmen": ["builder", "inventor"], "text": "Zu wenig Gold für den Vorschlag ({cost})" },
+  "baustelle":  { "stimmen": ["builder", "inventor"], "text": "Besucht eine Baustelle ({building})" },
+  "fertig":     { "stimmen": ["builder", "inventor"], "text": "Bau fertig ({building})" },
+  "erfindung":  { "stimmen": ["inventor"], "text": "Neue Erfindung (für N12f3, {invention})" },
+  "probelauf":  { "stimmen": ["inventor", "builder"], "text": "Probelauf einer Erfindung (für N12f3)" }
+ },
+ "platzhalter": ["{name}", "{building}", "{cost}", "{invention}"],
+ "vorstellung": [
+  { "wer": "narrator", "text": "bm.intro.1" },
+  { "wer": "narrator", "text": "bm.intro.2" },
+  { "wer": "builder",  "text": "bm.intro.3" },
+  { "wer": "inventor", "text": "bm.intro.4" },
+  { "wer": "builder",  "text": "bm.intro.5" },
+  { "wer": "narrator", "text": "bm.intro.6" },
+  { "wer": "inventor", "text": "bm.intro.7" },
+  { "wer": "narrator", "text": "bm.intro.8" }
+ ],
+ "grenzen": { "zeichen": 150 }
+}

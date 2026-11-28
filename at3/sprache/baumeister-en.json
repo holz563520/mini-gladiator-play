@@ -1,0 +1,158 @@
+{
+ "format": "at3-text",
+ "sprache": "en",
+ "quelle": "N12f2a: Baumeister-Erfinder (AT3_NEUAUSRICHTUNG.md 3.4). Vorschläge (Regel 11). Wird erst geladen, wenn die Figur spricht. sprueche: je Anlass und Stimme eine Liste; der Baumeister redet über „the Inventor“, der Erfinder über „the Builder“.",
+ "texte": {
+  "bm.name": "Vitruvius Crumble",
+  "bm.titel": "Master Builder. Also the Inventor, regrettably.",
+  "bm.alt.1": "Hadrian Wobble",
+  "bm.alt.2": "Archimedes Splint",
+  "bm.info": "Plans every path, stall and arena of your park. Two professions, one head, no agreement. His buildings have made history, mostly in the casualty lists.",
+  "bm.stimme.builder": "as the Builder",
+  "bm.stimme.inventor": "as the Inventor",
+  "bm.stimme.narrator": "Narrator",
+  "bm.intro.1": "{name} drew the plans for half the arenas in the province.",
+  "bm.intro.2": "Most of them are still standing. The rest are now called memorials.",
+  "bm.intro.3": "I build. Carefully. Every stone has a reason, and every reason has a funeral behind it.",
+  "bm.intro.4": "And I invent! Never mind him. He has been afraid of stairs since the stairs.",
+  "bm.intro.5": "You will hear another voice. That is the Inventor. Do not lend him anything, especially volunteers.",
+  "bm.intro.6": "Yes, they are the same man. No, neither of them believes it.",
+  "bm.intro.7": "Leave the proposals to me. The Builder will only make them safe.",
+  "bm.intro.8": "Tap him or his shed when you want a plan. He never nags. He just sighs where you can hear it."
+ },
+ "sprueche": {
+  "gruss.builder": [
+   "Ah. You. Good. I need a second opinion that is not the Inventor's.",
+   "I am measuring things. The Inventor calls it worrying. Same tape.",
+   "Nothing to build today. Enjoy it. Nothing has never collapsed.",
+   "If you came for an idea, you want the other one. I only have warnings."
+  ],
+  "gruss.inventor": [
+   "Splendid timing! The Builder just went to lie down.",
+   "I have three ideas and one volunteer. Let us not waste either.",
+   "Do not mind the smell of smoke. That was the Builder's objection.",
+   "You look like someone who would test a catapult. Spiritually."
+  ],
+  "warten.builder": [
+   "Put the latrine downwind. The Inventor says wind is a theory. He also said that about gravity, once.",
+   "My last arena stood for eleven years. Then it sat down.",
+   "A queue is just a crowd that has given up. Let us give them somewhere to do it.",
+   "The Inventor wants a moving staircase. I want the staircase to stop moving.",
+   "Every path needs an end. Ask the Inventor where his ideas end. Usually in a ditch.",
+   "I count the exits twice. The Inventor counts the spectators once, afterwards.",
+   "Wide paths, short queues, latrines far from the kitchen. That is the whole art. Do not tell the Inventor.",
+   "He calls me a coward. I call it eleven years without a coroner on the payroll.",
+   "Days since last collapse: still counting. Do not jinx it.",
+   "The Inventor drew a bridge on a napkin. The napkin is holding up better than the bridge."
+  ],
+  "warten.inventor": [
+   "The Builder wants a wider path. He has wanted a wider path since the stampede.",
+   "I have an idea. Do we still have volunteers?",
+   "The Builder thinks a wall is finished when it stands. I think it is finished when it does something.",
+   "Progress needs courage. And a waiver. Mostly the waiver.",
+   "The Builder keeps a list of my mistakes. It is the only thing he ever finished early.",
+   "Imagine the queue as a show. Imagine the show as a queue. The Builder imagines lawsuits.",
+   "Nobody remembers a safe arena. They remember the one with the lions on the roof.",
+   "I would test it myself, but then who would take the notes?",
+   "The Builder is afraid of heights, depths, fire, water and me. In that order, he says.",
+   "Every great invention started as a terrible accident. I am simply skipping ahead."
+  ],
+  "vorschlag.builder": [
+   "{building}. {cost}. It will stand, it will drain, and nobody needs to be rescued from it.",
+   "I propose {building}. {cost}. The Inventor wanted it on stilts. I said no.",
+   "{building}, here. {cost}. Short walk from the ring, far from anything that smells.",
+   "A sensible {building}. {cost}. Boring, yes. So is being alive."
+  ],
+  "vorschlag.inventor": [
+   "Behold: {building}! {cost}. The Builder already hates it, which is a good sign.",
+   "{building}. {cost}. Trust me, the crowd will scream. Mostly with joy.",
+   "I give you {building} for only {cost}. The Builder added the railings, so blame him for the price.",
+   "{building}! {cost}. It has been tested on paper and, briefly, on a goat."
+  ],
+  "angenommen.builder": [
+   "Good. I will order the stone and pray to the ones in charge of mortar.",
+   "Pegging it out now. Nobody stand where the string is.",
+   "Wise. I will keep the Inventor away from the scaffolding."
+  ],
+  "angenommen.inventor": [
+   "Yes! History will remember this. Possibly in court.",
+   "Marvellous. I will stand well back and supervise loudly.",
+   "Wonderful. The Builder will insist on foundations. Let him have his little hobby."
+  ],
+  "abgelehnt.builder": [
+   "Fair. Nothing unbuilt has ever fallen on anyone.",
+   "Struck from the list. The Inventor will sulk, which is quieter than usual.",
+   "No? Good instinct. I will file it under 'saved lives, probably'."
+  ],
+  "abgelehnt.inventor": [
+   "Rejected. The Builder is smiling. I find that disturbing.",
+   "Very well. Genius is often refused. Usually right before it catches fire.",
+   "Fine. I will keep it in the drawer with the other masterpieces."
+  ],
+  "spaeter.builder": [
+   "Later is fine. The plan will keep. Plans do not rot, only buildings.",
+   "I will leave it on the table. The Inventor will leave crumbs on it.",
+   "Take your time. Haste is how I got the nickname."
+  ],
+  "spaeter.inventor": [
+   "Later? Later is just a slower yes.",
+   "I will wait. Patiently. Like a fuse.",
+   "No hurry. The idea is not going anywhere. It has no wheels yet."
+  ],
+  "anderswo.builder": [
+   "Another spot. Flatter ground, fewer graves underneath. Let me look.",
+   "Moving it. The Inventor liked the cliff. The Inventor likes all cliffs.",
+   "Right. Somewhere the crowd can find it and the stretcher can reach it."
+  ],
+  "anderes.inventor": [
+   "Something else? I have something else. I always have something else.",
+   "A different building! The Builder will need to sit down for this one.",
+   "Forget that one. Here is a better idea, with fewer survivors in the brochure."
+  ],
+  "vonhand.builder": [
+   "By hand. Fine. I will stand behind you and breathe meaningfully.",
+   "Your plan, your monument. I will only point at the cracks."
+  ],
+  "vonhand.inventor": [
+   "Doing it yourself! Bold. I respect anyone who skips the Builder.",
+   "Go on, place it anywhere. Gravity is mostly a suggestion."
+  ],
+  "pleite.builder": [
+   "That needs {cost}. We have less. Even I cannot build out of debt.",
+   "Not enough gold. The Inventor suggests selling a gladiator. I suggest waiting."
+  ],
+  "pleite.inventor": [
+   "Only {cost}! Surely someone owes us money. Or a kidney.",
+   "Money is a detail. The Builder calls it a foundation. He calls everything a foundation."
+  ],
+  "baustelle.builder": [
+   "Checking the {building}. Straight walls, honest corners. So far.",
+   "I tap every beam on the {building}. If one answers, we have a problem."
+  ],
+  "baustelle.inventor": [
+   "The {building} is coming along! I added nothing. Yet.",
+   "Look at them work on the {building}. If only they let me improve the ladders."
+  ],
+  "fertig.builder": [
+   "The {building} is finished. It stands. Write the date down, somebody.",
+   "Done. The {building} will outlive us all, which is the general idea."
+  ],
+  "fertig.inventor": [
+   "The {building} is open! The Builder made it safe, so it is only half as exciting.",
+   "Finished! Now the {building} just needs a ribbon, a crowd and a brave first guest."
+  ],
+  "erfindung.inventor": [
+   "Eureka! {invention}. The Builder says it is a war crime. He says that about doorbells.",
+   "New idea: {invention}. It needs one trial, one volunteer, and one new volunteer.",
+   "I have invented {invention}. Do not tell the Builder until it works. Or until it stops."
+  ],
+  "probelauf.inventor": [
+   "Trial run! The volunteer is ready. Mostly. Well, he is present.",
+   "Stand back. Further. No, further. Perfect, now nobody can sue."
+  ],
+  "probelauf.builder": [
+   "The trial is over. The volunteer is no longer on the payroll. I warned him.",
+   "I measured the crater. The Inventor calls it data."
+  ]
+ }
+}
