@@ -70,8 +70,10 @@ function befehl(z,art,w,nr){if(!z.gel)z.gel=neu();var g=z.gel;if(!AN)return meld
  if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<P.kosten)return melden(g,nr,'gold',{kosten:P.kosten});
  z.bau.gold-=P.kosten;z.bau.zaehler++;ausfuehren(z,P);return melden(g,nr,null,{n:P.L.length/4,kosten:P.kosten})}
 // Vorschau (ändert nichts): Ecken, die sich ändern würden, und Kosten.
-function pruefen(z,w){if(!ARTEN.gelAendern(w))return{ok:false,grund:'invalid'};var P=planen(z,w);if(P.fehler)return{ok:false,grund:P.fehler};
- return{ok:true,kosten:P.kosten,ecken:P.L.slice(),gold:z.bau?z.bau.gold:BAU().START_GOLD}}
+// N11a2: hs = Stufe jeder Ecke des Rechtecks (Zeilen; null, wo das Stück fehlt), damit das Werkzeug die Auswahl auf der echten Höhe zeichnet.
+function pruefen(z,w){if(!ARTEN.gelAendern(w))return{ok:false,grund:'invalid'};var P=planen(z,w),hs=hoehen(z,w);if(P.fehler)return{ok:false,grund:P.fehler,hs:hs};
+ return{ok:true,kosten:P.kosten,ecken:P.L.slice(),gold:z.bau?z.bau.gold:BAU().START_GOLD,hs:hs}}
+function hoehen(z,w){if(!z.wg||!z.wg.ans)return null;var L=new Array(w.w*w.h);for(var j=0;j<w.h;j++)for(var i=0;i<w.w;i++)L[j*w.w+i]=w.y+j<WY?hoehe(z,w.x+i,w.y+j):null;return L}
 
 // ── Anwenden auf ein frisch gerechnetes Kartenstück (weltstrom.js, Bildkern) ──
 function aufPuffer(H,B,oH,oB){for(var q=0;q<FELDER;q++){if(oH[q])H[q]=oH[q];if(oB[q]!==OB)B[q]=oB[q]}}

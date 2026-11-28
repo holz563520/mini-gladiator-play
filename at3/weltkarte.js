@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='eb09291b', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='24ab1c4e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -143,6 +143,9 @@ function starten(o){
  // ── Blick: mittleres Kartenstück an den Weltkern, Stücke außerhalb des Fensters vergessen ──
  function blick(){if(glob||cam.lod>=STUFEN)return;var kx=cam.x>>6,ky=cam.y>>6,k=kx*8192+ky;if(k===blickK||gen<0)return;blickK=k;kern.befehl('blick',k);if(bk)bk.postMessage({art:'blick',kx:kx,ky:ky});
   bekannt.forEach(function(p,q){if(ab(p.cx,kx)>HALB||Math.abs(p.cy-ky)>HALB)bekannt.delete(q)});M.stuecke=bekannt.size;fehlt.clear()}
+ // N11a2: Bodenhöhe (Stufen) an einem Weltpunkt aus den Kamerahöhen (8 × 8 je Kartenstück); null, wenn das Stück nicht bekannt ist
+ function hoeheAn(x,y){x=umX(x);if(y<0||y>=WY)return null;var p=bekannt.get((x>>6)*8192+(y>>6));if(!p||!p.hg)return null;var u=(x%ST)/8,v=(y%ST)/8,i=Math.min(7,u|0),j=Math.min(7,v|0),a=u-i,b=v-j,h=p.hg;
+  return(h[j*9+i]*(1-a)+h[j*9+i+1]*a)*(1-b)+(h[j*9+9+i]*(1-a)+h[j*9+10+i]*a)*b}
  function hoeheUnter(){var p=bekannt.get((cam.x>>6)*8192+(cam.y>>6));if(!p)return null;var u=(cam.x%ST)/8,v=(cam.y%ST)/8,i=Math.min(7,u|0),j=Math.min(7,v|0),a=u-i,b=v-j,h=p.hg;
   return(h[j*9+i]*(1-a)+h[j*9+i+1]*a)*(1-b)+(h[j*9+9+i]*(1-a)+h[j*9+10+i]*a)*b}
 
@@ -210,6 +213,7 @@ var t0=performance.now();
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
   if(wzPfad&&lod<STUFEN)pfadMalen(CX,CY,Z,W,H);
+  if(wzGel&&lod<STUFEN)gelMalen(CX,CY,Z,W,H);
   if(N7A3C2&&!(lod>=STUFEN&&lod<=NAMEN_BIS&&!glob))M.namen=0;
   if(N7A3C2&&lod>=STUFEN&&lod<=NAMEN_BIS&&!glob){var tn=performance.now();namenMalen(CX,CY,Z,W,H,lod,ruht);M.namenMs=performance.now()-tn;if(M.namenMs>(M.maxNamenMs||0))M.maxNamenMs=M.namenMs}      // N7a3c2: Ortsnamen
   if(marke){var mx=marke.x+Math.round((cam.x-marke.x)/WX)*WX,mh=lod<STUFEN?hoeheBei(marke.x,marke.y):0;kreuz(((mx-marke.y)*32-CX)/Z+W/2,((mx+marke.y)*16-(mh==null?cam.z:mh)*8-CY)/Z+H/2)}
@@ -598,6 +602,23 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   else{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<4;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();g.stroke()}
   if(a.fx!=null){var q=P(a.fx+Math.round((cam.x-a.fx)/WX)*WX+.5,a.fy+.5);kreuz(q[0],q[1])}}
 
+ // N11a2: Auswahl des Geländewerkzeugs. wzGel = {x,y,w,h: Ecken-Rechteck, hs: Stufe je Ecke (Zeilen, null = Kamerahöhe), ok: true/false/null}.
+ // Umriss auf der echten Höhe jeder Ecke, Punkt an jeder Ecke; eine einzelne Ecke als Raute. Kein Bodenbild, nur ein paar Linien.
+ var wzGel=null;
+ function gelMalen(CX,CY,Z,W,H){var a=wzGel,xu=a.x+Math.round((cam.x-a.x)/WX)*WX,w=a.w,h=a.h,hs=a.hs,s0=cam.z,
+   P=function(i,j){var s=hs&&hs[j*w+i]!=null?hs[j*w+i]:s0;return[((xu+i-a.y-j)*32-CX)/Z+W/2,((xu+i+a.y+j)*16-s*8-CY)/Z+H/2]},i,j,q;
+  var farbe=a.ok?'#b4cc6c':a.ok===false?'#e05a34':'#f0c868';g.lineWidth=Math.max(2,3/Z);g.strokeStyle=farbe;g.lineJoin='round';
+  if(w>1||h>1){g.beginPath();q=P(0,0);g.moveTo(q[0],q[1]);for(i=1;i<w;i++){q=P(i,0);g.lineTo(q[0],q[1])}for(j=1;j<h;j++){q=P(w-1,j);g.lineTo(q[0],q[1])}
+   for(i=w-2;i>=0;i--){q=P(i,h-1);g.lineTo(q[0],q[1])}for(j=h-2;j>0;j--){q=P(0,j);g.lineTo(q[0],q[1])}if(w>1&&h>1)g.closePath();g.stroke()}
+  var r=Math.max(2,Math.min(5,4/Z));g.fillStyle=farbe;for(j=0;j<h;j++)for(i=0;i<w;i++){q=P(i,j);g.fillRect(Math.round(q[0]-r/2),Math.round(q[1]-r/2),Math.ceil(r),Math.ceil(r))}
+  if(w===1&&h===1){q=P(0,0);var d=Math.max(6,12/Z);g.beginPath();g.moveTo(q[0],q[1]-d/2);g.lineTo(q[0]+d,q[1]);g.lineTo(q[0],q[1]+d/2);g.lineTo(q[0]-d,q[1]);g.closePath();g.stroke()}
+  g.lineJoin='miter'}
+ // N11a2: Weltpunkt (Bruchteile) unter dem Finger, auf der Bodenhöhe dort (zweimal nachgerechnet, sonst Kamerahöhe)
+ function bodenPos(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,PY=PY0,x,y;
+  for(var k=0;k<3;k++){x=umX((PX/32+PY/16)/2);y=Math.max(0,Math.min(WY-1e-6,(PY/16-PX/32)/2));if(k===2)break;var hz=hoeheAn(x,y);if(hz==null)break;PY=PY0+(hz-cam.z)*8}
+  return{x:x,y:y}}
+ var gelZ=null;                                                                   // N11a2: laufender Griff des Geländewerkzeugs {y0, n}
+ function gelSchritt(){var f=cv.width/(cv.getBoundingClientRect().width||1);return Math.max(14,8/zf()/f)}   // Bildschirmpunkte (CSS) je Stufe beim Ziehen: eine Stufe im Bild, mindestens 14
  // ── Eingabe: Wischen, Zwei-Finger-Zoom, Mausrad, Antippen ──
  var zeiger=new Map(), zieht=false, kneifAb=0;
  function schieben(dx,dy){if(glob){var fg=cv.width/(cv.clientWidth||1),R=globR();glob.lon=modu(glob.lon-dx*fg/R,ZP);glob.lat=Math.max(-1.35,Math.min(1.35,glob.lat+dy*fg/R));plan();return}
@@ -615,11 +636,14 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function wzForm(){return WZ&&WZ.form?WZ.form():'rechteck'}
  function wzRechteck(a,b){return{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1}}
  cv.addEventListener('pointerdown',function(e){zeiger.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(x){}
-  if(zeiger.size===1){zieht=false;wzA=null}else if(zeiger.size===2){kneifAb=abstand();zieht=true;if(wzA){wzA=null;wzRahmen=null;if(WZ)WZ.weg();plan()}}});
+  if(zeiger.size===1){zieht=false;wzA=null;gelZ=null;if(wzAn()&&wzForm()==='gelaende'&&WZ.gel){gelZ={y0:e.clientY,n:0};WZ.gel({typ:'griff',p:bodenPos(e.clientX,e.clientY)})}}
+  else if(zeiger.size===2){kneifAb=abstand();zieht=true;if(gelZ){gelZ=null;WZ.gel({typ:'weg'})}if(wzA){wzA=null;wzRahmen=null;if(WZ)WZ.weg();plan()}}});
  cv.addEventListener('pointermove',function(e){var p=zeiger.get(e.pointerId);
+  if(!p&&e.pointerType==='mouse'&&!zeiger.size&&wzAn()&&wzForm()==='gelaende'&&WZ.gel){WZ.gel({typ:'zeig',p:bodenPos(e.clientX,e.clientY)});return}   // N11a2: Auswahl folgt der Maus
   if(!p){if(e.pointerType==='mouse'&&!zeiger.size&&cam.lod===0&&BAUM.size&&!glob){var w=feldFlach(e.clientX,e.clientY),r=raumBei(w.x,w.y);if(r!==hoverR){hoverR=r;plan()}}return}   // Dach unter der Maus (wie 2.0)
   var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(zeiger.size===1){if(!zieht&&Math.abs(p.x-p.x0)+Math.abs(p.y-p.y0)<8){p.x-=dx;p.y-=dy;return}zieht=true;
+   if(gelZ){var sn=Math.round((gelZ.y0-e.clientY)/gelSchritt());if(sn!==gelZ.n){gelZ.n=sn;WZ.gel({typ:'zug',n:sn,p:bodenPos(e.clientX,e.clientY)})}return}   // N11a2: nach oben ziehen hebt, nach unten senkt
    if(wzAn()){var lin=wzForm()==='linie';if(!wzA)wzA=lin?eckeFlach(p.x0,p.y0):feldFlach(p.x0,p.y0);
     if(lin){var L=wzLinie(wzA,eckeFlach(e.clientX,e.clientY));if(!L){if(wzRahmen){wzRahmen=null;WZ.weg()}plan();return}
      if(!wzRahmen||wzRahmen.r!==L.r||wzRahmen.x!==L.x||wzRahmen.y!==L.y||wzRahmen.n!==L.n){wzRahmen=L;WZ.zieht(L)}plan();return}
@@ -628,6 +652,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   else if(zeiger.size===2&&kneifAb>0){if(wzAn())schieben(dx/2,dy/2);var a=abstand();if(a>kneifAb*1.45){zoom(-1);kneifAb=a}else if(a<kneifAb/1.45){zoom(1);kneifAb=a}zoomZeit=performance.now()}});
  cv.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&hoverR){hoverR=0;plan()}});
  function los(e){var p=zeiger.get(e.pointerId);if(!p)return;zeiger.delete(e.pointerId);
+  if(gelZ&&!zeiger.size){var gz=gelZ;gelZ=null;WZ.gel({typ:'los',zog:zieht,ab:e.type!=='pointerup',p:bodenPos(e.clientX,e.clientY)});plan();return}   // N11a2: Tippen ohne Ziehen wählt nur aus
   if(wzA&&e.type==='pointerup'&&!zeiger.size&&wzRahmen){var R=wzRahmen;wzA=null;WZ.fertig(R);if(!zeiger.size)plan();return}
   if(wzA&&!zeiger.size){wzA=null;wzRahmen=null;if(WZ)WZ.weg()}
   if(e.type==='pointerup'&&!zieht&&!zeiger.size)tipp(e.clientX,e.clientY);if(!zeiger.size)plan()}
@@ -692,7 +717,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   feldAn:function(x,y){return new Promise(function(ok){if(!bk)return ok(null);var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;var id=++feldNr;feldOk[id]=ok;
    bk.postMessage({art:'feld',id:id,offen:OFFEN,px:(x-y)*32,py:(x+y)*16-h*8})})},
   // G5b: Bau-Werkzeug anschließen: {aktiv() → bool, zieht(R), fertig(R), weg(), form() → 'rechteck'|'linie'|'tipp' (G5c)}; Linie R = {r, x, y, n}; rahmen(R|null, ok, fx, fy) zeigt die Vorschau
-  werkzeug:function(w){WZ=w},pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{x:R.x,y:R.y,w:R.w,h:R.h,r:R.r,n:R.n,ok:ok,fx:fx,fy:fy}:null;plan()},
+  werkzeug:function(w){WZ=w},gelRahmen:function(R){wzGel=R||null;plan()},   // N11a2: Auswahl des Geländewerkzeugs (Form „gelaende“: WZ.gel({typ: griff|zeig|zug|los|weg, p, n}))
+pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{x:R.x,y:R.y,w:R.w,h:R.h,r:R.r,n:R.n,ok:ok,fx:fx,fy:fy}:null;plan()},
   dach:function(){return{offen:OFFEN.slice(),fest:Array.from(fest)}},dachUm:function(r){if(fest.has(r))fest.delete(r);else fest.add(r);plan()},raumBei:raumBei,
   kam:function(){return hatKam&&!wahl?[Math.floor(cam.x),Math.floor(cam.y),cam.lod]:null},
   kamera:function(){return{x:cam.x,y:cam.y,z:cam.z,lod:cam.lod,gesetzt:hatKam,globus:glob?{g:glob.g,lon:glob.lon,lat:glob.lat,n:globStufen(cv.width,cv.height).length}:null}},

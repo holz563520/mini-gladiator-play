@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='eb09291b', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='24ab1c4e', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -277,9 +277,12 @@ var BAUWZ={lager:{gr:'haus',bild:'📦',form:'rechteck',preis:1},werkstatt:{gr:'
  steinstrasse:{gr:'weg',bild:'▣',form:'rechteck',preis:1},                                    // G6a: vier Wegarten wie 2.0 (Thomas 16.11.2026)
  warteweg:{gr:'weg',bild:'⋯',form:'rechteck',preis:1},      // AR1c1: Queue Path (nur zu Fuß, Schlange vor dem Eingang)
  arena:{gr:'attraktion',bild:'🏟',form:'tipp',preis:0},amphi:{gr:'attraktion',bild:'🏛',form:'tipp',preis:0},eingang:{gr:'attraktion',bild:'🎟',form:'tipp',preis:0},ausgang:{gr:'attraktion',bild:'🚶',form:'tipp',preis:0},      // AR1c1: Attraktionen (Regel 20), kostenlos
+ terrain:{gr:'land',bild:'⛰',form:'gelaende',preis:1},      // N11a2: Geländewerkzeug (terrainwz.js), 1 G je Ecke und Stufe (Vorschlag aus N11a1)
  tuer:{gr:'werkzeug',bild:'🚪',form:'tipp',preis:1},pfadFuss:{gr:'werkzeug',bild:'🚶',form:'tipp',preis:0},pfadKarren:{gr:'werkzeug',bild:'🐂',form:'tipp',preis:0},abriss:{gr:'werkzeug',bild:'💥',form:'rechteck',preis:0}};   // G6b: Wegprobe (pfadFuss, pfadKarren)
 // Thomas 16.11.2026: wie 2.0 nur Boden ziehen, Wände, Dach und Tür kommen von selbst; von Hand nur Türen. Wandlinie, Dach und „Wände neu“ bleiben im Weltkern
 // (bauWaende, bauDach, bauHuelle) und in der Karte (Form „linie“), haben aber keinen Knopf.
+if(/[?&]n11a2=0/.test(location.search)||/[?&]n11a=0/.test(location.search))delete BAUWZ.terrain;   // N11a2: Notausschalter ?n11a2=0 (ohne Geländemodus ?n11a=0 auch kein Werkzeug)
+var TERR=null, terrLaedt=null;   // N11a2: laufendes Geländewerkzeug (terrainwz.js)
 var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:0}, ART_NR={lager:1,werkstatt:2,unterkunft:3,kueche:4,jagdhuette:5}, WEG_NR={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, ATT_WZ={arena:1,amphi:1,eingang:1,ausgang:1}, ANL_WZ={arena:/[?&]arenaRechteck=0/.test(location.search)?['sandgrube',17,17]:['sandviertel',25,17],amphi:['amphitheater',47,47]},      // N12j1: Sandgrube als Rechteck 25 × 17 mit Budenviertel; Notausschalter ?arenaRechteck=0 (alter eckiger Platz)
     MAXA=1024, MAXL=256;
 // ── G7 Waren und Arbeiter: Knopf „Goods“ (Bestände, Aufträge, stehende Baustellen mit Grund), Arbeiter antippen (Aufgabe, Last, Fähigkeiten, Rollen von Hand).
@@ -605,16 +608,20 @@ function warenprobe(){var k=KARTE.kam();if(!k)return;var P=window.AT3SPIEL.waren
      P.fertig=true;$('weltInfo').textContent=t('probe.waren3')}},500)})})()}
 function bauAnschliessen(){var k=$('bauKnopf');k.disabled=false;k.textContent=t('bau.knopf');
  var G={},h='<div class="bauGruppen">';Object.keys(BAUWZ).forEach(function(id){var w=BAUWZ[id];(G[w.gr]=G[w.gr]||[]).push(id)});
- ['haus','weg','attraktion','werkzeug'].forEach(function(g){h+='<div class="bauGruppe"><b>'+esc(t('bau.gruppe.'+g))+'</b><div>'+G[g].map(function(id){var w=BAUWZ[id];
+ ['haus','weg','attraktion','land','werkzeug'].forEach(function(g){if(!G[g])return;h+='<div class="bauGruppe"><b>'+esc(t('bau.gruppe.'+g))+'</b><div>'+G[g].map(function(id){var w=BAUWZ[id];
    return '<button class="knopf klein" data-bau="'+id+'" aria-pressed="false"><i>'+w.bild+'</i> '+esc(t('bau.art.'+id))+(w.preis?' <small>'+w.preis+' G</small>':'')+'</button>'}).join('')+'</div></div>'});
- h+='<button class="knopf klein weg bauFertig" id="bauZu">'+esc(t('bau.zu'))+'</button></div>';$('bauWerkzeuge').innerHTML=h;
+ h+='<button class="knopf klein weg bauFertig" id="bauZu">'+esc(t('bau.zu'))+'</button></div><div id="gelWz"></div>';$('bauWerkzeuge').innerHTML=h;
  [].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.onclick=function(){bauWahl(BAUW===b.dataset.bau?null:b.dataset.bau)}});
  k.onclick=function(){bauOffen(!!$('bauLeiste').hidden)};$('bauZu').onclick=function(){bauOffen(false)};
  addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('bauLeiste').hidden){if(BAUW)bauWahl(null);else bauOffen(false)}});   // wie 2.0
- KARTE.werkzeug({aktiv:function(){return !!BAUW&&!fpAn},form:function(){return BAUW?BAUWZ[BAUW].form:'rechteck'},zieht:bauZieht,fertig:bauFertig,weg:function(){KARTE.rahmen(null);bauHilfe()}})}
+ KARTE.werkzeug({gel:function(e){if(TERR&&BAUW==='terrain')TERR.gel(e)},aktiv:function(){return !!BAUW&&!fpAn},form:function(){return BAUW?BAUWZ[BAUW].form:'rechteck'},zieht:bauZieht,fertig:bauFertig,weg:function(){KARTE.rahmen(null);bauHilfe()}})}
 function bauOffen(an){$('bauLeiste').hidden=!an;$('bauKnopf').setAttribute('aria-pressed',an?'true':'false');if(!an)bauWahl(null);else{bauWahl(null);bauGoldZeigen();try{$('bauLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}
-function bauWahl(a){BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
-function bauHilfe(){$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW:'bau.wahl')}
+function bauWahl(a){if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
+function bauHilfe(){$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW:'bau.wahl');if(BAUW==='terrain'&&!TERR)terrainAn()}
+// N11a2: Geländewerkzeug erst beim ersten Wählen laden; Knöpfe (− n × n +, ▲, ▼, Smooth) unter der Bauleiste
+function terrainAn(){if(terrLaedt)return;terrLaedt=skript('terrainwz.js','AT3TERRAIN').then(function(){terrLaedt=null;if(BAUW!=='terrain'||TERR)return;
+  TERR=window.AT3TERRAIN.neu({kern:KERN,karte:KARTE,t:t,info:function(s){$('bauInfo').textContent=s},gold:function(){return bauStand.gold}});TERR.leiste($('gelWz'));window.AT3SPIEL.terrain=TERR},
+ function(e){terrLaedt=null;$('bauInfo').textContent=t('gel.aus')+' ('+e.message+')'})}
 function bauGoldZeigen(){$('bauGold').textContent=bauStand.gold==null?'':t('bau.gold',{g:bauStand.gold.toLocaleString('en'),s:bauStand.s})}
 function grundText(g){var k='bau.grund.'+g;return TXT[k]!=null?t(k):t('bau.grund.sonst',{g:g})}
 // Vorschau beim Ziehen: Boden und Wände fragt der Weltkern (ändert nichts), immer nur eine Frage zugleich; Abriss und Dach brauchen keine Frage
@@ -648,7 +655,7 @@ function beiWeg(d){(d.meld||[]).forEach(function(m){window.AT3SPIEL.wegLetzt=m;v
   KARTE.pfad({punkte:m.punkte,orte:m.orte,a:w.a,ok:m.code===0});var ms=(m.us/1000).toFixed(1);
   $('bauInfo').textContent=m.code!==0?(TXT['weg.grund.'+m.grund]!=null?t('weg.grund.'+m.grund):t('weg.grund.sonst',{g:m.grund}))+' '+t('weg.zeit',{ms:ms,k:m.knoten,h:m.helfer}):
    (m.modus?t(m.teil?'weg.okTeil':'weg.okFern',{n:m.felder,o:m.orte?m.orte.length/2:0}):t('weg.ok',{n:m.felder,s:(m.kosten/10000).toFixed(0)}))+' '+t('weg.zeit',{ms:ms,k:m.knoten,h:m.helfer})})}
-function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu()}   // N11a1: Gelände geändert → Karte (und First Person) neu
+function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu()}   // N11a1: Gelände geändert → Karte (und First Person) neu
 function beiBau(d){if(KARTE)KARTE.beiBau(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
  (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a)return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
   $('bauInfo').textContent=!m.ok?grundText(m.grund):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):

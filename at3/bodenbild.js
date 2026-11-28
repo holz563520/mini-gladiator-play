@@ -58,6 +58,10 @@ function ecken(hole,x0,y0,n,OUT){var m=n+1,p=null,pk=-1,H=null,Bq=null,an=UF&&UF
 // ox,oy = Bildpunkt der Ecke x0,y0 auf Stufe 0.
 // OT (N7a2a, frei): Ortsfläche aus ortsflaeche.js fuerBild → Boden je Planfeld in Ersatzfarbe, keine Natur auf der Fläche, Gebäude als Klötze (Ersatzbild bis N7a2b).
 var BOD=new Int16Array(64*64), GW=FELDER*8;
+// N11a2 Erdwand an Klippen (wie RollerCoaster Tycoon Classic): Ein Landfeld, dessen Ecken mindestens EW_AB Stufen auseinanderliegen, zeigt statt Gras die
+// Erdwand: Erdfarbe EWAND (AT3-64 Reihe Erde) mit der Hanghelligkeit, nah (1×, ½) dazu waagrechte Schichtlinien alle 4 Bildpunkte und einzelne Steine,
+// Muster in Weltbildpunkten (keine Naht zwischen Bildern). Nicht auf Wasser, Wegen, Gebautem und Ortsflächen. Werte Vorschläge (Regel 11). Notausschalter ?n11a2=0.
+var EWAND=9, EW_AB=2, EWSTEIN=3;
 // Ein Bildpunkt eines gebauten Wegs (nur Stufe 1× und ½). gm: 1 geplant, 2 in Arbeit, 3 fertig. Muster im Bildraum (x, t), Fugen in Reihen versetzt.
 function gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB){var v=Math.imul(r^Math.imul(k*61+t,0x9e3779b1),0x85ebca6b)>>>28;
  if(gm===1)return((x+t)&3)===0&&(t&1)===0?gP:col;
@@ -91,6 +95,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   else if(ga&&gz>1){c=GFARBE[ga];wasser=false;wv=-1}
   else if(wv===7){if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false;if(RGK&&(wv===1||wv===2)){bt=BL.art(RGK[rgZelle(X,Y)],b);if(bt)c=BL.grund(bt,BFARBE[b],he)}else if(QU&&RGK&&(wv===3||wv===4)){bt=QU.art(wv,RGK[rgZelle(X,Y)]);if(bt){c=QU.grund(bt);bt+=32}}}
   var ue=WM&&wv>0&&oz<0?WM.ue[q]:0,c2=0;                                                     // N7a5b1: Übergang Weltweg → Ortsweg (Punktmuster)
+  var ew=0;if(!wasser&&!wv&&!ga&&oz<0&&BB.opt.erdwand){var e0=Math.min(lN,lE,lW,lS),e1=Math.max(lN,lE,lW,lS);if(e1-e0>=EW_AB){ew=1;c=EWAND}}   // N11a2: Erdwand
   if(!wasser){var d=lE-lW,sh=d>1?2:d>0?1:d<-1?-2:d<0?-1:0;if(lS-lN>1)sh--;                // Licht von links: Hang nach Westen heller, nach Osten dunkler
    shB=sh;if(ue){c2=WM.c[q];var s2=sh;while(s2>0){c2=he[c2];s2--}while(s2<0){c2=du[c2];s2++}}
    if(!wv&&lod>1){var r4=r&15;if(r4===0)sh++;else if(r4===1)sh--}                           // weit draußen: Körnung je Feld; nah: je Bildpunkt (unten)
@@ -99,19 +104,21 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   else if(!wv&&(r&31)===0)c=he[c];                                                          // vereinzelte Wellen
   var korn=!wasser&&!wv&&lod<2,cL=pal[he[c]],cD=pal[du[c]],v,gm=ga&&lod<2?(gz===1?1:gz===2?2:3):0;
   if(gm){korn=false;var gP=pal[GPUNKT],gF=pal[GFUGE[ga]],gK=pal[GKORN[ga]],gB=pal[BFARBE[b]]}
-  var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue?weichFeld(i,j,n,c,lod):0;
+  var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue&&!ew?weichFeld(i,j,n,c,lod):0,ewS=ew&&lod<2,wy0=(x0+y0)*hh-oy,cS=ewS?pal[EWSTEIN]:0;if(ewS)korn=false;
   BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){if(BLT>=32){BLG=BL.lage(wegQ||(wegQ=QU.wegQ(wegAt)),X,Y);QU.rollen(BLT-32,BLR);QNB=QU.offen(wegAt,X,Y)}else{BLG=BL.lage(wegAt,X,Y);BL.rollen(BLT,BFARBE[b],he,du,BLR)}for(var rk=0;rk<8;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
   var col=pal[c],xc=ox+(i-j)*hw,yb=oy+(i+j)*hh,yN=yb-lN*st,yE=yb+hh-lE*st,yW=yb+hh-lW*st,yS=yb+2*hh-lS*st,a1=yN-yW,a2=yS-yW,b1=yE-yN,b2=yE-yS;
   for(var k=0;k<hw;k++){var f=2*k+1,t=yW+Math.floor(a1*f/d2),u=yW+Math.floor(a2*f/d2)+1,x=xc-hw+k,o;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
    if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB);
    else if(ue)for(;t<=u;t++,o+=w)px[o]=uePunkt(ue,x,t)?col2:col;
+   else if(ewS)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*61+t-yW,0x9e3779b1),0x85ebca6b)>>>27;px[o]=((t+wy0)&3)===0?cD:v===0?cS:v<3?cL:col}
    else if(sw||BLT)weichSpalte(px,o,w,t,u,yW+Math.floor(a1*f/d2),yW+Math.floor(a2*f/d2)+1,(f<<8)/d2|0,0,X,Y,r,k,yW,korn,col,cL,cD,pal,he,du,lod);
    else if(korn)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*61+t-yW,0x9e3779b1),0x85ebca6b)>>>28;px[o]=v===0?cL:v===1?cD:col}else for(;t<=u;t++,o+=w)px[o]=col;
    t=yN+Math.floor(b1*f/d2);u=yS+Math.floor(b2*f/d2)+1;x=xc+k;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
    if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k+977,col,cL,cD,gP,gF,gK,gB);
    else if(ue)for(;t<=u;t++,o+=w)px[o]=uePunkt(ue,x,t)?col2:col;
+   else if(ewS)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*67+977+t-yN,0x9e3779b1),0x85ebca6b)>>>27;px[o]=((t+wy0)&3)===0?cD:v===0?cS:v<3?cL:col}
    else if(sw||BLT)weichSpalte(px,o,w,t,u,yN+Math.floor(b1*f/d2),yS+Math.floor(b2*f/d2)+1,(f<<8)/d2|0,1,X,Y,r,k,yN,korn,col,cL,cD,pal,he,du,lod);
    else if(korn)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*67+977+t-yN,0x9e3779b1),0x85ebca6b)>>>28;px[o]=v===0?cL:v===1?cD:col}else for(;t<=u;t++,o+=w)px[o]=col}}
  if(OT&&OT.boden)ob=ortBoden(OT,px,w,h,ox,oy,x0,y0,n,hw,hh,st,pal);                       // N7a2b1: echte Böden der Orte (nur 1×) über der Ersatzfarbe
@@ -192,6 +199,6 @@ function feld(hole,PX,PY){var u=(PX/32+PY/16)/2,v=(PY/16-PX/32)/2;
   var s=sicht(p),q=((y&63)<<6)|(x&63),l=stufe(s.H[q]);if(l>=4*t)return{x:x,xu:xu,y:y,bio:s.B[q],weg:s.W[q],hoehe:s.H[q]-MEER}}
  return null}
 
-var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||''))},sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;return!!RGK},belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden,rast:function(R){RST=R||null;return!!RST},querung:function(an){QU=an?QU0:null;return!!QU},querungAn:function(){return!!QU0},QU:QU0};
+var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||'')),erdwand:!(typeof self!=='undefined'&&self.location&&/[?&]n11a2=0/.test(self.location.search||''))},EWAND:EWAND,EW_AB:EW_AB,sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;return!!RGK},belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden,rast:function(R){RST=R||null;return!!RST},querung:function(an){QU=an?QU0:null;return!!QU},querungAn:function(){return!!QU0},QU:QU0};
 if(typeof module!=='undefined'&&module.exports)module.exports=BB;else root.AT3BB=BB;
 })(typeof self!=='undefined'?self:this);
