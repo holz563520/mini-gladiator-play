@@ -51,6 +51,8 @@ function neu(o){var G=o.G,A=o.A,J=o.J,seed=o.seed>>>0,GW=G.GW,GH=G.GH,WX=GW*ZF,L
   var mn=1e9,mx=-1e9;for(var j2=0;j2<=w;j2++)for(var i2=0;i2<=w;i2++){var h=hoehe(x+i2,y+j2);if(h<mn)mn=h;if(h>mx)mx=h}if(mx-mn>1)return false;
   if(o.ortFrei)for(var j3=0;j3<w;j3++)for(var i3=0;i3<w;i3++)if(!o.ortFrei(x+i3,y+j3))return false;
   return true}
+ // N7d2b: Fährhütten und Floß (faehre.js) in derselben Liste, wenn o.faehre gesetzt ist
+ var FA=o.faehre&&!o.faehre.AUS?o.faehre.neu(o,{platzOk:platzOk,halb:halb}):null;
  // Lage des Haltepunkts der Zelle z (oder null): {x,y,w,halt,id,ersatz}
  function lage(z){if(LAGE.has(z))return LAGE.get(z);var h=J.halt[z],r=null;if(!h){LAGE.set(z,null);return null}
   var t0=jetzt(),name=o.HALT[h],a=ART[name];st.zellen++;
@@ -67,17 +69,19 @@ function neu(o){var G=o.G,A=o.A,J=o.J,seed=o.seed>>>0,GW=G.GW,GH=G.GH,WX=GW*ZF,L
   if(LAGE.size>8192)LAGE.clear();LAGE.set(z,r);return r}
  // Lagen der Zellen, die das Feldrechteck [x0, x0+n) × [y0, y0+n) berühren können (Fläche höchstens 3 Felder)
  function imBereich(x0,y0,n,f){var zx0=Math.floor((x0-3)/ZF),zx1=Math.floor((x0+n+3)/ZF),zy0=Math.max(0,Math.floor((y0-3)/ZF)),zy1=Math.min(GH-1,Math.floor((y0+n+3)/ZF));
-  for(var zy=zy0;zy<=zy1;zy++)for(var zx=zx0;zx<=zx1;zx++){var z=zy*GW+(((zx%GW)+GW)%GW);if(!J.halt[z])continue;var l=lage(z);if(l)f(l)}}
+  for(var zy=zy0;zy<=zy1;zy++)for(var zx=zx0;zx<=zx1;zx++){var z=zy*GW+(((zx%GW)+GW)%GW);if(!J.halt[z])continue;var l=lage(z);if(l)f(l)}
+  if(FA)FA.imBereich(x0,y0,n,f)}
  function lok(x,x0){var d=x-x0;d=((d%WX)+WX)%WX;if(d>WX/2)d-=WX;return d}
  // Bild einer Stufe (1× … ⅛) oder null (Kartei-Objekt fehlt noch: Wunsch gemerkt)
- function bild(id,lod){var e=BILD.get(id);if(!e){var ob=o.kartei(id);if(!ob)return null;var b0=malbild(ob,o.ZEICHEN);if(!b0)return null;e=[b0];BILD.set(id,e)}
+ function bild(id,lod){if(FA&&id.charCodeAt(0)===102&&id.indexOf('floss-')===0)return FA.bild(id,lod);var e=BILD.get(id);if(!e){var ob=o.kartei(id);if(!ob)return null;var b0=malbild(ob,o.ZEICHEN);if(!b0)return null;e=[b0];BILD.set(id,e)}
   for(var l=e.length;l<=lod;l++)e.push(halb(e[l-1]));return e[lod]}
  var KZ=-1,KL=null;   // letzte Zelle für frei()
- return{lage:lage,stand:function(){return{zellen:st.zellen,gesetzt:st.gesetzt,ohne:st.ohne,ms:st.ms,bilder:BILD.size}},A:A,J:J,
+ return{lage:lage,faehre:FA,stand:function(){return{zellen:st.zellen,gesetzt:st.gesetzt,ohne:st.ohne,ms:st.ms,bilder:BILD.size,faehre:FA?FA.stand():null}},A:A,J:J,
   // false, wo ein Platz steht (dort keine Natur)
   frei:function(X,Y){var zx=Math.floor(X/ZF),zy=Math.floor(Y/ZF),fr=true;
    for(var dy=0;dy<=1&&fr;dy++)for(var dx=0;dx<=1&&fr;dx++){var Zy=zy-((Y&1023)<4?dy:0)+((Y&1023)>1019?dy:0),Zx=zx-((X&1023)<4?dx:0)+((X&1023)>1019?dx:0);if(Zy<0||Zy>=GH)continue;
     var z=Zy*GW+(((Zx%GW)+GW)%GW);if(!J.halt[z])continue;var l=z===KZ?KL:(KZ=z,KL=lage(z));if(l&&lok(X,l.x)>=0&&lok(X,l.x)<l.w&&Y>=l.y&&Y<l.y+l.w)fr=false}
+   if(fr&&FA)fr=FA.frei(X,Y);
    return fr},
   // Elemente in die Liste des Bodenbilds (Format wie natur.js sammeln): Platz gehört in das Bild seines vordersten Felds. ok(X,Y): Feld frei (Gebautes).
   sammeln:function(x0,y0,n,lod,ECK,aus,ok){var hw=32>>lod,hh=16>>lod,stp=8>>lod,m=n+1,z=0;
@@ -91,7 +95,7 @@ function neu(o){var G=o.G,A=o.A,J=o.J,seed=o.seed>>>0,GW=G.GW,GH=G.GH,WX=GW*ZF,L
    imBereich(fx-4,fy-4,16,function(l){var XU=fx+lok(l.x,fx),vx=XU+l.w-1,vy=l.y+l.w-1;if(vx+vy<=bt)return;var sp=bild(l.id,0);if(!sp)return;
     var hgt=hoehe(vx,vy)+hoehe(vx+1,vy)+hoehe(vx,vy+1)+hoehe(vx+1,vy+1),ci=vx+1-l.w/2,cj=vy+1-l.w/2;
     var ax=Math.round((ci-cj)*32),ay=Math.round((ci+cj)*16)-((hgt*8+2)>>2),lx=Math.floor(PX-ax+sp.ax),ly=Math.floor(PY-ay+sp.ay);
-    if(lx<0||ly<0||lx>=sp.w||ly>=sp.h||sp.px[ly*sp.w+lx]===LEER)return;bt=vx+vy;best={id:l.id,halt:l.halt,ersatz:false,haltErsatz:l.ersatz,x:l.x,y:l.y,w:l.w,tief:vx+vy,rast:true}});
+    if(lx<0||ly<0||lx>=sp.w||ly>=sp.h||sp.px[ly*sp.w+lx]===LEER)return;bt=vx+vy;best={id:l.tid||l.id,halt:l.halt,ersatz:false,haltErsatz:l.ersatz,x:l.x,y:l.y,w:l.w,tief:vx+vy,rast:true}});
    return best},
   // Kartenstücke, deren Bild auf ein Kartei-Bild wartet (einmal abholen)
   wartende:function(){var L=[];WART.forEach(function(k){L.push(k)});WART.clear();return L}}}

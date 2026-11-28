@@ -23,6 +23,7 @@ var UF=UFm();
 // bis dahin und mit ?n7d1=0 Wege in flacher Farbe wie vorher.
 function BLm(){if(root.AT3BELAG)return root.AT3BELAG;try{if(typeof module!=='undefined'&&module.exports)return require('./strassenbelag.js');if(typeof importScripts==='function'){importScripts('strassenbelag.js'+((root.location&&root.location.search)||''));return root.AT3BELAG||null}}catch(e){}return null}
 var BL=BLm();if(BL&&BL.AUS)BL=null;
+// N7d2b (28.11.2026): Fähren (Wegschicht 7) in 1× und ½ mit Seil, Schwimmern und Wasser nach Untergrund (flussquerung.js faehre), ¼/⅛ wie vorher; Hütten und Floß über rastplatz.js.
 // N7d2a (28.11.2026): Brücken und Furten der Weltstraßen (flussquerung.js) auf Wegschicht 3/4, mit der Karte RGK (Rang → Holz oder Stein). Ohne Karte und mit ?n7d2=0 flach wie vorher.
 function QUm(){if(root.AT3QUERUNG)return root.AT3QUERUNG;try{if(typeof module!=='undefined'&&module.exports)return require('./flussquerung.js');if(typeof importScripts==='function'){importScripts('flussquerung.js'+((root.location&&root.location.search)||''));return root.AT3QUERUNG||null}}catch(e){}return null}
 var QU0=BL?QUm():null;if(QU0&&QU0.AUS)QU0=null;var QU=QU0,wegQ=null,QNB=0;
@@ -93,7 +94,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   var c=BFARBE[b],wasser=b<2||b===10||b===11,r=mix(Math.imul(X,73856093)^Math.imul(Y,19349663)),gw=gb?gb[GW+q]:0,ga=gw&7,gz=(gw>>4)&3,bt=0,shB=0;
   if(OT&&(oz=OT.zelle(X,Y))>=0){if(oz||wasser){c=OT.farbe[oz];wasser=!!OT.wasser[oz]}wv=0;if(oz||!OT.weltB||!OT.weltB(X,Y)){ga=0;gz=0}}   // N7a5e1: freie Wiese fern der Häuser behält auch das Bodenmuster der Welt   // N7a2a: Ortsfläche (Wiese g behält die Farbe des Bioms, außer auf Wasser)
   else if(ga&&gz>1){c=GFARBE[ga];wasser=false;wv=-1}
-  else if(wv===7){if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false;if(RGK&&(wv===1||wv===2)){bt=BL.art(RGK[rgZelle(X,Y)],b);if(bt)c=BL.grund(bt,BFARBE[b],he)}else if(QU&&RGK&&(wv===3||wv===4)){bt=QU.art(wv,RGK[rgZelle(X,Y)]);if(bt){c=QU.grund(bt);bt+=32}}}
+  else if(wv===7){if(QU&&lod<2&&(bt=QU.faehre(b))){c=QU.grund(bt);bt+=32}else if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false;if(RGK&&(wv===1||wv===2)){bt=BL.art(RGK[rgZelle(X,Y)],b);if(bt)c=BL.grund(bt,BFARBE[b],he)}else if(QU&&RGK&&(wv===3||wv===4)){bt=QU.art(wv,RGK[rgZelle(X,Y)]);if(bt){c=QU.grund(bt);bt+=32}}}
   var ue=WM&&wv>0&&oz<0?WM.ue[q]:0,c2=0;                                                     // N7a5b1: Übergang Weltweg → Ortsweg (Punktmuster)
   var ew=0;if(!wasser&&!wv&&!ga&&oz<0&&BB.opt.erdwand){var e0=Math.min(lN,lE,lW,lS),e1=Math.max(lN,lE,lW,lS);if(e1-e0>=EW_AB){ew=1;c=EWAND}}   // N11a2: Erdwand
   if(!wasser){var d=lE-lW,sh=d>1?2:d>0?1:d<-1?-2:d<0?-1:0;if(lS-lN>1)sh--;                // Licht von links: Hang nach Westen heller, nach Osten dunkler

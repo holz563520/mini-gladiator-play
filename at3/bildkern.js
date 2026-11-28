@@ -244,14 +244,16 @@ function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;v
 // Haltepunkte als Kartei-Bilder neben der Straße in den Bodenbildern (1× bis ⅛) und sind antippbar. Eigener kleiner Kartei-Lader (höchstens 1 MB); fehlt ein
 // Bild, zeigt das Bodenbild den Platz noch nicht und wird nach dem Laden neu geholt („ortNeu“ mit den wartenden Stücken). Lage einmal je Zelle, gemerkt.
 // Fehlt das Kartenstück unter einem Platz, rechnet rastStueck es selbst (höchstens 8 gemerkt). Notausschalter ?n7e1=0.
+// N7d2b (28.11.2026): Fährhütten und Floß (faehre.js) hängen sich in dieselbe Liste; Notausschalter ?n7d2b=0.
+var N7D2B=!/[?&]n7d2b=0/.test(self.location.search);
 var N7E1=!/[?&]n7e1=0/.test(self.location.search),RP=null,RPK=null,RPL=false,RPN=false,RPS=new Map();
 function rastStueck(cx,cy){var p=hole(cx,cy);if(p)return p;var k=um(cx)*8192+cy;p=RPS.get(k);if(p)return p;if(cy<0||cy>=BB.SY)return null;
  p=G.ausschnitt(A,um(cx),cy,new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:um(cx),cy:cy,daten:p});p._s=null;if(RPS.size>=8)RPS.delete(RPS.keys().next().value);RPS.set(k,p);return p}
 function rastAn(){var J=A&&A._n5d;if(!N7E1||!BB.rast||!J||!J.fertig||J.seed!==seed){if(RP){RP=null;BB.rast(null)}return}if(RP&&RP.A===A&&RP.J===J)return;
  var Q=self.location.search;try{if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q);
-  if(!self.AT3STRASSEN)importScripts('strassen.js'+Q)}catch(x){N7E1=false;return}
+  if(!self.AT3STRASSEN)importScripts('strassen.js'+Q);if(N7D2B&&!self.AT3FAEHRE)importScripts('faehre.js'+Q)}catch(x){N7E1=false;return}
  if(!RPK)RPK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576);RPS.clear();
- RP=self.AT3RAST.neu({G:G,A:A,J:J,HALT:self.AT3STRASSEN.HALT,seed:seed,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,kartei:RPK.hole,ZEICHEN:self.AT3_64.ZEICHEN});BB.rast(RP)}
+ RP=self.AT3RAST.neu({G:G,A:A,J:J,HALT:self.AT3STRASSEN.HALT,seed:seed,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,kartei:RPK.hole,ZEICHEN:self.AT3_64.ZEICHEN,faehre:N7D2B?self.AT3FAEHRE:null});BB.rast(RP)}
 function rastLaden(){if(!RP||!RPK||!RPK.wuensche())return;if(RPL){RPN=true;return}RPL=true;var g=gen;
  RPK.laden().then(function(){RPL=false;if(g===gen&&RP){var L=RP.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}if(RPN){RPN=false;rastLaden()}})}
 // N7h1 Weltansicht schärfer (27.11.2026): Wunschliste der scharfen Fernbilder vom Hauptkern (nur wenn der Blick ruht, Bildmitte zuerst). Immer nur ein Auftrag
