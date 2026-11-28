@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 2650,
+ "typMax": 7328,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -23709,6 +23709,267 @@
    "name": "Evicted Hut W",
    "status": "uebernommen",
    "datei": "obj/elend-berg-bude-8-west.json"
+  },
+  {
+   "id": "ort-teil-aqueduct",
+   "version": 1,
+   "typ": 7300,
+   "kat": "anlage",
+   "name": "Aqueduct",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-a",
+   "version": 1,
+   "typ": 7301,
+   "kat": "anlage",
+   "name": "Aqueduct A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-a.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-b",
+   "version": 1,
+   "typ": 7302,
+   "kat": "anlage",
+   "name": "Aqueduct B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-b.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-c",
+   "version": 1,
+   "typ": 7303,
+   "kat": "anlage",
+   "name": "Aqueduct C",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-c.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-d",
+   "version": 1,
+   "typ": 7304,
+   "kat": "anlage",
+   "name": "Aqueduct D",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-d.json"
+  },
+  {
+   "id": "ort-teil-arena",
+   "version": 1,
+   "typ": 7305,
+   "kat": "anlage",
+   "name": "Arena",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena.json"
+  },
+  {
+   "id": "ort-teil-arena-a",
+   "version": 1,
+   "typ": 7306,
+   "kat": "anlage",
+   "name": "Arena A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-a.json"
+  },
+  {
+   "id": "ort-teil-arena-b",
+   "version": 1,
+   "typ": 7307,
+   "kat": "anlage",
+   "name": "Arena B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-b.json"
+  },
+  {
+   "id": "ort-teil-barracks",
+   "version": 1,
+   "typ": 7308,
+   "kat": "anlage",
+   "name": "Barracks",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks.json"
+  },
+  {
+   "id": "ort-teil-barracks-a",
+   "version": 1,
+   "typ": 7309,
+   "kat": "anlage",
+   "name": "Barracks A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-a.json"
+  },
+  {
+   "id": "ort-teil-barracks-b",
+   "version": 1,
+   "typ": 7310,
+   "kat": "anlage",
+   "name": "Barracks B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-b.json"
+  },
+  {
+   "id": "ort-teil-bath",
+   "version": 1,
+   "typ": 7311,
+   "kat": "anlage",
+   "name": "Bathhouse",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath.json"
+  },
+  {
+   "id": "ort-teil-bath-a",
+   "version": 1,
+   "typ": 7312,
+   "kat": "anlage",
+   "name": "Bathhouse A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-a.json"
+  },
+  {
+   "id": "ort-teil-bath-b",
+   "version": 1,
+   "typ": 7313,
+   "kat": "anlage",
+   "name": "Bathhouse B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-b.json"
+  },
+  {
+   "id": "ort-teil-cemetery",
+   "version": 1,
+   "typ": 7314,
+   "kat": "anlage",
+   "name": "Cemetery",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-cemetery.json"
+  },
+  {
+   "id": "ort-teil-cemetery-a",
+   "version": 1,
+   "typ": 7315,
+   "kat": "anlage",
+   "name": "Cemetery A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-cemetery-a.json"
+  },
+  {
+   "id": "ort-teil-cemetery-b",
+   "version": 1,
+   "typ": 7316,
+   "kat": "anlage",
+   "name": "Cemetery B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-cemetery-b.json"
+  },
+  {
+   "id": "ort-teil-cemetery-c",
+   "version": 1,
+   "typ": 7317,
+   "kat": "anlage",
+   "name": "Cemetery C",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-cemetery-c.json"
+  },
+  {
+   "id": "ort-teil-cemetery-d",
+   "version": 1,
+   "typ": 7318,
+   "kat": "anlage",
+   "name": "Cemetery D",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-cemetery-d.json"
+  },
+  {
+   "id": "ort-teil-cemetery-e",
+   "version": 1,
+   "typ": 7319,
+   "kat": "anlage",
+   "name": "Cemetery E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-cemetery-e.json"
+  },
+  {
+   "id": "ort-teil-fields",
+   "version": 1,
+   "typ": 7320,
+   "kat": "anlage",
+   "name": "Fields",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-fields.json"
+  },
+  {
+   "id": "ort-teil-fields-a",
+   "version": 1,
+   "typ": 7321,
+   "kat": "anlage",
+   "name": "Fields A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-fields-a.json"
+  },
+  {
+   "id": "ort-teil-fields-b",
+   "version": 1,
+   "typ": 7322,
+   "kat": "anlage",
+   "name": "Fields B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-fields-b.json"
+  },
+  {
+   "id": "ort-teil-fields-c",
+   "version": 1,
+   "typ": 7323,
+   "kat": "anlage",
+   "name": "Fields C",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-fields-c.json"
+  },
+  {
+   "id": "ort-teil-fields-d",
+   "version": 1,
+   "typ": 7324,
+   "kat": "anlage",
+   "name": "Fields D",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-fields-d.json"
+  },
+  {
+   "id": "ort-teil-fields-e",
+   "version": 1,
+   "typ": 7325,
+   "kat": "anlage",
+   "name": "Fields E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-fields-e.json"
+  },
+  {
+   "id": "ort-teil-forum",
+   "version": 1,
+   "typ": 7326,
+   "kat": "anlage",
+   "name": "Forum",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-forum.json"
+  },
+  {
+   "id": "ort-teil-forum-a",
+   "version": 1,
+   "typ": 7327,
+   "kat": "anlage",
+   "name": "Forum A",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-forum-a.json"
+  },
+  {
+   "id": "ort-teil-forum-b",
+   "version": 1,
+   "typ": 7328,
+   "kat": "anlage",
+   "name": "Forum B",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-forum-b.json"
   }
  ]
 }
