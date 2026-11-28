@@ -19,6 +19,16 @@ var ECK=new Int16Array(65*65), NLISTE=[], RH=new Uint16Array(70*70), RB=new Uint
 // N7a5a0: Wasser immer waagrecht (ufer.js). Ohne ufer.js (Notausschalter oder nicht ladbar) Ecke = Feld wie vorher.
 function UFm(){if(root.AT3UFER)return root.AT3UFER;try{if(typeof module!=='undefined'&&module.exports)return require('./ufer.js');if(typeof importScripts==='function'){importScripts('ufer.js'+((root.location&&root.location.search)||''));return root.AT3UFER||null}}catch(e){}return null}
 var UF=UFm();
+// N7d1 (28.11.2026): Straßenbeläge je Rang und Biom (strassenbelag.js). RGK = Karte je Erdzelle aus dem Netz (BB.strassen, vom Bildkern gesetzt, sobald es fertig ist);
+// bis dahin und mit ?n7d1=0 Wege in flacher Farbe wie vorher.
+function BLm(){if(root.AT3BELAG)return root.AT3BELAG;try{if(typeof module!=='undefined'&&module.exports)return require('./strassenbelag.js');if(typeof importScripts==='function'){importScripts('strassenbelag.js'+((root.location&&root.location.search)||''));return root.AT3BELAG||null}}catch(e){}return null}
+var BL=BLm();if(BL&&BL.AUS)BL=null;
+var RGK=null, BLC=new Int32Array(7), BLR=new Int32Array(7), WH=null, WWM=null, WCX=-1, WCY=-1, wpk=-1, wpW=null;
+function rgZelle(X,Y){X%=WX;if(X<0)X+=WX;return(Y>>10)*BL.GW+(X>>10)}
+function wegFarbe(X,Y,wv,b){if(RGK&&(wv===1||wv===2)&&Y>=0&&Y<WY){var t=BL.art(RGK[rgZelle(X,Y)],b);if(t)return BL.grund(t,BFARBE[b],BHE)}return WFARBE[wv]}
+function wegAt(X,Y){if(Y<0||Y>=WY)return 0;if(X<0)X+=WX;else if(X>=WX)X-=WX;var cx=X>>6,cy=Y>>6,k=cx*8192+cy;
+ if(k!==wpk){wpk=k;var p=WH(cx,cy);wpW=p?(cx===WCX&&cy===WCY&&WWM?WWM.W:sicht(p).W):null}return wpW?wpW[((Y&63)<<6)|(X&63)]:0}
+var BLT=0, BLG=null, BHE=null;
 // N7a5b1: Punktmuster des Übergangs Weltweg → Ortsweg (gleich wie ortsanschluss.js ortPunkt, UE = 4 Felder): Stufe k = 1 am Bildrand meist Ortsweg, k = 4 meist Weltweg
 var B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];function uePunkt(k,x,y){return B4[((y&3)<<2)|(x&3)]<Math.round((5-k)*16/5)}
 
@@ -59,7 +69,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
  var gb=BA?BA.hole(x0>>6,y0>>6):null;if(gb&&gb.length<=GW)gb=null;
  var ob=0,bz=-1,ab=BA&&BA.hole(x0>>6,y0>>6)?function(X,Y){return BA.M.frei(BA.hole,X,Y)}:null,oz=-1,nk=0;
  if(OT){var ab0=ab;ab=ab0?function(X,Y){return OT.frei(X,Y)&&ab0(X,Y)}:OT.frei}
- var WM=OT&&OT.weg?OT.weg(W):null;if(WM)W=WM.W;                                              // N7a5b1: Weltwege im Hangring an die Ausgänge (ortsanschluss.js), auch für die Natur
+ var WM=OT&&OT.weg?OT.weg(W):null;if(WM)W=WM.W;WH=hole;WWM=WM;BHE=he;WCX=x0>>6;WCY=y0>>6;wpk=-1;BLT=0;                                              // N7a5b1: Weltwege im Hangring an die Ausgänge (ortsanschluss.js), auch für die Natur
  if(WE)weichRaster(hole,x0,y0,n,lod,BA,OT,WM,he,du);
  var NL=NT?NT.N.sammeln(NT.seed,x0,y0,n,lod,ECK,B,W,NLISTE,ab):null;
  if(NL)for(i=0;i<NL.length;i++){NL[i].sp=NT.BILD[NL[i].t].L[lod];NL[i].o=1;NL[i].m=0}
@@ -70,32 +80,33 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   ox-=l0;oy-=t0;w=r0-l0;h=b0-t0}
  var px=new Uint32Array(w*h);
  for(j=0;j<n;j++)for(i=0;i<n;i++){var X=x0+i,Y=y0+j,q=((Y&63)<<6)|(X&63),b=B[q],wv=W[q],e=j*m+i,lN=ECK[e],lE=ECK[e+1],lW=ECK[e+m],lS=ECK[e+m+1];
-  var c=BFARBE[b],wasser=b<2||b===10||b===11,r=mix(Math.imul(X,73856093)^Math.imul(Y,19349663)),gw=gb?gb[GW+q]:0,ga=gw&7,gz=(gw>>4)&3;
+  var c=BFARBE[b],wasser=b<2||b===10||b===11,r=mix(Math.imul(X,73856093)^Math.imul(Y,19349663)),gw=gb?gb[GW+q]:0,ga=gw&7,gz=(gw>>4)&3,bt=0,shB=0;
   if(OT&&(oz=OT.zelle(X,Y))>=0){if(oz||wasser){c=OT.farbe[oz];wasser=!!OT.wasser[oz]}wv=0;if(oz||!OT.weltB||!OT.weltB(X,Y)){ga=0;gz=0}}   // N7a5e1: freie Wiese fern der Häuser behält auch das Bodenmuster der Welt   // N7a2a: Ortsfläche (Wiese g behält die Farbe des Bioms, außer auf Wasser)
   else if(ga&&gz>1){c=GFARBE[ga];wasser=false;wv=-1}
-  else if(wv===7){if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false}
+  else if(wv===7){if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false;if(RGK&&(wv===1||wv===2)){bt=BL.art(RGK[rgZelle(X,Y)],b);if(bt)c=BL.grund(bt,BFARBE[b],he)}}
   var ue=WM&&wv>0&&oz<0?WM.ue[q]:0,c2=0;                                                     // N7a5b1: Übergang Weltweg → Ortsweg (Punktmuster)
   if(!wasser){var d=lE-lW,sh=d>1?2:d>0?1:d<-1?-2:d<0?-1:0;if(lS-lN>1)sh--;                // Licht von links: Hang nach Westen heller, nach Osten dunkler
-   if(ue){c2=WM.c[q];var s2=sh;while(s2>0){c2=he[c2];s2--}while(s2<0){c2=du[c2];s2++}}
+   shB=sh;if(ue){c2=WM.c[q];var s2=sh;while(s2>0){c2=he[c2];s2--}while(s2<0){c2=du[c2];s2++}}
    if(!wv&&lod>1){var r4=r&15;if(r4===0)sh++;else if(r4===1)sh--}                           // weit draußen: Körnung je Feld; nah: je Bildpunkt (unten)
    while(sh>0){c=he[c];sh--}while(sh<0){c=du[c];sh++}}
   else if(!wv&&UF&&UF.an()&&(lN!==lE||lN!==lW||lN!==lS)){if((X+Y)&1)c=he[c]}                     // N7a5a0: Stufe im Fluss (Stromschnelle), Punktmuster aus Palettenfarben
   else if(!wv&&(r&31)===0)c=he[c];                                                          // vereinzelte Wellen
   var korn=!wasser&&!wv&&lod<2,cL=pal[he[c]],cD=pal[du[c]],v,gm=ga&&lod<2?(gz===1?1:gz===2?2:3):0;
   if(gm){korn=false;var gP=pal[GPUNKT],gF=pal[GFUGE[ga]],gK=pal[GKORN[ga]],gB=pal[BFARBE[b]]}
-  var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue?weichFeld(i,j,n,c,lod):0;                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
+  var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue?weichFeld(i,j,n,c,lod):0;
+  BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){BLG=BL.lage(wegAt,X,Y);BL.rollen(BLT,BFARBE[b],he,du,BLR);for(var rk=0;rk<7;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
   var col=pal[c],xc=ox+(i-j)*hw,yb=oy+(i+j)*hh,yN=yb-lN*st,yE=yb+hh-lE*st,yW=yb+hh-lW*st,yS=yb+2*hh-lS*st,a1=yN-yW,a2=yS-yW,b1=yE-yN,b2=yE-yS;
   for(var k=0;k<hw;k++){var f=2*k+1,t=yW+Math.floor(a1*f/d2),u=yW+Math.floor(a2*f/d2)+1,x=xc-hw+k,o;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
    if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB);
    else if(ue)for(;t<=u;t++,o+=w)px[o]=uePunkt(ue,x,t)?col2:col;
-   else if(sw)weichSpalte(px,o,w,t,u,yW+Math.floor(a1*f/d2),yW+Math.floor(a2*f/d2)+1,(f<<8)/d2|0,0,X,Y,r,k,yW,korn,col,cL,cD,pal,he,du,lod);
+   else if(sw||BLT)weichSpalte(px,o,w,t,u,yW+Math.floor(a1*f/d2),yW+Math.floor(a2*f/d2)+1,(f<<8)/d2|0,0,X,Y,r,k,yW,korn,col,cL,cD,pal,he,du,lod);
    else if(korn)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*61+t-yW,0x9e3779b1),0x85ebca6b)>>>28;px[o]=v===0?cL:v===1?cD:col}else for(;t<=u;t++,o+=w)px[o]=col;
    t=yN+Math.floor(b1*f/d2);u=yS+Math.floor(b2*f/d2)+1;x=xc+k;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
    if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k+977,col,cL,cD,gP,gF,gK,gB);
    else if(ue)for(;t<=u;t++,o+=w)px[o]=uePunkt(ue,x,t)?col2:col;
-   else if(sw)weichSpalte(px,o,w,t,u,yN+Math.floor(b1*f/d2),yS+Math.floor(b2*f/d2)+1,(f<<8)/d2|0,1,X,Y,r,k,yN,korn,col,cL,cD,pal,he,du,lod);
+   else if(sw||BLT)weichSpalte(px,o,w,t,u,yN+Math.floor(b1*f/d2),yS+Math.floor(b2*f/d2)+1,(f<<8)/d2|0,1,X,Y,r,k,yN,korn,col,cL,cD,pal,he,du,lod);
    else if(korn)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*67+977+t-yN,0x9e3779b1),0x85ebca6b)>>>28;px[o]=v===0?cL:v===1?cD:col}else for(;t<=u;t++,o+=w)px[o]=col}}
  if(OT&&OT.boden)ob=ortBoden(OT,px,w,h,ox,oy,x0,y0,n,hw,hh,st,pal);                       // N7a2b1: echte Böden der Orte (nur 1×) über der Ersatzfarbe
  if(bz>=0)BA.M.boden(px,w,h,ox,oy,n,lod,ECK,BOD,pal,he,du);                                 // G5b: Boden der Gebäudefelder (unter allen Bildern)
@@ -115,7 +126,7 @@ function weichRaster(hole,x0,y0,n,lod,BA,OT,WM,he,du){var L=n+2,E=n+3,p=null,pk=
   if(!sv)continue;var q=((Y&63)<<6)|(X&63),b=sv.B[q],eig=cx===cx0&&cy===cy0,wv=eig&&WM?WM.W[q]:sv.W[q];
   if(b<2||b===10||b===11||wv===7)continue;if(gb&&(gb[GW+q]&7))continue;
   if(OT){var oz=OT.zelle(X,Y);if(oz>=0){if(oz||!OT.weltB||!OT.weltB(X,Y))continue;wv=0}else if(eig&&WM&&wv>0&&WM.ue[q])continue}
-  var c=wv?WFARBE[wv]:BFARBE[b],e=(j+1)*E+i+1,lN=EX[e],lE=EX[e+1],lW=EX[e+E],lS=EX[e+E+1],d=lE-lW,sh=d>1?2:d>0?1:d<-1?-2:d<0?-1:0;if(lS-lN>1)sh--;
+  var c=wv?wegFarbe(X,Y,wv,b):BFARBE[b],e=(j+1)*E+i+1,lN=EX[e],lE=EX[e+1],lW=EX[e+E],lS=EX[e+E+1],d=lE-lW,sh=d>1?2:d>0?1:d<-1?-2:d<0?-1:0;if(lS-lN>1)sh--;
   WBC[z]=c;WP[z]=wv?1:0;WSH[z]=sh;                                                          // Hanghelligkeit ohne Körnung
   if(!wv&&lod>1){var r4=mix(Math.imul(X,73856093)^Math.imul(Y,19349663))&15;if(r4===0)sh++;else if(r4===1)sh--}
   while(sh>0){c=he[c];sh--}while(sh<0){c=du[c];sh++}WC[z]=c}}
@@ -136,6 +147,7 @@ function weichSpalte(px,o,w,t,uu,T,U,a,hf,X,Y,r,k,y0k,korn,col,cL,cD,pal,he,du,l
   if(bs>=0){var uq=u>255?3:u>>6,vq=v>255?3:v>>6,hc=mix(Math.imul(X*4+uq,0x27d4eb2d)^Math.imul(Y*4+vq,0x165667b1)^0x6a09e667)>>>24,
     hfn=Math.imul(r^Math.imul(kk*7+t*131+5,0x9e3779b1),0x7feb352d)>>>24;
    if(((hc*3+hfn)>>2)<best){px[o]=WK[bs]&&lod<2?(g===0?WCL[bs]:g===1?WCD[bs]:WD[bs]):WD[bs];continue}}
+  if(BLT){px[o]=BLC[BL.rolle(BLT,X,Y,u>255?255:u,v>255?255:v,BLG,r,Math.imul(r^Math.imul(kk*3+t-y0k,0x2c9277b5),0x85ebca6b)>>>24)];continue}   // N7d1: Belag
   px[o]=korn?(g===0?cL:g===1?cD:col):col}}
 // N7a2b1: Boden der Planfelder aus den Kartei-Bildern (Boden, dann Säume), hinten zuerst wie im Stadtbild; Anker = Feldmitte (obere Ecke + 16) wie stadtbild.js elemente.
 // Flache Felder (alle vier Ecken gleich) wie gehabt. N7a5e2 (26.11.2026): Randfelder am Hang (Böschung, Rand der Planfläche) bekommen denselben echten Boden, Spalte für
@@ -174,6 +186,6 @@ function feld(hole,PX,PY){var u=(PX/32+PY/16)/2,v=(PY/16-PX/32)/2;
   var s=sicht(p),q=((y&63)<<6)|(x&63),l=stufe(s.H[q]);if(l>=4*t)return{x:x,xu:xu,y:y,bio:s.B[q],weg:s.W[q],hoehe:s.H[q]-MEER}}
  return null}
 
-var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||''))},sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,feld:feld,stufe:stufe,hangBoden:hangBoden};
+var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||''))},sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;return!!RGK},belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden};
 if(typeof module!=='undefined'&&module.exports)module.exports=BB;else root.AT3BB=BB;
 })(typeof self!=='undefined'?self:this);

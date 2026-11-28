@@ -225,6 +225,21 @@ function arbeit(){laeuft=false;if(!A||kx<0)return;
   var t=performance.now(),b=G.ausschnitt(A,cx,cy,lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:cx,cy:cy,daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,cx,cy);st.set(k,b);stUs+=(performance.now()-t)*1000;stN++;
   var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:cx,cy:cy,mm:q.mm,hg:q.hg,stUs:stUs/stN},[q.mm.buffer,q.hg.buffer]);weiter();return}}
 function weiter(){if(!laeuft){laeuft=true;setTimeout(arbeit,0)}}
+// N7d1 (28.11.2026): Straßenbeläge je Rang und Biom. Das Straßennetz (strassen.js, N5d) entsteht nach jeder neuen Welt in Zeitanteilen (BEL_MS), daraus einmal die
+// Karte je Erdzelle (strassenbelag.js karte, 1 Byte je Zelle) für bodenbild.js; danach „wegNeu“: die Karte holt die nahen Bilder (1× bis ⅛) neu, das alte bleibt stehen,
+// bis das neue da ist (Regel 20). Bis dahin Wege in flacher Farbe wie vorher. Netz bleibt an der Erde gemerkt (auch fürs Antippen). Notausschalter ?n7d1=0.
+var BELJ=null, BELL=false, BEL_MS=4, BELM={ms:0,karteMs:0,schritte:0};
+function belagStart(){BELJ=null;BB.strassen(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
+ if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}if(!SN)return;
+ BELJ={g:gen,A:A,J:A._n5d&&A._n5d.seed===seed?A._n5d:SN.start(seed,A,O,HR)};BELM={ms:0,karteMs:0,schritte:0};if(!BELL){BELL=true;setTimeout(belagSchritt,0)}}
+function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;var t=performance.now();BELM.schritte++;
+ if(A._n5d&&A._n5d.seed===seed&&A._n5d.fertig)j.J=A._n5d;
+ if(!j.J.fertig&&!SN.weiter(j.J,BEL_MS)){BELM.ms+=performance.now()-t;BELL=true;setTimeout(belagSchritt,0);return}
+ if(!A._n5d){try{Object.defineProperty(A,'_n5d',{value:j.J,configurable:true,writable:true})}catch(x){A._n5d=j.J}}
+ var t2=performance.now();if(!j.Z){j.Z=new Uint8Array(BB.BL.GW*BB.BL.GH);j.i=0}
+ while(j.i<j.Z.length&&performance.now()-t<BEL_MS){BB.BL.karte(j.J,A,SN,j.Z,j.i,j.i+8192);j.i+=8192}   // Karte in Stücken zu 8.192 Zellen
+ BELM.karteMs+=performance.now()-t2;BELM.ms+=performance.now()-t;if(j.i<j.Z.length){BELL=true;setTimeout(belagSchritt,0);return}BELJ=null;
+ if(BB.strassen(j.Z))self.postMessage({art:'wegNeu',gen:gen,ms:BELM.ms,karteMs:BELM.karteMs,schritte:BELM.schritte})}
 // N7h1 Weltansicht schärfer (27.11.2026): Wunschliste der scharfen Fernbilder vom Hauptkern (nur wenn der Blick ruht, Bildmitte zuerst). Immer nur ein Auftrag
 // in Arbeit, je Durchlauf höchstens SCH_MS Rechenzeit, dazwischen kommen grobe Bilder und Kartenstücke dran. Eine neue Liste verwirft alles, was nicht mehr
 // darauf steht (auch den laufenden Auftrag). Fertige Bilder gehen als „scharf“ an den Hauptkern, der sie merkt und einblendet. Notausschalter ?n7h=0 (Hauptkern).
@@ -333,7 +348,7 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN})}
- else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter()}
+ else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}
