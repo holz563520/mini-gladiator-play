@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 2455,
+ "typMax": 2650,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -21954,6 +21954,1761 @@
    "name": "Red Daub Floor",
    "status": "geprueft",
    "datei": "obj/bk-rotlehm-boden.json"
+  },
+  {
+   "id": "bk-gneis-boden",
+   "version": 1,
+   "typ": 2456,
+   "kat": "boden",
+   "name": "Gneiss Floor",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden.json"
+  },
+  {
+   "id": "bk-gneis-boden-a",
+   "version": 1,
+   "typ": 2457,
+   "kat": "boden",
+   "name": "Gneiss Floor A",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden-a.json"
+  },
+  {
+   "id": "bk-gneis-boden-b",
+   "version": 1,
+   "typ": 2458,
+   "kat": "boden",
+   "name": "Gneiss Floor B",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden-b.json"
+  },
+  {
+   "id": "bk-gneis-boden-c",
+   "version": 1,
+   "typ": 2459,
+   "kat": "boden",
+   "name": "Gneiss Floor C",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden-c.json"
+  },
+  {
+   "id": "bk-gneis-boden-d",
+   "version": 1,
+   "typ": 2460,
+   "kat": "boden",
+   "name": "Gneiss Floor D",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden-d.json"
+  },
+  {
+   "id": "bk-gneis-boden-e",
+   "version": 1,
+   "typ": 2461,
+   "kat": "boden",
+   "name": "Gneiss Floor E",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden-e.json"
+  },
+  {
+   "id": "bk-gneis-boden-f",
+   "version": 1,
+   "typ": 2462,
+   "kat": "boden",
+   "name": "Gneiss Floor F",
+   "status": "skizze",
+   "datei": "obj/bk-gneis-boden-f.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i",
+   "version": 1,
+   "typ": 2463,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-a",
+   "version": 1,
+   "typ": 2464,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-b",
+   "version": 1,
+   "typ": 2465,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-c",
+   "version": 1,
+   "typ": 2466,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-d",
+   "version": 1,
+   "typ": 2467,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-e",
+   "version": 1,
+   "typ": 2468,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-f",
+   "version": 2,
+   "typ": 2469,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down I F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-k",
+   "version": 1,
+   "typ": 2470,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-kn",
+   "version": 1,
+   "typ": 2471,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I Ridge N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-ks",
+   "version": 1,
+   "typ": 2472,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I Ridge S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-n",
+   "version": 1,
+   "typ": 2473,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I End N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-r",
+   "version": 1,
+   "typ": 2474,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-rn",
+   "version": 1,
+   "typ": 2475,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-rs",
+   "version": 1,
+   "typ": 2476,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-i-s",
+   "version": 1,
+   "typ": 2477,
+   "kat": "dach",
+   "name": "Gneiss Roof Down I End S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j",
+   "version": 1,
+   "typ": 2478,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-a",
+   "version": 1,
+   "typ": 2479,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-b",
+   "version": 1,
+   "typ": 2480,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-c",
+   "version": 1,
+   "typ": 2481,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-d",
+   "version": 1,
+   "typ": 2482,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-e",
+   "version": 1,
+   "typ": 2483,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-f",
+   "version": 2,
+   "typ": 2484,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Down J F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-k",
+   "version": 1,
+   "typ": 2485,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-kn",
+   "version": 1,
+   "typ": 2486,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J Ridge N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-ks",
+   "version": 1,
+   "typ": 2487,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J Ridge S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-n",
+   "version": 1,
+   "typ": 2488,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J End N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-r",
+   "version": 1,
+   "typ": 2489,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-rn",
+   "version": 1,
+   "typ": 2490,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-rs",
+   "version": 1,
+   "typ": 2491,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-gneis-dach-ab-j-s",
+   "version": 1,
+   "typ": 2492,
+   "kat": "dach",
+   "name": "Gneiss Roof Down J End S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i",
+   "version": 1,
+   "typ": 2493,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-a",
+   "version": 1,
+   "typ": 2494,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-b",
+   "version": 1,
+   "typ": 2495,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-c",
+   "version": 1,
+   "typ": 2496,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-d",
+   "version": 1,
+   "typ": 2497,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-e",
+   "version": 1,
+   "typ": 2498,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-f",
+   "version": 2,
+   "typ": 2499,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up I F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-k",
+   "version": 1,
+   "typ": 2500,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-kn",
+   "version": 1,
+   "typ": 2501,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I Ridge N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-ks",
+   "version": 1,
+   "typ": 2502,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I Ridge S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-n",
+   "version": 1,
+   "typ": 2503,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I End N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-r",
+   "version": 1,
+   "typ": 2504,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-rn",
+   "version": 1,
+   "typ": 2505,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-rs",
+   "version": 1,
+   "typ": 2506,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-i-s",
+   "version": 1,
+   "typ": 2507,
+   "kat": "dach",
+   "name": "Gneiss Roof Up I End S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j",
+   "version": 1,
+   "typ": 2508,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-a",
+   "version": 1,
+   "typ": 2509,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-b",
+   "version": 1,
+   "typ": 2510,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-c",
+   "version": 1,
+   "typ": 2511,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-d",
+   "version": 1,
+   "typ": 2512,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-e",
+   "version": 1,
+   "typ": 2513,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-f",
+   "version": 2,
+   "typ": 2514,
+   "kat": "dach",
+   "name": "Gneiss Slab Roof Up J F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-k",
+   "version": 1,
+   "typ": 2515,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-kn",
+   "version": 1,
+   "typ": 2516,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J Ridge N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-ks",
+   "version": 1,
+   "typ": 2517,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J Ridge S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-n",
+   "version": 1,
+   "typ": 2518,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J End N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-r",
+   "version": 1,
+   "typ": 2519,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-rn",
+   "version": 1,
+   "typ": 2520,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-rs",
+   "version": 1,
+   "typ": 2521,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-gneis-dach-auf-j-s",
+   "version": 1,
+   "typ": 2522,
+   "kat": "dach",
+   "name": "Gneiss Roof Up J End S",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach",
+   "version": 1,
+   "typ": 2523,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach-a",
+   "version": 1,
+   "typ": 2524,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach-a.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach-b",
+   "version": 1,
+   "typ": 2525,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach-b.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach-c",
+   "version": 1,
+   "typ": 2526,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach-c.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach-d",
+   "version": 1,
+   "typ": 2527,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach-d.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach-e",
+   "version": 1,
+   "typ": 2528,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach-e.json"
+  },
+  {
+   "id": "bk-gneis-dach-flach-f",
+   "version": 2,
+   "typ": 2529,
+   "kat": "dach",
+   "name": "Gneiss Flat Roof F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-dach-flach-f.json"
+  },
+  {
+   "id": "bk-gneis-fenster",
+   "version": 2,
+   "typ": 2530,
+   "kat": "wand",
+   "name": "Gneiss Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster.json"
+  },
+  {
+   "id": "bk-gneis-fenster-a",
+   "version": 2,
+   "typ": 2531,
+   "kat": "wand",
+   "name": "Gneiss Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster-a.json"
+  },
+  {
+   "id": "bk-gneis-fenster-b",
+   "version": 2,
+   "typ": 2532,
+   "kat": "wand",
+   "name": "Gneiss Window B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster-b.json"
+  },
+  {
+   "id": "bk-gneis-fenster-c",
+   "version": 2,
+   "typ": 2533,
+   "kat": "wand",
+   "name": "Gneiss Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster-c.json"
+  },
+  {
+   "id": "bk-gneis-fenster-d",
+   "version": 2,
+   "typ": 2534,
+   "kat": "wand",
+   "name": "Gneiss Window D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster-d.json"
+  },
+  {
+   "id": "bk-gneis-fenster-e",
+   "version": 2,
+   "typ": 2535,
+   "kat": "wand",
+   "name": "Gneiss Window E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster-e.json"
+  },
+  {
+   "id": "bk-gneis-fenster-f",
+   "version": 2,
+   "typ": 2536,
+   "kat": "wand",
+   "name": "Gneiss Window F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-fenster-f.json"
+  },
+  {
+   "id": "bk-gneis-giebel",
+   "version": 1,
+   "typ": 2537,
+   "kat": "wand",
+   "name": "Gneiss Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel.json"
+  },
+  {
+   "id": "bk-gneis-giebel-a",
+   "version": 1,
+   "typ": 2538,
+   "kat": "wand",
+   "name": "Gneiss Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-a.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab",
+   "version": 1,
+   "typ": 2539,
+   "kat": "wand",
+   "name": "Gneiss Gable Down",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab-a",
+   "version": 1,
+   "typ": 2540,
+   "kat": "wand",
+   "name": "Gneiss Gable Down A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab-a.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab-b",
+   "version": 1,
+   "typ": 2541,
+   "kat": "wand",
+   "name": "Gneiss Gable Down B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab-b.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab-c",
+   "version": 1,
+   "typ": 2542,
+   "kat": "wand",
+   "name": "Gneiss Gable Down C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab-c.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab-d",
+   "version": 1,
+   "typ": 2543,
+   "kat": "wand",
+   "name": "Gneiss Gable Down D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab-d.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab-e",
+   "version": 1,
+   "typ": 2544,
+   "kat": "wand",
+   "name": "Gneiss Gable Down E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab-e.json"
+  },
+  {
+   "id": "bk-gneis-giebel-ab-f",
+   "version": 1,
+   "typ": 2545,
+   "kat": "wand",
+   "name": "Gneiss Gable Down F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-ab-f.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf",
+   "version": 1,
+   "typ": 2546,
+   "kat": "wand",
+   "name": "Gneiss Gable Up",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf-a",
+   "version": 1,
+   "typ": 2547,
+   "kat": "wand",
+   "name": "Gneiss Gable Up A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf-a.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf-b",
+   "version": 1,
+   "typ": 2548,
+   "kat": "wand",
+   "name": "Gneiss Gable Up B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf-b.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf-c",
+   "version": 1,
+   "typ": 2549,
+   "kat": "wand",
+   "name": "Gneiss Gable Up C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf-c.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf-d",
+   "version": 1,
+   "typ": 2550,
+   "kat": "wand",
+   "name": "Gneiss Gable Up D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf-d.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf-e",
+   "version": 1,
+   "typ": 2551,
+   "kat": "wand",
+   "name": "Gneiss Gable Up E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf-e.json"
+  },
+  {
+   "id": "bk-gneis-giebel-auf-f",
+   "version": 1,
+   "typ": 2552,
+   "kat": "wand",
+   "name": "Gneiss Gable Up F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-auf-f.json"
+  },
+  {
+   "id": "bk-gneis-giebel-b",
+   "version": 1,
+   "typ": 2553,
+   "kat": "wand",
+   "name": "Gneiss Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-b.json"
+  },
+  {
+   "id": "bk-gneis-giebel-c",
+   "version": 1,
+   "typ": 2554,
+   "kat": "wand",
+   "name": "Gneiss Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-c.json"
+  },
+  {
+   "id": "bk-gneis-giebel-d",
+   "version": 1,
+   "typ": 2555,
+   "kat": "wand",
+   "name": "Gneiss Gable D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-d.json"
+  },
+  {
+   "id": "bk-gneis-giebel-e",
+   "version": 1,
+   "typ": 2556,
+   "kat": "wand",
+   "name": "Gneiss Gable E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-e.json"
+  },
+  {
+   "id": "bk-gneis-giebel-f",
+   "version": 1,
+   "typ": 2557,
+   "kat": "wand",
+   "name": "Gneiss Gable F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-giebel-f.json"
+  },
+  {
+   "id": "bk-gneis-tuer",
+   "version": 1,
+   "typ": 2558,
+   "kat": "wand",
+   "name": "Gneiss Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer.json"
+  },
+  {
+   "id": "bk-gneis-tuer-a",
+   "version": 1,
+   "typ": 2559,
+   "kat": "wand",
+   "name": "Gneiss Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer-a.json"
+  },
+  {
+   "id": "bk-gneis-tuer-b",
+   "version": 1,
+   "typ": 2560,
+   "kat": "wand",
+   "name": "Gneiss Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer-b.json"
+  },
+  {
+   "id": "bk-gneis-tuer-c",
+   "version": 1,
+   "typ": 2561,
+   "kat": "wand",
+   "name": "Gneiss Door C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer-c.json"
+  },
+  {
+   "id": "bk-gneis-tuer-d",
+   "version": 1,
+   "typ": 2562,
+   "kat": "wand",
+   "name": "Gneiss Door D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer-d.json"
+  },
+  {
+   "id": "bk-gneis-tuer-e",
+   "version": 1,
+   "typ": 2563,
+   "kat": "wand",
+   "name": "Gneiss Door E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer-e.json"
+  },
+  {
+   "id": "bk-gneis-tuer-f",
+   "version": 1,
+   "typ": 2564,
+   "kat": "wand",
+   "name": "Gneiss Door F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-tuer-f.json"
+  },
+  {
+   "id": "bk-gneis-wand",
+   "version": 1,
+   "typ": 2565,
+   "kat": "wand",
+   "name": "Gneiss Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand.json"
+  },
+  {
+   "id": "bk-gneis-wand-a",
+   "version": 1,
+   "typ": 2566,
+   "kat": "wand",
+   "name": "Gneiss Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-a.json"
+  },
+  {
+   "id": "bk-gneis-wand-b",
+   "version": 1,
+   "typ": 2567,
+   "kat": "wand",
+   "name": "Gneiss Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-b.json"
+  },
+  {
+   "id": "bk-gneis-wand-c",
+   "version": 1,
+   "typ": 2568,
+   "kat": "wand",
+   "name": "Gneiss Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-c.json"
+  },
+  {
+   "id": "bk-gneis-wand-d",
+   "version": 1,
+   "typ": 2569,
+   "kat": "wand",
+   "name": "Gneiss Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-d.json"
+  },
+  {
+   "id": "bk-gneis-wand-e",
+   "version": 1,
+   "typ": 2570,
+   "kat": "wand",
+   "name": "Gneiss Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-e.json"
+  },
+  {
+   "id": "bk-gneis-wand-f",
+   "version": 1,
+   "typ": 2571,
+   "kat": "wand",
+   "name": "Gneiss Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-f.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben",
+   "version": 2,
+   "typ": 2572,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben-a",
+   "version": 2,
+   "typ": 2573,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber A",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben-a.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben-b",
+   "version": 2,
+   "typ": 2574,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber B",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben-b.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben-c",
+   "version": 2,
+   "typ": 2575,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber C",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben-c.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben-d",
+   "version": 2,
+   "typ": 2576,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber D",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben-d.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben-e",
+   "version": 2,
+   "typ": 2577,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber E",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben-e.json"
+  },
+  {
+   "id": "bk-gneis-wand-oben-f",
+   "version": 2,
+   "typ": 2578,
+   "kat": "wand",
+   "name": "Gneiss Upper Timber F",
+   "status": "uebernommen",
+   "datei": "obj/bk-gneis-wand-oben-f.json"
+  },
+  {
+   "id": "hof-berg-cottage-1-sued",
+   "version": 1,
+   "typ": 2579,
+   "kat": "anlage",
+   "name": "Shepherd Hut 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-1-sued.json"
+  },
+  {
+   "id": "hof-berg-cottage-1-ost",
+   "version": 1,
+   "typ": 2580,
+   "kat": "anlage",
+   "name": "Shepherd Hut 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-1-ost.json"
+  },
+  {
+   "id": "hof-berg-cottage-1-nord",
+   "version": 1,
+   "typ": 2581,
+   "kat": "anlage",
+   "name": "Shepherd Hut 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-1-nord.json"
+  },
+  {
+   "id": "hof-berg-cottage-1-west",
+   "version": 1,
+   "typ": 2582,
+   "kat": "anlage",
+   "name": "Shepherd Hut 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-1-west.json"
+  },
+  {
+   "id": "hof-berg-cottage-2-sued",
+   "version": 1,
+   "typ": 2583,
+   "kat": "anlage",
+   "name": "Shepherd Hut 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-2-sued.json"
+  },
+  {
+   "id": "hof-berg-cottage-2-ost",
+   "version": 1,
+   "typ": 2584,
+   "kat": "anlage",
+   "name": "Shepherd Hut 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-2-ost.json"
+  },
+  {
+   "id": "hof-berg-cottage-2-nord",
+   "version": 1,
+   "typ": 2585,
+   "kat": "anlage",
+   "name": "Shepherd Hut 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-2-nord.json"
+  },
+  {
+   "id": "hof-berg-cottage-2-west",
+   "version": 1,
+   "typ": 2586,
+   "kat": "anlage",
+   "name": "Shepherd Hut 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-2-west.json"
+  },
+  {
+   "id": "hof-berg-cottage-3-sued",
+   "version": 1,
+   "typ": 2587,
+   "kat": "anlage",
+   "name": "Shepherd Hut 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-3-sued.json"
+  },
+  {
+   "id": "hof-berg-cottage-3-ost",
+   "version": 1,
+   "typ": 2588,
+   "kat": "anlage",
+   "name": "Shepherd Hut 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-3-ost.json"
+  },
+  {
+   "id": "hof-berg-cottage-3-nord",
+   "version": 1,
+   "typ": 2589,
+   "kat": "anlage",
+   "name": "Shepherd Hut 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-3-nord.json"
+  },
+  {
+   "id": "hof-berg-cottage-3-west",
+   "version": 1,
+   "typ": 2590,
+   "kat": "anlage",
+   "name": "Shepherd Hut 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-cottage-3-west.json"
+  },
+  {
+   "id": "hof-berg-farmstead-1-sued",
+   "version": 1,
+   "typ": 2591,
+   "kat": "anlage",
+   "name": "Terrace Farm 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-1-sued.json"
+  },
+  {
+   "id": "hof-berg-farmstead-1-ost",
+   "version": 1,
+   "typ": 2592,
+   "kat": "anlage",
+   "name": "Terrace Farm 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-1-ost.json"
+  },
+  {
+   "id": "hof-berg-farmstead-1-nord",
+   "version": 1,
+   "typ": 2593,
+   "kat": "anlage",
+   "name": "Terrace Farm 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-1-nord.json"
+  },
+  {
+   "id": "hof-berg-farmstead-1-west",
+   "version": 1,
+   "typ": 2594,
+   "kat": "anlage",
+   "name": "Terrace Farm 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-1-west.json"
+  },
+  {
+   "id": "hof-berg-farmstead-2-sued",
+   "version": 1,
+   "typ": 2595,
+   "kat": "anlage",
+   "name": "Terrace Farm 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-2-sued.json"
+  },
+  {
+   "id": "hof-berg-farmstead-2-ost",
+   "version": 1,
+   "typ": 2596,
+   "kat": "anlage",
+   "name": "Terrace Farm 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-2-ost.json"
+  },
+  {
+   "id": "hof-berg-farmstead-2-nord",
+   "version": 1,
+   "typ": 2597,
+   "kat": "anlage",
+   "name": "Terrace Farm 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-2-nord.json"
+  },
+  {
+   "id": "hof-berg-farmstead-2-west",
+   "version": 1,
+   "typ": 2598,
+   "kat": "anlage",
+   "name": "Terrace Farm 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-2-west.json"
+  },
+  {
+   "id": "hof-berg-farmstead-3-sued",
+   "version": 1,
+   "typ": 2599,
+   "kat": "anlage",
+   "name": "Terrace Farm 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-3-sued.json"
+  },
+  {
+   "id": "hof-berg-farmstead-3-ost",
+   "version": 1,
+   "typ": 2600,
+   "kat": "anlage",
+   "name": "Terrace Farm 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-3-ost.json"
+  },
+  {
+   "id": "hof-berg-farmstead-3-nord",
+   "version": 1,
+   "typ": 2601,
+   "kat": "anlage",
+   "name": "Terrace Farm 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-3-nord.json"
+  },
+  {
+   "id": "hof-berg-farmstead-3-west",
+   "version": 1,
+   "typ": 2602,
+   "kat": "anlage",
+   "name": "Terrace Farm 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-farmstead-3-west.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-1-sued",
+   "version": 1,
+   "typ": 2603,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-1-sued.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-1-ost",
+   "version": 1,
+   "typ": 2604,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-1-ost.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-1-nord",
+   "version": 1,
+   "typ": 2605,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-1-nord.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-1-west",
+   "version": 1,
+   "typ": 2606,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-1-west.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-2-sued",
+   "version": 1,
+   "typ": 2607,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-2-sued.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-2-ost",
+   "version": 1,
+   "typ": 2608,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-2-ost.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-2-nord",
+   "version": 1,
+   "typ": 2609,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-2-nord.json"
+  },
+  {
+   "id": "hof-berg-villa-rustica-2-west",
+   "version": 1,
+   "typ": 2610,
+   "kat": "anlage",
+   "name": "Ore Factor's Manor 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-villa-rustica-2-west.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-1-sued",
+   "version": 1,
+   "typ": 2611,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-1-sued.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-1-ost",
+   "version": 1,
+   "typ": 2612,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-1-ost.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-1-nord",
+   "version": 1,
+   "typ": 2613,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-1-nord.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-1-west",
+   "version": 1,
+   "typ": 2614,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-1-west.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-2-sued",
+   "version": 1,
+   "typ": 2615,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-2-sued.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-2-ost",
+   "version": 1,
+   "typ": 2616,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-2-ost.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-2-nord",
+   "version": 1,
+   "typ": 2617,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-2-nord.json"
+  },
+  {
+   "id": "hof-berg-herders-camp-2-west",
+   "version": 1,
+   "typ": 2618,
+   "kat": "anlage",
+   "name": "Alpine Herders' Camp 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-berg-herders-camp-2-west.json"
+  },
+  {
+   "id": "elend-berg-bude-1-sued",
+   "version": 1,
+   "typ": 2619,
+   "kat": "anlage",
+   "name": "Scree Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-1-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-1-ost",
+   "version": 1,
+   "typ": 2620,
+   "kat": "anlage",
+   "name": "Scree Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-1-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-1-nord",
+   "version": 1,
+   "typ": 2621,
+   "kat": "anlage",
+   "name": "Scree Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-1-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-1-west",
+   "version": 1,
+   "typ": 2622,
+   "kat": "anlage",
+   "name": "Scree Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-1-west.json"
+  },
+  {
+   "id": "elend-berg-bude-2-sued",
+   "version": 2,
+   "typ": 2623,
+   "kat": "anlage",
+   "name": "Slab Lean-To S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-2-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-2-ost",
+   "version": 2,
+   "typ": 2624,
+   "kat": "anlage",
+   "name": "Slab Lean-To E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-2-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-2-nord",
+   "version": 2,
+   "typ": 2625,
+   "kat": "anlage",
+   "name": "Slab Lean-To N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-2-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-2-west",
+   "version": 2,
+   "typ": 2626,
+   "kat": "anlage",
+   "name": "Slab Lean-To W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-2-west.json"
+  },
+  {
+   "id": "elend-berg-bude-3-sued",
+   "version": 1,
+   "typ": 2627,
+   "kat": "anlage",
+   "name": "Tarpaper Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-3-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-3-ost",
+   "version": 1,
+   "typ": 2628,
+   "kat": "anlage",
+   "name": "Tarpaper Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-3-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-3-nord",
+   "version": 1,
+   "typ": 2629,
+   "kat": "anlage",
+   "name": "Tarpaper Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-3-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-3-west",
+   "version": 1,
+   "typ": 2630,
+   "kat": "anlage",
+   "name": "Tarpaper Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-3-west.json"
+  },
+  {
+   "id": "elend-berg-bude-4-sued",
+   "version": 1,
+   "typ": 2631,
+   "kat": "anlage",
+   "name": "Rag Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-4-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-4-ost",
+   "version": 2,
+   "typ": 2632,
+   "kat": "anlage",
+   "name": "Rag Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-4-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-4-nord",
+   "version": 2,
+   "typ": 2633,
+   "kat": "anlage",
+   "name": "Rag Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-4-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-4-west",
+   "version": 1,
+   "typ": 2634,
+   "kat": "anlage",
+   "name": "Rag Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-4-west.json"
+  },
+  {
+   "id": "elend-berg-bude-5-sued",
+   "version": 1,
+   "typ": 2635,
+   "kat": "anlage",
+   "name": "Dugout S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-5-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-5-ost",
+   "version": 1,
+   "typ": 2636,
+   "kat": "anlage",
+   "name": "Dugout E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-5-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-5-nord",
+   "version": 1,
+   "typ": 2637,
+   "kat": "anlage",
+   "name": "Dugout N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-5-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-5-west",
+   "version": 1,
+   "typ": 2638,
+   "kat": "anlage",
+   "name": "Dugout W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-5-west.json"
+  },
+  {
+   "id": "elend-berg-bude-6-sued",
+   "version": 2,
+   "typ": 2639,
+   "kat": "anlage",
+   "name": "Shack of the Ore Sign S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-6-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-6-ost",
+   "version": 2,
+   "typ": 2640,
+   "kat": "anlage",
+   "name": "Shack of the Ore Sign E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-6-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-6-nord",
+   "version": 1,
+   "typ": 2641,
+   "kat": "anlage",
+   "name": "Shack of the Ore Sign N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-6-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-6-west",
+   "version": 2,
+   "typ": 2642,
+   "kat": "anlage",
+   "name": "Shack of the Ore Sign W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-6-west.json"
+  },
+  {
+   "id": "elend-berg-bude-7-sued",
+   "version": 2,
+   "typ": 2643,
+   "kat": "anlage",
+   "name": "Leaning Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-7-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-7-ost",
+   "version": 2,
+   "typ": 2644,
+   "kat": "anlage",
+   "name": "Leaning Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-7-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-7-nord",
+   "version": 1,
+   "typ": 2645,
+   "kat": "anlage",
+   "name": "Leaning Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-7-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-7-west",
+   "version": 1,
+   "typ": 2646,
+   "kat": "anlage",
+   "name": "Leaning Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-7-west.json"
+  },
+  {
+   "id": "elend-berg-bude-8-sued",
+   "version": 2,
+   "typ": 2647,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-8-sued.json"
+  },
+  {
+   "id": "elend-berg-bude-8-ost",
+   "version": 1,
+   "typ": 2648,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-8-ost.json"
+  },
+  {
+   "id": "elend-berg-bude-8-nord",
+   "version": 1,
+   "typ": 2649,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-8-nord.json"
+  },
+  {
+   "id": "elend-berg-bude-8-west",
+   "version": 2,
+   "typ": 2650,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-bude-8-west.json"
   }
  ]
 }
