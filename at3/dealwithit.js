@@ -10,7 +10,8 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||''));
-var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben'];   // N10d1: Erpressen, Anwerben (handlungen-n10d.js)
+var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
+var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde'];   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js)
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 // Ortsbilanz-Grundwert aus Seed und Ortsnummer (Vorschlag, Regel 11): Wohlstand 35–75, Stimmung 40–70, Handel 100
@@ -28,9 +29,12 @@ var ARTEN={dwi:function(w){return !!w&&typeof w==='object'&&ganz(w.k,0,1048575)&
  L(w.ein,8,function(e){return Array.isArray(e)&&e.length===3&&BILANZ.indexOf(e[0])>=0&&ganz(e[1],-200,200)&&BIS(e[2])})&&
  L(w.ger,4,function(e){return Array.isArray(e)&&e.length===4&&typeof e[0]==='string'&&e[0].length<=60&&typeof e[1]==='string'&&e[1].length<=24&&ganz(e[2],0,100000)&&BIS(e[3])})&&
  L(w.bez,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&NR(e[1])&&ganz(e[2],-100,100)})&&L(w.kon,MAXL,NR)&&
- (w.pat==null||L(w.pat,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])}))}};   // N10d1: pat = angeworben (Patronage des Spielers)
+ (w.pat==null||L(w.pat,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])}))&&
+ (w.tot==null||L(w.tot,12,NR))&&(w.zw==null||ZW(w.zw))}};   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
+// N10c2: Zwinger [Kennung, Name, Seed, Stufe 0–6, Hatzen, Bisse], höchstens 6 Hunde
+function ZW(x){return L(x,6,function(e){return Array.isArray(e)&&e.length===6&&typeof e[0]==='string'&&e[0].length&&e[0].length<=24&&typeof e[1]==='string'&&e[1].length<=40&&ganz(e[2],1,4294967295)&&ganz(e[3],0,6)&&ganz(e[4],0,1e6)&&ganz(e[5],0,1e6)})}   // N10d1: pat = angeworben (Patronage des Spielers)
 function neu(){return{format:1,o:{},log:[],n:0}}
-function ortNeu(){return{per:{},gef:{},ein:[],ger:[],bez:{},pat:{}}}
+function ortNeu(){return{per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{}}}
 // abgelaufenes fällt weg (Spieltage); nur für den einen Ort
 function putzen(O,tag){var k;O.ein=O.ein.filter(function(e){return e[2]>tag});O.ger=O.ger.filter(function(e){return e[3]>tag});
  for(k in O.gef)if(O.gef[k][1]<=tag)delete O.gef[k];if(O.pat)for(k in O.pat)if(O.pat[k][1]<=tag)delete O.pat[k]}
@@ -45,21 +49,24 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  w.ger.forEach(function(e){if(e[3]>tag&&O.ger.length<32)O.ger.push([e[0],e[1],e[2],e[3],w.q])});
  if(w.pat){if(!O.pat)O.pat={};w.pat.forEach(function(e){if(e[2]>tag&&(O.pat[e[0]]||Object.keys(O.pat).length<MAXPER))O.pat[e[0]]=[e[1],e[2]]})}
  w.bez.forEach(function(e){var s=e[0]+'>'+e[1];if(O.bez[s]!=null||Object.keys(O.bez).length<MAXPER)O.bez[s]=e[2]});
+ if(w.tot){if(!O.tot)O.tot={};w.tot.forEach(function(nr){if(O.tot[nr]==null&&Object.keys(O.tot).length<MAXPER)O.tot[nr]=tag})}   // N10c2: Tote bleiben tot
+ if(w.zw)D.zw=w.zw.map(function(e){return e.slice()});
  if(LEU&&LEU.merke&&w.h==='bestechen')w.kon.forEach(function(nr){LEU.merke(z,w.k,nr,2,z.tick)})}   // Kontakt-Bit 2: bestochen
 // Stand des Orts k für die Anzeige (Kopie, Abgelaufenes ohne)
-function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},log:[]};r.gold=kasse(z);var D=z.dwi;if(!D)return r;
- var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}))}
+function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},zw:null,log:[]};r.gold=kasse(z);var D=z.dwi;if(!D)return r;
+ var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}));r.tot=JSON.parse(JSON.stringify(O.tot||{}))}
+ if(D.zw)r.zw=D.zw.map(function(e){return e.slice()});
  r.log=D.log.filter(function(e){return e.k===(k|0)}).slice(-10);return r}
 // Kasse des Spielers (Gold im Bau; ohne Bau das Startgold, das der Befehl anlegen würde)
 function kasse(z){if(z.bau)return z.bau.gold|0;var B=root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null);return B?B.neu().gold|0:null}
 // eine gezeigte Person mit ihren Folgen versehen (wenige Mikrosekunden)
-function an(z,k,p){var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var a=O.per[p.nr],g=O.gef[p.nr],t=O.pat&&O.pat[p.nr];
- if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z))p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null};return p}
-function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});return{format:1,o:o,log:D.log,n:D.n}}
+function an(z,k,p){var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var a=O.per[p.nr],g=O.gef[p.nr],t=O.pat&&O.pat[p.nr],d=O.tot&&O.tot[p.nr];
+ if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z)||d!=null)p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null,tot:d!=null?d:null};return p}
+function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});var r={format:1,o:o,log:D.log,n:D.n};if(D.zw)r.zw=D.zw;return r}
 function ausStand(d){if(!d||d.format!==1||!d.o||typeof d.o!=='object'||!Array.isArray(d.log)||d.log.length>MAXLOG)return null;var ks=Object.keys(d.o);if(ks.length>MAXORT)return null;
- var X=neu();X.n=d.n|0;X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0}});
+ if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0}});
  for(var i=0;i<ks.length;i++){var O=d.o[ks[i]];if(!O||typeof O!=='object'||!/^\d+$/.test(ks[i]))return null;
-  if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{}}}
+  if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}}}
  return X}
 
 // ── 2) Hauptkern: kleine Welt für handlungen.js aus der Stadtansicht ──
@@ -71,7 +78,8 @@ function gruppen(ORT,unterName){var G={},R=[];ORT.geb.forEach(function(g,i){if(!
  return R.map(function(u){u.L.sort(function(a,b){return b.n-a.n||a.i-b.i});var M=u.L.slice(0,12);return{id:u.id,name:unterName?unterName(u.zweig):u.zweig,leiter:pid(M[0].p),mitglieder:M.map(function(m){return pid(m.p)}),zweig:u.zweig}})}
 function welt(v){var ORT=v.ORT,D=ORT.dwi||{tag:0,basis:{wohlstand:50,stimmung:50,handel:100},per:{},gef:{},ein:[],ger:[],bez:{}},oid='o'+v.k,P={},W={tag:D.tag|0,seed:D.seed>>>0,personen:[],aemter:[],beziehungen:[],
  orte:[],gruppen:[],gebaeude:[],besitz:[],eingriffe:[],geruechte:[],ereignisse:[],protokoll:[],spieler:{gold:D.gold!=null?D.gold|0:v.gold|0}};
- function dazu(p,stufe){if(!p||p.nr==null)return;var id=pid(p.nr);if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe;return}var a=D.per[p.nr];
+ function dazu(p,stufe){if(!p||p.nr==null||D.tot&&D.tot[p.nr]!=null)return;var id=pid(p.nr);   // N10c2: Tote fehlen in der kleinen Welt
+if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe;return}var a=D.per[p.nr];
   var q={id:id,nr:p.nr,name:v.name?v.name(p):id,ort:oid,ruf:a?a[0]:rufVon(p),haltung:a?a[1]:halVon(p),vermoegen:p.gold|0,geb:p.geb,stufe:stufe,p:p};P[id]=q;W.personen.push(q)}
  dazu(ORT.chef,'chef');ORT.geb.forEach(function(g){dazu(g.kopfP,'leiter')});
  Object.keys(v.GEB||{}).forEach(function(gi){var gb=v.GEB[gi];dazu(gb.kopf,'leiter');(gb.vorarbeiter||[]).forEach(function(x){dazu(x,'vorarbeiter')})});
@@ -85,17 +93,22 @@ function welt(v){var ORT=v.ORT,D=ORT.dwi||{tag:0,basis:{wohlstand:50,stimmung:50
  var B=D.basis;W.orte.push({id:oid,name:v.ortName,einwohner:ORT.einw|0,wohlstand:B.wohlstand,stimmung:B.stimmung,handel:B.handel});
  (D.ein||[]).forEach(function(e){W.eingriffe.push({ort:oid,feld:e[0],wert:e[1],bis:e[2],quelle:e[3]||''})});
  (D.ger||[]).forEach(function(e){W.geruechte.push({id:e[4]||'',ziel:e[0],art:e[1],kennt:new Array(e[2]|0),bis:e[3]})});
- W.gruppen=gruppen(ORT,v.unterName).map(function(g){g.ort=oid;return g});
+ W.gruppen=gruppen(ORT,v.unterName).map(function(g){g.ort=oid;g.mitglieder=g.mitglieder.filter(function(m){return P[m]});if(!P[g.leiter])g.leiter=g.mitglieder[0]||g.leiter;return g});
+ var HS=(v.H||UI.H||{}).hunde;if(!HATZ_AUS&&HS&&HS.spiel)W.zwinger=zwinger(D.zw,HS.spiel,W.seed);   // N10c2: Zwinger aus dem Spielstand, sonst fest aus dem Seed
  ORT.geb.forEach(function(g,i){if(g.kopfP)W.gebaeude.push({id:'b'+i,name:v.gebName?v.gebName(i):g.id,leiter:pid(g.kopfP.nr),ort:oid})});
  return W}
+// N10c2: Zwinger als Liste für hundehatz.js; ohne Spielstand die Startmeute aus handlungen.json (Seed je Hund aus Welt-Seed und Platz)
+function zwinger(zw,S,seed){if(zw)return zw.map(function(e){return{id:e[0],name:e[1],seed:e[2],stufe:e[3],hatz:e[4],biss:e[5]}});
+ return (S.start||[]).slice(0,6).map(function(d,i){return{id:d.id,name:d.name,stufe:d.stufe|0,seed:mix((seed>>>0)^mix(Math.imul(i+1,0x9e3779b1)^0x6d0c))||1,hatz:0,biss:0}})}
 // Unterschied zweier Welten → Befehl „dwi“ (absolute Werte; nur NPCs dieses Orts)
-function befehlAus(W0,W1,auf,k,preis,q){var P0={},w={k:k|0,h:auf.handlung,a:auf.art||'',q:q,ziel:{art:auf.ziel.art,id:String(auf.ziel.id)},preis:preis|0,per:[],gef:[],ein:[],ger:[],bez:[],kon:[],pat:[]};
+function befehlAus(W0,W1,auf,k,preis,q){var P0={},w={tot:[],k:k|0,h:auf.handlung,a:auf.art||'',q:q,ziel:{art:auf.ziel.art,id:String(auf.ziel.id)},preis:preis|0,per:[],gef:[],ein:[],ger:[],bez:[],kon:[],pat:[]};
  W0.personen.forEach(function(p){P0[p.id]=p});var NRS={};W1.personen.forEach(function(p){NRS[p.id]=p.nr});
  W1.personen.forEach(function(p){var a=P0[p.id];if(a&&(a.ruf!==p.ruf||a.haltung!==p.haltung))w.per.push([p.nr,p.ruf|0,p.haltung|0])});
  W1.beziehungen.forEach(function(b){if(b.zu==='spieler'&&b.art==='gefaelligkeit'&&NRS[b.von]!=null){var a=W0.beziehungen.filter(function(x){return x.von===b.von&&x.zu==='spieler'&&x.art===b.art})[0];
    if(!a||a.wert!==b.wert||a.bis!==b.bis){w.gef.push([NRS[b.von],b.wert|0,b.bis|0]);if(auf.handlung==='bestechen')w.kon.push(NRS[b.von])}}
   else if(b.von==='spieler'&&b.art==='patronage'&&NRS[b.zu]!=null){var c0=W0.beziehungen.filter(function(x){return x.von==='spieler'&&x.zu===b.zu&&x.art===b.art})[0];if(!c0||c0.wert!==b.wert||c0.bis!==b.bis)w.pat.push([NRS[b.zu],b.wert|0,b.bis|0])}
   else if(NRS[b.von]!=null&&NRS[b.zu]!=null){var c=W0.beziehungen.filter(function(x){return x.von===b.von&&x.zu===b.zu&&x.art===b.art})[0];if(c&&c.wert!==b.wert)w.bez.push([NRS[b.von],NRS[b.zu],b.wert|0])}});
+ W1.personen.forEach(function(p){var a=P0[p.id];if(a&&a.tot==null&&p.tot!=null&&w.tot.length<12)w.tot.push(p.nr)});if(!w.tot.length)delete w.tot;   // N10c2
  W1.eingriffe.slice(W0.eingriffe.length).forEach(function(e){w.ein.push([e.feld,e.wert|0,e.bis|0])});
  W1.geruechte.slice(W0.geruechte.length).forEach(function(g){w.ger.push([String(g.ziel),g.art,(g.kennt||[]).length,g.bis|0])});
  w.per=w.per.slice(0,MAXL);w.gef=w.gef.slice(0,MAXL);w.bez=w.bez.slice(0,MAXL);w.kon=w.kon.slice(0,MAXL);w.pat=w.pat.slice(0,MAXL);return w}
@@ -104,9 +117,10 @@ function bilanz(D,H){var B=D.basis,r={};BILANZ.forEach(function(f){var d=0;(D.ei
  r[f]={wert:Math.max(g[0],Math.min(g[1],B[f]+d)),d:d}});return r}
 
 // ── Anzeige (nur im Browser) ──
-var UI={H:null,K:null,T:null,L:null};
+var UI={H:null,K:null,T:null,L:null,N:null};
 function laden(json){if(UI.L)return UI.L;var X=root.AT3HANDLUNG_N10D&&!root.AT3HANDLUNG_N10D.AUS?root.AT3HANDLUNG_N10D:null;   // N10d1: Erpressen, Anwerben (eigene Daten und Texte)
- return UI.L=Promise.all([json('daten/handlungen.json'),json('daten/politik.json'),json('sprache/dwi-en.json'),X?json('daten/handlungen-n10d.json'):null]).then(function(d){UI.H=d[0];UI.K=d[1];UI.T=d[2].texte;
+ return UI.L=Promise.all([json('daten/handlungen.json'),json('daten/politik.json'),json('sprache/dwi-en.json'),X?json('daten/handlungen-n10d.json'):null,root.AT3NACHFOLGE?json('daten/nachfolge.json'):null]).then(function(d){UI.H=d[0];UI.K=d[1];UI.T=d[2].texte;UI.N=d[4]||{};
+  var HT=UI.H.hunde&&UI.H.hunde.spiel&&UI.H.hunde.spiel.texte;if(HT)Object.keys(HT).forEach(function(k){if(!(k in UI.T))UI.T[k]=HT[k]});   // N10c2
   if(X&&d[3]){X.verbinden(UI.H,d[3]);Object.keys(d[3].texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d[3].texte[k]})}return true},function(x){UI.L=null;throw x})}
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function plus(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
@@ -138,9 +152,9 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
  else if(ZU.stufe==='art'){var A=HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(tx('dwi.welches'))+'</p>';
   A.forEach(function(a){var g=HD.grund(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id});h+=knopf('a',a.id,tx('dwi.art.'+a.id),g?HD.grundEn(H,g):tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id})}),!!g)})}
  else if(ZU.stufe==='vor'){var auf={handlung:ZU.h,ziel:z,art:ZU.a},V=HD.vorschau(H,K,W,CTX,auf);stat.ok=V.ok;stat.preis=V.preis;
-  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
+  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde')h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
  else if(ZU.stufe==='fertig'){var R=ZU.erg;stat.ok=R.ok;stat.q=ZU.q;stat.kern=R.kern;h+='<p class="satz">'+e(R.satz)+'</p>';
-  if(R.ok&&R.kern===0)h+='<p>'+e(tx('dwi.abgelehnt'))+'</p>';else if(R.ok)h+='<p>'+e(tx(R.kern===1?'dwi.erledigt':'dwi.unterwegs'))+'</p><ul>'+R.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
+  if(R.kern===-2);else if(R.ok&&R.kern===0)h+='<p>'+e(tx('dwi.abgelehnt'))+'</p>';else if(R.ok)h+='<p>'+e(tx(R.kern===1?'dwi.erledigt':'dwi.unterwegs'))+'</p><ul>'+R.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
  h+='<div class="seiten">'+(ZU.stufe!=='menue'&&ZU.stufe!=='fertig'?'<button class="knopf klein" data-d="zurueck">'+e(tx('dwi.zurueck'))+'</button>':'<span></span>')+'<button class="knopf klein" data-d="zu">'+e(tx('dwi.zu'))+'</button></div>';
  el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.dwi=stat}
 function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a=b.dataset.d,v=b.dataset.v;
@@ -148,20 +162,36 @@ function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a
  if(a==='h'){ZU.h=v;ZU.a='';ZU.stufe=v==='geruecht'?'art':'vor';return malen()}
  if(a==='a'){ZU.a=v;ZU.stufe='vor';return malen()}
  if(a==='los')return los()}
-function los(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;
- var R=HD.ausfuehren(H,{},K,W,CTX,auf);if(!R.ok){ZU.erg={ok:false,satz:R.satz};ZU.stufe='fertig';return malen()}
- var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);ZU.q=q;ZU.erg={ok:true,satz:R.satz,text:folgenText(R.folgen,W,W.tag),kern:-1};ZU.stufe='fertig';
+function los(){var v=ZU.v,H=UI.H,K=UI.K,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;
+ if(ZU.h==='hunde')return hatz(v,W,auf,q);weiter(v,W,auf,q,null)}
+function weiter(v,W,auf,q,kampf){var H=UI.H,K=UI.K,HD=root.AT3HANDLUNG;
+ var R=HD.ausfuehren(H,UI.N||{},K,W,CTX,auf);if(!R.ok){ZU.erg={ok:false,satz:R.satz};ZU.stufe='fertig';return malen()}
+ var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);if(kampf)w.zw=zwNach(W,kampf);ZU.q=q;
+ ZU.erg={ok:true,satz:R.satz,text:(kampf&&root.AT3HUNDEHATZ?root.AT3HUNDEHATZ.bericht(H,kampf):[]).concat(folgenText(R.folgen,W,W.tag)),kern:-1};ZU.stufe='fertig';
  v.befehl(w);malen();
  // Weltkern bucht an der nächsten Tickgrenze: danach neu holen und Ergebnis aus dem Protokoll lesen
  var vv=v;setTimeout(function(){if(ZU.v!==vv)return;Promise.resolve(v.nachher&&v.nachher(q)).then(function(e){if(ZU.v!==vv||ZU.q!==q)return;if(e)ZU.erg.kern=e.ok?1:0;malen()})},400)}
+// ── N10c2: Hunde hetzen im Spiel. Erst kämpfen die Hunde im Kampfkern (kampfanschluss.js, 1.0 unverändert; Quelle setzt spiel.js), dann wirken die Folgen.
+function hilfe(){var PO=root.AT3POLITIK;return{ziel:root.AT3HANDLUNG.ziel,lebt:function(p,t){return !(p.tot>0&&p.tot<=t)},
+ rangVon:function(k,w,c,id){var r=0;(w.aemter||[]).forEach(function(a){if(a.inhaber===id&&PO)r=Math.max(r,PO.rang(k,c,{amt:a}))});return r}}}
+function meuteText(W,auf){var HH=root.AT3HUNDEHATZ;if(!HH)return '';var A=HH.aufstellung(UI.H,UI.K,W,CTX,auf,hilfe());
+ return tx('dwi.hatz.meute',{hunde:A.hunde.map(function(d){return tx('dwi.hatz.hund',{name:d.name,stufe:d.stufe|0,hatz:d.hatz|0,biss:d.biss|0})}).join(', '),gegner:A.verteidiger.map(function(x){return x.name}).join(', ')})}
+// Zwinger nach der Hatz: jeder Hund der Meute +1 Hatz, Bisse = Tötungen im Kampf; niemand stirbt (Spielerschutz)
+function zwNach(W,k){var HH=root.AT3HUNDEHATZ,M={},E={};HH.meute(UI.H,W).forEach(function(d){M[d.id]=1});(k.einheiten||[]).forEach(function(u){E[u.key]=u});
+ return (W.zwinger||[]).slice(0,6).map(function(d){var u=E['h:'+d.id];return [String(d.id),String(d.name),d.seed>>>0||1,Math.max(0,Math.min(6,d.stufe|0)),(d.hatz|0)+(M[d.id]?1:0),(d.biss|0)+(u?u.kills|0:0)]})}
+function hatz(v,W,auf,q){var HH=root.AT3HUNDEHATZ,Q=DW.kampfQuelle,vv=v;
+ if(!HH||!Q){ZU.erg={ok:false,satz:tx('dwi.hatz.fehler')+' '+tx('dwi.kommt')};ZU.stufe='fertig';return malen()}
+ ZU.erg={ok:true,satz:tx('dwi.hatz.laeuft'),text:[],kern:-2};ZU.stufe='fertig';ZU.q=q;malen();
+ return Promise.resolve(Q()).then(function(x){var KA=x.KA;return HH.kaempfe(UI.H,UI.K,W,CTX,auf,hilfe(),KA,{erzeuge:function(w){return KA.erzeuge(w,'',x.v)},rechne:function(a){return KA.rechne(a,'',x.v)}})})
+  .then(function(k){if(ZU.v!==vv||ZU.q!==q)return;auf.kampf=k;weiter(v,W,auf,q,k)},function(e){if(ZU.v!==vv||ZU.q!==q)return;ZU.erg={ok:false,satz:tx('dwi.hatz.fehler')+' '+(e&&e.message||e)};malen()})}
 // Zeile im Profil: Ruf, Haltung, Gefälligkeit (Folgen in der Rangordnung)
-function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{},r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
+function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
  if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});return s}
 // Ortsbilanz und Gerüchte im Kopf der Stadtansicht
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
  (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}
 
 var DW={AUS:AUS,TAG:TAG,ARTEN:ARTEN,BILANZ:BILANZ,STUFEN:STUFEN,CTX:CTX,basis:basis,neu:neu,befehl:befehl,fuerOrt:fuerOrt,an:an,stand:stand,ausStand:ausStand,
- welt:welt,gruppen:gruppen,befehlAus:befehlAus,bilanz:bilanz,rufVon:rufVon,halVon:halVon,laden:laden,zeigen:zeigen,zu:zu,personZeile:personZeile,ortZeilen:ortZeilen,folgenText:folgenText,_ui:UI};
+ welt:welt,zwinger:zwinger,zwNach:zwNach,HATZ_AUS:HATZ_AUS,kampfQuelle:null,gruppen:gruppen,befehlAus:befehlAus,bilanz:bilanz,rufVon:rufVon,halVon:halVon,laden:laden,zeigen:zeigen,zu:zu,personZeile:personZeile,ortZeilen:ortZeilen,folgenText:folgenText,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=DW;else root.AT3DWI=DW;
 })(typeof self!=='undefined'?self:this);

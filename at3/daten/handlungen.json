@@ -69,6 +69,16 @@
   "wachenStufe":2,
   "kern":{"ruf":-10,"haltung":-20,"stimmung":-5,"handelKarawane":-15,"tage":5},
   "kampf":{"rufVerletzt":-5,"stimmungJeWache":-2},
+  "spiel":{
+   "hinweis":"N10c2 (Vorschlag, Regel 11): Zwinger im Spiel. Bis zur ersten Hatz entsteht er fest aus dem Welt-Seed (drei Hunde, Werte aus der 1.0-Erzeugung im Kampfkern), danach liegt er im Spielstand (Deal with it, z.dwi.zw) mit Hatzen und Bissen je Hund. Eigene Hunde sterben nie. Neue Hunde kommen später (Hundefang/Zwinger in AT3).",
+   "frei":false,
+   "start":[
+     {"id":"z1","name":"Mercy","stufe":1},
+     {"id":"z2","name":"Tax Collector","stufe":1},
+     {"id":"z3","name":"Second Opinion","stufe":2}
+   ],
+   "texte":{"dwi.hatz.meute":"Your pack: {hunde}. Running from them: {gegner}.","dwi.hatz.laeuft":"The dogs are out. Somebody is about to have a very bad afternoon.","dwi.hatz.fehler":"The dogs refused to leave the kennel:","dwi.hatz.zwinger":"Kennel: {hunde}","dwi.hatz.hund":"{name} (level {stufe}, {hatz} hunts, {biss} bites)","dwi.tot":"Mauled to death by your dogs on day {tag}. The successor sends no thanks."}
+  },
   "ereignis":"demuetigung",
   "en":"Set {n} dogs on {name}: {preis} gold, {dauer} day. A chase through the streets is guaranteed; who limps home afterwards is up to the dogs.",
   "en_gruppe":"Set {n} dogs on {name}: {preis} gold, {dauer} day. {gegner} of them run, the dogs pick favourites. The town talks about it for {tage} days.",
