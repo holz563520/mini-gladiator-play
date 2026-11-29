@@ -1,6 +1,7 @@
 'use strict';
 // =====================================================================================================
 // ARENA THEORY · STIER-EDITOR (dist/stier-editor.html): Rassen ansehen (Stier und Ochse), Körper, Hörner, Haltungen und Werte prüfen, Zeichenzeit messen.
+// Reiter Laute (ST10): jeden Laut je Rasse abspielen (stier-sound.js, erst beim Öffnen geladen).
 // Reiter Bewegung (ST2): Gangarten, Antritt, Bremsen, Scharren, Kopf senken, Grasen, Hinlegen und Aufstehen, Mimik, die drei Arten zu wenden; Zeitlupe und Einzelbild.
 // Bedienung Deutsch, Inhalte der Tiere Englisch. Lädt nur die Stierdateien, nicht das Spiel. Wächst mit jedem Schritt in STIER_FAHRPLAN.md.
 // Aufbau wie der Katzen- und der Bären-Editor (dist/katze-editor.js, dist/baer-editor.js). Im Master-Editor verlinkt: Menü Kampf → Tiere.
@@ -144,6 +145,33 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
   const t0=performance.now();c.fillStyle='#d8cdb4';c.fillRect(0,0,cv.width,cv.height);for(const a of HERDE){if(t>a.next){S.setMode(a,S.MODES[Math.floor(Math.random()*2)],t);a.next=t+4+Math.random()*5;}S.draw(c,a,a.x,a.y,.5,1,{time:t});}
   hz+=performance.now()-t0;hn++;if(t-hl>1){$('herdeText').textContent='40 Rinder: '+(hz/hn).toFixed(2)+' ms je Bild, '+(hz/hn/40).toFixed(3)+' ms je Rind';hz=0;hn=0;hl=t;}}
  requestAnimationFrame(herde);}
+
+// ---------------------------------------------------------------- Reiter Laute (ST10): dist/stier-sound.js wird erst beim ersten Öffnen nachgeladen
+// Notausschalter: ?stierLaut=0 macht alle Laute stumm (in stier-sound.js), ?stierLautReiter=0 blendet den Reiter aus.
+const LT={breed:S.FIRST,form:'bull',D:null,kind:'moo',timer:null,load:null};ED.lt=LT;
+if(new URLSearchParams(location.search).get('stierLautReiter')==='0')$('lautReiter').remove();
+function ltLaden(){if(LT.load)return LT.load;const V='2d14e1da',v=V.startsWith('__')?Date.now().toString(36):V;
+ return LT.load=new Promise((ok,no)=>{const s=el('script',{src:'stier-sound.js?v='+v});s.onload=()=>{ltBauen();ok();};s.onerror=no;document.head.append(s);});}
+const RUF={moo:'muht',grunt:'grunzt',roar:'grollt'};
+function ltTier(seed){LT.D=S.create(LT.breed,seed,LT.form);const A=S.audio,P=A.profileOf(LT.breed),p=A.pitchOf(LT.D);
+ document.querySelectorAll('#lautFormen button').forEach(b=>b.classList.toggle('on',b.dataset.f===LT.form));
+ $('lautText').innerHTML='<b>'+LT.D.name+'</b> · '+S.breed(LT.breed).name+' · '+FORM[LT.form]+', '+LT.D.weight+' kg · Ruf: '+RUF[P.call]+' · Grundton der Rasse '+P.f+' Hz, dieses Tier '+Math.round(P.f*p)+' Hz'+(A.off?' · <b>stumm (?stierLaut=0)</b>':'');
+ document.querySelectorAll('#lautKnoepfe button').forEach(b=>b.textContent=b.dataset.de+(b.dataset.k==='moo'&&P.call!=='moo'?' ('+RUF[P.call]+')':''));}
+function ltSpiel(kind){LT.kind=kind;document.querySelectorAll('#lautKnoepfe button').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));return S.audio.playFor(kind,LT.D,+$('lautVol').value)||1;}
+function ltStopp(){clearTimeout(LT.timer);LT.timer=null;}
+function ltFolge(list,tun){ltStopp();let i=0;const nx=()=>{if(i>=list.length){LT.timer=null;return;}const d=tun(list[i++]);LT.timer=setTimeout(nx,(d+.5)*1000);};nx();}
+function ltBauen(){const A=S.audio;S.BREEDS.forEach(x=>$('lautSorte').append(el('option',{value:x.id},x.name+' ('+x.kg0+' kg)')));$('lautSorte').value=LT.breed;
+ $('lautSorte').onchange=()=>{LT.breed=$('lautSorte').value;ltTier();};
+ for(const f of S.FORMS){const b=el('button',{},FORM[f]);b.dataset.f=f;b.onclick=()=>{LT.form=f;ltTier(LT.D.seed);};$('lautFormen').append(b);}
+ $('lautWuerfeln').onclick=()=>ltTier();
+ for(const [k,de] of A.KINDS){const b=el('button',{},de);b.dataset.k=k;b.dataset.de=de;b.onclick=()=>{ltStopp();ltSpiel(k);};$('lautKnoepfe').append(b);}
+ $('lautAlle').onclick=()=>ltFolge(A.KINDS.map(x=>x[0]),ltSpiel);
+ $('lautRassen').onclick=()=>{const keep=LT.breed,list=[...S.BREEDS].sort((a,b)=>a.kg0-b.kg0);ltFolge(list,X=>{LT.breed=X.id;$('lautSorte').value=X.id;ltTier();const d=ltSpiel(LT.kind);return d;});};
+ $('lautStopp').onclick=ltStopp;
+ const T=$('lautTabelle');T.innerHTML='<tr><th>Rasse</th><th>Gewicht</th><th>Ruf</th><th>Grundton Stier</th><th>Ochse</th><th>Knarren</th></tr>';
+ for(const X of [...S.BREEDS].sort((a,b)=>a.kg0-b.kg0)){const P=A.profileOf(X.id);T.append(el('tr',{},'<td style="text-align:left">'+X.name+'</td><td>'+X.kg0+' kg</td><td>'+RUF[P.call]+'</td><td>'+P.f+' Hz</td><td>'+Math.round(P.f*1.07)+' Hz</td><td>'+P.fry+'</td>'));}
+ ltTier(20261129);}
+document.querySelector('nav button[data-tab=laute]')?.addEventListener('click',()=>ltLaden());
 
 // Ein Takt: Uhr weiterdrehen, Tier rechnen, den sichtbaren Reiter zeichnen
 let last=performance.now();
