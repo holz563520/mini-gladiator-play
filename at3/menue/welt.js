@@ -7,7 +7,7 @@ AT3ED.menue('welt',function(el){
   '<p><button class="knopf" id="wWege">Wegklassen und Path sense<small>Ring, Nebenweg, Warteschleife, Dienstweg · Anlegeregeln · Prüfer mit Musterplänen (N12c2)</small></button></p>'+
   '<p><button class="knopf" id="wGrundriss">Parkgrundriss und Standortsuche<small>Ring, Buden außen, Attraktion mit Schleife, Dienstweg · Lagen und Ausrichtungen vergleichen · Alternativen bei Platzmangel (N12d)</small></button></p>'+
   '<p><button class="knopf" id="wMasterplan">Masterplan in Ausbaustufen<small>First Loop bis Grand Circuit · Bereiche und Korridore je Stufe · Erfolgsprüfung, erst grün dann die nächste Stufe (N12d2)</small></button></p>'+
-  (/[?&]last=0/.test(location.search)?'':'<p><button class="knopf" id="wLast">Besucher-Lasttest<small>Riesenpark aus Grand-Circuit-Parks · 500 bis 50.000 Besucher per Regler · Bilder/s, Zeichen- und Rechenzeit</small></button></p>')+
+  (/[?&]last=0/.test(location.search)?'':'<p><button class="knopf" id="wLast">Besucher-Lasttest<small>Pixeltest ohne Originalgrafik · Riesenpark aus Grand-Circuit-Parks · 500 bis 50.000 Besucher per Regler · Bilder/s, Zeichen- und Rechenzeit</small></button></p>')+
   '<p><button class="knopf" id="wErfindungen">Erfindungen<small>Was der Baumeister-Erfinder freischaltet · Voraussetzung, Probelauf, Reihenfolge · Prüfer (N12f3)</small></button></p>'+
   '<p><button class="knopf" id="wBaumeister">Baumeister-Erfinder<small>Figur, Vorstellung, Sprüche je Anlass und Stimme · Datenprüfer (N12f2a)</small></button></p>'+
   '<ul><li>Geländeprobe <span class="leise">(G4)</span></li><li>Bauvorschau, Raumhülle, Kollision <span class="leise">(G5)</span></li></ul>'+

@@ -15,7 +15,7 @@ window.AT3_BESUCHERLAST={aufbauen:function(el){
   var PG=window.AT3PARK,MP=window.AT3MASTER,BL=window.AT3LAST,C={P:x[5],R:x[6],KAT:x[7].gebaeude,W:x[8],M:x[9]};
   el.innerHTML='<h3>Besucher-Lasttest</h3><p class="leise">Riesenpark aus mehreren Grand-Circuit-Parks (Masterplan Stufe 4) mit Straßen dazwischen. Die Besucher laufen in einem eigenen Hintergrundkern, '+
    'gezeichnet wird nur, was sichtbar ist, in einen einzigen Bildpuffer. Regler hochziehen und auf die Zahlen achten: unter 16 ms Zeichenzeit je Bild bleibt es flüssig (60 Bilder/s), unter 33 ms noch spielbar. '+
-   'Ehrlich gemessen am Handy oder mit gedrosselter CPU. Nur Test, die echten Parkbesucher kommen mit N12e.</p>'+
+   'Ehrlich gemessen am Handy oder mit gedrosselter CPU. Nur Test mit Pixelpunkten statt der Originalgrafik; die Fassung mit echter Kartenansicht, Gebäuden und Besucherfiguren ist Schritt N12e0, die echten Parkbesucher kommen mit N12e.</p>'+
    '<div class="wZeile">Besucher <input id="blN" type="range" min="500" max="50000" step="500" value="3000" style="width:14em"> <b id="blZahl">3000</b>'+
    ' · Park <select id="blK"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option></select>'+
    ' · Zoom <button class="knopf" id="blAus">−</button> <button class="knopf" id="blEin">+</button></div>'+
