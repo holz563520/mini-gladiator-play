@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='95817fd3', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ab683a6b', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -207,7 +207,7 @@ var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:funct
  gold:function(){return medGold()},befehl:function(w){return KERN.befehl('dwi',w)}};
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
- .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
+ .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
  // N9a2: „Show home“: Karte zum Ort (nah), dann beim Bildkern nach Haus q fragen, bis der Stadtplan da ist; hinschauen und das Haus mit einer Raute hervorheben
 var HEIM_NR=0;
 function heimZeigen(k,w,punkt){if(!KARTE||!w||w.art!=='haus')return Promise.resolve(false);var nr=++HEIM_NR;KARTE.hausMarke(null);

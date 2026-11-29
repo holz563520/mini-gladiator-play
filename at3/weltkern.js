@@ -165,6 +165,14 @@ function laufen(){var L=lauf,ende=performance.now()+SCHEIBE;
 function vonHelfer(h){return function(e){var d=e.data;h.frei=true;fremd++;if(d.art==='weg')wegUs[d.nr]=d.us;if(rwUs[d.art]!==undefined){rwUs[d.art]+=d.us;rwJobs[d.art]++}else wsZeit(d.art,d.teil,d.us);V.ergebnis(d.nr,d.version,d.wert);verteilen();
  if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}}
 
+// N12c2a „Path sense“: pfadsinn.js und daten/wegklassen.json erst mit der ersten Anfrage. Notausschalter ?n12c2=0 (Antwort „aus“, nichts geprüft).
+var PS_AUS=/[?&]n12c2=0/.test(self.location.search), psDaten=null;
+function pfadsinn(d){if(PS_AUS){self.postMessage({art:'pfadsinn',id:d.id,aus:true,erg:null});return}
+ if(!self.AT3PFAD)importScripts('pfadsinn.js'+self.location.search);
+ (d.regeln?Promise.resolve(d.regeln):psDaten?Promise.resolve(psDaten):fetch('daten/wegklassen.json').then(function(r){return r.json()}).then(function(j){psDaten=j;return j}))
+  .then(function(W){var t=performance.now(),erg=null,f=null;try{erg=self.AT3PFAD.pruefen(d.plan,W)}catch(x){f=String(x&&x.message||x)}
+   self.postMessage({art:'pfadsinn',id:d.id,erg:erg,fehler:f,ms:performance.now()-t})})
+  .catch(function(x){self.postMessage({art:'pfadsinn',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='ortskern'){OKP=d.port||null;if(OW)OW.kanal(OKP);return}   // N7a4a2: Kanal zum Ortskern der Karte (null = eingebettet)
  if(d.art==='ortskernWeg'){OKP=null;if(OW)OW.kanal(null);return}
@@ -203,6 +211,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='bauPruefen'){bauLaden();var pr=self.AT3BAU.ARTEN.bauWeg(d.wert)?self.AT3BAU.pruefenWeg(z,d.wert):self.AT3BAU.ARTEN.bauWaende(d.wert)?self.AT3BAU.pruefenWaende(z,d.wert):self.AT3BAU.ARTEN.bauBoden(d.wert)||self.AT3BAU.ARTEN.bauEntfernen(d.wert)?(d.wert.art?self.AT3BAU.pruefen(z,d.wert):{ok:true}):{ok:false,grund:'invalid'};self.postMessage({art:'bauPruefen',id:d.id,erg:pr})}   // G5b: Vorschau beim Ziehen (nichts ändert sich)
  else if(d.art==='gelPruefen'){gelLaden();self.postMessage({art:'gelPruefen',id:d.id,erg:self.AT3GELM.pruefen(z,d.wert)})}   // N11a1: Vorschau (nichts ändert sich)
  else if(d.art==='bruPruefen'){bauLaden();self.postMessage({art:'bruPruefen',id:d.id,erg:d.wert?self.AT3BRU.pruefen(z,d.wert):null,anfang:d.anfang?self.AT3BRU.anfang(z,d.anfang.x,d.anfang.y):null,stueck:d.anfang?self.AT3BRU.info(z,d.anfang.x,d.anfang.y):null})}      // N11b3b: auch nur Anfang und angetipptes Stück   // N11b2: Geisterstück (nichts ändert sich), für N11b3
+ else if(d.art==='pfadsinn')pfadsinn(d);   // N12c2a: Plan gegen die Wegregeln prüfen (nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)

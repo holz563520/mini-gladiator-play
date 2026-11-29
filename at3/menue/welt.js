@@ -4,6 +4,7 @@ AT3ED.menue('welt',function(el){
  el.innerHTML='<p>Noch keine Stadt. Aber schon eine ganze Erde, auf der man eine hinstellen und wieder abbrennen kann.</p>'+
   '<p><button class="knopf" id="wAnsicht">Weltansicht<small>Welt aus Seed · Erde, Region, Kartenstücke · Biome, Höhe, Flüsse · Orte, Straßen, Häfen, Seewege · Messung</small></button></p>'+
   '<p><button class="knopf" id="wRegeln">Gebäuderegeln<small>Attraktion, Bude, Betriebsgebäude · Fläche, Tor, Theke, Tür · Lieferzugang, Ausbau · Probefläche (N12ca)</small></button></p>'+
+  '<p><button class="knopf" id="wWege">Wegklassen und Path sense<small>Ring, Nebenweg, Warteschleife, Dienstweg · Anlegeregeln · Prüfer mit Musterplänen (N12c2)</small></button></p>'+
   '<p><button class="knopf" id="wErfindungen">Erfindungen<small>Was der Baumeister-Erfinder freischaltet · Voraussetzung, Probelauf, Reihenfolge · Prüfer (N12f3)</small></button></p>'+
   '<p><button class="knopf" id="wBaumeister">Baumeister-Erfinder<small>Figur, Vorstellung, Sprüche je Anlass und Stimme · Datenprüfer (N12f2a)</small></button></p>'+
   '<ul><li>Geländeprobe <span class="leise">(G4)</span></li><li>Bauvorschau, Raumhülle, Kollision <span class="leise">(G5)</span></li></ul>'+
@@ -14,6 +15,9 @@ AT3ED.menue('welt',function(el){
  // N12ca: Gebäuderegeln (gebaeuderegeln.js und die beiden Datentafeln erst beim Antippen)
  el.querySelector('#wRegeln').onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Bauaufseher sucht seine Regeln … sie lagen unter dem Bier.</p>';
   AT3ED.lade('welt','menue/gebaeuderegeln.js').then(function(){return AT3_GEBAEUDEREGELN.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Regeln verlegt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
+ // N12c2a: Wegklassen und Path sense (pfadsinn.js und daten/wegklassen.json erst beim Antippen)
+ el.querySelector('#wWege').onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Baumeister rollt seine Wegpläne aus … der Erfinder hat darauf gegessen.</p>';
+  AT3ED.lade('welt','menue/pfadsinn.js').then(function(){return AT3_PFADSINN.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Wegpläne verlegt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
  // N12f3: Erfindungen (erfindungen.js und die beiden Datentafeln erst beim Antippen)
  el.querySelector('#wErfindungen').onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Erfinder sucht seine Liste … sie lag unter einem Freiwilligen.</p>';
   AT3ED.lade('welt','menue/erfindungen.js').then(function(){return AT3_ERFINDUNGEN.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Erfindungen verlegt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};

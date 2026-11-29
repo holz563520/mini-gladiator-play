@@ -24,6 +24,8 @@ function SOM(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exp
 function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
 function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.exports?require('./wohnort.js'):null)}   // N9a2
 function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}   // N10a2
+function RLM(){if(root.AT3REICHSLEUTE)return root.AT3REICHSLEUTE.AUS?null:root.AT3REICHSLEUTE;if(typeof module!=='undefined'&&module.exports){var m=require('./reichsleute.js');return m.AUS?null:m}
+ if(typeof root.importScripts==='function'){try{root.importScripts('reichsleute.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3REICHSLEUTE&&!root.AT3REICHSLEUTE.AUS?root.AT3REICHSLEUTE:null}return null}   // N9d
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 // 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
@@ -102,7 +104,10 @@ function ortVon(seed,gen,A,k,D){var key=gen+':'+(seed>>>0)+':'+k,O=CACHE.get(key
 function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  if(AUS){a.fehler='aus';return Promise.resolve(a)}
  if(!z||!z.wg||!z.wg.ans){a.fehler='keine Welt';return Promise.resolve(a)}
- return bereit().then(function(D){var t=Date.now(),w=z.wg,O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
+ return bereit().then(function(D){var t=Date.now(),w=z.wg;
+  // N9d: Herrschaft über mehrere Orte (reichsleute.js): Herrscher, Hof, Äste zu Vasallen und Orten
+  if(d.frage==='reich'||d.frage==='ortreich'){var RL=RLM();if(!RL){a.fehler='aus';return a}var r=RL.reich(w.seed>>>0,w.ans,d,D.ON);if(r.fehler)a.fehler=r.fehler;else a.reich=r;a.ms=Date.now()-t;return a}
+  var O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
   var DW=d.dwi?DWM():null,RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};

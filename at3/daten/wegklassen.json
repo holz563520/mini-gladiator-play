@@ -1,0 +1,56 @@
+{
+ "format": "at3-wegklassen",
+ "hinweis": "N12c2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Wege, die Sinn ergeben“): vier Wegklassen auf den vorhandenen Wegarten (bau.js G6a: 1 Trampelpfad, 2 Kiesweg, 3 Pflaster, 4 Steinstraße; AR1b: 5 Queue Path). Keine neue Wegtechnik: die Klasse sagt nur, wofür ein Weg da ist. „wegarten“ = erlaubte Beläge, „standard“ = Belag beim Anlegen. Regeln mit Schwere „fehler“ (Plan taugt nicht) oder „hinweis“ (Baumeister murrt). Zahlen sind Vorschläge (Regel 11). Gerechnet wird in pfadsinn.js („Path sense“).",
+ "klassen": {
+  "hauptrundweg": {"nr": 1, "de": "Hauptrundweg", "en": "Main loop", "wegarten": [3, 4], "standard": 4, "breite": 2, "besucher": true, "karren": true, "farbe": "#8a6a3a",
+   "text": "Breiter Ring vom Parkeingang durch das Gelände zurück zum Eingang. Hier laufen alle, hier verkaufen die Buden."},
+  "nebenweg": {"nr": 2, "de": "Nebenweg", "en": "Side path", "wegarten": [1, 2, 3, 4], "standard": 2, "breite": 1, "besucher": true, "karren": true, "farbe": "#b49a6a",
+   "text": "Stichweg vom Ring zu einem Ziel (Häuschen, Tor, Bude). Endet nie im Nichts."},
+  "warteschleife": {"nr": 3, "de": "Warteschleife", "en": "Queue", "wegarten": [5], "standard": 5, "breite": 1, "besucher": true, "karren": false, "farbe": "#c9862a",
+   "text": "Queue Path aus AR1b. Gehört genau einer Attraktion, läuft vom Eingangshäuschen zum Tor, ist nie Teil des Rings."},
+  "dienstweg": {"nr": 4, "de": "Dienstweg", "en": "Service path", "wegarten": [2, 3, 4], "standard": 2, "breite": 1, "besucher": false, "karren": true, "farbe": "#5a6a4a",
+   "text": "Für Arbeiter, Karren und Leichenkarren hinter den Gebäuden. Besucher haben hier nichts verloren, außer manchmal sich selbst."}
+ },
+ "laufrichtung": 1,
+ "laufrichtungText": "1 = im Uhrzeigersinn auf der Karte, -1 = dagegen. Das Ausgangshäuschen muss in dieser Richtung hinter dem Eingangshäuschen auf den Ring führen.",
+ "werte": {"latrineAbstand": 4, "schleifeAbstand": 8, "kreuzungenMax": 2, "maxFelder": 65536, "suche": 4096},
+ "werteText": {"latrineAbstand": "freie Felder zwischen Latrine und Garküche mindestens", "schleifeAbstand": "Warteschleife höchstens so viele Felder von ihrer Attraktion entfernt",
+  "kreuzungenMax": "Stellen, an denen Dienstwege den Besucherweg berühren, höchstens", "maxFelder": "größter prüfbarer Plan (Felder)", "suche": "Felder je Suche höchstens"},
+ "gruppen": {
+  "latrine": ["public-latrine"],
+  "garkueche": ["stall-porridge", "stall-fish", "stall-sausage", "stall-pie", "stall-roast", "stall-exotic"]
+ },
+ "regeln": {
+  "too_big": {"schwere": "fehler"},
+  "no_entrance": {"schwere": "fehler"},
+  "no_ring": {"schwere": "fehler"},
+  "ring_not_at_entrance": {"schwere": "fehler"},
+  "ring_dead_end": {"schwere": "fehler"},
+  "ring_too_narrow": {"schwere": "hinweis"},
+  "ring_split": {"schwere": "hinweis"},
+  "dead_end": {"schwere": "fehler"},
+  "unreachable": {"schwere": "fehler"},
+  "exit_against_flow": {"schwere": "fehler"},
+  "exit_off_ring": {"schwere": "hinweis"},
+  "queue_missing": {"schwere": "fehler"},
+  "queue_orphan": {"schwere": "fehler"},
+  "queue_shared": {"schwere": "fehler"},
+  "queue_open_side": {"schwere": "hinweis"},
+  "queue_sprawls": {"schwere": "hinweis"},
+  "stall_inside_ring": {"schwere": "hinweis"},
+  "stall_off_ring": {"schwere": "hinweis"},
+  "attraction_on_ring": {"schwere": "hinweis"},
+  "latrine_by_kitchen": {"schwere": "fehler"},
+  "visitors_on_service": {"schwere": "fehler"},
+  "delivery_not_on_service": {"schwere": "hinweis"},
+  "deliveries_cross_crowd": {"schwere": "hinweis"},
+  "wrong_surface": {"schwere": "fehler"}
+ },
+ "kleinzeug": {
+  "hinweis": "Kleinzeug am Weg wird ins Bodenbild gebacken (WeltHook.bodenFeld), nicht einzeln gezeichnet. Einbacken folgt mit N12c2b; hier stehen nur Art, Wegklasse und Abstand.",
+  "bank": {"de": "Bank", "en": "Bench", "klassen": ["hauptrundweg", "nebenweg"], "abstand": 6},
+  "abfallgrube": {"de": "Abfallgrube", "en": "Refuse pit", "klassen": ["hauptrundweg"], "abstand": 8},
+  "wegweiser": {"de": "Wegweiser", "en": "Signpost", "klassen": ["hauptrundweg"], "an": "abzweig"},
+  "wartezeitschild": {"de": "Schild mit Wartezeit", "en": "Queue time sign", "klassen": ["warteschleife"], "an": "eingangshaeuschen"}
+ }
+}
