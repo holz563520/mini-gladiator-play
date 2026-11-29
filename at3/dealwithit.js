@@ -30,7 +30,7 @@ var ARTEN={dwi:function(w){return !!w&&typeof w==='object'&&ganz(w.k,0,1048575)&
  L(w.ger,4,function(e){return Array.isArray(e)&&e.length===4&&typeof e[0]==='string'&&e[0].length<=60&&typeof e[1]==='string'&&e[1].length<=24&&ganz(e[2],0,100000)&&BIS(e[3])})&&
  L(w.bez,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&NR(e[1])&&ganz(e[2],-100,100)})&&L(w.kon,MAXL,NR)&&
  (w.pat==null||L(w.pat,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])}))&&
- (w.tot==null||L(w.tot,12,NR))&&(w.zw==null||ZW(w.zw))}};   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
+ (w.tot==null||L(w.tot,12,NR))&&(w.zw==null||ZW(w.zw))&&(w.bt==null||w.h==='ueberfall'&&ganz(w.bt,0,10000000))}};   // N10d2b: bt = Hehlergold nach dem Überfall   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
 // N10c2: Zwinger [Kennung, Name, Seed, Stufe 0–6, Hatzen, Bisse], höchstens 6 Hunde
 function ZW(x){return L(x,6,function(e){return Array.isArray(e)&&e.length===6&&typeof e[0]==='string'&&e[0].length&&e[0].length<=24&&typeof e[1]==='string'&&e[1].length<=40&&ganz(e[2],1,4294967295)&&ganz(e[3],0,6)&&ganz(e[4],0,1e6)&&ganz(e[5],0,1e6)})}   // N10d1: pat = angeworben (Patronage des Spielers)
 function neu(){return{format:1,o:{},log:[],n:0}}
@@ -41,7 +41,7 @@ function putzen(O,tag){var k;O.ein=O.ein.filter(function(e){return e[2]>tag});O.
 function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z.dwi,tag=tagVon(z),key=String(w.k);
  var ok=!!z.bau&&(z.bau.gold|0)>=w.preis&&(D.o[key]||Object.keys(D.o).length<MAXORT);
  D.log.push({q:w.q,tag:tag,k:w.k,h:w.h,a:w.a,ziel:w.ziel.art+':'+w.ziel.id,preis:w.preis,ok:ok?1:0});if(D.log.length>MAXLOG)D.log.splice(0,D.log.length-MAXLOG);D.n++;
- if(!ok)return;z.bau.gold-=w.preis;if(z.bau.zaehler!=null)z.bau.zaehler++;
+ if(ok&&w.bt)D.log[D.log.length-1].bt=w.bt;if(!ok)return;z.bau.gold-=w.preis;if(w.bt)z.bau.gold+=w.bt;if(z.bau.zaehler!=null)z.bau.zaehler++;
  var O=D.o[key]||(D.o[key]=ortNeu());putzen(O,tag);
  w.per.forEach(function(e){if(O.per[e[0]]||Object.keys(O.per).length<MAXPER)O.per[e[0]]=[e[1],e[2]]});
  w.gef.forEach(function(e){if(e[2]>tag)O.gef[e[0]]=[e[1],e[2]]});
@@ -65,7 +65,7 @@ function an(z,k,p){var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var a=O
  if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z)||d!=null)p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null,tot:d!=null?d:null};return p}
 function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});var r={format:1,o:o,log:D.log,n:D.n};if(D.zw)r.zw=D.zw;return r}
 function ausStand(d){if(!d||d.format!==1||!d.o||typeof d.o!=='object'||!Array.isArray(d.log)||d.log.length>MAXLOG)return null;var ks=Object.keys(d.o);if(ks.length>MAXORT)return null;
- if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0}});
+ if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0,bt:e.bt|0||undefined}});
  for(var i=0;i<ks.length;i++){var O=d.o[ks[i]];if(!O||typeof O!=='object'||!/^\d+$/.test(ks[i]))return null;
   if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}}}
  return X}

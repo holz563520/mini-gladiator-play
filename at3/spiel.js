@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='62e57b2d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='8448245b', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -135,7 +135,7 @@ function reicheAnschliessen(){try{REICHE=localStorage.getItem('at3.reiche')!=='0
 // N13d1: Knopf „Traffic“ (Grundstellung aus, gemerkt im Browser, in allen Kartenstufen bis ⅟512, nicht am Globus): Reisende, Karren, Karawanen und Soldaten im Ausschnitt.
 // Antippen fragt den Weltkern (verkehr.js info): wer, woher, wohin, warum, wann; Händler dazu mit ihrer Ladung (Marktkern, N15b2a).
 var VERKEHR=false;
-function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='folgeKnopf')folgeUmschalten()});if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
+function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='folgeKnopf')folgeUmschalten();else if(e.target&&e.target.id==='ueKnopf')ueOeffnen();else if(e.target&&e.target.closest&&window.AT3UEBERFALL){var b=e.target.closest('[data-ue]');if(b)window.AT3UEBERFALL.klick(b)}});if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
  try{VERKEHR=localStorage.getItem('at3.verkehr')==='1'}catch(x){}VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
 function verkehrKarte(v){var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
@@ -151,8 +151,16 @@ function verkehrKarte(v){var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_
   ORT_HTML=L.join('<br>');infoZeigen();
   if(a.schl&&KARTE.ladung)KARTE.ladung(a.schl).then(function(l){if(ORT_LETZT!==tip||!l||!l.ladung)return;var e=l.ladung[0],z;
    if(e&&e.st===0&&e.waren.length)z=t('verkehr.ladung',{waren:e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', ')})+(e.zoll>0.05?' '+t('verkehr.zoll',{gold:flurZahl(e.zoll)}):'');
-   else z=t('zug.st.'+(!e?'unbekannt':e.st===2?'fehde':e.st===3?'kein':'leer'));window.AT3SPIEL.verkehr.ladung=e||null;
-   ORT_HTML=L.slice(0,2).concat([esc(z)],L.slice(2)).join('<br>');infoZeigen()},function(){})},function(){})}
+   else z=t('zug.st.'+(!e?'unbekannt':e.st===2?'fehde':e.st===3?'kein':e.st===4?'beraubt':'leer'));window.AT3SPIEL.verkehr.ladung=e||null;
+   var uk=ueKnopf(a,e,tip,L[0].replace(/<[^>]+>/g,''));ORT_HTML=L.slice(0,2).concat([esc(z)],L.slice(2),uk?[uk]:[]).join('<br>');UE_BASIS=ORT_HTML;infoZeigen()},function(){})},function(){})}
+// N10d2b: „Deal with it“ an einer beladenen Karawane im Verkehr → Überfall (handlungen-n10d2b.js, Ladung weg im Marktkern, Gold im Weltkern). Notausschalter ?n10d2b=0
+var UE_AUS=/[?&](n10d2b|n10d2)=0/.test(location.search), UE_BASIS='', UE_K=null;
+function ueKnopf(a,e,tip,wer){if(UE_AUS||DWI_AUS||!KARTE.raub||!a.schl||!a.unterwegs||!e||e.st!==0||!e.waren.length)return'';UE_K={a:a,e:e,tip:tip,wer:wer};
+ return'<button type="button" class="knopf klein" id="ueKnopf">'+esc(t('verkehr.dwi'))+'</button>'}
+function ueOeffnen(){var k=UE_K;if(!k||ORT_LETZT!==k.tip)return;
+ DWI_O.laden().then(function(){return skript('handlungen-n10d2b.js','AT3UEBERFALL')}).then(function(){return window.AT3UEBERFALL.laden(holeJson)}).then(function(){if(ORT_LETZT!==k.tip)return;
+  window.AT3UEBERFALL.oeffnen({a:k.a,e:k.e,wer:k.wer,gold:medGold,esc:esc,raub:KARTE.raub,befehl:function(w){return KERN.befehl('dwi',w)},
+   zeige:function(h){if(ORT_LETZT!==k.tip)return;ORT_HTML=UE_BASIS+h;infoZeigen()}})},function(x){console.warn('Überfall:',x)})}
 // N13d2a: „Follow“ unter der Auskunft einer Reise, die unterwegs ist: die Karte folgt ihr (weltkarte.js folgen), Ziehen der Karte lässt sie los. Fehlt die Reise in einer
 // Antwort des Weltkerns, fragt das Spiel nach: noch unterwegs → weiter folgen, sonst Ankunft melden und Folgen beenden. Notausschalter ?n13d2=0 (kein Knopf).
 var FOLGE=null;
@@ -270,7 +278,7 @@ function zugHtml(HO,L,tick){var TG=12000,rows=HO.kommen.concat(HO.gehen),h='<det
  rows.forEach(function(x,i){var e=L[i],kommt=i<HO.kommen.length,last;
   if(!e)last='<span class="leise">'+esc(t('zug.st.unbekannt'))+'</span>';
   else if(e.st===0&&e.waren.length){voll++;zg+=e.zoll;last=esc(e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', '))}
-  else last='<span class="leise">'+esc(t('zug.st.'+(e.st===2?'fehde':e.st===3?'kein':'leer')))+'</span>';
+  else last='<span class="leise">'+esc(t('zug.st.'+(e.st===2?'fehde':e.st===3?'kein':e.st===4?'beraubt':'leer')))+'</span>';
   var wann=kommt?(x.an>=0?t('zug.an',{tag:Math.floor(x.an/TG)}):'–'):(x.ab>tick?t('zug.ab',{tag:Math.floor(x.ab/TG)}):t('zug.unterwegs'));
   h+='<tr><td>'+esc(t('zug.art.'+x.gi+(x.rueck?'r':'')))+'</td><td>'+esc(e?e.vonName+' → '+e.nachName:'?')+'</td><td>'+last+'</td><td>'+(e&&e.zoll>0.05?flurZahl(e.zoll):'–')+'</td><td>'+esc(wann)+'</td></tr>'});
  var mehr=HO.nKommen+HO.nGehen-rows.length;
@@ -957,7 +965,7 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('weltTitel').textContent=t('welt.titel');$('bodenTitel').textContent=t('spiel.boden');$('bodenInfo').textContent=t('spiel.bodenInfo');$('karte').textContent=t('spiel.tippen');
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
-window.AT3SPIEL={reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
+window.AT3SPIEL={zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:kenn})},reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};

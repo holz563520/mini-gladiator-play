@@ -59,14 +59,25 @@ function ladung(HD,MD,M,H,RS,T,liste_){var R=[],Q=new Map(),i,j;
    if(!b||dd<b.dd||(dd===b.dd&&L[x+5]<b.ab))b=B[q]={dd:dd,ab:L[x+5],an:ad,w:[]};if(b.ab===L[x+5])b.w.push(L[x+1],L[x+2],L[x+3])}}}
  H.an.forEach(sieh);H.alt.forEach(sieh);
  for(var q=0;q<R.length;q++){var o=q*LS,von=liste_[o+5],nach=liste_[o+6],ab=liste_[o+4],rueck=!!liste_[o+3],b=B[q];
-  if(b){var W=[],m=0,zg=0;for(j=0;j<b.w.length;j+=3){var gr=MD.GR[b.w[j]];W.push({g:b.w[j],id:gr.id,name:gr.name,m:b.w[j+1],zoll:b.w[j+2]});m+=b.w[j+1];zg+=b.w[j+2]}
-   R[q]={st:0,von:von,nach:nach,ab:b.ab,an:b.an,waren:W,menge:m,zoll:zg};continue}
+  if(b){var W=[],m=0,zg=0;for(j=0;j<b.w.length;j+=3){var gr=MD.GR[b.w[j]];if(b.w[j+1]>0)W.push({g:b.w[j],id:gr.id,name:gr.name,m:b.w[j+1],zoll:b.w[j+2],wert:gr.basis*M.p[nach*H.G+b.w[j]]*b.w[j+1]});m+=b.w[j+1];zg+=b.w[j+2]}
+   R[q]={st:m>0?0:4,von:von,nach:nach,ab:b.ab,an:b.an,waren:m>0?W:[],menge:m,zoll:zg};continue}   // N10d2b: st 4 = überfallen (Ladung weg)
   // ohne Ladung: schon gerechnet? Hinfahrt am Tag der Erzeugung (Abfahrt − Zeitfenster), Rückfahrt am geschätzten Tag; noch geplante Rückfahrten (H.rf) sind offen
   var d0=rueck?Math.floor(ab/TAG):Math.floor((ab-slot(H,von))/TAG);if(d0>=T)continue;
   if(rueck){var offen=false;H.rf.forEach(function(L,d){if(offen||d<T)return;for(var x=0;x<L.length;x+=5)if(L[x]===von&&L[x+1]===nach&&L[x+4]===liste_[o+2]&&L[x+2]===liste_[o+1]){offen=true;break}});if(offen)continue}
   var st=1;if(!M.hat[von]||!M.hat[nach]||!dauer(H,RS,von,nach,ART[liste_[o+1]&1]))st=3;else if(gesperrt(HD,H,von,nach,d0))st=2;
   R[q]={st:st,von:von,nach:nach,ab:ab,an:-1,waren:[],menge:0,zoll:0}}
  return R}
+
+// N10d2b: Überfall auf eine echte Reise (Schlüssel wie ladung: [Heimatort, Grund, Los, Rück, Abfahrt, von, nach]). Nur noch nicht angekommene Fahrten (H.an):
+// die Ladung dieser Fahrt wird 0 (kommt am Ziel nicht in den Vorrat), Ware unterwegs entsprechend weniger. Rückgabe {waren: [{g, id, name, m, wert}], wert, an} oder null.
+function raub(MD,M,H,s){if(!s||s.length<LS)return null;var key=schluessel(s[0],s[1],s[2],s[3]),b=null,G=H.G;
+ H.an.forEach(function(L,ad){for(var x=0;x<L.length;x+=AN){if(L[x+4]!==key||L[x+6]!==s[5]||L[x]!==s[6])continue;var dd=Math.abs(L[x+5]-s[4]);if(dd>3*TAG)continue;
+  if(!b||dd<b.dd||(dd===b.dd&&L[x+5]<b.ab))b={dd:dd,ab:L[x+5],an:ad}}});
+ if(!b)return null;var W=[],wert=0;
+ H.an.forEach(function(L){for(var x=0;x<L.length;x+=AN){if(L[x+4]!==key||L[x+6]!==s[5]||L[x]!==s[6]||L[x+5]!==b.ab||!(L[x+2]>0))continue;
+  var g=L[x+1],m=L[x+2],j=L[x]*G+g,gr=MD.GR[g],w=gr.basis*M.p[j]*m;W.push({g:g,id:gr.id,name:gr.name,m:m,wert:w});wert+=w;
+  H.unter[j]-=m;if(H.unter[j]<1e-9)H.unter[j]=0;H.st.unterwegs-=m;L[x+2]=0;L[x+3]=0}});
+ if(!W.length)return null;H.st.raub=(H.st.raub|0)+1;return{waren:W,wert:wert,an:b.an}}
 
 // Ladung wählen: die Gruppe mit dem größten Gewinn (Grundpreis × (Zielpreis nach Zoll − Einkauf mit Spanne und Fracht) × Menge). Menge höchstens Ladung,
 // (Rest der) Ladung cap, Überschuss am Abfahrtsort (über restSoll des Sollvorrats) und Lücke am Ziel (bis zielSoll, abzüglich was schon unterwegs ist). Rückgabe Gruppe oder −1
@@ -186,7 +197,7 @@ function standLaden(H,o,pk){if(!o||o.n!==H.n||o.G!==H.G||!o.st)return false;var 
  H.rd=o.rd|0;H.ak=o.ak|0;H.rl=null;H.ri=0;for(var s in H.st)if(typeof o.st[s]==='number')H.st[s]=o.st[s];return true}
 
 var API={standSichern:standSichern,standLaden:standLaden,pruefen:pruefen,schwelle:schwelle,zollBereich:zollBereich,alsText:alsText,daten:daten,neu:neu,herr:herr,zollSatz:zollSatz,gesperrt:gesperrt,laden:laden,fahrt:fahrt,ankommen:ankommen,altern:altern,abfahren:abfahren,rueck:rueck,rueckTeil:rueckTeil,tag:tag,info:info,slot:slot,SYS:SYS,ART:ART,
- ladung:ladung,schluessel:schluessel,LAD_HALTEN:LAD_HALTEN,LS:LS,AN:AN,echt:echt,EL:EL};
+ ladung:ladung,raub:raub,schluessel:schluessel,LAD_HALTEN:LAD_HALTEN,LS:LS,AN:AN,echt:echt,EL:EL};
 root.AT3HANDEL=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:this);

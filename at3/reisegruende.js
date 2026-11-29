@@ -125,7 +125,7 @@ function zahlen(z,k){var g=z.rei,o={weg:{},gast:{},kommen:{},wegN:0,gastN:0,komm
 // Je Liste höchstens max, nach Ankunft bzw. Abfahrt. Eintrag {heim, gi, los, rueck, ab, an, von, nach, zu}; schl: flach [heim, Grund, Los, Rück, Abfahrt, von, nach]* für den Marktkern (handel.ladung)
 function handelOrt(z,k,max){var g=z.rei,K=[],W=[];max=max||12;if(!g)return{kommen:K,gehen:W,schl:[]};
  for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||((g.wer[i]>>>15)&7)>1)continue;var e=zustand(z,i);if(!e)continue;
-  var x={heim:e.heim,gi:e.gi,los:e.los,rueck:e.zu==='gast'||e.zu==='heim',ab:e.ab,an:e.an,von:e.von,nach:e.nach,zu:e.zu};
+  var x={heim:e.heim,gi:e.gi,los:e.los,rueck:e.zu==='gast'||e.zu==='heim',ab:e.ab,an:e.an,von:e.von,nach:e.nach,zu:e.zu,platz:i,kenn:g.kenn?g.kenn[i]:0};   // N10d2b: platz/kenn für verkehr.info
   if(e.nach===k&&(e.zu==='weg'||e.zu==='heim'))K.push(x);else if(e.von===k)W.push(x)}
  K.sort(function(a,b){return a.an-b.an||a.heim-b.heim});W.sort(function(a,b){return a.ab-b.ab||a.heim-b.heim});
  var nK=K.length,nW=W.length;K=K.slice(0,max);W=W.slice(0,max);var S=[];K.concat(W).forEach(function(x){S.push(x.heim,x.gi,x.los,x.rueck?1:0,x.ab,x.von,x.nach)});

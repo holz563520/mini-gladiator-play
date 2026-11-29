@@ -536,7 +536,7 @@
   "stadt.niemand": "Lord: nobody. The locals call it freedom, the tax collectors call it an oversight.",
   "zug.zeile": "Traders: {k} on the way here, {g} leaving", "zug.wer": "Who", "zug.weg": "Route", "zug.ladung": "Cargo", "zug.zoll": "Toll", "zug.wann": "When",
   "zug.art.0": "Caravan", "zug.art.0r": "Caravan, homeward", "zug.art.1": "Supply cart", "zug.art.1r": "Cart, homeward",
-  "zug.st.leer": "empty, nothing worth the road", "zug.st.fehde": "empty, the border is closed (feud)", "zug.st.kein": "empty, no market to speak of", "zug.st.unbekannt": "still haggling over the cargo",
+  "zug.st.leer": "empty, nothing worth the road", "zug.st.beraubt": "empty, robbed on the road (nobody saw anything)", "verkehr.dwi": "Deal with it", "zug.st.fehde": "empty, the border is closed (feud)", "zug.st.kein": "empty, no market to speak of", "zug.st.unbekannt": "still haggling over the cargo",
   "zug.an": "arrives day {tag}", "zug.ab": "leaves day {tag}", "zug.unterwegs": "on the road", "zug.mehr": "… and {n} more on the roads.",
   "zug.witz.zoll": "Every wagon pays its way twice: once in sweat, once to the man at the gate.", "zug.witz.voll": "Full wagons, empty promises, the usual.", "zug.witz.leer": "Empty wagons rattle loudest. Nobody is buying the noise.",
   "reise.keiner": "Nobody comes, nobody goes. Even the gossip stays home.",

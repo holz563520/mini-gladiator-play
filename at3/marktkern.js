@@ -15,6 +15,7 @@
 // gespeicherten Tag weiter. Passt der Stand nicht (anderer Seed, andere Ortszahl, kaputt), wird wie bisher von Tag 0 aufgeholt. Notausschalter ?n15b2c2=0.
 // N12b2a: Einkauf des Parks. einkauf {id, zellen, waren} → markt {id, tag, preise: [{zelle, k, b, p, v, g}]} (Orte über ihre Erdzelle, nur vorbereitete;
 // fehlt ein Ort, steht er nicht in der Liste); ekKauf {l: [zelle, Ware, Menge]*} senkt den Vorrat (markt.ekKauf). Notausschalter ?n12b2=0 (keine Antwort).
+// N10d2b: raub {id, schl} (Schlüssel einer echten Reise wie bei ladung) → markt {id, tag, raub: {waren, wert, an} oder null}; die Ladung kommt am Ziel nicht an.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -117,6 +118,7 @@ function nachricht(d){
  else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
+ else if(d.art==='raub'){var R=null;if(H&&M&&PH>0&&Array.isArray(d.schl)){R=HA.raub(MD,M,H,d.schl.map(Number));ST.raub=(ST.raub|0)+(R?1:0)}antwort({art:'markt',id:d.id,gen:gen,tag:T,raub:R})}   // N10d2b: Überfall, Ladung weg (handel.raub)
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
  else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
  else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten
