@@ -187,12 +187,22 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
  return landed;}
 // KA5a: Nahaufnahme „Katze verletzt Mensch“ im Bild des Treffers (dist/katze-shots.js an TIER_SHOTS). Welche gezeigt wird, entscheidet der Katzen-Kampf-Editor
 // in K.shot (Schwelle, je Art und Stelle einmal je Opfer); ohne K.shot (Serien, Tests) ändert sich nichts. Abreißen und Gesicht abziehen haben eigene
-// Aufrufe (stepTear, stepScalp); Festkrallen und Aufschlitzen bekommen eigene Bilder in KA5b. Schalter K.OPT.nah, Adresse ?katzeNah=0.
-function shotFor(b,t,kind,part,dmg,kill,armored){const m=b.mode;if(m==='tear'||m==='scalp'||m==='rake'||m==='grab')return false;
- if(kind==='swipe'){if(/^[lr](t|sh|f)$/.test(part))return false;const back=!fallen(t)&&((b.x-t.x)*Math.cos(t.a||0)+(b.y-t.y)*Math.sin(t.a||0))<0;return K.shot('claw',b,t,part,{dmg,kill,armored,back});}
+// Aufrufe (stepTear, stepScalp); KA5b: eigene Katzenbilder (siehe unten). Schalter K.OPT.nah, Adresse ?katzeNah=0, ?katzeNahEigen=0.
+function shotFor(b,t,kind,part,dmg,kill,armored){const m=b.mode;if(m==='tear'||m==='scalp')return false;
+ // KA5b: eigene Katzenbilder im Bild des Treffers (Festkrallen beim Einschlagen beider Pranken, Aufschlitzen beim Tritt, Prankenfolge beim ersten Hieb,
+ // Prankenhieb ans Bein, Nackenbiss ohne Tod, Würgebiss beim tödlichen Biss, Säbelzahnstich bei Säbelzahnkatzen am Hals)
+ if(m==='grab')return kind==='swipe'?K.shot('grip',b,t,'ls',{dmg,kill,armored}):false;
+ if(m==='rake')return K.shot('rake',b,t,'belly',{dmg,kill,armored});
+ const sab=b.P?.bauart==='I';
+ if(m==='flurry'&&kind==='swipe'&&!/^[lr](t|sh|f)$/.test(part)&&K.shot('combo',b,t,part,{dmg,kill,armored}))return true;
+ if((kind==='choke'||kind==='nape')&&sab&&m!=='drag')return K.shot('sabre',b,t,'neck',{dmg,kill,armored});
+ if(kind==='choke'&&kill&&m!=='drag')return K.shot('choke',b,t,'neck',{dmg,kill:true,armored});
+ if((m==='nape'||kind==='nape')&&!kill)return K.shot('napehold',b,t,'neck',{dmg,kill:false,armored});
+ if(kind==='swipe'){if(/^[lr](t|sh|f)$/.test(part))return K.shot('legclaw',b,t,part,{dmg,kill,armored});const back=!fallen(t)&&((b.x-t.x)*Math.cos(t.a||0)+(b.y-t.y)*Math.sin(t.a||0))<0;return K.shot('claw',b,t,part,{dmg,kill,armored,back});}
  if(kind==='bite'){if(fallen(t)||t.pinnedBy===b.id)return K.shot('pin',b,t,part,{dmg,kill,armored});return K.shot('bite',b,t,part,{dmg,kill,armored,held:t.katzeGrip===b.id||t.heldBy===b.id});}
  if(kind==='choke'||kind==='nape'){if(m==='drag')return K.shot('pin',b,t,'neck',{dmg,kill,armored,drag:true});if(m==='nape'||kind==='nape')return kill?K.shot('nape',b,t,'neck',{kill:true}):false;return K.shot('pin',b,t,'neck',{dmg,kill,armored});}
  return false;}
+K._shotFor=shotFor;// für den Test (Auswahl der Bilder)
 function strike(b,t,kind,dmg,at){if(!t||t.g.dead)return false;
  if(t.katze){if((kind==='swipe'||kind==='bite')&&!b.inClinch&&K.OPT.reakt&&dodge(t,b))return false;const pt=kind==='nape'||kind==='choke'?'hals':at?catPart(at):pick(CAT_AT),wd=hurt(t,pt,dmg*K.OPT.schaden,kind==='swipe'?'claw':kind==='ram'?'blunt':'bite',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
  if(t.dog)return hitDog(b,t,kind,dmg,at);
