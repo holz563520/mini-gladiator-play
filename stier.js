@@ -359,6 +359,8 @@ function rig(a,t,SH){const C=curPose(a,t,SH),lf=SH.leg,D=a.cat,L=SH.L,ph=(D.seed
  const low_=Math.max(hl,.8*pw),chew=hg>0?Math.sin(t*5.4+ph):0,tear=hg>0?Math.max(0,Math.sin(t*1.7+ph))**6:0;
  let ne=C.ne+dne+breathe*.01+.22*bk+X.dne,he=C.he+dhe+breathe*.01-.1*bk+X.dhe;
  ne=lerp(ne,-.3+.5*dne,low_);he=lerp(he,-1.3,low_);ne=lerp(ne,-1.12+.02*chew+.1*tear,hg);he=lerp(he,-1.5+.04*chew+.22*tear,hg);
+ // ST3a2: Kopf hoch reißen (Aufspießen, Hochwerfen): jerk 0 … 1 hebt Hals und Kopf über die Standhaltung hinaus, vom Kampfkern gesetzt
+ if(a.jerk){ne+=.55*a.jerk;he+=.85*a.jerk;}
  const nk=SH.neck*(1+.5*hg+.12*low_+.1*ga),nbx=sx+4*Tx+3.5*Nx,nby=sy+4*Ty+3.5*Ny,hcx=nbx+nk*Math.cos(ne),hcy=nby-nk*Math.sin(ne);
  const face={ear:cl(X.ear-.8*low_-.3*ga,-1,1),nost:cl(Math.max(X.nost,.7*ex,.5*low_),0,1),white:cl(Math.max(X.white,.6*low_*(D.form==='ox'?.3:1)),0,1),blink:(t*.31+ph)%1<.035?1:0,puff:X.puff,chew};
  return {C,p,Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,breathe,ph,legs:[leg(0),leg(1),leg(2),leg(3)],nbx,nby,hcx,hcy,ne,he,ta:C.ta+dta+.5*X.tail,tc:C.tc+dtc+1.3*X.tail,cx:(hx+sx)/2,lie:cl(C.sag,0,1),

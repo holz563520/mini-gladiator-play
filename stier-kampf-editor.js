@@ -1,5 +1,5 @@
 'use strict';
-/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritt ST3a1): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
+/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
    zeigt Zustand, Wunden, Kampfbericht, löst einzelne Angriffe aus, erzwingt den Ausgang des nächsten Ansturms, misst den Abstand zwischen Stirn
    und Trefferstelle und rechnet viele Kämpfe ohne Bild. Bedienung Deutsch, Rinderinhalte Englisch. Aufbau vom Katzen-Kampf-Editor übernommen.
    Ändert keinen Spielstand: Der Speicher des Spiels wird hier gar nicht geladen, M.persist ist abgeschaltet. */
@@ -11,7 +11,7 @@ const nf=(v,d=1)=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maxi
 const STUFEN=['0 · Gewöhnlich','1 · Erfahren','2 · Talentiert','3 · Elite','4 · Champion','5 · Ausnahmetalent','6 · Legende'];
 const WAFFEN=[['gladius','Gladius'],['short','Kurzschwert'],['long','Langschwert'],['dagger','Dolch'],['spear','Speer'],['trident','Dreizack'],['axe','Axt'],['doubleaxe','Doppelaxt'],['club','Keule'],['mace','Streitkolben'],['hammer','Hammer'],['halberd','Hellebarde'],['greatsword','Zweihandschwert'],['fist','Fäuste']];
 const RUEST=[['none','keine'],['leather','Leder'],['medium','Schienen'],['metal','Metall']];
-const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen'];
+const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess'];
 const BAUART_DE={A:'Kampfrind',B:'Zugrind',C:'Langhorn',D:'Zebu',E:'Bergrind',F:'Büffel',G:'Wildrind',H:'Urzeit'};
 
 // ---------- Auswahlfelder ----------
@@ -30,11 +30,16 @@ function mensch(i){const q=+val('stufeB'),rng=S.rng,g=M.makeGladiator(q,true);S.
  g.enemyGear={weapon:w==='fist'?null:M.makeItem('weapon',w,Math.min(q,4),'metal'),secondary:null,shield:null,armor};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};return {kind:'human',g,key:'B'+i};}
 function rind(i){const id=val('sorteA'),form=val('formA'),D=C.create(id,undefined,form);if(val('werte')==='typisch')D.stats={...C.sollOf(C.breed(id),form)};return {kind:'bull',D,key:'A'+i};}
 const reihe=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-const spec=()=>({blue:reihe(+val('zahlA'),rind),red:reihe(+val('zahlB'),mensch),title:'Bull ring'});
+let tab='kampf';
+// Reiter Attacken (ST3a2, wie Bär und Katze): erstes Rind der Seite A gegen eine Übungsfigur mit der Ausrüstung der Seite B
+const spec=()=>tab==='kampf'?{blue:reihe(+val('zahlA'),rind),red:reihe(+val('zahlB'),mensch),title:'Bull ring'}:{blue:[rind(0)],red:[mensch(0)],title:'Bull ring'};
 let run=null,logLen=-1;
 function build(){S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.stains.length=0;if(M.limbs)M.limbs.length=0;K.contacts.length=0;K.force=null;K.forceOut=null;
- const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');$('pause').textContent='⏸ Pause';logLen=-1;}
+ const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};if(tab!=='kampf'){const pu=b.actors.find(a=>!a.stier);if(pu)pu.puppe=!$('wehrt').checked;}S.options.speed=+val('spd');$('pause').textContent='⏸ Pause';logLen=-1;}
 $('go').onclick=build;
+function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('primary',k.dataset.tab===t);for(const e of document.querySelectorAll('[data-tabs]'))e.hidden=!e.dataset.tabs.split(' ').includes(t);
+ K.OPT.ueben=t==='kampf'?0:1;build();}
+$('tabs').onclick=e=>{const t=e.target.closest('[data-tab]')?.dataset.tab;if(t)setTab(t);};$('wehrt').onchange=build;$('puppeNeu').onclick=build;
 $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('pause').textContent=b.paused?'▶ Weiter':'⏸ Pause';};
 $('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/60);b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
@@ -50,17 +55,17 @@ $('ausgang').onclick=e=>{const k=e.target.closest('[data-aus]')?.dataset.aus;if(
 
 // ---------- Zustand ----------
 const MODE_DE={approach:'sucht sich ein Ziel',dead:'tot',wall:'benommen an der Wand',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
-const PHASE_DE={charge:['Anlauf','am Gegner vorbei','wirft sich herum'],gore:['tritt heran','stößt zu','hebt den Kopf']};
+const PHASE_DE={impale:['Kopf hoch','trägt','schüttelt','wirft'],charge:['Anlauf','am Gegner vorbei','wirft sich herum'],gore:['tritt heran','stößt zu','hebt den Kopf']};
 const bar=(v,rot)=>`<span class="bar${rot?' rot':''}"><i style="width:${Math.round(Math.max(0,Math.min(100,v)))}%"></i></span>`;
 function karte(a){
  if(a.stier){const D=a.stier,st=C.state(a.fig);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(D.breedName)} · ${D.form==='ox'?'Ochse':'Stier'} · ${D.weight} kg · Seite A<br>`+
-  (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:`${esc(MODE_DE[a.mode]||a.mode)}${PHASE_DE[a.mode]?' · '+PHASE_DE[a.mode][Math.min(2,a.phase)]:''} · ${nf(st.kmh)} km/h`)+
+  (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:`${esc(MODE_DE[a.mode]||a.mode)}${PHASE_DE[a.mode]?' · '+PHASE_DE[a.mode][Math.min(PHASE_DE[a.mode].length-1,a.phase)]:''} · ${nf(st.kmh)} km/h`)+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Kraft ${bar(a.energy)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
-  `</div><small>Anläufe ${a.charges} · umgerammt ${a.rams} · gestreift ${a.grazes} · verfehlt ${a.misses} · herumgeworfen ${a.throws} · in die Wand ${a.walls} · nachgesetzt ${a.gores} · Stirnstoß ${a.butts||0} · Brustkorb eingedrückt ${a.caved||0} · getrampelt ${a.tramples} · Abstand geschaffen ${a.spaces} · verschnauft ${a.blows} · getötet ${a.kills}</small></div>`;}
+  `</div><small>Anläufe ${a.charges} · umgerammt ${a.rams} · aufgespießt ${a.impales||0} (hochgeworfen ${a.tosses||0}, abgeschleudert ${a.flings||0}) · gestreift ${a.grazes} · verfehlt ${a.misses} · herumgeworfen ${a.throws} · in die Wand ${a.walls} · nachgesetzt ${a.gores} · Stirnstoß ${a.butts||0} · Brustkorb eingedrückt ${a.caved||0} · getrampelt ${a.tramples} · Abstand geschaffen ${a.spaces} · verschnauft ${a.blows} · getötet ${a.kills}</small></div>`;}
  const g=a.g,weg=Object.entries(g.body).filter(([,p])=>p.missing).map(([id])=>M.partName?M.partName(id):id);
- return `<div class="karte"><b>${esc(g.name)}</b> · Mensch · Seite B<br>`+(g.dead?`<span class="tot">tot: ${esc(g.cause||'')}</span>`:a.down||(a.fallTimer||0)>0?'<span class="tot">am Boden</span>':`Gesundheit ${bar(M.health(g))} Blut ${bar(g.blood??100,1)}`)+
+ return `<div class="karte"><b>${esc(g.name)}</b> · Mensch · Seite B<br>`+(g.dead?`<span class="tot">tot: ${esc(g.cause||'')}</span>`:a.horn?'<span class="tot">am Horn</span>':a.fly?'<span class="tot">fliegt</span>':a.down||(a.fallTimer||0)>0?'<span class="tot">am Boden</span>':`Gesundheit ${bar(M.health(g))} Blut ${bar(g.blood??100,1)}`)+
   (weg.length?`<br><small>fehlt: ${esc(weg.join(', '))}</small>`:'')+'</div>';}
-const ART_DE={ram:'Umrammen',graze:'Streifen',gore:'Nachsetzen'};
+const ART_DE={ram:'Umrammen',graze:'Streifen',gore:'Nachsetzen',impale:'Aufspießen'};
 function tick(){const r=run;if(!r||S.battle!==r.b)return;const b=r.b;
  let h=`<div class="karte">Zeit <b>${nf(b.time-b.startTime)} s</b> · Zeichenzeit je Rind <b>${nf(K.drawMs||0,2)} ms</b><br>`+(b.ende?`<b>${b.ende.winner<0?(b.ende.timeout?'Zeit abgelaufen':'Niemand steht mehr'):'Seite '+(b.ende.winner?'B':'A')+' gewinnt'}</b>`:'Kampf läuft')+'</div>';
  for(const a of b.actors)h+=karte(a);$('hud').innerHTML=h;
@@ -78,7 +83,7 @@ const cam={x:520,y:390,b:null};M.battleCamera=b=>{if(!b?.stier||!run)return null
 
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
- $('serie').innerHTML=`Seite A (Rinder) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Rinder ${R.deadBulls} · Anläufe ${R.charges} · umgerammt ${R.rams} · gestreift ${R.grazes} · verfehlt ${R.misses} · herumgeworfen ${R.throws} · in die Wand ${R.walls} · nachgesetzt ${R.gores} · getrampelt ${R.tramples} · verschnauft ${R.blows}<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+ $('serie').innerHTML=`Seite A (Rinder) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Rinder ${R.deadBulls} · Anläufe ${R.charges} · umgerammt ${R.rams} · aufgespießt ${R.impales} · gestreift ${R.grazes} · verfehlt ${R.misses} · herumgeworfen ${R.throws} · in die Wand ${R.walls} · nachgesetzt ${R.gores} · getrampelt ${R.tramples} · verschnauft ${R.blows}<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
 sync();build();
-window.STIER_KAMPF_ED={build,spec};
+window.STIER_KAMPF_ED={build,spec,setTab};
 })();
