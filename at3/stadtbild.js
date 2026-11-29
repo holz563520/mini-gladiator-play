@@ -76,11 +76,11 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
   'busch-macchia','busch-macchia','busch-macchia-a','busch-macchia-a','busch-macchia-b','busch-macchia-c'];
 var BIOME={
  mediterranean:{klasse:'brick',dach:'sattel',wand:STEIN,satz:'putz',pflaster:true,felder:true,boden:BODEN_MM,weg:'boden-weg',baeume:BAEUME_MM,dichte:.16,feld:'bk-feld'},
- grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
+ grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',posten:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
  broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',bilder:'laub',posten:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
- desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
- mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],bilder:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
- savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
+ desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],posten:'wueste',boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
+ mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
+ savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],posten:'savanne',boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
  conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
  coast:{klasse:'brick',dach:'sattel',satz:'kueste',platz:'bk-kueste-boden',boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',bilder:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
@@ -2549,7 +2549,8 @@ function beckenBild(i,j,seed){var r=rausch(i,j,seed+237);return SALZ_BECKEN[r<.4
 function stumpfBild(i,j,seed){var r=rausch(i,j,seed+618);return r<.1?'natur-stumpf-kerbe':r<.55?'natur-stumpf-frisch':'natur-stumpf-alt'}
 // N8a (Parallelbetrieb Thomas 28.11.2026, tools/at3-posten-biome.py): Biome mit B.posten (Kürzel) bekommen dieselben Postenbilder, die Hütte im eigenen Stil
 // 'posten-<kit>-huette-…' (b.pk) und Zubehör 'posten-<kit>-zubehoer-…', wo es sich vom Mittelmeer unterscheidet (sonst das Mittelmeer-Teilbild).
-// Lager, Stollentor, Abbauwand, Meiler, Becken, Stümpfe sind biomneutral. N8a1: Nadelwald, Laubwald, Tundra, Schnee. Notausschalter opt.postenbild:false.
+// Lager, Stollentor, Abbauwand, Meiler, Becken, Stümpfe sind biomneutral. N8a1: Nadelwald, Laubwald, Tundra, Schnee. N8a2: Wüste, Savanne, Grasland (steppe),
+// Gebirge (berg). Notausschalter opt.postenbild:false.
 function postenBildAn(B,opt){return !!(B&&(B.felder||B.posten)&&!(opt&&opt.postenbild===false))}
 function postenGanz(b){if(!b.pv||!b.tuer||(b.rolle!=='posten'&&b.rolle!=='stollen'))return null;var r=HOF_RICHT[b.tuer[2]+','+b.tuer[3]];if(!r)return null;
  var lang=r==='sued'||r==='nord'?b.w:b.h,quer=r==='sued'||r==='nord'?b.h:b.w,ti=b.tuer[0]-b.i,tj=b.tuer[1]-b.j,o=lang===3?1:hofTuerOff(r,2);

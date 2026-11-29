@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 9005,
+ "typMax": 9458,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -26400,6 +26400,2337 @@
    "name": "Burnt Road Fort",
    "status": "uebernommen",
    "datei": "obj/weg-fort-a.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 9200,
+   "kat": "anlage",
+   "name": "Wueste Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 9201,
+   "kat": "anlage",
+   "name": "Wueste Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 9202,
+   "kat": "anlage",
+   "name": "Wueste Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 9203,
+   "kat": "anlage",
+   "name": "Wueste Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 9204,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 9205,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 9206,
+   "kat": "anlage",
+   "name": "Wueste Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 9207,
+   "kat": "anlage",
+   "name": "Wueste Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 9208,
+   "kat": "anlage",
+   "name": "Wueste Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-1-sued",
+   "version": 1,
+   "typ": 9209,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-2-sued",
+   "version": 1,
+   "typ": 9210,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 9211,
+   "kat": "anlage",
+   "name": "Wueste Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 9212,
+   "kat": "anlage",
+   "name": "Wueste Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 9213,
+   "kat": "anlage",
+   "name": "Wueste Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 9214,
+   "kat": "anlage",
+   "name": "Wueste Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 9215,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 9216,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 9217,
+   "kat": "anlage",
+   "name": "Wueste Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 9218,
+   "kat": "anlage",
+   "name": "Wueste Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 9219,
+   "kat": "anlage",
+   "name": "Wueste Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-1-ost",
+   "version": 1,
+   "typ": 9220,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-2-ost",
+   "version": 1,
+   "typ": 9221,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 9222,
+   "kat": "anlage",
+   "name": "Wueste Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 9223,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 9224,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 9225,
+   "kat": "anlage",
+   "name": "Wueste Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-1-nord",
+   "version": 1,
+   "typ": 9226,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-2-nord",
+   "version": 1,
+   "typ": 9227,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-2-west",
+   "version": 1,
+   "typ": 9228,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 2W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-2-west.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-1-west",
+   "version": 1,
+   "typ": 9229,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-wueste-huette-2-2-west",
+   "version": 1,
+   "typ": 9230,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 9231,
+   "kat": "anlage",
+   "name": "Wueste Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 9232,
+   "kat": "anlage",
+   "name": "Wueste Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 9233,
+   "kat": "anlage",
+   "name": "Wueste Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 9234,
+   "kat": "anlage",
+   "name": "Wueste Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 9235,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 9236,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 9237,
+   "kat": "anlage",
+   "name": "Wueste Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 9238,
+   "kat": "anlage",
+   "name": "Wueste Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 9239,
+   "kat": "anlage",
+   "name": "Wueste Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-1-sued",
+   "version": 1,
+   "typ": 9240,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-2-sued",
+   "version": 1,
+   "typ": 9241,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 9242,
+   "kat": "anlage",
+   "name": "Wueste Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 9243,
+   "kat": "anlage",
+   "name": "Wueste Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 9244,
+   "kat": "anlage",
+   "name": "Wueste Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 9245,
+   "kat": "anlage",
+   "name": "Wueste Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 9246,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 9247,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 9248,
+   "kat": "anlage",
+   "name": "Wueste Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 9249,
+   "kat": "anlage",
+   "name": "Wueste Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 9250,
+   "kat": "anlage",
+   "name": "Wueste Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-1-ost",
+   "version": 1,
+   "typ": 9251,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-2-ost",
+   "version": 1,
+   "typ": 9252,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 9253,
+   "kat": "anlage",
+   "name": "Wueste Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-bruch-3-nord",
+   "version": 1,
+   "typ": 9254,
+   "kat": "anlage",
+   "name": "Wueste Gear Bruch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-bruch-3-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 9255,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 9256,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 9257,
+   "kat": "anlage",
+   "name": "Wueste Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-1-nord",
+   "version": 1,
+   "typ": 9258,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-2-nord",
+   "version": 1,
+   "typ": 9259,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 9260,
+   "kat": "anlage",
+   "name": "Wueste Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 9261,
+   "kat": "anlage",
+   "name": "Wueste Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 9262,
+   "kat": "anlage",
+   "name": "Wueste Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-wueste-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 9263,
+   "kat": "anlage",
+   "name": "Wueste Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-1-west",
+   "version": 1,
+   "typ": 9264,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-wueste-huette-3-2-west",
+   "version": 1,
+   "typ": 9265,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-wueste-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 9266,
+   "kat": "anlage",
+   "name": "Savanne Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 9267,
+   "kat": "anlage",
+   "name": "Savanne Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 9268,
+   "kat": "anlage",
+   "name": "Savanne Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 9269,
+   "kat": "anlage",
+   "name": "Savanne Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 9270,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 9271,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 9272,
+   "kat": "anlage",
+   "name": "Savanne Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 9273,
+   "kat": "anlage",
+   "name": "Savanne Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 9274,
+   "kat": "anlage",
+   "name": "Savanne Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-1-sued",
+   "version": 1,
+   "typ": 9275,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-2-sued",
+   "version": 1,
+   "typ": 9276,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 9277,
+   "kat": "anlage",
+   "name": "Savanne Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 9278,
+   "kat": "anlage",
+   "name": "Savanne Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 9279,
+   "kat": "anlage",
+   "name": "Savanne Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 9280,
+   "kat": "anlage",
+   "name": "Savanne Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 9281,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 9282,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 9283,
+   "kat": "anlage",
+   "name": "Savanne Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 9284,
+   "kat": "anlage",
+   "name": "Savanne Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 9285,
+   "kat": "anlage",
+   "name": "Savanne Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-1-ost",
+   "version": 1,
+   "typ": 9286,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-2-ost",
+   "version": 1,
+   "typ": 9287,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 9288,
+   "kat": "anlage",
+   "name": "Savanne Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 9289,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 9290,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 9291,
+   "kat": "anlage",
+   "name": "Savanne Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-1-nord",
+   "version": 1,
+   "typ": 9292,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-2-nord",
+   "version": 1,
+   "typ": 9293,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-1-west",
+   "version": 1,
+   "typ": 9294,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-savanne-huette-2-2-west",
+   "version": 1,
+   "typ": 9295,
+   "kat": "anlage",
+   "name": "Red Clay Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 9296,
+   "kat": "anlage",
+   "name": "Savanne Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 9297,
+   "kat": "anlage",
+   "name": "Savanne Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 9298,
+   "kat": "anlage",
+   "name": "Savanne Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 9299,
+   "kat": "anlage",
+   "name": "Savanne Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 9300,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 9301,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 9302,
+   "kat": "anlage",
+   "name": "Savanne Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 9303,
+   "kat": "anlage",
+   "name": "Savanne Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 9304,
+   "kat": "anlage",
+   "name": "Savanne Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-1-sued",
+   "version": 1,
+   "typ": 9305,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-2-sued",
+   "version": 1,
+   "typ": 9306,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 9307,
+   "kat": "anlage",
+   "name": "Savanne Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 9308,
+   "kat": "anlage",
+   "name": "Savanne Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 9309,
+   "kat": "anlage",
+   "name": "Savanne Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 9310,
+   "kat": "anlage",
+   "name": "Savanne Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 9311,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 9312,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 9313,
+   "kat": "anlage",
+   "name": "Savanne Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 9314,
+   "kat": "anlage",
+   "name": "Savanne Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 9315,
+   "kat": "anlage",
+   "name": "Savanne Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-1-ost",
+   "version": 1,
+   "typ": 9316,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-2-ost",
+   "version": 1,
+   "typ": 9317,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 9318,
+   "kat": "anlage",
+   "name": "Savanne Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 9319,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 9320,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 9321,
+   "kat": "anlage",
+   "name": "Savanne Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-1-nord",
+   "version": 1,
+   "typ": 9322,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-2-nord",
+   "version": 1,
+   "typ": 9323,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 9324,
+   "kat": "anlage",
+   "name": "Savanne Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 9325,
+   "kat": "anlage",
+   "name": "Savanne Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 9326,
+   "kat": "anlage",
+   "name": "Savanne Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-savanne-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 9327,
+   "kat": "anlage",
+   "name": "Savanne Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-1-west",
+   "version": 1,
+   "typ": 9328,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-savanne-huette-3-2-west",
+   "version": 1,
+   "typ": 9329,
+   "kat": "anlage",
+   "name": "Red Clay Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-savanne-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 9330,
+   "kat": "anlage",
+   "name": "Steppe Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 9331,
+   "kat": "anlage",
+   "name": "Steppe Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 9332,
+   "kat": "anlage",
+   "name": "Steppe Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 9333,
+   "kat": "anlage",
+   "name": "Steppe Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 9334,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 9335,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 9336,
+   "kat": "anlage",
+   "name": "Steppe Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 9337,
+   "kat": "anlage",
+   "name": "Steppe Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 9338,
+   "kat": "anlage",
+   "name": "Steppe Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-1-sued",
+   "version": 1,
+   "typ": 9339,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-2-sued",
+   "version": 1,
+   "typ": 9340,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 9341,
+   "kat": "anlage",
+   "name": "Steppe Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 9342,
+   "kat": "anlage",
+   "name": "Steppe Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 9343,
+   "kat": "anlage",
+   "name": "Steppe Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 9344,
+   "kat": "anlage",
+   "name": "Steppe Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 9345,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 9346,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 9347,
+   "kat": "anlage",
+   "name": "Steppe Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 9348,
+   "kat": "anlage",
+   "name": "Steppe Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 9349,
+   "kat": "anlage",
+   "name": "Steppe Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-1-ost",
+   "version": 1,
+   "typ": 9350,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-2-ost",
+   "version": 1,
+   "typ": 9351,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 9352,
+   "kat": "anlage",
+   "name": "Steppe Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 9353,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 9354,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 9355,
+   "kat": "anlage",
+   "name": "Steppe Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-1-nord",
+   "version": 1,
+   "typ": 9356,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-2-nord",
+   "version": 1,
+   "typ": 9357,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-1-west",
+   "version": 1,
+   "typ": 9358,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-steppe-huette-2-2-west",
+   "version": 1,
+   "typ": 9359,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 9360,
+   "kat": "anlage",
+   "name": "Steppe Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 9361,
+   "kat": "anlage",
+   "name": "Steppe Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 9362,
+   "kat": "anlage",
+   "name": "Steppe Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 9363,
+   "kat": "anlage",
+   "name": "Steppe Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 9364,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 9365,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 9366,
+   "kat": "anlage",
+   "name": "Steppe Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 9367,
+   "kat": "anlage",
+   "name": "Steppe Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 9368,
+   "kat": "anlage",
+   "name": "Steppe Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-1-sued",
+   "version": 1,
+   "typ": 9369,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-2-sued",
+   "version": 1,
+   "typ": 9370,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 9371,
+   "kat": "anlage",
+   "name": "Steppe Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 9372,
+   "kat": "anlage",
+   "name": "Steppe Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 9373,
+   "kat": "anlage",
+   "name": "Steppe Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 9374,
+   "kat": "anlage",
+   "name": "Steppe Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 9375,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 9376,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 9377,
+   "kat": "anlage",
+   "name": "Steppe Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 9378,
+   "kat": "anlage",
+   "name": "Steppe Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 9379,
+   "kat": "anlage",
+   "name": "Steppe Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-1-ost",
+   "version": 1,
+   "typ": 9380,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-2-ost",
+   "version": 1,
+   "typ": 9381,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 9382,
+   "kat": "anlage",
+   "name": "Steppe Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 9383,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 9384,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 9385,
+   "kat": "anlage",
+   "name": "Steppe Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-1-nord",
+   "version": 1,
+   "typ": 9386,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-2-nord",
+   "version": 1,
+   "typ": 9387,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 9388,
+   "kat": "anlage",
+   "name": "Steppe Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 9389,
+   "kat": "anlage",
+   "name": "Steppe Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 9390,
+   "kat": "anlage",
+   "name": "Steppe Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-steppe-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 9391,
+   "kat": "anlage",
+   "name": "Steppe Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-1-west",
+   "version": 1,
+   "typ": 9392,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-steppe-huette-3-2-west",
+   "version": 1,
+   "typ": 9393,
+   "kat": "anlage",
+   "name": "Rammed Earth Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-steppe-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 9394,
+   "kat": "anlage",
+   "name": "Berg Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 9395,
+   "kat": "anlage",
+   "name": "Berg Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 9396,
+   "kat": "anlage",
+   "name": "Berg Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 9397,
+   "kat": "anlage",
+   "name": "Berg Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 9398,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 9399,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 9400,
+   "kat": "anlage",
+   "name": "Berg Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 9401,
+   "kat": "anlage",
+   "name": "Berg Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 9402,
+   "kat": "anlage",
+   "name": "Berg Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-berg-huette-2-1-sued",
+   "version": 1,
+   "typ": 9403,
+   "kat": "anlage",
+   "name": "Stone Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-berg-huette-2-2-sued",
+   "version": 1,
+   "typ": 9404,
+   "kat": "anlage",
+   "name": "Stone Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 9405,
+   "kat": "anlage",
+   "name": "Berg Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 9406,
+   "kat": "anlage",
+   "name": "Berg Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 9407,
+   "kat": "anlage",
+   "name": "Berg Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 9408,
+   "kat": "anlage",
+   "name": "Berg Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 9409,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 9410,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 9411,
+   "kat": "anlage",
+   "name": "Berg Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 9412,
+   "kat": "anlage",
+   "name": "Berg Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 9413,
+   "kat": "anlage",
+   "name": "Berg Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-berg-huette-2-1-ost",
+   "version": 1,
+   "typ": 9414,
+   "kat": "anlage",
+   "name": "Stone Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-berg-huette-2-2-ost",
+   "version": 1,
+   "typ": 9415,
+   "kat": "anlage",
+   "name": "Stone Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 9416,
+   "kat": "anlage",
+   "name": "Berg Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 9417,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 9418,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 9419,
+   "kat": "anlage",
+   "name": "Berg Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-berg-huette-2-1-nord",
+   "version": 1,
+   "typ": 9420,
+   "kat": "anlage",
+   "name": "Stone Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-berg-huette-2-2-nord",
+   "version": 1,
+   "typ": 9421,
+   "kat": "anlage",
+   "name": "Stone Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-2-west",
+   "version": 1,
+   "typ": 9422,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 2W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-2-west.json"
+  },
+  {
+   "id": "posten-berg-huette-2-1-west",
+   "version": 1,
+   "typ": 9423,
+   "kat": "anlage",
+   "name": "Stone Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-berg-huette-2-2-west",
+   "version": 1,
+   "typ": 9424,
+   "kat": "anlage",
+   "name": "Stone Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 9425,
+   "kat": "anlage",
+   "name": "Berg Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 9426,
+   "kat": "anlage",
+   "name": "Berg Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 9427,
+   "kat": "anlage",
+   "name": "Berg Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 9428,
+   "kat": "anlage",
+   "name": "Berg Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 9429,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 9430,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 9431,
+   "kat": "anlage",
+   "name": "Berg Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 9432,
+   "kat": "anlage",
+   "name": "Berg Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 9433,
+   "kat": "anlage",
+   "name": "Berg Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-berg-huette-3-1-sued",
+   "version": 1,
+   "typ": 9434,
+   "kat": "anlage",
+   "name": "Stone Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-berg-huette-3-2-sued",
+   "version": 1,
+   "typ": 9435,
+   "kat": "anlage",
+   "name": "Stone Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 9436,
+   "kat": "anlage",
+   "name": "Berg Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 9437,
+   "kat": "anlage",
+   "name": "Berg Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 9438,
+   "kat": "anlage",
+   "name": "Berg Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 9439,
+   "kat": "anlage",
+   "name": "Berg Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 9440,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 9441,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 9442,
+   "kat": "anlage",
+   "name": "Berg Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 9443,
+   "kat": "anlage",
+   "name": "Berg Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 9444,
+   "kat": "anlage",
+   "name": "Berg Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-berg-huette-3-1-ost",
+   "version": 1,
+   "typ": 9445,
+   "kat": "anlage",
+   "name": "Stone Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-berg-huette-3-2-ost",
+   "version": 1,
+   "typ": 9446,
+   "kat": "anlage",
+   "name": "Stone Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 9447,
+   "kat": "anlage",
+   "name": "Berg Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 9448,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 9449,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 9450,
+   "kat": "anlage",
+   "name": "Berg Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-berg-huette-3-1-nord",
+   "version": 1,
+   "typ": 9451,
+   "kat": "anlage",
+   "name": "Stone Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-berg-huette-3-2-nord",
+   "version": 1,
+   "typ": 9452,
+   "kat": "anlage",
+   "name": "Stone Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 9453,
+   "kat": "anlage",
+   "name": "Berg Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 9454,
+   "kat": "anlage",
+   "name": "Berg Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 9455,
+   "kat": "anlage",
+   "name": "Berg Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-berg-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 9456,
+   "kat": "anlage",
+   "name": "Berg Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-berg-huette-3-1-west",
+   "version": 1,
+   "typ": 9457,
+   "kat": "anlage",
+   "name": "Stone Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-berg-huette-3-2-west",
+   "version": 1,
+   "typ": 9458,
+   "kat": "anlage",
+   "name": "Stone Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-berg-huette-3-2-west.json"
   }
  ]
 }
