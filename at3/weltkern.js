@@ -77,7 +77,9 @@ function tieLaden(){if(!self.AT3TIERE)importScripts('tiere.js'+self.location.sea
 var WILD_AUS=/[?&]t1[ab]=0/.test(self.location.search), wildAn=false, WILD=null;
 function wildLaden(){tieLaden();if(!self.AT3WILD)importScripts('wildsicht.js'+self.location.search);if(!WILD)WILD=self.AT3WILD.neu()}
 function wildSenden(immer){if(!wildAn||!z||!z.wg)return;var a=self.AT3WILD.sammeln(WILD,z,immer);if(!a)return;self.postMessage({art:'wild',tick:z.tick,arten:self.AT3WILD.arten(),ms:WILD.ms,buf:a},[a.buffer])}
-function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})}
+function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})
+ if(HL_AN&&z.rei.gr){var hl=z.rei.hl;if(!hl)z.rei.hl=[];else if(hl.length){var hb=Int32Array.from(hl);hl.length=0;self.postMessage({art:'handelEchte',tick:z.tick,buf:hb},[hb.buffer])}}}   // N15b2c: echte Ankünfte der Händler an den Marktkern (über den Hauptkern)
+var HL_AN=!/[?&]n15b2c=0/.test(self.location.search);
 function wegSenden(){if(!z.weg||!z.weg.meld.length)return;var M=self.AT3WEGSTROM.meld(z.weg),tr=[];
  for(var i=0;i<M.length;i++){var m=M[i];m.us=wegUs[m.nr]||0;delete wegUs[m.nr];m.helfer=helfer.length;if(m.punkte)tr.push(m.punkte.buffer);if(m.orte)tr.push(m.orte.buffer)}
  self.postMessage({art:'weg',meld:M},tr)}

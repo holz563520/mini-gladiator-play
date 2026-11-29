@@ -5,7 +5,7 @@
 // (Fehde je Reichspaar und Monat aus dem Seed), Tempelstaaten lassen keine Laster herein. Die Ladung ändert den Vorrat (markt.js) und damit den Preis: so gleichen
 // die Händler die Märkte aus. Alle Zahlen aus daten/handel.json sind Vorschläge (Regel 11).
 // Ablauf je Spieltag d im Marktkern (Gleichschritt aller Orte): ankommen(d) vor dem Markttag, Markttag aller Orte (markt.bis), dann abfahren(d) Ort für Ort und
-// rueck(d). Reine Folge aus Seed und Spieltag (gleich auf jedem Gerät, nach dem Laden aufgeholt), darum noch kein Spielstand. N15b2a: jede beladene Fahrt trägt
+// rueck(d). Ohne Meldungen reine Folge aus Seed und Spieltag (nach dem Laden aufgeholt); mit N15b2c echte Ankunft und Rast aus dem Weltkern (echt()). N15b2a: jede beladene Fahrt trägt
 // den Schlüssel der echten Reise (ladung()); echte Ankunft und Rast und der Spielstand kommen mit N15b2c. Kerne: Marktkern (eigener Hintergrundkern oder eingebettet im Bildkern), nichts auf dem Hauptkern.
 // Kosten: je Fahrt 12 Gruppen prüfen (≈ 1 µs), Fahrzeit je Ortspaar einmal gerechnet und gemerkt; rund 7.000 Fahrten am Tag bei Seed 563520. Speicher je Ort ≈ 0,2 KB.
 (function(root){
@@ -24,7 +24,8 @@ function neu(HD,MD,seed,A,n){var G=MD.NG;return{seed:seed>>>0,A:A,n:n,G:G,a_:HD.
  ein:new Float32Array(n*G),aus:new Float32Array(n*G),unter:new Float64Array(n*G),zoll:new Float64Array(n),sperr:new Float32Array(n),leer:new Float32Array(n),
  an:new Map(),rf:new Map(),rd:-1,rl:null,ri:0,dauer:new Map(),satz:new Map(),out:[],
  alt:new Map(),
- st:{fahrten:0,beladen:0,leer:0,gesperrt:0,warenSperre:0,ohneWeg:0,menge:0,wert:0,zoll:0,unterwegs:0}}}
+ ew:new Map(),rfx:new Map(),anx:new Map(),ak:-1,   // N15b2c: echte Ankunft und Rast aus dem Weltkern (wartende Meldungen, Lage geplanter Rückfahrten und Ladungen)
+ st:{fahrten:0,beladen:0,leer:0,gesperrt:0,warenSperre:0,ohneWeg:0,menge:0,wert:0,zoll:0,unterwegs:0,echt:0,echtVorab:0,echtRast:0,echtAn:0,echtSpaet:0}}}
 
 // Herrschaft des Orts: unterste Einheit und Reich (oberster Herr). −1 = keine
 function herr(H,k){if(H.low[k]!==-2)return;var hs=H.A.hs,u=hs&&hs.ort?hs.ort[k]-1:-1,t=u,i=0;H.low[k]=u;
@@ -81,22 +82,45 @@ function laden(HD,MD,M,H,von,nach,cap,tage){var G=H.G,S=MD.MJ.sollTage,HJ=HD.HJ,
 // Eine Fahrt am Tag d: Grund gi, von → nach, Los. rueck: Rückfahrt (bricht im Lauf des Tags auf, plant keine weitere)
 // l13: Los der echten Reise (13 Bit wie reisegruende.wer; Hinfahrt aus dem Los, Rückfahrt von der Hinfahrt geerbt). Heimatort: Abfahrtsort der Hinfahrt, Ziel der Rückfahrt
 function fahrt(HD,MD,M,H,RS,d,gi,von,nach,los,rueck,l13){var st=H.st,a=HD.a;st.fahrten++;if(l13==null)l13=(los>>>8)&0x1fff;
- var ab=(rueck?0:slot(H,von))+(los%TAG),heim=rueck?nach:von,e;
+ var ab=(rueck?0:slot(H,von))+(los%TAG),heim=rueck?nach:von,e,k2=rueck?-1:k2von(von,gi,l13,nach),ec=null;
  if(!M.hat[von]||!M.hat[nach]){st.leer++;return}
  var du=dauer(H,RS,von,nach,ART[gi]);if(!du){st.ohneWeg++;return}
  var ad=d+Math.floor((ab+du.t)/TAG);if(ad<=d)ad=d+1;
- if(!rueck){var R=HD.HJ.rastTage||[0,0],rd=ad+R[0]+(mix(los^0x1f3)%(R[1]-R[0]+1));var L=liste(H.rf,rd);L.push(nach,von,gi,mix(los^0x5bd1),l13)}
+ if(!rueck){ec=vorab(H,k2,d*TAG+ab+du.t);if(ec){var ra=Math.floor(ec[0]/TAG);ad=ra>d?ra:d+1;st.echtVorab++}   // N15b2c: Meldung schon da (echte Ankunft und Rast)
+  var R=HD.HJ.rastTage||[0,0],rd=ad+R[0]+(mix(los^0x1f3)%(R[1]-R[0]+1)),lr=mix(los^0x5bd1);if(ec){rd=Math.max(d,Math.floor(ec[1]/TAG));lr=ec[1]%TAG}
+  var L=liste(H.rf,rd);if(!ec)H.rfx.set(k2,[rd,L.length]);L.push(nach,von,gi,lr,l13)}
  var key=schluessel(heim,gi,l13,rueck),abT=d*TAG+ab;
  if(gesperrt(HD,H,von,nach,d)){st.gesperrt++;H.sperr[von]+=a;return}
  var G=H.G,cap=HD.lad[du.p]||0,mx=HD.HJ.maxWaren||1,L2=null,ws=0,n=0;
  while(n<mx&&cap>1e-9){var w=laden(HD,MD,M,H,von,nach,cap,du.t/TAG);ws+=w.ws;if(w.g<0)break;
   var g=w.g,m=w.m,i=von*G+g,j=nach*G+g;M.v[i]-=m;M.ruh[von]=0;H.unter[j]+=m;H.aus[i]+=a*m;cap-=m;n++;
   var zg=MD.GR[g].basis*M.p[j]*m*w.z;(L2||(L2=liste(H.an,ad))).push(nach,g,m,zg,key,abT,von);st.menge+=m;st.wert+=MD.GR[g].basis*M.p[i]*m;st.unterwegs+=m}
- if(ws)st.warenSperre++;if(!n){st.leer++;H.leer[von]+=a;return}st.beladen++}
+ if(ws)st.warenSperre++;if(!n){st.leer++;H.leer[von]+=a;return}st.beladen++;if(!rueck&&!ec)H.anx.set(k2,[ad,L2.length-n*AN,n])}
+
+// N15b2c: Echte Ankunft und Rast aus dem Weltkern. Der Weltkern meldet je Ankunft einer Handels- oder Versorgungs-Hinreise (reisegruende.ankunft) flach
+// [Heimatort, Grund, Los (13 Bit), Ziel, Ankunft in Ticks, Abfahrt der Rückreise in Ticks]*. Ist die Fahrt im Marktkern schon geplant, wird die Rückfahrt auf den
+// echten Tag und die echte Uhrzeit verlegt (statt rastTage geschätzt) und die Ladung auf den echten Ankunftstag, solange beides noch nicht gerechnet ist; sonst
+// wartet die Meldung, bis der Marktkern die Hinfahrt plant (nach dem Laden holt er die Tage nach). Zu spät gekommene Meldungen zählen nur (echtSpaet).
+// Gleicher Schlüssel (Los 13 Bit) auf derselben Strecke: die nächste Ankunft gewinnt. Kosten je Meldung ein Nachschlagen; Meldungen verfallen nach 2 Tagen.
+var EL=6;
+function k2von(heim,gi,l13,ziel){return schluessel(heim,gi,l13,0)*32768+(ziel&0x7fff)}
+function vorab(H,k2,an){var L=H.ew.get(k2);if(!L)return null;var b=-1,bd=0;for(var i=0;i<L.length;i+=3){var dd=Math.abs(L[i]-an);if(b<0||dd<bd){b=i;bd=dd}}
+ var r=[L[b],L[b+1]];L.splice(b,3);if(!L.length)H.ew.delete(k2);return r}
+function echt(H,E,T){var st=H.st,n=0;for(var i=0;i+EL-1<E.length;i+=EL){var heim=E[i],gi=E[i+1],l13=E[i+2],ziel=E[i+3],anT=E[i+4],rab=E[i+5];if(gi<0||gi>1||!(rab>=anT))continue;
+  st.echt++;n++;var k2=k2von(heim,gi,l13,ziel),x=H.rfx.get(k2),hit=false;
+  if(x){var L=H.rf.get(x[0]),p=x[1];if(L&&L[p]===ziel&&L[p+1]===heim&&L[p+2]===gi&&L[p+4]===l13){H.rfx.delete(k2);hit=true;var dr=Math.floor(rab/TAG);
+    if(dr<=H.rd)st.echtSpaet++;else{if(dr===x[0])L[p+3]=rab%TAG;else{L[p+2]=-1;liste(H.rf,dr).push(ziel,heim,gi,rab%TAG,l13)}st.echtRast++}}}
+  var y=H.anx.get(k2);if(y){var La=H.an.get(y[0]),q=y[1],c=y[2],ks=schluessel(heim,gi,l13,0);
+   if(La&&La[q]===ziel&&La[q+4]===ks&&La[q+6]===heim){H.anx.delete(k2);hit=true;var ra=Math.max(Math.floor(anT/TAG),H.ak+1);
+    if(ra!==y[0]){var Ln=liste(H.an,ra);for(var j=0;j<c;j++){var o=q+j*AN;Ln.push(La[o],La[o+1],La[o+2],La[o+3],La[o+4],La[o+5],La[o+6]);La[o+2]=0;La[o+3]=0;La[o+4]=-1}st.echtAn++}}}
+  if(!hit){var W=H.ew.get(k2);if(!W)H.ew.set(k2,W=[]);W.push(anT,rab,T)}}
+ return n}
+// Wartende Meldungen verfallen (Aufruf einmal je Tag): Hinfahrt nie geplant (kein Markt, kein Weg) oder lange vorbei
+function echtAlt(H,d){if(!H.ew.size)return;var lim=(d-2)*TAG;H.ew.forEach(function(L,k){for(var i=L.length-3;i>=0;i-=3)if(L[i]<lim)L.splice(i,3);if(!L.length)H.ew.delete(k)})}
 
 // Vor dem Markttag d: angekommene Ware auf die Märkte, Zoll an den Herrscher des Ziels
-function ankommen(H,M,d){H.alt.delete(d-LAD_HALTEN);var L=H.an.get(d);if(!L)return 0;var G=H.G,st=H.st;
- for(var i=0;i<L.length;i+=AN){var k=L[i],g=L[i+1],m=L[i+2],j=k*G+g;M.v[j]+=m;M.ruh[k]=0;H.unter[j]-=m;if(H.unter[j]<1e-9)H.unter[j]=0;H.ein[j]+=H.a_*m;H.zoll[k]+=H.a_*L[i+3];st.zoll+=L[i+3];st.unterwegs-=m}
+function ankommen(H,M,d){H.alt.delete(d-LAD_HALTEN);H.ak=d;echtAlt(H,d);var L=H.an.get(d);if(!L)return 0;var G=H.G,st=H.st;
+ for(var i=0;i<L.length;i+=AN){var k=L[i],g=L[i+1],m=L[i+2],j=k*G+g;if(L[i+4]>=0&&!(L[i+4]&1)){var x=H.anx.get(L[i+4]*32768+k);if(x&&x[0]===d)H.anx.delete(L[i+4]*32768+k)}M.v[j]+=m;M.ruh[k]=0;H.unter[j]-=m;if(H.unter[j]<1e-9)H.unter[j]=0;H.ein[j]+=H.a_*m;H.zoll[k]+=H.a_*L[i+3];st.zoll+=L[i+3];st.unterwegs-=m}
  H.an.delete(d);H.alt.set(d,L);return L.length/AN}
 // Nach dem Markttag d: Mittelwerte altern (einmal je Tag), dann Abfahrten der Orte k0 … k1−1, zuletzt (letzter Teil) die Rückfahrten des Tags
 function altern(HD,H){var b=1-HD.a,i;for(i=0;i<H.ein.length;i++){H.ein[i]*=b;H.aus[i]*=b}for(i=0;i<H.n;i++){H.zoll[i]*=b;H.sperr[i]*=b;H.leer[i]*=b}}
@@ -104,7 +128,8 @@ function abfahren(HD,MD,M,H,RG,RS,w,d,k0,k1){var out=H.out;for(var k=k0;k<k1;k++
   for(var i=0;i<c*3;i+=3)fahrt(HD,MD,M,H,RS,d,out[i],k,out[i+1],out[i+2],false)}}
 // Rückfahrten des Tags d in Teilen (höchstens m Fahrten je Aufruf, für die Zeitanteile des Marktkerns). Rückgabe true = alle des Tags erledigt
 function rueckTeil(HD,MD,M,H,RS,d,m){if(H.rd!==d){H.rd=d;H.rl=H.rf.get(d)||null;H.ri=0;H.rf.delete(d)}var L=H.rl;if(!L)return true;
- for(var c=0;H.ri<L.length&&c<m;H.ri+=5,c++)fahrt(HD,MD,M,H,RS,d,L[H.ri+2],L[H.ri],L[H.ri+1],L[H.ri+3],true,L[H.ri+4]);if(H.ri<L.length)return false;H.rl=null;return true}
+ for(var c=0;H.ri<L.length&&c<m;H.ri+=5,c++){var q=H.ri;if(L[q+2]<0)continue;var k2=k2von(L[q+1],L[q+2],L[q+4],L[q]),x=H.rfx.get(k2);if(x&&x[0]===d)H.rfx.delete(k2);   // N15b2c: verlegt (−1) überspringen
+  fahrt(HD,MD,M,H,RS,d,L[q+2],L[q],L[q+1],L[q+3],true,L[q+4])}if(H.ri<L.length)return false;H.rl=null;return true}
 function rueck(HD,MD,M,H,RS,d){rueckTeil(HD,MD,M,H,RS,d,1e9)}
 // Ganzer Tag in einem Zug (Tests): ankommen, Markttag aller Orte (schrittFn(k)), altern, abfahren, rueck
 function tag(HD,MD,M,H,RG,RS,w,d,schrittFn){ankommen(H,M,d);for(var k=0;k<H.n;k++)schrittFn(k);altern(HD,H);abfahren(HD,MD,M,H,RG,RS,w,d,0,H.n);rueck(HD,MD,M,H,RS,d)}
@@ -146,7 +171,7 @@ function kurz(v){if(Array.isArray(v))return'['+v.map(kurz).join(', ')+']';if(v&&
 function alsText(HJ){var K=Object.keys(HJ);return'{\n'+K.map(function(k){return' '+JSON.stringify(k)+': '+kurz(HJ[k])}).join(',\n')+'\n}\n'}
 
 var API={pruefen:pruefen,schwelle:schwelle,zollBereich:zollBereich,alsText:alsText,daten:daten,neu:neu,herr:herr,zollSatz:zollSatz,gesperrt:gesperrt,laden:laden,fahrt:fahrt,ankommen:ankommen,altern:altern,abfahren:abfahren,rueck:rueck,rueckTeil:rueckTeil,tag:tag,info:info,slot:slot,SYS:SYS,ART:ART,
- ladung:ladung,schluessel:schluessel,LAD_HALTEN:LAD_HALTEN,LS:LS,AN:AN};
+ ladung:ladung,schluessel:schluessel,LAD_HALTEN:LAD_HALTEN,LS:LS,AN:AN,echt:echt,EL:EL};
 root.AT3HANDEL=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:this);

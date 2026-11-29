@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='0307e51c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='aa1356b6', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -46,7 +46,7 @@ function starten(opt){opt=opt||{};
  if(typeof Worker==='undefined'||typeof MessageChannel==='undefined'){setTimeout(function(){ausfall('no background cores')},0);return H}
  try{
   var n=opt.helfer==null?helferZahl(navigator.hardwareConcurrency||1):opt.helfer, ports=[];
-  welt=new Worker(BASIS+'weltkern.js?v='+V+(location.search.match(/[?&]((n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b|n12cb|n5d|n7d2b|n7e1|n7e2a|n7e2b|n11a3|n7d3b|n7e3)=0)/g)||[]).join('').replace(/\?/g,'&'));   // N11a3: auch ?n11a3=0 · N7e2b: auch ?n5d/n7d2b/n7e1/n7e2a/n7e2b=0 (Rastplätze in der Sperrkarte des eingebetteten Ortskerns) · Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
+  welt=new Worker(BASIS+'weltkern.js?v='+V+(location.search.match(/[?&]((n15b2c|n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b|n12cb|n5d|n7d2b|n7e1|n7e2a|n7e2b|n11a3|n7d3b|n7e3)=0)/g)||[]).join('').replace(/\?/g,'&'));   // N11a3: auch ?n11a3=0 · N7e2b: auch ?n5d/n7d2b/n7e1/n7e2a/n7e2b=0 (Rastplätze in der Sperrkarte des eingebetteten Ortskerns) · Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
   welt.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('world core failed')};
   for(var i=0;i<n;i++){var h=new Worker(BASIS+'helfer.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n7a5a0|n7a5a3b0|n7d3b)=0/g)||[]).join('').replace(/\?/g,'&')),k=new MessageChannel();
    h.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('helper core failed')};
@@ -65,6 +65,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='tiere'){if(opt.beiTiere)try{opt.beiTiere(d)}catch(x){}}   // G8: Rehe nach jedem Takt (solange es welche gibt)
    else if(d.art==='waren'){if(opt.beiWaren)try{opt.beiWaren(d)}catch(x){}}   // G7: Bestände und Aufträge, nur bei Änderung
    else if(d.art==='gladiatoren'){if(opt.beiGladiatoren)try{opt.beiGladiatoren(d)}catch(x){}}   // G9c1: Gladiatoren und Sklavenmarkt, nur bei Änderung
+   else if(d.art==='handelEchte'){if(opt.beiHandelEchte)try{opt.beiHandelEchte(d)}catch(x){}}   // N15b2c: echte Ankünfte der Händler (an den Marktkern)
    else if(d.art==='reisen'){Z.reisen=d.st}   // N13a: Zähler der Reisen (höchstens 1× je Sekunde)
    else if(d.art==='ortsweg'){Z.ow=d.st}   // N7a4a2: Messwerte der Sperrkarten (höchstens 1× je Sekunde)
    else if(d.art==='weg'){if(opt.beiWeg)try{opt.beiWeg(d)}catch(x){}}   // G6b: Ergebnisse der Wegsuche (Feldliste, Orte, Rechenzeit)

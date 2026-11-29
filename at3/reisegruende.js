@@ -25,7 +25,7 @@ var GR=[
  {p:2,rast:[1500,4000], alle:10},                              // Politik: Sitz → Sitz des Oberherrn täglich, jeder Ort alle 10 Tage ein Bote zum eigenen Sitz
  {p:0,rast:[1500,6000], je:[0,0,2000,1500,0,0,0,0]}           // Dorfleben: Bauern zum Markt der nächsten Stadt, Verwandtenbesuch im Nachbarort
 ];
-var STADT_G=4, ARENA_G=5, SCHREIN=32, HOPS_HANDEL=3, HOPS_ARENA=4, HOPS_PILGER=5;
+var HL_MAX=6*50000, STADT_G=4, ARENA_G=5, SCHREIN=32, HOPS_HANDEL=3, HOPS_ARENA=4, HOPS_PILGER=5;
 // Zweig der Person je Grund (stadtleute.js); null oder nichts Passendes: irgendwer aus dem Ort
 var ZWEIG=['economy/trade','economy/land','administration',null,'faith','administration','economy/land'];
 function G(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -90,6 +90,7 @@ function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWelt
  gr.bis=z.tick}
 // Nach der Ankunft (aus reisen.ankunft): Hinreise → Aufenthalt, dann Rückreise heim; Rückreise → wieder daheim
 function ankunft(z,ziel,w0,p,h){var d=dekod(w0);if(d.rueck)return;var R=GR[d.grund]||GR[0],r=R.rast[0]+(mix(h)%(R.rast[1]-R.rast[0]));
+ var hl=z.rei.hl;if(hl&&d.grund<=1&&hl.length<HL_MAX)hl.push(d.heim,d.grund,d.los,ziel,z.tick,z.tick+r);   // N15b2c: echte Ankunft und Rast an den Marktkern (weltkern.js sendet, nicht im Spielstand)
  var i=RS().anlegen(z,ziel,d.heim,p,z.tick+r,w0|RUECK,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
 // Keine Route für Karren oder Karawane (nur Pfade): dieselbe Person geht zu Fuß (Packesel, Kiepe), Abfahrt wie geplant
 function ohneRoute(z,von,nach,p,w0,ab){var i=RS().anlegen(z,von,nach,0,ab,w0,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
