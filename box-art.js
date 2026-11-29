@@ -23,6 +23,103 @@ function makeCrowd(){const P=[];let id=0;for(let row=0;row<3;row++){const y=[62,
 const BET_LINES={any:['Zwei Sesterzen auf {B}!','Fünf auf {R}!','Hau ihn um!','Deckung hoch, du Esel!','Mehr Beinarbeit!','Ich verdopple!','Gib\'s ihm!','Der hält nicht lange!','Halt die Fäuste oben!','Wer hält dagegen?'],
  hit:['Volltreffer!','Ohhh!','Das saß!','Noch einer!'],tooth:['Da fliegt ein Zahn!','Hahaha, der Zahn!','Zahn weg!'],down:['Steh auf!','Er liegt!','Zähl ihn aus!','Bleib liegen!'],block:['Gut gedeckt!','Abgeblockt!'],dodge:['Ausgewichen!','Wie ein Aal!']};
 
+// ---------- Hände der Nahaufnahme (Faustkampf F1, 29.11.2026) ----------
+// Fäuste und Hände Punkt für Punkt gemalt wie die Bärentatze (tier-shots.js): Finger einzeln mit Gelenken und Knöcheln, Daumen mit Nagel, Sehnen und Adern
+// am Handrücken, Licht von oben vorn, Hautfarbe des Kämpfers, Armhaare aus Haarfarbe und fest ausgewürfelter Stärke. Haltungen: Faust je Schlagart aus passender
+// Sicht (Gerade von der Daumenseite, Schwinger von oben auf den Handrücken, Aufwärtshaken von unten mit dem Handrücken zum Getroffenen), Deckung (Handrücken zum Gegner), offene Hand, schlaffe Hand. Folgen nur als Bild aus fistBlood
+// (Blut, aufgeplatzte Knöchel, Schwellung). Je Haltung, Größe und Blutstufe einmal gemalt (in Leerlaufbildern vorgemalt), beim Zeichnen nur gedreht hingelegt.
+// Notausschalter: Adresse ?bxHand=0 (alte Faust aus Formen).
+const HAND_ON=(()=>{try{return new URLSearchParams(location.search).get('bxHand')!=='0';}catch(e){return true;}})();
+const HAND_POSES=['gerade','schwinger','guard','open','limp'];
+const hRGB=h=>{const n=parseInt(String(h||'#c08a62').slice(1),16);return [n>>16,n>>8&255,n&255];};
+const hMix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+const hMul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const hh=(a,b)=>hash(a*12.9898+b*78.233);
+const LX=-.342,LY=-.734,LZ=.587;// Licht von oben vorn
+const BAYER=[0,2,3,1];
+// Gliederkette eines gestreckten oder hängenden Fingers (Rückenansicht): Grundgelenk b, Richtung a, Längen L, Radius r; bend krümmt je Gelenk
+function hFinger(P,K,N,gr,b,a,L,r,bend,shrink,z){let x=b.x,y=b.y,an=a,rr=r;for(let j=0;j<L.length;j++){const l=L[j]*(1-shrink*j*.5),x2=x+Math.cos(an)*l,y2=y+Math.sin(an)*l,r2=rr*.86;
+  P.push({t:'c',ax:x,ay:y,bx:x2,by:y2,ra:rr,rb:r2,z:z+j*.1,gr,tone:j%2?.97:1});
+  if(j===L.length-1)N.push({x:x+(x2-x)*.62,y:y+(y2-y)*.62,w:l*.52,h:r2*1.25,an,gr});
+  x=x2;y=y2;rr=r2;an+=bend;}
+ K.push({x:b.x,y:b.y,r:r*1.12,gr});}
+// Formen einer Haltung in Einheiten von R (halbe Faushöhe), x zeigt in Schlagrichtung, y nach unten
+function handModel(pose,lvl){const P=[],N=[],K=[],T=[],V=[],sw=lvl>=3?1.16:1;let dorsal=false;const hairX=-.95;
+ const arm=(ra,rb)=>{P.push({t:'c',ax:-3.6,ay:0,bx:-.86,by:.02,ra:ra*1.06,rb,z:0,gr:'arm',tone:1});P.push({t:'c',ax:-1.1,ay:.01,bx:-.7,by:.02,ra:rb*1.02,rb:rb*1.3,z:.5,gr:'hand',tone:1});};
+ if(pose==='gerade'){arm(.66,.52);P.push({t:'b',x0:-1.0,y0:-.86,x1:.62,y1:.82,r:.34,z:1,gr:'hand',tone:1});
+  const Y=[-.62,-.2,.2,.58],RR=[.22,.23,.215,.185],XE=[.84,.88,.83,.74];
+  for(let k=0;k<4;k++){const y=Y[k],r=RR[k],gr='f'+k;P.push({t:'c',ax:.36,ay:y,bx:.6,by:y,ra:r,rb:r,z:2,gr,tone:1});P.push({t:'c',ax:.6,ay:y,bx:XE[k]-.04,by:y,ra:r,rb:r*.97,z:2.1,gr,tone:.96});
+   P.push({t:'c',ax:XE[k]-.1,ay:y-.03,bx:XE[k]-.1,by:y-.03,ra:r*.92*sw,rb:r*.92*sw,z:2.2,gr,tone:1.05});K.push({x:XE[k]-.1,y:y-.03,r:r*.95*sw,gr});}
+  P.push({t:'c',ax:-.6,ay:.64,bx:.2,by:.43,ra:.21,rb:.2,z:3,gr:'th',tone:.95});P.push({t:'c',ax:.2,ay:.43,bx:.68,by:.36,ra:.19,rb:.16,z:3.1,gr:'th',tone:.98});
+  N.push({x:.53,y:.31,w:.22,h:.15,an:-.12,gr:'th'});V.push([[-2.5,-.2],[-1.9,-.32],[-1.4,-.22],[-1.0,-.36]],[[-2.4,.3],[-1.7,.18],[-1.2,.3]]);}
+ else if(pose==='schwinger'||pose==='guard'){dorsal=true;arm(.6,.47);P.push({t:'b',x0:-1.0,y0:-.78,x1:.56,y1:.8,r:.3,z:1,gr:'hand',tone:1});
+  const Y=[-.57,-.19,.19,.56],RR=[.2,.22,.2,.17],XK=[.56,.6,.57,.5];
+  for(let k=0;k<4;k++){const y=Y[k],r=RR[k]*sw,gr='f'+k;P.push({t:'c',ax:XK[k],ay:y,bx:XK[k]+.2,by:y+.01,ra:r*.9,rb:r*.84,z:2,gr,tone:.84});
+   P.push({t:'c',ax:XK[k]-.02,ay:y,bx:XK[k]-.02,by:y,ra:r*1.08,rb:r*1.08,z:2.2,gr,tone:1.08});K.push({x:XK[k],y,r:r*1.02,gr});T.push([-.78,y*.34,XK[k]-.1,y]);}
+  P.push({t:'c',ax:-.6,ay:.7,bx:.05,by:.9,ra:.19,rb:.18,z:1.5,gr:'th',tone:.96});P.push({t:'c',ax:.05,ay:.9,bx:.42,by:.86,ra:.17,rb:.15,z:1.6,gr:'th',tone:1});
+  N.push({x:.33,y:.84,w:.18,h:.12,an:-.1,gr:'th'});V.push([[-2.5,-.1],[-1.8,-.24],[-1.2,-.1],[-.7,-.3],[-.2,-.42]],[[-1.1,.06],[-.6,.28],[-.1,.36]],[[-2.3,.32],[-1.6,.2]]);}
+ else{dorsal=true;const limp=pose==='limp';arm(.58,.45);P.push({t:'b',x0:-.95,y0:-.7,x1:.45,y1:.72,r:.28,z:1,gr:'hand',tone:1});
+  const YB=[-.54,-.18,.18,.52],A=[-.22,-.07,.07,.22],L=[[.5,.32,.26],[.56,.36,.28],[.52,.33,.26],[.4,.26,.22]],R0=[.17,.18,.17,.15];
+  for(let k=0;k<4;k++){hFinger(P,K,N,'f'+k,{x:.42,y:YB[k]},A[k]+(limp?.18:0),L[k].map((l,j)=>l*(limp?[.95,.62,.48][j]:1)),R0[k]*(k===1?sw:1),limp?.42:.05,limp?.3:0,2);T.push([-.75,YB[k]*.3,.36,YB[k]]);}
+  hFinger(P,[],N,'th',{x:-.35,y:.62},limp?1.25:.95,[.4,.3],.19,limp?.3:.12,0,1.5);
+  V.push([[-2.4,-.1],[-1.7,-.22],[-1.1,-.08],[-.6,-.26],[-.1,-.3]],[[-1.0,.1],[-.5,.3],[0,.32]],[[-2.2,.3],[-1.5,.2]]);}
+ return {P,N,K,T,V,dorsal,hairX};}
+const hSeg=(x,y,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-9,t=clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1),px=ax+dx*t-x,py=ay+dy*t-y;return {d:Math.hypot(px,py),t,px,py};};
+// Ein Bild malen als Auftrag in Zeitanteilen: job.run(ms) malt Zeilen, bis die Zeit um ist, und gibt true zurück, wenn fertig; job.S = {cv, ox, oy, px},
+// (ox|oy) ist der Punkt (0|0) der Form im Bild. paintHand malt sofort fertig.
+function handJob(pose,px,look,lvl){const M=handModel(pose,lvl),P=M.P.slice().sort((a,b)=>b.z-a.z);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const p of P){const r=p.t==='c'?Math.max(p.ra,p.rb):0;p.X0=p.t==='c'?Math.min(p.ax,p.bx)-r:p.x0;p.X1=p.t==='c'?Math.max(p.ax,p.bx)+r:p.x1;p.Y0=p.t==='c'?Math.min(p.ay,p.by)-r:p.y0;p.Y1=p.t==='c'?Math.max(p.ay,p.by)+r:p.y1;
+  if(p.t==='c'){p.dx=p.bx-p.ax;p.dy=p.by-p.ay;p.L2=p.dx*p.dx+p.dy*p.dy||1e-9;}else{p.cx=(p.x0+p.x1)/2;p.cy=(p.y0+p.y1)/2;p.hw=(p.x1-p.x0)/2;p.hh=(p.y1-p.y0)/2;}
+  x0=Math.min(x0,p.X0);x1=Math.max(x1,p.X1);y0=Math.min(y0,p.Y0);y1=Math.max(y1,p.Y1);}
+ const cw=Math.ceil((x1-x0)*px)+4,ch=Math.ceil((y1-y0)*px)+4,ox=-x0*px+2,oy=-y0*px+2;
+ const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const q=cv.getContext('2d'),im=q.createImageData(cw,ch),d=im.data;
+ const sk=hRGB(look.skin),tones=[hMix(hMul(sk,.5),[72,20,16],.28),hMix(hMul(sk,.68),[110,40,28],.2),hMul(sk,.85),sk,hMix(sk,[255,255,255],.16),hMix(sk,[255,250,240],.36)];
+ const OUT=[34,15,9],hairC=hMix(hRGB(look.hair),hMul(sk,.55),.25),nailC=hMix(sk,[246,222,212],.6),nailHi=hMix(sk,[255,246,240],.8),veinC=[78,92,128];
+ const n=cw*ch,ID=new Int16Array(n).fill(-1),Z=new Float32Array(n),seed=look.seed||1,dens=look.hairy||0;
+ // Adern und Sehnen als Strecken mit Rahmen
+ const VS=[];for(const pl of M.V)for(let j=0;j+1<pl.length;j++)VS.push(pl[j][0],pl[j][1],pl[j+1][0],pl[j+1][1]);const TS=[];for(const s of M.T)TS.push(...s);
+ const seg=(X,Y,A,i,w)=>{const ax=A[i],ay=A[i+1],dx=A[i+2]-ax,dy=A[i+3]-ay;if(X<Math.min(ax,ax+dx)-w||X>Math.max(ax,ax+dx)+w||Y<Math.min(ay,ay+dy)-w||Y>Math.max(ay,ay+dy)+w)return 9;
+  const L=dx*dx+dy*dy||1e-9;let t=((X-ax)*dx+(Y-ay)*dy)/L;t=t<0?0:t>1?1:t;const px2=ax+dx*t-X,py2=ay+dy*t-Y;segPy=py2;return Math.sqrt(px2*px2+py2*py2);};let segPy=0;
+ const NL=M.N.map(nl=>({...nl,ca:Math.cos(-nl.an),sa:Math.sin(-nl.an),R:Math.max(nl.w,nl.h)/2+.02}));
+ let v=0,phase=0;
+ const row=()=>{const Y=(v+.5-oy)/px;
+  for(let u=0;u<cw;u++){const X=(u+.5-ox)/px;let best=-1,nx=0,ny=0;
+   for(let i=0;i<P.length;i++){const p=P[i];if(X<p.X0||X>p.X1||Y<p.Y0||Y>p.Y1)continue;
+    if(p.t==='c'){let t=((X-p.ax)*p.dx+(Y-p.ay)*p.dy)/p.L2;t=t<0?0:t>1?1:t;const qx=p.ax+p.dx*t-X,qy=p.ay+p.dy*t-Y,r=p.ra+(p.rb-p.ra)*t,dd=qx*qx+qy*qy;if(dd>r*r)continue;best=i;nx=-qx/r;ny=-qy/r;break;}
+    else{const dx=X<p.x0+p.r?X-(p.x0+p.r):X>p.x1-p.r?X-(p.x1-p.r):0,dy=Y<p.y0+p.r?Y-(p.y0+p.r):Y>p.y1-p.r?Y-(p.y1-p.r):0;if(dx*dx+dy*dy>p.r*p.r)continue;best=i;nx=dx/p.r*.85+.22*(X-p.cx)/p.hw;ny=dy/p.r*.85+.22*(Y-p.cy)/p.hh;break;}}
+   if(best<0)continue;const k=v*cw+u,p=P[best],gr=p.gr;ID[k]=best;Z[k]=p.z;
+   const l2=nx*nx+ny*ny;if(l2>.94){const f=Math.sqrt(.94/l2);nx*=f;ny*=f;}const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+   let b=(.28+.72*Math.max(0,nx*LX+ny*LY+nz*LZ))*p.tone+(BAYER[(u&1)+((v&1)<<1)]-1.5)*.012;
+   // Sehnen auf dem Handrücken als Grat
+   if(gr==='hand')for(let j=0;j<TS.length;j+=4){if(seg(X,Y,TS,j,.05)<.05)b+=segPy>0?.1:-.05;}
+   let c=tones[b<.4?0:b<.53?1:b<.66?2:b<.8?3:b<.93?4:5];
+   // Adern als bläuliche Wülste mit Glanzkante
+   if(gr==='arm'||gr==='hand'&&M.dorsal){const wob=Math.sin(X*7+seed)*.03;for(let j=0;j<VS.length;j+=4){if(seg(X,Y-wob,VS,j,.045)<.045){c=hMix(c,segPy>0?tones[4]:veinC,segPy>0?.35:.22);break;}}}
+   // Armhaare: kurze schräge Strähnen, Dichte je Kämpfer, zum Handgelenk hin weniger
+   if(gr==='arm'&&X<M.hairX&&dens>0){const fade=clamp((M.hairX-X)/.6,0,1)*1,lim=dens*.09*fade,hs=(a,bb)=>hh(a+seed*.37,bb)<lim;if(hs(u,v)||hs(u-1,v+1)||dens>.55&&hs(u-2,v+2))c=hMix(hairC,c,b>.8?.35:.15);}
+   // Nägel: hell, mit Glanz oben und dunklem Rand
+   for(const nl of NL){if(nl.gr!==gr||Math.abs(X-nl.x)>nl.R||Math.abs(Y-nl.y)>nl.R)continue;const rx=(X-nl.x)*nl.ca-(Y-nl.y)*nl.sa,ry=(X-nl.x)*nl.sa+(Y-nl.y)*nl.ca,e=(rx/(nl.w/2))**4+(ry/(nl.h/2))**2;
+    if(e<=1){c=e>.62?hMix(tones[1],nailC,.3):ry<-nl.h*.12?nailHi:nailC;if(rx<-nl.w*.38&&e<.6)c=hMix(nailC,[255,255,255],.25);}}
+   // Folgen aus fistBlood: Blut auf den Knöcheln, aufgeplatzte Knöchel, Schwellung (bläulich-rot), Blutspuren an den Fingern
+   if(lvl>0&&gr[0]==='f')for(const kn of M.K){if(kn.gr!==gr)continue;const dk=Math.hypot(X-kn.x,Y-kn.y)/kn.r;
+    if(dk<=1.25){if(lvl>=3&&dk<1.1)c=hMix(c,[150,62,84],.32*(1.1-dk));const n2=hh(u*1.3+seed,v*.7);if(dk<1&&n2<.03+lvl*.06)c=n2<.08?[96,10,10]:[150,20,18];
+     if(lvl>=2&&Math.abs(X-kn.x)<kn.r*.4){const e2=Math.abs(Y-kn.y+kn.r*.15);if(e2<.018)c=[70,6,6];else if(e2<.04)c=hMix(c,[170,40,36],.6);}}
+    if(lvl>=2){const st=hh(Math.round((X-kn.x)*px/1.5)+seed,3.3);if(st<.18&&Y>kn.y&&Y<kn.y+kn.r*(1+st*2.5)&&Math.abs(X-kn.x)<kn.r*.9)c=hMix(c,[120,12,12],.75);}}
+   const i4=k*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
+  v++;};
+ // Umriss außen dunkel, zwischen Fingern dunkle Fuge, an den Gelenken eine Falte
+ const edges=()=>{for(let v2=0;v2<ch;v2++)for(let u=0;u<cw;u++){const k=v2*cw+u;if(ID[k]<0)continue;const g0=P[ID[k]].gr;let E=0;
+   for(let o=0;o<4;o++){const k2=k+(o===0?-1:o===1?1:o===2?-cw:cw);if(o===0&&u===0||o===1&&u===cw-1||k2<0||k2>=n||ID[k2]<0){E=3;break;}
+    if(ID[k2]!==ID[k]&&Z[k2]<Z[k]){if(P[ID[k2]].gr!==g0)E=Math.max(E,2);else if(g0!=='arm'&&g0!=='hand')E=Math.max(E,1);}}
+   if(E){const c=E===3?OUT:E===2?hMix(OUT,tones[0],.35):tones[1],i=k*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];}}
+  q.putImageData(im,0,0);};
+ const job={S:{cv,ox,oy,px},done:false,run(ms){const t0=performance.now();while(v<ch){row();if(ms!=null&&(v&3)===0&&performance.now()-t0>ms)return false;}if(!job.done){edges();job.done=true;}return true;}};
+ return job;}
+function paintHand(pose,px,look,lvl){const j=handJob(pose,px,look,lvl);j.run();return j.S;}
+function handLook(g,side){const A=g?.appearance||{},id=typeof g?.id==='number'?g.id:[...String(g?.name||side)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7),h0=hash(Math.abs(id)*1.37+.5);
+ return {skin:A.skin||'#c08a62',hair:A.hair||'#3a2a1a',hairy:clamp(.12+.7*h0+((A.beard??0)>0?.2:0),0,1),seed:(Math.abs(id)%997)+1};}
+const handLvl=fb=>fb<.1?0:fb<.35?1:fb<.65?2:3;
+
 class Scene{
  constructor(canvas){this.cv=canvas;this.buf=document.createElement('canvas');this.buf.width=W;this.buf.height=H;this.q=this.buf.getContext('2d');this.crowd=makeCrowd();this.parts=[];this.labels=[];this.bubbles=[];this.stains=[];this.shake=0;this.zoom=0;this.flash=0;this.big=null;this.f=null;this.seen=0;this.camX=0;this.t=0;this.names=['Blau','Rot'];this.bubbleT=1;}
  setFight(f,names){this.pools=[];this.skT=[0,0];this.fz=0;this.lastCut=-9;this.cut=null;this.pendingTooth=null;this.pendingNose=null;this.lastHitEv=null;this.intro={t:0,dur:4.6};this.bph=[0,2];this.breath=[0,0];this.sweat=[.05,.05];this.brun=[0,0];this.stress=[0,0];this.fistBlood=[0,0];this.cloth=[0,1].map(()=>({a:0,v:0,px:0,hit:false,str:false}));this.f=f;this.feet=null;this.trails=[[],[]];this.seen=0;this.parts=[];this.labels=[];this.bubbles=[];this.stains=[];this.big=null;this.camX=0;this.names=names||[f.b[0].g.name,f.b[1].g.name];}
@@ -360,9 +457,12 @@ class Scene{
   if(C.skull&&t>=IMP&&M.injuryShots){const IS=M.injuryShots;try{IS.paint(g,w,h,{kind:'skullfracture',part:'head',g:fixed,wid:'fist',noWeapon:true,cls:'none',helm:false,injury:'Schädelbruch'},IS.HIT-.03+(t-IMP)*.8);}catch(e2){}}
   // Faust: kommt von der Seite des Angreifers (beim Uppercut von unten), drückt ins Gesicht und zieht sich zurück
   const T=TEAM[C.attacker];const fx=(p)=>{const R=h*.46,start=C.kind==='uppercut'?{x:w*.5+sign*w*.05,y:h*1.25}:{x:sign>0?-w*.2:w*1.2,y:h*(C.kind==='schwinger'?.2:.5)},end=C.kind==='uppercut'?{x:w*.5,y:h*.66}:{x:w*(.5-sign*.07),y:h*(C.kind==='schwinger'?.5:.48)};return {x:lerp(start.x,end.x,p),y:lerp(start.y,end.y,p),R};};
+  if(HAND_ON&&!(C.skull&&t>=IMP))this.handVictim(g,C,w,h,t,IMP,sign);
   if(t<IMP+.16&&!(C.skull&&t>=IMP)){const p=t<IMP?ease(t/IMP):1-ease((t-IMP)/.16),q2=fx(p);g.save();g.translate(q2.x,q2.y);g.rotate(C.kind==='uppercut'?-.3*sign:sign*.25);
    // Spur
    if(t<IMP){g.globalAlpha=.35;g.fillStyle='#fff4d8';const len=w*.5*(1-p)+20;g.fillRect(sign>0?-len:0,-q2.R*.25,len,q2.R*.5);g.globalAlpha=1;}
+   if(HAND_ON){const R=q2.R,up=C.kind==='uppercut';if(up)g.rotate(-Math.PI/2);g.scale(up?1:sign,up?sign:1);this.handPut(g,C.attacker,C.kind==='gerade'?'gerade':'schwinger',R,h,1,1);
+    if(t>=IMP){g.fillStyle='rgba(150,16,16,.7)';for(let i=0;i<5;i++)g.fillRect(R*(.55+hash(i*2.3)*.3),(hash(i*5.1)-.5)*R*1.4,s*1.4,s*2.2);}}else{
    const sk=a.g.appearance?.skin||'#c08a62',R=q2.R,hi=mixc(sk,'#ffffff',.25),dk=shade(sk,.62),dd=shade(sk,.45),OL='rgba(30,14,8,.88)';
    // Unterarm und Handgelenk (nackt), verjüngt zur Faust
    let fg=g.createLinearGradient(0,-R*.6,0,R*.6);fg.addColorStop(0,mixc(sk,'#ffffff',.1));fg.addColorStop(1,dk);g.fillStyle=OL;g.beginPath();g.moveTo(-R*2.1,-R*.78);g.lineTo(-R*.8,-R*.56);g.lineTo(-R*.8,R*.56);g.lineTo(-R*2.1,R*.84);g.closePath();g.fill();
@@ -378,7 +478,7 @@ class Scene{
    // Daumen quer über die Finger
    g.fillStyle=shade(sk,.88);g.beginPath();g.roundRect(-R*.12,R*.2,R*.9,R*.36,R*.18);g.fill();g.strokeStyle=OL;g.lineWidth=Math.max(1,s*.7);g.stroke();g.fillStyle=mixc(sk,'#ffe8d0',.5);g.fillRect(R*.58,R*.26,R*.17,R*.2);
    if(t>=IMP){g.fillStyle='rgba(150,16,16,.7)';for(let i=0;i<5;i++)g.fillRect(R*(.2+hash(i*2.3)*.5),(hash(i*5.1)-.5)*R,s*1.4,s*2.2);}
-   g.restore();}
+   }g.restore();}
   if(C.tooth!=null&&t>.28&&t<1.0&&Math.random()<dtc*34)C.parts.push({x:.5+(Math.random()-.5)*.06,y:.58,vx:(Math.random()-.5)*.4,vy:-.3-Math.random()*.35,life:1,kind:'blood'});
   // Partikel
   for(let i=C.parts.length-1;i>=0;i--){const p=C.parts[i];p.life-=dtc;if(p.life<=0){C.parts.splice(i,1);continue;}p.vy+=dtc*.9;p.x+=p.vx*dtc;p.y+=p.vy*dtc;const X=p.x*w,Y=p.y*h;
@@ -459,6 +559,7 @@ class Scene{
   if(this.flash>0){q.fillStyle='rgba(255,255,255,'+(this.flash*2).toFixed(2)+')';q.fillRect(0,0,W,H);}
   // Vergrößern
   const c=cv.getContext('2d'),dw=cv.width,dh=cv.height;c.imageSmoothingEnabled=false;c.fillStyle='#0d0907';c.fillRect(0,0,dw,dh);const s=Math.min(dw/W,dh/H),ox=(dw-W*s)/2,oy=(dh-H*s)/2;c.drawImage(this.buf,ox,oy,W*s,H*s);
+  if(HAND_ON&&!this.cut)try{this.handWarm(Math.round(H*s));}catch(e){}
   this.drawCut(c,dt,s,ox,oy);this.hud(c,s,ox,oy,dt);}
  hud(c,s,ox,oy,dt){const f=this.f,X=x=>ox+x*s,Y=y=>oy+y*s,fs=Math.max(10,Math.round(s*5.2));
   c.textBaseline='middle';
@@ -488,5 +589,20 @@ class Scene{
   if(this.big){const g=this.big;g.life-=dt;if(g.life<=0)this.big=null;else{c.font=`900 ${Math.round(fs*3)}px Georgia,serif`;c.fillStyle='rgba(0,0,0,.6)';c.fillText(g.text,X(W/2)+3,Y(40)+3);c.fillStyle=g.col||"#ffe7a0";c.fillText(g.text,X(W/2),Y(40));if(g.sub){c.font=`700 ${Math.round(fs*1.4)}px Georgia,serif`;c.fillStyle='#f3e2b0';c.fillText(g.sub,X(W/2),Y(54));}}}
  }
 }
-window.BXA={Scene,toothCol,TEAM,W,H};
+// Hände der Nahaufnahme: Bild holen (gemerkt), hinlegen, in Leerlaufbildern vormalen
+{const SF=Scene.prototype.setFight;Scene.prototype.setFight=function(...a){this.hands=new Map();this.handQ=null;return SF.apply(this,a);};}
+Scene.prototype.handPx=h=>Math.max(10,Math.round(h*.46/Math.max(2,Math.round(h/150))));
+Scene.prototype.handJobFor=function(side,pose,h){const b=this.f?.b?.[side],px=this.handPx(h),lvl=handLvl(this.fistBlood?.[side]||0),key=side+'|'+pose+'|'+lvl+'|'+px;this.hands??=new Map();
+ let J=this.hands.get(key);if(!J){J=handJob(pose,px,handLook(b?.g,side),lvl);this.hands.set(key,J);}return J;};
+Scene.prototype.handSprite=function(side,pose,h){const J=this.handJobFor(side,pose,h);if(!J.done){const t0=performance.now();J.run();this.handMs=Math.max(this.handMs||0,performance.now()-t0);}return J.S;};
+Scene.prototype.handPut=function(g,side,pose,R,h,mx,my){const S=this.handSprite(side,pose,h),k=R/S.px;g.save();g.imageSmoothingEnabled=false;g.scale(k*mx,k*my);g.drawImage(S.cv,-Math.round(S.ox),-Math.round(S.oy));g.restore();};
+// je Bild höchstens 3 ms vormalen (Zeitanteile, zeilenweise) (alle Haltungen beider Kämpfer in der aktuellen Blutstufe)
+Scene.prototype.handWarm=function(h,ms=3){if(!this.f?.b)return;const t0=performance.now();for(let side=0;side<2;side++)for(const pose of HAND_POSES){const J=this.handJobFor(side,pose,h);if(J.done)continue;const left=ms-(performance.now()-t0);if(left<=.3||!J.run(left))return;}};
+// Hände des Getroffenen: Deckung vor dem Treffer (kommt zu spät), danach Abwehr mit offener Hand; bei Niederschlag fliegt die offene Hand hoch, dann sinkt die schlaffe Hand weg
+Scene.prototype.handVictim=function(g,C,w,h,t,IMP,sign){const v=C.victim,R=h*.46*.78,since=t-IMP,put=(pose,x,y,rot,my,RR)=>{g.save();g.translate(x,y);g.rotate(rot);this.handPut(g,v,pose,RR||R,h,1,my);g.restore();};
+ if(since<.5){const drop=since<0?0:ease(since/.5)*h*.6;for(const sx of [-1,1]){const late=sx===-sign?(t<IMP?ease(t/IMP):1)*h*.05:0;put('guard',w*.5+sx*(h*.4-late),h*1.08+drop-late*.6,-Math.PI/2+sx*.12,sx<0?-1:1);}}
+ if(C.down){if(since>.08&&since<1){const k=(since-.08)/.92,up=Math.sin(Math.min(1,k*1.6)*Math.PI*.5),fall=k>.6?ease((k-.6)/.4):0;put('open',w*(.5+sign*.3),h*(1.25-.42*up+.6*fall),-Math.PI/2+sign*(.4+.5*k),sign<0?-1:1);}
+  if(since>.75){const k=ease((since-.75)/.5);put('limp',w*(.5-sign*.33),h*(1.3-.36*k+.12*Math.max(0,since-1.5)),-Math.PI/2+sign*.75,sign<0?-1:1,R*.95);}}
+ else if(since>.3){const k=ease((since-.3)/.35);put('open',w*(.5-sign*.3),h*(1.32-.4*k),-Math.PI/2-sign*.28,sign<0?-1:1,R*.92);}};
+window.BXA={Scene,toothCol,TEAM,W,H,paintHand,HAND_ON};
 })();
