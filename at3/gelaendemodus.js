@@ -40,7 +40,8 @@ function sicht(z,k){var p=z.wg&&z.wg.ans?z.wg.stuecke.get(k):null;if(!p)return n
 function melden(g,nr,grund,mehr){var m=mehr||{};m.nr=nr;m.ok=grund?0:1;m.grund=grund||'';if(g.meld.length>=MAX_MELD)g.meld.shift();g.meld.push(m);return grund||null}
 
 // Ecke gesperrt? Sie gehört zu den Feldern X−1..X, Y−1..Y. Gebautes (Feld oder Weg) oder eine Weltstraße auf einem davon sperrt. Fehlt ein Stück: gesperrt.
-function gesperrt(z,X,Y){var B=BAU();for(var k=0;k<4;k++){var x=um(X-(k&1)),y=Y-(k>>1);if(y<0)continue;
+function BRU(){return root.AT3BRU||(typeof module!=='undefined'&&module.exports?require('./bruecke.js'):null)}   // N11b2: Pfeiler sperren ihre Ecken
+function gesperrt(z,X,Y){if(z.bru&&BRU()&&BRU().eckeGesperrt(z,X,Y))return true;var B=BAU();for(var k=0;k<4;k++){var x=um(X-(k&1)),y=Y-(k>>1);if(y<0)continue;
  if(z.bau&&B&&(B.feld(z,x,y)||B.weg(z,x,y)))return true;var s=sicht(z,sk(x,y));if(!s||s.W[qi(x,y)])return true}return false}
 
 // Plan: ändert nichts. Gibt {fehler} oder {L:[X,Y,neueStufe,alteStufe,…], kosten} zurück.
