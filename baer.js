@@ -261,7 +261,7 @@ function overPose(C,O){const R={};for(const k of KEYS)R[k]=C[k]+(O[k]||0);return
 // ---------------------------------------------------------------- Skelett
 function rig(a,t,SH){const O=a.over,C=O?overPose(curPose(a,t,SH),O):curPose(a,t,SH),lf=SH.leg,L=SH.L,D=a.bear,ph=(D.seed%97)*.13;
  const breathe=Math.sin(t*1.45+ph),still=1-cl(Math.abs(C.p-.02)*.4,0,.5),F=faceOf(a,t,ph);
- if(O){if(O.mouth)F.mouth=Math.max(F.mouth,O.mouth);if(O.lip)F.lip=Math.max(F.lip,O.lip);if(O.ear)F.ear+=O.ear;}
+ if(O){if(O.blink>.5)F.blink=1;if(O.mouth)F.mouth=Math.max(F.mouth,O.mouth);if(O.lip)F.lip=Math.max(F.lip,O.lip);if(O.ear)F.ear+=O.ear;}
  // Gang: Füße im Takt, Rumpf wippt, nickt und (im Galopp) rollt und krümmt sich
  const gs=a.gs||0,gl=Math.max(gs,a.tl||0);let dhy=0,dp=0,dbend=0,dne=0,dhe=0,hsx=0,fsx=0,F4=null;
  if(gl>.002){const c=a.cyc||0,up=a.gk==='up',m=up?0:smooth(a.mix||0),w=gs*(1-m),r=gs*m,sp=a.spr||0,W=GAITS.walk,R=sprintGait(sp),U=GAITS.up;

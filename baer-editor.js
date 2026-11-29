@@ -116,11 +116,25 @@ $('bwPause').onclick=()=>{ED.pause=!ED.pause;$('bwPause').classList.toggle('on',
 $('bwBildVor').onclick=()=>{if(!ED.pause)$('bwPause').onclick();vor(1/60);};
 $('bwTempo').oninput=()=>{ED.actor.pace=+$('bwTempo').value;$('bwTempoText').textContent=$('bwTempo').value;};
 function vor(dt){ED.T+=dt;ED.dtLast=dt;B.step(ED.actor,dt,ED.T);}
+// ---------------------------------------------------------------- Reiter Käfig (B7, dist/baer-zwinger.js)
+const KG={ziel:0,rate:1,pause:false,ms:0,n:0};ED.kg=KG;
+function kgNeu(){const Z=B.zwinger,L=[0,1].map(i=>{const v=$('kgSorte'+i).value;return v?B.create(v,(Math.random()*4294967296)>>>0):null;});Z.setBears(L);}
+for(const i of [0,1]){const S=$('kgSorte'+i);S.append(el('option',{value:''},'leer'));B.BREEDS.filter(x=>x.built).forEach(x=>S.append(el('option',{value:x.id},x.name)));S.value='brown';S.onchange=kgNeu;
+ $('kgZiel'+i).onclick=()=>{KG.ziel=i;$('kgZiel0').classList.toggle('on',i===0);$('kgZiel1').classList.toggle('on',i===1);};}
+$('kgWuerfeln').onclick=kgNeu;$('kgAuto').onchange=()=>{B.zwinger.auto=$('kgAuto').checked;};
+for(const [k,o] of Object.entries(B.zwinger.ACTS)){const b=el('button',{},o.de);b.dataset.k=k;b.onclick=()=>B.zwinger.trigger(KG.ziel,k);$('kgVerhalten').append(b);}
+for(const [r,name] of [[1,'1×'],[.5,'½'],[.25,'¼']]){const b=el('button',{className:r===1?'on':''},name);b.onclick=()=>{KG.rate=r;document.querySelectorAll('#kgZeit button').forEach(x=>x.classList.toggle('on',x===b));};$('kgZeit').append(b);}
+$('kgPause').onclick=()=>{KG.pause=!KG.pause;$('kgPause').classList.toggle('on',KG.pause);$('kgPause').textContent=KG.pause?'Weiter':'Pause';};
+$('kgBildVor').onclick=()=>{if(!KG.pause)$('kgPause').onclick();B.zwinger.step(1/60);};
+function kaefig(real){const Z=B.zwinger;if(!Z.cages.length)kgNeu();if(!KG.pause)Z.step(real*KG.rate);const t0=performance.now();Z.draw($('kgBild'));const ms=performance.now()-t0;KG.ms=KG.n?KG.ms*.95+ms*.05:ms;KG.n++;
+ const info=Z.cages.map((c,i)=>c?('Käfig '+(i+1)+': '+(Z.ACTS[c.act]?.de||'steht')+(c.cur?(c.cur.main?' (Hauptteil)':c.cur.walk!=null?' (geht hin)':c.cur.pose?' (Haltung)':c.cur.roll!=null?' (rollt)':c.cur.face!=null?' (wendet)':' (Vorbereitung)'):'')+(c.pending?' → '+Z.ACTS[c.pending].de:'')):'Käfig '+(i+1)+': leer');
+ $('kgText').textContent=info.join(' · ')+' · Zeichnen '+KG.ms.toFixed(2)+' ms je Bild'+(Z.aus?' · Notausschalter ?baerKaefig=0 aktiv':'')+(KG.pause?' · PAUSE':'');}
 // Ein Takt für alle Reiter: Uhr weiterdrehen, Bär rechnen, den sichtbaren Reiter zeichnen
 let last=performance.now();
 function bild(){const n=performance.now(),real=Math.min(.05,(n-last)/1000);last=n;const bw=ED.tab==='bewegung';
  if(bw&&ED.pause)ED.dtLast=0;else vor(real*(bw?ED.rate:1));
  if(bw)bewegung();else if(ED.tab==='koerper')buehne();
+ if(ED.tab==='kaefig')kaefig(real);
  requestAnimationFrame(bild);}
 ED.vor=vor;
 
