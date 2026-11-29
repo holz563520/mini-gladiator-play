@@ -915,8 +915,10 @@ const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.baer)re
 /* B5a: Nahaufnahme läuft, die Kampfzeit steht (K.fixed direkt rechnet weiter: Tests, Serien) */return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
-K.series=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,torn:0,crushed:0,flayed:0,grapples:0,flung:0,dragged:0,dodges:0,recoils:0,backs:0,retorts:0,deadBears:0,fled:0,ms:0,napes:0,tossed:0,floors:0,lionDead:0,wrestles:0},t0=performance.now();
+// B6c: eine wartende Nahaufnahme (z. B. die Vorstellung im sichtbaren Kampf) hält die gerechnete Serie nicht an
+K.series=function(make,n=20,maxSeconds=K.TMAX+5){const TS=window.TIER_SHOTS,act=TS?.active;if(TS)TS.active=false;try{return series(make,n,maxSeconds);}finally{if(TS)TS.active=act||TS.active;}};
+function series(make,n,maxSeconds){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,torn:0,crushed:0,flayed:0,grapples:0,flung:0,dragged:0,dodges:0,recoils:0,backs:0,retorts:0,deadBears:0,fled:0,ms:0,napes:0,tossed:0,floors:0,lionDead:0,wrestles:0},t0=performance.now();
  for(let i=0;i<n;i++){const b=K.build(make());b.time=b.startTime=0;S.battle=b;M.stains.length=0;let k=0;while(!b.ende&&k++<maxSeconds*60)fixed(1/60);
   const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;for(const a of b.actors){if(a.lion&&!a.bear&&a.g.dead)R.lionDead++;if(a.bear){R.floors+=a.floors||0;R.wrestles+=a.wrestles||0;R.torn+=a.torn||0;R.napes+=a.napes||0;R.tossed+=a.tossed||0;R.crushed+=a.crushed||0;R.flayed+=a.flayed||0;R.grapples+=a.grapples||0;R.flung+=a.flung||0;R.dragged+=a.dragged||0;R.dodges+=a.dodges||0;R.recoils+=a.recoils||0;R.backs+=a.backs||0;R.retorts+=a.retorts||0;if(a.g.dead)R.deadBears++;if(a.fled)R.fled++;}}}
- R.time/=n;R.ms=performance.now()-t0;S.battle=old;return R;};
+ R.time/=n;R.ms=performance.now()-t0;S.battle=old;return R;}
 })();

@@ -41,7 +41,9 @@ const spec=()=>fangSpec||(tab==='kampf'?{blue:seite('A',0),red:seite('B',1),titl
 let run=null;
 function build(){TS?.skip();K.force=null;K.forceLimb=null;S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.fx?.forEach?.(p=>p.active=false);/* kein Blut aus dem vorigen Kampf */M.stains.length=0;if(M.limbs)M.limbs.length=0;
  const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');
- if(tab!=='kampf'){const pu=b.actors.find(a=>!a.bear&&!a.dog);if(pu)pu.puppe=!(tab==='attacken'&&$('wehrt').checked);for(const a of b.actors)if(a.bear)a.threatDone=true;}$('pause').textContent='⏸ Pause';logLen=-1;for(const a of b.actors)if(a.bear)TS?.prewarm?.(a);}// Bärenkopf der Nahaufnahme vormalen
+ if(tab!=='kampf'){const pu=b.actors.find(a=>!a.bear&&!a.dog);if(pu)pu.puppe=!(tab==='attacken'&&$('wehrt').checked);for(const a of b.actors)if(a.bear)a.threatDone=true;}$('pause').textContent='⏸ Pause';logLen=-1;for(const a of b.actors)if(a.bear)TS?.prewarm?.(a);
+ intro(b);}// B6c: Vorstellung jedes Bären zu Kampfbeginn (Kampfzeit steht, solange sie läuft)
+function intro(b,all=false){if(!TS||TS.introOff||!K.OPT.nah||(!all&&(tab!=='kampf'||!$('vorstellung')?.checked)))return;for(const a of b.actors)if(a.bear)TS.play({kind:'intro',bear:a});}// Bärenkopf der Nahaufnahme vormalen
 $('go').onclick=build;
 function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('primary',k.dataset.tab===t);for(const e of document.querySelectorAll('[data-tabs]'))e.hidden=!e.dataset.tabs.split(' ').includes(t);
  K.OPT.ueben=t==='kampf'?0:1;K.OPT.zeigen=t==='attacken'&&$('zeigen').checked?1:0;K.force=null;build();}
@@ -92,6 +94,8 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<min||seen.has(key)))return false;nahForce=false;seen.add(key);
    TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='pin'?'Niederdrücken: ':o.held?'Biss (gepackt): ':'Biss: ')+(BSTELLE_DE[limb]||limb)+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
   TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb)+(o.toss?', Glied schleudern':'');return true;};
+ // B6c: Knopf Vorstellung. Im Kampf: der Kampf beginnt neu und jeder Bär stellt sich vor; sonst nur die Nahaufnahme des ersten Bären
+ $('nahIntro').onclick=()=>{if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;build();intro(S.battle,true);nahInfo='Vorstellung zu Kampfbeginn';}else{build();const a=ersterBaer();if(a)TS.play({kind:'intro',bear:a,preview:true});nahInfo='Vorstellung (nur Nahaufnahme)';}};
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>TS.skip();
  $('nahSchleudern').checked=!!K.OPT.schleudern;$('nahSchleudern').addEventListener('change',()=>{K.OPT.schleudern=$('nahSchleudern').checked?1:0;});$('nahGenick').checked=!!K.OPT.genick;$('nahGenick').addEventListener('change',()=>{K.OPT.genick=$('nahGenick').checked?1:0;});// B5c3
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});

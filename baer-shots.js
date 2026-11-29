@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) und „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle.
+// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle, Vorstellung beim Einzug in die Arena (B6c).
 // =====================================================================================================
 // · Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Art kind:'hurt' an (make, step, stepEntry, paint werden nur für diese Art umgeleitet);
 //   tier-shots.js selbst bleibt unverändert. Bild 160 × 104 wie dort, ganzzahlig vergrößert, Einblendung im Stil des Spiels, Texte Englisch.
@@ -19,6 +19,7 @@
 //   Solange sie läuft, steht die Kampfzeit (TIER_SHOTS.active, wie bei B5). Nur Darstellung, ändert keinen Kampfwert.
 // Notausschalter: ?baerWunde=0 (TIER_SHOTS.hurtOff).
 // B6b (29.11.2026): Tier gegen Bär (kind:'fang'), Abschnitt „B6b“ unten; Notausschalter ?baerTierNah=0 (TIER_SHOTS.fangOff).
+// B6c (29.11.2026): Vorstellung, wenn der Bär in die Arena kommt (kind:'intro'), Abschnitt „B6c“ unten; Notausschalter ?baerVorstellung=0 (TIER_SHOTS.introOff).
 // =====================================================================================================
 (()=>{
 const M=window.MG,T=window.TIER_SHOTS,B=window.BAER;if(!M||!T||!B)return;
@@ -209,6 +210,7 @@ function finish(g,w,h,e,k){if(e.flash>0){g.fillStyle=`rgba(255,246,220,${e.flash
  g.fillStyle='#2a2119';g.fillRect(px,py,pw,ph);if(e.portrait?.width){g.imageSmoothingEnabled=false;g.drawImage(e.portrait,0,0,e.portrait.width,e.portrait.height,px-Math.round(pw*.1),py+Math.round((ph-pw*1.2)/2),Math.round(pw*1.2),Math.round(pw*1.2));}
  g.textAlign='left';g.textBaseline='top';g.font=`bold ${Math.round(25*u)}px 'Courier Prime',monospace`;const name=String(e.beast.name).toUpperCase();g.fillStyle='#17201c';g.fillText(name,px+pw+12*u+2,py+2);g.fillStyle='#efe0b3';g.fillText(name,px+pw+12*u,py);
  {let zz=Math.round(15*u);do{g.font=`${zz}px 'Courier Prime',monospace`;}while(g.measureText(e.line1).width>w-pw-34*u&&--zz>8);g.fillStyle='#17201c';g.fillText(e.line1,px+pw+12*u+1,py+31*u+1);g.fillStyle='#e0b565';g.fillText(e.line1,px+pw+12*u,py+31*u);}
+ if(e.line2){let zz=Math.round(13*u);do{g.font=`${zz}px 'Courier Prime',monospace`;}while(g.measureText(e.line2).width>w-pw-34*u&&--zz>8);g.fillStyle='#17201c';g.fillText(e.line2,px+pw+12*u+1,py+52*u+1);g.fillStyle='#c5bba8';g.fillText(e.line2,px+pw+12*u,py+52*u);}// B6c: Werte bei der Vorstellung
  if(k>=0){const al=cl(k/.18),bh=Math.round(66*u),by=h-bh;g.globalAlpha=al*.86;g.fillStyle='#0d0a08';g.fillRect(0,by,w,bh);g.globalAlpha=al;g.fillStyle='#a3231d';g.fillRect(0,by,w,Math.max(2,Math.round(3*u)));g.textAlign='center';
   const fit=(txt,p2,bold)=>{let zz=Math.round(p2*u);do{g.font=`${bold?'bold ':''}${zz}px 'Courier Prime',monospace`;}while(g.measureText(txt).width>w-40*u&&--zz>8);};
   const big=e.title.toUpperCase();fit(big,32,true);g.fillStyle='#17201c';g.fillText(big,w/2+2,by+8*u+2);g.fillStyle='#f29b83';g.fillText(big,w/2,by+8*u);
@@ -377,8 +379,94 @@ function paintFang(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,S=
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  finish(ctx,W,H,e,S.a);}
 
-// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt' und kind:'fang')
-const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang]};
+// =====================================================================================================
+// B6c VORSTELLUNG (29.11.2026): kind:'intro', wenn der Bär in die Arena kommt (Kampfbeginn im Kampf-Editor, Knopf im Reiter Nahaufnahmen)
+// · TIER_SHOTS.play({kind:'intro', bear:bär}) (bear = der Kämpfer aus BAER.K, wie victim bei 'hurt'). Solange sie läuft, steht die Kampfzeit.
+// · Echtes Tier als Maßstab: ein Bär, der aus dem dunklen Gang ins Licht tritt, hält zuerst den Kopf tief und pendelt ihn, wittert und schnaubt;
+//   dann richtet er sich schwer auf (schwere Bären langsamer, der Rumpf federt nach), schaut auf den Gegner herab, brüllt mit weit offenem Maul,
+//   die Vorderpranken schlagen kurz in die Luft; zum Schluss der böse Blick: Ohren angelegt, Lefzen hoch, Zähne zu sehen, Augen glänzen im Fackellicht.
+// · Bild: der echte Bär aus dem Bären-Zeichner (BAER.draw mit Nahkopf BAER_NAH, Fell, vorhandene Wunden, Fellsträhnen wie B6a), Haltungswechsel über
+//   BAER.setMode (Stand → aufgerichtet, kein Sprung), Maßstab so, dass der aufgerichtete Kopf oben im Bild steht; jede Sorte (A–I, auch die Malaienbären
+//   aus B9) bekommt ihren eigenen Maßstab, ihr Fell und ihren Satz. Hintergrund (Gang, Steine, Sand) einmal je Aufnahme vorgezeichnet.
+// · Laute über BAER.playSound (B8): Schnauben, dann Brüllen; ohne baer-sound.js still.
+// Notausschalter: ?baerVorstellung=0 (TIER_SHOTS.introOff). Nur Darstellung, ändert keinen Kampfwert.
+T.introOff=false;try{if(new URLSearchParams(location.search).get('baerVorstellung')==='0')T.introOff=true;}catch{}
+const INTRO_LEN=4.6,INTRO_TITLE=['Enter the bear','The gate opens','Something big is coming out','Here comes the main course','Mind the claws'];
+const BAU_QUIP={A:'Smallest bear in the world. The claws did not get the memo.',B:'Eats termites by the thousand. Will make an exception.',C:'Wears spectacles. Sees you perfectly well.',
+ D:'Bamboo for breakfast. Something else for lunch.',E:'Stands up to look you in the eye. Polite, for a bear.',F:'The small one, they said. Small is a matter of opinion.',
+ G:'A quarter ton of bad mood, walking upright.',H:'It has never once seen a man as anything but food.',I:'Extinct, says the scholar. Nobody told the bear.'};
+const introQuip=D=>D.weight>=450&&BAU_QUIP.G&&B.breed(D.breed)?.bauart==='G'?'Half a ton of bad mood. Somebody fed it yesterday. Not enough.':BAU_QUIP[B.breed(D.breed)?.bauart]||BAU_QUIP.G;
+const baseMake3=T.make;
+T.make=function(o){if(o.kind!=='intro')return baseMake3.apply(this,arguments);
+ const b=o.bear||o.victim,D0=b.bear,{N,NL,D}=bearLook(b),A=B.actor(D,'stand');A.SH=b.fig?.SH||B.shapeOf(D0);A.facing=1;A.wounds=(b.wounds||[]).map(w=>({...w}));
+ // schwere Bären richten sich langsamer auf, aber höchstens so lang, dass Brüllen und Blick noch Platz haben
+ const heavy=cl(D0.weight/400,.3,2);A.rate=Math.max(1,(1.5+.45*heavy)/1.35);
+ // Maßstab (Bildpunkte je Einheit): aufgerichtet steht die Kopfmitte rund 70 Bildpunkte über dem Sand
+ const up=B.actor(D,'rear');up.SH=A.SH;const Ru=B.rig(up,0),Rs=B.rig(A,0),big=cl(((D0.upright||200)/230)**.45,.62,1.1),su=46*big/Math.max(6,-Ru.hcy),sz=A.P.sz;// kleine Sorten bleiben kleiner als das Tor
+ const st=D0.stats||{},S=B.STATS.filter(([k])=>['kraft','pranke','biss','wild','mut'].includes(k)).map(([k,,en])=>en+' '+(st[k]??'?')).join(' · ');
+ const seed=Math.abs((D0.seed||Math.random()*1e5)|0),e={kind:'intro',g:b.g,team:b.team,beast:{name:b.g?.name||D0.name||'The bear'},bear:b,A,NL,N,col:D.appearance.colors,face:1,
+  t:0,len:INTRO_LEN,su,k:su/sz,sz,bx:Math.round(90-(Rs.hcx+Ru.hcx)*.5*su*.55),by:86,seed,ev:{},parts:[],stains:[],shake:0,flash:0,preview:!!o.preview,onEnd:o.onEnd||null,
+  title:INTRO_TITLE[seed%INTRO_TITLE.length],line1:`${D0.breedName||B.breed(D0.breed)?.name||'Bear'} · ${D0.sex||''} · ${D0.upright||'?'} cm upright · ${D0.weight||'?'} kg`,line2:S,line3:introQuip(D0)};
+ try{e.portrait=portrait(b,A,N,NL);}catch{e.portrait=null;}
+ return e;};
+const isnd=(e,k)=>{try{B.playSound?.(k,e.bear.bear,true);}catch{}};
+function dust(e,x,y,n,up=1){for(let i=0;i<n;i++)e.parts.push({x:x+rnd(-6,6),y:y-rnd(0,2),vx:rnd(-.5,.5)*18,vy:-rnd(.2,1)*10*up,life:rnd(.6,1.4),s:Math.random()<.3?2:1,c:Math.random()<.5?'#7d6646':'#5a4630'});}
+function introStep(e,dt){e.t+=dt;const t=e.t;
+ if(once(e,'huff',.5))isnd(e,'huff');if(once(e,'huff2',.95)){dust(e,e.bx+18,e.by,4,.4);}
+ if(once(e,'up',1.15)){B.setMode(e.A,'rear',1.15);dust(e,e.bx-4,e.by,6);}// die Hinterpranken drücken ab, Sand stiebt
+ if(once(e,'roar',e.roarAt??=1.15+(1.5+.45*cl(e.bear.bear.weight/400,.3,2))/e.A.rate+.1)){isnd(e,'roar');e.shake=1.3;}
+ e.shake*=Math.exp(-dt*4.5);
+ for(const q of e.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=14*dt;q.vx*=Math.exp(-dt*2);q.life-=dt;}e.parts=e.parts.filter(q=>q.life>0&&q.y<FH);
+ return t<e.len;}
+// Hintergrund: Gang aus Stein (dunkel), Sand, einmal je Aufnahme
+function introBg(e){if(e.bg)return e.bg;const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ g.fillStyle='#120d0a';g.fillRect(0,0,FW,FH);
+ for(let y=0;y<e.by;y+=7){const off=(y/7&1)*9;for(let x=-off;x<FW;x+=18){const n=hsh(x*.37+y*1.91+e.seed%17);R(g,x+1,y+1,16,5,mixC('#2b211a','#3a2d22',n));R(g,x+1,y+5,16,1,'#1a130e');}}
+ // Torbogen: schwarzer Gang hinter dem Bären
+ g.fillStyle='#050302';g.beginPath();g.moveTo(14,e.by);g.lineTo(14,30);for(let i=0;i<=12;i++){const a=Math.PI+i/12*Math.PI;g.lineTo(Math.round(62+Math.cos(a)*48),Math.round(30+Math.sin(a)*24));}g.lineTo(110,e.by);g.closePath();g.fill();
+ for(let i=0;i<=12;i++){const a=Math.PI+i/12*Math.PI,x=Math.round(62+Math.cos(a)*52),y=Math.round(30+Math.sin(a)*27);R(g,x-2,y-2,5,4,i&1?'#4a3a2c':'#3d3024');}
+ for(let y=30;y<e.by;y+=5){R(g,10,y,4,4,'#3d3024');R(g,110,y,4,4,'#4a3a2c');}
+ // Gitter des hochgezogenen Tors, nur die Spitzen ragen oben in den Bogen
+ for(let x=22;x<104;x+=8)R(g,x,6+Math.round(Math.abs(x-62)*.18),2,6,'#1e1713');
+ // Fackel rechts an der Wand
+ R(g,142,34,3,12,'#3b2a1b');R(g,140,32,7,3,'#5a4632');
+ for(let y=e.by;y<FH;y++){const q=(y-e.by)/Math.max(1,FH-e.by);g.fillStyle=mixC('#4a3824','#7a6040',cl(q*1.3));g.fillRect(0,y,FW,1);}
+ for(let i=0;i<40;i++)R(g,hsh(i*3.3)*FW|0,e.by+(hsh(i*5.9)*(FH-e.by))|0,1,1,i&1?'#8a7050':'#3a2a1a');
+ return e.bg=c;}
+function introFace(e){const t=e.t,ra=e.roarAt??99,roar=ease((t-ra+.15)/.25)*(1-ease((t-ra-.95)/.35)),glare=ease((t-ra-.85)/.45),sniff=1-ease((t-1)/.3);
+ const mouth=Math.max(.06+.06*Math.sin(t*3.1)*sniff,roar*(.86+.14*Math.sin(t*23)),glare*.22),lip=cl(.35+.65*Math.max(roar,glare)+.25*ease((t-.6)/.5));
+ const he=sniff*(-.14+.06*Math.sin(t*2.6))+roar*.14-glare*.08,ear=-cl(.35+Math.max(roar,glare)+.2*ease((t-.6)/.5));
+ return {he,ne:sniff*-.05,mouth,lip,ear,nx:3*Math.sin(t*5.5)*roar,ny:-1.5*roar,roar,glare};}
+// Kamera: erst die ganze Gestalt im Tor, zum Brüllen fährt sie an den Kopf heran (der Bär wird dafür größer neu gezeichnet, nicht das Bild vergrößert)
+function introCam(e,hx,hy){const ra=e.roarAt??9,z=1+1.15*ease((e.t-ra+.4)/.6),w=(z-1)/1.15;return {z,ox:w*(84-hx*z),oy:w*(50-hy*z)};}
+function paintIntro(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t=e.t,F=introFace(e);gOver=cvs(gOver,FW,FH);gBear=cvs(gBear,FW,FH);
+ const A=e.A;A.over={he:F.he,ne:F.ne,mouth:F.mouth,lip:F.lip,ear:F.ear,nx:F.nx,ny:F.ny};A.mouthBlood=0;
+ const R0=B.rig(A,t),C=introCam(e,e.bx+e.face*R0.hcx*e.su,e.by+R0.hcy*e.su),z=C.z,X=x=>x*z+C.ox,Y=y=>y*z+C.oy;
+ const o=gOver.getContext('2d',SOFT);o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;o.fillStyle='#120d0a';o.fillRect(0,0,FW,FH);
+ o.drawImage(introBg(e),Math.round(C.ox),Math.round(C.oy),Math.round(FW*z),Math.round(FH*z));
+ // Bär (eigene Ebene): aus dem Dunkel ins Fackellicht
+ const q=gBear.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;const bx=Math.round(X(e.bx)),by=Math.round(Y(e.by)),k=e.k*z,su=e.su*z;let Rg=null;
+ const headArt=e.NL?(c,pc,f)=>e.N.drawHead(c,e.NL,pc,f,0):null;q.save();try{Rg=B.draw(q,A,bx,by,k,e.face,{time:t,noShadow:true,px:1/k,headArt});}finally{q.restore();}
+ q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),bx-FW,by-FH*2);const dark=.78*(1-ease((t-.15)/1.3));if(dark>0){q.fillStyle=`rgba(5,3,2,${dark})`;q.fillRect(0,0,FW,FH);}
+ // Fackellicht von rechts auf Schnauze, Brust und Pranken
+ const fl=.75+.25*Math.sin(t*13)+.12*Math.sin(t*31),tx=X(143),ty=Y(30);const G=q.createRadialGradient(tx,ty,4,tx-30,ty+16,110*z);G.addColorStop(0,`rgba(255,150,60,${.32*fl})`);G.addColorStop(1,'rgba(255,120,40,0)');q.fillStyle=G;q.fillRect(0,0,FW,FH);
+ q.globalCompositeOperation='source-over';
+ o.fillStyle='rgba(0,0,0,.35)';o.fillRect(Math.round(bx-3*su),by-1,Math.round(6*su),Math.max(2,Math.round(2*z)));o.drawImage(gBear,0,0);
+ // Augen glänzen im Fackellicht (böser Blick)
+ if(Rg&&t>.8){const hs=A.SH.headS||1,ex=Math.round(bx+e.face*(Rg.hcx+2.6*hs)*su),ey=Math.round(by+(Rg.hcy-1.9*hs)*su),gl=cl(.35+.65*Math.max(F.glare,F.roar*.5))*(1-dark),d=Math.max(1,Math.round(z));
+  if(gl>.05){o.fillStyle=`rgba(255,120,40,${.22*gl})`;o.fillRect(ex-2*d,ey-2*d,4*d,4*d);o.fillStyle=`rgba(255,214,120,${.85*gl})`;o.fillRect(ex,ey,d,d);}}
+ // Flamme der Fackel, Staub
+ R(o,tx-1,ty-1-fl*2*z,3*z,4*z,'#ffb347');R(o,tx,ty-3*z-fl*3*z,z,3*z,'#fff0b0');
+ for(const p of e.parts)R(o,X(p.x),Y(p.y),p.s*z,p.s*z,p.c);
+ const fade=1-ease(t/.5);if(fade>0){o.fillStyle=`rgba(0,0,0,${fade})`;o.fillRect(0,0,FW,FH);}
+ if(F.roar>.6){o.fillStyle='rgba(255,230,200,.06)';o.fillRect(0,0,FW,FH);}
+ // auf die Zeichenfläche: ganzzahlig vergrößert, Erschütterung beim Brüllen
+ const s=Math.max(W/FW,H/FH),x0=Math.round(W/2-FW*s/2),y0=Math.round(H/2-FH*s/2),shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
+ finish(ctx,W,H,e,t-1.3);}
+T.INTRO_LEN=INTRO_LEN;
+// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang' und 'intro')
+const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro]};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const F=OWN[e?.kind];return F?F[0](e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,F=OWN[e?.kind];if(!F)return baseStep.apply(this,arguments);
  if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

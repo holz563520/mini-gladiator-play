@@ -119,6 +119,8 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
  <button class="btn primary" type="button" data-fang="clinch">Ringen: Biss<br><small>Teeth in the neck</small></button>
  <button class="btn primary" type="button" data-fang="nape">Nackenbiss (Bär)<br><small>Nape bite</small></button>
  <span class="sub">Tier gegen Bär: im Kampf, wenn Seite B Hund, Löwe oder Bär ist, sonst nur die Nahaufnahme</span></div>
+<div class="bbar"><button class="btn primary" type="button" id="nahIntro">Vorstellung<br><small>Enter the bear</small></button>
+ <span class="sub">B6c: der Bär kommt in die Arena (im Kampf zu Kampfbeginn, sonst nur die Nahaufnahme)</span></div>
 <div class="bbar">
  <label class="frei"><input type="checkbox" id="nahKampf" checked> im Kampf (Bär führt den Angriff in der Arena aus)</label>
  <button class="btn" type="button" id="nahStop">Nahaufnahme abbrechen</button></div>
@@ -145,6 +147,7 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
  <label class="frei" title="B4b: Bär gegen Bär ringen aufgerichtet (Brust an Brust, Pranken auf den Schultern, Bisse in Hals und Kopf), der Verlierer geht zu Boden, der Sieger beißt ihm ins Genick. Aus = wie vor B4b (auch über die Adresse ?baerBaer=0)"><input type="checkbox" id="baerBaer" checked> Bär gegen Bär ringen</label>
  <label title="B4a: Der Sprung des Löwen wirft einen Bären um, der leichter ist als dieses Vielfache des Löwengewichts (Löwe aus 1.0: rund 200 kg). 0 = nie, dann nur ein Schritt zurück">Löwe wirft um bis zum: <span id="umwerfenText"></span><input type="range" id="umwerfen" min="0" max="3" step="0.1" value="1.5"></label>
  <label class="frei" title="B5a: Bei Kopfbiss und Abreißen hält der Kampf an und zeigt die Nahaufnahme. Aus = wie vor B5a (auch über die Adresse ?baerNah=0)"><input type="checkbox" id="nah" checked> Nahaufnahmen im Kampf</label>
+ <label class="frei" title="B6c: Zu Kampfbeginn stellt sich jeder Bär in einer Nahaufnahme vor. Aus auch über die Adresse ?baerVorstellung=0"><input type="checkbox" id="vorstellung" checked> Vorstellung beim Einzug</label>
  <label title="B3c3: Der Bär zuckt an der getroffenen Stelle, schnappt zurück, wird von schweren Treffern zurückgeworfen, weicht Schlägen nach hinten aus, geht rückwärts und zieht sein Opfer rückwärts von den Helfern weg. Aus = alles wie vor B3c3 (auch über die Adresse ?baerReakt=0)"><input type="checkbox" id="reakt" checked> Reagieren, Zurückweichen, Wegziehen</label>
 </div>
 <h2>Kampfbericht (Englisch wie im Spiel)</h2>
@@ -158,7 +161,7 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
 <script>window.BAER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Wurfnetz-Editor), danach die Bären. Die Bärendateien werden nur hier und im Bären-Editor geladen.
-(async()=>{const V='acde7d56',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='1578b181',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','todes-fx','sturz-fx','battle-hud','kino-kamera','tier-shots','tier-kino','baer','baer-koepfe','baer-nahkopf','baer-mini','baer-shots','baer-kampf','baer-sound','baer-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
