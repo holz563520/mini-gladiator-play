@@ -40,7 +40,8 @@ function umX(X){return X<0?X+WX:X>=WX?X-WX:X}
 // Bauteile eines Bodenbilds (Felder x0..x0+n−1, y0.., ein Bild liegt immer in einem Kartenstück). BA = {hole(cx,cy) → Puffer, BILD, offen: Set der Räume ohne Dach}.
 // Füllt aus (Einträge wie natur.sammeln: tief, i, x/y = Ankerpunkt; dazu o = Reihenfolge im Feld, sp = Bild, m = 0 ganz, 1 Punktmuster, 2 halb, 3 kniehoch)
 // und BOD (je Feld 0 oder Modus << 6 | Farbe für den Boden). Gibt die Zahl der Bauteile oder −1, wenn im Stück nichts gebaut ist.
-function sammeln(BA,x0,y0,n,lod,ECK,aus,BOD){var a=BA.hole(x0>>6,y0>>6);if(!a)return -1;
+function sammeln(BA,x0,y0,n,lod,ECK,aus,BOD){var a=BA.hole(x0>>6,y0>>6),zb=BA.bru&&BA.BRB?BA.BRB.sammeln(BA.bru,BA.BRBILD,x0,y0,n,lod,ECK,aus):0;      // N11b3a: Brücken (bruebild.js)
+ if(!a){if(!zb)return -1;for(var b0=0;b0<n*n;b0++)BOD[b0]=0;return zb}
  var m=n+1,hw=32>>lod,hh=16>>lod,st=8>>lod,B=BA.BILD,off=BA.offen,lift=Math.round(LIFT/(1<<lod)),nN=null,nW=null,z=0;
  if(off&&off.size){if(!(y0&63)&&y0>0)nN=BA.hole(x0>>6,(y0>>6)-1);if(!(x0&63))nW=BA.hole(umX(x0-1)>>6,y0>>6)}
  for(var j=0;j<n;j++)for(var i=0;i<n;i++){var X=x0+i,Y=y0+j,q=((Y&63)<<6)|(X&63),art=a[q],kn=a[F+q],kw=a[2*F+q],fl=a[3*F+q],e=j*m+i;
@@ -52,7 +53,7 @@ function sammeln(BA,x0,y0,n,lod,ECK,aus,BOD){var a=BA.hole(x0>>6,y0>>6);if(!a)re
   if((fl&F_STUMPF)&&!art&&!(fl&F_ROD)){aus.push({tief:i+j,i:i,o:1,sp:B[STUMPF].L[lod],x:(i-j)*hw,y:(i+j)*hh+hh-(((ECK[e]+ECK[e+1]+ECK[e+m]+ECK[e+m+1])*st+2)>>2),m:0,id:B[STUMPF].id,ersatz:B[STUMPF].ersatz});z++}
   if(art&&(fl&F_DACH)&&((fl>>4)&3)===Z_FERTIG&&!(off&&off.has(raumIn(a,q)))){
    aus.push({tief:i+j,i:i,o:2,sp:B[DACH].L[lod],x:(i-j)*hw,y:(i+j+2)*hh-ECK[e+m+1]*st-lift,m:0,id:B[DACH].id,ersatz:B[DACH].ersatz});z++}}
- return z}
+ return z+zb}
 // Ist auf diesem Feld Natur erlaubt? (gerodet oder bebaut: nein)
 function frei(hole,X,Y){var a=hole(X>>6,Y>>6);if(!a)return true;var q=((Y&63)<<6)|(X&63);return !a[q]&&!(a[3*F+q]&(F_ROD|F_STUMPF))}      // G8: auch kein Baum, wo ein Stumpf steht
 
@@ -96,6 +97,6 @@ function treffer(holeB,holeG,sicht,PX,PY,BILD,offen,fx,fy){var u=fx!=null?fx:Mat
 // Gebäudefeld unter dem Finger (Boden), für die Auskunft: {raum, art, zustand, dach} oder null
 function feld(holeB,X,Y){var a=holeB(X>>6,Y>>6);if(!a)return null;var q=((Y&63)<<6)|(X&63);if(!a[q])return null;var fl=a[3*F+q];return{raum:raumIn(a,q),art:a[q],zustand:(fl>>4)&3,dach:!!(fl&F_DACH)}}
 
-var BB_={ARTEN:ARTEN,LIFT:LIFT,KNIE:KNIE,BODEN:BODEN,PUNKT:PUNKT,vorbereiten:vorbereiten,sammeln:sammeln,frei:frei,boden:boden,malen:malen,treffer:treffer,feld:feld,raumIn:raumIn};
+var BB_={klein:klein,spiegel:spiegel,ARTEN:ARTEN,LIFT:LIFT,KNIE:KNIE,BODEN:BODEN,PUNKT:PUNKT,vorbereiten:vorbereiten,sammeln:sammeln,frei:frei,boden:boden,malen:malen,treffer:treffer,feld:feld,raumIn:raumIn};
 if(typeof module!=='undefined'&&module.exports)module.exports=BB_;else root.AT3BAUBILD=BB_;
 })(typeof self!=='undefined'?self:this);

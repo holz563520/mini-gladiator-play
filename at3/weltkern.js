@@ -95,9 +95,9 @@ function owDran(a){if(OW&&OW.braucht(a))OW.anhaengen(a);return a}
 function owWach(){verteilen();if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}
 function owSenden(){if(!OW||(z.tick-owLetzt<20&&z.tick>=owLetzt))return;owLetzt=z.tick;self.postMessage({art:'ortsweg',st:OW.stand()})}
 function bauSenden(){var b=z.bau;if(b!==bauVon){bauVon=b;if(bauGesendet){self.postMessage({art:'bau',leer:true,zaehler:0,gold:0,baustellen:0,meld:[]});bauGesendet=false}}
- if(!b){bauLetzt=-1;return}if(!b.meld.length&&b.zaehler===bauLetzt&&!b.neu.size)return;bauLetzt=b.zaehler;
+ if(!b){bauLetzt=-1;return}var bn=z.bru&&z.bru.neu.size&&self.AT3BRU;if(!b.meld.length&&b.zaehler===bauLetzt&&!b.neu.size&&!bn)return;bauLetzt=b.zaehler;      // N11b3a: auch geänderte Brücken
  var L=self.AT3BAU.geaendert(b),st=[],tr=[];for(var i=0;i<L.length;i++){var a=self.AT3BAU.stueck(b,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}bauGesendet=true;
- self.postMessage({art:'bau',zaehler:b.zaehler,gold:b.gold,baustellen:b.auf.length,meld:b.meld.splice(0),stuecke:st},tr)}
+ var m={art:'bau',zaehler:b.zaehler,gold:b.gold,baustellen:b.auf.length,meld:b.meld.splice(0),stuecke:st};if(bn){m.bru=self.AT3BRU.bild(z);m.bru.forEach(function(e){if(e[1])tr.push(e[1].buffer)})}self.postMessage(m,tr)}
 // N11a1 Geländemodus: gelaendemodus.js mit dem ersten Befehl gelAendern oder einem Spielstand mit Gelände (dazu Bau, weil Gold und gebaute Felder dort liegen).
 // An den Hauptkern geht nur bei einer Änderung eine Nachricht mit den Ergebnissen und den geänderten Kartenstücken (je ein Puffer); nach neuer Welt einmal „leer“.
 var gelGesendet=false, gelVon=null, gelStTick=-1e9, GEL_TAKT=20;   // N11a3: Takt der Geländestücke während Erdarbeit (Vorschlag)

@@ -98,6 +98,13 @@ function durch(z,X,Y){var i=info(z,X,Y);return !i||i.frei>=DURCH}
 // Ecke X,Y gesperrt (gehört zu den Feldern X−1..X, Y−1..Y): Pfeiler eines Stücks stehen darauf.
 function eckeGesperrt(z,X,Y){if(!z.bru||!z.bru.st.size)return false;for(var k=0;k<4;k++){var y=Y-(k>>1);if(y>=0&&z.bru.st.has(fk(um(X-(k&1)),y)))return true}return false}
 function geaendert(g){var L=[];g.neu.forEach(function(k){L.push(k)});g.neu.clear();return L}
+// N11b3a: geänderte Kartenstücke für das Bild (bruebild.js): je Stück [k, Int16Array|null], je Brückenstück 4 Zahlen (Feld y·64+x, dir|mat<<2|Geländer<<4|256 Anfang, h0, h1).
+// Geländer an den Seiten (quer zur Richtung), an denen kein Stück Kante an Kante anschließt; Anfang = hinten schließt nichts an (dort eigene Pfeiler).
+function bild(z){var g=z.bru;if(!g||!g.neu.size)return[];var L=geaendert(g),W=new Set(L),M=new Map();
+ g.st.forEach(function(p){var k=sk(p.x,p.y);if(!W.has(k))return;var a=M.get(k);if(!a)M.set(k,a=[]);var gel=0;
+  for(var s=0;s<4;s++)if((s&1)!==(p.dir&1)&&!schliesst(z,p,s))gel|=1<<s;if(!schliesst(z,p,(p.dir+2)&3))gel|=16;
+  a.push(qi(p.x,p.y),p.dir|(p.mat<<2)|(gel<<4),p.h0,p.h1)});
+ return L.map(function(k){var a=M.get(k);return[k,a?Int16Array.from(a):null]})}
 
 // ── Fingerabdruck und Spielstand ──
 function schluessel(M){var L=[];M.forEach(function(v,k){L.push(k)});L.sort(function(a,b){return a-b});return L}
@@ -109,7 +116,7 @@ function ausStand(d){if(!d||d.format!==FORMAT||!G(d.zaehler,0,2147483647)||!Arra
  for(i=0;i<d.stapel.length;i++){var s=d.stapel[i];if(!Array.isArray(s)||s.length!==2||!G(s[0],0,WX-1)||!G(s[1],0,WY-1)||!g.st.has(fk(s[0],s[1])))return null;g.stapel.push(fk(s[0],s[1]))}
  return g}
 
-var BR={ARTEN:ARTEN,befehl:befehl,pruefen:pruefen,anfang:anfang,auf:auf,info:info,durch:durch,eckeGesperrt:eckeGesperrt,geaendert:geaendert,abdruck:abdruck,stand:stand,ausStand:ausStand,
+var BR={bild:bild,ARTEN:ARTEN,befehl:befehl,pruefen:pruefen,anfang:anfang,auf:auf,info:info,durch:durch,eckeGesperrt:eckeGesperrt,geaendert:geaendert,abdruck:abdruck,stand:stand,ausStand:ausStand,
  neu:neu,startHoehe:startHoehe,MAXH:MAXH,DURCH:DURCH,MAX_STUECKE:MAX_STUECKE,MAX_STAPEL:MAX_STAPEL,PREIS:PREIS,PREIS_20:PREIS_20,DX:DX,DY:DY,
  phaseB:function(v){if(v!=null)PHASE_B=!!v;return PHASE_B},an:function(v){if(v!=null)AN=!!v;return AN}};
 if(typeof module!=='undefined'&&module.exports)module.exports=BR;else root.AT3BRU=BR;

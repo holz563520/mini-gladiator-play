@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10191,
+ "typMax": 10199,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30459,6 +30459,78 @@
    "name": "Reed Hut 3 2 W",
    "status": "uebernommen",
    "datei": "obj/posten-sumpf-huette-3-2-west.json"
+  },
+  {
+   "id": "bruecke-holz-deck",
+   "version": 1,
+   "typ": 10192,
+   "kat": "einrichtung",
+   "name": "Plank Bridge Deck",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-holz-deck.json"
+  },
+  {
+   "id": "bruecke-holz-deck-a",
+   "version": 1,
+   "typ": 10193,
+   "kat": "einrichtung",
+   "name": "Plank Bridge Deck A",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-holz-deck-a.json"
+  },
+  {
+   "id": "bruecke-holz-gelaender",
+   "version": 1,
+   "typ": 10194,
+   "kat": "wand",
+   "name": "Plank Bridge Railing",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-holz-gelaender.json"
+  },
+  {
+   "id": "bruecke-holz-pfeiler",
+   "version": 1,
+   "typ": 10195,
+   "kat": "einrichtung",
+   "name": "Plank Bridge Pier",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-holz-pfeiler.json"
+  },
+  {
+   "id": "bruecke-stein-deck",
+   "version": 1,
+   "typ": 10196,
+   "kat": "einrichtung",
+   "name": "Stone Bridge Deck",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-stein-deck.json"
+  },
+  {
+   "id": "bruecke-stein-deck-a",
+   "version": 1,
+   "typ": 10197,
+   "kat": "einrichtung",
+   "name": "Stone Bridge Deck A",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-stein-deck-a.json"
+  },
+  {
+   "id": "bruecke-stein-gelaender",
+   "version": 1,
+   "typ": 10198,
+   "kat": "wand",
+   "name": "Stone Bridge Parapet",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-stein-gelaender.json"
+  },
+  {
+   "id": "bruecke-stein-pfeiler",
+   "version": 1,
+   "typ": 10199,
+   "kat": "einrichtung",
+   "name": "Stone Bridge Pier",
+   "status": "uebernommen",
+   "datei": "obj/bruecke-stein-pfeiler.json"
   }
  ]
 }

@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='cb283c09', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='0307e51c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -62,13 +62,13 @@ function starten(o){
  var gsch=null, gsKey='', gsSeit=0, gsWeg='';   // N7h3: scharfer Globus {c,w,h,s,R,key,t}, Ansicht seit, geschickter Wunsch
  var glob=null, gimg=null, gimgKey='', globOffen=false, wahl=null, marke=null, hmarke=null;   // N9a2: hmarke = hervorgehobenes Wohnhaus {x, y, w, h}   // G4d: Globus {g Stufe, lon, lat} (null = Karte), letztes Bild
  var cam={x:WX/2,y:WY/2,z:0,lod:0,nah:false}, hatKam=false, zFest=false, gen=-1, seed=0, blickK=-1;
- var BAUM=new Map(), TR=new Map(), altB=new Set(), fest=new Set(), OFFEN=[], offenS='', hoverR=0, WZ=null, wzRahmen=null, BV=0, stV=new Map();   // G5b
+ var BRUK=new Set(), BAUM=new Map(), TR=new Map(), altB=new Set(), fest=new Set(), OFFEN=[], offenS='', hoverR=0, WZ=null, wzRahmen=null, BV=0, stV=new Map();   // G5b
  var okern=null, fragen={}, frageNr=0, NV=0, bekannt=new Map(), bilder=new Map(), offen=new Map(), fehlt=new Map(), bytes=0, bildNr=0, geplant=false, zoomZeit=0, feldNr=0, feldOk={};
  var M={festMs:0,maxFestMs:0,festVorMs:{},globus:-1,globusUs:0,globusN:0,bilder:0,bytes:0,maxBytes:0,gerechnet:0,rechenUs:0,maxRechenUs:0,zeichnen:0,zeichenMs:0,maxZeichenMs:0,sichtbar:0,ersatz:0,fertig:false,stuecke:0,anfragen:0,verdraengt:0,bmp:null,natur:0,rechenL:[],rechenN:0,naturArten:0,naturErsatz:0,bau:0,bauStuecke:0,bauArten:0,bauErsatz:0,veraltet:0,offen:[]};
  if(o.kam&&o.kam.length===3&&o.kam[0]>=0&&o.kam[0]<WX&&o.kam[1]>=0&&o.kam[1]<WY){cam.x=o.kam[0];cam.y=halteY(o.kam[1]);cam.lod=Math.max(0,Math.min(MAXL,o.kam[2]|0));hatKam=true}
 
  function ende(g2){if(tot)return;tot=true;try{mkern&&mkern.terminate()}catch(e){}mkern=null;try{bk&&bk.terminate()}catch(e){}bk=null;if(okern&&kern&&kern.ortskernWeg)kern.ortskernWeg();try{okern&&okern.terminate()}catch(e){}okern=null;if(o.beiAusfall)o.beiAusfall(g2)}
- try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
+ try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3|n11b3)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
  if(bk){bk.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ende('picture core failed')};bk.onmessage=vomBildkern;
   var F=S.PALETTEN[S.PALETTE].farben,pal=new Uint32Array(64),du=new Uint8Array(64),he=new Uint8Array(64);
   for(var i=0;i<64;i++){var c=S.farbe(F[i]);pal[i]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;du[i]=S.dunkler(i);he[i]=i}
@@ -663,11 +663,12 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   var nach=new Set();neuK.forEach(function(k){var cx=(k/8192)|0,cy=k%8192;nach.add(k);nach.add(modu(cx-1,SX)*8192+cy);if(cy>0){nach.add(cx*8192+cy-1);nach.add(modu(cx-1,SX)*8192+cy-1)}});
   nach.forEach(function(k){stV.set(k,++BV)});bilder.forEach(function(b,key){if(b.lod<STUFEN&&nach.has(stk(b.x0,b.y0)))altB.add(key)});M.gelStuecke=(M.gelStuecke||0)+neuK.length;plan()}
  // Vom Weltkern (über kernstart.js beiBau): geänderte Stücke an den Bildkern, Raumnummern behalten, betroffene Bilder als alt markieren
- function beiBau(d){if(tot)return;var L=d.stuecke||[],tr=[],neuK=[];
-  if(d.leer){BAUM.forEach(function(v,k){neuK.push(k)});BAUM.clear();TR.clear();fest.clear()}
+ function beiBau(d){if(tot)return;var L=d.stuecke||[],tr=[],neuK=[],BR=d.bru||[];
+  if(d.leer){BAUM.forEach(function(v,k){neuK.push(k)});BAUM.clear();TR.clear();fest.clear();BRUK.forEach(function(k){neuK.push(k)});BRUK.clear()}
   for(var i=0;i<L.length;i++){var e=L[i];if(e[1]){BAUM.set(e[0],new Uint32Array(e[1].buffer.slice(16384,32768)));tr.push(e[1].buffer)}else BAUM.delete(e[0]);neuK.push(e[0])}
+  for(i=0;i<BR.length;i++){if(BR[i][1]){BRUK.add(BR[i][0]);tr.push(BR[i][1].buffer)}else BRUK.delete(BR[i][0]);if(neuK.indexOf(BR[i][0])<0)neuK.push(BR[i][0])}   // N11b3a: Brücken (bruebild.js im Bildkern)
   if(!neuK.length&&!d.leer)return;
-  if(bk)bk.postMessage({art:'bau',leer:!!d.leer,stuecke:L},tr);
+  if(bk)bk.postMessage({art:'bau',leer:!!d.leer,stuecke:L,bru:BR},tr);M.bruStuecke=BRUK.size;
   var nach=new Set();neuK.forEach(function(k){var cx=(k/8192)|0,cy=k%8192;nach.add(k);nach.add(modu(cx+1,SX)*8192+cy);if(cy+1<SY)nach.add(cx*8192+cy+1);stV.set(k,++BV)});
   nach.forEach(raeume);
   bilder.forEach(function(b,key){if(b.lod>=STUFEN)return;if(neuK.indexOf(stk(b.x0,b.y0))>=0)altB.add(key)});
