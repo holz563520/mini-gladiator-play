@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='bed4b3b3', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ca354e73', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -404,7 +404,12 @@ function lasttest(K){if(/[?&]n12e0=0/.test(location.search)){window.AT3SPIEL.las
  KERN.lastpark({K:K,x:k[0],y:k[1]}).then(function(d){var e=d&&d.erg;window.AT3SPIEL.lasttest=d||{fehler:'none'};
   if(!e){$('weltInfo').textContent=t(d&&d.aus?'probe.lastAus':'probe.lastFehler',{e:d&&d.fehler||'?'});return}
   LP_FEST=e.fest;e.fest.forEach(function(f){spaetObjekt(f.art)});festAlle(FEST_BASIS);KARTE.geh(e.mx,e.my);
-  $('weltInfo').textContent=t('probe.lastFertig',{k:K,b:e.zahl.bauten,w:e.zahl.wege,x:e.w,y:e.h})})}
+  $('weltInfo').textContent=t('probe.lastFertig',{k:K,b:e.zahl.bauten,w:e.zahl.wege,x:e.w,y:e.h});
+  if(e.lauf&&!/[?&]n12e0b=0/.test(location.search))skript('lastbesucher.js','AT3LASTBES').then(function(){window.AT3LASTBES.start(e,KARTE,{t:t,v:V,el:$('weltInfo'),beiFehlt:lbPflegen})},function(x){console.warn('Lasttest-Besucher:',x)})})}      // N12e0b
+// N12e0b: Blätter der Besuchertypen für die Lasttest-Besucher (wie besucherPflegen: Kampfkern KA.kfiguren btypen, höchstens 8 je Auftrag, ein Auftrag unterwegs)
+function lbPflegen(){var LB=window.AT3LASTBES;if(BESW||!LB||!KARTE)return;var f=LB.fehlt();if(!f.length)return;BESW=true;var teil=f.slice(0,8),rest=f.slice(8);LB.nochmal(rest);
+ anschluss().then(function(KA){return KA.kfiguren({btypen:teil,bseed:WSEED>>>0,ohneArbeit:true},'',V)}).then(function(R){if(KARTE)KARTE.besucherBlaetter(R)})
+  .catch(function(x){LB.nochmal(teil);console.warn('Lasttest-Figuren:',x)}).then(function(){BESW=false;if(rest.length)setTimeout(lbPflegen,50)})}
 // FP3-Probe (nur mit ?nosave&fpprobe): First person einschalten, dann 0, 20 und 100 gedachte Arbeiter und Karren je 3 s um den Gladiator laufen lassen
 // (Kamera dreht sich langsam, jedes Bild neu) und die Bildzeit p95 je Stufe zeigen. Budget wie in der Kartei: Figuren in First Person (budgets.json „figuren“).
 function fpprobe(){var P=window.AT3SPIEL.fpprobe={fertig:false,stufen:null};$('weltInfo').textContent=t('probe.fpLaeuft');

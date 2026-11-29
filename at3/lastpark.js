@@ -6,7 +6,7 @@
 // echte Kartenansicht (weltkarte.js, Bodenbild, Bildkern, Zoomstufen) den Park wie jeden gebauten Park. Platz: die nächste flache, offene Erdzelle
 // (1024 × 1024 Felder, ohne Ort, Straße, Fluss) vom Kartenort aus, sonst der Kartenort selbst.
 // Nur Test: läuft nur im Spiel mit ?nosave&lasttest=K (kein Spielstand, nichts wird gespeichert), kein Gold, keine Baustelle, kein Gameplay. Die Besucher als
-// echte Figuren kommen mit N12e0b, Messen und Grenzen mit N12e0c. Notausschalter ?n12e0=0 (Weltkern antwortet „aus“, das Spiel startet normal).
+// echte Figuren kommen mit N12e0b (Antwort enthält dafür das Lauffeld lauf, gleiche Lage wie x0/y0; lastbesucher.js), Messen und Grenzen mit N12e0c. Notausschalter ?n12e0=0 (Weltkern antwortet „aus“, das Spiel startet normal).
 // Kerne: nur Weltkern (einmal je Anfrage, Masterplan zwischengespeichert), Karte und Bildkern zeichnen nur, was gebaut ist (Regel 13). Kosten wachsen mit der
 // Parkgröße, nie mit der Welt (Regel 14).
 // Wiederverwendet: Masterplan Stufe 4 (N12d2a), Riesenpark-Lage des Pixeltests (besucherlast.js), Anlagefelder und Wegschicht (bau.js AR1b/G6a, N12c2b2 Klassen),
@@ -45,7 +45,7 @@ function setzen(z,G,mx,my,T,W,B){var t0=Date.now?Date.now():0,w=G.w,h=G.h,x0=um(
   feld({x:ax,y:ay,w:M.w,h:M.h},B.A_ANLAGE,(B.RAUM_ANL|nr++)>>>0);zahl.mitte++;fest.push({art:M.bild,x:um(x0+ax+(M.w>>1)),y:y0+ay+(M.h>>1),anl:1,info:{lp:1,id:'arena'}})});
  var L=[];for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;var a=G.art[i];if(!a||a===7||belegt[i])continue;L.push(um(x0+x),y0+y,V[a])}
  zahl.wege=B.probeWege(z,L);
- return{x0:x0,y0:y0,w:w,h:h,fest:fest,ersatz:ersatz,zahl:zahl,ms:(Date.now?Date.now():0)-t0}}
+ return{x0:x0,y0:y0,w:w,h:h,lauf:G.lauf,fest:fest,ersatz:ersatz,zahl:zahl,ms:(Date.now?Date.now():0)-t0}}
 
 // ── Anfrage im Weltkern: {art:'lastpark',id,K,x,y}. Lädt alles erst jetzt, rechnet den Masterplan einmal und antwortet {art:'lastpark',id,erg|aus|fehler}. ──
 var daten=null, vorschlag=null;

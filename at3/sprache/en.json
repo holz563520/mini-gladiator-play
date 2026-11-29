@@ -12,6 +12,8 @@
   "probe.lastSucht": "Load test: the builder is staking out {k} × {k} Grand Circuits. Nobody asked the landowner.",
   "probe.lastFertig": "Load test: {k} × {k} parks, {b} buildings, {w} path tiles on {x} × {y} tiles. Not saved, not real, not paid for.",
   "probe.lastAus": "Load test switched off (n12e0=0).",
+  "probe.lastRegler": "Visitors:",
+  "probe.lastMess": "{s} in view ({f} as figures, {p} as dots) · {fps} fps · drawing {ms} ms · crowd core {k} ms",
   "probe.lastFehler": "Load test failed: {e}. The builder blames the map.",
   "probe.fertig": "Build probe: {n} houses on order. Let them finish, switch to First person, walk about, then Load & budgets.",
   "probe.fpLaeuft": "First person probe: climbing into a gladiator and herding imaginary workers around him …",

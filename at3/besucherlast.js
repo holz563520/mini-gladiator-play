@@ -45,18 +45,24 @@ function anzahl(S,n){n=Math.max(0,n|0);platz(S,n);var G=S.G,F=S.frei;
 function schritt(S){var G=S.G,w=G.w,L=G.lauf,n=S.n,i;
  for(i=0;i<n;i++){var v=S.t[i]+TEMPO[L[S.ny[i]*w+S.nx[i]]||1];if(v>=256){v-=256;weiter(S,i)}S.t[i]=v}S.schritte++}
 // Positionen in 1/16 Feld (x, y abwechselnd) und Typ in den oberen 5 Bits von x ab Feld 2048 nicht nötig: Typ wird einmal mitgegeben
+// N12e0b: Fächer für die Karte (nur wenn beim Start bestellt): Besucher nach Feldblock C × C geordnet (Zählsortierung, O(n)), damit die Karte je Bild nur die
+// Blöcke im Bild ansieht. ord = Nummern nach Block, fach[b]..fach[b+1] = Bereich von Block b (b = by·bw + bx, bw = ceil(w/C)).
+function faecher(S,C){var G=S.G,bw=Math.ceil(G.w/C),bh=Math.ceil(G.h/C),nb=bw*bh,n=S.n,f=new Uint32Array(nb+1),o=new Uint32Array(n),i,b;
+ for(i=0;i<n;i++){b=((S.cy[i]/C)|0)*bw+((S.cx[i]/C)|0);f[b+1]++}for(i=0;i<nb;i++)f[i+1]+=f[i];var p=f.slice(0,nb);
+ for(i=0;i<n;i++){b=((S.cy[i]/C)|0)*bw+((S.cx[i]/C)|0);o[p[b]++]=i}return{ord:o,fach:f,C:C,bw:bw,bh:bh}}
 function positionen(S,A){var n=S.n,i;A=A&&A.length>=2*n?A:new Uint16Array(2*n);
  for(i=0;i<n;i++){var t=S.t[i];A[2*i]=(S.cx[i]*16+(((S.nx[i]-S.cx[i])*t)>>4))+8;A[2*i+1]=(S.cy[i]*16+(((S.ny[i]-S.cy[i])*t)>>4))+8}return A}
 
-var BL={gelaende:gelaende,neu:neu,anzahl:anzahl,schritt:schritt,positionen:positionen,TEMPO:TEMPO};
+var BL={gelaende:gelaende,neu:neu,anzahl:anzahl,schritt:schritt,positionen:positionen,faecher:faecher,TEMPO:TEMPO};
 if(typeof module!=='undefined'&&module.exports)module.exports=BL;else root.AT3LAST=BL;
 
 // ── als eigener Hintergrundkern ──
 if(typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope){var S=null,uhr=0;
  function takt(){if(!S)return;var t0=performance.now();schritt(S);var xy=positionen(S,null),ms=performance.now()-t0;
-  root.postMessage({art:'pos',xy:xy,n:S.n,ms:ms,schritte:S.schritte},[xy.buffer])}
+  var m={art:'pos',xy:xy,n:S.n,ms:ms,schritte:S.schritte},tr=[xy.buffer];if(S.fachC){var F=faecher(S,S.fachC);m.ord=F.ord;m.fach=F.fach;m.C=F.C;m.bw=F.bw;m.bh=F.bh;tr.push(F.ord.buffer,F.fach.buffer);m.ms=performance.now()-t0}
+  root.postMessage(m,tr)}
  root.onmessage=function(e){var d=e.data;
-  if(d.art==='start'){S=neu({w:d.w,h:d.h,lauf:d.lauf},d.seed||7);anzahl(S,d.n);root.postMessage({art:'typ',typ:S.typ.slice(0,S.max)});clearInterval(uhr);uhr=setInterval(takt,100);takt()}
+  if(d.art==='start'){S=neu({w:d.w,h:d.h,lauf:d.lauf},d.seed||7);S.fachC=d.faecher|0;anzahl(S,d.n);root.postMessage({art:'typ',typ:S.typ.slice(0,S.max)});clearInterval(uhr);uhr=setInterval(takt,100);takt()}
   else if(d.art==='anzahl'&&S){anzahl(S,d.n);root.postMessage({art:'typ',typ:S.typ.slice(0,S.max)})}
   else if(d.art==='stopp'){clearInterval(uhr);S=null}}}
 })(typeof self!=='undefined'?self:this);
