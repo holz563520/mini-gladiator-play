@@ -1,5 +1,5 @@
 'use strict';
-/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
+/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
    zeigt Zustand, Wunden, Kampfbericht, löst einzelne Angriffe aus, erzwingt den Ausgang des nächsten Ansturms, misst den Abstand zwischen Stirn
    und Trefferstelle und rechnet viele Kämpfe ohne Bild. Bedienung Deutsch, Rinderinhalte Englisch. Aufbau vom Katzen-Kampf-Editor übernommen.
    Ändert keinen Spielstand: Der Speicher des Spiels wird hier gar nicht geladen, M.persist ist abgeschaltet. */
@@ -24,7 +24,7 @@ STUFEN.forEach((t,i)=>$('stufeB').insertAdjacentHTML('beforeend',`<option value=
 for(const [id,n] of WAFFEN)$('waffeB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of SCHILD)$('schildB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of RUEST)$('ruestB').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
-function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;}
+function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;}
 
 // ---------- Aufstellung ----------
 function mensch(i){const q=+val('stufeB'),rng=S.rng,g=M.makeGladiator(q,true);S.rng=rng;g.role='Soldat';
@@ -48,13 +48,13 @@ $('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','formA','stufeB','waffeB','schildB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);
-for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
+for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
 $('ausgang').insertAdjacentHTML('beforeend','<span class="sub" style="margin:0">Ausgang erzwingen:</span>');
 for(const [id,de] of K.OUTCOMES)$('ausgang').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-aus="${id}">${esc(de)}</button>`);
 const erster=()=>S.battle?.actors.find(a=>a.stier&&a.team===0&&!a.g.dead);
-$('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
-$('ausgang').onclick=e=>{const k=e.target.closest('[data-aus]')?.dataset.aus;if(!k)return;K.forceOut=k;K.force='charge';const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
+$('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;if(k==='hook'||k==='swing'||k==='kick')K.nahLast=k;const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
+$('ausgang').onclick=e=>{const k=e.target.closest('[data-aus]')?.dataset.aus;if(!k)return;K.forceOut=k;K.force=k in (K.NAH_OUT||{})?(K.NAH_OUT[k]||K.nahLast||'hook'):'charge';const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
 
 // ---------- Zustand ----------
 const MODE_DE={approach:'sucht sich ein Ziel',dead:'tot',wall:'benommen an der Wand',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};

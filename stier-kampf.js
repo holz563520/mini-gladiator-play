@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: ARENA THEORY · STIER-KAMPF (ST3a1, ST3a2, ST3b1, ST3b2; eigenständige Testversion; wird nur vom Stier-Kampf-Editor dist/stier-kampf.html geladen)
+// WAS DIE DATEI TUT: ARENA THEORY · STIER-KAMPF (ST3a1, ST3a2, ST3b1, ST3b2, ST3c1; eigenständige Testversion; wird nur vom Stier-Kampf-Editor dist/stier-kampf.html geladen)
 // =====================================================================================================
 // · Rind als Kämpfer nach dem Muster von Katze und Bär (dist/katze-kampf.js, dist/baer-kampf.js): Menschen treffen das Rind über M.rexReceive,
 //   das Rind trifft Menschen über M.hit; gezeichnet über M.drawRex mit STIER.draw (Skelett und Bewegung aus dist/stier.js, ST1 und ST2).
@@ -16,14 +16,15 @@
 //   Der Mann hängt über dem Horn und knickt ein, fliegt und schlägt auf: über den Anschluss a.lift in arena.js (Entscheidung Thomas 28.11.2026), nur Bild.
 // · Gewebe je Körperstelle (kopf, hals, brust, bauch, vl, hl), Blut, Wunden an der getroffenen Stelle des Rinds (über das Bild gemalt), Tod durch Hinlegen.
 // · Eigener Simulationsschritt für Kämpfe mit Rindern (K.build, M.fixedStep nur für battle.stier), aus denselben Bausteinen wie arena-core.js.
+// · Nahbereich (ST3c1): Hornstoß von unten, Hornschwenk, Ausschlagen mit der Bewegung des Manns (Stelle halten, herumgewirbelt, angehoben), ?stierNah=0.
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in ST19). Schalter: K.OPT, Adresse ?stierWand=0, ?stierNach=0.
 // =====================================================================================================
 (()=>{
 const M=window.MG,C=window.STIER,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,cl=M.clamp,TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,wucht:1,ausweichen:1,wand:1,nach:1,spiess:1,ueben:0,zeigen:0,wehr:1,angst:1,stemm:1,hieb:1,reakt:'auto'},force:null,forceOut:null,contacts:[]};C.K=K;
-try{const q=new URLSearchParams(location.search);if(q.get('stierWand')==='0')K.OPT.wand=0;if(q.get('stierNach')==='0')K.OPT.nach=0;if(q.get('stierSpiess')==='0')K.OPT.spiess=0;if(q.get('stierWehr')==='0')K.OPT.wehr=0;if(q.get('stierAngst')==='0')K.OPT.angst=0;if(q.get('stierStemm')==='0')K.OPT.stemm=0;if(q.get('stierHieb')==='0')K.OPT.hieb=0;}catch{}
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,wucht:1,ausweichen:1,wand:1,nach:1,spiess:1,ueben:0,zeigen:0,wehr:1,angst:1,stemm:1,hieb:1,nah:1,reakt:'auto'},force:null,forceOut:null,contacts:[]};C.K=K;
+try{const q=new URLSearchParams(location.search);if(q.get('stierWand')==='0')K.OPT.wand=0;if(q.get('stierNach')==='0')K.OPT.nach=0;if(q.get('stierSpiess')==='0')K.OPT.spiess=0;if(q.get('stierWehr')==='0')K.OPT.wehr=0;if(q.get('stierAngst')==='0')K.OPT.angst=0;if(q.get('stierStemm')==='0')K.OPT.stemm=0;if(q.get('stierHieb')==='0')K.OPT.hieb=0;if(q.get('stierNah')==='0')K.OPT.nah=0;}catch{}
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Fix and paw','Ziel fassen','Stellt sich zum Gegner, starrt ihn an, senkt den Kopf, scharrt mit dem Vorderhuf und schnaubt.'],
@@ -31,9 +32,15 @@ K.ATTACKS=[['threat','Fix and paw','Ziel fassen','Stellt sich zum Gegner, starrt
  ['charge','Charge','Ansturm','Anlauf im Galopp, in den letzten zwei Sprüngen geht der Kopf tief. Umrammen, Aufspießen, Streifen oder Verfehlen, je nachdem, wie er trifft.'],
  ['impale','Gore and toss','Aufspießen','Ansturm, bei dem das Horn eindringt: Kopf hoch, tragen, schütteln, dann hochwerfen oder abschleudern.'],
  ['gore','Gore the fallen','Nachsetzen','Liegt der Gegner, tritt er heran, stößt mit den Hörnern von oben zu und reißt den Kopf hoch. Wer unter ihm liegt, wird getrampelt.'],
+ ['hook','Hook from below','Hornstoß von unten','Nahbereich: steht der Gegner dicht vor dem Kopf, senkt er ihn ganz und reißt das Horn von unten in Bauch oder Oberschenkel; manchmal hebt er ihn an und schleudert ihn ab.'],
+ ['swing','Horn sweep','Hornschwenk','Nahbereich: steht der Gegner neben dem Kopf, holt er zur Gegenseite aus und schwenkt den Kopf seitlich mit dem Horn gegen ihn.'],
+ ['kick','Kick','Ausschlagen','Nahbereich: steht der Gegner hinter ihm, verlagert er das Gewicht nach vorn und schlägt mit einem Hinterhuf nach hinten aus.'],
  ['blown','Blown','Ermüden','Knopf: die Kraft fällt auf 10. Er steht mit pumpenden Flanken und schnaubt, bis er wieder Luft hat.']];
 K.OUTCOMES=[['ram','Umrammen'],['impale','Aufspießen und hochwerfen'],['fling','Aufspießen und abschleudern'],['graze','Streifen'],['miss','Verfehlen (Herumwerfen)'],['wall','Verfehlen (in die Wand)'],
  ['shieldPush','Schild: zurückgeschoben'],['shieldKnee','Schild: in die Knie'],['shieldOver','Schild: umgeworfen'],['spearHold','Speer: biegt sich'],['spearBreak','Speer: bricht'],['cutHit','Hieb im Vorbeilaufen']];
+K.OUTCOMES.push(['hookLift','Hornstoß: angehoben, abgeschleudert'],['hookStab','Hornstoß: Stich, hält die Stelle'],['swingFall','Hornschwenk: herumgewirbelt, fällt'],['swingCatch','Hornschwenk: herumgewirbelt, fängt sich'],
+ ['kickFall','Ausschlagen: umgeworfen, hält die Stelle'],['kickHold','Ausschlagen: zurückgeworfen, hält die Stelle'],['nahMiss','Nahbereich: weicht aus']);
+const NAH_OUT={hookLift:'hook',hookStab:'hook',swingFall:'swing',swingCatch:'swing',kickFall:'kick',kickHold:'kick',nahMiss:null};K.NAH_OUT=NAH_OUT;
 const NAME=Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[1]]));
 
 // ---------------------------------------------------------------- Kampfparameter aus den Istwerten (vorläufig, ST19 misst ein)
@@ -60,10 +67,10 @@ K.makeFighter=function(D,team,x,y){
  for(const k in g.stats)g.stats[k]=48;Object.assign(g.stats,{will:100,morale:100,agility:cl(D.stats.tempo,15,95),reflex:cl(D.stats.tempo*.6,15,80),strength:cl(D.stats.kraft,15,99),toughness:cl(D.stats.zaeh,15,99),dexterity:99,experience:10});// ob er trifft, entscheidet der Kampfkern (Bahn, Ausweichen); M.hit soll dann nicht noch einmal würfelng.weight=D.weight;g.height=D.height;
  const P=params(D),a=M.createCombatActor(g,team,0),fig=C.actor(D,'stand'),tissue={},max={};for(const p of PARTS){max[p]=PART_MAX[p];tissue[p]=max[p];}
  fig.SH=P.SH;C.step(fig,0,0);if(team){fig.th=fig.thH=fig.thT=Math.PI;fig.fs=1;fig.feet=null;}
- const PR=probe(D,P.SH),u=P.sz*K.SCALE;
- Object.assign(a,{rex:true,stier:D,fig,P,PR,x,y,r:15*P.sz,ext:PR.stand[0]*u,tissue,max,wounds:[],blood:100,bleed:{},morale:100,energy:100,spray:[],dust:[],pool:null,velocity:0,a:team?Math.PI:0,
+ const PR=probe(D,P.SH),NP=nahProbe(D,P.SH),u=P.sz*K.SCALE;
+ Object.assign(a,{rex:true,stier:D,fig,P,PR,NP,x,y,r:15*P.sz,ext:PR.stand[0]*u,tissue,max,wounds:[],blood:100,bleed:{},morale:100,energy:100,spray:[],dust:[],pool:null,velocity:0,a:team?Math.PI:0,
   mode:'approach',clock:0,duration:0,cool:rnd(.3,1),hit:0,victim:null,targetId:null,kills:0,hits:0,attacks:{},taken:0,lox:fig.ox,loz:fig.oz,ty:null,threatDone:false,phase:0,ticks:0,
-  charges:0,sidesteps:0,dives:0,frights:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0,butts:0,caved:0,impales:0,tosses:0,flings:0,shields:0,spears:0,breaks:0,cuts:0,cutHits:0,stuck:[],debris:[],flights:[],lead:Math.random()<.5?'l':'r'});
+  charges:0,sidesteps:0,dives:0,frights:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0,butts:0,caved:0,impales:0,tosses:0,flings:0,hooks:0,swings:0,kicks:0,nahHits:0,nahMiss:0,lifts:0,shields:0,spears:0,breaks:0,cuts:0,cutHits:0,stuck:[],debris:[],flights:[],lead:Math.random()<.5?'l':'r'});
  return a;};
 const out=a=>a.stier?a.g.dead||a.fled:a.down||a.surrendered||a.g.dead;K.out=out;
 K.health=b=>cl(Math.min(...['kopf','hals','brust'].map(p=>b.tissue[p]/b.max[p]),(b.tissue.bauch+b.tissue.vl+b.tissue.hl)/(b.max.bauch+b.max.vl+b.max.hl))*100*Math.min(1,b.blood/70),0,100);
@@ -90,8 +97,9 @@ function brow(b){const R=b.fig._R;if(!R)return {x:b.x+facing(b)*b.ext,y:b.y-30*u
 K.brow=brow;
 // Spitze des führenden Horns im Bild (dieselbe räumliche Kurve wie der Zeichner, Seitenansicht): Kopfrahmen wie in drawBull (Bezugshaltung HE0 = −0,8)
 const HC=Math.cos(-.8),HS=Math.sin(-.8);
-function hornTip(b){const R=b.fig._R,SH=b.P.SH;if(!R)return brow(b);const P=C.hornCurve(SH,b.stier.appearance.horn||1),q=P[P.length-1],A=q[0]+.62*q[2],B=-q[1]+.24*q[2];
- const x=-1.2+HC*A-HS*B,y=-5.6+HS*A+HC*B,co=Math.cos(R.he)*SH.headS,si=Math.sin(R.he)*SH.headS;return toWorld(b,R.hcx+co*x+si*y,R.hcy-si*x+co*y);}
+function tipLocal(R,SH,D){const P=C.hornCurve(SH,D.appearance.horn||1),q=P[P.length-1],A=q[0]+.62*q[2],B=-q[1]+.24*q[2];
+ const x=-1.2+HC*A-HS*B,y=-5.6+HS*A+HC*B,co=Math.cos(R.he)*SH.headS,si=Math.sin(R.he)*SH.headS;return [R.hcx+co*x+si*y,R.hcy-si*x+co*y];}
+function hornTip(b){const R=b.fig._R;if(!R)return brow(b);const [x,y]=tipLocal(R,b.P.SH,b.stier);return toWorld(b,x,y);}
 K.hornTip=hornTip;
 
 // ---------------------------------------------------------------- Schaden am Rind. kind: cut | stab | blunt | bite | claw
@@ -275,9 +283,11 @@ function impale(b,dt,t){const fig=b.fig,P=b.P,V=act(b.victim);
 function attach(b,dt){const V=act(b.victim);if(!V||!V.horn)return;const H=V.horn,tip=hornTip(b),u=uOf(b),fac=Math.cos(V.a||0)>=0?1:-1;
  const pv=b.tipPrev,vx=pv&&dt>0?(tip.x-pv.x)/dt:0,vy=pv&&dt>0?(tip.y-pv.y)/dt:0,ax=pv&&dt>0&&pv.vx!=null?(vx-pv.vx)/dt:0,ay=pv&&dt>0&&pv.vy!=null?(vy-pv.vy)/dt:0;b.tipPrev={x:tip.x,y:tip.y,vx,vy};
  H.swv+=(-38*H.sw-5*H.swv-cl(ax,-4000,4000)*.0016-cl(ay,-4000,4000)*.0008*fac)*dt;H.sw=cl(H.sw+H.swv*dt,-.7,.7);
- V.x=tip.x;V.y=cl(b.y+(H.near?3:-3)*u,BY[0],BY[1]);V.kx=V.ky=0;
- const [px,py]=PIV[H.part]||PIV.belly,thigh=H.part==='lt'||H.part==='rt',base=Math.PI/2+(thigh?.55:0)+fac*H.sw,fold=H.fold*(thigh?.45:1)+.06*Math.sin((S.battle?.time||0)*11+V.x);
- V.lift={dx:0,dy:tip.y-V.y,px,py,r:base+fold,rf:base-fold};H.tip=tip;}
+ // ST3c1: H.bl 0 … 1 blendet weich vom Stand in die Lage am Horn (Drehpunkt wandert von seiner Stelle am Körper zur Hornspitze); H.base: Grundneigung (Hornstoß: aufrecht)
+ const e=H.bl==null?1:ease(H.bl);if(H.bl!=null){H.bl=Math.min(1,H.bl+dt/.14);H.x0??=V.x;H.y0??=V.y;}
+ const [px,py]=PIV[H.part]||PIV.belly,thigh=H.part==='lt'||H.part==='rt',base=(H.base??(Math.PI/2+(thigh?.55:0)))+fac*H.sw,fold=H.fold*(thigh?.45:1)+.06*Math.sin((S.battle?.time||0)*11+V.x);
+ const s=figS(V);V.x=lerp(H.x0??tip.x,tip.x,e);V.y=cl(lerp(H.y0??V.y,b.y+(H.near?3:-3)*u,e),BY[0],BY[1]);V.kx=V.ky=0;
+ const pyW=lerp((H.y0??V.y)+py*s,tip.y,e);V.lift={dx:0,dy:pyW-V.y-py*(1-e)*s,tx:px*(1-e),ty:py*(1-e),px,py,r:(base+fold)*e,rf:(base-fold)*e};H.tip=tip;}
 // Wurf: Hochwerfen (über den Rücken des Stiers, mit Überschlag, landet auf Rücken, Bauch oder Kopf) oder Abschleudern (seitlich, flach, rutscht aus).
 // Der Flug endet genau in der Liegehaltung, die arena.js zeichnet (Versatz 12/5 und Neigung fallSide·1,35), damit der Aufschlag ohne Sprung übergeht.
 const CEN=[0,-38];
@@ -324,6 +334,7 @@ function stepBull(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
  // ---- Ansturm läuft: das Ziel steht fest, gewechselt wird erst nach dem Lauf
  if(m==='charge'){charge(b,dt,t);animate(b,dt,t);if(b.mode==='impale')attach(b,dt);return;}
  if(m==='impale'){impale(b,dt,t);animate(b,dt,t);attach(b,dt);return;}
+ if(m==='hook'||m==='swing'||m==='kick'){nah(b,dt,t);animate(b,dt,t);if(b.victim)attach(b,dt);return;}
  if(m==='wall'){halt(b);if(b.clock>b.duration){C.head(fig,'up');state(b,'approach');b.threatDone=true;b.cool=.2;}animate(b,dt,t);return;}
  if(m==='blown'){halt(b);if(b.clock>.3&&b.clock<.4&&!fig.expr)C.expr(fig,'snort',t);if(b.clock>b.duration&&b.energy>35){state(b,'approach');b.threatDone=false;}animate(b,dt,t);return;}
  const T=m==='gore'&&act(b.targetId)||chooseTarget(b);
@@ -332,22 +343,25 @@ function stepBull(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
  if(m==='approach'&&K.OPT.ueben&&b.team===0&&!K.force&&!b.wantCharge&&!b.wantGore&&!b.wantSpace){halt(b);if(!fallen(T))faceTo(b,T);animate(b,dt,t);return;}
  if(m==='approach'){let fc=K.force&&b.team===0?K.force:null;if(fc){K.force=null;
    if(fc==='blown'){b.energy=10;}else if(fc==='gore'){if(human(T)&&!fallen(T)){M.knockdown(T,'Knocked down for the test',6);bestSide(b,T,f);}b.wantGore=true;}
-   else if(fc==='charge'){b.energy=Math.max(b.energy,60);b.wantCharge=true;}else if(fc==='impale'){b.energy=Math.max(b.energy,60);b.wantCharge=true;K.forceOut=K.forceOut||'impale';}else if(fc==='space')b.wantSpace=true;else if(fc==='threat')b.threatDone=false;}
+   else if(fc==='charge'){b.energy=Math.max(b.energy,60);b.wantCharge=true;}else if(fc==='impale'){b.energy=Math.max(b.energy,60);b.wantCharge=true;K.forceOut=K.forceOut||'impale';}else if(fc==='space')b.wantSpace=true;else if(fc==='threat')b.threatDone=false;else if(fc==='hook'||fc==='swing'||fc==='kick'){if(human(T)&&!T.g.dead){startNah(b,T,fc,true);animate(b,dt,t);return;}}}
   if(fallen(T)&&!T.g.dead&&(K.OPT.nach||b.wantGore)&&b.energy>10&&(b.wantGore||b.cool<=0)){b.wantGore=false;b.targetId=T.id;b.gorePart=null;b.fallSeen=null;b.buttN=0;state(b,'gore');}
   else if(b.energy<25&&!b.wantCharge){state(b,'blown',rnd(3,5));b.blows++;C.head(fig,'low');log(b.g.name+' stands with its tongue out and its flanks pumping. It will be back.');}
   else if(fallen(T)){halt(b);faceTo(b,T);}
+  else if(!b.wantSpace&&!b.wantCharge&&nahTry(b,T)){}
   else if(b.wantSpace||d<minRun(b)&&!b.wantCharge||b.wantCharge&&d<minRun(b)*.8){b.wantSpace=false;startSpace(b,T);}
   else{b.targetId=T.id;state(b,'threat',b.threatDone?rnd(.6,1.1):rnd(1.8,2.8)*(1.2-.4*P.wild));b.pawed=false;}}
  else if(m==='threat'){halt(b);const ok=faceTo(b,T);b.targetId=T.id;
   if(ok){C.head(fig,'low');if(!b.threatDone&&!b.pawed&&b.clock>.4){b.pawed=true;C.act(fig,'paw');C.expr(fig,'snort',t);
     log(b.g.name+' fixes its eyes on '+T.g.name+', lowers its head and paws the sand. '+T.g.name+' suddenly remembers his mother.');fright(b,T);}
   brace(b,T);}
-  if(fallen(T)){state(b,'approach');}
+  if(!fallen(T)&&b.clock>.5&&nahTry(b,T)){}
+  else if(fallen(T)){state(b,'approach');}
   else if(b.clock>b.duration&&ok&&!fig.act&&(fig.v||0)<5){b.threatDone=true;if(d<minRun(b)*.8&&!b.wantCharge)startSpace(b,T);else startCharge(b,T);}}
  else if(m==='space'){const Tt=act(b.targetId)||T;
   // weg vom Gegner, bis genug Platz ist (der Gegner läuft mit, darum zählt der Abstand zu ihm, nicht ein fester Punkt). Wird er verfolgt, geht er in den Galopp
   // und wirft sich vor der Wand herum (Regel 10, Herumwerfen); so kommt er mit Platz für den Anlauf zurück.
   if(b.phase===0){const X=xb(b),A=b.away,gx=cl(Tt.x+A.dir*(A.want+80),X[0],X[1]),dd=dist(b,Tt),chased=dd<A.want*.9&&b.clock>.6;
+   if(chased&&b.clock>.4&&(fig.v||0)<150&&!fig.turn&&nahTry(b,Tt,'kick'))return animate(b,dt,t);
    drive(b,gx,A.y,chased?'gallop':'trot',true);const go=facing(b)===A.dir&&!fig.turn&&!fig.turnWant,v=fig.v||0;
    if(go&&(dd>=A.want&&(Tt.x-b.x)*A.dir<0||room(b,A.dir)<throwPx(b)+30&&b.clock>.8)||b.clock>6){b.phase=1;b.pc=b.clock;
     if(v>200*P.pc){C.go(fig,null);C.turn(fig,'throw');b.throws++;}}}
@@ -469,7 +483,7 @@ function pose(V,o){const p=V.bwR||(V.bwR={}),w=V.bw,fade=w&&w.from?Math.max(0,1-
  if(fade>0)for(const k of PK)p[k]+=(w.from[k]-p[k])*fade*fade*(3-2*fade);V.practiceResponse=p;}
 const poseNow=V=>V.practiceResponse?Object.fromEntries(PK.map(k=>[k,V.practiceResponse[k]||0])):null;
 // Erwarten: steht er im Blick des Stiers, geht er tief, Gewicht auf den Ballen, Kopf vor. Wohin er schaut und geht, entscheidet weiter das Spiel (nur Bild)
-function brace(b,V){if(!K.OPT.wehr||!upright(V)||V.bw||isPuppe(V)&&K.OPT.reakt==='stand'&&b.mode!=='charge')return;V.bw={kind:'brace',by:b.id,t:0,f:0};}
+function brace(b,V){if(!K.OPT.wehr||!upright(V)||V.bw||V.holdNext||isPuppe(V)&&K.OPT.reakt==='stand'&&b.mode!=='charge')return;V.bw={kind:'brace',by:b.id,t:0,f:0};}
 // Angst nach Willenskraft (und Wunden): höchstens einmal je Stier in 10 s gewürfelt. An der Wand drückt er sich dagegen, sonst weicht er zurück oder läuft weg.
 function fright(b,V){if(!K.OPT.wehr||!K.OPT.angst||!upright(V)||V.bw&&V.bw.kind!=='brace')return;const t=S.battle.time,F=V.feared||(V.feared={});if(t-(F[b.id]??-99)<10)return;F[b.id]=t;
  const pu=isPuppe(V),rk=K.OPT.reakt,will=V.g.stats.will??50,hp=M.health?.(V.g)??100;
@@ -501,9 +515,9 @@ function plan(b,V,gap,dy,L){if(b.plan.has(V.id))return;const vp=Math.max(80,b.ve
  V.bw={kind:dive?'dive':'step',by:b.id,t:0,T:dive?T0+mv+.35+.3+.15+.4:T0+mv+.16,T0,mv,x0:V.x,y0:V.y,dir,D,fac,ddx:-fac*(dive?rnd(8,15):rnd(0,4)),out,from:poseNow(V)};V.a=fac>0?0:Math.PI;V.pendingStrike=null;V.wind=0;
  if(out==='miss')cutPlan(b,V,dive,pu,rk);}
 // Ein Bild der Gegenwehr; gibt true zurück, wenn er auf der Stelle steht (dann laufen die Beine nicht)
-function wehrStep(V,dt,x,y){const w=V.bw;if(!w)return false;const B=act(w.by);
- if(!K.OPT.wehr||!upright(V)||!B||B.g.dead){wehrEnd(V);return false;}
- w.t+=dt;const t=w.t,s=figS(V),face=B.x>=V.x?1:-1;{const r2=wehrStep2(V,w,B,dt);if(r2!==null)return r2;}
+function wehrStep(V,dt,x,y){if(!V.bw&&V.holdNext&&upright(V))holdStart(V);const w=V.bw;if(!w)return false;const B=act(w.by);
+ if(!K.OPT.wehr||!(w.kind==='hold'?holdOk(V):upright(V))||!B||B.g.dead&&w.kind!=='hold'){wehrEnd(V);return false;}
+ w.t+=dt;const t=w.t,s=figS(V),face=B.x>=V.x?1:-1;{const r2=wehrStep2(V,w,B,dt);if(r2!==null)return r2;const r3=nahStep(V,w,B,dt);if(r3!==null)return r3;}
  if(w.kind==='brace'){// tief, Gewicht vorn; fade aus, sobald er nicht mehr gemeint ist
   const meant=B.targetId===V.id&&(B.mode==='threat'||B.mode==='charge'&&B.phase===0);w.f=cl(w.f+(meant?dt/.3:-dt/.25),0,1);if(!meant&&w.f<=0){wehrEnd(V);return false;}
   const k=ease(w.f),br=Math.sin((S.battle.time+(V.seed||0))*2.6)*.4;
@@ -693,8 +707,162 @@ function drawShafts(ctx,b){if(!M.weaponArt)return;const t=S.battle?.time||0;
  for(const d of b.debris){const c=Math.cos(d.ang),s=Math.sin(d.ang),L=(d.r1-d.r0)*d.s/2,X=d.x,Y=d.y-d.z;seg(ctx,d.item,{x:X-c*L,y:Y-s*L},{x:X+c*L,y:Y+s*L},d.r0,d.r1);}}
 function stepDebris(b,dt){for(const d of b.debris){d.t+=dt;if(d.z>0||d.vz>0){d.vz-=G*dt;d.z=Math.max(0,d.z+d.vz*dt);d.x+=d.vx*dt;d.ang+=d.av*dt;if(d.z<=0){d.vz=0;d.av=0;d.ang=Math.atan2(Math.sin(d.ang)*.2,Math.cos(d.ang));d.vx=0;}}}}
 
+// ---------------------------------------------------------------- Nahbereich (ST3c1): Hornstoß von unten, Hornschwenk, Ausschlagen
+// Fahrplan „Der Angriff des Stiers“, Punkt 2: steht der Gegner zu nah für einen Anlauf, bleiben Hornschwenk, Hornstoß von unten und Ausschlagen.
+// Steht er dicht vor dem Kopf: Kopf ganz tief, dann reißt der Stier das Horn von unten hoch (Bauch, Oberschenkel, Brust); manchmal hängt der Mann kurz am Horn,
+// wird angehoben und seitlich abgeschleudert (Lage am Horn, Wurf und Aufschlag aus ST3a2). Steht er neben dem Kopf: ausholen zur Gegenseite, dann schwenkt der
+// Kopf seitlich gegen ihn (über die Kopfdrehung thH aus ST2, kein Umklappen); der Mann wird herumgewirbelt und fängt sich oder fällt. Steht er hinter ihm:
+// Gewicht nach vorn, ein Hinterbein zieht an und schlägt nach hinten aus (Anschluss a.kick in stier.js); der Mann wird nach hinten geworfen und hält sich die
+// getroffene Stelle (im Stand oder nach dem Aufstehen). Ob er ausweicht und was ihm geschieht, entscheidet der Kampfkern; getroffen wird nur, wenn Horn oder Huf
+// die Stelle im Bild wirklich erreichen (Abstand gemessen wie in ST3a1). Notausschalter K.OPT.nah (?stierNah=0): Verhalten wie ST3b2. Werte vorläufig (ST19).
+const NAH_PARTS={hook:['belly','lt','rt','chest'],swing:['lt','rt','belly','chest','ls','rs','lua','rua'],kick:['belly','chest','lt','rt']};
+const NAH_EN={belly:'belly',chest:'ribs',lt:'thigh',rt:'thigh',ls:'shoulder',rs:'shoulder',lua:'arm',rua:'arm',head:'head',neck:'neck'};
+const SW_B=.7;// Schwenk: der Mann steht schräg vorn neben dem Kopf (Winkel vom Nackenansatz)
+// Proben aus dem Skelett (einmal je Tier): Hornspitze mit tiefem Kopf und mitten im Hochreißen, Nackenansatz und Hornspitze beim Schwenk, Huf beim Ausschlagen
+function nahProbe(D,SH){const a=C.actor(D,'stand');a.SH=SH;C.step(a,0,0);a.hl=1;const R1=C.rig(a,0);a.hl=.5;a.jerk=.4;const R2=C.rig(a,0);a.jerk=0;a.hl=.85;const R3=C.rig(a,0);
+ a.hl=0;a.kick=1;a.kickLeg=2;const R4=C.rig(a,0),l=R4.legs[2];a.kick=0;
+ return {low:tipLocal(R1,SH,D),mid:tipLocal(R2,SH,D),sw:tipLocal(R3,SH,D),nb:[R3.nbx,R3.nby],hoof:[l.fx,l.fy],hip:R4.hx};}
+// Hornspitze beim Schwenk: Kopf und Hals drehen um den Nackenansatz in der Ebene der Arena (Winkel ang zur Seite side)
+function swingTip(b,ang,side){const R=b.fig._R,f=facing(b),u=uOf(b);if(!R)return hornTip(b);const [tx,ty]=tipLocal(R,b.P.SH,b.stier),Lt=tx-R.nbx;
+ return {x:b.x+f*(R.nbx+Math.cos(ang)*Lt)*u,y:b.y+ty*u,z:side*Math.sin(ang)*Lt*u};}
+function hoofW(b){const R=b.fig._R;if(!R)return {x:b.x,y:b.y};const l=R.legs[b.kickLeg??2];return toWorld(b,l.fx,l.fy);}
+// Abstand im Bild zwischen Horn oder Huf und der Stelle (Versatz in der Tiefe zählt nicht als Höhenfehler, wie contact())
+function nahContact(kind,b,V,part,w){let q;try{q=M.contactAnchor(V,part);}catch{q={x:V.x,y:V.y-40};}const dx=q.x-w.x,dy=q.y-(V.y-b.y)-w.y,d=Math.hypot(dx,dy),
+  e={kind,part,dx,dy,d,cm:d/(1.14*81/180),t:S.battle?.time||0,v:Math.round(b.fig.v||0),hl:+(b.fig.hl||0).toFixed(2)};K.contacts.push(e);if(K.contacts.length>200)K.contacts.shift();return e;}
+function nearPart(b,V,w,L,pen){let best=null;for(const p of L){if(V.g.body[p]?.missing)continue;let q;try{q=M.contactAnchor(V,p);}catch{continue;}const d=Math.hypot(q.x-w.x,q.y-(V.y-b.y)-w.y)+(pen?.[p]||0);if(!best||d<best.d)best={p,d};}return best;}
+const partY=(V,p,b)=>{try{return M.contactAnchor(V,p).y-(V.y-b.y);}catch{return b.y-40;}};
+// Wo der Mann zum Rind steht: vorn (fx > 0, Bildpunkte ab Rumpfmitte), in der Tiefe dz
+const rel=(b,V)=>({fx:(V.x-b.x)*facing(b),dz:V.y-b.y});
+// Wo das Rind für den Angriff stehen muss (für den erzwungenen Angriff im Editor; im Kampf greift er nur an, wenn der Mann schon so steht)
+function nahSpot(b,V,kind){const u=uOf(b),N=b.NP,dir=kind==='kick'?(b.x>=V.x?1:-1):(V.x>=b.x?1:-1),side=b.nahSide||Math.sign(V.y-b.y)||1;
+ if(kind==='hook')return {x:V.x-dir*(N.mid[0]*u+(V.r||12)*.25),y:V.y,dir};
+ if(kind==='swing'){const Lt=(N.sw[0]-N.nb[0])*u;return {x:V.x-dir*(N.nb[0]*u+Lt*.88*Math.cos(SW_B)),y:cl(V.y-side*Lt*.88*Math.sin(SW_B),BY[0],BY[1]),dir};}
+ // er kommt von vorn heran (vorn hält ihn der Rumpf auf Abstand), tritt im Stand um und hat den Mann dann gut eine Huflänge hinter der Kruppe
+ return {x:V.x+dir*Math.max(Math.abs(N.hip)*u+10+(V.r||12)*.8+3,b.P.SH.L*.5*u+6+(b.r+(V.r||12))*.8+4),y:V.y,dir};}
+// Liegt der Mann so, dass ein Nahangriff passt? (Bildpunkte; Vorschlag)
+function nahZone(b,V){const u=uOf(b),N=b.NP,{fx,dz}=rel(b,V),a=Math.abs(dz),Lt=(N.sw[0]-N.nb[0])*u,r=V.r||12;
+ if(fx>N.mid[0]*u-14&&fx<N.mid[0]*u+r+10&&a<14)return 'hook';
+ const nx=fx-N.nb[0]*u,rr=Math.hypot(nx,a),be=Math.atan2(a,nx);if(a>=10&&rr>Lt*.55&&rr<Lt+r*.6&&be>.35&&be<1.25)return 'swing';
+ if(fx<N.hip*u&&fx>N.hoof[0]*u*.88-r*.5&&a<16)return 'kick';return null;}
+function nahTry(b,T,only){if(!K.OPT.nah||!human(T)||!upright(T)||b.energy<8||(b.nahCool||0)>S.battle.time||b.fig.turn||b.fig.turnWant)return false;
+ const z=nahZone(b,T);if(!z||only&&z!==only)return false;b.nahCool=S.battle.time+.6;if(Math.random()>.55+.35*b.P.wild)return false;startNah(b,T,z,false);return true;}
+K.nahZone=nahZone;K.nahSpot=nahSpot;K.swingTip=swingTip;K.hoofW=hoofW;
+function startNah(b,T,kind,forced){const f=facing(b);halt(b);b.targetId=T.id;b.nahKind=kind;b.nahSide=forced&&Math.abs(T.y-b.y)<8?1:Math.sign(T.y-b.y)||(Math.random()<.5?-1:1);// im Editor steht der Mann auf der nahen Seite (gut zu sehen)
+b.nahRes=null;b.nahHit=null;b.nahMin=null;b.nahSet=!!forced;b.nahArr=false;b.nahPart=null;b.nahBest=null;
+ state(b,kind);b[kind==='hook'?'hooks':kind==='swing'?'swings':'kicks']++;b.energy-=4;if(!forced)nahGo(b,T);
+ // Ausgang (Kampfkern): ausweichen (weniger Zeit als vor dem Anlauf), sonst je nach Angriff; erzwungener Ausgang im Editor zählt vor
+ const fo=K.forceOut&&b.team===0&&(NAH_OUT[K.forceOut]===kind||K.forceOut==='nahMiss')?K.forceOut:null;if(fo)K.forceOut=null;
+ const pu=isPuppe(T),rk=K.OPT.reakt,P=b.P,wr=(T.g.weight||80);let o;
+ if(fo)o=fo==='nahMiss'?'miss':fo;
+ else if(!(pu&&rk==='stand')&&Math.random()<dodgeP(b,T,.35)*.55*K.OPT.ausweichen)o='miss';
+ else if(kind==='hook')o=K.OPT.spiess&&Math.random()<cl(impaleP(b,T,.9)*2.4,.12,.6)?'hookLift':'hookStab';
+ else if(kind==='swing')o=Math.random()<cl(.22+.3*P.mass/(wr*8)-((T.g.stats.agility||48)-50)*.004,.15,.7)?'swingFall':'swingCatch';
+ else o=Math.random()<cl(.28+.3*P.mass/(wr*7),.2,.75)?'kickFall':'kickHold';
+ b.nahOut=o;
+ if(kind==='kick')log(b.g.name+' shifts its weight onto its forelegs. '+T.g.name+' is standing exactly where a sensible man would not.');
+ else if(kind==='swing')log(b.g.name+' swings its head round at '+T.g.name+', who is standing far too close to be charged and much too close to be safe.');
+ else log(b.g.name+' drops its head right under '+T.g.name+'. Too close for a run, which is not the same as too close.');}
+// Los: Seite und (beim Ausschlagen) das Bein auf der Seite des Manns erst jetzt festlegen, das Rind steht nun richtig
+function nahGo(b,V){b.phase=1;b.pc=0;b.clock=0;b.nahSide=Math.sign(V.y-b.y)||b.nahSide;b.kickLeg=facing(b)>0?2:0;}// Ausschlagen mit dem Hinterbein der nahen Seite (im Bild vorn, gut zu sehen)
+// Ein Bild des Nahangriffs
+function nah(b,dt,t){const fig=b.fig,P=b.P,V=act(b.targetId),k=b.nahKind,c=b.clock,f=facing(b),u=uOf(b);
+ const end=cool=>{b.hlOver=null;b.jerk=0;b.kick=0;b.swH=0;C.head(fig,'up');state(b,'approach');b.threatDone=true;b.cool=cool??rnd(.5,1);b.nahCool=S.battle.time+rnd(1.2,2.2);};
+ if(b.phase===0){// Stellung nehmen (nur für den erzwungenen Angriff im Editor): hingehen, dann zum Mann (Hornstoß, Schwenk) oder von ihm weg (Ausschlagen) drehen
+  if(!V||V.g.dead||!upright(V)){end();return;}const sp=nahSpot(b,V,k),dx=sp.x-b.x,dy=sp.y-b.y;
+  if(b.nahArr||Math.abs(dx)<14&&Math.abs(dy)<12){b.nahArr=true;halt(b);const ok=faceTo(b,{x:b.x+sp.dir*100});
+   if(ok&&(fig.v||0)<2&&!C.moving(fig)){if(nahZone(b,V)===k||c>12)nahGo(b,V);
+    // Ausschlagen im Editor: das Rind kann nicht rückwärts gehen; die Übungsfigur tritt von hinten heran, wie ein Gladiator, der es von hinten versucht
+    else if(k==='kick'&&isPuppe(V)&&!V.bw)V.bw={kind:'stepIn',by:b.id,t:0,tx:b.x-f*(Math.abs(b.NP.hip)*u+16+(V.r||12)*.8),ty:b.y-5,y0:V.y,T:5};
+    else if(Math.abs(dx)>40||Math.abs(dy)>30)b.nahArr=false;}}
+  else if(Math.abs(dx)<26&&Math.abs(dy)>=12)drive(b,sp.x-sp.dir*60,sp.y,'walk',true);
+  else drive(b,sp.x,sp.y,Math.abs(dx)>140?'trot':'walk',false);if(c>16)end();return;}
+ halt(b);if(!V||V.g.dead&&!V.horn){end();return;}
+ const pu=c,o=b.nahOut;
+ if(k==='hook'){// 1 Kopf ganz tief (0,35 s), 2 Horn von unten hochreißen (0,24 s), 3 oben halten (angehoben: hängt am Horn), 4 Kopf zurück
+  if(b.phase===1){const e=ease(c/.35);b.hlOver=lerp(b.hl0??=fig.hl||0,1,e);if(c>.05&&!b.snort){b.snort=1;C.expr(fig,'snort',t);}
+   if(o==='miss'&&c>.22&&!b.nahRes){b.nahRes='miss';nahDodge(b,V,k);}
+   if(c>=.35){b.phase=2;b.pc=c;b.hl0=null;b.snort=0;}}
+  else if(b.phase===2){const uu=cl((c-b.pc)/.24,0,1),e=ease(uu);b.hlOver=1-e;b.jerk=e;
+   if(!b.nahRes&&upright(V)){// die Stelle, an der die Spitze am nächsten vorbeikommt: getroffen im Bild, in dem sie sich wieder entfernt (Abstand gemessen)
+    const tip=hornTip(b),cand=o==='hookLift'?['belly',b.lead==='l'?'rt':'lt']:NAH_PARTS.hook,best=nearPart(b,V,tip,cand,{belly:0,chest:3,lt:4,rt:4}),pb=b.nahBest,r=V.r||12;
+    if(best&&pb&&best.d>pb.d&&pb.d<=r+10||uu>=1){const use=pb&&(!best||pb.d<best.d)?pb:best;b.nahPart=use?use.p:'belly';const e2=nahContact('hook',b,V,b.nahPart,tip);
+     b.nahRes=use&&use.d<=r+10?o:'air';nahHit(b,V,k,b.nahRes,b.nahPart,e2);}
+    b.nahBest=best;}
+   if(uu>=1){b.phase=3;b.pc=c;}}
+  else if(b.phase===3){b.jerk=1;b.hlOver=0;if(V.horn&&c-b.pc>.22){V.horn.near=b.nahSide>0;release(b,V,'fling');b.lifts++;}if(c-b.pc>(b.nahRes==='hookLift'?.3:.12)){b.phase=4;b.pc=c;}}
+  else{const e=ease((c-b.pc)/.4);b.jerk=1-e;b.hlOver=0;if(e>=1)end();}
+  return;}
+ if(k==='swing'){// 1 ausholen zur Gegenseite (0,3 s), 2 Schwenk gegen ihn (0,26 s), 3 zurück (0,45 s); Winkel ang (positiv: zu ihm), Kopf halb tief
+  const sd=b.nahSide,set=a=>{b.ang=a;b.swH=sd*f*a;};
+  if(b.phase===1){const e=ease(c/.3);set(-.38*e);b.hlOver=lerp(b.hl0??=fig.hl||0,.85,e);if(o==='miss'&&c>.2&&!b.nahRes){b.nahRes='miss';nahDodge(b,V,k);}if(c>=.3){b.phase=2;b.pc=c;b.hl0=null;C.expr(fig,'toss',t);}}
+  else if(b.phase===2){const uu=cl((c-b.pc)/.26,0,1),a=lerp(-.38,1.05,ease(uu));set(a);b.jerk=.25*Math.sin(uu*Math.PI);
+   if(!b.nahRes&&upright(V)){const N=b.fig._R,nbx=b.x+f*(N?N.nbx:b.NP.nb[0])*u,nx=(V.x-nbx)*f,dz=Math.abs(V.y-b.y),be=Math.atan2(dz,nx);
+    if(a>=be||uu>=1){const tip=swingTip(b,a,sd),Lt=Math.hypot(tip.x-nbx,tip.z),rr=Math.hypot(nx,dz),r=V.r||12;
+     const pen={};for(const p of NAH_PARTS.swing)pen[p]=p===(sd>0?'lt':'rt')||p===(sd>0?'ls':'rs')||p===(sd>0?'lua':'rua')||p==='belly'||p==='chest'?0:6;const part=nearPart(b,V,tip,NAH_PARTS.swing,pen)?.p||'belly';
+     const e2=nahContact('swing',b,V,part,{x:tip.x,y:tip.y});b.nahRes=rr<Lt+r*1.1&&rr>Lt*.45&&a>=be?o:'air';b.nahDbg={rr,Lt,be,a,nx,dz};nahHit(b,V,k,b.nahRes,part,e2);}}
+   if(uu>=1){b.phase=3;b.pc=c;}}
+  else{const e=ease((c-b.pc)/.45);set(1.05*(1-e));b.jerk=0;b.hlOver=.85*(1-e);if(e>=1)end();}
+  return;}
+ // Ausschlagen: 1 Gewicht nach vorn, Bein zieht an (0,3 s), 2 Huf schnellt nach hinten (0,15 s), 3 zurück (0,4 s)
+ if(b.phase===1){const e=ease(c/.3);b.kick=-.3*e;b.hlOver=lerp(b.hl0??=fig.hl||0,.35,e);if(o==='miss'&&c>.18&&!b.nahRes){b.nahRes='miss';nahDodge(b,V,k);}if(c>=.3){b.phase=2;b.pc=c;b.hl0=null;}}
+ else if(b.phase===2){const uu=cl((c-b.pc)/.15,0,1);b.kick=lerp(-.3,1,ease(uu));
+  if(!b.nahRes&&upright(V)&&(b.kick>=.75||uu>=1)){const h=hoofW(b),L=NAH_PARTS.kick.filter(p=>!V.g.body[p]?.missing);let part=L[0],bd=1e9;for(const p of L){const d=Math.abs(partY(V,p,b)-h.y);if(d<bd){bd=d;part=p;}}
+   const e2=nahContact('kick',b,V,part,h);b.nahRes=e2.d<=(V.r||12)+12?o:'air';nahHit(b,V,k,b.nahRes,part,e2);}
+  if(uu>=1){b.phase=3;b.pc=c;}}
+ else{const e=ease((c-b.pc)/.4);b.kick=1-e;b.hlOver=.35*(1-e);if(e>=1)end();}}
+// Ausweichen im Nahbereich (nur Bild, entschieden in startNah): zurückspringen (Fußarbeit des Rückwärtssprungs aus 1.0), beim Schwenk geduckt
+function nahDodge(b,V,kind){b.nahMiss++;if(!upright(V)){return;}const away=kind==='kick'?-facing(b):facing(b);
+ if(!K.OPT.wehr){V.x=cl(V.x+away*20,BX[0],BX[1]);return;}
+ V.bw={kind:'nahBack',by:b.id,t:0,T:.42,x0:V.x,y0:V.y,dx:away*rnd(22,30),dy:kind==='swing'?b.nahSide*rnd(4,9):0,duck:kind==='swing'?1:0,from:poseNow(V)};V.a=away>0?Math.PI:0;V.jumpTimer=.26;V.pendingStrike=null;V.wind=0;
+ log(kind==='kick'?V.g.name+' hops back. The hoof goes past his knee with a noise like a door slamming.':kind==='swing'?V.g.name+' ducks and skips back. The horn takes the air where his hip was.':V.g.name+' jumps back as the horn comes up. It misses him by the width of a bad thought.');}
+// Treffer im Nahbereich: Schaden über die Wege des Spiels (M.hit über strike), Bewegung des Manns nur Bild
+function nahHit(b,V,kind,res,part,e2){if(res==='miss')return;
+ if(res==='air'){b.nahMiss++;log(kind==='kick'?b.g.name+' kicks out and finds nothing but air behind it.':b.g.name+"'s horn hooks the air an inch short of "+V.g.name+'.');return;}
+ const P=b.P,f=facing(b),sd=b.nahSide,ex=part;b.nahHit={kind,res,part,d:e2.d,cm:e2.cm};b.nahHits++;
+ if(kind==='hook'){const dmg=P.gore*(res==='hookLift'?.6:.45)*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'gore',dmg,ex);b.hornBlood=1;
+  if(res==='hookLift'&&!V.g.dead&&K.OPT.wehr){// angehoben: er klappt über dem Horn ein, hängt kurz, dann schleudert der Stier ihn seitlich ab (Wurf aus ST3a2)
+   wehrEnd(V);delete V.bwArms;if(!M.knockdown(V,'Hooked up by '+b.g.name,3)){V.fallTimer=V.fallDuration=3;V.riseDuration=V.riseDuration||1.25;V.state='fallen';}
+   V.fallSide=1;V.a=b.x<V.x?Math.PI:0;V.kx=V.ky=0;V.wind=0;V.pendingStrike=null;V.block=false;
+   V.horn={by:b.id,part:ex,near:sd>0,sw:0,swv:0,fold:.75,base:0,bl:0};b.victim=V.id;b.tipPrev=null;
+   log(b.g.name+' brings its '+(b.lead==='l'?'left':'right')+' horn up into '+V.g.name+"'s "+NAH_EN[ex]+(ok?'':' (the armour turns the point)')+' and lifts him clean off his feet, folded over the horn like washing on a line.');}
+  else{nahStagger(b,V,ex,'hook',f,res);log(ok?b.g.name+' stabs upward into '+V.g.name+"'s "+NAH_EN[ex]+'. He staggers back holding it, which is the natural thing to do and no help at all.':b.g.name+' jabs up at '+V.g.name+'. The armour holds; his dignity does not.');}
+  return;}
+ if(kind==='swing'){const dmg=P.gore*.35*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'gore',dmg,ex);b.hornBlood=Math.min(1,(b.hornBlood||0)+.4);if(!V.g.dead)nahSpin(b,V,ex,res);
+  log(ok?b.g.name+"'s horn catches "+V.g.name+' across the '+NAH_EN[ex]+' and spins him round like a door in the wind.':b.g.name+' swipes '+V.g.name+' with the side of its horn. The armour rings and he turns a full circle anyway.');return;}
+ const dmg=P.hoof*1.3*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'hoof',dmg,ex);// Ausschlagen
+ if(!V.g.dead){if(res==='kickFall'){const D=cl(22+14*Math.sqrt(P.mass/(V.g.weight||80)),24,60),tt=.25+D/400,away=-f;M.knockdown(V,'Kicked flat by '+b.g.name,2.2);bestSide(b,V,away);V.kx=V.ky=0;
+   b.toss={id:V.id,vx:away*2*D/tt,vy:sd*D*.12*2/tt,left:tt,T:tt};wehrEnd(V);if(K.OPT.wehr)V.holdNext={part:ex,by:b.id,T:rnd(1.4,2)};}
+  else nahStagger(b,V,ex,'kick',-f,res);}
+ log(ok?b.g.name+' kicks backwards and catches '+V.g.name+' in the '+NAH_EN[ex]+(res==='kickFall'?'. He sits down three paces away and holds it.':'. He folds round the place and holds it.'):b.g.name+' lands a hoof on '+V.g.name+"'s armour. It is a very loud way of being lucky.");}
+// Bewegungen des Manns (Fahrplan „Bewegungen der Gladiatoren“): getroffene Stelle halten, herumgewirbelt werden
+// Stelle halten geht auch kniend (das Spiel lässt ihn nach einem Treffer manchmal in die Knie gehen)
+const holdOk=V=>human(V)&&!V.g.dead&&!V.down&&!((V.fallTimer||0)>0)&&V.state!=='fallen'&&!V.horn&&!V.fly;
+function nahStagger(b,V,part,kind,away,res){if(!K.OPT.wehr||!holdOk(V))return;const D=kind==='kick'?rnd(20,30):rnd(10,18);
+ V.bw={kind:'hold',by:b.id,t:0,T:rnd(1.3,1.9),part,x0:V.x,y0:V.y,dx:away*D,push:.3,from:poseNow(V),fa:V.a};V.pendingStrike=null;V.wind=0;}
+function holdStart(V){const h=V.holdNext;V.holdNext=null;if(!K.OPT.wehr)return;V.bw={kind:'hold',by:h.by,t:0,T:h.T,part:h.part,x0:V.x,y0:V.y,dx:0,push:0,from:poseNow(V),fa:V.a,after:1};}
+function nahSpin(b,V,part,res){if(!K.OPT.wehr||!upright(V)){if(res==='swingFall'){M.knockdown(V,'Spun off his feet by '+b.g.name,2);bestSide(b,V,facing(b));}else M.stagger?.(V,16,b.nahSide>0?Math.PI/2:-Math.PI/2);return;}
+ V.bw={kind:'spun',by:b.id,t:0,T:res==='swingFall'?.5:.95,part,x0:V.x,y0:V.y,dz:b.nahSide*rnd(22,32),dx:facing(b)*rnd(4,10),fall:res==='swingFall',fa:V.a,from:poseNow(V)};V.pendingStrike=null;V.wind=0;}
+// Ein Bild dieser Bewegungen (aus wehrStep); null: nicht von hier
+function nahStep(V,w,B,dt){const t=w.t,s=figS(V);
+ if(w.kind==='stepIn'){const d=w.tx-V.x;V.a=d>=0?0:Math.PI;V.x+=Math.sign(d)*Math.min(Math.abs(d),48*dt);V.y+=cl(w.ty-V.y,-30*dt,30*dt);if(Math.abs(d)<1.5||t>=w.T)wehrEnd(V);return false;}
+ if(w.kind==='nahBack'){const u=cl(t/.26,0,1),k=1-Math.pow(1-u,2.4);V.x=cl(w.x0+w.dx*k,BX[0],BX[1]);V.y=cl(w.y0+w.dy*k,BY[0],BY[1]);const land=Math.sin(cl((t-.2)/.22,0,1)*Math.PI);
+  pose(V,{lean:-2.5*Math.sin(u*Math.PI)+1.5*land,duck:(w.duck?4.5:1)*Math.sin(cl(t/.3,0,1)*Math.PI)+2*land,headX:-1.5*Math.sin(u*Math.PI),knee:.2*land});if(t>=w.T){V.jumpTimer=0;wehrEnd(V);V.cool=Math.min(V.cool||0,.2);}return true;}
+ if(w.kind==='hold'){// getroffen: zurückgestoßen (kurz), krümmt sich um die Stelle und hält sie mit beiden Händen; zittert, richtet sich langsam wieder auf
+  V.a=w.fa;const kn=(V.kneeTimer||0)>0,pu=cl(t/w.push,0,1),k=w.push?1-Math.pow(1-pu,3):1;if(!kn){V.x=cl(w.x0+w.dx*k,BX[0],BX[1]);V.y=w.y0;}else w.push=0;
+  const inn=ease(cl((t-(w.push?w.push*.4:0))/.22,0,1)),out=ease(cl((t-(w.T-.35))/.35,0,1)),g=inn*(1-out),hy=HY[w.part]??-35,low=cl((-hy-23)/24,0,1),tr=Math.sin((t+(V.seed||0))*23)*.25;
+  pose(V,{lean:(3+2*(1-low))*g+(w.push?-3*Math.sin(pu*Math.PI):0),duck:(2.5+3*(1-low))*g,headX:(1.5+tr*.3)*g,headY:1*g,knee:kn?0:(.14+.12*(1-low))*g,tilt:.03*g*tr});
+  const px=w.part==='lt'||w.part==='rt'?5:7,py=hy+1+2*(1-low)*g;arms(V,{main:{x:px,y:py},off:{x:px-2,y:py-2},angle:1.1,lean:1},g);
+  V.cool=Math.max(V.cool||0,.2);if(t>=w.T&&!(kn&&t<w.T*2)){wehrEnd(V);V.cool=Math.min(V.cool||0,.3);}return true;}
+ if(w.kind==='spun'){// herumgewirbelt: das Horn reißt ihn zur Seite und dreht ihn um sich selbst (Blick zurück, dann wieder nach vorn), Arme fliegen, er taumelt; fängt sich oder fällt
+  const u=cl(t/.45,0,1),k=1-Math.pow(1-u,2.2);V.x=cl(w.x0+w.dx*k,BX[0],BX[1]);V.y=cl(w.y0+w.dz*k,BY[0],BY[1]);
+  const turned=t>.1&&t<.38;V.a=turned?w.fa+Math.PI:w.fa;const fl=Math.sin(cl(t/.55,0,1)*Math.PI),rec=ease(cl((t-.55)/.4,0,1));
+  pose(V,{tilt:(turned?.1:-.12)*fl,lean:-3.5*fl*(1-rec),duck:2.5*fl+1.5*rec*(1-rec),headX:-2*fl,knee:.12*fl+.15*rec*(1-rec)});
+  arms(V,{main:{x:15,y:-54},off:{x:-13,y:-51},angle:-1.6,lean:-2},fl*(1-rec));
+  if(w.fall&&t>=w.T){wehrEnd(V);delete V.bwArms;M.knockdown(V,'Spun off his feet by '+B.g.name,2);bestSide(B,V,facing(B));V.ky=(V.ky||0)+Math.sign(w.dz)*14;return false;}
+  if(t>=w.T){wehrEnd(V);V.cool=Math.min(V.cool||0,.3);}return true;}
+ return null;}
 // ---------------------------------------------------------------- Bild: Skelett rechnen, Ort aus den Hufen übernehmen
-function animate(b,dt,t){const fig=b.fig;C.step(fig,dt,t);if(b.hlOver!=null)fig.hl=b.hlOver;fig.jerk=b.jerk||0;
+function animate(b,dt,t){const fig=b.fig;C.step(fig,dt,t);if(b.hlOver!=null)fig.hl=b.hlOver;fig.jerk=b.jerk||0;fig.kick=b.kick||0;fig.kickLeg=b.kickLeg??2;if(b.swH&&!fig.turn)fig.thH=fig.th+b.swH;
  if(b.mode==='blown'||b.energy<20)fig.ex=Math.max(fig.ex||0,b.mode==='blown'?1:.6);// pumpende Flanken, offene Nüstern
  fig._R=C.rig(fig,t);
  const u=uOf(b),dx=(fig.ox-b.lox)*u,dz=(fig.oz-b.loz)*u*C.DK;b.lox=fig.ox;b.loz=fig.oz;const X=xb(b);
@@ -743,7 +911,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
    const still=wehrStep(a,dt,x,y);M.updateLocomotion(a,still?a.x:x,still?a.y:y,p,dt*1.12);}
   M.collisionPairs({actors:b.actors.filter(a=>!a.stier&&!a.horn&&!a.fly)});
   // Menschen stehen nicht im Rind: sie weichen dem Körper (Rumpf als längliche Form), nicht im schnellen Lauf (da wird gerammt) und nicht, wer liegt
-  for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly){const L=c.P.SH.L*.5*uOf(c)+6,dx0=a.x-c.x,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=(c.r+(a.r||14))*.8;
+  for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly){const dx0=a.x-c.x,rear=dx0*facing(c)<0&&c.NP,L=rear?Math.abs(c.NP.hip)*uOf(c)+10:c.P.SH.L*.5*uOf(c)+6,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=rear&&ex?(a.r||14)*.8+2:(c.r+(a.r||14))*.8;// ST3c1: hinter dem Rind zählt das Hinterteil (Kruppe), nicht die Rumpfellipse
    if(d<min){if(ex===0){a.y+=Math.sign(dy||1)*(min-Math.abs(dy*1.6))*.4;}else{a.x+=ex/d*(min-d)*.6;a.y+=dy/d*(min-d)*.3;}}}
   M.stepProjectiles(dt);
   for(const a of b.actors)if(a.g.dead&&!a.death)a.death=true;
@@ -756,7 +924,7 @@ K.fixed=fixed;
 const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.stier)return inner.apply(this,arguments);return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
-const CNT=['charges','sidesteps','dives','frights','shields','spears','breaks','cuts','cutHits','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces','butts','caved','impales','tosses','flings'];K.CNT=CNT;
+const CNT=['charges','sidesteps','dives','frights','shields','spears','breaks','cuts','cutHits','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces','butts','caved','impales','tosses','flings','hooks','swings','kicks','nahHits','nahMiss','lifts'];K.CNT=CNT;
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,deadBulls:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
  for(let i=0;i<n;i++){const b=K.build(make());b.time=b.startTime=0;S.battle=b;M.stains.length=0;let k=0;while(!b.ende&&k++<maxSeconds*60)fixed(1/60);
   const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;for(const a of b.actors)if(a.stier){for(const k of CNT)R[k]+=a[k]||0;if(a.g.dead)R.deadBulls++;}}
