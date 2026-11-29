@@ -4,7 +4,9 @@
 // Lage je Zelle fest aus Seed und Straßenlauf (weltgen.js wegLinienFein, Schritt 8 = genau der Lauf des Kartenstücks): Punkt auf der wichtigsten Straße der Zelle
 // (Kreuzungsplätze nahe der Kreuzung, sonst knapp vor der Mitte des Laufs), seitlich daneben auf trockenem, nicht zu steilem Land ohne Weg; Seite aus dem Seed,
 // sonst die andere Seite oder etwas weiter weg. Ortsflächen und Gebautes bleiben frei. Auf dem Platz wächst keine Natur.
-// Kein Bild der Kartei für Herberge, Karawanserei, Fort: bis N7e2 stehen dort Ersatzbilder (Raststation mit rotem Dach, Handelsposten, Wachturm), Vorschlag.
+// N7e2a (29.11.2026): eigene Bilder für Herberge (weg-inn, 2 × 2), Karawanserei (weg-caravanserai, 3 × 3) und Fort (weg-fort, 2 × 2), je mit Variante
+// (Karawanserei und Fort: auffällige Variante in einem Drittel der Plätze). Notausschalter ?n7e2a=0: Ersatzbilder aus N7e1 (Raststation mit rotem Dach,
+// Handelsposten, Wachturm). Begehbarkeit (N7e2b) und First Person (N7e2c) folgen.
 // Kosten: einmal je Zelle mit Haltepunkt (Lauf und, falls nicht geladen, ein Kartenstück ≈ 2 ms), gemerkt; je Bild nur Nachschlagen. Nichts hängt an der Weltgröße.
 // Kerne: läuft im Bildkern (bildkern.js), nie auf dem Hauptkern (Regel 13). Notausschalter ?n7e1=0 (Bildkern lädt die Datei dann nicht).
 // Wiederverwendet: Haltepunkte aus strassen.js (N5d), Straßenlauf aus weltgen.js, Kartei-Bilder weg-* und posten-* (übernommen), Kartei-Lader (N7a2b1),
@@ -13,13 +15,14 @@
 'use strict';
 var ZF=1024, ST=64, LEER=255;
 // Haltepunkt (strassen.js HALT) → Bildvarianten und Fläche (Felder). ersatz: kein eigenes Bild in der Kartei (kommt mit N7e2).
+var N7E2A=!(root.location&&/[?&]n7e2a=0/.test(root.location.search||''));
 var ART={
  rest:{ids:['weg-way-station','weg-way-station-b'],w:1},
  toll:{ids:['posten-toll-station-a','posten-toll-station-b'],w:2},
  well:{ids:['weg-roadside-well','weg-roadside-well-a','weg-roadside-well-b'],w:1},
- caravanserai:{ids:['posten-trading-post-a','posten-trading-post-b','posten-trading-post-c'],w:3,ersatz:true},
- inn:{ids:['weg-way-station-a'],w:1,ersatz:true},
- fort:{ids:['weg-watchtower-a'],w:1,ersatz:true},
+ caravanserai:N7E2A?{ids:['weg-caravanserai','weg-caravanserai','weg-caravanserai-a'],w:3}:{ids:['posten-trading-post-a','posten-trading-post-b','posten-trading-post-c'],w:3,ersatz:true},
+ inn:N7E2A?{ids:['weg-inn','weg-inn-a'],w:2}:{ids:['weg-way-station-a'],w:1,ersatz:true},
+ fort:N7E2A?{ids:['weg-fort','weg-fort','weg-fort-a'],w:2}:{ids:['weg-watchtower-a'],w:1,ersatz:true},
  watchtower:{ids:['weg-watchtower','weg-watchtower-b'],w:1},
  signpost:{ids:['weg-signpost','weg-signpost-a','weg-signpost-b','weg-signpost-c'],w:1}};
 var KREUZ={caravanserai:1,inn:1,signpost:1};      // stehen an Kreuzungen: nahe am Knoten
@@ -100,6 +103,6 @@ function neu(o){var G=o.G,A=o.A,J=o.J,seed=o.seed>>>0,GW=G.GW,GH=G.GH,WX=GW*ZF,L
   // Kartenstücke, deren Bild auf ein Kartei-Bild wartet (einmal abholen)
   wartende:function(){var L=[];WART.forEach(function(k){L.push(k)});WART.clear();return L}}}
 
-var R={ART:ART,neu:neu,halb:halb,malbild:malbild};
+var R={N7E2A:N7E2A,ART:ART,neu:neu,halb:halb,malbild:malbild};
 if(typeof module!=='undefined'&&module.exports)module.exports=R;else root.AT3RAST=R;
 })(typeof self!=='undefined'?self:this);

@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 8655,
+ "typMax": 9005,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -26346,6 +26346,60 @@
    "name": "Snow Hut 3 2 W",
    "status": "uebernommen",
    "datei": "obj/posten-schnee-huette-3-2-west.json"
+  },
+  {
+   "id": "weg-inn",
+   "version": 1,
+   "typ": 9000,
+   "kat": "anlage",
+   "name": "Roadside Inn",
+   "status": "uebernommen",
+   "datei": "obj/weg-inn.json"
+  },
+  {
+   "id": "weg-inn-a",
+   "version": 1,
+   "typ": 9001,
+   "kat": "anlage",
+   "name": "Roadside Inn B",
+   "status": "uebernommen",
+   "datei": "obj/weg-inn-a.json"
+  },
+  {
+   "id": "weg-caravanserai",
+   "version": 1,
+   "typ": 9002,
+   "kat": "anlage",
+   "name": "Caravanserai",
+   "status": "uebernommen",
+   "datei": "obj/weg-caravanserai.json"
+  },
+  {
+   "id": "weg-caravanserai-a",
+   "version": 1,
+   "typ": 9003,
+   "kat": "anlage",
+   "name": "Caravanserai B",
+   "status": "uebernommen",
+   "datei": "obj/weg-caravanserai-a.json"
+  },
+  {
+   "id": "weg-fort",
+   "version": 1,
+   "typ": 9004,
+   "kat": "anlage",
+   "name": "Road Fort",
+   "status": "uebernommen",
+   "datei": "obj/weg-fort.json"
+  },
+  {
+   "id": "weg-fort-a",
+   "version": 1,
+   "typ": 9005,
+   "kat": "anlage",
+   "name": "Burnt Road Fort",
+   "status": "uebernommen",
+   "datei": "obj/weg-fort-a.json"
   }
  ]
 }
