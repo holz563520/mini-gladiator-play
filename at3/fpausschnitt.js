@@ -52,6 +52,7 @@ function rolleFp(t,X,Y,u,v,g,r,z,BL){var base=t&15,L,c,a,e,q;
   if(e<24+(hb>>>4)%56)return 4;if(p<64)return base===BL.T_BOHLE?2:1;if(base===BL.T_KNUEPPEL)return z<50?2:0;return(hb&3)===0?1:z<26?3:0}
  return 0}
 var BF=4096,Z_PLAN=1;
+function WZf(){if(root.AT3WEGZEUG)return root.AT3WEGZEUG;try{if(typeof module!=='undefined'&&module.exports)return require('./wegzeug.js')}catch(e){}return null}   // N12c2b2b
 function BFm(){if(root.AT3BRFP)return root.AT3BRFP;try{if(typeof module!=='undefined'&&module.exports)return require('./brueckefp.js')}catch(e){}return null}   // N11b4b
 function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA,BR){   // N11b4b: BR(cx, cy) → Brückenstücke eines Kartenstücks (wie bruebild.js) oder null
    // N7b3: OK = Orte als Kulisse (kulisse unten) oder null; N7e2c: RA = Rastplätze (rast unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
@@ -85,6 +86,7 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
   var t=NAT.art(seed,X2,Y2,EB[e1],EW[e1],mx-mn);if(t<0||(frei&&!frei(X2,Y2)))continue;var v=NAT.versatz(seed,X2,Y2),du=(v[0]/32+v[1]/16)/2,dv=(v[1]/16-v[0]/32)/2;
   ox2.push(i+.5+du);oy2.push(j+.5+dv);oa.push(t);if(sperr&&sperr[t])sperre[j*N+i]=1}
  var AX=null;if(ra&&ra.O.length){AX=[];ra.O.forEach(function(d){if(d.x<0||d.y<0||d.x>=N||d.y>=N)return;var a=AX.indexOf(d.id);if(a<0){a=AX.length;AX.push(d.id)}ox2.push(d.x);oy2.push(d.y);oa.push(NAT.ARTEN.length+a)})}   // N7e2c: Brunnen, Wegweiser
+ var WZm=BA&&BA.hole?WZf():null;if(WZm)WZm.fp(BA.hole,ox,oy,N,WX).forEach(function(d){if(!AX)AX=[];var a=AX.indexOf(d.id);if(a<0){a=AX.length;AX.push(d.id)}ox2.push(d.x);oy2.push(d.y);oa.push(NAT.ARTEN.length+a)});   // N12c2b2b: Bank, Grube, Wegweiser, Schild am Weg
  var OD=ra&&ku?function(X,Y){var c=ra.dach(X,Y);return c>=0?c:ku.dach(X,Y)}:ra?ra.dach:ku&&ku.dach;
  var n=oa.length,kanten=(ku?ku.kanten:0)+(ra?ra.kanten:0)+(BA?gebaeude(BA,ox,oy,WX,WY,wandX,wandY,farbe,PF):0),dach=BA||ku||ra?walm(BA,ox,oy,WX,WY,farbe,PF,OD):null;
  var anl=AN?anlage(AN,BB,hole,ox,oy,WX,h,farbe):null,BFX=BR?BFm():null,bru=BFX?BFX.ausschnitt(BR,ox,oy,WX,WY,N):null;   // N11b4b: Brücken in First Person

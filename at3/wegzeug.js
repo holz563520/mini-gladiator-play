@@ -10,10 +10,13 @@
 // Je Kartenstück einmal ausgerechnet und am Puffer gemerkt (neuer Puffer = neue Rechnung), je Bild nur Kopieren der Bilder in 1× und ½.
 // Kerne: läuft im Bildkern (Hintergrundkern) über baubild.js sammeln, nie auf dem Hauptkern (Regel 13). Kosten je Bild nur für die Felder im Bild,
 // unabhängig von Ort und Weltgröße (Regel 14). Notausschalter ?n12c2b=0 (kein Kleinzeug, Bodenbild wie vorher).
+// N12c2b2b: Antippen (bei: Feld unter dem Finger oder Nachbar, dessen Bild zu diesem Feld hinüber steht → Kartei-Id, Name und Text aus kartei/text-en.json)
+// und First Person (fp: Dinge für den Ausschnitt von fpausschnitt.js wie Brunnen und Wegweiser N7e2c, Lage wie im Bodenbild). Notausschalter ?n12c2b2b=0.
 // Wiederverwendet: Verkleinern und Spiegeln aus baubild.js, Reihenfolge und Malen der Bauteile (baubild.sammeln, bodenbild.bild), Wegschicht aus bau.js.
 (function(root){
 'use strict';
 var AN=!(typeof self!=='undefined'&&self.location&&/[?&]n12c2b=0/.test(self.location.search||''));
+var AN2=!(typeof self!=='undefined'&&self.location&&/[?&]n12c2b2b=0/.test(self.location.search||''));   // N12c2b2b
 var ST=64,F=ST*ST,GW=F*8,A_HAUS=7;
 var ARTEN=['weg-bench','weg-bench-a','weg-refuse-pit','weg-refuse-pit-a','weg-park-signpost','weg-queue-sign'];
 var BANK=0,GRUBE=2,WEISER=4,SCHILD=5;
@@ -65,7 +68,26 @@ function sammeln(a,hole,B,x0,y0,n,lod,ECK,aus){if(!AN||!B||!a||lod>1)return 0;
   aus.push({tief:i+j+(s<2?.3:-.3),i:i,o:1,sp:(s&1?t.L:t.M)[lod],x:Math.round((i+u-j-v)*hw),y:Math.round((i+u+j+v)*hh-hg*st),m:0,id:t.id,ersatz:t.ersatz,klein:1});z++}
  return z}
 
-var WZ={ARTEN:ARTEN,KLEIN:KLEIN,BANK:BANK,GRUBE:GRUBE,WEISER:WEISER,SCHILD:SCHILD,klasse:klasse,plaetze:plaetze,vorbereiten:vorbereiten,sammeln:sammeln,
- an:function(v){if(v!=null)AN=!!v;return AN}};
+// N12c2b2b Antippen: X, Y Weltfeld (X läuft über die Naht, WX = Weltbreite in Feldern). Erst das Feld selbst, dann die vier Nachbarn, deren Bild zur
+// Kante dieses Felds hinüber steht (Bank, Grube und Schild stehen am Rand zur freien Seite). Gibt {id, x, y, selbst} oder null. Kosten: höchstens 5 Kartenstücke,
+// je Kartenstück die gemerkten Plätze (einmal gerechnet, siehe plaetze).
+function bei(hole,X,Y,WX){if(!AN||!AN2||!hole)return null;
+ function such(x,y,s){x=WX?((x%WX)+WX)%WX:x;if(y<0)return -1;var cx=x>>6,cy=y>>6,a=hole(cx,cy);if(!a||a.length<GW+F)return -1;var P=plaetze(a,cx,cy,hole),q=((y&63)<<6)|(x&63);
+  for(var k=0;k<P.length;k+=3)if(P[k]===q&&(s<0||P[k+2]===s))return P[k+1];return -1}
+ var b=such(X,Y,-1);if(b>=0)return{id:ARTEN[b],x:X,y:Y,selbst:1};
+ for(var s=0;s<4;s++){b=such(X-DX[s],Y-DY[s],s);if(b>=0)return{id:ARTEN[b],x:X-DX[s],y:Y-DY[s],selbst:0}}
+ return null}
+// N12c2b2b First Person: Kleinzeug im Ausschnitt (ox, oy linke obere Ecke, N Felder je Seite, WX Weltbreite). Gibt [{x, y, id}] in Ausschnitt-Feldern
+// (Bildmitte wie im Bodenbild: Feldmitte, 0,3 Feld zur freien Kante). Kein Sperren: man läuft vorbei wie an einem Wegweiser (Empfehlung ohne Rückfrage).
+// Kosten: nur die Kartenstücke des Ausschnitts (höchstens 9 bei 96 Feldern), je Stück die gemerkten Plätze.
+function fp(hole,ox,oy,N,WX){var L=[];if(!AN||!AN2||!hole)return L;
+ for(var cy=oy>>6;cy<=(oy+N-1)>>6;cy++)for(var cxr=ox>>6;cxr<=(ox+N-1)>>6;cxr++){var cx=WX?(((cxr*64)%WX+WX)%WX)>>6:cxr,a=hole(cx,cy);if(!a||a.length<GW+F)continue;
+  var P=plaetze(a,cx,cy,hole);
+  for(var k=0;k<P.length;k+=3){var q=P[k],X=cx*64+(q&63),Y=cy*64+(q>>6),i=X-ox;if(WX){i=((i%WX)+WX)%WX;if(i>WX/2)i-=WX}var j=Y-oy;
+   if(i<0||j<0||i>=N||j>=N)continue;var s=P[k+2];L.push({x:i+.5+RAND*DX[s],y:j+.5+RAND*DY[s],id:ARTEN[P[k+1]]})}}
+ return L}
+
+var WZ={bei:bei,fp:fp,ARTEN:ARTEN,KLEIN:KLEIN,BANK:BANK,GRUBE:GRUBE,WEISER:WEISER,SCHILD:SCHILD,klasse:klasse,plaetze:plaetze,vorbereiten:vorbereiten,sammeln:sammeln,
+ an:function(v){if(v!=null)AN=!!v;return AN},an2:function(v){if(v!=null)AN2=!!v;return AN2}};
 if(typeof module!=='undefined'&&module.exports)module.exports=WZ;else root.AT3WEGZEUG=WZ;
 })(typeof self!=='undefined'?self:this);
