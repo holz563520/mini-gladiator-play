@@ -170,9 +170,19 @@ var PS_AUS=/[?&]n12c2=0/.test(self.location.search), psDaten=null;
 function pfadsinn(d){if(PS_AUS){self.postMessage({art:'pfadsinn',id:d.id,aus:true,erg:null});return}
  if(!self.AT3PFAD)importScripts('pfadsinn.js'+self.location.search);
  (d.regeln?Promise.resolve(d.regeln):psDaten?Promise.resolve(psDaten):fetch('daten/wegklassen.json').then(function(r){return r.json()}).then(function(j){psDaten=j;return j}))
-  .then(function(W){var t=performance.now(),erg=null,f=null;try{erg=self.AT3PFAD.pruefen(d.plan,W)}catch(x){f=String(x&&x.message||x)}
+  .then(function(W){var t=performance.now(),erg=null,f=null;try{erg=d.welt?psWelt(d.welt,W):self.AT3PFAD.pruefen(d.plan,W)}catch(x){f=String(x&&x.message||x)}
    self.postMessage({art:'pfadsinn',id:d.id,erg:erg,fehler:f,ms:performance.now()-t})})
   .catch(function(x){self.postMessage({art:'pfadsinn',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
+// N12c2b2: Path sense über die gebaute Wegschicht. welt = {x,y,w,h} oder true (Rechteck um die Arena-Anlage, Rand PS_RAND, höchstens PS_MAX × PS_MAX).
+// Liest nur bau.js (Wegbyte, Weltstraße über wegTyp) und attraktion.js kurz(); ändert nichts. Ohne Park: Antwort mit grund no_park.
+var PS_RAND=24, PS_MAX=256;
+function psWelt(r,W){var B=self.AT3BAU;if(!B||!z.bau)return{ok:false,fehler:[{grund:'no_park',x:null,y:null}],hinweise:[],zahlen:{}};
+ var ar=z.gla&&z.gla.ar,an=ar&&ar.anl&&self.AT3ATT?self.AT3ATT.kurz(ar.anl):null;
+ if(r===true||typeof r!=='object'){if(!an||an.x<0)return{ok:false,fehler:[{grund:'no_park',x:null,y:null}],hinweise:[],zahlen:{}};
+  r={x:an.x-PS_RAND,y:an.y-PS_RAND,w:an.w+2*PS_RAND,h:an.h+2*PS_RAND}}
+ var WX=B.WX||614400,w=Math.min(PS_MAX,Math.max(1,r.w|0)),h=Math.min(PS_MAX,Math.max(1,r.h|0)),x=(((r.x|0)%WX)+WX)%WX,y=Math.max(0,r.y|0),C=new Map();
+ var e=self.AT3PFAD.welt({x:x,y:y,w:w,h:h,wx:WX,weg:function(X,Y){var s=B.stk(z.bau,X,Y);return s?s.weg[((Y&63)<<6)|(X&63)]:0},
+  strasse:function(X,Y){return B.wegTyp(z,X,Y,C)>10},anlagen:an&&an.x>=0?[an]:[]},W);return e}
 // N12d Parkgrundriss und Standortsuche: parkgrundriss.js (mit gebaeuderegeln.js, pfadsinn.js) und vier Datentafeln erst mit der ersten Anfrage.
 // Auftrag {w,h,g,erd,bedarf,parktor} = Parkfläche des Spielers; Antwort Vorschläge oder begründete Meldung, nichts wird gebaut. Notausschalter ?n12d=0 (Antwort „aus“).
 var PG_AUS=/[?&]n12d=0/.test(self.location.search), pgDaten=null;

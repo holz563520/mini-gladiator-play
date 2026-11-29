@@ -37,6 +37,10 @@ var ART_NAME=['','lager','werkstatt','unterkunft','kueche','jagdhuette','anlage'
 // AR1b: Art 6 = Fußabdruck einer großen Anlage (Arena, gesperrt), Art 7 = Ein- oder Ausgangshäuschen (zu Fuß). Gesetzt nur über attraktion.js, nicht über bauBoden;
 // Raum-Nummer = RAUM_ANL | Nummer der Anlage (kollidiert nie mit Raum-Nummern). Abriss-, Dach- und Wandwerkzeuge lassen beide in Ruhe.
 var A_ANLAGE=6, A_HAUS=7, RAUM_ANL=0x80000000;   // G8: Werkstatt = Sägewerkstatt, neu Küche und Jägerhütte
+// N12c2b2: Wegklasse in Bits 6–7 des Wegbytes (0 aus dem Belag, 1 Hauptrundweg, 2 Nebenweg, 3 Dienstweg; daten/wegklassen.json, wegzeug.js klasse).
+// Queue Path und ausgetretener Pfad tragen nie eine Klasse. Notausschalter ?n12c2b2=0: Klasse wird beim Bauen nicht gesetzt (gespeicherte bleiben lesbar).
+var KLASSE={auto:0,hauptrundweg:1,nebenweg:2,dienstweg:3}, KLASSE_NAME=['auto','hauptrundweg','nebenweg','dienstweg'];
+var KL_AN=!(typeof location!=='undefined'&&/[?&]n12c2b2=0/.test(location.search||''));
 var WEG_NAME=['','trampelpfad','kiesweg','pflaster','steinstrasse','warteweg'], WEG={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, WEG_TICKS=20;   // AR1b: 5 = Queue Path (nur zu Fuß, Warteschlange)   // G6a: 1 s je Wegfeld (Vorschlag)
 // Kante (ein Byte): Bits 0–1 Typ, Bits 2–3 Herkunft, Bits 4–5 Bauzustand. Typ 0 mit Herkunft „entfernt“ = von Hand geöffnet, wächst nicht nach.
 var K_WAND=1, K_TUER=2, K_TOR=3, H_AUTO=1, H_HAND=2, H_WEG=3;
@@ -204,28 +208,33 @@ function bodenWeg(z,X,Y,C){if(Y<0||Y>=WY-1)return'edge';
  var bio=s.B[q];if(bio<2||bio===10||bio===11)return'water';
  if(s.W[q])return 0;                                                                     // Weltstraße: darf überbaut werden, Natur gibt es dort nicht
  var n=NAT().art(z.wg.seed,X,Y,bio,0,0);if(n<0)return 0;var N_=NAT();if(N_.baum(n)&&z.bau&&(flagAt(z.bau,X,Y)&F_STUMPF))return 1;return N_.sperrt(n)?'nature':1}
-function planWeg(z,w){var b=z.bau||LEER,C=new Map(),art=WEG[w.art],L=[],i,j,X,Y;
+function planWeg(z,w){var b=z.bau||LEER,C=new Map(),art=WEG[w.art],L=[],U=[],i,j,X,Y;
+ var kl=KL_AN&&art!==5&&w.klasse!=null&&w.klasse!==''?KLASSE[w.klasse]:-1;              // N12c2b2: −1 = Klasse nicht angegeben (wie bisher)
  if(!z.wg||!z.wg.ans)return{fehler:'no_world'};if(w.y+w.h>WY-1)return{fehler:'edge'};
  for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;
   if(artAt(b,X,Y))return{fehler:'occupied',x:X,y:Y};
-  var v=wegAt(b,X,Y);if((v&7)===art&&!(v&8))continue;                                   // N12a: ausgetretener Pfad (Bit 3) wird beim Bauen zum festen Weg
+  var v=wegAt(b,X,Y);if((v&7)===art&&!(v&8)){if(kl>=0&&((v>>6)&3)!==kl)U.push(X,Y);continue}   // N12a: ausgetretener Pfad (Bit 3) wird beim Bauen zum festen Weg; N12c2b2: gleicher Belag = nur Klasse umstellen (kostenlos, sofort)
   var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return{fehler:g,x:X,y:Y};L.push(X,Y,g)}
- if(!L.length)return{fehler:'nothing'};
+ if(!L.length&&!U.length)return{fehler:'nothing'};
+ if(!L.length)return{art:art,felder:L,kosten:0,rampe:null,klasse:kl,um:U};
  var rp=null;if(RAMPE&&GELM()&&GELM().rampenPlan){var RF=[];for(i=0;i<L.length;i+=3)RF.push(L[i],L[i+1]);rp=GELM().rampenPlan(z,RF)}   // N11b3c: Hang → Rampe
- return{art:art,felder:L,kosten:(L.length/3)*PREIS+(rp?rp.kosten:0),rampe:rp}}
+ return{art:art,felder:L,kosten:(L.length/3)*PREIS+(rp?rp.kosten:0),rampe:rp,klasse:kl,um:U}}
 function pruefenWeg(z,w){if(!ARTEN.bauWeg(w))return{ok:false,grund:'invalid'};var p=planWeg(z,w);if(p.fehler)return{ok:false,grund:p.fehler,x:p.x,y:p.y};
- var gold=(z.bau||LEER).gold;return{ok:p.kosten<=gold,grund:p.kosten<=gold?'':'no_gold',kosten:p.kosten,felder:p.felder.length/3,rampe:p.rampe?p.rampe.kosten:0}}
+ var gold=(z.bau||LEER).gold;return{ok:p.kosten<=gold,grund:p.kosten<=gold?'':'no_gold',kosten:p.kosten,felder:p.felder.length/3,rampe:p.rampe?p.rampe.kosten:0,umklassen:p.um.length>>1,klasse:p.klasse>=0?KLASSE_NAME[p.klasse]:''}}
 function wegWeg(b,X,Y){var s=stk(b,X,Y),q=qi(X,Y);if(!s||!s.weg[q])return;if(((s.weg[q]>>4)&3)===Z_PLAN)b.gold+=PREIS;merk(b,X,Y);s.weg[q]=0;leerRaeumen(b,X,Y)}
 function bauWeg(z,w,bnr){var b=z.bau,p=planWeg(z,w),i;
  if(p.fehler)return melden(b,bnr,p.fehler,{x:p.x,y:p.y});
+ if(!p.felder.length){klassenUm(b,p);b.zaehler++;return melden(b,bnr,null,{kosten:0,felder:0,umklassen:p.um.length>>1})}   // N12c2b2: nur Klasse umgestellt
  if(p.kosten>b.gold)return melden(b,bnr,'no_gold',{kosten:p.kosten});
  if(b.auf.length>=MAX_BAUSTELLEN)return melden(b,bnr,'too_many_sites');
  var ziele=[],L=p.felder;if(p.rampe)GELM().ebnen(z,p.rampe);      // N11b3c: erst die Rampe formen (sofort), dann die Wege setzen (sie sperren ihre Ecken)
  for(i=0;i<L.length;i+=3){var X=L[i],Y=L[i+1],s=stk(b,X,Y,true),q=qi(X,Y);
   if(s.weg[q]&&((s.weg[q]>>4)&3)===Z_PLAN)b.gold+=PREIS;                                  // geplante andere Art wird ersetzt und erstattet
-  merk(b,X,Y);s.weg[q]=p.art|(Z_PLAN<<4);if(L[i+2])s.flag[q]|=F_ROD;ziele.push(3,X,Y)}
- b.gold-=p.kosten;b.zaehler++;
- return melden(b,bnr,null,{kosten:p.kosten,felder:L.length/3,rampe:p.rampe?p.rampe.kosten:0,baustelle:baustelle(b,0,ziele)})}
+  merk(b,X,Y);s.weg[q]=p.art|(Z_PLAN<<4)|(p.klasse>0?p.klasse<<6:0);if(L[i+2])s.flag[q]|=F_ROD;ziele.push(3,X,Y)}
+ klassenUm(b,p);b.gold-=p.kosten;b.zaehler++;
+ return melden(b,bnr,null,{kosten:p.kosten,felder:L.length/3,rampe:p.rampe?p.rampe.kosten:0,baustelle:baustelle(b,0,ziele),umklassen:p.um.length>>1})}
+// N12c2b2: Klasse auf vorhandenen Wegen gleichen Belags umstellen (Bits 6–7, Bauzustand bleibt)
+function klassenUm(b,p){var U=p.um;if(!U||!U.length)return;for(var i=0;i<U.length;i+=2){var s=stk(b,U[i],U[i+1]),q=qi(U[i],U[i+1]);if(!s)continue;merk(b,U[i],U[i+1]);s.weg[q]=(s.weg[q]&0x3F)|(p.klasse<<6)}}
 
 // ── Wand, Tür, Tor von Hand ──
 function kanteVon(w){return w.seite===2&&w.y+1>=WY?null:kante(w.x,w.y,w.seite)}
@@ -358,7 +367,7 @@ var ARTEN={
  bauDach:function(w){return rechteck(w)&&(w.zu===0||w.zu===1||w.zu===2)},                // 2 = umschalten nach dem ersten bebauten Feld (G5c)
  bauWaende:function(w){return w&&typeof w==='object'&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)&&(w.r===0||w.r===1)&&G(w.n,1,MAX_LINIE)&&(w.an===0||w.an===1||w.an===2)&&(w.r===0||w.y+w.n<=WY)},
  bauTuerWechsel:kantenwert,
- bauWeg:function(w){return rechteck(w)&&WEG[w.art]>0},
+ bauWeg:function(w){return rechteck(w)&&WEG[w.art]>0&&(w.klasse==null||w.klasse===''||KLASSE[w.klasse]>=0)},   // N12c2b2: Klasse wahlweise
  bauHuelle:function(w){return w&&typeof w==='object'&&G(w.raum,1,4294967295)},
  bauPause:function(w){return w&&typeof w==='object'&&(w.an===0||w.an===1)&&(G(w.nr,1,2147483647)||G(w.raum,1,4294967295))},
  bauAbbruch:function(w){return w&&typeof w==='object'&&G(w.nr,1,2147483647)}};
@@ -385,7 +394,7 @@ function ausStand(d){var i,j;
  var b=neu();b.gold=d.gold;b.id=d.id;b.nr=d.nr;b.zaehler=d.zaehler;
  for(i=0;i<d.st.length;i++){var e=d.st[i];if(!Array.isArray(e)||e.length!==2||!G(e[0],0,SX*8192)||((e[0]/8192)|0)>=SX||e[0]%8192>=SY||b.st.has(e[0])||!Array.isArray(e[1])||e[1].length%FW||!e[1].length)return null;
   var s=leerStk(),L=e[1];
-  for(j=0;j<L.length;j+=FW){var wv=FW===7?L[j+6]:0;if(!G(wv,0,63)||(wv&&(!(wv&7)||(wv&7)>5||!((wv>>4)&3)||((wv&8)&&wv!==T_PFAD)||L[j+1])))return null;s.weg[L[j]]=wv;var q=L[j];if(!G(q,0,FELDER-1)||!G(L[j+1],0,7)||!G(L[j+2],0,4294967295)||!G(L[j+3],0,63)||!G(L[j+4],0,63)||!G(L[j+5],0,63)||(!L[j+1])!==(!L[j+2]))return null;
+  for(j=0;j<L.length;j+=FW){var wv=FW===7?L[j+6]:0;if(!G(wv,0,255)||(wv&&(!(wv&7)||(wv&7)>5||!((wv>>4)&3)||((wv&8)&&wv!==T_PFAD)||((wv&7)===5&&wv>63)||L[j+1])))return null;s.weg[L[j]]=wv;var q=L[j];if(!G(q,0,FELDER-1)||!G(L[j+1],0,7)||!G(L[j+2],0,4294967295)||!G(L[j+3],0,63)||!G(L[j+4],0,63)||!G(L[j+5],0,63)||(!L[j+1])!==(!L[j+2]))return null;
    s.art[q]=L[j+1];s.raum[q]=L[j+2];s.kn[q]=L[j+3];s.kw[q]=L[j+4];s.flag[q]=L[j+5]}
   b.st.set(e[0],s);b.neu.add(e[0])}
  for(i=0;i<d.raeume.length;i++){var r=d.raeume[i];if(!Array.isArray(r)||r.length!==5||!G(r[0],1,d.id-1)||!G(r[1],1,5)||!G(r[2],1,MAX_RAUM)||!G(r[3],0,WX-1)||!G(r[4],0,WY-1)||b.raeume.has(r[0])||raumAt(b,r[3],r[4])!==r[0])return null;
@@ -405,7 +414,7 @@ function stumpf(z,X,Y,an){var b=z.bau;if(!b)return false;var s=stk(b,X,Y,!!an);i
 function stumpfAn(z,X,Y){return !!(z.bau&&(flagAt(z.bau,X,Y)&F_STUMPF))}
 // Ist das Feld für einen nachwachsenden Baum frei (nichts gebaut, kein Weg, nicht gerodet)?
 function baumFrei(z,X,Y){var b=z.bau;if(!b)return true;return !artAt(b,X,Y)&&!wegAt(b,X,Y)&&!(flagAt(b,X,Y)&F_ROD)}
-function wegAn(z,X,Y){var v=wegAt(z.bau||LEER,X,Y);return v?{art:WEG_NAME[v&7],nr:v&7,zustand:(v>>4)&3}:null}
+function wegAn(z,X,Y){var v=wegAt(z.bau||LEER,X,Y);if(!v)return null;var r={art:WEG_NAME[v&7],nr:v&7,zustand:(v>>4)&3};if(v>>6)r.klasse=KLASSE_NAME[v>>6];return r}   // N12c2b2: klasse nur, wenn gesetzt
 function bytes(b){return b.st.size*FELDER*9}
 // ── AR1b: große Anlagen (attraktion.js) ──
 function anl(b,X,Y){return artAt(b,X,Y)>=A_ANLAGE}
@@ -443,7 +452,7 @@ function stueck(b,k){var s=b.st.get(k);if(!s)return null;var a=new Uint8Array(PA
  new Uint32Array(a.buffer,FELDER*4,FELDER).set(s.raum);a.set(s.weg,FELDER*8);return a}
 function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear();return L}
 
-var B={T_PFAD:T_PFAD,trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
+var B={T_PFAD:T_PFAD,KLASSE:KLASSE,KLASSE_NAME:KLASSE_NAME,klasseAn:function(v){if(v!=null)KL_AN=!!v;return KL_AN},trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
  ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},rampeAn:function(v){if(v!=null)RAMPE=!!v;return RAMPE},
  feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};

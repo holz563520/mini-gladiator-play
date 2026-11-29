@@ -231,8 +231,26 @@ function beispiel(name,W){var w=30,h=22,k=new Array(w*h).fill(0),x,y;
 // Was jedes schlechte Beispiel mindestens melden muss (Tests, Editor)
 var ERWARTET={sackgasse:'dead_end',gegenstrom:'exit_against_flow',latrine:'latrine_by_kitchen',bude_innen:'stall_inside_ring',lieferung_quer:'deliveries_cross_crowd',
  schleife_allein:'queue_orphan',ring_offen:'no_ring',dienst_besucher:'visitors_on_service',schmal:'ring_too_narrow',belag:'wrong_surface'};
+// ── N12c2b2: Plan aus der gebauten Wegschicht (bau.js, Weltkern). o = {x, y, w, h (Weltfelder, h·w ≤ werte.maxFelder), weg(X,Y) → Wegbyte,
+// strasse(X,Y) → Weltstraße? (wahlweise, für den Parkeingang), eingang:[X,Y] (wahlweise), anlagen:[attraktion.js kurz()…], wx (Weltbreite)}.
+// Klasse wie wegzeug.js klasse: Bits 6–7 (1 Hauptrundweg, 2 Nebenweg, 3 Dienstweg), sonst aus dem Belag (Pflaster/Steinstraße Ring, Kies/Trampelpfad Nebenweg),
+// Queue Path = Warteschleife; ausgetretener Pfad (Bit 3) zählt nicht. Geplante und halb gebaute Wege zählen mit (Prüfung des Plans). ──
+function klasseWeg(v){var a=v&7;if(!a||(v&8))return 0;if(a===5)return WS;var b=(v>>6)&3;if(b)return b===3?DW:b;return a>=3?HR:NW}
+function ausWelt(o){var w=o.w|0,h=o.h|0,N=w*h,WX=o.wx||614400,k=new Array(N),a=new Array(N),i,X,Y;
+ function lok(p){if(!p)return null;var lx=p[0]-o.x;if(lx<0)lx+=WX;else if(lx>=WX)lx-=WX;var ly=p[1]-o.y;return lx<0||ly<0||lx>=w||ly>=h?null:[lx,ly]}
+ for(i=0;i<N;i++){X=(o.x+i%w)%WX;Y=o.y+((i/w)|0);var v=o.weg(X,Y)|0;k[i]=klasseWeg(v);a[i]=v&7}
+ var ein=o.eingang?lok(o.eingang):null;
+ if(!ein&&o.strasse)for(var c=HR;c<=NW&&!ein;c++)for(i=0;i<N&&!ein;i++){if(k[i]!==c)continue;var x=i%w,y=(i/w)|0;
+  for(var s=0;s<4;s++){var nx=x+DX[s],ny=y+DY[s];if(nx>=0&&ny>=0&&nx<w&&ny<h&&k[ny*w+nx])continue;if(o.y+ny>=0&&o.strasse((o.x+nx+WX)%WX,o.y+ny)){ein=[x,y];break}}}   // Straße auch knapp außerhalb des Rechtecks
+ var G=(o.anlagen||[]).map(function(r,gi){var p=lok([r.x,r.y]);if(!p)return null;
+  return{id:r.id||('anlage'+gi),art:'attraktion',x:p[0],y:p[1],w:r.w,h:r.h,zugang:[],tor:r.tor?{ein:lok(r.tor[0]),aus:lok(r.tor[1])}:null,haus:{ein:lok(r.ein),aus:lok(r.aus)},liefer:null}}).filter(Boolean);
+ return{w:w,h:h,k:k,a:a,eingang:ein,gebaeude:G,ox:o.x,oy:o.y}}
+// Prüfen über der Welt: Gründe mit Weltfeldern statt Planfeldern
+function welt(o,W){var pl=ausWelt(o),e=pruefen(pl,W),WX=o.wx||614400;
+ function um(L){L.forEach(function(f){if(f.x!=null){f.x=(f.x+pl.ox)%WX;f.y+=pl.oy}})}um(e.fehler);um(e.hinweise);
+ e.zahlen.eingang=pl.eingang?[(pl.eingang[0]+pl.ox)%WX,pl.eingang[1]+pl.oy]:null;e.zahlen.feld={x:o.x,y:o.y,w:pl.w,h:pl.h};return e}
 function text(g){return DE[g]||g}
 
-var PS={HR:HR,NW:NW,WS:WS,DW:DW,pruefen:pruefen,ausBauplan:ausBauplan,datenPruefen:datenPruefen,beispiel:beispiel,BEISPIELE:BEISPIELE,ERWARTET:ERWARTET,text:text,DE:DE};
+var PS={HR:HR,NW:NW,WS:WS,DW:DW,pruefen:pruefen,ausWelt:ausWelt,welt:welt,klasseWeg:klasseWeg,ausBauplan:ausBauplan,datenPruefen:datenPruefen,beispiel:beispiel,BEISPIELE:BEISPIELE,ERWARTET:ERWARTET,text:text,DE:DE};
 if(typeof module!=='undefined'&&module.exports)module.exports=PS;else root.AT3PFAD=PS;
 })(typeof self!=='undefined'?self:this);

@@ -9,6 +9,7 @@
 // (dazu Weltstraße, Ortsplatz, Brücke und Lagerboden für Ladestellen), große Bäume und Fels sperren, Türen nur zu Fuß, Tore für alle.
 // N7a4a1: Orte und Außenposten sperren über ihre Sperrkarte (ortssperre.js), wenn die Wegsuche sie mitgibt (holeB.ort): Tempo der Feldklasse, Hauswände mit Tür,
 // Pferchzäune; ohne holeB.ort alles wie vorher. Kartenstücke mit Gebautem des Spielers gehören nie zum Ort (Park gewinnt).
+// N12c2b2: Besucher (Wegsuche mit besucher) gehen nicht über den Dienstweg; Arbeiter und Karren schon (holeB.besucher, sonst wie vorher).
 // N7a4b1: Hang und Natur rechnen mit dem eingeebneten Gelände der Orte (holeB.ort.hoch), wie der Bildkern es zeigt.
 // G8: ein gefällter Baum (Stumpf, Feld-Merker Bit 3 aus bau.js) sperrt nicht mehr.
 // N12a (Thomas 18.11.2026, AT3_WIRTSCHAFT.md 3.5 Punkt 2, umgesetzt 28.11.2026): Karren fahren überall. Tempo für Karren (von Thomas angenommen): Steinstraße 1,15 ·
@@ -55,7 +56,7 @@ function tempo(hole,holeB,seed,X,Y,p){if(Y<0||Y>=WY)return 0;X=um(X);
  if(ob&&!a&&ob.weg){var w2=ob.weg(X,Y);if(w2>=0)wv=w2}                                          // N7a5b1: Weltweg im Hangring an den Ausgang (wie im Bild)
  if(a&&a[q]){var ga=a[q];t=ga===6?0:ga===7?(p===FUSS?100:0):p===FUSS?85:ga===1?100:0}            // Gebäudeboden; Karren nur ins Lager (Ladestelle); AR1b: Anlage gesperrt, Häuschen zu Fuß
  else{var g=a&&a.length>GW?a[GW+q]:0;
-  if(g&&((g>>4)&3)===Z_FERTIG)t=GEBAUT[p][g&7];
+  if(g&&((g>>4)&3)===Z_FERTIG)t=holeB.besucher&&(g>>6)===3?0:GEBAUT[p][g&7];   // N12c2b2: Dienstweg (Klasse 3 in Bits 6–7) für Besucher gesperrt (holeB.besucher setzt die Wegsuche)
   else if(wv)t=WELT[p][wv];
   else{t=p===FUSS?BIOM[b]:ALT?0:BIOM_K[b];
    if(t&&!(a&&(a[3*F+q]&(F_ROD|8)))){var n=NAT().art(seed,X,Y,b,0,steil);if(NAT().sperrt(n))t=0}}}   // natur.js: Bäume und Fels sperren (N2d: Tabelle dort)

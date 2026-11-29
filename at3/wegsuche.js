@@ -102,6 +102,7 @@ function rechnen0(a){speicher();var G=WG(),B=BG(),d=a.daten,tab=a.tab,T=new Arra
  function idx(cx,cy){var dx=cx-a.cx0;if(dx<0)dx+=SX;else if(dx>=SX)dx-=SX;var dy=cy-a.cy0;return dx>=FEN||dy<0||dy>=FEN?-1:dy*FEN+dx}
  function hole(cx,cy){var j=idx(cx,cy);return j<0?null:T[j]}
  function holeB(cx,cy){var j=idx(cx,cy);return j<0?null:BU[j]}
+ holeB.besucher=!!a.besucher;   // N12c2b2: Besucher meiden den Dienstweg (begehbar.js tempo)
  holeB.ort=a.orte&&a.orte.length&&OSm()?OSm().lupe(a.orte):null;   // N7a4a1: Sperrkarten der Orte im Fenster (begehbar.js)
  var OX=a.cx0*ST, OY=a.cy0*ST;
  function lokal(X,Y){var lx=X-OX;if(lx<0)lx+=WX;else if(lx>=WX)lx-=WX;var ly=Y-OY;return lx<0||lx>=FS||ly<0||ly>=FS?-1:ly*FS+lx}

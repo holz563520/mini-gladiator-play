@@ -53,10 +53,12 @@ function verbinden(a,b){if(!a||!b)return null;var pf=a.pf.concat(b.pf.slice(2)),
 function weg(z,x0,y0,x1,y1){var w=z.wg,b=z.bau;if(!w||!w.ans||!SU()||!WE())return null;var e={x0:x0,y0:y0,x1:x1,y1:y1};if(!WE().nah(e))return null;
  if(x0===x1&&y0===y1)return{pf:[x0,y0],tp:[100]};
  var f=WE().fenster(e),pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},b?function(k){return BAU().stueck(b,k)}:null,w.ans,z);
- var r=SU().rechnen({nr:0,version:z.version,vorrang:0,art:'pweg',faellig:0,p:0,x0:x0,y0:y0,x1:x1,y1:y1,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:false,temp:true,startFrei:true,daten:pk.daten,tab:pk.tab,bru:pk.bru});
+ var r=SU().rechnen({nr:0,version:z.version,vorrang:0,art:'pweg',faellig:0,p:0,x0:x0,y0:y0,x1:x1,y1:y1,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:false,temp:true,startFrei:true,besucher:DIENST,daten:pk.daten,tab:pk.tab,bru:pk.bru});
  if(!r||!r.length||r[0]!==0)return null;var K=SU().KOPF,nF=r[2],nO=r[4],i;if(nF<1||nF*2>MAX_PF)return null;
  var pf=[],tp=[];for(i=0;i<nF*2;i++)pf.push(r[K+i]);for(i=0;i<nF;i++)tp.push(r[K+nF*2+nO+i]);
  if(pf[0]!==x0||pf[1]!==y0||pf[nF*2-2]!==x1||pf[nF*2-1]!==y1)return null;return{pf:pf,tp:tp}}
+// N12c2b2: Zuschauer meiden den Dienstweg (Wegsuche mit besucher, begehbar.js). Notausschalter ?n12c2b2=0: wie vorher.
+var DIENST=!(root.location&&/[?&]n12c2b2=0/.test(root.location.search||''));
 function normal(t){return(t>=1&&t<=4)||t>10}
 // Ankunftspunkt: WEIT Felder vor der Arena in Richtung des Orts, das nächste begehbare Feld (Spirale bis 8), eine Straße oder ein Weg zuerst
 function punkt(z,cx,cy,ox,oy){var dx=rel(ox,cx),dy=oy-cy,L=Math.floor(Math.sqrt(dx*dx+dy*dy));if(L<1)return null;

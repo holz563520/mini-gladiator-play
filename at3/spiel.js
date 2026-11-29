@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='90e2b439', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7d3c2570', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -405,6 +405,15 @@ if(/[?&]n11b3b=0/.test(location.search)||/[?&]n11b2=0/.test(location.search))del
 var BRW=null, bruLaedt=null;   // N11b3b: laufendes Brückenwerkzeug (bruwz.js)
 var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:0}, ART_NR={lager:1,werkstatt:2,unterkunft:3,kueche:4,jagdhuette:5}, WEG_NR={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, ATT_WZ={arena:1,amphi:1,eingang:1,ausgang:1}, ANL_WZ={arena:/[?&]arenaRechteck=0/.test(location.search)?['sandgrube',17,17]:['sandviertel',25,17],amphi:['amphitheater',47,47]},      // N12j1: Sandgrube als Rechteck 25 × 17 mit Budenviertel; Notausschalter ?arenaRechteck=0 (alter eckiger Platz)
     MAXA=1024, MAXL=256;
+// N12c2b2: Wegklasse für neue Wege (Bits 6–7 in bau.js): '' = aus dem Belag, sonst hauptrundweg / nebenweg / dienstweg; „Path sense“ prüft die gebaute Wegschicht
+// im Weltkern (KERN.pfadsinn). Notausschalter ?n12c2b2=0: keine Klassenleiste, kein Prüfknopf.
+var WKL='', WKL_AN=!/[?&]n12c2b2=0/.test(location.search);
+function wklMit(W,w){if(WKL_AN&&WKL&&WEG_NR[W]&&W!=='warteweg')w.klasse=WKL;return w}
+function wklZeigen(){var e=$('wegKl');if(!e)return;var an=!!(WEG_NR[BAUW]&&BAUW!=='warteweg');e.hidden=!an;e.style.display=an?'':'none';[].forEach.call(e.querySelectorAll('[data-wkl]'),function(b){b.setAttribute('aria-pressed',b.dataset.wkl===WKL?'true':'false')})}
+function pfadsinnZeigen(){if(!KERN.pfadsinn)return;$('bauInfo').textContent=t('wkl.prueft');KERN.pfadsinn(true).then(function(d){var e=d&&d.erg;window.AT3SPIEL.pfadsinn=e||null;
+ if(!e){$('bauInfo').textContent=t('wkl.aus');return}var F=e.fehler||[],H=e.hinweise||[],f=F[0]||H[0];
+ if(f&&f.x!=null)KARTE.rahmen({x:f.x,y:f.y,w:1,h:1},!F.length);else KARTE.rahmen(null);
+ $('bauInfo').textContent=(F.length?t('wkl.fehler',{n:F.length,m:H.length}):t('wkl.gut',{m:H.length}))+(f?' '+t('pfad.'+f.grund):'')})}
 // ── G7 Waren und Arbeiter: Knopf „Goods“ (Bestände, Aufträge, stehende Baustellen mit Grund), Arbeiter antippen (Aufgabe, Last, Fähigkeiten, Rollen von Hand).
 // Alles kommt als fertige Zahlen vom Weltkern (Nachricht waren nur bei Änderung), der Hauptkern füllt nur die Liste, und nur wenn sie offen ist. ──
 var WAREN=null, PERSON=null;
@@ -788,13 +797,15 @@ function bauAnschliessen(){var k=$('bauKnopf');k.disabled=false;k.textContent=t(
  var G={},h='<div class="bauGruppen">';Object.keys(BAUWZ).forEach(function(id){var w=BAUWZ[id];(G[w.gr]=G[w.gr]||[]).push(id)});
  ['haus','weg','attraktion','land','werkzeug'].forEach(function(g){if(!G[g])return;h+='<div class="bauGruppe"><b>'+esc(t('bau.gruppe.'+g))+'</b><div>'+G[g].map(function(id){var w=BAUWZ[id];
    return '<button class="knopf klein" data-bau="'+id+'" aria-pressed="false"><i>'+w.bild+'</i> '+esc(t('bau.art.'+id))+(w.preis?' <small>'+w.preis+' G</small>':'')+'</button>'}).join('')+'</div></div>'});
+ if(WKL_AN)h+='<div id="wegKl" class="bauGruppe" hidden style="display:none"><b>'+esc(t('wkl.titel'))+'</b><div>'+['','hauptrundweg','nebenweg','dienstweg'].map(function(k){return '<button class="knopf klein" data-wkl="'+k+'" aria-pressed="false">'+esc(t('wkl.'+(k||'auto')))+'</button>'}).join('')+'<button class="knopf klein" id="wklPruef">'+esc(t('wkl.pruefen'))+'</button></div></div>';
  h+='<button class="knopf klein weg bauFertig" id="bauZu">'+esc(t('bau.zu'))+'</button></div><div id="gelWz"></div>';$('bauWerkzeuge').innerHTML=h;
  [].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.onclick=function(){bauWahl(BAUW===b.dataset.bau?null:b.dataset.bau)}});
+ [].forEach.call(document.querySelectorAll('#bauLeiste [data-wkl]'),function(b){b.onclick=function(){WKL=b.dataset.wkl;wklZeigen();$('bauInfo').textContent=t('wkl.hilfe.'+(WKL||'auto'))}});if($('wklPruef'))$('wklPruef').onclick=pfadsinnZeigen;
  k.onclick=function(){bauOffen(!!$('bauLeiste').hidden)};$('bauZu').onclick=function(){bauOffen(false)};
  addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('bauLeiste').hidden){if(BAUW)bauWahl(null);else bauOffen(false)}});   // wie 2.0
  KARTE.werkzeug({gel:function(e){if(TERR&&BAUW==='terrain')TERR.gel(e)},aktiv:function(){return !!BAUW&&!fpAn},form:function(){return BAUW?BAUWZ[BAUW].form:'rechteck'},zieht:bauZieht,fertig:bauFertig,weg:function(){KARTE.rahmen(null);bauHilfe()}})}
 function bauOffen(an){$('bauLeiste').hidden=!an;$('bauKnopf').setAttribute('aria-pressed',an?'true':'false');if(!an)bauWahl(null);else{bauWahl(null);bauGoldZeigen();try{$('bauLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}
-function bauWahl(a){VZ=null;if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
+function bauWahl(a){VZ=null;if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe();wklZeigen()}
 function bauHilfe(){var AA=GLAD&&GLAD.arena&&GLAD.arena.anlage,tm=AA&&AA.m&&(BAUW==='eingang'||BAUW==='ausgang')?'.tor':'';$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW+tm:'bau.wahl');/* N12cb: Häuschen an der Straße */if(BAUW==='terrain'&&!TERR)terrainAn();if(BAUW==='bruecke'&&!BRW)bruAn()}
 // N11b3b: Brückenwerkzeug erst beim ersten Wählen laden; Knöpfe (Holz/Stein, Richtung, hoch/eben/runter, ✓, ↶) unter der Bauleiste
 function bruAn(){if(bruLaedt)return;bruLaedt=skript('bruwz.js','AT3BRUWZ').then(function(){bruLaedt=null;if(BAUW!=='bruecke'||BRW)return;
@@ -814,13 +825,13 @@ function bauZieht(R){bauVor=R;if(R.n!=null){if(R.n>MAXL){KARTE.rahmen(R,false);$
  if(BAUW==='dach'){KARTE.rahmen(R,null);$('bauInfo').textContent=t('bau.vorschauDach',{n:R.w,m:R.h});return}
  KARTE.rahmen(R,null);if(!bauVorLaeuft)bauFrage()}
 function bauFrage(){var R=bauVor,W=BAUW;if(!R||!W||(W!=='wand'&&!ART_NR[W]&&!WEG_NR[W]))return;var lin=R.n!=null;if(lin!==(W==='wand'))return;bauVorLaeuft=true;
- KERN.bauPruefen(lin?{r:R.r,x:R.x,y:R.y,n:R.n,an:2}:{art:W,x:R.x,y:R.y,w:R.w,h:R.h}).then(function(p){bauVorLaeuft=false;if(!p||bauVor!==R||BAUW!==W){if(bauVor&&bauVor!==R)bauFrage();return}
+ KERN.bauPruefen(lin?{r:R.r,x:R.x,y:R.y,n:R.n,an:2}:wklMit(W,{art:W,x:R.x,y:R.y,w:R.w,h:R.h})).then(function(p){bauVorLaeuft=false;if(!p||bauVor!==R||BAUW!==W){if(bauVor&&bauVor!==R)bauFrage();return}
   KARTE.rahmen(R,!!p.ok,p.x,p.y);
-  $('bauInfo').textContent=!p.ok?grundText(p.grund):lin?(p.an?t('bau.vorschauWand',{n:p.waende,g:p.kosten}):t('bau.vorschauWandAb',{n:p.waende})):(p.eben?t('bau.vorschauEben',{n:p.felder,g:p.kosten,e:p.eben}):p.rampe?t('bau.vorschauRampe',{n:p.felder,g:p.kosten,e:p.rampe}):t('bau.vorschau',{n:p.felder,g:p.kosten}))})}   // N11b1: Anteil fürs Einebnen
+  $('bauInfo').textContent=!p.ok?grundText(p.grund):lin?(p.an?t('bau.vorschauWand',{n:p.waende,g:p.kosten}):t('bau.vorschauWandAb',{n:p.waende})):(p.eben?t('bau.vorschauEben',{n:p.felder,g:p.kosten,e:p.eben}):p.rampe?t('bau.vorschauRampe',{n:p.felder,g:p.kosten,e:p.rampe}):p.umklassen&&!p.felder?t('wkl.vorschauUm',{n:p.umklassen}):t('bau.vorschau',{n:p.felder,g:p.kosten})+(p.umklassen?' '+t('wkl.vorschauUm',{n:p.umklassen}):''))})}   // N12c2b2: Klasse umstellen   // N11b1: Anteil fürs Einebnen
 function bauFertig(R){bauVor=null;var W=BAUW;if(!W)return;
  if(R.n!=null?R.n>MAXL:R.w*R.h>MAXA){KARTE.rahmen(null);$('bauInfo').textContent=R.n!=null?t('bau.zuLang',{n:MAXL}):t('bau.zuGross',{n:MAXA});return}
  var nr=W==='abriss'?KERN.befehl('bauEntfernen',{x:R.x,y:R.y,w:R.w,h:R.h}):W==='rueckgabe'?KERN.befehl('gestFrei',{x:R.x,y:R.y,w:R.w,h:R.h}):W==='dach'?KERN.befehl('bauDach',{x:R.x,y:R.y,w:R.w,h:R.h,zu:2}):
-  W==='wand'?KERN.befehl('bauWaende',{r:R.r,x:R.x,y:R.y,n:R.n,an:2}):KERN.befehl(WEG_NR[W]?'bauWeg':'bauBoden',{art:W,x:R.x,y:R.y,w:R.w,h:R.h});
+  W==='wand'?KERN.befehl('bauWaende',{r:R.r,x:R.x,y:R.y,n:R.n,an:2}):KERN.befehl(WEG_NR[W]?'bauWeg':'bauBoden',wklMit(W,{art:W,x:R.x,y:R.y,w:R.w,h:R.h}));
  bauNr[nr]=W;KARTE.rahmen(R,null);window.AT3SPIEL.bauBefehl=nr}
 // G5c: Antippen mit Tür- oder Hüllen-Werkzeug (die Karte meldet das angetippte Feld mit dem vordersten Bauteil)
 function bauTipp(f){var o=f&&f.obj,raum=(o&&o.raum)||(f&&f.bau&&f.bau.raum),nr;
@@ -842,7 +853,7 @@ function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d)
 function beiBau(d){if(KARTE)KARTE.beiBau(d);if(fpAn&&(d.stuecke&&d.stuecke.length||d.bru&&d.bru.length)&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
  (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a)return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
   $('bauInfo').textContent=!m.ok?(m.ges?attText(m.grund):grundText(m.grund)):a==='rueckgabe'?(m.felder?t('ges.okFrei',{n:m.felder})+(m.anl?' '+t('ges.anlFrei'):''):t('ges.okFrei0')):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
-   a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
+   a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.umklassen&&!m.felder?t('wkl.okUm',{n:m.umklassen}):m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
 // Gebäude angetippt: vorderstes Teil (Wand, Tür, Tor, Dach) oder Boden, dazu Art und Bauzustand; Dach auf/zu meldet die Karte
 function bauFeld(f){var b=f.bau,o=f.obj,art=b&&b.art?t('bau.art.'+['','lager','werkstatt','unterkunft','kueche','jagdhuette'][b.art]):t('bau.ohneArt'),zu=t('bau.zustand.'+((o&&o.zustand)||b.zustand||3));
  var d=f.dachOffen===true?t('bau.dachOffen'):f.dachOffen===false&&KARTE.kamera().lod===0?t('bau.dachZu'):'';
