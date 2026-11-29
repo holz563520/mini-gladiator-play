@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='90407b81', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ba379af1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -258,6 +258,35 @@ var t0=performance.now();
  // einmal vorgezeichnet (Pergamentstreifen mit Rand, Tinte, Haupt-/Großstädte blutrot, Zusatz in heller Tinte; Schrift AT3 Text, Kanten hart auf Palettenfarben gerundet) und gemerkt (NBILD, höchstens NBILD_MAX), danach je Bild nur kopiert.
  // Staffel nach Größe (NAMEN_G, wie im Bildkern), Zusatz nur ⅟16–⅟32, größere Orte größere Schrift; größere zuerst, ein Name, der einen gesetzten überdeckt, fällt weg.
  var NAMEN=new Map(), NBILD=new Map(), NBILD_MAX=400, nFrage=null, nLetzt=null, nFont=null, NRECHT=[], NLISTE=[];
+ // N7f3 (Schalter „Markets“): neben jedem gezeichneten Ortsnamen ein kleines Schild mit Hauptware (kurzer Name) und Preis-Ampel (Quadrat grün/ocker/blutrot).
+ // Die fehlenden oder veralteten Schilder der Orte im Bild holt eine Sammelfrage beim Marktkern (erst wenn die Hand ruht, höchstens eine unterwegs);
+ // jedes Schild wird einmal vorgezeichnet und gemerkt (SBILD), danach nur kopiert. Ein Schild, das einen Namen oder ein Schild überdeckt, fällt weg; der Name bleibt.
+ var MAERKTE=false, STEXT={}, SCHILD=new Map(), SBILD=new Map(), SBILD_MAX=400, sFrage=false, SRECHT=[], SFEHLT=[];
+ function schildFarben(){var L=NFARB.slice(),A={cheap:'#4f7a2c',fair:'#a8822a',dear:NF.blut},P=typeof window!=='undefined'&&window.AT3_64,R={};
+  for(var k in A){var v=parseInt(A[k].slice(1),16),r=v>>16,gg=(v>>8)&255,bb=v&255;if(P){var f=P.farbe(P.PALETTEN[P.PALETTE].farben[P.naechste(r,gg,bb,P.PALETTE)]);r=f[0];gg=f[1];bb=f[2]}R[k]='rgb('+r+','+gg+','+bb+')';L.push(r,gg,bb)}
+  return{F:L,A:R}}
+ var SF=null;
+ function schildBild(e,px){var key=e.id+':'+e.amp+':'+px,b=SBILD.get(key);if(b){SBILD.delete(key);SBILD.set(key,b);return b}
+  if(!SF)SF=schildFarben();var t0=performance.now(),p=Math.max(13,px-4),fn=p+'px "AT3 Text",ui-monospace,monospace',txt=STEXT[e.id]||e.id,
+   c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});x.font=fn;var w1=Math.ceil(x.measureText(txt).width),q=p-5,W=w1+q+9,H=p+4;
+  c.width=W;c.height=H;x=c.getContext('2d',{willReadFrequently:true});x.textBaseline='alphabetic';
+  x.fillStyle=NF.rand;x.fillRect(0,0,W,H);x.fillStyle=NF.papier;x.fillRect(1,1,W-2,H-2);
+  var qy=Math.round((H-q)/2);x.fillStyle=NF.tinte;x.fillRect(3,qy,q,q);x.fillStyle=SF.A[e.amp]||SF.A.fair;x.fillRect(4,qy+1,q-2,q-2);
+  x.font=fn;x.fillStyle=NF.tinte;x.fillText(txt,q+6,Math.round(H/2+p*.32));
+  hart(x,W,H,SF.F);b={c:c,w:W,h:H};SBILD.set(key,b);if(SBILD.size>SBILD_MAX)SBILD.delete(SBILD.keys().next().value);
+  var ms=performance.now()-t0;M.schildBilder=(M.schildBilder|0)+1;if(ms>(M.maxSchildBildMs||0))M.maxSchildBildMs=ms;return b}
+ function schildFrage(){if(sFrage||!SFEHLT.length||!N15A)return;var L=SFEHLT.slice(0,256),tag=spTagM,g0=gen,id=++mkNr;sFrage=true;M.schildFragen=(M.schildFragen|0)+1;var tq=performance.now();
+  L.forEach(function(k){var e=SCHILD.get(k);if(e)e.frag=tag;else SCHILD.set(k,{id:null,frag:tag})});
+  mkF[id]=function(a){sFrage=false;if(!a||g0!==gen)return;M.schildAntwortMs=performance.now()-tq;var S=a.schilder||[],da={};
+   for(var i=0;i+3<S.length;i+=4){da[S[i]]=1;var e=SCHILD.get(S[i])||{};e.id=S[i+1];e.amp=S[i+2];e.p=S[i+3];e.frag=tag;SCHILD.set(S[i],e)}
+   L.forEach(function(k){if(!da[k]){var e=SCHILD.get(k);if(e){e.id=null;e.frag=tag}}});if(SCHILD.size>NAMEN_MAX)SCHILD.delete(SCHILD.keys().next().value);M.schildOrte=SCHILD.size;plan()};
+  mkTag(spTagM);if(!zumMarkt({art:'schilder',id:id,liste:L})){delete mkF[id];sFrage=false}}
+ function schildDazu(o,x0,y0,b,R){var e=SCHILD.get(o.k);if(!e||e.frag<spTagM)SFEHLT.push(o.k);if(!e||!e.id)return;
+  var s=schildBild(e,NAMEN_PX[o.g]||15),sx=x0+b.w+2,sy=y0+Math.round((b.h-s.h)/2),ok=true,j;
+  if(sx+s.w>cv.width-2){sx=x0+Math.round((b.w-s.w)/2);sy=y0+b.h+1}
+  for(j=0;j<R.length;j+=4)if(sx<R[j+2]&&sx+s.w>R[j]&&sy<R[j+3]&&sy+s.h>R[j+1]){ok=false;break}
+  if(!ok){M.schildWeg=(M.schildWeg|0)+1;return}R.push(sx,sy,sx+s.w,sy+s.h);SRECHT.push(sx,sy,sx+s.w,sy+s.h,o.k);g.drawImage(s.c,sx,sy);M.schilder=(M.schilder|0)+1}
+ function schildBei(px,py){for(var j=0;j<SRECHT.length;j+=5)if(px>=SRECHT[j]-4&&px<SRECHT[j+2]+4&&py>=SRECHT[j+1]-4&&py<SRECHT[j+3]+4)return SRECHT[j+4];return -1}
  function namenFrage(lod,CX,CY,hb,hh){var x0=1e18,x1=-1e18,y0=1e18,y1=-1e18,ex=[-1,1,1,-1],ey=[-1,-1,1,1],q=1.25;
   for(var i=0;i<4;i++){var a=(CX+ex[i]*hb*q)/32,b=(CY+ey[i]*hh*q)/16,wx=(a+b)/2,wy=(b-a)/2;if(wx<x0)x0=wx;if(wx>x1)x1=wx;if(wy<y0)y0=wy;if(wy>y1)y1=wy}
   var L=nLetzt;if(L&&L.lod===lod&&L.gen===gen&&x0>=L.x0&&x1<=L.x1&&y0>=L.y0&&y1<=L.y1)return;if(nFrage)return;
@@ -279,17 +308,18 @@ var t0=performance.now();
   hart(x,W,H);b={c:c,w:W,h:H};NBILD.set(key,b);if(NBILD.size>NBILD_MAX)NBILD.delete(NBILD.keys().next().value);
   var ms=performance.now()-t0;M.namenBilder=(M.namenBilder|0)+1;if(ms>(M.maxNamenBildMs||0))M.maxNamenBildMs=ms;return b}
  // Kantenglättung der Schrift weg: jeder Bildpunkt ganz oder gar nicht, Farbe die nächste der verwendeten Farben (keine Zwischenfarben)
- function hart(x,W,H){var D=x.getImageData(0,0,W,H),p=D.data,F=NFARB;for(var i=0;i<p.length;i+=4){if(p[i+3]<128){p[i+3]=0;continue}p[i+3]=255;
+ function hart(x,W,H,F0){var D=x.getImageData(0,0,W,H),p=D.data,F=F0||NFARB;for(var i=0;i<p.length;i+=4){if(p[i+3]<128){p[i+3]=0;continue}p[i+3]=255;
    var bi=0,bd=1e9;for(var q=0;q<F.length;q+=3){var dr=p[i]-F[q],dg=p[i+1]-F[q+1],db=p[i+2]-F[q+2],dd=dr*dr*3+dg*dg*6+db*db;if(dd<bd){bd=dd;bi=q}}p[i]=F[bi];p[i+1]=F[bi+1];p[i+2]=F[bi+2]}x.putImageData(D,0,0)}
  function namenMalen(CX,CY,Z,W,H,lod,ruht){var gmin=NAMEN_G[lod];if(!gmin)return;if(bk&&gen>=0&&ruht)namenFrage(lod,CX,CY,W/2*Z,H/2*Z);else if(!ruht)setTimeout(plan,RUHE_MS);
-  if(!NAMEN.size||!schriftDa())return;var L=NLISTE,R=NRECHT,mitZ=lod<=NAMEN_ZUS,i,j,n=0,weg=0;L.length=0;R.length=0;
+  SRECHT.length=0;SFEHLT.length=0;M.schilder=0;M.schildWeg=0;if(!NAMEN.size||!schriftDa())return;var L=NLISTE,R=NRECHT,mitZ=lod<=NAMEN_ZUS,i,j,n=0,weg=0,ts=0;L.length=0;R.length=0;
   NAMEN.forEach(function(o){if(o.g<gmin)return;var mx=o.x+Math.round((cam.x-o.x)/WX)*WX,sx=((mx-o.y)*32-CX)/Z+W/2,sy=((mx+o.y)*16-CY)/Z+H/2;
    if(sx<-200||sx>W+200||sy<-60||sy>H+100)return;L.push({o:o,sx:sx,top:sy-o.h*32/Z,bot:sy+o.h*32/Z})});
   L.sort(function(a,b){return b.o.g-a.o.g||a.o.k-b.o.k});
   var tA=performance.now(),spaeter=false;for(i=0;i<L.length;i++){var e=L[i],zk=e.o.k+(mitZ&&e.o.zus?'z':'n');if(!NBILD.has(zk)&&performance.now()-tA>NAMEN_ANTEIL){spaeter=true;continue}var b=namenBild(e.o,mitZ&&e.o.zus),x0=Math.round(e.sx-b.w/2),y0=Math.round(e.top-b.h-2),ok=true;if(y0<3&&e.bot>b.h+3)y0=3;var hw=e.o.h*64/Z;if(e.sx+hw>0&&e.sx-hw<W)x0=Math.max(3,Math.min(W-3-b.w,x0));   // Ort größer als das Bild: Name bleibt am Rand sichtbar
   
    for(j=0;j<R.length;j+=4)if(x0<R[j+2]&&x0+b.w>R[j]&&y0<R[j+3]&&y0+b.h>R[j+1]){ok=false;break}
-   if(!ok){weg++;continue}R.push(x0,y0,x0+b.w,y0+b.h);g.drawImage(b.c,x0,y0);n++}
+   if(!ok){weg++;continue}R.push(x0,y0,x0+b.w,y0+b.h);g.drawImage(b.c,x0,y0);n++;if(MAERKTE){var t1=performance.now();schildDazu(e.o,x0,y0,b,R);ts+=performance.now()-t1}}
+  if(MAERKTE){M.schildMs=ts;if(ts>(M.maxSchildMs||0))M.maxSchildMs=ts;if(ruht)schildFrage()}
   if(spaeter)setTimeout(plan,0);M.namen=n;M.namenWeg=weg}
  function zf(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod}
  function zText(l){return cam.nah===2&&l===0?'4×':cam.nah&&l===0?'2×':l===0?'1×':l<STUFEN?['','½','¼','⅛'][l]:'1/'+(1<<l)}
@@ -714,6 +744,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    var z=Math.sqrt(1-q),cl=Math.cos(glob.lat),sl=Math.sin(glob.lat),la=Math.asin(y*cl+z*sl),lo=glob.lon+Math.atan2(x,z*cl-y*sl),gx=modu(lo/ZP,1)*WX,gy=(.5-la/Math.PI)*WY;
    if(!N7B2||!o.beiStadt){zurKarte(gx,gy,3);return}var gl={lon:glob.lon,lat:glob.lat,R:R};   // N7b2: Großstadt oder Hauptstadt unter dem Finger → Stadtkarte, sonst Sprung in die Karte
    frage('stadt',{x:x,y:y,T:tippT(f),glob:gl}).then(function(a){if(a&&a.ort){o.beiStadt(a.ort);return}if(glob&&glob.lon===gl.lon&&glob.lat===gl.lat)zurKarte(gx,gy,3)});return}
+  if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p}:null);return}}   // N7f3: Marktschild unter dem Finger
   if(cam.lod>=STUFEN&&N7B2&&o.beiStadt){var ws=weltBei(cx,cy),fs=cv.width/(cv.getBoundingClientRect().width||1);if(ws)frage('stadt',{x:ws.x,y:ws.y,Z:zf(),T:tippT(fs),mini:cam.lod<=9}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)})}   // N7b2: Ortssymbol unter dem Finger → Stadtkarte
   if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
@@ -751,6 +782,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function markt(k,art){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:art||'frage',id:id,k:k}))delete mkF[id],ok(null)})}
  return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
   markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},   // N15a
+  maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp})}return L},   // N7f3
   ladung:function(L){return new Promise(function(ok){if(!N15A||tot||!L||!L.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'ladung',id:id,liste:L.slice(0,7*64)}))delete mkF[id],ok(null)})},   // N15b2a: Ladung echter Reisen
   messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,beiGel:beiGel,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
@@ -785,5 +817,6 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
 var spTag=0, spProbe=null, N7C2=!/[?&]n7c2=0/.test(location.search||'');
 var N7C3=N7C2&&!/[?&]n7c3=0/.test(location.search||'');   // N7c3: Spieltag mit Bruchteil (Achtel) an den Bildkern
 var N15A=!/[?&]n15a=0/.test(location.search||'');   // N15a: Notausschalter Markt je Ort
+var N7F3=!/[?&]n7f3=0/.test(location.search||'');   // N7f3: Notausschalter Knopf „Markets“ und Marktschilder
 window.AT3KARTE={starten:starten,STUFEN:STUFEN,MAXL:MAXL,SPEICHER:SPEICHER,WX:WX,WY:WY,POL:POL};
 })();

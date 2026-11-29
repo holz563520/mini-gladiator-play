@@ -42,7 +42,13 @@ function nameVon(k){try{return O.roh(seed,A,k,ON).name}catch(x){return '?'}}
 function antwortLadung(f,g){if(!H)return antwort({art:'markt',id:f.id,gen:g,fehler:'aus'});var L=HA.ladung(HD,MD,M,H,RS,T,f.liste||[]),nm={};
  L.forEach(function(e){if(!e)return;e.vonName=nm[e.von]||(nm[e.von]=nameVon(e.von));e.nachName=nm[e.nach]||(nm[e.nach]=nameVon(e.nach))});
  antwort({art:'markt',id:f.id,gen:g,tag:T,ladung:L})}
-function antwortMarkt(f,g){if(f.liste)return antwortLadung(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
+// N7f3: Schilder der Weltkarte (Knopf „Markets“): je Ort der Liste die Hauptware (Gruppe mit dem größten Angebot heute) und ihre Preis-Ampel, eine Sammelfrage
+// für alle Orte im Bild. Antwort schilder: [k, Gruppe, Ampel, Preisfaktor]* flach; Orte ohne Angebot fehlen. Ohne Händler (?n15b=0) wird jeder Ort zuerst nachgerechnet.
+var SCHILD_MAX=256;
+function antwortSchilder(f,g){var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
+  var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100)}
+ antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
+function antwortMarkt(f,g){if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
  I.art='markt';I.id=f.id;I.gen=g;I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;
  if(H){var X=HA.info(HD,MD,H,f.k);I.gruppen.forEach(function(x){var e=X.gruppen[x.id];x.ein=e?e.ein:0;x.aus=e?e.aus:0});delete X.gruppen;I.handel=X}antwort(I)}
 // N15b1: Gleichschritt. Erst alle Orte vorbereiten (PH 0), dann je Spieltag T: Ankunft, Markttag aller Orte (PH 1), Abfahrten Ort für Ort (PH 2), Rückfahrten.
@@ -50,7 +56,7 @@ function antwortMarkt(f,g){if(f.liste)return antwortLadung(f,g);var I=MK.info(MD
 // dauert das länger als WARTE ms, zeigt die Antwort den Stand des zuletzt fertigen Tags (tag in der Antwort).
 var WARTE=1500;
 function laufHandel(t0,g){
- if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.liste||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
+ if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
  while(performance.now()-t0<SCH){
   if(PH===0){if(cur<n){var t1=performance.now();bereit(cur);var dt=performance.now()-t1;ST.orte++;ST.flussMs+=dt;if(dt>ST.maxOrtMs)ST.maxOrtMs=dt;cur++;continue}PH=1;cur=0;continue}
   if(T>=ZIEL)break;
@@ -60,7 +66,7 @@ function laufHandel(t0,g){
  var d=performance.now()-t0;ST.tagMs+=d;if(d>ST.maxSchMs)ST.maxSchMs=d;
  if(PH===0||T<ZIEL||fragen.length)weiter();else ST.runden++}
 function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return laufHandel(t0,g);
- while(fragen.length){var f=fragen.shift();if(f.liste){antwort({art:'markt',id:f.id,gen:g,fehler:'aus'});continue}if(f.k>=0&&f.k<n){vor(f.k);antwortMarkt(f,g)}else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
+ while(fragen.length){var f=fragen.shift();if(f.liste){antwort({art:'markt',id:f.id,gen:g,fehler:'aus'});continue}if(f.schild){antwortSchilder(f,g);continue}if(f.k>=0&&f.k<n){vor(f.k);antwortMarkt(f,g)}else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
  while(cur<n&&performance.now()-t0<SCH){var neu=!M.hat[cur],t1=neu?performance.now():0;vor(cur);if(neu){var dt=performance.now()-t1;ST.orte++;ST.flussMs+=dt;if(dt>ST.maxOrtMs)ST.maxOrtMs=dt}cur++}
  var d=performance.now()-t0;ST.tagMs+=d;if(d>ST.maxSchMs)ST.maxSchMs=d;
  if(cur<n||fragen.length)weiter();else ST.runden++}
@@ -73,6 +79,7 @@ function nachricht(d){
  else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
+ else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
  else if(d.art==='stand')antwort({art:'marktStand',id:d.id,tag:ZIEL,n:n,fertig:!!M&&n>0&&(H?PH>0&&T>=ZIEL:cur>=n),st:ST,handel:H?{tag:T,st:H.st}:null})}
 self.AT3MARKTKERN={nachricht:nachricht};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};

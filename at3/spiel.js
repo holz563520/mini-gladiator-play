@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='90407b81', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ba379af1', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -130,6 +130,15 @@ var REICHE=true, HRL=null, ORL=null, ORT_HTML='', REICH_HTML='';   // N5b: Ortsk
 function reicheAnschliessen(){try{REICHE=localStorage.getItem('at3.reiche')!=='0'}catch(x){}var k=$('reicheKnopf');k.textContent=t('reich.knopf');k.setAttribute('aria-pressed',REICHE?'true':'false');
  if(!REICHE)KARTE.reiche(false);
  k.onclick=function(){REICHE=!REICHE;k.setAttribute('aria-pressed',REICHE?'true':'false');try{localStorage.setItem('at3.reiche',REICHE?'1':'0')}catch(x){}KARTE.reiche(REICHE)}}
+// N7f3: Knopf „Markets“ (Grundstellung aus, gemerkt im Browser, nur in den Fernstufen mit Ortsnamen): Schilder mit Hauptware und Preis-Ampel; Antippen eines Schilds zeigt die Marktzeile.
+var MAERKTE=false, MK_GRUPPEN=['raw','crops','animals','intermediate','food','drink','clothing','household','luxury','vice','arena-supplies','arms'];
+function maerkteAnschliessen(){var k=$('maerkteKnopf');if(!KARTE.maerkte||!KARTE.maerkteGeht){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('maerkte.knopf');
+ var T={};MK_GRUPPEN.forEach(function(g){T[g]=t('maerkte.kurz.'+g)});try{MAERKTE=localStorage.getItem('at3.maerkte')==='1'}catch(x){}
+ MAERKTE=KARTE.maerkte(MAERKTE,T);k.setAttribute('aria-pressed',MAERKTE?'true':'false');
+ k.onclick=function(){MAERKTE=KARTE.maerkte(!MAERKTE);k.setAttribute('aria-pressed',MAERKTE?'true':'false');try{localStorage.setItem('at3.maerkte',MAERKTE?'1':'0')}catch(x){}}}
+function marktSchild(k,name,s){var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
+ ORT_HTML=s&&s.id?'<b>'+esc(t('maerkte.schild',{ort:name,ware:t('maerkte.kurz.'+s.id),ampel:t('markt.ampel.'+s.ampel)}))+'</b>':'<b>'+esc(t('maerkte.leer',{ort:name}))+'</b>';infoZeigen();
+ KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;window.AT3SPIEL.marktSchild.tag=m.tag;window.AT3SPIEL.marktSchild.gruppen=m.gruppen.length;var h=marktHtml(m);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
 // N5b: Ort neben dem angetippten Punkt: voller Name, Größe, Einwohner, Leitgebäude (Notausschalter ?n5b=0: der Bildkern schickt keinen Ort)
 // N5c: dazu seine Außenposten und Gehöfte aus der Umgebung, die der Bildkern mitschickt (aussenposten.js; Notausschalter ?n5c=0)
 function infoZeigen(){$('weltInfo').innerHTML=REICH_HTML+STR_HTML+ORT_HTML}
@@ -251,9 +260,11 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
-  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4)},   // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
+  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4)},   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
+    // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
   beiReich:reichTipp,
-  beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},      // N7b2: Ortssymbol in den Fernstufen oder auf dem Globus
+  beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
+  beiMarktSchild:function(k,n,s){if(BAUW&&!fpAn)return;marktSchild(k,n,s)},      // N7f3      // N7b2: Ortssymbol in den Fernstufen oder auf dem Globus
   beiKarren:function(k){if(BAUW&&!fpAn)return false;karrenKarte(k);return true},
   beiPerson:function(k){if(BAUW&&!fpAn)return false;personKarte(k);return true},
   beiTier:function(k){if(BAUW&&!fpAn)return false;tierKarte(k);return true},      // G8: Reh antippen
@@ -269,7 +280,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.war))KERN.befehl('wirtschaft',{x:sp.start[0],y:sp.start[1]});      // G7: Spielstand von vor G7 → Wirtschaft am Startplatz einschalten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.ket))KERN.befehl('ketten',{an:1});
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
