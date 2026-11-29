@@ -24,7 +24,7 @@ AT3ED.menue('kampf',function(el){
    ['todes-editor.html','Todes-Editor','Wie gestorben wird, im echten Arenakampf'],
    ['netz-editor.html','Wurfnetz-Editor','Netzwerfer gegen Mensch, Hund oder Löwe']]},
   {titel:'Tiere',seiten:[
-   ['stier-editor.html','Stiere und Ochsen (Testdatei)','20 Rassen als Stier und Ochse: Körper, Hörner, Kampf- und Zugwerte, Messung (ST1)'],
+   ['stier-editor.html','Stiere und Ochsen (Testdatei)','20 Rassen als Stier und Ochse: Körper, Hörner, Kampf- und Zugwerte, Bewegung, Stall und Pferch, Laute, Messung'],
    ['katze-editor.html','Katzen-Editor','Löwen, Tiger und alle Raubkatzen: Sorten, Körper, Haltungen, Messung (Testdatei KA1)'],
    ['katze-kampf.html','Katzen-Kampf-Editor','Raubkatzen gegen Menschen: Ansprung, Prankenhieb, Würgebiss, Mähne als Schutz (Testversion KA3a)'],
    ['stier-kampf.html','Stier-Kampf-Editor','Stiere und Ochsen gegen Menschen: Ziel fassen, Anlauf, Umrammen, Streifen, Verfehlen, Wand, Nachsetzen (Testversion ST3a1)'],

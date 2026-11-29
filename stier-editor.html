@@ -47,7 +47,7 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
 </head>
 <body>
 <header><h1>Stier-Editor</h1><small>Testversion · Stiere und Ochsen · Bedienung Deutsch, Inhalte der Tiere Englisch · Stand ST2: Körper, Werte, Gangarten, Antritt, Bremsen, Scharren, Grasen, Hinlegen und Aufstehen, Mimik, Wenden über die Vorderansicht · Kampf: <a href="stier-kampf.html" style="color:inherit">Stier-Kampf-Editor</a> (ST3a1)</small></header>
-<nav><button data-tab="rassen" class="on">Rassen</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="laute" id="lautReiter">Laute</button><button data-tab="messung">Messung</button></nav>
+<nav><button data-tab="rassen" class="on">Rassen</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="stall" id="stallReiter">Stall</button><button data-tab="laute" id="lautReiter">Laute</button><button data-tab="messung">Messung</button></nav>
 <main>
 <section id="rassen" class="on">
  <div class="reihe"><label>Sortiert nach <select id="ordnung"><option value="bauart">Bauart</option><option value="kampf">Kampfklasse (Stier)</option><option value="zug">Zugklasse (Ochse)</option></select></label>
@@ -85,6 +85,15 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="bwText"></div>
  <p class="hinweis">Wenden: Der Stier dreht immer über die Vorderansicht, nie gespiegelt. Im Stand tritt er um, im Trab läuft er einen weiten Bogen und legt sich in die Kurve, aus dem Galopp bremst er mit gestemmten Vorderbeinen und wirft die Hinterhand herum. Mit Tempo und Einzelbild lässt sich jede Stellung ansehen.</p>
 </section>
+<section id="stall">
+ <p class="hinweis">Stall und Pferch (ST9): links der Stand im Stall (Ochsen zu zweit an Raufe und Trog), in der Mitte der Stand hinter Balken (der Stier einzeln), rechts der Pferch im Freien. Jedes Rind wechselt von selbst zwischen 13 Verhaltensweisen, je nach Wildheit, Folgsamkeit und Ausdauer; jede lässt sich auch einzeln auslösen. Gegen die Balken stoßen und brüllen nur Stiere, belecken nur Ochsen zu zweit, im Staub wälzen nur Bison, Wisent und Riesenbison im Pferch (von Hand bei jedem). Die Datei <code>stier-stall.js</code> wird erst beim Öffnen geladen, die Laute (<code>stier-sound.js</code>) mit ihr.</p>
+ <div id="stAbteile"></div>
+ <div class="reihe"><b>Auslösen für</b><select id="stWer"></select></div>
+ <div class="reihe" id="stVerhalten"></div>
+ <canvas id="stBild" class="buehne" width="1200" height="420"></canvas>
+ <div class="reihe"><b>Zeit</b><span class="reihe" id="stZeit" style="margin:0"></span><button id="stPause">Pause</button><button id="stBildVor">Bild vor</button><label><input type="checkbox" id="stAuto" checked> von selbst wechseln</label><label><input type="checkbox" id="stBalken"> Balken und Zaun ausblenden</label><label><input type="checkbox" id="stLaut" checked> Laute</label><button id="stMessen">Zeichenzeit messen</button></div>
+ <div id="stText" class="hinweis"></div>
+</section>
 <section id="laute">
  <p class="hinweis">Jeden Laut je Rasse abspielen (ST10). Die Laute werden künstlich erzeugt, ohne Tondateien; die Datei <code>stier-sound.js</code> wird erst beim Öffnen dieses Reiters geladen. Tonhöhe nach Gewicht: schwere Rassen und schwere Tiere klingen tiefer, der Ochse etwas höher und ruhiger. Yak und Kaffernbüffel grunzen statt zu muhen, Bisons und Urzeitrinder grollen.</p>
  <div class="reihe"><select id="lautSorte"></select><span class="reihe" id="lautFormen" style="margin:0"></span><button id="lautWuerfeln">Tier würfeln</button>
@@ -102,9 +111,9 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="herdeText"></div>
 </section>
 </main>
-<script src="stier.js?v=e5238164"></script>
-<script src="stier-koepfe.js?v=e5238164"></script>
-<script src="stier-mini.js?v=e5238164"></script>
-<script src="stier-editor.js?v=e5238164"></script>
+<script src="stier.js?v=709cdd7e"></script>
+<script src="stier-koepfe.js?v=709cdd7e"></script>
+<script src="stier-mini.js?v=709cdd7e"></script>
+<script src="stier-editor.js?v=709cdd7e"></script>
 </body>
 </html>

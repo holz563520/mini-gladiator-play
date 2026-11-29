@@ -1,6 +1,7 @@
 'use strict';
 // =====================================================================================================
 // ARENA THEORY · STIER-EDITOR (dist/stier-editor.html): Rassen ansehen (Stier und Ochse), Körper, Hörner, Haltungen und Werte prüfen, Zeichenzeit messen.
+// Reiter Stall (ST9): Stand im Stall, Stand hinter Balken, Pferch; Verhalten von selbst oder einzeln (stier-stall.js, erst beim Öffnen geladen).
 // Reiter Laute (ST10): jeden Laut je Rasse abspielen (stier-sound.js, erst beim Öffnen geladen).
 // Reiter Bewegung (ST2): Gangarten, Antritt, Bremsen, Scharren, Kopf senken, Grasen, Hinlegen und Aufstehen, Mimik, die drei Arten zu wenden; Zeitlupe und Einzelbild.
 // Bedienung Deutsch, Inhalte der Tiere Englisch. Lädt nur die Stierdateien, nicht das Spiel. Wächst mit jedem Schritt in STIER_FAHRPLAN.md.
@@ -146,11 +147,40 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
   hz+=performance.now()-t0;hn++;if(t-hl>1){$('herdeText').textContent='40 Rinder: '+(hz/hn).toFixed(2)+' ms je Bild, '+(hz/hn/40).toFixed(3)+' ms je Rind';hz=0;hn=0;hl=t;}}
  requestAnimationFrame(herde);}
 
+// ---------------------------------------------------------------- Reiter Stall (ST9): dist/stier-stall.js (und stier-sound.js) erst beim ersten Öffnen nachladen
+// Notausschalter: ?stierStall=0 blendet den Reiter aus.
+const ST={rate:1,pause:false,step:0,ms:null,real:0,pens:[{kind:'stand',breed:S.FIRST,form:'ox',two:true,seed:1},{kind:'box',breed:S.FIRST,form:'bull',two:false,seed:2},{kind:'pen',breed:'bison',form:'bull',two:false,seed:3}]};ED.st=ST;
+if(new URLSearchParams(location.search).get('stierStall')==='0')$('stallReiter').remove();
+const ladeJs=(name,ok)=>{const V='709cdd7e',v=V.startsWith('__')?Date.now().toString(36):V;return new Promise((res,no)=>{const s=el('script',{src:name+'?v='+v});s.onload=()=>{ok&&ok();res();};s.onerror=no;document.head.append(s);});};
+function stLaden(){if(ST.load)return ST.load;return ST.load=Promise.all([ladeJs('stier-stall.js'),S.audio?null:ltLaden()]).then(stBauen);}
+function stSetzen(){const Z=S.stall;Z.setPens(ST.pens.map(c=>{const ox=c.form==='ox',L=[S.create(c.breed,c.seed*7919+20261129,c.form)];if(c.two&&ox)L.push(S.create(c.breed,c.seed*104729+7,c.form));return {kind:c.kind,cows:L};}));
+ const W=$('stWer'),old=W.value;W.innerHTML='';Z.pens.forEach((p,i)=>p&&p.cows.forEach((ct,j)=>W.append(el('option',{value:i+','+j},Z.KINDS[p.kind].de+' · '+ct.D.name+' ('+S.breed(ct.D.breed).name+', '+FORM[ct.D.form]+')'))));if([...W.options].some(o=>o.value===old))W.value=old;}
+function stBauen(){const Z=S.stall,B=$('stAbteile');
+ ST.pens.forEach((c,i)=>{const r=el('div',{className:'reihe'}),s=el('select'),f=el('select'),two=el('input',{type:'checkbox',checked:c.two}),lab=el('label'),w=el('button',{},'neu würfeln');
+  S.BREEDS.forEach(b=>s.append(el('option',{value:b.id},b.name+' · '+b.kg0+' kg'+(b.built?'':' *'))));s.value=c.breed;for(const x of S.FORMS)f.append(el('option',{value:x},FORM[x]));f.value=c.form;
+  const upd=()=>{two.disabled=c.form!=='ox';lab.style.opacity=two.disabled?.5:1;};upd();lab.append(two,' zweiter Ochse');
+  s.onchange=()=>{c.breed=s.value;stSetzen();};f.onchange=()=>{c.form=f.value;upd();stSetzen();};two.onchange=()=>{c.two=two.checked;stSetzen();};w.onclick=()=>{c.seed=Math.floor(Math.random()*1e6);stSetzen();};
+  r.append(el('b',{},Z.KINDS[c.kind].de),s,f,lab,w);B.append(r);});
+ B.append(el('div',{className:'hinweis'},'* Körper dieser Rasse ist noch nicht gebaut (kommt in Phase B), sie wird im Körper des Spanischen Kampfstiers gezeigt.'));
+ for(const [k,o] of Object.entries(Z.ACTS)){const b=el('button',{},o.de);b.title=o.en;b.dataset.k=k;b.onclick=()=>{const [i,j]=$('stWer').value.split(',').map(Number);Z.trigger(i,j,k);};$('stVerhalten').append(b);}
+ for(const [r,name] of [[1,'1×'],[.5,'½'],[.25,'¼'],[.125,'⅛']]){const b=el('button',{className:r===1?'on':''},name);b.onclick=()=>{ST.rate=r;document.querySelectorAll('#stZeit button').forEach(x=>x.classList.toggle('on',x===b));};$('stZeit').append(b);}
+ $('stPause').onclick=()=>{ST.pause=!ST.pause;$('stPause').classList.toggle('on',ST.pause);$('stPause').textContent=ST.pause?'Weiter':'Pause';};
+ $('stBildVor').onclick=()=>{if(!ST.pause)$('stPause').onclick();ST.step=1/60;};
+ $('stAuto').onchange=()=>{Z.auto=$('stAuto').checked;};$('stBalken').onchange=()=>{Z.noBars=$('stBalken').checked;};$('stLaut').onchange=()=>{Z.sound=$('stLaut').checked;};
+ $('stMessen').onclick=()=>{const cv=$('stBild'),n=120,t0=performance.now();for(let i=0;i<n;i++){Z.step(1/60);Z.draw(cv);}ST.ms=(performance.now()-t0)/n;};
+ stSetzen();}
+function stall(real){const Z=S.stall;if(!Z){stLaden();return;}const cv=$('stBild');Z.visible=true;
+ if(!ST.pause){let r=real*ST.rate;while(r>1e-6){const d=Math.min(r,1/60);Z.step(d);r-=d;}}else if(ST.step){Z.step(ST.step);ST.step=0;}Z.draw(cv);
+ const [i,j]=($('stWer').value||'0,0').split(',').map(Number),ct=Z.pens[i]?.cows[j];
+ document.querySelectorAll('#stVerhalten button').forEach(b=>b.classList.toggle('on',!!ct&&ct.z.act===b.dataset.k));
+ if(ct){const s=ct.D.stats,A=ct.z.act?Z.ACTS[ct.z.act]:null;$('stText').textContent=ct.D.name+' · '+S.breed(ct.D.breed).name+' · '+FORM[ct.D.form]+' · Wildheit '+s.wild+', Folgsamkeit '+s.folg+', Ausdauer '+s.ausdauer+' · '+(A?A.de+' ('+A.en+')':'wartet')+' · Zeit '+Z.t.toFixed(2)+' s'+(ST.pause?' · PAUSE':'')+(ST.ms!=null?' · ganzes Bild mit allen Rindern: '+ST.ms.toFixed(2)+' ms':'')+(S.audio?.off?' · stumm (?stierLaut=0)':'');}}
+document.querySelector('nav button[data-tab=stall]')?.addEventListener('click',()=>stLaden());
+
 // ---------------------------------------------------------------- Reiter Laute (ST10): dist/stier-sound.js wird erst beim ersten Öffnen nachgeladen
 // Notausschalter: ?stierLaut=0 macht alle Laute stumm (in stier-sound.js), ?stierLautReiter=0 blendet den Reiter aus.
 const LT={breed:S.FIRST,form:'bull',D:null,kind:'moo',timer:null,load:null};ED.lt=LT;
 if(new URLSearchParams(location.search).get('stierLautReiter')==='0')$('lautReiter').remove();
-function ltLaden(){if(LT.load)return LT.load;const V='e5238164',v=V.startsWith('__')?Date.now().toString(36):V;
+function ltLaden(){if(LT.load)return LT.load;const V='709cdd7e',v=V.startsWith('__')?Date.now().toString(36):V;
  return LT.load=new Promise((ok,no)=>{const s=el('script',{src:'stier-sound.js?v='+v});s.onload=()=>{ltBauen();ok();};s.onerror=no;document.head.append(s);});}
 const RUF={moo:'muht',grunt:'grunzt',roar:'grollt'};
 function ltTier(seed){LT.D=S.create(LT.breed,seed,LT.form);const A=S.audio,P=A.profileOf(LT.breed),p=A.pitchOf(LT.D);
@@ -176,6 +206,7 @@ document.querySelector('nav button[data-tab=laute]')?.addEventListener('click',(
 // Ein Takt: Uhr weiterdrehen, Tier rechnen, den sichtbaren Reiter zeichnen
 let last=performance.now();
 function bild(){const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;ED.T+=dt;S.step(ED.actor,dt,ED.T);if(ED.tab==='koerper')buehne();
+ if(ED.tab==='stall')stall(dt);else if(S.stall)S.stall.visible=false;
  if(ED.tab==='bewegung'){if(!ED.pause){let r=dt*(+$('bwTempo').value);while(r>1e-6){const d=Math.min(r,1/60);bwSchritt(d);r-=d;}}bwBuehne();}requestAnimationFrame(bild);}
 
 neu(S.FIRST,20261148);ED.pick=S.FIRST;rassen();detail(S.breed(S.FIRST));bild();herde();
