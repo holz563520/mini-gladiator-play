@@ -134,9 +134,9 @@ function zuteilen(z,g){var Wn=W(),war=z.war,b=z.bau,F=[],i,n=0,q;if(!b)return;
   if(Wn.weit(c3.x,c3.y,Qe[0],Qe[1])<=NAH){c3.zust=Z_ARBEITET;c3.leer=0}else geh(z,c3,Qe[0],Qe[1])}
  if(z.ket&&n<JE_TICK)KET().arbeit(z,g,F,beste,JE_TICK-n)}      // G8: zuletzt die Arbeit der Ketten (Automatik mit Sollbeständen)
 function auftrag(z,c,nr,faellig,ab){var w=z.wg,b=z.bau,e={x0:c.x,y0:c.y,x1:c.zx,y1:c.zy},f=WE().fenster(e);
- var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},b?function(k){return BAU().stueck(b,k)}:null,w.ans);
+ var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},b?function(k){return BAU().stueck(b,k)}:null,w.ans,z);
  var o={nr:nr,art:'pweg',pid:c.id,x0:c.x,y0:c.y,x1:c.zx,y1:c.zy,faellig:faellig,ab:ab,gen:w.gen,keys:f.keys};
- var a={nr:nr,version:z.version,vorrang:0,art:'pweg',faellig:faellig,p:0,x0:c.x,y0:c.y,x1:c.zx,y1:c.zy,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:false,temp:true,startFrei:true,daten:pk.daten,tab:pk.tab};
+ var a={nr:nr,version:z.version,vorrang:0,art:'pweg',faellig:faellig,p:0,x0:c.x,y0:c.y,x1:c.zx,y1:c.zy,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:false,temp:true,startFrei:true,daten:pk.daten,tab:pk.tab,bru:pk.bru};
  return{o:o,a:a}}
 function ausgeben(z,g,neuL){var w=z.wg,n=0;if(!w||!w.ans)return;
  for(var i=0;i<g.p.length&&n<JE_TICK;i++){var c=g.p[i];if(c.zust!==Z_SUCHT||c.job>=0)continue;

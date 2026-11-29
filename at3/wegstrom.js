@@ -41,10 +41,10 @@ function fenster(e){var H=SU().HALB,cx0=umS((e.x0>>6)-H),cy0=(e.y0>>6)-H,k=[];
  for(var j=0;j<SU().FEN;j++)for(var i=0;i<SU().FEN;i++){var cy=cy0+j;if(cy>=0&&cy<SY)k.push(umS(cx0+i)*8192+cy)}return{cx0:cx0,cy0:cy0,keys:k}}
 function nah(e){var H=SU().HALB;return ab(e.x0>>6,e.x1>>6)<=H&&Math.abs((e.y0>>6)-(e.y1>>6))<=H}
 function auftrag(z,e,nr,faellig){var w=z.wg,f=fenster(e),fern=!nah(e),b=z.bau;
- var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},b?function(k){return BAU().stueck(b,k)}:null,w.ans);
+ var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},b?function(k){return BAU().stueck(b,k)}:null,w.ans,z);
  if(fern&&!SU().netzHat(w.gen)&&w.ans&&w.ans.kopf)SU().netzSetzen(SU().netzBauen(w.seed,w.ans,w.gen));     // Netz des Weltkerns (für die eigene Rechnung und die Helfer)
  var o={nr:nr,art:'weg',id:e.id,p:e.p,x0:e.x0,y0:e.y0,x1:e.x1,y1:e.y1,faellig:faellig,ab:z.tick,versuch:e.versuch,gen:w.gen,keys:f.keys};
- var a={nr:nr,version:z.version,vorrang:0,art:'weg',faellig:faellig,p:e.p,x0:e.x0,y0:e.y0,x1:e.x1,y1:e.y1,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:fern,daten:pk.daten,tab:pk.tab};
+ var a={nr:nr,version:z.version,vorrang:0,art:'weg',faellig:faellig,p:e.p,x0:e.x0,y0:e.y0,x1:e.x1,y1:e.y1,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:fern,daten:pk.daten,tab:pk.tab,bru:pk.bru};
  return{o:o,a:a}}
 
 // Je Tick (nach Bau und Welt): höchstens JE_TICK Anfragen vergeben. Ohne fertige Welt warten, nach WARTE Ticks aufgeben.

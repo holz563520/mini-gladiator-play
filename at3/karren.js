@@ -253,10 +253,10 @@ function bewegen(z,g,c){
 
 // Wegauftrag: Fenster um das jetzige Feld, Ziel Straße (Anschluss) oder Ladestelle (naher Weg), Tempo je Feld zurück
 function auftrag(z,c,nr,faellig,ab,versuch){var w=z.wg,b=z.bau,x1=c.ziel===0?c.x:c.ziel===2?c.zx:c.lx,y1=c.ziel===0?c.y:c.ziel===2?c.zy:c.ly,e={x0:c.x,y0:c.y,x1:x1,y1:y1},f=WE().fenster(e);
- var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},function(k){return BAU().stueck(b,k)},w.ans);
+ var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},function(k){return BAU().stueck(b,k)},w.ans,z);
  var o={nr:nr,art:'kweg',kid:c.id,x0:c.x,y0:c.y,x1:x1,y1:y1,ziel:c.ziel,faellig:faellig,ab:ab,versuch:versuch,gen:w.gen,keys:f.keys};
  var a={nr:nr,version:z.version,vorrang:0,art:'kweg',faellig:faellig,p:1,x0:c.x,y0:c.y,x1:x1,y1:y1,cx0:f.cx0,cy0:f.cy0,seed:w.seed>>>0,gen:w.gen,fern:false,
-  anschl:c.ziel===0,temp:true,startFrei:true,daten:pk.daten,tab:pk.tab};
+  anschl:c.ziel===0,temp:true,startFrei:true,daten:pk.daten,tab:pk.tab,bru:pk.bru};
  return{o:o,a:a}}
 function ausgeben(z,g,neuL){var w=z.wg,n=0;if(!w||!w.ans)return;
  for(var i=0;i<g.k.length&&n<JE_TICK;i++){var c=g.k[i];if(c.zust!==Z_SUCHT||c.job>=0)continue;
