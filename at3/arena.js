@@ -26,6 +26,7 @@ function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?
 function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
 function ATT(){return root.AT3ATT||(typeof module!=='undefined'&&module.exports?require('./attraktion.js'):null)}
 function BES(){return root.AT3BES||(typeof module!=='undefined'&&module.exports?require('./besucher.js'):null)}
+function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}   // N12g2: Parkbericht
 var AN=!!(root.location&&!/[?&]ar1b=0/.test(root.location.search||'')),AN2=!(root.location&&/[?&]ar2=0/.test(root.location.search||''));      // AR2a: Zuschauer (besucher.js); Notausschalter ?ar2=0      // AR1c1: neue Spiele bekommen die große Arena; Notausschalter ?ar1b=0 (Node-Tests: klein, AR.gross(true))
 var STAND=1, STAND_G=2, ZUSCHAUER=40, TICKET=1, MAX_LEICHEN=64, MAX_GEF=60, TAG=12000, RUF=4500, KAMPF=6000, SPAET=1200, A_ARENA=11, BUCH=32, FERN_R=8, ORTE=8, MAX_IDS=64, MAX_GOLD=100000000, WX=64*9600;   // RUF/KAMPF: Ticks ab Tagesbeginn (Vorschlag)
 var ART=['','dorf','stadt','hafen','hafen'];
@@ -57,6 +58,7 @@ function rufen(z,r,t){var P=PERS(),g=z.per;if(!g)return;var da=0;
 function schritt(z){var a=z.gla;if(!a)return;var r=a.ar||(a.ar=neu());platz(z,a,r);
  if(r.anl&&!(z.tick%20)&&ATT().zustand(z,r.anl))a.zaehler++;      // AR1b: offen/zu nur nach Bauänderungen
  if(r.gross&&AN2&&r.anl&&(r.bes||r.termin))BES().schritt(z,a,r);      // AR2a: Zuschauer, jeden Tick
+ if(r.gross&&AN2&&r.bes&&PBR())PBR().schritt(z,a,r);      // N12g2: Parkbericht, einmal je Sekunde, nur mit Zuschauern
  if(!(z.tick%20)&&r.leichen.length&&r.leichen[0].bis<=z.tick){r.leichen=r.leichen.filter(function(l){return l.bis>z.tick});a.zaehler++}      // G9d3: nach einem Spieltag weggeräumt
  var t=r.termin;if(!t||z.tick%20)return;
  var p=z.tick-t.tag*TAG;
@@ -143,7 +145,7 @@ function folgen(z,a,r,t,w){var tote=[],P=PERS();
 
 // ── An das Spiel ──
 function kurz(z){var a=z.gla,r=a&&a.ar;if(!r)return null;var t=r.termin;
- return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length}:null}}
+ return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,pb:PBR()?PBR().kurz(z):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length}:null}}
 function ortO(o){return{art:ART[o[1]],ortId:o[0],name:o[4],x:o[2],y:o[3]}}
 // Volle Daten fürs Kampffenster (nur auf Nachfrage): Kader (alle lebenden Gladiatoren mit 1.0-Daten), gespeicherte Aufstellung, Orte nah/fern, Termin mit Angebot
 function daten(z){var a=z.gla,r=a&&a.ar;if(!r||!z.per)return null;var P=PERS(),K=[];

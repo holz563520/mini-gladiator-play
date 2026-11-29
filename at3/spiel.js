@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='cabd2475', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d1027b66', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -567,6 +567,17 @@ function arenaZuschauer(B){if(!B)return'';if(B.ohne)return t('arena.bes.ohne');i
  return t('arena.bes',{s:B.sitzen,i:B.drin-B.sitzen,q:B.schlange,h:B.hin+Math.max(0,B.soll-B.kommen),t:B.tickets,p:B.plaetze})}
 function arenaLetzt(L){var w={s:'☠'.repeat(L.skulls|0),l:L.label,g:L.praemie|0};return t(L.abgesagt?'arena.letzt.ab':L.gewonnen?'arena.letzt.sieg':'arena.letzt.niederlage',w)+
  (L.abgesagt?'':(L.zuschauer!=null?' '+arenaGeld(L):'')+(L.tote&&L.tote.length?' '+t('arena.letzt.tote',{n:L.tote.join(', ')}):''))}      // G9d3: Tickets, Gefallene
+// N12g2: Parkbericht „Crowd Complaints“ (Weltkern parkbericht.js kurz). Texte sprache/parkbericht-en.json, erst beim ersten Bericht geladen. Notausschalter ?n12g2=0.
+var PBT=null,PBT_L=null,PB_U=['queue','hunger','thirst','latrine','exit','crowd','dirt','boredom'];
+function pbFuell(s,w){return String(s).replace(/\{(\w+)\}/g,function(m,k){return w[k]!=null?String(w[k]):m})}
+function pbText(){if(PBT||PBT_L||/[?&]n12g2=0/.test(location.search))return;PBT_L=holeJson('sprache/parkbericht-en.json').then(function(d){PBT=d;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)},function(){PBT_L=null})}
+function pbHtml(P){pbText();if(!PBT)return'';var T=PBT,L=[],h,i;
+ PB_U.map(function(u,k){return[u,P.heute[k]|0]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]}).forEach(function(x){L.push(T.ursache[x[0]]+' '+x[1])});
+ h='<br><b>'+esc(T.titel)+'</b><br><span class="leise">'+esc(L.length?pbFuell(T.heute,{liste:L.join(' · ')}):T.keine)+'</span>';
+ var g=P.ged[P.ged.length-1],S=g&&T.gedanken[g.u];if(S&&S.length)h+='<br><span class="leise">'+esc(pbFuell(T.gedanke,{satz:S[g.i%S.length]}))+'</span>';
+ var V=P.vor.slice(-2).reverse();for(i=0;i<V.length;i++){var v=V[i],X=T.vorschlag[v.idee];if(!X)continue;
+  h+='<br><span>'+esc(pbFuell(T.bauhuette,{name:T.name}))+' '+esc(pbFuell(X[v.stimme]||X.builder,{n:v.n,bes:v.bes}))+'</span>'}
+ if(V.length)h+='<br><span class="leise">'+esc(T.spaeter)+'</span>';return h}
 function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['arena-sand.info']||'',T=A&&A.termin,h;window.AT3SPIEL.angetippt='arena';
  if(!A||!A.platz){e.textContent=t('arena.zu');return}
  if(A.gross&&A.anlage)info=OBJTXT[A.anlage.id+'.info']||info;
@@ -575,6 +586,7 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
   esc(t('arena.zu'+T.zu,{da:A.da|0,n:T.ids.length}))+'</span>'+(A.bes?'<br><span class="'+(A.bes.ohne?'schlecht':'leise')+'">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br>'+(T.zu===2?'<button class="knopf klein" data-arena="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf klein" data-arena="ergebnis">'+esc(t('arena.nurerg'))+'</button> ':'')+'<button class="knopf klein" data-arena="absage">'+esc(t('arena.absage'))+'</button>';
  else h+='<br><span class="leise">'+esc(A.letzt?arenaLetzt(A.letzt):t('arena.frei'))+'</span>'+(A.bes&&A.bes.ende&&arenaZuschauer(A.bes)?'<br><span class="leise">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br><button class="knopf klein" data-arena="wahl">'+esc(t('arena.planen'))+'</button>';
  if(A.gefallen)h+='<br><span class="leise">'+esc(t('arena.gefallen.zahl',{n:A.gefallen}))+'</span>';
+ if(A.gross&&A.pb)h+=pbHtml(A.pb);      // N12g2: Parkbericht und Vorschlag des Baumeisters (bis N12f2c hier statt am Plantisch)
  e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
  if(!still)sprich(t('arena.titel')+'. '+(T?t('arena.termin.kurz',{tag:T.tag+1}):t('arena.frei')))}
 function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.laedt');var D=null;

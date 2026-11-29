@@ -1,0 +1,48 @@
+{
+  "_kommentar": "N12g2 Parkbericht „Crowd Complaints“: Texte zum Bericht (parkbericht.js). Ursachen, Gedanken der Besucher je Ursache (das Spiel nimmt Satz i mod Anzahl), Vorschläge des Baumeisters je Idee und Stimme. Alles Vorschläge (Regel 11). Platzhalter {n} Meldungen, {bes} Besucher des Tags, {name} Figur.",
+  "titel": "Crowd Complaints",
+  "heute": "Today: {liste}",
+  "keine": "No complaints today. Suspicious.",
+  "von": "{n} of {bes} visitors",
+  "gedanke": "“{satz}”",
+  "bauhuette": "At the Drafting Shed, {name} suggests:",
+  "name": "Vitruvius Crumble",
+  "spaeter": "(Building it comes with the Plan Table.)",
+  "ursache": {
+    "queue": "queue too long",
+    "hunger": "hungry",
+    "thirst": "thirsty",
+    "latrine": "no latrine",
+    "exit": "can't find the exit",
+    "crowd": "too crowded",
+    "dirt": "dirty",
+    "boredom": "bored"
+  },
+  "gedanken": {
+    "queue": ["I have been in this queue since the last emperor.", "My beard was shorter when I joined this line.", "I came for blood, not for standing.", "Is this the queue or the fight? Hard to tell from here."],
+    "hunger": ["I would eat the loser if they let me.", "Not one sausage in the whole place.", "I can smell the lions eating. Lucky lions."],
+    "thirst": ["Dry as a dead gladiator's tongue.", "Nobody sells wine here. Barbaric.", "I'd drink the arena sand if it were wet."],
+    "latrine": ["Where do people go here? Never mind, I see where.", "Twelve thousand seats and not one of the useful kind.", "I'm holding it in for Rome."],
+    "exit": ["Where is the exit? Asking for my remaining friends.", "I came in through that gate. I think. Probably.", "I'll just live here now."],
+    "crowd": ["Sold out. Of course it's sold out.", "Someone's elbow has been in my ear for an hour.", "I can't see the fight, only the man in front of me fighting for space."],
+    "dirt": ["I stepped in something. I hope it was mud.", "The path is mostly hole.", "There's still someone lying over there. Is that part of the show?"],
+    "boredom": ["Queued for nothing. Again.", "One skull? My grandmother bleeds more peeling onions.", "I've seen better fights at a fish market."]
+  },
+  "vorschlag": {
+    "longer_queue": {"builder": "{n} of {bes} visitors moaned about the wait. A longer queue loop, then they moan in single file. The Inventor wants a moving floor. No.", "inventor": "{n} of {bes} visitors complained about waiting. Lengthen the queue loop. The Builder will say it was his idea."},
+    "second_queue": {"builder": "{n} of {bes} visitors gave up waiting. The loop is long enough; a second one, then. Two queues, twice the patience.", "inventor": "{n} of {bes} grumbled in the queue. A second loop! The Builder calls it 'redundant'. So is his hat."},
+    "gruel_cart": {"builder": "{n} of {bes} visitors went home hungry. A Gruel Cart by the ring. Cheap, sturdy, mostly edible.", "inventor": "{n} of {bes} visitors were hungry. A Gruel Cart! The Builder wanted to feed them sawdust."},
+    "second_food": {"builder": "{n} of {bes} visitors still found the food stall crowded. A second one, further along the ring.", "inventor": "{n} of {bes} hungry visitors, one stall. A second stall, before they eat the first."},
+    "beer_tent": {"builder": "{n} of {bes} visitors were thirsty. A Beer Tent. Drunk crowds cheer louder and remember less.", "inventor": "{n} of {bes} visitors were parched. A Beer Tent! The Builder says water is enough. The Builder is wrong."},
+    "second_drink": {"builder": "{n} of {bes} visitors queued for a drink longer than for the fight. A second tent.", "inventor": "{n} of {bes} still thirsty. Another tent. Make it two. The Builder may count them."},
+    "public_latrine": {"builder": "{n} of {bes} visitors found no latrine and improvised. A Public Latrine, not next to the kitchen.", "inventor": "{n} of {bes} visitors complained about the lack of a latrine. I have a self-emptying design. The Builder vetoed it, so: a normal one."},
+    "second_latrine": {"builder": "{n} of {bes} visitors queued at the latrine. A second one. Far from the first, upwind of nothing.", "inventor": "{n} of {bes} crossed their legs. A second latrine, says the Inventor. Says me."},
+    "exit_booth": {"builder": "{n} of {bes} visitors never found a way out. An exit booth would help. Dead ends make poor advertising.", "inventor": "{n} of {bes} visitors are still in there. An exit booth. Unless we sell tickets for living in the arena."},
+    "exit_path": {"builder": "{n} of {bes} visitors couldn't find their way home from the exit. A proper path from the exit to the road.", "inventor": "{n} of {bes} got lost leaving. A path from the exit. The Builder calls this 'obvious'. It wasn't to them."},
+    "bigger_arena": {"builder": "{n} of {bes} visitors were turned away: sold out. More seats, or a bigger arena. Success is so inconvenient.", "inventor": "{n} of {bes} found no seat. A bigger arena! The Builder fears domes. I fear empty purses."},
+    "wider_queue": {"builder": "{n} of {bes} visitors complained about the crush. The queue holds fewer than turn up. More loop, then.", "inventor": "{n} of {bes} were squashed. Widen the queue or add a cross-link against the detour. The Builder squashes nothing but ideas."},
+    "sweeper": {"builder": "{n} of {bes} visitors complained about what's lying around. Someone should clear the bodies sooner. Not me.", "inventor": "{n} of {bes} stepped over a former employee. A sawdust cart, once I invent it. Until then: a broom."},
+    "paved_path": {"builder": "{n} of {bes} visitors arrived muddy. A gravel path to the road. Mud is free, but reputations aren't.", "inventor": "{n} of {bes} visitors waded in. Pave the way in. The Builder likes mud; it hides his foundations."},
+    "more_fights": {"builder": "{n} of {bes} visitors were bored. Bigger fights, more skulls. I only build the seats.", "inventor": "{n} of {bes} visitors yawned. A second attraction with its own loop, so the bored have somewhere to be bored."}
+  }
+}
