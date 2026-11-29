@@ -25,6 +25,8 @@ function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.export
 function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}   // N11b1: Einebnen beim Bauen
 // N11b1 (AT3_FAHRPLAN.md): schiefer Boden unter neuen Gebäudefeldern wird beim Bauen eingeebnet (gelaendemodus.js ebnenPlan/ebnen), Kosten im Preis. Notausschalter ?n11b1=0: wie vorher „not_flat“.
 var EBNEN=!(typeof location!=='undefined'&&/[?&]n11b1=0/.test(location.search||''));
+// N11b3c: Bodenwege am Hang werden zur glatten Rampe (gelaendemodus.js rampenPlan), verdrehte Felder zurechtgerückt, Kosten im Preis. Notausschalter ?n11b3c=0: wie vorher.
+var RAMPE=!(typeof location!=='undefined'&&/[?&]n11b3c=0/.test(location.search||''));
 function BRU(){return root.AT3BRU||(typeof module!=='undefined'&&module.exports?require('./bruecke.js'):null)}   // N11b2: unter Brücken keine Gebäude, Wege nur bei 2 freien Stufen
 function NAT(){return root.AT3NATUR||(typeof module!=='undefined'&&module.exports?require('./natur.js'):null)}
 var ST=64, FELDER=ST*ST, SX=9600, SY=4800, WX=ST*SX, WY=ST*SY, MEER=2048, LS=6;
@@ -209,20 +211,21 @@ function planWeg(z,w){var b=z.bau||LEER,C=new Map(),art=WEG[w.art],L=[],i,j,X,Y;
   var v=wegAt(b,X,Y);if((v&7)===art&&!(v&8))continue;                                   // N12a: ausgetretener Pfad (Bit 3) wird beim Bauen zum festen Weg
   var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return{fehler:g,x:X,y:Y};L.push(X,Y,g)}
  if(!L.length)return{fehler:'nothing'};
- return{art:art,felder:L,kosten:(L.length/3)*PREIS}}
+ var rp=null;if(RAMPE&&GELM()&&GELM().rampenPlan){var RF=[];for(i=0;i<L.length;i+=3)RF.push(L[i],L[i+1]);rp=GELM().rampenPlan(z,RF)}   // N11b3c: Hang → Rampe
+ return{art:art,felder:L,kosten:(L.length/3)*PREIS+(rp?rp.kosten:0),rampe:rp}}
 function pruefenWeg(z,w){if(!ARTEN.bauWeg(w))return{ok:false,grund:'invalid'};var p=planWeg(z,w);if(p.fehler)return{ok:false,grund:p.fehler,x:p.x,y:p.y};
- var gold=(z.bau||LEER).gold;return{ok:p.kosten<=gold,grund:p.kosten<=gold?'':'no_gold',kosten:p.kosten,felder:p.felder.length/3}}
+ var gold=(z.bau||LEER).gold;return{ok:p.kosten<=gold,grund:p.kosten<=gold?'':'no_gold',kosten:p.kosten,felder:p.felder.length/3,rampe:p.rampe?p.rampe.kosten:0}}
 function wegWeg(b,X,Y){var s=stk(b,X,Y),q=qi(X,Y);if(!s||!s.weg[q])return;if(((s.weg[q]>>4)&3)===Z_PLAN)b.gold+=PREIS;merk(b,X,Y);s.weg[q]=0;leerRaeumen(b,X,Y)}
 function bauWeg(z,w,bnr){var b=z.bau,p=planWeg(z,w),i;
  if(p.fehler)return melden(b,bnr,p.fehler,{x:p.x,y:p.y});
  if(p.kosten>b.gold)return melden(b,bnr,'no_gold',{kosten:p.kosten});
  if(b.auf.length>=MAX_BAUSTELLEN)return melden(b,bnr,'too_many_sites');
- var ziele=[],L=p.felder;
+ var ziele=[],L=p.felder;if(p.rampe)GELM().ebnen(z,p.rampe);      // N11b3c: erst die Rampe formen (sofort), dann die Wege setzen (sie sperren ihre Ecken)
  for(i=0;i<L.length;i+=3){var X=L[i],Y=L[i+1],s=stk(b,X,Y,true),q=qi(X,Y);
   if(s.weg[q]&&((s.weg[q]>>4)&3)===Z_PLAN)b.gold+=PREIS;                                  // geplante andere Art wird ersetzt und erstattet
   merk(b,X,Y);s.weg[q]=p.art|(Z_PLAN<<4);if(L[i+2])s.flag[q]|=F_ROD;ziele.push(3,X,Y)}
  b.gold-=p.kosten;b.zaehler++;
- return melden(b,bnr,null,{kosten:p.kosten,felder:L.length/3,baustelle:baustelle(b,0,ziele)})}
+ return melden(b,bnr,null,{kosten:p.kosten,felder:L.length/3,rampe:p.rampe?p.rampe.kosten:0,baustelle:baustelle(b,0,ziele)})}
 
 // ── Wand, Tür, Tor von Hand ──
 function kanteVon(w){return w.seite===2&&w.y+1>=WY?null:kante(w.x,w.y,w.seite)}
@@ -442,7 +445,7 @@ function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear
 
 var B={T_PFAD:T_PFAD,trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
- ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},
+ ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},rampeAn:function(v){if(v!=null)RAMPE=!!v;return RAMPE},
  feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BAU=B;
 })(typeof self!=='undefined'?self:this);

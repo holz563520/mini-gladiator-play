@@ -170,11 +170,44 @@ function ebnenPlan(z,F){if(!AN)return{fehler:'not_flat'};if(!z.wg||!z.wg.ans)ret
  var L=[],kosten=0;E.forEach(function(v,key){if(v===L0)return;L.push(key%WX,(key/WX)|0,L0,v);kosten+=Math.abs(L0-v)*PREIS});
  return{L:L,kosten:kosten,stufe:L0}}
 function ebnen(z,P){if(!P||!P.L.length)return 0;if(!z.gel)z.gel=neu();ausfuehren(z,P);return P.L.length/4}
+// ── N11b3c Bodenwege am Hang als Rampe (wie 2.0 T2 „am Hang legen sie sich von selbst schräg“, AT3_FAHRPLAN.md): bau.js fragt für die neuen Wegfelder F = [X,Y,…].
+// Ein Wegfeld am Hang (Ecken höchstens eine Stufe auseinander, prüft bau.js) soll eine glatte Rampe sein (zwei Nachbarecken oben, zwei unten) oder eben. Verdrehte
+// Felder (eine Ecke allein oben oder unten, Sattel) werden mit möglichst wenigen Ecken zurechtgerückt: zuerst eben, sonst Rampe. Gesperrte Ecken (Gebautes, Wege,
+// Weltstraßen, Pfeiler, Wasser), Ecken schon glatter Wegfelder dieses Befehls und Ecken, bei denen ein Nachbarfeld dadurch 2 Stufen schief würde, bleiben; geht es
+// nicht, bleibt das Feld, wie es ist (Weg wird trotzdem gebaut). Kosten wie das Geländewerkzeug (PREIS je Ecke und Stufe, im Preis). Sofort beim Bauen wie N11b1
+// (Empfehlung ohne Rückfrage). Ändert nichts; ebnen() führt aus. Nichts hängt von der Weltgröße ab. Notausschalter ?n11b3c=0 (in bau.js und bodenbild.js).
+var RAMPE_OK={0:1,3:1,5:1,10:1,12:1,15:1};      // Maske der oberen Ecken (Bit 0 N = X,Y · 1 O = X+1,Y · 2 W = X,Y+1 · 3 S = X+1,Y+1): eben oder Rampe
+function rampenPlan(z,F){if(!AN||!z.wg||!z.wg.ans)return null;
+ var V=new Map(),FX=new Map(),ALT=new Map(),LOCK=new Set(),IN=new Set(),i,k;
+ function key(X,Y){return Y*WX+um(X)}
+ function lv(X,Y){var K=key(X,Y);if(V.has(K))return V.get(K);if(Y<0||Y>=WY)return null;var s=sicht(z,sk(um(X),Y));if(!s)return null;var v=stufe(s.H[qi(um(X),Y)]);V.set(K,v);return v}
+ function fest(X,Y){var K=key(X,Y);if(FX.has(K))return FX.get(K);var s=Y>0&&Y<WY?sicht(z,sk(um(X),Y)):null,f=!s||gesperrt(z,um(X),Y)||wasser(s.B[qi(um(X),Y)]);FX.set(K,f);return f}
+ function ecken(X,Y,h){for(var c=0;c<4;c++){h[c]=lv(X+(c&1),Y+(c>>1));if(h[c]==null)return false}return true}
+ function maske(h){var mn=Math.min(h[0],h[1],h[2],h[3]),m=0;for(var c=0;c<4;c++)if(h[c]>mn)m|=1<<c;return m}
+ function spanne(X,Y){var h=[0,0,0,0];if(!ecken(X,Y,h))return 9;return Math.max(h[0],h[1],h[2],h[3])-Math.min(h[0],h[1],h[2],h[3])}
+ var H=[0,0,0,0],FL=[];
+ for(i=0;i<F.length;i+=2){var X=um(F[i]),Y=F[i+1];IN.add(key(X,Y));if(!ecken(X,Y,H))continue;var sp=Math.max(H[0],H[1],H[2],H[3])-Math.min(H[0],H[1],H[2],H[3]);
+  if(sp===1&&!RAMPE_OK[maske(H)])FL.push(X,Y);else for(k=0;k<4;k++)LOCK.add(key(X+(k&1),Y+(k>>1)))}      // glatte Felder halten ihre Ecken
+ function geht(W){var c,j;for(c=0;c<W.length;c+=3){var x=W[c],y=W[c+1],K=key(x,y);if(LOCK.has(K)||fest(x,y)||W[c+2]<0||W[c+2]>SMAX)return false}
+  var alt=[];for(c=0;c<W.length;c+=3){alt.push(lv(W[c],W[c+1]));V.set(key(W[c],W[c+1]),W[c+2])}
+  var ok=true;for(c=0;c<W.length&&ok;c+=3)for(j=0;j<4&&ok;j++)if(spanne(W[c]-(j&1),W[c+1]-(j>>1))>1)ok=false;      // kein Nachbarfeld wird 2 Stufen schief
+  if(!ok)for(c=0;c<W.length;c+=3)V.set(key(W[c],W[c+1]),alt[c/3]);
+  return ok}
+ for(i=0;i<FL.length;i+=2){X=FL[i];Y=FL[i+1];if(!ecken(X,Y,H))continue;var m=maske(H),mn=Math.min(H[0],H[1],H[2],H[3]),C=[],n=0,a,b;
+  if(RAMPE_OK[m])continue;for(k=0;k<4;k++)if(m>>k&1)n++;
+  function E(c,d){return[X+(c&1),Y+(c>>1),H[c]+d]}
+  if(n===1){a=Math.log2(m);C.push(E(a,-1),E(a^1,1),E(a^2,1))}                                   // eine Ecke oben: runter (eben), sonst Nachbarecke hoch (Rampe)
+  else if(n===3){a=Math.log2(15^m);C.push(E(a,1),E(a^1,-1),E(a^2,-1))}                            // eine Ecke unten: hoch (eben), sonst Nachbarecke runter (Rampe)
+  else{a=m===9?0:1;b=a^3;var lo=a^1,lo2=lo^3;C.push(E(a,-1).concat(E(b,-1)),E(lo,1).concat(E(lo2,1)),E(a,-1).concat(E(lo,1)),E(a,-1).concat(E(lo2,1)),E(b,-1).concat(E(lo,1)),E(b,-1).concat(E(lo2,1)))}   // Sattel
+  for(var c2=0;c2<C.length;c2++){var W=C[c2];var al=[];for(k=0;k<W.length;k+=3)al.push(lv(W[k],W[k+1]));if(geht(W)){for(k=0;k<W.length;k+=3){var K=key(W[k],W[k+1]);if(!ALT.has(K))ALT.set(K,al[k/3])}break}}
+  for(k=0;k<4;k++)LOCK.add(key(X+(k&1),Y+(k>>1)))}
+ var L=[],kosten=0;ALT.forEach(function(v0,K){var v=V.get(K);if(v===v0)return;L.push(K%WX,(K/WX)|0,v,v0);kosten+=Math.abs(v-v0)*PREIS});
+ return L.length?{L:L,kosten:kosten}:null}
 // Höhenstufe einer Ecke (Tests, Vorschau); null, wenn das Stück nicht da ist.
 function hoehe(z,X,Y){var s=sicht(z,sk(um(X),Y));return s?stufe(s.H[qi(um(X),Y)]):null}
 function bytes(g){return g?g.st.size*FELDER*3:0}
 
-var GM={ARTEN:ARTEN,ebnenPlan:ebnenPlan,ebnen:ebnen,befehl:befehl,pruefen:pruefen,schritt:schritt,baustelle:baustelle,plan:plan,ERDE_NR:ERDE_NR,ERDE_JE:ERDE_JE,ERDE_TICKS:ERDE_TICKS,MAX_ERDE:MAX_ERDE,
+var GM={ARTEN:ARTEN,ebnenPlan:ebnenPlan,rampenPlan:rampenPlan,ebnen:ebnen,befehl:befehl,pruefen:pruefen,schritt:schritt,baustelle:baustelle,plan:plan,ERDE_NR:ERDE_NR,ERDE_JE:ERDE_JE,ERDE_TICKS:ERDE_TICKS,MAX_ERDE:MAX_ERDE,
  baustelleAn:function(v){if(v!=null)BAUSTELLE=!!v;return BAUSTELLE},aufStueck:aufStueck,stueck:stueck,ausPack:ausPack,geaendert:geaendert,abdruck:abdruck,stand:stand,ausStand:ausStand,
  hoehe:hoehe,bytes:bytes,neu:neu,PACK:PACK,PREIS:PREIS,MAX_ECKEN:MAX_ECKEN,SMIN:SMIN,SMAX:SMAX,an:function(v){if(v!=null)AN=!!v;return AN}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GM;else root.AT3GELM=GM;

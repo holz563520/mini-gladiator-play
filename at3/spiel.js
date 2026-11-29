@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='6ac654f0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='acde7d56', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -747,7 +747,7 @@ function bauZieht(R){bauVor=R;if(R.n!=null){if(R.n>MAXL){KARTE.rahmen(R,false);$
 function bauFrage(){var R=bauVor,W=BAUW;if(!R||!W||(W!=='wand'&&!ART_NR[W]&&!WEG_NR[W]))return;var lin=R.n!=null;if(lin!==(W==='wand'))return;bauVorLaeuft=true;
  KERN.bauPruefen(lin?{r:R.r,x:R.x,y:R.y,n:R.n,an:2}:{art:W,x:R.x,y:R.y,w:R.w,h:R.h}).then(function(p){bauVorLaeuft=false;if(!p||bauVor!==R||BAUW!==W){if(bauVor&&bauVor!==R)bauFrage();return}
   KARTE.rahmen(R,!!p.ok,p.x,p.y);
-  $('bauInfo').textContent=!p.ok?grundText(p.grund):lin?(p.an?t('bau.vorschauWand',{n:p.waende,g:p.kosten}):t('bau.vorschauWandAb',{n:p.waende})):(p.eben?t('bau.vorschauEben',{n:p.felder,g:p.kosten,e:p.eben}):t('bau.vorschau',{n:p.felder,g:p.kosten}))})}   // N11b1: Anteil fürs Einebnen
+  $('bauInfo').textContent=!p.ok?grundText(p.grund):lin?(p.an?t('bau.vorschauWand',{n:p.waende,g:p.kosten}):t('bau.vorschauWandAb',{n:p.waende})):(p.eben?t('bau.vorschauEben',{n:p.felder,g:p.kosten,e:p.eben}):p.rampe?t('bau.vorschauRampe',{n:p.felder,g:p.kosten,e:p.rampe}):t('bau.vorschau',{n:p.felder,g:p.kosten}))})}   // N11b1: Anteil fürs Einebnen
 function bauFertig(R){bauVor=null;var W=BAUW;if(!W)return;
  if(R.n!=null?R.n>MAXL:R.w*R.h>MAXA){KARTE.rahmen(null);$('bauInfo').textContent=R.n!=null?t('bau.zuLang',{n:MAXL}):t('bau.zuGross',{n:MAXA});return}
  var nr=W==='abriss'?KERN.befehl('bauEntfernen',{x:R.x,y:R.y,w:R.w,h:R.h}):W==='dach'?KERN.befehl('bauDach',{x:R.x,y:R.y,w:R.w,h:R.h,zu:2}):
@@ -773,7 +773,7 @@ function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d)
 function beiBau(d){if(KARTE)KARTE.beiBau(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
  (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a)return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
   $('bauInfo').textContent=!m.ok?grundText(m.grund):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
-   a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?t('bau.okWeg',{n:m.felder||0,g:m.kosten||0}):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
+   a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
 // Gebäude angetippt: vorderstes Teil (Wand, Tür, Tor, Dach) oder Boden, dazu Art und Bauzustand; Dach auf/zu meldet die Karte
 function bauFeld(f){var b=f.bau,o=f.obj,art=b&&b.art?t('bau.art.'+['','lager','werkstatt','unterkunft','kueche','jagdhuette'][b.art]):t('bau.ohneArt'),zu=t('bau.zustand.'+((o&&o.zustand)||b.zustand||3));
  var d=f.dachOffen===true?t('bau.dachOffen'):f.dachOffen===false&&KARTE.kamera().lod===0?t('bau.dachZu'):'';

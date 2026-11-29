@@ -85,6 +85,10 @@ function mauerPx(x,y,lod,col,cL,cD,cS){var rh=lod?2:4,bw=lod?6:12,ry=Math.floor(
  if(y-ry*rh===rh-1||xx-bx*bw===0)return cS;var v=Math.imul(Math.imul(bx,0x27d4eb2d)^Math.imul(ry,0x165667b1),0x85ebca6b)>>>28;
  return v===0?cL:v===1?cD:v===2&&(y&1)?BBM:col}
 var BBM=0;
+// N11b3c (29.11.2026): fertiger gebauter Weg auf einer glatten Rampe (zwei Nachbarecken eine Stufe höher) bekommt quer zum Anstieg vier Stufenkanten (Rampe und
+// Treppe ohne Unterschied, wie 2.0 T2), nur 1× und ½. ra: 1 steigt längs X, 2 längs Y. p = Lage der Spalte in der Rautenhälfte, s = Lage in der Spalte (0 oben … 1 unten).
+var RIPPE=!(typeof self!=='undefined'&&self.location&&/[?&]n11b3c=0/.test(self.location.search||''));
+function rippe(ra,hf,p,s){var a=hf?(ra===1?p+s*(1-p):s*(1-p)):(ra===1?s*p:1-p+s*p),f=a*4;f-=Math.floor(f);return f<.16&&a>.1&&a<.95}
 // Ein Bildpunkt eines gebauten Wegs (nur Stufe 1× und ½). gm: 1 geplant, 2 in Arbeit, 3 fertig. Muster im Bildraum (x, t), Fugen in Reihen versetzt.
 function gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB){var v=Math.imul(r^Math.imul(k*61+t,0x9e3779b1),0x85ebca6b)>>>28;
  if(gm===1)return((x+t)&3)===0&&(t&1)===0?gP:col;
@@ -126,13 +130,14 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   else if(!wv&&UF&&UF.an()&&(lN!==lE||lN!==lW||lN!==lS)){if((X+Y)&1)c=he[c]}                     // N7a5a0: Stufe im Fluss (Stromschnelle), Punktmuster aus Palettenfarben
   else if(!wv&&(r&31)===0)c=he[c];                                                          // vereinzelte Wellen
   var korn=!wasser&&!wv&&lod<2,cL=pal[he[c]],cD=pal[du[c]],v,gm=ga&&lod<2?(gz===1?1:gz===2?2:3):0;
-  if(gm){korn=false;var gP=pal[GPUNKT],gF=pal[GFUGE[ga]],gK=pal[GKORN[ga]],gB=pal[BFARBE[b]]}
+  var ra=0;if(gm){korn=false;var gP=pal[GPUNKT],gF=pal[GFUGE[ga]],gK=pal[GKORN[ga]],gB=pal[BFARBE[b]];if(gm===3&&RIPPE)ra=lN===lW&&lE===lS&&lN!==lE?1:lN===lE&&lW===lS&&lN!==lW?2:0;if(ra)var gR=pal[du[GFUGE[ga]]]}   // N11b3c: Rampe
   var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue&&!ew?weichFeld(i,j,n,c,lod):0,ewS=ew&&lod<2,wy0=(x0+y0)*hh-oy,wx0=(x0-y0)*hw-ox,cS=ewS?pal[ew===2?SMFUGE:EWSTEIN]:0;if(ewS)korn=false;
   BLT1=0;BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){if(BLT>=32){BLG=BL.lage(wegQ||(wegQ=QU.wegQ(wegAt)),X,Y);QU.rollen(BLT-32,BLR);QNB=QU.offen(wegAt,X,Y)}else{BLT1=0;var kg=KRK?KR.gruppe(KRK,X,Y):0;if(!kg)BLG=BL.lage(wegAt,X,Y);else{KFG=kg;BLG=BL.lage(wegG,X,Y,BLG2);var k2=0,c2k=0;if(kg>1){k2=1;c2k=KR.durchCode(KRK,X,Y)}else{for(var nq=0;nq<8&&!k2;nq++){var nx=X+(nq<3?-1:nq<5?0:1),ny=Y+(nq===0||nq===3||nq===5?-1:nq===1||nq===6?0:1);if(wegAt(nx,ny)){var g2=KR.gruppe(KRK,nx,ny);if(g2>1){k2=g2;c2k=KR.code(KRK,nx,ny,0)}}}}if(k2){KFG=k2;BL.lage(wegG,X,Y,BLG1);if(!BLG1[6]&&(BLT1=BL.art(c2k,b))){BL.rollen(BLT1,BFARBE[b],he,du,BLR);for(var rk1=0;rk1<8;rk1++){var cr1=BLR[rk1],s4=shB;while(s4>0){cr1=he[cr1];s4--}while(s4<0){cr1=du[cr1];s4++}BLC1[rk1]=pal[cr1]}BLGW.set(BLG);KAST=kg>1}}}BL.rollen(BLT,BFARBE[b],he,du,BLR)}for(var rk=0;rk<8;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
   var col=pal[c],xc=ox+(i-j)*hw,yb=oy+(i+j)*hh,yN=yb-lN*st,yE=yb+hh-lE*st,yW=yb+hh-lW*st,yS=yb+2*hh-lS*st,a1=yN-yW,a2=yS-yW,b1=yE-yN,b2=yE-yS;
   for(var k=0;k<hw;k++){var f=2*k+1,t=yW+Math.floor(a1*f/d2),u=yW+Math.floor(a2*f/d2)+1,x=xc-hw+k,o;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
-   if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB);
+   if(ra){var t1=yW+Math.floor(a1*f/d2),dU=(yW+Math.floor(a2*f/d2)+1-t1)||1;for(;t<=u;t++,o+=w)px[o]=rippe(ra,0,f/d2,(t-t1)/dU)?gR:gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB)}
+   else if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k,col,cL,cD,gP,gF,gK,gB);
    else if(ue)for(;t<=u;t++,o+=w)px[o]=uePunkt(ue,x,t)?col2:col;
    else if(ew===2&&ewS)for(;t<=u;t++,o+=w)px[o]=mauerPx(x+wx0,t+wy0,lod,col,cL,cD,cS);
    else if(ewS)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*61+t-yW,0x9e3779b1),0x85ebca6b)>>>27;px[o]=((t+wy0)&3)===0?cD:v===0?cS:v<3?cL:col}
@@ -140,7 +145,8 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
    else if(korn)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*61+t-yW,0x9e3779b1),0x85ebca6b)>>>28;px[o]=v===0?cL:v===1?cD:col}else for(;t<=u;t++,o+=w)px[o]=col;
    t=yN+Math.floor(b1*f/d2);u=yS+Math.floor(b2*f/d2)+1;x=xc+k;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
-   if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k+977,col,cL,cD,gP,gF,gK,gB);
+   if(ra){var t2=yN+Math.floor(b1*f/d2),dV=(yS+Math.floor(b2*f/d2)+1-t2)||1;for(;t<=u;t++,o+=w)px[o]=rippe(ra,1,f/d2,(t-t2)/dV)?gR:gPx(gm,ga,x,t,lod,r,k+977,col,cL,cD,gP,gF,gK,gB)}
+   else if(gm)for(;t<=u;t++,o+=w)px[o]=gPx(gm,ga,x,t,lod,r,k+977,col,cL,cD,gP,gF,gK,gB);
    else if(ue)for(;t<=u;t++,o+=w)px[o]=uePunkt(ue,x,t)?col2:col;
    else if(ew===2&&ewS)for(;t<=u;t++,o+=w)px[o]=mauerPx(x+wx0,t+wy0,lod,col,cL,cD,cS);
    else if(ewS)for(;t<=u;t++,o+=w){v=Math.imul(r^Math.imul(k*67+977+t-yN,0x9e3779b1),0x85ebca6b)>>>27;px[o]=((t+wy0)&3)===0?cD:v===0?cS:v<3?cL:col}

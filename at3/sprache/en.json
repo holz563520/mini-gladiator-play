@@ -212,6 +212,7 @@
   "bau.hilfe.kiesweg": "Gravel road: drag with one finger. Good enough for carts, and for funerals.",
   "bau.hilfe.pflaster": "Paved road: drag with one finger. Faster for feet and carts. The stones remember every bare foot.",
   "bau.hilfe.steinstrasse": "Stone road: drag with one finger. The fastest road there is. Built to outlast whoever paid for it.",
+  "bau.okWegRampe": "{n} road tiles planned for {g} gold, {e} of it to bend the slope into a proper ramp. Knees everywhere rejoice.", "bau.vorschauRampe": "{n} tiles · {g} gold (of which {e} to shape the slope into a ramp) · release to build",
   "bau.okWeg": "{n} road tiles planned for {g} gold. The diggers have started digging, and complaining.",
   "bau.grund.too_steep": "Too steep for a road. Even goats would take the long way round.",
   "bau.knopf": "Build", "bau.zu": "Done", "bau.art.lager": "Storage",
