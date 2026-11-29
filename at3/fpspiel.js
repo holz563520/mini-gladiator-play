@@ -11,6 +11,7 @@
 // wie dort, nur Rechnen im Hauptkern, kein neuer Kern-Verkehr), Blickrichtung aus der Bewegung, Arbeiter mit Laufbildern (Stehen, Lauf 1, Stehen, Lauf 2).
 // Antippen zeigt dieselbe Karte wie auf der Karte. Läuft jemand in Sichtweite, wird weiter gezeichnet; sonst schaut ein kleiner Wecker alle 0,25 s nach.
 // Gezeichnet wird nur, wenn sich etwas bewegt hat, und nur solange die Ansicht offen und sichtbar ist.
+// N11b4b: Brücken (brueckefp.js, mit fpwelt.js geladen): Deck, Geländer, Pfeiler; oben laufen (cam.e), darunter durch; Arbeiter und Karren oben auf Deckhöhe.
 // AR2c2: Zuschauer kommen mit (KARTE.bewegte, Lage wie auf der Karte), Bild je nach Blick von vorn, hinten oder der Seite; fehlende Blätter bestellt die Karte nach. Notausschalter ?ar2c2=0.
 var AT3FP=(function(){
 'use strict';
@@ -125,7 +126,8 @@ function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];re
   a.x=x;a.y=y;neu[key]=a;var nah=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)<r2;if(nah&&(e.geht||a.pose))geht=true;
   if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}aus.push({art:'besucher',x:x,y:y,z:F.hoehe(w,x,y),r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
   var pose=(e.typ==='person'||e.typ==='tier')&&e.geht?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0;if(nah&&pose!==a.pose)geht=true;a.pose=pose;
-  aus.push({art:e.art,x:x,y:y,z:F.hoehe(w,x,y),r:0,bew:true,hx:a.hx,hy:a.hy,pose:pose,typ:e.typ,karte:e.karte})}
+  var zf=F.hoehe(w,x,y),BQ=e.ob&&w.bru&&window.AT3BRFP;if(BQ)zf=BQ.hoehe(w.bru,function(u,v){return F.hoehe(w,u,v)},x,y,1);   // N11b4b: Figuren auf dem Deck (Ebene von der Karte)
+  aus.push({art:e.art,x:x,y:y,z:zf,r:0,bew:true,hx:a.hx,hy:a.hy,pose:pose,typ:e.typ,karte:e.karte})}
  BEW=neu;besWunsch();if(P.probe&&P.probe.n){probeDazu(aus,w,F);geht=true}w.bew=aus;return geht}
 // AR2c2: Zuschauer. Bild je nach Blick: schaut er zur Kamera oder von ihr weg (mehr als 45°), das Bild von vorn bzw. hinten (AR2c1, Stehen, Gehen 1/2, Sitzen),
 // sonst die Seitenansicht aus dem Kartenblatt (Reihe 0 schaut nach rechts, 1 nach links; Gehen 8 Bilder, Stehen; Sitzende nur Oberkörper wie auf der Karte).

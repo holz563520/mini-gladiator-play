@@ -21,6 +21,7 @@ var VON_WEG=[-1,6,6,7,1,7,8,0];                    // Wegschicht 1..7: Pfad, Str
 // 4 × 4 Farbpunkte je Feld hat (Feinheiten wie Fugen, Nagelköpfe, Pfützenränder fallen weg, die Teile bleiben lesbar): Trail Erde mit Gras in der Mitte und
 // ausgefranstem Rand, Country Road zwei Karrenspuren und Pfützen, Highway Kies mit hellerer Mitte und Gräben, Imperial Road Pflaster in Reihen mit Bordstein,
 // Caravan Route Tierspuren, Bohlenweg und Knüppeldamm quer mit ungleichen Enden, Sand verweht darüber. Nur Palettenfarben (AT3-64), Licht danach wie der Boden.
+// N11b4b (29.11.2026): BR → w.bru (brueckefp.js ausschnitt): Brückenstücke im Ausschnitt für Zeichnen und Laufen in fpwelt.js. Notausschalter ?n11b4b=0.
 // Kosten: je Wegfeld einmal Lage (Fenster 9 × 9), je Farbpunkt eine kleine Rechnung; nur im Bildkern. Brücken, Furten, Stege, Fähren wie vorher. Notausschalter ?n7d5=0.
 // Zahlen (Breiten, Anteile) sind Vorschläge (Regel 11).
 var N7D5_AUS=!!(root.location&&/[?&]n7d5=0/.test(root.location.search||''));
@@ -51,7 +52,9 @@ function rolleFp(t,X,Y,u,v,g,r,z,BL){var base=t&15,L,c,a,e,q;
   if(e<24+(hb>>>4)%56)return 4;if(p<64)return base===BL.T_BOHLE?2:1;if(base===BL.T_KNUEPPEL)return z<50?2:0;return(hb&3)===0?1:z<26?3:0}
  return 0}
 var BF=4096,Z_PLAN=1;
-function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA){   // N7b3: OK = Orte als Kulisse (kulisse unten) oder null; N7e2c: RA = Rastplätze (rast unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
+function BFm(){if(root.AT3BRFP)return root.AT3BRFP;try{if(typeof module!=='undefined'&&module.exports)return require('./brueckefp.js')}catch(e){}return null}   // N11b4b
+function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA,BR){   // N11b4b: BR(cx, cy) → Brückenstücke eines Kartenstücks (wie bruebild.js) oder null
+   // N7b3: OK = Orte als Kulisse (kulisse unten) oder null; N7e2c: RA = Rastplätze (rast unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
 var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  oy=Math.max(0,Math.min(WY-F,oy|0));ox=((ox|0)%WX+WX)%WX;
  var RH=new Uint16Array(F*F),RB=new Uint8Array(F*F),EH=new Float32Array(F*F),EB=new Uint8Array(F*F),EW=new Uint8Array(F*F),ES=new Uint8Array(F*F),fehlt=0;
@@ -84,8 +87,8 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  var AX=null;if(ra&&ra.O.length){AX=[];ra.O.forEach(function(d){if(d.x<0||d.y<0||d.x>=N||d.y>=N)return;var a=AX.indexOf(d.id);if(a<0){a=AX.length;AX.push(d.id)}ox2.push(d.x);oy2.push(d.y);oa.push(NAT.ARTEN.length+a)})}   // N7e2c: Brunnen, Wegweiser
  var OD=ra&&ku?function(X,Y){var c=ra.dach(X,Y);return c>=0?c:ku.dach(X,Y)}:ra?ra.dach:ku&&ku.dach;
  var n=oa.length,kanten=(ku?ku.kanten:0)+(ra?ra.kanten:0)+(BA?gebaeude(BA,ox,oy,WX,WY,wandX,wandY,farbe,PF):0),dach=BA||ku||ra?walm(BA,ox,oy,WX,WY,farbe,PF,OD):null;
- var anl=AN?anlage(AN,BB,hole,ox,oy,WX,h,farbe):null;
- return{format:'at3-fpwelt',ausschnitt:true,anl:anl,N:N,U:U,M:M,WL:WL,WANDH:1,ox:ox,oy:oy,h:h,biom:biom,farbe:farbe,kanten:kanten,
+ var anl=AN?anlage(AN,BB,hole,ox,oy,WX,h,farbe):null,BFX=BR?BFm():null,bru=BFX?BFX.ausschnitt(BR,ox,oy,WX,WY,N):null;   // N11b4b: Brücken in First Person
+ return{format:'at3-fpwelt',ausschnitt:true,anl:anl,bru:bru,N:N,U:U,M:M,WL:WL,WANDH:1,ox:ox,oy:oy,h:h,biom:biom,farbe:farbe,kanten:kanten,
   wandX:wandX,wandY:wandY,sperre:sperre,innen:dach&&dach.innen,dachR:dach&&dach.R,dachC:dach&&dach.C,dachN:dach?dach.n:0,objX:new Float32Array(ox2),objY:new Float32Array(oy2),objArt:new Uint8Array(oa),objN:n,fehlt:fehlt,kulisse:ku?ku.orte:0,rast:ra?ra.L:null,artenX:AX,ms:Date.now()-t0}}
 // FP2a: Gebautes aus dem Bau-Kartenstück (bau.js, eine Wahrheit) in den Ausschnitt. Kante: Typ und Bauzustand (ohne Herkunft) wie fpwelt.js sie liest.
 // Nordkante eines Felds → wandY, Westkante → wandX; die Ost- und Südkante des Ausschnitts kommt vom Feld dahinter (eine Spalte/Zeile mehr gelesen).
@@ -212,7 +215,7 @@ function entpacken(J){function b(s){var t=typeof atob==='function'?atob(s):Buffe
  var fi=b(J.fi);return{n:J.n,mitte:J.mitte,baender:J.baender,band:J.band,raus:J.raus,umgang:J.umgang,auf:J.auf||0,treppe:J.treppe,h:b(J.h),c:b(J.c),fi:new Uint16Array(fi.buffer,0,fi.length>>1),tab:b(J.tab)}}
 // Felder (Puffer), die beim Verschicken ohne Kopie übergeben werden
 function puffer(w){var L=[w.h.buffer,w.biom.buffer,w.farbe.buffer,w.wandX.buffer,w.wandY.buffer,w.sperre.buffer,w.objX.buffer,w.objY.buffer,w.objArt.buffer];
- if(w.innen)L.push(w.innen.buffer,w.dachR.buffer,w.dachC.buffer);if(w.anl)L.push(w.anl.h.buffer,w.anl.fi.buffer);return L}
+ if(w.innen)L.push(w.innen.buffer,w.dachR.buffer,w.dachC.buffer);if(w.anl)L.push(w.anl.h.buffer,w.anl.fi.buffer);if(w.bru)L.push(w.bru.h0.buffer,w.bru.h1.buffer,w.bru.fl.buffer);return L}
 // Kartenstücke, die ein Ausschnitt braucht (für den Bildkern: vorher rechnen)
 function stuecke(BB,ox,oy){var WX=BB.WX,WY=BB.WY,F=N+2,L=[],x0,y0;oy=Math.max(0,Math.min(WY-F,oy|0));ox=((ox|0)%WX+WX)%WX;
  for(y0=oy>>6;y0<=(oy+F-1)>>6;y0++)for(x0=ox>>6;x0<=(ox+F-1)>>6;x0++)L.push([x0%BB.SX,y0]);return L}

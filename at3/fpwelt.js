@@ -11,12 +11,15 @@
 //    von außen Ziegel, von innen die Decke (eine Stufe dunkler, Wände innen auch), Hof ohne Dach bleibt hell; Verdeckung je Bildpunkt (Stempel), Antippen meldet Dach/Decke.
 // AR1c2: w.anl (fpausschnitt.js): Arena als Höhenfeld; Wandseiten (Stufen, Podium, Außenwand) in eigener Farbe je Höhenband, in der Arena kein Hinunterspringen,
 //    je Spalte Lage der Arena fürs Antippen. Ohne w.anl alles wie vorher.
+// N11b4b: w.bru (fpausschnitt.js, brueckefp.js): Brücken als Platte im selben Strahl wie das Dach (Deck oben Bohlen bzw. Steine, unten dunkel, Stirnseiten), Geländer an den freien
+//    Seiten, Pfeiler als Pfosten bis zum Boden; Verdeckung je Bildpunkt (Stempel, zk 3). Laufen mit zweiter Ebene cam.e (1 = oben), Regeln aus brueckefp.js schritt. Ohne w.bru wie vorher.
 // FP1: zeichne/bewegen laufen unverändert auch auf einem Ausschnitt der echten Welt (fpausschnitt.js, gleiches Format, Farben fertig in w.farbe).
 // Einheiten: 1 Feld ≈ 3 m, Höhe in Feldern (1 Feld = 1 Geschoss = 32 Bildpunkte im AT3-64-Bild).
 (function(G){
 'use strict';
 var N=96,U=4,M=N*U+1,WL=0.8,WANDH=1.0;
 var BIOM={wasser:0,sand:1,gras:2,wald:3,fels:4,schnee:5,weg:6,steg:7,hof:8};
+function BFw(){var b=G.AT3BRFP||(typeof self!=='undefined'&&self.AT3BRFP);if(b)return b;try{if(typeof module!=='undefined'&&module.exports)return require('./brueckefp.js')}catch(e){}return null}   // N11b4b
 
 // ---------- Welt aus Seed ----------
 function rnd(seed){var z=(seed>>>0)||1;return function(){z^=z<<13;z>>>=0;z^=z>>>17;z^=z<<5;z>>>=0;return z/4294967296}}
@@ -124,10 +127,14 @@ function nummernBild(b,S){var v=bildMerk.get(b);if(v)return v;var px=new Uint8Ar
  v={w:b.w,h:b.h,ax:b.ax,ay:b.ay,px:px};bildMerk.set(b,v);return v}
 
 // cam {x,y,z,a}; opt {W,H,sicht,muster,pal}; arten {eiche:o, baum:o, blume:o}. Gibt Zählwerte und die getroffenen Flächen fürs Antippen zurück.
+// N11b4b: Farben der Brücke je Material (0 Holz, 1 Stein) aus den Palettenreihen Holz und Stein wie Wände und Rahmen
+function bruFarben(S){var h=function(i){return S.nummer(3,i)},st=function(i){return S.nummer(0,i)};
+ return[{oben:h(3),naht:h(1),seite:h(2),unten:h(0),gel:h(2),krone:h(3),pf:[h(2),h(1)]},{oben:st(4),naht:st(2),seite:st(3),unten:st(1),gel:st(3),krone:st(5),pf:[st(3),st(2)]}]}
 function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,pal=opt.pal||S.PALETTE,m=vorbereiten(w,W,H,pal,!!opt.muster,S,FP);
  buf.set(m.bg);var hz=Math.round(H*FP.HORIZONT/FP.H),f=m.f,fa=m.farbe,nb=m.nebel,NL=NEBEL.length,h=w.h,schritte=0,stein=m.stein,cz=cam.z;
  var ca=Math.cos(cam.a),sa=Math.sin(cam.a),holz=m.holz,tw=m.tw,ty0=m.ty0,ty1=m.ty1,tt=m.tt,ov=m.ov,nov=0;
  var AN=w.anl||null,anY0=m.anY0||(m.anY0=new Float32Array(W)),anY1=m.anY1||(m.anY1=new Float32Array(W)),anD=m.anD||(m.anD=new Float32Array(W));if(anY0.length!==W){anY0=m.anY0=new Float32Array(W);anY1=m.anY1=new Float32Array(W);anD=m.anD=new Float32Array(W)}
+ var BRW=w.bru&&BFw()&&BFw().an()?w.bru:null,BFZ=BRW?BFw():null,BRC=BRW?(m.bruC||(m.bruC=bruFarben(S))):null,bruPx=0;   // N11b4b
  var IN=w.innen,DR=w.dachR,DC=w.dachC,zb=m.zb,zs=m.zs,zk=m.zk,zf=m.zfr=(m.zfr+1)&0xffff||1,du=m.du,deck0=m.decke,dachPx=0,sl=-1,sc=0,dk=false,ytop=0;
  // Stein der Wand an Bildzeile yy (Tiefe d, Fuß hb, Lage u entlang der Kante): Fugen, Seite heller/dunkler, Mauerkrone oben
  function steinC(yy,d,hb,u,seite,hoch,st){var wz=cz-(yy-hz)*d/f-hb,lage=wz*5,reihe=Math.floor(lage),fr=lage-reihe,fu=u*2.5+(reihe&1)*.5,ju=fu-Math.floor(fu);
@@ -141,6 +148,17 @@ function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,p
    else{var lage=(cz-(yy-hz)*d/f-cc)*10,reihe=Math.floor(lage),fr=lage-reihe,ju=fu+(reihe&1)*.5;ju-=Math.floor(ju);c=fr<.2||ju<.1?du[ba]:ba}
    buf[p]=nb[L+c];zs[p]=zf;zb[p]=d;zk[p]=1;dachPx++}
   dk=true}
+ // N11b4b: Brückenstück am Strahlpunkt (Feld fx, fy, Tiefe d, Boden hh): Pfeiler vom Boden bis unter das Deck, Deckplatte, Geländer. Gemalt wird nur auf freie Bildpunkte (Stempel);
+ // reicht die Fläche bis an das schon Gemalte, sinkt yb wie beim Boden (alles darunter ist verdeckt).
+ function bruPunkt(x,px,py,fx,fy,d,hh,lv,dx,dy){var e=fy*N+fx,fl=BRW.fl[e];if(!fl)return;var u=px-fx,v=py-fy,C=BRC[(fl>>2)&1],L=lv*64,dir=fl&3;
+  var top=BFZ.deckH(BRW,e,u,v),bot=top-BFZ.DICK,pf=BFZ.pfeiler(BRW,e,u,v),al=dir===0?u:dir===1?v:dir===2?1-u:1-v;
+  function mal(y0,y1,fn){if(y0<ytop)y0=ytop;if(y1>yb)y1=yb;for(var yy=y0;yy<y1;yy++){var p=yy*W+x;if(zs[p]===zf)continue;var c=fn(cz-(yy-hz)*d/f);if(c<0)continue;buf[p]=nb[L+c];zs[p]=zf;zb[p]=d;zk[p]=3;bruPx++}dk=true}
+  function senk(y0,y1){if(y1>=yb&&y0<yb){yb=Math.max(0,y0);if(n<MAXS-2){m.pd[b+n]=d;m.py[b+n]=yb;n++}}}
+  if(pf===pf&&pf>hh){var yP=Math.max(0,Math.ceil(hz+(cz-pf)*f/d)),yG=Math.floor(hz+(cz-hh)*f/d)+1,ps=C.pf[(dx>0)===(dy>0)?0:1];mal(yP,yG,function(){return ps});senk(yP,yG)}
+  var yT=Math.max(0,Math.ceil(hz+(cz-top)*f/d)),yB=Math.floor(hz+(cz-bot)*f/d)+1,naht=(al*5-Math.floor(al*5))<.16;
+  mal(yT,yB,function(wz){if(cz>top&&wz>top-.14)return naht?C.naht:C.oben;if(cz<bot&&wz<bot+.14)return C.unten;return C.seite});senk(yT,yB);
+  var gs=BFZ.gelaender(BRW,e,u,v);if(gs>=0){var lg=gs&1?u:v,pfo=(lg*4-Math.floor(lg*4))<.22,yR=Math.max(0,Math.ceil(hz+(cz-top-BFZ.GEL)*f/d));
+   mal(yR,yT,function(wz){var o=wz-top;if((fl>>2)&1)return o>BFZ.GEL-.09?C.krone:C.gel;return o>BFZ.GEL-.11||pfo?C.gel:-1})}}
  for(var x=0;x<W;x++){var an=cam.a+m.off[x],dx=Math.cos(an),dy=Math.sin(an),co=m.co[x],yb=H,t=.12,dt=.04,pfx=Math.floor(cam.x),pfy=Math.floor(cam.y),n=0,b=x*MAXS,novx=0,dvor=.12*co;tw[x]=1e9;sl=-1;dk=false;ytop=0;var hp=hoeheIn(h,cam.x,cam.y);anY0[x]=1e9;anY1[x]=-1;anD[x]=1e9;
   while(t<sicht&&n<MAXS-2){var px=cam.x+dx*t,py=cam.y+dy*t;if(px<0||py<0||px>=N||py>=N)break;
    var fx=Math.floor(px),fy=Math.floor(py);
@@ -166,6 +184,7 @@ function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,p
      if(top<bot){platte(x,top,bot,d,dvor,px,py,cc,gq,lv3);if(yc>=yb&&n<MAXS-2){yb=top;m.pd[b+n]=d;m.py[b+n]=yb;n++}}sl=Math.max(0,Math.min(yc,yb));sc=cc}
     else{var top2=Math.max(0,yr);if(top2<yb){platte(x,top2,yb,d,dvor,px,py,cc,gq,lv3);yb=top2;if(n<MAXS-2){m.pd[b+n]=d;m.py[b+n]=yb;n++}}sl=-1}}
    else if(sl>=0){var yc2=Math.min(yb,Math.floor(hz+(cz-sc)*f/d)+1);if(sl<yc2)platte(x,sl,yc2,d,dvor,px,py,sc,-1,Math.min(NL-1,(d/sicht*NL)|0));sl=-1}   // Dachrand ohne Wand (Hof, Tür)
+   if(BRW&&yb>0)bruPunkt(x,px,py,fx,fy,d,hh,Math.min(NL-1,(d/sicht*NL)|0),dx,dy);   // N11b4b
    if(dk){while(ytop<yb&&zs[ytop*W+x]===zf)ytop++;if(ytop>=yb)break}
    dvor=d;t+=dt;dt=.035+t*.011;schritte++}
   m.pc[x]=n;
@@ -205,7 +224,7 @@ function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,p
  // FP2a: Stürze über Tür und Tor, außer wo ein näheres Objekt davor steht; die untersten zwei Zeilen sind der Holzbalken
  for(var g=0;g<nov;g++){var o8=g*OVS,gx=ov[o8],ga=ov[o8+1],gb=ov[o8+2],gd=ov[o8+3],gh=ov[o8+4],gu=ov[o8+5],gs=ov[o8+6],gl=ov[o8+7]*64,gi=ov[o8+8],gst=gi?m.steinD:stein,gho=gi?m.holzD:holz;
   for(var gy=ga;gy<gb;gy++){var pg=gy*W+gx;if(zs[pg]===zf&&zb[pg]<gd)continue;buf[pg]=nb[gl+(gy>=gb-2?gho[gs]:steinC(gy,gd,gh,gu,gs,WANDH,gst))];zk[pg]=0}}
- return{schritte:schritte,objekte:treffer.length,bewegte:BW.length,kandidaten:liste.length,treffer:treffer,stuerze:nov,dachPx:dachPx,
+ return{bruPx:bruPx,schritte:schritte,objekte:treffer.length,bewegte:BW.length,kandidaten:liste.length,treffer:treffer,stuerze:nov,dachPx:dachPx,
   dach:{zk:zk,zb:zb,zs:zs,zf:zf,W:W,an:!!IN},   // FP2b: Antippen: Bildpunkt mit zs = zf und zk 1 = Dach/Decke (Tiefe zb)
   wand:{d:tw,y0:ty0,y1:ty1,typ:tt},
   anl:AN?{y0:anY0,y1:anY1,d:anD}:null}}   // AR1c2: je Spalte Zeilen und Tiefe der Arena (Antippen)
@@ -222,9 +241,14 @@ function frei(w,x0,y0,x1,y1){if(x1<1||y1<1||x1>N-1||y1>N-1)return false;
  var dh=hoehe(w,x1,y1)-hoehe(w,x0,y0),dist=Math.hypot(x1-x0,y1-y0)||1e-6,A=w.anl;
  if(A){var ai=Math.round(x1*U)-A.i0,aj=Math.round(y1*U)-A.j0;if(ai>=0&&aj>=0&&ai<A.n&&aj<A.n&&A.h[aj*A.n+ai]!==255)dh=Math.abs(dh)}   // AR1c2: in der Arena auch nicht hinunterspringen (Podium sperrt den Sand in beide Richtungen)
  return dh/dist<=STEIL}
+// N11b4b: mit Brücken (w.bru) zweite Ebene cam.e (1 = oben auf dem Deck): Schritte nach brueckefp.js schritt; oben gelten Wasser, Hang und Wände des Bodens nicht.
 function bewegen(w,cam,vor,seit,dt,auge){var ca=Math.cos(cam.a),sa=Math.sin(cam.a),mx=(vor*ca-seit*sa)*dt,my=(vor*sa+seit*ca)*dt,x=cam.x,y=cam.y;
- if(mx||my){if(frei(w,x,y,x+mx,y))x+=mx;if(frei(w,x,y,x,y+my))y+=my;cam.x=x;cam.y=y}
- var ziel=hoehe(w,cam.x,cam.y)+auge;cam.z=cam.z==null?ziel:cam.z+(ziel-cam.z)*Math.min(1,dt*12);return cam}
+ var BQ=w.bru&&BFw()&&BFw().an()?BFw():null,B=BQ?w.bru:null,bo=B?function(a,c){return hoehe(w,a,c)}:null,r;if(B&&cam.e==null)cam.e=BQ.start(B,bo,x,y);if(!B)cam.e=0;
+ if(mx||my){if(!B){if(frei(w,x,y,x+mx,y))x+=mx;if(frei(w,x,y,x,y+my))y+=my}
+  else{r=BQ.schritt(B,bo,x,y,cam.e,x+mx,y);if(r===null?frei(w,x,y,x+mx,y):r.ok&&(r.e||frei(w,x,y,x+mx,y))){x+=mx;if(r)cam.e=r.e}
+   r=BQ.schritt(B,bo,x,y,cam.e,x,y+my);if(r===null?frei(w,x,y,x,y+my):r.ok&&(r.e||frei(w,x,y,x,y+my))){y+=my;if(r)cam.e=r.e}}
+  cam.x=x;cam.y=y}
+ var ziel=(B?BQ.hoehe(B,bo,cam.x,cam.y,cam.e):hoehe(w,cam.x,cam.y))+auge;cam.z=cam.z==null?ziel:cam.z+(ziel-cam.z)*Math.min(1,dt*12);return cam}
 
 var FPW={N:N,U:U,M:M,WL:WL,WANDH:WANDH,BIOM:BIOM,MAXOBJ:MAXOBJ,OEFF:OEFF,sperrt:sperrt,welt:welt,hoehe:hoehe,farben:farben,zeichne:zeichne,bewegen:bewegen,frei:frei};
 // Hintergrundkern: im Worker erzeugt der Kern die Welt und schickt die Felder ohne Kopie zurück.

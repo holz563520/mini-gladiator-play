@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='7e85f679', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='067e1ffe', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -393,7 +393,7 @@ var t0=performance.now();
   for(var i=0;i<n;i++){var o2=1+i*7,id=a[o2],e=KAR.get(id),px=a[o2+1],py=a[o2+2];   // G6c2: 7 Zahlen je Karren (dazu Wartezeit)
    if(e){var L=karLage(e,t);e.px0=L[0]*256;e.py0=L[1]*256}else e={px0:px,py0:py};
    if(e.px!==px||e.py!==py||e.zust!==a[o2+4]||e.grund!==a[o2+5]||(e.warte>=60)!==(a[o2+6]>=60))neuB=true;
-   e.px=px;e.py=py;e.dir=a[o2+3];e.zust=a[o2+4];e.grund=a[o2+5];e.warte=a[o2+6];neuM.set(id,e)}
+   e.px=px;e.py=py;if(BRD.size||e.ob)ebene(e,px,py);e.dir=a[o2+3];e.zust=a[o2+4];e.grund=a[o2+5];e.warte=a[o2+6];neuM.set(id,e)}
   if(neuM.size!==KAR.size)neuB=true;KAR=neuM;karT=t;M.karren=n;if(neuB&&cam.lod<STUFEN&&!glob)plan()}      // G7: neues Bild nur, wenn sich ein Karren geändert hat (wartende Karren kosten nichts)
  function stauZeichen(){if(STAU)return STAU;var P=S.PALETTEN[S.PALETTE].farben,c=document.createElement('canvas'),q=c.getContext('2d'),
    hell=P[S.naechste(236,226,198,S.PALETTE)],dunkel=P[S.naechste(40,34,30,S.PALETTE)],M=['.#########.','#,,,,,,,,,#','#,#,,#,,#,#','#,,,,,,,,,#','.####,####.','.....##....'];
@@ -416,7 +416,7 @@ var t0=performance.now();
    if(py<=cy+rest&&py>=cy-WH-rest&&(cy>=0||py>=cy-rest))return true}
   return false}
  function karrenMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,fahrt=false;M.karrenVerdeckt=0;
-  KAR.forEach(function(e){var L=karLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;
+  KAR.forEach(function(e){var L=karLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;if(e.ob)h=figH(e,x,y,h);   // N11b4b
    var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;if(sx<-64||sy<-64||sx>W+64||sy>H+64)return;n++;if(L[2])fahrt=true;e.sx=sx;e.sy=sy;
    var B=KBILD&&KBILD[e.dir&3],vd=verdeckt(x,y,B?B.ay:20);e.verdeckt=vd;M.karrenVerdeckt=(M.karrenVerdeckt||0)+(vd?1:0);
    if(B)g.drawImage(vd?B.p:B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));
@@ -427,6 +427,14 @@ var t0=performance.now();
  // Nachrichten, Bild figur-arbeiter je Richtung einmal vorgezeichnet (Ersatzbild grauer Balken), Punktmuster hinter Gebäuden, gezeichnet wird nur, wer im Bild ist;
  // ein neues Bild gibt es nur, wenn sich jemand bewegt oder ändert. ──
  var PER=new Map(), perT=0, perDt=50, PBILD=null, perGeht=false;
+ // N11b4b: Figuren auf dem Deck. Kopie der Brückenstücke (klein, vor der Übergabe an den Bildkern), Ebene je Figur beim Feldwechsel nach brueckefp.js (Regeln wie die Wegsuche),
+ // gezeichnet auf Deckhöhe. brueckefp.js lädt erst, wenn es Brücken gibt. Notausschalter ?n11b4b=0 (brueckefp.js an()).
+ var BRD=new Map(), BRK=null, brfpL=false;
+ function brk(){var B=window.AT3BRFP;if(!B||!BRD.size||!B.an())return null;if(!BRK){BRK=B.kartei();BRD.forEach(function(a,k){BRK.setze(k,a)})}return BRK}
+ function brfpLaden(){if(brfpL||window.AT3BRFP)return;brfpL=true;var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='brueckefp.js'+v;document.head.appendChild(s)}
+ function ebene(e,px,py){var fx=Math.floor(px/256),fy=Math.floor(py/256);if(e.bx===fx&&e.by===fy)return;var K=brk();
+  e.ob=K?window.AT3BRFP.ebeneFeld(K,function(X,Y){return hoeheBei(umX(X),Y)},e.bx==null?fx:e.bx,e.by==null?fy:e.by,e.ob|0,fx,fy):0;e.bx=fx;e.by=fy}
+ function figH(e,x,y,h){if(!e.ob||!BRK)return h;var X=Math.floor(x),s=window.AT3BRFP.stufeBei(BRK,umX(X)+(x-X),y);return s==null?h:s}
  function perLage(e,t,T,D){if(T==null){T=perT;D=perDt}var f=D>0?(t-T)/D:1;      // AR2b: auch für die Zuschauer (eigene Zeit)
 if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*128)dx+=WX*256;
   return[(e.px0+dx*f)/256,(e.py0+(e.py-e.py0)*f)/256,f<1&&(dx||e.py!==e.py0)]}
@@ -434,7 +442,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   for(var i=0;i<n;i++){var o2=1+i*13,id=a[o2],e=PER.get(id),px=a[o2+1],py=a[o2+2];      // G8: 13 Zahlen je Person
    if(e){var L=perLage(e,t);e.px0=L[0]*256;e.py0=L[1]*256}else{e={px0:px,py0:py};neuB=true}
    if(e.px!==px||e.py!==py||e.dir!==a[o2+3])neuB=true;
-   e.px=px;e.py=py;e.dir=a[o2+3];e.zust=a[o2+4];e.auf=a[o2+5]&15;e.darf=a[o2+5]>>4;e.grund=a[o2+6];e.last=a[o2+7];e.f0=a[o2+8];e.f1=a[o2+9];e.fa=a[o2+10];e.fb=a[o2+11];neuM.set(id,e)}
+   e.px=px;e.py=py;if(BRD.size||e.ob)ebene(e,px,py);e.dir=a[o2+3];e.zust=a[o2+4];e.auf=a[o2+5]&15;e.darf=a[o2+5]>>4;e.grund=a[o2+6];e.last=a[o2+7];e.f0=a[o2+8];e.f1=a[o2+9];e.fa=a[o2+10];e.fb=a[o2+11];neuM.set(id,e)}
   if(neuM.size!==PER.size)neuB=true;PER=neuM;perT=t;M.personen=n;if(neuB&&cam.lod<STUFEN&&!glob)plan()}
  function perBilder(objekte){var ob=objekte&&objekte['figur-arbeiter'];PBILD=null;if(!ob||!ob.bild)return;PBILD=[];
   for(var r=0;r<4;r++){var b=S.richtungsBild(ob,r)||ob.bild,c=S.zuCanvas(b,S.PALETTE);PBILD.push({c:c,p:punktBild(c),w:b.w,h:b.h,ax:b.ax,ay:b.ay})}}
@@ -470,7 +478,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(r.lasten){var c=f1Canvas(r.lasten.w,r.lasten.h,r.lasten.p64,rgb);FLAST={c:c,p:punktBild(c)}}M.figurenMs=(M.figurenMs||0)+performance.now()-t;M.figuren=FIG.size;plan()}
  function figurVergessen(da){FIG.forEach(function(v,id){if(!da[id])FIG.delete(id)});FN.forEach(function(v,id){if(!da[id])FN.delete(id)});FN4.forEach(function(v,id){if(!da[id])FN4.delete(id)});M.figuren=FIG.size}
  function personenMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS;
-  PER.forEach(function(e,id){var L=perLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;
+  PER.forEach(function(e,id){var L=perLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;if(e.ob)h=figH(e,x,y,h);   // N11b4b
    var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;var rm=Z<.5?2:1;if(sx<-32*rm||sy<-32*rm||sx>W+32*rm||sy>H+50*rm)return;n++;if(L[2])geht=true;e.sx=sx;e.sy=sy;
    var Q=null,QK=FNK,QL=FNLAST,qs=1,vier=nah&&cam.nah===2&&!Z4AUS;if(nah){if(vier){Q=FN4.get(id);if(Q){QK=FN4K;QL=FN4LAST}else{Q=FN.get(id);qs=2}}else Q=FN.get(id)}   // Z4a: 4× eigenes Blatt, sonst 2×-Blatt doppelt
    var QW=!F1CAUS&&cam.lod===0&&ruht?(vier?FN4.get(id):nah?Q:FN.get(id)):null;if(!F1CAUS&&cam.lod===0&&ruht&&(!QW||(GV[id]!=null&&QW.gv!==GV[id])))fehlt++;
@@ -659,9 +667,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   return best}
  // FP3: Lage aller Arbeiter und Karren jetzt (gleitend wie auf der Karte) für die First-Person-Ansicht; Karte = Infos wie beim Antippen. Nur Rechnen, kein Bild.
  function bewegte(){var t=performance.now(),L=[];
-  PER.forEach(function(e,id){var p=perLage(e,t);L.push({art:'figur-arbeiter',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],karte:{id:id,zust:e.zust,auf:e.auf,darf:e.darf,grund:e.grund,last:e.last,f0:e.f0,f1:e.f1,fa:e.fa,fb:e.fb},typ:'person'})});
+  PER.forEach(function(e,id){var p=perLage(e,t);L.push({art:'figur-arbeiter',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],ob:e.ob|0,karte:{id:id,zust:e.zust,auf:e.auf,darf:e.darf,grund:e.grund,last:e.last,f0:e.f0,f1:e.f1,fa:e.fa,fb:e.fb},typ:'person'})});
   TIER.forEach(function(e,id){var p=tierLage(e,t);L.push({art:'tier-reh',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],karte:{id:id,zust:e.zust},typ:'tier'})});      // G8
-  KAR.forEach(function(e,id){var p=karLage(e,t);L.push({art:'karren-ochse',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],karte:{id:id,zust:e.zust,grund:e.grund,warte:e.warte||0},typ:'karren'})});
+  KAR.forEach(function(e,id){var p=karLage(e,t);L.push({art:'karren-ochse',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],ob:e.ob|0,karte:{id:id,zust:e.zust,grund:e.grund,warte:e.warte||0},typ:'karren'})});
   if(!AR2B_AUS&&!AR2C2_AUS&&BESU.size){var B=BINFO,hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;      // AR2c2: Zuschauer (Lage wie auf der Karte), Sitzende schauen zur Mitte
    BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg)return;var hx=0,hy=0;if(lg.sitzt&&B){hx=B.cx-lg.x;hy=B.cy-lg.y;var l=Math.hypot(hx,hy)||1;hx/=l;hy/=l}
     L.push({art:'besucher',id:id,x:lg.x,y:lg.y,dir:e.dir|0,geht:lg.geht,typ:'besucher',btyp:e.typ,sitzt:lg.sitzt,hx:hx,hy:hy,karte:{id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}})})}
@@ -687,10 +695,12 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   nach.forEach(function(k){stV.set(k,++BV)});bilder.forEach(function(b,key){if(b.lod<STUFEN&&nach.has(stk(b.x0,b.y0)))altB.add(key)});M.gelStuecke=(M.gelStuecke||0)+neuK.length;plan()}
  // Vom Weltkern (über kernstart.js beiBau): geänderte Stücke an den Bildkern, Raumnummern behalten, betroffene Bilder als alt markieren
  function beiBau(d){if(tot)return;var L=d.stuecke||[],tr=[],neuK=[],BR=d.bru||[];
-  if(d.leer){BAUM.forEach(function(v,k){neuK.push(k)});BAUM.clear();TR.clear();fest.clear();BRUK.forEach(function(k){neuK.push(k)});BRUK.clear()}
+  if(d.leer){BAUM.forEach(function(v,k){neuK.push(k)});BAUM.clear();TR.clear();fest.clear();BRUK.forEach(function(k){neuK.push(k)});BRUK.clear();BRD.clear();BRK=null}
   for(var i=0;i<L.length;i++){var e=L[i];if(e[1]){BAUM.set(e[0],new Uint32Array(e[1].buffer.slice(16384,32768)));tr.push(e[1].buffer)}else BAUM.delete(e[0]);neuK.push(e[0])}
-  for(i=0;i<BR.length;i++){if(BR[i][1]){BRUK.add(BR[i][0]);tr.push(BR[i][1].buffer)}else BRUK.delete(BR[i][0]);if(neuK.indexOf(BR[i][0])<0)neuK.push(BR[i][0])}   // N11b3a: Brücken (bruebild.js im Bildkern)
+  for(i=0;i<BR.length;i++){var bk0=BR[i][0],bc=BR[i][1]?BR[i][1].slice():null;if(bc)BRD.set(bk0,bc);else BRD.delete(bk0);if(BRK)BRK.setze(bk0,bc);   // N11b4b: Kopie für Figuren auf dem Deck
+   if(BR[i][1]){BRUK.add(BR[i][0]);tr.push(BR[i][1].buffer)}else BRUK.delete(BR[i][0]);if(neuK.indexOf(BR[i][0])<0)neuK.push(BR[i][0])}   // N11b3a: Brücken (bruebild.js im Bildkern)
   if(!neuK.length&&!d.leer)return;
+  if(BRD.size)brfpLaden();
   if(bk)bk.postMessage({art:'bau',leer:!!d.leer,stuecke:L,bru:BR},tr);M.bruStuecke=BRUK.size;
   var nach=new Set();neuK.forEach(function(k){var cx=(k/8192)|0,cy=k%8192;nach.add(k);nach.add(modu(cx+1,SX)*8192+cy);if(cy+1<SY)nach.add(cx*8192+cy+1);stV.set(k,++BV)});
   nach.forEach(raeume);
