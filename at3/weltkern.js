@@ -173,6 +173,17 @@ function pfadsinn(d){if(PS_AUS){self.postMessage({art:'pfadsinn',id:d.id,aus:tru
   .then(function(W){var t=performance.now(),erg=null,f=null;try{erg=self.AT3PFAD.pruefen(d.plan,W)}catch(x){f=String(x&&x.message||x)}
    self.postMessage({art:'pfadsinn',id:d.id,erg:erg,fehler:f,ms:performance.now()-t})})
   .catch(function(x){self.postMessage({art:'pfadsinn',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
+// N12d Parkgrundriss und Standortsuche: parkgrundriss.js (mit gebaeuderegeln.js, pfadsinn.js) und vier Datentafeln erst mit der ersten Anfrage.
+// Auftrag {w,h,g,erd,bedarf,parktor} = Parkfläche des Spielers; Antwort Vorschläge oder begründete Meldung, nichts wird gebaut. Notausschalter ?n12d=0 (Antwort „aus“).
+var PG_AUS=/[?&]n12d=0/.test(self.location.search), pgDaten=null;
+function parkgrundriss(d){if(PG_AUS){self.postMessage({art:'parkgrundriss',id:d.id,aus:true,erg:null});return}
+ var q=self.location.search;if(!self.AT3REGELN)importScripts('gebaeuderegeln.js'+q);if(!self.AT3PFAD)importScripts('pfadsinn.js'+q);if(!self.AT3PARK)importScripts('parkgrundriss.js'+q);
+ function j(u){return fetch(u).then(function(r){return r.json()})}
+ (pgDaten?Promise.resolve(pgDaten):Promise.all([j('daten/parkgrundriss.json'),j('daten/gebaeuderegeln.json'),j('daten/gebaeude.json'),j('daten/wegklassen.json')])
+   .then(function(x){pgDaten={P:x[0],R:x[1],KAT:x[2].gebaeude,W:x[3]};return pgDaten}))
+  .then(function(C){var t=performance.now(),erg=null,f=null;try{erg=self.AT3PARK.suchen(d.auftrag,{P:C.P,R:C.R,KAT:C.KAT,W:C.W})}catch(x){f=String(x&&x.message||x)}
+   self.postMessage({art:'parkgrundriss',id:d.id,erg:erg,fehler:f,ms:performance.now()-t})})
+  .catch(function(x){self.postMessage({art:'parkgrundriss',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='ortskern'){OKP=d.port||null;if(OW)OW.kanal(OKP);return}   // N7a4a2: Kanal zum Ortskern der Karte (null = eingebettet)
  if(d.art==='ortskernWeg'){OKP=null;if(OW)OW.kanal(null);return}
@@ -212,6 +223,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='gelPruefen'){gelLaden();self.postMessage({art:'gelPruefen',id:d.id,erg:self.AT3GELM.pruefen(z,d.wert)})}   // N11a1: Vorschau (nichts ändert sich)
  else if(d.art==='bruPruefen'){bauLaden();self.postMessage({art:'bruPruefen',id:d.id,erg:d.wert?self.AT3BRU.pruefen(z,d.wert):null,anfang:d.anfang?self.AT3BRU.anfang(z,d.anfang.x,d.anfang.y):null,stueck:d.anfang?self.AT3BRU.info(z,d.anfang.x,d.anfang.y):null})}      // N11b3b: auch nur Anfang und angetipptes Stück   // N11b2: Geisterstück (nichts ändert sich), für N11b3
  else if(d.art==='pfadsinn')pfadsinn(d);   // N12c2a: Plan gegen die Wegregeln prüfen (nichts ändert sich)
+ else if(d.art==='parkgrundriss')parkgrundriss(d);   // N12d: Baupaket für die Parkfläche suchen (nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)

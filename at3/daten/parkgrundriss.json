@@ -1,0 +1,69 @@
+{
+ "format": "at3-parkgrundriss",
+ "version": 1,
+ "hinweis": "N12d (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.3 „Parkgrundriss und Standortsuche“, 3.4 „Wege“): Zahlen für parkgrundriss.js. Ein Baupaket ist ein Hauptrundweg (Ring) mit Buden außen am Ring (Theke zum Weg), Attraktionen im Block dahinter (Schleife vom Eingangshäuschen am Ring zum Tor, Weg vom Tor zum Ausgangshäuschen), Dienstweg dahinter, Betriebsgebäude an der Außenseite des Dienstwegs, Parkeingang in der Mitte der Eingangsseite. Innen bleibt der Ring frei (Querspange und Great Amphitheatre später, N12d2). Alle Zahlen sind Vorschläge (Regel 11).",
+ "werte": {
+  "schlange": 3,
+  "abstand": 1,
+  "platz": 5,
+  "ringInnenMin": 6,
+  "zuschlag": [0, 6, 12],
+  "schritt": 2,
+  "zellenBudget": 1500000,
+  "fein": 24,
+  "voll": 8,
+  "anschlussMax": 4096,
+  "korridor": 12,
+  "kandidaten": 3,
+  "kandidatAbstand": 8,
+  "suchFlaecheMax": 65536
+ },
+ "werteText": {
+  "schlange": "Felder Warteschleife je Attraktion vom Eingangshäuschen bis vor das Tor (Länge nach Einlass kommt mit N12e)",
+  "abstand": "freie Felder zwischen zwei Buden an derselben Ringseite (Attraktionen halten ihre Ausbaureserve)",
+  "platz": "Breite des Platzes am Parkeingang ohne Buden",
+  "ringInnenMin": "kleinste Innenfläche des Rings (Felder je Seite)",
+  "zuschlag": "Ringgrößen, die verglichen werden: so viele Felder größer als nötig",
+  "schritt": "Raster der Standortsuche in Feldern",
+  "zellenBudget": "höchstens so viele Feldprüfungen je Suche (keine Endlossuche)",
+  "fein": "so viele Lagen bekommen eine Anschlusssuche",
+  "voll": "so viele Lagen werden vollständig gegen Gebäuderegeln und Path sense geprüft",
+  "anschlussMax": "Felder Suche für den Anschluss an die Straße höchstens",
+  "korridor": "Breite des freigehaltenen Korridors für den späteren Ringausbau",
+  "kandidaten": "so viele verschiedene Vorschläge („Find another location“)",
+  "kandidatAbstand": "Vorschläge liegen mindestens so weit auseinander oder sind anders gedreht",
+  "suchFlaecheMax": "größte Parkfläche in Feldern (Kosten wachsen nur mit der Parkfläche, nie mit der Welt)"
+ },
+ "preise": {"hauptrundweg": 2, "nebenweg": 1, "warteschleife": 1, "dienstweg": 1, "haeuschen": 5, "erde": 1, "vorhandenerWeg": 0},
+ "preiseText": "Gold je Feld (Erde: je Stufe Erdarbeit wie N11b3c). Gebäude kosten in allen Lagen gleich und zählen hier nicht.",
+ "gewichte": {"kosten": 1, "erde": 1, "anschluss": 2, "korridor": 1.5, "wiederverwendet": 0.5, "hinweis": 15, "luecke": 60, "seiten": 8, "ohneRing": 400, "verschoben": 120},
+ "gewichteText": "Punkte = 1000 − Kosten − Erde − 2 × Anschluss + 1,5 × freie Korridorfelder in % + ½ je vorhandenes Wegfeld (dazu gespart: sein Preis) − 15 je Hinweis − 60 × Versorgungslücke (je Gruppe größter Abstand entlang des Rings als Anteil, gemittelt) + 8 je Ringseite mit Attraktion − 400 ohne Ring − 120 je verschobene Bude. Pflicht ohne Punkte: Platz frei, Türen erreichbar, Gebäuderegeln und Path sense ohne Fehler.",
+ "versorgung": {
+  "essen": ["stall-porridge", "stall-fish", "stall-sausage", "stall-pie", "stall-roast", "stall-exotic"],
+  "trinken": ["stall-beer", "stall-wine", "stall-water"],
+  "latrine": ["public-latrine"]
+ },
+ "seiten": {"attraktion": ["n", "e", "w", "s"], "bude": ["s", "w", "n", "e"], "tuer": ["n", "e", "w"]},
+ "seitenText": "Reihenfolge der Ringseiten je Art im Bauplan des Pakets (s = Eingangsseite). Buden zuerst am Eingang, damit Besucher an ihnen vorbeikommen; Attraktionen gegenüber.",
+ "muster": ["flach", "huegel", "eng", "bebaut", "winzig", "schachtel"],
+ "pakete": {
+  "klein": ["fighting-pit", "stall-sausage", "stall-beer", "public-latrine", "torch-store"],
+  "mittel": ["fighting-pit", "beastrium", "stall-sausage", "stall-pie", "stall-beer", "stall-water", "public-latrine", "stall-souvenir", "torch-store", "sand-store"],
+  "gross": ["arena", "menagerie", "stall-sausage", "stall-pie", "stall-roast", "stall-beer", "stall-wine", "stall-water", "public-latrine", "stall-souvenir", "betting", "torch-store", "sand-store", "infirmary"]
+ },
+ "paketeText": "Probepakete für Editor und Tests. Was im Spiel gebaut wird, sagt der Bedarf (N12f) und später der Masterplan (N12d2).",
+ "en": {
+  "ok": "The Builder found a spot. The Inventor found a reason why it is wrong. Both were overruled.",
+  "loop": "Full loop with every building on it.",
+  "postponed": "Some stalls do not fit yet. They wait for the next expansion.",
+  "no_room_for_loop": "No room for a proper loop. A short side path instead, until somebody buys more land.",
+  "no_space": "Nowhere to put it. Not without knocking down something you built yourself, and we do not do that.",
+  "no_road": "No road reaches the park. Visitors will have to want it very much.",
+  "too_big": "The park is too large to plan in one go. The Builder needs a bigger table.",
+  "nothing": "Nothing to build. The Builder is relieved. The Inventor is bored.",
+  "corridor": "Kept free for the next ring.",
+  "bigger_park": "Make the park larger",
+  "smaller_building": "Pick a smaller building",
+  "clear_own": "Move something you built yourself (only if you want to)"
+ }
+}
