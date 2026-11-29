@@ -1,0 +1,96 @@
+{
+ "format":1,
+ "hinweis":"Handlungen „Deal with it“ von Arena Theory 3.0 (Schritt N10a1, 29.11.2026, AT3_NEUAUSRICHTUNG.md 9, 14.4–14.5). Handlungsmenü je Ziel (Person, Gruppe, Gebäude, Ort, Karawane, Außenposten, höchstens 5, die passenden zuerst), Folgen in Rangordnung und Ortsbilanz (Tote, Nachfolger, Ruf, Haltung, Beziehungen, Gold) und die ersten zwei Handlungen Bestechen und Gerücht. Nur Datenmodell, Rechnung und Editorprüfung; das Spiel lädt diese Datei noch nicht (Knopf im Spiel: N10a2). Alle Zahlen und englischen Texte sind Vorschläge (Regel 11, frei:false). Grüne Pläne gelingen, niemand schlägt zurück (E15).",
+ "zielarten":[
+   {"id":"person","de":"Person","en":"person","frei":false},
+   {"id":"gruppe","de":"Gruppe","en":"group","frei":false},
+   {"id":"gebaeude","de":"Gebäude","en":"building","frei":false},
+   {"id":"ort","de":"Ort","en":"town","frei":false},
+   {"id":"karawane","de":"Karawane","en":"caravan","frei":false},
+   {"id":"aussenposten","de":"Außenposten","en":"outpost","frei":false}
+ ],
+ "handlungen":[
+   {"id":"bestechen","de":"Bestechen","en":"Bribe","ziele":["person","gruppe","gebaeude"],"schritt":"N10a","aktiv":true,"braucht":"","en_kurz":"Gold now, gratitude later. Usually.","frei":false},
+   {"id":"geruecht","de":"Gerücht streuen","en":"Spread a rumour","ziele":["person","gruppe","ort"],"schritt":"N10a","aktiv":true,"braucht":"","en_kurz":"Words travel faster than caravans and cost less.","frei":false},
+   {"id":"angreifen","de":"Angreifen","en":"Attack","ziele":["person","gruppe","karawane","aussenposten"],"schritt":"N10b","aktiv":false,"braucht":"","en_kurz":"Send gladiators. Settle it the honest way.","frei":false},
+   {"id":"hunde","de":"Hunde hetzen","en":"Set the dogs on them","ziele":["person","gruppe","karawane"],"schritt":"N10c","aktiv":false,"braucht":"","en_kurz":"The dogs have been bored all week.","frei":false},
+   {"id":"erpressen","de":"Erpressen","en":"Blackmail","ziele":["person"],"schritt":"N10d","aktiv":false,"braucht":"geheimnis","en_kurz":"Only works if you know something. You usually do.","frei":false},
+   {"id":"anwerben","de":"Anwerben","en":"Recruit","ziele":["person","gruppe"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"Everyone has a price, some even have a contract.","frei":false},
+   {"id":"sabotage","de":"Sabotage","en":"Sabotage","ziele":["gebaeude","aussenposten","ort"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"Accidents happen. You can schedule them.","frei":false},
+   {"id":"ueberfall","de":"Überfall","en":"Raid","ziele":["karawane","aussenposten"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"Their cargo, your warehouse.","frei":false},
+   {"id":"entfuehren","de":"Entführen","en":"Kidnap","ziele":["person"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"The auction block is always hiring.","frei":false},
+   {"id":"anfixen","de":"Anfixen","en":"Get them hooked","ziele":["person"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"The first taste is free. The rest is not.","frei":false}
+ ],
+ "menue":{"max":5,"hinweis":"Vorschlag: höchstens 5 Handlungen je Ziel (Handy). Reihenfolge: bereite Handlungen zuerst, dann gesperrte, dann kommende; innerhalb nach Liste. Eine Handlung mit unerfülltem „braucht“ rückt hinter alle anderen."},
+ "folgenarten":[
+   {"id":"gold","de":"Gold des Spielers","en":"gold","frei":false},
+   {"id":"ruf","de":"Ruf einer Person (0–100)","en":"reputation","frei":false},
+   {"id":"haltung","de":"Haltung zum Ludus (−100–100)","en":"attitude to your ludus","frei":false},
+   {"id":"beziehung","de":"Beziehung entsteht oder ändert sich","en":"relationship","frei":false},
+   {"id":"ortsbilanz","de":"Ortsbilanz auf Zeit (Wohlstand, Stimmung, Handel)","en":"town ledger","frei":false},
+   {"id":"wissen","de":"Wer ein Gerücht kennt und glaubt","en":"who believes it","frei":false},
+   {"id":"tod","de":"Tod (fehlt in Rangordnung und Ortsbilanz)","en":"death","frei":false},
+   {"id":"nachfolger","de":"Nachfolger rückt ins Amt","en":"successor","frei":false}
+ ],
+ "grenzen":{"ruf":[0,100],"haltung":[-100,100],"wohlstand":[0,100],"stimmung":[0,100],"handel":[0,200],"beziehung":[-100,100]},
+ "bestechen":{"hinweis":"Vorschlag: Preis = Grund + Rang des höchsten Amts + Anteil am Vermögen; Gruppe über den Leiter, jedes weitere Mitglied die Hälfte; Gebäude über den Leiter. Wirkung: Gefälligkeit zum Spieler auf Zeit, Haltung steigt. Unbestechliche lehnen nicht ab, sie werden gar nicht angeboten (grüne Pläne gelingen).","grund":20,"jeRang":1,"vermoegenProzent":5,"mitgliedProzent":50,"dauer":1,"beziehung":"gefaelligkeit","wert":40,"haltung":15,"mitgliedHaltung":5,"tage":30,"ereignis":"spende","en":"Bribe {name}: {preis} gold, {dauer} day. A favour owed for {tage} days, and a warmer smile for your ludus.","en_gebaeude":"Bribe {leiter} at {name}: {preis} gold, {dauer} day. The doors of the place open a little wider for {tage} days.","en_gruppe":"Bribe {name} through {leiter}: {preis} gold, {dauer} day. The guild owes you a favour for {tage} days; the members smile more, the treasurer less.","frei":false},
+ "geruecht":{
+  "hinweis":"Vorschlag: Preis = Grund + 3 je 1.000 Einwohner (Ort) bzw. + Ruf/5 (Person, Gruppe über den Leiter). Ein Gerücht beginnt bei den rangniedrigsten Lebenden des Orts (die reden am meisten) und läuft höchstens 2 Stufen über bestehende Beziehungen; Glaube sinkt je Stufe mit der Stärke der Beziehung, unter 20 glaubt es niemand mehr. Keine allwissenden NPCs (14.4).",
+  "grund":15,
+  "jeTausend":3,
+  "jeRuf":5,
+  "dauer":2,
+  "saat":2,
+  "glaube":80,
+  "stufen":2,
+  "glaubeMin":20,
+  "ereignis":"demuetigung",
+  "arten":[
+    {"id":"seuche","de":"Seuche","ziele":["ort"],"wohlstand":0,"stimmung":-10,"handel":-30,"ruf":0,"bindung":0,"tage":7,"en":"Whisper 'plague' about {name}: {preis} gold, {dauer} days. Traders avoid it for {tage} days; the rats get blamed, as usual.","frei":false},
+    {"id":"krieg","de":"Krieg droht","ziele":["ort"],"wohlstand":-5,"stimmung":-15,"handel":-20,"ruf":0,"bindung":0,"tage":10,"en":"Let it be known that war is coming to {name}: {preis} gold, {dauer} days. Merchants pack, the smiths rejoice, for {tage} days.","frei":false},
+    {"id":"reiche-ernte","de":"Reiche Ernte","ziele":["ort"],"wohlstand":0,"stimmung":5,"handel":25,"ruf":0,"bindung":0,"tage":5,"en":"Praise the harvest of {name}: {preis} gold, {dauer} days. Buyers flock there for {tage} days and find whatever they find.","frei":false},
+    {"id":"skandal","de":"Skandal","ziele":["person","gruppe"],"wohlstand":0,"stimmung":0,"handel":0,"ruf":-20,"bindung":-10,"tage":20,"en":"Start a scandal about {name}: {preis} gold, {dauer} days. Reputation drops, friends grow cooler, for {tage} days of gossip.","frei":false}
+  ],
+  "frei":false
+ },
+ "schutz":{"regel":"Spielerschutz (E15, Neuausrichtung 9): Handlungen nie gegen eigene Personen, den Spieler oder Spielerbesitz; keine Folge trifft sie (außer dem Gold, das der Spieler selbst zahlt). Niemand schlägt zurück.","gesperrt":"Your own people are off limits. Even you have standards, apparently."},
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel): die Welt aus dem Prüffall von nachfolge.json nach allen drei Fällen (Aurel ist Herzog, Severan Magistrat, Corvin Konsul), einen Tag später.",
+  "basis":"nachfolge",
+  "tag":142,
+  "spieler":{"gold":600},
+  "personen":[
+    {"id":"p2","ort":"o:cassivel","ruf":45,"haltung":-5},
+    {"id":"p4","ort":"o:cassivel","ruf":55,"haltung":10},
+    {"id":"p5","ort":"o:cassivel","ruf":40,"haltung":20},
+    {"id":"p8","ort":"o:cassivel","ruf":60,"haltung":0},
+    {"id":"p9","ort":"o:capital","ruf":80,"haltung":0,"unbestechlich":true},
+    {"id":"p10","ort":"o:lantern","ruf":35,"haltung":0},
+    {"id":"p11","ort":"o:lantern","ruf":65,"haltung":-10},
+    {"id":"p12","ort":"o:lantern","ruf":50,"haltung":5},
+    {"id":"p13","ort":"o:lantern","ruf":70,"haltung":-20},
+    {"id":"p14","ort":"o:cassivel","ruf":30,"haltung":100}
+  ],
+  "orte":[
+    {"id":"o:cassivel","name":"Cassivel","herrschaft":"h:7","einwohner":6400,"wohlstand":58,"stimmung":52,"handel":100},
+    {"id":"o:lantern","name":"Lantern Quay","herrschaft":"h:12","einwohner":9800,"wohlstand":71,"stimmung":60,"handel":100},
+    {"id":"o:capital","name":"Velaria Magna","herrschaft":"h:1","einwohner":20000,"wohlstand":80,"stimmung":50,"handel":100}
+  ],
+  "gruppen":[
+    {"id":"g:winzer","name":"Cassivel Vintners' Guild","leiter":"p4","mitglieder":["p4","p2"],"ort":"o:cassivel"},
+    {"id":"g:quay","name":"Lantern Quay Harbour Clerks","leiter":"p12","mitglieder":["p12","p10"],"ort":"o:lantern"}
+  ],
+  "gebaeude":[
+    {"id":"geb:zoll","name":"Cassivel Customs House","leiter":"p5","ort":"o:cassivel","besitz":""},
+    {"id":"geb:loge","name":"Arena Box at Cassivel","leiter":"","ort":"o:cassivel","besitz":"b3"}
+  ],
+  "auftraege":[
+    {"id":"x1","handlung":"bestechen","ziel":{"art":"gebaeude","id":"geb:zoll"},"erwartet":"ok"},
+    {"id":"x2","handlung":"geruecht","art":"seuche","ziel":{"art":"ort","id":"o:lantern"},"erwartet":"ok"},
+    {"id":"x3","handlung":"geruecht","art":"skandal","ziel":{"art":"person","id":"p13"},"erwartet":"ok"},
+    {"id":"x4","handlung":"bestechen","ziel":{"art":"gruppe","id":"g:winzer"},"erwartet":"ok"},
+    {"id":"x5","handlung":"bestechen","ziel":{"art":"person","id":"p14"},"erwartet":"schutz"},
+    {"id":"x6","handlung":"bestechen","ziel":{"art":"person","id":"p9"},"erwartet":"unbestechlich"}
+  ]
+ }
+}

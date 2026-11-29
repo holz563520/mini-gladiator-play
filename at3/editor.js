@@ -2,7 +2,7 @@
 // eigene Startlast messen und anzeigen (Dateien, Bytes, Zeit, Fremddateien aus 1.0/2.0). Bedienung deutsch. Lädt nichts außerhalb von at3/.
 (function(){
 'use strict';
-var V='58b3d339', T0=performance.now();
+var V='a501db97', T0=performance.now();
 // Reihenfolge und Inhalt nach AT3_PLAN 9.2. „kommt“ = Schritt, mit dem der Inhalt kommt.
 var MENUES=[
  {id:'grafik',  name:'Grafik',          kurz:'Boden, Natur, Gebäude, Figuren …', kommt:'M2, M3, M9'},
@@ -16,10 +16,12 @@ var MENUES=[
  {id:'voelker', name:'Völker & Glaube', kurz:'Kulturen, Religionen, Prüfliste', kommt:'N4a'},
  {id:'politik', name:'Ziele & Beziehungen', kurz:'Ziele, Beziehungen, Ereignisse, Prüfer', kommt:'N9e'},
  {id:'nachfolge', name:'Ämter & Nachfolge', kurz:'Erbe, Wahl, Absetzung, Ansprüche, Lager', kommt:'N9f'},
+ {id:'handlungen', name:'Deal with it', kurz:'Bestechen, Gerücht, Folgen, Rangordnung', kommt:'N10a'},
  {id:'kampf',   name:'Kampf',           kurz:'Kampfmechanik und alte Labore',     kommt:'M8, G9'},
  {id:'ton',     name:'Ton & Sprache',   kurz:'Voice Lab English, Geräusche',      kommt:'M8, V1'},
  {id:'alt',     name:'Altbestand',      kurz:'Figurenlabore, Galerien, Tests',    kommt:'M8'}
 ];
+if(/[?&]dealWithIt=0/.test(location.search))MENUES=MENUES.filter(function(m){return m.id!=='handlungen'});   // N10a Notausschalter
 var geladen={}, laedt={}, offen=null, menueLast={}, dateien={};
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');           // …/at3/
