@@ -380,10 +380,11 @@ function gelaende(a){TGK=-1;var d=a.daten,buf=d.buffer,H=new Uint16Array(buf,0,F
     if(td<tg){bi=unter(KAN[KL.l]);h=(spStufe(th-SP_ST)+1)*SP_ST+8}else h=spStufe(th-SP_ST)*SP_ST+4}else h-=16}}   // N7a5a0: nahe einer Stufengrenze (rund 2 Felder) bleibt Land: zwei Teiche statt eines Teichs mit Stufe   // N7a5a0: Teichspiegel flach (geglättete Erdhöhe, eine Stufe darunter) statt Gelände − 1                                                                        // Teich: Spiegel ein Feld tiefer
   h+=MEER;H[i]=h<0?0:h>65535?65535:h;B[i]=bi}
  // W1b: Straßen, Brücken, Stege, Ortsplatz (nur wenn die Zelle oder die Nachbarzelle hinter einer nahen Kante etwas davon hat)
- for(i=0;i<FELDER;i++)W[i]=0;nStempel=0;pTyp=0;
+ for(i=0;i<FELDER;i++)W[i]=0;nStempel=0;pTyp=0;if(nBett){BETT.fill(0);nBett=0}
  wegZelle(X,seed,zx,zy,0,0,cx,cy,W);
  if((cx&15)===0)wegZelle(X,seed,zx,zy,-1,0,cx,cy,W);if((cx&15)===15)wegZelle(X,seed,zx,zy,1,0,cx,cy,W);
  if((cy&15)===0)wegZelle(X,seed,zx,zy,0,-1,cx,cy,W);if((cy&15)===15)wegZelle(X,seed,zx,zy,0,1,cx,cy,W);
+ if(nBett)bettFertig(H,B);                                                                          // N7d3b1: Bett der Bergstraßen (vor Brücken und Ortsplatz)
  if(nStempel||pTyp)wegFertig(X,H,B,W);
  return d}
 
@@ -839,7 +840,80 @@ function grob(seed,Zx,Zy,q,jx,jy){var P=kanteW(seed,Zx,Zy,q),x0=P[0],y0=P[1],hs=
 var ZWEI=[0,0,0,1,0,1,1,0,0,1,1,0,1,0,0,0];
 function knoten(seed,Zx,Zy,ex,typ){if(typ||!ZWEI[ex&15])return;var a=-1,b=-1;for(var q=0;q<4;q++)if(ex>>q&1){if(a<0)a=q;else b=q}
  var P=kanteW(seed,Zx,Zy,a),Q=kanteW(seed,Zx,Zy,b),mx=(P[0]+Q[0])>>1,my=(P[1]+Q[1])>>1;JP[0]=mx+((JP[0]-mx)>>2);JP[1]=my+((JP[1]-my)>>2)}
-function lauf(seed,Zx,Zy,q,jx,jy,kl,cx,cy,W){var ox=Zx*ZF-cx*ST,oy=Zy*ZF-cy*ST,g=V_WEIT+V_NAH+14;grob(seed,Zx,Zy,q,jx,jy);
+// ── N7d3b1 (29.11.2026) Serpentinen mit Stützmauern am steilen Hang ──
+// Steigt ein Lauf irgendwo steiler als G_BETT Höheneinheiten je Feld (grobes Gelände bergT wie die Teiche: Erdhöhe, vier grobe Rauschstufen, Hügel der Biome,
+// an jedem Weltpunkt einzeln gerechnet, darum in allen Nachbarstücken gleich), wird er zur Bergstraße: (1) grobe Stücke steiler als G_SERP legen Kehren
+// (Zickzack quer zum Stück, Abstand der Kehren SERP_L, Ausschlag höchstens SERP_A Felder, Weg bis SERP_R-mal so lang); (2) die Straße bekommt ein eigenes
+// Bett: Höhe aus bergT entlang der feinen Punkte, geglättet und auf höchstens G_BETT je Feld begrenzt (beide Enden fest auf bergT, darum treffen sich
+// Nachbarläufe). Wegfelder und ein Feld Rand nach Osten und Süden (die übrigen Ecken des Wegfelds) liegen auf dem Bett, dahinter fällt oder steigt das
+// Gelände als Hang: Talseite = Stützmauer im Bodenbild (bodenbild.js), Bergseite = Hangeinschnitt (Erdwand). Begehbarkeit liest dieselbe Höhe (Bild gleich
+// Begehbarkeit). Läufe ohne steiles Stück rechnen Byte für Byte wie vorher. Zahlen sind Vorschläge (Regel 11). Notausschalter ?n7d3b=0 (auch mit ?n2b=0, ?n2c=0, ?n4b=0).
+var N7D3B={an:N2C&&N4B&&!(root.location&&/[?&]n7d3b=0/.test(root.location.search||''))}, G_BETT=24, G_SERP=36, SERP_R=4, SERP_A=40, SERP_L=24, NB_KURS=4096, NB_PROF=256, P_SCHRITT=3;
+var KURS=new Map(), PROF=new Map(), BR=4, BB2=ST+2*BR, BETT=new Int32Array(BB2*BB2), nBett=0, B_RING=3, B_HANG=3*64;
+// Geglättete Erdhöhe wie erdH, aber im Rahmen der Zelle (bx, by) relativ zur Mitte des Ausschnitts; lx, ly 0..ZF−1 in dieser Zelle
+function erdB(X,bx,by,lx,ly){var a0=((ZF-lx)*(ZF-lx))>>6,a2=(lx*lx)>>6,a1=32768-a0-a2,b0=((ZF-ly)*(ZF-ly))>>6,b2=(ly*ly)>>6,b1=32768-b0-b2,s=0,w=[b0,b1,b2];
+ for(var r=0;r<3;r++)s+=w[r]*((a0*X6(X,bx-1,by+r-1,0)+a1*X6(X,bx,by+r-1,0)+a2*X6(X,bx+1,by+r-1,0))>>15);return s>>15}
+// Grobes Gelände (wie teichPunkt) am Punkt lx, ly der Zelle (zx+bx, zy+by); zx, zy = Mitte des Ausschnitts X. Punkte außerhalb der Zelle zählen am Zellrand.
+function bergT(X,seed,zx,zy,bx,by,lx,ly){lx=lx<0?0:lx>ZF-1?ZF-1:lx|0;ly=ly<0?0:ly>ZF-1?ZF-1:ly|0;
+ var b=erdB(X,bx,by,lx,ly),amp=b>0?48+((b*3)>>3):48+((-b)>>3),gx=um(zx+bx)*ZF+lx,gy=(zy+by)*ZF+ly,k,g=0,gs=0;if(gy<0)gy=0;
+ for(k=0;k<T_OKT;k++){g+=rauschPt(seed,20+k,O_FEIN[k][0],gx,gy)*O_FEIN[k][1];gs+=O_FEIN[k][1]}var hz=b+(((g-gs*255/2)*amp)>>15);
+ if(b<=0||!(N2B&&X6(X,bx,by,8)!==255))return hz;
+ var sd=KL.d,ss=KL.s,st_=KL.t,sl=KL.l,sz=ZU;
+ punkt(seed,gx,gy,TP,0);zonenX(X,seed,zx,zy,gx,gy,VZ);for(k=0;k<KP;k++)TP[k]+=VZ[k];klasse(TP,0,V0,0,0,0);
+ var fk=b>=320?256:(b<<8)/320|0,hu=KL.d>-M_HUEGEL?KL.d+M_HUEGEL:0,se=KL.s>-M_SENKE?KL.s+M_SENKE:0,auf=(hu*hu)>>13,ab2=(se*se)>>14;
+ if(ab2>hz-48)ab2=hz-48;if(ab2<0)ab2=0;KL.d=sd;KL.s=ss;KL.t=st_;KL.l=sl;ZU=sz;return hz+(((auf-ab2)*fk)>>8)}
+// Hält der Hang über das ganze grobe Stück an? Vier Teilstücke (Gelände an ¼, ½, ¾), jedes steiler als G_BETT in dieselbe Richtung; eine einzelne Kuppe am Ende
+// des Stücks legt keine Kehren in die Ebene davor.
+function haelt(X,seed,zx,zy,bx,by,ax,ay,dx,dy,Ln,t0,t4){var p=t0,sg=t4>t0?1:-1,q=Ln/4;
+ for(var j=1;j<=4;j++){var t=j<4?bergT(X,seed,zx,zy,bx,by,Math.round(ax+dx*j/4),Math.round(ay+dy*j/4)):t4;if((t-p)*sg<=G_BETT*q)return false;p=t}return true}
+function merk(M,k,v){if(M.size>=(M===PROF?NB_PROF:NB_KURS))M.clear();M.set(k,v);return v}   // Merker fest begrenzt (Profile höchstens 256 × rund 5 KB)
+// Kurs eines Laufs (Zelle Zx = zx+bx …, Ausgang q, Knoten jx, jy): null = keine Bergstraße (alter Lauf), sonst {x, y: Punkte in Feldern der Zelle (grobe Punkte
+// und Kehren), k: Zahl der Kehren}. Kosten: 13 Geländepunkte je Lauf, gemerkt.
+function kurs(X,seed,zx,zy,bx,by,q,jx,jy){var Zx=um(zx+bx),Zy=zy+by,key=seed+'|'+Zx+'|'+Zy+'|'+q+'|'+jx+'|'+jy;if(KURS.has(key))return KURS.get(key);
+ grob(seed,Zx,Zy,q,jx,jy);var T=[],i,steil=0,s=[];for(i=0;i<13;i++)T.push(bergT(X,seed,zx,zy,bx,by,GX[i],GY[i]));
+ for(i=1;i<13;i++){var L=Math.hypot(GX[i]-GX[i-1],GY[i]-GY[i-1])||1;s.push(Math.abs(T[i]-T[i-1])/L);if(s[i-1]>G_BETT)steil=1}
+ if(!steil)return merk(KURS,key,null);
+ var KX=[GX[0]],KY=[GY[0]],nK=0,hs=mix(seed^Math.imul(Zx,0x1b56c4e9)^Math.imul(Zy,0x7f4a7c15)^Math.imul(q+3,0x2c1b3c6d));
+ for(i=1;i<13;i++){var ax=GX[i-1],ay=GY[i-1],dx=GX[i]-ax,dy=GY[i]-ay,Ln=Math.hypot(dx,dy)||1;
+  if(s[i-1]>G_SERP&&Ln>=2*SERP_L&&haelt(X,seed,zx,zy,bx,by,ax,ay,dx,dy,Ln,T[i-1],T[i])){var r=Math.min(SERP_R,s[i-1]/G_BETT),n=Math.max(2,Math.round(Ln/SERP_L)),a=Math.min(SERP_A,(Ln/n)*Math.sqrt(r*r-1)/2),sd=(hs>>>i)&1?1:-1,px=-dy/Ln,py=dx/Ln;
+   for(var k=1;k<n;k++){var o=(k&1?sd:-sd)*a,x=Math.round(ax+dx*k/n+px*o),y=Math.round(ay+dy*k/n+py*o);KX.push(x<8?8:x>ZF-8?ZF-8:x);KY.push(y<8?8:y>ZF-8?ZF-8:y);nK++}}
+  KX.push(GX[i]);KY.push(GY[i])}
+ return merk(KURS,key,{x:KX,y:KY,k:nK,Zx:Zx,Zy:Zy})}
+// Feine Punkte des Kurses (wie fein2: Teile von höchstens 8 Feldern, jeder Punkt verschoben) in Weltfeldern und das Bett je Punkt (Höhe ohne MEER).
+function profil(X,seed,zx,zy,bx,by,q,jx,jy,K){var key=seed+'|'+K.Zx+'|'+K.Zy+'|'+q+'|'+jx+'|'+jy;if(PROF.has(key))return PROF.get(key);
+ var FX=[],FY=[],ox=K.Zx*ZF,oy=K.Zy*ZF,i,k;
+ for(i=1;i<K.x.length;i++){var x0=ox+K.x[i-1],y0=oy+K.y[i-1],dx=K.x[i]-K.x[i-1],dy=K.y[i]-K.y[i-1],m=(Math.max(Math.abs(dx),Math.abs(dy))+7)>>3||1;
+  for(k=i===1?0:1;k<=m;k++){var x=x0+Math.trunc(dx*k/m),y=y0+Math.trunc(dy*k/m);versch(seed,x,y);FX.push(x+VS[0]);FY.push(y+VS[1])}}
+ var M=FX.length,S=new Float64Array(M),G=new Float64Array(M),P=new Int32Array(M),D=new Float64Array(M);
+ for(k=1;k<M;k++)D[k]=D[k-1]+Math.hypot(FX[k]-FX[k-1],FY[k]-FY[k-1]);
+ for(k=0;k<M;k+=P_SCHRITT){var k2=k+P_SCHRITT<M?k+P_SCHRITT:M-1;if(k===0)S[0]=bergT(X,seed,zx,zy,bx,by,FX[0]-ox,FY[0]-oy);   // Gelände an jedem dritten Punkt, dazwischen gerade
+  S[k2]=bergT(X,seed,zx,zy,bx,by,FX[k2]-ox,FY[k2]-oy);for(var u=k+1;u<k2;u++)S[u]=S[k]+(S[k2]-S[k])*(D[u]-D[k])/((D[k2]-D[k])||1);if(k2===M-1)break}
+ for(k=0;k<M;k++){if(k<2||k>M-3){G[k]=S[k];continue}G[k]=(S[k-2]+S[k-1]+S[k]+S[k+1]+S[k+2])/5}   // weich über rund 40 Felder, Enden fest
+ var Lg=D[M-1]||1,g=G_BETT,dz=Math.abs(G[M-1]-G[0]);if(dz>g*Lg)g=dz/Lg*1.0001;var p=G[0];P[0]=Math.round(G[0]);
+ for(k=1;k<M;k++){var d=D[k]-D[k-1],lo=p-g*d,hi=p+g*d,v=G[k]<lo?lo:G[k]>hi?hi:G[k],r=Lg-D[k],l2=G[M-1]-g*r,h2=G[M-1]+g*r;v=v<l2?l2:v>h2?h2:v;p=v;P[k]=Math.round(v)}
+ P[M-1]=Math.round(G[M-1]);for(k=0;k<M;k++)if(P[k]<8)P[k]=8;
+ return merk(PROF,key,{x:Int32Array.from(FX),y:Int32Array.from(FY),b:P,n:M})}
+function bettSetz(x,y,b){if(x>=-BR&&y>=-BR&&x<ST+BR&&y<ST+BR){var i=(y+BR)*BB2+x+BR;if(BETT[i]<b+1)BETT[i]=b+1;nBett++}}
+function linieB(x0,y0,x1,y1,kl,W,b0,b1){if((x0<-6&&x1<-6)||(y0<-6&&y1<-6)||(x0>ST+5&&x1>ST+5)||(y0>ST+5&&y1>ST+5))return;
+ var dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx-dy,x=x0,y=y0,n=dx+dy||1,s=0;
+ for(;;){var b=b0+Math.trunc((b1-b0)*s/n);stempel(x,y,kl,W);bettSetz(x,y,b);if(kl>1){stempel(x+1,y,kl,W);stempel(x,y+1,kl,W);stempel(x+1,y+1,kl,W);bettSetz(x+1,y,b);bettSetz(x,y+1,b);bettSetz(x+1,y+1,b)}
+  if(x===x1&&y===y1)return;if(2*err>-dy){err-=dy;x+=sx}else{err+=dx;y+=sy}s++}}
+// Bergstraße ins Stück: feine Teilstücke wie fein2, mit Bett
+function laufB(seed,P,kl,cx,cy,W){var gx0=cx*ST,gy0=cy*ST;
+ var wx0=P.x[0]-gx0,sh=wx0>WF/2?-WF:wx0<-WF/2?WF:0;                                       // über die Naht der Welt
+ for(var k=1;k<P.n;k++){var ax=P.x[k-1]-gx0+sh,ay=P.y[k-1]-gy0,bx=P.x[k]-gx0+sh,by=P.y[k]-gy0;if((ax<-6&&bx<-6)||(ay<-6&&by<-6)||(ax>ST+5&&bx>ST+5)||(ay>ST+5&&by>ST+5))continue;
+  linieB(ax,ay,bx,by,kl,W,P.b[k-1],P.b[k])}}
+// Bett aufs Gelände (Wasser bleibt): Wegfeld mit Bett und der Ring daneben (Abstand 1, 8 Nachbarn) auf die Betthöhe, dahinter Böschung: Ring d (2..B_RING+1)
+// höchstens (d−1)·B_HANG über oder unter dem Bett (der nächste Ring, dort das höchste Bett); weiter draußen das Gelände wie es ist.
+function bettFertig(H,B){for(var y=0;y<ST;y++)for(var x=0;x<ST;x++){var i=y*ST+x,b=B[i];if(b<2||b===10||b===11)continue;var e=(y+BR)*BB2+x+BR,v=BETT[e],d=0;
+ if(!v)for(d=1;d<=B_RING+1&&!v;d++){for(var k=-d;k<=d;k++){var a=BETT[e-d*BB2+k],c=BETT[e+d*BB2+k],l=BETT[e+k*BB2-d],r=BETT[e+k*BB2+d];if(a>v)v=a;if(c>v)v=c;if(l>v)v=l;if(r>v)v=r}if(v)break}
+ if(!v)continue;var h=MEER+v-1;if(d>1){var lim=(d-1)*B_HANG;H[i]=H[i]>h+lim?h+lim:H[i]<h-lim?h-lim:H[i]}else H[i]=h}}
+// Kurs für die Weltansicht (wegLinien, wegLinienFein): Ausschnitt aus der fertigen Erde für die Zelle
+var XA=null;function kursA(seed,A,zx,zy,q,jx,jy){if(!N7D3B.an)return null;if(!XA)XA=new Uint8Array(GEL_BYTES);ausschnitt(A,zx*ZP,zy*ZP,XA);
+ var r=kurs(new Int16Array(XA.buffer,ST_BYTES,AUS),seed,zx,zy,0,0,q,jx,jy);grob(seed,zx,zy,q,jx,jy);return r}
+function lauf(seed,Zx,Zy,q,jx,jy,kl,cx,cy,W,X,bx,by){
+ if(N7D3B.an&&X){var zx=cx>>4,zy=cy>>4,K=kurs(X,seed,zx,zy,bx,by,q,jx,jy);if(K){laufB(seed,profil(X,seed,zx,zy,bx,by,q,jx,jy,K),kl,cx,cy,W);return}}
+ var ox=Zx*ZF-cx*ST,oy=Zy*ZF-cy*ST,g=V_WEIT+V_NAH+14;grob(seed,Zx,Zy,q,jx,jy);
  for(var i=1;i<=12;i++){var ax=GX[i-1]+ox,ay=GY[i-1]+oy,bx=GX[i]+ox,by=GY[i]+oy;
   if(!((ax<-g&&bx<-g)||(ay<-g&&by<-g)||(ax>ST+g&&bx>ST+g)||(ay>ST+g&&by>ST+g)))fein2(seed,Zx*ZF+GX[i-1],Zy*ZF+GY[i-1],Zx*ZF+GX[i],Zy*ZF+GY[i],cx*ST,cy*ST,kl,W)}}
 // Läufe einer Zelle für die Weltansicht (Hauptkern, nur beim Neuzeichnen der Region): je Ausgang 13 Punkte in Weltfeldern, mit der weiten Verschiebung.
@@ -847,7 +921,8 @@ function lauf(seed,Zx,Zy,q,jx,jy,kl,cx,cy,W){var ox=Zx*ZF-cx*ST,oy=Zy*ZF-cy*ST,g
 function wegLinien(seed,A,zx,zy){var i=zy*GW+zx,wg=A.weg[i],og=A.ort[i],ex=wg&15,typ=og&15,sea=typ>=3?(og>>4)&15:0,L=[];seed=seed>>>0;if(!ex&&!sea)return L;
  jeFuell(A.E,zx,zy);jWahl(seed,zx,zy);knoten(seed,zx,zy,ex,typ);var jx=JP[0],jy=JP[1];
  for(var q=0;q<4;q++){if(!((ex|sea)>>q&1))continue;grob(seed,zx,zy,q,jx,jy);var X=[],Y=[];
-  for(var k=0;k<=12;k++){var x=zx*ZF+GX[k],y=zy*ZF+GY[k];versch(seed,x,y);X.push(x+VS[0]);Y.push(y+VS[1])}
+  var K=kursA(seed,A,zx,zy,q,jx,jy),CX=K?K.x:GX,CY=K?K.y:GY,nc=K?CX.length:13;                    // N7d3b1: Bergstraße mit Kehren
+  for(var k=0;k<nc;k++){var x=zx*ZF+CX[k],y=zy*ZF+CY[k];versch(seed,x,y);X.push(x+VS[0]);Y.push(y+VS[1])}
   L.push({x:X,y:Y,kl:ex>>q&1?(wg>>4)&3||1:typ===4?2:1,see:!(ex>>q&1),faehre:!!(wg&64)})}
  return L}
 // N7h2 (27.11.2026): Läufe für die scharfe Weltansicht (fernbild.js, Bildkern), dieselbe Rechnung wie das Kartenstück, aber aus der fertigen Erde A statt aus dem Ausschnitt.
@@ -856,7 +931,8 @@ function wegLinien(seed,A,zx,zy){var i=zy*GW+zx,wg=A.weg[i],og=A.ort[i],ex=wg&15
 function wegLinienFein(seed,A,zx,zy,schritt){var i=zy*GW+zx,wg=A.weg[i],og=A.ort[i],ex=wg&15,typ=og&15,sea=typ>=3?(og>>4)&15:0,L=[];seed=seed>>>0;if(!ex&&!sea)return L;
  schritt=schritt>8?schritt|0:8;jeFuell(A.E,zx,zy);jWahl(seed,zx,zy);knoten(seed,zx,zy,ex,typ);var jx=JP[0],jy=JP[1];
  for(var q=0;q<4;q++){if(!((ex|sea)>>q&1))continue;grob(seed,zx,zy,q,jx,jy);var X=[],Y=[];
-  for(var g=1;g<=12;g++){var x0=zx*ZF+GX[g-1],y0=zy*ZF+GY[g-1],dx=zx*ZF+GX[g]-x0,dy=zy*ZF+GY[g]-y0,len=Math.max(Math.abs(dx),Math.abs(dy)),m=((len+schritt-1)/schritt|0)||1;
+  var K=kursA(seed,A,zx,zy,q,jx,jy),CX=K?K.x:GX,CY=K?K.y:GY,nc=K?CX.length:13;                    // N7d3b1: Bergstraße mit Kehren
+  for(var g=1;g<nc;g++){var x0=zx*ZF+CX[g-1],y0=zy*ZF+CY[g-1],dx=zx*ZF+CX[g]-x0,dy=zy*ZF+CY[g]-y0,len=Math.max(Math.abs(dx),Math.abs(dy)),m=((len+schritt-1)/schritt|0)||1;
    for(var k=g===1?0:1;k<=m;k++){var x=x0+Math.trunc(dx*k/m),y=y0+Math.trunc(dy*k/m);versch(seed,x,y);X.push(x+VS[0]);Y.push(y+VS[1])}}
   L.push({x:X,y:Y,kl:ex>>q&1?(wg>>4)&3||1:typ===4?2:1,see:!(ex>>q&1),faehre:!!(wg&64)})}
  return L}
@@ -878,7 +954,7 @@ function wegZelle(X,seed,zx,zy,dx,dy,cx,cy,W){var wg=X6(X,dx,dy,6),og=X6(X,dx,dy
  if(!ex&&!typ)return;
  for(var ey=-1;ey<=1;ey++)for(var ex2=-1;ex2<=1;ex2++)JE[p++]=X6(X,dx+ex2,dy+ey,0);
  var Zx=zx+dx,Zy=zy+dy;jWahl(seed,Zx,Zy);knoten(seed,Zx,Zy,ex,typ);var jx=JP[0],jy=JP[1],kl=(wg>>4)&3||1;
- for(q=0;q<4;q++){if(ex>>q&1)lauf(seed,Zx,Zy,q,jx,jy,kl,cx,cy,W);else if(sea>>q&1)lauf(seed,Zx,Zy,q,jx,jy,typ===4?2:1,cx,cy,W)}
+ for(q=0;q<4;q++){if(ex>>q&1)lauf(seed,Zx,Zy,q,jx,jy,kl,cx,cy,W,X,dx,dy);else if(sea>>q&1)lauf(seed,Zx,Zy,q,jx,jy,typ===4?2:1,cx,cy,W,X,dx,dy)}
  if(!dx&&!dy&&typ){var R=PLATZ[typ]+4;versch(seed,Zx*ZF+jx,Zy*ZF+jy);pX=Zx*ZF+jx-cx*ST+VS[0];pY=Zy*ZF+jy-cy*ST+VS[1];
   if(pX>=-R&&pY>=-R&&pX<ST+R&&pY<ST+R)pTyp=typ}}
 // Art je Wegfeld nach dem Untergrund (Fluss: Brücke oder Furt, flaches Wasser: Steg, tiefes: Fähre); Ortsplatz: fester Grund, auch am Ufer
@@ -898,6 +974,7 @@ function stueck(seed,A,cx,cy,daten){   // A muss ort und weg tragen (ansicht der
 
 var WG={N7A5A3B0:N7A5A3B0,INSEL_ZELLEN:INSEL_ZELLEN,INSEL_R:INSEL_R,umzuege:function(){return nUmzug},N4C:N4C,HS_SYS:HS_SYS,HS_G:HS_G,HS_MAX:HS_MAX,HS_FARBEN:HS_FARBEN,HS_BEI:HS_BEI,teilHerrschaften:teilHerrschaften,hsKette:hsKette,hsReich:hsReich,N4B:N4B,VK_KUL:VK_KUL,VOLK_MAX:VOLK_MAX,VK_KOPF:VK_KOPF,VK_JE:VK_JE,teilVoelker:teilVoelker,ORT_MAX:ORT_MAX,KANTE_MAX:KANTE_MAX,NETZ_MAX:NETZ_MAX,ERD_ZELLEN:ERD_ZELLEN,ORT_ART:ORT_ART,WEG_ART:WEG_ART,fest:fest,kanteW:kanteW,ortPunkt:ortPunkt,wegLinien:wegLinien,wegLinienFein:wegLinienFein,flussLinien:flussLinien,HW:HW,N2B:N2B,ZV:ZV,zonenV:zonenV,zfuell:zfuell,ST:ST,FELDER:FELDER,SEITE_X:SEITE_X,SEITE_Y:SEITE_Y,GW:GW,GH:GH,WF:WF,HF:HF,N:N,nb:nb,um:um,eis:eis,eisSeed:eisSeed,EIS_MAX:EIS_MAX,pn:pn,gv:gv,ZP:ZP,ZF:ZF,MEER:MEER,ST_BYTES:ST_BYTES,GEL_BYTES:GEL_BYTES,ERD_FEST:ERD_FEST,ERD_BYTES:ERD_BYTES,BAND:BAND,TEILE:TEILE,
  TEIL_NAME:TEIL_NAME,BIOM:BIOM,DX:DX,DY:DY,HW:HW,mix:mix,ansicht:ansicht,erdTeil:erdTeil,erde:erde,ausschnitt:ausschnitt,gelaende:gelaende,stueck:stueck,rechnen:rechnen,kante:kante,biomVon:biomVon,herrscht:herrscht,ZONE:ZONE,ZONE_EN:ZONE_EN,N2C:N2C,Z_UNTER:Z_UNTER,Z_BIOM:Z_BIOM,zbio:zbio,istLand:istLand,unter:unter,ZK:ZK,zonen:zonen,zonenRegen:zonenRegen,zonenKlasse:zonenKlasse,zonenSpeicher:zonenSpeicher,waerme:waerme,zBreite:zBreite,anteile:anteile,punkt:punkt,neigung:neigung,klasse:klasse,KAN:KAN};
+WG.N7D3B=N7D3B;WG.SERP={G_BETT:G_BETT,G_SERP:G_SERP,SERP_R:SERP_R,SERP_A:SERP_A,SERP_L:SERP_L};WG.kurs=kurs;WG.profil=profil;WG.bergT=bergT;WG.kursA=kursA;WG.bergLeeren=function(){KURS.clear();PROF.clear()};WG.knotenVon=function(seed,A,zx,zy){var i=zy*GW+zx;seed=seed>>>0;jeFuell(A.E,zx,zy);jWahl(seed,zx,zy);knoten(seed,zx,zy,A.weg[i]&15,A.ort[i]&15);return[JP[0],JP[1]]};   // N7d3b1
 WG.wasserFlach=function(on){if(on!=null)N7A5A0=!!on;return N7A5A0};WG.erdH=erdH;WG.spStufe=spStufe;WG.teichH=function(a,x,y){var X=new Int16Array(a.daten.buffer,ST_BYTES,AUS);return teichH(X,a.seed>>>0,a.cx,a.cy,x,y,true)};   // N7a5a0: Schalter für Tests
 if(typeof module!=='undefined'&&module.exports)module.exports=WG;else root.AT3WG=WG;
 })(typeof self!=='undefined'?self:this);
