@@ -155,11 +155,25 @@ function ausStand(d){if(!d||(d.format!==FORMAT&&d.format!==FORMAT+1)||!G(d.zaehl
   var o=leerStk(),L=e[1];for(var j=0;j<L.length;j+=3){if(!G(L[j],0,FELDER-1)||!G(L[j+1],0,65535)||!G(L[j+2],0,255))return null;o.H[L[j]]=L[j+1];o.B[L[j]]=L[j+2]}
   g.st.set(e[0],o);g.neu.add(e[0])}
  return g}
+// ── N11b1 Einebnen beim Bauen (wie 2.0 welt-bau.js ebnenPlan, Thomas 13.11.2026): bau.js fragt für die neuen Gebäudefelder F = [X,Y,…], wenn eines davon schief ist.
+// Alle Ecken der Felder kommen auf eine Stufe: die Stufe der festen Ecken (an Gebautem, Wegen, Weltstraßen oder Wasser; so passt ein angebauter Raum zum Nachbarn
+// wie in 2.0), sonst der gerundete Mittelwert aller Ecken. Feste Ecken auf verschiedenen Stufen: geht nicht (not_flat). Unter dem Meeresspiegel: water.
+// Kosten wie das Geländewerkzeug (PREIS je Ecke und Stufe). Ändert nichts; ebnen() führt sofort aus (vor dem Setzen der Baustelle, Empfehlung ohne Rückfrage:
+// die Gebäudebaustelle trägt die Arbeit, keine eigene Erdbaustelle). Höchstens (33 × 33) Ecken, nichts hängt von der Weltgröße ab. Notausschalter ?n11b1=0 (in bau.js).
+function ebnenPlan(z,F){if(!AN)return{fehler:'not_flat'};if(!z.wg||!z.wg.ans)return{fehler:'no_world'};
+ var E=new Map(),fest=-1e9,t=0,m=0,i,k;
+ for(i=0;i<F.length;i+=2)for(k=0;k<4;k++){var X=um(F[i]+(k&1)),Y=F[i+1]+(k>>1);if(Y>=WY)return{fehler:'edge'};var key=Y*WX+X;if(E.has(key))continue;
+  var s=sicht(z,sk(X,Y));if(!s)return{fehler:'too_far'};var q=qi(X,Y),v=stufe(s.H[q]),f=gesperrt(z,X,Y)||wasser(s.B[q]);E.set(key,v);t+=v;m++;
+  if(f){if(fest===-1e9)fest=v;else if(fest!==v)return{fehler:'not_flat'}}}
+ var L0=fest!==-1e9?fest:Math.floor((2*t+m)/(2*m));if(L0<0)return{fehler:'water'};if(L0>SMAX)return{fehler:'too_high'};
+ var L=[],kosten=0;E.forEach(function(v,key){if(v===L0)return;L.push(key%WX,(key/WX)|0,L0,v);kosten+=Math.abs(L0-v)*PREIS});
+ return{L:L,kosten:kosten,stufe:L0}}
+function ebnen(z,P){if(!P||!P.L.length)return 0;if(!z.gel)z.gel=neu();ausfuehren(z,P);return P.L.length/4}
 // Höhenstufe einer Ecke (Tests, Vorschau); null, wenn das Stück nicht da ist.
 function hoehe(z,X,Y){var s=sicht(z,sk(um(X),Y));return s?stufe(s.H[qi(um(X),Y)]):null}
 function bytes(g){return g?g.st.size*FELDER*3:0}
 
-var GM={ARTEN:ARTEN,befehl:befehl,pruefen:pruefen,schritt:schritt,baustelle:baustelle,plan:plan,ERDE_NR:ERDE_NR,ERDE_JE:ERDE_JE,ERDE_TICKS:ERDE_TICKS,MAX_ERDE:MAX_ERDE,
+var GM={ARTEN:ARTEN,ebnenPlan:ebnenPlan,ebnen:ebnen,befehl:befehl,pruefen:pruefen,schritt:schritt,baustelle:baustelle,plan:plan,ERDE_NR:ERDE_NR,ERDE_JE:ERDE_JE,ERDE_TICKS:ERDE_TICKS,MAX_ERDE:MAX_ERDE,
  baustelleAn:function(v){if(v!=null)BAUSTELLE=!!v;return BAUSTELLE},aufStueck:aufStueck,stueck:stueck,ausPack:ausPack,geaendert:geaendert,abdruck:abdruck,stand:stand,ausStand:ausStand,
  hoehe:hoehe,bytes:bytes,neu:neu,PACK:PACK,PREIS:PREIS,MAX_ECKEN:MAX_ECKEN,SMIN:SMIN,SMAX:SMAX,an:function(v){if(v!=null)AN=!!v;return AN}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GM;else root.AT3GELM=GM;

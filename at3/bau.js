@@ -22,6 +22,9 @@
 (function(root){
 'use strict';
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}   // G7: Material und Bauarbeiter (nur wenn die Wirtschaft läuft)
+function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}   // N11b1: Einebnen beim Bauen
+// N11b1 (AT3_FAHRPLAN.md): schiefer Boden unter neuen Gebäudefeldern wird beim Bauen eingeebnet (gelaendemodus.js ebnenPlan/ebnen), Kosten im Preis. Notausschalter ?n11b1=0: wie vorher „not_flat“.
+var EBNEN=!(typeof location!=='undefined'&&/[?&]n11b1=0/.test(location.search||''));
 function NAT(){return root.AT3NATUR||(typeof module!=='undefined'&&module.exports?require('./natur.js'):null)}
 var ST=64, FELDER=ST*ST, SX=9600, SY=4800, WX=ST*SX, WY=ST*SY, MEER=2048, LS=6;
 var START_GOLD=2000, PREIS=1;                           // K0 (Thomas 18.11.2026): Startgold wie 1.0 (data.js gold:2000) statt 10.000 Testgold; Bauen kostet bis Phase B weiter 1
@@ -77,10 +80,10 @@ function sicht(z,cx,cy,C){var k=cx*8192+cy,v=C.get(k);if(v!==undefined)return v;
  var p=z.wg&&z.wg.ans?z.wg.stuecke.get(k):null;
  v=p?{H:new Uint16Array(p.buffer,p.byteOffset,FELDER),B:new Uint8Array(p.buffer,p.byteOffset+FELDER*2,FELDER),W:new Uint8Array(p.buffer,p.byteOffset+FELDER*3,FELDER)}:null;C.set(k,v);return v}
 function stufe(h){h=(h-MEER)>>LS;return h<0?0:h}
-function boden(z,X,Y,C,baeumeRoden){if(Y<0||Y>=WY-1)return'edge';
+function boden(z,X,Y,C,baeumeRoden,eb){if(Y<0||Y>=WY-1)return'edge';
  var s=sicht(z,X>>6,Y>>6,C);if(!s)return'too_far';
  var q=qi(X,Y),h0=stufe(s.H[q]);
- for(var k=1;k<4;k++){var x=um(X+(k&1)),y=Y+(k>>1),t=sicht(z,x>>6,y>>6,C);if(!t)return'too_far';if(stufe(t.H[qi(x,y)])!==h0)return'not_flat'}
+ for(var k=1;k<4;k++){var x=um(X+(k&1)),y=Y+(k>>1),t=sicht(z,x>>6,y>>6,C);if(!t)return'too_far';if(stufe(t.H[qi(x,y)])!==h0){if(!eb)return'not_flat';eb.n++;break}}
  var bio=s.B[q];if(bio<2||bio===10||bio===11)return'water';if(s.W[q]||(z.bau&&wegAt(z.bau,X,Y)))return'road';
  var n=NAT().art(z.wg.seed,X,Y,bio,0,0);if(n<0)return 0;var N_=NAT();if(N_.baum(n)&&(baeumeRoden||(z.bau&&(flagAt(z.bau,X,Y)&F_STUMPF))))return 1;return N_.sperrt(n)?'nature':1}      // Gebäudebau rodet auch Bäume; sonst natur.js: 0–5 Bäume, 12 Fels sperren; Büsche und Blumen werden gerodet; G8: ein Stumpf wird gerodet
 
@@ -101,14 +104,15 @@ function tuerWahl(z,w,K,C){if(!K.length)return -1;var best=-1,bd=1e9,tx=0,ty=0,i
  for(i=0;i<K.length;i++)if(K[i].s===2&&K[i].j===mj){d=Math.abs(2*K[i].i-(w.w-1));if(d<bd){bd=d;best=i}}return best}
 
 // ── Neuanlage planen (ändert nichts). Gibt {fehler} oder den Plan zurück: neue Felder, Gruppen (künftige Räume), neue Wände, Tür, Kosten. ──
-function planBoden(z,w){var b=z.bau||LEER,C=new Map(),art=ART[w.art],getr=w.getrennt?1:0,neuL=[],nm=new Map(),i,j,s,X,Y;
+function planBoden(z,w){var b=z.bau||LEER,C=new Map(),art=ART[w.art],getr=w.getrennt?1:0,neuL=[],nm=new Map(),i,j,s,X,Y,eb=EBNEN&&GELM()?{n:0}:null;
  if(!z.wg||!z.wg.ans)return{fehler:'no_world'};
  if(w.y+w.h>WY-1)return{fehler:'edge'};
  for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;var a=artAt(b,X,Y);
   if(a){if(a!==art)return{fehler:'occupied',x:X,y:Y};continue}
-  var g=boden(z,X,Y,C,true);if(typeof g==='string')return{fehler:g,x:X,y:Y};
+  var g=boden(z,X,Y,C,true,eb);if(typeof g==='string')return{fehler:g,x:X,y:Y};
   nm.set(fk(X,Y),neuL.length);neuL.push({X:X,Y:Y,i:i,j:j,rod:g,g:-1})}
  if(!neuL.length)return{fehler:'nothing'};
+ var eben=null;if(eb&&eb.n){var EF=[];for(i=0;i<neuL.length;i++)EF.push(neuL[i].X,neuL[i].Y);eben=GELM().ebnenPlan(z,EF);if(eben.fehler)return{fehler:eben.fehler,x:w.x,y:w.y}}   // N11b1: schief → einebnen
  // Gruppen: neue Felder untereinander, dazu angrenzende Räume gleicher Art (außer „getrennt halten“)
  var gruppen=[],alt=new Map();
  for(i=0;i<neuL.length;i++){if(neuL[i].g>=0)continue;var G={n:0,ids:[],alte:[]},gi=gruppen.length,Q=[i,-1,-1],p=0;neuL[i].g=gi;gruppen.push(G);
@@ -126,11 +130,11 @@ function planBoden(z,w){var b=z.bau||LEER,C=new Map(),art=ART[w.art],getr=w.getr
    if(og===f.g){if(((v>>2)&3)===H_AUTO&&!(nm.has(ok)&&s>1))weg.push(k2)}
    else if(v===0){kand[f.g].push({i:f.i,j:f.j,s:s,w:wand.length});wand.push({t:k2[0],X:k2[1],Y:k2[2],typ:K_WAND})}}}
  var tueren=[];for(i=0;i<gruppen.length;i++){if(gruppen[i].ids.length)continue;var t=tuerWahl(z,w,kand[i],C);if(t>=0){wand[kand[i][t].w].typ=K_TUER;tueren.push(wand[kand[i][t].w])}}
- return{w:w,art:art,getr:getr,felder:neuL,gruppen:gruppen,alt:alt,wand:wand,weg:weg,tueren:tueren,kosten:(neuL.length+wand.length)*PREIS}}
+ return{w:w,art:art,getr:getr,felder:neuL,gruppen:gruppen,alt:alt,wand:wand,weg:weg,tueren:tueren,eben:eben,kosten:(neuL.length+wand.length)*PREIS+(eben?eben.kosten:0)}}
 // Vorschau für G5c: darf gebaut werden, was kostet es, wo entstehen Wände und Tür? Ändert nichts.
 function pruefen(z,w){if(!ARTEN.bauBoden(w))return{ok:false,grund:'invalid'};var p=planBoden(z,w);if(p.fehler)return{ok:false,grund:p.fehler,x:p.x,y:p.y};
  var gold=(z.bau||LEER).gold;return{ok:p.kosten<=gold,grund:p.kosten<=gold?'':'no_gold',kosten:p.kosten,felder:p.felder.length,
-  waende:p.wand.map(function(k){return[k.t,k.X,k.Y,k.typ]}),raeume:p.gruppen.length}}
+  waende:p.wand.map(function(k){return[k.t,k.X,k.Y,k.typ]}),raeume:p.gruppen.length,eben:p.eben?p.eben.kosten:0,ebenEcken:p.eben?p.eben.L.length/4:0}}
 
 function baustelle(b,raum,ziele){var a={nr:b.nr++,raum:raum,zu:B_LAEUFT,i:0,rest:0,ziele:ziele};b.auf.push(a);return a.nr}
 function kanteWeg(b,k,stattdessen){var v=kGet(b,k[0],k[1],k[2]);if(!v)return;if((v&3)&&((v>>4)&3)===Z_PLAN)b.gold+=PREIS;kSet(b,k[0],k[1],k[2],stattdessen||0)}
@@ -139,6 +143,7 @@ function bauBoden(z,w,bnr){var b=z.bau,p=planBoden(z,w),i,j;
  if(p.fehler)return melden(b,bnr,p.fehler,{x:p.x,y:p.y});
  if(p.kosten>b.gold)return melden(b,bnr,'no_gold',{kosten:p.kosten});
  if(b.auf.length>=MAX_BAUSTELLEN)return melden(b,bnr,'too_many_sites');
+ var eb=p.eben?GELM().ebnen(z,p.eben):0;      // N11b1: erst einebnen (sofort), dann die Felder setzen (gesetzte Felder sperren ihre Ecken)
  var ids=p.gruppen.map(function(G){var id=0;for(var k=0;k<G.ids.length;k++)if(!id||G.ids[k]<id)id=G.ids[k];return id||b.id++});
  for(i=0;i<p.felder.length;i++){var f=p.felder[i],s=stk(b,f.X,f.Y,true),q=qi(f.X,f.Y);
   merk(b,f.X,f.Y);s.art[q]=p.art;s.raum[q]=ids[f.g];s.flag[q]=(s.flag[q]&F_ROD)|F_DACH|(f.rod?F_ROD:0)|(p.getr?F_GETRENNT:0)|(Z_PLAN<<4)}
@@ -151,7 +156,7 @@ function bauBoden(z,w,bnr){var b=z.bau,p=planBoden(z,w),i,j;
  var ziele=[];for(i=0;i<p.felder.length;i++)ziele.push(0,p.felder[i].X,p.felder[i].Y);
  for(i=0;i<p.wand.length;i++){var k=p.wand[i];kSet(b,k.t,k.X,k.Y,k.typ|(H_AUTO<<2)|(Z_PLAN<<4));ziele.push(k.t,k.X,k.Y)}
  b.gold-=p.kosten;b.zaehler++;
- return melden(b,bnr,null,{kosten:p.kosten,baustelle:baustelle(b,ids[0],ziele),raum:ids[0]})}
+ return melden(b,bnr,null,{kosten:p.kosten,baustelle:baustelle(b,ids[0],ziele),raum:ids[0],eben:p.eben?p.eben.kosten:0,ebenEcken:eb})}
 
 // ── Felder entfernen (Liste [X,Y,…] bebauter Felder): Räume schrumpfen, teilen sich oder verschwinden. Nur noch nicht Begonnenes wird erstattet. ──
 var beiEntfernen=null;                                   // Haken für später (G7+): Ware und Personen auf dem Feld umlagern, bevor es verschwindet. Entfernen löscht nie Ware oder Personen.
@@ -436,7 +441,7 @@ function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear
 
 var B={T_PFAD:T_PFAD,trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
- ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},
+ ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},
  feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BAU=B;
 })(typeof self!=='undefined'?self:this);

@@ -34,7 +34,7 @@ function wsSenden(){var w=z.wg;if(!w)return;if(!wsAn){w.frisch.length=0;return}
 // eine kleine Nachricht (Bau-Zähler, Gold, Zahl der Baustellen, Ergebnisse der Befehle), nichts je Tick.
 // G5b: dazu die geänderten Kartenstücke (je ein Puffer, null = leer), damit die Karte sie zeichnen kann; nach neuer Welt oder Spielstand einmal „leer“.
 var bauLetzt=-1, bauGesendet=false, bauVon=null;
-function bauLaden(){if(!self.AT3BAU)importScripts('natur.js'+self.location.search,'bau.js'+self.location.search);if(!self.AT3TRAMPEL)importScripts('trampel.js'+self.location.search);karLaden()}   // N12a: Trampelpfade
+function bauLaden(){if(!self.AT3BAU)importScripts('natur.js'+self.location.search,'bau.js'+self.location.search);if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.location.search);if(!self.AT3TRAMPEL)importScripts('trampel.js'+self.location.search);karLaden()}   // N12a: Trampelpfade; N11b1: gelaendemodus.js gleich mit (Einebnen beim Bauen, 20 KB, legt nichts an)
 // Karren (G6c): begehbar.js, wegsuche.js, wegstrom.js und karren.js mit dem Bau, weil jedes Lager mit Tor von selbst einen Karren bekommt. An den Hauptkern geht,
 // solange es Karren gibt, nach jedem Takt eine kleine Zahlenliste (je Karren 6 Zahlen), danach einmal eine leere.
 var karGesendet=false;
