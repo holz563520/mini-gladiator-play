@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='c06fc7fd', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0922fd63', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -322,6 +322,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
  bauAnschliessen();warenAnschliessen();
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.war))KERN.befehl('wirtschaft',{x:sp.start[0],y:sp.start[1]});      // G7: Spielstand von vor G7 → Wirtschaft am Startplatz einschalten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.ket))KERN.befehl('ketten',{an:1});
+ if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
  $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();verkehrAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
@@ -415,6 +416,13 @@ function wildKarte(k){var e=$('karte'),tip='tier:'+k.id;window.AT3SPIEL.angetipp
 // G8: Reh antippen (Name, Zustand, Beschreibung aus der Kartei)
 function tierKarte(k){var name=t('tier.reh'),z=t('tier.zust.'+(k.zust|0)),info=OBJTXT['tier-reh.info']||'';$('karte').innerHTML='<b>'+esc(name)+'</b><br>'+esc(z)+(info?'<br><span class="leise">'+esc(info)+'</span>':'');
  window.AT3SPIEL.angetippt='tier:'+k.id;window.AT3SPIEL.tierKarte=k;sprich(name+'. '+z)}
+// N12b1: Zeilen des Verwalters (Einkauf in den nächsten Orten): Hinweis, Karawanen unterwegs mit Ware und Ankunft, letzte Ankunft, Summe.
+function einkaufHtml(E,NW){var h='<p class="leise"><b>'+esc(t('einkauf.titel'))+'</b> '+esc(t('einkauf.hin.'+(E.hin||'none'),{ort:E.ort||'?'}))+'</p>',i,w,TG=12000;
+ function wann(an){return t('einkauf.wann',{tag:Math.floor(an/TG)+1,h:('0'+Math.floor((an%TG)*24/TG)).slice(-2)})}
+ for(i=0;i<E.f.length&&i<4;i++){var f=E.f[i],L=[];for(w=0;w<NW;w++)if(f.m[w])L.push(t('ware.'+w)+' '+f.m[w]);h+='<p class="leise">'+esc(t('einkauf.fahrt',{ort:f.name||'?',liste:L.join(' · '),k:f.k,wann:wann(f.an)}))+'</p>'}
+ if(E.log.length){var l=E.log[E.log.length-1];h+='<p class="leise">'+esc(t('einkauf.letzte',{ort:l.name||'?',m:l.m,wann:wann(l.tick)}))+'</p>'}
+ var S=[];for(w=0;w<NW;w++)if(E.gek[w])S.push(t('ware.'+w)+' '+E.gek[w]);if(S.length)h+='<p class="leise">'+esc(t('einkauf.summe',{n:E.n,liste:S.join(' · '),g:E.gold}))+'</p>';
+ return h}
 function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textContent='';return}var h='',i,w,NW=W.nw||4;
  if(!W.start)h+='<p class="karte">'+esc(t('waren.leer'))+'</p>';
  else{h+='<table><tr><th></th><th>'+esc(t('waren.da'))+'</th><th>'+esc(t('waren.res'))+'</th><th>'+esc(t('waren.unterwegs'))+'</th></tr>';
@@ -424,8 +432,9 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
   for(i=0;i<W.stapel.length&&i<4;i++){var S2=W.stapel[i];h+='<p class="leise"><a href="#" data-geh="'+S2[1]+','+S2[2]+'">'+esc(t('waren.stapel'))+'</a> '+esc(t('waren.inhalt0',{liste:warenListe(S2,3,NW)}))+'</p>'}
   var KT=W.ket;if(KT){var AN=['','','werkstatt','','kueche','jagdhuette'];h+='<p class="leise">'+esc(t('ketten.tag',{n:KT.tag}))+' · '+esc(t('ketten.ziel',{a:KT.soll[0],c:KT.soll[2],d:KT.soll[3],e:KT.soll[4],f:KT.soll[5]}))+'</p>';
    for(i=0;i<KT.werk.length&&i<6;i++){var Wk=KT.werk[i];h+='<p class="leise"><a href="#" data-geh="'+Wk[2]+','+Wk[3]+'">'+esc(t('ketten.werk',{name:t('bau.art.'+AN[Wk[1]]),n:Wk[0]}))+'</a> '+esc(warenListeVoll(Wk,4,NW))+'</p>'}
-   var ez=[];for(w=0;w<NW;w++)if(W.erz[w])ez.push(t('ware.'+w)+' '+W.erz[w]);if(ez.length)h+='<p class="leise">'+esc(t('ketten.erz',{liste:ez.join(' · ')}))+'</p>';
+   var ez=[],EG=W.ek&&W.ek.gek||[];for(w=0;w<NW;w++)if(W.erz[w]-(EG[w]||0)>0)ez.push(t('ware.'+w)+' '+(W.erz[w]-(EG[w]||0)));      // N12b1: Gekauftes zählt nicht als erzeugtif(ez.length)h+='<p class="leise">'+esc(t('ketten.erz',{liste:ez.join(' · ')}))+'</p>';
    for(var bit=1;bit<=128;bit*=2)if(KT.hin&bit)h+='<p class="karte">'+esc(t('ketten.hin.'+bit))+'</p>'}}
+ if(W.ek)h+=einkaufHtml(W.ek,NW);      // N12b1: Verwalter und Karawanen
  for(i=0;i<W.block.length&&i<6;i++){var b=W.block[i];h+='<p class="karte"><a href="#" data-geh="'+b[2]+','+b[3]+'">'+esc(t('waren.baustelle',{n:b[0]}))+'</a> '+esc(t('waren.block.'+b[1]))+'</p>'}
  e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-geh]'),function(a){a.onclick=function(ev){ev.preventDefault();var q=a.dataset.geh.split(',');KARTE.geh(+q[0]+.5,+q[1]+.5,0)}})}
 // Arbeiter antippen: Name, Aufgabe, Last, Fähigkeiten; zwei Schalter für die Rollen (Eingreifen von Hand, sonst Automatik)
@@ -717,7 +726,7 @@ function warenprobe(){var k=KARTE.kam();if(!k)return;var P=window.AT3SPIEL.waren
   var T=[{art:'lager',x:x,y:y,w:3,h:3},{art:'werkstatt',x:x+5,y:y,w:4,h:3},{art:'lager',x:x+11,y:y,w:3,h:3},{art:'kiesweg',x:x+1,y:y+3,w:12,h:2}];
   var KT=/[?&]ketten\b/.test(location.search);if(KT)T.push({art:'kueche',x:x,y:y+6,w:3,h:3},{art:'jagdhuette',x:x+5,y:y+6,w:3,h:3});
   Promise.all(T.map(function(w){return KERN.bauPruefen(w)})).then(function(E){if(!E.every(function(e){return e&&e.ok}))return suche();
-   P.plan={x:x,y:y};KERN.befehl('wirtschaft',{x:x-1,y:y+4});if(/[?&]markt\b/.test(location.search))KERN.befehl('gladiatoren',{an:1});KERN.befehl('tempo',3);KERN.befehl('bauBoden',T[0]);KARTE.geh(x+7,y+2,0);P.stufe=1;$('weltInfo').textContent=t('probe.waren1');
+   P.plan={x:x,y:y};KERN.befehl('wirtschaft',{x:x-1,y:y+4});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(/[?&]markt\b/.test(location.search))KERN.befehl('gladiatoren',{an:1});KERN.befehl('tempo',3);KERN.befehl('bauBoden',T[0]);KARTE.geh(x+7,y+2,0);P.stufe=1;$('weltInfo').textContent=t('probe.waren1');
    var w=setInterval(function(){if(P.stufe===1&&WAREN&&WAREN.start){P.stufe=2;KERN.befehl('bauBoden',T[1]);KERN.befehl('bauBoden',T[2]);$('weltInfo').textContent=t('probe.waren2')}
     else if(P.stufe===2&&WAREN&&WAREN.lager.length>=2&&KERN.zustand.baustellen===0){P.stufe=3;clearInterval(w);KERN.befehl('bauTuer',{x:x+1,y:y+2,seite:2,typ:'tor'});KERN.befehl('bauTuer',{x:x+12,y:y+2,seite:2,typ:'tor'});KERN.befehl('bauWeg',T[3]);
      if(KT){KERN.befehl('ketten',{an:1});KERN.befehl('bauBoden',T[4]);KERN.befehl('bauBoden',T[5])}
@@ -790,7 +799,7 @@ var wahlLaeuft=false;
 function startWaehlen(){if(wahlLaeuft)return;wahlLaeuft=true;fpWahl=true;$('fpKnopf').disabled=true;var tempo=KERN.zustand.tempo;if(tempo)KERN.befehl('tempo',0);$('weltInfo').textContent=t('welt.wahl');
  new Promise(function(ok,no){if(window.AT3STARTWAHL)return ok();var s=document.createElement('script');s.src='startwahl.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('startwahl.js'))};document.head.appendChild(s)})
  .then(function(){return window.AT3STARTWAHL.zeigen({t:t,karte:KARTE,name:WAHL&&WAHL.name})})
- .then(function(p){fpWahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern()})
+ .then(function(p){fpWahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern()})
  .catch(function(e){$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:e.message}))+'</span>'})}
 function karteText(){var m0=KARTE&&KARTE.mess;return karteText0()+(m0?' · nature '+m0.naturArten+' kinds, '+m0.naturErsatz+' grey, '+m0.natur+' baked':'')}
 function karteText0(){var m=KARTE&&KARTE.mess;if(!m)return t('mess.karteAus');var u=function(v){return(v/1000).toFixed(2)+' ms'};

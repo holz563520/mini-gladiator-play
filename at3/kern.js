@@ -48,11 +48,12 @@ function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.export
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 // Erste Ketten (G8): ketten.js = Holz, Nahrung, Wasser, Essen, Rehe, Stümpfe, Automatik mit Sollbeständen. Nur im Weltkern, eingeschaltet mit dem Befehl
 // „ketten“ (nach „wirtschaft“). Ohne den Befehl bleibt z.ket leer und alles läuft wie in G7.
+function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b1: Einkauf des Verwalters
 function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}   // N12a: Trampelpfade aus Verkehr
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
-var WAR_ARTEN={wirtschaft:1,lieferung:1,personRolle:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaBehandle:1};      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
+var WAR_ARTEN={einkauf:1,wirtschaft:1,lieferung:1,personRolle:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaBehandle:1};      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
 // N11a1 Geländemodus: gelaendemodus.js (nur Weltkern), erst mit dem ersten Befehl gelAendern. Ohne ihn bleibt z.gel leer und der Fingerabdruck wie bisher.
 function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}
 var GEL_ARTEN={gelAendern:1,gelAbbruch:1};   // N11a3: Abbruch geplanter Erdarbeit
@@ -92,6 +93,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.bru=null;                          // Brücken (N11b2), entstehen erst mit dem ersten Befehl bruStueck
  z.rei=null;                          // Reisen (N13a), entstehen erst mit dem Befehl reiseProbe
  z.dwi=null;                          // N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
+ z.ek=null;                           // N12b1: Einkauf des Verwalters (Befehl einkauf)
  z.tp=null;                           // N12a: Trampelpfade aus Verkehr, entstehen erst mit dem ersten Schritt einer Figur auf freiem Parkboden
  z.tie=null;                          // T1a: Tiere, nur Änderungen; entstehen erst mit dem ersten Befehl tierWeg/tierWunde
  z.offen=[];z.warte=[];return z}
@@ -121,7 +123,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.tie=null;z.dwi=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.tie=null;z.dwi=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art])BAU().befehl(z,b.art,b.wert,b.nr);
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -190,6 +192,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.gla)GLA().abdruck(z.gla,f);
  if(z.rei)REI().abdruck(z.rei,f);
  if(z.tp)TP().abdruck(z.tp,f);
+ if(z.ek)EKF().abdruck(z.ek,f);      // N12b1
  if(z.tie)TIE().abdruck(z.tie,f);
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
 
@@ -205,7 +208,7 @@ function stand(z){var off=[],ganz=!z.rw,i;
  return{format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
-  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null}}
+  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null}}
 // Prüft streng (fremde oder kaputte Stände werden abgelehnt, nicht halb geladen). Gibt {z, auftraege} oder {fehler} zurück.
 function ausStand(d,version){
  function ganzZ(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -227,6 +230,7 @@ function ausStand(d,version){
  if(d.ket){z.ket=d.war&&KET()?KET().ausStand(d.ket):null;if(!z.ket)return{fehler:'Ketten'}}
  if(d.gla){z.gla=d.war&&GLA()?GLA().ausStand(d.gla):null;if(!z.gla)return{fehler:'Gladiatoren'}}
  if(d.leu){z.leu=LEU()?LEU().ausStand(d.leu):null;if(!z.leu)return{fehler:'Leute'}}      // N9a: nur Personen mit Kontakt      // G9c1      // G7: Personen (per) kommen nach der Welt (personen.js ausStand)
+ if(d.ek){z.ek=d.war&&EKF()?EKF().ausStand(d.ek):null;if(!z.ek)return{fehler:'Einkauf'}}      // N12b1
  if(d.tp){z.tp=d.bau&&TP()?TP().ausStand(d.tp):null;if(!z.tp)return{fehler:'Trampelpfade'}}      // N12a
  if(d.tie){z.tie=TIE()?TIE().ausStand(d.tie):null;if(!z.tie)return{fehler:'Tiere'}}      // T1a
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2
