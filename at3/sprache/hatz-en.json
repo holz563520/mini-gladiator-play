@@ -1,0 +1,31 @@
+{
+ "hinweis":"N10c2b1: Texte für die laufende Meute (hatzzug.js). Englisch, schwarzer Humor, Entwurf (Regel 11).",
+ "texte":{
+  "hz.vor":"The pack runs there across the fields: about {h} h. They come back the same way, tongues out.",
+  "hz.los":"The pack is off. About {h} h until somebody hears barking.",
+  "hz.unterwegs":"The kennel door is open. The dogs are deciding who goes first.",
+  "hz.zuweit":"The dogs cannot find the way there. Neither can we.",
+  "hz.kampf":"The pack caught up with {name} in {ort}.",
+  "hz.verlaufen":"The pack got lost on the way and came home with nothing but burrs.",
+  "hz.z.hin":"Your pack ({n} dogs) is running here: about {h} h.",
+  "hz.z.da":"Your pack ({n} dogs) is here. Somebody is climbing a wall.",
+  "hz.z.heim":"Your pack ({n} dogs) trots home, pleased with itself. {name} is not.",
+  "hz.k.kurz":"Hunting dog of your kennel · level {stufe}",
+  "hz.k.hin":"Running towards {name} in {ort}.",
+  "hz.k.da":"Has found {name}. Things are getting loud.",
+  "hz.k.heim":"Coming home from {ort}. Tail up.",
+  "hz.k.buch":"Hunts: {hatz} · Bites that ended it: {biss}",
+  "hz.k.art":"{rasse}, {alter} years, {sex}, {kg} kg",
+  "hz.k.m":"male",
+  "hz.k.f":"female",
+  "hz.k.rechnet":"The kennel master is counting teeth …",
+  "hz.k.witz":"Fed better than most of the town. Bites accordingly.",
+  "hz.w.biss":"Bite",
+  "hz.w.kraft":"Strength",
+  "hz.w.tempo":"Speed",
+  "hz.w.ausdauer":"Stamina",
+  "hz.w.zaeh":"Toughness",
+  "hz.w.wild":"Ferocity",
+  "hz.w.mut":"Courage"
+ }
+}

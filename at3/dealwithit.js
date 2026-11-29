@@ -95,7 +95,7 @@ if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe
  (D.ein||[]).forEach(function(e){W.eingriffe.push({ort:oid,feld:e[0],wert:e[1],bis:e[2],quelle:e[3]||''})});
  (D.ger||[]).forEach(function(e){W.geruechte.push({id:e[4]||'',ziel:e[0],art:e[1],kennt:new Array(e[2]|0),bis:e[3]})});
  W.gruppen=gruppen(ORT,v.unterName).map(function(g){g.ort=oid;g.mitglieder=g.mitglieder.filter(function(m){return P[m]});if(!P[g.leiter])g.leiter=g.mitglieder[0]||g.leiter;return g});
- var HS=(v.H||UI.H||{}).hunde;if(!HATZ_AUS&&HS&&HS.spiel)W.zwinger=zwinger(D.zw,HS.spiel,W.seed);   // N10c2: Zwinger aus dem Spielstand, sonst fest aus dem Seed
+ var HS=(v.H||UI.H||{}).hunde;if(!HATZ_AUS&&HS&&HS.spiel)W.zwinger=zwinger(D.zw,HS.spiel,W.seed);if(W.zwinger&&HZ()&&HZ().unterwegs(root.AT3SPIEL&&root.AT3SPIEL.glad))W.zwinger.forEach(function(d){d.weg=true});   // N10c2: Zwinger aus dem Spielstand, sonst fest aus dem Seed
  ORT.geb.forEach(function(g,i){if(g.kopfP)W.gebaeude.push({id:'b'+i,name:v.gebName?v.gebName(i):g.id,leiter:pid(g.kopfP.nr),ort:oid})});
 
  if(v.dazu)v.dazu(W,D,oid);   // N10b2b1: Karawane oder Außenposten als Ziel (angriffziel.js)
@@ -131,6 +131,8 @@ function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s
 function plus(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
 var CTX={ketten:{stadt:STUFEN}};
 // N10b2: Angreifen im Spiel (angriffzug.js, angriff.js, Figuren aus stadtfigur.js); ohne diese Dateien bleibt Angreifen „kommt“
+function HZ(){var h=root.AT3HATZZUG;return h&&!h.AUS&&h._ui.T?h:null}   // N10c2b1: Meute läuft hin (hatzzug.js), sonst Hatz sofort wie N10c2a
+function ludus(){var G=root.AT3SPIEL&&root.AT3SPIEL.glad;return !!(G&&G.platz)}
 function AZ(){var a=root.AT3ANGRIFFZUG;return a&&!a.AUS&&a._ui.T&&root.AT3ANGRIFF&&!root.AT3ANGRIFF.AUS&&root.AT3STADTFIGUR?a:null}
 var CTXK={ketten:CTX.ketten,kampf:true};function ctx(){return AZ()?CTXK:CTX}
 // Folgen in Worten (höchstens 6 Zeilen)
@@ -166,9 +168,10 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
   h+=knopf('weiter','',Z.tx('ang.weiter',{n:ZU.tr.length}),'',!ZU.tr.length)}
  else if(ZU.stufe==='vor'){var ang=ZU.h==='angreifen'&&AZ();if(ang)W=AZ().welt(DW,v);var auf={handlung:ZU.h,ziel:z,art:ZU.a,trupp:ang?ZU.tr.slice():undefined},V=HD.vorschau(H,K,W,ctx(),auf);stat.ok=V.ok;stat.preis=V.preis;
   if(ang){stat.tage=W.reiseTage;if(V.ok)V.satz+=' '+AZ().tx('ang.vor')}
-  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde')h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
+  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde'){h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(HZ()&&v.hatz&&v.punkt&&W.zwinger&&ludus())h+='<p class="leise">'+e(HZ().tx('hz.vor',{h:HZ().stunden(HZ().dauer(v.ORT&&v.ORT.dwi&&v.ORT.dwi.heim,v.punkt))}))+'</p>'}if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
  else if(ZU.stufe==='fertig'){var R=ZU.erg;stat.ok=R.ok;stat.q=ZU.q;stat.kern=R.kern;h+='<p class="satz">'+e(R.satz)+'</p>';
-  if(R.ang){h+=R.ok&&R.kern!==0?'<p>'+e(AZ().tx(R.kern===1?'ang.los':'ang.unterwegs',{tage:R.tage}))+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10b2: Trupp unterwegs
+  if(R.hz){h+=R.ok&&R.kern!==0?'<p>'+e(HZ()?HZ().tx(R.kern===1?'hz.los':'hz.unterwegs',{h:R.h}):'')+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10c2b1: Meute läuft
+  else if(R.ang){h+=R.ok&&R.kern!==0?'<p>'+e(AZ().tx(R.kern===1?'ang.los':'ang.unterwegs',{tage:R.tage}))+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10b2: Trupp unterwegs
   else if(R.kern===-2);else if(R.ok&&R.kern===0)h+='<p>'+e(tx('dwi.abgelehnt'))+'</p>';else if(R.ok)h+='<p>'+e(tx(R.kern===1?'dwi.erledigt':'dwi.unterwegs'))+'</p><ul>'+R.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
  h+='<div class="seiten">'+(ZU.stufe!=='menue'&&ZU.stufe!=='fertig'?'<button class="knopf klein" data-d="zurueck">'+e(tx('dwi.zurueck'))+'</button>':'<span></span>')+'<button class="knopf klein" data-d="zu">'+e(tx('dwi.zu'))+'</button></div>';
  el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.dwi=stat}
@@ -196,11 +199,18 @@ function meuteText(W,auf){var HH=root.AT3HUNDEHATZ;if(!HH)return '';var A=HH.auf
 // Zwinger nach der Hatz: jeder Hund der Meute +1 Hatz, Bisse = Tötungen im Kampf; niemand stirbt (Spielerschutz)
 function zwNach(W,k){var HH=root.AT3HUNDEHATZ,M={},E={};HH.meute(UI.H,W).forEach(function(d){M[d.id]=1});(k.einheiten||[]).forEach(function(u){E[u.key]=u});
  return (W.zwinger||[]).slice(0,6).map(function(d){var u=E['h:'+d.id];return [String(d.id),String(d.name),d.seed>>>0||1,Math.max(0,Math.min(6,d.stufe|0)),(d.hatz|0)+(M[d.id]?1:0),(d.biss|0)+(u?u.kills|0:0)]})}
-function hatz(v,W,auf,q){var HH=root.AT3HUNDEHATZ,Q=DW.kampfQuelle,vv=v;
+function hatz(v,W,auf,q){var HH=root.AT3HUNDEHATZ,Q=DW.kampfQuelle,vv=v;if(HH&&HZ()&&v.hatz&&ludus())return hatzLos(v,W,auf,q);   // ohne Ludus (noch kein Park) jagen die Hunde sofort wie N10c2a
  if(!HH||!Q){ZU.erg={ok:false,satz:tx('dwi.hatz.fehler')+' '+tx('dwi.kommt')};ZU.stufe='fertig';return malen()}
  ZU.erg={ok:true,satz:tx('dwi.hatz.laeuft'),text:[],kern:-2};ZU.stufe='fertig';ZU.q=q;malen();
  return Promise.resolve(Q()).then(function(x){var KA=x.KA;return HH.kaempfe(UI.H,UI.K,W,CTX,auf,hilfe(),KA,{erzeuge:function(w){return KA.erzeuge(w,'',x.v)},rechne:function(a){return KA.rechne(a,'',x.v)}})})
   .then(function(k){if(ZU.v!==vv||ZU.q!==q)return;auf.kampf=k;weiter(v,W,auf,q,k)},function(e){if(ZU.v!==vv||ZU.q!==q)return;ZU.erg={ok:false,satz:tx('dwi.hatz.fehler')+' '+(e&&e.message||e)};malen()})}
+// N10c2b1: Meute losschicken (Befehl hatz; der Weltkern prüft Gold und Sperre, Kampf erst bei der Ankunft). Ergebnis aus der Gladiatorenmeldung
+function hatzLos(v,W,auf,q){var HD=root.AT3HANDLUNG,Z=HZ(),V=HD.vorschau(UI.H,UI.K,W,CTX,auf),M=root.AT3HUNDEHATZ.meute(UI.H,W);
+ if(!V.ok){ZU.erg={ok:false,satz:V.satz};ZU.stufe='fertig';return malen()}
+ var w=Z.befehlFuer(W,auf,v,V.preis,q,M);if(!w){ZU.erg={ok:false,satz:Z.tx('hz.zuweit')};ZU.stufe='fertig';return malen()}
+ v.hatz(w);ZU.q=q;ZU.erg={ok:true,hz:true,satz:V.satz,text:[],kern:-1,h:Z.stunden(Z.dauer(v.ORT&&v.ORT.dwi&&v.ORT.dwi.heim,v.punkt))};ZU.stufe='fertig';malen();
+ var vv=v,n=0;(function warte(){setTimeout(function(){if(ZU.v!==vv||ZU.q!==q)return;var G=root.AT3SPIEL&&root.AT3SPIEL.glad,m=(G&&G.meld||[]).filter(function(x){return x.hz&&x.q===q}).pop(),
+  da=G&&G.hz&&G.hz.zug.some(function(t){return t.q===q});if(da||m){ZU.erg.kern=da||m.ok?1:0;return malen()}if(++n<10)warte()},400)})()}
 // N10b2: Trupp losschicken (Befehl angriff, Weltkern prüft Reise, Gold und Gladiatoren); Ergebnis aus der Gladiatorenmeldung
 function angLos(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,Z=AZ(),W=Z.welt(DW,v),auf={handlung:'angreifen',ziel:v.ziel,trupp:ZU.tr.slice()},V=HD.vorschau(H,K,W,CTXK,auf),q='a'+Date.now().toString(36)+(Math.random()*1e4|0);
  if(!V.ok){ZU.erg={ok:false,satz:V.satz};ZU.stufe='fertig';return malen()}

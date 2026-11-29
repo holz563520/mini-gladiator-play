@@ -106,7 +106,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1];
  if(x.art==='stadt'){var c=ORT.chef;h+='<h3>'+e(t('leute.kopf'))+'</h3>'+antw([]);
   h+=personReihe(c,[]);var sz=ORT.geb[c.geb];if(!RAUS&&O.kette&&O.kette.length)h+=reihe('reich',O.kette[0].u|0,t('herrschaft.knopf',{name:hName(O.kette[0])}),O.herr||'');h+='<p class="leise">'+e(sz?t('leute.sitz',{geb:gebTitel(sz)}):t('leute.ohneSitz'))+'</p>';
   h+='<p class="leise">'+e(t('leute.zahlen',{leute:O.zahl(ORT.leute),funktion:O.zahl(ORT.funktion),arbeiter:O.zahl(ORT.arbeiter)}))+'</p>';
-  if(DWB&&ORT.dwi){root.AT3DWI.ortZeilen(ORT.dwi).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});if(root.AT3ANGRIFFZUG&&root.AT3SPIEL)root.AT3ANGRIFFZUG.zeilen(root.AT3SPIEL.glad,ORT.k).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});h+=dwiKnopf({art:'ort',id:'o'+ORT.k})}   // N10b2: eigene Trupps im Kopf
+  if(DWB&&ORT.dwi){root.AT3DWI.ortZeilen(ORT.dwi).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});if(root.AT3ANGRIFFZUG&&root.AT3SPIEL)root.AT3ANGRIFFZUG.zeilen(root.AT3SPIEL.glad,ORT.k).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});if(root.AT3HATZZUG&&root.AT3SPIEL){var GL=root.AT3SPIEL.glad;root.AT3HATZZUG.zeilen(GL,ORT.k,root.AT3SPIEL.tick!=null?root.AT3SPIEL.tick:(GL&&GL.heute|0)*12000).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'})}h+=dwiKnopf({art:'ort',id:'o'+ORT.k})}   // N10b2: eigene Trupps im Kopf
   HAUPT.forEach(function(id){var z=Z[id];h+=reihe('zweig',id,t('leute.zweig.'+id),id==='street'?t('leute.zweigZeile',{geb:0,leute:0}):t('leute.zweigZeile',{geb:O.zahl(z.geb),leute:O.zahl(z.leute)}))})}
  else if(x.art==='zweig'){var z=Z[x.h];h+=antw([chefName()])+'<p class="leise">'+e(t('leute.witz.'+x.h))+'</p>';
   if(!z.unter.length)h+='<p class="leise">'+e(t('leute.leer'))+'</p>';
@@ -194,7 +194,7 @@ function dwiPerson(p){if(!DWB||!p||p.reich!=null||p.k!=null&&p.k!==ORT.k||p.reis
 function dwiZu(){if(DWB&&root.AT3DWI)root.AT3DWI.zu()}
 function dwiOeffnen(z){var el=document.getElementById('leuteDwi'),D=root.AT3DWI,x=STAPEL[STAPEL.length-1];
  var extra=z.p?[z.p]:[];D.zeigen(el,{k:ORT.k,ortName:O.ort,ORT:ORT,GEB:GEB,extra:extra,gold:O.dwi.gold(),name:name,esc:e,ziel:{art:z.art,id:z.id},
-  gebName:function(i){return gebTitel(ORT.geb[i])},unterName:function(id){return t('leute.unter.'+id)},befehl:O.dwi.befehl,nachher:dwiNachher,angriff:O.dwi.angriff,punkt:O.punkt});   // N10b2: angriff, punkt (Reisezeit)
+  gebName:function(i){return gebTitel(ORT.geb[i])},unterName:function(id){return t('leute.unter.'+id)},befehl:O.dwi.befehl,nachher:dwiNachher,angriff:O.dwi.angriff,hatz:O.dwi.hatz,punkt:O.punkt});   // N10c2b1: hatz (Meute läuft hin)   // N10b2: angriff, punkt (Reisezeit)
  if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(y){}}
 // nach „Do it“: Ort neu holen (Folgen aus dem Weltkern), Gebäude-Cache leeren, gezeigte Person neu holen, neu zeigen; Ergebnis aus dem Protokoll
 function dwiNachher(q){var tip=O;return frage({frage:'ort',mitKopf:true}).then(function(a){if(O!==tip)return null;ORT=a.ort;nummern(ORT);Z=zweige(ORT);GEB={};

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9875d831', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='fe6e46f5', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -103,7 +103,8 @@ function stimmeUmschalten(){
 var KARTE=null, KERN=null, kernAbdruck=null, uhrSek=-1, uhrTempo=-1, uhrLage='';
 function zeitText(sek){var h=Math.floor(sek/3600),m=Math.floor(sek/60)%60,s=sek%60;return h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 function uhrKnoepfe(){return document.querySelectorAll('#uhr [data-tempo]')}
-function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(KARTE&&KARTE.spieltag)KARTE.spieltag(Z.tick/12000);   // N7c2: Spieltag an die Karte (Ortsgrößen zur Spielzeit); N7c3: mit Bruchteil, die Karte rundet auf Achtel
+function uhrZeigen(Z){var sek=Math.floor(Z.tick/20);if(window.AT3SPIEL)window.AT3SPIEL.tick=Z.tick;   // N10c2b1: Weltuhr für die Zeile der Meute
+ if(KARTE&&KARTE.spieltag)KARTE.spieltag(Z.tick/12000);   // N7c2: Spieltag an die Karte (Ortsgrößen zur Spielzeit); N7c3: mit Bruchteil, die Karte rundet auf Achtel
  if(sek!==uhrSek){uhrSek=sek;$('uhrZeit').textContent=t('uhr.zeit',{t:zeitText(sek)})}
  if(Z.tempo!==uhrTempo){uhrTempo=Z.tempo;[].forEach.call(uhrKnoepfe(),function(k){k.setAttribute('aria-pressed',+k.dataset.tempo===Z.tempo?'true':'false')})}
  var lage=Z.tempo===0?'uhr.pausiert':Z.ueber?'uhr.ueberlast':'';if(lage!==uhrLage){uhrLage=lage;$('uhrInfo').textContent=lage?t(lage):''}}
@@ -205,8 +206,8 @@ function stadtKarte(r,haus,hafen){if(!r)return;STADT_LETZT=r;var tip=r;Promise.a
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
 // N10a2: „Deal with it“ in der Stadtansicht (dealwithit.js + handlungen.js + politik.js, erst beim ersten Öffnen geladen). Gold bucht der Weltkern (Befehl dwi). Notausschalter ?dealWithIt=0 / ?n10a2=0
-var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:function(){return skript('politik.js','AT3POLITIK').then(function(){return skript('nachfolge.js','AT3NACHFOLGE')}).then(function(){return skript('handlungen.js','AT3HANDLUNG')}).then(function(){return skript('hundehatz.js','AT3HUNDEHATZ')}).then(function(){return skript('handlungen-n10d.js','AT3HANDLUNG_N10D')}).then(function(){return skript('handlungen-n10d2.js','AT3HANDLUNG_N10D2')}).then(function(){return ANG_AUS?null:skript('angriff.js','AT3ANGRIFF').then(function(){return skript('angriffzug.js','AT3ANGRIFFZUG')})}).then(function(){return skript('dealwithit.js','AT3DWI')}).then(function(){window.AT3DWI.kampfQuelle=function(){return anschluss().then(function(KA){return{KA:KA,v:V}})};return window.AT3DWI.laden(holeJson)})},   // N10c2: Nachfolge (Tote), Hunde hetzen, Kampfanschluss
- gold:function(){return medGold()},befehl:function(w){return KERN.befehl('dwi',w)},angriff:function(w){return KERN.befehl('angriff',w)}};      // N10b2: Angriff
+var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:function(){return skript('politik.js','AT3POLITIK').then(function(){return skript('nachfolge.js','AT3NACHFOLGE')}).then(function(){return skript('handlungen.js','AT3HANDLUNG')}).then(function(){return skript('hundehatz.js','AT3HUNDEHATZ')}).then(function(){return HZ_AUS?null:skript('hatzzug.js','AT3HATZZUG').then(function(){return window.AT3HATZZUG.laden(holeJson)})}).then(function(){return skript('handlungen-n10d.js','AT3HANDLUNG_N10D')}).then(function(){return skript('handlungen-n10d2.js','AT3HANDLUNG_N10D2')}).then(function(){return ANG_AUS?null:skript('angriff.js','AT3ANGRIFF').then(function(){return skript('angriffzug.js','AT3ANGRIFFZUG')})}).then(function(){return skript('dealwithit.js','AT3DWI')}).then(function(){window.AT3DWI.kampfQuelle=function(){return anschluss().then(function(KA){return{KA:KA,v:V}})};return window.AT3DWI.laden(holeJson)})},   // N10c2: Nachfolge (Tote), Hunde hetzen, Kampfanschluss
+ gold:function(){return medGold()},befehl:function(w){return KERN.befehl('dwi',w)},angriff:function(w){return KERN.befehl('angriff',w)},hatz:function(w){return KERN.befehl('hatz',w)}};      // N10c2b1: Meute läuft hin      // N10b2: Angriff
 // N10b2: Trupp am Ziel → fragen: ansehen (Kampffenster) oder nur Ergebnis (Kampfkern), Folgen mit angriffErgebnis in den Weltkern (angriffzug.js). Notausschalter ?n10b2=0
 var ANG_AUS=/[?&](n10b2|n10b)=0/.test(location.search), ANG_O=null;
 // N10b2b1: Karawane (Verkehr) und Außenposten (Ortsinfo) als Ziel auf der Weltkarte (angriffziel.js, erst beim ersten Antippen geladen). Notausschalter ?n10b2b=0
@@ -214,6 +215,17 @@ var ZIEL_AUS=ANG_AUS||DWI_AUS||/[?&]n10b2b=0/.test(location.search), ZIEL_TIP=nu
 function zielO(){return{kern:KERN,esc:esc,json:holeJson,seed:WSEED,laden:function(){return DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')})},gold:medGold,befehl:DWI_O.befehl,angriff:DWI_O.angriff}}
 function zielAnschliessen(){if(ZIEL_AUS)return;$('weltInfo').addEventListener('click',function(e){if(!e.target||e.target.id!=='zielKnopf'||!ZIEL_TIP)return;var x=ZIEL_TIP;
  skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){var Z=window.AT3ANGRIFFZIEL;return x.art==='karawane'?Z.oeffneKarawane(zielO(),x.x):Z.oeffnePosten(zielO(),x.x)},function(err){console.warn('Deal with it:',err)})})}
+// N10c2b1: Meute am Ziel → im Kampfkern kämpfen (ohne Frage, wie N10c2a), Folgen mit hatzErgebnis in den Weltkern (hatzzug.js); Hunde auf der Karte. Notausschalter ?n10c2b=0
+var HZ_AUS=/[?&](n10c2b|n10c2|hundeHetzen)=0/.test(location.search);
+function hzMeld(){var Z=GLAD&&GLAD.hz;if(KARTE&&KARTE.meute)KARTE.meute(HZ_AUS||DWI_AUS||!Z?[]:Z.zug.map(function(t){return{q:t.q,x0:t.x0,y0:t.y0,x:t.x,y:t.y,ab:t.ab,an:t.an,t:t.t,heim:t.heim,zu:t.zu,ort:t.ort,ziel:t.ziel.name,hunde:t.hunde.map(function(e){return{id:e[0],name:e[1],stufe:e[2],seed:e[3]}})}}));
+ if(HZ_AUS||DWI_AUS||!Z||!Z.zug.some(function(t){return t.zu===1}))return;
+ DWI_O.laden().then(function(){if(!window.AT3HATZZUG)return;window.AT3HATZZUG.melden(GLAD,{kern:KERN,json:holeJson,quelle:window.AT3DWI.kampfQuelle,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})},function(e){console.warn('Hatz:',e)})}
+// N10c2b1: eigenen Hund auf der Karte antippen → Hundekarte mit Kampfwerten aus der 1.0-Erzeugung (Kampfkern, gleicher Seed wie in der Hatz)
+function hundKarte(h){var e=$('karte'),tip='hund:'+h.hund.id;window.AT3SPIEL.angetippt=tip;var zw=null;
+ DWI_O.laden().then(function(){var Z=window.AT3HATZZUG;if(!Z||window.AT3SPIEL.angetippt!==tip)return;e.innerHTML=Z.hundKarte(h,null,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:null};
+  return anschluss().then(function(KA){return KA.erzeuge(Z.erzeugeWunsch(h.hund),'',V)}).then(function(T){if(window.AT3SPIEL.angetippt!==tip)return;var k=T&&T.blau&&T.blau[0]&&T.blau[0].kaempfer;
+   e.innerHTML=Z.hundKarte(h,k,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
+ .catch(function(x){console.warn('Hund:',x)})}
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
  DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')}).then(function(){if(!window.AT3ANGRIFFZUG)return;ANG_O=ANG_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
@@ -325,6 +337,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiKarren:function(k){if(BAUW&&!fpAn)return false;karrenKarte(k);return true},
   beiPerson:function(k){if(BAUW&&!fpAn)return false;personKarte(k);return true},
   beiTier:function(k){if(BAUW&&!fpAn)return false;tierKarte(k);return true},      // G8: Reh antippen
+  beiMeute:function(h){if(BAUW&&!fpAn)return false;hundKarte(h);return true},      // N10c2b1: eigener Hund unterwegs
   beiWild:function(k){if(BAUW&&!fpAn)return false;wildKarte(k);return true},      // T1b: Wildtier antippen → Tierprofil
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
@@ -500,7 +513,7 @@ function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
-function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();      // N10b2
+function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[])
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});      // N12f2c: Bauhütte steht → Plantisch laden

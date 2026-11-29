@@ -35,7 +35,7 @@ function preis(H,K,W,ctx,auf){var C=cfg(H);return (C.grund|0)+(C.jeHund|0)*meute
 function grund(H,K,W,ctx,auf,r,h){
  if(!W.zwinger)return'kommt';                                         // Welt ohne Zwinger (Spiel bis N10c2): Handlung kommt noch
  if(r.obj&&(r.obj.spieler||r.obj.besitz==='spieler'||r.obj.eigner==='spieler'))return'schutz';
- if(!meute(H,W).length)return'keine Hunde';
+ if(!meute(H,W).length)return liste(W.zwinger).length&&liste(W.zwinger).every(function(d){return d&&d.weg})?'unterwegs':'keine Hunde';   // N10c2b1: Meute läuft noch
  if((r.art==='person'||r.art==='gruppe')&&!aufstellung(H,K,W,ctx,auf,h).verteidiger.some(function(v){return v.person}))return'kein Ziel';
  if(r.art==='karawane'&&!(r.obj.wachen|0))return'keine Wachen';
  return''}
@@ -60,7 +60,7 @@ function folgen(H,K,W,ctx,auf,r,h){var C=cfg(H),KW=C.kern||{},KF=C.kampf||{},tag
 function ereignis(H,auf,r,q,tag){var A=r.art==='person'?[r.obj]:r.art==='gruppe'?[r.leiter]:[];var p=A[0];if(!p)return null;
  return {id:'e:'+q,art:cfg(H).ereignis||'demuetigung',tag:tag,beteiligte:[{person:'spieler',rolle:'verursacher'},{person:p.id,rolle:'opfer'}]}}
 var GRUND_EN={'keine Hunde':'Your kennel is empty. Barking yourself is beneath you.','keine Wachen':'Nobody guards that caravan. The dogs find that boring.',
- 'kampf fehlt':'The dogs have not run yet.','kein Ziel':'Nobody there to chase.'};
+ 'kampf fehlt':'The dogs have not run yet.','kein Ziel':'Nobody there to chase.','unterwegs':'The pack is still out. Even dogs do one job at a time.'};
 
 // ---------- Kampf im Kampfkern. kern: {erzeuge(w), rechne(a)} (Browser: über kampfanschluss.js, Node-Test: direkt), KA: kampfanschluss.js (Auftrag).
 // Jeder Hund und jeder Verteidiger wird mit seinem eigenen Seed in der 1.0-Erzeugung gebaut (gleicher Hund = gleiche Werte), der Kampf-Seed kommt aus Ziel und Tag.
