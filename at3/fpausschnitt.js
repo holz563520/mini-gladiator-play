@@ -17,7 +17,7 @@ var VON_WEG=[-1,6,6,7,1,7,8,0];                    // Wegschicht 1..7: Pfad, Str
 // FP2a: BA = {hole(cx,cy) → Bau-Kartenstück (gepackt wie bau.stueck) oder null, BODEN, PUNKT} oder null: Wände, Türen, Tore auf die Kanten, Gebäudeböden in die Farben.
 // FP2b: BA.DACHF = [Ziegel, Fuge] (Palettennummern aus dem Startset dach-ziegel): Walmdach über fertigen Feldern mit Dach (w.innen, w.dachR, w.dachC).
 var BF=4096,Z_PLAN=1;
-function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK){   // N7b3: OK = Orte als Kulisse (kulisse unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
+function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA){   // N7b3: OK = Orte als Kulisse (kulisse unten) oder null; N7e2c: RA = Rastplätze (rast unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
 var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  oy=Math.max(0,Math.min(WY-F,oy|0));ox=((ox|0)%WX+WX)%WX;
  var RH=new Uint16Array(F*F),RB=new Uint8Array(F*F),EH=new Float32Array(F*F),EB=new Uint8Array(F*F),EW=new Uint8Array(F*F),ES=new Uint8Array(F*F),fehlt=0;
@@ -34,6 +34,7 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  // Farben je Höhenpunkt wie fpwelt.farben mit Muster: Licht von Nordwesten (Hang), leichte Streuung; he/du = eine Stufe heller/dunkler in der Palettenreihe.
  // Hier im Bildkern gerechnet, damit der Hauptkern beim Nachladen nichts rechnen muss (Regel 13).
  var wandX=new Uint8Array((N+1)*N),wandY=new Uint8Array(N*(N+1)),sperre=new Uint8Array(N*N),ku=OK?kulisse(OK,ox,oy,WX,h,biom,basis,wandX,wandY,sperre):null;   // N7b3: vor dem Licht, damit Mauern Schatten bekommen
+ var ra=RA&&RA.L&&RA.L.length?rast(RA,ox,oy,WX,h,biom,basis,wandX,wandY,sperre,BA,OK):null;   // N7e2c: nach den Orten (Ort gewinnt)
  var farbe=new Uint8Array(M*M),he=PF.he,du=PF.du,z=12345;
  for(j=0;j<M;j++)for(i=0;i<M;i++){var k2=j*M+i,c2=basis[k2],b2=biom[k2],sh=0;
   if(b2!==0){var l=((i>0?h[k2-1]:h[k2])-(i<M-1?h[k2+1]:h[k2])+(j>0?h[k2-M]:h[k2])-(j<M-1?h[k2+M]:h[k2]))*U*.6;sh=Math.max(-2,Math.min(2,Math.round(l)))}
@@ -44,10 +45,12 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  for(j=0;j<N;j++)for(i=0;i<N;i++){var e1=j*F+i,X2=(ox+i)%WX,Y2=oy+j,mn=Math.min(ES[e1],ES[e1+1],ES[e1+F],ES[e1+F+1]),mx=Math.max(ES[e1],ES[e1+1],ES[e1+F],ES[e1+F+1]);
   var t=NAT.art(seed,X2,Y2,EB[e1],EW[e1],mx-mn);if(t<0||(frei&&!frei(X2,Y2)))continue;var v=NAT.versatz(seed,X2,Y2),du=(v[0]/32+v[1]/16)/2,dv=(v[1]/16-v[0]/32)/2;
   ox2.push(i+.5+du);oy2.push(j+.5+dv);oa.push(t);if(sperr&&sperr[t])sperre[j*N+i]=1}
- var n=oa.length,kanten=(ku?ku.kanten:0)+(BA?gebaeude(BA,ox,oy,WX,WY,wandX,wandY,farbe,PF):0),dach=BA||ku?walm(BA,ox,oy,WX,WY,farbe,PF,ku&&ku.dach):null;
+ var AX=null;if(ra&&ra.O.length){AX=[];ra.O.forEach(function(d){if(d.x<0||d.y<0||d.x>=N||d.y>=N)return;var a=AX.indexOf(d.id);if(a<0){a=AX.length;AX.push(d.id)}ox2.push(d.x);oy2.push(d.y);oa.push(NAT.ARTEN.length+a)})}   // N7e2c: Brunnen, Wegweiser
+ var OD=ra&&ku?function(X,Y){var c=ra.dach(X,Y);return c>=0?c:ku.dach(X,Y)}:ra?ra.dach:ku&&ku.dach;
+ var n=oa.length,kanten=(ku?ku.kanten:0)+(ra?ra.kanten:0)+(BA?gebaeude(BA,ox,oy,WX,WY,wandX,wandY,farbe,PF):0),dach=BA||ku||ra?walm(BA,ox,oy,WX,WY,farbe,PF,OD):null;
  var anl=AN?anlage(AN,BB,hole,ox,oy,WX,h,farbe):null;
  return{format:'at3-fpwelt',ausschnitt:true,anl:anl,N:N,U:U,M:M,WL:WL,WANDH:1,ox:ox,oy:oy,h:h,biom:biom,farbe:farbe,kanten:kanten,
-  wandX:wandX,wandY:wandY,sperre:sperre,innen:dach&&dach.innen,dachR:dach&&dach.R,dachC:dach&&dach.C,dachN:dach?dach.n:0,objX:new Float32Array(ox2),objY:new Float32Array(oy2),objArt:new Uint8Array(oa),objN:n,fehlt:fehlt,kulisse:ku?ku.orte:0,ms:Date.now()-t0}}
+  wandX:wandX,wandY:wandY,sperre:sperre,innen:dach&&dach.innen,dachR:dach&&dach.R,dachC:dach&&dach.C,dachN:dach?dach.n:0,objX:new Float32Array(ox2),objY:new Float32Array(oy2),objArt:new Uint8Array(oa),objN:n,fehlt:fehlt,kulisse:ku?ku.orte:0,rast:ra?ra.L:null,artenX:AX,ms:Date.now()-t0}}
 // FP2a: Gebautes aus dem Bau-Kartenstück (bau.js, eine Wahrheit) in den Ausschnitt. Kante: Typ und Bauzustand (ohne Herkunft) wie fpwelt.js sie liest.
 // Nordkante eines Felds → wandY, Westkante → wandX; die Ost- und Südkante des Ausschnitts kommt vom Feld dahinter (eine Spalte/Zeile mehr gelesen).
 // Geplante Kanten: Punktlinie am Boden. Boden der Gebäudefelder wie auf der Karte (Lager Sand, Werkstatt Erde, Unterkunft Holz), geplant als Punktmuster,
@@ -126,6 +129,30 @@ function kulisse(OK,ox,oy,WX,h,biom,basis,wandX,wandY,sperre){var FB=OK.F,NN=N*N
   var r0=RF[g0*N+f0],r1=RF[g0*N+f1],r2=RF[g1*N+f0],r3=RF[g1*N+f1];mn=Math.min(r0,r1,r2,r3);mx=Math.max(r0,r1,r2,r3);
   if(mx){basis[k2]=mn?FB.dachM:FB.mauer;biom[k2]=4;if(mn)h[k2]+=mn/4}}
  return{kanten:nk,orte:L.length,dach:function(X,Y){var b=OK.bei(X,Y);if(!b)return -1;var K=fpk(b.o);return K.dach[b.j*b.o.W+b.i]?FB.dach:-1}}}
+// N7e2c Rastplätze als Kulisse in First Person (29.11.2026, Parallelbetrieb ohne Rückfragen; Empfehlung ohne Rückfrage, Zahlen sind Vorschläge, Regel 11).
+// RA = {L: [{x, y, w, id, halt, dach}] (rastplatz.js rechtecke, dach = Palettenfarbe aus dem Kartei-Bild oder −1), DACH: Ersatzfarbe}.
+// Gebäude (Raststation, Zoll, Herberge, Karawanserei, Fort, Wachturm, Fährhütte): Wand ringsum ohne Tür (der Platz sperrt ganz, wie N7e2b), Walmdach in der
+// Dachfarbe des Kartei-Bilds wie FP2b. Brunnen und Wegweiser sind Dinge, keine Häuser: sie stehen wie die Natur als Objekt mit ihrer First-Person-Ansicht
+// aus der Kartei (w.objArt hinter den Naturarten, Namen in w.artenX), antippbar wie ein Baum.
+// Boden des Platzes eben auf der Höhe seiner Mitte. Alle Felder des Platzes gesperrt (Bild und Begehbarkeit gleich). Ort und Gebautes des Spielers gewinnen (dort kein Platz, wie im Bodenbild).
+// Kosten: je Platz höchstens 3² Felder, nur Plätze im Ausschnitt; unabhängig von der Weltgröße (Regel 14). Gibt L in Ausschnitt-Feldern fürs Antippen zurück.
+var R_DING={well:1,signpost:1};
+function rast(RA,ox,oy,WX,h,biom,basis,wandX,wandY,sperre,BA,OK){var L=[],D=[],O=[],nk=0,i,j;
+ function setz(a,k){if(a[k]!==K_TUER){a[k]=K_WAND;nk++}}
+ RA.L.forEach(function(r){var i0=((r.x-ox)%WX+WX)%WX;if(i0>WX/2)i0-=WX;var j0=r.y-oy,w=r.w|0;if(!(w>0)||i0+w<=0||j0+w<=0||i0>=N||j0>=N)return;
+  for(j=0;j<w;j++)for(i=0;i<w;i++){var X=(r.x+i)%WX,Y=r.y+j;if(OK&&OK.bei(X,Y))return;
+   if(BA){var a=BA.hole(X>>6,Y>>6);if(a&&a[((Y&63)<<6)|(X&63)])return}}
+  var bl=R_DING[r.halt];L.push({i0:i0,j0:j0,w:w,id:r.id,halt:r.halt||''});
+  for(j=Math.max(0,j0);j<Math.min(N,j0+w);j++)for(i=Math.max(0,i0);i<Math.min(N,i0+w);i++)sperre[j*N+i]=1;
+  // ebene Terrasse auf der Höhe der Platzmitte (wie das Bild auf der Karte flach steht); am Hang bleibt außen eine kleine Stufe
+  var cx=Math.max(0,Math.min(M-1,Math.round((i0+w/2)*U))),cy=Math.max(0,Math.min(M-1,Math.round((j0+w/2)*U))),hc=h[cy*M+cx];
+  for(j=Math.max(0,j0*U);j<=Math.min(M-1,(j0+w)*U);j++)for(i=Math.max(0,i0*U);i<=Math.min(M-1,(i0+w)*U);i++)h[j*M+i]=hc;
+  if(bl){O.push({x:i0+w/2,y:j0+w/2,id:r.id});return}
+  D.push({x:r.x,y:r.y,w:w,c:r.dach>=0?r.dach:RA.DACH});
+  for(i=Math.max(0,i0);i<Math.min(N,i0+w);i++){if(j0>=0&&j0<=N)setz(wandY,i+j0*N);if(j0+w>=0&&j0+w<=N)setz(wandY,i+(j0+w)*N)}
+  for(j=Math.max(0,j0);j<Math.min(N,j0+w);j++){if(i0>=0&&i0<=N)setz(wandX,i0+j*(N+1));if(i0+w>=0&&i0+w<=N)setz(wandX,i0+w+j*(N+1))}});
+ if(!L.length)return null;
+ return{L:L,O:O,kanten:nk,dach:function(X,Y){for(var n=0;n<D.length;n++){var d=D[n],dx=((X-d.x)%WX+WX)%WX;if(dx<d.w&&Y>=d.y&&Y<d.y+d.w)return d.c}return -1}}}
 // AR1c2: große Anlage (Arena) in First Person. AN = {d: Höhenfeld aus daten/arena-fp.json (entpackt), x, y (linke obere Ecke), w, h, haus: [[x,y], …]}.
 // Der Bauplan liegt vorgezeichnet vor (tools/at3-ar1-zeichnen.cjs, 4 Punkte je Feld wie hier); er wird auf die Bodenhöhe der Anlagenmitte gesetzt.
 // Je Häuschen ein Aufgang: 1 Feld breit auf der Linie Mitte → Häuschen, vom Boden am Außenrand bis auf die Höhe des Umgangs (Steigung unter der Grenze
@@ -154,6 +181,6 @@ function puffer(w){var L=[w.h.buffer,w.biom.buffer,w.farbe.buffer,w.wandX.buffer
 function stuecke(BB,ox,oy){var WX=BB.WX,WY=BB.WY,F=N+2,L=[],x0,y0;oy=Math.max(0,Math.min(WY-F,oy|0));ox=((ox|0)%WX+WX)%WX;
  for(y0=oy>>6;y0<=(oy+F-1)>>6;y0++)for(x0=ox>>6;x0<=(ox+F-1)>>6;x0++)L.push([x0%BB.SX,y0]);return L}
 
-var FA={kulisse:kulisse,fpk:fpk,anlage:anlage,entpacken:entpacken,N:N,U:U,M:M,WL:WL,SL:SL,DMAX:DMAX,bauen:bauen,walm:walm,puffer:puffer,stuecke:stuecke,VON_BIOM:VON_BIOM,VON_WEG:VON_WEG};
+var FA={kulisse:kulisse,rast:rast,fpk:fpk,anlage:anlage,entpacken:entpacken,N:N,U:U,M:M,WL:WL,SL:SL,DMAX:DMAX,bauen:bauen,walm:walm,puffer:puffer,stuecke:stuecke,VON_BIOM:VON_BIOM,VON_WEG:VON_WEG};
 if(typeof module!=='undefined'&&module.exports)module.exports=FA;else root.AT3FPA=FA;
 })(typeof self!=='undefined'?self:this);

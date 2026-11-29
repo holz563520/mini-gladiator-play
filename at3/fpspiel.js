@@ -48,6 +48,7 @@ function holen(ox,oy){var o=P.o,sperr=[];for(var id in o.objekte){var k=o.objekt
    if(r.fehlt||!r.welt){if(++n>40)return no(new Error('picture core not ready'));return setTimeout(frag,250)}ok(r)})})()})}
 function annehmen(r){var w=r.welt,F=window.AT3_FPW,L=[],ids=r.arten;
  if(!P.arten){P.arten={};ids.forEach(function(id){P.arten[id]=P.o.objekte[id]||ersatz(id)});['figur-arbeiter','karren-ochse','tier-reh','markt-stand','arena-sand','arena-eingang','arena-ausgang','schild-closed','medicus','leiche'].forEach(function(id){P.arten[id]=P.o.objekte[id]||ersatz(id)})}
+ ids.forEach(function(id){if(!P.arten[id])P.arten[id]=P.o.objekte[id]||ersatz(id)});   // N7e2c: Brunnen und Wegweiser kommen hinter den Naturarten dazu
  w.obj=L;for(var i=0;i<w.objN;i++){var o={art:ids[w.objArt[i]],x:w.objX[i],y:w.objY[i],r:0,z:0};o.z=F.hoehe(w,o.x,o.y);L.push(o)}
  if(w.anl&&!P.arten[w.anl.id||'arena-sandgrube'])P.arten['arena-sandgrube']=P.o.objekte['arena-sandgrube']||ersatz('arena-sandgrube');
  P.ausschnitte++;P.ausschnittMs.push(r.us/1000);if(P.ausschnittMs.length>20)P.ausschnittMs.shift();P.stueckeNeu+=r.neu||0;return w}
@@ -92,10 +93,10 @@ function eingaben(cv){P.eing=true;
 function antippen(e){var cv=P.o.cv,r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*OPT.W,sy=(e.clientY-r.top)/r.height*OPT.H,best=null;
  (P.letzt&&P.letzt.treffer||[]).forEach(function(t){if(sx>=t.x0&&sx<t.x1&&sy>=t.y0&&sy<t.y1&&(!best||t.d<best.d))best=t});
  // FP2b: Dach (außen) oder Decke (innen) unter dem Finger: der Bildpunkt zeigt genau, was vorn ist (Stempel des Zeichners)
- var X0=Math.floor(sx),dd=dachVor(X0,sy);if(dd&&stadtTipp(X0,dd))return;if(dd){var wd=P.o.objekte[DACH];if(P.o.beiObjekt)P.o.beiObjekt(DACH,!wd,dd*3);return}
+ var X0=Math.floor(sx),dd=dachVor(X0,sy);if(dd&&(rastTipp(X0,dd)||stadtTipp(X0,dd)))return;if(dd){var wd=P.o.objekte[DACH];if(P.o.beiObjekt)P.o.beiObjekt(DACH,!wd,dd*3);return}
  // FP2a: Wand, Tür oder Tor unter dem Finger, wenn sie näher ist als das Objekt
  var wa=P.letzt&&P.letzt.wand,X=Math.floor(sx);
- if(wa&&X>=0&&X<OPT.W&&wa.d[X]<1e8&&sy>=wa.y0[X]&&sy<wa.y1[X]&&(!best||wa.d[X]<best.d)){if(stadtTipp(X,wa.d[X]))return;var id=WAENDE[wa.typ[X]-1],wo=P.o.objekte[id];
+ if(wa&&X>=0&&X<OPT.W&&wa.d[X]<1e8&&sy>=wa.y0[X]&&sy<wa.y1[X]&&(!best||wa.d[X]<best.d)){if(rastTipp(X,wa.d[X])||stadtTipp(X,wa.d[X]))return;var id=WAENDE[wa.typ[X]-1],wo=P.o.objekte[id];
   if(P.o.beiObjekt)P.o.beiObjekt(id,!wo,wa.d[X]*3);return}
  // AR1c2: Arena (Ring, Ränge, Sand) unter dem Finger, wenn sie näher ist als das Objekt: Arena-Karte wie auf der Karte
  var an=P.letzt&&P.letzt.anl;if(an&&X>=0&&X<OPT.W&&an.d[X]<1e8&&sy>=an.y0[X]&&sy<an.y1[X]&&(!best||an.d[X]<best.d)&&P.o.beiBewegt){P.o.beiBewegt('fest',{art:'arena-sandgrube',anl:1},an.d[X]*3);return}
@@ -104,6 +105,10 @@ function antippen(e){var cv=P.o.cv,r=cv.getBoundingClientRect(),sx=(e.clientX-r.
 
 // N7b3: Wand oder Dach eines Orts unter dem Finger → Stadtkarte wie auf der Karte (N7b2). Punkt = Kamera + Blickstrahl der Spalte × Abstand (+⅓ Feld, damit die
 // Außenwand zum Ort zählt); w.orte kommt vom Bildkern (Lage in Ausschnitt-Feldern). Ohne Stadtkarte (Außenposten, ?n7b2=0) bleibt es bei der Objektkarte.
+function tippFeld(X,d){var c=P.cam,f=(OPT.W/2)/Math.tan(75*Math.PI/360),an=c.a+Math.atan((X+.5-OPT.W/2)/f),r=d/Math.max(.2,Math.cos(an-c.a))+.33;return[Math.floor(c.x+Math.cos(an)*r),Math.floor(c.y+Math.sin(an)*r)]}
+// N7e2c: Wand oder Dach eines Rastplatzes (w.rast vom Bildkern, Ausschnitt-Felder) → Objektkarte des Kartei-Bilds mit dem Spruch des Haltepunkts wie auf der Karte (N7e1)
+function rastTipp(X,d){var w=P.w;if(!w||!w.rast||!w.rast.length||!P.cam||!P.o.beiObjekt)return false;var p=tippFeld(X,d);
+ for(var n=0;n<w.rast.length;n++){var o=w.rast[n];if(p[0]>=o.i0&&p[0]<o.i0+o.w&&p[1]>=o.j0&&p[1]<o.j0+o.w){P.o.beiObjekt(o.id,false,d*3,o.halt);return true}}return false}
 function stadtTipp(X,d){var w=P.w,c=P.cam;if(!w||!w.orte||!w.orte.length||!c||!P.o.beiStadt)return false;
  var f=(OPT.W/2)/Math.tan(75*Math.PI/360),an=c.a+Math.atan((X+.5-OPT.W/2)/f),r=d/Math.max(.2,Math.cos(an-c.a))+.33,px=Math.floor(c.x+Math.cos(an)*r),py=Math.floor(c.y+Math.sin(an)*r);
  for(var n=0;n<w.orte.length;n++){var o=w.orte[n];if(o.stadt&&px>=o.i0&&px<o.i0+o.W&&py>=o.j0&&py<o.j0+o.W){P.o.beiStadt(o.stadt);return true}}return false}
