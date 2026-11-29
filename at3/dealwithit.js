@@ -13,6 +13,7 @@ var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||
 var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
 var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen','entfuehren'];   // N10d3a: Entführen (handlungen-n10d3.js)   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
+var NR_POSTEN=4000000, ERS0=4192000, ERS_MAX=2300;   // N10b2b2: Nummern der Außenposten-Leute (angriffziel.js NR0) haben keinen Platz in der Stadt; Neueingestellte ab ERS0, je Ort fortlaufend
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 // Ortsbilanz-Grundwert aus Seed und Ortsnummer (Vorschlag, Regel 11): Wohlstand 35–75, Stimmung 40–70, Handel 100
 function basis(seed,k){var h=mix((seed>>>0)^mix(Math.imul((k|0)+1,0x9e3779b1)^0x0d3a1d3a));return{wohlstand:35+h%41,stimmung:40+(h>>>8)%31,handel:100}}
@@ -30,7 +31,7 @@ var ARTEN={dwi:function(w){return !!w&&typeof w==='object'&&ganz(w.k,0,1048575)&
  L(w.ger,4,function(e){return Array.isArray(e)&&e.length===4&&typeof e[0]==='string'&&e[0].length<=60&&typeof e[1]==='string'&&e[1].length<=24&&ganz(e[2],0,100000)&&BIS(e[3])})&&
  L(w.bez,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&NR(e[1])&&ganz(e[2],-100,100)})&&L(w.kon,MAXL,NR)&&
  (w.pat==null||L(w.pat,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])}))&&
- (w.tot==null||L(w.tot,12,NR))&&(w.zw==null||ZW(w.zw))&&(w.bt==null||(w.h==='ueberfall'||w.h==='entfuehren')&&ganz(w.bt,0,10000000))&&(w.weg==null||w.h==='entfuehren'&&L(w.weg,4,function(e){return Array.isArray(e)&&e.length===2&&NR(e[0])&&ganz(e[1],1,3)}))}};   // N10d3a: bt = Erlös, weg = Entführte [Nummer, Weg 1 Block, 2 Lösegeld, 3 Ludus]   // N10d2b: bt = Hehlergold nach dem Überfall   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
+ (w.tot==null||L(w.tot,12,NR))&&(w.nf==null||L(w.nf,12,function(e){return Array.isArray(e)&&e.length===2&&NR(e[0])&&ganz(e[1],-1,4194303)}))&&(w.zw==null||ZW(w.zw))&&(w.bt==null||(w.h==='ueberfall'||w.h==='entfuehren')&&ganz(w.bt,0,10000000))&&(w.weg==null||w.h==='entfuehren'&&L(w.weg,4,function(e){return Array.isArray(e)&&e.length===2&&NR(e[0])&&ganz(e[1],1,3)}))}};   // N10d3a: bt = Erlös, weg = Entführte [Nummer, Weg 1 Block, 2 Lösegeld, 3 Ludus]   // N10d2b: bt = Hehlergold nach dem Überfall   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
 // N10c2: Zwinger [Kennung, Name, Seed, Stufe 0–6, Hatzen, Bisse], höchstens 6 Hunde
 function ZW(x){return L(x,6,function(e){return Array.isArray(e)&&e.length===6&&typeof e[0]==='string'&&e[0].length&&e[0].length<=24&&typeof e[1]==='string'&&e[1].length<=40&&ganz(e[2],1,4294967295)&&ganz(e[3],0,6)&&ganz(e[4],0,1e6)&&ganz(e[5],0,1e6)})}   // N10d1: pat = angeworben (Patronage des Spielers)
 function neu(){return{format:1,o:{},log:[],n:0}}
@@ -50,9 +51,23 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  if(w.pat){if(!O.pat)O.pat={};w.pat.forEach(function(e){if(e[2]>tag&&(O.pat[e[0]]||Object.keys(O.pat).length<MAXPER))O.pat[e[0]]=[e[1],e[2]]})}
  w.bez.forEach(function(e){var s=e[0]+'>'+e[1];if(O.bez[s]!=null||Object.keys(O.bez).length<MAXPER)O.bez[s]=e[2]});
  if(w.tot){if(!O.tot)O.tot={};w.tot.forEach(function(nr){if(O.tot[nr]==null&&Object.keys(O.tot).length<MAXPER)O.tot[nr]=tag})}   // N10c2: Tote bleiben tot
+ if(w.nf)w.nf.forEach(function(e){nachruecken(O,e[0],e[1],tag)});   // N10b2b2: Nachfolger an Stelle des Toten
  if(w.zw)D.zw=w.zw.map(function(e){return e.slice()});
  if(w.weg){if(!O.weg)O.weg={};w.weg.forEach(function(e){if(O.weg[e[0]]||Object.keys(O.weg).length<MAXPER)O.weg[e[0]]=[tag,e[1]]})}   // N10d3a: Entführte mit Tag und Weg
  if(LEU&&LEU.merke&&w.h==='bestechen')w.kon.forEach(function(nr){LEU.merke(z,w.k,nr,2,z.tick)})}   // Kontakt-Bit 2: bestochen
+// ── N10b2b2 Nachfolger in der Stadtansicht. O.nf[Platz] = [Inhaber, Tag, Vorgänger, Art 1 Nachfolger des Toten | 2 neu eingestellt], O.es[Ersatznummer] = Platz,
+// O.en = Zahl der Neueingestellten. Platz = Nummer aus stadtleute.js (Chef, Leiter, Vorarbeiter, Arbeiter). Stirbt der Inhaber eines Platzes, rückt der Nachfolger aus
+// nachfolge.js nach (sein alter Platz bekommt einen Neuen), ohne Nachfolger bekommt der Platz selbst einen Neuen. Neue entstehen fest aus Seed, Ort und Nummer.
+function platzVon(O,nr){var nf=O.nf;if(nf)for(var s in nf)if(nf[s][0]===nr)return +s;if(nr>=ERS0)return null;return nf&&nf[nr]?null:nr}
+function nachruecken(O,tot,nach,tag){if(tot>=NR_POSTEN&&tot<ERS0)return;if(!O.nf)O.nf={};if(!O.es)O.es={};var sD=platzVon(O,tot);if(sD==null||Object.keys(O.nf).length>=MAXPER)return;
+ function neuer(s,vor){if((O.en|0)>=ERS_MAX)return;var e=ERS0+(O.en|0);O.en=(O.en|0)+1;O.es[e]=s;O.nf[s]=[e,tag,vor,2]}
+ if(nach>=0&&nach!==tot&&!(O.tot&&O.tot[nach]!=null)&&!(nach>=NR_POSTEN&&nach<ERS0)){var sS=platzVon(O,nach);if(sS===sD)return;O.nf[sD]=[nach,tag,tot,1];if(sS!=null)neuer(sS,nach)}
+ else neuer(sD,tot)}
+// für stadtleute.js im Weltkern: wer sitzt heute auf Platz nr (null = der ursprüngliche), welcher Platz gehört zur Nummer nr (null = keiner, z. B. tot)
+function inhaber(z,k,nr){var O=z&&z.dwi&&z.dwi.o[String(k)];return O&&O.nf&&O.nf[nr]?O.nf[nr].slice():null}
+function platz(z,k,nr){var O=z&&z.dwi&&z.dwi.o[String(k)];if(!O)return nr>=ERS0?null:nr;if(O.tot&&O.tot[nr]!=null)return null;return platzVon(O,nr)}
+function ersatzPlatz(z,k,nr){var O=z&&z.dwi&&z.dwi.o[String(k)];return O&&O.es&&O.es[nr]!=null?O.es[nr]:null}
+function istTot(z,k,nr){var O=z&&z.dwi&&z.dwi.o[String(k)];return !!(O&&O.tot&&O.tot[nr]!=null)}
 // Stand des Orts k für die Anzeige (Kopie, Abgelaufenes ohne)
 function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},weg:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;var GZ=root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null);r.zwTor=z.gla&&GZ&&GZ.zgTor?GZ.zgTor(z.gla):r.heim;   // N10c2b2a: Meute startet am Zwinger   // N10b2: Park für die Reisezeit
 var D=z.dwi;if(!D)return r;
@@ -68,7 +83,8 @@ function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function
 function ausStand(d){if(!d||d.format!==1||!d.o||typeof d.o!=='object'||!Array.isArray(d.log)||d.log.length>MAXLOG)return null;var ks=Object.keys(d.o);if(ks.length>MAXORT)return null;
  if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0,bt:e.bt|0||undefined}});
  for(var i=0;i<ks.length;i++){var O=d.o[ks[i]];if(!O||typeof O!=='object'||!/^\d+$/.test(ks[i]))return null;
-  if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;if(O.weg!=null&&typeof O.weg!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}};if(O.weg)X.o[ks[i]].weg=O.weg}
+  if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;if(O.weg!=null&&typeof O.weg!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}};if(O.weg)X.o[ks[i]].weg=O.weg;
+  if(O.nf!=null){if(typeof O.nf!=='object'||typeof O.es!=='object'||!O.es||!ganz(O.en,0,ERS_MAX))return null;var ok=Object.keys(O.nf).every(function(k){var e=O.nf[k];return /^\d+$/.test(k)&&Array.isArray(e)&&e.length===4&&NR(e[0])&&BIS(e[1])&&NR(e[2])&&(e[3]===1||e[3]===2)});if(!ok)return null;X.o[ks[i]].nf=O.nf;X.o[ks[i]].es=O.es;X.o[ks[i]].en=O.en}}   // N10b2b2
  return X}
 
 // ── 2) Hauptkern: kleine Welt für handlungen.js aus der Stadtansicht ──
@@ -116,6 +132,7 @@ function befehlAus(W0,W1,auf,k,preis,q){var P0={},w={tot:[],k:k|0,h:auf.handlung
   else if(NRS[b.von]!=null&&NRS[b.zu]!=null){var c=W0.beziehungen.filter(function(x){return x.von===b.von&&x.zu===b.zu&&x.art===b.art})[0];if(c&&c.wert!==b.wert)w.bez.push([NRS[b.von],NRS[b.zu],b.wert|0])}});
  W1.personen.forEach(function(p){var a=P0[p.id];if(a&&a.tot==null&&p.tot!=null&&w.tot.length<12)w.tot.push(p.nr)});if(!w.tot.length)delete w.tot;   // N10c2
  if(W1.entfuehrungen&&W1.entfuehrungen.length>(W0.entfuehrungen||[]).length){w.weg=[];W1.entfuehrungen.slice((W0.entfuehrungen||[]).length).forEach(function(e){if(NRS[e.person]!=null&&w.weg.length<4)w.weg.push([NRS[e.person],e.art|0])});if(!w.weg.length)delete w.weg}   // N10d3a
+ if(w.tot){var A1={};(W1.aemter||[]).forEach(function(a){A1[a.id]=a.inhaber});w.nf=w.tot.map(function(nr){var id=pid(nr),h=A1['a:'+id];return[nr,h&&h!==id&&NRS[h]!=null?NRS[h]:-1]})}   // N10b2b2: wer das Amt des Toten bekam
  W1.eingriffe.slice(W0.eingriffe.length).forEach(function(e){w.ein.push([e.feld,e.wert|0,e.bis|0])});
  W1.geruechte.slice(W0.geruechte.length).forEach(function(g){w.ger.push([String(g.ziel),g.art,(g.kennt||[]).length,g.bis|0])});
  w.per=w.per.slice(0,MAXL);w.gef=w.gef.slice(0,MAXL);w.bez=w.bez.slice(0,MAXL);w.kon=w.kon.slice(0,MAXL);w.pat=w.pat.slice(0,MAXL);return w}
@@ -234,12 +251,13 @@ function angLos(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,Z=AZ(),W=Z.welt(D
 // Zeile im Profil: Ruf, Haltung, Gefälligkeit (Folgen in der Rangordnung)
 function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.weg&&d.weg[1]!==2&&UI.T['dwi.weg.'+d.weg[1]])return tx('dwi.weg.'+d.weg[1],{tag:d.weg[0]});   // N10d3a: entführt
  if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
+ if(p.statt&&UI.T['dwi.statt.nach'])s=tx(p.statt.art===1?'dwi.statt.nach':p.statt.vtot?'dwi.statt.neu':'dwi.statt.auf',{tag:p.statt.tag,vor:p.statt.vor})+' '+s;   // N10b2b2: Nachfolger an Stelle des Toten
  if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});return s}
 // Ortsbilanz und Gerüchte im Kopf der Stadtansicht
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
  (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}
 
 var DW={ctx:ctx,AUS:AUS,TAG:TAG,ARTEN:ARTEN,BILANZ:BILANZ,STUFEN:STUFEN,CTX:CTX,basis:basis,neu:neu,befehl:befehl,fuerOrt:fuerOrt,an:an,stand:stand,ausStand:ausStand,
- welt:welt,zwinger:zwinger,zwNach:zwNach,HATZ_AUS:HATZ_AUS,kampfQuelle:null,gruppen:gruppen,befehlAus:befehlAus,bilanz:bilanz,rufVon:rufVon,halVon:halVon,laden:laden,zeigen:zeigen,zu:zu,personZeile:personZeile,ortZeilen:ortZeilen,folgenText:folgenText,_ui:UI};
+ welt:welt,nachruecken:nachruecken,platzVon:platzVon,inhaber:inhaber,platz:platz,ersatzPlatz:ersatzPlatz,istTot:istTot,ERS0:ERS0,zwinger:zwinger,zwNach:zwNach,HATZ_AUS:HATZ_AUS,kampfQuelle:null,gruppen:gruppen,befehlAus:befehlAus,bilanz:bilanz,rufVon:rufVon,halVon:halVon,laden:laden,zeigen:zeigen,zu:zu,personZeile:personZeile,ortZeilen:ortZeilen,folgenText:folgenText,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=DW;else root.AT3DWI=DW;
 })(typeof self!=='undefined'?self:this);

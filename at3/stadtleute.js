@@ -112,12 +112,19 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
   var DW=d.dwi?DWM():null,RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
-   if(p&&WO&&!WO.AUS&&p.k===O.k){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&DW&&z.dwi)DW.an(z,p.k,p);return p};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
-  if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);an(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){an(e.kopfP)});if(DW&&!DW.AUS)a.ort.dwi=DW.fuerOrt(z,O.k);if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
-  else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){an(a.geb.kopf);a.geb.vorarbeiter.forEach(an)}}
-  else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(an)}
-  else if(d.frage==='person')a.person=an(person(O,d.nr|0,M));
-  else if(d.frage==='ziel'){var ze=null;if(AB&&d.platz!=null)AB.forEach(function(r){if(r.platz===(d.platz|0))ze=r});a.person=ze?an(person(O,ze.nr,M)):null;a.ort={einw:O.einw|0,n:O.n|0,dwi:DW&&!DW.AUS?DW.fuerOrt(z,O.k):null}}   // N10b2b1: Ziel auf der Weltkarte (Karawane: Reisender auf Platz platz; Außenposten: nur Stand von Deal with it)
+   if(p&&WO&&!WO.AUS&&p.k===O.k&&p.nr<O.n){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&DW&&z.dwi)DW.an(z,p.k,p);return p};
+  // N10b2b2: Nachfolger an Stelle des Toten (dealwithit.js nachruecken). wer(nr): Person auch für Neueingestellte (Nummer ab ERS0, Rolle und Gebäude ihres Platzes);
+  // statt(p): Platz p.nr zeigt den heutigen Inhaber mit Rolle, Gebäude und Stand des Platzes, dazu p.statt {tag, art, vor (Name des Vorgängers), vtot}. sa = statt + an.
+  var NF=DW&&!DW.AUS&&z.dwi&&DW.inhaber&&!/[?&]n10b2b2=0/.test(root.location&&root.location.search||'')?DW:null,wer=function(nr){if(nr<O.n)return person(O,nr,M);var s=NF?NF.ersatzPlatz(z,O.k,nr):null,b=s!=null?person(O,s,M):null;if(!b)return null;
+    var q=gen(O,nr,b.rolle,b.stand,ALTER[b.rolle==='chef'?'kopf':b.rolle]);q.rolle=b.rolle;q.geb=b.geb;q.t=b.t;q.k=O.k;var m=M&&hole(M,O.k,nr);if(m)q.kontakt=m.was;return q},
+   statt=function(p){if(!NF||!p||p.k!==O.k)return p;var r=NF.inhaber(z,O.k,p.nr);if(!r)return p;var q=wer(r[0]);if(!q)return p;var v=wer(r[2]),ro=p.rolle,gb=p.geb,tt=p.t,st=p.stand,x;
+    for(x in p)delete p[x];for(x in q)p[x]=q[x];p.rolle=ro;p.geb=gb;p.t=tt;p.stand=st;p.statt={tag:r[1],art:r[3],vor:v?name(v):'?',vtot:NF.istTot(z,O.k,r[2])};return p},
+   sa=function(p){return an(statt(p))};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
+  if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);sa(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){sa(e.kopfP)});if(DW&&!DW.AUS)a.ort.dwi=DW.fuerOrt(z,O.k);if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
+  else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){sa(a.geb.kopf);a.geb.vorarbeiter.forEach(sa)}}
+  else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(sa)}
+  else if(d.frage==='person'){var pn=d.nr|0,ps=NF?NF.platz(z,O.k,pn):pn;a.person=ps==null?an(wer(pn)):ps!==pn?sa(person(O,ps,M)):sa(person(O,pn,M))}   // N10b2b2: Tote mit „Dead since“, Nachgerückte auf ihrem neuen Platz
+  else if(d.frage==='ziel'){var ze=null;if(AB&&d.platz!=null)AB.forEach(function(r){if(r.platz===(d.platz|0))ze=r});a.person=ze?sa(person(O,ze.nr,M)):null;a.ort={einw:O.einw|0,n:O.n|0,dwi:DW&&!DW.AUS?DW.fuerOrt(z,O.k):null}}   // N10b2b1: Ziel auf der Weltkarte (Karawane: Reisender auf Platz platz; Außenposten: nur Stand von Deal with it)
   else if(d.frage==='gaeste'){var GL=RG?RG.gaeste(z,O.k):[],s0=(d.seite|0)*SEITE;a.zahl=GL.length;a.seite=d.seite|0;a.gaeste=[];
    for(var q=s0;q<GL.length&&q<s0+SEITE;q++){var e=GL[q],HO=ortVon(w.seed>>>0,w.gen,w.ans,e.heim,D);if(!HO)continue;var hp=person(HO,RG.person(HO,e.gi,e.los),M);
     hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;a.gaeste.push(hp)}}

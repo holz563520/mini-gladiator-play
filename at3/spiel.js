@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='040d2c16', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='21f073e2', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -138,7 +138,8 @@ var VERKEHR=false;
 function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='folgeKnopf')folgeUmschalten();else if(e.target&&e.target.id==='ueKnopf')ueOeffnen();else if(e.target&&e.target.closest&&window.AT3UEBERFALL){var b=e.target.closest('[data-ue]');if(b)window.AT3UEBERFALL.klick(b)}});if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
  try{VERKEHR=localStorage.getItem('at3.verkehr')==='1'}catch(x){}VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
-function verkehrKarte(v){var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
+function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // N10b2b2: eigener Trupp
+ var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
  KERN.verkehrInfo(v.platz,v.kenn).then(function(a){if(ORT_LETZT!==tip)return;window.AT3SPIEL.verkehr=a;if(!a){ORT_HTML='<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen();return}
   var h=Math.max(0,Math.round((a.an-a.tick)/500)),wann=t(h<1?'verkehr.an0':'verkehr.an',{h:h}),L=[];
   if(a.soldaten){L.push('<b>'+esc(t('verkehr.sold',{n:a.n,truppe:t('sold.truppe.'+a.truppe),art:t('sold.art.'+a.art),heim:a.heimName}))+'</b>');
@@ -168,6 +169,11 @@ var FOLGE=null;
 function folgeKnopf(a,wer){if(!KARTE.folgen||!KARTE.folgenGeht||!a.unterwegs)return'';var an=FOLGE&&FOLGE.platz===a.platz&&FOLGE.kenn===a.kenn;
  if(an){FOLGE.nach=a.nachName;FOLGE.wer=wer}window.AT3SPIEL._folgeKandidat={platz:a.platz,kenn:a.kenn,x:a.x,y:a.y,wer:wer,nach:a.nachName};
  return'<button type="button" id="folgeKnopf" aria-pressed="'+(an?'true':'false')+'">'+esc(t(an?'verkehr.folgenAus':'verkehr.folgen'))+'</button>'}
+// N10b2b2: eigener Trupp im Verkehr angetippt (angriffzug.js karte, Texte laden mit Deal with it)
+function truppKarte(v){var G=window.AT3SPIEL.glad,tk=window.AT3SPIEL.tick!=null?window.AT3SPIEL.tick:(G&&G.heute|0)*12000,tip={trupp:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';
+ window.AT3SPIEL.angetippt='trupp:'+v.platz;window.AT3SPIEL.trupp=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
+ DWI_O.laden().then(function(){var AZ=window.AT3ANGRIFFZUG;if(!AZ)throw new Error('aus');return AZ.laden(holeJson).then(function(){return AZ})}).then(function(AZ){if(ORT_LETZT!==tip)return;var c=AZ.karte(G,v,tk);window.AT3SPIEL.trupp=c;
+  ORT_HTML=c?'<b>'+esc(c.zeilen[0])+'</b><br>'+esc(c.zeilen[1])+'<br><span class="leise">'+esc(c.zeilen[2])+'</span>':'<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen()},function(e){console.warn('Trupp:',e)})}
 function folgeUmschalten(){var k=window.AT3SPIEL._folgeKandidat,b=$('folgeKnopf');if(!k)return;
  if(FOLGE&&FOLGE.platz===k.platz&&FOLGE.kenn===k.kenn){FOLGE=null;KARTE.folgen(null)}else{FOLGE={platz:k.platz,kenn:k.kenn,wer:k.wer,nach:k.nach};KARTE.folgen(k)}
  window.AT3SPIEL.folge=FOLGE;if(b){b.textContent=t(FOLGE?'verkehr.folgenAus':'verkehr.folgen');b.setAttribute('aria-pressed',FOLGE?'true':'false')}if(FOLGE)$('bauInfo').textContent=t('verkehr.folgt')}

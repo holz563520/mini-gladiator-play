@@ -8,11 +8,13 @@
 //    gedeckelt), damit der Kampf auch später und ohne offene Stadtansicht dieselben Gegner hat. Bei der Ankunft fragt das Spiel: ansehen (Kampffenster) oder nur Ergebnis
 //    (Kampfkern, ohne Fenster). Gerechnet wird im Kampfkern (G9, unverändert); die Folgen rechnen handlungen.js und angriff.js aus dem fertigen Ergebnis.
 // Spielerschutz (E15): nur Personen der Stadtansicht sind Ziel, eigene nie; keine Feindschaft gegen den Spieler, niemand schlägt zurück (Prüfer aus handlungen.js).
+// N10b2b2: Trupp im Verkehr sichtbar (verkehr.js frage, Bit 27 im Merkmal), Karawane wird bei der Ankunft dort gestellt, wo sie dann ist (abfangen).
 // Kosten: höchstens 3 Trupps, Prüfung alle 20 Ticks, Abzug höchstens 100 KB je Trupp und nur bis zum Kampf. Notausschalter ?n10b2=0 (Angreifen bleibt „kommt“).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](n10b2|n10b)=0/.test(root.location.search||''));
-var STAND=1, TAG=12000, WX=614400, A_FORT=14, MAXZ=3, MAXT=5, MAXSNAP=100000, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60;   // Vorschläge (Regel 11): Straße 1,3 × Luftlinie, zu Fuß 20 (reisen.js), mindestens 1.200 Ticks (eine Spielstunde … zwei)
+var AUS2=AUS||!!(root.location&&/[?&]n10b2b2=0/.test(root.location.search||''));   // N10b2b2: Trupp nicht im Verkehr, kein Abfangen
+var STAND=1, TAG=12000, WX=614400, A_FORT=14, MAXZ=3, MAXT=5, MAXSNAP=100000, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60, FANG=6, TRUPPE=5, EIGEN=1<<27;   // Vorschläge (Regel 11): Straße 1,3 × Luftlinie, zu Fuß 20 (reisen.js), mindestens 1.200 Ticks (eine Spielstunde … zwei)
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
@@ -54,8 +56,9 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a
   if(!z.bau||(z.bau.gold|0)<w.preis){melde(a,{tick:z.tick,ok:0,grund:'gold',q:w.q});return}
   z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;
   ids.forEach(function(id){var c=P.finde(z.per,id);P.los(z.per,c);c.auf=A_FORT;P.geh(z,c,a.sx,a.sy)});           // zum Parkausgang, dann fort
-  A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x:w.x,y:w.y,ids:ids,ab:z.tick,an:z.tick+R.ticks,t:R.ticks,tage:R.tage,preis:w.preis,seed:w.seed>>>0,snap:w.snap,zu:0,heim:0,erg:null});
-  melde(a,{tick:z.tick,ok:1,q:w.q,an:z.tick+R.ticks});return}
+  var X=w.x,Y=w.y,T=R.ticks,F=!AUS2&&w.ziel.art==='karawane'?abfangen(z,w.ziel.id,a.sx,a.sy,w.x,w.y):null;if(F){X=F.x;Y=F.y;T=F.t}   // N10b2b2: Karawane dort stellen, wo sie bei der Ankunft ist (Preis bleibt wie in der Vorschau)
+  A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x0:a.sx|0,y0:a.sy|0,x:X,y:Y,ids:ids,ab:z.tick,an:z.tick+T,t:T,tage:R.tage,preis:w.preis,seed:w.seed>>>0,snap:w.snap,zu:0,heim:0,erg:null,fang:F?1:0});
+  melde(a,{tick:z.tick,ok:1,q:w.q,an:z.tick+T});return}
  if(art==='angriffErgebnis'){var t=null;A.zug.forEach(function(x){if(x.q===w.q&&x.zu===1)t=x});if(!t)return;
   var k={};t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
   var erg={auftrag:t.q,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
@@ -70,6 +73,32 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a
   var D=DWM();if(D){if(w.dwi){var dw=JSON.parse(JSON.stringify(w.dwi));dw.k=t.k;dw.preis=0;D.befehl(z,'dwi',dw,null)}}   // Tote bucht der dwi-Befehl (N10c2: tot = Personennummern, Tote bleiben tot)
   t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,tote:tote,gtot:w.gtot|0};
   melde(a,{tick:z.tick,ok:1,q:t.q,ende:1});return}}
+// ── N10b2b2: Karawane abfangen. id = 'k'+Platz+'.'+Kennung (angriffziel.js); Ziel ist die Lage der Reise zum Tick der Ankunft (reisen.js lage, nach der Ankunft
+// am Zielort stehend), einige Runden nachgerechnet, weil die Reisezeit von der Lage abhängt. Ohne Reise (schon fort, neu geladen) bleibt die angetippte Stelle.
+function RSM(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
+function abfangen(z,id,sx,sy,x,y){var m=/^k(\d+)\.(\d+)$/.exec(String(id)),RS=RSM(),g=z.rei;if(!m||!RS||!g||!RS.netz())return null;var i=+m[1],kn=+m[2];
+ if(i>=g.hoch||g.kenn[i]!==kn)return null;var px=x,py=y,T=ticks(weit([sx,sy],[px,py]));
+ for(var r=0;r<FANG;r++){var L=RS.lage(z,i,z.tick+T);if(!L)return null;var T2=ticks(weit([sx,sy],[L.x,L.y]));px=L.x;py=L.y;if(T2===T)break;T=T2}
+ return{x:px|0,y:py|0,t:ticks(weit([sx,sy],[px,py]))}}
+// ── N10b2b2: Trupp im Verkehr (verkehr.js frage hängt ihn an): gerade Linie Park → Ziel mit der Reisezeit des Trupps, am Ziel stehend bis zum Kampf, dann heim.
+// Liefert [x, y, vx, vy (tausendstel Feld je Tick), Rest bis zum Ziel] in ganzen Zahlen; null, wenn der Trupp (noch) nicht unterwegs ist.
+function dxW(a,b){var d=b-a;return d>WX/2?d-WX:d<-WX/2?d+WX:d}
+function lage(t,tk,sx,sy){var x0=t.x0!=null?t.x0:sx,y0=t.y0!=null?t.y0:sy;if(x0==null)return null;var ddx=dxW(x0,t.x),ddy=t.y-y0,a,b,ax,ay,bx,by;
+ if(t.zu===1)return[t.x,t.y,0,0,0];
+ if(t.zu===0){a=t.ab;b=t.an;ax=x0;ay=y0;bx=ddx;by=ddy}else{a=t.heim-t.t;b=t.heim;ax=t.x;ay=t.y;bx=-ddx;by=-ddy}
+ var T=Math.max(1,b-a),e=Math.max(0,Math.min(T,tk-a)),x=ax+Math.trunc(bx*e/T);x=((x%WX)+WX)%WX;
+ return[x,ay+Math.trunc(by*e/T),Math.trunc(bx*1000/T),Math.trunc(by*1000/T),T-e]}
+// Einträge im Format von verkehr.js (Platz, Kennung, x, y, vx, vy, Rest, Merkmal, Ankunft): Platz −1−Nummer des Trupps, Merkmal Soldaten (Bit 2) mit Stärke, Rückweg (Bit 6),
+// Truppenart TRUPPE (Bits 24–26, Figurenblatt), Bit 27 = eigener Trupp. Kein Banner (kein Reich).
+function verkehr(z,x0,w,y0,y1,tk){var a=z.gla,A=a&&a.ang,R=[];if(AUS2||!A||!A.zug.length)return R;
+ A.zug.forEach(function(t,j){var L=lage(t,tk,a.sx,a.sy);if(!L)return;var dx=L[0]-x0;if(dx<0)dx+=WX;if(dx>w||L[1]<y0||L[1]>y1)return;
+  var m=4|(Math.min(127,t.ids.length)<<8)|(t.zu===2?64:0)|(TRUPPE<<24)|EIGEN;R.push(-1-j,kenn(t.q),L[0],L[1],L[2],L[3],L[4],m,t.zu===2?t.heim:t.an)});return R}
+function kenn(q){var h=0x811c9dc5;q=String(q);for(var i=0;i<q.length;i++){h^=q.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>1)|0}
+// Antippen im Verkehr (Hauptkern): Trupp aus der Gladiatorenmeldung, Zeilen für die Infoleiste
+function karte(G,v,tick){var Z=G&&G.ang&&G.ang.zug||[],j=-1-(v.platz|0),t=Z[j];if(!t||kenn(t.q)!==v.kenn||!UI.T)return null;
+ var h=Math.max(0,Math.round(((t.zu===2?t.heim:t.an)-tick)/500)),wann=tx(h<1?'ang.v.an0':'ang.v.an',{h:h}),L=[tx('ang.v.titel',{n:t.ids.length})];
+ L.push(t.zu===0?tx(t.ziel.art==='karawane'?'ang.v.fang':t.ziel.name===t.ort?'ang.v.hin1':'ang.v.hin',{ort:t.ort,name:t.ziel.name})+' '+wann:t.zu===1?tx('ang.v.da',{ort:t.ort}):tx('ang.v.heim')+' '+wann);
+ L.push(tx('ang.v.witz'));return{q:t.q,zu:t.zu,n:t.ids.length,ort:t.ort,ziel:t.ziel.name,fang:t.fang|0,zeilen:L}}
 // alle 20 Ticks: Ankunft (Kampf fällig), Heimkehr (wieder an die Arbeit)
 function schritt(z){var a=z.gla,A=a&&a.ang;if(AUS||!A||!A.zug.length||z.tick%20)return;
  A.zug.slice().forEach(function(t){
@@ -78,7 +107,7 @@ function schritt(z){var a=z.gla,A=a&&a.ang;if(AUS||!A||!A.zug.length||z.tick%20)
    A.letzt={q:t.q,ort:t.ort,ziel:t.ziel.name,sieger:t.erg?t.erg.sieger:-1,tote:t.erg?t.erg.tote:[],gtot:t.erg?t.erg.gtot:0,heim:t.ids.length,tag:tagVon(z.tick)};a.zaehler++}})}
 // Kurzbild für die Gladiatorenmeldung (ohne Abzug)
 function kurz(z){var A=z.gla&&z.gla.ang;if(!A)return null;
- return{zug:A.zug.map(function(t){return{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,ids:t.ids.slice(),an:t.an,heim:t.heim,zu:t.zu,tage:t.tage,erg:t.erg}}),letzt:A.letzt}}
+ return{zug:A.zug.map(function(t){return{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,ids:t.ids.slice(),an:t.an,heim:t.heim,zu:t.zu,tage:t.tage,erg:t.erg,fang:t.fang|0,x0:t.x0,y0:t.y0,x:t.x,y:t.y,ab:t.ab,t:t.t}}),letzt:A.letzt}}
 // volle Daten für den Kampf (nur auf Nachfrage, nur ein fälliger Trupp): Abzug, Seed, Kämpfer mit 1.0-Daten und Herkunft
 function daten(z,q){var a=z.gla,A=a&&a.ang;if(!A)return null;var t=null;A.zug.forEach(function(x){if(x.q===q&&x.zu===1)t=x});if(!t)return null;
  return JSON.parse(JSON.stringify({zug:{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,seed:t.seed,snap:t.snap,tage:t.tage,ids:t.ids},
@@ -142,7 +171,7 @@ function melden(G,o){var Z=G&&G.ang&&G.ang.zug||[],t=null;Z.forEach(function(x){
 function zeilen(G,k){var R=[],A=G&&G.ang,tick=(G&&G.heute|0)*TAG;if(!A||!UI.T)return R;A.zug.forEach(function(t){if(t.k!==k)return;
  R.push(t.zu===0?tx('ang.z.hin',{n:t.ids.length,tage:Math.max(0,Math.ceil((t.an-tick)/TAG))}):t.zu===1?tx('ang.z.da',{n:t.ids.length}):tx('ang.z.heim',{n:t.ids.length}))});return R}
 
-var AZ={AUS:AUS,STAND:STAND,A_FORT:A_FORT,MAXT:MAXT,MAXSNAP:MAXSNAP,TAG:TAG,ARTEN:ARTEN,reise:reise,ticks:ticks,tage:tage,weit:weit,neu:neu,befehl:befehl,schritt:schritt,kurz:kurz,daten:daten,
- abdruck:abdruck,stand:stand,ausStand:ausStand,weg:weg,laden:laden,tx:tx,kader:kader,welt:welt,abzug:abzug,befehlFuer:befehlFuer,trupp:trupp,ergebnisBefehl:ergebnisBefehl,kampf:kampf,melden:melden,zeilen:zeilen,_ui:UI};
+var AZ={AUS:AUS,AUS2:AUS2,STAND:STAND,A_FORT:A_FORT,MAXT:MAXT,MAXSNAP:MAXSNAP,TAG:TAG,ARTEN:ARTEN,reise:reise,ticks:ticks,tage:tage,weit:weit,neu:neu,befehl:befehl,schritt:schritt,kurz:kurz,daten:daten,
+ abdruck:abdruck,stand:stand,ausStand:ausStand,weg:weg,abfangen:abfangen,lage:lage,verkehr:verkehr,karte:karte,kenn:kenn,EIGEN:EIGEN,laden:laden,tx:tx,kader:kader,welt:welt,abzug:abzug,befehlFuer:befehlFuer,trupp:trupp,ergebnisBefehl:ergebnisBefehl,kampf:kampf,melden:melden,zeilen:zeilen,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=AZ;else root.AT3ANGRIFFZUG=AZ;
 })(typeof self!=='undefined'?self:this);

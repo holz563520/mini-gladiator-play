@@ -9,6 +9,7 @@
 // Liste: Int32Array [n, je Reise JE Zahlen: Platz, Kennung, x, y (Feld), vx, vy (tausendstel Feld je Tick), Rest (Ticks bis zum nächsten Ort), Merkmal, Ankunft].
 // Merkmal: Bits 0–1 Art (0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane), Bit 2 Soldaten, Bits 3–5 Grund bzw. Truppenauftrag, Bit 6 Rückreise, Bits 8–14 Stärke (Soldaten),
 // Bits 16–22 Banner (N13d2a): Reichsfarbe der Heimat + 1 (Farbnummer Palette A, herrschaften.js), nur bei Karawanen und Truppen, 0 = kein Banner; Bit 23 Vasall.
+// Bit 27 (N10b2b2): eigener Trupp aus angriffzug.js (Platz −1−Nummer, keine Auskunft über info, das Spiel zeigt ihn selbst).
 // Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
 // Wiederverwendet: lage, Routen und Stempel aus reisen.js, Zustand der Gründe (reisegruende.zustand) und Einheiten (soldaten.einheit), Namen aus orte.js/ortsnamen.js.
 (function(root){
@@ -59,7 +60,9 @@ var TR_NAME=['legion','levy','company','temple-guard','warband','gang'], TRB=new
 function truppeBits(z,k){var so=SO();if(!so||!so.truppeVon||k<0||!z.wg)return 0;if(TRB_WG!==z.wg){TRB.clear();TRB_WG=z.wg}var b=TRB.get(k);if(b!==undefined)return b;
  var n=0;try{n=TR_NAME.indexOf(so.truppeVon(z,k))+1}catch(x){n=0}b=n>0?n<<24:0;if(TRB.size>20000)TRB.clear();TRB.set(k,b);return b}
 // ── Frage: Reisen unterwegs im Rechteck x0 … x0+w (über die Naht), y0 … y1, zum Tick t ──
-function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz())return{n:0,buf:new Int32Array(1),zellen:0,arbeit:0};
+// N10b2b2: eigene Trupps (angriffzug.js verkehr, Platz negativ, Merkmal Bit 27) ans Ende der Liste; auch ohne Reisen
+function eigene(z,x0,w,y0,t,out,y1){var AZ=root.AT3ANGRIFFZUG;if(!AZ||!AZ.verkehr||!z.gla)return 0;var E=AZ.verkehr(z,x0,w,y0,y1,t);for(var j=0;j<E.length;j++)out.push(E[j]);return E.length/JE}
+function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[0];if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;o0[0]=eigene(z,x0,w,y0,t,o0,y1);return{n:o0[0],buf:Int32Array.from(o0),zellen:0,arbeit:0}}
  var v=g.vk||bauen(z);if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;
  var cx0=(x0/ZELLE)|0,cxn=Math.floor((x0+w)/ZELLE)-cx0+1,cy0=(y0/ZELLE)|0,cy1=(Math.max(y0,y1)/ZELLE)|0;if(cxn>ZX)cxn=ZX;
  var nz=cxn*(cy1-cy0+1);if(nz>MAX_ZELLEN)return{n:0,buf:new Int32Array(1),zuGross:true,zellen:nz,arbeit:0};
@@ -71,6 +74,7 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz())return{n:
     var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
     var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
     out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
+ n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
  out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
 
 // ── Auskunft beim Antippen: wer, woher, wohin, warum, wann ──

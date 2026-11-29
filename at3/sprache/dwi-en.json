@@ -34,6 +34,9 @@
   "dwi.person": "Reputation {ruf} · Attitude to you {hal}.",
   "dwi.schuldet": "Owes you a favour for {tage} more days.",
   "dwi.ort": "Town ledger: Prosperity {w} · Mood {s} · Trade {h}",
-  "dwi.geruecht": "Rumour: {art}. {n} believe it, {tage} more days."
+  "dwi.geruecht": "Rumour: {art}. {n} believe it, {tage} more days.",
+  "dwi.statt.nach": "Took over on day {tag}, after {vor} died. Moved into the chair while it was still warm.",
+  "dwi.statt.neu": "Hired on day {tag} to replace {vor}. Asked no questions about the stain.",
+  "dwi.statt.auf": "Hired on day {tag}, when {vor} moved up a chair."
  }
 }

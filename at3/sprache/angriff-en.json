@@ -23,6 +23,15 @@
   "ang.fehler": "The raid could not be fought: {e}",
   "ang.z.hin": "{n} of your gladiators are on their way here. About {tage} days left.",
   "ang.z.da": "{n} of your gladiators are here, waiting for your word.",
-  "ang.z.heim": "{n} of your gladiators are walking home from here."
+  "ang.z.heim": "{n} of your gladiators are walking home from here.",
+  "ang.v.titel": "Your raiders: {n} gladiators",
+  "ang.v.hin": "Marching on {name} in {ort}.",
+  "ang.v.hin1": "Marching on {name}.",
+  "ang.v.fang": "Cutting off the {name} on the road.",
+  "ang.v.da": "Waiting at {ort} for your word.",
+  "ang.v.heim": "Walking home to the ludus.",
+  "ang.v.an": "About {h} hours left.",
+  "ang.v.an0": "Almost there.",
+  "ang.v.witz": "They sing on the way. Badly, and about you."
  }
 }
