@@ -1,0 +1,20 @@
+{
+ "hinweis": "AT3 N10b2b1 (angriffziel.js): Karawane und Außenposten als Ziel auf der Weltkarte. Alle Zahlen und Texte sind Vorschläge (Regel 11, frei:false). Karawane: der Reisende selbst (echte Person seines Heimatorts) plus Wachen; Händler bekommen eine Wache mehr. Außenposten: Vorarbeiter und höchstens arbeiter Arbeiter stellen sich, dazu Wachen (Gehöfte keine, Werkposten wachen + 1 je jeArbeiter Arbeiter, höchstens wachenMax). Leute der Posten sind feste Personen aus Seed und Posten (Nummern ab 4.000.000, damit sie nie mit Stadtleuten zusammenfallen).",
+ "frei": false,
+ "karawane": {"wachen": 2, "handel": 1},
+ "posten": {"arbeiter": 3, "wachen": 1, "jeArbeiter": 5, "wachenMax": 3, "hof": 0, "alter": [19, 52]},
+ "namen": ["Brannoc", "Ulla", "Tib", "Morra", "Gorvin", "Edda", "Pell", "Sallo", "Durk", "Hennet", "Ravvo", "Ilse", "Cobb", "Marro", "Ysolt", "Fenk"],
+ "texte": {
+  "z.knopf": "Deal with it",
+  "z.posten.knopf": "Deal with an outpost",
+  "z.karawane": "Caravan of {heim}",
+  "z.posten.wer": "Which outpost? Everyone out here works hard. Somebody has to stop them.",
+  "z.posten.zeile": "{n} people, {w} guards",
+  "z.vorarbeiter": "Foreman {name}",
+  "z.arbeiter": "{name} the labourer",
+  "z.laedt": "Asking around …",
+  "z.fort": "Gone. The road ate them.",
+  "z.zu": "Close",
+  "z.fehler": "Deal with it is not available here: {e}"
+ }
+}

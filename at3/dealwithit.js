@@ -97,6 +97,8 @@ if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe
  W.gruppen=gruppen(ORT,v.unterName).map(function(g){g.ort=oid;g.mitglieder=g.mitglieder.filter(function(m){return P[m]});if(!P[g.leiter])g.leiter=g.mitglieder[0]||g.leiter;return g});
  var HS=(v.H||UI.H||{}).hunde;if(!HATZ_AUS&&HS&&HS.spiel)W.zwinger=zwinger(D.zw,HS.spiel,W.seed);   // N10c2: Zwinger aus dem Spielstand, sonst fest aus dem Seed
  ORT.geb.forEach(function(g,i){if(g.kopfP)W.gebaeude.push({id:'b'+i,name:v.gebName?v.gebName(i):g.id,leiter:pid(g.kopfP.nr),ort:oid})});
+
+ if(v.dazu)v.dazu(W,D,oid);   // N10b2b1: Karawane oder Außenposten als Ziel (angriffziel.js)
  return W}
 // N10c2: Zwinger als Liste für hundehatz.js; ohne Spielstand die Startmeute aus handlungen.json (Seed je Hund aus Welt-Seed und Platz)
 function zwinger(zw,S,seed){if(zw)return zw.map(function(e){return{id:e[0],name:e[1],seed:e[2],stufe:e[3],hatz:e[4],biss:e[5]}});
@@ -152,7 +154,8 @@ function knopf(a,v,text,klein,aus){var e=ZU.v.esc;return '<button class="knopf r
 function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=root.AT3HANDLUNG.ziel(W,z),h='<h3>'+e(tx('dwi.titel',{name:r.name||v.ortName}))+'</h3>';
  h+='<p class="leise">'+e(tx('dwi.gold',{n:W.spieler.gold}))+'</p>';var stat={ziel:z.art+':'+z.id,stufe:ZU.stufe,gold:W.spieler.gold};
  var HD=root.AT3HANDLUNG;
- if(ZU.stufe==='menue'){var M=HD.menue(H,K,W,ctx(),z);stat.menue=M.map(function(m){return m.id+':'+m.stand});
+ if(ZU.stufe==='menue'){var M=HD.menue(H,K,W,ctx(),z);if(v.nur)M=M.filter(function(m){return v.nur.indexOf(m.id)>=0});   // N10b2b1: Ziele der Weltkarte zeigen nur angemeldete Handlungen
+ stat.menue=M.map(function(m){return m.id+':'+m.stand});
   if(!M.length)h+='<p class="leise">'+e(tx('dwi.nichts'))+'</p>';
   M.forEach(function(m){h+=knopf('h',m.id,m.en,m.stand==='bereit'?m.kurz:m.stand==='kommt'?tx('dwi.kommt'):m.grundEn,m.stand!=='bereit')})}
  else if(ZU.stufe==='art'){var A=HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(tx('dwi.welches'))+'</p>';

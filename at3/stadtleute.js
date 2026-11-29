@@ -117,6 +117,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){an(a.geb.kopf);a.geb.vorarbeiter.forEach(an)}}
   else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(an)}
   else if(d.frage==='person')a.person=an(person(O,d.nr|0,M));
+  else if(d.frage==='ziel'){var ze=null;if(AB&&d.platz!=null)AB.forEach(function(r){if(r.platz===(d.platz|0))ze=r});a.person=ze?an(person(O,ze.nr,M)):null;a.ort={einw:O.einw|0,n:O.n|0,dwi:DW&&!DW.AUS?DW.fuerOrt(z,O.k):null}}   // N10b2b1: Ziel auf der Weltkarte (Karawane: Reisender auf Platz platz; Außenposten: nur Stand von Deal with it)
   else if(d.frage==='gaeste'){var GL=RG?RG.gaeste(z,O.k):[],s0=(d.seite|0)*SEITE;a.zahl=GL.length;a.seite=d.seite|0;a.gaeste=[];
    for(var q=s0;q<GL.length&&q<s0+SEITE;q++){var e=GL[q],HO=ortVon(w.seed>>>0,w.gen,w.ans,e.heim,D);if(!HO)continue;var hp=person(HO,RG.person(HO,e.gi,e.los),M);
     hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;a.gaeste.push(hp)}}

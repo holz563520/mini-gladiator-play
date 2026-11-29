@@ -30,7 +30,7 @@ function tage(t){return Math.max(1,Math.ceil(t/TAG))}
 function reise(h,p){var t=ticks(weit(h,p));return{ticks:t,tage:tage(t)}}
 
 // ── 1) Weltkern ──
-var ZIELE=['person','gruppe','gebaeude'];
+var ZIELE=['person','gruppe','gebaeude','karawane','aussenposten'];   // N10b2b1: Karawane und Außenposten von der Weltkarte (angriffziel.js)
 var ARTEN={
  angriff:function(w){return !AUS&&!!w&&ganz(w.k,0,1048575)&&txt(w.q,40)&&!!w.q&&!!w.ziel&&ZIELE.indexOf(w.ziel.art)>=0&&txt(w.ziel.id,60)&&txt(w.ziel.name||'',80)&&txt(w.ort,80)&&
   ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&Array.isArray(w.ids)&&w.ids.length>=1&&w.ids.length<=MAXT&&w.ids.every(function(i){return ganz(i,1,2147483647)})&&
