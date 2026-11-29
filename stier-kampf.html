@@ -49,6 +49,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
   <label>Anzahl<select id="zahlB"></select></label>
   <label>Stufe<select id="stufeB"></select></label>
   <label>Waffe<select id="waffeB"></select></label>
+  <label>Schild<select id="schildB"></select></label>
   <label>Rüstung<select id="ruestB"></select></label>
  </div></div>
 </div>
@@ -60,7 +61,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" id="einzel" type="button">Bild vor</button>
  <label class="frei"><input type="checkbox" id="loop"> immer wieder</label>
 <label class="frei" data-tabs="attacken" hidden><input type="checkbox" id="wehrt"> Übungsfigur wehrt sich</label>
- <label data-tabs="attacken" hidden title="Wie die Übungsfigur auf den Ansturm reagiert (ST3b1). „wie im Kampf“ = der Kampfkern entscheidet nach Reflexen, Gewandtheit, Rüstung und Willenskraft">Reaktion<select id="reakt"><option value="auto" selected>wie im Kampf</option><option value="stand">stehen bleiben</option><option value="step">Seitschritt</option><option value="dive">Hechtsprung</option><option value="fear">Angst (zufällig)</option><option value="fear-back">Angst: zurückweichen</option><option value="fear-run">Angst: weglaufen</option><option value="fear-wall">Angst: an die Wand</option></select></label>
+ <label data-tabs="attacken" hidden title="Wie die Übungsfigur auf den Ansturm reagiert (ST3b1, ST3b2; Schild und Speer brauchen die passende Ausrüstung bei Seite B). „wie im Kampf“ = der Kampfkern entscheidet nach Reflexen, Gewandtheit, Rüstung und Willenskraft">Reaktion<select id="reakt"><option value="auto" selected>wie im Kampf</option><option value="stand">stehen bleiben</option><option value="step">Seitschritt</option><option value="dive">Hechtsprung</option><option value="shield">Schild stemmen</option><option value="spear">Speer einstemmen</option><option value="hieb">Seitschritt mit Hieb</option><option value="hiebDive">Hechtsprung mit Stich</option><option value="fear">Angst (zufällig)</option><option value="fear-back">Angst: zurückweichen</option><option value="fear-run">Angst: weglaufen</option><option value="fear-wall">Angst: an die Wand</option></select></label>
  <button class="btn" id="puppeNeu" type="button" data-tabs="attacken" hidden>Übungsfigur neu aufstellen</button>
  <label class="frei" title="Zeigt die Stirn des Rinds (gelber Punkt) und seine Bahn"><input type="checkbox" id="zeigen"> Stirn und Bahn zeigen</label>
 </div>
@@ -79,6 +80,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <label class="frei" title="Aus = das Rind bremst immer rechtzeitig und wirft sich herum, statt in die Wand zu laufen (auch über die Adresse ?stierWand=0)"><input type="checkbox" id="wand" checked> Lauf in die Wand</label>
  <label class="frei" title="Aus = das Rind setzt am Liegenden nicht nach (auch über die Adresse ?stierNach=0)"><input type="checkbox" id="nach" checked> Nachsetzen</label>
  <label class="frei" title="Aus = die Gladiatoren erwarten den Stier nicht, weichen ohne eigene Bewegung aus wie in ST3a (Notausschalter, auch über die Adresse ?stierWehr=0)"><input type="checkbox" id="wehr" checked> Gegenwehr (Bewegungen)</label>
+ <label class="frei" title="Aus = niemand stemmt Schild oder Speer gegen den Stier (Notausschalter, auch ?stierStemm=0)"><input type="checkbox" id="stemm" checked> Schild und Speer stemmen</label>
+ <label class="frei" title="Aus = kein Hieb im Vorbeilaufen nach dem Ausweichen (Notausschalter, auch ?stierHieb=0)"><input type="checkbox" id="hieb" checked> Hieb im Vorbeilaufen</label>
  <label class="frei" title="Aus = niemand bekommt Angst (auch über die Adresse ?stierAngst=0)"><input type="checkbox" id="angst" checked> Angst</label>
 </div>
 <h2>Treffer genau an der Stelle</h2>
@@ -95,7 +98,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='fbea801b',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='8d2d5eac',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','stier','stier-koepfe','stier-kampf','stier-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
