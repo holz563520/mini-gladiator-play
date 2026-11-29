@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='2aaacaf5', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='78db8c78', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -702,6 +702,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(a.fx!=null){var q=P(a.fx+Math.round((cam.x-a.fx)/WX)*WX+.5,a.fy+.5);kreuz(q[0],q[1])}}
 
  // N11a2: Auswahl des Geländewerkzeugs. wzGel = {x,y,w,h: Ecken-Rechteck, hs: Stufe je Ecke (Zeilen, null = Kamerahöhe), ok: true/false/null}.
+ // N11b3b: auch Geisterstück der Brücke (1 Feld = 2 × 2 Ecken auf Deckhöhe), pf = Pfeilerlänge je Ecke in Stufen (Linie nach unten).
  // Umriss auf der echten Höhe jeder Ecke, Punkt an jeder Ecke; eine einzelne Ecke als Raute. Kein Bodenbild, nur ein paar Linien.
  var wzGel=null;
  function gelMalen(CX,CY,Z,W,H){var a=wzGel,xu=a.x+Math.round((cam.x-a.x)/WX)*WX,w=a.w,h=a.h,hs=a.hs,s0=cam.z,
@@ -709,6 +710,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   var farbe=a.ok?'#b4cc6c':a.ok===false?'#e05a34':'#f0c868';g.lineWidth=Math.max(2,3/Z);g.strokeStyle=farbe;g.lineJoin='round';
   if(w>1||h>1){g.beginPath();q=P(0,0);g.moveTo(q[0],q[1]);for(i=1;i<w;i++){q=P(i,0);g.lineTo(q[0],q[1])}for(j=1;j<h;j++){q=P(w-1,j);g.lineTo(q[0],q[1])}
    for(i=w-2;i>=0;i--){q=P(i,h-1);g.lineTo(q[0],q[1])}for(j=h-2;j>0;j--){q=P(0,j);g.lineTo(q[0],q[1])}if(w>1&&h>1)g.closePath();g.stroke()}
+  if(a.pf){g.beginPath();for(j=0;j<h;j++)for(i=0;i<w;i++){var pl=a.pf[j*w+i];if(!(pl>0))continue;q=P(i,j);g.moveTo(q[0],q[1]);g.lineTo(q[0],q[1]+pl*8/Z)}g.stroke()}   // N11b3b: Pfeiler des Geisterstücks bis zum Boden
   var r=Math.max(2,Math.min(5,4/Z));g.fillStyle=farbe;for(j=0;j<h;j++)for(i=0;i<w;i++){q=P(i,j);g.fillRect(Math.round(q[0]-r/2),Math.round(q[1]-r/2),Math.ceil(r),Math.ceil(r))}
   if(w===1&&h===1){q=P(0,0);var d=Math.max(6,12/Z);g.beginPath();g.moveTo(q[0],q[1]-d/2);g.lineTo(q[0]+d,q[1]);g.lineTo(q[0],q[1]+d/2);g.lineTo(q[0]-d,q[1]);g.closePath();g.stroke()}
   g.lineJoin='miter'}

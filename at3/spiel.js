@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2aaacaf5', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='78db8c78', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -117,7 +117,7 @@ function platzWaehlen(){platzP=window.AT3SPIELSTAND.start({t:t,imAntippen:functi
 function kernStarten(){$('uhrInfo').textContent=t('uhr.wartet');uhrLage='wartet';platzP.then(kernLos)}
 function kernLos(w){WSEED=w.seed>>>0;
  var s=document.createElement('script'),s2=document.createElement('script'),da=0;s.src='kernstart.js?v='+V;s2.src='weltkarte.js?v='+V;s.onerror=function(){kernAusfall('kernstart.js')};s2.onerror=function(){kernAusfall('weltkarte.js')};
- s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,
+ s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,
   beiBereit:function(){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
    SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START}},speicherAnzeige);if(w.platz&&!w.daten)SPIELSTAND.speichern();
    karteStarten(w);
@@ -293,7 +293,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiBesFehlt:function(){besucherPflegen()},
   beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
-  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
+  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
  bauAnschliessen();warenAnschliessen();
@@ -358,6 +358,7 @@ var BAUWZ={lager:{gr:'haus',bild:'📦',form:'rechteck',preis:1},werkstatt:{gr:'
  trampelpfad:{gr:'weg',bild:'👣',form:'rechteck',preis:1},kiesweg:{gr:'weg',bild:'∴',form:'rechteck',preis:1},pflaster:{gr:'weg',bild:'▦',form:'rechteck',preis:1},
  steinstrasse:{gr:'weg',bild:'▣',form:'rechteck',preis:1},                                    // G6a: vier Wegarten wie 2.0 (Thomas 16.11.2026)
  warteweg:{gr:'weg',bild:'⋯',form:'rechteck',preis:1},      // AR1c1: Queue Path (nur zu Fuß, Schlange vor dem Eingang)
+ bruecke:{gr:'weg',bild:'🌉',form:'tipp',preis:1},      // N11b3b: Brücke / Hochweg (bruwz.js), bis Phase B 1 G je Stück (N11b2)
  arena:{gr:'attraktion',bild:'🏟',form:'tipp',preis:0},amphi:{gr:'attraktion',bild:'🏛',form:'tipp',preis:0},eingang:{gr:'attraktion',bild:'🎟',form:'tipp',preis:0},ausgang:{gr:'attraktion',bild:'🚶',form:'tipp',preis:0},      // AR1c1: Attraktionen (Regel 20), kostenlos
  terrain:{gr:'land',bild:'⛰',form:'gelaende',preis:1},      // N11a2: Geländewerkzeug (terrainwz.js), 1 G je Ecke und Stufe (Vorschlag aus N11a1)
  tuer:{gr:'werkzeug',bild:'🚪',form:'tipp',preis:1},pfadFuss:{gr:'werkzeug',bild:'🚶',form:'tipp',preis:0},pfadKarren:{gr:'werkzeug',bild:'🐂',form:'tipp',preis:0},abriss:{gr:'werkzeug',bild:'💥',form:'rechteck',preis:0}};   // G6b: Wegprobe (pfadFuss, pfadKarren)
@@ -365,6 +366,8 @@ var BAUWZ={lager:{gr:'haus',bild:'📦',form:'rechteck',preis:1},werkstatt:{gr:'
 // (bauWaende, bauDach, bauHuelle) und in der Karte (Form „linie“), haben aber keinen Knopf.
 if(/[?&]n11a2=0/.test(location.search)||/[?&]n11a=0/.test(location.search))delete BAUWZ.terrain;   // N11a2: Notausschalter ?n11a2=0 (ohne Geländemodus ?n11a=0 auch kein Werkzeug)
 var TERR=null, terrLaedt=null;   // N11a2: laufendes Geländewerkzeug (terrainwz.js)
+if(/[?&]n11b3b=0/.test(location.search)||/[?&]n11b2=0/.test(location.search))delete BAUWZ.bruecke;   // N11b3b: Notausschalter ?n11b3b=0 (ohne Brücken im Weltkern ?n11b2=0 auch kein Werkzeug)
+var BRW=null, bruLaedt=null;   // N11b3b: laufendes Brückenwerkzeug (bruwz.js)
 var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:0}, ART_NR={lager:1,werkstatt:2,unterkunft:3,kueche:4,jagdhuette:5}, WEG_NR={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, ATT_WZ={arena:1,amphi:1,eingang:1,ausgang:1}, ANL_WZ={arena:/[?&]arenaRechteck=0/.test(location.search)?['sandgrube',17,17]:['sandviertel',25,17],amphi:['amphitheater',47,47]},      // N12j1: Sandgrube als Rechteck 25 × 17 mit Budenviertel; Notausschalter ?arenaRechteck=0 (alter eckiger Platz)
     MAXA=1024, MAXL=256;
 // ── G7 Waren und Arbeiter: Knopf „Goods“ (Bestände, Aufträge, stehende Baustellen mit Grund), Arbeiter antippen (Aufgabe, Last, Fähigkeiten, Rollen von Hand).
@@ -705,8 +708,12 @@ function bauAnschliessen(){var k=$('bauKnopf');k.disabled=false;k.textContent=t(
  addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('bauLeiste').hidden){if(BAUW)bauWahl(null);else bauOffen(false)}});   // wie 2.0
  KARTE.werkzeug({gel:function(e){if(TERR&&BAUW==='terrain')TERR.gel(e)},aktiv:function(){return !!BAUW&&!fpAn},form:function(){return BAUW?BAUWZ[BAUW].form:'rechteck'},zieht:bauZieht,fertig:bauFertig,weg:function(){KARTE.rahmen(null);bauHilfe()}})}
 function bauOffen(an){$('bauLeiste').hidden=!an;$('bauKnopf').setAttribute('aria-pressed',an?'true':'false');if(!an)bauWahl(null);else{bauWahl(null);bauGoldZeigen();try{$('bauLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}
-function bauWahl(a){if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
-function bauHilfe(){var AA=GLAD&&GLAD.arena&&GLAD.arena.anlage,tm=AA&&AA.m&&(BAUW==='eingang'||BAUW==='ausgang')?'.tor':'';$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW+tm:'bau.wahl');/* N12cb: Häuschen an der Straße */if(BAUW==='terrain'&&!TERR)terrainAn()}
+function bauWahl(a){if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
+function bauHilfe(){var AA=GLAD&&GLAD.arena&&GLAD.arena.anlage,tm=AA&&AA.m&&(BAUW==='eingang'||BAUW==='ausgang')?'.tor':'';$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW+tm:'bau.wahl');/* N12cb: Häuschen an der Straße */if(BAUW==='terrain'&&!TERR)terrainAn();if(BAUW==='bruecke'&&!BRW)bruAn()}
+// N11b3b: Brückenwerkzeug erst beim ersten Wählen laden; Knöpfe (Holz/Stein, Richtung, hoch/eben/runter, ✓, ↶) unter der Bauleiste
+function bruAn(){if(bruLaedt)return;bruLaedt=skript('bruwz.js','AT3BRUWZ').then(function(){bruLaedt=null;if(BAUW!=='bruecke'||BRW)return;
+  BRW=window.AT3BRUWZ.neu({kern:KERN,karte:KARTE,t:t,info:function(s){$('bauInfo').textContent=s}});BRW.leiste($('gelWz'));window.AT3SPIEL.bruecke=BRW},
+ function(e){bruLaedt=null;$('bauInfo').textContent=t('bru.aus')+' ('+e.message+')'})}
 // N11a2: Geländewerkzeug erst beim ersten Wählen laden; Knöpfe (− n × n +, ▲, ▼, Smooth) unter der Bauleiste
 function terrainAn(){if(terrLaedt)return;terrLaedt=skript('terrainwz.js','AT3TERRAIN').then(function(){terrLaedt=null;if(BAUW!=='terrain'||TERR)return;
   TERR=window.AT3TERRAIN.neu({kern:KERN,karte:KARTE,t:t,info:function(s){$('bauInfo').textContent=s},gold:function(){return bauStand.gold}});TERR.leiste($('gelWz'));window.AT3SPIEL.terrain=TERR},

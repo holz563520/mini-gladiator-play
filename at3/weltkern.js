@@ -96,7 +96,8 @@ function owOk(a){if(OW_AUS||!a||!(a.art in OW_ARTEN))return true;return ow().ber
 function owDran(a){if(OW&&OW.braucht(a))OW.anhaengen(a);return a}
 function owWach(){verteilen();if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}
 function owSenden(){if(!OW||(z.tick-owLetzt<20&&z.tick>=owLetzt))return;owLetzt=z.tick;self.postMessage({art:'ortsweg',st:OW.stand()})}
-function bauSenden(){var b=z.bau;if(b!==bauVon){bauVon=b;if(bauGesendet){self.postMessage({art:'bau',leer:true,zaehler:0,gold:0,baustellen:0,meld:[]});bauGesendet=false}}
+function bauSenden(){var b=z.bau;if(z.bru&&z.bru.meld.length)self.postMessage({art:'bruMeld',meld:z.bru.meld.splice(0)});      // N11b3b: Ergebnisse der Brückenbefehle ans Werkzeug
+if(b!==bauVon){bauVon=b;if(bauGesendet){self.postMessage({art:'bau',leer:true,zaehler:0,gold:0,baustellen:0,meld:[]});bauGesendet=false}}
  if(!b){bauLetzt=-1;return}var bn=z.bru&&z.bru.neu.size&&self.AT3BRU;if(!b.meld.length&&b.zaehler===bauLetzt&&!b.neu.size&&!bn)return;bauLetzt=b.zaehler;      // N11b3a: auch geänderte Brücken
  var L=self.AT3BAU.geaendert(b),st=[],tr=[];for(var i=0;i<L.length;i++){var a=self.AT3BAU.stueck(b,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}bauGesendet=true;
  var m={art:'bau',zaehler:b.zaehler,gold:b.gold,baustellen:b.auf.length,meld:b.meld.splice(0),stuecke:st};if(bn){m.bru=self.AT3BRU.bild(z);m.bru.forEach(function(e){if(e[1])tr.push(e[1].buffer)})}self.postMessage(m,tr)}
@@ -201,7 +202,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='stand'){var t1=performance.now(),st=K.stand(z);self.postMessage({art:'stand',id:d.id,stand:st,tick:z.tick,abdruck:K.abdruck(z),ms:performance.now()-t1})}   // G3: an einer Tickgrenze (Nachrichten kommen nur zwischen Ticks an)
  else if(d.art==='bauPruefen'){bauLaden();var pr=self.AT3BAU.ARTEN.bauWeg(d.wert)?self.AT3BAU.pruefenWeg(z,d.wert):self.AT3BAU.ARTEN.bauWaende(d.wert)?self.AT3BAU.pruefenWaende(z,d.wert):self.AT3BAU.ARTEN.bauBoden(d.wert)||self.AT3BAU.ARTEN.bauEntfernen(d.wert)?(d.wert.art?self.AT3BAU.pruefen(z,d.wert):{ok:true}):{ok:false,grund:'invalid'};self.postMessage({art:'bauPruefen',id:d.id,erg:pr})}   // G5b: Vorschau beim Ziehen (nichts ändert sich)
  else if(d.art==='gelPruefen'){gelLaden();self.postMessage({art:'gelPruefen',id:d.id,erg:self.AT3GELM.pruefen(z,d.wert)})}   // N11a1: Vorschau (nichts ändert sich)
- else if(d.art==='bruPruefen'){bauLaden();self.postMessage({art:'bruPruefen',id:d.id,erg:self.AT3BRU.pruefen(z,d.wert),anfang:d.anfang?self.AT3BRU.anfang(z,d.anfang.x,d.anfang.y):null})}   // N11b2: Geisterstück (nichts ändert sich), für N11b3
+ else if(d.art==='bruPruefen'){bauLaden();self.postMessage({art:'bruPruefen',id:d.id,erg:d.wert?self.AT3BRU.pruefen(z,d.wert):null,anfang:d.anfang?self.AT3BRU.anfang(z,d.anfang.x,d.anfang.y):null,stueck:d.anfang?self.AT3BRU.info(z,d.anfang.x,d.anfang.y):null})}      // N11b3b: auch nur Anfang und angetipptes Stück   // N11b2: Geisterstück (nichts ändert sich), für N11b3
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)

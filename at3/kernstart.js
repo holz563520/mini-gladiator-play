@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='2aaacaf5', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='78db8c78', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -31,6 +31,7 @@ function starten(opt){opt=opt||{};
   glaDaten:function(wo){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'glaDaten',id:id,wo:wo})})},      // G9c1
   wildAn:function(an){if(welt)welt.postMessage({art:'wildAn',an:!!an})},      // T1b: Wildtiere im Sichtbereich an die Karte (nur bei Änderung)
   tierProfil:function(id){return new Promise(function(ok){if(!welt)return ok(null);var q=++frage;wartend[q]=function(d){ok(d.profil)};welt.postMessage({art:'tierProfil',id:q,tier:id})})},      // T1b: Tierprofil
+  bruPruefen:function(w,an){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'bruPruefen',id:id,wert:w||null,anfang:an||null})})},   // N11b3b: Geisterstück und Anfang (bruecke.js pruefen/anfang/info)
   gelPruefen:function(w){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.erg)};welt.postMessage({art:'gelPruefen',id:id,wert:w})})},   // N11a1: Geländevorschau
   leute:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage,m={};for(var x in d)m[x]=d[x];m.art='leute';m.id=id;wartend[id]=ok;welt.postMessage(m)})},      // N9b: Leute eines Orts (stadtleute.js im Weltkern; Fragen ort, geb, seite, person)
   reiseOrt:function(k){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'reiseOrt',id:id,k:k|0})})},      // N13b: Reisende eines Orts
@@ -69,12 +70,13 @@ function starten(opt){opt=opt||{};
    else if(d.art==='reisen'){Z.reisen=d.st}   // N13a: Zähler der Reisen (höchstens 1× je Sekunde)
    else if(d.art==='ortsweg'){Z.ow=d.st}   // N7a4a2: Messwerte der Sperrkarten (höchstens 1× je Sekunde)
    else if(d.art==='weg'){if(opt.beiWeg)try{opt.beiWeg(d)}catch(x){}}   // G6b: Ergebnisse der Wegsuche (Feldliste, Orte, Rechenzeit)
+   else if(d.art==='bruMeld'){if(opt.beiBru)try{opt.beiBru(d)}catch(x){}}   // N11b3b: Ergebnisse der Brückenbefehle
    else if(d.art==='gel'){if(opt.beiGel)try{opt.beiGel(d)}catch(x){}}   // N11a1: geänderte Geländestücke und Ergebnisse (nur bei Änderung)
    else if(d.art==='bau'){Z.bauZaehler=d.zaehler;Z.gold=d.gold;Z.baustellen=d.baustellen;if(opt.beiBau)try{opt.beiBau(d)}catch(x){}}   // G5a: nur bei Änderung, mit den Ergebnissen der Bau-Befehle (meld)
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='glaDaten'||d.art==='reiseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='reiseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}
