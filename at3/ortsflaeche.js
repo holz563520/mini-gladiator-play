@@ -46,6 +46,7 @@ function randE(x0,y0,i,j,R,W,S){if(S==null)S=R;var dx=i<R?R-i:i>=R+W?i-R-W+1:0,d
 // (Farbe, Körnung, Bodenmuster wie draußen, kein Kartei-Wiesenbild). Ortsboden bleibt nur nahe den Häusern: Grenze 2–5 Felder, weich aus dem Weltfeld
 // (Rauschen auf 6-Felder-Raster, Weltkoordinaten, also gleich über Nachbarorte) plus 0–1 je Feld (unregelmäßiges Auslaufen). Einmal je Ort, W² Byte.
 // Notausschalter ?n7a5e=0.
+var N11B5=!(typeof self!=='undefined'&&self.location&&/[?&]n11b5=0/.test(self.location.search||''));   // N11b5a: Flussbrücken der Städte (Notausschalter)
 var N7A5E=!(typeof self!=='undefined'&&self.location&&/[?&]n7a5e=0/.test(self.location.search||''));
 // N7c2 (Thomas 28.11.2026): Orte wachsen mit der Spielzeit; Suchradius mit der größeren von Grund- und Zeitgröße, gleicher Ort mit neuem Plan ersetzt den alten. ?n7c2=0 / ?n7c=0 aus.
 var N7C2=!(typeof self!=='undefined'&&self.location&&/[?&]n7c2?=0/.test(self.location.search||'')), GZ=null;
@@ -87,6 +88,8 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
    Z:new Uint8Array(W*W),bauten:[],fach:new Map(),aus:new Set(),ms:m.ms,ersatz:m.ersatz,t:++zeit,P:P,E:null,wartet:false,posten:m.ort!=null,ort:m.ort,art:m.art,R:m.R||(m.ort!=null?RAMPE_P:RAMPE),RS:m.RS||(m.ort!=null?RAMPE_P:RAMPE),FS:!!m.FS},i,j;   // N7a7: Hangbreite aus dem Gelände (Ortskern), Saum nach der Grundbreite RS, FS = Felsstufe   // N7a2c: posten, Hang R   // N7a2b1: Plan für die echten Böden
   o.AN=m.an&&m.an.liste&&m.an.liste.length?m.an:null;   // N7a5b1: Anschluss der Weltstraßen im Hangring (ortsanschluss.js)
   o.ww=!!P.weltwasser;o.sk=P.senke||null;for(i=0;i<W*W;i++){var ch=P.zellen.charAt(i),c=CODES.indexOf(ch);o.Z[i]=o.ww&&WELT_C[ch]?255:c<0?0:c}   // N7a5a2: Weltwasser, Weltufer, Brücke, Steg → hier malt die Welt
+  o.bru=null;if(N11B5&&P.flussbr&&P.flussbr.st&&P.flussbr.st.length){var FS=P.flussbr.st;o.bru=[];for(var t=0;t+4<FS.length;t+=5){if(FS[t+2]&512)o.Z[FS[t+1]*W+FS[t]]=255;   // N11b5a: unter der Flussbrücke malt die Welt den Fluss
+    var X=o.x0+FS[t];X=((X%WX)+WX)%WX;o.bru.push(X,o.y0+FS[t+1],FS[t+2],o.s0+FS[t+3],o.s0+FS[t+4])}}   // Stücke in Weltfeldern und Weltstufen (bruebild.js)
   P.bauten.forEach(function(b){if(!(b.w>0&&b.h>0))return;var e={i:b.i,j:b.j,w:b.w,h:b.h,m:b.rolle==='mauer'},fi=b.i+b.w-1,fj=b.j+b.h-1,key=(fi>>3)*4096+(fj>>3);   // Fach nach dem vordersten Feld (8 × 8)
    o.bauten.push(e);var f=o.fach.get(key);if(!f)o.fach.set(key,f=[]);f.push(e)});
   o.WB=weltBoden(o);   // N7a5e1: Weltboden auf freier Wiese
@@ -304,7 +307,10 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
  // Startplatz aus einer Fläche schieben: an den nächsten Rand (+ rand), x über die Naht
  function hinaus(t){var ax=Math.abs(t.dx),ay=Math.abs(t.dy);if(t.halb-ax<=t.halb-ay)return{x:um(t.x+(t.dx<0?-1:1)*(t.halb+1)),y:t.y+t.dy};
   return{x:um(t.x+t.dx),y:Math.max(0,Math.min(BB.WY-1,t.y+(t.dy<0?-1:1)*(t.halb+1)))}}
- return{RAMPE:RAMPE,HALTEN:HALTEN,orte:orte,postenListe:postenListe,imPosten:imPosten,orteUm:orteUm,postenFehlen:function(A,seed,OR,x,y){return orteUm(A,seed,OR,x,y,true)},PL:PL,
+ // N11b5a: Brückenstücke der Städte in einem Kartenstück (cx, cy) im Format von bruecke.js bild() (je Stück Feld y·64+x, fl, h0, h1), ohne Stücke, wo der Spieler baut (o.aus)
+ function bruStuecke(cx,cy){var L=null,cw=((cx%BB.SX+BB.SX)%BB.SX),k=cw*8192+cy;orte.forEach(function(o){var a=o.bru;if(!a||o.aus.has(k))return;for(var t=0;t+4<a.length;t+=5){if((a[t]>>6)!==cw||(a[t+1]>>6)!==cy)continue;(L||(L=[])).push((a[t+1]&63)*64+(a[t]&63),a[t+2],a[t+3],a[t+4])}});return L?new Int16Array(L):null}
+ function bruAlle(){var n=0;orte.forEach(function(o){if(o.bru)n+=o.bru.length/5});return n}
+ return{RAMPE:RAMPE,HALTEN:HALTEN,orte:orte,bruStuecke:bruStuecke,bruAlle:bruAlle,postenListe:postenListe,imPosten:imPosten,orteUm:orteUm,postenFehlen:function(A,seed,OR,x,y){return orteUm(A,seed,OR,x,y,true)},PL:PL,
   ortBei:function(X,Y){var b=null;orte.forEach(function(o){if(b!=null||o.posten)return;var i=lok(o,X),j=Y-o.y0;if(i>=0&&i<o.W&&j>=0&&j<o.W)b=o.k});return b},   // N7b2: Ort (Nummer), dessen Planquadrat das Feld enthält (nur Orte, keine Posten)
   fpFarben:function(f){return farben(f)},   // N7b3: Boden-, Dach-, Wand- und Mauerfarben für die Kulisse in First Person (fpausschnitt.js)
   postenAn:function(an){POSTEN=!!an},zeitGroesse:function(f){GZ=f||null},   // N7c2

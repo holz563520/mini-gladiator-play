@@ -1028,6 +1028,7 @@ function plan0(opt){
  if(MM&&P.weltwasser)mauerNass(P,MM);   // N7a5a3b1: Mauer über einzelnen Wasserflecken der Welt (Meer-Tümpel am Ufer) bleibt dort offen
  if(g>=MAUER_AB&&opt.wehr!==false)mauerwerk(P,opt);   // N6b2d begehbare Mauer (opt.wehr:false = Platzhalter wie vorher)
  if(MS&&P.weltwasser)stadtFlussEnde(P,MS);   // N7a5a3a: Fluss wird Weltwasser, Gebautes auf Wasser gezählt
+ if(MS&&P.weltwasser&&opt.flussbr!==false)flussBruecken(P,MS);   // N11b5a: Flussbrücken der Stadt hoch und breit (opt.flussbr:false = wie vorher)
  if(!elend&&opt.ehrensaeulen!==false)ehrensaeulen(P);
  if(!elend&&opt.marktstaende!==false)marktStaende(P,opt);   // N7f1 Marktstände nach Warengruppen, groß nach Handelsmenge (opt.marktstaende:false = Einheitsstand wie vorher)
  if(!elend){flurPlan(P,opt);dauerDinge(P,opt);pferchZaun(P,opt)}
@@ -1411,6 +1412,69 @@ function stadtFlussEnde(P,M){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1
  for(j=0;j<W;j++)for(i=0;i<W;i++){k=j*W+i;if(Z[k]!=='w')continue;if(nass(i,j)){Z[k]='n';st.wasser++}else Z[k]=(i>0&&Z[k-1]==='s')||(i<W-1&&Z[k+1]==='s')?'s':'g'}
  st.fehler=0;P.bauten.forEach(function(b){for(var y=Math.max(0,b.j);y<Math.min(W,b.j+b.h);y++)for(var x=Math.max(0,b.i);x<Math.min(W,b.i+b.w);x++)if(nass(x,y))st.fehler++});
  P.zellen=Z.join('')}
+// N11b5a (Thomas 22.11.2026, „Flussbrücken in Städten hoch und breit, damit Schiffe durchfahren können“): nach stadtFlussEnde, in Bildfeldern. Jede Gassenbrücke über
+// den echten Fluss (Gasse, Platz oder Feldweg auf Flusswasser der Maske) wird mindestens FBR_BREIT Felder breit (eine Spur daneben, wenn dort nur Fluss liegt und beide Enden
+// an begehbarem Land ohne Bau ankommen) und steigt vom Ufer je Feld eine Höhenstufe der Welt bis FBR_HOCH über das tiefere Ufer (Bogen in der Mitte).
+// Ergebnis P.flussbr: {n, breiter, br:[{ax,x0,y0,x1,y1,L,B,hoch,rinne}], st:[i,j,fl,h0,h1, …]} mit Brückenstücken im Format von bruecke.js/bruebild.js
+// (fl = dir | 1<<2 Stein | Geländer<<4 | 256 Anfang; h0/h1 Deckhöhe am Ein-/Ausgang in Weltstufen über dem Ortspunkt, Ufer der Böschung P.senke abgezogen).
+// rinne = Zahl der Felder mit mindestens FBR_SCHIFF Stufen Luft (Fahrrinne für Schiffe, kommen später). Die Zellen bleiben Gasse (Wegsuche wie vorher), die Karte
+// malt dort den Fluss der Welt und darüber die Brücke (ortsflaeche.js, bildkern.js). Kosten: einmal je Stadt, ein Durchlauf über W² Felder.
+var FBR_BREIT=2,FBR_HOCH=4,FBR_SCHIFF=3,FBR_LANG=16;   // Vorschläge (Regel 11): 2 Spuren, 4 Weltstufen (1 Geschoss) über dem Ufer, Schiffe ab 3 Stufen Luft
+function flussBruecken(P,M){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1)-(W>>1),k,i,j,WEG={s:1,o:1,h:1},LAND={s:1,o:1,h:1,g:1},NB=[[1,0],[-1,0],[0,1],[0,-1]],
+  fl=function(i,j){var u=i+o,v=j+o;return u>=0&&v>=0&&u<N&&v<N&&(M.m[v*N+u]&3)===2},bau=new Uint8Array(WW),seen=new Uint8Array(WW),R={n:0,breiter:0,br:[],st:[]},
+  sk=function(i,j){return P.senke&&i>=0&&j>=0&&i<W&&j<W?Math.max(0,P.senke.charCodeAt(j*W+i)-48):0},at=function(i,j){return i>=0&&j>=0&&i<W&&j<W?Z[j*W+i]:''};
+ P.bauten.forEach(function(b){for(var y=Math.max(0,b.j);y<Math.min(W,b.j+b.h);y++)for(var x=Math.max(0,b.i);x<Math.min(W,b.i+b.w);x++)bau[y*W+x]=1});
+ var istB=function(k){return WEG[Z[k]]&&fl(k%W,(k/W)|0)};
+ var HP=new Int16Array(WW*2),hatH=new Uint8Array(WW);
+ for(k=0;k<WW;k++){if(seen[k]||!istB(k))continue;var C=[k],x0=W,x1=-1,y0=W,y1=-1;seen[k]=1;
+  for(var h=0;h<C.length;h++){var q=C[h];i=q%W;j=(q/W)|0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;
+   for(var d=0;d<4;d++){var ni=i+NB[d][0],nj=j+NB[d][1];if(ni<0||nj<0||ni>=W||nj>=W)continue;var n=nj*W+ni;if(!seen[n]&&istB(n)){seen[n]=1;C.push(n)}}}
+  var lI=false,rI=false,lJ=false,rJ=false;for(j=y0;j<=y1;j++){if(LAND[at(x0-1,j)]&&!fl(x0-1,j))lI=true;if(LAND[at(x1+1,j)]&&!fl(x1+1,j))rI=true}
+  for(i=x0;i<=x1;i++){if(LAND[at(i,y0-1)]&&!fl(i,y0-1))lJ=true;if(LAND[at(i,y1+1)]&&!fl(i,y1+1))rJ=true}
+  var ax=lI&&rI&&(!(lJ&&rJ)||x1-x0>=y1-y0)?0:lJ&&rJ?1:-1;if(ax<0)continue;
+  var L=ax?y1-y0+1:x1-x0+1,B=ax?x1-x0+1:y1-y0+1;
+  // Je Spur (Reihe längs der Achse) die Läufe über dem Fluss: nur echte Querungen (beide Enden Land ohne Fluss, beide Seiten des Laufs in der Mitte Fluss,
+  // höchstens FBR_LANG Felder), sonst bleibt es flache Gasse wie vorher (z. B. Ufergasse, die auf Flusswasser der Maske liegt). Höhen je Lauf: vom Ufer je Feld
+  // eine Weltstufe bis FBR_HOCH über das tiefere Ufer (Böschung P.senke abgezogen).
+  var IN=new Uint8Array(WW),inB=function(i,j){return i>=0&&j>=0&&i<W&&j<W&&IN[j*W+i]===1},pc=function(u,t){return ax?[u,t]:[t,u]};
+  for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)if(istB(y*W+x))IN[y*W+x]=1;
+  var hmax=-1e9,rinne=0,stk=[],nL=0,Lm=0,LAEUFE=[];
+  for(var u=ax?x0:y0;u<=(ax?x1:y1);u++){var t=ax?y0:x0,tE=ax?y1:x1;
+   while(t<=tE){var c0=pc(u,t);if(!inB(c0[0],c0[1])){t++;continue}var a=t;while(t+1<=tE&&inB.apply(null,pc(u,t+1)))t++;var b=t,Lu=b-a+1;t++;
+    var schon=false,tz,cz;for(tz=a;tz<=b;tz++){cz=pc(u,tz);if(hatH[cz[1]*W+cz[0]])schon=true}if(schon)continue;
+    var eA=pc(u,a-1),eB=pc(u,b+1);if(Lu<2||Lu>FBR_LANG||!LAND[at(eA[0],eA[1])]||fl(eA[0],eA[1])||!LAND[at(eB[0],eB[1])]||fl(eB[0],eB[1]))continue;
+    var mt=(a+b)>>1,seite=function(dv){var v=u;while(true){v+=dv;var q=pc(v,mt);if(!inB(q[0],q[1]))return at(q[0],q[1])==='n'&&fl(q[0],q[1])}};
+    if(!seite(1)&&!seite(-1))continue;
+    // Auffahrt auf dem Land: die Spur läuft als Gasse ohne Bau weiter, höchstens FBR_HOCH−1 Felder je Ufer (beide Seiten gleich viele), damit die Brücke hoch genug wird
+    var rp=0;while(rp<FBR_HOCH-1){var ok2=true;[a-2-rp,b+2+rp].forEach(function(tt){var q=pc(u,tt),c=at(q[0],q[1]);if(!WEG[c]||fl(q[0],q[1])||bau[q[1]*W+q[0]]||IN[q[1]*W+q[0]])ok2=false});if(!ok2)break;rp++}
+    // die Ufer-Enden selbst gehören zur Auffahrt, wenn es eine gibt
+    if(rp>0){if(!WEG[at(eA[0],eA[1])]||!WEG[at(eB[0],eB[1])]||bau[eA[1]*W+eA[0]]||bau[eB[1]*W+eB[0]])rp=0;else rp++}
+    a-=rp;b+=rp;Lu=b-a+1;eA=pc(u,a-1);eB=pc(u,b+1);
+    for(tz=a;tz<=b;tz++){cz=pc(u,tz);if(hatH[cz[1]*W+cz[0]]||IN[cz[1]*W+cz[0]]===2)schon=true}if(schon)continue;
+    var hA=-sk(eA[0],eA[1]),hB=-sk(eB[0],eB[1]),lo=Math.min(hA,hB),top=lo+FBR_HOCH,hb=function(bb){return Math.min(hA+bb,hB+(Lu-bb),top)};
+    nL++;if(Lu>Lm)Lm=Lu;var rl=0,H=[];
+    for(var t2=0;t2<Lu;t2++){var h0=hb(t2),h1=hb(t2+1),m=Math.min(h0,h1);H.push(h0,h1);if(m-lo>hmax)hmax=m-lo;if(m-lo>=FBR_SCHIFF)rl++}
+    if(rl>rinne)rinne=rl;LAEUFE.push({u:u,a:a,b:b,H:H})}}
+  if(!nL)continue;
+  // Laufen setzen (Zellen über Land, die Gasse werden, bleiben begehbar wie vorher)
+  var setze=function(l){for(var t2=0;t2<=l.b-l.a;t2++){var cc=pc(l.u,l.a+t2),q2=cc[1]*W+cc[0];HP[q2*2]=l.H[t2*2];HP[q2*2+1]=l.H[t2*2+1];hatH[q2]=1;stk.push(q2,(t2===0?256:0)|(fl(cc[0],cc[1])?512:0));if(IN[q2]!==1)IN[q2]=2}};
+  LAEUFE.forEach(setze);
+  // breit: hat ein Lauf keinen gleichen Nachbarlauf, kommt eine zweite Spur daneben (gleiche Höhen), wo dort nur Fluss, Gasse oder Wiese ohne Bau liegt
+  // und beide Enden auf Land ohne Bau ankommen; zuerst die Seite aus dem Seed
+  var gleichL=function(l,du){return LAEUFE.some(function(m){return m.u===l.u+du&&m.a===l.a&&m.b===l.b})};
+  LAEUFE.slice().forEach(function(l){if(FBR_BREIT<2||gleichL(l,1)||gleichL(l,-1))return;var erst=((l.u+l.a+P.seed)&1)?1:-1;
+   for(var sd=0;sd<2;sd++){var du=sd?-erst:erst,v=l.u+du,ok=true;
+    for(var tt=l.a-1;tt<=l.b+1&&ok;tt++){var q=pc(v,tt);if(q[0]<0||q[1]<0||q[0]>=W||q[1]>=W){ok=false;break}var c=at(q[0],q[1]),k2=q[1]*W+q[0];
+     if(bau[k2]||hatH[k2])ok=false;else if(tt<l.a||tt>l.b){if(!LAND[c]||fl(q[0],q[1]))ok=false}else if(!(LAND[c]||c==='n'))ok=false}
+    if(!ok)continue;for(tt=l.a;tt<=l.b;tt++){q=pc(v,tt);k2=q[1]*W+q[0];if(Z[k2]==='n'||Z[k2]==='g')Z[k2]='s'}
+    var n2={u:v,a:l.a,b:l.b,H:l.H};LAEUFE.push(n2);setze(n2);R.breiter++;nL++;break}});
+  // Geländer an jeder Seite, an der keine Brücke gleicher Höhe anschließt (parallele Spuren gleicher Höhe bilden ein breites Deck)
+  for(var s2=0;s2<stk.length;s2+=2){var q3=stk[s2],pi=q3%W,pj=(q3/W)|0,gel=0,gleich=function(ni,nj){if(ni<0||nj<0||ni>=W||nj>=W)return false;var n=nj*W+ni;return hatH[n]&&HP[n*2]===HP[q3*2]&&HP[n*2+1]===HP[q3*2+1]};
+   if(ax){if(!gleich(pi-1,pj))gel|=4;if(!gleich(pi+1,pj))gel|=1}else{if(!gleich(pi,pj-1))gel|=8;if(!gleich(pi,pj+1))gel|=2}
+   R.st.push(pi,pj,(ax?1:0)|4|(gel<<4)|stk[s2+1],HP[q3*2],HP[q3*2+1])}
+  L=Lm;
+  R.br.push({ax:ax?'j':'i',x0:x0,y0:y0,x1:x1,y1:y1,L:L,B:B,spuren:nL,hoch:hmax,rinne:rinne});R.n++}
+ P.zellen=Z.join('');if(R.n)P.flussbr=R;return R}
 var WW_RAMPE={'1,0':'steg-rampe-o','-1,0':'steg-rampe-w','0,1':'steg-rampe-s','0,-1':'steg-rampe-n'};
 // Nach dem Spiegeln, in Bildfeldern: Wasser der Maske wird n (Wege darauf werden Furt, Brücke oder enden am Ufer), Strand unter Wiese wird v, dann die Stege.
 // Ergebnis P.weltwasser (Zähler; fehler = Gebautes auf Wasser, soll 0 sein). Kosten: einmal je Ort, wenige Durchläufe über W² Felder.
@@ -3289,7 +3353,7 @@ function zaehle(P){var n={haeuser:0,mauer:0,besondere:0,dinge:P.dinge.length};P.
 function kennungen(P){var bk=BK(),s={},B=BIOME[P.biom];B.boden.concat([B.weg,B.platz||B.weg,P.feld||'bk-feld','boden-wasser','boden-erde','boden-gras','boden-fels','bk-marmor-boden','boden-sand','steg-deck-i','steg-deck-j'].concat(B.pflaster&&P.pflaster!==false&&(P.g|0)>=MAUER_AB?PFL_IDS:[]).concat(B.felder&&P.flur?FELD_IDS:[],P.dauer?DAUER_IDS:[],P.wehr?WEHR_IDS:[],P.forum?FORUM_IDS().concat(FORUM_GANZ_IDS(P.forum)):[],P.hoehe?['fels-kante-i','fels-kante-j','fels-treppe-s','fels-treppe-n','fels-treppe-o','fels-treppe-w']:[],FLUSS_VAR,Object.keys(RAMPE).map(function(k){return RAMPE[k]}))).forEach(function(i){s[i]=1});
  bk.KLASSEN.forEach(function(k){s['bk-'+k.kurz+'-boden']=1});B.baeume.forEach(function(i){s[i]=1});for(var h in HAIN)s[HAIN[h]]=1;P.dinge.forEach(function(d){s[d.id]=1});if(P.grube)GRUBE_IDS.forEach(function(i){s[i]=1});return Object.keys(s)}
 
-var SB={MARKT_HANDEL:MARKT_HANDEL,MARKT_GRUPPEN:MARKT_GRUPPEN,MARKT_GROSS:MARKT_GROSS,marktStaende:marktStaende,marktLage:marktLage,POSTEN_ART:POSTEN_ART,BUENDEL_MAX:BUENDEL_MAX,HAFEN_MAX:HAFEN_MAX,buendeln:buendeln,GRUBE_IDS:GRUBE_IDS,grubeId:grubeId,SCHLAMM:SCHLAMM,schlammWahl:schlammWahl,BUDE_VAR:BUDE_VAR,budeGanz:budeGanz,budeBild:budeBild,budeVariante:budeVariante,FISCHER_LAGER:FISCHER_LAGER,UFER_LAGER:UFER_LAGER,WASCH_LAGER:WASCH_LAGER,SALZ_LAGER:SALZ_LAGER,SALZ_BECKEN:SALZ_BECKEN,JAGD_LAGER:JAGD_LAGER,postenGanz:postenGanz,postenBildAn:postenBildAn,MINE_LAGER:MINE_LAGER,BRUCH_LAGER:BRUCH_LAGER,BRUCH_PLATZ:BRUCH_PLATZ,HOLZ_LAGER:HOLZ_LAGER,KOEHLER_LAGER:KOEHLER_LAGER,KOEHLER_PLATZ:KOEHLER_PLATZ,POSTEN_SELTEN:POSTEN_SELTEN,presseGanz:presseGanz,hofPresse:hofPresse,PRESSE:PRESSE,PRESSE_ID:PRESSE_ID,pferchZaun:pferchZaun,flurKante:flurKante,hofGanz:hofGanz,hofTuerOff:hofTuerOff,HOF_BILD_VAR:HOF_BILD_VAR,PFERCH_FUSS:PFERCH_FUSS,dauerDinge:dauerDinge,dauerDing:dauerDing,DAUER_BILD:DAUER_BILD,DAUER_IDS:DAUER_IDS,DAUER_DINGE:DAUER_DINGE,DAUER_STUMPF:DAUER_STUMPF,postenPlan:postenPlan,postenBegeh:postenBegeh,postenSeite:postenSeite,POSTEN_ANLAGE:POSTEN_ANLAGE,POSTEN_HOF:POSTEN_HOF,POSTEN_W:POSTEN_W,POSTEN_GROSS:POSTEN_GROSS,POSTEN_SEITEN:POSTEN_SEITEN,malbild:malbild,saumObj:saumObj,SAUM_RANG:SAUM_RANG,FELD_IDS:FELD_IDS,FELD_BILD:FELD_BILD,feldBild:feldBild,feldAchse:feldAchse,SAUM_SCHMAL:SAUM_SCHMAL,setzeLandw:setzeLandw,landwDaten:landwDaten,flurArt:flurArt,flurTempo:flurTempo,FLUR_RASTER:FLUR_RASTER,FLUR_WEIT:FLUR_WEIT,FLUR_HOFRAND:FLUR_HOFRAND,HOF_HAUS:HOF_HAUS,KOENIGSPALAST:KOENIGSPALAST,koenigspalastFest:koenigspalastFest,koenigspalastGanz:koenigspalastGanz,SENAT:SENAT,senatFest:senatFest,senatGanz:senatGanz,STATTHALTER:STATTHALTER,statthalterFest:statthalterFest,statthalterGanz:statthalterGanz,THEATER:THEATER,theaterFest:theaterFest,theaterGanz:theaterGanz,festLage:festLage,FORUM:FORUM,FORUM_GANZ:FORUM_GANZ,forumGanzEls:forumGanzEls,forumGanzBild:forumGanzBild,FORUM_GANZ_IDS:FORUM_GANZ_IDS,forumFest:forumFest,forumArt:forumArt,forumTeile:forumTeile,forumId:forumId,FORUM_IDS:FORUM_IDS,TEMPEL:TEMPEL,ehrensaeulen:ehrensaeulen,EHREN_ART:EHREN_ART,REL_BIOM:REL_BIOM,tempelGanz:tempelGanz,tempelUmwidmen:tempelUmwidmen,ganzBild:ganzBild,relKurz:relKurz,PFL_IDS:PFL_IDS,pflasterKarte:pflasterKarte,pflasterWahl:pflasterWahl,TOR_B:TOR_B,TOR_GERADE:TOR_GERADE,MAUER_BILD:MAUER_BILD,toreGeradeOk:torGeradeOk,wehrLese:wehrLese,WEHR_IDS:WEHR_IDS,WEHR_H:WEHR_H,TURM_H:TURM_H,TURM_AB:TURM_AB,mauerwerk:mauerwerk,wehrNachbarn:wehrNachbarn,wehrDrehen:wehrDrehen,HSTUFE:HSTUFE,GIPFEL1:GIPFEL1,GIPFEL2:GIPFEL2,huegelPlan:huegelPlan,innenMaske:innenMaske,TOTE:TOTE,HOF_JE:HOF_JE,GRAB_JE:GRAB_JE,GRAB_MAX:GRAB_MAX,elemente:elemente,kachelBauer:kachelBauer,HOCH:HOCH,hoch:hoch,skalieren:skalieren,ARTEN:ARTEN,BIOME:BIOME,STILE:STILE,plan:plan,blockMass:blockMass,setzeDaten:setzeDaten,PROBE_EINW:PROBE_EINW,ART_G:ART_G,spiegeln:spiegeln,drehen:drehen,bauer:bauer,malen:malen,kacheln:kacheln,zaehle:zaehle,kennungen:kennungen,hashT:hashT};
+var SB={flussBruecken:flussBruecken,FBR_HOCH:FBR_HOCH,FBR_BREIT:FBR_BREIT,FBR_SCHIFF:FBR_SCHIFF,MARKT_HANDEL:MARKT_HANDEL,MARKT_GRUPPEN:MARKT_GRUPPEN,MARKT_GROSS:MARKT_GROSS,marktStaende:marktStaende,marktLage:marktLage,POSTEN_ART:POSTEN_ART,BUENDEL_MAX:BUENDEL_MAX,HAFEN_MAX:HAFEN_MAX,buendeln:buendeln,GRUBE_IDS:GRUBE_IDS,grubeId:grubeId,SCHLAMM:SCHLAMM,schlammWahl:schlammWahl,BUDE_VAR:BUDE_VAR,budeGanz:budeGanz,budeBild:budeBild,budeVariante:budeVariante,FISCHER_LAGER:FISCHER_LAGER,UFER_LAGER:UFER_LAGER,WASCH_LAGER:WASCH_LAGER,SALZ_LAGER:SALZ_LAGER,SALZ_BECKEN:SALZ_BECKEN,JAGD_LAGER:JAGD_LAGER,postenGanz:postenGanz,postenBildAn:postenBildAn,MINE_LAGER:MINE_LAGER,BRUCH_LAGER:BRUCH_LAGER,BRUCH_PLATZ:BRUCH_PLATZ,HOLZ_LAGER:HOLZ_LAGER,KOEHLER_LAGER:KOEHLER_LAGER,KOEHLER_PLATZ:KOEHLER_PLATZ,POSTEN_SELTEN:POSTEN_SELTEN,presseGanz:presseGanz,hofPresse:hofPresse,PRESSE:PRESSE,PRESSE_ID:PRESSE_ID,pferchZaun:pferchZaun,flurKante:flurKante,hofGanz:hofGanz,hofTuerOff:hofTuerOff,HOF_BILD_VAR:HOF_BILD_VAR,PFERCH_FUSS:PFERCH_FUSS,dauerDinge:dauerDinge,dauerDing:dauerDing,DAUER_BILD:DAUER_BILD,DAUER_IDS:DAUER_IDS,DAUER_DINGE:DAUER_DINGE,DAUER_STUMPF:DAUER_STUMPF,postenPlan:postenPlan,postenBegeh:postenBegeh,postenSeite:postenSeite,POSTEN_ANLAGE:POSTEN_ANLAGE,POSTEN_HOF:POSTEN_HOF,POSTEN_W:POSTEN_W,POSTEN_GROSS:POSTEN_GROSS,POSTEN_SEITEN:POSTEN_SEITEN,malbild:malbild,saumObj:saumObj,SAUM_RANG:SAUM_RANG,FELD_IDS:FELD_IDS,FELD_BILD:FELD_BILD,feldBild:feldBild,feldAchse:feldAchse,SAUM_SCHMAL:SAUM_SCHMAL,setzeLandw:setzeLandw,landwDaten:landwDaten,flurArt:flurArt,flurTempo:flurTempo,FLUR_RASTER:FLUR_RASTER,FLUR_WEIT:FLUR_WEIT,FLUR_HOFRAND:FLUR_HOFRAND,HOF_HAUS:HOF_HAUS,KOENIGSPALAST:KOENIGSPALAST,koenigspalastFest:koenigspalastFest,koenigspalastGanz:koenigspalastGanz,SENAT:SENAT,senatFest:senatFest,senatGanz:senatGanz,STATTHALTER:STATTHALTER,statthalterFest:statthalterFest,statthalterGanz:statthalterGanz,THEATER:THEATER,theaterFest:theaterFest,theaterGanz:theaterGanz,festLage:festLage,FORUM:FORUM,FORUM_GANZ:FORUM_GANZ,forumGanzEls:forumGanzEls,forumGanzBild:forumGanzBild,FORUM_GANZ_IDS:FORUM_GANZ_IDS,forumFest:forumFest,forumArt:forumArt,forumTeile:forumTeile,forumId:forumId,FORUM_IDS:FORUM_IDS,TEMPEL:TEMPEL,ehrensaeulen:ehrensaeulen,EHREN_ART:EHREN_ART,REL_BIOM:REL_BIOM,tempelGanz:tempelGanz,tempelUmwidmen:tempelUmwidmen,ganzBild:ganzBild,relKurz:relKurz,PFL_IDS:PFL_IDS,pflasterKarte:pflasterKarte,pflasterWahl:pflasterWahl,TOR_B:TOR_B,TOR_GERADE:TOR_GERADE,MAUER_BILD:MAUER_BILD,toreGeradeOk:torGeradeOk,wehrLese:wehrLese,WEHR_IDS:WEHR_IDS,WEHR_H:WEHR_H,TURM_H:TURM_H,TURM_AB:TURM_AB,mauerwerk:mauerwerk,wehrNachbarn:wehrNachbarn,wehrDrehen:wehrDrehen,HSTUFE:HSTUFE,GIPFEL1:GIPFEL1,GIPFEL2:GIPFEL2,huegelPlan:huegelPlan,innenMaske:innenMaske,TOTE:TOTE,HOF_JE:HOF_JE,GRAB_JE:GRAB_JE,GRAB_MAX:GRAB_MAX,elemente:elemente,kachelBauer:kachelBauer,HOCH:HOCH,hoch:hoch,skalieren:skalieren,ARTEN:ARTEN,BIOME:BIOME,STILE:STILE,plan:plan,blockMass:blockMass,setzeDaten:setzeDaten,PROBE_EINW:PROBE_EINW,ART_G:ART_G,spiegeln:spiegeln,drehen:drehen,bauer:bauer,malen:malen,kacheln:kacheln,zaehle:zaehle,kennungen:kennungen,hashT:hashT};
 SB.maskeMeer=maskeMeer;SB.stadtFluss=stadtFluss;SB.weltMeer=weltMeer;SB.meerAnteil=meerAnteil;SB.meerSeite=meerSeite;SB.meerEcht=meerEcht;   // N7a5a3a, N7a5a3b2 (Tests)
 if(typeof module!=='undefined'&&module.exports)module.exports=SB;else G.AT3_STADTBILD=SB;
 })(typeof window!=='undefined'?window:globalThis);

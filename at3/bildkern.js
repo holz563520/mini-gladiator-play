@@ -50,6 +50,10 @@ function um(cx){cx%=SX;return cx<0?cx+SX:cx}                                    
 function ab(a,b){var d=Math.abs(a-b);return d>SX-d?SX-d:d}
 function hole(cx,cy){return st.get(um(cx)*8192+cy)||null}
 function holeBru(cx,cy){return BRU.get(um(cx)*8192+cy)||null}
+// N11b5a: dazu die Flussbrücken der Städte im Fenster (ortsflaeche.js bruStuecke), gleiches Format, gleiche Bilder (bruebild.js, Stein); Notausschalter ?n11b5=0
+var N11B5=!/[?&]n11b5=0/.test(self.location.search);
+function bruStadt(){return N11B5&&OFL&&OFL.bruAlle&&OFL.bruAlle()>0}
+function holeBruAlle(cx,cy){var w=BRU.size?holeBru(cx,cy):null,c=N11B5&&OFL&&OFL.bruStuecke?OFL.bruStuecke(um(cx),cy):null;if(!c)return w;if(!w)return c;var r=new Int16Array(w.length+c.length);r.set(w);r.set(c,w.length);return r}
 function holeBau(cx,cy){return BAU.size?BAU.get(um(cx)*8192+cy)||null:null}
 // N11a1 Geländemodus: geänderte Höhen und Biome je Kartenstück vom Weltkern (über die Karte), dünn; gelaendemodus.js erst mit der ersten Änderung geladen.
 // Neu gerechnete Stücke bekommen sie vor dem Einebnen der Orte (Orte gewinnen), schon gerechnete werden an Ort und Stelle geändert.
@@ -241,7 +245,7 @@ function postenPunkte(x,y){var L=[];OFL.orteUm(A,seed,OR,x,y).forEach(function(k
     AP.posten(seed,b,AP.umgebung(seed,A,k),PD,G.ortPunkt(seed,A,X,Y),AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,OR):null,{WG:G,hole:stueckR}).forEach(function(p){P.push({x:p.x,y:p.y})})}catch(x){}
    PPK.set(k,P);if(PPK.size>64)PPK.delete(PPK.keys().next().value)}
   L=L.concat(P)});return L}
-function BA(offen){return BBILD?{M:BAUB,hole:holeBau,BILD:BBILD,offen:offen&&offen.length?new Set(offen):null,bru:BRU.size&&BRBILD?holeBru:null,BRB:BRB,BRBILD:BRBILD,WZ:WZ,WZB:WZB}:null}
+function BA(offen){return BBILD?{M:BAUB,hole:holeBau,BILD:BBILD,offen:offen&&offen.length?new Set(offen):null,bru:(BRU.size||bruStadt())&&BRBILD?holeBruAlle:null,BRB:BRB,BRBILD:BRBILD,WZ:WZ,WZB:WZB}:null}
 // Nächstes fehlendes Stück im Fenster rechnen, dann dem Hauptkern die Kurzauskunft schicken. Immer nur eins je Durchlauf (Bildanfragen kommen dazwischen dran).
 function arbeit(){laeuft=false;if(!A||kx<0)return;
  for(var i=0;i<ORDNUNG.length;i++){var cx=um(kx+ORDNUNG[i][0]),cy=ky+ORDNUNG[i][1];if(cy<0||cy>=SY)continue;var k=cx*8192+cy;if(st.has(k))continue;
@@ -381,7 +385,7 @@ function fp(d,m,t){if(!FPA){importScripts('brueckefp.js'+self.location.search,'f
  L.forEach(function(c){var k=um(c[0])*8192+c[1];if(st.has(k))return;var b=G.ausschnitt(A,c[0],c[1],lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:c[0],cy:c[1],daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,um(c[0]),c[1]);st.set(k,b);neu++});
  var sp=new Uint8Array(NAT.ARTEN.length);(d.sperr||[]).forEach(function(id){var i=NAT.ARTEN.indexOf(id);if(i>=0)sp[i]=1});
  var RA=rastFp(d.ox,d.oy),nf=natFrei();if(RA){var nf0=nf;nf=function(X,Y){return RP.frei(X,Y)&&(!nf0||nf0(X,Y))}}   // N7e2c: auf dem Platz keine Natur (wie im Bodenbild)
- var w=FPA.bauen(BB,NAT,hole,seed,d.ox,d.oy,sp,F,nf,BAU.size?{hole:holeBau,BODEN:BAUB.BODEN,PUNKT:BAUB.PUNKT,DACHF:dachF()}:null,anl(d.anl),kuli(),RA,BRU.size?holeBru:null);m.welt=w;FPL={ox:w.ox,oy:w.oy};if(w.kulisse)w.orte=fpOrte(w);m.arten=w.artenX?NAT.ARTEN.concat(w.artenX):NAT.ARTEN;m.neu=neu;m.us=(performance.now()-t)*1000;self.postMessage(m,FPA.puffer(w));weiter()}
+ var w=FPA.bauen(BB,NAT,hole,seed,d.ox,d.oy,sp,F,nf,BAU.size?{hole:holeBau,BODEN:BAUB.BODEN,PUNKT:BAUB.PUNKT,DACHF:dachF()}:null,anl(d.anl),kuli(),RA,BRU.size||bruStadt()?holeBruAlle:null);m.welt=w;FPL={ox:w.ox,oy:w.oy};if(w.kulisse)w.orte=fpOrte(w);m.arten=w.artenX?NAT.ARTEN.concat(w.artenX):NAT.ARTEN;m.neu=neu;m.us=(performance.now()-t)*1000;self.postMessage(m,FPA.puffer(w));weiter()}
 // N7e2c (29.11.2026): Rastplätze und Fährhütten (rastplatz.js rechtecke, dieselbe Lage wie Bild und Sperre) als Kulisse im Ausschnitt (fpausschnitt.js rast).
 // Dachfarbe je Kartei-Bild einmal: häufigste Farbe im oberen Drittel (dort liegt das Dach), bis das Bild geladen ist die Ziegelfarbe aus FP2b. Notausschalter ?n7e2c=0.
 var N7E2C=!/[?&]n7e2c=0/.test(self.location.search),RDACH=new Map();
