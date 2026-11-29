@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10743,
+ "typMax": 10876,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30567,6 +30567,60 @@
    "name": "The Drafting Shed",
    "status": "uebernommen",
    "datei": "obj/drafting-shed.json"
+  },
+  {
+   "id": "weg-bench",
+   "version": 1,
+   "typ": 10871,
+   "kat": "einrichtung",
+   "name": "Rest Bench",
+   "status": "uebernommen",
+   "datei": "obj/weg-bench.json"
+  },
+  {
+   "id": "weg-bench-a",
+   "version": 2,
+   "typ": 10872,
+   "kat": "einrichtung",
+   "name": "Splintered Rest Bench",
+   "status": "uebernommen",
+   "datei": "obj/weg-bench-a.json"
+  },
+  {
+   "id": "weg-refuse-pit",
+   "version": 2,
+   "typ": 10873,
+   "kat": "einrichtung",
+   "name": "Refuse Pit",
+   "status": "uebernommen",
+   "datei": "obj/weg-refuse-pit.json"
+  },
+  {
+   "id": "weg-refuse-pit-a",
+   "version": 2,
+   "typ": 10874,
+   "kat": "einrichtung",
+   "name": "Overflowing Refuse Pit",
+   "status": "uebernommen",
+   "datei": "obj/weg-refuse-pit-a.json"
+  },
+  {
+   "id": "weg-park-signpost",
+   "version": 2,
+   "typ": 10875,
+   "kat": "einrichtung",
+   "name": "Park Signpost",
+   "status": "uebernommen",
+   "datei": "obj/weg-park-signpost.json"
+  },
+  {
+   "id": "weg-queue-sign",
+   "version": 3,
+   "typ": 10876,
+   "kat": "einrichtung",
+   "name": "Queue Time Sign",
+   "status": "uebernommen",
+   "datei": "obj/weg-queue-sign.json"
   }
  ]
 }

@@ -53,6 +53,7 @@ function sammeln(BA,x0,y0,n,lod,ECK,aus,BOD){var a=BA.hole(x0>>6,y0>>6),zb=BA.br
   if((fl&F_STUMPF)&&!art&&!(fl&F_ROD)){aus.push({tief:i+j,i:i,o:1,sp:B[STUMPF].L[lod],x:(i-j)*hw,y:(i+j)*hh+hh-(((ECK[e]+ECK[e+1]+ECK[e+m]+ECK[e+m+1])*st+2)>>2),m:0,id:B[STUMPF].id,ersatz:B[STUMPF].ersatz});z++}
   if(art&&(fl&F_DACH)&&((fl>>4)&3)===Z_FERTIG&&!(off&&off.has(raumIn(a,q)))){
    aus.push({tief:i+j,i:i,o:2,sp:B[DACH].L[lod],x:(i-j)*hw,y:(i+j+2)*hh-ECK[e+m+1]*st-lift,m:0,id:B[DACH].id,ersatz:B[DACH].ersatz});z++}}
+ if(BA.WZ&&BA.WZB)z+=BA.WZ.sammeln(a,BA.hole,BA.WZB,x0,y0,n,lod,ECK,aus);      // N12c2b1: Kleinzeug am Weg (wegzeug.js)
  return z+zb}
 // Ist auf diesem Feld Natur erlaubt? (gerodet oder bebaut: nein)
 function frei(hole,X,Y){var a=hole(X>>6,Y>>6);if(!a)return true;var q=((Y&63)<<6)|(X&63);return !a[q]&&!(a[3*F+q]&(F_ROD|F_STUMPF))}      // G8: auch kein Baum, wo ein Stumpf steht

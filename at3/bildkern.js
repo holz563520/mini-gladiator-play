@@ -32,9 +32,10 @@
 // N7a3c2: Frage „namen“: Ortsnamen im Ausschnitt nach Staffel, Zusatz in ⅟16–⅟32 (Notausschalter ?n7a3c2=0 in der Weltkarte: keine Frage).
 // N7a2b3: Gebäudebilder in Abschnitten (stadtbild.js bauAuftrag, größter Schritt ≤ 8 ms gedrosselt), Messfeld in der Weltkarte mit ?mess=1; Notausschalter ?n7a2b3=0.
 'use strict';
-importScripts('bodenbild.js'+self.location.search,'weltgen.js'+self.location.search,'natur.js'+self.location.search,'startplatz.js'+self.location.search,'fernbild.js'+self.location.search,'baubild.js'+self.location.search,'bruebild.js'+self.location.search,'herrschaften.js'+self.location.search);
+importScripts('bodenbild.js'+self.location.search,'weltgen.js'+self.location.search,'natur.js'+self.location.search,'startplatz.js'+self.location.search,'fernbild.js'+self.location.search,'baubild.js'+self.location.search,'bruebild.js'+self.location.search,'wegzeug.js'+self.location.search,'herrschaften.js'+self.location.search);
 var HR=self.AT3HERRSCHAFT, REI=true, RE=null;   // N4c1: Reiche in den Fernbildern (Knopf „Realms“), Tafeln einmal je Welt
-var BAUB=self.AT3BAUBILD, BAU=new Map(), BBILD=null, BRB=self.AT3BRUBILD, BRU=new Map(), BRBILD=null,   // N11b3a: Brücken (bruebild.js)
+var BAUB=self.AT3BAUBILD, BAU=new Map(), BBILD=null, BRB=self.AT3BRUBILD, BRU=new Map(), BRBILD=null, WZ=self.AT3WEGZEUG||null, WZB=null,   // N12c2b1: Kleinzeug am Weg (wegzeug.js)
+      // N11b3a: Brücken (bruebild.js)
     SP=self.AT3STARTPLATZ, FB=self.AT3FERN, ON=null, PBUF=null, TEX=null, TEXD=null, UEB=null;
 var OR=null, AP=null, SN=null, BB=self.AT3BB, G=self.AT3WG, NAT=self.AT3NATUR, NBILD=null, F=null, st=new Map(), lager=[], gen=-1, HALB=3, A=null, seed=0, kx=-1, ky=-1, laeuft=false;
 var N7A2C=!/[?&]n7a2c=0/.test(self.location.search),PD=null,PDL=null,PPK=new Map();   // N7a2c: Posten an?, Daten und Postenpunkte je Ort für den Startplatz
@@ -240,7 +241,7 @@ function postenPunkte(x,y){var L=[];OFL.orteUm(A,seed,OR,x,y).forEach(function(k
     AP.posten(seed,b,AP.umgebung(seed,A,k),PD,G.ortPunkt(seed,A,X,Y),AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,OR):null,{WG:G,hole:stueckR}).forEach(function(p){P.push({x:p.x,y:p.y})})}catch(x){}
    PPK.set(k,P);if(PPK.size>64)PPK.delete(PPK.keys().next().value)}
   L=L.concat(P)});return L}
-function BA(offen){return BBILD?{M:BAUB,hole:holeBau,BILD:BBILD,offen:offen&&offen.length?new Set(offen):null,bru:BRU.size&&BRBILD?holeBru:null,BRB:BRB,BRBILD:BRBILD}:null}
+function BA(offen){return BBILD?{M:BAUB,hole:holeBau,BILD:BBILD,offen:offen&&offen.length?new Set(offen):null,bru:BRU.size&&BRBILD?holeBru:null,BRB:BRB,BRBILD:BRBILD,WZ:WZ,WZB:WZB}:null}
 // Nächstes fehlendes Stück im Fenster rechnen, dann dem Hauptkern die Kurzauskunft schicken. Immer nur eins je Durchlauf (Bildanfragen kommen dazwischen dran).
 function arbeit(){laeuft=false;if(!A||kx<0)return;
  for(var i=0;i<ORDNUNG.length;i++){var cx=um(kx+ORDNUNG[i][0]),cy=ky+ORDNUNG[i][1];if(cy<0||cy>=SY)continue;var k=cx*8192+cy;if(st.has(k))continue;
@@ -403,14 +404,14 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
   if(land<0&&A.bio[i]>1&&A.bio[i]<10)land=i}
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
 self.onmessage=function(e){var d=e.data;
- if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN)})}
+ if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
  else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';   // N8b
 A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}
  else if(d.art==='ortskernWeg'){OKP=null;if(OFL)OFL.vergessenAlle();ortsBedarf()}   // Ortskern ausgefallen: ab jetzt eingebettet   // N7a2a: eigener Hintergrundkern für die Ortspläne
- else if(d.art==='natur'){NBILD=NAT.vorbereiten(d.liste,d.grau,d.rand);if(d.bau){var nb=BAUB.ARTEN.length;BBILD=BAUB.vorbereiten(d.bau.slice(0,nb),d.grau,d.rand);BRBILD=BRB.vorbereiten(d.bau.slice(nb),d.grau,d.rand,F&&F.he,F&&F.du)}}   // G4b: Bilder der Naturobjekte (nur übernommene, Rest grau); G5b: Bauteile
+ else if(d.art==='natur'){NBILD=NAT.vorbereiten(d.liste,d.grau,d.rand);if(d.bau){var nb=BAUB.ARTEN.length;BBILD=BAUB.vorbereiten(d.bau.slice(0,nb),d.grau,d.rand);BRBILD=BRB.vorbereiten(d.bau.slice(nb,nb+BRB.ARTEN.length),d.grau,d.rand,F&&F.he,F&&F.du);if(WZ)WZB=WZ.vorbereiten(d.bau.slice(nb+BRB.ARTEN.length),d.grau,d.rand)}}   // G4b: Bilder der Naturobjekte (nur übernommene, Rest grau); G5b: Bauteile
  else if(d.art==='gel')beiGel(d)   // N11a1
  else if(d.art==='bau'){if(d.leer){BAU.clear();BRU.clear()}(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])});(d.bru||[]).forEach(function(e){if(e[1])BRU.set(e[0],e[1]);else BRU.delete(e[0])})
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
