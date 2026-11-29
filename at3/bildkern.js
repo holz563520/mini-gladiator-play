@@ -230,6 +230,7 @@ function weiter(){if(!laeuft){laeuft=true;setTimeout(arbeit,0)}}
 // N7d1 (28.11.2026): Straßenbeläge je Rang und Biom. Das Straßennetz (strassen.js, N5d) entsteht nach jeder neuen Welt in Zeitanteilen (BEL_MS), daraus einmal die
 // Karte je Erdzelle (strassenbelag.js karte, 1 Byte je Zelle) für bodenbild.js; danach „wegNeu“: die Karte holt die nahen Bilder (1× bis ⅛) neu, das alte bleibt stehen,
 // bis das neue da ist (Regel 20). Bis dahin Wege in flacher Farbe wie vorher. Netz bleibt an der Erde gemerkt (auch fürs Antippen). Notausschalter ?n7d1=0.
+// N7d3a (28.11.2026): danach Rang je Ausgang (kreuzung.js) in denselben Zeitanteilen, dann Kreuzungen ans Bodenbild (BB.kreuzung). Notausschalter ?n7d3a=0.
 var BELJ=null, BELL=false, BEL_MS=4, BELM={ms:0,karteMs:0,schritte:0};
 function belagStart(){BELJ=null;BB.strassen(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
  if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}if(!SN)return;
@@ -240,8 +241,12 @@ function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;v
  if(!A._n5d){try{Object.defineProperty(A,'_n5d',{value:j.J,configurable:true,writable:true})}catch(x){A._n5d=j.J}}
  var t2=performance.now();if(!j.Z){j.Z=new Uint8Array(BB.BL.GW*BB.BL.GH);j.i=0}
  while(j.i<j.Z.length&&performance.now()-t<BEL_MS){BB.BL.karte(j.J,A,SN,j.Z,j.i,j.i+8192);j.i+=8192}   // Karte in Stücken zu 8.192 Zellen
- BELM.karteMs+=performance.now()-t2;BELM.ms+=performance.now()-t;if(j.i<j.Z.length){BELL=true;setTimeout(belagSchritt,0);return}BELJ=null;
- if(BB.strassen(j.Z))self.postMessage({art:'wegNeu',gen:gen,ms:BELM.ms,karteMs:BELM.karteMs,schritte:BELM.schritte})}
+ BELM.karteMs+=performance.now()-t2;BELM.ms+=performance.now()-t;if(j.i<j.Z.length){BELL=true;setTimeout(belagSchritt,0);return}
+ var KRx=BB.KR;if(KRx){if(!j.ZA){j.ZA=new Uint16Array(BB.BL.GW*BB.BL.GH);j.k=0}var t3=performance.now();   // N7d3a: Rang je Ausgang (kreuzung.js), in Stücken zu 2.048 Verbindungen
+  while(j.k<j.J.nK&&performance.now()-t<BEL_MS){KRx.ausgaenge(j.J,j.ZA,j.k,j.k+2048);j.k+=2048}BELM.kreuzMs=(BELM.kreuzMs||0)+performance.now()-t3;BELM.ms+=performance.now()-t3;
+  if(j.k<j.J.nK){BELL=true;setTimeout(belagSchritt,0);return}}
+ BELJ=null;
+ if(BB.strassen(j.Z)){if(KRx)BB.kreuzung(KRx.neu(seed,A,G,j.Z,j.ZA));self.postMessage({art:'wegNeu',gen:gen,ms:BELM.ms,karteMs:BELM.karteMs,kreuzMs:BELM.kreuzMs||0,schritte:BELM.schritte})}}
 // N7e1 (28.11.2026): Rast- und Handelsplätze am Weg (rastplatz.js). Sobald das Straßennetz fertig ist (N7d1 rechnet es nach jeder neuen Welt), stehen die
 // Haltepunkte als Kartei-Bilder neben der Straße in den Bodenbildern (1× bis ⅛) und sind antippbar. Eigener kleiner Kartei-Lader (höchstens 1 MB); fehlt ein
 // Bild, zeigt das Bodenbild den Platz noch nicht und wird nach dem Laden neu geholt („ortNeu“ mit den wartenden Stücken). Lage einmal je Zelle, gemerkt.

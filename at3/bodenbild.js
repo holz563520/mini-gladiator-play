@@ -27,10 +27,16 @@ var BL=BLm();if(BL&&BL.AUS)BL=null;
 // N7d2a (28.11.2026): Brücken und Furten der Weltstraßen (flussquerung.js) auf Wegschicht 3/4, mit der Karte RGK (Rang → Holz oder Stein). Ohne Karte und mit ?n7d2=0 flach wie vorher.
 function QUm(){if(root.AT3QUERUNG)return root.AT3QUERUNG;try{if(typeof module!=='undefined'&&module.exports)return require('./flussquerung.js');if(typeof importScripts==='function'){importScripts('flussquerung.js'+((root.location&&root.location.search)||''));return root.AT3QUERUNG||null}}catch(e){}return null}
 var QU0=BL?QUm():null;if(QU0&&QU0.AUS)QU0=null;var QU=QU0,wegQ=null,QNB=0;
+// N7d3a (28.11.2026): saubere Kreuzungen und Einmündungen (kreuzung.js). KRK = Kreuzungen der Welt (vom Bildkern gesetzt, sobald Rang je Ausgang fertig ist):
+// Belag je Ausgang statt je Zelle, Lage nur aus Feldern derselben Gruppe, durchgehende Straße mit sauberer Kante über die Einmündung, Ast ausgefranst mit Trichter.
+function KRm(){if(root.AT3KREUZUNG)return root.AT3KREUZUNG;try{if(typeof module!=='undefined'&&module.exports)return require('./kreuzung.js');if(typeof importScripts==='function'){importScripts('kreuzung.js'+((root.location&&root.location.search)||''));return root.AT3KREUZUNG||null}}catch(e){}return null}
+var KR=BL?KRm():null;if(KR&&KR.AUS)KR=null;var KRK=null,KFG=0,KAST=false,BLT1=0,BLG1=new Float64Array(7),BLG2=new Float64Array(7),BLGW=new Float64Array(7),BLC1=new Int32Array(8);
+function rgCode(X,Y){var zc=RGK[rgZelle(X,Y)];return KRK&&zc?KR.code(KRK,X,Y,zc):zc}
+function wegG(X,Y){var w=wegAt(X,Y);if(!w)return 0;var g=KR.gruppe(KRK,X,Y);return g===0||g===KFG?w:0}
 var RST=null;   // N7e1: Rastplätze (rastplatz.js neu(…), vom Bildkern gesetzt; null = keine)
 var RGK=null, BLC=new Int32Array(8), BLR=new Int32Array(8), WH=null, WWM=null, WCX=-1, WCY=-1, wpk=-1, wpW=null;
 function rgZelle(X,Y){X%=WX;if(X<0)X+=WX;return(Y>>10)*BL.GW+(X>>10)}
-function wegFarbe(X,Y,wv,b){if(RGK&&(wv===1||wv===2)&&Y>=0&&Y<WY){var t=BL.art(RGK[rgZelle(X,Y)],b);if(t)return BL.grund(t,BFARBE[b],BHE)}return WFARBE[wv]}
+function wegFarbe(X,Y,wv,b){if(RGK&&(wv===1||wv===2)&&Y>=0&&Y<WY){var t=BL.art(rgCode(X,Y),b);if(t)return BL.grund(t,BFARBE[b],BHE)}return WFARBE[wv]}
 function wegAt(X,Y){if(Y<0||Y>=WY)return 0;if(X<0)X+=WX;else if(X>=WX)X-=WX;var cx=X>>6,cy=Y>>6,k=cx*8192+cy;
  if(k!==wpk){wpk=k;var p=WH(cx,cy);wpW=p?(cx===WCX&&cy===WCY&&WWM?WWM.W:sicht(p).W):null}return wpW?wpW[((Y&63)<<6)|(X&63)]:0}
 var BLT=0, BLG=null, BHE=null;
@@ -94,7 +100,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   var c=BFARBE[b],wasser=b<2||b===10||b===11,r=mix(Math.imul(X,73856093)^Math.imul(Y,19349663)),gw=gb?gb[GW+q]:0,ga=gw&7,gz=(gw>>4)&3,bt=0,shB=0;
   if(OT&&(oz=OT.zelle(X,Y))>=0){if(oz||wasser){c=OT.farbe[oz];wasser=!!OT.wasser[oz]}wv=0;if(oz||!OT.weltB||!OT.weltB(X,Y)){ga=0;gz=0}}   // N7a5e1: freie Wiese fern der Häuser behält auch das Bodenmuster der Welt   // N7a2a: Ortsfläche (Wiese g behält die Farbe des Bioms, außer auf Wasser)
   else if(ga&&gz>1){c=GFARBE[ga];wasser=false;wv=-1}
-  else if(wv===7){if(QU&&lod<2&&(bt=QU.faehre(b))){c=QU.grund(bt);bt+=32}else if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false;if(RGK&&(wv===1||wv===2)){bt=BL.art(RGK[rgZelle(X,Y)],b);if(bt)c=BL.grund(bt,BFARBE[b],he)}else if(QU&&RGK&&(wv===3||wv===4)){bt=QU.art(wv,RGK[rgZelle(X,Y)]);if(bt){c=QU.grund(bt);bt+=32}}}
+  else if(wv===7){if(QU&&lod<2&&(bt=QU.faehre(b))){c=QU.grund(bt);bt+=32}else if((X+Y)&1)c=WFARBE[7]}else if(wv){c=WFARBE[wv];wasser=false;if(RGK&&(wv===1||wv===2)){bt=BL.art(rgCode(X,Y),b);if(bt)c=BL.grund(bt,BFARBE[b],he)}else if(QU&&RGK&&(wv===3||wv===4)){bt=QU.art(wv,RGK[rgZelle(X,Y)]);if(bt){c=QU.grund(bt);bt+=32}}}
   var ue=WM&&wv>0&&oz<0?WM.ue[q]:0,c2=0;                                                     // N7a5b1: Übergang Weltweg → Ortsweg (Punktmuster)
   var ew=0;if(!wasser&&!wv&&!ga&&oz<0&&BB.opt.erdwand){var e0=Math.min(lN,lE,lW,lS),e1=Math.max(lN,lE,lW,lS);if(e1-e0>=EW_AB){ew=1;c=EWAND}}   // N11a2: Erdwand
   if(!wasser){var d=lE-lW,sh=d>1?2:d>0?1:d<-1?-2:d<0?-1:0;if(lS-lN>1)sh--;                // Licht von links: Hang nach Westen heller, nach Osten dunkler
@@ -106,7 +112,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   var korn=!wasser&&!wv&&lod<2,cL=pal[he[c]],cD=pal[du[c]],v,gm=ga&&lod<2?(gz===1?1:gz===2?2:3):0;
   if(gm){korn=false;var gP=pal[GPUNKT],gF=pal[GFUGE[ga]],gK=pal[GKORN[ga]],gB=pal[BFARBE[b]]}
   var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue&&!ew?weichFeld(i,j,n,c,lod):0,ewS=ew&&lod<2,wy0=(x0+y0)*hh-oy,cS=ewS?pal[EWSTEIN]:0;if(ewS)korn=false;
-  BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){if(BLT>=32){BLG=BL.lage(wegQ||(wegQ=QU.wegQ(wegAt)),X,Y);QU.rollen(BLT-32,BLR);QNB=QU.offen(wegAt,X,Y)}else{BLG=BL.lage(wegAt,X,Y,1);BL.rollen(BLT,BFARBE[b],he,du,BLR)}for(var rk=0;rk<8;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
+  BLT1=0;BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){if(BLT>=32){BLG=BL.lage(wegQ||(wegQ=QU.wegQ(wegAt)),X,Y);QU.rollen(BLT-32,BLR);QNB=QU.offen(wegAt,X,Y)}else{BLT1=0;var kg=KRK?KR.gruppe(KRK,X,Y):0;if(!kg)BLG=BL.lage(wegAt,X,Y);else{KFG=kg;BLG=BL.lage(wegG,X,Y,BLG2);var k2=0,c2k=0;if(kg>1){k2=1;c2k=KR.durchCode(KRK,X,Y)}else{for(var nq=0;nq<8&&!k2;nq++){var nx=X+(nq<3?-1:nq<5?0:1),ny=Y+(nq===0||nq===3||nq===5?-1:nq===1||nq===6?0:1);if(wegAt(nx,ny)){var g2=KR.gruppe(KRK,nx,ny);if(g2>1){k2=g2;c2k=KR.code(KRK,nx,ny,0)}}}}if(k2){KFG=k2;BL.lage(wegG,X,Y,BLG1);if(!BLG1[6]&&(BLT1=BL.art(c2k,b))){BL.rollen(BLT1,BFARBE[b],he,du,BLR);for(var rk1=0;rk1<8;rk1++){var cr1=BLR[rk1],s4=shB;while(s4>0){cr1=he[cr1];s4--}while(s4<0){cr1=du[cr1];s4++}BLC1[rk1]=pal[cr1]}BLGW.set(BLG);KAST=kg>1}}}BL.rollen(BLT,BFARBE[b],he,du,BLR)}for(var rk=0;rk<8;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
   var col=pal[c],xc=ox+(i-j)*hw,yb=oy+(i+j)*hh,yN=yb-lN*st,yE=yb+hh-lE*st,yW=yb+hh-lW*st,yS=yb+2*hh-lS*st,a1=yN-yW,a2=yS-yW,b1=yE-yN,b2=yE-yS;
   for(var k=0;k<hw;k++){var f=2*k+1,t=yW+Math.floor(a1*f/d2),u=yW+Math.floor(a2*f/d2)+1,x=xc-hw+k,o;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
@@ -161,6 +167,11 @@ function weichSpalte(px,o,w,t,uu,T,U,a,hf,X,Y,r,k,y0k,korn,col,cL,cD,pal,he,du,l
   if(bs>=0){var uq=u>255?3:u>>6,vq=v>255?3:v>>6,hc=mix(Math.imul(X*4+uq,0x27d4eb2d)^Math.imul(Y*4+vq,0x165667b1)^0x6a09e667)>>>24,
     hfn=Math.imul(r^Math.imul(kk*7+t*131+5,0x9e3779b1),0x7feb352d)>>>24;
    if(((hc*3+hfn)>>2)<best){px[o]=WK[bs]&&lod<2?(g===0?WCL[bs]:g===1?WCD[bs]:WD[bs]):WD[bs];continue}}
+  if(BLT1){var zz=Math.imul(r^Math.imul(kk*3+t-y0k,0x2c9277b5),0x85ebca6b)>>>24,u2=u>255?255:u,v2=v>255?255:v,c1=BL.quer(BLG1,u2,v2),L1=BLG1[5],dz=zz&31,r1;   // N7d3a: Einmündung
+   if(KAST){if(c1>=-dz&&c1<=L1+dz&&(r1=BL.rolle(BLT1,X,Y,u2,v2,BLG1,r,zz))!==4){px[o]=BLC1[r1];continue}   // Ast: im Band der durchgehenden Straße gilt sie (ohne Ausfransen zur Einmündung)
+    var dd=c1<0?-c1:c1-L1;BLGW[5]=dd>0&&dd<384?BLG[5]+(384-dd)*2:BLG[5];px[o]=BLC[BL.rolle(BLT,X,Y,u2,v2,BLGW,r,zz)];continue}   // Trichter
+   r1=BL.rolle(BLT,X,Y,u2,v2,BLG,r,zz);if(r1===4&&c1>=-dz&&c1<=L1+dz){var r3=BL.rolle(BLT1,X,Y,u2,v2,BLG1,r,zz);if(r3!==4){px[o]=BLC1[r3];continue}}   // durchgehende Straße: Rand zur Einmündung zeigt den Ast
+   px[o]=BLC[r1];continue}
   if(BLT){px[o]=BLC[(BLT>=32?QU.rolle(BLT-32,X,Y,u>255?255:u,v>255?255:v,BLG,r,Math.imul(r^Math.imul(kk*3+t-y0k,0x2c9277b5),0x85ebca6b)>>>24,QNB):BL.rolle(BLT,X,Y,u>255?255:u,v>255?255:v,BLG,r,Math.imul(r^Math.imul(kk*3+t-y0k,0x2c9277b5),0x85ebca6b)>>>24))];continue}   // N7d1: Belag, N7d2a: Brücke/Furt
   px[o]=korn?(g===0?cL:g===1?cD:col):col}}
 // N7a2b1: Boden der Planfelder aus den Kartei-Bildern (Boden, dann Säume), hinten zuerst wie im Stadtbild; Anker = Feldmitte (obere Ecke + 16) wie stadtbild.js elemente.
@@ -200,6 +211,6 @@ function feld(hole,PX,PY){var u=(PX/32+PY/16)/2,v=(PY/16-PX/32)/2;
   var s=sicht(p),q=((y&63)<<6)|(x&63),l=stufe(s.H[q]);if(l>=4*t)return{x:x,xu:xu,y:y,bio:s.B[q],weg:s.W[q],hoehe:s.H[q]-MEER}}
  return null}
 
-var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||'')),erdwand:!(typeof self!=='undefined'&&self.location&&/[?&]n11a2=0/.test(self.location.search||''))},EWAND:EWAND,EW_AB:EW_AB,sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;return!!RGK},belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden,rast:function(R){RST=R||null;return!!RST},querung:function(an){QU=an?QU0:null;return!!QU},querungAn:function(){return!!QU0},QU:QU0};
+var BB={opt:{weich:!(typeof self!=='undefined'&&self.location&&/[?&]n7a6=0/.test(self.location.search||'')),erdwand:!(typeof self!=='undefined'&&self.location&&/[?&]n11a2=0/.test(self.location.search||''))},EWAND:EWAND,EW_AB:EW_AB,sicht:sicht,ECK:ECK,TEIL:TEIL,STUFEN:STUFEN,LS:LS,ST:ST,SX:SX,SY:SY,WX:WX,WY:WY,MEER:MEER,BFARBE:BFARBE,WFARBE:WFARBE,bild:bild,kunde:kunde,strassen:function(Z){RGK=BL&&Z?Z:null;if(!RGK)KRK=null;return!!RGK},kreuzung:function(K){KRK=KR&&RGK&&K?K:null;return!!KRK},kreuzungAn:function(){return!!KR},KR:KR,belagAn:function(){return!!BL},BL:BL,feld:feld,stufe:stufe,hangBoden:hangBoden,rast:function(R){RST=R||null;return!!RST},querung:function(an){QU=an?QU0:null;return!!QU},querungAn:function(){return!!QU0},QU:QU0};
 if(typeof module!=='undefined'&&module.exports)module.exports=BB;else root.AT3BB=BB;
 })(typeof self!=='undefined'?self:this);
