@@ -1,11 +1,13 @@
 // WAS DIE DATEI TUT: Stadtansicht „The Pecking Order“ (AT3 Schritt N9b): beim Antippen eines Orts zuerst der Chef mit Leiste „Answers to“, darunter die Zweige
 // (Administration, Economy, Military, Faith, Underworld und der vorbereitete Unterordner Street), darin die Unterzweige, alle Gebäude des Orts und in jedem Gebäude
-// alle Leute (Leiter, Vorarbeiter, Arbeiter seitenweise je 20). Oben ein Pfad zum Zurückspringen und ein Knopf Zurück. Personen nur als kurze Zeile (Profil mit Figur: N9c).
+// alle Leute (Leiter, Vorarbeiter, Arbeiter seitenweise je 20). Oben ein Pfad zum Zurückspringen und ein Knopf Zurück. Personen als kurze Zeile, angetippt ihr Profil mit Figur (N9c).
 // Daten: stadtleute.js im Weltkern über KERN.leute (Fragen ort, geb, seite); hier nur Anzeige. Street ist leer vorbereitet (Bettler, Hunde, Straßentiere kommen
 // als echte Figuren, sobald Stadtfiguren laufen). „Answers to“: Arbeiter → Vorarbeiter (reihum nach Nummer, Vorschlag Regel 11) → Leiter → Chef → Herr und Herrschaften.
 // Kerne: Rechnung im Weltkern, Hauptkern baut nur die sichtbare Seite (höchstens 20 Zeilen). Texte: sprache/leute-en.json, erst beim ersten Öffnen geladen.
 // N9a2: im Profil der Wohnort (Haus antippbar, Knopf „Show home“ über o.zeigeHeim in spiel.js), Ansicht „haus“ mit allen Bewohnern (aus dem Weltkern, Frage haus),
 // geöffnet über das Profil oder direkt beim Antippen eines Wohnhauses im Stadtbild (o.haus vom Bildkern). Notausschalter ?n9a2=0 (kein Wohnort, keine Hausansicht).
+// N9c: Profil mit Gesicht und Figur aus 1.0 (Kampfkern KK.leutebild, Bild je Person gemerkt, höchstens 32), Werte wie beim Gladiator und Satz mit schwarzem Humor
+// (stadtfigur.js). Notausschalter ?n9c=0: Profil wie N9b.
 // Kosten: hängen nur vom angetippten Ort ab (Überblick einmal je Öffnen, Seiten bei Bedarf), nie von der Weltgröße. Notausschalter ?n9b=0: kein Knopf, nichts geladen.
 (function(root){
 'use strict';
@@ -42,6 +44,9 @@ function mehr(p){return t('leute.personMehr',{zug:O.t('person.zug.'+p.zug),laste
 function stil(){if(document.getElementById('leuteStil'))return;var s=document.createElement('style');s.id='leuteStil';
  s.textContent='#leute .pfad{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}#leute .pfad button{font:inherit;font-size:17px;background:none;border:0;color:var(--blut);padding:4px 2px;min-height:36px;cursor:pointer;text-decoration:underline}'+
   '#leute .pfad span{color:var(--tinte2)}#leute .antw{background:var(--papier2);color:var(--tinte);padding:4px 8px;margin:4px 0}#leute .reihe{display:block;width:100%;text-align:left;margin:4px 0;font-size:18px}'+
+  '#leute .profil{display:flex;gap:10px;align-items:flex-start;margin:6px 0}#leute .profil .bilder{display:flex;gap:6px;align-items:flex-end}#leute .profil canvas{image-rendering:pixelated;border:2px solid var(--tinte2)}'+
+  '#leute #leuteFigur{width:72px;height:126px;background:var(--papier2)}#leute #leuteGesicht{width:80px;height:100px}#leute table{border-collapse:collapse;font-size:16px}#leute th{text-align:left;font-weight:normal;color:var(--tinte2);padding:1px 8px 1px 0}'+
+  '#leute .werte2{margin:4px 0}#leute .satz{font-style:italic;margin:8px 0}'+
   '#leute .reihe small{display:block;font-size:15px;color:var(--tinte2)}#leute .seiten{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}#leute h3{font-family:var(--schrift);font-weight:normal;color:var(--blut);margin:8px 0 2px;font-size:20px}';
  document.head.appendChild(s)}
 function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL.className='papier';EL.id='leute';EL.hidden=true;
@@ -93,6 +98,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1],nr=++FERTIG;PERS=[];WOHN=[];
    if(!gb.arbeiter){h+='<p class="leise">'+e(t('leute.keineArbeiter'))+'</p>';I.innerHTML=h;return}
    return seiteHolen(x.nr,S.s).then(function(L){if(nr!==FERTIG)return;h+='<h3>'+e(t('leute.arbeiter'))+'</h3>'+blaettern(S);
     L.forEach(function(p,i){var v=vorgesetzter(gb,S.s*SEITE+i);h+=personReihe(p,v===gb.kopf?[kn,ch]:[name(v),kn,ch])});h+=blaettern(S);I.innerHTML=h})},fehler)}
+ else if(x.art==='person'&&O.F&&!O.F.AUS){I.innerHTML=profilHtml(x.p,x.ueber,nr);return profilBild(x.p,nr)}
  else if(x.art==='person'){var p=x.p;h+=antw(x.ueber.length?x.ueber:[]);h+='<p><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'</p><p>'+e(zeile(p))+'<br>'+e(mehr(p))+'</p>';
   h+=wohnZeile(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
  else if(x.art==='haus'){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';var fr={frage:'haus',hid:x.id,seite:x.s|0};if(x.M!=null){fr.m=x.m;fr.M=x.M}else fr.q=x.q;
@@ -107,6 +113,28 @@ function zeigen(){var x=STAPEL[STAPEL.length-1],nr=++FERTIG;PERS=[];WOHN=[];
 function wohnZeile(p){var w=p.wohn;if(!w||WAUS)return '';if(w.art==='strasse')return '<p>'+e(t('wohn.strasse',{platz:t('wohn.strasse.'+w.platz)}))+'</p>';
  var i=WOHN.length;WOHN.push(w);return '<p>'+e(t('wohn.lebt'))+' <button class="knopf klein" data-l="haus" data-v="'+i+'">'+e(hausTitel(w.id,[w.q]))+'</button>'+
   (O.zeigeHeim?' <button class="knopf klein" data-l="heim" data-v="'+i+'">'+e(t('wohn.zeige'))+'</button>':'')+'</p>'}
+// ── N9c Figuren und Profile: Gesicht und ganze Figur aus 1.0 (Kampfkern, KK.leutebild), Profil wie ein Gladiator, Satz mit schwarzem Humor (stadtfigur.js) ──
+var BILD=new Map(), BMAX=32;
+function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),z=function(k,v){return '<tr><th>'+e(t('figur.'+k))+'</th><td>'+e(v)+'</td></tr>'};
+ if(root.AT3SPIEL)root.AT3SPIEL.leute.profil={kennung:P.kennung,satz:P.satz.key,bild:false};
+ var h=antw(ueber.length?ueber:[])+'<div class="profil"><div class="bilder"><canvas id="leuteGesicht" width="80" height="100" aria-label="'+e(t('figur.gesicht'))+'"></canvas>'+
+  '<canvas id="leuteFigur" width="48" height="84" aria-label="'+e(t('figur.ganz'))+'"></canvas></div><div class="werte"><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'<table>'+
+  z('alter',t('figur.jahre',{n:p.alter|0}))+z('groesse',t('figur.cm',{n:P.groesse}))+z('gewicht',t('figur.kg',{n:P.gewicht}))+z('wuchs',t('figur.wuchs.'+P.wuchs))+
+  z('stand',t('leute.stand.'+p.stand))+z('herkunft',O.ort)+'</table></div></div><table class="werte2">'+
+  z('zug',O.t('person.zug.'+p.zug))+z('laster',O.t('person.laster.'+p.laster))+z('gold',t('figur.goldWert',{n:O.zahl(p.gold)}))+z('arena',O.t('person.arena.'+p.arena))+'</table>'+
+  '<p class="satz">'+e(t(P.satz.key))+'</p>'+wohnZeile(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>';
+ return h}
+function malen(b){var g=document.getElementById('leuteGesicht'),f=document.getElementById('leuteFigur');if(!g||!f)return;
+ var x=g.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b&&b.gesicht)x.drawImage(b.gesicht,0,0);
+ var y=f.getContext('2d');y.clearRect(0,0,48,84);if(b&&b.figur)y.drawImage(b.figur,0,0)}
+function profilBild(p,nr){var P=O.F.profil(p),key=P.kennung,b=BILD.get(key),tx=function(k){var el=document.getElementById('leuteBildText');if(el){if(k)el.textContent=t(k);else el.remove()}};
+ malen(null);
+ if(b){malen(b);tx(null);if(root.AT3SPIEL)root.AT3SPIEL.leute.profil.bild=true;return}
+ if(!O.bild){tx('figur.fehlt');return}
+ var t0=Date.now();return O.bild([O.F.gladiator(p,name(p))]).then(function(r){var b1=r&&r.bilder&&r.bilder[0];if(!b1)throw new Error('kein Bild');
+  BILD.set(key,b1);if(BILD.size>BMAX){var alt=BILD.keys().next().value,ab=BILD.get(alt);BILD.delete(alt);try{ab.gesicht.close();ab.figur.close()}catch(x){}}
+  if(nr!==FERTIG)return;malen(b1);tx(null);if(root.AT3SPIEL){root.AT3SPIEL.leute.profil.bild=true;root.AT3SPIEL.leute.profil.ms=Date.now()-t0;root.AT3SPIEL.leute.profil.kernMs=r.ms}},
+  function(x){if(nr===FERTIG)tx('figur.fehlt');console.warn('Stadtfigur:',x)})}
 function fehler(x){var I=document.getElementById('leuteInhalt');if(I)I.innerHTML='<p class="leise">'+e(t('leute.fehler',{g:String(x&&x.message||x)}))+'</p>'}
 function frage(d){d.k=O.k;return O.kern.leute(d).then(function(a){if(!a)throw new Error('no world');if(a.fehler)throw new Error(a.fehler);return a})}
 function gebHolen(nr){if(GEB[nr])return Promise.resolve(GEB[nr]);return frage({frage:'geb',geb:nr}).then(function(a){GEB[nr]=a.geb;return a.geb})}

@@ -16,6 +16,40 @@ var VON_WEG=[-1,6,6,7,1,7,8,0];                    // Wegschicht 1..7: Pfad, Str
 // PF: {he, du} Farbtabellen des Bildkerns (eine Stufe heller/dunkler). hole(cx,cy) → Kartenstück (Uint8Array) oder null. ox,oy: linke obere Ecke auf der Welt (ox darf beliebig sein, läuft um). sperr: Uint8Array je Naturart (1 = sperrt).
 // FP2a: BA = {hole(cx,cy) → Bau-Kartenstück (gepackt wie bau.stueck) oder null, BODEN, PUNKT} oder null: Wände, Türen, Tore auf die Kanten, Gebäudeböden in die Farben.
 // FP2b: BA.DACHF = [Ziegel, Fuge] (Palettennummern aus dem Startset dach-ziegel): Walmdach über fertigen Feldern mit Dach (w.innen, w.dachR, w.dachC).
+// N7d5 (29.11.2026): Beläge in der First-Person-Ansicht. Wegfelder (Pfad, Straße) zeigen Rang und Bauweise wie das Bodenbild (strassenbelag.js, N7d1; Rang je Ausgang
+// an Kreuzungen N7d3a): Art, Lage und sieben Farben je Feld aus bodenbild.js fpBelag und strassenbelag.js rollen, das Muster selbst gröber, weil First Person nur
+// 4 × 4 Farbpunkte je Feld hat (Feinheiten wie Fugen, Nagelköpfe, Pfützenränder fallen weg, die Teile bleiben lesbar): Trail Erde mit Gras in der Mitte und
+// ausgefranstem Rand, Country Road zwei Karrenspuren und Pfützen, Highway Kies mit hellerer Mitte und Gräben, Imperial Road Pflaster in Reihen mit Bordstein,
+// Caravan Route Tierspuren, Bohlenweg und Knüppeldamm quer mit ungleichen Enden, Sand verweht darüber. Nur Palettenfarben (AT3-64), Licht danach wie der Boden.
+// Kosten: je Wegfeld einmal Lage (Fenster 9 × 9), je Farbpunkt eine kleine Rechnung; nur im Bildkern. Brücken, Furten, Stege, Fähren wie vorher. Notausschalter ?n7d5=0.
+// Zahlen (Breiten, Anteile) sind Vorschläge (Regel 11).
+var N7D5_AUS=!!(root.location&&/[?&]n7d5=0/.test(root.location.search||''));
+function hx(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
+var GT=new Float64Array(7),CT=new Int32Array(8);
+function belag(BLF,BB,hole,ox,oy,WX,fe,b,ii,jj,PF){var F=N+2,t=BLF.T[fe],fx=fe%F,fy=(fe/F)|0,X=(ox+fx)%WX,Y=oy+fy,k;
+ if(t<0){t=BB.fpBelag(hole,X,Y,b,GT)|0;BLF.T[fe]=t;if(t){BLF.n++;for(k=0;k<7;k++)BLF.G[fe*7+k]=GT[k];BB.BL.rollen(t,BB.BFARBE[b],PF.he,PF.du,CT);for(k=0;k<7;k++)BLF.C[fe*7+k]=CT[k]}}
+ if(!t)return-1;for(k=0;k<7;k++)GT[k]=BLF.G[fe*7+k];
+ var u=ii*64,v=jj*64;if(u>255)u=255;if(v>255)v=255;
+ var r=hx(Math.imul(X,73856093)^Math.imul(Y,19349663)),z=hx(Math.imul(X*4+ii,0x27d4eb2d)^Math.imul(Y*4+jj,0x165667b1)^0x5bd1e995)&255;
+ return BLF.C[fe*7+rolleFp(t,X,Y,u,v,GT,r,z,BB.BL)]}
+// Rolle eines Farbpunkts (0 Grund, 1 hell, 2 dunkel, 3 Zusatz, 4 Boden daneben, 5/6 Sand) wie strassenbelag.js rolle, aber für Punkte im Abstand 64 (¼ Feld)
+function rolleFp(t,X,Y,u,v,g,r,z,BL){var base=t&15,L,c,a,e,q;
+ if(g[6]){L=256;c=v;a=X*256+u}
+ else{var gx=g[0],gy=g[1],f=g[2];L=g[5]|0;a=Math.floor(((X*256+u)*gx+(Y*256+v)*gy)*f/1024)+1073741824;
+  c=Math.floor(((u-128-g[3]*256)*-gy+(v-128-g[4]*256)*gx)*f/1024+L/2);if(c<0)c=0;else if(c>L)c=L}
+ e=c<L-c?c:L-c;
+ if(t&BL.SAND){if(BL.sand(X*256+u,Y*256+v)>z+40)return z&3?5:6}
+ if(base===BL.T_TRAIL){if(e<56&&z<130)return 4;q=c-(L>>1);if(q<0)q=-q;
+  if(q<(L>>3)+28&&(hx(Math.imul(a>>7,0x2c9277b5)^r)&255)<140)return z<70?4:3;return z<34?1:z<64?2:0}
+ if(base===BL.T_COUNTRY){if(e<44&&z<110)return 4;var s1=Math.abs(c*10-3*L)/10,s2=Math.abs(c*10-7*L)/10;
+  if(r%13===0&&((a>>8)&3)===0&&(s1<56||s2<56))return 3;if(s1<40||s2<40)return z<200?2:0;return z<30?1:z<50?2:0}
+ if(base===BL.T_HIGHWAY){if(e<40)return z<150?3:2;q=c-(L>>1);if(q<0)q=-q;var hl=q<(L>>3)+16?110:30;return z<hl?1:z<hl+50?2:0}
+ if(base===BL.T_IMPERIAL){if(e<52)return((a>>6)&3)===0?2:3;var row=((c-52)/128)|0,cr=(c-52)-row*128;if(cr<40)return 2;
+  var st=((a+row*96)/192)|0,hs=hx(Math.imul(st,0x27d4eb2d)^Math.imul(row+((c<L>>1)?0:977),0x165667b1));return(hs&7)<3?1:(hs&7)===3?2:z<20?1:0}
+ if(base===BL.T_KARAWANE){var k1=Math.abs(c*20-7*L)/20,k2=Math.abs(c*20-13*L)/20;if((k1<40||k2<40)&&((a>>6)&1)&&z<210)return 2;return z<34?1:0}
+ if(base===BL.T_BOHLE||base===BL.T_KNUEPPEL){var bl=base===BL.T_BOHLE?256:128,ix=Math.floor(a/bl),p=a-ix*bl,hb=hx(Math.imul(ix,0x632be5ab)^0x51ed27);
+  if(e<24+(hb>>>4)%56)return 4;if(p<64)return base===BL.T_BOHLE?2:1;if(base===BL.T_KNUEPPEL)return z<50?2:0;return(hb&3)===0?1:z<26?3:0}
+ return 0}
 var BF=4096,Z_PLAN=1;
 function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA){   // N7b3: OK = Orte als Kulisse (kulisse unten) oder null; N7e2c: RA = Rastplätze (rast unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
 var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
@@ -25,11 +59,13 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
   if(!p){fehlt++;EH[e]=WL;RH[e]=MEER;RB[e]=5;continue}var s=BB.sicht(p),q=((Y&63)<<6)|(X&63);RH[e]=s.H[q];RB[e]=s.B[q];EH[e]=(s.H[q]-MEER)/16+WL;EB[e]=s.B[q];EW[e]=s.W[q];ES[e]=BB.stufe(s.H[q])}
  var UF=UFm();if(UF&&UF.an())for(j=1;j<F;j++)for(i=1;i<F;i++){e=j*F+i;var hu=UF.eckRaster(RH,RB,F,e);if(hu!==RH[e]){EH[e]=(hu-MEER)/16+WL;ES[e]=BB.stufe(hu)}}   // N7a5a0: Wasser waagrecht wie im Bodenbild (ufer.js)
  var h=new Float32Array(M*M),biom=new Uint8Array(M*M),basis=new Uint8Array(M*M),BF=BB.BFARBE,WF=BB.WFARBE;
+ var BLF=!N7D5_AUS&&BB.fpBelag&&BB.BL?{T:new Int8Array(F*F).fill(-1),G:new Float64Array(F*F*7),C:new Uint8Array(F*F*7),n:0}:null;   // N7d5: Belag je Feld, erst bei Bedarf
  for(j=0;j<M;j++){var fy=j/U,jy=fy|0,b=fy-jy;if(jy>N-1&&j===M-1){jy=N-1;b=1}
   for(i=0;i<M;i++){var fx=i/U,ix=fx|0,a=fx-ix;if(ix>N-1){ix=N-1;a=1}var k=j*M+i,e0=jy*F+ix;
    h[k]=EH[e0]+(EH[e0+1]-EH[e0])*a+(EH[e0+F]-EH[e0])*b+(EH[e0]-EH[e0+1]-EH[e0+F]+EH[e0+F+1])*a*b;
    var fe=Math.min(N-1,Math.floor(fy))*F+Math.min(N-1,Math.floor(fx)),bb=EB[fe],wv=EW[fe],c=BF[bb]!=null?BF[bb]:BF[9],code=VON_BIOM[bb]!=null?VON_BIOM[bb]:5;
    if(wv===7){code=0;if(((ox+(fe%F))+(oy+((fe/F)|0)))&1)c=WF[7]}else if(wv){code=VON_WEG[wv];c=wv===4?BF[10]:WF[wv]}
+   if(BLF&&(wv===1||wv===2)){var bc=belag(BLF,BB,hole,ox,oy,WX,fe,bb,i-(fe%F)*U,j-((fe/F)|0)*U,PF);if(bc>=0)c=bc}   // N7d5: Belag je Rang und Bauweise wie die Karte
    biom[k]=code;basis[k]=c}}
  // Farben je Höhenpunkt wie fpwelt.farben mit Muster: Licht von Nordwesten (Hang), leichte Streuung; he/du = eine Stufe heller/dunkler in der Palettenreihe.
  // Hier im Bildkern gerechnet, damit der Hauptkern beim Nachladen nichts rechnen muss (Regel 13).
