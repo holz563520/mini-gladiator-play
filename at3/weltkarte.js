@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='9f3a3786', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='f45c8d0a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -846,6 +846,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   verkehr:function(an){if(!N13D||!o.verkehrFrage)an=false;VERKEHR=!!an;if(!VERKEHR){VKL=[];vkKey='';FOLGE=null;M.folge=null}plan();return VERKEHR},verkehrAn:function(){return VERKEHR},folgen:folgen,folgeAn:function(){return FOLGE?{platz:FOLGE.platz,kenn:FOLGE.kenn}:null},folgenGeht:N13D2,verkehrGeht:N13D,VK_BIS:VK_BIS,   // N13d1
   verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},
   handelEchte:function(b){if(N15A&&!tot&&b&&b.length&&!/[?&]n15b2c=0/.test(location.search))zumMarkt({art:'echt',buf:b})},   // N15b2c: echte Ankunft und Rast der Händler an den Marktkern
+  einkaufPreise:function(Z,W){return new Promise(function(ok){if(!N15A||tot||!Z||!Z.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'einkauf',id:id,zellen:Z.slice(0,16),waren:W}))delete mkF[id],ok(null)})},   // N12b2a: Preise und Vorrat der nächsten Orte für den Verwalter
+  einkaufKauf:function(l){return !!(N15A&&!tot&&l&&l.length&&zumMarkt({art:'ekKauf',l:l}))},   // N12b2a: Kauf senkt den Vorrat des Orts
   ladung:function(L){return new Promise(function(ok){if(!N15A||tot||!L||!L.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'ladung',id:id,liste:L.slice(0,7*64)}))delete mkF[id],ok(null)})},   // N15b2a: Ladung echter Reisen
   messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,beiGel:beiGel,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},

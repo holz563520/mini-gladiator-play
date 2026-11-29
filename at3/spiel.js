@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9f3a3786', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f45c8d0a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -404,7 +404,15 @@ var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:
 var WAREN=null, PERSON=null;
 function personName(id){var G2=GLAD&&GLAD.per&&GLAD.per[id];if(G2&&G2.name)return G2.name;return personName0(id)}
 function personName0(id){var N=t('person.namen').split('|');return N[(id-1)%N.length]+(id>N.length?' '+(Math.floor((id-1)/N.length)+1):'')}
-function beiWaren(d){WAREN=d.meld||null;window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen()}
+// N12b2a: Verwalter ↔ Marktkern. Höchstens eine Preisfrage je Spieltag (Orte ohne frische Preise), Käufe einmal weiterreichen und quittieren. ?n12b2=0 aus.
+var EKM={tag:-2,lauf:0,quit:0},N12B2=!/[?&]n12b2=0/.test(location.search);
+function einkaufMarkt(E){if(!N12B2||!E||!KARTE)return;
+ if(E.kauf&&E.kauf.length&&KARTE.einkaufKauf){var l=[],q=EKM.quit;E.kauf.forEach(function(k){if(k[0]>EKM.quit){l.push(k[1],k[2],k[3]);q=Math.max(q,k[0])}});
+  if(l.length&&KARTE.einkaufKauf(l)){EKM.quit=q;KERN.befehl('einkaufMarkt',{quit:q})}else if(!l.length&&q>0)KERN.befehl('einkaufMarkt',{quit:q})}
+ if(E.frage&&E.frage.length&&!EKM.lauf&&E.tag!==EKM.tag&&KARTE.einkaufPreise){var tg=Math.max(0,E.tag|0);EKM.tag=E.tag;EKM.lauf=1;
+  KARTE.einkaufPreise(E.frage,E.waren).then(function(a){EKM.lauf=0;if(!a||!a.preise||!a.preise.length)return;var l=[];
+   a.preise.forEach(function(x){l.push(x.zelle);[x.b,x.p,x.v,x.g].forEach(function(F){for(var j=0;j<6;j++)l.push(+F[j]||0)})});KERN.befehl('einkaufMarkt',{tag:tg,l:l.slice(0,25*3)})},function(){EKM.lauf=0})}}
+function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen()}
 function warenAnschliessen(){var k=$('warenKnopf');k.textContent=t('waren.knopf');k.onclick=function(){var an=!!$('warenLeiste').hidden;$('warenLeiste').hidden=!an;k.setAttribute('aria-pressed',an?'true':'false');if(an){warenZeigen();try{$('warenLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}}
 // G8: Warenliste aus den Zahlen ab Stelle o (nw Waren), Nullen von Stamm und Fleisch weggelassen
 function warenListe(a,o,nw){var L=[];for(var w=0;w<nw;w++){var v=a[o+w];if(v||w<4)L.push(t('ware.'+w)+' '+v)}return L.join(' · ')}
@@ -423,8 +431,9 @@ function tierKarte(k){var name=t('tier.reh'),z=t('tier.zust.'+(k.zust|0)),info=O
  window.AT3SPIEL.angetippt='tier:'+k.id;window.AT3SPIEL.tierKarte=k;sprich(name+'. '+z)}
 // N12b1: Zeilen des Verwalters (Einkauf in den nächsten Orten): Hinweis, Karawanen unterwegs mit Ware und Ankunft, letzte Ankunft, Summe.
 function einkaufHtml(E,NW){var h='<p class="leise"><b>'+esc(t('einkauf.titel'))+'</b> '+esc(t('einkauf.hin.'+(E.hin||'none'),{ort:E.ort||'?'}))+'</p>',i,w,TG=12000;
+ if(E.markt)h+='<p class="leise">'+esc(t('einkauf.markt',{n:E.markt.n,ort:E.markt.name||'?',p:E.markt.p}))+'</p>';      // N12b2a: Marktpreise der nächsten Orte
  function wann(an){return t('einkauf.wann',{tag:Math.floor(an/TG)+1,h:('0'+Math.floor((an%TG)*24/TG)).slice(-2)})}
- for(i=0;i<E.f.length&&i<4;i++){var f=E.f[i],L=[];for(w=0;w<NW;w++)if(f.m[w])L.push(t('ware.'+w)+' '+f.m[w]);h+='<p class="leise">'+esc(t('einkauf.fahrt',{ort:f.name||'?',liste:L.join(' · '),k:f.k,wann:wann(f.an)}))+'</p>'}
+ for(i=0;i<E.f.length&&i<4;i++){var f=E.f[i],L=[];for(w=0;w<NW;w++)if(f.m[w])L.push(t('ware.'+w)+' '+f.m[w]);h+='<p class="leise">'+esc(t('einkauf.fahrt',{ort:f.name||'?',liste:L.join(' · '),k:f.k,wann:wann(f.an)}))+(f.pf!=null&&f.pf!==100?' '+esc(t('einkauf.pf',{p:f.pf/100})):'')+'</p>'}
  if(E.log.length){var l=E.log[E.log.length-1];h+='<p class="leise">'+esc(t('einkauf.letzte',{ort:l.name||'?',m:l.m,wann:wann(l.tick)}))+'</p>'}
  var S=[];for(w=0;w<NW;w++)if(E.gek[w])S.push(t('ware.'+w)+' '+E.gek[w]);if(S.length)h+='<p class="leise">'+esc(t('einkauf.summe',{n:E.n,liste:S.join(' · '),g:E.gold}))+'</p>';
  return h}

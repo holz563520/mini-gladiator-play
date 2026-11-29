@@ -95,7 +95,15 @@ function laden(M,o){if(!o||o.n!==M.n||o.NG!==M.NG)return false;var T={};
  for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new M[f].constructor(M[f].length);if(!auspacken(o[f],A))return false;T[f]=A}
  for(var f in T)M[f].set(T[f]);return true}
 
-var API={daten:daten,fluss:fluss,neu:neu,setze:setze,ziel:ziel,schritt:schritt,bis:bis,ampel:ampel,info:info,details:details,sichern:sichern,laden:laden,packen:packen,auspacken:auspacken};
+// N12b2a: Einkauf des Parks (einkauf.js im Weltkern, über den Hauptkern). ekInfo: je Ware der Liste ids (waren.json-Kennungen) Grundpreis, Preisfaktor
+// und Vorrat ihrer Gruppe sowie die Gruppe (Waren derselben Gruppe teilen sich den Vorrat). ekKauf: der Kauf senkt den Vorrat der Gruppe (nie unter 0)
+// und weckt den Ort aus der Ruhe, damit der Preis nachzieht. Rückgabe: tatsächlich abgezogene Menge.
+function ekInfo(MD,M,k,ids){var G=M.NG,o=k*G,b=[],p=[],v=[],g=[];ids.forEach(function(id){var q=MD.wg[id],w=MD.W[id];
+  if(q==null){b.push(0);p.push(0);v.push(0);g.push(-1);return}b.push(w&&w.preis||1);p.push(Math.round(M.p[o+q]*1000)/1000);v.push(Math.max(0,Math.floor(M.v[o+q])));g.push(q)});
+ return{b:b,p:p,v:v,g:g}}
+function ekKauf(MD,M,k,id,m){var q=MD.wg[id];if(q==null||!(m>0)||!M.hat[k])return 0;var i=k*M.NG+q,t=Math.min(m,Math.max(0,M.v[i]));M.v[i]-=t;M.ruh[k]=0;return t}
+
+var API={ekInfo:ekInfo,ekKauf:ekKauf,daten:daten,fluss:fluss,neu:neu,setze:setze,ziel:ziel,schritt:schritt,bis:bis,ampel:ampel,info:info,details:details,sichern:sichern,laden:laden,packen:packen,auspacken:auspacken};
 root.AT3MARKT=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:this);

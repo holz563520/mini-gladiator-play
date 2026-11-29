@@ -159,6 +159,7 @@ var ARTEN={
  wirtschaft:function(w){return !!w&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)},
  ketten:function(w){return !!w&&G(w.an,1,1)},
  einkauf:function(w){return !!EK()&&EK().ARTEN.einkauf(w)},      // N12b1
+ einkaufMarkt:function(w){return !!EK()&&EK().ARTEN.einkaufMarkt(w)},      // N12b2a: Marktpreise und Quittung vom Hauptkern
  lieferung:function(w){return !!w&&G(w.von,1,4294967295)&&G(w.nach,1,4294967295)&&w.von!==w.nach&&G(w.ware,0,NW-1)&&G(w.menge,1,MAX_MENGE)},
  personRolle:function(w){return !!w&&G(w.id,1,M31)&&G(w.darf,0,127)},
  gladiatoren:function(w){return GLA().ARTEN.gladiatoren(w)},glaLot:function(w){return GLA().ARTEN.glaLot(w)},glaKauf:function(w){return GLA().ARTEN.glaKauf(w)},
@@ -167,7 +168,7 @@ function befehl(z,art,w){
  if(art==='wirtschaft'){if(z.war)return;z.war=neu(w.x,w.y);var P=PERS();if(P)P.start(z,w.x,w.y);return}
  if(!z.war)return;
  if(art==='ketten'){var Kt=KET();if(Kt&&!z.ket)Kt.start(z);return}
- if(art==='einkauf'){if(EK())EK().befehl(z,w);return}      // N12b1
+ if(art==='einkauf'||art==='einkaufMarkt'){if(EK())EK().befehl(z,w,art);return}      // N12b1, N12b2a
  if(art==='gladiatoren'||art==='glaLot'||art==='glaKauf'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'){GLA().befehl(z,art,w);return}      // G9c1: Gladiatoren und Sklavenmarkt
  if(art==='personRolle'){var P2=PERS();if(P2)P2.rolle(z,w.id,w.darf);return}
  var g=z.war,v=hole(g,T_LAGER,w.von),n=hole(g,T_LAGER,w.nach);if(!v||!n)return;

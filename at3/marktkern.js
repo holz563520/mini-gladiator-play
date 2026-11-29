@@ -13,6 +13,8 @@
 // N15b2c2: Marktstand im Spielstand. sichern {id} → markt {id, sicher: Stand oder null}: rechnet den angefangenen Spieltag zu Ende (Tagesgrenze) und packt Markt
 // (markt.sichern) und Händler (handel.sichern); laden {stand}: Stand merken, nach dem Vorbereiten aller Orte einsetzen (statt von Tag 0 aufzuholen), dann ab dem
 // gespeicherten Tag weiter. Passt der Stand nicht (anderer Seed, andere Ortszahl, kaputt), wird wie bisher von Tag 0 aufgeholt. Notausschalter ?n15b2c2=0.
+// N12b2a: Einkauf des Parks. einkauf {id, zellen, waren} → markt {id, tag, preise: [{zelle, k, b, p, v, g}]} (Orte über ihre Erdzelle, nur vorbereitete;
+// fehlt ein Ort, steht er nicht in der Liste); ekKauf {l: [zelle, Ware, Menge]*} senkt den Vorrat (markt.ekKauf). Notausschalter ?n12b2=0 (keine Antwort).
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -52,7 +54,12 @@ var SCHILD_MAX=256;
 function antwortSchilder(f,g){var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
   var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100)}
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
-function antwortMarkt(f,g){if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
+var EKA=!/[?&]n12b2=0/.test(Q),ZK=null;
+function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xffffff,i)}var k=ZK.get(z);return k==null?-1:k}
+function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;L.push(I)});
+ antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
+function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
+function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
  I.art='markt';I.id=f.id;I.gen=g;I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;
  if(H){var X=HA.info(HD,MD,H,f.k);I.gruppen.forEach(function(x){var e=X.gruppen[x.id];x.ein=e?e.ein:0;x.aus=e?e.aus:0});delete X.gruppen;I.handel=X}antwort(I)}
 // N15b1: Gleichschritt. Erst alle Orte vorbereiten (PH 0), dann je Spieltag T: Ankunft, Markttag aller Orte (PH 1), Abfahrten Ort für Ort (PH 2), Rückfahrten.
@@ -92,12 +99,12 @@ function einsetzen(){var o=LADE;LADE=null;LADEP=null;if(!o||(o.seed>>>0)!==seed|
  if(!HA.standLaden(H,o.h,PK)){ST.ladenFehler='handel';M.hat.fill(0);cur=0;handelNeu();return}   // Markt schon überschrieben: sauber von Tag 0 neu
  T=o.T|0;PH=1;cur=0;ANK=false;ck=0;ST.geladen=T;ST.ladenMs=performance.now()-t0}
 function laufHandel(t0,g){
- if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
+ if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.ek||f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
  while(performance.now()-t0<SCH){if(!einSchritt())break}
  var d=performance.now()-t0;ST.tagMs+=d;if(d>ST.maxSchMs)ST.maxSchMs=d;
  if(PH===0||T<ZIEL||fragen.length)weiter();else ST.runden++}
 function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return laufHandel(t0,g);
- while(fragen.length){var f=fragen.shift();if(f.liste){antwort({art:'markt',id:f.id,gen:g,fehler:'aus'});continue}if(f.schild){antwortSchilder(f,g);continue}if(f.k>=0&&f.k<n){vor(f.k);antwortMarkt(f,g)}else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
+ while(fragen.length){var f=fragen.shift();if(f.ek){antwortEinkauf(f,g);continue}if(f.liste){antwort({art:'markt',id:f.id,gen:g,fehler:'aus'});continue}if(f.schild){antwortSchilder(f,g);continue}if(f.k>=0&&f.k<n){vor(f.k);antwortMarkt(f,g)}else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
  while(cur<n&&performance.now()-t0<SCH){var neu=!M.hat[cur],t1=neu?performance.now():0;vor(cur);if(neu){var dt=performance.now()-t1;ST.orte++;ST.flussMs+=dt;if(dt>ST.maxOrtMs)ST.maxOrtMs=dt}cur++}
  var d=performance.now()-t0;ST.tagMs+=d;if(d>ST.maxSchMs)ST.maxSchMs=d;
  if(cur<n||fragen.length)weiter();else ST.runden++}
@@ -105,7 +112,7 @@ function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return 
 function handelNeu(){H=null;T=0;PH=0;ck=0;ANK=false;if(!N15B||!HD||!A||!A.kopf)return;
  try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n)}catch(x){H=null}}
 function nachricht(d){
- if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;
+ if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;ZK=null;
   daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
  else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
@@ -113,6 +120,8 @@ function nachricht(d){
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
  else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
  else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten
+ else if(d.art==='einkauf'&&EKA){fragen.push({id:d.id,k:-1,ek:1,zellen:Array.prototype.slice.call(d.zellen||[],0,16),waren:Array.prototype.slice.call(d.waren||[],0,8).map(String),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N12b2a
+ else if(d.art==='ekKauf'&&EKA){if(M&&(!H||PH>0))kaufen(d.l)}   // N12b2a: Kauf des Parks senkt den Vorrat
  else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
  else if(d.art==='stand')antwort({art:'marktStand',id:d.id,tag:ZIEL,n:n,fertig:!!M&&n>0&&(H?PH>0&&T>=ZIEL:cur>=n),st:ST,handel:H?{tag:T,st:H.st,wartend:H.ew.size}:null})}
 self.AT3MARKTKERN={nachricht:nachricht};
