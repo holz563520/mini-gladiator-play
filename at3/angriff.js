@@ -52,7 +52,8 @@ function gegner(H,W,r){var C=A(H),tag=W.tag|0,max=C.gegnerMax|0||6,L=[],LW=C.lei
  return L.slice(0,max)}
 function ortVon(W,r){var o=ids(W.orte)[r.ort]||(r.obj&&r.obj.ort&&ids(W.orte)[r.obj.ort]);return o?{id:o.id,name:o.name,x:o.x,y:o.y}:{id:r.ort||r.id||'?',name:r.name||'?'}}
 // Reise in Tagen: gerade Entfernung Heim → Ziel durch das Tempo (Felder je Tag), mindestens 1; ohne Lage der Standardwert
-function reise(H,W,r){var C=A(H),o=ortVon(W,r),h=(W.spieler||{}).heim;if(!h||o.x==null||h.x==null)return C.reiseStandard|0||1;
+function reise(H,W,r){if(W.reiseTage>0)return W.reiseTage|0;   // N10b2: im Spiel echte Reisetage aus angriffzug.js (Park → Ort)
+ var C=A(H),o=ortVon(W,r),h=(W.spieler||{}).heim;if(!h||o.x==null||h.x==null)return C.reiseStandard|0||1;
  var d=Math.sqrt((o.x-h.x)*(o.x-h.x)+(o.y-h.y)*(o.y-h.y));return Math.max(1,Math.ceil(d/Math.max(1,C.tempo|0)))}
 function anzahl(H,auf){var t=auf.trupp;return t==null?A(H).truppStandard|0:Array.isArray(t)?t.length:t|0}
 

@@ -11,7 +11,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||''));
 var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
-var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall'];   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
+var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen'];   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 // Ortsbilanz-Grundwert aus Seed und Ortsnummer (Vorschlag, Regel 11): Wohlstand 35–75, Stimmung 40–70, Handel 100
@@ -53,7 +53,8 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  if(w.zw)D.zw=w.zw.map(function(e){return e.slice()});
  if(LEU&&LEU.merke&&w.h==='bestechen')w.kon.forEach(function(nr){LEU.merke(z,w.k,nr,2,z.tick)})}   // Kontakt-Bit 2: bestochen
 // Stand des Orts k für die Anzeige (Kopie, Abgelaufenes ohne)
-function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},zw:null,log:[]};r.gold=kasse(z);var D=z.dwi;if(!D)return r;
+function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;   // N10b2: Park für die Reisezeit
+var D=z.dwi;if(!D)return r;
  var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}));r.tot=JSON.parse(JSON.stringify(O.tot||{}))}
  if(D.zw)r.zw=D.zw.map(function(e){return e.slice()});
  r.log=D.log.filter(function(e){return e.k===(k|0)}).slice(-10);return r}
@@ -86,7 +87,7 @@ if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe
  (v.extra||[]).forEach(function(p){dazu(p,p.rolle==='chef'?'chef':p.rolle==='kopf'?'leiter':p.rolle==='vorarbeiter'?'vorarbeiter':'arbeiter')});
  var chef=ORT.chef?pid(ORT.chef.nr):null,kopf={};ORT.geb.forEach(function(g,i){if(g.kopfP)kopf[i]=pid(g.kopfP.nr)});
  W.personen.forEach(function(q){W.aemter.push({id:'a:'+q.id,inhaber:q.id,kette:'stadt',stufe:q.stufe,herrschaft:oid});
-  var oben=q.stufe==='leiter'?chef:q.stufe==='chef'?null:kopf[q.geb],s=oben&&q.id+'>'+oben,b0=s&&D.bez[q.nr+'>'+P[oben].nr];   // „Answers to“ als Freundschaft (Vorschlag)
+  var oben=q.stufe==='leiter'?chef:q.stufe==='chef'?null:kopf[q.geb];if(oben&&!P[oben])oben=null;var s=oben&&q.id+'>'+oben,b0=s&&D.bez[q.nr+'>'+P[oben].nr];   // „Answers to“ als Freundschaft (Vorschlag)
   if(oben&&oben!==q.id)W.beziehungen.push({von:q.id,zu:oben,art:'freundschaft',wert:b0!=null?b0:q.stufe==='leiter'?60:50});
   var g=D.gef[q.nr];if(g&&g[1]>W.tag)W.beziehungen.push({von:q.id,zu:'spieler',art:'gefaelligkeit',wert:g[0],bis:g[1]});
   var t=D.pat&&D.pat[q.nr];if(t&&t[1]>W.tag)W.beziehungen.push({von:'spieler',zu:q.id,art:'patronage',wert:t[0],bis:t[1]})});   // N10d1: angeworben
@@ -119,7 +120,7 @@ function bilanz(D,H){var B=D.basis,r={};BILANZ.forEach(function(f){var d=0;(D.ei
 // ── Anzeige (nur im Browser) ──
 var UI={H:null,K:null,T:null,L:null,N:null};
 function laden(json){if(UI.L)return UI.L;var X=root.AT3HANDLUNG_N10D&&!root.AT3HANDLUNG_N10D.AUS?root.AT3HANDLUNG_N10D:null;   // N10d1: Erpressen, Anwerben (eigene Daten und Texte)
- return UI.L=Promise.all([json('daten/handlungen.json'),json('daten/politik.json'),json('sprache/dwi-en.json'),X?json('daten/handlungen-n10d.json'):null,root.AT3NACHFOLGE?json('daten/nachfolge.json'):null]).then(function(d){UI.H=d[0];UI.K=d[1];UI.T=d[2].texte;UI.N=d[4]||{};
+ return UI.L=Promise.all([json('daten/handlungen.json'),json('daten/politik.json'),json('sprache/dwi-en.json'),X?json('daten/handlungen-n10d.json'):null,root.AT3NACHFOLGE?json('daten/nachfolge.json'):null,root.AT3ANGRIFFZUG&&!root.AT3ANGRIFFZUG.AUS?root.AT3ANGRIFFZUG.laden(json).catch(function(x){console.warn('Angriff:',x)}):null]).then(function(d){UI.H=d[0];UI.K=d[1];UI.T=d[2].texte;UI.N=d[4]||{};   // N10b2: Texte des Angriffs
   var HT=UI.H.hunde&&UI.H.hunde.spiel&&UI.H.hunde.spiel.texte;if(HT)Object.keys(HT).forEach(function(k){if(!(k in UI.T))UI.T[k]=HT[k]});   // N10c2
   if(X&&d[3]){X.verbinden(UI.H,d[3]);Object.keys(d[3].texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d[3].texte[k]})}return n10d2(json)}).then(function(){return true},function(x){UI.L=null;throw x})}
 // N10d2: Sabotage und Überfall (eigene Datei und Daten, Notausschalter ?n10d2=0 in handlungen-n10d2.js)
@@ -127,6 +128,9 @@ function n10d2(json){var X2=root.AT3HANDLUNG_N10D2;if(!X2||X2.AUS)return null;re
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function plus(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
 var CTX={ketten:{stadt:STUFEN}};
+// N10b2: Angreifen im Spiel (angriffzug.js, angriff.js, Figuren aus stadtfigur.js); ohne diese Dateien bleibt Angreifen „kommt“
+function AZ(){var a=root.AT3ANGRIFFZUG;return a&&!a.AUS&&a._ui.T&&root.AT3ANGRIFF&&!root.AT3ANGRIFF.AUS&&root.AT3STADTFIGUR?a:null}
+var CTXK={ketten:CTX.ketten,kampf:true};function ctx(){return AZ()?CTXK:CTX}
 // Folgen in Worten (höchstens 6 Zeilen)
 function folgenText(F,W,tag){var P={};W.personen.forEach(function(p){P[p.id]=p});var R=[];
  F.forEach(function(f){var p=P[f.ziel],n=p?p.name:'';
@@ -148,23 +152,31 @@ function knopf(a,v,text,klein,aus){var e=ZU.v.esc;return '<button class="knopf r
 function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=root.AT3HANDLUNG.ziel(W,z),h='<h3>'+e(tx('dwi.titel',{name:r.name||v.ortName}))+'</h3>';
  h+='<p class="leise">'+e(tx('dwi.gold',{n:W.spieler.gold}))+'</p>';var stat={ziel:z.art+':'+z.id,stufe:ZU.stufe,gold:W.spieler.gold};
  var HD=root.AT3HANDLUNG;
- if(ZU.stufe==='menue'){var M=HD.menue(H,K,W,CTX,z);stat.menue=M.map(function(m){return m.id+':'+m.stand});
+ if(ZU.stufe==='menue'){var M=HD.menue(H,K,W,ctx(),z);stat.menue=M.map(function(m){return m.id+':'+m.stand});
   if(!M.length)h+='<p class="leise">'+e(tx('dwi.nichts'))+'</p>';
   M.forEach(function(m){h+=knopf('h',m.id,m.en,m.stand==='bereit'?m.kurz:m.stand==='kommt'?tx('dwi.kommt'):m.grundEn,m.stand!=='bereit')})}
  else if(ZU.stufe==='art'){var A=HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(tx('dwi.welches'))+'</p>';
   A.forEach(function(a){var g=HD.grund(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id});h+=knopf('a',a.id,tx('dwi.art.'+a.id),g?HD.grundEn(H,g):tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id})}),!!g)})}
- else if(ZU.stufe==='vor'){var auf={handlung:ZU.h,ziel:z,art:ZU.a},V=HD.vorschau(H,K,W,CTX,auf);stat.ok=V.ok;stat.preis=V.preis;
+ else if(ZU.stufe==='trupp'){var Z=AZ(),KD=Z.kader(root.AT3SPIEL&&root.AT3SPIEL.glad);stat.trupp=ZU.tr.slice();h+='<p>'+e(Z.tx('ang.wer',{max:Z.MAXT}))+'</p>';   // N10b2: eigene Gladiatoren wählen
+  if(!KD.length)h+='<p class="leise">'+e(Z.tx('ang.keiner'))+'</p>';
+  KD.forEach(function(g){var an=ZU.tr.indexOf(g.id)>=0;h+=knopf('t',g.id,(an?'✓ ':'')+g.name,g.grund||g.kurz,!!g.grund||!an&&ZU.tr.length>=Z.MAXT)});
+  h+=knopf('weiter','',Z.tx('ang.weiter',{n:ZU.tr.length}),'',!ZU.tr.length)}
+ else if(ZU.stufe==='vor'){var ang=ZU.h==='angreifen'&&AZ();if(ang)W=AZ().welt(DW,v);var auf={handlung:ZU.h,ziel:z,art:ZU.a,trupp:ang?ZU.tr.slice():undefined},V=HD.vorschau(H,K,W,ctx(),auf);stat.ok=V.ok;stat.preis=V.preis;
+  if(ang){stat.tage=W.reiseTage;if(V.ok)V.satz+=' '+AZ().tx('ang.vor')}
   h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde')h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
  else if(ZU.stufe==='fertig'){var R=ZU.erg;stat.ok=R.ok;stat.q=ZU.q;stat.kern=R.kern;h+='<p class="satz">'+e(R.satz)+'</p>';
-  if(R.kern===-2);else if(R.ok&&R.kern===0)h+='<p>'+e(tx('dwi.abgelehnt'))+'</p>';else if(R.ok)h+='<p>'+e(tx(R.kern===1?'dwi.erledigt':'dwi.unterwegs'))+'</p><ul>'+R.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
+  if(R.ang){h+=R.ok&&R.kern!==0?'<p>'+e(AZ().tx(R.kern===1?'ang.los':'ang.unterwegs',{tage:R.tage}))+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10b2: Trupp unterwegs
+  else if(R.kern===-2);else if(R.ok&&R.kern===0)h+='<p>'+e(tx('dwi.abgelehnt'))+'</p>';else if(R.ok)h+='<p>'+e(tx(R.kern===1?'dwi.erledigt':'dwi.unterwegs'))+'</p><ul>'+R.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
  h+='<div class="seiten">'+(ZU.stufe!=='menue'&&ZU.stufe!=='fertig'?'<button class="knopf klein" data-d="zurueck">'+e(tx('dwi.zurueck'))+'</button>':'<span></span>')+'<button class="knopf klein" data-d="zu">'+e(tx('dwi.zu'))+'</button></div>';
  el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.dwi=stat}
 function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a=b.dataset.d,v=b.dataset.v;
- if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&ZU.h==='geruecht'?'art':'menue';return malen()}
- if(a==='h'){ZU.h=v;ZU.a='';ZU.stufe=v==='geruecht'?'art':'vor';return malen()}
+ if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&ZU.h==='geruecht'?'art':ZU.stufe==='vor'&&ZU.h==='angreifen'&&AZ()?'trupp':'menue';return malen()}
+ if(a==='h'){ZU.h=v;ZU.a='';ZU.tr=[];ZU.stufe=v==='geruecht'?'art':v==='angreifen'&&AZ()?'trupp':'vor';return malen()}
+ if(a==='t'){var id=+v,i=ZU.tr.indexOf(id);if(i>=0)ZU.tr.splice(i,1);else if(ZU.tr.length<AZ().MAXT)ZU.tr.push(id);return malen()}   // N10b2
+ if(a==='weiter'){ZU.stufe='vor';return malen()}
  if(a==='a'){ZU.a=v;ZU.stufe='vor';return malen()}
  if(a==='los')return los()}
-function los(){var v=ZU.v,H=UI.H,K=UI.K,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;
+function los(){if(ZU.h==='angreifen'&&AZ())return angLos();var v=ZU.v,H=UI.H,K=UI.K,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;
  if(ZU.h==='hunde')return hatz(v,W,auf,q);weiter(v,W,auf,q,null)}
 function weiter(v,W,auf,q,kampf){var H=UI.H,K=UI.K,HD=root.AT3HANDLUNG;
  var R=HD.ausfuehren(H,UI.N||{},K,W,CTX,auf);if(!R.ok){ZU.erg={ok:false,satz:R.satz};ZU.stufe='fertig';return malen()}
@@ -186,6 +198,13 @@ function hatz(v,W,auf,q){var HH=root.AT3HUNDEHATZ,Q=DW.kampfQuelle,vv=v;
  ZU.erg={ok:true,satz:tx('dwi.hatz.laeuft'),text:[],kern:-2};ZU.stufe='fertig';ZU.q=q;malen();
  return Promise.resolve(Q()).then(function(x){var KA=x.KA;return HH.kaempfe(UI.H,UI.K,W,CTX,auf,hilfe(),KA,{erzeuge:function(w){return KA.erzeuge(w,'',x.v)},rechne:function(a){return KA.rechne(a,'',x.v)}})})
   .then(function(k){if(ZU.v!==vv||ZU.q!==q)return;auf.kampf=k;weiter(v,W,auf,q,k)},function(e){if(ZU.v!==vv||ZU.q!==q)return;ZU.erg={ok:false,satz:tx('dwi.hatz.fehler')+' '+(e&&e.message||e)};malen()})}
+// N10b2: Trupp losschicken (Befehl angriff, Weltkern prüft Reise, Gold und Gladiatoren); Ergebnis aus der Gladiatorenmeldung
+function angLos(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,Z=AZ(),W=Z.welt(DW,v),auf={handlung:'angreifen',ziel:v.ziel,trupp:ZU.tr.slice()},V=HD.vorschau(H,K,W,CTXK,auf),q='a'+Date.now().toString(36)+(Math.random()*1e4|0);
+ if(!V.ok){ZU.erg={ok:false,satz:V.satz};ZU.stufe='fertig';return malen()}
+ var w=Z.befehlFuer(W,auf,v,V.preis,q);if(!w||!v.angriff){ZU.erg={ok:false,satz:Z.tx('ang.zuweit')};ZU.stufe='fertig';return malen()}
+ v.angriff(w);ZU.q=q;ZU.erg={ok:true,ang:true,satz:V.satz,text:[],kern:-1,tage:w.tage};ZU.stufe='fertig';malen();
+ var vv=v,n=0;(function warte(){setTimeout(function(){if(ZU.v!==vv||ZU.q!==q)return;var G=root.AT3SPIEL&&root.AT3SPIEL.glad,M=G&&G.meld||[],m=M.filter(function(x){return x.ang&&x.q===q}).pop(),
+  da=G&&G.ang&&G.ang.zug.some(function(t){return t.q===q});if(da||m){ZU.erg.kern=da||m.ok?1:0;return malen()}if(++n<10)warte()},400)})()}
 // Zeile im Profil: Ruf, Haltung, Gefälligkeit (Folgen in der Rangordnung)
 function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
  if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});return s}
@@ -193,7 +212,7 @@ function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.tot!=nul
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
  (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}
 
-var DW={AUS:AUS,TAG:TAG,ARTEN:ARTEN,BILANZ:BILANZ,STUFEN:STUFEN,CTX:CTX,basis:basis,neu:neu,befehl:befehl,fuerOrt:fuerOrt,an:an,stand:stand,ausStand:ausStand,
+var DW={ctx:ctx,AUS:AUS,TAG:TAG,ARTEN:ARTEN,BILANZ:BILANZ,STUFEN:STUFEN,CTX:CTX,basis:basis,neu:neu,befehl:befehl,fuerOrt:fuerOrt,an:an,stand:stand,ausStand:ausStand,
  welt:welt,zwinger:zwinger,zwNach:zwNach,HATZ_AUS:HATZ_AUS,kampfQuelle:null,gruppen:gruppen,befehlAus:befehlAus,bilanz:bilanz,rufVon:rufVon,halVon:halVon,laden:laden,zeigen:zeigen,zu:zu,personZeile:personZeile,ortZeilen:ortZeilen,folgenText:folgenText,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=DW;else root.AT3DWI=DW;
 })(typeof self!=='undefined'?self:this);

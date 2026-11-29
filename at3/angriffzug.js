@@ -1,0 +1,148 @@
+// WAS DIE DATEI TUT: Angreifen im Spiel (AT3 Schritt N10b2a, baut auf N10b1 angriff.js auf). Zwei Teile in einer Datei wie dealwithit.js:
+// 1) Weltkern (gladiatoren.js, Spielstand z.gla.ang): Befehl „angriff“ zieht den Preis vom Bau ab und schickt den Trupp eigener Gladiatoren los (sie gehen zum Parkausgang
+//    und sind fort, Arbeit ruht, personen.js A_FORT). Reisezeit aus der Luftlinie Park → Ort (Straße 1,3 × Luftlinie, zu Fuß wie reisen.js TEMPO[0]); Reisetage für den
+//    Preis wie N10b1 (mindestens 1). Bei der Ankunft ist der Kampf fällig; Befehl „angriffErgebnis“ schreibt die eigenen Gladiatoren über kampfanschluss.js
+//    KA.zurueckschreiben GENAU EINMAL zurück (Buch), bucht die Folgen der Gegner in den Spielstand von Deal with it (z.dwi: Ruf, Haltung, Stimmung, Tote mit Nachfolger)
+//    und schickt die Überlebenden heim (gleiche Reisezeit); daheim arbeiten sie wieder. Tote eigene Gladiatoren landen wie in der Arena in der Halle der Gefallenen.
+// 2) Hauptkern: Trupp wählen (Liste aus der Gladiatorenmeldung), Vorschau mit echter Reisezeit, „Do it“ schickt den Befehl mit einem Abzug der kleinen Welt (ohne Rohdaten,
+//    gedeckelt), damit der Kampf auch später und ohne offene Stadtansicht dieselben Gegner hat. Bei der Ankunft fragt das Spiel: ansehen (Kampffenster) oder nur Ergebnis
+//    (Kampfkern, ohne Fenster). Gerechnet wird im Kampfkern (G9, unverändert); die Folgen rechnen handlungen.js und angriff.js aus dem fertigen Ergebnis.
+// Spielerschutz (E15): nur Personen der Stadtansicht sind Ziel, eigene nie; keine Feindschaft gegen den Spieler, niemand schlägt zurück (Prüfer aus handlungen.js).
+// Kosten: höchstens 3 Trupps, Prüfung alle 20 Ticks, Abzug höchstens 100 KB je Trupp und nur bis zum Kampf. Notausschalter ?n10b2=0 (Angreifen bleibt „kommt“).
+(function(root){
+'use strict';
+var AUS=!!(root.location&&/[?&](n10b2|n10b)=0/.test(root.location.search||''));
+var STAND=1, TAG=12000, WX=614400, A_FORT=14, MAXZ=3, MAXT=5, MAXSNAP=100000, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60;   // Vorschläge (Regel 11): Straße 1,3 × Luftlinie, zu Fuß 20 (reisen.js), mindestens 1.200 Ticks (eine Spielstunde … zwei)
+function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
+function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
+function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
+function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}
+function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
+function txt(s,n){return typeof s==='string'&&s.length<=n}
+function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
+function tagVon(t){return Math.floor(t/TAG)}
+
+// ── Reise (in beiden Kernen gleich): Luftlinie in Feldern (Welt läuft ringsum), Ticks, Reisetage für den Preis
+function ab(a,b){var d=Math.abs(a-b);return d>WX/2?WX-d:d}
+function weit(h,p){return h&&p?Math.max(ab(h[0],p[0]),Math.abs(h[1]-p[1])):0}
+function ticks(d){return Math.max(MIN_T,Math.ceil(d*UMWEG/TEMPO))}
+function tage(t){return Math.max(1,Math.ceil(t/TAG))}
+function reise(h,p){var t=ticks(weit(h,p));return{ticks:t,tage:tage(t)}}
+
+// ── 1) Weltkern ──
+var ZIELE=['person','gruppe','gebaeude'];
+var ARTEN={
+ angriff:function(w){return !AUS&&!!w&&ganz(w.k,0,1048575)&&txt(w.q,40)&&!!w.q&&!!w.ziel&&ZIELE.indexOf(w.ziel.art)>=0&&txt(w.ziel.id,60)&&txt(w.ziel.name||'',80)&&txt(w.ort,80)&&
+  ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&Array.isArray(w.ids)&&w.ids.length>=1&&w.ids.length<=MAXT&&w.ids.every(function(i){return ganz(i,1,2147483647)})&&
+  ganz(w.preis,0,1000000)&&ganz(w.tage,1,3650)&&ganz(w.seed,0,4294967295)&&txt(w.snap,MAXSNAP)},
+ angriffErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&
+  w.einheiten.every(function(e){return !!e&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&(w.dwi===null||(DWM()&&DWM().ARTEN.dwi(w.dwi)))&&
+  Array.isArray(w.tot)&&w.tot.length<=12&&w.tot.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],0,4194303)&&ganz(e[1],-1,4194303)})&&ganz(w.gtot,0,64)}};
+function neu(){return{n:1,zug:[],buch:{erledigt:{}},letzt:null}}
+function melde(a,m){if(!a.meld)a.meld=[];m.ang=1;a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
+function imZug(a,id){var A=a.ang;return !!A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0})}
+function weg(z,id){var a=z.gla;return !!a&&imZug(a,id)}
+function imTermin(a,id){var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
+function los(z,ids){var P=PERS(),g=z.per;if(!g)return;ids.forEach(function(id){var c=P.finde(g,id);if(c&&c.auf===A_FORT)P.los(g,c)})}
+function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a.ang=neu()),P=PERS();
+ if(art==='angriff'){
+  if(A.zug.length>=MAXZ){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w.q});return}
+  var ids=[];w.ids.forEach(function(id){var r=a.per[id],c=z.per&&P.finde(z.per,id);if(r&&c&&!(r.zustand&&r.zustand.tot)&&!r.ruht&&ids.indexOf(id)<0&&!imZug(a,id)&&!imTermin(a,id))ids.push(id)});
+  if(ids.length!==w.ids.length){melde(a,{tick:z.tick,ok:0,grund:'nobody',q:w.q});return}
+  var R=reise([a.sx,a.sy],[w.x,w.y]);if(R.tage!==w.tage){melde(a,{tick:z.tick,ok:0,grund:'weg',q:w.q});return}       // Hauptkern hat mit derselben Rechnung den Preis gemacht
+  if(!z.bau&&BAU())z.bau=BAU().neu();      // wie Befehl dwi: Kasse mit Startgold
+  if(!z.bau||(z.bau.gold|0)<w.preis){melde(a,{tick:z.tick,ok:0,grund:'gold',q:w.q});return}
+  z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;
+  ids.forEach(function(id){var c=P.finde(z.per,id);P.los(z.per,c);c.auf=A_FORT;P.geh(z,c,a.sx,a.sy)});           // zum Parkausgang, dann fort
+  A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x:w.x,y:w.y,ids:ids,ab:z.tick,an:z.tick+R.ticks,t:R.ticks,tage:R.tage,preis:w.preis,seed:w.seed>>>0,snap:w.snap,zu:0,heim:0,erg:null});
+  melde(a,{tick:z.tick,ok:1,q:w.q,an:z.tick+R.ticks});return}
+ if(art==='angriffErgebnis'){var t=null;A.zug.forEach(function(x){if(x.q===w.q&&x.zu===1)t=x});if(!t)return;
+  var k={};t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
+  var erg={auftrag:t.q,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
+   verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
+  if(!KA().zurueckschreiben(A.buch,{id:t.q},erg,k))return;
+  var ks=Object.keys(A.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete A.buch.erledigt[x]});
+  var tote=[],r=a.ar;t.ids.slice().forEach(function(id){var p=a.per[id];if(!p||!p.g)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;
+   if(zs.tot||p.g.dead){var name=String(p.g.name||'?').slice(0,80);if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(name);
+    if(r&&r.gef){r.gef.push({name:name,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z.tick),kampf:'Raid on '+t.ort,skulls:0});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
+   var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
+  t.ids=t.ids.filter(function(id){return !!a.per[id]});
+  var D=DWM();if(D){if(w.dwi){var dw=JSON.parse(JSON.stringify(w.dwi));dw.k=t.k;dw.preis=0;D.befehl(z,'dwi',dw,null)}}   // Tote bucht der dwi-Befehl (N10c2: tot = Personennummern, Tote bleiben tot)
+  t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,tote:tote,gtot:w.gtot|0};
+  melde(a,{tick:z.tick,ok:1,q:t.q,ende:1});return}}
+// alle 20 Ticks: Ankunft (Kampf fällig), Heimkehr (wieder an die Arbeit)
+function schritt(z){var a=z.gla,A=a&&a.ang;if(AUS||!A||!A.zug.length||z.tick%20)return;
+ A.zug.slice().forEach(function(t){
+  if(t.zu===0&&z.tick>=t.an){t.zu=1;a.zaehler++}
+  else if(t.zu===2&&z.tick>=t.heim){los(z,t.ids);A.zug.splice(A.zug.indexOf(t),1);
+   A.letzt={q:t.q,ort:t.ort,ziel:t.ziel.name,sieger:t.erg?t.erg.sieger:-1,tote:t.erg?t.erg.tote:[],gtot:t.erg?t.erg.gtot:0,heim:t.ids.length,tag:tagVon(z.tick)};a.zaehler++}})}
+// Kurzbild für die Gladiatorenmeldung (ohne Abzug)
+function kurz(z){var A=z.gla&&z.gla.ang;if(!A)return null;
+ return{zug:A.zug.map(function(t){return{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,ids:t.ids.slice(),an:t.an,heim:t.heim,zu:t.zu,tage:t.tage,erg:t.erg}}),letzt:A.letzt}}
+// volle Daten für den Kampf (nur auf Nachfrage, nur ein fälliger Trupp): Abzug, Seed, Kämpfer mit 1.0-Daten und Herkunft
+function daten(z,q){var a=z.gla,A=a&&a.ang;if(!A)return null;var t=null;A.zug.forEach(function(x){if(x.q===q&&x.zu===1)t=x});if(!t)return null;
+ return JSON.parse(JSON.stringify({zug:{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,seed:t.seed,snap:t.snap,tage:t.tage,ids:t.ids},
+  kader:t.ids.map(function(id){var p=a.per[id];return p&&p.g?{pid:id,g:p.g,her:p.her,geb:p.geb}:null}).filter(Boolean)}))}
+function abdruck(A,f){f(A.n);f(A.zug.length);A.zug.forEach(function(t){f(t.k);f(t.an);f(t.zu);f(t.heim);f(t.ids.length);t.ids.forEach(f)});f(Object.keys(A.buch.erledigt).length)}
+function stand(A){return A?JSON.parse(JSON.stringify({format:STAND,n:A.n,zug:A.zug,buch:A.buch,letzt:A.letzt})):null}
+function ausStand(d){if(d==null)return null;if(!d||d.format!==STAND||!Array.isArray(d.zug)||d.zug.length>MAXZ||!d.buch||typeof d.buch.erledigt!=='object')return false;
+ var ok=d.zug.every(function(t){return !!t&&txt(t.q,40)&&ganz(t.k,0,1048575)&&Array.isArray(t.ids)&&t.ids.every(function(i){return ganz(i,1,2147483647)})&&ganz(t.an,0,4e15)&&ganz(t.t,0,4e15)&&
+  ganz(t.zu,0,2)&&ganz(t.heim,0,4e15)&&txt(t.snap,MAXSNAP)&&!!t.ziel});if(!ok)return false;
+ return{n:d.n|0||1,zug:JSON.parse(JSON.stringify(d.zug)),buch:{erledigt:Object.assign({},d.buch.erledigt)},letzt:d.letzt||null}}
+
+// ── 2) Hauptkern ──
+var UI={T:null,L:null,frage:'',laeuft:false,fertig:{}};
+function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
+function laden(json){if(UI.L)return UI.L;return UI.L=Promise.all([json('sprache/angriff-en.json'),json('daten/nachfolge.json')]).then(function(d){UI.T=d[0].texte;UI.N=d[1];return true},function(x){UI.L=null;throw x})}
+// eigene Gladiatoren für die Auswahl: frei, ruhend (verletzt), in der Arena eingeplant, schon unterwegs
+function kader(G){if(!G||!G.per)return[];var A=G.arena&&G.arena.termin,Z=(G.ang&&G.ang.zug)||[],L=[];
+ Object.keys(G.per).map(Number).sort(function(a,b){return a-b}).forEach(function(id){var p=G.per[id],g='';
+  if(Z.some(function(t){return t.ids.indexOf(id)>=0}))g=tx('ang.g.weg');else if(A&&A.ids.indexOf(id)>=0)g=tx('ang.g.arena');else if(p.ruht)g=tx('ang.g.ruht');
+  L.push({id:id,name:p.name,grund:g,kurz:tx('ang.g.frei',{hp:p.hp==null?100:p.hp})})});return L}
+// Abzug der kleinen Welt mit den Profilwerten der Stadtleute (Gegner aus dem Profil, N10b1) und der echten Reisezeit
+function welt(DW,v){var W=DW.welt(v),G=(v.ORT&&v.ORT.geb)||[];W.personen.forEach(function(q){var p=q.p;if(!p)return;
+  ['k','alter','stand','kultur','vor','fam','zug','laster'].forEach(function(f){if(p[f]!=null)q[f]=p[f]});var g=G[p.geb];if(g&&g.zweig&&p.rolle!=='chef')q.zweig=g.zweig});
+ var D=v.ORT&&v.ORT.dwi,R=reise(D&&D.heim,v.punkt);W.reiseTage=D&&D.heim&&v.punkt?R.tage:0;W.reiseTicks=R.ticks;return W}
+function abzug(W){var s=JSON.stringify(W,function(k,x){return k==='p'?undefined:x});return s.length<=MAXSNAP?s:''}
+// „Do it“: Befehl angriff (Hauptkern rechnet Preis und Vorschau wie N10b1, Weltkern prüft Reise, Gold und Gladiatoren selbst)
+function befehlFuer(W,auf,v,preis,q){var r=root.AT3HANDLUNG.ziel(W,auf.ziel),s=abzug(W);if(!s||!v.punkt)return null;
+ return{k:v.k|0,q:q,ziel:{art:auf.ziel.art,id:String(auf.ziel.id),name:String(r.name||'').slice(0,80)},ort:String(v.ortName||'').slice(0,80),x:v.punkt[0]|0,y:v.punkt[1]|0,
+  ids:auf.trupp.slice(),preis:preis|0,tage:W.reiseTage|0,seed:(Math.random()*4294967296)>>>0,snap:s}}
+// Kämpfer des Trupps für KA.auftrag (Herkunft ist Pflicht; ohne bekannte Herkunft der eigene Ludus)
+function trupp(kd){return kd.map(function(k){var h=k.her&&k.her.name&&k.her.ortId!=null?k.her:{art:'schule',ortId:0,name:'The Ludus'},b=k.geb&&k.geb.name&&k.geb.ortId!=null?k.geb:{ortId:h.ortId,name:h.name};
+ return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}})}
+// Ergebnis → Befehl angriffErgebnis: eigene Einheiten (Team 0) mit 1.0-Daten, Folgen als dwi-Befehl (Preis 0, schon bezahlt), Tote mit Nachfolger
+function ergebnisBefehl(H,K,W,D,erg,CTX){var HD=root.AT3HANDLUNG,DW=root.AT3DWI,Z=D.zug,auf={handlung:'angreifen',ziel:Z.ziel,trupp:Z.ids.slice(),id:Z.q,ergebnis:erg};
+ var ctx=Object.assign({},CTX,{kampf:true}),R=HD.ausfuehren(H,UI.N||{},K,W,ctx,auf),w=null,tot=[],nach={},gtot=0;
+ erg.einheiten.forEach(function(u){if(u.team===1&&u.tot)gtot++});
+ if(R.ok){w=DW.befehlAus(W,R.welt,auf,Z.k,0,Z.q);w.h='angreifen';var P={};W.personen.forEach(function(p){P[p.id]=p});
+  R.folgen.forEach(function(f){if(f.art==='nachfolger'&&f.alt&&f.wert&&P[f.wert])nach[f.alt]=P[f.wert].nr});
+  R.folgen.forEach(function(f){if(f.art==='tod'&&P[f.ziel])tot.push([P[f.ziel].nr,nach[f.ziel]!=null?nach[f.ziel]:-1])})}
+ var meine={};Z.ids.forEach(function(id){meine[id]=1});
+ return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),
+  einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache}})},
+  satz:R.ok?R.satz:'',ok:R.ok}}
+// Kampf eines fälligen Trupps: o = {kern, anschluss(), json, V, pause, weiter, info(text), sprich(text), CTX}
+function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,H=null,K=null;
+ return laden(o.json).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({angriff:q}),o.json('daten/handlungen.json'),o.json('daten/politik.json')])}).then(function(r){var KA=r[0];D=r[1];H=r[2];K=r[3];
+  if(!D||!D.zug||!D.kader.length)throw new Error('no data');var W=JSON.parse(D.zug.snap),AG=root.AT3ANGRIFF,T=AG.kampfTeams(H,W,{ziel:D.zug.ziel},trupp(D.kader));
+  if(!T.rot.length)throw new Error('nobody');D.W=W;var A=KA.auftrag(q,D.zug.seed,T,tx('ang.titel',{ort:D.zug.ort}));
+  return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
+  var B=ergebnisBefehl(H,K,D.W,D,erg,o.CTX);UI.fertig[q]=1;o.kern.befehl('angriffErgebnis',B.w);
+  var s=tx(erg.sieger===0?'ang.sieg':erg.sieger===1?'ang.niederlage':'ang.offen',{ort:D.zug.ort,name:D.zug.ziel.name,n:B.w.gtot});o.info(s);if(o.sprich)o.sprich(s);return B},
+  function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Angriff:',e);o.info(tx('ang.fehler',{e:x}))}return null})}
+// Frage bei der Ankunft (wie die Arena: ansehen oder nur Ergebnis); einmal je Trupp, solange sie offen ist, steht die Weltuhr
+function melden(G,o){var Z=G&&G.ang&&G.ang.zug||[],t=null;Z.forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage'))return;   // nie zwei Fragen (Weltuhr)
+ laden(o.json).then(function(){if(UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage'))return;o.pause();var d=document.createElement('div');d.id='angriffFrage';d.className='arena-frage';UI.frage=t.q;
+  d.innerHTML='<div class="arena-frage-box"><b>'+o.esc(tx('ang.frage',{ort:t.ort}))+'</b><br><span class="leise">'+o.esc(tx('ang.frage.leise',{name:t.ziel.name,n:t.ids.length}))+'</span><br>'+
+   '<button class="knopf" data-wahl="kampf">'+o.esc(tx('ang.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+o.esc(tx('ang.nurerg'))+'</button></div>';
+  document.body.appendChild(d);if(o.sprich)o.sprich(tx('ang.frage',{ort:t.ort}));
+  [].forEach.call(d.querySelectorAll('[data-wahl]'),function(b){b.onclick=function(){d.remove();o.weiter();kampf(o,t.q,b.dataset.wahl)}})},function(e){console.warn('Angriff:',e)})}
+// Zeile im Kopf der Stadtansicht: eigene Trupps zu diesem Ort und der letzte Ausgang
+function zeilen(G,k){var R=[],A=G&&G.ang,tick=(G&&G.heute|0)*TAG;if(!A||!UI.T)return R;A.zug.forEach(function(t){if(t.k!==k)return;
+ R.push(t.zu===0?tx('ang.z.hin',{n:t.ids.length,tage:Math.max(0,Math.ceil((t.an-tick)/TAG))}):t.zu===1?tx('ang.z.da',{n:t.ids.length}):tx('ang.z.heim',{n:t.ids.length}))});return R}
+
+var AZ={AUS:AUS,STAND:STAND,A_FORT:A_FORT,MAXT:MAXT,MAXSNAP:MAXSNAP,TAG:TAG,ARTEN:ARTEN,reise:reise,ticks:ticks,tage:tage,weit:weit,neu:neu,befehl:befehl,schritt:schritt,kurz:kurz,daten:daten,
+ abdruck:abdruck,stand:stand,ausStand:ausStand,weg:weg,laden:laden,tx:tx,kader:kader,welt:welt,abzug:abzug,befehlFuer:befehlFuer,trupp:trupp,ergebnisBefehl:ergebnisBefehl,kampf:kampf,melden:melden,zeilen:zeilen,_ui:UI};
+if(typeof module!=='undefined'&&module.exports)module.exports=AZ;else root.AT3ANGRIFFZUG=AZ;
+})(typeof self!=='undefined'?self:this);

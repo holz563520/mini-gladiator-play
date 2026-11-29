@@ -38,7 +38,7 @@ var ST=64, SX=9600, WX=ST*SX, WY=ST*4800, STAND=2, M31=2147483647, ALLE=127;
 var N_START=5, MAX_P=512, JE_TICK=2, FRIST=20, WIEDER=200, MAX_VERSUCH=3, NAH=3, LEERLAUF=40, XP_TRAG=2, XP_BAU=4, ALT=1200;   // Vorschlagswerte (Ticks: 20 = 1 s)
 var LEN_O=256000, LEN_D=362039, VF=128;      // wie karren.js: Tempo 100 = 1 Feld/s
 var Z_FREI=0, Z_SUCHT=1, Z_GEHT=2, Z_ARBEITET=3, Z_WARTET=4, ZUST=['idle','seeks','walks','works','waits'];
-var A_HOLEN=1, A_BRINGEN=2, A_BAUEN=3, A_RUECK=4, A_ARENA=11, A_RUHEN=12, TEMPO_MIN=50;      // G9d2: 11 zur Arena (arena.js); G9d3: 12 ruhen
+var A_HOLEN=1, A_BRINGEN=2, A_BAUEN=3, A_RUECK=4, A_ARENA=11, A_RUHEN=12, A_FORT=14, TEMPO_MIN=50;      // N10b2: 14 fort auf einem Angriff (angriffzug.js)      // G9d2: 11 zur Arena (arena.js); G9d3: 12 ruhen
 // Gründe: 1–6 wie wegsuche.js, 7 too_far, 8 changed
 var DX=[0,-1,0,1], DY=[-1,0,1,0];
 function umX(X){return X<0?X+WX:X>=WX?X-WX:X}
@@ -81,7 +81,7 @@ function scheitern(z,c,code){var Wn=W(),g=z.war,o;
  else if(c.auf>=5&&c.auf<A_ARENA&&z.ket)KET().gescheitert(z,c);
  warten(z,c,code)}
 function ankunft(z,c){var Wn=W(),g=z.war,o,P;c.pf=null;c.tp=null;c.keys=[];c.i=0;c.nx=-1;c.ny=-1;c.sub=0;
- if(c.auf===A_ARENA||c.auf===A_RUHEN){c.zust=Z_ARBEITET;return}      // G9d2: an der Arena warten, bis der Kampf beginnt; G9d3: in der Unterkunft liegen
+ if(c.auf===A_ARENA||c.auf===A_RUHEN||c.auf===A_FORT){c.zust=Z_ARBEITET;return}      // G9d2: an der Arena warten, bis der Kampf beginnt; G9d3: in der Unterkunft liegen
  if(c.auf>=5){if(z.ket)KET().ankunft(z,c);else los(z.per,c);return}      // G8
  if(c.auf===A_HOLEN){o=Wn.finde(g,c.o);
   if(!o||o.tt!==Wn.T_PERSON||o.ti!==c.id||!Wn.aufnehmen(z,o,Wn.T_PERSON,c.id,c.x,c.y)){if(o&&o.tt===Wn.T_PERSON&&o.ti===c.id){o.tt=0;o.ti=0}los(z.per,c);return}
@@ -100,7 +100,7 @@ function richtung(dx,dy){return dx>0?0:dx<0?3:dy>0?1:2}
 function traegt(c){return c.auf===A_BRINGEN||c.auf===A_RUECK}
 function bewegen(z,g,c){var Wn=W(),o;
  if(c.zust===Z_WARTET){if(z.tick>=c.t){c.zust=Z_FREI;c.grund=0}return}
- if(c.zust===Z_ARBEITET&&(c.auf===A_ARENA||c.auf===A_RUHEN))return;      // G9d2, G9d3
+ if(c.zust===Z_ARBEITET&&(c.auf===A_ARENA||c.auf===A_RUHEN||c.auf===A_FORT))return;      // G9d2, G9d3
  if(c.zust===Z_ARBEITET&&c.auf>=5){if(z.ket)KET().werk(z,c);else los(g,c);return}      // G8: Arbeit der Ketten
  if(c.zust===Z_ARBEITET){var a=bauVon(z,c.site);if(!a||a.zu!==BAU().B_LAEUFT){los(g,c);return}
   if(z.ket&&!a.rest&&KET().essPause(z,c)){los(g,c);return}      // G8: erst essen und trinken
@@ -161,7 +161,7 @@ function unterkunft(z,c){var b=z.bau,best=null,bd=0;if(!b)return null;b.raeume.f
 function ruhen(z,g,c){var s=soll(z,c),KE=z.ket?KET():null;
  if(c.auf===A_RUHEN){if(!s){los(g,c);return}
   if(KE&&c.zust===Z_ARBEITET&&KE.essPause(z,c)){los(g,c);var F=[c];KE.essen(z,g,F);if(F[0]){c.auf=A_RUHEN;c.zust=Z_ARBEITET}}return}
- if(!s||c.auf===A_ARENA)return;if(KE&&c.auf===KE.A_ESSEN)return;aufhoeren(z,c);c.auf=A_RUHEN;var U=unterkunft(z,c);if(U)geh(z,c,U[0],U[1]);else c.zust=Z_ARBEITET}      // K0: beim Essen nicht unterbrechen
+ if(!s||c.auf===A_ARENA||c.auf===A_FORT)return;if(KE&&c.auf===KE.A_ESSEN)return;aufhoeren(z,c);c.auf=A_RUHEN;var U=unterkunft(z,c);if(U)geh(z,c,U[0],U[1]);else c.zust=Z_ARBEITET}      // K0: beim Essen nicht unterbrechen
 // Tote Person aus der Welt nehmen
 function weg(z,id){var g=z.per;if(!g)return false;for(var i=0;i<g.p.length;i++)if(g.p[i].id===id){var c=g.p[i];aufhoeren(z,c);g.p.splice(i,1);return true}return false}
 function schritt(z,neuL){var g=z.per;if(!g)return;var gl=z.gla&&z.gla.per;for(var i=0;i<g.p.length;i++){var c=g.p[i];if(gl&&(c.auf===A_RUHEN||(gl[c.id]&&gl[c.id].ruht)))ruhen(z,g,c);bewegen(z,g,c);

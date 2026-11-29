@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2a5e8ca7', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='3e168b96', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -204,8 +204,13 @@ function stadtKarte(r,haus,hafen){if(!r)return;STADT_LETZT=r;var tip=r;Promise.a
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
 // N10a2: „Deal with it“ in der Stadtansicht (dealwithit.js + handlungen.js + politik.js, erst beim ersten Öffnen geladen). Gold bucht der Weltkern (Befehl dwi). Notausschalter ?dealWithIt=0 / ?n10a2=0
-var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:function(){return skript('politik.js','AT3POLITIK').then(function(){return skript('nachfolge.js','AT3NACHFOLGE')}).then(function(){return skript('handlungen.js','AT3HANDLUNG')}).then(function(){return skript('hundehatz.js','AT3HUNDEHATZ')}).then(function(){return skript('handlungen-n10d.js','AT3HANDLUNG_N10D')}).then(function(){return skript('handlungen-n10d2.js','AT3HANDLUNG_N10D2')}).then(function(){return skript('dealwithit.js','AT3DWI')}).then(function(){window.AT3DWI.kampfQuelle=function(){return anschluss().then(function(KA){return{KA:KA,v:V}})};return window.AT3DWI.laden(holeJson)})},   // N10c2: Nachfolge (Tote), Hunde hetzen, Kampfanschluss
- gold:function(){return medGold()},befehl:function(w){return KERN.befehl('dwi',w)}};
+var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:function(){return skript('politik.js','AT3POLITIK').then(function(){return skript('nachfolge.js','AT3NACHFOLGE')}).then(function(){return skript('handlungen.js','AT3HANDLUNG')}).then(function(){return skript('hundehatz.js','AT3HUNDEHATZ')}).then(function(){return skript('handlungen-n10d.js','AT3HANDLUNG_N10D')}).then(function(){return skript('handlungen-n10d2.js','AT3HANDLUNG_N10D2')}).then(function(){return ANG_AUS?null:skript('angriff.js','AT3ANGRIFF').then(function(){return skript('angriffzug.js','AT3ANGRIFFZUG')})}).then(function(){return skript('dealwithit.js','AT3DWI')}).then(function(){window.AT3DWI.kampfQuelle=function(){return anschluss().then(function(KA){return{KA:KA,v:V}})};return window.AT3DWI.laden(holeJson)})},   // N10c2: Nachfolge (Tote), Hunde hetzen, Kampfanschluss
+ gold:function(){return medGold()},befehl:function(w){return KERN.befehl('dwi',w)},angriff:function(w){return KERN.befehl('angriff',w)}};      // N10b2: Angriff
+// N10b2: Trupp am Ziel → fragen: ansehen (Kampffenster) oder nur Ergebnis (Kampfkern), Folgen mit angriffErgebnis in den Weltkern (angriffzug.js). Notausschalter ?n10b2=0
+var ANG_AUS=/[?&](n10b2|n10b)=0/.test(location.search), ANG_O=null;
+function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
+ DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')}).then(function(){if(!window.AT3ANGRIFFZUG)return;ANG_O=ANG_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
+  info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
  .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
@@ -478,7 +483,7 @@ function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
-function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;
+function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[])
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});      // N12f2c: Bauhütte steht → Plantisch laden

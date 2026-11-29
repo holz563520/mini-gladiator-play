@@ -1,0 +1,28 @@
+{
+ "hinweis": "Texte für „Angreifen“ im Spiel (AT3 N10b2a, angriffzug.js). Vorschläge (Regel 11). Beratersätze stehen in daten/handlungen.json (angreifen).",
+ "texte": {
+  "ang.wer": "Who goes? Pick up to {max} gladiators. The rest keep the ludus running.",
+  "ang.keiner": "You own no gladiators. Violence needs staff.",
+  "ang.weiter": "Next ({n} chosen)",
+  "ang.g.frei": "Fit to travel ({hp}%)",
+  "ang.g.weg": "Already on the road",
+  "ang.g.arena": "Booked for the arena",
+  "ang.g.ruht": "Resting. Wounds first, revenge later.",
+  "ang.vor": "The fight happens when they get there.",
+  "ang.unterwegs": "Sent. They pack bread, knives and a poor excuse. About {tage} days each way.",
+  "ang.los": "They left through the gate. About {tage} days each way. Work in the park will miss them.",
+  "ang.zuweit": "No road there that your gladiators can find. Try a town on the map.",
+  "ang.titel": "Raid on {ort}",
+  "ang.frage": "Your gladiators reached {ort}.",
+  "ang.frage.leise": "{n} of yours against {name} and whoever stands nearby. Watch, or wait for the messenger?",
+  "ang.ansehen": "Watch",
+  "ang.nurerg": "Result only",
+  "ang.sieg": "Your gladiators won at {ort}. {n} of theirs stayed down. They are walking home now.",
+  "ang.niederlage": "Your gladiators lost at {ort}. {name} is still standing. The survivors limp home.",
+  "ang.offen": "Nobody won at {ort}. Everybody bled. The survivors walk home.",
+  "ang.fehler": "The raid could not be fought: {e}",
+  "ang.z.hin": "{n} of your gladiators are on their way here. About {tage} days left.",
+  "ang.z.da": "{n} of your gladiators are here, waiting for your word.",
+  "ang.z.heim": "{n} of your gladiators are walking home from here."
+ }
+}
