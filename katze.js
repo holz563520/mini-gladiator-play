@@ -284,7 +284,7 @@ function faceOf(a,t,ph){const F={mouth:0,lip:0,ear:0,blink:0,nose:0,tongue:0,dne
 // a.over: Zahlen, die auf die Haltung addiert werden (Schlüssel wie KEYS), dazu nx,ny,na (nahe Vorderpranke: Versatz und Winkel), fx,fy,fa (ferne Vorderpranke),
 // mouth, lip, tongue, claws, lash (mindestens so viel), ear (addiert). Ohne a.over rechnet und zeichnet die Katze genau wie vorher.
 function overPose(C,O){const R={};for(const k of KEYS)R[k]=C[k]+(O[k]||0);return R;}
-function overFace(F,O){for(const k of ['mouth','lip','tongue','claws','lash'])if(O[k]>F[k])F[k]=O[k];if(O.ear)F.ear=cl(F.ear+O.ear,-1,1);return F;}
+function overFace(F,O){for(const k of ['mouth','lip','tongue','claws','lash'])if(O[k]>F[k])F[k]=O[k];if(O.ear)F.ear=cl(F.ear+O.ear,-1,1);if(O.blink>.5)F.blink=1;else if(O.blink<-.5)F.blink=0;return F;}// blink (KA7, Käfig): 1 Augen zu (Schlaf), -1 starrt ohne Blinzeln
 // ---------------------------------------------------------------- Skelett
 const FOOT=[0,1,2,3].map(()=>({dx:0,up:0,a:0,st:false,s:0}));
 function rig(a,t,SH){const O=a.over,C0=a.jump?jumpPose(a,t):curPose(a,t,SH),C=O?overPose(C0,O):C0,lf=SH.leg,D=a.cat,ph=(D.seed%97)*.13,A0=-SH.L/2-3,z=C.z,air=z>.01;

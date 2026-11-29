@@ -94,7 +94,7 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
 // „alt neben neu“: links der Löwe aus 1.0 (M.drawRex aus dist/lion.js) in derselben Bewegung. Das Spiel wird erst beim Einschalten nachgeladen.
 const GANG=Object.fromEntries(K.GK.map(g=>[g,K.GAITS[g].de]));
 const ALT_DATEIEN=['data','household','management','scout','sim','benchmark','school','world','weapon-art','lion'];
-async function altLaden(){if(ED.alt)return;ED.alt={ok:false,l:null};$('bwAltText').textContent='Löwe aus 1.0 wird geladen …';const V='f4fe1ce5',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+async function altLaden(){if(ED.alt)return;ED.alt={ok:false,l:null};$('bwAltText').textContent='Löwe aus 1.0 wird geladen …';const V='66b465a4',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  try{for(const n of ALT_DATEIEN)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);});
   if(!window.MG||!window.MG.drawRex)throw Error('M.drawRex fehlt');
   ED.alt.l={x:0,y:0,a:0,mode:'stalk',phase:0,g:{dead:false,name:'Rex Vetus'},tissue:{head:160,chest:290,belly:140,front:120,rear:100},max:{head:160,chest:290,belly:140,front:120,rear:100},blood:100,trauma:0,wounds:[],z:0,hit:0,clock:0,moveSpeed:0,cute:0,velocity:0,team:0};
@@ -143,9 +143,38 @@ function vor(dt){ED.T+=dt;ED.dtLast=dt;K.step(ED.actor,dt,ED.T);}
 let last=performance.now();
 function bild(){const n=performance.now(),real=Math.min(.05,(n-last)/1000);last=n;const bw=ED.tab==='bewegung';
  if(bw&&ED.pause)ED.dtLast=0;else vor(real*(bw?ED.rate:1));
- if(bw)bewegung();else if(ED.tab==='koerper')buehne();
+ if(bw)bewegung();else if(ED.tab==='koerper')buehne();else if(ED.tab==='kaefig')kaefig(real);
  requestAnimationFrame(bild);}
 ED.vor=vor;
+
+// ---------------------------------------------------------------- Reiter Käfig (KA7): dist/katze-zwinger.js wird erst beim ersten Öffnen nachgeladen
+// Notausschalter: ?katzeKaefig=0 blendet den Reiter aus.
+const KG={rate:1,pause:false,step:0,ms:null,cages:[{breed:K.FIRST,two:false,seed:1},{breed:K.FIRST,two:true,seed:2},{breed:'bengal',two:false,seed:3}]};ED.kg=KG;
+if(new URLSearchParams(location.search).get('katzeKaefig')==='0')$('kgReiter').remove();
+function kgLaden(){if(KG.load)return KG.load;const V='66b465a4',v=V.startsWith('__')?Date.now().toString(36):V;
+ return KG.load=new Promise((ok,no)=>{const s=el('script',{src:'katze-zwinger.js?v='+v});s.onload=()=>{kgBauen();ok();};s.onerror=no;document.head.append(s);});}
+const kgZwei=id=>K.breed(id).bauart==='A';
+function kgSetzen(){const Z=K.zwinger;Z.setCats(KG.cages.map(c=>{const a=K.create(c.breed,c.seed*7919+20261129);return c.two&&kgZwei(c.breed)?[a,K.create(c.breed,c.seed*104729+7)]:a;}));
+ const W=$('kgWer'),old=W.value;W.innerHTML='';Z.cages.forEach((cg,i)=>cg&&cg.cats.forEach((ct,j)=>W.append(el('option',{value:i+','+j},'Käfig '+(i+1)+' · '+ct.D.name+' ('+K.breed(ct.D.breed).name+')'))));if([...W.options].some(o=>o.value===old))W.value=old;}
+function kgBauen(){const Z=K.zwinger,B=$('kgKaefige');
+ KG.cages.forEach((c,i)=>{const r=el('div',{className:'reihe'}),s=el('select'),two=el('input',{type:'checkbox',checked:c.two}),lab=el('label'),w=el('button',{},'neu würfeln');
+  K.BREEDS.forEach(b=>s.append(el('option',{value:b.id},skulls(b.skulls)+' '+b.name+' · '+b.kg0+' kg'+(b.built?'':' *'))));s.value=c.breed;
+  const upd=()=>{two.disabled=!kgZwei(c.breed);lab.style.opacity=two.disabled?.5:1;};upd();lab.append(two,' zweiter Löwe im Käfig');
+  s.onchange=()=>{c.breed=s.value;upd();kgSetzen();};two.onchange=()=>{c.two=two.checked;kgSetzen();};w.onclick=()=>{c.seed=Math.floor(Math.random()*1e6);kgSetzen();};
+  r.append(el('b',{},'Käfig '+(i+1)),s,lab,w);B.append(r);});
+ B.append(el('div',{className:'hinweis'},'* Körper dieser Sorte ist noch nicht gebaut, sie wird im Körper des Berberlöwen gezeigt.'));
+ for(const [k,o] of Object.entries(Z.ACTS)){const b=el('button',{},o.de);b.title=o.en;b.dataset.k=k;b.onclick=()=>{const [i,j]=$('kgWer').value.split(',').map(Number);Z.trigger(i,j,k);};$('kgVerhalten').append(b);}
+ for(const [r,name] of [[1,'1×'],[.5,'½'],[.25,'¼'],[.125,'⅛']]){const b=el('button',{className:r===1?'on':''},name);b.onclick=()=>{KG.rate=r;document.querySelectorAll('#kgZeit button').forEach(x=>x.classList.toggle('on',x===b));};$('kgZeit').append(b);}
+ $('kgPause').onclick=()=>{KG.pause=!KG.pause;$('kgPause').classList.toggle('on',KG.pause);$('kgPause').textContent=KG.pause?'Weiter':'Pause';};
+ $('kgBildVor').onclick=()=>{if(!KG.pause)$('kgPause').onclick();KG.step=1/60;};
+ $('kgAuto').onchange=()=>{Z.auto=$('kgAuto').checked;};$('kgGitter').onchange=()=>{Z.noBars=$('kgGitter').checked;};
+ $('kgMessen').onclick=()=>{const cv=$('kgBild'),n=120,t0=performance.now();for(let i=0;i<n;i++){Z.step(1/60);Z.draw(cv);}KG.ms=(performance.now()-t0)/n;};
+ kgSetzen();}
+function kaefig(real){const Z=K.zwinger;if(!Z){kgLaden();return;}const cv=$('kgBild');
+ if(!KG.pause)Z.step(real*KG.rate);else if(KG.step){Z.step(KG.step);KG.step=0;}Z.draw(cv);
+ const [i,j]=($('kgWer').value||'0,0').split(',').map(Number),ct=Z.cages[i]?.cats[j];
+ document.querySelectorAll('#kgVerhalten button').forEach(b=>b.classList.toggle('on',!!ct&&ct.z.act===b.dataset.k));
+ if(ct){const s=ct.D.stats;$('kgText').textContent=ct.D.name+' · '+K.breed(ct.D.breed).name+' · Wildheit '+s.wild+', Mut '+s.mut+', Ausdauer '+s.ausdauer+' · '+(ct.z.act?Z.ACTS[ct.z.act].de+' ('+Z.ACTS[ct.z.act].en+')':'wartet')+(Z.roars(ct.D)?' · brüllt':' · schnurrt statt zu brüllen')+' · Zeit '+Z.t.toFixed(2)+' s'+(KG.pause?' · PAUSE':'')+(KG.ms!=null?' · ganzes Bild mit allen Katzen: '+KG.ms.toFixed(2)+' ms':'');}}
 
 neu(K.FIRST,20261127);ED.pick=K.FIRST;sorten();detail(K.breed(K.FIRST));bild();herde();
 })();

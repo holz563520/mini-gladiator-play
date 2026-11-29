@@ -44,8 +44,8 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
 </style>
 </head>
 <body>
-<header><h1>Katzen-Editor</h1><small>Testversion · Löwen, Tiger und alle Raubkatzen · Bedienung Deutsch, Inhalte der Katzen Englisch · Stand KA2b: Körper, Haltungen, Gangarten, Sprung, Mimik, Wenden über die Vorderansicht</small></header>
-<nav><button data-tab="sorten" class="on">Sorten</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="messung">Messung</button></nav>
+<header><h1>Katzen-Editor</h1><small>Testversion · Löwen, Tiger und alle Raubkatzen · Bedienung Deutsch, Inhalte der Katzen Englisch · Stand KA7: Körper, Haltungen, Gangarten, Sprung, Mimik, Wenden über die Vorderansicht, Käfig</small></header>
+<nav><button data-tab="sorten" class="on">Sorten</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="kaefig" id="kgReiter">Käfig</button><button data-tab="messung">Messung</button></nav>
 <main>
 <section id="sorten" class="on">
  <div class="reihe"><label><input type="checkbox" id="massstab"> Miniaturen im echten Größenverhältnis</label></div>
@@ -79,6 +79,15 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div id="bwText" class="hinweis"></div>
  <div id="bwAltText" class="hinweis"></div>
 </section>
+<section id="kaefig">
+ <p class="hinweis">Drei Käfige im Gewölbe (wie der Hundezwinger). Jede Katze wechselt von selbst zwischen 18 Verhaltensweisen, je nach Wildheit, Mut und Ausdauer; Löwen dürfen zu zweit in einen Käfig. Jede Verhaltensweise lässt sich auch einzeln auslösen. Brüllen können nur Großkatzen (Löwe, Tiger, Leopard, Jaguar), die anderen schnurren stattdessen. Laute kommen mit KA8.</p>
+ <div id="kgKaefige"></div>
+ <div class="reihe"><b>Auslösen für</b><select id="kgWer"></select></div>
+ <div class="reihe" id="kgVerhalten"></div>
+ <canvas id="kgBild" class="buehne" width="1200" height="440"></canvas>
+ <div class="reihe"><b>Zeit</b><span class="reihe" id="kgZeit" style="margin:0"></span><button id="kgPause">Pause</button><button id="kgBildVor">Bild vor</button><label><input type="checkbox" id="kgAuto" checked> von selbst wechseln</label><label><input type="checkbox" id="kgGitter"> Gitter ausblenden</label><button id="kgMessen">Zeichenzeit messen</button></div>
+ <div id="kgText" class="hinweis"></div>
+</section>
 <section id="messung">
  <p class="hinweis">Misst, wie lange das Zeichnen einer Katze dauert (Mittel über viele Bilder). Auf dem Handy messen, das zählt.</p>
  <div class="reihe"><button id="messen">Messen</button><label><input type="checkbox" id="herde" checked> 40 Katzen laufend zeichnen</label></div>
@@ -87,9 +96,9 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="herdeText"></div>
 </section>
 </main>
-<script src="katze.js?v=f4fe1ce5"></script>
-<script src="katze-koepfe.js?v=f4fe1ce5"></script>
-<script src="katze-mini.js?v=f4fe1ce5"></script>
-<script src="katze-editor.js?v=f4fe1ce5"></script>
+<script src="katze.js?v=66b465a4"></script>
+<script src="katze-koepfe.js?v=66b465a4"></script>
+<script src="katze-mini.js?v=66b465a4"></script>
+<script src="katze-editor.js?v=66b465a4"></script>
 </body>
 </html>
