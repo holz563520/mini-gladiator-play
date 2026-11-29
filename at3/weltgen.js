@@ -917,13 +917,13 @@ function lauf(seed,Zx,Zy,q,jx,jy,kl,cx,cy,W,X,bx,by){
  for(var i=1;i<=12;i++){var ax=GX[i-1]+ox,ay=GY[i-1]+oy,bx=GX[i]+ox,by=GY[i]+oy;
   if(!((ax<-g&&bx<-g)||(ay<-g&&by<-g)||(ax>ST+g&&bx>ST+g)||(ay>ST+g&&by>ST+g)))fein2(seed,Zx*ZF+GX[i-1],Zy*ZF+GY[i-1],Zx*ZF+GX[i],Zy*ZF+GY[i],cx*ST,cy*ST,kl,W)}}
 // Läufe einer Zelle für die Weltansicht (Hauptkern, nur beim Neuzeichnen der Region): je Ausgang 13 Punkte in Weltfeldern, mit der weiten Verschiebung.
-// Liefert [{x:[..],y:[..],kl,see}], see = Ausfahrt eines Hafens. A = ansicht der fertigen Erde.
+// Liefert [{x:[..],y:[..],kl,see,faehre,q}], see = Ausfahrt eines Hafens, q = Ausgang (N7d4). A = ansicht der fertigen Erde.
 function wegLinien(seed,A,zx,zy){var i=zy*GW+zx,wg=A.weg[i],og=A.ort[i],ex=wg&15,typ=og&15,sea=typ>=3?(og>>4)&15:0,L=[];seed=seed>>>0;if(!ex&&!sea)return L;
  jeFuell(A.E,zx,zy);jWahl(seed,zx,zy);knoten(seed,zx,zy,ex,typ);var jx=JP[0],jy=JP[1];
  for(var q=0;q<4;q++){if(!((ex|sea)>>q&1))continue;grob(seed,zx,zy,q,jx,jy);var X=[],Y=[];
   var K=kursA(seed,A,zx,zy,q,jx,jy),CX=K?K.x:GX,CY=K?K.y:GY,nc=K?CX.length:13;                    // N7d3b1: Bergstraße mit Kehren
   for(var k=0;k<nc;k++){var x=zx*ZF+CX[k],y=zy*ZF+CY[k];versch(seed,x,y);X.push(x+VS[0]);Y.push(y+VS[1])}
-  L.push({x:X,y:Y,kl:ex>>q&1?(wg>>4)&3||1:typ===4?2:1,see:!(ex>>q&1),faehre:!!(wg&64)})}
+  L.push({x:X,y:Y,kl:ex>>q&1?(wg>>4)&3||1:typ===4?2:1,see:!(ex>>q&1),faehre:!!(wg&64),q:q})}
  return L}
 // N7h2 (27.11.2026): Läufe für die scharfe Weltansicht (fernbild.js, Bildkern), dieselbe Rechnung wie das Kartenstück, aber aus der fertigen Erde A statt aus dem Ausschnitt.
 // wegLinienFein: wie wegLinien, jedes der 12 groben Stücke wie fein2 in Teile von höchstens `schritt` Feldern geteilt, jeder Punkt verschoben (schritt 8 = genau der Lauf
@@ -934,7 +934,7 @@ function wegLinienFein(seed,A,zx,zy,schritt){var i=zy*GW+zx,wg=A.weg[i],og=A.ort
   var K=kursA(seed,A,zx,zy,q,jx,jy),CX=K?K.x:GX,CY=K?K.y:GY,nc=K?CX.length:13;                    // N7d3b1: Bergstraße mit Kehren
   for(var g=1;g<nc;g++){var x0=zx*ZF+CX[g-1],y0=zy*ZF+CY[g-1],dx=zx*ZF+CX[g]-x0,dy=zy*ZF+CY[g]-y0,len=Math.max(Math.abs(dx),Math.abs(dy)),m=((len+schritt-1)/schritt|0)||1;
    for(var k=g===1?0:1;k<=m;k++){var x=x0+Math.trunc(dx*k/m),y=y0+Math.trunc(dy*k/m);versch(seed,x,y);X.push(x+VS[0]);Y.push(y+VS[1])}}
-  L.push({x:X,y:Y,kl:ex>>q&1?(wg>>4)&3||1:typ===4?2:1,see:!(ex>>q&1),faehre:!!(wg&64)})}
+  L.push({x:X,y:Y,kl:ex>>q&1?(wg>>4)&3||1:typ===4?2:1,see:!(ex>>q&1),faehre:!!(wg&64),q:q})}
  return L}
 // flussLinien: Flussläufe einer Zelle wie zelleFluss (Zuflüsse von den Kanten zur Mündung jx/jy, Abfluss zur Kante), je Bogen 9 Punkte in Weltfeldern, kl = Flussklasse
 // (halbe Breite HW[kl]). Wasserzellen (See, Meer) nur mit Zuflüssen bis zur Mitte. Liefert [{x,y,kl}].

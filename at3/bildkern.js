@@ -232,7 +232,9 @@ function weiter(){if(!laeuft){laeuft=true;setTimeout(arbeit,0)}}
 // bis das neue da ist (Regel 20). Bis dahin Wege in flacher Farbe wie vorher. Netz bleibt an der Erde gemerkt (auch fürs Antippen). Notausschalter ?n7d1=0.
 // N7d3a (28.11.2026): danach Rang je Ausgang (kreuzung.js) in denselben Zeitanteilen, dann Kreuzungen ans Bodenbild (BB.kreuzung). Notausschalter ?n7d3a=0.
 var BELJ=null, BELL=false, BEL_MS=4, BELM={ms:0,karteMs:0,schritte:0};
-function belagStart(){BELJ=null;BB.strassen(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
+// N7d4 (29.11.2026): mit „wegNeu“ bekommen auch Fernstufen und Globus den Rang je Ausgang (fernbild.js rangAn): Ausdünnen nach Rang, Farben der Beläge. Notausschalter ?n7d4=0.
+var N7D4=!/[?&]n7d4=0/.test(self.location.search);
+function belagStart(){BELJ=null;BB.strassen(null);FB.rangAn(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
  if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}if(!SN)return;
  BELJ={g:gen,A:A,J:A._n5d&&A._n5d.seed===seed?A._n5d:SN.start(seed,A,O,HR)};BELM={ms:0,karteMs:0,schritte:0};if(!BELL){BELL=true;setTimeout(belagSchritt,0)}}
 function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;var t=performance.now();BELM.schritte++;
@@ -246,7 +248,7 @@ function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;v
   while(j.k<j.J.nK&&performance.now()-t<BEL_MS){KRx.ausgaenge(j.J,j.ZA,j.k,j.k+2048);j.k+=2048}BELM.kreuzMs=(BELM.kreuzMs||0)+performance.now()-t3;BELM.ms+=performance.now()-t3;
   if(j.k<j.J.nK){BELL=true;setTimeout(belagSchritt,0);return}}
  BELJ=null;
- if(BB.strassen(j.Z)){if(KRx)BB.kreuzung(KRx.neu(seed,A,G,j.Z,j.ZA));self.postMessage({art:'wegNeu',gen:gen,ms:BELM.ms,karteMs:BELM.karteMs,kreuzMs:BELM.kreuzMs||0,schritte:BELM.schritte})}}
+ if(BB.strassen(j.Z)){if(KRx)BB.kreuzung(KRx.neu(seed,A,G,j.Z,j.ZA));if(N7D4)FB.rangAn({Z:j.Z,ZA:KRx?j.ZA:null,A:A});self.postMessage({art:'wegNeu',gen:gen,fern:N7D4,ms:BELM.ms,karteMs:BELM.karteMs,kreuzMs:BELM.kreuzMs||0,schritte:BELM.schritte})}}
 // N7e1 (28.11.2026): Rast- und Handelsplätze am Weg (rastplatz.js). Sobald das Straßennetz fertig ist (N7d1 rechnet es nach jeder neuen Welt), stehen die
 // Haltepunkte als Kartei-Bilder neben der Straße in den Bodenbildern (1× bis ⅛) und sind antippbar. Eigener kleiner Kartei-Lader (höchstens 1 MB); fehlt ein
 // Bild, zeigt das Bodenbild den Platz noch nicht und wird nach dem Laden neu geholt („ortNeu“ mit den wartenden Stücken). Lage einmal je Zelle, gemerkt.

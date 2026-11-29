@@ -154,12 +154,16 @@ function netz(G,A,seed,x0,y0,lod,n,F,px,Bf){var pal=F.pal,zn={n:0},fein=!!(Bf&&N
  // Seewege (gestrichelt, von der Mitte der Meereszelle zu ihren Ausgängen)
  for(y=ya;y<=ye;y++)for(x=za;x<=ze;x++){i=y*GW+um(x);var o=A.ort[i];if(A.bio[i]>=2||!(o>>4))continue;
   for(k=0;k<4;k++)if(o>>4>>k&1)lin(x*ZF+512,y*ZF+512,x*ZF+512+G.DX[k]*512,y*ZF+512+G.DY[k]*512,pal[F_SEE],1,true)}
- // Straßen: nah die echten Läufe aus dem Seed, weiter draußen von der Zellmitte zu den Ausgängen
+ // Straßen: nah die echten Läufe aus dem Seed, weiter draußen von der Zellmitte zu den Ausgängen; N7d4: nach Rang (RANG), höherer Rang oben
+ var RG=fein?null:RANG;if(RG)RB.fill(0);
  if(!fein)for(y=ya;y<=ye;y++)for(x=za;x<=ze;x++){i=y*GW+um(x);var wg=A.weg[i];if(!(wg&15)&&!(A.ort[i]&15))continue;
   if(lod<=WEGE_BIS){var L=G.wegLinien(seed,A,um(x),y),vx=(x-um(x))*ZF;
-   for(k=0;k<L.length;k++){var l=L[k],c=pal[l.see?F_SEE:l.faehre?F_FAEHRE:l.kl>1?F_STRASSE:F_PFAD],r=l.kl>1&&!l.see&&lod<=6?2:1;
-    for(v=1;v<l.x.length;v++)lin(l.x[v-1]+vx,l.y[v-1],l.x[v]+vx,l.y[v],c,r,!!(l.see||l.faehre))}}
-  else{var cs=pal[wg&64?F_FAEHRE:(wg>>4&3)>1?F_STRASSE:F_PFAD];for(k=0;k<4;k++)if(wg>>k&1)lin(x*ZF+512,y*ZF+512,x*ZF+512+G.DX[k]*512,y*ZF+512+G.DY[k]*512,cs,1,!!(wg&64))}}
+   for(k=0;k<L.length;k++){var l=L[k],c=pal[l.see?F_SEE:l.faehre?F_FAEHRE:l.kl>1?F_STRASSE:F_PFAD],r=l.kl>1&&!l.see&&lod<=6?2:1,st=!!(l.see||l.faehre),ok=null;
+    if(RG&&!st){var rg=rangVon(i,l.q,l.kl);if(lod>R_BIS[rg])continue;c=pal[R_FARBE[rg]];r=rangBreite(rg,lod);st=rg===5;ok=rangOk(R_PRIO[rg])}   // N7d4
+    for(v=1;v<l.x.length;v++)lin(l.x[v-1]+vx,l.y[v-1],l.x[v]+vx,l.y[v],c,r,st,ok)}}
+  else{var cs=pal[wg&64?F_FAEHRE:(wg>>4&3)>1?F_STRASSE:F_PFAD];for(k=0;k<4;k++)if(wg>>k&1){var c2=cs,r2=1,st2=!!(wg&64),ok2=null;
+   if(RG&&!st2){var rg2=rangVon(i,k,wg>>4&3);if(lod>R_BIS[rg2])continue;c2=pal[R_FARBE[rg2]];r2=rangBreite(rg2,lod);st2=rg2===5;ok2=rangOk(R_PRIO[rg2])}   // N7d4
+   lin(x*ZF+512,y*ZF+512,x*ZF+512+G.DX[k]*512,y*ZF+512+G.DY[k]*512,c2,r2,st2,ok2)}}}
  // Orte als Quadrate mit dunklem Rand (Städte größer); N7a3c1: in ⅟16–⅟512 mit Mini-Plan der Ort selbst, maßstabsgetreu (fehlt er noch: Punkt, Regel 20)
  var MH=MINI&&lod<=MINI_BIS?MINI:null,nr=MH||GROE?ortNr(A):null,SL=GROE?[]:null;
  for(y=ya;y<=ye;y++)for(x=za;x<=ze;x++){var zi=y*GW+um(x),a=A.ort[zi]&15;if(!a)continue;
@@ -180,6 +184,35 @@ var N7H2=true;
 function n7h2An(b){N7H2=b!==false}
 var PFAD_BIS=12;   // Pfade (Rang 1) bis zu dieser Stufe (12 = ⅟4096, also überall wie im groben Bild)
 var PXF=286;   // Bildpunkte je Feld × n (Raute: ein Feld entlang einer Achse ≈ 286 / n Bildpunkte)
+// N7d4 (29.11.2026): Fernlinien nach Rang bis zum Globus. Rang je Ausgang (kreuzung.js ZA, sonst Rang der Zelle aus der Belagkarte, strassenbelag.js),
+// vom Bildkern mit rangAn({Z, ZA, A}) gesetzt, sobald das Netz einer Welt fertig ist (ohne: alles wie N7h2). Ausdünnen nach Rang (letzte Stufe, Vorschläge Regel 11):
+// Trail bis ⅟1024, Country Road bis ⅟2048, Caravan Route und Highway bis ⅟4096, Imperial Road bis zum Globus. Farben aus den Farbreihen der Beläge (N7d1), aber
+// die hellen Töne, damit die Linien auf Wald und Wiese lesbar bleiben (dunkle Belagfarben verschwanden im Abnahmebild): Trail Erde hellste, Country Road Erde hell,
+// Highway Kies hell, Imperial Road Pflaster hellste (am breitesten), Caravan Route Sand hell gestrichelt. Höherer Rang liegt oben (Rangpuffer je Bild).
+// Globus: Reichsstraßen als Linien von Zellmitte zu Zellkante (Liste einmal je Welt, Einheitsvektoren), nur Vorderseite. Kosten je Bild fest, unabhängig von der
+// Weltgröße; Globus je Bild eine Drehung je Reichsstraßen-Ausgang. Notausschalter ?n7d4=0 (Bildkern setzt dann nichts).
+var RANG=null;
+var R_PRIO=[0,1,2,4,5,3], R_BIS=[0,10,11,12,99,12], R_FARBE=[0,12,11,5,6,47];   // je Art: 1 Trail, 2 Country Road, 3 Highway, 4 Imperial Road, 5 Caravan Route
+function rangAn(o){RANG=o&&o.Z?{Z:o.Z,ZA:o.ZA||null,A:o.A||null,gl:null}:null}
+function rangArt(c){return c&8?5:(c&7)||1}
+// Art des Laufs am Ausgang q der Zelle i (kl = Klasse des Weltgenerators, falls keine Karte für die Zelle)
+function rangVon(i,q,kl){var c=RANG.ZA?(RANG.ZA[i]>>(q*4))&15:0;if(!c)c=RANG.Z[i]&15;return c?rangArt(c):kl>=3?3:kl===2?2:1}
+function rangBreite(r,lod){return r===4?(lod<=5?3:lod<=10?2:1):r===3?(lod<=6?2:1):r===2||r===5?(lod<=5?2:1):1}
+// Rangpuffer: ein Byte je Bildpunkt, ein Lauf überschreibt nur gleichen oder kleineren Rang
+var RB=new Uint8Array(IW*IH), RBF=new Uint8Array(IW*IH);   // grob und scharf getrennt (der scharfe Auftrag läuft über mehrere Zeitanteile)
+function rangOk(p,B){B=B||RB;return function(o){if(B[o]>p)return false;B[o]=p;return true}}
+// Globus: Liste der Reichsstraßen-Ausgänge [ax, ay, az, bx, by, bz, …] (Zellmitte → Kantenmitte), einmal je Welt
+function globusRang(){if(!RANG)return null;if(RANG.gl)return RANG.gl;var Z=RANG.Z,ZA=RANG.ZA,A=RANG.A,L=[],i,q,ZP=2*Math.PI;
+ function v(x,y){var lo=x/GW*ZP,la=(.5-y/GH)*Math.PI,cp=Math.cos(la);L.push(cp*Math.cos(lo),cp*Math.sin(lo),Math.sin(la))}
+ for(i=0;i<GW*GH;i++){if(!Z[i])continue;var x=i%GW,y=(i/GW)|0;
+  for(q=0;q<4;q++){var c=ZA?(ZA[i]>>(q*4))&15:A&&(A.weg[i]>>q&1)?Z[i]&15:0;if(!c||rangArt(c)!==4)continue;
+   v(x+.5,y+.5);v(x+.5+(q===0?.5:q===2?-.5:0),y+.5+(q===1?.5:q===3?-.5:0))}}
+ return RANG.gl=new Float32Array(L)}
+function globusStrassen(px,w,h,cx,cy,r,lon0,cl,sl,c,dick){var gl=globusRang();if(!gl||!gl.length)return 0;var co=Math.cos(lon0),si=Math.sin(lon0),n=0,P=[0,0,0,0];
+ function auf(k,o){var a=gl[k],b=gl[k+1],z=gl[k+2],cd=a*co+b*si,gx=b*co-a*si,gy=cl*z-sl*cd,gz=sl*z+cl*cd;P[o]=cx+gx*r;P[o+1]=cy-gy*r;return gz}
+ for(var k=0;k<gl.length;k+=6){if(auf(k,0)<.05||auf(k+3,2)<.05)continue;var dx=P[2]-P[0],dy=P[3]-P[1],m=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));n++;
+  for(var s=0;s<=m;s++){var X=Math.floor(P[0]+dx*s/m),Y=Math.floor(P[1]+dy*s/m);for(var v2=0;v2<dick;v2++)for(var u=0;u<dick;u++){var xx=X+u,yy=Y+v2;if(xx>=0&&yy>=0&&xx<w&&yy<h)px[yy*w+xx]=c}}}
+ return n}
 // Als Auftrag in Teilen: weiter(ende) malt Zelle für Zelle (erst alle Flüsse, dann alle Straßen) bis zur Zeitgrenze und meldet true, wenn fertig.
 function stift(x0,y0,n,px){var zn=0,p0=[0,0],p1=[0,0];
  function P2(fx,fy,o){var dx=fx-x0;dx-=Math.round(dx/WF)*WF;var a=dx/n,b=(fy-y0)/n;o[0]=256+(a-b)*256;o[1]=(a+b)*128;return o}
@@ -195,12 +228,15 @@ function netzFein(G,A,seed,x0,y0,lod,n,F,px,Bf){var pal=F.pal,T=Bf.TAB,GS2=Bf.GS
   L=G.flussLinien(seed,A,um(x),y);var vx=(x-um(x))*ZF;
   for(k=0;k<L.length;k++){l=L[k];var w=(2*HW[l.kl]+1)*PXF/n;if(w<.4&&l.kl<2)continue;var r=Math.max(1,Math.min(12,Math.round(w)));
    for(v=1;v<l.x.length;v++)lin(l.x[v-1]+vx,l.y[v-1],l.x[v]+vx,l.y[v],fw,r,false,land)}}
+ var RG=RANG;if(RG)RBF.fill(0);   // N7d4: Rang je Ausgang, Rangpuffer je Bild
  function weg(x,y){var i=y*GW+um(x),k,v,l,L;if(!(A.weg[i]&15)&&!(A.ort[i]&15))return;   // nach Rang, Seewege und Fähren gestrichelt
   L=G.wegLinienFein(seed,A,um(x),y,schritt);var vx=(x-um(x))*ZF;
-  for(k=0;k<L.length;k++){l=L[k];var kl=l.kl,c,r;if(kl<2&&lod>PFAD_BIS&&!l.see)continue;
-   if(l.see){c=pal[F_SEE];r=1}else if(l.faehre){c=pal[F_FAEHRE];r=1}
-   else if(kl>=3){c=cR;r=lod<=5?3:lod<=8?2:1}else if(kl===2){c=cS;r=lod<=6?2:1}else{c=pal[F_PFAD];r=1}
-   for(v=1;v<l.x.length;v++)lin(l.x[v-1]+vx,l.y[v-1],l.x[v]+vx,l.y[v],c,r,!!(l.see||l.faehre))}}
+  for(k=0;k<L.length;k++){l=L[k];var kl=l.kl,c,r,st=!!(l.see||l.faehre),ok=null;
+   if(RG&&!l.see&&!l.faehre){var rg=rangVon(i,l.q,kl);if(lod>R_BIS[rg])continue;c=pal[R_FARBE[rg]];r=rangBreite(rg,lod);st=rg===5;ok=rangOk(R_PRIO[rg],RBF)}
+   else{if(kl<2&&lod>PFAD_BIS&&!l.see)continue;
+    if(l.see){c=pal[F_SEE];r=1}else if(l.faehre){c=pal[F_FAEHRE];r=1}
+    else if(kl>=3){c=cR;r=lod<=5?3:lod<=8?2:1}else if(kl===2){c=cS;r=lod<=6?2:1}else{c=pal[F_PFAD];r=1}}
+   for(v=1;v<l.x.length;v++)lin(l.x[v-1]+vx,l.y[v-1],l.x[v]+vx,l.y[v],c,r,st,ok)}}
  return{weiter:function(ende){while(z<2*nz){var q=z%nz,x=za+q%bw,y=ya+(q/bw|0);if(z<nz)fluss(x,y);else weg(x,y);z++;if((z&7)===0&&uhr.now()>=ende)break}return z>=2*nz}}}
 
 // N7b1 (26.11.2026): Ortssymbole nach Größe (orte.js groesse, G2 Weiler … G7 Hauptstadt) in den Fernstufen statt Quadraten: ab ⅟1024 immer, in ⅟16–⅟512 dort,
@@ -259,13 +295,14 @@ function globusAuftrag(tex,texD,W,H,R,lon0,lat0,s,rand,ORTE,F,FEIN){var w=Math.c
    if(c>=0){px[py*w+qx]=z<.28?pal[du[c]]:pal[c];continue}}
   var col=Math.floor(lo/ZP*GW)%GW,row=Math.floor((.5-la/Math.PI)*GH);
   if(col<0)col+=GW;if(row<0)row=0;else if(row>=GH)row=GH-1;var t=row*GW+col;px[py*w+qx]=z<.28?texD[t]:tex[t]}}
+ function strassen(){if(RANG&&pal)auf.strassen=globusStrassen(px,w,h,cx,cy,r,lon0,cl,sl,pal[R_FARBE[4]],FEIN&&FEIN.z>1?2:1)}   // N7d4: Reichsstraßen bis zum Globus
  function orte(){if(ORTE&&F&&ORTE.length){var SL=[],dl;   // N7b1: Großstädte und Hauptstädte auf der Vorderseite der Kugel (ORTE = [Länge, Breite, Größe, …] im Bogenmaß)
   for(var k=0;k<ORTE.length;k+=3){var la=ORTE[k+1],cp=Math.cos(la);dl=ORTE[k]-lon0;var gx=cp*Math.sin(dl),gy=cl*Math.sin(la)-sl*cp*Math.cos(dl),gz=sl*Math.sin(la)+cl*cp*Math.cos(dl);
    if(gz<.3)continue;SL.push(Math.round(cx+gx*r-.5),Math.round(cy-gy*r-.5),ORTE[k+2]+10)}
   if(SL.length)symbole(SL,px,F,false,w,h,FEIN&&FEIN.z)}}
  var auf={ms:0,schritte:0,schritt:function(ms){if(fertigB)return true;var t=uhr.now();auf.schritte++;
    while(py<y1){zeile(py++);if((py&7)===0&&uhr.now()-t>=ms)break}
-   if(py>=y1){orte();fertigB={w:w,h:h,px:px}}auf.ms+=uhr.now()-t;return!!fertigB},
+   if(py>=y1){strassen();orte();fertigB={w:w,h:h,px:px}}auf.ms+=uhr.now()-t;return!!fertigB},
   bild:function(){return fertigB}};
  return auf}
 // N7h3 Globus schärfer: Kacheln der Erdtextur, je GK × GK Erdzellen (8 × 8 = 8.192 × 8.192 Felder, genau ein Fernbild ⅟1024), k = 2, 4 oder 8 Stichproben je
@@ -305,6 +342,6 @@ function dunkler(tex,F){var inv=new Map(),d=new Uint32Array(tex.length);for(var 
 // N4c1: Reiche auf dem Erdbild des Globus (600 × 300 Farben): Grenze dunkel, jede vierte Zelle in der Reichsfarbe
 function reicheErde(tex,RE,F){for(var i=0;i<GW*GH;i++){var r=RE.z[i];if(!r)continue;var x=i%GW,y=(i/GW)|0,e=RE.z[x+1<GW?i+1:i+1-GW],s=y+1<GH?RE.z[i+GW]:0,rc=RE.f[r-1];
   if((e&&e!==r)||(s&&s!==r))tex[i]=F.pal[F.du[rc]];else if(!(x&1)&&!(y&1))tex[i]=F.pal[rc]}return tex}
-var FB={n7h2An:n7h2An,groesseAn:groesseAn,globusOrte:globusOrte,symbole:symbole,SYM_ROH:SYM_ROH,miniAn:miniAn,MINI_BIS:MINI_BIS,ortNr:ortNr,reicheErde:reicheErde,S:S,IW:IW,IH:IH,MAX:MAX,WEGE_BIS:WEGE_BIS,TAB:TAB,kachel:kachel,scharf:scharf,S_SCHARF:S_SCHARF,feinH:feinH,uebersicht:uebersicht,UFARBE:UFARBE,U_AB:U_AB,globus:globus,globusAuftrag:globusAuftrag,globusKachel:globusKachel,globusBedarf:globusBedarf,globusStufe:globusStufe,GK:GK,GTX:GTX,GTY:GTY,aufGlobus:aufGlobus,dunkler:dunkler,weich:weich};
+var FB={rangAn:rangAn,R_BIS:R_BIS,R_FARBE:R_FARBE,n7h2An:n7h2An,groesseAn:groesseAn,globusOrte:globusOrte,symbole:symbole,SYM_ROH:SYM_ROH,miniAn:miniAn,MINI_BIS:MINI_BIS,ortNr:ortNr,reicheErde:reicheErde,S:S,IW:IW,IH:IH,MAX:MAX,WEGE_BIS:WEGE_BIS,TAB:TAB,kachel:kachel,scharf:scharf,S_SCHARF:S_SCHARF,feinH:feinH,uebersicht:uebersicht,UFARBE:UFARBE,U_AB:U_AB,globus:globus,globusAuftrag:globusAuftrag,globusKachel:globusKachel,globusBedarf:globusBedarf,globusStufe:globusStufe,GK:GK,GTX:GTX,GTY:GTY,aufGlobus:aufGlobus,dunkler:dunkler,weich:weich};
 if(typeof module!=='undefined'&&module.exports)module.exports=FB;else root.AT3FERN=FB;
 })(typeof self!=='undefined'?self:this);
