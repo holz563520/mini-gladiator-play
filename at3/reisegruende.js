@@ -119,6 +119,15 @@ function zahlen(z,k){var g=z.rei,o={weg:{},gast:{},kommen:{},wegN:0,gastN:0,komm
   if(e.zu==='gast'&&e.von===k){o.gast[n]=(o.gast[n]||0)+1;o.gastN++}
   if(e.zu==='weg'&&e.nach===k){o.kommen[n]=(o.kommen[n]||0)+1;o.kommenN++}}
  return o}
+// N15b2a: Händler am Ort k (Handel und Versorgung): kommen = unterwegs hierher (hin oder heim), gehen = brechen hier auf oder sind von hier unterwegs.
+// Je Liste höchstens max, nach Ankunft bzw. Abfahrt. Eintrag {heim, gi, los, rueck, ab, an, von, nach, zu}; schl: flach [heim, Grund, Los, Rück, Abfahrt, von, nach]* für den Marktkern (handel.ladung)
+function handelOrt(z,k,max){var g=z.rei,K=[],W=[];max=max||12;if(!g)return{kommen:K,gehen:W,schl:[]};
+ for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||((g.wer[i]>>>15)&7)>1)continue;var e=zustand(z,i);if(!e)continue;
+  var x={heim:e.heim,gi:e.gi,los:e.los,rueck:e.zu==='gast'||e.zu==='heim',ab:e.ab,an:e.an,von:e.von,nach:e.nach,zu:e.zu};
+  if(e.nach===k&&(e.zu==='weg'||e.zu==='heim'))K.push(x);else if(e.von===k)W.push(x)}
+ K.sort(function(a,b){return a.an-b.an||a.heim-b.heim});W.sort(function(a,b){return a.ab-b.ab||a.heim-b.heim});
+ var nK=K.length,nW=W.length;K=K.slice(0,max);W=W.slice(0,max);var S=[];K.concat(W).forEach(function(x){S.push(x.heim,x.gi,x.los,x.rueck?1:0,x.ab,x.von,x.nach)});
+ return{kommen:K,gehen:W,nKommen:nK,nGehen:nW,schl:S}}
 function zaehler(z){var g=z.rei,o={an:!!(g&&g.gr),zahl:g&&g.gr?g.gr.zahl:0,je:{}};if(!g)return o;
  for(var i=0;i<g.hoch;i++)if(g.info[i]&GRUND_BIT){var n=GRUENDE[(g.wer[i]>>>15)&7];o.je[n]=(o.je[n]||0)+1}return o}
 // Spielstand (in reisen.stand): [seit, bis, zahl]
@@ -126,6 +135,6 @@ function stand(gr){return gr?[gr.seit,gr.bis,gr.zahl]:null}
 function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!==3||!G(a[0],0,2147483647)||!G(a[1],-1,2147483647)||!G(a[2],0,4294967295))return null;return{seit:a[0],bis:a[1],zahl:a[2]}}
 
 var RG={weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
- zustand:zustand,person:person,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
+ zustand:zustand,person:person,handelOrt:handelOrt,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RG;else root.AT3REISEGRUND=RG;
 })(typeof self!=='undefined'?self:this);

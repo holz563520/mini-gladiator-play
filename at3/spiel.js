@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='7fd7c9f0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='1332f611', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -178,7 +178,21 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
   if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
    ORT_HTML+=marktHtml(m);infoZeigen()},function(){});
   // N13b: Reisende des Orts vom Weltkern (weg, zu Gast, auf dem Weg hierher; reisegruende.js, Notausschalter ?n13b=0)
-  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen);infoZeigen()},function(){})},function(){})}
+  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen);infoZeigen();
+   // N15b2a: Ladung der Händler an den echten Reisen (Weltkern: wer kommt und geht; Marktkern: was sie tragen und an Zoll zahlen)
+   var HO=m.handel;if(HO&&KARTE&&KARTE.ladung&&HO.schl&&HO.schl.length)KARTE.ladung(HO.schl).then(function(l){if(tip!==ORT_LETZT||!l||!l.ladung)return;
+    window.AT3SPIEL.ort.handel={kommen:HO.nKommen,gehen:HO.nGehen,ladung:l.ladung,tag:l.tag};ORT_HTML+=zugHtml(HO,l.ladung,m.tick);infoZeigen()},function(){})},function(){})},function(){})}
+// N15b2a: aufklappbare Liste der Händler, die kommen und gehen: Art, Strecke, Ladung (Ware und Menge), Zoll, Ankunft bzw. Abfahrt (echte Zeit aus dem Weltkern)
+function zugHtml(HO,L,tick){var TG=12000,rows=HO.kommen.concat(HO.gehen),h='<details class="flur markt"><summary>'+esc(t('zug.zeile',{k:HO.nKommen,g:HO.nGehen}))+'</summary><table><tr><th>'+esc(t('zug.wer'))+'</th><th>'+esc(t('zug.weg'))+'</th><th>'+esc(t('zug.ladung'))+'</th><th>'+esc(t('zug.zoll'))+'</th><th>'+esc(t('zug.wann'))+'</th></tr>',
+  voll=0,zg=0;
+ rows.forEach(function(x,i){var e=L[i],kommt=i<HO.kommen.length,last;
+  if(!e)last='<span class="leise">'+esc(t('zug.st.unbekannt'))+'</span>';
+  else if(e.st===0&&e.waren.length){voll++;zg+=e.zoll;last=esc(e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', '))}
+  else last='<span class="leise">'+esc(t('zug.st.'+(e.st===2?'fehde':e.st===3?'kein':'leer')))+'</span>';
+  var wann=kommt?(x.an>=0?t('zug.an',{tag:Math.floor(x.an/TG)}):'–'):(x.ab>tick?t('zug.ab',{tag:Math.floor(x.ab/TG)}):t('zug.unterwegs'));
+  h+='<tr><td>'+esc(t('zug.art.'+x.gi+(x.rueck?'r':'')))+'</td><td>'+esc(e?e.vonName+' → '+e.nachName:'?')+'</td><td>'+last+'</td><td>'+(e&&e.zoll>0.05?flurZahl(e.zoll):'–')+'</td><td>'+esc(wann)+'</td></tr>'});
+ var mehr=HO.nKommen+HO.nGehen-rows.length;
+ return h+'</table>'+(mehr>0?'<span class="leise">'+esc(t('zug.mehr',{n:mehr}))+'</span><br>':'')+'<span class="leise">'+esc(t(voll?(zg>0.05?'zug.witz.zoll':'zug.witz.voll'):'zug.witz.leer'))+'</span></details>'}
 // N13b: eine Zeile Reisende (je Gruppe die häufigsten Gründe) und ein Spruch
 function reiseHtml(o){if(!o.wegN&&!o.gastN&&!o.kommenN)return '<br><span class="leise">'+esc(t('reise.keiner'))+'</span>';
  var g=function(M){return Object.keys(M).sort(function(a,b){return M[b]-M[a]||(a<b?-1:1)}).slice(0,3).map(function(k){return t('reise.grund.'+k)+' '+M[k]}).join(', ')},
