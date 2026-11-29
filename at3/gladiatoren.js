@@ -55,12 +55,22 @@ function platz(z,a){if(a.platz)return;if(z.tick%20)return;var s=standFeld(z,a.sx
 function schritt(z){var a=z.gla;if(!a)return;platz(z,a);if(!a.platz)return;var d=tag(z);
  if(a.tag!==d&&a.frage!==d){a.frage=d;a.zaehler++}
  if(a.hl<0){a.hl=d;a.zaehler++}else if(a.hl<d&&a.hf!==d){a.hf=d;a.zaehler++}      // G9d3: Heilung fällig (einmal melden)
- AR().schritt(z);medPlatz(z,a)}      // G9d2: Arena und Kampftermin; K0: Medicus
+ AR().schritt(z);medPlatz(z,a);bhPlatz(z,a)}      // G9d2: Arena und Kampftermin; K0: Medicus; N12f2c: Bauhütte
 // K0: Platz des Medicus, sobald Marktstand und Arena stehen (einmal je Sekunde versuchen, nach 10 s neben den Startplatz)
 function medPlatz(z,a){if(a.md||!a.ar||!a.ar.platz||z.tick%20)return;var P=PERS(),r=a.ar,f=null;
  for(var q=0;q<=6&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
   var X=um(a.sx-3+dx),Y=a.sy+dy;if((X===a.mx&&Y===a.my)||(X===r.ax&&Y===r.ay))continue;if(P&&P.gangbar(z,X,Y)){f=[X,Y];break}}
  if(!f&&(a.mdv=(a.mdv|0)+1)<10)return;a.md=f||[um(a.sx-1),a.sy];a.zaehler++}
+// N12f2c: Platz der Bauhütte (The Drafting Shed, 5 × 4, Tür nach Süden) als erstes Gebäude im Park, sobald der Marktstand steht (einmal je Sekunde, höchstens 10 Versuche).
+// Alle 20 Felder und das Feld vor der Tür (dort steht der Baumeister) gangbar, nicht auf Marktstand, Medicus oder Arena. Nur Platz und Bild, die Fläche wird
+// noch nicht gesperrt (kommt mit dem Komplettbau N12e / Gestaltung N12g). Notausschalter im Spiel ?n12f2c=0 (Spiel zeigt sie dann nicht).
+var BH_W=5,BH_H=4;
+function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null;if(!P)return;
+ function frei(x0,y0){for(var j=0;j<=BH_H;j++)for(var i=0;i<BH_W;i++){if(j===BH_H&&i!==2)continue;var X=um(x0+i),Y=y0+j;
+   if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay)||!P.gangbar(z,X,Y))return false}return true}
+ for(var q=0;q<=8&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
+  var X0=um(a.sx+6+dx),Y0=a.sy-3+dy;if(frei(X0,Y0)){f=[X0,Y0];break}}
+ a.bhv=(a.bhv|0)+1;if(f){a.bh=f;a.zaehler++}}
 // Startpersonen ohne Gladiatordaten (die Spielstartfünf, Stände von vor G9c)
 function ohne(z){var g=z.per,L=[];if(!g)return L;for(var i=0;i<g.p.length;i++)if(!z.gla.per[g.p[i].id])L.push(g.p[i].id);return L}
 // G9d3: Heilung fällig? {tag, tage}
@@ -107,7 +117,7 @@ function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=
 function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
  talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
 function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per)per[id]=kurz(a.per[id]);
- return{zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],medicus:a.md?a.md.slice():null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
+ return{zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
   lot:a.tag===tag(z)?a.lot.map(function(r){return r?kurz(r):null}):[],braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z)}}
 // Volle 1.0-Daten einer Person oder eines Kandidaten (G9c2 Karte, G9d Kampf); nur auf Nachfrage
 function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.arena)return AR().daten(z);      // G9d2: Kampffenster
@@ -117,15 +127,16 @@ function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.arena)return AR().daten
 
 function abdruck(a,f){f(a.platz?1:0);f(a.mx);f(a.my);f(a.tag);f(a.frage);f(a.verkauft);f(a.orte.length);
  var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0)});f(a.hl)
- a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}}      // K0: Medicus
+ a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1])}}      // K0: Medicus; N12f2c: Bauhütte
 function stand(a){return{format:STAND,zaehler:a.zaehler,mx:a.mx,my:a.my,orte:a.orte.map(function(o){return o.slice()}),tag:a.tag,frage:a.frage,lot:a.lot.slice(),per:Object.assign({},a.per),verkauft:a.verkauft,
- sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0}}
+ sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0}}
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isArray(d.lot)||!d.per||typeof d.per!=='object')return null;
  var okR=function(r){return r===null||(r&&istG(r.g))};if(!d.lot.every(okR))return null;for(var id in d.per)if(!okR(d.per[id])||d.per[id]===null)return null;
  var ar=d.ar==null?null:AR().ausStand(d.ar);if(ar===false)return null;      // G9d2: Stände von vor G9d2 haben keine Arena (entsteht von selbst)
  return{ar:ar,zaehler:d.zaehler|0,mx:d.mx|0,my:d.my|0,orte:d.orte.map(function(o){return o.slice()}),tag:d.tag|0,frage:d.frage|0,lot:d.lot.slice(),per:Object.assign({},d.per),verkauft:d.verkauft|0,meld:[],
   sx:d.sx|0,sy:d.sy|0,platz:!!d.platz,versuche:d.versuche|0,hl:typeof d.hl==='number'&&d.hl===Math.floor(d.hl)&&d.hl>=-1?d.hl:-1,hf:d.hf|0,
-  md:Array.isArray(d.md)&&d.md.length===2&&d.md.every(function(v){return v===Math.floor(v)&&v>=0})?d.md.slice():null,mdv:d.mdv|0}}      // K0: ohne md = Medicus entsteht von selbst      // G9d3: ohne hl = ab dem nächsten Tag
+  md:Array.isArray(d.md)&&d.md.length===2&&d.md.every(function(v){return v===Math.floor(v)&&v>=0})?d.md.slice():null,mdv:d.mdv|0,
+  bh:Array.isArray(d.bh)&&d.bh.length===2&&d.bh.every(function(v){return v===Math.floor(v)&&v>=0})?d.bh.slice():null,bhv:0}}      // N12f2c: ohne bh = Bauhütte entsteht von selbst      // K0: ohne md = Medicus entsteht von selbst      // G9d3: ohne hl = ab dem nächsten Tag
 
 var GL={MED_MAX:MED_MAX,STAND:STAND,HEIL_MAX:HEIL_MAX,heil:heil,PREIS:PREIS,LOT:LOT,ORTE:ORTE,GLEICH:GLEICH,ARTEN:ARTEN,start:start,schritt:schritt,befehl:befehl,braucht:braucht,meld:meld,daten:daten,
  abdruck:abdruck,stand:stand,ausStand:ausStand,orteUm:orteUm,MAX_G:MAX_G};

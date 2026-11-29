@@ -1,0 +1,33 @@
+{
+ "format": "at3-sprache",
+ "sprache": "en",
+ "quelle": "N12f2c (29.11.2026): Plan Table at the Drafting Shed. Proposals (texts are suggestions, Regel 11).",
+ "texte": {
+  "pt.titel": "The Plan Table",
+  "pt.zu": "Close",
+  "pt.weiter": "Skip",
+  "pt.nochmal": "Introduce yourself again",
+  "pt.vorschlaege": "Proposals",
+  "pt.keine": "No proposals. The Builder calls this restraint. The Inventor calls it a waste of paper.",
+  "pt.zeigen": "Show me",
+  "pt.spaeter": "Later",
+  "pt.ablehnen": "Decline",
+  "pt.kosten": "Total cost: {c} gold",
+  "pt.kosten0": "Total cost: to be worked out",
+  "pt.platzhalter": "Placeholder",
+  "pt.platzhalter.vorschlag": "Sample only. Real proposals arrive with the ghost preview.",
+  "pt.platzhalter.zeigen": "The ghost preview is not finished yet. Vitruvius holds the drawing up to the light instead. It is mostly smudges.",
+  "pt.spaeter.ok": "Put aside until tomorrow.",
+  "pt.abgelehnt.ok": "Declined. It will not come back.",
+  "pt.master": "Master plan",
+  "pt.master.platzhalter": "Placeholder. The master plan with its stages and checklist comes later. Planned stages:",
+  "pt.stufe.1": "Stage 1: First Loop",
+  "pt.stufe.2": "Stage 2: Second Thoughts",
+  "pt.stufe.3": "Stage 3: Quarters",
+  "pt.stufe.4": "Stage 4: Grand Circuit",
+  "pt.probe.name": "Gruel Cart by the arena",
+  "pt.probe.grund": "Hungry spectators boo louder. Fed ones throw less.",
+  "pt.zeichen": "A proposal is waiting at the Drafting Shed.",
+  "pt.fehlt": "The Plan Table is buried under drawings. Try again in a moment."
+ }
+}
