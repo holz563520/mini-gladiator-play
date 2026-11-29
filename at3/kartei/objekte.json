@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 9458,
+ "typMax": 10191,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -28731,6 +28731,1734 @@
    "name": "Stone Hut 3 2 W",
    "status": "uebernommen",
    "datei": "obj/posten-berg-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 10000,
+   "kat": "anlage",
+   "name": "Regen Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 10001,
+   "kat": "anlage",
+   "name": "Regen Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 10002,
+   "kat": "anlage",
+   "name": "Regen Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 10003,
+   "kat": "anlage",
+   "name": "Regen Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 10004,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 10005,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 10006,
+   "kat": "anlage",
+   "name": "Regen Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 10007,
+   "kat": "anlage",
+   "name": "Regen Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 10008,
+   "kat": "anlage",
+   "name": "Regen Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-regen-huette-2-1-sued",
+   "version": 1,
+   "typ": 10009,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-regen-huette-2-2-sued",
+   "version": 1,
+   "typ": 10010,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 10011,
+   "kat": "anlage",
+   "name": "Regen Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 10012,
+   "kat": "anlage",
+   "name": "Regen Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 10013,
+   "kat": "anlage",
+   "name": "Regen Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 10014,
+   "kat": "anlage",
+   "name": "Regen Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 10015,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 10016,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 10017,
+   "kat": "anlage",
+   "name": "Regen Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 10018,
+   "kat": "anlage",
+   "name": "Regen Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 10019,
+   "kat": "anlage",
+   "name": "Regen Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-regen-huette-2-1-ost",
+   "version": 1,
+   "typ": 10020,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-regen-huette-2-2-ost",
+   "version": 1,
+   "typ": 10021,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 10022,
+   "kat": "anlage",
+   "name": "Regen Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 10023,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 10024,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 10025,
+   "kat": "anlage",
+   "name": "Regen Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-regen-huette-2-1-nord",
+   "version": 1,
+   "typ": 10026,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-regen-huette-2-2-nord",
+   "version": 1,
+   "typ": 10027,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-2-west",
+   "version": 1,
+   "typ": 10028,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 2W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-2-west.json"
+  },
+  {
+   "id": "posten-regen-huette-2-1-west",
+   "version": 1,
+   "typ": 10029,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-regen-huette-2-2-west",
+   "version": 1,
+   "typ": 10030,
+   "kat": "anlage",
+   "name": "Stilt Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 10031,
+   "kat": "anlage",
+   "name": "Regen Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 10032,
+   "kat": "anlage",
+   "name": "Regen Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 10033,
+   "kat": "anlage",
+   "name": "Regen Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 10034,
+   "kat": "anlage",
+   "name": "Regen Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 10035,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 10036,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 10037,
+   "kat": "anlage",
+   "name": "Regen Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 10038,
+   "kat": "anlage",
+   "name": "Regen Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 10039,
+   "kat": "anlage",
+   "name": "Regen Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-regen-huette-3-1-sued",
+   "version": 1,
+   "typ": 10040,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-regen-huette-3-2-sued",
+   "version": 1,
+   "typ": 10041,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 10042,
+   "kat": "anlage",
+   "name": "Regen Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 10043,
+   "kat": "anlage",
+   "name": "Regen Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 10044,
+   "kat": "anlage",
+   "name": "Regen Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 10045,
+   "kat": "anlage",
+   "name": "Regen Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 10046,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 10047,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 10048,
+   "kat": "anlage",
+   "name": "Regen Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 10049,
+   "kat": "anlage",
+   "name": "Regen Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 10050,
+   "kat": "anlage",
+   "name": "Regen Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-regen-huette-3-1-ost",
+   "version": 1,
+   "typ": 10051,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-regen-huette-3-2-ost",
+   "version": 1,
+   "typ": 10052,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 10053,
+   "kat": "anlage",
+   "name": "Regen Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 10054,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 10055,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 10056,
+   "kat": "anlage",
+   "name": "Regen Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-regen-huette-3-1-nord",
+   "version": 1,
+   "typ": 10057,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-regen-huette-3-2-nord",
+   "version": 1,
+   "typ": 10058,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 10059,
+   "kat": "anlage",
+   "name": "Regen Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 10060,
+   "kat": "anlage",
+   "name": "Regen Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 10061,
+   "kat": "anlage",
+   "name": "Regen Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-regen-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 10062,
+   "kat": "anlage",
+   "name": "Regen Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-regen-huette-3-1-west",
+   "version": 1,
+   "typ": 10063,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-regen-huette-3-2-west",
+   "version": 1,
+   "typ": 10064,
+   "kat": "anlage",
+   "name": "Stilt Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-regen-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 10065,
+   "kat": "anlage",
+   "name": "Mang Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 10066,
+   "kat": "anlage",
+   "name": "Mang Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 10067,
+   "kat": "anlage",
+   "name": "Mang Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 10068,
+   "kat": "anlage",
+   "name": "Mang Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 10069,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 10070,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 10071,
+   "kat": "anlage",
+   "name": "Mang Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 10072,
+   "kat": "anlage",
+   "name": "Mang Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 10073,
+   "kat": "anlage",
+   "name": "Mang Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-mang-huette-2-1-sued",
+   "version": 1,
+   "typ": 10074,
+   "kat": "anlage",
+   "name": "Tide Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-mang-huette-2-2-sued",
+   "version": 1,
+   "typ": 10075,
+   "kat": "anlage",
+   "name": "Tide Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 10076,
+   "kat": "anlage",
+   "name": "Mang Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 10077,
+   "kat": "anlage",
+   "name": "Mang Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 10078,
+   "kat": "anlage",
+   "name": "Mang Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 10079,
+   "kat": "anlage",
+   "name": "Mang Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 10080,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 10081,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 10082,
+   "kat": "anlage",
+   "name": "Mang Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 10083,
+   "kat": "anlage",
+   "name": "Mang Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 10084,
+   "kat": "anlage",
+   "name": "Mang Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-mang-huette-2-1-ost",
+   "version": 1,
+   "typ": 10085,
+   "kat": "anlage",
+   "name": "Tide Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-mang-huette-2-2-ost",
+   "version": 1,
+   "typ": 10086,
+   "kat": "anlage",
+   "name": "Tide Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 10087,
+   "kat": "anlage",
+   "name": "Mang Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 10088,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 10089,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-mang-huette-2-1-nord",
+   "version": 1,
+   "typ": 10090,
+   "kat": "anlage",
+   "name": "Tide Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-mang-huette-2-2-nord",
+   "version": 1,
+   "typ": 10091,
+   "kat": "anlage",
+   "name": "Tide Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-mang-huette-2-1-west",
+   "version": 1,
+   "typ": 10092,
+   "kat": "anlage",
+   "name": "Tide Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-mang-huette-2-2-west",
+   "version": 1,
+   "typ": 10093,
+   "kat": "anlage",
+   "name": "Tide Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 10094,
+   "kat": "anlage",
+   "name": "Mang Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 10095,
+   "kat": "anlage",
+   "name": "Mang Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 10096,
+   "kat": "anlage",
+   "name": "Mang Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 10097,
+   "kat": "anlage",
+   "name": "Mang Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 10098,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 10099,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 10100,
+   "kat": "anlage",
+   "name": "Mang Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 10101,
+   "kat": "anlage",
+   "name": "Mang Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 10102,
+   "kat": "anlage",
+   "name": "Mang Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-mang-huette-3-1-sued",
+   "version": 1,
+   "typ": 10103,
+   "kat": "anlage",
+   "name": "Tide Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-mang-huette-3-2-sued",
+   "version": 1,
+   "typ": 10104,
+   "kat": "anlage",
+   "name": "Tide Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 10105,
+   "kat": "anlage",
+   "name": "Mang Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 10106,
+   "kat": "anlage",
+   "name": "Mang Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 10107,
+   "kat": "anlage",
+   "name": "Mang Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 10108,
+   "kat": "anlage",
+   "name": "Mang Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 10109,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 10110,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 10111,
+   "kat": "anlage",
+   "name": "Mang Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 10112,
+   "kat": "anlage",
+   "name": "Mang Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 10113,
+   "kat": "anlage",
+   "name": "Mang Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-mang-huette-3-1-ost",
+   "version": 1,
+   "typ": 10114,
+   "kat": "anlage",
+   "name": "Tide Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-mang-huette-3-2-ost",
+   "version": 1,
+   "typ": 10115,
+   "kat": "anlage",
+   "name": "Tide Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 10116,
+   "kat": "anlage",
+   "name": "Mang Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 10117,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 10118,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-mang-huette-3-1-nord",
+   "version": 1,
+   "typ": 10119,
+   "kat": "anlage",
+   "name": "Tide Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-mang-huette-3-2-nord",
+   "version": 1,
+   "typ": 10120,
+   "kat": "anlage",
+   "name": "Tide Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 10121,
+   "kat": "anlage",
+   "name": "Mang Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 10122,
+   "kat": "anlage",
+   "name": "Mang Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 10123,
+   "kat": "anlage",
+   "name": "Mang Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-mang-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 10124,
+   "kat": "anlage",
+   "name": "Mang Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-mang-huette-3-1-west",
+   "version": 1,
+   "typ": 10125,
+   "kat": "anlage",
+   "name": "Tide Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-mang-huette-3-2-west",
+   "version": 1,
+   "typ": 10126,
+   "kat": "anlage",
+   "name": "Tide Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-mang-huette-3-2-west.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-mine-2-sued",
+   "version": 1,
+   "typ": 10127,
+   "kat": "anlage",
+   "name": "Sumpf Gear Mine 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-mine-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-bruch-2-sued",
+   "version": 1,
+   "typ": 10128,
+   "kat": "anlage",
+   "name": "Sumpf Gear Bruch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-bruch-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-holz-2-sued",
+   "version": 1,
+   "typ": 10129,
+   "kat": "anlage",
+   "name": "Sumpf Gear Holz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-holz-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-koehler-2-sued",
+   "version": 1,
+   "typ": 10130,
+   "kat": "anlage",
+   "name": "Sumpf Gear Koehler 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-koehler-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-2-sued",
+   "version": 1,
+   "typ": 10131,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-2-sued",
+   "version": 1,
+   "typ": 10132,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-wasch-2-sued",
+   "version": 1,
+   "typ": 10133,
+   "kat": "anlage",
+   "name": "Sumpf Gear Wasch 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-wasch-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-salz-2-sued",
+   "version": 1,
+   "typ": 10134,
+   "kat": "anlage",
+   "name": "Sumpf Gear Salz 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-salz-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-jagd-2-sued",
+   "version": 1,
+   "typ": 10135,
+   "kat": "anlage",
+   "name": "Sumpf Gear Jagd 2S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-jagd-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-1-sued",
+   "version": 1,
+   "typ": 10136,
+   "kat": "anlage",
+   "name": "Reed Hut 2 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-1-sued.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-2-sued",
+   "version": 1,
+   "typ": 10137,
+   "kat": "anlage",
+   "name": "Reed Hut 2 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-mine-2-ost",
+   "version": 1,
+   "typ": 10138,
+   "kat": "anlage",
+   "name": "Sumpf Gear Mine 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-mine-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-bruch-2-ost",
+   "version": 1,
+   "typ": 10139,
+   "kat": "anlage",
+   "name": "Sumpf Gear Bruch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-bruch-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-holz-2-ost",
+   "version": 1,
+   "typ": 10140,
+   "kat": "anlage",
+   "name": "Sumpf Gear Holz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-holz-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-koehler-2-ost",
+   "version": 1,
+   "typ": 10141,
+   "kat": "anlage",
+   "name": "Sumpf Gear Koehler 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-koehler-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-2-ost",
+   "version": 1,
+   "typ": 10142,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-2-ost",
+   "version": 1,
+   "typ": 10143,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-wasch-2-ost",
+   "version": 1,
+   "typ": 10144,
+   "kat": "anlage",
+   "name": "Sumpf Gear Wasch 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-wasch-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-salz-2-ost",
+   "version": 1,
+   "typ": 10145,
+   "kat": "anlage",
+   "name": "Sumpf Gear Salz 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-salz-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-jagd-2-ost",
+   "version": 1,
+   "typ": 10146,
+   "kat": "anlage",
+   "name": "Sumpf Gear Jagd 2E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-jagd-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-1-ost",
+   "version": 1,
+   "typ": 10147,
+   "kat": "anlage",
+   "name": "Reed Hut 2 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-1-ost.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-2-ost",
+   "version": 1,
+   "typ": 10148,
+   "kat": "anlage",
+   "name": "Reed Hut 2 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-mine-2-nord",
+   "version": 1,
+   "typ": 10149,
+   "kat": "anlage",
+   "name": "Sumpf Gear Mine 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-mine-2-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-2-nord",
+   "version": 1,
+   "typ": 10150,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-2-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-2-nord",
+   "version": 1,
+   "typ": 10151,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-2-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-wasch-2-nord",
+   "version": 1,
+   "typ": 10152,
+   "kat": "anlage",
+   "name": "Sumpf Gear Wasch 2N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-wasch-2-nord.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-1-nord",
+   "version": 1,
+   "typ": 10153,
+   "kat": "anlage",
+   "name": "Reed Hut 2 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-1-nord.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-2-nord",
+   "version": 1,
+   "typ": 10154,
+   "kat": "anlage",
+   "name": "Reed Hut 2 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-2-nord.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-1-west",
+   "version": 1,
+   "typ": 10155,
+   "kat": "anlage",
+   "name": "Reed Hut 2 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-1-west.json"
+  },
+  {
+   "id": "posten-sumpf-huette-2-2-west",
+   "version": 1,
+   "typ": 10156,
+   "kat": "anlage",
+   "name": "Reed Hut 2 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-2-2-west.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-mine-3-sued",
+   "version": 1,
+   "typ": 10157,
+   "kat": "anlage",
+   "name": "Sumpf Gear Mine 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-mine-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-bruch-3-sued",
+   "version": 1,
+   "typ": 10158,
+   "kat": "anlage",
+   "name": "Sumpf Gear Bruch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-bruch-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-holz-3-sued",
+   "version": 1,
+   "typ": 10159,
+   "kat": "anlage",
+   "name": "Sumpf Gear Holz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-holz-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-koehler-3-sued",
+   "version": 1,
+   "typ": 10160,
+   "kat": "anlage",
+   "name": "Sumpf Gear Koehler 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-koehler-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-3-sued",
+   "version": 1,
+   "typ": 10161,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-3-sued",
+   "version": 1,
+   "typ": 10162,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-wasch-3-sued",
+   "version": 1,
+   "typ": 10163,
+   "kat": "anlage",
+   "name": "Sumpf Gear Wasch 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-wasch-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-salz-3-sued",
+   "version": 1,
+   "typ": 10164,
+   "kat": "anlage",
+   "name": "Sumpf Gear Salz 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-salz-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-jagd-3-sued",
+   "version": 1,
+   "typ": 10165,
+   "kat": "anlage",
+   "name": "Sumpf Gear Jagd 3S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-jagd-3-sued.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-1-sued",
+   "version": 1,
+   "typ": 10166,
+   "kat": "anlage",
+   "name": "Reed Hut 3 1 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-1-sued.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-2-sued",
+   "version": 1,
+   "typ": 10167,
+   "kat": "anlage",
+   "name": "Reed Hut 3 2 S",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-2-sued.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-mine-3-ost",
+   "version": 1,
+   "typ": 10168,
+   "kat": "anlage",
+   "name": "Sumpf Gear Mine 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-mine-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-bruch-3-ost",
+   "version": 1,
+   "typ": 10169,
+   "kat": "anlage",
+   "name": "Sumpf Gear Bruch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-bruch-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-holz-3-ost",
+   "version": 1,
+   "typ": 10170,
+   "kat": "anlage",
+   "name": "Sumpf Gear Holz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-holz-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-koehler-3-ost",
+   "version": 1,
+   "typ": 10171,
+   "kat": "anlage",
+   "name": "Sumpf Gear Koehler 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-koehler-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-3-ost",
+   "version": 1,
+   "typ": 10172,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-3-ost",
+   "version": 1,
+   "typ": 10173,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-wasch-3-ost",
+   "version": 1,
+   "typ": 10174,
+   "kat": "anlage",
+   "name": "Sumpf Gear Wasch 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-wasch-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-salz-3-ost",
+   "version": 1,
+   "typ": 10175,
+   "kat": "anlage",
+   "name": "Sumpf Gear Salz 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-salz-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-jagd-3-ost",
+   "version": 1,
+   "typ": 10176,
+   "kat": "anlage",
+   "name": "Sumpf Gear Jagd 3E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-jagd-3-ost.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-1-ost",
+   "version": 1,
+   "typ": 10177,
+   "kat": "anlage",
+   "name": "Reed Hut 3 1 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-1-ost.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-2-ost",
+   "version": 1,
+   "typ": 10178,
+   "kat": "anlage",
+   "name": "Reed Hut 3 2 E",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-2-ost.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-mine-3-nord",
+   "version": 1,
+   "typ": 10179,
+   "kat": "anlage",
+   "name": "Sumpf Gear Mine 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-mine-3-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-koehler-3-nord",
+   "version": 1,
+   "typ": 10180,
+   "kat": "anlage",
+   "name": "Sumpf Gear Koehler 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-koehler-3-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-3-nord",
+   "version": 1,
+   "typ": 10181,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-3-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-3-nord",
+   "version": 1,
+   "typ": 10182,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-3-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-wasch-3-nord",
+   "version": 1,
+   "typ": 10183,
+   "kat": "anlage",
+   "name": "Sumpf Gear Wasch 3N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-wasch-3-nord.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-1-nord",
+   "version": 1,
+   "typ": 10184,
+   "kat": "anlage",
+   "name": "Reed Hut 3 1 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-1-nord.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-2-nord",
+   "version": 1,
+   "typ": 10185,
+   "kat": "anlage",
+   "name": "Reed Hut 3 2 N",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-2-nord.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-holz-3-west",
+   "version": 1,
+   "typ": 10186,
+   "kat": "anlage",
+   "name": "Sumpf Gear Holz 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-holz-3-west.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-koehler-3-west",
+   "version": 1,
+   "typ": 10187,
+   "kat": "anlage",
+   "name": "Sumpf Gear Koehler 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-koehler-3-west.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-fischer-3-west",
+   "version": 1,
+   "typ": 10188,
+   "kat": "anlage",
+   "name": "Sumpf Gear Fischer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-fischer-3-west.json"
+  },
+  {
+   "id": "posten-sumpf-zubehoer-ufer-3-west",
+   "version": 1,
+   "typ": 10189,
+   "kat": "anlage",
+   "name": "Sumpf Gear Ufer 3W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-zubehoer-ufer-3-west.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-1-west",
+   "version": 1,
+   "typ": 10190,
+   "kat": "anlage",
+   "name": "Reed Hut 3 1 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-1-west.json"
+  },
+  {
+   "id": "posten-sumpf-huette-3-2-west",
+   "version": 1,
+   "typ": 10191,
+   "kat": "anlage",
+   "name": "Reed Hut 3 2 W",
+   "status": "uebernommen",
+   "datei": "obj/posten-sumpf-huette-3-2-west.json"
   }
  ]
 }

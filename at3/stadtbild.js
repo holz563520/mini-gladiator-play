@@ -83,9 +83,9 @@ var BIOME={
  savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],posten:'savanne',boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
  conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
  coast:{klasse:'brick',dach:'sattel',satz:'kueste',platz:'bk-kueste-boden',boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
- swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',bilder:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
- rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],bilder:'regen',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
- mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
+ swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',bilder:'sumpf',posten:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
+ rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],bilder:'regen',posten:'regen',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
+ mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
  tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',posten:'tundra',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
  snow:{klasse:'marble',dach:'flach',posten:'schnee',boden:['boden-fels'],weg:'boden-fels',baeume:['fels-block'],dichte:.03,feld:'boden-fels',nurAussenposten:true}};
 // Baustile der Kulturen (daten/ortsbilder.json, zweite Achse): überschreiben Bauklasse, Dach und Farben; Boden und Pflanzen bleiben vom Biom.
@@ -2550,7 +2550,7 @@ function stumpfBild(i,j,seed){var r=rausch(i,j,seed+618);return r<.1?'natur-stum
 // N8a (Parallelbetrieb Thomas 28.11.2026, tools/at3-posten-biome.py): Biome mit B.posten (Kürzel) bekommen dieselben Postenbilder, die Hütte im eigenen Stil
 // 'posten-<kit>-huette-…' (b.pk) und Zubehör 'posten-<kit>-zubehoer-…', wo es sich vom Mittelmeer unterscheidet (sonst das Mittelmeer-Teilbild).
 // Lager, Stollentor, Abbauwand, Meiler, Becken, Stümpfe sind biomneutral. N8a1: Nadelwald, Laubwald, Tundra, Schnee. N8a2: Wüste, Savanne, Grasland (steppe),
-// Gebirge (berg). Notausschalter opt.postenbild:false.
+// Gebirge (berg). N8a3: Regenwald (regen), Mangrove (mang), Sumpf (sumpf), Hütten auf Pfählen. Notausschalter opt.postenbild:false.
 function postenBildAn(B,opt){return !!(B&&(B.felder||B.posten)&&!(opt&&opt.postenbild===false))}
 function postenGanz(b){if(!b.pv||!b.tuer||(b.rolle!=='posten'&&b.rolle!=='stollen'))return null;var r=HOF_RICHT[b.tuer[2]+','+b.tuer[3]];if(!r)return null;
  var lang=r==='sued'||r==='nord'?b.w:b.h,quer=r==='sued'||r==='nord'?b.h:b.w,ti=b.tuer[0]-b.i,tj=b.tuer[1]-b.j,o=lang===3?1:hofTuerOff(r,2);
