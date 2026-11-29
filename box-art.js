@@ -45,75 +45,94 @@ function hFinger(P,K,N,gr,b,a,L,r,bend,shrink,z){let x=b.x,y=b.y,an=a,rr=r;for(l
  K.push({x:b.x,y:b.y,r:r*1.12,gr});}
 // Formen einer Haltung in Einheiten von R (halbe Faushöhe), x zeigt in Schlagrichtung, y nach unten
 function handModel(pose,lvl){const P=[],N=[],K=[],T=[],V=[],sw=lvl>=3?1.16:1;let dorsal=false;const hairX=-.95;
- const arm=(ra,rb)=>{P.push({t:'c',ax:-3.6,ay:0,bx:-.86,by:.02,ra:ra*1.06,rb,z:0,gr:'arm',tone:1});P.push({t:'c',ax:-1.1,ay:.01,bx:-.7,by:.02,ra:rb*1.02,rb:rb*1.3,z:.5,gr:'hand',tone:1});};
- if(pose==='gerade'){arm(.66,.52);P.push({t:'b',x0:-1.0,y0:-.86,x1:.62,y1:.82,r:.34,z:1,gr:'hand',tone:1});
+ const arm=(ra,rb)=>{P.push({t:'c',ax:-3.6,ay:0,bx:-.86,by:.02,ra:ra*1.06,rb,z:0,gr:'arm',tone:1});P.push({t:'c',ax:-1.2,ay:.01,bx:-.95,by:.02,ra:rb*.98,rb:rb*1.04,z:.5,gr:'hand',tone:1});};
+ // Mittelhand als Fächer aus Knochen (statt Kasten): vom Handgelenk (wx, Breite wy) zu den Grundgelenken (Liste [x,y,r]); weich verschmolzen
+ const fan=(wx,wy,G,fill)=>{G.forEach(([x,y,r],k)=>P.push({t:'c',ax:wx+.4,ay:y*.62,bx:x,by:y,ra:r*.78,rb:r,z:1,gr:'hand',tone:1,hf:.85}));P.push({t:'c',ax:wx-.1,ay:0,bx:fill[0],by:0,ra:wy*1.8,rb:fill[1],z:1,gr:'hand',tone:1,hf:[.95,.55]});};
+ if(pose==='gerade'){arm(.66,.52);fan(-.9,.3,[[.42,-.6,.3],[.46,-.2,.32],[.44,.2,.32],[.38,.56,.3]],[.3,.6]);
   const Y=[-.62,-.2,.2,.58],RR=[.22,.23,.215,.185],XE=[.84,.88,.83,.74];
   for(let k=0;k<4;k++){const y=Y[k],r=RR[k],gr='f'+k;P.push({t:'c',ax:.36,ay:y,bx:.6,by:y,ra:r,rb:r,z:2,gr,tone:1});P.push({t:'c',ax:.6,ay:y,bx:XE[k]-.04,by:y,ra:r,rb:r*.97,z:2.1,gr,tone:.96});
    P.push({t:'c',ax:XE[k]-.1,ay:y-.03,bx:XE[k]-.1,by:y-.03,ra:r*.92*sw,rb:r*.92*sw,z:2.2,gr,tone:1.05});K.push({x:XE[k]-.1,y:y-.03,r:r*.95*sw,gr});}
   P.push({t:'c',ax:-.6,ay:.64,bx:.2,by:.43,ra:.21,rb:.2,z:3,gr:'th',tone:.95});P.push({t:'c',ax:.2,ay:.43,bx:.68,by:.36,ra:.19,rb:.16,z:3.1,gr:'th',tone:.98});
   N.push({x:.53,y:.31,w:.22,h:.15,an:-.12,gr:'th'});V.push([[-2.5,-.2],[-1.9,-.32],[-1.4,-.22],[-1.0,-.36]],[[-2.4,.3],[-1.7,.18],[-1.2,.3]]);}
- else if(pose==='schwinger'||pose==='guard'){dorsal=true;arm(.6,.47);P.push({t:'b',x0:-1.0,y0:-.78,x1:.56,y1:.8,r:.3,z:1,gr:'hand',tone:1});
+ else if(pose==='schwinger'||pose==='guard'){dorsal=true;arm(.6,.47);fan(-.88,.27,[[.44,-.56,.25],[.48,-.19,.27],[.46,.19,.27],[.4,.55,.24]],[.25,.56]);
   const Y=[-.57,-.19,.19,.56],RR=[.2,.22,.2,.17],XK=[.56,.6,.57,.5];
   for(let k=0;k<4;k++){const y=Y[k],r=RR[k]*sw,gr='f'+k;P.push({t:'c',ax:XK[k],ay:y,bx:XK[k]+.2,by:y+.01,ra:r*.9,rb:r*.84,z:2,gr,tone:.84});
-   P.push({t:'c',ax:XK[k]-.02,ay:y,bx:XK[k]-.02,by:y,ra:r*1.08,rb:r*1.08,z:2.2,gr,tone:1.08});K.push({x:XK[k],y,r:r*1.02,gr});T.push([-.78,y*.34,XK[k]-.1,y]);}
+   P.push({t:'c',ax:XK[k]-.06,ay:y,bx:XK[k]-.02,by:y,ra:r*1.02,rb:r*1.02,z:2.2,gr,tone:1.03});K.push({x:XK[k],y,r:r*1.02,gr});T.push([-.3,y*.7,XK[k]-.12,y]);}
   P.push({t:'c',ax:-.6,ay:.7,bx:.05,by:.9,ra:.19,rb:.18,z:1.5,gr:'th',tone:.96});P.push({t:'c',ax:.05,ay:.9,bx:.42,by:.86,ra:.17,rb:.15,z:1.6,gr:'th',tone:1});
   N.push({x:.33,y:.84,w:.18,h:.12,an:-.1,gr:'th'});V.push([[-2.5,-.1],[-1.8,-.24],[-1.2,-.1],[-.7,-.3],[-.2,-.42]],[[-1.1,.06],[-.6,.28],[-.1,.36]],[[-2.3,.32],[-1.6,.2]]);}
- else{dorsal=true;const limp=pose==='limp';arm(.58,.45);P.push({t:'b',x0:-.95,y0:-.7,x1:.45,y1:.72,r:.28,z:1,gr:'hand',tone:1});
+ else{dorsal=true;const limp=pose==='limp';arm(.58,.45);fan(-.85,.26,[[.4,-.53,.21],[.42,-.18,.23],[.42,.18,.22],[.38,.5,.2]],[.22,.52]);
   const YB=[-.54,-.18,.18,.52],A=[-.22,-.07,.07,.22],L=[[.5,.32,.26],[.56,.36,.28],[.52,.33,.26],[.4,.26,.22]],R0=[.17,.18,.17,.15];
-  for(let k=0;k<4;k++){hFinger(P,K,N,'f'+k,{x:.42,y:YB[k]},A[k]+(limp?.18:0),L[k].map((l,j)=>l*(limp?[.95,.62,.48][j]:1)),R0[k]*(k===1?sw:1),limp?.42:.05,limp?.3:0,2);T.push([-.75,YB[k]*.3,.36,YB[k]]);}
+  for(let k=0;k<4;k++){hFinger(P,K,N,'f'+k,{x:.42,y:YB[k]},A[k]+(limp?.18:0),L[k].map((l,j)=>l*(limp?[.95,.62,.48][j]:1)),R0[k]*(k===1?sw:1),limp?.42:.05,limp?.3:0,2);T.push([-.3,YB[k]*.7,.34,YB[k]]);}
   hFinger(P,[],N,'th',{x:-.35,y:.62},limp?1.25:.95,[.4,.3],.19,limp?.3:.12,0,1.5);
   V.push([[-2.4,-.1],[-1.7,-.22],[-1.1,-.08],[-.6,-.26],[-.1,-.3]],[[-1.0,.1],[-.5,.3],[0,.32]],[[-2.2,.3],[-1.5,.2]]);}
  return {P,N,K,T,V,dorsal,hairX};}
 const hSeg=(x,y,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-9,t=clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1),px=ax+dx*t-x,py=ay+dy*t-y;return {d:Math.hypot(px,py),t,px,py};};
 // Ein Bild malen als Auftrag in Zeitanteilen: job.run(ms) malt Zeilen, bis die Zeit um ist, und gibt true zurück, wenn fertig; job.S = {cv, ox, oy, px},
 // (ox|oy) ist der Punkt (0|0) der Form im Bild. paintHand malt sofort fertig.
+// F1-Nachbesserung: zwei Durchgänge. 1) je Punkt die vorderste Form und die Höhe der Hautfläche, Formen derselben Gruppe weich verschmolzen
+// (Arm und Hand eine Haut, kein Puppengelenk; Fingerglieder und Knöchel ohne Perlen). 2) Licht aus der Neigung der Höhen, klare Farbstufen ohne Rauschen.
+const hVN=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),a=hh(i,j),b=hh(i+1,j),c=hh(i,j+1),d=hh(i+1,j+1);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;};
 function handJob(pose,px,look,lvl){const M=handModel(pose,lvl),P=M.P.slice().sort((a,b)=>b.z-a.z);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
- for(const p of P){const r=p.t==='c'?Math.max(p.ra,p.rb):0;p.X0=p.t==='c'?Math.min(p.ax,p.bx)-r:p.x0;p.X1=p.t==='c'?Math.max(p.ax,p.bx)+r:p.x1;p.Y0=p.t==='c'?Math.min(p.ay,p.by)-r:p.y0;p.Y1=p.t==='c'?Math.max(p.ay,p.by)+r:p.y1;
+ const SGN={};for(const p of P){const r=p.t==='c'?Math.max(p.ra,p.rb):0;p.X0=p.t==='c'?Math.min(p.ax,p.bx)-r:p.x0;p.X1=p.t==='c'?Math.max(p.ax,p.bx)+r:p.x1;p.Y0=p.t==='c'?Math.min(p.ay,p.by)-r:p.y0;p.Y1=p.t==='c'?Math.max(p.ay,p.by)+r:p.y1;
   if(p.t==='c'){p.dx=p.bx-p.ax;p.dy=p.by-p.ay;p.L2=p.dx*p.dx+p.dy*p.dy||1e-9;}else{p.cx=(p.x0+p.x1)/2;p.cy=(p.y0+p.y1)/2;p.hw=(p.x1-p.x0)/2;p.hh=(p.y1-p.y0)/2;}
+  const sg=p.gr==='arm'||p.gr==='hand'?'body':p.gr;p.sg=SGN[sg]??=Object.keys(SGN).length;
   x0=Math.min(x0,p.X0);x1=Math.max(x1,p.X1);y0=Math.min(y0,p.Y0);y1=Math.max(y1,p.Y1);}
  const cw=Math.ceil((x1-x0)*px)+4,ch=Math.ceil((y1-y0)*px)+4,ox=-x0*px+2,oy=-y0*px+2;
  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const q=cv.getContext('2d'),im=q.createImageData(cw,ch),d=im.data;
- const sk=hRGB(look.skin),tones=[hMix(hMul(sk,.5),[72,20,16],.28),hMix(hMul(sk,.68),[110,40,28],.2),hMul(sk,.85),sk,hMix(sk,[255,255,255],.16),hMix(sk,[255,250,240],.36)];
- const OUT=[34,15,9],hairC=hMix(hRGB(look.hair),hMul(sk,.55),.25),nailC=hMix(sk,[246,222,212],.6),nailHi=hMix(sk,[255,246,240],.8),veinC=[78,92,128];
- const n=cw*ch,ID=new Int16Array(n).fill(-1),Z=new Float32Array(n),seed=look.seed||1,dens=look.hairy||0;
- // Adern und Sehnen als Strecken mit Rahmen
+ const sk=hRGB(look.skin),tones=[hMix(hMul(sk,.5),[72,20,16],.28),hMix(hMul(sk,.66),[110,40,28],.2),hMul(sk,.8),hMul(sk,.91),sk,hMix(sk,[255,255,255],.14),hMix(sk,[255,250,240],.32)];
+ const OUT=[34,15,9],hairC=hMix(hRGB(look.hair),hMul(sk,.45),.2),hairT=hMix(hairC,sk,.45),nailC=hMix(sk,[246,222,212],.6),nailHi=hMix(sk,[255,246,240],.8),veinC=[78,92,128];
+ const n=cw*ch,ID=new Int16Array(n).fill(-1),Z=new Float32Array(n),HT=new Float32Array(n),SG=new Int8Array(n).fill(-1),seed=look.seed||1,dens=look.hairy||0,KU=16;
  const VS=[];for(const pl of M.V)for(let j=0;j+1<pl.length;j++)VS.push(pl[j][0],pl[j][1],pl[j+1][0],pl[j+1][1]);const TS=[];for(const s of M.T)TS.push(...s);
- const seg=(X,Y,A,i,w)=>{const ax=A[i],ay=A[i+1],dx=A[i+2]-ax,dy=A[i+3]-ay;if(X<Math.min(ax,ax+dx)-w||X>Math.max(ax,ax+dx)+w||Y<Math.min(ay,ay+dy)-w||Y>Math.max(ay,ay+dy)+w)return 9;
-  const L=dx*dx+dy*dy||1e-9;let t=((X-ax)*dx+(Y-ay)*dy)/L;t=t<0?0:t>1?1:t;const px2=ax+dx*t-X,py2=ay+dy*t-Y;segPy=py2;return Math.sqrt(px2*px2+py2*py2);};let segPy=0;
+ let segPy=0;const seg=(X,Y,A,i,w)=>{const ax=A[i],ay=A[i+1],dx=A[i+2]-ax,dy=A[i+3]-ay;if(X<Math.min(ax,ax+dx)-w||X>Math.max(ax,ax+dx)+w||Y<Math.min(ay,ay+dy)-w||Y>Math.max(ay,ay+dy)+w)return 9;
+  const L=dx*dx+dy*dy||1e-9;let t=((X-ax)*dx+(Y-ay)*dy)/L;t=t<0?0:t>1?1:t;const px2=ax+dx*t-X,py2=ay+dy*t-Y;segPy=py2;return Math.sqrt(px2*px2+py2*py2);};
  const NL=M.N.map(nl=>({...nl,ca:Math.cos(-nl.an),sa:Math.sin(-nl.an),R:Math.max(nl.w,nl.h)/2+.02}));
+ // Höhe einer Form an (X|Y), -1 wenn außerhalb
+ const hgt=(p,X,Y)=>{if(X<p.X0||X>p.X1||Y<p.Y0||Y>p.Y1)return -1;
+  if(p.t==='c'){let t=((X-p.ax)*p.dx+(Y-p.ay)*p.dy)/p.L2;t=t<0?0:t>1?1:t;const qx=p.ax+p.dx*t-X,qy=p.ay+p.dy*t-Y,r=p.ra+(p.rb-p.ra)*t,dd=r*r-qx*qx-qy*qy;return dd<0?-1:Math.sqrt(dd)*(p.hf?p.hf.length?p.hf[0]+(p.hf[1]-p.hf[0])*t:p.hf:1);}
+  const dx=X<p.x0+p.r?X-(p.x0+p.r):X>p.x1-p.r?X-(p.x1-p.r):0,dy=Y<p.y0+p.r?Y-(p.y0+p.r):Y>p.y1-p.r?Y-(p.y1-p.r):0,dd=p.r*p.r-dx*dx-dy*dy;if(dd<0)return -1;
+  return Math.sqrt(dd)+.12*Math.max(0,1-((X-p.cx)/p.hw)**2-((Y-p.cy)/p.hh)**2);};
  let v=0,phase=0;
- const row=()=>{const Y=(v+.5-oy)/px;
-  for(let u=0;u<cw;u++){const X=(u+.5-ox)/px;let best=-1,nx=0,ny=0;
-   for(let i=0;i<P.length;i++){const p=P[i];if(X<p.X0||X>p.X1||Y<p.Y0||Y>p.Y1)continue;
-    if(p.t==='c'){let t=((X-p.ax)*p.dx+(Y-p.ay)*p.dy)/p.L2;t=t<0?0:t>1?1:t;const qx=p.ax+p.dx*t-X,qy=p.ay+p.dy*t-Y,r=p.ra+(p.rb-p.ra)*t,dd=qx*qx+qy*qy;if(dd>r*r)continue;best=i;nx=-qx/r;ny=-qy/r;break;}
-    else{const dx=X<p.x0+p.r?X-(p.x0+p.r):X>p.x1-p.r?X-(p.x1-p.r):0,dy=Y<p.y0+p.r?Y-(p.y0+p.r):Y>p.y1-p.r?Y-(p.y1-p.r):0;if(dx*dx+dy*dy>p.r*p.r)continue;best=i;nx=dx/p.r*.85+.22*(X-p.cx)/p.hw;ny=dy/p.r*.85+.22*(Y-p.cy)/p.hh;break;}}
-   if(best<0)continue;const k=v*cw+u,p=P[best],gr=p.gr;ID[k]=best;Z[k]=p.z;
-   const l2=nx*nx+ny*ny;if(l2>.94){const f=Math.sqrt(.94/l2);nx*=f;ny*=f;}const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
-   let b=(.28+.72*Math.max(0,nx*LX+ny*LY+nz*LZ))*p.tone+(BAYER[(u&1)+((v&1)<<1)]-1.5)*.012;
-   // Sehnen auf dem Handrücken als Grat
-   if(gr==='hand')for(let j=0;j<TS.length;j+=4){if(seg(X,Y,TS,j,.05)<.05)b+=segPy>0?.1:-.05;}
-   let c=tones[b<.4?0:b<.53?1:b<.66?2:b<.8?3:b<.93?4:5];
-   // Adern als bläuliche Wülste mit Glanzkante
-   if(gr==='arm'||gr==='hand'&&M.dorsal){const wob=Math.sin(X*7+seed)*.03;for(let j=0;j<VS.length;j+=4){if(seg(X,Y-wob,VS,j,.045)<.045){c=hMix(c,segPy>0?tones[4]:veinC,segPy>0?.35:.22);break;}}}
-   // Armhaare: kurze schräge Strähnen, Dichte je Kämpfer, zum Handgelenk hin weniger
-   if(gr==='arm'&&X<M.hairX&&dens>0){const fade=clamp((M.hairX-X)/.6,0,1)*1,lim=dens*.09*fade,hs=(a,bb)=>hh(a+seed*.37,bb)<lim;if(hs(u,v)||hs(u-1,v+1)||dens>.55&&hs(u-2,v+2))c=hMix(hairC,c,b>.8?.35:.15);}
-   // Nägel: hell, mit Glanz oben und dunklem Rand
+ const row1=()=>{const Y=(v+.5-oy)/px;
+  for(let u=0;u<cw;u++){const X=(u+.5-ox)/px;let best=-1,bh=0;
+   for(let i=0;i<P.length;i++){const hv=hgt(P[i],X,Y);if(hv>=0){best=i;bh=hv;break;}}
+   if(best<0)continue;const k=v*cw+u,p=P[best];ID[k]=best;Z[k]=p.z;SG[k]=p.sg;
+   // weich verschmelzen mit den anderen Formen derselben Gruppe
+   let s=0;for(let i=best;i<P.length;i++){const o=P[i];if(o.sg!==p.sg)continue;const hv=i===best?bh:hgt(o,X,Y);if(hv>=0)s+=Math.exp(KU*hv)-1;}
+   HT[k]=Math.log1p(s)/KU;}
+  v++;};
+ const row2=()=>{const Y=(v+.5-oy)/px;
+  for(let u=0;u<cw;u++){const k=v*cw+u;if(ID[k]<0)continue;const X=(u+.5-ox)/px,p=P[ID[k]],gr=p.gr,g0=SG[k],h0=HT[k];
+   const at=(kk,ok)=>ok&&SG[kk]===g0?HT[kk]:Math.max(0,h0-.6/px);
+   const hl=at(k-1,u>0),hr=at(k+1,u<cw-1),hu=at(k-cw,v>0),hd=at(k+cw,v<ch-1);
+   let nx=-(hr-hl)*px/2,ny=-(hd-hu)*px/2,nz=1;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+   let b=(.26+.74*Math.max(0,nx*LX+ny*LY+nz*LZ))*p.tone;
+   if(gr==='hand')for(let j=0;j<TS.length;j+=4){if(seg(X,Y,TS,j,.05)<.05){b+=segPy>0?.07:-.04;break;}}
+   let c=tones[b<.38?0:b<.5?1:b<.61?2:b<.71?3:b<.82?4:b<.93?5:6];
+   if(gr==='arm'||gr==='hand'&&M.dorsal){const wob=Math.sin(X*7+seed)*.03;for(let j=0;j<VS.length;j+=4){if(seg(X,Y-wob,VS,j,.045)<.045){c=hMix(c,segPy>0?tones[5]:veinC,segPy>0?.35:.22);break;}}}
+   // Armhaare: kurze Strähnen schräg in Wuchsrichtung zum Handgelenk, Dichte je Kämpfer, zum Handgelenk hin weniger
+   if(gr==='arm'&&X<M.hairX&&dens>0){const fade=clamp((M.hairX-X)/.7,0,1),sl=.32+.1*Math.sin(Y*3+seed),wv=v-u*sl,rw=Math.floor(wv/2),off=hh(rw*1.7+seed,9.1)*13,cl=Math.floor((u+off)/11),nn=hh(rw*13.7+seed,cl*3.1),pos=((u+off)%11)/11,len=.45+hh(cl+seed,rw*.3)*.5,on=wv-rw*2<1;
+    if(on&&nn<dens*.3*fade&&pos<len)c=pos>len-.2?hMix(hairT,c,.45):hMix(hairC,c,b>.82?.35:.2);}
    for(const nl of NL){if(nl.gr!==gr||Math.abs(X-nl.x)>nl.R||Math.abs(Y-nl.y)>nl.R)continue;const rx=(X-nl.x)*nl.ca-(Y-nl.y)*nl.sa,ry=(X-nl.x)*nl.sa+(Y-nl.y)*nl.ca,e=(rx/(nl.w/2))**4+(ry/(nl.h/2))**2;
     if(e<=1){c=e>.62?hMix(tones[1],nailC,.3):ry<-nl.h*.12?nailHi:nailC;if(rx<-nl.w*.38&&e<.6)c=hMix(nailC,[255,255,255],.25);}}
-   // Folgen aus fistBlood: Blut auf den Knöcheln, aufgeplatzte Knöchel, Schwellung (bläulich-rot), Blutspuren an den Fingern
-   if(lvl>0&&gr[0]==='f')for(const kn of M.K){if(kn.gr!==gr)continue;const dk=Math.hypot(X-kn.x,Y-kn.y)/kn.r;
-    if(dk<=1.25){if(lvl>=3&&dk<1.1)c=hMix(c,[150,62,84],.32*(1.1-dk));const n2=hh(u*1.3+seed,v*.7);if(dk<1&&n2<.03+lvl*.06)c=n2<.08?[96,10,10]:[150,20,18];
-     if(lvl>=2&&Math.abs(X-kn.x)<kn.r*.4){const e2=Math.abs(Y-kn.y+kn.r*.15);if(e2<.018)c=[70,6,6];else if(e2<.04)c=hMix(c,[170,40,36],.6);}}
-    if(lvl>=2){const st=hh(Math.round((X-kn.x)*px/1.5)+seed,3.3);if(st<.18&&Y>kn.y&&Y<kn.y+kn.r*(1+st*2.5)&&Math.abs(X-kn.x)<kn.r*.9)c=hMix(c,[120,12,12],.75);}}
+   // Folgen aus fistBlood: Blutflecken auf den Knöcheln, aufgeplatzte Knöchel (zackiger Riss), Schwellung (bläulich-rot), Blut rinnt in dünnen Spuren ab
+   if(lvl>0&&gr[0]==='f')for(const kn of M.K){if(kn.gr!==gr)continue;const dx=X-kn.x,dy=Y-kn.y,dk=Math.hypot(dx,dy)/kn.r;
+    if(dk<=1.3){if(lvl>=3&&dk<1.15)c=hMix(c,[150,62,84],.34*(1.15-dk));const nv=hVN(X*14+seed,Y*14);if(dk<1.05&&nv<.12+lvl*.12)c=nv<.08+lvl*.05?[112,14,12]:hMix(c,[160,26,22],.7);
+     if(lvl>=2){const wid=kn.r*(.22+.2*hh(kn.x*9+seed,kn.y*7)),off=(hVN(dx*20+seed,kn.y*5)-.5)*kn.r*.25,e2=Math.abs(dy+kn.r*.1+off);if(Math.abs(dx)<wid){if(e2<.7/px)c=[64,6,6];else if(e2<1.7/px)c=hMix(c,[176,40,34],.65);}}}
+    if(lvl>=2){const st=hh(u*1.3+seed,kn.y*3.3+kn.x),L=kn.r*(.5+st*6)*(lvl>=3?1.4:1);if(st<.11&&dy>kn.r*.2&&dy<L&&Math.abs(dx)<kn.r*.6)c=hMix(c,[118,12,10],.7);}}
    const i4=k*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
   v++;};
- // Umriss außen dunkel, zwischen Fingern dunkle Fuge, an den Gelenken eine Falte
- const edges=()=>{for(let v2=0;v2<ch;v2++)for(let u=0;u<cw;u++){const k=v2*cw+u;if(ID[k]<0)continue;const g0=P[ID[k]].gr;let E=0;
+ // Umriss außen dunkel, zwischen Fingern dunkle Fuge, an den Fingergelenken eine feine Falte; dann Ecken glätten (keine Doppelstufen im Umriss)
+ const edges=()=>{for(let v2=0;v2<ch;v2++)for(let u=0;u<cw;u++){const k=v2*cw+u;if(ID[k]<0)continue;const g0=SG[k],fin=P[ID[k]].gr[0]==='f';let E=0;
    for(let o=0;o<4;o++){const k2=k+(o===0?-1:o===1?1:o===2?-cw:cw);if(o===0&&u===0||o===1&&u===cw-1||k2<0||k2>=n||ID[k2]<0){E=3;break;}
-    if(ID[k2]!==ID[k]&&Z[k2]<Z[k]){if(P[ID[k2]].gr!==g0)E=Math.max(E,2);else if(g0!=='arm'&&g0!=='hand')E=Math.max(E,1);}}
-   if(E){const c=E===3?OUT:E===2?hMix(OUT,tones[0],.35):tones[1],i=k*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];}}
+    if(SG[k2]!==g0){if(Z[k2]<Z[k])E=Math.max(E,2);}else if(fin&&ID[k2]!==ID[k]&&Z[k2]<Z[k]&&P[ID[k2]].t==='c'&&Math.abs(Z[k2]-Z[k])<.15)E=Math.max(E,1);}
+   if(E){const i=k*4,c=E===3?OUT:E===2?hMix(OUT,tones[0],.35):hMix([d[i],d[i+1],d[i+2]],tones[1],.55);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];if(E===3)d[i+3]=254;}}
+  // Ecken: ein Umrisspunkt mit zwei leeren Nachbarn über Eck, dessen beide anderen Nachbarn auch Umriss sind, ist eine Doppelstufe; er fällt weg
+  const op=k=>k>=0&&k<n&&d[k*4+3]>0,ol=k=>k>=0&&k<n&&d[k*4+3]===254;
+  for(let v2=1;v2<ch-1;v2++)for(let u=1;u<cw-1;u++){const k=v2*cw+u;if(!ol(k))continue;const L=op(k-1),R=op(k+1),U=op(k-cw),D=op(k+cw);
+   if((!L&&!U&&ol(k+1)&&ol(k+cw)&&op(k+cw+1))||(!R&&!U&&ol(k-1)&&ol(k+cw)&&op(k+cw-1))||(!L&&!D&&ol(k+1)&&ol(k-cw)&&op(k-cw+1))||(!R&&!D&&ol(k-1)&&ol(k-cw)&&op(k-cw-1)))d[k*4+3]=0;}
+  for(let k=0;k<n;k++)if(d[k*4+3]===254)d[k*4+3]=255;
   q.putImageData(im,0,0);};
- const job={S:{cv,ox,oy,px},done:false,run(ms){const t0=performance.now();while(v<ch){row();if(ms!=null&&(v&3)===0&&performance.now()-t0>ms)return false;}if(!job.done){edges();job.done=true;}return true;}};
+ const job={S:{cv,ox,oy,px},done:false,run(ms){const t0=performance.now();for(;;){if(phase===0&&v>=ch){phase=1;v=0;}if(phase===1&&v>=ch)break;phase===0?row1():row2();if(ms!=null&&(v&3)===0&&performance.now()-t0>ms)return false;}if(!job.done){edges();job.done=true;}return true;}};
  return job;}
 function paintHand(pose,px,look,lvl){const j=handJob(pose,px,look,lvl);j.run();return j.S;}
 function handLook(g,side){const A=g?.appearance||{},id=typeof g?.id==='number'?g.id:[...String(g?.name||side)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7),h0=hash(Math.abs(id)*1.37+.5);
@@ -590,17 +609,22 @@ class Scene{
  }
 }
 // Hände der Nahaufnahme: Bild holen (gemerkt), hinlegen, in Leerlaufbildern vormalen
-{const SF=Scene.prototype.setFight;Scene.prototype.setFight=function(...a){this.hands=new Map();this.handQ=null;return SF.apply(this,a);};}
+{const SF=Scene.prototype.setFight;Scene.prototype.setFight=function(...a){this.hands=new Map();this.handQ=null;this.bigQ=[];return SF.apply(this,a);};}
 Scene.prototype.handPx=h=>Math.max(10,Math.round(h*.46/Math.max(2,Math.round(h/150))));
 Scene.prototype.handJobFor=function(side,pose,h){const b=this.f?.b?.[side],px=this.handPx(h),lvl=handLvl(this.fistBlood?.[side]||0),key=side+'|'+pose+'|'+lvl+'|'+px;this.hands??=new Map();
  let J=this.hands.get(key);if(!J){J=handJob(pose,px,handLook(b?.g,side),lvl);this.hands.set(key,J);}return J;};
 Scene.prototype.handSprite=function(side,pose,h){const J=this.handJobFor(side,pose,h);if(!J.done){const t0=performance.now();J.run();this.handMs=Math.max(this.handMs||0,performance.now()-t0);}return J.S;};
-Scene.prototype.handPut=function(g,side,pose,R,h,mx,my){const S=this.handSprite(side,pose,h),k=R/S.px;g.save();g.imageSmoothingEnabled=false;g.scale(k*mx,k*my);g.drawImage(S.cv,-Math.round(S.ox),-Math.round(S.oy));g.restore();};
+// Hinlegen: einmal ganzzahlig scharf vergrößert (gemerkt, höchstens 4 Großbilder, älteste fallen weg), dann gedreht mit Glättung gezeichnet:
+// Bildpunkte bleiben scharf, gedrehte Kanten ohne Sägezahn. Beim Zeichnen nur drawImage.
+Scene.prototype.handBig=function(J,k){if(J.big&&J.big.k===k)return J.big;const S=J.S,t0=performance.now(),c=document.createElement('canvas');c.width=S.cv.width*k;c.height=S.cv.height*k;const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(S.cv,0,0,c.width,c.height);
+ J.big={cv:c,k};this.bigQ??=[];this.bigQ.push(J);while(this.bigQ.length>4){const o=this.bigQ.shift();if(o!==J)o.big=null;}this.bigMs=Math.max(this.bigMs||0,performance.now()-t0);return J.big;};
+Scene.prototype.handPut=function(g,side,pose,R,h,mx,my){const S=this.handSprite(side,pose,h),J=this.handJobFor(side,pose,h),k=Math.max(1,Math.round(R/S.px));/* ganzzahlig: alle Bildpunkte gleich groß */
+ const B=this.handBig(J,k);g.save();g.imageSmoothingEnabled=true;g.scale(mx,my);g.drawImage(B.cv,-Math.round(S.ox)*k,-Math.round(S.oy)*k);g.restore();};
 // je Bild höchstens 3 ms vormalen (Zeitanteile, zeilenweise) (alle Haltungen beider Kämpfer in der aktuellen Blutstufe)
 Scene.prototype.handWarm=function(h,ms=3){if(!this.f?.b)return;const t0=performance.now();for(let side=0;side<2;side++)for(const pose of HAND_POSES){const J=this.handJobFor(side,pose,h);if(J.done)continue;const left=ms-(performance.now()-t0);if(left<=.3||!J.run(left))return;}};
 // Hände des Getroffenen: Deckung vor dem Treffer (kommt zu spät), danach Abwehr mit offener Hand; bei Niederschlag fliegt die offene Hand hoch, dann sinkt die schlaffe Hand weg
 Scene.prototype.handVictim=function(g,C,w,h,t,IMP,sign){const v=C.victim,R=h*.46*.78,since=t-IMP,put=(pose,x,y,rot,my,RR)=>{g.save();g.translate(x,y);g.rotate(rot);this.handPut(g,v,pose,RR||R,h,1,my);g.restore();};
- if(since<.5){const drop=since<0?0:ease(since/.5)*h*.6;for(const sx of [-1,1]){const late=sx===-sign?(t<IMP?ease(t/IMP):1)*h*.05:0;put('guard',w*.5+sx*(h*.4-late),h*1.08+drop-late*.6,-Math.PI/2+sx*.12,sx<0?-1:1);}}
+ if(since<.5){const drop=since<0?0:ease(since/.5)*h*.6;for(const sx of [-1,1]){const late=sx===-sign?(t<IMP?ease(t/IMP):1)*h*.05:0;put('guard',w*.5+sx*(h*.4-late),h*1.02+drop-late*.6,-Math.PI/2+sx*.12,sx<0?-1:1);}}
  if(C.down){if(since>.08&&since<1){const k=(since-.08)/.92,up=Math.sin(Math.min(1,k*1.6)*Math.PI*.5),fall=k>.6?ease((k-.6)/.4):0;put('open',w*(.5+sign*.3),h*(1.25-.42*up+.6*fall),-Math.PI/2+sign*(.4+.5*k),sign<0?-1:1);}
   if(since>.75){const k=ease((since-.75)/.5);put('limp',w*(.5-sign*.33),h*(1.3-.36*k+.12*Math.max(0,since-1.5)),-Math.PI/2+sign*.75,sign<0?-1:1,R*.95);}}
  else if(since>.3){const k=ease((since-.3)/.35);put('open',w*(.5-sign*.3),h*(1.32-.4*k),-Math.PI/2-sign*.28,sign<0?-1:1,R*.92);}};
