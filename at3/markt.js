@@ -75,7 +75,27 @@ function details(MD,M,k,fl){var G=M.NG,o=k*G,fa=M.f[k],L=[];
  Object.keys(fl.waren).forEach(function(w){var x=fl.waren[w],g=MD.wg[w];L.push({id:w,name:MD.W[w].name,gruppe:MD.GR[g].id,an:x.an*fa,be:x.be*fa,preis:(MD.W[w].preis||1)*M.p[o+g]})});
  L.sort(function(a,b){return(b.be-b.an)-(a.be-a.an)||(a.id<b.id?-1:1)});return L}
 
-var API={daten:daten,fluss:fluss,neu:neu,setze:setze,ziel:ziel,schritt:schritt,bis:bis,ampel:ampel,info:info,details:details};
+// N15b2c2: Marktstand im Spielstand. Zahlenfelder als Bytes (Uint8Array, der Marktkern packt alles in einen Block, komprimiert und als Text), dünn besetzte
+// Felder (meist Grundwert d, z. B. Vorrat 0, Preis 1) nur mit den abweichenden Stellen: {d, l, i: Stellen (Uint32), w: Werte}, sonst {l, b}.
+// Gleiche Bytes zurück, daher rechnet ein geladener Markt genau so weiter wie ohne Speichern.
+function kopie(A){return new Uint8Array(A.buffer.slice(A.byteOffset,A.byteOffset+A.byteLength))}
+function packen(A,d){d=d||0;var n=0,i;for(i=0;i<A.length;i++)if(A[i]!==d)n++;
+ if(n*(4+A.BYTES_PER_ELEMENT)<A.length*A.BYTES_PER_ELEMENT){var I=new Uint32Array(n),W=new A.constructor(n),j=0;for(i=0;i<A.length;i++)if(A[i]!==d){I[j]=i;W[j++]=A[i]}
+  return{d:d,l:A.length,i:new Uint8Array(I.buffer),w:new Uint8Array(W.buffer)}}
+ return{l:A.length,b:kopie(A)}}
+// Zurück in das vorhandene Feld A (gleiche Art und Länge), sonst false
+function auspacken(P,A){if(!P||P.l!==A.length)return false;var C=A.constructor,E=A.BYTES_PER_ELEMENT,ok=function(u){return u instanceof Uint8Array};
+ if(P.b!=null){if(!ok(P.b)||P.b.length!==A.length*E)return false;A.set(new C(kopie(P.b).buffer));return true}
+ if(!ok(P.i)||!ok(P.w)||P.i.length%4||P.w.length!==P.i.length/4*E)return false;var I=new Uint32Array(kopie(P.i).buffer),W=new C(kopie(P.w).buffer);
+ for(var i=0;i<I.length;i++)if(I[i]>=A.length)return false;A.fill(P.d||0);for(i=0;i<I.length;i++)A[I[i]]=W[i];return true}
+var FELDER=[['v',0],['p',1],['fehl',0],['tag',0],['ep',-1],['ruh',0],['f',1]];   // an, be, hat kommen beim Vorbereiten wieder aus Seed und Ortsbilanz
+function sichern(M){var o={n:M.n,NG:M.NG};FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});return o}
+// Geladenen Stand in den vorbereiteten Markt M (alle Orte hat=1). Prüft zuerst alles, ändert nur bei Erfolg. Rückgabe true/false
+function laden(M,o){if(!o||o.n!==M.n||o.NG!==M.NG)return false;var T={};
+ for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new M[f].constructor(M[f].length);if(!auspacken(o[f],A))return false;T[f]=A}
+ for(var f in T)M[f].set(T[f]);return true}
+
+var API={daten:daten,fluss:fluss,neu:neu,setze:setze,ziel:ziel,schritt:schritt,bis:bis,ampel:ampel,info:info,details:details,sichern:sichern,laden:laden,packen:packen,auspacken:auspacken};
 root.AT3MARKT=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:this);

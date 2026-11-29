@@ -10,6 +10,9 @@
 // je Gruppe ein/aus und handel {zoll, satz, …}. Notausschalter ?n15b=0: alter Ablauf ohne Händler (jeder Ort für sich, wie N15a).
 // N15b2a: Frage ladung {id, liste} (flach [Heimatort, Grund, Los, Rück, Abfahrt, von, nach]* der echten Reisen aus dem Weltkern) → markt {id, tag, ladung: [… je Reise
 // null oder {st, von, nach, vonName, nachName, waren, menge, zoll}]}; beantwortet wie frage erst nach dem Aufholen (höchstens WARTE ms Wartezeit).
+// N15b2c2: Marktstand im Spielstand. sichern {id} → markt {id, sicher: Stand oder null}: rechnet den angefangenen Spieltag zu Ende (Tagesgrenze) und packt Markt
+// (markt.sichern) und Händler (handel.sichern); laden {stand}: Stand merken, nach dem Vorbereiten aller Orte einsetzen (statt von Tag 0 aufzuholen), dann ab dem
+// gespeicherten Tag weiter. Passt der Stand nicht (anderer Seed, andere Ortszahl, kaputt), wird wie bisher von Tag 0 aufgeholt. Notausschalter ?n15b2c2=0.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -18,7 +21,7 @@ var DATEIEN=[['weltgen.js','AT3WG'],['ortsnamen.js','AT3ORTSNAMEN'],['orte.js','
  ['ortswachstum.js','AT3WACHSTUM'],['markt.js','AT3MARKT']];
 importScripts.apply(self,DATEIEN.filter(function(d){return !self[d[1]]}).map(function(d){return d[0]+Q}));
 var G=self.AT3WG, ON=self.AT3ORTSNAMEN, O=self.AT3ORTE, AP=self.AT3POSTEN, LW=self.AT3LANDW, WA=self.AT3WACHSTUM, MK=self.AT3MARKT;
-var N15B=!/[?&]n15b=0/.test(Q);var N15B2C=!/[?&]n15b2c=0/.test(Q);   // N15b2c: echte Ankunft und Rast (aus: wieder geschätzt wie N15b2a)
+var N15B=!/[?&]n15b=0/.test(Q);var N15B2C=!/[?&]n15b2c=0/.test(Q);var N15B2C2=!/[?&]n15b2c2=0/.test(Q),LADE=null,SFORM=1;   // N15b2c: echte Ankunft und Rast (aus: wieder geschätzt wie N15b2a)
 if(N15B)importScripts.apply(self,[['wegsuche.js','AT3WEG'],['reisen.js','AT3REISEN'],['reisegruende.js','AT3REISEGRUND'],['handel.js','AT3HANDEL']].filter(function(d){return !self[d[1]]}).map(function(d){return d[0]+Q}));
 var SU=self.AT3WEG,RS=self.AT3REISEN,RG=self.AT3REISEGRUND,HA=self.AT3HANDEL;
 var N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, SCH=eingebettet?2:4;   // eingebettet im Bildkern kürzere Anteile
@@ -56,14 +59,41 @@ function antwortMarkt(f,g){if(f.liste)return antwortLadung(f,g);if(f.schild)retu
 // Fragen werden erst nach dem Vorbereiten beantwortet (sonst hinge das Ergebnis vom Zeitpunkt der Frage ab), möglichst nach dem Aufholen bis zum heutigen Tag;
 // dauert das länger als WARTE ms, zeigt die Antwort den Stand des zuletzt fertigen Tags (tag in der Antwort).
 var WARTE=1500;
+// Ein kleiner Arbeitsschritt des Gleichschritts; false = nichts zu tun (heute schon gerechnet). An jeder Tagesgrenze wird ein geladener Stand eingesetzt (N15b2c2).
+function sauber(){return PH===1&&cur===0&&!ANK}
+function einSchritt(){
+ if(LADE&&sauber())einsetzen();
+ if(PH===0){if(cur<n){var t1=performance.now();bereit(cur);var dt=performance.now()-t1;ST.orte++;ST.flussMs+=dt;if(dt>ST.maxOrtMs)ST.maxOrtMs=dt;cur++;return true}PH=1;cur=0;return true}
+ if(T>=ZIEL)return false;
+ if(PH===1){if(!ANK){HA.ankommen(H,M,T);ANK=true}if(cur<n){MK.bis(MD,M,cur,T+1,faktor,WA?WA.EPOCHE:10);cur++;return true}HA.altern(HD,H);PH=2;ck=0;return true}
+ if(ck<n){HA.abfahren(HD,MD,M,H,RG,RS,RW,T,ck,ck+1);ck++;return true}
+ if(!HA.rueckTeil(HD,MD,M,H,RS,T,8))return true;T++;PH=1;cur=0;ANK=false;return true}
+// N15b2c2: Stand packen (angefangenen Tag zuerst zu Ende rechnen, dann alles kopieren; Komprimieren danach ohne Eile). Noch nicht eingesetzter geladener
+// Stand: unverändert zurück (Speichern gleich nach dem Laden verliert nichts). Text: {form, seed, n, T, z ('deflate' oder ''), kopf (JSON mit Platzhaltern
+// {$: Nr} für die Byte-Felder), lang (Längen), d (Base64 der Bytes, komprimiert, wo der Browser CompressionStream hat)}.
+var PK={packen:MK.packen,auspacken:MK.auspacken},LADEP=null;
+function b64(u8){var s='',C=0x8000;for(var i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));return btoa(s)}
+function unb64(t){var s=atob(t),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function strom(u8,art,richtung){var C=richtung?self.CompressionStream:self.DecompressionStream;return new Response(new Blob([u8]).stream().pipeThrough(new C(art))).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+function zuText(o){var T_=[],kopf=JSON.stringify(o,function(k,v){if(v instanceof Uint8Array){T_.push(v);return{$:T_.length-1}}return v}),n_=0,i;
+ T_.forEach(function(u){n_+=u.length});var B=new Uint8Array(n_),p=0;for(i=0;i<T_.length;i++){B.set(T_[i],p);p+=T_[i].length}
+ var z=typeof self.CompressionStream==='function'&&typeof Response==='function'?'deflate':'';
+ return(z?strom(B,z,1).catch(function(){z='';return B}):Promise.resolve(B)).then(function(D_){return{form:SFORM,seed:o.seed,n:o.n,T:o.T,z:z,kopf:kopf,lang:T_.map(function(u){return u.length}),d:b64(D_)}})}
+function ausText(t){if(!t||t.form!==SFORM||typeof t.kopf!=='string'||typeof t.d!=='string'||!Array.isArray(t.lang))return Promise.reject(new Error('form'));
+ var u=unb64(t.d);return(t.z?strom(u,t.z,0):Promise.resolve(u)).then(function(B){var T_=[],p=0;t.lang.forEach(function(l){T_.push(B.slice(p,p+l));p+=l});if(p!==B.length)throw new Error('lang');
+  var o=JSON.parse(t.kopf,function(k,v){return v&&typeof v==='object'&&typeof v.$==='number'&&Object.keys(v).length===1?T_[v.$]:v});
+  if(!o||o.seed!==t.seed||o.n!==t.n||o.T!==t.T)throw new Error('kopf');return o})}
+function sichern(){if(!N15B2C2)return Promise.resolve(null);if(LADEP)return Promise.resolve(LADEP);if(!H||!M||PH===0)return Promise.resolve(null);var t0=performance.now();
+ while(!sauber()&&einSchritt()){}if(!sauber())return Promise.resolve(null);
+ var o={seed:seed,n:n,T:T,m:MK.sichern(M),h:HA.standSichern(H,PK)};ST.sichernMs=performance.now()-t0;ST.sichern=(ST.sichern||0)+1;
+ return zuText(o).then(function(x){ST.sichernText=x.d.length;ST.packMs=performance.now()-t0;return x})}
+function einsetzen(){var o=LADE;LADE=null;LADEP=null;if(!o||(o.seed>>>0)!==seed||o.n!==n||!(o.T>=0)){ST.ladenFehler='passt nicht';return}
+ var t0=performance.now();if(!MK.laden(M,o.m)){ST.ladenFehler='markt';return}
+ if(!HA.standLaden(H,o.h,PK)){ST.ladenFehler='handel';M.hat.fill(0);cur=0;handelNeu();return}   // Markt schon überschrieben: sauber von Tag 0 neu
+ T=o.T|0;PH=1;cur=0;ANK=false;ck=0;ST.geladen=T;ST.ladenMs=performance.now()-t0}
 function laufHandel(t0,g){
  if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
- while(performance.now()-t0<SCH){
-  if(PH===0){if(cur<n){var t1=performance.now();bereit(cur);var dt=performance.now()-t1;ST.orte++;ST.flussMs+=dt;if(dt>ST.maxOrtMs)ST.maxOrtMs=dt;cur++;continue}PH=1;cur=0;continue}
-  if(T>=ZIEL)break;
-  if(PH===1){if(!ANK){HA.ankommen(H,M,T);ANK=true}if(cur<n){MK.bis(MD,M,cur,T+1,faktor,WA?WA.EPOCHE:10);cur++;continue}HA.altern(HD,H);PH=2;ck=0;continue}
-  if(ck<n){HA.abfahren(HD,MD,M,H,RG,RS,RW,T,ck,ck+1);ck++;continue}
-  if(!HA.rueckTeil(HD,MD,M,H,RS,T,8))continue;T++;PH=1;cur=0;ANK=false}
+ while(performance.now()-t0<SCH){if(!einSchritt())break}
  var d=performance.now()-t0;ST.tagMs+=d;if(d>ST.maxSchMs)ST.maxSchMs=d;
  if(PH===0||T<ZIEL||fragen.length)weiter();else ST.runden++}
 function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return laufHandel(t0,g);
@@ -81,6 +111,8 @@ function nachricht(d){
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
+ else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
+ else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten
  else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
  else if(d.art==='stand')antwort({art:'marktStand',id:d.id,tag:ZIEL,n:n,fertig:!!M&&n>0&&(H?PH>0&&T>=ZIEL:cur>=n),st:ST,handel:H?{tag:T,st:H.st,wartend:H.ew.size}:null})}
 self.AT3MARKTKERN={nachricht:nachricht};

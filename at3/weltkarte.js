@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='78db8c78', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='4d1255f9', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -84,8 +84,9 @@ function starten(o){
     okern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{okern.terminate()}catch(x){}okern=null;if(bk)bk.postMessage({art:'ortskernWeg'});if(kern&&kern.ortskernWeg)kern.ortskernWeg()}}catch(e){okern=null}}}
   if(!okern&&kern&&kern.ortskern)kern.ortskern(null);   // N7a4a2: kein eigener Ortskern → Weltkern rechnet die Sperrkarten eingebettet
   // N15a: Marktkern (marktkern.js) = eigener Hintergrundkern für Markt und Preis je Ort; fehlt er, rechnet der Bildkern ihn eingebettet (Regel 13). ?n15a=0 aus, ?n15ak=0 nur eingebettet.
-  if(N15A&&!/[?&]n15ak=0/.test(location.search)){try{mkern=new Worker(BASIS+'marktkern.js?v='+V+(/[?&]n7c2=0/.test(location.search)?'&n7c2=0':'')+(/[?&]n15b=0/.test(location.search)?'&n15b=0':'')+(/[?&]n15b2c=0/.test(location.search)?'&n15b2c=0':''));mkern.onmessage=function(e){mkAntwort(e.data)};
+  if(N15A&&!/[?&]n15ak=0/.test(location.search)){try{mkern=new Worker(BASIS+'marktkern.js?v='+V+(/[?&]n7c2=0/.test(location.search)?'&n7c2=0':'')+(/[?&]n15b=0/.test(location.search)?'&n15b=0':'')+(/[?&]n15b2c=0/.test(location.search)?'&n15b2c=0':'')+(/[?&]n15b2c2=0/.test(location.search)?'&n15b2c2=0':''));mkern.onmessage=function(e){mkAntwort(e.data)};
     mkern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{mkern.terminate()}catch(x){}mkern=null;mkT=-1;mkTag(spTagM)}}catch(e){mkern=null}}
+  if(N15A&&o.marktStand)zumMarkt({art:'laden',stand:o.marktStand});o.marktStand=null;   // N15b2c2: Marktstand aus dem Spielstand (eingesetzt, sobald alle Orte vorbereitet sind)
 
  // ── Vom Weltkern (über kernstart.js beiWs): Erde und Kartenstücke weiterreichen ──
  function beiWs(d){if(tot||!bk)return;
@@ -817,7 +818,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function mkAntwort(d){var f=mkF[d.id];delete mkF[d.id];if(f)f(d.fehler?null:d)}
  function markt(k,art){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:art||'frage',id:id,k:k}))delete mkF[id],ok(null)})}
  return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
-  markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},   // N15a
+  markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},marktSichern:function(){return markt(-1,'sichern').then(function(d){return d&&d.sicher||null})},   // N15b2c2
+     // N15a
   maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp})}return L},   // N7f3
   verkehr:function(an){if(!N13D||!o.verkehrFrage)an=false;VERKEHR=!!an;if(!VERKEHR){VKL=[];vkKey=''}plan();return VERKEHR},verkehrAn:function(){return VERKEHR},verkehrGeht:N13D,VK_BIS:VK_BIS,   // N13d1
   verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},

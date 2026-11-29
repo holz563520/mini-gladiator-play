@@ -170,7 +170,22 @@ function zollBereich(HJ,s){var b=(HJ.zoll&&HJ.zoll[s])||0,st=HJ.zollStreuung||0;
 function kurz(v){if(Array.isArray(v))return'['+v.map(kurz).join(', ')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).map(function(k){return JSON.stringify(k)+': '+kurz(v[k])}).join(', ')+'}';return JSON.stringify(v)}
 function alsText(HJ){var K=Object.keys(HJ);return'{\n'+K.map(function(k){return' '+JSON.stringify(k)+': '+kurz(HJ[k])}).join(',\n')+'\n}\n'}
 
-var API={pruefen:pruefen,schwelle:schwelle,zollBereich:zollBereich,alsText:alsText,daten:daten,neu:neu,herr:herr,zollSatz:zollSatz,gesperrt:gesperrt,laden:laden,fahrt:fahrt,ankommen:ankommen,altern:altern,abfahren:abfahren,rueck:rueck,rueckTeil:rueckTeil,tag:tag,info:info,slot:slot,SYS:SYS,ART:ART,
+// N15b2c2: Händlerstand im Spielstand, immer an einer Tagesgrenze (der Marktkern rechnet den angefangenen Tag vorher zu Ende, H.rl leer).
+// Gespeichert wird, was sich nicht aus Seed und Erde ergibt: Mittelwerte (ein, aus, zoll, sperr, leer), Ware unterwegs (unter, an, alt), geplante Rückfahrten (rf),
+// N15b2c-Meldungen (ew, rfx, anx), rd, ak und die Zähler. Zwischenspeicher (low, top, slot, dauer, satz) entstehen wieder von selbst. pk = {packen, auspacken} aus markt.js.
+// Listen je Tag als flaches Feld [Schlüssel, Länge, Werte …]* (Float64: Schlüssel bis 2^45, Mengen und Zoll genau).
+var HF=[['ein',0],['aus',0],['unter',0],['zoll',0],['sperr',0],['leer',0]],HK=['an','rf','alt','ew','rfx','anx'];
+function flach(Mp){var n=0;Mp.forEach(function(L){n+=2+L.length});var A=new Float64Array(n),i=0;Mp.forEach(function(L,k){A[i++]=k;A[i++]=L.length;for(var j=0;j<L.length;j++)A[i++]=L[j]});return A}
+function ausFlach(A){var Mp=new Map(),i=0;while(i<A.length){var k=A[i],l=A[i+1];if(!(l>=0)||i+2+l>A.length)return null;Mp.set(k,Array.prototype.slice.call(A,i+2,i+2+l));i+=2+l}return Mp}
+function standSichern(H,pk){var o={n:H.n,G:H.G,rd:H.rd,ak:H.ak,st:H.st};HF.forEach(function(x){o[x[0]]=pk.packen(H[x[0]],x[1])});HK.forEach(function(k){o[k]=pk.packen(flach(H[k]),0)});return o}
+// In den frischen Zustand H (HA.neu, gleiche Welt). Prüft zuerst alles, ändert nur bei Erfolg. Rückgabe true/false
+function standLaden(H,o,pk){if(!o||o.n!==H.n||o.G!==H.G||!o.st)return false;var T={},i;
+ for(i=0;i<HF.length;i++){var f=HF[i][0],A=new H[f].constructor(H[f].length);if(!pk.auspacken(o[f],A))return false;T[f]=A}
+ for(i=0;i<HK.length;i++){var P=o[HK[i]];if(!P||!(P.l>=0))return false;var B=new Float64Array(P.l);if(!pk.auspacken(P,B))return false;var Mp=ausFlach(B);if(!Mp)return false;T[HK[i]]=Mp}
+ HF.forEach(function(x){H[x[0]].set(T[x[0]])});HK.forEach(function(k){H[k]=T[k]});
+ H.rd=o.rd|0;H.ak=o.ak|0;H.rl=null;H.ri=0;for(var s in H.st)if(typeof o.st[s]==='number')H.st[s]=o.st[s];return true}
+
+var API={standSichern:standSichern,standLaden:standLaden,pruefen:pruefen,schwelle:schwelle,zollBereich:zollBereich,alsText:alsText,daten:daten,neu:neu,herr:herr,zollSatz:zollSatz,gesperrt:gesperrt,laden:laden,fahrt:fahrt,ankommen:ankommen,altern:altern,abfahren:abfahren,rueck:rueck,rueckTeil:rueckTeil,tag:tag,info:info,slot:slot,SYS:SYS,ART:ART,
  ladung:ladung,schluessel:schluessel,LAD_HALTEN:LAD_HALTEN,LS:LS,AN:AN,echt:echt,EL:EL};
 root.AT3HANDEL=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='78db8c78', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='4d1255f9', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -119,8 +119,8 @@ function kernLos(w){WSEED=w.seed>>>0;
  var s=document.createElement('script'),s2=document.createElement('script'),da=0;s.src='kernstart.js?v='+V;s2.src='weltkarte.js?v='+V;s.onerror=function(){kernAusfall('kernstart.js')};s2.onerror=function(){kernAusfall('weltkarte.js')};
  s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,
   beiBereit:function(){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
-   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START}},speicherAnzeige);if(w.platz&&!w.daten)SPIELSTAND.speichern();
-   karteStarten(w);
+   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
+   karteStarten(w);if(w.daten)w.daten.markt=null;   // N15b2c2: an die Karte übergeben, hier nicht weiter festhalten
    window.AT3SPIEL_KERN=true}})};
  document.head.appendChild(s);document.head.appendChild(s2)}
 // ── Karte (G4a): Bilder kommen aus dem Bildkern, hier nur Anschluss, Zoomknöpfe und die Auskunft beim Antippen ──
@@ -276,7 +276,7 @@ function reichTipp(L,hat,ort,str){ORT_LETZT=ort||null;ORT_HTML='';STR_HTML=stras
   REICH_HTML=esc(t('reich.antwortet',{kette:H.ketteText(L,t)}))+'<br><span class="leise">'+esc(t('person.herrscht',{wer:wer}))+'</span>'+(ch?'<br><span class="leise">'+esc(ch)+'</span>':'');infoZeigen()},function(){})}
 function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
  if(sp&&sp.start)START=sp.start;
- KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,waehlen:waehlen,beiErde:startWaehlen,
+ KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
   beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
