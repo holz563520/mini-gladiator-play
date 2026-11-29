@@ -1,0 +1,49 @@
+{
+ "format": "at3-masterplan",
+ "version": 1,
+ "hinweis": "N12d2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“): Stufen, Gebäude je Stufe und Schwellen der Erfolgsprüfung für masterplan.js. Alle Zahlen und Namen sind Vorschläge (Regel 11). Gebäude je Stufe: nur die neuen; jede Stufe enthält alle Gebäude der Stufen davor. „mitte“: Gebäude, für die der Masterplan die Ringmitte freihält (Great Amphitheatre, gebaut mit N12d2b). Bänke und Abfallgruben (Kleinzeug) kommen mit N12c2b.",
+ "stufen": [
+  {"nr": 1, "id": "first-loop", "name": "First Loop", "grundriss": "ring", "besucher": 100, "reserve": 200,
+   "neu": ["drafting-shed", "fighting-pit", "stall-porridge", "stall-beer", "public-latrine"]},
+  {"nr": 2, "id": "second-thoughts", "name": "Second Thoughts", "grundriss": "ring", "besucher": 250, "reserve": 500,
+   "neu": ["beastrium", "betting", "stall-sausage", "stall-water", "torch-store"]},
+  {"nr": 3, "id": "quarters", "name": "Quarters", "grundriss": "acht", "besucher": 500, "reserve": 1000,
+   "neu": ["menagerie", "massage", "stall-pie", "stall-wine", "public-latrine", "sand-store", "infirmary"]},
+  {"nr": 4, "id": "grand-circuit", "name": "Grand Circuit", "grundriss": "grand", "besucher": 800, "reserve": 2000,
+   "neu": ["stall-roast", "stall-souvenir", "fortune", "healer-stall", "stall-beer", "public-latrine", "spoliarium"], "mitte": ["arena"]}
+ ],
+ "werte": {
+  "spiel": 4,
+  "mitteRand": 2,
+  "proBude": {"essen": 200, "trinken": 200, "latrine": 300},
+  "anteilWartend": 0.08,
+  "personenJeFeld": 6,
+  "ausgangAnteil": 1
+ },
+ "werteText": {
+  "spiel": "so viele Felder Spielraum bekommt der Bereich einer Stufe über ihr Baupaket hinaus (links, rechts und nach hinten)",
+  "mitteRand": "freie Felder zwischen Great Amphitheatre samt Schleife und dem Ring",
+  "proBude": "so viele Besucher versorgt eine Bude ihrer Gruppe (Essen, Trinken, Latrine)",
+  "anteilWartend": "Anteil der Besucher, der gleichzeitig in Schleifen steht (für die Prüfung eines geplanten Pakets; im Spiel zählt N12e die echten)",
+  "personenJeFeld": "so viele Wartende fasst ein Feld Warteschleife (Obergrenze der Schleife)",
+  "ausgangAnteil": "dieser Anteil der Besucherwege muss den Ausgang erreichen (1 = von überall)"
+ },
+ "pruefpunkte": ["kreislauf", "essen", "trinken", "latrine", "schleife", "ausgang", "reserve"],
+ "en": {
+  "kreislauf": "Every attraction has its full loop: entry booth, queue, gate, path to the exit booth.",
+  "essen": "Enough food for the crowd.",
+  "trinken": "Enough drink for the crowd.",
+  "latrine": "Enough latrines. Nobody improvises.",
+  "schleife": "No queue longer than it can hold.",
+  "ausgang": "The exit can be reached from everywhere.",
+  "reserve": "Money left over for when it falls down.",
+  "gruen": "All green. The Builder proposes the next stage. The Inventor already has.",
+  "rot": "Not yet. The Builder refuses to expand a park that is still on fire.",
+  "letzte": "The final stage. There is nothing left to build except regret.",
+  "no_plan": "No masterplan fits this land. Not even the first loop.",
+  "kleiner": "The full plan does not fit. The masterplan stops at an earlier stage.",
+  "corridor": "Kept free for the next stage.",
+  "mitte": "Kept free for the Great Amphitheatre.",
+  "spange": "Kept free for the cross path of the figure eight."
+ }
+}

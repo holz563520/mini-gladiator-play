@@ -184,6 +184,19 @@ function parkgrundriss(d){if(PG_AUS){self.postMessage({art:'parkgrundriss',id:d.
   .then(function(C){var t=performance.now(),erg=null,f=null;try{erg=self.AT3PARK.suchen(d.auftrag,{P:C.P,R:C.R,KAT:C.KAT,W:C.W})}catch(x){f=String(x&&x.message||x)}
    self.postMessage({art:'parkgrundriss',id:d.id,erg:erg,fehler:f,ms:performance.now()-t})})
   .catch(function(x){self.postMessage({art:'parkgrundriss',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
+// N12d2a Masterplan in Ausbaustufen: masterplan.js (mit parkgrundriss.js) und daten/masterplan.json erst mit der ersten Anfrage. Auftrag {w,h,g,erd,parktor} wie N12d;
+// gerechnet wird einmal je Gelände: Ergebnis nach Geländeabdruck zwischengespeichert (neu nur bei Geländeänderung, nie je Bild). Notausschalter ?n12d2=0 (Antwort „aus“).
+var MP_AUS=/[?&]n12d2=0/.test(self.location.search), mpDaten=null, mpZwischen=new Map();
+function masterplan(d){if(MP_AUS||PG_AUS){self.postMessage({art:'masterplan',id:d.id,aus:true,erg:null});return}
+ var q=self.location.search;if(!self.AT3REGELN)importScripts('gebaeuderegeln.js'+q);if(!self.AT3PFAD)importScripts('pfadsinn.js'+q);if(!self.AT3PARK)importScripts('parkgrundriss.js'+q);if(!self.AT3MASTER)importScripts('masterplan.js'+q);
+ function j(u){return fetch(u).then(function(r){return r.json()})}
+ (mpDaten?Promise.resolve(mpDaten):Promise.all([j('daten/parkgrundriss.json'),j('daten/gebaeuderegeln.json'),j('daten/gebaeude.json'),j('daten/wegklassen.json'),j('daten/masterplan.json')])
+   .then(function(x){mpDaten={P:x[0],R:x[1],KAT:x[2].gebaeude,W:x[3],M:x[4]};return mpDaten}))
+  .then(function(C){var t=performance.now(),erg=null,f=null,ab=0,alt=false;
+   try{ab=self.AT3MASTER.abdruck(d.auftrag,C.M,C.P);if(mpZwischen.has(ab)){erg=mpZwischen.get(ab);alt=true}
+    else{erg=self.AT3MASTER.rechnen(d.auftrag,{P:C.P,R:C.R,KAT:C.KAT,W:C.W,M:C.M});if(mpZwischen.size>=4)mpZwischen.delete(mpZwischen.keys().next().value);mpZwischen.set(ab,erg)}}catch(x){f=String(x&&x.message||x)}
+   self.postMessage({art:'masterplan',id:d.id,erg:erg,fehler:f,abdruck:ab,zwischen:alt,ms:performance.now()-t})})
+  .catch(function(x){self.postMessage({art:'masterplan',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='ortskern'){OKP=d.port||null;if(OW)OW.kanal(OKP);return}   // N7a4a2: Kanal zum Ortskern der Karte (null = eingebettet)
  if(d.art==='ortskernWeg'){OKP=null;if(OW)OW.kanal(null);return}
@@ -224,6 +237,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='bruPruefen'){bauLaden();self.postMessage({art:'bruPruefen',id:d.id,erg:d.wert?self.AT3BRU.pruefen(z,d.wert):null,anfang:d.anfang?self.AT3BRU.anfang(z,d.anfang.x,d.anfang.y):null,stueck:d.anfang?self.AT3BRU.info(z,d.anfang.x,d.anfang.y):null})}      // N11b3b: auch nur Anfang und angetipptes Stück   // N11b2: Geisterstück (nichts ändert sich), für N11b3
  else if(d.art==='pfadsinn')pfadsinn(d);   // N12c2a: Plan gegen die Wegregeln prüfen (nichts ändert sich)
  else if(d.art==='parkgrundriss')parkgrundriss(d);   // N12d: Baupaket für die Parkfläche suchen (nichts ändert sich)
+ else if(d.art==='masterplan')masterplan(d);   // N12d2a: Masterplan in Ausbaustufen (einmal je Gelände, nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)
