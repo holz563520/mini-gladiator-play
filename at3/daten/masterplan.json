@@ -1,22 +1,22 @@
 {
  "format": "at3-masterplan",
- "version": 1,
- "hinweis": "N12d2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“): Stufen, Gebäude je Stufe und Schwellen der Erfolgsprüfung für masterplan.js. Alle Zahlen und Namen sind Vorschläge (Regel 11). Gebäude je Stufe: nur die neuen; jede Stufe enthält alle Gebäude der Stufen davor. „mitte“: Gebäude, für die der Masterplan die Ringmitte freihält (Great Amphitheatre, gebaut mit N12d2b). Bänke und Abfallgruben (Kleinzeug) kommen mit N12c2b.",
+ "version": 2,
+ "hinweis": "N12d2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“): Stufen, Gebäude je Stufe und Schwellen der Erfolgsprüfung für masterplan.js. Alle Zahlen und Namen sind Vorschläge (Regel 11). Gebäude je Stufe: nur die neuen; jede Stufe enthält alle Gebäude der Stufen davor. „mitte“: Gebäude, für die der Masterplan die Ringmitte freihält (Great Amphitheatre, gebaut mit N12d2b). Bänke und Abfallgruben (Kleinzeug) kommen mit N12c2b. Version 2 (Thomas, 29.11.2026): bis zu 3000 Besucher wie in RollerCoaster Tycoon; „schlange“ = Felder Warteschleife je Attraktion in dieser Stufe (gerade, Zickzack mit N12e).",
  "stufen": [
-  {"nr": 1, "id": "first-loop", "name": "First Loop", "grundriss": "ring", "besucher": 100, "reserve": 200,
+  {"nr": 1, "id": "first-loop", "name": "First Loop", "grundriss": "ring", "besucher": 200, "schlange": 3, "reserve": 200,
    "neu": ["drafting-shed", "fighting-pit", "stall-porridge", "stall-beer", "public-latrine"]},
-  {"nr": 2, "id": "second-thoughts", "name": "Second Thoughts", "grundriss": "ring", "besucher": 250, "reserve": 500,
+  {"nr": 2, "id": "second-thoughts", "name": "Second Thoughts", "grundriss": "ring", "besucher": 600, "schlange": 4, "reserve": 500,
    "neu": ["beastrium", "betting", "stall-sausage", "stall-water", "torch-store"]},
-  {"nr": 3, "id": "quarters", "name": "Quarters", "grundriss": "acht", "besucher": 500, "reserve": 1000,
+  {"nr": 3, "id": "quarters", "name": "Quarters", "grundriss": "acht", "besucher": 1500, "schlange": 5, "reserve": 1000,
    "neu": ["menagerie", "massage", "stall-pie", "stall-wine", "public-latrine", "sand-store", "infirmary"]},
-  {"nr": 4, "id": "grand-circuit", "name": "Grand Circuit", "grundriss": "grand", "besucher": 800, "reserve": 2000,
-   "neu": ["stall-roast", "stall-souvenir", "fortune", "healer-stall", "stall-beer", "public-latrine", "spoliarium"], "mitte": ["arena"]}
+  {"nr": 4, "id": "grand-circuit", "name": "Grand Circuit", "grundriss": "grand", "besucher": 3000, "schlange": 6, "reserve": 2000,
+   "neu": ["arena-bath", "hall-of-dead", "stall-roast", "stall-souvenir", "fortune", "healer-stall", "stall-beer", "public-latrine", "spoliarium"], "mitte": ["arena"]}
  ],
  "werte": {
   "spiel": 4,
   "mitteRand": 2,
-  "proBude": {"essen": 200, "trinken": 200, "latrine": 300},
-  "anteilWartend": 0.08,
+  "proBude": {"essen": 750, "trinken": 750, "latrine": 1000},
+  "anteilWartend": 0.06,
   "personenJeFeld": 6,
   "ausgangAnteil": 1
  },

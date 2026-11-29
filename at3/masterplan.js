@@ -8,6 +8,7 @@
 // Besucherkreislauf je Attraktion, Essen, Trinken und Latrinen nach Besucherzahl, keine Schleife über ihrer Obergrenze, Ausgang von überall, Geldreserve);
 // naechste() schlägt die nächste Stufe erst vor, wenn die Liste grün ist. Reine Rechnung ohne Bildschirm, läuft auf jedem Kern; im Spiel im Weltkern
 // (Anfrage „masterplan“, einmal je Gelände, Ergebnis nach Geländeabdruck zwischengespeichert, nie je Bild). Kosten wachsen nur mit der Parkfläche.
+// Bis zu 3000 Besucher (Thomas, 29.11.2026): Schleifen je Stufe länger (daten: schlange), Probegelände „weit“ 160 × 128 für die großen Stufen.
 // Wiederverwendet: suchen(), bauen(), Feldcodes und Probegelände aus parkgrundriss.js, Regeln aus gebaeuderegeln.js. Notausschalter ?n12d2=0 (Weltkern
 // antwortet „aus“). Noch nicht: Acht, Great Amphitheatre in der Mitte und zweiter Eingang als echte Wege (N12d2b), Anschluss an Plantisch und Spiel (N12d2c).
 (function(root){
@@ -23,6 +24,13 @@ function bedarf(M,s){var L=[];for(var i=0;i<=s&&i<M.stufen.length;i++)L=L.concat
 function mitte(M,s){var L=[];for(var i=0;i<=s&&i<M.stufen.length;i++)L=L.concat(M.stufen[i].mitte||[]);return L}
 function stueckeVon(ids,C){var kat={},L=[];(C.KAT||[]).forEach(function(g){kat[g.id]=g});
  ids.forEach(function(id,n){var g=kat[id],r=g?C.GR.regel(C.R,id,g.zugang):null;if(r&&r.art!=='teil')L.push({id:id,n:n,r:r,art:r.art})});return L}
+
+// Rechnungsdaten einer Stufe: eigene Schleifenlänge (M.stufen[s].schlange, länger mit mehr Besuchern) und auf Wunsch Ringzuschlag
+function cStufe(C,s,z){var q=C.M.stufen[s]&&C.M.stufen[s].schlange;if(!q&&!z)return C;var P2=JSON.parse(JSON.stringify(C.P));if(q)P2.werte.schlange=q;if(z)P2.werte.zuschlag=[z,z+6];
+ return{P:P2,R:C.R,KAT:C.KAT,W:C.W,GR:C.GR,PS:C.PS,PG:C.PG,M:C.M}}
+// Probegelände: die aus parkgrundriss.js, dazu „weit“ (160 × 128, flach, Straße am Südrand) für die großen Stufen
+function muster(name,seed){var PG=libs().PG;if(name!=='weit')return PG.muster(name,seed);var w=160,h=128,g=new Uint8Array(w*h),erd=new Uint8Array(w*h);
+ for(var x=0;x<w;x++)g[(h-1)*w+x]=PG.WEG;return{name:name,w:w,h:h,g:g,erd:erd,parktor:null}}
 
 // ── Rechtecke ──
 function innen(a,b){return a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h}
@@ -60,8 +68,7 @@ function rechnen(gel,C){C=C||{};var L=libs();C.PG=C.PG||L.PG;C.GR=C.GR||L.GR;var
  var N=M.stufen.length,auf=function(G,ids){return{w:gel.w,h:gel.h,g:G,erd:gel.erd,parktor:gel.parktor||null,bedarf:ids}};
  // 1. höchste Stufe, die als voller Ring passt
  var top=-1,v=null,ersteErg=null;
- for(var s=N-1;s>=0&&top<0;s--){var ids=bedarf(M,s),md=mitte(M,s),st=stueckeVon(ids,C),z=zuschlagMitte(st,md,C),Cs=C;
-  if(z>0){var P2=JSON.parse(JSON.stringify(C.P));P2.werte.zuschlag=[z,z+6];Cs={P:P2,R:C.R,KAT:C.KAT,W:C.W,GR:C.GR,PS:C.PS,PG:PG,M:M}}
+ for(var s=N-1;s>=0&&top<0;s--){var ids=bedarf(M,s),md=mitte(M,s),st=stueckeVon(ids,C),Cq=cStufe(C,s,0),z=zuschlagMitte(st,md,Cq),Cs=cStufe(C,s,z);
   var e=PG.suchen(auf(gel.g,ids),Cs);erg.suchen++;if(s===0)ersteErg=e;
   if(e.ok&&e.art==='loop'){top=s;v=e.vorschlaege[0];v.mitteZuschlag=z}}
  if(top<0){erg.grund='no_plan';erg.erste=ersteErg?{grund:ersteErg.grund,art:ersteErg.art,groesste:ersteErg.groesste||null,braucht:ersteErg.braucht||null,alternativen:ersteErg.alternativen||[]}:null;
@@ -70,9 +77,9 @@ function rechnen(gel,C){C=C||{};var L=libs();C.PG=C.PG||L.PG;C.GR=C.GR||L.GR;var
  erg.ok=true;erg.top=top;erg.grund=top<N-1?'kleiner':'ok';erg.rahmen=F;erg.dir=dir;erg.dreh=v.dreh;erg.eingang=E;erg.anschluss=v.anschluss;
  var B=new Array(N),V=new Array(N),G=new Array(N);B[top]=F;V[top]=v;G[top]=v.mitteZuschlag?'mitte_frei':'loop';
  // 2. kleinere Stufen von oben nach unten: eigener Bereich an der Eingangsseite, darin suchen
- for(s=top-1;s>=0;s--){var stk=stueckeVon(bedarf(M,s),C),pk=PG.bauen(stk,C,'ring',0,null),sp=M.werte.spiel|0,par=B[s+1],v2=null,g2=null;
+ for(s=top-1;s>=0;s--){var Ci=cStufe(C,s,0),stk=stueckeVon(bedarf(M,s),C),pk=PG.bauen(stk,Ci,'ring',0,null),sp=M.werte.spiel|0,par=B[s+1],v2=null,g2=null;
   var Bs=bereich(F,par,dir,E,pk.rahmen.w+2*sp,pk.rahmen.h+sp);
-  for(var tr=0;tr<2&&!v2;tr++){var e2=PG.suchen(auf(sperren(gel,Bs,v.anschluss,vorplatz(Bs,dir),PG),bedarf(M,s)),C);erg.suchen++;
+  for(var tr=0;tr<2&&!v2;tr++){var e2=PG.suchen(auf(sperren(gel,Bs,v.anschluss,vorplatz(Bs,dir),PG),bedarf(M,s)),Ci);erg.suchen++;
    if(e2.ok&&e2.art!=='no_room_for_loop'){var best=null,bd=1e9;e2.vorschlaege.forEach(function(u){var d=Math.abs(u.eingang[0]-E[0])+Math.abs(u.eingang[1]-E[1]);if(d<bd){bd=d;best=u}});v2=best;g2=e2.art;v2.verschoben=e2.verschoben||[]}
    else{g2=e2.grund||e2.art;if(tr===0&&!(Bs.w===par.w&&Bs.h===par.h&&Bs.x===par.x&&Bs.y===par.y))Bs={x:par.x,y:par.y,w:par.w,h:par.h};else break}}
   B[s]=Bs;V[s]=v2;G[s]=v2?g2:(g2||'no_space')}
@@ -111,7 +118,7 @@ function zustandAusPaket(v,stufe,C,gold){var M=C.M,P=C.P,W=M.werte,PG=C.PG||libs
  A.forEach(function(g){if(g.haus){K.set(key(g.haus.ein[0],g.haus.ein[1]),9);K.set(key(g.haus.aus[0],g.haus.aus[1]),9)}});
  var seen=new Set(),Q=[v.eingang],k0=key(v.eingang[0],v.eingang[1]);if(K.has(k0)){seen.add(k0)}else Q=[];
  for(var i=0;i<Q.length;i++){var c=Q[i];for(var d=0;d<4;d++){var nx=c[0]+DIRS[d][0],ny=c[1]+DIRS[d][1],nk=key(nx,ny);if(!seen.has(nk)&&K.has(nk)){seen.add(nk);Q.push([nx,ny])}}}
- var platz=(P.werte.schlange|0)*(W.personenJeFeld|0),warten=A.length?Math.round(bes*(W.anteilWartend||0)/A.length):0;
+ var platz=((stufe.schlange|0)||(P.werte.schlange|0))*(W.personenJeFeld|0),warten=A.length?Math.round(bes*(W.anteilWartend||0)/A.length):0;
  return{besucher:bes,buden:Bu,ausgang:K.size?seen.size/K.size:0,gold:gold==null?null:gold,
   attraktionen:A.map(function(g){var ok=!!g.haus&&seen.has(key(g.haus.ein[0],g.haus.ein[1]))&&seen.has(key(g.haus.aus[0],g.haus.aus[1]));return{id:g.id,kreislauf:ok,warten:warten,platz:platz}})}}
 // Nächste Stufe nur bei grüner Liste der laufenden Stufe
@@ -130,7 +137,7 @@ function datenPruefen(M,KAT,P){var F=[];function f(id,t){F.push({id:id,text:t})}
  var kat={},ids={};(KAT||[]).forEach(function(g){kat[g.id]=g});var vb=-1,vr=-1;
  M.stufen.forEach(function(s,i){var n='stufe '+(i+1);if(s.nr!==i+1)f(n,'Nummer '+(i+1)+' erwartet');if(!s.id||ids[s.id])f(n,'eindeutige id fehlt');ids[s.id]=1;
   if(!s.name)f(n,'englischer Name fehlt');if(['ring','acht','grand'].indexOf(s.grundriss)<0)f(n,'Grundriss ring, acht oder grand');
-  if(!(s.besucher>vb))f(n,'Besucher müssen je Stufe steigen');vb=s.besucher;if(!(s.reserve>=vr))f(n,'Reserve darf nicht sinken');vr=s.reserve;
+  if(s.schlange!=null&&!(s.schlange>=1))f(n,'Schleifenlänge ≥ 1');if(!(s.besucher>vb))f(n,'Besucher müssen je Stufe steigen');vb=s.besucher;if(!(s.reserve>=vr))f(n,'Reserve darf nicht sinken');vr=s.reserve;
   if(!Array.isArray(s.neu)||(!s.neu.length&&!(s.mitte||[]).length))f(n,'keine neuen Gebäude');
   (s.neu||[]).concat(s.mitte||[]).forEach(function(id){if(!kat[id]||kat[id].bereich!=='arena')f(n+'.'+id,'unbekanntes Gebäude des Arena-Geländes');else if(kat[id].zugang==='teil')f(n+'.'+id,'Bauteil, kein Gebäude')});
   (s.mitte||[]).forEach(function(id){if(kat[id]&&kat[id].zugang!=='attraktion')f(n+'.'+id,'Mitte nur für Attraktionen')})});
@@ -143,7 +150,7 @@ function datenPruefen(M,KAT,P){var F=[];function f(id,t){F.push({id:id,text:t})}
  (M.pruefpunkte||[]).concat(['gruen','rot','letzte','no_plan','kleiner','corridor','mitte','spange']).forEach(function(k){if(!M.en||!M.en[k])f('en.'+k,'englischer Text fehlt')});
  return{fehler:F}}
 
-var MP={rechnen:rechnen,vorgabe:vorgabe,pruefen:pruefen,zustandAusPaket:zustandAusPaket,naechste:naechste,abdruck:abdruck,datenPruefen:datenPruefen,
+var MP={rechnen:rechnen,muster:muster,vorgabe:vorgabe,pruefen:pruefen,zustandAusPaket:zustandAusPaket,naechste:naechste,abdruck:abdruck,datenPruefen:datenPruefen,
  bedarf:bedarf,mitte:mitte,minus:minus,innen:innen,bereich:bereich,DIRS:DIRS};
 if(typeof module!=='undefined'&&module.exports)module.exports=MP;else root.AT3MASTER=MP;
 })(typeof self!=='undefined'?self:this);

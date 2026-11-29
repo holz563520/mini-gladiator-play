@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
-var GEL={flach:'Flach',huegel:'Hügel mit Fels',eng:'Eng am Fluss',bebaut:'Bebaut, geschützte Fläche',winzig:'Winzig',schachtel:'Schachtel'};
+var GEL={weit:'Weit (160 × 128, bis 3000 Besucher)',flach:'Flach',huegel:'Hügel mit Fels',eng:'Eng am Fluss',bebaut:'Bebaut, geschützte Fläche',winzig:'Winzig',schachtel:'Schachtel'};
 var GR_DE={loop:'voller Ring',postponed:'Ring, Buden verschoben',mitte_frei:'voller Ring, Mitte frei',too_small:'passt nicht mehr auf das Gelände',no_space:'kein Platz im Bereich'};
 var PP={kreislauf:'Besucherkreislauf je Attraktion',essen:'Essen',trinken:'Trinken',latrine:'Latrinen',schleife:'Schleifen unter Obergrenze',ausgang:'Ausgang erreichbar',reserve:'Geldreserve'};
 var FB={0:'#cdb98a',1:'#9a8a6a',2:'#c9862a',3:'#5a4a3a',4:'#4a6a8a',5:'#8a7aa0'};
@@ -23,7 +23,7 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    'Gerechnet wird einmal je Gelände im Weltkern. Zahlen sind Vorschläge (Regel 11).</p>'+
    '<p class="'+(D.fehler.length?'witz':'leise')+'">Datenprüfer: '+D.fehler.length+' Fehler'+(D.fehler.length?'':' – der Baumeister nickt, der Erfinder hat schon Stufe 5 gezeichnet.')+'</p>'+
    (D.fehler.length?'<ul>'+D.fehler.map(function(f){return'<li class="witz">'+esc(f.id)+': '+esc(f.text)+'</li>'}).join('')+'</ul>':'')+
-   '<div class="wZeile"><select id="mpGel">'+C.P.muster.map(function(n){return'<option value="'+n+'">'+esc(GEL[n]||n)+'</option>'}).join('')+'</select></div>'+
+   '<div class="wZeile"><select id="mpGel">'+C.P.muster.concat(['weit']).map(function(n){return'<option value="'+n+'">'+esc(GEL[n]||n)+'</option>'}).join('')+'</select></div>'+
    '<p class="leise">Rahmen je Stufe farbig (1 grün, 2 blau, 3 ocker, 4 purpur), Korridore der späteren Stufen schraffiert, Ringmitte und Querspange gestrichelt; '+
    'darin das Baupaket der gewählten Stufe wie in der Standortsuche.</p>'+
    '<canvas id="mpFlaeche" class="pixel" style="max-width:100%;touch-action:manipulation;border:3px solid var(--rand)"></canvas>'+
@@ -35,7 +35,7 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
   el.innerHTML=h;
   var cv=el.querySelector('#mpFlaeche'),out=el.querySelector('#mpErg'),stEl=el.querySelector('#mpStufen'),pr=el.querySelector('#mpPruef'),gel=el.querySelector('#mpGel'),
    gold=el.querySelector('#mpGold'),bes=el.querySelector('#mpBes'),G=null,E=null,si=0,S=5;
-  function rechne(){G=PG.muster(gel.value);var auf={w:G.w,h:G.h,g:G.g,erd:G.erd},t0=performance.now(),id=++nr;out.innerHTML='<p class="leise">Der Baumeister zeichnet vier Stufen …</p>';pr.innerHTML='';
+  function rechne(){G=MP.muster(gel.value);var auf={w:G.w,h:G.h,g:G.g,erd:G.erd},t0=performance.now(),id=++nr;out.innerHTML='<p class="leise">Der Baumeister zeichnet vier Stufen …</p>';pr.innerHTML='';
    function fertig(erg,kern,zw){if(id!==nr)return;E=erg;E.dauer=performance.now()-t0;E.kern=kern;E.zw=zw;si=Math.max(0,E.top);zeigen()}
    try{if(!wk){wk=new Worker('weltkern.js'+location.search);wk.onmessage=function(m){var d=m.data;if(d.art==='masterplan'&&warte[d.id]){var f=warte[d.id];delete warte[d.id];f(d)}}}
     warte[id]=function(d){if(d.erg)fertig(d.erg,'Weltkern',d.zwischen);else fertig(MP.rechnen(auf,C),'Hauptkern ('+(d.aus?'Weltkern aus':'Weltkern: '+d.fehler)+')',false)};
