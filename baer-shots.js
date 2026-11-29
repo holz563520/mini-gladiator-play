@@ -1,0 +1,249 @@
+'use strict';
+// WAS DIE DATEI TUT: NAHAUFNAHMEN „MENSCH VERLETZT BÄR“ (Bären B6a, 29.11.2026): je Waffenart eine eigene Bewegung am echten Bären, Wunde an der echten Stelle.
+// =====================================================================================================
+// · Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Art kind:'hurt' an (make, step, stepEntry, paint werden nur für diese Art umgeleitet);
+//   tier-shots.js selbst bleibt unverändert. Bild 160 × 104 wie dort, ganzzahlig vergrößert, Einblendung im Stil des Spiels, Texte Englisch.
+// · Der Bär ist der echte Bär aus dem Bären-Zeichner (BAER.draw, Kopf aus BAER_NAH wie in den Bären-Nahaufnahmen), mit seinem Fell und allen Wunden,
+//   die er schon hat. Die neue Wunde sitzt genau dort, wo sie in der Arena sitzt (gleiche Stelle und gleicher Versatz u, v aus b.wounds).
+// · Maßstab: Bildpunkte je Zentimeter je Stelle (Kopf näher als Flanke); Waffe, Hand und Arm im selben Maßstab. Die Waffe ist das echte Bild des
+//   Spiels (M.weaponArt) mit Güte und Blut, Pfeil, Bolzen und Kiesel sind gezeichnet.
+// · Echtes Tier als Maßstab: dickes Fell und bis zu 10 cm Speck. Ein Schnitt teilt zuerst das Fell, dann klafft die Haut, gelbweißes Fett quillt,
+//   erst darunter rotes Fleisch; Blut läuft im Fell nach unten und tropft von den Haarspitzen. Ein Stich hinterlässt ein kleines Loch, aus dem es pulsiert.
+//   Stumpfe Schläge: das Fell wellt sich in einem Ring, kein Blut, der Bär zuckt. Auf jeden Treffer reagiert er: Ruck weg vom Schlag, Kopf zum
+//   Angreifer, Maul auf, Brüllen; beim tödlichen Treffer sackt er zusammen.
+// · Bewegungen (Ausholen, Treffer, Nachschwingen): Schwert Hieb im Bogen, Dolch Stich, Drehen, Herausziehen, Speer und Dreizack Stoß und Zurückziehen,
+//   Axt und Hellebarde Hieb von oben, bleibt kurz stecken, wird herausgerissen, Keule, Streitkolben und Hammer stumpfer Schlag mit Rückprall, Faust,
+//   Pfeil und Bolzen bleiben zitternd stecken, Wurfspeer und Wurfaxt fliegen und bleiben stecken. Das Netz zeigt keine Nahaufnahme (der Bär zerreißt es).
+// · dmg in Gewebepunkten des Bären (wie b.wounds: ein Treffer eines Gladiators der Stufe 3 bringt meist 1–3).
+// · TIER_SHOTS.play({kind:'hurt', victim:bär, attacker:mensch, part:'kopf'|'hals'|'brust'|'bauch'|'vl'|'hl', cls, wItem, dmg, kill, wound, front}).
+//   Solange sie läuft, steht die Kampfzeit (TIER_SHOTS.active, wie bei B5). Nur Darstellung, ändert keinen Kampfwert.
+// Notausschalter: ?baerWunde=0 (TIER_SHOTS.hurtOff).
+// =====================================================================================================
+(()=>{
+const M=window.MG,T=window.TIER_SHOTS,B=window.BAER;if(!M||!T||!B)return;
+const FW=160,FH=104,IMP=.6;
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ease=v=>{v=cl(v);return v*v*(3-2*v);},rnd=(a,b)=>a+Math.random()*(b-a),hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+T.hurtOff=false;try{if(new URLSearchParams(location.search).get('baerWunde')==='0')T.hurtOff=true;}catch{}
+
+// ---------------------------------------------------------------- Waffenarten
+// id der Waffe (data.js) → Art der Bewegung. proj: geworfen bzw. geschossen.
+T.hurtClass=function(id='',proj){if(/net/.test(id))return null;if(/crossbow/.test(id))return 'bolt';if(/bow/.test(id))return 'arrow';if(/javelin/.test(id))return proj?'javelin':'spear';
+ if(/throwaxe/.test(id))return proj?'throwaxe':'axe';if(/dagger/.test(id))return 'dagger';if(/trident/.test(id))return 'trident';if(/halberd/.test(id))return 'halberd';if(/spear/.test(id))return 'spear';
+ if(/axe/.test(id))return 'axe';if(/club|mace|hammer|flail/.test(id))return 'blunt';if(/fist/.test(id)||!id)return 'fist';if(proj)return 'arrow';return 'sword';};
+// cm: Länge der Waffe, len: Dauer, wound: Wundart (wie b.wounds)
+const CLS={sword:{cm:78,len:3.4,wound:'cut'},dagger:{cm:30,len:3.8,wound:'stab'},spear:{cm:210,len:3.6,wound:'stab'},trident:{cm:190,len:3.6,wound:'stab'},
+ axe:{cm:72,len:3.7,wound:'cut'},halberd:{cm:200,len:3.7,wound:'cut'},blunt:{cm:70,len:3.2,wound:'blunt'},fist:{cm:0,len:2.9,wound:'blunt'},
+ arrow:{cm:78,len:3.4,wound:'stab'},bolt:{cm:38,len:3.4,wound:'stab'},javelin:{cm:150,len:3.5,wound:'stab'},throwaxe:{cm:45,len:3.4,wound:'cut'}};
+T.HURT_CLASSES=Object.keys(CLS);
+const PART_EN={kopf:'head',hals:'neck',brust:'chest',bauch:'flank',vl:'foreleg',hl:'hind leg'},PART_HUMAN={kopf:'head',hals:'neck',brust:'chest',bauch:'belly',vl:'rfa',hl:'rt'};
+// Bildpunkte je cm je Stelle (Kopf am nächsten), Lage der Wunde im Bild
+const ZOOM={kopf:1.55,hals:1.4,brust:1.15,bauch:1.0,vl:1.25,hl:1.1};
+
+// ---------------------------------------------------------------- Texte (Englisch, schwarzer Humor)
+const VERB={sword:'cuts',dagger:'stabs',spear:'drives his spear into',trident:'drives his trident into',axe:'brings his axe down on',halberd:'chops his halberd into',blunt:'smashes',fist:'punches',
+ arrow:'puts an arrow into',bolt:'puts a bolt into',javelin:'lands a javelin in',throwaxe:'lands a throwing axe in'};
+const TITLE={sword:['Cut to the ','Deep gash in the '],dagger:['Stabbed in the ','Stabbed deep in the '],spear:['Speared in the ','Run through the '],trident:['Three prongs in the ','Pinned through the '],
+ axe:['Axe in the ','Cleaved '],halberd:['Halberd in the ','Cleaved '],blunt:['Clubbed on the ','Bone cracked in the '],fist:['Punched on the ','Punched on the '],arrow:['Arrow in the ','Arrow deep in the '],
+ bolt:['Bolt in the ','Bolt deep in the '],javelin:['Javelin in the ','Javelin deep in the '],throwaxe:['Axe in the ','Axe deep in the ']};
+const QUIP={sword:'the fur parts, then the fat. Bears are mostly fat. Mostly.',dagger:'in, a twist, out. The bear takes it personally.',spear:"a hand's breadth deep. The bear now wants the other end.",
+ trident:'three holes, one very annoyed bear.',axe:'through fur and fat into meat. The bear counts it as an introduction.',halberd:'a long reach. Not long enough.',
+ blunt:'the fur ripples. Four inches of fat take most of it. Most.',fist:'a punch. On a bear. History will be brief about him.',arrow:'it sticks and quivers. The bear now has a handle.',
+ bolt:'short, heavy, deep. The bear barely notices. Then notices.',javelin:'it stays in and wobbles. The bear wobbles less.',throwaxe:'it sticks. The bear will return it. Personally.'};
+const QUIP_KILL={sword:'one cut too many. The bear lies down to think about it. For good.',dagger:'small blade, right place. The big animal folds.',spear:'the spear goes in, the bear goes down. The crowd checks twice.',
+ trident:'three prongs, and the bear stops arguing.',axe:'the axe finds bone. The bear stops.',halberd:'from a safe distance. The bear disagrees, then stops.',blunt:'the skull gives. The bear sits down and does not get up.',
+ fist:'a punch kills a bear. Nobody will believe it, least of all the bear.',arrow:'one arrow, the right spot. The bear walks two steps and lies down.',bolt:'the bolt goes deep. The bear goes down.',
+ javelin:'it pins the heart. The bear sinks onto it.',throwaxe:'it sticks. So does the bear, to the sand.'};
+
+// ---------------------------------------------------------------- Aufbau
+function bearLook(b){const N=window.BAER_NAH,NL=N&&!N.off?N.look(b.bear):null;const D=NL?{...b.bear,appearance:{...b.bear.appearance,colors:NL.col}}:b.bear;return {N,NL,D};}
+function armOf(g){const A=g?.appearance||{};let cuff=null;try{const it=(M.armorItems?.(g)||[]).find(i=>i.def==='rightarm');if(it){const lk=M.itemLook?.(it)||{};cuff=it.material==='leather'||it.material==='medium'?(lk.leather||'#7b5a38'):(lk.metal||'#9aa3a8');}}catch{}
+ return {skin:A.skin||'#c99a72',shade:A.shade||'#9c7353',cloth:A.cloth||'#7a4b3a',cuff};}
+// Kopfbild des Bären für die Einblendung (wie BAER.mini 'head', mit dem Nahkopf und Fell dieses Bären), einmal je Bär
+const PORT=new WeakMap();
+function portrait(b,A,N,NL){let cv=PORT.get(b);if(cv)return cv;const w=96;cv=document.createElement('canvas');cv.width=w;cv.height=w;const c=cv.getContext('2d'),sz=A.P.sz,R0=B.rig(A,0),k=w/(30*sz);
+ c.fillStyle='#2a2119';c.fillRect(0,0,w,w);c.save();c.beginPath();c.rect(0,0,w,w);c.clip();A.over=null;B.draw(c,A,w*.4-R0.hcx*sz*k,w*.55-R0.hcy*sz*k,k,1,{time:0,noShadow:true,headArt:NL?(q,pc,f)=>N.drawHead(q,NL,pc,f,0):null});c.restore();PORT.set(b,cv);return cv;}
+const baseMake=T.make;
+T.make=function(o){if(o.kind!=='hurt')return baseMake.apply(this,arguments);
+ const b=o.victim,h=o.attacker,part=PART_EN[o.part]?o.part:'brust',cls=CLS[o.cls]?o.cls:'sword',C=CLS[cls],{N,NL,D}=bearLook(b),A=B.actor(D,'stand');
+ A.SH=b.fig?.SH||B.shapeOf(b.bear);A.facing=1;
+ // vorhandene Wunden mitnehmen, die neue erst im Augenblick des Treffers
+ const w0=o.wound||{part,u:rnd(-2,2),v:rnd(-2,2),size:cl((o.dmg||2)*1.2,1,6),kind:C.wound,seed:Math.random()*1e4};A.wounds=(b.wounds||[]).filter(w=>w!==o.wound).map(w=>({...w}));
+ const front=o.front??!['bauch','hl'].includes(part);
+ const e={kind:'hurt',cls,part,limb:PART_HUMAN[part],g:b.g,team:b.team,beast:{name:b.g?.name||'The bear'},bear:b,A,NL,N,col:D.appearance.colors,face:front?1:-1,w0,
+  wItem:o.wItem&&M.weaponArt?.supports?.(o.wItem.def)?o.wItem:null,arm:armOf(h?.g),hname:h?.g?.name||'The gladiator',dmg:o.dmg||0,kill:!!o.kill,preview:!!o.preview,onEnd:o.onEnd||null,
+  t:0,len:C.len+(o.kill?1.2:0),parts:[],drips:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,pxcm:ZOOM[part],heavy:(o.dmg||0)>=2.5};
+ const T0=TITLE[cls];e.title=o.kill?(cls==='fist'?'Punched to death':'Bear down'):(e.heavy?T0[1]:T0[0])+(T0[1]==='Cleaved '&&e.heavy?'to the bone':PART_EN[part]);
+ e.line1=e.hname+' '+VERB[cls]+' '+(cls==='blunt'||cls==='fist'||cls==='sword'||cls==='dagger'?'':'')+e.beast.name+"'s "+PART_EN[part]+':';
+ e.line3=o.kill?QUIP_KILL[cls]:QUIP[cls];
+ try{e.portrait=portrait(b,A,N,NL);}catch{e.portrait=null;}
+ return e;};
+
+// ---------------------------------------------------------------- Ablauf
+function blood(e,x,y,n,v,dir,spread=1,col=null,fur=0){for(let i=0;i<n;i++){const an=dir+rnd(-.8,.8)*spread,sp=rnd(.3,1)*v;e.parts.push({x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,life:rnd(.6,1.8),s:Math.random()<.4?2:1,c:col,fur});}}
+const once=(e,k,at)=>e.ev[k]||e.t<at?false:(e.ev[k]=1);
+// Zustand: a Zeit seit dem Treffer; jolt Ruck des Bären (Bildpunkte), roar Maul, he Kopf, sink beim tödlichen Treffer
+function state(e){const a=e.t-IMP,p=e.pxcm,blunt=e.cls==='blunt'||e.cls==='fist';
+ const J=a<0?0:Math.exp(-a*7)*Math.sin(Math.min(a*18,Math.PI*.9))*cl(e.dmg/1.6,.6,2.2)*(blunt?1.6:1)*p*2.2;
+ const roar=a<.12?0:cl((a-.12)/.18)*(1-cl((a-1.5)/.4)),fall=e.kill?ease((a-.9)/1.1):0;
+ return {a,J,roar,fall,he:.28*roar-.55*fall+(a>0&&a<.4?.08*Math.sin(a*30):0),mouth:.12+.78*roar*(1-fall*.7)+(e.kill?.2*fall:0)};}
+function hurtStep(e,dt){e.t+=dt;const a=e.t-IMP,P=e.P||{x:66,y:54},cls=e.cls,p=e.pxcm,dir=e.dirIn??Math.PI;
+ if(once(e,'hit',IMP)){e.shake=cls==='fist'?1.5:cls==='blunt'?4:3;e.flash=cls==='blunt'?.35:.2;e.A.wounds.push({...e.w0});
+  if(cls==='blunt'||cls==='fist'){blood(e,P.x,P.y,cls==='fist'?6:14,70,dir+Math.PI,1.4,null,1);if(e.heavy&&cls==='blunt')blood(e,P.x,P.y,6,60,dir+Math.PI,1);}
+  else{blood(e,P.x,P.y,cls==='arrow'||cls==='bolt'?6:14+e.dmg*4,cls==='sword'||cls==='axe'||cls==='halberd'?110:70,dir+Math.PI*.9,1.2);blood(e,P.x,P.y,6,60,dir+Math.PI,1.6,null,1);}
+  addDrips(e,P);}
+ if(cls==='dagger'){if(once(e,'tw',IMP+.25)){e.shake=2;blood(e,P.x,P.y,8,50,dir+Math.PI,1.3);}if(once(e,'out',IMP+.75)){e.shake=2;blood(e,P.x,P.y,14,90,dir+Math.PI,.7);addDrips(e,P);}}
+ if(cls==='spear'||cls==='trident'){if(once(e,'out',IMP+.7)){e.shake=2;blood(e,P.x,P.y,16,100,dir+Math.PI,.6);addDrips(e,P);}}
+ if(cls==='axe'||cls==='halberd'){if(once(e,'out',IMP+.55)){e.shake=3;blood(e,P.x,P.y,20,110,-1.2,1.1);addDrips(e,P);}}
+ if(e.kill&&once(e,'down',IMP+1.4)){e.shake=4;}
+ // Blut pulsiert aus offenen Wunden (nicht bei stumpfen Schlägen)
+ if(a>0&&!(cls==='blunt'&&!e.heavy)&&cls!=='fist'){e.acc=(e.acc||0)+dt;const pump=.5+.5*Math.sin(e.t*8);if(e.acc>.09){e.acc=0;if(pump>.55||Math.random()<.3)blood(e,P.x+rnd(-1,1)*p*2,P.y+rnd(-1,1)*p*2,1,20+30*pump,1.4,1);}}
+ for(const d of e.drips){if(a>d.at)d.l=Math.min(d.max,d.l+dt*d.sp);}
+ for(let i=e.parts.length-1;i>=0;i--){const q=e.parts[i];q.vy+=(q.fur?60:170)*dt;q.vx*=q.fur?.96:1;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
+  if(q.life<=0||q.y>FH+4||q.x<-4||q.x>FW+4||(!q.fur&&e.floor&&q.y>=e.floor&&q.vy>0)){if(!q.fur&&q.y<FH&&q.x>0&&q.x<FW&&e.stains.length<200)e.stains.push({x:q.x|0,y:Math.max(q.y|0,e.floor||0),w:q.s+1});e.parts.splice(i,1);}}
+ e.shake=Math.max(0,e.shake-dt*12);e.flash=Math.max(0,e.flash-dt*4);
+ return e.t<e.len;}
+// Blutspuren im Fell: laufen von der Wunde nach unten (Lage relativ zur Wunde, wandern mit dem Bären)
+function addDrips(e,P){const n=e.cls==='arrow'||e.cls==='bolt'?2:e.cls==='blunt'?(e.heavy?1:0):3+Math.min(3,e.dmg/1.2|0),p=e.pxcm,L=e.gash;
+ for(let i=0;i<n&&e.drips.length<14;i++){const q=L?(i+.5)/n-.5:0,dx=L?L.tx*L.len*q*.8:rnd(-1.5,1.5)*p,dy=L?L.ty*L.len*q*.8:rnd(0,1)*p;
+  e.drips.push({dx:Math.round(dx),dy:Math.round(dy+1),l:0,max:rnd(8,22)*p*(e.heavy?1.3:1),sp:rnd(6,16)*p,at:e.t-IMP+rnd(0,.3),w:Math.random()<.4?2:1});}}
+
+// ---------------------------------------------------------------- Zeichnen
+// Die kleinen Ebenen liegen im Hauptspeicher (willReadFrequently): tausende Einzelkästchen je Bild werden dort sofort gemalt; auf der Grafikkarte
+// sammelten sie sich im Testbrowser und wurden in einzelnen Bildern über Sekunden abgearbeitet.
+const SOFT={willReadFrequently:true};let gOver=null,gBear=null,gWpn=null,gWnd=null;
+function cvs(c,w,h){c??=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return c;}
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
+const mixC=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),Bc=p(b);return '#'+A.map((v,i)=>Math.round(v+(Bc[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const hex=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:null;
+// Lage des Bären: Wundpunkt (Kästchen der Ebene) liegt bei P; k Vergrößerung des Zeichners (Bildpunkte je cm × CM)
+function place(e,S){const A=e.A,sz=A.P.sz,k=e.pxcm*B.CM;A.over={he:S.he,ne:0,mouth:S.mouth,lip:1,ear:S.roar>.3?-1:0};A.mouthBlood=0;
+ const Rg=B.rig(A,e.t),[ax,ay]=B.anchor(Rg,e.w0.part),wx=ax+e.w0.u,wy=Math.min(ay+e.w0.v,-1.25),P0=e.P0||(e.P0={x:e.face>0?62:70,y:e.w0.part==='kopf'||e.w0.part==='hals'?50:54});
+ const bx=P0.x-e.face*wx*sz*k+(-e.face)*0,by=P0.y-wy*sz*k;return {k,sz,bx,by,wx,wy};}
+function paintBear(e,S,L){const q=gBear.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;
+ const jx=-S.J,sink=S.fall*10*e.pxcm,tilt=S.fall;let bl=0;const headArt=e.NL?(c,pc,f)=>e.N.drawHead(c,e.NL,pc,f,bl):null;
+ q.save();try{B.draw(q,e.A,Math.round(L.bx+jx),Math.round(L.by+sink),L.k,e.face,{time:e.t,noShadow:true,px:1/L.k,headArt});}finally{q.restore();}
+ q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),Math.round(L.bx-S.J)-FW,Math.round(L.by+sink)-FH*2);
+ if(tilt>0){q.fillStyle=`rgba(0,0,0,${tilt*.35})`;q.fillRect(0,0,FW,FH);}q.globalCompositeOperation='source-over';}
+// Fell: der Zeichner malt den Rumpf in großen Flächen; in der Nahaufnahme bekommt er Haarsträhnen (kurze schräge Striche, dunkel und hell, halb
+// durchsichtig), fest am Körper (Lage relativ zum Bären). Die Strähnen sind einmal je Nahaufnahme vorgezeichnet und werden je Bild nur auf den Bären
+// gelegt (source-atop), ohne Bildpunkte zurückzulesen (das Zurücklesen je Bild löste im Testbrowser lange Speicherbereinigungen aus).
+function furTex(e){if(e.fur)return e.fur;const W=FW*2,H=FH*3,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),sd=e.seed%89,im=g.createImageData(W,H),d=im.data;
+ for(let y=0;y<H;y++){const ry=y-FH*2;for(let x=0;x<W;x++){const rx=x-FW,n=hsh(((rx*e.face+Math.floor(ry/3))|0)*13.7+Math.floor(ry/3)*7.3+sd),i=(y*W+x)*4;
+  if(n>.8)d[i+3]=61;else if(n<.1){d[i]=255;d[i+1]=236;d[i+2]=210;d[i+3]=36;}}}
+ g.putImageData(im,0,0);return e.fur=c;}
+// Wunde in der Ebene (nur wo der Bär ist): Schnitt, Loch, Prellung; dazu Blutspuren im Fell
+function woundArt(o,e,P,S){const a=S.a;if(a<0)return;const col=e.col,p=e.pxcm,cls=e.cls;
+ const dot=(x,y,c,w=1,h=1)=>R(o,x,y,w,h,c),dark=hex(col.dark)||'#2a1a10',base=hex(col.base)||'#6b4a2e';
+ const fat='#ecd9a8',fat2='#d8b97c',meat='#a3261b',deep='#5d140f',core='#2c0907';
+ if(cls==='blunt'||cls==='fist'){// Fell wellt sich in einem Ring, flachgedrückte Stelle, beim schweren Schlag platzt die Haut
+  const r=a*90*p*(cls==='fist'?.6:1),al=1-cl(a/.45);if(al>0){const c1=mixC(base,'#ffffff',.25*al),c2=mixC(base,'#000000',.35*al);for(let i=0;i<48;i++){const an=i/48*Math.PI*2;dot(P.x+Math.cos(an)*r,P.y+Math.sin(an)*r*.7,c1);dot(P.x+Math.cos(an)*(r-2),P.y+Math.sin(an)*(r-2)*.7,c2);}}
+  const n=Math.round((cls==='fist'?3:5+e.dmg*1.2)*p*.8),bru=e.bru||(e.bru=mixC(base,dark,.45));for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++){if(x*x+y*y*1.6>n*n||hsh(e.seed+x*7+y*13)<.45)continue;dot(P.x+x,P.y+y,bru);}
+  if(e.heavy&&cls==='blunt'){for(let i=-2;i<=2;i++){dot(P.x+i,P.y+(i&1),deep);dot(P.x+i,P.y+1+(i&1),meat);}}}
+ else if(e.gash){const G=e.gash,op=cl(a/.25)*(cls==='axe'||cls==='halberd'||cls==='throwaxe'?1.5:1);
+  // ausgefranst: Mittellinie wellt sich, die Ränder sind ungleich (oben weiter offen, das Gewicht zieht die untere Lippe), Fett nur in Flecken
+  for(let j=0;j<=G.len;j++){const q=j/G.len,sd=e.seed+j*3.7,wig=(hsh(sd)-.5)*1.2+Math.sin(q*5+e.seed)*.6,cx=P.x+G.tx*(j-G.len/2)-G.ty*wig,cy=P.y+G.ty*(j-G.len/2)+G.tx*wig,
+    hw=(Math.pow(Math.sin(q*Math.PI),.7)*G.w*(.6+.8*hsh(sd+1))+.3)*op,up=hw*(1.1+.3*hsh(sd+2)),dn=hw*(.75+.3*hsh(sd+3));
+   for(let s=-Math.ceil(up)-1;s<=Math.ceil(dn)+1;s++){const x=cx-G.ty*s,y=cy+G.tx*s,f=s<0?-s/(up+.01):s/(dn+.01);
+    dot(x,y,f>1.12?(hsh(sd+s*5)<.5?dark:mixC(dark,'#000000',.3)):f>.78?(hsh(sd+s*1.3)<.45?fat:'#c9483a'):f>.5?meat:f>.22?deep:hw>1.4?core:deep);}}}
+ else{// Löcher (Dolch, Speer, Dreizack, Pfeil, Bolzen, Wurfspeer)
+  const holes=cls==='trident'?[-1,0,1]:[0],gap=6*p,rr=cls==='spear'||cls==='javelin'?2.2*p:cls==='trident'?1.3*p:cls==='dagger'?1.6*p*(a>.25?1.35:1):1.1*p,nx=-Math.sin(e.dirIn),ny=Math.cos(e.dirIn);
+  for(const h of holes){const hx=P.x+nx*gap*h,hy=P.y+ny*gap*h;for(let y=-Math.ceil(rr)-1;y<=Math.ceil(rr)+1;y++)for(let x=-Math.ceil(rr)-1;x<=Math.ceil(rr)+1;x++){const d=Math.hypot(x,y*1.2)/rr;if(d>1.35)continue;dot(hx+x,hy+y,d>1.05?dark:d>.7?meat:d>.4?deep:core);}}}
+ // Blutspuren im Fell nach unten, oben dünn, unten ein Tropfen
+ for(const d of e.drips){if(d.l<1)continue;const x=P.x+d.dx,y0=P.y+d.dy;for(let j=0;j<d.l;j++){const wob=Math.round(Math.sin((j+d.dx)*.35)*.6);dot(x+wob,y0+j,j>d.l-3?'#7d150e':j<3?meat:'#8d1c13',d.w);}if(d.l>4)dot(x,y0+d.l,'#6b1611',d.w+1,2);}}
+// Hand und Arm des Gladiators (im Maßstab), Faust mit oder ohne Waffe
+function armArt(o,e,hx,hy,ang){const p=e.pxcm,A=e.arm,sk=hex(A.skin)||'#c99a72',sd=hex(A.shade)||mixC(sk,'#000000',.25),L=38*p,w=Math.max(3,7*p),ex=hx+Math.cos(ang)*L,ey=hy+Math.sin(ang)*L,n=Math.ceil(L);
+ for(let i=0;i<=n;i++){const q=i/n,x=hx+(ex-hx)*q,y=hy+(ey-hy)*q,ww=w*(.85+.25*q),cuff=A.cuff&&q>.15&&q<.6;for(let s=-ww/2;s<=ww/2;s++){const X=x-Math.sin(ang)*s,Y=y+Math.cos(ang)*s;R(o,X,Y,1,1,cuff?(s<-ww/4?mixC(hex(A.cuff)||'#7b5a38','#ffffff',.18):hex(A.cuff)||'#7b5a38'):s>ww/4?sd:sk);}}
+ const f=Math.max(3,Math.round(8*p*.75));R(o,hx-f/2,hy-f/2,f,f,sk);R(o,hx-f/2,hy+f/4,f,Math.max(1,f/4),sd);R(o,hx-f/2,hy-f/2,Math.max(1,f/5),f,mixC(sk,'#000000',.2));}
+// Echte Waffe: Griff bei (gx,gy), zeigt in Richtung phi, Länge Lpx; Bildpunkte jenseits der Eintrittsstelle (im Bären) werden später weggenommen
+// Breite der Waffe in cm (Klinge mit Parierstange, Kopf von Axt und Keule): die Pixelbilder des Spiels sind für die kleine Arena dicker gezeichnet,
+// darum wird das echte Bild in der Länge und in der Breite getrennt auf echte Maße gebracht.
+const WIDE={sword:13,dagger:9,spear:6,trident:13,axe:24,halberd:30,blunt:15,javelin:5,throwaxe:17};
+function weapon(o,e,gx,gy,phi,Lpx,bloody){const it=e.wItem;if(it){const spr=M.weaponArt.sprite(it,Math.max(it.blood||0,bloody?.7:0),0),cv=spr.canvas,len=Math.max(8,cv.width-spr.ox),sl=Lpx/len,sc=Math.min(sl,(WIDE[e.cls]||12)*e.pxcm/Math.max(4,cv.height));
+  o.save();o.translate(Math.round(gx),Math.round(gy));o.rotate(phi);o.scale(sl,sc);o.drawImage(cv,-spr.ox,-spr.oy);o.restore();return;}
+ const cls=e.cls,st='#c9ced2',ed='#f2f4f2',wood='#6d4a2c',cs=Math.cos(phi),sn=Math.sin(phi),pt=(l,s)=>[gx+cs*l-sn*s,gy+sn*l+cs*s];
+ const line=(l0,l1,w,c)=>{for(let l=l0;l<=l1;l+=.7){for(let s=-w/2;s<w/2;s++){const [x,y]=pt(l,s);R(o,x,y,1,1,c);}}};
+ if(cls==='sword'){line(0,Lpx*.18,2,'#6b4a2a');line(Lpx*.18,Lpx*.21,5,'#b08a4a');line(Lpx*.21,Lpx,3,st);line(Lpx*.21,Lpx,1,ed);if(bloody)line(Lpx*.6,Lpx,3,'#9b2a1f');}
+ else if(cls==='dagger'){line(0,Lpx*.35,3,'#5a3b22');line(Lpx*.35,Lpx*.4,5,'#b08a4a');line(Lpx*.4,Lpx,2,st);if(bloody)line(Lpx*.6,Lpx,2,'#9b2a1f');}
+ else if(cls==='axe'||cls==='halberd'||cls==='throwaxe'){line(0,Lpx,2,wood);for(let s=0;s<9*e.pxcm;s++)line(Lpx*.86,Lpx,2,st);const [x,y]=pt(Lpx*.93,0);R(o,x-1,y-1,3,3,bloody?'#9b2a1f':ed);}
+ else if(cls==='blunt'){line(0,Lpx*.8,3,wood);line(Lpx*.8,Lpx,8,'#5b4a3a');}
+ else{line(0,Lpx*.92,2,wood);line(Lpx*.92,Lpx,4,st);}}
+// Pfeil, Bolzen (Schaft, Federn), Kiesel
+function arrowArt(o,e,tx,ty,phi,Lpx,vib){const cs=Math.cos(phi),sn=Math.sin(phi),bolt=e.cls==='bolt';
+ for(let l=0;l<Lpx;l+=.7){const s=Math.sin(l/Lpx*Math.PI)*vib,x=tx-cs*l-sn*s,y=ty-sn*l+cs*s;R(o,x,y,1,1,l<3?'#7d8388':bolt?'#5a3b22':'#8a6440');if(l>Lpx-6*e.pxcm){R(o,x-sn*1.5,y+cs*1.5,1,1,bolt?'#3a2a1f':'#d8d2c0');R(o,x+sn*1.5,y-cs*1.5,1,1,bolt?'#3a2a1f':'#d8d2c0');}}}
+// Bildpunkte der Waffe im Bären wegnehmen: alles jenseits der Eintrittsstelle (in Stoßrichtung), soweit der Bär dort ist
+// (ohne Zurücklesen: Halbebene jenseits der Eintrittsstelle als Ausschnitt, darin wird der Bär aus der Waffenebene ausgestanzt)
+function bury(wc,P,dx,dy,depth){if(depth<=0)return;const q=wc.getContext('2d',SOFT),nx=-dy,ny=dx,F=400;q.save();q.beginPath();
+ q.moveTo(P.x-dx*.5+nx*F,P.y-dy*.5+ny*F);q.lineTo(P.x-dx*.5-nx*F,P.y-dy*.5-ny*F);q.lineTo(P.x+dx*F-nx*F,P.y+dy*F-ny*F);q.lineTo(P.x+dx*F+nx*F,P.y+dy*F+ny*F);q.closePath();q.clip();
+ q.globalCompositeOperation='destination-out';q.drawImage(gBear,0,0);q.restore();}
+// Waffe nach Art: liefert {dx,dy,depth} für bury
+function weaponPass(w,e,P,S){const a=S.a,t=e.t,cls=e.cls,p=e.pxcm,Lw=CLS[cls].cm*p,bl=a>0;let res=null;
+ const sw=(phiW,from,over,rh)=>{// Bogen um einen Drehpunkt (Schulter): Spitze geht bei phiW durch P
+  const phi=a<0?phiW-from*(1-ease(t/IMP)):phiW+over*ease(a/.18),D=rh+Lw,px=P.x-Math.cos(phiW)*D,py=P.y-Math.sin(phiW)*D,hx=px+Math.cos(phi)*rh,hy=py+Math.sin(phi)*rh;
+  if(a<.45){weapon(w,e,hx,hy,phi,Lw,bl);armArt(w,e,hx,hy,phi+Math.PI);}if(a>-.06&&a<.12){w.globalAlpha=.35;w.strokeStyle='#fff';w.lineWidth=1;w.beginPath();w.arc(px,py,D,phi-.5,phi);w.stroke();w.globalAlpha=1;}};
+ if(cls==='sword'){e.dirIn=2.25;sw(2.25,1.25,.9,26*p);}
+ else if(cls==='blunt'){e.dirIn=2.0;const phiW=2.0,D=24*p+Lw,px=P.x-Math.cos(phiW)*D,py=P.y-Math.sin(phiW)*D,phi=a<0?phiW-1.2*(1-ease(t/IMP)):phiW-.45*ease(a/.25)+.2*ease((a-.25)/.4),hx=px+Math.cos(phi)*24*p,hy=py+Math.sin(phi)*24*p;
+  if(a<1){weapon(w,e,hx,hy,phi,Lw,false);armArt(w,e,hx,hy,phi+Math.PI);}}
+ else if(cls==='axe'||cls==='halberd'){e.dirIn=1.7;const phiW=1.7,rh=(cls==='halberd'?60:20)*p,D=rh+Lw,px=P.x-Math.cos(phiW)*D,py=P.y-Math.sin(phiW)*D,stuck=a>=0&&a<.5,
+   phi=a<0?phiW-1.5*(1-ease(t/IMP)):stuck?phiW+.04+.03*Math.sin(a*40)*(1-a*2):phiW-.9*ease((a-.5)/.3),hx=px+Math.cos(phi)*rh,hy=py+Math.sin(phi)*rh;
+  if(a<1){weapon(w,e,hx,hy,phi,Lw,bl);armArt(w,e,hx,hy,phi+Math.PI);if(cls==='halberd')armArt(w,e,hx-Math.cos(phi)*30*p,hy-Math.sin(phi)*30*p,phi+Math.PI*.9);}
+  if(stuck)res={dx:Math.cos(phi),dy:Math.sin(phi),depth:1};}
+ else if(cls==='dagger'||cls==='spear'||cls==='trident'){const dirA=cls==='dagger'?2.8:3.02;e.dirIn=dirA;const dx=Math.cos(dirA),dy=Math.sin(dirA),deep=(cls==='dagger'?11:cls==='trident'?13:16)*p,
+   outAt=cls==='dagger'?.75:.7,out=a>outAt?ease((a-outAt)/.3):0,dep=a<0?-38*p*(1-ease(t/IMP))*1.2:deep*(1-out)-out*30*p,tw=cls==='dagger'&&a>0&&a<outAt?Math.sin(a*22)*.22:0,phi=dirA+tw,
+   tx=P.x+Math.cos(phi)*dep,ty=P.y+Math.sin(phi)*dep,gx=tx-Math.cos(phi)*Lw,gy=ty-Math.sin(phi)*Lw;
+  if(a<1.3){weapon(w,e,gx,gy,phi,Lw,bl&&a>outAt);const hx=cls==='dagger'?gx+Math.cos(phi)*3*p:tx-Math.cos(phi)*(Lw*.42),hy=cls==='dagger'?gy+Math.sin(phi)*3*p:ty-Math.sin(phi)*(Lw*.42);armArt(w,e,hx,hy,phi+Math.PI+.35);if(cls!=='dagger')armArt(w,e,tx-Math.cos(phi)*Lw*.68,ty-Math.sin(phi)*Lw*.68,phi+Math.PI-.3);}
+  res={dx,dy,depth:dep};}
+ else if(cls==='fist'){e.dirIn=3.0;const dx=Math.cos(3.0),dy=Math.sin(3.0),reach=a<0?-50*p*(1-ease(t/IMP)):-6*p*ease(a/.3),hx=P.x+dx*(reach-2*p),hy=P.y+dy*(reach-2*p);if(a<1)armArt(w,e,hx,hy,3.0+Math.PI);}
+ else{// geworfen oder geschossen: fliegt von rechts herein und bleibt zitternd stecken
+  const dirA=cls==='javelin'?2.95:cls==='throwaxe'?2.9:3.06;e.dirIn=dirA;const dx=Math.cos(dirA),dy=Math.sin(dirA),deep=(cls==='bolt'?9:cls==='javelin'?12:cls==='throwaxe'?4:7)*p,
+   dep=a<0?-180*(1-ease(t/IMP*.9+.1)):deep,vib=a>0?Math.sin(a*55)*Math.exp(-a*3.5)*2.2:0,phi=dirA+(a>0?vib*.02:0),tx=P.x+Math.cos(phi)*dep,ty=P.y+Math.sin(phi)*dep,Lp=CLS[cls].cm*p;
+  if(cls==='arrow'||cls==='bolt')arrowArt(w,e,tx,ty,phi,Lp,vib);
+  else if(cls==='throwaxe'){const spin=a<0?(t/IMP)*Math.PI*4:0,ph=phi-Math.PI/2+spin;weapon(w,e,tx-Math.cos(ph)*Lp,ty-Math.sin(ph)*Lp,ph,Lp,bl);}
+  else weapon(w,e,tx-Math.cos(phi)*Lp,ty-Math.sin(phi)*Lp,phi,Lp,bl);
+  res={dx,dy,depth:dep};}
+ return res;}
+// Kopf der Einblendung: Kopfbild des Bären, Name, Satz; unten Titel und Spruch (wie TIER_SHOTS)
+function finish(g,w,h,e,k){if(e.flash>0){g.fillStyle=`rgba(255,246,220,${e.flash*.5})`;g.fillRect(0,0,w,h);}
+ const fi=1-ease(e.t/.3),fo=ease((e.t-(e.len-.35))/.35),fd=Math.max(fi,fo);if(fd>0){g.fillStyle=`rgba(0,0,0,${fd})`;g.fillRect(0,0,w,h);}
+ const u=Math.min(w/660,h/420);g.save();const pw=Math.round(72*u),ph=Math.round(90*u),px=Math.round(10*u),py=px;g.fillStyle='#17201c';g.fillRect(px-3,py-3,pw+6,ph+6);g.fillStyle='#e0b565';g.fillRect(px-2,py-2,pw+4,ph+4);
+ g.fillStyle='#2a2119';g.fillRect(px,py,pw,ph);if(e.portrait?.width){g.imageSmoothingEnabled=false;g.drawImage(e.portrait,0,0,e.portrait.width,e.portrait.height,px-Math.round(pw*.1),py+Math.round((ph-pw*1.2)/2),Math.round(pw*1.2),Math.round(pw*1.2));}
+ g.textAlign='left';g.textBaseline='top';g.font=`bold ${Math.round(25*u)}px 'Courier Prime',monospace`;const name=String(e.beast.name).toUpperCase();g.fillStyle='#17201c';g.fillText(name,px+pw+12*u+2,py+2);g.fillStyle='#efe0b3';g.fillText(name,px+pw+12*u,py);
+ {let zz=Math.round(15*u);do{g.font=`${zz}px 'Courier Prime',monospace`;}while(g.measureText(e.line1).width>w-pw-34*u&&--zz>8);g.fillStyle='#17201c';g.fillText(e.line1,px+pw+12*u+1,py+31*u+1);g.fillStyle='#e0b565';g.fillText(e.line1,px+pw+12*u,py+31*u);}
+ if(k>=0){const al=cl(k/.18),bh=Math.round(66*u),by=h-bh;g.globalAlpha=al*.86;g.fillStyle='#0d0a08';g.fillRect(0,by,w,bh);g.globalAlpha=al;g.fillStyle='#a3231d';g.fillRect(0,by,w,Math.max(2,Math.round(3*u)));g.textAlign='center';
+  const fit=(txt,p2,bold)=>{let zz=Math.round(p2*u);do{g.font=`${bold?'bold ':''}${zz}px 'Courier Prime',monospace`;}while(g.measureText(txt).width>w-40*u&&--zz>8);};
+  const big=e.title.toUpperCase();fit(big,32,true);g.fillStyle='#17201c';g.fillText(big,w/2+2,by+8*u+2);g.fillStyle='#f29b83';g.fillText(big,w/2,by+8*u);
+  const l3=e.line3+(e.preview?'':'   ·   tap to skip');fit(l3,16);g.fillStyle='#efe0b3';g.fillText(l3,w/2,by+43*u);}
+ g.restore();}
+// roter Rand nach dem Treffer: einmal je Stärke vorgezeichnet, in der kleinen Ebene
+const VIG=new Map();
+function vign(W,H,v){const key=W+'x'+H+':'+v;let c=VIG.get(key);if(c)return c;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),G=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.max(W,H)*.7);
+ G.addColorStop(0,'rgba(120,0,0,0)');G.addColorStop(1,`rgba(130,6,4,${v})`);g.fillStyle=G;g.fillRect(0,0,W,H);if(VIG.size>8)VIG.clear();VIG.set(key,c);return c;}
+function paintHurt(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,S=state(e);gOver=cvs(gOver,FW,FH);gBear=cvs(gBear,FW,FH);gWpn=cvs(gWpn,FW,FH);
+ const o=gOver.getContext('2d',SOFT);o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;
+ // Grund: dunkle Arena, Sand unter den Pranken
+ const L=place(e,S),floor=Math.round(L.by+S.fall*10*e.pxcm);e.floor=Math.min(FH,floor+2);
+ o.fillStyle='#0b0806';o.fillRect(0,0,FW,FH);if(floor<FH){for(let y=Math.max(0,floor-1);y<FH;y++){const q=(y-floor)/Math.max(1,FH-floor);o.fillStyle=mixC('#3d2c1c','#6e5638',cl(q*1.4));o.fillRect(0,y,FW,1);}for(let i=0;i<70;i++){const x=hsh(i*3.1)*FW|0,y=floor+(hsh(i*7.7)*(FH-floor))|0;R(o,x,y,1,1,i&1?'#7d6646':'#2f2216');}}
+ for(const st of e.stains)if(st.y>=floor-1)R(o,st.x,st.y,st.w,1,'#5d1a12');
+ paintBear(e,S,L);o.drawImage(gBear,0,0);
+ const P={x:Math.round(L.bx-S.J+e.face*L.wx*L.sz*L.k),y:Math.round(L.by+S.fall*10*e.pxcm+L.wy*L.sz*L.k)};e.P=P;
+ if(e.gash===undefined){const cls=e.cls,p=e.pxcm,ang=cls==='sword'?2.25+Math.PI/2:cls==='axe'||cls==='halberd'||cls==='throwaxe'?1.7+Math.PI/2-.25:null;/* Axt: die Schneide liegt quer zum Hieb */
+  e.gash=ang==null?null:{tx:Math.cos(ang),ty:Math.sin(ang),len:Math.round((cls==='sword'?14+e.dmg*3:12+e.dmg*2)*p),w:(cls==='sword'?1.4:1.9)*p*(e.heavy?1.2:1)};}
+ // Wunde auf eigener Ebene, nur wo der Bär ist (destination-in mit dem Bärenbild)
+ gWnd=cvs(gWnd,FW,FH);const wn=gWnd.getContext('2d',SOFT);wn.setTransform(1,0,0,1,0,0);wn.globalCompositeOperation='source-over';wn.clearRect(0,0,FW,FH);woundArt(wn,e,P,S);
+ wn.globalCompositeOperation='destination-in';wn.drawImage(gBear,0,0);wn.globalCompositeOperation='source-over';o.drawImage(gWnd,0,0);
+ // Waffe (eigene Ebene, der Teil im Bären wird weggenommen), Teilchen
+ const w=gWpn.getContext('2d',SOFT);w.setTransform(1,0,0,1,0,0);w.clearRect(0,0,FW,FH);w.imageSmoothingEnabled=false;
+ const res=weaponPass(w,e,P,S);if(res&&res.depth>0)bury(gWpn,P,res.dx,res.dy,res.depth);o.drawImage(gWpn,0,0);
+ for(const q of e.parts)R(o,q.x,q.y,q.s,q.s,q.fur?(q.s>1?hex(e.col.base)||'#6b4a2e':hex(e.col.light)||'#8a6a48'):q.c||(q.s>1?'#7d150e':'#b8352a'));
+ if(S.a>0&&e.cls!=='fist')o.drawImage(vign(FW,FH,e.kill?.3:.18),0,0);// roter Rand in der kleinen Ebene (im großen Bild kostete er im Testbrowser einzelne Bilder Sekunden)
+ // auf die Zeichenfläche: ganzzahlig vergrößert, leichte Fahrt, Erschütterung
+ const zoom=1+.05*ease(e.t/3),s=Math.max(W/FW,H/FH)*zoom,x0=Math.round(W/2-FW*s/2),y0=Math.round(H/2-FH*s/2),shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
+
+ finish(ctx,W,H,e,S.a);}
+
+// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt')
+const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){return e?.kind==='hurt'?hurtStep(e,dt):baseStepEntry.apply(this,arguments);};
+const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur;if(e?.kind!=='hurt')return baseStep.apply(this,arguments);
+ if(hurtStep(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
+const basePaint=T.paint;T.paint=function(cv,e=T.cur){if(e?.kind!=='hurt')return basePaint.apply(this,arguments);if(!cv)return false;const t0=performance.now();paintHurt(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
+})();

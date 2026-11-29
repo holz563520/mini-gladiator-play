@@ -109,11 +109,14 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
  <button class="btn primary" type="button" data-nah="drag">Wegzerren<br><small>Dragged away</small></button>
  <label class="frei"><input type="checkbox" id="nahSchleudern" checked> Glied schleudern (nach dem Abreißen)</label>
  <label class="frei"><input type="checkbox" id="nahGenick" checked> Genickbiss im Kampf</label></div>
+<div class="bbar"><label>Waffe<select id="nahWaffe"></select></label><label>Stelle am Bären<select id="nahTeil"></select></label>
+ <button class="btn primary" type="button" data-nah="hurt">Mensch trifft Bär<br><small>Bear wounded</small></button>
+ <span class="sub">im Kampf mit der Waffe der Seite B, sonst die gewählte</span></div>
 <div class="bbar">
  <label class="frei"><input type="checkbox" id="nahKampf" checked> im Kampf (Bär führt den Angriff in der Arena aus)</label>
  <button class="btn" type="button" id="nahStop">Nahaufnahme abbrechen</button></div>
 <p class="sub" id="nahText"></p>
-<p class="sub">Im Kampf kommen die Nahaufnahmen von Prankenhieb und Hieb von oben wie bei den Hunden nur bei schweren Treffern (ab <span id="nahMin"></span> Schaden), jede Art je Opfer einmal im Kampf, ein tödlicher Treffer immer; Bisse am Stehenden (auch gepackt) ab <span id="nahMinBiss"></span>, Bisse am Liegenden (Niederdrücken) ab <span id="nahMinPin"></span> Schaden, je Körperbereich (Kopf, Nacken/Schulter, Arm, Bein, Rumpf) einmal. Die Knöpfe oben zeigen sie immer. Prankenhieb ins Gesicht mit einem Lippenbären: Sichelkrallen. Rücken im Kampf: die Übungsfigur dreht sich vom Bären weg.</p></div>
+<p class="sub">Im Kampf kommen die Nahaufnahmen von Prankenhieb und Hieb von oben wie bei den Hunden nur bei schweren Treffern (ab <span id="nahMin"></span> Schaden), jede Art je Opfer einmal im Kampf, ein tödlicher Treffer immer; Bisse am Stehenden (auch gepackt) ab <span id="nahMinBiss"></span>, Bisse am Liegenden (Niederdrücken) ab <span id="nahMinPin"></span> Schaden, je Körperbereich (Kopf, Nacken/Schulter, Arm, Bein, Rumpf) einmal. Die Knöpfe oben zeigen sie immer. Prankenhieb ins Gesicht mit einem Lippenbären: Sichelkrallen. Rücken im Kampf: die Übungsfigur dreht sich vom Bären weg. Treffer der Gladiatoren am Bären (Mensch trifft Bär) ab <span id="nahMinWunde"></span> Gewebepunkten, je Waffenart und Stelle einmal je Bär, tödlich immer.</p></div>
 <h2 data-tabs="kampf attacken">Angriff auslösen</h2>
 <div data-tabs="attacken"><div class="bbar">
  <label class="frei"><input type="checkbox" id="zeigen" checked> Reichweite und Treffpunkt zeigen</label>
@@ -148,8 +151,8 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
 <script>window.BAER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Wurfnetz-Editor), danach die Bären. Die Bärendateien werden nur hier und im Bären-Editor geladen.
-(async()=>{const V='aa1356b6',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','todes-fx','sturz-fx','battle-hud','kino-kamera','tier-shots','tier-kino','baer','baer-koepfe','baer-nahkopf','baer-mini','baer-kampf','baer-sound','baer-kampf-editor'];
+(async()=>{const V='2aaacaf5',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','todes-fx','sturz-fx','battle-hud','kino-kamera','tier-shots','tier-kino','baer','baer-koepfe','baer-nahkopf','baer-mini','baer-shots','baer-kampf','baer-sound','baer-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>

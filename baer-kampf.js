@@ -146,12 +146,13 @@ function receive(a,d,projectile,snapshot){if(d.g.dead)return;const ef=snapshot||
  if(projectile&&w.id==='net'){M.floater?.(d.x,d.y-60,'TEARS THE NET','#e9d1a2');log(d.g.name+' tears through the net.');return;}
  if(K.OPT.reakt&&!projectile&&dodge(d,a))return;// Ausweichen (B3c3): der Schlag geht vorbei
  const ag=a.g.stats,fast=d.mode==='charge'||d.mode==='bluff'?.25:0,acc=cl(.2+(projectile?ag.precision:ag.dexterity||48)*.014+(ag.experience||0)*.01-fast+(HOLD.includes(d.mode)?.2:0),.25,.97);
- if(Math.random()>acc)return;
+ const FH=K.forceHurt;if(FH){K.forceHurt=null;}else if(Math.random()>acc)return;
  let dmg=ef.damage*rnd(.8,1.2)*(projectile?1:M.spacingFactor?M.spacingFactor(w,dist(a,d)-d.r*.5,ef.range):1)*(a.energy<15?.6:1);if(w.id==='fist')dmg*=.3;else if(w.bladed)dmg*=1.1;
  const rel=Math.abs(M.angleDiff(M.angle(d,a),d.a)),r=Math.random();
- const part=rel<.9?(r<.3?'kopf':r<.45?'hals':r<.75?'brust':'vl'):rel<2.2?(r<.08?'hals':r<.3?'brust':r<.72?'bauch':r<.85?'vl':'hl'):(r<.5?'hl':r<.92?'bauch':'hals');
+ const part=FH?.part||(rel<.9?(r<.3?'kopf':r<.45?'hals':r<.75?'brust':'vl'):rel<2.2?(r<.08?'hals':r<.3?'brust':r<.72?'bauch':r<.85?'vl':'hl'):(r<.5?'hl':r<.92?'bauch':'hals'));
  const kind=w.bladed?(w.attack==='thrust'||/spear|trident|dagger|javelin/.test(w.id||'')?'stab':'cut'):projectile?'stab':'blunt';
- const wd=hurt(d,part,dmg,kind,a);M.recordDamage?.(a,ef.attackKey||a.lastAttackKey||'slash',dmg);a.contactPoint={x:d.x,y:d.y-30*d.P.sz};if(w.item)w.item.blood=Math.min(1,(w.item.blood||0)+dmg/55);
+ const n0=d.wounds.length,dead0=d.g.dead,front=(a.x-d.x)*B.facing(d.fig)>=0,wd=hurt(d,part,dmg,kind,a);M.recordDamage?.(a,ef.attackKey||a.lastAttackKey||'slash',dmg);
+ hurtShot(d,a,part,wd,w,!!projectile,d.wounds.length>n0||d.wounds.length===48?d.wounds[d.wounds.length-1]:null,!dead0&&d.g.dead,front);a.contactPoint={x:d.x,y:d.y-30*d.P.sz};if(w.item)w.item.blood=Math.min(1,(w.item.blood||0)+dmg/55);
  if(wd>5)log(a.g.name+' hits '+d.g.name+' in the '+PART_EN[part]+'.');afterHit(d,a,wd);}
 // Ausweichen (B3c3): Nur wenn der Bär den Schlag kommen sieht (Gegner vorn) und nicht selbst mitten im Angriff oder im Drohen ist. Rumpf und Kopf zucken zurück,
 // die Pranken bleiben stehen; danach schlägt er sofort zurück (b.retort). Chance: P.evade mal Zustand (Gesundheit, Lahmen, Erschöpfung), kurz nacheinander seltener.
@@ -167,6 +168,11 @@ function afterHit(d,a,wd){if(d.g.dead)return;
   // sonst: Kopf schnellt zum Angreifer, er schnappt oder schlägt zurück, sobald er kann
   else if(wd>.6&&(d.mode==='approach'||d.mode==='back')&&Math.random()<.45+.4*d.P.wild){d.retort=a.id;d.retortUntil=t+1.2;}}
  if(HOLD.includes(d.mode)){d.interrupt=(d.interrupt||0)+wd;if(d.interrupt>=d.P.interrupt*.3){releaseVictim(d);d.grudge=a.id;state(d,'approach');d.cool=.3;log(a.g.name+' drives '+d.g.name+' off its victim.');}}}
+// B6a: Nahaufnahme „Mensch verletzt Bär“ im Bild des Treffers (dist/baer-shots.js, kind 'hurt'); Auswahl wie bei den Bärenangriffen im Kampf-Editor (K.shot).
+// Die Wunde ist dieselbe wie in der Arena (Eintrag in b.wounds). Schalter K.OPT.nah, Adresse ?baerNah=0; nur diese Nahaufnahme aus: ?baerWunde=0.
+function hurtShot(d,a,part,wd,w,proj,wound,kill,front){if(!K.OPT.nah||!K.shot||!(wd>0)||!human(a)||window.TIER_SHOTS?.hurtOff)return false;const T=window.TIER_SHOTS,cls=T?.hurtClass?.(w.id||'fist',proj);if(!cls)return false;
+ return K.shot('hurt',d,a,part,{dmg:wd,kill,cls,wItem:w.item||null,wound,front,proj});}
+K.hurtShot=hurtShot;
 const baseReceive=M.rexReceive;M.rexReceive=function(a,d){if(d?.bear)return receive.apply(this,arguments);return baseReceive?.apply(this,arguments);};
 // ---------------------------------------------------------------- B4a: Hund und Löwe am Bären (Schalter K.OPT.tiere, Adresse ?baerTiere=0)
 // Hund: hund.js (unverändert) rechnet den Bisspunkt über M.contactAnchor wie am Menschen; am Bären kommt er jetzt aus dem Bärenskelett (BAER.anchor),

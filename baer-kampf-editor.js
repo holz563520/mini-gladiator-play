@@ -60,8 +60,19 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  const NAH_MIN_BISS=20,NAH_MIN_PIN=35;$('nahMinBiss').textContent=NAH_MIN_BISS;$('nahMinPin').textContent=NAH_MIN_PIN;
  const BISS_DE={head:'Kopf',neck:'Nacken/Schulter',arm:'Arm',leg:'Bein',body:'Rumpf'},BSTELLE_DE={head:'Kopf',neck:'Nacken',ls:'linke Schulter',rs:'rechte Schulter',chest:'Brust',belly:'Bauch',lua:'linker Oberarm',rua:'rechter Oberarm',lfa:'linker Unterarm',rfa:'rechter Unterarm',lh:'linke Hand',rh:'rechte Hand',lt:'linker Oberschenkel',rt:'rechter Oberschenkel',lsh:'linke Wade',rsh:'rechte Wade',lf:'linker Fuß',rf:'rechter Fuß'};
  for(const [id,de] of Object.entries(BSTELLE_DE))$('nahBiss').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='neck'?' selected':''}>${de}</option>`);
+ // B6a: Waffenarten und Stellen am Bären; Schwelle nach Messung (Gladiator Stufe 3 gegen Braunbär: Treffer im Mittel 1,4 Gewebepunkte, 9 von 10 unter 2, die stärksten gut 4)
+ const NAH_MIN_WUNDE=2.2;$('nahMinWunde').textContent=NAH_MIN_WUNDE;
+ const WAFFE_DE={sword:'Schwert',dagger:'Dolch',spear:'Speer',trident:'Dreizack',axe:'Axt',halberd:'Hellebarde',blunt:'Keule/Hammer',fist:'Faust',arrow:'Pfeil',bolt:'Armbrustbolzen',javelin:'Wurfspeer',throwaxe:'Wurfaxt'},
+  WAFFE_ID={sword:'gladius',dagger:'dagger',spear:'spear',trident:'trident',axe:'axe',halberd:'halberd',blunt:'mace',fist:'fist',arrow:'bow',bolt:'crossbow',javelin:'javelin',throwaxe:'throwaxe'},
+  BTEIL_DE={kopf:'Kopf',hals:'Hals',brust:'Brust',bauch:'Flanke',vl:'Vorderlauf',hl:'Hinterlauf'};
+ for(const [id,de] of Object.entries(WAFFE_DE))$('nahWaffe').insertAdjacentHTML('beforeend',`<option value="${id}">${de}</option>`);
+ for(const [id,de] of Object.entries(BTEIL_DE))$('nahTeil').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='brust'?' selected':''}>${de}</option>`);
  const STELLE_DE={face:'Gesicht',chest:'Brust',belly:'Bauch',back:'Rücken',arm:'Arm'};
  K.shot=(kind,b,V,limb,o={})=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
+  // B6a: Mensch verletzt Bär (b = der Bär, V = der Gladiator): nur schwere Treffer (ab NAH_MIN_WUNDE Gewebepunkten), je Waffenart und Stelle einmal je Bär, tödlich immer
+  if(kind==='hurt'){const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
+   if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
+   TS.play({kind:'hurt',victim:b,attacker:V,part:limb,...o});nahInfo='Mensch verletzt Bär: '+(WAFFE_DE[o.cls]||o.cls)+', '+(BTEIL_DE[limb]||limb)+', '+nf(o.dmg||0,1)+' Gewebepunkte'+(o.kill?', tödlich':'');return true;}
   if(kind==='claw'||kind==='slam'){const zone=kind==='slam'?'slam':TS.zoneOf(limb,o.back),key=(V.id??V.g.name)+'|'+kind+'|'+zone;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN||seen.has(key)))return false;nahForce=false;seen.add(key);
    TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=(kind==='slam'?'Hieb von oben':'Prankenhieb: '+STELLE_DE[zone]+(zone==='face'&&o.sloth?' (Sichelkrallen)':''))+', '+nf(o.dmg||0,1)+' Schaden'+(o.kill?', tödlich':'');return true;}
@@ -78,6 +89,12 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
  document.addEventListener('click',ev=>{const k=ev.target.closest('[data-nah]')?.dataset.nah;if(!k)return;build();const b=S.battle,a=b.actors.find(x=>x.bear&&x.team===0),pu=b.actors.find(x=>!x.bear&&!x.dog);if(!a||!pu)return;const limb=val('nahGlied');
   const wie=val('nahWie'),st=val('nahStelle');
+  if(k==='hurt'){// B6a: der Gladiator trifft den Bären. Im Kampf: echter Treffer über den Trefferweg des Spiels (M.rexReceive) an der gewählten Stelle, mit der Waffe der Seite B
+   const part=val('nahTeil'),cls=val('nahWaffe');
+   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;const ef=M.effective(pu),w=ef.w||{},proj=!!w.ranged||['bow','crossbow'].includes(w.id),c2=TS.hurtClass(w.id||'fist',proj);if(!c2){nahInfo='Das Netz zeigt keine Nahaufnahme.';return;}
+    nahForce=true;K.forceHurt={part};M.rexReceive(pu,a,proj,{...ef,range:9999});nahInfo=nahForce?'Kein Treffer (der Bär ist ausgewichen oder schon tot).':nahInfo;nahForce=false;}
+   else{const item=cls==='fist'?null:M.makeItem('weapon',WAFFE_ID[cls],3,'metal');TS.play({kind:'hurt',victim:a,attacker:pu,part,cls,wItem:item,dmg:$('nahTod').checked?4:2.6,kill:$('nahTod').checked,preview:true,proj:['arrow','bolt','javelin','throwaxe'].includes(cls)});nahInfo='Mensch verletzt Bär: '+WAFFE_DE[cls]+', '+BTEIL_DE[part]+' (nur Nahaufnahme)';}
+   return;}
   if(k==='nape'||k==='drag'){// B5c3
    if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force=k;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
    else{TS.play({kind:k==='nape'?'nape':'pin',limb:k==='nape'?'neck':(Math.random()<.5?'ls':'rs'),drag:k==='drag',victim:pu,beast:TS.bear(a),kill:k==='nape',armored:false,preview:true});nahInfo=(k==='nape'?'Genickbiss':'Wegzerren')+' (nur Nahaufnahme)';}
