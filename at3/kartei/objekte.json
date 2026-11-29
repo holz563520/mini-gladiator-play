@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10742,
+ "typMax": 10743,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30558,6 +30558,15 @@
    "name": "Velvet Lupanar: Senators' Suite",
    "status": "uebernommen",
    "datei": "obj/lupanar-suite.json"
+  },
+  {
+   "id": "drafting-shed",
+   "version": 1,
+   "typ": 10743,
+   "kat": "anlage",
+   "name": "The Drafting Shed",
+   "status": "uebernommen",
+   "datei": "obj/drafting-shed.json"
   }
  ]
 }

@@ -129,6 +129,14 @@
     "Fläche"
    ]
   },
+  "drafting-shed": {
+   "w": 5,
+   "h": 4,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "notiz": "Bauhütte (N12f2b): Betriebsgebäude, eine Tür nach Süden, Lieferung durch die Tür. Alle drei Stufen auf derselben Fläche, erstes Gebäude im Park"
+  },
   "unterkunft": {
    "w": 6,
    "h": 8,
