@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: „Besucher-Lasttest“ im AT3-Master-Editor (Menü Welt & Bau; erst beim Antippen geladen). Riesenpark aus K × K Grand-Circuit-Parks
-// (Masterplan Stufe 4 auf dem Probegelände „weit“, gerechnet im Weltkern), 500 bis 20.000 Besucher per Regler, gerechnet im eigenen Hintergrundkern
+// (Masterplan Stufe 4 auf dem Probegelände „weit“, gerechnet im Weltkern), 500 bis 50.000 Besucher per Regler, gerechnet im eigenen Hintergrundkern
 // (besucherlast.js, 10 Schritte/s, Positionen übertragen statt kopiert). Gezeichnet wird je Bild in einen einzigen Pixelpuffer: Hintergrund einmal je
 // Ansicht vorgezeichnet (Regel 20: beim Bild keine neue Arbeit dafür), Besucher als kleine Pixelpunkte, beim Hineinzoomen als kleine Figurenpunkte,
 // nur die sichtbaren, zwischen den Schritten geglättet. Angezeigt: Bilder je Sekunde, Zeichenzeit je Bild, Rechenzeit je Schritt im Kern, sichtbare Besucher.
@@ -16,8 +16,8 @@ window.AT3_BESUCHERLAST={aufbauen:function(el){
   el.innerHTML='<h3>Besucher-Lasttest</h3><p class="leise">Riesenpark aus mehreren Grand-Circuit-Parks (Masterplan Stufe 4) mit Straßen dazwischen. Die Besucher laufen in einem eigenen Hintergrundkern, '+
    'gezeichnet wird nur, was sichtbar ist, in einen einzigen Bildpuffer. Regler hochziehen und auf die Zahlen achten: unter 16 ms Zeichenzeit je Bild bleibt es flüssig (60 Bilder/s), unter 33 ms noch spielbar. '+
    'Ehrlich gemessen am Handy oder mit gedrosselter CPU. Nur Test, die echten Parkbesucher kommen mit N12e.</p>'+
-   '<div class="wZeile">Besucher <input id="blN" type="range" min="500" max="20000" step="500" value="3000" style="width:14em"> <b id="blZahl">3000</b>'+
-   ' · Park <select id="blK"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option></select>'+
+   '<div class="wZeile">Besucher <input id="blN" type="range" min="500" max="50000" step="500" value="3000" style="width:14em"> <b id="blZahl">3000</b>'+
+   ' · Park <select id="blK"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option></select>'+
    ' · Zoom <button class="knopf" id="blAus">−</button> <button class="knopf" id="blEin">+</button></div>'+
    '<canvas id="blBild" class="pixel" style="width:100%;max-width:720px;touch-action:none;border:3px solid var(--rand);image-rendering:pixelated;cursor:grab"></canvas>'+
    '<p id="blWerte" class="leise">Der Baumeister zählt die Köpfe …</p>';
