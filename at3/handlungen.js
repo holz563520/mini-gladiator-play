@@ -104,7 +104,8 @@ function grundEn(H,g){if(g==='schutz')return (H.schutz||{}).gesperrt||'Off limit
 function menue(H,K,W,ctx,z){var r=ziel(W,z),max=(H.menue||{}).max||5,BZ=liste(W.beziehungen);
  var L=liste(H.handlungen).filter(function(h){return h.ziele.indexOf(r.art)>=0}).map(function(h,i){
   var auf={handlung:h.id,ziel:z},g=h.aktiv?grund(H,K,W,ctx,h.id==='geruecht'?{handlung:h.id,ziel:z,art:ersteArt(H,r.art)}:auf):eigen(W,r)?'schutz':'kommt';
-  var fehlt=h.braucht&&!BZ.some(function(b){return b.art===h.braucht&&b.zu===r.id&&b.von==='spieler'||b.art===h.braucht&&b.von==='spieler'&&b.zu===(r.leiter&&r.leiter.id)});
+  var fehlt=EXTRA[h.id]&&EXTRA[h.id].fehlt?!!EXTRA[h.id].fehlt(H,K,W,ctx,r):h.braucht&&!BZ.some(   // N10d1: Erweiterung sagt selbst, ob ihr etwas fehlt
+   function(b){return b.art===h.braucht&&b.zu===r.id&&b.von==='spieler'||b.art===h.braucht&&b.von==='spieler'&&b.zu===(r.leiter&&r.leiter.id)});
   var stand=g===''?'bereit':g==='kommt'?'kommt':'gesperrt';
   return{id:h.id,en:h.en,de:h.de,kurz:h.en_kurz,schritt:h.schritt,stand:stand,grund:g,grundEn:g?grundEn(H,g):'',fehlt:!!fehlt,nr:i}});
  var O={bereit:0,gesperrt:1,kommt:2};L.sort(function(a,b){return (a.fehlt-b.fehlt)||(O[a.stand]-O[b.stand])||(a.nr-b.nr)});return L.slice(0,max)}
@@ -189,7 +190,8 @@ function pruefeSchutz(H,W0,W1){var F=[],P0=ids(W0.personen),B0=ids(W0.besitz);fu
  if(liste(W1.ereignisse).some(function(e){return liste(e.beteiligte).some(function(x){return x.person==='spieler'&&x.rolle==='opfer'})}))f('ereignis','Spieler als Opfer');
  return F}
 function pruefeBeispiel(H,N,K,ctx){var W=welt(H,N,K,ctx),W0=W,E=[],F=[];
- liste((H.beispiel||{}).auftraege).forEach(function(a){var R=ausfuehren(H,N,K,W,ctx,a),ist=R.ok?'ok':R.grund;E.push({id:a.id,ist:ist,erwartet:a.erwartet,satz:R.satz,folgen:R.folgen,preis:R.preis|0});
+ var AU=liste((H.beispiel||{}).auftraege);Object.keys(EXTRA).sort().forEach(function(e){if(EXTRA[e].auftraege)AU=AU.concat(liste(EXTRA[e].auftraege(H)))});   // N10d1: Prüffall der Erweiterungen
+ AU.forEach(function(a){if(a.gold!=null){W=kopie(W);W.spieler.gold=a.gold|0}var R=ausfuehren(H,N,K,W,ctx,a),ist=R.ok?'ok':R.grund;E.push({id:a.id,ist:ist,erwartet:a.erwartet,satz:R.satz,folgen:R.folgen,preis:R.preis|0});
   if(ist!==a.erwartet)F.push({art:'beispiel',id:a.id,text:'erwartet '+a.erwartet+', ist '+ist});if(R.ok)W=R.welt});
  F=F.concat(pruefeSchutz(H,W0,W));return{fehler:F,ergebnisse:E,welt:W,start:W0}}
 

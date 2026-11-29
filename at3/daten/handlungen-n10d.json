@@ -1,0 +1,61 @@
+{
+ "format":1,
+ "hinweis":"Übrige Handlungen „Deal with it“, Teil N10d1 (29.11.2026): Erpressen und Anwerben. Eigene Datei neben handlungen.json, damit N10b/N10c parallel ins selbe Menü kommen; handlungen-n10d.js schaltet die Handlungen beim Verbinden ein. Sabotage, Überfall (N10d2), Entführen (N10d3), Anfixen (N10d4 mit N15e4) folgen. Alle Zahlen und englischen Texte sind Vorschläge (Regel 11, frei:false). Grüne Pläne gelingen, niemand schlägt zurück (E15).",
+ "aktiv":[
+   {"id":"erpressen","schritt":"N10d1"},
+   {"id":"anwerben","schritt":"N10d1"}
+ ],
+ "spaeter":[
+   {"id":"sabotage","schritt":"N10d2"},
+   {"id":"ueberfall","schritt":"N10d2"},
+   {"id":"entfuehren","schritt":"N10d3"},
+   {"id":"anfixen","schritt":"N10d4","hinweis":"Erst mit N15e4 (Süchtig machen). Vorbereitet: eine Beziehung „geheimnis“ vom Spieler zur Person (z. B. Sucht aus N15e4, Gäste aus dem Lupanar N10e) macht sie erpressbar, ohne Spitzel."}
+ ],
+ "geheimnis":{
+  "hinweis":"Vorschlag: Rund jede dritte Person hat ein Geheimnis, fest aus Seed, Ort und Person. Bekannt wird es nur über Spitzel (angeworbene Leute, die mit der Person zu tun haben: Beziehung oder dasselbe Gebäude) oder eine Beziehung „geheimnis“ vom Spieler (später Lupanar, Sucht). Keine allwissenden NPCs (14.4), auch der Spieler nicht.",
+  "anteil":35,
+  "arten":[
+   {"id":"schmuggel","de":"schmuggelt Salz an der eigenen Zollstelle vorbei","en":"smuggles salt past their own customs post","frei":false},
+   {"id":"zweithaushalt","de":"führt zwei Haushalte in zwei Städten","en":"keeps a second household two towns over, and a second set of excuses","frei":false},
+   {"id":"zehnt","de":"zweigt vom Tempelzehnt ab","en":"skims the temple tithe, a little more each feast day","frei":false},
+   {"id":"wuerfel","de":"spielt mit gezinkten Würfeln","en":"plays with loaded dice, even against their own mother","frei":false},
+   {"id":"rivale","de":"jubelt heimlich für einen fremden Ludus","en":"secretly cheers for a rival ludus","frei":false},
+   {"id":"schulden","de":"schuldet einem Geldverleiher mehr, als er besitzt","en":"owes a moneylender more than they own, including the house","frei":false},
+   {"id":"gedichte","de":"schreibt dem Statthalter schlechte Liebesgedichte","en":"writes truly awful love poems to the governor","frei":false}
+  ]
+ },
+ "erpressen":{"hinweis":"Vorschlag: Preis = Lohn für den Mittelsmann. Wirkung: starke Gefälligkeit auf lange Zeit (bleibt höher als eine Bestechung), Haltung sinkt (stiller Groll, aber niemand schlägt zurück, E15). Braucht ein bekanntes Geheimnis. Wirkt auch bei Unbestechlichen. Kein Gold für den Spieler (keine neue Einnahmequelle, keine Balanceänderung).","grund":10,"dauer":1,"beziehung":"gefaelligkeit","wert":70,"tage":60,"haltung":-20,"ereignis":"demuetigung",
+  "en":"Blackmail {name}: {preis} gold for the go-between, {dauer} day. {name} {geheimnis}. Silence buys you a favour for {tage} days, and a very cold stare.","frei":false},
+ "anwerben":{"hinweis":"Vorschlag: Preis = Grund + Rang des höchsten Amts + Anteil am Vermögen, Gruppe über den Leiter, jedes weitere Mitglied die Hälfte. Wirkung: Patronage des Spielers auf Zeit (angeworben, Spitzel: verrät Geheimnisse der Leute, mit denen er zu tun hat), Haltung steigt. Wer dem Ludus zu sehr misstraut, lässt sich nicht anwerben, außer er wird erpresst. Unbestechliche werden nicht angeboten.","grund":40,"jeRang":1,"vermoegenProzent":10,"mitgliedProzent":50,"dauer":2,"beziehung":"patronage","wert":60,"tage":90,"haltung":20,"mitgliedHaltung":10,"haltungMin":-30,"erpresstAb":70,"ereignis":"vertrag",
+  "en":"Recruit {name}: {preis} gold, {dauer} days. On your payroll for {tage} days, ears open, mouth shut. Mostly.",
+  "en_gruppe":"Recruit {name} through {leiter}: {preis} gold, {dauer} days. The whole lot on your payroll for {tage} days. Loyalty by the head, discount by the dozen.","frei":false},
+ "gruendeEn":{
+  "unbekannt":"Nobody on your payroll knows anything about them. Recruit someone close first.",
+  "sauber":"Clean as a temple floor. Suspicious, but clean.",
+  "schon":"Already handled. Squeezing twice only bruises the fruit.",
+  "abgeneigt":"Distrusts your ludus too much to take your coin. A secret might change their mind."
+ },
+ "texte":{
+  "dwi.f.erpresst":"{name} keeps your secret about them, and owes you for {tage} days.",
+  "dwi.f.angeworben":"{name} is on your payroll for {tage} days.",
+  "dwi.angeworben":"On your payroll for {tage} more days."
+ },
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel), läuft nach den Aufträgen aus handlungen.json, die Kasse steht dafür auf 1.500 Gold (gold an d1): Corvin ist erst unbekannt, Hobb wird angeworben und verrät ihn, zweimal erpressen geht nicht, Erpressung öffnet die Tür fürs Anwerben, Brindle ist sauber, Dama misstraut zu sehr, eigene Leute und Unbestechliche bleiben außen vor.",
+  "geheimnisse":{"p13":"schmuggel","p10":"","p11":"wuerfel","p12":"","p9":"gedichte","p4":"zehnt","p2":""},
+  "personen":[{"id":"p11","haltung":-45}],
+  "auftraege":[
+   {"id":"d1","handlung":"erpressen","ziel":{"art":"person","id":"p13"},"erwartet":"unbekannt","gold":1500},
+   {"id":"d2","handlung":"anwerben","ziel":{"art":"person","id":"p12"},"erwartet":"ok"},
+   {"id":"d3","handlung":"erpressen","ziel":{"art":"person","id":"p13"},"erwartet":"ok"},
+   {"id":"d4","handlung":"erpressen","ziel":{"art":"person","id":"p13"},"erwartet":"schon"},
+   {"id":"d5","handlung":"anwerben","ziel":{"art":"person","id":"p13"},"erwartet":"ok"},
+   {"id":"d6","handlung":"erpressen","ziel":{"art":"person","id":"p10"},"erwartet":"sauber"},
+   {"id":"d7","handlung":"anwerben","ziel":{"art":"person","id":"p11"},"erwartet":"abgeneigt"},
+   {"id":"d8","handlung":"anwerben","ziel":{"art":"person","id":"p14"},"erwartet":"schutz"},
+   {"id":"d9","handlung":"anwerben","ziel":{"art":"person","id":"p9"},"erwartet":"unbestechlich"},
+   {"id":"d10","handlung":"anwerben","ziel":{"art":"gruppe","id":"g:winzer"},"erwartet":"ok"},
+   {"id":"d11","handlung":"anwerben","ziel":{"art":"gruppe","id":"g:winzer"},"erwartet":"schon"}
+  ]
+ }
+}

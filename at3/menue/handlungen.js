@@ -4,13 +4,13 @@
 // „Als Datei speichern“ gibt handlungen.json fürs Repository aus. Nichts wird im Browser dauerhaft gespeichert. Notausschalter ?dealWithIt=0 (Menü fehlt).
 AT3ED.menue('handlungen',function(el){
  el.innerHTML='<p class="leise">Wird geholt … die Geldbeutel klimpern schon.</p>';
- var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen'],D={};
- AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')})
+ var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d'],D={};
+ AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')})   // N10d1: Erpressen, Anwerben
  .then(function(){return Promise.all(['stadtfigur.js','kampfanschluss.js'].map(function(f){return AT3ED.lade('handlungen',f)}))}).then(function(){return AT3ED.lade('handlungen','angriff.js')}).then(function(){return AT3ED.lade('handlungen','menue/angriff.js')})   // N10b1 Angreifen
  .then(function(){return Promise.all(Q.map(function(q){return AT3ED.lade('handlungen','daten/'+q+'.json')}))}).then(function(r){
   Q.forEach(function(q,i){D[q]=r[i]});
   var PO=window.AT3POLITIK,HD=window.AT3HANDLUNG,C=PO.kontext(D.systeme,D.kulturen,D.religionen),K=D.politik,N=D.nachfolge,H=JSON.parse(JSON.stringify(D.handlungen)),
-   AG=window.AT3ANGRIFF,AE=window.AT3ED_ANGRIFF,geaendert=false,ansicht='knopf',W=neueWelt(),W0=W,wahl='person:p13',offenM=false,auf=null,meldung='';
+   AG=window.AT3ANGRIFF,AE=window.AT3ED_ANGRIFF,X10=window.AT3HANDLUNG_N10D,_v=X10&&X10.verbinden(H,D['handlungen-n10d']),geaendert=false,ansicht='knopf',W=neueWelt(),W0=W,wahl='person:p13',offenM=false,auf=null,meldung='';
   function neueWelt(){C.kampf=true;return AG?AG.welt(HD,H,N,K,C):HD.welt(H,N,K,C)}   // N10b1: Lage der Orte, Heim, Profile; Kampf im Editor möglich
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function nach(L,id){for(var i=0;i<(L||[]).length;i++)if(L[i].id===id)return L[i];return null}
@@ -59,6 +59,7 @@ AT3ED.menue('handlungen',function(el){
     return '<tr><td>'+frei('handlungen',x)+'</td><td><b>'+esc(x.de)+'</b> '+(x.aktiv?'<small style="color:var(--gut)">aktiv</small>':'<small>'+esc(x.schritt)+'</small>')+'<br><i>'+esc(x.en)+'</i><br><small>'+esc(x.en_kurz)+'</small></td><td>'+
      x.ziele.map(function(z){var a=nach(H.zielarten,z);return a?esc(a.de):'<span class="witz">'+esc(z)+'?</span>'}).join(', ')+(x.braucht?'<br><small>braucht '+esc(x.braucht)+'</small>':'')+'</td></tr>'}).join('')+'</table>'+
    '<h3>Bestechen</h3><p class="leise">'+esc(H.bestechen.hinweis)+'</p><p>Grund '+H.bestechen.grund+' · je Rangpunkt '+H.bestechen.jeRang+' · '+H.bestechen.vermoegenProzent+' % vom Vermögen · Gefälligkeit '+H.bestechen.wert+' für '+H.bestechen.tage+' Tage · Haltung +'+H.bestechen.haltung+'</p>'+
+   (H.n10d?'<h3>Erpressen und Anwerben (N10d1, handlungen-n10d.json)</h3><p class="leise">'+esc(H.n10d.erpressen.hinweis)+'</p><p class="leise">'+esc(H.n10d.anwerben.hinweis)+'</p><p class="leise">'+esc(H.n10d.geheimnis.hinweis)+'</p><p>Geheimnisse ('+H.n10d.geheimnis.anteil+' % der Leute): '+H.n10d.geheimnis.arten.map(function(a){return esc(a.de)}).join(' · ')+'</p>':'')+
    '<h3>Folgenarten</h3><ul>'+H.folgenarten.map(function(f){return '<li>'+esc(f.de)+'</li>'}).join('')+'</ul><p class="leise">'+esc(H.schutz.regel)+'</p>'}
   function geruechte(){var G=H.geruecht;return '<p class="leise">'+esc(G.hinweis)+'</p><table class="tabelle"><tr><th></th><th>Gerücht</th><th>Wirkung</th></tr>'+G.arten.map(function(a){
     var w=['wohlstand','stimmung','handel','ruf','bindung'].filter(function(k){return a[k]}).map(function(k){return k+' '+(a[k]>0?'+':'')+a[k]}).join(', ');
@@ -72,7 +73,8 @@ AT3ED.menue('handlungen',function(el){
     (F.length?'<p class="witz">'+F.length+' Fehler:</p><ul>'+F.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':
      '<p style="color:var(--gut)">Keine Fehler. Jedes Ziel hat ein Menü mit höchstens 5 Handlungen, Bestechen und Gerücht wirken auf Rangordnung und Ortsbilanz, Gerüchte laufen nur über echte Kontakte, deine Leute bleiben unberührt.</p>')+
     (Pk.hinweise.length?'<p>'+Pk.hinweise.length+' Hinweise:</p><ul>'+Pk.hinweise.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':'')}
-  function speichern(){var b=new Blob([PO.alsText(H)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='handlungen.json';
+  function ohneN10d(){var S=JSON.parse(JSON.stringify(H)),O={};delete S.n10d;D.handlungen.handlungen.forEach(function(h){O[h.id]=h});S.handlungen.forEach(function(h){var o=O[h.id];if(o){h.aktiv=o.aktiv;h.schritt=o.schritt}});return S}   // N10d1: eigene Datei bleibt getrennt
+  function speichern(){var b=new Blob([PO.alsText(ohneN10d())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='handlungen.json';
    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},0)}
   // N10b1: Angreifen (Abschnitt menue/angriff.js)
   var angriffErg=null;function angriffKontext(){return{H:H,K:K,N:N,C:C,HD:HD,W:W,auf:auf,esc:esc,zeichne:zeichne}}
@@ -95,6 +97,6 @@ AT3ED.menue('handlungen',function(el){
    var g=el.querySelector('#hTag');if(g)g.onclick=function(){W=HD.tage(W,1);meldung='';zeichne()};
    var w=el.querySelector('#hWelt');if(w)w.onclick=function(){W=neueWelt();angriffErg=null;W0=W;offenM=false;auf=null;meldung='';zeichne()};
    el.querySelector('#hSpeichern').onclick=speichern;
-   el.querySelector('#hZurueck').onclick=function(){H=JSON.parse(JSON.stringify(D.handlungen));geaendert=false;zeichne()}}
+   el.querySelector('#hZurueck').onclick=function(){H=JSON.parse(JSON.stringify(D.handlungen));if(X10)X10.verbinden(H,D['handlungen-n10d']);geaendert=false;zeichne()}}
   zeichne();
  }).catch(function(e){el.innerHTML='<p class="witz">Bestechungsliste nicht lesbar: '+String(e.message).replace(/</g,'&lt;')+'</p>'})});
