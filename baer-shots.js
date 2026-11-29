@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle, Vorstellung beim Einzug in die Arena (B6c).
+// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle, Vorstellung beim Einzug in die Arena (B6c), Tod des Bären (B6d).
 // =====================================================================================================
 // · Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Art kind:'hurt' an (make, step, stepEntry, paint werden nur für diese Art umgeleitet);
 //   tier-shots.js selbst bleibt unverändert. Bild 160 × 104 wie dort, ganzzahlig vergrößert, Einblendung im Stil des Spiels, Texte Englisch.
@@ -20,6 +20,7 @@
 // Notausschalter: ?baerWunde=0 (TIER_SHOTS.hurtOff).
 // B6b (29.11.2026): Tier gegen Bär (kind:'fang'), Abschnitt „B6b“ unten; Notausschalter ?baerTierNah=0 (TIER_SHOTS.fangOff).
 // B6c (29.11.2026): Vorstellung, wenn der Bär in die Arena kommt (kind:'intro'), Abschnitt „B6c“ unten; Notausschalter ?baerVorstellung=0 (TIER_SHOTS.introOff).
+// B6d (29.11.2026): Tod des Bären (kind:'death'), Abschnitt „B6d“ unten; Notausschalter ?baerTod=0 (TIER_SHOTS.deathOff).
 // =====================================================================================================
 (()=>{
 const M=window.MG,T=window.TIER_SHOTS,B=window.BAER;if(!M||!T||!B)return;
@@ -465,8 +466,94 @@ function paintIntro(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  finish(ctx,W,H,e,t-1.3);}
 T.INTRO_LEN=INTRO_LEN;
-// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang' und 'intro')
-const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro]};
+
+// =====================================================================================================
+// B6d TOD DES BÄREN (29.11.2026): kind:'death', eigene Sterbe-Nahaufnahme, wenn der Bär in der Arena stirbt.
+// · TIER_SHOTS.play({kind:'death', bear:bär, attacker:töter|null, cause}) (bear = der Kämpfer aus BAER.K). Solange sie läuft, steht die Kampfzeit.
+// · Echtes Tier als Maßstab: ein tödlich getroffener Bär läuft nicht weg und fällt nicht wie ein Brett. Er steht noch, schwankt, der Kopf sinkt, er hechelt
+//   mit offenem Maul, Blut kommt aus dem Maul; dann knicken die Vorderläufe ein, er geht schwer auf die Brust (Sand stiebt), sackt flach auf die Seite,
+//   der Kopf liegt im Sand. Die Flanken heben sich noch einige Male, immer flacher, ein letzter tiefer Atemzug mit Blutnebel, ein Zucken, Stille.
+//   Das Auge wird stumpf, die Blutlache wächst unter dem Kopf.
+// · Bild: der echte Bär aus dem Bären-Zeichner (BAER.draw mit Nahkopf BAER_NAH, Fell, alle Wunden aus der Arena, Fellsträhnen wie B6a), Haltungswechsel
+//   über BAER.setMode (Stand → Liegen, kein Sprung, schwere Bären langsamer); das Flachsacken ist ein leichtes Stauchen und Neigen des Bärenbilds in der
+//   kleinen Ebene (ganze Rasterkästchen bleiben). Maßstab einmal je Aufnahme ausgemessen: der ganze Bär passt ins Bild, große Sorten werden kleiner,
+//   kleine etwas näher. Texte Englisch mit schwarzem Humor, je nach Töter (Mensch, Hund, Löwe, Bär, verblutet).
+// Notausschalter: ?baerTod=0 (TIER_SHOTS.deathOff). Nur Darstellung, ändert keinen Kampfwert.
+T.deathOff=false;try{if(new URLSearchParams(location.search).get('baerTod')==='0')T.deathOff=true;}catch{}
+const killerOf=a=>!a?'none':a.bear?'bear':a.lion?'lion':a.dog?'dog':'man';
+const DEATH_TITLE={man:['The bear is dead','Bear down for good'],dog:['Pulled down','The dogs win'],lion:['The lion keeps the crown','Cat over bear'],bear:['Bear eats bear','The bigger bear wins'],none:['Bled out','Bled dry']};
+const DEATH_QUIP={man:['It took everything he had. The bear had more, just not enough.',"The crowd cheers. The bear's opinion is no longer requested."],
+ dog:['A dozen small bites make one big funeral.','The dogs are very proud. Nobody will ask them to carry it.'],
+ lion:['The king of beasts keeps the crown. Barely, and bleeding.','Two predators walked in. One leaves with a limp.'],
+ bear:['Two bears enter. One bear eats.','Family matters, settled the old way.'],
+ none:['No single blow did it. All of them did.','It walked on its own blood until there was not enough left to walk on.']};
+T.deathText=function(o){const b=o.bear||o.victim,who=killerOf(o.attacker),sd=Math.abs((b?.bear?.seed||0)|0)+(o.attacker?.id?.length||0),name=b?.g?.name||b?.bear?.name||'The bear';
+ const kn=o.attacker?.g?.name||(who==='dog'?'the dogs':who==='lion'?'the lion':who==='bear'?'the other bear':'');
+ return {title:DEATH_TITLE[who][sd%2],line1:name+' dies'+(kn?'. Killed by '+kn:' in the sand')+':',line2:o.cause||b?.g?.cause||'',line3:DEATH_QUIP[who][(sd>>1)%2]};};
+// Maßstab einmal ausmessen: Bär stehend zeichnen und die Umrisse lesen (nur beim Aufbau, nie je Bild)
+function deathFit(A,headArt){const W=420,H=240,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',SOFT),k0=.5*B.CM;g.imageSmoothingEnabled=false;
+ B.draw(g,A,W/2,H-30,k0,1,{time:0,noShadow:true,px:1/k0,headArt});const d=g.getImageData(0,0,W,H).data;let x0=W,x1=0,y0=H;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;}
+ const w=Math.max(10,x1-x0),h=Math.max(10,H-30-y0),f=cl(Math.min(118/w,60/h),.4,1.3);return {k:k0*f,cx:((x0+x1)/2-W/2)*f,f,w:w*f};}
+const baseMake4=T.make;
+T.make=function(o){if(o.kind!=='death')return baseMake4.apply(this,arguments);
+ const b=o.bear||o.victim,D0=b.bear,{N,NL,D}=bearLook(b),A=B.actor(D,'stand');A.SH=b.fig?.SH||B.shapeOf(D0);A.facing=1;A.wounds=(b.wounds||[]).map(w=>({...w}));A.rate=1.1;
+ const headArt=NL?(c,pc,f)=>N.drawHead(c,NL,pc,f,.2):null;let F;try{F=deathFit(A,headArt);}catch{F={k:.5*B.CM,cx:0,f:1,w:100};}
+ const heavy=cl(D0.weight/400,.3,2),dLie=(1+.45*heavy)/A.rate,tb=1.0,tr=tb+dLie+.1,tl=tr+1.5,TX=T.deathText(o);
+ const e={kind:'death',g:b.g,team:b.team,beast:{name:b.g?.name||D0.name||'The bear'},bear:b,A,NL,N,col:D.appearance.colors,face:1,att:o.attacker||null,who:killerOf(o.attacker),
+  t:0,tb,dLie,tr,tl,len:tl+2.1,k:F.k,sz:A.P.sz,fit:F,bx:Math.round(84-F.cx),by:82,seed:(Math.random()*1e5)|0,ev:{},parts:[],shake:0,flash:0,pool:0,twitch:0,
+  preview:!!o.preview,onEnd:o.onEnd||null,...TX};
+ try{e.portrait=portrait(b,A,N,NL);}catch{e.portrait=null;}
+ return e;};
+const dsnd=(e,k)=>{try{B.playSound?.(k,e.bear.bear,true);}catch{}};
+// Zustand: st Schwanken, roll Flachsacken, br Atmen (Stauchung), glaze Auge stumpf
+function dstate(e){const t=e.t,roll=ease((t-e.tr)/.6),last=t-e.tl,glaze=ease((last-.15)/.8);
+ const amp=t<e.tl?.022*(1-.5*ease((t-e.tr)/1.5)):0,br=amp*Math.sin((t-e.tr)*Math.PI*2*.75)+(last>-.45&&last<.9?.045*Math.sin(cl((last+.45)/1.35)*Math.PI):0);
+ const st=1-ease((t-e.tb)/.4),lie=ease((t-e.tb)/e.dLie);
+ const he=st*(-.14+.06*Math.sin(t*2.3))-lie*.3-roll*.25,mouth=t<e.tl?.3+.15*Math.sin(t*6.5)*(1-roll*.6)+.1*roll:.22+.25*Math.sin(cl((last+.45)/1.35)*Math.PI)*(last<.9?1:0);
+ return {roll,br,glaze,st,lie,he,mouth,last,sway:st*Math.sin(t*3.6)*1.4,blood:cl(.12+t*.06,0,.4)};}
+function deathStep(e,dt){e.t+=dt;const t=e.t,S=dstate(e),gx=e.bx+e.face*e.fit.w*.32;
+ if(once(e,'pain',.3))dsnd(e,'pain');
+ if(once(e,'buckle',e.tb)){B.setMode(e.A,'lie',e.tb);e.shake=.8;}
+ if(once(e,'chest',e.tb+e.dLie*.75)){e.shake=2.5;dust(e,gx,e.by,8,.6);}
+ if(once(e,'roll',e.tr+.5)){e.shake=2;dust(e,e.bx,e.by,10,.5);}
+ if(once(e,'death',e.tr+.25))dsnd(e,'death');
+ if(once(e,'mist',e.tl+.3)){const mx=e.mx??gx+8,my=e.my??e.by-4;for(let i=0;i<10;i++)e.parts.push({x:mx,y:my,vx:e.face*rnd(4,22),vy:-rnd(2,12),life:rnd(.4,.9),s:1,c:Math.random()<.5?'#8d1c13':'#b8352a'});}
+ if(once(e,'twitch',e.tl+1.0))e.twitch=1;
+ e.twitch=Math.max(0,e.twitch-dt*3);e.pool=cl((t-e.tr)/2.6);e.shake*=Math.exp(-dt*5);
+ for(const q of e.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=40*dt;q.vx*=Math.exp(-dt*2);q.life-=dt;if(q.y>e.by+1){q.y=e.by+1;q.vy=0;q.vx=0;}}e.parts=e.parts.filter(q=>q.life>0);
+ return t<e.len;}
+// Bildpunkt der Bärenebene durch Stauchen und Neigen (Drehpunkt an der Hüfte am Boden)
+function dmap(e,S,x,y){const px=e.bx-e.face*e.fit.w*.3,py=e.by,sq=1-.17*S.roll+S.br,an=.05*S.roll*e.face,dx=x-px,dy=(y-py)*sq,c=Math.cos(an),s=Math.sin(an);return [px+dx*c-dy*s,py+dx*s+dy*c];}
+function paintDeath(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t=e.t,S=dstate(e),A=e.A;gOver=cvs(gOver,FW,FH);gBear=cvs(gBear,FW,FH);
+ A.over={he:S.he,ne:-.1*S.lie,mouth:S.mouth,lip:.4+.3*S.st,ear:-.7};A.mouthBlood=0;
+ const o=gOver.getContext('2d',SOFT);o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;
+ // Grund: dunkle Arena, Sand
+ o.fillStyle='#0b0806';o.fillRect(0,0,FW,FH);for(let y=e.by-1;y<FH;y++){const q=(y-e.by)/Math.max(1,FH-e.by);o.fillStyle=mixC('#3d2c1c','#6e5638',cl(q*1.4));o.fillRect(0,y,FW,1);}
+ for(let i=0;i<70;i++)R(o,hsh(i*3.1)*FW|0,e.by+(hsh(i*7.7)*(FH-e.by))|0,1,1,i&1?'#7d6646':'#2f2216');
+ // Bär in eigener Ebene
+ const q=gBear.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;
+ const bx=Math.round(e.bx+S.sway+(e.twitch>0?Math.sin(t*60)*e.twitch:0)),by=e.by,k=e.k,su=k*e.sz,bl=S.blood;let Rg=null;
+ const headArt=e.NL?(c,pc,f)=>e.N.drawHead(c,e.NL,pc,f,bl):null;q.save();try{Rg=B.draw(q,A,bx,by,k,e.face,{time:t,noShadow:true,px:1/k,headArt});}finally{q.restore();}
+ q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),bx-FW,by-FH*2);const dim=.12+.3*S.glaze;q.fillStyle=`rgba(8,6,10,${dim})`;q.fillRect(0,0,FW,FH);q.globalCompositeOperation='source-over';
+ // Kopf (Maul) und Auge, durch dieselbe Stauchung
+ const hs=A.SH.headS||1;let M0=[bx,by-6],E0=null;if(Rg){M0=dmap(e,S,bx+e.face*(Rg.hcx+9*hs)*su,by+(Rg.hcy+2*hs)*su);E0=dmap(e,S,bx+e.face*(Rg.hcx+2.6*hs)*su,by+(Rg.hcy-1.9*hs)*su);}e.mx=M0[0];e.my=M0[1];
+ // Blutlache unter dem Kopf (wächst), Schatten, dann der Bär
+ if(e.pool>0){const cx=Math.round(M0[0]-e.face*4),rx=2+e.pool*16*e.fit.f,ry=Math.max(1,rx*.28);for(let y=-Math.ceil(ry);y<=Math.ceil(ry);y++)for(let x=-Math.ceil(rx);x<=Math.ceil(rx);x++){const d=(x*x)/(rx*rx)+(y*y)/(ry*ry);if(d>1||d>.75&&hsh(e.seed+x*5+y*11)<.5)continue;R(o,cx+x,e.by+1+y,1,1,d<.35?'#4a120d':'#5d1a12');}}
+ o.fillStyle='rgba(0,0,0,.35)';o.fillRect(Math.round(e.bx-e.fit.w*.45),by-1,Math.round(e.fit.w*.9),2);
+ const px=e.bx-e.face*e.fit.w*.3,sq=1-.17*S.roll+S.br,an=.05*S.roll*e.face;o.save();o.translate(px,by);o.rotate(an);o.scale(1,sq);o.translate(-px,-by);o.drawImage(gBear,0,0);o.restore();
+ // Auge: im Leben ein Glanzpunkt, dann stumpf und grau
+ if(E0){const ex=Math.round(E0[0]),ey=Math.round(E0[1]);if(S.glaze<.95)R(o,ex,ey,1,1,`rgba(255,226,170,${.7*(1-S.glaze)})`);if(S.glaze>0){o.globalAlpha=S.glaze;R(o,ex-1,ey,2,1,'#7f8486');R(o,ex,ey-1,1,1,'#9aa0a2');o.globalAlpha=1;}}
+ // Blut aus dem Maul tropft in den Sand
+ if(t>.4){const n=Math.min(10,Math.round((e.by-M0[1])));for(let i=0;i<n;i++)if((i+((t*6)|0))%3===0)R(o,M0[0],M0[1]+i,1,1,'#8d1c13');}
+ for(const p of e.parts)R(o,p.x,p.y,p.s,p.s,p.c);
+ if(S.glaze>0)o.drawImage(vign(FW,FH,.22*S.glaze),0,0);
+ const zoom=1+.06*ease(t/e.len),s=Math.max(W/FW,H/FH)*zoom,x0=Math.round(W/2-FW*s/2),y0=Math.round(H/2-FH*s/2),shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
+ finish(ctx,W,H,e,t-1.2);}
+T.DEATH_KINDS=['man','dog','lion','bear','none'];
+// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang', 'intro' und 'death')
+const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro],death:[deathStep,paintDeath]};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const F=OWN[e?.kind];return F?F[0](e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,F=OWN[e?.kind];if(!F)return baseStep.apply(this,arguments);
  if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

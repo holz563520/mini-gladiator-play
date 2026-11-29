@@ -136,7 +136,11 @@ K.hurt=hurt;
 K.wound=function(b,part,kind,wd){return hurt(b,part,wd*b.P.res*K.OPT.haerte/({cut:.85,blunt:.7,stab:1,bite:.9,claw:.95}[kind]??1),kind,null);};
 K.heal=function(b){if(b.g.dead)return;for(const p of PARTS){b.tissue[p]=b.max[p];b.bleed[p]=0;}b.blood=100;b.morale=100;b.energy=100;b.wounds.length=0;b.fig.mouthBlood=0;b.fl=null;};
 function die(b,a,cause){if(b.g.dead)return;releaseVictim(b);b.g.dead=true;b.down=true;b.death=true;b.g.cause=cause||'Bled out';b.g.killer=a?a.g.name:'';if(a)a.kills=(a.kills||0)+1;state(b,'dead',99);
- B.go(b.fig,null);b.fig.rate=1.2;B.pose(b.fig,'lie');B.sound?.('death',b);log(a?a.g.name+' kills '+b.g.name+'. ('+b.g.cause+')':b.g.name+' bleeds out in the sand.');}
+ B.go(b.fig,null);b.fig.rate=1.2;B.pose(b.fig,'lie');B.sound?.('death',b);log(a?a.g.name+' kills '+b.g.name+'. ('+b.g.cause+')':b.g.name+' bleeds out in the sand.');deathShot(b,a,b.g.cause);}
+// B6d: Sterbe-Nahaufnahme (dist/baer-shots.js, kind 'death'). Erst nach dem Trefferweg, der getötet hat (Mikroaufgabe): so sieht der Editor, ob schon eine
+// tödliche Nahaufnahme dieses Bären läuft (dann entfällt die Sterbe-Nahaufnahme, keine doppelte). Schalter K.OPT.nah, Adresse ?baerNah=0, nur diese: ?baerTod=0.
+function deathShot(b,a,cause){if(!K.OPT.nah||!K.shot||window.TIER_SHOTS?.deathOff)return;const bt=S.battle;queueMicrotask(()=>{if(S.battle!==bt||!bt)return;try{K.shot('death',b,a||null,null,{cause});}catch{}});}
+K.deathShot=deathShot;
 
 // ---------------------------------------------------------------- Treffer am Bären (Mensch, Hund, Löwe) über M.rexReceive
 const HPART={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};

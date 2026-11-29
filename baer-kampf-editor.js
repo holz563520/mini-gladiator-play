@@ -78,7 +78,10 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  const fangShot=(b,V,limb,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!b?.bear||!V?.g)return false;const how=o.how,key=(b.id??b.g.name)+'|fang|'+(V.id??V.g.name)+'|'+how+(how==='clinch'?'|'+limb:'');if(seenB!==run.b){seenB=run.b;seen.clear();}
   const heavy=how==='maul'?(o.dmg||0)>=NAH_MIN_LOEWE:how==='clinch'?(o.dmg||0)>=NAH_MIN_RING:true;if(!fangForce&&!o.kill&&(TS.active||!heavy||seen.has(key)))return false;if(TS.active&&!o.kill)return false;fangForce=false;seen.add(key);
   TS.play({kind:'fang',victim:b,attacker:V,part:limb,...o});nahInfo='Tier gegen Bär: '+FANG_DE[how]+', '+(BTEIL_DE[limb]||limb)+(o.dmg?', '+nf(o.dmg,1)+' Gewebepunkte':'')+(o.kill?', tödlich':'');return true;};
- K.shot=(kind,b,V,limb,o={})=>{if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
+ // B6d: Tod des Bären. Läuft oder wartet schon eine tödliche Nahaufnahme dieses Bären (Mensch oder Tier), zeigt sie das Sterben schon: keine zweite.
+ const deathShot=(b,V,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!b?.bear)return false;if([TS.cur,...TS.q].some(e=>e?.kill&&e.bear===b))return false;
+  TS.play({kind:'death',bear:b,attacker:V,cause:o.cause});nahInfo='Tod des Bären: '+(o.cause||'')+(V?' (durch '+V.g.name+')':'');return true;};
+ K.shot=(kind,b,V,limb,o={})=>{if(kind==='death')return deathShot(b,V,o);if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
   // B6a: Mensch verletzt Bär (b = der Bär, V = der Gladiator): nur schwere Treffer (ab NAH_MIN_WUNDE Gewebepunkten), je Waffenart und Stelle einmal je Bär, tödlich immer
   if(kind==='hurt'){const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
@@ -96,6 +99,10 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
   TS.play({kind,limb,victim:V,beast:TS.bear(b),...o});nahInfo=kind==='crush'?'Kopfbiss':kind==='flay'?'Gesicht abziehen ('+(limb==='claw'?'Krallen':'Zähne')+')':'Abriss: '+(LIMB_DE[limb]||limb)+(o.toss?', Glied schleudern':'');return true;};
  // B6c: Knopf Vorstellung. Im Kampf: der Kampf beginnt neu und jeder Bär stellt sich vor; sonst nur die Nahaufnahme des ersten Bären
  $('nahIntro').onclick=()=>{if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;build();intro(S.battle,true);nahInfo='Vorstellung zu Kampfbeginn';}else{build();const a=ersterBaer();if(a)TS.play({kind:'intro',bear:a,preview:true});nahInfo='Vorstellung (nur Nahaufnahme)';}};
+ // B6d: Knopf Tod. Im Kampf: der erste Bär verblutet im nächsten Schritt (echter Tod in der Arena, Töter ist sein letzter Angreifer); sonst nur die Nahaufnahme mit dem gewählten Töter
+ $('nahTodBaer').onclick=()=>{if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;build();const a=ersterBaer(),V=S.battle.actors.find(x=>x.team!==a.team);if(a){if(V)a.lastAttacker=V.id;a.blood=1;S.battle.paused=false;}nahInfo='Im Kampf: der Bär verblutet …';return;}
+  build();const a=ersterBaer();if(!a)return;const w=val('todWer'),att=w==='none'?null:w==='dog'?{dog:true,g:{name:'Brutus'}}:w==='lion'?{lion:true,g:{name:'Rex'}}:w==='bear'?{bear:a.bear,g:{name:'The rival'}}:{g:{name:S.battle.actors.find(x=>!x.bear&&!x.dog)?.g.name||'Marcus'}};
+  TS.play({kind:'death',bear:a,attacker:att,cause:w==='none'?'Bled out':'Chest caved in',preview:true});nahInfo='Tod des Bären (nur Nahaufnahme)';};
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>TS.skip();
  $('nahSchleudern').checked=!!K.OPT.schleudern;$('nahSchleudern').addEventListener('change',()=>{K.OPT.schleudern=$('nahSchleudern').checked?1:0;});$('nahGenick').checked=!!K.OPT.genick;$('nahGenick').addEventListener('change',()=>{K.OPT.genick=$('nahGenick').checked?1:0;});// B5c3
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
