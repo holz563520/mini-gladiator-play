@@ -87,7 +87,7 @@ function pruefen(plan,W){
  // ── Sackgassen: Blattschnitt über Ring, Nebenweg, Dienstweg und Häuschen; Ziele (Zugang, Tor, Häuschen, Eingang, Dienstzugang, Lieferzugang) bleiben stehen ──
  var ziel=new Uint8Array(N);
  function zielSetz(p){var t=ix(p);if(t>=0)ziel[t]=1}
- zielSetz(plan.eingang);(plan.dienst||[]).forEach(zielSetz);
+ zielSetz(plan.eingang);(plan.dienst||[]).forEach(zielSetz);(plan.eingaenge||[]).forEach(zielSetz);   // N12d2b: weitere Parkeingänge sind Ziele
  G.forEach(function(g){(g.zugang||[]).forEach(zielSetz);if(g.tor){zielSetz(g.tor.ein);zielSetz(g.tor.aus)}if(g.liefer)zielSetz(g.liefer)});
  function netz(c){return c===HR||c===NW||c===DW}
  var dg=new Uint8Array(N),lebt=new Uint8Array(N),bq=[];

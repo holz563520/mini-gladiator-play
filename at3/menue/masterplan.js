@@ -2,21 +2,22 @@
 // masterplan.js, parkgrundriss.js, gebaeuderegeln.js, pfadsinn.js und den Datentafeln). Probegelände wählen; der Masterplan wird im Weltkern gerechnet
 // (Anfrage „masterplan“, einmal je Gelände, Hintergrundkern). Gezeigt: Park-Rahmen der höchsten Stufe, die passt, die Bereiche aller Stufen ineinander,
 // die freigehaltenen Korridore, Ringmitte und Querspange, das Baupaket der gewählten Stufe und ihre Erfolgsprüfung als Liste (Geldreserve und Besucher
-// zum Ausprobieren). Stufen, Gebäude je Stufe und Schwellen stehen als Tabelle aus daten/masterplan.json darunter, mit Datenprüfer.
+// zum Ausprobieren). Seit N12d2b1 dazu der Ausbau (masterausbau.js): Querspange, Great Amphitheatre mit Abkürzungen, zweiter Eingang, Viertel. Stufen, Gebäude je Stufe und Schwellen stehen als Tabelle aus daten/masterplan.json darunter, mit Datenprüfer.
 // Bedienung deutsch (Regel 10), Spieltexte englisch aus der Datentafel. Kerne: Rechnung im Weltkern, hier nur Zeichnen bei Änderung.
 (function(){
 'use strict';
 var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 var GEL={weit:'Weit (160 × 128, bis 3000 Besucher)',flach:'Flach',huegel:'Hügel mit Fels',eng:'Eng am Fluss',bebaut:'Bebaut, geschützte Fläche',winzig:'Winzig',schachtel:'Schachtel'};
+var TEIL={spange:'Querspange der Acht',mitte:'Great Amphitheatre in der Mitte',abkuerzung:'Abkürzungen',eingang2:'zweiter Eingang'};
 var GR_DE={loop:'voller Ring',postponed:'Ring, Buden verschoben',mitte_frei:'voller Ring, Mitte frei',too_small:'passt nicht mehr auf das Gelände',no_space:'kein Platz im Bereich'};
 var PP={kreislauf:'Besucherkreislauf je Attraktion',essen:'Essen',trinken:'Trinken',latrine:'Latrinen',schleife:'Schleifen unter Obergrenze',ausgang:'Ausgang erreichbar',reserve:'Geldreserve'};
 var FB={0:'#cdb98a',1:'#9a8a6a',2:'#c9862a',3:'#5a4a3a',4:'#4a6a8a',5:'#8a7aa0'};
 var KF={1:'#8a6a3a',2:'#b49a6a',3:'#c9862a',4:'#5a6a4a'},GF={attraktion:'#6a2a1a',bude:'#a0502a',tuer:'#3a3a3a'};
 var SF=['#2a6a2a','#2a4a8a','#8a5a1a','#7a1a5a'];
 window.AT3_MASTERPLAN={aufbauen:function(el){
- return Promise.all(['gebaeuderegeln.js','pfadsinn.js','parkgrundriss.js','masterplan.js','daten/parkgrundriss.json','daten/gebaeuderegeln.json','daten/gebaeude.json','daten/wegklassen.json','daten/masterplan.json']
+ return Promise.all(['gebaeuderegeln.js','pfadsinn.js','parkgrundriss.js','masterplan.js','masterausbau.js','daten/parkgrundriss.json','daten/gebaeuderegeln.json','daten/gebaeude.json','daten/wegklassen.json','daten/masterplan.json']
   .map(function(f){return AT3ED.lade('welt',f)})).then(function(x){
-  var PG=window.AT3PARK,MP=window.AT3MASTER,C={P:x[4],R:x[5],KAT:x[6].gebaeude,W:x[7],M:x[8]},M=C.M,D=MP.datenPruefen(M,C.KAT,C.P),wk=null,nr=0,warte={};
+  var PG=window.AT3PARK,MP=window.AT3MASTER,C={P:x[5],R:x[6],KAT:x[7].gebaeude,W:x[8],M:x[9]},AU=window.AT3AUSBAU,M=C.M,D=MP.datenPruefen(M,C.KAT,C.P),wk=null,nr=0,warte={};
   var h='<h3>Masterplan in Ausbaustufen</h3><p class="leise">Der Park wächst nach einem Plan aus dem Gelände, nicht Gebäude für Gebäude ins Blaue. '+
    'Die Standortsuche (N12d) sucht zuerst Platz für die höchste Stufe, die passt; ihr Rahmen ist der Park. Jede kleinere Stufe bekommt darin einen eigenen Bereich an derselben Eingangsseite, '+
    'was spätere Stufen brauchen, bleibt als Korridor frei (dazu Ringmitte für das Great Amphitheatre und Querspange der Acht). Die nächste Stufe wird erst vorgeschlagen, wenn die Erfolgsprüfung grün ist. '+
@@ -43,13 +44,16 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    catch(e){fertig(MP.rechnen(auf,C),'Hauptkern',false)}}
   function zeigen(){var c=cv.getContext('2d'),i,x,y;cv.width=G.w*S;cv.height=G.h*S;
    for(i=0;i<G.w*G.h;i++){x=i%G.w;y=(i/G.w)|0;c.fillStyle=FB[G.g[i]]||'#000';c.fillRect(x*S,y*S,S,S);if(G.erd[i]&&!G.g[i]){c.fillStyle='rgba(60,40,20,'+Math.min(.5,G.erd[i]*.12)+')';c.fillRect(x*S,y*S,S,S)}}
-   var st=E.stufen[si]||null,v=st&&st.vorschlag;
+   var st=E.stufen[si]||null,au=st&&st.ausbau,v=st&&st.vorschlag&&au?AU.mitAusbau(st.vorschlag,au):st&&st.vorschlag;
    if(st){c.save();st.korridore.forEach(function(k){c.fillStyle='rgba(40,30,20,.18)';c.fillRect(k.x*S,k.y*S,k.w*S,k.h*S)});c.restore();
     st.frei.forEach(function(f){c.setLineDash([4,3]);c.strokeStyle='#3a2a1a';c.lineWidth=1;c.strokeRect(f.x*S+.5,f.y*S+.5,f.w*S-1,f.h*S-1);c.setLineDash([])})}
    if(v){v.wege.forEach(function(f){c.fillStyle=KF[f[2]];c.fillRect(f[0]*S,f[1]*S,S,S)});
     v.anschluss.forEach(function(f){c.fillStyle='#d8c8a0';c.fillRect(f[0]*S+1,f[1]*S+1,S-2,S-2)});
     v.gebaeude.forEach(function(g){c.fillStyle=GF[g.art]||'#000';c.fillRect(g.x*S+1,g.y*S+1,g.w*S-2,g.h*S-2);
      if(g.haus)[g.haus.ein,g.haus.aus].forEach(function(p,j){c.fillStyle=j?'#b02a1a':'#2a8a2a';c.fillRect(p[0]*S,p[1]*S,S,S)})})}
+   if(au)(au.viertel||[]).forEach(function(q,j){c.strokeStyle=['#b02a1a','#2a6a2a','#7a1a5a'][j%3];c.lineWidth=2;c.setLineDash([2,2]);c.strokeRect(q.x*S-2,q.y*S-2,q.w*S+4,q.h*S+4);c.setLineDash([]);
+    c.fillStyle='#1a1008';c.font='bold 11px sans-serif';c.fillText(q.name,q.x*S,q.y*S-4)});
+   if(au&&au.eingang2){c.fillStyle='#fff';c.beginPath();c.arc(au.eingang2[0]*S+S/2,au.eingang2[1]*S+S/2,S*.7,0,7);c.fill()}
    E.stufen.forEach(function(s,j){if(!s.bereich)return;var b=s.bereich;c.strokeStyle=SF[j%SF.length];c.lineWidth=j===si?3:1.5;c.strokeRect(b.x*S+1,b.y*S+1,b.w*S-2,b.h*S-2)});
    if(E.eingang){c.fillStyle='#fff';c.beginPath();c.arc(E.eingang[0]*S+S/2,E.eingang[1]*S+S/2,S*.7,0,7);c.fill()}
    stEl.innerHTML=E.stufen.map(function(s,j){return'<button class="knopf'+(j===si?' an':'')+'" data-s="'+j+'"'+(s.bereich?'':' disabled')+'>'+s.nr+' '+esc(s.name)+'<small>'+esc(GR_DE[s.grund]||s.grund)+'</small></button>'}).join(' ');
@@ -60,9 +64,14 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    if(st&&st.bereich)t+='<p>Stufe '+st.nr+' „'+esc(st.name)+'“: Bereich '+st.bereich.w+' × '+st.bereich.h+' ab ('+st.bereich.x+', '+st.bereich.y+'), '+st.korridore.length+' Korridore frei für spätere Stufen'+
     (st.frei.length?', dazu '+st.frei.map(function(f){return f.art==='mitte'?'Ringmitte '+f.w+' × '+f.h+' für '+esc(f.ids.join(', ')):'Querspange '+f.w+' × '+f.h}).join(', '):'')+
     (v?' · Paket '+v.gebaeude.length+' Gebäude, '+v.kosten.gold+' G Wege':' · kein Paket')+(v&&v.verschoben&&v.verschoben.length?' · verschoben: '+esc(v.verschoben.join(', ')):'')+'</p>';
+   if(au)t+='<p>Ausbau (N12d2b1): '+(au.teile.length?esc(au.teile.map(function(x){return TEIL[x]||x}).join(', ')):'nichts')+
+    (au.blick?' · Amphitheatre '+(au.blick==='ring'?'mit Rundgang zum Ring':'zur Abkürzung'):'')+' · '+au.kosten+' G · Path sense '+(au.pfad.ok?'🟢':'🔴 '+esc(au.pfad.fehler.join(', ')))+
+    (au.pfad.hinweise.length?' · Hinweise: '+esc(au.pfad.hinweise.join(', ')):'')+'</p>'+
+    (au.hinweise.length?'<p class="witz">'+au.hinweise.map(function(h){return'„'+esc(M.en[h]||h)+'“'}).join(' ')+'</p>':'')+
+    (au.viertel.length?'<p class="leise">Viertel: '+au.viertel.map(function(q){return esc(q.name)+' ('+esc(q.gebaeude.join(', '))+')'}).join(' · ')+'</p>':'');
    out.innerHTML=t;pruef()}
   function pruef(){var st=E&&E.stufen[si];if(!st||!st.vorschlag){pr.innerHTML='';return}var md=JSON.parse(JSON.stringify(M.stufen[si]));if(bes.value!=='')md.besucher=+bes.value;
-   var zu=MP.zustandAusPaket(st.vorschlag,md,C,gold.value===''?null:+gold.value),r=MP.naechste(E,si,zu,M);
+   var zu=MP.zustandAusPaket(st.ausbau?AU.mitAusbau(st.vorschlag,st.ausbau):st.vorschlag,md,C,gold.value===''?null:+gold.value),r=MP.naechste(E,si,zu,M);
    pr.innerHTML='<h4>Erfolgsprüfung Stufe '+st.nr+' ('+zu.besucher+' Besucher)</h4><table class="tabelle"><tr><th>Punkt</th><th>ist</th><th>soll</th><th></th></tr>'+r.liste.map(function(p){
      return'<tr><td>'+esc(PP[p.id]||p.id)+'</td><td>'+esc(Array.isArray(p.ist)?p.ist.join(', '):p.ist==null?'?':p.ist)+'</td><td>'+esc(p.soll)+'</td><td>'+(p.ok===true?'🟢':p.ok===null?'⚪':'🔴')+'</td></tr>'}).join('')+'</table>'+
     '<p class="'+(r.gruen?'leise':'witz')+'">„'+esc(r.text)+'“'+(r.naechste!=null?' → nächster Vorschlag: Stufe '+(r.naechste+1)+' '+esc(M.stufen[r.naechste].name):'')+'</p>'}

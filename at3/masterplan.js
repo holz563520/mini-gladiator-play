@@ -10,14 +10,14 @@
 // (Anfrage „masterplan“, einmal je Gelände, Ergebnis nach Geländeabdruck zwischengespeichert, nie je Bild). Kosten wachsen nur mit der Parkfläche.
 // Bis zu 3000 Besucher (Thomas, 29.11.2026): Schleifen je Stufe länger (daten: schlange), Probegelände „weit“ 160 × 128 für die großen Stufen.
 // Wiederverwendet: suchen(), bauen(), Feldcodes und Probegelände aus parkgrundriss.js, Regeln aus gebaeuderegeln.js. Notausschalter ?n12d2=0 (Weltkern
-// antwortet „aus“). Noch nicht: Acht, Great Amphitheatre in der Mitte und zweiter Eingang als echte Wege (N12d2b), Anschluss an Plantisch und Spiel (N12d2c).
+// antwortet „aus“). Acht, Great Amphitheatre in der Mitte und zweiter Eingang als echte Wege: masterausbau.js (N12d2b1, Stufe.ausbau). Noch nicht: Anschluss an Plantisch und Spiel (N12d2c).
 (function(root){
 'use strict';
 var DIRS=[[0,1],[1,0],[0,-1],[-1,0]];   // Eingangsseite nach außen je Drehung des Pakets (wie parkgrundriss.js drehen())
 
-function libs(){var PG=root.AT3PARK,GR=root.AT3REGELN;
- if((!PG||!GR)&&typeof require==='function'){PG=PG||require('./parkgrundriss.js');GR=GR||require('./gebaeuderegeln.js')}
- return{PG:PG,GR:GR}}
+function libs(){var PG=root.AT3PARK,GR=root.AT3REGELN,AU=root.AT3AUSBAU;
+ if((!PG||!GR||!AU)&&typeof require==='function'){PG=PG||require('./parkgrundriss.js');GR=GR||require('./gebaeuderegeln.js');try{AU=AU||require('./masterausbau.js')}catch(e){}}
+ return{PG:PG,GR:GR,AU:AU}}
 
 // ── Bedarf einer Stufe: alle Gebäude bis einschließlich dieser Stufe (ohne die für die Mitte) ──
 function bedarf(M,s){var L=[];for(var i=0;i<=s&&i<M.stufen.length;i++)L=L.concat(M.stufen[i].neu||[]);return L}
@@ -93,6 +93,8 @@ function rechnen(gel,C){C=C||{};var L=libs();C.PG=C.PG||L.PG;C.GR=C.GR||L.GR;var
     o.frei.push(d[1]?{art:'spange',x:R.x+(R.w>>1)-(b>>1),y:R.y+b,w:b,h:Math.max(0,R.h-2*b)}:{art:'spange',x:R.x+b,y:R.y+(R.h>>1)-(b>>1),w:Math.max(0,R.w-2*b),h:b})}
    if(vs&&vs.ring&&mitte(M,s).length&&s===top)o.frei.push({art:'mitte',x:vs.ring.x+b,y:vs.ring.y+b,w:Math.max(0,vs.ring.w-2*b),h:Math.max(0,vs.ring.h-2*b),ids:mitte(M,s)})}
   erg.stufen.push(o)}
+ // N12d2b1: Querspange, Great Amphitheatre mit Abkürzungen und zweiter Eingang als echte Wege (masterausbau.js; ohne die Datei oder mit C.ohneAusbau wie N12d2a)
+ if(L.AU&&!C.ohneAusbau)L.AU.ausbauen(erg,gel,C);
  erg.ms=Date.now()-t0;return erg}
 
 // ── Erfolgsprüfung ──

@@ -1,7 +1,7 @@
 {
  "format": "at3-masterplan",
- "version": 2,
- "hinweis": "N12d2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“): Stufen, Gebäude je Stufe und Schwellen der Erfolgsprüfung für masterplan.js. Alle Zahlen und Namen sind Vorschläge (Regel 11). Gebäude je Stufe: nur die neuen; jede Stufe enthält alle Gebäude der Stufen davor. „mitte“: Gebäude, für die der Masterplan die Ringmitte freihält (Great Amphitheatre, gebaut mit N12d2b). Bänke und Abfallgruben (Kleinzeug) kommen mit N12c2b. Version 2 (Thomas, 29.11.2026): bis zu 3000 Besucher wie in RollerCoaster Tycoon; „schlange“ = Felder Warteschleife je Attraktion in dieser Stufe (gerade, Zickzack mit N12e).",
+ "version": 3,
+ "hinweis": "N12d2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“): Stufen, Gebäude je Stufe und Schwellen der Erfolgsprüfung für masterplan.js. Alle Zahlen und Namen sind Vorschläge (Regel 11). Gebäude je Stufe: nur die neuen; jede Stufe enthält alle Gebäude der Stufen davor. „mitte“: Gebäude für die Ringmitte (Great Amphitheatre, als echtes Gebäude mit Schleife und Abkürzungen seit N12d2b1, masterausbau.js). „viertel“: welche Attraktionen zu welchem Viertel gehören (N12d2b1). Version 3: Viertel und Ausbau. Bänke und Abfallgruben (Kleinzeug) kommen mit N12c2b. Version 2 (Thomas, 29.11.2026): bis zu 3000 Besucher wie in RollerCoaster Tycoon; „schlange“ = Felder Warteschleife je Attraktion in dieser Stufe (gerade, Zickzack mit N12e).",
  "stufen": [
   {"nr": 1, "id": "first-loop", "name": "First Loop", "grundriss": "ring", "besucher": 200, "schlange": 3, "reserve": 200,
    "neu": ["drafting-shed", "fighting-pit", "stall-porridge", "stall-beer", "public-latrine"]},
@@ -28,6 +28,13 @@
   "personenJeFeld": "so viele Wartende fasst ein Feld Warteschleife (Obergrenze der Schleife)",
   "ausgangAnteil": "dieser Anteil der Besucherwege muss den Ausgang erreichen (1 = von überall)"
  },
+ "viertel": {
+  "kampf": {"name": "The Blood Quarter", "ids": ["fighting-pit", "arena", "hall-of-dead", "training-yard"]},
+  "tiere": {"name": "The Beast Quarter", "ids": ["beastrium", "menagerie"]},
+  "vergnuegen": {"name": "The Pleasure Quarter", "ids": ["massage", "arena-bath"]}
+ },
+ "ausbau": {"eingang2": true, "eingang2Lagen": 24, "anschlussMax": 30000},
+ "ausbauText": {"eingang2": "zweiter Parkeingang auf der Rückseite (Grand Circuit)", "eingang2Lagen": "so viele Lagen für den zweiten Eingang werden höchstens geprüft", "anschlussMax": "so viele Felder sucht der Anschluss des zweiten Eingangs an die Straße höchstens ab"},
  "pruefpunkte": ["kreislauf", "essen", "trinken", "latrine", "schleife", "ausgang", "reserve"],
  "en": {
   "kreislauf": "Every attraction has its full loop: entry booth, queue, gate, path to the exit booth.",
@@ -44,6 +51,14 @@
   "kleiner": "The full plan does not fit. The masterplan stops at an earlier stage.",
   "corridor": "Kept free for the next stage.",
   "mitte": "Kept free for the Great Amphitheatre.",
-  "spange": "Kept free for the cross path of the figure eight."
+  "spange": "Kept free for the cross path of the figure eight.",
+  "spange_bau": "The figure eight: a cross path straight through the middle, for people who cannot decide which way to die.",
+  "mitte_bau": "The Great Amphitheatre, right in the middle. Every path leads to it, eventually.",
+  "abkuerzung": "Shortcut. Saves thirty steps and one life expectancy.",
+  "eingang2": "Second entrance at the back, for crowds and for creditors.",
+  "spange_no_fit": "The cross path does not fit. The figure eight stays a zero.",
+  "mitte_no_fit": "The Great Amphitheatre does not fit in the middle yet. The middle stays empty and expectant.",
+  "second_gate_no_fit": "No room for a second entrance at the back.",
+  "second_gate_no_road": "The second entrance leads nowhere. Yet."
  }
 }
