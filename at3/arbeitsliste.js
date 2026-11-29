@@ -22,7 +22,9 @@ var WARE_BILD={log:'ware-stamm',boards:'ware-bretter',meat:'ware-fleisch'};
 var GEB_BILD={medicus:'medicus',lager:'lager-platz',arena:'arena-sand',market:'markt-stand',
  // Arena-Gelände, Ganzbilder vom 27.11.2026 (tools/at3-arena-gebaeude.py)
  beastrium:'beastrium',menagerie:'menagerie','fighting-pit':'fighting-pit','hall-of-dead':'hall-of-fallen','slave-market':'slave-market',
- stands:'stands-wood','training-yard':'training-yard',unterkunft:'barracks',waffenkammer:'armoury',queue:'queue-path'};
+ stands:'stands-wood','training-yard':'training-yard',unterkunft:'barracks',waffenkammer:'armoury',queue:'queue-path',
+ // N10e1 (29.11.2026): Lupanar, je Stufe ein Ganzbild (tools/at3-lupanar.py), Grundbild = Stufe 1
+ lupanar:'lupanar-common'};
 var TEIL_DE={wand:'Wand',tuer:'Tür',giebel:'Giebelstück','giebel-auf':'Giebelspitze (steigend)','giebel-ab':'Giebelspitze (fallend)','dach-flach':'flache Dachplatte',
  'dach-auf-j':'Dachplatte, steigt nach Süden','dach-ab-j':'Dachplatte, fällt nach Süden','dach-auf-i':'Dachplatte, steigt nach Osten','dach-ab-i':'Dachplatte, fällt nach Osten',
  boden:'Innenboden',rang:'Sitzstufen (Ränge)',schild:'Schild vor der Tür'};

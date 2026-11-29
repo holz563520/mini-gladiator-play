@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10199,
+ "typMax": 10742,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30531,6 +30531,33 @@
    "name": "Stone Bridge Pier",
    "status": "uebernommen",
    "datei": "obj/bruecke-stein-pfeiler.json"
+  },
+  {
+   "id": "lupanar-common",
+   "version": 3,
+   "typ": 10740,
+   "kat": "anlage",
+   "name": "Velvet Lupanar: Common Rooms",
+   "status": "uebernommen",
+   "datei": "obj/lupanar-common.json"
+  },
+  {
+   "id": "lupanar-private",
+   "version": 3,
+   "typ": 10741,
+   "kat": "anlage",
+   "name": "Velvet Lupanar: Private Rooms",
+   "status": "uebernommen",
+   "datei": "obj/lupanar-private.json"
+  },
+  {
+   "id": "lupanar-suite",
+   "version": 3,
+   "typ": 10742,
+   "kat": "anlage",
+   "name": "Velvet Lupanar: Senators' Suite",
+   "status": "uebernommen",
+   "datei": "obj/lupanar-suite.json"
   }
  ]
 }
