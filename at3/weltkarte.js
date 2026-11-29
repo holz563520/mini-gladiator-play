@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='71d8ccbf', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='2558b499', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -126,6 +126,7 @@ function starten(o){
   else if(d.art==='ortNeu'){if(d.baustelle)M.baustelle=(M.baustelle|0)+1;   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
    if(d.fpNeu&&window.AT3FP&&window.AT3FP.zustand().an)window.AT3FP.bauNeu();var S=new Set(d.stuecke||[]);   // N7b3: Stadtplan im First-Person-Ausschnitt angekommenS.forEach(function(k){stV.set(k,++BV)});   // N7a2a: Ortsfläche eingeebnet (oder Park gewinnt): Bilder dieser Stücke neu holen
    bilder.forEach(function(b,key){if(b.lod<STUFEN&&S.has(stk(b.x0,b.y0)))altB.add(key)});if(d.karteiB!=null){M.kartei=d.kartei;M.karteiB=d.karteiB;M.ortEMs=d.eMs}if(d.posten!=null){M.posten=d.posten;M.postenListen=d.postenListen;M.postenMs=d.postenMs}if(d.hausB!=null){M.haeuser=d.haeuser;M.hausB=d.hausB;M.hausMs=d.hausMs;M.listeMs=d.listeMs;M.hausPausen=d.hausPausen;M.listen=d.listen;M.halbN=d.halbN;M.halbB=d.halbB;M.halbMs=d.halbMs;M.fernN=d.fernN;M.fernB=d.fernB;M.fernMs=d.fernMs}if(d.name){M.orte=(M.orte||0)+1;M.ortMs=d.ms;if(d.ms>(M.ortMaxMs||0))M.ortMaxMs=d.ms;if(d.ersatz)M.ortErsatz=(M.ortErsatz||0)+1}plan()}
+  else if(d.art==='postenLeben'){if(d.gen!==gen)return;postenLeben(d)}   // N8b: Wege der Postenarbeiter im Fenster
   else if(d.art==='start'){if(d.platz&&!hatKam){cam.x=umX(d.platz.x+.5);cam.y=halteY(d.platz.y+.5);hatKam=true;M.startOrt=d.platz.ort;blick();plan()}}
   else if(d.art==='scharf')schNeu(d);   // N7h1
   else if(d.art==='gscharf'){if(d.nv!==NV)return;if(gsWeg===d.key)gsWeg='';if(!glob||d.key!==gsKey)return;var c=document.createElement('canvas');c.width=d.w;c.height=d.h;   // N7h3
@@ -207,6 +208,7 @@ var t0=performance.now();
   karFaehrt=false;if(KAR.size&&lod<STUFEN){var tk=performance.now();karrenMalen(CX,CY,Z,W,H);M.karrenMs=performance.now()-tk;if(karFaehrt)weiter=true}
   if(FEST.length&&lod<STUFEN){var tf=performance.now();festMalen(CX,CY,Z,W,H);M.festMs=performance.now()-tf;if(M.festMs>M.maxFestMs)M.maxFestMs=M.festMs}      // G9c1: Marktstand (vor den Personen, die davor stehen)
   perGeht=false;if(PER.size&&lod<STUFEN){var tp=performance.now();personenMalen(CX,CY,Z,W,H);M.personenMs=performance.now()-tp;if(perGeht)weiter=true}      // G7: Arbeiter
+  plGeht=false;if(PLEB.length&&lod<STUFEN){postenMalen(CX,CY,Z,W,H);if(plGeht&&!plT)plT=setTimeout(function(){plT=0;plan()},PL_MS)}      // N8b: Arbeiter der Außenposten (eigener Zeitgeber, „fertig“ bleibt unberührt)
   if(BN[4].size&&!(cam.nah===2&&lod===0)){BN[4].clear();M.besNah4=0}      // Z4b: 4×-Zuschauerblätter nur auf 4× im Speicher
   besGeht=false;if(BESU.size&&lod<STUFEN){var tb=performance.now();besucherMalen(CX,CY,Z,W,H);M.besucherMs=performance.now()-tb;if(M.besucherMs>(M.maxBesucherMs||0))M.maxBesucherMs=M.besucherMs;if(besGeht)weiter=true}      // AR2b: Zuschauer
   tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht)weiter=true}      // G8: Rehe
@@ -518,6 +520,33 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   M.besucherSichtbar=n;M.besucherHinten=hinten;besGeht=geht;besFehltL=fl;M.besFehlt=fl.length;besNahFehltL=nfl;besNahStufe=nS;M.besNahFehlt=nfl.length;
   if((fl.length||nfl.length)&&ruht&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}}
  function BESU_Q(e){e.sx=-1e9}
+ // ── N8b Arbeiter der Außenposten (29.11.2026): Wege je Posten kommen vom Bildkern (postenleben.js wege, nur bei Änderung der gehaltenen Posten), die Lage
+ // rechnet die Karte aus der Spielzeit (postenleben.js lage; Uhr aus spieltag, zwischen zwei Meldungen fortgeschrieben, steht in der Pause). Blatt je Besuchertyp
+ // mit Axt-Schlag und Lasten (Kampfkern, figurbild.js karte btypen), fehlt eins, meldet die Karte es (o.beiPostenFehlt), bis dahin Ersatzbild. Auf 2× und 4×
+ // das Kartenblatt groß (Ersatz statt Lücke). Gezeichnet wird nur, wer im Bild ist; Posten außerhalb fallen mit einem Rechteck heraus. Notausschalter ?n8b=0. ──
+ var PLEB=[], PLFIG=new Map(), PLK={n:13,gehen:0,stehen:8,arbeiten:9,w:14,h:24,ax:7,ay:22}, PLLAST=null, plGeht=false, plFehltL=[], plMeldT=0, PLZ={t:0,at:0,v:0,fest:null}, plT=0, PL_MS=40, N8B_AUS=/[?&]n8b=0/.test(location.search);
+ function postenLeben(d){if(tot||N8B_AUS)return;PLEB=d.liste||[];var n=0;PLEB.forEach(function(r){n+=r.leute.length});M.postenLeute=n;M.postenOrte=PLEB.length;M.postenWegeMs=d.ms;M.postenWege=d.n;
+  if(!window.AT3POSTENLEBEN&&o.beiPostenLeben)o.beiPostenLeben();if(cam.lod<STUFEN&&!glob)plan()}
+ function plUhr(t){var j=performance.now();if(t!==PLZ.t){if(PLZ.at){var dt=j-PLZ.at,v=(t-PLZ.t)/dt;if(dt>5&&dt<2000)PLZ.v=v>0&&v<1?(PLZ.v?PLZ.v*.6+v*.4:v):0}PLZ.t=t;PLZ.at=j}else if(j-PLZ.at>400)PLZ.v=0}
+ function plTick(){return PLZ.fest!=null?PLZ.fest:PLZ.t+PLZ.v*Math.min(performance.now()-PLZ.at,400)}
+ function postenBlaetter(r){if(!r)return;var rgb=f1Rgb(),t=performance.now();if(r.posen)r.posen.forEach(function(p){PLK[p.id]=p.ab});if(r.n)PLK.n=r.n;if(r.fw){PLK.w=r.fw;PLK.h=r.fh;PLK.ax=r.ax;PLK.ay=r.ay}
+  (r.blaetter||[]).forEach(function(b){var c=f1Canvas(b.w,b.h,b.p64,rgb);PLFIG.set(b.pid,{c:c,p:punktBild(c),dy:b.dy})});
+  if(r.lasten){var c=f1Canvas(r.lasten.w,r.lasten.h,r.lasten.p64,rgb);PLLAST={c:c,p:punktBild(c)}}M.postenFigurenMs=(M.postenFigurenMs||0)+performance.now()-t;M.postenFiguren=PLFIG.size;plan()}
+ function postenMalen(CX,CY,Z,W,H){var PL=window.AT3POSTENLEBEN;if(!PL||N8B_AUS)return;var t=performance.now(),tk=plTick(),n=0,im=0,fehlt={},fl=[],ruht=t-zoomZeit>RUHE_MS;
+  for(var a=0;a<PLEB.length;a++){var r=PLEB[a],mx=r.x0+r.W/2,my=r.y0+r.W/2;mx+=Math.round((cam.x-mx)/WX)*WX;
+   var bsx=((mx-my)*32-CX)/Z+W/2,bsy=((mx+my)*16-cam.z*8-CY)/Z+H/2,rr=(r.W*32+64)/Z;if(bsx<-rr||bsx>W+rr||bsy<-rr-400/Z||bsy>H+rr+400/Z){for(var q=0;q<r.leute.length;q++)r.leute[q].sx=-1e9;continue}
+   im++;
+   for(var i=0;i<r.leute.length;i++){var e=r.leute[i],L=PL.lage(r,e,tk);e.sx=-1e9;if(!L)continue;var x=L.x,y=L.y;x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;
+    var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sx<-32||sy<-32||sx>W+32||sy>H+50)continue;n++;e.sx=sx;e.sy=sy;e.L=L;
+    var F=PLFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}
+    var vd=verdeckt(x,y,PLK.ay),re=L.re,ph=(i*3+r.k)&7,ox=Math.round(sx-PLK.ax/Z),oy=Math.round(sy-PLK.ay/Z),dw=Math.max(1,Math.round(PLK.w/Z)),dh=Math.max(1,Math.round(PLK.h/Z));
+    if(F){var fr=L.geht?PLK.gehen+((Math.floor(t/110)+ph)%8):L.arbeit?PLK.arbeiten+((Math.floor(t/170)+ph)%4):PLK.stehen;
+     g.drawImage(vd?F.p:F.c,fr*PLK.w,re*PLK.h,PLK.w,PLK.h,ox,oy,dw,dh);
+     var wa=L.last-1;if(wa>=0&&PLLAST){var kd=F.dy?F.dy[re*PLK.n+fr]|0:0;g.drawImage(vd?PLLAST.p:PLLAST.c,wa*PLK.w,re*PLK.h,PLK.w,PLK.h,ox,Math.round(oy+kd/Z),dw,dh)}continue}
+    var B=PBILD&&PBILD[re?1:0];if(B)g.drawImage(vd?B.p:B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));
+    else{g.fillStyle=ERSATZ;g.fillRect(Math.round(sx-3/Z),Math.round(sy-20/Z),Math.max(2,Math.round(6/Z)),Math.max(3,Math.round(20/Z)))}}}
+  M.postenSichtbar=n;M.postenImBild=im;var d=performance.now()-t;M.postenMalMs=d;if(d>(M.maxPostenMalMs||0))M.maxPostenMalMs=d;plGeht=im>0&&PLZ.v>0;plFehltL=fl;
+  if(fl.length&&ruht&&o.beiPostenFehlt&&t-plMeldT>250){plMeldT=t;setTimeout(o.beiPostenFehlt,0)}}
  function besucherBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=20*f*f*20;
   BESU.forEach(function(e,id){if(e.sx==null||e.sx<-1e8)return;var dx=e.sx-px,dy=e.sy-(e.sitzt?6:10)*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}}});return best}
  // ── G9c1 feste Einzelobjekte (heute nur der Marktstand am Startplatz): Liste vom Spiel, Bild aus der Kartei einmal vorgezeichnet (Ersatzbild grauer Block),
@@ -720,7 +749,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function mkTag(t){t=t|0;spTagM=t;if(!N15A||t===mkT)return;if(zumMarkt({art:'spieltag',tag:t}))mkT=t}
  function mkAntwort(d){var f=mkF[d.id];delete mkF[d.id];if(f)f(d.fehler?null:d)}
  function markt(k,art){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:art||'frage',id:id,k:k}))delete mkF[id],ok(null)})}
- return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){if(spProbe!=null)return;spSetzen(t);mkTag(t)},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
+ return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
   markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},   // N15a
   ladung:function(L){return new Promise(function(ok){if(!N15A||tot||!L||!L.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'ladung',id:id,liste:L.slice(0,7*64)}))delete mkF[id],ok(null)})},   // N15b2a: Ladung echter Reisen
   messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,beiGel:beiGel,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},

@@ -72,7 +72,17 @@ function ortsBedarf(){var O=ofl();if(!O||!A||kx<0)return;var b=O.bedarf(A,seed,O
  if(b.vergessen.length)zumOrtskern({art:'vergiss',liste:b.vergessen});b.neu.forEach(function(k){zumOrtskern({art:'plan',gen:gen,k:k,ep:EP})});   // N7c2: Epoche der Spielzeit
  (b.neuP||[]).forEach(function(k){zumOrtskern({art:'posten',gen:gen,k:k})});   // N7a2c: Postenlisten der Orte im weiten Umkreis
  if(b.stuecke&&b.stuecke.length){echteBoeden();var S=[];b.stuecke.forEach(function(k){if(S.indexOf(k)<0)S.push(k)});eingeebnet(S);var ps=O.postenStand();
-  self.postMessage({art:'ortNeu',gen:gen,stuecke:S,posten:ps.posten,postenListen:ps.orteMitListe,postenMs:ps.maxMs})}}
+  self.postMessage({art:'ortNeu',gen:gen,stuecke:S,posten:ps.posten,postenListen:ps.orteMitListe,postenMs:ps.maxMs})}
+ lebenMelden()}
+// N8b (29.11.2026): Arbeiter der Außenposten. Je gehaltenem Posten einmal die Wege (postenleben.js wege), an die Karte nur, wenn sich die Menge ändert. ?n8b=0 aus.
+var N8B=!/[?&]n8b=0/.test(self.location.search), LEB=new Map(), LEBSIG='', LEBST={n:0,ms:0,maxMs:0};
+function lebenMelden(){if(!N8B||!OFL)return;var K=[];OFL.orte.forEach(function(o){if(o.posten&&!(o.aus&&o.aus.size))K.push(o.k)});K.sort(function(a,b){return a-b});
+ var sig=gen+':'+K.join(',');if(sig===LEBSIG)return;LEBSIG=sig;
+ if(!self.AT3POSTENLEBEN){try{importScripts('postenleben.js'+self.location.search)}catch(x){N8B=false;return}}var PL=self.AT3POSTENLEBEN;if(PL.AUS){N8B=false;return}
+ var L=[],da=new Set(K);LEB.forEach(function(v,k){if(!da.has(k))LEB.delete(k)});
+ K.forEach(function(k){if(!LEB.has(k)){var t=performance.now(),r=null;try{r=PL.wege(OFL.orte.get(k))}catch(x){r=null}var d=performance.now()-t;LEBST.n++;LEBST.ms=d;if(d>LEBST.maxMs)LEBST.maxMs=d;LEB.set(k,r)}
+  var r2=LEB.get(k);if(r2)L.push(r2)});
+ self.postMessage({art:'postenLeben',gen:gen,liste:L,ms:LEBST.maxMs,n:LEBST.n})}
 // Betroffene, schon gerechnete Stücke einebnen und dem Hauptkern die neue Kurzauskunft schicken (Orte und Posten)
 function eingeebnet(L){L.forEach(function(k){var b=st.get(k);if(!b)return;if(OFL.flachen(b,(k/8192)|0,k%8192)){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}})}
 // Plan eines Orts ist da: aufnehmen, betroffene Stücke einebnen, Kurzauskunft neu, Hauptkern markiert die Bilder als alt
@@ -383,7 +393,8 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN})}
- else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
+ else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';   // N8b
+A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}

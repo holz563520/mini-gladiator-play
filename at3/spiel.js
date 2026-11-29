@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='71d8ccbf', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='2558b499', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -179,7 +179,7 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
   if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
    ORT_HTML+=marktHtml(m);infoZeigen()},function(){});
   // N13b: Reisende des Orts vom Weltkern (weg, zu Gast, auf dem Weg hierher; reisegruende.js, Notausschalter ?n13b=0)
-  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen);infoZeigen();
+  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen)+(m.soldaten?soldHtml(m.soldaten):'');if(m.soldaten)window.AT3SPIEL.ort.soldaten=m.soldaten;infoZeigen();   // N13c: Soldaten
    // N15b2a: Ladung der Händler an den echten Reisen (Weltkern: wer kommt und geht; Marktkern: was sie tragen und an Zoll zahlen)
    var HO=m.handel;if(HO&&KARTE&&KARTE.ladung&&HO.schl&&HO.schl.length)KARTE.ladung(HO.schl).then(function(l){if(tip!==ORT_LETZT||!l||!l.ladung)return;
     window.AT3SPIEL.ort.handel={kommen:HO.nKommen,gehen:HO.nGehen,ladung:l.ladung,tag:l.tag};ORT_HTML+=zugHtml(HO,l.ladung,m.tick);infoZeigen()},function(){})},function(){})},function(){})}
@@ -194,6 +194,13 @@ function zugHtml(HO,L,tick){var TG=12000,rows=HO.kommen.concat(HO.gehen),h='<det
   h+='<tr><td>'+esc(t('zug.art.'+x.gi+(x.rueck?'r':'')))+'</td><td>'+esc(e?e.vonName+' → '+e.nachName:'?')+'</td><td>'+last+'</td><td>'+(e&&e.zoll>0.05?flurZahl(e.zoll):'–')+'</td><td>'+esc(wann)+'</td></tr>'});
  var mehr=HO.nKommen+HO.nGehen-rows.length;
  return h+'</table>'+(mehr>0?'<span class="leise">'+esc(t('zug.mehr',{n:mehr}))+'</span><br>':'')+'<span class="leise">'+esc(t(voll?(zg>0.05?'zug.witz.zoll':'zug.witz.voll'):'zug.witz.leer'))+'</span></details>'}
+// N13c: eine Zeile Soldaten (Garnison und Truppenart, draußen je Art, zu Gast, im Anmarsch) und ein Spruch
+function soldHtml(o){if(!o.garnison&&!o.wegM&&!o.gastM&&!o.kommenM)return '';
+ var g=function(M){return Object.keys(M).sort(function(a,b){return M[b]-M[a]||(a<b?-1:1)}).map(function(k){return t('sold.art.'+k)+' '+M[k]}).join(', ')},
+  L=[t('sold.garnison',{n:o.garnison,truppe:t('sold.truppe.'+o.truppe)})+(o.sitz?' '+t('sold.sitz'):'')];
+ if(o.wegM)L.push(t('sold.weg',{n:o.wegM,g:g(o.weg)}));if(o.gastM)L.push(t('sold.gast',{n:o.gastM,g:g(o.gast)}));if(o.kommenM)L.push(t('sold.kommen',{n:o.kommenM,g:g(o.kommen)}));
+ var top=Object.keys(o.weg).sort(function(a,b){return o.weg[b]-o.weg[a]})[0]||Object.keys(o.kommen)[0]||'none';
+ return '<br>'+esc(L.join(' · '))+'<br><span class="leise">'+esc(t('sold.witz.'+top))+'</span>'}
 // N13b: eine Zeile Reisende (je Gruppe die häufigsten Gründe) und ein Spruch
 function reiseHtml(o){if(!o.wegN&&!o.gastN&&!o.kommenN)return '<br><span class="leise">'+esc(t('reise.keiner'))+'</span>';
  var g=function(M){return Object.keys(M).sort(function(a,b){return M[b]-M[a]||(a<b?-1:1)}).slice(0,3).map(function(k){return t('reise.grund.'+k)+' '+M[k]}).join(', ')},
@@ -249,6 +256,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiWild:function(k){if(BAUW&&!fpAn)return false;wildKarte(k);return true},      // T1b: Wildtier antippen → Tierprofil
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
+  beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
   beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
@@ -260,6 +268,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
  $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
+ if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
  KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));
   if(/[?&]nosave\b/.test(location.search)&&/[?&]karrenprobe\b/.test(location.search))karrenprobe();
@@ -413,6 +422,13 @@ function besucherNahPflegen(){var N=KARTE.besucherNahFehlt&&KARTE.besucherNahFeh
 function besucherPflegen(){if(AR2B_AUS||BESW||!KARTE||!KARTE.besucherFehlt)return;var fehlt=KARTE.besucherFehlt();if(!fehlt.length)return besucherNahPflegen();BESW=true;var mehr=fehlt.length>8;
  anschluss().then(function(KA){return KA.kfiguren({btypen:fehlt.slice(0,8),bseed:WSEED>>>0,ohneArbeit:true,vh:!AR2C_AUS},'',V)}).then(function(R){if(KARTE)KARTE.besucherBlaetter(R)})
   .catch(function(e){mehr=false;console.warn('Zuschauerfiguren:',e)}).then(function(){BESW=false;if(mehr)setTimeout(besucherPflegen,50)})}
+// ── N8b Arbeiter der Außenposten (postenleben.js): Lage rechnet die Karte, die Datei kommt erst mit dem ersten Posten im Fenster. Blätter der einfachen
+// Besuchertypen mit Axt-Schlag und Lasten zeichnet der Kampfkern (KA.kfiguren btypen), nur für Typen, die gerade im Bild fehlen, höchstens 8 je Auftrag. ?n8b=0 aus. ──
+var PLLD=null, PLW=false;
+function postenLebenLaden(){if(window.AT3POSTENLEBEN||PLLD)return;PLLD=skript('postenleben.js','AT3POSTENLEBEN').then(function(){if(KARTE)KARTE.plan()},function(e){console.warn('Postenarbeiter:',e)})}
+function postenPflegen(){if(PLW||!KARTE||!KARTE.postenFehlt)return;var fehlt=KARTE.postenFehlt();if(!fehlt.length)return;PLW=true;var mehr=fehlt.length>8;
+ anschluss().then(function(KA){return KA.kfiguren({btypen:fehlt.slice(0,8),bseed:WSEED>>>0,lasten:true},'',V)}).then(function(R){if(KARTE)KARTE.postenBlaetter(R)})
+  .catch(function(e){mehr=false;console.warn('Postenfiguren:',e)}).then(function(){PLW=false;if(mehr)setTimeout(postenPflegen,50)})}
 function besHash(s,n){var h=0x811c9dc5;s=String(s)+'#'+n;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
 var BES_STAND=[0,0,0,0,0,1,1,1,2,2,3,3,3,4,4,5,5,6,6,6];      // wie figurbild.js STAND (Typ % 20 → Stand)
 function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.her[k.sp]||[0,''],ku=her[0]>=1&&her[0]<=24?her[0]:0,P=window.AT3HERRSCHER,h=besHash(B?B.id:'',k.id),name;
