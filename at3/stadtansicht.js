@@ -8,6 +8,7 @@
 // geöffnet über das Profil oder direkt beim Antippen eines Wohnhauses im Stadtbild (o.haus vom Bildkern). Notausschalter ?n9a2=0 (kein Wohnort, keine Hausansicht).
 // N9c: Profil mit Gesicht und Figur aus 1.0 (Kampfkern KK.leutebild, Bild je Person gemerkt, höchstens 32), Werte wie beim Gladiator und Satz mit schwarzem Humor
 // (stadtfigur.js). Notausschalter ?n9c=0: Profil wie N9b.
+// N10a2: Knopf „Deal with it“ an Ort, Gruppe (Unterzweig), Gebäude und Person (dealwithit.js, über o.dwi aus spiel.js), Ortsbilanz im Kopf, Ruf und Haltung im Profil.
 // Kosten: hängen nur vom angetippten Ort ab (Überblick einmal je Öffnen, Seiten bei Bedarf), nie von der Weltgröße. Notausschalter ?n9b=0: kein Knopf, nichts geladen.
 (function(root){
 'use strict';
@@ -47,10 +48,11 @@ function stil(){if(document.getElementById('leuteStil'))return;var s=document.cr
   '#leute .profil{display:flex;gap:10px;align-items:flex-start;margin:6px 0}#leute .profil .bilder{display:flex;gap:6px;align-items:flex-end}#leute .profil canvas{image-rendering:pixelated;border:2px solid var(--tinte2)}'+
   '#leute #leuteFigur{width:72px;height:126px;background:var(--papier2)}#leute #leuteGesicht{width:80px;height:100px}#leute table{border-collapse:collapse;font-size:16px}#leute th{text-align:left;font-weight:normal;color:var(--tinte2);padding:1px 8px 1px 0}'+
   '#leute .werte2{margin:4px 0}#leute .satz{font-style:italic;margin:8px 0}'+
+  '#leute .dwi{border:2px solid var(--blut);padding:4px 8px;margin:6px 0;background:var(--papier2)}#leute .dwi ul{margin:4px 0 4px 18px;padding:0}'+
   '#leute .reihe small{display:block;font-size:15px;color:var(--tinte2)}#leute .seiten{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}#leute h3{font-family:var(--schrift);font-weight:normal;color:var(--blut);margin:8px 0 2px;font-size:20px}';
  document.head.appendChild(s)}
 function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL.className='papier';EL.id='leute';EL.hidden=true;
- EL.innerHTML='<div class="kopf"><h2 id="leuteTitel"></h2><span><button class="knopf klein" id="leuteZurueck"></button> <button class="knopf klein" id="leuteZu"></button></span></div><div class="pfad" id="leutePfad"></div><div id="leuteInhalt"></div>';
+ EL.innerHTML='<div class="kopf"><h2 id="leuteTitel"></h2><span><button class="knopf klein" id="leuteZurueck"></button> <button class="knopf klein" id="leuteZu"></button></span></div><div class="pfad" id="leutePfad"></div><div id="leuteDwi" class="dwi" hidden></div><div id="leuteInhalt"></div>';
  var vor=O.nach||document.getElementById('feld');if(vor&&vor.parentNode)vor.parentNode.insertBefore(EL,vor.nextSibling);else document.body.appendChild(EL);
  EL.addEventListener('click',function(ev){var b=ev.target.closest('[data-l]');if(!b)return;var a=b.dataset.l,v=b.dataset.v;
   if(a==='zu')return zu();if(a==='zurueck'){if(STAPEL.length>1){STAPEL.pop();zeigen()}return}
@@ -58,12 +60,13 @@ function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL
   if(a==='zweig')return geh({art:'zweig',h:v});if(a==='unter')return geh({art:'unter',u:v,s:0});if(a==='geb')return geh({art:'geb',nr:+v,s:0});
   if(a==='seite'){STAPEL[STAPEL.length-1].s=+v;return zeigen()}
   if(a==='person'){var q=PERS[+v];if(q)geh({art:'person',p:q.p,ueber:q.ueber})}
+  if(a==='dwi'){var dz=DZ[+v];if(dz)dwiOeffnen(dz)}   // N10a2
   if(a==='haus'){var w=WOHN[+v];if(w)geh({art:'haus',id:w.id,q:w.q,s:0})}   // N9a2
   if(a==='heim'){var w2=WOHN[+v];if(w2&&O.zeigeHeim){b.disabled=true;b.textContent=t('wohn.suche');O.zeigeHeim(O.k,w2,O.punkt).then(function(ja){b.disabled=false;b.textContent=t(ja?'wohn.zeige':'wohn.fehlt')})}}});
  return EL}
-var PERS=[], WOHN=[];
+var PERS=[], WOHN=[], DZ=[], DWB=false;
 function geh(x){STAPEL.push(x);zeigen()}
-function zu(){if(EL)EL.hidden=true;STAPEL=[];if(root.AT3SPIEL)root.AT3SPIEL.leute=null}
+function zu(){if(EL)EL.hidden=true;dwiZu();STAPEL=[];if(root.AT3SPIEL)root.AT3SPIEL.leute=null}
 function kopfAntwort(){var k=O.kette||[];if(!k.length&&!O.herr)return t('leute.niemand');var L=[];if(O.herr)L.push(O.herr);if(k.length&&O.H)L.push(O.H.ketteText(k,O.t));return t('leute.antwortet',{kette:L.join(', ')})}
 function antw(L){return '<p class="antw">'+e(L.length?t('leute.antwortet',{kette:L.join(' › ')}):kopfAntwort())+'</p>'}
 function hausTitel(id,qs){return t('leute.nummer',{name:GN[id]||id,n:qs.map(function(q){return q+1}).join(', ')})}
@@ -75,23 +78,25 @@ function personReihe(p,ueber){var i=PERS.length;PERS.push({p:p,ueber:ueber});ret
 function blaettern(S){if(S.n<2)return '';return '<div class="seiten"><button class="knopf klein" data-l="seite" data-v="'+(S.s-1)+'"'+(S.s?'':' disabled')+'>'+e(t('leute.vor'))+'</button><span>'+
  e(t('leute.seite',{s:S.s+1,n:S.n}))+'</span><button class="knopf klein" data-l="seite" data-v="'+(S.s+1)+'"'+(S.s<S.n-1?'':' disabled')+'>'+e(t('leute.nach'))+'</button></div>'}
 function chefName(){return name(ORT.chef)}
-function zeigen(){var x=STAPEL[STAPEL.length-1],nr=++FERTIG;PERS=[];WOHN=[];
+function zeigen(){var x=STAPEL[STAPEL.length-1],nr=++FERTIG;PERS=[];WOHN=[];DZ=[];
  document.getElementById('leutePfad').innerHTML=pfad();var zb=document.getElementById('leuteZurueck');zb.disabled=STAPEL.length<2;
  var I=document.getElementById('leuteInhalt'),h='';
  if(root.AT3SPIEL)root.AT3SPIEL.leute={k:O.k,pfad:STAPEL.map(function(y){return y.art}),tiefe:STAPEL.length,ansicht:x.art,seite:x.s|0};
  if(x.art==='stadt'){var c=ORT.chef;h+='<h3>'+e(t('leute.kopf'))+'</h3>'+antw([]);
   h+=personReihe(c,[]);var sz=ORT.geb[c.geb];h+='<p class="leise">'+e(sz?t('leute.sitz',{geb:gebTitel(sz)}):t('leute.ohneSitz'))+'</p>';
   h+='<p class="leise">'+e(t('leute.zahlen',{leute:O.zahl(ORT.leute),funktion:O.zahl(ORT.funktion),arbeiter:O.zahl(ORT.arbeiter)}))+'</p>';
+  if(DWB&&ORT.dwi){root.AT3DWI.ortZeilen(ORT.dwi).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});h+=dwiKnopf({art:'ort',id:'o'+ORT.k})}
   HAUPT.forEach(function(id){var z=Z[id];h+=reihe('zweig',id,t('leute.zweig.'+id),id==='street'?t('leute.zweigZeile',{geb:0,leute:0}):t('leute.zweigZeile',{geb:O.zahl(z.geb),leute:O.zahl(z.leute)}))})}
  else if(x.art==='zweig'){var z=Z[x.h];h+=antw([chefName()])+'<p class="leise">'+e(t('leute.witz.'+x.h))+'</p>';
   if(!z.unter.length)h+='<p class="leise">'+e(t('leute.leer'))+'</p>';
   z.unter.forEach(function(u){h+=reihe('unter',u.id,t('leute.unter.'+u.id),t('leute.zweigZeile',{geb:O.zahl(u.geb),leute:O.zahl(u.leute)}))})}
  else if(x.art==='unter'){var h0=x.u.split('/')[0],u=Z[h0]&&Z[h0].u[x.u];h+=antw([chefName()]);
+  if(u&&u.liste.length&&DWB)h+=dwiKnopf({art:'gruppe',id:'u:'+x.u});
   if(!u||!u.liste.length)h+='<p class="leise">'+e(u&&u.leer?t('leute.witz.street'):t('leute.leer'))+'</p>';
   else{var S=seite(u.liste,x.s);x.s=S.s;h+=blaettern(S);S.L.forEach(function(gi){var g=ORT.geb[gi];h+=reihe('geb',gi,gebTitel(g),t('leute.gebZeile',{n:O.zahl(1+g.plaetze),kopf:name(g.kopfP)}))});h+=blaettern(S)}}
  else if(x.art==='geb'){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';
   return gebHolen(x.nr).then(function(gb){if(nr!==FERTIG)return;var g=ORT.geb[x.nr],ch=chefName(),kn=name(gb.kopf),h='';
-   h+=antw([ch])+'<p class="leise">'+e(t('leute.belegschaft',{v:gb.vorarbeiter.length,a:O.zahl(gb.arbeiter)}))+'</p>';
+   h+=antw([ch])+'<p class="leise">'+e(t('leute.belegschaft',{v:gb.vorarbeiter.length,a:O.zahl(gb.arbeiter)}))+'</p>';if(DWB&&!S0(x))h+=dwiKnopf({art:'gebaeude',id:'b'+x.nr});
    var S={s:x.s|0,n:Math.max(1,gb.seiten)};if(S.s>=S.n)S.s=x.s=S.n-1;
    if(!S.s){h+='<h3>'+e(t('leute.kopf'))+'</h3>'+personReihe(gb.kopf,[ch]);
     if(gb.vorarbeiter.length){h+='<h3>'+e(t('leute.vorarbeiter'))+'</h3>';gb.vorarbeiter.forEach(function(v){h+=personReihe(v,[kn,ch])})}}
@@ -100,7 +105,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1],nr=++FERTIG;PERS=[];WOHN=[];
     L.forEach(function(p,i){var v=vorgesetzter(gb,S.s*SEITE+i);h+=personReihe(p,v===gb.kopf?[kn,ch]:[name(v),kn,ch])});h+=blaettern(S);I.innerHTML=h})},fehler)}
  else if(x.art==='person'&&O.F&&!O.F.AUS){I.innerHTML=profilHtml(x.p,x.ueber,nr);return profilBild(x.p,nr)}
  else if(x.art==='person'){var p=x.p;h+=antw(x.ueber.length?x.ueber:[]);h+='<p><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'</p><p>'+e(zeile(p))+'<br>'+e(mehr(p))+'</p>';
-  h+=wohnZeile(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
+  h+=wohnZeile(p)+dwiPerson(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
  else if(x.art==='haus'){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';var fr={frage:'haus',hid:x.id,seite:x.s|0};if(x.M!=null){fr.m=x.m;fr.M=x.M}else fr.q=x.q;
   return frage(fr).then(function(a){if(nr!==FERTIG)return;var H=a.haus,h='';x.L=H.qs;document.getElementById('leutePfad').innerHTML=pfad();if(root.AT3SPIEL)root.AT3SPIEL.wohn={id:H.id,qs:H.qs,zahl:H.zahl,je:H.je,seite:H.seite,leute:H.leute.map(function(p){return p.nr})};
    if(H.leer||!H.qs.length){I.innerHTML='<p class="leise">'+e(t('wohn.leer'))+'</p>';return}
@@ -122,7 +127,7 @@ function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),z=function(k,v){return '
   z('alter',t('figur.jahre',{n:p.alter|0}))+z('groesse',t('figur.cm',{n:P.groesse}))+z('gewicht',t('figur.kg',{n:P.gewicht}))+z('wuchs',t('figur.wuchs.'+P.wuchs))+
   z('stand',t('leute.stand.'+p.stand))+z('herkunft',O.ort)+'</table></div></div><table class="werte2">'+
   z('zug',O.t('person.zug.'+p.zug))+z('laster',O.t('person.laster.'+p.laster))+z('gold',t('figur.goldWert',{n:O.zahl(p.gold)}))+z('arena',O.t('person.arena.'+p.arena))+'</table>'+
-  '<p class="satz">'+e(t(P.satz.key))+'</p>'+wohnZeile(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>';
+  '<p class="satz">'+e(t(P.satz.key))+'</p>'+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>';
  return h}
 function malen(b){var g=document.getElementById('leuteGesicht'),f=document.getElementById('leuteFigur');if(!g||!f)return;
  var x=g.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b&&b.gesicht)x.drawImage(b.gesicht,0,0);
@@ -135,13 +140,27 @@ function profilBild(p,nr){var P=O.F.profil(p),key=P.kennung,b=BILD.get(key),tx=f
   BILD.set(key,b1);if(BILD.size>BMAX){var alt=BILD.keys().next().value,ab=BILD.get(alt);BILD.delete(alt);try{ab.gesicht.close();ab.figur.close()}catch(x){}}
   if(nr!==FERTIG)return;malen(b1);tx(null);if(root.AT3SPIEL){root.AT3SPIEL.leute.profil.bild=true;root.AT3SPIEL.leute.profil.ms=Date.now()-t0;root.AT3SPIEL.leute.profil.kernMs=r.ms}},
   function(x){if(nr===FERTIG)tx('figur.fehlt');console.warn('Stadtfigur:',x)})}
+// ── N10a2 Deal with it ──
+function S0(x){return (x.s|0)>0}   // Knopf nur auf der ersten Seite eines Gebäudes
+function dwiKnopf(z){var i=DZ.length;DZ.push(z);return '<p><button class="knopf klein" data-l="dwi" data-v="'+i+'">'+e(root.AT3DWI._ui.T['dwi.knopf'])+'</button></p>'}
+function dwiPerson(p){if(!DWB||!p||p.k!=null&&p.k!==ORT.k||p.reise&&p.reise.heim!=null&&p.reise.heim!==ORT.k)return '';var s=root.AT3DWI.personZeile(p,ORT.dwi?ORT.dwi.tag:0);
+ return (s?'<p>'+e(s)+'</p>':'')+dwiKnopf({art:'person',id:'p'+p.nr,p:p})}
+function dwiZu(){if(DWB&&root.AT3DWI)root.AT3DWI.zu()}
+function dwiOeffnen(z){var el=document.getElementById('leuteDwi'),D=root.AT3DWI,x=STAPEL[STAPEL.length-1];
+ var extra=z.p?[z.p]:[];D.zeigen(el,{k:ORT.k,ortName:O.ort,ORT:ORT,GEB:GEB,extra:extra,gold:O.dwi.gold(),name:name,esc:e,ziel:{art:z.art,id:z.id},
+  gebName:function(i){return gebTitel(ORT.geb[i])},unterName:function(id){return t('leute.unter.'+id)},befehl:O.dwi.befehl,nachher:dwiNachher});
+ if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(y){}}
+// nach „Do it“: Ort neu holen (Folgen aus dem Weltkern), Gebäude-Cache leeren, gezeigte Person neu holen, neu zeigen; Ergebnis aus dem Protokoll
+function dwiNachher(q){var tip=O;return frage({frage:'ort',mitKopf:true}).then(function(a){if(O!==tip)return null;ORT=a.ort;nummern(ORT);Z=zweige(ORT);GEB={};
+  var x=STAPEL[STAPEL.length-1],pr=x&&x.art==='person'&&x.p&&(x.p.k==null||x.p.k===ORT.k)?frage({frage:'person',nr:x.p.nr}).then(function(b){if(b.person)x.p=b.person}):null;
+  return Promise.resolve(pr).then(function(){zeigen();var L=(ORT.dwi&&ORT.dwi.log)||[];return L.filter(function(l){return l.q===q})[0]||null})},function(){return null})}
 function fehler(x){var I=document.getElementById('leuteInhalt');if(I)I.innerHTML='<p class="leise">'+e(t('leute.fehler',{g:String(x&&x.message||x)}))+'</p>'}
-function frage(d){d.k=O.k;return O.kern.leute(d).then(function(a){if(!a)throw new Error('no world');if(a.fehler)throw new Error(a.fehler);return a})}
+function frage(d){d.k=O.k;if(DWB)d.dwi=1;return O.kern.leute(d).then(function(a){if(!a)throw new Error('no world');if(a.fehler)throw new Error(a.fehler);return a})}
 function gebHolen(nr){if(GEB[nr])return Promise.resolve(GEB[nr]);return frage({frage:'geb',geb:nr}).then(function(a){GEB[nr]=a.geb;return a.geb})}
 function seiteHolen(nr,s){return frage({frage:'seite',geb:nr,seite:s}).then(function(a){return a.leute})}
 // o = {k, ort (Name), kern (KERN mit leute), t, esc, zahl, json, P (AT3HERRSCHER), H (AT3HERRSCHAFT), kette, herr (Text), nach (Element, hinter dem die Ansicht steht)}
-function oeffnen(o){if(AUS)return Promise.resolve(false);O=o;
- return texte().then(function(){rahmen();EL.hidden=false;document.getElementById('leuteTitel').textContent=t('leute.titel',{ort:o.ort});
+function oeffnen(o){if(AUS)return Promise.resolve(false);O=o;dwiZu();
+ return Promise.all([texte(),o.dwi&&!DWB?o.dwi.laden().then(function(){DWB=!!root.AT3DWI},function(x){console.warn('Deal with it:',x)}):null]).then(function(){rahmen();EL.hidden=false;document.getElementById('leuteTitel').textContent=t('leute.titel',{ort:o.ort});
   document.getElementById('leuteZu').textContent=t('leute.zu');document.getElementById('leuteZu').dataset.l='zu';
   var zb=document.getElementById('leuteZurueck');zb.textContent=t('leute.zurueck');zb.dataset.l='zurueck';
   document.getElementById('leutePfad').innerHTML='';document.getElementById('leuteInhalt').innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';

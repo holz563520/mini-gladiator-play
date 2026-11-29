@@ -23,6 +23,7 @@ function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.expo
 function SOM(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten fehlen daheim
 function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
 function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.exports?require('./wohnort.js'):null)}   // N9a2
+function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}   // N10a2
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 // 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
@@ -104,9 +105,9 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  return bereit().then(function(D){var t=Date.now(),w=z.wg,O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
-  var RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
-   if(p&&WO&&!WO.AUS&&p.k===O.k){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}return p};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
-  if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);an(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){an(e.kopfP)});if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
+  var DW=d.dwi?DWM():null,RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
+   if(p&&WO&&!WO.AUS&&p.k===O.k){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&DW&&z.dwi)DW.an(z,p.k,p);return p};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
+  if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);an(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){an(e.kopfP)});if(DW&&!DW.AUS)a.ort.dwi=DW.fuerOrt(z,O.k);if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
   else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){an(a.geb.kopf);a.geb.vorarbeiter.forEach(an)}}
   else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(an)}
   else if(d.frage==='person')a.person=an(person(O,d.nr|0,M));
