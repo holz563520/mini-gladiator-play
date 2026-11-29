@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='0790fdf6', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='fbea801b', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -133,7 +133,7 @@ function reicheAnschliessen(){try{REICHE=localStorage.getItem('at3.reiche')!=='0
 // N13d1: Knopf „Traffic“ (Grundstellung aus, gemerkt im Browser, in allen Kartenstufen bis ⅟512, nicht am Globus): Reisende, Karren, Karawanen und Soldaten im Ausschnitt.
 // Antippen fragt den Weltkern (verkehr.js info): wer, woher, wohin, warum, wann; Händler dazu mit ihrer Ladung (Marktkern, N15b2a).
 var VERKEHR=false;
-function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
+function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='folgeKnopf')folgeUmschalten()});if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
  try{VERKEHR=localStorage.getItem('at3.verkehr')==='1'}catch(x){}VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
 function verkehrKarte(v){var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
@@ -144,11 +144,26 @@ function verkehrKarte(v){var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_
   else if(a.probe){L.push('<b>'+esc(t('verkehr.p.'+a.p))+'</b>');L.push(esc(t('verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('verkehr.probe'))+'</span>')}
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
+  var fk=folgeKnopf(a,L[0].replace(/<[^>]+>/g,''));if(fk)L.push(fk);   // N13d2a: „Follow“
   ORT_HTML=L.join('<br>');infoZeigen();
   if(a.schl&&KARTE.ladung)KARTE.ladung(a.schl).then(function(l){if(ORT_LETZT!==tip||!l||!l.ladung)return;var e=l.ladung[0],z;
    if(e&&e.st===0&&e.waren.length)z=t('verkehr.ladung',{waren:e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', ')})+(e.zoll>0.05?' '+t('verkehr.zoll',{gold:flurZahl(e.zoll)}):'');
    else z=t('zug.st.'+(!e?'unbekannt':e.st===2?'fehde':e.st===3?'kein':'leer'));window.AT3SPIEL.verkehr.ladung=e||null;
-   ORT_HTML=L.slice(0,2).concat([esc(z),L[2]]).join('<br>');infoZeigen()},function(){})},function(){})}
+   ORT_HTML=L.slice(0,2).concat([esc(z)],L.slice(2)).join('<br>');infoZeigen()},function(){})},function(){})}
+// N13d2a: „Follow“ unter der Auskunft einer Reise, die unterwegs ist: die Karte folgt ihr (weltkarte.js folgen), Ziehen der Karte lässt sie los. Fehlt die Reise in einer
+// Antwort des Weltkerns, fragt das Spiel nach: noch unterwegs → weiter folgen, sonst Ankunft melden und Folgen beenden. Notausschalter ?n13d2=0 (kein Knopf).
+var FOLGE=null;
+function folgeKnopf(a,wer){if(!KARTE.folgen||!KARTE.folgenGeht||!a.unterwegs)return'';var an=FOLGE&&FOLGE.platz===a.platz&&FOLGE.kenn===a.kenn;
+ if(an){FOLGE.nach=a.nachName;FOLGE.wer=wer}window.AT3SPIEL._folgeKandidat={platz:a.platz,kenn:a.kenn,x:a.x,y:a.y,wer:wer,nach:a.nachName};
+ return'<button type="button" id="folgeKnopf" aria-pressed="'+(an?'true':'false')+'">'+esc(t(an?'verkehr.folgenAus':'verkehr.folgen'))+'</button>'}
+function folgeUmschalten(){var k=window.AT3SPIEL._folgeKandidat,b=$('folgeKnopf');if(!k)return;
+ if(FOLGE&&FOLGE.platz===k.platz&&FOLGE.kenn===k.kenn){FOLGE=null;KARTE.folgen(null)}else{FOLGE={platz:k.platz,kenn:k.kenn,wer:k.wer,nach:k.nach};KARTE.folgen(k)}
+ window.AT3SPIEL.folge=FOLGE;if(b){b.textContent=t(FOLGE?'verkehr.folgenAus':'verkehr.folgen');b.setAttribute('aria-pressed',FOLGE?'true':'false')}if(FOLGE)$('bauInfo').textContent=t('verkehr.folgt')}
+function beiFolge(v){if(v.aus){FOLGE=null;window.AT3SPIEL.folge=null;var b=$('folgeKnopf');if(b){b.textContent=t('verkehr.folgen');b.setAttribute('aria-pressed','false')}return}
+ var f=FOLGE;if(!f||f.platz!==v.platz||f.kenn!==v.kenn)return;
+ KERN.verkehrInfo(f.platz,f.kenn).then(function(a){if(FOLGE!==f)return;if(a&&a.unterwegs){KARTE.folgen({platz:f.platz,kenn:f.kenn,x:a.x,y:a.y});return}
+  FOLGE=null;window.AT3SPIEL.folge=null;KARTE.folgen(null);window.AT3SPIEL.folgeAnkunft={platz:f.platz,kenn:f.kenn,nach:f.nach};ORT_LETZT={ankunft:f.platz};REICH_HTML=STR_HTML='';
+  ORT_HTML='<b>'+esc(t('verkehr.angekommen',{wer:f.wer,nach:f.nach}))+'</b><br><span class="leise">'+esc(t('verkehr.angekommenWitz'))+'</span>';infoZeigen()},function(){})}
 // N7f3: Knopf „Markets“ (Grundstellung aus, gemerkt im Browser, nur in den Fernstufen mit Ortsnamen): Schilder mit Hauptware und Preis-Ampel; Antippen eines Schilds zeigt die Marktzeile.
 var MAERKTE=false, MK_GRUPPEN=['raw','crops','animals','intermediate','food','drink','clothing','household','luxury','vice','arena-supplies','arms'];
 function maerkteAnschliessen(){var k=$('maerkteKnopf');if(!KARTE.maerkte||!KARTE.maerkteGeht){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('maerkte.knopf');
@@ -287,7 +302,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiReich:reichTipp,
   beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
   beiMarktSchild:function(k,n,s){if(BAUW&&!fpAn)return;marktSchild(k,n,s)},
-  verkehrFrage:function(r){return KERN&&KERN.verkehr?KERN.verkehr(r):Promise.resolve(null)},beiVerkehr:function(v){if(BAUW&&!fpAn)return false;verkehrKarte(v);return true},      // N13d1      // N7f3      // N7b2: Ortssymbol in den Fernstufen oder auf dem Globus
+  verkehrFrage:function(r){return KERN&&KERN.verkehr?KERN.verkehr(r):Promise.resolve(null)},beiVerkehr:function(v){if(BAUW&&!fpAn)return false;verkehrKarte(v);return true},beiFolge:beiFolge,      // N13d1      // N7f3      // N7b2: Ortssymbol in den Fernstufen oder auf dem Globus
   beiKarren:function(k){if(BAUW&&!fpAn)return false;karrenKarte(k);return true},
   beiPerson:function(k){if(BAUW&&!fpAn)return false;personKarte(k);return true},
   beiTier:function(k){if(BAUW&&!fpAn)return false;tierKarte(k);return true},      // G8: Reh antippen
