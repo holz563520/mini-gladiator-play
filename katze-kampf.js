@@ -18,14 +18,20 @@
 // · Zielen von Anfang an (Lehre aus Bär B3c1): Die Trefferstelle steht vor dem Ausholen fest; Rumpf, Pranke und Maul greifen genau dorthin
 //   (Abschnitt „Zielen“), am Liegenden liegt eine Pranke auf der Brust und das Maul an der Kehle. Prüfwert: K.contacts.
 // · Eigener Simulationsschritt für Kämpfe mit Katzen (K.build, M.fixedStep nur für battle.katze), aus denselben Bausteinen wie arena-core.js.
+// · KA4a: Katze gegen Katze und Löwen zu mehreren. Gegen Katzen: aufgerichtet ringen (beide stehen auf den Hinterbeinen und schlagen sich mit beiden
+//   Pranken um Kopf und Hals), der Ansprung wirft die andere Katze auf die Seite, Niederhalten mit Kehl- oder Nackenbiss an der liegenden Katze,
+//   die liegende tritt mit den Hinterläufen nach oben und kann sich losreißen; Rivalen kämpfen selten bis zum Tod, der Verlierer flieht,
+//   sobald seine Gesundheit unter eine Schwelle aus dem Mut fällt (b.giveUp, Vielfaches K.OPT.rival). Rudel (Löwen, ab zwei auf einer Seite): alle gehen auf dieselbe Beute, die anderen schleichen außen herum nach hinten,
+//   hält einer die Beute, wehren die anderen die Helfer ab oder packen die Beute an den Beinen. Schalter K.OPT.ringen, K.OPT.rudel
+//   (Adresse ?katzeRingen=0, ?katzeRudel=0).
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in KA25). Schalter: K.OPT, Adresse ?katzeSprung=0, ?katzeMaehne=0.
 // =====================================================================================================
 (()=>{
 const M=window.MG,C=window.KATZE,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2,MC=4.2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,ueben:0,zeigen:0},force:null};C.K=K;
-try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;}catch{}
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1},force:null};C.K=K;
+try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;}catch{}
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Threat display','Drohen','Bleibt stehen, legt die Ohren an, brüllt, der Schwanz peitscht, Scheinhieb mit der Pranke.'],
@@ -45,6 +51,7 @@ K.ATTACKS=[['threat','Threat display','Drohen','Bleibt stehen, legt die Ohren an
  ['recoil','Knocked back','Zurückgeworfen','Ein schwerer Treffer wirft sie einen Schritt zurück. Knopf: der nächste Treffer wirft sie zurück.'],
  ['flee','Flee','Flucht','Hat genug.']];
 const HOLD=['pin','nape','rake','drag','tear','scalp'];K.HOLD=HOLD;// die Katze hat ein Opfer fest
+const CHOLD=['cpin','join'];K.CHOLD=CHOLD;// KA4a: hält eine liegende Katze (cpin) oder packt die Beute eines Rudelgefährten an den Beinen (join)
 const NAME=Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[1]]));
 
 // ---------------------------------------------------------------- Kampfparameter aus den Istwerten (vorläufig, KA25 misst ein)
@@ -69,7 +76,7 @@ K.makeFighter=function(D,team,x,y){
  fig.rate=2.2;fig.facing=team?-1:1;fig.wounds=[];fig.dist=0;
  Object.assign(a,{rex:true,katze:D,fig,P,x,y,r:17*P.sz,tissue,max,wounds:fig.wounds,blood:100,bleed:{},morale:100,energy:100,spray:[],pool:null,velocity:0,a:team?Math.PI:0,
   mode:'approach',clock:0,duration:0,cool:rnd(.3,1),leapCool:0,z:0,hit:0,dirx:team?-1:1,diry:0,victim:null,kills:0,hits:0,attacks:{},taken:0,threatDone:false,pounces:0,landed:0,pins:0,lastDist:0,phase:0,
-  stalks:0,lurks:0,feints:0,boxes:0,grabs:0,napes:0,rakes:0,dragged:0,dodges:0,recoils:0,retorts:0,tears:0,scalps:0,faces:0,snaps:0,planned:false,kr:(Math.random()*4294967296)>>>0});
+  stalks:0,lurks:0,feints:0,boxes:0,grabs:0,napes:0,rakes:0,dragged:0,dodges:0,recoils:0,retorts:0,tears:0,scalps:0,faces:0,snaps:0,giveUp:cl(60-40*P.mut,15,50)*rnd(.7,1.3),wrestles:0,cpins:0,escapes:0,kicks:0,guards:0,joins:0,flanks:0,downs:0,planned:false,kr:(Math.random()*4294967296)>>>0});
  return a;};
 const out=a=>a.katze?a.g.dead||a.fled:a.down||a.surrendered||a.g.dead;K.out=out;
 K.health=b=>cl(Math.min(...['kopf','hals','brust'].map(p=>b.tissue[p]/b.max[p]),(b.tissue.bauch+b.tissue.vl+b.tissue.hl)/(b.max.bauch+b.max.vl+b.max.hl))*100*Math.min(1,b.blood/70),0,100);
@@ -95,7 +102,7 @@ function hurt(b,part,dmg,kind,att){if(b.g.dead||!(dmg>0))return 0;const P=b.P;
  b.tissue[part]=Math.max(0,b.tissue[part]-wd);b.taken+=wd;b.hit=.3;
  const bk={bite:.03,claw:.045,cut:.045,stab:.045,blunt:.006}[kind]??.02,pk={hals:1.7,kopf:1,brust:1,bauch:1.2,vl:.8,hl:.8}[part];
  b.bleed[part]=(b.bleed[part]||0)+wd*bk*pk;b.blood=Math.max(0,b.blood-wd*({bite:.07,claw:.1,cut:.1,stab:.09,blunt:.02}[kind]??.05)*pk);
- b.morale-=wd*1.3*(1-P.mut)*(part==='kopf'?1.2:1)*(1.1-P.wild*.5);
+ b.morale-=wd*1.3*(1-P.mut)*(part==='kopf'?1.2:1)*(1.1-P.wild*.5);if(att?.katze)b.catHitAt=S.battle?.time||0;
  const [u,v]=WOUND_AT[part];b.wounds.push({part,u:rnd(u[0],u[1]),v:rnd(v[0],v[1]),size:cl(wd/3.5,1,6),kind,seed:Math.random()*1e4});if(b.wounds.length>20)b.wounds.shift();// Zeichenarbeit: höchstens 20 Wunden je Katze
  const w=partWorld(b,part);spray(b,w.x,w.y,w.z,Math.min(26,3+wd*1.4),att?Math.atan2(b.y-att.y,b.x-att.x):null);if(wd>5)stain(w.x,w.y,2+wd*.15);
  if(att){b.lastAttacker=att.id;att.damage=(att.damage||0)+wd;if(wd>4&&!HOLD.includes(b.mode))b.grudge=att.id;
@@ -138,7 +145,7 @@ function afterHit(d,a,wd){if(d.g.dead)return;const t=S.battle?.time||0;
    log('The blow throws '+d.g.name+' back a step. It snarls and comes straight back.');}
   // sonst: der Kopf schnellt zum Angreifer, sie schlägt oder beißt zurück, sobald er in Reichweite ist
   else if(wd>.5&&['approach','stalk','feint'].includes(d.mode)&&Math.random()<.45+.4*d.P.wild){d.retort=a.id;d.retortUntil=t+1.3;d.grudge=a.id;if(d.mode!=='approach')state(d,'approach');}}
- if(HOLD.includes(d.mode)){d.interrupt=(d.interrupt||0)+wd;if(d.interrupt>=d.P.interrupt*.3){releaseVictim(d);d.grudge=a.id;state(d,'approach');d.cool=.3;log(a.g.name+' drives '+d.g.name+' off its victim.');}}}
+ if(HOLD.includes(d.mode)||CHOLD.includes(d.mode)){d.interrupt=(d.interrupt||0)+wd;if(d.interrupt>=d.P.interrupt*.3){releaseVictim(d);d.grudge=a.id;state(d,'approach');d.cool=.3;log(a.g.name+' drives '+d.g.name+' off its victim.');}}}
 const baseReceive=M.rexReceive;M.rexReceive=function(a,d){if(d?.katze)return receive.apply(this,arguments);return baseReceive?.apply(this,arguments);};
 
 // ---------------------------------------------------------------- Die Katze trifft
@@ -146,6 +153,10 @@ const pick=L=>{let x=Math.random()*L.reduce((n,e)=>n+e[1],0);for(const e of L){x
 const SWIPE_AT=[['head',.24],['chest',.26],['belly',.1],['lua',.09],['rua',.09],['lfa',.06],['rfa',.06],['ls',.05],['rs',.05]];
 const BITE_AT=[['ls',.14],['rs',.14],['lua',.14],['rua',.14],['lfa',.1],['rfa',.1],['lt',.12],['rt',.12]];
 const CAT_AT=[['kopf',.15],['hals',.15],['brust',.25],['bauch',.25],['vl',.1],['hl',.1]];
+// KA4a: Stellen am Menschen auf Stellen an der Katze umgerechnet (Zielen auf eine andere Katze); Katzenstellen bleiben
+const CATP={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};
+const catPart=p=>PART_MAX[p]?p:CATP[p]||'brust';
+const C_SWIPE=[['kopf',.35],['hals',.15],['brust',.2],['vl',.2],['bauch',.1]],C_BITE=[['hals',.35],['kopf',.15],['vl',.25],['brust',.1],['hl',.15]];
 const human=t=>t&&!t.katze&&!t.bear&&!t.dog,fallen=t=>human(t)&&((t.fallTimer||0)>0||t.down||t.state==='fallen');
 function humanPart(t,kind){let p=pick(kind==='bite'?BITE_AT:SWIPE_AT);if(t.g.body[p]?.missing)p='chest';return p;}
 // Rüstung: Zähne wie beim Hund (DOG.biteFactor), Krallen und Wucht kommen besser durch
@@ -159,10 +170,10 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
   if(!wasDead&&t.g.dead)b.kills++;}
  return landed;}
 function strike(b,t,kind,dmg,at){if(!t||t.g.dead)return false;
- if(t.katze){const wd=hurt(t,kind==='nape'?'hals':pick(CAT_AT),dmg*K.OPT.schaden,kind==='swipe'?'claw':kind==='ram'?'blunt':'bite',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
+ if(t.katze){if((kind==='swipe'||kind==='bite')&&!b.inClinch&&K.OPT.reakt&&dodge(t,b))return false;const pt=kind==='nape'||kind==='choke'?'hals':at?catPart(at):pick(CAT_AT),wd=hurt(t,pt,dmg*K.OPT.schaden,kind==='swipe'?'claw':kind==='ram'?'blunt':'bite',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
  if(!human(t))return false;return hurtHuman(b,t,kind,at||humanPart(t,kind),dmg);}
 function fell(b,t,why,dur,push){if(!human(t)||t.g.dead)return;M.knockdown(t,why,dur);t.kx=(t.kx||0)+Math.cos(b.a)*push;t.ky=(t.ky||0)+Math.sin(b.a)*push*.3;}
-function releaseVictim(b){const t=S.battle?.actors.find(a=>a.id===b.victim);if(t&&t.pinnedBy===b.id)delete t.pinnedBy;b.victim=null;b.interrupt=0;
+function releaseVictim(b){const t=S.battle?.actors.find(a=>a.id===b.victim);if(t&&t.pinnedBy===b.id)delete t.pinnedBy;if(t&&t.heldBy===b.id){delete t.heldBy;if(t.mode==='downed'&&!t.g.dead)t.duration=Math.min(t.duration,t.clock+.5);}b.victim=null;b.interrupt=0;
  const g=b.grabbed&&S.battle?.actors.find(a=>a.id===b.grabbed);if(g&&g.katzeGrip===b.id)delete g.katzeGrip;b.grabbed=null;}
 const act=id=>S.battle?.actors.find(a=>a.id===id);
 // Der Liegende fällt so, dass sein Kopf von der Katze weg zeigt (wie nach dem Ansprung)
@@ -242,7 +253,7 @@ const HY={head:-62,neck:-56,chest:-47,belly:-35,ls:-49,rs:-49,lua:-43,rua:-43,lf
 // Stelle am Liegenden in Arenakoordinaten: dieselbe Lage wie contactAnchor in sim.js, aber für jedes Körperteil
 function groundPoint(V,part){const sc=(V.g.height||180)/180*1.14,face=Math.cos(V.a||0)>=0?1:-1,rot=(V.fallSide||-1)*1.35,xs=part[0]==='l'?-8:part[0]==='r'?8:0,ys=HY[part]??-45;
  return {x:V.x+(12+Math.cos(rot)*xs-Math.sin(rot)*ys)*sc*face,y:V.y+(5+Math.sin(rot)*xs+Math.cos(rot)*ys)*sc};}
-function worldPoint(V,part){if(V.katze)return {x:V.x,y:V.y-30*scaleOf(V)};part=part||'chest';if(fallen(V))return groundPoint(V,part);try{return M.contactAnchor(V,part);}catch{return {x:V.x,y:V.y-50};}}
+function worldPoint(V,part){if(V.katze){const w=partWorld(V,catPart(part));return {x:w.x,y:V.y-w.z};}part=part||'chest';if(fallen(V))return groundPoint(V,part);try{return M.contactAnchor(V,part);}catch{return {x:V.x,y:V.y-50};}}
 function aimPoint(b,V,part){const w=worldPoint(V,part),s=scaleOf(b);return {x:cl((w.x-b.x)*C.facing(b.fig)/s,6,84),y:cl((w.y-b.y)/s,-96,-2)};}
 K.aimPoint=aimPoint;K.groundPoint=groundPoint;
 const curOf=fig=>fig.pose?.cur||C.poseSet(fig.mode,fig.SH||C.shapeOf(fig.cat));
@@ -291,12 +302,18 @@ function over(b,t){const fig=b.fig,SH=b.P.SH,m=b.mode,u=b.duration?cl(b.clock/b.
    SEG.forEach((s,i)=>pawStroke(O,Cc,SH,A[i],(u-s[0])/(s[1]-s[0]),i===1,{p:O.p,hx:O.hx}));O.ear=-.9*w;O.lip=.8*w;O.mouth=.4*w;O.lash=w;}}
  else if(m==='bite'&&b.aimPt){const Cc=curOf(fig),T=b.aimPt,LN=lean(Cc,SH,T,SH.neck+10),w=stay(u),snap=sm((u-.3)/.15)*sm((.62-u)/.14);O.p=LN.p*w;O.hx=LN.hx*w+3*snap;mouthTo(O,Cc,SH,T,LN,w);
   O.mouth=u<.45?.85*sm(u/.3):.16+.1*Math.max(0,1-(u-.45)/.1);O.lip=.7*w;O.ear=-.8*w;{const rw=sm((u-.3)/.13)*sm((.7-u)/.15);refine(b,O,t,rw,T,null);refine(b,O,t,rw,T,null);}if(b.struck&&u<.85)O.he+=.1*Math.sin(t*34)*sm((.85-u)/.15);}
- else if((m==='pin'&&b.phase===1||m==='nape'||m==='rake'||m==='tear'&&b.phase===1||m==='scalp')&&b.aimPt){const Cc=curOf(fig),w=sm(b.clock/.4),W=wrench(b,u,t),T=W?{x:b.aimPt.x-W.back,y:b.aimPt.y-W.up}:b.aimPt,Tc=b.aimPts?.[0]||T,LN=lean(Cc,SH,T,SH.neck+10);if(W)LN.p-=.27*cl((T.y+15)/12,0,1);/* Glied am Boden: vorn tief hinunter */O.p=LN.p*w;O.hx=LN.hx*w;if(W){O.hy=W.brace*2.2;O.p+=W.brace*.05;}mouthTo(O,Cc,SH,T,LN,w);
+ else if((m==='pin'&&b.phase===1||m==='nape'||m==='rake'||m==='tear'&&b.phase===1||m==='scalp'||(m==='cpin'||m==='join')&&b.phase===1)&&b.aimPt){const Cc=curOf(fig),w=sm(b.clock/.4),W=wrench(b,u,t),T=W?{x:b.aimPt.x-W.back,y:b.aimPt.y-W.up}:b.aimPt,Tc=b.aimPts?.[0]||T,LN=lean(Cc,SH,T,SH.neck+10);if(W)LN.p-=.27*cl((T.y+15)/12,0,1);/* Glied am Boden: vorn tief hinunter */O.p=LN.p*w;O.hx=LN.hx*w;if(W){O.hy=W.brace*2.2;O.p+=W.brace*.05;}mouthTo(O,Cc,SH,T,LN,w);
   O.nx=(Tc.x-1-Cc.wx)*w;O.ny=(Tc.y-MC-Cc.wy)*w;O.na=.2*w;O.claws=w;O.mouth=.28*w;O.lip=.5*w;O.ear=-.7*w;O.lash=.5*w;refine(b,O,t,w,T,Tc);refine(b,O,t,w,T,Tc);const tk=cl(1-(b.clock-(b.tickAt||0))/.3,0,1);O.he+=.07*Math.sin(t*30)*tk*w;O.hx+=1.2*tk*w;
-  if(m!=='pin'){const Tf=b.aimPts?.[1]||Tc;O.fx=(Tf.x-4-Cc.wx)*w;O.fy=(Tf.y-MC-Cc.wy)*w;O.fa=.2*w;O.he+=-.06*w;}// Nackenbiss: beide Pranken auf dem Rücken
+  if(m!=='pin'&&!((m==='cpin'||m==='join')&&!b.cnape)){const Tf=b.aimPts?.[1]||Tc;O.fx=(Tf.x-4-Cc.wx)*w;O.fy=(Tf.y-MC-Cc.wy)*w;O.fa=.2*w;O.he+=-.06*w;}// Nackenbiss: beide Pranken auf dem Rücken
   if(W){O.ne+=W.up*.012;O.he+=W.shake;O.mouth=W.open;O.lip=Math.max(O.lip,W.brace);O.ear=-1*w;O.lash=.8+W.brace*.2;O.tdx=(O.tdx||0)+W.brace*2;}
   if(m==='rake'){const k=sm(u/.15)*sm((1-u)/.15),kick=(Math.sin(TAU*2*cl((u-.1)/.8,0,1)-Math.PI/2)*.5+.5)*k;// zwei Tritte mit beiden Hinterpfoten, Höhepunkt bei u = .3 und .7
    O.hy+=7*k;O.p-=.08*k;O.bend=(O.bend||0)+2*k;O.tdx=(4+16*kick)*k;O.tdy=-(2.5+6*kick)*k;O.ax=(6+12*kick)*k;O.ay=3*k;O.lash=1;O.claws=1;}}
+ else if(m==='wrestle'&&b.aimPts){const Cc=curOf(fig),A=b.aimPts,TH={x:(A[0].x+A[1].x)/2,y:Math.min(A[0].y,A[1].y)},LN=lean(Cc,SH,TH,27*SH.leg),e=sm(b.clock/.3)*sm((b.duration-b.clock)/.3),off=b.team?.17:0;
+  O.p=Math.max(LN.p,.78-cl((TH.x-40)/40,0,.4))*e;O.hx=LN.hx*e;O.hy=4*e;O.bend=-e;O.ta=.5*e;const L2={p:O.p,hx:O.hx};// KA4a: beide aufgerichtet, Pranken abwechselnd (Treffer bei v = .5)
+  for(let i=0;i<2;i++){const q=(b.clock-.3+off+i*.35)/.7;boxPaw(O,Cc,SH,A[i],b.clock>.3&&b.clock<b.duration-.3?q-Math.floor(q):0,i===1,L2,e);}
+  O.claws=e;O.ear=-e;O.lip=e;O.mouth=(.45+.25*Math.sin(b.clock*9))*e;O.ne=.2*e;O.lash=e;}
+ else if(m==='downed'){const e=sm(b.clock/.4),Hh=b.heldBy&&act(b.heldBy),k=Hh&&b.kickAt!=null?sm((b.clock-b.kickAt)/.12)*(1-sm((b.clock-b.kickAt-.12)/.3)):0;// KA4a: liegt auf der Seite, faucht, tritt nach oben
+  O.ear=-e;O.lip=e;O.mouth=(.5+.2*Math.sin(t*11))*e;O.lash=e;O.tdx=6*k;O.tdy=-8*k;O.claws=k;}
  else if(m==='box'&&b.aimPts){const Cc=curOf(fig),A=b.aimPts,TH={x:(A[0].x+A[1].x)/2,y:Math.min(A[0].y,A[1].y)},LN=lean(Cc,SH,TH,27*SH.leg),e=sm(u/.22)*sm((1-u)/.2);
   O.p=Math.max(LN.p,.78-cl((TH.x-40)/40,0,.4))*e;O.hx=LN.hx*e;// weit entfernte Ziele: weniger steil, damit die Pranken hinreichen
   O.hy=4*e;O.bend=-e;O.ta=.5*e;const L2={p:O.p,hx:O.hx};BOXV.forEach((v0,i)=>boxPaw(O,Cc,SH,A[i],(u-v0)/.5,i===1,L2,e));
@@ -333,6 +350,7 @@ function over(b,t){const fig=b.fig,SH=b.P.SH,m=b.mode,u=b.duration?cl(b.clock/b.
 // ---------------------------------------------------------------- Ein Schritt der Katze
 function foes(b){return S.battle.actors.filter(a=>a.team!==b.team&&!a.g.dead&&!a.surrendered&&!(a.katze&&a.fled));}
 function chooseTarget(b){const L=foes(b);if(!L.length)return null;
+ if(pride(b)){const r=prideTarget(b,L);if(r)return r;}
  const g=b.grudge&&L.find(a=>a.id===b.grudge);if(g&&dist(g,b)<260)return g;
  const up=L.filter(a=>a.katze||!(a.down&&M.health(a.g)<25));
  return (up.length?up:L).sort((p,q)=>dist(p,b)-dist(q,b))[0];}
@@ -342,35 +360,109 @@ K.leapMax=leapMax;K.leapMin=leapMin;
 // Wie schnell der Gegner auf die Katze zukommt (Bildpunkte je Sekunde) und wie lange Ducken und Wackeln bis zum Absprung dauern
 const closing=(b,T)=>{const dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1;return cl(-((b.tvx||0)*dx+(b.tvy||0)*dy)/d,0,220);},PREP=2,FLY=1.15;
 // Plan vor dem Angriff (KA3b): Anschleichen und Umkreisen aus der Ferne, Scheinangriff aus mittlerer Entfernung; selten, vorläufig (KA25)
-function planOf(b,T,d){const w=b.wantPlan;b.wantPlan=null;if(w)return w;if(b.energy<40||K.lame(b)>.3)return null;
+function planOf(b,T,d){const w=b.wantPlan;b.wantPlan=null;if(w)return w;
+ if(pride(b)&&K.OPT.sprung&&b.flanks<2&&d>leapMin(b)+60&&mates(b).some(m=>isLion(m)&&m.tvId===T.id&&dist(m,T)<d)&&Math.random()<.75){b.flanks++;return 'stalk';}// KA4a Rudel: ein anderer Löwe ist näher dran, dieser geht außen herum nach hintenif(b.energy<40||K.lame(b)>.3)return null;
  if(K.OPT.sprung&&d>240&&b.stalks<1&&Math.random()<.35)return 'stalk';if(d>120&&d<560&&b.feints<2&&Math.random()<.25)return 'feint';return null;}
 const safePart=(T,p)=>T.g.body[p]?.missing?'chest':p;
 function startAttack(b,T,kind){b.energy-=kind==='flurry'||kind==='box'||kind==='grab'?9:5;
  if(kind==='box'){b.parts=[pick([['head',.5],['ls',.25],['rs',.25]]),pick([['head',.35],['chest',.25],['ls',.2],['rs',.2]])].map(p=>safePart(T,p));state(b,'box',1.5);b.aimPts=b.parts.map(p=>aimPoint(b,T,p));b.aimPt=b.aimPts[0];b.boxes++;}
  else if(kind==='grab'){b.parts=['ls','rs'].map(p=>safePart(T,p));state(b,'grab',1.6);b.aimPts=b.parts.map(p=>aimPoint(b,T,p));b.aimPt=b.aimPts[0];b.grabs++;b.grabbed=null;b.pulled=false;}
- else if(kind==='flurry'){b.parts=[humanPart(T,'swipe'),humanPart(T,'swipe'),humanPart(T,'swipe')];state(b,'flurry',1.25);b.aimPts=b.parts.map(p=>aimPoint(b,T,human(T)?p:null));b.aimPt=b.aimPts[0];}
- else{b.part=human(T)?humanPart(T,kind):null;state(b,kind,kind==='bite'?.85:.78);b.aimPt=aimPoint(b,T,b.part);}b.targetId=T.id;}
+ else if(kind==='flurry'){b.parts=T.katze?[pick(C_SWIPE),pick(C_SWIPE),pick(C_SWIPE)]:[humanPart(T,'swipe'),humanPart(T,'swipe'),humanPart(T,'swipe')];state(b,'flurry',1.25);b.aimPts=b.parts.map(p=>aimPoint(b,T,human(T)||T.katze?p:null));b.aimPt=b.aimPts[0];}
+ else{b.part=human(T)?humanPart(T,kind):T.katze?pick(kind==='bite'?C_BITE:C_SWIPE):null;state(b,kind,kind==='bite'?.85:.78);b.aimPt=aimPoint(b,T,b.part);}b.targetId=T.id;}
+// ---------------------------------------------------------------- KA4a: Katze gegen Katze und Rudel
+// Echtes Verhalten: Rivalen richten sich voreinander auf und schlagen mit beiden Pranken nach Kopf und Hals, beißen in den Hals (die Mähne fängt
+// viel ab), wer umgeworfen wird, liegt auf der Seite und tritt mit den Hinterläufen nach oben; der Verlierer flieht meist (K.OPT.rival: Treffer
+// von Katzen kosten mehr Mut). Löwen jagen gemeinsam: alle gehen auf dieselbe Beute, einer von vorn, die anderen außen herum; hält einer die Beute,
+// wehren die anderen die Helfer ab oder packen die Beute an den Beinen. Werte vorläufig (KA25).
+const isLion=b=>b.P.bauart==='A'||/lion/.test(b.katze.breed||'');
+const mates=b=>S.battle.actors.filter(a=>a!==b&&a.katze&&a.team===b.team&&!a.g.dead&&!a.fled);
+const pride=b=>!!K.OPT.rudel&&isLion(b)&&mates(b).some(isLion);K.pride=pride;
+function holderOf(b,V){return mates(b).find(m=>(HOLD.includes(m.mode)||m.mode==='cpin')&&m.victim===V.id);}
+function prideTarget(b,L){
+ for(const m of mates(b)){if(!isLion(m)||!(HOLD.includes(m.mode)||m.mode==='cpin'))continue;const V=act(m.victim);if(!V||V.g.dead)continue;
+  const Hs=L.filter(a=>a!==V&&!fallen(a)&&!a.down&&!(a.katze&&a.mode==='downed')&&dist(a,V)<230);
+  if(Hs.length){const h=Hs.find(a=>a.id===b.guardId)||Hs.sort((p,q)=>dist(p,V)-dist(q,V))[0];/* bleibt bei dem Helfer, den es schon abwehrt */if(b.guardId!==h.id){b.guardId=h.id;b.guards++;log(b.g.name+' turns on '+h.g.name+', who was coming to help. Lions share the work.');}return h;}
+  if(dist(b,V)<520)return V;}
+ const tg=mates(b).filter(isLion).map(m=>act(m.tvId)).filter(a=>a&&L.includes(a));// sonst die Beute des nächsten Rudelgefährten
+ return tg.length?tg.sort((p,q)=>dist(p,b)-dist(q,b))[0]:null;}
+function canWrestle(b,T,any){if(!T||!T.katze||T.g.dead||b.g.dead||T.fig.jump||T.fig.turn||b.fig.jump||T.heldBy)return false;
+ if(!['approach','threat','stalk','feint','recoil'].includes(T.mode)&&!(any&&T.mode==='dodge'))return false;
+ const dx=T.x-b.x;return Math.abs(dx)<reachOf(b)+reachOf(T)+(any?40:20)&&Math.abs(T.y-b.y)<34&&C.facing(T.fig)===(dx<=0?1:-1)&&C.facing(b.fig)===(dx>=0?1:-1);}
+function startWrestle(b,T){const dur=rnd(2,3.4);for(const [x,y] of [[b,T],[T,b]]){releaseVictim(x);if(x.fig.mode!=='stand')C.pose(x.fig,'stand');state(x,'wrestle',dur);x.partner=y.id;x.inClinch=true;x.targetId=y.id;}
+ b.wrestles++;b.energy-=6;T.energy-=6;log(b.g.name+' and '+T.g.name+' rear up chest to chest and go at each other with both paws.');}
+const pw=x=>x.P.mass*(.5+cl(x.energy,0,100)/200)*(.4+.6*K.health(x)/100)*rnd(.7,1.3);
+function knockCat(V,by){const fg=V.fig;if(fg.jump){fg.jump=null;fg.mode='stand';fg.pose=null;}releaseVictim(V);V.inClinch=false;V.partner=null;state(V,'downed',rnd(2.5,3.5));V.heldBy=by.id;C.go(fg,null);C.pose(fg,'side');V.downs++;}
+function resolveWrestle(a,c){const A=pw(a),B=pw(c),win=A>=B?a:c,lose=win===a?c:a;a.inClinch=c.inClinch=false;
+ if(Math.random()<cl(.35+.4*(Math.max(A,B)/Math.max(1,Math.min(A,B))-1),.2,.8)){knockCat(lose,win);win.victim=lose.id;win.partner=null;state(win,'cpin');win.cnape=Math.random()<.3;log(win.g.name+' throws '+lose.g.name+' over onto its side and goes for the throat.');}
+ else{for(const [x,y] of [[a,c],[c,a]]){x.partner=null;x.from=y.id;state(x,'recoil',.6);x.cool=rnd(.5,1);}log(a.g.name+' and '+c.g.name+' break apart, both bleeding, neither convinced.');}}
+function stepWrestle(b,dt,t){const W=act(b.partner),P=b.P;
+ if(!W||W.g.dead||W.mode!=='wrestle'||W.partner!==b.id){b.inClinch=false;b.partner=null;state(b,'approach');b.cool=.4;return;}
+ C.go(b.fig,null);faceTo(b,W);b.aimPts=[aimPoint(b,W,'kopf'),aimPoint(b,W,'hals')];b.aimPt=b.aimPts[0];
+ // zwei Pranken abwechselnd, je 0,7 s ein Schlag, Treffer in der Mitte des Schlags (wie das Bild in over)
+ const off=b.team?.17:0;for(let i=0;i<2;i++){const q=(b.clock-.3+off+i*.35)/.7,q0=(b.clock-dt-.3+off+i*.35)/.7;
+  if(b.clock>.3&&b.clock<b.duration-.3&&Math.floor(q-.5)>Math.floor(q0-.5)&&dist(b,W)<reachOf(b)+reachOf(W)+40){if(i===0)b.chk={kind:'box',T:b.aimPts[0]};strike(b,W,'swipe',P.swipe*.4*rnd(.85,1.15),i?pick(C_BITE.slice(0,2)):pick(C_SWIPE));b.energy-=1.2;if(b.g.dead||W.g.dead)return;}}
+ if(b.clock>=b.duration&&(b.id<W.id||b.clock>b.duration+.4))resolveWrestle(b,W);}
+// Landung auf einer Katze: reißt sie auf die Seite (schwerer, von hinten: eher) oder beide richten sich auf und ringen
+function catLanding(b,T){b.landed++;const p=cl(.3+.35*(b.P.mass/Math.max(1,T.P.mass)-1)+(b.fromBehind?.3:0),.15,.9);
+ if(!T.fig.jump&&Math.random()<p){knockCat(T,b);b.victim=T.id;b.afterLand=true;log(b.g.name+' lands on '+T.g.name+' and rolls it over onto its side.');}
+ else{b.wrestleAfter=T.id;log(b.g.name+' crashes into '+T.g.name+'. It stays on its feet and rears up to meet it.');}}
+const rivalDone=(b,t)=>b.catHitAt!=null&&t-b.catHitAt<4&&K.health(b)<b.giveUp*K.OPT.rival;// KA4a: gegen Katzen gibt sie auf, bevor sie stirbt
+function standUp(b){delete b.heldBy;delete b.joinedBy;C.pose(b.fig,'stand');if(b.morale<30||rivalDone(b,S.battle?.time||0)){state(b,'flee',7);log(b.g.name+' scrambles up and runs. It knows when it has lost.');}else{state(b,'approach');b.cool=.3;}}
+function stepDowned(b,dt,t){const P=b.P;C.go(b.fig,null);let Hh=b.heldBy&&act(b.heldBy);
+ if(Hh&&(Hh.g.dead||Hh.victim!==b.id||!(CHOLD.includes(Hh.mode)||Hh.mode==='pounce'))){delete b.heldBy;Hh=null;b.duration=Math.min(b.duration,b.clock+.4);}
+ if(b.fig.mode!=='side'&&!b.fig.want)C.pose(b.fig,'side');
+ if(Hh){b.duration=Math.max(b.duration,b.clock+.5);
+  if(Hh.mode==='cpin'&&Hh.phase===1&&b.energy>8){// tritt mit beiden Hinterläufen nach dem Bauch des Halters und versucht, sich herauszuwinden
+   if(b.clock-(b.kickAt??-9)>=.6){b.kickAt=b.clock;b.kicks++;b.energy-=2;b.chk=null;strike(b,Hh,'swipe',P.swipe*.35*rnd(.85,1.15),'bauch');if(b.g.dead||Hh.g.dead)return;}
+   const jn=b.joinedBy&&act(b.joinedBy),pe=cl(.22*(P.mass/Math.max(1,Hh.P.mass))*(.4+b.energy/100)*(.5+P.wild),.03,.45)*(jn&&jn.mode==='join'?.5:1);
+   if(Math.random()<pe*dt){b.escapes++;releaseVictim(Hh);Hh.from=b.id;state(Hh,'recoil',.6);log(b.g.name+' twists free from under '+Hh.g.name+'.');standUp(b);}}}
+ else if(b.clock>=b.duration)standUp(b);}
+// Halten einer liegenden Katze (cpin) oder Mitpacken an den Beinen der Beute eines Rudelgefährten (join); Pranke auf der Brust, Maul an Hals bzw. Bein
+function stepCHold(b,V,dt,t){const P=b.P,fig=b.fig,s=scaleOf(b),m=b.mode,cat=V&&V.katze;
+ const end=(c=.4)=>{releaseVictim(b);state(b,'approach');b.cool=c;};
+ if(!V||V.g.dead){end(.6);return;}
+ if(m==='cpin'&&!(cat&&V.mode==='downed'&&V.heldBy===b.id)){end(.3);return;}
+ if(m==='join'){const Hm=holderOf(b,V),hp=foes(b).some(a=>a!==V&&!fallen(a)&&!a.down&&!(a.katze&&a.mode==='downed')&&dist(a,V)<230);// kommen Helfer, lässt es die Beine los und wehrt sie ab
+  if(!Hm||hp||!(cat?V.mode==='downed':fallen(V))||b.clock>7){end(.5);return;}if(cat)V.joinedBy=b.id;}
+ const part=m==='join'?b.legPart||'hl':'hals',gp=cat?partWorld(V,part):groundPoint(V,part);
+ if(b.phase===0){const f=b.x<=gp.x?1:-1,mr=(P.SH.L*.5+P.SH.neck*.7+7)*s,x=cl(gp.x-f*mr,BX[0],BX[1]),y=cl(V.y+(m==='join'?-14:3),BY[0],BY[1]),dd=head(b,x,y,'walk');
+  if(dd<8){halt(b);if(faceTo(b,gp)&&f===C.facing(fig)&&!fig.turn&&(fig.v||0)<2&&fig.mode==='stand'){b.phase=1;b.clock=0;b.tickAt=-9;b.interrupt=0;
+    if(m==='cpin'){b.cpins++;b.pins++;log(b.g.name+(b.cnape?' pins '+V.g.name+' down and sinks its fangs into the nape.':' stands over '+V.g.name+' and takes it by the throat.'));}
+    else{b.joins++;log(b.g.name+' joins in and takes '+V.g.name+' by the '+(cat?'hind leg':'leg')+'. Lions do not take turns.');}}}
+  if(b.clock>5)end(.3);return;}
+ halt(b);b.aimPt=aimPoint(b,V,part);const bp=cat?'brust':m==='join'?'belly':'chest';b.aimPts=[aimPoint(b,V,bp),aimPoint(b,V,cat?'bauch':'belly')];
+ if(b.clock-(b.tickAt<0?-.2:b.tickAt)>=(m==='join'?.6:.5)){b.tickAt=b.clock;b.energy-=1;b.chk={kind:'pin',T:b.aimPt};
+  if(m==='join')strike(b,V,'bite',P.bite*.45*rnd(.85,1.15),cat?'hl':part);else strike(b,V,b.cnape?'nape':'choke',(b.cnape?P.bite*.42:P.choke)*rnd(.85,1.15),'hals');}}
+
 function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b.cool=Math.max(0,b.cool-dt);b.leapCool=Math.max(0,b.leapCool-dt);b.hit=Math.max(0,b.hit-dt);stepSpray(b,dt);
  if(!b.g.dead){let bl=0;for(const p of PARTS){const v=b.bleed[p]||0;if(v>0){bl+=v;b.bleed[p]=v*Math.exp(-dt*.1);}}b.blood=Math.max(0,b.blood-bl*dt);
   if(bl>.25&&Math.random()<dt*6){const w=partWorld(b,PARTS[Math.floor(Math.random()*6)]);stain(w.x,w.y,1+Math.random()*2);}
   b.energy=Math.min(100,b.energy+dt*4*P.stam);if(b.blood<=16)die(b,bt.actors.find(a=>a.id===b.lastAttacker)||null,'Bled out');}
  if(b.g.dead){b.pool=b.pool||{r:0};b.pool.r=Math.min(22*P.sz,b.pool.r+dt*5);animate(b,dt,t);return;}
  let V=b.victim&&bt.actors.find(a=>a.id===b.victim);
- if(V&&V.g.dead&&HOLD.includes(b.mode)){log(b.g.name+' holds on a little longer, to be sure. '+V.g.name+' has stopped arguing.');releaseVictim(b);state(b,'approach');b.cool=.9;V=null;}
- if(b.morale<=0&&b.mode!=='flee'&&b.mode!=='gone'&&!fig.jump){releaseVictim(b);state(b,'flee',7);log(b.g.name+' has had enough and runs. Nobody asks for a refund to its face.');}
+ if(V&&V.g.dead&&(HOLD.includes(b.mode)||CHOLD.includes(b.mode))){log(b.g.name+' holds on a little longer, to be sure. '+V.g.name+' has stopped arguing.');releaseVictim(b);state(b,'approach');b.cool=.9;V=null;}
+ if((b.morale<=0||rivalDone(b,t))&&b.mode!=='flee'&&b.mode!=='gone'&&b.mode!=='downed'&&!fig.jump){b.inClinch=false;releaseVictim(b);state(b,'flee',7);log(b.g.name+' has had enough and runs. Nobody asks for a refund to its face.');}
  if(K.OPT.reakt&&b.team===0&&(K.force==='dodge'||K.force==='recoil')){b[K.force+'Next']=true;K.force=null;}
  const m=b.mode;
- if(m==='flee'){const d=head(b,b.x<520?BX[0]:BX[1],b.y,'gallop',true);if(b.clock>b.duration||d<16){b.fled=true;b.surrendered=true;state(b,'gone',99);}animate(b,dt,t);return;}
+ if(m==='flee'){if(fig.mode==='side'||fig.mode==='crouch')C.pose(fig,'stand');const d=head(b,b.x<520?BX[0]:BX[1],b.y,'gallop',true);if(b.clock>b.duration||d<16){b.fled=true;b.surrendered=true;state(b,'gone',99);}animate(b,dt,t);return;}
  if(m==='gone'){halt(b);animate(b,dt,t);return;}
+ if(m==='downed'){stepDowned(b,dt,t);animate(b,dt,t);return;}// KA4a: liegt auf der Seite (von einer Katze umgeworfen)
+ if(m==='wrestle'){stepWrestle(b,dt,t);animate(b,dt,t);return;}// KA4a: aufgerichtet ringen mit einer anderen Katze
+ if(m==='cpin'||m==='join'){stepCHold(b,V,dt,t);animate(b,dt,t);return;}// KA4a: hält eine liegende Katze, packt die Beute des Rudels an den Beinen
  // ---- Ansprung läuft (Sprung des Skeletts): Landung prüfen, danach niederhalten
  if(m==='pounce'&&b.phase===2){const J=fig.jump,T=bt.actors.find(a=>a.id===b.targetId);
   if(J&&!b.struck&&t-J.t0>=J.t2){b.struck=true;const s=scaleOf(b),f=C.facing(fig),px=b.x+f*(WXof(b)+J.dB)*s,gap=T?Math.hypot(T.x-px,(T.y-b.y)*1.2):1e9;K.lastLanding={gap,t};
    if(T&&!T.g.dead&&gap<34){const ok=strike(b,T,'ram',P.ram*rnd(.85,1.15),'chest');
     if(ok&&human(T)){b.landed++;if(!T.g.dead){M.knockdown(T,'Pulled down by '+b.g.name,3);bestSide(b,T);T.kx=(T.kx||0)+f*26;b.victim=T.id;b.afterLand=true;
       log(b.g.name+' lands on '+T.g.name+' with everything it weighs. He goes down under it.');}else log(b.g.name+' lands on '+T.g.name+'. The landing was the whole fight.');}
-    else if(human(T))log(T.g.name+' twists aside. '+b.g.name+' lands on sand and takes it personally.');}
+    else if(human(T))log(T.g.name+' twists aside. '+b.g.name+' lands on sand and takes it personally.');
+    else if(ok&&T.katze&&!T.g.dead)catLanding(b,T);}
    else if(T)log(b.g.name+' springs and finds only sand where '+T.g.name+' was standing.');}
-  if(!J){b.leapCool=rnd(3.5,6);const Vv=b.afterLand&&bt.actors.find(a=>a.id===b.victim);b.afterLand=false;if(Vv&&!Vv.g.dead&&fallen(Vv)){state(b,'pin');if(b.fromBehind)b.wantHold='nape';}else{releaseVictim(b);state(b,'approach');b.cool=.4;}b.fromBehind=false;}
+  if(!J){b.leapCool=rnd(3.5,6);const Vv=b.afterLand&&bt.actors.find(a=>a.id===b.victim);b.afterLand=false;const Wr=b.wrestleAfter&&act(b.wrestleAfter);b.wrestleAfter=null;
+  if(Vv&&!Vv.g.dead&&fallen(Vv)){state(b,'pin');if(b.fromBehind)b.wantHold='nape';}
+  else if(Vv&&Vv.katze&&!Vv.g.dead&&Vv.heldBy===b.id){state(b,'cpin');b.cnape=b.fromBehind||Math.random()<.3;}
+  else if(Wr&&canWrestle(b,Wr,true))startWrestle(b,Wr);
+  else{releaseVictim(b);state(b,'approach');b.cool=.4;}b.fromBehind=false;}
   animate(b,dt,t);return;}
  const T=HOLD.includes(m)&&V?V:chooseTarget(b);
  if(!T){halt(b);if(m!=='approach')state(b,'approach');animate(b,dt,t);return;}
@@ -385,18 +477,21 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
   // Übungsmodus (KA3d, wie Bär B3b2): ohne Auftrag geht die Katze der Seite A nur an ihren Platz vor der Übungsfigur und wartet
   const ub=K.OPT.ueben&&b.team===0&&!f&&!K.force&&!b.wantHold&&!b.wantNext&&!b.wantLeap&&!b.wantPlan;if(ub){b.threatDone=true;b.planned=true;b.retort=null;}
   if(ub){const sp=spot(b,T);if(fallen(T)){halt(b);faceTo(b,T);}else{const dd=head(b,sp.x,sp.y,d>130?'trot':'walk');if(dd<10){halt(b);faceTo(b,T);}}}
+  else if(T.katze&&T.mode==='downed'&&!T.heldBy&&d<300){b.victim=T.id;T.heldBy=b.id;T.duration=Math.max(T.duration,T.clock+2.5);state(b,'cpin');b.cnape=Math.random()<.3;}
+  else if(pride(b)&&(fallen(T)||T.katze&&T.mode==='downed')&&holderOf(b,T)&&(b.joinAt==null||t-b.joinAt>2)){b.victim=T.id;b.joinAt=t;state(b,'join');b.legPart=human(T)?pick([['lt',.3],['rt',.3],['lsh',.2],['rsh',.2]]):'hl';}
   else if(fallen(T)&&!T.pinnedBy){b.victim=T.id;state(b,'pin');}
   else if(!b.threatDone&&(d>260&&closing(b,T)<40&&b.clock>.6||f==='threat')){b.threatDone=true;state(b,'threat',2.4);C.express(fig,'roar',t);log(b.g.name+' roars. The front rows remember an appointment.');}
   else if((!b.planned||t>(b.planAt||0)+4&&d>120)&&!rt&&human(T)&&!fallen(T)&&!f){b.planned=true;b.planAt=t;const pl=planOf(b,T,d);
    if(pl==='stalk'){state(b,'stalk',12);b.targetId=T.id;b.stalks++;log(b.g.name+' drops low and starts to circle '+T.g.name+'. It is in no hurry. He is.');}
    else if(pl==='feint'){state(b,'feint',5);b.targetId=T.id;b.feints++;}}
-  else if(!rt&&K.OPT.sprung&&!fallen(T)&&(b.wantLeap||!(K.OPT.ueben&&b.team===0)&&b.leapCool<=0&&b.energy>30&&d>leapMin(b)+30&&K.lame(b)<.45)){b.wantLeap=false;state(b,'pounce',7);b.targetId=T.id;}
+  else if(!rt&&K.OPT.sprung&&!fallen(T)&&!(T.katze&&(T.mode==='downed'||T.mode==='wrestle'))&&(b.wantLeap||!(K.OPT.ueben&&b.team===0)&&b.leapCool<=0&&b.energy>30&&d>leapMin(b)+30&&K.lame(b)<.45)){b.wantLeap=false;state(b,'pounce',7);b.targetId=T.id;}
   else{const sp=spot(b,T),dd=head(b,sp.x,sp.y,d>280?'gallop':d>130?'trot':'walk');if(dd<10)faceTo(b,T);
    if(['swipe','flurry','bite','box','grab'].includes(f)&&!inReach(b,T))K.force=f;// Knopf gedrückt: erst hingehen
    if(inReach(b,T)&&(b.cool<=0||rt===T)&&(fig.v||0)<30&&!fig.turn&&!fig.turnWant&&fig.mode==='stand'){halt(b);let k=f&&f!=='threat'?f:null;
     if(!k&&rt===T){k=Math.random()<.6?'swipe':'bite';b.retorts++;b.retort=null;}
     if(!k)k=pick([['swipe',.42],['flurry',b.energy>25?.25:.05],['bite',.2],['box',human(T)&&b.energy>25?P.boxP:0],['grab',human(T)&&b.energy>30?P.grabP:0]]);
-    if((k==='box'||k==='grab')&&!human(T))k='swipe';startAttack(b,T,k);}}}
+    if(T.katze&&K.OPT.ringen&&(k==='box'||!f&&Math.random()<(P.bauart==='B'||P.bauart==='K'?.45:.32))&&canWrestle(b,T))startWrestle(b,T);// KA4a: gegen Katzen oft aufgerichtet ringen
+    else{if((k==='box'||k==='grab')&&!human(T))k='swipe';startAttack(b,T,k);}}}}
  else if(m==='threat'){halt(b);faceTo(b,T);if(b.clock>b.duration||d<115&&b.clock>.5){state(b,'approach');b.cool=.2;}}
  else if(m==='pounce'){const mx=leapMax(b),mn=leapMin(b);
   if(fallen(T)||T.g.dead||b.clock>b.duration||b.phase===0&&d<mn&&!b.forcedLeap){if(b.phase===1)C.pose(fig,'stand');state(b,'approach');b.leapCool=1.5;}
@@ -621,6 +716,9 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
   M.collisionPairs({actors:b.actors.filter(a=>!a.katze&&!(a.lion&&(a.mode==='leap'||a.g.dead)))});
   // Menschen stehen nicht in der Katze: der Schwerere bleibt, der Leichtere weicht (nicht im Sprung, sonst könnte sie nie landen)
   for(const c of b.actors)if(c.katze&&!c.g.dead&&!c.fig.jump)for(const a of b.actors)if(!a.katze&&!a.g.dead&&!a.pinnedBy&&!(a.fallTimer>0)){const dx=a.x-c.x,dy=a.y-c.y,d=Math.hypot(dx,dy*1.6)||1,min=(c.r+(a.r||14))*.8;if(d<min){a.x+=dx/d*(min-d)*.5;a.y+=dy/d*(min-d)*.3;}}
+  // KA4a: Katzen stehen nicht ineinander (nicht im Sprung, nicht im Ringen oder Halten, nicht liegend)
+  const free=c=>c.katze&&!c.g.dead&&!c.fig.jump&&!['downed','wrestle','cpin','join','pin','nape','rake','drag','tear','scalp'].includes(c.mode);
+  for(let i=0;i<b.actors.length;i++){const c=b.actors[i];if(!free(c))continue;for(let j=i+1;j<b.actors.length;j++){const e=b.actors[j];if(!free(e))continue;const dx=e.x-c.x,dy=e.y-c.y,d=Math.hypot(dx,dy*1.6)||1,min=(c.r+e.r)*.75;if(d<min){const k=(min-d)/d,wc=e.P.mass/(c.P.mass+e.P.mass);c.x-=dx*k*wc*.5;c.y-=dy*k*wc*.3;e.x+=dx*k*(1-wc)*.5;e.y+=dy*k*(1-wc)*.3;}}}
   M.stepProjectiles(dt);
   for(const a of b.actors)if(a.g.dead&&!a.death)a.death=true;
  }finally{H?.setSim?.(false);}
@@ -632,8 +730,8 @@ K.fixed=fixed;
 const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
-K.series=function(make,n=20,maxSeconds=K.TMAX+5){const CNT=['stalks','lurks','feints','boxes','grabs','napes','rakes','dragged','dodges','recoils','retorts','tears','scalps','faces','snaps'],old=S.battle,R={n,wins:[0,0],draw:0,time:0,pounces:0,landed:0,pins:0,deadCats:0,fled:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
+K.series=function(make,n=20,maxSeconds=K.TMAX+5){const CNT=['stalks','lurks','feints','boxes','grabs','napes','rakes','dragged','dodges','recoils','retorts','tears','scalps','faces','snaps','wrestles','cpins','escapes','kicks','guards','joins','flanks','downs'],old=S.battle,R={n,wins:[0,0],draw:0,time:0,pounces:0,landed:0,pins:0,deadCats:0,fled:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
  for(let i=0;i<n;i++){const b=K.build(make());b.time=b.startTime=0;S.battle=b;M.stains.length=0;let k=0;while(!b.ende&&k++<maxSeconds*60)fixed(1/60);
-  const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;R.fightsTear=(R.fightsTear||0)+(b.actors.some(a=>a.katze&&a.tears>0||a.lion&&!a.katze&&b.actors.some(h=>!h.lion&&human(h)&&Object.values(h.g.body).some(p=>p.missing)))?1:0);R.deadLions=(R.deadLions||0)+b.actors.filter(a=>a.lion&&!a.katze&&a.g.dead).length;R.fightsScalp=(R.fightsScalp||0)+(b.actors.some(a=>a.katze&&a.scalps>0)?1:0);R.deadHumans=(R.deadHumans||0)+b.actors.filter(a=>!a.katze&&!a.lion&&a.g.dead).length;for(const a of b.actors)if(a.katze){R.pounces+=a.pounces;R.landed+=a.landed;R.pins+=a.pins;for(const k of CNT)R[k]+=a[k]||0;if(a.g.dead)R.deadCats++;if(a.fled)R.fled++;}}
+  const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;R.fightsTear=(R.fightsTear||0)+(b.actors.some(a=>a.katze&&a.tears>0||a.lion&&!a.katze&&b.actors.some(h=>!h.lion&&human(h)&&Object.values(h.g.body).some(p=>p.missing)))?1:0);R.deadLions=(R.deadLions||0)+b.actors.filter(a=>a.lion&&!a.katze&&a.g.dead).length;R.fightsScalp=(R.fightsScalp||0)+(b.actors.some(a=>a.katze&&a.scalps>0)?1:0);R.deadHumans=(R.deadHumans||0)+b.actors.filter(a=>!a.katze&&!a.lion&&a.g.dead).length;for(const a of b.actors)if(a.katze){R.pounces+=a.pounces;R.landed+=a.landed;R.pins+=a.pins;for(const k of CNT)R[k]+=a[k]||0;if(a.g.dead)R.deadCats++;if(a.fled)R.fled++;}R.fightsFled=(R.fightsFled||0)+(b.actors.some(a=>a.katze&&a.fled)?1:0);}
  R.time/=n;R.ms=performance.now()-t0;S.battle=old;return R;};
 })();
