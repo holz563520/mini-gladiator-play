@@ -21,7 +21,7 @@ function zk(r){return r.art+':'+r.id}
 function eigenObj(o){return !!o&&(o.besitz==='spieler'||o.eigner==='spieler'||!!o.spieler)}
 function angeworben(W,pid){var t=W.tag|0;return liste(W.beziehungen).some(function(b){return b.von==='spieler'&&b.zu===pid&&b.art==='patronage'&&(!(b.bis>0)||b.bis>t)})}
 // Insider (N10d1): angeworbener Leiter; beim Gebäude auch Leute desselben Gebäudes (Spiel: geb-Nummer, Kennung „b“+Nummer), beim Ort irgendwer im Ort
-function insider(W,r){var t=W.tag|0;if(r.leiter&&!r.leiter.spieler&&lebt(r.leiter,t)&&angeworben(W,r.leiter.id))return r.leiter;
+function insider(W,r){var t=W.tag|0,l0=r.leiter||leiterVon(W,r);if(l0&&!l0.spieler&&lebt(l0,t)&&angeworben(W,l0.id))return l0;   // N10d2b2: auch der Vorarbeiter eines Außenpostens (obj.leiter)
  if(r.art!=='gebaeude'&&r.art!=='ort')return null;var o=r.obj,best=null;
  liste(W.personen).forEach(function(q){if(best||q.spieler||!lebt(q,t)||!angeworben(W,q.id))return;
   if(r.art==='ort'?q.ort===r.id:q.geb!=null&&(o.geb!=null&&o.geb===q.geb&&q.ort===o.ort||'b'+q.geb===r.id&&q.ort===o.ort))best=q});return best}

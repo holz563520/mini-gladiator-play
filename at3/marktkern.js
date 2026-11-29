@@ -16,6 +16,7 @@
 // N12b2a: Einkauf des Parks. einkauf {id, zellen, waren} → markt {id, tag, preise: [{zelle, k, b, p, v, g}]} (Orte über ihre Erdzelle, nur vorbereitete;
 // fehlt ein Ort, steht er nicht in der Liste); ekKauf {l: [zelle, Ware, Menge]*} senkt den Vorrat (markt.ekKauf). Notausschalter ?n12b2=0 (keine Antwort).
 // N10d2b: raub {id, schl} (Schlüssel einer echten Reise wie bei ladung) → markt {id, tag, raub: {waren, wert, an} oder null}; die Ladung kommt am Ziel nicht an.
+// N10d2b2: sabotage {id, k, l} → markt {id, tag, sab: {n, weg, wert} oder null} (sabotageAn).
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -55,6 +56,17 @@ var SCHILD_MAX=256;
 function antwortSchilder(f,g){var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
   var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100)}
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
+// N10d2b2: Sabotage-Folgen im Marktkern. l = Einträge {w: Ware | g: Gruppe | geb: Gebäudeart, a: Anteil in % (negativ), t: Tage} oder {weg: [[Ware, Menge]]} (Überfall am Außenposten).
+// Ware: der Anteil ihres heutigen Angebots im Ort; Gruppe: der Anteil des Gruppenangebots; Gebäudeart: der Anteil dessen, was ein Gebäude dieser Art je Tag macht. Ab dem
+// laufenden Spieltag des Orts für t Tage (markt.sabotage); bleibt mit dem Marktstand (N15b2c2). Rückgabe {n: Einträge, weg: [[Ware, Menge]], wert}.
+function sabotageAn(k,l){var r={n:0,weg:[],wert:0},G=M.NG,o=k*G,von=M.tag[k],fl=null;
+ l.forEach(function(e){if(!e||typeof e!=='object')return;var a=-(+e.a||0)/100,t=Math.max(0,Math.min(60,e.t|0));
+  if(Array.isArray(e.weg)){e.weg.slice(0,8).forEach(function(x){var g=MD.wg[x[0]];if(g==null)return;var m=MK.vorratWeg(M,k,g,+x[1]||0);if(m>0){r.weg.push([x[0],m]);r.wert+=m*((MD.W[x[0]]&&MD.W[x[0]].preis)||1)*M.p[o+g]}});return}
+  if(!(a>0)||!t)return;if(a>1)a=1;
+  if(e.w!=null){if(!fl)fl=MK.fluss(MD,LW,O.bilanz(seed,O.roh(seed,A,k,ON),PD));var x=fl.waren[e.w],g=MD.wg[e.w];if(x&&g!=null&&MK.sabotage(M,k,g,a*x.an,von,von+t))r.n++}
+  else if(e.g!=null){var q=MD.gi[e.g];if(q!=null&&MK.sabotage(M,k,q,a*M.an[o+q],von,von+t))r.n++}
+  else if(e.geb!=null){var B=MK.gebAus(MD,String(e.geb)),S={};Object.keys(B).forEach(function(w){var g=MD.wg[w];S[g]=(S[g]||0)+B[w]});Object.keys(S).forEach(function(g){if(MK.sabotage(M,k,+g,a*S[g],von,von+t))r.n++})}});
+ ST.sab=(ST.sab|0)+r.n;return r}
 var EKA=!/[?&]n12b2=0/.test(Q),ZK=null;
 function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xffffff,i)}var k=ZK.get(z);return k==null?-1:k}
 function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;L.push(I)});
@@ -119,6 +131,7 @@ function nachricht(d){
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
  else if(d.art==='raub'){var R=null;if(H&&M&&PH>0&&Array.isArray(d.schl)){R=HA.raub(MD,M,H,d.schl.map(Number));ST.raub=(ST.raub|0)+(R?1:0)}antwort({art:'markt',id:d.id,gen:gen,tag:T,raub:R})}   // N10d2b: Überfall, Ladung weg (handel.raub)
+ else if(d.art==='sabotage'){var SR=null;if(M&&d.k>=0&&d.k<n&&Array.isArray(d.l)){if(!H)vor(d.k|0);if(M.hat[d.k|0])SR=sabotageAn(d.k|0,d.l.slice(0,8))}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,sab:SR})}   // N10d2b2: Sabotage-Folgen (Angebot weniger auf Zeit, Vorrat weg)
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
  else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
  else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten

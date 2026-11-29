@@ -40,7 +40,8 @@
  },
  "texte":{
   "dwi.f.schuld":"{name} takes the blame: reputation {d}.",
-  "dwi.f.beraubt":"{name} lost the cargo: reputation {d}."
+  "dwi.f.beraubt":"{name} lost the cargo: reputation {d}.",
+  "dwi.f.hehler":"A fence pays you {n} gold."
  },
  "beispiel":{
   "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel), läuft nach den Aufträgen von handlungen.json, N10d1 und N10c1, die Kasse steht dafür auf 1.000 Gold (gold an s1): Die Weinpresse von Cassivel brennt (Insider Brindle aus der angeworbenen Winzergilde, halber Preis) und steht still, zweimal geht nicht; die Loge des Spielers bleibt heil; Lantern Quay verliert den Kornspeicher; die Furtwache brennt und wird geplündert; der Weinzug wird überfallen und ist danach leer; die Salzkarawane hat nichts geladen; eigener Karren und eigene Zollhütte sind tabu; zum Schluss reicht das Gold nicht.",

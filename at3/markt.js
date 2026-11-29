@@ -50,8 +50,8 @@ function setze(MD,M,k,fl){var G=M.NG,o=k*G,S=MD.MJ.sollTage;for(var g=0;g<G;g++)
 // Zielpreis aus Vorrat v, Angebot a, Bedarf b
 function ziel(MJ,v,a,b){if(!(b>0))return a>0?MJ.pMin:1;var S=MJ.sollTage,r=(v+a*S)/(2*b*S),f=r>0?Math.pow(r,-MJ.elast):MJ.pMax;return f<MJ.pMin?MJ.pMin:f>MJ.pMax?MJ.pMax:f}
 // Ein Spieltag für Ort k, Faktor fa (Einwohner zur Spielzeit / Grundeinwohner). Rückgabe: größte Änderung (relativ), daran erkennt bis() die Ruhe
-function schritt(MD,M,k,fa){var MJ=MD.MJ,G=M.NG,o=k*G,S=MJ.sollTage,K=MJ.kapTage,D=MJ.daempf,MS=MJ.maxSchritt,mx=0;
- for(var g=0;g<G;g++){var v0=M.v[o+g];var i=o+g,a=M.an[i]*fa,b=M.be[i]*fa,v=M.v[i]+a,u=b<v?b:v;v-=u;M.fehl[i]=b-u;
+function schritt(MD,M,k,fa,ab){var MJ=MD.MJ,G=M.NG,o=k*G,S=MJ.sollTage,K=MJ.kapTage,D=MJ.daempf,MS=MJ.maxSchritt,mx=0;
+ for(var g=0;g<G;g++){var v0=M.v[o+g];var i=o+g,a=M.an[i]*fa,b=M.be[i]*fa;if(ab&&ab[g]){a-=ab[g]*fa;if(a<0)a=0}var v=M.v[i]+a,u=b<v?b:v;v-=u;M.fehl[i]=b-u;
   var so=b*S;if(v>so)v-=(v-so)*MD.GR[g].rate;var cap=K*(a>b?a:b);if(v>cap)v=cap;M.v[i]=v;
   var p=M.p[i],z=ziel(MJ,v,a,b),d=(z-p)*D,m=p*MS;if(d>m)d=m;else if(d<-m)d=-m;M.p[i]=p+d;
   var dv=Math.abs(v-v0)/(v0+1),dp=Math.abs(d)/p;if(dv>mx)mx=dv;if(dp>mx)mx=dp}
@@ -61,14 +61,26 @@ function schritt(MD,M,k,fa){var MJ=MD.MJ,G=M.NG,o=k*G,S=MJ.sollTage,K=MJ.kapTage
 var RUHE=1e-6;
 function bis(MD,M,k,zt,faktor,EPOCHE){var n=0;EPOCHE=EPOCHE||10;while(M.tag[k]<zt){var t=M.tag[k],e=t>0?Math.floor(t/EPOCHE):0;
   if(e!==M.ep[k]){M.ep[k]=e;var f=faktor?faktor(k,e):1;if(f!==M.f[k])M.ruh[k]=0;M.f[k]=f}
+  var ab=M.sab&&M.sab.length?abzug(M,k,t):null;if(ab)M.ruh[k]=0;   // N10d2b2: Sabotage drückt das Angebot, solange sie wirkt (keine Ruhe)
   if(M.ruh[k]){M.tag[k]=Math.min(zt,(e+1)*EPOCHE);continue}
-  if(schritt(MD,M,k,M.f[k])<RUHE)M.ruh[k]=1;n++}return n}
+  if(schritt(MD,M,k,M.f[k],ab)<RUHE)M.ruh[k]=1;n++}return n}
+// N10d2b2: Sabotage-Folgen im Markt. M.sab = flache Liste [k, Gruppe, Menge je Tag (ohne Einwohnerfaktor), ab Tag, bis Tag]*; höchstens SABMAX Einträge.
+// Kosten nur für Orte mit Eintrag (eine kurze Liste), sonst ein Längenvergleich je Ort und Tag. Abgelaufenes fällt beim nächsten Eintrag weg. Kommt mit dem Marktstand (N15b2c2).
+var SABMAX=256,SL=5;
+// Waren eines einzelnen Gebäudes je Spieltag (wie fluss für ein Leitgebäude mit n = 1): {Ware: Menge}
+function gebAus(MD,typ){var R={};(MD.rezGeb[typ]||[]).forEach(function(r){var t=MD.tag/(r.sek||MD.tag);(r.aus||[]).forEach(function(a){if(MD.wg[a.w]!=null)R[a.w]=(R[a.w]||0)+t*(a.n||1)})});return R}
+function abzug(M,k,t){var S=M.sab,ab=null;for(var x=0;x<S.length;x+=SL)if(S[x]===k&&t>=S[x+3]&&t<S[x+4]){if(!ab)ab=new Float64Array(M.NG);ab[S[x+1]]+=S[x+2]}return ab}
+function sabotage(M,k,g,menge,von,bis){if(!(menge>0)||!(bis>von)||g<0||g>=M.NG||k<0||k>=M.n)return false;var S=M.sab||(M.sab=[]),L=[];
+ for(var x=0;x<S.length;x+=SL)if(S[x+4]>von)L.push(S[x],S[x+1],S[x+2],S[x+3],S[x+4]);if(L.length>=SABMAX*SL)L.splice(0,SL);L.push(k,g,menge,von,bis);M.sab=L;M.ruh[k]=0;return true}
+// Vorrat einer Gruppe senken (Überfall am Außenposten); Rückgabe: tatsächlich genommene Menge
+function vorratWeg(M,k,g,m){if(!(m>0)||g<0||g>=M.NG||k<0||k>=M.n||!M.hat[k])return 0;var i=k*M.NG+g,t=Math.min(m,Math.max(0,M.v[i]));M.v[i]-=t;M.ruh[k]=0;return t}
+function sabAktiv(M,k,t){var S=M.sab||[],r={};for(var x=0;x<S.length;x+=SL)if(S[x]===k&&t>=S[x+3]&&t<S[x+4])r[S[x+1]]=Math.max(r[S[x+1]]|0,S[x+4]);return r}
 
 function ampel(MJ,p){return p<MJ.billig?'cheap':p>MJ.teuer?'dear':'fair'}
 // Auskunft für Ort k: je Gruppe Preis (Faktor und Geld), Vorrat, Angebot, Bedarf, Fehlmenge (heute, mit Faktor)
-function info(MD,M,k){var G=M.NG,o=k*G,fa=M.f[k],L=[];
- for(var g=0;g<G;g++){var i=o+g,a=M.an[i]*fa,b=M.be[i]*fa;if(!(a>0)&&!(b>0))continue;var x=MD.GR[g];
-  L.push({id:x.id,name:x.name,p:M.p[i],preis:x.basis*M.p[i],v:M.v[i],an:a,be:b,fehl:M.fehl[i],ampel:ampel(MD.MJ,M.p[i])})}
+function info(MD,M,k){var G=M.NG,o=k*G,fa=M.f[k],L=[],ab=M.sab&&M.sab.length?abzug(M,k,M.tag[k]):null,SB=ab?sabAktiv(M,k,M.tag[k]):null;
+ for(var g=0;g<G;g++){var i=o+g,a=M.an[i]*fa,b=M.be[i]*fa;if(!(a>0)&&!(b>0))continue;var x=MD.GR[g];if(ab&&ab[g])a=Math.max(0,a-ab[g]*fa);   // N10d2b2: Angebot nach Sabotage
+  var e={id:x.id,name:x.name,p:M.p[i],preis:x.basis*M.p[i],v:M.v[i],an:a,be:b,fehl:M.fehl[i],ampel:ampel(MD.MJ,M.p[i])};if(SB&&SB[g])e.sab=SB[g];L.push(e)}
  return{k:k,tag:M.tag[k],faktor:fa,gruppen:L}}
 // Einzelne Waren eines Orts (Details): aus den Strömen fl, Preis = Grundpreis der Ware × Faktor ihrer Gruppe
 function details(MD,M,k,fl){var G=M.NG,o=k*G,fa=M.f[k],L=[];
@@ -89,11 +101,12 @@ function auspacken(P,A){if(!P||P.l!==A.length)return false;var C=A.constructor,E
  if(!ok(P.i)||!ok(P.w)||P.i.length%4||P.w.length!==P.i.length/4*E)return false;var I=new Uint32Array(kopie(P.i).buffer),W=new C(kopie(P.w).buffer);
  for(var i=0;i<I.length;i++)if(I[i]>=A.length)return false;A.fill(P.d||0);for(i=0;i<I.length;i++)A[I[i]]=W[i];return true}
 var FELDER=[['v',0],['p',1],['fehl',0],['tag',0],['ep',-1],['ruh',0],['f',1]];   // an, be, hat kommen beim Vorbereiten wieder aus Seed und Ortsbilanz
-function sichern(M){var o={n:M.n,NG:M.NG};FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});return o}
+function sichern(M){var o={n:M.n,NG:M.NG};FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});if(M.sab&&M.sab.length)o.sab=M.sab.slice();return o}   // N10d2b2: laufende Sabotage mit
 // Geladenen Stand in den vorbereiteten Markt M (alle Orte hat=1). Prüft zuerst alles, ändert nur bei Erfolg. Rückgabe true/false
 function laden(M,o){if(!o||o.n!==M.n||o.NG!==M.NG)return false;var T={};
  for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new M[f].constructor(M[f].length);if(!auspacken(o[f],A))return false;T[f]=A}
- for(var f in T)M[f].set(T[f]);return true}
+ var sab=Array.isArray(o.sab)&&o.sab.length%SL===0&&o.sab.length<=SABMAX*SL&&o.sab.every(function(v){return typeof v==='number'&&isFinite(v)})?o.sab.slice():[];   // N10d2b2: alte Stände ohne sab
+ for(var f in T)M[f].set(T[f]);M.sab=sab;return true}
 
 // N12b2a: Einkauf des Parks (einkauf.js im Weltkern, über den Hauptkern). ekInfo: je Ware der Liste ids (waren.json-Kennungen) Grundpreis, Preisfaktor
 // und Vorrat ihrer Gruppe sowie die Gruppe (Waren derselben Gruppe teilen sich den Vorrat). ekKauf: der Kauf senkt den Vorrat der Gruppe (nie unter 0)
@@ -103,7 +116,7 @@ function ekInfo(MD,M,k,ids){var G=M.NG,o=k*G,b=[],p=[],v=[],g=[];ids.forEach(fun
  return{b:b,p:p,v:v,g:g}}
 function ekKauf(MD,M,k,id,m){var q=MD.wg[id];if(q==null||!(m>0)||!M.hat[k])return 0;var i=k*M.NG+q,t=Math.min(m,Math.max(0,M.v[i]));M.v[i]-=t;M.ruh[k]=0;return t}
 
-var API={ekInfo:ekInfo,ekKauf:ekKauf,daten:daten,fluss:fluss,neu:neu,setze:setze,ziel:ziel,schritt:schritt,bis:bis,ampel:ampel,info:info,details:details,sichern:sichern,laden:laden,packen:packen,auspacken:auspacken};
+var API={gebAus:gebAus,sabotage:sabotage,vorratWeg:vorratWeg,sabAktiv:sabAktiv,abzug:abzug,SL:SL,ekInfo:ekInfo,ekKauf:ekKauf,daten:daten,fluss:fluss,neu:neu,setze:setze,ziel:ziel,schritt:schritt,bis:bis,ampel:ampel,info:info,details:details,sichern:sichern,laden:laden,packen:packen,auspacken:auspacken};
 root.AT3MARKT=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:this);

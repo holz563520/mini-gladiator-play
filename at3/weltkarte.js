@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='be7b4c1e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='040d2c16', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -904,6 +904,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},
   handelEchte:function(b){if(N15A&&!tot&&b&&b.length&&!/[?&]n15b2c=0/.test(location.search))zumMarkt({art:'echt',buf:b})},   // N15b2c: echte Ankunft und Rast der Händler an den Marktkern
   raub:function(S){return new Promise(function(ok){if(!N15A||tot||!S||S.length<7)return ok(null);var id=++mkNr;mkF[id]=ok;if(!zumMarkt({art:'raub',id:id,schl:Array.prototype.slice.call(S,0,7)}))delete mkF[id],ok(null)})},   // N10d2b: Überfall auf eine Karawane (Marktkern)
+  sabotage:function(k,l){return new Promise(function(ok){if(!N15A||tot||!(k>=0)||!Array.isArray(l)||!l.length)return ok(null);var id=++mkNr;mkF[id]=ok;if(!zumMarkt({art:'sabotage',id:id,k:k|0,l:l.slice(0,8)}))delete mkF[id],ok(null)})},   // N10d2b2: Sabotage-Folgen im Marktkern (Angebot weniger auf Zeit, Vorrat weg)
   einkaufPreise:function(Z,W){return new Promise(function(ok){if(!N15A||tot||!Z||!Z.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'einkauf',id:id,zellen:Z.slice(0,16),waren:W}))delete mkF[id],ok(null)})},   // N12b2a: Preise und Vorrat der nächsten Orte für den Verwalter
   einkaufKauf:function(l){return !!(N15A&&!tot&&l&&l.length&&zumMarkt({art:'ekKauf',l:l}))},   // N12b2a: Kauf senkt den Vorrat des Orts
   ladung:function(L){return new Promise(function(ok){if(!N15A||tot||!L||!L.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'ladung',id:id,liste:L.slice(0,7*64)}))delete mkF[id],ok(null)})},   // N15b2a: Ladung echter Reisen

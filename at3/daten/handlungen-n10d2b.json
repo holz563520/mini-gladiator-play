@@ -1,23 +1,35 @@
 {
- "format":1,
- "hinweis":"Überfall im Spiel, Teil N10d2b1 (29.11.2026): Karawane im Verkehr (N13d) antippen → „Deal with it“ → Überfall mit der echten Ladung aus dem Marktkern (N15b2). Preis, Hehleranteil, Ruf und Handel kommen aus handlungen-n10d2.json (ueberfall). Hier nur die Wachen je Reiseart (Vorschlag, Regel 11) und die Texte. frei:false = Vorschläge.",
- "hehlerMax":150,
- "hehlerHinweis":"Vorschlag: Ein Hehler zahlt höchstens 150 Gold je Überfall (25 % des Werts aus handlungen-n10d2.json, gedeckelt). Ohne Deckel brachte eine echte Karawane im Test rund 1.000 Gold für 50 Gold Einsatz.",
- "wachen":{"zuFuss":0,"karren":1,"reiter":1,"karawane":2},
- "artNamen":["zuFuss","karren","reiter","karawane"],
- "texte":{
-  "ue.titel":"Deal with it: {wer}",
-  "ue.wachen":"{n} guards, bored and underpaid.",
-  "ue.keine":"No guards. Trust is cheap until it is not.",
-  "ue.ladung":"{ladung} gone. Worth {wert} gold at {nach}.",
-  "ue.hehler":"A fence pays you {n} gold.",
-  "ue.fehlt":"{nach} waits for a delivery that never comes.",
-  "ue.handel":"Trade in {heim} {d} for {tage} days.",
-  "ue.fertig":"Done. The wagons roll on, lighter. Nobody saw anything.",
-  "ue.zuspaet":"Too late: the wagons are already unloaded, or someone else got there first.",
-  "ue.laedt":"Your people are checking the road …",
-  "ue.leer":"Empty wagons. You would only be stealing dust.",
-  "ue.unbekannt":"The cargo is still being haggled over. Try again in a moment."
+ "format": 1,
+ "hinweis": "Überfall im Spiel, Teil N10d2b1 (29.11.2026): Karawane im Verkehr (N13d) antippen → „Deal with it“ → Überfall mit der echten Ladung aus dem Marktkern (N15b2). Preis, Hehleranteil, Ruf und Handel kommen aus handlungen-n10d2.json (ueberfall). Hier nur die Wachen je Reiseart (Vorschlag, Regel 11) und die Texte. frei:false = Vorschläge.",
+ "hehlerMax": 150,
+ "hehlerHinweis": "Vorschlag: Ein Hehler zahlt höchstens 150 Gold je Überfall (25 % des Werts aus handlungen-n10d2.json, gedeckelt). Ohne Deckel brachte eine echte Karawane im Test rund 1.000 Gold für 50 Gold Einsatz.",
+ "wachen": {
+  "zuFuss": 0,
+  "karren": 1,
+  "reiter": 1,
+  "karawane": 2
  },
- "frei":false
+ "artNamen": [
+  "zuFuss",
+  "karren",
+  "reiter",
+  "karawane"
+ ],
+ "texte": {
+  "ue.titel": "Deal with it: {wer}",
+  "ue.wachen": "{n} guards, bored and underpaid.",
+  "ue.keine": "No guards. Trust is cheap until it is not.",
+  "ue.ladung": "{ladung} gone. Worth {wert} gold at {nach}.",
+  "ue.hehler": "A fence pays you {n} gold.",
+  "ue.fehlt": "{nach} waits for a delivery that never comes.",
+  "ue.handel": "Trade in {heim} {d} for {tage} days.",
+  "ue.fertig": "Done. The wagons roll on, lighter. Nobody saw anything.",
+  "ue.zuspaet": "Too late: the wagons are already unloaded, or someone else got there first.",
+  "ue.laedt": "Your people are checking the road …",
+  "ue.leer": "Empty wagons. You would only be stealing dust.",
+  "ue.unbekannt": "The cargo is still being haggled over. Try again in a moment.",
+  "ue.ruf": "{name} {d} reputation. Somebody has to explain the empty wagons.",
+  "ue.fuehrer": "the caravan master"
+ },
+ "frei": false
 }

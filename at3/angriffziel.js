@@ -12,7 +12,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](n10b2b|n10b2|n10b)=0/.test(root.location.search||''));
 var NR0=4000000, SLOTS=12000, JE=16;
-var HANDLUNGEN=['angreifen'];
+var HANDLUNGEN=['angreifen'],POSTEN=[];   // N10d2b2: POSTEN = weitere Handlungen nur am Außenposten (Sabotage, Überfall aus sabotagefolgen.js)
 function hash(s){s=String(s);var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
 function pid(nr){return 'p'+nr}
@@ -30,15 +30,15 @@ function leutePosten(C,seed,p){var c=C.posten||{},N=C.namen||['?'],A=c.alter||[2
   L.push({nr:base+i,k:p.zelle|0,name:tx(C,i?'z.arbeiter':'z.vorarbeiter',{name:nm}),rolle:i?'arbeiter':'vorarbeiter',alter:A[0]+(h>>>8)%(A[1]-A[0]+1),stand:i?1:2,kultur:1,gold:i?5:20})}
  return L}
 function posten(C,seed,p,k,pname){var id='a'+p.zelle+'.'+p.nr,extra=leutePosten(C,seed,p);
- return{art:'aussenposten',k:k|0,name:pname,punkt:[p.x|0,p.y|0],ziel:{art:'aussenposten',id:id},extra:extra,obj:{id:id,name:pname,wachen:wachenPosten(C,p),leute:extra.map(function(q){return q.nr})}}}
+ return{art:'aussenposten',k:k|0,name:pname,punkt:[p.x|0,p.y|0],ziel:{art:'aussenposten',id:id},extra:extra,obj:{id:id,name:pname,wachen:wachenPosten(C,p),leute:extra.map(function(q){return q.nr}),typ:p.id,leiter:extra.length?pid(extra[0].nr):null}}}   // N10d2b2: Gebäudeart (Ware, Vorrat) und Vorarbeiter als Leiter (Schuld)
 // ── Eintrag für die kleine Welt (Haken v.dazu in dealwithit.js welt): Tote fehlen schon in W.personen, also auch hier
 function dazu(Z){return function(W,D,oid){var da={};W.personen.forEach(function(q){da[q.id]=1});
- var o={id:Z.obj.id,name:Z.obj.name,ort:oid,wachen:Z.obj.wachen|0,leute:Z.obj.leute.map(pid).filter(function(x){return da[x]})};
+ var o={id:Z.obj.id,name:Z.obj.name,ort:oid,wachen:Z.obj.wachen|0,leute:Z.obj.leute.map(pid).filter(function(x){return da[x]})};if(Z.obj.typ)o.typ=Z.obj.typ;if(Z.obj.leiter&&da[Z.obj.leiter])o.leiter=Z.obj.leiter;
  var f=Z.art==='karawane'?'karawanen':'aussenposten';W[f]=(W[f]||[]).concat([o]);return W}}
 // ── v für dealwithit.js zeigen: Ort ohne Gebäude, nur die Leute des Ziels. o: {gold, esc, befehl, angriff, nachher}
 function v(Z,D,o){o=o||{};return{k:Z.k,ortName:Z.name,ORT:{geb:[],chef:null,einw:Z.einw|0,dwi:D},GEB:{},extra:Z.extra,gold:o.gold!=null?o.gold:0,
  name:function(p){return p.name||pid(p.nr)},esc:o.esc||function(s){return String(s)},ziel:Z.ziel,gebName:function(){return ''},unterName:function(x){return x},
- befehl:o.befehl,nachher:o.nachher,angriff:o.angriff,punkt:Z.punkt,nur:HANDLUNGEN,dazu:dazu(Z)}}
+ befehl:o.befehl,nachher:o.nachher,angriff:o.angriff,punkt:Z.punkt,nur:Z.art==='aussenposten'?HANDLUNGEN.concat(POSTEN):HANDLUNGEN,dazu:dazu(Z)}}
 
 // ── Anzeige (nur im Browser): eigenes Fenster über der Karte. o: {kern, esc, json, laden (Deal with it laden), gold(), befehl, angriff}
 var UI={C:null,box:null};
@@ -63,6 +63,6 @@ function oeffnePosten(o,P){return Promise.all([json(o),o.laden()]).then(function
   el.addEventListener('click',function wahl(ev){var b=ev.target.closest('[data-z="p"]');if(!b)return;el.removeEventListener('click',wahl);var p=P.liste[+b.dataset.i];
    el.innerHTML='<p class="leise">'+e(tx(C,'z.laedt'))+'</p>';stand(o,P.k).then(function(r){zeigen(o,posten(C,o.seed,p,P.k,P.namen[+b.dataset.i]),r)}).catch(function(x){fehler(o,x)})})}).catch(function(x){fehler(o,x)})}
 
-var AZI={AUS:AUS,NR0:NR0,HANDLUNGEN:HANDLUNGEN,karawane:karawane,posten:posten,leutePosten:leutePosten,wachenPosten:wachenPosten,dazu:dazu,v:v,oeffneKarawane:oeffneKarawane,oeffnePosten:oeffnePosten,zu:zu,_ui:UI};
+var AZI={AUS:AUS,NR0:NR0,HANDLUNGEN:HANDLUNGEN,POSTEN:POSTEN,karawane:karawane,posten:posten,leutePosten:leutePosten,wachenPosten:wachenPosten,dazu:dazu,v:v,oeffneKarawane:oeffneKarawane,oeffnePosten:oeffnePosten,zu:zu,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=AZI;else root.AT3ANGRIFFZIEL=AZI;
 })(typeof self!=='undefined'?self:this);

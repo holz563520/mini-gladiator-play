@@ -101,6 +101,7 @@ if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe
  W.entfuehrungen=Object.keys(D.weg||{}).map(function(nr){return{person:pid(nr),ort:oid,art:D.weg[nr][1],tag:D.weg[nr][0]}});   // N10d3a: wachsamer Ort, Lösegeld nicht zweimal
 
  if(v.dazu)v.dazu(W,D,oid);   // N10b2b1: Karawane oder Außenposten als Ziel (angriffziel.js)
+ if(DW.weltDazu)DW.weltDazu(W,D,v);   // N10d2b2: Stillstand aus dem Protokoll, Ware der Gebäude, Vorrat der Außenposten (sabotagefolgen.js)
  return W}
 // N10c2: Zwinger als Liste für hundehatz.js; ohne Spielstand die Startmeute aus handlungen.json (Seed je Hund aus Welt-Seed und Platz)
 function zwinger(zw,S,seed){if(zw)return zw.map(function(e){return{id:e[0],name:e[1],seed:e[2],stufe:e[3],hatz:e[4],biss:e[5]}});
@@ -146,6 +147,7 @@ function folgenText(F,W,tag){var P={};W.personen.forEach(function(p){P[p.id]=p})
  F.forEach(function(f){var p=P[f.ziel],n=p?p.name:'';
   if(f.tx&&p)R.push(tx(f.tx,{name:n,tage:(f.bis|0)-tag,d:plus(f.wert|0)}));   // N10d1: Folge bringt ihren Text mit
   else if(f.art==='gold'&&f.beute&&f.wert>0&&UI.T&&UI.T['dwi.f.erloes'])R.push(tx('dwi.f.erloes',{n:f.wert}));   // N10d3a: Erlös
+  else if(f.art==='gold'&&f.wert&&f.beute&&UI.T&&UI.T['dwi.f.hehler'])R.push(tx('dwi.f.hehler',{n:Math.abs(f.wert)}));   // N10d2b2: Hehlergold ist eine Einnahme
   else if(f.art==='gold'&&f.wert)R.push(tx('dwi.f.gold',{n:Math.abs(f.wert)}));
   else if(f.art==='haltung'&&p)R.push(tx('dwi.f.haltung',{name:n,d:plus(f.wert|0)}));
   else if(f.art==='ruf'&&p)R.push(tx('dwi.f.ruf',{name:n,d:plus(f.wert|0)}));
@@ -196,7 +198,7 @@ function los(){if(ZU.h==='angreifen'&&AZ())return angLos();var v=ZU.v,H=UI.H,K=U
  if(ZU.h==='hunde')return hatz(v,W,auf,q);weiter(v,W,auf,q,null)}
 function weiter(v,W,auf,q,kampf){var H=UI.H,K=UI.K,HD=root.AT3HANDLUNG;
  var R=HD.ausfuehren(H,UI.N||{},K,W,CTX,auf);if(!R.ok){ZU.erg={ok:false,satz:R.satz};ZU.stufe='fertig';return malen()}
- var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);if(kampf)w.zw=zwNach(W,kampf);ZU.q=q;
+ var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);if(kampf)w.zw=zwNach(W,kampf);ZU.q=q;if(DW.vorBefehl)DW.vorBefehl(v,R,W,auf,w);   // N10d2b2: Hehlergold am Außenposten, Marktfolgen (sabotagefolgen.js)
  if(auf.handlung==='entfuehren'){var bt=0;R.folgen.forEach(function(f){if(f.art==='gold'&&f.beute&&f.wert>0)bt+=f.wert|0});if(bt)w.bt=bt}   // N10d3a: Erlös vom Auktionsblock oder Lösegeld
  ZU.erg={ok:true,satz:R.satz,text:(kampf&&root.AT3HUNDEHATZ?root.AT3HUNDEHATZ.bericht(H,kampf):[]).concat(folgenText(R.folgen,W,W.tag)),kern:-1};ZU.stufe='fertig';
  v.befehl(w);malen();

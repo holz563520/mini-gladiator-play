@@ -1,0 +1,10 @@
+{
+ "format": 1,
+ "hinweis": "Sabotage-Folgen im Spiel, Teil N10d2b2 (30.11.2026): Stillstand und weniger Angebot im Marktkern nach Sabotage an Gebäude, Ort und Außenposten, Überfall und Sabotage an Außenposten, Ruf des Karawanenführers beim Überfall. Preise, Tage und Anteile für Gebäude und Ort kommen aus handlungen-n10d2.json (sabotage). Hier nur die neuen Vorschläge (Regel 11, frei:false).",
+ "postenAnteil": -100,
+ "postenHinweis": "Vorschlag: Ein sabotierter Außenposten liefert für seine Stillstandstage (7, aus handlungen-n10d2.json) nichts: das Angebot des Orts sinkt um das, was ein Gebäude dieser Art je Tag macht.",
+ "vorratTage": 3,
+ "vorratHinweis": "Vorschlag: Ein Außenposten hat den Ertrag von 3 Tagen auf Lager (aus rezepte.json, ein Gebäude). Beim Überfall ist dieser Vorrat weg, er fehlt im Markt des Orts, ein Hehler zahlt 25 % des Werts (Grundpreis aus waren.json), höchstens hehlerMax.",
+ "hehlerMax": 150,
+ "frei": false
+}
