@@ -12,7 +12,7 @@ var AKTIV_PFLICHT=['bestechen','geruecht'];
 var ZIELE_PFLICHT=['person','gruppe','gebaeude','ort','karawane','aussenposten'];
 var FOLGEN_PFLICHT=['gold','ruf','haltung','beziehung','ortsbilanz','wissen','tod','nachfolger'];
 var BILANZ=['wohlstand','stimmung','handel'];
-// Erweiterungen: weitere Handlungen in eigenen Dateien (N10c hundehatz.js). x: {preis, grund, ausfuehrbar, vorschauSatz, folgen, ereignis, grundEn, welt}
+// Erweiterungen: weitere Handlungen in eigenen Dateien (N10c hundehatz.js, N10b1 angriff.js); ohne angemeldete Datei bleibt eine aktive Handlung „kommt“. x: {preis, grund, ausfuehrbar, vorschauSatz, folgen, ereignis, grundEn, welt}
 var EXTRA={};function erweitere(id,x){if(id&&x)EXTRA[id]=x}
 function hilfe(){return{ziel:ziel,lebt:lebt,rangVon:rangVon}}
 function liste(x){return Array.isArray(x)?x:[]}
@@ -88,7 +88,7 @@ function grund(H,K,W,ctx,auf){var h=ids(H.handlungen)[auf.handlung],r=ziel(W,auf
  if(!h)return'unbekannte Handlung';if(!r.obj)return'unbekanntes Ziel';if(h.ziele.indexOf(r.art)<0)return'passt nicht zum Ziel';
  if(eigen(W,r))return'schutz';if(!h.aktiv)return'kommt';
  if(r.art==='person'&&!lebt(r.obj,tag))return'tot';
- if(auf.handlung==='hunde'&&!EXTRA.hunde)return'kommt';                       // N10c: ohne hundehatz.js (Notausschalter) kommt die Handlung noch
+ if(AKTIV_PFLICHT.indexOf(auf.handlung)<0&&!EXTRA[auf.handlung])return'kommt';   // N10c/N10b1: ohne eigene Datei (Notausschalter, Spiel vor ihrem Schritt) kommt die Handlung noch
  if(EXTRA[auf.handlung]){var xg=EXTRA[auf.handlung].grund(H,K,W,ctx,auf,r,hilfe());if(xg)return xg}
  if(auf.handlung==='bestechen'){if(!r.leiter||!lebt(r.leiter,tag))return'kein Ansprechpartner';if(r.leiter.unbestechlich)return'unbestechlich'}
  if(auf.handlung==='geruecht'){var a=art(H,auf.art);if(!a)return'Gerücht wählen';if(a.ziele.indexOf(r.art)<0)return'Gerücht passt nicht zum Ziel';
@@ -198,5 +198,7 @@ var HD={pruefen:pruefen,welt:welt,ziel:ziel,eigen:eigen,menue:menue,arten:arten,
  AKTIV_PFLICHT:AKTIV_PFLICHT,ZIELE_PFLICHT:ZIELE_PFLICHT,FOLGEN_PFLICHT:FOLGEN_PFLICHT,erweitere:erweitere,EXTRA:EXTRA};
 // N10c: Hunde hetzen (eigene Datei). Node: hier geladen; Browser: hundehatz.js meldet sich selbst an (oder wird hier gefunden, wenn vorher geladen).
 var HH=root.AT3HUNDEHATZ||(typeof module!=='undefined'&&module.exports&&typeof require==='function'?(function(){try{return require('./hundehatz.js')}catch(e){return null}})():null);if(HH&&!HH.AUS)erweitere('hunde',HH);
+// N10b1: Angreifen (eigene Datei angriff.js). Node: hier geladen; Browser: angriff.js meldet sich selbst an (oder wird hier gefunden, wenn vorher geladen).
+var AGM=root.AT3ANGRIFF||(typeof module!=='undefined'&&module.exports&&typeof require==='function'?(function(){try{return require('./angriff.js')}catch(e){return null}})():null);if(AGM&&AGM.anmelden)AGM.anmelden(HD);
 if(typeof module!=='undefined'&&module.exports)module.exports=HD;else root.AT3HANDLUNG=HD;
 })(typeof window!=='undefined'?window:this);
