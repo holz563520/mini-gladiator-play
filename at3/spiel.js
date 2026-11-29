@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='d1027b66', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='38d2f576', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -316,13 +316,14 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiBesFehlt:function(){besucherPflegen()},
   beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
-  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
+  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(BAUW==='versetzen')gesTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
  bauAnschliessen();warenAnschliessen();
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.war))KERN.befehl('wirtschaft',{x:sp.start[0],y:sp.start[1]});      // G7: Spielstand von vor G7 → Wirtschaft am Startplatz einschalten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.ket))KERN.befehl('ketten',{an:1});
- if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});      // N12b1: Verwalter kauft in den nächsten Orten
+ if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
+ if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
  $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();verkehrAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
@@ -390,6 +391,10 @@ var BAUWZ={lager:{gr:'haus',bild:'📦',form:'rechteck',preis:1},werkstatt:{gr:'
 // (bauWaende, bauDach, bauHuelle) und in der Karte (Form „linie“), haben aber keinen Knopf.
 if(/[?&]n11a2=0/.test(location.search)||/[?&]n11a=0/.test(location.search))delete BAUWZ.terrain;   // N11a2: Notausschalter ?n11a2=0 (ohne Geländemodus ?n11a=0 auch kein Werkzeug)
 var TERR=null, terrLaedt=null;   // N11a2: laufendes Geländewerkzeug (terrainwz.js)
+// N12ga Manuelle Gestaltung (gestaltung.js im Weltkern): „Move“ hebt die Arena oder ein Häuschen mit einem Tipp auf und setzt es mit dem nächsten ab (Maus und Finger gleich),
+// „Hand over“ gibt ein gezogenes Rechteck an den Verwalter zurück. Notausschalter ?n12g=0 (keine Werkzeuge, kein Befehl gestAn).
+var GES_AN=!/[?&]n12g=0/.test(location.search), VZ=null, gesWartet=false;
+if(GES_AN){BAUWZ.versetzen={gr:'attraktion',bild:'✋',form:'tipp',preis:0};BAUWZ.rueckgabe={gr:'werkzeug',bild:'🗝',form:'rechteck',preis:0}}
 if(/[?&]n11b3b=0/.test(location.search)||/[?&]n11b2=0/.test(location.search))delete BAUWZ.bruecke;   // N11b3b: Notausschalter ?n11b3b=0 (ohne Brücken im Weltkern ?n11b2=0 auch kein Werkzeug)
 var BRW=null, bruLaedt=null;   // N11b3b: laufendes Brückenwerkzeug (bruwz.js)
 var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:0}, ART_NR={lager:1,werkstatt:2,unterkunft:3,kueche:4,jagdhuette:5}, WEG_NR={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, ATT_WZ={arena:1,amphi:1,eingang:1,ausgang:1}, ANL_WZ={arena:/[?&]arenaRechteck=0/.test(location.search)?['sandgrube',17,17]:['sandviertel',25,17],amphi:['amphitheater',47,47]},      // N12j1: Sandgrube als Rechteck 25 × 17 mit Budenviertel; Notausschalter ?arenaRechteck=0 (alter eckiger Platz)
@@ -549,13 +554,25 @@ function attTipp(f){if(!f||f.x==null){$('bauInfo').textContent=t('weg.tippLand')
  if(ANL_WZ[BAUW]){var w=ANL_WZ[BAUW][1],hh=ANL_WZ[BAUW][2];KARTE.rahmen({x:f.x-(w>>1),y:f.y-(hh>>1),w:w,h:hh},null);KERN.befehl('arenaSetzen',{x:f.x,y:f.y,typ:ANL_WZ[BAUW][0]})}      // AR4: Art der Anlage (Sandgrube, Great Amphitheatre)
  else KERN.befehl('arenaHaus',{art:BAUW==='eingang'?'ein':'aus',x:f.x,y:f.y});
  $('bauInfo').textContent=t('att.wartet');window.AT3SPIEL.attBefehl={art:BAUW,x:f.x,y:f.y}}
+// N12ga: Move. Erster Tipp hebt auf (Arena: irgendwo auf der Fläche, Häuschen: sein Feld), zweiter Tipp setzt ab (Arena: neue Mitte), Tipp aufs selbe Feld legt zurück.
+// Die Arena zieht erst um, wenn sie leer ist (Weltkern, Meldung umzug); ein Häuschen geht sofort mit arenaHaus (kostenlos, Regeln wie bisher).
+function gesAuf(A,f){if(!A||A.x<0)return null;if(A.ein&&A.ein[0]===f.x&&A.ein[1]===f.y)return'ein';if(A.aus&&A.aus[0]===f.x&&A.aus[1]===f.y)return'aus';
+ var WX=64*9600,dx=f.x-A.x;if(dx<-WX/2)dx+=WX;else if(dx>WX/2)dx-=WX;return dx>=0&&dx<A.w&&f.y>=A.y&&f.y<A.y+A.h?'anl':null}
+function gesTipp(f){if(!f||f.x==null){$('bauInfo').textContent=t('weg.tippLand');return}var A=GLAD&&GLAD.arena&&GLAD.arena.anlage;
+ if(!VZ){var art=gesAuf(A,f);if(!art){$('bauInfo').textContent=t('ges.nichts');return}if(gesWartet&&art==='anl'){gesWartet=false;KERN.befehl('anlageUmzug',{ab:1});$('bauInfo').textContent=t('att.wartet');return}VZ={art:art,x:f.x,y:f.y};
+  KARTE.rahmen(art==='anl'?{x:A.x,y:A.y,w:A.w,h:A.h}:{x:f.x,y:f.y,w:1,h:1},null);$('bauInfo').textContent=t('ges.gewaehlt.'+art);window.AT3SPIEL.gesAuf=VZ;return}
+ var v=VZ;VZ=null;window.AT3SPIEL.gesAuf=null;if(v.x===f.x&&v.y===f.y){KARTE.rahmen(null);$('bauInfo').textContent=t('ges.abgelegt');return}
+ if(v.art==='anl'){KARTE.rahmen({x:f.x-(A.w>>1),y:f.y-(A.h>>1),w:A.w,h:A.h},null);KERN.befehl('anlageUmzug',{x:f.x,y:f.y})}
+ else{KARTE.rahmen({x:f.x,y:f.y,w:1,h:1},null);KERN.befehl('arenaHaus',{art:v.art,x:f.x,y:f.y})}
+ $('bauInfo').textContent=t('att.wartet');window.AT3SPIEL.gesBefehl={art:v.art,x:f.x,y:f.y}}
 function attText(g){var k='att.grund.'+g;return TXT[k]!=null?t(k):grundText(g)}
 function attZustand(A){return A.offen?t('att.offen',{n:A.schlange}):t('att.zu.'+A.grund)}
 function arenaPause(){arenaTempo=KERN.zustand.tempo;if(arenaTempo)KERN.befehl('tempo',0)}
 function arenaWeiter(){if(arenaTempo)KERN.befehl('tempo',arenaTempo);arenaTempo=0}
 function arenaMeld(){var A=GLAD&&GLAD.arena,T=A&&A.termin,M=GLAD&&GLAD.meld,m=M&&M[M.length-1];
  if(m&&m.arena&&m.tick!==arenaMeld.letzt){arenaMeld.letzt=m.tick;
-  if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund)}      // AR1c1
+  if(m.art==='umzug'){window.AT3SPIEL.gesMeld=m;gesWartet=!!m.warte;if(!m.warte)KARTE.rahmen(null);$('bauInfo').textContent=m.warte?t('ges.umzug.wartet.'+m.warte):m.ab?t(m.ok?'ges.umzug.ab':'ges.nichtsWartet'):m.ok?t('ges.umzug.ok'):attText(m.grund)}      // N12ga
+  else if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund)}      // AR1c1
   else if(!m.ok)$('weltInfo').textContent=t('arena.nein.'+m.grund)}
  if(A&&A.gross&&!A.platz&&GLAD.platz&&!attHinweis){attHinweis=true;$('weltInfo').textContent=t('att.hinweis')}      // AR1c1: neues Spiel ohne Arena
  if(A&&A.platz&&attHinweis===true){attHinweis=2;if($('weltInfo').textContent===t('att.hinweis'))$('weltInfo').textContent=''}
@@ -738,7 +755,7 @@ function warenprobe(){var k=KARTE.kam();if(!k)return;var P=window.AT3SPIEL.waren
   var T=[{art:'lager',x:x,y:y,w:3,h:3},{art:'werkstatt',x:x+5,y:y,w:4,h:3},{art:'lager',x:x+11,y:y,w:3,h:3},{art:'kiesweg',x:x+1,y:y+3,w:12,h:2}];
   var KT=/[?&]ketten\b/.test(location.search);if(KT)T.push({art:'kueche',x:x,y:y+6,w:3,h:3},{art:'jagdhuette',x:x+5,y:y+6,w:3,h:3});
   Promise.all(T.map(function(w){return KERN.bauPruefen(w)})).then(function(E){if(!E.every(function(e){return e&&e.ok}))return suche();
-   P.plan={x:x,y:y};KERN.befehl('wirtschaft',{x:x-1,y:y+4});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(/[?&]markt\b/.test(location.search))KERN.befehl('gladiatoren',{an:1});KERN.befehl('tempo',3);KERN.befehl('bauBoden',T[0]);KARTE.geh(x+7,y+2,0);P.stufe=1;$('weltInfo').textContent=t('probe.waren1');
+   P.plan={x:x,y:y};KERN.befehl('wirtschaft',{x:x-1,y:y+4});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(GES_AN)KERN.befehl('gestAn',{an:1});if(/[?&]markt\b/.test(location.search))KERN.befehl('gladiatoren',{an:1});KERN.befehl('tempo',3);KERN.befehl('bauBoden',T[0]);KARTE.geh(x+7,y+2,0);P.stufe=1;$('weltInfo').textContent=t('probe.waren1');
    var w=setInterval(function(){if(P.stufe===1&&WAREN&&WAREN.start){P.stufe=2;KERN.befehl('bauBoden',T[1]);KERN.befehl('bauBoden',T[2]);$('weltInfo').textContent=t('probe.waren2')}
     else if(P.stufe===2&&WAREN&&WAREN.lager.length>=2&&KERN.zustand.baustellen===0){P.stufe=3;clearInterval(w);KERN.befehl('bauTuer',{x:x+1,y:y+2,seite:2,typ:'tor'});KERN.befehl('bauTuer',{x:x+12,y:y+2,seite:2,typ:'tor'});KERN.befehl('bauWeg',T[3]);
      if(KT){KERN.befehl('ketten',{an:1});KERN.befehl('bauBoden',T[4]);KERN.befehl('bauBoden',T[5])}
@@ -753,7 +770,7 @@ function bauAnschliessen(){var k=$('bauKnopf');k.disabled=false;k.textContent=t(
  addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('bauLeiste').hidden){if(BAUW)bauWahl(null);else bauOffen(false)}});   // wie 2.0
  KARTE.werkzeug({gel:function(e){if(TERR&&BAUW==='terrain')TERR.gel(e)},aktiv:function(){return !!BAUW&&!fpAn},form:function(){return BAUW?BAUWZ[BAUW].form:'rechteck'},zieht:bauZieht,fertig:bauFertig,weg:function(){KARTE.rahmen(null);bauHilfe()}})}
 function bauOffen(an){$('bauLeiste').hidden=!an;$('bauKnopf').setAttribute('aria-pressed',an?'true':'false');if(!an)bauWahl(null);else{bauWahl(null);bauGoldZeigen();try{$('bauLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}
-function bauWahl(a){if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
+function bauWahl(a){VZ=null;if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe()}
 function bauHilfe(){var AA=GLAD&&GLAD.arena&&GLAD.arena.anlage,tm=AA&&AA.m&&(BAUW==='eingang'||BAUW==='ausgang')?'.tor':'';$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW+tm:'bau.wahl');/* N12cb: Häuschen an der Straße */if(BAUW==='terrain'&&!TERR)terrainAn();if(BAUW==='bruecke'&&!BRW)bruAn()}
 // N11b3b: Brückenwerkzeug erst beim ersten Wählen laden; Knöpfe (Holz/Stein, Richtung, hoch/eben/runter, ✓, ↶) unter der Bauleiste
 function bruAn(){if(bruLaedt)return;bruLaedt=skript('bruwz.js','AT3BRUWZ').then(function(){bruLaedt=null;if(BAUW!=='bruecke'||BRW)return;
@@ -769,6 +786,7 @@ function grundText(g){var k='bau.grund.'+g;return TXT[k]!=null?t(k):t('bau.grund
 function bauZieht(R){bauVor=R;if(R.n!=null){if(R.n>MAXL){KARTE.rahmen(R,false);$('bauInfo').textContent=t('bau.zuLang',{n:MAXL});return}}
  else if(R.w*R.h>MAXA){KARTE.rahmen(R,false);$('bauInfo').textContent=t('bau.zuGross',{n:MAXA});return}
  if(BAUW==='abriss'){KARTE.rahmen(R,null);$('bauInfo').textContent=t('bau.vorschauAb',{n:R.w,m:R.h});return}
+ if(BAUW==='rueckgabe'){KARTE.rahmen(R,null);$('bauInfo').textContent=t('ges.vorschauFrei',{n:R.w,m:R.h});return}      // N12ga
  if(BAUW==='dach'){KARTE.rahmen(R,null);$('bauInfo').textContent=t('bau.vorschauDach',{n:R.w,m:R.h});return}
  KARTE.rahmen(R,null);if(!bauVorLaeuft)bauFrage()}
 function bauFrage(){var R=bauVor,W=BAUW;if(!R||!W||(W!=='wand'&&!ART_NR[W]&&!WEG_NR[W]))return;var lin=R.n!=null;if(lin!==(W==='wand'))return;bauVorLaeuft=true;
@@ -777,7 +795,7 @@ function bauFrage(){var R=bauVor,W=BAUW;if(!R||!W||(W!=='wand'&&!ART_NR[W]&&!WEG
   $('bauInfo').textContent=!p.ok?grundText(p.grund):lin?(p.an?t('bau.vorschauWand',{n:p.waende,g:p.kosten}):t('bau.vorschauWandAb',{n:p.waende})):(p.eben?t('bau.vorschauEben',{n:p.felder,g:p.kosten,e:p.eben}):p.rampe?t('bau.vorschauRampe',{n:p.felder,g:p.kosten,e:p.rampe}):t('bau.vorschau',{n:p.felder,g:p.kosten}))})}   // N11b1: Anteil fürs Einebnen
 function bauFertig(R){bauVor=null;var W=BAUW;if(!W)return;
  if(R.n!=null?R.n>MAXL:R.w*R.h>MAXA){KARTE.rahmen(null);$('bauInfo').textContent=R.n!=null?t('bau.zuLang',{n:MAXL}):t('bau.zuGross',{n:MAXA});return}
- var nr=W==='abriss'?KERN.befehl('bauEntfernen',{x:R.x,y:R.y,w:R.w,h:R.h}):W==='dach'?KERN.befehl('bauDach',{x:R.x,y:R.y,w:R.w,h:R.h,zu:2}):
+ var nr=W==='abriss'?KERN.befehl('bauEntfernen',{x:R.x,y:R.y,w:R.w,h:R.h}):W==='rueckgabe'?KERN.befehl('gestFrei',{x:R.x,y:R.y,w:R.w,h:R.h}):W==='dach'?KERN.befehl('bauDach',{x:R.x,y:R.y,w:R.w,h:R.h,zu:2}):
   W==='wand'?KERN.befehl('bauWaende',{r:R.r,x:R.x,y:R.y,n:R.n,an:2}):KERN.befehl(WEG_NR[W]?'bauWeg':'bauBoden',{art:W,x:R.x,y:R.y,w:R.w,h:R.h});
  bauNr[nr]=W;KARTE.rahmen(R,null);window.AT3SPIEL.bauBefehl=nr}
 // G5c: Antippen mit Tür- oder Hüllen-Werkzeug (die Karte meldet das angetippte Feld mit dem vordersten Bauteil)
@@ -799,7 +817,7 @@ function beiWeg(d){(d.meld||[]).forEach(function(m){window.AT3SPIEL.wegLetzt=m;v
 function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu()}   // N11a1: Gelände geändert → Karte (und First Person) neu
 function beiBau(d){if(KARTE)KARTE.beiBau(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
  (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a)return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
-  $('bauInfo').textContent=!m.ok?grundText(m.grund):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
+  $('bauInfo').textContent=!m.ok?(m.ges?attText(m.grund):grundText(m.grund)):a==='rueckgabe'?(m.felder?t('ges.okFrei',{n:m.felder})+(m.anl?' '+t('ges.anlFrei'):''):t('ges.okFrei0')):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
    a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
 // Gebäude angetippt: vorderstes Teil (Wand, Tür, Tor, Dach) oder Boden, dazu Art und Bauzustand; Dach auf/zu meldet die Karte
 function bauFeld(f){var b=f.bau,o=f.obj,art=b&&b.art?t('bau.art.'+['','lager','werkstatt','unterkunft','kueche','jagdhuette'][b.art]):t('bau.ohneArt'),zu=t('bau.zustand.'+((o&&o.zustand)||b.zustand||3));
@@ -811,7 +829,7 @@ var wahlLaeuft=false;
 function startWaehlen(){if(wahlLaeuft)return;wahlLaeuft=true;fpWahl=true;$('fpKnopf').disabled=true;var tempo=KERN.zustand.tempo;if(tempo)KERN.befehl('tempo',0);$('weltInfo').textContent=t('welt.wahl');
  new Promise(function(ok,no){if(window.AT3STARTWAHL)return ok();var s=document.createElement('script');s.src='startwahl.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('startwahl.js'))};document.head.appendChild(s)})
  .then(function(){return window.AT3STARTWAHL.zeigen({t:t,karte:KARTE,name:WAHL&&WAHL.name})})
- .then(function(p){fpWahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern()})
+ .then(function(p){fpWahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(GES_AN)KERN.befehl('gestAn',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern()})
  .catch(function(e){$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:e.message}))+'</span>'})}
 function karteText(){var m0=KARTE&&KARTE.mess;return karteText0()+(m0?' · nature '+m0.naturArten+' kinds, '+m0.naturErsatz+' grey, '+m0.natur+' baked':'')}
 function karteText0(){var m=KARTE&&KARTE.mess;if(!m)return t('mess.karteAus');var u=function(v){return(v/1000).toFixed(2)+' ms'};
