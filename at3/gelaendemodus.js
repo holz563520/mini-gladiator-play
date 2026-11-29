@@ -12,18 +12,28 @@
 // Weltstrom (weltstrom.js) wendet die Änderung auf jedes neu gerechnete Kartenstück an (aufStueck), damit Bauen, Begehbarkeit, Wegsuche und Karren sie lesen.
 // An die Karte geht je geändertes Kartenstück ein Puffer (stueck: Höhe 2 Byte + Biom 1 Byte je Feld, 0 bzw. 255 = unverändert); der Bildkern backt nur diese Stücke neu.
 // Wiederverwendet: Regeln aus 2.0 welt-bau.js (Abschnitt Geländewerkzeug), dünner Speicher, merk/Wegversion und Spielstand-Muster aus bau.js, Stufe aus bodenbild.js.
+// N11a3 Erdarbeit als Baustelle: gelAendern plant nur (Gold sofort, wie bau.js), die Ecken kommen als Erdbaustellen (je höchstens ERDE_JE Ecken) in z.gel.auf.
+// Geplantes zeigt die Karte als Punktmuster (Nachricht gel, Feld plan). Ein Arbeiter mit der Rolle Bauen (Tätigkeit „earthwork“, Tempo vorerst aus der
+// Fähigkeit Bauen f1) geht hin und gräbt Ecke für Ecke: ERDE_TICKS je Ecke und Stufe. Ohne Arbeiter (Wirtschaft läuft nicht, Node-Proben) feste Zeit wie bau.js.
+// Weitere Befehle planen auf der geplanten Höhe weiter (offene Änderungen zählen mit). Ist eine Ecke beim Graben inzwischen bebaut, fällt sie weg und ihr Gold
+// kommt zurück. Befehl gelAbbruch {x,y,w,h}: noch nicht begonnene Ecken im Rechteck fallen weg, Gold zurück. Baustellen-Nummern ab ERDE_NR (personen.js kennt sie
+// daran). Notausschalter ?n11a3=0: sofort fertig wie N11a1. Alle Zahlen Vorschläge (Regel 11).
 (function(root){
 'use strict';
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
+function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
+function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 var ST=64, FELDER=ST*ST, SX=9600, SY=4800, WX=ST*SX, WY=ST*SY, MEER=2048, LS=6, STUFE=64;
 var MAX_ECKEN=1024, MAX_SEITE=64, SMIN=-24, SMAX=480, PREIS=1, MAX_MELD=64, FORMAT=1, OB=255;   // Stufen −24 … 480 um den Meeresspiegel, 255 = Biom unverändert
+var ERDE_NR=1<<30, ERDE_JE=16, ERDE_TICKS=10, MAX_ERDE=256, JE_TICK=64, MAX_PLAN=4096, FORMAT_ALT=1;   // N11a3: 0,5 s je Ecke und Stufe, höchstens 256 Erdbaustellen (Vorschläge)
+var BAUSTELLE=!(typeof location!=='undefined'&&/[?&]n11a3=0/.test(location.search||''));   // Notausschalter ?n11a3=0: sofort fertig wie N11a1
 var AN=!(typeof location!=='undefined'&&/[?&]n11a=0/.test(location.search||''));   // Notausschalter ?n11a=0: Befehl wird abgelehnt, gespeicherte Änderungen werden nicht angewendet
 function wasser(b){return b<2||b===10||b===11}
 function um(X){return X<0?X+WX:X>=WX?X-WX:X}
 function sk(X,Y){return(X>>6)*8192+(Y>>6)}
 function qi(X,Y){return((Y&63)<<6)|(X&63)}
 function stufe(h){return(h-MEER)>>LS}                     // ohne Untergrenze (Meeresgrund negativ)
-function neu(){return{st:new Map(),neu:new Set(),zaehler:0,meld:[]}}
+function neu(){return{st:new Map(),neu:new Set(),zaehler:0,meld:[],auf:[],nr:ERDE_NR,pv:0,pg:-1}}   // N11a3: auf = Erdbaustellen, nr = nächste Nummer, pv/pg = Planversion (gesendet)
 function leerStk(){var s={H:new Uint16Array(FELDER),B:new Uint8Array(FELDER)};s.B.fill(OB);return s}
 function sicht(z,k){var p=z.wg&&z.wg.ans?z.wg.stuecke.get(k):null;if(!p)return null;
  return p._g||(p._g={H:new Uint16Array(p.buffer,p.byteOffset,FELDER),B:new Uint8Array(p.buffer,p.byteOffset+FELDER*2,FELDER),W:new Uint8Array(p.buffer,p.byteOffset+FELDER*3,FELDER)})}
@@ -34,9 +44,12 @@ function gesperrt(z,X,Y){var B=BAU();for(var k=0;k<4;k++){var x=um(X-(k&1)),y=Y-
  if(z.bau&&B&&(B.feld(z,x,y)||B.weg(z,x,y)))return true;var s=sicht(z,sk(x,y));if(!s||s.W[qi(x,y)])return true}return false}
 
 // Plan: ändert nichts. Gibt {fehler} oder {L:[X,Y,neueStufe,alteStufe,…], kosten} zurück.
+// N11a3: offene Änderungen der Erdbaustellen je Ecke (Schlüssel Y·WX+X → Summe der Stufen); null ohne Baustellen
+function offen(g){if(!g||!g.auf.length)return null;var M=new Map();for(var a=0;a<g.auf.length;a++){var A=g.auf[a],Z=A.ziele,D=A.d;for(var j=A.i;j<D.length;j++){var k=Z[j*3+2]*WX+Z[j*3+1];M.set(k,(M.get(k)||0)+D[j])}}return M}
+function geplant(z,O,X,Y){var s=sicht(z,sk(X,Y));if(!s)return null;var v=stufe(s.H[qi(X,Y)]);return O?v+(O.get(Y*WX+X)||0):v}
 function planen(z,w){if(!z.wg||!z.wg.ans)return{fehler:'no_world'};if(w.y+w.h>WY)return{fehler:'edge'};
- var n=w.w*w.h,S=new Int32Array(n),frei=new Uint8Array(n),i,j,X,Y,s,c,nf=0;
- for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;s=sicht(z,sk(X,Y));if(!s)return{fehler:'too_far'};c=j*w.w+i;S[c]=stufe(s.H[qi(X,Y)]);if(!gesperrt(z,X,Y)){frei[c]=1;nf++}}
+ var n=w.w*w.h,S=new Int32Array(n),frei=new Uint8Array(n),i,j,X,Y,s,c,nf=0,O=BAUSTELLE?offen(z.gel):null;
+ for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;s=sicht(z,sk(X,Y));if(!s)return{fehler:'too_far'};c=j*w.w+i;S[c]=geplant(z,O,X,Y);if(!gesperrt(z,X,Y)){frei[c]=1;nf++}}
  if(!nf)return{fehler:'occupied'};
  var L=[],kosten=0,ziel,mn=1e9,mx=-1e9;
  for(c=0;c<n;c++)if(frei[c]){if(S[c]<mn)mn=S[c];if(S[c]>mx)mx=S[c]}
@@ -44,7 +57,7 @@ function planen(z,w){if(!z.wg||!z.wg.ans)return{fehler:'no_world'};if(w.y+w.h>WY
   if(w.was===0){if(S[c]!==mn)continue;ziel=mn+1;if(ziel>SMAX)return{fehler:'too_high'}}
   else if(w.was===1){if(S[c]!==mx)continue;ziel=mx-1;if(ziel<SMIN)return{fehler:'too_low'}}
   else{var t=0,m=0;for(var dj=-1;dj<=1;dj++)for(var di=-1;di<=1;di++){var a=i+di,b=j+dj,v;
-    if(a>=0&&a<w.w&&b>=0&&b<w.h)v=S[b*w.w+a];else{var x2=um(w.x+a),y2=w.y+b;if(y2<0||y2>=WY)continue;var s2=sicht(z,sk(x2,y2));if(!s2)continue;v=stufe(s2.H[qi(x2,y2)])}
+    if(a>=0&&a<w.w&&b>=0&&b<w.h)v=S[b*w.w+a];else{var x2=um(w.x+a),y2=w.y+b;if(y2<0||y2>=WY)continue;v=geplant(z,O,x2,y2);if(v==null)continue}
     t+=v;m++}
    ziel=Math.floor((2*t+m)/(2*m));if(ziel===S[c])continue}   // gerundeter Mittelwert (halbe Stufe aufrunden), nur ganze Zahlen
   L.push(um(w.x+i),w.y+j,ziel,S[c]);kosten+=Math.abs(ziel-S[c])*PREIS}
@@ -56,24 +69,65 @@ function biomNeu(z,X,Y,h,b0){if(h<MEER)return wasser(b0)?b0:11;if(!wasser(b0))re
   if(wasser(b))continue;if(++Z[b]>bn||(Z[b]===bn&&b<best)){bn=Z[b];best=b}}return best}
 
 // Plan ausführen: Kartenstücke des Weltkerns direkt ändern und die Änderung dünn merken.
-function ausfuehren(z,P){var g=z.gel,L=P.L,bw=z.bau&&z.bau.wt;
- for(var i=0;i<L.length;i+=4){var X=L[i],Y=L[i+1],k=sk(X,Y),q=qi(X,Y),s=sicht(z,k),h=s.H[q]+(L[i+2]-L[i+3])*STUFE,b=biomNeu(z,X,Y,h,s.B[q]);
-  s.H[q]=h;s.B[q]=b;var o=g.st.get(k);if(!o){o=leerStk();g.st.set(k,o)}o.H[q]=h;o.B[q]=b;g.neu.add(k);
-  if(bw){bw.set(k,z.tick);bw.set(sk(um(X-1),Y),z.tick);if(Y>0){bw.set(sk(X,Y-1),z.tick);bw.set(sk(um(X-1),Y-1),z.tick)}}}   // Wegversion: laufende Wegsuchen über diese Stücke gelten als veraltet
- g.zaehler++}
+function ecke(z,X,Y,d){var g=z.gel,bw=z.bau&&z.bau.wt,k=sk(X,Y),q=qi(X,Y),s=sicht(z,k),h=s.H[q]+d*STUFE,b=biomNeu(z,X,Y,h,s.B[q]);
+ s.H[q]=h;s.B[q]=b;var o=g.st.get(k);if(!o){o=leerStk();g.st.set(k,o)}o.H[q]=h;o.B[q]=b;g.neu.add(k);
+ if(bw){bw.set(k,z.tick);bw.set(sk(um(X-1),Y),z.tick);if(Y>0){bw.set(sk(X,Y-1),z.tick);bw.set(sk(um(X-1),Y-1),z.tick)}}}   // Wegversion: laufende Wegsuchen über diese Stücke gelten als veraltet
+function ausfuehren(z,P){var L=P.L;for(var i=0;i<L.length;i+=4)ecke(z,L[i],L[i+1],L[i+2]-L[i+3]);z.gel.zaehler++}
+
+// ── N11a3 Erdbaustellen ──
+// Baustelle a = {nr, zu: 0 (läuft, wie bau.js), i: nächste Ecke, rest: Ticks der Ecke in Arbeit, ziele: [0,X,Y, …] (Form wie bau.js, damit personen.js den Arbeitsplatz findet),
+// d: Stufen je Ecke (±), erde: true}. Gold ist schon bezahlt; was wegfällt, kommt zurück.
+function anlegen(z,P){var g=z.gel,L=P.L,n=L.length/4,neuN=[];
+ for(var p=0;p<n;p+=ERDE_JE){var m=Math.min(ERDE_JE,n-p),Z=new Array(m*3),D=new Array(m);
+  for(var j=0;j<m;j++){var o=(p+j)*4;Z[j*3]=0;Z[j*3+1]=L[o];Z[j*3+2]=L[o+1];D[j]=L[o+2]-L[o+3]}
+  var a={nr:g.nr++,zu:0,i:0,rest:0,ziele:Z,d:D,erde:true};if(g.nr>=0x7fffffff)g.nr=ERDE_NR;g.auf.push(a);neuN.push(a.nr)}
+ g.zaehler++;g.pv++;return neuN}
+function zurueck(z,d){if(z.bau)z.bau.gold+=Math.abs(d)*PREIS}
+function weiterSchieben(z,a){var g=z.gel;a.rest=0;a.i++;g.pv++}
+// Ein Tick (kern.js nach bau.js, vor den Arbeitern): höchstens JE_TICK Baustellen einen Schritt. Mit Arbeitern (Wirtschaft läuft) nur, wenn einer vor Ort ist.
+function schritt(z){var g=z.gel;if(!g||!g.auf.length)return;var P=z.war&&z.per?PERS():null,H=P?WAR():null,fertig=false;
+ for(var i=0,n=0;i<g.auf.length&&n<JE_TICK;i++){var a=g.auf[i];if(a.zu!==0)continue;n++;
+  if(!a.rest){
+   while(a.i<a.d.length){var X=a.ziele[a.i*3+1],Y=a.ziele[a.i*3+2];if(!sicht(z,sk(X,Y)))break;      // Stück nicht geladen: warten
+    var v=stufe(sicht(z,sk(X,Y)).H[qi(X,Y)])+a.d[a.i];if(!gesperrt(z,X,Y)&&v>=SMIN&&v<=SMAX)break;zurueck(z,a.d[a.i]);weiterSchieben(z,a);g.zaehler++}   // inzwischen bebaut: fällt weg, Gold zurück
+   if(a.i>=a.d.length){a.zu=-1;fertig=true;continue}
+   if(!sicht(z,sk(a.ziele[a.i*3+1],a.ziele[a.i*3+2])))continue;
+   if(P&&!P.amBau(z,a))continue;
+   a.rest=Math.abs(a.d[a.i])*ERDE_TICKS;g.pv++}
+  var takt=P?H.bauTakt(z,a):1;if(!takt)continue;a.rest=a.rest>takt?a.rest-takt:0;
+  if(!a.rest){var Xe=a.ziele[a.i*3+1],Ye=a.ziele[a.i*3+2];
+   if(gesperrt(z,Xe,Ye))zurueck(z,a.d[a.i]);else{ecke(z,Xe,Ye,a.d[a.i]);if(P)P.gebaut(z,a)}
+   weiterSchieben(z,a);g.zaehler++;if(a.i>=a.d.length){a.zu=-1;fertig=true}}}
+ if(fertig){g.auf=g.auf.filter(function(a){return a.zu>=0});g.zaehler++;g.pv++}}
+function baustelle(z,nr){var g=z.gel;if(!g)return null;for(var i=0;i<g.auf.length;i++)if(g.auf[i].nr===nr)return g.auf[i];return null}
+// Abbruch im Rechteck: noch nicht begonnene Ecken fallen weg (Gold zurück); die Ecke in Arbeit wird fertig gegraben.
+function abbruch(z,w,nr){var g=z.gel,n=0,G0=0;
+ for(var i=0;i<g.auf.length;i++){var a=g.auf[i],Z=a.ziele,D=a.d,von=a.i+(a.rest?1:0),bZ=Z.slice(0,von*3),bD=D.slice(0,von);
+  for(var j=von;j<D.length;j++){var X=Z[j*3+1],Y=Z[j*3+2],dx=X-w.x;if(dx<0)dx+=WX;if(dx<w.w&&Y>=w.y&&Y<w.y+w.h){zurueck(z,D[j]);G0+=Math.abs(D[j])*PREIS;n++}else{bZ.push(0,X,Y);bD.push(D[j])}}
+  a.ziele=bZ;a.d=bD;if(a.i>=bD.length)a.zu=-1}
+ if(!n)return melden(g,nr,'no_site');g.auf=g.auf.filter(function(a){return a.zu>=0});g.zaehler++;g.pv++;return melden(g,nr,null,{n:n,zurueck:G0,abbruch:1})}
+// Plan für die Karte (Punktmuster): je Ecke X, Y, Stufe vorher, Stufe danach, in Arbeit (1/0). Höchstens MAX_PLAN Ecken. null = unverändert seit dem letzten Senden.
+function plan(z){var g=z.gel;if(!g||g.pv===g.pg)return null;g.pg=g.pv;var L=[],O=new Map();
+ for(var a=0;a<g.auf.length&&L.length<MAX_PLAN*5;a++){var A=g.auf[a];for(var j=A.i;j<A.d.length&&L.length<MAX_PLAN*5;j++){var X=A.ziele[j*3+1],Y=A.ziele[j*3+2],k=Y*WX+X,s=sicht(z,sk(X,Y));
+   var alt=(s?stufe(s.H[qi(X,Y)]):0)+(O.get(k)||0);O.set(k,(O.get(k)||0)+A.d[j]);L.push(X,Y,alt,alt+A.d[j],j===A.i&&A.rest?1:0)}}
+ return Int32Array.from(L)}
 
 // ── Befehl ──
 function G(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
-var ARTEN={gelAendern:function(w){return !!w&&typeof w==='object'&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)&&G(w.w,1,MAX_SEITE)&&G(w.h,1,MAX_SEITE)&&w.w*w.h<=MAX_ECKEN&&(w.was===0||w.was===1||w.was===2)}};
+function rechteck(w){return !!w&&typeof w==='object'&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)&&G(w.w,1,MAX_SEITE)&&G(w.h,1,MAX_SEITE)&&w.w*w.h<=MAX_ECKEN}
+var ARTEN={gelAendern:function(w){return rechteck(w)&&(w.was===0||w.was===1||w.was===2)},gelAbbruch:rechteck};
 function befehl(z,art,w,nr){if(!z.gel)z.gel=neu();var g=z.gel;if(!AN)return melden(g,nr,'off');
+ if(art==='gelAbbruch')return abbruch(z,w,nr);
  var P=planen(z,w);if(P.fehler)return melden(g,nr,P.fehler,{x:w.x,y:w.y});
  if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<P.kosten)return melden(g,nr,'gold',{kosten:P.kosten});
- z.bau.gold-=P.kosten;z.bau.zaehler++;ausfuehren(z,P);return melden(g,nr,null,{n:P.L.length/4,kosten:P.kosten})}
+ if(BAUSTELLE&&g.auf.length+Math.ceil(P.L.length/4/ERDE_JE)>MAX_ERDE)return melden(g,nr,'too_many_sites');
+ z.bau.gold-=P.kosten;z.bau.zaehler++;if(!BAUSTELLE){ausfuehren(z,P);return melden(g,nr,null,{n:P.L.length/4,kosten:P.kosten})}
+ var S=anlegen(z,P);return melden(g,nr,null,{n:P.L.length/4,kosten:P.kosten,geplant:1,baustellen:S.length})}
 // Vorschau (ändert nichts): Ecken, die sich ändern würden, und Kosten.
 // N11a2: hs = Stufe jeder Ecke des Rechtecks (Zeilen; null, wo das Stück fehlt), damit das Werkzeug die Auswahl auf der echten Höhe zeichnet.
 function pruefen(z,w){if(!ARTEN.gelAendern(w))return{ok:false,grund:'invalid'};var P=planen(z,w),hs=hoehen(z,w);if(P.fehler)return{ok:false,grund:P.fehler,hs:hs};
  return{ok:true,kosten:P.kosten,ecken:P.L.slice(),gold:z.bau?z.bau.gold:BAU().START_GOLD,hs:hs}}
-function hoehen(z,w){if(!z.wg||!z.wg.ans)return null;var L=new Array(w.w*w.h);for(var j=0;j<w.h;j++)for(var i=0;i<w.w;i++)L[j*w.w+i]=w.y+j<WY?hoehe(z,w.x+i,w.y+j):null;return L}
+function hoehen(z,w){if(!z.wg||!z.wg.ans)return null;var L=new Array(w.w*w.h),O=BAUSTELLE?offen(z.gel):null;for(var j=0;j<w.h;j++)for(var i=0;i<w.w;i++)L[j*w.w+i]=w.y+j<WY?geplant(z,O,um(w.x+i),w.y+j):null;return L}   // N11a3: geplante Höhe
 
 // ── Anwenden auf ein frisch gerechnetes Kartenstück (weltstrom.js, Bildkern) ──
 function aufPuffer(H,B,oH,oB){for(var q=0;q<FELDER;q++){if(oH[q])H[q]=oH[q];if(oB[q]!==OB)B[q]=oB[q]}}
@@ -87,9 +141,16 @@ function geaendert(g){var L=[];g.neu.forEach(function(k){L.push(k)});g.neu.clear
 
 // ── Fingerabdruck und Spielstand ──
 function schluessel(M){var L=[];M.forEach(function(v,k){L.push(k)});L.sort(function(a,b){return a-b});return L}
-function abdruck(g,f){f(g.zaehler);schluessel(g.st).forEach(function(k){var o=g.st.get(k);f(k);for(var q=0;q<FELDER;q++)if(o.H[q]||o.B[q]!==OB){f(q);f(o.H[q]|(o.B[q]<<16))}})}
-function stand(g){return{format:FORMAT,zaehler:g.zaehler,st:schluessel(g.st).map(function(k){var o=g.st.get(k),L=[];for(var q=0;q<FELDER;q++)if(o.H[q]||o.B[q]!==OB)L.push(q,o.H[q],o.B[q]);return[k,L]})}}
-function ausStand(d){if(!d||d.format!==FORMAT||!G(d.zaehler,0,2147483647)||!Array.isArray(d.st))return null;var g=neu();g.zaehler=d.zaehler;
+function abdruck(g,f){f(g.zaehler);schluessel(g.st).forEach(function(k){var o=g.st.get(k);f(k);for(var q=0;q<FELDER;q++)if(o.H[q]||o.B[q]!==OB){f(q);f(o.H[q]|(o.B[q]<<16))}});
+ if(g.auf.length){f(g.nr);f(g.auf.length);g.auf.forEach(function(a){f(a.nr);f(a.i);f(a.rest);f(a.d.length);for(var j=0;j<a.d.length;j++){f(a.ziele[j*3+1]);f(a.ziele[j*3+2]);f(a.d[j])}})}}   // N11a3: ohne Baustellen wie bisher
+function stand(g){var d={format:g.auf.length?FORMAT+1:FORMAT,zaehler:g.zaehler,st:schluessel(g.st).map(function(k){var o=g.st.get(k),L=[];for(var q=0;q<FELDER;q++)if(o.H[q]||o.B[q]!==OB)L.push(q,o.H[q],o.B[q]);return[k,L]})};
+ if(g.auf.length){d.nr=g.nr;d.auf=g.auf.map(function(a){var L=[];for(var j=0;j<a.d.length;j++)L.push(a.ziele[j*3+1],a.ziele[j*3+2],a.d[j]);return[a.nr,a.i,a.rest,L]})}return d}   // N11a3: Form 2 mit Erdbaustellen
+function ausStand(d){if(!d||(d.format!==FORMAT&&d.format!==FORMAT+1)||!G(d.zaehler,0,2147483647)||!Array.isArray(d.st))return null;var g=neu();g.zaehler=d.zaehler;
+ if(d.format===FORMAT+1){if(!G(d.nr,ERDE_NR,2147483647)||!Array.isArray(d.auf)||!d.auf.length||d.auf.length>MAX_ERDE)return null;g.nr=d.nr;
+  for(var u=0;u<d.auf.length;u++){var e0=d.auf[u];if(!Array.isArray(e0)||e0.length!==4||!G(e0[0],ERDE_NR,d.nr-1)||(u&&e0[0]<=d.auf[u-1][0])||!Array.isArray(e0[3])||!e0[3].length||e0[3].length%3||e0[3].length>ERDE_JE*3)return null;
+   var m=e0[3].length/3;if(!G(e0[1],0,m-1)||!G(e0[2],0,(SMAX-SMIN)*ERDE_TICKS))return null;var Z=[],D=[];
+   for(var v=0;v<e0[3].length;v+=3){if(!G(e0[3][v],0,WX-1)||!G(e0[3][v+1],0,WY-1)||!G(e0[3][v+2],SMIN-SMAX,SMAX-SMIN)||!e0[3][v+2])return null;Z.push(0,e0[3][v],e0[3][v+1]);D.push(e0[3][v+2])}
+   g.auf.push({nr:e0[0],zu:0,i:e0[1],rest:e0[2],ziele:Z,d:D,erde:true})}}
  for(var i=0;i<d.st.length;i++){var e=d.st[i];if(!Array.isArray(e)||e.length!==2||!G(e[0],0,SX*8192)||((e[0]/8192)|0)>=SX||e[0]%8192>=SY||g.st.has(e[0])||!Array.isArray(e[1])||!e[1].length||e[1].length%3)return null;
   var o=leerStk(),L=e[1];for(var j=0;j<L.length;j+=3){if(!G(L[j],0,FELDER-1)||!G(L[j+1],0,65535)||!G(L[j+2],0,255))return null;o.H[L[j]]=L[j+1];o.B[L[j]]=L[j+2]}
   g.st.set(e[0],o);g.neu.add(e[0])}
@@ -98,7 +159,8 @@ function ausStand(d){if(!d||d.format!==FORMAT||!G(d.zaehler,0,2147483647)||!Arra
 function hoehe(z,X,Y){var s=sicht(z,sk(um(X),Y));return s?stufe(s.H[qi(um(X),Y)]):null}
 function bytes(g){return g?g.st.size*FELDER*3:0}
 
-var GM={ARTEN:ARTEN,befehl:befehl,pruefen:pruefen,aufStueck:aufStueck,stueck:stueck,ausPack:ausPack,geaendert:geaendert,abdruck:abdruck,stand:stand,ausStand:ausStand,
+var GM={ARTEN:ARTEN,befehl:befehl,pruefen:pruefen,schritt:schritt,baustelle:baustelle,plan:plan,ERDE_NR:ERDE_NR,ERDE_JE:ERDE_JE,ERDE_TICKS:ERDE_TICKS,MAX_ERDE:MAX_ERDE,
+ baustelleAn:function(v){if(v!=null)BAUSTELLE=!!v;return BAUSTELLE},aufStueck:aufStueck,stueck:stueck,ausPack:ausPack,geaendert:geaendert,abdruck:abdruck,stand:stand,ausStand:ausStand,
  hoehe:hoehe,bytes:bytes,neu:neu,PACK:PACK,PREIS:PREIS,MAX_ECKEN:MAX_ECKEN,SMIN:SMIN,SMAX:SMAX,an:function(v){if(v!=null)AN=!!v;return AN}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GM;else root.AT3GELM=GM;
 })(typeof self!=='undefined'?self:this);

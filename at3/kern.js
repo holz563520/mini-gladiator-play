@@ -55,7 +55,7 @@ function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefin
 var WAR_ARTEN={wirtschaft:1,lieferung:1,personRolle:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaBehandle:1};      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
 // N11a1 Geländemodus: gelaendemodus.js (nur Weltkern), erst mit dem ersten Befehl gelAendern. Ohne ihn bleibt z.gel leer und der Fingerabdruck wie bisher.
 function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}
-var GEL_ARTEN={gelAendern:1};
+var GEL_ARTEN={gelAendern:1,gelAbbruch:1};   // N11a3: Abbruch geplanter Erdarbeit
 // Reisen (N13a): reisen.js = Reisen als Datensätze, Ereignis-Warteschlange, Routen als Helferauftrag „reise“, Spielstand (nur Weltkern; Routen in den Helfern).
 // Ohne Befehl reiseProbe bleibt z.rei leer, die Datei wird nicht geladen und der Fingerabdruck ist derselbe wie bisher.
 function REI(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
@@ -154,6 +154,7 @@ function schritt(z,holen){
  if(z.rw)RW().ausgeben(z,neuL);
  if(z.wg)WS().ausgeben(z,neuL);
  if(z.bau)BAU().schritt(z);
+ if(z.gel&&z.gel.auf.length)GELM().schritt(z);      // N11a3: Erdbaustellen nach dem Bau, vor den Arbeitern
  if(z.war){WAR().schritt(z);if(z.ket)KET().schritt(z);PERS().schritt(z,neuL);if(z.gla)GLA().schritt(z)}      // G7: nach dem Bau (sehen fertige Lager und Baustellen dieses Ticks), vor den Karren
  if(z.bau&&KAR())KAR().schritt(z,neuL);              // G6c: Karren nach dem Bau (sehen die Änderungen dieses Ticks)
  if(z.tp&&TP())TP().schritt(z);

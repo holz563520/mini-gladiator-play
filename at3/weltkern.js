@@ -98,11 +98,13 @@ function bauSenden(){var b=z.bau;if(b!==bauVon){bauVon=b;if(bauGesendet){self.po
  self.postMessage({art:'bau',zaehler:b.zaehler,gold:b.gold,baustellen:b.auf.length,meld:b.meld.splice(0),stuecke:st},tr)}
 // N11a1 Geländemodus: gelaendemodus.js mit dem ersten Befehl gelAendern oder einem Spielstand mit Gelände (dazu Bau, weil Gold und gebaute Felder dort liegen).
 // An den Hauptkern geht nur bei einer Änderung eine Nachricht mit den Ergebnissen und den geänderten Kartenstücken (je ein Puffer); nach neuer Welt einmal „leer“.
-var gelGesendet=false, gelVon=null;
+var gelGesendet=false, gelVon=null, gelStTick=-1e9, GEL_TAKT=20;   // N11a3: Takt der Geländestücke während Erdarbeit (Vorschlag)
 function gelLaden(){bauLaden();if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.location.search)}
 function gelSenden(){var g=z.gel;if(g!==gelVon){gelVon=g;if(gelGesendet){gelGesendet=false;self.postMessage({art:'gel',leer:true,zaehler:0,meld:[],stuecke:[]})}}
- if(!g||(!g.neu.size&&!g.meld.length))return;var L=self.AT3GELM.geaendert(g),st=[],tr=[];for(var i=0;i<L.length;i++){var a=self.AT3GELM.stueck(g,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}
- gelGesendet=true;self.postMessage({art:'gel',zaehler:g.zaehler,meld:g.meld.splice(0),stuecke:st},tr)}
+ if(!g)return;var pl=self.AT3GELM.plan?self.AT3GELM.plan(z):null;if(!g.neu.size&&!g.meld.length&&!pl)return;      // N11a3: plan = geplante Erdarbeit (Punktmuster), nur bei Änderung
+ var L=g.auf&&g.auf.length&&z.tick>=gelStTick&&z.tick-gelStTick<GEL_TAKT?[]:self.AT3GELM.geaendert(g),st=[],tr=[];if(L.length)gelStTick=z.tick;      // N11a3: während Erdarbeit Stücke höchstens 1× je Sekunde (Bildkern backt neu)
+ if(!L.length&&!g.meld.length&&!pl)return;for(var i=0;i<L.length;i++){var a=self.AT3GELM.stueck(g,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}
+ var m={art:'gel',zaehler:g.zaehler,meld:g.meld.splice(0),stuecke:st};if(pl){m.plan=pl;tr.push(pl.buffer)}gelGesendet=true;self.postMessage(m,tr)}
 function anw(){var t=performance.now();if(K.anwenden(z)){var d=performance.now()-t;if(d>setzMs)setzMs=d}}
 function rwNull(){rwLetzt=-99;rwUs={nation:0,stueck:0};rwJobs={nation:0,stueck:0};warteMs=warteMal=0;setzMs=0}
 function rwSenden(){var r=z.rw;if(!r||(z.tick-rwLetzt<5&&z.tick>=rwLetzt))return;rwLetzt=z.tick;

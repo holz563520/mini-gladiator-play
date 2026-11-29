@@ -6,6 +6,8 @@
 // Zwei Finger verschieben und zoomen die Karte wie bei allen Werkzeugen. Vorschau: Kosten für Heben und Senken bzw. Glätten fragt der Weltkern (gelPruefen,
 // ändert nichts), immer nur eine Frage zugleich; die Auswahl wird auf der echten Höhe jeder Ecke gezeichnet (weltkarte.js gelRahmen).
 // Kerne: Hauptkern, nur Eingabe und ein paar Linien; gerechnet wird im Weltkern (Regel 13). Wird erst geladen, wenn das Werkzeug gewählt wird.
+// N11a3: Befehle planen nur (Erdbaustelle, Punktmuster auf der Karte), Arbeiter graben. Knopf „✕ Cancel“ bricht die geplante, noch nicht begonnene Erdarbeit
+// in der Auswahl ab (gelAbbruch, Gold zurück). Die Auswahl steht auf der geplanten Höhe.
 // Wiederverwendet: Auswahlregeln aus 2.0 welt-bau.js (landAuswahl, landZeiger, Glätten), Vorschau-Muster aus spiel.js (bauFrage), Befehl und Vorschau aus N11a1.
 (function(root){
 'use strict';
@@ -31,10 +33,11 @@ function neu(o){var n=1,glatt=false,sel=null,fest=null,griff=null,festP=null,uhr
  function fragen(){var R=frage;if(!R)return;laeuft=true;var w={x:R.x,y:R.y,w:R.w,h:R.h},g=glatt;
   var L=g?[o.kern.gelPruefen(Object.assign({was:2},w))]:[o.kern.gelPruefen(Object.assign({was:0},w)),o.kern.gelPruefen(Object.assign({was:1},w))];
   Promise.all(L).then(function(E){laeuft=false;if(frage!==R||glatt!==g){if(frage)fragen();return}var a=E[0],b=E[1],hs=a&&a.hs;R.hs=hs;Z.vorschau=E;
-   if(!a){o.info(t('gel.aus'));rahmen(R,false);return}
+   var vor=Z.nachricht;Z.nachricht=null;function info(x){o.info(vor?vor+' '+x:x)}      // N11a3: Meldung zum letzten Befehl vor die Vorschau
+   if(!a){info(t('gel.aus'));rahmen(R,false);return}
    var ok=g?a.ok:(a.ok||(b&&b.ok));rahmen(R,ok?true:false,hs);
-   if(g)o.info(a.ok?t('gel.vorschauGlatt',{g:a.kosten,n:a.ecken.length/4}):grund(a.grund));
-   else o.info((a.ok?t('gel.heben',{g:a.kosten}):t('gel.hebenNein',{w:grund(a.grund)}))+' · '+(b&&b.ok?t('gel.senken',{g:b.kosten}):t('gel.senkenNein',{w:grund(b?b.grund:'off')})))})}
+   if(g)info(a.ok?t('gel.vorschauGlatt',{g:a.kosten,n:a.ecken.length/4}):grund(a.grund));
+   else info((a.ok?t('gel.heben',{g:a.kosten}):t('gel.hebenNein',{w:grund(a.grund)}))+' · '+(b&&b.ok?t('gel.senken',{g:b.kosten}):t('gel.senkenNein',{w:grund(b?b.grund:'off')})))})}
  function senden(R,was){if(!R)return;var id=o.kern.befehl('gelAendern',{x:R.x,y:R.y,w:R.w,h:R.h,was:was});nr[id]=was;Z.befehle++;Z.letzt=id}
  function glattAn(){glattAus();senden(sel,2);uhr=setInterval(function(){if(griff&&!griff.stopp)senden(sel,2)},GLATT_MS)}
  function glattAus(){if(uhr){clearInterval(uhr);uhr=null}}
@@ -50,17 +53,19 @@ function neu(o){var n=1,glatt=false,sel=null,fest=null,griff=null,festP=null,uhr
  // Ergebnis vom Weltkern (Nachricht gel, meld je Befehl)
  function beiGel(d){var M=d&&d.meld||[],an=false;for(var i=0;i<M.length;i++){var m=M[i];if(nr[m.nr]==null)continue;delete nr[m.nr];an=true;
    if(!m.ok){Z.fehler=m.grund;if(m.grund!=='nothing'||!glatt){if(griff)griff.stopp=true;glattAus();o.info(m.grund==='gold'?t('gel.grund.gold',{g:m.kosten||0}):grund(m.grund))}}
-   else Z.fehler=null}
+   else{Z.fehler=null;if(m.abbruch)Z.nachricht=t('gel.abgebrochen',{n:m.n,g:m.zurueck});else if(m.geplant)Z.nachricht=t('gel.geplant',{n:m.n})}}      // N11a3
   if(an&&(sel||fest)){var R=fest||sel;R.hs=null;if(!Z.fehler)vorschau(R)}}
  // Knöpfe unter der Bauleiste
  function leiste(el){el.innerHTML='<div class="gelLeiste"><button class="knopf klein" data-gel="minus" aria-label="'+t('gel.kleiner')+'">−</button><b id="gelN"></b>'+
    '<button class="knopf klein" data-gel="plus" aria-label="'+t('gel.groesser')+'">+</button><button class="knopf klein" data-gel="hoch">▲ '+t('gel.knopfHoch')+'</button>'+
-   '<button class="knopf klein" data-gel="runter">▼ '+t('gel.knopfRunter')+'</button><button class="knopf klein" data-gel="glatt" aria-pressed="false">≈ '+t('gel.knopfGlatt')+'</button></div>';
+   '<button class="knopf klein" data-gel="runter">▼ '+t('gel.knopfRunter')+'</button><button class="knopf klein" data-gel="glatt" aria-pressed="false">≈ '+t('gel.knopfGlatt')+'</button>'+
+   '<button class="knopf klein" data-gel="weg">✕ '+t('gel.knopfWeg')+'</button></div>';      // N11a3: geplante Erdarbeit in der Auswahl abbrechen
   [].forEach.call(el.querySelectorAll('[data-gel]'),function(b){b.onclick=function(){knopf(b.dataset.gel)}});zeigN(el)}
  var EL=null;function zeigN(el){EL=el||EL;if(!EL)return;var b=EL.querySelector('#gelN');if(b)b.textContent=n+' × '+n;var g=EL.querySelector('[data-gel="glatt"]');if(g)g.setAttribute('aria-pressed',glatt?'true':'false')}
  function knopf(k){if(k==='minus'||k==='plus'){n=Math.max(1,Math.min(MAX_N,n+(k==='plus'?1:-1)));zeigN();if(fest&&festP){fest=sel=auswahl(festP,n);vorschau(fest)}else o.info(t('gel.groesse',{n:n}));return}
   if(k==='glatt'){glatt=!glatt;zeigN();if(fest)vorschau(fest);else o.info(t(glatt?'gel.hilfeGlatt':'bau.hilfe.terrain'));return}
   var R=fest||sel;if(!R){o.info(t('gel.erstTippen'));return}
+  if(k==='weg'){var id=o.kern.befehl('gelAbbruch',{x:R.x,y:R.y,w:R.w,h:R.h});nr[id]=3;Z.befehle++;Z.letzt=id;return}      // N11a3
   if(glatt){senden(R,2);return}senden(R,k==='hoch'?0:1)}
  function aus(){glattAus();griff=null;fest=null;sel=null;frage=null;rahmen(null);if(EL)EL.innerHTML='';EL=null;Z.an=false}
  Z.an=true;

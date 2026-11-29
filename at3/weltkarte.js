@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='7e3422ad', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='9031e57d', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -213,6 +213,7 @@ var t0=performance.now();
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
   if(wzPfad&&lod<STUFEN)pfadMalen(CX,CY,Z,W,H);
+  if(gelPlan&&lod<STUFEN)gelPlanMalen(CX,CY,Z,W,H);      // N11a3
   if(wzGel&&lod<STUFEN)gelMalen(CX,CY,Z,W,H);
   if(N7A3C2&&!(lod>=STUFEN&&lod<=NAMEN_BIS&&!glob))M.namen=0;
   if(N7A3C2&&lod>=STUFEN&&lod<=NAMEN_BIS&&!glob){var tn=performance.now();namenMalen(CX,CY,Z,W,H,lod,ruht);M.namenMs=performance.now()-tn;if(M.namenMs>(M.maxNamenMs||0))M.maxNamenMs=M.namenMs}      // N7a3c2: Ortsnamen
@@ -565,7 +566,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function offenSetzen(){var L=[];if(!glob&&cam.lod===0&&BAUM.size&&!wahl){fest.forEach(function(r){L.push(r)});var m=raumBei(Math.floor(cam.x),Math.floor(cam.y));if(m&&L.indexOf(m)<0)L.push(m);if(hoverR&&L.indexOf(hoverR)<0)L.push(hoverR)}
   L.sort(function(a,b){return a-b});var t=L.join(',');if(t!==offenS){offenS=t;OFFEN=L}}
  // N11a1: geänderte Geländestücke vom Weltkern (kernstart.js beiGel) an den Bildkern; nur Bilder dieser Stücke und der Nachbarn links/oben (teilen Ecken) neu
- function beiGel(d){if(tot)return;var L=d.stuecke||[],tr=[],neuK=[];for(var i=0;i<L.length;i++){if(L[i][1])tr.push(L[i][1].buffer);neuK.push(L[i][0])}
+ function beiGel(d){if(tot)return;if(d.leer)gelPlan=null;if(d.plan){gelPlan=d.plan.length?d.plan:null;M.gelPlan=d.plan.length/5;plan()}      // N11a3: geplante Erdarbeit (Punktmuster)
+  var L=d.stuecke||[],tr=[],neuK=[];for(var i=0;i<L.length;i++){if(L[i][1])tr.push(L[i][1].buffer);neuK.push(L[i][0])}
   if(!neuK.length&&!d.leer)return;if(bk)bk.postMessage({art:'gel',leer:!!d.leer,stuecke:L},tr);
   var nach=new Set();neuK.forEach(function(k){var cx=(k/8192)|0,cy=k%8192;nach.add(k);nach.add(modu(cx-1,SX)*8192+cy);if(cy>0){nach.add(cx*8192+cy-1);nach.add(modu(cx-1,SX)*8192+cy-1)}});
   nach.forEach(function(k){stV.set(k,++BV)});bilder.forEach(function(b,key){if(b.lod<STUFEN&&nach.has(stk(b.x0,b.y0)))altB.add(key)});M.gelStuecke=(M.gelStuecke||0)+neuK.length;plan()}
@@ -622,6 +624,19 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function bodenPos(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,PY=PY0,x,y;
   for(var k=0;k<3;k++){x=umX((PX/32+PY/16)/2);y=Math.max(0,Math.min(WY-1e-6,(PY/16-PX/32)/2));if(k===2)break;var hz=hoeheAn(x,y);if(hz==null)break;PY=PY0+(hz-cam.z)*8}
   return{x:x,y:y}}
+ // N11a3: geplante Erdarbeit als Punktmuster (wie geplante Gebäude in baubild.js, Farbe 61): je Ecke eine Raute aus vier Punkten auf der geplanten Höhe und eine
+ // Punktreihe von der heutigen Höhe dorthin; die Ecke in Arbeit hell (Farbe 6). gelPlan = Int32Array [X, Y, Stufe vorher, Stufe danach, in Arbeit] je Ecke.
+ // Nur Ecken im Bild, nur ein paar Rechtecke je Ecke; nichts wird gebacken (Regel 20).
+ var gelPlan=null;
+ function gelPlanMalen(CX,CY,Z,W,H){var A=gelPlan,r=Math.max(2,Math.round(3/Z)),d=Math.max(5,Math.round(10/Z)),st=Math.max(4,Math.round(6/Z)),n=0,o,k;
+  var P=[];      // erst alle Punkte sammeln, dann zweifarbig malen (dunkel mit hellem Rand: auf Sand, Gras und Schnee sichtbar)
+  for(o=0;o<A.length;o+=5){var X=A[o],Y=A[o+1],xu=X+Math.round((cam.x-X)/WX)*WX,sx=((xu-Y)*32-CX)/Z+W/2,by=((xu+Y)*16-CY)/Z+H/2;if(sx<-20||sx>W+20)continue;
+   var y1=by-A[o+3]*8/Z,y0=by-A[o+2]*8/Z;if(Math.max(y0,y1)<-20||Math.min(y0,y1)>H+20)continue;n++;sx=Math.round(sx);y1=Math.round(y1);
+   P.push(sx-d,y1,A[o+4],sx+d,y1,A[o+4],sx,y1-(d>>1),A[o+4],sx,y1+(d>>1),A[o+4]);
+   var a=Math.min(y0,y1),b=Math.max(y0,y1);for(var y=a+st;y<b-1;y+=st)P.push(sx,Math.round(y),A[o+4])}
+  g.fillStyle='#d2cbbe';for(k=0;k<P.length;k+=3)g.fillRect(P[k]-1,P[k+1]-1,r+2,r+2);
+  for(k=0;k<P.length;k+=3){g.fillStyle=P[k+2]?'#9a7a28':'#24201d';g.fillRect(P[k],P[k+1],r,r)}
+  M.gelPlanSicht=n}
  var gelZ=null;                                                                   // N11a2: laufender Griff des Geländewerkzeugs {y0, n}
  function gelSchritt(){var f=cv.width/(cv.getBoundingClientRect().width||1);return Math.max(14,8/zf()/f)}   // Bildschirmpunkte (CSS) je Stufe beim Ziehen: eine Stufe im Bild, mindestens 14
  // ── Eingabe: Wischen, Zwei-Finger-Zoom, Mausrad, Antippen ──

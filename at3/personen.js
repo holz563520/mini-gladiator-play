@@ -20,6 +20,8 @@
 // gehen und arbeiten langsamer: Tempo = Gesundheit in %, mindestens TEMPO_MIN % (Vorschlag; langsam()). Schwer Verletzte (ruht) arbeiten nicht: sie legen ab,
 // was sie tragen, und gehen zur nächsten Unterkunft (Aufgabe 12 ruhen, ohne Unterkunft bleiben sie liegen, wo sie sind). Wer zur Arena gerufen ist, geht trotzdem.
 // Tote nimmt weg() aus der Welt (Ware ablegen, Aufträge freigeben).
+// N11a3 Erdarbeit (gelaendemodus.js): Erdbaustellen (Nummern ab ERDE_NR, z.gel.auf) bekommen wie Baustellen einen Arbeiter mit der Rolle Bauen (Bit 1),
+// Aufgabe 3 wie Bauen, ohne Material; an die Karte geht als Aufgabe 13 (Tätigkeit „earthwork“). Tempo und Übung vorerst über die Fähigkeit Bauen (f1).
 (function(root){
 'use strict';
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
@@ -29,6 +31,8 @@ function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?
 function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}
 function KAR(){return root.AT3KARREN||(typeof module!=='undefined'&&module.exports?require('./karren.js'):null)}
 function W(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
+function GEL(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}
+var ERDE_NR=1<<30, A_ERDE_MELD=13;      // N11a3
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 var ST=64, SX=9600, WX=ST*SX, WY=ST*4800, STAND=2, M31=2147483647, ALLE=127;
 var N_START=5, MAX_P=512, JE_TICK=2, FRIST=20, WIEDER=200, MAX_VERSUCH=3, NAH=3, LEERLAUF=40, XP_TRAG=2, XP_BAU=4, ALT=1200;   // Vorschlagswerte (Ticks: 20 = 1 s)
@@ -47,7 +51,7 @@ function start(z,x,y){if(z.per)return;var g=z.per=neu();for(var i=0;i<N_START;i+
 function dazu(z,x,y){var g=z.per;if(!g||g.p.length>=MAX_P)return 0;var c=person(g.nr++,x,y);var K=z.ket&&KET();if(K){c.em=z.tick+K.ESS_MAHL;c.ew=z.tick+K.ESS_WASSER}g.p.push(c);return c.id}
 function finde(g,id){for(var i=0;i<g.p.length;i++)if(g.p[i].id===id)return g.p[i];return null}
 function rolle(z,id,darf){var c=z.per&&finde(z.per,id);if(c)c.darf=darf}
-function bauVon(z,nr){var A=z.bau?z.bau.auf:[];for(var i=0;i<A.length;i++)if(A[i].nr===nr)return A[i];return null}
+function bauVon(z,nr){if(nr>=ERDE_NR)return z.gel?GEL().baustelle(z,nr):null;var A=z.bau?z.bau.auf:[];for(var i=0;i<A.length;i++)if(A[i].nr===nr)return A[i];return null}
 // Bauarbeiter einer Baustelle: zugeteilt (auch noch auf dem Weg) bzw. vor Ort bei der Arbeit
 function hatBauer(z,a){return !!z.per&&z.per.bau.has(a.nr)}
 function amBau(z,a){var g=z.per;if(!g)return null;var id=g.bau.get(a.nr);if(id===undefined)return null;var c=finde(g,id);return c&&c.zust===Z_ARBEITET?c:null}
@@ -61,7 +65,7 @@ function gangbar(z,X,Y){var w=z.wg;if(!w||Y<0||Y>=WY)return false;var b=z.bau;
 // Feld, von dem aus ein Ziel (t: 0 Feld, 1 Nordkante, 2 Westkante, 3 Wegfeld) gebaut wird: das Feld selbst, bei Kanten sonst die andere Seite, sonst ein Nachbar
 function zielFeld(z,t,X,Y){if(!z.wg||gangbar(z,X,Y))return[X,Y];var L=t===1?[0]:t===2?[1]:[],s;for(s=0;s<4;s++)if(L.indexOf(s)<0)L.push(s);
  for(var i=0;i<L.length;i++){s=L[i];var x=umX(X+DX[s]),y=Y+DY[s];if(gangbar(z,x,y))return[x,y]}return[X,Y]}
-function zielPos(z,a){var Z=a.ziele,j=a.rest?a.i:W().naechstesZiel(z.bau,a);if(j<0||j*3>=Z.length)j=Math.min(a.i,Z.length/3-1);return zielFeld(z,Z[j*3],Z[j*3+1],Z[j*3+2])}
+function zielPos(z,a){var Z=a.ziele,j=a.rest||a.erde?a.i:W().naechstesZiel(z.bau,a);if(j<0||j*3>=Z.length)j=Math.min(a.i,Z.length/3-1);return zielFeld(z,Z[j*3],Z[j*3+1],Z[j*3+2])}
 function invPos(z,t,id){var Wn=W(),i=Wn.hole(z.war,t,id);if(!i)return null;if(t===Wn.T_BAU){var a=bauVon(z,id);if(a)return zielPos(z,a)}return[i.x,i.y]}
 
 // ── Aufgaben beginnen und beenden ──
@@ -101,7 +105,7 @@ function bewegen(z,g,c){var Wn=W(),o;
  if(c.zust===Z_ARBEITET){var a=bauVon(z,c.site);if(!a||a.zu!==BAU().B_LAEUFT){los(g,c);return}
   if(z.ket&&!a.rest&&KET().essPause(z,c)){los(g,c);return}      // G8: erst essen und trinken
   var P=zielPos(z,a);if(Wn.weit(c.x,c.y,P[0],P[1])>NAH){geh(z,c,P[0],P[1]);return}
-  if(Wn.bereit(z,a))c.leer=0;else if(++c.leer>LEERLAUF)los(g,c);return}
+  if(a.erde||Wn.bereit(z,a))c.leer=0;else if(++c.leer>LEERLAUF)los(g,c);return}
  if(c.zust===Z_SUCHT&&c.auf===A_HOLEN&&c.job<0){o=Wn.finde(z.war,c.o);if(!o||o.ti!==c.id||o.tt!==Wn.T_PERSON){los(g,c);return}}
  if(c.zust!==Z_GEHT)return;
  if(c.nx<0){
@@ -125,6 +129,9 @@ function zuteilen(z,g){var Wn=W(),war=z.war,b=z.bau,F=[],i,n=0,q;if(!b)return;
  for(q=0;q<b.auf.length&&n<JE_TICK;q++){var a=b.auf[q];if(a.zu!==BAU().B_LAEUFT||g.bau.has(a.nr)||!Wn.bereit(z,a))continue;
   var Q=zielPos(z,a),k=beste(Q[0],Q[1],2,'f1');if(k<0)continue;var c2=F[k];F[k]=null;g.bau.set(a.nr,c2.id);c2.auf=A_BAUEN;c2.site=a.nr;n++;
   if(Wn.weit(c2.x,c2.y,Q[0],Q[1])<=NAH){c2.zust=Z_ARBEITET;c2.leer=0}else geh(z,c2,Q[0],Q[1])}
+ var E=z.gel&&z.gel.auf;if(E)for(q=0;q<E.length&&n<JE_TICK;q++){var e=E[q];if(e.zu!==0||g.bau.has(e.nr))continue;      // N11a3: Erdbaustellen wie Baustellen (kein Material)
+  var Qe=zielPos(z,e),ke=beste(Qe[0],Qe[1],2,'f1');if(ke<0)continue;var c3=F[ke];F[ke]=null;g.bau.set(e.nr,c3.id);c3.auf=A_BAUEN;c3.site=e.nr;n++;
+  if(Wn.weit(c3.x,c3.y,Qe[0],Qe[1])<=NAH){c3.zust=Z_ARBEITET;c3.leer=0}else geh(z,c3,Qe[0],Qe[1])}
  if(z.ket&&n<JE_TICK)KET().arbeit(z,g,F,beste,JE_TICK-n)}      // G8: zuletzt die Arbeit der Ketten (Automatik mit Sollbeständen)
 function auftrag(z,c,nr,faellig,ab){var w=z.wg,b=z.bau,e={x0:c.x,y0:c.y,x1:c.zx,y1:c.zy},f=WE().fenster(e);
  var pk=SU().paket(f.cx0,f.cy0,function(k){return w.stuecke.get(k)||null},b?function(k){return BAU().stueck(b,k)}:null,w.ans);
@@ -181,7 +188,7 @@ function meld(z){var g=z.per,n=g.p.length,a=new Int32Array(1+n*MELD),Wn=W();a[0]
  for(var i=0;i<n;i++){var c=g.p[i],o=1+i*MELD,px=c.x*256+128,py=c.y*256+128,last=0;
   if(c.nx>=0&&c.len){var f=Math.floor(c.sub*256/c.len);if(f>256)f=256;px+=dx1(c.x,c.nx)*f;py+=(c.ny-c.y)*f;if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256}
   if(z.war){var v=Wn.hole(z.war,Wn.T_PERSON,c.id);if(v)for(var w=0;w<Wn.NW;w++)if(v.p[w])last=w+1+v.p[w]*16}
-  a[o]=c.id;a[o+1]=px;a[o+2]=py;a[o+3]=c.dir;a[o+4]=c.zust;a[o+5]=c.auf|(c.darf<<4);a[o+6]=c.grund;a[o+7]=last;a[o+8]=c.f0;a[o+9]=c.f1;a[o+10]=c.f2|(c.f3<<7)|(c.f4<<14)|(c.f5<<21);a[o+11]=c.f6|(c.hu<<7);a[o+12]=0}
+  a[o]=c.id;a[o+1]=px;a[o+2]=py;a[o+3]=c.dir;a[o+4]=c.zust;a[o+5]=(c.auf===A_BAUEN&&c.site>=ERDE_NR?A_ERDE_MELD:c.auf)|(c.darf<<4);a[o+6]=c.grund;a[o+7]=last;a[o+8]=c.f0;a[o+9]=c.f1;a[o+10]=c.f2|(c.f3<<7)|(c.f4<<14)|(c.f5<<21);a[o+11]=c.f6|(c.hu<<7);a[o+12]=0}
  return a}
 function stand(g,z){var lauf=[];for(var i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art==='pweg'&&z.wg&&o.gen===z.wg.gen){var c=finde(g,o.pid);if(c&&c.job===o.nr)lauf.push([o.nr,o.pid,o.faellig,o.ab])}}
  return{format:STAND,nr:g.nr,p:g.p.map(function(c){var a=FELDER.map(function(f){return c[f]});a.push(c.pf?Array.from(c.pf):null,c.tp?Array.from(c.tp):null);return a}),lauf:lauf}}
