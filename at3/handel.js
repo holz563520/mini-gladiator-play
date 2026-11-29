@@ -116,7 +116,36 @@ function info(HD,MD,H,k){herr(H,k);var G=H.G,o=k*G,E={},s=sys(H,H.top[k]),ws=[];
  var satz=0;if(H.top[k]>=0){var b=HD.zoll[s]||0,st=HD.HJ.zollStreuung||0;satz=b*(1-st/2+st*(zz(H.seed,H.top[k],0x2011)%1000)/1000)}
  return{gruppen:E,zoll:H.zoll[k],satz:satz,binnen:HD.HJ.binnenzoll||0,sys:s>=0?SYS[s]:null,reich:H.top[k],sperrWaren:ws,gesperrt:H.sperr[k],leer:H.leer[k]}}
 
-var API={daten:daten,neu:neu,herr:herr,zollSatz:zollSatz,gesperrt:gesperrt,laden:laden,fahrt:fahrt,ankommen:ankommen,altern:altern,abfahren:abfahren,rueck:rueck,rueckTeil:rueckTeil,tag:tag,info:info,slot:slot,SYS:SYS,ART:ART,
+// N15b2b (Master-Editor, Reiter „Handel“): Prüfer für handel.json. gruppen = Warengruppen-IDs des Markts (Bilanzgruppen). Nur für den Editor, nicht im Marktlauf.
+function zahlOk(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b}
+function pruefen(HJ,gruppen){var F=[],Hi=[],f=function(z,t){F.push({ziel:z,text:t})},h=function(z,t){Hi.push({ziel:z,text:t})},gs={};(gruppen||[]).forEach(function(g){gs[g]=1});
+ var st=HJ.zollStreuung||0;if(!zahlOk(st,0,1))f('zollStreuung','Streuung zwischen 0 und 1');
+ SYS.forEach(function(s){var z=HJ.zoll&&HJ.zoll[s];if(!zahlOk(z,0,0.95))f('zoll '+s,'Zollsatz fehlt oder liegt nicht zwischen 0 und 95 %');
+  else{if(z*(1+st/2)>=0.95)f('zoll '+s,'mit Streuung über 95 %: Händler verdienen dort nie etwas');else if(z>0.4)h('zoll '+s,'über 40 %: kaum noch Handel ins Reich')}});
+ Object.keys(HJ.zoll||{}).forEach(function(s){if(SYS.indexOf(s)<0)f('zoll '+s,'unbekanntes Herrschaftssystem')});
+ if(!zahlOk(HJ.binnenzoll||0,0,0.95))f('binnenzoll','zwischen 0 und 95 %');
+ var L=HJ.ladung;if(!Array.isArray(L)||L.length!==4||!L.every(function(x){return zahlOk(x,0,1e6)}))f('ladung','vier Mengen (zu Fuß, Karren, Reiter, Karawane), jede ab 0');
+ else{if(!(L[1]>0)||!(L[3]>0))f('ladung','Karren und Karawane brauchen Platz, sonst fährt kein Händler etwas');if(L[3]<L[1])h('ladung','Karawane trägt weniger als ein Karren')}
+ if(!(HJ.maxWaren>=1&&HJ.maxWaren<=12&&HJ.maxWaren%1===0))f('maxWaren','ganze Zahl von 1 bis 12');
+ if(!zahlOk(HJ.spanne||0,0,5))f('spanne','zwischen 0 und 5');if(!zahlOk(HJ.frachtJeTag||0,0,1))f('frachtJeTag','zwischen 0 und 1');
+ if(!zahlOk(HJ.restSoll,0,10))f('restSoll','zwischen 0 und 10');if(!zahlOk(HJ.zielSoll,0,10))f('zielSoll','zwischen 0 und 10');
+ else if(HJ.zielSoll<=HJ.restSoll)h('zielSoll','nicht über restSoll: Händler tragen Ware hin und her, ohne dass sich etwas ausgleicht');
+ var R=HJ.rastTage;if(!Array.isArray(R)||R.length!==2||!R.every(function(x){return x%1===0&&x>=0&&x<=60})||R[0]>R[1])f('rastTage','zwei ganze Tage, von ≤ bis, 0–60');
+ if(!(HJ.sperreProm%1===0&&HJ.sperreProm>=0&&HJ.sperreProm<=1000))f('sperreProm','ganze Zahl von 0 bis 1000 (‰ der Reichspaare)');else if(HJ.sperreProm>300)h('sperreProm','mehr als 30 % der Reichspaare in Fehde');
+ if(!(HJ.sperreTage%1===0&&HJ.sperreTage>=1&&HJ.sperreTage<=3650))f('sperreTage','ganze Zahl von 1 bis 3650');
+ if(!(HJ.mittelTage>=1&&HJ.mittelTage<=365))f('mittelTage','von 1 bis 365');
+ var W=HJ.warenSperren||{};Object.keys(W).forEach(function(s){if(SYS.indexOf(s)<0)f('warenSperren '+s,'unbekanntes Herrschaftssystem');
+  (W[s]||[]).forEach(function(g){if(!gs[g])f('warenSperren '+s,'unbekannte Warengruppe '+g)});if((W[s]||[]).length>=(gruppen||[]).length&&(gruppen||[]).length)h('warenSperren '+s,'alle Waren gesperrt: dorthin fährt kein Händler mehr')});
+ return{fehler:F,hinweise:Hi}}
+// Wie viel teurer muss die Ware am Ziel sein, damit sich die Fahrt lohnt (laden: Preis Ziel × (1 − Zoll) > Preis daheim × (1 + Spanne + Fracht × Tage))
+function schwelle(HJ,z,tage){return(1+(HJ.spanne||0)+(HJ.frachtJeTag||0)*tage)/Math.max(0.01,1-z)}
+// Zollsatz eines Reichs nach System: kleinster, mittlerer, größter Wert nach der Streuung (zollSatz streut je Reich gleichmäßig)
+function zollBereich(HJ,s){var b=(HJ.zoll&&HJ.zoll[s])||0,st=HJ.zollStreuung||0;return[b*(1-st/2),b,b*(1+st/2)]}
+// Datei wie gehabt: ein Schlüssel je Zeile, Werte im Stil „[a, b]“ / {"k": v}
+function kurz(v){if(Array.isArray(v))return'['+v.map(kurz).join(', ')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).map(function(k){return JSON.stringify(k)+': '+kurz(v[k])}).join(', ')+'}';return JSON.stringify(v)}
+function alsText(HJ){var K=Object.keys(HJ);return'{\n'+K.map(function(k){return' '+JSON.stringify(k)+': '+kurz(HJ[k])}).join(',\n')+'\n}\n'}
+
+var API={pruefen:pruefen,schwelle:schwelle,zollBereich:zollBereich,alsText:alsText,daten:daten,neu:neu,herr:herr,zollSatz:zollSatz,gesperrt:gesperrt,laden:laden,fahrt:fahrt,ankommen:ankommen,altern:altern,abfahren:abfahren,rueck:rueck,rueckTeil:rueckTeil,tag:tag,info:info,slot:slot,SYS:SYS,ART:ART,
  ladung:ladung,schluessel:schluessel,LAD_HALTEN:LAD_HALTEN,LS:LS,AN:AN};
 root.AT3HANDEL=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
