@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2558b499', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f9b00149', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -78,6 +78,10 @@ function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,inf
 function haltZeile(o){var k=$('karte'),z=t('strasse.halt.'+o.halt);window.AT3SPIEL.halt=o.halt;
  if(o.haltErsatz)k.innerHTML='<b>'+esc(z.split(':')[0])+'</b><br>'+esc(z)+'<br><span class="leise">'+esc(OBJTXT[o.id+'.info']||'')+'</span>';
  else k.innerHTML+='<br><span class="leise">'+esc(z)+'</span>';sprich(z)}
+// N7e3: Hafen angetippt (Kai, Mole, Steg, Hafenbau): Umschlagstufe, Seewege, Hafenbetriebe, Molen, Stege, Anleger (bildkern.js hafenBei). Zeile unter der Karte.
+function hafenZeile(h,ort){var k=$('karte'),z=t('hafen.zeile',{stufe:t('hafen.stufe.'+h.stufe),see:h.see,werke:h.werke,molen:h.molen,stege:h.stege,anleger:h.anleger}),w=t('hafen.witz.'+h.stufe);
+ window.AT3SPIEL.hafen={stufe:h.stufe,see:h.see,werke:h.werke,u:h.u,was:h.was,molen:h.molen,stege:h.stege,anleger:h.anleger};
+ k.innerHTML+='<br><b>'+esc(t('hafen.stufe.'+h.stufe))+'</b> · '+esc(z)+'<br><span class="leise">'+esc(w)+'</span>';sprich(t('hafen.stufe.'+h.stufe)+'. '+z+' '+w)}
 // ── Stimme (V1): erst beim Einschalten laden, Rechnen im Hintergrundkern, hier nur Knopf und Anzeige ──
 var STIMME=null, stimmeLaedt=null, tonCtx=null, ersatzGesagt=false, stimmeGewuenscht=false;
 function sprich(x){if(STIMME&&STIMME.istAn())STIMME.sag(x)}
@@ -143,7 +147,7 @@ function hrLaden(){return HRL||(HRL=Promise.all([['herrschaften.js','AT3HERRSCHA
 // N7b2 (27.11.2026): einfache Stadtkarte beim Antippen eines Orts (Fernstufen, Globus, Ortsfläche in der Kartenansicht): Name, Größe mit Einwohnern, Vorsteher
 // und Herr (Herrscher der Herrschaft, zu der der Ort gehört; herrscher.js aus Seed und Nummer). Rechnung beim Antippen im Hauptkern, wenige Mikrosekunden.
 var STADT_LETZT=null;
-function stadtKarte(r,haus){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
+function stadtKarte(r,haus,hafen){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
  var D=x[0],O=window.AT3ORTE,P=window.AT3HERRSCHER,b=O.bilanz(WSEED,r,D,r.einwZ),name=O.voll(b,t),gr=O.groesseName(r.g,t),e=r.kette&&r.kette[0],vor=null,herr=null;
  if(P&&!P.AUS&&e){vor=P.vorsteher(WSEED,r.k,r.art||1,e);herr=P.herrscher(WSEED,e)}
  var vw=vor?P.titelName(vor,t):'',hw=herr?P.titelName(herr,t):'',witz=t('stadt.witz.'+r.g);
@@ -152,7 +156,7 @@ function stadtKarte(r,haus){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([or
   '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>'+(LEUTE_AUS||!KERN||!KERN.leute?'':'<br><button class="knopf klein" id="leuteKnopf">'+esc(t('leute.knopf'))+'</button>');
  if($('leuteKnopf'))$('leuteKnopf').onclick=function(){leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt})};
  if(haus&&$('leuteKnopf')){KARTE.hausMarke(haus);leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,haus:haus})}   // N9a2: Wohnhaus angetippt → seine Bewohner
- sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz)},function(){})}
+ sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz);if(hafen)hafenZeile(hafen,name)},function(){})}
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
@@ -258,7 +262,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   beiBesFehlt:function(){besucherPflegen()},
   beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
   beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
-  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
+  beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
  bauAnschliessen();warenAnschliessen();

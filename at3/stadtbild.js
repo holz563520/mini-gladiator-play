@@ -50,6 +50,13 @@ var TEMPEL={klein:{s:6,l:8,hoch:150},gross:{s:10,l:14,hoch:230}},TEMPEL_GROSS_AB
 var REL_BIOM={mediterranean:'thunderous-pantheon',grassland:'beast-crowned',broadleaf:'whispering-green',desert:'beast-crowned',mountain:'deep-mother',savanna:'long-table',
  conifer:'undying-flame',coast:'tide-ledger',swamp:'fever-saints',rainforest:'undying-flame',mangrove:'tide-ledger',tundra:'frost-covenant',snow:'frost-covenant'};
 var HAFEN={harbour:1,shipyard:1,'sea-fishery':1},MOLEN=[0,0,0,0,1,2,2,3],SEE=9,SEITE_NR={south:0,north:1,east:2,west:3},QUER=[2,3,0,1];
+// N7e3 (Parallelbetrieb 29.11.2026, Empfehlung ohne Rückfrage, Zahlen sind Vorschläge (Regel 11)): mit opt.umschlag (ortsbild.js umschlag: Seewege und Hafenbetriebe)
+// richten sich Molen, Zahl der Stege und Anleger je Steg nach der Umschlagstufe statt nach der Ortsgröße: Molen U_MOLEN, höchstens U_STEGE Stege,
+// Anleger je Steg Stufe 0–1: 1, Stufe 2–3: 1–2 (wie vorher), Stufe 4: 2. Ohne opt.umschlag (?n7e3=0) Byte für Byte wie vorher. P.kueste.umschlag fürs Antippen.
+var U_MOLEN=[0,0,1,2,3],U_STEGE=[1,2,4,8,1e9];
+function uMolen(U,g){return U?U_MOLEN[U.stufe]:MOLEN[g]}
+function uSteg(U,n){return !U||n<U_STEGE[U.stufe]}
+function uAnl(U,r){return U?(U.stufe<=1?1:U.stufe>=4?2:1+(r<.5?1:0)):1+(r<.5?1:0)}
 // Zonen von innen nach außen wie die Skizze: Verwaltung, Glaube, Adel, Handel und Gewerbe, Militär, Mietshäuser, Gasthöfe, Unterwelt, Buden
 var ORD={administration:0,faith:1,economy:2,households:3,military:4,underworld:5};
 function rang(it){if(EDEL[it.id])return 0.5;if(it.id==='tenement'||it.id==='cottage')return 6;if(it.id==='townhouse')return 5.5;
@@ -524,21 +531,21 @@ function plan0(opt){
   var KU=null;
   if(MMa){var nKai=0;kaiZ.forEach(function(p){var x=p[0]+R,y=p[1]+R;if(x<0||y<0||x>=W||y>=W)return;var kk=at(x,y);if(belegt[kk]||Z[kk]==='s')return;Z[kk]='q';keinBaum[kk]=1;neu[kk]=1;nKai++});
    dinge=dinge.filter(function(d){return Z[at(d.i,d.j)]!=='q'});
-   KU={seite:SEITE[ks],echt:true,ende:[glob(hTor,uE,0),glob(hTor,uE,1)].map(function(p){return[p[0]+R,p[1]+R]}),kai:nKai,strand:false,molen:0,stege:0,anleger:0,hafentore:TO.filter(function(t){return t.s===ks}).length,hafen:hafenTeile.length,spiegel:spKa}}
+   KU={seite:SEITE[ks],echt:true,ende:[glob(hTor,uE,0),glob(hTor,uE,1)].map(function(p){return[p[0]+R,p[1]+R]}),kai:nKai,strand:false,molen:0,stege:0,anleger:0,hafentore:TO.filter(function(t){return t.s===ks}).length,hafen:hafenTeile.length,spiegel:spKa};if(opt.umschlag)KU.umschlag=opt.umschlag}
   else if(ks!=null){var rk=rng(hashT([seed,art,einw,'kueste'].join('|'))),zK=function(u,a){var p=ks<2?[a,ks===0?Wi+u:-1-u]:[ks===2?Wi+u:-1-u,a],x=p[0]+R,y=p[1]+R;return x>=0&&y>=0&&x<W&&y<W?at(x,y):-1};
    var kaiVon=-1,kaiBis=Wi,nKai=0;hafenTeile.forEach(function(h){kaiVon=Math.min(kaiVon,h.a0-1);kaiBis=Math.max(kaiBis,h.a1+1)});   // Kai reicht über alle Hafenbauten
    for(var jk=0;jk<W;jk++)for(var ik=0;ik<W;ik++){var xk=ik-R,yk=jk-R,uk=uS(xk,yk);if(uk<uK)continue;var kk=at(ik,jk),ak=lS(xk,yk);keinBaum[kk]=1;
     if(uk>=uK+2){Z[kk]='w';continue}
     var amKai=stadtK&&ak>=kaiVon&&ak<=kaiBis;if(Z[kk]==='w'&&!amKai)continue;Z[kk]=amKai?'q':'u';if(amKai)nKai++}
-   KU={seite:SEITE[ks],kai:stadtK?uK:null,strand:!stadtK,molen:0,stege:0,anleger:0,hafentore:TO.filter(function(t){return t.s===ks}).length,hafen:hafenTeile.length,spiegel:spKa};
+   KU={seite:SEITE[ks],kai:stadtK?uK:null,strand:!stadtK,molen:0,stege:0,anleger:0,hafentore:TO.filter(function(t){return t.s===ks}).length,hafen:hafenTeile.length,spiegel:spKa};var UK=opt.umschlag||null;if(UK)KU.umschlag=UK;
    var setz=function(u,a,c){var k=zK(u,a);if(k<0||Z[k]!=='w')return false;Z[k]=c;return true};
    var istFluss=function(a){var k=zK(uK-1,a);return k>=0&&Z[k]==='w'};
-   var steg=function(a,L){var n=0;for(var u=uK+2;u<uK+2+L;u++)if(setz(u,a,'y'))n++;if(!n)return;KU.stege++;
-    for(var na=1+(rk()<.5?1:0),t=0;t<na;t++){var o=1+Math.floor(rk()*(L-1)),sd2=rk()<.5?-1:1;if(setz(uK+2+o,a+sd2,'y'))KU.anleger++}};
+   var steg=function(a,L){if(!uSteg(UK,KU.stege))return;var n=0;for(var u=uK+2;u<uK+2+L;u++)if(setz(u,a,'y'))n++;if(!n)return;KU.stege++;
+    for(var na=uAnl(UK,rk()),t=0;t<na;t++){var o=1+Math.floor(rk()*(L-1)),sd2=rk()<.5?-1:1;if(setz(uK+2+o,a+sd2,'y'))KU.anleger++}};
    if(stadtK){var block={},sperr=function(a,r){for(var d=-r;d<=r;d++)block[a+d]=1};
     var mole=function(a,L){for(var u=uK+2;u<uK+2+L;u++){setz(u,a,'q');setz(u,a+1,'q')}KU.molen++;sperr(a,3);sperr(a+1,3)};
-    if(tH&&MOLEN[g]>0)mole(tH.c,5+Math.floor(rk()*3));
-    for(var mz=KU.molen,tr2=0;mz<MOLEN[g]&&tr2<40;tr2++){var am=1+Math.floor(rk()*(Wi-3));if(block[am]||block[am+1]||istFluss(am)||istFluss(am+1))continue;mole(am,4+Math.floor(rk()*3));mz++}
+    if(tH&&uMolen(UK,g)>0)mole(tH.c,5+Math.floor(rk()*3));
+    for(var mz=KU.molen,tr2=0;mz<uMolen(UK,g)&&tr2<40;tr2++){var am=1+Math.floor(rk()*(Wi-3));if(block[am]||block[am+1]||istFluss(am)||istFluss(am+1))continue;mole(am,4+Math.floor(rk()*3));mz++}
     for(var as=1+Math.floor(rk()*3);as<Wi-1;as+=4+Math.floor(rk()*4)){if(block[as]||istFluss(as)||istFluss(as-1)||istFluss(as+1))continue;steg(as,3+Math.floor(rk()*3));sperr(as,2)}}
    else TO.forEach(function(t){if(t.s!==ks)return;for(var u=uK;u<uK+2;u++)for(var l=0;l<2;l++){var k=zK(u,t.c+l);if(k>=0&&Z[k]==='u')Z[k]='s'}steg(t.c+(rk()<.5?0:1),3+Math.floor(rk()*2))})}
   hafenTeile.forEach(function(h){bau(h.id,'bau',schieb(h.r),[h.tuer[0]+R,h.tuer[1]+R,h.tuer[2],h.tuer[3]]);gesetzt[h.id]=(gesetzt[h.id]|0)+1});
@@ -1472,7 +1479,7 @@ function meerHafen(P,M,g){var W=P.W,Z=P.zellen.split(''),N=M.N,o=(N>>1)-(W>>1),E
  var weit=function(x,y,ab,art){for(var q=0;q<L.length;q++){var e=L[q];if(art&&e.art!==art)continue;if(Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<(e.art==='mole'||art==null?ab+e.b:ab))return false}return true};
  var mole=function(x,y,dx,dy,b,lg){var px=dy?1:0,py=dx?1:0;for(var t=0;t<b;t++)for(var s=1;s<=lg;s++){Z[(y+py*t+dy*s)*W+x+px*t+dx*s]='q';KU.molenFelder++}
   L.push({x:x+px*(b>>1),y:y+py*(b>>1),b:b,art:'mole'});KU.molen++};
- KU.molen=0;KU.stege=0;KU.anleger=0;KU.molenFelder=0;KU.stegFelder=0;KU.molenSoll=MOLEN[g]||0;KU.molenStrasse=false;
+ KU.molen=0;KU.stege=0;KU.anleger=0;KU.molenFelder=0;KU.stegFelder=0;KU.molenSoll=uMolen(KU.umschlag,g)||0;KU.molenStrasse=false;
  // erste Mole: verlängert die Hafenstraße (KU.ende, in aussen() in Planfeldern gemerkt, hier über Maßstab und Spiegeln ins Bild) spaltenweise über ihre Breite:
  // je Spalte bis zum letzten Straßenfeld, dann Land vor dem Meer (Kai, Ufer, Wiese, kein Haus, höchstens 3 Planfelder) als Pflaster, alle Spalten enden gleich weit im Meer.
  var px0=d0[1]?1:0,py0=d0[0]?1:0,BM=new Uint8Array(W*W),vorL=function(c,x,y){return(c==='q'||c==='v'||c==='g'||c==='u')&&!BM[y*W+x]},tief=function(x,y){return x*d0[0]+y*d0[1]};
@@ -1499,11 +1506,11 @@ function meerHafen(P,M,g){var W=P.W,Z=P.zellen.split(''),N=M.N,o=(N>>1)-(W>>1),E
  var bM=r(2);for(k=0;k<K.length&&KU.molen<KU.molenSoll;k++){var c=K[k],px=c.dy?1:0,py=c.dx?1:0,ok=true;
   for(t=0;t<bM&&ok;t++)if(z(c.x+px*t,c.y+py*t)!=='q')ok=false;if(!ok||!weit(c.x,c.y,r(3)))continue;
   var lg=r(4+Math.floor(rausch(c.x,c.y,sd+2)*3));if(passt(c.x,c.y,c.dx,c.dy,bM,lg))mole(c.x,c.y,c.dx,c.dy,bM,lg)}
- for(k=0;k<K.length;k++){var c2=K[k];if(z(c2.x,c2.y)!=='q')continue;var ab=r(4+Math.floor(rausch(c2.x,c2.y,sd+3)*4));
+ for(k=0;k<K.length&&uSteg(KU.umschlag,KU.stege);k++){var c2=K[k];if(z(c2.x,c2.y)!=='q')continue;var ab=r(4+Math.floor(rausch(c2.x,c2.y,sd+3)*4));
   if(!weit(c2.x,c2.y,ab,'steg')||!weit(c2.x,c2.y,r(3),'mole'))continue;var lgS=r(3+Math.floor(rausch(c2.x,c2.y,sd+4)*3));if(lgS<2||!passt(c2.x,c2.y,c2.dx,c2.dy,1,lgS))continue;
   var ax=c2.dx?'i':'j',qr=c2.dx?'j':'i';
   for(s=1;s<=lgS;s++){var si=c2.x+c2.dx*s,sj=c2.y+c2.dy*s;Z[sj*W+si]='y';KU.stegFelder++;P.dinge.push({id:s===1?WW_RAMPE[c2.dx+','+c2.dy]:'steg-deck-'+ax,i:si,j:sj,rolle:'steg'})}
-  for(var na=1+(rausch(c2.x,c2.y,sd+5)<.5?1:0),n=0;n<na;n++){var ao=2+Math.floor(rausch(c2.x+n,c2.y,sd+6)*(lgS-1)),sei=rausch(c2.x,c2.y+n,sd+7)<.5?1:-1;if(ao>lgS)ao=lgS;
+  for(var na=uAnl(KU.umschlag,rausch(c2.x,c2.y,sd+5)),n=0;n<na;n++){var ao=2+Math.floor(rausch(c2.x+n,c2.y,sd+6)*(lgS-1)),sei=rausch(c2.x,c2.y+n,sd+7)<.5?1:-1;if(ao>lgS)ao=lgS;
    for(var e2=0;e2<2;e2++,sei=-sei){var axn=c2.x+c2.dx*ao+c2.dy*sei,ayn=c2.y+c2.dy*ao+c2.dx*sei;if(!meer(axn,ayn))continue;Z[ayn*W+axn]='y';KU.stegFelder++;P.dinge.push({id:'steg-deck-'+qr,i:axn,j:ayn,rolle:'steg'});KU.anleger++;break}}
   L.push({x:c2.x,y:c2.y,b:1,art:'steg'});KU.stege++}
  var alt=P.zellen;P.dinge=P.dinge.filter(function(e){var q=e.j*W+e.i;return e.rolle==='steg'||e.i<0||e.j<0||e.i>=W||e.j>=W||Z[q]===alt.charAt(q)});   // Bäume, Felsen auf neuen Molen und Stegen weichen

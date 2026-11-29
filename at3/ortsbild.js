@@ -36,8 +36,20 @@ function wahl(seed,A,k,D,ON,zs){var O=D.O,r=O.roh(seed,A,k,ON);if(zs){var c={},x
  if(O.huegel(seed,A,k))opt.huegel=true;
  var rel=religion(A,k,D.REL);if(rel)opt.religion=rel;
  var mk=marktGruppen(b,D);if(mk)opt.markt=mk;   // N7f1: Warengruppen der Marktstände nach dem, was die Leitgebäude herstellen
+ var us=umschlag(A,k,r,b,D);if(us)opt.umschlag=us;   // N7e3: Umschlag des Hafens (Seewege, Hafenbetriebe der Ortsbilanz) → Molen, Stege, Anleger im Plan
  var kk=D.KK&&r.kultur?D.KK.filter(function(c){return c.nr===r.kultur})[0]:null;
  return{opt:opt,roh:r,bilanz:b,name:r.name,stilKultur:kk?kk.baustil:null}}
+// N7e3 (Parallelbetrieb 29.11.2026, Empfehlung ohne Rückfrage, Zahlen sind Vorschläge (Regel 11)): Umschlag eines Hafens (Ortsart 3/4) aus den Seewegen
+// (Verbindungen Art 8 im Netz, einmal je Erde gezählt und an A gemerkt) und den Hafenbetrieben der Ortsbilanz (Harbour + Shipyard, Anzahl).
+// Punkte u = Betriebe + 3 × Seewege; Stufe 0 Landing (< 6), 1 Small Harbour (< 12), 2 Harbour (< 24), 3 Busy Harbour (< 48), 4 Great Port.
+// Notausschalter ?n7e3=0 (oder D.umschlag === false): kein opt.umschlag, Plan Byte für Byte wie vorher.
+var N7E3=!(G&&G.location&&/[?&]n7e3=0/.test(G.location.search||'')),U_STUFE=[6,12,24,48];
+function seeZahl(A){if(A._seeN&&A._seeN.length===A.orte.length)return A._seeN;var n=new Uint8Array(A.orte.length),K=A.kanten,m=K?(K.length/4)|0:0;
+ for(var i=0;i<m;i++)if(K[i*4+3]&8){var a=K[i*4],c=K[i*4+1];if(n[a]<255)n[a]++;if(n[c]<255)n[c]++}
+ try{Object.defineProperty(A,'_seeN',{value:n,enumerable:false,configurable:true})}catch(e){}return n}
+function umschlag(A,k,r,b,D){if(!N7E3||D&&D.umschlag===false||!r||r.art<3||!A||!A.orte)return null;
+ var see=seeZahl(A)[k]|0,w=0;(b&&b.leit||[]).forEach(function(l){if(l.id==='harbour'||l.id==='shipyard')w+=l.n});
+ var u=w+3*see,st=0;while(st<U_STUFE.length&&u>=U_STUFE[st])st++;return{see:see,werke:w,u:u,stufe:st}}
 // Plan sicher bauen: SB = stadtbild.js. Echte Orte treffen Lagen, die im Editor selten vorkommen; scheitert der Plan (z. B. „Außenring passt nicht“) auch mit
 // den Ausweich-Seeds, plant er ohne Vor-den-Toren-Ring und Umland (opt.aussen:false) und meldet das in ersatz. Nie ohne Bild, nie ein Absturz im Bildkern.
 // N7a1b (Thomas 24.11.2026): vorher bis zu AUSWEICH andere Plan-Seeds (gleicher Ort, gleiche Liste, nur anders angelegt; z. B. Küste + Fluss ließen am
@@ -118,5 +130,5 @@ function mini(P,BK,S64,WB){var W=P.W,m=new Uint8Array(W*W),ww=!!P.weltwasser,i,j
   for(j=Math.max(0,b.j);j<Math.min(W,b.j+b.h);j++)for(i=Math.max(0,b.i);i<Math.min(W,b.i+b.w);i++)m[j*W+i]=f});
  return m}
 function maskeBei(M,W,i,j){var o=(M.N>>1)-(W>>1),u=i+o,v=j+o;return u<0||v<0||u>=M.N||v>=M.N?-1:M.m[v*M.N+u]}
-var M={marktGruppen:marktGruppen,mini:mini,MINI_CODES:MINI_CODES,AUSWEICH:AUSWEICH,ZONE_BIOM:ZONE_BIOM,biomVon:biomVon,planSeed:planSeed,religion:religion,wahl:wahl,planen:planen,punkt:punkt,lage:lage,toreAus:toreAus,ausgaenge:ausgaenge,posten:posten,postenLage:postenLage,MASKE_S:MASKE_S,MASKE_R:MASKE_R,M_MEER:M_MEER,M_FLUSS:M_FLUSS,M_SEE:M_SEE,M_STRAND:M_STRAND,maskeSeite:maskeSeite,wasserMaske:wasserMaske,wasserMaskeAm:wasserMaskeAm,maskeWasserSeite:maskeWasserSeite,wasserSuche:wasserSuche,seiteZu:seiteZu,maskeBei:maskeBei};
+var M={umschlag:umschlag,seeZahl:seeZahl,U_STUFE:U_STUFE,N7E3:N7E3,marktGruppen:marktGruppen,mini:mini,MINI_CODES:MINI_CODES,AUSWEICH:AUSWEICH,ZONE_BIOM:ZONE_BIOM,biomVon:biomVon,planSeed:planSeed,religion:religion,wahl:wahl,planen:planen,punkt:punkt,lage:lage,toreAus:toreAus,ausgaenge:ausgaenge,posten:posten,postenLage:postenLage,MASKE_S:MASKE_S,MASKE_R:MASKE_R,M_MEER:M_MEER,M_FLUSS:M_FLUSS,M_SEE:M_SEE,M_STRAND:M_STRAND,maskeSeite:maskeSeite,wasserMaske:wasserMaske,wasserMaskeAm:wasserMaskeAm,maskeWasserSeite:maskeWasserSeite,wasserSuche:wasserSuche,seiteZu:seiteZu,maskeBei:maskeBei};
 if(typeof module!=='undefined'&&module.exports)module.exports=M;else G.AT3ORTSBILD=M})(typeof self!=='undefined'?self:this);
