@@ -4,13 +4,13 @@
 // „Als Datei speichern“ gibt handlungen.json fürs Repository aus. Nichts wird im Browser dauerhaft gespeichert. Notausschalter ?dealWithIt=0 (Menü fehlt).
 AT3ED.menue('handlungen',function(el){
  el.innerHTML='<p class="leise">Wird geholt … die Geldbeutel klimpern schon.</p>';
- var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d','handlungen-n10d2','lupanar'],D={};
- AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d2.js')}).then(function(){return AT3ED.lade('handlungen','lupanar.js')})   // N10d1: Erpressen, Anwerben
+ var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d','handlungen-n10d2','handlungen-n10d3','lupanar'],D={};
+ AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d2.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d3.js')}).then(function(){return AT3ED.lade('handlungen','lupanar.js')})   // N10d1: Erpressen, Anwerben
  .then(function(){return Promise.all(['stadtfigur.js','kampfanschluss.js'].map(function(f){return AT3ED.lade('handlungen',f)}))}).then(function(){return AT3ED.lade('handlungen','angriff.js')}).then(function(){return AT3ED.lade('handlungen','menue/angriff.js')})   // N10b1 Angreifen
  .then(function(){return Promise.all(Q.map(function(q){return AT3ED.lade('handlungen','daten/'+q+'.json')}))}).then(function(r){
   Q.forEach(function(q,i){D[q]=r[i]});
   var PO=window.AT3POLITIK,HD=window.AT3HANDLUNG,C=PO.kontext(D.systeme,D.kulturen,D.religionen),K=D.politik,N=D.nachfolge,H=JSON.parse(JSON.stringify(D.handlungen)),
-   AG=window.AT3ANGRIFF,AE=window.AT3ED_ANGRIFF,X10=window.AT3HANDLUNG_N10D,_v=X10&&X10.verbinden(H,D['handlungen-n10d']),X12=window.AT3HANDLUNG_N10D2,_v2=X12&&X12.verbinden(H,D['handlungen-n10d2']),geaendert=false,ansicht='knopf',W=neueWelt(),W0=W,wahl='person:p13',offenM=false,auf=null,meldung='';
+   AG=window.AT3ANGRIFF,AE=window.AT3ED_ANGRIFF,X10=window.AT3HANDLUNG_N10D,_v=X10&&X10.verbinden(H,D['handlungen-n10d']),X12=window.AT3HANDLUNG_N10D2,_v2=X12&&X12.verbinden(H,D['handlungen-n10d2']),X13=window.AT3HANDLUNG_N10D3,_v3=X13&&X13.verbinden(H,D['handlungen-n10d3']),geaendert=false,ansicht='knopf',W=neueWelt(),W0=W,wahl='person:p13',offenM=false,auf=null,meldung='';
   function neueWelt(){C.kampf=true;return AG?AG.welt(HD,H,N,K,C):HD.welt(H,N,K,C)}   // N10b1: Lage der Orte, Heim, Profile; Kampf im Editor möglich
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function nach(L,id){for(var i=0;i<(L||[]).length;i++)if(L[i].id===id)return L[i];return null}
@@ -24,7 +24,8 @@ AT3ED.menue('handlungen',function(el){
    case'wissen':return 'Glauben es: '+f.kennt.map(function(k){return esc(name(k.person))+' '+k.glaube}).join(', ')+' (bis Tag '+f.bis+')';
    case'stillstand':return 'Steht still: '+esc(f.ziel)+' bis Tag '+f.bis;case'markt':return 'Markt '+esc(name(f.ziel))+': '+esc(f.ware||f.gruppe)+' '+(f.menge?f.menge+' Vorrat':f.anteil+' % Angebot bis Tag '+f.bis);   // N10d2
    case'ladung':return 'Ladung weg: '+esc(f.ziel)+' ('+(f.weg||[]).map(function(x){return x.menge+' '+esc(x.ware)}).join(', ')+')';
-   case'tod':return 'Tot: '+esc(name(f.ziel));case'nachfolger':return esc(name(f.ziel))+': '+(f.wert?esc(name(f.wert)):'bleibt frei');default:return esc(f.art)}}
+   case'entfuehrt':return 'Entführt: '+esc(name(f.ziel))+' (Weg '+f.code+')';case'rekrut':return 'Rekrut im eigenen Ludus: '+esc(f.name)+', '+f.alter+' Jahre, aus '+esc(name(f.ort));   // N10d3a
+   case'tod':return (f.verschleppt?'Verschleppt: ':'Tot: ')+esc(name(f.ziel));case'nachfolger':return esc(name(f.ziel))+': '+(f.wert?esc(name(f.wert)):'bleibt frei');default:return esc(f.art)}}
   function zielListe(){var o=[];W.personen.forEach(function(p){if(!(p.tot>0&&p.tot<=W.tag))o.push(['person:'+p.id,'Person · '+p.name+(p.spieler?' (deine)':'')])});
    W.gruppen.forEach(function(g){o.push(['gruppe:'+g.id,'Gruppe · '+g.name])});W.gebaeude.forEach(function(g){o.push(['gebaeude:'+g.id,'Gebäude · '+g.name])});
    W.orte.forEach(function(g){o.push(['ort:'+g.id,'Ort · '+g.name])});(W.karawanen||[]).forEach(function(g){o.push(['karawane:'+g.id,'Karawane · '+g.name])});   // N10c
@@ -46,6 +47,7 @@ AT3ED.menue('handlungen',function(el){
    if(offenM){h+='<div id="hMenue">'+M.map(function(m){return '<p><button class="knopf klein'+(auf&&auf.handlung===m.id?' an':'')+'" data-h="'+m.id+'"'+(m.stand==='bereit'?'':' disabled')+'>'+esc(m.en)+
      '<small>'+(m.stand==='bereit'?esc(m.kurz):m.stand==='kommt'?'kommt mit '+esc(m.schritt):esc(m.grundEn))+'</small></button></p>'}).join('')+'</div>';
     if(auf&&auf.handlung==='geruecht')h+='<p>'+HD.arten(H,z.art).map(function(a){return '<button class="knopf klein'+(auf.art===a.id?' an':'')+'" data-art="'+a.id+'">'+esc(a.de)+'</button>'}).join(' ')+'</p>';
+    if(auf&&auf.handlung==='entfuehren'&&X13&&H.n10d3)h+='<p>'+X13.wege(H).map(function(a){return '<button class="knopf klein'+(auf.art===a.id?' an':'')+'" data-art="'+a.id+'">'+esc(a.de)+'</button>'}).join(' ')+'</p>';   // N10d3a: Weg wählen
     if(auf&&auf.handlung==='angreifen'&&AE)h+=AE.html(angriffKontext());   // N10b1
     else if(auf){var V=HD.vorschau(H,K,W,C,auf);h+='<div class="karte" id="hVorschau"><p><i>'+esc(V.satz)+'</i></p>'+(V.ok&&auf.handlung==='hunde'?hatzText(auf):'')+(V.ok?'<ul>'+V.folgen.map(function(f){return '<li>'+folgeText(f)+'</li>'}).join('')+'</ul><p><button class="knopf" id="hTun">Do it</button></p>':'')+'</div>'}}
    if(meldung)h+='<p id="hMeldung" style="color:var(--gut)">'+meldung+'</p>'+(angriffErg&&AE?AE.bericht(angriffErg,esc):'');
@@ -68,6 +70,8 @@ AT3ED.menue('handlungen',function(el){
    (H.n10d?'<h3>Erpressen und Anwerben (N10d1, handlungen-n10d.json)</h3><p class="leise">'+esc(H.n10d.erpressen.hinweis)+'</p><p class="leise">'+esc(H.n10d.anwerben.hinweis)+'</p><p class="leise">'+esc(H.n10d.geheimnis.hinweis)+'</p><p>Geheimnisse ('+H.n10d.geheimnis.anteil+' % der Leute): '+H.n10d.geheimnis.arten.map(function(a){return esc(a.de)}).join(' · ')+'</p>':'')+
    (H.n10d2?'<h3>Sabotage und Überfall (N10d2, handlungen-n10d2.json)</h3><p class="leise">'+esc(H.n10d2.sabotage.hinweis)+'</p><p class="leise">'+esc(H.n10d2.ueberfall.hinweis)+'</p>'+   // N10d2
     '<p>Sabotage: '+['gebaeude','aussenposten','ort'].map(function(z){var c=H.n10d2.sabotage[z];return z+' '+c.grund+' Gold, '+c.tage+' Tage, steht '+c.stillstand+' Tage still'}).join(' · ')+'<br>Überfall: '+H.n10d2.ueberfall.grund+' + '+H.n10d2.ueberfall.jeWache+' je Wache, Hehler '+H.n10d2.ueberfall.hehlerProzent+' %</p>':'')+
+   (H.n10d3?'<h3>Entführen (N10d3, handlungen-n10d3.json)</h3><p class="leise">'+esc(H.n10d3.entfuehren.hinweis)+'</p><p>Preis '+H.n10d3.entfuehren.grund+' + '+H.n10d3.entfuehren.jeRang+' je Rangpunkt · ab '+H.n10d3.entfuehren.alterMin+' Jahren · bis Rang '+H.n10d3.entfuehren.rangMax+' · Ort '+H.n10d3.entfuehren.ortSperre+' Tage wachsam</p><ul>'+   // N10d3a
+    H.n10d3.wege.map(function(w){return '<li><b>'+esc(w.de)+'</b>: '+esc(w.hinweis)+'</li>'}).join('')+'</ul>'+((W.ludus||[]).length?'<p>Im eigenen Ludus (Prüfwelt): '+W.ludus.map(function(x){return esc(x.name)+' aus '+esc(name(x.ort))}).join(', ')+'</p>':''):'')+
    lupanar()+   // N10e2a
    '<h3>Folgenarten</h3><ul>'+H.folgenarten.map(function(f){return '<li>'+esc(f.de)+'</li>'}).join('')+'</ul><p class="leise">'+esc(H.schutz.regel)+'</p>'}
   function lupanar(){var LU=window.AT3LUPANAR,DL=D.lupanar;if(!LU||LU.AUS||!DL)return '';var B=LU.pruefeBeispiel(DL,HD,H,N,K,C);   // N10e2a: Gäste und Geheimnisse (lupanar.json)
@@ -87,7 +91,7 @@ AT3ED.menue('handlungen',function(el){
     (F.length?'<p class="witz">'+F.length+' Fehler:</p><ul>'+F.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':
      '<p style="color:var(--gut)">Keine Fehler. Jedes Ziel hat ein Menü mit höchstens 5 Handlungen, Bestechen und Gerücht wirken auf Rangordnung und Ortsbilanz, Gerüchte laufen nur über echte Kontakte, deine Leute bleiben unberührt.</p>')+
     (Pk.hinweise.length?'<p>'+Pk.hinweise.length+' Hinweise:</p><ul>'+Pk.hinweise.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':'')}
-  function ohneN10d(){var S=JSON.parse(JSON.stringify(H)),O={};delete S.n10d;delete S.n10d2;D.handlungen.handlungen.forEach(function(h){O[h.id]=h});S.handlungen.forEach(function(h){var o=O[h.id];if(o){h.aktiv=o.aktiv;h.schritt=o.schritt}});return S}   // N10d1: eigene Datei bleibt getrennt
+  function ohneN10d(){var S=JSON.parse(JSON.stringify(H)),O={};delete S.n10d;delete S.n10d2;delete S.n10d3;D.handlungen.handlungen.forEach(function(h){O[h.id]=h});S.handlungen.forEach(function(h){var o=O[h.id];if(o){h.aktiv=o.aktiv;h.schritt=o.schritt}});return S}   // N10d1: eigene Datei bleibt getrennt
   function speichern(){var b=new Blob([PO.alsText(ohneN10d())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='handlungen.json';
    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},0)}
   // N10b1: Angreifen (Abschnitt menue/angriff.js)
@@ -104,13 +108,13 @@ AT3ED.menue('handlungen',function(el){
    [].forEach.call(el.querySelectorAll('[data-frei]'),function(c){c.onchange=function(){var p=c.dataset.frei.split(':'),L=p[0]==='geruecht'?H.geruecht.arten:H[p[0]],x=nach(L,p.slice(1).join(':'));if(x){x.frei=c.checked;geaendert=true;zeichne()}}});
    var s=el.querySelector('#hZiel');if(s)s.onchange=function(){wahl=s.value;offenM=false;auf=null;meldung='';angriffErg=null;zeichne()};
    var d=el.querySelector('#hDeal');if(d)d.onclick=function(){offenM=!offenM;auf=null;meldung='';zeichne()};
-   [].forEach.call(el.querySelectorAll('[data-h]'),function(b){b.onclick=function(){var z=zielVon(wahl);auf={handlung:b.dataset.h,ziel:z};if(auf.handlung==='geruecht'){var a=HD.arten(H,z.art)[0];auf.art=a?a.id:''}meldung='';zeichne()}});
+   [].forEach.call(el.querySelectorAll('[data-h]'),function(b){b.onclick=function(){var z=zielVon(wahl);auf={handlung:b.dataset.h,ziel:z};if(auf.handlung==='geruecht'){var a=HD.arten(H,z.art)[0];auf.art=a?a.id:''}if(auf.handlung==='entfuehren'&&X13)auf.art='block';meldung='';zeichne()}});
    [].forEach.call(el.querySelectorAll('[data-art]'),function(b){b.onclick=function(){auf.art=b.dataset.art;zeichne()}});
    if(auf&&auf.handlung==='angreifen'&&AE)AE.binde(el,angriffKontext(),function(R,erg){angriffErg=erg;if(R.ok){W=R.welt;meldung='Done. '+esc(R.satz)}else meldung=esc(R.satz);offenM=false;auf=null;zeichne()});   // N10b1
    var t=el.querySelector('#hTun');if(t)t.onclick=function(){if(auf.handlung==='hunde'){var a=auf;offenM=false;auf=null;return hatz(a)}var R=HD.ausfuehren(H,N,K,W,C,auf);if(R.ok){W=R.welt;meldung='Done. '+esc(R.satz.split(':')[0])+'.'}else meldung=esc(R.satz);offenM=false;auf=null;zeichne()};
    var g=el.querySelector('#hTag');if(g)g.onclick=function(){W=HD.tage(W,1);meldung='';zeichne()};
    var w=el.querySelector('#hWelt');if(w)w.onclick=function(){W=neueWelt();angriffErg=null;W0=W;offenM=false;auf=null;meldung='';zeichne()};
    el.querySelector('#hSpeichern').onclick=speichern;
-   el.querySelector('#hZurueck').onclick=function(){H=JSON.parse(JSON.stringify(D.handlungen));if(X10)X10.verbinden(H,D['handlungen-n10d']);if(X12)X12.verbinden(H,D['handlungen-n10d2']);geaendert=false;zeichne()}}
+   el.querySelector('#hZurueck').onclick=function(){H=JSON.parse(JSON.stringify(D.handlungen));if(X10)X10.verbinden(H,D['handlungen-n10d']);if(X12)X12.verbinden(H,D['handlungen-n10d2']);if(X13)X13.verbinden(H,D['handlungen-n10d3']);geaendert=false;zeichne()}}
   zeichne();
  }).catch(function(e){el.innerHTML='<p class="witz">Bestechungsliste nicht lesbar: '+String(e.message).replace(/</g,'&lt;')+'</p>'})});

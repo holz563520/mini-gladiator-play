@@ -101,14 +101,14 @@ function grundEn(H,g){if(g==='schutz')return (H.schutz||{}).gesperrt||'Off limit
  for(var k in EXTRA)if(EXTRA[k].grundEn&&EXTRA[k].grundEn[g])return EXTRA[k].grundEn[g];return g}
 
 // Handlungsmenü für ein Ziel: höchstens menue.max Einträge, bereit → gesperrt → kommt, „braucht“ unerfüllt ganz hinten.
-function menue(H,K,W,ctx,z){var r=ziel(W,z),max=(H.menue||{}).max||5,BZ=liste(W.beziehungen);
+function menue(H,K,W,ctx,z,alle){var r=ziel(W,z),max=(H.menue||{}).max||5,BZ=liste(W.beziehungen);
  var L=liste(H.handlungen).filter(function(h){return h.ziele.indexOf(r.art)>=0}).map(function(h,i){
   var auf={handlung:h.id,ziel:z},g=h.aktiv?grund(H,K,W,ctx,h.id==='geruecht'?{handlung:h.id,ziel:z,art:ersteArt(H,r.art)}:auf):eigen(W,r)?'schutz':'kommt';
   var fehlt=EXTRA[h.id]&&EXTRA[h.id].fehlt?!!EXTRA[h.id].fehlt(H,K,W,ctx,r):h.braucht&&!BZ.some(   // N10d1: Erweiterung sagt selbst, ob ihr etwas fehlt
    function(b){return b.art===h.braucht&&b.zu===r.id&&b.von==='spieler'||b.art===h.braucht&&b.von==='spieler'&&b.zu===(r.leiter&&r.leiter.id)});
   var stand=g===''?'bereit':g==='kommt'?'kommt':'gesperrt';
   return{id:h.id,en:h.en,de:h.de,kurz:h.en_kurz,schritt:h.schritt,stand:stand,grund:g,grundEn:g?grundEn(H,g):'',fehlt:!!fehlt,nr:i}});
- var O={bereit:0,gesperrt:1,kommt:2};L.sort(function(a,b){return (a.fehlt-b.fehlt)||(O[a.stand]-O[b.stand])||(a.nr-b.nr)});return L.slice(0,max)}
+ var O={bereit:0,gesperrt:1,kommt:2};L.sort(function(a,b){return (a.fehlt-b.fehlt)||(O[a.stand]-O[b.stand])||(a.nr-b.nr)});return alle?L:L.slice(0,max)}   // N10d3a: alle = auch die zweite Seite (Spiel: „More dirty work“)
 function ersteArt(H,za){var a=liste((H.geruecht||{}).arten).filter(function(x){return x.ziele.indexOf(za)>=0})[0];return a?a.id:''}
 function arten(H,za){return liste((H.geruecht||{}).arten).filter(function(x){return x.ziele.indexOf(za)>=0})}
 

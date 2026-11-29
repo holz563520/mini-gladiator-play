@@ -11,7 +11,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||''));
 var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
-var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen'];   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
+var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen','entfuehren'];   // N10d3a: Entführen (handlungen-n10d3.js)   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 // Ortsbilanz-Grundwert aus Seed und Ortsnummer (Vorschlag, Regel 11): Wohlstand 35–75, Stimmung 40–70, Handel 100
@@ -30,7 +30,7 @@ var ARTEN={dwi:function(w){return !!w&&typeof w==='object'&&ganz(w.k,0,1048575)&
  L(w.ger,4,function(e){return Array.isArray(e)&&e.length===4&&typeof e[0]==='string'&&e[0].length<=60&&typeof e[1]==='string'&&e[1].length<=24&&ganz(e[2],0,100000)&&BIS(e[3])})&&
  L(w.bez,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&NR(e[1])&&ganz(e[2],-100,100)})&&L(w.kon,MAXL,NR)&&
  (w.pat==null||L(w.pat,MAXL,function(e){return Array.isArray(e)&&e.length===3&&NR(e[0])&&ganz(e[1],-100,100)&&BIS(e[2])}))&&
- (w.tot==null||L(w.tot,12,NR))&&(w.zw==null||ZW(w.zw))&&(w.bt==null||w.h==='ueberfall'&&ganz(w.bt,0,10000000))}};   // N10d2b: bt = Hehlergold nach dem Überfall   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
+ (w.tot==null||L(w.tot,12,NR))&&(w.zw==null||ZW(w.zw))&&(w.bt==null||(w.h==='ueberfall'||w.h==='entfuehren')&&ganz(w.bt,0,10000000))&&(w.weg==null||w.h==='entfuehren'&&L(w.weg,4,function(e){return Array.isArray(e)&&e.length===2&&NR(e[0])&&ganz(e[1],1,3)}))}};   // N10d3a: bt = Erlös, weg = Entführte [Nummer, Weg 1 Block, 2 Lösegeld, 3 Ludus]   // N10d2b: bt = Hehlergold nach dem Überfall   // N10c2: tot = Getötete (Personennummern), zw = Zwinger nach der Hatz
 // N10c2: Zwinger [Kennung, Name, Seed, Stufe 0–6, Hatzen, Bisse], höchstens 6 Hunde
 function ZW(x){return L(x,6,function(e){return Array.isArray(e)&&e.length===6&&typeof e[0]==='string'&&e[0].length&&e[0].length<=24&&typeof e[1]==='string'&&e[1].length<=40&&ganz(e[2],1,4294967295)&&ganz(e[3],0,6)&&ganz(e[4],0,1e6)&&ganz(e[5],0,1e6)})}   // N10d1: pat = angeworben (Patronage des Spielers)
 function neu(){return{format:1,o:{},log:[],n:0}}
@@ -51,23 +51,24 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  w.bez.forEach(function(e){var s=e[0]+'>'+e[1];if(O.bez[s]!=null||Object.keys(O.bez).length<MAXPER)O.bez[s]=e[2]});
  if(w.tot){if(!O.tot)O.tot={};w.tot.forEach(function(nr){if(O.tot[nr]==null&&Object.keys(O.tot).length<MAXPER)O.tot[nr]=tag})}   // N10c2: Tote bleiben tot
  if(w.zw)D.zw=w.zw.map(function(e){return e.slice()});
+ if(w.weg){if(!O.weg)O.weg={};w.weg.forEach(function(e){if(O.weg[e[0]]||Object.keys(O.weg).length<MAXPER)O.weg[e[0]]=[tag,e[1]]})}   // N10d3a: Entführte mit Tag und Weg
  if(LEU&&LEU.merke&&w.h==='bestechen')w.kon.forEach(function(nr){LEU.merke(z,w.k,nr,2,z.tick)})}   // Kontakt-Bit 2: bestochen
 // Stand des Orts k für die Anzeige (Kopie, Abgelaufenes ohne)
-function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;var GZ=root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null);r.zwTor=z.gla&&GZ&&GZ.zgTor?GZ.zgTor(z.gla):r.heim;   // N10c2b2a: Meute startet am Zwinger   // N10b2: Park für die Reisezeit
+function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},weg:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;var GZ=root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null);r.zwTor=z.gla&&GZ&&GZ.zgTor?GZ.zgTor(z.gla):r.heim;   // N10c2b2a: Meute startet am Zwinger   // N10b2: Park für die Reisezeit
 var D=z.dwi;if(!D)return r;
- var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}));r.tot=JSON.parse(JSON.stringify(O.tot||{}))}
+ var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}));r.tot=JSON.parse(JSON.stringify(O.tot||{}));r.weg=JSON.parse(JSON.stringify(O.weg||{}))}
  if(D.zw)r.zw=D.zw.map(function(e){return e.slice()});
  r.log=D.log.filter(function(e){return e.k===(k|0)}).slice(-10);return r}
 // Kasse des Spielers (Gold im Bau; ohne Bau das Startgold, das der Befehl anlegen würde)
 function kasse(z){if(z.bau)return z.bau.gold|0;var B=root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null);return B?B.neu().gold|0:null}
 // eine gezeigte Person mit ihren Folgen versehen (wenige Mikrosekunden)
-function an(z,k,p){var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var a=O.per[p.nr],g=O.gef[p.nr],t=O.pat&&O.pat[p.nr],d=O.tot&&O.tot[p.nr];
- if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z)||d!=null)p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null,tot:d!=null?d:null};return p}
+function an(z,k,p){var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var a=O.per[p.nr],g=O.gef[p.nr],t=O.pat&&O.pat[p.nr],d=O.tot&&O.tot[p.nr],wg=O.weg&&O.weg[p.nr];
+ if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z)||d!=null||wg)p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null,tot:d!=null?d:null,weg:wg||null};return p}
 function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});var r={format:1,o:o,log:D.log,n:D.n};if(D.zw)r.zw=D.zw;return r}
 function ausStand(d){if(!d||d.format!==1||!d.o||typeof d.o!=='object'||!Array.isArray(d.log)||d.log.length>MAXLOG)return null;var ks=Object.keys(d.o);if(ks.length>MAXORT)return null;
  if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0,bt:e.bt|0||undefined}});
  for(var i=0;i<ks.length;i++){var O=d.o[ks[i]];if(!O||typeof O!=='object'||!/^\d+$/.test(ks[i]))return null;
-  if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}}}
+  if(!O.per||!O.gef||!O.bez||!Array.isArray(O.ein)||!Array.isArray(O.ger)||O.pat!=null&&typeof O.pat!=='object'||O.tot!=null&&typeof O.tot!=='object')return null;if(O.weg!=null&&typeof O.weg!=='object')return null;X.o[ks[i]]={per:O.per,gef:O.gef,ein:O.ein,ger:O.ger,bez:O.bez,pat:O.pat||{},tot:O.tot||{}};if(O.weg)X.o[ks[i]].weg=O.weg}
  return X}
 
 // ── 2) Hauptkern: kleine Welt für handlungen.js aus der Stadtansicht ──
@@ -97,6 +98,7 @@ if(P[id]){if(STUFEN.indexOf(stufe)<STUFEN.indexOf(P[id].stufe))P[id].stufe=stufe
  W.gruppen=gruppen(ORT,v.unterName).map(function(g){g.ort=oid;g.mitglieder=g.mitglieder.filter(function(m){return P[m]});if(!P[g.leiter])g.leiter=g.mitglieder[0]||g.leiter;return g});
  var HS=(v.H||UI.H||{}).hunde;if(!HATZ_AUS&&HS&&HS.spiel)W.zwinger=zwinger(D.zw,HS.spiel,W.seed);if(W.zwinger&&HZ()&&HZ().unterwegs(root.AT3SPIEL&&root.AT3SPIEL.glad))W.zwinger.forEach(function(d){d.weg=true});   // N10c2: Zwinger aus dem Spielstand, sonst fest aus dem Seed
  ORT.geb.forEach(function(g,i){if(g.kopfP)W.gebaeude.push({id:'b'+i,name:v.gebName?v.gebName(i):g.id,leiter:pid(g.kopfP.nr),ort:oid})});
+ W.entfuehrungen=Object.keys(D.weg||{}).map(function(nr){return{person:pid(nr),ort:oid,art:D.weg[nr][1],tag:D.weg[nr][0]}});   // N10d3a: wachsamer Ort, Lösegeld nicht zweimal
 
  if(v.dazu)v.dazu(W,D,oid);   // N10b2b1: Karawane oder Außenposten als Ziel (angriffziel.js)
  return W}
@@ -112,6 +114,7 @@ function befehlAus(W0,W1,auf,k,preis,q){var P0={},w={tot:[],k:k|0,h:auf.handlung
   else if(b.von==='spieler'&&b.art==='patronage'&&NRS[b.zu]!=null){var c0=W0.beziehungen.filter(function(x){return x.von==='spieler'&&x.zu===b.zu&&x.art===b.art})[0];if(!c0||c0.wert!==b.wert||c0.bis!==b.bis)w.pat.push([NRS[b.zu],b.wert|0,b.bis|0])}
   else if(NRS[b.von]!=null&&NRS[b.zu]!=null){var c=W0.beziehungen.filter(function(x){return x.von===b.von&&x.zu===b.zu&&x.art===b.art})[0];if(c&&c.wert!==b.wert)w.bez.push([NRS[b.von],NRS[b.zu],b.wert|0])}});
  W1.personen.forEach(function(p){var a=P0[p.id];if(a&&a.tot==null&&p.tot!=null&&w.tot.length<12)w.tot.push(p.nr)});if(!w.tot.length)delete w.tot;   // N10c2
+ if(W1.entfuehrungen&&W1.entfuehrungen.length>(W0.entfuehrungen||[]).length){w.weg=[];W1.entfuehrungen.slice((W0.entfuehrungen||[]).length).forEach(function(e){if(NRS[e.person]!=null&&w.weg.length<4)w.weg.push([NRS[e.person],e.art|0])});if(!w.weg.length)delete w.weg}   // N10d3a
  W1.eingriffe.slice(W0.eingriffe.length).forEach(function(e){w.ein.push([e.feld,e.wert|0,e.bis|0])});
  W1.geruechte.slice(W0.geruechte.length).forEach(function(g){w.ger.push([String(g.ziel),g.art,(g.kennt||[]).length,g.bis|0])});
  w.per=w.per.slice(0,MAXL);w.gef=w.gef.slice(0,MAXL);w.bez=w.bez.slice(0,MAXL);w.kon=w.kon.slice(0,MAXL);w.pat=w.pat.slice(0,MAXL);return w}
@@ -124,12 +127,15 @@ var UI={H:null,K:null,T:null,L:null,N:null};
 function laden(json){if(UI.L)return UI.L;var X=root.AT3HANDLUNG_N10D&&!root.AT3HANDLUNG_N10D.AUS?root.AT3HANDLUNG_N10D:null;   // N10d1: Erpressen, Anwerben (eigene Daten und Texte)
  return UI.L=Promise.all([json('daten/handlungen.json'),json('daten/politik.json'),json('sprache/dwi-en.json'),X?json('daten/handlungen-n10d.json'):null,root.AT3NACHFOLGE?json('daten/nachfolge.json'):null,root.AT3ANGRIFFZUG&&!root.AT3ANGRIFFZUG.AUS?root.AT3ANGRIFFZUG.laden(json).catch(function(x){console.warn('Angriff:',x)}):null]).then(function(d){UI.H=d[0];UI.K=d[1];UI.T=d[2].texte;UI.N=d[4]||{};   // N10b2: Texte des Angriffs
   var HT=UI.H.hunde&&UI.H.hunde.spiel&&UI.H.hunde.spiel.texte;if(HT)Object.keys(HT).forEach(function(k){if(!(k in UI.T))UI.T[k]=HT[k]});   // N10c2
-  if(X&&d[3]){X.verbinden(UI.H,d[3]);Object.keys(d[3].texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d[3].texte[k]})}return n10d2(json)}).then(function(){return true},function(x){UI.L=null;throw x})}
+  if(X&&d[3]){X.verbinden(UI.H,d[3]);Object.keys(d[3].texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d[3].texte[k]})}return n10d2(json)}).then(function(){return n10d3(json)}).then(function(){return true},function(x){UI.L=null;throw x})}
+// N10d3a: Entführen (eigene Datei und Daten, Notausschalter ?n10d3=0 in handlungen-n10d3.js)
+function n10d3(json){var X3=root.AT3HANDLUNG_N10D3;if(!X3||X3.AUS)return null;return json('daten/handlungen-n10d3.json').then(function(d){X3.verbinden(UI.H,d);Object.keys(d.texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d.texte[k]})})}
 // N10d2: Sabotage und Überfall (eigene Datei und Daten, Notausschalter ?n10d2=0 in handlungen-n10d2.js)
 function n10d2(json){var X2=root.AT3HANDLUNG_N10D2;if(!X2||X2.AUS)return null;return json('daten/handlungen-n10d2.json').then(function(d){X2.verbinden(UI.H,d);Object.keys(d.texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d.texte[k]})})}
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function plus(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
 var CTX={ketten:{stadt:STUFEN}};
+function X3(){var x=root.AT3HANDLUNG_N10D3;return x&&!x.AUS&&UI.H&&UI.H.n10d3?x:null}   // N10d3a: Entführen
 // N10b2: Angreifen im Spiel (angriffzug.js, angriff.js, Figuren aus stadtfigur.js); ohne diese Dateien bleibt Angreifen „kommt“
 function HZ(){var h=root.AT3HATZZUG;return h&&!h.AUS&&h._ui.T?h:null}   // N10c2b1: Meute läuft hin (hatzzug.js), sonst Hatz sofort wie N10c2a
 function ludus(){var G=root.AT3SPIEL&&root.AT3SPIEL.glad;return !!(G&&G.platz)}
@@ -139,6 +145,7 @@ var CTXK={ketten:CTX.ketten,kampf:true};function ctx(){return AZ()?CTXK:CTX}
 function folgenText(F,W,tag){var P={};W.personen.forEach(function(p){P[p.id]=p});var R=[];
  F.forEach(function(f){var p=P[f.ziel],n=p?p.name:'';
   if(f.tx&&p)R.push(tx(f.tx,{name:n,tage:(f.bis|0)-tag,d:plus(f.wert|0)}));   // N10d1: Folge bringt ihren Text mit
+  else if(f.art==='gold'&&f.beute&&f.wert>0&&UI.T&&UI.T['dwi.f.erloes'])R.push(tx('dwi.f.erloes',{n:f.wert}));   // N10d3a: Erlös
   else if(f.art==='gold'&&f.wert)R.push(tx('dwi.f.gold',{n:Math.abs(f.wert)}));
   else if(f.art==='haltung'&&p)R.push(tx('dwi.f.haltung',{name:n,d:plus(f.wert|0)}));
   else if(f.art==='ruf'&&p)R.push(tx('dwi.f.ruf',{name:n,d:plus(f.wert|0)}));
@@ -149,19 +156,21 @@ function folgenText(F,W,tag){var P={};W.personen.forEach(function(p){P[p.id]=p})
  if(R.length>6){var m=R.length-6;R=R.slice(0,6);R.push(tx('dwi.f.mehr',{n:m}))}return R}
 // Panel: el = Behälter, v wie welt() plus {ziel:{art,id}, esc, befehl(w), nachher(q)}
 var ZU={el:null,v:null,stufe:'menue',h:'',a:'',erg:null,q:''};
-function zeigen(el,v){ZU.el=el;ZU.v=v;ZU.stufe='menue';ZU.h='';ZU.a='';ZU.erg=null;el.hidden=false;malen();
+function zeigen(el,v){ZU.el=el;ZU.v=v;ZU.stufe='menue';ZU.mehr=false;ZU.h='';ZU.a='';ZU.erg=null;el.hidden=false;malen();
  if(!el._dwi){el._dwi=1;el.addEventListener('click',klick)}}
 function zu(){if(ZU.el){ZU.el.hidden=true;ZU.el.innerHTML=''}ZU.v=null;if(root.AT3SPIEL)root.AT3SPIEL.dwi=null}
 function knopf(a,v,text,klein,aus){var e=ZU.v.esc;return '<button class="knopf reihe" data-d="'+a+'" data-v="'+e(v)+'"'+(aus?' disabled':'')+'>'+e(text)+(klein?'<small>'+e(klein)+'</small>':'')+'</button>'}
 function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=root.AT3HANDLUNG.ziel(W,z),h='<h3>'+e(tx('dwi.titel',{name:r.name||v.ortName}))+'</h3>';
  h+='<p class="leise">'+e(tx('dwi.gold',{n:W.spieler.gold}))+'</p>';var stat={ziel:z.art+':'+z.id,stufe:ZU.stufe,gold:W.spieler.gold};
  var HD=root.AT3HANDLUNG;
- if(ZU.stufe==='menue'){var M=HD.menue(H,K,W,ctx(),z);if(v.nur)M=M.filter(function(m){return v.nur.indexOf(m.id)>=0});   // N10b2b1: Ziele der Weltkarte zeigen nur angemeldete Handlungen
+ if(ZU.stufe==='menue'){var MX=(H.menue||{}).max||5,MA=HD.menue(H,K,W,ctx(),z,true);if(v.nur)MA=MA.filter(function(m){return v.nur.indexOf(m.id)>=0});   // N10d3a: mehr als 5 Handlungen → zweite Seite
+  var M=ZU.mehr&&MA.length>MX?MA.slice(MX,2*MX):MA.slice(0,MX);stat.mehr=MA.length>MX?(ZU.mehr?2:1):0;   // N10b2b1: Ziele der Weltkarte zeigen nur angemeldete Handlungen
  stat.menue=M.map(function(m){return m.id+':'+m.stand});
   if(!M.length)h+='<p class="leise">'+e(tx('dwi.nichts'))+'</p>';
-  M.forEach(function(m){h+=knopf('h',m.id,m.en,m.stand==='bereit'?m.kurz:m.stand==='kommt'?tx('dwi.kommt'):m.grundEn,m.stand!=='bereit')})}
- else if(ZU.stufe==='art'){var A=HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(tx('dwi.welches'))+'</p>';
-  A.forEach(function(a){var g=HD.grund(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id});h+=knopf('a',a.id,tx('dwi.art.'+a.id),g?HD.grundEn(H,g):tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id})}),!!g)})}
+  M.forEach(function(m){h+=knopf('h',m.id,m.en,m.stand==='bereit'?m.kurz:m.stand==='kommt'?tx('dwi.kommt'):m.grundEn,m.stand!=='bereit')});
+  if(MA.length>MX)h+=knopf('mehr','',tx(ZU.mehr?'dwi.weniger':'dwi.mehr',{n:MA.length-MX}),'',false)}
+ else if(ZU.stufe==='art'){var ent=ZU.h==='entfuehren'&&X3(),A=ent?ent.wege(H):HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(tx(ent?'dwi.wohin':'dwi.welches'))+'</p>';   // N10d3a: Weg nach der Entführung
+  A.forEach(function(a){var g=HD.grund(H,K,W,CTX,{handlung:ZU.h,ziel:z,art:a.id});h+=knopf('a',a.id,tx('dwi.art.'+a.id),g?HD.grundEn(H,g):ent?a.en_kurz+' '+tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:ZU.h,ziel:z,art:a.id})}):tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id})}),!!g)})}
  else if(ZU.stufe==='trupp'){var Z=AZ(),KD=Z.kader(root.AT3SPIEL&&root.AT3SPIEL.glad);stat.trupp=ZU.tr.slice();h+='<p>'+e(Z.tx('ang.wer',{max:Z.MAXT}))+'</p>';   // N10b2: eigene Gladiatoren wählen
   if(!KD.length)h+='<p class="leise">'+e(Z.tx('ang.keiner'))+'</p>';
   KD.forEach(function(g){var an=ZU.tr.indexOf(g.id)>=0;h+=knopf('t',g.id,(an?'✓ ':'')+g.name,g.grund||g.kurz,!!g.grund||!an&&ZU.tr.length>=Z.MAXT)});
@@ -176,10 +185,11 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
  h+='<div class="seiten">'+(ZU.stufe!=='menue'&&ZU.stufe!=='fertig'?'<button class="knopf klein" data-d="zurueck">'+e(tx('dwi.zurueck'))+'</button>':'<span></span>')+'<button class="knopf klein" data-d="zu">'+e(tx('dwi.zu'))+'</button></div>';
  el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.dwi=stat}
 function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a=b.dataset.d,v=b.dataset.v;
- if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&ZU.h==='geruecht'?'art':ZU.stufe==='vor'&&ZU.h==='angreifen'&&AZ()?'trupp':'menue';return malen()}
- if(a==='h'){ZU.h=v;ZU.a='';ZU.tr=[];ZU.stufe=v==='geruecht'?'art':v==='angreifen'&&AZ()?'trupp':'vor';return malen()}
+ if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&(ZU.h==='geruecht'||ZU.h==='entfuehren'&&X3())?'art':ZU.stufe==='vor'&&ZU.h==='angreifen'&&AZ()?'trupp':'menue';return malen()}
+ if(a==='h'){ZU.h=v;ZU.a='';ZU.tr=[];ZU.stufe=v==='geruecht'||v==='entfuehren'&&X3()?'art':v==='angreifen'&&AZ()?'trupp':'vor';return malen()}
  if(a==='t'){var id=+v,i=ZU.tr.indexOf(id);if(i>=0)ZU.tr.splice(i,1);else if(ZU.tr.length<AZ().MAXT)ZU.tr.push(id);return malen()}   // N10b2
  if(a==='weiter'){ZU.stufe='vor';return malen()}
+ if(a==='mehr'){ZU.mehr=!ZU.mehr;return malen()}
  if(a==='a'){ZU.a=v;ZU.stufe='vor';return malen()}
  if(a==='los')return los()}
 function los(){if(ZU.h==='angreifen'&&AZ())return angLos();var v=ZU.v,H=UI.H,K=UI.K,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;
@@ -187,6 +197,7 @@ function los(){if(ZU.h==='angreifen'&&AZ())return angLos();var v=ZU.v,H=UI.H,K=U
 function weiter(v,W,auf,q,kampf){var H=UI.H,K=UI.K,HD=root.AT3HANDLUNG;
  var R=HD.ausfuehren(H,UI.N||{},K,W,CTX,auf);if(!R.ok){ZU.erg={ok:false,satz:R.satz};ZU.stufe='fertig';return malen()}
  var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);if(kampf)w.zw=zwNach(W,kampf);ZU.q=q;
+ if(auf.handlung==='entfuehren'){var bt=0;R.folgen.forEach(function(f){if(f.art==='gold'&&f.beute&&f.wert>0)bt+=f.wert|0});if(bt)w.bt=bt}   // N10d3a: Erlös vom Auktionsblock oder Lösegeld
  ZU.erg={ok:true,satz:R.satz,text:(kampf&&root.AT3HUNDEHATZ?root.AT3HUNDEHATZ.bericht(H,kampf):[]).concat(folgenText(R.folgen,W,W.tag)),kern:-1};ZU.stufe='fertig';
  v.befehl(w);malen();
  // Weltkern bucht an der nächsten Tickgrenze: danach neu holen und Ergebnis aus dem Protokoll lesen
@@ -219,8 +230,9 @@ function angLos(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,Z=AZ(),W=Z.welt(D
  var vv=v,n=0;(function warte(){setTimeout(function(){if(ZU.v!==vv||ZU.q!==q)return;var G=root.AT3SPIEL&&root.AT3SPIEL.glad,M=G&&G.meld||[],m=M.filter(function(x){return x.ang&&x.q===q}).pop(),
   da=G&&G.ang&&G.ang.zug.some(function(t){return t.q===q});if(da||m){ZU.erg.kern=da||m.ok?1:0;return malen()}if(++n<10)warte()},400)})()}
 // Zeile im Profil: Ruf, Haltung, Gefälligkeit (Folgen in der Rangordnung)
-function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
- if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});return s}
+function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.weg&&d.weg[1]!==2&&UI.T['dwi.weg.'+d.weg[1]])return tx('dwi.weg.'+d.weg[1],{tag:d.weg[0]});   // N10d3a: entführt
+ if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
+ if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});return s}
 // Ortsbilanz und Gerüchte im Kopf der Stadtansicht
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
  (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}

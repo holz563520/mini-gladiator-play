@@ -1,0 +1,69 @@
+{
+ "format":1,
+ "hinweis":"Übrige Handlungen „Deal with it“, Teil N10d3a (29.11.2026): Entführen (Person) mit drei Wegen: Auktionsblock, Lösegeld, eigener Ludus. Eigene Datei neben handlungen.json, handlungen-n10d.json und handlungen-n10d2.json, damit parallele Chats nicht kollidieren; handlungen-n10d3.js schaltet Entführen beim Verbinden ein. Der eigene Ludus läuft jetzt nur im Editor-Modell, im Spiel mit N10d3b. Alle Zahlen und englischen Texte sind Vorschläge (Regel 11, frei:false). Spielerschutz (E15): angeheuerte Entführer, anonym, nie eigene Leute, niemand schlägt zurück.",
+ "aktiv":[{"id":"entfuehren","schritt":"N10d3"}],
+ "entfuehren":{
+  "hinweis":"Vorschlag: Preis = Grund + 1 Gold je Rangpunkt (höhere Leute haben Leibwachen), ein angeworbener Spitzel aus N10d1, der die Person kennt, halbiert den Preis. Nur Erwachsene (ab 18), Leute ab Rang 86 sind zu gut bewacht. Nach einer Entführung ist der ganze Ort 7 Tage wachsam (kein Goldesel). Folge im Ort: Stimmung sinkt.",
+  "grund":30,"jeRang":1,"insiderProzent":50,"alterMin":18,"rangMax":85,"ortSperre":7,"dauer":2,
+  "standAusVermoegen":[5,30,120,600,5000],
+  "ortsbilanz":{"stimmung":-8,"tage":14},
+  "en":"Kidnap {name}: {preis} gold for a sack, a cart and two discreet men, {dauer} days. ",
+  "en_insider":"{spitzel} knows when {name} walks home alone. Half price."
+ },
+ "wege":[
+  {"id":"block","code":1,"de":"Auktionsblock","en":"The auction block","en_kurz":"Sold by sunrise, no questions, no refunds.",
+   "hinweis":"Vorschlag: Ein Sklavenhändler zahlt unter dem Marktpreis von 1.0 (100 Gold), nach Alter: bis 35 Jahre 80 Gold, bis 50 Jahre 48, darüber 24. Die Person verschwindet aus dem Ort (fehlt in Rangordnung und Ortsbilanz, Ämter gehen an den Nachfolger).",
+   "erloes":80,"alter":[[35,100],[50,60],[200,30]],"verschwindet":true,
+   "en":"{name} wakes up on the auction block of a distant market and fetches {erloes} gold. The town gets a vacancy and a nervous evening."},
+  {"id":"loesegeld","code":2,"de":"Lösegeld","en":"Ransom","en_kurz":"Family values, payable in gold.",
+   "hinweis":"Vorschlag: Die Familie zahlt ein Viertel des Vermögens plus 10 Gold je Stand, höchstens 200 Gold, mindestens 15 (sonst zahlt niemand). Die Person kommt zurück, aber Haltung −30, Ruf −10, die Familie ist ärmer (Wohlstand −2 für 30 Tage). Dieselbe Person 90 Tage nicht noch einmal.",
+   "vermoegenProzent":25,"jeStand":10,"max":200,"min":15,"haltung":-30,"ruf":-10,"sperre":90,"wohlstand":-2,"wohlstandTage":30,
+   "en":"{name} spends a few damp days in a cellar until the family pays {erloes} gold. Returned slightly used, deeply offended."},
+  {"id":"ludus","code":3,"de":"Eigener Ludus","en":"Your own ludus","en_kurz":"Free recruit. Mildly unwilling.",
+   "hinweis":"Vorschlag: Kein Gold. Die Person verschwindet aus dem Ort und steht als Rekrut im eigenen Ludus (wie ein Kauf am Sklavenmarkt, Herkunft = ihr Ort). Im Spiel erst mit N10d3b (Zelle im Ludus); jetzt nur im Editor-Modell.",
+   "verschwindet":true,
+   "en":"{name} is carried into your ludus in a sack and comes out with a wooden sword. Origin: {ort}. Enthusiasm: pending."}
+ ],
+ "gruendeEn":{
+  "zujung":"Too young. Not that kind of business.",
+  "bewacht":"Too well guarded. Rulers sleep behind three doors and a nervous dog.",
+  "wachsam":"The whole town is locking its doors. Give it a week.",
+  "arm":"Nobody would pay a copper for them. Try the auction block.",
+  "ausgeloest":"Ransomed not long ago. The family is still counting what is left.",
+  "zelle":"Your ludus has no cell ready for unwilling guests yet. Coming soon.",
+  "weg":"Choose what happens to them."
+ },
+ "texte":{
+  "dwi.art.block":"The auction block",
+  "dwi.art.loesegeld":"Ransom",
+  "dwi.art.ludus":"Your own ludus",
+  "dwi.wohin":"And afterwards?",
+  "dwi.f.verschleppt":"{name} is gone. Nobody saw anything, everybody locks their doors.",
+  "dwi.f.erloes":"+{n} gold from the deal.",
+  "dwi.f.loesegeld":"{name} is back home, {d} goodwill and a new fear of cellars.",
+  "dwi.weg.1":"Kidnapped on day {tag}. Last seen on an auction block.",
+  "dwi.weg.2":"Ransomed on day {tag}. Still jumps at footsteps.",
+  "dwi.weg.3":"Kidnapped on day {tag}. Now in your ludus."
+ },
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel), läuft vor den N10d1-Aufträgen (alphabetisch) und nimmt deshalb nur eigene Leute und Aurel: Aurel geht auf den Auktionsblock (Amt an den Nachfolger), Cassivel ist danach wachsam, Dama zahlt Lösegeld (kein zweites Mal), Pip ist zu jung, Nobody hat kein Vermögen für Lösegeld, ohne gewählten Weg geht nichts, dann kommt Brut in den eigenen Ludus, der Kaiser ist zu gut bewacht, die eigene Mira bleibt außen vor. Die Kasse steht dafür auf 400 Gold.",
+  "personen":[
+   {"id":"p30","name":"Brut Kettleby","alter":26,"herrschaft":"h:1","familie":"kettleby","vermoegen":20,"tot":0,"spieler":false,"ort":"o:capital","ruf":30,"haltung":0},
+   {"id":"p31","name":"Pip Ledgerwick","alter":15,"herrschaft":"h:12","familie":"ledgerwick","vermoegen":2,"tot":0,"spieler":false,"ort":"o:lantern","ruf":20,"haltung":10},
+   {"id":"p32","name":"Nobody Fenwater","alter":40,"herrschaft":"h:12","familie":"fenwater","vermoegen":0,"tot":0,"spieler":false,"ort":"o:capital","ruf":10,"haltung":0}
+  ],
+  "auftraege":[
+   {"id":"k1","handlung":"entfuehren","ziel":{"art":"person","id":"p8"},"art":"block","erwartet":"ok","gold":400},
+   {"id":"k2","handlung":"entfuehren","ziel":{"art":"person","id":"p8"},"art":"block","erwartet":"tot"},
+   {"id":"k3","handlung":"entfuehren","ziel":{"art":"person","id":"p2"},"art":"loesegeld","erwartet":"wachsam"},
+   {"id":"k4","handlung":"entfuehren","ziel":{"art":"person","id":"p11"},"art":"loesegeld","erwartet":"ok"},
+   {"id":"k5","handlung":"entfuehren","ziel":{"art":"person","id":"p31"},"art":"block","erwartet":"zujung"},
+   {"id":"k6","handlung":"entfuehren","ziel":{"art":"person","id":"p32"},"art":"loesegeld","erwartet":"arm"},
+   {"id":"k7","handlung":"entfuehren","ziel":{"art":"person","id":"p9"},"art":"block","erwartet":"bewacht"},
+   {"id":"k8","handlung":"entfuehren","ziel":{"art":"person","id":"p14"},"art":"ludus","erwartet":"schutz"},
+   {"id":"k9","handlung":"entfuehren","ziel":{"art":"person","id":"p30"},"art":"","erwartet":"weg"},
+   {"id":"k10","handlung":"entfuehren","ziel":{"art":"person","id":"p30"},"art":"ludus","erwartet":"ok"},
+   {"id":"k11","handlung":"entfuehren","ziel":{"art":"person","id":"p11"},"art":"loesegeld","erwartet":"ausgeloest"}
+  ]
+ }
+}
