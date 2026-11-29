@@ -5,7 +5,7 @@
 AT3ED.menue('handlungen',function(el){
  el.innerHTML='<p class="leise">Wird geholt … die Geldbeutel klimpern schon.</p>';
  var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen'],D={};
- AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')})
+ AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')})
  .then(function(){return Promise.all(Q.map(function(q){return AT3ED.lade('handlungen','daten/'+q+'.json')}))}).then(function(r){
   Q.forEach(function(q,i){D[q]=r[i]});
   var PO=window.AT3POLITIK,HD=window.AT3HANDLUNG,C=PO.kontext(D.systeme,D.kulturen,D.religionen),K=D.politik,N=D.nachfolge,H=JSON.parse(JSON.stringify(D.handlungen)),
@@ -23,7 +23,7 @@ AT3ED.menue('handlungen',function(el){
    case'tod':return 'Tot: '+esc(name(f.ziel));case'nachfolger':return esc(name(f.ziel))+': '+(f.wert?esc(name(f.wert)):'bleibt frei');default:return esc(f.art)}}
   function zielListe(){var o=[];W.personen.forEach(function(p){if(!(p.tot>0&&p.tot<=W.tag))o.push(['person:'+p.id,'Person · '+p.name+(p.spieler?' (deine)':'')])});
    W.gruppen.forEach(function(g){o.push(['gruppe:'+g.id,'Gruppe · '+g.name])});W.gebaeude.forEach(function(g){o.push(['gebaeude:'+g.id,'Gebäude · '+g.name])});
-   W.orte.forEach(function(g){o.push(['ort:'+g.id,'Ort · '+g.name])});
+   W.orte.forEach(function(g){o.push(['ort:'+g.id,'Ort · '+g.name])});(W.karawanen||[]).forEach(function(g){o.push(['karawane:'+g.id,'Karawane · '+g.name])});   // N10c
    return '<select id="hZiel" style="font-size:16px;max-width:100%">'+o.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===wahl?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>'}
   function tabellen(){var R=HD.rangordnung(K,W,C),R0={};HD.rangordnung(K,W0,C).forEach(function(x){R0[x.id]=x});
    function d(a,b){return a===b?'':' <small class="witz">('+(a>b?'+':'')+(a-b)+')</small>'}
@@ -38,10 +38,20 @@ AT3ED.menue('handlungen',function(el){
    if(offenM){h+='<div id="hMenue">'+M.map(function(m){return '<p><button class="knopf klein'+(auf&&auf.handlung===m.id?' an':'')+'" data-h="'+m.id+'"'+(m.stand==='bereit'?'':' disabled')+'>'+esc(m.en)+
      '<small>'+(m.stand==='bereit'?esc(m.kurz):m.stand==='kommt'?'kommt mit '+esc(m.schritt):esc(m.grundEn))+'</small></button></p>'}).join('')+'</div>';
     if(auf&&auf.handlung==='geruecht')h+='<p>'+HD.arten(H,z.art).map(function(a){return '<button class="knopf klein'+(auf.art===a.id?' an':'')+'" data-art="'+a.id+'">'+esc(a.de)+'</button>'}).join(' ')+'</p>';
-    if(auf){var V=HD.vorschau(H,K,W,C,auf);h+='<div class="karte" id="hVorschau"><p><i>'+esc(V.satz)+'</i></p>'+(V.ok?'<ul>'+V.folgen.map(function(f){return '<li>'+folgeText(f)+'</li>'}).join('')+'</ul><p><button class="knopf" id="hTun">Do it</button></p>':'')+'</div>'}}
+    if(auf){var V=HD.vorschau(H,K,W,C,auf);h+='<div class="karte" id="hVorschau"><p><i>'+esc(V.satz)+'</i></p>'+(V.ok&&auf.handlung==='hunde'?hatzText(auf):'')+(V.ok?'<ul>'+V.folgen.map(function(f){return '<li>'+folgeText(f)+'</li>'}).join('')+'</ul><p><button class="knopf" id="hTun">Do it</button></p>':'')+'</div>'}}
    if(meldung)h+='<p id="hMeldung" style="color:var(--gut)">'+meldung+'</p>';
    h+='<p><button class="knopf klein" id="hTag">Spieltag +1</button> <button class="knopf klein" id="hWelt">Prüfwelt neu</button></p>'+tabellen();
    if(W.protokoll.length)h+='<h3>Getan</h3><ul>'+W.protokoll.map(function(p){return '<li>Tag '+p.tag+': '+esc(p.satz)+'</li>'}).join('')+'</ul>';return h}
+  // N10c: Hunde hetzen. Meute und Verteidiger zeigen; „Do it“ lässt erst im Kampfkern kämpfen (kampfanschluss.js, 1.0 unverändert), dann wirken die Folgen.
+  function hatzHilfe(){return{ziel:HD.ziel,lebt:function(p,t){return !(p.tot>0&&p.tot<=t)},rangVon:function(k,w,c,id){var r=0;(w.aemter||[]).forEach(function(a){if(a.inhaber===id)r=Math.max(r,PO.rang(k,c,{amt:a}))});return r}}}
+  function hatzText(a){var HH=window.AT3HUNDEHATZ,A=HH.aufstellung(H,K,W,C,a,hatzHilfe());
+   return '<p class="leise" id="hMeute">Meute: '+A.hunde.map(function(d){return esc(d.name)+' (Stufe '+d.stufe+')'}).join(', ')+'<br>Gegen: '+A.verteidiger.map(function(v){return esc(v.name)+' (Stufe '+v.stufe+')'}).join(', ')+
+    '<br>Zugesichert: die Hatz. Offen: was der Kampf im Kampfkern ergibt.</p>'}
+  function hatz(a){var HH=window.AT3HUNDEHATZ,v=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'';meldung='Die Hunde laufen … der Kampfkern rechnet.';zeichne();
+   return AT3ED.lade('handlungen','kampfanschluss.js').then(function(){var KA=window.AT3Kampf;KA.starteKern('',v);
+    return HH.kaempfe(H,K,W,C,a,hatzHilfe(),KA,{erzeuge:function(w){return KA.erzeuge(w,'',v)},rechne:function(x){return KA.rechne(x,'',v)}})})
+   .then(function(k){a.kampf=k;var R=HD.ausfuehren(H,N,K,W,C,a);if(R.ok){W=R.welt;meldung='Done. '+esc(HH.bericht(H,k).join(' '))+' <small>(Kampf '+Math.round(k.rechenMs)+' ms)</small>'}else meldung=esc(R.satz);zeichne()},
+    function(e){meldung='<span class="witz">Kampfkern: '+esc(e.message)+'</span>';zeichne()})}
   function katalog(){return '<p class="leise">'+esc(H.menue.hinweis)+'</p><table class="tabelle"><tr><th></th><th>Handlung</th><th>Ziele</th></tr>'+H.handlungen.map(function(x){
     return '<tr><td>'+frei('handlungen',x)+'</td><td><b>'+esc(x.de)+'</b> '+(x.aktiv?'<small style="color:var(--gut)">aktiv</small>':'<small>'+esc(x.schritt)+'</small>')+'<br><i>'+esc(x.en)+'</i><br><small>'+esc(x.en_kurz)+'</small></td><td>'+
      x.ziele.map(function(z){var a=nach(H.zielarten,z);return a?esc(a.de):'<span class="witz">'+esc(z)+'?</span>'}).join(', ')+(x.braucht?'<br><small>braucht '+esc(x.braucht)+'</small>':'')+'</td></tr>'}).join('')+'</table>'+
@@ -72,7 +82,7 @@ AT3ED.menue('handlungen',function(el){
    var d=el.querySelector('#hDeal');if(d)d.onclick=function(){offenM=!offenM;auf=null;meldung='';zeichne()};
    [].forEach.call(el.querySelectorAll('[data-h]'),function(b){b.onclick=function(){var z=zielVon(wahl);auf={handlung:b.dataset.h,ziel:z};if(auf.handlung==='geruecht'){var a=HD.arten(H,z.art)[0];auf.art=a?a.id:''}meldung='';zeichne()}});
    [].forEach.call(el.querySelectorAll('[data-art]'),function(b){b.onclick=function(){auf.art=b.dataset.art;zeichne()}});
-   var t=el.querySelector('#hTun');if(t)t.onclick=function(){var R=HD.ausfuehren(H,N,K,W,C,auf);if(R.ok){W=R.welt;meldung='Done. '+esc(R.satz.split(':')[0])+'.'}else meldung=esc(R.satz);offenM=false;auf=null;zeichne()};
+   var t=el.querySelector('#hTun');if(t)t.onclick=function(){if(auf.handlung==='hunde'){var a=auf;offenM=false;auf=null;return hatz(a)}var R=HD.ausfuehren(H,N,K,W,C,auf);if(R.ok){W=R.welt;meldung='Done. '+esc(R.satz.split(':')[0])+'.'}else meldung=esc(R.satz);offenM=false;auf=null;zeichne()};
    var g=el.querySelector('#hTag');if(g)g.onclick=function(){W=HD.tage(W,1);meldung='';zeichne()};
    var w=el.querySelector('#hWelt');if(w)w.onclick=function(){W=HD.welt(H,N,K,C);W0=W;offenM=false;auf=null;meldung='';zeichne()};
    el.querySelector('#hSpeichern').onclick=speichern;

@@ -12,6 +12,9 @@ var AKTIV_PFLICHT=['bestechen','geruecht'];
 var ZIELE_PFLICHT=['person','gruppe','gebaeude','ort','karawane','aussenposten'];
 var FOLGEN_PFLICHT=['gold','ruf','haltung','beziehung','ortsbilanz','wissen','tod','nachfolger'];
 var BILANZ=['wohlstand','stimmung','handel'];
+// Erweiterungen: weitere Handlungen in eigenen Dateien (N10c hundehatz.js). x: {preis, grund, ausfuehrbar, vorschauSatz, folgen, ereignis, grundEn, welt}
+var EXTRA={};function erweitere(id,x){if(id&&x)EXTRA[id]=x}
+function hilfe(){return{ziel:ziel,lebt:lebt,rangVon:rangVon}}
 function liste(x){return Array.isArray(x)?x:[]}
 function ids(L){var m={};liste(L).forEach(function(x){if(x&&x.id!=null)m[x.id]=x});return m}
 function kopie(o){return JSON.parse(JSON.stringify(o))}
@@ -32,7 +35,7 @@ function pruefen(H,K,ctx){ctx=ctx||{};var F=[],Hw=[];function f(art,id,text){F.p
  AKTIV_PFLICHT.forEach(function(a){if(!HA[a])f('abdeckung','handlung:'+a,'Handlung fehlt');else if(!HA[a].aktiv)f('abdeckung','handlung:'+a,'muss mit N10a aktiv sein')});
  FOLGEN_PFLICHT.forEach(function(a){if(!FA[a])f('abdeckung','folge:'+a,'Folgenart fehlt')});
  liste(H.handlungen).forEach(function(h){var id='handlung:'+h.id;if(!liste(h.ziele).length)f('feld',id,'keine Ziele');liste(h.ziele).forEach(function(z){if(!Z[z])f('verweis',id,'unbekannte Zielart '+z)});
-  if(!/^N\d+[a-z]\d*$/.test(h.schritt||''))f('feld',id,'Schritt fehlt');if(h.aktiv&&AKTIV_PFLICHT.indexOf(h.id)<0)f('feld',id,'erst mit '+h.schritt+' aktiv');
+  if(!/^N\d+[a-z]\d*$/.test(h.schritt||''))f('feld',id,'Schritt fehlt');if(h.aktiv&&AKTIV_PFLICHT.indexOf(h.id)<0&&!EXTRA[h.id])f('feld',id,'erst mit '+h.schritt+' aktiv');
   if(h.braucht&&!BA[h.braucht])f('verweis',id,'braucht unbekannte Beziehungsart '+h.braucht)});
  var M=H.menue||{};if(!(M.max>=1&&M.max<=5))f('wert','menue','höchstens 5 Handlungen je Ziel (Handy)');
  ['ruf','haltung','wohlstand','stimmung','handel','beziehung'].forEach(function(g){var x=(H.grenzen||{})[g];if(!x||!(x[0]<x[1]))f('wert','grenzen:'+g,'Grenze fehlt')});
@@ -46,6 +49,7 @@ function pruefen(H,K,ctx){ctx=ctx||{};var F=[],Hw=[];function f(art,id,text){F.p
   liste(a.ziele).forEach(function(z){if(!Z[z])f('verweis',id,'unbekannte Zielart '+z);else if(HA.geruecht&&HA.geruecht.ziele.indexOf(z)<0)f('verweis',id,'Gerücht hat keine Zielart '+z)});
   if(!(a.tage>0))f('wert',id,'Tage > 0');if(!BILANZ.some(function(k){return a[k]})&&!a.ruf)f('wert',id,'wirkt auf nichts')});
  if(!liste(G.arten).length)f('liste','geruecht','keine Gerüchtarten');
+ Object.keys(EXTRA).sort().forEach(function(k){if(EXTRA[k].pruefen)EXTRA[k].pruefen(H,K,ctx,f,Hw,{ids:ids,E:E,Z:Z,HA:HA})});
  liste(H.handlungen).filter(function(h){return h.aktiv}).forEach(function(h){h.ziele.forEach(function(z){if(h.id==='geruecht'&&!liste(G.arten).some(function(a){return a.ziele.indexOf(z)>=0}))f('abdeckung','geruecht:'+z,'keine Gerüchtart für '+z)})});
  liste(H.handlungen).forEach(function(h){if(h.frei===false&&h.aktiv)Hw.push({art:'vorschlag',id:'handlung:'+h.id,text:'Vorschlag, noch nicht freigegeben (Regel 11)'})});
  return{fehler:F,hinweise:Hw,zahlen:{zielarten:liste(H.zielarten).length,handlungen:liste(H.handlungen).length,aktiv:liste(H.handlungen).filter(function(h){return h.aktiv}).length,geruechte:liste(G.arten).length}}}
@@ -55,7 +59,7 @@ function welt(H,N,K,ctx){var B=H.beispiel||{},X=NF?NF.ablauf(N,K,N.beispiel,ctx)
  var P=ids(X.personen);liste(B.personen).forEach(function(o){var p=P[o.id];if(p)Object.keys(o).forEach(function(k){if(k!=='id')p[k]=o[k]})});
  liste(X.personen).forEach(function(p){if(p.ruf==null)p.ruf=50;if(p.haltung==null)p.haltung=0});
  X.orte=kopie(liste(B.orte));X.gruppen=kopie(liste(B.gruppen));X.gebaeude=kopie(liste(B.gebaeude));X.spieler=kopie(B.spieler||{gold:0});
- X.eingriffe=[];X.geruechte=[];X.ereignisse=[];X.protokoll=[];return X}
+ X.eingriffe=[];X.geruechte=[];X.ereignisse=[];X.protokoll=[];Object.keys(EXTRA).sort().forEach(function(k){if(EXTRA[k].welt)EXTRA[k].welt(H,X)});return X}
 
 // ---------- Ziel auflösen. z = {art, id}. Ergebnis: {art, id, name, obj, leiter (Person), ort, mitglieder}
 function ziel(W,z){var P=ids(W.personen),o=null,r={art:z&&z.art,id:z&&z.id,name:'',obj:null,leiter:null,ort:'',mitglieder:[]};if(!z)return r;
@@ -78,11 +82,14 @@ function preis(H,K,W,ctx,auf){var r=ziel(W,auf.ziel),B=H.bestechen||{},G=H.gerue
   if(r.art==='gruppe')r.mitglieder.forEach(function(m){if(m!==l)p+=Math.round(((B.grund|0)+(B.jeRang|0)*rangVon(K,W,ctx,m.id))*(B.mitgliedProzent|0)/100)});return p}
  if(auf.handlung==='geruecht'){if(r.art==='ort')return (G.grund|0)+Math.round((r.obj?r.obj.einwohner|0:0)*(G.jeTausend|0)/1000);
   var q=r.leiter;return (G.grund|0)+Math.round((q?q.ruf|0:0)/Math.max(1,G.jeRuf|0))}
+ if(EXTRA[auf.handlung])return EXTRA[auf.handlung].preis(H,K,W,ctx,auf,r,hilfe())|0;
  return 0}
 function grund(H,K,W,ctx,auf){var h=ids(H.handlungen)[auf.handlung],r=ziel(W,auf.ziel),tag=W.tag|0;
  if(!h)return'unbekannte Handlung';if(!r.obj)return'unbekanntes Ziel';if(h.ziele.indexOf(r.art)<0)return'passt nicht zum Ziel';
  if(eigen(W,r))return'schutz';if(!h.aktiv)return'kommt';
  if(r.art==='person'&&!lebt(r.obj,tag))return'tot';
+ if(auf.handlung==='hunde'&&!EXTRA.hunde)return'kommt';                       // N10c: ohne hundehatz.js (Notausschalter) kommt die Handlung noch
+ if(EXTRA[auf.handlung]){var xg=EXTRA[auf.handlung].grund(H,K,W,ctx,auf,r,hilfe());if(xg)return xg}
  if(auf.handlung==='bestechen'){if(!r.leiter||!lebt(r.leiter,tag))return'kein Ansprechpartner';if(r.leiter.unbestechlich)return'unbestechlich'}
  if(auf.handlung==='geruecht'){var a=art(H,auf.art);if(!a)return'Gerücht wählen';if(a.ziele.indexOf(r.art)<0)return'Gerücht passt nicht zum Ziel';
   if(r.art!=='ort'&&(!r.leiter||!lebt(r.leiter,tag)))return'kein Ziel'}
@@ -90,7 +97,8 @@ function grund(H,K,W,ctx,auf){var h=ids(H.handlungen)[auf.handlung],r=ziel(W,auf
  return''}
 var GRUND_EN={schutz:null,kommt:'Not yet. The plan is still being drawn.',tot:'Already dead. Bribes do not reach that far.',unbestechlich:'Incorruptible. Rare, inconvenient, admirable.',
  gold:'Not enough gold. Corruption is a cash business.','kein Ansprechpartner':'Nobody there to take the money.'};
-function grundEn(H,g){if(g==='schutz')return (H.schutz||{}).gesperrt||'Off limits.';return GRUND_EN[g]||g}
+function grundEn(H,g){if(g==='schutz')return (H.schutz||{}).gesperrt||'Off limits.';if(GRUND_EN[g])return GRUND_EN[g];
+ for(var k in EXTRA)if(EXTRA[k].grundEn&&EXTRA[k].grundEn[g])return EXTRA[k].grundEn[g];return g}
 
 // Handlungsmenü für ein Ziel: höchstens menue.max Einträge, bereit → gesperrt → kommt, „braucht“ unerfüllt ganz hinten.
 function menue(H,K,W,ctx,z){var r=ziel(W,z),max=(H.menue||{}).max||5,BZ=liste(W.beziehungen);
@@ -122,11 +130,13 @@ function folgen(H,K,W,ctx,auf){var r=ziel(W,auf.ziel),tag=W.tag|0,F=[],p=preis(H
   if(r.art==='ort')BILANZ.forEach(function(k){if(a[k])F.push({art:'ortsbilanz',ziel:r.id,feld:k,wert:a[k],bis:tag+(a.tage|0)})});
   else{if(a.ruf)F.push({art:'ruf',ziel:T,wert:a.ruf});
    if(a.bindung)kennt.forEach(function(k){liste(W.beziehungen).forEach(function(b,i){if(b.von===k.person&&b.zu===T&&(b.wert|0)>0)F.push({art:'beziehung',ziel:T,nr:i,von:b.von,zu:b.zu,bez:b.art,wert:a.bindung,aendern:true})})})}}
+ if(EXTRA[auf.handlung])F=F.concat(EXTRA[auf.handlung].folgen(H,K,W,ctx,auf,r,hilfe()));
  return F}
 function vorschau(H,K,W,ctx,auf){var g=grund(H,K,W,ctx,auf),r=ziel(W,auf.ziel),h=ids(H.handlungen)[auf.handlung];
  if(g)return{ok:false,grund:g,satz:grundEn(H,g),preis:0,folgen:[]};
  var p=preis(H,K,W,ctx,auf),w={name:r.name,preis:p,leiter:r.leiter?r.leiter.name:''},t;
  if(auf.handlung==='bestechen'){var B=H.bestechen;w.dauer=B.dauer;w.tage=B.tage;t=r.art==='gruppe'?B.en_gruppe:r.art==='gebaeude'?B.en_gebaeude||B.en:B.en}
+ else if(EXTRA[auf.handlung]){var xs=EXTRA[auf.handlung].vorschauSatz(H,K,W,ctx,auf,r,hilfe(),p);w.dauer=xs.dauer;t=xs.text}
  else{var a=art(H,auf.art);w.dauer=H.geruecht.dauer;w.tage=a.tage;t=a.en}
  return{ok:true,grund:'',preis:p,dauer:w.dauer,satz:satz(t,w),folgen:folgen(H,K,W,ctx,auf),handlung:h.en}}
 
@@ -149,8 +159,10 @@ function anwenden(H,N,K,W,ctx,F,quelle){var X=kopie(W),P=ids(X.personen),tag=X.t
 
 // Handlung ausführen: Vorschau, Folgen anwenden, Ereignis (Spielerschutz über politik.js) und Protokoll.
 function ausfuehren(H,N,K,W,ctx,auf){var V=vorschau(H,K,W,ctx,auf);if(!V.ok)return{ok:false,grund:V.grund,satz:V.satz,welt:W,folgen:[]};
+ var xa=EXTRA[auf.handlung]&&EXTRA[auf.handlung].ausfuehrbar?EXTRA[auf.handlung].ausfuehrbar(H,auf):'';if(xa)return{ok:false,grund:xa,satz:grundEn(H,xa),welt:W,folgen:[]};
  var q=auf.id||('h'+liste(W.protokoll).length),A=anwenden(H,N,K,W,ctx,V.folgen,q),X=A.welt,r=ziel(W,auf.ziel),tag=X.tag|0;
- var ev=null;if(auf.handlung==='bestechen')ev={id:'e:'+q,art:H.bestechen.ereignis,tag:tag,beteiligte:[{person:'spieler',rolle:'spender'},{person:r.leiter.id,rolle:'empfaenger'}]};
+ var ev=null;if(EXTRA[auf.handlung])ev=EXTRA[auf.handlung].ereignis(H,auf,r,q,tag);
+ else if(auf.handlung==='bestechen')ev={id:'e:'+q,art:H.bestechen.ereignis,tag:tag,beteiligte:[{person:'spieler',rolle:'spender'},{person:r.leiter.id,rolle:'empfaenger'}]};
  else if(r.art!=='ort')ev={id:'e:'+q,art:H.geruecht.ereignis,tag:tag,beteiligte:[{person:'spieler',rolle:'verursacher'},{person:r.leiter.id,rolle:'opfer'}]};
  if(ev){if(PO&&!PO.schutz(K,ev))return{ok:false,grund:'schutz',satz:grundEn(H,'schutz'),welt:W,folgen:[]};X.ereignisse.push(ev)}
  X.protokoll.push({id:q,tag:tag,handlung:auf.handlung,art:auf.art||'',ziel:auf.ziel,preis:V.preis,satz:V.satz});
@@ -183,6 +195,8 @@ function pruefeBeispiel(H,N,K,ctx){var W=welt(H,N,K,ctx),W0=W,E=[],F=[];
 
 var HD={pruefen:pruefen,welt:welt,ziel:ziel,eigen:eigen,menue:menue,arten:arten,preis:preis,grund:grund,grundEn:grundEn,vorschau:vorschau,folgen:folgen,verbreitung:verbreitung,
  anwenden:anwenden,ausfuehren:ausfuehren,ortsbilanz:ortsbilanz,rangordnung:rangordnung,tage:tage,pruefeSchutz:pruefeSchutz,pruefeBeispiel:pruefeBeispiel,
- AKTIV_PFLICHT:AKTIV_PFLICHT,ZIELE_PFLICHT:ZIELE_PFLICHT,FOLGEN_PFLICHT:FOLGEN_PFLICHT};
+ AKTIV_PFLICHT:AKTIV_PFLICHT,ZIELE_PFLICHT:ZIELE_PFLICHT,FOLGEN_PFLICHT:FOLGEN_PFLICHT,erweitere:erweitere,EXTRA:EXTRA};
+// N10c: Hunde hetzen (eigene Datei). Node: hier geladen; Browser: hundehatz.js meldet sich selbst an (oder wird hier gefunden, wenn vorher geladen).
+var HH=root.AT3HUNDEHATZ||(typeof module!=='undefined'&&module.exports&&typeof require==='function'?(function(){try{return require('./hundehatz.js')}catch(e){return null}})():null);if(HH&&!HH.AUS)erweitere('hunde',HH);
 if(typeof module!=='undefined'&&module.exports)module.exports=HD;else root.AT3HANDLUNG=HD;
 })(typeof window!=='undefined'?window:this);

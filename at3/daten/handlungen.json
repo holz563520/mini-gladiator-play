@@ -13,7 +13,7 @@
    {"id":"bestechen","de":"Bestechen","en":"Bribe","ziele":["person","gruppe","gebaeude"],"schritt":"N10a","aktiv":true,"braucht":"","en_kurz":"Gold now, gratitude later. Usually.","frei":false},
    {"id":"geruecht","de":"Gerücht streuen","en":"Spread a rumour","ziele":["person","gruppe","ort"],"schritt":"N10a","aktiv":true,"braucht":"","en_kurz":"Words travel faster than caravans and cost less.","frei":false},
    {"id":"angreifen","de":"Angreifen","en":"Attack","ziele":["person","gruppe","karawane","aussenposten"],"schritt":"N10b","aktiv":false,"braucht":"","en_kurz":"Send gladiators. Settle it the honest way.","frei":false},
-   {"id":"hunde","de":"Hunde hetzen","en":"Set the dogs on them","ziele":["person","gruppe","karawane"],"schritt":"N10c","aktiv":false,"braucht":"","en_kurz":"The dogs have been bored all week.","frei":false},
+   {"id":"hunde","de":"Hunde hetzen","en":"Set the dogs on them","ziele":["person","gruppe","karawane"],"schritt":"N10c","aktiv":true,"braucht":"","en_kurz":"The dogs have been bored all week.","frei":false},
    {"id":"erpressen","de":"Erpressen","en":"Blackmail","ziele":["person"],"schritt":"N10d","aktiv":false,"braucht":"geheimnis","en_kurz":"Only works if you know something. You usually do.","frei":false},
    {"id":"anwerben","de":"Anwerben","en":"Recruit","ziele":["person","gruppe"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"Everyone has a price, some even have a contract.","frei":false},
    {"id":"sabotage","de":"Sabotage","en":"Sabotage","ziele":["gebaeude","aussenposten","ort"],"schritt":"N10d","aktiv":false,"braucht":"","en_kurz":"Accidents happen. You can schedule them.","frei":false},
@@ -51,6 +51,45 @@
     {"id":"reiche-ernte","de":"Reiche Ernte","ziele":["ort"],"wohlstand":0,"stimmung":5,"handel":25,"ruf":0,"bindung":0,"tage":5,"en":"Praise the harvest of {name}: {preis} gold, {dauer} days. Buyers flock there for {tage} days and find whatever they find.","frei":false},
     {"id":"skandal","de":"Skandal","ziele":["person","gruppe"],"wohlstand":0,"stimmung":0,"handel":0,"ruf":-20,"bindung":-10,"tage":20,"en":"Start a scandal about {name}: {preis} gold, {dauer} days. Reputation drops, friends grow cooler, for {tage} days of gossip.","frei":false}
   ],
+  "frei":false
+ },
+ "hunde":{
+  "hinweis":"N10c1 (Vorschlag, Regel 11): Meute aus dem eigenen Zwinger (höchstens 6, Hunde aus 1.0 über den Kampfkern, je Hund fester Seed), Verteidiger aus dem Profil (Ziel, Gruppenmitglieder, Leibwachen ab Rang 70/100, Karawanenwachen; Stufe = Grundstufe + 1 je Rangschwelle, ab 60 Jahren −1). Preis = Grund + je Hund (Futter, Hundeführer). Zugesichert (grüne Pläne gelingen): das Ziel wird gejagt (Ruf und Haltung sinken, Stimmung im Ort bzw. Handel nach einer Karawanenhatz sinkt auf Zeit). Offen: was der Kampf im Kampfkern ergibt (Tote mit Nachfolger, Gebissene verlieren Ruf, tote Wachen drücken die Stimmung). Spielerschutz: eigene Hunde sterben nie, gefallene humpeln heim; niemand schlägt zurück.",
+  "grund":10,
+  "jeHund":5,
+  "dauer":1,
+  "maxHunde":6,
+  "maxVerteidiger":6,
+  "stufe":{"basis":0,"rang":[40,85],"alterAb":60},
+  "wachen":[
+    {"rang":70,"n":1},
+    {"rang":100,"n":2}
+  ],
+  "wachenStufe":2,
+  "kern":{"ruf":-10,"haltung":-20,"stimmung":-5,"handelKarawane":-15,"tage":5},
+  "kampf":{"rufVerletzt":-5,"stimmungJeWache":-2},
+  "ereignis":"demuetigung",
+  "en":"Set {n} dogs on {name}: {preis} gold, {dauer} day. A chase through the streets is guaranteed; who limps home afterwards is up to the dogs.",
+  "en_gruppe":"Set {n} dogs on {name}: {preis} gold, {dauer} day. {gegner} of them run, the dogs pick favourites. The town talks about it for {tage} days.",
+  "en_karawane":"Set {n} dogs on {name}: {preis} gold, {dauer} day. The guards earn their pay for once, the traders lose their nerve for {tage} days.",
+  "bericht":{"sieg":"The dogs won. The streets smell of fear and worse.","flucht":"The defenders held. The dogs come home sulking, but the chase was seen by all.","patt":"Nobody won. Everybody ran.","tot":"{name} will not be needing a doctor.","gebissen":"{name} got bitten and will tell everyone.","humpelt":"{name} limps home and wants a treat."},
+  "beispiel":{
+   "hinweis":"Erfundener Prüffall: Zwinger des Spielers und eine Karawane, dazu Aufträge gegen die Prüfwelt aus beispiel. Gekämpft wird im Kampfkern (Editor und Test).",
+   "zwinger":[
+     {"id":"d1","name":"Brutus","stufe":2,"seed":1101},
+     {"id":"d2","name":"Nero","stufe":2,"seed":2202},
+     {"id":"d3","name":"Crumb","stufe":1,"seed":3303}
+   ],
+   "karawanen":[
+     {"id":"k:salz","name":"Salt caravan of Lantern Quay","ort":"o:lantern","wachen":2,"stufe":1}
+   ],
+   "auftraege":[
+     {"id":"y1","handlung":"hunde","ziel":{"art":"person","id":"p13"},"erwartet":"ok"},
+     {"id":"y2","handlung":"hunde","ziel":{"art":"gruppe","id":"g:quay"},"erwartet":"ok"},
+     {"id":"y3","handlung":"hunde","ziel":{"art":"karawane","id":"k:salz"},"erwartet":"ok"},
+     {"id":"y4","handlung":"hunde","ziel":{"art":"person","id":"p14"},"erwartet":"schutz"}
+   ]
+  },
   "frei":false
  },
  "schutz":{"regel":"Spielerschutz (E15, Neuausrichtung 9): Handlungen nie gegen eigene Personen, den Spieler oder Spielerbesitz; keine Folge trifft sie (außer dem Gold, das der Spieler selbst zahlt). Niemand schlägt zurück.","gesperrt":"Your own people are off limits. Even you have standards, apparently."},
