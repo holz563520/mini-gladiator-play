@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: NAHAUFNAHMEN „MENSCH VERLETZT BÄR“ (Bären B6a, 29.11.2026): je Waffenart eine eigene Bewegung am echten Bären, Wunde an der echten Stelle.
+// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) und „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle.
 // =====================================================================================================
 // · Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Art kind:'hurt' an (make, step, stepEntry, paint werden nur für diese Art umgeleitet);
 //   tier-shots.js selbst bleibt unverändert. Bild 160 × 104 wie dort, ganzzahlig vergrößert, Einblendung im Stil des Spiels, Texte Englisch.
@@ -18,6 +18,7 @@
 // · TIER_SHOTS.play({kind:'hurt', victim:bär, attacker:mensch, part:'kopf'|'hals'|'brust'|'bauch'|'vl'|'hl', cls, wItem, dmg, kill, wound, front}).
 //   Solange sie läuft, steht die Kampfzeit (TIER_SHOTS.active, wie bei B5). Nur Darstellung, ändert keinen Kampfwert.
 // Notausschalter: ?baerWunde=0 (TIER_SHOTS.hurtOff).
+// B6b (29.11.2026): Tier gegen Bär (kind:'fang'), Abschnitt „B6b“ unten; Notausschalter ?baerTierNah=0 (TIER_SHOTS.fangOff).
 // =====================================================================================================
 (()=>{
 const M=window.MG,T=window.TIER_SHOTS,B=window.BAER;if(!M||!T||!B)return;
@@ -241,9 +242,145 @@ function paintHurt(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,S=
 
  finish(ctx,W,H,e,S.a);}
 
-// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt')
-const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){return e?.kind==='hurt'?hurtStep(e,dt):baseStepEntry.apply(this,arguments);};
-const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur;if(e?.kind!=='hurt')return baseStep.apply(this,arguments);
- if(hurtStep(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
-const basePaint=T.paint;T.paint=function(cv,e=T.cur){if(e?.kind!=='hurt')return basePaint.apply(this,arguments);if(!cv)return false;const t0=performance.now();paintHurt(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
+// =====================================================================================================
+// B6b TIER GEGEN BÄR (29.11.2026): kind:'fang' (Hund hängt am Bären und wird weggeschlagen, Löwe am Bären, Bär beißt Bär)
+// · TIER_SHOTS.play({kind:'fang', victim:bär, attacker:hund|löwe|bär, how:'swat'|'maul'|'floor'|'clinch'|'nape', part, dmg, kill, wound}).
+// · Echte Tiere als Maßstab: Hunde hängen am Hinterlauf oder im Nacken und schütteln, der Bär dreht sich und fegt sie mit der Pranke weg (der Hund
+//   reißt dabei ein Stück Fell und Haut mit). Ein Löwe springt an, Krallen und Zähne in Nacken und Schulter, ein schwerer Bär schüttelt ihn ab,
+//   einen leichten wirft der Anprall um. Bärenmännchen beißen sich aufgerichtet in Hals und Kopf, der Sieger beißt dem Liegenden von oben ins Genick.
+// · Alle Tiere aus ihren echten Zeichnern (Bär BAER.draw mit Nahkopf, Hund DOG.draw mit Griffziel wie in hund-shots.js, Löwe M.drawRex aus lion.js)
+//   im selben Maßstab (Bildpunkte je cm × CM); der Biss sitzt an der Stelle der Wunde in der Arena. Notausschalter ?baerTierNah=0 (TIER_SHOTS.fangOff).
+// =====================================================================================================
+T.fangOff=false;try{if(new URLSearchParams(location.search).get('baerTierNah')==='0')T.fangOff=true;}catch{}
+const CMU=B.CM,LCM=1.75,DOGS=()=>window.DOG;// LCM: Zentimeter je Einheit des Löwen aus 1.0 (gemessen: 69 Einheiten hoch)
+// je Szene: Maßstab (Bildpunkte je cm), Haltung des Bären, Lage der Wunde im Bild, Zeit des Treffers, Länge
+const FANG={swat:{pxcm:.9,pose:'stand',imp:1.45,len:3.5},maul:{pxcm:.72,pose:'stand',imp:.6,len:3.4},floor:{pxcm:.5,pose:'stand',imp:.6,len:3.4},
+ clinch:{pxcm:.78,pose:'rear',imp:.6,len:3.1},nape:{pxcm:.72,pose:'lie',imp:.6,len:3.3}};
+T.FANG_HOWS=Object.keys(FANG);
+const WHO_OF=a=>a?.dog?'dog':a?.bear?'bear':a?.lion||a?.rex?'lion':null;
+const NAME=a=>a?.g?.name||(a?.dog?'The dog':a?.bear?'The other bear':'The lion');
+function fangTexts(e){const P=PART_EN[e.part],v=e.beast.name,h=e.hname;
+ const T0={swat:['Swatted off','Hamstrung'],maul:['Lion on the bear','Lion kill'],floor:['Bowled over','Bowled over'],clinch:['Teeth in the '+P,'Throat torn'],nape:['Nape bite','Neck broken']}[e.how];
+ const L1={swat:h+' hangs on '+v+"'s "+P+':',maul:h+' sinks claws and teeth into '+v+"'s "+P+':',floor:h+' hits '+v+' at full stretch:',clinch:h+' bites '+v+"'s "+P+':',nape:h+' bites down on '+v+"'s neck from above:"}[e.how];
+ const Q={swat:'the dog held on. The bear disagreed. The dog is now airborne.',maul:'two hundred kilos of cat. The bear weighs in with an opinion.',floor:'the bear goes over, briefly and furiously.',
+  clinch:'chest to chest, jaws at the throat. Bear diplomacy.',nape:'by the scruff, from above. The oldest argument bears have.'}[e.how];
+ const QK={swat:'a dog killed a bear. The bear will never live it down. Literally.',maul:'the lion holds on until the bear stops arguing.',floor:'the bear goes over and stays there.',
+  clinch:'the throat gives. The other bear keeps hugging, for form\'s sake.',nape:'shaken until it stops. Then a little longer, to be sure.'}[e.how];
+ e.title=T0[e.kill?1:0];e.line1=L1;e.line3=e.kill?QK:Q;}
+// Hund: Abbild des Hundes aus der Arena (wie cloneDog in hund-shots.js)
+function dogClone(a){return {dog:a.dog,P:a.P,id:'b6b-'+(a.id??'d'),g:{dead:false,name:a.g?.name||'Dog'},mode:'grip',down:false,clock:1,duration:1,cyc:a.cyc||0,moveSpeed:0,
+ wounds:(a.wounds||[]).map(w=>({...w,t:-99})),gore:{...(a.gore||{})},bleed:{...(a.bleed||{})},mouthBlood:a.mouthBlood||.3,energy:a.energy??100,hit:0,z:0,spray:[],a:0};}
+// Löwe: Abbild für M.drawRex (lion.js), Ursprung auf den Pfoten
+function lionClone(a){const t=a?.tissue||{head:160,chest:290,belly:140,front:120,rear:100};return {lion:true,rex:true,id:'b6b-lion',g:{dead:false,name:a?.g?.name||'Rex'},tissue:t,max:a?.max||t,
+ blood:a?.blood??100,trauma:a?.trauma||0,wounds:[],x:0,y:0,z:0,a:Math.PI,mode:'maul',phase:0,clock:0,hit:0,moveSpeed:0,velocity:0,cute:a?.cute||1,noShadow:true,team:1};}
+// Bär als Angreifer: wie TIER_SHOTS.bear, aber in der Haltung der Szene (aufgerichtet zum Ringen, stehend für den Nackenbiss)
+function bearAtt(a,mode){const {N,NL,D}=bearLook(a),A=B.actor(D,mode);A.SH=a.fig?.SH||B.shapeOf(a.bear);let bl=0;const headArt=NL?(c,pc,f)=>N.drawHead(c,NL,pc,f,bl):null;
+ return {A,col:D.appearance.colors,draw(c,P,o){A.over={he:o.he||0,ne:o.ne||0,mouth:o.mouth,lip:1,ear:-1};A.mouthBlood=bl=o.blood||0;const R=B.rig(A,o.t),k=o.k,sz=A.P.sz,hs=A.SH.headS,
+  mx=R.hcx+Math.cos(R.he)*11*hs,my=R.hcy-Math.sin(R.he)*11*hs+1.6*hs;B.draw(c,A,Math.round(P.x+k*sz*mx),Math.round(P.y-k*sz*my),k,-1,{time:o.t,noShadow:true,px:1/k,headArt});}};}
+const baseMake2=T.make;
+T.make=function(o){if(o.kind!=='fang')return baseMake2.apply(this,arguments);
+ const b=o.victim,h=o.attacker,who=o.who||WHO_OF(h)||'dog',how=FANG[o.how]?o.how:who==='dog'?'swat':who==='lion'?'maul':'clinch',F=FANG[how];
+ const part=PART_EN[o.part]?o.part:how==='swat'?'hl':how==='nape'?'hals':how==='floor'?'brust':'hals',{N,NL,D}=bearLook(b),A=B.actor(D,F.pose);A.SH=b.fig?.SH||B.shapeOf(b.bear);
+ const old=(b.wounds||[]).filter(w=>w!==o.wound).map(w=>({...w}));A.wounds=old;
+ const w0=o.wound||{part,u:rnd(-1.5,1.5),v:rnd(-1.5,1.5),size:cl((o.dmg||2)*1.1,1.5,5),kind:'bite',seed:Math.random()*1e4};
+ // Hund am Hinterlauf oder an der Flanke: der Bär zeigt dem Bild das Hinterteil; sonst sieht er den Angreifer an (der kommt immer von rechts)
+ const face=how==='nape'?-1:['hl','bauch'].includes(part)?-1:1;
+ const e={kind:'fang',who,how,part,cls:'bite',limb:PART_HUMAN[part],g:b.g,team:b.team,beast:{name:b.g?.name||'The bear'},bear:b,A,NL,N,col:D.appearance.colors,face,w0,
+  hname:NAME(h),dmg:o.dmg||0,kill:!!o.kill,preview:!!o.preview,onEnd:o.onEnd||null,t:0,imp:F.imp,len:F.len+(o.kill?1:0),parts:[],drips:[],stains:[],shake:0,flash:0,ev:{},
+  seed:(Math.random()*1e5)|0,pxcm:F.pxcm,heavy:(o.dmg||0)>=2.5||!!o.kill,old:!!o.wound&&how==='swat',dirIn:Math.PI*.95,gash:null};
+ e.P0={x:who==='bear'?(how==='nape'?64:70):how==='floor'?84:who==='lion'?68:66,y:how==='clinch'?40:how==='nape'?52:who==='dog'&&part==='hl'?52:46};
+ if(who==='dog')e.dogA=dogClone(h?.dog?h:{dog:DOGS().create?.(),P:null});if(e.dogA&&!e.dogA.P)e.dogA.P=DOGS().params(e.dogA.dog);
+ if(who==='lion')e.lionA=lionClone(h);
+ if(who==='bear')e.attB=bearAtt(h?.bear?h:b,how==='clinch'?'rear':'stand');
+ if(who==='dog'){const pe={beast:window.TIER_SHOTS.bear(b),seed:e.seed};e.pawE=pe;}
+ fangTexts(e);try{e.portrait=portrait(b,A,N,NL);}catch{e.portrait=null;}return e;};
+// Zustand: Ruck, Brüllen, Umfallen (floor: kippt weg vom Löwen und liegt), tödlich: sackt zusammen
+function fstate(e){const a=e.t-e.imp,p=e.pxcm,big=e.how==='swat'?1.2:e.who==='lion'?1.6:1.3;
+ const J=a<0?(e.how==='swat'?Math.sin(e.t*9)*.6*p:0):Math.exp(-a*6)*Math.sin(Math.min(a*16,Math.PI*.9))*big*p*3;
+ const roar=e.how==='swat'?cl(e.t/.3)*(1-cl((a-1.4)/.4))*(.55+.45*cl(a/.15+1)):a<.1?0:cl((a-.1)/.2)*(1-cl((a-1.6)/.4));
+ const fall=e.kill?ease((a-1.1)/1.1):0,rot=0,shove=e.how==='floor'?ease(a/.35)*16*p:0;
+ return {a,J:J+shove,roar,fall,rot,he:(e.how==='nape'?-.15:.3)*roar-.5*fall+(a>0&&a<.4?.08*Math.sin(a*30):0)+(e.how==='swat'?.15*Math.sin(e.t*3):0),mouth:.15+.75*roar*(1-fall*.7)};}
+function fangStep(e,dt){e.t+=dt;const a=e.t-e.imp,P=e.P||{x:66,y:50},p=e.pxcm,how=e.how;
+ if(once(e,'hit',e.imp)){e.shake=how==='swat'?3:how==='floor'?4:3;e.flash=.2;
+  if(!e.old)e.A.wounds.push({...e.w0});
+  if(how==='swat'){e.tear=1;blood(e,P.x,P.y,22,110,-.6,1.3);blood(e,P.x,P.y,10,80,-.4,1,null,1);}// der Hund reißt Fell und Haut mit
+  else if(how!=='floor'){blood(e,P.x,P.y,12+e.dmg*3,80,e.dirIn+Math.PI*.9,1.2);blood(e,P.x,P.y,8,60,-1.2,1.4,null,1);}
+  else{blood(e,P.x,P.y,10,70,-1.4,1.6,null,1);e.A.rate=5;B.go(e.A,null);B.pose(e.A,'lie');}// umgeworfen: der Bär geht in die Liegehaltung des Zeichners (wie in der Arena, B4a)
+  if(how!=='floor')addDrips(e,P);}
+ // Schütteln: Biss reißt weiter, Blut und Fellbüschel fliegen
+ const sh=e.how==='swat'?(e.t<e.imp-.15?Math.max(0,Math.sin(e.t*13)):0):a>0&&a<1.3&&how!=='floor'?Math.max(0,Math.sin(a*14)):0;
+ if(sh>.95&&Math.random()<.5){blood(e,P.x,P.y,3,50,-1.4,1.4,null,Math.random()<.5?1:0);if(how!=='swat')e.shake=Math.max(e.shake,1.5);}
+ if(how==='swat'&&e.t>.2&&e.t<e.imp&&Math.random()<dt*6)blood(e,P.x,P.y+2,1,15,1.5,.5);
+ if(e.kill&&once(e,'down',e.imp+1.5))e.shake=4;
+ if(how==='floor'){if(once(e,'up',e.imp+1.9)){e.A.rate=2.2;B.pose(e.A,'stand');}try{B.step(e.A,dt,e.t);}catch{}}
+ if(a>0&&how!=='floor'){e.acc=(e.acc||0)+dt;const pump=.5+.5*Math.sin(e.t*8);if(e.acc>.1){e.acc=0;if(pump>.6||Math.random()<.25)blood(e,P.x+rnd(-1,1)*p*3,P.y+rnd(-1,1)*p*3,1,20+30*pump,1.4,1);}}
+ for(const d of e.drips){if(a>d.at)d.l=Math.min(d.max,d.l+dt*d.sp);}
+ for(let i=e.parts.length-1;i>=0;i--){const q=e.parts[i];q.vy+=(q.fur?60:170)*dt;q.vx*=q.fur?.96:1;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
+  if(q.life<=0||q.y>FH+4||q.x<-4||q.x>FW+4||(!q.fur&&e.floor&&q.y>=e.floor&&q.vy>0)){if(!q.fur&&q.y<FH&&q.x>0&&q.x<FW&&e.stains.length<200)e.stains.push({x:q.x|0,y:Math.max(q.y|0,e.floor||0),w:q.s+1});e.parts.splice(i,1);}}
+ e.shake=Math.max(0,e.shake-dt*12);e.flash=Math.max(0,e.flash-dt*4);return e.t<e.len;}
+// Biss: obere und untere Zahnreihe (Abstand nach Tier), beim Schütteln reißen die Löcher zu einer Furche zusammen; Krallen des Löwen dazu
+function biteArt(o,e,P,S){const a=S.a;if(a<0&&!e.old||e.how==='floor')return;const p=e.pxcm,col=e.col,dark=hex(col.dark)||'#2a1a10',meat='#a3261b',deep='#5d140f',core='#2c0907',fat='#ecd9a8';
+ const dot=(x,y,c,w=1,h=1)=>R(o,x,y,w,h,c);const gap=(e.who==='dog'?5:e.who==='lion'?8:10)*p,n=e.who==='dog'?3:4,sp=(e.who==='dog'?2.2:3)*p,rr=Math.max(1,(e.who==='dog'?.9:1.3)*p),ang=e.how==='nape'?.25:-.35,
+  tx=Math.cos(ang),ty=Math.sin(ang),rip=e.old?1:cl(a/1.1)*(e.how==='floor'?0:1);
+ for(const row of [-1,1])for(let i=0;i<n;i++){const q=i-(n-1)/2,hx=P.x+tx*q*sp-ty*row*gap/2,hy=P.y+ty*q*sp+tx*row*gap/2,R2=rr*(1+.6*rip);
+  for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const d=Math.hypot(x,y*1.15)/R2;if(d>1.35)continue;dot(hx+x,hy+y,d>1.05?dark:d>.7?meat:d>.4?deep:core);}}
+ if(rip>.3||e.tear){const L=(n-1)*sp+2*p,wid=gap*.55*(e.tear?1.3:rip);for(let j=-L/2;j<=L/2;j++){const sd=e.seed+j*2.3,wg=(hsh(sd)-.5)*1.6;for(let s2=-Math.ceil(wid/2);s2<=Math.ceil(wid/2);s2++){const f=Math.abs(s2)/(wid/2+.01);if(hsh(sd+s2*3.1)<.25&&f>.6)continue;
+   dot(P.x+tx*j-ty*(s2+wg),P.y+ty*j+tx*(s2+wg),f>.85?(hsh(sd+s2)<.5?fat:'#c9483a'):f>.5?meat:f>.25?deep:core);}}}
+ if(e.who==='lion'&&e.how!=='floor'&&a>0){// Krallenrisse an der Schulter (vier, schräg nach unten)
+  for(let c=0;c<4;c++){const x0=P.x+(-9+c*3)*p,y0=P.y-(8-c)*p,len=cl(a/.3)*12*p;for(let j=0;j<len;j++)dot(x0-j*.35,y0+j,j<len-2?meat:deep,1,1);}}
+ for(const d of e.drips){if(d.l<1)continue;const x=P.x+d.dx,y0=P.y+d.dy;for(let j=0;j<d.l;j++){const wob=Math.round(Math.sin((j+d.dx)*.35)*.6);dot(x+wob,y0+j,j>d.l-3?'#7d150e':j<3?meat:'#8d1c13',d.w);}if(d.l>4)dot(x,y0+d.l,'#6b1611',d.w+1,2);}}
+// Opfer zeichnen (mit Kippen beim Umwerfen um den Fuß auf der Seite des Löwen)
+function paintVictim(e,S,L){const q=gBear.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;
+ const jx=-S.J,sink=S.fall*10*e.pxcm,headArt=e.NL?(c,pc,f)=>e.N.drawHead(c,e.NL,pc,f,0):null,px=Math.round(L.bx+jx),py=Math.round(L.by+sink);
+ q.save();try{if(S.rot){const pv=px-e.face*30*e.pxcm;q.translate(pv,py);q.rotate(-S.rot*e.face);q.translate(-pv,-py);}B.draw(q,e.A,px,py,L.k,e.face,{time:e.t,noShadow:true,px:1/L.k,headArt});}finally{q.restore();}
+ q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),px-FW,py-FH*2);if(S.fall>0){q.fillStyle=`rgba(0,0,0,${S.fall*.35})`;q.fillRect(0,0,FW,FH);}q.globalCompositeOperation='source-over';}
+function rotP(e,S,L,P){if(!S.rot)return P;const px=Math.round(L.bx-S.J),py=Math.round(L.by),pv=px-e.face*30*e.pxcm,an=-S.rot*e.face,c=Math.cos(an),s=Math.sin(an),dx=P.x-pv,dy=P.y-py;return {x:Math.round(pv+dx*c-dy*s),y:Math.round(py+dx*s+dy*c)};}
+// Angreifer (eigene Ebene, vor dem Bären)
+let gAtt=null;
+function paintAttacker(o,e,P0,S){let P=P0;const a=S.a,t=e.t,p=e.pxcm,k=p*CMU;gAtt=cvs(gAtt,FW,FH);const q=gAtt.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;
+ if(e.who==='dog'){const D=e.dogA,sa=D.P.sz,fly=a>0?a:0,on=a<=0;
+  // hängt und schüttelt, bis die Pranke kommt; dann fliegt er rückwärts aus dem Bild und überschlägt sich
+  D.mode=on?'grip':'leap';D.clock=t;D.duration=.5;D.shaking=on?Math.max(0,.32-(t%.5)*.6):0;D.mouthBlood=Math.min(1,.4+t*.2);
+  const ground=e.floor-1,ax0=P.x+Math.round(30*k*sa),ay0=Math.min(ground,P.y+Math.round(26*k*sa)),ax=ax0+fly*fly*120+fly*60,ay=ay0-fly*70+fly*fly*90,rot=fly*7;
+  const tgt=on?{x:(P.x-ax0)*-1/(k*sa),y:(P.y-ay0)/(k*sa)}:null;D.gripTarget=tgt;
+  q.save();if(rot){q.translate(ax,ay-12*k*sa);q.rotate(rot);q.translate(-ax,-(ay-12*k*sa));}try{DOGS().draw(q,D,Math.round(ax),Math.round(ay),k,-1,{time:t,target:tgt,key:'b6bDog',noShadow:true});}catch{}q.restore();
+  // Pranke des Bären: kommt von oben links, fegt durch den Hund
+  const sw=(t-(e.imp-.3))/.45;if(sw>0&&sw<1.2&&e.pawE){const Sp=T._paw(e.pawE,p,false),an=-2.3+sw*2.4,cx=P.x-10*p+Math.cos(an)*60*p+sw*30*p,cy=P.y-8*p+Math.sin(an)*36*p+sw*20*p;
+   q.save();q.translate(Math.round(cx),Math.round(cy));q.rotate(an+Math.PI*.55);q.drawImage(Sp.cv,-Math.round(Sp.tip.x),-Math.round(Sp.tip.y));q.restore();
+   if(sw>.4&&sw<.75){q.globalAlpha=.35;q.strokeStyle='#fff';q.beginPath();q.arc(P.x-10*p+sw*30*p,P.y-8*p,60*p,an-.6,an);q.stroke();q.globalAlpha=1;}}}
+ else if(e.who==='lion'){const L=e.lionA,fl=e.how==='floor',lunge=a<0?1-ease(t/e.imp):0,off=a>(fl?.2:1.9)?ease((a-(fl?.2:1.9))/(fl?.7:.6)):0;
+  // Sprung von rechts, Krallen und Zähne in Nacken und Schulter, Schütteln; dann schüttelt ihn der Bär ab (beim Umwerfen steht er über ihm)
+  L.mode=a<0?'leap':off>0?'recover':fl?'threaten':'maul';L.phase=t*6;L.clock=t;L.hit=off>0&&off<.3?.2:0;L.moveSpeed=off>0?60:0;M.rexClock=t;
+  // Maßstab: der Löwe aus 1.0 ist 69 Einheiten hoch (Kopf oben, rund 120 cm), Maul im Packen bei (70, −25)
+  if(fl&&a>=0)P=e.Pimp??=({...P});// beim Umwerfen bleibt der Löwe, wo er aufprallt; der Bär kippt von ihm weg
+  const s=p*LCM*(L.cute||1),mx=70,my=L.mode==='maul'?25:46,gy0=P.y+my*s,gy=Math.min(e.floor-1,gy0),gx=P.x+mx*s+lunge*80+off*(fl?48*s:60);
+  L.z=Math.max(0,(gy-gy0)/s)+lunge*24;const sh=a>0&&a<1.3&&!fl?Math.sin(a*14)*1.2:0;q.save();q.translate(Math.round(gx+sh),Math.round(gy));q.scale(s,s);L.x=0;L.y=0;try{M.drawRex(q,L);}catch{}q.restore();}
+ else{const att=e.attB,he=e.how==='nape'?-.75:.1,bt=a<0?ease(t/e.imp):1,rel=a>1.5?ease((a-1.5)/.5):0,sh=a>0&&a<1.4?Math.sin(a*14)*2*p*(e.how==='nape'?1.5:1):0;
+  // Kopf holt aus (weg vom Ziel), schlägt die Zähne ein, schüttelt, lässt los
+  const back=(1-bt)*18*p+rel*16*p,Pm={x:P.x+back+sh,y:P.y-(e.how==='nape'?back*.8:back*.2)+Math.abs(sh)*.5};
+  att.draw(q,Pm,{k,he:he+(1-bt)*.25-rel*.1,mouth:a<0?.25+.6*bt:rel>0?.4+.4*rel:.3,blood:Math.min(1,.2+a*.4),t});
+  q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),Math.round(Pm.x)-FW,Math.round(Pm.y)-FH*2);q.globalCompositeOperation='source-over';}
+ o.drawImage(gAtt,0,0);}
+function paintFang(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,S=fstate(e);gOver=cvs(gOver,FW,FH);gBear=cvs(gBear,FW,FH);
+ const o=gOver.getContext('2d',SOFT);o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;
+ const L=place(e,S);if(e.how==='floor'){e.by0??=L.by;L.by=e.by0;}/* der Boden bleibt, wenn er sich hinlegt */const floor=Math.round(L.by+S.fall*10*e.pxcm);e.floor=Math.min(FH,floor+2);
+ o.fillStyle='#0b0806';o.fillRect(0,0,FW,FH);if(floor<FH){for(let y=Math.max(0,floor-1);y<FH;y++){const q=(y-floor)/Math.max(1,FH-floor);o.fillStyle=mixC('#3d2c1c','#6e5638',cl(q*1.4));o.fillRect(0,y,FW,1);}for(let i=0;i<70;i++){const x=hsh(i*3.1)*FW|0,y=floor+(hsh(i*7.7)*(FH-floor))|0;R(o,x,y,1,1,i&1?'#7d6646':'#2f2216');}}
+ for(const st of e.stains)if(st.y>=floor-1)R(o,st.x,st.y,st.w,1,'#5d1a12');
+ paintVictim(e,S,L);o.drawImage(gBear,0,0);
+ const P=rotP(e,S,L,{x:Math.round(L.bx-S.J+e.face*L.wx*L.sz*L.k),y:Math.round(L.by+S.fall*10*e.pxcm+L.wy*L.sz*L.k)});e.P=P;
+ gWnd=cvs(gWnd,FW,FH);const wn=gWnd.getContext('2d',SOFT);wn.setTransform(1,0,0,1,0,0);wn.globalCompositeOperation='source-over';wn.clearRect(0,0,FW,FH);biteArt(wn,e,P,S);
+ wn.globalCompositeOperation='destination-in';wn.drawImage(gBear,0,0);wn.globalCompositeOperation='source-over';o.drawImage(gWnd,0,0);
+ paintAttacker(o,e,P,S);
+ for(const q of e.parts)R(o,q.x,q.y,q.s,q.s,q.fur?(q.s>1?hex(e.col.base)||'#6b4a2e':hex(e.col.light)||'#8a6a48'):q.c||(q.s>1?'#7d150e':'#b8352a'));
+ if(S.a>0&&e.how!=='floor')o.drawImage(vign(FW,FH,e.kill?.3:.16),0,0);
+ const zoom=1+.05*ease(e.t/3),s=Math.max(W/FW,H/FH)*zoom,x0=Math.round(W/2-FW*s/2),y0=Math.round(H/2-FH*s/2),shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.2);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
+ finish(ctx,W,H,e,S.a);}
+
+// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt' und kind:'fang')
+const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang]};
+const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const F=OWN[e?.kind];return F?F[0](e,dt):baseStepEntry.apply(this,arguments);};
+const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,F=OWN[e?.kind];if(!F)return baseStep.apply(this,arguments);
+ if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
+const basePaint=T.paint;T.paint=function(cv,e=T.cur){const F=OWN[e?.kind];if(!F)return basePaint.apply(this,arguments);if(!cv)return false;const t0=performance.now();F[1](cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
 })();

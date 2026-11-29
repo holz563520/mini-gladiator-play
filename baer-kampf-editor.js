@@ -36,7 +36,8 @@ function loewe(s,i){return {kind:'lion',key:s+i,L:{id:'loewe'+s+i+Date.now().toS
 function seite(s,team){const n=+val('zahl'+s),art=val('art'+s),L=[];for(let i=0;i<n;i++)L.push(art==='bear'?baer(s,i):art==='dog'?hund(s,i):art==='lion'?loewe(s,i):mensch(team,s,i));return L;}
 let tab='kampf';
 // Reiter Attacken und Wunden (B3b2): erster Bär der Seite A gegen eine Übungsfigur mit der Ausrüstung der Seite B
-const spec=()=>tab==='kampf'?{blue:seite('A',0),red:seite('B',1),title:'Bear pit'}:{blue:[baer('A',0)],red:[mensch(1,'B',0)],title:'Bear pit'};
+let fangSpec=null;// B6b: Kampf Bär gegen Hund, Löwe oder Bär auch im Reiter Nahaufnahmen
+const spec=()=>fangSpec||(tab==='kampf'?{blue:seite('A',0),red:seite('B',1),title:'Bear pit'}:{blue:[baer('A',0)],red:[mensch(1,'B',0)],title:'Bear pit'});
 let run=null;
 function build(){TS?.skip();K.force=null;K.forceLimb=null;S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.fx?.forEach?.(p=>p.active=false);/* kein Blut aus dem vorigen Kampf */M.stains.length=0;if(M.limbs)M.limbs.length=0;
  const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');
@@ -68,7 +69,14 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  for(const [id,de] of Object.entries(WAFFE_DE))$('nahWaffe').insertAdjacentHTML('beforeend',`<option value="${id}">${de}</option>`);
  for(const [id,de] of Object.entries(BTEIL_DE))$('nahTeil').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='brust'?' selected':''}>${de}</option>`);
  const STELLE_DE={face:'Gesicht',chest:'Brust',belly:'Bauch',back:'Rücken',arm:'Arm'};
- K.shot=(kind,b,V,limb,o={})=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
+ // B6b: Tier gegen Bär (b = der Bär, V = Hund, Löwe oder anderer Bär). Weggeschlagener Hund, Umwerfen und Nackenbiss: das erste Mal je Paar immer;
+ // Löwe ab NAH_MIN_LOEWE, Biss beim Ringen ab NAH_MIN_RING Gewebepunkten (gemessen: Löwe gegen Braunbär 1,8–3,8, Bisse beim Ringen 0,7–1,1; vorläufig), je Paar und Art einmal (Ringen je Stelle), tödlich immer.
+ const NAH_MIN_LOEWE=2.2,NAH_MIN_RING=1;let fangForce=false;$('nahMinLoewe').textContent=NAH_MIN_LOEWE;$('nahMinRing').textContent=NAH_MIN_RING;
+ const FANG_DE={swat:'Hund weggeschlagen',maul:'Löwe am Bären',floor:'Löwe wirft um',clinch:'Ringen: Biss',nape:'Nackenbiss (Bär)'};
+ const fangShot=(b,V,limb,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!b?.bear||!V?.g)return false;const how=o.how,key=(b.id??b.g.name)+'|fang|'+(V.id??V.g.name)+'|'+how+(how==='clinch'?'|'+limb:'');if(seenB!==run.b){seenB=run.b;seen.clear();}
+  const heavy=how==='maul'?(o.dmg||0)>=NAH_MIN_LOEWE:how==='clinch'?(o.dmg||0)>=NAH_MIN_RING:true;if(!fangForce&&!o.kill&&(TS.active||!heavy||seen.has(key)))return false;if(TS.active&&!o.kill)return false;fangForce=false;seen.add(key);
+  TS.play({kind:'fang',victim:b,attacker:V,part:limb,...o});nahInfo='Tier gegen Bär: '+FANG_DE[how]+', '+(BTEIL_DE[limb]||limb)+(o.dmg?', '+nf(o.dmg,1)+' Gewebepunkte':'')+(o.kill?', tödlich':'');return true;};
+ K.shot=(kind,b,V,limb,o={})=>{if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
   // B6a: Mensch verletzt Bär (b = der Bär, V = der Gladiator): nur schwere Treffer (ab NAH_MIN_WUNDE Gewebepunkten), je Waffenart und Stelle einmal je Bär, tödlich immer
   if(kind==='hurt'){const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
@@ -87,6 +95,16 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>TS.skip();
  $('nahSchleudern').checked=!!K.OPT.schleudern;$('nahSchleudern').addEventListener('change',()=>{K.OPT.schleudern=$('nahSchleudern').checked?1:0;});$('nahGenick').checked=!!K.OPT.genick;$('nahGenick').addEventListener('change',()=>{K.OPT.genick=$('nahGenick').checked?1:0;});// B5c3
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
+ for(const [id,de] of Object.entries(BTEIL_DE))$('fangTeil').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='hl'?' selected':''}>${de}</option>`);
+ // B6b: Knöpfe „Tier gegen Bär“. Im Kampf (Seite B passt): der Kampf läuft weiter, die nächste passende Nahaufnahme kommt sicher; sonst nur die Nahaufnahme mit einem Tier zum Zeigen
+ document.addEventListener('click',ev=>{const how=ev.target.closest('[data-fang]')?.dataset.fang;if(!how)return;const want=how==='swat'?'dog':how==='maul'||how==='floor'?'lion':'bear';
+  if($('nahKampf').checked){fangSpec={blue:[baer('A',0)],red:want==='dog'?[hund('B',0),hund('B',1)]:want==='lion'?[loewe('B',0)]:[baer('B',0)],title:'Bear pit'};}try{build();}finally{fangSpec=null;}const b=S.battle,a=b.actors.find(x=>x.bear&&x.team===0);if(!a)return;
+  const fits=x=>x.team!==a.team&&!x.g.dead&&(want==='dog'?x.dog:want==='bear'?x.bear:x.lion&&!x.bear),V=b.actors.find(fits),teil=val('fangTeil');
+  if($('nahKampf').checked&&V){K.OPT.nah=1;$('nah').checked=true;fangForce=true;b.paused=false;a.cool=0;if(want==='bear')K.force=how==='nape'?'bnape':'clinch';
+   nahInfo='Im Kampf: '+FANG_DE[how]+' kommt, sobald es in der Arena geschieht'+(how==='floor'?' (nur leichte Bären, Regler „Löwe wirft um bis zum“)':'')+' …';return;}
+  const att=V||(want==='dog'?(()=>{const D=DOG.create(val('rasseB')||undefined);return {dog:D,P:DOG.params(D),g:{name:D.name||'Dog'}};})():want==='lion'?{lion:true,g:{name:'Rex'}}:{bear:a.bear,fig:a.fig,g:{name:'The rival'}});
+  const tod=$('nahTod').checked&&how!=='floor';TS.play({kind:'fang',victim:a,attacker:att,how,part:how==='swat'||how==='clinch'||how==='maul'?teil:undefined,dmg:tod?4:2.6,kill:tod,preview:true});
+  nahInfo='Tier gegen Bär: '+FANG_DE[how]+(V?'':' (nur Nahaufnahme, Tier zum Zeigen)')+(tod?', tödlich':'');});
  document.addEventListener('click',ev=>{const k=ev.target.closest('[data-nah]')?.dataset.nah;if(!k)return;build();const b=S.battle,a=b.actors.find(x=>x.bear&&x.team===0),pu=b.actors.find(x=>!x.bear&&!x.dog);if(!a||!pu)return;const limb=val('nahGlied');
   const wie=val('nahWie'),st=val('nahStelle');
   if(k==='hurt'){// B6a: der Gladiator trifft den Bären. Im Kampf: echter Treffer über den Trefferweg des Spiels (M.rexReceive) an der gewählten Stelle, mit der Waffe der Seite B

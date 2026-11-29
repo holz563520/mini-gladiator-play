@@ -37,6 +37,7 @@
 //   Bärenkampf (Beasts.step), der Bär trifft ihn über dessen eigenen Empfang (hitLion); sein Sprung (M.knockdown) wirft leichte Bären kurz um
 //   (unter K.OPT.umwerfen × Löwengewicht, Zustand floored), schwere einen Schritt zurück; gepackt und weggezerrt wird ein Bär nie. Löwenzeilen englisch.
 //   Schalter K.OPT.tiere, Adresse ?baerTiere=0.
+// · B6b: Nahaufnahmen „Tier gegen Bär“ über fangShot (Hund weggeschlagen, Löwe am Bären, Ringen, Nackenbiss), Adresse ?baerTierNah=0.
 // · B4b: Bär gegen Bär. Ringen aufgerichtet ('clinch', beide Bären; der Angreifer führt): Brust an Brust, die Vorderpranken auf Schultern und Nacken,
 //   Bisse in Hals, Kopf und Brust, Schieben nach Gewicht, Kraft, Kraftreserve und Gesundheit. Wer verliert, geht zu Boden (Zustand floored aus B4a),
 //   der Sieger beißt ihm von oben ins Genick und schüttelt ('bnape'). Manchmal lassen beide voneinander ab. Schalter K.OPT.baerBaer, Adresse ?baerBaer=0.
@@ -141,7 +142,7 @@ function die(b,a,cause){if(b.g.dead)return;releaseVictim(b);b.g.dead=true;b.down
 const HPART={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};
 function receive(a,d,projectile,snapshot){if(d.g.dead)return;const ef=snapshot||M.effective(a),w=ef.w||{};
  if(a.dog||a.lion||a.rex){// Tier beißt den Bären: der Schaden steht schon im Paket
-  const part=(a.dog&&K.OPT.tiere?dogPart(d,ef.partId,a):HPART[ef.partId])||(Math.random()<.4?'hl':Math.random()<.5?'bauch':'hals'),wd=hurt(d,part,(ef.damage||w.damage||10)*rnd(.85,1.15),'bite',a);d.taken+=0;afterHit(d,a,wd);return;}
+  const part=(a.dog&&K.OPT.tiere?dogPart(d,ef.partId,a):HPART[ef.partId])||(Math.random()<.4?'hl':Math.random()<.5?'bauch':'hals'),n0=d.wounds.length,dead0=d.g.dead,wd=hurt(d,part,(ef.damage||w.damage||10)*rnd(.85,1.15),'bite',a);d.taken+=0;if(a.lion||a.rex)fangShot(d,a,part,wd,{how:'maul',kill:!dead0&&d.g.dead,wound:d.wounds.length>n0?d.wounds[d.wounds.length-1]:null});afterHit(d,a,wd);return;}
  if(!projectile&&dist(a,d)>ef.range+d.r+18)return;
  if(projectile&&w.id==='net'){M.floater?.(d.x,d.y-60,'TEARS THE NET','#e9d1a2');log(d.g.name+' tears through the net.');return;}
  if(K.OPT.reakt&&!projectile&&dodge(d,a))return;// Ausweichen (B3c3): der Schlag geht vorbei
@@ -173,6 +174,11 @@ function afterHit(d,a,wd){if(d.g.dead)return;
 function hurtShot(d,a,part,wd,w,proj,wound,kill,front){if(!K.OPT.nah||!K.shot||!(wd>0)||!human(a)||window.TIER_SHOTS?.hurtOff)return false;const T=window.TIER_SHOTS,cls=T?.hurtClass?.(w.id||'fist',proj);if(!cls)return false;
  return K.shot('hurt',d,a,part,{dmg:wd,kill,cls,wItem:w.item||null,wound,front,proj});}
 K.hurtShot=hurtShot;
+// B6b: Nahaufnahme „Tier gegen Bär“ (dist/baer-shots.js, kind 'fang'): Hund wird weggeschlagen, Löwe am Bären, Bär beißt Bär (Ringen, Nackenbiss).
+// Startet im Bild des Ereignisses in der Arena; Auswahl (welche, wie oft) im Kampf-Editor (K.shot). Adresse ?baerTierNah=0 schaltet nur diese ab.
+function fangShot(d,a,part,wd,o){if(!K.OPT.nah||!K.shot||!a||window.TIER_SHOTS?.fangOff)return false;return K.shot('fang',d,a,part,{dmg:wd||0,...o});}
+const lastBite=(d,part)=>{for(let i=d.wounds.length-1;i>=0;i--){const w=d.wounds[i];if(w.part===part&&w.kind==='bite')return w;}return null;};
+K.fangShot=fangShot;
 const baseReceive=M.rexReceive;M.rexReceive=function(a,d){if(d?.bear)return receive.apply(this,arguments);return baseReceive?.apply(this,arguments);};
 // ---------------------------------------------------------------- B4a: Hund und Löwe am Bären (Schalter K.OPT.tiere, Adresse ?baerTiere=0)
 // Hund: hund.js (unverändert) rechnet den Bisspunkt über M.contactAnchor wie am Menschen; am Bären kommt er jetzt aus dem Bärenskelett (BAER.anchor),
@@ -193,7 +199,7 @@ const baseKnock=M.knockdown;M.knockdown=function(t){if(t?.bear){knocked(t);retur
 function knocked(b){if(b.g.dead||!K.OPT.tiere||b.mode==='floored')return;const A=S.battle?.actors.find(a=>a.id===b.lastAttacker);if(!A?.lion)return;const t=S.battle.time;
  const lim=K.OPT.umwerfen*(A.g.weight||200),pf=lim>0?cl((lim-b.bear.weight)/lim*1.7,0,.85):0;
  if(pf>0&&t-(b.flooredAt||-99)>6&&Math.random()<pf){b.flooredAt=t;releaseVictim(b);unhold(b,null);const dx=b.x-A.x,dy=b.y-A.y,l=Math.hypot(dx,dy)||1;
-  state(b,'floored',1.8);b.from=A.id;b.shove={vx:dx/l*130,vy:dy/l*40,left:.35};b.floors=(b.floors||0)+1;b.fig.rate=5;B.go(b.fig,null);B.pose(b.fig,'lie');sand(b,b.x,b.y+1,10,dx/l*40,1.1);
+  state(b,'floored',1.8);b.from=A.id;b.shove={vx:dx/l*130,vy:dy/l*40,left:.35};b.floors=(b.floors||0)+1;fangShot(b,A,'brust',0,{how:'floor'});b.fig.rate=5;B.go(b.fig,null);B.pose(b.fig,'lie');sand(b,b.x,b.y+1,10,dx/l*40,1.1);
   log(A.g.name+' hits '+b.g.name+' at full stretch and the bear goes over. Not for long.');return;}
  if(HOLD.includes(b.mode)||b.leap||t-(b.recoilAt||-9)<1)return;b.recoilAt=t;b.recoils++;b.from=A.id;state(b,'recoil',.6);b.retort=A.id;b.retortUntil=t+1.8;
  log(A.g.name+' slams into '+b.g.name+'. The bear rocks back a step and does not fall. Gravity has views on weight classes.');}
@@ -242,7 +248,7 @@ function stepClinch(b,dt,t){const bt=S.battle,fig=b.fig,P=b.P,o=bt.actors.find(a
  else{const v=L.pv||0;upStep(b,v>=0?Fl:-Fl,Math.abs(v));const gx=L.x+Fl*gapOf(L,b,'up');b.x+=(gx-b.x)*Math.min(1,dt*5);b.y+=(L.y-1-b.y)*Math.min(1,dt*4);}
  // Bisse im Takt (der andere versetzt): Hals, Kopf, Brust; der Getroffene dreht den Kopf oft weg, das Nackenfell fängt viel ab
  const n=Math.floor(b.clock/.75);if(n>b.ticks){b.ticks=n;const part=b.bpart;b.bLast=part;b.bpart=bitePick(b,o);
-  if(Math.random()<.72){const wd=hurt(o,part,P.bite*.36*rnd(.8,1.2)*K.OPT.schaden,'bite',b);b.hits++;fig.mouthBlood=Math.min(1,(fig.mouthBlood||0)+.1);if(wd>3&&Math.random()<.4)log(b.g.name+' gets its teeth into '+o.g.name+"'s "+PART_EN[part]+'.');if(o.g.dead){b.kills++;leaveClinch(b,true);return;}}}
+  if(Math.random()<.72){const n0=o.wounds.length,wd=hurt(o,part,P.bite*.36*rnd(.8,1.2)*K.OPT.schaden,'bite',b);fangShot(o,b,part,wd,{how:'clinch',kill:o.g.dead,wound:o.wounds.length>n0?o.wounds[o.wounds.length-1]:null});b.hits++;fig.mouthBlood=Math.min(1,(fig.mouthBlood||0)+.1);if(wd>3&&Math.random()<.4)log(b.g.name+' gets its teeth into '+o.g.name+"'s "+PART_EN[part]+'.');if(o.g.dead){b.kills++;leaveClinch(b,true);return;}}}
  if(!b.lead)return;
  const worn=b.energy<12||o.energy<12;if(b.clock<b.duration&&(Math.abs(b.ground)<1.2||b.clock<1.8)&&!worn)return;// auch der Stärkere braucht ein paar Bisse, bis der andere fällt
  // Entscheidung: auseinander oder einer geht zu Boden; wer weiter geschoben hat und mehr Kraft hat, gewinnt eher
@@ -261,7 +267,7 @@ function stepBNape(b,dt,t){const bt=S.battle,fig=b.fig,P=b.P,V=bt.actors.find(a=
   if(fig.mode!=='stand'||B.moving(fig)){if(fig.mode!=='stand'&&!fig.want){B.go(fig,null);B.pose(fig,'stand');}}/* erst auf alle viere (halt() würde den Wunsch löschen) */
   else if(d>8&&b.clock<4){if((sp.x-b.x)*B.facing(fig)<-6&&(sp.hx-b.x)*B.facing(fig)>0)backTo(b,sp.x,sp.y,1.2);else head(b,sp.x,sp.y,'walk');}else{halt(b);if(faceTo(b,{x:sp.hx})&&!(fig.v>3)&&!B.moving(fig)){b.phase=1;b.clock=0;b.ticks=0;b.duration=2.4;b.napes=(b.napes||0)+1;log(b.g.name+' is on '+V.g.name+' at once and bites down on the back of its neck.');}}
   if(b.clock>6)done(.5);return;}
- halt(b);if(b.ticks<3&&b.clock>=b.duration*(.22+.2*b.ticks)){b.ticks++;if(!V.g.dead){hurt(V,'hals',P.bite*.45*rnd(.85,1.15)*K.OPT.schaden,'bite',b);b.hits++;fig.mouthBlood=Math.min(1,(fig.mouthBlood||0)+.2);V.morale-=8;
+ halt(b);if(b.ticks<3&&b.clock>=b.duration*(.22+.2*b.ticks)){b.ticks++;if(!V.g.dead){const n0=V.wounds.length,wd=hurt(V,'hals',P.bite*.45*rnd(.85,1.15)*K.OPT.schaden,'bite',b);if(b.ticks===1||V.g.dead)fangShot(V,b,'hals',wd,{how:'nape',kill:V.g.dead,wound:V.wounds.length>n0?V.wounds[V.wounds.length-1]:null});b.hits++;fig.mouthBlood=Math.min(1,(fig.mouthBlood||0)+.2);V.morale-=8;
    if(V.g.dead){b.kills++;log(b.g.name+' shakes '+V.g.name+' by the scruff until the neck gives. Then it shakes a little longer, to be sure.');}}}
  if(b.clock>=b.duration){if(!V.g.dead)log(b.g.name+' lets go of '+V.g.name+"'s neck and steps off.");done(rnd(.6,1));}}
 // Ziel am anderen Bären in Einheiten des eigenen Skeletts (wie aimPoint, aber aus dem Skelett des Gegners)
@@ -677,7 +683,7 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    // Abreißen am Stehenden (Startwerte: erst ab ☠4): entschieden vor dem Biss, am schon schwer verletzten Glied
    const up0=ok&&human(tg)&&!fallen(tg),at=ok&&human(tg)?(b.at&&!tg.g.body[b.at]?.missing?b.at:humanPart(b,tg,m)):null,rip=m==='bite'&&at&&!fallen(tg)&&P.skulls>=4&&Math.random()<tearChance(b,tg,at)?limbFor(b,tg,at):null;
    b.landed=ok&&strike(b,tg,m,m==='swipe'?P.swipe*rnd(.85,1.15):P.bite*rnd(.85,1.15),at);if(ok)b.chk={kind:m};
-   if(b.landed&&b.swat&&tg.dog){tg.kbx=(tg.kbx||0)+(tg.x>=b.x?1:-1)*70;log(b.g.name+' swats '+tg.g.name+' off.');}
+   if(b.landed&&b.swat&&tg.dog){const gp=dogPart(b,tg.gripPart,tg)||'hl';fangShot(b,tg,gp,0,{how:'swat',wound:lastBite(b,gp)});tg.kbx=(tg.kbx||0)+(tg.x>=b.x?1:-1)*70;log(b.g.name+' swats '+tg.g.name+' off.');}
    if(b.landed&&m==='swipe'&&human(tg)&&Math.random()<cl(P.mass/(tg.g.weight||80)/9,.1,.75)){fell(b,tg,'Swatted down by '+b.g.name,2.2,60);log(b.g.name+' swats '+tg.g.name+' off his feet.');}
    const fn=b.flayNext;if(b.landed)b.flayNext=false;/* Editor: versucht es, bis ein Hieb ins Gesicht trifft */if(b.landed&&m==='swipe'&&at==='head'&&up0&&!tg.g.dead&&(fn&&!tg.flayed&&helmOf(tg)?.art!=='closed'||P.bauart==='B'&&Math.random()<flayChance(b,tg))){if(K.OPT.nah)K.shot?.('flay',b,tg,'claw');flayFace(b,tg,'claw');b.lastHurt=null;}// B5b: Sichelkrallen ziehen das Gesicht ab
    if(b.landed&&m==='swipe')clawShot(b,'claw');else if(b.landed&&m==='bite'&&!(rip&&!tg.g.dead))biteShot(b,'bite');/* B5c2 */else b.lastHurt=null;
