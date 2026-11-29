@@ -15,6 +15,7 @@
 'use strict';
 function RG(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b: wer reist warum
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten
+function VK(){return root.AT3VERKEHR||(typeof module!=='undefined'&&module.exports?require('./verkehr.js'):null)}   // N13d1: Raster für den Verkehr im Sichtbereich (nur wenn verkehr.js geladen und g.vk gebaut)
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
 var STAND=1, WX=614400;
 // Vorschläge (Regel 11, Thomas entscheidet): Tempo in Feldern je 10 Ticks; 1 Spieltag = 12.000 Ticks. Zu Fuß 20 = 24.000 Felder am Tag.
@@ -104,8 +105,8 @@ function rkey(von,nach,p){return(von*65536+nach)*4+p}
 function routeNeu(g,key,L,p){var r=g.rFrei.length?g.rFrei.pop():g.rKey.length,o=block(g,L.length),d=0,i;
  for(i=0;i<L.length;i++)g.pool[o+i]=L[i];
  for(i=1;i<L.length;i++){var e=kante(L[i-1],L[i],p);d+=e>=0?zeit(e,p):1}
- g.rKey[r]=key;g.rOff[r]=o;g.rN[r]=L.length;g.rRef[r]=0;g.rDauer[r]=d;g.rMap.set(key,r);g.zahl.routen++;return r}
-function routeLos(g,r){if(--g.rRef[r]>0)return;g.rMap.delete(g.rKey[r]);blockFrei(g,g.rOff[r],g.rN[r]);g.rKey[r]=-1;g.rN[r]=0;g.rFrei.push(r)}
+ g.rKey[r]=key;g.rOff[r]=o;g.rN[r]=L.length;g.rRef[r]=0;g.rDauer[r]=d;g.rMap.set(key,r);g.zahl.routen++;if(g.vk&&VK())VK().routeRein(g,r);return r}
+function routeLos(g,r){if(--g.rRef[r]>0)return;if(g.vk&&VK())VK().routeRaus(g,r);g.rMap.delete(g.rKey[r]);blockFrei(g,g.rOff[r],g.rN[r]);g.rKey[r]=-1;g.rN[r]=0;g.rFrei.push(r)}
 
 // ── Reisen anlegen, Route geben, Ereignisse ──
 // Neue Reise von Ort von nach Ort nach, Art p, frühestens ab Tick ab. Gibt den Platz zurück (-1: voll). Hat die Route schon jemand, sofort; sonst Routenauftrag.
@@ -114,8 +115,8 @@ function anlegen(z,von,nach,p,ab,wer,probe){var g=z.rei,i=platz(g);if(i<0)return
  var r=g.rMap.get(rkey(von,nach,p));if(r!==undefined){g.zahl.treffer++;geben(z,i,r,ab);return i}
  g.ro[i]=von;g.an[i]=nach;g.ab[i]=ab;setzeStand(g,i,ROUTE);g.anf.push(i);return i}
 function geben(z,i,r,ab){var g=z.rei;g.rRef[r]++;g.ro[i]=r;var t0=ab>z.tick?ab:z.tick;g.ab[i]=t0;
- g.an[i]=t0+g.rDauer[r];setzeStand(g,i,WARTET);qPush(g,t0,i)}
-function ende(z,i){var g=z.rei,s=stand_(g,i);if(s===WARTET||s===UNTERWEGS)routeLos(g,g.ro[i]);if(g.info[i]&16)g.probe--;g.info[i]=0;g.n--;g.frei.push(i)}
+ g.an[i]=t0+g.rDauer[r];setzeStand(g,i,WARTET);qPush(g,t0,i);if(g.vk&&VK())VK().rein(g,i)}
+function ende(z,i){var g=z.rei,s=stand_(g,i);if((s===WARTET||s===UNTERWEGS)&&g.vk&&VK())VK().raus(g,i);if(s===WARTET||s===UNTERWEGS)routeLos(g,g.ro[i]);if(g.info[i]&16)g.probe--;g.info[i]=0;g.n--;g.frei.push(i)}
 // Probe: Ziel durch Nachbarschritte (fester Zufall aus Kennung und Tick)
 function probeZiel(von,h,p){var n=NETZ,u=von,k=1+(h%P_HOPS),j;for(var s=0;s<k;s++){var d=n.ab[u+1]-n.ab[u];if(!d)break;h=mix(h+s);var c=n.ab[u]+(h%d),e=n.ka[c];if(kosten(e,p)<0)continue;u=n.zu[c]}
  if(u===von&&n.ab[u+1]>n.ab[u]){for(j=n.ab[u];j<n.ab[u+1];j++)if(kosten(n.ka[j],p)>=0){u=n.zu[j];break}}return u}
@@ -153,7 +154,7 @@ function lage(z,i,t){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=
  var dt=t>g.ab[i]?t-g.ab[i]:0,acc=0;
  for(var k=1;k<n;k++){var a=g.pool[o+k-1],b=g.pool[o+k],e=kante(a,b,p),d=e>=0?zeit(e,p):1;
   if(dt<acc+d||k===n-1){var f=Math.min(dt-acc,d),dx=P[b*2]-P[a*2];if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
-   var x=P[a*2]+Math.trunc(dx*f/d);x=x<0?x+WX:x>=WX?x-WX:x;return{x:x,y:P[a*2+1]+Math.trunc((P[b*2+1]-P[a*2+1])*f/d),von:a,nach:b,teil:Math.trunc(f*1000/d),auf:t>g.ab[i]&&t<g.an[i]}}
+   var x=P[a*2]+Math.trunc(dx*f/d);x=x<0?x+WX:x>=WX?x-WX:x;return{x:x,y:P[a*2+1]+Math.trunc((P[b*2+1]-P[a*2+1])*f/d),von:a,nach:b,teil:Math.trunc(f*1000/d),auf:t>g.ab[i]&&t<g.an[i],d:d,dx:dx,dy:P[b*2+1]-P[a*2+1]}}   // N13d1: d, dx, dy für die Bewegung auf der Karte
   acc+=d}
  return null}
 function zielOrt(g,i){var r=g.ro[i];return g.pool[g.rOff[r]+g.rN[r]-1]}

@@ -1,0 +1,79 @@
+// WAS DIE DATEI TUT: Verkehr im Sichtbereich (AT3 Schritt N13d1, 29.11.2026): welche Reisen (reisen.js N13a, Gründe N13b, Soldaten N13c) gerade im
+// Kartenausschnitt auf der Straße sind, als kleine Zahlenliste für die Weltkarte (Schalter „Traffic“), dazu die Auskunft beim Antippen.
+// Raster: die Welt in Zellen zu ZELLE × ZELLE Feldern. Jede Route trägt sich in die Zellen ein, durch die ihre Verbindungen laufen (beim Anlegen der Route einmal),
+// jede Reise hängt in einer Liste ihrer Route (beim Abfahrtsbereit-Werden ein, beim Ende aus). Eine Frage geht nur über die Zellen des Ausschnitts, die Routen
+// darin und deren Reisen; die Lage folgt wie immer aus der Zeit (reisen.lage). Kosten hängen nur vom Ausschnitt und dem Verkehr darin ab, nie von der Weltgröße
+// (Regel 14); zu große Ausschnitte (mehr als MAX_ZELLEN Zellen) werden nicht beantwortet, jede Frage hat eine feste Arbeitsgrenze (MAX_ARBEIT Prüfungen).
+// Das Raster wird erst mit der ersten Frage gebaut (einmal über alle Reisen) und danach nur nachgeführt; es steht nicht im Spielstand und nicht im Fingerabdruck
+// (nach dem Laden wird es mit der ersten Frage neu gebaut). Kerne: nur Weltkern (Regel 13), der Hauptkern malt nur. Notausschalter ?n13d=0 (Weltkern antwortet leer).
+// Liste: Int32Array [n, je Reise JE Zahlen: Platz, Kennung, x, y (Feld), vx, vy (tausendstel Feld je Tick), Rest (Ticks bis zum nächsten Ort), Merkmal, Ankunft].
+// Merkmal: Bits 0–1 Art (0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane), Bit 2 Soldaten, Bits 3–5 Grund bzw. Truppenauftrag, Bit 6 Rückreise, Bits 8–14 Stärke (Soldaten).
+// Wiederverwendet: lage, Routen und Stempel aus reisen.js, Zustand der Gründe (reisegruende.zustand) und Einheiten (soldaten.einheit), Namen aus orte.js/ortsnamen.js.
+(function(root){
+'use strict';
+function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
+function RG(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}
+function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}
+var WX=614400, ZELLE=4096, ZX=WX/ZELLE, JE=9;
+// Vorschläge (Regel 11): Arbeitsgrenzen je Frage
+var MAX_ZELLEN=1600, MAX_ARBEIT=60000, MAX_AUS=3000;
+function zk(cx,cy){return cy*ZX+cx}
+
+// ── Raster ──
+function neu(g){var v={zel:new Map(),rz:[],kopf:[],nx:new Int32Array(Math.max(1024,g.cap)),pv:new Int32Array(Math.max(1024,g.cap)),drin:new Uint8Array(Math.max(1024,g.cap)),st:new Int32Array(1024),stamp:0};
+ return v}
+function platzWachsen(v,n){if(n<=v.nx.length)return;var c=v.nx.length;while(c<n)c*=2;var a=new Int32Array(c),b=new Int32Array(c),d=new Uint8Array(c);a.set(v.nx);b.set(v.pv);d.set(v.drin);v.nx=a;v.pv=b;v.drin=d}
+// Zellen einer Route: jede Verbindung in Schritten von höchstens einer halben Zelle abgelaufen (über die Naht)
+function routeZellen(g,r){var N=RS().netz(),P=N.pkt,o=g.rOff[r],n=g.rN[r],S=new Set();
+ for(var k=0;k<n;k++){var a=g.pool[o+(k?k-1:0)],b=g.pool[o+k],ax=P[a*2],ay=P[a*2+1],dx=P[b*2]-ax,dy=P[b*2+1]-ay;if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
+  var s=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(ZELLE/2)));
+  for(var q=0;q<=s;q++){var x=ax+Math.trunc(dx*q/s),y=ay+Math.trunc(dy*q/s);x=((x%WX)+WX)%WX;if(y<0)y=0;S.add(zk((x/ZELLE)|0,(y/ZELLE)|0))}}
+ return Array.from(S)}
+function routeRein(g,r){var v=g.vk;if(!v||v.rz[r])return;var L=routeZellen(g,r);v.rz[r]=L;v.kopf[r]=-1;
+ for(var i=0;i<L.length;i++){var s=v.zel.get(L[i]);if(!s)v.zel.set(L[i],s=new Set());s.add(r)}}
+function routeRaus(g,r){var v=g.vk;if(!v||!v.rz[r])return;var L=v.rz[r];for(var i=0;i<L.length;i++){var s=v.zel.get(L[i]);if(s){s.delete(r);if(!s.size)v.zel.delete(L[i])}}v.rz[r]=null;v.kopf[r]=-1}
+// Reise i hängt an ihrer Route g.ro[i] (nur Stand „wartet auf Abfahrt“ oder „unterwegs“)
+function rein(g,i){var v=g.vk;if(!v)return;platzWachsen(v,i+1);if(v.drin[i])return;var r=g.ro[i];if(!v.rz[r])routeRein(g,r);
+ var h=v.kopf[r];v.nx[i]=h;v.pv[i]=-1;if(h>=0)v.pv[h]=i;v.kopf[r]=i;v.drin[i]=1}
+function raus(g,i){var v=g.vk;if(!v||i>=v.drin.length||!v.drin[i])return;var r=g.ro[i],a=v.pv[i],b=v.nx[i];if(a>=0)v.nx[a]=b;else v.kopf[r]=b;if(b>=0)v.pv[b]=a;v.drin[i]=0}
+function bauen(z){var g=z.rei,S=RS();g.vk=neu(g);for(var r=0;r<g.rKey.length;r++)if(g.rKey[r]>=0&&g.rN[r]>0)routeRein(g,r);
+ for(var i=0;i<g.hoch;i++){var s=S._stand(g,i);if(s===S.WARTET||s===S.UNTERWEGS)rein(g,i)}return g.vk}
+
+// ── Merkmal einer Reise ──
+function merkmal(g,i){var inf=g.info[i],m=inf&3,w=g.wer[i];
+ if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8)}
+ else if(inf&32){var e=RG()?RG().dekod(w):{grund:0,rueck:false};m|=(e.grund<<3)|(e.rueck?64:0)}
+ else m|=7<<3;   // Probe ohne Grund
+ return m}
+
+// ── Frage: Reisen unterwegs im Rechteck x0 … x0+w (über die Naht), y0 … y1, zum Tick t ──
+function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz())return{n:0,buf:new Int32Array(1),zellen:0,arbeit:0};
+ var v=g.vk||bauen(z);if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;
+ var cx0=(x0/ZELLE)|0,cxn=Math.floor((x0+w)/ZELLE)-cx0+1,cy0=(y0/ZELLE)|0,cy1=(Math.max(y0,y1)/ZELLE)|0;if(cxn>ZX)cxn=ZX;
+ var nz=cxn*(cy1-cy0+1);if(nz>MAX_ZELLEN)return{n:0,buf:new Int32Array(1),zuGross:true,zellen:nz,arbeit:0};
+ if(v.st.length<g.rKey.length){var a=new Int32Array(Math.max(g.rKey.length,v.st.length*2));a.set(v.st);v.st=a}
+ var s=++v.stamp,out=[0],n=0,arb=0,voll=false;
+ for(var cy=cy0;cy<=cy1&&!voll;cy++)for(var q=0;q<cxn&&!voll;q++){var R=v.zel.get(zk((cx0+q)%ZX,cy));if(!R)continue;
+  R.forEach(function(r){if(voll||v.st[r]===s)return;v.st[r]=s;
+   for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if(S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;
+    var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
+    var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
+    out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
+ out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
+
+// ── Auskunft beim Antippen: wer, woher, wohin, warum, wann ──
+function name(z,k,cache){if(cache[k])return cache[k];var O=root.AT3ORTE,ON=root.AT3ORTSNAMEN,n='?';try{if(O&&ON&&z.wg)n=O.roh(z.wg.seed,z.wg.ans,k,ON).name||'?'}catch(x){}return cache[k]=n}
+function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!==kenn)return null;var st=S._stand(g,i);if(st!==S.UNTERWEGS&&st!==S.WARTET)return null;
+ var inf=g.info[i],e=null,C={},L=S.lage(z,i,z.tick);
+ if(inf&64&&SO())e=SO().einheit(z,i);else if(inf&32&&RG())e=RG().zustand(z,i);
+ var r=g.ro[i],von=g.pool[g.rOff[r]],nach=g.pool[g.rOff[r]+g.rN[r]-1];
+ var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS};
+ if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
+ else if(inf&32&&e){a.grund=e.grund;a.gi=e.gi;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.los=e.los;a.rueck=e.zu==='heim';
+  if(e.gi<=1)a.schl=[e.heim,e.gi,e.los,a.rueck?1:0,e.ab,e.von,e.nach]}   // Händler: Schlüssel für die Ladung (marktkern ladung, N15b2a)
+ else a.probe=true;
+ return a}
+
+var VK={ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal};
+if(typeof module!=='undefined'&&module.exports)module.exports=VK;else root.AT3VERKEHR=VK;
+})(typeof self!=='undefined'?self:this);

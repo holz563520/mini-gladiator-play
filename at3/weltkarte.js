@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='a501db97', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='78ecf46c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -213,6 +213,7 @@ var t0=performance.now();
   besGeht=false;if(BESU.size&&lod<STUFEN){var tb=performance.now();besucherMalen(CX,CY,Z,W,H);M.besucherMs=performance.now()-tb;if(M.besucherMs>(M.maxBesucherMs||0))M.maxBesucherMs=M.besucherMs;if(besGeht)weiter=true}      // AR2b: Zuschauer
   tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht)weiter=true}      // G8: Rehe
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
+  if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
   if(wzPfad&&lod<STUFEN)pfadMalen(CX,CY,Z,W,H);
   if(gelPlan&&lod<STUFEN)gelPlanMalen(CX,CY,Z,W,H);      // N11a3
@@ -321,6 +322,37 @@ var t0=performance.now();
    if(!ok){weg++;continue}R.push(x0,y0,x0+b.w,y0+b.h);g.drawImage(b.c,x0,y0);n++;if(MAERKTE){var t1=performance.now();schildDazu(e.o,x0,y0,b,R);ts+=performance.now()-t1}}
   if(MAERKTE){M.schildMs=ts;if(ts>(M.maxSchildMs||0))M.maxSchildMs=ts;if(ruht)schildFrage()}
   if(spaeter)setTimeout(plan,0);M.namen=n;M.namenWeg=weg}
+
+ // ── N13d1 Verkehr (Schalter „Traffic“, 29.11.2026): Reisende, Karren, Karawanen und Soldaten im Ausschnitt. Der Weltkern (verkehr.js) nennt auf Nachfrage die Reisen
+ // im Rechteck mit Lage, Richtung und Restzeit bis zum nächsten Ort; hier gleitet jede Reise mit ihrer Geschwindigkeit weiter (Uhr × Tempo), bis die nächste
+ // Antwort kommt (höchstens eine Frage unterwegs, neu nach VK_NEU ms oder wenn der Ausschnitt wechselt, nur wenn die Hand ruht). Nahstufen (1× … ⅛): Bild der
+ // Arbeiterfigur (figur-arbeiter) bzw. des Ochsenkarrens (karren-ochse) je Richtung, Soldaten mit kleinem roten Wimpel; Fernstufen ⅟16 … ⅟512: vorgezeichnete Punkte
+ // je Art (einmal gebaut, Palettenfarben). Eigener Zeitgeber (VK_MS), „fertig“ bleibt unberührt. Kosten: nur die Reisen im Bild (höchstens 3.000 je Antwort).
+ var VERKEHR=false, VKL=[], vkT=0, vkTempo=0, vkFrage=false, vkLetzt=0, vkKey='', vkTimer=0, VK_BIS=9, VK_NEU=1000, VK_MS=80, VPKT=null, VWIMPEL=null;
+ var N13D=!/[?&]n13d=0/.test(location.search||'');
+ function vkPunkte(){if(VPKT)return VPKT;var P=S.PALETTEN[S.PALETTE].farben,f=function(r,gg,b){return P[S.naechste(r,gg,b,S.PALETTE)]},rand=f(36,20,10);
+  var farb=[f(120,84,52),f(196,150,62),f(70,98,140),f(168,120,40),f(140,20,14)];   // zu Fuß, Karren, Reiter, Karawane, Soldaten (Vorschlag)
+  VPKT=[3,2].map(function(r){return farb.map(function(fa){var c=document.createElement('canvas'),d=r*2+2;c.width=c.height=d;var q=c.getContext('2d');q.fillStyle=rand;q.fillRect(0,0,d,d);q.fillStyle=fa;q.fillRect(1,1,d-2,d-2);return c})});
+  var w=document.createElement('canvas');w.width=7;w.height=9;var q=w.getContext('2d');q.fillStyle=rand;q.fillRect(0,0,1,9);q.fillStyle=farb[4];q.fillRect(1,0,6,4);q.fillStyle=rand;q.fillRect(1,4,6,1);VWIMPEL=w;return VPKT}
+ function vkDaten(a,t){var b=a.buf,n=b[0]|0,L=new Array(n),k;for(var i=0;i<n;i++){k=1+i*9;L[i]={platz:b[k],kenn:b[k+1],x0:b[k+2]+.5,y0:b[k+3]+.5,vx:b[k+4]/1000,vy:b[k+5]/1000,rest:b[k+6],m:b[k+7],an:b[k+8],sx:-1e9,sy:0,x:0,y:0}}
+  L.sort(function(p,q){return(p.x0+p.y0)-(q.x0+q.y0)});VKL=L;vkT=t;vkTempo=a.tempo||0;M.verkehr=n;M.verkehrZellen=a.zellen;M.verkehrArbeit=a.arbeit;M.verkehrVoll=!!a.voll;M.verkehrZuGross=!!a.zuGross;M.verkehrFragen=(M.verkehrFragen|0)+1}
+ function verkehrFrage(CX,CY,hb,hh,ruht){if(vkFrage||!ruht||!o.verkehrFrage)return;var R=512,PX0=CX-hb-R,PX1=CX+hb+R,PY0=CY-hh-R,PY1=CY+hh+R*4,uu=[],vv=[];   // Rand: eine Figur am Bildrand, Berge heben das Bild
+  [[PX0,PY0],[PX1,PY0],[PX0,PY1],[PX1,PY1]].forEach(function(p){uu.push((p[0]/32+p[1]/16)/2);vv.push((p[1]/16-p[0]/32)/2)});
+  var u0=Math.floor(Math.min.apply(null,uu)),u1=Math.ceil(Math.max.apply(null,uu)),v0=Math.max(0,Math.floor(Math.min.apply(null,vv))),v1=Math.min(WY-1,Math.ceil(Math.max.apply(null,vv)));
+  var r={x0:umX(u0),w:u1-u0,y0:v0,y1:v1},key=r.x0+':'+r.w+':'+r.y0+':'+r.y1,t=performance.now();if(key===vkKey&&t-vkLetzt<VK_NEU){if(!vkTimer&&VKL.length===0)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU);return}
+  vkFrage=true;vkLetzt=t;var tq=t;o.verkehrFrage(r).then(function(a){vkFrage=false;if(!VERKEHR||!a)return;vkKey=key;vkDaten(a,performance.now());M.verkehrAntwortMs=performance.now()-tq;plan()},function(){vkFrage=false})}
+ function verkehrMalen(CX,CY,Z,W,H,lod){var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,PK=vkPunkte()[lod<=6?0:1],geht=false;
+  for(var i=0;i<VKL.length;i++){var e=VKL[i],d=Math.min(dt,e.rest),x=e.x0+e.vx*d,y=e.y0+e.vy*d;if(d<e.rest&&(e.vx||e.vy))geht=true;e.x=x;e.y=y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
+   var h=nah?hoeheBei(umX(Math.floor(x)),Math.floor(y)):0;if(h==null)h=cam.z;var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sx<-64||sy<-64||sx>W+64||sy>H+64)continue;
+   e.sx=sx;e.sy=sy;n++;var p=e.m&3,sold=e.m&4;
+   if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]);
+    if(B)g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));else{var c0=PK[sold?4:p];g.drawImage(c0,Math.round(sx-c0.width/2),Math.round(sy-c0.height/2))}
+    if(sold&&VWIMPEL)g.drawImage(VWIMPEL,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-VWIMPEL.height))}
+   else{var c=PK[sold?4:p];g.drawImage(c,Math.round(sx-c.width/2),Math.round(sy-c.height/2))}}
+  M.verkehrSichtbar=n;if(geht&&vkTempo>0&&!vkTimer)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_MS);
+  if(!vkTimer&&VERKEHR)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU)}   // neue Antwort holen, auch wenn nichts fährt
+ function verkehrBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=(16*f)*(16*f),nah=cam.lod<STUFEN;
+  for(var i=0;i<VKL.length;i++){var e=VKL[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-(nah?10/zf():0)-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={platz:e.platz,kenn:e.kenn,m:e.m,x:Math.floor(e.x),y:Math.floor(e.y)}}}return best}
  function zf(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod}
  function zText(l){return cam.nah===2&&l===0?'4×':cam.nah&&l===0?'2×':l===0?'1×':l<STUFEN?['','½','¼','⅛'][l]:'1/'+(1<<l)}
  function melden(){M.globus=glob?glob.g:-1;if(o.beiZoom)o.beiZoom(glob?-1:cam.lod,glob?'globe':zText(cam.lod))}
@@ -744,6 +776,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    var z=Math.sqrt(1-q),cl=Math.cos(glob.lat),sl=Math.sin(glob.lat),la=Math.asin(y*cl+z*sl),lo=glob.lon+Math.atan2(x,z*cl-y*sl),gx=modu(lo/ZP,1)*WX,gy=(.5-la/Math.PI)*WY;
    if(!N7B2||!o.beiStadt){zurKarte(gx,gy,3);return}var gl={lon:glob.lon,lat:glob.lat,R:R};   // N7b2: Großstadt oder Hauptstadt unter dem Finger → Stadtkarte, sonst Sprung in die Karte
    frage('stadt',{x:x,y:y,T:tippT(f),glob:gl}).then(function(a){if(a&&a.ort){o.beiStadt(a.ort);return}if(glob&&glob.lon===gl.lon&&glob.lat===gl.lat)zurKarte(gx,gy,3)});return}
+  if(VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()&&cam.lod<=VK_BIS){var vv=verkehrBei(cx,cy);if(vv&&o.beiVerkehr(vv)!==false)return}      // N13d1: Reise antippen
   if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p}:null);return}}   // N7f3: Marktschild unter dem Finger
   if(cam.lod>=STUFEN&&N7B2&&o.beiStadt){var ws=weltBei(cx,cy),fs=cv.width/(cv.getBoundingClientRect().width||1);if(ws)frage('stadt',{x:ws.x,y:ws.y,Z:zf(),T:tippT(fs),mini:cam.lod<=9}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)})}   // N7b2: Ortssymbol unter dem Finger → Stadtkarte
   if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
@@ -783,6 +816,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
   markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},   // N15a
   maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp})}return L},   // N7f3
+  verkehr:function(an){if(!N13D||!o.verkehrFrage)an=false;VERKEHR=!!an;if(!VERKEHR){VKL=[];vkKey=''}plan();return VERKEHR},verkehrAn:function(){return VERKEHR},verkehrGeht:N13D,VK_BIS:VK_BIS,   // N13d1
+  verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},
   ladung:function(L){return new Promise(function(ok){if(!N15A||tot||!L||!L.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'ladung',id:id,liste:L.slice(0,7*64)}))delete mkF[id],ok(null)})},   // N15b2a: Ladung echter Reisen
   messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,beiGel:beiGel,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
