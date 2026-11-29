@@ -106,7 +106,7 @@ function bild(hole,x0,y0,lod,F,NT,BA,OT){var n=TEIL<<lod,hw=32>>lod,hh=16>>lod,s
   var korn=!wasser&&!wv&&lod<2,cL=pal[he[c]],cD=pal[du[c]],v,gm=ga&&lod<2?(gz===1?1:gz===2?2:3):0;
   if(gm){korn=false;var gP=pal[GPUNKT],gF=pal[GFUGE[ga]],gK=pal[GKORN[ga]],gB=pal[BFARBE[b]]}
   var col2=ue?pal[c2]:0,sw=WE&&!gm&&!ue&&!ew?weichFeld(i,j,n,c,lod):0,ewS=ew&&lod<2,wy0=(x0+y0)*hh-oy,cS=ewS?pal[EWSTEIN]:0;if(ewS)korn=false;
-  BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){if(BLT>=32){BLG=BL.lage(wegQ||(wegQ=QU.wegQ(wegAt)),X,Y);QU.rollen(BLT-32,BLR);QNB=QU.offen(wegAt,X,Y)}else{BLG=BL.lage(wegAt,X,Y);BL.rollen(BLT,BFARBE[b],he,du,BLR)}for(var rk=0;rk<8;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
+  BLT=bt&&lod<2&&!gm&&!ue?bt:0;if(BLT){if(BLT>=32){BLG=BL.lage(wegQ||(wegQ=QU.wegQ(wegAt)),X,Y);QU.rollen(BLT-32,BLR);QNB=QU.offen(wegAt,X,Y)}else{BLG=BL.lage(wegAt,X,Y,1);BL.rollen(BLT,BFARBE[b],he,du,BLR)}for(var rk=0;rk<8;rk++){var cr=BLR[rk],s3=shB;while(s3>0){cr=he[cr];s3--}while(s3<0){cr=du[cr];s3++}BLC[rk]=pal[cr]}if(!sw)WBR[0]=WBR[1]=WBR[2]=WBR[3]=0}                                  // N7a6: weicher Übergang zu Nachbarn mit anderer Farbe
   var col=pal[c],xc=ox+(i-j)*hw,yb=oy+(i+j)*hh,yN=yb-lN*st,yE=yb+hh-lE*st,yW=yb+hh-lW*st,yS=yb+2*hh-lS*st,a1=yN-yW,a2=yS-yW,b1=yE-yN,b2=yE-yS;
   for(var k=0;k<hw;k++){var f=2*k+1,t=yW+Math.floor(a1*f/d2),u=yW+Math.floor(a2*f/d2)+1,x=xc-hw+k,o;
    if(u>=h)u=h-1;if(t<0)t=0;o=t*w+x;
