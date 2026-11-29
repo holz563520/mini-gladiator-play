@@ -1,0 +1,65 @@
+{
+ "format":1,
+ "hinweis":"Lupanar „The Velvet Lupanar“, Teil N10e2a (29.11.2026): Gäste aus der Rangordnung nach Stufe, Einnahmen wie eine Bude, Haltung und Einfluss je Ort steigen leicht, wichtige Gäste hinterlassen ein Geheimnis. Eigene Datei statt handlungen.json, damit parallele Chats nicht kollidieren (Empfehlung ohne Rückfrage). Alles bleibt abstrakter Spielzustand: nur Erwachsene, keine Einzelheiten, der Spott gilt den feinen Herren. Alle Zahlen sind Vorschläge (Regel 11).",
+ "stufen":[
+  {"stufe":1,"name":"Common Rooms","maxStand":3,"plaetze":4,"herrscher":false,"geheimnis":1},
+  {"stufe":2,"name":"Private Rooms","maxStand":4,"plaetze":6,"herrscher":false,"geheimnis":2},
+  {"stufe":3,"name":"Senators' Suite","maxStand":6,"plaetze":8,"herrscher":true,"geheimnis":3}
+ ],
+ "gaeste":{
+  "hinweis":"Vorschlag: Gäste ab Stand 3 (Craftsfolk). Common Rooms nur Stand 3, Private Rooms bis Stand 4 (Citizens), die Suite bis Stand 6 und Herrscher auf Besuch. Stand aus dem Amt der Rangordnung (Rang) oder aus dem Vermögen wie in stadtleute.js. Jeden Spieltag würfelt jede Person fest aus Seed, Tag und Person (‰ je Stand), Stammgäste kommen öfter wieder. Wichtig ist, wer ein Amt hat oder ab Stand 5.",
+  "minStand":3,
+  "minAlter":18,
+  "vermoegenStand":[0,5,30,120,600,5000],
+  "rangStand":[[85,6],[70,5],[40,4],[1,4]],
+  "herrscherRang":100,
+  "promille":{"3":60,"4":80,"5":100,"6":120,"herrscher":50},
+  "stammJeBesuch":20,
+  "stammMax":60,
+  "wichtigAbStand":5
+ },
+ "preis":{
+  "hinweis":"Vorschlag: Einnahmen wie eine Bude, Gold je Gast nach Stand (Herrscher zahlen den Hofpreis). Geht in die Kasse des Parks.",
+  "3":2,"4":4,"5":8,"6":15,"herrscher":25
+ },
+ "einfluss":{
+  "hinweis":"Vorschlag: jeder Besuch hebt die Haltung des Gastes zur Arena leicht, jeder wichtige Gast hebt den Einfluss des Ludus über seinen Ort leicht (Vorstufe der Kontrollstufe, W 6.1), höchstens bis zur Grenze.",
+  "haltung":1,
+  "haltungWichtig":2,
+  "ort":1,
+  "ortMax":20
+ },
+ "geheimnis":{
+  "hinweis":"Vorschlag: jeder Besuch eines wichtigen Gastes legt ein Geheimnis an (Beziehung „geheimnis“ vom Spieler zum Gast, damit erpressbar wie in N10d1, Buch und Erpressen kommen mit N10e3). Stärke = Stufe des Hauses + verheiratet + fromm + Kandidat (stark). Merkmale fest aus Seed und Person, solange die Person sie nicht selbst trägt.",
+  "beziehung":"geheimnis",
+  "wertJeStaerke":15,
+  "wertMax":100,
+  "tage":180,
+  "merkmale":[
+   {"id":"verheiratet","de":"verheiratet","en":"married","staerke":1,"anteil":55,"abAlter":20},
+   {"id":"fromm","de":"fromm","en":"pious","staerke":1,"anteil":20,"abAlter":18},
+   {"id":"kandidat","de":"Kandidat einer Wahl","en":"standing for office","staerke":2,"anteil":10,"abAlter":25}
+  ],
+  "en":"{name} was seen leaving {haus} at an hour reserved for important decisions.",
+  "en_merkmal":"{name} was seen leaving {haus}. Awkward, for someone {merkmale}.",
+  "frei":false
+ },
+ "texte":{
+  "lup.gast":"{name} enjoyed the {stufe}. Receipt filed under \"civic duties\".",
+  "lup.leer":"Quiet night. The Madam counted the receipts twice.",
+  "lup.tag":"{n} guests, {gold} gold. Discretion guaranteed. Receipts kept."
+ },
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel): die Prüfwelt aus handlungen.json, dazu ein Töpfer (Stand 3), ein Lehrling (16, kommt nie) und ein frommer, verheirateter Kandidat. Jede Stufe läuft einige Spieltage; geprüft werden Stand der Gäste, Herrscher nur in der Suite, keine eigenen Leute, nur Erwachsene, Gold = Summe der Preise, Geheimnisse nur von wichtigen Gästen.",
+  "personen":[
+   {"id":"lx1","name":"Tibbo Clayfoot","alter":36,"herrschaft":"h:7","ort":"o:cassivel","vermoegen":60,"tot":0,"spieler":false,"ruf":30,"haltung":0},
+   {"id":"lx2","name":"Pip Clayfoot","alter":16,"herrschaft":"h:7","ort":"o:cassivel","vermoegen":40,"tot":0,"spieler":false,"ruf":10,"haltung":0},
+   {"id":"lx3","name":"Gnaeus Pietas","alter":48,"herrschaft":"h:12","ort":"o:lantern","vermoegen":2500,"tot":0,"spieler":false,"ruf":60,"haltung":0,"verheiratet":true,"fromm":true,"kandidat":true}
+  ],
+  "faelle":[
+   {"id":"l1","stufe":1,"tage":30,"erwartet":{"gaesteMin":1,"maxStand":3,"herrscher":false,"geheimnisse":0}},
+   {"id":"l2","stufe":2,"tage":30,"erwartet":{"gaesteMin":3,"maxStand":4,"herrscher":false}},
+   {"id":"l3","stufe":3,"tage":60,"erwartet":{"gaesteMin":5,"maxStand":6,"herrscher":true,"geheimnisseMin":2,"starkVon":"lx3"}}
+  ]
+ }
+}

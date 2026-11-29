@@ -4,8 +4,8 @@
 // „Als Datei speichern“ gibt handlungen.json fürs Repository aus. Nichts wird im Browser dauerhaft gespeichert. Notausschalter ?dealWithIt=0 (Menü fehlt).
 AT3ED.menue('handlungen',function(el){
  el.innerHTML='<p class="leise">Wird geholt … die Geldbeutel klimpern schon.</p>';
- var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d','handlungen-n10d2'],D={};
- AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d2.js')})   // N10d1: Erpressen, Anwerben
+ var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d','handlungen-n10d2','lupanar'],D={};
+ AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d2.js')}).then(function(){return AT3ED.lade('handlungen','lupanar.js')})   // N10d1: Erpressen, Anwerben
  .then(function(){return Promise.all(['stadtfigur.js','kampfanschluss.js'].map(function(f){return AT3ED.lade('handlungen',f)}))}).then(function(){return AT3ED.lade('handlungen','angriff.js')}).then(function(){return AT3ED.lade('handlungen','menue/angriff.js')})   // N10b1 Angreifen
  .then(function(){return Promise.all(Q.map(function(q){return AT3ED.lade('handlungen','daten/'+q+'.json')}))}).then(function(r){
   Q.forEach(function(q,i){D[q]=r[i]});
@@ -68,7 +68,13 @@ AT3ED.menue('handlungen',function(el){
    (H.n10d?'<h3>Erpressen und Anwerben (N10d1, handlungen-n10d.json)</h3><p class="leise">'+esc(H.n10d.erpressen.hinweis)+'</p><p class="leise">'+esc(H.n10d.anwerben.hinweis)+'</p><p class="leise">'+esc(H.n10d.geheimnis.hinweis)+'</p><p>Geheimnisse ('+H.n10d.geheimnis.anteil+' % der Leute): '+H.n10d.geheimnis.arten.map(function(a){return esc(a.de)}).join(' · ')+'</p>':'')+
    (H.n10d2?'<h3>Sabotage und Überfall (N10d2, handlungen-n10d2.json)</h3><p class="leise">'+esc(H.n10d2.sabotage.hinweis)+'</p><p class="leise">'+esc(H.n10d2.ueberfall.hinweis)+'</p>'+   // N10d2
     '<p>Sabotage: '+['gebaeude','aussenposten','ort'].map(function(z){var c=H.n10d2.sabotage[z];return z+' '+c.grund+' Gold, '+c.tage+' Tage, steht '+c.stillstand+' Tage still'}).join(' · ')+'<br>Überfall: '+H.n10d2.ueberfall.grund+' + '+H.n10d2.ueberfall.jeWache+' je Wache, Hehler '+H.n10d2.ueberfall.hehlerProzent+' %</p>':'')+
+   lupanar()+   // N10e2a
    '<h3>Folgenarten</h3><ul>'+H.folgenarten.map(function(f){return '<li>'+esc(f.de)+'</li>'}).join('')+'</ul><p class="leise">'+esc(H.schutz.regel)+'</p>'}
+  function lupanar(){var LU=window.AT3LUPANAR,DL=D.lupanar;if(!LU||LU.AUS||!DL)return '';var B=LU.pruefeBeispiel(DL,HD,H,N,K,C);   // N10e2a: Gäste und Geheimnisse (lupanar.json)
+   return '<h3>Lupanar: Gäste und Geheimnisse (N10e2a, lupanar.json)</h3><p class="leise">'+esc(DL.hinweis)+'</p><p class="leise">'+esc(DL.gaeste.hinweis)+'</p><p class="leise">'+esc(DL.geheimnis.hinweis)+'</p>'+
+    '<p>'+DL.stufen.map(function(s){return esc(s.name)+': bis Stand '+s.maxStand+(s.herrscher?' + Herrscher':'')+', '+s.plaetze+' Plätze, Geheimnis '+s.geheimnis}).join(' · ')+'<br>Preis je Gast: '+[3,4,5,6].map(function(s){return 'Stand '+s+' '+DL.preis[s]}).join(' · ')+' · Herrscher '+DL.preis.herrscher+' Gold</p>'+
+    '<table class="tabelle"><tr><th>Prüffall</th><th>Gäste</th><th>Gold</th><th>Geheimnisse</th></tr>'+B.ergebnisse.map(function(e){return '<tr><td><b>'+esc(e.id)+'</b> '+esc(e.name)+', '+e.tage+' Tage</td><td>'+e.gaeste+' (bis Stand '+e.maxStand+(e.herrscher?', Herrscher':'')+')<br><small>'+esc(e.namen.join(', '))+'</small></td><td>'+e.gold+'</td><td>'+e.geheimnisse+(e.stark?'<br><small>stärkstes: '+esc(e.stark)+' ('+e.staerke+')</small>':'')+'</td></tr>'}).join('')+'</table>'+
+    '<p>'+(B.fehler.length?'<span class="witz">'+B.fehler.length+' Fehler</span>':'<span style="color:var(--gut)">stimmig: nur Erwachsene, keine eigenen Leute, Gold = Preise</span>')+'</p>'}
   function geruechte(){var G=H.geruecht;return '<p class="leise">'+esc(G.hinweis)+'</p><table class="tabelle"><tr><th></th><th>Gerücht</th><th>Wirkung</th></tr>'+G.arten.map(function(a){
     var w=['wohlstand','stimmung','handel','ruf','bindung'].filter(function(k){return a[k]}).map(function(k){return k+' '+(a[k]>0?'+':'')+a[k]}).join(', ');
     return '<tr><td>'+frei('geruecht',a)+'</td><td><b>'+esc(a.de)+'</b> <small>('+a.ziele.join(', ')+')</small><br><i>'+esc(a.en)+'</i></td><td>'+esc(w)+'<br><small>'+a.tage+' Tage</small></td></tr>'}).join('')+'</table>'}
@@ -76,7 +82,7 @@ AT3ED.menue('handlungen',function(el){
     return '<div class="karte" data-auftrag="'+e.id+'"><p><b>'+esc(e.id)+'</b> '+(e.ist==='ok'?'gelungen':'abgelehnt: '+esc(e.ist))+(ok?'':' <span class="witz">erwartet '+esc(e.erwartet)+'</span>')+'</p><p><i>'+esc(e.satz)+'</i></p>'+
      (e.folgen.length?'<ul>'+e.folgen.map(function(f){return '<li>'+folgeText(f)+'</li>'}).join('')+'</ul>':'')+'</div>'}).join('')+
    '<p>'+(B.fehler.length?'<span class="witz">'+B.fehler.length+' Fehler</span>':'<span style="color:var(--gut)">stimmig, Spielerschutz gehalten</span>')+'</p>'}
-  function pruefer(){var t=performance.now(),Pk=HD.pruefen(H,K,C),B=HD.pruefeBeispiel(H,N,K,C),BA=AG?AG.pruefeBeispiel(HD,H,N,K,C):{fehler:[]},ms=performance.now()-t,F=Pk.fehler.concat(B.fehler,BA.fehler);
+  function pruefer(){var t=performance.now(),Pk=HD.pruefen(H,K,C),B=HD.pruefeBeispiel(H,N,K,C),BA=AG?AG.pruefeBeispiel(HD,H,N,K,C):{fehler:[]},ms=performance.now()-t,LU=window.AT3LUPANAR,LP=LU&&!LU.AUS&&D.lupanar?LU.pruefen(D.lupanar,K,C,PO).fehler.concat(LU.pruefeBeispiel(D.lupanar,HD,H,N,K,C).fehler):[],F=Pk.fehler.concat(B.fehler,BA.fehler,LP);
    return '<p>'+Pk.zahlen.zielarten+' Zielarten · '+Pk.zahlen.handlungen+' Handlungen, davon '+Pk.zahlen.aktiv+' aktiv · '+Pk.zahlen.geruechte+' Gerüchtarten · Prüffall '+B.ergebnisse.length+' Aufträge · geprüft in '+ms.toFixed(1).replace('.',',')+' ms</p>'+
     (F.length?'<p class="witz">'+F.length+' Fehler:</p><ul>'+F.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':
      '<p style="color:var(--gut)">Keine Fehler. Jedes Ziel hat ein Menü mit höchstens 5 Handlungen, Bestechen und Gerücht wirken auf Rangordnung und Ortsbilanz, Gerüchte laufen nur über echte Kontakte, deine Leute bleiben unberührt.</p>')+
