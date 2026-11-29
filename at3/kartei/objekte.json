@@ -1401,7 +1401,7 @@
   },
   {
    "id": "bk-bruch-boden",
-   "version": 4,
+   "version": 5,
    "typ": 1221,
    "kat": "boden",
    "name": "Slate Floor",
@@ -1410,7 +1410,7 @@
   },
   {
    "id": "bk-bruch-boden-a",
-   "version": 4,
+   "version": 5,
    "typ": 1215,
    "kat": "boden",
    "name": "Slate Floor A",
@@ -1419,7 +1419,7 @@
   },
   {
    "id": "bk-bruch-boden-b",
-   "version": 4,
+   "version": 5,
    "typ": 1216,
    "kat": "boden",
    "name": "Slate Floor B",
@@ -1428,7 +1428,7 @@
   },
   {
    "id": "bk-bruch-boden-c",
-   "version": 4,
+   "version": 5,
    "typ": 1217,
    "kat": "boden",
    "name": "Slate Floor C",
@@ -1437,7 +1437,7 @@
   },
   {
    "id": "bk-bruch-boden-d",
-   "version": 4,
+   "version": 5,
    "typ": 1218,
    "kat": "boden",
    "name": "Slate Floor D",
@@ -1446,7 +1446,7 @@
   },
   {
    "id": "bk-bruch-boden-e",
-   "version": 4,
+   "version": 5,
    "typ": 1219,
    "kat": "boden",
    "name": "Slate Floor E",
@@ -1455,7 +1455,7 @@
   },
   {
    "id": "bk-bruch-boden-f",
-   "version": 4,
+   "version": 5,
    "typ": 1220,
    "kat": "boden",
    "name": "Slate Floor F",
