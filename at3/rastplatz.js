@@ -6,7 +6,8 @@
 // sonst die andere Seite oder etwas weiter weg. Ortsflächen und Gebautes bleiben frei. Auf dem Platz wächst keine Natur.
 // N7e2a (29.11.2026): eigene Bilder für Herberge (weg-inn, 2 × 2), Karawanserei (weg-caravanserai, 3 × 3) und Fort (weg-fort, 2 × 2), je mit Variante
 // (Karawanserei und Fort: auffällige Variante in einem Drittel der Plätze). Notausschalter ?n7e2a=0: Ersatzbilder aus N7e1 (Raststation mit rotem Dach,
-// Handelsposten, Wachturm). Begehbarkeit (N7e2b) und First Person (N7e2c) folgen.
+// Handelsposten, Wachturm). First Person (N7e2c) folgt.
+// N7e2b (29.11.2026): rechtecke() liefert die Felder der Plätze (und Fährhütten) für die Sperrkarte der Wegsuche (ortskern.js, Weltkern); dort sperren sie wie ein Haus.
 // Kosten: einmal je Zelle mit Haltepunkt (Lauf und, falls nicht geladen, ein Kartenstück ≈ 2 ms), gemerkt; je Bild nur Nachschlagen. Nichts hängt an der Weltgröße.
 // Kerne: läuft im Bildkern (bildkern.js), nie auf dem Hauptkern (Regel 13). Notausschalter ?n7e1=0 (Bildkern lädt die Datei dann nicht).
 // Wiederverwendet: Haltepunkte aus strassen.js (N5d), Straßenlauf aus weltgen.js, Kartei-Bilder weg-* und posten-* (übernommen), Kartei-Lader (N7a2b1),
@@ -79,7 +80,12 @@ function neu(o){var G=o.G,A=o.A,J=o.J,seed=o.seed>>>0,GW=G.GW,GH=G.GH,WX=GW*ZF,L
  function bild(id,lod){if(FA&&id.charCodeAt(0)===102&&id.indexOf('floss-')===0)return FA.bild(id,lod);var e=BILD.get(id);if(!e){var ob=o.kartei(id);if(!ob)return null;var b0=malbild(ob,o.ZEICHEN);if(!b0)return null;e=[b0];BILD.set(id,e)}
   for(var l=e.length;l<=lod;l++)e.push(halb(e[l-1]));return e[lod]}
  var KZ=-1,KL=null;   // letzte Zelle für frei()
- return{lage:lage,faehre:FA,stand:function(){return{zellen:st.zellen,gesetzt:st.gesetzt,ohne:st.ohne,ms:st.ms,bilder:BILD.size,faehre:FA?FA.stand():null}},A:A,J:J,
+ // N7e2b (29.11.2026): Rechtecke der Plätze und Fährhütten, die das Feldrechteck [x0, x0+n) × [y0, y0+n) berühren (ohne Floß: das liegt auf gesperrtem Wasser),
+ // für die Sperrkarte der Wegsuche (ortskern.js sperre). Genau die Felder, auf denen das Bild steht (Bild und Begehbarkeit gleich). Braucht keine Kartei.
+ function rechtecke(x0,y0,n){var L=[],S=new Set();imBereich(x0,y0,n,function(l){if(l.floss)return;var dx=lok(l.x,x0);if(dx>=n||dx+l.w<=0||l.y>=y0+n||l.y+l.w<=y0)return;
+   var k=l.y*WX+l.x;if(S.has(k))return;S.add(k);L.push({x:l.x,y:l.y,w:l.w,id:l.tid||l.id,halt:l.halt||''})});
+  L.sort(function(a,b){return a.y-b.y||a.x-b.x});return L}
+ return{lage:lage,faehre:FA,rechtecke:rechtecke,stand:function(){return{zellen:st.zellen,gesetzt:st.gesetzt,ohne:st.ohne,ms:st.ms,bilder:BILD.size,faehre:FA?FA.stand():null}},A:A,J:J,
   // false, wo ein Platz steht (dort keine Natur)
   frei:function(X,Y){var zx=Math.floor(X/ZF),zy=Math.floor(Y/ZF),fr=true;
    for(var dy=0;dy<=1&&fr;dy++)for(var dx=0;dx<=1&&fr;dx++){var Zy=zy-((Y&1023)<4?dy:0)+((Y&1023)>1019?dy:0),Zx=zx-((X&1023)<4?dx:0)+((X&1023)>1019?dx:0);if(Zy<0||Zy>=GH)continue;

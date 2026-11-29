@@ -10,6 +10,10 @@
 // N7a3c1 (Thomas 25.11.2026): Mini-Plan für die Fernstufen (ortsbild.js mini) in jeder Planantwort, Anfrage „mini“ für ferne Orte ganz hinten; ?n7a3c1=0 aus.
 // N7a4a2 (Thomas 24.11.2026): Anfrage „sperre“ des Weltkerns (eigener Kanal portWelt, im Weltkern eingebettet ohne eigenen Ortskern): Sperrkarten
 // (ortssperre.js) aller Orte und Posten im Fenster einer Wegsuche, höchstens 2 MB gemerkt. Sperre-Anfragen kommen vor alle anderen (die Welt wartet darauf).
+// N7e2b (29.11.2026): Rast- und Handelsplätze am Weg (rastplatz.js, N7e1/N7e2a) und Fährhütten (faehre.js, N7d2b) sperren in der Wegsuche wie ein Haus: jede
+// Sperre-Antwort bringt zusätzlich je Platz im Fenster eine kleine Karte (alle Felder K_GESPERRT, genau die Felder des Bilds). Lage aus Seed und Straßennetz
+// (strassen.js), das der Ortskern einmal je Welt selbst rechnet (in Zeitanteilen RAST_MS vor der ersten Sperre-Antwort; eingebettet im Bildkern wird ein schon
+// fertiges Netz der Erde mitbenutzt). Gleich bei 0–6 Helfern und nach Laden, nichts im Spielstand. Notausschalter ?n7e2b=0 (auch ?n7e1=0, ?n5d=0: keine Plätze).
 (function(){
 'use strict';
 var Q=self.location.search, eingebettet=!!self.AT3_ORTSKERN_EINGEBETTET;
@@ -132,10 +136,32 @@ function sperre(cx0,cy0,KOL,ep){var fx0=cx0*ST,fy0=cy0*ST,fn=FEN*ST,mx=fx0+(fn>>
   postenVon(k2).forEach(function(q,n){if(Math.abs(ab(q.p.x-mx))>PMAX+2+RMAX+(fn>>1)||Math.abs(q.p.y-my)>PMAX+2+RMAX+(fn>>1))return;
    var e2;try{e2=karte(PK+k2*16+n,function(){var o=postenOpt(q),P=SB.postenPlan(o),La=OB.postenLage(G,q.p,P);var h0=hoehe(La.punkt[0],La.punkt[1]),H=hangR(La.x0,La.y0,P.W,h0,RAMPE_P);return{x0:La.x0,y0:La.y0,W:P.W,m:OS.maske(P,KOL,o,La.x0,La.y0),h0:h0,R:H.R,RS:H.RS,ww:P.weltwasser?1:0,sk:P.senke||null}})}catch(x){return}   // scheitert ein Posten, fällt nur er weg (wie postenPlanen)
    if(beruehrt(e2.x0-e2.R,e2.y0-e2.R,e2.W+2*e2.R,fx0,fy0,fn))R.push(e2)})}
+ rastSperre(fx0,fy0,fn,R);   // N7e2b: Rastplätze und Fährhütten (k ab RK, nach allen Orten und Posten)
  R.sort(function(a,b){return a.k-b.k});return R}
+// ── N7e2b: Rastplätze und Fährhütten in der Sperrkarte ──
+var N7E2B=!/[?&](n7e2b|n7e1|n5d)=0/.test(Q), RAST_MS=8, RK=1e12, RPJ=null, RPO=null, RST={netzMs:0,netzSchritte:0,plaetze:0,ms:0,maxMs:0};
+function rastDateien(){if(!N7E2B)return false;try{if(!self.AT3STRASSEN)importScripts('strassen.js'+Q);if(!self.AT3HERRSCHAFT)importScripts('herrschaften.js'+Q);
+  if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3FAEHRE)importScripts('faehre.js'+Q)}catch(x){N7E2B=false;return false}
+ if(self.AT3STRASSEN.AUS){N7E2B=false;return false}return true}
+// Straßennetz der Welt (strassen.js) in Zeitanteilen zu ms (null = fertig rechnen). true = fertig oder nicht gebraucht.
+function rastNetz(ms){if(!N7E2B||!A||!A.kanten||!rastDateien())return true;var SN=self.AT3STRASSEN,t=performance.now();
+ if(A._n5d&&A._n5d.seed===seed&&A._n5d.fertig)RPJ=A._n5d;if(!RPJ||RPJ.A!==A||RPJ.seed!==seed)RPJ=SN.start(seed,A,O,self.AT3HERRSCHAFT);
+ var f=RPJ.fertig||SN.weiter(RPJ,ms);RST.netzMs+=performance.now()-t;RST.netzSchritte++;
+ if(f&&!A._n5d){try{Object.defineProperty(A,'_n5d',{value:RPJ,configurable:true,writable:true})}catch(x){}}return f}
+function rSicht(p){return p._s||(p._s={H:new Uint16Array(p.buffer,p.byteOffset,4096),B:new Uint8Array(p.buffer,p.byteOffset+8192,4096),W:new Uint8Array(p.buffer,p.byteOffset+12288,4096)})}
+function rStufe(h){h=(h-2048)>>6;return h<0?0:h}   // wie bodenbild.js stufe
+function rStueck(cx,cy){return cy<0||cy>=4800?null:stueck(((cx%9600)+9600)%9600,cy)}
+function rastPlaetze(){if(!N7E2B||!rastNetz(null)||!N7E2B||!RPJ)return null;
+ if(!RPO||RPO.A!==A||RPO.J!==RPJ)RPO=self.AT3RAST.neu({G:G,A:A,J:RPJ,HALT:self.AT3STRASSEN.HALT,seed:seed,sicht:rSicht,stufe:rStufe,stueck:rStueck,kartei:function(){return null},ZEICHEN:'',faehre:self.AT3FAEHRE});
+ return RPO}
+// Karten der Plätze, die das Fenster berühren: {k, x0, y0, W, m} mit m = W² × K_GESPERRT (Wände braucht es nicht, das ganze Feld ist zu)
+function rastSperre(fx0,fy0,fn,R){var P=rastPlaetze();if(!P)return;var t=performance.now(),L=P.rechtecke(fx0,fy0,fn);
+ for(var i=0;i<L.length;i++){var l=L[i];R.push({k:RK+l.y*WX+l.x,x0:l.x,y0:l.y,W:l.w,m:new Uint8Array(l.w*l.w).fill(OS.K_GESPERRT),rast:l.id})}
+ RST.plaetze+=L.length;var d=performance.now()-t;RST.ms=d;if(d>RST.maxMs)RST.maxMs=d}
 // Eine Anfrage nach der anderen; zwischen zwei Plänen kommen neue Nachrichten (Vergessen, neue Welt) dran
 function weiter(){if(laeuft||!schlange.length)return;laeuft=true;setTimeout(function(){laeuft=false;var a=schlange.shift();if(!a)return;
  if(a.gen!==gen||!A){weiter();return}
+ if(a.s&&!rastNetz(RAST_MS)){schlange.unshift(a);weiter();return}   // N7e2b: Straßennetz erst fertig rechnen (in Zeitanteilen), dann die Sperre
  if(a.s){Promise.all([daten(),kol()]).then(function(r){var m;try{var t=performance.now(),L=sperre(a.cx0,a.cy0,r[1],a.ep|0);m={art:'sperre',gen:a.gen,id:a.id,liste:L,ms:performance.now()-t}}
    catch(e){m={art:'sperre',gen:a.gen,id:a.id,fehler:String(e&&e.message||e)}}antwort(m);weiter()},
   function(e){antwort({art:'sperre',gen:a.gen,id:a.id,fehler:'daten: '+(e&&e.message||e)});weiter()});return}   // N7a4a2
@@ -156,6 +182,6 @@ function nachricht(d){
  else if(d.art==='mini'){if(d.gen!==gen||!N7A3C1)return;for(var i2=0;i2<schlange.length;i2++)if(schlange[i2].mini&&schlange[i2].k===d.k)return;schlange.push({k:d.k,gen:d.gen,mini:true,ep:d.ep|0});weiter()}   // N7a3c1: ganz hinten
  else if(d.art==='vergiss'){var s=new Set(d.liste||[]);schlange=schlange.filter(function(a){return a.mini||!s.has(a.k)})}
  else if(d.art==='port'){port=d.port;port.onmessage=function(e){nachricht(e.data)}}}
-self.AT3ORTSKERN={nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR}},hangR:hangR,RMAX:RMAX};
+self.AT3ORTSKERN={nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR,rast:N7E2B?{plaetze:RST.plaetze,ms:RST.ms,maxMs:RST.maxMs,netzMs:RST.netzMs,netzSchritte:RST.netzSchritte,netz:!!(RPJ&&RPJ.fertig)}:null}},rastPlaetze:rastPlaetze,RK:RK,hangR:hangR,RMAX:RMAX};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};
 })();
