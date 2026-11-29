@@ -69,4 +69,79 @@ BAER.COATS.brown=[
  {id:'dark',name:'Dark Brown',w:3,base:'#54392a',light:'#775638',shade:'#3a271c',dark:'#20150e',muzzle:'#927354',claw:'#cdbd98'},
  {id:'golden',name:'Golden Brown',w:2,base:'#8a6338',light:'#b08a55',shade:'#614527',dark:'#352416',muzzle:'#c2a374',claw:'#e0d2ae'},
  {id:'grey',name:'Grey Brown',w:1,base:'#6b5a48',light:'#948169',shade:'#4a3e32',dark:'#2a221b',muzzle:'#ad9a80',claw:'#d8c8a2'}];
+// ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
+// Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
+// kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut
+// in Falten, heller Brustfleck als Hufeisen oder Halbmond.
+const cl01=v=>v<0?0:v>1?1:v;
+// Zungenlänge über den Kiefer hinaus: beim Lecken und Kauen (Maul wenig offen) weit heraus, beim Brüllen im Maul
+const tongueOut=m=>m<.06?0:m<.5?1.5+7*cl01((m-.06)/.2):Math.max(.8,1.5+7*(1-cl01((m-.5)/.15)));
+BAER.HEADS.sun=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,st=SH.stop,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6.6+8*sn,tooth='#e8dcc0',tg='#c86f76',tgS='#9c4b55',wr=mix(base,lt,.7),mzS=mix(mz,shade,.45);
+ disk(c,-3.6-1*eb+.4*ef,-6.4+1.2*eb,2.6*e*(1-.2*eb),mix(dark,shade,.4));// fernes Ohr
+ disk(c,-1.4,3,7.6,base);disk(c,0,-.2,8.1,base);// Backen, runder Schädel
+ // Stirn kaum abgesetzt, kurzer breiter Nasenrücken, stumpfe Schnauze, kräftiger Unterkiefer
+ poly(c,[[-1,-7.9],[3.6,-7.2],[6,-5-st*.5],[7.4,-3.6],[tip-1,-2.9],[tip+.2,-1.6],[tip+.4,.6],[tip-.6,2.6],[tip-3,3.8],[6,5.2],[2,6.9],[-3,6.2]],base);
+ // helle Schnauze bis unter die Augen
+ poly(c,[[4.6,-2.6],[6.4,-3.9],[tip-1.1,-2.8],[tip+.1,-1.6],[tip+.3,.6],[tip-.7,2.4],[tip-3,3.5],[5.6,4.4],[3.2,2.2]],mz);
+ poly(c,[[3.2,2.2],[5.6,4.4],[tip-3,3.5],[tip-2.4,4.6],[5.4,5.6],[2.6,4.2]],mzS);// Kinn heller Schatten
+ if(m<.03){seg(c,tip-.4,1.5,6.6,2.6,.55,mix(dark,'#000000',.3));}// Maulspalte
+ else{const jx0=5,jy0=2.8,an=m*.8,jl=tip-1.1-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca,tl=tongueOut(m);
+  poly(c,[[jx0-1,jy0-.9],[tip-.5,1.25],[tip-.4,2.5],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#3a1512');
+  push(jx0,jy0,an);
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.7],[.6,2.5],[-3.4,2.6]],mzS);poly(c,[[jl-4.4,-.72],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.7]],mz);
+  poly(c,[[jl-2.3,-.95],[jl-1.3,-1.05],[jl-1.7,-2.4]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);// Eckzahn unten, Schneidezahn
+  // lange Zunge: liegt auf dem Unterkiefer, ragt vorn heraus und biegt sich nach unten
+  if(tl>0)poly(c,[[1,-.7],[jl+tl*.55,-1.35],[jl+tl,-.9],[jl+tl+.3,.3],[jl+tl-.6,1.4],[jl+tl*.4,.5],[1.4,.4]],tg);
+  if(tl>2)seg(c,jl+.4,-.4,jl+tl-.5,.2,.5,tgS);
+  pop();}
+ if(lp>.03){poly(c,[[tip-4.6,2.2],[tip-.6,1.35],[tip-.5,1.3-1.3*lp],[tip-4.4,2.1-1.2*lp]],'#6a2420');rr(c,tip-4.3,2.1-.9*lp,1.4,.2+.8*lp,tooth);rr(c,tip-1.4,1.4-.8*lp,.8,.2+.7*lp,tooth);}
+ if(m>=.03||lp>.03)poly(c,[[tip-2.9,1.75-.9*lp],[tip-1.8,1.5-.9*lp],[tip-2.2,3.3]],tooth);// Eckzahn oben
+ poly(c,[[tip-1.5,-2.9+f.nose],[tip+.3,-2.1+f.nose],[tip+.5,0+f.nose*.5],[tip-1,-.4+f.nose*.5]],'#17100c');// breite Nase
+ if(f.blink>.5)rr(c,3.4,-3,1.5,.5,shade);else{rr(c,3.5,-3.7,1.2,1.2,'#0c0806');rr(c,3.9,-3.7,.5,.5,'#5a4c3c');}// kleines Auge mit Glanz
+ // Stirnfalten (nach oben gezogen, wenn er droht)
+ seg(c,-.6,-5.6-.4*lp,3.4,-5.4-.3*lp,.5,wr);seg(c,.2,-4.4-.3*lp,3.6,-4.4,.5,wr);if(lp>.3)seg(c,-1.2,-6.6,2.6,-6.6,.5,wr);
+ disk(c,-2.8-1.4*eb+.5*ef,-6.8+1.6*eb-.3*ef,2.8*e*(1-.2*eb),base);disk(c,-2.7-1.4*eb+.6*ef,-6.6+1.6*eb-.3*ef,1.4*e*(1-.3*eb),mix(dark,lt,.25));// nahes Ohr, winzig
+ seg(c,-6.8,1.6,-7.4,4.6,.6,mix(base,lt,.5));seg(c,-5,3.6,-5.4,6.6,.6,mix(base,lt,.5));// Hautfalten am Hinterkopf statt Zotteln
+};
+BAER.HEADS_FRONT.sun=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0',wr=mix(base,lt,.7);
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.4,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.2+dn,sn=4.2+.9*SH.snout;
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(6.6+1*eb)-yw*1.4,y=-5.4+1.6*eb-.4*ef;disk(c,x,y,3*e*far,base);disk(c,x+sd*-.2,y+.3,1.5*e*far,mix(dark,lt,.25));};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ poly(c,[[-6.6,-5.8],[6.6,-5.8],[8.8,-1],[8.6,4.2],[5.4,7.6],[-5.4,7.6],[-8.6,4.2],[-8.8,-1]],base);disk(c,0,-1.2,8.3,base);// breiter runder Schädel
+ // helle Schnauze, reicht bis unter die Augen
+ poly(c,[[mx-3.6+ex*.2,-2.2],[mx+3.6+ex*.2,-2.2],[mx+sn,my],[mx+sn-1.2,my+sn-.4],[mx-sn+1.2,my+sn-.4],[mx-sn,my]],mz);
+ if(m>=.03){const h=1+4.4*m,tl=tongueOut(m);rr(c,mx-2.6,my+1.2,5.2,h,'#3a1512');
+  if(tl>0)rr(c,mx-1.5,my+1.2+h*.35,3,h*.65+tl*.7,'#c86f76');// Zunge hängt heraus
+  rr(c,mx-2.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx+1.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx-3,my+1.2+h,1.3,1.7,mix(mz,shade,.45));rr(c,mx+1.7,my+1.2+h,1.3,1.7,mix(mz,shade,.45));}
+ else{rr(c,mx-.4,my+.6,.9,1.6,mix(dark,'#000000',.3));rr(c,mx-2.4,my+2.1,4.8,.8,mix(dark,'#000000',.3));}
+ if(lp>.03){rr(c,mx-2.8,my+1,5.6,.4+1*lp,'#6a2420');rr(c,mx-2.6,my+1.2,5.2,.3+.7*lp,tooth);}
+ rr(c,mx-2,my-1.8+f.nose*.5,4,2.2,'#17100c');// breite Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.6-.6;if(f.blink>.5)rr(c,x-.2,-2.9,1.5,.5,shade);else{rr(c,x,-3.6,1.2,1.2,'#0c0806');rr(c,x+.4,-3.6,.5,.5,'#5a4c3c');}}// kleine Augen
+ seg(c,ex-3,-5.4-.3*lp,ex+3,-5.4-.3*lp,.5,wr);seg(c,ex-2.2,-4.5,ex+2.2,-4.5,.5,wr);// Stirnfalten
+};
+// Brustfleck und lose Nackenhaut am Hals (Haken BAER.MARKS aus dist/baer.js; Hals vom Ansatz x0,y0 bis zum Kopf x1,y1, Breiten w0, w1)
+BAER.MARKS.sun=(c,g)=>{const {col,bc,x0,y0,x1,y1,w0,w1,gy,sx,sy,Tx,Ty,Nx,Ny}=g,bib=col.bib||col.muzzle,bibS=mix(bib,col.shade,.4),fold=mix(col.base,col.light,.55),bk=g.SH.bulk,side=Math.abs(bc),r=13.6*bk;
+ // Punkt auf der Brust: Winkel an der Schulterrundung (0 = vorn, positiv = nach unten), Abstand von der Mitte
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1;let px=-dy/l,py=dx/l;if(py>0){px=-px;py=-py;}// zum Nacken
+ const N=(u,o)=>{const w=(w0+(w1-w0)*u)/2;return [x0+dx*u+px*(w-o),gy(y0+dy*u+py*(w-o))];};
+ if(side>.5){// von der Seite: Halbmond vorn an der Brust, vom Kinn abwärts; Hautfalten im Nacken
+  const k=(side-.5)/.5,D=i=>(1+5.6*Math.sin(Math.PI*i/9))*bk*(.4+.6*k),out=[],inn=[];for(let i=0;i<=9;i++){const an=.72+i*.13;out.push(B(an,r+.8));inn.push(B(an,r+.8-D(i)));}
+  poly(c,[...out,...inn.slice().reverse()],bib);const sh=[];for(let i=3;i<=7;i++)sh.push(B(.72+i*.13,r+.8-D(i)+1.1));poly(c,[...inn.slice(3,8),...sh.reverse()],bibS);// Rand zum Fell
+  for(const an of [-1.35,-1.62,-1.9]){const [ax,ay]=B(an,r-.4),[bx,by]=B(an+.16,r-4.2);seg(c,ax,ay,bx,by,.6,fold);}}// lose Nackenhaut: Falten am Widerrist hinter dem Kopf
+ else{// von vorn: Hufeisen mitten auf der Brust, die Arme zeigen nach oben
+  const k=1-side*.6,R=7.4*bk,hs=g.SH.headS,cx=(x0+x1)/2+bc*2,cy=y1+9.6*hs+R*.35,Ri=R*.55,out=[],inn=[];
+  for(let i=0;i<=10;i++){const an=Math.PI*(-.1+1.2*i/10);out.push([cx+Math.cos(an)*R*k,gy(cy-R*.35+Math.sin(an)*R)]);inn.push([cx+Math.cos(an)*Ri*k,gy(cy-R*.35-1+Math.sin(an)*Ri)]);}
+  poly(c,[...out,...inn.reverse()],bib);
+  for(const sd of [-1,1])for(const v of [.2,.4]){const yy=y0+dy*v,xx=x0+dx*v+sd*(w0+(w1-w0)*v)*.4*k;seg(c,xx,yy,xx-sd*1.6,yy+1.4,.6,fold);}}
+};
+// Fell: tiefschwarz und kurz; Borneo mit orangegelbem Hufeisen, Malaienbär mit cremegelbem Fleck und graugelber Schnauze
+BAER.COATS.sunborneo=[
+ {id:'black',name:'Black',w:5,base:'#1f1a17',light:'#4a4038',shade:'#120f0d',dark:'#070605',muzzle:'#cda064',bib:'#e3a443',claw:'#ddd1b6'},
+ {id:'rusty',name:'Rusty Black',w:2,base:'#2a1f18',light:'#4a3a2c',shade:'#1b140f',dark:'#0c0907',muzzle:'#d1a46a',bib:'#e9a23c',claw:'#ddd1b6'}];
+BAER.COATS.sun=[
+ {id:'black',name:'Black',w:5,base:'#221d1a',light:'#4d443b',shade:'#14110f',dark:'#080706',muzzle:'#ad9c78',bib:'#e8d299',claw:'#d9cdb2'},
+ {id:'brownish',name:'Brownish Black',w:2,base:'#2d241d',light:'#4d4034',shade:'#1d1712',dark:'#0d0a08',muzzle:'#b3a07a',bib:'#e3c98c',claw:'#d9cdb2'},
+ {id:'palebib',name:'Pale Bib',w:2,base:'#221d1a',light:'#4d443b',shade:'#14110f',dark:'#080706',muzzle:'#b8aa8a',bib:'#f1e5bf',claw:'#d9cdb2'}];
 })();

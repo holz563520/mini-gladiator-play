@@ -150,7 +150,7 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
 // Notausschalter: ?stierLaut=0 macht alle Laute stumm (in stier-sound.js), ?stierLautReiter=0 blendet den Reiter aus.
 const LT={breed:S.FIRST,form:'bull',D:null,kind:'moo',timer:null,load:null};ED.lt=LT;
 if(new URLSearchParams(location.search).get('stierLautReiter')==='0')$('lautReiter').remove();
-function ltLaden(){if(LT.load)return LT.load;const V='4d1255f9',v=V.startsWith('__')?Date.now().toString(36):V;
+function ltLaden(){if(LT.load)return LT.load;const V='b7095c0b',v=V.startsWith('__')?Date.now().toString(36):V;
  return LT.load=new Promise((ok,no)=>{const s=el('script',{src:'stier-sound.js?v='+v});s.onload=()=>{ltBauen();ok();};s.onerror=no;document.head.append(s);});}
 const RUF={moo:'muht',grunt:'grunzt',roar:'grollt'};
 function ltTier(seed){LT.D=S.create(LT.breed,seed,LT.form);const A=S.audio,P=A.profileOf(LT.breed),p=A.pitchOf(LT.D);

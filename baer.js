@@ -92,7 +92,12 @@ const BAUART={A:'Sun Bear',B:'Sloth Bear',C:'Spectacled Bear',D:'Panda',E:'Asian
 // Gestalt je Sorte (Standard = Europäischer Braunbär). Sorten ohne eigenes shape gelten als noch nicht gebaut.
 const SHAPE0={head:'br',L:43,leg:1,bulk:1,hump:4.2,belly:0,neck:12,headS:1.1,snout:1,ear:1,stop:1,claw:3.4,shag:1,legW:1,tail:1};
 const SHAPE_INFO=[['L','Rumpflänge',34,52,.5],['leg','Beinlänge',.7,1.4,.01],['bulk','Rumpfdicke',.7,1.4,.01],['hump','Schulterbuckel',0,9,.1],['belly','Bauch',-2,6,.1],['neck','Halslänge',7,20,.5],['headS','Kopfgröße',.7,1.4,.01],['snout','Schnauzenlänge',.6,1.5,.01],['ear','Ohrgröße',.5,2,.01],['stop','Stirnabsatz',0,2,.05],['claw','Krallenlänge',1,7,.1],['shag','Fell-Zotteln',0,2.5,.05],['legW','Beindicke',.7,1.4,.01],['tail','Schwanz',0,2.5,.05]];
-const SHAPES_BY={brown:{}};
+// B9 Malaienbär (Bauart A): klein, kurzes glattes Fell (keine Zotteln), kein Buckel, kurzer Hals, breiter runder Kopf mit kurzer Schnauze,
+// winzige Ohren, sehr lange Sichelkrallen, Brustfleck und lose Nackenhaut (mark:'sun', gezeichnet in dist/baer-koepfe.js über BAER.MARKS)
+const SUN={head:'sun',mark:'sun',L:36,leg:1.08,bulk:.9,hump:0,belly:.6,neck:12.5,headS:1.18,snout:.66,ear:.55,stop:.35,claw:5,shag:0,legW:.94,tail:.45};
+// Notausschalter ?baerB9=0: beide Malaienbären gelten wieder als nicht gebaut (alter Stand)
+const B9_OFF=typeof location!=='undefined'&&/[?&]baerB9=0/.test(location.search);
+const SHAPES_BY=B9_OFF?{brown:{}}:{brown:{},sun:SUN,sunborneo:{...SUN,L:35,leg:1.08,bulk:.87,headS:1.16,snout:.62,ear:.5,claw:4.8,legW:.9}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -118,7 +123,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw'])colors[k]=k==='claw'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib'])if(coat[k])colors[k]=k==='claw'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
@@ -336,7 +341,8 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  if(wide)poly(c,[...top,...[...bot].reverse()],base);
  // Brust vorn (zwischen Schulter und Hals) und Hals
  // Kopf führt die Drehung: Hals schwenkt mit dem Kopfwinkel
- const HX=bc*R.nbx+F*ch*(R.hcx-R.nbx),nw=24*bk;M[0]=1;M[4]=0;limb(c,bc*(sx+Tx*1),Math.min(sy+Ty*1,-nw/2),HX,Math.min(R.hcy,-7.75*SH.headS),nw,15.5*SH.headS,base);lay(0);
+ const HX=bc*R.nbx+F*ch*(R.hcx-R.nbx),nw=24*bk;M[0]=1;M[4]=0;limb(c,bc*(sx+Tx*1),Math.min(sy+Ty*1,-nw/2),HX,Math.min(R.hcy,-7.75*SH.headS),nw,15.5*SH.headS,base);
+ lay(0);
  // Schattierung: Bauch dunkler, Rücken und Buckel heller
  if(strip)poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*3.4,gy(y+Ny*3.4)]).concat(bot.slice(1,n).reverse()),shade);
  if(strip)poly(c,top.slice(2,n).concat(top.slice(2,n).reverse().map(([x,y],i)=>{return [x-Nx*2,y-Ny*2];})),light+'90');
@@ -345,6 +351,8 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
    if(i%2&&Math.abs(cb)>.3){const [X,Y]=top[i];seg(c,X,Y+.6,X-1.3*s-h*s*.6+qx*.5,Y-.15*s-h*.35*s-Math.abs(q)*.15,.9,mix(base,light,.5));}}
   for(let i=0;i<4;i++){const u=.25+i*.2,h=hrand(i*9.1+seed);seg(c,lerp(sx,R.hcx,u)-Nx*-8*bk*(1-u*.3),gy(lerp(sy,R.hcy,u)+ (8*bk*(1-u*.3))),lerp(sx,R.hcx,u)-1.5+qx*.6,gy(lerp(sy,R.hcy,u)+9.5*bk*(1-u*.3)+h*1.6*s),.9,shade);}}
  for(const l of LS)if(Y?dep(l)>=0:l.near)drawLeg(l);
+ // Zeichnung an Hals und Brust je Sorte (B9: Brustfleck, lose Nackenhaut), nur wenn die Sorte sie setzt; liegt vor den nahen Beinen, unter dem Kopf
+ if(SH.mark&&BAER.MARKS[SH.mark]){M[0]=1;M[4]=0;BAER.MARKS[SH.mark](c,{SH,col,bc,sb,x0:bc*(sx+Tx),y0:Math.min(sy+Ty,-nw/2),x1:HX,y1:Math.min(R.hcy,-7.75*SH.headS),w0:nw,w1:15.5*SH.headS,gy,seed,q,sx,sy,Tx,Ty,Nx,Ny});lay(0);}
  // ---- Kopf (Zeichner je Sorte)
  {const hs=SH.headS,o={t,breathe:R.breathe,prim:BAER.prim,f:R.face};M[1]=0;M[2]=0;M[3]=1;M[4]=HX;M[5]=Math.min(R.hcy,G-6.5*hs);TS=1;
   if(Math.abs(ch)>=.5){// von der Seite; beim Wenden wird die Schnauze kürzer, je weiter der Kopf zum Betrachter dreht
@@ -356,7 +364,7 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  c.restore();return R;}
 // Kopf von vorn (Ersatz, wenn die Sorte keinen eigenen hat): o.yaw -1…1 schiebt Schnauze und Augen zur Seite, in die der Kopf schaut
 function headFront(c,D,SH,col,o){const mx=(o.yaw||0)*3;disk(c,-5.4,-6.2,2.6,col.base);disk(c,5.4,-6.2,2.6,col.base);disk(c,0,0,8,col.base);disk(c,mx,2.6,4,col.muzzle||col.light);rr(c,mx-1.4,.6,2.8,2,'#17100c');rr(c,mx*.6-4.2,-2.8,1.3,1.3,'#120c08');rr(c,mx*.6+2.9,-2.8,1.3,1.3,'#120c08');}
-BAER.HEADS_FRONT={};
+BAER.HEADS_FRONT={};BAER.MARKS={};
 function headPlain(c,D,SH,col){disk(c,0,0,7.6,col.base);poly(c,[[3,-5],[13.5,-2],[14,1.5],[6,5],[0,6]],col.base);rr(c,12.4,-2.2,2,2,'#17100c');rr(c,4.6,-2.6,1.2,1.2,'#120c08');}
 // ---------------------------------------------------------------- Wunden und Blut am Bären (B3): sitzen an der getroffenen Stelle und wandern mit dem Körper
 // Stellen: kopf, hals, brust, bauch, vl (Vorderpranke), hl (Hinterlauf). Wunde: {part,u,v,size 1–6,kind: claw|bite|cut|stab|blunt,seed}
