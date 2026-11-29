@@ -448,6 +448,11 @@ function trampelSetzen(z,X,Y){var b=z.bau;if(!b||!z.wg||!z.wg.ans||Y<0||Y>=WY-1)
  var C=new Map(),w=sicht(z,X>>6,Y>>6,C);if(!w||w.W[q])return false;var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return false;
  b.tk=z.tick;merk(b,X,Y);s.weg[q]=T_PFAD;if(g)s.flag[q]|=F_ROD;b.zaehler++;return true}
 function trampelWeg(z,X,Y){var b=z.bau;if(!b)return false;var s=stk(b,X,Y),q=qi(X,Y);if(!s||s.weg[q]!==T_PFAD)return false;b.tk=z.tick;merk(b,X,Y);s.weg[q]=0;leerRaeumen(b,X,Y);b.zaehler++;return true}
+// N12e0a Besucher-Lasttest mit Originalgrafik (nur ?nosave&lasttest): Wege fertig und gerodet direkt in die Wegschicht schreiben, L = [X,Y,Wegbyte,…].
+// Kein Befehl, kein Gold, keine Baustelle; Gebäudefelder bleiben unberührt. Nur für die Probewelt aus lastpark.js, nie im Spielstand (nosave).
+function probeWege(z,L){if(!z.bau)z.bau=neu();var b=z.bau,n=0;b.tk=z.tick;
+ for(var i=0;i<L.length;i+=3){var X=L[i],Y=L[i+1];if(Y<0||Y>=WY)continue;var s=stk(b,X,Y,true),q=qi(X,Y);if(s.art[q])continue;s.weg[q]=L[i+2];s.flag[q]|=F_ROD;merk(b,X,Y);n++}
+ b.zaehler++;return n}
 function stueck(b,k){var s=b.st.get(k);if(!s)return null;var a=new Uint8Array(PACK);a.set(s.art,0);a.set(s.kn,FELDER);a.set(s.kw,FELDER*2);a.set(s.flag,FELDER*3);
  new Uint32Array(a.buffer,FELDER*4,FELDER).set(s.raum);a.set(s.weg,FELDER*8);return a}
 function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear();return L}
@@ -455,7 +460,7 @@ function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear
 var B={T_PFAD:T_PFAD,KLASSE:KLASSE,KLASSE_NAME:KLASSE_NAME,klasseAn:function(v){if(v!=null)KL_AN=!!v;return KL_AN},trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
  ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},rampeAn:function(v){if(v!=null)RAMPE=!!v;return RAMPE},
- feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};
+ feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,probeWege:probeWege,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BAU=B;
 })(typeof self!=='undefined'?self:this);
 

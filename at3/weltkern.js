@@ -247,6 +247,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='bruPruefen'){bauLaden();self.postMessage({art:'bruPruefen',id:d.id,erg:d.wert?self.AT3BRU.pruefen(z,d.wert):null,anfang:d.anfang?self.AT3BRU.anfang(z,d.anfang.x,d.anfang.y):null,stueck:d.anfang?self.AT3BRU.info(z,d.anfang.x,d.anfang.y):null})}      // N11b3b: auch nur Anfang und angetipptes Stück   // N11b2: Geisterstück (nichts ändert sich), für N11b3
  else if(d.art==='pfadsinn')pfadsinn(d);   // N12c2a: Plan gegen die Wegregeln prüfen (nichts ändert sich)
  else if(d.art==='parkgrundriss')parkgrundriss(d);   // N12d: Baupaket für die Parkfläche suchen (nichts ändert sich)
+ else if(d.art==='lastpark'){if(!self.AT3LASTPARK)importScripts('lastpark.js'+self.location.search);self.AT3LASTPARK.anfrage(z,d,{bauLaden:bauLaden,nachBau:function(){version();neuesBild=true;bauSenden()}})}   // N12e0a: Riesenpark als Probewelt (nur ?nosave&lasttest)
  else if(d.art==='masterplan')masterplan(d);   // N12d2a: Masterplan in Ausbaustufen (einmal je Gelände, nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}

@@ -12,17 +12,20 @@ var DX=[1,0,-1,0],DY=[0,1,0,-1],TEMPO={1:40,2:12,3:48};   // Fortschritt je Schr
 // ── Gelände: K × K Parks aus einem Baupaket, Straßen dazwischen ──
 // v = Vorschlag (masterplan.js), PG = parkgrundriss.js (Feldcodes). lauf: 0 nichts, 1 Weg, 2 Schleife, 3 Straße. bauten: Rechtecke fürs Hintergrundbild.
 function gelaende(v,K,PG){var xs=[v.x],ys=[v.y],xe=[v.x+v.w],ye=[v.y+v.h];(v.anschluss||[]).forEach(function(f){xs.push(f[0]);ys.push(f[1]);xe.push(f[0]+1);ye.push(f[1]+1)});
- var x0=Math.min.apply(null,xs)-2,y0=Math.min.apply(null,ys)-2,tw=Math.max.apply(null,xe)+2-x0,th=Math.max.apply(null,ye)+1-y0,w=tw*K+1,h=(th+1)*K+1,lauf=new Uint8Array(w*h),bauten=[],a,b,x,y;
- function setz(x,y,c){if(x>=0&&y>=0&&x<w&&y<h&&(!lauf[y*w+x]||c!==3))lauf[y*w+x]=c}
- for(y=0;y<h;y++)for(a=0;a<=K;a++)lauf[y*w+Math.min(w-1,a*tw)]=3;                    // Straßen senkrecht
- for(b=0;b<=K;b++){y=Math.min(h-1,b*(th+1));for(x=0;x<w;x++)lauf[y*w+x]=3}           // Straßen waagerecht
+ var x0=Math.min.apply(null,xs)-2,y0=Math.min.apply(null,ys)-2,tw=Math.max.apply(null,xe)+2-x0,th=Math.max.apply(null,ye)+1-y0,w=tw*K+1,h=(th+1)*K+1,lauf=new Uint8Array(w*h),art=new Uint8Array(w*h),bauten=[],ringe=[],a,b,x,y;
+ // N12e0a: art = Herkunft je Feld für die echte Wegschicht (1 Ring, 2 Nebenweg, 3 Schleife, 4 Dienstweg, 5 Straße, 6 Anschluss, 7 Häuschen); lauf bleibt wie bisher
+ function setz(x,y,c,o){if(x>=0&&y>=0&&x<w&&y<h&&(!lauf[y*w+x]||c!==3)){lauf[y*w+x]=c;if(o)art[y*w+x]=o}}
+ function dienst(x,y){if(x>=0&&y>=0&&x<w&&y<h&&!art[y*w+x])art[y*w+x]=4}
+ for(y=0;y<h;y++)for(a=0;a<=K;a++){lauf[y*w+Math.min(w-1,a*tw)]=3;art[y*w+Math.min(w-1,a*tw)]=5}      // Straßen senkrecht
+ for(b=0;b<=K;b++){y=Math.min(h-1,b*(th+1));for(x=0;x<w;x++){lauf[y*w+x]=3;art[y*w+x]=5}}           // Straßen waagerecht
  for(b=0;b<K;b++)for(a=0;a<K;a++){var ox=a*tw-x0,oy=b*(th+1)-y0+1;
-  v.wege.forEach(function(f){if(f[2]!==PG.DW)setz(f[0]+ox,f[1]+oy,f[2]===PG.WS?2:1)});
-  (v.anschluss||[]).forEach(function(f){setz(f[0]+ox,f[1]+oy,1)});
-  var ly=(v.anschluss&&v.anschluss.length)?v.anschluss[v.anschluss.length-1]:null;
-  if(ly){var sx=ly[0]+ox,sy=ly[1]+oy;for(y=sy+1;y<(b+1)*(th+1)&&y<h;y++){if(lauf[y*w+sx]===3)break;setz(sx,y,1)}}
-  v.gebaeude.forEach(function(g){bauten.push({x:g.x+ox,y:g.y+oy,w:g.w,h:g.h,art:g.art});if(g.haus){setz(g.haus.ein[0]+ox,g.haus.ein[1]+oy,1);setz(g.haus.aus[0]+ox,g.haus.aus[1]+oy,1)}})}
- return{w:w,h:h,lauf:lauf,bauten:bauten,K:K,tw:tw,th:th}}
+  v.wege.forEach(function(f){if(f[2]!==PG.DW)setz(f[0]+ox,f[1]+oy,f[2]===PG.WS?2:1,f[2]===PG.WS?3:f[2]===PG.HR?1:2);else dienst(f[0]+ox,f[1]+oy)});
+  (v.anschluss||[]).forEach(function(f){setz(f[0]+ox,f[1]+oy,1,6)});
+  if(v.ring)ringe.push({x:v.ring.x+ox,y:v.ring.y+oy,w:v.ring.w,h:v.ring.h});
+ var ly=(v.anschluss&&v.anschluss.length)?v.anschluss[v.anschluss.length-1]:null;
+  if(ly){var sx=ly[0]+ox,sy=ly[1]+oy;for(y=sy+1;y<(b+1)*(th+1)&&y<h;y++){if(lauf[y*w+sx]===3)break;setz(sx,y,1,6)}}
+  v.gebaeude.forEach(function(g){bauten.push({x:g.x+ox,y:g.y+oy,w:g.w,h:g.h,art:g.art,id:g.id,dreh:g.dreh|0,haus:g.haus?{ein:[g.haus.ein[0]+ox,g.haus.ein[1]+oy],aus:[g.haus.aus[0]+ox,g.haus.aus[1]+oy]}:null});if(g.haus){setz(g.haus.ein[0]+ox,g.haus.ein[1]+oy,1,7);setz(g.haus.aus[0]+ox,g.haus.aus[1]+oy,1,7)}})}
+ return{w:w,h:h,lauf:lauf,art:art,bauten:bauten,ringe:ringe,K:K,tw:tw,th:th}}
 
 // ── Besucher als Zahlenfelder ──
 function zz(s){s.r^=s.r<<13;s.r>>>=0;s.r^=s.r>>>17;s.r^=s.r<<5;s.r>>>=0;return s.r}

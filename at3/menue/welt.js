@@ -8,6 +8,8 @@ AT3ED.menue('welt',function(el){
   '<p><button class="knopf" id="wGrundriss">Parkgrundriss und Standortsuche<small>Ring, Buden außen, Attraktion mit Schleife, Dienstweg · Lagen und Ausrichtungen vergleichen · Alternativen bei Platzmangel (N12d)</small></button></p>'+
   '<p><button class="knopf" id="wMasterplan">Masterplan in Ausbaustufen<small>First Loop bis Grand Circuit · Bereiche und Korridore je Stufe · Erfolgsprüfung, erst grün dann die nächste Stufe (N12d2)</small></button></p>'+
   (/[?&]last=0/.test(location.search)?'':'<p><button class="knopf" id="wLast">Besucher-Lasttest<small>Pixeltest ohne Originalgrafik · Riesenpark aus Grand-Circuit-Parks · 500 bis 50.000 Besucher per Regler · Bilder/s, Zeichen- und Rechenzeit</small></button></p>')+
+  (/[?&]n12e0=0/.test(location.search)?'':'<p><button class="knopf" id="wLastOrig">Lasttest mit Originalgrafik<small>Öffnet das Spiel ohne Spielstand mit dem Riesenpark in der echten Kartenansicht · echte Wege, Gebäude, Zoomstufen · Besucherfiguren folgen (N12e0b)</small></button>'+
+   ' Park <select id="wLastK"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option></select></p>')+
   '<p><button class="knopf" id="wErfindungen">Erfindungen<small>Was der Baumeister-Erfinder freischaltet · Voraussetzung, Probelauf, Reihenfolge · Prüfer (N12f3)</small></button></p>'+
   '<p><button class="knopf" id="wBaumeister">Baumeister-Erfinder<small>Figur, Vorstellung, Sprüche je Anlass und Stimme · Datenprüfer (N12f2a)</small></button></p>'+
   '<ul><li>Geländeprobe <span class="leise">(G4)</span></li><li>Bauvorschau, Raumhülle, Kollision <span class="leise">(G5)</span></li></ul>'+
@@ -27,6 +29,8 @@ AT3ED.menue('welt',function(el){
  // Lasttest Besucher (Rückmeldung N12d2a): besucherlast.js im eigenen Kern, Menü erst beim Antippen; Notausschalter ?last=0
  var wl=el.querySelector('#wLast');if(wl)wl.onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Baumeister lädt Besucher ein … alle.</p>';
   AT3ED.lade('welt','menue/besucherlast.js').then(function(){return AT3_BESUCHERLAST.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Lasttest abgesagt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
+ // N12e0a: Lasttest mit Originalgrafik = das Spiel selbst mit ?nosave&lasttest=K (Riesenpark aus lastpark.js im Weltkern), in einem neuen Tab; Notausschalter ?n12e0=0
+ var wo=el.querySelector('#wLastOrig');if(wo)wo.onclick=function(){var k=+el.querySelector('#wLastK').value||3;window.open('index.html?nosave&lasttest='+k,'_blank')};
  // N12d2a: Masterplan in Ausbaustufen (masterplan.js mit Standortsuche und Datentafeln erst beim Antippen)
  el.querySelector('#wMasterplan').onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Baumeister zeichnet vier Stufen … der Erfinder radiert die erste weg.</p>';
   AT3ED.lade('welt','menue/masterplan.js').then(function(){return AT3_MASTERPLAN.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Masterplan verlegt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};

@@ -18,7 +18,8 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='21f073e2', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a383d3d3', T_SKRIPT=performance.now(), S=window.AT3_64;
+if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -393,7 +394,17 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));
   if(/[?&]nosave\b/.test(location.search)&&/[?&]karrenprobe\b/.test(location.search))karrenprobe();
   if(/[?&]nosave\b/.test(location.search)&&/[?&]warenprobe\b/.test(location.search))warenprobe();
-  if(/[?&]nosave\b/.test(location.search)&&/[?&]fpprobe\b/.test(location.search))fpprobe()}},250)}
+  if(/[?&]nosave\b/.test(location.search)&&/[?&]fpprobe\b/.test(location.search))fpprobe();
+  var lt=/[?&]nosave\b/.test(location.search)&&/[?&]lasttest(?:=(\d+))?/.exec(location.search);if(lt)lasttest(Math.max(1,Math.min(8,+(lt[1]||3))))}},250)}
+// N12e0a Besucher-Lasttest mit Originalgrafik (nur ?nosave&lasttest=K, K Parks je Seite 1–8, Standard 3): der Weltkern setzt den Riesenpark aus K × K Grand-Circuit-Parks
+// in die Spielwelt (lastpark.js: Wegschicht und Anlagefelder in bau.js), hier kommen nur die Bilderliste (feste Objekte der Karte) und die Kamera dorthin. Nichts wird gespeichert.
+var LP_FEST=[];
+function lasttest(K){if(/[?&]n12e0=0/.test(location.search)){window.AT3SPIEL.lasttest={aus:true};$('weltInfo').textContent=t('probe.lastAus');return}      // Notausschalter ?n12e0=0
+ var k=KARTE.kam();if(!k||!KERN.lastpark)return;$('weltInfo').textContent=t('probe.lastSucht',{k:K});
+ KERN.lastpark({K:K,x:k[0],y:k[1]}).then(function(d){var e=d&&d.erg;window.AT3SPIEL.lasttest=d||{fehler:'none'};
+  if(!e){$('weltInfo').textContent=t(d&&d.aus?'probe.lastAus':'probe.lastFehler',{e:d&&d.fehler||'?'});return}
+  LP_FEST=e.fest;e.fest.forEach(function(f){spaetObjekt(f.art)});festAlle(FEST_BASIS);KARTE.geh(e.mx,e.my);
+  $('weltInfo').textContent=t('probe.lastFertig',{k:K,b:e.zahl.bauten,w:e.zahl.wege,x:e.w,y:e.h})})}
 // FP3-Probe (nur mit ?nosave&fpprobe): First person einschalten, dann 0, 20 und 100 gedachte Arbeiter und Karren je 3 s um den Gladiator laufen lassen
 // (Kamera dreht sich langsam, jedes Bild neu) und die Bildzeit p95 je Stufe zeigen. Budget wie in der Kartei: Figuren in First Person (budgets.json „figuren“).
 function fpprobe(){var P=window.AT3SPIEL.fpprobe={fertig:false,stufen:null};$('weltInfo').textContent=t('probe.fpLaeuft');
@@ -541,7 +552,7 @@ function herkunftText(g){var h=g.her,b=g.geb;if(!h)return '';var a=t('glad.ort.'
 // N12f2c: Bauhütte, Baumeister und Plantisch (plantisch.js, erst wenn der Weltkern den Platz der Bauhütte meldet). Notausschalter ?n12f2c=0
 var PT_AUS=/[?&]n12f2c=0/.test(location.search), PT_ARTEN={'drafting-shed':1,'baumeister-figur':1,'bm-zeichen':1}, PT_O=null, PT_L=null, PT_STAND=null, FEST_BASIS=[];
 function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH.fest(GLAD.bauhuette):[]}
-function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest()))}
+function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST))}
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
@@ -766,7 +777,8 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
+function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}      // N12e0a: Bild im Lasttest-Park → Objektkarte
+ if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';
  e.innerHTML='<b>'+esc(t('leiche.titel',{n:l.name}))+'</b>'+(l.her?'<br><span class="leise">'+esc(t('leiche.her',{o:l.her}))+'</span>':'')+(l.ursache?'<br>'+esc(t('leiche.ursache',{u:l.ursache})):'')+'<br><span class="leise">'+esc(t('leiche.info'))+'</span>';
  sprich(t('leiche.titel',{n:l.name}))}
