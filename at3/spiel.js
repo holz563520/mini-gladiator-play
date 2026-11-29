@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='71d8ccbf', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='2c9629ea', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -179,7 +179,7 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
   if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
    ORT_HTML+=marktHtml(m);infoZeigen()},function(){});
   // N13b: Reisende des Orts vom Weltkern (weg, zu Gast, auf dem Weg hierher; reisegruende.js, Notausschalter ?n13b=0)
-  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen);infoZeigen();
+  if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen)+(m.soldaten?soldHtml(m.soldaten):'');if(m.soldaten)window.AT3SPIEL.ort.soldaten=m.soldaten;infoZeigen();   // N13c: Soldaten
    // N15b2a: Ladung der Händler an den echten Reisen (Weltkern: wer kommt und geht; Marktkern: was sie tragen und an Zoll zahlen)
    var HO=m.handel;if(HO&&KARTE&&KARTE.ladung&&HO.schl&&HO.schl.length)KARTE.ladung(HO.schl).then(function(l){if(tip!==ORT_LETZT||!l||!l.ladung)return;
     window.AT3SPIEL.ort.handel={kommen:HO.nKommen,gehen:HO.nGehen,ladung:l.ladung,tag:l.tag};ORT_HTML+=zugHtml(HO,l.ladung,m.tick);infoZeigen()},function(){})},function(){})},function(){})}
@@ -194,6 +194,13 @@ function zugHtml(HO,L,tick){var TG=12000,rows=HO.kommen.concat(HO.gehen),h='<det
   h+='<tr><td>'+esc(t('zug.art.'+x.gi+(x.rueck?'r':'')))+'</td><td>'+esc(e?e.vonName+' → '+e.nachName:'?')+'</td><td>'+last+'</td><td>'+(e&&e.zoll>0.05?flurZahl(e.zoll):'–')+'</td><td>'+esc(wann)+'</td></tr>'});
  var mehr=HO.nKommen+HO.nGehen-rows.length;
  return h+'</table>'+(mehr>0?'<span class="leise">'+esc(t('zug.mehr',{n:mehr}))+'</span><br>':'')+'<span class="leise">'+esc(t(voll?(zg>0.05?'zug.witz.zoll':'zug.witz.voll'):'zug.witz.leer'))+'</span></details>'}
+// N13c: eine Zeile Soldaten (Garnison und Truppenart, draußen je Art, zu Gast, im Anmarsch) und ein Spruch
+function soldHtml(o){if(!o.garnison&&!o.wegM&&!o.gastM&&!o.kommenM)return '';
+ var g=function(M){return Object.keys(M).sort(function(a,b){return M[b]-M[a]||(a<b?-1:1)}).map(function(k){return t('sold.art.'+k)+' '+M[k]}).join(', ')},
+  L=[t('sold.garnison',{n:o.garnison,truppe:t('sold.truppe.'+o.truppe)})+(o.sitz?' '+t('sold.sitz'):'')];
+ if(o.wegM)L.push(t('sold.weg',{n:o.wegM,g:g(o.weg)}));if(o.gastM)L.push(t('sold.gast',{n:o.gastM,g:g(o.gast)}));if(o.kommenM)L.push(t('sold.kommen',{n:o.kommenM,g:g(o.kommen)}));
+ var top=Object.keys(o.weg).sort(function(a,b){return o.weg[b]-o.weg[a]})[0]||Object.keys(o.kommen)[0]||'none';
+ return '<br>'+esc(L.join(' · '))+'<br><span class="leise">'+esc(t('sold.witz.'+top))+'</span>'}
 // N13b: eine Zeile Reisende (je Gruppe die häufigsten Gründe) und ein Spruch
 function reiseHtml(o){if(!o.wegN&&!o.gastN&&!o.kommenN)return '<br><span class="leise">'+esc(t('reise.keiner'))+'</span>';
  var g=function(M){return Object.keys(M).sort(function(a,b){return M[b]-M[a]||(a<b?-1:1)}).slice(0,3).map(function(k){return t('reise.grund.'+k)+' '+M[k]}).join(', ')},
@@ -260,6 +267,7 @@ function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&
  $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
+ if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
  KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));
   if(/[?&]nosave\b/.test(location.search)&&/[?&]karrenprobe\b/.test(location.search))karrenprobe();

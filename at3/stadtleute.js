@@ -20,6 +20,7 @@ var ALTER={arbeiter:[14,60],vorarbeiter:[22,62],kopf:[25,70]};
 // Kontakt-Bits (für spätere Schritte): 1 angegriffen, 2 bestochen, 4 angeworben, 8 wichtig für die Geschichte
 var KONTAKT={angegriffen:1,bestochen:2,angeworben:4,geschichte:8};
 function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.exports?require('./herrscher.js'):null)}
+function SOM(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten fehlen daheim
 function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
 function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.exports?require('./wohnort.js'):null)}   // N9a2
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
@@ -103,7 +104,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  return bereit().then(function(D){var t=Date.now(),w=z.wg,O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
-  var RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
+  var RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
    if(p&&WO&&!WO.AUS&&p.k===O.k){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}return p};   // N9a2: Wohnort jeder gezeigten Person (wenige Mikrosekunden)
   if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);an(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){an(e.kopfP)});if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
   else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){an(a.geb.kopf);a.geb.vorarbeiter.forEach(an)}}

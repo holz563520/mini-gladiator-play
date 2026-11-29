@@ -11,6 +11,7 @@
 (function(root){
 'use strict';
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
+function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Begleitschutz
 function OR(){return root.AT3ORTE||(typeof module!=='undefined'&&module.exports?require('./orte.js'):null)}
 var TAG=12000, MAX_N=120000, MAX_ORTE=32768, GRUND_BIT=32, RUECK=1<<18;
 var GRUENDE=['trade','supply','tax','arena','faith','politics','village'];
@@ -60,7 +61,7 @@ function anzahl(q,h){return((q/1000)|0)+((h%1000)<q%1000?1:0)}
 // ── Reisen eines Orts für den Tag d (Aufruf zur Zeit t) ──
 function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0,L;
  function los(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;if(z.rei.n>=MAX_N)return;
-  var i=RS().anlegen(z,k,ziel,GR[gi].p,t+(h%TAG),wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++}}
+  var i=RS().anlegen(z,k,ziel,GR[gi].p,t+(h%TAG),wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++;if(z.rei.so&&SO())SO().begleit(z,k,ziel,gi,GR[gi].p,t+(h%TAG),h)}}   // N13c: Begleitschutz für Steuerzüge und reiche Karawanen
  for(var gi=0;gi<GR.length;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),j,n,v;
   if(gi===0){n=anzahl(R.je[g],h);if(!n)continue;L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(!L.length)continue;
    for(j=0;j<n;j++){var hj=mix(h+j);los(gi,L[hj%L.length],mix(hj^0x55))}}
