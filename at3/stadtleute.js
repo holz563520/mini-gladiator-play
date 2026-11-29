@@ -22,6 +22,7 @@ var KONTAKT={angegriffen:1,bestochen:2,angeworben:4,geschichte:8};
 function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.exports?require('./herrscher.js'):null)}
 function SOM(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten fehlen daheim
 function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
+function HKW(){if(root.AT3HERKUNFT)return root.AT3HERKUNFT;if(typeof module!=='undefined'&&module.exports)return require('./herkunft.js');if(typeof root.importScripts==='function'){try{root.importScripts('herkunft.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3HERKUNFT}return null}   // N9c2
 function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.exports?require('./wohnort.js'):null)}   // N9a2
 function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}   // N10a2
 function RLM(){if(root.AT3REICHSLEUTE)return root.AT3REICHSLEUTE.AUS?null:root.AT3REICHSLEUTE;if(typeof module!=='undefined'&&module.exports){var m=require('./reichsleute.js');return m.AUS?null:m}
@@ -98,13 +99,13 @@ function ortVon(seed,gen,A,k,D){var key=gen+':'+(seed>>>0)+':'+k,O=CACHE.get(key
  if(!A||!A.orte||k<0||k>=A.kopf[0])return null;
  var w=D.OB.wahl(seed,A,k,D,D.ON),r=w.roh,u=A.hs&&A.hs.ort?A.hs.ort[k]:0,chef=null;
  if(u&&HR()&&H()&&!H().AUS){var e=HR().einheit(A.hs,A.vk,u-1);chef=H().vorsteher(seed,k,A.orte[k]>>>24,e)}
- O=aufbau({seed:seed,k:k,kultur:r.kultur,einw:w.bilanz.einwohner,chef:chef},w.opt.liste,D.SLD.G);O.name=w.name;
+ O=aufbau({seed:seed,k:k,kultur:r.kultur,einw:w.bilanz.einwohner,chef:chef},w.opt.liste,D.SLD.G);O.name=w.name;O.biom=w.opt.biom||'';   // N9c2: Biom für die Herkunftsgeschichte
  CACHE.set(key,O);if(CACHE.size>MERK)CACHE.delete(CACHE.keys().next().value);return O}
 // Anfrage d = {art:'leute', id, k, frage: 'ort' | 'geb' | 'seite' | 'person', geb, seite, nr}. Antwort {art:'leute', id, frage, k, ms, …} (Promise)
 function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  if(AUS){a.fehler='aus';return Promise.resolve(a)}
  if(!z||!z.wg||!z.wg.ans){a.fehler='keine Welt';return Promise.resolve(a)}
- return bereit().then(function(D){var t=Date.now(),w=z.wg;
+ return bereit().then(function(D){var t=Date.now(),w=z.wg,HKM=d.frage==='herkunft'?HKW():null;if(HKM&&!HKM.AUS){d.k=HKM.kVon(w.ans,d.zelle|0);a.k=d.k}   // N9c2: Herkunft eines Gladiators (Erdzelle → Ort)
   // N9d: Herrschaft über mehrere Orte (reichsleute.js): Herrscher, Hof, Äste zu Vasallen und Orten
   if(d.frage==='reich'||d.frage==='ortreich'){var RL=RLM();if(!RL){a.fehler='aus';return a}var r=RL.reich(w.seed>>>0,w.ans,d,D.ON);if(r.fehler)a.fehler=r.fehler;else a.reich=r;a.ms=Date.now()-t;return a}
   var O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
@@ -126,6 +127,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
    var qs=d.M!=null?WO.listeVonPlan(d.m|0,d.M|0,art.n):[d.q|0].filter(function(q){return q>=0&&q<art.n}),nrs=[];qs.forEach(function(q){var b=WO.bewohner(O,P,d.hid,q);if(b)nrs=nrs.concat(b.nr)});
    var s1=Math.max(0,d.seite|0),L1=[];for(var q1=s1*SEITE;q1<nrs.length&&q1<s1*SEITE+SEITE;q1++)L1.push(an(person(O,nrs[q1],M)));
    a.haus={id:d.hid,qs:qs,n:art.n,je:art.je,stand:art.stand,zahl:nrs.length,seite:s1,seiten:Math.max(1,Math.ceil(nrs.length/SEITE)),leute:L1}}
+  else if(d.frage==='herkunft'){if(!HKM||HKM.AUS){a.fehler='aus';return a}a.her=HKM.weltkern(z,O,P,WO,d,root.AT3WG)}   // N9c2: früheres Wohnhaus, Arbeitsplatz, Geschichte
   else a.fehler='unbekannte Frage';
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 

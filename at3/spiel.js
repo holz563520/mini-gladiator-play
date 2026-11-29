@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ed6fdc91', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c8ad7bfb', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -210,12 +210,17 @@ function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(windo
  .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
  // N9a2: „Show home“: Karte zum Ort (nah), dann beim Bildkern nach Haus q fragen, bis der Stadtplan da ist; hinschauen und das Haus mit einer Raute hervorheben
 var HEIM_NR=0;
-function heimZeigen(k,w,punkt){if(!KARTE||!w||w.art!=='haus')return Promise.resolve(false);var nr=++HEIM_NR;KARTE.hausMarke(null);
+function heimZeigen(k,w,punkt){if(!KARTE||!w||(w.art!=='haus'&&w.art!=='bau'))return Promise.resolve(false);var fr=w.art==='bau'?'bau':'haus';   // N9c2: auch der frühere Arbeitsplatz (Frage bau)
+ var nr=++HEIM_NR;KARTE.hausMarke(null);
  for(var i=0;i<24;i++){var c=KARTE.kamera();if(!c.globus&&c.lod<=1)break;KARTE.zoom(-1)}if(punkt)KARTE.zeigeAuf(punkt[0],punkt[1]);
  try{$('weltCv').scrollIntoView({block:'center'})}catch(x){}window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,sucht:true};
- return new Promise(function(ok){var n=0;(function suche(){if(nr!==HEIM_NR)return ok(false);KARTE.frage('haus',{k:k,hid:w.id,q:w.q,n:w.n}).then(function(a){if(nr!==HEIM_NR)return ok(false);
+ return new Promise(function(ok){var n=0;(function suche(){if(nr!==HEIM_NR)return ok(false);KARTE.frage(fr,{k:k,hid:w.id,q:w.q,n:w.n}).then(function(a){if(nr!==HEIM_NR)return ok(false);
   if(a&&a.haus){var h=a.haus;KARTE.zeigeAuf(h.x+h.w/2,h.y+h.h/2);KARTE.hausMarke(h);window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,x:h.x,y:h.y,w:h.w,h:h.h,m:h.m,M:h.M};return ok(true)}
-  if(a&&a.da||++n>60){window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,fehlt:true};return ok(false)}setTimeout(suche,500)})})()})}
+  if(a&&a.da||++n>60){window.AT3SPIEL.heim={k:k,id:w.id,q:w.q,fehlt:true,ohne:!!(a&&a.ohne)};return ok(false)}setTimeout(suche,500)})})()})}
+// N9c2: Herkunft eines Gladiators (herkunft.js, erst beim ersten Antippen geladen): Geschichte, früheres Wohnhaus und Arbeitsplatz im Herkunftsort. Notausschalter ?n9c2=0
+var HER_AUS=/[?&]n9c2=0/.test(location.search);
+function herkunftOeffnen(k,gl){skript('herkunft.js','AT3HERKUNFT').then(function(){return window.AT3HERKUNFT.oeffnen({el:$('karte'),kern:KERN,json:holeJson,esc:esc,zelle:gl.her.ortId,pid:k.id,zeige:heimZeigen,
+ zurueck:function(){KARTE&&KARTE.hausMarke(null);personKarte.still=true;personKarte(k)}})}).then(function(R){if(R)window.AT3SPIEL.angetippt='herkunft:'+k.id},function(e){console.warn('Herkunft:',e)})}
 function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
  ortLaden()
  .then(function(D){if(tip!==ORT_LETZT)return;var O=window.AT3ORTE,b=O.bilanz(WSEED,r,D,r.einwZ),AP=window.AT3POSTEN,b0=r.g0!=null&&r.g0!==r.g?O.bilanz(WSEED,Object.assign({},r,{g:r.g0}),D):b,PO=AP&&!AP.AUS&&r.umg?AP.posten(WSEED,b0,r.umg,D,r.punkt,r.fremd):null;   // N7c2: Größe und Einwohner zur Spielzeit, Posten nach der Grundgröße
@@ -427,11 +432,12 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
 // G8: Fähigkeiten f2–f6 und hungrig/durstig kommen gepackt (fa, fb) aus dem Weltkern
 function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(k.zust===4?'w':k.zust===0?0:k.auf)),fa=k.fa|0,fb=k.fb|0,hu=fb>>7,last=k.last?t('person.last',{m:k.last>>4,w:t('ware.'+((k.last&15)-1))}):'';
  var gl=GLAD&&GLAD.per&&GLAD.per[k.id],her=gl?herkunftText(gl):'';
- $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+esc(her)+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
+ $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
   [1,2,4,8,16,32,64].map(function(bit,i){return '<button class="knopf klein" id="pRolle'+bit+'" aria-pressed="'+(k.darf&bit?'true':'false')+'">'+esc(t('person.rolle.'+(i+1)))+'</button>'}).join(' ')+
   (gl&&gl.hp<100&&GLAD&&GLAD.medicus?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'');      // K0: zum Medicus
  [1,2,4,8,16,32,64].forEach(function(bit){$('pRolle'+bit).onclick=function(){k.darf^=bit;KERN.befehl('personRolle',{id:k.id,darf:k.darf});personKarte(k)}});
  if($('pMedicus'))$('pMedicus').onclick=function(){medicusKarte()};
+ if($('pHer'))$('pHer').onclick=function(ev){ev.preventDefault();herkunftOeffnen(k,gl)};      // N9c2: Herkunft antippen → früheres Haus, Arbeitsplatz, Geschichte
  window.AT3SPIEL.angetippt='person:'+k.id;window.AT3SPIEL.personKarte=k;if(!personKarte.still)sprich(name+'. '+auf);personKarte.still=false}
 // ── G9c1 Gladiatoren und Sklavenmarkt: Übersicht vom Weltkern (gladiatoren.js meld, nur bei Änderung). Braucht der Markt Kandidaten (neuer Spieltag) oder
 // haben Personen noch keine Gladiatordaten, würfelt der Kampfkern (kampfkern.js, unverändertes 1.0, wie trader.js stock) und das Ergebnis geht mit glaLot zurück.

@@ -143,6 +143,7 @@ function hafenBei(o,X,Y){var P=o&&o.P,U=P&&P.kueste&&P.kueste.umschlag;if(!U)ret
  if(i<0||j<0||i>=W||j>=W)return null;var c=P.zellen.charAt(j*W+i),was=c==='q'?'kai':c==='y'?'steg':null;
  if(!was)for(var b=0;b<P.bauten.length;b++){var e=P.bauten[b];if(HAFEN_ID[e.id]&&i>=e.i&&i<e.i+e.w&&j>=e.j&&j<e.j+e.h){was=e.id;break}}
  return was?{was:was,see:U.see,werke:U.werke,u:U.u,stufe:U.stufe,molen:P.kueste.molen|0,stege:P.kueste.stege|0,anleger:P.kueste.anleger|0}:null}
+var HK;function hkL(){if(HK===undefined){try{importScripts('herkunft.js'+self.location.search);HK=self.AT3HERKUNFT&&!self.AT3HERKUNFT.AUS?self.AT3HERKUNFT:null}catch(x){HK=null}}return HK}   // N9c2
 var WO;function woL(){if(WO===undefined){try{importScripts('wohnort.js'+self.location.search);WO=self.AT3WOHNORT&&!self.AT3WOHNORT.AUS?self.AT3WOHNORT:null}catch(x){WO=null}}return WO}
 function stadtInfo(k){if(!orLaden()||!A||!A.orte||k==null||k<0||k>=A.orte.length)return null;onLaden();var c=A.orte[k],z=c&0xffffff,r=OR.roh(seed,A,k,ON),pp=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),u=A.hs&&A.hs.ort?A.hs.ort[k]:0;
  r.k=k;r.art=A.ort?A.ort[z]&15:0;r.punkt=[pp[0],pp[1]];r.kette=u&&HR?HR.info(A.hs,A.vk,A.orte,u-1,seed,ON):null;
@@ -337,6 +338,7 @@ function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.f
  if(d.frage==='fp'){fp(d,m,t);return}
  if(d.frage==='namen'){namen(d,m,t);return}
  if(d.frage==='haus'){var oh=OFL&&woL()?OFL.orte.get(d.k|0):null;m.da=!!(oh&&oh.P);m.haus=oh?WO.hausWo(oh,d.hid,d.q|0,d.n|0,BB.WX):null;self.postMessage(m);return}   // N9a2: wo liegt Haus q (Show home)
+ if(d.frage==='bau'){var ob=OFL&&hkL()?OFL.orte.get(d.k|0):null;m.da=!!(ob&&ob.P);m.haus=ob?HK.bauWo(ob,d.hid,d.q|0,d.n|0,BB.WX):null;m.ohne=m.da&&!m.haus;self.postMessage(m);return}   // N9c2: wo liegt der frühere Arbeitsplatz
  if(d.frage==='stadt'){m.ort=stadtSuche(d);m.us=(performance.now()-t)*1000;self.postMessage(m);return}      // N7b2: Ort unter dem Finger (Fernstufen, Globus)      // N7a3c2: Ortsnamen im Ausschnitt
  if(d.frage==='globus'){texAn();var gl=FB.globus(TEX,TEXD,d.W,d.H,d.R,d.lon,d.lat,d.s,F.pal[F.dunkel],globusOrte(),F,d.fein?gtFein(8):null);   // N7h3: gemerkte feine Kacheln auch beim Drehen
  m.w=gl.w;m.h=gl.h;m.buf=gl.px;tr.push(gl.px.buffer)}
