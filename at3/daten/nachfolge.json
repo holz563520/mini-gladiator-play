@@ -1,0 +1,133 @@
+{
+ "format":1,
+ "hinweis":"Ämter und Nachfolge (Schritt N9f, Neuausrichtung 14.2, Paket I11). Ämter bestehen unabhängig von ihren Inhabern; Erbe, Wahl, Ernennung und Absetzung je politischem System; Ansprüche und Lager; Besitz, Verträge, Beziehungen und Spielerzusagen werden beim Wechsel ausdrücklich geprüft. Alle Zahlen und englischen Texte sind Vorschläge (Regel 11, frei:false). Das Spiel lädt diese Datei noch nicht (Handeln mit D1a).",
+ "anlaesse":[
+   {"id":"tod","de":"Tod des Inhabers","ereignis":"tod","en":"the holder died","frei":false},
+   {"id":"absetzung","de":"Absetzung","ereignis":"absetzung","en":"the holder was removed","frei":false},
+   {"id":"abdankung","de":"Abdankung","ereignis":"amtswechsel","en":"the holder stepped down","frei":false},
+   {"id":"amtszeit","de":"Ende der Amtszeit","ereignis":"amtswechsel","en":"the term ran out","frei":false},
+   {"id":"eroberung","de":"Herrschaftswechsel durch Eroberung","ereignis":"krieg-ende","en":"the realm changed hands","frei":false}
+ ],
+ "anspruchsarten":[
+   {"id":"blut","de":"Erbanspruch (Familie)","staerke":40,"en":"claim by birth","frei":false},
+   {"id":"testament","de":"Testament oder Bestimmung","staerke":50,"en":"named in the will","frei":false},
+   {"id":"rang","de":"Rang (Amt eine Stufe darunter)","staerke":20,"en":"next in rank","frei":false},
+   {"id":"kandidatur","de":"Kandidatur","staerke":10,"en":"put their name forward","frei":false},
+   {"id":"zeichen","de":"Göttliches Zeichen","staerke":30,"en":"was shown a sign","frei":false},
+   {"id":"eroberung","de":"Waffengewalt","staerke":35,"en":"holds the gate and the guards","frei":false}
+ ],
+ "verfahren":[
+   {"id":"erbfolge","de":"Erbfolge","waehler":"","entscheid":"blutfolge","ansprueche":["blut","testament"],"anfechtbar":true,"en":"Hereditary succession. Blood decides; spite appeals.","frei":false},
+   {"id":"adoption","de":"Bestimmung oder Zuruf","waehler":"","entscheid":"testament-dann-lager","ansprueche":["testament","blut","rang"],"anfechtbar":true,"en":"The ruler names an heir. If not, the loudest camp does.","frei":false},
+   {"id":"ernennung","de":"Ernennung durch den Oberherrn","waehler":"oberherr","entscheid":"gunst","ansprueche":["rang","testament","blut","kandidatur"],"anfechtbar":false,"en":"Appointed from above. Favour is a qualification.","frei":false},
+   {"id":"wahl","de":"Wahl durch den Rat","waehler":"Rat","entscheid":"stimmen","ansprueche":["rang","kandidatur"],"anfechtbar":false,"en":"Elected by the council. Votes are counted, and sometimes bought.","frei":false},
+   {"id":"reichtum","de":"Reichste Familie","waehler":"Rat","entscheid":"vermoegen","ansprueche":["rang","kandidatur"],"anfechtbar":false,"en":"The richest house takes the chair. Nobody pretends otherwise.","frei":false},
+   {"id":"weihe","de":"Weihe durch die Priesterschaft","waehler":"Tempel","entscheid":"stimmen","ansprueche":["rang","zeichen"],"anfechtbar":false,"en":"The priests choose, then the gods agree.","frei":false},
+   {"id":"akklamation","de":"Zuruf der Ältesten","waehler":"","entscheid":"lager","ansprueche":["blut","rang","kandidatur"],"anfechtbar":false,"en":"The elders shout a name. Whoever has more friends shouts louder.","frei":false},
+   {"id":"gewalt","de":"Wer die Söldner hält","waehler":"","entscheid":"lager-militaer","ansprueche":["eroberung","rang","kandidatur"],"anfechtbar":false,"en":"Whoever keeps the mercenaries paid keeps the seat.","frei":false}
+ ],
+ "absetzer":[
+   {"id":"oberherr","de":"Oberherr (höheres Amt)","en":"their overlord","frei":false},
+   {"id":"rat","de":"Rat","kette":"Rat","en":"the council","frei":false},
+   {"id":"priester","de":"Priesterschaft","kette":"Tempel","en":"the priesthood","frei":false},
+   {"id":"aelteste","de":"Älteste","stufe":"Elder","en":"the elders","frei":false},
+   {"id":"truppen","de":"Truppen","kette":"truppen","en":"the soldiers","frei":false}
+ ],
+ "systeme":[
+   {"id":"empire","de":"Kaiserreich","amt":{"kette":"Reich","stufe":"Emperor"},"herrscher":"adoption","unter":"ernennung","absetzung":["oberherr","rat"],"amtszeit":0,"frei":false},
+   {"id":"kingdom","de":"Königreich","amt":{"kette":"Reich","stufe":"King"},"herrscher":"erbfolge","unter":"erbfolge","absetzung":["oberherr"],"amtszeit":0,"frei":false},
+   {"id":"principality","de":"Fürstentum","amt":{"kette":"Reich","stufe":"Governor / Duke"},"herrscher":"erbfolge","unter":"ernennung","absetzung":["oberherr"],"amtszeit":0,"frei":false},
+   {"id":"republic","de":"Stadtrepublik","amt":{"kette":"Rat","stufe":"Senate / Council"},"herrscher":"wahl","unter":"wahl","absetzung":["rat"],"amtszeit":120,"frei":false},
+   {"id":"merchant-league","de":"Kaufmannsbund","amt":{"kette":"Rat","stufe":"Senate / Council"},"herrscher":"reichtum","unter":"ernennung","absetzung":["rat"],"amtszeit":0,"frei":false},
+   {"id":"theocracy","de":"Gottesstaat","amt":{"kette":"Tempel","stufe":"High Priest"},"herrscher":"weihe","unter":"ernennung","absetzung":["priester"],"amtszeit":0,"frei":false},
+   {"id":"tribal-lands","de":"Stammesland","amt":{"kette":"Außerhalb","stufe":"Chieftain"},"herrscher":"akklamation","unter":"erbfolge","absetzung":["aelteste"],"amtszeit":0,"frei":false},
+   {"id":"robber-barony","de":"Raubritterland","amt":{"kette":"Außerhalb","stufe":"Bandit Captain"},"herrscher":"gewalt","unter":"ernennung","absetzung":["truppen"],"amtszeit":0,"frei":false}
+ ],
+ "lager":{"hinweis":"Vorschlag: Bindung an einen Anwärter = Gewicht der Beziehungsart × Stärke/100 (beide Richtungen). Eine Person stellt sich zum Anwärter mit der stärksten Bindung ab 10 Punkten; Feindschaft zählt dagegen. Lagerstärke = Anspruch + Einfluss aller Mitglieder + gebundene Spielerzusagen. Erbstreit, wenn ein Herausforderer mehr als das 1,25-fache des rechtmäßigen Erben hat.","gewichte":{"familie":30,"patronage":40,"schuld":30,"gefaelligkeit":25,"buendnis":35,"glaube":15,"freundschaft":20,"feindschaft":-40,"geheimnis":0},"schwelle":10,"anfechtung":1.25,"blutfolge":["kind","geschwister","ehe"],"volljaehrig":16},
+ "erhalt":[
+   {"id":"amtsgut","de":"Amtsgut","was":"besitz","regel":"amt","en":"Stays with the office.","frei":false},
+   {"id":"privatbesitz","de":"Privatbesitz","was":"besitz","regel":"nachlass","en":"Goes to the heir, not to the successor.","frei":false},
+   {"id":"spielerbesitz","de":"Besitz des Spielers","was":"besitz","regel":"bleibt","en":"Yours. Nobody inherits it.","frei":false},
+   {"id":"amtsvertrag","de":"Vertrag mit dem Amt","was":"vertrag","regel":"amt","en":"Binds whoever sits in the chair next.","frei":false},
+   {"id":"personenvertrag","de":"Persönlicher Vertrag","was":"vertrag","regel":"nachlass","en":"Passes to the heir along with the debts.","frei":false},
+   {"id":"beziehung","de":"Beziehungen","was":"beziehung","regel":"art","en":"Inherited, lost or reviewed, depending on the bond.","frei":false},
+   {"id":"zusage","de":"Zugesicherte Spielerwirkung","was":"zusage","regel":"bleibt","en":"Paid promises are kept. If the target is gone, the plan pauses and unspent funds come back.","frei":false}
+ ],
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel): Der Herzog von Cassivel stirbt am Tag 141, zwei Kinder erheben Anspruch, der Spieler hat den jüngeren unterstützt; in der Stadtrepublik Lantern Quay endet die Amtszeit des Konsuls; der neue Herzog setzt den Magistrat ab.",
+  "tag":141,
+  "herrschaften":[
+    {"id":"h:1","sys":"empire","ober":""},
+    {"id":"h:7","sys":"principality","ober":"h:1"},
+    {"id":"h:12","sys":"republic","ober":""}
+  ],
+  "aemter":[
+    {"id":"a:h1","herrschaft":"h:1","kette":"Reich","stufe":"Emperor","inhaber":"p9","seit":2,"ober":""},
+    {"id":"a:h7","herrschaft":"h:7","kette":"Reich","stufe":"Governor / Duke","inhaber":"p1","seit":80,"ober":"a:h1"},
+    {"id":"a:h7:mag","herrschaft":"h:7","kette":"Reich","stufe":"Mayor / Magistrate","inhaber":"p2","seit":60,"ober":"a:h7"},
+    {"id":"a:h7:cen","herrschaft":"h:7","kette":"truppen","stufe":"Centurion","inhaber":"p5","seit":100,"ober":"a:h7"},
+    {"id":"a:h7:gld","herrschaft":"h:7","kette":"Rat","stufe":"Guild Master","inhaber":"p4","seit":30,"ober":"a:h7"},
+    {"id":"a:h12","herrschaft":"h:12","kette":"Rat","stufe":"Senate / Council","inhaber":"p10","seit":20,"ober":""},
+    {"id":"a:h12:pa","herrschaft":"h:12","kette":"Rat","stufe":"Patrician Family","inhaber":"p11","seit":0,"ober":"a:h12"},
+    {"id":"a:h12:pb","herrschaft":"h:12","kette":"Rat","stufe":"Patrician Family","inhaber":"p13","seit":0,"ober":"a:h12"},
+    {"id":"a:h12:gm","herrschaft":"h:12","kette":"Rat","stufe":"Guild Master","inhaber":"p12","seit":0,"ober":"a:h12"}
+  ],
+  "personen":[
+    {"id":"p1","name":"Maxentius Cassivel","alter":58,"herrschaft":"h:7","familie":"cassivel","vermoegen":900,"tot":141,"spieler":false},
+    {"id":"p2","name":"Velius Tullaris","alter":44,"herrschaft":"h:7","familie":"tullaris","vermoegen":1400,"tot":0,"spieler":false},
+    {"id":"p4","name":"Octavan Maxenta","alter":51,"herrschaft":"h:7","familie":"maxenta","vermoegen":700,"tot":0,"spieler":false},
+    {"id":"p5","name":"Severan Cassivel","alter":24,"herrschaft":"h:7","familie":"cassivel","vermoegen":80,"tot":0,"spieler":false},
+    {"id":"p8","name":"Aurel Cassivel","alter":29,"herrschaft":"h:7","familie":"cassivel","vermoegen":150,"tot":0,"spieler":false},
+    {"id":"p9","name":"Varro Imperatus","alter":63,"herrschaft":"h:1","familie":"imperatus","vermoegen":9000,"tot":0,"spieler":false},
+    {"id":"p10","name":"Consul Brindle","alter":55,"herrschaft":"h:12","familie":"brindle","vermoegen":1100,"tot":0,"spieler":false},
+    {"id":"p11","name":"Dama Quillon","alter":47,"herrschaft":"h:12","familie":"quillon","vermoegen":1600,"tot":0,"spieler":false},
+    {"id":"p12","name":"Hobb Ledgerwick","alter":39,"herrschaft":"h:12","familie":"ledgerwick","vermoegen":500,"tot":0,"spieler":false},
+    {"id":"p13","name":"Corvin Saltmere","alter":42,"herrschaft":"h:12","familie":"saltmere","vermoegen":2100,"tot":0,"spieler":false},
+    {"id":"p14","name":"Mira Fennick","alter":31,"herrschaft":"h:7","familie":"fennick","vermoegen":60,"tot":0,"spieler":true}
+  ],
+  "beziehungen":[
+    {"von":"p1","zu":"p5","art":"familie","rolle":"elternteil","wert":40},
+    {"von":"p5","zu":"p1","art":"familie","rolle":"kind","wert":20},
+    {"von":"p1","zu":"p8","art":"familie","rolle":"elternteil","wert":30},
+    {"von":"p8","zu":"p1","art":"familie","rolle":"kind","wert":30},
+    {"von":"p5","zu":"p8","art":"familie","rolle":"geschwister","wert":10},
+    {"von":"p8","zu":"p5","art":"familie","rolle":"geschwister","wert":10},
+    {"von":"p1","zu":"p2","art":"freundschaft","wert":60},
+    {"von":"p2","zu":"p1","art":"schuld","wert":80},
+    {"von":"p2","zu":"p8","art":"freundschaft","wert":60},
+    {"von":"p4","zu":"p8","art":"gefaelligkeit","wert":30},
+    {"von":"p1","zu":"p5","art":"patronage","wert":50},
+    {"von":"p5","zu":"p4","art":"feindschaft","wert":-30},
+    {"von":"p13","zu":"p12","art":"schuld","wert":60},
+    {"von":"p10","zu":"p13","art":"gefaelligkeit","wert":50},
+    {"von":"p11","zu":"p10","art":"freundschaft","wert":30}
+  ],
+  "besitz":[
+    {"id":"b1","name":"Ducal Palace","art":"amtsgut","amt":"a:h7","eigner":""},
+    {"id":"b2","name":"Cassivel Vineyards","art":"privatbesitz","amt":"","eigner":"p1"},
+    {"id":"b3","name":"Arena Box at Cassivel","art":"spielerbesitz","amt":"","eigner":"spieler"},
+    {"id":"b4","name":"Fennick Tannery","art":"spielerbesitz","amt":"","eigner":"p14"},
+    {"id":"b5","name":"Consul's Chair (gilded, slightly wobbly)","art":"amtsgut","amt":"a:h12","eigner":""}
+  ],
+  "vertraege":[
+    {"id":"v1","art":"amtsvertrag","name":"Arena concession of Cassivel","amt":"a:h7","partei":"","gegen":"spieler"},
+    {"id":"v2","art":"personenvertrag","name":"Loan from the Tullaris house","amt":"","partei":"p1","gegen":"p2"},
+    {"id":"v3","art":"personenvertrag","name":"Wine for the arena, ten barrels a month","amt":"","partei":"p1","gegen":"spieler"}
+  ],
+  "ansprueche":[
+    {"person":"p11","amt":"a:h12","art":"kandidatur","seit":130},
+    {"person":"p13","amt":"a:h12","art":"kandidatur","seit":132},
+    {"person":"p4","amt":"a:h7:mag","art":"kandidatur","seit":138},
+    {"person":"p5","amt":"a:h7:mag","art":"kandidatur","seit":139}
+  ],
+  "zusagen":[
+    {"id":"z1","art":"anspruch-staerken","person":"p5","amt":"a:h7","staerke":45,"kosten":400,"bezahlt":400,"verbraucht":250,"status":"laeuft","en":"Funding strengthens Severan Cassivel's claim. It does not crown him."},
+    {"id":"z2","art":"konzession","person":"","amt":"a:h7","staerke":0,"kosten":300,"bezahlt":300,"verbraucht":300,"status":"laeuft","en":"The arena concession holds, whoever wears the ducal hat."}
+  ],
+  "faelle":[
+    {"id":"f1","amt":"a:h7","anlass":"tod","tag":141,"verursacher":""},
+    {"id":"f2","amt":"a:h12","anlass":"amtszeit","tag":141,"verursacher":""},
+    {"id":"f3","amt":"a:h7:mag","anlass":"absetzung","tag":141,"verursacher":"a:h7"}
+  ]
+ }
+}
