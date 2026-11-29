@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10902,
+ "typMax": 10903,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30855,6 +30855,15 @@
    "name": "Queue Time Sign",
    "status": "uebernommen",
    "datei": "obj/weg-queue-sign.json"
+  },
+  {
+   "id": "kennels",
+   "version": 2,
+   "typ": 10903,
+   "kat": "anlage",
+   "name": "The Kennels",
+   "status": "uebernommen",
+   "datei": "obj/kennels.json"
   }
  ]
 }

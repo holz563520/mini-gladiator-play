@@ -288,9 +288,13 @@
    "liefer": "n"
   },
   "kennels": {
-   "w": 7,
-   "h": 7,
-   "liefer": "n"
+   "w": 5,
+   "h": 4,
+   "vorschlag": [
+    "Fläche"
+   ],
+   "liefer": "n",
+   "notiz": "Zwinger (N10c2b2a): fester Platz am Ludus wie die Bauhütte, Tor nach Süden, dort startet die Meute"
   },
   "beast-catcher": {
    "w": 7,

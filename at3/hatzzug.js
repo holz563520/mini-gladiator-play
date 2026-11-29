@@ -47,14 +47,17 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.hz||(a.
   if(A.zug.length>=MAXZ){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w.q});return}
   if(!z.bau&&BAU())z.bau=BAU().neu();      // wie Befehl dwi: Kasse mit Startgold
   if(!z.bau||(z.bau.gold|0)<w.preis){melde(a,{tick:z.tick,ok:0,grund:'gold',q:w.q});return}
-  z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;var T=ticks(weit([a.sx,a.sy],[w.x,w.y]));
-  A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x0:a.sx,y0:a.sy,x:w.x,y:w.y,hunde:w.hunde.map(function(e){return e.slice()}),
+  z.bau.gold-=w.preis;z.bau.zaehler=(z.bau.zaehler|0)+1;var S0=tor(a),T=ticks(weit(S0,[w.x,w.y]));
+  A.zug.push({q:w.q,k:w.k,ort:w.ort,ziel:{art:w.ziel.art,id:w.ziel.id,name:w.ziel.name||''},x0:S0[0],y0:S0[1],x:w.x,y:w.y,hunde:w.hunde.map(function(e){return e.slice()}),
    ab:z.tick,an:z.tick+T,t:T,preis:w.preis,snap:w.snap,zu:0,heim:0,erg:null});A.n++;
   melde(a,{tick:z.tick,ok:1,q:w.q,an:z.tick+T});return}
  if(art==='hatzErgebnis'){var t=null;A.zug.forEach(function(x){if(x.q===w.q&&x.zu===1)t=x});if(!t)return;      // genau einmal: nur ein fälliger Zug nimmt ein Ergebnis an
   var D=DWM();if(D&&w.dwi){var dw=JSON.parse(JSON.stringify(w.dwi));dw.k=t.k;dw.preis=0;D.befehl(z,'dwi',dw,null)}
   t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,text:w.text.slice(0,MAXTXT)};
   melde(a,{tick:z.tick,ok:1,q:t.q,ende:1});return}}
+// N10c2b2a: Start und Heimkehr am Tor des Zwingers (gladiatoren.js zgTor, 5 × 4, Tor Mitte Süd), ohne Zwinger am Ludus-Platz wie N10c2b1
+function GLM(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
+function tor(a){var G=GLM();return G&&G.zgTor?G.zgTor(a):[a.sx,a.sy]}
 // alle 20 Ticks: Ankunft (Kampf fällig), Heimkehr (zurück im Zwinger)
 function schritt(z){var a=z.gla,A=a&&a.hz;if(AUS||!A||!A.zug.length||z.tick%20)return;
  A.zug.slice().forEach(function(t){
@@ -112,7 +115,7 @@ function karte(G){if(!unterwegs(G))return[];return G.hz.zug.map(function(t){retu
 // Hundekarte beim Antippen (HTML). h = {hund, zug, zu}, k = Kämpfer aus der 1.0-Erzeugung (oder null, solange er rechnet), zw = Zwinger-Eintrag (Hatzen, Bisse)
 var WERTE=[['biss','hz.w.biss'],['kraft','hz.w.kraft'],['tempo','hz.w.tempo'],['ausdauer','hz.w.ausdauer'],['zaeh','hz.w.zaeh'],['wild','hz.w.wild'],['mut','hz.w.mut']];
 function hundKarte(h,k,zw,esc){var d=h.hund,s='<b>'+esc(d.name)+'</b><br><span class="leise">'+esc(tx('hz.k.kurz',{stufe:d.stufe|0}))+'</span><br>';
- s+=esc(h.zu===0?tx('hz.k.hin',{name:h.ziel,ort:h.ort}):h.zu===1?tx('hz.k.da',{name:h.ziel}):tx('hz.k.heim',{ort:h.ort}))+'<br>';
+ s+=esc(h.zu===3?tx('hz.k.daheim'):h.zu===0?tx('hz.k.hin',{name:h.ziel,ort:h.ort}):h.zu===1?tx('hz.k.da',{name:h.ziel}):tx('hz.k.heim',{ort:h.ort}))+'<br>';
  if(zw)s+=esc(tx('hz.k.buch',{hatz:zw[4]|0,biss:zw[5]|0}))+'<br>';
  if(k&&k.g){var g=k.g,st=g.stats||{};s+=esc(tx('hz.k.art',{rasse:g.breedName||g.breed||'?',alter:g.ageYears!=null?g.ageYears:'?',sex:g.sex==='f'||g.sex==='Hündin'?tx('hz.k.f'):tx('hz.k.m'),kg:g.weight!=null?Math.round(g.weight):'?'}))+'<br>';
   s+=esc(WERTE.filter(function(w){return st[w[0]]!=null}).map(function(w){return tx(w[1])+' '+Math.round(st[w[0]])}).join(' · '))}

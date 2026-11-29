@@ -25,7 +25,7 @@ var GEB_BILD={medicus:'medicus',lager:'lager-platz',arena:'arena-sand',market:'m
  stands:'stands-wood','training-yard':'training-yard',unterkunft:'barracks',waffenkammer:'armoury',queue:'queue-path',
  // N10e1 (29.11.2026): Lupanar, je Stufe ein Ganzbild (tools/at3-lupanar.py), Grundbild = Stufe 1
  lupanar:'lupanar-common',
- 'drafting-shed':'drafting-shed'};   // Bauhütte N12f2b (29.11.2026)
+ 'drafting-shed':'drafting-shed',kennels:'kennels'};   // Bauhütte N12f2b (29.11.2026); Zwinger N10c2b2a
 var TEIL_DE={wand:'Wand',tuer:'Tür',giebel:'Giebelstück','giebel-auf':'Giebelspitze (steigend)','giebel-ab':'Giebelspitze (fallend)','dach-flach':'flache Dachplatte',
  'dach-auf-j':'Dachplatte, steigt nach Süden','dach-ab-j':'Dachplatte, fällt nach Süden','dach-auf-i':'Dachplatte, steigt nach Osten','dach-ab-i':'Dachplatte, fällt nach Osten',
  boden:'Innenboden',rang:'Sitzstufen (Ränge)',schild:'Schild vor der Tür'};

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='c96d20ce', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='395270f6', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -229,11 +229,28 @@ function hzMeld(){var Z=GLAD&&GLAD.hz;if(KARTE&&KARTE.meute)KARTE.meute(HZ_AUS||
  if(HZ_AUS||DWI_AUS||!Z||!Z.zug.some(function(t){return t.zu===1}))return;
  DWI_O.laden().then(function(){if(!window.AT3HATZZUG)return;window.AT3HATZZUG.melden(GLAD,{kern:KERN,json:holeJson,quelle:window.AT3DWI.kampfQuelle,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})},function(e){console.warn('Hatz:',e)})}
 // N10c2b1: eigenen Hund auf der Karte antippen → Hundekarte mit Kampfwerten aus der 1.0-Erzeugung (Kampfkern, gleicher Seed wie in der Hatz)
-function hundKarte(h){var e=$('karte'),tip='hund:'+h.hund.id;window.AT3SPIEL.angetippt=tip;var zw=null;
+function hundKarte(h){var e=$('karte'),tip='hund:'+h.hund.id;window.AT3SPIEL.angetippt=tip;var zw=h.zw||null;      // N10c2b2a: aus dem Zwinger mit Hatzen und Bissen
  DWI_O.laden().then(function(){var Z=window.AT3HATZZUG;if(!Z||window.AT3SPIEL.angetippt!==tip)return;e.innerHTML=Z.hundKarte(h,null,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:null};
   return anschluss().then(function(KA){return KA.erzeuge(Z.erzeugeWunsch(h.hund),'',V)}).then(function(T){if(window.AT3SPIEL.angetippt!==tip)return;var k=T&&T.blau&&T.blau[0]&&T.blau[0].kaempfer;
-   e.innerHTML=Z.hundKarte(h,k,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
+   e.innerHTML=Z.hundKarte(h,k,zw,esc);window.AT3SPIEL.hund={id:h.hund.id,werte:k&&k.g?k.g.stats:null};sprich(h.zu===3?Z.tx('hz.k.daheim'):Z.tx('hz.k.hin',{name:h.ziel,ort:h.ort}))})})
  .catch(function(x){console.warn('Hund:',x)})}
+// N10c2b2a: Zwinger am Ludus (The Kennels, Bild kennels, Platz aus gladiatoren.js zgPlatz). Antippen: Hunde des Zwingers (Spielstand, sonst Startmeute aus dem Seed
+// wie dealwithit.js zwinger), wer mit der Meute unterwegs ist, Antippen eines Hunds zeigt die Hundekarte. Bild lädt erst, wenn der Zwinger steht. Notausschalter ?n10c2b2=0
+var ZW_AUS=HZ_AUS||DWI_AUS||/[?&]n10c2b2=0/.test(location.search);
+function zwFest(){if(ZW_AUS||!GLAD||!GLAD.zwinger)return[];SPAET.kennels=1;spaetObjekt('kennels');return[{art:'kennels',x:GLAD.zwinger.x+2,y:GLAD.zwinger.y+2,anl:1}]}
+function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
+ DWI_O.laden().then(function(){var Z=window.AT3HATZZUG,DW=window.AT3DWI,H=DW&&DW._ui.H;if(!Z||window.AT3SPIEL.angetippt!=='kennels')return;
+  var L=H&&H.hunde&&H.hunde.spiel?DW.zwinger(GLAD&&GLAD.zw,H.hunde.spiel,GLAD&&GLAD.wseed||WSEED):[],weg={};
+  (GLAD&&GLAD.hz?GLAD.hz.zug:[]).forEach(function(t){t.hunde.forEach(function(d){weg[d[0]]=1})});
+  var h='<b>'+esc(Z.tx('zw.titel'))+'</b><br><span class="leise">'+esc(Z.tx('zw.info'))+'</span><br>'+esc(Z.tx('zw.hunde',{n:L.length,max:Z.MAXH}))+'<br>';
+  if(!L.length)h+='<span class="leise">'+esc(Z.tx('zw.leer'))+'</span><br>';
+  L.forEach(function(d,i){h+='<button class="knopf klein" data-zw="'+i+'">'+esc(Z.tx('zw.hund',{name:d.name,stufe:d.stufe|0,hatz:d.hatz|0,biss:d.biss|0}))+(weg[d.id]?' · '+esc(Z.tx('zw.weg')):'')+'</button><br>'});
+  h+='<span class="leise">'+esc(Z.tx('zw.start'))+'</span><br><span class="leise">'+esc(Z.tx('zw.mehr'))+'</span><br><button class="knopf klein" id="zwZu">'+esc(Z.tx('zw.zu'))+'</button>';
+  e.innerHTML=h;$('zwZu').onclick=function(){window.AT3SPIEL.angetippt=null;e.textContent=''};
+  Array.prototype.forEach.call(e.querySelectorAll('[data-zw]'),function(b){b.onclick=function(){var d=L[+b.getAttribute('data-zw')];if(!d)return;
+   var t=(GLAD&&GLAD.hz?GLAD.hz.zug:[]).filter(function(x){return x.hunde.some(function(y){return y[0]===d.id})})[0];
+   hundKarte({hund:{id:d.id,name:d.name,stufe:d.stufe|0,seed:d.seed>>>0},zu:t?t.zu:3,ziel:t?t.ziel.name:'',ort:t?t.ort:'',zw:[d.id,d.name,d.seed,d.stufe,d.hatz|0,d.biss|0]})}});
+  sprich(Z.tx('zw.titel'))},function(err){console.warn('Kennels:',err)})}
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
  DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')}).then(function(){if(!window.AT3ANGRIFFZUG)return;ANG_O=ANG_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
@@ -522,7 +539,7 @@ function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
- var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[])
+ var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});      // N12f2c: Bauhütte steht → Plantisch laden
  // G9d3 Heilung wie 1.0: neuer Spieltag → alle Lebenden im Kampfkern heilen (KA.heile, Tageswechsel aus data.js), Ergebnis mit glaHeil zurück. Einmal je Spieltag.
@@ -741,7 +758,7 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
+function festKarte(e){if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';
  e.innerHTML='<b>'+esc(t('leiche.titel',{n:l.name}))+'</b>'+(l.her?'<br><span class="leise">'+esc(t('leiche.her',{o:l.her}))+'</span>':'')+(l.ursache?'<br>'+esc(t('leiche.ursache',{u:l.ursache})):'')+'<br><span class="leise">'+esc(t('leiche.info'))+'</span>';
  sprich(t('leiche.titel',{n:l.name}))}
@@ -965,7 +982,7 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('weltTitel').textContent=t('welt.titel');$('bodenTitel').textContent=t('spiel.boden');$('bodenInfo').textContent=t('spiel.bodenInfo');$('karte').textContent=t('spiel.tippen');
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
-window.AT3SPIEL={zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:kenn})},reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
+window.AT3SPIEL={zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:kenn})},zwinger:function(){zwingerKarte()},reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};

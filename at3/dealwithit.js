@@ -53,7 +53,7 @@ function befehl(z,art,w,LEU){if(art!=='dwi')return;if(!z.dwi)z.dwi=neu();var D=z
  if(w.zw)D.zw=w.zw.map(function(e){return e.slice()});
  if(LEU&&LEU.merke&&w.h==='bestechen')w.kon.forEach(function(nr){LEU.merke(z,w.k,nr,2,z.tick)})}   // Kontakt-Bit 2: bestochen
 // Stand des Orts k für die Anzeige (Kopie, Abgelaufenes ohne)
-function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;   // N10b2: Park für die Reisezeit
+function fuerOrt(z,k){var tag=tagVon(z),seed=z.wg?z.wg.seed>>>0:z.seed>>>0,r={tag:tag,seed:seed,basis:basis(seed,k),per:{},gef:{},ein:[],ger:[],bez:{},pat:{},tot:{},zw:null,log:[]};r.gold=kasse(z);r.heim=z.gla?[z.gla.sx,z.gla.sy]:z.war?[z.war.sx,z.war.sy]:null;var GZ=root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null);r.zwTor=z.gla&&GZ&&GZ.zgTor?GZ.zgTor(z.gla):r.heim;   // N10c2b2a: Meute startet am Zwinger   // N10b2: Park für die Reisezeit
 var D=z.dwi;if(!D)return r;
  var O=D.o[String(k)];if(O){putzen(O,tag);r.per=JSON.parse(JSON.stringify(O.per));r.gef=JSON.parse(JSON.stringify(O.gef));r.ein=O.ein.slice();r.ger=O.ger.slice();r.bez=JSON.parse(JSON.stringify(O.bez));r.pat=JSON.parse(JSON.stringify(O.pat||{}));r.tot=JSON.parse(JSON.stringify(O.tot||{}))}
  if(D.zw)r.zw=D.zw.map(function(e){return e.slice()});
@@ -168,7 +168,7 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
   h+=knopf('weiter','',Z.tx('ang.weiter',{n:ZU.tr.length}),'',!ZU.tr.length)}
  else if(ZU.stufe==='vor'){var ang=ZU.h==='angreifen'&&AZ();if(ang)W=AZ().welt(DW,v);var auf={handlung:ZU.h,ziel:z,art:ZU.a,trupp:ang?ZU.tr.slice():undefined},V=HD.vorschau(H,K,W,ctx(),auf);stat.ok=V.ok;stat.preis=V.preis;
   if(ang){stat.tage=W.reiseTage;if(V.ok)V.satz+=' '+AZ().tx('ang.vor')}
-  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde'){h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(HZ()&&v.hatz&&v.punkt&&W.zwinger&&ludus())h+='<p class="leise">'+e(HZ().tx('hz.vor',{h:HZ().stunden(HZ().dauer(v.ORT&&v.ORT.dwi&&v.ORT.dwi.heim,v.punkt))}))+'</p>'}if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
+  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde'){h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(HZ()&&v.hatz&&v.punkt&&W.zwinger&&ludus())h+='<p class="leise">'+e(HZ().tx('hz.vor',{h:HZ().stunden(HZ().dauer(v.ORT&&v.ORT.dwi&&(v.ORT.dwi.zwTor||v.ORT.dwi.heim),v.punkt))}))+'</p>'}if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
  else if(ZU.stufe==='fertig'){var R=ZU.erg;stat.ok=R.ok;stat.q=ZU.q;stat.kern=R.kern;h+='<p class="satz">'+e(R.satz)+'</p>';
   if(R.hz){h+=R.ok&&R.kern!==0?'<p>'+e(HZ()?HZ().tx(R.kern===1?'hz.los':'hz.unterwegs',{h:R.h}):'')+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10c2b1: Meute läuft
   else if(R.ang){h+=R.ok&&R.kern!==0?'<p>'+e(AZ().tx(R.kern===1?'ang.los':'ang.unterwegs',{tage:R.tage}))+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10b2: Trupp unterwegs
