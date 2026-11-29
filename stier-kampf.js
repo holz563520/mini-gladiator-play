@@ -8,7 +8,9 @@
 //   Kopf senken in den letzten zwei Sprüngen, dann je nach Lage: Umrammen (Wucht nach Gewicht und Tempo, der Mann fliegt durch den Sand), Streifen
 //   (das Horn reißt eine Furche, er taumelt), Verfehlen (läuft ins Leere, bremst und wirft sich herum, oder kracht in die Wand und ist benommen).
 //   Nachsetzen am Liegenden (Horn von oben, Kopf hoch reißen, Trampeln beim Darüberlaufen), Ermüden (jeder Anlauf kostet viel, danach steht er und pumpt).
-// · Ob der Mensch ausweicht, entscheidet hier der Kampfkern (Reflexe, Rüstung, sieht er den Stier); seine Bewegungen dazu folgen in ST3b.
+// · Ob der Mensch ausweicht, entscheidet hier der Kampfkern (Reflexe, Rüstung, sieht er den Stier). Gegenwehr ST3b1: er erwartet den Stier im tiefen Stand,
+//   weicht mit einem späten Seitschritt aus oder wirft sich im Hechtsprung zur Seite und rollt ab; Angst nach Willenskraft (zurückweichen, stolpern, weglaufen,
+//   an die Wand drücken). Nur Bild über a.practiceResponse, a.dodgeTimer und a.lift (Figurenzeichner aus arena.js), Notausschalter ?stierWehr=0, ?stierAngst=0.
 // · Aufspießen (ST3a2): das führende Horn dringt ein (Bauch, Brust, Oberschenkel), der Stier reißt den Kopf hoch, trägt den Mann (sein Gewicht zieht den Kopf
 //   herunter), schüttelt ihn und wirft ihn hoch (Flug über den Rücken mit Überschlag) oder schleudert ihn seitlich ab (flacher Flug, rutscht aus).
 //   Der Mann hängt über dem Horn und knickt ein, fliegt und schlägt auf: über den Anschluss a.lift in arena.js (Entscheidung Thomas 28.11.2026), nur Bild.
@@ -20,8 +22,8 @@
 const M=window.MG,C=window.STIER,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,cl=M.clamp,TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,wucht:1,ausweichen:1,wand:1,nach:1,spiess:1,ueben:0,zeigen:0},force:null,forceOut:null,contacts:[]};C.K=K;
-try{const q=new URLSearchParams(location.search);if(q.get('stierWand')==='0')K.OPT.wand=0;if(q.get('stierNach')==='0')K.OPT.nach=0;if(q.get('stierSpiess')==='0')K.OPT.spiess=0;}catch{}
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,wucht:1,ausweichen:1,wand:1,nach:1,spiess:1,ueben:0,zeigen:0,wehr:1,angst:1,reakt:'auto'},force:null,forceOut:null,contacts:[]};C.K=K;
+try{const q=new URLSearchParams(location.search);if(q.get('stierWand')==='0')K.OPT.wand=0;if(q.get('stierNach')==='0')K.OPT.nach=0;if(q.get('stierSpiess')==='0')K.OPT.spiess=0;if(q.get('stierWehr')==='0')K.OPT.wehr=0;if(q.get('stierAngst')==='0')K.OPT.angst=0;}catch{}
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Fix and paw','Ziel fassen','Stellt sich zum Gegner, starrt ihn an, senkt den Kopf, scharrt mit dem Vorderhuf und schnaubt.'],
@@ -60,7 +62,7 @@ K.makeFighter=function(D,team,x,y){
  const PR=probe(D,P.SH),u=P.sz*K.SCALE;
  Object.assign(a,{rex:true,stier:D,fig,P,PR,x,y,r:15*P.sz,ext:PR.stand[0]*u,tissue,max,wounds:[],blood:100,bleed:{},morale:100,energy:100,spray:[],dust:[],pool:null,velocity:0,a:team?Math.PI:0,
   mode:'approach',clock:0,duration:0,cool:rnd(.3,1),hit:0,victim:null,targetId:null,kills:0,hits:0,attacks:{},taken:0,lox:fig.ox,loz:fig.oz,ty:null,threatDone:false,phase:0,ticks:0,
-  charges:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0,butts:0,caved:0,impales:0,tosses:0,flings:0,flights:[],lead:Math.random()<.5?'l':'r'});
+  charges:0,sidesteps:0,dives:0,frights:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0,butts:0,caved:0,impales:0,tosses:0,flings:0,flights:[],lead:Math.random()<.5?'l':'r'});
  return a;};
 const out=a=>a.stier?a.g.dead||a.fled:a.down||a.surrendered||a.g.dead;K.out=out;
 K.health=b=>cl(Math.min(...['kopf','hals','brust'].map(p=>b.tissue[p]/b.max[p]),(b.tissue.bauch+b.tissue.vl+b.tissue.hl)/(b.max.bauch+b.max.vl+b.max.hl))*100*Math.min(1,b.blood/70),0,100);
@@ -205,11 +207,12 @@ function chooseTarget(b){const L=foes(b).filter(a=>!a.horn&&!a.fly);if(!L.length
 // wer den Stier nicht kommen sieht, weicht kaum aus, ein hohes Tempo lässt weniger Zeit. Die Bewegung des Ausweichens folgt in ST3b.
 const laneOf=(b,V)=>({ram:(11*uOf(b)+(V.r||12))/1.6,graze:(Math.max(11,C.hornSpan(b.stier,b.P.SH)/C.CM*.5+4)*uOf(b)+(V.r||12))/1.45});
 K.laneOf=laneOf;
-function dodgeP(b,V,sf){const ag=V.g.stats,sees=Math.abs(M.angleDiff(M.angle(V,b),V.a||0))<1.6,bf=DG()?.biteFactor?.(V,'chest','bite')?.f??1;
- return cl((.07+(ag.reflex||48)*.004+(ag.agility||48)*.0025)*(sees?1:.25)*(1-.4*(1-bf))*(1-.3*cl(sf,0,1))*((V.stagger||0)>0||(V.wind||0)>0?.5:1)*K.OPT.ausweichen,0,.8);}
+function dodgeP(b,V,sf,busy){const ag=V.g.stats,sees=Math.abs(M.angleDiff(M.angle(V,b),V.a||0))<1.6,bf=DG()?.biteFactor?.(V,'chest','bite')?.f??1;
+ return cl((.07+(ag.reflex||48)*.004+(ag.agility||48)*.0025)*(sees?1:.25)*(1-.4*(1-bf))*(1-.3*cl(sf,0,1))*((V.stagger||0)>0||(V.wind||0)>0||busy?.5:1)*K.OPT.ausweichen,0,.8);}
 K.dodgeP=dodgeP;
 function impact(b,V){const fig=b.fig,P=b.P,v=fig.v||0,sf=cl(v/(380*P.pc),0,1.1),f=facing(b),dy=Math.abs(V.y-b.y),L=laneOf(b,V),forced=b.forceOut;b.hitIds.add(V.id);
- let o=dy<L.ram?'ram':'graze';const pd=dodgeP(b,V,sf);if(Math.random()<pd)o=o==='ram'&&Math.random()<.45?'graze':'miss';
+ let o=dy<L.ram?'ram':'graze';const pl=b.plan?.get(V.id);// ST3b1: der Kampfkern hat schon vor dem Aufprall entschieden, der Mann ist schon in Bewegung
+ if(pl!==undefined){if(pl)o=pl;}else{const pd=dodgeP(b,V,sf);if(Math.random()<pd)o=o==='ram'&&Math.random()<.45?'graze':'miss';}
  if(o==='ram'&&Math.random()<impaleP(b,V,sf))o='impale';
  if(forced&&V.id===b.targetId){o=forced==='wall'?'miss':forced==='fling'?'impale':forced;b.forceOut=null;if(forced==='wall')b.toWall=true;if(o==='impale')b.throwWant=forced==='fling'?'fling':'toss';}
  if(o==='impale'){startImpale(b,V,sf);return o;}
@@ -226,7 +229,8 @@ function impact(b,V){const fig=b.fig,P=b.P,v=fig.v||0,sf=cl(v/(380*P.pc),0,1.1),
  else if(o==='graze'){const part=impactPart(b,V,hornTip(b),GRAZE_PARTS),dmg=P.gore*.3*(.5+.5*sf)*rnd(.85,1.15);contact('graze',b,V,part);const ok=strike(b,V,'gore',dmg,part);b.grazes++;
   V.ky=(V.ky||0)+side*40;if(!V.g.dead){if(sf>.6&&Math.random()<.35){M.knockdown(V,'Spun round by '+b.g.name,1.8);bestSide(b,V,f);}else M.stagger?.(V,18,side>0?Math.PI/2:-Math.PI/2);}
   log(ok?b.g.name+"'s horn rips a furrow along "+V.g.name+"'s "+({lt:'thigh',rt:'thigh',belly:'belly',ls:'shoulder',rs:'shoulder',lua:'arm',rua:'arm',lsh:'shin',rsh:'shin'}[part]||'side')+' and spins him round.':b.g.name+' clips '+V.g.name+' in passing. The armour screams, he does not.');}
- else{b.misses++;V.ky=(V.ky||0)+side*28;log(V.g.name+' steps out of the way. '+b.g.name+' thunders past and takes a little of his cloak with it.');}
+ else{b.misses++;if(pl===undefined)V.ky=(V.ky||0)+side*28;const dv=V.bw?.kind==='dive';
+  log(dv?V.g.name+' throws himself flat out of the way. '+b.g.name+' thunders over the spot where he was and finds only sand.':V.g.name+' steps out of the way. '+b.g.name+' thunders past and takes a little of his cloak with it.');}
  return o;}
 // Trampeln: läuft er im Galopp über einen Liegenden, treffen ihn die Hufe (einmal je Lauf)
 // ---------------------------------------------------------------- Aufspießen (ST3a2)
@@ -333,7 +337,8 @@ function stepBull(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
   else{b.targetId=T.id;state(b,'threat',b.threatDone?rnd(.6,1.1):rnd(1.8,2.8)*(1.2-.4*P.wild));b.pawed=false;}}
  else if(m==='threat'){halt(b);const ok=faceTo(b,T);b.targetId=T.id;
   if(ok){C.head(fig,'low');if(!b.threatDone&&!b.pawed&&b.clock>.4){b.pawed=true;C.act(fig,'paw');C.expr(fig,'snort',t);
-    log(b.g.name+' fixes its eyes on '+T.g.name+', lowers its head and paws the sand. '+T.g.name+' suddenly remembers his mother.');}}
+    log(b.g.name+' fixes its eyes on '+T.g.name+', lowers its head and paws the sand. '+T.g.name+' suddenly remembers his mother.');fright(b,T);}
+  brace(b,T);}
   if(fallen(T)){state(b,'approach');}
   else if(b.clock>b.duration&&ok&&!fig.act&&(fig.v||0)<5){b.threatDone=true;if(d<minRun(b)*.8&&!b.wantCharge)startSpace(b,T);else startCharge(b,T);}}
  else if(m==='space'){const Tt=act(b.targetId)||T;
@@ -364,17 +369,17 @@ let away=b.x<T.x?-1:1;const X=xb(b);if(!again)b.tries=0;
  const x=cl(T.x+away*want,X[0],X[1]),y=cl(b.y+(b.y<T.y?-1:1)*rnd(20,60),BY[0]+10,BY[1]-10);
  b.away={x,y,dir:away,want};b.targetId=T.id;b.okAt=null;b.standTurn=null;state(b,'space');b.spaces++;C.head(b.fig,'up');}
 function startCharge(b,T){b.wantCharge=false;b.targetId=T.id;b.hitIds=new Set();b.trampled=new Set();b.toWall=false;if(K.forceOut&&b.team===0){b.forceOut=K.forceOut;K.forceOut=null;}// ein erzwungener Ausgang gilt, bis ein Ansturm das Ziel wirklich erreicht
- state(b,'charge',8);b.charges++;b.energy-=b.P.runCost;b.lowered=false;b.passT=0;b.laneDx={};C.head(b.fig,'up');
+ state(b,'charge',8);b.charges++;b.plan=new Map();b.lockY=null;fright(b,T);b.energy-=b.P.runCost;b.lowered=false;b.passT=0;b.laneDx={};C.head(b.fig,'up');
  const T0=T;log(b.g.name+' charges '+T0.g.name+'. The tail goes up, the sand comes up, the crowd comes up.');}
 
 // Ansturm: phase 0 Anlauf (Kopf oben, in den letzten zwei Sprüngen tief), 1 nach dem Gegner noch ein Stück weiter, 2 Herumwerfen
 function charge(b,dt,t){const fig=b.fig,P=b.P,T=act(b.targetId),f=facing(b),v=fig.v||0,u=uOf(b);
  if(b.phase===0){
-  const tx=T&&!T.g.dead?T.x:b.x+f*400,ty=T&&!T.g.dead?T.y:b.y;drive(b,tx+f*40,ty,'gallop',true);
+  const tx=T&&!T.g.dead?T.x:b.x+f*400,ty=b.lockY!=null?b.lockY:T&&!T.g.dead?T.y:b.y;drive(b,tx+f*40,ty,'gallop',true);
   // Kopf senken: rund eine halbe Sekunde vor dem Ziel (zwei Galoppsprünge)
   if(!b.lowered&&T&&(T.x-brow(b).x)*f<Math.max(70,v*u*.6)){b.lowered=true;C.head(fig,'low');}
   if(v>200&&Math.random()<dt*14){const hx=toWorld(b,-P.SH.L*.5,0);sand(b,hx.x,b.y+1,2,-f*v*u*.15);}
-  lane(b);if(b.mode!=='charge')return;// aufgespießt: ab hier läuft impale()
+  if(T)brace(b,T);lane(b);if(b.mode!=='charge')return;// aufgespießt: ab hier läuft impale()
   const behind=T&&(T.x-b.x)*f<-(b.ext*.3+10);
   if(!T||T.g.dead||behind||b.hitIds.has(T.id)||b.clock>4){b.phase=1;b.pc=b.clock;b.passT=rnd(.25,.5);}
   wallCheck(b);}
@@ -395,7 +400,8 @@ function lane(b){const f=facing(b),w=brow(b),h=hornTip(b),v=b.fig.v||0,pre=b.lan
  for(const V of foes(b)){if(!human(V)||V.horn||V.fly)continue;const dy=Math.abs(V.y-b.y),L=laneOf(b,V),pt=dy<L.ram?w:h,dx=(V.x-pt.x)*f,was=pre[V.id];pre[V.id]=dx;
   if(v<90||b.fig.turn)continue;
   if(fallen(V)){if(!b.trampled.has(V.id)&&dy<L.ram&&(V.x-b.x)*f<b.ext*.2&&(V.x-b.x)*f>-b.ext*.6)trample(b,V);continue;}
-  const hit=(V.r||12)*.4;if(!b.hitIds.has(V.id)&&dy<L.graze&&dx<=hit&&was!=null&&was>hit)impact(b,V);}}
+  const hit=(V.r||12)*.4;if(K.OPT.wehr&&!b.hitIds.has(V.id)&&dx>hit&&dy<L.graze+8)plan(b,V,dx-hit,dy,L);
+  if(!b.hitIds.has(V.id)&&(dy<L.graze||b.plan?.has(V.id))&&dx<=hit&&was!=null&&was>hit)impact(b,V);}}
 // Wand: kommt er mit Tempo an, kracht er hinein (Kopf, benommen); langsam bleibt er nur stehen
 function wallCheck(b){const fig=b.fig,v=fig.v||0,r=room(b),u=uOf(b);if(r>2||fig.turn)return false;
  if(v>110){const sf=cl(v/(380*b.P.pc),0,1.1),f=facing(b),w=brow(b);fig.v=0;C.go(fig,null);b.ty=null;b.x-=f*5;
@@ -445,6 +451,87 @@ function butt(b,T,t){const fig=b.fig,P=b.P,u=uOf(b),f=facing(b),w=brow(b);
   const D=cl(18+10*Math.sqrt(P.mass/(T.g.weight||80)),18,45),tt=.25+D/400,side=T.y>=b.y?1:-1;T.kx=T.ky=0;b.toss={id:T.id,vx:f*2*D/tt,vy:side*D*.2*2/tt,left:tt,T:tt};}
  log(T.g.name+' gets halfway up. '+b.g.name+' puts him back down with its forehead, the way one shuts a drawer.');return true;}
 
+// ---------------------------------------------------------------- Gegenwehr der Gladiatoren (ST3b1): Erwarten, Seitschritt, Hechtsprung mit Abrollen, Angst
+// Nur Bild, keine neue Regel (Fahrplan „Bewegungen der Gladiatoren“): Ob er ausweicht, entscheidet der Kampfkern wie bisher (dodgeP, gleiche Verteilung),
+// nur schon kurz vor dem Aufprall, damit der Mann sich wirklich bewegt: Er ist aus der Bahn, wenn der Stier ankommt (Ausweichen) oder halb (Streifen).
+// Gezeichnet mit dem Figurenzeichner des Spiels: a.practiceResponse (Neigung, Ducken, Kniebeuge, Kopf), a.dodgeTimer (Fußarbeit des Seitsprungs aus 1.0),
+// a.lift (Drehung des ganzen Körpers beim Hechtsprung, Anschluss aus ST3a2). Notausschalter K.OPT.wehr (?stierWehr=0) und K.OPT.angst (?stierAngst=0).
+const upright=V=>human(V)&&!V.g.dead&&!V.down&&!((V.fallTimer||0)>0)&&V.state!=='fallen'&&!V.horn&&!V.fly&&!((V.kneeTimer||0)>0);
+const ease=k=>(k=cl(k,0,1),k*k*(3-2*k)),figS=V=>(V.g.height||180)/180*1.14;
+const isPuppe=V=>!!V.puppe||K.OPT.ueben&&V.team===1;
+function wehrEnd(V){const w=V.bw;V.bw=null;delete V.practiceResponse;if(w?.lift&&!V.horn&&!V.fly)delete V.lift;}
+K.wehrEnd=wehrEnd;
+const PK=['tilt','lean','duck','headX','headY','knee'];
+function pose(V,o){const p=V.bwR||(V.bwR={}),w=V.bw,fade=w&&w.from?Math.max(0,1-w.t/.12):0;Object.assign(p,{kind:'brace',k:0,tilt:0,lean:0,duck:0,dx:0,dy:0,headX:0,headY:0,knee:0},o);
+ if(fade>0)for(const k of PK)p[k]+=(w.from[k]-p[k])*fade*fade*(3-2*fade);V.practiceResponse=p;}
+const poseNow=V=>V.practiceResponse?Object.fromEntries(PK.map(k=>[k,V.practiceResponse[k]||0])):null;
+// Erwarten: steht er im Blick des Stiers, geht er tief, Gewicht auf den Ballen, Kopf vor. Wohin er schaut und geht, entscheidet weiter das Spiel (nur Bild)
+function brace(b,V){if(!K.OPT.wehr||!upright(V)||V.bw||isPuppe(V)&&K.OPT.reakt==='stand'&&b.mode!=='charge')return;V.bw={kind:'brace',by:b.id,t:0,f:0};}
+// Angst nach Willenskraft (und Wunden): höchstens einmal je Stier in 10 s gewürfelt. An der Wand drückt er sich dagegen, sonst weicht er zurück oder läuft weg.
+function fright(b,V){if(!K.OPT.wehr||!K.OPT.angst||!upright(V)||V.bw&&V.bw.kind!=='brace')return;const t=S.battle.time,F=V.feared||(V.feared={});if(t-(F[b.id]??-99)<10)return;F[b.id]=t;
+ const pu=isPuppe(V),rk=K.OPT.reakt,will=V.g.stats.will??50,hp=M.health?.(V.g)??100;
+ const p=pu?(rk.startsWith('fear')?1:rk==='auto'?cl((55-will)/90,0,.4):0):cl((55-will)/90*(1+(100-hp)/200),0,.45);if(Math.random()>=p)return;
+ const away=V.x>=b.x?1:-1,wallX=away>0?BX[1]-V.x:V.x-BX[0],kind=pu&&rk.length>5?rk.slice(5):wallX<75?'wall':Math.random()<.5?'back':'run';
+ V.bw={kind,from:poseNow(V),by:b.id,t:0,T:kind==='run'?rnd(1.8,2.6):kind==='back'?rnd(1.2,1.8):rnd(2.5,3.5)+Math.max(0,wallX-75)/60,away,x0:V.x,y0:V.y,trem:rnd(0,9)};b.frights++;
+ log(kind==='wall'?V.g.name+' presses himself flat against the wall, as if the wall might take his side.':kind==='run'?V.g.name+' decides this is not his fight after all and runs. The bull has longer legs and fewer doubts.':V.g.name+' backs away from '+b.g.name+', one small step at a time, weapon held out like an apology.');}
+// Planen: kurz vor dem Aufprall (Zeit bis zur Stirn unter der Reaktionszeit) entscheidet der Kampfkern, ob und wie weit er ausweicht. Die Verteilung ist dieselbe wie
+// beim Würfeln im Aufprall (ST3a1): ausgewichen mit dodgeP, dann im Ramm-Streifen zu 45 % nur halb (Streifen). Erzwungener Ausgang im Editor zählt vor.
+function plan(b,V,gap,dy,L){if(b.plan.has(V.id))return;const vp=Math.max(80,b.velocity||0),lead=cl(.42-(V.g.stats.reflex||48)*.0018,.24,.4);if(gap/vp>lead)return;
+ const forced=b.forceOut&&V.id===b.targetId?b.forceOut:null,pu=isPuppe(V),rk=K.OPT.reakt;
+ if(!upright(V)){if(forced)b.plan.set(V.id,forced==='wall'||forced==='miss'?'miss':forced==='graze'?'graze':null);return;}
+ let out;if(forced)out=forced==='wall'||forced==='miss'?'miss':forced==='graze'?'graze':null;
+ else if(pu&&rk==='stand')out=null;else if(pu&&(rk==='step'||rk==='dive'))out='miss';
+  else{// wer gleich zum Schlag ausholen würde, kann wie beim Würfeln im Aufprall nur halb so gut ausweichen. Ohne Gegenwehr holt im Aufprall gut die Hälfte
+  // der Bereiten gerade aus (gemessen 104 von 197); darum hier: holt er schon aus, oder ist er bereit und würde es mit der Hälfte tun
+  const sf=cl((b.fig.v||0)/(380*b.P.pc),0,1.1),busy=(V.swing||0)>0||(V.wind||0)>0||(V.cool||0)<=lead+.15&&Math.random()<.5;out=Math.random()<dodgeP(b,V,sf,busy)?(dy<L.ram&&Math.random()<.45?'graze':'miss'):null;}
+ b.plan.set(V.id,out);if(!out)return;if(V.id===b.targetId)b.lockY=b.y;/* der Stier hält seine Linie, der Mann ist schon weg */const tip=hornTip(b),fb=facing(b),tc=Math.max(.06,Math.min(gap,(V.x-tip.x)*fb-(V.r||12)*.4)/vp);
+ // wohin: weg von der Mittellinie des Stiers, knapp aus der Bahn (Ausweichen) oder nur bis zum Rand des Horns (Streifen)
+ let dir=Math.sign(V.y-b.y)||(Math.random()<.5?-1:1);const want=out==='miss'?L.graze+rnd(3,7):(L.ram+L.graze)/2;
+ if(V.y+dir*(want-dy)<BY[0]+4||V.y+dir*(want-dy)>BY[1]-4){dir=-dir;}const D=Math.max(0,dir*Math.sign(V.y-b.y||dir)>0?want-dy:want+dy);
+ const fac=b.x>=V.x?1:-1,ag=(V.g.stats.agility||48)/50,dive=out==='miss'&&(pu&&rk==='dive'||!(pu&&rk==='step')&&(D>30*figS(V)||Math.random()<.22*ag));
+ if(dive)b.dives++;else b.sidesteps++;
+ const mv=cl(tc*(dive?.75:.7),.1,dive?.32:.26),T0=dive?Math.min(.08,tc*.2):0;
+ V.bw={kind:dive?'dive':'step',by:b.id,t:0,T:dive?T0+mv+.35+.3+.15+.4:T0+mv+.16,T0,mv,x0:V.x,y0:V.y,dir,D,fac,ddx:-fac*(dive?rnd(8,15):rnd(0,4)),out,from:poseNow(V)};V.a=fac>0?0:Math.PI;V.pendingStrike=null;V.wind=0;}
+// Ein Bild der Gegenwehr; gibt true zurück, wenn er auf der Stelle steht (dann laufen die Beine nicht)
+function wehrStep(V,dt,x,y){const w=V.bw;if(!w)return false;const B=act(w.by);
+ if(!K.OPT.wehr||!upright(V)||!B||B.g.dead){wehrEnd(V);return false;}
+ w.t+=dt;const t=w.t,s=figS(V),face=B.x>=V.x?1:-1;
+ if(w.kind==='brace'){// tief, Gewicht vorn; fade aus, sobald er nicht mehr gemeint ist
+  const meant=B.targetId===V.id&&(B.mode==='threat'||B.mode==='charge'&&B.phase===0);w.f=cl(w.f+(meant?dt/.3:-dt/.25),0,1);if(!meant&&w.f<=0){wehrEnd(V);return false;}
+  const k=ease(w.f),br=Math.sin((S.battle.time+(V.seed||0))*2.6)*.4;
+  pose(V,{lean:3.2*k,duck:2.6*k+br*k,headX:1.6*k,headY:.6*k,knee:.26*k});
+  return false;}
+ if(w.kind==='step'){// später Seitschritt: abdrücken, Sprung zur Seite (Fußarbeit des Seitsprungs aus 1.0), landen und abfangen; Oberkörper dreht weg, der Stier geht knapp vorbei
+  const T0=w.T0,mv=w.mv,u=cl((t-T0)/mv,0,1),k=ease(u),air=Math.sin(u*Math.PI),pre=Math.max(0,1-Math.abs(t-T0)/.08),lu=cl((t-T0-mv*.7)/(w.T-T0-mv*.7),0,1),land=Math.sin(lu*Math.PI);
+  if(t>=T0&&!w.hop){w.hop=1;V.dodgeTimer=.24;V.dodgeAngle=w.dir>0?Math.PI/2:-Math.PI/2;V.side=w.dir*w.fac>0?1:-1;}
+  V.x=w.x0+w.ddx*k;V.y=cl(w.y0+w.dir*w.D*k,BY[0],BY[1]);V.a=w.fac>0?0:Math.PI;
+  pose(V,{tilt:-.13*air,lean:-5.5*air+2*pre,duck:3.5*air+2.5*pre+3*land,headX:-3*air,knee:.18*pre+.22*land});
+  if(t>=w.T){V.dodgeTimer=0;wehrEnd(V);V.cool=Math.min(V.cool||0,.15);}return true;}
+ if(w.kind==='dive'){// Hechtsprung mit Abrollen: tief gehen, abspringen und flach zur Seite fliegen (Kopf vom Stier weg), flach landen und in der Tiefe der Arena
+  // um die Längsachse weiterrollen (von der Seite: liegt und schiebt sich weiter), über die Hocke hochkommen, aufstehen. Ohne Überschlag über Kopf.
+  const T0=w.T0,T1=T0+w.mv,T2=T1+.35,T3=T2+.3,T4=T3+.15;let r=0,H=38*s,knee=0,duck=0,lean=0,roll=0;
+  if(t<T0){const k=t/T0;knee=.38*k;duck=3*k;lean=2*k;}
+  else if(t<T1){const u=(t-T0)/(T1-T0),k=ease(u);r=-1.5*k;H=lerp(38*s,10*s,k)+16*Math.sin(u*Math.PI);knee=.38*(1-u);duck=3;}
+  else if(t<T2){const u=(t-T1)/(T2-T1);r=-1.5+.12*Math.sin(u*TAU);H=10*s+2.5*s*Math.abs(Math.sin(u*Math.PI*2));knee=.5*Math.sin(u*Math.PI);duck=3;roll=ease(u);}
+  else if(t<T3){const u=ease((t-T2)/(T3-T2));r=-1.5*(1-u);H=lerp(10*s,38*s,u);knee=.6*u;duck=3;lean=1.5*u;roll=1;}
+  else if(t<T4){knee=.6;duck=3;lean=1.5;roll=1;}
+  else{const u=ease((t-T4)/(w.T-T4));knee=.6*(1-u);duck=3*(1-u);lean=1.5*(1-u);roll=1;}
+  const k=ease((t-T0)/(T1-T0));V.x=w.x0+w.ddx*k;V.y=cl(w.y0+w.dir*(w.D*k+7*s*roll),BY[0],BY[1]);V.a=w.fac>0?0:Math.PI;
+  if(t>=T0&&t<T3){V.lift={dx:0,dy:38*s-H,tx:0,ty:-38,px:0,py:-38,r};w.lift=1;}else if(w.lift){delete V.lift;w.lift=0;}
+  pose(V,{knee,duck,lean});
+  if(t>=w.T){wehrEnd(V);V.cool=Math.min(V.cool||0,.2);}return true;}
+ // Angst: zurückweichen (Blick zum Stier, kleine Schritte rückwärts, am Ende stolpert er manchmal), weglaufen (dreht und rennt; an der Wand drückt er sich dagegen),
+ // an die Wand drücken (zittert). Solange der Stier ihn meint, bleibt die Angst (höchstens 2,5-mal so lang)
+ const going=B.targetId===V.id&&['threat','charge','space'].includes(B.mode);
+ if(w.kind==='back'){V.a=face>0?0:Math.PI;V.x=cl(x+w.away*38*dt,BX[0],BX[1]);V.y=y;pose(V,{lean:-2.5,duck:1.5,headX:-1,knee:.1});
+  if(t>=w.T&&!going||t>=w.T*2.5){wehrEnd(V);if(Math.random()<.3){if(Math.random()<.45){M.knockdown(V,'Tripped over his own heels',1.6);log(V.g.name+' backs into his own heels and sits down hard in the sand.');}else M.stagger?.(V,14,w.away>0?0:Math.PI);}}return false;}
+ if(w.kind==='run'){V.a=w.away>0?0:Math.PI;const sp=(95+(V.g.stats.agility||48)*.5)*(M.limbState?.(V.g)?.canBurst===false?.5:1);V.x=cl(x+w.away*sp*dt,BX[0],BX[1]);V.y=cl(y+(w.y0>395?-1:1)*12*dt,BY[0],BY[1]);
+  pose(V,{lean:4,headX:-1.5});if(V.x<=BX[0]+1||V.x>=BX[1]-1){w.kind='wall';w.t=0;w.from=poseNow(V);w.T=rnd(1.5,2.5);return false;}if(t>=w.T&&!going||t>=w.T*2.5)wehrEnd(V);return false;}
+ if(w.kind==='wall'){V.a=face>0?0:Math.PI;const wx=w.away>0?BX[1]:BX[0],d=wx-x;V.x=Math.abs(d)>2?x+Math.sign(d)*Math.min(Math.abs(d),60*dt):x;V.y=y;
+  const tr=Math.sin((t+w.trem)*31)*.5+Math.sin((t+w.trem)*17)*.3;pose(V,{lean:-4.5,tilt:-.03+tr*.015,duck:1.5,headX:-2+tr*.4,knee:.14});
+  if(t>=w.T&&!going||t>=w.T*2.5)wehrEnd(V);return Math.abs(d)<=2;}
+ wehrEnd(V);return false;}
+
 // ---------------------------------------------------------------- Bild: Skelett rechnen, Ort aus den Hufen übernehmen
 function animate(b,dt,t){const fig=b.fig;C.step(fig,dt,t);if(b.hlOver!=null)fig.hl=b.hlOver;fig.jerk=b.jerk||0;
  if(b.mode==='blown'||b.energy<20)fig.ex=Math.max(fig.ex||0,b.mode==='blown'?1:.6);// pumpende Flanken, offene Nüstern
@@ -490,8 +577,8 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
     M.updateActor(a,dt*1.12);a.x=x;a.y=y;a.fallTimer=Math.max(a.fallTimer||0,(a.riseDuration||1.25)+.6);a.fallDuration=a.fallTimer+1;a.wind=0;a.pendingStrike=null;a.kx=a.ky=0;continue;}
    if(a.puppe&&!a.g.dead){// Übungsfigur (Reiter Attacken, wie Bär und Katze): steht still und schlägt nicht; fällt wie jeder andere
     a.cool=Math.max(a.cool||0,1);M.updateActor(a,dt*1.12);a.wind=0;a.pendingStrike=null;if(!(a.fallTimer>0)&&!a.down&&a.state!=='fallen'&&Math.abs(a.kx||0)+Math.abs(a.ky||0)<.5){a.x=x;a.y=y;}}
-   else{M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);}
-   M.updateLocomotion(a,x,y,p,dt*1.12);}
+   else{if(a.bw&&a.bw.kind!=='brace'){a.cool=Math.max(a.cool||0,.25);a.wind=0;a.pendingStrike=null;}M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);}
+   const still=wehrStep(a,dt,x,y);M.updateLocomotion(a,still?a.x:x,still?a.y:y,p,dt*1.12);}
   M.collisionPairs({actors:b.actors.filter(a=>!a.stier&&!a.horn&&!a.fly)});
   // Menschen stehen nicht im Rind: sie weichen dem Körper (Rumpf als längliche Form), nicht im schnellen Lauf (da wird gerammt) und nicht, wer liegt
   for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly){const L=c.P.SH.L*.5*uOf(c)+6,dx0=a.x-c.x,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=(c.r+(a.r||14))*.8;
@@ -507,7 +594,7 @@ K.fixed=fixed;
 const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.stier)return inner.apply(this,arguments);return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
-const CNT=['charges','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces','butts','caved','impales','tosses','flings'];K.CNT=CNT;
+const CNT=['charges','sidesteps','dives','frights','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces','butts','caved','impales','tosses','flings'];K.CNT=CNT;
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,deadBulls:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
  for(let i=0;i<n;i++){const b=K.build(make());b.time=b.startTime=0;S.battle=b;M.stains.length=0;let k=0;while(!b.ende&&k++<maxSeconds*60)fixed(1/60);
   const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;for(const a of b.actors)if(a.stier){for(const k of CNT)R[k]+=a[k]||0;if(a.g.dead)R.deadBulls++;}}
