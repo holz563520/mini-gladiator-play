@@ -14,7 +14,7 @@ const ED={tab:'sorten',breed:K.FIRST,cat:null,actor:null,shape:null,face:1,T:0,r
 
 // ---------------------------------------------------------------- Reiter
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ED.tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===ED.tab));});
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===ED.tab));if(ED.tab==='laute'||ED.tab==='kaefig')lsLaden();});
 
 // ---------------------------------------------------------------- Reiter Sorten
 function sorten(){const L=$('liste');L.innerHTML='';const echt=$('massstab').checked;
@@ -94,7 +94,7 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
 // „alt neben neu“: links der Löwe aus 1.0 (M.drawRex aus dist/lion.js) in derselben Bewegung. Das Spiel wird erst beim Einschalten nachgeladen.
 const GANG=Object.fromEntries(K.GK.map(g=>[g,K.GAITS[g].de]));
 const ALT_DATEIEN=['data','household','management','scout','sim','benchmark','school','world','weapon-art','lion'];
-async function altLaden(){if(ED.alt)return;ED.alt={ok:false,l:null};$('bwAltText').textContent='Löwe aus 1.0 wird geladen …';const V='2d14e1da',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+async function altLaden(){if(ED.alt)return;ED.alt={ok:false,l:null};$('bwAltText').textContent='Löwe aus 1.0 wird geladen …';const V='2e924ece',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  try{for(const n of ALT_DATEIEN)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);});
   if(!window.MG||!window.MG.drawRex)throw Error('M.drawRex fehlt');
   ED.alt.l={x:0,y:0,a:0,mode:'stalk',phase:0,g:{dead:false,name:'Rex Vetus'},tissue:{head:160,chest:290,belly:140,front:120,rear:100},max:{head:160,chest:290,belly:140,front:120,rear:100},blood:100,trauma:0,wounds:[],z:0,hit:0,clock:0,moveSpeed:0,cute:0,velocity:0,team:0};
@@ -151,7 +151,7 @@ ED.vor=vor;
 // Notausschalter: ?katzeKaefig=0 blendet den Reiter aus.
 const KG={rate:1,pause:false,step:0,ms:null,cages:[{breed:K.FIRST,two:false,seed:1},{breed:K.FIRST,two:true,seed:2},{breed:'bengal',two:false,seed:3}]};ED.kg=KG;
 if(new URLSearchParams(location.search).get('katzeKaefig')==='0')$('kgReiter').remove();
-function kgLaden(){if(KG.load)return KG.load;const V='2d14e1da',v=V.startsWith('__')?Date.now().toString(36):V;
+function kgLaden(){if(KG.load)return KG.load;const V='2e924ece',v=V.startsWith('__')?Date.now().toString(36):V;
  return KG.load=new Promise((ok,no)=>{const s=el('script',{src:'katze-zwinger.js?v='+v});s.onload=()=>{kgBauen();ok();};s.onerror=no;document.head.append(s);});}
 const kgZwei=id=>K.breed(id).bauart==='A';
 function kgSetzen(){const Z=K.zwinger;Z.setCats(KG.cages.map(c=>{const a=K.create(c.breed,c.seed*7919+20261129);return c.two&&kgZwei(c.breed)?[a,K.create(c.breed,c.seed*104729+7)]:a;}));
@@ -175,6 +175,30 @@ function kaefig(real){const Z=K.zwinger;if(!Z){kgLaden();return;}const cv=$('kgB
  const [i,j]=($('kgWer').value||'0,0').split(',').map(Number),ct=Z.cages[i]?.cats[j];
  document.querySelectorAll('#kgVerhalten button').forEach(b=>b.classList.toggle('on',!!ct&&ct.z.act===b.dataset.k));
  if(ct){const s=ct.D.stats;$('kgText').textContent=ct.D.name+' · '+K.breed(ct.D.breed).name+' · Wildheit '+s.wild+', Mut '+s.mut+', Ausdauer '+s.ausdauer+' · '+(ct.z.act?Z.ACTS[ct.z.act].de+' ('+Z.ACTS[ct.z.act].en+')':'wartet')+(Z.roars(ct.D)?' · brüllt':' · schnurrt statt zu brüllen')+' · Zeit '+Z.t.toFixed(2)+' s'+(KG.pause?' · PAUSE':'')+(KG.ms!=null?' · ganzes Bild mit allen Katzen: '+KG.ms.toFixed(2)+' ms':'');}}
+
+// ---------------------------------------------------------------- Reiter Laute (KA8): dist/katze-sound.js wird erst beim Öffnen von Laute oder Käfig nachgeladen
+// Notausschalter: ?katzeLaute=0 blendet den Reiter aus und macht die Katzen stumm.
+const LS={breed:K.FIRST,seed:1,cat:null,busy:0};ED.ls=LS;
+if(new URLSearchParams(location.search).get('katzeLaute')==='0')$('lsReiter').remove();
+function lsLaden(){if(LS.load)return LS.load;const V='2e924ece',v=V.startsWith('__')?Date.now().toString(36):V;
+ return LS.load=new Promise((ok,no)=>{const s=el('script',{src:'katze-sound.js?v='+v});s.onload=()=>{lsBauen();ok();};s.onerror=no;document.head.append(s);});}
+function lsKatze(){const B=K.breed(LS.breed),D=K.create(LS.breed,LS.seed*7919+8);if($('lsMitte').checked)D.weight=B.kg0;LS.cat=D;const A=K.audio,P=A.packOf(D);
+ $('lsInfo').textContent=D.name+' · '+B.name+' · '+D.weight+' kg · Tonhöhe ×'+A.scaleOf(D).toFixed(2)+' (Löwe mit 200 kg = 1) · '+(P.roar?'brüllt ('+{lion:'Löwe: Ruf und Grunzer',tiger:'Tiger: langer Ruf',saw:'Leopard: Sägen',cough:'Jaguar: Husten'}[P.roar]+')':'brüllt nicht');
+ document.querySelectorAll('#lsKnoepfe button').forEach(b=>{const k=A.resolve(b.dataset.k,D);b.lastChild.textContent=k===b.dataset.k?'':' → '+(A.ALT_DE[k]||k);});}
+function lsBauen(){const A=K.audio,S=$('lsSorte');if(!A||!S)return;
+ K.BREEDS.forEach(b=>S.append(el('option',{value:b.id},skulls(b.skulls)+' '+b.name+' · '+b.kg0+' kg')));S.value=LS.breed;S.onchange=()=>{LS.breed=S.value;lsKatze();};
+ $('lsWuerfeln').onclick=()=>{LS.seed=Math.floor(Math.random()*1e6);$('lsMitte').checked=false;lsKatze();};$('lsMitte').onchange=lsKatze;
+ for(const [k,de,en] of A.LAUTE){const b=el('button',{},de);b.dataset.k=k;b.title=en;b.append(el('small',{style:'color:var(--dim)'}));b.onclick=()=>lsSpiel(k);$('lsKnoepfe').append(b);}
+ $('lsAlle').onclick=async()=>{for(const [k] of A.LAUTE){const d=await lsSpiel(k);await new Promise(ok=>setTimeout(ok,(d+.6)*1000));}};
+ $('lsVergleich').onclick=async()=>{const leicht=K.BREEDS.reduce((x,b)=>b.kg0<x.kg0?b:x),schwer=K.BREEDS.reduce((x,b)=>b.kg0>x.kg0?b:x);
+  for(const b of [leicht,schwer]){LS.breed=b.id;S.value=b.id;$('lsMitte').checked=true;lsKatze();const d=await lsSpiel('roar');await new Promise(ok=>setTimeout(ok,(d+.6)*1000));}};
+ lsKatze();}
+// abspielen und daneben die Wellenform zeigen (offline gerechnet, kostet nur beim Antippen)
+async function lsSpiel(k){const A=K.audio,D=LS.cat;A.playFor(k,D);document.querySelectorAll('#lsKnoepfe button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ const r=await A.render(k,D);if(!r)return 2;const cv=$('lsBild'),c=cv.getContext('2d'),d=r.buf.getChannelData(0),n=Math.min(d.length,Math.ceil(r.buf.sampleRate*(r.dur+1))),W=cv.width,H=cv.height;
+ c.fillStyle='#17120d';c.fillRect(0,0,W,H);c.strokeStyle='#4a3a2a';c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();c.fillStyle='#d2a550';let pk=0;
+ for(let x=0;x<W;x++){let lo=0,hi=0;const i0=Math.floor(x*n/W),i1=Math.floor((x+1)*n/W);for(let i=i0;i<i1;i++){const v=d[i];if(v<lo)lo=v;if(v>hi)hi=v;}pk=Math.max(pk,hi,-lo);c.fillRect(x,H/2-hi*H*.45/.35,1,Math.max(1,(hi-lo)*H*.45/.35));}
+ const de=A.LAUTE.find(l=>l[0]===k)[1];$('lsText').textContent=de+(r.kind!==k?' (Ersatz: '+(A.ALT_DE[r.kind]||r.kind)+')':'')+' · '+r.dur.toFixed(1)+' s · Spitze '+pk.toFixed(2);LS.last={kind:r.kind,dur:r.dur,peak:pk};return r.dur;}
 
 neu(K.FIRST,20261127);ED.pick=K.FIRST;sorten();detail(K.breed(K.FIRST));bild();herde();
 })();

@@ -44,8 +44,8 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
 </style>
 </head>
 <body>
-<header><h1>Katzen-Editor</h1><small>Testversion · Löwen, Tiger und alle Raubkatzen · Bedienung Deutsch, Inhalte der Katzen Englisch · Stand KA7: Körper, Haltungen, Gangarten, Sprung, Mimik, Wenden über die Vorderansicht, Käfig</small></header>
-<nav><button data-tab="sorten" class="on">Sorten</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="kaefig" id="kgReiter">Käfig</button><button data-tab="messung">Messung</button></nav>
+<header><h1>Katzen-Editor</h1><small>Testversion · Löwen, Tiger und alle Raubkatzen · Bedienung Deutsch, Inhalte der Katzen Englisch · Stand KA8: Körper, Haltungen, Gangarten, Sprung, Mimik, Wenden über die Vorderansicht, Käfig, Laute</small></header>
+<nav><button data-tab="sorten" class="on">Sorten</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="kaefig" id="kgReiter">Käfig</button><button data-tab="laute" id="lsReiter">Laute</button><button data-tab="messung">Messung</button></nav>
 <main>
 <section id="sorten" class="on">
  <div class="reihe"><label><input type="checkbox" id="massstab"> Miniaturen im echten Größenverhältnis</label></div>
@@ -88,6 +88,15 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="reihe"><b>Zeit</b><span class="reihe" id="kgZeit" style="margin:0"></span><button id="kgPause">Pause</button><button id="kgBildVor">Bild vor</button><label><input type="checkbox" id="kgAuto" checked> von selbst wechseln</label><label><input type="checkbox" id="kgGitter"> Gitter ausblenden</label><button id="kgMessen">Zeichenzeit messen</button></div>
  <div id="kgText" class="hinweis"></div>
 </section>
+<section id="laute">
+ <p class="hinweis">Jeder Laut wird künstlich erzeugt (wie bei den Hunden, keine Tondateien), die Tonhöhe folgt dem Gewicht: schwere Katzen klingen tiefer. Brüllen können nur Löwe, Tiger, Leopard (sägt) und Jaguar (hustet); Puma schreit, Gepard zwitschert, Kleinkatzen, Schnee- und Nebelparder miauen. Großkatzen schnurren nicht, sie prusten (Tiger, Jaguar) oder brummen. Ist ein Laut für die Sorte nicht echt, erklingt der Ersatz, der daneben steht.</p>
+ <div class="reihe"><select id="lsSorte"></select><button id="lsWuerfeln">Katze würfeln</button><label><input type="checkbox" id="lsMitte" checked> Durchschnittsgewicht</label></div>
+ <div id="lsInfo" class="hinweis"></div>
+ <div class="reihe" id="lsKnoepfe"></div>
+ <div class="reihe"><button id="lsAlle">Alle der Reihe nach</button><button id="lsVergleich">Brüllen: leicht gegen schwer</button></div>
+ <canvas id="lsBild" class="buehne" width="820" height="200" style="background:#17120d"></canvas>
+ <div id="lsText" class="hinweis"></div>
+</section>
 <section id="messung">
  <p class="hinweis">Misst, wie lange das Zeichnen einer Katze dauert (Mittel über viele Bilder). Auf dem Handy messen, das zählt.</p>
  <div class="reihe"><button id="messen">Messen</button><label><input type="checkbox" id="herde" checked> 40 Katzen laufend zeichnen</label></div>
@@ -96,9 +105,9 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="herdeText"></div>
 </section>
 </main>
-<script src="katze.js?v=2d14e1da"></script>
-<script src="katze-koepfe.js?v=2d14e1da"></script>
-<script src="katze-mini.js?v=2d14e1da"></script>
-<script src="katze-editor.js?v=2d14e1da"></script>
+<script src="katze.js?v=2e924ece"></script>
+<script src="katze-koepfe.js?v=2e924ece"></script>
+<script src="katze-mini.js?v=2e924ece"></script>
+<script src="katze-editor.js?v=2e924ece"></script>
 </body>
 </html>
