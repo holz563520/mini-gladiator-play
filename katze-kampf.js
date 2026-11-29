@@ -35,14 +35,17 @@
 //   Der Bär packt die Katze aufgerichtet ('kring', Ringen geführt von hier): beide auf den Hinterbeinen, er beißt in Hals und Kopf und drückt sie mit den
 //   Pranken, sie schlägt mit beiden Pranken nach seinem Kopf; der Stärkere wirft den anderen. Die Katze springt an (leichter Bär geht um, sonst Prankenhieb
 //   im Sprung und gleich wieder zurück) und weicht seinen Schlägen aus. Schalter K.OPT.baer, Adresse ?katzeBaer=0.
+// · KA5a: Nahaufnahmen „Katze verletzt Mensch“ (dist/katze-shots.js, dist/katze-nahkopf.js an TIER_SHOTS): der Kern ruft K.shot(art,katze,opfer,stelle,…)
+//   im Bild des Treffers (shotFor in hurtHuman), des Abrisses (vor M.sever) und des Bisses ins Gesicht; während einer Nahaufnahme steht die Kampfzeit.
+//   K.shot setzt nur der Katzen-Kampf-Editor. Schalter K.OPT.nah, Adresse ?katzeNah=0.
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in KA25). Schalter: K.OPT, Adresse ?katzeSprung=0, ?katzeMaehne=0.
 // =====================================================================================================
 (()=>{
 const M=window.MG,C=window.KATZE,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2,MC=4.2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1},force:null};C.K=K;
-try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;}catch{}
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1},force:null};C.K=K;
+try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeNah')==='0')K.OPT.nah=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;}catch{}
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Threat display','Drohen','Bleibt stehen, legt die Ohren an, brüllt, der Schwanz peitscht, Scheinhieb mit der Pranke.'],
@@ -179,8 +182,17 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
  M.hit(b,t,false,ef);const landed=t.taken>old;
  if(landed){b.hits++;if(kind==='bite'||kind==='choke'||kind==='nape')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+.2);const p=t.g.body[partId];if(p&&kind!=='ram')p.bleed=(p.bleed||0)+(.6+dmg*.025)*f;
   try{const pt=M.contactAnchor(t,partId||'chest');spray(b,pt.x,pt.y+8,Math.max(4,t.y-pt.y),8+dmg*.35,b.a);}catch{}
-  if(!wasDead&&t.g.dead)b.kills++;}
+  if(!wasDead&&t.g.dead)b.kills++;
+  if(K.OPT.nah&&K.shot)try{shotFor(b,t,kind,partId,t.taken-old,!wasDead&&t.g.dead,f<.75);}catch{}}
  return landed;}
+// KA5a: Nahaufnahme „Katze verletzt Mensch“ im Bild des Treffers (dist/katze-shots.js an TIER_SHOTS). Welche gezeigt wird, entscheidet der Katzen-Kampf-Editor
+// in K.shot (Schwelle, je Art und Stelle einmal je Opfer); ohne K.shot (Serien, Tests) ändert sich nichts. Abreißen und Gesicht abziehen haben eigene
+// Aufrufe (stepTear, stepScalp); Festkrallen und Aufschlitzen bekommen eigene Bilder in KA5b. Schalter K.OPT.nah, Adresse ?katzeNah=0.
+function shotFor(b,t,kind,part,dmg,kill,armored){const m=b.mode;if(m==='tear'||m==='scalp'||m==='rake'||m==='grab')return false;
+ if(kind==='swipe'){if(/^[lr](t|sh|f)$/.test(part))return false;const back=!fallen(t)&&((b.x-t.x)*Math.cos(t.a||0)+(b.y-t.y)*Math.sin(t.a||0))<0;return K.shot('claw',b,t,part,{dmg,kill,armored,back});}
+ if(kind==='bite'){if(fallen(t)||t.pinnedBy===b.id)return K.shot('pin',b,t,part,{dmg,kill,armored});return K.shot('bite',b,t,part,{dmg,kill,armored,held:t.katzeGrip===b.id||t.heldBy===b.id});}
+ if(kind==='choke'||kind==='nape'){if(m==='drag')return K.shot('pin',b,t,'neck',{dmg,kill,armored,drag:true});if(m==='nape'||kind==='nape')return kill?K.shot('nape',b,t,'neck',{kill:true}):false;return K.shot('pin',b,t,'neck',{dmg,kill,armored});}
+ return false;}
 function strike(b,t,kind,dmg,at){if(!t||t.g.dead)return false;
  if(t.katze){if((kind==='swipe'||kind==='bite')&&!b.inClinch&&K.OPT.reakt&&dodge(t,b))return false;const pt=kind==='nape'||kind==='choke'?'hals':at?catPart(at):pick(CAT_AT),wd=hurt(t,pt,dmg*K.OPT.schaden,kind==='swipe'?'claw':kind==='ram'?'blunt':'bite',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
  if(t.dog)return hitDog(b,t,kind,dmg,at);
@@ -784,7 +796,7 @@ function stepTear(b,T,dt,t){const fig=b.fig,P=b.P,id=b.limb;T.pinnedBy=b.id;
  halt(b);const u=b.clock/b.duration;b.aimPt=aimPoint(b,T,id);b.aimPts=[aimPoint(b,T,GRIP_AT[id])];
  if(!b.struck&&u>=TEAR_HIT){b.struck=true;b.chk={kind:'tear',T:b.aimPt};strike(b,T,'bite',P.bite*.7*rnd(.9,1.1),id);}
  if(u>.3&&u<TEAR_OFF)tug(b,T,3+3*Math.sin((u-.3)/(TEAR_OFF-.3)*Math.PI*3.5),dt);else if(u>=TEAR_OFF)tug(b,T,(b.tug?Math.abs(b.tug):0)*Math.exp(-dt*8),dt);
- if(b.ticks<1&&u>=TEAR_OFF){b.ticks=1;if(!T.g.body[id]?.missing&&!T.g.dead){const n=M.limbs?.length||0;M.sever?.(b,T,id);const L=M.limbs?.[M.limbs.length-1];if(L&&L.part===id&&M.limbs.length>=n)b.carry=L;}
+ if(b.ticks<1&&u>=TEAR_OFF){b.ticks=1;if(!T.g.body[id]?.missing&&!T.g.dead){const n=M.limbs?.length||0;if(K.OPT.nah)K.shot?.('tear',b,T,id,{toss:false});/* KA5a: Nahaufnahme im Bild des Abrisses, noch mit Glied */M.sever?.(b,T,id);const L=M.limbs?.[M.limbs.length-1];if(L&&L.part===id&&M.limbs.length>=n)b.carry=L;}
   if(T.g.body[id]?.missing){fig.mouthBlood=1;const gp=groundPoint(T,id);spray(b,gp.x,gp.y,8,26,C.facing(fig)>0?Math.PI:0);b.torn=(b.torn||0)+1;
    log(b.g.name+' braces its hind legs, wrenches back and tears off '+T.g.name+"'s "+LIMB_EN[id]+'. It shakes it like a rag.');}}
  if(b.carry){if(u<TEAR_DROP)carryLimb(b,b.carry,false);else{carryLimb(b,b.carry,true);b.carry=null;log(b.g.name+' drops the '+LIMB_EN[id].replace(/^(left|right) /,'')+' in the sand and growls at anyone who looks at it.');}}
@@ -792,7 +804,7 @@ function stepTear(b,T,dt,t){const fig=b.fig,P=b.P,id=b.limb;T.pinnedBy=b.id;
 // Ablauf Gesicht abziehen (KA3c): Maul über Nase und Mund, verbeißen, langsam zurückziehen mit kurzem Schütteln, bei 62 % kommt das Gesicht ab,
 // der Hautlappen hängt im Maul und fällt bei 90 % in den Sand. Danach hält sie wieder an der Kehle.
 function stepScalp(b,T,dt,t){const P=b.P;T.pinnedBy=b.id;halt(b);const u=b.clock/b.duration;b.aimPt=aimPoint(b,T,'head');b.aimPts=[aimPoint(b,T,'chest')];
- if(!b.struck&&u>=.14){b.struck=true;b.chk={kind:'scalp',T:b.aimPt};strike(b,T,'bite',P.bite*.45*rnd(.9,1.1),'head');}
+ if(!b.struck&&u>=.14){b.struck=true;b.chk={kind:'scalp',T:b.aimPt};strike(b,T,'bite',P.bite*.45*rnd(.9,1.1),'head');if(!T.g.dead&&!T.g.flayed&&K.OPT.nah&&K.shot?.('flay',b,T,'bite'))b.clock=Math.max(b.clock,b.duration*FLAY_AT);}/* KA5a: Nahaufnahme ab dem Zubeißen; danach ist das Gesicht auch in der Arena ab (wie Bär) */
  if(b.ticks<1&&u>=FLAY_AT){b.ticks=1;flay(b,T);}
  if(b.flapOn&&u>=FLAP_DROP){b.flapOn=false;const mw=mouthWorld(b),bt=S.battle;(bt.flaps=bt.flaps||[]).push({x:mw.x-C.facing(b.fig)*4,y:b.y+3,skin:T.g.appearance?.skin||'#c08a64',seed:Math.random()*1e3,f:C.facing(b.fig)});
   if(bt.flaps.length>12)bt.flaps.shift();log(b.g.name+' spits the face into the sand. The crowd goes very quiet, then very loud.');}
@@ -885,7 +897,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};K.onEnd?.(b);}
 K.fixed=fixed;
-const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);return fixed(dt);};
+const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);if(K.shot&&window.TIER_SHOTS?.active)return;/* KA5a: während einer Katzen-Nahaufnahme steht die Kampfzeit (wie beim Bären) */return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const CNT=['stalks','lurks','feints','boxes','grabs','napes','rakes','dragged','dodges','recoils','retorts','tears','scalps','faces','snaps','wrestles','cpins','escapes','kicks','guards','joins','flanks','downs','swats','whirls','shaken','dogDowns','brings','bleaps','bfloors','bthrown','bdodges'],old=S.battle,R={n,wins:[0,0],draw:0,time:0,pounces:0,landed:0,pins:0,deadCats:0,fled:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();

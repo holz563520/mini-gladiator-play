@@ -21,6 +21,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 .bbar select,.bbar input[type=range]{min-height:36px;background:#293639;color:var(--cream);border:1px solid #52625b;font:inherit;font-size:13px;padding:4px 8px;max-width:230px}
 .bbar .btn{min-height:38px}
 .stage{position:relative;background:#101719;border:1px solid var(--line)}
+#shotCanvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer;background:#120c09}
+#sheet{display:block;max-width:100%;image-rendering:pixelated;background:#120c09;border:1px solid var(--line)}
 #arenaCanvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;font-size:13px;color:var(--cream);margin:8px 0}
 .karte{border:1px solid var(--line);padding:6px 8px;background:#17201f}
@@ -36,7 +38,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 </style></head><body><div class="wrap">
 <div class="tl">Arena Theory · Werkzeug · <a href="katze-editor.html">zurück zum Katzen-Editor</a></div><h1>Katzen · Kampf-Editor</h1>
 <p class="sub">Raubkatzen gegen Menschen, gegen andere Katzen, gegen Hunde oder gegen Bären, mit der echten Kampflogik des Spiels. Seit KA4c: Katze gegen Bär (der Bär richtet sich auf und ringt, die Katze springt an und weicht aus). Seit KA4b: Katze gegen Hund (der Hund hängt sichtbar an der Stelle, die er beißt; hängt er vorn, schlägt oder beißt die Katze ihn weg, hängt er hinten, wirbelt sie herum und schleudert ihn ab; eine Meute zermürbt die Katze und kann eine leichte auf die Seite reißen). Seit KA4a: Katze gegen Katze (aufgerichtet ringen, auf die Seite werfen, Kehl- und Nackenbiss an der liegenden Katze, sie tritt mit den Hinterläufen und reißt sich los, der Verlierer flieht meist) und Löwen zu mehreren (gemeinsame Beute, außen herum nach hinten, Helfer abwehren, an den Beinen mitpacken). Testversion (Schritte KA3a bis KA4a): Drohen, Anschleichen und Umkreisen (lauert geduckt, springt von hinten an), Scheinangriff, Ansprung, Prankenhieb, Prankenfolge, aufgerichtet boxen, Festkrallen und Heranziehen, Biss, Niederhalten mit Würgebiss oder Nackenbiss, Aufschlitzen mit den Hinterläufen, Wegzerren von den Helfern, Ausweichen, Zucken an der getroffenen Stelle, Zurückgeworfen, Gegenangriff, Lahmen, Flucht und Tod auf der Seite; die Mähne schützt den Hals. Die Werte sind vorläufig und noch nicht eingemessen. Bisher hat nur der Berberlöwe eine eigene Gestalt, alle anderen Sorten (mit * markiert) kämpfen mit ihren eigenen Werten in seinem Körper. Katze gegen Tiere folgt in KA4. Dein Spielstand wird nicht verändert.</p>
-<div class="bbar" id="tabs"><button class="btn primary" type="button" data-tab="kampf">Kampf</button><button class="btn" type="button" data-tab="attacken">Attacken</button><button class="btn" type="button" data-tab="wunden">Wunden</button></div>
+<div class="bbar" id="tabs"><button class="btn primary" type="button" data-tab="kampf">Kampf</button><button class="btn" type="button" data-tab="attacken">Attacken</button><button class="btn" type="button" data-tab="wunden">Wunden</button><button class="btn" type="button" data-tab="nah" title="KA5a: Katze verletzt Mensch">Nahaufnahmen</button></div>
+<p class="sub" data-tabs="nah" hidden>Nahaufnahmen „Katze verletzt Mensch“ (KA5a): echtes Gesicht, echte Rüstung und echtes Glied des Gladiators aus dem Spiel, die Katze mit Kopf und Pranke ihrer Sorte (Punkt für Punkt gemalt, zwischen den Zähnen durchsichtig). „im Kampf“: die Katze führt den Angriff in der Arena aus und die Nahaufnahme startet genau im Bild des Treffers (beim Abreißen im Bild, in dem das Glied abreißt); die Kampfzeit steht, solange sie läuft. Ohne „im Kampf“ nur die Nahaufnahme. Antippen des Bilds bricht ab.</p>
 <p class="sub" data-tabs="attacken" hidden>Attacken einzeln ansehen (KA3d): Die erste Katze der Seite A steht einer Übungsfigur gegenüber (ein Mensch mit Stufe, Waffe und Rüstung der Seite B). Die Katze greift nur an, wenn du unten einen Angriff antippst, und geht dafür erst an ihren Platz vor der Figur. Am besten mit Tempo ¼ und „Bild vor“ ansehen.</p>
 <p class="sub" data-tabs="wunden" hidden>Wunden von Hand auf die erste Katze der Seite A setzen, um Aussehen und Folgen zu prüfen (Blut, Lahmen, Mut, Tod). Die Katze greift hier nicht von selbst an.</p>
 <div class="teams">
@@ -65,7 +68,19 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" id="einzel" type="button">Bild vor</button>
  <label class="frei"><input type="checkbox" id="loop"> immer wieder</label>
 </div>
-<div class="stage"><canvas id="arenaCanvas" width="1040" height="720"></canvas></div>
+<div class="stage"><canvas id="arenaCanvas" width="1040" height="720"></canvas><canvas id="shotCanvas" width="660" height="420" hidden aria-label="Nahaufnahme"></canvas></div>
+<div data-tabs="nah" hidden><h2>Nahaufnahme auslösen</h2>
+<div class="bbar"><label>Bild<select id="nahArt"><option value="claw">Prankenhieb</option><option value="bite">Biss</option><option value="bitegrab">Biss, gepackt</option><option value="pin">Niederhalten (Biss am Liegenden)</option><option value="throat" selected>Würgebiss in die Kehle</option><option value="nape">Nackenbiss (tödlich)</option><option value="drag">Wegzerren</option><option value="tear">Gliedmaße abreißen</option><option value="flay">Gesicht abziehen</option></select></label>
+ <label data-nahfeld="claw">Stelle<select id="nahStelle"><option value="head">Gesicht</option><option value="chest" selected>Brust</option><option value="belly">Bauch</option><option value="back">Rücken</option><option value="ls">linke Schulter</option><option value="rs">rechte Schulter</option><option value="rua">rechter Oberarm</option><option value="lfa">linker Unterarm</option></select></label>
+ <label data-nahfeld="bite">Bissstelle<select id="nahBiss"></select></label>
+ <label data-nahfeld="tear">Glied<select id="nahGlied"></select></label>
+ <label class="frei"><input type="checkbox" id="nahTod"> tödlich (nur Nahaufnahme)</label>
+ <label class="frei"><input type="checkbox" id="nahKampf"> im Kampf (Katze führt den Angriff in der Arena aus)</label>
+ <button class="btn primary" type="button" id="nahGo">▶ Nahaufnahme</button><button class="btn" type="button" id="nahAlle">Alle Bilder nacheinander</button><button class="btn" type="button" id="nahStop">Abbrechen</button></div>
+<p class="sub" id="nahText"></p>
+<h2>Kopf und Pranke je Sorte</h2>
+<p class="sub">Alle 42 Sorten mit ihrem Nahaufnahme-Kopf (Maul halb offen, Lefze hoch) und ihrer Pranke im gleichen Maßstab. Noch nicht gebaute Sorten haben im Nahbild ihren Kopf, ihre Pranke, ihre Farben und ihr Muster; der Körper hat bis zu ihrem Schritt die Gestalt des Löwen.</p>
+<div class="bbar"><button class="btn" type="button" id="sheetGo">Alle Sorten zeigen</button></div><canvas id="sheet" width="10" height="10" hidden></canvas></div>
 <div class="hud" id="hud">Lädt …</div>
 <div data-tabs="wunden" hidden><h2>Wunde setzen</h2>
 <div class="bbar">
@@ -92,6 +107,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <label title="Wie stark die Mähne den Hals schützt. 0 = aus (auch über die Adresse ?katzeMaehne=0)">Schutz der Mähne: <span id="maehneText"></span><input type="range" id="maehne" min="0" max="2" step="0.1" value="1"></label>
  <label title="Vielfaches der Chance, ein Glied abzureißen (eingemessen: ☠4 1,35 %, ☠5 1,65 % je Schnapper alle 0,5 s am Gehaltenen, Schiene halbiert; ergibt Abriss in rund 12 % der Kämpfe). 0 = aus (auch über die Adresse ?katzeAbriss=0)">Abreißen: <span id="tearText"></span><input type="range" id="tear" min="0" max="20" step="0.5" value="1"></label>
  <label title="Vielfaches der Chance, das Gesicht abzuziehen (Startwert: Löwe und Großkatzen ☠4/☠5 3 % je Biss ins Gesicht, offener Helm halbiert, geschlossener verhindert). 0 = aus, dann beißt die Katze auch nicht mehr ins Gesicht (auch über die Adresse ?katzeSkalp=0)">Gesicht abziehen: <span id="skalpText"></span><input type="range" id="skalp" min="0" max="10" step="0.5" value="1"></label>
+ <label class="frei" title="KA5a: Aus = keine Nahaufnahmen „Katze verletzt Mensch“ im Kampf (auch über die Adresse ?katzeNah=0). Im Kampf: Prankenhieb ab 35 Schaden, Biss ab 25, Biss am Liegenden und Würgebiss ab 20, je Art und Stelle einmal je Opfer; tödlich, Abreißen, Gesicht abziehen und Nackenbiss immer."><input type="checkbox" id="nah" checked> Nahaufnahmen</label>
  <label class="frei" title="Aus = die Katze springt nicht mehr an (auch über die Adresse ?katzeSprung=0)"><input type="checkbox" id="sprung" checked> Ansprung</label>
  <label class="frei" title="Aus = die Katze zuckt nicht an der getroffenen Stelle, weicht nicht aus, wird nicht zurückgeworfen und greift nicht sofort zurück an (auch über die Adresse ?katzeReakt=0)"><input type="checkbox" id="reakt" checked> Reagieren und Ausweichen</label>
  <label class="frei" title="Aus = Katzen richten sich gegeneinander nicht mehr auf und ringen nicht (auch über die Adresse ?katzeRingen=0)"><input type="checkbox" id="ringen" checked> Ringen (Katze gegen Katze)</label>
@@ -110,8 +126,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.KATZE_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Bären-Kampf-Editor), danach die Katzen. Die Katzendateien werden nur hier und im Katzen-Editor geladen.
-(async()=>{const V='709cdd7e',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','katze-kampf-editor'];
+(async()=>{const V='0790fdf6',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','katze-nahkopf','katze-shots','katze-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>
