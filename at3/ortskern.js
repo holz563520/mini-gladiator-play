@@ -20,7 +20,7 @@ var Q=self.location.search, eingebettet=!!self.AT3_ORTSKERN_EINGEBETTET;
 // N7a4a2: im Weltkern eingebettet (AT3_ORTSKERN_SCHONEN) nur laden, was dort noch fehlt (Weltgenerator, Begehbarkeit und Natur des Weltkerns bleiben dieselben)
 var DATEIEN=[['at3-64.js','AT3_64'],['baubild.js','AT3BAUBILD'],['baukasten.js','AT3_BAUKASTEN'],['weltgen.js','AT3WG'],['ortsnamen.js','AT3ORTSNAMEN'],['orte.js','AT3ORTE'],
  ['aussenposten.js','AT3POSTEN'],['ortsbild.js','AT3ORTSBILD'],['stadtliste.js','AT3_STADTLISTE'],['landwirtschaft.js','AT3LANDW'],['natur.js','AT3NATUR'],['begehbar.js','AT3BEGEH'],
- ['stadtbild.js','AT3_STADTBILD'],['ortssperre.js','AT3ORTSSPERRE'],['ortsanschluss.js','AT3ORTSANSCHLUSS'],['ortswachstum.js','AT3WACHSTUM']];
+ ['markt.js','AT3MARKT'],['stadtbild.js','AT3_STADTBILD'],['ortssperre.js','AT3ORTSSPERRE'],['ortsanschluss.js','AT3ORTSANSCHLUSS'],['ortswachstum.js','AT3WACHSTUM']];
 importScripts.apply(self,DATEIEN.filter(function(d){return !(self.AT3_ORTSKERN_SCHONEN&&self[d[1]])}).map(function(d){return d[0]+Q}));
 var G=self.AT3WG, OA=self.AT3ORTSANSCHLUSS, SB=self.AT3_STADTBILD, OB=self.AT3ORTSBILD, O=self.AT3ORTE, AP=self.AT3POSTEN, ON=self.AT3ORTSNAMEN, SL=self.AT3_STADTLISTE, LW=self.AT3LANDW, OS=self.AT3ORTSSPERRE;
 var D=null, laden=null, A=null, seed=0, gen=-1, puffer=null, port=null, portW=null, schlange=[], laeuft=false, spaeter=[];
@@ -37,9 +37,11 @@ function bauSeit(k,ep){if(!N7C3||!(ep>0))return null;var o=WA.ort(O,seed,A,k,gPl
 function gMax(k,ep){var g=O.groesse(seed,A,k),z=zstand(k,ep);return z&&z.g>g?z.g:g}   // Suchradius: größere von Grund- und Zeitgröße
 function json(f){return fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
 function daten(){if(laden)return laden;
- laden=Promise.all(['gebaeude','rezepte','kulturen','religionen','landwirtschaft','waren'].map(json)).then(function(r){
-  SB.setzeDaten(r[0]);SB.setzeLandw(LW.daten(r[4],r[0],r[5],r[1]));
-  D={O:O,DD:O.daten(r[0],r[1],r[2]),SL:SL,SLD:SL.daten(r[0]),REL:r[3].religionen,KK:r[2].kulturkreise,WG:wg(r[5])};return D});return laden}
+ laden=Promise.all(['gebaeude','rezepte','kulturen','religionen','landwirtschaft','waren','stufen','markt'].map(json)).then(function(r){
+  var lwd=LW.daten(r[4],r[0],r[5],r[1]);SB.setzeDaten(r[0]);SB.setzeLandw(lwd);
+  D={O:O,DD:O.daten(r[0],r[1],r[2]),SL:SL,SLD:SL.daten(r[0]),REL:r[3].religionen,KK:r[2].kulturkreise,WG:wg(r[5])};
+  if(self.AT3MARKT){D.MK=self.AT3MARKT;D.LW=LW;D.MD=self.AT3MARKT.daten(r[7],r[5],lwd,r[1],r[6])}   // N7f2: Handelsmenge mit den Strömen des Markts (ortsbild.js handel)
+  return D});return laden}
 function wg(w){var m={};((w&&w.waren)||[]).forEach(function(x){if(x.gruppe)m[x.id]=x.gruppe});return m}   // N7f1: Ware → Warengruppe für die Marktstände
 // N7a4a2: Kollisionstabelle der Kartei (hohe Dinge sperren) erst mit der ersten Sperrkarte
 var kolL=null;function kol(){return kolL||(kolL=fetch('kartei/kollision.json'+Q).then(function(r){if(!r.ok)throw new Error('kollision '+r.status);return r.json()}))}
@@ -63,7 +65,7 @@ function anschluss(p,k,w){if(!N7A5B1||!w.opt.welt)return;var t=performance.now()
  try{var a=OA.rechnen(w.opt.welt,p.L,p.r.P,RH,G.GW*G.ZF);if(a.fehler){AST.fehler++;return}p.an={x0:a.x0,y0:a.y0,n:a.n,liste:a.liste};p.anSt=a.st;AST.eintraege=a.liste.length>>1}catch(e){AST.fehler++;return}
  var d=performance.now()-t;AST.n++;AST.ms=d;if(d>AST.maxMs)AST.maxMs=d}
 function maske(k,w,nMin){var p=OB.punkt(G,seed,A,k),M=OB.wasserMaske(G,seed,A,k,w.roh.g,hoehe(p[0],p[1]),puffer,nMin,N7A5B1);MST.n++;MST.ms=M.ms;if(M.ms>MST.maxMs)MST.maxMs=M.ms;MST.stuecke=M.stuecke;MST.bytes=M.m.length;return M}
-function planRoh(k,ep){var zs=zstand(k,ep),pk=zs?k+'|'+zs.sig:k,p=PLAN.get(pk);if(p){PLAN.delete(pk);PLAN.set(pk,p);return p}var w=OB.wahl(seed,A,k,D,ON,zs);if(N7A5A1)w.opt.welt=maske(k,w);if(!N7A5A2)w.opt.weltwasser=false;if(!N7A5A3A)w.opt.stadtwasser=false;if(!N7A5A3B)w.opt.meerstadt=false;if(!N7A5A3B2)w.opt.meerhafen=false;if(!N7A5A3C1)w.opt.bergWasser=false;if(!N7A5A3C2)w.opt.anpassen=false;if(!N7A5B2)w.opt.schwung=false;if(!N7A5B2B)w.opt.schwungAussen=false;if(!N7A5B3)w.opt.feldAnschluss=false;if(!N7A5C)w.opt.flurNatur=false;var r=OB.planen(SB,w.opt);
+function planRoh(k,ep){var zs=zstand(k,ep),hf=D&&D.handelFaktor?D.handelFaktor(k)||1:1,pk=zs?k+'|'+zs.sig:k;if(hf!==1)pk=pk+'|h'+hf;var p=PLAN.get(pk);if(p){PLAN.delete(pk);PLAN.set(pk,p);return p}var w=OB.wahl(seed,A,k,D,ON,zs);if(N7A5A1)w.opt.welt=maske(k,w);if(!N7A5A2)w.opt.weltwasser=false;if(!N7A5A3A)w.opt.stadtwasser=false;if(!N7A5A3B)w.opt.meerstadt=false;if(!N7A5A3B2)w.opt.meerhafen=false;if(!N7A5A3C1)w.opt.bergWasser=false;if(!N7A5A3C2)w.opt.anpassen=false;if(!N7A5B2)w.opt.schwung=false;if(!N7A5B2B)w.opt.schwungAussen=false;if(!N7A5B3)w.opt.feldAnschluss=false;if(!N7A5C)w.opt.flurNatur=false;var r=OB.planen(SB,w.opt);
  // N7a5a2: um das Wasser gewachsener Plan größer als die Maske (Plan + Hangring): Maske passend neu holen und neu planen (höchstens 2-mal, dann deckt sie)
  for(var mz=0;mz<2&&r.P.weltwasser&&w.opt.welt.wasser>0&&r.P.W+2*OB.MASKE_R>w.opt.welt.N;mz++){w.opt.welt=maske(k,w,r.P.W+2*OB.MASKE_R+32);r=OB.planen(SB,w.opt);MST.neu=(MST.neu|0)+1}p={w:w,r:r,L:OB.lage(G,seed,A,k,r.P)};p.h0=hoehe(p.L.punkt[0],p.L.punkt[1]);p.H=hangR(p.L.x0,p.L.y0,r.P.W,p.h0,RAMPE);anschluss(p,k,w);   // N7a7: Hangbreite vor dem Anschluss
  p.zs=zs;PLAN.set(pk,p);while(PLAN.size>PLM)PLAN.delete(PLAN.keys().next().value);return p}

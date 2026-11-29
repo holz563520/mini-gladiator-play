@@ -36,7 +36,8 @@ function wahl(seed,A,k,D,ON,zs){var O=D.O,r=O.roh(seed,A,k,ON);if(zs){var c={},x
  if(O.huegel(seed,A,k))opt.huegel=true;
  var rel=religion(A,k,D.REL);if(rel)opt.religion=rel;
  var mk=marktGruppen(b,D);if(mk)opt.markt=mk;   // N7f1: Warengruppen der Marktstände nach dem, was die Leitgebäude herstellen
- var us=umschlag(A,k,r,b,D);if(us)opt.umschlag=us;   // N7e3: Umschlag des Hafens (Seewege, Hafenbetriebe der Ortsbilanz) → Molen, Stege, Anleger im Plan
+ var us=umschlag(A,k,r,b,D);if(us)opt.umschlag=us;
+ var hm=handel(k,r,b,D,zs);if(hm)opt.handel=hm;   // N7f2: Handelsmenge → Zahl und Größe der Marktstände   // N7e3: Umschlag des Hafens (Seewege, Hafenbetriebe der Ortsbilanz) → Molen, Stege, Anleger im Plan
  var kk=D.KK&&r.kultur?D.KK.filter(function(c){return c.nr===r.kultur})[0]:null;
  return{opt:opt,roh:r,bilanz:b,name:r.name,stilKultur:kk?kk.baustil:null}}
 // N7e3 (Parallelbetrieb 29.11.2026, Empfehlung ohne Rückfrage, Zahlen sind Vorschläge (Regel 11)): Umschlag eines Hafens (Ortsart 3/4) aus den Seewegen
@@ -50,6 +51,17 @@ function seeZahl(A){if(A._seeN&&A._seeN.length===A.orte.length)return A._seeN;va
 function umschlag(A,k,r,b,D){if(!N7E3||D&&D.umschlag===false||!r||r.art<3||!A||!A.orte)return null;
  var see=seeZahl(A)[k]|0,w=0;(b&&b.leit||[]).forEach(function(l){if(l.id==='harbour'||l.id==='shipyard')w+=l.n});
  var u=w+3*see,st=0;while(st<U_STUFE.length&&u>=U_STUFE[st])st++;return{see:see,werke:w,u:u,stufe:st}}
+// N7f2 (Thomas 29.11.2026): Handelsmenge des Markts aus der festen Ortsbilanz, mit denselben Strömen wie der Markt (markt.js fluss: Angebot + Nachfrage aller
+// Warengruppen je Tag). Maß q = Handel je Einwohner geteilt durch den üblichen Wert der Ortsgröße (H_NORM, Mittelwerte der Testwelt Seed 563520); Stufe 0 Sleepy,
+// 1 Modest, 2 Busy, 3 Bustling, 4 Frantic (Grenzen H_STUFE). Die Stände im Plan (stadtbild.js marktStaende) richten sich danach. Alle Zahlen Vorschläge (Regel 11).
+// Anschluss für Eingriffe (N10, Diplomatie, Manipulation): zs.handel oder D.handelFaktor(k) ist ein Faktor auf die Handelsmenge (1 = ohne Eingriff); wer ihn
+// ändert, baut den Plan des Orts neu (wie beim Wachsen; der Ortskern nimmt den Faktor in den Schlüssel seines Plan-Speichers). Ohne D.MK/D.MD/D.LW (z. B. im
+// Master-Editor ohne Marktdaten) oder mit ?n7f2=0 (D.handel === false): kein opt.handel, Stände wie N7f1. Kosten: rund 0,1 ms je Ort, einmal je Plan.
+var N7F2=!(G&&G.location&&/[?&]n7f2=0/.test(G.location.search||'')),H_NORM={3:4.9,4:3.2,5:3.4,6:3.2,7:4.0},H_STUFE=[.75,.9,1.15,1.45];
+function handel(k,r,b,D,zs){if(!N7F2||!D||D.handel===false||!D.MK||!D.MD||!D.LW||!r||r.art<3||!b||!(b.einwohner>0))return null;
+ var fl=D.MK.fluss(D.MD,D.LW,b),h=0,g;for(g=0;g<D.MD.NG;g++)h+=fl.an[g]+fl.be[g];
+ var f=zs&&zs.handel>0?zs.handel:D.handelFaktor?D.handelFaktor(k)||1:1,q=h*f/b.einwohner/(H_NORM[r.g]||3.4),st=0;while(st<H_STUFE.length&&q>=H_STUFE[st])st++;
+ return{h:Math.round(h*f),q:Math.round(q*100)/100,stufe:st,f:f}}
 // Plan sicher bauen: SB = stadtbild.js. Echte Orte treffen Lagen, die im Editor selten vorkommen; scheitert der Plan (z. B. „Außenring passt nicht“) auch mit
 // den Ausweich-Seeds, plant er ohne Vor-den-Toren-Ring und Umland (opt.aussen:false) und meldet das in ersatz. Nie ohne Bild, nie ein Absturz im Bildkern.
 // N7a1b (Thomas 24.11.2026): vorher bis zu AUSWEICH andere Plan-Seeds (gleicher Ort, gleiche Liste, nur anders angelegt; z. B. Küste + Fluss ließen am
@@ -130,5 +142,5 @@ function mini(P,BK,S64,WB){var W=P.W,m=new Uint8Array(W*W),ww=!!P.weltwasser,i,j
   for(j=Math.max(0,b.j);j<Math.min(W,b.j+b.h);j++)for(i=Math.max(0,b.i);i<Math.min(W,b.i+b.w);i++)m[j*W+i]=f});
  return m}
 function maskeBei(M,W,i,j){var o=(M.N>>1)-(W>>1),u=i+o,v=j+o;return u<0||v<0||u>=M.N||v>=M.N?-1:M.m[v*M.N+u]}
-var M={umschlag:umschlag,seeZahl:seeZahl,U_STUFE:U_STUFE,N7E3:N7E3,marktGruppen:marktGruppen,mini:mini,MINI_CODES:MINI_CODES,AUSWEICH:AUSWEICH,ZONE_BIOM:ZONE_BIOM,biomVon:biomVon,planSeed:planSeed,religion:religion,wahl:wahl,planen:planen,punkt:punkt,lage:lage,toreAus:toreAus,ausgaenge:ausgaenge,posten:posten,postenLage:postenLage,MASKE_S:MASKE_S,MASKE_R:MASKE_R,M_MEER:M_MEER,M_FLUSS:M_FLUSS,M_SEE:M_SEE,M_STRAND:M_STRAND,maskeSeite:maskeSeite,wasserMaske:wasserMaske,wasserMaskeAm:wasserMaskeAm,maskeWasserSeite:maskeWasserSeite,wasserSuche:wasserSuche,seiteZu:seiteZu,maskeBei:maskeBei};
+var M={handel:handel,H_NORM:H_NORM,H_STUFE:H_STUFE,N7F2:N7F2,umschlag:umschlag,seeZahl:seeZahl,U_STUFE:U_STUFE,N7E3:N7E3,marktGruppen:marktGruppen,mini:mini,MINI_CODES:MINI_CODES,AUSWEICH:AUSWEICH,ZONE_BIOM:ZONE_BIOM,biomVon:biomVon,planSeed:planSeed,religion:religion,wahl:wahl,planen:planen,punkt:punkt,lage:lage,toreAus:toreAus,ausgaenge:ausgaenge,posten:posten,postenLage:postenLage,MASKE_S:MASKE_S,MASKE_R:MASKE_R,M_MEER:M_MEER,M_FLUSS:M_FLUSS,M_SEE:M_SEE,M_STRAND:M_STRAND,maskeSeite:maskeSeite,wasserMaske:wasserMaske,wasserMaskeAm:wasserMaskeAm,maskeWasserSeite:maskeWasserSeite,wasserSuche:wasserSuche,seiteZu:seiteZu,maskeBei:maskeBei};
 if(typeof module!=='undefined'&&module.exports)module.exports=M;else G.AT3ORTSBILD=M})(typeof self!=='undefined'?self:this);
