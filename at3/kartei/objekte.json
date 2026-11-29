@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10876,
+ "typMax": 10902,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -14178,6 +14178,240 @@
    "name": "Worker",
    "status": "uebernommen",
    "datei": "obj/figur-arbeiter.json"
+  },
+  {
+   "id": "figur-reise-arena-a",
+   "version": 1,
+   "typ": 10883,
+   "kat": "figur",
+   "name": "Arena-Goer",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-arena-a.json"
+  },
+  {
+   "id": "figur-reise-arena-b",
+   "version": 1,
+   "typ": 10884,
+   "kat": "figur",
+   "name": "Arena-Goer",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-arena-b.json"
+  },
+  {
+   "id": "figur-reise-faith-a",
+   "version": 1,
+   "typ": 10885,
+   "kat": "figur",
+   "name": "Pilgrim",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-faith-a.json"
+  },
+  {
+   "id": "figur-reise-faith-b",
+   "version": 1,
+   "typ": 10886,
+   "kat": "figur",
+   "name": "Pilgrim",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-faith-b.json"
+  },
+  {
+   "id": "figur-reise-politics-a",
+   "version": 1,
+   "typ": 10887,
+   "kat": "figur",
+   "name": "Envoy",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-politics-a.json"
+  },
+  {
+   "id": "figur-reise-politics-b",
+   "version": 1,
+   "typ": 10888,
+   "kat": "figur",
+   "name": "Envoy",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-politics-b.json"
+  },
+  {
+   "id": "figur-reise-supply-a",
+   "version": 1,
+   "typ": 10879,
+   "kat": "figur",
+   "name": "Supply Runner",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-supply-a.json"
+  },
+  {
+   "id": "figur-reise-supply-b",
+   "version": 1,
+   "typ": 10880,
+   "kat": "figur",
+   "name": "Supply Runner",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-supply-b.json"
+  },
+  {
+   "id": "figur-reise-tax-a",
+   "version": 1,
+   "typ": 10881,
+   "kat": "figur",
+   "name": "Tax Collector",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-tax-a.json"
+  },
+  {
+   "id": "figur-reise-tax-b",
+   "version": 1,
+   "typ": 10882,
+   "kat": "figur",
+   "name": "Tax Collector",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-tax-b.json"
+  },
+  {
+   "id": "figur-reise-trade-a",
+   "version": 1,
+   "typ": 10877,
+   "kat": "figur",
+   "name": "Travelling Merchant",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-trade-a.json"
+  },
+  {
+   "id": "figur-reise-trade-b",
+   "version": 1,
+   "typ": 10878,
+   "kat": "figur",
+   "name": "Travelling Merchant",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-trade-b.json"
+  },
+  {
+   "id": "figur-reise-village-a",
+   "version": 1,
+   "typ": 10889,
+   "kat": "figur",
+   "name": "Villager",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-village-a.json"
+  },
+  {
+   "id": "figur-reise-village-b",
+   "version": 1,
+   "typ": 10890,
+   "kat": "figur",
+   "name": "Villager",
+   "status": "uebernommen",
+   "datei": "obj/figur-reise-village-b.json"
+  },
+  {
+   "id": "figur-truppe-company-a",
+   "version": 1,
+   "typ": 10895,
+   "kat": "figur",
+   "name": "Company Soldier",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-company-a.json"
+  },
+  {
+   "id": "figur-truppe-company-b",
+   "version": 1,
+   "typ": 10896,
+   "kat": "figur",
+   "name": "Company Soldier",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-company-b.json"
+  },
+  {
+   "id": "figur-truppe-gang-a",
+   "version": 1,
+   "typ": 10901,
+   "kat": "figur",
+   "name": "Gang Thug",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-gang-a.json"
+  },
+  {
+   "id": "figur-truppe-gang-b",
+   "version": 1,
+   "typ": 10902,
+   "kat": "figur",
+   "name": "Gang Thug",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-gang-b.json"
+  },
+  {
+   "id": "figur-truppe-legion-a",
+   "version": 1,
+   "typ": 10891,
+   "kat": "figur",
+   "name": "Legionary",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-legion-a.json"
+  },
+  {
+   "id": "figur-truppe-legion-b",
+   "version": 1,
+   "typ": 10892,
+   "kat": "figur",
+   "name": "Legionary",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-legion-b.json"
+  },
+  {
+   "id": "figur-truppe-levy-a",
+   "version": 1,
+   "typ": 10893,
+   "kat": "figur",
+   "name": "Levy Spearman",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-levy-a.json"
+  },
+  {
+   "id": "figur-truppe-levy-b",
+   "version": 1,
+   "typ": 10894,
+   "kat": "figur",
+   "name": "Levy Spearman",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-levy-b.json"
+  },
+  {
+   "id": "figur-truppe-temple-guard-a",
+   "version": 1,
+   "typ": 10897,
+   "kat": "figur",
+   "name": "Temple Guard",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-temple-guard-a.json"
+  },
+  {
+   "id": "figur-truppe-temple-guard-b",
+   "version": 1,
+   "typ": 10898,
+   "kat": "figur",
+   "name": "Temple Guard",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-temple-guard-b.json"
+  },
+  {
+   "id": "figur-truppe-warband-a",
+   "version": 1,
+   "typ": 10899,
+   "kat": "figur",
+   "name": "Warband Fighter",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-warband-a.json"
+  },
+  {
+   "id": "figur-truppe-warband-b",
+   "version": 1,
+   "typ": 10900,
+   "kat": "figur",
+   "name": "Warband Fighter",
+   "status": "uebernommen",
+   "datei": "obj/figur-truppe-warband-b.json"
   },
   {
    "id": "fischer-boot",

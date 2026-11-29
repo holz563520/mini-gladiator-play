@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='fe6e46f5', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='62e57b2d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -136,8 +136,8 @@ function reicheAnschliessen(){try{REICHE=localStorage.getItem('at3.reiche')!=='0
 // Antippen fragt den Weltkern (verkehr.js info): wer, woher, wohin, warum, wann; Händler dazu mit ihrer Ladung (Marktkern, N15b2a).
 var VERKEHR=false;
 function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='folgeKnopf')folgeUmschalten()});if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
- try{VERKEHR=localStorage.getItem('at3.verkehr')==='1'}catch(x){}VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');
- k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
+ try{VERKEHR=localStorage.getItem('at3.verkehr')==='1'}catch(x){}VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
+ k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
 function verkehrKarte(v){var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
  KERN.verkehrInfo(v.platz,v.kenn).then(function(a){if(ORT_LETZT!==tip)return;window.AT3SPIEL.verkehr=a;if(!a){ORT_HTML='<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen();return}
   var h=Math.max(0,Math.round((a.an-a.tick)/500)),wann=t(h<1?'verkehr.an0':'verkehr.an',{h:h}),L=[];
@@ -597,6 +597,10 @@ var ARENA_OFFEN=false, arenaAuto='', arenaTempo=0;
 var DXS=[0,-1,0,1], DYS=[-1,0,1,0], attHinweis=false;
 // AR4: sehr große Kartei-Objekte (Great Amphitheatre, 3 MB) lädt das Spiel erst, wenn die Anlage steht; bis dahin zeigt die Karte das Ersatzbild (Regel 20)
 var SPAET={'arena-amphitheater':1}, SPAETL={};
+// N13d2b: Figurenblätter der Reisenden erst mit „Traffic“ laden (26 kleine Bilder, nicht beim Start). Notausschalter ?n13d2b=0 (bleiben ungeladen, Arbeiterfigur).
+var N13D2B=!/[?&]n13d2b=0/.test(location.search||''), FIGUREN_N13D2B=['trade','supply','tax','arena','faith','politics','village'].map(function(g){return'reise-'+g}).concat(['legion','levy','company','temple-guard','warband','gang'].map(function(g){return'truppe-'+g}));
+FIGUREN_N13D2B.forEach(function(b){['a','b'].forEach(function(v){SPAET['figur-'+b+'-'+v]=1})});
+function figurenHolen(){if(!N13D2B||!geladen)return;for(var id in SPAET)if(/^figur-(reise|truppe)-/.test(id))spaetObjekt(id)}
 function spaetObjekt(id){if(!SPAET[id]||geladen.objekte[id]||SPAETL[id])return;SPAETL[id]=holeJson('kartei/obj/'+id+'.json').then(function(o){var e=(kartei.objekte||[]).filter(function(x){return x.id===id})[0],f=e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen'];
   if(f.length){geladen.abgelehnt.push({id:id,gruende:f});return}geladen.objekte[id]=o;if(KARTE&&KARTE.festNeu)KARTE.festNeu(id)}).catch(function(e){SPAETL[id]=null;console.warn('Objekt:',id,e)})}
 function anlageFest(A){if(!A||A.x<0)return[];spaetObjekt(A.id);var L=[{art:A.id,x:A.x+(A.w>>1),y:A.y+(A.h>>1),anl:1}];
@@ -961,7 +965,7 @@ window.AT3SPIEL={reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k
 Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJson('kartei/objekte.json'),holeJson('kartei/budgets.json'),holeJson('spiel-budgets.json')])
 .then(function(d){TXT=d[0].texte;OBJTXT=d[1].texte;kartei=d[2];B=d[3];BUDGETS=d[4];mess.datenMs=performance.now();texteSetzen();platzWaehlen();
  return S.ladeUebernommene({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]})},function(datei){return holeJson('kartei/'+datei)},B)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)
-.then(function(g){geladen=g;mess.objekteMs=performance.now();if(KARTE)KARTE.natur(g.objekte);
+.then(function(g){geladen=g;mess.objekteMs=performance.now();if(KARTE)KARTE.natur(g.objekte);if(VERKEHR)figurenHolen();
  var f=document.fonts&&document.fonts.load?document.fonts.load('18px "AT3 Text"').catch(function(){}):Promise.resolve();
  return Promise.race([f,new Promise(function(r){setTimeout(r,3000)})])})
 .then(function(){zeichnen();

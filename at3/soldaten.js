@@ -118,6 +118,6 @@ function abdruck(so,f){f(0x736f);f(so.seit);f(so.bis);f(so.n);f(so.aus|0);for(va
 
 var SO={ARTEN:ARTEN,BIT:BIT,MAX_S:MAX_S,GARN:GARN,STREIFE:STREIFE,RELIEF:RELIEF,ESKORTE:ESKORTE,RECRUIT:RECRUIT,TRUPPE:TRUPPE,RUEST:RUEST,wer:wer,dekod:dekod,
  schritt:schritt,begleit:begleit,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,aktiv:aktiv,zustand:zustand,einheit:einheit,leute:leute,abwesend:abwesend,
- zahlen:zahlen,schutz:schutz,zaehler:zaehler,stand:stand,ausStand:ausStand,abdruck:abdruck,garnison:function(z,k){return garnison(welt(z),k)}};
+ zahlen:zahlen,schutz:schutz,zaehler:zaehler,stand:stand,ausStand:ausStand,abdruck:abdruck,garnison:function(z,k){return garnison(welt(z),k)},truppeVon:function(z,k){return truppe(welt(z),k)}};   // N13d2b: Truppenart für die Figuren im Verkehr
 if(typeof module!=='undefined'&&module.exports)module.exports=SO;else root.AT3SOLDATEN=SO;
 })(typeof self!=='undefined'?self:this);

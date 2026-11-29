@@ -9,6 +9,7 @@
 // Liste: Int32Array [n, je Reise JE Zahlen: Platz, Kennung, x, y (Feld), vx, vy (tausendstel Feld je Tick), Rest (Ticks bis zum nächsten Ort), Merkmal, Ankunft].
 // Merkmal: Bits 0–1 Art (0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane), Bit 2 Soldaten, Bits 3–5 Grund bzw. Truppenauftrag, Bit 6 Rückreise, Bits 8–14 Stärke (Soldaten),
 // Bits 16–22 Banner (N13d2a): Reichsfarbe der Heimat + 1 (Farbnummer Palette A, herrschaften.js), nur bei Karawanen und Truppen, 0 = kein Banner; Bit 23 Vasall.
+// Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
 // Wiederverwendet: lage, Routen und Stempel aus reisen.js, Zustand der Gründe (reisegruende.zustand) und Einheiten (soldaten.einheit), Namen aus orte.js/ortsnamen.js.
 (function(root){
 'use strict';
@@ -48,12 +49,15 @@ function banner(z,k){var A=z.wg&&z.wg.ans,hs=A&&A.hs,H=HR();if(!hs||!hs.ort||!H|
 
 // ── Merkmal einer Reise ──
 function merkmal(g,i,z){var inf=g.info[i],m=inf&3,w=g.wer[i];
- if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1,heim:-1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8);if(z&&!BAN_AUS)m|=banner(z,d.heim)}
+ if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1,heim:-1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8);if(z&&!BAN_AUS)m|=banner(z,d.heim);if(z)m|=truppeBits(z,d.heim)}
  else if(inf&32){var e=RG()?RG().dekod(w):{grund:0,rueck:false,heim:-1};m|=(e.grund<<3)|(e.rueck?64:0);if(z&&!BAN_AUS&&(inf&3)===3)m|=banner(z,e.heim)}
  else m|=7<<3;   // Probe ohne Grund
  return m}
 var BAN_AUS=typeof self!=='undefined'&&self.location&&/[?&]n13d2=0/.test(self.location.search||'');   // Notausschalter: keine Banner
-
+// ── Truppenart der Heimat (N13d2b): je Ort einmal gerechnet und gemerkt (wie das Banner), Bits 24–26 ──
+var TR_NAME=['legion','levy','company','temple-guard','warband','gang'], TRB=new Map(), TRB_WG=null;
+function truppeBits(z,k){var so=SO();if(!so||!so.truppeVon||k<0||!z.wg)return 0;if(TRB_WG!==z.wg){TRB.clear();TRB_WG=z.wg}var b=TRB.get(k);if(b!==undefined)return b;
+ var n=0;try{n=TR_NAME.indexOf(so.truppeVon(z,k))+1}catch(x){n=0}b=n>0?n<<24:0;if(TRB.size>20000)TRB.clear();TRB.set(k,b);return b}
 // ── Frage: Reisen unterwegs im Rechteck x0 … x0+w (über die Naht), y0 … y1, zum Tick t ──
 function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz())return{n:0,buf:new Int32Array(1),zellen:0,arbeit:0};
  var v=g.vk||bauen(z);if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;
@@ -83,6 +87,6 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  if(a.heim!=null&&(a.soldaten||a.p===3)&&!BAN_AUS){var bn=banner(z,a.heim);if(bn)a.banner=((bn>>16)&127)-1}   // N13d2a: Reichsfarbe fürs Banner
  return a}
 
-var VK={banner:banner,ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal};
+var VK={banner:banner,truppeBits:truppeBits,TR_NAME:TR_NAME,ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal};
 if(typeof module!=='undefined'&&module.exports)module.exports=VK;else root.AT3VERKEHR=VK;
 })(typeof self!=='undefined'?self:this);

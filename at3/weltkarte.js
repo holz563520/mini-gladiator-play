@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='fe6e46f5', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='62e57b2d', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -359,21 +359,43 @@ var t0=performance.now();
    cam.x=umX(x);cam.y=halteY(y);blick();M.folgeX=cam.x;M.folgeY=cam.y;return}}
  function folgen(v){if(!N13D2||!v){var war=!!FOLGE;FOLGE=null;M.folge=null;if(war)plan();return null}FOLGE={platz:v.platz|0,kenn:v.kenn|0,fehlt:0};M.folge=FOLGE;
   if(v.x!=null&&v.y!=null){cam.x=umX(+v.x);cam.y=halteY(+v.y);blick()}vkLetzt=0;plan();return FOLGE}
+ // ── N13d2b Figurenblätter und Gruppen (29.11.2026): statt der Arbeiterfigur trägt jede Reise das Blatt ihres Grunds (figur-reise-<grund>-a/b), Soldaten das ihrer
+ // Truppenart (figur-truppe-<art>-a/b, Merkmal Bits 24–26), Rekruten das der Dorfleute; Gladiatorenoptik aus 1.0 (tools/at3-n13d2b-figuren-holen.cjs), je Blatt zwei Leute
+ // gegen Wiederholung. Gruppen in den Nahstufen: Truppen zeigen so viele Figuren wie Mann, höchstens VK_GR_MAX, in Zweierreihen hinter dem Anführer; Karawanen den Karren
+ // mit zwei Leuten, Karren einen Fuhrmann. Lage der Gruppe je Blickrichtung einmal vorgerechnet und nach Tiefe sortiert (hinten zuerst), Bilder je Blatt einmal gebaut.
+ // Höchstens VK_GR_BILD Zusatzfiguren je Bild (darüber nur die Anführer). Zahlen Vorschläge (Regel 11). Notausschalter ?n13d2b=0 (Arbeiterfigur und Einzelbild wie N13d2a).
+ var N13D2B=N13D&&!/[?&]n13d2b=0/.test(location.search||''), VK_GR_MAX=6, VK_GR_BILD=1200, VK_GR_D=.38, VK_GR_Q=.26, FIGB=null, VGR={}, FIG_NEU=false;
+ var VK_GRUND=['trade','supply','tax','arena','faith','politics','village'], VK_TRUPPE=['legion','levy','company','temple-guard','warband','gang'];
+ function figBilder(objekte){FIGB=null;if(!N13D2B||!objekte)return;var F={},n=0;
+  VK_GRUND.map(function(g){return'reise-'+g}).concat(VK_TRUPPE.map(function(g){return'truppe-'+g})).forEach(function(b){F[b]=['a','b'].map(function(v){var ob=objekte['figur-'+b+'-'+v];if(!ob||!ob.bild)return null;n++;
+   var L=[];for(var r=0;r<4;r++){var bb=S.richtungsBild(ob,r)||ob.bild,c=S.zuCanvas(bb,S.PALETTE);L.push({c:c,w:bb.w,h:bb.h,ax:bb.ax,ay:bb.ay})}return L}).filter(Boolean);if(!F[b].length)delete F[b]});
+  if(n)FIGB=F;M.figurBlaetter=n}
+ function vkBlatt(m){if(!FIGB)return null;var B;if(m&4)B=((m>>3)&7)===3?FIGB['reise-village']:FIGB['truppe-'+VK_TRUPPE[((m>>24)&7)-1]];else{var g=(m>>3)&7;B=g<7?FIGB['reise-'+VK_GRUND[g]]:null}return B||null}
+ // Plätze der Gruppe (Feldbruchteile) je Richtung (0 +x, 1 +y, 2 −y, 3 −x wie dir) und Art: t 0 Figur, 1 Karren; k Nummer der Figur; nach Tiefe sortiert
+ function vkGruppe(dir,art,n){var key=dir*64+art*16+n,G=VGR[key];if(G)return G;var ux=dir===0?1:dir===3?-1:0,uy=dir===1?1:dir===2?-1:0,qx=-uy,qy=ux,L=[];
+  if(art===0){L.push({t:0,k:0,x:0,y:0});for(var k=1;k<n;k++){var r=Math.ceil(k/2),s=n-1===k&&k%2?0:k%2?-1:1;L.push({t:0,k:k,x:-ux*VK_GR_D*r+qx*VK_GR_Q*s,y:-uy*VK_GR_D*r+qy*VK_GR_Q*s})}}
+  else{L.push({t:1,k:0,x:0,y:0});L.push({t:0,k:1,x:qx*VK_GR_Q*1.6-ux*.12,y:qy*VK_GR_Q*1.6-uy*.12});if(art===2)L.push({t:0,k:2,x:-ux*VK_GR_D*1.6,y:-uy*VK_GR_D*1.6})}
+  L.forEach(function(p){p.sx=(p.x-p.y)*32;p.sy=(p.x+p.y)*16});L.sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});return VGR[key]=L}
+ function vkFigur(B,sx,sy,Z){g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)))}
  function verkehrFrage(CX,CY,hb,hh,ruht){if(vkFrage||!ruht||!o.verkehrFrage)return;var R=512,PX0=CX-hb-R,PX1=CX+hb+R,PY0=CY-hh-R,PY1=CY+hh+R*4,uu=[],vv=[];   // Rand: eine Figur am Bildrand, Berge heben das Bild
   [[PX0,PY0],[PX1,PY0],[PX0,PY1],[PX1,PY1]].forEach(function(p){uu.push((p[0]/32+p[1]/16)/2);vv.push((p[1]/16-p[0]/32)/2)});
   var u0=Math.floor(Math.min.apply(null,uu)),u1=Math.ceil(Math.max.apply(null,uu)),v0=Math.max(0,Math.floor(Math.min.apply(null,vv))),v1=Math.min(WY-1,Math.ceil(Math.max.apply(null,vv)));
   var r={x0:umX(u0),w:u1-u0,y0:v0,y1:v1},key=r.x0+':'+r.w+':'+r.y0+':'+r.y1,t=performance.now();if(FOLGE&&t-vkLetzt<VK_NEU)key=vkKey;/* N13d2a: beim Folgen höchstens eine Frage je VK_NEU */if(key===vkKey&&t-vkLetzt<VK_NEU){if(!vkTimer&&VKL.length===0)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU);return}
   vkFrage=true;vkLetzt=t;var tq=t;o.verkehrFrage(r).then(function(a){vkFrage=false;if(!VERKEHR||!a)return;vkKey=key;vkDaten(a,performance.now());M.verkehrAntwortMs=performance.now()-tq;plan()},function(){vkFrage=false})}
- function verkehrMalen(CX,CY,Z,W,H,lod){var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,PK=vkPunkte()[lod<=6?0:1],geht=false;
+ function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false;
   for(var i=0;i<VKL.length;i++){var e=VKL[i],d=Math.min(dt,e.rest),x=e.x0+e.vx*d,y=e.y0+e.vy*d;if(d<e.rest&&(e.vx||e.vy))geht=true;e.x=x;e.y=y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
    var h=nah?hoeheBei(umX(Math.floor(x)),Math.floor(y)):0;if(h==null)h=cam.z;var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sx<-64||sy<-64||sx>W+64||sy>H+64)continue;
    e.sx=sx;e.sy=sy;n++;var p=e.m&3,sold=e.m&4;
    if(FOLGE&&e.platz===FOLGE.platz&&e.kenn===FOLGE.kenn){var rk=vkRing();g.drawImage(rk,Math.round(sx-rk.width/2),Math.round(sy-rk.height/2))}   // N13d2a: Rahmen unter der verfolgten Reise
-   if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]);
-    if(B)g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));else{var c0=PK[sold?4:p];g.drawImage(c0,Math.round(sx-c0.width/2),Math.round(sy-c0.height/2))}
+   if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]),FB=N13D2B?vkBlatt(e.m):null;
+    if(FB){var art=sold?0:p===3?2:p===1?1:0,nn=sold?Math.max(1,Math.min(VK_GR_MAX,(e.m>>8)&127)):1;if(nG>=VK_GR_BILD)nn=1;var GL=vkGruppe(dir,art,art?3:nn),KB=KBILD&&KBILD[dir];
+     for(var q=0;q<GL.length;q++){var gp=GL[q];if(art===0&&gp.k>=nn)continue;if(art===1&&gp.k>1)continue;if(gp.k)nG++;var gx=sx+gp.sx/Z,gy=sy+gp.sy/Z;
+      if(gp.t){if(KB)vkFigur(KB,gx,gy,Z)}else{var V=FB[(e.kenn+gp.k)&(FB.length-1)];vkFigur(V[dir],gx,gy,Z)}}
+     if(art&&KB)B=KB;else B=FB[e.kenn&(FB.length-1)][dir]}
+    else if(B)g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));else{var c0=PK[sold?4:p];g.drawImage(c0,Math.round(sx-c0.width/2),Math.round(sy-c0.height/2))}
     var bn=N13D2?vkBanner(e.m,false):null;if(bn)g.drawImage(bn,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-bn.height));else if(sold&&VWIMPEL)g.drawImage(VWIMPEL,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-VWIMPEL.height))}
    else{var c=PK[sold?4:p];g.drawImage(c,Math.round(sx-c.width/2),Math.round(sy-c.height/2));var bf=N13D2&&lod<=VK_BANNER_BIS?vkBanner(e.m,true):null;if(bf)g.drawImage(bf,Math.round(sx),Math.round(sy-c.height/2-bf.height))}}
-  M.verkehrSichtbar=n;if(geht&&vkTempo>0&&!vkTimer)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_MS);
+  M.verkehrSichtbar=n;M.verkehrGruppe=nG;if(geht&&vkTempo>0&&!vkTimer)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_MS);
   if(!vkTimer&&VERKEHR)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU)}   // neue Antwort holen, auch wenn nichts fährt
  function verkehrBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=(16*f)*(16*f),nah=cam.lod<STUFEN;
   for(var i=0;i<VKL.length;i++){var e=VKL[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-(nah?10/zf():0)-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={platz:e.platz,kenn:e.kenn,m:e.m,x:Math.floor(e.x),y:Math.floor(e.y)}}}return best}
@@ -676,7 +698,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function festGross(k,b){if(FBAU[k])return;FBAU[k]=1;var c=document.createElement('canvas');c.width=b.w;c.height=b.h;var x2=c.getContext('2d'),y=0;M.festVorMs[k]=0;
   (function teil(){var t0=performance.now(),h=Math.min(64,b.h-y);x2.drawImage(S.zuCanvas({w:b.w,h:h,z:b.z.slice(y,y+h)},S.PALETTE),0,y);y+=h;var ms=performance.now()-t0;if(ms>M.festVorMs[k])M.festVorMs[k]=ms;
    if(y<b.h)setTimeout(teil,0);else{delete FBAU[k];FBILD[k]={c:c,w:b.w,h:b.h,ax:b.ax,ay:b.ay};plan()}})()}
- function festNeu(art){Object.keys(FBILD).forEach(function(k){if(k.indexOf(art+':')===0)delete FBILD[k]});plan()}
+ function festNeu(art){if(/^figur-(reise|truppe)-/.test(art||'')){FIG_NEU=true;plan();return}Object.keys(FBILD).forEach(function(k){if(k.indexOf(art+':')===0)delete FBILD[k]});plan()}
  function festBild(art,ri){var k=art+':'+(ri|0);if(k in FBILD)return FBILD[k];var ob=FOBJ&&FOBJ[art],r=null;if(ob&&ob.bild){var b=S.richtungsBild(ob,ri|0)||ob.bild;if(b.w*b.h>FGROSS){FBILD[k]=null;festGross(k,b);return null}
   var t0=performance.now(),c=S.zuCanvas(b,S.PALETTE);r={c:c,w:b.w,h:b.h,ax:b.ax,ay:b.ay};M.festVorMs[k]=performance.now()-t0}
   if(FOBJ)FBILD[k]=r;return r}      // AR1c1: Richtung je Eintrag (Häuschen); große Anlage einmal vorgezeichnet, danach nur Kopieren
@@ -856,7 +878,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  plan();
  // ── Natur (G4b): Bilder der übernommenen Naturobjekte einmal an den Bildkern; danach alle Bodenbilder neu (mit Natur). Rest = graues Ersatzbild. ──
  var NOBJ=null, NARTEN=null, BARTEN=[];
- function natur(objekte){NOBJ=objekte||{};FOBJ=NOBJ;FBILD={};karBilder(NOBJ);perBilder(NOBJ);tierBilder(NOBJ);naturSenden()}
+ function natur(objekte){NOBJ=objekte||{};FOBJ=NOBJ;FBILD={};karBilder(NOBJ);perBilder(NOBJ);figBilder(NOBJ);tierBilder(NOBJ);naturSenden()}
  function naturSenden(){if(!bk||!NOBJ||!NARTEN)return;var objekte=NOBJ,arten=NARTEN,liste=[],tr=[],ers=0;NOBJ=null;
   function bild(id){var ob=objekte&&objekte[id];if(!ob||!ob.bild)return null;var b=ob.bild,px=new Uint8Array(b.w*b.h).fill(255);
    for(var y=0;y<b.h;y++){var r=b.z[y];for(var x=0;x<b.w;x++){var c=S.ZEICHEN.indexOf(r[x]);if(c>=0)px[y*b.w+x]=c}}
