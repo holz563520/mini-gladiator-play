@@ -45,7 +45,8 @@ function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('p
 $('tabs').onclick=e=>{const t=e.target.closest('[data-tab]')?.dataset.tab;if(t)setTab(t);};
 $('zeigen').onchange=()=>{K.OPT.zeigen=tab==='attacken'&&$('zeigen').checked?1:0;};$('wehrt').onchange=build;$('puppeNeu').onclick=build;
 // ---------- Nahaufnahmen (B5a): Kopf zerdrücken und Glied abreißen, aus dist/tier-shots.js (echtes Gesicht und echte Ausrüstung des Spiels, echter Bär) ----------
-const TS=window.TIER_SHOTS,shotCv=$('shotCanvas');S.options.closeups='off';// die Nahaufnahmen von 1.0 selbst bleiben hier aus (kommen mit der Kino-Kamera, B3b3)
+const TS=window.TIER_SHOTS,shotCv=$('shotCanvas');S.options.closeups='all';// B3b3: Nahaufnahmen von 1.0 an (bei allen, Stufe Standard), wählbar in der Tafel wie im Spiel
+const TK=window.TIER_KINO;// B3b3: Bären-Nahaufnahmen im geteilten Kinobild (tier-kino.js)
 const LIMB_DE={lh:'linke Hand',rh:'rechte Hand',lfa:'linker Unterarm',rfa:'rechter Unterarm',lua:'linker Arm',rua:'rechter Arm',lf:'linker Fuß',rf:'rechter Fuß',lsh:'linker Unterschenkel',rsh:'rechter Unterschenkel',lt:'linkes Bein',rt:'rechtes Bein'};
 let nahInfo='';
 if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='rfa'?' selected':''}>${LIMB_DE[id]}</option>`);
@@ -90,8 +91,10 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
   if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;K.force=k==='flay'&&wie==='claw'?'flayclaw':k;K.forceLimb=k==='tear'?limb:null;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
   else{TS.play({kind:k,limb:k==='flay'?wie:limb,victim:pu,beast:TS.bear(a),preview:true,toss:!!K.OPT.schleudern});nahInfo=k==='crush'?'Kopfbiss (nur Nahaufnahme)':k==='flay'?'Gesicht abziehen mit '+(wie==='claw'?'Krallen':'Zähnen')+' (nur Nahaufnahme)':'Abriss: '+LIMB_DE[limb]+' (nur Nahaufnahme)';}});
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(TS.cur||TS.q.length){if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));if(TS.cur){if(shotCv.hidden)shotCv.hidden=false;TS.paint(shotCv);}}
-  if(!TS.cur&&!TS.q.length&&!shotCv.hidden)shotCv.hidden=true;};requestAnimationFrame(frame);}
+  if(!TS.cur&&TS.q.length)TS.step(0);/* nächste Aufnahme bereitstellen */
+  if(TS.cur){const kc=TK&&kinoAn()?TK.begin(TS.cur):null;/* B3b3: Kinobild (bzw. Tafel); wartet ein Bild, bis eine laufende 1.0-Nahaufnahme weg ist */
+   if(!kc&&TK?.wait&&TK.wait<20){}else{if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));const cv=kc||shotCv;TK?.tick();if(TS.cur){if(cv===shotCv&&shotCv.hidden)shotCv.hidden=false;if(cv!==shotCv&&!shotCv.hidden)shotCv.hidden=true;TS.paint(cv);}}}
+  if(!TS.cur&&!TS.q.length){if(TK?.on)TK.end();if(!shotCv.hidden)shotCv.hidden=true;}};requestAnimationFrame(frame);}
 // ---------- Wunden von Hand ----------
 for(const p of K.PARTS)$('wStelle').insertAdjacentHTML('beforeend',`<option value="${p}"${p==='bauch'?' selected':''}>${K.PART_DE[p]}</option>`);
 const ersterBaer=()=>S.battle?.actors.find(a=>a.bear&&a.team===0);
@@ -99,7 +102,7 @@ const wSync=()=>{$('wStarkText').textContent=nf(+val('wStark'),1);};$('wStark').
 $('wSetzen').onclick=()=>{const b=ersterBaer();if(!b||b.g.dead)return;K.wound(b,val('wStelle'),val('wArt'),+val('wStark'));};
 $('wHeilen').onclick=()=>{const b=ersterBaer();if(!b)return;if(b.g.dead)build();else K.heal(b);};
 $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('pause').textContent=b.paused?'▶ Weiter':'⏸ Pause';};
-$('einzel').onclick=()=>{const b=S.battle;if(!b)return;if(TS?.active){TS.step(1/30);TS.paint(shotCv);}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
+$('einzel').onclick=()=>{const b=S.battle;if(!b)return;if(TS?.active){TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['artA','artB','zahlA','zahlB','sorteA','sorteB','rasseA','rasseB','stufeA','stufeB','waffeA','waffeB','ruestA','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of ['tear','head','skalp','schaden','haerte','tempo'])$(id).addEventListener('input',sync);
@@ -134,13 +137,19 @@ function tick(){const r=run;if(!r||S.battle!==r.b)return;const b=r.b;
 setInterval(tick,150);
 
 // Kamera: auf die Mitte aller Lebenden (folgt weich)
-const cam={x:520,y:390};M.battleCamera=b=>{if(!b?.baer||!run)return null;const z=tab==='wunden'?Math.max(2.6,+val('zoom')):+val('zoom');/* Reiter Wunden: nah am Bären */if(z<=1.01)return null;const L=tab==='wunden'?b.actors.filter(a=>a.bear):b.actors.filter(a=>!a.g.dead&&!a.fled);const P=L.length?L:b.actors;
+// B3b3: Kino-Kamera und Kampf-HUD des Spiels (battle-hud.js, kino-kamera.js); Schalter „Kino-Kamera“: aus = eigene Kamera wie vorher (Reiter Wunden immer eigene)
+const hudCam=M.battleCamera;let kinoOn=!/[?&]baerKino=0/.test(location.search);const kinoAn=()=>kinoOn&&tab!=='wunden'&&!!hudCam;
+function kinoSet(v){kinoOn=!!v;$('kino').checked=kinoOn;if(!M.kinoCam)return;/* Schalter der Kino-Kamera merkt sich das Spiel im Browser: hier nur für diese Seite, gespeicherte Einstellung bleibt */
+ let alt=null;try{alt=localStorage.getItem('mg-kino');}catch{}M.kinoCam.off=!kinoOn;try{if(alt===null)localStorage.removeItem('mg-kino');else localStorage.setItem('mg-kino',alt);}catch{}if(!kinoOn){TK?.end();}}
+$('kino').onchange=()=>kinoSet($('kino').checked);
+document.addEventListener('click',e=>{if(TK?.on&&e.target.closest?.('#arenaCanvas,#bhShot,#kinoSplit,#kinoFilm')){TS.skip();e.stopPropagation();}},true);// Antippen überspringt wie im Spiel
+const cam={x:520,y:390};M.battleCamera=function(b){if(kinoAn())return hudCam.apply(this,arguments);if(!b?.baer||!run)return null;const z=tab==='wunden'?Math.max(2.6,+val('zoom')):+val('zoom');/* Reiter Wunden: nah am Bären */if(z<=1.01)return null;const L=tab==='wunden'?b.actors.filter(a=>a.bear):b.actors.filter(a=>!a.g.dead&&!a.fled);const P=L.length?L:b.actors;
  const tx=P.reduce((n,a)=>n+a.x,0)/P.length,ty=P.reduce((n,a)=>n+a.y,0)/P.length-30;cam.x+=(tx-cam.x)*.06;cam.y+=(ty-cam.y)*.06;return {zoom:z,x:cam.x,y:cam.y};};
 
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
  $('serie').innerHTML=`Seite A gewinnt <b>${R.wins[0]}</b> · Seite B gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Bären ${R.deadBears} · geflohene Bären ${R.fled} · abgerissene Gliedmaßen ${R.torn} · Genickbisse ${R.napes} · Kopfbisse ${R.crushed} · Gesichter abgezogen ${R.flayed} · gepackt ${R.grapples} · geschleudert ${R.flung} · weggezerrt ${R.dragged} · Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
 for(const k of ['tear','head','skalp'])if(K.OPT[k]===0)$(k).value='0';// Notausschalter aus der Adresse
-sync();wSync();setTab('kampf');
+sync();wSync();kinoSet(kinoOn);setTab('kampf');
 window.BAER_KAMPF_ED={build,spec,setTab,shots:TS};
 })();

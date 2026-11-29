@@ -38,7 +38,7 @@
 const M=window.MG,B=window.BAER,AN=window.AN;if(!M||!B||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,cl=M.clamp,TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{tear:1,head:1,schaden:1,haerte:1,ringen:1,ziel:1,sturm:1,tempo:1.75,reakt:1,wucht:1.9,ueben:0,zeigen:0,brei:1,nah:1,skalp:1,genick:1,genickHp:40,schleudern:1},force:null};B.K=K;
+const K={SCALE:1.08,TMAX:180,OPT:{tear:1,head:1,schaden:1,haerte:1,ringen:1,ziel:1,sturm:1,tempo:1.75,reakt:1,wucht:1.9,ueben:0,zeigen:0,brei:1,nah:1,skalp:1,genick:1,genickHp:40,schleudern:1,gross:1},force:null};B.K=K;
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Threat display','Drohen','Richtet sich auf, brüllt, zeigt die Zähne.'],['bluff','Bluff charge','Scheinangriff','Stürmt heran und bricht kurz vorher ab.'],
@@ -187,7 +187,7 @@ function headChance(b,V){if(b.P.skulls<3||b.bear.stats.biss<70||V.g.body.head?.m
 function flayChance(b,V){if(!human(V)||V.flayed||V.g.faceFlayed||b.P.skulls<2||V.g.body.head?.missing)return 0;const helm=helmOf(V);if(helm?.art==='closed')return 0;
  return (b.P.bauart==='B'?.1:.05)*(helm?.5:1)*K.OPT.skalp;}
 K.tearChance=tearChance;K.headChance=headChance;K.flayChance=flayChance;
-try{const q=new URLSearchParams(location.search);if(q.get('baerAbriss')==='0')K.OPT.tear=0;if(q.get('baerKopfbiss')==='0')K.OPT.head=0;if(q.get('baerRingen')==='0')K.OPT.ringen=0;if(q.get('baerZiel')==='0')K.OPT.ziel=0;if(q.get('baerSturm')==='0')K.OPT.sturm=0;if(q.get('baerReakt')==='0')K.OPT.reakt=0;if(q.get('baerBrei')==='0')K.OPT.brei=0;if(q.get('baerNah')==='0')K.OPT.nah=0;if(q.get('skalp')==='0')K.OPT.skalp=0;if(q.get('baerGenick')==='0')K.OPT.genick=0;if(q.get('baerSchleudern')==='0')K.OPT.schleudern=0;}catch{}
+try{const q=new URLSearchParams(location.search);if(q.get('baerAbriss')==='0')K.OPT.tear=0;if(q.get('baerKopfbiss')==='0')K.OPT.head=0;if(q.get('baerRingen')==='0')K.OPT.ringen=0;if(q.get('baerZiel')==='0')K.OPT.ziel=0;if(q.get('baerSturm')==='0')K.OPT.sturm=0;if(q.get('baerReakt')==='0')K.OPT.reakt=0;if(q.get('baerBrei')==='0')K.OPT.brei=0;if(q.get('baerNah')==='0')K.OPT.nah=0;if(q.get('skalp')==='0')K.OPT.skalp=0;if(q.get('baerGenick')==='0')K.OPT.genick=0;if(q.get('baerSchleudern')==='0')K.OPT.schleudern=0;if(q.get('baerGross')==='0')K.OPT.gross=0;}catch{}
 const DOG_AT=[['kopf',.15],['hals',.15],['brust',.25],['bauch',.25],['vl',.1],['hl',.1]];
 function humanPart(b,t,kind){const A=b.P.bauart;let L=kind==='pin'?PIN_AT:kind==='bite'?BITE_AT:SWIPE_AT;
  if(kind==='swipe'&&A==='B')L=[['head',.6],...L.slice(1)];// Lippenbär: Sichelkrallen ins Gesicht
@@ -252,7 +252,8 @@ const lameOf=(b,p)=>cl((.6-b.tissue[p]/b.max[p])/.6,0,1);
 K.lame=b=>Math.max(lameOf(b,'vl'),lameOf(b,'hl'));
 
 // ---------------------------------------------------------------- Bewegung: der Körper kommt nur so weit voran, wie die Beine laufen (BAER.step)
-const BX=[110,930],BY=[190,605];
+/* Feldgrenzen der Bären; B3b3: wachsen mit der großen Arena (sim.js growArena: x und y mal b.view), je Kampf in b.bx/b.by */
+const BX0=[110,930],BY0=[190,605];let BX=BX0,BY=BY0;
 function brake(fig){const v=fig.v||0,hs=Math.sqrt(cl(fig.bear.weight/400,.3,2));return v*v/(2*(30+.6*v)/hs*1.3);}
 function head(b,tx,ty,gait,durch){const fig=b.fig,dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1,want=dx>=0?1:-1;
  fig.back=0;if((fig.bdir||1)<0&&(fig.v||0)>1){B.go(fig,null);return d;}// kommt er aus dem Rückwärtsgang, hält er erst an
@@ -712,9 +713,11 @@ K.build=function(spec){const nb=u=>u.kind!=='bear';
  const b=AN.build({blue:spec.blue.filter(nb),red:spec.red.filter(nb),title:spec.title||'Bear pit',small:true});b.baer=true;b.editor=true;
  [spec.blue,spec.red].forEach((list,team)=>{const L=list.filter(u=>!nb(u)),others=list.length-L.length;L.forEach((u,i)=>{
    const a=K.makeFighter(u.D,team,team?800-(others?70:0):240+(others?70:0),cl(395+(i-(L.length-1)/2)*120,220,580));a.unit={kind:'bear',key:u.key,L:{name:u.D.name},row:'front'};a.unitKey=u.key;a.row='front';b.actors.push(a);});});
- b.hasDogs=b.actors.some(a=>a.dog);return b;};
+ b.hasDogs=b.actors.some(a=>a.dog);
+ /* B3b3: große runde Arena des Spiels (Feld 2× um die Kämpfer), Bären mitverschoben; aus mit ?baerGross=0 oder spec.small */if(K.OPT.gross&&!spec.small)M.growArena?.(b);
+ const G=b.view||1;b.bx=BX0.map(v=>v*G);b.by=BY0.map(v=>v*G);BX=b.bx;BY=b.by;return b;};
 const live=(b,t)=>b.actors.filter(a=>a.team===t&&!out(a));
-function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.ende.at>4)return;if(H?.shots?.active)return;if(DG()?.paused?.())return;
+function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.bx){BX=b.bx;BY=b.by;}if(b.ende&&b.time-b.ende.at>4)return;if(H?.shots?.active)return;if(DG()?.paused?.())return;
  M.groundPools?.(dt);b.time+=dt;H?.setSim?.(true);
  try{for(const a of b.actors){
    if(a.bear){stepBear(a,dt);continue;}
@@ -743,7 +746,11 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};K.onEnd?.(b);}
 K.fixed=fixed;K.groundPoint=groundPoint;
-const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.baer)return inner.apply(this,arguments);if(window.TIER_SHOTS?.active)return;/* B5a: Nahaufnahme läuft, die Kampfzeit steht (K.fixed direkt rechnet weiter: Tests, Serien) */return fixed(dt);};
+const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.baer)return inner.apply(this,arguments);if(window.TIER_SHOTS?.active)return;/* B3b3: Nahaufnahmen von 1.0 (injury-shots.js) halten auch den Bärenkampf an wie den Schritt des Spiels: Wiederholung des Treffers steht, die Waffe bleibt kurz am Treffer,
+   im Kino-Moment Zeitlupe (ks Kampfsekunden je echter Sekunde), sonst Stillstand. Die Bären-Nahaufnahme im Kinobild (tier-kino.js, A.tier) hält über TIER_SHOTS.active an. */
+ {const A=M.injuryShots?.arena;if(A&&!A.live&&!A.tier){if(M.kinoReplay?.active)return;const s=A.shot,k=s.t-(M.injuryShots.HIT||.55);if(k>=0&&k<.3&&!['through','death','collapse'].includes(s.o?.kind))return;
+  const ks=M.kinoCam?.slow;if(!ks)return;const now=performance.now(),el=Math.min(.1,Math.max(0,(now-(A.bearPaceAt||now))/1000));A.bearPaceAt=now;A.bearPace=Math.min(.05,(A.bearPace||0)+el*ks);if(A.bearPace<dt)return;A.bearPace-=dt;}}
+/* B5a: Nahaufnahme läuft, die Kampfzeit steht (K.fixed direkt rechnet weiter: Tests, Serien) */return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,torn:0,crushed:0,flayed:0,grapples:0,flung:0,dragged:0,dodges:0,recoils:0,backs:0,retorts:0,deadBears:0,fled:0,ms:0,napes:0,tossed:0},t0=performance.now();
