@@ -44,8 +44,8 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
 </style>
 </head>
 <body>
-<header><h1>Bären-Editor</h1><small>Testversion · Bedienung Deutsch, Inhalte der Bären Englisch · Stand B7: Körper, Bewegung, Mimik, Miniatur, Käfig</small></header>
-<nav><button data-tab="sorten" class="on">Sorten</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="kaefig">Käfig</button><button data-tab="messung">Messung</button><a href="baer-kampf.html" style="margin-left:auto;align-self:center;color:var(--gold)">Kampf-Editor ▸</a></nav>
+<header><h1>Bären-Editor</h1><small>Testversion · Bedienung Deutsch, Inhalte der Bären Englisch · Stand B8: Körper, Bewegung, Mimik, Miniatur, Käfig, Laute</small></header>
+<nav><button data-tab="sorten" class="on">Sorten</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="kaefig">Käfig</button><button data-tab="laute">Laute</button><button data-tab="messung">Messung</button><a href="baer-kampf.html" style="margin-left:auto;align-self:center;color:var(--gold)">Kampf-Editor ▸</a></nav>
 <main>
 <section id="sorten" class="on">
  <div class="reihe"><label><input type="checkbox" id="massstab"> Miniaturen im echten Größenverhältnis</label></div>
@@ -87,6 +87,16 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="reihe"><b>Zeit</b><span class="reihe" id="kgZeit" style="margin:0"></span><button id="kgPause">Pause</button><button id="kgBildVor">Bild vor</button></div>
  <div id="kgText" class="hinweis"></div>
 </section>
+<section id="laute">
+ <p class="hinweis">Bärenlaute, künstlich erzeugt (kein Tonband). Jede Sorte hat ein Lautpaket (Bauart, Tonhöhe nach Sortengewicht, eigene Note); ein schwerer Bär klingt tiefer als ein leichter derselben Sorte. Dieselben Laute spielen im Käfig und im Kampf-Editor.</p>
+ <div class="reihe"><b>Sorte</b><select id="lsSorte"></select><button id="lsWuerfeln">Neuer Bär</button><label><input type="checkbox" id="lsAn" checked> Ton an</label><label>Lautstärke <input type="range" id="lsVol" min="0" max="1.5" step="0.05" value="1"></label></div>
+ <div class="regler" style="max-width:520px"><label><span>Gewicht</span><input type="range" id="lsKg" min="20" max="1400" step="5"><span id="lsKgT"></span></label></div>
+ <div class="reihe" id="lsKnoepfe"></div>
+ <div class="reihe"><button id="lsAlle">Alle nacheinander</button></div>
+ <canvas id="lsWelle" class="buehne" width="820" height="160" style="background:#120d0a"></canvas>
+ <div id="lsText" class="hinweis"></div>
+ <table id="lsPaket"></table>
+</section>
 <section id="messung">
  <p class="hinweis">Misst, wie lange das Zeichnen eines Bären dauert (Mittel über viele Bilder). Auf dem Handy messen, das zählt.</p>
  <div class="reihe"><button id="messen">Messen</button><label><input type="checkbox" id="herde" checked> 40 Bären laufend zeichnen</label></div>
@@ -95,10 +105,11 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="herdeText"></div>
 </section>
 </main>
-<script src="baer.js?v=2e924ece"></script>
-<script src="baer-koepfe.js?v=2e924ece"></script>
-<script src="baer-mini.js?v=2e924ece"></script>
-<script src="baer-zwinger.js?v=2e924ece"></script>
-<script src="baer-editor.js?v=2e924ece"></script>
+<script src="baer.js?v=58b3d339"></script>
+<script src="baer-koepfe.js?v=58b3d339"></script>
+<script src="baer-mini.js?v=58b3d339"></script>
+<script src="baer-zwinger.js?v=58b3d339"></script>
+<script src="baer-sound.js?v=58b3d339"></script>
+<script src="baer-editor.js?v=58b3d339"></script>
 </body>
 </html>

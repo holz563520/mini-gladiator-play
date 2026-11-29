@@ -129,12 +129,30 @@ $('kgBildVor').onclick=()=>{if(!KG.pause)$('kgPause').onclick();B.zwinger.step(1
 function kaefig(real){const Z=B.zwinger;if(!Z.cages.length)kgNeu();if(!KG.pause)Z.step(real*KG.rate);const t0=performance.now();Z.draw($('kgBild'));const ms=performance.now()-t0;KG.ms=KG.n?KG.ms*.95+ms*.05:ms;KG.n++;
  const info=Z.cages.map((c,i)=>c?('Käfig '+(i+1)+': '+(Z.ACTS[c.act]?.de||'steht')+(c.cur?(c.cur.main?' (Hauptteil)':c.cur.walk!=null?' (geht hin)':c.cur.pose?' (Haltung)':c.cur.roll!=null?' (rollt)':c.cur.face!=null?' (wendet)':' (Vorbereitung)'):'')+(c.pending?' → '+Z.ACTS[c.pending].de:'')):'Käfig '+(i+1)+': leer');
  $('kgText').textContent=info.join(' · ')+' · Zeichnen '+KG.ms.toFixed(2)+' ms je Bild'+(Z.aus?' · Notausschalter ?baerKaefig=0 aktiv':'')+(KG.pause?' · PAUSE':'');}
+// ---------------------------------------------------------------- Reiter Laute (B8, dist/baer-sound.js)
+const LS={bear:null,last:'',ms:0};ED.ls=LS;
+function lsNeu(){const id=$('lsSorte').value;LS.bear=B.create(id,(Math.random()*4294967296)>>>0);$('lsKg').value=LS.bear.weight;lsInfo();}
+function lsInfo(){const A=B.audio,D=LS.bear;if(!A||!D)return;const X=B.breed(D.breed),P=B.soundOf(X.id);$('lsKgT').textContent=D.weight+' kg';
+ $('lsText').innerHTML=(A.aus?'<b>Notausschalter ?baerLaut=0 aktiv: alle Bärenlaute stumm.</b> ':'')+'<b>'+D.name+'</b> · '+X.name+' ('+X.group+') · '+D.weight+' kg (Sorte '+X.kg0+' kg) · Tonhöhe Sorte ×'+P.pitch.toFixed(2)+(LS.last?' · zuletzt: '+LS.last+', '+LS.ms.toFixed(1)+' ms zum Erzeugen':'');
+ const T=$('lsPaket');T.innerHTML='<tr><th>Wert</th><th>Paket</th><th>Braunbär</th></tr>';for(const k of Object.keys(A.PACK0)){const v=P[k],v0=A.PACK0[k],f=x=>Array.isArray(x)?x.join(' / '):x;T.insertAdjacentHTML('beforeend','<tr><td>'+k+'</td><td'+(f(v)!==f(v0)?' style="color:var(--gold)"':'')+'>'+f(v)+'</td><td>'+f(v0)+'</td></tr>');}}
+function lsSpiel(k){const A=B.audio;if(!A||!LS.bear)return 0;const t=performance.now(),d=A.playFor(k,LS.bear,1);LS.ms=performance.now()-t;LS.last=A.KINDS[k];A.count++;lsInfo();return d;}
+if(B.audio){B.BREEDS.forEach(x=>$('lsSorte').append(el('option',{value:x.id},x.name+(x.built?'':' (Körper noch nicht gebaut)'))));$('lsSorte').value='brown';$('lsSorte').onchange=lsNeu;$('lsWuerfeln').onclick=lsNeu;
+ $('lsAn').checked=B.audio.on;$('lsAn').onchange=()=>{B.audio.on=$('lsAn').checked;};$('lsVol').oninput=()=>B.audio.setVol(+$('lsVol').value);
+ $('lsKg').oninput=()=>{LS.bear.weight=+$('lsKg').value;lsInfo();};
+ for(const [k,de] of Object.entries(B.audio.KINDS)){const b=el('button',{},de);b.onclick=()=>{if(B.audio.on)lsSpiel(k);};$('lsKnoepfe').append(b);}
+ $('lsAlle').onclick=async()=>{for(const k of Object.keys(B.audio.KINDS)){if(!B.audio.on||ED.tab!=='laute')break;const d=lsSpiel(k);await new Promise(ok=>setTimeout(ok,(d+.5)*1000));}};
+ lsNeu();}else document.getElementById('laute').insertAdjacentHTML('afterbegin','<p><b>baer-sound.js fehlt.</b></p>');
+let lsBuf=null;
+function laute(){const an=B.audio?.analyser,cv=$('lsWelle'),c=cv.getContext('2d'),W=cv.width,H=cv.height;c.fillStyle='#120d0a';c.fillRect(0,0,W,H);c.strokeStyle='#4a3a2a';c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();
+ if(!an){c.fillStyle='#a8977a';c.font='14px Georgia';c.fillText('Wellenbild erscheint mit dem ersten Laut.',14,24);return;}
+ lsBuf=lsBuf||new Float32Array(an.fftSize);an.getFloatTimeDomainData(lsBuf);c.strokeStyle='#d2a550';c.lineWidth=2;c.beginPath();for(let i=0;i<lsBuf.length;i++){const x=i/(lsBuf.length-1)*W,y=H/2-lsBuf[i]*H*1.6;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
 // Ein Takt für alle Reiter: Uhr weiterdrehen, Bär rechnen, den sichtbaren Reiter zeichnen
 let last=performance.now();
 function bild(){const n=performance.now(),real=Math.min(.05,(n-last)/1000);last=n;const bw=ED.tab==='bewegung';
  if(bw&&ED.pause)ED.dtLast=0;else vor(real*(bw?ED.rate:1));
  if(bw)bewegung();else if(ED.tab==='koerper')buehne();
  if(ED.tab==='kaefig')kaefig(real);
+ if(ED.tab==='laute')laute();
  requestAnimationFrame(bild);}
 ED.vor=vor;
 
