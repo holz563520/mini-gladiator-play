@@ -11,7 +11,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||''));
 var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
-var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde'];   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js)
+var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall'];   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 // Ortsbilanz-Grundwert aus Seed und Ortsnummer (Vorschlag, Regel 11): Wohlstand 35–75, Stimmung 40–70, Handel 100
@@ -121,7 +121,9 @@ var UI={H:null,K:null,T:null,L:null,N:null};
 function laden(json){if(UI.L)return UI.L;var X=root.AT3HANDLUNG_N10D&&!root.AT3HANDLUNG_N10D.AUS?root.AT3HANDLUNG_N10D:null;   // N10d1: Erpressen, Anwerben (eigene Daten und Texte)
  return UI.L=Promise.all([json('daten/handlungen.json'),json('daten/politik.json'),json('sprache/dwi-en.json'),X?json('daten/handlungen-n10d.json'):null,root.AT3NACHFOLGE?json('daten/nachfolge.json'):null]).then(function(d){UI.H=d[0];UI.K=d[1];UI.T=d[2].texte;UI.N=d[4]||{};
   var HT=UI.H.hunde&&UI.H.hunde.spiel&&UI.H.hunde.spiel.texte;if(HT)Object.keys(HT).forEach(function(k){if(!(k in UI.T))UI.T[k]=HT[k]});   // N10c2
-  if(X&&d[3]){X.verbinden(UI.H,d[3]);Object.keys(d[3].texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d[3].texte[k]})}return true},function(x){UI.L=null;throw x})}
+  if(X&&d[3]){X.verbinden(UI.H,d[3]);Object.keys(d[3].texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d[3].texte[k]})}return n10d2(json)}).then(function(){return true},function(x){UI.L=null;throw x})}
+// N10d2: Sabotage und Überfall (eigene Datei und Daten, Notausschalter ?n10d2=0 in handlungen-n10d2.js)
+function n10d2(json){var X2=root.AT3HANDLUNG_N10D2;if(!X2||X2.AUS)return null;return json('daten/handlungen-n10d2.json').then(function(d){X2.verbinden(UI.H,d);Object.keys(d.texte||{}).forEach(function(k){if(!(k in UI.T))UI.T[k]=d.texte[k]})})}
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function plus(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
 var CTX={ketten:{stadt:STUFEN}};

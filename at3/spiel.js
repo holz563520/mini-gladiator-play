@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='067e1ffe', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='302b41bc', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
 var basis=location.pathname.replace(/[^/]*$/,'');
@@ -204,7 +204,7 @@ function stadtKarte(r,haus,hafen){if(!r)return;STADT_LETZT=r;var tip=r;Promise.a
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
 // N10a2: „Deal with it“ in der Stadtansicht (dealwithit.js + handlungen.js + politik.js, erst beim ersten Öffnen geladen). Gold bucht der Weltkern (Befehl dwi). Notausschalter ?dealWithIt=0 / ?n10a2=0
-var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:function(){return skript('politik.js','AT3POLITIK').then(function(){return skript('nachfolge.js','AT3NACHFOLGE')}).then(function(){return skript('handlungen.js','AT3HANDLUNG')}).then(function(){return skript('hundehatz.js','AT3HUNDEHATZ')}).then(function(){return skript('handlungen-n10d.js','AT3HANDLUNG_N10D')}).then(function(){return skript('dealwithit.js','AT3DWI')}).then(function(){window.AT3DWI.kampfQuelle=function(){return anschluss().then(function(KA){return{KA:KA,v:V}})};return window.AT3DWI.laden(holeJson)})},   // N10c2: Nachfolge (Tote), Hunde hetzen, Kampfanschluss
+var DWI_AUS=/[?&](dealWithIt|n10a2)=0/.test(location.search), DWI_O={laden:function(){return skript('politik.js','AT3POLITIK').then(function(){return skript('nachfolge.js','AT3NACHFOLGE')}).then(function(){return skript('handlungen.js','AT3HANDLUNG')}).then(function(){return skript('hundehatz.js','AT3HUNDEHATZ')}).then(function(){return skript('handlungen-n10d.js','AT3HANDLUNG_N10D')}).then(function(){return skript('handlungen-n10d2.js','AT3HANDLUNG_N10D2')}).then(function(){return skript('dealwithit.js','AT3DWI')}).then(function(){window.AT3DWI.kampfQuelle=function(){return anschluss().then(function(KA){return{KA:KA,v:V}})};return window.AT3DWI.laden(holeJson)})},   // N10c2: Nachfolge (Tote), Hunde hetzen, Kampfanschluss
  gold:function(){return medGold()},befehl:function(w){return KERN.befehl('dwi',w)}};
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile

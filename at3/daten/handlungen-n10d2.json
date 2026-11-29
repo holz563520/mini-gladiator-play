@@ -1,0 +1,76 @@
+{
+ "format":1,
+ "hinweis":"Übrige Handlungen „Deal with it“, Teil N10d2a (29.11.2026): Sabotage (Gebäude, Außenposten, Ort) und Überfall (Karawane, Außenposten). Eigene Datei neben handlungen.json und handlungen-n10d.json, handlungen-n10d2.js schaltet beide beim Verbinden ein. Beides läuft anonym über angeheuerte Leute: kein Ereignis mit dem Spieler, niemand schlägt zurück (E15), eigene Leute, Karawanen, Außenposten und Gebäude sind tabu. Stillstand, Marktfolgen und Ladung wirken nur in Welten, die sie tragen (Prüfwelt im Editor; im Spiel mit N10d2b über Marktkern und Verkehr). Alle Zahlen und englischen Texte sind Vorschläge (Regel 11, frei:false).",
+ "aktiv":[
+   {"id":"sabotage","schritt":"N10d2"},
+   {"id":"ueberfall","schritt":"N10d2"}
+ ],
+ "sabotage":{
+  "hinweis":"Vorschlag: Preis je Zielart (Ort zusätzlich je 1.000 Einwohner, Außenposten je Wache); ein angeworbener Insider (N10d1: Leiter oder Angestellter des Gebäudes, Leiter des Außenpostens, irgendwer im Ort) halbiert den Preis. Wirkung auf Zeit in der Ortsbilanz, der Leiter bekommt die Schuld (Ruf), das Ziel steht still (in dieser Zeit nicht noch einmal), Gebäude mit Ware und der Ort (Kornspeicher) drücken das Angebot am Markt. Niemand weiß, wer es war.",
+  "dauer":2,"insiderProzent":50,
+  "gebaeude":{"grund":30,"tage":10,"wohlstand":-3,"handel":-8,"ruf":-10,"stillstand":5,"markt":-40},
+  "aussenposten":{"grund":40,"jeWache":10,"tage":10,"handel":-10,"ruf":-10,"stillstand":7},
+  "ort":{"grund":60,"jeTausend":2,"tage":14,"wohlstand":-6,"stimmung":-10,"handel":-12,"stillstand":14,"markt":-25,"marktGruppe":"food"},
+  "en":{
+   "gebaeude":"Arrange an accident at {name}: {preis} gold, {dauer} days. Nobody saw anything, everybody heard it.",
+   "aussenposten":"Arrange an accident at {name}: {preis} gold, {dauer} days. The palisade was rotten anyway.",
+   "ort":"Set the granary of {name} on fire: {preis} gold, {dauer} days. Bread gets dear, tempers get short."
+  },
+  "en_schuld":" {leiter} takes the blame.",
+  "en_still":" Out of order for {still} days.",
+  "en_markt":" Less {ware} on the market for a while.",
+  "en_insider":" {spitzel} leaves a door unlocked: half price.",
+  "frei":false
+ },
+ "ueberfall":{
+  "hinweis":"Vorschlag: Angeheuerte Wegelagerer (keine eigenen Leute, keine Toten): Preis = Grund + je Wache. Die ganze Ladung ist weg, ein Hehler zahlt einen Anteil ihres Werts (Vorschlag, neue kleine Einnahme, Regel 11), der Karawanenführer bzw. Kommandant verliert Ruf, der Heimatort Handel auf Zeit, am Zielort fehlt die Lieferung im Marktvorrat. Leere Wagen werden nicht überfallen. Ohne Wertangabe der Welt zählt je Ware der Grundpreis aus waren.json (preise).",
+  "grund":20,"jeWache":15,"dauer":1,"hehlerProzent":25,"ruf":-5,"handel":-10,"tage":7,
+  "preise":{"wine":10,"salt":2},
+  "en":{
+   "karawane":"Have {name} robbed on the road: {preis} gold, {dauer} day. {ladung} change owners. A fence pays {beute} gold and asks no questions.",
+   "aussenposten":"Have {name} plundered at night: {preis} gold, {dauer} day. {ladung} walk off. A fence pays {beute} gold and forgets your face."
+  },
+  "en_schuld":" {leiter} explains it to the owners.",
+  "frei":false
+ },
+ "gruendeEn":{
+  "qualmt":"Still smouldering from the last time. Patience.",
+  "leer":"Empty wagons. You would only be stealing dust.",
+  "eigen":"That one is yours. Robbing yourself is called accounting."
+ },
+ "texte":{
+  "dwi.f.schuld":"{name} takes the blame: reputation {d}.",
+  "dwi.f.beraubt":"{name} lost the cargo: reputation {d}."
+ },
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel), läuft nach den Aufträgen von handlungen.json, N10d1 und N10c1, die Kasse steht dafür auf 1.000 Gold (gold an s1): Die Weinpresse von Cassivel brennt (Insider Brindle aus der angeworbenen Winzergilde, halber Preis) und steht still, zweimal geht nicht; die Loge des Spielers bleibt heil; Lantern Quay verliert den Kornspeicher; die Furtwache brennt und wird geplündert; der Weinzug wird überfallen und ist danach leer; die Salzkarawane hat nichts geladen; eigener Karren und eigene Zollhütte sind tabu; zum Schluss reicht das Gold nicht.",
+  "preise":{"wine":10,"salt":2},
+  "gebaeude":[
+   {"id":"geb:presse","name":"Cassivel Wine Press","leiter":"p2","ort":"o:cassivel","besitz":"","ware":"wine"}
+  ],
+  "karawanen":[
+   {"id":"k:wein","name":"Wine train of Cassivel","ort":"o:cassivel","ziel":"o:lantern","leiter":"p4","wachen":2,"stufe":1,"ladung":[{"ware":"wine","menge":40},{"ware":"salt","menge":10}]},
+   {"id":"k:eigen","name":"Your own supply cart","ort":"o:cassivel","ziel":"o:capital","besitz":"spieler","wachen":0,"stufe":0,"ladung":[{"ware":"wine","menge":5}]}
+  ],
+  "aussenposten":[
+   {"id":"a:furt","name":"Ford Watch of Lantern Quay","ort":"o:lantern","leiter":"p11","wachen":3,"vorrat":[{"ware":"salt","menge":30}]},
+   {"id":"a:eigen","name":"Your toll shed","ort":"o:cassivel","besitz":"spieler","wachen":1,"vorrat":[{"ware":"wine","menge":8}]}
+  ],
+  "auftraege":[
+   {"id":"s1","handlung":"sabotage","ziel":{"art":"gebaeude","id":"geb:presse"},"erwartet":"ok","gold":1000},
+   {"id":"s2","handlung":"sabotage","ziel":{"art":"gebaeude","id":"geb:presse"},"erwartet":"qualmt"},
+   {"id":"s3","handlung":"sabotage","ziel":{"art":"gebaeude","id":"geb:loge"},"erwartet":"schutz"},
+   {"id":"s4","handlung":"sabotage","ziel":{"art":"ort","id":"o:lantern"},"erwartet":"ok"},
+   {"id":"s5","handlung":"sabotage","ziel":{"art":"ort","id":"o:lantern"},"erwartet":"qualmt"},
+   {"id":"s6","handlung":"sabotage","ziel":{"art":"aussenposten","id":"a:furt"},"erwartet":"ok"},
+   {"id":"s7","handlung":"ueberfall","ziel":{"art":"karawane","id":"k:wein"},"erwartet":"ok"},
+   {"id":"s8","handlung":"ueberfall","ziel":{"art":"karawane","id":"k:wein"},"erwartet":"leer"},
+   {"id":"s9","handlung":"ueberfall","ziel":{"art":"karawane","id":"k:salz"},"erwartet":"leer"},
+   {"id":"s10","handlung":"ueberfall","ziel":{"art":"karawane","id":"k:eigen"},"erwartet":"eigen"},
+   {"id":"s11","handlung":"ueberfall","ziel":{"art":"aussenposten","id":"a:furt"},"erwartet":"ok"},
+   {"id":"s12","handlung":"sabotage","ziel":{"art":"aussenposten","id":"a:eigen"},"erwartet":"eigen"},
+   {"id":"s13","handlung":"ueberfall","ziel":{"art":"aussenposten","id":"a:eigen"},"erwartet":"eigen"},
+   {"id":"s14","handlung":"sabotage","ziel":{"art":"gebaeude","id":"geb:zoll"},"erwartet":"gold","gold":5}
+  ]
+ }
+}

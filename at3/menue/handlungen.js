@@ -4,13 +4,13 @@
 // „Als Datei speichern“ gibt handlungen.json fürs Repository aus. Nichts wird im Browser dauerhaft gespeichert. Notausschalter ?dealWithIt=0 (Menü fehlt).
 AT3ED.menue('handlungen',function(el){
  el.innerHTML='<p class="leise">Wird geholt … die Geldbeutel klimpern schon.</p>';
- var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d'],D={};
- AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')})   // N10d1: Erpressen, Anwerben
+ var Q=['handlungen','nachfolge','politik','systeme','kulturen','religionen','handlungen-n10d','handlungen-n10d2'],D={};
+ AT3ED.lade('handlungen','politik.js').then(function(){return AT3ED.lade('handlungen','nachfolge.js')}).then(function(){return AT3ED.lade('handlungen','hundehatz.js')}).then(function(){return AT3ED.lade('handlungen','handlungen.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d.js')}).then(function(){return AT3ED.lade('handlungen','handlungen-n10d2.js')})   // N10d1: Erpressen, Anwerben
  .then(function(){return Promise.all(['stadtfigur.js','kampfanschluss.js'].map(function(f){return AT3ED.lade('handlungen',f)}))}).then(function(){return AT3ED.lade('handlungen','angriff.js')}).then(function(){return AT3ED.lade('handlungen','menue/angriff.js')})   // N10b1 Angreifen
  .then(function(){return Promise.all(Q.map(function(q){return AT3ED.lade('handlungen','daten/'+q+'.json')}))}).then(function(r){
   Q.forEach(function(q,i){D[q]=r[i]});
   var PO=window.AT3POLITIK,HD=window.AT3HANDLUNG,C=PO.kontext(D.systeme,D.kulturen,D.religionen),K=D.politik,N=D.nachfolge,H=JSON.parse(JSON.stringify(D.handlungen)),
-   AG=window.AT3ANGRIFF,AE=window.AT3ED_ANGRIFF,X10=window.AT3HANDLUNG_N10D,_v=X10&&X10.verbinden(H,D['handlungen-n10d']),geaendert=false,ansicht='knopf',W=neueWelt(),W0=W,wahl='person:p13',offenM=false,auf=null,meldung='';
+   AG=window.AT3ANGRIFF,AE=window.AT3ED_ANGRIFF,X10=window.AT3HANDLUNG_N10D,_v=X10&&X10.verbinden(H,D['handlungen-n10d']),X12=window.AT3HANDLUNG_N10D2,_v2=X12&&X12.verbinden(H,D['handlungen-n10d2']),geaendert=false,ansicht='knopf',W=neueWelt(),W0=W,wahl='person:p13',offenM=false,auf=null,meldung='';
   function neueWelt(){C.kampf=true;return AG?AG.welt(HD,H,N,K,C):HD.welt(H,N,K,C)}   // N10b1: Lage der Orte, Heim, Profile; Kampf im Editor möglich
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function nach(L,id){for(var i=0;i<(L||[]).length;i++)if(L[i].id===id)return L[i];return null}
@@ -22,10 +22,13 @@ AT3ED.menue('handlungen',function(el){
    case'beziehung':return f.aendern?'Beziehung '+esc(name(f.von))+' → '+esc(name(f.zu))+' ('+esc(f.bez)+') '+w:'Neu: '+esc(name(f.von))+' → '+esc(name(f.zu))+' '+esc(f.bez)+' '+f.wert+' bis Tag '+f.bis;
    case'ortsbilanz':return esc(name(f.ziel))+': '+f.feld+' '+w+' bis Tag '+f.bis;
    case'wissen':return 'Glauben es: '+f.kennt.map(function(k){return esc(name(k.person))+' '+k.glaube}).join(', ')+' (bis Tag '+f.bis+')';
+   case'stillstand':return 'Steht still: '+esc(f.ziel)+' bis Tag '+f.bis;case'markt':return 'Markt '+esc(name(f.ziel))+': '+esc(f.ware||f.gruppe)+' '+(f.menge?f.menge+' Vorrat':f.anteil+' % Angebot bis Tag '+f.bis);   // N10d2
+   case'ladung':return 'Ladung weg: '+esc(f.ziel)+' ('+(f.weg||[]).map(function(x){return x.menge+' '+esc(x.ware)}).join(', ')+')';
    case'tod':return 'Tot: '+esc(name(f.ziel));case'nachfolger':return esc(name(f.ziel))+': '+(f.wert?esc(name(f.wert)):'bleibt frei');default:return esc(f.art)}}
   function zielListe(){var o=[];W.personen.forEach(function(p){if(!(p.tot>0&&p.tot<=W.tag))o.push(['person:'+p.id,'Person · '+p.name+(p.spieler?' (deine)':'')])});
    W.gruppen.forEach(function(g){o.push(['gruppe:'+g.id,'Gruppe · '+g.name])});W.gebaeude.forEach(function(g){o.push(['gebaeude:'+g.id,'Gebäude · '+g.name])});
    W.orte.forEach(function(g){o.push(['ort:'+g.id,'Ort · '+g.name])});(W.karawanen||[]).forEach(function(g){o.push(['karawane:'+g.id,'Karawane · '+g.name])});   // N10c
+   (W.aussenposten||[]).forEach(function(g){o.push(['aussenposten:'+g.id,'Außenposten · '+g.name])});   // N10d2
    return '<select id="hZiel" style="font-size:16px;max-width:100%">'+o.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===wahl?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>'}
   function tabellen(){var R=HD.rangordnung(K,W,C),R0={};HD.rangordnung(K,W0,C).forEach(function(x){R0[x.id]=x});
    function d(a,b){return a===b?'':' <small class="witz">('+(a>b?'+':'')+(a-b)+')</small>'}
@@ -34,6 +37,9 @@ AT3ED.menue('handlungen',function(el){
    h+='<h3>Ortsbilanz</h3><table class="tabelle"><tr><th>Ort</th><th>Einw.</th><th>Wohlst.</th><th>Stimm.</th><th>Handel</th></tr>'+W.orte.map(function(o){var b=HD.ortsbilanz(H,W,o.id),a=HD.ortsbilanz(H,W0,o.id,W.tag);
     return '<tr><td><b>'+esc(o.name)+'</b></td><td>'+b.einwohner+d(b.einwohner,a.einwohner)+'</td><td>'+b.wohlstand+d(b.wohlstand,a.wohlstand)+'</td><td>'+b.stimmung+d(b.stimmung,a.stimmung)+'</td><td>'+b.handel+d(b.handel,a.handel)+'</td></tr>'}).join('')+'</table>';
    if(W.geruechte.length)h+='<p class="leise">Laufende Gerüchte: '+W.geruechte.map(function(g){return esc(g.art)+' über '+esc(name(g.ziel))+' (bis Tag '+g.bis+', '+g.kennt.length+' glauben es)'}).join('; ')+'</p>';
+   var St=(W.stillstand||[]).filter(function(e){return e.bis>W.tag}),Mk=W.markt||[];   // N10d2: Stillstand und Marktfolgen der Prüfwelt
+   if(St.length)h+='<p class="leise">Steht still: '+St.map(function(e){return esc(e.ziel)+' bis Tag '+e.bis}).join('; ')+'</p>';
+   if(Mk.length)h+='<p class="leise">Marktfolgen: '+Mk.map(function(e){return esc(name(e.ort))+' '+esc(e.ware||e.gruppe)+' '+(e.menge?e.menge+' Vorrat':e.anteil+' % Angebot bis Tag '+e.bis)}).join('; ')+'</p>';
    return h}
   function knopf(){var z=zielVon(wahl),M=HD.menue(H,K,W,C,z),h='<p class="leise">Prüfwelt aus dem Prüffall „Ämter & Nachfolge“, Tag '+W.tag+' · dein Gold: <b id="hGold">'+W.spieler.gold+'</b></p>'+
     '<p>'+zielListe()+'</p><p><button class="knopf" id="hDeal">Deal with it</button></p>';
@@ -60,6 +66,8 @@ AT3ED.menue('handlungen',function(el){
      x.ziele.map(function(z){var a=nach(H.zielarten,z);return a?esc(a.de):'<span class="witz">'+esc(z)+'?</span>'}).join(', ')+(x.braucht?'<br><small>braucht '+esc(x.braucht)+'</small>':'')+'</td></tr>'}).join('')+'</table>'+
    '<h3>Bestechen</h3><p class="leise">'+esc(H.bestechen.hinweis)+'</p><p>Grund '+H.bestechen.grund+' · je Rangpunkt '+H.bestechen.jeRang+' · '+H.bestechen.vermoegenProzent+' % vom Vermögen · Gefälligkeit '+H.bestechen.wert+' für '+H.bestechen.tage+' Tage · Haltung +'+H.bestechen.haltung+'</p>'+
    (H.n10d?'<h3>Erpressen und Anwerben (N10d1, handlungen-n10d.json)</h3><p class="leise">'+esc(H.n10d.erpressen.hinweis)+'</p><p class="leise">'+esc(H.n10d.anwerben.hinweis)+'</p><p class="leise">'+esc(H.n10d.geheimnis.hinweis)+'</p><p>Geheimnisse ('+H.n10d.geheimnis.anteil+' % der Leute): '+H.n10d.geheimnis.arten.map(function(a){return esc(a.de)}).join(' · ')+'</p>':'')+
+   (H.n10d2?'<h3>Sabotage und Überfall (N10d2, handlungen-n10d2.json)</h3><p class="leise">'+esc(H.n10d2.sabotage.hinweis)+'</p><p class="leise">'+esc(H.n10d2.ueberfall.hinweis)+'</p>'+   // N10d2
+    '<p>Sabotage: '+['gebaeude','aussenposten','ort'].map(function(z){var c=H.n10d2.sabotage[z];return z+' '+c.grund+' Gold, '+c.tage+' Tage, steht '+c.stillstand+' Tage still'}).join(' · ')+'<br>Überfall: '+H.n10d2.ueberfall.grund+' + '+H.n10d2.ueberfall.jeWache+' je Wache, Hehler '+H.n10d2.ueberfall.hehlerProzent+' %</p>':'')+
    '<h3>Folgenarten</h3><ul>'+H.folgenarten.map(function(f){return '<li>'+esc(f.de)+'</li>'}).join('')+'</ul><p class="leise">'+esc(H.schutz.regel)+'</p>'}
   function geruechte(){var G=H.geruecht;return '<p class="leise">'+esc(G.hinweis)+'</p><table class="tabelle"><tr><th></th><th>Gerücht</th><th>Wirkung</th></tr>'+G.arten.map(function(a){
     var w=['wohlstand','stimmung','handel','ruf','bindung'].filter(function(k){return a[k]}).map(function(k){return k+' '+(a[k]>0?'+':'')+a[k]}).join(', ');
@@ -73,7 +81,7 @@ AT3ED.menue('handlungen',function(el){
     (F.length?'<p class="witz">'+F.length+' Fehler:</p><ul>'+F.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':
      '<p style="color:var(--gut)">Keine Fehler. Jedes Ziel hat ein Menü mit höchstens 5 Handlungen, Bestechen und Gerücht wirken auf Rangordnung und Ortsbilanz, Gerüchte laufen nur über echte Kontakte, deine Leute bleiben unberührt.</p>')+
     (Pk.hinweise.length?'<p>'+Pk.hinweise.length+' Hinweise:</p><ul>'+Pk.hinweise.map(function(x){return '<li>'+esc(x.id)+': '+esc(x.text)+'</li>'}).join('')+'</ul>':'')}
-  function ohneN10d(){var S=JSON.parse(JSON.stringify(H)),O={};delete S.n10d;D.handlungen.handlungen.forEach(function(h){O[h.id]=h});S.handlungen.forEach(function(h){var o=O[h.id];if(o){h.aktiv=o.aktiv;h.schritt=o.schritt}});return S}   // N10d1: eigene Datei bleibt getrennt
+  function ohneN10d(){var S=JSON.parse(JSON.stringify(H)),O={};delete S.n10d;delete S.n10d2;D.handlungen.handlungen.forEach(function(h){O[h.id]=h});S.handlungen.forEach(function(h){var o=O[h.id];if(o){h.aktiv=o.aktiv;h.schritt=o.schritt}});return S}   // N10d1: eigene Datei bleibt getrennt
   function speichern(){var b=new Blob([PO.alsText(ohneN10d())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='handlungen.json';
    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},0)}
   // N10b1: Angreifen (Abschnitt menue/angriff.js)
@@ -97,6 +105,6 @@ AT3ED.menue('handlungen',function(el){
    var g=el.querySelector('#hTag');if(g)g.onclick=function(){W=HD.tage(W,1);meldung='';zeichne()};
    var w=el.querySelector('#hWelt');if(w)w.onclick=function(){W=neueWelt();angriffErg=null;W0=W;offenM=false;auf=null;meldung='';zeichne()};
    el.querySelector('#hSpeichern').onclick=speichern;
-   el.querySelector('#hZurueck').onclick=function(){H=JSON.parse(JSON.stringify(D.handlungen));if(X10)X10.verbinden(H,D['handlungen-n10d']);geaendert=false;zeichne()}}
+   el.querySelector('#hZurueck').onclick=function(){H=JSON.parse(JSON.stringify(D.handlungen));if(X10)X10.verbinden(H,D['handlungen-n10d']);if(X12)X12.verbinden(H,D['handlungen-n10d2']);geaendert=false;zeichne()}}
   zeichne();
  }).catch(function(e){el.innerHTML='<p class="witz">Bestechungsliste nicht lesbar: '+String(e.message).replace(/</g,'&lt;')+'</p>'})});

@@ -155,7 +155,8 @@ function anwenden(H,N,K,W,ctx,F,quelle){var X=kopie(W),P=ids(X.personen),tag=X.t
   else if(f.art==='tod'&&p&&lebt(p,tag)){p.tot=tag;aus.push(f);
    liste(X.aemter).filter(function(a){return a.inhaber===p.id}).map(function(a){return a.id}).sort(nachId).forEach(function(aid){
     var fall={id:'tod:'+p.id+':'+aid,amt:aid,anlass:'tod',tag:tag,verursacher:f.verursacher||''},R=NF.nachfolge(N,K,X,ctx,fall);X=NF.anwenden(N,K,X,ctx,R);P=ids(X.personen);
-    aus.push({art:'nachfolger',ziel:aid,wert:R.neu||'',alt:p.id,umstritten:!!R.umstritten})})}});
+    aus.push({art:'nachfolger',ziel:aid,wert:R.neu||'',alt:p.id,umstritten:!!R.umstritten})})}
+  else{for(var xk in EXTRA)if(EXTRA[xk].anwendenFolge&&EXTRA[xk].anwendenFolge(X,f,tag)){aus.push(f);break}}});   // N10d2: eigene Folgenarten der Erweiterungen (Stillstand, Markt, Ladung)
  return{welt:X,folgen:aus}}
 
 // Handlung ausführen: Vorschau, Folgen anwenden, Ereignis (Spielerschutz über politik.js) und Protokoll.
