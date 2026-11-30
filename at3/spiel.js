@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='d293439a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0ce11999', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -875,6 +875,15 @@ function kbvMeld(m){if(m.ok&&m.warte){kbvWartet=m.id;return t('ges.kb.wartet')}i
 // N12gbb: Geist beim Versetzen (versetzgeist.js, erst beim ersten Aufheben geladen). Notausschalter ?n12gbb=0.
 var VG_L=null;function vgStart(v,A){if(/[?&]n12gbb=0/.test(location.search))return;(VG_L||(VG_L=skript('versetzgeist.js','AT3VERSETZGEIST').then(function(){return window.AT3VERSETZGEIST.laden({json:holeJson,karte:function(){return KARTE},kern:function(){return KERN},
  info:function(x){$('bauInfo').textContent=x},grund:attText,ablegen:function(f){if(VZ)gesTipp(f)},ist:function(w){return VZ===w&&BAUW==='versetzen'}})}))).then(function(G){if(G&&VZ===v)G.start(v,A)}).catch(function(e){VG_L=null;console.warn('Versetzgeist:',e)})}
+// SB6 (Spielbarkeit 30.11.2026): Arena abgelehnt → nächste freie Stelle aus dem Weltkern (arena.js m.vor) als Rahmen auf der Karte und Knopf „Place it there“.
+// Notausschalter ?sb6=0 (dann kommt kein m.vor).
+function sb6Vor(m){var e=$('bauInfo'),c=window.AT3SPIEL.attBefehl;if(!e)return;
+ if(!m.vor){if(m.su)e.textContent+=' '+t('att.sb6.keins',{n:m.su});return}
+ var dx=m.vor[0]-(c?c.x:m.vor[0]),dy=m.vor[1]-(c?c.y:m.vor[1]),WX=64*9600;if(dx<-WX/2)dx+=WX;else if(dx>WX/2)dx-=WX;
+ var d=Math.abs(dx)>=Math.abs(dy)?(dx<0?'w':'e'):(dy<0?'n':'s'),n=Math.max(Math.abs(dx),Math.abs(dy));
+ KARTE.rahmen({x:m.vor[0]-(m.vw>>1),y:m.vor[1]-(m.vh>>1),w:m.vw,h:m.vh},null);
+ e.textContent+=' '+t('att.sb6.vor',{n:n,d:t('att.sb6.dir.'+d)})+' ';var b=document.createElement('button');b.id='sb6Hier';b.type='button';b.textContent=t('att.sb6.knopf');
+ b.onclick=function(){if(ANL_WZ[BAUW])attTipp({x:m.vor[0],y:m.vor[1]})};e.appendChild(b);window.AT3SPIEL.sb6=m.vor}
 function attText(g){var k='att.grund.'+g;return TXT[k]!=null?t(k):grundText(g)}
 function attZustand(A){return A.offen?t('att.offen',{n:A.schlange}):t('att.zu.'+A.grund)}
 function arenaPause(){arenaTempo=KERN.zustand.tempo;if(arenaTempo)KERN.befehl('tempo',0)}
@@ -882,7 +891,7 @@ function arenaWeiter(){if(arenaTempo)KERN.befehl('tempo',arenaTempo);arenaTempo=
 function arenaMeld(){var A=GLAD&&GLAD.arena,T=A&&A.termin,M=GLAD&&GLAD.meld,m=M&&M[M.length-1];
  if(m&&m.arena&&m.tick!==arenaMeld.letzt){arenaMeld.letzt=m.tick;
   if(m.art==='umzug'){window.AT3SPIEL.gesMeld=m;gesWartet=!!m.warte;if(!m.warte)KARTE.rahmen(null);$('bauInfo').textContent=m.warte?t('ges.umzug.wartet.'+m.warte):m.ab?t(m.ok?'ges.umzug.ab':'ges.nichtsWartet'):m.ok?t('ges.umzug.ok'):attText(m.grund)}      // N12ga
-  else if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund);if(m.ok&&m.haus&&A&&A.anlage)asvLaden().then(function(S){if(S)S.nachHaus(GLAD.arena.anlage)})}      // AR1c1      // N12gb
+  else if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund);if(!m.ok&&m.art==='arenaSetzen')sb6Vor(m);if(m.ok&&m.haus&&A&&A.anlage)asvLaden().then(function(S){if(S)S.nachHaus(GLAD.arena.anlage)})}      // AR1c1      // N12gb
   else if(!m.ok)$('weltInfo').textContent=t('arena.nein.'+m.grund)}
  if(A&&A.gross&&!A.platz&&GLAD.platz&&!attHinweis){attHinweis=true;$('weltInfo').textContent=t('att.hinweis')}      // AR1c1: neues Spiel ohne Arena
  if(A&&A.platz&&attHinweis===true){attHinweis=2;if($('weltInfo').textContent===t('att.hinweis'))$('weltInfo').textContent=''}

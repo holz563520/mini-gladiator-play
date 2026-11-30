@@ -17,6 +17,7 @@
 'use strict';
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function GRG(){return root.AT3REGELN||(typeof module!=='undefined'&&module.exports?require('./gebaeuderegeln.js'):null)}
+var SB6=!(root.location&&/[?&]sb6=0/.test(root.location.search||''));      // SB6: Fels im Fußabdruck räumen, nächste freie Stelle vorschlagen
 var TOR=!(root.location&&/[?&]n12cb=0/.test(root.location.search||''));      // N12cb: Tormodus für neu gesetzte Anlagen mit Tor
 var ST=64, WX=ST*9600, WY=ST*4800, MAX_SCHLANGE=256, WEG_Q=5;
 var DX=[0,-1,0,1], DY=[-1,0,1,0];                        // Seiten 0 Nord, 1 West, 2 Süd, 3 Ost
@@ -51,7 +52,7 @@ function steht(z,L){var S=new Set();for(var i=0;i<L.length;i+=2)S.add(L[i+1]*WX+
 function pruefen(z,rec,x0,y0,sperr){var A=ANLAGEN[rec.typ];if(!A)return{ok:false,grund:'invalid'};
  if(!z.wg||!z.wg.ans)return{ok:false,grund:'no_world'};if(y0<0||y0+A.h>=WY-1)return{ok:false,grund:'edge'};
  var L=felder(A,um(x0),y0),C=new Map(),mn=1e9,mx=-1,rod=0,r=raum(rec),i;
- for(i=0;i<L.length;i+=2){var g=BAU().anlageBoden(z,L[i],L[i+1],C,r);if(typeof g==='string')return{ok:false,grund:g,x:L[i],y:L[i+1]};
+ for(i=0;i<L.length;i+=2){var g=BAU().anlageBoden(z,L[i],L[i+1],C,r,SB6);if(typeof g==='string')return{ok:false,grund:g,x:L[i],y:L[i+1]};
   if(g[0]<mn)mn=g[0];if(g[1]>mx)mx=g[1];rod+=g[2]}
  if(mx-mn>1)return{ok:false,grund:'too_steep'};
  if(sperr)for(i=0;i<sperr.length;i++){var s=sperr[i];if(s&&belegt(A,rel(s[0],um(x0)),s[1]-y0))return{ok:false,grund:'occupied',x:s[0],y:s[1]}}
@@ -65,6 +66,20 @@ function setzen(z,rec,x0,y0,sperr){x0=um(x0);var p=pruefen(z,rec,x0,y0,sperr);if
 // abräumen und die neue setzen; Häuschen fallen weg wie beim Versetzen. Gibt den neuen Datensatz zurück oder den Ablehnungsgrund (dann bleibt alles, wie es war).
 function wechseln(z,rec,typ,cx,cy,sperr){var A=ANLAGEN[typ];if(!A)return'invalid';var n=neu(typ,rec.id),x0=um(cx-(A.w>>1)),y0=cy-(A.h>>1),p=pruefen(z,n,x0,y0,sperr);if(!p.ok)return p.grund;
  if(rec.x>=0)BAU().anlageLoeschen(z,alle(rec),raum(rec));var g=setzen(z,n,x0,y0,sperr);return g||n}
+// ── SB6: nächste freie Stelle für den Fußabdruck der Art typ um die Mitte cx,cy (höchstens R Felder weit). Boden einmal je Feld im Umkreis (Karte, Raster),
+//    dann Kandidaten nach Abstand: Summenfeld für „etwas im Weg“ (O(1) je Lage), Höhe nur für saubere Lagen, zuletzt pruefen (Leute, Sperrfelder).
+//    Kosten: (w+2R)·(h+2R) Bodenprüfungen (25 × 17, R 32: rund 7.200), einmal je abgelehntem Setzen. Gibt [cx,cy] oder null.
+function frei(z,rec,typ,cx,cy,sperr,R){var A=ANLAGEN[typ];if(!A||!z.wg||!z.wg.ans)return null;R=R||32;var W=A.w+2*R,H=A.h+2*R,x0=um(cx-(A.w>>1)-R),y0=cy-(A.h>>1)-R,
+  N=W*H,bad=new Int32Array((W+1)*(H+1)),lo=new Int16Array(N),hi=new Int16Array(N),C=new Map(),r=raum(rec),i,j,k;
+ for(j=0;j<H;j++)for(i=0;i<W;i++){k=j*W+i;var Y=y0+j,g=Y<0?'edge':BAU().anlageBoden(z,um(x0+i),Y,C,r,SB6),b=typeof g==='string'?1:0;if(!b){lo[k]=g[0];hi[k]=g[1]}
+  bad[(j+1)*(W+1)+i+1]=b+bad[j*(W+1)+i+1]+bad[(j+1)*(W+1)+i]-bad[j*(W+1)+i]}
+ var K=[];for(j=0;j+A.h<=H;j++)for(i=0;i+A.w<=W;i++){var dx=i-R,dy=j-R;if(dx||dy)K.push(dx*dx+dy*dy,i,j)}
+ var O=[];for(k=0;k<K.length;k+=3)O.push(k);O.sort(function(a,b){return K[a]-K[b]});
+ for(var n=0;n<O.length;n++){i=K[O[n]+1];j=K[O[n]+2];
+  if(bad[(j+A.h)*(W+1)+i+A.w]-bad[j*(W+1)+i+A.w]-bad[(j+A.h)*(W+1)+i]+bad[j*(W+1)+i])continue;
+  var mn=1e9,mx=-1;for(var b2=0;b2<A.h&&mx-mn<=1;b2++)for(var a2=0;a2<A.w;a2++){if(!belegt(A,a2,b2))continue;k=(j+b2)*W+i+a2;if(lo[k]<mn)mn=lo[k];if(hi[k]>mx)mx=hi[k]}
+  if(mx-mn>1)continue;var nx=um(x0+i),ny=y0+j;if(pruefen(z,neu(typ,rec.id),nx,ny,sperr).ok)return[um(nx+(A.w>>1)),ny+(A.h>>1)]}
+ return null}
 function alle(rec){var L=felder(ANLAGEN[rec.typ],rec.x,rec.y);HAUS.forEach(function(h){if(rec[h])L.push(rec[h][0],rec[h][1])});return L}
 
 // ── Häuschen: je ein Feld direkt außen am Rand (Nachbar eines Fußabdruck-Felds), nicht auf dem anderen Häuschen ──
@@ -79,7 +94,7 @@ function hausPruefen(z,rec,art,X,Y){if(HAUS.indexOf(art)<0)return{ok:false,grund
  var alt=rec[art],ander=rec[art==='ein'?'aus':'ein'];if(alt&&alt[0]===X&&alt[1]===Y)return{ok:false,grund:'nothing'};
  if(innen(rec,X,Y)||(ander&&ander[0]===X&&ander[1]===Y))return{ok:false,grund:'occupied',x:X,y:Y};
  var s=seite(rec,X,Y);if(s<0)return{ok:false,grund:'not_at_edge',x:X,y:Y};
- var g=BAU().anlageBoden(z,X,Y,new Map(),alt&&alt[0]===X&&alt[1]===Y?raum(rec):0);if(typeof g==='string')return{ok:false,grund:g,x:X,y:Y};
+ var g=BAU().anlageBoden(z,X,Y,new Map(),alt&&alt[0]===X&&alt[1]===Y?raum(rec):0,SB6);if(typeof g==='string')return{ok:false,grund:g,x:X,y:Y};
  if(g[1]-g[0]>1)return{ok:false,grund:'too_steep',x:X,y:Y};
  return{ok:true,grund:'',seite:s,x:X,y:Y}}
 // N12cb: Häuschen an der Straße: nicht auf der Anlage, nicht auf dem anderen Häuschen, nicht auf den Feldern vor dem Tor, Nachbar eines normalen Wegs
@@ -88,7 +103,7 @@ function hausTor(z,rec,art,X,Y){var alt=rec[art],ander=rec[art==='ein'?'aus':'ei
  if(innen(rec,X,Y)||(ander&&ander[0]===X&&ander[1]===Y))return{ok:false,grund:'occupied',x:X,y:Y};
  for(s=0;s<2;s++)if(tv[s][0]===X&&tv[s][1]===Y)return{ok:false,grund:'gate_front',x:X,y:Y};
  if(!amWeg(z,rec,X,Y,-1,C))return{ok:false,grund:'not_at_street',x:X,y:Y};
- var g=BAU().anlageBoden(z,X,Y,C,0);if(typeof g==='string')return{ok:false,grund:g,x:X,y:Y};if(g[1]-g[0]>1)return{ok:false,grund:'too_steep',x:X,y:Y};
+ var g=BAU().anlageBoden(z,X,Y,C,0,SB6);if(typeof g==='string')return{ok:false,grund:g,x:X,y:Y};if(g[1]-g[0]>1)return{ok:false,grund:'too_steep',x:X,y:Y};
  var t=tv[art==='ein'?0:1],dx=rel(t[0],X),dy=t[1]-Y;s=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2);
  return{ok:true,grund:'',seite:s,x:X,y:Y}}
 function hausSetzen(z,rec,art,X,Y){X=um(X);var p=hausPruefen(z,rec,art,X,Y);if(!p.ok)return p.grund;var r=raum(rec);X=p.x;Y=p.y;
@@ -159,6 +174,6 @@ function kurz(rec){if(!rec)return null;var A=ANLAGEN[rec.typ];return{typ:rec.typ
  offen:rec.offen,grund:rec.grund,schlange:rec.schlange,ende:rec.ende?rec.ende.slice():null,m:rec.m|0,tor:torVor(rec)}}      // N12cb: tor = Felder vor Tür IN/OUT (Tormodus), sonst null
 
 var AT={ANLAGEN:ANLAGEN,MAX_SCHLANGE:MAX_SCHLANGE,WEG_Q:WEG_Q,neu:neu,felder:felder,innen:innen,seite:seite,pruefen:pruefen,setzen:setzen,wechseln:wechseln,hausPruefen:hausPruefen,hausSetzen:hausSetzen,
- zustand:zustand,kette:kette,torVor:torVor,torAn:function(v){TOR=!!v},stand:stand,ausStand:ausStand,abdruck:abdruck,kurz:kurz};
+ zustand:zustand,kette:kette,torVor:torVor,frei:frei,sb6An:function(v){if(v!=null)SB6=!!v;return SB6},torAn:function(v){TOR=!!v},stand:stand,ausStand:ausStand,abdruck:abdruck,kurz:kurz};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT;else root.AT3ATT=AT;
 })(typeof self!=='undefined'?self:this);

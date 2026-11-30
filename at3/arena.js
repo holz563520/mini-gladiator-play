@@ -114,7 +114,7 @@ function grosse(z,a,r,art,w){var m={tick:z.tick,arena:1,art:art};
   var typ=w.typ||(r.anl?r.anl.typ:'sandgrube'),rec=r.anl||ATT().neu(typ,1),A=ATT().ANLAGEN[typ],sp=[[a.mx,a.my],a.md||null],g=null;
   if(rec.typ!==typ){var nr=ATT().wechseln(z,rec,typ,w.x,w.y,sp);if(typeof nr==='string')g=nr;else{rec=nr;r.anl=rec;if(r.bes)BES().wechsel(r)}}      // AR4: andere Art (Great Amphitheatre) am neuen Platz
   else g=ATT().setzen(z,rec,w.x-(A.w>>1),w.y-(A.h>>1),sp);
-  if(g){m.ok=0;m.grund=g;melde(a,m);return}
+  if(g){m.ok=0;m.grund=g;if(ATT().frei&&ATT().sb6An()&&g!=='busy'&&g!=='invalid'&&g!=='no_world'){var v=ATT().frei(z,rec,typ,w.x,w.y,sp);m.su=32;if(v){m.vor=v;m.vw=A.w;m.vh=A.h}}melde(a,m);return}      // SB6: nächste freie Stelle
   r.anl=rec;r.platz=true;if(!r.fern.length)r.fern=ferne(z,a);sammel(z,r);m.ok=1;m.x=rec.x;m.y=rec.y;m.typ=rec.typ;melde(a,m);return}
  if(!r.anl||r.anl.x<0){m.ok=0;m.grund='unplaced';melde(a,m);return}
  var h=ATT().hausSetzen(z,r.anl,w.art,w.x,w.y);if(h){m.ok=0;m.grund=h;melde(a,m);return}

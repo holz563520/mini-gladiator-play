@@ -421,12 +421,12 @@ function bytes(b){return b.st.size*FELDER*9}
 function anl(b,X,Y){return artAt(b,X,Y)>=A_ANLAGE}
 // Feld für den Fußabdruck oder ein Häuschen prüfen: Land, keine Weltstraße, kein gebauter Weg, nichts Gebautes (außer Feldern derselben Anlage, raum),
 // kein Fels; Bäume, Büsche und Blumen werden gerodet. Gibt einen Ablehnungsgrund oder [niedrigste, höchste Höhenstufe der vier Ecken, rodet 0/1] zurück.
-function anlageBoden(z,X,Y,C,raum){if(Y<0||Y>=WY-1)return'edge';var s=sicht(z,X>>6,Y>>6,C);if(!s)return'too_far';
+function anlageBoden(z,X,Y,C,raum,fels){if(Y<0||Y>=WY-1)return'edge';var s=sicht(z,X>>6,Y>>6,C);if(!s)return'too_far';      // SB6: fels = Fels wird geräumt wie Bäume (nur die Arena, attraktion.js)
  var q=qi(X,Y),mn=1e9,mx=-1;
  for(var k=0;k<4;k++){var x=um(X+(k&1)),y=Y+(k>>1),t=sicht(z,x>>6,y>>6,C);if(!t)return'too_far';var h=stufe(t.H[qi(x,y)]);if(h<mn)mn=h;if(h>mx)mx=h}
  var bio=s.B[q];if(bio<2||bio===10||bio===11)return'water';if(s.W[q])return'road';
  var b=z.bau;if(b){var a=artAt(b,X,Y);if(a&&!(raum&&a>=A_ANLAGE&&raumAt(b,X,Y)===raum))return'occupied';if(wegAt(b,X,Y))return'road'}
- var N_=NAT(),n=N_.art(z.wg.seed,X,Y,bio,0,0),rod=0;if(n>=0){if(N_.sperrt(n)&&!N_.baum(n))return'nature';rod=1}
+ var N_=NAT(),n=N_.art(z.wg.seed,X,Y,bio,0,0),rod=0;if(n>=0){if(N_.sperrt(n)&&!N_.baum(n)&&!fels)return'nature';rod=1}
  return[mn,mx,rod]}
 // Felder [X,Y,…] als Anlage (art 6) oder Häuschen (art 7) eintragen: fertig, gerodet, ohne Dach, ohne Stumpf. Kostet nichts (Thomas 20.11.2026).
 function anlageSchreiben(z,L,art,raum){if(!z.bau)z.bau=neu();var b=z.bau;
