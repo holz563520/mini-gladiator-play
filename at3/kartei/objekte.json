@@ -32529,6 +32529,609 @@
    "name": "Sandstone Flat Roof F",
    "status": "uebernommen",
    "datei": "obj/bk-sandstein-dach-flach-f.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-i",
+   "version": 2,
+   "typ": 27000,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Side",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-i.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-i-a",
+   "version": 2,
+   "typ": 27001,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Side A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-i-d",
+   "version": 2,
+   "typ": 27002,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Side D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j",
+   "version": 10,
+   "typ": 27003,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-a",
+   "version": 10,
+   "typ": 27004,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-b",
+   "version": 10,
+   "typ": 27005,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-c",
+   "version": 10,
+   "typ": 27006,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-d",
+   "version": 10,
+   "typ": 27007,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-e",
+   "version": 10,
+   "typ": 27008,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-f",
+   "version": 10,
+   "typ": 27009,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Front F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-k",
+   "version": 10,
+   "typ": 27010,
+   "kat": "dach",
+   "name": "Reed Front Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-k-a",
+   "version": 10,
+   "typ": 27011,
+   "kat": "dach",
+   "name": "Reed Front Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-k-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-k-b",
+   "version": 10,
+   "typ": 27012,
+   "kat": "dach",
+   "name": "Reed Front Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-k-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-k-c",
+   "version": 10,
+   "typ": 27013,
+   "kat": "dach",
+   "name": "Reed Front Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-k-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-kn",
+   "version": 10,
+   "typ": 27014,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-kn-a",
+   "version": 10,
+   "typ": 27015,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-kn-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-kn-b",
+   "version": 10,
+   "typ": 27016,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-kn-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-kn-c",
+   "version": 10,
+   "typ": 27017,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-kn-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-ks",
+   "version": 10,
+   "typ": 27018,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-ks-a",
+   "version": 10,
+   "typ": 27019,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-ks-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-ks-b",
+   "version": 10,
+   "typ": 27020,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-ks-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-ks-c",
+   "version": 10,
+   "typ": 27021,
+   "kat": "dach",
+   "name": "Reed Front Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-ks-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-n",
+   "version": 10,
+   "typ": 27022,
+   "kat": "dach",
+   "name": "Reed Front Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-n-a",
+   "version": 10,
+   "typ": 27023,
+   "kat": "dach",
+   "name": "Reed Front Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-n-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-n-b",
+   "version": 10,
+   "typ": 27024,
+   "kat": "dach",
+   "name": "Reed Front Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-n-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-n-c",
+   "version": 10,
+   "typ": 27025,
+   "kat": "dach",
+   "name": "Reed Front Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-n-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-r",
+   "version": 7,
+   "typ": 27026,
+   "kat": "dach",
+   "name": "Reed Front Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-r-a",
+   "version": 7,
+   "typ": 27027,
+   "kat": "dach",
+   "name": "Reed Front Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-r-b",
+   "version": 7,
+   "typ": 27028,
+   "kat": "dach",
+   "name": "Reed Front Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-r-c",
+   "version": 7,
+   "typ": 27029,
+   "kat": "dach",
+   "name": "Reed Front Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-r-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rn",
+   "version": 10,
+   "typ": 27030,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rn-a",
+   "version": 10,
+   "typ": 27031,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rn-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rn-b",
+   "version": 10,
+   "typ": 27032,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rn-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rn-c",
+   "version": 10,
+   "typ": 27033,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rn-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rs",
+   "version": 9,
+   "typ": 27034,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rs-a",
+   "version": 9,
+   "typ": 27035,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rs-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rs-b",
+   "version": 9,
+   "typ": 27036,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rs-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-rs-c",
+   "version": 9,
+   "typ": 27037,
+   "kat": "dach",
+   "name": "Reed Front Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-rs-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-s",
+   "version": 9,
+   "typ": 27038,
+   "kat": "dach",
+   "name": "Reed Front Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-s-a",
+   "version": 9,
+   "typ": 27039,
+   "kat": "dach",
+   "name": "Reed Front Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-s-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-s-b",
+   "version": 9,
+   "typ": 27040,
+   "kat": "dach",
+   "name": "Reed Front Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-s-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-ab-j-s-c",
+   "version": 9,
+   "typ": 27041,
+   "kat": "dach",
+   "name": "Reed Front Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-ab-j-s-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-i",
+   "version": 2,
+   "typ": 27042,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back Side",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-i.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-i-a",
+   "version": 2,
+   "typ": 27043,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back Side A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-i-d",
+   "version": 2,
+   "typ": 27044,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back Side D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j",
+   "version": 3,
+   "typ": 27045,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-a",
+   "version": 3,
+   "typ": 27046,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-b",
+   "version": 3,
+   "typ": 27047,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-c",
+   "version": 3,
+   "typ": 27048,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-d",
+   "version": 3,
+   "typ": 27049,
+   "kat": "dach",
+   "name": "Reed Thatch Slope, Back D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-k",
+   "version": 2,
+   "typ": 27050,
+   "kat": "dach",
+   "name": "Reed Back Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-kn",
+   "version": 2,
+   "typ": 27051,
+   "kat": "dach",
+   "name": "Reed Back Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-ks",
+   "version": 2,
+   "typ": 27052,
+   "kat": "dach",
+   "name": "Reed Back Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-n",
+   "version": 2,
+   "typ": 27053,
+   "kat": "dach",
+   "name": "Reed Back Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-r",
+   "version": 2,
+   "typ": 27054,
+   "kat": "dach",
+   "name": "Reed Back Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-rn",
+   "version": 2,
+   "typ": 27055,
+   "kat": "dach",
+   "name": "Reed Back Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-rs",
+   "version": 2,
+   "typ": 27056,
+   "kat": "dach",
+   "name": "Reed Back Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-sumpf-dach-auf-j-s",
+   "version": 2,
+   "typ": 27057,
+   "kat": "dach",
+   "name": "Reed Back Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-sumpf-dach-flach",
+   "version": 2,
+   "typ": 27058,
+   "kat": "dach",
+   "name": "Flat Reed Roof",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-flach.json"
+  },
+  {
+   "id": "bk-sumpf-dach-flach-a",
+   "version": 2,
+   "typ": 27059,
+   "kat": "dach",
+   "name": "Flat Reed Roof A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-flach-a.json"
+  },
+  {
+   "id": "bk-sumpf-dach-flach-d",
+   "version": 2,
+   "typ": 27060,
+   "kat": "dach",
+   "name": "Flat Reed Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-dach-flach-d.json"
+  },
+  {
+   "id": "bk-sumpf-giebel",
+   "version": 3,
+   "typ": 27061,
+   "kat": "wand",
+   "name": "Reed Mat Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-giebel.json"
+  },
+  {
+   "id": "bk-sumpf-giebel-a",
+   "version": 2,
+   "typ": 27062,
+   "kat": "wand",
+   "name": "Reed Mat Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-giebel-a.json"
+  },
+  {
+   "id": "bk-sumpf-giebel-ab",
+   "version": 3,
+   "typ": 27063,
+   "kat": "wand",
+   "name": "Reed Mat Gable Peak (down)",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-giebel-ab.json"
+  },
+  {
+   "id": "bk-sumpf-giebel-auf",
+   "version": 3,
+   "typ": 27064,
+   "kat": "wand",
+   "name": "Reed Mat Gable Peak (up)",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-giebel-auf.json"
+  },
+  {
+   "id": "bk-sumpf-giebel-b",
+   "version": 2,
+   "typ": 27065,
+   "kat": "wand",
+   "name": "Reed Mat Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-giebel-b.json"
+  },
+  {
+   "id": "bk-sumpf-giebel-c",
+   "version": 2,
+   "typ": 27066,
+   "kat": "wand",
+   "name": "Reed Mat Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpf-giebel-c.json"
   }
  ]
 }
