@@ -135,19 +135,31 @@ function die(b,a,cause){if(b.g.dead)return;releaseVictim(b);b.g.dead=true;b.down
 const HPART={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};
 function receive(a,d,projectile,snapshot){if(d.g.dead)return;const ef=snapshot||M.effective(a),w=ef.w||{};
  if(a.bear&&K.OPT.baer){bearHits(a,d,ef);return;}// KA4c: der Bär trifft die Katze (sie kann ausweichen)
- if(a.dog||a.lion||a.rex){const part=(a.dog&&K.OPT.hunde?dogPart(d,ef.partId,a):HPART[ef.partId])||(Math.random()<.4?'hl':Math.random()<.5?'bauch':'hals'),wd=hurt(d,part,(ef.damage||w.damage||10)*rnd(.85,1.15),'bite',a);afterHit(d,a,wd);return;}
+ if(a.dog||a.lion||a.rex){const part=(a.dog&&K.OPT.hunde?dogPart(d,ef.partId,a):HPART[ef.partId])||(Math.random()<.4?'hl':Math.random()<.5?'bauch':'hals'),n0=d.wounds.length,dead0=d.g.dead,wd=hurt(d,part,(ef.damage||w.damage||10)*rnd(.85,1.15),'bite',a);
+  if(a.dog)fangShot(d,a,part,wd,{how:'hang',kill:!dead0&&d.g.dead,wound:d.wounds.length>n0||n0>=20?d.wounds[d.wounds.length-1]:null});afterHit(d,a,wd);return;}
  if(!projectile&&dist(a,d)>ef.range+d.r+18)return;
  if(projectile&&w.id==='net'){M.floater?.(d.x,d.y-60,'TEARS THE NET','#e9d1a2');log(d.g.name+' tears through the net.');return;}
  // Die Katze ist schwerer zu treffen als der Bär: im Sprung und im Lauf kaum, über dem Opfer leicht
- if(!projectile&&K.OPT.reakt&&dodge(d,a))return;
+ const FH=K.forceHurt;if(FH)K.forceHurt=null;// KA6a: Editor erzwingt einen Treffer an einer Stelle (Nahaufnahme „Mensch verletzt Katze“ im Kampf)
+ if(!projectile&&K.OPT.reakt&&!FH&&dodge(d,a))return;
  const ag=a.g.stats,fast=d.fig.jump?.45:(d.fig.v||0)>120?.25:0,acc=cl(.2+(projectile?ag.precision:ag.dexterity||48)*.014+(ag.experience||0)*.01-fast+(HOLD.includes(d.mode)?.2:0),.2,.97);
- if(Math.random()>acc)return;
+ if(!FH&&Math.random()>acc)return;
  let dmg=ef.damage*rnd(.8,1.2)*(projectile?1:M.spacingFactor?M.spacingFactor(w,dist(a,d)-d.r*.5,ef.range):1)*(a.energy<15?.6:1);if(w.id==='fist')dmg*=.3;else if(w.bladed)dmg*=1.1;
  const rel=Math.abs(M.angleDiff(M.angle(d,a),d.a)),r=Math.random();
- const part=rel<.9?(r<.3?'kopf':r<.48?'hals':r<.76?'brust':'vl'):rel<2.2?(r<.1?'hals':r<.3?'brust':r<.72?'bauch':r<.85?'vl':'hl'):(r<.5?'hl':r<.92?'bauch':'hals');
+ const part=FH?.part||(rel<.9?(r<.3?'kopf':r<.48?'hals':r<.76?'brust':'vl'):rel<2.2?(r<.1?'hals':r<.3?'brust':r<.72?'bauch':r<.85?'vl':'hl'):(r<.5?'hl':r<.92?'bauch':'hals'));
  const kind=w.bladed?(w.attack==='thrust'||/spear|trident|dagger|javelin/.test(w.id||'')?'stab':'cut'):projectile?'stab':'blunt';
- const wd=hurt(d,part,dmg,kind,a);M.recordDamage?.(a,ef.attackKey||a.lastAttackKey||'slash',dmg);a.contactPoint={x:d.x,y:d.y-28*d.P.sz};if(w.item)w.item.blood=Math.min(1,(w.item.blood||0)+dmg/55);
+ const n0=d.wounds.length,w0=d.wounds[n0-1],dead0=d.g.dead,front=(a.x-d.x)*C.facing(d.fig)>=0,wd=hurt(d,part,dmg,kind,a);M.recordDamage?.(a,ef.attackKey||a.lastAttackKey||'slash',dmg);
+ const wNew=d.wounds[d.wounds.length-1];hurtShot(d,a,part,wd,w,!!projectile,wNew&&wNew!==w0?wNew:null,!dead0&&d.g.dead,front);a.contactPoint={x:d.x,y:d.y-28*d.P.sz};if(w.item)w.item.blood=Math.min(1,(w.item.blood||0)+dmg/55);
  if(wd>5)log(a.g.name+' hits '+d.g.name+' in the '+PART_EN[part]+'.');afterHit(d,a,wd);}
+// KA6a: Nahaufnahme „Mensch verletzt Katze“ im Bild des Treffers (dist/katze-shots.js, kind 'catHurt'); Auswahl (welche, wie oft) im Kampf-Editor (K.shot).
+// Adresse ?katzeWunde=0 schaltet nur diese ab, ?katzeNah=0 alle.
+function hurtShot(d,a,part,wd,w,proj,wound,kill,front){const T=window.TIER_SHOTS;if(!K.OPT.nah||!K.shot||!(wd>0)||!a||a.katze||a.dog||a.bear||a.lion||a.rex||!T||T.catHurtOff||T.catOff)return false;
+ const cls=T.catHurtClass?.(w.id||'fist',proj);if(!cls)return false;return K.shot('catHurt',d,a,part,{dmg:wd,kill,cls,wItem:w.item||null,wound,front,proj});}
+K.hurtShot=hurtShot;
+// KA6b: Nahaufnahme „Tier gegen Katze“ (kind 'catFang'): Hund hängt an der Katze, Katze schlägt ihn weg, Katze gegen Katze (Biss, Prankenfolge), Bär beißt.
+// Startet im Bild des Treffers; Auswahl im Kampf-Editor (K.shot). Adresse ?katzeTierNah=0 schaltet nur diese ab.
+function fangShot(d,a,part,wd,o){const T=window.TIER_SHOTS;if(!K.OPT.nah||!K.shot||!a||!T||T.catFangOff||T.catOff)return false;return K.shot('catFang',d,a,part,{dmg:wd||0,...o});}
+K.fangShot=fangShot;
 // Ausweichen (KA3b, nach Bär B3c3): nur wenn die Katze den Schlag von vorn kommen sieht und nicht selbst angreift, springt oder wendet. Sie springt zurück
 // (alle Pfoten in der Luft, nichts rutscht), der Schlag geht vorbei, dann greift sie sofort an. Chance: P.evade mal Zustand, kurz nacheinander seltener.
 function dodge(d,a,boost=1){if(d.mode==='dodge'&&(a.x-d.x)*C.facing(d.fig)>0)return true;// mitten im Sprung zurück geht auch der Nachschlag vorbei
@@ -207,7 +219,8 @@ function shotFor(b,t,kind,part,dmg,kill,armored){const m=b.mode;if(m==='tear'||m
  return false;}
 K._shotFor=shotFor;// für den Test (Auswahl der Bilder)
 function strike(b,t,kind,dmg,at){if(!t||t.g.dead)return false;
- if(t.katze){if((kind==='swipe'||kind==='bite')&&!b.inClinch&&K.OPT.reakt&&dodge(t,b))return false;const pt=kind==='nape'||kind==='choke'?'hals':at?catPart(at):pick(CAT_AT),wd=hurt(t,pt,dmg*K.OPT.schaden,kind==='swipe'?'claw':kind==='ram'?'blunt':'bite',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
+ if(t.katze){if((kind==='swipe'||kind==='bite')&&!b.inClinch&&K.OPT.reakt&&dodge(t,b))return false;const pt=kind==='nape'||kind==='choke'?'hals':at?catPart(at):pick(CAT_AT),n0=t.wounds.length,dead0=t.g.dead,wd=hurt(t,pt,dmg*K.OPT.schaden,kind==='swipe'?'claw':kind==='ram'?'blunt':'bite',b);
+  if(kind!=='ram')fangShot(t,b,pt,wd,{how:kind==='swipe'?'rake':'clinch',kill:!dead0&&t.g.dead,wound:t.wounds.length>n0||n0>=20?t.wounds[t.wounds.length-1]:null});b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
  if(t.dog)return hitDog(b,t,kind,dmg,at);
  if(t.bear)return BK()?hitBear(b,t,kind,dmg,at):false;// KA4c
  if(!human(t))return false;return hurtHuman(b,t,kind,at||humanPart(t,kind),dmg);}
@@ -504,7 +517,7 @@ function hitDog(b,t,kind,dmg,at){const D=DG();if(!D||t.g.dead)return false;const
  if(!t.down&&!grip&&Math.random()<(t.P.evade||.2)*(kind==='ram'?.6:.8)){D.state(t,'evade',.35);t.escapeAngle=M.angle(b,t);return false;}
  const dead0=t.g.dead,part=PART_MAX[at]?at:pick(CAT_AT);D.hurt(t,part,dmg*2.2*K.OPT.schaden*(fury(b)?1.15:1),kind==='bite'||kind==='choke'||kind==='nape'?'bite':kind==='ram'?'crush':'tear',b);b.hits++;
  if(kind==='bite')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+.15);
- if(grip&&!t.g.dead&&K.OPT.hunde){const q=b.katze.weight/Math.max(1,t.dog.weight);if(Math.random()<cl(.35+.2*q,.3,.95)){D.release(t);D.state(t,'backoff',.6);t.kbx=(t.kbx||0)+(t.x>=b.x?1:-1)*(50+25*cl(q,0,3));t.kby=(t.kby||0)+rnd(-20,20);b.swats++;
+ if(grip&&!t.g.dead&&K.OPT.hunde){const q=b.katze.weight/Math.max(1,t.dog.weight);if(Math.random()<cl(.35+.2*q,.3,.95)){D.release(t);D.state(t,'backoff',.6);t.kbx=(t.kbx||0)+(t.x>=b.x?1:-1)*(50+25*cl(q,0,3));t.kby=(t.kby||0)+rnd(-20,20);b.swats++;{const bw=b.wounds.filter(w=>w.kind==='bite').pop();fangShot(b,t,bw?.part||'hl',0,{how:'swat',wound:bw||null});}
    log(kind==='bite'?b.g.name+' snaps round and bites '+t.g.name+' off its leg.':b.g.name+' swats '+t.g.name+' off with one paw.');}
   else if(Math.random()<.4)log(t.g.name+' takes the blow and hangs on.');}
  if(!dead0&&t.g.dead){b.kills++;log(b.g.name+' kills '+t.g.name+'. The rest of the pack reconsiders, briefly.');}return true;}
@@ -586,7 +599,7 @@ function stepBearIn(W,dt){const bt=S.battle,t=bt.time;if(!BK())return;
 function bearHits(W,d,ef){const k=String(ef.attackKey||'').replace('baer-',''),bite=k==='bite'||k==='pin';
  if(!d.inClinch&&K.OPT.reakt&&dodge(d,W,1.3)){d.bdodges++;return;}
  const part=bite?pick([['hals',.4],['kopf',.15],['brust',.2],['vl',.15],['bauch',.1]]):k==='ram'?pick([['brust',.4],['bauch',.4],['vl',.2]]):pick([['kopf',.3],['hals',.15],['brust',.25],['bauch',.15],['vl',.15]]);
- const wd=hurt(d,part,(ef.damage||10)*rnd(.85,1.15),bite?'bite':k==='ram'||k==='slam'?'blunt':'claw',W);d.trauma=(d.trauma||0)+Math.max(.01,wd);afterHit(d,W,wd);
+ const n0=d.wounds.length,dead0=d.g.dead,wd=hurt(d,part,(ef.damage||10)*rnd(.85,1.15),bite?'bite':k==='ram'||k==='slam'?'blunt':'claw',W);if(bite)fangShot(d,W,part,wd,{how:'bear',kill:!dead0&&d.g.dead,wound:d.wounds.length>n0||n0>=20?d.wounds[d.wounds.length-1]:null});d.trauma=(d.trauma||0)+Math.max(.01,wd);afterHit(d,W,wd);
  if(k==='slam'&&!d.g.dead&&!d.fig.jump&&d.mode!=='downed'&&Math.random()<cl(W.P.mass/Math.max(1,d.P.mass)/4,.1,.6)){knockCat(d,W);delete d.heldBy;d.duration=rnd(1.2,1.8);d.bthrown++;log(W.g.name+' brings a paw down on '+d.g.name+' and flattens it.');}}
 // Die Katze trifft den Bären: Gewebe, Blut und Zucken rechnet der Bär selbst (BAER.K.hurt)
 function hitBear(b,t,kind,dmg,at){const bite=kind==='bite'||kind==='choke'||kind==='nape';const wd=BK().hurt(t,at?catPart(at):pick(CAT_AT),dmg*K.OPT.schaden*(fury(b)?1.15:1),bite?'bite':kind==='ram'?'blunt':'claw',b);

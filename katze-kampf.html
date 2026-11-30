@@ -79,6 +79,13 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <label class="frei"><input type="checkbox" id="nahKampf"> im Kampf (Katze führt den Angriff in der Arena aus)</label>
  <button class="btn primary" type="button" id="nahGo">▶ Nahaufnahme</button><button class="btn" type="button" id="nahAlle">Alle Bilder nacheinander</button><button class="btn" type="button" id="nahStop">Abbrechen</button></div>
 <p class="sub" id="nahText"></p>
+<h2>Katze wird verletzt (KA6)</h2>
+<p class="sub">Mensch verletzt Katze (KA6a): je Waffenart eine eigene Bewegung (Ausholen, Treffer, Nachschwingen), echte Waffe des Spiels, die Katze mit Fell, Muster und allen Wunden aus der Arena; bei Löwen fängt die Mähne Hiebe an Kopf und Hals. „tödlich“ und „im Kampf“ von oben gelten auch hier (im Kampf: echter Treffer mit der Waffe des ersten Menschen der Seite B an der gewählten Stelle; den Schwanz trifft im Kampf niemand). Im Kampf zeigt sich das Bild bei schweren Treffern (ab <span id="nahMinWunde"></span> Gewebepunkten), je Waffe und Stelle einmal je Katze, tödliche immer.</p>
+<div class="bbar"><label>Waffe<select id="nahWaffe"></select></label><label>Stelle an der Katze<select id="nahTeil"></select></label>
+ <button class="btn primary" type="button" data-nah6="catHurt">Mensch trifft Katze</button></div>
+<p class="sub">Tier gegen Katze (KA6b): Hund springt an und hängt am Hinterlauf, Katze schlägt den Hund weg, Katze beißt Katze in die Kehle, Prankenfolge links-rechts ins Gesicht, Bär beißt. Nur Nahaufnahme mit den Tieren aus dem Kampf (fehlt eines, ein Beispieltier); im Kampf (Gegner Hunde, Katzen oder Bären) kommen die Bilder von selbst: Hund weggeschlagen das erste Mal je Paar, sonst schwere Bisse und Hiebe, tödliche immer.</p>
+<div class="bbar"><label>Tier<select id="nahWie"><option value="hang">Hund hängt an der Katze</option><option value="swat">Hund weggeschlagen</option><option value="clinch">Katze beißt Katze (Kehle)</option><option value="rake">Prankenfolge (Katze gegen Katze)</option><option value="bear">Bär beißt Katze</option></select></label>
+ <button class="btn primary" type="button" data-nah6="catFang">Tier gegen Katze</button></div>
 <h2>Kopf und Pranke je Sorte</h2>
 <p class="sub">Alle 42 Sorten mit ihrem Nahaufnahme-Kopf (Maul halb offen, Lefze hoch) und ihrer Pranke im gleichen Maßstab. Noch nicht gebaute Sorten haben im Nahbild ihren Kopf, ihre Pranke, ihre Farben und ihr Muster; der Körper hat bis zu ihrem Schritt die Gestalt des Löwen.</p>
 <div class="bbar"><button class="btn" type="button" id="sheetGo">Alle Sorten zeigen</button></div><canvas id="sheet" width="10" height="10" hidden></canvas></div>
@@ -127,7 +134,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.KATZE_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Bären-Kampf-Editor), danach die Katzen. Die Katzendateien werden nur hier und im Katzen-Editor geladen.
-(async()=>{const V='48ce8e21',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='0ad6e33e',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','katze-nahkopf','katze-shots','katze-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>

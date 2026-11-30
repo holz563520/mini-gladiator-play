@@ -128,6 +128,40 @@ if(TS&&TS.cat){
   if(!nahForce&&!o.kill&&!always&&(TS.active||(o.drag?false:(o.dmg||0)<(NAH_MIN[kind]||20))||seen.has(key)))return false;nahForce=false;seen.add(key);
   TS.play({kind,limb:kind==='flay'?'bite':limb,victim:V,beast:TS.cat(b),toss:false,...o});
   nahInfo=(o.drag?'Wegzerren':kind==='pin'&&limb==='neck'?'Würgebiss in die Kehle':ART_DE[kind])+(kind==='tear'?': '+LIMB_DE[limb]:kind==='claw'?': '+(o.back?'Rücken':BSTELLE_DE[limb]||limb):kind==='bite'||kind==='pin'&&limb!=='neck'?': '+(BSTELLE_DE[limb]||limb):'')+(o.dmg?', '+nf(o.dmg,0)+' Schaden':'')+(o.kill?', tödlich':'')+' · im Bild des Treffers';return true;};
+ // KA6: Katze wird verletzt (Mensch verletzt Katze 'catHurt'); b ist die Katze, V der Gladiator. Nur schwere Treffer (ab NAH_MIN_WUNDE Gewebepunkten),
+ // je Waffenart und Stelle einmal je Katze, tödliche immer; läuft schon eine Nahaufnahme, entfällt die neue.
+ const NAH_MIN_WUNDE=2.2,WAFFE_DE={sword:'Schwert',dagger:'Dolch',spear:'Speer',trident:'Dreizack',axe:'Axt',halberd:'Hellebarde',blunt:'Keule/Hammer',fist:'Faust',arrow:'Pfeil',bolt:'Armbrustbolzen',javelin:'Wurfspeer',throwaxe:'Wurfaxt'},
+  WAFFE_ID={sword:'gladius',dagger:'dagger',spear:'spear',trident:'trident',axe:'axe',halberd:'halberd',blunt:'mace',fist:'fist',arrow:'bow',bolt:'crossbow',javelin:'javelin',throwaxe:'throwaxe'},
+  KTEIL_DE={kopf:'Kopf',hals:'Hals',brust:'Brust',bauch:'Flanke',vl:'Vorderpranke',hl:'Hinterlauf',schwanz:'Schwanz (nur Nahaufnahme)'};
+ $('nahMinWunde').textContent=NAH_MIN_WUNDE;
+ for(const [id,de] of Object.entries(WAFFE_DE))$('nahWaffe').insertAdjacentHTML('beforeend',`<option value="${id}">${de}</option>`);
+ for(const [id,de] of Object.entries(KTEIL_DE))$('nahTeil').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='bauch'?' selected':''}>${de}</option>`);
+ const shot5=K.shot;
+ // KA6b: Tier gegen Katze (b = die Katze, V = Hund, andere Katze oder Bär): Hund weggeschlagen das erste Mal je Paar, sonst ab FANG_MIN Gewebepunkten (gemessen:
+ // Hundebiss meist 1,0–1,5, Katze 0,6–2, Bärenbiss 0,5–1,5) je Art und
+ // Stelle einmal je Paar, tödlich immer
+ const FANG_MIN={hang:1.3,clinch:1.6,rake:1.6,bear:1.2},FANG_DE={hang:'Hund hängt an der Katze',swat:'Hund weggeschlagen',clinch:'Katze beißt Katze',rake:'Prankenfolge (Katze gegen Katze)',bear:'Bär beißt Katze'};
+ const fang6=(b,V,limb,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!b?.katze||!V||isHuman(V))return false;const key=(b.id??b.g.name)+'|fang|'+(V.id??V.g?.name)+'|'+o.how+(o.how==='swat'?'':'|'+limb);if(seenB!==run.b){seenB=run.b;seen.clear();}
+  if(!nahForce&&!o.kill&&(TS.active||(o.how!=='swat'&&(o.dmg||0)<(FANG_MIN[o.how]||1.5))||seen.has(key)))return false;nahForce=false;seen.add(key);
+  TS.play({kind:'catFang',victim:b,attacker:V,part:limb,...o});nahInfo='Tier gegen Katze: '+FANG_DE[o.how]+', '+(KTEIL_DE[limb]||limb)+(o.dmg?', '+nf(o.dmg,1)+' Gewebepunkte':'')+(o.kill?', tödlich':'')+' · im Bild des Treffers';return true;};
+ K.shot=(kind,b,V,limb,o={})=>{if(kind==='catFang')return fang6(b,V,limb,o);if(kind!=='catHurt')return shot5(kind,b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!b?.katze||!isHuman(V))return false;
+  const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
+  if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
+  TS.play({kind:'catHurt',victim:b,attacker:V,part:limb,...o});nahInfo='Mensch verletzt Katze: '+(WAFFE_DE[o.cls]||o.cls)+', '+(KTEIL_DE[limb]||limb)+', '+nf(o.dmg||0,1)+' Gewebepunkte'+(o.kill?', tödlich':'')+' · im Bild des Treffers';return true;};
+ // Vorschau (nur Nahaufnahme) bzw. echter Treffer im Kampf
+ function vorschau6(k,o={}){const b=S.battle,a=b?.actors.find(x=>x.katze&&x.team===0),pu=b?.actors.find(isHuman);if(!a||!pu)return null;const tod=o.tod??$('nahTod').checked;
+  if(k==='catHurt'){const part=o.st||val('nahTeil'),cls=o.cls||val('nahWaffe'),item=cls==='fist'?null:M.makeItem('weapon',WAFFE_ID[cls],3,'metal');
+   TS.play({kind:'catHurt',victim:a,attacker:pu,part,cls,wItem:item,dmg:tod?4:2.6,kill:tod,preview:true,proj:['arrow','bolt','javelin','throwaxe'].includes(cls)});return 'Mensch verletzt Katze: '+WAFFE_DE[cls]+', '+KTEIL_DE[part]+(tod?', tödlich':'');}
+  if(k==='catFang'){const how=o.how||val('nahWie'),who=how==='hang'||how==='swat'?'dog':how==='bear'?'bear':'cat';let att=b.actors.find(x=>x!==a&&(who==='dog'?x.dog:who==='bear'?x.bear:x.katze));
+   if(!att&&who==='bear'&&window.BAER)att={bear:BAER.create('brown',7),g:{name:'Bruno'}};if(!att&&who==='cat')att={katze:C.create(a.katze.breed,11),g:{name:'Rival'}};
+   TS.play({kind:'catFang',victim:a,attacker:att||null,who,how,part:o.st||undefined,dmg:tod?4:2.6,kill:tod,preview:true});return 'Tier gegen Katze: '+FANG_DE[how]+(tod?', tödlich':'');}
+  return null;}
+ document.addEventListener('click',ev=>{const k=ev.target.closest('[data-nah6]')?.dataset.nah6;if(!k)return;alle=null;build();const b=S.battle,a=b.actors.find(x=>x.katze&&x.team===0),pu=b.actors.find(isHuman);if(!a||!pu)return;TS.prewarmCat(a);
+  if(k==='catHurt'&&$('nahKampf').checked&&val('nahTeil')!=='schwanz'){K.OPT.nah=1;$('nah').checked=true;const ef=M.effective(pu),w=ef.w||{},proj=!!w.ranged||['bow','crossbow'].includes(w.id);
+   if(!TS.catHurtClass(w.id||'fist',proj)){nahInfo='Das Netz zeigt keine Nahaufnahme (die Katze zerreißt es).';return;}
+   nahForce=true;K.forceHurt={part:val('nahTeil')};M.rexReceive(pu,a,proj,{...ef,range:9999});nahInfo=nahForce?'Kein Treffer (die Katze ist schon tot).':nahInfo;nahForce=false;return;}
+  nahInfo=(vorschau6(k)||'')+' (nur Nahaufnahme)';});
+ window.KATZE_NAH6={vorschau6,NAH_MIN_WUNDE,FANG_MIN};
  shotCv.onclick=()=>TS.skip();$('nahStop').onclick=()=>{TS.skip();alle=null;};
  $('nah').checked=!!K.OPT.nah;$('nah').addEventListener('change',()=>{K.OPT.nah=$('nah').checked?1:0;});
  const ANGRIFF={claw:'swipe',bite:'bite',bitegrab:'grab',pin:'pin',throat:'pin',nape:'nape',drag:'drag',tear:'tear',flay:'scalp',grip:'grab',rake:'rake',sabre:'pin',legclaw:'swipe',combo:'flurry',napehold:'nape',choke:'pin'};
@@ -148,10 +182,13 @@ if(TS&&TS.cat){
   if($('nahKampf').checked){K.OPT.nah=1;$("nah").checked=true;{let n=0;while(n++<240&&!(b.time>.5&&(a.fig.v||0)<1&&a.mode==="approach"))K.fixed(1/60);}/* erst an ihren Platz vor der Übungsfigur (sonst geht der Auftrag im Laufen verloren) */K.force=ANGRIFF[k];nahForce=true;a.cool=0;nahInfo='Die Katze geht zum Gegner und greift an …'+(k==='bitegrab'?' (Festkrallen: der Biss kommt nach dem Heranziehen)':k==='legclaw'?' (die Katze wählt die Stelle selbst; das Bild kommt, wenn sie ein Bein trifft)':k==='sabre'?' (Säbelzahnstich nur bei Säbelzahnkatzen, Bauart I; sonst Würgebiss)':k==='choke'?' (Würgebiss bis zum Ersticken: das Bild kommt beim tödlichen Biss)':'');return;}
   nahInfo=(vorschau(k)||'')+' (nur Nahaufnahme)';};
  // Galerie: alle Bilder nacheinander (nur Nahaufnahme), Stellen wechselnd
- let alle=null;const LISTE=[['claw',{st:'head'}],['claw',{st:'chest'}],['claw',{st:'back'}],['claw',{st:'rua'}],['bite',{st:'rs'}],['bite',{st:'lfa'}],['bite',{st:'rt'}],['bitegrab',{st:'head'}],['pin',{st:'belly'}],['throat',{}],['nape',{}],['drag',{}],['tear',{st:'rfa'}],['tear',{st:'lsh'}],['flay',{}],['grip',{}],['rake',{}],['sabre',{}],['legclaw',{st:'lt'}],['legclaw',{st:'rsh'}],['combo',{}],['napehold',{}],['choke',{tod:true}]];
+ let alle=null;const LISTE=[['claw',{st:'head'}],['claw',{st:'chest'}],['claw',{st:'back'}],['claw',{st:'rua'}],['bite',{st:'rs'}],['bite',{st:'lfa'}],['bite',{st:'rt'}],['bitegrab',{st:'head'}],['pin',{st:'belly'}],['throat',{}],['nape',{}],['drag',{}],['tear',{st:'rfa'}],['tear',{st:'lsh'}],['flay',{}],['grip',{}],['rake',{}],['sabre',{}],['legclaw',{st:'lt'}],['legclaw',{st:'rsh'}],['combo',{}],['napehold',{}],['choke',{tod:true}],
+  ['catHurt',{cls:'sword',st:'bauch'}],['catHurt',{cls:'sword',st:'hals'}],['catHurt',{cls:'dagger',st:'brust'}],['catHurt',{cls:'spear',st:'bauch'}],['catHurt',{cls:'trident',st:'hl'}],['catHurt',{cls:'axe',st:'brust'}],['catHurt',{cls:'halberd',st:'bauch'}],
+  ['catHurt',{cls:'blunt',st:'kopf'}],['catHurt',{cls:'fist',st:'kopf'}],['catHurt',{cls:'arrow',st:'bauch'}],['catHurt',{cls:'bolt',st:'brust'}],['catHurt',{cls:'javelin',st:'bauch'}],['catHurt',{cls:'throwaxe',st:'vl'}],['catHurt',{cls:'sword',st:'schwanz'}],
+  ['catFang',{how:'hang'}],['catFang',{how:'swat'}],['catFang',{how:'clinch'}],['catFang',{how:'rake'}],['catFang',{how:'bear'}]];
  $('nahAlle').onclick=()=>{build();alle=0;};
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(alle!=null&&!TS.cur&&!TS.q.length){if(alle>=LISTE.length)alle=null;else{const [k,o]=LISTE[alle++];build();nahInfo='Galerie '+alle+'/'+LISTE.length+': '+(vorschau(k,{tod:false,...o})||'');}}
+  if(alle!=null&&!TS.cur&&!TS.q.length){if(alle>=LISTE.length)alle=null;else{const [k,o]=LISTE[alle++];build();nahInfo='Galerie '+alle+'/'+LISTE.length+': '+((k==='catHurt'||k==='catFang'?window.KATZE_NAH6?.vorschau6(k,{tod:false,...o}):vorschau(k,{tod:false,...o}))||'');}}
   if(!TS.cur&&TS.q.length)TS.step(0);
   if(TS.cur){if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));if(TS.cur){if(shotCv.hidden)shotCv.hidden=false;TS.paint(shotCv);}}
   if(!TS.cur&&!TS.q.length&&!shotCv.hidden)shotCv.hidden=true;};requestAnimationFrame(frame);
