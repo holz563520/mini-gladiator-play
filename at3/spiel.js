@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='61770783', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='5b38936d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -577,7 +577,7 @@ function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFe
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
-  parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:function(){return 1},ruhm:function(){return 0},baustelle:kbBaustelle})})      // N12f2c2a
+  parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:function(){return 1},ruhm:function(){return 0},baustelle:kbBaustelle,befehl:function(a,w){KERN.befehl(a,w)}})})      // N12f2c2a; N12f2c2b: befehl für den Probelauf (bmProbe)
   .then(function(P){PT_O=P;P.quelle(ptQuelle);evLaden();if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
 // (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt ihn seit N12fa als Geistervorschau (unten) mit fünf Aktionen. Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
@@ -727,7 +727,7 @@ function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld()
  var b=GLAD&&GLAD.braucht;if(b){var key=b.tag+':'+b.lot+':'+b.start;if(glaWarte!==key){glaWarte=key;
   anschluss().then(function(KA){return KA.wuerfle({seed:((WSEED>>>0)^Math.imul(b.tag+1,0x9e3779b1))>>>0,n:b.lot+b.start},'',V)}).then(function(L){
    KERN.befehl('glaLot',{tag:b.tag,lot:L.slice(0,b.lot),start:L.slice(b.lot)})},function(e){glaWarte='';console.warn('Sklavenmarkt:',e)})}}
- var M=GLAD&&GLAD.meld,m=M&&M[M.length-1];if(m&&m.tick!==beiGladiatoren.letzt){beiGladiatoren.letzt=m.tick;if(m.med){MED.warte=0;$('weltInfo').textContent=m.ok?t('med.ok',{n:m.name,s:t('med.tier.'+m.tier),k:m.kosten}):t('med.nein.'+m.grund)}else if(window.AT3SPIEL.angetippt==='markt'){$('weltInfo').textContent=m.ok?t('markt.gekauft',{n:m.name}):t('markt.nein.'+m.grund);
+ var M=GLAD&&GLAD.meld,m=M&&M[M.length-1];if(m&&m.tick!==beiGladiatoren.letzt){beiGladiatoren.letzt=m.tick;if(m.bm){if(PT_O&&PT_O.probeMeld)PT_O.probeMeld(m)}else if(m.med){MED.warte=0;$('weltInfo').textContent=m.ok?t('med.ok',{n:m.name,s:t('med.tier.'+m.tier),k:m.kosten}):t('med.nein.'+m.grund)}else if(window.AT3SPIEL.angetippt==='markt'){$('weltInfo').textContent=m.ok?t('markt.gekauft',{n:m.name}):t('markt.nein.'+m.grund);
    if(m.ok)aufdecken(m);else if(m.grund==='no_gold'&&HANDEL){MK.quote=zieh('broke');sprich(MK.quote)}}}
  if(window.AT3SPIEL.angetippt==='markt')marktKarte(true);
  if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true);

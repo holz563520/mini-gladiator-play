@@ -45,8 +45,15 @@ var SICHT=24,SICHT_ANL=47,ANL_ZONE=4;
 function anlMitte(wx,wy){if(ANL_AUS||!P.o||!P.o.anlage)return null;var A=P.o.anlage();if(!A||A.x<0||A.w<=30)return null;var mx=A.x+A.w/2,my=A.y+A.h/2,dx=mx-wx;dx-=Math.round(dx/WX)*WX;
  return Math.hypot(dx,my-wy)<A.w/2+ANL_ZONE?{ox:Math.floor(wx+dx)-MITTE,oy:Math.floor(my)-MITTE}:null}
 function holen(ox,oy){var o=P.o,sperr=[];for(var id in o.objekte){var k=o.objekte[id].karte;if(k&&k.feld==='x')sperr.push(id)}
- return new Promise(function(ok,no){var n=0;(function frag(){o.karte.frage('fp',{ox:ox,oy:oy,sperr:sperr,anl:anlDaten()}).then(function(r){
+ return new Promise(function(ok,no){var n=0;(function frag(){o.karte.frage('fp',{ox:ox,oy:oy,sperr:sperr,anl:anlDaten(),bh:huette()}).then(function(r){
    if(r.fehlt||!r.welt){if(++n>40)return no(new Error('picture core not ready'));return setTimeout(frag,250)}ok(r)})})()})}
+// N12f2c2b: Bauhütte (The Drafting Shed, 5 × 4, Tür Süd Mitte) als Haus im Ausschnitt (fpausschnitt.js huette). Dachfarbe = häufigste Farbe im oberen Drittel
+// des Kartei-Bilds (dort liegt das Dach), einmal gerechnet; bis das Bild da ist −1 (Ziegel). Notausschalter ?n12f2c2b=0 (oder ?n12f2c=0): keine Hütte in First Person.
+var HUE_AUS=/[?&](n12f2c2b|n12f2c)=0/.test(location.search),HDACH=null;
+function huette(){var g=!HUE_AUS&&window.AT3SPIEL&&window.AT3SPIEL.glad,b=g&&g.bauhuette;if(!b)return null;
+ if(HDACH==null){var o=P.o.objekte&&P.o.objekte['drafting-shed'],bi=o&&o.bild;if(bi&&bi.z){var Z=S().ZEICHEN,n=new Uint32Array(64),m=0,hy=Math.max(1,(bi.h/3)|0);HDACH=-1;
+   for(var y=0;y<hy;y++){var r=bi.z[y]||'';for(var x=0;x<r.length;x++){var c=Z.indexOf(r[x]);if(c>=0&&c<64)n[c]++}}for(var k=0;k<64;k++)if(n[k]>m){m=n[k];HDACH=k}}}
+ return{x:b[0],y:b[1],w:5,h:4,tuer:2,dach:HDACH==null?-1:HDACH}}
 function annehmen(r){var w=r.welt,F=window.AT3_FPW,L=[],ids=r.arten;
  if(!P.arten){P.arten={};ids.forEach(function(id){P.arten[id]=P.o.objekte[id]||ersatz(id)});['figur-arbeiter','karren-ochse','tier-reh','markt-stand','arena-sand','arena-eingang','arena-ausgang','schild-closed','medicus','leiche'].forEach(function(id){P.arten[id]=P.o.objekte[id]||ersatz(id)})}
  ids.forEach(function(id){if(!P.arten[id])P.arten[id]=P.o.objekte[id]||ersatz(id)});   // N7e2c: Brunnen und Wegweiser kommen hinter den Naturarten dazu
@@ -121,6 +128,7 @@ var RICHT=[[1,0],[0,1],[0,-1],[-1,0]];   // Kartenrichtung 0 = +x, 1 = +y, 2 = �
 function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];return false}
  var L=K.bewegte(),F=window.AT3_FPW,aus=[],neu={},c=P.cam,r2=(OPT.sicht+2)*(OPT.sicht+2),geht=false;
  for(var i=0;i<L.length;i++){var e=L[i],x=e.x-w.ox,y=e.y-w.oy;if(x<-WX/2)x+=WX;else if(x>WX/2)x-=WX;if(x<0||y<0||x>=N||y>=N)continue;
+  if(e.typ==='fest'&&P.arten&&!P.arten[e.art]&&P.o.objekte&&P.o.objekte[e.art])P.arten[e.art]=P.o.objekte[e.art];      // N12f2c2b: später geladene feste Objekte (Baumeister)
   var key=e.typ+e.id,a=BEW[key],R=RICHT[e.dir&3]||RICHT[0];
   if(!a)a={hx:R[0],hy:R[1],x:x,y:y,weg:0};else{var dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy);if(l>1e-4&&l<2){a.hx=dx/l;a.hy=dy/l;a.weg+=l}else if(!e.geht){a.hx=a.hx*.8+R[0]*.2;a.hy=a.hy*.8+R[1]*.2;var n=Math.hypot(a.hx,a.hy)||1;a.hx/=n;a.hy/=n}}
   a.x=x;a.y=y;neu[key]=a;var nah=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)<r2;if(nah&&(e.geht||a.pose))geht=true;

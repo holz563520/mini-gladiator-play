@@ -24,7 +24,14 @@ function erfVorschlag(){if(!E||!EF||ST.erf.l)return[];var r=EF.verfuegbar(E,{par
  for(var i=0;i<r.frei.length&&!e;i++){var k='erf-'+r.frei[i];if(!ST.ab[k])e=erfE(r.frei[i])}
  if(!e)return[];var p=e.probelauf||{};
  return[{id:'erf-'+e.id,art:'erfindung',name:t('pt.erf.name',{n:e.name}),grund:e.wirkung+' '+t('pt.erf.dauer',{d:p.tage|0}),kosten:p.kosten|0,knopf:'pt.erf.start',erf:e.id,zeigen:function(){probelauf(e)}}]}
-function probelauf(e){var p=e.probelauf||{};ST.erf.l={id:e.id,bis:heute()+Math.max(1,p.tage|0)};var sp=spruch('probelauf',{invention:e.name},{stimme:'inventor'});
+// N12f2c2b: Der Probelauf kostet Gold. „Start trial run“ schickt den Weltkern-Befehl bmProbe {id, kosten} (gladiatoren.js); erst die Meldung ok startet ihn
+// (spiel.js reicht sie mit probeMeld durch), zu wenig Gold = Spruch „pleite“. Kommt binnen 5 s keine Antwort, darf man erneut drücken. Ohne Befehlsweg (O.befehl fehlt) wie vorher.
+var PW=null;
+function probelauf(e){var p=e.probelauf||{};if(!O.befehl){probeStart(e);return}if(PW&&Date.now()-PW.t<5000)return;
+ PW={id:e.id,t:Date.now()};O.befehl('bmProbe',{id:e.id,kosten:Math.max(0,p.kosten|0)});tisch(null,t('pt.erf.zahlt',{n:e.name,c:p.kosten|0}))}
+function probeMeld(m){if(!m||!PW||m.id!==PW.id)return;PW=null;var e=erfE(m.id);if(!e)return;if(m.ok){probeStart(e);return}
+ var sp=m.grund==='no_gold'?spruch('pleite',{cost:(m.kosten|0)+' gold'}):null;tisch(sp,t(m.grund==='no_gold'?'pt.erf.pleite':'pt.erf.nein',{n:e.name,c:m.kosten|0}));sage(sp)}
+function probeStart(e){var p=e.probelauf||{};ST.erf.l={id:e.id,bis:heute()+Math.max(1,p.tage|0)};var sp=spruch('probelauf',{invention:e.name},{stimme:'inventor'});
  tisch(sp,t('pt.erf.laeuft',{n:e.name,d:ST.erf.l.bis})+(p.satz?' '+p.satz:''));sage(sp);if(O.festNeu)O.festNeu()}
 // Vorschläge: echte aus spiel.js (quelle) und die nächste Erfindung. Später/Abgelehnt herausfiltern.
 function liste(){var L=[];if(QUELLE){try{L=(QUELLE()||[]).slice()}catch(e){console.warn('Plan Table:',e);L=[]}}
@@ -37,7 +44,8 @@ function zeichenBild(){var S=O.S,F=S.PALETTEN[S.PALETTE].farben,Zc=S.ZEICHEN||'0
   c={'#':Zc[nah(F,'#3a2a1a')],'p':Zc[nah(F,'#e8d6a8')],'s':Zc[nah(F,'#b89a62')],'r':Zc[nah(F,'#a0302a')],'h':Zc[nah(F,'#6f5a3c')]};
  var M=['.#########.','#ppppppppp#','#pppprpppp#','#pppprpppp#','#pppprpppp#','#pppprpppp#','#ppppppppp#','#pppprpppp#','#sssssssss#','.#########.','.....h.....','.....h.....','.....h.....'];
  var z=M.map(function(r){return r.replace(/[#psrh]/g,function(k){return c[k]})});return{w:11,h:13,ax:5,ay:13+D.zeichen.ueber_dach,z:z}}
-function objekt(id,bild,name){O.objekte[id]={format:'at3-objekt',id:id,typ:0,kat:'fest',name:name,status:'uebernommen',bild:bild};if(O.karte&&O.karte.festNeu)O.karte.festNeu(id)}
+function objekt(id,bild,name){O.objekte[id]={format:'at3-objekt',id:id,typ:0,kat:'fest',name:name,status:'uebernommen',bild:bild};if(id==='baumeister-figur')O.objekte[id].fp={nah:{von:0}};      // N12f2c2b: Figur auch in First Person (Kartenblatt als Ansicht)
+ if(O.karte&&O.karte.festNeu)O.karte.festNeu(id)}
 function figurZeichnen(){if(FIG)return;FIG=true;var S=O.S,g=B.gladiator(BD,BT);
  O.kampf().then(function(KA){return KA.kfiguren({gs:[{pid:0,g:g}],palette:S.PALETTE},'',O.V)}).then(function(r){var b=r&&r.blaetter&&r.blaetter[0];if(!b)return;
   var st=(r.posen||[]).filter(function(p){return p.id==='stehen'})[0],fr=st?st.ab:8,Zc=S.ZEICHEN||'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+*',z=[];
@@ -98,6 +106,7 @@ function laden(o){O=o;return Promise.all([o.skript('baumeister.js','AT3BAUMEISTE
 function huette(){if(O.objekte['drafting-shed']||!O.ladbar)return;O.json('kartei/obj/drafting-shed.json').then(function(o){var f=O.ladbar(o);if(f.length){console.warn('Drafting Shed:',f);return}
  if(!O.objekte['drafting-shed']){O.objekte['drafting-shed']=o;if(O.karte&&O.karte.festNeu)O.karte.festNeu('drafting-shed')}}).catch(function(e){console.warn('Drafting Shed:',e)})}
 var API={ARTEN:ARTEN,laden:laden,fest:fest,oeffnen:function(){oeffnen(false)},stand:stand,wartet:wartet,liste:liste,sag:sag,
+ probeMeld:probeMeld,      // N12f2c2b: Meldung des Weltkerns zum Probelauf
  erfunden:function(){return ST.erf.f.slice()},probe:function(){return ST.erf.l?{id:ST.erf.l.id,bis:ST.erf.l.bis}:null},      // N12fb: erfundene Gebäude als Bauvorschlag
  quelle:function(fn){QUELLE=typeof fn==='function'?fn:null;if(O&&O.festNeu)O.festNeu()},      // spiel.js: Komplettbau und Masterplan-Stufen
  masterplan:function(fn){MASTER=typeof fn==='function'?fn:null}};      // N12d2c1: Masterplan-Ansicht

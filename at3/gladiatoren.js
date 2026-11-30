@@ -57,7 +57,7 @@ function platz(z,a){if(a.platz)return;if(z.tick%20)return;var s=standFeld(z,a.sx
 function schritt(z){var a=z.gla;if(!a)return;platz(z,a);if(!a.platz)return;var d=tag(z);
  if(a.tag!==d&&a.frage!==d){a.frage=d;a.zaehler++}
  if(a.hl<0){a.hl=d;a.zaehler++}else if(a.hl<d&&a.hf!==d){a.hf=d;a.zaehler++}      // G9d3: Heilung fällig (einmal melden)
- AR().schritt(z);medPlatz(z,a);bhPlatz(z,a);zgPlatz(z,a);if(ANG())ANG().schritt(z);if(HZ())HZ().schritt(z)}      // N10b2: Angriff (Ankunft, Heimkehr)      // G9d2: Arena und Kampftermin; K0: Medicus; N12f2c: Bauhütte
+ AR().schritt(z);medPlatz(z,a);bhPlatz(z,a);bhSperren(z,a);zgPlatz(z,a);if(ANG())ANG().schritt(z);if(HZ())HZ().schritt(z)}      // N10b2: Angriff (Ankunft, Heimkehr)      // G9d2: Arena und Kampftermin; K0: Medicus; N12f2c: Bauhütte
 // K0: Platz des Medicus, sobald Marktstand und Arena stehen (einmal je Sekunde versuchen, nach 10 s neben den Startplatz)
 function medPlatz(z,a){if(a.md||!a.ar||!a.ar.platz||z.tick%20)return;var P=PERS(),r=a.ar,f=null;
  for(var q=0;q<=6&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
@@ -66,13 +66,28 @@ function medPlatz(z,a){if(a.md||!a.ar||!a.ar.platz||z.tick%20)return;var P=PERS(
 // N12f2c: Platz der Bauhütte (The Drafting Shed, 5 × 4, Tür nach Süden) als erstes Gebäude im Park, sobald der Marktstand steht (einmal je Sekunde, höchstens 10 Versuche).
 // Alle 20 Felder und das Feld vor der Tür (dort steht der Baumeister) gangbar, nicht auf Marktstand, Medicus oder Arena. Nur Platz und Bild, die Fläche wird
 // noch nicht gesperrt (kommt mit dem Komplettbau N12e / Gestaltung N12g). Notausschalter im Spiel ?n12f2c=0 (Spiel zeigt sie dann nicht).
-var BH_W=5,BH_H=4;
-function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null;if(!P)return;
+// N12f2c2b (30.11.2026): Die Fläche wird jetzt im Weltkern gesperrt wie eine Anlage (bau.js anlageSchreiben, eigener Raum BH_RAUM): Komplettbau, Einzelbau, Arena,
+// Häuschen, Umzug und Wege des Spielers sehen sie als belegt, Bäume darauf sind gerodet. Gesucht wird nur noch auf Feldern, die eine Anlage tragen dürfen (kein Weg,
+// keine Straße, nichts Gebautes); Felder, die schon zur Hütte gehören, zählen als frei (alter Stand ohne bh findet denselben Platz). Ältere Stände: sperren, sobald
+// die Kartenstücke da sind (einmal je Sekunde), Felder mit Weg, Gebautem oder eigener Gestaltung bleiben dabei unberührt (Empfehlung ohne Rückfrage).
+// Befehl bmProbe {id, kosten}: Probelauf einer Erfindung (plantisch.js) bezahlen, Gold aus der Baukasse, Meldung {bm:1, ok, grund, id, kosten}.
+// Notausschalter ?n12f2c2b=0: keine Sperre, Suche wie vorher, bmProbe kostet nichts (Meldung ok mit kosten 0).
+var BH_W=5,BH_H=4,BH_RAUM=0x3b00001,BH_KOSTEN_MAX=100000,BH_AUS=!!(root.location&&/[?&]n12f2c2b=0/.test(root.location.search||''));
+function GES(){return root.AT3GEST||(typeof module!=='undefined'&&module.exports?require('./gestaltung.js'):null)}
+function bhRaum(){return(BAU().RAUM_ANL|BH_RAUM)>>>0}
+function bhEigen(z,X,Y){if(!z.bau)return false;var f=BAU().feld(z,X,Y);return !!f&&f.raum===bhRaum()}
+function bhSperren(z,a){if(BH_AUS||!a.bh||a.bhs||z.tick%20)return;var B=BAU(),G=GES(),C=new Map(),r=bhRaum(),L=[];
+ for(var j=0;j<BH_H;j++)for(var i=0;i<BH_W;i++){var X=um(a.bh[0]+i),Y=a.bh[1]+j,b=B.anlageBoden(z,X,Y,C,r);if(b==='too_far')return;
+  if(typeof b==='string'||(z.ges&&G&&G.geschuetzt(z,X,Y)))continue;L.push(X,Y)}
+ if(L.length)B.anlageSchreiben(z,L,B.A_ANLAGE,r);a.bhs=1;a.zaehler++}
+function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null,C=new Map();if(!P)return;
  function frei(x0,y0){for(var j=0;j<=BH_H;j++)for(var i=0;i<BH_W;i++){if(j===BH_H&&i!==2)continue;var X=um(x0+i),Y=y0+j;
-   if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay)||!P.gangbar(z,X,Y))return false}return true}
+   if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay))return false;
+   if(j<BH_H&&!BH_AUS&&bhEigen(z,X,Y))continue;if(!P.gangbar(z,X,Y))return false;
+   if(j<BH_H&&!BH_AUS&&typeof BAU().anlageBoden(z,X,Y,C,0)==='string')return false}return true}
  for(var q=0;q<=8&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
   var X0=um(a.sx+6+dx),Y0=a.sy-3+dy;if(frei(X0,Y0)){f=[X0,Y0];break}}
- a.bhv=(a.bhv|0)+1;if(f){a.bh=f;a.zaehler++}}
+ a.bhv=(a.bhv|0)+1;if(f){a.bh=f;a.bhs=0;a.zaehler++}}
 // N10c2b2a: Platz des Zwingers (The Kennels, 5 × 4, Tor nach Süden) westlich des Startplatzes, sobald die Bauhütte steht (oder aufgegeben hat); einmal je Sekunde,
 // höchstens 10 Versuche. Alle Felder und das Feld vor dem Tor gangbar, nicht auf Marktstand, Medicus, Arena oder Bauhütte. Wie die Bauhütte nur Platz und Bild, die Fläche
 // wird noch nicht gesperrt. Vor dem Tor startet die Meute (hatzzug.js). Notausschalter im Spiel ?n10c2b2=0 (Spiel zeigt ihn nicht, Meute startet am Ludus-Platz).
@@ -100,6 +115,7 @@ var ARTEN={
  glaBehandle:function(w){return !!w&&w.pid===Math.floor(w.pid)&&w.pid>=1&&w.gv===Math.floor(w.gv)&&w.gv>=0&&(w.tier===1||w.tier===2||w.tier===3)&&
   w.kosten===Math.floor(w.kosten)&&w.kosten>=0&&w.kosten<=MED_MAX&&istG(w.g)&&w.hp===Math.floor(w.hp)&&w.hp>=0&&w.hp<=100&&(w.ruht===0||w.ruht===1)},      // K0
  glaKauf:function(w){return !!w&&w.i===Math.floor(w.i)&&w.i>=0&&w.i<LOT&&w.tag===Math.floor(w.tag)},
+ bmProbe:function(w){return !!w&&typeof w.id==='string'&&/^[a-z0-9-]{1,60}$/.test(w.id)&&w.kosten===Math.floor(w.kosten)&&w.kosten>=0&&w.kosten<=BH_KOSTEN_MAX},      // N12f2c2b
  glaHeil:function(w){return !!w&&w.tag===Math.floor(w.tag)&&w.tag>=0&&Array.isArray(w.liste)&&w.liste.length<=MAX_G&&w.liste.every(function(e){return !!e&&e.pid===Math.floor(e.pid)&&e.pid>=1&&
   e.gv===Math.floor(e.gv)&&e.gv>=0&&istG(e.g)&&e.hp===Math.floor(e.hp)&&e.hp>=0&&e.hp<=100&&(e.ruht===0||e.ruht===1)})},
  hatz:function(w){return !!HZ()&&HZ().ARTEN.hatz(w)},hatzErgebnis:function(w){return !!HZ()&&HZ().ARTEN.hatzErgebnis(w)},      // N10c2b1
@@ -113,6 +129,9 @@ function befehl(z,art,w){
  if(art==='hatz'||art==='hatzErgebnis'){if(HZ())HZ().befehl(z,art,w);return}      // N10c2b1
  if(art==='angriff'||art==='angriffErgebnis'){if(ANG())ANG().befehl(z,art,w);return}      // N10b2      // AR1b: arenaSetzen, arenaHaus      // G9d2
  var a=z.gla;if(!a||!a.platz)return;var d=tag(z),i;
+ if(art==='bmProbe'){if(!a.bh){melde(a,{tick:z.tick,bm:1,ok:0,grund:'no_shed',id:w.id});return}var k=BH_AUS?0:w.kosten;      // N12f2c2b: Probelauf bezahlen
+  if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<k){melde(a,{tick:z.tick,bm:1,ok:0,grund:'no_gold',id:w.id,kosten:k});return}
+  z.bau.gold-=k;z.bau.zaehler++;melde(a,{tick:z.tick,bm:1,ok:1,id:w.id,kosten:k});return}
  if(art==='glaLot'){
   if(w.lot.length&&w.tag===d&&a.tag!==d){a.lot=w.lot.map(function(g){return rec(z,a,g)});a.tag=d;a.verkauft=0}      // veraltete Lieferungen (anderer Tag) fallen weg
   var L=ohne(z);for(i=0;i<L.length&&i<w.start.length;i++)a.per[L[i]]=rec(z,a,w.start[i]);
@@ -147,9 +166,9 @@ function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.angriff)return ANG()?AN
 
 function abdruck(a,f){f(a.platz?1:0);f(a.mx);f(a.my);f(a.tag);f(a.frage);f(a.verkauft);f(a.orte.length);
  var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0)});f(a.hl)
- a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1])}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
+ a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1]);if(a.bhs)f(1)}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
 function stand(a){return{format:STAND,zaehler:a.zaehler,mx:a.mx,my:a.my,orte:a.orte.map(function(o){return o.slice()}),tag:a.tag,frage:a.frage,lot:a.lot.slice(),per:Object.assign({},a.per),verkauft:a.verkauft,
- sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0,zg:a.zg?a.zg.slice():null,zgv:a.zgv|0,ang:a.ang&&ANG()?ANG().stand(a.ang):null,hz:a.hz&&HZ()?HZ().stand(a.hz):null}}
+ sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0,bhs:a.bhs?1:0,zg:a.zg?a.zg.slice():null,zgv:a.zgv|0,ang:a.ang&&ANG()?ANG().stand(a.ang):null,hz:a.hz&&HZ()?HZ().stand(a.hz):null}}
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isArray(d.lot)||!d.per||typeof d.per!=='object')return null;
  var okR=function(r){return r===null||(r&&istG(r.g))};if(!d.lot.every(okR))return null;for(var id in d.per)if(!okR(d.per[id])||d.per[id]===null)return null;
  var ar=d.ar==null?null:AR().ausStand(d.ar);if(ar===false)return null;
@@ -157,10 +176,10 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isA
  return{ar:ar,ang:ang,hz:hz,zaehler:d.zaehler|0,mx:d.mx|0,my:d.my|0,orte:d.orte.map(function(o){return o.slice()}),tag:d.tag|0,frage:d.frage|0,lot:d.lot.slice(),per:Object.assign({},d.per),verkauft:d.verkauft|0,meld:[],
   sx:d.sx|0,sy:d.sy|0,platz:!!d.platz,versuche:d.versuche|0,hl:typeof d.hl==='number'&&d.hl===Math.floor(d.hl)&&d.hl>=-1?d.hl:-1,hf:d.hf|0,
   md:Array.isArray(d.md)&&d.md.length===2&&d.md.every(function(v){return v===Math.floor(v)&&v>=0})?d.md.slice():null,mdv:d.mdv|0,
-  bh:Array.isArray(d.bh)&&d.bh.length===2&&d.bh.every(function(v){return v===Math.floor(v)&&v>=0})?d.bh.slice():null,bhv:0,
+  bh:Array.isArray(d.bh)&&d.bh.length===2&&d.bh.every(function(v){return v===Math.floor(v)&&v>=0})?d.bh.slice():null,bhv:0,bhs:d.bhs===1?1:0,
   zg:Array.isArray(d.zg)&&d.zg.length===2&&d.zg.every(function(v){return v===Math.floor(v)&&v>=0})?d.zg.slice():null,zgv:0}}      // N10c2b2a: ohne zg = Zwinger entsteht von selbst      // N12f2c: ohne bh = Bauhütte entsteht von selbst      // K0: ohne md = Medicus entsteht von selbst      // G9d3: ohne hl = ab dem nächsten Tag
 
 var GL={MED_MAX:MED_MAX,STAND:STAND,HEIL_MAX:HEIL_MAX,heil:heil,PREIS:PREIS,LOT:LOT,ORTE:ORTE,GLEICH:GLEICH,ARTEN:ARTEN,start:start,schritt:schritt,befehl:befehl,braucht:braucht,meld:meld,daten:daten,
- abdruck:abdruck,stand:stand,ausStand:ausStand,orteUm:orteUm,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H};
+ abdruck:abdruck,stand:stand,ausStand:ausStand,orteUm:orteUm,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H,BH_RAUM:BH_RAUM,bhRaum:bhRaum,aus:function(v){if(v!=null)BH_AUS=!!v;return BH_AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GL;else root.AT3GLAD=GL;
 })(typeof self!=='undefined'?self:this);

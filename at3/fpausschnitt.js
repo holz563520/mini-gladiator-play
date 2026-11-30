@@ -54,7 +54,8 @@ function rolleFp(t,X,Y,u,v,g,r,z,BL){var base=t&15,L,c,a,e,q;
 var BF=4096,Z_PLAN=1;
 function WZf(){if(root.AT3WEGZEUG)return root.AT3WEGZEUG;try{if(typeof module!=='undefined'&&module.exports)return require('./wegzeug.js')}catch(e){}return null}   // N12c2b2b
 function BFm(){if(root.AT3BRFP)return root.AT3BRFP;try{if(typeof module!=='undefined'&&module.exports)return require('./brueckefp.js')}catch(e){}return null}   // N11b4b
-function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA,BR){   // N11b4b: BR(cx, cy) → Brückenstücke eines Kartenstücks (wie bruebild.js) oder null
+function bauen(BB,NAT,hole,seed,ox,oy,sperr,PF,frei,BA,AN,OK,RA,BR,HB){   // N12f2c2b: HB = Bauhütte {x,y,w,h,tuer,dach} oder null (huette unten)
+   // N11b4b: BR(cx, cy) → Brückenstücke eines Kartenstücks (wie bruebild.js) oder null
    // N7b3: OK = Orte als Kulisse (kulisse unten) oder null; N7e2c: RA = Rastplätze (rast unten) oder null                // G5b: frei(X,Y) = false auf Gebautem/Gerodetem (keine Natur)
 var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  oy=Math.max(0,Math.min(WY-F,oy|0));ox=((ox|0)%WX+WX)%WX;
@@ -75,6 +76,7 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  // Hier im Bildkern gerechnet, damit der Hauptkern beim Nachladen nichts rechnen muss (Regel 13).
  var wandX=new Uint8Array((N+1)*N),wandY=new Uint8Array(N*(N+1)),sperre=new Uint8Array(N*N),ku=OK?kulisse(OK,ox,oy,WX,h,biom,basis,wandX,wandY,sperre):null;   // N7b3: vor dem Licht, damit Mauern Schatten bekommen
  var ra=RA&&RA.L&&RA.L.length?rast(RA,ox,oy,WX,h,biom,basis,wandX,wandY,sperre,BA,OK):null;   // N7e2c: nach den Orten (Ort gewinnt)
+ var hu=HB?huette(HB,ox,oy,WX,h,wandX,wandY,PF):null;   // N12f2c2b
  var farbe=new Uint8Array(M*M),he=PF.he,du=PF.du,z=12345;
  for(j=0;j<M;j++)for(i=0;i<M;i++){var k2=j*M+i,c2=basis[k2],b2=biom[k2],sh=0;
   if(b2!==0){var l=((i>0?h[k2-1]:h[k2])-(i<M-1?h[k2+1]:h[k2])+(j>0?h[k2-M]:h[k2])-(j<M-1?h[k2+M]:h[k2]))*U*.6;sh=Math.max(-2,Math.min(2,Math.round(l)))}
@@ -88,7 +90,8 @@ var WX=BB.WX,WY=BB.WY,F=N+2,t0=Date.now();
  var AX=null;if(ra&&ra.O.length){AX=[];ra.O.forEach(function(d){if(d.x<0||d.y<0||d.x>=N||d.y>=N)return;var a=AX.indexOf(d.id);if(a<0){a=AX.length;AX.push(d.id)}ox2.push(d.x);oy2.push(d.y);oa.push(NAT.ARTEN.length+a)})}   // N7e2c: Brunnen, Wegweiser
  var WZm=BA&&BA.hole?WZf():null;if(WZm)WZm.fp(BA.hole,ox,oy,N,WX).forEach(function(d){if(!AX)AX=[];var a=AX.indexOf(d.id);if(a<0){a=AX.length;AX.push(d.id)}ox2.push(d.x);oy2.push(d.y);oa.push(NAT.ARTEN.length+a)});   // N12c2b2b: Bank, Grube, Wegweiser, Schild am Weg
  var OD=ra&&ku?function(X,Y){var c=ra.dach(X,Y);return c>=0?c:ku.dach(X,Y)}:ra?ra.dach:ku&&ku.dach;
- var n=oa.length,kanten=(ku?ku.kanten:0)+(ra?ra.kanten:0)+(BA?gebaeude(BA,ox,oy,WX,WY,wandX,wandY,farbe,PF):0),dach=BA||ku||ra?walm(BA,ox,oy,WX,WY,farbe,PF,OD):null;
+ if(hu){var OD0=OD;OD=function(X,Y){var c=hu.dach(X,Y);return c>=0?c:OD0?OD0(X,Y):-1}}   // N12f2c2b: Dach der Bauhütte
+ var n=oa.length,kanten=(ku?ku.kanten:0)+(ra?ra.kanten:0)+(hu?hu.kanten:0)+(BA?gebaeude(BA,ox,oy,WX,WY,wandX,wandY,farbe,PF):0),dach=BA||ku||ra||hu?walm(BA,ox,oy,WX,WY,farbe,PF,OD):null;
  var anl=AN?anlage(AN,BB,hole,ox,oy,WX,h,farbe):null,BFX=BR?BFm():null,bru=BFX?BFX.ausschnitt(BR,ox,oy,WX,WY,N):null;   // N11b4b: Brücken in First Person
  return{format:'at3-fpwelt',ausschnitt:true,anl:anl,bru:bru,N:N,U:U,M:M,WL:WL,WANDH:1,ox:ox,oy:oy,h:h,biom:biom,farbe:farbe,kanten:kanten,
   wandX:wandX,wandY:wandY,sperre:sperre,innen:dach&&dach.innen,dachR:dach&&dach.R,dachC:dach&&dach.C,dachN:dach?dach.n:0,objX:new Float32Array(ox2),objY:new Float32Array(oy2),objArt:new Uint8Array(oa),objN:n,fehlt:fehlt,kulisse:ku?ku.orte:0,rast:ra?ra.L:null,artenX:AX,ms:Date.now()-t0}}
@@ -194,6 +197,19 @@ function rast(RA,ox,oy,WX,h,biom,basis,wandX,wandY,sperre,BA,OK){var L=[],D=[],O
   for(j=Math.max(0,j0);j<Math.min(N,j0+w);j++){if(i0>=0&&i0<=N)setz(wandX,i0+j*(N+1));if(i0+w>=0&&i0+w<=N)setz(wandX,i0+w+j*(N+1))}});
  if(!L.length)return null;
  return{L:L,O:O,kanten:nk,dach:function(X,Y){for(var n=0;n<D.length;n++){var d=D[n],dx=((X-d.x)%WX+WX)%WX;if(dx<d.w&&Y>=d.y&&Y<d.y+d.w)return d.c}return -1}}}
+// N12f2c2b Bauhütte in First Person (30.11.2026, Parallelbetrieb, Empfehlung ohne Rückfrage): The Drafting Shed als Haus wie FP2a/FP2b, nicht als flaches Kartenbild.
+// HB = {x, y (linke obere Ecke), w, h, tuer (Spalte der Tür an der Südwand), dach (Palettenfarbe, häufigste im oberen Drittel des Kartei-Bilds, sonst −1 = Ziegel)}.
+// Wand ringsum, Tür an der Südwand (begehbar, innen wie jedes Haus dunkler), Walmdach in der Dachfarbe, Boden eben auf der Höhe der Mitte (wie rast).
+// Kosten fest: w × h Felder, nur wenn die Hütte im Ausschnitt liegt (Regel 14).
+function huette(HB,ox,oy,WX,h,wandX,wandY,PF){var i0=((HB.x-ox)%WX+WX)%WX;if(i0>WX/2)i0-=WX;var j0=HB.y-oy,w=HB.w|0,hh=HB.h|0,nk=0,i,j,tu=i0+(HB.tuer|0);
+ if(!(w>0&&hh>0)||i0+w<=0||j0+hh<=0||i0>=N||j0>=N)return null;
+ function setz(a,k,v){a[k]=v;nk++}
+ var cx=Math.max(0,Math.min(M-1,Math.round((i0+w/2)*U))),cy=Math.max(0,Math.min(M-1,Math.round((j0+hh/2)*U))),hc=h[cy*M+cx];
+ for(j=Math.max(0,j0*U);j<=Math.min(M-1,(j0+hh)*U);j++)for(i=Math.max(0,i0*U);i<=Math.min(M-1,(i0+w)*U);i++)h[j*M+i]=hc;
+ for(i=Math.max(0,i0);i<Math.min(N,i0+w);i++){if(j0>=0&&j0<=N)setz(wandY,i+j0*N,K_WAND);if(j0+hh>=0&&j0+hh<=N)setz(wandY,i+(j0+hh)*N,i===tu?K_TUER:K_WAND)}
+ for(j=Math.max(0,j0);j<Math.min(N,j0+hh);j++){if(i0>=0&&i0<=N)setz(wandX,i0+j*(N+1),K_WAND);if(i0+w>=0&&i0+w<=N)setz(wandX,i0+w+j*(N+1),K_WAND)}
+ var c=HB.dach>=0&&HB.dach<64?HB.dach:-1,du=PF.du;if(c<0)c=du[du[46]];
+ return{kanten:nk,i0:i0,j0:j0,dach:function(X,Y){var dx=((X-HB.x)%WX+WX)%WX;return dx<w&&Y>=HB.y&&Y<HB.y+hh?c:-1}}}
 // AR1c2: große Anlage (Arena) in First Person. AN = {d: Höhenfeld aus daten/arena-fp.json (entpackt), x, y (linke obere Ecke), w, h, haus: [[x,y], …]}.
 // Der Bauplan liegt vorgezeichnet vor (tools/at3-ar1-zeichnen.cjs, 4 Punkte je Feld wie hier); er wird auf die Bodenhöhe der Anlagenmitte gesetzt.
 // Je Häuschen ein Aufgang: 1 Feld breit auf der Linie Mitte → Häuschen, vom Boden am Außenrand bis auf die Höhe des Umgangs (Steigung unter der Grenze
