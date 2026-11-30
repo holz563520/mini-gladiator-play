@@ -35337,6 +35337,726 @@
    "name": "Snow on Roof C",
    "status": "skizze",
    "datei": "obj/bk-schnee-dach-c.json"
+  },
+  {
+   "id": "hof-tundra-cottage-1-sued",
+   "version": 1,
+   "typ": 30100,
+   "kat": "anlage",
+   "name": "Turf Hut 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-1-sued.json"
+  },
+  {
+   "id": "hof-tundra-cottage-1-ost",
+   "version": 1,
+   "typ": 30101,
+   "kat": "anlage",
+   "name": "Turf Hut 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-1-ost.json"
+  },
+  {
+   "id": "hof-tundra-cottage-1-nord",
+   "version": 1,
+   "typ": 30102,
+   "kat": "anlage",
+   "name": "Turf Hut 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-1-nord.json"
+  },
+  {
+   "id": "hof-tundra-cottage-1-west",
+   "version": 1,
+   "typ": 30103,
+   "kat": "anlage",
+   "name": "Turf Hut 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-1-west.json"
+  },
+  {
+   "id": "hof-tundra-cottage-2-sued",
+   "version": 1,
+   "typ": 30104,
+   "kat": "anlage",
+   "name": "Turf Hut 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-2-sued.json"
+  },
+  {
+   "id": "hof-tundra-cottage-2-ost",
+   "version": 1,
+   "typ": 30105,
+   "kat": "anlage",
+   "name": "Turf Hut 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-2-ost.json"
+  },
+  {
+   "id": "hof-tundra-cottage-2-nord",
+   "version": 1,
+   "typ": 30106,
+   "kat": "anlage",
+   "name": "Turf Hut 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-2-nord.json"
+  },
+  {
+   "id": "hof-tundra-cottage-2-west",
+   "version": 1,
+   "typ": 30107,
+   "kat": "anlage",
+   "name": "Turf Hut 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-2-west.json"
+  },
+  {
+   "id": "hof-tundra-cottage-3-sued",
+   "version": 1,
+   "typ": 30108,
+   "kat": "anlage",
+   "name": "Turf Hut 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-3-sued.json"
+  },
+  {
+   "id": "hof-tundra-cottage-3-ost",
+   "version": 1,
+   "typ": 30109,
+   "kat": "anlage",
+   "name": "Turf Hut 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-3-ost.json"
+  },
+  {
+   "id": "hof-tundra-cottage-3-nord",
+   "version": 1,
+   "typ": 30110,
+   "kat": "anlage",
+   "name": "Turf Hut 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-3-nord.json"
+  },
+  {
+   "id": "hof-tundra-cottage-3-west",
+   "version": 1,
+   "typ": 30111,
+   "kat": "anlage",
+   "name": "Turf Hut 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-cottage-3-west.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-1-sued",
+   "version": 1,
+   "typ": 30112,
+   "kat": "anlage",
+   "name": "Peat Farm 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-1-sued.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-1-ost",
+   "version": 1,
+   "typ": 30113,
+   "kat": "anlage",
+   "name": "Peat Farm 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-1-ost.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-1-nord",
+   "version": 1,
+   "typ": 30114,
+   "kat": "anlage",
+   "name": "Peat Farm 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-1-nord.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-1-west",
+   "version": 1,
+   "typ": 30115,
+   "kat": "anlage",
+   "name": "Peat Farm 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-1-west.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-2-sued",
+   "version": 1,
+   "typ": 30116,
+   "kat": "anlage",
+   "name": "Peat Farm 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-2-sued.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-2-ost",
+   "version": 1,
+   "typ": 30117,
+   "kat": "anlage",
+   "name": "Peat Farm 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-2-ost.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-2-nord",
+   "version": 1,
+   "typ": 30118,
+   "kat": "anlage",
+   "name": "Peat Farm 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-2-nord.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-2-west",
+   "version": 1,
+   "typ": 30119,
+   "kat": "anlage",
+   "name": "Peat Farm 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-2-west.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-3-sued",
+   "version": 1,
+   "typ": 30120,
+   "kat": "anlage",
+   "name": "Peat Farm 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-3-sued.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-3-ost",
+   "version": 1,
+   "typ": 30121,
+   "kat": "anlage",
+   "name": "Peat Farm 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-3-ost.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-3-nord",
+   "version": 1,
+   "typ": 30122,
+   "kat": "anlage",
+   "name": "Peat Farm 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-3-nord.json"
+  },
+  {
+   "id": "hof-tundra-farmstead-3-west",
+   "version": 1,
+   "typ": 30123,
+   "kat": "anlage",
+   "name": "Peat Farm 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-farmstead-3-west.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-1-sued",
+   "version": 1,
+   "typ": 30124,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-1-sued.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-1-ost",
+   "version": 1,
+   "typ": 30125,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-1-ost.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-1-nord",
+   "version": 1,
+   "typ": 30126,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-1-nord.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-1-west",
+   "version": 1,
+   "typ": 30127,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-1-west.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-2-sued",
+   "version": 1,
+   "typ": 30128,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-2-sued.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-2-ost",
+   "version": 1,
+   "typ": 30129,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-2-ost.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-2-nord",
+   "version": 1,
+   "typ": 30130,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-2-nord.json"
+  },
+  {
+   "id": "hof-tundra-villa-rustica-2-west",
+   "version": 1,
+   "typ": 30131,
+   "kat": "anlage",
+   "name": "Blubber Baron's Holding 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-villa-rustica-2-west.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-1-sued",
+   "version": 1,
+   "typ": 30132,
+   "kat": "anlage",
+   "name": "Reindeer Camp 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-1-sued.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-1-ost",
+   "version": 1,
+   "typ": 30133,
+   "kat": "anlage",
+   "name": "Reindeer Camp 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-1-ost.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-1-nord",
+   "version": 1,
+   "typ": 30134,
+   "kat": "anlage",
+   "name": "Reindeer Camp 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-1-nord.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-1-west",
+   "version": 1,
+   "typ": 30135,
+   "kat": "anlage",
+   "name": "Reindeer Camp 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-1-west.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-2-sued",
+   "version": 1,
+   "typ": 30136,
+   "kat": "anlage",
+   "name": "Reindeer Camp 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-2-sued.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-2-ost",
+   "version": 1,
+   "typ": 30137,
+   "kat": "anlage",
+   "name": "Reindeer Camp 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-2-ost.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-2-nord",
+   "version": 1,
+   "typ": 30138,
+   "kat": "anlage",
+   "name": "Reindeer Camp 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-2-nord.json"
+  },
+  {
+   "id": "hof-tundra-herders-camp-2-west",
+   "version": 1,
+   "typ": 30139,
+   "kat": "anlage",
+   "name": "Reindeer Camp 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-tundra-herders-camp-2-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-1-sued",
+   "version": 1,
+   "typ": 30140,
+   "kat": "anlage",
+   "name": "Turf Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-1-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-1-ost",
+   "version": 1,
+   "typ": 30141,
+   "kat": "anlage",
+   "name": "Turf Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-1-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-1-nord",
+   "version": 1,
+   "typ": 30142,
+   "kat": "anlage",
+   "name": "Turf Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-1-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-1-west",
+   "version": 1,
+   "typ": 30143,
+   "kat": "anlage",
+   "name": "Turf Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-1-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-2-sued",
+   "version": 1,
+   "typ": 30144,
+   "kat": "anlage",
+   "name": "Driftwood Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-2-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-2-ost",
+   "version": 1,
+   "typ": 30145,
+   "kat": "anlage",
+   "name": "Driftwood Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-2-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-2-nord",
+   "version": 1,
+   "typ": 30146,
+   "kat": "anlage",
+   "name": "Driftwood Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-2-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-2-west",
+   "version": 1,
+   "typ": 30147,
+   "kat": "anlage",
+   "name": "Driftwood Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-2-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-3-sued",
+   "version": 1,
+   "typ": 30148,
+   "kat": "anlage",
+   "name": "Bone Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-3-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-3-ost",
+   "version": 1,
+   "typ": 30149,
+   "kat": "anlage",
+   "name": "Bone Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-3-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-3-nord",
+   "version": 1,
+   "typ": 30150,
+   "kat": "anlage",
+   "name": "Bone Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-3-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-3-west",
+   "version": 1,
+   "typ": 30151,
+   "kat": "anlage",
+   "name": "Bone Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-3-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-4-sued",
+   "version": 1,
+   "typ": 30152,
+   "kat": "anlage",
+   "name": "Peat Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-4-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-4-ost",
+   "version": 1,
+   "typ": 30153,
+   "kat": "anlage",
+   "name": "Peat Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-4-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-4-nord",
+   "version": 1,
+   "typ": 30154,
+   "kat": "anlage",
+   "name": "Peat Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-4-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-4-west",
+   "version": 1,
+   "typ": 30155,
+   "kat": "anlage",
+   "name": "Peat Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-4-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-5-sued",
+   "version": 1,
+   "typ": 30156,
+   "kat": "anlage",
+   "name": "Dugout S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-5-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-5-ost",
+   "version": 1,
+   "typ": 30157,
+   "kat": "anlage",
+   "name": "Dugout E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-5-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-5-nord",
+   "version": 1,
+   "typ": 30158,
+   "kat": "anlage",
+   "name": "Dugout N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-5-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-5-west",
+   "version": 1,
+   "typ": 30159,
+   "kat": "anlage",
+   "name": "Dugout W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-5-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-6-sued",
+   "version": 1,
+   "typ": 30160,
+   "kat": "anlage",
+   "name": "Shack of the Oil Sign S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-6-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-6-ost",
+   "version": 1,
+   "typ": 30161,
+   "kat": "anlage",
+   "name": "Shack of the Oil Sign E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-6-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-6-nord",
+   "version": 1,
+   "typ": 30162,
+   "kat": "anlage",
+   "name": "Shack of the Oil Sign N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-6-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-6-west",
+   "version": 1,
+   "typ": 30163,
+   "kat": "anlage",
+   "name": "Shack of the Oil Sign W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-6-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-7-sued",
+   "version": 1,
+   "typ": 30164,
+   "kat": "anlage",
+   "name": "Propped Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-7-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-7-ost",
+   "version": 1,
+   "typ": 30165,
+   "kat": "anlage",
+   "name": "Propped Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-7-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-7-nord",
+   "version": 1,
+   "typ": 30166,
+   "kat": "anlage",
+   "name": "Propped Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-7-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-7-west",
+   "version": 1,
+   "typ": 30167,
+   "kat": "anlage",
+   "name": "Propped Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-7-west.json"
+  },
+  {
+   "id": "elend-tundra-bude-8-sued",
+   "version": 1,
+   "typ": 30168,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-8-sued.json"
+  },
+  {
+   "id": "elend-tundra-bude-8-ost",
+   "version": 1,
+   "typ": 30169,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-8-ost.json"
+  },
+  {
+   "id": "elend-tundra-bude-8-nord",
+   "version": 1,
+   "typ": 30170,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-8-nord.json"
+  },
+  {
+   "id": "elend-tundra-bude-8-west",
+   "version": 1,
+   "typ": 30171,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-bude-8-west.json"
+  },
+  {
+   "id": "elend-tundra-opium-sued",
+   "version": 1,
+   "typ": 30172,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-opium-sued.json"
+  },
+  {
+   "id": "elend-tundra-opium-ost",
+   "version": 1,
+   "typ": 30173,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-opium-ost.json"
+  },
+  {
+   "id": "elend-tundra-opium-nord",
+   "version": 1,
+   "typ": 30174,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-opium-nord.json"
+  },
+  {
+   "id": "elend-tundra-opium-west",
+   "version": 1,
+   "typ": 30175,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-opium-west.json"
+  },
+  {
+   "id": "elend-tundra-hasch-sued",
+   "version": 1,
+   "typ": 30176,
+   "kat": "anlage",
+   "name": "Hemp Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-hasch-sued.json"
+  },
+  {
+   "id": "elend-tundra-hasch-ost",
+   "version": 1,
+   "typ": 30177,
+   "kat": "anlage",
+   "name": "Hemp Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-hasch-ost.json"
+  },
+  {
+   "id": "elend-tundra-hasch-nord",
+   "version": 1,
+   "typ": 30178,
+   "kat": "anlage",
+   "name": "Hemp Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-hasch-nord.json"
+  },
+  {
+   "id": "elend-tundra-hasch-west",
+   "version": 1,
+   "typ": 30179,
+   "kat": "anlage",
+   "name": "Hemp Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-tundra-hasch-west.json"
   }
  ]
 }
