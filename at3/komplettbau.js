@@ -11,14 +11,18 @@
 // Sekunde; der Hauptkern zeigt nur. Kosten wachsen nur mit der Parkfläche, nie mit der Welt (Regel 14). Spielstand kb, Fingerabdruck nur mit Komplettbau.
 // Vorschläge (Regel 11): alles kostet 1 je Feld wie bau.js (Wege, Gebäude- und Häuschenfelder), Bauzeit 10 Ticks je Gebäudefeld, Rahmen 160 × 128 Felder um
 // den Startplatz, Bauhütte wird nicht doppelt gebaut. Notausschalter ?n12e=0 (Weltkern antwortet „aus“, Befehl wird abgelehnt).
+// N12e2a: Gebäude und Häuschen bauen Bauarbeiter mit Material wie ein Raum (G7: 1 Bretter je Feld, Wege 1 Stein je Kies-/Pflaster-/Queue-Path-Feld): Felder
+// gleich nach der Bestätigung „geplant“, in der Baufolge Baustellen zu je 16 Feldern mit Standplatz am Weg (bau.js planAnlage). Bedarf und Vorrat in der Prüfung.
+// Ohne Wirtschaft feste Bauzeit je Feld (bau.js). ?n12e2=0: wie N12e1 (feste Bauzeit, ohne Bauarbeiter und Material).
 // Wiederverwendet: Masterplan und Standortsuche (masterplan.js, parkgrundriss.js, gebaeuderegeln.js, pfadsinn.js), Boden- und Belegungsprüfung, Anlagefelder,
 // Wegschicht, Baustellen und Bauarbeiter (bau.js, waren.js), geschützte Gestaltung (gestaltung.js), Bildtafel und Bildwahl aus der Probewelt (lastpark.js N12e0a).
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, WY=ST*4800, FREI=0, WEG=1, SCHLANGE=2, BELEGT=3, AUSSEN=4, GESCHUETZT=5;
-var RAUM0=0x2000000, MAX_WEGE=4096, MAX_BAUTEN=32, MAX_REL=511, MAX_MELD=8, TAKT=20, JE=32, FELD_TICKS=10, RW=160, RH=128, STAND='at3-komplettbau-1';
+var RAUM0=0x2000000, MAX_WEGE=4096, MAX_BAUTEN=32, MAX_REL=511, MAX_MELD=8, TAKT=20, JE=32, JE_G=16, FELD_TICKS=10, RW=160, RH=128, STAND='at3-komplettbau-1';
 var CODE={1:'hauptrundweg',2:'nebenweg',3:'warteschleife',4:'dienstweg'};
 var AUS=!!(root.location&&/[?&]n12e=0/.test(root.location.search||''));
+function MAT(){var B=BAU();return !!(B&&B.kbMat&&B.kbMat())}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function GES(){return root.AT3GEST||null}
 function um(X){X%=WX;return X<0?X+WX:X}
@@ -59,7 +63,7 @@ var ARTEN={kbBauen:function(w){if(!w||typeof w!=='object'||!G(w.stufe,1,1)||!G(w
 
 // ── Gegen die aktuelle Welt prüfen (ändert nichts). Gibt {ok,grund,x,y,kosten,wege,felder,vorhanden} ──
 function zellen(b,x0,y0){var L=[];for(var j=0;j<b.h;j++)for(var i=0;i<b.w;i++)L.push(um(x0+b.x+i),y0+b.y+j);return L}
-function pruefen(z,w){var B=BAU(),C=new Map(),S=new Set(),Gs=GES(),fel=0,neuW=0,vorh=0,i,j;if(!z.wg||!z.wg.ans)return{ok:false,grund:'no_world'};
+function pruefen(z,w){var B=BAU(),C=new Map(),S=new Set(),Gs=GES(),fel=0,neuW=0,vorh=0,stein=0,i,j;if(!z.wg||!z.wg.ans)return{ok:false,grund:'no_world'};
  function fehl(g,X,Y){return{ok:false,grund:g,x:X,y:Y}}
  var P=z.per?z.per.p:[],leute=new Set();for(i=0;i<P.length;i++)leute.add(P[i].y*WX+P[i].x);
  for(j=0;j<w.bauten.length;j++){var b=w.bauten[j],L=zellen(b,w.x0,w.y0),mn=1e9,mx=-1;
@@ -71,26 +75,38 @@ function pruefen(z,w){var B=BAU(),C=new Map(),S=new Set(),Gs=GES(),fel=0,neuW=0,
  for(i=0;i<w.wege.length;i+=3){var X2=um(w.x0+w.wege[i]),Y2=w.y0+w.wege[i+1],k2=Y2*WX+X2;if(S.has(k2))return fehl('overlap',X2,Y2);
   if(B.wegTyp(z,X2,Y2,C)||B.wegAt(z,X2,Y2)){vorh++;continue}      // vorhandene (auch geplante) Wege werden mitbenutzt
   var r2=B.anlageBoden(z,X2,Y2,C,0);if(typeof r2==='string')return fehl(r2,X2,Y2);if(r2[1]-r2[0]>1)return fehl('too_steep',X2,Y2);
-  if(Gs&&z.ges&&Gs.geschuetzt(z,X2,Y2))return fehl('protected',X2,Y2);neuW++}
- var kosten=(neuW+fel)*B.PREIS;return{ok:true,grund:'',kosten:kosten,wege:neuW,felder:fel,vorhanden:vorh}}
+  if(Gs&&z.ges&&Gs.geschuetzt(z,X2,Y2))return fehl('protected',X2,Y2);neuW++;if((w.wege[i+2]&7)>1)stein++}
+ var kosten=(neuW+fel)*B.PREIS;return{ok:true,grund:'',kosten:kosten,wege:neuW,felder:fel,vorhanden:vorh,bretter:fel,stein:stein,vorrat:vorrat(z)}}
+// N12e2a: Materialbedarf wie G7 (1 Bretter je Gebäude- und Häuschenfeld, 1 Stein je Kies-, Pflaster-, Stein- und Queue-Path-Feld, Trampelpfad nichts);
+// Vorrat = verfügbare Bretter und Stein in Lagern und Stapeln (null ohne Wirtschaft). Fehlt Material, wird trotzdem gebaut, die Baustellen warten (Hinweis).
+function vorrat(z){var g=z.war;if(!g||!g.start)return null;var v=[0,0];g.inv.forEach(function(i){if(i.t===1||i.t===4){v[0]+=i.p[0]-i.r[0];v[1]+=i.p[1]-i.r[1]}});return v}
 
 // ── Befehl kbBauen: prüfen, bezahlen, Flächen sperren, Wege als Baustellen, Gebäude in die Baufolge ──
 function bauen(z,w,nr){if(AUS)return melde(z,nr,'off');var B=BAU();if(!z.kb)z.kb=neu();var k=z.kb;if(k.stufe>=w.stufe)return melde(z,nr,'already');
  var p=pruefen(z,w);if(!p.ok)return melde(z,nr,p.grund,{x:p.x,y:p.y});if(!z.bau)z.bau=B.neu();if(p.kosten>z.bau.gold)return melde(z,nr,'no_gold',{kosten:p.kosten});
  var nb=[];w.bauten.forEach(function(b){var raum=(B.RAUM_ANL|(RAUM0+k.n++))>>>0;B.anlageSchreiben(z,zellen(b,w.x0,w.y0),B.A_ANLAGE,raum);
-  var e={id:b.id,art:b.art,x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh,ein:b.ein,aus:b.aus,raum:raum,ab:0,fertig:0};
-  [b.ein,b.aus].forEach(function(q){if(q)B.anlageSchreiben(z,[um(w.x0+q[0]),w.y0+q[1]],B.A_HAUS,(B.RAUM_ANL|(RAUM0+k.n++))>>>0)});nb.push(e)});
+  var e={id:b.id,art:b.art,x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh,ein:b.ein,aus:b.aus,raum:raum,ab:0,fertig:0,mat:MAT()?1:0};
+  [b.ein,b.aus].forEach(function(q){if(q)B.anlageSchreiben(z,[um(w.x0+q[0]),w.y0+q[1]],B.A_HAUS,(B.RAUM_ANL|(RAUM0+k.n++))>>>0)});
+  if(e.mat)B.planAnlage(z,felder(e,w.x0,w.y0),0);nb.push(e)});      // N12e2a: Fläche gesperrt, Felder „geplant“, Bau erst in der Baufolge
  var L=[],Wg=[],C=new Map();for(var i=0;i<w.wege.length;i+=3){var X=um(w.x0+w.wege[i]),Y=w.y0+w.wege[i+1];if(B.wegTyp(z,X,Y,C)||B.wegAt(z,X,Y))continue;L.push(X,Y,w.wege[i+2]);Wg.push(X,Y)}
  var nrn=B.planWege(z,L,JE);z.bau.gold-=p.kosten;
  k.stufe=w.stufe;k.x0=w.x0;k.y0=w.y0;k.bauten=k.bauten.concat(nb);k.wege=Wg;k.offen=Wg.length>>1;
- return melde(z,nr,null,{kosten:p.kosten,wege:p.wege,felder:p.felder,baustellen:nrn.length})}
+ return melde(z,nr,null,{kosten:p.kosten,wege:p.wege,felder:p.felder,baustellen:nrn.length,stein:p.stein,bretter:p.bretter})}
 function befehl(z,art,w,nr){if(art==='kbBauen')return bauen(z,w,nr);return null}
 
 // ── Schritt (einmal je Sekunde): erst alle Wege fertig (oder vom Spieler entfernt), dann ein Gebäude nach dem anderen ──
 function schritt(z){var k=z.kb;if(!k||!k.stufe||z.tick%TAKT)return;var B=BAU(),i;
  if(k.offen){var n=0;for(i=0;i<k.wege.length;i+=2){var v=B.wegAt(z,k.wege[i],k.wege[i+1]);if(v&&((v>>4)&3)!==B.Z_FERTIG)n++}if(n!==k.offen){k.offen=n;k.zaehler++}if(n)return}
  for(i=0;i<k.bauten.length;i++){var b=k.bauten[i];if(b.fertig)continue;if(!b.ab){b.ab=z.tick;k.zaehler++}
-  if(z.tick-b.ab>=b.w*b.h*FELD_TICKS){b.fertig=z.tick;k.zaehler++}return}}
+  if(b.mat){var L=felder(b,k.x0,k.y0);if(b.ab===z.tick){B.planAnlage(z,L,JE_G,steh(k,b));return}
+   for(var o=0,q=0;q<L.length;q+=2)if(B.anlageZu(z,L[q],L[q+1])===B.Z_PLAN||B.anlageZu(z,L[q],L[q+1])===B.Z_ARBEIT)o++;
+   if(!o){b.fertig=z.tick;k.zaehler++}return}
+  if(z.tick-b.ab>=b.w*b.h*FELD_TICKS){b.fertig=z.tick;k.zaehler++}return}}      // N12e1 (und ?n12e2=0): feste Bauzeit
+// N12e2a: Felder eines Gebäudes samt Häuschen; Standplatz = nächstes Wegfeld des Komplettbaus am Eingangshäuschen (sonst an der Mitte), sonst das Häuschen
+function felder(b,x0,y0){var L=zellen(b,x0,y0);[b.ein,b.aus].forEach(function(p){if(p)L.push(um(x0+p[0]),y0+p[1])});return L}
+function steh(k,b){var p=b.ein||[b.x+(b.w>>1),b.y+(b.h>>1)],cx=um(k.x0+p[0]),cy=k.y0+p[1],best=null,bd=1e9;
+ for(var i=0;i<k.wege.length;i+=2){var dx=Math.abs(k.wege[i]-cx);if(dx>WX/2)dx=WX-dx;var d=dx+Math.abs(k.wege[i+1]-cy);if(d<bd){bd=d;best=[k.wege[i],k.wege[i+1]]}}
+ return best||(b.ein?[cx,cy]:null)}
 
 // ── Meldung an den Hauptkern, Bilder für die Karte ──
 function meld(z){var k=z.kb;if(!k)return null;return{stufe:k.stufe,x0:k.x0,y0:k.y0,offen:k.offen,zaehler:k.zaehler,meld:k.meld.slice(),
@@ -103,12 +119,12 @@ function fest(m,T){var L=[];if(!m||!T)return L;m.bauten.forEach(function(b){if(!
 
 // ── Spielstand und Fingerabdruck ──
 function stand(k){return{format:STAND,stufe:k.stufe,x0:k.x0,y0:k.y0,n:k.n,offen:k.offen,zaehler:k.zaehler,wege:k.wege.slice(),
- bauten:k.bauten.map(function(b){return[b.id,b.art,b.x,b.y,b.w,b.h,b.dreh,b.ein,b.aus,b.raum,b.ab,b.fertig]})}}
+ bauten:k.bauten.map(function(b){var e=[b.id,b.art,b.x,b.y,b.w,b.h,b.dreh,b.ein,b.aus,b.raum,b.ab,b.fertig];if(b.mat)e.push(1);return e})}}      // N12e2a: 13. Wert = mit Material
 function ausStand(d){if(!d||d.format!==STAND||!G(d.stufe,0,1)||!G(d.x0,0,WX-1)||!G(d.y0,0,WY-1)||!G(d.n,0,1e6)||!G(d.offen,0,MAX_WEGE)||!G(d.zaehler,0,2147483647)||!Array.isArray(d.wege)||d.wege.length>MAX_WEGE*2||d.wege.length%2||!Array.isArray(d.bauten)||d.bauten.length>MAX_BAUTEN)return null;
  if(!d.wege.every(function(v,i){return G(v,0,i%2?WY-1:WX-1)}))return null;var k=neu();k.stufe=d.stufe;k.x0=d.x0;k.y0=d.y0;k.n=d.n;k.offen=d.offen;k.zaehler=d.zaehler;k.wege=d.wege.slice();
- for(var i=0;i<d.bauten.length;i++){var a=d.bauten[i];if(!Array.isArray(a)||a.length!==12)return null;var b={id:a[0],art:a[1],x:a[2],y:a[3],w:a[4],h:a[5],dreh:a[6],ein:a[7],aus:a[8],raum:a[9],ab:a[10],fertig:a[11]};
+ for(var i=0;i<d.bauten.length;i++){var a=d.bauten[i];if(!Array.isArray(a)||!(a.length===12||(a.length===13&&a[12]===1)))return null;var b={id:a[0],art:a[1],x:a[2],y:a[3],w:a[4],h:a[5],dreh:a[6],ein:a[7],aus:a[8],raum:a[9],ab:a[10],fertig:a[11],mat:a[12]?1:0};
   if(!bauOk(b)||!G(b.raum,0,4294967295)||!G(b.ab,0,2147483647)||!G(b.fertig,0,2147483647))return null;k.bauten.push(b)}return k}
-function abdruck(k,f){f(-1212);f(k.stufe);f(k.x0);f(k.y0);f(k.n);f(k.offen);k.bauten.forEach(function(b){f(b.x);f(b.y);f(b.w);f(b.h);f(b.raum|0);f(b.ab);f(b.fertig)})}
+function abdruck(k,f){f(-1212);f(k.stufe);f(k.x0);f(k.y0);f(k.n);f(k.offen);k.bauten.forEach(function(b){f(b.x);f(b.y);f(b.w);f(b.h);f(b.raum|0);f(b.ab);f(b.fertig);if(b.mat)f(7)})}
 
 // ── Weltkern-Anfrage {art:'komplett',id,x,y,sperr,start,ohne}: rechnet den Plan der ersten Stufe, ändert nichts. Antwort {plan,pruef,gold,namen,ms} oder {grund}/{aus} ──
 var daten=null;

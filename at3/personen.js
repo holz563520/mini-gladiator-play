@@ -65,7 +65,8 @@ function gangbar(z,X,Y){var w=z.wg;if(!w||Y<0||Y>=WY)return false;var b=z.bau;
 // Feld, von dem aus ein Ziel (t: 0 Feld, 1 Nordkante, 2 Westkante, 3 Wegfeld) gebaut wird: das Feld selbst, bei Kanten sonst die andere Seite, sonst ein Nachbar
 function zielFeld(z,t,X,Y){if(!z.wg||gangbar(z,X,Y))return[X,Y];var L=t===1?[0]:t===2?[1]:[],s;for(s=0;s<4;s++)if(L.indexOf(s)<0)L.push(s);
  for(var i=0;i<L.length;i++){s=L[i];var x=umX(X+DX[s]),y=Y+DY[s];if(gangbar(z,x,y))return[x,y]}return[X,Y]}
-function zielPos(z,a){var Z=a.ziele,j=a.rest||a.erde?a.i:W().naechstesZiel(z.bau,a);if(j<0||j*3>=Z.length)j=Math.min(a.i,Z.length/3-1);return zielFeld(z,Z[j*3],Z[j*3+1],Z[j*3+2])}
+function zielPos(z,a){if(a.steh)return a.steh;      // N12e2a: Komplettbau-Gebäude (Anlagefelder gesperrt): fester Standplatz am Weg
+ var Z=a.ziele,j=a.rest||a.erde?a.i:W().naechstesZiel(z.bau,a);if(j<0||j*3>=Z.length)j=Math.min(a.i,Z.length/3-1);return zielFeld(z,Z[j*3],Z[j*3+1],Z[j*3+2])}
 function invPos(z,t,id){var Wn=W(),i=Wn.hole(z.war,t,id);if(!i)return null;if(t===Wn.T_BAU){var a=bauVon(z,id);if(a)return zielPos(z,a)}return[i.x,i.y]}
 
 // ── Aufgaben beginnen und beenden ──
@@ -126,7 +127,7 @@ function zuteilen(z,g){var Wn=W(),war=z.war,b=z.bau,F=[],i,n=0,q;if(!b)return;
   if(!lauf&&o.art!==Wn.ART_BAU&&z.tick-o.alt<ALT)continue;
   var P=invPos(z,o.vt,o.vi);if(!P)continue;var j=beste(P[0],P[1],1,false);if(j<0)continue;var c=F[j];F[j]=null;
   o.tt=Wn.T_PERSON;o.ti=c.id;c.auf=A_HOLEN;c.o=o.nr;n++;geh(z,c,P[0],P[1])}
- for(q=0;q<b.auf.length&&n<JE_TICK;q++){var a=b.auf[q];if(a.zu!==BAU().B_LAEUFT||a.kb||g.bau.has(a.nr)||!Wn.bereit(z,a))continue;      // N12e1: Komplettbau ohne Bauarbeiter (bis N12e2)
+ for(q=0;q<b.auf.length&&n<JE_TICK;q++){var a=b.auf[q];if(a.zu!==BAU().B_LAEUFT||BAU().kbOhne(a)||g.bau.has(a.nr)||!Wn.bereit(z,a))continue;      // N12e1/N12e2a: Komplettbau mit Bauarbeitern (?n12e2=0: ohne)
 
   var Q=zielPos(z,a),k=beste(Q[0],Q[1],2,'f1');if(k<0)continue;var c2=F[k];F[k]=null;g.bau.set(a.nr,c2.id);c2.auf=A_BAUEN;c2.site=a.nr;n++;
   if(Wn.weit(c2.x,c2.y,Q[0],Q[1])<=NAH){c2.zust=Z_ARBEITET;c2.leer=0}else geh(z,c2,Q[0],Q[1])}

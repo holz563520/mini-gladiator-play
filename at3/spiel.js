@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='43b1eda4', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d2681a04', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -613,7 +613,7 @@ function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(windo
   '<br><span class="leise">'+esc(t('kb.geist'))+'</span>'+
   '<br>'+esc(t('kb.kosten.bauten',{f:q.felder|0,k:Math.round((q.felder|0)*preis)}))+'<br>'+esc(t('kb.kosten.wege',{w:q.wege|0,k:Math.round((q.wege|0)*preis)}))+
   ((q.vorhanden|0)?'<br>'+esc(t('kb.kosten.alt',{v:q.vorhanden|0})):'')+
-  '<br><b>'+esc(t('kb.preis',{k:q.kosten|0,g:d.gold|0}))+'</b><br><span class="leise">'+esc(t('kb.folge'))+'</span>'+(d.hand?'<br><span class="leise">'+esc(t('kb.hand.hinweis'))+'</span>':'')+
+  '<br><b>'+esc(t('kb.preis',{k:q.kosten|0,g:d.gold|0}))+'</b>'+kbMaterial(q)+'<br><span class="leise">'+esc(t('kb.folge'))+'</span>'+(d.hand?'<br><span class="leise">'+esc(t('kb.hand.hinweis'))+'</span>':'')+
   (q.ok?'':'<br><span class="schlecht">'+esc(t('kb.nein.sonst',{g:q.grund}))+'</span>')+(kann?'':q.ok?'<br><span class="schlecht">'+esc(t('kb.nein.no_gold'))+'</span>':'')+
   (KBV.handAn?'<br><b>'+esc(t('kb.hand.tippen'))+'</b>':'')+
   '<br>'+knopf('kbBauen','kb.bauen',kann)+(KB_GAUS?'':knopf('kbAnderswo','kb.anderswo')+knopf('kbAnderes','kb.anderes',kbSlots(p).length>0)+knopf('kbHand',KBV.handAn?'kb.hand.fertig':'kb.vonhand'))+knopf('kbZu','kb.abbrechen');
@@ -640,6 +640,9 @@ function kbGeist(d,ok){if(KB_GAUS||!KARTE||!KARTE.geist)return;var p=d.plan;
 // Place manually: Mitte des gezeigten Plans an das angetippte Feld (Versatz gegen den zuletzt gerechneten Vorschlag, der Weltkern prüft neu)
 function kbHandTipp(X,Y){var d=KBV.d;if(!KBV.handAn||!d||!d.plan)return;var r=kbBox(d.plan),dx=X-kbUm(r.x+(r.w>>1)),dy=Y-(r.y+(r.h>>1));if(dx>KB_WX/2)dx-=KB_WX;else if(dx<-KB_WX/2)dx+=KB_WX;
  var h=KBV.hand||[0,0];KBV.hand=[h[0]+dx,h[1]+dy];kbHolen('')}
+// N12e2a: Materialbedarf (Bretter, Stein) neben dem Preis, mit Vorrat; fehlt etwas, wird trotzdem gebaut, die Baustellen warten
+function kbMaterial(q){if(q.stein==null)return '';var v=q.vorrat,s='<br>'+esc(t('kb.material',{s:q.stein|0,b:q.bretter|0}))+(v?' '+esc(t('kb.vorrat',{s:v[1]|0,b:v[0]|0})):'');
+ if(v&&(v[1]<q.stein||v[0]<q.bretter))s+='<br><span class="schlecht">'+esc(t('kb.knapp'))+'</span>';return s}
 function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
  if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
  if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;if(offen||KB_M.offen)$('weltInfo').textContent=t('kb.laeuft',{o:KB_M.offen,b:offen});else if(!beiKomplett.fertig){beiKomplett.fertig=true;$('weltInfo').textContent=t('kb.fertig')}}
