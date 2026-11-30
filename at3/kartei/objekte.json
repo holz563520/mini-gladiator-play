@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 21017,
+ "typMax": 24049,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -31026,6 +31026,456 @@
    "name": "Building Site Shell 6x6",
    "status": "uebernommen",
    "datei": "obj/baustelle-6x6-3.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-b",
+   "version": 1,
+   "typ": 24000,
+   "kat": "dach",
+   "name": "Grass Roof Right B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-c",
+   "version": 1,
+   "typ": 24001,
+   "kat": "dach",
+   "name": "Grass Roof Right C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-e",
+   "version": 1,
+   "typ": 24002,
+   "kat": "dach",
+   "name": "Grass Roof Right E",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-f",
+   "version": 1,
+   "typ": 24003,
+   "kat": "dach",
+   "name": "Grass Roof Right F",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-k",
+   "version": 1,
+   "typ": 24004,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 24005,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 24006,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 24007,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-kn",
+   "version": 1,
+   "typ": 24008,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable N",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-kn-a",
+   "version": 1,
+   "typ": 24009,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable N A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-kn-b",
+   "version": 1,
+   "typ": 24010,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable N B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-kn-c",
+   "version": 1,
+   "typ": 24011,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable N C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-ks",
+   "version": 1,
+   "typ": 24012,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable S",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-ks-a",
+   "version": 1,
+   "typ": 24013,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable S A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-ks-b",
+   "version": 1,
+   "typ": 24014,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable S B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-ks-c",
+   "version": 1,
+   "typ": 24015,
+   "kat": "dach",
+   "name": "Grass Roof Right Ridge+Gable S C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-n",
+   "version": 1,
+   "typ": 24016,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable N",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-n-a",
+   "version": 1,
+   "typ": 24017,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable N A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-n-b",
+   "version": 1,
+   "typ": 24018,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable N B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-n-c",
+   "version": 1,
+   "typ": 24019,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable N C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-r",
+   "version": 1,
+   "typ": 24020,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 24021,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 24022,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 24023,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rn",
+   "version": 1,
+   "typ": 24024,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable N",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rn-a",
+   "version": 1,
+   "typ": 24025,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable N A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rn-b",
+   "version": 1,
+   "typ": 24026,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable N B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rn-c",
+   "version": 1,
+   "typ": 24027,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable N C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rs",
+   "version": 1,
+   "typ": 24028,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable S",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rs-a",
+   "version": 1,
+   "typ": 24029,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable S A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rs-b",
+   "version": 1,
+   "typ": 24030,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable S B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-rs-c",
+   "version": 1,
+   "typ": 24031,
+   "kat": "dach",
+   "name": "Grass Roof Right Eave+Gable S C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-s",
+   "version": 1,
+   "typ": 24032,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable S",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-s-a",
+   "version": 1,
+   "typ": 24033,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable S A",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-s-b",
+   "version": 1,
+   "typ": 24034,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable S B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-ab-i-s-c",
+   "version": 1,
+   "typ": 24035,
+   "kat": "dach",
+   "name": "Grass Roof Right Gable S C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-b",
+   "version": 1,
+   "typ": 24036,
+   "kat": "dach",
+   "name": "Grass Roof Left B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-c",
+   "version": 1,
+   "typ": 24037,
+   "kat": "dach",
+   "name": "Grass Roof Left C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-e",
+   "version": 1,
+   "typ": 24038,
+   "kat": "dach",
+   "name": "Grass Roof Left E",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-f",
+   "version": 1,
+   "typ": 24039,
+   "kat": "dach",
+   "name": "Grass Roof Left F",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-k",
+   "version": 1,
+   "typ": 24040,
+   "kat": "dach",
+   "name": "Grass Roof Left Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-kn",
+   "version": 1,
+   "typ": 24041,
+   "kat": "dach",
+   "name": "Grass Roof Left Ridge+Gable N",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-ks",
+   "version": 1,
+   "typ": 24042,
+   "kat": "dach",
+   "name": "Grass Roof Left Ridge+Gable S",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-n",
+   "version": 1,
+   "typ": 24043,
+   "kat": "dach",
+   "name": "Grass Roof Left Gable N",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-r",
+   "version": 1,
+   "typ": 24044,
+   "kat": "dach",
+   "name": "Grass Roof Left Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-rn",
+   "version": 1,
+   "typ": 24045,
+   "kat": "dach",
+   "name": "Grass Roof Left Eave+Gable N",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-rs",
+   "version": 1,
+   "typ": 24046,
+   "kat": "dach",
+   "name": "Grass Roof Left Eave+Gable S",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-auf-i-s",
+   "version": 1,
+   "typ": 24047,
+   "kat": "dach",
+   "name": "Grass Roof Left Gable S",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-flach-b",
+   "version": 1,
+   "typ": 24048,
+   "kat": "dach",
+   "name": "Grass Roof Flat B",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-flach-b.json"
+  },
+  {
+   "id": "bk-rotlehm-dach-flach-c",
+   "version": 1,
+   "typ": 24049,
+   "kat": "dach",
+   "name": "Grass Roof Flat C",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-dach-flach-c.json"
   }
  ]
 }
