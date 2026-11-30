@@ -112,7 +112,10 @@ function umsetzen(k,w){if(w.x0===k.x0&&w.y0===k.y0)return w;var dx=um(w.x0-k.x0)
  var Bt=w.bauten.map(function(b){var p=function(q){return q?[q[0]+dx,q[1]+dy]:null};return{id:b.id,art:b.art,x:b.x+dx,y:b.y+dy,w:b.w,h:b.h,dreh:b.dreh,ein:p(b.ein),aus:p(b.aus)}});
  if(!Bt.every(bauOk))return null;return{stufe:w.stufe,x0:k.x0,y0:k.y0,wege:L,bauten:Bt}}
 function STU(){return root.AT3KBSTUFE||(typeof module!=='undefined'&&module.exports?require('./kbstufe.js'):(importScripts('kbstufe.js'+(self.location.search||'')),root.AT3KBSTUFE))}
-function befehl(z,art,w,nr){if(art==='kbBauen')return bauen(z,w,nr);return null}
+function befehl(z,art,w,nr){if(art==='kbBauen')return bauen(z,w,nr);if(EB_ARTEN[art])return EB().befehl(z,art,w,nr);return null}
+// N12fb: Einzelbau aus dem Parkbericht (einzelbau.js) hängt ein Gebäude an z.kb an; hier nur die Befehle ebBauen und pbWeg angemeldet
+var EB_ARTEN={ebBauen:1,pbWeg:1};function EB(){if(root.AT3EINZELBAU)return root.AT3EINZELBAU;if(typeof module!=='undefined'&&module.exports)return require('./einzelbau.js');root.importScripts('einzelbau.js'+(root.location&&root.location.search||''));return root.AT3EINZELBAU}
+ARTEN.ebBauen=function(w){return EB().ARTEN.ebBauen(w)};ARTEN.pbWeg=function(w){return EB().ARTEN.pbWeg(w)};
 
 // ── Schritt (einmal je Sekunde): erst alle Wege fertig (oder vom Spieler entfernt), dann ein Gebäude nach dem anderen ──
 function schritt(z){var k=z.kb;if(!k||!k.stufe||z.tick%TAKT)return;var B=BAU(),i;

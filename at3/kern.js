@@ -74,7 +74,7 @@ function GES(){if(root.AT3GEST)return root.AT3GEST;if(typeof module!=='undefined
 var GES_ARTEN={gestAn:1,gestFrei:1,gestSchutz:1,anlageUmzug:1};
 // N12e1 Komplettbau nach Zustimmung: komplettbau.js (nur Weltkern, braucht bau.js), erst mit dem Befehl kbBauen. Ohne ihn bleibt z.kb leer und der Fingerabdruck wie bisher.
 function KB(){if(root.AT3KOMPLETT)return root.AT3KOMPLETT;if(typeof module!=='undefined'&&module.exports)return require('./komplettbau.js');if(typeof root.importScripts==='function'){root.importScripts('komplettbau.js'+(root.location&&root.location.search||''));return root.AT3KOMPLETT}return null}
-var KB_ARTEN={kbBauen:1};
+var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)
 // N10e2b Lupanar im Spiel: lupanarpark.js (nur Weltkern, braucht bau.js), erst mit dem Befehl lupSetzen. Ohne ihn bleibt z.lup leer und der Fingerabdruck wie bisher.
 function LUPP(){if(root.AT3LUPPARK)return root.AT3LUPPARK;if(typeof module!=='undefined'&&module.exports)return require('./lupanarpark.js');if(typeof root.importScripts==='function'){root.importScripts('lupanarpark.js'+(root.location&&root.location.search||''));return root.AT3LUPPARK}return null}
 var LUP_ARTEN={lupSetzen:1,lupAusbau:1};

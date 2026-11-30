@@ -3,8 +3,8 @@
 // crowd (Gedränge, ausverkauft), dirt (Dreck), boredom (Langeweile). Überschreitet eine Ursache an einem Spieltag ihre Schwelle, legt der Baumeister daraus einen
 // Vorschlag mit Begründung aus dem Bericht an (Idee + Zahl + Besucher des Tags). Texte und Gedanken der Besucher (kurze englische Sätze) zeigt das Spiel aus
 // sprache/parkbericht-en.json; hier nur Zahlen und Kennungen. Dieselben Zahlen liest später das Crowd Ledger (N14b) über kurz(), nichts entsteht doppelt.
-// Grenze bis N12f/N12f2c: Es gibt noch keinen Vorschlagsweg (Geistervorschau) und keinen Plantisch. Der Vorschlag steht darum als Text auf der Arenakarte
-// („at the Drafting Shed“); Annehmen/Ablehnen/Später kommen mit N12f, der Reiter „Complaints“ mit N12f2c (vorgemerkt in AT3_FAHRPLAN.md).
+// Seit N12fb: Vorschläge stehen am Plantisch (Bauvorschlag mit Geistervorschau für Buden und Latrine, sonst Rat); Annehmen und Ablehnen über weg() (Befehle ebBauen,
+// pbWeg in einzelbau.js), Später nur am Plantisch. Buden zählt einzelbau.js aus dem Komplettbau (fertig und im Bau). Der Reiter „Complaints“ bleibt vorgemerkt.
 // Ursachen aus dem, was der Park heute wirklich hat (besucher.js, attraktion.js, arena.js): Schlange über Q_WARTE Ticks, mehr Wartende als die Schleife fasst,
 // kein Platz frei (ausverkauft), Arena zu oder Kampf abgesagt (umsonst angestanden), schwacher Kampf (höchstens 1 Totenkopf), Leichen liegen noch,
 // Ankunftsweg größtenteils ohne gebauten Weg, kein Ausgangshäuschen bzw. kein Heimweg. Hunger, Durst und Latrine: Buden kann der Park noch nicht bauen
@@ -39,7 +39,13 @@ function neu(){return{format:STAND,tag:-1,heute:nul(),bes:0,hist:[],ges:nul(),ge
 // Zufall fest aus Termin, Zuschauer und Ursache (FNV-1a), 0–99
 function h100(s,id,u){var h=2166136261,i,t=s+':'+id+':'+u;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h%100}
 function normal(t){return(t>=1&&t<=4)||t>10}
-function buden(z){var b=budenQuelle?budenQuelle(z):null;return{essen:b&&b.essen|0,trinken:b&&b.trinken|0,latrine:b&&b.latrine|0}}
+// N12fb: ohne eigenen Haken zählt einzelbau.js die Buden des Komplettbaus (fertig und im Bau); erst geladen, wenn es einen Komplettbau gibt
+function EBU(z){if(root.AT3EINZELBAU)return root.AT3EINZELBAU;if(!z||!z.kb)return null;if(typeof module!=='undefined'&&module.exports)return require('./einzelbau.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('einzelbau.js'+(root.location&&root.location.search||''))}catch(e){return null}return root.AT3EINZELBAU||null}return null}
+function buden(z){var E=budenQuelle?null:EBU(z),b=budenQuelle?budenQuelle(z):E?E.buden(z):null,c=b&&b.bau;
+ return{essen:b&&b.essen|0,trinken:b&&b.trinken|0,latrine:b&&b.latrine|0,bau:{essen:c&&c.essen|0,trinken:c&&c.trinken|0,latrine:c&&c.latrine|0}}}
+// N12fb: Bedarf mit laufenden Aufträgen: solange eine passende Bude im Bau ist, kein (zweiter) Vorschlag für Hunger, Durst, Latrine
+function imBau(z,u){var c=buden(z).bau;return u===HU?c.essen>0:u===DU?c.trinken>0:u===LA?c.latrine>0:false}
 // Anteil der Ankunftswege ohne gebauten Weg (%), einmal je Weg und Termin
 function dreckig(z,p,C){var n=p.pf.length>>1,o=0,i;if(!BAU()||!z.bau)return 0;for(i=0;i<n;i++)if(!normal(BAU().wegTyp(z,p.pf[i*2],p.pf[i*2+1],C)))o++;return n?Math.floor(o*100/n):0}
 function tagWechsel(z,pb){var d=Math.floor(z.tick/TAG);if(d===pb.tag)return;if(pb.tag>=0){pb.hist.push({tag:pb.tag,n:pb.heute.slice(),bes:pb.bes});while(pb.hist.length>TAGE)pb.hist.shift()}
@@ -47,7 +53,7 @@ function tagWechsel(z,pb){var d=Math.floor(z.tick/TAG);if(d===pb.tag)return;if(p
 // Eine Meldung: zählen, Gedanke merken, Schwelle prüfen
 function melde(z,pb,u,id,typ,anl,r){pb.heute[u]++;pb.ges[u]++;pb.ged.push([u,h100(pb.tid,id,'g'+u),z.tick,typ|0]);while(pb.ged.length>MAX_GED)pb.ged.shift();pb.zaehler++;
  var o=null;pb.vor.forEach(function(v){if(v.u===u)o=v});if(o){if(o.tag===pb.tag){o.n=pb.heute[u];o.bes=pb.bes}return}      // offener Vorschlag des Tags wächst mit
- if(pb.heute[u]>=SCHWELLE[u]&&pb.tag-pb.letzt[u]>=PAUSE)vorschlag(z,pb,u,anl,r)}
+ if(pb.heute[u]>=SCHWELLE[u]&&pb.tag-pb.letzt[u]>=PAUSE&&!imBau(z,u))vorschlag(z,pb,u,anl,r)}
 // Vorschlag aus dem Bericht: Idee je Ursache (Kennung für die Texte), Zahl, Besucher des Tags. Höchstens MAX_VOR offen, bei vollem Tisch fällt der schwächste weg (Meldungen je Schwelle).
 function idee(z,u,anl,r){var B=buden(z),b=r&&r.bes;
  if(u===Q_)return anl&&anl.schlange>=24?'second_queue':'longer_queue';

@@ -256,6 +256,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='masterplan')masterplan(d);
  else if(d.art==='masterpark'){if(!self.AT3MPARK)importScripts('masterpark.js'+self.location.search);self.AT3MPARK.anfrage(z,d,{bauLaden:bauLaden})}   // N12d2c1: Masterplan im echten Park mit Erfolgsprüfung (neu nur bei Geländeänderung)
  else if(d.art==='komplett'){if(!self.AT3KOMPLETT)importScripts('komplettbau.js'+self.location.search);self.AT3KOMPLETT.anfrage(z,d,{bauLaden:bauLaden})}   // N12e1: Plan der ersten Stufe für den Komplettbau (nichts ändert sich)   // N12d2a: Masterplan in Ausbaustufen (einmal je Gelände, nichts ändert sich)
+ else if(d.art==='einzel'){if(!self.AT3EINZELBAU)importScripts('einzelbau.js'+self.location.search);self.AT3EINZELBAU.anfrage(z,d,{bauLaden:bauLaden})}   // N12fb: Standort für ein einzelnes Gebäude aus dem Parkbericht (nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}
  else if(d.art==='wsAn'){wsAn=!!d.an;wsNurErde=!!d.nurErde;wsErdGen=-1;if(wsAn&&z.wg){z.wg.frisch=Array.from(z.wg.stuecke.keys());wsSenden()}}   // G4a: nurErde = Spielkarte (rechnet ihre Stücke im Bildkern selbst)

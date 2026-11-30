@@ -82,7 +82,8 @@ function tisch(sp,meldung){var el=O.el,L=liste(),h='<b>'+esc(t('pt.titel'))+'</b
 function aktion(a,v){if(!v)return;var sp=null,msg='';
  if(a==='zeigen'){if(typeof v.zeigen==='function')v.zeigen();return}
  else if(a==='spaeter'){ST.sp[v.id]=heute()+D.spaeter_tage;sp=spruch('spaeter');msg=t('pt.spaeter.ok')}
- else if(a==='ablehnen'){ST.ab[v.id]=1;sp=spruch('abgelehnt');msg=t('pt.abgelehnt.ok')}
+ else if(a==='ablehnen'){ST.ab[v.id]=1;if(typeof v.ablehnen==='function')v.ablehnen();      // N12fb: Vorschlag aus dem Parkbericht weg
+ sp=spruch('abgelehnt');msg=t('pt.abgelehnt.ok')}
  O.speichern();tisch(sp,msg);sage(sp);if(O.festNeu)O.festNeu()}
 // Spielstand (über spiel.js in den Spielstand): Baumeister-Zustand, Später, Abgelehnt, Erfindungen
 function stand(){return Z?{bm:B.stand(Z),sp:Object.assign({},ST.sp),ab:Object.assign({},ST.ab),erf:{l:ST.erf.l?{id:ST.erf.l.id,bis:ST.erf.l.bis}:null,f:ST.erf.f.slice()}}:null}

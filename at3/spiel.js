@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='c3daabe8', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='290bd458', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -578,14 +578,21 @@ function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
   parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:function(){return 1},ruhm:function(){return 0},baustelle:kbBaustelle})})      // N12f2c2a
-  .then(function(P){PT_O=P;P.quelle(ptQuelle);if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
+  .then(function(P){PT_O=P;P.quelle(ptQuelle);evLaden();if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
 // (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt ihn seit N12fa als Geistervorschau (unten) mit fünf Aktionen. Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
 // feste Bilder auf die Karte (Bildtafel daten/lastpark.json). Notausschalter ?n12e=0
 var KB_AUS=/[?&]n12e=0/.test(location.search), KB_M=null, KB_T=null, KB_FEST=[], KB_PLAN=null, KB_WARTE=false;
 function kbQuelle(){if(KB_AUS||(KB_M&&KB_M.stufe>=1)||!GLAD||!GLAD.bauhuette)return[];return[{id:'kb-first-loop',name:t('kb.name'),grund:t('kb.grund'),kosten:KB_PLAN&&KB_PLAN.pruef&&KB_PLAN.pruef.kosten||0,zeigen:kbZeigen}]}
 // N12f2c2a: alle echten Vorschläge für den Plantisch (Komplettbau First Loop, nächste Masterplan-Stufe); Erfindungen hängt plantisch.js selbst an
-function ptQuelle(){return kbQuelle().concat(mpkQuelle())}
+function ptQuelle(){return kbQuelle().concat(mpkQuelle(),evQuelle())}      // N12fb: Vorschläge aus dem Parkbericht
+// N12fb Vorschläge aus dem Parkbericht (einzelvorschlag.js, Weltkern einzelbau.js), geladen mit dem Plantisch. Notausschalter ?n12fb=0
+var EV_O=null;function evQuelle(){return EV_O?EV_O.quelle():[]}
+function evLaden(){if(EV_O||/[?&]n12fb=0/.test(location.search))return;skript('einzelvorschlag.js','AT3EINZELVOR').then(function(){return window.AT3EINZELVOR.laden({esc:esc,json:holeJson,glad:function(){return GLAD},komplett:function(){return KB_M},
+ plantisch:function(){return PT_O},befehl:function(a,w){KERN.befehl(a,w)},kbZeigen:kbZeigen,el:function(){return $('karte')},angetippt:function(a){window.AT3SPIEL.angetippt=a},ist:function(){return window.AT3SPIEL.angetippt},
+ karte:function(){return KARTE},kern:function(){return KERN},sag:bmSag,sprich:sprich,um:kbUm,sperr:function(){return kbAuftrag().sperr},info:function(x){$('weltInfo').textContent=x},festNeu:function(){festAlle(FEST_BASIS)},
+ bild:function(id,dreh){return Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];var a=window.AT3KOMPLETT.bild(KB_T,id,dreh).art;if(!geladen.objekte[a])SPAET[a]=1;spaetObjekt(a);return a})}})})
+ .then(function(E){EV_O=E;if(E)festAlle(FEST_BASIS)}).catch(function(e){console.warn('Proposals:',e)})}
 function bmSag(a,w,o){return PT_O&&PT_O.sag?PT_O.sag(a,w,o):null}
 function bmZeile(sp){return sp?'<p class="karte"><b>'+esc(sp.wer)+':</b> '+esc(sp.text)+'</p>':''}
 function kbName(id){var p=KB_PLAN&&KB_PLAN.plan;if(p)for(var i=0;i<p.bauten.length;i++)if(p.bauten[i].id===id)return KB_PLAN.namen[i];return MPS.nam[id]||''}      // N12e3: Namen späterer Stufen
@@ -655,7 +662,8 @@ function kbHandTipp(X,Y){var d=KBV.d;if(!KBV.handAn||!d||!d.plan)return;var r=kb
 function kbMaterial(q){if(q.stein==null)return '';var v=q.vorrat,s='<br>'+esc(t('kb.material',{s:q.stein|0,b:q.bretter|0}))+(v?' '+esc(t('kb.vorrat',{s:v[1]|0,b:v[0]|0})):'');
  if(v&&(v[1]<q.stein||v[0]<q.bretter))s+='<br><span class="schlecht">'+esc(t('kb.knapp'))+'</span>';return s}
 var KB_BSB_AUS=/[?&]n12e2c=0/.test(location.search);      // N12e2c Baustellenbild (baustellenbild.js), Notausschalter ?n12e2c=0
-function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
+function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;if(EV_O)EV_O.meld(KB_M);      // N12fb
+var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
  if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(MPS.warte){KB_WARTE=false;mpsMeld(m);m={ok:1};}      /* N12e3 */if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
  if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;var sn=KB_M.stufe>1&&MPK_E&&MPK_E.stufen&&MPK_E.stufen[KB_M.stufe-1]?MPK_E.stufen[KB_M.stufe-1].name:'';      // N12e3: Name der Stufe ab 2
   if(offen||KB_M.offen)$('weltInfo').textContent=sn?t('mps.laeuft',{n:sn,o:KB_M.offen,b:offen}):t('kb.laeuft',{o:KB_M.offen,b:offen});else if(beiKomplett.fertig!==KB_M.stufe){beiKomplett.fertig=KB_M.stufe;$('weltInfo').textContent=sn?t('mps.fertig',{n:sn}):t('kb.fertig')}}
@@ -843,6 +851,7 @@ function pbHtml(P){pbText();if(!PBT)return'';var T=PBT,L=[],h,i;
  PB_U.map(function(u,k){return[u,P.heute[k]|0]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]}).forEach(function(x){L.push(T.ursache[x[0]]+' '+x[1])});
  h='<br><b>'+esc(T.titel)+'</b><br><span class="leise">'+esc(L.length?pbFuell(T.heute,{liste:L.join(' · ')}):T.keine)+'</span>';
  var g=P.ged[P.ged.length-1],S=g&&T.gedanken[g.u];if(S&&S.length)h+='<br><span class="leise">'+esc(pbFuell(T.gedanke,{satz:S[g.i%S.length]}))+'</span>';
+ var ez=EV_O&&EV_O.arenaZeile(P);if(EV_O)return h+(ez?'<br><span>'+esc(ez)+'</span>':'');      // N12fb: Vorschläge stehen am Plantisch
  var V=P.vor.slice(-2).reverse();for(i=0;i<V.length;i++){var v=V[i],X=T.vorschlag[v.idee];if(!X)continue;
   h+='<br><span>'+esc(pbFuell(T.bauhuette,{name:T.name}))+' '+esc(pbFuell(X[v.stimme]||X.builder,{n:v.n,bes:v.bes}))+'</span>'}
  if(V.length)h+='<br><span class="leise">'+esc(T.spaeter)+'</span>';return h}
