@@ -1,0 +1,16 @@
+{
+ "format": "at3-geistvorschau",
+ "version": 1,
+ "hinweis": "N12fa (30.11.2026): Alternativen für „Suggest another building“ in der Geistervorschau des Komplettbaus. Je Bude der Stufe die Buden, die an ihre Stelle treten dürfen (gleiche Gruppe: Essen, Trinken). Alles Vorschläge (Regel 11), Empfehlung ohne Rückfrage. Attraktion und Latrine bleiben, bis es Alternativen mit eigenem Betrieb gibt.",
+ "tausch": {
+  "stall-porridge": [
+   "stall-fish",
+   "stall-sausage",
+   "stall-pie"
+  ],
+  "stall-beer": [
+   "stall-water",
+   "stall-wine"
+  ]
+ }
+}

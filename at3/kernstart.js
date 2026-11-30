@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='354a85e6', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='581b7fe1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -38,7 +38,7 @@ function starten(opt){opt=opt||{};
   verkehr:function(r){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'verkehr',id:id,x0:r.x0,w:r.w,y0:r.y0,y1:r.y1})})},      // N13d1: Reisen im Kartenausschnitt
   verkehrInfo:function(platz,kenn){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.info)};welt.postMessage({art:'verkehrInfo',id:id,platz:platz|0,kenn:kenn|0})})},      // N13d1: Auskunft beim Antippen
   reiseInfo:function(plaetze){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'reiseInfo',id:id,plaetze:plaetze||[]})})},      // N13a: Zähler und Lage einzelner Reisen
-  komplett:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'komplett',id:id,x:d.x|0,y:d.y|0,sperr:d.sperr||[],start:d.start||null,ohne:d.ohne||[]})})},      // N12e1: Plan der ersten Stufe für den Komplettbau
+  komplett:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'komplett',id:id,x:d.x|0,y:d.y|0,sperr:d.sperr||[],start:d.start||null,ohne:d.ohne||[],tausch:d.tausch||null,schieb:d.schieb||null})})},      // N12e1: Plan der ersten Stufe für den Komplettbau
   masterpark:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'masterpark',id:id,x:d.x|0,y:d.y|0,sperr:d.sperr||[],start:d.start||null,ohne:d.ohne||[]})})},      // N12d2c1: Masterplan im echten Park (Weltkern, ändert nichts)
   lastpark:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'lastpark',id:id,K:d.K|0,x:d.x|0,y:d.y|0})})},      // N12e0a: Riesenpark als Probewelt (nur ?nosave&lasttest)
   pfadsinn:function(r){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'pfadsinn',id:id,welt:r||true})})},      // N12c2b2: Path sense über die gebaute Wegschicht (nichts ändert sich)

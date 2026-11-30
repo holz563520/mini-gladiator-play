@@ -2,7 +2,7 @@
 // („First Loop“: Parkeingang, kleiner Ring, Fighting Pit mit Warteschleife und Häuschen, Gruel Cart, Beer Tent, Public Latrine, Dienstweg, Anschluss) als ein
 // Gesamtpaket in die echte Spielwelt. Ablauf: (1) Weltkern-Anfrage „komplett“ liest das echte Gelände rund um den Startplatz (gelaende: Wege, Straßen,
 // Wasser, Belegtes, Geschütztes, Hang, Höhe), rechnet Masterplan (N12d2a/N12d2b1) und Standortsuche (N12d) darauf und schickt den fertigen Bauwert samt Prüfung
-// und Gesamtpreis zurück, ohne etwas zu ändern. (2) Erst die Bestätigung (Knopf „Confirm & build“, die Geistervorschau kommt mit N12f) schickt den Befehl
+// und Gesamtpreis zurück, ohne etwas zu ändern. (2) Erst die Bestätigung (Geistervorschau N12fa, „Confirm & build“) schickt den Befehl
 // kbBauen. Er prüft alles noch einmal gegen die dann aktuelle Welt (geändert = abgelehnt mit Grund und Feld, nichts gebaut), zieht den Gesamtpreis ab, sperrt
 // die Flächen aller Gebäude und Häuschen sofort, legt alle Wege als Baustellen in bau.js an (Abschnitte zu je 32 Feldern, wachsen zugleich, mit Bauarbeitern
 // und Material, wenn die Wirtschaft läuft, G7) und baut die Gebäude danach der Reihe nach (Baufolge: erst alle Wege, dann Attraktion, Buden, Latrine).
@@ -122,18 +122,27 @@ function anfrage(z,d,haken){function antwort(m){m.art='komplett';m.id=d.id;self.
  function j(u){return fetch(u).then(function(r){return r.json()})}
  (daten?Promise.resolve(daten):Promise.all(['parkgrundriss','gebaeuderegeln','gebaeude','wegklassen','masterplan'].map(function(n){return j('daten/'+n+'.json')}))
    .then(function(x){daten={P:x[0],R:x[1],KAT:x[2].gebaeude,W:x[3],M:x[4]};return daten}))
-  .then(function(D){var t=performance.now(),r=plan(z,d,D);r.ms=performance.now()-t;antwort(r)})
+  .then(function(D){var t=performance.now(),r=d.schieb?schieben(z,d,D):plan(z,d,D);r.ms=performance.now()-t;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 // Reine Rechnung der Anfrage (auch für Node-Tests): D = Datentafeln {P,R,KAT,W,M}
 // Stufe 1 braucht kein Wachsen (masterwachsen.js, N12d2b2; kommt mit N12e3): ohneWachsen spart Rechenzeit
 function plan(z,d,D,MP){MP=MP||root.AT3MASTER||(typeof require==='function'?require('./masterplan.js'):null);var B=BAU(),ohne=d.ohne||[];
  var M=JSON.parse(JSON.stringify(D.M));if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
+ if(d.tausch&&M.stufen[0])M.stufen[0].neu=M.stufen[0].neu.map(function(id){var n=d.tausch[id];return typeof n==='string'&&/^[a-z0-9-]{1,40}$/.test(n)?n:id});      // N12fa: „Suggest another building“
  var gel=gelaende(z,d.x,d.y,d.w||RW,d.h||RH,d.sperr||[],d.start||null),e=MP.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true}),st=e&&e.stufen&&e.stufen[0],v=st&&st.vorschlag;
  if(!v)return{grund:(st&&st.grund)||(e&&e.grund)||'no_space',top:e?e.top:-1};
  var w=wert(v,gel,1,D.W,B.KLASSE),p=pruefen(z,w),nam={};(D.KAT||[]).forEach(function(g){nam[g.id]=g.name});
+ LETZT={v:v,w:gel.w,h:gel.h,x0:gel.x0,y0:gel.y0,sperr:d.sperr||[],stufe:st.name,top:e.top,bereich:st.bereich||null};      // N12fa: für „Place manually“
  return{plan:w,pruef:p,gold:z.bau?z.bau.gold:B.START_GOLD,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),stufe:st.name,top:e.top,bereich:st.bereich||null}}
 
-var KB={ARTEN:ARTEN,STAND:STAND,FELD_TICKS:FELD_TICKS,JE:JE,RW:RW,RH:RH,neu:neu,gelaende:gelaende,wert:wert,pruefen:pruefen,befehl:befehl,schritt:schritt,meld:meld,bild:bild,fest:fest,
+// ── N12fa „Place manually“: der zuletzt gerechnete Vorschlag (LETZT, nur im Weltkern) um schieb = [dx,dy] Felder versetzt. Das Gelände wird am neuen Ort neu gelesen,
+//    damit vorhandene Wege dort mitbenutzt werden, dann wie vor jeder Bestätigung geprüft (ändert nichts). Path sense und Anschluss an die Straße prüft das nicht. ──
+var LETZT=null;
+function schieben(z,d,D){var B=BAU(),s=d.schieb;if(!LETZT)return{grund:'no_plan'};if(!Array.isArray(s)||s.length!==2||!G(s[0],-4096,4096)||!G(s[1],-4096,4096))return{fehler:'invalid'};var L=LETZT;
+ var gel=gelaende(z,um(L.x0+(L.w>>1)+s[0]),L.y0+(L.h>>1)+s[1],L.w,L.h,L.sperr,null),w=wert(L.v,gel,1,D.W,B.KLASSE),p=pruefen(z,w),nam={};(D.KAT||[]).forEach(function(g){nam[g.id]=g.name});
+ return{plan:w,pruef:p,gold:z.bau?z.bau.gold:B.START_GOLD,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),stufe:L.stufe,top:L.top,bereich:L.bereich,hand:1}}
+
+var KB={ARTEN:ARTEN,schieben:schieben,STAND:STAND,FELD_TICKS:FELD_TICKS,JE:JE,RW:RW,RH:RH,neu:neu,gelaende:gelaende,wert:wert,pruefen:pruefen,befehl:befehl,schritt:schritt,meld:meld,bild:bild,fest:fest,
  stand:stand,ausStand:ausStand,abdruck:abdruck,anfrage:anfrage,plan:plan,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=KB;else root.AT3KOMPLETT=KB;
 })(typeof self!=='undefined'?self:this);

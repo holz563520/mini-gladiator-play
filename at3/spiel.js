@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='354a85e6', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='581b7fe1', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -567,29 +567,71 @@ function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;if(!KB_AUS)P.quelle(kbQuelle);if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
-// (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt Gebäude, Wege und Gesamtpreis mit „Confirm & build“ und „Cancel“
-// (die Geistervorschau kommt mit N12f). Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
+// (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt ihn seit N12fa als Geistervorschau (unten) mit fünf Aktionen. Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
 // feste Bilder auf die Karte (Bildtafel daten/lastpark.json). Notausschalter ?n12e=0
 var KB_AUS=/[?&]n12e=0/.test(location.search), KB_M=null, KB_T=null, KB_FEST=[], KB_PLAN=null, KB_WARTE=false;
 function kbQuelle(){if(KB_AUS||(KB_M&&KB_M.stufe>=1)||!GLAD||!GLAD.bauhuette)return[];return[{id:'kb-first-loop',name:t('kb.name'),grund:t('kb.grund'),kosten:KB_PLAN&&KB_PLAN.pruef&&KB_PLAN.pruef.kosten||0,zeigen:kbZeigen}]}
 function kbAuftrag(){var g=GLAD||{},sp=[];if(g.markt)sp.push([g.markt[0]-1,g.markt[1]-1,3,3]);if(g.medicus)sp.push([g.medicus[0]-1,g.medicus[1]-1,3,3]);
  if(g.bauhuette)sp.push([g.bauhuette[0],g.bauhuette[1],5,5]);if(g.zwinger)sp.push([g.zwinger.x,g.zwinger.y,5,5]);
  return{x:g.markt[0],y:g.markt[1],start:[g.markt[0],g.markt[1]],sperr:sp,ohne:g.bauhuette?['drafting-shed']:[]}}
-function kbZeigen(){var el=$('karte');if(!KERN||!KERN.komplett||!GLAD||!GLAD.markt)return;window.AT3SPIEL.angetippt='komplettbau';el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br><span class="leise">'+esc(t('kb.plant'))+'</span>';
- KERN.komplett(kbAuftrag()).then(function(d){window.AT3SPIEL.kbPlan=d;if(window.AT3SPIEL.angetippt!=='komplettbau')return;
-  if(!d||d.aus){el.textContent=t('kb.aus');return}
-  if(d.grund==='already'){el.textContent=t('kb.nein.already');return}
-  if(!d.plan){el.textContent=t('kb.keinPlan',{g:d.grund||d.fehler||'?'});return}
-  KB_PLAN=d;var p=d.plan,q=d.pruef||{},cx=p.x0,cy=p.y0,b=p.bauten[0];if(b&&KARTE)KARTE.geh(p.x0+b.x+(b.w>>1),p.y0+b.y+(b.h>>1));
-  var kann=q.ok&&q.kosten<=d.gold;
-  el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(t('kb.inhalt',{b:d.namen.join(', ')}))+'<br>'+esc(t('kb.wege',{w:q.wege|0,v:q.vorhanden|0,f:q.felder|0}))+
-   '<br><b>'+esc(t('kb.preis',{k:q.kosten|0,g:d.gold|0}))+'</b><br><span class="leise">'+esc(t('kb.folge'))+'</span>'+(q.ok?'':'<br><span class="schlecht">'+esc(t('kb.nein.sonst',{g:q.grund}))+'</span>')+
-   (kann?'':q.ok?'<br><span class="schlecht">'+esc(t('kb.nein.no_gold'))+'</span>':'')+
-   '<br><button class="knopf" id="kbBauen"'+(kann?'':' disabled')+'>'+esc(t('kb.bauen'))+'</button> <button class="knopf klein" id="kbZu">'+esc(t('kb.abbrechen'))+'</button>';
-  $('kbZu').onclick=function(){window.AT3SPIEL.angetippt=null;el.textContent=''};
-  $('kbBauen').onclick=function(){$('kbBauen').disabled=true;KB_WARTE=true;KERN.befehl('kbBauen',p);el.textContent=t('kb.gebaut');sprich(t('kb.gebaut'))}})}
+// N12fa Geistervorschau mit Gesamtkosten und fünf Aktionen (ersetzt den einfachen Knopf aus N12e1). „Show me“ holt den Plan, die Karte zeigt ihn als Geist im
+// AT3-64-Punktmuster (weltkarte.js geist), die Karte darunter die Kosten aufgeschlüsselt. Confirm & build schickt kbBauen (erst dann Bauauftrag und Kosten);
+// Find another location sperrt die gezeigte Fläche für die Suche und rechnet neu; Suggest another building tauscht der Reihe nach eine Bude gegen eine aus
+// daten/geistvorschau.json; Place manually: Antippen der Karte setzt den Geist dorthin (Weltkern prüft den versetzten Plan); Cancel verwirft alles.
+// Lehnt der Weltkern beim Bestätigen ab, weil sich die Welt geändert hat, kommt der neue Plan sofort wieder als Geist und muss erneut bestätigt werden.
+var KBV={nicht:[],tausch:{},slot:0,hand:null,handAn:false,offen:false,d:null}, KB_GV=null, KB_WX=64*9600, KB_GAUS=/[?&]n12f=0/.test(location.search);      // Notausschalter ?n12f=0: kein Geist, nur Confirm & build / Cancel
+function kbUm(x){x%=KB_WX;return x<0?x+KB_WX:x}
+function kbZeigen(){KBV={nicht:[],tausch:{},slot:0,hand:null,handAn:false,offen:true,d:null};kbHolen('')}
+function kbZu(){KBV.offen=false;KBV.handAn=false;window.AT3SPIEL.angetippt=null;if(KARTE&&KARTE.geist)KARTE.geist(null);$('karte').textContent=''}
+function kbHolen(notiz){var el=$('karte');if(!KERN||!KERN.komplett||!GLAD||!GLAD.markt)return;window.AT3SPIEL.angetippt='komplettbau';KBV.offen=true;
+ el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br><span class="leise">'+esc(t(KBV.hand?'kb.hand.prueft':'kb.plant'))+'</span>';var a=kbAuftrag();
+ if(KBV.hand)a.schieb=KBV.hand;else{a.sperr=a.sperr.concat(KBV.nicht);a.tausch=KBV.tausch}
+ Promise.all([KERN.komplett(a),KB_GV?Promise.resolve(KB_GV):holeJson('daten/geistvorschau.json').catch(function(){return{tausch:{}}})]).then(function(x){KB_GV=x[1];kbVorschau(x[0],notiz)})}
+function kbBox(p){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;p.bauten.forEach(function(b){x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
+ for(var i=0;i<p.wege.length;i+=3){x0=Math.min(x0,p.wege[i]);y0=Math.min(y0,p.wege[i+1]);x1=Math.max(x1,p.wege[i]+1);y1=Math.max(y1,p.wege[i+1]+1)}return{x:kbUm(p.x0+x0),y:p.y0+y0,w:x1-x0,h:y1-y0}}
+function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(window.AT3SPIEL.angetippt!=='komplettbau'||!KBV.offen)return;KBV.d=d;
+ function knopf(id,k,an){return '<button class="knopf'+(id==='kbBauen'?'':' klein')+'" id="'+id+'"'+(an===false?' disabled':'')+'>'+esc(t(k))+'</button> '}
+ if(!d||d.aus){el.textContent=t('kb.aus');KARTE&&KARTE.geist&&KARTE.geist(null);return}
+ if(d.grund==='already'){el.textContent=t('kb.nein.already');KARTE&&KARTE.geist&&KARTE.geist(null);return}
+ if(!d.plan){KARTE&&KARTE.geist&&KARTE.geist(null);var anders=KBV.nicht.length>0;
+  el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(anders?t('kb.anderswo.keiner'):t('kb.keinPlan',{g:d.grund||d.fehler||'?'}))+'<br>'+(anders?knopf('kbZurueck','kb.anderswo.zurueck'):'')+knopf('kbZu','kb.abbrechen');
+  if(anders)$('kbZurueck').onclick=function(){KBV.nicht=[];kbHolen('')};$('kbZu').onclick=kbZu;return}
+ KB_PLAN=d;var p=d.plan,q=d.pruef||{},b=p.bauten[0],kann=!!(q.ok&&q.kosten<=d.gold),preis=(q.wege+q.felder)>0?q.kosten/(q.wege+q.felder):1;
+ if(b&&KARTE&&!KBV.handAn)KARTE.geh(kbUm(p.x0+b.x+(b.w>>1)),p.y0+b.y+(b.h>>1));
+ kbGeist(d,!!q.ok);
+ var h='<b>'+esc(t('kb.titel'))+'</b>'+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(t('kb.inhalt',{b:d.namen.join(', ')}))+
+  '<br><span class="leise">'+esc(t('kb.geist'))+'</span>'+
+  '<br>'+esc(t('kb.kosten.bauten',{f:q.felder|0,k:Math.round((q.felder|0)*preis)}))+'<br>'+esc(t('kb.kosten.wege',{w:q.wege|0,k:Math.round((q.wege|0)*preis)}))+
+  ((q.vorhanden|0)?'<br>'+esc(t('kb.kosten.alt',{v:q.vorhanden|0})):'')+
+  '<br><b>'+esc(t('kb.preis',{k:q.kosten|0,g:d.gold|0}))+'</b><br><span class="leise">'+esc(t('kb.folge'))+'</span>'+(d.hand?'<br><span class="leise">'+esc(t('kb.hand.hinweis'))+'</span>':'')+
+  (q.ok?'':'<br><span class="schlecht">'+esc(t('kb.nein.sonst',{g:q.grund}))+'</span>')+(kann?'':q.ok?'<br><span class="schlecht">'+esc(t('kb.nein.no_gold'))+'</span>':'')+
+  (KBV.handAn?'<br><b>'+esc(t('kb.hand.tippen'))+'</b>':'')+
+  '<br>'+knopf('kbBauen','kb.bauen',kann)+(KB_GAUS?'':knopf('kbAnderswo','kb.anderswo')+knopf('kbAnderes','kb.anderes',kbSlots(p).length>0)+knopf('kbHand',KBV.handAn?'kb.hand.fertig':'kb.vonhand'))+knopf('kbZu','kb.abbrechen');
+ el.innerHTML=h;
+ $('kbZu').onclick=kbZu;
+ $('kbBauen').onclick=function(){$('kbBauen').disabled=true;KB_WARTE=true;KBV.handAn=false;if(KARTE&&KARTE.geist)KARTE.geist(null);KERN.befehl('kbBauen',p);el.textContent=t('kb.gebaut');sprich(t('kb.gebaut'))};
+ if(KB_GAUS)return;
+ $('kbAnderswo').onclick=function(){if(KBV.nicht.length>=6)KBV.nicht.shift();var r=kbBox(p);KBV.nicht.push([r.x-2,r.y-2,r.w+4,r.h+4]);KBV.hand=null;KBV.handAn=false;kbHolen('')};
+ $('kbAnderes').onclick=function(){var S=kbSlots(p);if(!S.length)return;var o=S[KBV.slot++%S.length],L=[o].concat(KB_GV.tausch[o]),cur=KBV.tausch[o]||o,nx=L[(L.indexOf(cur)+1)%L.length];
+  if(nx===o)delete KBV.tausch[o];else KBV.tausch[o]=nx;KBV.hand=null;KBV.handAn=false;KBV.neu=nx;kbHolen('')};
+ $('kbHand').onclick=function(){KBV.handAn=!KBV.handAn;kbVorschau(d,'')};
+ if(KBV.neu){var nb=p.bauten.map(function(x){return x.id}).indexOf(KBV.neu);KBV.neu=null;if(nb>=0)$('weltInfo').textContent=t('kb.anderes.ok',{b:d.namen[nb]})}}
+// Tauschbare Buden im Plan: ursprüngliche Kennungen (vor dem Tausch) mit Alternativen in daten/geistvorschau.json
+function kbSlots(p){var T=(KB_GV&&KB_GV.tausch)||{},ur={};Object.keys(KBV.tausch).forEach(function(o){ur[KBV.tausch[o]]=o});
+ return p.bauten.map(function(b){return ur[b.id]||b.id}).filter(function(id){return Array.isArray(T[id])&&T[id].length})}
+// Geist auf die Karte: Wege, Gebäude (Bild aus der Bildtafel wie fertige Gebäude), Häuschen; ok = Prüfung grün
+function kbGeist(d,ok){if(KB_GAUS||!KARTE||!KARTE.geist)return;var p=d.plan;
+ Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];if(KBV.d!==d||!KBV.offen)return;
+  var W=[],L=[],i;for(i=0;i<p.wege.length;i+=3)W.push(kbUm(p.x0+p.wege[i]),p.y0+p.wege[i+1],p.wege[i+2]);
+  p.bauten.forEach(function(b){var bi=window.AT3KOMPLETT.bild(KB_T,b.id,b.dreh);L.push({art:bi.art,x:kbUm(p.x0+b.x+(b.w>>1)),y:p.y0+b.y+(b.h>>1),r:0,X0:kbUm(p.x0+b.x),Y0:p.y0+b.y,w:b.w,h:b.h});
+   ['ein','aus'].forEach(function(s){var q=b[s];if(q&&KB_T.haeuschen)L.push({art:KB_T.haeuschen[s],x:kbUm(p.x0+q[0]),y:p.y0+q[1],r:b.dreh&1,X0:kbUm(p.x0+q[0]),Y0:p.y0+q[1],w:1,h:1})})});
+  L.forEach(function(e){if(!geladen.objekte[e.art])SPAET[e.art]=1;spaetObjekt(e.art)});
+  KARTE.geist({wege:W,bauten:L,ok:ok,hand:KBV.handAn,tipp:kbHandTipp,an:function(){return KBV.offen&&window.AT3SPIEL.angetippt==='komplettbau'}})}).catch(function(e){console.warn('Geistervorschau:',e)})}
+// Place manually: Mitte des gezeigten Plans an das angetippte Feld (Versatz gegen den zuletzt gerechneten Vorschlag, der Weltkern prüft neu)
+function kbHandTipp(X,Y){var d=KBV.d;if(!KBV.handAn||!d||!d.plan)return;var r=kbBox(d.plan),dx=X-kbUm(r.x+(r.w>>1)),dy=Y-(r.y+(r.h>>1));if(dx>KB_WX/2)dx-=KB_WX;else if(dx<-KB_WX/2)dx+=KB_WX;
+ var h=KBV.hand||[0,0];KBV.hand=[h[0]+dx,h[1]+dy];kbHolen('')}
 function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
- if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}
+ if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
  if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;if(offen||KB_M.offen)$('weltInfo').textContent=t('kb.laeuft',{o:KB_M.offen,b:offen});else if(!beiKomplett.fertig){beiKomplett.fertig=true;$('weltInfo').textContent=t('kb.fertig')}}
  var nf=KB_M?KB_M.bauten.filter(function(b){return b.fertig}).length:0;if(!nf){if(KB_FEST.length){KB_FEST=[];festAlle(FEST_BASIS)}if(PT_O&&PT_O.wartet)festAlle(FEST_BASIS);return}
  Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];KB_FEST=window.AT3KOMPLETT.fest(KB_M,KB_T);

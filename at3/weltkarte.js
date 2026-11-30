@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='354a85e6', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='581b7fe1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -218,6 +218,7 @@ var t0=performance.now();
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
+  if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
   if(wzPfad&&lod<STUFEN)pfadMalen(CX,CY,Z,W,H);
   if(gelPlan&&lod<STUFEN)gelPlanMalen(CX,CY,Z,W,H);      // N11a3
@@ -800,6 +801,31 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   else{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<4;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();g.stroke()}
   if(a.fx!=null){var q=P(a.fx+Math.round((cam.x-a.fx)/WX)*WX+.5,a.fy+.5);kreuz(q[0],q[1])}}
 
+ // N12fa: Geistervorschau eines Bauvorhabens im AT3-64-Punktmuster (spiel.js kbGeist). geist = {wege: [X,Y,Wegbyte …], bauten: [{art,x,y,r,X0,Y0,w,h}], ok, hand,
+ // tipp(X,Y), an()}. Wege: je Feld ein paar Punkte in der Farbe ihrer Klasse (Hauptrundweg, Nebenweg, Dienstweg, Warteschleife), Gebäude: das echte Bild jedes
+ // zweite Bildpunkt (Schachbrett, sonst ganz durchsichtig, keine Zwischenfarben), dazu Punkte auf dem Umriss der Fläche (grün = passt, rot = passt nicht).
+ // Das Punktbild entsteht einmal je Bild und Zoomstufe (nur solange eine Vorschau offen ist, höchstens eins je Bild), danach nur Kopieren; nur Sichtbares, nichts wird gebacken (Regel 20).
+ // an(): ist die Vorschau im Spiel nicht mehr offen, verschwindet der Geist von selbst. hand: Antippen der Karte setzt den Geist dorthin (tipp).
+ var geist=null, GBILD=new Map(), GFARBE=null, GNEU=0;
+ function geistSetzen(d){geist=d&&(d.wege||d.bauten)?{wege:d.wege||[],bauten:(d.bauten||[]).slice().sort(function(a,b){return(a.x+a.y)-(b.x+b.y)}),ok:d.ok!==false,hand:!!d.hand,tipp:d.tipp||null,an:d.an||null}:null;M.geistWege=geist?geist.wege.length/3:0;M.geistBauten=geist?geist.bauten.length:0;plan()}
+ function geistFarben(){if(GFARBE)return GFARBE;var P=S.PALETTEN[S.PALETTE].farben,f=function(r,gg,b){return P[S.naechste(r,gg,b,S.PALETTE)]};
+  return GFARBE={rand:f(36,20,10),haupt:f(240,200,104),neben:f(214,190,140),dienst:f(150,120,80),schlange:f(200,80,60),ok:f(180,204,108),nein:f(224,90,52)}}
+ function geistBild(art,r,Z,darf){var k=art+':'+(r|0)+':'+Z;if(GBILD.has(k))return GBILD.get(k);if(!darf)return null;GNEU=1;if(!((art+':'+(r|0)) in FBILD)){festBild(art,r);return null}var B=FBILD[art+':'+(r|0)];if(!B)return null;      // erst das Bild vorzeichnen, das Punktbild im nächsten Bild
+ if(GBILD.size>48)GBILD.clear();
+  var w=Math.max(1,Math.round(B.w/Z)),h=Math.max(1,Math.round(B.h/Z)),c=document.createElement('canvas');c.width=w;c.height=h;var x2=c.getContext('2d');x2.imageSmoothingEnabled=false;x2.drawImage(B.c,0,0,w,h);
+  var id=x2.getImageData(0,0,w,h),d=id.data;for(var y=0;y<h;y++)for(var x=(y&1)^1;x<w;x+=2)d[(y*w+x)*4+3]=0;for(var i=3;i<d.length;i+=4)if(d[i]&&d[i]<255)d[i]=255;x2.putImageData(id,0,0);      // Schachbrett, ganz oder gar nicht
+  var e={c:c,ax:Math.round(B.ax/Z),ay:Math.round(B.ay/Z)};GBILD.set(k,e);return e}
+ function geistMalen(CX,CY,Z,W,H){var A=geist;if(A.an&&!A.an()){geist=null;M.geistWege=M.geistBauten=0;return}var F=geistFarben(),r=Math.max(2,Math.round(3/Z)),d=Math.max(4,Math.round(9/Z)),viel=Z<=2,n=0,i,k,P=[];
+  function bei(x,y){var X=Math.floor(x),Y=Math.floor(y);x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(X),Y);if(h==null)h=cam.z;return[((x-y)*32-CX)/Z+W/2,((x+y)*16-h*8-CY)/Z+H/2]}
+  var L=A.wege;for(i=0;i<L.length;i+=3){var q=bei(L[i]+.5,L[i+1]+.5);if(q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)continue;n++;var b=L[i+2],kl=(b&7)===5?'schlange':['neben','haupt','neben','dienst'][(b>>6)&3],sx=Math.round(q[0]),sy=Math.round(q[1]);
+   P.push(sx,sy,kl);if(viel)P.push(sx-d,sy,kl,sx+d,sy,kl,sx,sy-(d>>1),kl,sx,sy+(d>>1),kl)}
+  A.bauten.forEach(function(e){var fa=A.ok?'ok':'nein',j;for(j=0;j<=e.w;j++){P.push.apply(P,ecke(e.X0+j,e.Y0,fa));P.push.apply(P,ecke(e.X0+j,e.Y0+e.h,fa))}for(j=1;j<e.h;j++){P.push.apply(P,ecke(e.X0,e.Y0+j,fa));P.push.apply(P,ecke(e.X0+e.w,e.Y0+j,fa))}});
+  function ecke(x,y,fa){var q=bei(x,y);return q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20?[]:[Math.round(q[0]),Math.round(q[1]),fa]}
+  var nb=0,neu=0,t0=performance.now(),fehlt=0;A.bauten.forEach(function(e){var q=bei(e.x+.5,e.y+.5),dr=!neu&&performance.now()-t0<4;GNEU=0;var B=geistBild(e.art,e.r,Z,dr);if(GNEU)neu++;if(!B){fehlt++;return}if(q[0]+B.c.width<-20||q[0]-B.c.width>W+20||q[1]+B.c.height<-20||q[1]-B.c.height>H+20)return;nb++;g.drawImage(B.c,Math.round(q[0]-B.ax),Math.round(q[1]-B.ay))});
+  g.fillStyle=F.rand;for(k=0;k<P.length;k+=3)g.fillRect(P[k]-1,P[k+1]-1,r+2,r+2);      // Punkte über die Bilder: Umriss der Flächen bleibt sichtbar
+  for(k=0;k<P.length;k+=3){g.fillStyle=F[P[k+2]];g.fillRect(P[k],P[k+1],r,r)}
+  M.geistSicht=n;M.geistBilder=nb;if(fehlt&&geist)setTimeout(plan,16)}      // höchstens ein neues Punktbild je Bild (Regel 20), die Umrisspunkte stehen schon
+
  // N11a2: Auswahl des Geländewerkzeugs. wzGel = {x,y,w,h: Ecken-Rechteck, hs: Stufe je Ecke (Zeilen, null = Kamerahöhe), ok: true/false/null}.
  // N11b3b: auch Geisterstück der Brücke (1 Feld = 2 × 2 Ecken auf Deckhöhe), pf = Pfeilerlänge je Ecke in Stufen (Linie nach unten).
  // Umriss auf der echten Höhe jeder Ecke, Punkt an jeder Ecke; eine einzelne Ecke als Raute. Kein Bodenbild, nur ein paar Linien.
@@ -873,7 +899,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var radZeit=0;cv.addEventListener('wheel',function(e){e.preventDefault();var t=performance.now();if(t-radZeit<160)return;radZeit=t;zoom(e.deltaY>0?1:-1)},{passive:false});
  function feldBei(cx,cy){return new Promise(function(ok){if(!bk)return ok(null);var r=cv.getBoundingClientRect(),Z=zf(),f=cv.width/(r.width||1),id=++feldNr;feldOk[id]=ok;
   bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,py:(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z})})}
- function tipp(cx,cy){if(wahl){if(cam.lod<STUFEN&&!glob)feldBei(cx,cy).then(function(fd){var w=fd&&fd.x!=null?fd:weltBei(cx,cy);if(w&&wahl)wahl.beiTipp(w.x,w.y)});else{var w=weltBei(cx,cy);if(w)wahl.beiTipp(w.x,w.y)}return}
+ function tipp(cx,cy){if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y));return}      // N12fa: Geist von Hand setzen
+ if(wahl){if(cam.lod<STUFEN&&!glob)feldBei(cx,cy).then(function(fd){var w=fd&&fd.x!=null?fd:weltBei(cx,cy);if(w&&wahl)wahl.beiTipp(w.x,w.y)});else{var w=weltBei(cx,cy);if(w)wahl.beiTipp(w.x,w.y)}return}
   if(glob){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),R=globR(),x=((cx-r.left)*f-cv.width/2)/R,y=-((cy-r.top)*f-cv.height/2)/R,q=x*x+y*y;if(q>=1)return;
    var z=Math.sqrt(1-q),cl=Math.cos(glob.lat),sl=Math.sin(glob.lat),la=Math.asin(y*cl+z*sl),lo=glob.lon+Math.atan2(x,z*cl-y*sl),gx=modu(lo/ZP,1)*WX,gy=(.5-la/Math.PI)*WY;
    if(!N7B2||!o.beiStadt){zurKarte(gx,gy,3);return}var gl={lon:glob.lon,lat:glob.lat,R:R};   // N7b2: Großstadt oder Hauptstadt unter dem Finger → Stadtkarte, sonst Sprung in die Karte
@@ -936,6 +963,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},
   besucherBild:function(t){var F=BFIG.get(t);return F?{w:F.w,h:F.h,p64:F.p64,vh:F.vh,fw:FK.w,fh:FK.h,ax:FK.ax,ay:FK.ay,vhN:FK.vhN||0,gehen:FK.gehen|0,stehen:FK.stehen|0}:null},      // AR2c1: für First Person (AR2c2)
   besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,fest:festSetzen,
+  geist:function(d){geistSetzen(d)},geistInfo:function(){return geist?{wege:geist.wege.length/3,bauten:geist.bauten.map(function(e){return e.art}),ok:geist.ok,hand:geist.hand,sicht:M.geistSicht|0,bilder:M.geistBilder|0}:null},      // N12fa
   festListe:function(){return FEST.map(function(e){return{art:e.art,x:e.x,y:e.y,r:e.r,anl:e.anl,sx:e.sx,sy:e.sy,bild:!!FBILD[e.art+':'+(e.r|0)]}})},
   meute:meute,meuteListe:function(){var tk=plTick(),L=[];MEUTE.forEach(function(m){var p=meLage(m.t,tk);m.h.forEach(function(e){L.push({id:e.d.id,name:e.d.name,q:m.t.q,zu:m.t.zu,x:p[0],y:p[1],geht:p[2],sx:e.sx,sy:e.sy})})});return L},      // N10c2b1
   tiereListe:function(){var t=performance.now(),L=[];TIER.forEach(function(e,id){var p=tierLage(e,t);L.push({id:id,x:p[0],y:p[1],dir:e.dir,zust:e.zust,bild:!!TBILD,sx:e.sx,sy:e.sy})});return L},
