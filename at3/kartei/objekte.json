@@ -34104,6 +34104,78 @@
    "name": "Log Upper Wall C",
    "status": "uebernommen",
    "datei": "obj/bk-block-wand-oben-c.json"
+  },
+  {
+   "id": "elend-berg-opium-sued",
+   "version": 1,
+   "typ": 23000,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-opium-sued.json"
+  },
+  {
+   "id": "elend-berg-opium-ost",
+   "version": 1,
+   "typ": 23001,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-opium-ost.json"
+  },
+  {
+   "id": "elend-berg-opium-nord",
+   "version": 1,
+   "typ": 23002,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-opium-nord.json"
+  },
+  {
+   "id": "elend-berg-opium-west",
+   "version": 1,
+   "typ": 23003,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-opium-west.json"
+  },
+  {
+   "id": "elend-berg-hasch-sued",
+   "version": 1,
+   "typ": 23004,
+   "kat": "anlage",
+   "name": "Pass Hemp Press S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-hasch-sued.json"
+  },
+  {
+   "id": "elend-berg-hasch-ost",
+   "version": 1,
+   "typ": 23005,
+   "kat": "anlage",
+   "name": "Pass Hemp Press E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-hasch-ost.json"
+  },
+  {
+   "id": "elend-berg-hasch-nord",
+   "version": 1,
+   "typ": 23006,
+   "kat": "anlage",
+   "name": "Pass Hemp Press N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-hasch-nord.json"
+  },
+  {
+   "id": "elend-berg-hasch-west",
+   "version": 1,
+   "typ": 23007,
+   "kat": "anlage",
+   "name": "Pass Hemp Press W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-hasch-west.json"
   }
  ]
 }
