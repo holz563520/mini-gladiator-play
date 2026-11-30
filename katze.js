@@ -12,6 +12,8 @@
 (()=>{
 const TAU=Math.PI*2,CM=180/81,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const KATZE={};window.KATZE=KATZE;KATZE.CM=CM;
+// Flinker (Rückmeldung Thomas 30.11.2026): schneller anfahren, schneller ducken und abspringen. Notausschalter KATZE.FLINK=0 bzw. Adresse ?katzeFlink=0.
+KATZE.FLINK=1;try{if(new URLSearchParams(location.search).get('katzeFlink')==='0')KATZE.FLINK=0;}catch{}
 
 // ---------------------------------------------------------------- Zufall (wie dist/hund.js und dist/baer.js)
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -185,7 +187,7 @@ function curPose(a,t,SH){const P=a.pose;if(!P||P.mode!==a.mode&&!P.to){const set
 // Haltung wechseln. Vom Sitzen ins Liegen rutschen die Vorderpfoten vor, alles andere geht direkt.
 function setMode(a,mode,t=performance.now()/1000,queued=false){if(!MODES.includes(mode)||a.jump)return;const SH=a.SH||shapeOf(a.cat);if(!queued)a.queue.length=0;
  const from={...curPose(a,t,SH)},was=a.pose?.mode||a.mode;if(mode===was&&!a.pose?.to)return;
- const heavy=cl(a.cat.weight/200,.3,2),dur=(mode==='crouch'||was==='crouch'?.5:.75)+.35*heavy;
+ const heavy=cl(a.cat.weight/200,.3,2),dur=KATZE.FLINK&&a.leapWant&&mode==='crouch'?.18+.08*heavy:(mode==='crouch'||was==='crouch'?.5:.75)+.35*heavy;// zum Sprung duckt sie sich blitzschnell (flink)
  a.mode=mode;a.pose={mode,from,to:poseSet(mode,SH),t0:t,dur,cur:from};}
 KATZE.MODES=MODES;KATZE.setMode=setMode;KATZE.poseSet=poseSet;
 KATZE.snap=(a,mode)=>{a.mode=mode;a.pose=null;a.queue.length=0;a.jump=null;a.v=0;a.gs=0;a.gb=0;a.go=null;a.want=null;a.leapWant=false;a.turn=null;a.turnWant=false;a.tl=0;};
@@ -217,7 +219,7 @@ KATZE.turn=a=>{a.turnWant=true;};KATZE.facing=a=>a.facing||1;
 // Sprungweite in Einheiten, abgeleitet aus Schnelligkeit, Kraft und Gewicht (kein eigener Wert; vorläufig, wird in KA25 eingemessen)
 KATZE.leapRange=D=>cl(95+.5*D.stats.tempo+.45*D.stats.kraft-12*Math.log2(D.weight/100),60,260);
 function startJump(a,t,SH){const D=a.cat,sz=szOf(D,SH),hs=Math.sqrt(cl(D.weight/200,.3,2)),range=Math.min(KATZE.leapRange(D),a.leapDist||1e9)/sz,h=.12*range,Tf=2*Math.sqrt(2*h*sz/441);// 441 Einheiten/s² = Erdbeschleunigung
- const tw=.5,t1=tw+.2*hs,t2=t1+Tf,ta=t2+.14,t3=ta+.36*hs,F=[[0,'crouch'],[tw,'crouch'],[t1,'launch'],[t1+.38*Tf,'fly'],[t1+.78*Tf,'reach'],[t2,'touch'],[ta,'absorb'],[t3,'stand']].map(([tt,m])=>({t:tt,P:poseSet(m,SH),m:{}}));
+ const tw=KATZE.FLINK?.24:.5,t1=tw+(KATZE.FLINK?.17:.2)*hs,t2=t1+Tf,ta=t2+.14,t3=ta+.36*hs,F=[[0,'crouch'],[tw,'crouch'],[t1,'launch'],[t1+.38*Tf,'fly'],[t1+.78*Tf,'reach'],[t2,'touch'],[ta,'absorb'],[t3,'stand']].map(([tt,m])=>({t:tt,P:poseSet(m,SH),m:{}}));
  // Steigungen je Station: null, wo die Richtung wechselt oder ein Wert stehen bleibt (stehende Pfoten bleiben stehen, nichts schwingt über)
  for(const k of KEYS)for(let i=0;i<F.length;i++){if(i===0||i===F.length-1){F[i].m[k]=0;continue;}const d0=(F[i].P[k]-F[i-1].P[k])/(F[i].t-F[i-1].t),d1=(F[i+1].P[k]-F[i].P[k])/(F[i+1].t-F[i].t);F[i].m[k]=d0*d1<=0?0:2*d0*d1/(d0+d1);}
  const vx=(range-2)/(Tf+.3*(t1-tw)+.3*(ta-t2));a.jump={t0:t,d0:a.dist||0,tw,t1,t2,ta,t3,Tf,h,vx,dA:.3*vx*(t1-tw),dB:.3*vx*(ta-t2),range,frames:F};a.mode='crouch';a.pose=null;}
@@ -227,7 +229,7 @@ const jumpV=(J,u)=>u<=J.tw||u>=J.ta?0:u<J.t1?.6*J.vx*(u-J.tw)/(J.t1-J.tw):u<J.t2
 function jumpPose(a,t){const J=a.jump,u=cl(t-J.t0,0,J.t3),F=J.frames;let i=0;while(i<F.length-2&&u>=F[i+1].t)i++;
  const A=F[i],B=F[i+1],h=B.t-A.t,s=cl((u-A.t)/h,0,1),s2=s*s,s3=s2*s,h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2,cur={};
  for(const k of KEYS)cur[k]=h00*A.P[k]+h10*h*A.m[k]+h01*B.P[k]+h11*h*B.m[k];
- if(u<J.tw){const e=smooth(cl(u/.12,0,1))*smooth(cl((J.tw-u)/.1,0,1)),w=u*TAU*5.5;cur.hx+=.8*e*Math.sin(w);cur.hy+=.35*e*Math.sin(w+1.3);cur.tc+=.3*e*Math.sin(w*.5);}
+ if(u<J.tw){const e=smooth(cl(u/.12,0,1))*smooth(cl((J.tw-u)/.1,0,1)),w=u*TAU*(KATZE.FLINK?8:5.5);cur.hx+=.8*e*Math.sin(w);cur.hy+=.35*e*Math.sin(w+1.3);cur.tc+=.3*e*Math.sin(w*.5);}
  const f=(u-J.t1)/J.Tf;cur.z=f>0&&f<1?4*J.h*f*(1-f):0;
  const hb=u<J.t1?-jumpWay(J,u):-J.dA*(1-smooth(cl(f/.3,0,1))),fb=u<J.t2?J.dB*smooth(cl(f,0,1)):J.dB-(jumpWay(J,u)-J.dA-J.vx*J.Tf);cur.tdx+=hb;cur.ax+=hb;cur.wx+=fb;return cur;}
 // Einen Zeitschritt rechnen (einmal je Bild vor dem Zeichnen). Kosten: ein paar Rechnungen, kein Zeichnen.
@@ -242,7 +244,7 @@ function step(a,dt,t){dt=cl(dt,0,.05);let bd=1;const D=a.cat,SH=a.SH||shapeOf(D)
   // rückwärts (KA3b, wie BAER a.back): a.back = 1 lässt den Gang rückwärts laufen, die Pfoten stehen dabei fest; Richtungswechsel nur im Stand
   if(v<1)a.bdir=a.back?-1:1;bd=a.bdir||1;if(bd!==(a.back?-1:1))vT=0;
   // Tempo: Katzen kommen schnell in Fahrt; die Gangart folgt dem Tempo (Schritt, Trab, Galopp), Schleichen nur auf Befehl
-  const acc=(60+1.2*Math.max(vT,v))/hs*(vT<v?1.4:1);v+=cl(vT-v,-acc*dt,acc*dt);
+  const acc=(KATZE.FLINK?(240+1.6*Math.max(vT,v)):(60+1.2*Math.max(vT,v)))/hs*(vT<v?1.4:1);v+=cl(vT-v,-acc*dt,acc*dt);// flink: in gut einer Sekunde im vollen Galopp
   const slow=a.go==='stalk'||!a.go&&a.gk==='stalk';a.gk=v>210*pc?'gallop':v>80*pc?'trot':slow&&v<30*pc?'stalk':'walk';
   const W=a.gw||(a.gw=[0,1,0,0]),ki=GK.indexOf(a.gk);let sum=0,len=0;for(let k=0;k<4;k++){W[k]+=cl((k===ki?1:0)-W[k],-dt*3.2,dt*3.2);sum+=W[k];}
   for(let k=0;k<4;k++){W[k]/=sum;len+=W[k]*GAITS[GK[k]].stride/GAITS[GK[k]].duty;}

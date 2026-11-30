@@ -44,8 +44,10 @@
 const M=window.MG,C=window.KATZE,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2,MC=4.2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1},force:null};C.K=K;
-try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeNah')==='0')K.OPT.nah=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;}catch{}
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1},force:null};C.K=K;
+try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeNah')==='0')K.OPT.nah=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;if(q.get('katzeFlink')==='0')K.OPT.flink=0;}catch{}
+// Flink (Rückmeldung Thomas 30.11.2026): sprintet früher und schneller heran, weicht bei jedem Treffer zurück, zerrt ein Opfer am Boden sofort von den anderen weg,
+// lauert kürzer, springt schneller. Schalter K.OPT.flink (zusammen mit KATZE.FLINK in dist/katze.js), Adresse ?katzeFlink=0.
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Threat display','Drohen','Bleibt stehen, legt die Ohren an, brüllt, der Schwanz peitscht, Scheinhieb mit der Pranke.'],
@@ -156,8 +158,9 @@ function dodge(d,a,boost=1){if(d.mode==='dodge'&&(a.x-d.x)*C.facing(d.fig)>0)ret
 function afterHit(d,a,wd){if(d.g.dead)return;const t=S.battle?.time||0;
  if(K.OPT.reakt&&!HOLD.includes(d.mode)&&!d.fig.jump&&a){
   // schwerer Treffer: wirft sie einen Schritt zurück (nicht mitten im eigenen Angriff, nicht im Lauf), danach Gegenangriff
-  if((d.recoilNext||wd>=K.OPT.wucht)&&t-(d.recoilAt||-9)>2&&(d.fig.v||0)<60&&['approach','stalk','feint','dodge'].includes(d.mode)){d.recoilNext=false;d.recoilAt=t;d.recoils++;d.from=a.id;state(d,'recoil',.6);d.retort=a.id;d.retortUntil=t+1.8;d.grudge=a.id;
-   log('The blow throws '+d.g.name+' back a step. It snarls and comes straight back.');}
+  const fl=K.OPT.flink,frei=fl?['approach','stalk','feint','dodge','threat'].includes(d.mode)||d.mode==='pounce'&&d.phase===0:['approach','stalk','feint','dodge'].includes(d.mode);
+  if((d.recoilNext||wd>=(fl?.5:K.OPT.wucht))&&t-(d.recoilAt||-9)>(fl?.7:2)&&(fl||(d.fig.v||0)<60)&&frei){d.recoilNext=false;d.recoilAt=t;d.recoils++;d.from=a.id;d.recoilW=cl(wd/K.OPT.wucht,.5,1.6);if(d.fig.mode==='crouch')C.pose(d.fig,'stand');state(d,'recoil',fl?.45+.2*d.recoilW:.6);// flink: jeder echte Treffer, Weg nach Wuchtd.retort=a.id;d.retortUntil=t+1.8;d.grudge=a.id;
+   log(wd>=K.OPT.wucht?'The blow throws '+d.g.name+' back a step. It snarls and comes straight back.':d.g.name+' flinches back from the blade, ears flat, and comes again.');}
   // sonst: der Kopf schnellt zum Angreifer, sie schlägt oder beißt zurück, sobald er in Reichweite ist
   else if(wd>.5&&['approach','stalk','feint'].includes(d.mode)&&Math.random()<.45+.4*d.P.wild){d.retort=a.id;d.retortUntil=t+1.3;d.grudge=a.id;if(d.mode!=='approach')state(d,'approach');}}
  if(HOLD.includes(d.mode)||CHOLD.includes(d.mode)){d.interrupt=(d.interrupt||0)+wd;if(d.interrupt>=d.P.interrupt*.3){releaseVictim(d);d.grudge=a.id;state(d,'approach');d.cool=.3;log(a.g.name+' drives '+d.g.name+' off its victim.');}}}
@@ -262,7 +265,7 @@ function mouthWorld(b){const R=b.fig._R,s=scaleOf(b),f=C.facing(b.fig);if(!R)ret
 
 // ---------------------------------------------------------------- Bewegung: der Körper kommt nur so weit voran, wie die Beine laufen (KATZE.step, fig.dist)
 const BX=[110,930],BY=[190,605];
-function brake(b){const v=b.fig.v||0,hs=Math.sqrt(cl(b.katze.weight/200,.3,2));return v*v/(2*(60+1.2*v)/hs*1.4)*scaleOf(b);}
+function brake(b){const v=b.fig.v||0,hs=Math.sqrt(cl(b.katze.weight/200,.3,2));return v*v/(2*((C.FLINK?240+1.6*v:60+1.2*v))/hs*1.4)*scaleOf(b);}
 function head(b,tx,ty,gait,durch){const fig=b.fig,dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1,want=dx>=0?1:-1;
  fig.back=0;if((fig.bdir||1)<0&&(fig.v||0)>1){C.go(fig,null);return d;}// kommt sie aus dem Rückwärtsgang, hält sie erst an
  if(Math.abs(dx)>12&&want!==C.facing(fig)&&!fig.turn&&!fig.turnWant)C.turn(fig);
@@ -395,7 +398,7 @@ function chooseTarget(b){const L=foes(b);if(!L.length)return null;
 const WXof=b=>b.P.SH.L*.5+1.2,leapMax=b=>(b.P.leap/b.P.sz-2+WXof(b))*scaleOf(b),leapMin=b=>(34+WXof(b))*scaleOf(b);
 K.leapMax=leapMax;K.leapMin=leapMin;
 // Wie schnell der Gegner auf die Katze zukommt (Bildpunkte je Sekunde) und wie lange Ducken und Wackeln bis zum Absprung dauern
-const closing=(b,T)=>{const dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1;return cl(-((b.tvx||0)*dx+(b.tvy||0)*dy)/d,0,220);},PREP=2,FLY=1.15;
+const closing=(b,T)=>{const dx=T.x-b.x,dy=T.y-b.y,d=Math.hypot(dx,dy)||1;return cl(-((b.tvx||0)*dx+(b.tvy||0)*dy)/d,0,220);},PREP=2,FLY=1.15;const prep=()=>K.OPT.flink?1:PREP;// flink: Ducken und Absprung dauern nur noch rund eine halbe Sekunde
 // Plan vor dem Angriff (KA3b): Anschleichen und Umkreisen aus der Ferne, Scheinangriff aus mittlerer Entfernung; selten, vorläufig (KA25)
 function planOf(b,T,d){const w=b.wantPlan;b.wantPlan=null;if(w)return w;
  if(pride(b)&&K.OPT.sprung&&b.flanks<2&&d>leapMin(b)+60&&mates(b).some(m=>isLion(m)&&m.tvId===T.id&&dist(m,T)<d)&&Math.random()<.75){b.flanks++;return 'stalk';}// KA4a Rudel: ein anderer Löwe ist näher dran, dieser geht außen herum nach hintenif(b.energy<40||K.lame(b)>.3)return null;
@@ -422,7 +425,7 @@ function prideTarget(b,L){
   if(dist(b,V)<520)return V;}
  const tg=mates(b).filter(isLion).map(m=>act(m.tvId)).filter(a=>a&&L.includes(a));// sonst die Beute des nächsten Rudelgefährten
  return tg.length?tg.sort((p,q)=>dist(p,b)-dist(q,b))[0]:null;}
-function canWrestle(b,T,any){if(!T||!T.katze||T.g.dead||b.g.dead||T.fig.jump||T.fig.turn||b.fig.jump||T.heldBy)return false;
+function canWrestle(b,T,any){if(!T||!T.katze||T.g.dead||b.g.dead||T.fig.jump||T.fig.turn||b.fig.jump||T.heldBy)return false;if(K.OPT.flink&&((T.fig.v||0)>60||(b.fig.v||0)>60||T.mode==='recoil'||b.mode==='recoil'))return false;// flink: nicht aus vollem Lauf oder Zurückweichen heraus aufrichten
  if(!['approach','threat','stalk','feint','recoil'].includes(T.mode)&&!(any&&T.mode==='dodge'))return false;
  const dx=T.x-b.x;return Math.abs(dx)<reachOf(b)+reachOf(T)+(any?40:20)&&Math.abs(T.y-b.y)<34&&C.facing(T.fig)===(dx<=0?1:-1)&&C.facing(b.fig)===(dx>=0?1:-1);}
 function startWrestle(b,T){const dur=rnd(2,3.4);for(const [x,y] of [[b,T],[T,b]]){releaseVictim(x);if(x.fig.mode!=='stand')C.pose(x.fig,'stand');state(x,'wrestle',dur);x.partner=y.id;x.inClinch=true;x.targetId=y.id;}
@@ -551,7 +554,7 @@ function lionize(b,on){for(const a of b.actors)if(a.katze){if(on){a._ln=a.lion;a
 function bstate(x,mode,dur=0){x.mode=mode;x.clock=0;x.duration=dur;x.struck=false;x.ticks=0;x.aimPt=null;x.leap=null;x.rush=false;}// wie state() in baer-kampf.js
 const RING_OK=['approach','back','threat','swipe','bite','slam','recoil','dodge'];
 function canRing(W,c){return !!(K.OPT.baer&&K.OPT.ringen&&W?.bear&&c?.katze&&!W.g.dead&&!c.g.dead&&!W.fled&&!c.fled&&RING_OK.includes(W.mode)&&!W.leap&&!W.fig.turn&&(W.fig.v||0)<70&&
- ['approach','threat','stalk','feint','recoil','dodge','swipe','bite','flurry'].includes(c.mode)&&!c.fig.jump&&!c.fig.turn&&!c.inClinch&&Math.abs(c.y-W.y)<34&&Math.abs(c.x-W.x)<reachOf(c)+70*W.P.sz);}
+ ['approach','threat','stalk','feint','recoil','dodge','swipe','bite','flurry'].includes(c.mode)&&!c.fig.jump&&!c.fig.turn&&!c.inClinch&&!(K.OPT.flink&&((c.fig.v||0)>60||c.mode==='recoil'))&&Math.abs(c.y-W.y)<34&&Math.abs(c.x-W.x)<reachOf(c)+70*W.P.sz);}
 function startRing(W,c,byCat){releaseVictim(c);if(c.fig.mode!=='stand')C.pose(c.fig,'stand');state(c,'wrestle',rnd(2.6,4.2));c.partner=W.id;c.inClinch=true;c.targetId=W.id;
  bstate(W,'kring',99);W.kring=c.id;W.victim=null;W.ringT=0;W.upT=0;W.fig.rate=2.6;/* Grundtempo des Bären (nach dem Umwurf war es schneller) */BB().go(W.fig,null);c.brings++;c.energy-=6;W.energy-=4;
  log(byCat?c.g.name+' rears up into '+W.g.name+'. The bear accepts the invitation and rises to meet it.':W.g.name+' rises on its hind legs and gathers '+c.g.name+' in. Neither of them came to hug.');}
@@ -655,7 +658,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
    if(pl==='stalk'){state(b,'stalk',12);b.targetId=T.id;b.stalks++;log(b.g.name+' drops low and starts to circle '+T.g.name+'. It is in no hurry. He is.');}
    else if(pl==='feint'){state(b,'feint',5);b.targetId=T.id;b.feints++;}}
   else if(!rt&&K.OPT.sprung&&!fallen(T)&&!(T.katze&&(T.mode==='downed'||T.mode==='wrestle'))&&!(bt.hasDogs&&hangers(b).length)&&(b.wantLeap||!(K.OPT.ueben&&b.team===0)&&b.leapCool<=0&&b.energy>30&&d>leapMin(b)+30&&K.lame(b)<.45)){b.wantLeap=false;state(b,'pounce',7);b.targetId=T.id;}
-  else{const sp=spot(b,T),dd=head(b,sp.x,sp.y,d>280?'gallop':d>130?'trot':'walk');if(dd<10)faceTo(b,T);
+  else{const sp=spot(b,T),fl=K.OPT.flink,dd=head(b,sp.x,sp.y,d>(fl?150:280)?'gallop':d>(fl?60:130)?'trot':'walk');if(dd<10)faceTo(b,T);
    if(['swipe','flurry','bite','box','grab'].includes(f)&&!inReach(b,T))K.force=f;// Knopf gedrückt: erst hingehen
    if(inReach(b,T)&&(b.cool<=0||rt===T)&&(fig.v||0)<30&&!fig.turn&&!fig.turnWant&&fig.mode==='stand'){halt(b);let k=f&&f!=='threat'?f:null;
     if(!k&&rt===T){k=Math.random()<.6?'swipe':'bite';b.retorts++;b.retort=null;}
@@ -668,7 +671,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
   if(fallen(T)||T.g.dead||b.clock>b.duration||b.phase===0&&d<mn&&!b.forcedLeap){if(b.phase===1)C.pose(fig,'stand');state(b,'approach');b.leapCool=1.5;}
   else if(b.phase===0){
    if(d<mn){const ax=cl(b.x+(b.x<T.x?-1:1)*(mn+40-d+30),BX[0],BX[1]);if(Math.abs(ax-b.x)<12){state(b,'approach');b.leapCool=2.5;}else head(b,ax,b.y,'trot',true);}// zu nah: nimmt erst Abstand
-   else if(d>mx*.72+closing(b,T)*PREP+brake(b))head(b,T.x,T.y,d>mx+320?'gallop':d>mx+120?'trot':'walk',true);// kommt der Gegner entgegen, bleibt sie stehen und lauert: sie duckt sich so früh, dass er beim Absprung im Sprungfenster ist
+   else if(d>mx*.72+closing(b,T)*prep()+brake(b))head(b,T.x,T.y,d>mx+(K.OPT.flink?90:320)?'gallop':d>mx+(K.OPT.flink?30:120)?'trot':'walk',true);// kommt der Gegner entgegen, bleibt sie stehen und lauert: sie duckt sich so früh, dass er beim Absprung im Sprungfenster ist
    else{halt(b);if(faceTo(b,T)&&(fig.v||0)<1&&(fig.mode==='stand'||fig.mode==='crouch')&&!C.moving(fig)){b.phase=1;C.leap(fig);}}}
   else if(b.phase===1){// duckt sich; bis zum Absprung folgt die Sprungweite dem Gegner (mit Vorhalt)
    if(fig.jump){b.phase=2;b.forcedLeap=false;b.pounces++;b.energy-=18;C.sound?.('roar',b);}
@@ -719,11 +722,13 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
     if(b.mode===m&&b.wantNext==='tear'){b.wantNext=null;const id=T.tornOnce?null:tearLimb(b,T,m);if(id)startTear(b,T,id,m);else log(T.tornOnce?T.g.name+' has already given a limb. One is the rule.':b.g.name+' is too small to tear anything off. It bites harder instead.');}
     if(b.mode===m&&!T.g.dead)snap(b,T,m,dt);
     if(b.mode!==m){}
-    else{const H=helpers(b,T),f=C.facing(fig),hx=H.length?H.reduce((n,a)=>n+a.x,0)/H.length:null,room=Math.abs(cl(b.x-f*120,BX[0],BX[1])-b.x)>50;
+    else{const H=K.OPT.flink?foes(b).filter(a=>a!==T&&!fallen(a)&&!a.down&&dist(a,b)<380):helpers(b,T),f=C.facing(fig),hx=H.length?H.reduce((n,a)=>n+a.x,0)/H.length:null,room=Math.abs(cl(b.x-f*120,BX[0],BX[1])-b.x)>50;
     if(T.g.dead){}
     else if(b.wantNext==='rake'||b.clock>1.2&&b.energy>20&&Math.random()<dt*.5*P.rakeP){b.wantNext=null;b.hold=m;state(b,'rake',1.5);b.rakes++;aimHold(b,T);}
-    else if(room&&(b.wantNext==='drag'||H.length&&(hx-b.x)*f>0&&b.clock>.5&&b.dragged<2&&Math.random()<dt*3)){b.wantNext=null;const cy=H.length?H.reduce((n,a)=>n+a.y,0)/H.length:b.y;
-     b.hold=m;b.dragTo={x:cl(b.x-f*120,BX[0],BX[1]),y:cl(b.y+(b.y>=cy?1:-1)*40,BY[0],BY[1])};b.dragOff=T.x-b.x;b.dragDy=T.y-b.y;state(b,'drag',2.8);b.aimPt=aimPoint(b,T,'neck');b.tickAt=null;b.dragged++;b.dragLen=0;
+    else if((room||K.OPT.flink&&H.length)&&(b.wantNext==='drag'||H.length&&(K.OPT.flink?b.clock>.25&&b.dragged<4&&Math.random()<dt*8:(hx-b.x)*f>0&&b.clock>.5&&b.dragged<2&&Math.random()<dt*3))){b.wantNext=null;const cy=H.length?H.reduce((n,a)=>n+a.y,0)/H.length:b.y,fl=K.OPT.flink;
+     // flink: stehen die anderen hinter ihr oder ist hinten die Wand, zerrt sie das Opfer schräg zur Seite weg (immer rückwärts, das Opfer vor sich)
+     const hinten=fl&&H.length&&(hx-b.x)*f<0,bx=(fl?(hinten||!room?50:170):120),sy=(b.y>=cy?1:-1),ty=cl(b.y+sy*(fl?(hinten||!room?150:70):40),BY[0],BY[1]);
+     b.hold=m;b.dragTo={x:cl(b.x-f*bx,BX[0],BX[1]),y:fl&&Math.abs(ty-b.y)<30&&!room?cl(b.y-sy*150,BY[0],BY[1]):ty};b.dragOff=T.x-b.x;b.dragDy=T.y-b.y;state(b,'drag',K.OPT.flink?3.4:2.8);b.aimPt=aimPoint(b,T,'neck');b.tickAt=null;b.dragged++;b.dragLen=0;
      log(b.g.name+' drags '+T.g.name+' away by the throat. His friends are welcome to follow.');}}}}}
  else if(m==='stalk'){// Anschleichen und Umkreisen (KA3b): tief am Boden im Bogen nach hinten; sieht der Gegner her, duckt sie sich und lauert
   // Ablauf: im Bogen schleichen (rund 2–3 s), dann geduckt lauern (1,5–2 s), wieder schleichen; zeigt der Gegner den Rücken oder hat sie zweimal gelauert, springt sie an
@@ -731,9 +736,10 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
   if(fallen(Tt)||Tt.g.dead||b.clock>b.duration||dd<mn*.8){if(fig.mode==='crouch')C.pose(fig,'stand');state(b,'approach');b.cool=.2;}
   else if(rel>2.1&&can&&dd>mn+10&&(fig.v||0)<40){b.fromBehind=true;state(b,'pounce',7);b.targetId=Tt.id;log(b.g.name+' has crept round behind '+Tt.g.name+'. He never sees it leave the ground.');}
   else if(b.phase===1){halt(b);if(faceTo(b,Tt)&&(fig.v||0)<1&&fig.mode!=='crouch'&&!fig.want&&!C.moving(fig))C.pose(fig,'crouch');
-   if(crouched&&can&&(closing(b,Tt)>70||b.clock>b.lurkEnd&&b.lurks>=2)){state(b,'pounce',7);b.targetId=Tt.id;}// kommt er auf sie zu oder hat sie lange genug gelauert: Ansprung
-   else if(b.clock>b.lurkEnd){if(b.lurks>=2){C.pose(fig,'stand');state(b,'approach');b.cool=.2;}else{b.phase=0;b.circleEnd=b.clock+rnd(2,3.2);C.pose(fig,'stand');}}}
-  else{if(b.clock>(b.circleEnd||rnd(1.6,2.4))&&dd<380){b.phase=1;b.lurkEnd=b.clock+rnd(1.4,2.2);b.lurks++;halt(b);}
+   if(K.OPT.flink&&(!crouched||C.moving(fig)))b.lurkEnd=Math.max(b.lurkEnd,b.clock+(b.lurkLen||.5));// flink: die kurze Lauerzeit zählt erst, wenn sie unten ist
+   if(crouched&&can&&(closing(b,Tt)>70||b.clock>b.lurkEnd&&b.lurks>=(K.OPT.flink?1:2))){state(b,'pounce',7);b.targetId=Tt.id;}// kommt er auf sie zu oder hat sie lange genug gelauert: Ansprung
+   else if(b.clock>b.lurkEnd){if(b.lurks>=2){C.pose(fig,'stand');state(b,'approach');b.cool=.2;}else{b.phase=0;b.circleEnd=b.clock+(K.OPT.flink?rnd(.9,1.4):rnd(2,3.2));C.pose(fig,'stand');}}}
+  else{if(b.clock>(b.circleEnd||rnd(1.6,2.4))&&dd<380){b.phase=1;b.lurkLen=rnd(.4,.7);b.lurkEnd=b.clock+(K.OPT.flink?b.lurkLen:rnd(1.4,2.2));b.lurks++;halt(b);}
    else{const cur=M.angle(Tt,b),na=cur+cl(M.angleDiff((Tt.a||0)+Math.PI,cur),-1,1),R=cl(dd,mn+40,Math.max(mn+60,mx*.85));
     const g=dd>170?'walk':'stalk';head(b,cl(Tt.x+Math.cos(na)*R,BX[0],BX[1]),cl(Tt.y+Math.sin(na)*R*.8,BY[0],BY[1]),g,true);fig.pace=b.P.pace*(g==='walk'?1.3:3)*(1-.5*K.lame(b));}}}// weit weg im tiefen Schritt, nah im Schleichen
  else if(m==='feint'){// Scheinangriff (KA3b): Sprint, bricht knapp vor dem Gegner ab, faucht, weicht rückwärts zurück
@@ -762,7 +768,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
  else if(m==='dodge'||m==='recoil'){const A=act(b.from),u=b.clock/b.duration;if(fig.mode!=='stand'&&!fig.want&&!fig.jump)C.pose(fig,'stand');
   // Ausweichen: ein Sprung zurück (in der Luft wandert der Körper, die Pfoten rutschen nicht); zurückgeworfen: ein Schritt vom Angreifer weg
   if(m==='dodge'){halt(b);if(A&&u>.1&&u<.6){const away=A.x>=b.x?-1:1,l=dist(A,b)||1;b.x=cl(b.x+away*55*dt,BX[0],BX[1]);b.y=cl(b.y-(A.y-b.y)/l*12*dt,BY[0],BY[1]);}}
-  else if(A&&b.clock<b.duration*.65){const away=A.x>=b.x?-1:1,tx=cl(b.x+away*40,BX[0],BX[1]);if(away===-C.facing(fig))backTo(b,tx,b.y,1.6);else head(b,tx,b.y,'walk');}else halt(b);
+  else if(A&&b.clock<b.duration*.65){const away=A.x>=b.x?-1:1,fl=K.OPT.flink,tx=cl(b.x+away*(fl?35+30*(b.recoilW||1):40),BX[0],BX[1]);if(away===-C.facing(fig))backTo(b,tx,b.y,fl?2.6:1.6);else head(b,tx,b.y,fl?'trot':'walk');}else halt(b);
   if(b.clock>=b.duration){halt(b);state(b,'approach');b.cool=m==='dodge'?0:.2;}}
  animate(b,dt,t);}
 function animate(b,dt,t){const fig=b.fig;over(b,t);C.step(fig,dt,t);fig._R=C.rig(fig,t);if(b.chk)contactCheck(b);if(K.OPT.zeigen&&b.team===0)trail(b,t);// rechnet auch ohne Bild die Haltung weiter (Reihenrechnung)
