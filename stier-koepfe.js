@@ -17,7 +17,7 @@ S.HEADS.lidia=(c,D,SH,col,o)=>{const base=col.base,light=col.light,shade=col.sha
  const X=(s,ax)=>(f,u,l)=>ax+o.hornX(s)(f,u,l),Y=(s,ay)=>(f,u,l)=>ay+o.hornY(s)(f,u,l);
  // fernes Ohr und fernes Horn (dunkler, leicht versetzt)
  poly(c,rot([[-1.6,-5.6],[-7.4*e,-7.6],[-8.6*e,-6],[-5.4*e,-4.4],[-1.6,-4]],-1.6,-4.8,ea),mix(shade,dark,.5));
- horn(c,o.horn,X(-1,-.2),Y(-1,-6),th,mix(col.horn,shade,.38),mix(col.hornTip,shade,.2));
+ horn(c,o.hornS?o.hornS(-1):o.horn,X(-1,-.2),Y(-1,-6),th,mix(col.horn,shade,.38),mix(col.hornTip,shade,.2));
  // Schädel, Backe, Profil: Stirn, gerader Nasenrücken, stumpfes Maul, Kinn, Ganasche
  disk(c,0,0,6.6,base);disk(c,1.2,1.8,5.6,base);
  poly(c,[[-3,-6.2],[3,-6.7],[8,-5.3],[tip-2.6,-3.7],[tip-.2,-2.3],[tip+.3,1.5],[tip-1.6,3.6],[tip-6,3.9],[4,6.2],[-1,6.7],[-5.2,4.6],[-5.8,-2]],base);
@@ -35,7 +35,7 @@ S.HEADS.lidia=(c,D,SH,col,o)=>{const base=col.base,light=col.light,shade=col.sha
  // Stirnlocken zwischen den Hörnern
  disk(c,1.2,-6.6,1.6,col.tuft);disk(c,3.4,-6.9,1.4,mix(col.tuft,light,.3));disk(c,-.8,-6.8,1.5,mix(col.tuft,light,.2));
  // nahes Horn (Ansatz am Hinterhaupt), danach das nahe Ohr darunter
- disk(c,-1.6,-5.3,th*.62,mix(col.horn,shade,.3));horn(c,o.horn,X(1,-1.6),Y(1,-5.3),th,col.horn,col.hornTip);
+ disk(c,-1.6,-5.3,th*.62,mix(col.horn,shade,.3));horn(c,o.hornS?o.hornS(1):o.horn,X(1,-1.6),Y(1,-5.3),th,col.horn,col.hornTip);
  poly(c,rot([[-2.4,-4.4],[-9.4*e,-4.4],[-10.6*e,-2.8],[-7*e,-1.3],[-2.6,-1.9]],-2.5,-3.2,ea),mix(base,light,.22));
  poly(c,rot([[-4,-3.7],[-9*e,-3.6],[-7.2*e,-2.2],[-4,-2.6]],-2.5,-3.2,ea),mix(shade,'#7a5548',.42));
 };
@@ -47,7 +47,7 @@ S.HEADS_FRONT.lidia=(c,D,SH,col,o)=>{const base=col.base,light=col.light,shade=c
  for(const s of [-1,1]){// Ohren, dann Hörner (hinter dem Schädel)
   poly(c,[[s*6.6,-6.2],[s*(8+5.6*e),-7-ea],[s*(8+6.8*e),-5.4-ea],[s*(8+3.6*e),-3.4-.4*ea],[s*7,-3.4]],mix(base,light,.16));
   poly(c,[[s*8,-5.6],[s*(8+5*e),-6.1-ea],[s*(8+3.6*e),-4.3-.5*ea],[s*8,-4.3]],mix(shade,'#7a5548',.3));
-  horn(c,o.horn,(f,u,l)=>s*q*(5.4+l)+yc*f,(f,u,l)=>-8.6-u*cd+f*sd,th,col.horn,col.hornTip);}
+  horn(c,o.hornS?o.hornS(s):o.horn,(f,u,l)=>s*q*(5.4+l)+yc*f,(f,u,l)=>-8.6-u*cd+f*sd,th,col.horn,col.hornTip);}
  poly(c,[[-6.6,-9.6],[6.6,-9.6],[8.7,-3.6],[7.5,y(2)],[5.7,y(7.5)],[5.4,y(12)],[3.7,y(13.7)],[-3.7,y(13.7)],[-5.4,y(12)],[-5.7,y(7.5)],[-7.5,y(2)],[-8.7,-3.6]],base);
  poly(c,[[-2.6,-5],[2.6,-5],[3,y(7)],[-3,y(7)]],mix(base,light,.34));// Nasenrücken
  poly(c,[[-8.6,-3.4],[-5.6,-2.4],[-4.6,y(6.5)],[-5.7,y(7.5)],[-7.5,y(2)]],mix(base,light,.16));poly(c,[[8.6,-3.4],[5.6,-2.4],[4.6,y(6.5)],[5.7,y(7.5)],[7.5,y(2)]],mix(base,light,.16));// Wangen

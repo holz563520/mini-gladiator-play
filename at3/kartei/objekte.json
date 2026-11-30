@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 10903,
+ "typMax": 21008,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30864,6 +30864,87 @@
    "name": "The Kennels",
    "status": "uebernommen",
    "datei": "obj/kennels.json"
+  },
+  {
+   "id": "bk-fachwerk-wand-c",
+   "version": 1,
+   "typ": 21000,
+   "kat": "wand",
+   "name": "Half-Timbered Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-wand-c.json"
+  },
+  {
+   "id": "bk-fachwerk-wand-e",
+   "version": 1,
+   "typ": 21001,
+   "kat": "wand",
+   "name": "Half-Timbered Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-wand-e.json"
+  },
+  {
+   "id": "bk-fachwerk-wand-f",
+   "version": 1,
+   "typ": 21002,
+   "kat": "wand",
+   "name": "Half-Timbered Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-wand-f.json"
+  },
+  {
+   "id": "bk-fachwerk-tuer-a",
+   "version": 1,
+   "typ": 21003,
+   "kat": "wand",
+   "name": "Half-Timbered Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-tuer-a.json"
+  },
+  {
+   "id": "bk-fachwerk-tuer-b",
+   "version": 1,
+   "typ": 21004,
+   "kat": "wand",
+   "name": "Half-Timbered Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-tuer-b.json"
+  },
+  {
+   "id": "bk-fachwerk-fenster-c",
+   "version": 1,
+   "typ": 21005,
+   "kat": "wand",
+   "name": "Half-Timbered Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-fenster-c.json"
+  },
+  {
+   "id": "bk-fachwerk-fenster-e",
+   "version": 1,
+   "typ": 21006,
+   "kat": "wand",
+   "name": "Half-Timbered Window E",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-fenster-e.json"
+  },
+  {
+   "id": "bk-fachwerk-wand-oben-b",
+   "version": 1,
+   "typ": 21007,
+   "kat": "wand",
+   "name": "Half-Timbered Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-wand-oben-b.json"
+  },
+  {
+   "id": "bk-fachwerk-wand-oben-c",
+   "version": 1,
+   "typ": 21008,
+   "kat": "wand",
+   "name": "Half-Timbered Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-wand-oben-c.json"
   }
  ]
 }

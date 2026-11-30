@@ -176,8 +176,14 @@ STIER.hornSpan=(D,SH)=>{SH=SH||shapeOf(D);const P=hornCurve(SH,D.appearance.horn
 STIER.hornLenCm=(D,SH)=>{SH=SH||shapeOf(D);return Math.round(SH.hornLen*(D.appearance.horn||1)*szOf(D,SH)*CM);};
 // Horn zeichnen: X(f,u,l), Y(f,u,l) bilden die räumlichen Punkte auf die Zeichenfläche ab (im Rahmen des Kopfes). Die Spitze ist dunkel.
 function drawHorn(c,P,X,Y,w0,col,tip){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],s=b[3],w=w0*lerp(1,.3,Math.pow(s,1.3));
-  limb(c,X(a[0],a[1],a[2]),Y(a[0],a[1],a[2]),X(b[0],b[1],b[2]),Y(b[0],b[1],b[2]),w0*lerp(1,.3,Math.pow(a[3],1.3)),w,s>.7?mix(col,tip,cl((s-.66)/.2,0,1)):col);}}
+  limb(c,X(a[0],a[1],a[2]),Y(a[0],a[1],a[2]),X(b[0],b[1],b[2]),Y(b[0],b[1],b[2]),w0*lerp(1,.3,Math.pow(a[3],1.3)),w,s>.7?mix(col,tip,cl((s-.66)/.2,0,1)):col);}
+ if(P.broken){const q=P[P.length-1],w=w0*lerp(1,.3,Math.pow(q[3],1.3)),x=X(q[0],q[1],q[2]),y=Y(q[0],q[1],q[2]);disk(c,x,y,Math.max(.7,w*.5),'#e6d6b0');rr(c,x-w*.45,y-w*.6,Math.max(.6,w*.35),Math.max(.6,w*.35),mix(col,'#000',.35));}}
 STIER.drawHorn=drawHorn;
+// Abgebrochenes Horn (ST3c3a): die Kurve endet beim Rest fr (0–1 der Länge), am Ende eine helle Bruchstelle mit zackigem Rand. Gemerkt je Kurve und Rest.
+const CUTS=new Map();
+function hornCut(P,fr){if(!(fr<1))return P;const key=P;let m=CUTS.get(key);if(!m){if(CUTS.size>60)CUTS.clear();m=new Map();CUTS.set(key,m);}const k=Math.round(fr*100);let Q=m.get(k);if(Q)return Q;
+ const L=k/100,n=P.length-1,x=L*n,i=Math.floor(x),u=x-i,a=P[i],b=P[Math.min(n,i+1)];Q=P.slice(0,i+1);if(u>.01)Q.push([lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u),lerp(a[3],b[3],u)]);Q.broken=true;m.set(k,Q);return Q;}
+STIER.hornCut=hornCut;
 
 // ---------------------------------------------------------------- Fellmuster: einmal je Tier erzeugt und gemerkt (Regel 5)
 // Stromung (brindle): unregelmäßige dunkle Streifen, schräg über Rumpf und Hals. u: Lage entlang des Rumpfs, v0–v1: von Rücken zu Bauch, du: Schräge
@@ -452,7 +458,9 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
   el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(base,light,.5));}
  if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(base,light,.4));
  // ---- Kopf (Zeichner je Rasse): fernes Horn und Ohr zeichnet der Kopfzeichner zuerst
- {const hyc=Math.min(HY,G-7*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs,P=hornCurve(SH,D.appearance.horn||1),o={t,breathe:R.breathe,prim:STIER.prim,horn:P,bull,f:R.face};TS=hs;let mzx,mzy;
+ {const hyc=Math.min(HY,G-7*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs,P=hornCurve(SH,D.appearance.horn||1),o={t,breathe:R.breathe,prim:STIER.prim,horn:P,bull,f:R.face};
+  // ST3c3a: welches Horn (links oder rechts am Tier) wird für die Seite s gezeichnet; von der Seite ist das nahe Horn (s 1) das rechte, wenn er nach rechts schaut, von vorn steht das rechte links im Bild
+  if(a.hornBr){const HB=a.hornBr;o.hornS=s=>{const side=aH>=.5?((s>0)===(cH>=0)?'r':'l'):(s>0?'l':'r'),fr=HB[side];return fr<1?hornCut(P,fr):P;};}TS=hs;let mzx,mzy;
   if(aH>=.5){const sg=cH<0?-1:1,c2=aH*aH,q=sH,tip=7+9*SH.face*(plain?1:.4+.6*aH);TM=[sg*co,-si,sg*si,co,HX,hyc];
    // Hornpunkt (f nach vorn, u nach oben, l zur Seite) im Stand → Rahmen des Kopfes (dreht sich mit dem Kopf). Genau von der Seite wird der Weg zur Seite wie bei leicht schräger Sicht
    // nach vorn gelegt (das nahe Horn zeigt sich als Sichel, das ferne steht kürzer dahinter); dreht der Kopf zum Betrachter, wandert das nahe Horn nach hinten und das ferne nach vorn, bis beide seitlich stehen.
@@ -470,7 +478,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
    rr(c,X+dir*(3+(6+18*h)*age*l.sl)+(h2-.5)*3,Math.min(G-1,-1-(8+12*h2)*age+17*age*age)+o,h>.6?1.6:1,1,SAND[j%3]);}}
  c.restore();return R;}
 function headPlain(c,D,SH,col,o){const tip=7+9*SH.face;disk(c,0,0,6.6,col.base);poly(c,[[-1,-6.4],[4,-6.4],[tip-1,-2.6],[tip,2.4],[tip-3,4.2],[2,6.4],[-4,5.6]],col.base);rr(c,tip-2.6,-1,1.4,1.4,col.nose);rr(c,3,-3.4,1.4,1.4,col.eye);
- drawHorn(c,o.horn,(f,u,l)=>-1.2+o.hornX(1)(f,u,l),(f,u,l)=>-5.6+o.hornY(1)(f,u,l),3*SH.hornThick,col.horn,col.hornTip);}
+ drawHorn(c,o.hornS?o.hornS(1):o.horn,(f,u,l)=>-1.2+o.hornX(1)(f,u,l),(f,u,l)=>-5.6+o.hornY(1)(f,u,l),3*SH.hornThick,col.horn,col.hornTip);}
 STIER.draw=drawBull;
 // Lage im Bild in Zeichen-Einheiten (mal Größe und Maßstab nehmen): Ort des Rinds, Kopf und Hufe; für Messungen im Editor und in Tests
 STIER.view=(a,t)=>{const SH=a.SH||shapeOf(a.cat),R=rig(a,t,SH),s=Math.sin(R.th),c=Math.cos(R.th),ox=a.ox||0,oz=a.oz||0,nl=R.hcx-R.nbx;
@@ -489,5 +497,5 @@ STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||
  TM=[hs,0,0,hs,0,0];TS=hs;const P=hornCurve(SH,D.appearance.horn||1);
  (STIER.HEADS_FRONT[SH.head]||headFrontPlain)(c,D,SH,col,{prim:STIER.prim,horn:P,bull});TM=null;TS=1;c.restore();};
 function headFrontPlain(c,D,SH,col,o){poly(c,[[-7,-9],[7,-9],[8.5,-2],[5.5,8],[5,13],[-5,13],[-5.5,8],[-8.5,-2]],col.base);for(const s of [-1,1]){rr(c,s*7.2-.7,-3,1.4,1.4,col.eye);rr(c,s*2.6-.7,10,1.4,1.4,col.nose);
-  drawHorn(c,o.horn,(f,u,l)=>s*(5.6+l),(f,u,l)=>-8.4-u,3*SH.hornThick,col.horn,col.hornTip);}}
+  drawHorn(c,o.hornS?o.hornS(s):o.horn,(f,u,l)=>s*(5.6+l),(f,u,l)=>-8.4-u,3*SH.hornThick,col.horn,col.hornTip);}}
 })();

@@ -1,5 +1,5 @@
 'use strict';
-/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
+/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
    zeigt Zustand, Wunden, Kampfbericht, löst einzelne Angriffe aus, erzwingt den Ausgang des nächsten Ansturms, misst den Abstand zwischen Stirn
    und Trefferstelle und rechnet viele Kämpfe ohne Bild. Bedienung Deutsch, Rinderinhalte Englisch. Aufbau vom Katzen-Kampf-Editor übernommen.
    Ändert keinen Spielstand: Der Speicher des Spiels wird hier gar nicht geladen, M.persist ist abgeschaltet. */
@@ -12,7 +12,7 @@ const STUFEN=['0 · Gewöhnlich','1 · Erfahren','2 · Talentiert','3 · Elite',
 const WAFFEN=[['gladius','Gladius'],['short','Kurzschwert'],['long','Langschwert'],['dagger','Dolch'],['spear','Speer'],['trident','Dreizack'],['axe','Axt'],['doubleaxe','Doppelaxt'],['club','Keule'],['mace','Streitkolben'],['hammer','Hammer'],['halberd','Hellebarde'],['greatsword','Zweihandschwert'],['fist','Fäuste']];
 const SCHILD=[['none','keiner'],['buckler','Buckler'],['smallshield','kleiner Rundschild'],['roundshield','mittlerer Rundschild'],['scutum','Scutum'],['tower','Turmschild']];
 const RUEST=[['none','keine'],['leather','Leder'],['medium','Schienen'],['metal','Metall']];
-const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess','schlitz'];
+const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess','schlitz','hornbruch'];
 const BAUART_DE={A:'Kampfrind',B:'Zugrind',C:'Langhorn',D:'Zebu',E:'Bergrind',F:'Büffel',G:'Wildrind',H:'Urzeit'};
 
 // ---------- Auswahlfelder ----------
@@ -24,7 +24,7 @@ STUFEN.forEach((t,i)=>$('stufeB').insertAdjacentHTML('beforeend',`<option value=
 for(const [id,n] of WAFFEN)$('waffeB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of SCHILD)$('schildB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of RUEST)$('ruestB').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
-function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;K.OPT.versorgung=+val('versorg');K.OPT.gutOut=$('gutOut')?val('gutOut'):'auto';}
+function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.quetsch=$('quetsch').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;K.OPT.versorgung=+val('versorg');K.OPT.gutOut=$('gutOut')?val('gutOut'):'auto';}
 
 // ---------- Aufstellung ----------
 function mensch(i){const q=+val('stufeB'),rng=S.rng,g=M.makeGladiator(q,true);S.rng=rng;g.role='Soldat';
@@ -51,30 +51,35 @@ $('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','formA','stufeB','waffeB','schildB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);$('versorg').addEventListener('change',sync);$('gutOut').addEventListener('change',sync);if(!K.OPT.schlitz)$('schlitz').value=0;
-for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
+if(!K.OPT.hornbruch)$('hornbruch').value=0;
+for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah','quetsch']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
 $('ausgang').insertAdjacentHTML('beforeend','<span class="sub" style="margin:0">Ausgang erzwingen:</span>');
 for(const [id,de] of K.OUTCOMES)$('ausgang').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-aus="${id}">${esc(de)}</button>`);
 const erster=()=>S.battle?.actors.find(a=>a.stier&&a.team===0&&!a.g.dead);
 $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;if(k==='hook'||k==='swing'||k==='kick')K.nahLast=k;const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
-$('ausgang').onclick=e=>{const k=e.target.closest('[data-aus]')?.dataset.aus;if(!k)return;K.forceOut=k;K.force=k in (K.NAH_OUT||{})?(K.NAH_OUT[k]||K.nahLast||'hook'):'charge';const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
+$('ausgang').onclick=e=>{const k=e.target.closest('[data-aus]')?.dataset.aus;if(!k)return;if(/^pin/.test(k)&&tab!=='kampf'){const V=S.battle?.actors.find(a=>!a.stier&&!a.g.dead);if(V&&!V.bw&&!(V.fallTimer>0)&&!V.down){V.x=K.BX[1]-3;V.a=Math.PI;}}// ST3c3a: die Übungsfigur stellt sich mit dem Rücken an die Mauer
+K.forceOut=k;K.force=k in (K.NAH_OUT||{})?(K.NAH_OUT[k]||K.nahLast||'hook'):'charge';const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
 
+// Horn abbrechen und heilen (Reiter Wunden, ST3c3a)
+const hornBtn=(side)=>{const b=erster();if(!b)return;K.hornBreak(b,'editor',side,+val('hornRest')/100);};
+$('hornL').onclick=()=>hornBtn('l');$('hornR').onclick=()=>hornBtn('r');$('hornHeil').onclick=()=>{const b=erster();if(b)K.hornMend(b);};
 // ---------- Zustand ----------
-const MODE_DE={approach:'sucht sich ein Ziel',dead:'tot',wall:'benommen an der Wand',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
+const MODE_DE={approach:'sucht sich ein Ziel',dead:'tot',wall:'benommen an der Wand',pin:'drückt den Mann an die Wand',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
 const PHASE_DE={impale:['Kopf hoch','trägt','schüttelt','wirft'],charge:['Anlauf','am Gegner vorbei','wirft sich herum'],gore:['tritt heran','stößt zu','hebt den Kopf']};
 const bar=(v,rot)=>`<span class="bar${rot?' rot':''}"><i style="width:${Math.round(Math.max(0,Math.min(100,v)))}%"></i></span>`;
 function karte(a){
  if(a.stier){const D=a.stier,st=C.state(a.fig);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(D.breedName)} · ${D.form==='ox'?'Ochse':'Stier'} · ${D.weight} kg · Seite A<br>`+
   (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:`${esc(MODE_DE[a.mode]||a.mode)}${PHASE_DE[a.mode]?' · '+PHASE_DE[a.mode][Math.min(PHASE_DE[a.mode].length-1,a.phase)]:''} · ${nf(st.kmh)} km/h`)+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Kraft ${bar(a.energy)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
-  `</div><small>Anläufe ${a.charges} · Seitschritte ${a.sidesteps||0} · Hechtsprünge ${a.dives||0} · Angst ${a.frights||0} · Schild gestemmt ${a.shields||0} · Speer eingestemmt ${a.spears||0} (gebrochen ${a.breaks||0}) · Hiebe im Vorbeilaufen ${a.cutHits||0}/${a.cuts||0} · umgerammt ${a.rams} · aufgespießt ${a.impales||0} (hochgeworfen ${a.tosses||0}, abgeschleudert ${a.flings||0}) · gestreift ${a.grazes} · verfehlt ${a.misses} · herumgeworfen ${a.throws} · in die Wand ${a.walls} · nachgesetzt ${a.gores} · Stirnstoß ${a.butts||0} · Brustkorb eingedrückt ${a.caved||0} · getrampelt ${a.tramples} · Abstand geschaffen ${a.spaces} · verschnauft ${a.blows} · getötet ${a.kills}</small></div>`;}
+  `</div><small>Anläufe ${a.charges} · Seitschritte ${a.sidesteps||0} · Hechtsprünge ${a.dives||0} · Angst ${a.frights||0} · Schild gestemmt ${a.shields||0} · Speer eingestemmt ${a.spears||0} (gebrochen ${a.breaks||0}) · Hiebe im Vorbeilaufen ${a.cutHits||0}/${a.cuts||0} · umgerammt ${a.rams} · aufgespießt ${a.impales||0} (hochgeworfen ${a.tosses||0}, abgeschleudert ${a.flings||0}) · gestreift ${a.grazes} · verfehlt ${a.misses} · herumgeworfen ${a.throws} · in die Wand ${a.walls} · nachgesetzt ${a.gores} · Stirnstoß ${a.butts||0} · Brustkorb eingedrückt ${a.caved||0} · getrampelt ${a.tramples} · Abstand geschaffen ${a.spaces} · verschnauft ${a.blows} · getötet ${a.kills} · an die Wand gedrückt ${a.pins||0} · Hörner gebrochen ${a.hornBreaks||0}${a.fig.hornBr?' ('+Object.entries(a.fig.hornBr).filter(([,v])=>v<1).map(([k,v])=>(k==='l'?'links':'rechts')+' Rest '+Math.round(v*100)+' %').join(', ')+')':''}</small></div>`;}
  const g=a.g,weg=Object.entries(g.body).filter(([,p])=>p.missing).map(([id])=>M.partName?M.partName(id):id);
  return `<div class="karte"><b>${esc(g.name)}</b> · Mensch · Seite B<br>`+(g.dead?`<span class="tot">tot: ${esc(g.cause||'')}</span>`:a.horn?'<span class="tot">am Horn</span>':a.fly?'<span class="tot">fliegt</span>':a.down||(a.fallTimer||0)>0?'<span class="tot">am Boden</span>':(a.bw?`<i>${WEHR_DE[a.bw.kind]||''}</i> · `:'')+`Gesundheit ${bar(M.health(g))} Blut ${bar(g.blood??100,1)}`)+
   (weg.length?`<br><small>fehlt: ${esc(weg.join(', '))}</small>`:'')+(a.gut?`<br><small class="tot">Bauch aufgeschlitzt${a.gut.fate?' · '+FATE_DE[a.gut.fate]:''}</small>`:'')+'</div>';}
 const FATE_DE={arena:'in der Arena gestorben',lives:'überlebt (Narbe, bleibender Schaden)',died:'nach dem Kampf an der Wunde gestorben'};
 function wunden(b){const L=b.actors.filter(a=>!a.stier&&a.gut);if(!L.length)return 'Noch niemand aufgeschlitzt.';
  return L.map(a=>{const G=a.gut,g=a.g,p=K.gutChance(a),B=g.body.belly;return `<div class="karte"><b>${esc(g.name)}</b> · Bauch aufgeschlitzt (${G.via==='hook'?'Hornstoß von unten':'beim Hochreißen am Horn'}) nach ${nf(G.t-b.startTime)} s<br>Zähigkeit ${g.stats.toughness??50} · Blut ${Math.round(g.blood??100)} % · Blutung Bauch ${nf(B.bleed||0)} · innere Verletzung ${B.internal?B.internal.days+' Tage':'–'}<br>Überleben bei „${K.TIER_DE[K.OPT.versorgung]}“: <b>${Math.round(p*100)} %</b> (${K.TIER_DE.map((t,i)=>t+' '+Math.round(K.gutChance(a,i)*100)+' %').join(' · ')})<br>`+(G.fate?`Ausgang: <b>${FATE_DE[G.fate]}</b>${G.fate==='lives'?` · Narbe am Bauch, bleibender Schaden ${G.chronic} (Bauch höchstens ${100-G.chronic} %)`:''}`:g.dead?'tot':'noch offen')+'</div>';}).join('');}
-const WEHR_DE={gut:'hält den Bauch',hold:'hält die Stelle',spun:'herumgewirbelt',nahBack:'springt zurück',shield:'stemmt den Schild',spear:'stemmt den Speer ein',shove:'wird zurückgeschoben',brace:'erwartet den Stier',step:'Seitschritt',dive:'Hechtsprung',back:'Angst: weicht zurück',run:'Angst: läuft weg',wall:'Angst: an der Wand'};
+const WEHR_DE={pinned:'an die Wand gedrückt',gut:'hält den Bauch',hold:'hält die Stelle',spun:'herumgewirbelt',nahBack:'springt zurück',shield:'stemmt den Schild',spear:'stemmt den Speer ein',shove:'wird zurückgeschoben',brace:'erwartet den Stier',step:'Seitschritt',dive:'Hechtsprung',back:'Angst: weicht zurück',run:'Angst: läuft weg',wall:'Angst: an der Wand'};
 const ART_DE={ram:'Umrammen',graze:'Streifen',gore:'Nachsetzen',impale:'Aufspießen'};
 function tick(){const r=run;if(!r||S.battle!==r.b)return;const b=r.b;
  let h=`<div class="karte">Zeit <b>${nf(b.time-b.startTime)} s</b> · Zeichenzeit je Rind <b>${nf(K.drawMs||0,2)} ms</b><br>`+(b.ende?`<b>${b.ende.winner<0?(b.ende.timeout?'Zeit abgelaufen':'Niemand steht mehr'):'Seite '+(b.ende.winner?'B':'A')+' gewinnt'}</b>`:'Kampf läuft')+'</div>';
