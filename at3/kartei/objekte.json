@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 30011,
+ "typMax": 33010,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -34248,6 +34248,105 @@
    "name": "Steppe Front Gable R C",
    "status": "uebernommen",
    "datei": "obj/bk-steppe-dach-ab-j-s-c.json"
+  },
+  {
+   "id": "auflage-schlamm-pfuetze-1",
+   "version": 1,
+   "typ": 33000,
+   "kat": "einrichtung",
+   "name": "Mud Puddle",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-pfuetze-1.json"
+  },
+  {
+   "id": "auflage-schlamm-pfuetze-2",
+   "version": 1,
+   "typ": 33001,
+   "kat": "einrichtung",
+   "name": "Puddles in a Rut",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-pfuetze-2.json"
+  },
+  {
+   "id": "auflage-schlamm-pfuetze-3",
+   "version": 1,
+   "typ": 33002,
+   "kat": "einrichtung",
+   "name": "Deep Puddle",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-pfuetze-3.json"
+  },
+  {
+   "id": "auflage-schlamm-brett-1",
+   "version": 1,
+   "typ": 33003,
+   "kat": "einrichtung",
+   "name": "Planks over a Hole",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-brett-1.json"
+  },
+  {
+   "id": "auflage-schlamm-brett-2",
+   "version": 1,
+   "typ": 33004,
+   "kat": "einrichtung",
+   "name": "Toll Planks",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-brett-2.json"
+  },
+  {
+   "id": "auflage-schlamm-spur",
+   "version": 1,
+   "typ": 33005,
+   "kat": "einrichtung",
+   "name": "Wheel Ruts",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-spur.json"
+  },
+  {
+   "id": "auflage-schlamm-rad",
+   "version": 2,
+   "typ": 33006,
+   "kat": "einrichtung",
+   "name": "Sunken Wheel",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-rad.json"
+  },
+  {
+   "id": "auflage-schlamm-sandale",
+   "version": 1,
+   "typ": 33007,
+   "kat": "einrichtung",
+   "name": "Lost Sandal",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-sandale.json"
+  },
+  {
+   "id": "auflage-schlamm-waesche-1",
+   "version": 1,
+   "typ": 33008,
+   "kat": "einrichtung",
+   "name": "Wet Washing",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-waesche-1.json"
+  },
+  {
+   "id": "auflage-schlamm-waesche-2",
+   "version": 1,
+   "typ": 33009,
+   "kat": "einrichtung",
+   "name": "Dripping Sheet",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-waesche-2.json"
+  },
+  {
+   "id": "auflage-schlamm-waesche-3",
+   "version": 1,
+   "typ": 33010,
+   "kat": "einrichtung",
+   "name": "Arena Tunic",
+   "status": "uebernommen",
+   "datei": "obj/auflage-schlamm-waesche-3.json"
   }
  ]
 }
