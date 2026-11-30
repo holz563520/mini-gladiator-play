@@ -34347,6 +34347,114 @@
    "name": "Arena Tunic",
    "status": "uebernommen",
    "datei": "obj/auflage-schlamm-waesche-3.json"
+  },
+  {
+   "id": "pflaster-gneis",
+   "version": 2,
+   "typ": 23500,
+   "kat": "boden",
+   "name": "Gneiss Flagstones",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis.json"
+  },
+  {
+   "id": "pflaster-gneis-a",
+   "version": 2,
+   "typ": 23501,
+   "kat": "boden",
+   "name": "Gneiss Flagstones A",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis-a.json"
+  },
+  {
+   "id": "pflaster-gneis-b",
+   "version": 2,
+   "typ": 23502,
+   "kat": "boden",
+   "name": "Gneiss Flagstones B",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis-b.json"
+  },
+  {
+   "id": "pflaster-gneis-c",
+   "version": 2,
+   "typ": 23503,
+   "kat": "boden",
+   "name": "Gneiss Flagstones C",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis-c.json"
+  },
+  {
+   "id": "pflaster-gneis-d",
+   "version": 2,
+   "typ": 23504,
+   "kat": "boden",
+   "name": "Gneiss Flagstones D",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis-d.json"
+  },
+  {
+   "id": "pflaster-gneis-e",
+   "version": 2,
+   "typ": 23505,
+   "kat": "boden",
+   "name": "Gneiss Flagstones E",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis-e.json"
+  },
+  {
+   "id": "pflaster-gneis-f",
+   "version": 2,
+   "typ": 23506,
+   "kat": "boden",
+   "name": "Gneiss Flagstones F",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneis-f.json"
+  },
+  {
+   "id": "pflaster-gneisforum",
+   "version": 1,
+   "typ": 23507,
+   "kat": "boden",
+   "name": "Granite Forum Blocks",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneisforum.json"
+  },
+  {
+   "id": "pflaster-gneisforum-a",
+   "version": 2,
+   "typ": 23508,
+   "kat": "boden",
+   "name": "Granite Forum Blocks A",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneisforum-a.json"
+  },
+  {
+   "id": "pflaster-gneisforum-b",
+   "version": 1,
+   "typ": 23509,
+   "kat": "boden",
+   "name": "Granite Forum Blocks B",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneisforum-b.json"
+  },
+  {
+   "id": "pflaster-gneisforum-c",
+   "version": 1,
+   "typ": 23510,
+   "kat": "boden",
+   "name": "Granite Forum Blocks C",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneisforum-c.json"
+  },
+  {
+   "id": "pflaster-gneisforum-d",
+   "version": 1,
+   "typ": 23511,
+   "kat": "boden",
+   "name": "Granite Forum Blocks D",
+   "status": "skizze",
+   "datei": "obj/pflaster-gneisforum-d.json"
   }
  ]
 }
