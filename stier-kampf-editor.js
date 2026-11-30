@@ -12,7 +12,7 @@ const STUFEN=['0 · Gewöhnlich','1 · Erfahren','2 · Talentiert','3 · Elite',
 const WAFFEN=[['gladius','Gladius'],['short','Kurzschwert'],['long','Langschwert'],['dagger','Dolch'],['spear','Speer'],['trident','Dreizack'],['axe','Axt'],['doubleaxe','Doppelaxt'],['club','Keule'],['mace','Streitkolben'],['hammer','Hammer'],['halberd','Hellebarde'],['greatsword','Zweihandschwert'],['fist','Fäuste']];
 const SCHILD=[['none','keiner'],['buckler','Buckler'],['smallshield','kleiner Rundschild'],['roundshield','mittlerer Rundschild'],['scutum','Scutum'],['tower','Turmschild']];
 const RUEST=[['none','keine'],['leather','Leder'],['medium','Schienen'],['metal','Metall']];
-const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess','schlitz','hornbruch'];
+const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess','schlitz','hornbruch','flucht'];
 const BAUART_DE={A:'Kampfrind',B:'Zugrind',C:'Langhorn',D:'Zebu',E:'Bergrind',F:'Büffel',G:'Wildrind',H:'Urzeit'};
 
 // ---------- Auswahlfelder ----------
@@ -24,7 +24,7 @@ STUFEN.forEach((t,i)=>$('stufeB').insertAdjacentHTML('beforeend',`<option value=
 for(const [id,n] of WAFFEN)$('waffeB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of SCHILD)$('schildB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of RUEST)$('ruestB').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
-function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.quetsch=$('quetsch').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;K.OPT.versorgung=+val('versorg');K.OPT.gutOut=$('gutOut')?val('gutOut'):'auto';}
+function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.quetsch=$('quetsch').checked?1:0;K.OPT.boden=$('boden').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;K.OPT.versorgung=+val('versorg');K.OPT.gutOut=$('gutOut')?val('gutOut'):'auto';}
 
 // ---------- Aufstellung ----------
 function mensch(i){const q=+val('stufeB'),rng=S.rng,g=M.makeGladiator(q,true);S.rng=rng;g.role='Soldat';
@@ -51,15 +51,15 @@ $('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','formA','stufeB','waffeB','schildB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);$('versorg').addEventListener('change',sync);$('gutOut').addEventListener('change',sync);if(!K.OPT.schlitz)$('schlitz').value=0;
-if(!K.OPT.hornbruch)$('hornbruch').value=0;
-for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah','quetsch']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
+if(!K.OPT.hornbruch)$('hornbruch').value=0;if(!K.OPT.flucht)$('flucht').value=0;
+for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah','quetsch','boden']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
 $('ausgang').insertAdjacentHTML('beforeend','<span class="sub" style="margin:0">Ausgang erzwingen:</span>');
 for(const [id,de] of K.OUTCOMES)$('ausgang').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-aus="${id}">${esc(de)}</button>`);
 const erster=()=>S.battle?.actors.find(a=>a.stier&&a.team===0&&!a.g.dead);
 $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;if(k==='hook'||k==='swing'||k==='kick')K.nahLast=k;const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
 $('ausgang').onclick=e=>{const k=e.target.closest('[data-aus]')?.dataset.aus;if(!k)return;if(/^pin/.test(k)&&tab!=='kampf'){const V=S.battle?.actors.find(a=>!a.stier&&!a.g.dead);if(V&&!V.bw&&!(V.fallTimer>0)&&!V.down){V.x=K.BX[1]-3;V.a=Math.PI;}}// ST3c3a: die Übungsfigur stellt sich mit dem Rücken an die Mauer
-K.forceOut=k;K.force=k in (K.NAH_OUT||{})?(K.NAH_OUT[k]||K.nahLast||'hook'):'charge';const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
+K.forceOut=k;K.force=K.FORCE_OF?.[k]||(k in (K.NAH_OUT||{})?(K.NAH_OUT[k]||K.nahLast||'hook'):'charge');const b=erster();if(b){b.cool=0;if(!['charge','gore'].includes(b.mode)){b.mode='approach';b.clock=0;}}};
 
 // Horn abbrechen und heilen (Reiter Wunden, ST3c3a)
 const hornBtn=(side)=>{const b=erster();if(!b)return;K.hornBreak(b,'editor',side,+val('hornRest')/100);};
