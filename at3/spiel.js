@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='e4c41544', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='b9766689', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -592,7 +592,7 @@ function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH
 function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST))}      // N10e2b: LUP_FEST
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
-  angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
+  angetippt:function(a){window.AT3SPIEL.angetippt=a;if(a==='plantisch')sb8Weg()},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
   parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:function(){return 1},ruhm:function(){return 0},baustelle:kbBaustelle,befehl:function(a,w){KERN.befehl(a,w)}})})      // N12f2c2a; N12f2c2b: befehl für den Probelauf (bmProbe)
   .then(function(P){PT_O=P;P.quelle(ptQuelle);evLaden();if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
@@ -732,11 +732,21 @@ function mpsZeigen(v){var el=$('karte');if(!KERN||!KERN.masterpark||!GLAD||!GLAD
   MPS.notiz='';$('mpsZu').onclick=mpsZu;g.namen.forEach(function(nm,i){MPS.nam[g.plan.bauten[i].id]=nm});
   $('mpsBauen').onclick=function(){if(MPS_AUS)return;$('mpsBauen').disabled=true;KB_WARTE=true;MPS.warte=v;MPS.offen=false;if(KARTE&&KARTE.geist)KARTE.geist(null);KERN.befehl('kbBauen',g.plan);      // N12e3: Stufe bauen (kbstufe.js prüft im Weltkern)
    var sp=bmSag('angenommen');el.innerHTML=esc(t('mps.gebaut',{n:v.name}))+bmZeile(sp);if(!sp)sprich(t('mps.gebaut',{n:v.name}))}},function(e){console.warn('Masterplan:',e)})}
+// SB8 (Spielbarkeit): Einstieg über die Bauhütte statt „Build › Attractions › Arena“. Steht die Bauhütte und ist noch kein First Loop gebaut, zeigt #weltInfo
+// den Weg zum Plantisch mit Knopf „Take me to the Drafting Shed“ (Kamera hin, Plantisch auf); beim neuen Start fährt die Kamera einmal zur Bauhütte.
+// Geladene Stände prüfen erst nach 3 s (dann ist der Stand des Komplettbaus da). Notausschalter ?sb8=0
+var SB8_AUS=/[?&]sb8=0/.test(location.search),SB8={neu:false,an:false,wart:false};
+function sb8Pruef(){if(SB8_AUS||SB8.an||SB8.wart)return;if(SB8.neu)sb8Hinweis();else{SB8.wart=true;setTimeout(function(){SB8.wart=false;sb8Hinweis()},3000)}}
+function sb8Weg(){if($('sb8Knopf'))$('weltInfo').textContent=''}      // Plantisch offen: Hinweis hat seinen Dienst getan
+function sb8Hinweis(){if(SB8.an||PT_AUS||KB_AUS||!GLAD||!GLAD.bauhuette||!GLAD.platz||(KB_M&&KB_M.stufe>=1)||(GLAD.arena&&GLAD.arena.platz))return;SB8.an=true;attHinweis=true;
+ var b=GLAD.bauhuette,x=b[0]+2.5,y=b[1]+2.5;if(SB8.neu&&KARTE)KARTE.geh(x,y,0);window.AT3SPIEL.sb8=true;
+ $('weltInfo').innerHTML=esc(t('sb8.hinweis'))+'<br><button class="knopf klein" id="sb8Knopf">'+esc(t('sb8.knopf'))+'</button>';
+ $('sb8Knopf').onclick=function(){if(KARTE)KARTE.geh(x,y,0);ptOeffnen()}}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
- if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});      // N12f2c: Bauhütte steht → Plantisch laden
+ if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});if(GLAD&&GLAD.bauhuette)sb8Pruef();      // N12f2c: Bauhütte steht → Plantisch laden
  // G9d3 Heilung wie 1.0: neuer Spieltag → alle Lebenden im Kampfkern heilen (KA.heile, Tageswechsel aus data.js), Ergebnis mit glaHeil zurück. Einmal je Spieltag.
  var h=GLAD&&GLAD.heil;if(h&&heilWarte!==h.tag){heilWarte=h.tag;
   Promise.all([anschluss(),KERN.glaDaten({heil:1})]).then(function(r){var KA=r[0],D=r[1];if(!D||D.tag!==h.tag||!D.liste.length){if(D&&D.tag===h.tag)KERN.befehl('glaHeil',{tag:h.tag,liste:[]});return null}
@@ -1116,7 +1126,7 @@ var wahlLaeuft=false;
 function startWaehlen(){if(wahlLaeuft)return;wahlLaeuft=true;fpWahl=true;$('fpKnopf').disabled=true;var tempo=KERN.zustand.tempo;if(tempo)KERN.befehl('tempo',0);$('weltInfo').textContent=t('welt.wahl');
  new Promise(function(ok,no){if(window.AT3STARTWAHL)return ok();var s=document.createElement('script');s.src='startwahl.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('startwahl.js'))};document.head.appendChild(s)})
  .then(function(){return window.AT3STARTWAHL.zeigen({t:t,karte:KARTE,name:WAHL&&WAHL.name})})
- .then(function(p){fpWahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(GES_AN)KERN.befehl('gestAn',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern()})
+ .then(function(p){fpWahl=false;$('fpKnopf').disabled=false;START=[p.x,p.y];SB8.neu=true;KERN.befehl('wirtschaft',{x:p.x,y:p.y});KERN.befehl('ketten',{an:1});KERN.befehl('gladiatoren',{an:1});if(!/[?&]n12b=0/.test(location.search))KERN.befehl('einkauf',{an:1});if(GES_AN)KERN.befehl('gestAn',{an:1});KARTE.geh(p.x+.5,p.y+.5,0);$('weltInfo').textContent=t('welt.tippen');if(tempo)KERN.befehl('tempo',tempo);window.AT3SPIEL_START=START;if(SPIELSTAND&&SPIELSTAND.platz)SPIELSTAND.speichern()})
  .catch(function(e){$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:e.message}))+'</span>'})}
 function karteText(){var m0=KARTE&&KARTE.mess;return karteText0()+(m0?' · nature '+m0.naturArten+' kinds, '+m0.naturErsatz+' grey, '+m0.natur+' baked':'')}
 function karteText0(){var m=KARTE&&KARTE.mess;if(!m)return t('mess.karteAus');var u=function(v){return(v/1000).toFixed(2)+' ms'};

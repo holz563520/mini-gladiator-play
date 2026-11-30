@@ -622,6 +622,8 @@
   "att.grund.move_timeout": "The arena waited two days to move and gave up. Try again when it is empty.",
   "att.grund.off": "Manual design is switched off.",
   "arena.nein.moving": "The arena is being moved. No fights until it has new walls.",
+  "sb8.hinweis": "Start at the Drafting Shed: Vitruvius Crumble plans your first park at his Plan Table. The arena can wait; the paying public needs somewhere to queue first.",
+  "sb8.knopf": "Take me to the Drafting Shed",
   "att.hinweis": "No arena yet. Open Build \u203a Attractions \u203a Arena and pick a spot; the gods prefer flat ground.",
   "stadt.zeile": "{groesse} \u00b7 {leute} souls",
   "leute.knopf": "The Pecking Order",
