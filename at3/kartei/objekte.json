@@ -31584,6 +31584,726 @@
    "name": "Sod Roof, Flat F",
    "status": "uebernommen",
    "datei": "obj/bk-sode-dach-flach-f.json"
+  },
+  {
+   "id": "hof-steppe-cottage-1-sued",
+   "version": 1,
+   "typ": 20000,
+   "kat": "anlage",
+   "name": "Steppe Cottage 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-1-sued.json"
+  },
+  {
+   "id": "hof-steppe-cottage-1-ost",
+   "version": 1,
+   "typ": 20001,
+   "kat": "anlage",
+   "name": "Steppe Cottage 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-1-ost.json"
+  },
+  {
+   "id": "hof-steppe-cottage-1-nord",
+   "version": 1,
+   "typ": 20002,
+   "kat": "anlage",
+   "name": "Steppe Cottage 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-1-nord.json"
+  },
+  {
+   "id": "hof-steppe-cottage-1-west",
+   "version": 1,
+   "typ": 20003,
+   "kat": "anlage",
+   "name": "Steppe Cottage 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-1-west.json"
+  },
+  {
+   "id": "hof-steppe-cottage-2-sued",
+   "version": 1,
+   "typ": 20004,
+   "kat": "anlage",
+   "name": "Steppe Cottage 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-2-sued.json"
+  },
+  {
+   "id": "hof-steppe-cottage-2-ost",
+   "version": 1,
+   "typ": 20005,
+   "kat": "anlage",
+   "name": "Steppe Cottage 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-2-ost.json"
+  },
+  {
+   "id": "hof-steppe-cottage-2-nord",
+   "version": 1,
+   "typ": 20006,
+   "kat": "anlage",
+   "name": "Steppe Cottage 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-2-nord.json"
+  },
+  {
+   "id": "hof-steppe-cottage-2-west",
+   "version": 1,
+   "typ": 20007,
+   "kat": "anlage",
+   "name": "Steppe Cottage 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-2-west.json"
+  },
+  {
+   "id": "hof-steppe-cottage-3-sued",
+   "version": 1,
+   "typ": 20008,
+   "kat": "anlage",
+   "name": "Steppe Cottage 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-3-sued.json"
+  },
+  {
+   "id": "hof-steppe-cottage-3-ost",
+   "version": 1,
+   "typ": 20009,
+   "kat": "anlage",
+   "name": "Steppe Cottage 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-3-ost.json"
+  },
+  {
+   "id": "hof-steppe-cottage-3-nord",
+   "version": 1,
+   "typ": 20010,
+   "kat": "anlage",
+   "name": "Steppe Cottage 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-3-nord.json"
+  },
+  {
+   "id": "hof-steppe-cottage-3-west",
+   "version": 1,
+   "typ": 20011,
+   "kat": "anlage",
+   "name": "Steppe Cottage 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-cottage-3-west.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-1-sued",
+   "version": 1,
+   "typ": 20012,
+   "kat": "anlage",
+   "name": "Steppe Farm 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-1-sued.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-1-ost",
+   "version": 1,
+   "typ": 20013,
+   "kat": "anlage",
+   "name": "Steppe Farm 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-1-ost.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-1-nord",
+   "version": 1,
+   "typ": 20014,
+   "kat": "anlage",
+   "name": "Steppe Farm 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-1-nord.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-1-west",
+   "version": 1,
+   "typ": 20015,
+   "kat": "anlage",
+   "name": "Steppe Farm 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-1-west.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-2-sued",
+   "version": 1,
+   "typ": 20016,
+   "kat": "anlage",
+   "name": "Steppe Farm 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-2-sued.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-2-ost",
+   "version": 1,
+   "typ": 20017,
+   "kat": "anlage",
+   "name": "Steppe Farm 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-2-ost.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-2-nord",
+   "version": 1,
+   "typ": 20018,
+   "kat": "anlage",
+   "name": "Steppe Farm 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-2-nord.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-2-west",
+   "version": 1,
+   "typ": 20019,
+   "kat": "anlage",
+   "name": "Steppe Farm 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-2-west.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-3-sued",
+   "version": 1,
+   "typ": 20020,
+   "kat": "anlage",
+   "name": "Steppe Farm 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-3-sued.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-3-ost",
+   "version": 1,
+   "typ": 20021,
+   "kat": "anlage",
+   "name": "Steppe Farm 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-3-ost.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-3-nord",
+   "version": 1,
+   "typ": 20022,
+   "kat": "anlage",
+   "name": "Steppe Farm 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-3-nord.json"
+  },
+  {
+   "id": "hof-steppe-farmstead-3-west",
+   "version": 1,
+   "typ": 20023,
+   "kat": "anlage",
+   "name": "Steppe Farm 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-farmstead-3-west.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-1-sued",
+   "version": 1,
+   "typ": 20024,
+   "kat": "anlage",
+   "name": "Stud Farm 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-1-sued.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-1-ost",
+   "version": 1,
+   "typ": 20025,
+   "kat": "anlage",
+   "name": "Stud Farm 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-1-ost.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-1-nord",
+   "version": 1,
+   "typ": 20026,
+   "kat": "anlage",
+   "name": "Stud Farm 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-1-nord.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-1-west",
+   "version": 1,
+   "typ": 20027,
+   "kat": "anlage",
+   "name": "Stud Farm 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-1-west.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-2-sued",
+   "version": 1,
+   "typ": 20028,
+   "kat": "anlage",
+   "name": "Stud Farm 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-2-sued.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-2-ost",
+   "version": 1,
+   "typ": 20029,
+   "kat": "anlage",
+   "name": "Stud Farm 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-2-ost.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-2-nord",
+   "version": 1,
+   "typ": 20030,
+   "kat": "anlage",
+   "name": "Stud Farm 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-2-nord.json"
+  },
+  {
+   "id": "hof-steppe-villa-rustica-2-west",
+   "version": 1,
+   "typ": 20031,
+   "kat": "anlage",
+   "name": "Stud Farm 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-villa-rustica-2-west.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-1-sued",
+   "version": 1,
+   "typ": 20032,
+   "kat": "anlage",
+   "name": "Herder Camp 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-1-sued.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-1-ost",
+   "version": 1,
+   "typ": 20033,
+   "kat": "anlage",
+   "name": "Herder Camp 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-1-ost.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-1-nord",
+   "version": 1,
+   "typ": 20034,
+   "kat": "anlage",
+   "name": "Herder Camp 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-1-nord.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-1-west",
+   "version": 1,
+   "typ": 20035,
+   "kat": "anlage",
+   "name": "Herder Camp 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-1-west.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-2-sued",
+   "version": 1,
+   "typ": 20036,
+   "kat": "anlage",
+   "name": "Herder Camp 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-2-sued.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-2-ost",
+   "version": 1,
+   "typ": 20037,
+   "kat": "anlage",
+   "name": "Herder Camp 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-2-ost.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-2-nord",
+   "version": 1,
+   "typ": 20038,
+   "kat": "anlage",
+   "name": "Herder Camp 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-2-nord.json"
+  },
+  {
+   "id": "hof-steppe-herders-camp-2-west",
+   "version": 1,
+   "typ": 20039,
+   "kat": "anlage",
+   "name": "Herder Camp 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-steppe-herders-camp-2-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-1-sued",
+   "version": 1,
+   "typ": 20040,
+   "kat": "anlage",
+   "name": "Mud Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-1-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-1-ost",
+   "version": 1,
+   "typ": 20041,
+   "kat": "anlage",
+   "name": "Mud Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-1-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-1-nord",
+   "version": 1,
+   "typ": 20042,
+   "kat": "anlage",
+   "name": "Mud Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-1-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-1-west",
+   "version": 1,
+   "typ": 20043,
+   "kat": "anlage",
+   "name": "Mud Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-1-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-2-sued",
+   "version": 1,
+   "typ": 20044,
+   "kat": "anlage",
+   "name": "Sod Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-2-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-2-ost",
+   "version": 1,
+   "typ": 20045,
+   "kat": "anlage",
+   "name": "Sod Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-2-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-2-nord",
+   "version": 1,
+   "typ": 20046,
+   "kat": "anlage",
+   "name": "Sod Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-2-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-2-west",
+   "version": 1,
+   "typ": 20047,
+   "kat": "anlage",
+   "name": "Sod Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-2-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-3-sued",
+   "version": 1,
+   "typ": 20048,
+   "kat": "anlage",
+   "name": "Dung Wall Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-3-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-3-ost",
+   "version": 1,
+   "typ": 20049,
+   "kat": "anlage",
+   "name": "Dung Wall Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-3-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-3-nord",
+   "version": 1,
+   "typ": 20050,
+   "kat": "anlage",
+   "name": "Dung Wall Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-3-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-3-west",
+   "version": 1,
+   "typ": 20051,
+   "kat": "anlage",
+   "name": "Dung Wall Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-3-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-4-sued",
+   "version": 1,
+   "typ": 20052,
+   "kat": "anlage",
+   "name": "Kumis Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-4-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-4-ost",
+   "version": 1,
+   "typ": 20053,
+   "kat": "anlage",
+   "name": "Kumis Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-4-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-4-nord",
+   "version": 1,
+   "typ": 20054,
+   "kat": "anlage",
+   "name": "Kumis Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-4-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-4-west",
+   "version": 1,
+   "typ": 20055,
+   "kat": "anlage",
+   "name": "Kumis Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-4-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-5-sued",
+   "version": 1,
+   "typ": 20056,
+   "kat": "anlage",
+   "name": "Patchwork Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-5-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-5-ost",
+   "version": 1,
+   "typ": 20057,
+   "kat": "anlage",
+   "name": "Patchwork Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-5-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-5-nord",
+   "version": 1,
+   "typ": 20058,
+   "kat": "anlage",
+   "name": "Patchwork Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-5-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-5-west",
+   "version": 1,
+   "typ": 20059,
+   "kat": "anlage",
+   "name": "Patchwork Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-5-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-6-sued",
+   "version": 1,
+   "typ": 20060,
+   "kat": "anlage",
+   "name": "Shack of Old Signs S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-6-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-6-ost",
+   "version": 1,
+   "typ": 20061,
+   "kat": "anlage",
+   "name": "Shack of Old Signs E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-6-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-6-nord",
+   "version": 1,
+   "typ": 20062,
+   "kat": "anlage",
+   "name": "Shack of Old Signs N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-6-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-6-west",
+   "version": 1,
+   "typ": 20063,
+   "kat": "anlage",
+   "name": "Shack of Old Signs W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-6-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-7-sued",
+   "version": 1,
+   "typ": 20064,
+   "kat": "anlage",
+   "name": "Windblown Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-7-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-7-ost",
+   "version": 1,
+   "typ": 20065,
+   "kat": "anlage",
+   "name": "Windblown Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-7-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-7-nord",
+   "version": 1,
+   "typ": 20066,
+   "kat": "anlage",
+   "name": "Windblown Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-7-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-7-west",
+   "version": 1,
+   "typ": 20067,
+   "kat": "anlage",
+   "name": "Windblown Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-7-west.json"
+  },
+  {
+   "id": "elend-steppe-bude-8-sued",
+   "version": 1,
+   "typ": 20068,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-8-sued.json"
+  },
+  {
+   "id": "elend-steppe-bude-8-ost",
+   "version": 1,
+   "typ": 20069,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-8-ost.json"
+  },
+  {
+   "id": "elend-steppe-bude-8-nord",
+   "version": 1,
+   "typ": 20070,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-8-nord.json"
+  },
+  {
+   "id": "elend-steppe-bude-8-west",
+   "version": 1,
+   "typ": 20071,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-bude-8-west.json"
+  },
+  {
+   "id": "elend-steppe-opium-sued",
+   "version": 1,
+   "typ": 20072,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-opium-sued.json"
+  },
+  {
+   "id": "elend-steppe-opium-ost",
+   "version": 1,
+   "typ": 20073,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-opium-ost.json"
+  },
+  {
+   "id": "elend-steppe-opium-nord",
+   "version": 1,
+   "typ": 20074,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-opium-nord.json"
+  },
+  {
+   "id": "elend-steppe-opium-west",
+   "version": 1,
+   "typ": 20075,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-opium-west.json"
+  },
+  {
+   "id": "elend-steppe-hasch-sued",
+   "version": 1,
+   "typ": 20076,
+   "kat": "anlage",
+   "name": "Hemp Shed S",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-hasch-sued.json"
+  },
+  {
+   "id": "elend-steppe-hasch-ost",
+   "version": 1,
+   "typ": 20077,
+   "kat": "anlage",
+   "name": "Hemp Shed E",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-hasch-ost.json"
+  },
+  {
+   "id": "elend-steppe-hasch-nord",
+   "version": 1,
+   "typ": 20078,
+   "kat": "anlage",
+   "name": "Hemp Shed N",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-hasch-nord.json"
+  },
+  {
+   "id": "elend-steppe-hasch-west",
+   "version": 1,
+   "typ": 20079,
+   "kat": "anlage",
+   "name": "Hemp Shed W",
+   "status": "uebernommen",
+   "datei": "obj/elend-steppe-hasch-west.json"
   }
  ]
 }
