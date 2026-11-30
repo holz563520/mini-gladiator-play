@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 33010,
+ "typMax": 34017,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -35175,6 +35175,168 @@
    "name": "Hemp Shed W",
    "status": "uebernommen",
    "datei": "obj/elend-kueste-hasch-west.json"
+  },
+  {
+   "id": "bk-schnee-decke",
+   "version": 1,
+   "typ": 34000,
+   "kat": "boden",
+   "name": "Snow Blanket",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke.json"
+  },
+  {
+   "id": "bk-schnee-decke-a",
+   "version": 1,
+   "typ": 34001,
+   "kat": "boden",
+   "name": "Snow Blanket A",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke-a.json"
+  },
+  {
+   "id": "bk-schnee-decke-b",
+   "version": 1,
+   "typ": 34002,
+   "kat": "boden",
+   "name": "Snow Blanket B",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke-b.json"
+  },
+  {
+   "id": "bk-schnee-decke-c",
+   "version": 1,
+   "typ": 34003,
+   "kat": "boden",
+   "name": "Snow Blanket C",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke-c.json"
+  },
+  {
+   "id": "bk-schnee-decke-d",
+   "version": 1,
+   "typ": 34004,
+   "kat": "boden",
+   "name": "Snow Blanket D",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke-d.json"
+  },
+  {
+   "id": "bk-schnee-decke-e",
+   "version": 1,
+   "typ": 34005,
+   "kat": "boden",
+   "name": "Snow Blanket E",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke-e.json"
+  },
+  {
+   "id": "bk-schnee-decke-f",
+   "version": 1,
+   "typ": 34006,
+   "kat": "boden",
+   "name": "Snow Blanket F",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-decke-f.json"
+  },
+  {
+   "id": "bk-schnee-gasse",
+   "version": 1,
+   "typ": 34007,
+   "kat": "boden",
+   "name": "Trodden Snow",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse.json"
+  },
+  {
+   "id": "bk-schnee-gasse-a",
+   "version": 1,
+   "typ": 34008,
+   "kat": "boden",
+   "name": "Trodden Snow A",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse-a.json"
+  },
+  {
+   "id": "bk-schnee-gasse-b",
+   "version": 1,
+   "typ": 34009,
+   "kat": "boden",
+   "name": "Trodden Snow B",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse-b.json"
+  },
+  {
+   "id": "bk-schnee-gasse-c",
+   "version": 1,
+   "typ": 34010,
+   "kat": "boden",
+   "name": "Trodden Snow C",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse-c.json"
+  },
+  {
+   "id": "bk-schnee-gasse-d",
+   "version": 1,
+   "typ": 34011,
+   "kat": "boden",
+   "name": "Trodden Snow D",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse-d.json"
+  },
+  {
+   "id": "bk-schnee-gasse-e",
+   "version": 1,
+   "typ": 34012,
+   "kat": "boden",
+   "name": "Trodden Snow E",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse-e.json"
+  },
+  {
+   "id": "bk-schnee-gasse-f",
+   "version": 1,
+   "typ": 34013,
+   "kat": "boden",
+   "name": "Trodden Snow F",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-gasse-f.json"
+  },
+  {
+   "id": "bk-schnee-dach",
+   "version": 1,
+   "typ": 34014,
+   "kat": "boden",
+   "name": "Snow on Roof",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-dach.json"
+  },
+  {
+   "id": "bk-schnee-dach-a",
+   "version": 1,
+   "typ": 34015,
+   "kat": "boden",
+   "name": "Snow on Roof A",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-dach-a.json"
+  },
+  {
+   "id": "bk-schnee-dach-b",
+   "version": 1,
+   "typ": 34016,
+   "kat": "boden",
+   "name": "Snow on Roof B",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-dach-b.json"
+  },
+  {
+   "id": "bk-schnee-dach-c",
+   "version": 1,
+   "typ": 34017,
+   "kat": "boden",
+   "name": "Snow on Roof C",
+   "status": "skizze",
+   "datei": "obj/bk-schnee-dach-c.json"
   }
  ]
 }
