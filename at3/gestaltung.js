@@ -38,11 +38,14 @@ var ARTEN={
  gestAn:function(w){return !!w&&w.an===1},
  gestFrei:rechteck,
  gestSchutz:rechteck,
- anlageUmzug:function(w){return !!w&&typeof w==='object'&&(w.ab===1||(G(w.x,0,WX-1)&&G(w.y,0,WY-1)))}};
+ anlageUmzug:function(w){return !!w&&typeof w==='object'&&(w.ab===1||(G(w.x,0,WX-1)&&G(w.y,0,WY-1)))},
+ anBauen:function(w){return !!AN()&&AN().ARTEN.anBauen(w)}};      // N12gb: Anschlussvorschlag bauen (anschlussplan.js)
+function AN(){if(root.AT3ANSCHLUSS)return root.AT3ANSCHLUSS;if(typeof module!=='undefined'&&module.exports)return require('./anschlussplan.js');if(typeof root.importScripts==='function'){root.importScripts('anschlussplan.js'+(root.location&&root.location.search||''));return root.AT3ANSCHLUSS}return null}
 function meldBau(z,nr,grund,mehr){if(!z.bau)z.bau=BAU().neu();var b=z.bau,m=mehr||{};m.nr=nr;m.ok=grund?0:1;m.grund=grund||'';m.ges=1;if(b.meld.length>=256)b.meld.shift();b.meld.push(m);b.zaehler++}
 function meldArena(z,m){var a=z.gla;if(!a)return;m.tick=z.tick;m.arena=1;m.art='umzug';a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
 function befehl(z,art,w,nr){
  if(art==='gestAn'){if(!z.ges)z.ges=neu();return}
+ if(art==='anBauen'){AN().bauen(z,w,nr,meldBau);return}      // N12gb
  var g=z.ges;
  if(art==='gestFrei'||art==='gestSchutz'){if(!g){meldBau(z,nr,'off');return}var an=art==='gestSchutz',n=0,rec=anlage(z),anl=0;
   for(var j=0;j<w.h;j++)for(var i=0;i<w.w;i++){var X=um(w.x+i),Y=w.y+j;if(Y>=WY)continue;if(setzeBit(g,X,Y,an))n++;if(!anl&&aufAnlage(rec,X,Y))anl=1}

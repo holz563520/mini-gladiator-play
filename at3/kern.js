@@ -71,7 +71,7 @@ function DWI(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&
 var DWI_ARTEN={dwi:1};
 // N12ga Manuelle Gestaltung: gestaltung.js (nur Weltkern), erst mit dem Befehl gestAn. Ohne ihn bleibt z.ges leer und der Fingerabdruck wie bisher.
 function GES(){if(root.AT3GEST)return root.AT3GEST;if(typeof module!=='undefined'&&module.exports)return require('./gestaltung.js');if(typeof root.importScripts==='function'){root.importScripts('gestaltung.js'+(root.location&&root.location.search||''));return root.AT3GEST}return null}
-var GES_ARTEN={gestAn:1,gestFrei:1,gestSchutz:1,anlageUmzug:1};
+var GES_ARTEN={gestAn:1,gestFrei:1,gestSchutz:1,anlageUmzug:1,anBauen:1};      // N12gb: anBauen (anschlussplan.js über gestaltung.js)
 // N12e1 Komplettbau nach Zustimmung: komplettbau.js (nur Weltkern, braucht bau.js), erst mit dem Befehl kbBauen. Ohne ihn bleibt z.kb leer und der Fingerabdruck wie bisher.
 function KB(){if(root.AT3KOMPLETT)return root.AT3KOMPLETT;if(typeof module!=='undefined'&&module.exports)return require('./komplettbau.js');if(typeof root.importScripts==='function'){root.importScripts('komplettbau.js'+(root.location&&root.location.search||''));return root.AT3KOMPLETT}return null}
 var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)

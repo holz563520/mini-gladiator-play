@@ -1,6 +1,7 @@
 // WAS DIE DATEI TUT: Lupanar „The Velvet Lupanar“ von Arena Theory 3.0, Teil N10e2a (baut auf N10e1 Gebäude und Bild auf): Gäste aus der Rangordnung nach Stufe des Hauses,
 // Einnahmen wie eine Bude (Gold je Gast nach Stand), Haltung des Gastes und Einfluss des Ludus über seinen Ort steigen leicht, jeder wichtige Gast legt ein Geheimnis an
-// (Beziehung „geheimnis“ vom Spieler, damit erpressbar wie N10d1; Buch „The Discreet Ledger“ und Handlungen kommen mit N10e3). Daten in daten/lupanar.json.
+// (Beziehung „geheimnis“ vom Spieler, damit erpressbar wie N10d1). N10e3a: gezielt Eingeladene (W.lupEinladungen) kommen eher und zuerst, ihr Besuch legt immer ein
+// Geheimnis an; Buch „The Discreet Ledger“ und Handlungen in lupanarbuch.js. Daten in daten/lupanar.json.
 // Rahmen (AT3_NEUAUSRICHTUNG 3.2): alles bleibt abstrakter Spielzustand, nur Erwachsene, keine Einzelheiten, der Spott gilt den feinen Herren.
 // Spielerschutz (E15): eigene Personen sind nie Gast, keine Feindschaft, nichts gegen den Spieler. Reine Rechnung ohne Zufall und ohne Bildschirm (fest aus Seed, Tag, Person),
 // läuft in Node, im Editor und im Weltkern (Anschluss im Spiel, Bauen auf dem Gelände: N10e2b). Kosten je Spieltag nur je Kandidat (Leute der nahen Orte), nie je Weltgröße.
@@ -37,23 +38,28 @@ function darf(D,S,k){return k.herrscher?!!S.herrscher:k.stand<=(S.maxStand|0)}
 // ---------- ein Spieltag. haus = {stufe, besuche:{pid:n}} (wird nicht verändert). Ergebnis: neue Welt (Kopie), neue Besuche, Gäste, Gold, Geheimnisse, Sätze.
 // Gold geht an W.spieler.gold (im Spiel die Kasse des Parks), Haltung klemmt an H.grenzen (der Handlungsdaten), Einfluss je Ort in W.lupEinfluss.
 function tag(D,W,haus,opt){opt=opt||{};var S=stufeVon(D,haus&&haus.stufe),X=kopie(W),tg=X.tag|0,B=kopie((haus&&haus.besuche)||{});
- var aus={welt:X,besuche:B,gaeste:[],gold:0,geheimnisse:[],saetze:[]};if(AUS||!D||!S)return aus;
+ var aus={welt:X,besuche:B,gaeste:[],gold:0,geheimnisse:[],saetze:[],eingeladen:[]};if(AUS||!D||!S)return aus;
  var G=D.gaeste||{},Pr=D.preis||{},E=D.einfluss||{},GH=D.geheimnis||{},P=ids(X.personen),gr=(opt.grenzen||{}).haltung||[-100,100];
  var K=kandidaten(D,X,opt.rangliste,opt.orte).filter(function(k){return darf(D,S,k)});
+ // N10e3a: Einladungen (X.lupEinladungen [{person, promille, bis}]): Würfel mindestens promille, eingeladene Gäste zuerst und immer wichtig (Geheimnis)
+ var INV={};X.lupEinladungen=liste(X.lupEinladungen).filter(function(e){return (e.bis|0)>tg});X.lupEinladungen.forEach(function(e){INV[e.person]=e});
  // Würfel fest aus Seed, Tag und Person; Stammgäste öfter (Bonus je früherem Besuch, gedeckelt)
  var W2=[];K.forEach(function(k){var pm=(k.herrscher?G.promille.herrscher:G.promille[k.stand])|0;pm+=Math.min(G.stammMax|0,(B[k.id]|0)*(G.stammJeBesuch|0));
+  var iv=INV[k.id];if(iv){pm=Math.max(pm,iv.promille|0);k.eingeladen=1;k.wichtig=true}
   var h=mix(hash((X.seed>>>0)+'|lup|'+tg+'|'+k.id));if(h%1000<pm)W2.push({k:k,h:h})});
- W2.sort(function(a,b){return (b.k.wichtig-a.k.wichtig)||(a.h-b.h)});W2=W2.slice(0,S.plaetze|0);   // Plätze voll: wichtige Gäste zuerst
+ W2.sort(function(a,b){return ((b.k.eingeladen|0)-(a.k.eingeladen|0))||(b.k.wichtig-a.k.wichtig)||(a.h-b.h)});W2=W2.slice(0,S.plaetze|0);   // Plätze voll: Eingeladene, dann wichtige Gäste zuerst
+ var KAM={};W2.forEach(function(w){if(w.k.eingeladen)KAM[w.k.id]=1});X.lupEinladungen=X.lupEinladungen.filter(function(e){return !KAM[e.person]});aus.eingeladen=Object.keys(KAM).sort();
  X.beziehungen=liste(X.beziehungen);X.lupEinfluss=X.lupEinfluss||{};
  W2.forEach(function(w){var k=w.k,p=P[k.id],pr=(k.herrscher?Pr.herrscher:Pr[k.stand])|0;aus.gold+=pr;B[k.id]=(B[k.id]|0)+1;
   p.haltung=Math.max(gr[0],Math.min(gr[1],(p.haltung|0)+((k.wichtig?E.haltungWichtig:E.haltung)|0)));
-  var g={id:k.id,name:k.name,ort:k.ort,stand:k.stand,herrscher:k.herrscher,wichtig:k.wichtig,preis:pr};aus.gaeste.push(g);
+  var g={id:k.id,name:k.name,ort:k.ort,stand:k.stand,herrscher:k.herrscher,wichtig:k.wichtig,eingeladen:k.eingeladen|0,preis:pr};aus.gaeste.push(g);
   aus.saetze.push(fuell((D.texte||{})['lup.gast'],{name:k.name,stufe:S.name}));
   if(!k.wichtig)return;
   if(k.ort){var e=X.lupEinfluss[k.ort]|0;X.lupEinfluss[k.ort]=Math.min(E.ortMax|0,e+(E.ort|0))}
   var mm=merkmale(D,X,p),MS=ids(GH.merkmale),st=(S.geheimnis|0);mm.forEach(function(m){st+=MS[m].staerke|0});
   var wert=Math.min(GH.wertMax|0,st*(GH.wertJeStaerke|0)),bis=tg+(GH.tage|0),alt=X.beziehungen.filter(function(b){return b.von==='spieler'&&b.zu===k.id&&b.art===GH.beziehung})[0];
-  if(alt){alt.wert=Math.max(alt.wert|0,wert);alt.bis=Math.max(alt.bis|0,bis)}else X.beziehungen.push({von:'spieler',zu:k.id,art:GH.beziehung,wert:wert,bis:bis,quelle:'lupanar'});
+  if(alt){alt.wert=Math.max(alt.wert|0,wert);alt.bis=Math.max(alt.bis|0,bis);alt.staerke=Math.max(alt.staerke|0,st);alt.merkmale=liste(alt.merkmale).concat(mm.filter(function(m){return liste(alt.merkmale).indexOf(m)<0}))}
+  else X.beziehungen.push({von:'spieler',zu:k.id,art:GH.beziehung,wert:wert,bis:bis,quelle:'lupanar',staerke:st,merkmale:mm.slice()});   // N10e3a: Stärke und Merkmale für den Druck aus dem Buch
   var haus_=opt.haus||'The Velvet Lupanar',sz=mm.length?fuell(GH.en_merkmal,{name:k.name,haus:haus_,merkmale:mm.map(function(m){return MS[m].en}).join(' and ')}):fuell(GH.en,{name:k.name,haus:haus_});
   g.geheimnis={staerke:st,merkmale:mm,wert:wert,bis:bis,text:sz};aus.geheimnisse.push({person:k.id,name:k.name,tag:tg,stufe:S.stufe,staerke:st,merkmale:mm,text:sz})});
  if(X.spieler)X.spieler.gold=(X.spieler.gold|0)+aus.gold;

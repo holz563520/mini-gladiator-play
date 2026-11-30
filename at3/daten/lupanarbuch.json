@@ -1,0 +1,432 @@
+{
+ "format": 1,
+ "hinweis": "Lupanar Teil N10e3a (30.11.2026): Buch „The Discreet Ledger“ (wer da war, Geheimnisse, Gerüchte der Madam) und zwei Handlungen in „Deal with it“: gezielt einladen (Brief, Geschenk, Freikarte für die Loge) und Druck aus dem Buch (Steuern umleiten, Amt, Monopol, Handelssperre aufheben, Stimmen). Eigene Datei neben handlungen.json und lupanar.json, damit parallele Chats nicht kollidieren (Empfehlung ohne Rückfrage). Rahmen wie N10e2: nur angedeutet und satirisch, nur Erwachsene, keine Einzelheiten, der Spott gilt den feinen Herren. Erpressen bleibt N10d1 (das Lupanar-Geheimnis macht jede Person erpressbar); wer unter Druck gesetzt oder erpresst wurde, meidet Lupanar und Arena eine Weile, niemand schlägt zurück (E15). Alle Zahlen und englischen Texte sind Vorschläge (Regel 11, frei:false).",
+ "handlungen": [
+  {
+   "id": "einladen",
+   "de": "Ins Lupanar einladen",
+   "en": "Invite to the Velvet Lupanar",
+   "ziele": [
+    "person"
+   ],
+   "schritt": "N10e3",
+   "aktiv": true,
+   "braucht": "",
+   "en_kurz": "Discretion guaranteed. Receipts kept.",
+   "frei": false
+  },
+  {
+   "id": "einfluss",
+   "de": "Druck aus dem Buch",
+   "en": "Open the Discreet Ledger",
+   "ziele": [
+    "person"
+   ],
+   "schritt": "N10e3",
+   "aktiv": true,
+   "braucht": "geheimnis",
+   "en_kurz": "Page twelve. They remember page twelve.",
+   "frei": false
+  }
+ ],
+ "folgenarten": [
+  {
+   "id": "lupEinladung",
+   "de": "Einladung ins Lupanar (Würfel mindestens so hoch, einige Tage)",
+   "en": "invitation",
+   "frei": false
+  },
+  {
+   "id": "lupVerbrauch",
+   "de": "Geheimnis aus dem Buch verbraucht",
+   "en": "secret spent",
+   "frei": false
+  },
+  {
+   "id": "lupMeidet",
+   "de": "Person meidet Lupanar und Arena auf Zeit",
+   "en": "avoids your arena",
+   "frei": false
+  },
+  {
+   "id": "lupEinfluss",
+   "de": "Einfluss des Ludus über den Ort (Vorstufe der Kontrollstufe)",
+   "en": "influence over the town",
+   "frei": false
+  }
+ ],
+ "geheimnisArt": {
+  "id": "lupanar",
+  "de": "wurde beim Verlassen des Lupanars gesehen (Seite im Buch)",
+  "en": "was seen leaving the Velvet Lupanar at an hour reserved for important decisions",
+  "frei": false
+ },
+ "einladen": {
+  "hinweis": "Vorschlag: eine bestimmte Person einladen. Nur mit eigenem Lupanar (offen), nur Erwachsene ab Stand 3, der Stand muss zur Stufe des Hauses passen (Herrscher nur in die Suite). Die Einladung gilt einige Tage; kommt der Gast, ist er immer wichtig und hinterlässt ein Geheimnis. Brief billig und unsicher, Freikarte für die Loge teuer und sicher. Wer das Haus gerade meidet oder schon eingeladen ist, nicht.",
+  "dauer": 1,
+  "tage": 3,
+  "minStand": 3,
+  "alterMin": 18,
+  "ereignis": "spende",
+  "frage": "How do you ask?",
+  "en": "Invite {name}: {preis} gold, {dauer} day.",
+  "wege": [
+   {
+    "id": "lupBrief",
+    "de": "Brief",
+    "en": "A perfumed letter",
+    "en_kurz": "Sometimes they come.",
+    "preis": 5,
+    "promille": 400,
+    "haltung": 0,
+    "en_satz": " A letter on violet paper, unsigned, unmistakable. Roughly a {chance} % chance they turn up within {tage} days.",
+    "frei": false
+   },
+   {
+    "id": "lupGeschenk",
+    "de": "Geschenk",
+    "en": "A thoughtful gift",
+    "en_kurz": "Amphora of the good stuff.",
+    "preis": 20,
+    "promille": 750,
+    "haltung": 5,
+    "en_satz": " An amphora of the good stuff with a very small card. Roughly a {chance} % chance within {tage} days.",
+    "frei": false
+   },
+   {
+    "id": "lupFreikarte",
+    "de": "Freikarte für die Loge",
+    "en": "A free seat in the arena box",
+    "en_kurz": "Nobody refuses the box.",
+    "preis": 40,
+    "promille": 1000,
+    "haltung": 10,
+    "en_satz": " A seat in the box, a cushion, and a discreet carriage afterwards. They will come within {tage} days.",
+    "frei": false
+   }
+  ]
+ },
+ "einfluss": {
+  "hinweis": "Vorschlag: ein Geheimnis aus dem Buch einlösen. Preis = Lohn für den Mittelsmann. Das Geheimnis ist danach verbraucht, die Person ist verärgert (Haltung sinkt) und meidet Lupanar und Arena eine Weile, niemand schlägt zurück (E15). Was geht, hängt am Rang (Rangordnung) und an den Merkmalen des Geheimnisses. Steuern und Monopol sind neue kleine Einnahmen (Vorschlag, gedeckelt), die übrigen Wege wirken über Einfluss je Ort, Gefälligkeit und Ortsbilanz.",
+  "grund": 10,
+  "dauer": 1,
+  "haltung": -20,
+  "meiden": 30,
+  "ereignis": "demuetigung",
+  "einflussMax": 100,
+  "rangAmt": 70,
+  "rangChef": 85,
+  "wertJeStaerke": 15,
+  "frage": "Which page do you open?",
+  "en": "Lean on {name}: {preis} gold for the go-between, {dauer} day. The secret is spent afterwards and {name} avoids your arena for {meiden} days.",
+  "wege": [
+   {
+    "id": "lupSteuern",
+    "de": "Steuern umleiten",
+    "en": "Redirect the taxes",
+    "en_kurz": "A small administrative error, monthly.",
+    "braucht": "amt",
+    "goldJeStaerke": 10,
+    "goldMax": 100,
+    "wohlstand": -3,
+    "tage": 30,
+    "en_satz": " A rounding error sends {gold} gold of tax money to your ludus. The town gets a little poorer for {tage} days.",
+    "frei": false
+   },
+   {
+    "id": "lupAmt",
+    "de": "Amt vergeben",
+    "en": "A post for a friend",
+    "en_kurz": "Someone has to count the sandals.",
+    "braucht": "chef",
+    "einfluss": 10,
+    "gefallen": 60,
+    "gefallenTage": 90,
+    "en_satz": " A friend of your ludus becomes Inspector of Public Sandals. Influence over the town +{einfluss}, and they owe you for {gtage} days.",
+    "frei": false
+   },
+   {
+    "id": "lupMonopol",
+    "de": "Monopol gewähren",
+    "en": "Grant a monopoly",
+    "en_kurz": "Only your sausages, by decree.",
+    "braucht": "amt",
+    "goldJeStaerke": 5,
+    "goldMax": 50,
+    "einfluss": 5,
+    "handel": -10,
+    "tage": 30,
+    "en_satz": " By decree, only your ludus may sell sausages here. {gold} gold in licence fees, trade sulks for {tage} days.",
+    "frei": false
+   },
+   {
+    "id": "lupSperre",
+    "de": "Handelssperre aufheben",
+    "en": "Lift the trade embargo",
+    "en_kurz": "The gates open. Your carts first.",
+    "braucht": "chef",
+    "einfluss": 3,
+    "handel": 15,
+    "tage": 30,
+    "en_satz": " The embargo was a misunderstanding all along. Trade +{handel} for {tage} days.",
+    "frei": false
+   },
+   {
+    "id": "lupStimmen",
+    "de": "Stimmen",
+    "en": "Votes",
+    "en_kurz": "Democracy, discreetly assisted.",
+    "braucht": "kandidat",
+    "einfluss": 15,
+    "gefallen": 80,
+    "gefallenTage": 60,
+    "en_satz": " The candidate discovers a deep love for your ludus, and so do their voters. Influence +{einfluss}, a favour for {gtage} days.",
+    "frei": false
+   }
+  ]
+ },
+ "buch": {
+  "hinweis": "Vorschlag: Das Buch zeigt die letzten Gäste, die bekannten Geheimnisse (stärkste zuerst) und drei Gerüchte der Madam je Tag, fest aus Seed und Tag aus den Namen der Gäste und ihrer Orte. Die Gerüchte sind vorerst nur Hinweise ohne eigene Wirkung (keine Balanceänderung).",
+  "titel": "The Discreet Ledger",
+  "motto": "Discretion guaranteed. Receipts kept.",
+  "gaeste": 12,
+  "geheimnisse": 12,
+  "geruechte": 3,
+  "vorlagen": [
+   "{a} swears the price of olive oil in {ort} will double before the next feast.",
+   "{a} and {b} have not spoken since the dinner with the eel.",
+   "{a} is quietly buying every lamp in {ort}. Nobody knows why, least of all the lamps.",
+   "{a} owes {b} a horse, two amphorae and an apology.",
+   "The council of {ort} plans a new tax on sandals. {a} plans to be barefoot.",
+   "{a} told the Madam that the grain carts from {ort} are lighter than they look.",
+   "{b} wants {a}'s seat at the games. {a} wants {b}'s cook.",
+   "{a} prays twice a day and tips like an atheist.",
+   "A caravan from {ort} carries more wine than its paperwork admits, says {a}.",
+   "{a} believes {b} is plotting. {b} is mostly plotting dinner."
+  ],
+  "frei": false
+ },
+ "gruendeEn": {
+  "lupKeinHaus": "You need your own Velvet Lupanar first.",
+  "lupZu": "Your Lupanar is closed. A road to its wall would help.",
+  "lupZujung": "Not a chance. Adults only.",
+  "lupZuarm": "Cannot afford the curtains.",
+  "lupZufein": "Too grand for your rooms. Build the next floor.",
+  "lupEingeladen": "Already invited. The Madam is airing the cushions.",
+  "lupMeidet": "Still sulking. They avoid your arena for now.",
+  "lupLeer": "Nothing in the Ledger about them. Yet.",
+  "lupRang": "Their office is too small for that page.",
+  "lupKandidat": "Not standing for anything.",
+  "lupWeg": "Choose a page.",
+  "lupArt": "Choose how to ask."
+ },
+ "texte": {
+  "dwi.art.lupBrief": "A perfumed letter",
+  "dwi.art.lupGeschenk": "A thoughtful gift",
+  "dwi.art.lupFreikarte": "A free seat in the arena box",
+  "dwi.art.lupSteuern": "Redirect the taxes",
+  "dwi.art.lupAmt": "A post for a friend",
+  "dwi.art.lupMonopol": "Grant a monopoly",
+  "dwi.art.lupSperre": "Lift the trade embargo",
+  "dwi.art.lupStimmen": "Votes",
+  "dwi.f.lupEinladung": "{name} finds an invitation under the door ({tage} days).",
+  "dwi.f.lupVerbrauch": "Page torn from the Ledger. The secret about {name} is spent.",
+  "dwi.f.lupMeidet": "{name} avoids your arena for {tage} days.",
+  "dwi.f.lupEinfluss": "Influence of your ludus over the town {d}.",
+  "dwi.f.lupGold": "{n} gold finds its way to your ludus.",
+  "dwi.lup.eingeladen": "Invited to the Velvet Lupanar ({tage} days left).",
+  "dwi.lup.meidet": "Avoids your arena ({tage} days).",
+  "lb.titel": "The Discreet Ledger",
+  "lb.motto": "Discretion guaranteed. Receipts kept.",
+  "lb.gaeste": "Recent guests",
+  "lb.keineGaeste": "No guests yet. The cushions are lonely.",
+  "lb.gast": "Day {tag}: {name} of {ort}",
+  "lb.gast.eingeladen": "invited",
+  "lb.geheimnisse": "Secrets on file",
+  "lb.keineGeheimnisse": "Nothing worth a page yet.",
+  "lb.geheimnis": "{name}: strength {st}, {tage} days",
+  "lb.geruechte": "The Madam whispers",
+  "lb.keineGeruechte": "The Madam is saying nothing. Suspicious.",
+  "lb.oeffnen": "Open the Discreet Ledger",
+  "lb.zu": "Close the Ledger",
+  "lb.hinweis": "Use Deal with it on a person to invite them or to open their page."
+ },
+ "beispiel": {
+  "hinweis": "Erfundener Prüffall für den Editor (nicht im Spiel): Prüfwelt aus handlungen.json mit den Personen aus lupanar.json, eigenes Lupanar in der Suite, offen. Hobb Ledgerwick (Gildenmeister, Rang 70) und Gnaeus Pietas (Kandidat) haben schon eine Seite im Buch. Geprüft: Einladen, Lehrling zu jung, eigene Person geschützt, Druck ohne Seite, Steuern umleiten, Stimmen, Seite verbraucht, verärgerter Gast lässt sich nicht einladen.",
+  "lupanar": {
+   "stufe": 3,
+   "offen": true
+  },
+  "geheimnisse": [
+   {
+    "person": "p12",
+    "staerke": 4,
+    "merkmale": [
+     "verheiratet"
+    ]
+   },
+   {
+    "person": "lx3",
+    "staerke": 7,
+    "merkmale": [
+     "verheiratet",
+     "fromm",
+     "kandidat"
+    ]
+   }
+  ],
+  "auftraege": [
+   {
+    "id": "lb1",
+    "handlung": "einladen",
+    "art": "lupFreikarte",
+    "ziel": {
+     "art": "person",
+     "id": "lx1"
+    },
+    "erwartet": "ok"
+   },
+   {
+    "id": "lb2",
+    "handlung": "einladen",
+    "art": "lupBrief",
+    "ziel": {
+     "art": "person",
+     "id": "lx1"
+    },
+    "erwartet": "lupEingeladen"
+   },
+   {
+    "id": "lb3",
+    "handlung": "einladen",
+    "art": "lupBrief",
+    "ziel": {
+     "art": "person",
+     "id": "lx2"
+    },
+    "erwartet": "lupZujung"
+   },
+   {
+    "id": "lb4",
+    "handlung": "einladen",
+    "art": "lupBrief",
+    "ziel": {
+     "art": "person",
+     "id": "p14"
+    },
+    "erwartet": "schutz"
+   },
+   {
+    "id": "lb5",
+    "handlung": "einfluss",
+    "art": "lupSteuern",
+    "ziel": {
+     "art": "person",
+     "id": "lx1"
+    },
+    "erwartet": "lupLeer"
+   },
+   {
+    "id": "lb6",
+    "handlung": "einfluss",
+    "art": "lupStimmen",
+    "ziel": {
+     "art": "person",
+     "id": "p12"
+    },
+    "erwartet": "lupKandidat"
+   },
+   {
+    "id": "lb7",
+    "handlung": "einfluss",
+    "art": "lupSteuern",
+    "ziel": {
+     "art": "person",
+     "id": "p12"
+    },
+    "erwartet": "ok"
+   },
+   {
+    "id": "lb8",
+    "handlung": "einfluss",
+    "art": "lupMonopol",
+    "ziel": {
+     "art": "person",
+     "id": "p12"
+    },
+    "erwartet": "lupLeer"
+   },
+   {
+    "id": "lb9",
+    "handlung": "einfluss",
+    "art": "lupSperre",
+    "ziel": {
+     "art": "person",
+     "id": "lx3"
+    },
+    "erwartet": "lupRang"
+   },
+   {
+    "id": "lb10",
+    "handlung": "einfluss",
+    "art": "lupStimmen",
+    "ziel": {
+     "art": "person",
+     "id": "lx3"
+    },
+    "erwartet": "ok"
+   },
+   {
+    "id": "lb11",
+    "handlung": "einladen",
+    "art": "lupGeschenk",
+    "ziel": {
+     "art": "person",
+     "id": "lx3"
+    },
+    "erwartet": "lupMeidet"
+   }
+  ],
+  "personen": [
+   {
+    "id": "lx1",
+    "name": "Tibbo Clayfoot",
+    "alter": 36,
+    "herrschaft": "h:7",
+    "ort": "o:cassivel",
+    "vermoegen": 60,
+    "tot": 0,
+    "spieler": false,
+    "ruf": 30,
+    "haltung": 0
+   },
+   {
+    "id": "lx2",
+    "name": "Pip Clayfoot",
+    "alter": 16,
+    "herrschaft": "h:7",
+    "ort": "o:cassivel",
+    "vermoegen": 40,
+    "tot": 0,
+    "spieler": false,
+    "ruf": 10,
+    "haltung": 0
+   },
+   {
+    "id": "lx3",
+    "name": "Gnaeus Pietas",
+    "alter": 48,
+    "herrschaft": "h:12",
+    "ort": "o:lantern",
+    "vermoegen": 2500,
+    "tot": 0,
+    "spieler": false,
+    "ruf": 60,
+    "haltung": 0,
+    "verheiratet": true,
+    "fromm": true,
+    "kandidat": true
+   }
+  ]
+ }
+}

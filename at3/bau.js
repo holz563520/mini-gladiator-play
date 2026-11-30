@@ -475,7 +475,8 @@ function stueck(b,k){var s=b.st.get(k);if(!s)return null;var a=new Uint8Array(PA
  new Uint32Array(a.buffer,FELDER*4,FELDER).set(s.raum);a.set(s.weg,FELDER*8);return a}
 function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear();return L}
 
-var B={klassenUm:function(z,U,kl){if(z.bau&&U.length){klassenUm(z.bau,{um:U,klasse:kl});z.bau.zaehler++}},      // N12e3: Klasse vorhandener Wege umstellen (komplettbau.js)
+var B={bodenWeg:bodenWeg,      // N12gb: Bodenregel für den Anschlussvorschlag (anschlussplan.js)
+ klassenUm:function(z,U,kl){if(z.bau&&U.length){klassenUm(z.bau,{um:U,klasse:kl});z.bau.zaehler++}},      // N12e3: Klasse vorhandener Wege umstellen (komplettbau.js)
  T_PFAD:T_PFAD,KLASSE:KLASSE,KLASSE_NAME:KLASSE_NAME,klasseAn:function(v){if(v!=null)KL_AN=!!v;return KL_AN},trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
  ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},rampeAn:function(v){if(v!=null)RAMPE=!!v;return RAMPE},

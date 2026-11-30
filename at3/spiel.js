@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5b38936d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='887ae15d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -593,6 +593,9 @@ function evLaden(){if(EV_O||/[?&]n12fb=0/.test(location.search))return;skript('e
  karte:function(){return KARTE},kern:function(){return KERN},sag:bmSag,sprich:sprich,um:kbUm,sperr:function(){return kbAuftrag().sperr},info:function(x){$('weltInfo').textContent=x},festNeu:function(){festAlle(FEST_BASIS)},
  bild:function(id,dreh){return Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];var a=window.AT3KOMPLETT.bild(KB_T,id,dreh).art;if(!geladen.objekte[a])SPAET[a]=1;spaetObjekt(a);return a})}})})
  .then(function(E){EV_O=E;if(E)festAlle(FEST_BASIS)}).catch(function(e){console.warn('Proposals:',e)})}
+// N12gb Anschlussvorschlag (anschlussvorschlag.js, Weltkern anschlussplan.js): nach dem Setzen eines Häuschens und über den Knopf auf der Arenakarte. Notausschalter ?n12gb=0
+var ASV=null,ASV_L=null;function asvLaden(){if(ASV||ASV_L||/[?&]n12gb=0/.test(location.search))return ASV_L||Promise.resolve(ASV);return ASV_L=skript('anschlussvorschlag.js','AT3ANSCHLUSSVOR').then(function(){return window.AT3ANSCHLUSSVOR.laden({esc:esc,json:holeJson,karte:function(){return KARTE},kern:function(){return KERN},el:function(){return $('karte')},
+ angetippt:function(a){window.AT3SPIEL.angetippt=a},ist:function(){return window.AT3SPIEL.angetippt},info:function(x){$('weltInfo').textContent=x},sprich:sprich,sag:bmSag})}).then(function(A){ASV=A;window.AT3SPIEL.asv=A;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true);return A},function(e){ASV_L=null;console.warn('Connection:',e)})}
 function bmSag(a,w,o){return PT_O&&PT_O.sag?PT_O.sag(a,w,o):null}
 function bmZeile(sp){return sp?'<p class="karte"><b>'+esc(sp.wer)+':</b> '+esc(sp.text)+'</p>':''}
 function kbName(id){var p=KB_PLAN&&KB_PLAN.plan;if(p)for(var i=0;i<p.bauten.length;i++)if(p.bauten[i].id===id)return KB_PLAN.namen[i];return MPS.nam[id]||''}      // N12e3: Namen späterer Stufen
@@ -831,7 +834,7 @@ function arenaWeiter(){if(arenaTempo)KERN.befehl('tempo',arenaTempo);arenaTempo=
 function arenaMeld(){var A=GLAD&&GLAD.arena,T=A&&A.termin,M=GLAD&&GLAD.meld,m=M&&M[M.length-1];
  if(m&&m.arena&&m.tick!==arenaMeld.letzt){arenaMeld.letzt=m.tick;
   if(m.art==='umzug'){window.AT3SPIEL.gesMeld=m;gesWartet=!!m.warte;if(!m.warte)KARTE.rahmen(null);$('bauInfo').textContent=m.warte?t('ges.umzug.wartet.'+m.warte):m.ab?t(m.ok?'ges.umzug.ab':'ges.nichtsWartet'):m.ok?t('ges.umzug.ok'):attText(m.grund)}      // N12ga
-  else if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund)}      // AR1c1
+  else if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund);if(m.ok&&m.haus&&A&&A.anlage)asvLaden().then(function(S){if(S)S.nachHaus(GLAD.arena.anlage)})}      // AR1c1      // N12gb
   else if(!m.ok)$('weltInfo').textContent=t('arena.nein.'+m.grund)}
  if(A&&A.gross&&!A.platz&&GLAD.platz&&!attHinweis){attHinweis=true;$('weltInfo').textContent=t('att.hinweis')}      // AR1c1: neues Spiel ohne Arena
  if(A&&A.platz&&attHinweis===true){attHinweis=2;if($('weltInfo').textContent===t('att.hinweis'))$('weltInfo').textContent=''}
@@ -863,8 +866,9 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
   esc(t('arena.zu'+T.zu,{da:A.da|0,n:T.ids.length}))+'</span>'+(A.bes?'<br><span class="'+(A.bes.ohne?'schlecht':'leise')+'">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br>'+(T.zu===2?'<button class="knopf klein" data-arena="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf klein" data-arena="ergebnis">'+esc(t('arena.nurerg'))+'</button> ':'')+'<button class="knopf klein" data-arena="absage">'+esc(t('arena.absage'))+'</button>';
  else h+='<br><span class="leise">'+esc(A.letzt?arenaLetzt(A.letzt):t('arena.frei'))+'</span>'+(A.bes&&A.bes.ende&&arenaZuschauer(A.bes)?'<br><span class="leise">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br><button class="knopf klein" data-arena="wahl">'+esc(t('arena.planen'))+'</button>';
  if(A.gefallen)h+='<br><span class="leise">'+esc(t('arena.gefallen.zahl',{n:A.gefallen}))+'</span>';
+ if(A.gross&&A.anlage&&!A.anlage.offen){asvLaden();if(ASV)h+=ASV.knopf(A.anlage)}      // N12gb: Anschluss vorschlagen
  if(A.gross&&A.pb)h+=pbHtml(A.pb);      // N12g2: Parkbericht und Vorschlag des Baumeisters (bis N12f2c hier statt am Plantisch)
- e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
+ e.innerHTML=h;if(ASV)ASV.binden(e);[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
  if(!still)sprich(t('arena.titel')+'. '+(T?t('arena.termin.kurz',{tag:T.tag+1}):t('arena.frei')))}
 function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.laedt');var D=null;
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
@@ -1078,7 +1082,8 @@ function beiWeg(d){(d.meld||[]).forEach(function(m){window.AT3SPIEL.wegLetzt=m;v
   $('bauInfo').textContent=m.code!==0?(TXT['weg.grund.'+m.grund]!=null?t('weg.grund.'+m.grund):t('weg.grund.sonst',{g:m.grund}))+' '+t('weg.zeit',{ms:ms,k:m.knoten,h:m.helfer}):
    (m.modus?t(m.teil?'weg.okTeil':'weg.okFern',{n:m.felder,o:m.orte?m.orte.length/2:0}):t('weg.ok',{n:m.felder,s:(m.kosten/10000).toFixed(0)}))+' '+t('weg.zeit',{ms:ms,k:m.knoten,h:m.helfer})})}
 function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu()}   // N11a1: Gelände geändert → Karte (und First Person) neu
-function beiBau(d){if(KARTE)KARTE.beiBau(d);if(fpAn&&(d.stuecke&&d.stuecke.length||d.bru&&d.bru.length)&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
+function beiBau(d){if(KARTE)KARTE.beiBau(d);if(ASV)ASV.meld(d.meld);      // N12gb
+if(fpAn&&(d.stuecke&&d.stuecke.length||d.bru&&d.bru.length)&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
  (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a)return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
   $('bauInfo').textContent=!m.ok?(m.ges?attText(m.grund):grundText(m.grund)):a==='rueckgabe'?(m.felder?t('ges.okFrei',{n:m.felder})+(m.anl?' '+t('ges.anlFrei'):''):t('ges.okFrei0')):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
    a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.umklassen&&!m.felder?t('wkl.okUm',{n:m.umklassen}):m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
