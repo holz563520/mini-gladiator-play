@@ -124,7 +124,8 @@ function anfragen(z){var g=z.war,b=z.bau,B=BAU(),A=b.auf,q,w,n;aufraeumen(z);
    var ziel=naechstes(z,S[q].x,S[q].y,function(i){return i.t===T_LAGER&&frei(z,i)>0&&lagerOk(z,i)});if(!ziel)break;
    if(typeof anlegen(z,S[q],ziel,w,Math.min(TRAG,m,frei(z,ziel)),ART_STAPEL,0)==='object')ns++;break}}
  if(!g.start)return;
- for(q=0;q<A.length;q++){var a=A[q],Z=a.ziele;if(a.zu!==B.B_LAEUFT)continue;
+ for(q=0;q<A.length;q++){var a=A[q],Z=a.ziele;if(a.zu!==B.B_LAEUFT||a.kb)continue;      // N12e1: Komplettbau ohne Material (bis N12e2)
+
   var need=nul(),j=a.rest?a.i+1:a.i,x=-1,y=0,ges=0;n=0;
   for(;j*3<Z.length&&n<VORAUS&&ges<256;j++,ges++){if(B.ziel(b,Z[j*3],Z[j*3+1],Z[j*3+2])!==B.Z_PLAN)continue;n++;if(x<0){x=Z[j*3+1];y=Z[j*3+2]}w=mat(z,Z[j*3],Z[j*3+1],Z[j*3+2]);if(w>=0)need[w]++}
   if(x<0)continue;var i=hole(g,T_BAU,a.nr);if(i){i.x=x;i.y=y}
@@ -195,7 +196,7 @@ function meld(z){var g=z.war,b=z.bau,L=[],S=[],K=[],T=[nul(),nul(),nul()],BL=[],
   else if(i.t===T_STAPEL){for(w=0;w<NW;w++){T[0][w]+=i.p[w];T[1][w]+=i.r[w]}if(S.length<64)S.push([i.id,i.x,i.y].concat(i.p))}
   else if(i.t===T_KARREN||i.t===T_PERSON){for(w=0;w<NW;w++){T[2][w]+=i.p[w];if(i.t===T_KARREN&&i.p[w])K.push([i.id,w,i.p[w]])}}
   else for(w=0;w<NW;w++)T[0][w]+=i.p[w]});
- if(b)for(var q=0;q<b.auf.length&&BL.length<64;q++){var a2=b.auf[q];if(a2.zu!==BAU().B_LAEUFT)continue;var gr=blocker(z,a2);if(gr){var Z=a2.ziele,j=Math.min(a2.i,Z.length/3-1);BL.push([a2.nr,gr,Z[j*3+1],Z[j*3+2]])}}
+ if(b)for(var q=0;q<b.auf.length&&BL.length<64;q++){var a2=b.auf[q];if(a2.zu!==BAU().B_LAEUFT||a2.kb)continue;var gr=blocker(z,a2);if(gr){var Z=a2.ziele,j=Math.min(a2.i,Z.length/3-1);BL.push([a2.nr,gr,Z[j*3+1],Z[j*3+2]])}}
  return{an:1,nw:NW,start:g.start,zaehler:g.zaehler,gel:g.gel,verbr:g.verbr,auf:g.auf.length,summe:T,lager:L,stapel:S,karren:K,block:BL,erz:g.erz.slice(),vb:g.vb.slice(),ket:z.ket&&KET()?KET().meld(z):null,ek:z.ek&&EK()?EK().meld(z):null}}
 function stand(g){var I=[];g.inv.forEach(function(i){I.push([i.t,i.id,i.x,i.y].concat(i.p,i.r,i.e))});
  return{format:STAND,sx:g.sx,sy:g.sy,start:g.start,nr:g.nr,snr:g.snr,gel:g.gel,verbr:g.verbr,zaehler:g.zaehler,bz:g.bz,erz:g.erz.slice(),vb:g.vb.slice(),inv:I,auf:g.auf.map(function(o){return OF.map(function(f){return o[f]})})}}

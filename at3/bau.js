@@ -329,7 +329,8 @@ function zielZu(b,t,X,Y){if(t===3){var v=wegAt(b,X,Y);return v?(v>>4)&3:0}return
 function zielSetzen(b,t,X,Y,zu){var s=stk(b,X,Y),q=qi(X,Y);merk(b,X,Y);if(t===3)s.weg[q]=(s.weg[q]&0xCF)|(zu<<4);else if(t===0)s.flag[q]=(s.flag[q]&0xCF)|(zu<<4);else{var A=t===N_?s.kn:s.kw;A[q]=(A[q]&0xCF)|(zu<<4)}}
 // Ein Tick: höchstens JE_TICK laufende Baustellen kommen einen Schritt weiter (Reihenfolge = Baustellennummer). Entferntes oder Geändertes wird übersprungen.
 function schritt(z){var b=z.bau,A=b.auf;b.tk=z.tick;wtAlt(b,z.tick);if(!A.length)return;var n=0,fertig=false,H=z.war?WAR():null;
- for(var i=0;i<A.length&&n<JE_TICK;i++){var a=A[i],Z=a.ziele;if(a.zu!==B_LAEUFT)continue;n++;
+ for(var i=0;i<A.length&&n<JE_TICK;i++){var a=A[i],Z=a.ziele;if(a.zu!==B_LAEUFT)continue;n++;H=z.war&&!a.kb?WAR():null;      // N12e1: Komplettbau-Wege mit fester Bauzeit, ohne Bauarbeiter und Material (bis N12e2)
+
   if(!a.rest){var spr=0;
    while(a.i*3<Z.length&&spr<64&&zielZu(b,Z[a.i*3],Z[a.i*3+1],Z[a.i*3+2])!==Z_PLAN){a.i++;spr++}
    if(a.i*3>=Z.length){a.zu=-1;fertig=true;continue}
@@ -385,7 +386,7 @@ function stand(b){
  return{format:STAND,gold:b.gold,id:b.id,nr:b.nr,zaehler:b.zaehler,
   st:schluessel(b.st).map(function(k){var s=b.st.get(k),L=[];for(var i=0;i<FELDER;i++)if(s.art[i]||s.kn[i]||s.kw[i]||s.flag[i]||s.weg[i])L.push(i,s.art[i],s.raum[i],s.kn[i],s.kw[i],s.flag[i],s.weg[i]);return[k,L]}).filter(function(e){return e[1].length}),
   raeume:schluessel(b.raeume).map(function(k){var r=b.raeume.get(k);return[r.id,r.art,r.felder,r.hx,r.hy]}),
-  auf:b.auf.map(function(a){return[a.nr,a.raum,a.zu,a.i,a.rest,a.ziele.slice()]}),
+  auf:b.auf.map(function(a){var e=[a.nr,a.raum,a.zu,a.i,a.rest,a.ziele.slice()];if(a.kb)e.push(1);return e}),      // N12e1: 7. Wert = Komplettbau
   wt:schluessel(b.wt).map(function(k){return[k,b.wt.get(k)]})}}
 // Prüft streng; null = Stand ungültig.
 function ausStand(d){var i,j;
@@ -399,9 +400,9 @@ function ausStand(d){var i,j;
   b.st.set(e[0],s);b.neu.add(e[0])}
  for(i=0;i<d.raeume.length;i++){var r=d.raeume[i];if(!Array.isArray(r)||r.length!==5||!G(r[0],1,d.id-1)||!G(r[1],1,5)||!G(r[2],1,MAX_RAUM)||!G(r[3],0,WX-1)||!G(r[4],0,WY-1)||b.raeume.has(r[0])||raumAt(b,r[3],r[4])!==r[0])return null;
   b.raeume.set(r[0],{id:r[0],art:r[1],felder:r[2],hx:r[3],hy:r[4]})}
- var vor=0;for(i=0;i<d.auf.length;i++){var a=d.auf[i];if(!Array.isArray(a)||a.length!==6||!G(a[0],vor+1,d.nr-1)||!G(a[1],0,4294967295)||!G(a[2],0,2)||!Array.isArray(a[5])||a[5].length%3||!a[5].length||a[5].length>MAX_ZIELE*3||!G(a[3],0,a[5].length/3-1)||!G(a[4],0,FELD_TICKS))return null;
+ var vor=0;for(i=0;i<d.auf.length;i++){var a=d.auf[i];if(!Array.isArray(a)||!(a.length===6||(a.length===7&&a[6]===1))||!G(a[0],vor+1,d.nr-1)||!G(a[1],0,4294967295)||!G(a[2],0,2)||!Array.isArray(a[5])||a[5].length%3||!a[5].length||a[5].length>MAX_ZIELE*3||!G(a[3],0,a[5].length/3-1)||!G(a[4],0,FELD_TICKS))return null;
   for(j=0;j<a[5].length;j+=3)if(!G(a[5][j],0,3)||!G(a[5][j+1],0,WX-1)||!G(a[5][j+2],0,WY-1))return null;
-  vor=a[0];b.auf.push({nr:a[0],raum:a[1],zu:a[2],i:a[3],rest:a[4],ziele:a[5].slice()})}
+  vor=a[0];b.auf.push({nr:a[0],raum:a[1],zu:a[2],i:a[3],rest:a[4],ziele:a[5].slice()});if(a[6])b.auf[b.auf.length-1].kb=1}
  if(d.wt!==undefined){if(!Array.isArray(d.wt)||d.wt.length>WT_MAX*2)return null;for(i=0;i<d.wt.length;i++){var w=d.wt[i];if(!Array.isArray(w)||w.length!==2||!G(w[0],0,SX*8192)||!G(w[1],0,2147483647))return null;b.wt.set(w[0],w[1])}}   // G6b, fehlt in älteren Ständen
  return b}
 
@@ -453,6 +454,13 @@ function trampelWeg(z,X,Y){var b=z.bau;if(!b)return false;var s=stk(b,X,Y),q=qi(
 function probeWege(z,L){if(!z.bau)z.bau=neu();var b=z.bau,n=0;b.tk=z.tick;
  for(var i=0;i<L.length;i+=3){var X=L[i],Y=L[i+1];if(Y<0||Y>=WY)continue;var s=stk(b,X,Y,true),q=qi(X,Y);if(s.art[q])continue;s.weg[q]=L[i+2];s.flag[q]|=F_ROD;merk(b,X,Y);n++}
  b.zaehler++;return n}
+// N12e1 Komplettbau (komplettbau.js): fertig geprüfte Wegfelder [X,Y,Byte,…] als geplante Wege (Bauzustand Z_PLAN, gerodet) in Baustellen zu je JE_BAUST Feldern,
+// damit mehrere Abschnitte zugleich wachsen. Kein Gold hier (komplettbau.js zieht den Gesamtpreis ab). Gibt die Nummern der Baustellen zurück.
+function kbStelle(b,ziele){var nr=baustelle(b,0,ziele);b.auf[b.auf.length-1].kb=1;return nr}
+function planWege(z,L,je){if(!z.bau)z.bau=neu();var b=z.bau,nrn=[],ziele=[],n=je||32;b.tk=z.tick;
+ for(var i=0;i<L.length;i+=3){var X=L[i],Y=L[i+1],s=stk(b,X,Y,true),q=qi(X,Y);if(s.art[q])continue;merk(b,X,Y);s.weg[q]=(L[i+2]&0xCF)|(Z_PLAN<<4);s.flag[q]|=F_ROD;ziele.push(3,X,Y);
+  if(ziele.length>=n*3){nrn.push(kbStelle(b,ziele));ziele=[]}}
+ if(ziele.length)nrn.push(kbStelle(b,ziele));b.zaehler++;return nrn}
 function stueck(b,k){var s=b.st.get(k);if(!s)return null;var a=new Uint8Array(PACK);a.set(s.art,0);a.set(s.kn,FELDER);a.set(s.kw,FELDER*2);a.set(s.flag,FELDER*3);
  new Uint32Array(a.buffer,FELDER*4,FELDER).set(s.raum);a.set(s.weg,FELDER*8);return a}
 function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear();return L}
@@ -460,7 +468,7 @@ function geaendert(b){var L=[];b.neu.forEach(function(k){L.push(k)});b.neu.clear
 var B={T_PFAD:T_PFAD,KLASSE:KLASSE,KLASSE_NAME:KLASSE_NAME,klasseAn:function(v){if(v!=null)KL_AN=!!v;return KL_AN},trampelSetzen:trampelSetzen,trampelWeg:trampelWeg,stk:function(b,X,Y){return stk(b,X,Y)},neu:neu,START_GOLD:START_GOLD,PREIS:PREIS,FELD_TICKS:FELD_TICKS,KANTE_TICKS:KANTE_TICKS,MAX_AUSWAHL:MAX_AUSWAHL,MAX_RAUM:MAX_RAUM,MAX_BAUSTELLEN:MAX_BAUSTELLEN,JE_TICK:JE_TICK,WEG:WEG,WEG_NAME:WEG_NAME,WEG_TICKS:WEG_TICKS,pruefenWeg:pruefenWeg,weg:wegAn,
  ART:ART,ART_NAME:ART_NAME,K_WAND:K_WAND,K_TUER:K_TUER,K_TOR:K_TOR,H_AUTO:H_AUTO,H_HAND:H_HAND,H_WEG:H_WEG,Z_PLAN:Z_PLAN,Z_ARBEIT:Z_ARBEIT,Z_FERTIG:Z_FERTIG,B_LAEUFT:B_LAEUFT,B_PAUSE:B_PAUSE,B_BLOCK:B_BLOCK,
  ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,pruefen:pruefen,pruefenWaende:pruefenWaende,sackgasse:sackgasse,boden:function(z,X,Y){return boden(z,X,Y,new Map())},ebnenAn:function(v){if(v!=null)EBNEN=!!v;return EBNEN},rampeAn:function(v){if(v!=null)RAMPE=!!v;return RAMPE},
- feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,probeWege:probeWege,anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};
+ feld:feld,kante:kanteAn,A_ANLAGE:A_ANLAGE,A_HAUS:A_HAUS,RAUM_ANL:RAUM_ANL,anlageBoden:anlageBoden,anlageSchreiben:anlageSchreiben,probeWege:probeWege,planWege:planWege,wegAt:function(z,X,Y){return z.bau?wegAt(z.bau,X,Y):0},anlageLoeschen:anlageLoeschen,wegTyp:wegTyp,anl:function(z,X,Y){return !!z.bau&&anl(z.bau,X,Y)},ziel:zielZu,bytes:bytes,stueck:stueck,geaendert:geaendert,PACK:PACK,F_DACH:F_DACH,F_ROD:F_ROD,F_STUMPF:F_STUMPF,stumpf:stumpf,stumpfAn:stumpfAn,baumFrei:baumFrei,haken:function(f){beiEntfernen=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=B;else root.AT3BAU=B;
 })(typeof self!=='undefined'?self:this);
 

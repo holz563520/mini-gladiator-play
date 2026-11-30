@@ -126,7 +126,8 @@ function zuteilen(z,g){var Wn=W(),war=z.war,b=z.bau,F=[],i,n=0,q;if(!b)return;
   if(!lauf&&o.art!==Wn.ART_BAU&&z.tick-o.alt<ALT)continue;
   var P=invPos(z,o.vt,o.vi);if(!P)continue;var j=beste(P[0],P[1],1,false);if(j<0)continue;var c=F[j];F[j]=null;
   o.tt=Wn.T_PERSON;o.ti=c.id;c.auf=A_HOLEN;c.o=o.nr;n++;geh(z,c,P[0],P[1])}
- for(q=0;q<b.auf.length&&n<JE_TICK;q++){var a=b.auf[q];if(a.zu!==BAU().B_LAEUFT||g.bau.has(a.nr)||!Wn.bereit(z,a))continue;
+ for(q=0;q<b.auf.length&&n<JE_TICK;q++){var a=b.auf[q];if(a.zu!==BAU().B_LAEUFT||a.kb||g.bau.has(a.nr)||!Wn.bereit(z,a))continue;      // N12e1: Komplettbau ohne Bauarbeiter (bis N12e2)
+
   var Q=zielPos(z,a),k=beste(Q[0],Q[1],2,'f1');if(k<0)continue;var c2=F[k];F[k]=null;g.bau.set(a.nr,c2.id);c2.auf=A_BAUEN;c2.site=a.nr;n++;
   if(Wn.weit(c2.x,c2.y,Q[0],Q[1])<=NAH){c2.zust=Z_ARBEITET;c2.leer=0}else geh(z,c2,Q[0],Q[1])}
  var E=z.gel&&z.gel.auf;if(E)for(q=0;q<E.length&&n<JE_TICK;q++){var e=E[q];if(e.zu!==0||g.bau.has(e.nr))continue;      // N11a3: Erdbaustellen wie Baustellen (kein Material)
