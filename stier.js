@@ -18,6 +18,9 @@
 (()=>{
 const TAU=Math.PI*2,CM=180/81,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const STIER={};window.STIER=STIER;STIER.CM=CM;
+// Sprint (Rückmeldung Thomas 30.11.2026): explosiver Antritt (die Hinterhand schiebt sichtbar), kraftvoller Galopp mit mehr Wippen, Nicken und Hufhub;
+// dazu ein Rückwärtsgang (a.back) für das Zurückweichen im Kampf. Höchsttempo bleibt. Notausschalter STIER.SPRINT=0 bzw. Adresse ?stierSprint=0.
+STIER.SPRINT=1;try{if(new URLSearchParams(location.search).get('stierSprint')==='0')STIER.SPRINT=0;}catch{}
 
 // ---------------------------------------------------------------- Zufall (wie dist/hund.js, dist/baer.js, dist/katze.js)
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -240,6 +243,7 @@ const GAITS={walk:{name:'Walk',de:'Schritt',off:[.5,.25,0,.75],duty:.66,stride:3
  gallop:{name:'Gallop',de:'Galopp',off:[0,.62,.9,.5],duty:.22,stride:34,lift:7,v:380}};
 const GK=['walk','trot','gallop'],RUN_R=85,TURNG={off:[.5,0,0,.5],duty:.52,lift:3};// Umtreten beim Wenden auf der Stelle: über Kreuz, je schneller die Drehung, desto schneller die Tritte
 //: Halbmesser des Bogens beim Wenden im Lauf
+if(STIER.SPRINT)GAITS.gallop.lift=9.5;// Sprint: die Hufe fliegen im Galopp höher
 STIER.GAITS=GAITS;STIER.GK=GK;
 // Tempo des einzelnen Tiers aus seiner Schnelligkeit (vorläufig, wird in ST19 eingemessen): Galopp des Spanischen Kampfstiers um 35 km/h
 STIER.paceOf=D=>lerp(.8,1.12,cl(((D.stats&&D.stats.tempo)||60)/100,0,1));
@@ -251,6 +255,8 @@ STIER.head=(a,h)=>{a.head=h==='low'||h==='graze'?h:'up';if(a.head==='graze'&&a.g
 // Wenden: 'stand' tritt auf der Stelle um · 'run' weiter Bogen im Lauf, legt sich in die Kurve · 'throw' Herumwerfen: bremst mit gestemmten Vorderbeinen, die Hinterhand bricht aus
 // 'auto' wählt nach dem Tempo.
 STIER.turn=(a,kind='auto')=>{if(!a.turn)a.turnWant=kind;};
+// Rückwärts (Sprint, 30.11.2026): back 1 lässt das Rind im Schritt rückwärts treten (Hufe stehen fest), Wenden erst wieder vorwärts
+STIER.back=(a,on)=>{a.back=on?1:0;};
 // Scharren: senkt den Kopf und scharrt mit dem Vorderhuf, Sand fliegt nach hinten
 STIER.act=(a,kind)=>{if(kind==='paw'){a.go=null;a.actWant='paw';}};
 // Mimik und Schwanz (einmalige kurze Regungen)
@@ -281,14 +287,16 @@ function step(a,dt,t){dt=cl(dt,0,.05);const D=a.cat,SH=a.SH||shapeOf(D),L=SH.L,l
  let v=a.v,vT=0,brake=!!a.brake,leanT=0;const v0=v,ox0=a.ox,oz0=a.oz,th0=a.th,wantPose=!!a.want;
  if(a.go&&!wantPose&&!a.act&&!a.actWant)vT=GAITS[a.go].v*pc*(a.head==='graze'?.45:1);
  // Wenden beginnen: erst auf das passende Tempo kommen
- if(a.turnWant&&!a.turn&&!a.act){let kind=a.turnWant;if(kind==='auto')kind=v>200*pc?'throw':v>25?'run':'stand';if(kind==='throw'&&v<60)kind='stand';if(kind==='run'&&v<25)kind='stand';
+ if(a.turnWant&&!a.turn&&!a.act&&!a.back){let kind=a.turnWant;if(kind==='auto')kind=v>200*pc?'throw':v>25?'run':'stand';if(kind==='throw'&&v<60)kind='stand';if(kind==='run'&&v<25)kind='stand';
   let start=false;if(kind==='throw'){vT=0;brake=true;start=v<=240*pc;}else if(kind==='run'){vT=cl(vT,70*pc,105*pc);start=v<=125*pc;}else{vT=0;start=v<1&&a.settled;}
   a.turnWant=kind;
   if(start){const goal=a.th<Math.PI/2?Math.PI:0,xp=kind==='stand'?-5:L/2-5;a.turn={kind,from:a.th,to:goal,sg:goal>a.th?1:-1,u:0,dur:kind==='stand'?(1.9+.6*hs)/(a.rate||1):(.85+.3*hs)/(a.rate||1),xp,px:a.ox+xp*Math.cos(a.th),pz:a.oz+xp*Math.sin(a.th)};
    a.fs=goal>1?1:-1;a.turnWant=null;}}
+ const bw=a.back&&!a.turn?-1:1;if(bw<0)vT=Math.min(vT,75*pc);// rückwärts nur im schnellen Schritt
  const T=a.turn;if(T){if(T.kind==='run')vT=cl(vT,70*pc,105*pc);else vT=0;if(T.kind==='throw')brake=true;}
  // Tempo: schwere Tiere kommen langsam in Fahrt; aus dem Galopp wird mit gestemmten Beinen gebremst
- const acc=(110+.7*Math.max(vT>v?v:vT,v))/hs;if(vT===0&&v>190*pc)brake=true;if(vT>v)brake=false;if(brake&&v<8&&!(T&&T.kind==='throw'))brake=false;
+// Sprint: in gut einer Sekunde im vollen Galopp
+ const acc=(STIER.SPRINT?195+1.0*Math.max(vT>v?v:vT,v):110+.7*Math.max(vT>v?v:vT,v))/hs;if(vT===0&&v>190*pc)brake=true;if(vT>v)brake=false;if(brake&&v<8&&!(T&&T.kind==='throw'))brake=false;
  v+=cl(vT-v,-(brake?(T&&T.kind==='throw'?430:820)/hs:acc*1.5)*dt,acc*dt);if(vT===0&&v<.5)v=0;
  // Richtung und Ort
  if(T){if(T.kind==='run'){a.th+=T.sg*v/RUN_R*dt;T.u=cl((a.th-T.from)/(T.to-T.from),0,1);a.ox+=v*Math.cos(a.th)*dt;a.oz+=v*Math.sin(a.th)*dt;leanT=T.sg*cl(v*v/(RUN_R*392),0,.2)*Math.min(1,1.6*Math.sin(Math.PI*T.u));}
@@ -298,7 +306,7 @@ function step(a,dt,t){dt=cl(dt,0,.05);const D=a.cat,SH=a.SH||shapeOf(D),L=SH.L,l
   // Der Kopf führt die Drehung, der Schwanz hängt nach
   const w=Math.sin(Math.PI*T.u);a.thH=cl(a.th+T.sg*.62*w,0,Math.PI);a.thT=cl(a.th-T.sg*.6*w,0,Math.PI);
   if(T.u>=1){a.th=T.to;a.thH=a.thT=a.th;a.turn=null;if(T.kind==='throw'){brake=false;v=0;}}}
- else{a.thH=a.thT=a.th;a.ox+=v*Math.cos(a.th)*dt;a.oz+=v*Math.sin(a.th)*dt;}
+ else{a.thH=a.thT=a.th;a.ox+=bw*v*Math.cos(a.th)*dt;a.oz+=bw*v*Math.sin(a.th)*dt;}
  a.brake=brake;to('brk',brake?1:0,brake?9:3.5);to('aq',cl((v-v0)/Math.max(dt,1e-3)/acc,0,1),5);to('lean',leanT,2.5);
  // Gangart folgt dem Tempo
  const gk=a.gk;a.gk=v>(gk==='gallop'?170:215)*pc?'gallop':v>(gk==='walk'?80:62)*pc?'trot':'walk';
@@ -340,13 +348,15 @@ function rig(a,t,SH){const C=curPose(a,t,SH),lf=SH.leg,D=a.cat,L=SH.L,ph=(D.seed
  // Gang: Auf und Ab, Wippen, Nicken (Schritt: der Kopf nickt mit jedem Vorderbein; Galopp: der steife Rumpf wippt, der Schwanz geht hoch)
  let bob=0,pit=0,dne=0,dhe=0,dta=0,dtc=0,ga=0;
  if(g>0&&W){const wk=W[0]*g,tr=W[1]*g,s2=Math.sin(2*TAU*cy);ga=W[2]*g;const cg=Math.cos(TAU*(cy-.12));
-  bob=wk*.4*s2+tr*(.7+.8*Math.sin(2*TAU*cy+.6))+ga*(2-1.9*Math.cos(TAU*(cy-.9)));pit=wk*.012*Math.sin(2*TAU*cy+1)+ga*.08*cg;
-  dne=-wk*(.16+.05*Math.sin(2*TAU*cy+.4))-tr*.05-ga*(.2+.06*cg);dhe=wk*.03*Math.sin(2*TAU*cy+2.2)+tr*.1+ga*.2;dta=tr*.45+ga*2.6;dtc=-tr*.1-ga*1.6+.12*g*Math.sin(2*TAU*cy);}
+  const sp=STIER.SPRINT?1.4:1;// Sprint: der Rumpf wippt stärker, Kopf und Nacken pumpen mit jedem Sprung
+  bob=wk*.4*s2+tr*(.7+.8*Math.sin(2*TAU*cy+.6))+ga*sp*(2-1.9*Math.cos(TAU*(cy-.9)));pit=wk*.012*Math.sin(2*TAU*cy+1)+ga*.08*sp*cg;
+  dne=-wk*(.16+.05*Math.sin(2*TAU*cy+.4))-tr*.05-ga*(.2+.06*sp*sp*cg);dhe=wk*.03*Math.sin(2*TAU*cy+2.2)+tr*.1+ga*(.2+(sp-1)*.12*Math.sin(TAU*(cy-.2)));dta=tr*.45+ga*2.6;dtc=-tr*.1-ga*1.6+.12*g*Math.sin(2*TAU*cy);}
  // Antritt: die Hinterhand setzt sich und schiebt. Bremsen: die Kruppe sinkt, die Vorderbeine stemmen.
  // ST3d Steigen (Kopf zerstampfen): rear 0 … 1 hebt die Vorhand um die Hüfte (Hinterhand knickt ein und schiebt, Hinterhufe bleiben stehen), nie senkrecht;
  // rearReach 0 … 1 führt beide Vorderhufe um rearDx Einheiten nach vorn und rearDy Einheiten hoch auf das Ziel (oben auf dem Kopf), rearLunge schiebt den Rumpf nach. Vom Kampfkern gesetzt, wirkt nur wenn gesetzt.
  const rr=cl(a.rear||0,0,1),rq=cl(a.rearReach||0,0,1),rdx=(a.rearDx||0)*rq,rdy=(a.rearDy||0)*rq;
- const p=C.p+pit+.06*aq+.1*bk-.05*hg+.66*rr,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),hx=C.hx-2.5*bk-1.2*aq+(a.rearLunge||0)+3*rr,hy=C.hy+breathe*.08+bob+2.6*aq+4.2*bk-3.5*Math.max(0,a.kick||0)+6*rr,sx=hx+L*Tx,sy=hy+L*Ty;
+ const aqS=STIER.SPRINT?1.7:1;// Sprint: beim Antritt setzt sich die Hinterhand tiefer und schiebt
+ const p=C.p+pit+.06*aqS*aq+.1*bk-.05*hg+.66*rr,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),hx=C.hx-2.5*bk-1.2*aqS*aq+(a.rearLunge||0)+3*rr,hy=C.hy+breathe*.08+bob+2.6*aqS*aq+4.2*bk-3.5*Math.max(0,a.kick||0)+6*rr,sx=hx+L*Tx,sy=hy+L*Ty;
  const d1f=18*lf+3.8,FA=.557*d1f,CF=.455*d1f,d1h=Math.hypot(8.5,17*lf+3.8),GA=.56*d1h,CH=.56*d1h,low=-3.4*SH.legW,F=a.feet,c2=cth*cth;
  const act=a.act,pawU=act&&act.kind==='paw'?cl((t-act.t0)/act.dur,0,1):-1,pw=pawU>=0?smooth(cl(pawU/.15,0,1))*smooth(cl((1-pawU)/.15,0,1)):0;
  const leg=i=>{const front=i&1,zs=i<2?-1:1,far=zs*cth<-1e-6?1:0,off=far*c2,jz=zs*ZW*.95;let fx,fy,fz,up=0,sl=0;

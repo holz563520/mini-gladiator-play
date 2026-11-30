@@ -24,7 +24,7 @@ STUFEN.forEach((t,i)=>$('stufeB').insertAdjacentHTML('beforeend',`<option value=
 for(const [id,n] of WAFFEN)$('waffeB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of SCHILD)$('schildB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of RUEST)$('ruestB').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
-function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.quetsch=$('quetsch').checked?1:0;K.OPT.boden=$('boden').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;K.OPT.versorgung=+val('versorg');K.OPT.gutOut=$('gutOut')?val('gutOut'):'auto';}
+function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.wand=$('wand').checked?1:0;K.OPT.wehr=$('wehr').checked?1:0;K.OPT.angst=$('angst').checked?1:0;K.OPT.stemm=$('stemm').checked?1:0;K.OPT.hieb=$('hieb').checked?1:0;K.OPT.nah=$('nah').checked?1:0;K.OPT.quetsch=$('quetsch').checked?1:0;K.OPT.boden=$('boden').checked?1:0;K.OPT.zurueck=$('zurueck').checked?1:0;K.OPT.reakt=val('reakt');K.OPT.nach=$('nach').checked?1:0;K.OPT.zeigen=$('zeigen').checked?1:0;K.OPT.versorgung=+val('versorg');K.OPT.gutOut=$('gutOut')?val('gutOut'):'auto';}
 
 // ---------- Aufstellung ----------
 function mensch(i){const q=+val('stufeB'),rng=S.rng,g=M.makeGladiator(q,true);S.rng=rng;g.role='Soldat';
@@ -52,7 +52,7 @@ $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','formA','stufeB','waffeB','schildB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);$('versorg').addEventListener('change',sync);$('gutOut').addEventListener('change',sync);if(!K.OPT.schlitz)$('schlitz').value=0;if(!K.OPT.stampf)$('stampf').value=0;
 if(!K.OPT.hornbruch)$('hornbruch').value=0;if(!K.OPT.flucht)$('flucht').value=0;
-for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah','quetsch','boden']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
+for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah','quetsch','boden','zurueck']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
 $('ausgang').insertAdjacentHTML('beforeend','<span class="sub" style="margin:0">Ausgang erzwingen:</span>');
 for(const [id,de] of K.OUTCOMES)$('ausgang').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-aus="${id}">${esc(de)}</button>`);
