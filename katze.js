@@ -471,9 +471,11 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    if(ob.length)poly(c,ob.concat(zk.reverse()),md);}
   const NX=lerp(SX,HX,.5),ny0=lerp(sy,R.hcy,.5);
   tuft(SX+bc*(-3+mqx*.5),sy-3.5+mq*.4-2.6*Math.max(R.sc0,R.sc1),11.5*m,md,1);tuft(SX+bc*(5.5+mqx*.8),sy+8.5+mq,10.5*m,md,2);tuft(NX+mc*(-1+mqx*.8),ny0+5+mq*.9,11.5*m,md,3);
-  tuft(NX+mc*(-2+mqx*.6),ny0-2+mq*.5,12*m,mm,4);tuft(HX+fc*(1+mqx*.5),R.hcy+8.5*hs+mq*.8,7*m*hs,mm,5);
+  tuft(NX+mc*(-2+mqx*.6),ny0-2+mq*.5,12*m,mm,4);
+  // opt.noHeadMane (Nahaufnahmen, katze-shots.js): Büschel am Kopf weglassen, dort liegt die Mähne des Nahaufnahme-Kopfs (sonst eckiger Balken vor dem Kopf)
+  if(!opt.noHeadMane){tuft(HX+fc*(1+mqx*.5),R.hcy+8.5*hs+mq*.8,7*m*hs,mm,5);
   if(sh>.15)tuft(HX,R.hcy+2.5*hs+mq*.5,(9+5.5*sh)*m*hs,md,7);// von vorn: dunkler äußerer Kranz
-  tuft(HX-fc*4*hs,R.hcy+1,11.2*m*hs,ml,6);
+  tuft(HX-fc*4*hs,R.hcy+1,11.2*m*hs,ml,6);}
   // einzelne Strähnen
   for(let i=0;i<10;i++){const h=hrand(i*3.3+seed),h2=hrand(i*8.7+seed),x=lerp(SX-bc*10*m,HX-fc*2,h)+mc*mqx*.7,y=lerp(sy-8*m,ny0+12*m,h2)+mq*(.3+.7*h2);seg(c,x,gy(y),x-mc*(1.5+h*1.5),gy(y+2.4+h2*2),.8,i%2?mix(ml,md,.25):md);}}
  // ---- Kopf (Zeichner je Sorte): von der Seite, solange der Kopf weniger als 60° zum Betrachter gedreht ist (die Schnauze wird dabei kürzer), sonst von vorn

@@ -47,7 +47,7 @@ T.cat=function(a){const N=NAH(),D0=a.katze||a.cat||a,L=N?N.look(D0):null,SH0=a.P
    if(!L){C.draw(c,A,px,py,k,-1,{time:o.t,noShadow:true,px:1/k});return;}
    const key=k.toFixed(2)+'|'+Math.round((o.ne||0)*20)+'|'+A.wounds.length,BW=600,BH=320,ox=240,oy=290;
    if(this.bodyKey!==key){const cv=this.body||(this.body=document.createElement('canvas'));cv.width=BW;cv.height=BH;const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
-    const hk=SH.head,h0=C.HEADS[hk];C.HEADS[hk]=noHead;try{C.draw(q,A,ox,oy,k,-1,{time:0,noShadow:true,px:1/k});}finally{C.HEADS[hk]=h0;}
+    const hk=SH.head,h0=C.HEADS[hk];C.HEADS[hk]=noHead;try{C.draw(q,A,ox,oy,k,-1,{time:0,noShadow:true,noHeadMane:true,px:1/k});}finally{C.HEADS[hk]=h0;}
     const pat=bodyPat(N,L,k);if(pat){q.save();q.globalCompositeOperation='source-atop';q.translate(ox,oy);q.scale(-1,1);q.drawImage(pat,-pat.ox,-pat.oy);q.restore();}this.bodyKey=key;}
    c.drawImage(this.body,px-ox,py-oy);
    bl=o.blood||0;c.save();c.translate(px,py);c.scale(-k*sz,k*sz);c.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(c,L,k*sz*hs,{mouth:cl(o.mouth||0),lip:1},bl);c.restore();}};};
