@@ -35,6 +35,11 @@
   "pt.erf.laeuft": "Trial run of {n} in progress. Results on day {d}, survivors permitting.",
   "pt.erf.fertig": "Invented: {n}. The Builder will propose where it goes once he has stopped shaking.",
   "pt.erf.liste": "Invented so far: {n}.",
+  "pt.park": "The Park Today",
+  "pt.park.zu": "Gates shut. Guests come once the first building of the park stands.",
+  "pt.park.heute": "Today: {g} guests, {gold} gold taken (gate {e}, shows {a}, food {f}, drink {d}). In the park now: {da}, queuing: {q}.",
+  "pt.park.gestern": "Yesterday: {g} guests, {gold} gold.",
+  "pt.park.preise": "Prices: gate {e}, show {a}, gruel {f}, beer {d}, latrine {l}. Nobody has asked for a refund yet. Nobody has been allowed to.",
   "pt.erf.keine": "Nothing to invent right now. The Inventor is staring at the ceiling, which is technically research.",
   "pt.erf.spaeter": "The Inventor will start once the First Loop stands. The Builder insists on having something to lean the ideas against."
  }

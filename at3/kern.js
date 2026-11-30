@@ -73,6 +73,7 @@ var DWI_ARTEN={dwi:1};
 function GES(){if(root.AT3GEST)return root.AT3GEST;if(typeof module!=='undefined'&&module.exports)return require('./gestaltung.js');if(typeof root.importScripts==='function'){root.importScripts('gestaltung.js'+(root.location&&root.location.search||''));return root.AT3GEST}return null}
 var GES_ARTEN={gestAn:1,gestFrei:1,gestSchutz:1,anlageUmzug:1,anBauen:1};      // N12gb: anBauen (anschlussplan.js über gestaltung.js)
 // N12e1 Komplettbau nach Zustimmung: komplettbau.js (nur Weltkern, braucht bau.js), erst mit dem Befehl kbBauen. Ohne ihn bleibt z.kb leer und der Fingerabdruck wie bisher.
+function PBT(){if(root.AT3PARKBETRIEB)return root.AT3PARKBETRIEB;if(typeof module!=='undefined'&&module.exports)return require('./parkbetrieb.js');if(typeof root.importScripts==='function'){root.importScripts('parkbetrieb.js'+(root.location&&root.location.search||''));return root.AT3PARKBETRIEB}return null}   // SB1a
 function KB(){if(root.AT3KOMPLETT)return root.AT3KOMPLETT;if(typeof module!=='undefined'&&module.exports)return require('./komplettbau.js');if(typeof root.importScripts==='function'){root.importScripts('komplettbau.js'+(root.location&&root.location.search||''));return root.AT3KOMPLETT}return null}
 var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)
 // N10e2b Lupanar im Spiel: lupanarpark.js (nur Weltkern, braucht bau.js), erst mit dem Befehl lupSetzen. Ohne ihn bleibt z.lup leer und der Fingerabdruck wie bisher.
@@ -104,6 +105,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.rei=null;                          // Reisen (N13a), entstehen erst mit dem Befehl reiseProbe
  z.dwi=null;z.ges=null;z.kb=null;z.lup=null;          // N10e2b: Lupanar erst mit lupSetzen. N12e1: Komplettbau erst mit kbBauen. N12ga: Gestaltung erst mit gestAn. N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
  z.pb=null;                           // N12g2: Parkbericht (nur Bericht, nicht im Fingerabdruck)
+ z.pbt=null;                          // SB1a: Parkbetrieb (Gäste, Eintritt, Buden), entsteht mit dem ersten fertigen Gebäude des Komplettbaus
  z.ek=null;                           // N12b1: Einkauf des Verwalters (Befehl einkauf)
  z.tp=null;                           // N12a: Trampelpfade aus Verkehr, entstehen erst mit dem ersten Schritt einer Figur auf freiem Parkboden
  z.tie=null;                          // T1a: Tiere, nur Änderungen; entstehen erst mit dem ersten Befehl tierWeg/tierWunde
@@ -134,7 +136,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.pb=null;z.tie=null;z.dwi=null;z.ges=null;z.kb=null;z.lup=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.ges=null;z.kb=null;z.lup=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -184,6 +186,7 @@ function schritt(z,holen){
  if(z.bau&&KAR())KAR().schritt(z,neuL);              // G6c: Karren nach dem Bau (sehen die Änderungen dieses Ticks)
  if(z.tp&&TP())TP().schritt(z);
  if(z.kb)KB().schritt(z);                           // N12e1: Baufolge, einmal je Sekunde
+ if(z.kb&&PBT())PBT().schritt(z);                  // SB1a: Parkbetrieb, einmal je Sekunde
  if(z.ges)GES().schritt(z);                         // N12ga: wartender Umzug, einmal je Sekunde
  if(z.tie)TIE().schritt(z);                         // T1a: fällige Ereignisse (Nachwachsen, Heilen), sonst ein Blick auf den Haufen                     // N12a: ein Kartenstück je Tick auf Zuwachsen prüfen
  if(z.weg)WEG().ausgeben(z,neuL);                    // G6b: nach dem Bau, damit das Paket alle Änderungen dieses Ticks sieht
@@ -212,6 +215,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.tie)TIE().abdruck(z.tie,f);
  if(z.ges)GES().abdruck(z.ges,f);      // N12ga
  if(z.kb)KB().abdruck(z.kb,f);      // N12e1
+ if(z.pbt&&PBT())PBT().abdruck(z.pbt,f);      // SB1a
  if(z.lup)LUPP().abdruck(z.lup,f);      // N10e2b
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
 
@@ -224,7 +228,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined}}
@@ -249,6 +253,7 @@ function ausStand(d,version){
  if(d.ket){z.ket=d.war&&KET()?KET().ausStand(d.ket):null;if(!z.ket)return{fehler:'Ketten'}}
  if(d.gla){z.gla=d.war&&GLA()?GLA().ausStand(d.gla):null;if(!z.gla)return{fehler:'Gladiatoren'}}
  if(d.leu){z.leu=LEU()?LEU().ausStand(d.leu):null;if(!z.leu)return{fehler:'Leute'}}      // N9a: nur Personen mit Kontakt      // G9c1      // G7: Personen (per) kommen nach der Welt (personen.js ausStand)
+ if(d.pbt&&PBT())z.pbt=PBT().ausStand(d.pbt);      // SB1a: kaputter Betrieb wird verworfen (beginnt neu)
  if(d.pb&&PBR())z.pb=PBR().ausStand(d.pb);      // N12g2: kaputter Bericht wird verworfen, das Spiel lädt trotzdem
  if(d.ek){z.ek=d.war&&EKF()?EKF().ausStand(d.ek):null;if(!z.ek)return{fehler:'Einkauf'}}      // N12b1
  if(d.tp){z.tp=d.bau&&TP()?TP().ausStand(d.tp):null;if(!z.tp)return{fehler:'Trampelpfade'}}      // N12a

@@ -76,12 +76,18 @@ function erfHtml(){if(!E)return'';var l=ST.erf.l,h='';
  if(ST.erf.f.length)h+='<p class="leise">'+esc(t('pt.erf.liste',{n:ST.erf.f.map(function(id){var e=erfE(id);return e?e.name:id}).join(', ')}))+'</p>';
  if(!h)h='<p class="leise">'+esc(t(zahl(O.parkstufe,0)<1?'pt.erf.spaeter':'pt.erf.keine'))+'</p>';
  return'<p><b>'+esc(t('pt.erf'))+'</b></p>'+h}
+// SB1a: Parkbetrieb (parkbetrieb.js über die Arena-Meldung pb.betrieb): Gäste und Einnahmen heute und gestern, Preise; erst wenn es Gäste gibt oder die Stufe fertig ist
+function parkHtml(){var g=O.glad&&O.glad(),b=g&&g.arena&&g.arena.pb&&g.arena.pb.betrieb;if(!b&&zahl(O.parkstufe,0)<1)return'';var h='<p><b>'+esc(t('pt.park'))+'</b></p>';
+ if(!b||!b.offen)return h+'<p class="leise">'+esc(t('pt.park.zu'))+'</p>';var H=b.heute,P=b.preise;
+ h+='<p class="leise">'+esc(t('pt.park.heute',{g:H.gaeste,gold:H.gold,e:H.eintritt*P.eintritt,a:H.attr*P.attr,f:H.essen*P.essen,d:H.trinken*P.trinken,da:b.da,q:b.schlange}))+'</p>';
+ if(b.gestern)h+='<p class="leise">'+esc(t('pt.park.gestern',{g:b.gestern.gaeste,gold:b.gestern.gold}))+'</p>';
+ return h+'<p class="leise">'+esc(t('pt.park.preise',{e:P.eintritt,a:P.attr,f:P.essen,d:P.trinken,l:P.latrine}))+'</p>'}
 function tisch(sp,meldung){var el=O.el,L=liste(),h='<b>'+esc(t('pt.titel'))+'</b><br><span class="leise">'+esc(B.name(BD,BT)+', '+B.titel(BD,BT))+'</span>'+zeile(sp);
  if(meldung)h+='<p class="leise">'+esc(meldung)+'</p>';
  h+='<p><b>'+esc(t('pt.vorschlaege'))+'</b></p>';if(!L.length)h+='<p class="leise">'+esc(t('pt.keine'))+'</p>';
  L.forEach(function(v,i){h+='<p class="karte"><b>'+esc(v.name)+'</b><br>'+esc(v.grund)+'<br><span class="leise">'+esc(v.kosten?t(v.art==='erfindung'?'pt.erf.kosten':'pt.kosten',{c:v.kosten}):t('pt.kosten0'))+'</span>'+
   '<br><button class="knopf klein" data-pt="zeigen" data-i="'+i+'">'+esc(t(v.knopf||'pt.zeigen'))+'</button> <button class="knopf klein" data-pt="spaeter" data-i="'+i+'">'+esc(t('pt.spaeter'))+'</button> <button class="knopf klein" data-pt="ablehnen" data-i="'+i+'">'+esc(t('pt.ablehnen'))+'</button></p>'});
- h+=erfHtml();
+ h+=parkHtml();h+=erfHtml();
  h+='<p><b>'+esc(t('pt.master'))+'</b></p>';var m=null;if(MASTER){try{m=MASTER()}catch(e){console.warn('Plan Table:',e)}}
  h+=m!=null?String(m):'<p class="leise">'+D.stufen.map(function(k){return esc(t(k))}).join('<br>')+'</p>';
  h+='<button class="knopf klein" id="ptNochmal">'+esc(t('pt.nochmal'))+'</button> <button class="knopf klein" id="ptZu">'+esc(t('pt.zu'))+'</button>';

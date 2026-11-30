@@ -16,6 +16,7 @@
 // Zustand z.pb im Spielstand (kern.js), nicht im Fingerabdruck (reiner Bericht). Notausschalter ?n12g2=0 (nichts wird gezählt, Arenakarte wie vorher).
 // Alle Zahlen sind Vorschläge (Regel 11). Wiederverwendet: Zustände und Wege der Zuschauer (besucher.js AR2a), Schleife (attraktion.js kette), Leichen (arena.js G9d3),
 // Wegtypen (bau.js wegTyp), Muster für Zustand/Spielstand wie einkauf.js (N12b1).
+// SB1a: auch die Gäste des Parkbetriebs (parkbetrieb.js) melden über parkGast/parkMeld; kurz() enthält dann betrieb (Gäste, Einnahmen heute/gestern).
 (function(root){
 'use strict';
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
@@ -93,10 +94,14 @@ function schritt(z,a,r){if(AUS||z.tick%20)return;var b=r&&r.bes,anl=r&&r.anl;if(
   M[2]=st}
  if(pb.zaehler!==pb.zg){pb.zg=pb.zaehler;a.zaehler++}}
 
+// ── SB1a: Gäste des Parkbetriebs (parkbetrieb.js) zählen und melden wie Arena-Zuschauer; anl und Termin gibt es dort nicht (Ideen wie ohne Anlage) ──
+function parkGast(z){if(AUS)return;var pb=z.pb||(z.pb=neu());tagWechsel(z,pb);pb.bes++;pb.gesBes++;pb.zaehler++}
+function parkMeld(z,u,id,typ){if(AUS||!G(u,0,NU-1))return;var pb=z.pb||(z.pb=neu());tagWechsel(z,pb);melde(z,pb,u,'p'+id,typ,null,null)}
+function PBT(){return root.AT3PARKBETRIEB||(typeof module!=='undefined'&&module.exports?require('./parkbetrieb.js'):null)}
 // ── An das Spiel und an N14b (Crowd Ledger): Zahlen des Tags, der Woche und insgesamt, Gedanken, offene Vorschläge ──
 function kurz(z){var pb=z&&z.pb;if(!pb||AUS)return null;var w=nul(),wb=pb.bes;pb.hist.forEach(function(h){for(var i=0;i<NU;i++)w[i]+=h.n[i];wb+=h.bes});for(var i=0;i<NU;i++)w[i]+=pb.heute[i];
  return{tag:pb.tag,heute:pb.heute.slice(),bes:pb.bes,woche:w,wocheBes:wb,ges:pb.ges.slice(),gesBes:pb.gesBes,schwelle:SCHWELLE.slice(),
-  ged:pb.ged.map(function(g){return{u:U[g[0]],i:g[1],tick:g[2],typ:g[3]}}),vor:pb.vor.map(function(v){return{id:v.id,u:U[v.u],idee:v.idee,n:v.n,bes:v.bes,tag:v.tag,stimme:v.st?'inventor':'builder'}})}}
+  ged:pb.ged.map(function(g){return{u:U[g[0]],i:g[1],tick:g[2],typ:g[3]}}),vor:pb.vor.map(function(v){return{id:v.id,u:U[v.u],idee:v.idee,n:v.n,bes:v.bes,tag:v.tag,stimme:v.st?'inventor':'builder'}}),betrieb:z.pbt&&PBT()?PBT().kurz(z):null}}      // SB1a: Parkbetrieb
 // N12f: Vorschlag erledigt/abgelehnt (bis dahin nur für Tests und den späteren Plantisch)
 function weg(z,id){var pb=z&&z.pb;if(!pb)return false;var n=pb.vor.length;pb.vor=pb.vor.filter(function(v){return v.id!==id});if(pb.vor.length!==n){pb.zaehler++;return true}return false}
 
@@ -121,6 +126,6 @@ function ausStand(d){var Z=function(v){return G(v,0,M31)};
  return pb}
 
 var PB={STAND:STAND,U:U,SCHWELLE:SCHWELLE,Q_WARTE:Q_WARTE,IDEEN:Object.keys(IDEEN),neu:neu,schritt:schritt,kurz:kurz,weg:weg,stand:stand,ausStand:ausStand,buden:buden,
- setBuden:function(f){budenQuelle=typeof f==='function'?f:null},an:function(x){AUS=!x}};
+ setBuden:function(f){budenQuelle=typeof f==='function'?f:null},parkGast:parkGast,parkMeld:parkMeld,an:function(x){AUS=!x}};
 if(typeof module!=='undefined'&&module.exports)module.exports=PB;else root.AT3PARKBERICHT=PB;
 })(typeof self!=='undefined'?self:this);

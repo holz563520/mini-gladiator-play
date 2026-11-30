@@ -1,0 +1,109 @@
+// WAS DIE DATEI TUT: Parkbetrieb des Arena-Parks (AT3 Schritt SB1a, Blocker aus dem Spielbarkeits-Durchlauf 1): der fertige Komplettbau (komplettbau.js,
+// First Loop und weitere Stufen) bekommt Gäste. Sie zahlen am Parkeingang Eintritt, stellen sich an einer fertigen Attraktion an (Vorstellungen in festen
+// Abständen, Plätze je Vorstellung, Schlange mit Obergrenze), kaufen bei fertigen Buden Essen und Trinken, gehen auf die Latrine und gehen wieder. Das Gold
+// kommt in die Kasse (z.bau.gold), was fehlt oder überläuft, melden die Gäste dem Parkbericht (parkbericht.js parkGast/parkMeld: Hunger, Durst, Latrine,
+// Schlange, Gedränge, Langeweile), daraus macht der Baumeister wie bisher Vorschläge am Plantisch. Reine Zahlenrechnung ohne Figuren (die kommen mit SB1b).
+// Ablauf: Park offen, sobald mindestens ein Gebäude des Komplettbaus fertig ist (Gebäude entstehen erst nach allen Wegen ihrer Stufe). Gäste je Spieltag = Besucher der gebauten Stufe
+// (daten/masterplan.json „besucher“, hier als Tafel BESUCHER) × Anteil fertiger Attraktionen (ohne fertige Attraktion ANTEIL_OHNE %), gleichmäßig über den
+// Tag. Jeder Gast bleibt DAUER Ticks; bei 15 % seines Besuchs stellt er sich an einer fertigen Attraktion an, bei 40/55/75 % prüft er Hunger, Durst und Latrine
+// (Wahrscheinlichkeiten wie parkbericht.js). Eine Bude bedient höchstens KUNDEN_TAG Gäste je Spieltag, danach murrt der Überschuss.
+// Zufall fest aus Seed, Gast und Zweck (FNV-1a), kein Spielstrom wird berührt. Gold wird alle ZAHLTAKT Ticks gesammelt gutgeschrieben (wenige Meldungen).
+// Kerne: nur Weltkern, einmal je Sekunde (z.tick % 20), Kosten fest je anwesendem Gast (höchstens MAX_GAESTE) und je Attraktion; nie mit der Welt (Regel 14).
+// Spielstand z.pbt (kern.js), Fingerabdruck über Zähler und Gäste. Notausschalter ?sb1=0 (keine Gäste, kein Gold, alles wie vorher).
+// Alle Zahlen sind Vorschläge (Regel 11). Wiederverwendet: Gebäude und Fertig-Stand aus komplettbau.js, Budenarten aus einzelbau.js (GRUPPE über buden()),
+// Ursachen, Schwellen und Vorschläge aus parkbericht.js, Zufall wie parkbericht.js h100, Spielstand-Muster wie parkbericht.js.
+(function(root){
+'use strict';
+var STAND=1, TAG=12000, SEK=20, M31=2147483647, MAX_GOLD=100000000;
+// Vorschläge (Regel 11)
+var BESUCHER=[0,200,600,1500,3000];      // Gäste je Spieltag bei voll fertiger Stufe (wie daten/masterplan.json „besucher“)
+var ANTEIL_OHNE=25;                       // % der Gäste, solange keine Attraktion fertig ist
+var EINTRITT=1, ATTR_PREIS=1, ESSEN_PREIS=1, TRINKEN_PREIS=1, LATRINE_PREIS=0;
+var DAUER_MIN=2400, DAUER_MAX=4800;       // Ticks im Park (120–240 s)
+var SHOW=600, PLAETZE=20, FASST=24, Q_WARTE=750;   // Vorstellung alle 30 s, Plätze je Vorstellung, Schlange höchstens, Murren ab Wartezeit (wie parkbericht.js)
+var P_HUNGER=35, P_DURST=45, P_LATRINE=30;
+var KUNDEN_TAG=150;                       // Gäste je Bude und Spieltag (eine alle 4 s)
+var MAX_GAESTE=1024, ZAHLTAKT=200, V=7;   // V = Werte je Gast: id, ab, bis, f, typ, wo, qt
+var Q_=0, HU=1, DU=2, LA=3, CR=5, BO=7;
+var F_ATTR=1, F_HU=2, F_DU=4, F_LA=8, F_GESEHEN=16, F_MURR=256;
+var AUS=!!(root.location&&/[?&]sb1=0/.test(root.location.search||''));
+function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}
+function EBU(){if(root.AT3EINZELBAU)return root.AT3EINZELBAU;if(typeof module!=='undefined'&&module.exports)return require('./einzelbau.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('einzelbau.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3EINZELBAU||null}
+function GR(id){var E=EBU();return E&&E.GRUPPE?E.GRUPPE[id]||null:null}
+function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function nulZ(){return{gaeste:0,eintritt:0,attr:0,essen:0,trinken:0,latrine:0,gold:0}}
+function neu(){return{format:STAND,n:1,acc:0,tag:-1,v:[],q:{},kd:{},heute:nulZ(),gestern:null,ges:nulZ(),offen:0,zl:0,zaehler:0}}
+
+// Was der Park heute hat: fertige Attraktionen (Index in kb.bauten), fertige Buden je Gruppe, Stufe
+function park(z){var k=z.kb,r={attr:[],bud:{essen:[],trinken:[],latrine:[]},alle:0,fertig:0,nAttr:0};if(!k||!k.stufe)return r;      // Wege einer neuen Stufe im Bau schließen den Park nicht
+ k.bauten.forEach(function(b,i){r.alle++;if(b.art==='attraktion')r.nAttr++;if(!b.fertig)return;r.fertig++;
+  if(b.art==='attraktion')r.attr.push(i);else{var g=GR(b.id);if(g)r.bud[g].push(i)}});return r}
+function ziel(z,P){var k=z.kb;if(!P.fertig)return 0;var B=BESUCHER[Math.min(4,k.stufe)]|0;
+ return P.attr.length?Math.floor(B*P.attr.length/Math.max(1,P.nAttr)):Math.floor(B*ANTEIL_OHNE/100)}
+
+function tagWechsel(z,t){var d=Math.floor(z.tick/TAG);if(d===t.tag)return;if(t.tag>=0)t.gestern={tag:t.tag,z:t.heute};t.tag=d;t.heute=nulZ();t.kd={};t.zaehler++}
+function kasse(t,feld,preis){t.heute[feld]++;t.ges[feld]++;if(preis>0){t.heute.gold+=preis;t.ges.gold+=preis;t.offen+=preis}}
+function murr(z,t,g,u){var bit=F_MURR<<u;if(g[3]&bit)return;g[3]|=bit;var P=PBR();if(P&&P.parkMeld)P.parkMeld(z,u,g[0],g[4])}
+// Bude der Gruppe mit freier Kapazität heute (reihum nach Index), sonst -1
+function bude(t,L){for(var i=0;i<L.length;i++){var k=L[i],n=t.kd[k]|0;if(n<KUNDEN_TAG){t.kd[k]=n+1;return k}}return -1}
+
+// ── Eine Sekunde (aus kern.js nach dem Komplettbau) ──
+function schritt(z){if(AUS||z.tick%SEK||!z.kb||!z.kb.stufe)return;var t=z.pbt;
+ var P=park(z),zl=ziel(z,P);if(!t){if(!zl)return;t=z.pbt=neu()}
+ tagWechsel(z,t);var seed=z.seed>>>0,i,g,a;
+ // Ankunft: zl Gäste je Spieltag = zl je TAG/SEK Sekunden
+ if(zl){t.acc+=zl;var je=TAG/SEK;while(t.acc>=je){t.acc-=je;if(t.v.length/V>=MAX_GAESTE)continue;
+  var id=t.n++,hh=h100(seed,id,'d'),dauer=DAUER_MIN+hh%(DAUER_MAX-DAUER_MIN+1);
+  t.v.push(id,z.tick,z.tick+dauer,0,h100(seed,id,'t')%20,-1,0);kasse(t,'gaeste',0);kasse(t,'eintritt',EINTRITT);
+  var PB=PBR();if(PB&&PB.parkGast)PB.parkGast(z)}}
+ else t.acc=0;
+ // Vorstellungen: alle SHOW Ticks je Attraktion bis PLAETZE Gäste von vorn
+ Object.keys(t.q).forEach(function(k){var Q=t.q[k];if(P.attr.indexOf(+k)<0){t.q[k]=[];return}if((((z.tick-(+k)*37)%SHOW)+SHOW)%SHOW>=SEK)return;
+  var n=Math.min(PLAETZE,Q.length);for(var j=0;j<n;j++){var gi=suche(t,Q[j]);if(gi>=0){t.v[gi+3]|=F_GESEHEN;t.v[gi+5]=-1;kasse(t,'attr',ATTR_PREIS)}}t.q[k]=Q.slice(n)});
+ // Gäste
+ var bleib=[];for(i=0;i<t.v.length;i+=V){g=t.v.slice(i,i+V);var alter=z.tick-g[1],dauer=Math.max(1,g[2]-g[1]),p=alter*100/dauer;
+  if(!(g[3]&F_ATTR)&&p>=15){g[3]|=F_ATTR;
+   if(P.attr.length){a=P.attr[h100(seed,g[0],'a')%P.attr.length];var Q=t.q[a]||(t.q[a]=[]);
+    if(Q.length>=FASST)murr(z,t,g,CR);else{Q.push(g[0]);g[5]=a;g[6]=z.tick}}}
+  if(g[5]>=0&&P.attr.indexOf(g[5])<0)g[5]=-1;      // Attraktion weg (versetzt, abgerissen)
+  if(g[5]>=0&&z.tick-g[6]>=Q_WARTE)murr(z,t,g,Q_);
+  if(!(g[3]&F_HU)&&p>=40){g[3]|=F_HU;if(h100(seed,g[0],'h')%100<P_HUNGER){if(bude(t,P.bud.essen)>=0)kasse(t,'essen',ESSEN_PREIS);else murr(z,t,g,HU)}}
+  if(!(g[3]&F_DU)&&p>=55){g[3]|=F_DU;if(h100(seed,g[0],'u')%100<P_DURST){if(bude(t,P.bud.trinken)>=0)kasse(t,'trinken',TRINKEN_PREIS);else murr(z,t,g,DU)}}
+  if(!(g[3]&F_LA)&&p>=75){g[3]|=F_LA;if(h100(seed,g[0],'l')%100<P_LATRINE){if(bude(t,P.bud.latrine)>=0)kasse(t,'latrine',LATRINE_PREIS);else murr(z,t,g,LA)}}
+  if(z.tick>=g[2]&&g[5]<0||z.tick>=g[2]+Q_WARTE){      // Gehen (wer noch ansteht, wartet höchstens Q_WARTE länger)
+   if(g[5]>=0){var QQ=t.q[g[5]];if(QQ){var qi=QQ.indexOf(g[0]);if(qi>=0)QQ.splice(qi,1)}murr(z,t,g,Q_)}
+   if(!(g[3]&F_GESEHEN))murr(z,t,g,BO);continue}
+  for(var j2=0;j2<V;j2++)bleib.push(g[j2])}
+ t.v=bleib;
+ // Kasse sammeln, Meldung bündeln
+ if(z.tick-t.zl>=ZAHLTAKT){t.zl=z.tick;if(t.offen){if(!z.bau&&root.AT3BAU)z.bau=root.AT3BAU.neu();if(z.bau){z.bau.gold=Math.min(MAX_GOLD,z.bau.gold+t.offen);z.bau.zaehler++}t.offen=0}
+  t.zaehler++;if(z.gla)z.gla.zaehler++}}
+function suche(t,id){for(var i=0;i<t.v.length;i+=V)if(t.v[i]===id)return i;return -1}
+
+// ── An das Spiel (über parkbericht.js kurz → Arena-Meldung → Plantisch) ──
+function kurz(z){var t=z&&z.pbt;if(AUS||!t)return null;var P=park(z),Q=0;Object.keys(t.q).forEach(function(k){Q+=t.q[k].length});
+ return{offen:P.fertig>0?1:0,ziel:ziel(z,P),da:t.v.length/V,schlange:Q,heute:Object.assign({},t.heute),gestern:t.gestern?Object.assign({tag:t.gestern.tag},t.gestern.z):null,ges:Object.assign({},t.ges),
+  preise:{eintritt:EINTRITT,attr:ATTR_PREIS,essen:ESSEN_PREIS,trinken:TRINKEN_PREIS,latrine:LATRINE_PREIS}}}
+
+// ── Spielstand (streng geprüft; kaputt = verworfen, das Spiel lädt trotzdem) ──
+var FELDER=['gaeste','eintritt','attr','essen','trinken','latrine','gold'];
+function zArr(s){return FELDER.map(function(f){return s[f]})}
+function arrZ(a){var s=nulZ();FELDER.forEach(function(f,i){s[f]=a[i]});return s}
+function stand(t){if(!t)return null;var q=[];Object.keys(t.q).forEach(function(k){if(t.q[k].length)q.push([+k].concat(t.q[k]))});var kd=[];Object.keys(t.kd).forEach(function(k){kd.push(+k,t.kd[k])});
+ return{format:STAND,n:t.n,acc:t.acc,tag:t.tag,v:t.v.slice(),q:q,kd:kd,heute:zArr(t.heute),gestern:t.gestern?[t.gestern.tag].concat(zArr(t.gestern.z)):null,ges:zArr(t.ges),offen:t.offen,zl:t.zl}}
+function G(v,a,c){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=c}
+function Lz(a,n){return Array.isArray(a)&&a.length===n&&a.every(function(v){return G(v,0,M31)})}
+function ausStand(d){if(!d||d.format!==STAND||!G(d.n,1,M31)||!G(d.acc,0,M31)||!G(d.tag,-1,M31)||!G(d.offen,0,MAX_GOLD)||!G(d.zl,0,M31))return null;
+ if(!Lz(d.heute,FELDER.length)||!Lz(d.ges,FELDER.length)||(d.gestern!==null&&!(Array.isArray(d.gestern)&&d.gestern.length===FELDER.length+1&&d.gestern.every(function(v){return G(v,0,M31)}))))return null;
+ if(!Array.isArray(d.v)||d.v.length%V||d.v.length>MAX_GAESTE*V||!d.v.every(function(x,i){return i%V===5?G(x,-1,255):G(x,0,M31)}))return null;
+ if(!Array.isArray(d.q)||d.q.length>255||!d.q.every(function(e){return Array.isArray(e)&&e.length>=2&&e.length<=FASST+1&&e.every(function(v,i){return i?G(v,1,M31):G(v,0,255)})}))return null;
+ if(!Array.isArray(d.kd)||d.kd.length%2||d.kd.length>512||!d.kd.every(function(v){return G(v,0,M31)}))return null;
+ var t=neu(),i;t.n=d.n;t.acc=d.acc;t.tag=d.tag;t.v=d.v.slice();t.offen=d.offen;t.zl=d.zl;t.heute=arrZ(d.heute);t.ges=arrZ(d.ges);
+ t.gestern=d.gestern?{tag:d.gestern[0],z:arrZ(d.gestern.slice(1))}:null;d.q.forEach(function(e){t.q[e[0]]=e.slice(1)});for(i=0;i<d.kd.length;i+=2)t.kd[d.kd[i]]=d.kd[i+1];return t}
+function abdruck(t,f){f(-2101);f(t.n);f(t.acc);f(t.tag);f(t.offen);f(t.ges.gold);f(t.ges.gaeste);for(var i=0;i<t.v.length;i++)f(t.v[i])}
+
+var PBT={STAND:STAND,BESUCHER:BESUCHER,EINTRITT:EINTRITT,ATTR_PREIS:ATTR_PREIS,ESSEN_PREIS:ESSEN_PREIS,TRINKEN_PREIS:TRINKEN_PREIS,KUNDEN_TAG:KUNDEN_TAG,FASST:FASST,PLAETZE:PLAETZE,SHOW:SHOW,
+ neu:neu,schritt:schritt,kurz:kurz,stand:stand,ausStand:ausStand,abdruck:abdruck,park:park,ziel:ziel,an:function(x){AUS=!x}};
+if(typeof module!=='undefined'&&module.exports)module.exports=PBT;else root.AT3PARKBETRIEB=PBT;
+})(typeof self!=='undefined'?self:this);
