@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='1a4d884d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='91e66f5a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -28,6 +28,11 @@ var mess={skriptMs:T_SKRIPT, datenMs:null, objekteMs:null, erstesBildMs:null, do
  langMs:null, langGemeldet:false, speicher:null, kerne:navigator.hardwareConcurrency||null, geschrieben:0, fertig:false, stimmDateien:0};
 
 function t(k,w){var s=TXT[k];if(s==null)s=k;if(w)for(var n in w)s=s.replace('{'+n+'}',w[n]);return s}
+// Ladehinweis auf der noch leeren Karte (Rückmeldung Thomas 30.11.2026: vorher bis zu 20 s nur schwarz); höchstens alle 100 ms neu gemalt.
+var LH_T=0;function ladeHinweis(n,g){var jetzt=performance.now();if(n<g&&jetzt-LH_T<100)return;LH_T=jetzt;var cv=document.getElementById('weltCv');if(!cv||!cv.offsetWidth)cv=document.getElementById('boden');if(!cv||window.AT3SPIEL_BEREIT)return;
+ var c=cv.getContext('2d'),w=cv.width,h=cv.height;c.fillStyle='#0d0b0a';c.fillRect(0,0,w,h);c.fillStyle='#d8c39a';c.textAlign='center';c.font=Math.max(10,Math.round(w/26))+'px "AT3 Text", monospace';
+ c.fillText(n<g?'Hauling the empire in, cart by cart …':'Unpacking. Mind the splinters …',w/2,h/2-w/30);c.fillText(n+' / '+g,w/2,h/2+w/22);
+ c.fillStyle='#3a2c22';c.fillRect(w*0.2,h/2+w/14,w*0.6,6);c.fillStyle='#b8892f';c.fillRect(w*0.2,h/2+w/14,w*0.6*(g?n/g:0),6)}
 function holeJson(u){return fetch(u+(u.indexOf('?')<0?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json()})}
 
 // ── Spielstände aus 1.0/2.0 schützen: Momentaufnahme der Schlüssel, am Ende vergleichen (G1 schreibt nichts) ──
@@ -1014,7 +1019,7 @@ window.AT3SPIEL={zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:
 
 Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJson('kartei/objekte.json'),holeJson('kartei/budgets.json'),holeJson('spiel-budgets.json')])
 .then(function(d){TXT=d[0].texte;OBJTXT=d[1].texte;kartei=d[2];B=d[3];BUDGETS=d[4];mess.datenMs=performance.now();texteSetzen();platzWaehlen();
- return S.ladeUebernommene({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]})},function(datei){return holeJson('kartei/'+datei)},B)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)
+ return S.ladeUebernommene({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]})},function(datei){return holeJson('kartei/'+datei)},B,ladeHinweis)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)
 .then(function(g){geladen=g;mess.objekteMs=performance.now();if(KARTE)KARTE.natur(g.objekte);if(VERKEHR)figurenHolen();
  var f=document.fonts&&document.fonts.load?document.fonts.load('18px "AT3 Text"').catch(function(){}):Promise.resolve();
  return Promise.race([f,new Promise(function(r){setTimeout(r,3000)})])})

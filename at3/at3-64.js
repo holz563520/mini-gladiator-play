@@ -207,10 +207,17 @@ function ladbar(o,B){var f=pruefeObjekt(o);if(!o||o.format!=='at3-objekt')return
  return f}
 // Lader fürs Spiel (ab G1): holt nur Kartei-Einträge mit Status „übernommen“ und prüft jedes Objekt noch einmal mit ladbar.
 // holen(datei) → Promise mit dem Objekt. Ergebnis {objekte:{id:o}, abgelehnt:[{id,gruende}]}.
-function ladeUebernommene(kartei,holen,B){var aus={objekte:{},abgelehnt:[]},L=(kartei&&kartei.objekte)||[];
- return Promise.all(L.map(function(e){if(e.status!=='uebernommen'){aus.abgelehnt.push({id:e.id,gruende:['in der Kartei nicht übernommen']});return null}
-  return Promise.resolve(holen(e.datei)).then(function(o){var f=ladbar(o,B);if(o&&o.id!==e.id)f.push('Kennung passt nicht zur Kartei');
-   if(f.length)aus.abgelehnt.push({id:e.id,gruende:f});else aus.objekte[o.id]=o},function(){aus.abgelehnt.push({id:e.id,gruende:['Datei nicht lesbar']})})})).then(function(){return aus})}
+// Rückmeldung Thomas 30.11.2026 („alles schwarz“): höchstens 24 Dateien gleichzeitig (vorher alle ~3.400 auf einmal, die Hälfte scheiterte mit
+// ERR_INSUFFICIENT_RESOURCES), jede gescheiterte Datei ein zweites Mal; fortschritt(fertig,gesamt) wahlweise für den Ladehinweis.
+function ladeUebernommene(kartei,holen,B,fortschritt){var aus={objekte:{},abgelehnt:[]},L=(kartei&&kartei.objekte)||[],auf=[],i=0,fertig=0,PAR=24;
+ L.forEach(function(e){if(e.status!=='uebernommen')aus.abgelehnt.push({id:e.id,gruende:['in der Kartei nicht übernommen']});else auf.push(e)});
+ function eins(e){return Promise.resolve().then(function(){return holen(e.datei)}).catch(function(){return new Promise(function(r){setTimeout(r,300)}).then(function(){return holen(e.datei)})})
+  .then(function(o){var f=ladbar(o,B);if(o&&o.id!==e.id)f.push('Kennung passt nicht zur Kartei');
+   if(f.length)aus.abgelehnt.push({id:e.id,gruende:f});else aus.objekte[o.id]=o},function(){aus.abgelehnt.push({id:e.id,gruende:['Datei nicht lesbar']})})
+  .then(function(){fertig++;if(fortschritt)try{fortschritt(fertig,auf.length)}catch(x){}})}
+ function strang(){if(i>=auf.length)return Promise.resolve();return eins(auf[i++]).then(strang)}
+ var s=[];for(var k=0;k<Math.min(PAR,auf.length);k++)s.push(strang());
+ return Promise.all(s).then(function(){return aus})}
 var PALETTE='A';   // Entscheidung Thomas 15.11.2026 (E5)
 var AT3_64={PALETTE:PALETTE,STATUS:STATUS,naechste:naechste,pruefeObjekt:pruefeObjekt,ZEICHEN:ZEICHEN,LEER:LEER,REIHEN:REIHEN,PALETTEN:PALETTEN,FELD:FELD,HOEHE:HOEHE,GESCHOSS:GESCHOSS,GROESSEN:GROESSEN,
  START:START,nummer:function(reihe,stufe){return START[reihe]+stufe},
