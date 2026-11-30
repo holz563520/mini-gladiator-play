@@ -120,7 +120,12 @@ function steh(k,b){var p=b.ein||[b.x+(b.w>>1),b.y+(b.h>>1)],cx=um(k.x0+p[0]),cy=
 
 // ── Meldung an den Hauptkern, Bilder für die Karte ──
 function meld(z){var k=z.kb;if(!k)return null;return{stufe:k.stufe,x0:k.x0,y0:k.y0,offen:k.offen,zaehler:k.zaehler,meld:k.meld.slice(),
- bauten:k.bauten.map(function(b){return{id:b.id,art:b.art,x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh,ein:b.ein,aus:b.aus,fertig:b.fertig?1:0,bau:b.ab&&!b.fertig?1:0}})}}
+ bauten:k.bauten.map(function(b){return{id:b.id,art:b.art,x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh,ein:b.ein,aus:b.aus,fertig:b.fertig?1:0,bau:b.ab&&!b.fertig?1:0,fp:fort(z,b)}})}}      // N12e2c: fp
+// N12e2c Baustellenbild: Fortschritt eines Gebäudes in Achteln (0 = nicht angefangen, 8 = fertig) aus den fertigen Feldern samt Häuschen; ohne Material
+// (N12e1, ?n12e2=0) nach der Bauzeit. fortKey: Fortschritt aller laufenden Gebäude als Schlüssel, damit der Weltkern nur bei einem neuen Achtel meldet.
+function fort(z,b){if(b.fertig)return 8;if(!b.ab)return 0;var k=z.kb;if(!b.mat)return Math.min(7,((z.tick-b.ab)*8/Math.max(1,b.w*b.h*FELD_TICKS))|0);
+ var B=BAU(),L=felder(b,k.x0,k.y0),f=0;for(var q=0;q<L.length;q+=2)if(B.anlageZu(z,L[q],L[q+1])===B.Z_FERTIG)f++;return Math.min(7,(f*8/Math.max(1,L.length>>1))|0)}
+function fortKey(z){var k=z.kb,s='';if(!k)return s;for(var i=0;i<k.bauten.length;i++){var b=k.bauten[i];if(b.ab&&!b.fertig)s+=i+'.'+fort(z,b)+';'}return s}
 var RICHTUNG=['sued','ost','nord','west'];
 function bild(T,id,dreh){var e=(T.bilder&&T.bilder[id])||T.unbekannt;if(e.stand)return{art:'marktstand-'+e.stand+'-2x2-'+(T.richtung||RICHTUNG)[dreh&3],ersatz:!!e.ersatz};return{art:e.bild,ersatz:!!e.ersatz}}
 function fest(m,T){var L=[];if(!m||!T)return L;m.bauten.forEach(function(b){if(!b.fertig)return;var x=um(m.x0+b.x+(b.w>>1)),y=m.y0+b.y+(b.h>>1),bi=bild(T,b.id,b.dreh);
@@ -168,7 +173,7 @@ function schieben(z,d,D){var B=BAU(),s=d.schieb;if(!LETZT)return{grund:'no_plan'
  var gel=gelaende(z,um(L.x0+(L.w>>1)+s[0]),L.y0+(L.h>>1)+s[1],L.w,L.h,L.sperr,null),w=wert(L.v,gel,1,D.W,B.KLASSE),p=pruefen(z,w),nam={};(D.KAT||[]).forEach(function(g){nam[g.id]=g.name});
  return{plan:w,pruef:p,gold:z.bau?z.bau.gold:B.START_GOLD,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),stufe:L.stufe,top:L.top,bereich:L.bereich,hand:1}}
 
-var KB={ARTEN:ARTEN,schieben:schieben,STAND:STAND,FELD_TICKS:FELD_TICKS,JE:JE,RW:RW,RH:RH,neu:neu,gelaende:gelaende,wert:wert,pruefen:pruefen,befehl:befehl,schritt:schritt,meld:meld,bild:bild,fest:fest,
+var KB={ARTEN:ARTEN,schieben:schieben,STAND:STAND,FELD_TICKS:FELD_TICKS,JE:JE,RW:RW,RH:RH,neu:neu,gelaende:gelaende,wert:wert,pruefen:pruefen,befehl:befehl,schritt:schritt,meld:meld,fort:fort,fortKey:fortKey,bild:bild,fest:fest,
  stand:stand,ausStand:ausStand,abdruck:abdruck,anfrage:anfrage,plan:plan,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 KB.bauherr=bauherr;      // N12b2c
 if(typeof module!=='undefined'&&module.exports)module.exports=KB;else root.AT3KOMPLETT=KB;

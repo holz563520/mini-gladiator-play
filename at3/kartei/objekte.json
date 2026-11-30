@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 21008,
+ "typMax": 21017,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -30945,6 +30945,87 @@
    "name": "Half-Timbered Upper Wall C",
    "status": "uebernommen",
    "datei": "obj/bk-fachwerk-wand-oben-c.json"
+  },
+  {
+   "id": "baustelle-2x2-1",
+   "version": 1,
+   "typ": 21009,
+   "kat": "anlage",
+   "name": "Building Site Pegged 2x2",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-2x2-1.json"
+  },
+  {
+   "id": "baustelle-2x2-2",
+   "version": 1,
+   "typ": 21010,
+   "kat": "anlage",
+   "name": "Building Site Foundations 2x2",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-2x2-2.json"
+  },
+  {
+   "id": "baustelle-2x2-3",
+   "version": 1,
+   "typ": 21011,
+   "kat": "anlage",
+   "name": "Building Site Shell 2x2",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-2x2-3.json"
+  },
+  {
+   "id": "baustelle-4x4-1",
+   "version": 1,
+   "typ": 21012,
+   "kat": "anlage",
+   "name": "Building Site Pegged 4x4",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-4x4-1.json"
+  },
+  {
+   "id": "baustelle-4x4-2",
+   "version": 1,
+   "typ": 21013,
+   "kat": "anlage",
+   "name": "Building Site Foundations 4x4",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-4x4-2.json"
+  },
+  {
+   "id": "baustelle-4x4-3",
+   "version": 1,
+   "typ": 21014,
+   "kat": "anlage",
+   "name": "Building Site Shell 4x4",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-4x4-3.json"
+  },
+  {
+   "id": "baustelle-6x6-1",
+   "version": 1,
+   "typ": 21015,
+   "kat": "anlage",
+   "name": "Building Site Pegged 6x6",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-6x6-1.json"
+  },
+  {
+   "id": "baustelle-6x6-2",
+   "version": 1,
+   "typ": 21016,
+   "kat": "anlage",
+   "name": "Building Site Foundations 6x6",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-6x6-2.json"
+  },
+  {
+   "id": "baustelle-6x6-3",
+   "version": 1,
+   "typ": 21017,
+   "kat": "anlage",
+   "name": "Building Site Shell 6x6",
+   "status": "uebernommen",
+   "datei": "obj/baustelle-6x6-3.json"
   }
  ]
 }

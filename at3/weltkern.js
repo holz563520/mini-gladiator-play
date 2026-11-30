@@ -96,7 +96,7 @@ function owOk(a){if(OW_AUS||!a||!(a.art in OW_ARTEN))return true;return ow().ber
 function owDran(a){if(OW&&OW.braucht(a))OW.anhaengen(a);return a}
 function owWach(){verteilen();if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}
 function owSenden(){if(!OW||(z.tick-owLetzt<20&&z.tick>=owLetzt))return;owLetzt=z.tick;self.postMessage({art:'ortsweg',st:OW.stand()})}
-var kbLetzt='';function kbSenden(){var k=z.kb;if(!k){if(kbLetzt){kbLetzt='';self.postMessage({art:'komplettbau',meld:null})}return}var key=k.zaehler+':'+k.stufe;if(key===kbLetzt)return;kbLetzt=key;self.postMessage({art:'komplettbau',meld:self.AT3KOMPLETT.meld(z)})}   // N12e1: nur bei Änderung
+var kbLetzt='',kbFort='';function kbSenden(){var k=z.kb;if(!k){if(kbLetzt){kbLetzt='';self.postMessage({art:'komplettbau',meld:null})}return}if(!(z.tick%20))kbFort=self.AT3KOMPLETT.fortKey?self.AT3KOMPLETT.fortKey(z):'';var key=k.zaehler+':'+k.stufe+':'+kbFort;if(key===kbLetzt)return;kbLetzt=key;self.postMessage({art:'komplettbau',meld:self.AT3KOMPLETT.meld(z)})}   // N12e1: nur bei Änderung
 function bauSenden(){kbSenden();if(self.AT3LUPPARK)self.AT3LUPPARK.weltkern(function(){return z},function(m){self.postMessage(m)});      // N10e2b: Lupanar, Tagesrechnung einmal je Spieltag, Meldung nur bei Änderung
  var b=z.bau;if(z.bru&&z.bru.meld.length)self.postMessage({art:'bruMeld',meld:z.bru.meld.splice(0)});      // N11b3b: Ergebnisse der Brückenbefehle ans Werkzeug
 if(b!==bauVon){bauVon=b;if(bauGesendet){self.postMessage({art:'bau',leer:true,zaehler:0,gold:0,baustellen:0,meld:[]});bauGesendet=false}}

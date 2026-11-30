@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ec26246e', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='9a76d576', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -644,11 +644,13 @@ function kbHandTipp(X,Y){var d=KBV.d;if(!KBV.handAn||!d||!d.plan)return;var r=kb
 // N12e2a: Materialbedarf (Bretter, Stein) neben dem Preis, mit Vorrat; fehlt etwas, wird trotzdem gebaut, die Baustellen warten
 function kbMaterial(q){if(q.stein==null)return '';var v=q.vorrat,s='<br>'+esc(t('kb.material',{s:q.stein|0,b:q.bretter|0}))+(v?' '+esc(t('kb.vorrat',{s:v[1]|0,b:v[0]|0})):'');
  if(v&&(v[1]<q.stein||v[0]<q.bretter))s+='<br><span class="schlecht">'+esc(t('kb.knapp'))+'</span>';return s}
+var KB_BSB_AUS=/[?&]n12e2c=0/.test(location.search);      // N12e2c Baustellenbild (baustellenbild.js), Notausschalter ?n12e2c=0
 function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
  if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
  if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;if(offen||KB_M.offen)$('weltInfo').textContent=t('kb.laeuft',{o:KB_M.offen,b:offen});else if(!beiKomplett.fertig){beiKomplett.fertig=true;$('weltInfo').textContent=t('kb.fertig')}}
- var nf=KB_M?KB_M.bauten.filter(function(b){return b.fertig}).length:0;if(!nf){if(KB_FEST.length){KB_FEST=[];festAlle(FEST_BASIS)}if(PT_O&&PT_O.wartet)festAlle(FEST_BASIS);return}
- Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];KB_FEST=window.AT3KOMPLETT.fest(KB_M,KB_T);
+ var nf=KB_M?KB_M.bauten.filter(function(b){return b.fertig||(!KB_BSB_AUS&&KB_M.stufe>=1)}).length:0;if(!nf){if(KB_FEST.length){KB_FEST=[];festAlle(FEST_BASIS)}if(PT_O&&PT_O.wartet)festAlle(FEST_BASIS);return}
+ Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json'),KB_BSB_AUS?null:skript('baustellenbild.js','AT3BAUSTBILD')]).then(function(x){KB_T=x[1];KB_FEST=window.AT3KOMPLETT.fest(KB_M,KB_T);
+  if(!KB_BSB_AUS&&window.AT3BAUSTBILD)KB_FEST=KB_FEST.concat(window.AT3BAUSTBILD.liste(KB_M));      // N12e2c: Baustellenbild statt Lücke
   KB_FEST.forEach(function(f){if(!geladen.objekte[f.art])SPAET[f.art]=1;spaetObjekt(f.art)});festAlle(FEST_BASIS)}).catch(function(e){console.warn('Komplettbau:',e)})}
 // N12d2c1 Masterplan im echten Park am Plantisch (masterpark.js im Weltkern: Gelände wie der Komplettbau, Erfolgsprüfung aus dem echten Park, neu gerechnet
 // nur bei Geländeänderung). Die Ansicht holt bei jedem Öffnen des Tischs den Stand und füllt sich, sobald die Antwort da ist. Notausschalter ?n12d2c=0
