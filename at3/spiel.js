@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ae30e521', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='6ef87fbe', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -626,10 +626,13 @@ function kbAuftrag(){var g=GLAD||{},sp=[];if(g.markt)sp.push([g.markt[0]-1,g.mar
 // Lehnt der Weltkern beim Bestätigen ab, weil sich die Welt geändert hat, kommt der neue Plan sofort wieder als Geist und muss erneut bestätigt werden.
 var KBV={nicht:[],tausch:{},slot:0,hand:null,handAn:false,offen:false,d:null}, KB_GV=null, KB_WX=64*9600, KB_GAUS=/[?&]n12f=0/.test(location.search);      // Notausschalter ?n12f=0: kein Geist, nur Confirm & build / Cancel
 function kbUm(x){x%=KB_WX;return x<0?x+KB_WX:x}
+// SB4 (Spielbarkeit 30.11.2026): kein First Loop im Rahmen um den Start → Knopf „Look further out“ sucht der Reihe nach in 8 verschobenen Rahmen gleicher Größe
+// (Startplatz bleibt im Rahmen, Parktor wie bisher), der erste mit Plan wird gezeigt; Stufe 2 folgt dem Rahmen des gebauten Parks (SB2). Notausschalter ?sb4=0.
+var KB_WEITER=[[64,0],[-64,0],[0,48],[0,-48],[64,48],[-64,48],[64,-48],[-64,-48]], SB4_AUS=/[?&]sb4=0/.test(location.search);
 function kbZeigen(){KBV={nicht:[],tausch:{},slot:0,hand:null,handAn:false,offen:true,d:null};kbHolen('')}
 function kbZu(){KBV.offen=false;KBV.handAn=false;window.AT3SPIEL.angetippt=null;if(KARTE&&KARTE.geist)KARTE.geist(null);$('karte').textContent=''}
 function kbHolen(notiz){var el=$('karte');if(!KERN||!KERN.komplett||!GLAD||!GLAD.markt)return;window.AT3SPIEL.angetippt='komplettbau';KBV.offen=true;
- el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br><span class="leise">'+esc(t(KBV.hand?'kb.hand.prueft':'kb.plant'))+'</span>';var a=kbAuftrag();
+ el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br><span class="leise">'+esc(t(KBV.hand?'kb.hand.prueft':'kb.plant'))+'</span>';var a=kbAuftrag();if(KBV.mitte){a.x=kbUm(a.x+KBV.mitte[0]);a.y+=KBV.mitte[1];if(KBV.weiter)el.innerHTML+='<br><span class="leise">'+esc(t('kb.weiter.sucht',{n:KBV.wi+1,m:KB_WEITER.length}))+'</span>'}      // SB4: verschobener Rahmen
  if(KBV.hand)a.schieb=KBV.hand;else{a.sperr=a.sperr.concat(KBV.nicht);a.tausch=KBV.tausch}
  Promise.all([KERN.komplett(a),KB_GV?Promise.resolve(KB_GV):holeJson('daten/geistvorschau.json').catch(function(){return{tausch:{}}})]).then(function(x){KB_GV=x[1];kbVorschau(x[0],notiz)})}
 function kbBox(p){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;p.bauten.forEach(function(b){x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
@@ -638,9 +641,12 @@ function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(windo
  function knopf(id,k,an){return '<button class="knopf'+(id==='kbBauen'?'':' klein')+'" id="'+id+'"'+(an===false?' disabled':'')+'>'+esc(t(k))+'</button> '}
  if(!d||d.aus){el.textContent=t('kb.aus');KARTE&&KARTE.geist&&KARTE.geist(null);return}
  if(d.grund==='already'){el.textContent=t('kb.nein.already');KARTE&&KARTE.geist&&KARTE.geist(null);return}
- if(!d.plan){KARTE&&KARTE.geist&&KARTE.geist(null);var anders=KBV.nicht.length>0;
-  el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(anders?t('kb.anderswo.keiner'):t('kb.keinPlan',{g:d.grund||d.fehler||'?'}))+'<br>'+(anders?knopf('kbZurueck','kb.anderswo.zurueck'):'')+knopf('kbZu','kb.abbrechen');
-  if(anders)$('kbZurueck').onclick=function(){KBV.nicht=[];kbHolen('')};$('kbZu').onclick=kbZu;return}
+ if(!d.plan){KARTE&&KARTE.geist&&KARTE.geist(null);var anders=KBV.nicht.length>0,keiner=false;
+  if(KBV.weiter){if(KBV.wi<KB_WEITER.length-1){KBV.wi++;KBV.mitte=KB_WEITER[KBV.wi];kbHolen('');return}KBV.weiter=false;KBV.mitte=null;KBV.wd=1;keiner=true}      // SB4: nächster Rahmen
+  var weiter=!anders&&!KBV.wd&&!SB4_AUS&&!KB_GAUS&&!KBV.hand;
+  el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(anders?t('kb.anderswo.keiner'):keiner?t('kb.weiter.keiner'):t('kb.keinPlan',{g:d.grund||d.fehler||'?'}))+(weiter?'<br><span class="leise">'+esc(t('kb.weiter.hinweis'))+'</span>':'')+'<br>'+(anders?knopf('kbZurueck','kb.anderswo.zurueck'):'')+(weiter?knopf('kbWeiter','kb.weiter'):'')+knopf('kbZu','kb.abbrechen');
+  if(anders)$('kbZurueck').onclick=function(){KBV.nicht=[];kbHolen('')};if(weiter)$('kbWeiter').onclick=function(){KBV.weiter=true;KBV.wi=0;KBV.mitte=KB_WEITER[0];kbHolen('')};$('kbZu').onclick=kbZu;return}
+ KBV.weiter=false;
  KB_PLAN=d;var p=d.plan,q=d.pruef||{},b=p.bauten[0],kann=!!(q.ok&&q.kosten<=d.gold),preis=(q.wege+q.felder)>0?q.kosten/(q.wege+q.felder):1;
  if(q.ok&&!kann&&!KBV.sp&&!KBV.pleite){KBV.pleite=1;KBV.sp=bmSag('pleite',{cost:(q.kosten|0)+' gold'})}      // N12f2c2a: Sprüche des Baumeisters an der Geistervorschau
  var spz=bmZeile(KBV.sp);KBV.sp=null;
