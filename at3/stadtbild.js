@@ -88,7 +88,7 @@ var BIOME={
  mediterranean:{klasse:'brick',dach:'sattel',wand:STEIN,satz:'putz',pflaster:true,felder:true,boden:BODEN_MM,weg:'boden-weg',baeume:BAEUME_MM,dichte:.16,feld:'bk-feld'},
  grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',satzKlassen:['brick'],bilder:'steppe',posten:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
  broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',satzKlassen:['brick'],bilder:'laub',posten:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
- desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],satzJe:{marble:'sandstein'},posten:'wueste',boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
+ desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],satzJe:{marble:'sandstein'},bilder:'wueste',posten:'wueste',boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],satzJe:{marble:'gneis'},grossPlatz:{ab:4,o:'pflaster-gneis',m:'pflaster-gneisforum'},bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
  savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],posten:'savanne',boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
  conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
@@ -2399,6 +2399,7 @@ function hofBildAn(P,opt){var B=BIOME[P.biom];return !!(B&&(B.felder||B.bilder)&
 // Tundra (Thomas 30.11.2026, N6c11): bilder:'tundra' (hof-tundra-…, elend-tundra-bude/opium/hasch-…, tools/at3-biom-tundra-hof.py: Soden, Treibholz, Walknochen).
 // Sumpf (Thomas 28.11.2026): bilder:'sumpf' (hof-sumpf-…, elend-sumpf-bude-…, tools/at3-sumpf-hof.py: Pfahlhäuser, Schilf, Stege, Kähne).
 // Küste (Thomas 30.11.2026, N6c7): bilder:'kueste' (hof-kueste-…, elend-kueste-bude-…, elend-kueste-opium/hasch-…, tools/at3-biom-coast.py: Teerbretter, Schiefer, Netze, Kähne, Salzgarten).
+// Wüste (N6c3, Thomas 30.11.2026): bilder:'wueste' (hof-wueste-…, elend-wueste-bude-…, elend-wueste-<opium|hasch>-…, tools/at3-biom-desert-hof.py: Lehmziegel, Flachdach, Palmen, Ziegenhaarzelt).
 // Notausschalter: Angabe bilder im Biom entfernen.
 function elendAn(B){return !!(B&&(B.felder||B.bilder))}
 function hofTuerOff(r,s){var c=s>>1;return r==='sued'||r==='west'?c:s-1-c}

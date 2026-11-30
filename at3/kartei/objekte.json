@@ -36057,6 +36057,726 @@
    "name": "Hemp Hut W",
    "status": "uebernommen",
    "datei": "obj/elend-tundra-hasch-west.json"
+  },
+  {
+   "id": "hof-wueste-cottage-1-sued",
+   "version": 1,
+   "typ": 22100,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-1-sued.json"
+  },
+  {
+   "id": "hof-wueste-cottage-1-ost",
+   "version": 1,
+   "typ": 22101,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-1-ost.json"
+  },
+  {
+   "id": "hof-wueste-cottage-1-nord",
+   "version": 1,
+   "typ": 22102,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-1-nord.json"
+  },
+  {
+   "id": "hof-wueste-cottage-1-west",
+   "version": 1,
+   "typ": 22103,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-1-west.json"
+  },
+  {
+   "id": "hof-wueste-cottage-2-sued",
+   "version": 1,
+   "typ": 22104,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-2-sued.json"
+  },
+  {
+   "id": "hof-wueste-cottage-2-ost",
+   "version": 1,
+   "typ": 22105,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-2-ost.json"
+  },
+  {
+   "id": "hof-wueste-cottage-2-nord",
+   "version": 1,
+   "typ": 22106,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-2-nord.json"
+  },
+  {
+   "id": "hof-wueste-cottage-2-west",
+   "version": 1,
+   "typ": 22107,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-2-west.json"
+  },
+  {
+   "id": "hof-wueste-cottage-3-sued",
+   "version": 1,
+   "typ": 22108,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-3-sued.json"
+  },
+  {
+   "id": "hof-wueste-cottage-3-ost",
+   "version": 1,
+   "typ": 22109,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-3-ost.json"
+  },
+  {
+   "id": "hof-wueste-cottage-3-nord",
+   "version": 1,
+   "typ": 22110,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-3-nord.json"
+  },
+  {
+   "id": "hof-wueste-cottage-3-west",
+   "version": 1,
+   "typ": 22111,
+   "kat": "anlage",
+   "name": "Mud Brick Hut 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-cottage-3-west.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-1-sued",
+   "version": 1,
+   "typ": 22112,
+   "kat": "anlage",
+   "name": "Oasis Farm 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-1-sued.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-1-ost",
+   "version": 1,
+   "typ": 22113,
+   "kat": "anlage",
+   "name": "Oasis Farm 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-1-ost.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-1-nord",
+   "version": 1,
+   "typ": 22114,
+   "kat": "anlage",
+   "name": "Oasis Farm 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-1-nord.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-1-west",
+   "version": 1,
+   "typ": 22115,
+   "kat": "anlage",
+   "name": "Oasis Farm 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-1-west.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-2-sued",
+   "version": 1,
+   "typ": 22116,
+   "kat": "anlage",
+   "name": "Oasis Farm 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-2-sued.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-2-ost",
+   "version": 1,
+   "typ": 22117,
+   "kat": "anlage",
+   "name": "Oasis Farm 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-2-ost.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-2-nord",
+   "version": 1,
+   "typ": 22118,
+   "kat": "anlage",
+   "name": "Oasis Farm 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-2-nord.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-2-west",
+   "version": 1,
+   "typ": 22119,
+   "kat": "anlage",
+   "name": "Oasis Farm 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-2-west.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-3-sued",
+   "version": 1,
+   "typ": 22120,
+   "kat": "anlage",
+   "name": "Oasis Farm 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-3-sued.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-3-ost",
+   "version": 1,
+   "typ": 22121,
+   "kat": "anlage",
+   "name": "Oasis Farm 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-3-ost.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-3-nord",
+   "version": 1,
+   "typ": 22122,
+   "kat": "anlage",
+   "name": "Oasis Farm 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-3-nord.json"
+  },
+  {
+   "id": "hof-wueste-farmstead-3-west",
+   "version": 1,
+   "typ": 22123,
+   "kat": "anlage",
+   "name": "Oasis Farm 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-farmstead-3-west.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-1-sued",
+   "version": 1,
+   "typ": 22124,
+   "kat": "anlage",
+   "name": "Date Estate 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-1-sued.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-1-ost",
+   "version": 1,
+   "typ": 22125,
+   "kat": "anlage",
+   "name": "Date Estate 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-1-ost.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-1-nord",
+   "version": 1,
+   "typ": 22126,
+   "kat": "anlage",
+   "name": "Date Estate 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-1-nord.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-1-west",
+   "version": 1,
+   "typ": 22127,
+   "kat": "anlage",
+   "name": "Date Estate 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-1-west.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-2-sued",
+   "version": 1,
+   "typ": 22128,
+   "kat": "anlage",
+   "name": "Date Estate 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-2-sued.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-2-ost",
+   "version": 1,
+   "typ": 22129,
+   "kat": "anlage",
+   "name": "Date Estate 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-2-ost.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-2-nord",
+   "version": 1,
+   "typ": 22130,
+   "kat": "anlage",
+   "name": "Date Estate 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-2-nord.json"
+  },
+  {
+   "id": "hof-wueste-villa-rustica-2-west",
+   "version": 1,
+   "typ": 22131,
+   "kat": "anlage",
+   "name": "Date Estate 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-villa-rustica-2-west.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-1-sued",
+   "version": 1,
+   "typ": 22132,
+   "kat": "anlage",
+   "name": "Caravan Camp 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-1-sued.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-1-ost",
+   "version": 1,
+   "typ": 22133,
+   "kat": "anlage",
+   "name": "Caravan Camp 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-1-ost.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-1-nord",
+   "version": 1,
+   "typ": 22134,
+   "kat": "anlage",
+   "name": "Caravan Camp 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-1-nord.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-1-west",
+   "version": 1,
+   "typ": 22135,
+   "kat": "anlage",
+   "name": "Caravan Camp 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-1-west.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-2-sued",
+   "version": 1,
+   "typ": 22136,
+   "kat": "anlage",
+   "name": "Caravan Camp 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-2-sued.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-2-ost",
+   "version": 1,
+   "typ": 22137,
+   "kat": "anlage",
+   "name": "Caravan Camp 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-2-ost.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-2-nord",
+   "version": 1,
+   "typ": 22138,
+   "kat": "anlage",
+   "name": "Caravan Camp 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-2-nord.json"
+  },
+  {
+   "id": "hof-wueste-herders-camp-2-west",
+   "version": 1,
+   "typ": 22139,
+   "kat": "anlage",
+   "name": "Caravan Camp 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-wueste-herders-camp-2-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-1-sued",
+   "version": 1,
+   "typ": 22140,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-1-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-1-ost",
+   "version": 1,
+   "typ": 22141,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-1-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-1-nord",
+   "version": 1,
+   "typ": 22142,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-1-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-1-west",
+   "version": 1,
+   "typ": 22143,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-1-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-2-sued",
+   "version": 1,
+   "typ": 22144,
+   "kat": "anlage",
+   "name": "Frond Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-2-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-2-ost",
+   "version": 1,
+   "typ": 22145,
+   "kat": "anlage",
+   "name": "Frond Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-2-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-2-nord",
+   "version": 1,
+   "typ": 22146,
+   "kat": "anlage",
+   "name": "Frond Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-2-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-2-west",
+   "version": 1,
+   "typ": 22147,
+   "kat": "anlage",
+   "name": "Frond Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-2-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-3-sued",
+   "version": 1,
+   "typ": 22148,
+   "kat": "anlage",
+   "name": "Sherd Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-3-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-3-ost",
+   "version": 1,
+   "typ": 22149,
+   "kat": "anlage",
+   "name": "Sherd Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-3-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-3-nord",
+   "version": 1,
+   "typ": 22150,
+   "kat": "anlage",
+   "name": "Sherd Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-3-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-3-west",
+   "version": 1,
+   "typ": 22151,
+   "kat": "anlage",
+   "name": "Sherd Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-3-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-4-sued",
+   "version": 1,
+   "typ": 22152,
+   "kat": "anlage",
+   "name": "Water Seller Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-4-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-4-ost",
+   "version": 1,
+   "typ": 22153,
+   "kat": "anlage",
+   "name": "Water Seller Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-4-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-4-nord",
+   "version": 1,
+   "typ": 22154,
+   "kat": "anlage",
+   "name": "Water Seller Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-4-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-4-west",
+   "version": 1,
+   "typ": 22155,
+   "kat": "anlage",
+   "name": "Water Seller Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-4-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-5-sued",
+   "version": 1,
+   "typ": 22156,
+   "kat": "anlage",
+   "name": "Patchwork Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-5-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-5-ost",
+   "version": 1,
+   "typ": 22157,
+   "kat": "anlage",
+   "name": "Patchwork Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-5-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-5-nord",
+   "version": 1,
+   "typ": 22158,
+   "kat": "anlage",
+   "name": "Patchwork Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-5-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-5-west",
+   "version": 1,
+   "typ": 22159,
+   "kat": "anlage",
+   "name": "Patchwork Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-5-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-6-sued",
+   "version": 1,
+   "typ": 22160,
+   "kat": "anlage",
+   "name": "Shack of Old Signs S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-6-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-6-ost",
+   "version": 1,
+   "typ": 22161,
+   "kat": "anlage",
+   "name": "Shack of Old Signs E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-6-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-6-nord",
+   "version": 1,
+   "typ": 22162,
+   "kat": "anlage",
+   "name": "Shack of Old Signs N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-6-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-6-west",
+   "version": 1,
+   "typ": 22163,
+   "kat": "anlage",
+   "name": "Shack of Old Signs W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-6-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-7-sued",
+   "version": 1,
+   "typ": 22164,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-7-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-7-ost",
+   "version": 1,
+   "typ": 22165,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-7-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-7-nord",
+   "version": 1,
+   "typ": 22166,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-7-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-7-west",
+   "version": 1,
+   "typ": 22167,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-7-west.json"
+  },
+  {
+   "id": "elend-wueste-bude-8-sued",
+   "version": 1,
+   "typ": 22168,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-8-sued.json"
+  },
+  {
+   "id": "elend-wueste-bude-8-ost",
+   "version": 1,
+   "typ": 22169,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-8-ost.json"
+  },
+  {
+   "id": "elend-wueste-bude-8-nord",
+   "version": 1,
+   "typ": 22170,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-8-nord.json"
+  },
+  {
+   "id": "elend-wueste-bude-8-west",
+   "version": 1,
+   "typ": 22171,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-bude-8-west.json"
+  },
+  {
+   "id": "elend-wueste-opium-sued",
+   "version": 1,
+   "typ": 22172,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-opium-sued.json"
+  },
+  {
+   "id": "elend-wueste-opium-ost",
+   "version": 1,
+   "typ": 22173,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-opium-ost.json"
+  },
+  {
+   "id": "elend-wueste-opium-nord",
+   "version": 1,
+   "typ": 22174,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-opium-nord.json"
+  },
+  {
+   "id": "elend-wueste-opium-west",
+   "version": 1,
+   "typ": 22175,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-opium-west.json"
+  },
+  {
+   "id": "elend-wueste-hasch-sued",
+   "version": 1,
+   "typ": 22176,
+   "kat": "anlage",
+   "name": "Hemp Shed S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-hasch-sued.json"
+  },
+  {
+   "id": "elend-wueste-hasch-ost",
+   "version": 1,
+   "typ": 22177,
+   "kat": "anlage",
+   "name": "Hemp Shed E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-hasch-ost.json"
+  },
+  {
+   "id": "elend-wueste-hasch-nord",
+   "version": 1,
+   "typ": 22178,
+   "kat": "anlage",
+   "name": "Hemp Shed N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-hasch-nord.json"
+  },
+  {
+   "id": "elend-wueste-hasch-west",
+   "version": 1,
+   "typ": 22179,
+   "kat": "anlage",
+   "name": "Hemp Shed W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-hasch-west.json"
   }
  ]
 }
