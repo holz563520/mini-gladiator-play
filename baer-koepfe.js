@@ -144,4 +144,102 @@ BAER.COATS.sun=[
  {id:'black',name:'Black',w:5,base:'#221d1a',light:'#4d443b',shade:'#14110f',dark:'#080706',muzzle:'#ad9c78',bib:'#e8d299',claw:'#d9cdb2'},
  {id:'brownish',name:'Brownish Black',w:2,base:'#2d241d',light:'#4d4034',shade:'#1d1712',dark:'#0d0a08',muzzle:'#b3a07a',bib:'#e3c98c',claw:'#d9cdb2'},
  {id:'palebib',name:'Pale Bib',w:2,base:'#221d1a',light:'#4d443b',shade:'#14110f',dark:'#080706',muzzle:'#b8aa8a',bib:'#f1e5bf',claw:'#d9cdb2'}];
+// ---------------------------------------------------------------- Lippenbär (Bauart B, B10): Sri-Lanka-Lippenbär und Indischer Lippenbär
+// Echtes Tier: langer schmaler Kopf mit geradem Profil, lange helle (grauweiße) Schnauze bis an die Augen, nackte bewegliche Lippen,
+// die er beim Fressen zu einem Rohr vorstülpt (saugt Termiten), oben fehlen die vorderen Schneidezähne (Lücke im Gebiss), breite flache Nase,
+// kleine Augen, große Ohren mit langen Haarbüscheln, zotteliges langes Fell an Hinterkopf, Backen und Kehle.
+const slothTube=m=>m<.03?0:m<.5?cl01((m-.03)/.12)*(1-cl01((m-.36)/.12)):0;// Lippenrohr beim Lecken, Schnüffeln, Kauen; nicht beim Brüllen
+BAER.HEADS.sloth=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,st=SH.stop,s=SH.shag||1,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6+8*sn,tooth='#e8dcc0',hair=mix(base,lt,.45),mzS=mix(mz,shade,.4),lipC=mix(mz,'#8a6f68',.45),tb=slothTube(m);
+ const tuft=(x,y,an,len,w,cc)=>seg(c,x,y,x+Math.cos(an)*len,y+Math.sin(an)*len,w,cc);
+ // fernes Ohr: groß, zottelig
+ {const x=-4.6-1.2*eb+.4*ef,y=-7.4+1.4*eb-.3*ef,r=2.9*e*(1-.2*eb),fc=mix(dark,shade,.4);disk(c,x,y,r,fc);tuft(x,y,-2.2,r+1*s,.9,fc);tuft(x,y,-1.7,r+.7*s,.8,fc);}
+ // zotteliger Hinterkopf und Backen (hängt bis unter den Kiefer)
+ disk(c,-2.6,1.6,7.6+.4*s,base);
+ for(let i=0;i<5;i++){const an=1.35+i*.32,x=-2.6+Math.cos(an)*7,y=1.6+Math.sin(an)*7;tuft(x,y,an+.35,1.6+1.1*s,.9,i%2?shade:base);}
+ disk(c,0,-.4,7.3,base);// Schädel, schmaler als beim Braunbären
+ poly(c,[[-1,-7.5],[3.4,-6.9],[5.6,-5.3-st*.5],[7.6,-4.1],[tip-1.6,-3.2],[tip,-2.4],[tip+.4,-.5],[tip-.3,1.6],[tip-3,2.8],[6,4.1],[2,6.2],[-3,5.8]],base);
+ // lange helle Schnauze bis an die Augen
+ poly(c,[[4.2,-3.3],[6.4,-4.5],[tip-1.6,-3.1],[tip,-2.3],[tip+.3,-.5],[tip-.3,1.5],[tip-3,2.7],[5.4,3.8],[3.4,1.2]],mz);
+ poly(c,[[3.4,1.2],[5.4,3.8],[tip-3,2.7],[tip-2.6,3.6],[5.2,4.8],[2.8,3.2]],mzS);// Schatten unter der Schnauze
+ if(m<.03){seg(c,tip-.6,1.35,tip-4.4,2.2,.55,mix(dark,'#000000',.3));// Maulspalte
+  poly(c,[[tip-4,2.4],[tip-.4,1.7],[tip+.5,2.3],[tip-.3,3.2],[tip-4,3.5]],lipC);}// hängende Unterlippe
+ else{const jx0=5.2,jy0=2.6,an=m*.78,jl=tip-1.1-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.6,1.15],[tip-.5,2.4],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#3a1512');
+  poly(c,[[jx0+1.5,jy0-.2],[tip-2.6,1.5],[X(jl-2.4,-.9),Y(jl-2.4,-.9)],[X(1.5,.4),Y(1.5,.4)]],'#6e2a25');
+  push(jx0,jy0,an);
+  if(m>.4)poly(c,[[1.4,-.5],[jl-1.6,-1.5],[jl-.2,-1.2],[jl-1.2,-.4],[1.6,.6]],'#b0605a');// Zunge
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.6,.6],[jl-2.6,1.6],[.6,2.4],[-3.4,2.5]],mzS);poly(c,[[jl-4.6,-.72],[jl,-1.05],[jl+.6,.6],[jl-.4,1.4],[jl-3,1.2]],lipC);
+  poly(c,[[jl-2.4,-.95],[jl-1.4,-1.05],[jl-1.8,-2.5]],tooth);rr(c,jl-.9,-1.6,.7,.6,tooth);// Eckzahn und Schneidezahn unten
+  pop();
+  rr(c,tip-6,1.5,1.8,.5,tooth);}// Backenzähne oben; vorn keine Schneidezähne (Lücke)
+ if(lp>.03){poly(c,[[tip-5,2],[tip-.7,1.25],[tip-.6,1.2-1.3*lp],[tip-4.8,1.9-1.2*lp]],'#6a2420');rr(c,tip-4.6,1.9-.9*lp,1.5,.2+.8*lp,tooth);
+  if(lp>.3){seg(c,tip-3.4,-3,tip-3.9,-1.5,.5,mzS);seg(c,tip-5,-3,tip-5.6,-1.4,.5,mzS);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-3.1,1.6-.9*lp],[tip-1.9,1.35-.9*lp],[tip-2.4,3.3]],tooth);// Eckzahn oben; davor die Lücke
+ if(tb>0){const ex=2.8*tb;// Lippen zum Rohr vorgestülpt, Nase rückt mit
+  poly(c,[[tip-1.6,-.4],[tip+.6+ex,-.4],[tip+1.4+ex,.9],[tip+.8+ex,2.5],[tip-1.6,3]],lipC);rr(c,tip+.6+ex,.5,.9,1.1,'#3a1512');}
+ const nx=tb*1.2;poly(c,[[tip-1.4+nx,-3.1+f.nose],[tip+.5+nx,-2.6+f.nose],[tip+.7+nx,-.6+f.nose*.5],[tip-.9+nx,-.9+f.nose*.5]],'#2c2320');// breite flache Nase
+ const brow=mix(base,lt,.8);if(f.blink>.5)rr(c,3.6,-3.2,1.5,.5,shade);else{rr(c,3.5,-3.9,1.7,1.5,mix(base,lt,.5));rr(c,3.8,-3.7,1.1,1.1,'#0c0806');rr(c,4.2,-3.7,.4,.4,'#8a7a66');}// kleines Auge im helleren Lidrand
+ seg(c,2.8,-4.7+.5*lp,5.4,-5+.5*lp,.6,brow);// Braue
+ tuft(-1,-7,-2.3,1.4+.8*s,.9,base);tuft(-3,-6.2,-2.6,1.6+.9*s,.9,hair);// Scheitel zottelig
+ tuft(1.4,5.8,1.75,1.3+.9*s,.8,base);tuft(-1.4,6,1.95,1.6+1*s,.9,hair);// Kehlbart
+ // nahes Ohr: groß, mit langen Haarbüscheln
+ {const x=-3.6-1.6*eb+.6*ef,y=-7.6+1.8*eb-.3*ef,r=3.1*e*(1-.2*eb);disk(c,x,y,r,base);disk(c,x+.4,y+.5,1.3*e*(1-.3*eb),mix(dark,shade,.5));
+  tuft(x,y,-2.5,r+1.3*s,1,base);tuft(x,y,-1.9,r+1*s,.9,hair);tuft(x,y,-3,r+.8*s,.9,base);}
+};
+BAER.HEADS_FRONT.sloth=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,s=SH.shag||1,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0';
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.6,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=3.4+dn,hair=mix(base,lt,.45),lipC=mix(mz,'#8a6f68',.45),tb=slothTube(m);
+ const tuft=(x,y,an,len,w,cc)=>seg(c,x,y,x+Math.cos(an)*len,y+Math.sin(an)*len,w,cc);
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(6.4+1.2*eb)-yw*1.4,y=-6.8+2*eb-.4*ef,r=3.1*e*far;disk(c,x,y,r,base);disk(c,x-sd*.2,y+.4,1.3*e*far,mix(dark,shade,.5));
+  tuft(x,y,sd>0?-.7:-2.45,r+1.2*s,1,base);tuft(x,y,sd>0?-1.2:-1.95,r+.9*s,.9,hair);};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ // zotteliger Kopf: Haarkranz an Backen und Kinn
+ disk(c,0,.4,8.4+.4*s,base);for(let i=0;i<7;i++){const an=.25+i*.44;tuft(Math.cos(an)*8,.4+Math.sin(an)*8,an,1.3+.9*s,.9,i%2?shade:base);}
+ poly(c,[[-6,-5.8],[6,-5.8],[8,-1],[7.4,4],[4.6,7],[-4.6,7],[-7.4,4],[-8,-1]],base);
+ // lange helle Schnauze: schmal zwischen den Augen, unten breit
+ poly(c,[[ex-1.6,-3.6],[ex+1.6,-3.6],[mx+3.4,my-.6],[mx+3.1,my+3.4],[mx-3.1,my+3.4],[mx-3.4,my-.6]],mz);
+ if(m>=.03&&tb<.5){const h=1+4.4*m;rr(c,mx-2.6,my+2.4,5.2,h,'#3a1512');if(m>.4)rr(c,mx-1.3,my+2.4+h*.5,2.6,h*.5,'#b0605a');
+  rr(c,mx-2.6,my+2.4,1,1+1.3*m,tooth);rr(c,mx+1.6,my+2.4,1,1+1.3*m,tooth);// Eckzähne oben, dazwischen die Lücke
+  rr(c,mx-3,my+2.4+h,6,1.7,lipC);}
+ else if(tb>=.5)disk(c,mx,my+3,2.2+.6*tb,lipC),rr(c,mx-.6,my+2.6,1.2,1,'#3a1512');// Lippenrohr von vorn
+ else{rr(c,mx-2.6,my+2.6,5.2,1.3,lipC);rr(c,mx-2.2,my+2.4,4.4,.6,mix(dark,'#000000',.3));}// Lippen, Maulspalte
+ if(lp>.03){rr(c,mx-2.8,my+2.2,5.6,.4+1*lp,'#6a2420');rr(c,mx-2.7,my+2.4,1,.8+1.2*lp,tooth);rr(c,mx+1.7,my+2.4,1,.8+1.2*lp,tooth);}
+ rr(c,mx-2.2,my-.8+f.nose*.5,4.4,2.4,'#2c2320');// breite flache Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.7-.6;if(f.blink>.5)rr(c,x-.2,-2.8,1.5,.5,shade);else{rr(c,x,-3.4,1.1,1.1,'#0c0806');rr(c,x+.4,-3.4,.4,.4,'#5a4c3c');}rr(c,x-.5,-4.6+.6*lp,2.2,.7,hair);}
+ tuft(-2,-6,-1.9,1.2+.8*s,.9,base);tuft(2,-6,-1.25,1.2+.8*s,.9,base);tuft(0,-6.6,-1.6,1+.7*s,.9,hair);// Scheitel
+};
+// Mähne an Nacken und Schultern (macht den Höcker, der Rumpf selbst hat keinen) und Brustzeichen: V (Sri Lanka) oder Y (Indien), SH.chest
+BAER.MARKS.sloth=(c,g)=>{const {col,bc,x0,y0,x1,y1,w0,w1,gy,sx,sy,Tx,Ty,Nx,Ny,seed}=g,SH=g.SH,s=SH.shag||1,bib=col.bib||col.muzzle,bibS=mix(bib,col.shade,.35),hair=mix(col.base,col.light,.45),bk=SH.bulk,side=Math.abs(bc),r=13.6*bk;
+ const hr=i=>{const v=Math.sin(i*12.9898+seed*.731)*43758.5453;return v-Math.floor(v);};
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1;let px=-dy/l,py=dx/l;if(py>0){px=-px;py=-py;}
+ const N=(u,o)=>{const w=(w0+(w1-w0)*u)/2;return [x0+dx*u+px*(w-o),gy(y0+dy*u+py*(w-o))];};
+ const Y=SH.chest==='Y';
+ if(side>.5){const k=(side-.5)/.5;
+  // Mähne: lange Büschel auf Schulter und Nacken, nach hinten und oben gekämmt
+  // runde Fellmasse über Widerrist und Nacken, darüber nach hinten fallende Büschel (keine Stacheln)
+  const ms=[];for(let i=0;i<=8;i++){const an=-.95-i*.16;ms.push(B(an,r+(.9+.5*Math.sin(Math.PI*i/8))*s));}for(let i=8;i>=0;i--)ms.push(B(-.95-i*.16,r-3));poly(c,ms,col.base);
+  for(let i=0;i<9;i++){const an=-.9-i*.15,[ax,ay]=B(an,r+.6*s),len=(1.8+1.3*hr(i))*s,ux=ax-bc*sx,uy=ay-sy,ul=Math.hypot(ux,uy)||1;
+   seg(c,ax,ay,ax+ux/ul*len*.35-bc*Tx*len*.95,gy(ay+uy/ul*len*.35-Ty*len*.95+len*.25),1,i%2?hair:col.base);}
+  for(let i=0;i<6;i++){const u=.05+i*.16,[ax,ay]=N(u,1.4),len=(1.6+1.2*hr(i+9))*s*(1-u*.35);seg(c,ax,ay,ax+px*len*.45-dx/l*len*.9,gy(ay+py*len*.45-dy/l*len*.9+len*.2),1,i%2?col.base:hair);}
+  // Brustzeichen vorn an der Brust: ein Arm des V bzw. Y, beim Y läuft der Stiel zwischen die Vorderbeine
+  const w=(1.9+.8*k)*bk,a0=.42,a1=Y?1.05:1.25,out=[],inn=[];for(let i=0;i<=6;i++){const an=a0+(a1-a0)*i/6;out.push(B(an,r+.6));inn.push(B(an,r+.6-w*(.6+.6*i/6)));}
+  poly(c,[...out,...inn.reverse()],bib);
+  if(Y){const o2=[],i2=[];for(let i=0;i<=4;i++){const an=1.12+.5*i/4;o2.push(B(an,r+.6));i2.push(B(an,r-.6-w*.9));}poly(c,[...o2,...i2.reverse()],bib);}
+  const [ex0,ey0]=B(a0+.1,r-w),[ex1,ey1]=B(a1,r-w*1.1);seg(c,ex0,ey0,ex1,ey1,.6,bibS);}
+ else{const k=1-side*.6,hs=SH.headS,cx=(x0+x1)/2+bc*2,top=y1+8.6*hs,R=6.8*bk,wd=1.5*bk;
+  // Mähne von vorn: Büschel links und rechts am Hals
+  for(const sd of [-1,1])for(let i=0;i<4;i++){const v=.15+i*.22,yy=y0+dy*v,xx=x0+dx*v+sd*(w0+(w1-w0)*v)*.5*k;seg(c,xx,yy,xx+sd*(1.6+1.2*hr(i+sd*5))*s,yy+1.2+.8*hr(i),1,i%2?hair:col.base);}
+  // V bzw. Y: zwei Arme von den Schultern zur Mitte, beim Y ein Stiel nach unten
+  const mid=top+R*.95;for(const sd of [-1,1])seg(c,cx+sd*R*k,top,cx,mid,wd,bib);
+  if(Y)seg(c,cx,mid,cx,mid+R*.75,wd,bib);seg(c,cx-wd*.5,mid+.4,cx+wd*.5,mid+.4,.5,bibS);}
+};
+// Fell: schwarz und struppig; Sri Lanka kürzer und dünner mit grauweißer Schnauze, Indien lang und zottelig mit schmutzig weißer Schnauze
+BAER.COATS.slothlanka=[
+ {id:'black',name:'Black',w:5,base:'#1e1a18',light:'#463d37',shade:'#131110',dark:'#080707',muzzle:'#bdb6aa',bib:'#ebe5d8',claw:'#ebe4d4'},
+ {id:'brownish',name:'Brownish Black',w:2,base:'#29211c',light:'#4f4136',shade:'#1a1512',dark:'#0c0a08',muzzle:'#c0b5a4',bib:'#e8dfcd',claw:'#ebe4d4'}];
+BAER.COATS.sloth=[
+ {id:'black',name:'Shaggy Black',w:5,base:'#1d1917',light:'#4a3f37',shade:'#121010',dark:'#070606',muzzle:'#cfc6b6',bib:'#e6ded0',claw:'#efe9dc'},
+ {id:'rusty',name:'Rusty Tips',w:2,base:'#2a201a',light:'#5e4634',shade:'#1a1411',dark:'#0b0908',muzzle:'#cbbfaa',bib:'#e3d8c3',claw:'#efe9dc'},
+ {id:'grizzled',name:'Grizzled',w:1,base:'#2b2826',light:'#5f5853',shade:'#1b1918',dark:'#0b0a0a',muzzle:'#d3ccbf',bib:'#ece6da',claw:'#efe9dc'}];
 })();

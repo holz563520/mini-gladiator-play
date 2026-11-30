@@ -98,6 +98,13 @@ const SUN={head:'sun',mark:'sun',L:36,leg:1.08,bulk:.9,hump:0,belly:.6,neck:12.5
 // Notausschalter ?baerB9=0: beide Malaienbären gelten wieder als nicht gebaut (alter Stand)
 const B9_OFF=typeof location!=='undefined'&&/[?&]baerB9=0/.test(location.search);
 const SHAPES_BY=B9_OFF?{brown:{}}:{brown:{},sun:SUN,sunborneo:{...SUN,L:35,leg:1.08,bulk:.87,headS:1.16,snout:.62,ear:.5,claw:4.8,legW:.9}};
+// B10 Lippenbär (Bauart B): schlaksig, hohe lange Beine, kein Buckel (die Nackenmähne macht den Höcker), zottelig, lange helle Schnauze mit
+// vorstülpbaren Lippen, große zottelige Ohren, lange weiße Sichelkrallen vorn (sickle: Kralle biegt sich nach unten), längster Bärenschwanz;
+// Mähne und Brustzeichen (V bzw. Y) über BAER.MARKS.sloth in dist/baer-koepfe.js
+const SLOTH={head:'sloth',mark:'sloth',chest:'Y',L:40,leg:1.1,bulk:.9,hump:0,belly:.3,neck:12.5,headS:1.02,snout:1.22,ear:1.2,stop:.25,claw:6.4,sickle:1,shag:2.2,legW:.93,tail:1.5};
+// Notausschalter ?baerB10=0: beide Lippenbären gelten wieder als nicht gebaut (alter Stand)
+const B10_OFF=typeof location!=='undefined'&&/[?&]baerB10=0/.test(location.search);
+if(!B10_OFF&&!B9_OFF){SHAPES_BY.sloth=SLOTH;SHAPES_BY.slothlanka={...SLOTH,chest:'V',L:39,leg:1.08,bulk:.86,headS:1,snout:1.16,ear:1.1,claw:6,shag:1.5,legW:.9,tail:1.4};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -311,7 +318,10 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  // Runde Masse: nur die Mitte dreht mit, die Rundung bleibt (von vorn ist der Rumpf rund, nicht flach)
  const blob=(x,y,r,cc)=>{const X=M[0]*x+M[4],m0=M[0],m4=M[4],pts=[];for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([X+Math.cos(an)*r,gy(y+Math.sin(an)*r)]);}M[0]=1;M[4]=0;poly(c,pts,cc);M[0]=m0;M[4]=m4;};
  // ---- Pranke und Fuß mit Krallen
- function claws(x,y,dx,dy,h,n){const len=SH.claw;const z0=curZ;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*h*.24,bx=x-dy*o,by=y+dx*o;if(bs)M[4]=bs*(z0+(i-(n-1)/2)*1.6*lw);seg(c,bx,by,bx+dx*len*.8-dy*len*.12,gy(by+dy*len*.8+dx*len*.12+len*.28),.75,clawC);}M[4]=bs*z0;}
+ function claws(x,y,dx,dy,h,n){const len=SH.claw;const z0=curZ;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*h*.24,bx=x-dy*o,by=y+dx*o;if(bs)M[4]=bs*(z0+(i-(n-1)/2)*1.6*lw);
+  if(SH.sickle&&n===4){// B10 Sichelkralle (nur vorn): erst flach nach vorn, dann nach unten gebogen, Spitze schmal
+   const mx=bx+dx*len*.55-dy*len*.05,my=by+dy*len*.55+dx*len*.05+len*.08;seg(c,bx,by,mx,gy(my),.85,clawC);seg(c,mx,gy(my),mx+dx*len*.38-dy*len*.3,gy(my+dy*len*.38+dx*len*.3+len*.42),.6,clawC);}
+  else seg(c,bx,by,bx+dx*len*.8-dy*len*.12,gy(by+dy*len*.8+dx*len*.12+len*.28),.75,clawC);}M[4]=bs*z0;}
   // Farbe nach Tiefe: beim Wenden wird das nahe Bein zum fernen, ohne Farbsprung
  const upN=mix(base,legC,.35);
  function drawLeg(l){const dz=l.near?1:-1,dq=Math.round(cl((dz*cb+1)/2+(l.front?.5:-.3)*sb,0,1)*8)/8,cc=dq>=1?legC:dq<=0?farC:mix(farC,legC,dq),up=dq>=1?upN:dq<=0?farC:mix(farC,upN,dq);lay(dz*zw);
