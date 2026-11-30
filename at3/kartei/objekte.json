@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 24049,
+ "typMax": 30011,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -8736,7 +8736,7 @@
   },
   {
    "id": "bk-sode-dach-flach",
-   "version": 1,
+   "version": 2,
    "typ": 1105,
    "kat": "dach",
    "name": "Sod Roof, Flat",
@@ -8745,7 +8745,7 @@
   },
   {
    "id": "bk-sode-dach-flach-a",
-   "version": 1,
+   "version": 2,
    "typ": 1106,
    "kat": "dach",
    "name": "Sod Roof, Flat A",
@@ -8754,7 +8754,7 @@
   },
   {
    "id": "bk-sode-dach-flach-b",
-   "version": 1,
+   "version": 2,
    "typ": 1107,
    "kat": "dach",
    "name": "Sod Roof, Flat B",
@@ -8763,7 +8763,7 @@
   },
   {
    "id": "bk-sode-dach-flach-d",
-   "version": 1,
+   "version": 2,
    "typ": 1108,
    "kat": "dach",
    "name": "Sod Roof, Flat D",
@@ -31476,6 +31476,114 @@
    "name": "Grass Roof Flat C",
    "status": "uebernommen",
    "datei": "obj/bk-rotlehm-dach-flach-c.json"
+  },
+  {
+   "id": "bk-sode-wand-c",
+   "version": 1,
+   "typ": 30000,
+   "kat": "wand",
+   "name": "Sod Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-c.json"
+  },
+  {
+   "id": "bk-sode-wand-e",
+   "version": 1,
+   "typ": 30001,
+   "kat": "wand",
+   "name": "Sod Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-e.json"
+  },
+  {
+   "id": "bk-sode-wand-f",
+   "version": 1,
+   "typ": 30002,
+   "kat": "wand",
+   "name": "Sod Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-f.json"
+  },
+  {
+   "id": "bk-sode-tuer-a",
+   "version": 1,
+   "typ": 30003,
+   "kat": "wand",
+   "name": "Sod House Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-tuer-a.json"
+  },
+  {
+   "id": "bk-sode-tuer-b",
+   "version": 1,
+   "typ": 30004,
+   "kat": "wand",
+   "name": "Sod House Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-tuer-b.json"
+  },
+  {
+   "id": "bk-sode-fenster-c",
+   "version": 1,
+   "typ": 30005,
+   "kat": "wand",
+   "name": "Sod House Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-fenster-c.json"
+  },
+  {
+   "id": "bk-sode-fenster-e",
+   "version": 1,
+   "typ": 30006,
+   "kat": "wand",
+   "name": "Sod House Window E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-fenster-e.json"
+  },
+  {
+   "id": "bk-sode-wand-oben-b",
+   "version": 1,
+   "typ": 30007,
+   "kat": "wand",
+   "name": "Sod Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-oben-b.json"
+  },
+  {
+   "id": "bk-sode-wand-oben-c",
+   "version": 1,
+   "typ": 30008,
+   "kat": "wand",
+   "name": "Sod Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-oben-c.json"
+  },
+  {
+   "id": "bk-sode-dach-flach-c",
+   "version": 1,
+   "typ": 30009,
+   "kat": "dach",
+   "name": "Sod Roof, Flat C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-dach-flach-c.json"
+  },
+  {
+   "id": "bk-sode-dach-flach-e",
+   "version": 1,
+   "typ": 30010,
+   "kat": "dach",
+   "name": "Sod Roof, Flat E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-dach-flach-e.json"
+  },
+  {
+   "id": "bk-sode-dach-flach-f",
+   "version": 1,
+   "typ": 30011,
+   "kat": "dach",
+   "name": "Sod Roof, Flat F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-dach-flach-f.json"
   }
  ]
 }

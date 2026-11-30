@@ -70,7 +70,7 @@ function SL(){return G.AT3_STADTLISTE||(typeof require!=='undefined'?require('./
 var DAT=null;function setzeDaten(geb){DAT=geb&&geb.G?geb:SL().daten(geb);return DAT}
 function daten(o){if(o&&o.daten)return o.daten.G?o.daten:SL().daten(o.daten);if(!DAT&&typeof require!=='undefined')DAT=SL().daten(require('./daten/gebaeude.json'));
  if(!DAT)throw new Error('Gebäudedaten fehlen (setzeDaten)');return DAT}
-// satzKlassen (Wüste, Thomas 27.11.2026; Savanne 28.11.2026, Zweig grafik-savanne-b; Laubwald N6c2a 30.11.2026: Bürgerhäuser in Fachwerk): der Biom-Satz gilt auch für Häuser dieser Bauklassen (sonst nur für die Grundklasse); Notausschalter: Angabe entfernen.
+// satzKlassen (Wüste, Thomas 27.11.2026; Savanne 28.11.2026, Zweig grafik-savanne-b; Laubwald N6c2a 30.11.2026: Bürgerhäuser in Fachwerk; Tundra N6c11a 30.11.2026: Bürgerhäuser aus Soden): der Biom-Satz gilt auch für Häuser dieser Bauklassen (sonst nur für die Grundklasse); Notausschalter: Angabe entfernen.
 // Wüste (Thomas 28.11.2026, Zweig grafik-wueste-b): Satz 'sandlehm' (bk-sandlehm-*, ausgefranste Flachdach-Traufe, je 6 Varianten) statt 'wueste'; Notausschalter: wieder 'wueste' eintragen.
 // Bauweise je Biom (5.3a) als Skizze aus den Baukasten-Teilen: Bauklasse, Dachform, Farbtausch (Wand, Dach), Boden, Gassenbelag, Bäume, Dichte im Umland, Felder.
 // Mittelmeer eigene Teile (Thomas 28.11.2026, Zweig grafik-mittelmeer-b): trockenes Buschland boden-macchia(-a…-f) statt der geteilten Skizze boden-gras,
@@ -93,7 +93,7 @@ var BIOME={
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',bilder:'sumpf',posten:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
  rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],bilder:'regen',posten:'regen',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
- tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',posten:'tundra',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
+ tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',satzKlassen:['brick'],posten:'tundra',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
  snow:{klasse:'marble',dach:'flach',posten:'schnee',boden:['boden-fels'],weg:'boden-fels',baeume:['fels-block'],dichte:.03,feld:'boden-fels',nurAussenposten:true}};
 // Baustile der Kulturen (daten/ortsbilder.json, zweite Achse): überschreiben Bauklasse, Dach und Farben; Boden und Pflanzen bleiben vom Biom.
 var STILE={
