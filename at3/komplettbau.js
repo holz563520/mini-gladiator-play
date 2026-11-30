@@ -80,6 +80,14 @@ function pruefen(z,w){var B=BAU(),C=new Map(),S=new Set(),Gs=GES(),fel=0,neuW=0,
 // N12e2a: Materialbedarf wie G7 (1 Bretter je Gebäude- und Häuschenfeld, 1 Stein je Kies-, Pflaster-, Stein- und Queue-Path-Feld, Trampelpfad nichts);
 // Vorrat = verfügbare Bretter und Stein in Lagern und Stapeln (null ohne Wirtschaft). Fehlt Material, wird trotzdem gebaut, die Baustellen warten (Hinweis).
 function vorrat(z){var g=z.war;if(!g||!g.start)return null;var v=[0,0];g.inv.forEach(function(i){if(i.t===1||i.t===4){v[0]+=i.p[0]-i.r[0];v[1]+=i.p[1]-i.r[1]}});return v}
+// N12b2c Bauherr meldet den Bedarf an den Verwalter (einkauf.js fragt einmal je Spieltag): noch fehlendes Material der Komplettbau-Baustellen = Bretter je
+// geplantem Gebäude-/Häuschenfeld, Stein je geplantem Kies-/Pflaster-/Queue-Path-Feld, abzüglich dessen, was schon an den Baustellen liegt. Felder in Arbeit
+// haben ihr Material schon. null ohne Komplettbau, ohne Wirtschaft oder mit ?n12e2=0. Kosten: höchstens 4.096 Wegfelder und 32 Gebäude, einmal je Spieltag.
+function bauherr(z){var k=z.kb,B=BAU(),g=z.war;if(!k||!k.stufe||!g||!g.start||!MAT())return null;var r=[0,0,0,0,0,0],i,q,S=new Set();
+ if(k.offen)for(i=0;i<k.wege.length;i+=2){var v=B.wegAt(z,k.wege[i],k.wege[i+1]);if(v&&((v>>4)&3)===B.Z_PLAN&&(v&7)>1)r[1]++}
+ k.bauten.forEach(function(b){if(b.fertig||!b.mat)return;var L=felder(b,k.x0,k.y0);for(q=0;q<L.length;q+=2)if(B.anlageZu(z,L[q],L[q+1])===B.Z_PLAN)r[0]++});
+ if(z.bau)z.bau.auf.forEach(function(a){if(a.kb)S.add(a.nr)});
+ g.inv.forEach(function(x){if(x.t===3&&S.has(x.id))for(q=0;q<2;q++)r[q]=Math.max(0,r[q]-x.p[q])});return r}
 
 // ── Befehl kbBauen: prüfen, bezahlen, Flächen sperren, Wege als Baustellen, Gebäude in die Baufolge ──
 function bauen(z,w,nr){if(AUS)return melde(z,nr,'off');var B=BAU();if(!z.kb)z.kb=neu();var k=z.kb;if(k.stufe>=w.stufe)return melde(z,nr,'already');
@@ -160,5 +168,6 @@ function schieben(z,d,D){var B=BAU(),s=d.schieb;if(!LETZT)return{grund:'no_plan'
 
 var KB={ARTEN:ARTEN,schieben:schieben,STAND:STAND,FELD_TICKS:FELD_TICKS,JE:JE,RW:RW,RH:RH,neu:neu,gelaende:gelaende,wert:wert,pruefen:pruefen,befehl:befehl,schritt:schritt,meld:meld,bild:bild,fest:fest,
  stand:stand,ausStand:ausStand,abdruck:abdruck,anfrage:anfrage,plan:plan,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+KB.bauherr=bauherr;      // N12b2c
 if(typeof module!=='undefined'&&module.exports)module.exports=KB;else root.AT3KOMPLETT=KB;
 })(typeof self!=='undefined'?self:this);

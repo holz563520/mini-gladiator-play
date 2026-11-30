@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='1de58d7e', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0864be84', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -532,6 +532,7 @@ function tierKarte(k){var name=t('tier.reh'),z=t('tier.zust.'+(k.zust|0)),info=O
 // N12b1: Zeilen des Verwalters (Einkauf in den nächsten Orten): Hinweis, Karawanen unterwegs mit Ware und Ankunft, letzte Ankunft, Summe.
 function einkaufHtml(E,NW){var h='<p class="leise"><b>'+esc(t('einkauf.titel'))+'</b> '+esc(t('einkauf.hin.'+(E.hin||'none'),{ort:E.ort||'?'}))+'</p>',i,w,TG=12000;
  if(E.markt)h+='<p class="leise">'+esc(t('einkauf.markt',{n:E.markt.n,ort:E.markt.name||'?',p:E.markt.p}))+'</p>';      // N12b2a: Marktpreise der nächsten Orte
+ if(E.bau){var BL=[];for(w=0;w<NW;w++)if(E.bau[w]>0)BL.push(t('ware.'+w)+' '+E.bau[w]);if(BL.length)h+='<p class="leise">'+esc(t('einkauf.bau',{liste:BL.join(' · ')}))+'</p>'}      // N12b2c: Bedarf des Bauherrn
  function wann(an){return t('einkauf.wann',{tag:Math.floor(an/TG)+1,h:('0'+Math.floor((an%TG)*24/TG)).slice(-2)})}
  for(i=0;i<E.f.length&&i<4;i++){var f=E.f[i],L=[];for(w=0;w<NW;w++)if(f.m[w])L.push(t('ware.'+w)+' '+f.m[w]);h+='<p class="leise">'+esc(t('einkauf.fahrt',{ort:f.name||'?',liste:L.join(' · '),k:f.k,wann:wann(f.an)}))+(f.pf!=null&&f.pf!==100?' '+esc(t('einkauf.pf',{p:f.pf/100})):'')+'</p>'}
  if(E.log.length){var l=E.log[E.log.length-1];h+='<p class="leise">'+esc(t('einkauf.letzte',{ort:l.name||'?',m:l.m,wann:wann(l.tick)}))+'</p>'}

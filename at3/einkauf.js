@@ -13,6 +13,10 @@
 // in info) vom Ort des Kaufs zum Ort, der dem Park am nächsten liegt, und von dort die letzte Meile bis zum Park (Weltstraße am Marktstand, reisen.js geben/lage
 // über letzteMeile/ziel). Sie erscheint im „Traffic“ (verkehr.js). Die Ankunft der Fahrt ist dann die Ankunft der Reise (f.an folgt g.an); fällt die Reise aus
 // (keine Route, Reisen neu gestartet), bleibt die geschätzte Fahrzeit. Ohne Reisen wie N12b2a. Notausschalter ?n12b2b=0.
+// N12b2c Bedarf des Bauherrn: Läuft ein Komplettbau (komplettbau.js, N12e2a), meldet der Bauherr einmal je Spieltag das noch fehlende Material seiner Baustellen
+// (komplettbau.js bauherr: Bretter, Stein). Der Verwalter rechnet dann mit Soll = Grundvorrat (SOLL, bleibt für eigene Bauten) + Bedarf und kauft, sobald der
+// Bestand unter Bedarf + halbem Grundvorrat fällt, bis zum vollen Soll (Ladung, Lagerplatz und Kasse begrenzen wie bisher). Der Bedarf steht nicht im Spielstand
+// (aus der Welt gerechnet). Notausschalter ?n12b2c=0 (feste Zahlen wie N12b2b).
 // Einschalten: Befehl „einkauf {an:1}“ (über waren.js, das Spiel schickt ihn nach „wirtschaft“). Zustand z.ek im Spielstand und Fingerabdruck.
 // Kerne: nur Weltkern (Regel 13). Kosten: je Tick ein Blick auf höchstens MAX_F Fahrten, je Spieltag einmal die Lager durchzählen und einmal (gemerkt) die Orte
 // im Umkreis suchen; nichts hängt von der Weltgröße ab (Regel 14). Notausschalter ?n12b=0 (Befehl tut nichts, kein Einkauf).
@@ -21,6 +25,7 @@
 'use strict';
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}   // N12b2b: Reisen (im Weltkern nur, wenn reisen.js schon geladen ist)
+function KBH(z){return z&&z.kb?(root.AT3KOMPLETT||(typeof module!=='undefined'&&module.exports?require('./komplettbau.js'):null)):null}   // N12b2c: Bauherr (nur mit Komplettbau)
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 var TAG=12000, STAND=3, NW=6, M31=2147483647, WX=614400;
 // Vorschläge (Regel 11)
@@ -37,6 +42,7 @@ var MAX_F=8, MAX_LOG=6;
 var MARKT=['planks','fieldstone','water','meal','logs','meat'];   // N12b2a: Marktware je Parkware (waren.json „spiel“)
 var PR_ALT=3, ANTEIL=50, MAX_KQ=32, PR_N=1+4*NW;                 // Preise gelten 3 Spieltage; höchstens 50 % des Gruppenvorrats; Einträge je Ort in einkaufMarkt
 var EK_BIT=128, AUS3=!!(root.location&&/[?&]n12b2b=0/.test(root.location.search||''));   // N12b2b: Merkmal der Einkaufskarawane in reisen.js info
+var AUS4=!!(root.location&&/[?&]n12b2c=0/.test(root.location.search||''));   // N12b2c
 var AUS2=!!(root.location&&/[?&]n12b2=0/.test(root.location.search||''));
 var AUS=!!(root.location&&/[?&]n12b=0/.test(root.location.search||''));
 function nul(){return[0,0,0,0,0,0]}
@@ -52,11 +58,14 @@ function freiIn(z,i){var W=WAR(),s=0,w,k=W.LAGER_KAP*((z.bau.raeume.get(i.id)||{
 // Bestand, mit dem der Verwalter rechnet: verfügbar in Lagern und Stapeln, dazu, was Karren und Träger tragen und was die Karawanen bringen.
 function bestand(z){var B=nul(),w;z.war.inv.forEach(function(i){if(i.t===1||i.t===4){for(w=0;w<NW;w++)B[w]+=i.p[w]-i.r[w]}else if(i.t===2||i.t===5){for(w=0;w<NW;w++)B[w]+=i.p[w]}});
  z.ek.f.forEach(function(f){for(w=0;w<NW;w++)B[w]+=f.m[w]});return B}
+// N12b2c: Bedarf des Bauherrn (NW-Liste oder null) und Soll je Ware
+function bauBedarf(z){var K=KBH(z);if(AUS4||!K||!K.bauherr)return null;var r=K.bauherr(z);return r&&r.some(function(v){return v>0})?r:null}
+function sollVon(H){return SOLL.map(function(s,w){return s+(H?H[w]:0)})}
 function hinweis(e,h){if(e.hin!==h){e.hin=h;e.zaehler++}}
 // N12b2a: Orte mit frischen Preisen (nach Abstand) und der Kauf in einem Ort: so viel, wie Platz, Ladung, Kasse und (mit Preisen) der halbe Gruppenvorrat
 // hergeben; zuerst die knappste Ware (kleinster Anteil am Soll). Preis je Einheit = Grundpreis × Marktfaktor, ohne Preise PREIS. Gold ganz (aufgerundet).
 function frisch(z){var e=z.ek,L=[];if(AUS2)return L;orte(z).forEach(function(o){var p=e.pr[o[0]];if(p&&p.tag>=e.tag-PR_ALT)L.push({o:o,pr:p})});return L}
-function kaufPlan(B,M,cap,kasse,d,pr){var R=[],w;for(w=0;w<NW;w++)if(M[w])R.push(w);R.sort(function(a,c){return B[a]*SOLL[c]-B[c]*SOLL[a]||a-c});
+function kaufPlan(B,M,cap,kasse,d,pr,S){S=S||SOLL;var R=[],w;for(w=0;w<NW;w++)if(M[w])R.push(w);R.sort(function(a,c){return B[a]*S[c]-B[c]*S[a]||a-c});
  var K=nul(),n=0,preis=0,leer=false,used={},pg=0;
  for(var q=0;q<R.length;q++){w=R[q];var m=Math.min(M[w],cap-n),u=PREIS[w];
   if(pr){if(pr.g[w]<0||!(pr.b[w]>0)){leer=true;continue}u=pr.b[w]*pr.p[w];var g=pr.g[w],rest=Math.floor(pr.v[w]*ANTEIL/100)-(used[g]||0),mv=Math.floor(Math.max(0,rest)/RUNDEN)*RUNDEN;if(mv<m){m=mv;leer=true}}
@@ -67,15 +76,15 @@ function kaufPlan(B,M,cap,kasse,d,pr){var R=[],w;for(w=0;w<NW;w++)if(M[w])R.push
 function planen(z){var e=z.ek,b=z.bau,L=lagerListe(z),w;
  if(!L.length)return hinweis(e,'no_store');
  if(e.f.length>=MAX_F)return hinweis(e,'busy');
- var B=bestand(z),M=nul(),sum=0;
- for(w=0;w<NW;w++)if(SOLL[w]&&B[w]*100<SOLL[w]*SCHWELLE){M[w]=Math.ceil((SOLL[w]-B[w])/RUNDEN)*RUNDEN;sum+=M[w]}
+ var B=bestand(z),M=nul(),sum=0,H=bauBedarf(z),S=sollVon(H);e.bh=H;      // N12b2c: Soll = Grundvorrat + Bedarf des Bauherrn
+ for(w=0;w<NW;w++)if(S[w]&&B[w]*100<(S[w]-SOLL[w])*100+SOLL[w]*SCHWELLE){M[w]=Math.ceil((S[w]-B[w])/RUNDEN)*RUNDEN;sum+=M[w]}
  if(!sum)return hinweis(e,'stocked');
  var frei=0;for(var j=0;j<L.length;j++)frei+=freiIn(z,L[j]);
  var cap=Math.min(KARAWANE,frei);if(cap<RUNDEN)return hinweis(e,'no_room');
  var O=orte(z);if(!O.length)return hinweis(e,'no_town');
  var kasse=b.gold-RUECKLAGE,P=frisch(z),best=null,leer=false;
- if(!P.length){var o0=O[0];best=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,o0[2],o0[3]),null);best.o=o0}
- else{var C=P.map(function(x){var c=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,x.o[2],x.o[3]),x.pr);c.o=x.o;if(c.leer)leer=true;return c}),bn=0;
+ if(!P.length){var o0=O[0];best=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,o0[2],o0[3]),null,S);best.o=o0}
+ else{var C=P.map(function(x){var c=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,x.o[2],x.o[3]),x.pr,S);c.o=x.o;if(c.leer)leer=true;return c}),bn=0;
   C.forEach(function(c){if(c.n>bn)bn=c.n});
   C.forEach(function(c){if(!c.n||c.n*2<bn)return;if(!best||c.kosten*best.n<best.kosten*c.n)best=c})}   // gleich teuer: der nähere (Liste nach Abstand)
  if(!best||!best.n)return hinweis(e,leer&&kasse>=RUNDEN*2?'sold_out':'no_gold');
@@ -141,13 +150,14 @@ function meld(z){var e=z.ek;if(!e)return null;function nm(o){var r=ortVon(z,o);r
  return{an:1,tick:z.tick,hin:e.hin,gold:e.gold,n:e.n,gek:e.gek.slice(),ort:orte(z).length?orte(z)[0][4]:'',
   f:e.f.map(function(x){return{name:nm(x.o),an:x.an,rest:Math.max(0,x.an-z.tick),k:x.k,m:x.m.slice(),pf:x.pf,reise:x.ri>=0}}),
   tag:e.tag,waren:MARKT,frage:AUS2?[]:orte(z).filter(function(o){var p=e.pr[o[0]];return !p||p.tag<e.tag}).map(function(o){return o[0]}),
+  bau:e.bh===undefined?(e.bh=bauBedarf(z)):e.bh,      // N12b2c: Bedarf des Bauherrn (beim Laden einmal gerechnet)
   kauf:e.kq.map(function(q){return q.slice()}),markt:markt(z),
   log:e.log.map(function(l){return{tick:l[0],name:nm(l[1]),m:l[2]}})}}
 // Kurzbericht für die Anzeige: Zahl der Orte mit frischen Preisen, günstigster (Mittel der Faktoren der gebrauchten Waren Bretter, Stein, Wasser, Mahlzeiten)
 function markt(z){var P=frisch(z);if(!P.length)return null;var b=null,bp=0;P.forEach(function(x){var s=0,c=0;for(var w=0;w<4;w++)if(x.pr.g[w]>=0){s+=x.pr.p[w];c++}
   var p=c?s/c:1;if(!b||p<bp){b=x;bp=p}});return{n:P.length,name:b.o[4],p:Math.round(bp*100)/100}}
 var EK={MARKT:MARKT,PR_ALT:PR_ALT,ANTEIL:ANTEIL,PR_N:PR_N,TAG:TAG,SOLL:SOLL,SCHWELLE:SCHWELLE,KARAWANE:KARAWANE,PREIS:PREIS,FRACHT:FRACHT,RUECKLAGE:RUECKLAGE,UMKREIS:UMKREIS,ORTE:ORTE,UMWEG:UMWEG,TEMPO:TEMPO,LADEN:LADEN,
- MAX_F:MAX_F,EK_BIT:EK_BIT,ziel:ziel,letzteMeile:letzteMeile,reisen:reisen,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,planen:planen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,fahrzeit:fahrzeit,fracht:fracht,
+ MAX_F:MAX_F,EK_BIT:EK_BIT,bauBedarf:bauBedarf,sollVon:sollVon,aus4:function(a){AUS4=!!a},ziel:ziel,letzteMeile:letzteMeile,reisen:reisen,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,planen:planen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,fahrzeit:fahrzeit,fracht:fracht,
  get AUS(){return AUS},aus:function(a){AUS=!!a}};
 if(typeof module!=='undefined'&&module.exports)module.exports=EK;else root.AT3EINKAUF=EK;
 })(typeof self!=='undefined'?self:this);

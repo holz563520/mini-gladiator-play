@@ -304,6 +304,7 @@
   "einkauf.wann": "day {tag}, {h}:00",
   "einkauf.markt": "Knows today's prices in {n} towns. Cheapest: {ort}, at {p}× the usual price.",
   "einkauf.pf": "(paid {p}× the usual price)",
+  "einkauf.bau": "The master builder still wants {liste} for his sites. He has written it down twice, in case the steward loses the first list.",
   "einkauf.hin.sold_out": "finds the markets nearby picked clean. Somebody else got there first, possibly him.",
   "waren.zahl": "Storages {l} · loose piles {s} · open orders {a} · delivered {g} · built in {v}",
   "waren.lager": "Storage #{n}",
