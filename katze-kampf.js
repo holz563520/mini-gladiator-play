@@ -44,7 +44,12 @@
 const M=window.MG,C=window.KATZE,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2,MC=4.2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1},force:null};C.K=K;
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1,sprint:1},force:null};C.K=K;
+// Sprint, Zurückweichen, Drohen (KA3f1, Rückmeldung Thomas 30.11.2026 „brutal echt“): Galopp als Löwensprint (dist/katze.js), Zurückweichen als schneller Satz nach hinten
+// mit eingezogenem Kopf und flachen Ohren statt Rückwärtsgehen, Drohen kurz und angespannt (tief, Muskeln gespannt, zwei Scheinstöße, Fauchen, peitschender Schwanz).
+// Schalter K.OPT.sprint (zusammen mit KATZE.SPRINT), Adresse ?katzeSprint=0.
+try{if(new URLSearchParams(location.search).get('katzeSprint')==='0')K.OPT.sprint=0;}catch{}
+K.setSprint=on=>{K.OPT.sprint=on?1:0;C.setSprint(on);};
 try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeNah')==='0')K.OPT.nah=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;if(q.get('katzeFlink')==='0')K.OPT.flink=0;}catch{}
 // Flink (Rückmeldung Thomas 30.11.2026): sprintet früher und schneller heran, weicht bei jedem Treffer zurück, zerrt ein Opfer am Boden sofort von den anderen weg,
 // lauert kürzer, springt schneller. Schalter K.OPT.flink (zusammen mit KATZE.FLINK in dist/katze.js), Adresse ?katzeFlink=0.
@@ -342,11 +347,15 @@ function boxPaw(O,Cc,SH,T,v,far,LN,e){const L=SH.L,ph=Cc.p+LN.p,sx=Cc.hx+LN.hx+L
  if(v<=0||v>=1){a=G;c=G;k=0;}else if(v<.3){a=G;c=W;k=sm(v/.3);}else if(v<.5){a=W;c=Hh;k=((v-.3)/.2)**2;}else if(v<.7){a=Hh;c=F;k=sm((v-.5)/.2);}else{a=F;c=G;k=sm((v-.7)/.3);}
  const x=lerp(a[0],c[0],k)*e,y=lerp(a[1],c[1],k)*e,an=(v>.3&&v<.7?1.05:.7)*e;if(far){O.fx=x;O.fy=y;O.fa=an;}else{O.nx=x;O.ny=y;O.na=an;}}
 // ---------------------------------------------------------------- Überlagerte Bewegung je Angriff (Zahlen für KATZE a.over)
-const OKEYS=['hx','hy','p','bend','ne','he','ta','tc','nx','ny','na','fx','fy','fa','mouth','lip','tongue','claws','lash','ear','sc','tdx','tdy','ax','ay','z'];
-const SEG=[[0,.36],[.32,.68],[.64,1]];K.FLURRY=SEG.map(s=>s[0]+HITV*(s[1]-s[0]));
+const OKEYS=['mus','hx','hy','p','bend','ne','he','ta','tc','nx','ny','na','fx','fy','fa','mouth','lip','tongue','claws','lash','ear','sc','tdx','tdy','ax','ay','z'];
+const SEG=[[0,.36],[.32,.68],[.64,1]],RH=[.1,.55];K.RH=RH;// RH: Flugphase beim Satz zurück (KA3f1)
+K.FLURRY=SEG.map(s=>s[0]+HITV*(s[1]-s[0]));
 function over(b,t){const fig=b.fig,SH=b.P.SH,m=b.mode,u=b.duration?cl(b.clock/b.duration,0,1):0,O={},hr=b.hit>0?b.hit/.3:0;
  if(fig.jump||fig.turn){/* Sprung und Wenden gehören dem Skelett */}
  else if(b.g.dead){const e=sm(b.clock/1.3);O.mouth=.25*e;O.tongue=.3*e;O.ear=-.5*e;}// liegt auf der Seite (Haltung side), Maul halb offen
+ else if(m==='threat'&&K.OPT.sprint){const e=sm(u/.08)*sm((1-u)/.12),lg=v=>{const q=(u-v)/.13;return q>0&&q<1?Math.sin(Math.PI*q)*(q<.35?1:1-.4*(q-.35)):0;},l=Math.max(lg(.26),lg(.6)),sl=Math.max(lg(.3),lg(.64)),tr=Math.sin(t*37);
+  // KA3f1: tief gestellt, Kopf tief vorn, Muskeln gespannt; zwei Scheinstöße: der Rumpf schnellt über den stehenden Pfoten nach vorn, die nahe Pranke klatscht auf den Boden
+  O.hy=4.6*e-1.5*l;O.ne=-.24*e+.06*l;O.he=-.06*e;O.hx=-2.6*e+7*l;O.p=-.03*e;O.lash=1;O.ear=-e;O.lip=e*(.9+.1*tr);O.mouth=(.38+.25*l)*e;O.sc=e;O.mus=.9*e;O.nx=9*sl;O.ny=-7*Math.sin(Math.PI*Math.min(1,sl*1.4));O.na=.6*sl;O.claws=sl;}
  else if(m==='threat'){const e=sm(u/.15)*sm((1-u)/.15),sw=sm((u-.52)/.08)*sm((.8-u)/.14);O.hy=2.4*e;O.ne=-.14*e;O.hx=-2*e;O.lash=e;O.ear=-.9*e;O.lip=.7*e;O.sc=.6*e;O.nx=10*sw;O.ny=-12*sw;O.na=.95*sw;O.claws=sw;}
  else if((m==='swipe'||m==='flurry')&&b.aimPt){const Cc=curOf(fig);
   if(m==='swipe'){const T=b.aimPt,LN=lean(Cc,SH,T,27*SH.leg),w=stay(u);O.p=LN.p*w;O.hx=LN.hx*w;pawStroke(O,Cc,SH,T,u,false,{p:O.p,hx:O.hx});O.ear=-.8*w;O.lip=.6*w;O.mouth=.3*w;O.lash=.7*w;refine(b,O,t,sm((u-.3)/.1)*sm((.47-u)/.04),null,T);}
@@ -380,6 +389,9 @@ function over(b,t){const fig=b.fig,SH=b.P.SH,m=b.mode,u=b.duration?cl(b.clock/b.
  else if(m==='feint'&&b.phase>=1){const q=b.clock-b.pc,e=b.phase===1?sm(q/.15):1-sm(q/.4),sl=b.phase===1?sm((q-.15)/.1)*sm((.55-q)/.12):0;
   O.hx=-2.5*e;O.hy=1.5*e;O.ear=-e;O.lip=.95*e;O.mouth=.5*e;O.lash=e;O.ne=-.08*e;O.ny=-9*sl;O.nx=6*sl;O.na=.8*sl;O.claws=sl;}// bremst, faucht, schlägt in die Luft
  else if(m==='dodge'){const e=sm(u/.12)*sm((1-u)/.35),hop=u>.1&&u<.6?Math.sin(Math.PI*(u-.1)/.5):0;O.hx=-5*e;O.p=.1*e;O.ne=.14*e;O.he=.1*e;O.ear=-1;O.lip=e;O.mouth=.6*e;O.z=7*hop*SH.leg;O.lash=e;}
+ else if(m==='recoil'&&K.OPT.sprint){const e=sm(u/.1)*(1-sm((u-.55)/.45)),hop=u>RH[0]&&u<RH[1]?Math.sin(Math.PI*(u-RH[0])/(RH[1]-RH[0])):0,ld=u>RH[1]?Math.sin(Math.PI*cl((u-RH[1])/.3,0,1)):0;
+  // KA3f1: Satz zurück: geduckt, Kopf eingezogen, Ohren flach, faucht; in der Luft alle Pfoten frei, Landung federt ab
+  O.hx=-4*e;O.hy=2.2*e+3*ld;O.p=.08*hop;O.ne=-.2*e;O.he=.14*e;O.ear=-1;O.lip=e;O.mouth=.7*e;O.lash=e;O.mus=e;O.z=8*hop*SH.leg;}
  else if(m==='recoil'){const e=sm(u/.2)*(1-sm((u-.45)/.55));O.hx=-4*e;O.p=.06*e;O.ne=.16*e;O.ear=-1;O.lip=e;O.mouth=.75*e;}// zurückgeworfen, Schmerzlaut
  else if(m==='pounce'&&b.phase===0){O.ear=.3;}
  // Treffer (KA3b, wie Bär B3c3): zuckt an der getroffenen Stelle (e), dann schnellt der Kopf zum Angreifer (s); bei schweren Treffern Schmerzlaut
@@ -666,7 +678,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
   else if(T.katze&&T.mode==='downed'&&!T.heldBy&&d<300){b.victim=T.id;T.heldBy=b.id;T.duration=Math.max(T.duration,T.clock+2.5);state(b,'cpin');b.cnape=Math.random()<.3;}
   else if(pride(b)&&(fallen(T)||T.katze&&T.mode==='downed')&&holderOf(b,T)&&(b.joinAt==null||t-b.joinAt>2)){b.victim=T.id;b.joinAt=t;state(b,'join');b.legPart=human(T)?pick([['lt',.3],['rt',.3],['lsh',.2],['rsh',.2]]):'hl';}
   else if(fallen(T)&&!T.pinnedBy){b.victim=T.id;state(b,'pin');}
-  else if(!b.threatDone&&(d>260&&closing(b,T)<40&&b.clock>.6||f==='threat')){b.threatDone=true;state(b,'threat',2.4);C.express(fig,'roar',t);log(b.g.name+' roars. The front rows remember an appointment.');}
+  else if(!b.threatDone&&(d>260&&closing(b,T)<40&&b.clock>.6||f==='threat')){b.threatDone=true;if(K.OPT.sprint){state(b,'threat',1.5);C.express(fig,'snarl',t);log(b.g.name+' flattens itself, hisses and lunges twice at nothing. Nothing flinches. Everyone else does.');}else{state(b,'threat',2.4);C.express(fig,'roar',t);log(b.g.name+' roars. The front rows remember an appointment.');}}
   else if((!b.planned||t>(b.planAt||0)+4&&d>120)&&!rt&&human(T)&&!fallen(T)&&!f){b.planned=true;b.planAt=t;const pl=planOf(b,T,d);
    if(pl==='stalk'){state(b,'stalk',12);b.targetId=T.id;b.stalks++;log(b.g.name+' drops low and starts to circle '+T.g.name+'. It is in no hurry. He is.');}
    else if(pl==='feint'){state(b,'feint',5);b.targetId=T.id;b.feints++;}}
@@ -781,6 +793,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
  else if(m==='dodge'||m==='recoil'){const A=act(b.from),u=b.clock/b.duration;if(fig.mode!=='stand'&&!fig.want&&!fig.jump)C.pose(fig,'stand');
   // Ausweichen: ein Sprung zurück (in der Luft wandert der Körper, die Pfoten rutschen nicht); zurückgeworfen: ein Schritt vom Angreifer weg
   if(m==='dodge'){halt(b);if(A&&u>.1&&u<.6){const away=A.x>=b.x?-1:1,l=dist(A,b)||1;b.x=cl(b.x+away*55*dt,BX[0],BX[1]);b.y=cl(b.y-(A.y-b.y)/l*12*dt,BY[0],BY[1]);}}
+  else if(K.OPT.sprint){halt(b);if(A&&u>RH[0]&&u<RH[1]){const away=A.x>=b.x?-1:1,l=dist(A,b)||1,w=(40+30*(b.recoilW||1))/(b.duration*(RH[1]-RH[0]));b.x=cl(b.x+away*w*dt,BX[0],BX[1]);b.y=cl(b.y-(A.y-b.y)/l*14*dt,BY[0],BY[1]);}}// KA3f1: nur in der Luft, die Pfoten rutschen nicht
   else if(A&&b.clock<b.duration*.65){const away=A.x>=b.x?-1:1,fl=K.OPT.flink,tx=cl(b.x+away*(fl?35+30*(b.recoilW||1):40),BX[0],BX[1]);if(away===-C.facing(fig))backTo(b,tx,b.y,fl?2.6:1.6);else head(b,tx,b.y,fl?'trot':'walk');}else halt(b);
   if(b.clock>=b.duration){halt(b);state(b,'approach');b.cool=m==='dodge'?0:.2;}}
  animate(b,dt,t);}

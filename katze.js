@@ -14,6 +14,9 @@ const TAU=Math.PI*2,CM=180/81,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const KATZE={};window.KATZE=KATZE;KATZE.CM=CM;
 // Flinker (Rückmeldung Thomas 30.11.2026): schneller anfahren, schneller ducken und abspringen. Notausschalter KATZE.FLINK=0 bzw. Adresse ?katzeFlink=0.
 KATZE.FLINK=1;try{if(new URLSearchParams(location.search).get('katzeFlink')==='0')KATZE.FLINK=0;}catch{}
+// Sprint und Muskeln (KA3f1, Rückmeldung Thomas 30.11.2026 „brutal echt“): Galopp als echter Löwensprint (weiter, schneller, Wirbelsäule bündelt und streckt sich stärker,
+// Kopf tief und ruhig, Schwanz steuert), Schulter- und Schenkelmuskeln arbeiten sichtbar. Notausschalter KATZE.SPRINT=0 bzw. Adresse ?katzeSprint=0; umschalten mit KATZE.setSprint(on).
+KATZE.SPRINT=1;try{if(new URLSearchParams(location.search).get('katzeSprint')==='0')KATZE.SPRINT=0;}catch{}
 
 // ---------------------------------------------------------------- Zufall (wie dist/hund.js und dist/baer.js)
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -227,6 +230,10 @@ const GAITS={stalk:{name:'Stalk',de:'Schleichen',off:[.5,.22,0,.72],duty:.76,str
  trot:{name:'Trot',de:'Trab',off:[.5,0,0,.5],duty:.46,stride:28,lift:5,roll:.6,curl:.5,v:125,hs:4,fs:1,B:[2.6,0,-.12,.03,.45,-.6],bob:1.1,pit:.008,nod:.02,scap:.3},
  gallop:{name:'Gallop',de:'Galopp',off:[0,.7,.92,.6],duty:.24,stride:46,lift:9,roll:.7,curl:.6,v:420,hs:7,fs:3,B:[5,0,-.18,.1,.95,-1.3],bob:0,pit:0,nod:0,scap:.2}};
 const GK=['stalk','walk','trot','gallop'];
+// Sprint (KA3f1): echter Löwe bis rund 60 km/h auf kurzer Strecke, Schritt rund 6 m, kurze Bodenzeit, die Pfoten greifen weit vor und klappen stark ein,
+// Hals tief und gerade nach vorn, Schulterblätter treten bei jedem Aufsetzen hervor. 560 Einheiten/s ≈ 45 km/h im Spielmaßstab (vorläufig, KA25).
+const GAL0={...GAITS.gallop,B:GAITS.gallop.B.slice()},GAL1={...GAL0,v:560,stride:50,lift:11,duty:.21,roll:.85,curl:.8,hs:8,fs:3,B:[6,0,-.34,-.02,.95,-1.3],scap:1};
+KATZE.setSprint=on=>{KATZE.SPRINT=on?1:0;const G=on?GAL1:GAL0;Object.assign(GAITS.gallop,G);GAITS.gallop.B=G.B.slice();};KATZE.setSprint(KATZE.SPRINT);
 // Eine Pfote im Takt: sS Schrittweite (0–1), sL Hub (0–1). s: Fortschritt der Standphase
 function footCyc(G,c,i,sS,sL,lf){const u=((c+G.off[i])%1+1)%1,st=G.stride*lf*sS;
  if(u<G.duty){const s=u/G.duty,q=s>.72?(s-.72)/.28:0;return {dx:st*(.5-s),up:0,a:-G.roll*q*q*sL,st:true,s};}
@@ -267,7 +274,7 @@ function step(a,dt,t){dt=cl(dt,0,.05);let bd=1;const D=a.cat,SH=a.SH||shapeOf(D)
   // rückwärts (KA3b, wie BAER a.back): a.back = 1 lässt den Gang rückwärts laufen, die Pfoten stehen dabei fest; Richtungswechsel nur im Stand
   if(v<1)a.bdir=a.back?-1:1;bd=a.bdir||1;if(bd!==(a.back?-1:1))vT=0;
   // Tempo: Katzen kommen schnell in Fahrt; die Gangart folgt dem Tempo (Schritt, Trab, Galopp), Schleichen nur auf Befehl
-  const acc=(KATZE.FLINK?(240+1.6*Math.max(vT,v)):(60+1.2*Math.max(vT,v)))/hs*(vT<v?1.4:1);v+=cl(vT-v,-acc*dt,acc*dt);// flink: in gut einer Sekunde im vollen Galopp
+  const acc=(KATZE.SPRINT?(380+1.9*Math.max(vT,v)):KATZE.FLINK?(240+1.6*Math.max(vT,v)):(60+1.2*Math.max(vT,v)))/hs*(vT<v?1.4:1);v+=cl(vT-v,-acc*dt,acc*dt);// flink: in gut einer Sekunde im vollen Galopp
   const slow=a.go==='stalk'||!a.go&&a.gk==='stalk';a.gk=v>210*pc?'gallop':v>80*pc?'trot':slow&&v<30*pc?'stalk':'walk';
   const W=a.gw||(a.gw=[0,1,0,0]),ki=GK.indexOf(a.gk);let sum=0,len=0;for(let k=0;k<4;k++){W[k]+=cl((k===ki?1:0)-W[k],-dt*3.2,dt*3.2);sum+=W[k];}
   for(let k=0;k<4;k++){W[k]/=sum;len+=W[k]*GAITS[GK[k]].stride/GAITS[GK[k]].duty;}
@@ -315,15 +322,16 @@ const FOOT=[0,1,2,3].map(()=>({dx:0,up:0,a:0,st:false,s:0}));
 function rig(a,t,SH){const O=a.over,C0=a.jump?jumpPose(a,t):curPose(a,t,SH),C=O?overPose(C0,O):C0,lf=SH.leg,D=a.cat,ph=(D.seed%97)*.13,A0=-SH.L/2-3,z=C.z,air=z>.01;
  const breathe=Math.sin(t*1.3+ph),F=O?overFace(faceOf(a,t,ph),O):faceOf(a,t,ph),gs=a.jump?0:(a.gs||0),gb=a.jump?0:smooth(a.gb||0),c=a.cyc||0,tl=a.jump?0:(a.tl||0),gl=Math.max(gs,.85*tl);
  // Gang: Pfoten im Takt, Rumpf wippt und nickt; im Galopp krümmt und streckt sich die Wirbelsäule
- let dhy=0,dp=0,dbend=0,dne=F.dne,dhe=F.dhe,dL=0,dta=0,dtc=0,hsx=0,fsx=0,sc0=C.sc,sc1=C.sc,F4=null,twA=.75*F.lash,twP=t*8.5,twK=2.6;
+ let dhy=0,dp=0,dbend=0,dne=F.dne,dhe=F.dhe,dL=0,dta=0,dtc=0,hsx=0,fsx=0,sc0=C.sc,sc1=C.sc,mh=O&&O.mus||0,mf=O&&O.mus||0,F4=null,twA=.75*F.lash,twP=t*8.5,twK=2.6;
  if(gs>.002||gb>.002||tl>.002){F4=FOOT;for(const o of F4){o.dx=0;o.up=0;o.a=0;o.st=false;o.s=0;}const W=a.gw||[0,1,0,0];let wm=0,sg=0;
   for(let k=0;k<4;k++){const w=W[k];if(w<.002)continue;const G=GAITS[GK[k]],g=gs*w,b=gb*w,S=G.B,dom=w>wm;if(dom){wm=w;sg=G.scap;}
    for(let i=0;i<4;i++){const f=footCyc(G,c,i,gs,gl,lf),o=F4[i];o.dx+=w*f.dx;o.up+=w*f.up;o.a+=w*f.a;if(dom){o.st=f.st;o.s=f.s;}}
    dhy+=b*S[0];dp+=b*S[1];dne+=b*S[2];dhe+=b*S[3];dta+=b*S[4];dtc+=b*S[5];hsx+=g*G.hs;fsx+=g*G.fs;
-   if(k===3){const fl=Math.cos(TAU*(c-.85));dhy-=g*2.4*Math.cos(TAU*(c-.8));dp+=g*.11*Math.cos(TAU*(c-.05));dbend+=g*(2.4*fl+.4);dL+=g*(.1*fl+.02);dne-=g*.08*Math.cos(TAU*(c-.05));dtc+=g*.25*Math.sin(TAU*c);}
+   if(k===3){const fl=Math.cos(TAU*(c-.85)),sp=KATZE.SPRINT,cp=Math.cos(TAU*(c-.05));dhy-=g*(sp?3.2:2.4)*Math.cos(TAU*(c-.8));dp+=g*.11*cp;dbend+=g*((sp?3.9:2.4)*fl+.4);dL+=g*((sp?.17:.1)*fl+.02);dne-=g*(sp?.15:.08)*cp;dtc+=g*(sp?.42:.25)*Math.sin(TAU*c);if(sp){dhe-=g*.05*cp;dta+=g*.1*Math.sin(TAU*c+1.2);}}
    else{dhy+=g*G.bob*Math.sin(2*TAU*c+.6);dp+=g*G.pit*Math.sin(2*TAU*c+1.4);dne+=g*G.nod*Math.sin(2*TAU*c+.9);}}
   sc0=Math.max(sc0,gs*sg*(F4[1].st?Math.sin(Math.PI*F4[1].s):0));sc1=Math.max(sc1,gs*sg*(F4[3].st?Math.sin(Math.PI*F4[3].s):0));
-  if(twA<.05){twA=gs*.1;twP=2*TAU*c;twK=2;}}
+  if(twA<.05){twA=gs*.1;twP=2*TAU*c;twK=2;}
+  if(KATZE.SPRINT){const ps=i=>F4[i].st?Math.sin(Math.PI*cl(F4[i].s*1.3,0,1)):0,gw=W[3]*gs+.5*W[2]*gs;mh=Math.max(mh,gw*ps(2));mf=Math.max(mf,gw*ps(3));}}// Muskeln arbeiten: Schenkel beim Abdruck, Oberarm beim Aufsetzen
  if(tl>.002){dhy+=1.6*tl;dne-=.14*tl;dhe-=.05*tl;dta+=.5*tl;dtc-=.5*tl;}
  const L=SH.L*(1-C.dL-dL),p=C.p+dp,bend=C.bend+dbend,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),fem=14*lf,tib=15*lf,hum=12.5*lf,rad=16.5*lf,Ty0=Math.abs(Math.sin(C.p)),MC=4.2;
  let hx=C.hx+SH.L*dL*.5,hy=C.hy+breathe*.1+dhy-z;
@@ -343,7 +351,7 @@ function rig(a,t,SH){const O=a.over,C0=a.jump?jumpPose(a,t):curPose(a,t,SH),C=O?
  const nbx=sx+3*Tx+2*Nx,nby=sy+3*Ty+2*Ny,nod=breathe*.012,ne=C.ne+nod+dne;
  const hcx=nbx+SH.neck*Math.cos(ne),hcy=nby-SH.neck*Math.sin(ne);
  return {C,p,bend,Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,z,breathe,ph,legs:[leg(false,false),leg(true,false),leg(false,true),leg(true,true)],nbx,nby,hcx,hcy,he:C.he+nod+dhe,face:F,
-  ta:C.ta+dta,tc:C.tc+dtc,twA,twP,twK,sc0,sc1,q:a.q||0,qx:a.qx||0,cx:(hx+sx)/2,lie:cl(1-Math.abs(hy+9)/8,0,1)*(1-cl(p*2,0,1))};}
+  ta:C.ta+dta,tc:C.tc+dtc,twA,twP,twK,sc0,sc1,mh,mf,q:a.q||0,qx:a.qx||0,cx:(hx+sx)/2,lie:cl(1-Math.abs(hy+9)/8,0,1)*(1-cl(p*2,0,1))};}
 KATZE.rig=(a,t)=>rig(a,t,a.SH||shapeOf(a.cat));
 
 // ---------------------------------------------------------------- Wunden und Blut an der Katze (KA3a): sitzen an der getroffenen Stelle und wandern mit dem Körper
@@ -397,6 +405,9 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    else paw(l.fx,l.fy+.4,l.ang,pc,toe,l.near?R.face.claws:0);}
   else{limb(c,l.jx,Math.min(l.jy,-9.6*lw*bk),l.kx,l.ky,19*lw*bk,10.8*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,9.8*lw,5.6*lw,lo);
    limb(c,l.fx,l.fy,l.tx,Math.min(l.ty,-2.4*lw),5.4*lw,4.8*lw,lo);paw(l.tx-.6,l.ty,l.pa||0,pc,toe);}
+  if(dq>.5&&(l.front?R.mf:R.mh)>.05){const m=l.front?R.mf:R.mh,f0=l.front?.12:.1,f1=l.front?.55:.62,w=(l.front?13:17.5)*lw*bk;// KA3f1: Muskel spannt sich (heller, dicker), dunkle Furche dahinter
+   limb(c,lerp(l.jx,l.kx,f0),lerp(l.jy,l.ky,f0),lerp(l.jx,l.kx,f1),lerp(l.jy,l.ky,f1),w*(1+.14*m),w*.7*(1+.1*m),mix(up,light,.28*m));
+   if(m>.35)seg(c,lerp(l.jx,l.kx,f1)-2.2,lerp(l.jy,l.ky,f1)+1,lerp(l.jx,l.kx,f0+.1)-3.4,lerp(l.jy,l.ky,f0+.1)+2.5,.9,mix(up,dark,.35*m));}
   if(PS&&dq>.5){const B=PS.leg[(l.front?0:2)+(l.near?0:1)],fr=l.front,w1=(fr?14.5:19)*lw*bk,w2=(fr?9.6:10.8)*lw;// Querbinden: Oberarm/Schenkel, dazu Unterarm/Lauf
    for(let i=0;i<B.length;i++){const s=B[i],up=i<(fr?2:3),ax=up?l.jx:l.kx,ay=up?l.jy:l.ky,bx=up?l.kx:l.fx,by=up?l.ky:l.fy,f=up?s.f*.8+.15:s.f*.7,px=lerp(ax,bx,f),py=lerp(ay,by,f),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1;
     const nx=-dy/dl,ny=dx/dl,tx=dx/dl*s.w*.7,ty=dy/dl*s.w*.7,hw=(up?lerp(w1,w2,f):lerp(w2,(fr?6.2:5.6)*lw,f))/2,a=hw*.95,b=-hw*(s.l*2-1);

@@ -22,7 +22,7 @@ for(const b of (window.DOG?.BREEDS||[]))$('rasseB').insertAdjacentHTML('beforeen
 STUFEN.forEach((t,i)=>$('stufeB').insertAdjacentHTML('beforeend',`<option value="${i}"${i===2?' selected':''}>${t}</option>`));
 for(const [id,n] of WAFFEN)$('waffeB').insertAdjacentHTML('beforeend',`<option value="${id}">${n}</option>`);
 for(const [id,n] of RUEST)$('ruestB').insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
-function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.sprung=$('sprung').checked?1:0;K.OPT.reakt=$('reakt').checked?1:0;K.OPT.ringen=$('ringen').checked?1:0;K.OPT.rudel=$('rudel').checked?1:0;K.OPT.hunde=$('hunde').checked?1:0;K.OPT.baer=$('baer').checked?1:0;
+function sync(){for(const k of REGLER){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.sprung=$('sprung').checked?1:0;K.OPT.reakt=$('reakt').checked?1:0;K.OPT.ringen=$('ringen').checked?1:0;K.OPT.rudel=$('rudel').checked?1:0;K.OPT.hunde=$('hunde').checked?1:0;K.OPT.baer=$('baer').checked?1:0;if(!!K.OPT.sprint!==$('sprint').checked)K.setSprint($('sprint').checked);
  const g=tab==='kampf'?val('gegnerB'):'mensch';/* in Attacken und Wunden steht immer die Übungsfigur (ein Mensch) */$('titelB').textContent={katze:'Katzen',hund:'Hunde',baer:'Bären',mensch:'Menschen'}[g];for(const e of document.querySelectorAll('[data-b]'))e.hidden=e.dataset.b!==g||(e.dataset.tabs&&!e.dataset.tabs.split(' ').includes(tab));}
 
 // ---------- Aufstellung ----------
@@ -62,7 +62,7 @@ $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','sorteB','rasseB','sorteBaer','gegnerB','altneu','stufeB','waffeB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);
 $('sprung').checked=!!K.OPT.sprung;$('sprung').addEventListener('change',sync);$('reakt').checked=!!K.OPT.reakt;$('reakt').addEventListener('change',sync);
-for(const id of ['ringen','rudel','hunde','baer']){$(id).checked=!!K.OPT[id];$(id).addEventListener('change',sync);}
+for(const id of ['ringen','rudel','hunde','baer','sprint']){$(id).checked=!!K.OPT[id];$(id).addEventListener('change',sync);}
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
 $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;const b=S.battle?.actors.find(a=>a.katze&&a.team===0&&!a.g.dead);if(b)b.cool=0;};
 
