@@ -78,7 +78,13 @@ const BAUART={A:'Lion',B:'Tiger',C:'Leopard',D:'Jaguar',E:'Snow and Clouded Leop
 const SHAPE0={head:'lion',L:42,leg:1,bulk:1,chest:1,tuck:1,wither:1.6,neck:14,headS:1,snout:1,ear:1,tail:1,tailW:1,mane:1,maneBelly:.4,legW:1,paw:1};
 const SHAPE_INFO=[['L','Rumpflänge',34,54,.5],['leg','Beinlänge',.7,1.4,.01],['bulk','Rumpfdicke',.7,1.4,.01],['chest','Brusttiefe',.6,1.5,.01],['tuck','Taille',0,2,.05],['wither','Widerrist',0,5,.1],['neck','Halslänge',8,22,.5],['headS','Kopfgröße',.7,1.4,.01],['snout','Schnauzenlänge',.6,1.5,.01],['ear','Ohrgröße',.5,2.5,.01],['tail','Schwanzlänge',.1,1.6,.01],['tailW','Schwanzdicke',.5,2.5,.05],['mane','Mähne',0,1.6,.01],['maneBelly','Bauchmähne',0,1.5,.01],['legW','Beindicke',.7,1.5,.01],['paw','Pfotengröße',.7,1.6,.01]];
 // Berberlöwe: gedrungen und tief gebaut, breiter Kopf, sehr große dunkle Mähne bis unter den Bauch
-const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBelly:1}};
+const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBelly:1},
+// Tiger (KA9, Regel 7: echtes Tier): langer, tief hängender Rumpf, gerader Rücken mit wenig Widerrist, schwere Vorderhand, keine Mähne, sehr langer Schwanz
+// mit schwarzer Spitze statt Quaste, runder Kopf mit kürzerer Schnauze; Streifen je Tier (pat, patN Zahl, patW Breite, patL Länge), Backenbart (ruff).
+// Bengaltiger: schlank-muskulös, kräftig orange, viele schmale schwarze Streifen. Sibirischer Tiger: größer, dicker (Winterfell), heller, weniger und
+// schmalere bräunliche Streifen, großer Backenbart und Bauchfell.
+ bengal:{head:'tiger',L:47,leg:.97,bulk:1.02,chest:1.02,tuck:.7,wither:.9,neck:13,headS:1.02,snout:.9,ear:.85,tail:1.2,tailW:1.05,mane:0,maneBelly:0,legW:1.06,paw:1.05,tuft:.5,pat:'stripe',patN:14,patW:1,patL:1,ruff:1,legL:[.04,.16,.45]},
+ siberian:{head:'tiger',L:49,leg:.98,bulk:1.1,chest:1.06,tuck:.5,wither:1,neck:13.5,headS:1.08,snout:.92,ear:.8,tail:1.15,tailW:1.15,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.55,pat:'stripe',patN:11,patW:.8,patL:.9,ruff:1.45,legL:[.05,.18,.48]}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -109,7 +115,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId=FIRST,seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=KATZE.COATS[B.id]||KATZE.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.94+r()*.12,colors={};for(const k of COLKEYS)colors[k]=FURKEYS.includes(k)?shadeHex(coat[k],f):coat[k];
+ const f=.94+r()*.12,colors={};for(const k of COLKEYS)colors[k]=FURKEYS.includes(k)?shadeHex(coat[k],f):coat[k];if(coat.pat)colors.pat=coat.pat;// Musterfarbe (Tiger, KA9)
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk),mane=.86+r()*.28;
  return {id:'katze-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:'Male',ageYears:4+Math.floor(r()*9),
   groesse,bulk,height:sz.height,length:sz.length,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,mane,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
@@ -122,6 +128,23 @@ const szOf=(D,SH)=>D.height/(CM*standH(SH));
 KATZE.create=create;KATZE.sizeOf=sizeOf;KATZE.talent=talent;KATZE.szOf=szOf;KATZE.standH=standH;
 // Bühnenfigur: eine Katze mit Haltung (wird vom Editor und später von Kampf und Käfig benutzt)
 KATZE.actor=(D,mode='stand')=>({id:D.id,cat:D,mode,pose:null,queue:[]});
+// ---------------------------------------------------------------- Streifen je Tier (KA9, Regel 5: einmal je Tier erzeugt und gemerkt, nie je Bild neu)
+// Echtes Tier: Streifen laufen vom Rücken senkrecht über die Flanke und werden nach unten spitz, an der Hüfte schräg nach hinten, an der Schulter kürzer
+// und schmaler; manche gabeln sich oder brechen ab, der Bauch bleibt hell. Eigener Zufall aus der Kennung der Katze (ändert nichts an ihren Werten).
+// body: {u Lage vom Becken (0) zur Schulter (1), w Breite, d Länge nach unten (Anteil der Rumpfhöhe), sl Schräge, wv Welle} · leg: Querbinden je Bein · tail: Ringe (Anteil 0…1)
+const STRIPES=new Map();
+function stripesOf(D){const key=D.breed+'|'+D.seed;let S=STRIPES.get(key);if(S)return S;const SH=shapeOf(D),r=mulberry((D.seed^0x5f3759df)>>>0),body=[];
+ const N=Math.max(4,Math.round((SH.patN||12)*(.9+.2*r()))),W=SH.patW||1,Lg=SH.patL||1;
+ for(let i=0;i<N;i++){const u=.03+.95*(i+.3+.4*r())/N,sh=u>.8?1-(u-.8)*2.4:1,w=W*(.034+.026*r())*(u>.8?.8:1);
+  const d=cl(Lg*(.5+.42*r())*sh+(u<.25?.12:0),.25,.95),sl=u<.35?-.03-.04*r():u>.8?.015*r():(r()-.5)*.03;
+  body.push({u,w,d,sl,wv:(r()-.5)*.03});
+  if(r()<.28)body.push({u:u+(r()<.5?-1:1)*w*.9,w:w*.55,d:d*(.35+.3*r()),sl:sl+.015,wv:0,dy:d*(.25+.3*r())});// Gabel oder kurzer Zwischenstreif
+  if(r()<.22)body.push({u:u+(r()-.5)*.02,w:w*.8,d:.18+.12*r(),sl,wv:0,dy:.62+.12*r()});}// abgebrochenes Stück weiter unten
+ const leg=[0,1,2,3].map(k=>[0,1,2,3].map(()=>({f:.15+.75*r(),l:.5+.45*r(),w:1.6+1.2*r()*(k>1?1.3:1)})).sort((a,b)=>a.f-b.f));
+ const tail=[];for(let x=.3+.06*r();x<.9;x+=.1+.04*r())tail.push(x);
+ const neck=[0,1].map(()=>({f:.25+.5*r(),l:.4+.4*r()}));
+ S={body,leg,tail,neck};if(STRIPES.size>400)STRIPES.clear();STRIPES.set(key,S);return S;}
+KATZE.stripesOf=stripesOf;
 
 // ---------------------------------------------------------------- Grundformen im Pixelraster (Wunsch Thomas 27.11.2026: Pixelgrafik wie die Figuren und der Löwe aus 1.0)
 // Jede Form wird zeilenweise in ganze Rasterkästchen zerlegt (wie R und bone im Löwen aus 1.0, dist/lion.js), kein weicher Rand, kein Zurücklesen von Bildern.
@@ -351,11 +374,11 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const LT=[1,0,0,1,0,0],TL=[1,0,0,1,0,0];// Lage beim Wenden: Rumpf und Schwanz
 function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000;
- const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000;
+ const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,pcol=col.pat||'#1b120c';
  // Wenden (KA2b): Ein Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird die Katze von vorn schmal und hoch statt zum Strich.
  // plain: Blick nach rechts ohne Wenden, dann wird wie bisher ohne Umrechnung gezeichnet.
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,fc=F*ch,zw=5.4*bk,plain=!Y&&F===1;
- const base=col.base,light=col.light,shade=col.shade,dark=col.dark,farC=mix(shade,dark,.55),farP=mix(shade,dark,.7),upN=mix(base,light,.22),loN=mix(base,light,.38),pcN=mix(base,light,.6);
+ const base=col.base,light=col.light,shade=col.shade,dark=col.dark,farC=mix(shade,dark,.55),farP=mix(shade,dark,.7),upN=mix(base,light,SH.legL?.[0]??.22),loN=mix(base,light,SH.legL?.[1]??.38),pcN=mix(base,light,SH.legL?.[2]??.6);
  c.save();c.translate(px,py);c.scale(k,k);
  if(!opt.noShadow){c.fillStyle='#1c140c50';c.beginPath();const zs=1-cl(R.z/70,0,.45);c.ellipse(face*bc*(R.cx+4)*sz,1,(L*.5+17+R.lie*8)*sz*(1-cl(R.p,0,1.2)*.3)*zs*Math.max(.4,Math.abs(bc)),(3.6+R.lie)*sz*zs,0,0,TAU);c.fill();}
  c.scale(face*sz,sz);GS=(opt.px||KATZE.PX)/sz;TS=1;
@@ -373,7 +396,11 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    if(flat<.5){const bx=l.fx+dx*4.2,by=Math.min(l.fy+dy*4.2,-2.2*pw*lw);limb(c,l.fx,l.fy,bx,by,6*lw,5.2*lw*pw,lo);paw(bx-1.2,by,0,pc,toe);}
    else paw(l.fx,l.fy+.4,l.ang,pc,toe,l.near?R.face.claws:0);}
   else{limb(c,l.jx,Math.min(l.jy,-9.6*lw*bk),l.kx,l.ky,19*lw*bk,10.8*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,9.8*lw,5.6*lw,lo);
-   limb(c,l.fx,l.fy,l.tx,Math.min(l.ty,-2.4*lw),5.4*lw,4.8*lw,lo);paw(l.tx-.6,l.ty,l.pa||0,pc,toe);}}
+   limb(c,l.fx,l.fy,l.tx,Math.min(l.ty,-2.4*lw),5.4*lw,4.8*lw,lo);paw(l.tx-.6,l.ty,l.pa||0,pc,toe);}
+  if(PS&&dq>.5){const B=PS.leg[(l.front?0:2)+(l.near?0:1)],fr=l.front,w1=(fr?14.5:19)*lw*bk,w2=(fr?9.6:10.8)*lw;// Querbinden: Oberarm/Schenkel, dazu Unterarm/Lauf
+   for(let i=0;i<B.length;i++){const s=B[i],up=i<(fr?2:3),ax=up?l.jx:l.kx,ay=up?l.jy:l.ky,bx=up?l.kx:l.fx,by=up?l.ky:l.fy,f=up?s.f*.8+.15:s.f*.7,px=lerp(ax,bx,f),py=lerp(ay,by,f),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1;
+    const nx=-dy/dl,ny=dx/dl,tx=dx/dl*s.w*.7,ty=dy/dl*s.w*.7,hw=(up?lerp(w1,w2,f):lerp(w2,(fr?6.2:5.6)*lw,f))/2,a=hw*.95,b=-hw*(s.l*2-1);
+    poly(c,[[px+nx*a-tx,gy(py+ny*a-ty)],[px+nx*a+tx,gy(py+ny*a+ty)],[px+nx*b+tx*.3+dx/dl*.6,gy(py+ny*b+ty*.3+dy/dl*.6)]],pcol);}}}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sb+(l.near?zw:-zw)*cb,LS=Y?[...R.legs].sort((p,q)=>dep(p)-dep(q)):R.legs;
  for(const l of LS)if(Y?dep(l)<0:!l.near)drawLeg(l);lay(0);
@@ -383,8 +410,11 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
   if(Y){const tc=F*Math.cos(Y.l);TL[0]=Math.abs(tc)<.12?(tc<0?-.12:.12):tc;TL[4]=bc*x-TL[0]*x;TM=TL;}
   for(let i=0;i<=n;i++){const u=i/n,an=R.ta+R.tc*Math.pow(u,1.4)+sway*u*u+R.twA*Math.sin(R.twP-u*R.twK)*u+R.q*.05*u*u,w=lerp(w0,w0*.45,u)/2,ca=Math.cos(an),sa=Math.sin(an);
    if(i){x+=ca*len;y=Math.min(y+sa*len,-w0*.3);}up.push([x+sa*w,gy(y-ca*w)]);dn.push([x-sa*w,gy(y+ca*w)]);}
-  poly(c,up.concat(dn.reverse()),base);
-  if(SH.tail>.3){disk(c,x,Math.min(y,-1.6),2.4*SH.tailW,col.tuft);disk(c,x-1.2,Math.min(y+.8,-1.4),1.7*SH.tailW,col.tuft);}lay(0);}
+  poly(c,up.concat(dn.slice().reverse()),base);
+  if(PS){const at=(A,v)=>{const f=v*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];};// Ringe, nach hinten breiter
+   for(const v of PS.tail){const v1=Math.min(1,v+.035+.02*v);poly(c,[at(up,v),at(up,v1),at(dn,v1),at(dn,v)],pcol);}
+   poly(c,[at(up,.93),up[n],dn[n],at(dn,.93)],pcol);}
+  if(SH.tail>.3){const tf=SH.tuft??1;disk(c,x,Math.min(y,-1.6),2.4*SH.tailW*tf,col.tuft);disk(c,x-1.2,Math.min(y+.8,-1.4),1.7*SH.tailW*tf,col.tuft);}lay(0);}
  // ---- Rumpf: Wirbelsäule als Bogen vom Becken zur Schulter; tiefer Brustkorb, schmale Taille, Widerrist
  const top=[],bot=[],n=14,mx=(hx+sx)/2+Nx*R.bend*2,my=(hy+sy)/2+Ny*R.bend*2,br=R.breathe*.3;
  for(let i=0;i<=n;i++){const u=i/n,q=1-u,x=q*q*hx+2*u*q*mx+u*u*sx,y=q*q*hy+2*u*q*my+u*u*sy;
@@ -403,10 +433,19 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
  if(wide)poly(c,[...top,...[...bot].reverse()],base);
  if(strip&&(R.sc0>.05||R.sc1>.05)){const rt0=(8.2+2.6*SH.chest)*bk+SH.wither*.6,sc=(o,s,cc)=>{if(s>.05)blob(sx-(3.5+o)*Tx+Nx*(rt0-3.4+3*s),sy-(3.5+o)*Ty+Ny*(rt0-3.4+3*s),3.6*bk,cc);};sc(3,R.sc0,mix(base,shade,.5));sc(0,R.sc1,mix(base,light,.15));}
  // Hals: Der Kopf führt die Drehung, der Hals schwenkt mit dem Kopfwinkel
- const HX=bc*R.nbx+fc*(R.hcx-R.nbx),SX=bc*sx,nw=(15+5*SH.chest)*bk;TM=null;limb(c,bc*(sx+Tx*1.5),Math.min(sy+Ty*1.5,-nw/2),HX,Math.min(R.hcy,-6.5*SH.headS),nw,13*SH.headS,base);lay(0);
+ const HX=bc*R.nbx+fc*(R.hcx-R.nbx),SX=bc*sx,nw=(15+5*SH.chest)*bk;TM=null;limb(c,bc*(sx+Tx*1.5),Math.min(sy+Ty*1.5,-nw/2),HX,Math.min(R.hcy,-6.5*SH.headS),nw,13*SH.headS,base);
+ if(PS&&Math.abs(bc)>.5){const ax=bc*(sx+Tx*1.5),ay=Math.min(sy+Ty*1.5,-nw/2),bx=HX,by=Math.min(R.hcy,-6.5*SH.headS),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,nx=dy/dl*(bc<0?-1:1),ny=-dx/dl*(bc<0?-1:1);
+  for(const s of PS.neck){const px=lerp(ax,bx,s.f),py=lerp(ay,by,s.f),hw=lerp(nw,13*SH.headS,s.f)/2;// vom Nacken nach unten, schmaler werdend
+   poly(c,[[px+nx*hw-dx/dl*.9,gy(py+ny*hw-dy/dl*.9)],[px+nx*hw+dx/dl*.9,gy(py+ny*hw+dy/dl*.9)],[px+nx*hw*(1-2*s.l)+dx/dl*1.6,gy(py+ny*hw*(1-2*s.l)+dy/dl*1.6)]],pcol);}}
+ lay(0);
  // heller Bauch (Katzen sind unten heller), dunklerer Rückenstreif
  if(strip){poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.6,gy(y+Ny*2.6)]).concat(bot.slice(1,n).reverse()),light);
-  poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*1.4,y-Ny*1.4])),mix(base,shade,.45));}
+  poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*1.4,y-Ny*1.4])),mix(base,shade,.45));
+  if(PS){const at=(A,v)=>{const f=cl(v,0,1)*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];},
+    P=(v,d)=>{const a=at(top,v),b=at(bot,v);return [lerp(a[0],b[0],d),gy(lerp(a[1],b[1],d))];};
+   for(const st of PS.body){const L0=[],R0=[],d0=st.dy||0;for(let k=0;k<=4;k++){const s=k/4,uc=st.u+st.sl*s+st.wv*Math.sin(s*3.1),hw=st.w/2*(1-.82*s)*(st.dy?Math.sin(Math.PI*cl(s*.9+.1,0,1))+.2:1),d=d0+st.d*s;
+     L0.push(P(uc-hw,d));R0.push(P(uc+hw,d));}
+    poly(c,L0.concat(R0.reverse()),pcol);}}}
  else if(sb>.02)blob(sx,sy+rS*.55,rS*.5,light,-3*bk*cb);// von vorn: helle Brust zwischen den Vorderbeinen
  for(const l of LS)if(Y?dep(l)>=0:l.near)drawLeg(l);lay(0);
  // ---- Mähne: zottelige Büschel an Schulter, Brust, Hals und ums Gesicht; fest je Katze, flimmert nicht.

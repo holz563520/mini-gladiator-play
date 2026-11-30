@@ -79,7 +79,7 @@ const LOOKS=new Map();
 function look(cat){const KZ=window.KATZE,id=cat?.breed||'barbary',key=id+'|'+(cat?.appearance?.coat||'');if(LOOKS.has(key))return LOOKS.get(key);
  const Br=KZ?.breed?.(id),ba=Br?.bauart||'A',L={...BAU[ba],...(SORT[id]||{}),id,bauart:ba};L.patA??=1;L.patS??=1;L.patW??=1;
  const own=KZ?.COATS?.[id]&&cat?.appearance?.colors;// Sorte schon gebaut: ihre echten Fellfarben
- if(own){const c=cat.appearance.colors;for(const k of ['base','light','shade','dark','muzzle','mane','maneDark','eye'])if(c[k])L[k]=c[k];}
+ if(own){const c=cat.appearance.colors;for(const k of ['base','light','shade','dark','muzzle','mane','maneDark','eye'])if(c[k])L[k]=c[k];if(c.pat)L.patC=c.pat;}// Musterfarbe der Tiger (KA9)
  L.col={base:L.base,light:L.light,shade:L.shade,dark:L.dark,muzzle:L.muzzle,nose:L.nose,mane:L.mane,maneDark:L.maneDark,eye:L.eye,tuft:L.patC};
  L.paw={base:L.base,light:L.light,shade:L.shade,dark:L.dark,claw:L.claw};
  LOOKS.set(key,L);return L;}

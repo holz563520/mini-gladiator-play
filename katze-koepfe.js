@@ -78,4 +78,55 @@ K.COATS.barbary=[
  {id:'dark',name:'Dark-maned',w:5,base:'#b18a50',light:'#d9be8a',shade:'#7c582f',dark:'#49341f',muzzle:'#efe6d2',nose:'#3b2a22',mane:'#8c6b3d',maneDark:'#33261a',eye:'#c9962e',tuft:'#2a2018'},
  {id:'black',name:'Black-maned',w:3,base:'#ab8c60',light:'#d6c19a',shade:'#876c46',dark:'#544027',muzzle:'#ece3cf',nose:'#33241d',mane:'#5d4628',maneDark:'#1d1712',eye:'#c08f2c',tuft:'#1b1511'},
  {id:'tawny',name:'Tawny-maned',w:2,base:'#bd9a62',light:'#e0cba0',shade:'#977949',dark:'#60482b',muzzle:'#f1e9d6',nose:'#40302a',mane:'#aa8950',maneDark:'#5c4426',eye:'#d09c30',tuft:'#33261a'}];
+// ---------------------------------------------------------------- Tiger (Bauart B, KA9). Echtes Tier: runder Kopf, kürzere Schnauze als der Löwe, weißer Backenbart, der seitlich
+// und nach unten absteht, weiße Flecken über den Augen, weiße Schnauze und weißes Kinn, rosa Nase, gelbe Augen, schwarze Ohrrückseiten mit weißem Fleck,
+// Streifen auf Stirn (Doppelbögen), an der Schläfe hinter dem Auge und quer über die Backen. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche Zähne).
+// Streifen leicht je Tier verschoben (D.seed), Farben aus dem Fell (col.pat). Backenbart: SH.ruff (Sibirischer Tiger größer).
+const TS=new Map();
+function tigerFace(D){const k=D.seed;let v=TS.get(k);if(v)return v;let a=(k^0x2545f491)>>>0;const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ v={fh:[r()*.6-.3,r()*.6-.3,r()*.5],ck:[r()*.8-.4,r()*.8-.4,r()],tp:r()*.6-.3};if(TS.size>400)TS.clear();TS.set(k,v);return v;}
+function ruffSide(c,SH,col,s){const R=(SH.ruff??1)*s,w=col.muzzle,b=col.base,m=mix(col.light,col.base,.35);if(R<.05)return;
+ // Backenbart hinter der Backe: Strähnen nach hinten unten, ausgefranst, außen orange, innen weiß
+ poly(c,[[1.5,1],[-1.5,-1.6],[-5.8,-1],[-8.4-1.6*R,1],[-6.8-1.2*R,2.4],[-9-1.8*R,4],[-6.6-.8*R,5],[-7.8-1.4*R,7],[-4.6,6.8],[-4.6-.8*R,9+1.6*R],[-2,7.8],[.2,9.4+.8*R],[2.4,6.4]],b);
+ poly(c,[[1.4,1.2],[-1.5,-.2],[-5,.6],[-7.2-1.2*R,2.6],[-5.2-.6*R,4],[-6.6-1*R,5.8],[-3.8,6],[-3.4-.6*R,8.2+1.2*R],[-1.2,7],[.6,8.6+.6*R],[2.2,6]],w);
+ poly(c,[[-1.2,2],[-4.2,2.6],[-2,3.4]],m);}
+K.HEADS.tiger=(c,D,SH,col,o)=>{const f=o.f||F0,e=SH.ear,P=col.pat||'#1b120c',w=col.muzzle,V=tigerFace(D);
+ const eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),ex=-2.3*eb+.5*ef,ey=2.6*eb-.7*ef,er=1-.22*eb,lip=f.lip||0;
+ ruffSide(c,SH,col,1);
+ K.HEADS.lion(c,D,SH,col,o);
+ // weißer Fleck über dem Auge, Braue darunter bleibt
+ rr(c,2.6,-6.6+(lip>.5?.8:0),3.6,1.2,w);
+ // Stirn: zwei, drei Bögen von der Stirnmitte nach hinten, dazu Striche über dem Auge
+ for(let i=0;i<3;i++){const x=1.8-i*1.9+V.fh[i],y=-7.2+i*.3;seg(c,x,y,x-1.4,y+2.2-i*.3,.75,P);}
+ seg(c,4.4,-7.2,5.4,-6.4,.6,P);
+ // Schläfe: Streifen hinter dem Auge nach hinten
+ seg(c,1.6,-3.6+V.tp,-2.2,-2.8+V.tp,.75,P);
+ // Backen: zwei schräge Streifen von der Backe nach hinten unten in den Backenbart, ein dritter bei manchen Tieren
+ for(let i=0;i<3;i++){if(i===2&&V.ck[2]<.5)continue;const y=.6+i*2.2+V.ck[i%2]*.4;seg(c,1-i*.6,y,-3.6-i*.9,y+2.4,.7,P);}
+ // nahes Ohr neu: Rückseite schwarz mit weißem Fleck, innen hell
+ const ox=-2+ex,oy=-6.9+ey,orr=2.9*e*er;disk(c,ox,oy,orr,P);disk(c,ox+.55,oy+.35,orr*.58,mix(w,col.shade,.35));disk(c,ox-.95*orr*.45,oy-.2,orr*.32,w);
+};
+K.HEADS_FRONT.tiger=(c,D,SH,col,o)=>{const f=o.f||F0,P=col.pat||'#1b120c',w=col.muzzle,b=col.base,V=tigerFace(D),R=SH.ruff??1;
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2,lp=f.lip||0;
+ // Backenbart links und rechts: weiße Strähnen nach außen unten, außen orange
+ for(const sd of [-1,1]){const far=sd*yw<0?1-.3*Math.abs(yw):1,X=x=>sd*x*far-yw*.6;
+  poly(c,[[X(5),-2.4],[X(8.6+1.6*R),-.6],[X(7.8+1.2*R),1.2],[X(9.6+2*R),2.8],[X(7.6+1*R),4.2],[X(8.6+1.4*R),6],[X(5.6),6.6],[X(5),7.8+R],[X(3),6.4]],b);
+  poly(c,[[X(5.4),-.8],[X(7.6+1.2*R),.8],[X(6.8+.8*R),2.4],[X(8.2+1.4*R),4],[X(6.4+.6*R),5],[X(5.2),6.6+R*.6],[X(3.6),5.6]],w);
+  seg(c,X(6.2),.6,X(9+1.4*R),2.6,.7,P);seg(c,X(5.8),3.4,X(8.4+1.2*R),5.2,.7,P);}// Streifen über den Backenbart
+ K.HEADS_FRONT.lion(c,D,SH,col,o);
+ for(const sd of [-1,1]){const x=ex+sd*3.7;rr(c,x-1.7,-6.4+(lp>.5?.8:0),3.4,1.2,w);// weiß über den Augen
+  seg(c,x+sd*2.6,-3.6,x+sd*5.2,-2.4+V.tp,.7,P);seg(c,ex+sd*6.6,-.6,ex+sd*7.6,1.6,.65,P);}// Schläfe, Backe
+ // Stirn: senkrechte Doppelbögen in der Mitte, kleine Striche zu den Seiten
+ rr(c,ex-.4,-7.4,.8,2.4,P);for(const sd of [-1,1]){seg(c,ex+sd*1.3,-7.6,ex+sd*1.8,-5.4,.6,P);seg(c,ex+sd*(2.6+V.fh[0]),-7.4,ex+sd*3.6,-6.2,.55,P);}
+};
+
+// Fell der Tiger (KA9): Farben passend zu den Nahaufnahmen (KATZE_NAH Bauart B), pat = Streifenfarbe. Weißer Bengaltiger als seltene Fassung
+// (braune Streifen, blaue Augen). Sibirischer Tiger heller, Streifen bräunlich.
+K.COATS.bengal=[
+ {id:'orange',name:'Orange',w:8,base:'#c8752e',light:'#f1e6d2',shade:'#9e5520',dark:'#5a2c10',muzzle:'#f4ece0',nose:'#c98c7e',mane:'#f1e6d2',maneDark:'#c8752e',eye:'#d8b234',tuft:'#17100b',pat:'#1b120c'},
+ {id:'deep',name:'Deep orange',w:3,base:'#bd6526',light:'#efe0c8',shade:'#934a1a',dark:'#52260c',muzzle:'#f2e8da',nose:'#c08074',mane:'#efe0c8',maneDark:'#bd6526',eye:'#d3a62e',tuft:'#140d09',pat:'#160f0a'},
+ {id:'white',name:'White',w:1,base:'#e8e0d0',light:'#f6f2ea',shade:'#c4b9a6',dark:'#8c8172',muzzle:'#f8f5ef',nose:'#d9a39a',mane:'#f6f2ea',maneDark:'#e8e0d0',eye:'#8fb3c9',tuft:'#3a2c22',pat:'#4a3a2e'}];
+K.COATS.siberian=[
+ {id:'pale',name:'Pale orange',w:6,base:'#cf8d4e',light:'#f3e9d8',shade:'#a86c34',dark:'#62401e',muzzle:'#f6f0e6',nose:'#c98c7e',mane:'#f3e9d8',maneDark:'#cf8d4e',eye:'#d2a83a',tuft:'#1e140c',pat:'#2a1a10'},
+ {id:'winter',name:'Winter coat',w:3,base:'#d69c62',light:'#f6eee2',shade:'#b07a44',dark:'#6a4826',muzzle:'#f8f3ea',nose:'#cc9284',mane:'#f6eee2',maneDark:'#d69c62',eye:'#d4ab3e',tuft:'#22170e',pat:'#33200f'}];
 })();
