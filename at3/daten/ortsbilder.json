@@ -14,7 +14,7 @@
   {"id": "swamp", "de": "Sumpf", "en": "Swamp", "bauweise": "Pfahlhäuser über Wasser, Schilfdächer, Bohlenwege, Kähne"},
   {"id": "rainforest", "de": "Regenwald", "en": "Rainforest", "bauweise": "Pfahlbauten, Palmblattdächer, Stege, Lichtung im Dickicht, Fluss mit Booten"},
   {"id": "mangrove", "de": "Mangroven", "en": "Mangroves", "bauweise": "Pfahldörfer zwischen Luftwurzeln, Stege über Brackwasser bei Ebbe und Flut, Einbäume, Krabbenreusen, Salz- und Fischtrocknung"},
-  {"id": "tundra", "de": "Tundra", "en": "Tundra", "bauweise": "Grassodenhäuser, Fellzelte, Rentiere, Trockengestelle für Fisch"},
+  {"id": "tundra", "de": "Tundra", "en": "Tundra", "bauweise": "Grassodenhäuser, Fellzelte, Rentiere, Trockengestelle für Fisch; Bohlenwege aus Treibholz über Moor, Kiesplätze mit Feldsteinen, Thingsteine, Sodenhallen mit Walknochentor und Steinmännern (N6c11b)"},
   {"id": "snow", "de": "Schnee, Eis", "en": "Ice Fields", "bauweise": "nur Außenposten: iglu-artige Steinhütten, Robbenfelle, Feuer", "nurAussenposten": true}
  ],
  "siedlungen": [
