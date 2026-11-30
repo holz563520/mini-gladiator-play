@@ -92,7 +92,7 @@ var BIOME={
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],satzJe:{marble:'gneis'},grossPlatz:{ab:4,o:'pflaster-gneis',m:'pflaster-gneisforum'},bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
  savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],posten:'savanne',boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
  conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
- coast:{klasse:'brick',dach:'sattel',satz:'kueste',bilder:'kueste',platz:'bk-kueste-boden',boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
+ coast:{klasse:'brick',dach:'sattel',satz:'kueste',bilder:'kueste',platz:'bk-kueste-boden',gasse:'gasse-kueste',grossPlatz:{ab:4,o:'pflaster-kai',m:'pflaster-kaiforum',q:false},leuchtturm:true,boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',satzKlassen:['brick'],bilder:'sumpf',posten:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
  rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],bilder:'regen',posten:'regen',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
@@ -1035,7 +1035,7 @@ function plan0(opt){
  if(!elend&&opt.ehrensaeulen!==false)ehrensaeulen(P);
  if(!elend&&opt.marktstaende!==false)marktStaende(P,opt);   // N7f1 Marktstände nach Warengruppen, groß nach Handelsmenge (opt.marktstaende:false = Einheitsstand wie vorher)
  if(!elend){flurPlan(P,opt);dauerDinge(P,opt);pferchZaun(P,opt)}
- if(MW||MS)P.dinge=P.dinge.filter(function(d){return d.rolle==='steg'||d.rolle==='bruecke'||!WELT_Z[P.zellen.charAt(d.j*P.W+d.i)]});   // N7a5a2: nichts Gebautes auf Weltwasser und Weltufer   // N6b4b2 Flurgürtel mit Höfen, Feldern und Feldwegen in Bildfeldern, ganz zum Schluss (Hofhäuser vorn in P.bauten; opt.flur:false = wie vorher)   // N6b3b4 Ehrensäulen am Marktplatz (opt.ehrensaeulen:false = wie vorher)
+ if(MW||MS)P.dinge=P.dinge.filter(function(d){return d.rolle==='steg'||d.rolle==='bruecke'||!WELT_Z[P.zellen.charAt(d.j*P.W+d.i)]});if(!elend)leuchtturm(P,opt);   // N7a5a2: nichts Gebautes auf Weltwasser und Weltufer   // N6b4b2 Flurgürtel mit Höfen, Feldern und Feldwegen in Bildfeldern, ganz zum Schluss (Hofhäuser vorn in P.bauten; opt.flur:false = wie vorher)   // N6b3b4 Ehrensäulen am Marktplatz (opt.ehrensaeulen:false = wie vorher)
  if(elendAn(B)&&opt.budenbild!==false&&opt.elendDinge!==false&&(elend||(g>=MAUER_AB&&P.aussen&&P.aussen.buden)))elendDinge(P,seed);   // N6b5b1 Dinge im Elendsviertel (opt.elendDinge:false = wie vorher)
  budenBild(P,opt);   // N6b5a Elendsbuden als Ganzbild (opt.budenbild:false = wie vorher)
  if(SCHLAMM_AUFLAGE&&opt.auflage==='mud'&&opt.schlammAuflage!==false)schlammAuflage(P,seed);   // Auflage Schlamm (Thomas 30.11.2026; Notausschalter SCHLAMM_AUFLAGE oder opt.schlammAuflage:false)
@@ -1249,6 +1249,18 @@ function presseGanz(b){if(!PRESSE_ID[b.id]||!b.tuer||!b.pressfest)return null;va
  return{id:PRESSE_ID[b.id]+'-'+(d>0?'vorn':'hinten'),spiegel:sp,rel:null}}
 // Kleine Presse am Gutshof: Gutshof (Mittelmeer) mit Weinberg bzw. Olivenhain, die größere Fläche entscheidet (gleich: Wein). b.hp = 'wein' | 'oel'.
 function hofPresse(hofart,ku){if(hofart!=='villa-rustica'||!ku)return null;var w=ku.vineyard|0,o=ku['olive-grove']|0;return w||o?(w>=o?'wein':'oel'):null}
+// N6c7b Küste (Thomas 30.11.2026): Leitgebäude Leuchtturm. Vorhandenes ort-teil-lighthouse (2 × 2, Varianten a, b) ab Marktflecken auf dem
+// seewärtigsten freien 2 × 2 aus Kai/Mole (q), nur wenn der Ort Molen hat (Molenkopf, versperrt keinen Kai), kein Ding, kein Eingang davor.
+// Kosten: einmal je Ort, ein Lauf über die Planfelder. Notausschalter: leuchtturm im Biom entfernen oder opt.leuchtturm:false.
+var LEUCHT_IDS=['ort-teil-lighthouse','ort-teil-lighthouse-a','ort-teil-lighthouse-b'];
+function leuchtturm(P,opt){var B=BIOME[P.biom],KU=P.kueste;if(!B||!B.leuchtturm||opt.leuchtturm===false||(P.g|0)<4||!KU||!KU.molen)return;
+ var d=SEE_DIR[KU.seite];if(!d)return;var W=P.W,Z=P.zellen,F=new Uint8Array(W*W),k,x,y,best=null,bw=-1e9;
+ P.dinge.forEach(function(o){var w=o.w||1,h=o.h||1;for(y=o.j-h+1;y<=o.j;y++)for(x=o.i-w+1;x<=o.i;x++)if(x>=0&&y>=0&&x<W&&y<W)F[y*W+x]=1});
+ P.bauten.forEach(function(b){if(!b.tuer)return;var fx=b.tuer[0]+b.tuer[2],fy=b.tuer[1]+b.tuer[3];if(fx>=0&&fy>=0&&fx<W&&fy<W)F[fy*W+fx]=1});
+ var q=function(x,y){return Z.charAt(y*W+x)==='q'&&!F[y*W+x]};
+ for(y=1;y<W;y++)for(x=1;x<W;x++){if(!q(x,y)||!q(x-1,y)||!q(x,y-1)||!q(x-1,y-1))continue;var w=(x-.5)*d[0]+(y-.5)*d[1]+rausch(x,y,(P.seed|0)+191)*.01;if(w>bw){bw=w;best=[x,y]}}
+ if(!best)return;var id=LEUCHT_IDS[Math.floor(rausch(best[0],best[1],(P.seed|0)+192)*LEUCHT_IDS.length)];
+ P.dinge.push({id:id,i:best[0],j:best[1],w:2,h:2,rolle:'leuchtturm',hz:P.hoehe?P.hoehe.charCodeAt(best[1]*W+best[0])-48:0});P.leuchtturm={id:id,i:best[0],j:best[1]}}
 // N6b3b4 Ehrensäulen (Thomas 23.11.2026): nur Biome mit Pflaster (Mittelmeer), ab Marktflecken auf dem Marktplatz, Marktflecken 1, Stadt 2, ab Großstadt 3.
 // Markt = größte zusammenhängende Platzfläche (o) mit einem Marktstand. Stelle: zweite Reihe vom Platzrand (die äußere Reihe bleibt zum Gehen frei),
 // kein Ding darauf, nicht vor oder neben einem Eingang, mindestens EHREN_ABSTAND Felder auseinander; die freien Platzfelder bleiben zusammenhängend.
@@ -2952,11 +2964,17 @@ var PFL_VAR={basalt:{selten:[['e',1/100],['d',1/40],['c',1/14]],ruhig:[['',5],['
 // N6c4 Gebirge, große Orte (Thomas 30.11.2026, Zweig claude/at3-n6c4-mountain-b): BIOME.grossPlatz legt ab Siedlungsgröße ab (Marktflecken = 4) eigene
 // Bodenbilder auf Plätze (Zelle o/q) und Forum (m) statt des weißen Marmorpflasters; Variante nach Lage wie pflasterWahl (ruhig häufig, auffällig selten).
 // Dazu satzJe marble:'gneis' (Grüfte aus Bruchstein). Notausschalter: grossPlatz bzw. satzJe im Biom entfernen.
-var GROSS_VAR={'pflaster-gneis':{selten:[['d',1/45],['e',1/60],['f',1/50]],ruhig:[['',4],['a',2],['b',3],['c',3]]},'pflaster-gneisforum':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',1],['d',3]]}};
+// N6c7b Küste (Thomas 30.11.2026, Zweig claude/at3-n6c7b-coast): BIOME.gasse = eigener Gassenboden für Zelle s (gasse-kueste, Muschelkies, alle Größen),
+// grossPlatz ab Marktflecken: Fischmarkt pflaster-kai auf o, Forum pflaster-kaiforum auf m; q:false lässt Kai und Molen (bk-kueste-boden) wie sie sind.
+// Notausschalter: gasse bzw. grossPlatz im Biom entfernen oder opt.gasse:false / opt.grossPlatz:false.
+var GROSS_VAR={'gasse-kueste':{selten:[['d',1/60],['e',1/80],['f',1/50]],ruhig:[['',4],['a',3],['b',2],['c',2]]},
+ 'pflaster-kai':{selten:[['d',1/60],['e',1/50],['f',1/70],['b',1/40]],ruhig:[['',4],['a',3],['c',2]]},'pflaster-kaiforum':{selten:[['b',1/35],['c',1/45]],ruhig:[['',4],['a',2],['d',3]]},
+ 'pflaster-gneis':{selten:[['d',1/45],['e',1/60],['f',1/50]],ruhig:[['',4],['a',2],['b',3],['c',3]]},'pflaster-gneisforum':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',1],['d',3]]}};
 function grossWahl(id,i,j,seed){var V=GROSS_VAR[id];if(!V)return id;var u=rausch(i,j,seed+137),k,s=0;
  for(k=0;k<V.selten.length;k++){s+=V.selten[k][1];if(u<s)return id+'-'+V.selten[k][0]}
  u=(u-s)/(1-s);var g=0;V.ruhig.forEach(function(r){g+=r[1]});u*=g;for(k=0;k<V.ruhig.length;k++){u-=V.ruhig[k][1];if(u<0)break}var r=V.ruhig[Math.min(k,V.ruhig.length-1)][0];return r?id+'-'+r:id}
-function grossIds(B,P){var L=[];if(B.grossPlatz&&(P.g|0)>=B.grossPlatz.ab)[B.grossPlatz.o,B.grossPlatz.m].forEach(function(id){var V=GROSS_VAR[id];L.push(id);if(V)V.selten.concat(V.ruhig).forEach(function(v){if(v[0])L.push(id+'-'+v[0])})});return L}
+function grossIds(B,P){var L=[];if(B.gasse)L.push(B.gasse,B.gasse+'-a',B.gasse+'-b',B.gasse+'-c',B.gasse+'-d',B.gasse+'-e',B.gasse+'-f');if(B.leuchtturm&&P.leuchtturm)L.push(P.leuchtturm.id);if(B.grossPlatz&&(P.g|0)>=B.grossPlatz.ab)[B.grossPlatz.o,B.grossPlatz.m].forEach(function(id){var V=GROSS_VAR[id];L.push(id);if(V)V.selten.concat(V.ruhig).forEach(function(v){if(v[0])L.push(id+'-'+v[0])})});return L}
+['','-a','-b','-c','-d','-e','-f'].forEach(function(v){SAUM_RANG['gasse-kueste'+v]=3});   // N6c7b: Gras und Feld fransen über den Muschelkies wie über boden-weg
 function pflasterWahl(art,i,j,seed){var V=PFL_VAR[art],u=rausch(i,j,seed+131),k,s=0,id='pflaster-'+art;
  for(k=0;k<V.selten.length;k++){s+=V.selten[k][1];if(u<s)return id+'-'+V.selten[k][0]}
  u=(u-s)/(1-s);var g=0;V.ruhig.forEach(function(r){g+=r[1]});u*=g;for(k=0;k<V.ruhig.length;k++){u-=V.ruhig[k][1];if(u<0)break}var r=V.ruhig[Math.min(k,V.ruhig.length-1)][0];return r?id+'-'+r:id}
@@ -3288,8 +3306,8 @@ function elemente(P,hole,opt){opt=opt||{};var SN=schneeAn(opt),hole0=hole;if(SN)
   if(c==='g'){if(FB&&innen&&P.dauer){var fh=feldBild(P,i,j);if(fh)return fh}var l=B.boden;return l[Math.floor(rausch(i,j,P.seed+1)*l.length*(l.length>1?.75:1))%l.length]}
   if(FB&&innen&&(c==='f'||c==='p')){var fb=feldBild(P,i,j);if(fb)return fb}   // N6b4c1 (Hainboden N6b4c2 oben bei 'g')
   if(P.matsch&&innen&&P.matsch.charAt(j*W+i)==='1')return schlammWahl(i,j,P.seed>>>0);   // Auflage Schlamm
-  if(GP&&innen){var gp=c==='o'||c==='q'?GP.o:c==='m'?GP.m:null;if(gp)return grossWahl(gp,i,j,P.seed|0)}   // N6c4 Gebirge ab Marktflecken
-  if(c==='s')return B.weg;if(c==='o')return weg;if(c==='f'||c==='k')return P.feld||'bk-feld';if(c==='w')return flussWahl(i,j,P.seed);if(c==='q')return weg;if(c==='y')return flussWahl(i,j,P.seed);if(c==='u')return 'boden-sand';if(c==='n'||c==='r')return flussWahl(i,j,P.seed);if(c==='v')return 'boden-sand';return BODEN_ID[c]||'boden-gras'};   // N7a5a2 n, v, r: in der Welt malt der Ort dort nichts (ortsflaeche.js), nur im Editorbild
+  if(GP&&innen){var gp=c==='o'||(c==='q'&&GP.q!==false)?GP.o:c==='m'?GP.m:null;if(gp)return grossWahl(gp,i,j,P.seed|0)}   // N6c4 Gebirge ab Marktflecken
+  if(c==='s')return B.gasse&&opt.gasse!==false?grossWahl(B.gasse,i,j,P.seed|0):B.weg;if(c==='o')return weg;if(c==='f'||c==='k')return P.feld||'bk-feld';if(c==='w')return flussWahl(i,j,P.seed);if(c==='q')return weg;if(c==='y')return flussWahl(i,j,P.seed);if(c==='u')return 'boden-sand';if(c==='n'||c==='r')return flussWahl(i,j,P.seed);if(c==='v')return 'boden-sand';return BODEN_ID[c]||'boden-gras'};   // N7a5a2 n, v, r: in der Welt malt der Ort dort nichts (ortsflaeche.js), nur im Editorbild
  // N6b4b3 Säume: Rang des eigenen Bodens, höherrangige Nachbarn gleicher Höhe (Burgberg-Felder nicht) hängen ihren Saum an (e.su = [[Nachbarbild, Kante, Variante], …])
  if(SN){var bod0=bodenId;bodenId=function(i,j){var id=bod0(i,j),c=i>=0&&j>=0&&i<W&&j<W?P.zellen.charAt(j*W+i):'g',w=schneeWahl(P,c,i,j);return w?id+'|s'+w:id}}   // Schnee-Auflage: Boden mit Schnee
  var SAUM=opt.saum!==false&&!SN,saeume=function(e0,i,j){var p=SAUM_RANG[e0.id];if(p==null||(HZ&&lv(i,j)))return;var su=null,v=Math.floor(rausch(i,j,P.seed+177)*SAUM_VAR),sm=i>=0&&j>=0&&i<W&&j<W&&SAUM_WEG.test(P.zellen.charAt(j*W+i))?1:0;

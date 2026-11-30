@@ -36777,6 +36777,177 @@
    "name": "Hemp Shed W",
    "status": "uebernommen",
    "datei": "obj/elend-wueste-hasch-west.json"
+  },
+  {
+   "id": "gasse-kueste",
+   "version": 2,
+   "typ": 26080,
+   "kat": "boden",
+   "name": "Shell Gravel Lane",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste.json"
+  },
+  {
+   "id": "gasse-kueste-a",
+   "version": 2,
+   "typ": 26081,
+   "kat": "boden",
+   "name": "Shell Gravel Lane A",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste-a.json"
+  },
+  {
+   "id": "gasse-kueste-b",
+   "version": 2,
+   "typ": 26082,
+   "kat": "boden",
+   "name": "Shell Gravel Lane B",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste-b.json"
+  },
+  {
+   "id": "gasse-kueste-c",
+   "version": 2,
+   "typ": 26083,
+   "kat": "boden",
+   "name": "Shell Gravel Lane C",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste-c.json"
+  },
+  {
+   "id": "gasse-kueste-d",
+   "version": 2,
+   "typ": 26084,
+   "kat": "boden",
+   "name": "Shell Gravel Lane D",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste-d.json"
+  },
+  {
+   "id": "gasse-kueste-e",
+   "version": 2,
+   "typ": 26085,
+   "kat": "boden",
+   "name": "Shell Gravel Lane E",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste-e.json"
+  },
+  {
+   "id": "gasse-kueste-f",
+   "version": 2,
+   "typ": 26086,
+   "kat": "boden",
+   "name": "Shell Gravel Lane F",
+   "status": "skizze",
+   "datei": "obj/gasse-kueste-f.json"
+  },
+  {
+   "id": "pflaster-kai",
+   "version": 3,
+   "typ": 26087,
+   "kat": "boden",
+   "name": "Fish Market Slates",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai.json"
+  },
+  {
+   "id": "pflaster-kai-a",
+   "version": 3,
+   "typ": 26088,
+   "kat": "boden",
+   "name": "Fish Market Slates A",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai-a.json"
+  },
+  {
+   "id": "pflaster-kai-b",
+   "version": 3,
+   "typ": 26089,
+   "kat": "boden",
+   "name": "Fish Market Slates B",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai-b.json"
+  },
+  {
+   "id": "pflaster-kai-c",
+   "version": 3,
+   "typ": 26090,
+   "kat": "boden",
+   "name": "Fish Market Slates C",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai-c.json"
+  },
+  {
+   "id": "pflaster-kai-d",
+   "version": 3,
+   "typ": 26091,
+   "kat": "boden",
+   "name": "Fish Market Slates D",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai-d.json"
+  },
+  {
+   "id": "pflaster-kai-e",
+   "version": 3,
+   "typ": 26092,
+   "kat": "boden",
+   "name": "Fish Market Slates E",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai-e.json"
+  },
+  {
+   "id": "pflaster-kai-f",
+   "version": 3,
+   "typ": 26093,
+   "kat": "boden",
+   "name": "Fish Market Slates F",
+   "status": "skizze",
+   "datei": "obj/pflaster-kai-f.json"
+  },
+  {
+   "id": "pflaster-kaiforum",
+   "version": 2,
+   "typ": 26094,
+   "kat": "boden",
+   "name": "Harbour Forum Granite",
+   "status": "skizze",
+   "datei": "obj/pflaster-kaiforum.json"
+  },
+  {
+   "id": "pflaster-kaiforum-a",
+   "version": 1,
+   "typ": 26095,
+   "kat": "boden",
+   "name": "Harbour Forum Granite A",
+   "status": "skizze",
+   "datei": "obj/pflaster-kaiforum-a.json"
+  },
+  {
+   "id": "pflaster-kaiforum-b",
+   "version": 1,
+   "typ": 26096,
+   "kat": "boden",
+   "name": "Harbour Forum Granite B",
+   "status": "skizze",
+   "datei": "obj/pflaster-kaiforum-b.json"
+  },
+  {
+   "id": "pflaster-kaiforum-c",
+   "version": 2,
+   "typ": 26097,
+   "kat": "boden",
+   "name": "Harbour Forum Granite C",
+   "status": "skizze",
+   "datei": "obj/pflaster-kaiforum-c.json"
+  },
+  {
+   "id": "pflaster-kaiforum-d",
+   "version": 1,
+   "typ": 26098,
+   "kat": "boden",
+   "name": "Harbour Forum Granite D",
+   "status": "skizze",
+   "datei": "obj/pflaster-kaiforum-d.json"
   }
  ]
 }
