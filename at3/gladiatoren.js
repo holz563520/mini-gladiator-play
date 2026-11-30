@@ -116,6 +116,8 @@ var ARTEN={
  glaBehandle:function(w){return !!w&&w.pid===Math.floor(w.pid)&&w.pid>=1&&w.gv===Math.floor(w.gv)&&w.gv>=0&&(w.tier===1||w.tier===2||w.tier===3)&&
   w.kosten===Math.floor(w.kosten)&&w.kosten>=0&&w.kosten<=MED_MAX&&istG(w.g)&&w.hp===Math.floor(w.hp)&&w.hp>=0&&w.hp<=100&&(w.ruht===0||w.ruht===1)},      // K0
  glaKauf:function(w){return !!w&&w.i===Math.floor(w.i)&&w.i>=0&&w.i<LOT&&w.tag===Math.floor(w.tag)},
+ glaRekrut:function(w){var gz=function(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b},tx=function(v){return typeof v==='string'&&v.length<=60};      // N10d3b
+  return !!w&&gz(w.k,0,1048575)&&gz(w.nr,0,4194303)&&tx(w.q)&&tx(w.name)&&tx(w.ort)&&gz(w.alter,18,120)&&istG(w.g)},
  bmProbe:function(w){return !!w&&typeof w.id==='string'&&/^[a-z0-9-]{1,60}$/.test(w.id)&&w.kosten===Math.floor(w.kosten)&&w.kosten>=0&&w.kosten<=BH_KOSTEN_MAX},      // N12f2c2b
  glaHeil:function(w){return !!w&&w.tag===Math.floor(w.tag)&&w.tag>=0&&Array.isArray(w.liste)&&w.liste.length<=MAX_G&&w.liste.every(function(e){return !!e&&e.pid===Math.floor(e.pid)&&e.pid>=1&&
   e.gv===Math.floor(e.gv)&&e.gv>=0&&istG(e.g)&&e.hp===Math.floor(e.hp)&&e.hp>=0&&e.hp<=100&&(e.ruht===0||e.ruht===1)})},
@@ -146,11 +148,26 @@ function befehl(z,art,w){
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<w.kosten){melde(a,{tick:z.tick,med:1,ok:0,grund:'no_gold',id:w.pid,kosten:w.kosten});return}
   z.bau.gold-=w.kosten;z.bau.zaehler++;p.g=JSON.parse(JSON.stringify(w.g));p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;
   melde(a,{tick:z.tick,med:1,ok:1,id:w.pid,name:p.g.name,tier:w.tier,kosten:w.kosten});return}
+ if(art==='glaRekrut'){rekrut(z,a,w);return}      // N10d3b
  if(art==='glaKauf'){var k=a.lot[w.i];
   if(w.tag!==a.tag||a.tag!==d||!k){melde(a,{tick:z.tick,ok:0,grund:'gone'});return}
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<PREIS){melde(a,{tick:z.tick,ok:0,grund:'no_gold'});return}
   var id=PERS().dazu(z,a.mx,a.my);if(!id){melde(a,{tick:z.tick,ok:0,grund:'full'});return}
   z.bau.gold-=PREIS;z.bau.zaehler++;a.per[id]=k;a.lot[w.i]=null;a.verkauft++;melde(a,{tick:z.tick,ok:1,id:id,name:k.g.name});return}}
+// N10d3b (30.11.2026): Entführte Person kommt als Gladiator in den eigenen Ludus (Weg 3 aus handlungen-n10d3.js). Das Spiel würfelt im Kampfkern wie am Sklavenmarkt
+// und schickt glaRekrut {k, nr, q, name, alter, ort, g}. Angenommen nur, wenn der dwi-Befehl die Person dieses Orts in den letzten 2 Spieltagen in den Ludus gebracht hat
+// (z.dwi.o[k].weg[nr] = [Tag, 3]) und sie noch nicht da ist (Marke rk am Gladiator). Neue Person am Marktstand wie ein Kauf, Herkunft und Geburtsort = ihr Ort.
+// Spielerschutz: Ist der Park voll, verkaufen die Männer sie weiter (Weg wird 1) und der Spieler bekommt den Preis aus dem Protokoll zurück (einmal).
+// Notausschalter ?n10d3b=0 (das Spiel schickt dann keinen Befehl; hier zusätzlich abgelehnt).
+var RK_AUS=!!(root.location&&/[?&](n10d3b|n10d3)=0/.test(root.location.search||''));
+function rekrut(z,a,w){var O=z.dwi&&z.dwi.o&&z.dwi.o[String(w.k)],e=O&&O.weg&&O.weg[w.nr],key=w.k+':'+w.nr,id;
+ if(RK_AUS||!e||e[1]!==3||tag(z)-(e[0]|0)>2){melde(a,{tick:z.tick,rk:1,ok:0,grund:'gone',name:w.name});return}
+ for(id in a.per)if(a.per[id]&&a.per[id].rk===key)return;      // schon im Ludus (doppelter Befehl)
+ id=PERS().dazu(z,a.mx,a.my);
+ if(!id){var L=z.dwi.log,n=0;for(var i=L.length-1;i>=0;i--)if(L[i].q===w.q&&L[i].ok&&L[i].h==='entfuehren'){n=L[i].preis|0;break}
+  e[1]=1;if(!z.bau)z.bau=BAU().neu();z.bau.gold+=n;z.bau.zaehler++;melde(a,{tick:z.tick,rk:1,ok:0,grund:'full',name:w.name,n:n});return}
+ var g=JSON.parse(JSON.stringify(w.g)),oa=a.orte.filter(function(x){return x[0]===w.k})[0],o={art:oa?ART[oa[1]]:'stadt',ortId:w.k,name:w.ort};      // Ortsart aus der Herkunftsliste, sonst Stadt
+ a.per[id]={g:g,her:o,geb:{ortId:w.k,name:w.ort,x:a.mx,y:a.my},rk:key};melde(a,{tick:z.tick,rk:1,ok:1,id:id,name:g.name,alter:w.alter,ort:w.ort})}
 // Tote nimmt arena.js heraus (G9d3); hier fällt zusätzlich weg, wer nicht mehr in der Personenliste steht
 function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=0;i<g.p.length;i++)da[g.p[i].id]=1;for(var id in a.per)if(!da[id])delete a.per[id]}
 
@@ -183,6 +200,6 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isA
   zg:Array.isArray(d.zg)&&d.zg.length===2&&d.zg.every(function(v){return v===Math.floor(v)&&v>=0})?d.zg.slice():null,zgv:0}}      // N10c2b2a: ohne zg = Zwinger entsteht von selbst      // N12f2c: ohne bh = Bauhütte entsteht von selbst      // K0: ohne md = Medicus entsteht von selbst      // G9d3: ohne hl = ab dem nächsten Tag
 
 var GL={MED_MAX:MED_MAX,STAND:STAND,HEIL_MAX:HEIL_MAX,heil:heil,PREIS:PREIS,LOT:LOT,ORTE:ORTE,GLEICH:GLEICH,ARTEN:ARTEN,start:start,schritt:schritt,befehl:befehl,braucht:braucht,meld:meld,daten:daten,
- abdruck:abdruck,stand:stand,ausStand:ausStand,orteUm:orteUm,istG:istG,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H,BH_RAUM:BH_RAUM,bhRaum:bhRaum,aus:function(v){if(v!=null)BH_AUS=!!v;return BH_AUS}};
+ abdruck:abdruck,stand:stand,rekrut:rekrut,ausStand:ausStand,orteUm:orteUm,istG:istG,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H,BH_RAUM:BH_RAUM,bhRaum:bhRaum,aus:function(v){if(v!=null)BH_AUS=!!v;return BH_AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GL;else root.AT3GLAD=GL;
 })(typeof self!=='undefined'?self:this);

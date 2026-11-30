@@ -20,7 +20,7 @@
    "vermoegenProzent":25,"jeStand":10,"max":200,"min":15,"haltung":-30,"ruf":-10,"sperre":90,"wohlstand":-2,"wohlstandTage":30,
    "en":"{name} spends a few damp days in a cellar until the family pays {erloes} gold. Returned slightly used, deeply offended."},
   {"id":"ludus","code":3,"de":"Eigener Ludus","en":"Your own ludus","en_kurz":"Free recruit. Mildly unwilling.",
-   "hinweis":"Vorschlag: Kein Gold. Die Person verschwindet aus dem Ort und steht als Rekrut im eigenen Ludus (wie ein Kauf am Sklavenmarkt, Herkunft = ihr Ort). Im Spiel erst mit N10d3b (Zelle im Ludus); jetzt nur im Editor-Modell.",
+   "hinweis":"Vorschlag: Kein Gold. Die Person verschwindet aus dem Ort und steht als Rekrut im eigenen Ludus (wie ein Kauf am Sklavenmarkt, Herkunft = ihr Ort). Im Spiel seit N10d3b: offen, sobald der Ludus steht (Marktstand) und Platz hat (höchstens 512 Leute); der Kampfkern würfelt den Gladiator wie am Sklavenmarkt, Name und Alter der Person, Herkunft = ihr Ort.",
    "verschwindet":true,
    "en":"{name} is carried into your ludus in a sack and comes out with a wooden sword. Origin: {ort}. Enthusiasm: pending."}
  ],
@@ -31,7 +31,8 @@
   "arm":"Nobody would pay a copper for them. Try the auction block.",
   "ausgeloest":"Ransomed not long ago. The family is still counting what is left.",
   "zelle":"Your ludus has no cell ready for unwilling guests yet. Coming soon.",
-  "weg":"Choose what happens to them."
+  "weg":"Choose what happens to them.",
+  "voll":"Your ludus is full. Even the broom cupboard has a gladiator in it."
  },
  "texte":{
   "dwi.art.block":"The auction block",
@@ -43,7 +44,10 @@
   "dwi.f.loesegeld":"{name} is back home, {d} goodwill and a new fear of cellars.",
   "dwi.weg.1":"Kidnapped on day {tag}. Last seen on an auction block.",
   "dwi.weg.2":"Ransomed on day {tag}. Still jumps at footsteps.",
-  "dwi.weg.3":"Kidnapped on day {tag}. Now in your ludus."
+  "dwi.weg.3":"Kidnapped on day {tag}. Now in your ludus.",
+  "rk.ok":"{name} ({alter}) from {ort} now trains in your ludus. Still asks about going home. Daily.",
+  "rk.voll":"Your ludus was full. The men sold {name} on and returned your {n} gold.",
+  "rk.gone":"The sack arrived empty. Nobody wants to talk about it."
  },
  "beispiel":{
   "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel), läuft vor den N10d1-Aufträgen (alphabetisch) und nimmt deshalb nur eigene Leute und Aurel: Aurel geht auf den Auktionsblock (Amt an den Nachfolger), Cassivel ist danach wachsam, Dama zahlt Lösegeld (kein zweites Mal), Pip ist zu jung, Nobody hat kein Vermögen für Lösegeld, ohne gewählten Weg geht nichts, dann kommt Brut in den eigenen Ludus, der Kaiser ist zu gut bewacht, die eigene Mira bleibt außen vor. Die Kasse steht dafür auf 400 Gold.",

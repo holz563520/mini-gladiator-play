@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: Übrige Handlungen „Deal with it“ von Arena Theory 3.0, Teil N10d3a: Entführen (Person), Daten in daten/handlungen-n10d3.json.
 // Meldet sich bei handlungen.js an (AT3HANDLUNG.erweitere wie N10c1/N10d1/N10d2); verbinden(H, X) hängt die Daten an und schaltet Entführen ein.
 // Drei Wege (auf.art): Auktionsblock (Gold vom Sklavenhändler, Person verschwindet, Ämter an den Nachfolger), Lösegeld (Familie zahlt, Person kommt zurück,
-// Haltung und Ruf sinken) und eigener Ludus (Person wird Rekrut; nur in Welten mit W.ludus, also im Editor-Modell; im Spiel mit N10d3b).
+// Haltung und Ruf sinken) und eigener Ludus (Person wird Rekrut; im Editor-Modell über W.ludus, im Spiel seit N10d3b, siehe unten „N10d3b“).
 // Angeworbene Spitzel aus N10d1 halbieren den Preis. Nach jeder Entführung ist der Ort eine Weile wachsam, Lösegeld nicht zweimal von derselben Person.
 // Spielerschutz (E15): angeheuerte Entführer, anonym (kein Ereignis mit dem Spieler), nie eigene Leute, nur Erwachsene, niemand schlägt zurück.
 // Kerne: reine Rechnung ohne Zufall und ohne Bildschirm, Kosten nur je Ziel und seinen Kontakten. Notausschalter ?n10d3=0 (meldet sich nicht an, Menü zeigt „kommt“).
@@ -11,6 +11,7 @@ var AUS=!!(root.location&&/[?&]n10d3=0/.test(root.location.search||''));
 var HD=root.AT3HANDLUNG||(typeof require==='function'?require('./handlungen.js'):null);
 var PO=root.AT3POLITIK||(typeof require==='function'?require('./politik.js'):null);
 var BILANZ=['wohlstand','stimmung','handel'];
+var AUS_B=AUS||!!(root.location&&/[?&]n10d3b=0/.test(root.location.search||'')), MAX_P=512, SP=null;   // N10d3b: Notausschalter, Personen im Park höchstens (personen.js MAX_P), Anschluss ans Spiel
 function liste(x){return Array.isArray(x)?x:[]}
 function ids(L){var m={};liste(L).forEach(function(x){if(x&&x.id!=null)m[x.id]=x});return m}
 function X(H){return H&&H.n10d3||null}
@@ -46,13 +47,16 @@ var ENT={
   if(w.id==='loesegeld'){F.push({art:'haltung',ziel:p.id,wert:w.haltung|0,tx:'dwi.f.loesegeld'});if(w.ruf)F.push({art:'ruf',ziel:p.id,wert:w.ruf|0});
    if(ort&&w.wohlstand)F.push({art:'ortsbilanz',ziel:ort,feld:'wohlstand',wert:w.wohlstand|0,bis:tag+(w.wohlstandTage|0)})}
   var OB=E.ortsbilanz||{};if(ort)BILANZ.forEach(function(k){if(OB[k])F.push({art:'ortsbilanz',ziel:ort,feld:k,wert:OB[k]|0,bis:tag+(OB.tage|0)})});
-  if(w.id==='ludus'&&Array.isArray(W.ludus))F.push({art:'rekrut',ziel:p.id,name:p.name,alter:alter(p),ort:ort,stand:stand(H,p)});
+  if(w.id==='ludus'&&zelle(W))F.push({art:'rekrut',ziel:p.id,name:p.name,alter:alter(p),ort:ort,stand:stand(H,p)});
   F.push({art:'entfuehrt',ziel:p.id,person:p.id,ort:ort,code:w.code|0});return F},
  vorschauSatz:function(H,K,W,ctx,auf,r){var E=X(H).entfuehren,w=weg(H,auf.art),i=insider(W,r.obj),t=E.en;
   if(w)t+=fuell(w.en,{erloes:erloes(H,W,r.obj,w),ort:ortName(W,r.ort||r.obj.ort)});if(i)t+=' '+fuell(E.en_insider,{spitzel:i.name});return{dauer:E.dauer,text:t}},
  ereignis:function(){return null}};   // anonym: kein Ereignis mit dem Spieler (E15)
+// N10d3b: Zelle im eigenen Ludus. Editor: W.ludus ist eine Liste. Spiel: Ludus steht (Marktstand, G9c) und hat Platz, dann bekommt die kleine Welt eine leere Liste.
+function spielZelle(){var G=SP&&root.AT3SPIEL&&root.AT3SPIEL.glad;if(AUS_B||!G||!G.platz)return '';return Object.keys(G.per||{}).length<MAX_P?'ok':'voll'}
+function zelle(W){if(!Array.isArray(W.ludus)&&spielZelle()==='ok')W.ludus=[];return Array.isArray(W.ludus)}
 function wegGrund(H,W,r,w){if(w.id==='loesegeld'){if(schon(H,W,r.obj.id))return'ausgeloest';if(erloes(H,W,r.obj,w)<(w.min|0))return'arm'}
- if(w.id==='ludus'&&!Array.isArray(W.ludus))return'zelle';if(wachsam(H,W,r.ort||r.obj.ort||''))return'wachsam';return''}
+ if(w.id==='ludus'&&!zelle(W))return spielZelle()==='voll'?'voll':'zelle';if(wachsam(H,W,r.ort||r.obj.ort||''))return'wachsam';return''}
 
 // ---------- eigene Folgenarten (Anschluss in handlungen.js anwenden): Entführung merken, Rekrut in den Ludus
 function anwendenFolge(X1,f,tag){
@@ -81,13 +85,28 @@ function welt(H,W){var D=X(H);if(!D)return;W.entfuehrungen=liste(W.entfuehrungen
 function auftraege(H){var D=X(H);return D&&D.beispiel?liste(D.beispiel.auftraege):[]}
 
 // verbinden: Daten an handlungen.json hängen, Entführen einschalten (nur der eigene Eintrag)
-var GE={zujung:'Too young.',bewacht:'Too well guarded.',wachsam:'The town is on guard.',arm:'Nobody would pay.',ausgeloest:'Ransomed not long ago.',zelle:'Not yet.',weg:'Choose what happens to them.'};
+var GE={zujung:'Too young.',bewacht:'Too well guarded.',wachsam:'The town is on guard.',arm:'Nobody would pay.',ausgeloest:'Ransomed not long ago.',zelle:'Not yet.',weg:'Choose what happens to them.',voll:'Your ludus is full.'};
 function verbinden(H,D){if(!H||!D)return H;H.n10d3=D;if(AUS)return H;var HA=ids(H.handlungen);
  liste(D.aktiv).forEach(function(a){var h=HA[a.id];if(h){h.aktiv=true;h.schritt=a.schritt}});Object.keys(D.gruendeEn||{}).forEach(function(k){GE[k]=D.gruendeEn[k]});return H}
 function anmelden(){var reg=HD&&HD.erweitere;if(AUS||!reg)return false;var e={};Object.keys(ENT).forEach(function(k){e[k]=ENT[k]});
  e.grundEn=GE;e.anwendenFolge=anwendenFolge;e.pruefen=pruefen;e.welt=welt;e.auftraege=auftraege;reg('entfuehren',e);return true}
 anmelden();
 
-var N={AUS:AUS,verbinden:verbinden,anmelden:anmelden,wege:wege,weg:weg,erloes:erloes,stand:stand,alter:alter,insider:insider,wachsam:wachsam,schon:schon,anwendenFolge:anwendenFolge,ENT:ENT};
+// ---------- N10d3b: Rekrut im Spiel. Nach dem Befehl dwi würfelt der Kampfkern einen Gladiator wie am Sklavenmarkt (KA.wuerfle = makeGladiator(0) + special.roll,
+// 1.0 unverändert, Seed aus Welt, Ort und Nummer), Name und Alter der Person, Herkunft = ihr Ort. Befehl glaRekrut an den Weltkern (gladiatoren.js), der nur annimmt,
+// wenn der dwi-Befehl die Person wirklich in den Ludus gebracht hat (z.dwi … weg = 3). spiel(o): o = {befehl(art, w), quelle() → {KA, v}, seed() → Weltseed}.
+function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
+function spiel(o){if(AUS_B)return false;SP=o||null;return !!SP}
+function nachBefehl(v,R,W,auf,w){if(AUS_B||!SP||!R||auf.art!=='ludus')return null;var f=(R.folgen||[]).filter(function(x){return x.art==='rekrut'})[0];if(!f)return null;
+ var P=ids(W.personen),p=P[f.ziel];if(!p||p.nr==null)return null;var k=v.k|0,nr=p.nr|0,seed=mix((SP.seed()>>>0)^mix(Math.imul(k+1,0x9e3779b1)^mix(nr+0x0d3b)))||1;
+ return Promise.resolve(SP.quelle()).then(function(x){return x.KA.wuerfle({seed:seed,n:1},'',x.v)}).then(function(L){var g=L&&L[0];if(!g)return null;
+  g.name=String(f.name||g.name).slice(0,60);if(f.alter!=null)g.age=f.alter|0;
+  var r={k:k,nr:nr,q:w.q,name:g.name,alter:g.age|0,ort:String(v.ortName||ortName(W,f.ort)).split(', ')[0].slice(0,60),g:g};SP.befehl('glaRekrut',r);return r})
+  .catch(function(e){if(typeof console!=='undefined')console.warn('Ludus-Rekrut:',e);return null})}
+
+// Meldung des Weltkerns {rk:1, ok, grund, name, alter, ort, n} als Satz (Texte aus daten/handlungen-n10d3.json über dealwithit.js)
+function meldText(m){var T=root.AT3DWI&&root.AT3DWI._ui&&root.AT3DWI._ui.T||{},k=m.ok?'rk.ok':m.grund==='full'?'rk.voll':'rk.gone';return fuell(T[k]||'',{name:m.name||'',alter:m.alter|0,ort:m.ort||'',n:m.n|0})}
+
+var N={AUS:AUS,AUS_B:AUS_B,spiel:spiel,nachBefehl:nachBefehl,zelle:zelle,meldText:meldText,verbinden:verbinden,anmelden:anmelden,wege:wege,weg:weg,erloes:erloes,stand:stand,alter:alter,insider:insider,wachsam:wachsam,schon:schon,anwendenFolge:anwendenFolge,ENT:ENT};
 if(typeof module!=='undefined'&&module.exports)module.exports=N;else root.AT3HANDLUNG_N10D3=N;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

@@ -221,6 +221,7 @@ function weiter(v,W,auf,q,kampf){var H=UI.H,K=UI.K,HD=root.AT3HANDLUNG;
  if(auf.handlung==='entfuehren'){var bt=0;R.folgen.forEach(function(f){if(f.art==='gold'&&f.beute&&f.wert>0)bt+=f.wert|0});if(bt)w.bt=bt}   // N10d3a: Erlös vom Auktionsblock oder Lösegeld
  ZU.erg={ok:true,satz:R.satz,text:(kampf&&root.AT3HUNDEHATZ?root.AT3HUNDEHATZ.bericht(H,kampf):[]).concat(folgenText(R.folgen,W,W.tag)),kern:-1};ZU.stufe='fertig';
  v.befehl(w);malen();
+ if(auf.handlung==='entfuehren'&&auf.art==='ludus'&&X3()&&X3().nachBefehl)X3().nachBefehl(v,R,W,auf,w);   // N10d3b: Rekrut würfeln und in den Ludus (handlungen-n10d3.js)
  // Weltkern bucht an der nächsten Tickgrenze: danach neu holen und Ergebnis aus dem Protokoll lesen
  var vv=v;setTimeout(function(){if(ZU.v!==vv)return;Promise.resolve(v.nachher&&v.nachher(q)).then(function(e){if(ZU.v!==vv||ZU.q!==q)return;if(e)ZU.erg.kern=e.ok?1:0;malen()})},400)}
 // ── N10c2: Hunde hetzen im Spiel. Erst kämpfen die Hunde im Kampfkern (kampfanschluss.js, 1.0 unverändert; Quelle setzt spiel.js), dann wirken die Folgen.
