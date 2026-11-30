@@ -92,7 +92,7 @@ var BIOME={
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],satzJe:{marble:'gneis'},grossPlatz:{ab:4,o:'pflaster-gneis',m:'pflaster-gneisforum'},bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
  savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],posten:'savanne',boden:['boden-gras','boden-sand'],weg:'boden-sand',baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},
  conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
- coast:{klasse:'brick',dach:'sattel',satz:'kueste',platz:'bk-kueste-boden',boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
+ coast:{klasse:'brick',dach:'sattel',satz:'kueste',bilder:'kueste',platz:'bk-kueste-boden',boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true},
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',satzKlassen:['brick'],bilder:'sumpf',posten:'sumpf',boden:['boden-erde','boden-gras'],weg:'boden-erde',baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
  rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],bilder:'regen',posten:'regen',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
@@ -2397,6 +2397,7 @@ function hofBildAn(P,opt){var B=BIOME[P.biom];return !!(B&&(B.felder||B.bilder)&
 // Laubwald (Thomas 27.11.2026): Biome mit eigenen Bildern (B.bilder, z. B. 'laub') bekommen Hof- und Budenbilder unter eigener Kennung
 // (hof-<bilder>-<art>-…, elend-<bilder>-bude-…, tools/at3-laubwald-hof.py); keine Presse am Gutshof (Mostpresse ist ins Waldgut gemalt), Drogenbuden als elend-<bilder>-<opium|hasch>-…, keine Außenpostenbilder.
 // Sumpf (Thomas 28.11.2026): bilder:'sumpf' (hof-sumpf-…, elend-sumpf-bude-…, tools/at3-sumpf-hof.py: Pfahlhäuser, Schilf, Stege, Kähne).
+// Küste (Thomas 30.11.2026, N6c7): bilder:'kueste' (hof-kueste-…, elend-kueste-bude-…, elend-kueste-opium/hasch-…, tools/at3-biom-coast.py: Teerbretter, Schiefer, Netze, Kähne, Salzgarten).
 // Notausschalter: Angabe bilder im Biom entfernen.
 function elendAn(B){return !!(B&&(B.felder||B.bilder))}
 function hofTuerOff(r,s){var c=s>>1;return r==='sued'||r==='west'?c:s-1-c}

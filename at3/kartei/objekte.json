@@ -34455,6 +34455,726 @@
    "name": "Granite Forum Blocks D",
    "status": "skizze",
    "datei": "obj/pflaster-gneisforum-d.json"
+  },
+  {
+   "id": "hof-kueste-cottage-1-sued",
+   "version": 2,
+   "typ": 26000,
+   "kat": "anlage",
+   "name": "Fisher Cottage 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-1-sued.json"
+  },
+  {
+   "id": "hof-kueste-cottage-1-ost",
+   "version": 2,
+   "typ": 26001,
+   "kat": "anlage",
+   "name": "Fisher Cottage 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-1-ost.json"
+  },
+  {
+   "id": "hof-kueste-cottage-1-nord",
+   "version": 1,
+   "typ": 26002,
+   "kat": "anlage",
+   "name": "Fisher Cottage 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-1-nord.json"
+  },
+  {
+   "id": "hof-kueste-cottage-1-west",
+   "version": 2,
+   "typ": 26003,
+   "kat": "anlage",
+   "name": "Fisher Cottage 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-1-west.json"
+  },
+  {
+   "id": "hof-kueste-cottage-2-sued",
+   "version": 1,
+   "typ": 26004,
+   "kat": "anlage",
+   "name": "Fisher Cottage 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-2-sued.json"
+  },
+  {
+   "id": "hof-kueste-cottage-2-ost",
+   "version": 1,
+   "typ": 26005,
+   "kat": "anlage",
+   "name": "Fisher Cottage 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-2-ost.json"
+  },
+  {
+   "id": "hof-kueste-cottage-2-nord",
+   "version": 1,
+   "typ": 26006,
+   "kat": "anlage",
+   "name": "Fisher Cottage 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-2-nord.json"
+  },
+  {
+   "id": "hof-kueste-cottage-2-west",
+   "version": 1,
+   "typ": 26007,
+   "kat": "anlage",
+   "name": "Fisher Cottage 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-2-west.json"
+  },
+  {
+   "id": "hof-kueste-cottage-3-sued",
+   "version": 2,
+   "typ": 26008,
+   "kat": "anlage",
+   "name": "Fisher Cottage 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-3-sued.json"
+  },
+  {
+   "id": "hof-kueste-cottage-3-ost",
+   "version": 2,
+   "typ": 26009,
+   "kat": "anlage",
+   "name": "Fisher Cottage 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-3-ost.json"
+  },
+  {
+   "id": "hof-kueste-cottage-3-nord",
+   "version": 1,
+   "typ": 26010,
+   "kat": "anlage",
+   "name": "Fisher Cottage 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-3-nord.json"
+  },
+  {
+   "id": "hof-kueste-cottage-3-west",
+   "version": 2,
+   "typ": 26011,
+   "kat": "anlage",
+   "name": "Fisher Cottage 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-cottage-3-west.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-1-sued",
+   "version": 2,
+   "typ": 26012,
+   "kat": "anlage",
+   "name": "Fisher Farm 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-1-sued.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-1-ost",
+   "version": 2,
+   "typ": 26013,
+   "kat": "anlage",
+   "name": "Fisher Farm 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-1-ost.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-1-nord",
+   "version": 2,
+   "typ": 26014,
+   "kat": "anlage",
+   "name": "Fisher Farm 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-1-nord.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-1-west",
+   "version": 1,
+   "typ": 26015,
+   "kat": "anlage",
+   "name": "Fisher Farm 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-1-west.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-2-sued",
+   "version": 2,
+   "typ": 26016,
+   "kat": "anlage",
+   "name": "Fisher Farm 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-2-sued.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-2-ost",
+   "version": 2,
+   "typ": 26017,
+   "kat": "anlage",
+   "name": "Fisher Farm 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-2-ost.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-2-nord",
+   "version": 1,
+   "typ": 26018,
+   "kat": "anlage",
+   "name": "Fisher Farm 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-2-nord.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-2-west",
+   "version": 2,
+   "typ": 26019,
+   "kat": "anlage",
+   "name": "Fisher Farm 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-2-west.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-3-sued",
+   "version": 2,
+   "typ": 26020,
+   "kat": "anlage",
+   "name": "Fisher Farm 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-3-sued.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-3-ost",
+   "version": 2,
+   "typ": 26021,
+   "kat": "anlage",
+   "name": "Fisher Farm 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-3-ost.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-3-nord",
+   "version": 2,
+   "typ": 26022,
+   "kat": "anlage",
+   "name": "Fisher Farm 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-3-nord.json"
+  },
+  {
+   "id": "hof-kueste-farmstead-3-west",
+   "version": 1,
+   "typ": 26023,
+   "kat": "anlage",
+   "name": "Fisher Farm 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-farmstead-3-west.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-1-sued",
+   "version": 2,
+   "typ": 26024,
+   "kat": "anlage",
+   "name": "Salt Manor 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-1-sued.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-1-ost",
+   "version": 2,
+   "typ": 26025,
+   "kat": "anlage",
+   "name": "Salt Manor 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-1-ost.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-1-nord",
+   "version": 2,
+   "typ": 26026,
+   "kat": "anlage",
+   "name": "Salt Manor 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-1-nord.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-1-west",
+   "version": 2,
+   "typ": 26027,
+   "kat": "anlage",
+   "name": "Salt Manor 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-1-west.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-2-sued",
+   "version": 1,
+   "typ": 26028,
+   "kat": "anlage",
+   "name": "Salt Manor 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-2-sued.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-2-ost",
+   "version": 1,
+   "typ": 26029,
+   "kat": "anlage",
+   "name": "Salt Manor 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-2-ost.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-2-nord",
+   "version": 1,
+   "typ": 26030,
+   "kat": "anlage",
+   "name": "Salt Manor 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-2-nord.json"
+  },
+  {
+   "id": "hof-kueste-villa-rustica-2-west",
+   "version": 1,
+   "typ": 26031,
+   "kat": "anlage",
+   "name": "Salt Manor 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-villa-rustica-2-west.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-1-sued",
+   "version": 2,
+   "typ": 26032,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-1-sued.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-1-ost",
+   "version": 2,
+   "typ": 26033,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-1-ost.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-1-nord",
+   "version": 2,
+   "typ": 26034,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-1-nord.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-1-west",
+   "version": 2,
+   "typ": 26035,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-1-west.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-2-sued",
+   "version": 1,
+   "typ": 26036,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-2-sued.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-2-ost",
+   "version": 1,
+   "typ": 26037,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-2-ost.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-2-nord",
+   "version": 1,
+   "typ": 26038,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-2-nord.json"
+  },
+  {
+   "id": "hof-kueste-herders-camp-2-west",
+   "version": 1,
+   "typ": 26039,
+   "kat": "anlage",
+   "name": "Salt Marsh Fold 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-kueste-herders-camp-2-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-1-sued",
+   "version": 1,
+   "typ": 26040,
+   "kat": "anlage",
+   "name": "Driftwood Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-1-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-1-ost",
+   "version": 1,
+   "typ": 26041,
+   "kat": "anlage",
+   "name": "Driftwood Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-1-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-1-nord",
+   "version": 1,
+   "typ": 26042,
+   "kat": "anlage",
+   "name": "Driftwood Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-1-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-1-west",
+   "version": 1,
+   "typ": 26043,
+   "kat": "anlage",
+   "name": "Driftwood Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-1-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-2-sued",
+   "version": 2,
+   "typ": 26044,
+   "kat": "anlage",
+   "name": "Boat-Roof Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-2-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-2-ost",
+   "version": 2,
+   "typ": 26045,
+   "kat": "anlage",
+   "name": "Boat-Roof Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-2-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-2-nord",
+   "version": 2,
+   "typ": 26046,
+   "kat": "anlage",
+   "name": "Boat-Roof Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-2-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-2-west",
+   "version": 2,
+   "typ": 26047,
+   "kat": "anlage",
+   "name": "Boat-Roof Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-2-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-3-sued",
+   "version": 1,
+   "typ": 26048,
+   "kat": "anlage",
+   "name": "Net and Mud Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-3-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-3-ost",
+   "version": 1,
+   "typ": 26049,
+   "kat": "anlage",
+   "name": "Net and Mud Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-3-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-3-nord",
+   "version": 1,
+   "typ": 26050,
+   "kat": "anlage",
+   "name": "Net and Mud Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-3-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-3-west",
+   "version": 1,
+   "typ": 26051,
+   "kat": "anlage",
+   "name": "Net and Mud Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-3-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-4-sued",
+   "version": 1,
+   "typ": 26052,
+   "kat": "anlage",
+   "name": "Salt Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-4-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-4-ost",
+   "version": 1,
+   "typ": 26053,
+   "kat": "anlage",
+   "name": "Salt Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-4-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-4-nord",
+   "version": 1,
+   "typ": 26054,
+   "kat": "anlage",
+   "name": "Salt Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-4-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-4-west",
+   "version": 1,
+   "typ": 26055,
+   "kat": "anlage",
+   "name": "Salt Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-4-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-5-sued",
+   "version": 1,
+   "typ": 26056,
+   "kat": "anlage",
+   "name": "Patchwork Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-5-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-5-ost",
+   "version": 1,
+   "typ": 26057,
+   "kat": "anlage",
+   "name": "Patchwork Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-5-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-5-nord",
+   "version": 1,
+   "typ": 26058,
+   "kat": "anlage",
+   "name": "Patchwork Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-5-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-5-west",
+   "version": 1,
+   "typ": 26059,
+   "kat": "anlage",
+   "name": "Patchwork Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-5-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-6-sued",
+   "version": 1,
+   "typ": 26060,
+   "kat": "anlage",
+   "name": "Shack of Old Hulls S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-6-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-6-ost",
+   "version": 1,
+   "typ": 26061,
+   "kat": "anlage",
+   "name": "Shack of Old Hulls E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-6-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-6-nord",
+   "version": 1,
+   "typ": 26062,
+   "kat": "anlage",
+   "name": "Shack of Old Hulls N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-6-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-6-west",
+   "version": 1,
+   "typ": 26063,
+   "kat": "anlage",
+   "name": "Shack of Old Hulls W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-6-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-7-sued",
+   "version": 1,
+   "typ": 26064,
+   "kat": "anlage",
+   "name": "Sinking Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-7-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-7-ost",
+   "version": 1,
+   "typ": 26065,
+   "kat": "anlage",
+   "name": "Sinking Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-7-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-7-nord",
+   "version": 1,
+   "typ": 26066,
+   "kat": "anlage",
+   "name": "Sinking Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-7-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-7-west",
+   "version": 1,
+   "typ": 26067,
+   "kat": "anlage",
+   "name": "Sinking Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-7-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-8-sued",
+   "version": 1,
+   "typ": 26068,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-8-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-8-ost",
+   "version": 1,
+   "typ": 26069,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-8-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-8-nord",
+   "version": 1,
+   "typ": 26070,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-8-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-8-west",
+   "version": 1,
+   "typ": 26071,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-8-west.json"
+  },
+  {
+   "id": "elend-kueste-opium-sued",
+   "version": 1,
+   "typ": 26072,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-opium-sued.json"
+  },
+  {
+   "id": "elend-kueste-opium-ost",
+   "version": 1,
+   "typ": 26073,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-opium-ost.json"
+  },
+  {
+   "id": "elend-kueste-opium-nord",
+   "version": 1,
+   "typ": 26074,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-opium-nord.json"
+  },
+  {
+   "id": "elend-kueste-opium-west",
+   "version": 1,
+   "typ": 26075,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-opium-west.json"
+  },
+  {
+   "id": "elend-kueste-hasch-sued",
+   "version": 1,
+   "typ": 26076,
+   "kat": "anlage",
+   "name": "Hemp Shed S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-hasch-sued.json"
+  },
+  {
+   "id": "elend-kueste-hasch-ost",
+   "version": 1,
+   "typ": 26077,
+   "kat": "anlage",
+   "name": "Hemp Shed E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-hasch-ost.json"
+  },
+  {
+   "id": "elend-kueste-hasch-nord",
+   "version": 1,
+   "typ": 26078,
+   "kat": "anlage",
+   "name": "Hemp Shed N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-hasch-nord.json"
+  },
+  {
+   "id": "elend-kueste-hasch-west",
+   "version": 1,
+   "typ": 26079,
+   "kat": "anlage",
+   "name": "Hemp Shed W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-hasch-west.json"
   }
  ]
 }
