@@ -47,7 +47,7 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
 </head>
 <body>
 <header><h1>Stier-Editor</h1><small>Testversion · Stiere und Ochsen · Bedienung Deutsch, Inhalte der Tiere Englisch · Stand ST2: Körper, Werte, Gangarten, Antritt, Bremsen, Scharren, Grasen, Hinlegen und Aufstehen, Mimik, Wenden über die Vorderansicht · Kampf: <a href="stier-kampf.html" style="color:inherit">Stier-Kampf-Editor</a> (ST3a1)</small></header>
-<nav><button data-tab="rassen" class="on">Rassen</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="stall" id="stallReiter">Stall</button><button data-tab="laute" id="lautReiter">Laute</button><button data-tab="messung">Messung</button></nav>
+<nav><button data-tab="rassen" class="on">Rassen</button><button data-tab="koerper">Körper</button><button data-tab="bewegung">Bewegung</button><button data-tab="stall" id="stallReiter">Stall</button><button data-tab="laute" id="lautReiter">Laute</button><button data-tab="welt" id="weltReiter">Weltgrafik</button><button data-tab="messung">Messung</button></nav>
 <main>
 <section id="rassen" class="on">
  <div class="reihe"><label>Sortiert nach <select id="ordnung"><option value="bauart">Bauart</option><option value="kampf">Kampfklasse (Stier)</option><option value="zug">Zugklasse (Ochse)</option></select></label>
@@ -103,6 +103,9 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="lautText"></div>
  <table id="lautTabelle" style="margin-top:10px"></table>
 </section>
+<section id="welt">
+ <div id="weltBox"><p class="hinweis">Weltgrafik (ST6): wird beim Öffnen geladen.</p></div>
+</section>
 <section id="messung">
  <p class="hinweis">Misst, wie lange das Zeichnen eines Rinds dauert (Mittel über viele Bilder). Auf dem Handy messen, das zählt.</p>
  <div class="reihe"><button id="messen">Messen</button><label><input type="checkbox" id="herde" checked> Herde: 40 Rinder laufend zeichnen</label></div>
@@ -111,9 +114,9 @@ table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line)
  <div class="hinweis" id="herdeText"></div>
 </section>
 </main>
-<script src="stier.js?v=0c836eb5"></script>
-<script src="stier-koepfe.js?v=0c836eb5"></script>
-<script src="stier-mini.js?v=0c836eb5"></script>
-<script src="stier-editor.js?v=0c836eb5"></script>
+<script src="stier.js?v=9fb57bac"></script>
+<script src="stier-koepfe.js?v=9fb57bac"></script>
+<script src="stier-mini.js?v=9fb57bac"></script>
+<script src="stier-editor.js?v=9fb57bac"></script>
 </body>
 </html>

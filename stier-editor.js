@@ -3,6 +3,7 @@
 // ARENA THEORY · STIER-EDITOR (dist/stier-editor.html): Rassen ansehen (Stier und Ochse), Körper, Hörner, Haltungen und Werte prüfen, Zeichenzeit messen.
 // Reiter Stall (ST9): Stand im Stall, Stand hinter Balken, Pferch; Verhalten von selbst oder einzeln (stier-stall.js, erst beim Öffnen geladen).
 // Reiter Laute (ST10): jeden Laut je Rasse abspielen (stier-sound.js, erst beim Öffnen geladen).
+// Reiter Weltgrafik (ST6): AT3-64-Bilder der Kartei, Probeboden, Messung (tier-weltgrafik.js, erst beim Öffnen geladen).
 // Reiter Bewegung (ST2): Gangarten, Antritt, Bremsen, Scharren, Kopf senken, Grasen, Hinlegen und Aufstehen, Mimik, die drei Arten zu wenden; Zeitlupe und Einzelbild.
 // Bedienung Deutsch, Inhalte der Tiere Englisch. Lädt nur die Stierdateien, nicht das Spiel. Wächst mit jedem Schritt in STIER_FAHRPLAN.md.
 // Aufbau wie der Katzen- und der Bären-Editor (dist/katze-editor.js, dist/baer-editor.js). Im Master-Editor verlinkt: Menü Kampf → Tiere.
@@ -151,7 +152,7 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
 // Notausschalter: ?stierStall=0 blendet den Reiter aus.
 const ST={rate:1,pause:false,step:0,ms:null,real:0,pens:[{kind:'stand',breed:S.FIRST,form:'ox',two:true,seed:1},{kind:'box',breed:S.FIRST,form:'bull',two:false,seed:2},{kind:'pen',breed:'bison',form:'bull',two:false,seed:3}]};ED.st=ST;
 if(new URLSearchParams(location.search).get('stierStall')==='0')$('stallReiter').remove();
-const ladeJs=(name,ok)=>{const V='0c836eb5',v=V.startsWith('__')?Date.now().toString(36):V;return new Promise((res,no)=>{const s=el('script',{src:name+'?v='+v});s.onload=()=>{ok&&ok();res();};s.onerror=no;document.head.append(s);});};
+const ladeJs=(name,ok)=>{const V='9fb57bac',v=V.startsWith('__')?Date.now().toString(36):V;return new Promise((res,no)=>{const s=el('script',{src:name+'?v='+v});s.onload=()=>{ok&&ok();res();};s.onerror=no;document.head.append(s);});};
 function stLaden(){if(ST.load)return ST.load;return ST.load=Promise.all([ladeJs('stier-stall.js'),S.audio?null:ltLaden()]).then(stBauen);}
 function stSetzen(){const Z=S.stall;Z.setPens(ST.pens.map(c=>{const ox=c.form==='ox',L=[S.create(c.breed,c.seed*7919+20261129,c.form)];if(c.two&&ox)L.push(S.create(c.breed,c.seed*104729+7,c.form));return {kind:c.kind,cows:L};}));
  const W=$('stWer'),old=W.value;W.innerHTML='';Z.pens.forEach((p,i)=>p&&p.cows.forEach((ct,j)=>W.append(el('option',{value:i+','+j},Z.KINDS[p.kind].de+' · '+ct.D.name+' ('+S.breed(ct.D.breed).name+', '+FORM[ct.D.form]+')'))));if([...W.options].some(o=>o.value===old))W.value=old;}
@@ -176,11 +177,18 @@ function stall(real){const Z=S.stall;if(!Z){stLaden();return;}const cv=$('stBild
  if(ct){const s=ct.D.stats,A=ct.z.act?Z.ACTS[ct.z.act]:null;$('stText').textContent=ct.D.name+' · '+S.breed(ct.D.breed).name+' · '+FORM[ct.D.form]+' · Wildheit '+s.wild+', Folgsamkeit '+s.folg+', Ausdauer '+s.ausdauer+' · '+(A?A.de+' ('+A.en+')':'wartet')+' · Zeit '+Z.t.toFixed(2)+' s'+(ST.pause?' · PAUSE':'')+(ST.ms!=null?' · ganzes Bild mit allen Rindern: '+ST.ms.toFixed(2)+' ms':'')+(S.audio?.off?' · stumm (?stierLaut=0)':'');}}
 document.querySelector('nav button[data-tab=stall]')?.addEventListener('click',()=>stLaden());
 
+// ---------------------------------------------------------------- Reiter Weltgrafik (ST6): AT3-64-Bilder aus der Kartei (dist/tier-weltgrafik.js, erst beim Öffnen geladen)
+// Erzeugt mit tools/at3-stier.cjs, gemessen im Prüfstand des Master-Editors. Notausschalter: ?stierWelt=0 blendet den Reiter aus.
+if(new URLSearchParams(location.search).get('stierWelt')==='0')$('weltReiter').remove();
+let weltGeladen=null;
+document.querySelector('nav button[data-tab=welt]')?.addEventListener('click',()=>{if(weltGeladen)return;
+ weltGeladen=ladeJs('tier-weltgrafik.js').then(()=>TIER_WELT.reiter($('weltBox'),{praefix:'stier-',basis:'at3/',titel:'Stiere und Ochsen',werkzeug:'tools/at3-stier.cjs'})).catch(e=>{weltGeladen=null;$('weltBox').textContent='Weltgrafik nicht geladen: '+e.message;});});
+
 // ---------------------------------------------------------------- Reiter Laute (ST10): dist/stier-sound.js wird erst beim ersten Öffnen nachgeladen
 // Notausschalter: ?stierLaut=0 macht alle Laute stumm (in stier-sound.js), ?stierLautReiter=0 blendet den Reiter aus.
 const LT={breed:S.FIRST,form:'bull',D:null,kind:'moo',timer:null,load:null};ED.lt=LT;
 if(new URLSearchParams(location.search).get('stierLautReiter')==='0')$('lautReiter').remove();
-function ltLaden(){if(LT.load)return LT.load;const V='0c836eb5',v=V.startsWith('__')?Date.now().toString(36):V;
+function ltLaden(){if(LT.load)return LT.load;const V='9fb57bac',v=V.startsWith('__')?Date.now().toString(36):V;
  return LT.load=new Promise((ok,no)=>{const s=el('script',{src:'stier-sound.js?v='+v});s.onload=()=>{ltBauen();ok();};s.onerror=no;document.head.append(s);});}
 const RUF={moo:'muht',grunt:'grunzt',roar:'grollt'};
 function ltTier(seed){LT.D=S.create(LT.breed,seed,LT.form);const A=S.audio,P=A.profileOf(LT.breed),p=A.pitchOf(LT.D);

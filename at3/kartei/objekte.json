@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34017,
+ "typMax": 34028,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -22152,6 +22152,105 @@
    "name": "Jetty Ramp",
    "status": "skizze",
    "datei": "obj/steg-rampe-w.json"
+  },
+  {
+   "id": "stier-karren",
+   "version": 1,
+   "typ": 34028,
+   "kat": "karren",
+   "name": "Ox Cart, Empty",
+   "status": "uebernommen",
+   "datei": "obj/stier-karren.json"
+  },
+  {
+   "id": "stier-lidia-bull",
+   "version": 2,
+   "typ": 34018,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-bull.json"
+  },
+  {
+   "id": "stier-lidia-bull-gespann",
+   "version": 2,
+   "typ": 34022,
+   "kat": "karren",
+   "name": "Spanish Fighting Bull Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-bull-gespann.json"
+  },
+  {
+   "id": "stier-lidia-bull-grasen",
+   "version": 2,
+   "typ": 34020,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-bull-grasen.json"
+  },
+  {
+   "id": "stier-lidia-bull-liegen",
+   "version": 2,
+   "typ": 34019,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-bull-liegen.json"
+  },
+  {
+   "id": "stier-lidia-bull-zug",
+   "version": 2,
+   "typ": 34021,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-bull-zug.json"
+  },
+  {
+   "id": "stier-lidia-ox",
+   "version": 2,
+   "typ": 34023,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-ox.json"
+  },
+  {
+   "id": "stier-lidia-ox-gespann",
+   "version": 2,
+   "typ": 34027,
+   "kat": "karren",
+   "name": "Spanish Fighting Bull Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-ox-gespann.json"
+  },
+  {
+   "id": "stier-lidia-ox-grasen",
+   "version": 2,
+   "typ": 34025,
+   "kat": "tier",
+   "name": "Fighting Bull Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-ox-grasen.json"
+  },
+  {
+   "id": "stier-lidia-ox-liegen",
+   "version": 2,
+   "typ": 34024,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-ox-liegen.json"
+  },
+  {
+   "id": "stier-lidia-ox-zug",
+   "version": 2,
+   "typ": 34026,
+   "kat": "tier",
+   "name": "Spanish Fighting Bull Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-lidia-ox-zug.json"
   },
   {
    "id": "tempel-banner-gross-ohne",

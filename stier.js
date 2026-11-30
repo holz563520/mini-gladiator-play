@@ -402,10 +402,11 @@ const LT=[1,0,0,1,0,0],SAND=['#d9c79d','#b89f72','#c9b386'];
 function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000,bull=D.form!=='ox';
  const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,hf=SH.hoof,seed=D.seed%1000;
  // plain: genau von der Seite (wie ST1, bei Blick nach links wird die Zeichenfläche gespiegelt). Sonst gedreht: cX, sX Drehung des Rumpfs, lam Schräglage in der Kurve.
- const sn=Math.sin(R.th),cs=Math.cos(R.th),plain=sn<.002&&Math.abs(R.lean)<.002,cX=plain?1:cs,sX=plain?0:sn,cD=plain?(cs<0?-1:1):cs,lam=plain?0:R.lean,aX=Math.abs(cX);if(plain&&cs<0)face=-face;
+ const back=!!opt.back&&Math.sin(R.th)<-.002,dkk=opt.dk??DK;// ST6 Weltgrafik: back = schräg von hinten (nur mit opt.back), dk = Tiefe im Bild (Karte 0,5 statt DK)
+ const sn=Math.sin(R.th),cs=Math.cos(R.th),plain=!back&&sn<.002&&Math.abs(R.lean)<.002,cX=plain?1:cs,sX=plain?0:sn,cD=plain?(cs<0?-1:1):cs,lam=plain?0:R.lean,aX=Math.abs(cX);if(plain&&cs<0)face=-face;
  const base=col.base,light=col.light,shade=col.shade,dark=col.dark,farC=mix(shade,dark,.6),nearC=mix(base,light,.3),nearLo=mix(base,light,.42),jcN=mix(base,light,.55);
- const PX=(x,y,z)=>x*cX-(z-lam*y)*sX,DY=(x,z)=>DK*(x*sX+z*cD);
- const lay=z=>{if(plain){TM=null;return;}LT[0]=cX;LT[1]=DK*sX;LT[2]=lam*sX;LT[4]=-z*sX;LT[5]=DK*z*cD;TM=LT;};
+ const PX=(x,y,z)=>x*cX-(z-lam*y)*sX,DY=(x,z)=>dkk*(x*sX+z*cD);
+ const lay=z=>{if(plain){TM=null;return;}LT[0]=cX;LT[1]=dkk*sX;LT[2]=lam*sX;LT[4]=-z*sX;LT[5]=dkk*z*cD;TM=LT;};
  c.save();c.translate(px,py);c.scale(k,k);
  if(!opt.noShadow){c.fillStyle='#1c140c50';c.beginPath();c.ellipse(face*PX(R.cx+5,0,0)*sz,1,((L*.5+19+R.lie*4)*aX+13*(1-aX))*sz,(3.8+R.lie+2.5*(1-aX))*sz,0,0,TAU);c.fill();}
  c.scale(face*sz,sz);GS=(opt.px||STIER.PX)/sz;TM=null;TS=1;
@@ -425,7 +426,16 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
   if(m>.3)rr(c,x-e*2.4*hf*lw-(e<0?1.3*hf:0),Math.min(y+.4,bot-1.5*hf)+of,1.3*hf,1.5*hf,col.hoof);}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sX+l.zs*ZW*cD,LS=plain?R.legs:[...R.legs].sort((p,q)=>dep(p)-dep(q));
- for(const l of LS)if(dep(l)<0)drawLeg(l);
+ // ---- Hals mit Wamme: der Hals setzt tief und breit an der Schulter an, die Wamme hängt von der Kehle bis zur Vorbrust. Der Kopf führt die Drehung, der Hals schwenkt mit.
+ const hs=SH.headS,nw=21*SH.neckW*bk,hw=12.6*hs,cH=plain?1:Math.cos(R.thH),sH=plain?0:Math.sin(R.thH),aH=Math.abs(cH),nl=R.hcx-R.nbx;
+ const NBX=PX(R.nbx,R.nby,0),HX=NBX+nl*cH,HO=dkk*(R.nbx*sX+nl*sH),HY=R.hcy+HO,SX=PX(sx,sy,0),SO=DY(sx,0),cN=(cX+cH)/2;TM=null;
+ const thx=HX-2*hs*cH,thy=HY+6.2*hs,bx=SX+8.5*cX,byb=sy+(7.4+4.2*SH.chest)*bk-2.5+SO;
+ const neckDraw=()=>{TM=null;
+ if(SH.dewlap>.05&&!back){const dl=SH.dewlap,mxx=lerp(thx,bx,.55),myy=lerp(thy,byb,.55),dw=plain?1:Math.max(aX,.35)*(cN<0?-1:1);
+  poly(c,[[thx-dw,gy(thy-2)],[thx+1.5*dw,gy(thy+1.4*dl)],[mxx+2.4*dl*dw,gy(myy+3.4*dl)],[bx+1.6*dl*dw,gy(byb+1.2*dl)],[bx-5*dw,gy(byb-2)],[SX+2*cX,gy(sy+2)+SO]],mix(base,shade,.45));}
+ limb(c,PX(sx+2.5*Tx,sy,0),Math.min(sy+2.5*Ty+.5,G-nw/2)+SO,HX-1.5*cH,Math.min(R.hcy+.5,G-hw/2)+HO,nw,hw,base);lay(0);
+ };
+ const tailDraw=()=>{
  // ---- Schwanz: lange Rute, hängt fast senkrecht bis unter das Sprunggelenk, am Ende die Quaste. Beim Wenden hängt er nach (eigener Winkel), im Galopp steht er hoch.
  {const n=9,len=4.3*SH.tail,w0=3.4*bk,sway=Math.sin(t*.8+R.ph)*.05+Math.sin(t*2.1+R.ph*2)*.02,up=[],dn=[],cT=plain?1:Math.cos(R.thT),x0=hx-Tx*8.6*bk*SH.rump+Nx*6.4*bk,y0=hy-Ty*8.6*bk*SH.rump+Ny*6.4*bk,X0=PX(x0,y0,0),o0=DY(x0,0);let x=x0,y=y0;TM=null;
   const Q=xx=>X0+(xx-x0)*cT;
@@ -433,6 +443,35 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
    if(i){x+=ca*len;y=Math.min(y+sa*len,-1.2);}up.push([Q(x+sa*w),gy(y-ca*w)+o0]);dn.push([Q(x-sa*w),gy(y+ca*w)+o0]);}
   poly(c,up.concat(dn.reverse()),mix(base,shade,.4));disk(c,Q(x0+1),Math.min(y0+1,G-w0*.7)+o0,w0*.7,base);
   const an=R.ta+R.tc,ca=Math.cos(an),sa=Math.sin(an);limb(c,Q(x),Math.min(y,G-1.3)+o0,Q(x+ca*6.5*SH.tail),Math.min(y+sa*6.5*SH.tail,G-2.2)+o0,2.6,4.4,col.tuft);disk(c,Q(x+ca*7.5*SH.tail),Math.min(y+sa*7.5*SH.tail,G-1.5)+o0,1.5,col.tuft);}
+ };
+ const crestDraw=()=>{
+ TM=null;const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([x+Math.cos(an)*rx,gy(y+Math.sin(an)*ry)]);}poly(c,pts,cc);},wN=Math.abs(cN)+(1-Math.abs(cN))*.8,NBY=R.nby+DY(R.nbx,0);
+ if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
+  el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,base);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,base);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,base);
+  el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(base,light,.5));}
+ if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(base,light,.4));
+ };
+ const headDraw=()=>{
+ // ---- Kopf (Zeichner je Rasse): fernes Horn und Ohr zeichnet der Kopfzeichner zuerst
+ {const hyc=Math.min(HY,G-7*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs,P=hornCurve(SH,D.appearance.horn||1),o={t,breathe:R.breathe,prim:STIER.prim,horn:P,bull,f:R.face};
+  // ST3c3a: welches Horn (links oder rechts am Tier) wird für die Seite s gezeichnet; von der Seite ist das nahe Horn (s 1) das rechte, wenn er nach rechts schaut, von vorn steht das rechte links im Bild
+  if(a.hornBr){const HB=a.hornBr;o.hornS=s=>{const side=aH>=.5?((s>0)===(cH>=0)?'r':'l'):(s>0?'l':'r'),fr=HB[side];return fr<1?hornCut(P,fr):P;};}TS=hs;let mzx,mzy;
+  if(aH>=.5){const sg=cH<0?-1:1,c2=aH*aH,q=sH,tip=7+9*SH.face*(plain?1:.4+.6*aH);TM=[sg*co,-si,sg*si,co,HX,hyc];
+   // Hornpunkt (f nach vorn, u nach oben, l zur Seite) im Stand → Rahmen des Kopfes (dreht sich mit dem Kopf). Genau von der Seite wird der Weg zur Seite wie bei leicht schräger Sicht
+   // nach vorn gelegt (das nahe Horn zeigt sich als Sichel, das ferne steht kürzer dahinter); dreht der Kopf zum Betrachter, wandert das nahe Horn nach hinten und das ferne nach vorn, bis beide seitlich stehen.
+   const A=(s,f,l)=>aH*f+(c2*(s>0?.62:-.12)-s*q)*l-s*q*4.6,B=(s,u,l)=>-u+c2*(s>0?.24:-.14)*l;
+   o.hornX=s=>(f,u,l)=>HC*A(s,f,l)-HS*B(s,u,l);o.hornY=s=>(f,u,l)=>HS*A(s,f,l)+HC*B(s,u,l);
+   (STIER.HEADS[SH.head]||headPlain)(c,D,plain?SH:{...SH,face:SH.face*(.4+.6*aH)},col,o);mzx=txf(tip,0);mzy=tyf(tip,0);}
+  else{// Kopf von vorn: yc schiebt das Gesicht zur Seite, in die der Kopf schaut (das Maul liegt weiter vorn als die Stirn), die Hörner bekommen ihre Tiefe aus derselben Kurve
+   const yc=cH,pox=co*-.9+si*-5.65,poy=-si*-.9+co*-5.65,sh=hs*yc*.5;TM=[hs,0,sh,hs,HX+2*yc*pox+8.6*sh,hyc+poy+8.6*hs];o.yc=yc;o.q=Math.sqrt(1-yc*yc);o.pitch=R.he-HE0;
+   (back?headBack:(STIER.HEADS_FRONT[SH.head]||headFrontPlain))(c,D,SH,col,o);mzx=txf(0,12*SH.face);mzy=tyf(0,12*SH.face);}
+  TM=null;TS=1;
+  // Schnauben: Staub und Atem vor den Nüstern
+  if(R.face.puff>0&&!opt.noFx){const u=R.face.puff,d=aH>=.5?(cH<0?-1:1):0;for(let j=0;j<5;j++){const h=hrand(j*5.3+seed);rr(c,mzx+d*(2+u*(7+6*h))+(d?0:(h-.5)*8*u),Math.min(mzy+1+u*(2+5*h),G-1),1.2,1.2,j%2?'#e6dcc4':'#cdbf9f');}}}
+ };
+ if(back){neckDraw();crestDraw();headDraw();}// ST6 von hinten: Kopf und Hals liegen hinter dem Rumpf, der Schwanz davor
+ for(const l of LS)if(dep(l)<0)drawLeg(l);
+ if(!back)tailDraw();
  // ---- Rumpf: gerade Rückenlinie vom Hüftgelenk zur Schulter, tiefer Brustkorb, Widerrist, aufgezogene Flanke
  const top=[],bot=[],n=12,br=R.breathe*.25;
  for(let i=0;i<=n;i++){const u=i/n,x=hx+L*Tx*u,y=hy+L*Ty*u,su=smooth(u);
@@ -449,13 +488,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  // Hodensack (nur Stier) und Pinselhaare am Bauch
  if(bull&&aX>.3)blob(hx+4.5,gy(hy+(8.8+4.4)*bk+2.2-C.sag*5),3*bk,4.2*bk,mix(base,shade,.5));
  if(strip)seg(c,hx+L*.52,gy(bot[6][1]-.4),hx+L*.52-.6,gy(bot[6][1]+2.4),.8,col.tuft);
- // ---- Hals mit Wamme: der Hals setzt tief und breit an der Schulter an, die Wamme hängt von der Kehle bis zur Vorbrust. Der Kopf führt die Drehung, der Hals schwenkt mit.
- const hs=SH.headS,nw=21*SH.neckW*bk,hw=12.6*hs,cH=plain?1:Math.cos(R.thH),sH=plain?0:Math.sin(R.thH),aH=Math.abs(cH),nl=R.hcx-R.nbx;
- const NBX=PX(R.nbx,R.nby,0),HX=NBX+nl*cH,HO=DK*(R.nbx*sX+nl*sH),HY=R.hcy+HO,SX=PX(sx,sy,0),SO=DY(sx,0),cN=(cX+cH)/2;TM=null;
- const thx=HX-2*hs*cH,thy=HY+6.2*hs,bx=SX+8.5*cX,byb=sy+(7.4+4.2*SH.chest)*bk-2.5+SO;
- if(SH.dewlap>.05){const dl=SH.dewlap,mxx=lerp(thx,bx,.55),myy=lerp(thy,byb,.55),dw=plain?1:Math.max(aX,.35)*(cN<0?-1:1);
-  poly(c,[[thx-dw,gy(thy-2)],[thx+1.5*dw,gy(thy+1.4*dl)],[mxx+2.4*dl*dw,gy(myy+3.4*dl)],[bx+1.6*dl*dw,gy(byb+1.2*dl)],[bx-5*dw,gy(byb-2)],[SX+2*cX,gy(sy+2)+SO]],mix(base,shade,.45));}
- limb(c,PX(sx+2.5*Tx,sy,0),Math.min(sy+2.5*Ty+.5,G-nw/2)+SO,HX-1.5*cH,Math.min(R.hcy+.5,G-hw/2)+HO,nw,hw,base);lay(0);
+ if(!back)neckDraw();
  // Lichter und Schatten: heller Rücken, dunkle Unterseite (damit auch ein schwarzes Tier Form hat)
  if(strip){poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*2.2,gy(y-Ny*2.2)])),mix(base,light,.5));
   poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.4,gy(y+Ny*2.4)]).concat(bot.slice(1,n).reverse()),mix(base,shade,.6));}
@@ -463,32 +496,13 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  // Fellmuster (gemerkt): Stromung als schräge dunkle Streifen
  {const P=patternOf(D);if(P.st.length){const cc=mix(shade,dark,.35);if(aX>.25)for(const [u,v0,v1,du,h] of P.st){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);
    seg(c,lerp(tx,bxx,v0)+du*L*v0,gy(lerp(ty,byy,v0)),lerp(tx,bxx,v1)+du*L*v1,gy(lerp(ty,byy,v1)),h>.8?1.5:.9,cc);}
-   TM=null;for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}}
+   TM=null;if(!back)for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}}
  for(const l of LS)if(dep(l)>=0)drawLeg(l);lay(0);
  // Schulter- und Hüftlicht (Muskel) auf der Seite zum Betrachter, danach der Nackenkamm
- {const zn=cD<0?-8:8,cl2=mix(base,light,.24);blob(sx-3.5,sy+2,4.4*bk,7*bk,cl2,zn);if(aX<.75)blob(sx-3.5,sy+2,4.4*bk*(1-aX),7*bk,cl2,-zn);if(aX>.3)blob(hx+1.5,hy+3,4*bk*SH.rump,5.6*bk*SH.rump,mix(base,light,.2),zn);}
+ if(!back){const zn=cD<0?-8:8,cl2=mix(base,light,.24);blob(sx-3.5,sy+2,4.4*bk,7*bk,cl2,zn);if(aX<.75)blob(sx-3.5,sy+2,4.4*bk*(1-aX),7*bk,cl2,-zn);if(aX>.3)blob(hx+1.5,hy+3,4*bk*SH.rump,5.6*bk*SH.rump,mix(base,light,.2),zn);}
  // ---- Nackenkamm (Stier): der Nackenmuskel steht als hoher Wulst über Hals und Widerrist
- TM=null;const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([x+Math.cos(an)*rx,gy(y+Math.sin(an)*ry)]);}poly(c,pts,cc);},wN=Math.abs(cN)+(1-Math.abs(cN))*.8,NBY=R.nby+DY(R.nbx,0);
- if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
-  el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,base);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,base);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,base);
-  el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(base,light,.5));}
- if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(base,light,.4));
- // ---- Kopf (Zeichner je Rasse): fernes Horn und Ohr zeichnet der Kopfzeichner zuerst
- {const hyc=Math.min(HY,G-7*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs,P=hornCurve(SH,D.appearance.horn||1),o={t,breathe:R.breathe,prim:STIER.prim,horn:P,bull,f:R.face};
-  // ST3c3a: welches Horn (links oder rechts am Tier) wird für die Seite s gezeichnet; von der Seite ist das nahe Horn (s 1) das rechte, wenn er nach rechts schaut, von vorn steht das rechte links im Bild
-  if(a.hornBr){const HB=a.hornBr;o.hornS=s=>{const side=aH>=.5?((s>0)===(cH>=0)?'r':'l'):(s>0?'l':'r'),fr=HB[side];return fr<1?hornCut(P,fr):P;};}TS=hs;let mzx,mzy;
-  if(aH>=.5){const sg=cH<0?-1:1,c2=aH*aH,q=sH,tip=7+9*SH.face*(plain?1:.4+.6*aH);TM=[sg*co,-si,sg*si,co,HX,hyc];
-   // Hornpunkt (f nach vorn, u nach oben, l zur Seite) im Stand → Rahmen des Kopfes (dreht sich mit dem Kopf). Genau von der Seite wird der Weg zur Seite wie bei leicht schräger Sicht
-   // nach vorn gelegt (das nahe Horn zeigt sich als Sichel, das ferne steht kürzer dahinter); dreht der Kopf zum Betrachter, wandert das nahe Horn nach hinten und das ferne nach vorn, bis beide seitlich stehen.
-   const A=(s,f,l)=>aH*f+(c2*(s>0?.62:-.12)-s*q)*l-s*q*4.6,B=(s,u,l)=>-u+c2*(s>0?.24:-.14)*l;
-   o.hornX=s=>(f,u,l)=>HC*A(s,f,l)-HS*B(s,u,l);o.hornY=s=>(f,u,l)=>HS*A(s,f,l)+HC*B(s,u,l);
-   (STIER.HEADS[SH.head]||headPlain)(c,D,plain?SH:{...SH,face:SH.face*(.4+.6*aH)},col,o);mzx=txf(tip,0);mzy=tyf(tip,0);}
-  else{// Kopf von vorn: yc schiebt das Gesicht zur Seite, in die der Kopf schaut (das Maul liegt weiter vorn als die Stirn), die Hörner bekommen ihre Tiefe aus derselben Kurve
-   const yc=cH,pox=co*-.9+si*-5.65,poy=-si*-.9+co*-5.65,sh=hs*yc*.5;TM=[hs,0,sh,hs,HX+2*yc*pox+8.6*sh,hyc+poy+8.6*hs];o.yc=yc;o.q=Math.sqrt(1-yc*yc);o.pitch=R.he-HE0;
-   (STIER.HEADS_FRONT[SH.head]||headFrontPlain)(c,D,SH,col,o);mzx=txf(0,12*SH.face);mzy=tyf(0,12*SH.face);}
-  TM=null;TS=1;
-  // Schnauben: Staub und Atem vor den Nüstern
-  if(R.face.puff>0&&!opt.noFx){const u=R.face.puff,d=aH>=.5?(cH<0?-1:1):0;for(let j=0;j<5;j++){const h=hrand(j*5.3+seed);rr(c,mzx+d*(2+u*(7+6*h))+(d?0:(h-.5)*8*u),Math.min(mzy+1+u*(2+5*h),G-1),1.2,1.2,j%2?'#e6dcc4':'#cdbf9f');}}}
+ if(!back)crestDraw();
+ if(!back)headDraw();else tailDraw();
  // Sand: spritzt, wo ein Huf rutscht oder scharrt
  if(!opt.noFx)for(const l of R.legs)if(l.sl>.05){const X=PX(l.fx,0,l.fz),o=DY(l.fx,l.fz),dir=R.sand*cX;for(let j=0;j<7;j++){const ph=t*2.4+j*.143,age=ph%1,h=hrand(j*7.7+l.i*3.1+Math.floor(ph)*1.37),h2=hrand(j*3.3+l.i+Math.floor(ph)*2.1);if(h2>l.sl+.2)continue;
    rr(c,X+dir*(3+(6+18*h)*age*l.sl)+(h2-.5)*3,Math.min(G-1,-1-(8+12*h2)*age+17*age*age)+o,h>.6?1.6:1,1,SAND[j%3]);}}
@@ -512,6 +526,10 @@ STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||
   if(SH.dewlap>.05)poly(c,[[-2.2,12],[2.2,12],[1.6*SH.dewlap,17+3*SH.dewlap],[-1.6*SH.dewlap,17+3*SH.dewlap]],mix(col.base,col.shade,.2));}
  TM=[hs,0,0,hs,0,0];TS=hs;const P=hornCurve(SH,D.appearance.horn||1);
  (STIER.HEADS_FRONT[SH.head]||headFrontPlain)(c,D,SH,col,{prim:STIER.prim,horn:P,bull});TM=null;TS=1;c.restore();};
+// ST6 Weltgrafik: Hinterkopf (genau von hinten, nur mit opt.back): Hörner, Genick mit Stirnlocken, Ohren; kein Gesicht
+function headBack(c,D,SH,col,o){const sh=mix(col.base,col.shade,.35);for(const s of [-1,1])drawHorn(c,o.hornS?o.hornS(s):o.horn,(f,u,l)=>s*(5.6+l),(f,u,l)=>-8.4-u,3*SH.hornThick,mix(col.horn,col.shade,.25),col.hornTip);
+ poly(c,[[-7,-9],[7,-9],[8.5,-2],[6,6],[-6,6],[-8.5,-2]],sh);for(const s of [-1,1])poly(c,[[s*7,-5],[s*(7+5*SH.ear),-6],[s*(7+5.6*SH.ear),-3.6],[s*7,-2.4]],mix(sh,col.dark,.3));
+ disk(c,0,-8,2.2,col.tuft);rr(c,-5,-3,10,1.2,mix(col.base,col.light,.25));}
 function headFrontPlain(c,D,SH,col,o){poly(c,[[-7,-9],[7,-9],[8.5,-2],[5.5,8],[5,13],[-5,13],[-5.5,8],[-8.5,-2]],col.base);for(const s of [-1,1]){rr(c,s*7.2-.7,-3,1.4,1.4,col.eye);rr(c,s*2.6-.7,10,1.4,1.4,col.nose);
   drawHorn(c,o.hornS?o.hornS(s):o.horn,(f,u,l)=>s*(5.6+l),(f,u,l)=>-8.4-u,3*SH.hornThick,col.horn,col.hornTip);}}
 })();
