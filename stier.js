@@ -343,7 +343,10 @@ function rig(a,t,SH){const C=curPose(a,t,SH),lf=SH.leg,D=a.cat,L=SH.L,ph=(D.seed
   bob=wk*.4*s2+tr*(.7+.8*Math.sin(2*TAU*cy+.6))+ga*(2-1.9*Math.cos(TAU*(cy-.9)));pit=wk*.012*Math.sin(2*TAU*cy+1)+ga*.08*cg;
   dne=-wk*(.16+.05*Math.sin(2*TAU*cy+.4))-tr*.05-ga*(.2+.06*cg);dhe=wk*.03*Math.sin(2*TAU*cy+2.2)+tr*.1+ga*.2;dta=tr*.45+ga*2.6;dtc=-tr*.1-ga*1.6+.12*g*Math.sin(2*TAU*cy);}
  // Antritt: die Hinterhand setzt sich und schiebt. Bremsen: die Kruppe sinkt, die Vorderbeine stemmen.
- const p=C.p+pit+.06*aq+.1*bk-.05*hg,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),hx=C.hx-2.5*bk-1.2*aq,hy=C.hy+breathe*.08+bob+2.6*aq+4.2*bk-3.5*Math.max(0,a.kick||0),sx=hx+L*Tx,sy=hy+L*Ty;
+ // ST3d Steigen (Kopf zerstampfen): rear 0 … 1 hebt die Vorhand um die Hüfte (Hinterhand knickt ein und schiebt, Hinterhufe bleiben stehen), nie senkrecht;
+ // rearReach 0 … 1 führt beide Vorderhufe um rearDx Einheiten nach vorn und rearDy Einheiten hoch auf das Ziel (oben auf dem Kopf), rearLunge schiebt den Rumpf nach. Vom Kampfkern gesetzt, wirkt nur wenn gesetzt.
+ const rr=cl(a.rear||0,0,1),rq=cl(a.rearReach||0,0,1),rdx=(a.rearDx||0)*rq,rdy=(a.rearDy||0)*rq;
+ const p=C.p+pit+.06*aq+.1*bk-.05*hg+.66*rr,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),hx=C.hx-2.5*bk-1.2*aq+(a.rearLunge||0)+3*rr,hy=C.hy+breathe*.08+bob+2.6*aq+4.2*bk-3.5*Math.max(0,a.kick||0)+6*rr,sx=hx+L*Tx,sy=hy+L*Ty;
  const d1f=18*lf+3.8,FA=.557*d1f,CF=.455*d1f,d1h=Math.hypot(8.5,17*lf+3.8),GA=.56*d1h,CH=.56*d1h,low=-3.4*SH.legW,F=a.feet,c2=cth*cth;
  const act=a.act,pawU=act&&act.kind==='paw'?cl((t-act.t0)/act.dur,0,1):-1,pw=pawU>=0?smooth(cl(pawU/.15,0,1))*smooth(cl((1-pawU)/.15,0,1)):0;
  const leg=i=>{const front=i&1,zs=i<2?-1:1,far=zs*cth<-1e-6?1:0,off=far*c2,jz=zs*ZW*.95;let fx,fy,fz,up=0,sl=0;
@@ -355,6 +358,8 @@ function rig(a,t,SH){const C=curPose(a,t,SH),lf=SH.leg,D=a.cat,L=SH.L,ph=(D.seed
    fx+=env*dx*lf;up=env*u2;fy=-FET-up;}
   // ST3c1 Ausschlagen: kick −0,3 … 1 (vom Kampfkern gesetzt): ein Hinterbein zieht erst an (vor und hoch), dann schnellt der Huf nach hinten oben
   if(a.kick&&i===(a.kickLeg??2)){const k=a.kick;fx-=k*26*lf;up=Math.max(up,Math.abs(k)*(k>0?16:6)*lf);fy=-FET-up;}
+  // ST3d: Vorderhufe heben sich, die Beine winkeln an (Röhre unter den Leib geklappt), dann kommen beide zugleich auf dem Ziel herunter
+  if(front&&(rr>0||rdx||rdy)){const bx=fx+rdx,by=fy-rdy,tx=sx+(4+far*1.5)*Tx-15*lf*Nx+3,ty=sy+(4+far*1.5)*Ty-15*lf*Ny,k=rr*rr*(3-2*rr);fx=lerp(bx,tx,k);fy=Math.min(lerp(by,ty,k),-FET);up=Math.max(up,-FET-fy);}
   let jx,jy,ex,ey,r;
   if(front){jx=sx+off*2.6;jy=sy;ex=jx-3*Tx-12*lf*Nx;ey=jy-3*Ty-12*lf*Ny;if(F)ex+=.48*(fx-(sx-2+far*2.6));ey=Math.min(ey,low-1);
    if(F){const dd=Math.hypot(fx-ex,fy-ey),mx=FA+CF-.3;if(dd>mx){ex+=(fx-ex)/dd*(dd-mx);ey+=(fy-ey)/dd*(dd-mx);}}
@@ -369,9 +374,10 @@ function rig(a,t,SH){const C=curPose(a,t,SH),lf=SH.leg,D=a.cat,L=SH.L,ph=(D.seed
  ne=lerp(ne,-.3+.5*dne,low_);he=lerp(he,-1.3,low_);ne=lerp(ne,-1.12+.02*chew+.1*tear,hg);he=lerp(he,-1.5+.04*chew+.22*tear,hg);
  // ST3a2: Kopf hoch reißen (Aufspießen, Hochwerfen): jerk 0 … 1 hebt Hals und Kopf über die Standhaltung hinaus, vom Kampfkern gesetzt
  if(a.jerk){ne+=.55*a.jerk;he+=.85*a.jerk;}
+ if(rr){ne+=.3*rr;he+=.35*rr-.5*Math.max(0,a.rearLook||0);}// ST3d: beim Steigen geht der Kopf hoch; rearLook: Blick hinunter auf den Liegenden
  const nk=SH.neck*(1+.5*hg+.12*low_+.1*ga),nbx=sx+4*Tx+3.5*Nx,nby=sy+4*Ty+3.5*Ny,hcx=nbx+nk*Math.cos(ne),hcy=nby-nk*Math.sin(ne);
  const face={ear:cl(X.ear-.8*low_-.3*ga,-1,1),nost:cl(Math.max(X.nost,.7*ex,.5*low_),0,1),white:cl(Math.max(X.white,.6*low_*(D.form==='ox'?.3:1)),0,1),blink:(t*.31+ph)%1<.035?1:0,puff:X.puff,chew};
- return {C,p,Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,breathe,ph,legs:[leg(0),leg(1),leg(2),leg(3)],nbx,nby,hcx,hcy,ne,he,ta:C.ta+dta+.5*X.tail,tc:C.tc+dtc+1.3*X.tail,cx:(hx+sx)/2,lie:cl(C.sag,0,1),
+ return {C,p,Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,breathe,ph,legs:[leg(0),leg(1),leg(2),leg(3)],nbx,nby,hcx,hcy,ne,he,ta:C.ta+dta+.5*X.tail+(rr?.9*rr*Math.sin(t*9+ph):0),tc:C.tc+dtc+1.3*X.tail,cx:(hx+sx)/2,lie:cl(C.sag,0,1),
   th,thH:a.thH===undefined?th:a.thH,thT:a.thT===undefined?th:a.thT,lean:a.lean||0,face,sand:pawU>=0?-1:1,g,ga};}
 STIER.rig=(a,t)=>rig(a,t,a.SH||shapeOf(a.cat));
 

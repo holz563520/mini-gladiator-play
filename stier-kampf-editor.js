@@ -1,5 +1,5 @@
 'use strict';
-/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
+/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
    zeigt Zustand, Wunden, Kampfbericht, löst einzelne Angriffe aus, erzwingt den Ausgang des nächsten Ansturms, misst den Abstand zwischen Stirn
    und Trefferstelle und rechnet viele Kämpfe ohne Bild. Bedienung Deutsch, Rinderinhalte Englisch. Aufbau vom Katzen-Kampf-Editor übernommen.
    Ändert keinen Spielstand: Der Speicher des Spiels wird hier gar nicht geladen, M.persist ist abgeschaltet. */
@@ -12,7 +12,7 @@ const STUFEN=['0 · Gewöhnlich','1 · Erfahren','2 · Talentiert','3 · Elite',
 const WAFFEN=[['gladius','Gladius'],['short','Kurzschwert'],['long','Langschwert'],['dagger','Dolch'],['spear','Speer'],['trident','Dreizack'],['axe','Axt'],['doubleaxe','Doppelaxt'],['club','Keule'],['mace','Streitkolben'],['hammer','Hammer'],['halberd','Hellebarde'],['greatsword','Zweihandschwert'],['fist','Fäuste']];
 const SCHILD=[['none','keiner'],['buckler','Buckler'],['smallshield','kleiner Rundschild'],['roundshield','mittlerer Rundschild'],['scutum','Scutum'],['tower','Turmschild']];
 const RUEST=[['none','keine'],['leather','Leder'],['medium','Schienen'],['metal','Metall']];
-const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess','schlitz','hornbruch','flucht'];
+const val=id=>$(id).value,REGLER=['schaden','haerte','wucht','ausweichen','spiess','schlitz','hornbruch','flucht','stampf'];
 const BAUART_DE={A:'Kampfrind',B:'Zugrind',C:'Langhorn',D:'Zebu',E:'Bergrind',F:'Büffel',G:'Wildrind',H:'Urzeit'};
 
 // ---------- Auswahlfelder ----------
@@ -50,7 +50,7 @@ $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('paus
 $('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/60);b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','formA','stufeB','waffeB','schildB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
-for(const id of REGLER)$(id).addEventListener('input',sync);$('versorg').addEventListener('change',sync);$('gutOut').addEventListener('change',sync);if(!K.OPT.schlitz)$('schlitz').value=0;
+for(const id of REGLER)$(id).addEventListener('input',sync);$('versorg').addEventListener('change',sync);$('gutOut').addEventListener('change',sync);if(!K.OPT.schlitz)$('schlitz').value=0;if(!K.OPT.stampf)$('stampf').value=0;
 if(!K.OPT.hornbruch)$('hornbruch').value=0;if(!K.OPT.flucht)$('flucht').value=0;
 for(const id of ['wand','nach','zeigen','wehr','angst','stemm','hieb','nah','quetsch','boden']){$(id).checked=id==='zeigen'?!!K.OPT.zeigen:!!K.OPT[id];$(id).addEventListener('change',sync);}
 for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforeend',`<button class="btn" type="button" data-angriff="${id}" title="${esc(text)}">${esc(de)}<br><small>${esc(en)}</small></button>`);
@@ -98,7 +98,7 @@ const cam={x:520,y:390,b:null};M.battleCamera=b=>{if(!b?.stier||!run)return null
 
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
- $('serie').innerHTML=`Seite A (Rinder) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Rinder ${R.deadBulls} · Anläufe ${R.charges} · Seitschritte ${R.sidesteps} · Hechtsprünge ${R.dives} · Schild gestemmt ${R.shields} · Speer eingestemmt ${R.spears} (gebrochen ${R.breaks}) · Hiebe im Vorbeilaufen ${R.cutHits}/${R.cuts} · Angst ${R.frights} · umgerammt ${R.rams} · aufgespießt ${R.impales} · gestreift ${R.grazes} · verfehlt ${R.misses} · herumgeworfen ${R.throws} · in die Wand ${R.walls} · nachgesetzt ${R.gores} · getrampelt ${R.tramples} · verschnauft ${R.blows} · Bauch aufgeschlitzt ${R.guts} (überlebt ${R.gut.lives||0}, danach gestorben ${R.gut.died||0}, in der Arena gestorben ${R.gut.arena||0})<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+ $('serie').innerHTML=`Seite A (Rinder) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Rinder ${R.deadBulls} · Anläufe ${R.charges} · Seitschritte ${R.sidesteps} · Hechtsprünge ${R.dives} · Schild gestemmt ${R.shields} · Speer eingestemmt ${R.spears} (gebrochen ${R.breaks}) · Hiebe im Vorbeilaufen ${R.cutHits}/${R.cuts} · Angst ${R.frights} · umgerammt ${R.rams} · aufgespießt ${R.impales} · gestreift ${R.grazes} · verfehlt ${R.misses} · herumgeworfen ${R.throws} · in die Wand ${R.walls} · nachgesetzt ${R.gores} · getrampelt ${R.tramples} · verschnauft ${R.blows} · Bauch aufgeschlitzt ${R.guts} (überlebt ${R.gut.lives||0}, danach gestorben ${R.gut.died||0}, in der Arena gestorben ${R.gut.arena||0}) · Kopf zerstampft ${R.stamps} (getroffen ${R.stampHits}, zerquetscht ${R.crushed})<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
 sync();build();
 window.STIER_KAMPF_ED={build,spec,setTab};
 })();
