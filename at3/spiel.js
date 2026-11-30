@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='4d22deed', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='27cb0596', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -154,7 +154,7 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
   var fk=folgeKnopf(a,L[0].replace(/<[^>]+>/g,''));if(fk)L.push(fk);   // N13d2a: „Follow“
-  if(!ZIEL_AUS&&a.p===3&&!a.soldaten&&!a.probe&&a.heim!=null){ZIEL_TIP={art:'karawane',x:a};L.push('<button type="button" id="zielKnopf">Deal with it</button>')}   // N10b2b1: Karawane als Ziel
+  if(!ZIEL_AUS&&a.p===3&&!a.soldaten&&!a.probe&&a.heim!=null){ZIEL_TIP={art:'karawane',x:a};L.push('<button type="button" class="knopf klein" id="zielKnopf">Deal with it</button>')}   // N10b2b1: Karawane als Ziel
   ORT_HTML=L.join('<br>');infoZeigen();
   if(a.schl&&KARTE.ladung)KARTE.ladung(a.schl).then(function(l){if(ORT_LETZT!==tip||!l||!l.ladung)return;var e=l.ladung[0],z;
    if(e&&e.st===0&&e.waren.length)z=t('verkehr.ladung',{waren:e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', ')})+(e.zoll>0.05?' '+t('verkehr.zoll',{gold:flurZahl(e.zoll)}):'');
@@ -299,7 +299,7 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
   b.posten=PO||[];
   window.AT3SPIEL.ort={name:O.voll(b,t),g:r.g,einwohner:b.einwohner,leit:b.leit.map(function(l){return l.id}),posten:PO?PO.map(function(p){return p.id}):null};
   ORT_HTML='<br><b>'+esc(O.zeile(b,t))+'</b>'+(PO?'<br>'+esc(AP.kurzListe(PO,t)):'');
-  if(!ZIEL_AUS&&PO&&PO.length&&r.k!=null){var onm=b.roh&&b.roh.name||'';ZIEL_TIP={art:'posten',x:{k:r.k,ort:onm,liste:PO,namen:PO.map(function(p){return AP.name(p,onm,t)})}};ORT_HTML+='<br><button type="button" id="zielKnopf">Deal with an outpost</button>'}   // N10b2b1: Außenposten als Ziel
+  if(!ZIEL_AUS&&PO&&PO.length&&r.k!=null){var onm=b.roh&&b.roh.name||'';ZIEL_TIP={art:'posten',x:{k:r.k,ort:onm,liste:PO,namen:PO.map(function(p){return AP.name(p,onm,t)})}};ORT_HTML+='<br><button type="button" class="knopf klein" id="zielKnopf">Deal with an outpost</button>'}   // N10b2b1: Außenposten als Ziel
   infoZeigen();
   // N6b4b2: Ortsbilanz der Landwirtschaft (Bedarf, Ernte, Zukauf, Überschuss je Ware; landwirtschaft.js, 10–30 µs je Ort; Notausschalter ?flur=0)
   if(!/[?&]flur=0/.test(location.search))landwLaden().then(function(LD){if(tip!==ORT_LETZT)return;var o=window.AT3LANDW.ausBilanz(LD,b);

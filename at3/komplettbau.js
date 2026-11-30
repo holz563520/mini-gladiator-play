@@ -32,6 +32,8 @@ function melde(z,nr,grund,mehr){if(!z.kb)z.kb=neu();var k=z.kb,m=mehr||{};m.nr=n
 
 // ── Gelände für Masterplan und Standortsuche aus der echten Welt: Rahmen w × h mit der Mitte mx,my. sperr = weitere belegte Rechtecke [[X,Y,w,h],…]
 //    (Marktstand, Medicus, Bauhütte, Zwinger: noch keine Anlagefelder). Startplatz als Parktor, wenn keine Straße im Rahmen liegt. ──
+function torFrei(g,w,h,p){for(var r=1;r<=4;r++)for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;var x=p[0]+dx,y=p[1]+dy;
+  if(x>=0&&y>=0&&x<w&&y<h&&g[y*w+x]===FREI)return[x,y]}return p}
 function gelaende(z,mx,my,w,h,sperr,start){var B=BAU(),x0=um(mx-(w>>1)),y0=Math.max(1,Math.min(WY-h-2,my-(h>>1))),N=w*h,g=new Uint8Array(N),e=new Int32Array(N),C=new Map(),Gs=GES(),mn=1e9,x,y,i;
  for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;var X=um(x0+x),Y=y0+y,t=B.wegTyp(z,X,Y,C);
   if(t){g[i]=t===5?SCHLANGE:WEG;e[i]=-1;continue}
@@ -43,6 +45,7 @@ function gelaende(z,mx,my,w,h,sperr,start){var B=BAU(),x0=um(mx-(w>>1)),y0=Math.
  (sperr||[]).forEach(function(s){for(var j=0;j<s[3];j++)for(var k=0;k<s[2];k++){var dx=um(s[0]+k)-x0;if(dx<0)dx+=WX;var dy=s[1]+j-y0;if(dx<w&&dy>=0&&dy<h)g[dy*w+dx]=BELEGT}});
  var erd=new Uint8Array(N),hatWeg=false;for(i=0;i<N;i++){if(e[i]>=0)erd[i]=Math.min(255,e[i]-mn);if(g[i]===WEG)hatWeg=true}
  var pt=null;if(!hatWeg&&start){var px=um(start[0])-x0;if(px<0)px+=WX;var py=start[1]-y0;if(px>=0&&py>=0&&px<w&&py<h)pt=[px,py]}
+ if(pt&&g[pt[1]*w+pt[0]]!==FREI)pt=torFrei(g,w,h,pt);      // Spielbarkeit 30.11.2026: Startplatz = Marktstand liegt in der eigenen Sperrfläche → nächstes freies Feld daneben (sonst nie ein First Loop)
  return{w:w,h:h,g:g,erd:erd,parktor:pt,x0:x0,y0:y0}}
 
 // ── Bauwert aus dem Vorschlag einer Stufe (Felder relativ zu x0,y0): Wege [x,y,Byte,…] ohne vorhandene, Gebäude mit Häuschen. K = bau.js KLASSE, W = wegklassen.json ──
