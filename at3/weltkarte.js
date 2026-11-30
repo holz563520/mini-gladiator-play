@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='ec9ac567', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='a526efbd', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -814,8 +814,10 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // zweite Bildpunkt (Schachbrett, sonst ganz durchsichtig, keine Zwischenfarben), dazu Punkte auf dem Umriss der Fläche (grün = passt, rot = passt nicht).
  // Das Punktbild entsteht einmal je Bild und Zoomstufe (nur solange eine Vorschau offen ist, höchstens eins je Bild), danach nur Kopieren; nur Sichtbares, nichts wird gebacken (Regel 20).
  // an(): ist die Vorschau im Spiel nicht mehr offen, verschwindet der Geist von selbst. hand: Antippen der Karte setzt den Geist dorthin (tipp).
+ // N12gbb: folge(X,Y): der Geist folgt der Maus (ohne gedrückte Taste); innen(X,Y): ein Finger, der im Geist aufsetzt, zieht ihn mit (statt die Karte zu schieben);
+ // tipp(X,Y,maus) sagt dazu, ob mit der Maus getippt wurde. Je neuem Feld ein Aufruf, sonst nichts.
  var geist=null, GBILD=new Map(), GFARBE=null, GNEU=0;
- function geistSetzen(d){geist=d&&(d.wege||d.bauten)?{wege:d.wege||[],bauten:(d.bauten||[]).slice().sort(function(a,b){return(a.x+a.y)-(b.x+b.y)}),ok:d.ok!==false,hand:!!d.hand,tipp:d.tipp||null,an:d.an||null}:null;M.geistWege=geist?geist.wege.length/3:0;M.geistBauten=geist?geist.bauten.length:0;plan()}
+ function geistSetzen(d){if(!d)gHover=-1;geist=d&&(d.wege||d.bauten)?{wege:d.wege||[],bauten:(d.bauten||[]).slice().sort(function(a,b){return(a.x+a.y)-(b.x+b.y)}),ok:d.ok!==false,hand:!!d.hand,tipp:d.tipp||null,an:d.an||null,folge:d.folge||null,innen:d.innen||null}:null;M.geistWege=geist?geist.wege.length/3:0;M.geistBauten=geist?geist.bauten.length:0;plan()}
  function geistFarben(){if(GFARBE)return GFARBE;var P=S.PALETTEN[S.PALETTE].farben,f=function(r,gg,b){return P[S.naechste(r,gg,b,S.PALETTE)]};
   return GFARBE={rand:f(36,20,10),haupt:f(240,200,104),neben:f(214,190,140),dienst:f(150,120,80),schlange:f(200,80,60),ok:f(180,204,108),nein:f(224,90,52)}}
  function geistBild(art,r,Z,darf){var k=art+':'+(r|0)+':'+Z;if(GBILD.has(k))return GBILD.get(k);if(!darf)return null;GNEU=1;if(!((art+':'+(r|0)) in FBILD)){festBild(art,r);return null}var B=FBILD[art+':'+(r|0)];if(!B)return null;      // erst das Bild vorzeichnen, das Punktbild im nächsten Bild
@@ -878,18 +880,22 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   var l=cam.lod+d;if(l>MAXL){if(!hatKam||gen<0)return;glob={g:0,lon:cam.x/WX*ZP,lat:(.5-cam.y/WY)*Math.PI};plan();melden();return}
   l=Math.max(0,l);if(l===cam.lod)return;var war=cam.lod;cam.lod=l;zoomZeit=performance.now();if(war>=STUFEN&&l<STUFEN){blickK=-1;zFest=false;blick()}plan();setTimeout(plan,RUHE_MS+20);melden()}
  function abstand(){var p=Array.from(zeiger.values());return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+ var gZug=null, gHover=-1;      // N12gbb: Finger zieht den Geist / letztes Feld unter der Maus
  var wzA=null;                                                                   // G5b: Startfeld des Rechtecks (Bau-Werkzeug)
  function wzAn(){return WZ&&WZ.aktiv()&&!glob&&!wahl&&cam.lod<STUFEN&&wzForm()!=='tipp'}    // G5c: Tipp-Werkzeuge (Tür, Hülle) lassen die Karte verschieben
  function wzForm(){return WZ&&WZ.form?WZ.form():'rechteck'}
  function wzRechteck(a,b){return{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1}}
  cv.addEventListener('pointerdown',function(e){zeiger.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(x){}
-  if(zeiger.size===1){zieht=false;wzA=null;gelZ=null;if(wzAn()&&wzForm()==='gelaende'&&WZ.gel){gelZ={y0:e.clientY,n:0};WZ.gel({typ:'griff',p:bodenPos(e.clientX,e.clientY)})}}
-  else if(zeiger.size===2){kneifAb=abstand();zieht=true;if(gelZ){gelZ=null;WZ.gel({typ:'weg'})}if(wzA){wzA=null;wzRahmen=null;if(WZ)WZ.weg();plan()}}});
+  if(zeiger.size===1){zieht=false;wzA=null;gelZ=null;gZug=null;if(e.pointerType!=='mouse'&&geist&&geist.innen&&geist.folge&&cam.lod<STUFEN&&!glob&&!wahl){var gq=bodenPos(e.clientX,e.clientY),gx=Math.floor(gq.x),gy=Math.floor(gq.y);if(geist.innen(gx,gy))gZug={x:gx,y:gy}}      // N12gbb
+   if(wzAn()&&wzForm()==='gelaende'&&WZ.gel){gelZ={y0:e.clientY,n:0};WZ.gel({typ:'griff',p:bodenPos(e.clientX,e.clientY)})}}
+  else if(zeiger.size===2){kneifAb=abstand();zieht=true;gZug=null;if(gelZ){gelZ=null;WZ.gel({typ:'weg'})}if(wzA){wzA=null;wzRahmen=null;if(WZ)WZ.weg();plan()}}});
  cv.addEventListener('pointermove',function(e){var p=zeiger.get(e.pointerId);
   if(!p&&e.pointerType==='mouse'&&!zeiger.size&&wzAn()&&wzForm()==='gelaende'&&WZ.gel){WZ.gel({typ:'zeig',p:bodenPos(e.clientX,e.clientY)});return}   // N11a2: Auswahl folgt der Maus
+  if(!p&&e.pointerType==='mouse'&&!zeiger.size&&geist&&geist.folge&&cam.lod<STUFEN&&!glob&&!wahl){var hq=bodenPos(e.clientX,e.clientY),hx=Math.floor(hq.x),hy=Math.floor(hq.y);if(hx*8192+hy!==gHover){gHover=hx*8192+hy;geist.folge(hx,hy)}return}      // N12gbb: Geist folgt der Maus
   if(!p){if(e.pointerType==='mouse'&&!zeiger.size&&cam.lod===0&&BAUM.size&&!glob){var w=feldFlach(e.clientX,e.clientY),r=raumBei(w.x,w.y);if(r!==hoverR){hoverR=r;plan()}}return}   // Dach unter der Maus (wie 2.0)
   var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(zeiger.size===1){if(!zieht&&Math.abs(p.x-p.x0)+Math.abs(p.y-p.y0)<8){p.x-=dx;p.y-=dy;return}zieht=true;if(FOLGE&&!wzAn()){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}
+  if(zeiger.size===1){if(!zieht&&Math.abs(p.x-p.x0)+Math.abs(p.y-p.y0)<8){p.x-=dx;p.y-=dy;return}zieht=true;if(gZug){if(geist&&geist.folge){var zq=bodenPos(e.clientX,e.clientY),zx=Math.floor(zq.x),zy=Math.floor(zq.y);if(zx!==gZug.x||zy!==gZug.y){gZug.x=zx;gZug.y=zy;geist.folge(zx,zy,1)}}return}      // N12gbb: Finger zieht den Geist
+   if(FOLGE&&!wzAn()){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}
    if(gelZ){var sn=Math.round((gelZ.y0-e.clientY)/gelSchritt());if(sn!==gelZ.n){gelZ.n=sn;WZ.gel({typ:'zug',n:sn,p:bodenPos(e.clientX,e.clientY)})}return}   // N11a2: nach oben ziehen hebt, nach unten senkt
    if(wzAn()){var lin=wzForm()==='linie';if(!wzA)wzA=lin?eckeFlach(p.x0,p.y0):feldFlach(p.x0,p.y0);
     if(lin){var L=wzLinie(wzA,eckeFlach(e.clientX,e.clientY));if(!L){if(wzRahmen){wzRahmen=null;WZ.weg()}plan();return}
@@ -902,12 +908,13 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(gelZ&&!zeiger.size){var gz=gelZ;gelZ=null;WZ.gel({typ:'los',zog:zieht,ab:e.type!=='pointerup',p:bodenPos(e.clientX,e.clientY)});plan();return}   // N11a2: Tippen ohne Ziehen wählt nur aus
   if(wzA&&e.type==='pointerup'&&!zeiger.size&&wzRahmen){var R=wzRahmen;wzA=null;WZ.fertig(R);if(!zeiger.size)plan();return}
   if(wzA&&!zeiger.size){wzA=null;wzRahmen=null;if(WZ)WZ.weg()}
-  if(e.type==='pointerup'&&!zieht&&!zeiger.size)tipp(e.clientX,e.clientY);if(!zeiger.size)plan()}
+  if(gZug&&!zeiger.size){gZug=null;if(zieht){plan();return}}
+  if(e.type==='pointerup'&&!zieht&&!zeiger.size)tipp(e.clientX,e.clientY,e.pointerType);if(!zeiger.size)plan()}
  cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
  var radZeit=0;cv.addEventListener('wheel',function(e){e.preventDefault();var t=performance.now();if(t-radZeit<160)return;radZeit=t;zoom(e.deltaY>0?1:-1)},{passive:false});
  function feldBei(cx,cy){return new Promise(function(ok){if(!bk)return ok(null);var r=cv.getBoundingClientRect(),Z=zf(),f=cv.width/(r.width||1),id=++feldNr;feldOk[id]=ok;
   bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,py:(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z})})}
- function tipp(cx,cy){if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y));return}      // N12fa: Geist von Hand setzen
+ function tipp(cx,cy,pt){if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y),pt==='mouse');return}      // N12fa: Geist von Hand setzen
  if(wahl){if(cam.lod<STUFEN&&!glob)feldBei(cx,cy).then(function(fd){var w=fd&&fd.x!=null?fd:weltBei(cx,cy);if(w&&wahl)wahl.beiTipp(w.x,w.y)});else{var w=weltBei(cx,cy);if(w)wahl.beiTipp(w.x,w.y)}return}
   if(glob){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),R=globR(),x=((cx-r.left)*f-cv.width/2)/R,y=-((cy-r.top)*f-cv.height/2)/R,q=x*x+y*y;if(q>=1)return;
    var z=Math.sqrt(1-q),cl=Math.cos(glob.lat),sl=Math.sin(glob.lat),la=Math.asin(y*cl+z*sl),lo=glob.lon+Math.atan2(x,z*cl-y*sl),gx=modu(lo/ZP,1)*WX,gy=(.5-la/Math.PI)*WY;

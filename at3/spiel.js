@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ec9ac567', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a526efbd', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -825,11 +825,14 @@ function gesAuf(A,f){if(!A||A.x<0)return null;if(A.ein&&A.ein[0]===f.x&&A.ein[1]
  var WX=64*9600,dx=f.x-A.x;if(dx<-WX/2)dx+=WX;else if(dx>WX/2)dx-=WX;return dx>=0&&dx<A.w&&f.y>=A.y&&f.y<A.y+A.h?'anl':null}
 function gesTipp(f){if(!f||f.x==null){$('bauInfo').textContent=t('weg.tippLand');return}var A=GLAD&&GLAD.arena&&GLAD.arena.anlage;
  if(!VZ){var art=gesAuf(A,f);if(!art){$('bauInfo').textContent=t('ges.nichts');return}if(gesWartet&&art==='anl'){gesWartet=false;KERN.befehl('anlageUmzug',{ab:1});$('bauInfo').textContent=t('att.wartet');return}VZ={art:art,x:f.x,y:f.y};
-  KARTE.rahmen(art==='anl'?{x:A.x,y:A.y,w:A.w,h:A.h}:{x:f.x,y:f.y,w:1,h:1},null);$('bauInfo').textContent=t('ges.gewaehlt.'+art);window.AT3SPIEL.gesAuf=VZ;return}
+  KARTE.rahmen(art==='anl'?{x:A.x,y:A.y,w:A.w,h:A.h}:{x:f.x,y:f.y,w:1,h:1},null);$('bauInfo').textContent=t('ges.gewaehlt.'+art);window.AT3SPIEL.gesAuf=VZ;vgStart(VZ,A);return}
  var v=VZ;VZ=null;window.AT3SPIEL.gesAuf=null;if(v.x===f.x&&v.y===f.y){KARTE.rahmen(null);$('bauInfo').textContent=t('ges.abgelegt');return}
  if(v.art==='anl'){KARTE.rahmen({x:f.x-(A.w>>1),y:f.y-(A.h>>1),w:A.w,h:A.h},null);KERN.befehl('anlageUmzug',{x:f.x,y:f.y})}
  else{KARTE.rahmen({x:f.x,y:f.y,w:1,h:1},null);KERN.befehl('arenaHaus',{art:v.art,x:f.x,y:f.y})}
  $('bauInfo').textContent=t('att.wartet');window.AT3SPIEL.gesBefehl={art:v.art,x:f.x,y:f.y}}
+// N12gbb: Geist beim Versetzen (versetzgeist.js, erst beim ersten Aufheben geladen). Notausschalter ?n12gbb=0.
+var VG_L=null;function vgStart(v,A){if(/[?&]n12gbb=0/.test(location.search))return;(VG_L||(VG_L=skript('versetzgeist.js','AT3VERSETZGEIST').then(function(){return window.AT3VERSETZGEIST.laden({json:holeJson,karte:function(){return KARTE},kern:function(){return KERN},
+ info:function(x){$('bauInfo').textContent=x},grund:attText,ablegen:function(f){if(VZ)gesTipp(f)},ist:function(w){return VZ===w&&BAUW==='versetzen'}})}))).then(function(G){if(G&&VZ===v)G.start(v,A)}).catch(function(e){VG_L=null;console.warn('Versetzgeist:',e)})}
 function attText(g){var k='att.grund.'+g;return TXT[k]!=null?t(k):grundText(g)}
 function attZustand(A){return A.offen?t('att.offen',{n:A.schlange}):t('att.zu.'+A.grund)}
 function arenaPause(){arenaTempo=KERN.zustand.tempo;if(arenaTempo)KERN.befehl('tempo',0)}

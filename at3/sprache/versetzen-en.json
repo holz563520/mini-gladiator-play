@@ -1,0 +1,11 @@
+{
+ "passt.maus": "Fits here. Click to set it down.",
+ "passt.finger": "Fits here. Tap the ghost to set it down, or drag it further.",
+ "warte.people": "Fits, but people are standing there. The move waits until they shuffle off.",
+ "warte.show": "Fits. The move waits until the booked fight is over and swept up.",
+ "warte.visitors": "Fits. The move waits until the last spectator has gone home.",
+ "nein": "Won't fit here: {g}",
+ "nichts": "That is where it already stands.",
+ "zurueck": "Back where it came from. Tap it again to put it down there.",
+ "finger": "Tap a new spot or drag the ghost with one finger. Tap the ghost to set it down."
+}
