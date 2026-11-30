@@ -7,6 +7,8 @@
 // Kein Speichern oder Laden von Hand (Thomas 16.11.2026, wie AT2): automatisch höchstens alle 10 s im Leerlauf, beim Wegschalten und Verlassen der Seite
 // (dort ohne Erfolgsgarantie) und mit „Save & quit“ (zurück zum Startbild).
 // Kerne: Den Zustand liefert der Weltkern an einer Tickgrenze (kernstart.js stand); hier nur Text bauen, Prüfsumme und Schreiben (wenige ms, gemessen).
+// SB9 (30.11.2026): Den Kernteil packt der Weltkern selbst (standpack.js: Base64-Felder als Bytes, deflate, Prüfsumme), gespeichert als Fassung f:2 = {t: Text ohne
+// Kernteil, k: Bytes}; der Hauptkern baut beim Speichern nur noch den kleinen Text. Alte Stände (ein Text) laden weiter wie bisher. Notausschalter ?sb9=0.
 // 1.0 und 2.0: deren Datenbanken und Schlüssel werden weder gelesen noch beschrieben. ?nosave = ohne Spielstand (Seed 1, für Tests und Messungen).
 // Wiederverwendet aus welt-spielstand.js (AT2): drei Plätze, Startbild mit Nachfrage, Leerlauf-Speichern, Speichern beim Verlassen, Versionsschutz.
 (function(){
@@ -16,7 +18,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='4bc3ce2c', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='ae30e521', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 // ── Prüfsumme (FNV-1a über den gespeicherten Text) ──
 function pruefsumme(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -24,6 +26,8 @@ function pruefsumme(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCod
 function seedAus(text){text=String(text||'').trim();if(!text)return zufallsSeed();if(/^\d{1,10}$/.test(text)&&+text<=4294967295)return +text;return parseInt(pruefsumme(text.toLowerCase()),16)}
 function zufallsSeed(){try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return(Math.random()*4294967296)>>>0}}
 
+var SB9=!/[?&]sb9=0\b/.test(location.search), packP=null;
+function packLib(){return packP||(packP=window.AT3STANDPACK?Promise.resolve(window.AT3STANDPACK):new Promise(function(ok,no){var e=document.createElement('script');e.src='standpack.js'+location.search;e.onload=function(){window.AT3STANDPACK?ok(window.AT3STANDPACK):no(new Error('pack'))};e.onerror=function(){packP=null;no(new Error('pack'))};document.head.appendChild(e)}))}
 // ── IndexedDB ──
 var dbP=null;
 function db(){return dbP||(dbP=new Promise(function(ok,no){var r;try{r=indexedDB.open(DB,1)}catch(e){no(e);return}
@@ -36,18 +40,23 @@ function koepfe(){return lies(PLAETZE.map(function(n){return'k'+n})).then(functi
 function loeschen(n){return tx('readwrite',function(s){s.delete('k'+n);s.delete('d'+n+'a');s.delete('d'+n+'b')})}
 
 // Schreiben: in EINER Handlung Kopf lesen, Version prüfen, freie Fassung schreiben, Kopf umschalten. Bricht etwas ab, bleibt alles wie vorher.
-function schreiben(n,kopfNeu,text){var fehler=null;
+function schreiben(n,kopfNeu,text,kp){var fehler=null;   // SB9: kp = {bytes, z, pruef} aus dem Weltkern → Fassung f:2
  return tx('readwrite',function(s,out,t){var r=s.get('k'+n);r.onsuccess=function(){var alt=r.result;
   if(alt&&alt.schema>SCHEMA){fehler='newer';t.abort();return}
   var gen=alt&&alt.akt&&alt.akt.gen==='a'?'b':'a';
-  kopfNeu.akt={gen:gen,pruef:pruefsumme(text),bytes:text.length};kopfNeu.alt=alt&&alt.akt?alt.akt:null;
-  s.put(text,'d'+n+gen);s.put(kopfNeu,'k'+n)}}).catch(function(e){throw fehler?new Error(fehler):e})}
+  kopfNeu.akt={gen:gen,pruef:pruefsumme(text),bytes:text.length};if(kp){kopfNeu.akt.f=2;kopfNeu.akt.kp=kp.pruef;kopfNeu.akt.kb=kp.bytes.length;kopfNeu.akt.z=kp.z}kopfNeu.alt=alt&&alt.akt?alt.akt:null;
+  s.put(kp?{f:2,t:text,k:kp.bytes,z:kp.z}:text,'d'+n+gen);s.put(kopfNeu,'k'+n)}}).catch(function(e){throw fehler?new Error(fehler):e})}
 
 // Laden: Kopf prüfen, aktuelle Fassung prüfen, sonst die vorige. Ergebnis {daten, kopf, wieder} oder {fehler}
 function laden(n){return lies(['k'+n,'d'+n+'a','d'+n+'b']).then(function(o){var k=o['k'+n];if(!k)return{fehler:'empty'};if(k.schema>SCHEMA)return{fehler:'newer'};if(!(k.schema>=SCHEMA))return{fehler:'older',schema:k.schema};
- function probe(f){if(!f)return null;var s=o['d'+n+f.gen];if(typeof s!=='string'||s.length!==f.bytes||pruefsumme(s)!==f.pruef)return null;
-  try{var d=JSON.parse(s);return d&&d.schema===SCHEMA&&d.kern&&d.welt?d:null}catch(e){return null}}
- var d=probe(k.akt);if(d)return{daten:d,kopf:k,wieder:false};d=probe(k.alt);if(d)return{daten:d,kopf:k,wieder:true};return{fehler:'broken'}})}
+ function gut(d){return d&&d.schema===SCHEMA&&d.kern&&d.welt?d:null}
+ // Fassung prüfen: alt = ein Text; f:2 (SB9) = {t, k}: beide Prüfsummen, dann Kernteil entpacken. Gibt immer ein Promise (Zustand oder null).
+ function probe(f){if(!f)return Promise.resolve(null);var s=o['d'+n+f.gen];
+  if(f.f===2){if(!s||typeof s!=='object'||s.f!==2||typeof s.t!=='string'||!(s.k instanceof Uint8Array)||s.t.length!==f.bytes||pruefsumme(s.t)!==f.pruef||s.k.length!==f.kb)return Promise.resolve(null);
+   return packLib().then(function(P){if(P.fnv(s.k)!==f.kp)return null;var d=JSON.parse(s.t);return P.entpacken(s.k,s.z).then(function(kern){d.kern=kern;return gut(d)})}).catch(function(){return null})}
+  if(typeof s!=='string'||s.length!==f.bytes||pruefsumme(s)!==f.pruef)return Promise.resolve(null);
+  try{return Promise.resolve(gut(JSON.parse(s)))}catch(e){return Promise.resolve(null)}}
+ return probe(k.akt).then(function(d){if(d)return{daten:d,kopf:k,wieder:false};return probe(k.alt).then(function(d){return d?{daten:d,kopf:k,wieder:true}:{fehler:'broken'}})})})}
 
 // ── Zweiter Tab: Sperre je Platz ──
 var LOCKS=!!(navigator.locks&&navigator.locks.request), KANAL=null, meine={};
@@ -119,11 +128,11 @@ function anschliessen(a,kern,extra,anzeigen){
  function speichern(){if(S.laeuft)return S.laeuft.then(speichern);versuch=Date.now();
   // N15b2c2: Marktstand (S.zusatz → Promise, vom Marktkern) neben dem Weltkern; fehlt er oder dauert er länger als 4 s, wird ohne ihn gespeichert (Laden holt dann wie bisher auf)
   var zu=S.zusatz?Promise.race([Promise.resolve().then(S.zusatz).catch(function(){return null}),new Promise(function(ok){setTimeout(function(){ok(null)},4000)})]):null;
-  S.laeuft=Promise.all([kern.stand(),zu]).then(function(rr){var r=rr[0];if(!r)throw new Error('world core not running');
-   var t0=performance.now(),ex=extra(),d={schema:SCHEMA,build:V,platz:a.platz,zeit:Date.now(),welt:{seed:a.seed>>>0,dichte:a.dichte,fassung:WELT},kern:r.stand,spiel:ex};if(rr[1])d.markt=rr[1];S.marktBytes=rr[1]&&rr[1].d?rr[1].d.length:0;var
+  S.laeuft=Promise.all([kern.stand({pack:SB9}),zu]).then(function(rr){var r=rr[0];if(!r)throw new Error('world core not running');var kp=r.pack||null;   // SB9: kp = Kernteil gepackt im Weltkern
+   var t0=performance.now(),ex=extra(),d={schema:SCHEMA,build:V,platz:a.platz,zeit:Date.now(),welt:{seed:a.seed>>>0,dichte:a.dichte,fassung:WELT},kern:kp?undefined:r.stand,spiel:ex};if(rr[1])d.markt=rr[1];S.marktBytes=rr[1]&&rr[1].d?rr[1].d.length:0;var
     text=JSON.stringify(d),kopf={schema:SCHEMA,build:V,platz:a.platz,name:a.name,seed:a.seed>>>0,dichte:a.dichte,fassung:WELT,tick:r.tick,zeit:d.zeit,stimme:!!ex.stimme};
-   S.ms=performance.now()-t0;S.kernMs=r.ms;S.bytes=text.length;S.ganz=r.stand.ganz;
-   return schreiben(a.platz,kopf,text).then(function(){gesichertTick=r.tick;extraAlt=JSON.stringify(ex);S.mal++;S.zuletzt=Date.now();S.tick=r.tick;S.fehler='';
+   S.ms=performance.now()-t0;S.kernMs=r.ms;S.packMs=r.packMs||0;S.roh=r.roh||0;S.bytes=text.length+(kp?kp.bytes.length:0);S.ganz=kp?r.ganz:r.stand.ganz;
+   return schreiben(a.platz,kopf,text,kp).then(function(){gesichertTick=r.tick;extraAlt=JSON.stringify(ex);S.mal++;S.zuletzt=Date.now();S.tick=r.tick;S.fehler='';
     anzeigen(T('speicher.ok',{b:(S.bytes/1024).toFixed(1)}),false)})})
   .catch(function(e){var m=e&&e.message==='newer'?T('speicher.neuer'):e&&e.name==='QuotaExceededError'?T('speicher.voll'):T('speicher.fehler',{e:e&&e.message||e});S.fehler=m;anzeigen(m,true)})
   .then(function(){S.laeuft=null});return S.laeuft}
