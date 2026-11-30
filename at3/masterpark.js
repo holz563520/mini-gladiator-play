@@ -91,25 +91,34 @@ function ansicht(e,T){if(!e)return'<p class="leise">'+esc(t(T,'mpk.rechnet'))+'<
  else if(e.naechste===0)h+='<p class="leise">'+esc(t(T,'mpk.start'))+'</p>';
  return h}
 
-// ── Weltkern-Anfrage {art:'masterpark',id,x,y,sperr,start,ohne}: ändert nichts. Antwort {erg,abdruck,zwischen,ms} oder {aus}/{fehler} ──
-var daten=null,ZW=new Map();
+// ── Weltkern-Anfrage {art:'masterpark',id,x,y,sperr,start,ohne,geist}: ändert nichts (geist = Stufe für die Geistervorschau, N12f2c2). Antwort {erg,abdruck,zwischen,ms} oder {aus}/{fehler} ──
+var daten=null,ZW=new Map(),ZWW=new Map();
 function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[];if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
  var gel=gelaende(z,d),M0=MP(),ab=(M0.abdruck(gel,M,D.P)^(ohne.length*2654435761))>>>0,plan=ZW.get(ab),alt=!!plan;
  if(!plan){plan=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
- var zu=zustand(z,d,M,D.P,haken);return{erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt}}
+ var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};if(d.geist){var pw=ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D)}return r}
+// N12f2c2: Geistervorschau einer späteren Stufe für den Plantisch (nur zeigen; gebaut wird sie mit N12e3). Bauwert wie beim Komplettbau (komplettbau.js wert),
+// gerechnet mit Wachsen (masterwachsen.js, Stufe n übernimmt den gebauten Park, nur auf „Show me“, eigener Zwischenspeicher), schon gebaute Wege und Gebäude fallen weg, Preis 1 je neuem Feld wie bau.js. Antwort {plan,namen,felder,wege,kosten,stufe,name} oder {grund}
+function geist(z,gel,plan,n,D){var st=plan&&plan.stufen&&plan.stufen[n-1],WA=root.AT3WACHSEN||req('masterwachsen.js'),v=st&&((WA&&WA.paket(plan,n-1))||st.vorschlag);if(!v)return{grund:(st&&st.grund)||'no_plan',stufe:n};
+ var K=KB(),B=BAU(),w=K.wert(v,gel,n,D.W,B.KLASSE),L=[],i,nam={},f=0;(D.KAT||[]).forEach(function(g){nam[g.id]=g.name});
+ for(i=0;i<w.wege.length;i+=3)if(!(z.bau&&B.wegAt(z,um(w.x0+w.wege[i]),w.y0+w.wege[i+1])))L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);w.wege=L;
+ var alt={};if(z.kb)z.kb.bauten.forEach(function(b){alt[um(z.kb.x0+b.x)+':'+(z.kb.y0+b.y)+':'+b.id]=1});
+ w.bauten=w.bauten.filter(function(b){return !alt[um(w.x0+b.x)+':'+(w.y0+b.y)+':'+b.id]});w.bauten.forEach(function(b){f+=b.w*b.h+(b.ein?1:0)+(b.aus?1:0)});
+ return{plan:w,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),felder:f,wege:L.length/3,kosten:f+L.length/3,stufe:n,name:st.name||''}}
 function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;self.postMessage(m)}
  if(AUS){antwort({aus:true});return}
  if(typeof d.x!=='number'||typeof d.y!=='number'){antwort({fehler:'invalid'});return}
  if(!z||!z.wg||!z.wg.ans){antwort({fehler:'no_world'});return}
  var q=self.location.search;haken.bauLaden();
  ['gebaeuderegeln.js','pfadsinn.js','parkgrundriss.js','masterplan.js','masterausbau.js','komplettbau.js'].forEach(function(f,n){var g=['AT3REGELN','AT3PFAD','AT3PARK','AT3MASTER','AT3AUSBAU','AT3KOMPLETT'][n];if(!self[g])importScripts(f+q)});
+ if(d.geist&&!self.AT3WACHSEN)importScripts('masterwachsen.js'+q);      // N12f2c2a: Geist einer späteren Stufe wächst aus dem gebauten Park
  function j(u){return fetch(u).then(function(r){return r.json()})}
  (daten?Promise.resolve(daten):Promise.all(['parkgrundriss','gebaeuderegeln','gebaeude','wegklassen','masterplan'].map(function(n){return j('daten/'+n+'.json')}))
    .then(function(x){daten={P:x[0],R:x[1],KAT:x[2].gebaeude,W:x[3],M:x[4]};return daten}))
   .then(function(D){var t0=performance.now(),r=rechnen(z,d,D,haken);r.ms=performance.now()-t0;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var MPK={gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
- leeren:function(){ZW.clear()},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var MPK={geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
+ leeren:function(){ZW.clear();ZWW.clear()},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=MPK;else root.AT3MPARK=MPK;
 })(typeof self!=='undefined'?self:this);

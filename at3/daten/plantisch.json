@@ -1,17 +1,22 @@
 {
  "format": "at3-plantisch",
  "version": 1,
- "quelle": "N12f2c (29.11.2026): Plantisch an der Bauhütte. Zahlen und Texte sind Vorschläge (Regel 11).",
+ "quelle": "N12f2c (29.11.2026), N12f2c2a (30.11.2026): Plantisch an der Bauhütte. Zahlen und Texte sind Vorschläge (Regel 11).",
  "vorschlag": true,
- "figur_feld": [2, 4],
+ "figur_feld": [
+  2,
+  4
+ ],
  "spaeter_tage": 1,
  "vorstellung_ms": 1800,
- "zeichen": { "ueber_dach": 96 },
- "platzhalter": {
-  "hinweis": "Bis N12f (Geistervorschau) und N12d2 (Masterplan) gebaut sind, zeigt der Plantisch klar markierte Platzhalter. N12f meldet echte Vorschläge über AT3PLANTISCH.quelle(fn) an, N12d2 den Masterplan über AT3PLANTISCH.masterplan(fn); dann fällt der Platzhalter von selbst weg.",
-  "vorschlaege": [
-   { "id": "probe-gruel", "gebaeude": "stall-porridge", "name": "pt.probe.name", "grund": "pt.probe.grund", "kosten": 0 }
-  ],
-  "stufen": ["pt.stufe.1", "pt.stufe.2", "pt.stufe.3", "pt.stufe.4"]
- }
+ "zeichen": {
+  "ueber_dach": 96
+ },
+ "stufen": [
+  "pt.stufe.1",
+  "pt.stufe.2",
+  "pt.stufe.3",
+  "pt.stufe.4"
+ ],
+ "stufen_hinweis": "Stufennamen nur, wenn die Masterplan-Ansicht abgeschaltet ist (?n12d2c=0). Seit N12f2c2a keine Platzhalter mehr."
 }

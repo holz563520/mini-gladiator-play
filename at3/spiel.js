@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9a76d576', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='5b87a119', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -576,12 +576,20 @@ function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH
 function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST))}      // N10e2b: LUP_FEST
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
-  angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;if(!KB_AUS)P.quelle(kbQuelle);if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
+  angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
+  parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:function(){return 1},ruhm:function(){return 0},baustelle:kbBaustelle})})      // N12f2c2a
+  .then(function(P){PT_O=P;P.quelle(ptQuelle);if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
 // (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt ihn seit N12fa als Geistervorschau (unten) mit fünf Aktionen. Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
 // feste Bilder auf die Karte (Bildtafel daten/lastpark.json). Notausschalter ?n12e=0
 var KB_AUS=/[?&]n12e=0/.test(location.search), KB_M=null, KB_T=null, KB_FEST=[], KB_PLAN=null, KB_WARTE=false;
 function kbQuelle(){if(KB_AUS||(KB_M&&KB_M.stufe>=1)||!GLAD||!GLAD.bauhuette)return[];return[{id:'kb-first-loop',name:t('kb.name'),grund:t('kb.grund'),kosten:KB_PLAN&&KB_PLAN.pruef&&KB_PLAN.pruef.kosten||0,zeigen:kbZeigen}]}
+// N12f2c2a: alle echten Vorschläge für den Plantisch (Komplettbau First Loop, nächste Masterplan-Stufe); Erfindungen hängt plantisch.js selbst an
+function ptQuelle(){return kbQuelle().concat(mpkQuelle())}
+function bmSag(a,w,o){return PT_O&&PT_O.sag?PT_O.sag(a,w,o):null}
+function bmZeile(sp){return sp?'<p class="karte"><b>'+esc(sp.wer)+':</b> '+esc(sp.text)+'</p>':''}
+function kbName(id){var p=KB_PLAN&&KB_PLAN.plan;if(p)for(var i=0;i<p.bauten.length;i++)if(p.bauten[i].id===id)return KB_PLAN.namen[i];return''}
+function kbBaustelle(){if(!KB_M||KB_M.stufe<1)return'';var b=KB_M.bauten.filter(function(b){return !b.fertig})[0];return b?kbName(b.id)||t('kb.bs'):KB_M.offen?t('kb.bs'):''}
 function kbAuftrag(){var g=GLAD||{},sp=[];if(g.markt)sp.push([g.markt[0]-1,g.markt[1]-1,3,3]);if(g.medicus)sp.push([g.medicus[0]-1,g.medicus[1]-1,3,3]);
  if(g.bauhuette)sp.push([g.bauhuette[0],g.bauhuette[1],5,5]);if(g.zwinger)sp.push([g.zwinger.x,g.zwinger.y,5,5]);
  return{x:g.markt[0],y:g.markt[1],start:[g.markt[0],g.markt[1]],sperr:sp,ohne:g.bauhuette?['drafting-shed']:[]}}
@@ -608,9 +616,11 @@ function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(windo
   el.innerHTML='<b>'+esc(t('kb.titel'))+'</b><br>'+esc(anders?t('kb.anderswo.keiner'):t('kb.keinPlan',{g:d.grund||d.fehler||'?'}))+'<br>'+(anders?knopf('kbZurueck','kb.anderswo.zurueck'):'')+knopf('kbZu','kb.abbrechen');
   if(anders)$('kbZurueck').onclick=function(){KBV.nicht=[];kbHolen('')};$('kbZu').onclick=kbZu;return}
  KB_PLAN=d;var p=d.plan,q=d.pruef||{},b=p.bauten[0],kann=!!(q.ok&&q.kosten<=d.gold),preis=(q.wege+q.felder)>0?q.kosten/(q.wege+q.felder):1;
+ if(q.ok&&!kann&&!KBV.sp&&!KBV.pleite){KBV.pleite=1;KBV.sp=bmSag('pleite',{cost:(q.kosten|0)+' gold'})}      // N12f2c2a: Sprüche des Baumeisters an der Geistervorschau
+ var spz=bmZeile(KBV.sp);KBV.sp=null;
  if(b&&KARTE&&!KBV.handAn)KARTE.geh(kbUm(p.x0+b.x+(b.w>>1)),p.y0+b.y+(b.h>>1));
  kbGeist(d,!!q.ok);
- var h='<b>'+esc(t('kb.titel'))+'</b>'+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(t('kb.inhalt',{b:d.namen.join(', ')}))+
+ var h='<b>'+esc(t('kb.titel'))+'</b>'+spz+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(t('kb.inhalt',{b:d.namen.join(', ')}))+
   '<br><span class="leise">'+esc(t('kb.geist'))+'</span>'+
   '<br>'+esc(t('kb.kosten.bauten',{f:q.felder|0,k:Math.round((q.felder|0)*preis)}))+'<br>'+esc(t('kb.kosten.wege',{w:q.wege|0,k:Math.round((q.wege|0)*preis)}))+
   ((q.vorhanden|0)?'<br>'+esc(t('kb.kosten.alt',{v:q.vorhanden|0})):'')+
@@ -620,12 +630,12 @@ function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(windo
   '<br>'+knopf('kbBauen','kb.bauen',kann)+(KB_GAUS?'':knopf('kbAnderswo','kb.anderswo')+knopf('kbAnderes','kb.anderes',kbSlots(p).length>0)+knopf('kbHand',KBV.handAn?'kb.hand.fertig':'kb.vonhand'))+knopf('kbZu','kb.abbrechen');
  el.innerHTML=h;
  $('kbZu').onclick=kbZu;
- $('kbBauen').onclick=function(){$('kbBauen').disabled=true;KB_WARTE=true;KBV.handAn=false;if(KARTE&&KARTE.geist)KARTE.geist(null);KERN.befehl('kbBauen',p);el.textContent=t('kb.gebaut');sprich(t('kb.gebaut'))};
+ $('kbBauen').onclick=function(){$('kbBauen').disabled=true;KB_WARTE=true;KBV.handAn=false;if(KARTE&&KARTE.geist)KARTE.geist(null);KERN.befehl('kbBauen',p);var sp=bmSag('angenommen');el.innerHTML=esc(t('kb.gebaut'))+bmZeile(sp);if(!sp)sprich(t('kb.gebaut'))};
  if(KB_GAUS)return;
- $('kbAnderswo').onclick=function(){if(KBV.nicht.length>=6)KBV.nicht.shift();var r=kbBox(p);KBV.nicht.push([r.x-2,r.y-2,r.w+4,r.h+4]);KBV.hand=null;KBV.handAn=false;kbHolen('')};
+ $('kbAnderswo').onclick=function(){if(KBV.nicht.length>=6)KBV.nicht.shift();var r=kbBox(p);KBV.nicht.push([r.x-2,r.y-2,r.w+4,r.h+4]);KBV.hand=null;KBV.handAn=false;KBV.sp=bmSag('anderswo');kbHolen('')};
  $('kbAnderes').onclick=function(){var S=kbSlots(p);if(!S.length)return;var o=S[KBV.slot++%S.length],L=[o].concat(KB_GV.tausch[o]),cur=KBV.tausch[o]||o,nx=L[(L.indexOf(cur)+1)%L.length];
-  if(nx===o)delete KBV.tausch[o];else KBV.tausch[o]=nx;KBV.hand=null;KBV.handAn=false;KBV.neu=nx;kbHolen('')};
- $('kbHand').onclick=function(){KBV.handAn=!KBV.handAn;kbVorschau(d,'')};
+  if(nx===o)delete KBV.tausch[o];else KBV.tausch[o]=nx;KBV.hand=null;KBV.handAn=false;KBV.neu=nx;KBV.sp=bmSag('anderes');kbHolen('')};
+ $('kbHand').onclick=function(){KBV.handAn=!KBV.handAn;if(KBV.handAn)KBV.sp=bmSag('vonhand');kbVorschau(d,'')};
  if(KBV.neu){var nb=p.bauten.map(function(x){return x.id}).indexOf(KBV.neu);KBV.neu=null;if(nb>=0)$('weltInfo').textContent=t('kb.anderes.ok',{b:d.namen[nb]})}}
 // Tauschbare Buden im Plan: ursprüngliche Kennungen (vor dem Tausch) mit Alternativen in daten/geistvorschau.json
 function kbSlots(p){var T=(KB_GV&&KB_GV.tausch)||{},ur={};Object.keys(KBV.tausch).forEach(function(o){ur[KBV.tausch[o]]=o});
@@ -648,20 +658,47 @@ var KB_BSB_AUS=/[?&]n12e2c=0/.test(location.search);      // N12e2c Baustellenbi
 function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
  if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
  if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;if(offen||KB_M.offen)$('weltInfo').textContent=t('kb.laeuft',{o:KB_M.offen,b:offen});else if(!beiKomplett.fertig){beiKomplett.fertig=true;$('weltInfo').textContent=t('kb.fertig')}}
+ kbFertigSag(KB_M?KB_M.bauten.filter(function(b){return b.fertig}).length:0);      // N12f2c2a
  var nf=KB_M?KB_M.bauten.filter(function(b){return b.fertig||(!KB_BSB_AUS&&KB_M.stufe>=1)}).length:0;if(!nf){if(KB_FEST.length){KB_FEST=[];festAlle(FEST_BASIS)}if(PT_O&&PT_O.wartet)festAlle(FEST_BASIS);return}
  Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json'),KB_BSB_AUS?null:skript('baustellenbild.js','AT3BAUSTBILD')]).then(function(x){KB_T=x[1];KB_FEST=window.AT3KOMPLETT.fest(KB_M,KB_T);
   if(!KB_BSB_AUS&&window.AT3BAUSTBILD)KB_FEST=KB_FEST.concat(window.AT3BAUSTBILD.liste(KB_M));      // N12e2c: Baustellenbild statt Lücke
   KB_FEST.forEach(function(f){if(!geladen.objekte[f.art])SPAET[f.art]=1;spaetObjekt(f.art)});festAlle(FEST_BASIS)}).catch(function(e){console.warn('Komplettbau:',e)})}
+// N12f2c2a: ein fertiges Gebäude bekommt einen Spruch („fertig“), nicht beim Laden; danach die Masterplan-Prüfung neu holen (nächste Stufe als Vorschlag)
+function kbFertigSag(nf){var a=kbFertigSag.n;kbFertigSag.n=nf;if(a==null||nf<=a||!KB_M)return;var b=KB_M.bauten.filter(function(b){return b.fertig})[nf-1];
+ var sp=bmSag('fertig',{building:b&&kbName(b.id)||t('kb.bs')});if(sp&&window.AT3SPIEL.angetippt!=='komplettbau')$('weltInfo').textContent=sp.wer+': '+sp.text;if(nf===KB_M.bauten.length)mpkHolen()}
 // N12d2c1 Masterplan im echten Park am Plantisch (masterpark.js im Weltkern: Gelände wie der Komplettbau, Erfolgsprüfung aus dem echten Park, neu gerechnet
 // nur bei Geländeänderung). Die Ansicht holt bei jedem Öffnen des Tischs den Stand und füllt sich, sobald die Antwort da ist. Notausschalter ?n12d2c=0
 var MPK_AUS=/[?&]n12d2c=0/.test(location.search), MPK_E=null, MPK_T=null, MPK_L=false;
 function mpkHolen(){if(MPK_AUS||MPK_L||!KERN||!KERN.masterpark||!GLAD||!GLAD.markt)return;MPK_L=true;
  Promise.all([skript('masterpark.js','AT3MPARK'),MPK_T?Promise.resolve(MPK_T):holeJson('sprache/masterpark-en.json'),KERN.masterpark(kbAuftrag())]).then(function(x){MPK_L=false;MPK_T=x[1];var d=x[2];
   MPK_E=d&&d.aus?{aus:true}:d&&d.erg?d.erg:{fehler:(d&&d.fehler)||'?'};window.AT3SPIEL.masterpark=MPK_E;
-  var el=document.getElementById('mpkAnsicht'),h=window.AT3MPARK.ansicht(MPK_E,MPK_T);if(el&&h!=null)el.innerHTML=h},function(e){MPK_L=false;console.warn('Masterplan:',e)})}
+  var el=document.getElementById('mpkAnsicht'),h=window.AT3MPARK.ansicht(MPK_E,MPK_T);if(el&&h!=null)el.innerHTML=h;
+  var w=mpkQuelle().length;if(PT_O&&w!==mpkHolen.w){mpkHolen.w=w;festAlle(FEST_BASIS)}},function(e){MPK_L=false;console.warn('Masterplan:',e)})}
 function mpkAnsicht(){mpkHolen();if(MPK_E&&MPK_E.aus)return null;return'<div id="mpkAnsicht">'+(MPK_E&&window.AT3MPARK?window.AT3MPARK.ansicht(MPK_E,MPK_T):'<p class="leise">The Builder is unrolling the masterplan.</p>')+'</div>'}
 // Anschlussstelle für N12f/N12e3: nächste Stufe als Vorschlag {id,stufe,name,grund,neu} oder null (erst bei grüner Erfolgsprüfung); angemeldet wird sie dort (AT3PLANTISCH.quelle)
 function mpkVorschlag(){mpkHolen();return MPK_E&&window.AT3MPARK?window.AT3MPARK.vorschlag(MPK_E,MPK_T):null}
+// N12f2c2a: nächste Masterplan-Stufe als Vorschlag am Plantisch (erst bei grüner Erfolgsprüfung; nur aus dem letzten Stand, holt nichts nach). „Show me“ zeigt die
+// Stufe als Geist (masterpark.js geist); gebaut werden Stufen ab 2 erst mit N12e3, darum ist „Confirm & build“ dort noch gesperrt.
+function mpkQuelle(){if(MPK_AUS||!MPK_E||!window.AT3MPARK)return[];var v=window.AT3MPARK.vorschlag(MPK_E,MPK_T);if(!v)return[];
+ return[{id:v.id,name:v.name,grund:v.grund+(v.neu.length?' '+t('mps.neu',{b:v.neu.join(', ')}):''),kosten:MPS.k[v.stufe]||0,zeigen:function(){mpsZeigen(v)}}]}
+var MPS={k:{},d:null,offen:false};
+function mpsZu(){MPS.offen=false;window.AT3SPIEL.angetippt=null;if(KARTE&&KARTE.geist)KARTE.geist(null);$('karte').textContent=''}
+function mpsZeigen(v){var el=$('karte');if(!KERN||!KERN.masterpark||!GLAD||!GLAD.markt)return;MPS.offen=true;MPS.d=null;window.AT3SPIEL.angetippt='masterstufe';
+ el.innerHTML='<b>'+esc(v.name)+'</b><br><span class="leise">'+esc(t('kb.plant'))+'</span>';
+ KERN.masterpark(Object.assign(kbAuftrag(),{geist:v.stufe})).then(function(r){if(!MPS.offen||window.AT3SPIEL.angetippt!=='masterstufe')return;var g=r&&r.geist;MPS.d=g;window.AT3SPIEL.mpsGeist=g||null;
+  if(!g||!g.plan){el.innerHTML='<b>'+esc(v.name)+'</b><br>'+esc(t('mps.keinPlan',{g:(g&&g.grund)||(r&&r.fehler)||'?'}))+'<br><button class="knopf klein" id="mpsZu">'+esc(t('kb.abbrechen'))+'</button>';$('mpsZu').onclick=mpsZu;return}
+  MPS.k[v.stufe]=g.kosten;var p=g.plan,b=p.bauten[0];if(b&&KARTE)KARTE.geh(kbUm(p.x0+b.x+(b.w>>1)),p.y0+b.y+(b.h>>1));
+  if(!KB_GAUS&&KARTE&&KARTE.geist)Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];if(MPS.d!==g||!MPS.offen)return;
+   var W=[],L=[],i;for(i=0;i<p.wege.length;i+=3)W.push(kbUm(p.x0+p.wege[i]),p.y0+p.wege[i+1],p.wege[i+2]);
+   p.bauten.forEach(function(b){var bi=window.AT3KOMPLETT.bild(KB_T,b.id,b.dreh);L.push({art:bi.art,x:kbUm(p.x0+b.x+(b.w>>1)),y:p.y0+b.y+(b.h>>1),r:0,X0:kbUm(p.x0+b.x),Y0:p.y0+b.y,w:b.w,h:b.h});
+    ['ein','aus'].forEach(function(s){var q=b[s];if(q&&KB_T.haeuschen)L.push({art:KB_T.haeuschen[s],x:kbUm(p.x0+q[0]),y:p.y0+q[1],r:b.dreh&1,X0:kbUm(p.x0+q[0]),Y0:p.y0+q[1],w:1,h:1})})});
+   L.forEach(function(e){if(!geladen.objekte[e.art])SPAET[e.art]=1;spaetObjekt(e.art)});
+   KARTE.geist({wege:W,bauten:L,ok:true,an:function(){return MPS.offen&&window.AT3SPIEL.angetippt==='masterstufe'}})}).catch(function(e){console.warn('Geistervorschau:',e)});
+  var sp=bmSag('vorschlag',{building:v.name,cost:g.kosten+' gold'});
+  el.innerHTML='<b>'+esc(v.name)+'</b>'+bmZeile(sp)+'<br>'+esc(t('kb.inhalt',{b:g.namen.join(', ')||'—'}))+'<br><span class="leise">'+esc(t('kb.geist'))+'</span>'+
+   '<br>'+esc(t('kb.kosten.bauten',{f:g.felder|0,k:g.felder|0}))+'<br>'+esc(t('kb.kosten.wege',{w:g.wege|0,k:g.wege|0}))+'<br><b>'+esc(t('mps.preis',{k:g.kosten|0}))+'</b>'+
+   '<br><span class="schlecht">'+esc(t('mps.spaeter'))+'</span><br><button class="knopf" id="mpsBauen" disabled>'+esc(t('kb.bauen'))+'</button> <button class="knopf klein" id="mpsZu">'+esc(t('kb.abbrechen'))+'</button>';
+  $('mpsZu').onclick=mpsZu},function(e){console.warn('Masterplan:',e)})}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
