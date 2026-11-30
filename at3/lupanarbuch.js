@@ -5,14 +5,19 @@
 // als zweite Seite zeigt. Erpressen bleibt N10d1: die Lupanar-Seite (Beziehung „geheimnis“ vom Spieler, quelle lupanar) macht jede Person erpressbar.
 // Rahmen (AT3_NEUAUSRICHTUNG 3.2): nur angedeutet und satirisch, nur Erwachsene, keine Einzelheiten, der Spott gilt den feinen Herren.
 // Spielerschutz (E15): nie gegen eigene Personen, niemand schlägt zurück; wer unter Druck gesetzt wurde, meidet Lupanar und Arena eine Weile (meidetBis).
-// Reine Rechnung ohne Zufall und ohne Bildschirm (Gerüchte fest aus Seed und Tag), läuft in Node, Editor und Hauptkern; Kosten nur je Ziel. Anschluss im Spiel: N10e3b.
+// Reine Rechnung ohne Zufall und ohne Bildschirm (Gerüchte fest aus Seed und Tag), läuft in Node, Editor und Hauptkern; Kosten nur je Ziel.
+// N10e3b Anschluss im Spiel (nur Hauptkern, spiel(o) aus spiel.js nach dealwithit.js): Haken weltDazu/vorBefehl/personZeile in dealwithit.js (vorhandene Haken bleiben
+// davor), Lupanar-Seiten, Einladungen und Verärgerte aus der Meldung des Weltkerns (lupanarpark.js buchMeld) in die kleine Welt, nach dem Befehl dwi der Befehl lupBuch;
+// Buch an der Lupanar-Karte (buchZeigen). Notausschalter ?n10e3=0 (alles) oder ?n10e3b=0 (nur im Spiel).
 // Notausschalter ?n10e3=0: meldet sich nicht an, Menü ohne die beiden Handlungen, kein Buch.
 (function(root){
 'use strict';
-var AUS=!!(root.location&&/[?&]n10e3=0/.test(root.location.search||''));
-var HD=root.AT3HANDLUNG||(typeof require==='function'?require('./handlungen.js'):null);
-var PO=root.AT3POLITIK||(typeof require==='function'?require('./politik.js'):null);
-var LU=root.AT3LUPANAR||(typeof require==='function'?require('./lupanar.js'):null);
+var AUS=!!(root.location&&/[?&]n10e3=0/.test(root.location.search||'')), SPIEL_AUS=AUS||!!(root.location&&/[?&]n10e3b=0/.test(root.location.search||''));
+var NODE=typeof module!=='undefined'&&!!module.exports&&typeof require==='function';   // im Browser zur Laufzeit holen (das Buch kann vor Deal with it laden)
+var HD=root.AT3HANDLUNG||(NODE?require('./handlungen.js'):null);
+var PO=root.AT3POLITIK||(NODE?require('./politik.js'):null);
+var LU=root.AT3LUPANAR||(NODE?require('./lupanar.js'):null);
+function nach(){HD=HD||root.AT3HANDLUNG||null;PO=PO||root.AT3POLITIK||null;LU=LU||root.AT3LUPANAR||null}
 var IDS=['einladen','einfluss'];
 function liste(x){return Array.isArray(x)?x:[]}
 function ids(L){var m={};liste(L).forEach(function(x){if(x&&x.id!=null)m[x.id]=x});return m}
@@ -132,12 +137,44 @@ function verbinden(H,D,DL){if(!H||!D)return H;H.lupbuch=D;if(DL)D.lup=DL;if(AUS)
  liste(D.handlungen).forEach(function(h){if(!HA[h.id])H.handlungen.push(JSON.parse(JSON.stringify(h)))});liste(D.folgenarten).forEach(function(a){if(!FA[a.id])H.folgenarten.push(JSON.parse(JSON.stringify(a)))});
  Object.keys(D.gruendeEn||{}).forEach(function(k){GE[k]=D.gruendeEn[k]});
  var GA=H.n10d&&H.n10d.geheimnis;if(GA&&D.geheimnisArt){GA.arten=liste(GA.arten);if(!ids(GA.arten).lupanar)GA.arten.push(JSON.parse(JSON.stringify(D.geheimnisArt)))}return H}   // N10d1: Art „lupanar“
-function anmelden(){var reg=HD&&HD.erweitere;if(AUS||!reg)return false;
+function anmelden(){nach();var reg=HD&&HD.erweitere;if(AUS||!reg)return false;
  [['einladen',EIN],['einfluss',DRU]].forEach(function(x){var e={};Object.keys(x[1]).forEach(function(k){e[k]=x[1][k]});e.grundEn=GE;e.anwendenFolge=anwendenFolge;
   e.wege=function(H){return wege(H,x[0])};e.frage=function(H){return ((X(H)||{})[x[0]]||{}).frage||''};if(x[0]==='einladen'){e.pruefen=pruefen;e.welt=welt;e.auftraege=auftraege}reg(x[0],e)});return true}
 anmelden();
 
-var N={AUS:AUS,IDS:IDS,verbinden:verbinden,erpressbar:erpressbar,anmelden:anmelden,wege:wege,weg:weg,seite:seite,eingeladen:eingeladen,standVon:standVon,gold:gold,anwendenFolge:anwendenFolge,
+// ---------- N10e3b: Anschluss im Spiel (Hauptkern). o = {json(pfad), befehl(art, wert), lupanar() = Meldung des Weltkerns}
+var SP={o:null,D:null,DL:null,L:null,W:null,V:null,P:null,T:null};
+function key(v,q){return (v.k|0)+':'+q.nr}
+function meldung(){var m=SP.o&&SP.o.lupanar&&SP.o.lupanar();return m&&m.buch?m:null}
+function texte(){var DW=root.AT3DWI,T=DW&&DW._ui&&DW._ui.T;if(!T||!SP.D)return;Object.keys(SP.D.texte||{}).forEach(function(k){if(!(k in T))T[k]=SP.D.texte[k]})}
+// kleine Welt von Deal with it: Lupanar (Stufe, offen), Seiten (aus dem Profil der Person, dealwithit.js an), Einladungen und Verärgerte
+function weltDazu(W,Dw,v){if(SP.W&&SP.W!==weltDazu)SP.W(W,Dw,v);var m=meldung(),H=root.AT3DWI&&root.AT3DWI._ui.H;if(!m||!v||v.k==null||!H||!H.lupbuch)return W;
+ var t=W.tag|0,B=m.buch,E=H.lupbuch.einfluss||{};W.lupanar={stufe:m.stufe|0,offen:!!m.offen};W.lupEinladungen=liste(W.lupEinladungen);W.lupEinfluss=W.lupEinfluss||{};
+ liste(W.personen).forEach(function(q){if(q.nr==null)return;var k=key(v,q),md=B.meid[k],iv=B.inv[k],lg=q.p&&q.p.dwi&&q.p.dwi.lup;
+  if(md>t)q.meidetBis=md;if(iv&&iv[1]>t)W.lupEinladungen.push({person:q.id,weg:'',promille:0,bis:iv[1]});
+  if(lg&&lg.staerke>0&&!(md>t)){W.beziehungen.push({von:'spieler',zu:q.id,art:'geheimnis',wert:Math.min(100,lg.staerke*(E.wertJeStaerke|0||15)),bis:t+(lg.tage|0),quelle:'lupanar',staerke:lg.staerke|0,merkmale:liste(lg.ids)});erpressbar(H,W,q)}});return W}
+// nach dem Befehl dwi (gleiche Kennung q): lupBuch an den Weltkern. Erpressen einer Person mit Lupanar-Seite macht sie ebenfalls verärgert.
+function vorBefehl(v,R,W,auf,w){if(SP.V&&SP.V!==vorBefehl)SP.V(v,R,W,auf,w);if(SPIEL_AUS||!R||!R.ok||!SP.o||!auf||!auf.ziel||auf.ziel.art!=='person')return;var h=auf.handlung,H=root.AT3DWI._ui.H;
+ if(['einladen','einfluss','erpressen'].indexOf(h)<0||!H||!H.lupbuch)return;var P=ids(W.personen),q=P[auf.ziel.id];if(!q||q.nr==null)return;var t=W.tag|0,b={q:w.q,k:v.k|0,nr:q.nr};
+ if(h==='einladen'){var wg=weg(H,'einladen',auf.art);if(!wg)return;b.a='inv';b.w=Math.max(1,wege(H,'einladen').indexOf(wg)+1);b.pm=wg.promille|0;b.bis=t+(H.lupbuch.einladen.tage|0)}
+ else if(h==='einfluss'){var S=seite(H,W,q.id),wd=weg(H,'einfluss',auf.art);if(!S||!wd)return;b.a='druck';b.bis=t+(H.lupbuch.einfluss.meiden|0);var g=gold(wd,S);if(g)b.gold=Math.min(150,g);if(wd.einfluss)b.einfl=Math.min(20,wd.einfluss|0)}
+ else{if(!seite(H,W,q.id))return;b.a='erp';b.bis=t+(H.lupbuch.einfluss.meiden|0)}
+ setTimeout(function(){SP.o.befehl('lupBuch',b)},0)}   // erst nach dem Befehl dwi (spiel.js schickt ihn gleich nach diesem Haken)
+// Profilzeile: eingeladen / meidet
+function personZeile(p,tag){var s=SP.P?SP.P(p,tag):'',l=p&&p.dwi&&p.dwi.lup,x=[],DW=root.AT3DWI,tx=function(a,w){var r=(DW._ui.T||{})[a]||'';for(var n in w)r=r.split('{'+n+'}').join(w[n]);return r};
+ if(SPIEL_AUS||!l)return s;if(l.inv>0)x.push(tx('dwi.lup.eingeladen',{tage:l.inv}));if(l.meid>0)x.push(tx('dwi.lup.meidet',{tage:l.meid}));   // aus dem Profil (dealwithit.js an)
+ return x.length?(s?s+' ':'')+x.join(' '):s}
+function haken(){var DW=root.AT3DWI;if(!DW)return false;if(DW.weltDazu!==weltDazu){SP.W=DW.weltDazu||null;DW.weltDazu=weltDazu}if(DW.vorBefehl!==vorBefehl){SP.V=DW.vorBefehl||null;DW.vorBefehl=vorBefehl}
+ if(DW.personZeile!==personZeile){SP.P=DW.personZeile;DW.personZeile=personZeile}return true}
+// spiel(o): nach dealwithit.js (und sabotagefolgen.js) aus spiel.js, bei jedem Öffnen; Haken neu setzen, falls ein anderer Teil sie überschrieben hat
+function daten(json){return SP.L||(SP.L=Promise.all([json('daten/lupanarbuch.json'),json('daten/lupanar.json')]).then(function(d){SP.D=d[0];SP.DL=d[1];return SP.D},function(x){SP.L=null;throw x}))}
+function spiel(o){if(SPIEL_AUS)return Promise.resolve(false);SP.o=o;nach();anmelden();return daten(o.json).then(function(){var DW=root.AT3DWI;if(!DW||!DW._ui||!DW._ui.H)return false;
+ if(!DW._ui.H.lupbuch||!ids(DW._ui.H.handlungen).einladen)verbinden(DW._ui.H,JSON.parse(JSON.stringify(SP.D)),SP.DL);texte();return haken()})}
+// Buch an der Lupanar-Karte: el = Behälter, m = Meldung des Weltkerns, t = Spieltexte (für den Knopf), esc
+function buchZeigen(el,m,json,esc){if(SPIEL_AUS||!el||!m||!m.buch)return Promise.resolve(false);return daten(json).then(function(D){var T=D.texte||{};
+ function t(k,w){var x=T[k]||k;for(var n in w||{})x=x.split('{'+n+'}').join(w[n]);return x}el.innerHTML=buchHtml(buch(D,m.buch,t),t,esc);el.hidden=false;return true})}
+
+var N={AUS:AUS,SPIEL_AUS:SPIEL_AUS,spiel:spiel,buchZeigen:buchZeigen,weltDazu:weltDazu,vorBefehl:vorBefehl,personZeile:personZeile,haken:haken,_sp:SP,IDS:IDS,verbinden:verbinden,erpressbar:erpressbar,anmelden:anmelden,wege:wege,weg:weg,seite:seite,eingeladen:eingeladen,standVon:standVon,gold:gold,anwendenFolge:anwendenFolge,
  geruechte:geruechte,buch:buch,buchHtml:buchHtml,EIN:EIN,DRU:DRU};
 if(typeof module!=='undefined'&&module.exports)module.exports=N;else root.AT3LUPBUCH=N;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

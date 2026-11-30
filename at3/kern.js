@@ -77,7 +77,7 @@ function KB(){if(root.AT3KOMPLETT)return root.AT3KOMPLETT;if(typeof module!=='un
 var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)
 // N10e2b Lupanar im Spiel: lupanarpark.js (nur Weltkern, braucht bau.js), erst mit dem Befehl lupSetzen. Ohne ihn bleibt z.lup leer und der Fingerabdruck wie bisher.
 function LUPP(){if(root.AT3LUPPARK)return root.AT3LUPPARK;if(typeof module!=='undefined'&&module.exports)return require('./lupanarpark.js');if(typeof root.importScripts==='function'){root.importScripts('lupanarpark.js'+(root.location&&root.location.search||''));return root.AT3LUPPARK}return null}
-var LUP_ARTEN={lupSetzen:1,lupAusbau:1};
+var LUP_ARTEN={lupSetzen:1,lupAusbau:1,lupBuch:1};      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
 var BAU_ARTEN={bauBoden:1,bauEntfernen:1,bauWand:1,bauTuer:1,bauDach:1,bauHuelle:1,bauPause:1,bauAbbruch:1,bauWaende:1,bauTuerWechsel:1,bauWeg:1};   // G6a: bauWeg
 
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}

@@ -11,7 +11,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](dealWithIt|n10a2)=0/.test(root.location.search||''));
 var HATZ_AUS=!!(root.location&&/[?&](n10c2|hundeHetzen)=0/.test(root.location.search||''));   // N10c2: ohne Zwinger zeigt Hunde hetzen wieder „kommt“
-var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen','entfuehren'];   // N10d3a: Entführen (handlungen-n10d3.js)   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
+var TAG=12000, MAXLOG=50, MAXORT=4000, MAXPER=2000, MAXL=200, BILANZ=['wohlstand','stimmung','handel'], HAND=['bestechen','geruecht','erpressen','anwerben','hunde','sabotage','ueberfall','angreifen','entfuehren','einladen','einfluss'];   // N10e3b: Einladen, Druck aus dem Buch (lupanarbuch.js)   // N10d3a: Entführen (handlungen-n10d3.js)   // N10b2: Angreifen (Folgen aus dem Kampf, Preis schon beim Aufbruch bezahlt)   // N10c2: Hunde hetzen (hundehatz.js)   // N10d1: Erpressen, Anwerben (handlungen-n10d.js); N10d2: Sabotage, Überfall (handlungen-n10d2.js)
 var STUFEN=['chef','leiter','vorarbeiter','arbeiter'];
 var NR_POSTEN=4000000, ERS0=4192000, ERS_MAX=2300;   // N10b2b2: Nummern der Außenposten-Leute (angriffziel.js NR0) haben keinen Platz in der Stadt; Neueingestellte ab ERS0, je Ort fortlaufend
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -155,6 +155,7 @@ function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s
 function plus(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
 var CTX={ketten:{stadt:STUFEN}};
 function X3(){var x=root.AT3HANDLUNG_N10D3;return x&&!x.AUS&&UI.H&&UI.H.n10d3?x:null}   // N10d3a: Entführen
+function WG(h){if(h==='entfuehren')return X3();var x=root.AT3HANDLUNG&&root.AT3HANDLUNG.EXTRA[h];return x&&x.wege&&UI.H?{wege:x.wege,frage:x.frage}:null}   // N10e3b: Handlungen mit Wegen (Entführen, Lupanar)
 // N10b2: Angreifen im Spiel (angriffzug.js, angriff.js, Figuren aus stadtfigur.js); ohne diese Dateien bleibt Angreifen „kommt“
 function HZ(){var h=root.AT3HATZZUG;return h&&!h.AUS&&h._ui.T?h:null}   // N10c2b1: Meute läuft hin (hatzzug.js), sonst Hatz sofort wie N10c2a
 function ludus(){var G=root.AT3SPIEL&&root.AT3SPIEL.glad;return !!(G&&G.platz)}
@@ -189,7 +190,7 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
   if(!M.length)h+='<p class="leise">'+e(tx('dwi.nichts'))+'</p>';
   M.forEach(function(m){h+=knopf('h',m.id,m.en,m.stand==='bereit'?m.kurz:m.stand==='kommt'?tx('dwi.kommt'):m.grundEn,m.stand!=='bereit')});
   if(MA.length>MX)h+=knopf('mehr','',tx(ZU.mehr?'dwi.weniger':'dwi.mehr',{n:MA.length-MX}),'',false)}
- else if(ZU.stufe==='art'){var ent=ZU.h==='entfuehren'&&X3(),A=ent?ent.wege(H):HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(tx(ent?'dwi.wohin':'dwi.welches'))+'</p>';   // N10d3a: Weg nach der Entführung
+ else if(ZU.stufe==='art'){var ent=WG(ZU.h),A=ent?ent.wege(H):HD.arten(H,r.art);stat.arten=A.map(function(a){return a.id});h+='<p>'+e(ent&&ent.frage?ent.frage(H):tx(ent?'dwi.wohin':'dwi.welches'))+'</p>';   // N10d3a: Weg nach der Entführung
   A.forEach(function(a){var g=HD.grund(H,K,W,CTX,{handlung:ZU.h,ziel:z,art:a.id});h+=knopf('a',a.id,tx('dwi.art.'+a.id),g?HD.grundEn(H,g):ent?a.en_kurz+' '+tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:ZU.h,ziel:z,art:a.id})}):tx('dwi.preis',{n:HD.preis(H,K,W,CTX,{handlung:'geruecht',ziel:z,art:a.id})}),!!g)})}
  else if(ZU.stufe==='trupp'){var Z=AZ(),KD=Z.kader(root.AT3SPIEL&&root.AT3SPIEL.glad);stat.trupp=ZU.tr.slice();h+='<p>'+e(Z.tx('ang.wer',{max:Z.MAXT}))+'</p>';   // N10b2: eigene Gladiatoren wählen
   if(!KD.length)h+='<p class="leise">'+e(Z.tx('ang.keiner'))+'</p>';
@@ -205,8 +206,8 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
  h+='<div class="seiten">'+(ZU.stufe!=='menue'&&ZU.stufe!=='fertig'?'<button class="knopf klein" data-d="zurueck">'+e(tx('dwi.zurueck'))+'</button>':'<span></span>')+'<button class="knopf klein" data-d="zu">'+e(tx('dwi.zu'))+'</button></div>';
  el.innerHTML=h;if(root.AT3SPIEL)root.AT3SPIEL.dwi=stat}
 function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a=b.dataset.d,v=b.dataset.v;
- if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&(ZU.h==='geruecht'||ZU.h==='entfuehren'&&X3())?'art':ZU.stufe==='vor'&&ZU.h==='angreifen'&&AZ()?'trupp':'menue';return malen()}
- if(a==='h'){ZU.h=v;ZU.a='';ZU.tr=[];ZU.stufe=v==='geruecht'||v==='entfuehren'&&X3()?'art':v==='angreifen'&&AZ()?'trupp':'vor';return malen()}
+ if(a==='zu')return zu();if(a==='zurueck'){ZU.stufe=ZU.stufe==='vor'&&(ZU.h==='geruecht'||WG(ZU.h))?'art':ZU.stufe==='vor'&&ZU.h==='angreifen'&&AZ()?'trupp':'menue';return malen()}
+ if(a==='h'){ZU.h=v;ZU.a='';ZU.tr=[];ZU.stufe=v==='geruecht'||WG(v)?'art':v==='angreifen'&&AZ()?'trupp':'vor';return malen()}
  if(a==='t'){var id=+v,i=ZU.tr.indexOf(id);if(i>=0)ZU.tr.splice(i,1);else if(ZU.tr.length<AZ().MAXT)ZU.tr.push(id);return malen()}   // N10b2
  if(a==='weiter'){ZU.stufe='vor';return malen()}
  if(a==='mehr'){ZU.mehr=!ZU.mehr;return malen()}
@@ -253,7 +254,7 @@ function angLos(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,Z=AZ(),W=Z.welt(D
 function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.weg&&d.weg[1]!==2&&UI.T['dwi.weg.'+d.weg[1]])return tx('dwi.weg.'+d.weg[1],{tag:d.weg[0]});   // N10d3a: entführt
  if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
  if(p.statt&&UI.T['dwi.statt.nach'])s=tx(p.statt.art===1?'dwi.statt.nach':p.statt.vtot?'dwi.statt.neu':'dwi.statt.auf',{tag:p.statt.tag,vor:p.statt.vor})+' '+s;   // N10b2b2: Nachfolger an Stelle des Toten
- if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});if(d.lup&&UI.T['dwi.lupanar'])s+=' '+tx(d.lup.m.length?'dwi.lupanar.m':'dwi.lupanar',{tage:d.lup.tage,st:d.lup.staerke,m:d.lup.m.join(' and ')});return s}      // N10e2b
+ if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});if(d.lup&&d.lup.staerke&&UI.T['dwi.lupanar'])s+=' '+tx(d.lup.m.length?'dwi.lupanar.m':'dwi.lupanar',{tage:d.lup.tage,st:d.lup.staerke,m:d.lup.m.join(' and ')});return s}      // N10e2b
 // Ortsbilanz und Gerüchte im Kopf der Stadtansicht
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
  (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}

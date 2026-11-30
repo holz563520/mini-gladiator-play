@@ -496,6 +496,7 @@
   "lup.summe": "So far {n} guests and {g} gold. {s} secrets on file. Influence {e} over {o} towns.",
   "lup.ausbau": "Refurbish: {s} ({p} G)",
   "lup.oben": "The Senators' Suite. There is nothing above it but the gods, and they do not pay.",
+  "lup.buch": "Open the Discreet Ledger",
   "lup.keins": "No lupanar yet. Build one from the Attractions.",
   "lup.grund.off": "The lupanar is switched off.",
   "lup.grund.no_park": "First a park, then the pleasures.",
