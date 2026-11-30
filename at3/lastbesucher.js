@@ -4,12 +4,15 @@
 // nur wer im Bild ist, Figuren mit den Kartenblättern der 60 Besuchertypen aus 2.0 (dieselben wie die Arena-Zuschauer AR2b/F1b: KA.kfiguren btypen,
 // KARTE.besucherBlaetter), Gehen 8 je Blickrichtung aus der Bewegung, Stehen ohne Bewegung; fehlt ein Blatt, Ersatzbild und Meldung (opt.beiFehlt).
 // Fernstufen (Zoom ab PUNKT_Z) und mehr als GR_BILD Sichtbare: Punkte in der Farbe des Typs (nach Farbe gebündelt, ein fillStyle je Typ). Regler 500–50.000
-// unter der Karte, dazu Anzeige Sichtbare, Figuren, Punkte, Bilder/s, Zeichenzeit, Kernzeit. Zahlen Vorschläge (Regel 11), Grenzen legt N12e0c fest.
+// unter der Karte, dazu Anzeige Sichtbare, Figuren, Punkte, Bilder/s, Zeichenzeit, Kernzeit. Zahlen Vorschläge (Regel 11), Grenzen aus N12e0c (gemessen):
+// höchstens 600 Figuren je Bild, darüber Punkte; höchstens 8.000 Punkte, darüber nur jeder n-te Besucher (fest nach Nummer).
 // Nur Test: kein Spielstand, kein Gameplay. Notausschalter ?n12e0b=0 (Park ohne Besucher wie N12e0a). Kerne: Rechnung im eigenen Kern, Hauptkern malt nur.
 // Kosten je Bild: eine Schleife über alle Besucher (Lage und Bildprüfung), Zeichnen nur für Sichtbare; wächst mit der Besucherzahl, nie mit der Welt (Regel 14).
 (function(root){
 'use strict';
-var GR_BILD=1500, PUNKT_Z=4, MIN=500, MAX=50000, STANDARD=5000;      // Vorschläge (Regel 11)
+var GR_BILD=600, PUNKT_Z=4, PUNKT_MAX=8000, MIN=500, MAX=50000, STANDARD=5000;      // Vorschläge (Regel 11); N12e0c gemessen: Figuren bis 600 je Bild, Punkte ab Stufe 2, höchstens 8.000 Punkte
+var N12E0C=!/[?&]n12e0c=0/.test(location.search);      // N12e0c-Grenzen; ?n12e0c=0 = Grenzen aus N12e0b (1.500 Figuren, Punkte unbegrenzt)
+if(!N12E0C){GR_BILD=1500;PUNKT_MAX=1e9}
 var FACH=16, KW=null, E=null, KARTE=null, OPT=null, prev=null, cur=null, FA=null, tCur=0, dt=100, typ=null, n=0, kernMs=0, an=false;
 var VX=new Float32Array(0), VY=new Float32Array(0), VI=new Int32Array(0), VR=new Uint8Array(0), FARBE={}, fehltL=[], fehltS={}, meldT=0;
 var ST={n:0,schleifeMs:0,sicht:0,figuren:0,punkte:0,malMs:0,maxMalMs:0,kernMs:0,fps:0,fehlt:0}, fpsN=0, fpsT=0, h0=null, leiste=null, anzT=0;
@@ -37,8 +40,9 @@ function malen(A,CX,CY,Z,W,H){if(!cur||!n)return false;var t0=performance.now(),
  ST.schleifeMs=performance.now()-t0;var punkte=Z>=PUNKT_Z||k>GR_BILD;ST.sicht=k;
  if(punkte){var pw=Math.max(1,Math.round(6/Z)),ph=Math.max(2,Math.round(14/Z)),cnt=new Int32Array(61),o=new Int32Array(61),ord=new Int32Array(k);
   for(i=0;i<k;i++)cnt[typ60(VI[i])+1]++;for(i=1;i<61;i++)cnt[i]+=cnt[i-1];o.set(cnt);for(i=0;i<k;i++)ord[o[typ60(VI[i])]++]=i;
-  for(var ty=0;ty<60;ty++){if(cnt[ty+1]===cnt[ty])continue;g.fillStyle=farbe(A,ty);for(var j=cnt[ty];j<cnt[ty+1];j++){var q=ord[j];g.fillRect(Math.round(VX[q]-pw/2),Math.round(VY[q]-ph),pw,ph)}}
-  ST.figuren=0;ST.punkte=k}
+  var sch=Math.ceil(k/PUNKT_MAX),gm=0;      // N12e0c: über PUNKT_MAX nur jeder sch-te Besucher (fest nach Nummer, flackert nicht), Rest zeigt die Dichte
+  for(var ty=0;ty<60;ty++){if(cnt[ty+1]===cnt[ty])continue;g.fillStyle=farbe(A,ty);for(var j=cnt[ty];j<cnt[ty+1];j++){var q=ord[j];if(sch>1&&VI[q]%sch)continue;gm++;g.fillRect(Math.round(VX[q]-pw/2),Math.round(VY[q]-ph),pw,ph)}}
+  ST.figuren=0;ST.punkte=gm}
  else{var K=A.FK,ord2=new Array(k);for(i=0;i<k;i++)ord2[i]=i;ord2.sort(function(a,b){return VY[a]-VY[b]});var dw=Math.max(1,Math.round(K.w/Z)),dh=Math.max(1,Math.round(K.h/Z)),PB=A.pbild();
   for(i=0;i<k;i++){var q2=ord2[i],id=VI[q2],ty2=typ60(id),F=A.fig(ty2),sx2=VX[q2],sy2=VY[q2];
    if(F){var re=VR[q2]===2?1:0,fr=VR[q2]?K.gehen+((Math.floor(t0/110)+id)%8):K.stehen;g.drawImage(F.c,fr*K.w,re*K.h,K.w,K.h,Math.round(sx2-K.ax/Z),Math.round(sy2-K.ay/Z),dw,dh);continue}
@@ -69,5 +73,5 @@ function stopp(){if(KW){KW.postMessage({art:'stopp'});KW.terminate();KW=null}if(
 function fehlt(){return fehltL.splice(0)}
 function nochmal(L){(L||[]).forEach(function(ty){fehltS[ty]=0})}
 root.AT3LASTBES={start:start,anzahl:anzahl,stopp:stopp,fehlt:fehlt,nochmal:nochmal,stats:function(){var s={};for(var k in ST)s[k]=ST[k];s.an=an;return s},
- GR_BILD:GR_BILD,PUNKT_Z:PUNKT_Z,MIN:MIN,MAX:MAX,STANDARD:STANDARD,_typ60:typ60};
+ GR_BILD:GR_BILD,PUNKT_Z:PUNKT_Z,PUNKT_MAX:PUNKT_MAX,MIN:MIN,MAX:MAX,STANDARD:STANDARD,_typ60:typ60};
 })(typeof self!=='undefined'?self:this);

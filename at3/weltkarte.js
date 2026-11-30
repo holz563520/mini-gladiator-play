@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='10bd3463', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ffc55bfe', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -638,7 +638,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    return{x:x,y:y,zp:zp,sitzt:sitzt,innen:innen,re:re,geht:gh}}
  function besucherMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,hinten=0,geht=false,fehlt={},fl=[],B=BINFO,AN=null,ruht=t-zoomZeit>RUHE_MS,
    nS=cam.nah&&cam.lod===0&&!Z4B_AUS?(cam.nah===2&&!Z4AUS?4:2):0,nf={},nfl=[];      // Z4b: Nahstufe der Zuschauer
-  FEST.forEach(function(e){if(e.anl&&e.B&&e.sx>-1e8)AN=e});
+  for(var fi=0;fi<FSICHT.length;fi++){var fe=FSICHT[fi];if(fe.anl&&fe.B)AN=fe}      // N12e0c: nur die gezeichneten festen Bilder (gleiche Reihenfolge)
   var hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;
   BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg){BESU_Q(e);return}var x=lg.x,y=lg.y,zp=lg.zp,sitzt=lg.sitzt,innen=lg.innen,re=lg.re;if(lg.geht)geht=true;
    x+=Math.round((cam.x-x)/WX)*WX;
@@ -694,22 +694,39 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // ── G9c1 feste Einzelobjekte (heute nur der Marktstand am Startplatz): Liste vom Spiel, Bild aus der Kartei einmal vorgezeichnet (Ersatzbild grauer Block),
  // gezeichnet nur, wenn im Bild; Antippen wie bei den Personen. Keine eigene Rechenarbeit je Bild außer Lage und Kopieren. ──
  var FEST=[], FBILD={}, FOBJ=null;
- function festSetzen(L){FEST=(L||[]).map(function(e){return{art:e.art,x:e.x,y:e.y,info:e.info||null,r:e.r|0,anl:!!e.anl}}).sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});if(cam&&cam.lod<STUFEN&&!glob)plan()}      // AR1c1: hinten zuerst; große Anlage nach ihrer Mitte (Häuschen hinter dem Ring liegen darunter)
+ function festSetzen(L){FEST=(L||[]).map(function(e){return{art:e.art,x:e.x,y:e.y,info:e.info||null,r:e.r|0,anl:!!e.anl}}).sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});FRAS=null;if(cam&&cam.lod<STUFEN&&!glob)plan()}      // AR1c1: hinten zuerst; große Anlage nach ihrer Mitte (Häuschen hinter dem Ring liegen darunter)
  // AR4: sehr große Bilder (Great Amphitheatre, 2109 × 1237) in Streifen zu 64 Zeilen vorzeichnen, ein Streifen je Zeitscheibe (Regel 20: große Bilder in kleinen Schritten);
  // bis das Bild fertig ist, zeigt die Karte das Ersatzbild. festNeu(art): ein Objekt kam nachträglich (spiel.js spaetObjekt), sein Bild neu holen.
  var FGROSS=600000, FBAU={};
  function festGross(k,b){if(FBAU[k])return;FBAU[k]=1;var c=document.createElement('canvas');c.width=b.w;c.height=b.h;var x2=c.getContext('2d'),y=0;M.festVorMs[k]=0;
   (function teil(){var t0=performance.now(),h=Math.min(64,b.h-y);x2.drawImage(S.zuCanvas({w:b.w,h:h,z:b.z.slice(y,y+h)},S.PALETTE),0,y);y+=h;var ms=performance.now()-t0;if(ms>M.festVorMs[k])M.festVorMs[k]=ms;
    if(y<b.h)setTimeout(teil,0);else{delete FBAU[k];FBILD[k]={c:c,w:b.w,h:b.h,ax:b.ax,ay:b.ay};plan()}})()}
- function festNeu(art){if(/^figur-(reise|truppe)-/.test(art||'')){FIG_NEU=true;plan();return}Object.keys(FBILD).forEach(function(k){if(k.indexOf(art+':')===0)delete FBILD[k]});plan()}
+ function festNeu(art){if(/^figur-(reise|truppe)-/.test(art||'')){FIG_NEU=true;plan();return}FRAS=null;Object.keys(FBILD).forEach(function(k){if(k.indexOf(art+':')===0)delete FBILD[k]});plan()}
  function festBild(art,ri){var k=art+':'+(ri|0);if(k in FBILD)return FBILD[k];var ob=FOBJ&&FOBJ[art],r=null;if(ob&&ob.bild){var b=S.richtungsBild(ob,ri|0)||ob.bild;if(b.w*b.h>FGROSS){FBILD[k]=null;festGross(k,b);return null}
   var t0=performance.now(),c=S.zuCanvas(b,S.PALETTE);r={c:c,w:b.w,h:b.h,ax:b.ax,ay:b.ay};M.festVorMs[k]=performance.now()-t0}
   if(FOBJ)FBILD[k]=r;return r}      // AR1c1: Richtung je Eintrag (Häuschen); große Anlage einmal vorgezeichnet, danach nur Kopieren
- function festMalen(CX,CY,Z,W,H){FEST.forEach(function(e){var x=e.x+.5,y=e.y+.5;x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;
+ // N12e0c: Raster für viele feste Bilder (Lasttest 8 × 8: rund 2.500 Einträge). Ab FR_AB Einträgen Fächer zu FR_C × FR_C Feldern; je Bild nur die Fächer im
+ // Bildausschnitt (Rand für Bildgröße und Höhe), dann Einträge in Zeichenreihenfolge (Liste ist nach x+y sortiert, Nummern aufsteigend = hinten zuerst).
+ // Bilder größer als FR_GROSS (Arenen) stehen in einer kleinen Immer-Liste. Darunter (normales Spiel) alles wie vorher. Notausschalter ?n12e0c=0 (ganze Liste je Bild).
+ var FR_C=32, FR_AB=200, FR_GROSS=384, FR_AUS=/[?&]n12e0c=0/.test(location.search), FRAS=null, FSICHT=[];
+ function festRaster(){if(FR_AUS||FEST.length<FR_AB)return null;if(FRAS&&FRAS.ob===FOBJ)return FRAS;var R=new Map(),immer=[],nbx=WX/FR_C;
+  for(var i=0;i<FEST.length;i++){var e=FEST[i],ob=FOBJ&&FOBJ[e.art],b=ob&&ob.bild;
+   if(b&&(Math.max(b.ax,b.w-b.ax)>FR_GROSS||Math.max(b.ay,b.h-b.ay)>FR_GROSS)){immer.push(i);continue}
+   var k=(Math.floor(umX(e.x)/FR_C)%nbx)*65536+Math.floor(e.y/FR_C),f=R.get(k);if(!f)R.set(k,f=[]);f.push(i)}
+  return FRAS={ob:FOBJ,R:R,immer:immer,nbx:nbx,buf:new Int32Array(FEST.length)}}
+ function festMalen(CX,CY,Z,W,H){for(var i=0;i<FSICHT.length;i++)FSICHT[i].sx=-1e9;FSICHT.length=0;var R=festRaster();
+  if(!R){for(i=0;i<FEST.length;i++)festEins(FEST[i],CX,CY,Z,W,H);M.festGeprueft=FEST.length;M.festImBild=FSICHT.length;M.festFaecher=0;return}
+  // Bildecken zurück in Felder: u=x−y aus sx, v=x+y aus sy (Kamerahöhe), Rand: FR_GROSS px in u (÷32) und v (÷16) plus Höhenspiel
+  var u0=(-W/2*Z+CX)/32-FR_GROSS/32-2,u1=(W/2*Z+CX)/32+FR_GROSS/32+2,v0=(-H/2*Z+CY)/16-FR_GROSS/16-2,v1=(H/2*Z+CY+cam.z*8)/16+FR_GROSS/16+48,
+   bx0=Math.floor((u0+v0)/2/FR_C),bx1=Math.floor((u1+v1)/2/FR_C),by0=Math.max(0,Math.floor((v0-u1)/2/FR_C)),by1=Math.floor((v1-u0)/2/FR_C),B=R.buf,k=0,ff=0;
+  for(i=0;i<R.immer.length;i++)B[k++]=R.immer[i];
+  for(var bx=bx0;bx<=bx1;bx++){var kx=(((bx%R.nbx)+R.nbx)%R.nbx)*65536;for(var by=by0;by<=by1;by++){var f=R.R.get(kx+by);ff++;if(!f)continue;for(var j=0;j<f.length;j++)B[k++]=f[j]}}
+  var S=B.subarray(0,k);S.sort();for(i=0;i<k;i++)festEins(FEST[S[i]],CX,CY,Z,W,H);M.festGeprueft=k;M.festImBild=FSICHT.length;M.festFaecher=ff}
+ function festEins(e,CX,CY,Z,W,H){var x=e.x+.5,y=e.y+.5;x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;
   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2,B=festBild(e.art,e.r),rx=B?Math.max(B.ax,B.w-B.ax)/Z:64,ry=B?Math.max(B.ay,B.h-B.ay)/Z:80;e.sx=-1e9;e.B=B;e.Z=Z;
-  if(sx<-rx||sy<-ry||sx>W+rx||sy>H+ry)return;e.sx=sx;e.sy=sy;      // AR1c1: Ränder nach Bildgröße (Arena 751 × 416)
+  if(sx<-rx||sy<-ry||sx>W+rx||sy>H+ry)return;e.sx=sx;e.sy=sy;FSICHT.push(e);      // AR1c1: Ränder nach Bildgröße (Arena 751 × 416)
   if(B)g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));
-  else{g.fillStyle=ERSATZ;g.fillRect(Math.round(sx-16/Z),Math.round(sy-24/Z),Math.max(3,Math.round(32/Z)),Math.max(3,Math.round(24/Z)))}})}
+  else{g.fillStyle=ERSATZ;g.fillRect(Math.round(sx-16/Z),Math.round(sy-24/Z),Math.max(3,Math.round(32/Z)),Math.max(3,Math.round(24/Z)))}}
  function festBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=28*f*f*28;
   FEST.forEach(function(e){if(e.sx==null||e.sx<-1e8)return;var dx=e.sx-px,dy=e.sy-14*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}});
   if(!best)FEST.forEach(function(e){if(!e.anl||!e.B||e.sx==null||e.sx<-1e8)return;var B=e.B,u=(px-e.sx)*e.Z/(B.w/2),v=(py-(e.sy-(B.ay-B.h/2)/e.Z))*e.Z/(B.h/2);if(u*u+v*v<=1)best=e});      // AR1c1: große Anlage überall im Bild antippbar (Ellipse), Kleines davor zuerst
@@ -915,6 +932,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
+  festRaster:function(an){FR_AUS=!an;FRAS=null;plan();return!FR_AUS},      // N12e0c: Raster der festen Bilder an/aus (Messung)
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},
   besucherBild:function(t){var F=BFIG.get(t);return F?{w:F.w,h:F.h,p64:F.p64,vh:F.vh,fw:FK.w,fh:FK.h,ax:FK.ax,ay:FK.ay,vhN:FK.vhN||0,gehen:FK.gehen|0,stehen:FK.stehen|0}:null},      // AR2c1: für First Person (AR2c2)
   besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,fest:festSetzen,
