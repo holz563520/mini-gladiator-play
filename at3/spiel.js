@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='07a03451', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='8b580a74', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -565,7 +565,7 @@ function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH
 function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST))}
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
-  angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;if(!KB_AUS)P.quelle(kbQuelle);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
+  angetippt:function(a){window.AT3SPIEL.angetippt=a},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)}})}).then(function(P){PT_O=P;if(!KB_AUS)P.quelle(kbQuelle);if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
 // (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt Gebäude, Wege und Gesamtpreis mit „Confirm & build“ und „Cancel“
 // (die Geistervorschau kommt mit N12f). Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
@@ -594,6 +594,16 @@ function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB
  var nf=KB_M?KB_M.bauten.filter(function(b){return b.fertig}).length:0;if(!nf){if(KB_FEST.length){KB_FEST=[];festAlle(FEST_BASIS)}if(PT_O&&PT_O.wartet)festAlle(FEST_BASIS);return}
  Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json')]).then(function(x){KB_T=x[1];KB_FEST=window.AT3KOMPLETT.fest(KB_M,KB_T);
   KB_FEST.forEach(function(f){if(!geladen.objekte[f.art])SPAET[f.art]=1;spaetObjekt(f.art)});festAlle(FEST_BASIS)}).catch(function(e){console.warn('Komplettbau:',e)})}
+// N12d2c1 Masterplan im echten Park am Plantisch (masterpark.js im Weltkern: Gelände wie der Komplettbau, Erfolgsprüfung aus dem echten Park, neu gerechnet
+// nur bei Geländeänderung). Die Ansicht holt bei jedem Öffnen des Tischs den Stand und füllt sich, sobald die Antwort da ist. Notausschalter ?n12d2c=0
+var MPK_AUS=/[?&]n12d2c=0/.test(location.search), MPK_E=null, MPK_T=null, MPK_L=false;
+function mpkHolen(){if(MPK_AUS||MPK_L||!KERN||!KERN.masterpark||!GLAD||!GLAD.markt)return;MPK_L=true;
+ Promise.all([skript('masterpark.js','AT3MPARK'),MPK_T?Promise.resolve(MPK_T):holeJson('sprache/masterpark-en.json'),KERN.masterpark(kbAuftrag())]).then(function(x){MPK_L=false;MPK_T=x[1];var d=x[2];
+  MPK_E=d&&d.aus?{aus:true}:d&&d.erg?d.erg:{fehler:(d&&d.fehler)||'?'};window.AT3SPIEL.masterpark=MPK_E;
+  var el=document.getElementById('mpkAnsicht'),h=window.AT3MPARK.ansicht(MPK_E,MPK_T);if(el&&h!=null)el.innerHTML=h},function(e){MPK_L=false;console.warn('Masterplan:',e)})}
+function mpkAnsicht(){mpkHolen();if(MPK_E&&MPK_E.aus)return null;return'<div id="mpkAnsicht">'+(MPK_E&&window.AT3MPARK?window.AT3MPARK.ansicht(MPK_E,MPK_T):'<p class="leise">The Builder is unrolling the masterplan.</p>')+'</div>'}
+// Anschlussstelle für N12f/N12e3: nächste Stufe als Vorschlag {id,stufe,name,grund,neu} oder null (erst bei grüner Erfolgsprüfung); angemeldet wird sie dort (AT3PLANTISCH.quelle)
+function mpkVorschlag(){mpkHolen();return MPK_E&&window.AT3MPARK?window.AT3MPARK.vorschlag(MPK_E,MPK_T):null}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
@@ -1042,6 +1052,7 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
 window.AT3SPIEL={zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:kenn})},zwinger:function(){zwingerKarte()},reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
+ masterVorschlag:function(){return mpkVorschlag()},masterHolen:function(){mpkHolen()},      // N12d2c1: Anschlussstelle nächste Stufe für N12f/N12e3, Prüfhaken
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};
 

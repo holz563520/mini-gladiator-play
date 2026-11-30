@@ -1,0 +1,19 @@
+{
+ "format": "at3-sprache",
+ "hinweis": "N12d2c1: Masterplan-Ansicht am Plantisch (masterpark.js). Englisch (Regel 10), Vorschläge (Regel 11).",
+ "texte": {
+  "mpk.rechnet": "The Builder is unrolling the masterplan. The Inventor is arguing with the paper.",
+  "mpk.fehler": "The masterplan has blown off the table. Ask again in a moment.",
+  "mpk.keinPlan": "No stage fits this ground. The Builder blames the ground; the Inventor blames the Builder.",
+  "mpk.gebaut": "built",
+  "mpk.dran": "next",
+  "mpk.geplant": "planned, corridor kept free",
+  "mpk.passtNicht": "does not fit here",
+  "mpk.stufe": "{b} visitors · keep {r} gold in reserve",
+  "mpk.pruefung": "Success check, stage {n}",
+  "mpk.imBau": "Still under construction: {w} path tiles, {b} buildings.",
+  "mpk.geschaetzt": "Queues are estimated for {b} visitors until real crowds turn up.",
+  "mpk.start": "Nothing built yet. The first stage waits on the table above.",
+  "mpk.vorschlag": "Stage {n} of the masterplan: room for {b} visitors, the first stage survived its own success check."
+ }
+}

@@ -3,6 +3,7 @@
 // (Anfrage „masterplan“, einmal je Gelände, Hintergrundkern). Gezeigt: Park-Rahmen der höchsten Stufe, die passt, die Bereiche aller Stufen ineinander,
 // die freigehaltenen Korridore, Ringmitte und Querspange, das Baupaket der gewählten Stufe und ihre Erfolgsprüfung als Liste (Geldreserve und Besucher
 // zum Ausprobieren). Seit N12d2b1 dazu der Ausbau (masterausbau.js): Querspange, Great Amphitheatre mit Abkürzungen, zweiter Eingang, Viertel. Seit N12d2b2 „gewachsen“ (masterwachsen.js): jede Stufe behält alles von der vorigen und bekommt einen Anbau, neu Hinzugekommenes umrahmt, Gestaltetes des Spielers markiert; Umschalter auf „neu geordnet“ (wie N12d2a). Stufen, Gebäude je Stufe und Schwellen stehen als Tabelle aus daten/masterplan.json darunter, mit Datenprüfer.
+// N12d2c2: Stufen und Schwellen hier bearbeitbar (Tabelle unten): Datenprüfer, neu rechnen (geänderte Daten im Hauptkern), als Datei speichern.
 // Bedienung deutsch (Regel 10), Spieltexte englisch aus der Datentafel. Kerne: Rechnung im Weltkern, hier nur Zeichnen bei Änderung.
 (function(){
 'use strict';
@@ -30,14 +31,39 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    '<canvas id="mpFlaeche" class="pixel" style="max-width:100%;touch-action:manipulation;border:3px solid var(--rand)"></canvas>'+
    '<div class="wZeile" id="mpStufen"></div><div id="mpErg"><p class="leise">Der Baumeister denkt …</p></div>'+
    '<div class="wZeile">Geldreserve <input id="mpGold" type="number" value="1000" min="0" step="100" style="width:6em"> Besucher <input id="mpBes" type="number" min="0" step="50" style="width:6em" placeholder="aus Stufe"></div>'+
-   '<div id="mpPruef"></div><h4>Stufen (daten/masterplan.json)</h4><table class="tabelle"><tr><th>Stufe</th><th>Grundriss</th><th>Besucher</th><th>Reserve</th><th>neu</th></tr>'+
-   M.stufen.map(function(s){return'<tr><td>'+s.nr+' '+esc(s.name)+'</td><td>'+esc(s.grundriss)+'</td><td>'+s.besucher+'</td><td>'+s.reserve+' G</td><td>'+esc((s.neu||[]).join(', '))+((s.mitte||[]).length?' · Mitte: '+esc(s.mitte.join(', ')):'')+'</td></tr>'}).join('')+'</table>'+
-   '<p class="leise">Je Bude versorgt: Essen '+M.werte.proBude.essen+', Trinken '+M.werte.proBude.trinken+', Latrine '+M.werte.proBude.latrine+' Besucher · Schleife fasst '+M.werte.personenJeFeld+' je Feld · gleichzeitig wartend '+Math.round(M.werte.anteilWartend*100)+' %.</p>';
+   '<div id="mpPruef"></div><h4>Stufen und Schwellen bearbeiten (daten/masterplan.json)</h4><div id="mpTafel"></div>';
   el.innerHTML=h;
   var cv=el.querySelector('#mpFlaeche'),out=el.querySelector('#mpErg'),stEl=el.querySelector('#mpStufen'),pr=el.querySelector('#mpPruef'),gel=el.querySelector('#mpGel'),
    gold=el.querySelector('#mpGold'),wachs=el.querySelector('#mpWachs'),bes=el.querySelector('#mpBes'),G=null,E=null,si=0,S=5;
+  // N12d2c2: Stufen und Schwellen bearbeitbar. Prüfen mit dem Datenprüfer, rechnen (geänderte Daten im Hauptkern, der Weltkern kennt nur die Datei), als Datei speichern.
+  var tf=el.querySelector('#mpTafel'),M0=JSON.stringify(M),geaendert=false,KN={};C.KAT.forEach(function(g){KN[g.id]=g});
+  var WF=[['spiel','Spielraum je Bereich (Felder)',1],['mitteRand','Rand um die Ringmitte (Felder)',1],['personenJeFeld','Wartende je Schleifenfeld',1],['anteilWartend','Anteil gleichzeitig wartend (0–1)',0.01],['ausgangAnteil','Anteil Wege mit Ausgang (0–1)',0.05]];
+  function num(v){var x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:NaN}
+  function tafel(F){var w=M.werte,bud=w.proBude||{};
+   tf.innerHTML='<p class="leise">Zahlen sind Vorschläge (Regel 11). Ändern, „Prüfen und rechnen“, dann „Als Datei speichern“ und die Datei im Repository <code>dist/at3/daten/masterplan.json</code> ersetzen. Gebäude als ids mit Komma; „Mitte“ nur Attraktionen.</p>'+
+    '<div style="overflow-x:auto;max-width:100%"><table class="tabelle"><tr><th>Stufe</th><th>Besucher</th><th>Schleife</th><th>Reserve</th><th>neue Gebäude</th><th>Mitte</th></tr>'+
+    M.stufen.map(function(st,j){return'<tr><td>'+st.nr+' '+esc(st.name)+'<br><small>'+esc(st.grundriss)+'</small></td><td><input data-st="'+j+'" data-f="besucher" type="number" min="1" step="50" value="'+st.besucher+'" style="width:5em"></td>'+
+     '<td><input data-st="'+j+'" data-f="schlange" type="number" min="1" step="1" value="'+(st.schlange||'')+'" style="width:3.5em"></td><td><input data-st="'+j+'" data-f="reserve" type="number" min="0" step="50" value="'+st.reserve+'" style="width:5em"></td>'+
+     '<td><input data-st="'+j+'" data-f="neu" value="'+esc((st.neu||[]).join(', '))+'" style="width:100%;min-width:12em"><br><small class="leise">'+esc((st.neu||[]).map(function(id){return KN[id]?KN[id].name:'?'}).join(', '))+'</small></td>'+
+     '<td><input data-st="'+j+'" data-f="mitte" value="'+esc((st.mitte||[]).join(', '))+'" style="width:6em"></td></tr>'}).join('')+'</table></div>'+
+    '<div class="wZeile">Je Bude versorgt: Essen <input data-w="proBude.essen" type="number" min="1" step="50" value="'+bud.essen+'" style="width:5em"> Trinken <input data-w="proBude.trinken" type="number" min="1" step="50" value="'+bud.trinken+'" style="width:5em"> Latrine <input data-w="proBude.latrine" type="number" min="1" step="50" value="'+bud.latrine+'" style="width:5em"></div>'+
+    '<div class="wZeile">'+WF.map(function(f){return esc(f[1])+' <input data-w="'+f[0]+'" type="number" min="0" step="'+f[2]+'" value="'+w[f[0]]+'" style="width:5em">'}).join(' · ')+'</div>'+
+    '<div class="wZeile"><button class="knopf" id="mpUeb">Prüfen und rechnen</button> <button class="knopf" id="mpSp"'+(geaendert?'':' disabled')+'>Als Datei speichern</button> <button class="knopf klein" id="mpZur"'+(geaendert?'':' disabled')+'>Zurücksetzen</button></div>'+
+    (F?'<p class="'+(F.length?'witz':'leise')+'">'+(F.length?'Datenprüfer: '+F.length+' Fehler – nichts übernommen.':(geaendert?'Übernommen und neu gerechnet. Der Erfinder will sofort mehr Besucher, der Baumeister mehr Latrinen.':'Nichts geändert.'))+'</p>'+
+     (F.length?'<ul>'+F.map(function(f){return'<li class="witz">'+esc(f.id)+': '+esc(f.text)+'</li>'}).join('')+'</ul>':''):'');
+   tf.querySelector('#mpUeb').onclick=uebernehmen;tf.querySelector('#mpZur').onclick=function(){var A=JSON.parse(M0);Object.keys(A).forEach(function(k){M[k]=A[k]});geaendert=false;tafel(null);rechne()};
+   tf.querySelector('#mpSp').onclick=function(){var b=new Blob([JSON.stringify(M,null,1)+'\n'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='masterplan.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}}
+  function uebernehmen(){var N=JSON.parse(JSON.stringify(M)),liste=function(v){return String(v).split(/[\s,;]+/).filter(Boolean)};
+   tf.querySelectorAll('[data-st]').forEach(function(i){var st=N.stufen[+i.dataset.st],f=i.dataset.f;
+    if(f==='neu')st.neu=liste(i.value);else if(f==='mitte'){var m=liste(i.value);if(m.length)st.mitte=m;else delete st.mitte}
+    else if(f==='schlange'&&i.value==='')delete st.schlange;else st[f]=num(i.value)});
+   tf.querySelectorAll('[data-w]').forEach(function(i){var k=i.dataset.w.split('.');if(k.length>1)N.werte[k[0]][k[1]]=num(i.value);else N.werte[k[0]]=num(i.value)});
+   var F=MP.datenPruefen(N,C.KAT,C.P).fehler;if(F.length){tafel(F);return}
+   var neu=JSON.stringify(N)!==JSON.stringify(M);Object.keys(N).forEach(function(k){M[k]=N[k]});geaendert=JSON.stringify(M)!==M0;tafel([]);if(neu)rechne()}
+  tafel(null);
   function rechne(){G=MP.muster(gel.value);var auf={w:G.w,h:G.h,g:G.g,erd:G.erd},t0=performance.now(),id=++nr;out.innerHTML='<p class="leise">Der Baumeister zeichnet vier Stufen …</p>';pr.innerHTML='';
    function fertig(erg,kern,zw){if(id!==nr)return;E=erg;E.dauer=performance.now()-t0;E.kern=kern;E.zw=zw;si=Math.max(0,E.top);zeigen()}
+   if(geaendert){setTimeout(function(){fertig(MP.rechnen(auf,C),'Hauptkern (geänderte Daten)',false)},30);return}
    try{if(!wk){wk=new Worker('weltkern.js'+location.search);wk.onmessage=function(m){var d=m.data;if(d.art==='masterplan'&&warte[d.id]){var f=warte[d.id];delete warte[d.id];f(d)}}}
     warte[id]=function(d){if(d.erg)fertig(d.erg,'Weltkern',d.zwischen);else fertig(MP.rechnen(auf,C),'Hauptkern ('+(d.aus?'Weltkern aus':'Weltkern: '+d.fehler)+')',false)};
     wk.postMessage({art:'masterplan',id:id,auftrag:auf})}

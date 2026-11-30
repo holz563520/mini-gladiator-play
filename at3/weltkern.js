@@ -253,6 +253,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='parkgrundriss')parkgrundriss(d);   // N12d: Baupaket für die Parkfläche suchen (nichts ändert sich)
  else if(d.art==='lastpark'){if(!self.AT3LASTPARK)importScripts('lastpark.js'+self.location.search);self.AT3LASTPARK.anfrage(z,d,{bauLaden:bauLaden,nachBau:function(){version();neuesBild=true;bauSenden()}})}   // N12e0a: Riesenpark als Probewelt (nur ?nosave&lasttest)
  else if(d.art==='masterplan')masterplan(d);
+ else if(d.art==='masterpark'){if(!self.AT3MPARK)importScripts('masterpark.js'+self.location.search);self.AT3MPARK.anfrage(z,d,{bauLaden:bauLaden})}   // N12d2c1: Masterplan im echten Park mit Erfolgsprüfung (neu nur bei Geländeänderung)
  else if(d.art==='komplett'){if(!self.AT3KOMPLETT)importScripts('komplettbau.js'+self.location.search);self.AT3KOMPLETT.anfrage(z,d,{bauLaden:bauLaden})}   // N12e1: Plan der ersten Stufe für den Komplettbau (nichts ändert sich)   // N12d2a: Masterplan in Ausbaustufen (einmal je Gelände, nichts ändert sich)
  else if(d.art==='abdruck'){self.postMessage({art:'abdruck',id:d.id,wert:K.abdruck(z),tick:z.tick,version:z.version})}
  else if(d.art==='rwBild'){bild=d.buf}

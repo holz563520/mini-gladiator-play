@@ -1,0 +1,115 @@
+// WAS DIE DATEI TUT: Masterplan im echten Park (Schritt N12d2c1, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“). Weltkern-Anfrage „masterpark“: liest das
+// echte Gelände um den Startplatz genau wie der Komplettbau (komplettbau.js gelaende(), nur gelesen; derselbe Rahmen 160 × 128), legt den schon gebauten
+// Komplettbau-Park (z.kb: Gebäude, Häuschen, neue Wege) als Boden darunter, damit der Plan derselbe bleibt, und rechnet den Masterplan (masterplan.js) nur,
+// wenn sich der Geländeabdruck geändert hat (Zwischenspeicher, nie je Bild). Dazu die Erfolgsprüfung aus dem echten Park (zustand()): fertige Gebäude,
+// beide Häuschen jeder Attraktion an Besucherwegen, die vom Parkeingang erreichbar sind (Breitensuche über fertige Wege ohne Dienstweg, im Rahmen), Buden
+// je Versorgungsgruppe, Anteil der Besucherwege mit Weg zum Ausgang, echtes Gold. Wartende schätzt sie, bis N12e2 die echten Schlangen meldet
+// (Haken warten(b) → {warten,platz}). Besucher sind die geplanten der Stufe, bis echte Besucher kommen (N12h). Die nächste Stufe wird erst bei grüner Liste
+// genannt (masterplan.js naechste()); vorschlag() macht daraus die Anschlussstelle für N12f/N12e3 ({id,stufe,name,grund,neu}), angemeldet wird sie dort.
+// ansicht() baut das HTML für den Plantisch (AT3PLANTISCH.masterplan, englisch, Rattenpergament-Klassen), läuft ohne Bildschirm auf jedem Kern.
+// Kerne: Rechnung nur im Weltkern (Anfrage beim Öffnen des Plantischs und wenn sich der Komplettbau ändert), Hauptkern zeigt nur. Kosten wachsen nur
+// mit der Parkfläche (Rahmen fest), nie mit der Welt (Regel 14). Ohne Wachsen gerechnet (das kommt mit dem Bau der Stufen 2–4, N12e3; spart bis zu 3 s
+// im Weltkern). Notausschalter ?n12d2c=0 (Weltkern antwortet „aus“, Plantisch zeigt den alten Platzhalter).
+// Wiederverwendet: Gelände und Sperrflächen aus komplettbau.js, Masterplan, Erfolgsprüfung und Abdruck aus masterplan.js, Wegschicht aus bau.js.
+(function(root){
+'use strict';
+var ST=64, WX=ST*9600, FREI=0, MAX_Z=4;
+var AUS=!!(root.location&&/[?&]n12d2c=0/.test(root.location.search||''));
+function req(f){return typeof require==='function'?require('./'+f):null}
+function KB(){return root.AT3KOMPLETT||req('komplettbau.js')}
+function MP(){return root.AT3MASTER||req('masterplan.js')}
+function BAU(){return root.AT3BAU||req('bau.js')}
+function um(X){X%=WX;return X<0?X+WX:X}
+
+// ── Gelände: echtes Gelände wie beim Komplettbau, der eigene Komplettbau-Park gilt als Boden ──
+function gelaende(z,d){var K=KB(),g=K.gelaende(z,d.x,d.y,d.w||K.RW,d.h||K.RH,d.sperr||[],d.start||null),k=z.kb,w=g.w,h=g.h,i;
+ function frei(X,Y){var dx=um(X)-g.x0;if(dx<0)dx+=WX;var dy=Y-g.y0;if(dx>=0&&dy>=0&&dx<w&&dy<h)g.g[dy*w+dx]=FREI}
+ if(k&&k.stufe){k.bauten.forEach(function(b){for(var j=0;j<b.h;j++)for(var q=0;q<b.w;q++)frei(k.x0+b.x+q,k.y0+b.y+j);
+   [b.ein,b.aus].forEach(function(p){if(p)frei(k.x0+p[0],k.y0+p[1])})});
+  for(i=0;i<k.wege.length;i+=2)frei(k.wege[i],k.wege[i+1]);
+  if(!g.parktor&&d.start){var weg=false;for(i=0;i<g.g.length&&!weg;i++)if(g.g[i]===1)weg=true;
+   var px=um(d.start[0])-g.x0;if(px<0)px+=WX;var py=d.start[1]-g.y0;if(!weg&&px<w&&py>=0&&py<h)g.parktor=[px,py]}}
+ g.welt={x:g.x0,y:g.y0};return g}
+
+// ── Erfolgsprüfung aus dem echten Park ──
+// Besucherweg: fertiger Weg (auch Queue Path) ohne Dienstweg-Klasse, oder Weltstraße (wegTyp ≥ 10)
+function besWeg(z,B,X,Y,C){var v=z.bau?B.wegAt(z,X,Y):0;if(v)return((v>>4)&3)===B.Z_FERTIG&&(v>>6)!==B.KLASSE.dienstweg;return B.wegTyp(z,X,Y,C)>=10}
+function zustand(z,d,M,P,haken){var k=z.kb,B=BAU(),K=KB();if(!k||!k.stufe)return null;var s=k.stufe-1,st=M.stufen[s],W=M.werte,bes=st.besucher|0,C=new Map();
+ var x0=um(d.x-((d.w||K.RW)>>1)),w=d.w||K.RW,h=d.h||K.RH,y0=Math.max(1,Math.min(9600*ST/2-h-2,d.y-(h>>1)));
+ function drin(X,Y){var dx=um(X)-x0;if(dx<0)dx+=WX;var dy=Y-y0;return dx>=0&&dx<w&&dy>=0&&dy<h}
+ var gruppe={};Object.keys(P.versorgung||{}).forEach(function(g){P.versorgung[g].forEach(function(id){gruppe[id]=g})});
+ var Bu={essen:0,trinken:0,latrine:0},A=[];
+ k.bauten.forEach(function(b){if(!b.fertig)return;var gr=gruppe[b.id];if(b.art==='bude'&&gr)Bu[gr]++});
+ // Eingang: fertiger Besucherweg des Parks, der dem Startplatz am nächsten liegt; Breitensuche im Rahmen
+ var sx=d.start?um(d.start[0]):um(d.x),sy=d.start?d.start[1]:d.y,best=-1,bd=1e9,i,eig=[];
+ for(i=0;i<k.wege.length;i+=2){var X=k.wege[i],Y=k.wege[i+1];if(!besWeg(z,B,X,Y,C))continue;eig.push(X,Y);var dx=Math.abs(X-sx),dd=Math.min(dx,WX-dx)+Math.abs(Y-sy);if(dd<bd){bd=dd;best=eig.length-2}}
+ var schl=function(X,Y){return z.bau?(B.wegAt(z,X,Y)&7)===5:false};
+ var H=new Set();k.bauten.forEach(function(b){[b.ein,b.aus].forEach(function(p){if(p)H.add((k.y0+p[1])*WX+um(k.x0+p[0]))})});   // Häuschen sind begehbar
+ var seen=new Set(),Q=[];if(best>=0){Q.push(eig[best],eig[best+1]);seen.add(eig[best+1]*WX+eig[best])}
+ for(i=0;i<Q.length;i+=2)for(var r=0;r<4;r++){var nx=um(Q[i]+(r===1?1:r===3?-1:0)),ny=Q[i+1]+(r===0?1:r===2?-1:0),key=ny*WX+nx;
+  if(seen.has(key)||!drin(nx,ny)||!(H.has(key)||besWeg(z,B,nx,ny,C)))continue;
+  var qa=schl(Q[i],Q[i+1]),qb=schl(nx,ny);var ha=H.has(Q[i+1]*WX+Q[i]),hb=H.has(key);if((ha&&hb)||(qa!==qb&&!ha&&!hb))continue;      // Schleife nur über Häuschen betreten und verlassen, nie von Häuschen zu Häuschen (wie RCT)
+  seen.add(key);Q.push(nx,ny)}
+ // Kreislauf: beide Häuschen erreicht, am Gebäude eine erreichte Schleife (Queue Path) und ein erreichter Weg vom Tor
+ var hk=function(p){return p?(k.y0+p[1])*WX+um(k.x0+p[0]):-1};
+ function amTor(b){var q=0,wg=0;for(var j=-1;j<=b.h;j++)for(var i2=-1;i2<=b.w;i2++){if((j<0||j>=b.h)===(i2<0||i2>=b.w))continue;var X=um(k.x0+b.x+i2),Y=k.y0+b.y+j;
+  if(!seen.has(Y*WX+X)||H.has(Y*WX+X))continue;if((B.wegAt(z,X,Y)&7)===5)q++;else wg++}return q>0&&wg>0}
+ var nA=k.bauten.filter(function(b){return b.art==='attraktion'}).length,schaetz=nA?Math.round(bes*(W.anteilWartend||0)/nA):0,platz=((st.schlange|0)||3)*(W.personenJeFeld|0),geschaetzt=false;
+ k.bauten.forEach(function(b){if(b.art!=='attraktion')return;var q=haken&&haken.warten?haken.warten(b):null;if(!q)geschaetzt=true;
+  A.push({id:b.id,kreislauf:!!b.fertig&&seen.has(hk(b.ein))&&seen.has(hk(b.aus))&&amTor(b),warten:q?q.warten|0:schaetz,platz:q?q.platz|0:platz})});
+ var erreicht=0,gesamt=0;for(i=0;i<eig.length;i+=2)if(seen.has(eig[i+1]*WX+eig[i]))erreicht++;
+ for(i=0;i<k.wege.length;i+=2){var v=z.bau?B.wegAt(z,k.wege[i],k.wege[i+1]):0;if(!(v&&(v>>6)===B.KLASSE.dienstweg))gesamt++}   // entfernte Wege zählen als nicht erreicht
+ var offen=k.bauten.filter(function(b){return !b.fertig}).length;
+ return{stufe:s,besucher:bes,attraktionen:A,buden:Bu,ausgang:gesamt?erreicht/gesamt:0,gold:z.bau?z.bau.gold:null,geschaetzt:geschaetzt,bau:{wege:k.offen|0,bauten:offen}}}
+
+// ── Auswertung: Stufenliste, Prüfung, nächste Stufe (klein, geht an den Hauptkern) ──
+function auswerten(plan,zu,M,KAT){var nam={};(KAT||[]).forEach(function(g){nam[g.id]=g.name});var gebaut=zu?zu.stufe+1:0;
+ var L=M.stufen.map(function(st,s){var p=plan&&plan.stufen&&plan.stufen[s];
+  return{nr:st.nr,id:st.id,name:st.name,besucher:st.besucher|0,reserve:st.reserve|0,neu:(st.neu||[]).concat(st.mitte||[]).map(function(id){return nam[id]||id}),
+   passt:!!(p&&p.vorschlag),grund:p?p.grund:'no_plan',korridore:p?p.korridore.length:0,gebaut:s<gebaut}});
+ var r={stufen:L,top:plan?plan.top:-1,ok:!!(plan&&plan.ok),gebaut:gebaut,pruef:null,naechste:null,text:''};
+ if(!zu){r.naechste=r.ok&&L[0].passt?0:null;return r}
+ var n=MP().naechste(plan,zu.stufe,zu,M);r.pruef={gruen:n.gruen,liste:n.liste,geschaetzt:zu.geschaetzt,bau:zu.bau,besucher:zu.besucher};r.naechste=n.naechste;r.text=n.text;return r}
+// Anschlussstelle für N12f/N12e3: die nächste Stufe als Vorschlag ({id,stufe,name,grund,neu}) oder null. Stufe 1 meldet der Komplettbau selbst (N12e1).
+function vorschlag(e,T){if(!e||e.naechste==null||e.naechste<1)return null;var st=e.stufen[e.naechste];if(!st)return null;
+ return{id:'mp-stufe-'+st.nr,stufe:st.nr,name:st.name,grund:t(T,'mpk.vorschlag',{n:st.nr,b:st.besucher}),neu:st.neu.slice()}}
+
+// ── Ansicht für den Plantisch (HTML, englisch) ──
+function t(T,k,w){var s=(T&&T.texte&&T.texte[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ansicht(e,T){if(!e)return'<p class="leise">'+esc(t(T,'mpk.rechnet'))+'</p>';if(e.aus)return null;if(e.fehler)return'<p class="leise">'+esc(t(T,'mpk.fehler'))+'</p>';
+ var h='';if(!e.ok)h+='<p class="schlecht">'+esc(t(T,'mpk.keinPlan'))+'</p>';
+ e.stufen.forEach(function(s,i){var z=s.gebaut?t(T,'mpk.gebaut'):s.passt?(i===e.naechste?t(T,'mpk.dran'):t(T,'mpk.geplant')):t(T,'mpk.passtNicht');
+  h+='<p class="karte"><b>'+esc(s.nr+'. '+s.name)+'</b> <span class="'+(s.passt||s.gebaut?'leise':'schlecht')+'">· '+esc(z)+'</span><br><span class="leise">'+
+   esc(t(T,'mpk.stufe',{b:s.besucher,r:s.reserve}))+'<br>'+esc(s.neu.join(', '))+'</span></p>'});
+ var p=e.pruef;if(p){h+='<p><b>'+esc(t(T,'mpk.pruefung',{n:e.gebaut}))+'</b></p>';
+  if(p.bau&&(p.bau.wege||p.bau.bauten))h+='<p class="leise">'+esc(t(T,'mpk.imBau',{w:p.bau.wege,b:p.bau.bauten}))+'</p>';
+  h+='<p class="karte">'+p.liste.map(function(x){var z=x.ok===true?'✓':x.ok===false?'✗':'?',ist=Array.isArray(x.ist)?x.ist.join(', '):x.ist;
+   return'<span class="'+(x.ok===true?'leise':'schlecht')+'">'+z+' '+esc(x.en)+(x.soll!=null&&x.id!=='schleife'?' ('+esc(ist)+' / '+esc(x.soll)+')':'')+'</span>'}).join('<br>')+'</p>';
+  if(p.geschaetzt)h+='<p class="leise">'+esc(t(T,'mpk.geschaetzt',{b:p.besucher}))+'</p>';
+  h+='<p class="leise">'+esc(e.text||'')+'</p>'}
+ else if(e.naechste===0)h+='<p class="leise">'+esc(t(T,'mpk.start'))+'</p>';
+ return h}
+
+// ── Weltkern-Anfrage {art:'masterpark',id,x,y,sperr,start,ohne}: ändert nichts. Antwort {erg,abdruck,zwischen,ms} oder {aus}/{fehler} ──
+var daten=null,ZW=new Map();
+function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[];if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
+ var gel=gelaende(z,d),M0=MP(),ab=(M0.abdruck(gel,M,D.P)^(ohne.length*2654435761))>>>0,plan=ZW.get(ab),alt=!!plan;
+ if(!plan){plan=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
+ var zu=zustand(z,d,M,D.P,haken);return{erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt}}
+function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;self.postMessage(m)}
+ if(AUS){antwort({aus:true});return}
+ if(typeof d.x!=='number'||typeof d.y!=='number'){antwort({fehler:'invalid'});return}
+ if(!z||!z.wg||!z.wg.ans){antwort({fehler:'no_world'});return}
+ var q=self.location.search;haken.bauLaden();
+ ['gebaeuderegeln.js','pfadsinn.js','parkgrundriss.js','masterplan.js','masterausbau.js','komplettbau.js'].forEach(function(f,n){var g=['AT3REGELN','AT3PFAD','AT3PARK','AT3MASTER','AT3AUSBAU','AT3KOMPLETT'][n];if(!self[g])importScripts(f+q)});
+ function j(u){return fetch(u).then(function(r){return r.json()})}
+ (daten?Promise.resolve(daten):Promise.all(['parkgrundriss','gebaeuderegeln','gebaeude','wegklassen','masterplan'].map(function(n){return j('daten/'+n+'.json')}))
+   .then(function(x){daten={P:x[0],R:x[1],KAT:x[2].gebaeude,W:x[3],M:x[4]};return daten}))
+  .then(function(D){var t0=performance.now(),r=rechnen(z,d,D,haken);r.ms=performance.now()-t0;antwort(r)})
+  .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
+
+var MPK={gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
+ leeren:function(){ZW.clear()},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+if(typeof module!=='undefined'&&module.exports)module.exports=MPK;else root.AT3MPARK=MPK;
+})(typeof self!=='undefined'?self:this);
