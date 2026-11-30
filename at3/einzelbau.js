@@ -39,7 +39,7 @@ function suchen(z,d,D){var k=z.kb;if(!k||!k.stufe)return{grund:'no_park'};var g=
  var hand=Array.isArray(d.hand)&&d.hand.length===2&&G(d.hand[0],0,WX-1)&&G(d.hand[1],0,WY-1)?d.hand:null,mx=hand?hand[0]:d.x,my=hand?hand[1]:d.y;
  var gel=KB().gelaende(z,mx,my,RAHMEN,RAHMEN,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h;
  function feld(x,y){if(x<0||y<0||x>=W||y>=H)return AUSSEN;var c=gel.g[y*W+x];return c>AUSSEN?BELEGT:c}
- function flach(p){var a=255,b=0;for(var i=0;i<p.felder.length;i++){var e=gel.erd[p.felder[i][1]*W+p.felder[i][0]];if(e<a)a=e;if(e>b)b=e}return b-a<=1}
+ function flach(p){var a=255,b=0,HO=gel.hoch||gel.erd;for(var i=0;i<p.felder.length;i++){var q=p.felder[i][1]*W+p.felder[i][0],e=gel.erd[q],f=HO[q];if(e<a)a=e;if(f>b)b=f}return b-a<=1}      // SB3: höchste Ecke aus hoch wie komplettbau.js pruefen
  var cx=rel(mx,gel.x0),cy=my-gel.y0,best=null,bd=1e9,fb=null,dreh,i;
  function nimm(p,e){var c=p.x+(p.w>>1),c2=p.y+(p.h>>1),dd=Math.abs(c-cx)+Math.abs(c2-cy)+(e.hinweise.length?6:0);if(dd<bd){bd=dd;best={p:p,e:e}}}
  if(hand){for(dreh=0;dreh<4;dreh++){var ph=GR().plan(r,cx-((dreh&1?r.h:r.w)>>1),cy-((dreh&1?r.w:r.h)>>1),dreh),eh=GR().pruefen(ph,feld);

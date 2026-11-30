@@ -22,6 +22,7 @@ var ST=64, WX=ST*9600, WY=ST*4800, FREI=0, WEG=1, SCHLANGE=2, BELEGT=3, AUSSEN=4
 var RAUM0=0x2000000, MAX_WEGE=4096, MAX_BAUTEN=32, MAX_REL=511, MAX_MELD=8, TAKT=20, JE=32, JE_G=16, FELD_TICKS=10, RW=160, RH=128, STAND='at3-komplettbau-1';
 var CODE={1:'hauptrundweg',2:'nebenweg',3:'warteschleife',4:'dienstweg'};
 var AUS=!!(root.location&&/[?&]n12e=0/.test(root.location.search||''));
+var SB3=!(root.location&&/[?&]sb3=0/.test(root.location.search||''));      // Spielbarkeit SB3, Notausschalter ?sb3=0
 function MAT(){var B=BAU();return !!(B&&B.kbMat&&B.kbMat())}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function GES(){return root.AT3GEST||null}
@@ -34,19 +35,19 @@ function melde(z,nr,grund,mehr){if(!z.kb)z.kb=neu();var k=z.kb,m=mehr||{};m.nr=n
 //    (Marktstand, Medicus, Bauhütte, Zwinger: noch keine Anlagefelder). Startplatz als Parktor, wenn keine Straße im Rahmen liegt. ──
 function torFrei(g,w,h,p){for(var r=1;r<=4;r++)for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;var x=p[0]+dx,y=p[1]+dy;
   if(x>=0&&y>=0&&x<w&&y<h&&g[y*w+x]===FREI)return[x,y]}return p}
-function gelaende(z,mx,my,w,h,sperr,start){var B=BAU(),x0=um(mx-(w>>1)),y0=Math.max(1,Math.min(WY-h-2,my-(h>>1))),N=w*h,g=new Uint8Array(N),e=new Int32Array(N),C=new Map(),Gs=GES(),mn=1e9,x,y,i;
+function gelaende(z,mx,my,w,h,sperr,start){var B=BAU(),x0=um(mx-(w>>1)),y0=Math.max(1,Math.min(WY-h-2,my-(h>>1))),N=w*h,g=new Uint8Array(N),e=new Int32Array(N),e1=new Int32Array(N),C=new Map(),Gs=GES(),mn=1e9,x,y,i;
  for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;var X=um(x0+x),Y=y0+y,t=B.wegTyp(z,X,Y,C);
   if(t){g[i]=t===5?SCHLANGE:WEG;e[i]=-1;continue}
   var r=B.anlageBoden(z,X,Y,C,0);
   if(typeof r==='string'){g[i]=r==='water'||r==='edge'||r==='too_far'?AUSSEN:BELEGT;e[i]=-1;continue}
   if(r[1]-r[0]>1){g[i]=BELEGT;e[i]=-1;continue}
   if(Gs&&z.ges&&Gs.geschuetzt(z,X,Y)){g[i]=GESCHUETZT;e[i]=-1;continue}
-  e[i]=r[0];if(r[0]<mn)mn=r[0]}
+  e[i]=r[0];e1[i]=r[1];if(r[0]<mn)mn=r[0]}
  (sperr||[]).forEach(function(s){for(var j=0;j<s[3];j++)for(var k=0;k<s[2];k++){var dx=um(s[0]+k)-x0;if(dx<0)dx+=WX;var dy=s[1]+j-y0;if(dx<w&&dy>=0&&dy<h)g[dy*w+dx]=BELEGT}});
- var erd=new Uint8Array(N),hatWeg=false;for(i=0;i<N;i++){if(e[i]>=0)erd[i]=Math.min(255,e[i]-mn);if(g[i]===WEG)hatWeg=true}
+ var erd=new Uint8Array(N),hoch=new Uint8Array(N),hatWeg=false;for(i=0;i<N;i++){if(e[i]>=0){erd[i]=Math.min(255,e[i]-mn);hoch[i]=Math.min(255,e1[i]-mn)}if(g[i]===WEG)hatWeg=true}
  var pt=null;if(!hatWeg&&start){var px=um(start[0])-x0;if(px<0)px+=WX;var py=start[1]-y0;if(px>=0&&py>=0&&px<w&&py<h)pt=[px,py]}
  if(pt&&g[pt[1]*w+pt[0]]!==FREI)pt=torFrei(g,w,h,pt);      // Spielbarkeit 30.11.2026: Startplatz = Marktstand liegt in der eigenen Sperrfläche → nächstes freies Feld daneben (sonst nie ein First Loop)
- return{w:w,h:h,g:g,erd:erd,parktor:pt,x0:x0,y0:y0}}
+ return{w:w,h:h,g:g,erd:erd,hoch:SB3?hoch:null,parktor:pt,x0:x0,y0:y0}}      // SB3: hoch = Höchststufe je Feld, damit der Planer keine Gebäudefläche über 1 Stufe wählt (wie pruefen)
 
 // ── Bauwert aus dem Vorschlag einer Stufe (Felder relativ zu x0,y0): Wege [x,y,Byte,…] ohne vorhandene, Gebäude mit Häuschen. K = bau.js KLASSE, W = wegklassen.json ──
 function wegByte(code,W,K){var kl=CODE[code]||'nebenweg',k=W&&W.klassen&&W.klassen[kl],a=k?k.standard:2;if(a===5)return 5;return a|((K[kl]||0)<<6)}

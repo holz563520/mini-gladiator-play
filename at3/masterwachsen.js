@@ -43,7 +43,7 @@ function gesperrt(gel,G,PG,strassenZu){var w=gel.w,h=gel.h,A=new Uint8Array(gel.
  if(strassenZu)for(var i=0;i<A.length;i++)if(A[i]===PG.WEG)A[i]=PG.AUSSEN;
  function zu(x,y){if(x>=0&&y>=0&&x<w&&y<h)A[y*w+x]=PG.BELEGT}
  M.forEach(function(c,k){var p=k.split(',');zu(+p[0],+p[1])});(G.anschluss||[]).forEach(function(f){zu(f[0],f[1])});
- return{w:w,h:h,g:A,erd:gel.erd,parktor:null}}
+ return{w:w,h:h,g:A,erd:gel.erd,hoch:gel.hoch||null,parktor:null}}
 
 // ── Verbindungswege: von einer Ringseite nach außen durch den Dienstweg (eingang2 aus masterausbau.js mit der Seite als „hinten“) ──
 function verbinder(G,R,seite,gel,C){var AU=libs().AU,v={x:G.x,y:G.y,w:G.w,h:G.h,ring:R,wege:G.wege,gebaeude:G.gebaeude,dienst:G.dienst},au={wege:[],ohne:[],gebaeude:[],anschluss2:[]};

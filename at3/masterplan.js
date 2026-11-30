@@ -59,7 +59,7 @@ function sperren(gel,B,zugang,vp,PG){var w=gel.w,h=gel.h,A=gel.g,G=new Uint8Arra
  if(vp)for(y=vp.y;y<vp.y+vp.h;y++)for(x=vp.x;x<vp.x+vp.w;x++)weg(x,y);
  return G}
 function vorgabe(plan,s,gel,C){C=C||{};var PG=C.PG||libs().PG,st=plan&&plan.stufen&&plan.stufen[s];if(!st||!st.bereich)return null;
- return{w:gel.w,h:gel.h,g:sperren(gel,st.bereich,plan.anschluss,vorplatz(st.bereich,plan.dir),PG),erd:gel.erd,parktor:gel.parktor||null}}
+ return{w:gel.w,h:gel.h,g:sperren(gel,st.bereich,plan.anschluss,vorplatz(st.bereich,plan.dir),PG),erd:gel.erd,hoch:gel.hoch||null,parktor:gel.parktor||null}}
 
 // ── Ring groß genug für die Mitte: Zuschlag aus Innenfläche und Fläche der Mitte samt Schleife und Häuschen ──
 function zuschlagMitte(st,ids,C){if(!ids.length)return 0;var PG=C.PG,pk=PG.bauen(st,C,'ring',0,null),b=pk.ring?pk.ring.b:2,iA=pk.RW-2*b,iD=pk.RH-2*b,q=C.P.werte.schlange|0,rd=C.M.werte.mitteRand|0,z=0;
@@ -68,7 +68,7 @@ function zuschlagMitte(st,ids,C){if(!ids.length)return 0;var PG=C.PG,pk=PG.bauen
 
 // ── Masterplan rechnen ──
 function rechnen(gel,C){C=C||{};var L=libs();C.PG=C.PG||L.PG;C.GR=C.GR||L.GR;var PG=C.PG,M=C.M,t0=Date.now(),erg={ok:false,top:-1,stufen:[],grund:null,ms:0,suchen:0};
- var N=M.stufen.length,auf=function(G,ids){return{w:gel.w,h:gel.h,g:G,erd:gel.erd,parktor:gel.parktor||null,bedarf:ids}};
+ var N=M.stufen.length,auf=function(G,ids){return{w:gel.w,h:gel.h,g:G,erd:gel.erd,hoch:gel.hoch||null,parktor:gel.parktor||null,bedarf:ids}};
  // 1. höchste Stufe, die als voller Ring passt
  var top=-1,v=null,ersteErg=null;
  for(var s=N-1;s>=0&&top<0;s--){var ids=bedarf(M,s),md=mitte(M,s),st=stueckeVon(ids,C),Cq=cStufe(C,s,0),z=zuschlagMitte(st,md,Cq),Cs=cStufe(C,s,z);

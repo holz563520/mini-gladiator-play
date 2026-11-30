@@ -184,9 +184,14 @@ function groessteFrei(A,w,h){var H=new Int32Array(w),best={w:0,h:0,x:0,y:0,n:0};
   for(x=0;x<=w;x++){var hh=x<w?H[x]:0,s=x;while(st.length&&st[st.length-1][1]>=hh){var t=st.pop(),n=t[1]*(x-t[0]);if(n>best.n)best={w:x-t[0],h:t[1],x:t[0],y:y-t[1]+1,n:n};s=t[0]}st.push([s,hh])}}
  return best}
 
+// SB3 (Spielbarkeit 30.11.2026): Gebäudeflächen des Pakets g an der Lage X,Y höchstens 1 Stufe Spanne (niedrigste Ecke aus E = erd, höchste aus HO = hoch,
+// beide relativ zum selben Grund). Nur wenn das Gelände hoch mitliefert (komplettbau.js gelaende); Probe- und Mustergelände ohne hoch unverändert.
+function flach(g,X,Y,E,HO,w){for(var b=0;b<g.bauten.length;b++){var p=g.bauten[b].p,mn=1e9,mx=-1;
+  for(var y=Y+p.y;y<Y+p.y+p.h;y++)for(var x=X+p.x,i=y*w+x,e=i+p.w;i<e;i++){if(E[i]<mn)mn=E[i];if(HO[i]>mx)mx=HO[i];if(mx-mn>1)return false}}
+ return true}
 // ── Suche ──
 function suchen(auf,C){C=C||{};var L=libs();C.GR=C.GR||L.GR;C.PS=C.PS||L.PS;var P=C.P,V=P.werte,W=C.W,GW=P.gewichte,PR=P.preise,t0=Date.now();
- var w=auf.w|0,h=auf.h|0,A=auf.g,E=auf.erd||null,N=w*h,erg={ok:false,art:null,grund:null,vorschlaege:[],gepruefte:0,zellen:0,verschoben:[],unbekannt:[],hinweise:[]};
+ var w=auf.w|0,h=auf.h|0,A=auf.g,E=auf.erd||null,HO=E&&auf.hoch&&auf.hoch.length===w*h?auf.hoch:null,N=w*h,erg={ok:false,art:null,grund:null,vorschlaege:[],gepruefte:0,zellen:0,verschoben:[],unbekannt:[],hinweise:[]};
  if(!(w>0&&h>0)||N>(V.suchFlaecheMax||65536)){erg.grund='too_big';return erg}
  var S0=stuecke(auf.bedarf,C);erg.unbekannt=S0.unbekannt;if(!S0.L.length){erg.grund='nothing';return erg}
  var HART=prefix(A,w,h,function(c){return c!==FREI&&c!==WEG}),hatWeg=false,parktor=auf.parktor||null;for(var i=0;i<N;i++)if(A[i]===WEG){hatWeg=true;break}
@@ -230,6 +235,7 @@ function suchen(auf,C){C=C||{};var L=libs();C.GR=C.GR||L.GR;C.PS=C.PS||L.PS;var 
       if(wc===FREI){}else if(wc===WEG&&cc>=1&&cc<=4&&cc!==WS){reuse++;rabatt+=cc===HR?PR.hauptrundweg:cc===NW?PR.nebenweg:PR.dienstweg}else{ok=false;break}
       if(E)erd+=E[wi]|0}
      if(!ok)continue;
+     if(HO&&!flach(g,X,Y,E,HO,w))continue;      // SB3: jede Gebäudefläche höchstens 1 Stufe wie komplettbau.js pruefen
      var ex=X+g.eingang[0]+g.ausDir[0],ey=Y+g.eingang[1]+g.ausDir[1],ab=ex>=0&&ey>=0&&ex<w&&ey<h?ABST[ey*w+ex]:-1;
      if(ab<0&&(hatWeg||parktor))continue;if(ab<0)ab=0;gut++;
      kand.push({g:g,x:X,y:Y,reuse:reuse,rabatt:rabatt,erd:erd,grob:1000-(g.preis-rabatt)-GW.erde*erd*PR.erde+GW.wiederverwendet*reuse-(GW.anschluss+GW.kosten*PR.nebenweg)*ab})}}});
@@ -346,6 +352,6 @@ function datenPruefen(P,R,KAT){var F=[];function f(id,t){F.push({id:id,text:t})}
  return{fehler:F}}
 
 var PG={FREI:FREI,WEG:WEG,SCHLANGE:SCHLANGE,BELEGT:BELEGT,AUSSEN:AUSSEN,GESCHUETZT:GESCHUETZT,HR:HR,NW:NW,WS:WS,DW:DW,
- suchen:suchen,bauen:bauen,schleifeZiel:schleifeZiel,drehen:drehen,pfadPlan:pfadPlan,muster:muster,einzeichnen:einzeichnen,groessteFrei:groessteFrei,datenPruefen:datenPruefen,text:text,DE:DE};
+ suchen:suchen,flach:flach,bauen:bauen,schleifeZiel:schleifeZiel,drehen:drehen,pfadPlan:pfadPlan,muster:muster,einzeichnen:einzeichnen,groessteFrei:groessteFrei,datenPruefen:datenPruefen,text:text,DE:DE};
 if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARK=PG;
 })(typeof self!=='undefined'?self:this);
