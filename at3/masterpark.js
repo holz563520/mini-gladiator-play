@@ -28,7 +28,7 @@ function gelaende(z,d){var K=KB(),g=K.gelaende(z,d.x,d.y,d.w||K.RW,d.h||K.RH,d.s
    [b.ein,b.aus].forEach(function(p){if(p)frei(k.x0+p[0],k.y0+p[1])})});
   for(i=0;i<k.wege.length;i+=2)frei(k.wege[i],k.wege[i+1]);
   if(!g.parktor&&d.start){var weg=false;for(i=0;i<g.g.length&&!weg;i++)if(g.g[i]===1)weg=true;
-   var px=um(d.start[0])-g.x0;if(px<0)px+=WX;var py=d.start[1]-g.y0;if(!weg&&px<w&&py>=0&&py<h)g.parktor=[px,py]}}
+   var px=um(d.start[0])-g.x0;if(px<0)px+=WX;var py=d.start[1]-g.y0;if(!weg&&px<w&&py>=0&&py<h){g.parktor=[px,py];if(g.g[py*w+px]!==FREI&&K.torFrei)g.parktor=K.torFrei(g.g,w,h,g.parktor)}}}      // SB2: Parktor wie beim First Loop neben den Marktstand (sonst „no_plan“ für alle Stufen)
  g.welt={x:g.x0,y:g.y0};return g}
 
 // ── Erfolgsprüfung aus dem echten Park ──
@@ -93,19 +93,65 @@ function ansicht(e,T){if(!e)return'<p class="leise">'+esc(t(T,'mpk.rechnet'))+'<
 
 // ── Weltkern-Anfrage {art:'masterpark',id,x,y,sperr,start,ohne,geist}: ändert nichts (geist = Stufe für die Geistervorschau, N12f2c2). Antwort {erg,abdruck,zwischen,ms} oder {aus}/{fehler} ──
 var daten=null,ZW=new Map(),ZWW=new Map(),ZL=null;
-function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[];if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
+function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[],k0=z.kb,KQ=KB();
+ if(k0&&k0.stufe&&KQ){var rw=d.w||KQ.RW,rh=d.h||KQ.RH;d=Object.assign({},d,{x:um(k0.x0+(rw>>1)),y:k0.y0+(rh>>1)})}      // SB2: Rahmen des gebauten Parks (von Hand versetzt), sonst liegt ein Anbau außerhalb seines Rahmens („frame“)
+ if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
  var gel=gelaende(z,d),M0=MP(),ab=(M0.abdruck(gel,M,D.P)^(ohne.length*2654435761))>>>0,plan=ZW.get(ab),alt=!!plan;
  if(!plan){plan=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
- var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var pw=ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D)}return r}
+ var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var gw=wachsGebaut(z,gel,d.geist|0,D,M,ab),pw=gw?plan:ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D,gw)}return r}
 // N12f2c2: Geistervorschau einer späteren Stufe für den Plantisch (nur zeigen; gebaut wird sie mit N12e3). Bauwert wie beim Komplettbau (komplettbau.js wert),
 // gerechnet mit Wachsen (masterwachsen.js, Stufe n übernimmt den gebauten Park, nur auf „Show me“, eigener Zwischenspeicher), schon gebaute Wege und Gebäude fallen weg, Preis 1 je neuem Feld wie bau.js. Antwort {plan,namen,felder,wege,kosten,stufe,name} oder {grund}
-function geist(z,gel,plan,n,D){var st=plan&&plan.stufen&&plan.stufen[n-1],WA=root.AT3WACHSEN||req('masterwachsen.js'),v=st&&((WA&&WA.paket(plan,n-1))||st.vorschlag);if(!v)return{grund:(st&&st.grund)||'no_plan',stufe:n};
+function geist(z,gel,plan,n,D,gw){var st=plan&&plan.stufen&&plan.stufen[n-1],WA=root.AT3WACHSEN||req('masterwachsen.js'),v=gw?gw.G:st&&((WA&&WA.paket(plan,n-1))||st.vorschlag);
+ if(gw&&gw.grund)return{grund:gw.grund,stufe:n};if(!v)return{grund:(st&&st.grund)||'no_plan',stufe:n};
  var K=KB(),B=BAU(),w=K.wert(v,gel,n,D.W,B.KLASSE),L=[],i,nam={},f=0;(D.KAT||[]).forEach(function(g){nam[g.id]=g.name});
  var um0=0;for(i=0;i<w.wege.length;i+=3){var wv=z.bau?B.wegAt(z,um(w.x0+w.wege[i]),w.y0+w.wege[i+1]):0;if(!wv)L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);
   else if(umKlasse(wv,w.wege[i+2])){L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);um0++}}w.wege=L;      // N12e3: vorhandener Weg mit anderer Klasse (Verbindungsweg durch den Dienstweg) bleibt drin, wird nur umgestellt (kostenlos)
  var alt={};if(z.kb)z.kb.bauten.forEach(function(b){alt[um(z.kb.x0+b.x)+':'+(z.kb.y0+b.y)+':'+b.id]=1});
  w.bauten=w.bauten.filter(function(b){return !alt[um(w.x0+b.x)+':'+(w.y0+b.y)+':'+b.id]});w.bauten.forEach(function(b){f+=b.w*b.h+(b.ein?1:0)+(b.aus?1:0)});
- return{plan:w,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),felder:f,wege:L.length/3-um0,kosten:f+L.length/3-um0,umklassen:um0,stufe:n,name:st.name||''}}
+ if(gw)GEMERKT={n:n,sig:sig(w.bauten,w.x0,w.y0),G:gw.G,x0:gel.x0,y0:gel.y0};      // SB2: für merken() nach dem Bau
+ return{plan:w,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),felder:f,wege:L.length/3-um0,kosten:f+L.length/3-um0,umklassen:um0,stufe:n,name:st.name||'',gewachsen:gw?1:0}}
+
+// ── SB2: Wachsen aus dem wirklich gebauten Park. Bisher rechnete der Geist den ganzen Masterplan neu und ließ Stufe n aus der neu gerechneten Stufe n−1
+//    wachsen; lag der gebaute Park anders (Place manually, Find another location, anderes Gebäude, anderes Gelände nach dem Bau), stand die neue Stufe auf
+//    gebauten Wegen und „Confirm & build“ lehnte ab („road“). Jetzt merkt sich der Park beim Bau sein Gesamtpaket (z.kb.v, Spielstand „pv“): Stufe 1 aus dem
+//    Vorschlag des Komplettbaus, jede weitere aus ihrem Geist. Daraus wächst die nächste Stufe nur als Anbau (masterwachsen.js anbauen); passt keiner, sagt der
+//    Geist das (no_annex_fit/no_connection) statt einen Plan über dem gebauten Park zu zeigen. Ältere Stände ohne „pv“ rechnen wie vorher.
+var GEMERKT=null,DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
+function WAc(){if(root.AT3WACHSEN)return root.AT3WACHSEN;if(typeof require==='function')return require('./masterwachsen.js');importScripts('masterwachsen.js'+(self.location.search||''));return root.AT3WACHSEN}
+function sig(L,x0,y0){return L.map(function(b){return b.id+'@'+um(x0+b.x)+','+(y0+b.y)}).sort().join(';')}
+function zahl(v){return typeof v==='number'&&v===Math.floor(v)&&v>=-4096&&v<=4096}
+function feld(a,n){return Array.isArray(a)&&a.length>=n&&a.length<=4&&a.every(zahl)}
+function liste(a,n,max){return a==null||(Array.isArray(a)&&a.length<=max&&a.every(function(f){return feld(f,n)}))}
+function eck(r){return r==null||(r&&typeof r==='object'&&zahl(r.x)&&zahl(r.y)&&zahl(r.w)&&zahl(r.h))}
+function pvOk(p){var G=p&&p.g;if(!p||typeof p!=='object'||!zahl(p.s)||p.s<1||p.s>4||typeof p.x0!=='number'||typeof p.y0!=='number'||!G||typeof G!=='object')return false;
+ if(!feld(G.eingang,2)||!zahl(G.dreh)||!eck(G.ring)||!liste(G.wege,3,8000)||!liste(G.dienst,2,4000)||!liste(G.anschluss,2,2000)||!liste(G.anschluss2,2,2000)||!liste(G.eingaenge,2,64))return false;
+ if(G.ringe!=null&&!(Array.isArray(G.ringe)&&G.ringe.length<=8&&G.ringe.every(eck)))return false;
+ return Array.isArray(G.gebaeude)&&G.gebaeude.length<=64&&G.gebaeude.every(function(b){return b&&typeof b.id==='string'&&/^[a-z0-9-]{1,40}$/.test(b.id)&&typeof b.art==='string'&&b.art.length<=16&&
+  zahl(b.x)&&zahl(b.y)&&zahl(b.w)&&zahl(b.h)&&zahl(b.dreh)&&(b.haus==null||(b.haus&&feld(b.haus.ein,2)&&feld(b.haus.aus,2)))})}
+function kompakt(G){var c=function(a){return(a||[]).map(function(f){return f.slice()})};
+ return{x:G.x,y:G.y,w:G.w,h:G.h,dreh:G.dreh&3,typ:G.typ,ring:G.ring?{x:G.ring.x,y:G.ring.y,w:G.ring.w,h:G.ring.h,b:G.ring.b}:null,ringe:(G.ringe||[]).map(function(r){return{x:r.x,y:r.y,w:r.w,h:r.h,b:r.b}}),
+  eingang:G.eingang.slice(),dienst:c(G.dienst),wege:c(G.wege),anschluss:c(G.anschluss),anschluss2:c(G.anschluss2),eingaenge:c(G.eingaenge),
+  gebaeude:G.gebaeude.map(function(b){return{id:b.id,art:b.art||'',x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh&3,haus:b.haus?{ein:b.haus.ein.slice(),aus:b.haus.aus.slice()}:null}})}}
+// Gesamtpaket aus dem Spielstand in den Rahmen des Geländes schieben (Welt-Umrundung beachtet)
+function versetzt(p,gel){var WA=WAc(),G=WA.kopie(p.g),dx=um(p.x0-gel.x0),dy=p.y0-gel.y0;if(dx>WX/2)dx-=WX;
+ G.ringe=(p.g.ringe||[]).map(function(r){return Object.assign({},r)});if(!G.ringe.length&&G.ring)G.ringe=[Object.assign({},G.ring)];
+ if(!dx&&!dy)return WA.einfuegen(G,{});
+ var f=function(q){q[0]+=dx;q[1]+=dy};G.wege.forEach(f);G.dienst.forEach(f);G.anschluss.forEach(f);G.anschluss2.forEach(f);G.eingaenge.forEach(f);f(G.eingang);
+ G.gebaeude.forEach(function(b){b.x+=dx;b.y+=dy;if(b.haus){f(b.haus.ein);f(b.haus.aus)}});G.ringe.forEach(function(r){r.x+=dx;r.y+=dy});if(G.ring){G.ring.x+=dx;G.ring.y+=dy}
+ return WA.einfuegen(G,{})}
+// Stufe n (1-basiert) aus dem gemerkten Paket wachsen lassen: {G} oder {grund}; null = kein gemerktes Paket (alter Weg)
+var ZG=new Map();
+function wachsGebaut(z,gel,n,D,M,ab){var k=z.kb,p=k&&k.v;if(!p||!k.stufe||p.s!==k.stufe||n<=p.s||!pvOk(p))return null;
+ var key=ab+':'+n+':'+p.s+':'+p.x0+':'+p.y0+':'+p.g.gebaeude.length+':'+p.g.wege.length;if(ZG.has(key))return ZG.get(key);
+ var WA=WAc(),r;
+ try{var G=versetzt(p,gel),C={P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,PG:root.AT3PARK||req('parkgrundriss.js'),GR:root.AT3REGELN||req('gebaeuderegeln.js'),PS:root.AT3PFAD||req('pfadsinn.js')},pl={dir:DIRS[G.dreh&3]};
+  for(var s=p.s;s<n&&G;s++){var a=WA.anbauen(G,s,pl,gel,C);if(!a.ok){r={grund:a.grund||'no_annex_fit'};G=null}else G=a.best.G2}
+  if(G)r={G:G}}catch(x){r=null}
+ if(ZG.size>=2)ZG.delete(ZG.keys().next().value);ZG.set(key,r);return r}
+// Nach dem Bau einer Stufe (komplettbau.js bauen, Weltkern): Gesamtpaket merken. L = letzter First-Loop-Vorschlag des Komplettbaus ({v,…}) für Stufe 1.
+function merken(z,w,L){var k=z.kb;if(!k||!k.stufe)return;try{
+ if(w.stufe===1){var v=L&&L.v;if(v&&v.gebaeude&&sig(v.gebaeude,w.x0,w.y0)===sig(w.bauten,w.x0,w.y0)){var WA=WAc(),G=WA.kopie(v);G.ringe=v.ring?[Object.assign({},v.ring)]:[];k.v={s:1,x0:w.x0,y0:w.y0,g:kompakt(G)}}else k.v=null;return}
+ var m=GEMERKT;if(m&&m.n===w.stufe&&m.sig===sig(w.bauten,w.x0,w.y0))k.v={s:w.stufe,x0:m.x0,y0:m.y0,g:kompakt(m.G)};else k.v=null}catch(x){k.v=null}}
 // N12e3: vorhandener Weg wv soll nach dem Plan (Wegbyte p) eine andere Klasse bekommen (gleicher Belag bleibt, Queue Path nie)
 function umKlasse(wv,p){return(wv&7)!==5&&(p&7)!==5&&((p>>6)&3)>0&&((wv>>6)&3)!==((p>>6)&3)}
 function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;self.postMessage(m)}
@@ -121,7 +167,7 @@ function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;sel
   .then(function(D){var t0=performance.now(),r=rechnen(z,d,D,haken);r.ms=performance.now()-t0;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var MPK={geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
- leeren:function(){ZW.clear();ZWW.clear();ZL=null},zuletzt:function(){return ZL},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var MPK={merken:merken,pvOk:pvOk,geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
+ leeren:function(){ZW.clear();ZWW.clear();ZG.clear();ZL=null;GEMERKT=null},zuletzt:function(){return ZL},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=MPK;else root.AT3MPARK=MPK;
 })(typeof self!=='undefined'?self:this);

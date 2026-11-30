@@ -135,6 +135,7 @@ function paket(plan,s){var st=plan&&plan.stufen&&plan.stufen[s];if(!st)return nu
 function gestaltung(gel,fn){var PG=libs().PG,o=gel.welt||{x:0,y:0},n=0;if(!gel||!gel.g||typeof fn!=='function')return 0;
  for(var y=0;y<gel.h;y++)for(var x=0;x<gel.w;x++){var i=y*gel.w+x;if(gel.g[i]===PG.FREI&&fn(o.x+x,o.y+y)){gel.g[i]=PG.GESCHUETZT;n++}}gel.gestaltet=n;return n}
 
-var WA={wachsen:wachsen,gestaltung:gestaltung,paket:paket,verbinder:verbinder,pfadGanz:pfadGanz,gestaltetIn:gestaltetIn,gesperrt:gesperrt,einfuegen:einfuegen,kopie:kopie};
+var WA={anbauen:anbauen,      // SB2: Anbau an den gebauten Park (masterpark.js wachsGebaut)
+ wachsen:wachsen,gestaltung:gestaltung,paket:paket,verbinder:verbinder,pfadGanz:pfadGanz,gestaltetIn:gestaltetIn,gesperrt:gesperrt,einfuegen:einfuegen,kopie:kopie};
 if(typeof module!=='undefined'&&module.exports)module.exports=WA;else root.AT3WACHSEN=WA;
 })(typeof self!=='undefined'?self:this);
