@@ -48,12 +48,16 @@ function warLaden(){wsLaden();bauLaden();if(!self.AT3EINKAUF)importScripts('eink
 var tierGesendet=false;
 // AR2b: Zuschauer der großen Arena je Takt an den Hauptkern (besucher.js meld, je Zuschauer 9 Zahlen), solange es welche gibt; danach einmal leer. Notausschalter ?ar2b=0
 var besGesendet=false, BES_AUS=/[?&]ar2b=0/.test(self.location.search);
-function besSenden(){var b=!BES_AUS&&z.gla&&z.gla.ar&&z.gla.ar.bes,a=b&&b.v.length&&self.AT3BES?self.AT3BES.meld(z):null;if(!a&&!besGesendet)return;if(!a)a=new Int32Array(1);besGesendet=a[0]>0;
+// SB1b: Parkgäste (parkgaeste.js) laufen je Takt und hängen sich an die Zuschauer-Meldung (nur im Fenster um den Blick). Notausschalter ?sb1b=0 (auch ?ar2b=0)
+var PG_AUS=/[?&]sb1b=0/.test(self.location.search);
+function pgAnhaengen(a){if(PG_AUS||BES_AUS||!z||!z.pbt||!z.kb||!self.AT3PARKBETRIEB)return a;if(!self.AT3PARKGAESTE)importScripts('parkgaeste.js'+self.location.search);self.AT3PARKGAESTE.schritt(z);var r=self.AT3PARKGAESTE.meld(z,a||new Int32Array(1));return r&&r[0]?r:a}
+function besSenden(){var b=!BES_AUS&&z.gla&&z.gla.ar&&z.gla.ar.bes,a=b&&b.v.length&&self.AT3BES?self.AT3BES.meld(z):null;a=pgAnhaengen(a);if(!a&&!besGesendet)return;if(!a)a=new Int32Array(1);besGesendet=a[0]>0;
  self.postMessage({art:'besucher',tick:z.tick,tempo:z.tempo,buf:a},[a.buffer])}
 // G9c1: Gladiatoren und Sklavenmarkt (gladiatoren.js meld) nur bei einer Änderung oder einem neuen Spieltag; volle 1.0-Daten nur auf Nachfrage (glaDaten)
 var glaLetzt='';function glaSenden(){var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  self.postMessage({art:'gladiatoren',meld:self.AT3GLAD.meld(z)})}
-function warSenden(){var g=z.war;if(!g){if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
+function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
+ if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
  besSenden();
  if(z.per){var a=self.AT3PERS.meld(z);perGesendet=true;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:a},[a.buffer])}
  if(z.ket&&(z.ket.reh.length||tierGesendet)){var ti=self.AT3KETTEN.tiere(z);tierGesendet=z.ket.reh.length>0;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:ti},[ti.buffer])}      // G8: Rehe je Takt (je Reh 5 Zahlen)

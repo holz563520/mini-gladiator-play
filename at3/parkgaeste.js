@@ -1,0 +1,126 @@
+// WAS DIE DATEI TUT: Parkgäste als Figuren (AT3 Schritt SB1b, Blocker aus dem Spielbarkeits-Durchlauf 1). Die Gäste des Parkbetriebs (parkbetrieb.js, SB1a)
+// laufen sichtbar: vom Parkeingang über Ring und Nebenwege (nie über den Dienstweg) zur Attraktion, stehen dort in der Warteschlange (Queue Path vom
+// Eingangshäuschen zum Tor), verschwinden zur Vorstellung im Gebäude und kommen am Ausgangshäuschen wieder heraus, gehen zu Gruel Cart, Beer Tent und Latrine,
+// schlendern dazwischen und gehen zum Eingang zurück, wenn der Betrieb sie entlässt. Die Rechnung (Gäste, Gold, Schlange, Beschwerden) bleibt ganz in
+// parkbetrieb.js; diese Datei liest nur z.pbt und z.kb und ändert nichts davon: kein Spielstand, kein Fingerabdruck, kein Gameplay.
+// Gezeichnet werden die Gäste wie die Arena-Zuschauer (besucher.js AR2b): gleiche Meldung je Takt (9 Zahlen je Figur, Kennung ab KENNUNG), gleiche Kartenblätter
+// der 60 Besuchertypen, gleiches Gleiten, Gehen und Stehen, Antippen und First Person in weltkarte.js; der Weltkern hängt sie an die Zuschauer-Meldung an.
+// Laufen wie besucher.js laufen(): Feld für Feld, 1 Feld/s (je Gast 0,8–1,25), 4 Nachbarn. Wege: je Ziel EINE Abstandskarte über die Wegfelder des Parks
+// (fertig, ohne Dienstweg, Queue Path nur zum Anstehen), einmal je Parkstand gerechnet, höchstens ein Ziel je Takt neu; jeder Gast folgt ihr Schritt für Schritt.
+// Kerne: nur Weltkern (Regel 13). Kosten (Regel 14): je Takt fest je Gast (höchstens MAX Figuren), Abstandskarten nur über die Parkwege; gemeldet werden nur Gäste
+// in den Kartenstücken des Fensters um den Blick (z.wg.stuecke, 7 × 7), gezeichnet nur, wer im Bild ist (weltkarte.js). Nichts wächst mit der Welt.
+// Vorschläge (Regel 11, nur Darstellung): Tempo, STEH (Bude 3 s), DRIN (Vorstellung 15 s im Gebäude), 6 Schlenderpunkte. Notausschalter ?sb1b=0.
+(function(root){
+'use strict';
+var ST=64, WX=ST*9600, WY=ST*4800, KENNUNG=0x40000000, MAX=1536, MELD=9, TPF=20, STEH=60, DRIN=300, BUMMEL=6, SEK=20;
+var B_HIN=1, B_SCHLANGE=2;      // Zustände wie besucher.js (gehen bzw. stehen; drinnen und Sitzen gibt es hier nicht)
+var GEH=0, ANSTEHEN=1, IM_HAUS=2, STEHT=3, GEHT_HEIM=4;
+var D_ESSEN=1, D_TRINKEN=2, D_LATRINE=4, D_ATTR=8;
+var AUS=!!(root.location&&/[?&]sb1b=0/.test(root.location.search||''));
+var DX=[1,0,-1,0], DY=[0,1,0,-1];
+function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
+function PBT(){return root.AT3PARKBETRIEB||(typeof module!=='undefined'&&module.exports?require('./parkbetrieb.js'):null)}
+function um(X){X%=WX;return X<0?X+WX:X}
+function dx1(a,b){var d=b-a;return d>1?d-WX:d<-1?d+WX:d}
+function richtung(dx,dy){return dx>0?0:dx<0?3:dy>0?1:2}
+function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}      // wie parkbetrieb.js
+function key(X,Y){return Y*WX+X}
+function neu(){return{sig:'',n:0,FX:null,FY:null,Q:null,NB:null,M:null,poi:[],dist:[],tor:-1,attr:{},bude:{},bummel:[],fig:new Map(),tick:-1,gi:null,giT:-1,ms:0}}
+var S=neu();
+
+// ── Wegnetz des Parks: fertige Wegfelder des Komplettbaus ohne Dienstweg (Klasse 3); Queue Path (Belag 5) gesondert ──
+function signatur(z){var k=z.kb,f=0;k.bauten.forEach(function(b){if(b.fertig)f++});return k.stufe+':'+k.x0+':'+k.y0+':'+k.wege.length+':'+k.offen+':'+f+':'+k.bauten.length}
+function netz(z){var k=z.kb,B=BAU(),L=k.wege,M=new Map(),FX=[],FY=[],Q=[],i;
+ for(i=0;i+1<L.length;i+=2){var X=L[i],Y=L[i+1],K=key(X,Y);if(M.has(K))continue;var wv=B.wegAt(z,X,Y);if(!wv||((wv>>4)&3)!==3||((wv>>6)&3)===3)continue;M.set(K,FX.length);FX.push(X);FY.push(Y);Q.push((wv&7)===5?1:0)}
+ var n=FX.length,NB=new Int32Array(n*4).fill(-1);
+ for(i=0;i<n;i++)for(var d=0;d<4;d++){var j=M.get(key(um(FX[i]+DX[d]),FY[i]+DY[d]));if(j!=null)NB[i*4+d]=j}
+ S.n=n;S.FX=Int32Array.from(FX);S.FY=Int32Array.from(FY);S.Q=Uint8Array.from(Q);S.NB=NB;S.M=M}
+// Wegfeld neben einem Rechteck (Häuschen 1 × 1, Bude w × h), nicht Queue Path, falls möglich; sonst irgendeins; -1 keins
+function neben(x,y,w,h,qOk){var best=-1;for(var yy=y-1;yy<=y+h;yy++)for(var xx=x-1;xx<=x+w;xx++){var rand=xx===x-1||xx===x+w||yy===y-1||yy===y+h;if(!rand)continue;
+  if((xx===x-1||xx===x+w)&&(yy===y-1||yy===y+h))continue;var j=S.M.get(key(um(xx),yy));if(j==null)continue;if(!S.Q[j])return j;if(qOk&&best<0)best=j}return best}
+function poi(f){if(f<0)return -1;var i=S.poi.indexOf(f);if(i>=0)return i;S.poi.push(f);S.dist.push(null);return S.poi.length-1}
+function ziele(z){var k=z.kb,B=BAU(),P=PBT().park(z),i,j;S.poi=[];S.dist=[];S.attr={};S.bude={essen:[],trinken:[],latrine:[]};S.bummel=[];S.tor=-1;
+ // Parkeingang: Parkweg, der an einen fremden begehbaren Weg (Anschluss, Straße) grenzt; sonst das erste Feld der Parkwege
+ for(i=0;i<S.n&&S.tor<0;i++){if(S.Q[i])continue;for(var d=0;d<4;d++){var X=um(S.FX[i]+DX[d]),Y=S.FY[i]+DY[d];if(S.M.has(key(X,Y)))continue;var wv=B.wegAt(z,X,Y);
+   if(B.wegTyp(z,X,Y)>0&&!(wv&&((wv>>6)&3)===3)&&!(wv&&(wv&7)===5)){S.tor=i;break}}}
+ if(S.tor<0&&S.n){var K0=S.M.get(key(k.wege[0],k.wege[1]));S.tor=K0!=null?K0:0}
+ S.tor=poi(S.tor);
+ P.attr.forEach(function(a){var b=k.bauten[a];if(!b||!b.ein)return;var ex=um(k.x0+b.ein[0]),ey=k.y0+b.ein[1],e=neben(ex,ey,1,1,true),o=b.aus?neben(um(k.x0+b.aus[0]),k.y0+b.aus[1],1,1,true):e;
+  if(e<0)e=neben(um(k.x0+b.x),k.y0+b.y,b.w,b.h,true);if(e<0)return;if(o<0)o=e;
+  // Warteschlange: Queue-Path-Felder vom Eingangshäuschen aus, vorn = am weitesten weg (am Tor)
+  var lin=[],seen=new Set(),q=[];for(var yy=ey-1;yy<=ey+1;yy++)for(var xx=ex-1;xx<=ex+1;xx++){if((xx===ex)===(yy===ey))continue;var s=S.M.get(key(um(xx),yy));if(s!=null&&S.Q[s]&&!seen.has(s)){seen.add(s);q.push(s)}}
+  while(q.length&&lin.length<256){var c=q.shift();lin.push(c);for(var d2=0;d2<4;d2++){var nb=S.NB[c*4+d2];if(nb>=0&&S.Q[nb]&&!seen.has(nb)){seen.add(nb);q.push(nb)}}}
+  lin.reverse();S.attr[a]={ein:poi(e),aus:poi(o),lin:lin}});
+ ['essen','trinken','latrine'].forEach(function(g){P.bud[g].forEach(function(a){var b=k.bauten[a];var f=neben(um(k.x0+b.x),k.y0+b.y,b.w,b.h,false);if(f>=0)S.bude[g].push(poi(f))})});
+ var frei=[];for(i=0;i<S.n;i++)if(!S.Q[i])frei.push(i);
+ for(j=0;j<BUMMEL&&frei.length;j++)S.bummel.push(poi(frei[h100(z.seed>>>0,j,'pg')%frei.length]))}
+// Abstandskarte zu einem Ziel (Breitensuche über die Parkwege ohne Queue Path), erst wenn ein Gast sie braucht, höchstens eine neue je Takt
+var neuDiesenTakt=0;
+function dist(p){var D=S.dist[p];if(D)return D;if(neuDiesenTakt>0)return null;neuDiesenTakt++;
+ var n=S.n,f=S.poi[p];D=new Int16Array(n).fill(-1);D[f]=0;var q=new Int32Array(n),a=0,e=0;q[e++]=f;
+ while(a<e){var c=q[a++];for(var d=0;d<4;d++){var nb=S.NB[c*4+d];if(nb>=0&&D[nb]<0&&(!S.Q[nb]||nb===f)){D[nb]=Math.min(32000,D[c]+1);q[e++]=nb}}}
+ S.dist[p]=D;return D}
+function pruefen(z){var sig=signatur(z);if(sig===S.sig)return;var alt=S.FX?{FX:S.FX,FY:S.FY}:null;S.sig=sig;netz(z);ziele(z);
+ // Figuren auf das neue Netz: Feld behalten, wo es noch da ist; sonst zum Eingang (fällt kaum auf: neue Wege einer Stufe)
+ S.fig.forEach(function(v){var f=alt&&v.f>=0?S.M.get(key(alt.FX[v.f],alt.FY[v.f])):null;v.f=f!=null?f:S.poi[S.tor];v.n=-1;v.ziel=-1})}
+
+// ── Gäste abgleichen und laufen lassen (ein Takt) ──
+function gaeste(z){var t=z.pbt,M=new Map(),V=7;if(t)for(var i=0;i<t.v.length;i+=V)M.set(t.v[i],i);return M}
+function neuFigur(z,t,o){var id=t.v[o],alt=z.tick-t.v[o+1]>40,s=h100(z.seed>>>0,id,'pf');
+ var f=alt&&S.bummel.length?S.poi[S.bummel[s%S.bummel.length]]:S.poi[S.tor];
+ return{id:id,typ:t.v[o+4],f:f,n:-1,t:z.tick,tp:16+s%9,ziel:-1,mode:GEH,bis:0,erl:0,k:0,a:-1,dir:1,rot:(s>>>8)&3}}
+function wahl(z,v,t,o){var seed=z.seed>>>0,g3=t.v[o+3],a=t.v[o+5],ab=t.v[o+1],p=(z.tick-ab)*100/Math.max(1,t.v[o+2]-ab),Pb=PBT();
+ if(a>=0&&S.attr[a]){v.a=a;return S.attr[a].ein}
+ if(!(v.erl&D_ATTR)&&(g3&16)&&v.a>=0&&S.attr[v.a])return S.attr[v.a].ein;      // Vorstellung lief, bevor er ankam: trotzdem hinein
+ function bud(gr,bit,s,pz,P){if(v.erl&bit||p<pz||!S.bude[gr].length)return -1;if(h100(seed,v.id,s)%100>=P){v.erl|=bit;return -1}return S.bude[gr][v.id%S.bude[gr].length]}
+ var b=bud('essen',D_ESSEN,'h',40,35);if(b>=0)return b;b=bud('trinken',D_TRINKEN,'u',55,45);if(b>=0)return b;b=bud('latrine',D_LATRINE,'l',75,30);if(b>=0)return b;
+ return S.bummel.length?S.bummel[h100(seed,v.id,'b'+v.k)%S.bummel.length]:S.tor}
+function ankommen(z,v,t,o){var f=v.f;
+ if(v.mode===GEHT_HEIM){v.mode=-1;return}
+ if(!t||o==null)return;var a=t.v[o+5];
+ for(var k in S.attr){var A=S.attr[k];if(S.poi[A.ein]!==f)continue;
+  if(a>=0&&+k===a){v.mode=ANSTEHEN;v.a=a;return}
+  if((t.v[o+3]&16)&&!(v.erl&D_ATTR)&&v.a===+k){v.erl|=D_ATTR;v.mode=IM_HAUS;v.bis=z.tick+DRIN;return}}
+ ['essen','trinken','latrine'].forEach(function(gr,i){if(v.mode!==GEH)return;var bit=[D_ESSEN,D_TRINKEN,D_LATRINE][i];if(!(v.erl&bit)&&S.bude[gr].some(function(p){return S.poi[p]===f})){v.erl|=bit;v.mode=STEHT;v.bis=z.tick+STEH}});
+ if(v.mode===GEH){v.ziel=-1;v.k++;if(S.bummel.indexOf(S.poi.indexOf(f))>=0){v.mode=STEHT;v.bis=z.tick+40+h100(z.seed>>>0,v.id,'s'+v.k)%160}}}      // am Schlenderpunkt kurz stehen
+function takt(z,v,t,o){
+ if(o==null&&v.mode!==GEHT_HEIM){v.mode=GEHT_HEIM;v.ziel=S.tor}      // vom Betrieb entlassen: zum Eingang und weg
+ if(v.mode===ANSTEHEN){var a=t.v[o+5];if(a>=0)return;if(t.v[o+3]&16&&!(v.erl&D_ATTR)){v.erl|=D_ATTR;v.mode=IM_HAUS;v.bis=z.tick+DRIN;return}v.mode=GEH;v.ziel=-1;v.f=S.poi[S.attr[v.a]?S.attr[v.a].ein:S.tor]}
+ if(v.mode===IM_HAUS){if(z.tick<v.bis)return;v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1}
+ if(v.mode===STEHT){if(z.tick<v.bis)return;v.mode=GEH;v.ziel=-1}
+ if(v.mode===GEH&&o!=null&&!(z.tick%SEK)){var a2=t.v[o+5];if(a2>=0&&S.attr[a2]&&v.ziel!==S.attr[a2].ein){v.ziel=S.attr[a2].ein;v.a=a2}}      // umlenken, sobald er ansteht
+ if(v.n>=0){if(z.tick-v.t<v.tp)return;v.f=v.n;v.n=-1;v.t=z.tick}
+ if(v.ziel<0)v.ziel=wahl(z,v,t,o);if(v.ziel<0)return;
+ var D=dist(v.ziel);if(!D)return;if(D[v.f]<0){v.f=S.poi[v.ziel]}      // nicht erreichbar (abgeschnitten): hingestellt
+ if(v.f===S.poi[v.ziel]){ankommen(z,v,t,o);return}
+ for(var k=0;k<4;k++){var d=(k+v.rot)&3,nb=S.NB[v.f*4+d];if(nb>=0&&D[nb]>=0&&D[nb]===D[v.f]-1){v.n=nb;v.t=z.tick;v.dir=richtung(dx1(S.FX[v.f],S.FX[nb]),S.FY[nb]-S.FY[v.f]);return}}
+ v.f=S.poi[v.ziel]}
+function schritt(z){if(AUS||!z||!z.kb||!z.kb.stufe||!z.pbt||!PBT()||!BAU()||!z.bau){if(S.fig.size)S.fig.clear();return}
+ if(S.tick===z.tick)return;var t0=Date.now();pruefen(z);if(!S.n){S.fig.clear();return}
+ var spring=S.tick<0||z.tick<S.tick||z.tick-S.tick>200;S.tick=z.tick;neuDiesenTakt=0;
+ var t=z.pbt;if(!S.gi||S.giT!==t.v.length+':'+t.n+':'+(z.tick/SEK|0)){S.gi=gaeste(z);S.giT=t.v.length+':'+t.n+':'+(z.tick/SEK|0)}
+ S.gi.forEach(function(o,id){if(!S.fig.has(id)&&S.fig.size<MAX)S.fig.set(id,neuFigur(z,t,o))});
+ var weg=[];S.fig.forEach(function(v,id){var o=S.gi.get(id);if(spring&&v.n>=0){v.f=v.n;v.n=-1}takt(z,v,t,o);if(v.mode===-1)weg.push(id)});
+ weg.forEach(function(id){S.fig.delete(id)});S.ms=Date.now()-t0}
+
+// ── Meldung: an die Zuschauer-Meldung (besucher.js meld) angehängt, nur Gäste im Fenster um den Blick ──
+function imFenster(z,X,Y){var w=z.wg;if(!w||!w.stuecke||!w.stuecke.size)return true;return w.stuecke.has((X>>6)*8192+(Y>>6))}
+function lage(z,v){var X=S.FX[v.f],Y=S.FY[v.f],px=X*256+128,py=Y*256+128,dir=v.dir,st=B_SCHLANGE;
+ if(v.mode===ANSTEHEN&&S.attr[v.a]){var A=S.attr[v.a],Q=z.pbt.q[v.a]||[],qi=Q.indexOf(v.id),L=A.lin;
+  if(qi>=0&&L.length&&(qi>>1)<L.length){var c=L[qi>>1],nx=(qi>>1)+1<L.length?L[(qi>>1)+1]:c;px=S.FX[c]*256+128+(qi&1)*dx1(S.FX[c],S.FX[nx])*128;py=S.FY[c]*256+128+(qi&1)*(S.FY[nx]-S.FY[c])*128;
+   var pv=(qi>>1)>0?L[(qi>>1)-1]:c;if(pv!==c)dir=richtung(dx1(S.FX[c],S.FX[pv]),S.FY[pv]-S.FY[c])}}
+ else if(v.n>=0){var f=Math.min(256,Math.floor((z.tick-v.t)*256/v.tp));px+=dx1(X,S.FX[v.n])*f;py+=(S.FY[v.n]-Y)*f;st=B_HIN}
+ if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256;return[px,py,st,dir]}
+function meld(z,A){var n0=A&&A.length?A[0]|0:0;if(AUS||!S.fig.size)return A;var L=[];
+ S.fig.forEach(function(v){if(v.mode===IM_HAUS||v.f<0)return;if(!imFenster(z,S.FX[v.f],S.FY[v.f]))return;L.push(v)});
+ if(!L.length)return A;var R=new Int32Array(1+(n0+L.length)*MELD);if(n0)R.set(A.subarray(1,1+n0*MELD),1);R[0]=n0+L.length;
+ for(var i=0;i<L.length;i++){var v=L[i],o=1+(n0+i)*MELD,p=lage(z,v);R[o]=KENNUNG+(v.id&0x3fffffff);R[o+1]=p[0];R[o+2]=p[1];R[o+3]=p[2];R[o+4]=(v.typ*3+v.id%3)%60;R[o+5]=-1;R[o+6]=0;R[o+7]=p[3];R[o+8]=-1}
+ return R}
+function zaehlen(){var c={alle:S.fig.size,gehen:0,schlange:0,drin:0,stehen:0,heim:0};S.fig.forEach(function(v){if(v.mode===ANSTEHEN)c.schlange++;else if(v.mode===IM_HAUS)c.drin++;else if(v.mode===STEHT)c.stehen++;else if(v.mode===GEHT_HEIM)c.heim++;else c.gehen++});return c}
+function figur(id){return S.fig.get(id)||null}
+function lageFeld(v){return v&&v.f>=0?[S.FX[v.f],S.FY[v.f]]:null}
+var PG={KENNUNG:KENNUNG,MELD:MELD,schritt:schritt,meld:meld,zaehlen:zaehlen,figur:figur,lageFeld:lageFeld,ist:function(id){return id>=KENNUNG},
+ netz:function(){return{n:S.n,tor:S.tor>=0?S.poi[S.tor]:-1,attr:S.attr,bude:S.bude,bummel:S.bummel.length,ms:S.ms}},feld:function(i){return[S.FX[i],S.FY[i],S.Q[i]]},
+ neu:function(){S=neu()},an:function(x){AUS=!x}};
+if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARKGAESTE=PG;
+})(typeof self!=='undefined'?self:this);
