@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a526efbd', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='3414b039', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -255,7 +255,7 @@ var ZW_AUS=HZ_AUS||DWI_AUS||/[?&]n10c2b2=0/.test(location.search);
 function zwFest(){if(ZW_AUS||!GLAD||!GLAD.zwinger)return[];SPAET.kennels=1;spaetObjekt('kennels');return[{art:'kennels',x:GLAD.zwinger.x+2,y:GLAD.zwinger.y+2,anl:1}]}
 function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
  DWI_O.laden().then(function(){var Z=window.AT3HATZZUG,DW=window.AT3DWI,H=DW&&DW._ui.H;if(!Z||window.AT3SPIEL.angetippt!=='kennels')return;
-  var L=H&&H.hunde&&H.hunde.spiel?DW.zwinger(GLAD&&GLAD.zw,H.hunde.spiel,GLAD&&GLAD.wseed||WSEED):[],weg={};
+  var L=zwListe(),weg={};
   (GLAD&&GLAD.hz?GLAD.hz.zug:[]).forEach(function(t){t.hunde.forEach(function(d){weg[d[0]]=1})});
   var h='<b>'+esc(Z.tx('zw.titel'))+'</b><br><span class="leise">'+esc(Z.tx('zw.info'))+'</span><br>'+esc(Z.tx('zw.hunde',{n:L.length,max:Z.MAXH}))+'<br>';
   if(!L.length)h+='<span class="leise">'+esc(Z.tx('zw.leer'))+'</span><br>';
@@ -265,7 +265,14 @@ function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
   Array.prototype.forEach.call(e.querySelectorAll('[data-zw]'),function(b){b.onclick=function(){var d=L[+b.getAttribute('data-zw')];if(!d)return;
    var t=(GLAD&&GLAD.hz?GLAD.hz.zug:[]).filter(function(x){return x.hunde.some(function(y){return y[0]===d.id})})[0];
    hundKarte({hund:{id:d.id,name:d.name,stufe:d.stufe|0,seed:d.seed>>>0},zu:t?t.zu:3,ziel:t?t.ziel.name:'',ort:t?t.ort:'',zw:[d.id,d.name,d.seed,d.stufe,d.hatz|0,d.biss|0]})}});
-  sprich(Z.tx('zw.titel'))},function(err){console.warn('Kennels:',err)})}
+  sprich(Z.tx('zw.titel'));fangKnopf()},function(err){console.warn('Kennels:',err)})}
+// N10c2b2c: Hunde fangen (hundfang.js, Septimus Rabies aus 1.0): Knopf an der Zwingerkarte öffnet den Karren. Notausschalter ?n10c2b2c=0
+var FANG_AUS=ZW_AUS||/[?&]n10c2b2c=0/.test(location.search);
+function zwListe(){var DW=window.AT3DWI,H=DW&&DW._ui.H;return H&&H.hunde&&H.hunde.spiel?DW.zwinger(GLAD&&GLAD.zw,H.hunde.spiel,GLAD&&GLAD.wseed||WSEED):[]}
+function fangKnopf(){if(FANG_AUS)return;skript('hundfang.js','AT3HUNDFANG').then(function(){return window.AT3HUNDFANG.laden(holeJson)}).then(function(){var zu=$('zwZu');if(window.AT3SPIEL.angetippt!=='kennels'||!zu||$('zwFang'))return;
+ var b=document.createElement('button');b.className='knopf klein';b.id='zwFang';b.textContent=window.AT3HUNDFANG.tx('hf.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);b.onclick=fangOeffnen},function(x){console.warn('Hundefang:',x)})}
+function fangOeffnen(){window.AT3HUNDFANG._ui.sel=-1;window.AT3HUNDFANG.karren({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},
+ zwinger:zwListe,zurueck:zwingerKarte,angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Hundefang:',x)})}
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
  DWI_O.laden().then(function(){return skript('stadtfigur.js','AT3STADTFIGUR')}).then(function(){if(!window.AT3ANGRIFFZUG)return;ANG_O=ANG_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
