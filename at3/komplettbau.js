@@ -59,7 +59,7 @@ function wert(v,gel,stufe,W,K){var L=[],seen={};
 // ── Befehl prüfen (Form) ──
 function punkt(p){return p===null||(Array.isArray(p)&&p.length===2&&G(p[0],0,MAX_REL)&&G(p[1],0,MAX_REL))}
 function bauOk(b){return !!b&&typeof b==='object'&&typeof b.id==='string'&&/^[a-z0-9-]{1,40}$/.test(b.id)&&typeof b.art==='string'&&b.art.length<=16&&G(b.x,0,MAX_REL)&&G(b.y,0,MAX_REL)&&G(b.w,1,64)&&G(b.h,1,64)&&G(b.dreh,0,3)&&punkt(b.ein)&&punkt(b.aus)}
-var ARTEN={kbBauen:function(w){if(!w||typeof w!=='object'||!G(w.stufe,1,1)||!G(w.x0,0,WX-1)||!G(w.y0,0,WY-1)||!Array.isArray(w.wege)||w.wege.length%3||w.wege.length>MAX_WEGE*3||!Array.isArray(w.bauten)||!w.bauten.length||w.bauten.length>MAX_BAUTEN)return false;
+var ARTEN={kbBauen:function(w){if(!w||typeof w!=='object'||!G(w.stufe,1,4)||!G(w.x0,0,WX-1)||!G(w.y0,0,WY-1)||!Array.isArray(w.wege)||w.wege.length%3||w.wege.length>MAX_WEGE*3||!Array.isArray(w.bauten)||!w.bauten.length||w.bauten.length>MAX_BAUTEN)return false;
  for(var i=0;i<w.wege.length;i+=3){var c=w.wege[i+2];if(!G(w.wege[i],0,MAX_REL)||!G(w.wege[i+1],0,MAX_REL)||!G(c,1,255)||(c&7)<1||(c&7)>5||(c&0x38))return false}
  return w.bauten.every(bauOk)}};
 
@@ -93,15 +93,25 @@ function bauherr(z){var k=z.kb,B=BAU(),g=z.war;if(!k||!k.stufe||!g||!g.start||!M
 
 // ── Befehl kbBauen: prüfen, bezahlen, Flächen sperren, Wege als Baustellen, Gebäude in die Baufolge ──
 function bauen(z,w,nr){if(AUS)return melde(z,nr,'off');var B=BAU();if(!z.kb)z.kb=neu();var k=z.kb;if(k.stufe>=w.stufe)return melde(z,nr,'already');
- var p=pruefen(z,w);if(!p.ok)return melde(z,nr,p.grund,{x:p.x,y:p.y});if(!z.bau)z.bau=B.neu();if(p.kosten>z.bau.gold)return melde(z,nr,'no_gold',{kosten:p.kosten});
+ var S=w.stufe>1?STU():null,sg=S?S.vorher(z,w):w.stufe>1?'off':null;if(sg)return melde(z,nr,sg);      // N12e3: Stufe dran? (kbstufe.js)
+ var p=pruefen(z,w);if(!p.ok)return melde(z,nr,p.grund,{x:p.x,y:p.y});
+ if(S){var pf=S.pfad(z,w);if(pf)return melde(z,nr,pf.grund,{x:pf.x,y:pf.y});w=umsetzen(k,w);if(!w)return melde(z,nr,'frame')}      // N12e3: Path sense über den gebauten Park
+ if(!z.bau)z.bau=B.neu();if(p.kosten>z.bau.gold)return melde(z,nr,'no_gold',{kosten:p.kosten});
  var nb=[];w.bauten.forEach(function(b){var raum=(B.RAUM_ANL|(RAUM0+k.n++))>>>0;B.anlageSchreiben(z,zellen(b,w.x0,w.y0),B.A_ANLAGE,raum);
   var e={id:b.id,art:b.art,x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh,ein:b.ein,aus:b.aus,raum:raum,ab:0,fertig:0,mat:MAT()?1:0};
   [b.ein,b.aus].forEach(function(q){if(q)B.anlageSchreiben(z,[um(w.x0+q[0]),w.y0+q[1]],B.A_HAUS,(B.RAUM_ANL|(RAUM0+k.n++))>>>0)});
   if(e.mat)B.planAnlage(z,felder(e,w.x0,w.y0),0);nb.push(e)});      // N12e2a: Fläche gesperrt, Felder „geplant“, Bau erst in der Baufolge
- var L=[],Wg=[],C=new Map();for(var i=0;i<w.wege.length;i+=3){var X=um(w.x0+w.wege[i]),Y=w.y0+w.wege[i+1];if(B.wegTyp(z,X,Y,C)||B.wegAt(z,X,Y))continue;L.push(X,Y,w.wege[i+2]);Wg.push(X,Y)}
+ var L=[],Wg=[],C=new Map(),U=[[],[],[],[]];for(var i=0;i<w.wege.length;i+=3){var X=um(w.x0+w.wege[i]),Y=w.y0+w.wege[i+1],wv=B.wegAt(z,X,Y);if(B.wegTyp(z,X,Y,C)||wv){if(S&&wv&&(wv&7)!==5&&(w.wege[i+2]&7)!==5&&(w.wege[i+2]>>6)&&(wv>>6)!==(w.wege[i+2]>>6))U[w.wege[i+2]>>6].push(X,Y);continue}L.push(X,Y,w.wege[i+2]);Wg.push(X,Y)}
+ if(S)U.forEach(function(u,kl){if(u.length&&B.klassenUm)B.klassenUm(z,u,kl)});      // N12e3: Verbindungsweg durch den Dienstweg = nur Klasse umstellen (kostenlos, wie bau.js N12c2b2)
  var nrn=B.planWege(z,L,JE);z.bau.gold-=p.kosten;
- k.stufe=w.stufe;k.x0=w.x0;k.y0=w.y0;k.bauten=k.bauten.concat(nb);k.wege=Wg;k.offen=Wg.length>>1;
+ k.stufe=w.stufe;k.x0=w.x0;k.y0=w.y0;k.bauten=k.bauten.concat(nb);k.wege=S?k.wege.concat(Wg):Wg;k.offen=Wg.length>>1;      // N12e3: Wege der Stufen sammeln
  return melde(z,nr,null,{kosten:p.kosten,wege:p.wege,felder:p.felder,baustellen:nrn.length,stein:p.stein,bretter:p.bretter})}
+// N12e3: Bauwert einer späteren Stufe in den Rahmen des gebauten Parks umrechnen (meist gleich, weil derselbe Rahmen um den Marktstand); null = passt nicht
+function umsetzen(k,w){if(w.x0===k.x0&&w.y0===k.y0)return w;var dx=um(w.x0-k.x0),dy=w.y0-k.y0,L=[],i;if(dx>WX/2)dx-=WX;
+ for(i=0;i<w.wege.length;i+=3){var x=w.wege[i]+dx,y=w.wege[i+1]+dy;if(!G(x,0,MAX_REL)||!G(y,0,MAX_REL))return null;L.push(x,y,w.wege[i+2])}
+ var Bt=w.bauten.map(function(b){var p=function(q){return q?[q[0]+dx,q[1]+dy]:null};return{id:b.id,art:b.art,x:b.x+dx,y:b.y+dy,w:b.w,h:b.h,dreh:b.dreh,ein:p(b.ein),aus:p(b.aus)}});
+ if(!Bt.every(bauOk))return null;return{stufe:w.stufe,x0:k.x0,y0:k.y0,wege:L,bauten:Bt}}
+function STU(){return root.AT3KBSTUFE||(typeof module!=='undefined'&&module.exports?require('./kbstufe.js'):(importScripts('kbstufe.js'+(self.location.search||'')),root.AT3KBSTUFE))}
 function befehl(z,art,w,nr){if(art==='kbBauen')return bauen(z,w,nr);return null}
 
 // ── Schritt (einmal je Sekunde): erst alle Wege fertig (oder vom Spieler entfernt), dann ein Gebäude nach dem anderen ──
@@ -135,7 +145,7 @@ function fest(m,T){var L=[];if(!m||!T)return L;m.bauten.forEach(function(b){if(!
 // ── Spielstand und Fingerabdruck ──
 function stand(k){return{format:STAND,stufe:k.stufe,x0:k.x0,y0:k.y0,n:k.n,offen:k.offen,zaehler:k.zaehler,wege:k.wege.slice(),
  bauten:k.bauten.map(function(b){var e=[b.id,b.art,b.x,b.y,b.w,b.h,b.dreh,b.ein,b.aus,b.raum,b.ab,b.fertig];if(b.mat)e.push(1);return e})}}      // N12e2a: 13. Wert = mit Material
-function ausStand(d){if(!d||d.format!==STAND||!G(d.stufe,0,1)||!G(d.x0,0,WX-1)||!G(d.y0,0,WY-1)||!G(d.n,0,1e6)||!G(d.offen,0,MAX_WEGE)||!G(d.zaehler,0,2147483647)||!Array.isArray(d.wege)||d.wege.length>MAX_WEGE*2||d.wege.length%2||!Array.isArray(d.bauten)||d.bauten.length>MAX_BAUTEN)return null;
+function ausStand(d){if(!d||d.format!==STAND||!G(d.stufe,0,4)||!G(d.x0,0,WX-1)||!G(d.y0,0,WY-1)||!G(d.n,0,1e6)||!G(d.offen,0,MAX_WEGE)||!G(d.zaehler,0,2147483647)||!Array.isArray(d.wege)||d.wege.length>MAX_WEGE*8||d.wege.length%2||!Array.isArray(d.bauten)||d.bauten.length>MAX_BAUTEN*4)return null;      // N12e3: bis zu 4 Stufen
  if(!d.wege.every(function(v,i){return G(v,0,i%2?WY-1:WX-1)}))return null;var k=neu();k.stufe=d.stufe;k.x0=d.x0;k.y0=d.y0;k.n=d.n;k.offen=d.offen;k.zaehler=d.zaehler;k.wege=d.wege.slice();
  for(var i=0;i<d.bauten.length;i++){var a=d.bauten[i];if(!Array.isArray(a)||!(a.length===12||(a.length===13&&a[12]===1)))return null;var b={id:a[0],art:a[1],x:a[2],y:a[3],w:a[4],h:a[5],dreh:a[6],ein:a[7],aus:a[8],raum:a[9],ab:a[10],fertig:a[11],mat:a[12]?1:0};
   if(!bauOk(b)||!G(b.raum,0,4294967295)||!G(b.ab,0,2147483647)||!G(b.fertig,0,2147483647))return null;k.bauten.push(b)}return k}

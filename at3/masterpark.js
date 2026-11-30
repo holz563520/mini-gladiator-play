@@ -92,19 +92,22 @@ function ansicht(e,T){if(!e)return'<p class="leise">'+esc(t(T,'mpk.rechnet'))+'<
  return h}
 
 // ── Weltkern-Anfrage {art:'masterpark',id,x,y,sperr,start,ohne,geist}: ändert nichts (geist = Stufe für die Geistervorschau, N12f2c2). Antwort {erg,abdruck,zwischen,ms} oder {aus}/{fehler} ──
-var daten=null,ZW=new Map(),ZWW=new Map();
+var daten=null,ZW=new Map(),ZWW=new Map(),ZL=null;
 function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[];if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
  var gel=gelaende(z,d),M0=MP(),ab=(M0.abdruck(gel,M,D.P)^(ohne.length*2654435761))>>>0,plan=ZW.get(ab),alt=!!plan;
  if(!plan){plan=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
- var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};if(d.geist){var pw=ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D)}return r}
+ var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var pw=ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D)}return r}
 // N12f2c2: Geistervorschau einer späteren Stufe für den Plantisch (nur zeigen; gebaut wird sie mit N12e3). Bauwert wie beim Komplettbau (komplettbau.js wert),
 // gerechnet mit Wachsen (masterwachsen.js, Stufe n übernimmt den gebauten Park, nur auf „Show me“, eigener Zwischenspeicher), schon gebaute Wege und Gebäude fallen weg, Preis 1 je neuem Feld wie bau.js. Antwort {plan,namen,felder,wege,kosten,stufe,name} oder {grund}
 function geist(z,gel,plan,n,D){var st=plan&&plan.stufen&&plan.stufen[n-1],WA=root.AT3WACHSEN||req('masterwachsen.js'),v=st&&((WA&&WA.paket(plan,n-1))||st.vorschlag);if(!v)return{grund:(st&&st.grund)||'no_plan',stufe:n};
  var K=KB(),B=BAU(),w=K.wert(v,gel,n,D.W,B.KLASSE),L=[],i,nam={},f=0;(D.KAT||[]).forEach(function(g){nam[g.id]=g.name});
- for(i=0;i<w.wege.length;i+=3)if(!(z.bau&&B.wegAt(z,um(w.x0+w.wege[i]),w.y0+w.wege[i+1])))L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);w.wege=L;
+ var um0=0;for(i=0;i<w.wege.length;i+=3){var wv=z.bau?B.wegAt(z,um(w.x0+w.wege[i]),w.y0+w.wege[i+1]):0;if(!wv)L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);
+  else if(umKlasse(wv,w.wege[i+2])){L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);um0++}}w.wege=L;      // N12e3: vorhandener Weg mit anderer Klasse (Verbindungsweg durch den Dienstweg) bleibt drin, wird nur umgestellt (kostenlos)
  var alt={};if(z.kb)z.kb.bauten.forEach(function(b){alt[um(z.kb.x0+b.x)+':'+(z.kb.y0+b.y)+':'+b.id]=1});
  w.bauten=w.bauten.filter(function(b){return !alt[um(w.x0+b.x)+':'+(w.y0+b.y)+':'+b.id]});w.bauten.forEach(function(b){f+=b.w*b.h+(b.ein?1:0)+(b.aus?1:0)});
- return{plan:w,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),felder:f,wege:L.length/3,kosten:f+L.length/3,stufe:n,name:st.name||''}}
+ return{plan:w,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),felder:f,wege:L.length/3-um0,kosten:f+L.length/3-um0,umklassen:um0,stufe:n,name:st.name||''}}
+// N12e3: vorhandener Weg wv soll nach dem Plan (Wegbyte p) eine andere Klasse bekommen (gleicher Belag bleibt, Queue Path nie)
+function umKlasse(wv,p){return(wv&7)!==5&&(p&7)!==5&&((p>>6)&3)>0&&((wv>>6)&3)!==((p>>6)&3)}
 function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;self.postMessage(m)}
  if(AUS){antwort({aus:true});return}
  if(typeof d.x!=='number'||typeof d.y!=='number'){antwort({fehler:'invalid'});return}
@@ -119,6 +122,6 @@ function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;sel
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
 var MPK={geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
- leeren:function(){ZW.clear();ZWW.clear()},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+ leeren:function(){ZW.clear();ZWW.clear();ZL=null},zuletzt:function(){return ZL},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=MPK;else root.AT3MPARK=MPK;
 })(typeof self!=='undefined'?self:this);

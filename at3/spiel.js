@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5b87a119', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c3daabe8', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -588,7 +588,7 @@ function kbQuelle(){if(KB_AUS||(KB_M&&KB_M.stufe>=1)||!GLAD||!GLAD.bauhuette)ret
 function ptQuelle(){return kbQuelle().concat(mpkQuelle())}
 function bmSag(a,w,o){return PT_O&&PT_O.sag?PT_O.sag(a,w,o):null}
 function bmZeile(sp){return sp?'<p class="karte"><b>'+esc(sp.wer)+':</b> '+esc(sp.text)+'</p>':''}
-function kbName(id){var p=KB_PLAN&&KB_PLAN.plan;if(p)for(var i=0;i<p.bauten.length;i++)if(p.bauten[i].id===id)return KB_PLAN.namen[i];return''}
+function kbName(id){var p=KB_PLAN&&KB_PLAN.plan;if(p)for(var i=0;i<p.bauten.length;i++)if(p.bauten[i].id===id)return KB_PLAN.namen[i];return MPS.nam[id]||''}      // N12e3: Namen späterer Stufen
 function kbBaustelle(){if(!KB_M||KB_M.stufe<1)return'';var b=KB_M.bauten.filter(function(b){return !b.fertig})[0];return b?kbName(b.id)||t('kb.bs'):KB_M.offen?t('kb.bs'):''}
 function kbAuftrag(){var g=GLAD||{},sp=[];if(g.markt)sp.push([g.markt[0]-1,g.markt[1]-1,3,3]);if(g.medicus)sp.push([g.medicus[0]-1,g.medicus[1]-1,3,3]);
  if(g.bauhuette)sp.push([g.bauhuette[0],g.bauhuette[1],5,5]);if(g.zwinger)sp.push([g.zwinger.x,g.zwinger.y,5,5]);
@@ -656,8 +656,9 @@ function kbMaterial(q){if(q.stein==null)return '';var v=q.vorrat,s='<br>'+esc(t(
  if(v&&(v[1]<q.stein||v[0]<q.bretter))s+='<br><span class="schlecht">'+esc(t('kb.knapp'))+'</span>';return s}
 var KB_BSB_AUS=/[?&]n12e2c=0/.test(location.search);      // N12e2c Baustellenbild (baustellenbild.js), Notausschalter ?n12e2c=0
 function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
- if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
- if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;if(offen||KB_M.offen)$('weltInfo').textContent=t('kb.laeuft',{o:KB_M.offen,b:offen});else if(!beiKomplett.fertig){beiKomplett.fertig=true;$('weltInfo').textContent=t('kb.fertig')}}
+ if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(MPS.warte){KB_WARTE=false;mpsMeld(m);m={ok:1};}      /* N12e3 */if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
+ if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;var sn=KB_M.stufe>1&&MPK_E&&MPK_E.stufen&&MPK_E.stufen[KB_M.stufe-1]?MPK_E.stufen[KB_M.stufe-1].name:'';      // N12e3: Name der Stufe ab 2
+  if(offen||KB_M.offen)$('weltInfo').textContent=sn?t('mps.laeuft',{n:sn,o:KB_M.offen,b:offen}):t('kb.laeuft',{o:KB_M.offen,b:offen});else if(beiKomplett.fertig!==KB_M.stufe){beiKomplett.fertig=KB_M.stufe;$('weltInfo').textContent=sn?t('mps.fertig',{n:sn}):t('kb.fertig')}}
  kbFertigSag(KB_M?KB_M.bauten.filter(function(b){return b.fertig}).length:0);      // N12f2c2a
  var nf=KB_M?KB_M.bauten.filter(function(b){return b.fertig||(!KB_BSB_AUS&&KB_M.stufe>=1)}).length:0;if(!nf){if(KB_FEST.length){KB_FEST=[];festAlle(FEST_BASIS)}if(PT_O&&PT_O.wartet)festAlle(FEST_BASIS);return}
  Promise.all([skript('komplettbau.js','AT3KOMPLETT'),KB_T?Promise.resolve(KB_T):holeJson('daten/lastpark.json'),KB_BSB_AUS?null:skript('baustellenbild.js','AT3BAUSTBILD')]).then(function(x){KB_T=x[1];KB_FEST=window.AT3KOMPLETT.fest(KB_M,KB_T);
@@ -681,7 +682,10 @@ function mpkVorschlag(){mpkHolen();return MPK_E&&window.AT3MPARK?window.AT3MPARK
 // Stufe als Geist (masterpark.js geist); gebaut werden Stufen ab 2 erst mit N12e3, darum ist „Confirm & build“ dort noch gesperrt.
 function mpkQuelle(){if(MPK_AUS||!MPK_E||!window.AT3MPARK)return[];var v=window.AT3MPARK.vorschlag(MPK_E,MPK_T);if(!v)return[];
  return[{id:v.id,name:v.name,grund:v.grund+(v.neu.length?' '+t('mps.neu',{b:v.neu.join(', ')}):''),kosten:MPS.k[v.stufe]||0,zeigen:function(){mpsZeigen(v)}}]}
-var MPS={k:{},d:null,offen:false};
+var MPS={k:{},d:null,offen:false,nam:{},warte:null,notiz:''}, MPS_AUS=/[?&]n12e3=0/.test(location.search);      // N12e3: Notausschalter ?n12e3=0 (Knopf gesperrt wie vorher)
+// N12e3: Antwort des Weltkerns auf eine bestätigte Stufe; abgelehnt = Grund nennen und die Stufe neu als Geist zeigen (neu rechnen, erneut bestätigen)
+function mpsMeld(m){var v=MPS.warte;MPS.warte=null;if(!v)return;var gk='mps.grund.'+m.grund,g=t(gk);if(g===gk)g=t('mps.grund.sonst',{g:m.grund});
+ if(m.ok){mpkHolen();return}$('weltInfo').textContent=t('mps.nein',{n:v.name,g:g});if(m.grund==='already'||m.grund==='off')return;MPS.notiz=t('mps.nein',{n:v.name,g:g});mpkHolen();mpsZeigen(v)}
 function mpsZu(){MPS.offen=false;window.AT3SPIEL.angetippt=null;if(KARTE&&KARTE.geist)KARTE.geist(null);$('karte').textContent=''}
 function mpsZeigen(v){var el=$('karte');if(!KERN||!KERN.masterpark||!GLAD||!GLAD.markt)return;MPS.offen=true;MPS.d=null;window.AT3SPIEL.angetippt='masterstufe';
  el.innerHTML='<b>'+esc(v.name)+'</b><br><span class="leise">'+esc(t('kb.plant'))+'</span>';
@@ -697,8 +701,10 @@ function mpsZeigen(v){var el=$('karte');if(!KERN||!KERN.masterpark||!GLAD||!GLAD
   var sp=bmSag('vorschlag',{building:v.name,cost:g.kosten+' gold'});
   el.innerHTML='<b>'+esc(v.name)+'</b>'+bmZeile(sp)+'<br>'+esc(t('kb.inhalt',{b:g.namen.join(', ')||'—'}))+'<br><span class="leise">'+esc(t('kb.geist'))+'</span>'+
    '<br>'+esc(t('kb.kosten.bauten',{f:g.felder|0,k:g.felder|0}))+'<br>'+esc(t('kb.kosten.wege',{w:g.wege|0,k:g.wege|0}))+'<br><b>'+esc(t('mps.preis',{k:g.kosten|0}))+'</b>'+
-   '<br><span class="schlecht">'+esc(t('mps.spaeter'))+'</span><br><button class="knopf" id="mpsBauen" disabled>'+esc(t('kb.bauen'))+'</button> <button class="knopf klein" id="mpsZu">'+esc(t('kb.abbrechen'))+'</button>';
-  $('mpsZu').onclick=mpsZu},function(e){console.warn('Masterplan:',e)})}
+   (MPS.notiz?'<br><span class="schlecht">'+esc(MPS.notiz)+'</span>':'')+'<br><span class="'+(MPS_AUS?'schlecht':'leise')+'">'+esc(t(MPS_AUS?'mps.spaeter':'mps.bauen'))+'</span><br><button class="knopf" id="mpsBauen"'+(MPS_AUS?' disabled':'')+'>'+esc(t('kb.bauen'))+'</button> <button class="knopf klein" id="mpsZu">'+esc(t('kb.abbrechen'))+'</button>';
+  MPS.notiz='';$('mpsZu').onclick=mpsZu;g.namen.forEach(function(nm,i){MPS.nam[g.plan.bauten[i].id]=nm});
+  $('mpsBauen').onclick=function(){if(MPS_AUS)return;$('mpsBauen').disabled=true;KB_WARTE=true;MPS.warte=v;MPS.offen=false;if(KARTE&&KARTE.geist)KARTE.geist(null);KERN.befehl('kbBauen',g.plan);      // N12e3: Stufe bauen (kbstufe.js prüft im Weltkern)
+   var sp=bmSag('angenommen');el.innerHTML=esc(t('mps.gebaut',{n:v.name}))+bmZeile(sp);if(!sp)sprich(t('mps.gebaut',{n:v.name}))}},function(e){console.warn('Masterplan:',e)})}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
