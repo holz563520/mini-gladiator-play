@@ -32304,6 +32304,231 @@
    "name": "Hemp Shed W",
    "status": "uebernommen",
    "datei": "obj/elend-steppe-hasch-west.json"
+  },
+  {
+   "id": "bk-sandstein-wand",
+   "version": 9,
+   "typ": 22000,
+   "kat": "wand",
+   "name": "Sandstone Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand.json"
+  },
+  {
+   "id": "bk-sandstein-wand-a",
+   "version": 9,
+   "typ": 22001,
+   "kat": "wand",
+   "name": "Sandstone Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-a.json"
+  },
+  {
+   "id": "bk-sandstein-wand-b",
+   "version": 9,
+   "typ": 22002,
+   "kat": "wand",
+   "name": "Sandstone Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-b.json"
+  },
+  {
+   "id": "bk-sandstein-wand-c",
+   "version": 9,
+   "typ": 22003,
+   "kat": "wand",
+   "name": "Sandstone Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-c.json"
+  },
+  {
+   "id": "bk-sandstein-wand-d",
+   "version": 9,
+   "typ": 22004,
+   "kat": "wand",
+   "name": "Sandstone Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-d.json"
+  },
+  {
+   "id": "bk-sandstein-wand-e",
+   "version": 9,
+   "typ": 22005,
+   "kat": "wand",
+   "name": "Sandstone Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-e.json"
+  },
+  {
+   "id": "bk-sandstein-wand-f",
+   "version": 9,
+   "typ": 22006,
+   "kat": "wand",
+   "name": "Sandstone Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-f.json"
+  },
+  {
+   "id": "bk-sandstein-tuer",
+   "version": 9,
+   "typ": 22007,
+   "kat": "wand",
+   "name": "Sandstone Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-tuer.json"
+  },
+  {
+   "id": "bk-sandstein-tuer-a",
+   "version": 9,
+   "typ": 22008,
+   "kat": "wand",
+   "name": "Sandstone Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-tuer-a.json"
+  },
+  {
+   "id": "bk-sandstein-tuer-b",
+   "version": 9,
+   "typ": 22009,
+   "kat": "wand",
+   "name": "Sandstone Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-tuer-b.json"
+  },
+  {
+   "id": "bk-sandstein-fenster",
+   "version": 9,
+   "typ": 22010,
+   "kat": "wand",
+   "name": "Sandstone Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-fenster.json"
+  },
+  {
+   "id": "bk-sandstein-fenster-a",
+   "version": 9,
+   "typ": 22011,
+   "kat": "wand",
+   "name": "Sandstone Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-fenster-a.json"
+  },
+  {
+   "id": "bk-sandstein-fenster-b",
+   "version": 9,
+   "typ": 22012,
+   "kat": "wand",
+   "name": "Sandstone Window B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-fenster-b.json"
+  },
+  {
+   "id": "bk-sandstein-fenster-c",
+   "version": 9,
+   "typ": 22013,
+   "kat": "wand",
+   "name": "Sandstone Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-fenster-c.json"
+  },
+  {
+   "id": "bk-sandstein-wand-oben",
+   "version": 9,
+   "typ": 22014,
+   "kat": "wand",
+   "name": "Sandstone Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-oben.json"
+  },
+  {
+   "id": "bk-sandstein-wand-oben-a",
+   "version": 9,
+   "typ": 22015,
+   "kat": "wand",
+   "name": "Sandstone Upper Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-oben-a.json"
+  },
+  {
+   "id": "bk-sandstein-wand-oben-b",
+   "version": 9,
+   "typ": 22016,
+   "kat": "wand",
+   "name": "Sandstone Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-wand-oben-b.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach",
+   "version": 9,
+   "typ": 22017,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach-a",
+   "version": 9,
+   "typ": 22018,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach-a.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach-b",
+   "version": 9,
+   "typ": 22019,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach-b.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach-c",
+   "version": 9,
+   "typ": 22020,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach-c.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach-d",
+   "version": 9,
+   "typ": 22021,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach-d.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach-e",
+   "version": 9,
+   "typ": 22022,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach-e.json"
+  },
+  {
+   "id": "bk-sandstein-boden",
+   "version": 4,
+   "typ": 22024,
+   "kat": "boden",
+   "name": "Sandstone Floor",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden.json"
+  },
+  {
+   "id": "bk-sandstein-dach-flach-f",
+   "version": 9,
+   "typ": 22023,
+   "kat": "dach",
+   "name": "Sandstone Flat Roof F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sandstein-dach-flach-f.json"
   }
  ]
 }
