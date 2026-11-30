@@ -33636,6 +33636,474 @@
    "name": "Bamboo Upper Wall C",
    "status": "uebernommen",
    "datei": "obj/bk-palm-wand-oben-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-r",
+   "version": 1,
+   "typ": 25000,
+   "kat": "dach",
+   "name": "Shingle Right Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 25001,
+   "kat": "dach",
+   "name": "Shingle Right Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 25002,
+   "kat": "dach",
+   "name": "Shingle Right Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 25003,
+   "kat": "dach",
+   "name": "Shingle Right Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-k",
+   "version": 1,
+   "typ": 25004,
+   "kat": "dach",
+   "name": "Shingle Right Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 25005,
+   "kat": "dach",
+   "name": "Shingle Right Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 25006,
+   "kat": "dach",
+   "name": "Shingle Right Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 25007,
+   "kat": "dach",
+   "name": "Shingle Right Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-s",
+   "version": 1,
+   "typ": 25008,
+   "kat": "dach",
+   "name": "Shingle Right Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-s-a",
+   "version": 1,
+   "typ": 25009,
+   "kat": "dach",
+   "name": "Shingle Right Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-s-b",
+   "version": 1,
+   "typ": 25010,
+   "kat": "dach",
+   "name": "Shingle Right Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-s-c",
+   "version": 1,
+   "typ": 25011,
+   "kat": "dach",
+   "name": "Shingle Right Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-n",
+   "version": 1,
+   "typ": 25012,
+   "kat": "dach",
+   "name": "Shingle Right Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-n-a",
+   "version": 1,
+   "typ": 25013,
+   "kat": "dach",
+   "name": "Shingle Right Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-n-b",
+   "version": 1,
+   "typ": 25014,
+   "kat": "dach",
+   "name": "Shingle Right Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-n-c",
+   "version": 1,
+   "typ": 25015,
+   "kat": "dach",
+   "name": "Shingle Right Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rs",
+   "version": 1,
+   "typ": 25016,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rs-a",
+   "version": 1,
+   "typ": 25017,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rs-b",
+   "version": 1,
+   "typ": 25018,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rs-c",
+   "version": 1,
+   "typ": 25019,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rn",
+   "version": 1,
+   "typ": 25020,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rn-a",
+   "version": 1,
+   "typ": 25021,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rn-b",
+   "version": 1,
+   "typ": 25022,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-rn-c",
+   "version": 1,
+   "typ": 25023,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-ks",
+   "version": 1,
+   "typ": 25024,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-ks-a",
+   "version": 1,
+   "typ": 25025,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-ks-b",
+   "version": 1,
+   "typ": 25026,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-ks-c",
+   "version": 1,
+   "typ": 25027,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-kn",
+   "version": 1,
+   "typ": 25028,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-kn-a",
+   "version": 1,
+   "typ": 25029,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-kn-b",
+   "version": 1,
+   "typ": 25030,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-kn-c",
+   "version": 1,
+   "typ": 25031,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-r",
+   "version": 1,
+   "typ": 25032,
+   "kat": "dach",
+   "name": "Shingle Left Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-k",
+   "version": 1,
+   "typ": 25033,
+   "kat": "dach",
+   "name": "Shingle Left Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-s",
+   "version": 1,
+   "typ": 25034,
+   "kat": "dach",
+   "name": "Shingle Left Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-n",
+   "version": 1,
+   "typ": 25035,
+   "kat": "dach",
+   "name": "Shingle Left Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-rs",
+   "version": 1,
+   "typ": 25036,
+   "kat": "dach",
+   "name": "Shingle Left Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-rn",
+   "version": 1,
+   "typ": 25037,
+   "kat": "dach",
+   "name": "Shingle Left Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-ks",
+   "version": 1,
+   "typ": 25038,
+   "kat": "dach",
+   "name": "Shingle Left Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-kn",
+   "version": 1,
+   "typ": 25039,
+   "kat": "dach",
+   "name": "Shingle Left Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-d",
+   "version": 1,
+   "typ": 25040,
+   "kat": "dach",
+   "name": "Shingle Right D",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-e",
+   "version": 1,
+   "typ": 25041,
+   "kat": "dach",
+   "name": "Shingle Right E",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-block-dach-ab-i-f",
+   "version": 1,
+   "typ": 25042,
+   "kat": "dach",
+   "name": "Shingle Right F",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-block-dach-auf-i-d",
+   "version": 1,
+   "typ": 25043,
+   "kat": "dach",
+   "name": "Shingle Left D",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-block-wand-c",
+   "version": 1,
+   "typ": 25044,
+   "kat": "wand",
+   "name": "Log Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-wand-c.json"
+  },
+  {
+   "id": "bk-block-wand-e",
+   "version": 1,
+   "typ": 25045,
+   "kat": "wand",
+   "name": "Log Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-wand-e.json"
+  },
+  {
+   "id": "bk-block-wand-f",
+   "version": 1,
+   "typ": 25046,
+   "kat": "wand",
+   "name": "Log Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-wand-f.json"
+  },
+  {
+   "id": "bk-block-tuer-b",
+   "version": 1,
+   "typ": 25047,
+   "kat": "wand",
+   "name": "Log Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-tuer-b.json"
+  },
+  {
+   "id": "bk-block-fenster-c",
+   "version": 1,
+   "typ": 25048,
+   "kat": "wand",
+   "name": "Log Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-fenster-c.json"
+  },
+  {
+   "id": "bk-block-fenster-e",
+   "version": 1,
+   "typ": 25049,
+   "kat": "wand",
+   "name": "Log Window E",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-fenster-e.json"
+  },
+  {
+   "id": "bk-block-wand-oben-b",
+   "version": 1,
+   "typ": 25050,
+   "kat": "wand",
+   "name": "Log Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-wand-oben-b.json"
+  },
+  {
+   "id": "bk-block-wand-oben-c",
+   "version": 1,
+   "typ": 25051,
+   "kat": "wand",
+   "name": "Log Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-wand-oben-c.json"
   }
  ]
 }
