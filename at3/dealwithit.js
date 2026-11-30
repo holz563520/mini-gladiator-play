@@ -77,8 +77,9 @@ var D=z.dwi;if(!D)return r;
 // Kasse des Spielers (Gold im Bau; ohne Bau das Startgold, das der Befehl anlegen würde)
 function kasse(z){if(z.bau)return z.bau.gold|0;var B=root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null);return B?B.neu().gold|0:null}
 // eine gezeigte Person mit ihren Folgen versehen (wenige Mikrosekunden)
-function an(z,k,p){var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var a=O.per[p.nr],g=O.gef[p.nr],t=O.pat&&O.pat[p.nr],d=O.tot&&O.tot[p.nr],wg=O.weg&&O.weg[p.nr];
- if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z)||d!=null||wg)p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null,tot:d!=null?d:null,weg:wg||null};return p}
+function an(z,k,p){var LPK=p&&z&&z.lup?root.AT3LUPPARK||(typeof module!=='undefined'&&module.exports?require('./lupanarpark.js'):null):null,LG=LPK?LPK.geheimnis(z,k,p.nr):null;if(LG){p.dwi=p.dwi||{};p.dwi.lup=LG}      // N10e2b: Geheimnis aus dem Lupanar
+ var D=z&&z.dwi,O=D&&D.o[String(k)];if(!O||!p)return p;var lg=p.dwi&&p.dwi.lup;var a=O.per[p.nr],g=O.gef[p.nr],t=O.pat&&O.pat[p.nr],d=O.tot&&O.tot[p.nr],wg=O.weg&&O.weg[p.nr];
+ if(a||g&&g[1]>tagVon(z)||t&&t[1]>tagVon(z)||d!=null||wg)p.dwi={ruf:a?a[0]:null,hal:a?a[1]:null,gef:g&&g[1]>tagVon(z)?g:null,pat:t&&t[1]>tagVon(z)?t:null,tot:d!=null?d:null,weg:wg||null};if(lg&&p.dwi)p.dwi.lup=lg;return p}
 function stand(D,z){var tag=z?tagVon(z):0,o={};Object.keys(D.o).forEach(function(k){var O=D.o[k];if(z)putzen(O,tag);o[k]=O});var r={format:1,o:o,log:D.log,n:D.n};if(D.zw)r.zw=D.zw;return r}
 function ausStand(d){if(!d||d.format!==1||!d.o||typeof d.o!=='object'||!Array.isArray(d.log)||d.log.length>MAXLOG)return null;var ks=Object.keys(d.o);if(ks.length>MAXORT)return null;
  if(d.zw!=null&&!ZW(d.zw))return null;var X=neu();X.n=d.n|0;if(d.zw)X.zw=d.zw.map(function(e){return e.slice()});X.log=d.log.filter(function(e){return e&&typeof e==='object'}).map(function(e){return{q:String(e.q||''),tag:e.tag|0,k:e.k|0,h:String(e.h||''),a:String(e.a||''),ziel:String(e.ziel||''),preis:e.preis|0,ok:e.ok?1:0,bt:e.bt|0||undefined}});
@@ -252,7 +253,7 @@ function angLos(){var v=ZU.v,H=UI.H,K=UI.K,HD=root.AT3HANDLUNG,Z=AZ(),W=Z.welt(D
 function personZeile(p,tag){if(!UI.T||!p)return '';var d=p.dwi||{};if(d.weg&&d.weg[1]!==2&&UI.T['dwi.weg.'+d.weg[1]])return tx('dwi.weg.'+d.weg[1],{tag:d.weg[0]});   // N10d3a: entführt
  if(d.tot!=null&&UI.T['dwi.tot'])return tx('dwi.tot',{tag:d.tot});var r=d.ruf!=null?d.ruf:rufVon(p),h=d.hal!=null?d.hal:halVon(p),s=tx('dwi.person',{ruf:r,hal:plus(h)});
  if(p.statt&&UI.T['dwi.statt.nach'])s=tx(p.statt.art===1?'dwi.statt.nach':p.statt.vtot?'dwi.statt.neu':'dwi.statt.auf',{tag:p.statt.tag,vor:p.statt.vor})+' '+s;   // N10b2b2: Nachfolger an Stelle des Toten
- if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});return s}
+ if(d.gef&&d.gef[1]>tag)s+=' '+tx('dwi.schuldet',{tage:d.gef[1]-tag});if(d.pat&&d.pat[1]>tag&&UI.T['dwi.angeworben'])s+=' '+tx('dwi.angeworben',{tage:d.pat[1]-tag});if(d.weg&&d.weg[1]===2&&UI.T['dwi.weg.2'])s+=' '+tx('dwi.weg.2',{tag:d.weg[0]});if(d.lup&&UI.T['dwi.lupanar'])s+=' '+tx(d.lup.m.length?'dwi.lupanar.m':'dwi.lupanar',{tage:d.lup.tage,st:d.lup.staerke,m:d.lup.m.join(' and ')});return s}      // N10e2b
 // Ortsbilanz und Gerüchte im Kopf der Stadtansicht
 function ortZeilen(D){if(!UI.T||!D)return [];var B=bilanz(D,UI.H),R=[tx('dwi.ort',{w:B.wohlstand.wert+(B.wohlstand.d?' ('+plus(B.wohlstand.d)+')':''),s:B.stimmung.wert+(B.stimmung.d?' ('+plus(B.stimmung.d)+')':''),h:B.handel.wert+(B.handel.d?' ('+plus(B.handel.d)+')':'')})];
  (D.ger||[]).forEach(function(g){if(g[3]>D.tag)R.push(tx('dwi.geruecht',{art:tx('dwi.art.'+g[1]),n:g[2],tage:g[3]-D.tag}))});return R}

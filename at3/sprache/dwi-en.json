@@ -32,6 +32,8 @@
   "dwi.f.wissen": "{n} people believe it.",
   "dwi.f.mehr": "… and {n} more consequences.",
   "dwi.person": "Reputation {ruf} · Attitude to you {hal}.",
+  "dwi.lupanar": "Known to the Velvet Lupanar: a secret of strength {st}, filed for {tage} more days.",
+  "dwi.lupanar.m": "Known to the Velvet Lupanar: a secret of strength {st} ({m}, which makes it worse), filed for {tage} more days.",
   "dwi.schuldet": "Owes you a favour for {tage} more days.",
   "dwi.ort": "Town ledger: Prosperity {w} · Mood {s} · Trade {h}",
   "dwi.geruecht": "Rumour: {art}. {n} believe it, {tage} more days.",

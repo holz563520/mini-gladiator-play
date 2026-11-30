@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='581b7fe1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='43b1eda4', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -69,6 +69,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='wild'){if(opt.beiWild)try{opt.beiWild(d)}catch(x){}}   // T1b: Wildtiere der sichtbaren Kartenstücke (nur bei Änderung)
    else if(d.art==='tiere'){if(opt.beiTiere)try{opt.beiTiere(d)}catch(x){}}   // G8: Rehe nach jedem Takt (solange es welche gibt)
    else if(d.art==='waren'){if(opt.beiWaren)try{opt.beiWaren(d)}catch(x){}}   // G7: Bestände und Aufträge, nur bei Änderung
+   else if(d.art==='lupanar'){if(opt.beiLupanar)try{opt.beiLupanar(d)}catch(x){}}   // N10e2b: Lupanar, nur bei Änderung
    else if(d.art==='komplettbau'){if(opt.beiKomplett)try{opt.beiKomplett(d)}catch(x){}}   // N12e1: Komplettbau, nur bei Änderung
    else if(d.art==='gladiatoren'){if(opt.beiGladiatoren)try{opt.beiGladiatoren(d)}catch(x){}}   // G9c1: Gladiatoren und Sklavenmarkt, nur bei Änderung
    else if(d.art==='handelEchte'){if(opt.beiHandelEchte)try{opt.beiHandelEchte(d)}catch(x){}}   // N15b2c: echte Ankünfte der Händler (an den Marktkern)
