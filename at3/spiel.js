@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='bbba6c62', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ae4ecc6f', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -497,10 +497,14 @@ var LUP_AUS=/[?&]n10e2b?=0/.test(location.search), LUP_M=null, LUP_FEST=[], LUP_
 if(!LUP_AUS)BAUWZ.lupanar={gr:'attraktion',bild:'🏮',form:'tipp',preis:64};
 function lupTipp(f){if(!f||f.x==null){$('bauInfo').textContent=t('weg.tippLand');return}KARTE.rahmen({x:f.x-4,y:f.y-4,w:8,h:8},null);LUP_WARTE=true;KERN.befehl('lupSetzen',{x:f.x,y:f.y});$('bauInfo').textContent=t('att.wartet')}
 function beiLupanar(d){LUP_M=d.meld||null;window.AT3SPIEL.lupanar=LUP_M;skript('lupanarpark.js','AT3LUPPARK').then(function(){var LP=window.AT3LUPPARK,m=LUP_M&&LUP_M.meld&&LUP_M.meld[LUP_M.meld.length-1];
- if(m&&m.tick!==beiLupanar.letzt){beiLupanar.letzt=m.tick;if(LUP_WARTE){LUP_WARTE=false;var s=m.ok?t(m.art==='ausbau'?'lup.ausgebaut':'lup.gesetzt',{p:m.kosten|0}):LP.grund(m,t);$('bauInfo').textContent=s;$('weltInfo').textContent=s;sprich(s);if(m.ok&&BAUW==='lupanar'){bauWahl(null);KARTE.rahmen(null)}}}
+ if(m&&m.tick!==beiLupanar.letzt){beiLupanar.letzt=m.tick;if(LUP_WARTE){LUP_WARTE=false;var s=m.ok?t(m.art==='ausbau'?'lup.ausgebaut':'lup.gesetzt',{p:m.kosten|0}):LP.grund(m,t);$('bauInfo').textContent=s;$('weltInfo').textContent=s;sprich(s);if(m.ok&&BAUW==='lupanar'){bauWahl(null);KARTE.rahmen(null)}if(m.ok&&m.art==='setzen')lupTuer(null)}}
  var F=LP.fest(LUP_M),k=JSON.stringify(F);if(k!==beiLupanar.fk){beiLupanar.fk=k;LUP_FEST=F;F.forEach(function(f){if(!geladen.objekte[f.art])SPAET[f.art]=1;spaetObjekt(f.art)});festAlle(FEST_BASIS)}
  if(window.AT3SPIEL.angetippt==='lupanar')lupKarte()}).catch(function(e){console.warn('Lupanar:',e)})}
-function lupKarte(){var e=$('karte');window.AT3SPIEL.angetippt='lupanar';skript('lupanarpark.js','AT3LUPPARK').then(function(){e.innerHTML=window.AT3LUPPARK.karte(LUP_M,t,esc);var b=$('lupAusbau');
+// SB10: Lupanar zu (kein Weg an der Wand) → Anschlussvorschlag wie bei Attraktionen (anschlussvorschlag.js, Weltkern anschlussplan.js planTuer); nach dem Setzen still,
+// sonst Knopf „Suggest connection“ auf der Karte. Notausschalter ?sb10=0.
+function lupTuer(e){if(/[?&]sb10=0/.test(location.search))return;asvLaden().then(function(A){if(!A)return;if(!e){A.nachTuer('lup',LUP_M);return}
+ if(window.AT3SPIEL.angetippt==='lupanar'&&!e.querySelector('#asvTuer')){e.insertAdjacentHTML('beforeend',A.knopfTuer(LUP_M));A.bindenTuer(e,'lup')}})}
+function lupKarte(){var e=$('karte');window.AT3SPIEL.angetippt='lupanar';skript('lupanarpark.js','AT3LUPPARK').then(function(){e.innerHTML=window.AT3LUPPARK.karte(LUP_M,t,esc);lupTuer(e);var b=$('lupAusbau');
  if(b)b.onclick=function(){b.disabled=true;LUP_WARTE=true;KERN.befehl('lupAusbau',{stufe:+b.dataset.stufe})};var lb=$('lupBuch');if(lb){lb.onclick=function(){LUP_BUCH=!LUP_BUCH;lupBuch()};if(LUP_BUCH)lupBuch()}})}
 // N10e3b: Buch „The Discreet Ledger“ an der Lupanar-Karte (bleibt offen, wenn die Karte neu gemalt wird)
 function lupBuch(){var el=$('lupBuchInhalt');if(!el)return;if(!LUP_BUCH||LB_AUS){el.hidden=true;window.AT3SPIEL.lupBuch=false;return}skript('lupanarbuch.js','AT3LUPBUCH').then(function(){return window.AT3LUPBUCH.buchZeigen(el,LUP_M,holeJson,esc)}).then(function(x){window.AT3SPIEL.lupBuch=!!x}).catch(function(e){console.warn('Lupanar-Buch:',e)})}

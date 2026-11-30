@@ -96,6 +96,27 @@ function bauen(z,w,nr,meld){if(AUS){meld(z,nr,'off');return}if(!z.bau)z.bau=BAU(
 function anfrage(z,d){var m;try{m=AUS?{aus:true}:plan(z)}catch(e){m={fehler:'error'}}
  if(m.teile)m.teile=m.teile.map(function(t){return{zweck:t.zweck,art:t.art,felder:t.felder,alle:t.alle,kosten:t.kosten,b:BYTE[t.art]}});
  m.art='anschluss';m.id=d.id;self.postMessage(m)}
-var AN={GRUENDE:GRUENDE,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
+// ── SB10: Gebäude mit Tür (bisher Lupanar, Ziel 'lup' = z.lup, 8 × 8): offen, sobald ein fertiger normaler Weg oder eine Weltstraße an einer Wand liegt (lupanarpark.js offen).
+// Fehlt er, rechnet planTuer den kürzesten normalen Weg (Kiesweg) von einem freien Feld an der Wand bis an das vorhandene Wegnetz (Queue Path zählt nicht), gleiche
+// Suche, Preise und Geistervorschau wie oben. Anfrage „anschluss“ und Befehl anBauen mit {ziel:'lup'}; ohne ziel bleibt alles wie N12gb. Notausschalter ?sb10=0.
+var TUER_AUS=!!(root.location&&/[?&]sb10=0/.test(root.location.search||''));
+var TUER={lup:function(z){var L=z.lup;return L&&L.stufe&&L.x>=0?{x:L.x,y:L.y,w:8,h:8}:null}};
+function tuerOk(ziel){return typeof ziel==='string'&&Object.prototype.hasOwnProperty.call(TUER,ziel)}
+function planTuer(z,ziel){var r=tuerOk(ziel)?TUER[ziel](z):null;if(!r)return{fehler:'no_building'};if(!z.wg||!z.wg.ans)return{fehler:'no_world'};
+ var B=BAU(),C=new Map(),P=new Map(),f=arten(z,P),R=[],i,t,T=[],fehlt=[];
+ for(i=0;i<r.w;i++)R.push([um(r.x+i),r.y-1],[um(r.x+i),r.y+r.h]);for(i=0;i<r.h;i++)R.push([um(r.x-1),r.y+i],[um(r.x+r.w),r.y+i]);
+ for(i=0;i<R.length;i++){t=B.wegTyp(z,R[i][0],R[i][1],C);if((t>=1&&t<=4)||t>10)return{fehler:'open'}}
+ var L=suche(R,function(X,Y){var a=f(X,Y);return a===W?0:a===FREI?1:-1},function(X,Y){return f(X,Y)===W});
+ if(L){var N=[];for(i=0;i<L.length;i+=2)if(f(L[i],L[i+1])===FREI)N.push(L[i],L[i+1]);T.push({zweck:'door',art:WEG_ART,felder:N,alle:L})}else fehlt.push('door');
+ var kosten=0,neu=0,seg=0,grund='';
+ T.forEach(function(t){t.st=stuecke(t.felder);seg+=t.st.length;neu+=t.felder.length/2;t.kosten=0;
+  t.st.forEach(function(q){var e=B.pruefenWeg(z,{x:q.x,y:q.y,w:q.w,h:q.h,art:t.art,klasse:WEG_KL});if(!e.ok&&e.grund!=='no_gold'&&!grund)grund=e.grund;t.kosten+=e.kosten|0});kosten+=t.kosten});
+ var sig=hash('tuer:'+ziel+':'+r.x+','+r.y+'|'+T.map(function(t){return t.zweck+':'+t.felder.join(',')}).join('|'));
+ return{ziel:ziel,grund:'closed',vorher:['no_path'],nach:L?[]:['no_path'],teile:T,fehlt:fehlt,neu:neu,stuecke:seg,kosten:kosten,gold:z.bau?z.bau.gold:B.START_GOLD,sig:sig,gruen:!!L&&!grund,bad:grund,auto:0}}
+var bauenAnlage=bauen,anfrageAnlage=anfrage;
+bauen=function(z,w,nr,meld){if(!w||w.ziel==null)return bauenAnlage(z,w,nr,meld);if(TUER_AUS||AUS){meld(z,nr,'off',{an:1});return}if(!tuerOk(w.ziel)){meld(z,nr,'no_building',{an:1});return}
+ var orig=plan;plan=function(z2){return planTuer(z2,w.ziel)};try{bauenAnlage(z,w,nr,meld)}finally{plan=orig}};
+anfrage=function(z,d){if(!d||d.ziel==null)return anfrageAnlage(z,d);var orig=plan;plan=function(z2){return TUER_AUS?{aus:true}:planTuer(z2,d.ziel)};try{anfrageAnlage(z,d)}finally{plan=orig}};
+var AN={GRUENDE:GRUENDE,planTuer:planTuer,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=AN;else root.AT3ANSCHLUSS=AN;
 })(typeof self!=='undefined'?self:this);

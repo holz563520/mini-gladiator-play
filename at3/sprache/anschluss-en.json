@@ -27,5 +27,10 @@
  "f.old_layout": "This old arena keeps its kiosks at the gate. Move it once to use the new layout.",
  "f.nothing": "Nothing to build: the paths are all there already.",
  "f.partial": "Only part of the connection could be ordered. Check the map.",
+ "teil.door": "Path from the wall to the nearest path or road: {n} new tiles",
+ "fehlt.door": "No way from any wall to a path or road. Clear the trees, or move the house of discretion.",
+ "f.no_building": "Nothing here that needs a door.",
+ "nicht.gruen.lup": "Even with this the curtains stay drawn: {g}",
+ "f.open.lup": "A path already runs along the wall. The gentlemen have run out of excuses.",
  "f.sonst": "The Builder shrugs: {g}"
 }
