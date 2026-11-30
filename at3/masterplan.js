@@ -127,7 +127,7 @@ function zustandAusPaket(v,stufe,C,gold){var M=C.M,P=C.P,W=M.werte,PG=C.PG||libs
  for(var i=0;i<Q.length;i++){var c=Q[i];for(var d=0;d<4;d++){var nx=c[0]+DIRS[d][0],ny=c[1]+DIRS[d][1],nk=key(nx,ny);if(!seen.has(nk)&&K.has(nk)){seen.add(nk);Q.push([nx,ny])}}}
  var platz=((stufe.schlange|0)||(P.werte.schlange|0))*(W.personenJeFeld|0),warten=A.length?Math.round(bes*(W.anteilWartend||0)/A.length):0;
  return{besucher:bes,buden:Bu,ausgang:K.size?seen.size/K.size:0,gold:gold==null?null:gold,
-  attraktionen:A.map(function(g){var ok=!!g.haus&&seen.has(key(g.haus.ein[0],g.haus.ein[1]))&&seen.has(key(g.haus.aus[0],g.haus.aus[1]));return{id:g.id,kreislauf:ok,warten:warten,platz:platz}})}}
+  attraktionen:A.map(function(g){var ok=!!g.haus&&seen.has(key(g.haus.ein[0],g.haus.ein[1]))&&seen.has(key(g.haus.aus[0],g.haus.aus[1]));return{id:g.id,kreislauf:ok,warten:warten,platz:g.schlange&&g.schlange.felder?g.schlange.felder*(W.personenJeFeld|0):platz}})}}   // N12e2b: echte Felder der Schleife
 // Nächste Stufe nur bei grüner Liste der laufenden Stufe
 function naechste(plan,s,zu,M){var st=M.stufen[s],r=pruefen(zu,st,M),n=s+1,da=plan&&plan.ok&&n<=plan.top&&plan.stufen[n]&&plan.stufen[n].vorschlag;
  return{gruen:r.gruen,liste:r.liste,naechste:r.gruen&&da?n:null,text:M.en[r.gruen?(n<M.stufen.length?(da?'gruen':'kleiner'):'letzte'):'rot']}}

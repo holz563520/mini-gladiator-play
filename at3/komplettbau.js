@@ -52,7 +52,9 @@ function wert(v,gel,stufe,W,K){var L=[],seen={};
  var Bt=(v.gebaeude||[]).map(function(b){return{id:b.id,art:b.art||'',x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh&3,ein:b.haus?[b.haus.ein[0],b.haus.ein[1]]:null,aus:b.haus?[b.haus.aus[0],b.haus.aus[1]]:null}});
  // Baufolge: Attraktionen zuerst, dann Buden, dann der Rest (Betrieb)
  var R={attraktion:0,bude:1};Bt.sort(function(a,b){return(R[a.art]!=null?R[a.art]:2)-(R[b.art]!=null?R[b.art]:2)});
- return{stufe:stufe,x0:gel.x0,y0:gel.y0,wege:L,bauten:Bt}}
+ // N12e2b: Warteschleifen je Attraktion (Felder, fasst, Wartende nach Einlass) als Auskunft; kbBauen liest sie nicht
+ var Sl=(v.gebaeude||[]).filter(function(b){return b.schlange}).map(function(b){return{id:b.id,felder:b.schlange.felder,fasst:b.schlange.fasst,warten:b.schlange.warten,reihen:b.schlange.reihen}});
+ return{stufe:stufe,x0:gel.x0,y0:gel.y0,wege:L,bauten:Bt,schleifen:Sl}}
 
 // ── Befehl prüfen (Form) ──
 function punkt(p){return p===null||(Array.isArray(p)&&p.length===2&&G(p[0],0,MAX_REL)&&G(p[1],0,MAX_REL))}

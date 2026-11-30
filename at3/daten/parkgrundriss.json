@@ -34,6 +34,20 @@
   "kandidatAbstand": "Vorschläge liegen mindestens so weit auseinander oder sind anders gedreht",
   "suchFlaecheMax": "größte Parkfläche in Feldern (Kosten wachsen nur mit der Parkfläche, nie mit der Welt)"
  },
+ "schleife": {"zielWarteSek": 90, "personenJeFeld": 2, "maxReihen": 4,
+  "standard": {"plaetze": 10, "einlassSek": 6},
+  "anlagen": {
+   "fighting-pit": {"plaetze": 24, "einlassSek": 4},
+   "beastrium": {"plaetze": 30, "einlassSek": 5},
+   "menagerie": {"plaetze": 40, "einlassSek": 3},
+   "massage": {"plaetze": 2, "einlassSek": 30},
+   "arena-bath": {"plaetze": 12, "einlassSek": 10},
+   "hall-of-dead": {"plaetze": 20, "einlassSek": 6},
+   "slave-market": {"plaetze": 10, "einlassSek": 10},
+   "racetrack": {"plaetze": 60, "einlassSek": 2},
+   "arena": {"plaetze": 120, "einlassSek": 0.25}
+  }},
+ "schleifeText": "N12e2b (30.11.2026, Vorschläge Regel 11): Warteschleife nach Einlass und Fassungsvermögen. Wartende = min(Plätze, zielWarteSek ÷ einlassSek), Felder = Wartende ÷ personenJeFeld (wie besucher.js: einer je halbes Feld), mindestens werte.schlange (Stufenlänge), höchstens maxReihen Reihen neben dem Tor (kompakte Schlangenlinie, zwischen zwei Reihen ein freies Feld). Plätze = Besucher je Durchgang, einlassSek = Sekunden je eingelassener Person (Arena wie AR2a alle 0,25 s). Die technische Grenze von 256 Feldern ist keine Zielgröße.",
  "preise": {"hauptrundweg": 2, "nebenweg": 1, "warteschleife": 1, "dienstweg": 1, "haeuschen": 5, "erde": 1, "vorhandenerWeg": 0},
  "preiseText": "Gold je Feld (Erde: je Stufe Erdarbeit wie N11b3c). Gebäude kosten in allen Lagen gleich und zählen hier nicht.",
  "gewichte": {"kosten": 1, "erde": 1, "anschluss": 2, "korridor": 1.5, "wiederverwendet": 0.5, "hinweis": 15, "luecke": 60, "seiten": 8, "ohneRing": 400, "verschoben": 120},

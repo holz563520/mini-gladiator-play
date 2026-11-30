@@ -30,6 +30,14 @@ function stuecke(bedarf,C){var GR=C.GR,kat={},L=[],unbekannt=[];(C.KAT||[]).forE
  (bedarf||[]).forEach(function(id,n){var g=kat[id],r=g&&g.bereich==='arena'?GR.regel(C.R,id,g.zugang):null;
   if(!r||r.art==='teil'){unbekannt.push(id);return}L.push({id:id,n:n,r:r,art:r.art})});
  return{L:L,unbekannt:unbekannt}}
+// ── N12e2b: Warteschleife nach Einlass und Fassungsvermögen (AT3_NEUAUSRICHTUNG.md 3.3/3.4, Zahlen daten/parkgrundriss.json „schleife“, Vorschläge Regel 11) ──
+// Wartende = min(Plätze, Zielwartezeit ÷ Einlass je Person); Felder = Wartende ÷ Personen je Feld (wie besucher.js: einer je halbes Feld), mindestens die
+// Stufenlänge (werte.schlange), höchstens was als kompakte Schlangenlinie neben das Tor passt. 256 Felder (MAX_SCHLANGE) ist keine Zielgröße.
+// Notausschalter ?n12e2b=0: gerade Schleife mit werte.schlange Feldern wie N12d.
+var N12E2B=!(root.location&&/[?&]n12e2b=0/.test(root.location.search||''));
+function schleifeZiel(r,P){var S=P.schleife||{},A=(S.anlagen&&S.anlagen[r.id])||S.standard||{},pl=Math.max(1,A.plaetze|0||1),ein=A.einlassSek>0?A.einlassSek:1,
+ zw=S.zielWarteSek>0?S.zielWarteSek:60,pj=Math.max(1,S.personenJeFeld|0||1),warten=Math.min(pl,Math.ceil(zw/ein)),min=Math.max(1,P.werte.schlange|0);
+ return{warten:warten,felder:Math.max(min,Math.ceil(warten/pj)),pj:pj,max:Math.max(1,S.maxReihen|0||4)}}
 function gruppe(id,P){var V=P.versorgung||{};for(var g in V)if(V[g].indexOf(id)>=0)return g;return null}
 
 // ── Ein Paket im eigenen Rahmen bauen. typ 'ring' oder 'stich'; zuschlag = Felder größer als nötig; latSeite = erzwungene Seite der Latrine ──
@@ -67,7 +75,21 @@ function bauen(st,C,typ,zuschlag,latSeite){
  else for(y=0;y<RH;y++)setz(0,y,NW);
  function abb(s){return s==='n'?function(cx,cy){return[cx,cy]}:s==='w'?function(cx,cy){return[cy,RH-1-cx]}:s==='s'?function(cx,cy){return[RW-1-cx,RH-1-cy]}:function(cx,cy){return[RW-1-cy,cx]}}
  function lang(s){return s==='n'||s==='s'?RW:RH}
- function tiefe(s){return s.art==='attraktion'?q+1+s.r.h:s.r.h}
+ // N12e2b: Form der Schleife im Bauplan der Seite: Spalte c = Felder vom Tor weg zur Seite ohne Ausgang (Vektor l), Zeile t = Felder vom Tor Richtung Ring.
+ // Reihen parallel zum Ring, Verbinder abwechselnd am Ende, zwischen zwei Reihen ein freies Feld (sonst Abkürzung über Nachbarfelder); höchstens so breit
+ // wie die Anlage auf der Torseite, höchstens maxReihen Reihen (Abstand zur Anlage ≤ schleifeAbstand). Eingangshäuschen unter dem letzten Feld.
+ function schleifeForm(s,p,seite){var z=schleifeZiel(s.r,P),d=ZUM_RING[seite],e=p?p.tor.einVor:null,a=p?p.tor.ausVor:null,l=[0,0],br=1;
+  if(!N12E2B){var Z0=[];for(var t0=0;t0<q;t0++)Z0.push([0,t0]);return{zellen:Z0,tief:q,hc:0,l:l,pj:z.pj,warten:z.warten,reihen:1,breite:1}}
+  // Breite: ohne Bauplan (Tiefe vorab) aus der Regel: Torfeld ein = Mitte + tor.ein, die Seite ohne Ausgang reicht bis zum Rand
+  var L=s.r.w,m=L>>1,ia=Math.max(0,Math.min(L-1,m+(s.r.tor.ein|0))),ib=Math.max(0,Math.min(L-1,m+(s.r.tor.aus|0)));br=ia<ib?ia+1:ia>ib?L-ia:1;
+  if(p&&Math.abs(e[0]-a[0])+Math.abs(e[1]-a[1])===1)l=[e[0]-a[0],e[1]-a[1]];else if(p)br=1;
+  var n=z.felder,Z=[],c,t=0,hc=0,rh=0;
+  if(br<2){n=Math.min(n,Math.max(q,z.max*2-1));for(t=0;t<n;t++)Z.push([0,t]);return{zellen:Z,tief:n,hc:0,l:l,pj:z.pj,warten:z.warten,reihen:1,breite:1}}
+  n=Math.min(n,z.max*br+z.max-1);
+  for(var r0=0;Z.length<n;r0++){t=2*r0;rh=r0+1;for(var k=0;k<br&&Z.length<n;k++){c=r0&1?br-1-k:k;Z.push([c,t]);hc=c}
+   if(Z.length<n){Z.push([hc,t+1]);t++}}
+  return{zellen:Z,tief:t+1,hc:hc,l:l,pj:z.pj,warten:z.warten,reihen:rh,breite:br}}
+ function tiefe(s){return s.art==='attraktion'?schleifeForm(s,null,'n').tief+1+s.r.h:s.r.h}
  var band={};Object.keys(seiten).forEach(function(s){var d=2;seiten[s].forEach(function(t){d=Math.max(d,tiefe(t)+1+(t.art==='attraktion'&&aussen[s]&&aussen[s].length?t.r.reserve|0:0))});band[s]=d});
  if(typ==='ring'&&!band.s)band.s=2;
  function rechteck(M,cx0,cy0,w,h){var a=M(cx0,cy0),c=M(cx0+w-1,cy0+h-1);return[Math.min(a[0],c[0]),Math.min(a[1],c[1])]}
@@ -75,8 +97,11 @@ function bauen(st,C,typ,zuschlag,latSeite){
   for(var k=0;k<p.felder.length;k++){var f=p.felder[k];if(get(f[0],f[1])!=null){fehler=fehler||'overlap';}setz(f[0],f[1],BAU)}
   var bt={id:s.id,art:s.art,r:s.r,x0:o[0],y0:o[1],dreh:dreh,seite:seite,haus:null,p:p};
   if(s.art==='attraktion'&&p.tor){var d=ZUM_RING[seite],e=p.tor.einVor,a=p.tor.ausVor,t;
-   for(t=0;t<q;t++){setz(e[0]+d[0]*t,e[1]+d[1]*t,WS);setz(a[0]+d[0]*t,a[1]+d[1]*t,NW)}
-   bt.haus={ein:[e[0]+d[0]*q,e[1]+d[1]*q],aus:[a[0]+d[0]*q,a[1]+d[1]*q]};setz(bt.haus.ein[0],bt.haus.ein[1],HAUS);setz(bt.haus.aus[0],bt.haus.aus[1],HAUS)}
+   var sl=schleifeForm(s,p,seite),Dq=sl.tief;
+   sl.zellen.forEach(function(z){setz(e[0]+sl.l[0]*z[0]+d[0]*z[1],e[1]+sl.l[1]*z[0]+d[1]*z[1],WS)});
+   for(t=0;t<Dq;t++)setz(a[0]+d[0]*t,a[1]+d[1]*t,NW);
+   bt.haus={ein:[e[0]+sl.l[0]*sl.hc+d[0]*Dq,e[1]+sl.l[1]*sl.hc+d[1]*Dq],aus:[a[0]+d[0]*Dq,a[1]+d[1]*Dq]};setz(bt.haus.ein[0],bt.haus.ein[1],HAUS);setz(bt.haus.aus[0],bt.haus.aus[1],HAUS);
+   bt.schlange={felder:sl.zellen.length,fasst:sl.zellen.length*sl.pj,warten:sl.warten,reihen:sl.reihen,breite:sl.breite}}
   bauten.push(bt);return bt}
  function reihe(L,seite,start){var cx=start;L.forEach(function(s,i){if(i)cx+=luecke(L[i-1],s);setzStueck(s,seite,cx,-tiefe(s));cx+=breite(s)})}
  Object.keys(seiten).forEach(function(s){if(s==='s')return;var L=seiten[s],n=laenge(L);reihe(L,s,Math.max(0,(lang(s)-n)>>1))});
@@ -127,7 +152,7 @@ function drehen(pk,D,C){var GR=C.GR,R=pk.rahmen,w=R.w,h=R.h,T=dreher(w,h,D),W2=D
   var p=GR.plan(bt.r,mnx,mny,(bt.dreh+D)&3),haus=bt.haus?{ein:M(bt.haus.ein[0],bt.haus.ein[1]),aus:M(bt.haus.aus[0],bt.haus.aus[1])}:null;
   if(bt.p.tor){var e=M(bt.p.tor.einVor[0],bt.p.tor.einVor[1]);if(e[0]!==p.tor.einVor[0]||e[1]!==p.tor.einVor[1])ok=false}
   if(bt.p.vor.length){var v=M(bt.p.vor[0][0],bt.p.vor[0][1]);if(!p.vor.some(function(u){return u[0]===v[0]&&u[1]===v[1]}))ok=false}
-  return{id:bt.id,art:bt.art,r:bt.r,p:p,haus:haus,dreh:(bt.dreh+D)&3}});
+  return{id:bt.id,art:bt.art,r:bt.r,p:p,haus:haus,dreh:(bt.dreh+D)&3,schlange:bt.schlange||null}});
  var dir=[[0,1],[1,0],[0,-1],[-1,0]][D&3];   // Eingangsseite (Süd im Bauplan) nach der Drehung: Süd → Ost → Nord → West
  var rg=null;if(pk.ring){var a1=M(pk.ring.x,pk.ring.y),a2=M(pk.ring.x+pk.ring.w-1,pk.ring.y+pk.ring.h-1);rg={x:Math.min(a1[0],a2[0]),y:Math.min(a1[1],a2[1]),w:D&1?pk.ring.h:pk.ring.w,h:D&1?pk.ring.w:pk.ring.h}}
  return{D:D,w:W2,h:H2,fx:fx,fy:fy,fc:fc,bauten:B,eingang:M(pk.eingang[0],pk.eingang[1]),ausDir:dir,dienst:pk.dienst.map(function(p){return M(p[0],p[1])}),ok:ok,ring:rg}}
@@ -216,6 +241,9 @@ function suchen(auf,C){C=C||{};var L=libs();C.GR=C.GR||L.GR;C.PS=C.PS||L.PS;var 
    var an=anschluss(k);if(an===null)continue;k.an=an;fein.push(k)}
   // voll: Gebäuderegeln, Korridor, Punkte
   fein.forEach(function(k){k.punkteGrob=k.grob});fein.sort(function(a,b){return b.punkteGrob-a.punkteGrob});
+  // N12e2b: zuerst die beste Lage je Variante und Drehung, dann nach Punkten auffüllen (sonst verdrängen viele Lagen einer Drehung bessere andere)
+  var vz=[],vd=new Set();fein.forEach(function(k){var kk=varianten.indexOf(k.g.va)+'/'+k.g.D;if(!vd.has(kk)){vd.add(kk);vz.push(k)}});
+  fein.forEach(function(k){if(vz.indexOf(k)<0)vz.push(k)});if(N12E2B)fein=vz;
   var voll=[];fein.slice(0,V.voll||8).forEach(function(k){var r=regelnPruefen(k);if(!r.ok)return;k.regeln=r;korridor(k);punkte(k,stf);voll.push(k)});
   if(!voll.length)continue;
   voll.sort(function(a,b){return b.punkte-a.punkte});
@@ -279,7 +307,7 @@ function suchen(auf,C){C=C||{};var L=libs();C.GR=C.GR||L.GR;C.PS=C.PS||L.PS;var 
    ring:g.ring?{x:g.ring.x+X,y:g.ring.y+Y,w:g.ring.w,h:g.ring.h}:null,eingang:[g.eingang[0]+X,g.eingang[1]+Y],dienst:g.dienst.map(function(p){return[p[0]+X,p[1]+Y]}),
    wege:K,anschluss:k.an.felder,
    gebaeude:g.bauten.map(function(bt){return{id:bt.id,art:bt.art,x:bt.p.x+X,y:bt.p.y+Y,w:bt.p.w,h:bt.p.h,dreh:bt.dreh,
-    haus:bt.haus?{ein:[bt.haus.ein[0]+X,bt.haus.ein[1]+Y],aus:[bt.haus.aus[0]+X,bt.haus.aus[1]+Y]}:null}}),
+    haus:bt.haus?{ein:[bt.haus.ein[0]+X,bt.haus.ein[1]+Y],aus:[bt.haus.aus[0]+X,bt.haus.aus[1]+Y]}:null,schlange:bt.schlange||null}}),
    korridore:k.korridore,hinweise:g.pfadHinweise.map(function(f){return f.grund}).concat(k.regeln.hinweise.map(function(f){return f.grund})),versorgung:g.luecke}}
 }
 
@@ -318,6 +346,6 @@ function datenPruefen(P,R,KAT){var F=[];function f(id,t){F.push({id:id,text:t})}
  return{fehler:F}}
 
 var PG={FREI:FREI,WEG:WEG,SCHLANGE:SCHLANGE,BELEGT:BELEGT,AUSSEN:AUSSEN,GESCHUETZT:GESCHUETZT,HR:HR,NW:NW,WS:WS,DW:DW,
- suchen:suchen,bauen:bauen,drehen:drehen,pfadPlan:pfadPlan,muster:muster,einzeichnen:einzeichnen,groessteFrei:groessteFrei,datenPruefen:datenPruefen,text:text,DE:DE};
+ suchen:suchen,bauen:bauen,schleifeZiel:schleifeZiel,drehen:drehen,pfadPlan:pfadPlan,muster:muster,einzeichnen:einzeichnen,groessteFrei:groessteFrei,datenPruefen:datenPruefen,text:text,DE:DE};
 if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARK=PG;
 })(typeof self!=='undefined'?self:this);
