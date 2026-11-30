@@ -8,7 +8,11 @@
 // (marktkern.js einkauf) und schickt den Befehl einkaufMarkt {tag, l} zurück. Mit Preisen kauft der Verwalter im günstigsten Ort nach Preis und Fracht (unter
 // den Orten, die mindestens die Hälfte der besten Menge liefern können), höchstens die Hälfte des Vorrats der Warengruppe; jeder Kauf steht in der Meldung kauf,
 // der Hauptkern gibt ihn an den Marktkern weiter (ekKauf senkt den Vorrat) und quittiert ({quit}). Ohne Preise (kein Marktkern, ?n15a=0, ?n12b2=0) wie N12b1:
-// nächster Ort, Grundpreis. Grenze bis N12b2b: die Karawane ist noch keine echte Reise im Verkehr (N13d). Alle Zahlen sind Vorschläge (Regel 11).
+// nächster Ort, Grundpreis. Alle Zahlen sind Vorschläge (Regel 11).
+// N12b2b Karawane als echte Reise: Gibt es Reisen (reisen.js, N13a) mit Ortsnetz, legt der Verwalter zu jedem Kauf eine Karawanenreise an (Art 3, Merkmal EK_BIT
+// in info) vom Ort des Kaufs zum Ort, der dem Park am nächsten liegt, und von dort die letzte Meile bis zum Park (Weltstraße am Marktstand, reisen.js geben/lage
+// über letzteMeile/ziel). Sie erscheint im „Traffic“ (verkehr.js). Die Ankunft der Fahrt ist dann die Ankunft der Reise (f.an folgt g.an); fällt die Reise aus
+// (keine Route, Reisen neu gestartet), bleibt die geschätzte Fahrzeit. Ohne Reisen wie N12b2a. Notausschalter ?n12b2b=0.
 // Einschalten: Befehl „einkauf {an:1}“ (über waren.js, das Spiel schickt ihn nach „wirtschaft“). Zustand z.ek im Spielstand und Fingerabdruck.
 // Kerne: nur Weltkern (Regel 13). Kosten: je Tick ein Blick auf höchstens MAX_F Fahrten, je Spieltag einmal die Lager durchzählen und einmal (gemerkt) die Orte
 // im Umkreis suchen; nichts hängt von der Weltgröße ab (Regel 14). Notausschalter ?n12b=0 (Befehl tut nichts, kein Einkauf).
@@ -16,8 +20,9 @@
 (function(root){
 'use strict';
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
+function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}   // N12b2b: Reisen (im Weltkern nur, wenn reisen.js schon geladen ist)
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
-var TAG=12000, STAND=2, NW=6, M31=2147483647, WX=614400;
+var TAG=12000, STAND=3, NW=6, M31=2147483647, WX=614400;
 // Vorschläge (Regel 11)
 var SOLL=[100,100,50,30,0,0];        // Sollbestand je Ware wie ketten.js SOLL, dazu Stein 100 (wird im Park nicht erzeugt); Stämme und Fleisch nie gekauft
 var SCHWELLE=50;                     // % des Solls: darunter kauft der Verwalter bis zum Soll nach
@@ -31,6 +36,7 @@ var UMWEG=13, TEMPO=30, LADEN=600;   // Straße 1,3 × Luftlinie; Karawane wie r
 var MAX_F=8, MAX_LOG=6;
 var MARKT=['planks','fieldstone','water','meal','logs','meat'];   // N12b2a: Marktware je Parkware (waren.json „spiel“)
 var PR_ALT=3, ANTEIL=50, MAX_KQ=32, PR_N=1+4*NW;                 // Preise gelten 3 Spieltage; höchstens 50 % des Gruppenvorrats; Einträge je Ort in einkaufMarkt
+var EK_BIT=128, AUS3=!!(root.location&&/[?&]n12b2b=0/.test(root.location.search||''));   // N12b2b: Merkmal der Einkaufskarawane in reisen.js info
 var AUS2=!!(root.location&&/[?&]n12b2=0/.test(root.location.search||''));
 var AUS=!!(root.location&&/[?&]n12b=0/.test(root.location.search||''));
 function nul(){return[0,0,0,0,0,0]}
@@ -78,8 +84,22 @@ function planen(z){var e=z.ek,b=z.bau,L=lagerListe(z),w;
    e.kq.push([e.knr++,o[0],MARKT[w],K[w]]);if(e.kq.length>MAX_KQ)e.kq.shift()}}
 
  b.gold-=kosten;b.zaehler++;e.gold+=kosten;
- e.f.push({nr:e.nr++,o:o[0],ab:z.tick,an:z.tick+fahrzeit(d),m:K,k:kosten,pf:best.pf});
+ var f={nr:e.nr++,o:o[0],ab:z.tick,an:z.tick+fahrzeit(d),m:K,k:kosten,pf:best.pf,ri:-1,rk:0,ep:0};e.f.push(f);reiseNeu(z,f);
  hinweis(e,'ordered');e.zaehler++}
+// N12b2b: Knoten des Ortsnetzes zur Erdzelle eines Orts (einmal je Ort gesucht und gemerkt, nicht im Spielstand)
+function knoten(z,zelle){var e=z.ek,A=z.wg&&z.wg.ans;if(!A||!A.kopf||!A.orte)return -1;if(!e.kn)e.kn={};if(e.kn[zelle]!==undefined)return e.kn[zelle];
+ var n=A.kopf[0],k=-1;for(var i=0;i<n;i++)if((A.orte[i]&0xFFFFFF)===zelle){k=i;break}return e.kn[zelle]=k}
+// Reise zur Fahrt anlegen: vom Ort des Kaufs zum parknächsten Ort, Abfahrt nach dem Laden; ohne Reisen, Netz oder Knoten bleibt die Fahrt geschätzt
+function reiseNeu(z,f){var S=RS(),O=orte(z);if(AUS3||!S||!z.rei||!O.length||!S.netzWeltkern(z))return;var a=knoten(z,f.o),b=knoten(z,O[0][0]);if(a<0||b<0)return;
+ var i=S.anlegen(z,a,b,3,z.tick+LADEN,0,false,EK_BIT);if(i<0)return;f.ri=i;f.rk=z.rei.kenn[i];f.ep=z.rei.ep}
+function lebt(z,f){var g=z.rei;return f.ri>=0&&!!g&&g.ep===f.ep&&f.ri<g.hoch&&g.kenn[f.ri]===f.rk&&!!(g.info[f.ri]&EK_BIT)}
+// Je Tick: Ankunft der Fahrt aus der Reise (sobald sie ihre Route hat); ist die Reise vorbei oder ausgefallen, gilt die zuletzt bekannte Ankunft
+function folgen(z,f){if(f.ri<0)return false;if(lebt(z,f)){var g=z.rei;if(((g.info[f.ri]>>2)&3)>=2)f.an=g.an[f.ri];return true}f.ri=-1;f.rk=0;f.ep=0;return false}
+// Letzte Meile vom parknächsten Ort bis zum Park in Ticks (wie fahrzeit ohne Laden) und Zielpunkt (Marktstand an der Weltstraße), für reisen.js
+function ziel(z){return z&&z.war?[z.war.sx,z.war.sy]:null}
+function letzteMeile(z,x,y){var p=ziel(z);if(!p)return 1;return Math.max(1,Math.ceil(weit(x,y,p[0],p[1])*UMWEG/TEMPO))}
+// Plätze der lebenden Einkaufsreisen (für verkehr.js)
+function reisen(z){var e=z&&z.ek,L=[];if(!e)return L;e.f.forEach(function(f){if(f.ri>=0&&lebt(z,f))L.push(f.ri)});return L}
 // Ankunft: in die Lager buchen, Rest als Stapel neben das erste Lager.
 function abladen(z,f){var e=z.ek,W=WAR(),L=lagerListe(z),w,j,sum=0;
  for(w=0;w<NW;w++){var m=f.m[w];if(!m)continue;sum+=m;e.gek[w]+=m;
@@ -87,7 +107,7 @@ function abladen(z,f){var e=z.ek,W=WAR(),L=lagerListe(z),w,j,sum=0;
   if(m>0){var x=L.length?L[0].x:z.war.sx,y=L.length?L[0].y:z.war.sy;W.stapelNeu(z,x,y,w,m)}}
  e.n++;e.log.push([z.tick,f.o,sum]);if(e.log.length>MAX_LOG)e.log.shift();hinweis(e,'arrived');e.zaehler++}
 function schritt(z){var e=z.ek;if(!e||AUS||!z.war||!z.bau)return;
- for(var i=e.f.length-1;i>=0;i--)if(e.f[i].an<=z.tick){var f=e.f[i];e.f.splice(i,1);abladen(z,f)}
+ for(var i=e.f.length-1;i>=0;i--)if(!folgen(z,e.f[i])&&e.f[i].an<=z.tick){var f=e.f[i];e.f.splice(i,1);abladen(z,f)}
  var d=Math.floor(z.tick/TAG);if(d!==e.tag){e.tag=d;planen(z)}}
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function Z(v){return typeof v==='number'&&isFinite(v)&&v>=-1&&v<=1e9}
@@ -99,17 +119,19 @@ function befehl(z,w,art){if(AUS||!z.war)return;
    for(var j=0;j<NW;j++){x.b.push(L[i+1+j]);x.p.push(L[i+1+NW+j]);x.v.push(L[i+1+2*NW+j]);x.g.push(L[i+1+3*NW+j])}e.pr[zl]=x}return}
  if(w.an){if(!z.ek)z.ek=neu()}else z.ek=null}
 function abdruck(e,f){var w;f(e.tag);f(e.nr);f(e.gold);f(e.n);f(e.zaehler);for(w=0;w<NW;w++)f(e.gek[w]);f(e.f.length);
- e.f.forEach(function(x){f(x.nr);f(x.o);f(x.ab);f(x.an);f(x.k);for(w=0;w<NW;w++)f(x.m[w])});f(e.log.length);e.log.forEach(function(l){f(l[0]);f(l[1]);f(l[2])})}
+ e.f.forEach(function(x){f(x.nr);f(x.o);f(x.ab);f(x.an);f(x.k);for(w=0;w<NW;w++)f(x.m[w]);if(x.ri>=0){f(x.ri);f(x.rk);f(x.ep)}});f(e.log.length);e.log.forEach(function(l){f(l[0]);f(l[1]);f(l[2])})}
 function stand(e){return{format:STAND,tag:e.tag,nr:e.nr,gold:e.gold,n:e.n,hin:e.hin,zaehler:e.zaehler,gek:e.gek.slice(),log:e.log.map(function(l){return l.slice()}),
- f:e.f.map(function(x){return[x.nr,x.o,x.ab,x.an,x.k].concat(x.m,[x.pf])}),
+ f:e.f.map(function(x){return[x.nr,x.o,x.ab,x.an,x.k].concat(x.m,[x.pf,x.ri,x.rk,x.ep])}),
  pr:Object.keys(e.pr).map(function(k){var p=e.pr[k];return[+k,p.tag].concat(p.b,p.p,p.v,p.g)})}}
 var HIN={'':1,no_store:1,busy:1,stocked:1,no_room:1,no_town:1,no_gold:1,ordered:1,arrived:1};
-function ausStand(d){if(!d||(d.format!==STAND&&d.format!==1)||!G(d.tag,-1,M31)||!G(d.nr,1,M31)||!G(d.gold,0,M31)||!G(d.n,0,M31)||!G(d.zaehler,0,4294967295)||!HIN[d.hin]||
+function ausStand(d){if(!d||(d.format!==STAND&&d.format!==2&&d.format!==1)||!G(d.tag,-1,M31)||!G(d.nr,1,M31)||!G(d.gold,0,M31)||!G(d.n,0,M31)||!G(d.zaehler,0,4294967295)||!HIN[d.hin]||
   !Array.isArray(d.gek)||d.gek.length!==NW||!Array.isArray(d.f)||d.f.length>MAX_F||!Array.isArray(d.log)||d.log.length>MAX_LOG)return null;
  var e=neu(),i,w;e.tag=d.tag;e.nr=d.nr;e.gold=d.gold;e.n=d.n;e.hin=d.hin;e.zaehler=d.zaehler;
  for(w=0;w<NW;w++){if(!G(d.gek[w],0,M31))return null;e.gek[w]=d.gek[w]}
- var LF=d.format===1?5+NW:6+NW;for(i=0;i<d.f.length;i++){var a=d.f[i];if(!Array.isArray(a)||a.length!==LF||!G(a[0],1,M31)||!G(a[1],0,M31)||!G(a[2],0,M31)||!G(a[3],0,M31)||!G(a[4],0,M31))return null;
-  var m=a.slice(5,5+NW),pf=d.format===1?100:a[5+NW];for(w=0;w<NW;w++)if(!G(m[w],0,KARAWANE))return null;if(!G(pf,0,M31))return null;e.f.push({nr:a[0],o:a[1],ab:a[2],an:a[3],k:a[4],m:m,pf:pf})}
+ var LF=d.format===1?5+NW:d.format===2?6+NW:9+NW;for(i=0;i<d.f.length;i++){var a=d.f[i];if(!Array.isArray(a)||a.length!==LF||!G(a[0],1,M31)||!G(a[1],0,M31)||!G(a[2],0,M31)||!G(a[3],0,M31)||!G(a[4],0,M31))return null;
+  var m=a.slice(5,5+NW),pf=d.format===1?100:a[5+NW];for(w=0;w<NW;w++)if(!G(m[w],0,KARAWANE))return null;if(!G(pf,0,M31))return null;
+  var ri=-1,rk=0,ep=0;if(d.format===STAND){ri=a[6+NW];rk=a[7+NW];ep=a[8+NW];if(!G(ri,-1,M31)||!G(rk,0,M31)||!G(ep,0,M31))return null}   // N12b2b: Platz, Kennung, Runde der Reise
+  e.f.push({nr:a[0],o:a[1],ab:a[2],an:a[3],k:a[4],m:m,pf:pf,ri:ri,rk:rk,ep:ep})}
  for(i=0;i<d.log.length;i++){var l=d.log[i];if(!Array.isArray(l)||l.length!==3||!G(l[0],0,M31)||!G(l[1],0,M31)||!G(l[2],0,M31))return null;e.log.push(l.slice())}
  if(d.pr!=null){if(!Array.isArray(d.pr)||d.pr.length>ORTE*4)return null;for(i=0;i<d.pr.length;i++){var r_=d.pr[i];if(!Array.isArray(r_)||r_.length!==2+4*NW||!G(r_[0],0,M31)||!G(r_[1],-M31,M31)||!r_.slice(2).every(Z))return null;
   e.pr[r_[0]]={tag:r_[1],b:r_.slice(2,2+NW),p:r_.slice(2+NW,2+2*NW),v:r_.slice(2+2*NW,2+3*NW),g:r_.slice(2+3*NW)}}}
@@ -117,7 +139,7 @@ function ausStand(d){if(!d||(d.format!==STAND&&d.format!==1)||!G(d.tag,-1,M31)||
 // Nachricht an den Hauptkern (mit der Warenmeldung): Hinweis, Fahrten mit Ortsname und Restzeit, letzte Ankünfte, Summen.
 function meld(z){var e=z.ek;if(!e)return null;function nm(o){var r=ortVon(z,o);return r?r[4]:''}
  return{an:1,tick:z.tick,hin:e.hin,gold:e.gold,n:e.n,gek:e.gek.slice(),ort:orte(z).length?orte(z)[0][4]:'',
-  f:e.f.map(function(x){return{name:nm(x.o),an:x.an,rest:Math.max(0,x.an-z.tick),k:x.k,m:x.m.slice(),pf:x.pf}}),
+  f:e.f.map(function(x){return{name:nm(x.o),an:x.an,rest:Math.max(0,x.an-z.tick),k:x.k,m:x.m.slice(),pf:x.pf,reise:x.ri>=0}}),
   tag:e.tag,waren:MARKT,frage:AUS2?[]:orte(z).filter(function(o){var p=e.pr[o[0]];return !p||p.tag<e.tag}).map(function(o){return o[0]}),
   kauf:e.kq.map(function(q){return q.slice()}),markt:markt(z),
   log:e.log.map(function(l){return{tick:l[0],name:nm(l[1]),m:l[2]}})}}
@@ -125,7 +147,7 @@ function meld(z){var e=z.ek;if(!e)return null;function nm(o){var r=ortVon(z,o);r
 function markt(z){var P=frisch(z);if(!P.length)return null;var b=null,bp=0;P.forEach(function(x){var s=0,c=0;for(var w=0;w<4;w++)if(x.pr.g[w]>=0){s+=x.pr.p[w];c++}
   var p=c?s/c:1;if(!b||p<bp){b=x;bp=p}});return{n:P.length,name:b.o[4],p:Math.round(bp*100)/100}}
 var EK={MARKT:MARKT,PR_ALT:PR_ALT,ANTEIL:ANTEIL,PR_N:PR_N,TAG:TAG,SOLL:SOLL,SCHWELLE:SCHWELLE,KARAWANE:KARAWANE,PREIS:PREIS,FRACHT:FRACHT,RUECKLAGE:RUECKLAGE,UMKREIS:UMKREIS,ORTE:ORTE,UMWEG:UMWEG,TEMPO:TEMPO,LADEN:LADEN,
- MAX_F:MAX_F,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,planen:planen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,fahrzeit:fahrzeit,fracht:fracht,
+ MAX_F:MAX_F,EK_BIT:EK_BIT,ziel:ziel,letzteMeile:letzteMeile,reisen:reisen,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,planen:planen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,fahrzeit:fahrzeit,fracht:fracht,
  get AUS(){return AUS},aus:function(a){AUS=!!a}};
 if(typeof module!=='undefined'&&module.exports)module.exports=EK;else root.AT3EINKAUF=EK;
 })(typeof self!=='undefined'?self:this);

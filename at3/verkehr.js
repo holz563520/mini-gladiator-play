@@ -11,12 +11,16 @@
 // Bits 16–22 Banner (N13d2a): Reichsfarbe der Heimat + 1 (Farbnummer Palette A, herrschaften.js), nur bei Karawanen und Truppen, 0 = kein Banner; Bit 23 Vasall.
 // Bit 27 (N10b2b2): eigener Trupp aus angriffzug.js (Platz −1−Nummer, keine Auskunft über info, das Spiel zeigt ihn selbst).
 // Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
+// N12b2b: Einkaufskarawanen des Parks (Bit 7 von info, einkauf.js) fahren über das Ortsnetz hinaus bis zum Park (letzte Meile); sie werden nicht über das Raster,
+// sondern je Frage einzeln geprüft (höchstens einkauf.MAX_F), Merkmal wie Versorgung (Grund 1), Auskunft mit einkauf:true und ohne heim (kein Ziel für Angriffe).
 // Wiederverwendet: lage, Routen und Stempel aus reisen.js, Zustand der Gründe (reisegruende.zustand) und Einheiten (soldaten.einheit), Namen aus orte.js/ortsnamen.js.
 (function(root){
 'use strict';
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
 function RG(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
+function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b2b: Einkaufskarawanen des Parks
+var EK_BIT=128, PARK='your arena';   // N12b2b: Ziel in der Auskunft (Spiel nur Englisch; Name des Parks gibt es noch nicht)
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}
 var WX=614400, ZELLE=4096, ZX=WX/ZELLE, JE=9;
 // Vorschläge (Regel 11): Arbeitsgrenzen je Frage
@@ -50,7 +54,8 @@ function banner(z,k){var A=z.wg&&z.wg.ans,hs=A&&A.hs,H=HR();if(!hs||!hs.ort||!H|
 
 // ── Merkmal einer Reise ──
 function merkmal(g,i,z){var inf=g.info[i],m=inf&3,w=g.wer[i];
- if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1,heim:-1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8);if(z&&!BAN_AUS)m|=banner(z,d.heim);if(z)m|=truppeBits(z,d.heim)}
+ if(inf&EK_BIT)m|=1<<3;   // N12b2b: Einkaufskarawane wie Versorgung
+ else if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1,heim:-1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8);if(z&&!BAN_AUS)m|=banner(z,d.heim);if(z)m|=truppeBits(z,d.heim)}
  else if(inf&32){var e=RG()?RG().dekod(w):{grund:0,rueck:false,heim:-1};m|=(e.grund<<3)|(e.rueck?64:0);if(z&&!BAN_AUS&&(inf&3)===3)m|=banner(z,e.heim)}
  else m|=7<<3;   // Probe ohne Grund
  return m}
@@ -70,10 +75,15 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
  var s=++v.stamp,out=[0],n=0,arb=0,voll=false;
  for(var cy=cy0;cy<=cy1&&!voll;cy++)for(var q=0;q<cxn&&!voll;q++){var R=v.zel.get(zk((cx0+q)%ZX,cy));if(!R)continue;
   R.forEach(function(r){if(voll||v.st[r]===s)return;v.st[r]=s;
-   for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if(S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;
+   for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if((g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;   // N12b2b: Einkaufskarawanen unten einzeln
     var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
     var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
     out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
+ var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
+ for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!(g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
+  var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
+  var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
+  out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z),g.an[i]);n++}
  n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
  out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
 
@@ -84,7 +94,8 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  if(inf&64&&SO())e=SO().einheit(z,i);else if(inf&32&&RG())e=RG().zustand(z,i);
  var r=g.ro[i],von=g.pool[g.rOff[r]],nach=g.pool[g.rOff[r]+g.rN[r]-1];
  var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS};
- if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
+ if(inf&EK_BIT){a.einkauf=true;a.grund='supply';a.gi=1;a.heimName=a.vonName;a.nachName=PARK;a.rueck=false}   // N12b2b: Karawane des Verwalters, unterwegs zum Park
+ else if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
  else if(inf&32&&e){a.grund=e.grund;a.gi=e.gi;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.los=e.los;a.rueck=e.zu==='heim';
   if(e.gi<=1)a.schl=[e.heim,e.gi,e.los,a.rueck?1:0,e.ab,e.von,e.nach]}   // Händler: Schlüssel für die Ladung (marktkern ladung, N15b2a)
  else a.probe=true;

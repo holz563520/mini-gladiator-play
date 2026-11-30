@@ -16,6 +16,8 @@
 function RG(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b: wer reist warum
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten
 function VK(){return root.AT3VERKEHR||(typeof module!=='undefined'&&module.exports?require('./verkehr.js'):null)}   // N13d1: Raster für den Verkehr im Sichtbereich (nur wenn verkehr.js geladen und g.vk gebaut)
+function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b2b: Einkaufskarawane des Parks (letzte Meile)
+var EK_BIT=128;   // N12b2b: Merkmal der Einkaufskarawane in info (einkauf.js); ihre Reise endet nicht am letzten Ort, sondern am Park (letzte Meile, nicht im Ortsnetz)
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
 var STAND=1, WX=614400;
 // Vorschläge (Regel 11, Thomas entscheidet): Tempo in Feldern je 10 Ticks; 1 Spieltag = 12.000 Ticks. Zu Fuß 20 = 24.000 Felder am Tag.
@@ -110,12 +112,14 @@ function routeLos(g,r){if(--g.rRef[r]>0)return;if(g.vk&&VK())VK().routeRaus(g,r)
 
 // ── Reisen anlegen, Route geben, Ereignisse ──
 // Neue Reise von Ort von nach Ort nach, Art p, frühestens ab Tick ab. Gibt den Platz zurück (-1: voll). Hat die Route schon jemand, sofort; sonst Routenauftrag.
-function anlegen(z,von,nach,p,ab,wer,probe){var g=z.rei,i=platz(g);if(i<0)return -1;
- g.kenn[i]=g.nr++;g.wer[i]=wer|0;g.info[i]=(p&3)|(probe?16:0);g.n++;if(probe)g.probe++;
+function anlegen(z,von,nach,p,ab,wer,probe,bits){var g=z.rei,i=platz(g);if(i<0)return -1;
+ g.kenn[i]=g.nr++;g.wer[i]=wer|0;g.info[i]=(p&3)|(probe?16:0)|(bits&EK_BIT);g.n++;if(probe)g.probe++;
  var r=g.rMap.get(rkey(von,nach,p));if(r!==undefined){g.zahl.treffer++;geben(z,i,r,ab);return i}
  g.ro[i]=von;g.an[i]=nach;g.ab[i]=ab;setzeStand(g,i,ROUTE);g.anf.push(i);return i}
 function geben(z,i,r,ab){var g=z.rei;g.rRef[r]++;g.ro[i]=r;var t0=ab>z.tick?ab:z.tick;g.ab[i]=t0;
- g.an[i]=t0+g.rDauer[r];setzeStand(g,i,WARTET);qPush(g,t0,i);if(g.vk&&VK())VK().rein(g,i)}
+ g.an[i]=t0+g.rDauer[r]+meile(z,g,i);setzeStand(g,i,WARTET);qPush(g,t0,i);if(g.vk&&VK())VK().rein(g,i)}
+// N12b2b: Dauer der letzten Meile vom Zielort bis zum Park (nur Einkaufskarawanen, sonst 0)
+function meile(z,g,i){if(!(g.info[i]&EK_BIT)||!NETZ||!EKF())return 0;var k=zielOrt(g,i);return EKF().letzteMeile(z,NETZ.pkt[k*2],NETZ.pkt[k*2+1])}
 function ende(z,i){var g=z.rei,s=stand_(g,i);if((s===WARTET||s===UNTERWEGS)&&g.vk&&VK())VK().raus(g,i);if(s===WARTET||s===UNTERWEGS)routeLos(g,g.ro[i]);if(g.info[i]&16)g.probe--;g.info[i]=0;g.n--;g.frei.push(i)}
 // Probe: Ziel durch Nachbarschritte (fester Zufall aus Kennung und Tick)
 function probeZiel(von,h,p){var n=NETZ,u=von,k=1+(h%P_HOPS),j;for(var s=0;s<k;s++){var d=n.ab[u+1]-n.ab[u];if(!d)break;h=mix(h+s);var c=n.ab[u]+(h%d),e=n.ka[c];if(kosten(e,p)<0)continue;u=n.zu[c]}
@@ -150,6 +154,10 @@ function uebernehmen(z,o,r){var g=z.rei;if(!g||o.ep!==g.ep)return;var M=new Map(
 // ── Lage aus der Zeit: Ort, an dem eine Reise zum Tick t ist, in Feldern (mit Naht), dazu Verbindung und Anteil. Null = frei oder ohne Route. ──
 function lage(z,i,t){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=stand_(g,i);if(s!==WARTET&&s!==UNTERWEGS)return null;
  var r=g.ro[i],o=g.rOff[r],n=g.rN[r],p=art(g,i),P=NETZ.pkt;
+ if(g.info[i]&EK_BIT){var zp=EKF()?EKF().ziel(z):null,dn=g.rDauer[r],dt0=t>g.ab[i]?t-g.ab[i]:0;   // N12b2b: letzte Meile vom Zielort bis zum Park
+  if(zp&&(dt0>=dn||n<2)){var k0=g.pool[o+n-1],ax=P[k0*2],ay=P[k0*2+1],dm=Math.max(1,g.an[i]-g.ab[i]-dn),fm=Math.min(Math.max(0,dt0-dn),dm),mx=zp[0]-ax,my=zp[1]-ay;
+   if(mx>WX/2)mx-=WX;else if(mx<-WX/2)mx+=WX;var xm=ax+Math.trunc(mx*fm/dm);xm=xm<0?xm+WX:xm>=WX?xm-WX:xm;
+   return{x:xm,y:ay+Math.trunc(my*fm/dm),von:k0,nach:k0,teil:Math.trunc(fm*1000/dm),auf:t>g.ab[i]&&t<g.an[i],d:dm,dx:mx,dy:my,meile:true}}}
  if(n<2){var a0=g.pool[o];return{x:P[a0*2],y:P[a0*2+1],von:a0,nach:a0,teil:0,auf:false}}
  var dt=t>g.ab[i]?t-g.ab[i]:0,acc=0;
  for(var k=1;k<n;k++){var a=g.pool[o+k-1],b=g.pool[o+k],e=kante(a,b,p),d=e>=0?zeit(e,p):1;
@@ -220,6 +228,6 @@ function ausStand(d,z){var M=2147483647,i;
 
 var RS={ARTEN:ARTEN,STAND:STAND,TEMPO:TEMPO,SEE:SEE,LEN:LEN,FRIST:FRIST,JE_TICK:JE_TICK,JE_AUFTRAG:JE_AUFTRAG,MAX_REISEN:MAX_REISEN,FREI:FREI,ROUTE:ROUTE,WARTET:WARTET,UNTERWEGS:UNTERWEGS,
  neu:neu,befehl:befehl,vorab:vorab,schritt:schritt,uebernehmen:uebernehmen,rechnen:rechnen,anlegen:anlegen,lage:lage,zielOrt:zielOrt,abdruck:abdruck,stand:stand,ausStand:ausStand,
- zaehler:zaehler,bytes:bytes,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_};
+ zaehler:zaehler,bytes:bytes,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_};
 if(typeof module!=='undefined'&&module.exports)module.exports=RS;else root.AT3REISEN=RS;
 })(typeof self!=='undefined'?self:this);
