@@ -33132,6 +33132,510 @@
    "name": "Reed Mat Gable C",
    "status": "uebernommen",
    "datei": "obj/bk-sumpf-giebel-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-r",
+   "version": 1,
+   "typ": 28000,
+   "kat": "dach",
+   "name": "Palm Right Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 28001,
+   "kat": "dach",
+   "name": "Palm Right Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 28002,
+   "kat": "dach",
+   "name": "Palm Right Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 28003,
+   "kat": "dach",
+   "name": "Palm Right Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-k",
+   "version": 1,
+   "typ": 28004,
+   "kat": "dach",
+   "name": "Palm Right Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 28005,
+   "kat": "dach",
+   "name": "Palm Right Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 28006,
+   "kat": "dach",
+   "name": "Palm Right Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 28007,
+   "kat": "dach",
+   "name": "Palm Right Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-s",
+   "version": 2,
+   "typ": 28008,
+   "kat": "dach",
+   "name": "Palm Right Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-s-a",
+   "version": 2,
+   "typ": 28009,
+   "kat": "dach",
+   "name": "Palm Right Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-s-b",
+   "version": 2,
+   "typ": 28010,
+   "kat": "dach",
+   "name": "Palm Right Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-s-c",
+   "version": 2,
+   "typ": 28011,
+   "kat": "dach",
+   "name": "Palm Right Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-n",
+   "version": 2,
+   "typ": 28012,
+   "kat": "dach",
+   "name": "Palm Right Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-n-a",
+   "version": 2,
+   "typ": 28013,
+   "kat": "dach",
+   "name": "Palm Right Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-n-b",
+   "version": 2,
+   "typ": 28014,
+   "kat": "dach",
+   "name": "Palm Right Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-n-c",
+   "version": 2,
+   "typ": 28015,
+   "kat": "dach",
+   "name": "Palm Right Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rs",
+   "version": 2,
+   "typ": 28016,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rs-a",
+   "version": 2,
+   "typ": 28017,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rs-b",
+   "version": 2,
+   "typ": 28018,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rs-c",
+   "version": 2,
+   "typ": 28019,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rn",
+   "version": 2,
+   "typ": 28020,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rn-a",
+   "version": 2,
+   "typ": 28021,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rn-b",
+   "version": 2,
+   "typ": 28022,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-rn-c",
+   "version": 2,
+   "typ": 28023,
+   "kat": "dach",
+   "name": "Palm Right Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-ks",
+   "version": 2,
+   "typ": 28024,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-ks-a",
+   "version": 2,
+   "typ": 28025,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-ks-b",
+   "version": 2,
+   "typ": 28026,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-ks-c",
+   "version": 2,
+   "typ": 28027,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-kn",
+   "version": 2,
+   "typ": 28028,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-kn-a",
+   "version": 2,
+   "typ": 28029,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-kn-b",
+   "version": 2,
+   "typ": 28030,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-kn-c",
+   "version": 2,
+   "typ": 28031,
+   "kat": "dach",
+   "name": "Palm Right Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-r",
+   "version": 1,
+   "typ": 28032,
+   "kat": "dach",
+   "name": "Palm Left R",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-k",
+   "version": 1,
+   "typ": 28033,
+   "kat": "dach",
+   "name": "Palm Left K",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-s",
+   "version": 2,
+   "typ": 28034,
+   "kat": "dach",
+   "name": "Palm Left S",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-n",
+   "version": 2,
+   "typ": 28035,
+   "kat": "dach",
+   "name": "Palm Left N",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-rs",
+   "version": 2,
+   "typ": 28036,
+   "kat": "dach",
+   "name": "Palm Left RS",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-rn",
+   "version": 2,
+   "typ": 28037,
+   "kat": "dach",
+   "name": "Palm Left RN",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-ks",
+   "version": 2,
+   "typ": 28038,
+   "kat": "dach",
+   "name": "Palm Left KS",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-kn",
+   "version": 2,
+   "typ": 28039,
+   "kat": "dach",
+   "name": "Palm Left KN",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-b",
+   "version": 1,
+   "typ": 28040,
+   "kat": "dach",
+   "name": "Palm Right B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-c",
+   "version": 1,
+   "typ": 28041,
+   "kat": "dach",
+   "name": "Palm Right C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-e",
+   "version": 1,
+   "typ": 28042,
+   "kat": "dach",
+   "name": "Palm Right E",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-palm-dach-ab-i-f",
+   "version": 1,
+   "typ": 28043,
+   "kat": "dach",
+   "name": "Palm Right F",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-b",
+   "version": 1,
+   "typ": 28044,
+   "kat": "dach",
+   "name": "Palm Left B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-palm-dach-auf-i-c",
+   "version": 1,
+   "typ": 28045,
+   "kat": "dach",
+   "name": "Palm Left C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-palm-wand-c",
+   "version": 1,
+   "typ": 28046,
+   "kat": "wand",
+   "name": "Bamboo Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-wand-c.json"
+  },
+  {
+   "id": "bk-palm-wand-e",
+   "version": 2,
+   "typ": 28047,
+   "kat": "wand",
+   "name": "Bamboo Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-wand-e.json"
+  },
+  {
+   "id": "bk-palm-wand-f",
+   "version": 2,
+   "typ": 28048,
+   "kat": "wand",
+   "name": "Bamboo Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-wand-f.json"
+  },
+  {
+   "id": "bk-palm-tuer-a",
+   "version": 1,
+   "typ": 28049,
+   "kat": "wand",
+   "name": "Bamboo Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-tuer-a.json"
+  },
+  {
+   "id": "bk-palm-tuer-b",
+   "version": 1,
+   "typ": 28050,
+   "kat": "wand",
+   "name": "Bamboo Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-tuer-b.json"
+  },
+  {
+   "id": "bk-palm-tuer-d",
+   "version": 1,
+   "typ": 28051,
+   "kat": "wand",
+   "name": "Bamboo Door D",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-tuer-d.json"
+  },
+  {
+   "id": "bk-palm-fenster-c",
+   "version": 1,
+   "typ": 28052,
+   "kat": "wand",
+   "name": "Bamboo Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-fenster-c.json"
+  },
+  {
+   "id": "bk-palm-fenster-e",
+   "version": 1,
+   "typ": 28053,
+   "kat": "wand",
+   "name": "Bamboo Window E",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-fenster-e.json"
+  },
+  {
+   "id": "bk-palm-wand-oben-b",
+   "version": 1,
+   "typ": 28054,
+   "kat": "wand",
+   "name": "Bamboo Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-wand-oben-b.json"
+  },
+  {
+   "id": "bk-palm-wand-oben-c",
+   "version": 2,
+   "typ": 28055,
+   "kat": "wand",
+   "name": "Bamboo Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-palm-wand-oben-c.json"
   }
  ]
 }
