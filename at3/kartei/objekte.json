@@ -34176,6 +34176,78 @@
    "name": "Pass Hemp Press W",
    "status": "uebernommen",
    "datei": "obj/elend-berg-hasch-west.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-k-c",
+   "version": 1,
+   "typ": 20080,
+   "kat": "dach",
+   "name": "Steppe Front Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-k-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-kn-c",
+   "version": 1,
+   "typ": 20081,
+   "kat": "dach",
+   "name": "Steppe Front Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-kn-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-ks-c",
+   "version": 1,
+   "typ": 20082,
+   "kat": "dach",
+   "name": "Steppe Front Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-ks-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-n-c",
+   "version": 1,
+   "typ": 20083,
+   "kat": "dach",
+   "name": "Steppe Front Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-n-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-r-c",
+   "version": 1,
+   "typ": 20084,
+   "kat": "dach",
+   "name": "Steppe Front Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-r-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-rn-c",
+   "version": 1,
+   "typ": 20085,
+   "kat": "dach",
+   "name": "Steppe Front Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-rn-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-rs-c",
+   "version": 1,
+   "typ": 20086,
+   "kat": "dach",
+   "name": "Steppe Front Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-rs-c.json"
+  },
+  {
+   "id": "bk-steppe-dach-ab-j-s-c",
+   "version": 1,
+   "typ": 20087,
+   "kat": "dach",
+   "name": "Steppe Front Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppe-dach-ab-j-s-c.json"
   }
  ]
 }

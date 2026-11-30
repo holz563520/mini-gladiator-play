@@ -86,7 +86,7 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
 function satzVon(B,grund,kl){if(B.satz&&(kl===grund||(B.satzKlassen&&B.satzKlassen.indexOf(kl)>=0)))return B.satz;return B.satzJe&&B.satzJe[kl]||null}
 var BIOME={
  mediterranean:{klasse:'brick',dach:'sattel',wand:STEIN,satz:'putz',pflaster:true,felder:true,boden:BODEN_MM,weg:'boden-weg',baeume:BAEUME_MM,dichte:.16,feld:'bk-feld'},
- grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',bilder:'steppe',posten:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
+ grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',satzKlassen:['brick'],bilder:'steppe',posten:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
  broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',satzKlassen:['brick'],bilder:'laub',posten:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
  desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],satzJe:{marble:'sandstein'},posten:'wueste',boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
