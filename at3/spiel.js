@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a3ef4fea', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d293439a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -854,12 +854,24 @@ function attTipp(f){if(!f||f.x==null){$('bauInfo').textContent=t('weg.tippLand')
 function gesAuf(A,f){if(!A||A.x<0)return null;if(A.ein&&A.ein[0]===f.x&&A.ein[1]===f.y)return'ein';if(A.aus&&A.aus[0]===f.x&&A.aus[1]===f.y)return'aus';
  var WX=64*9600,dx=f.x-A.x;if(dx<-WX/2)dx+=WX;else if(dx>WX/2)dx-=WX;return dx>=0&&dx<A.w&&f.y>=A.y&&f.y<A.y+A.h?'anl':null}
 function gesTipp(f){if(!f||f.x==null){$('bauInfo').textContent=t('weg.tippLand');return}var A=GLAD&&GLAD.arena&&GLAD.arena.anlage;
- if(!VZ){var art=gesAuf(A,f);if(!art){$('bauInfo').textContent=t('ges.nichts');return}if(gesWartet&&art==='anl'){gesWartet=false;KERN.befehl('anlageUmzug',{ab:1});$('bauInfo').textContent=t('att.wartet');return}VZ={art:art,x:f.x,y:f.y};
+ if(!VZ){var art=gesAuf(A,f);if(!art){if(kbvAuf(f))return;$('bauInfo').textContent=t('ges.nichts');return}if(gesWartet&&art==='anl'){gesWartet=false;KERN.befehl('anlageUmzug',{ab:1});$('bauInfo').textContent=t('att.wartet');return}VZ={art:art,x:f.x,y:f.y};
   KARTE.rahmen(art==='anl'?{x:A.x,y:A.y,w:A.w,h:A.h}:{x:f.x,y:f.y,w:1,h:1},null);$('bauInfo').textContent=t('ges.gewaehlt.'+art);window.AT3SPIEL.gesAuf=VZ;vgStart(VZ,A);return}
  var v=VZ;VZ=null;window.AT3SPIEL.gesAuf=null;if(v.x===f.x&&v.y===f.y){KARTE.rahmen(null);$('bauInfo').textContent=t('ges.abgelegt');return}
+ if(v.art==='kb'){var nk=KERN.befehl('kbUmzug',{id:v.id,x:f.x,y:f.y});bauNr[nk]='kbUmzug';$('bauInfo').textContent=t('att.wartet');window.AT3SPIEL.gesBefehl={art:'kb',id:v.id,x:f.x,y:f.y};return}      // N12gbbb
  if(v.art==='anl'){KARTE.rahmen({x:f.x-(A.w>>1),y:f.y-(A.h>>1),w:A.w,h:A.h},null);KERN.befehl('anlageUmzug',{x:f.x,y:f.y})}
  else{KARTE.rahmen({x:f.x,y:f.y,w:1,h:1},null);KERN.befehl('arenaHaus',{art:v.art,x:f.x,y:f.y})}
  $('bauInfo').textContent=t('att.wartet');window.AT3SPIEL.gesBefehl={art:v.art,x:f.x,y:f.y}}
+// N12gbbb: Bude oder Betriebsgebäude des Komplettbaus mit Move aufheben (fertig, nicht die Attraktion); abgesetzt wird mit kbUmzug (kbversetzen.js, Weltkern).
+// Wartet der Umzug (jemand steht auf der neuen Fläche), bricht ein Tipp auf das Gebäude ihn ab. Notausschalter ?n12gbbb=0.
+var KBV_AUS=/[?&]n12gbbb=0/.test(location.search),kbvWartet=null;
+function kbvAuf(f){if(KBV_AUS||!KB_M||!KB_M.stufe||!KB_T||!window.AT3KOMPLETT)return false;var WX=64*9600,b=null;
+ KB_M.bauten.forEach(function(q){if(b||!q.fertig||(q.art!=='bude'&&q.art!=='tuer')||q.ein||q.aus)return;var dx=f.x-(KB_M.x0+q.x);dx=((dx%WX)+WX)%WX;if(dx<q.w&&f.y>=KB_M.y0+q.y&&f.y<KB_M.y0+q.y+q.h)b=q});
+ if(!b)return false;if(kbvWartet===b.id){kbvWartet=null;KERN.befehl('kbUmzug',{ab:1});$('bauInfo').textContent=t('ges.kb.ab');return true}
+ var X0=(KB_M.x0+b.x)%WX,ar=[0,1,2,3].map(function(d){var a=window.AT3KOMPLETT.bild(KB_T,b.id,d).art;if(!geladen.objekte[a])SPAET[a]=1;spaetObjekt(a);return a});
+ VZ={art:'kb',id:b.id,x:f.x,y:f.y};KARTE.rahmen({x:X0,y:KB_M.y0+b.y,w:b.w,h:b.h},null);$('bauInfo').textContent=t('ges.gewaehlt.kb',{n:kbName(b.id)||b.id});window.AT3SPIEL.gesAuf=VZ;
+ vgStart(VZ,{kb:1,id:b.id,w:b.w,h:b.h,dreh:b.dreh,arten:ar});return true}
+function kbvMeld(m){if(m.ok&&m.warte){kbvWartet=m.id;return t('ges.kb.wartet')}if(m.id===kbvWartet)kbvWartet=null;
+ return !m.ok?attText(m.grund):m.ab?t('ges.kb.abOk'):t('ges.kb.ok')+(m.hin?' '+t('ges.kb.hin.'+m.hin):'')}
 // N12gbb: Geist beim Versetzen (versetzgeist.js, erst beim ersten Aufheben geladen). Notausschalter ?n12gbb=0.
 var VG_L=null;function vgStart(v,A){if(/[?&]n12gbb=0/.test(location.search))return;(VG_L||(VG_L=skript('versetzgeist.js','AT3VERSETZGEIST').then(function(){return window.AT3VERSETZGEIST.laden({json:holeJson,karte:function(){return KARTE},kern:function(){return KERN},
  info:function(x){$('bauInfo').textContent=x},grund:attText,ablegen:function(f){if(VZ)gesTipp(f)},ist:function(w){return VZ===w&&BAUW==='versetzen'}})}))).then(function(G){if(G&&VZ===v)G.start(v,A)}).catch(function(e){VG_L=null;console.warn('Versetzgeist:',e)})}
@@ -1120,8 +1132,8 @@ function beiWeg(d){(d.meld||[]).forEach(function(m){window.AT3SPIEL.wegLetzt=m;v
 function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu()}   // N11a1: Gelände geändert → Karte (und First Person) neu
 function beiBau(d){if(KARTE)KARTE.beiBau(d);if(ASV)ASV.meld(d.meld);      // N12gb
 if(fpAn&&(d.stuecke&&d.stuecke.length||d.bru&&d.bru.length)&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
- (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a)return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
-  $('bauInfo').textContent=!m.ok?(m.ges?attText(m.grund):grundText(m.grund)):a==='rueckgabe'?(m.felder?t('ges.okFrei',{n:m.felder})+(m.anl?' '+t('ges.anlFrei'):''):t('ges.okFrei0')):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
+ (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a&&!(m.kbv&&kbvWartet))return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
+  $('bauInfo').textContent=a==='kbUmzug'||m.kbv?kbvMeld(m):!m.ok?(m.ges?attText(m.grund):grundText(m.grund)):a==='rueckgabe'?(m.felder?t('ges.okFrei',{n:m.felder})+(m.anl?' '+t('ges.anlFrei'):''):t('ges.okFrei0')):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
    a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.umklassen&&!m.felder?t('wkl.okUm',{n:m.umklassen}):m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}
 // Gebäude angetippt: vorderstes Teil (Wand, Tür, Tor, Dach) oder Boden, dazu Art und Bauzustand; Dach auf/zu meldet die Karte
 function bauFeld(f){var b=f.bau,o=f.obj,art=b&&b.art?t('bau.art.'+['','lager','werkstatt','unterkunft','kueche','jagdhuette'][b.art]):t('bau.ohneArt'),zu=t('bau.zustand.'+((o&&o.zustand)||b.zustand||3));

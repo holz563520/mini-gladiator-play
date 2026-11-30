@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='a3ef4fea', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='d293439a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -39,7 +39,7 @@ function starten(opt){opt=opt||{};
   verkehrInfo:function(platz,kenn){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.info)};welt.postMessage({art:'verkehrInfo',id:id,platz:platz|0,kenn:kenn|0})})},      // N13d1: Auskunft beim Antippen
   reiseInfo:function(plaetze){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'reiseInfo',id:id,plaetze:plaetze||[]})})},      // N13a: Zähler und Lage einzelner Reisen
   komplett:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'komplett',id:id,x:d.x|0,y:d.y|0,sperr:d.sperr||[],start:d.start||null,ohne:d.ohne||[],tausch:d.tausch||null,schieb:d.schieb||null})})},      // N12e1: Plan der ersten Stufe für den Komplettbau
-  versetzPruefen:function(w){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'versetzPruefen',id:id,was:w.was,x:w.x,y:w.y})})},      // N12gbb: Geist beim Versetzen
+  versetzPruefen:function(w){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'versetzPruefen',id:id,was:w.was,x:w.x,y:w.y,b:w.b})})},      // N12gbb: Geist beim Versetzen
   anschluss:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'anschluss',id:id})})},      // N12gb: Anschlussvorschlag der Anlage
   einzel:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'einzel',id:id,bid:String(d.bid||''),x:d.x|0,y:d.y|0,sperr:d.sperr||[],nicht:d.nicht||[],hand:d.hand||null,pb:d.pb|0})})},      // N12fb: Standort für ein einzelnes Gebäude
   masterpark:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'masterpark',id:id,x:d.x|0,y:d.y|0,sperr:d.sperr||[],start:d.start||null,ohne:d.ohne||[],geist:d.geist|0})})},      // N12d2c1: Masterplan im echten Park (Weltkern, ändert nichts)

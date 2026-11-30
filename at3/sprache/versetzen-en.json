@@ -7,5 +7,7 @@
  "nein": "Won't fit here: {g}",
  "nichts": "That is where it already stands.",
  "zurueck": "Back where it came from. Tap it again to put it down there.",
- "finger": "Tap a new spot or drag the ghost with one finger. Tap the ghost to set it down."
+ "finger": "Tap a new spot or drag the ghost with one finger. Tap the ghost to set it down.",
+ "hin.counter_not_on_path": "No path at the counter yet. Customers will not find it.",
+ "hin.door_blocked": "No path at the door yet. Deliveries will knock elsewhere."
 }
