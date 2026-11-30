@@ -1028,7 +1028,7 @@ function plan0(opt){
  if(MM&&P.weltwasser)mauerNass(P,MM);   // N7a5a3b1: Mauer über einzelnen Wasserflecken der Welt (Meer-Tümpel am Ufer) bleibt dort offen
  if(g>=MAUER_AB&&opt.wehr!==false)mauerwerk(P,opt);   // N6b2d begehbare Mauer (opt.wehr:false = Platzhalter wie vorher)
  if(MS&&P.weltwasser)stadtFlussEnde(P,MS);   // N7a5a3a: Fluss wird Weltwasser, Gebautes auf Wasser gezählt
- if(MS&&P.weltwasser&&opt.flussbr!==false)flussBruecken(P,MS);   // N11b5a: Flussbrücken der Stadt hoch und breit (opt.flussbr:false = wie vorher)
+ if(MS&&P.weltwasser&&opt.flussbr!==false)flussBruecken(P,MS,opt.flussGleich!==false);   // N11b5a: Flussbrücken der Stadt hoch und breit (opt.flussbr:false = wie vorher)
  if(!elend&&opt.ehrensaeulen!==false)ehrensaeulen(P);
  if(!elend&&opt.marktstaende!==false)marktStaende(P,opt);   // N7f1 Marktstände nach Warengruppen, groß nach Handelsmenge (opt.marktstaende:false = Einheitsstand wie vorher)
  if(!elend){flurPlan(P,opt);dauerDinge(P,opt);pferchZaun(P,opt)}
@@ -1420,12 +1420,12 @@ function stadtFlussEnde(P,M){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1
 // rinne = Zahl der Felder mit mindestens FBR_SCHIFF Stufen Luft (Fahrrinne für Schiffe, kommen später). Die Zellen bleiben Gasse (Wegsuche wie vorher), die Karte
 // malt dort den Fluss der Welt und darüber die Brücke (ortsflaeche.js, bildkern.js). Kosten: einmal je Stadt, ein Durchlauf über W² Felder.
 var FBR_BREIT=2,FBR_HOCH=4,FBR_SCHIFF=3,FBR_LANG=16;   // Vorschläge (Regel 11): 2 Spuren, 4 Weltstufen (1 Geschoss) über dem Ufer, Schiffe ab 3 Stufen Luft
-function flussBruecken(P,M){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1)-(W>>1),k,i,j,WEG={s:1,o:1,h:1},LAND={s:1,o:1,h:1,g:1},NB=[[1,0],[-1,0],[0,1],[0,-1]],
-  fl=function(i,j){var u=i+o,v=j+o;return u>=0&&v>=0&&u<N&&v<N&&(M.m[v*N+u]&3)===2},bau=new Uint8Array(WW),seen=new Uint8Array(WW),R={n:0,breiter:0,br:[],st:[]},
+function flussBruecken(P,M,gleich){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1)-(W>>1),k,i,j,WEG={s:1,o:1,h:1},LAND={s:1,o:1,h:1,g:1},NB=[[1,0],[-1,0],[0,1],[0,-1]],
+  fl=function(i,j){var u=i+o,v=j+o;return u>=0&&v>=0&&u<N&&v<N&&(M.m[v*N+u]&3)===2},bau=new Uint8Array(WW),seen=new Uint8Array(WW),R={n:0,breiter:0,gleich:0,br:[],st:[],bo:[]},
   sk=function(i,j){return P.senke&&i>=0&&j>=0&&i<W&&j<W?Math.max(0,P.senke.charCodeAt(j*W+i)-48):0},at=function(i,j){return i>=0&&j>=0&&i<W&&j<W?Z[j*W+i]:''};
  P.bauten.forEach(function(b){for(var y=Math.max(0,b.j);y<Math.min(W,b.j+b.h);y++)for(var x=Math.max(0,b.i);x<Math.min(W,b.i+b.w);x++)bau[y*W+x]=1});
  var istB=function(k){return WEG[Z[k]]&&fl(k%W,(k/W)|0)};
- var HP=new Int16Array(WW*2),hatH=new Uint8Array(WW);
+ var HP=new Int16Array(WW*2),hatH=new Uint8Array(WW),HB=new Int16Array(WW);
  for(k=0;k<WW;k++){if(seen[k]||!istB(k))continue;var C=[k],x0=W,x1=-1,y0=W,y1=-1;seen[k]=1;
   for(var h=0;h<C.length;h++){var q=C[h];i=q%W;j=(q/W)|0;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;
    for(var d=0;d<4;d++){var ni=i+NB[d][0],nj=j+NB[d][1];if(ni<0||nj<0||ni>=W||nj>=W)continue;var n=nj*W+ni;if(!seen[n]&&istB(n)){seen[n]=1;C.push(n)}}}
@@ -1456,8 +1456,26 @@ function flussBruecken(P,M){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1)
     for(var t2=0;t2<Lu;t2++){var h0=hb(t2),h1=hb(t2+1),m=Math.min(h0,h1);H.push(h0,h1);if(m-lo>hmax)hmax=m-lo;if(m-lo>=FBR_SCHIFF)rl++}
     if(rl>rinne)rinne=rl;LAEUFE.push({u:u,a:a,b:b,H:H})}}
   if(!nL)continue;
+  // N11b5b: parallele Spuren mit versetztem Anfang auf eine Höhe. Nebeneinanderliegende Läufe (Spur u, u+1, …, Bereiche überlappen) werden als Gruppe auf den
+  // gemeinsamen Bereich verlängert, wenn die neuen Felder Land ohne Bau sind (Gasse, Platz, Feldweg oder Wiese, Wiese wird Gasse), die neuen Enden auf Land ohne Fluss
+  // liegen und die Ufer je Seite höchstens eine Stufe auseinander; dann haben alle Läufe der Gruppe dieselben Höhen (ein breites Deck, kein Geländer dazwischen).
+  // Geht es nicht, bleibt der Lauf allein (wie N11b5a). gleich:false (opt.flussGleich, Notausschalter ?n11b5b=0) = wie vorher. Gesamtlänge höchstens FBR_LANG + 2·FBR_HOCH (Vorschlag).
+  if(gleich&&LAEUFE.length>1){
+   var LS=LAEUFE.slice().sort(function(p,q){return p.u-q.u||p.a-q.a}),GR=[],cur=null,
+    frei=function(l,A,Bm){if(Bm-A+1>FBR_LANG+2*FBR_HOCH)return null;var t,q,c,kk;for(t=A;t<=Bm;t++){if(t>=l.a&&t<=l.b)continue;q=pc(l.u,t);if(q[0]<0||q[1]<0||q[0]>=W||q[1]>=W)return null;kk=q[1]*W+q[0];c=Z[kk];
+      if(!(WEG[c]||c==='g')||fl(q[0],q[1])||bau[kk]||hatH[kk]||IN[kk])return null;
+      for(var mm=0;mm<LAEUFE.length;mm++){var m2=LAEUFE[mm];if(m2!==l&&m2.u===l.u&&t>=m2.a-1&&t<=m2.b+1)return null}}
+     var eA=pc(l.u,A-1),eB=pc(l.u,Bm+1);if(!LAND[at(eA[0],eA[1])]||fl(eA[0],eA[1])||!LAND[at(eB[0],eB[1])]||fl(eB[0],eB[1]))return null;return[-sk(eA[0],eA[1]),-sk(eB[0],eB[1])]},
+    passt=function(G,A,Bm){var a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(var g=0;g<G.length;g++){var r=frei(G[g],A,Bm);if(!r)return null;a0=Math.min(a0,r[0]);a1=Math.max(a1,r[0]);b0=Math.min(b0,r[1]);b1=Math.max(b1,r[1])}
+     return a1-a0>1||b1-b0>1?null:[a1,b1]};
+   LS.forEach(function(l){if(cur){var la=cur.L[cur.L.length-1];if(l.u===la.u+1&&l.a<=cur.b&&l.b>=cur.a){var A=Math.min(cur.a,l.a),Bm=Math.max(cur.b,l.b),G=cur.L.concat([l]),r=passt(G,A,Bm);
+     if(r){cur.L=G;cur.a=A;cur.b=Bm;cur.h=r;return}}}cur={L:[l],a:l.a,b:l.b,h:null};GR.push(cur)});
+   GR.forEach(function(g){if(g.L.length<2||!g.h)return;var Lu=g.b-g.a+1,hA=g.h[0],hB=g.h[1],lo=Math.min(hA,hB),top=lo+FBR_HOCH,H=[],rl=0,anders=0;
+    for(var t2=0;t2<Lu;t2++){var h0=Math.min(hA+t2,hB+(Lu-t2),top),h1=Math.min(hA+t2+1,hB+(Lu-t2-1),top),m=Math.min(h0,h1);H.push(h0,h1);if(m-lo>hmax)hmax=m-lo;if(m-lo>=FBR_SCHIFF)rl++}
+    if(rl>rinne)rinne=rl;if(Lu>Lm)Lm=Lu;
+    g.L.forEach(function(l){if(l.a!==g.a||l.b!==g.b)anders++;for(var t=g.a;t<=g.b;t++){if(t>=l.a&&t<=l.b)continue;var q=pc(l.u,t),kk=q[1]*W+q[0];if(Z[kk]==='g')Z[kk]='s'}l.a=g.a;l.b=g.b;l.H=H});R.gleich+=anders})}
   // Laufen setzen (Zellen über Land, die Gasse werden, bleiben begehbar wie vorher)
-  var setze=function(l){for(var t2=0;t2<=l.b-l.a;t2++){var cc=pc(l.u,l.a+t2),q2=cc[1]*W+cc[0];HP[q2*2]=l.H[t2*2];HP[q2*2+1]=l.H[t2*2+1];hatH[q2]=1;stk.push(q2,(t2===0?256:0)|(fl(cc[0],cc[1])?512:0));if(IN[q2]!==1)IN[q2]=2}};
+  var setze=function(l){var bo=Math.min.apply(null,l.H);for(var t2=0;t2<=l.b-l.a;t2++){var cc=pc(l.u,l.a+t2),q2=cc[1]*W+cc[0];HB[q2]=bo;HP[q2*2]=l.H[t2*2];HP[q2*2+1]=l.H[t2*2+1];hatH[q2]=1;stk.push(q2,(t2===0?256:0)|(fl(cc[0],cc[1])?512:0));if(IN[q2]!==1)IN[q2]=2}};
   LAEUFE.forEach(setze);
   // breit: hat ein Lauf keinen gleichen Nachbarlauf, kommt eine zweite Spur daneben (gleiche Höhen), wo dort nur Fluss, Gasse oder Wiese ohne Bau liegt
   // und beide Enden auf Land ohne Bau ankommen; zuerst die Seite aus dem Seed
@@ -1471,7 +1489,7 @@ function flussBruecken(P,M){var W=P.W,WW=W*W,Z=P.zellen.split(''),N=M.N,o=(N>>1)
   // Geländer an jeder Seite, an der keine Brücke gleicher Höhe anschließt (parallele Spuren gleicher Höhe bilden ein breites Deck)
   for(var s2=0;s2<stk.length;s2+=2){var q3=stk[s2],pi=q3%W,pj=(q3/W)|0,gel=0,gleich=function(ni,nj){if(ni<0||nj<0||ni>=W||nj>=W)return false;var n=nj*W+ni;return hatH[n]&&HP[n*2]===HP[q3*2]&&HP[n*2+1]===HP[q3*2+1]};
    if(ax){if(!gleich(pi-1,pj))gel|=4;if(!gleich(pi+1,pj))gel|=1}else{if(!gleich(pi,pj-1))gel|=8;if(!gleich(pi,pj+1))gel|=2}
-   R.st.push(pi,pj,(ax?1:0)|4|(gel<<4)|stk[s2+1],HP[q3*2],HP[q3*2+1])}
+   R.st.push(pi,pj,(ax?1:0)|4|(gel<<4)|stk[s2+1],HP[q3*2],HP[q3*2+1]);R.bo.push(HB[q3])}
   L=Lm;
   R.br.push({ax:ax?'j':'i',x0:x0,y0:y0,x1:x1,y1:y1,L:L,B:B,spuren:nL,hoch:hmax,rinne:rinne});R.n++}
  P.zellen=Z.join('');if(R.n)P.flussbr=R;return R}
@@ -3169,7 +3187,8 @@ function elemente(P,hole,opt){opt=opt||{};var bk=BK(),B=BIOME[P.biom],W=P.W,U=Ma
  var weg=B.platz||(P.basis&&KURZ[P.basis.klasse]?'bk-'+KURZ[P.basis.klasse]+'-boden':'boden-weg');   // platz: eigener Gassen-/Kaiboden des Bioms (Küste, Thomas 28.11.2026; Notausschalter: Angabe in BIOME entfernen)
  var PK=pflasterKarte(P);   // N6b3a
  var FB=!!(B.felder&&P.flur&&opt.feldbild!==false);   // N6b4c1
- var BUF=budeFelder(P),bodenId=function(i,j){var innen=i>=0&&j>=0&&i<W&&j<W,c=innen?P.zellen.charAt(j*W+i):'g';if(c==='x'&&P.grube&&innen)return grubeId(P,i,j);   // N6b5b3 Müllgrube
+ var BW=null;if(opt.bru&&P.flussbr){BW=new Uint8Array(W*W);for(var bt=0;bt+4<P.flussbr.st.length;bt+=5)if(P.flussbr.st[bt+2]&512)BW[P.flussbr.st[bt+1]*W+P.flussbr.st[bt]]=1}   // N11b5b: unter der hohen Brücke fließt der Fluss (wie die Karte)
+ var BUF=budeFelder(P),bodenId=function(i,j){var innen=i>=0&&j>=0&&i<W&&j<W,c=innen?P.zellen.charAt(j*W+i):'g';if(BW&&innen&&BW[j*W+i])return flussWahl(i,j,P.seed);if(c==='x'&&P.grube&&innen)return grubeId(P,i,j);   // N6b5b3 Müllgrube
   if(BUF&&innen&&c==='g'&&BUF[j*W+i])c='e';if(c==='e'&&P.schlamm&&innen)return schlammWahl(i,j,P.seed>>>0);   // N6b5a Erde unter Buden, Schlammböden
   if(PK&&innen){var pc=PK[j*W+i];if(pc){if(pc===2)return 'pflaster-basalt-a';if(pc===3)return 'pflaster-basalt-b';return pflasterWahl(pc===1?'basalt':pc===4?'gasse':pc===5?'platz':'marmor',i,j,P.seed|0)}}
   if(c==='g'){if(FB&&innen&&P.dauer){var fh=feldBild(P,i,j);if(fh)return fh}var l=B.boden;return l[Math.floor(rausch(i,j,P.seed+1)*l.length*(l.length>1?.75:1))%l.length]}
@@ -3221,6 +3240,12 @@ function elemente(P,hole,opt){opt=opt||{};var bk=BK(),B=BIOME[P.biom],W=P.W,U=Ma
    spiess.forEach(function(sp2){dz('torhaus-spiesse-'+sp2[0]+(rausch(i,j,P.seed+151)<.5?'':'-a'),sp2[1])})};var ix=0;WZ=function(aus){var nz=0;for(;ix<w.k.length;ix++){if((++nz&63)===0&&aus&&aus())return false;eins(w.k[ix])}WZ=null;return true};return WZ(aus)};   // Köpfe auf Spießen über der Mitte der Außenseite
  // N6b3c2 Säulenhallen: je Laden- und Gangfeld ein Randstück auf der Stufe des Forums (opt.forumBild:false = schlichter Marmorplatz wie bisher)
  var forumEls=function(F){for(var y=F.j;y<F.j+F.h;y++)for(var x=F.i;x<F.i+F.w;x++){var id=forumId(F,x,y,P.seed);if(id)el.push({t:x+y+.02,n:n++,d:{id:id,i:x,j:y,hz:F.hz|0}})}};
+ // N11b5b: hohe Flussbrücken als Teile mit fertigem Bild (nur der Master-Editor, opt.bru = {B: bruebild.vorbereiten(…), sammeln: bruebild.sammeln}; die Karte malt sie selbst
+ // im Bildkern). Deck, Geländer und Pfeiler wie im Spiel (bruebild.js, keine zweite Wahrheit), Höhen über dem tiefsten Ende der Spur (P.flussbr.bo), der Boden ist hier flach.
+ var bruEls=function(BR){var F=P.flussbr,st=F.st,bo=F.bo||[],C=new Map(),ECK=new Int16Array(65*65),aus=[];
+  for(var t=0,p=0;t+4<st.length;t+=5,p++){var ck=(st[t]>>6)*4096+(st[t+1]>>6),a=C.get(ck),b0=bo[p]|0;if(!a)C.set(ck,a=[]);a.push((st[t+1]&63)*64+(st[t]&63),st[t+2]&511,Math.max(0,st[t+3]-b0),Math.max(0,st[t+4]-b0))}
+  C.forEach(function(a,ck){var cx=(ck/4096)|0,cy=ck%4096,arr=new Int16Array(a);aus.length=0;BR.sammeln(function(){return arr},BR.B,cx*64,cy*64,64,0,ECK,aus);
+   aus.forEach(function(q){var ip=cx*64+q.i,jp=cy*64+q.tief-q.i;el.push({t:ip+jp+1.03+q.o*.001,n:n++,d:{id:q.id,i:ip,j:jp,sp:q.sp,X:OX+(cx-cy)*64*32+q.x,Y:OY+((cx+cy)*64+2*U)*16+q.y}})})})};
  // Liste füllen, auf Wunsch in Schritten: aus() → true, wenn der Zeitanteil um ist (Kachelbauer); bauer() füllt am Stück wie bisher
  var fuellen=function(aus){var c=0;while(stufe<5){
    if(stufe===0){for(;qs<=2*(W-1)+U;qs++,qi=-U){for(;qi<W+U;qi++){var j=qs-qi;if(j<-U||j>=W+U)continue;var e0={k:0,id:bodenId(qi,j),X:bx(qi,j),Y:by(qi,j)+16};if(SAUM)saeume(e0,qi,j);L.push(e0);
@@ -3231,11 +3256,11 @@ function elemente(P,hole,opt){opt=opt||{};var bk=BK(),B=BIOME[P.biom],W=P.W,U=Ma
     var WE=P.wehr;if(S1===0){P.bauten.forEach(function(b){if(WE&&b.rolle==='mauer')return;el.push({t:b.i+b.j+(b.w+b.h)/2,n:n++,b:b})});S1=3;if(aus&&aus())return false}
     if(S1===3){if(WE&&!wehrEls(WE,aus))return false;S1=4;if(aus&&aus())return false}var FM=P.forum&&opt.forumBild!==false&&opt.forumMitte!==false;if(P.forum&&opt.forumBild!==false)forumEls(P.forum);
      if(FM)forumGanzEls(P.forum).forEach(function(b){el.push({t:b.i+b.j+(b.w+b.h)/2,n:n++,b:b})});   // N6b3c3 Bühne und Reiter (opt.forumMitte:false = alter Stand)
-     P.dinge.forEach(function(d){if(FM&&d.rolle==='forum')return;el.push({t:d.i+d.j+1.02,n:n++,d:d})});S1=1;if(aus&&aus())return false}   // N7a2b3: Rest (Unterbau, Hügel) im nächsten Abschnitt
+     P.dinge.forEach(function(d){if(FM&&d.rolle==='forum')return;el.push({t:d.i+d.j+1.02,n:n++,d:d})});if(opt.bru&&P.flussbr)bruEls(opt.bru);S1=1;if(aus&&aus())return false}   // N7a2b3: Rest (Unterbau, Hügel) im nächsten Abschnitt
    else if(stufe===2){for(;uj<W+U;uj++,ui=-U){for(;ui<W+U;ui++){if(ui>=0&&uj>=0&&ui<W&&uj<W)continue;
       if(rausch(ui,uj,P.seed+21)<B.dichte*(1+.15*Math.max(ui<0?-ui:ui-W+1,uj<0?-uj:uj-W+1)))el.push({t:ui+uj+1.02,n:n++,d:{id:B.baeume[Math.floor(rausch(ui,uj,P.seed+22)*B.baeume.length)],i:ui,j:uj}})}}stufe=3}
    else if(stufe===3){if(!O3)O3=ordner(el);if(!O3.weiter(aus))return false;el=O3.liste;O3=null;stufe=4;if(aus&&aus())return false}
-   else{for(;qk<el.length;qk++){var e=el[qk];if(e.d){var dw=e.d.w||1,dh=e.d.h||1;L.push({k:1,id:e.d.id,X:bx(e.d.i,e.d.j)-(dw-dh)*16,Y:by(e.d.i,e.d.j)+16-(dw+dh-2)*8-(e.d.hz|0)*HSTUFE,fi:e.d.i,fj:e.d.j})}   // N7f1: Ding mit Fläche w × h (Anker der Kartei = Mitte der Grundfläche)   // N7a2b2: fi/fj = vorderstes Feld (Bodenbilder der Karte)
+   else{for(;qk<el.length;qk++){var e=el[qk];if(e.d&&e.d.sp)L.push({k:1,id:e.d.id,sp:e.d.sp,X:e.d.X,Y:e.d.Y,fi:e.d.i,fj:e.d.j});else if(e.d){var dw=e.d.w||1,dh=e.d.h||1;L.push({k:1,id:e.d.id,X:bx(e.d.i,e.d.j)-(dw-dh)*16,Y:by(e.d.i,e.d.j)+16-(dw+dh-2)*8-(e.d.hz|0)*HSTUFE,fi:e.d.i,fj:e.d.j})}   // N7f1: Ding mit Fläche w × h (Anker der Kartei = Mitte der Grundfläche)   // N7a2b2: fi/fj = vorderstes Feld (Bodenbilder der Karte)
       else{var b=e.b,ox=b.rund?b.i-1:b.i,oy=b.rund?b.j-1:b.j,fw=b.w,fh=b.h;if(b.rund){var R=bk.bilde('rund',b.w,b.w,b.klasse);fw=R.w;fh=R.h}L.push({k:2,b:b,X:bx(ox,oy),Y:by(ox,oy)-(b.hz|0)*HSTUFE,fw:fw,fh:fh,fi:ox+fw-1,fj:oy+fh-1})}
       if((++c&63)===0&&aus&&aus()){qk++;return false}}el=null;stufe=5}}return true};
  if(!opt.inSchritten)fuellen(null);
@@ -3258,7 +3283,7 @@ function elemente(P,hole,opt){opt=opt||{};var bk=BK(),B=BIOME[P.biom],W=P.W,U=Ma
 function tiefenSort(el){var N=el.length,key=new Int32Array(N),lo=2147483647,hi=-2147483648,i;for(i=0;i<N;i++){var k=Math.round(el[i].t*50);key[i]=k;if(k<lo)lo=k;if(k>hi)hi=k}
  if(!N)return el;var z=new Int32Array(hi-lo+2);for(i=0;i<N;i++)z[key[i]-lo+1]++;for(i=1;i<z.length;i++)z[i]+=z[i-1];var r=new Array(N);for(i=0;i<N;i++)r[z[key[i]-lo]++]=el[i];return r}
 // Ein Element ins Ziel Z zeichnen, Ziel liegt bei (dx, dy) im Rohbild; bau(e) liefert ein gemerktes Gebäudebild (Kachelbauer), sonst neu zusammengesetzt
-function zeichne(E,e,Z,dx,dy,fehlt,bau){if(e.k<2){var sp=malbild(E.hole(e.id));if(!sp){fehlt[e.id]=1;return 0}blit(Z,sp,e.X-dx,e.Y-dy);
+function zeichne(E,e,Z,dx,dy,fehlt,bau){if(e.k<2){var sp=e.sp||malbild(E.hole(e.id));if(!sp){fehlt[e.id]=1;return 0}blit(Z,sp,e.X-dx,e.Y-dy);
   if(e.su)for(var q=0;q<e.su.length;q++){var so=malbild(saumObj(E.hole(e.su[q][0]),e.su[q][1],e.su[q][2],e.su[q][3]));if(so)blit(Z,so,e.X-dx,e.Y-dy)}return 1}   // N6b4b3 Säume über dem eigenen Boden
  var r=bau?bau(e):E.bauBild(e);r.fehlt.forEach(function(f){fehlt[f]=1});blit(Z,r.sp,r.X-dx,r.Y-dy);return r.teile}
 var jetzt=typeof performance!=='undefined'?function(){return performance.now()}:function(){var t=process.hrtime();return t[0]*1e3+t[1]/1e6};
@@ -3280,7 +3305,7 @@ function bauer(P,hole,opt){var E=elemente(P,hole,opt),Zb={w:E.w,h:E.h,px:new Uin
 // Gebäuderahmen werden vorab geschätzt (ohne Bild): links h·32+16, rechts w·32+16, oben HOCH, unten (w+h)·16+16; ueber zählt Gebäude, die größer sind (Test: 0).
 var HOCH=96,GH=51,HOCH_PLUS=17;   // N6b2b1: Geschoss 51 statt 34 (+17), je weiteres Geschoss +51
 function hoch(b){if(b&&b.ganz)return FORUM_GANZ[b.art].hoch;var h=HOCH+HOCH_PLUS+(b&&b.g>1?(b.g-1)*GH:0);if(b&&b.id==='temple'&&tempelGanz(b))h=Math.max(h,(b.gross?TEMPEL.gross:TEMPEL.klein).hoch);if(b&&b.id==='theatre'&&theaterGanz(b))h=Math.max(h,THEATER.hoch);if(b&&b.id==='governor'&&statthalterGanz(b))h=Math.max(h,STATTHALTER.hoch);if(b&&b.id==='senate'&&senatGanz(b))h=Math.max(h,SENAT.hoch);if(b&&b.id==='royal-palace'&&koenigspalastGanz(b))h=Math.max(h,KOENIGSPALAST.hoch);if(b&&PRESSE_ID[b.id]&&presseGanz(b))h=Math.max(h,PRESSE.hoch);if(b&&b.hv&&hofGanz(b))h=Math.max(h,HOF_HOCH[b.hofart]);if(b&&b.bv&&budeGanz(b))h=Math.max(h,BUDE_HOCH);if(b&&b.pv&&postenGanz(b))h=Math.max(h,POSTEN_HOCH[b.rolle]);return h}   // N6b3b1 Tempel-Ganzbild höher
-function kachelBauer(P,hole,opt){opt=opt||{};var E=elemente(P,hole,{umland:opt.umland,inSchritten:true,saum:opt.saum}),K=opt.kachel||256,GRENZE=opt.grenze||32,RAND=opt.rand==null?1:opt.rand,HAUS=opt.hausSpeicher||1048576;
+function kachelBauer(P,hole,opt){opt=opt||{};var E=elemente(P,hole,{umland:opt.umland,inSchritten:true,saum:opt.saum,bru:opt.bru}),K=opt.kachel||256,GRENZE=opt.grenze||32,RAND=opt.rand==null?1:opt.rand,HAUS=opt.hausSpeicher||1048576;
  var NX=Math.ceil(E.w/K),NY=Math.ceil(E.h/K),NK=NX*NY,L=E.L,N=0,box=null,hat=null,fehlt={};
  var anz=null,start=null,fach=null,pos=null,phase=-1,pk=0,aufbauMs=0,bauIdx=[],farben=null;
  var kach=new Map(),wunsch=[],imBild=[],sx=0,sy=0,sw=0,sh=0,hatSicht=false;
@@ -3293,7 +3318,7 @@ function kachelBauer(P,hole,opt){opt=opt||{};var E=elemente(P,hole,{umland:opt.u
    if(phase===-1){if(!E.fuellen(aus))return false;N=L.length;box=new Int32Array(N*4);hat=new Uint8Array(N);anz=new Int32Array(NK+1);
     for(var q0=0;q0<N;q0++)if(L[q0].k===2){L[q0].q=q0;bauIdx.push(q0)}phase=0;pk=0;if(aus())return false}
    else if(phase===0){for(;pk<N;pk++){if((pk&31)===0&&aus())return false;var e=L[pk],q=pk*4;
-     if(e.k<2){var sp=malbild(hole(e.id));if(!sp){fehlt[e.id]=1;continue}box[q]=e.X-sp.ax;box[q+1]=e.Y-sp.ay;box[q+2]=box[q]+sp.w;box[q+3]=box[q+1]+sp.h}
+     if(e.k<2){var sp=e.sp||malbild(hole(e.id));if(!sp){fehlt[e.id]=1;continue}box[q]=e.X-sp.ax;box[q+1]=e.Y-sp.ay;box[q+2]=box[q]+sp.w;box[q+3]=box[q+1]+sp.h}
      else{box[q]=e.X-e.fh*32-16;box[q+1]=e.Y-hoch(e.b);box[q+2]=e.X+e.fw*32+16;box[q+3]=e.Y+(e.fw+e.fh)*16+16}
      hat[pk]=innen(pk)?1:0}phase=1;pk=0}
    else if(phase===1){for(;pk<N;pk++){if((pk&255)===0&&jetzt()-t0>budget)return false;if(!hat[pk])continue;

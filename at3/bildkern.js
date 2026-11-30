@@ -54,6 +54,10 @@ function holeBru(cx,cy){return BRU.get(um(cx)*8192+cy)||null}
 var N11B5=!/[?&]n11b5=0/.test(self.location.search);
 function bruStadt(){return N11B5&&OFL&&OFL.bruAlle&&OFL.bruAlle()>0}
 function holeBruAlle(cx,cy){var w=BRU.size?holeBru(cx,cy):null,c=N11B5&&OFL&&OFL.bruStuecke?OFL.bruStuecke(um(cx),cy):null;if(!c)return w;if(!w)return c;var r=new Int16Array(w.length+c.length);r.set(w);r.set(c,w.length);return r}
+// N11b5b: Flussbrücken einer Stadt für die Figuren der Karte (Hauptkern, brueckefp.js kartei): je berührtes Kartenstück alle Stadtstücke dort, fl mit Bit 1024 (Stadt).
+// Klein (nur die Stücke), einmal je neuem Plan mit „ortNeu“ (Feld sbru). Notausschalter ?n11b5=0 (keine Stadtbrücken) bzw. ?n11b5b=0 im Hauptkern.
+function sbruVon(o){if(!N11B5||!o||!o.bru||!o.bru.length||!OFL.bruStuecke)return null;var K=new Set(),L=[];for(var t=0;t+4<o.bru.length;t+=5)K.add((o.bru[t]>>6)*8192+(o.bru[t+1]>>6));
+ K.forEach(function(k){var a=OFL.bruStuecke((k/8192)|0,k%8192);if(a)for(var i=1;i<a.length;i+=4)a[i]|=1024;L.push([k,a])});return L}
 function holeBau(cx,cy){return BAU.size?BAU.get(um(cx)*8192+cy)||null:null}
 // N11a1 Geländemodus: geänderte Höhen und Biome je Kartenstück vom Weltkern (über die Karte), dünn; gelaendemodus.js erst mit der ersten Änderung geladen.
 // Neu gerechnete Stücke bekommen sie vor dem Einebnen der Orte (Orte gewinnen), schon gerechnete werden an Ort und Stelle geändert.
@@ -232,7 +236,8 @@ function vomOrtskern(m){if(m.gen!==gen)return;if(m.art==='mini'){if(m.fehler)MIN
  if(m.art==='posten'){OFL.postenListe(m);ortsBedarf();return}   // N7a2c: Postenliste da → berührende Posten aufnehmen
  if(m.art!=='plan')return;if(m.gleich)return;zeitVomOrtskern(m.k,m);echteBoeden();if(m.ms!=null)ORTMS.push(m.ms);var L=OFL.aufnehmen(m,bauHat);if(!L.length)return;   // N7c2: gleich = Stand unverändert → nichts zu tun
  eingeebnet(L);
- var ob=OFL.orte.get(m.k);self.postMessage({art:'ortNeu',gen:gen,stuecke:L,k:m.k,name:m.name,ms:m.ms,ersatz:m.ersatz||null,fpNeu:fpBeruehrt(L),baustelle:!!(ob&&ob.b8<8)})}   // N7c3: neuer Plan als Baustelle   // N7b3: Plan im First-Person-Ausschnitt → neu holen
+ var ob=OFL.orte.get(m.k),sb=sbruVon(ob),tr=[];if(sb)sb.forEach(function(e){if(e[1])tr.push(e[1].buffer)});
+ self.postMessage({art:'ortNeu',gen:gen,stuecke:L,k:m.k,name:m.name,ms:m.ms,ersatz:m.ersatz||null,fpNeu:fpBeruehrt(L),baustelle:!!(ob&&ob.b8<8),sbru:sb},tr)}   // N7c3: neuer Plan als Baustelle   // N7b3: Plan im First-Person-Ausschnitt → neu holen
 // N7a2c Startplatz: Postenpunkte rechnet der Bildkern selbst (Ortsbilanz + aussenposten.js, rund 0,3 ms je Ort, kein Plan), damit die Wahl nie auf den
 // Ortskern warten muss (der plant gerade vielleicht eine Großstadt). Daten (3 Dateien) einmal laden; je Ort gemerkt (höchstens 64 Orte).
 function postenDaten(){if(PDL)return PDL;var Q=self.location.search;

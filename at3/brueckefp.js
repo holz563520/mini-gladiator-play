@@ -8,10 +8,11 @@
 //    stufeBei() gibt die Deckhöhe für die Zeichenhöhe der Figur.
 // Kosten: Ausschnitt nur die Stücke der berührten Kartenstücke; je Strahlschritt ein Feldzugriff; je Figur nur beim Feldwechsel eine Suche. Unabhängig von der Weltgröße (Regel 14).
 // Notausschalter ?n11b4b=0: First Person und Karte wie vorher (keine Brücken in First Person, Figuren am Boden).
+// N11b5b: Flussbrücken der Städte kommen mit Bit STADT (1024) in die Kartei der Karte (bildkern.js „ortNeu“ Feld sbru); auf ihnen gehen Figuren immer oben (die Zellen sind Gasse, Wegsuche wie vorher).
 // Zahlen (Dicke, Geländerhöhe, Toleranz) sind Vorschläge (Regel 11).
 (function(root){
 'use strict';
-var STF=4, WL=.8, DICK=.8, GEL=.45, RM=.12, PF_IN=.09, PF_R=.09, DURCH=2, TOL=4.2, KANT=.6;
+var STADT=1024, STF=4, WL=.8, DICK=.8, GEL=.45, RM=.12, PF_IN=.09, PF_R=.09, DURCH=2, TOL=4.2, KANT=.6;
 var AN=!(root.location&&/[?&]n11b4b=0/.test(root.location.search||''));
 var EIN=[[0,3],[0,1],[1,2],[3,2]], ECKE=[[0,0],[1,0],[1,1],[0,1]], DX=[1,0,-1,0], DY=[0,1,0,-1];
 
@@ -67,7 +68,7 @@ function kartei(){var M=new Map();
  return{M:M,setze:function(k,a){if(!a){M.delete(k);return}var ix=new Map();for(var i=0;i+3<a.length;i+=4)ix.set(a[i],i);M.set(k,{a:a,ix:ix})},leer:function(){M.clear()},
   stueck:function(X,Y){var s=M.get((X>>6)*8192+(Y>>6));if(!s)return null;var i=s.ix.get(((Y&63)<<6)|(X&63));if(i==null)return null;var a=s.a;return{fl:a[i+1],h0:a[i+2],h1:a[i+3]}}}}
 // Feldwechsel einer Figur von (xa, ya, oben) nach (xb, yb). gs(X, Y) → Bodenstufe. Gibt 1 (oben) oder 0.
-function ebeneFeld(K,gs,xa,ya,ob,xb,yb){if(!AN||!K||!K.M.size)return 0;var p=K.stueck(xb,yb);if(!p)return 0;
+function ebeneFeld(K,gs,xa,ya,ob,xb,yb){if(!AN||!K||!K.M.size)return 0;var p=K.stueck(xb,yb);if(!p)return 0;if(p.fl&STADT)return 1;   // N11b5b: Stadtbrücke, ihre Felder sind Gasse, ein Darunter gibt es dort nicht
  var g=gs(xb,yb);if(g==null)g=0;if(Math.min(p.h0,p.h1)-g<DURCH)return 1;                       // zu niedrig zum Durchgehen: nur oben
  var dx=xb-xa,dy=yb-ya;if(Math.abs(dx)+Math.abs(dy)!==1)return ob&&xa===xb&&ya===yb?1:0;
  var s=dx>0?0:dx<0?2:dy>0?1:3,dir=p.fl&3,q=K.stueck(xa,ya);
@@ -77,6 +78,6 @@ function ebeneFeld(K,gs,xa,ya,ob,xb,yb){if(!AN||!K||!K.M.size)return 0;var p=K.s
 function stufeBei(K,x,y){var X=Math.floor(x),Y=Math.floor(y),p=K&&K.stueck(X,Y);return p?stufeIn(p.h0,p.h1,p.fl&3,x-X,y-Y):null}
 
 var BF={STF:STF,WL:WL,DICK:DICK,GEL:GEL,RM:RM,DURCH:DURCH,TOL:TOL,ausschnitt:ausschnitt,deckH:deckH,unterH:unterH,pfeiler:pfeiler,gelaender:gelaender,schritt:schritt,start:start,hoehe:hoehe,
- kartei:kartei,ebeneFeld:ebeneFeld,stufeBei:stufeBei,kantenStufe:kantenStufe,an:function(v){if(v!=null)AN=!!v;return AN}};
+ STADT:STADT,kartei:kartei,ebeneFeld:ebeneFeld,stufeBei:stufeBei,kantenStufe:kantenStufe,an:function(v){if(v!=null)AN=!!v;return AN}};
 if(typeof module!=='undefined'&&module.exports)module.exports=BF;else root.AT3BRFP=BF;
 })(typeof self!=='undefined'?self:this);

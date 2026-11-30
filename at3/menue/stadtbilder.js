@@ -10,10 +10,13 @@
 // · Außenposten (N6b4b4): Wahl einer Postenart (Mine, Steinbruch, Holzfäller … und Gehöfte), Seite zum eigenen Ort, Leute; Plan aus stadtbild.js postenPlan(),
 //   gleiches Sichtfenster, Varianten, First Person; eigene Messung aller Postenarten des Bioms.
 // · Echter Ort (N7a1): Haken mit Welt-Seed und Ort Nr.; Welt einmal je Seed (erst beim Haken), Planwahl, Lage, Tore und Straßen am Rand aus ortsbild.js.
+// · Hohe Flussbrücken (N11b5b): beim echten Ort mit Haken „Weltwasser und hohe Flussbrücken“ die Wassermaske der Welt wie im Ortskern (ortsbild.js wasserMaske, ohne
+//   Weltstraßen in der Maske) und die Brücken aus P.flussbr mit den Bildern des Spiels (bruebild.js, Steinbrücke), Info mit Spuren, Höhe und Fahrrinne. Notausschalter ?n11b5b=0.
 // Nichts davon lädt das Spiel. Bis N6b sind alle Teile Skizzen aus dem Baukasten (Bauklassen-Teile mit Farbtausch nach Biom und Baustil).
 var AT3_STADTBILDER_MENUE=(function(){
 'use strict';
 var S,BK,SB,FP,E={obj:{},seite:0,stufe:2,umland:false,lauf:0};
+var N11B5B=!/[?&]n11b5b=0/.test(location.search);   // N11b5b: hohe Flussbrücken im Stadtbild
 var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
 var ART_DE={homestead:'Gehöft',hamlet:'Weiler',village:'Dorf','market-town':'Marktflecken',city:'Stadt','great-city':'Großstadt',capital:'Hauptstadt',slum:'Elendssiedlung'};
 var TOR_DE={south:'Süd',north:'Nord',east:'Ost',west:'West'},UMRISS_DE={rund:'rund',oval:'oval',unregelmaessig:'unregelmäßig mit Beulen',quadrat:'quadratisch',rechteck:'rechteckig',offen:'offen (ohne Mauer)'},DORF_DE={weiler:'Haufen um den Brunnenplatz',strasse:'Straßendorf',haufen:'Haufendorf um den Platz',anger:'Angerdorf'};
@@ -30,7 +33,7 @@ function lade(f){return AT3ED.lade('grafik',f)}
 function $(q){return E.el.querySelector(q)}
 function hole(id){return E.obj[id]||null}
 function aufbauen(el){E.el=el;el.innerHTML='<p class="leise">Die Stadtväter werden aus dem Bett geklopft …</p>';
- return Promise.all(['at3-64.js','baubild.js','fp.js','stadtliste.js'].map(lade)).then(function(){return lade('baukasten.js')}).then(function(){return lade('stadtbild.js')}).then(function(){return lade('daten/gebaeude.json')}).then(function(d){
+ return Promise.all(['at3-64.js','baubild.js','fp.js','stadtliste.js'].map(lade)).then(function(){return N11B5B?lade('bruebild.js').catch(function(){}):null}).then(function(){return lade('baukasten.js')}).then(function(){return lade('stadtbild.js')}).then(function(){return lade('daten/gebaeude.json')}).then(function(d){
   S=window.AT3_64;BK=window.AT3_BAUKASTEN;SB=window.AT3_STADTBILD;FP=window.AT3_FP;E.gebD=SB.setzeDaten(d);E.gebJ=d;   // N6b2c2: Plan braucht die Gebäudeliste
   // N6b4b2: Flurgürtel braucht die Landwirtschaftsdaten (fehlen sie, plant stadtbild.js ohne Flur wie vorher)
   return Promise.all([lade('landwirtschaft.js'),lade('begehbar.js'),lade('daten/landwirtschaft.json'),lade('daten/waren.json'),lade('daten/rezepte.json')]).then(function(r){
@@ -40,8 +43,10 @@ function aufbauen(el){E.el=el;el.innerHTML='<p class="leise">Die Stadtväter wer
   var brauch={'figur-arbeiter':1};Object.keys(SB.BIOME).forEach(function(b){SB.kennungen(SB.plan({art:'great-city',biom:b,seed:1})).forEach(function(i){brauch[i]=1});
    SB.BIOME[b].baeume.forEach(function(i){brauch[i]=1});
    postenIds().forEach(function(p){SB.kennungen(SB.postenPlan({art:p,biom:b,seed:1})).forEach(function(i){brauch[i]=1})})});   // N6b4b4: Teile der Postenpläne
+  if(window.AT3BRUBILD)window.AT3BRUBILD.ARTEN.forEach(function(i){brauch[i]=1});   // N11b5b: Brückenbilder
   ['statue','gestuerzt','schande'].forEach(function(x){brauch['ehrensaeule-'+x]=1;brauch['ehrensaeule-'+x+'-i']=1});   // N6b4b2: beide Achsen (andere Pläne drehen die Säulen anders)
   ['markt-stand','lager-platz','ware-water','ware-stamm','fels-block','leiche','tier-reh','busch-gruen','baum-olive','fels-kante-i','fels-kante-j','fels-treppe-s','fels-treppe-n','fels-treppe-o','fels-treppe-w'].concat(SB.WEHR_IDS).forEach(function(i){brauch[i]=1});
+  E.kartei={};(r[1].objekte||[]).forEach(function(o){E.kartei[o.id]=1});   // N11b5b: zum Nachladen
   var ids=(r[1].objekte||[]).filter(function(o){return o.id.indexOf('bk-')===0||brauch[o.id]}).map(function(o){return o.id});
   // nacheinander statt alle gleichzeitig: die Ladeanzeige des Editors zählt sonst jede Datei in jedem offenen Ladefenster mit
   return ids.reduce(function(k,id){return k.then(function(){return lade('kartei/obj/'+id+'.json').then(function(o){E.obj[id]=o},function(){})})},Promise.resolve())}).then(zeigen)
@@ -64,7 +69,7 @@ function zeigen(){var el=E.el,O=E.orte,biome=O.biome||[],stile=O.baustile||[];
   '<label>Leute <input id="sbLeute" type="number" min="1" max="16" value="5"></label></div>'+
   '<div class="sbForm"><label title="N7a1: ein echter Ort der Seed-Welt; Einwohner und Gebäudeliste aus der Ortsbilanz, Biom aus der Hauptzone, Fluss, Küste, Burgberg und Religion aus der Welt">Echter Ort (N7a1) <input type="checkbox" id="sbEcht"></label>'+
   '<label>Welt-Seed <input id="sbWeltSeed" type="number" min="0" max="4294967295" value="563520"></label><label>Ort Nr. <input id="sbOrtNr" type="number" min="0" value="0"></label>'+
-  '<label>&nbsp;<button class="knopf klein" id="sbOrtWuerfel">🎲 anderer Ort</button></label></div><p class="leise" id="sbEchtInfo"></p>'+
+  '<label>&nbsp;<button class="knopf klein" id="sbOrtWuerfel">🎲 anderer Ort</button></label>'+(N11B5B?'<label title="N11b5b: Wassermaske der Welt wie im Spiel (Fluss, Meer, Ufer) und hohe Flussbrücken mit Fahrrinne für Schiffe; aus = Ort ohne Weltwasser wie vorher"><input type="checkbox" id="sbWeltWasser" checked> Weltwasser und hohe Flussbrücken</label>':'')+'</div><p class="leise" id="sbEchtInfo"></p>'+
   '<p class="leise" id="sbBauweise"></p>'+
   '<p><label title="N6b2c3: stinkendes Gewerbe und Elendsbuden am Stinktor, Gräberstraße mit Friedhof, Gehöfte an den Ausfallstraßen"><input type="checkbox" id="sbAussen" checked> Vor den Toren und Umland</label> &nbsp; <label title="N6b2d: Wehrgang 4 Stufen hoch mit Zinnen, Türme 3 × 3 (6 Stufen), Tore mit Sturz, Treppen innen; aus = Platzhalter wie vorher"><input type="checkbox" id="sbWehr" checked> Begehbare Mauer</label> &nbsp; <label title="N6b2c4c1: ab Marktflecken mitten durch die Stadt mit Ufergassen, Brücken und Flusstoren; Weiler und Dörfer: Fluss vor dem Ort mit Furt. Im Spiel kommt die Richtung aus der Welt (orte.js flussAchse).">Fluss <select id="sbFluss"><option value="">keiner</option><option value="ns">Nord–Süd</option><option value="ow">Ost–West</option></select></label> &nbsp; <label title="N6b2c4c2: gerade Küste mit Kai, Molen und Holzstegen mit Anlegern, Seemauer mit Hafentor, Hafen/Werft/Seefischerei am Kai; Weiler und Dörfer: Strand mit Bootssteg. Mit Fluss mündet er ins Meer (Richtung quer zur Küste). Im Spiel kommt die Seite aus der Welt (orte.js kuesteSeite).">Küste <select id="sbKueste"><option value="">keine</option><option value="south">Süden</option><option value="north">Norden</option><option value="east">Osten</option><option value="west">Westen</option></select></label> &nbsp; <label title="N6b2c4c3: ab Marktflecken ein Burgberg am Stadtrand (Fels mit Terrassen und Treppen, oben Palast, Statthalter oder Tempel, ab Großstadt ein zweites Monument), die Mauer läuft über den Fels. Im Spiel nur, wenn Gebirge die Hauptzone ist (orte.js huegel)."><input type="checkbox" id="sbHuegel"> Hügel (Burgberg)</label> &nbsp; <label><input type="checkbox" id="sbUmland"> Nachbarschaftsbild (4 Felder Biom ringsum)</label> &nbsp; <label title="Größte Stadt (20.000 Einwohner) zum Messen"><input type="checkbox" id="sbProbe"> Probestadt 20.000 Einwohner</label></p>'+
   '<p id="sbInfo" class="leise"></p><div class="sbKarte" id="sbKarte"></div>'+
@@ -81,7 +86,7 @@ function zeigen(){var el=E.el,O=E.orte,biome=O.biome||[],stile=O.baustile||[];
  el.innerHTML=h;
  $('#sbArt').onchange=function(){var a=$('#sbArt').value;if(a)$('#sbOrtEinw').value=SB.ARTEN[a].einw;neu()};$('#sbOrtEinw').onchange=function(){if($('#sbArt').value!=='slum')$('#sbArt').value='';neu()};['#sbBiom','#sbStil','#sbSeed'].forEach(function(q){$(q).onchange=neu});$('#sbUmland').onchange=function(){E.umland=$('#sbUmland').checked;neu()};$('#sbAussen').onchange=neu;$('#sbWehr').onchange=neu;$('#sbFluss').onchange=neu;$('#sbKueste').onchange=neu;$('#sbHuegel').onchange=neu;$('#sbProbe').onchange=function(){E.probe=$('#sbProbe').checked;neu()};
  ['#sbPosten','#sbOrtSeite','#sbLeute'].forEach(function(q){$(q).onchange=neu});
- $('#sbEcht').onchange=echt;$('#sbWeltSeed').onchange=echt;$('#sbOrtNr').onchange=echt;$('#sbOrtWuerfel').onclick=function(){var n=E.welt&&E.welt.seed===(+$('#sbWeltSeed').value>>>0)?E.welt.A.orte.length:4000;$('#sbOrtNr').value=Math.floor(Math.random()*n);$('#sbEcht').checked=true;echt()};
+ $('#sbEcht').onchange=echt;if($('#sbWeltWasser'))$('#sbWeltWasser').onchange=neu;$('#sbWeltSeed').onchange=echt;$('#sbOrtNr').onchange=echt;$('#sbOrtWuerfel').onclick=function(){var n=E.welt&&E.welt.seed===(+$('#sbWeltSeed').value>>>0)?E.welt.A.orte.length:4000;$('#sbOrtNr').value=Math.floor(Math.random()*n);$('#sbEcht').checked=true;echt()};
  $('#sbWuerfel').onclick=function(){$('#sbSeed').value=Math.floor(Math.random()*1e6);neu()};
  $('#sbVarKnopf').onclick=varianten;$('#sbListeKnopf').onclick=gebListe;$('#sbEinw').onchange=gebListe;$('#sbMessen').onclick=messen;$('#sbPostenMessen').onclick=postenMessen;$('#sbFensterMessen').onclick=fensterMessen;
  $('#sbLinks').onclick=function(){E.seite=(E.seite+7)%8;fp()};$('#sbRechts').onclick=function(){E.seite=(E.seite+1)%8;fp()};
@@ -104,7 +109,7 @@ function gebListe(){var z=$('#sbListe');z.innerHTML='<p class="leise">Der Stadts
  if(E.gebD)return los();
  lade('stadtliste.js').then(function(){return lade('daten/gebaeude.json')}).then(function(d){E.gebD=window.AT3_STADTLISTE.daten(d);los()})
   .catch(function(e){z.innerHTML='<p class="witz">Stadtschreiber verschollen: '+esc(e.message)+'</p>'})}
-function wahl(seed){if($('#sbEcht')&&$('#sbEcht').checked&&E.echt){var we=Object.assign({},E.echt.w.opt);if(seed!=null)we.seed=seed;if($('#sbAussen')&&!$('#sbAussen').checked)we.aussen=false;if($('#sbWehr')&&!$('#sbWehr').checked)we.wehr=false;we.echt=true;return we}
+function wahl(seed){if($('#sbEcht')&&$('#sbEcht').checked&&E.echt){var we=Object.assign({},E.echt.w.opt);if(seed!=null)we.seed=seed;if($('#sbAussen')&&!$('#sbAussen').checked)we.aussen=false;if($('#sbWehr')&&!$('#sbWehr').checked)we.wehr=false;we.echt=true;if(N11B5B&&$('#sbWeltWasser')&&$('#sbWeltWasser').checked){var mk=maske();if(mk)we.welt=mk}return we}
  var w={einw:Math.max(1,Math.min(20000,+$('#sbOrtEinw').value|0)),biom:$('#sbBiom').value,stil:$('#sbStil').value,seed:seed==null?(+$('#sbSeed').value>>>0):seed};if($('#sbAussen')&&!$('#sbAussen').checked)w.aussen=false;if($('#sbWehr')&&!$('#sbWehr').checked)w.wehr=false;if($('#sbFluss')&&$('#sbFluss').value)w.fluss=$('#sbFluss').value;if($('#sbKueste')&&$('#sbKueste').value)w.kueste=$('#sbKueste').value;if($('#sbHuegel')&&$('#sbHuegel').checked)w.huegel=true;
  if($('#sbArt').value==='slum')w.art='slum';
  if($('#sbPosten')&&$('#sbPosten').value){w.posten=$('#sbPosten').value;w.ortSeite=$('#sbOrtSeite').value;w.arb=Math.max(1,Math.min(16,+$('#sbLeute').value|0))}return w}
@@ -119,10 +124,21 @@ function echtLaden(seed){if(E.welt&&E.welt.seed===seed)return Promise.resolve(E.
    var WG=window.AT3WG,O=window.AT3ORTE,SL=window.AT3_STADTLISTE,t=performance.now(),e=WG.erde(seed,1),A=WG.ansicht(e.buffer);
    E.welt={seed:seed,A:A,WG:WG,ON:window.AT3ORTSNAMEN,AP:window.AT3POSTEN,OB:window.AT3ORTSBILD,ms:performance.now()-t,
     D:{O:O,DD:O.daten(E.gebJ,r[0],r[1]),SL:SL,SLD:SL.daten(E.gebJ),REL:r[2].religionen,KK:r[1].kulturkreise}};return E.welt})}
+// N11b5b: Wassermaske des echten Orts wie im Ortskern (ortskern.js maske), einmal je Welt und Ort gemerkt; Höhe am Ortspunkt aus dem Gelände der Welt
+function maske(){var Wl=E.welt,x=E.echt;if(!Wl||!x||!Wl.OB.wasserMaske)return null;var key=Wl.seed+':'+x.k;if(E.maskeKey===key)return E.maske;
+ try{var G=Wl.WG,p=Wl.OB.punkt(G,Wl.seed,Wl.A,x.k),puf=new Uint8Array(G.GEL_BYTES),cx=p[0]>>6,cy=p[1]>>6,b=G.ausschnitt(Wl.A,cx,cy,puf);G.gelaende({seed:Wl.seed,cx:cx,cy:cy,daten:b});
+  var h0=new Uint16Array(b.buffer,b.byteOffset,G.FELDER)[((p[1]&63)<<6)|(p[0]&63)];E.maske=Wl.OB.wasserMaske(G,Wl.seed,Wl.A,x.k,x.w.roh.g,h0,puf,0,false)}catch(e){E.maske=null}
+ E.maskeKey=key;return E.maske}
+// N11b5b: Brückenbilder wie im Bildkern vorbereitet (bruebild.js, Kartei-Bilder, fehlt eins: graues Ersatzbild), einmal
+function bruVor(){if(E.bru!==undefined)return E.bru;var BR=window.AT3BRUBILD;if(!BR||!N11B5B)return(E.bru=null);
+ var liste=BR.ARTEN.map(function(id){return SB.malbild(hole(id))}),grau=S.naechste(132,128,122,S.PALETTE),du=new Uint8Array(64),he=new Uint8Array(64),i,r,k;
+ for(i=0;i<64;i++){du[i]=S.dunkler(i);he[i]=i}for(r=0;r<S.REIHEN.length;r++)for(k=0;k<S.REIHEN[r].n-1;k++)he[S.START[r]+k]=S.START[r]+k+1;
+ return(E.bru={B:BR.vorbereiten(liste,grau,S.dunkler(grau),he,du),sammeln:BR.sammeln,ersatz:liste.filter(function(x){return!x}).length})}
 function echt(){var z=$('#sbEchtInfo');if(!$('#sbEcht').checked){E.echt=null;z.textContent='';neu();return}
  var seed=+$('#sbWeltSeed').value>>>0;z.textContent=E.welt&&E.welt.seed===seed?'':'Die Welt wird erschaffen … sieben Tage sind eingeplant, es dauert ein paar Sekunden.';
  setTimeout(function(){echtLaden(seed).then(function(Wl){var n=Wl.A.orte.length,k=Math.max(0,Math.min(n-1,+$('#sbOrtNr').value|0));$('#sbOrtNr').value=k;$('#sbOrtNr').max=n-1;
   E.echt={k:k,w:Wl.OB.wahl(seed,Wl.A,k,Wl.D,Wl.ON)};neu()}).catch(function(e){z.innerHTML='<span class="witz">Die Welt ist beim Erschaffen eingestürzt: '+esc(e.message)+'</span>'})},30)}
+function we0(P,w){return w.welt?'<br>Flussbrücken: keine (kein Fluss quert eine Gasse)':''}
 function echtInfo(P,w){var z=$('#sbEchtInfo');if(!w.echt||!E.echt||!E.welt){if(z&&!$('#sbEcht').checked)z.textContent='';return}var Wl=E.welt,x=E.echt.w,o=x.opt,L=Wl.OB.lage(Wl.WG,Wl.seed,Wl.A,E.echt.k,P),
   halb=Wl.AP.halb(x.roh.g),kom=function(v){return Math.round(v).toLocaleString('de-DE')},tor=function(t){return SEITE_DE[t.seite]+' ('+kom(t.x)+', '+kom(t.y)+')'};
  z.innerHTML='<b>'+esc(x.name)+'</b> · Ort '+E.echt.k+' von '+Wl.A.orte.length+' · '+kom(o.liste.einw)+' Einwohner · Biom '+esc(o.biom)+(o.fluss?' · Fluss '+(o.fluss==='ns'?'Nord–Süd':'Ost–West'):'')+(o.kueste?' · Küste im '+SEITE_DE[o.kueste]:'')+(o.huegel?' · Burgberg':'')+(o.religion?' · Religion '+esc(o.religion):'')+
@@ -130,7 +146,7 @@ function echtInfo(P,w){var z=$('#sbEchtInfo');if(!w.echt||!E.echt||!E.welt){if(z
   '<br>In der Welt: Ecke ('+kom(L.x0)+', '+kom(L.y0)+'), '+L.W+' × '+L.W+' Felder, Mitte = Ortspunkt ('+kom(L.punkt[0])+', '+kom(L.punkt[1])+')'+
   ' · Mauertore: '+(L.tore.length?L.tore.map(tor).join(', '):'keine (offener Ort)')+' · Straßen am Bildrand: '+(L.ausgaenge.filter(function(a){return a.art==='strasse'}).map(tor).join(', ')||'keine')+
   (P.W/2>halb?'<br><span class="witz">Bild ist breiter als der Platz, den die Außenposten frei lassen: halbe Breite '+(P.W>>1)+' statt höchstens '+halb+' Felder.</span>':'')+
-  (E.ersatz?'<br><span class="witz">Plan gescheitert ('+esc(E.ersatz)+'), Ersatz ohne Vor-den-Toren-Ring.</span>':'')+(Wl.ms?' <span class="leise">· Welt gerechnet in '+kom(Wl.ms)+' ms</span>':'');Wl.ms=0}
+  (P.flussbr?'<br>Flussbrücken (N11b5b): '+P.flussbr.n+' Brücke'+(P.flussbr.n===1?'':'n')+', '+(P.flussbr.st.length/5)+' Stücke, '+P.flussbr.br.map(function(b){return b.spuren+' Spuren, '+b.L+' Felder lang, '+b.hoch+' Stufen hoch, Fahrrinne '+b.rinne+' Felder'}).join('; ')+(P.flussbr.gleich?' · '+P.flussbr.gleich+' Spuren auf eine Höhe gebracht':'')+' · Flussschiffe gibt es noch nicht, sie fahren später durch die Fahrrinne':we0(P,w))+(E.ersatz?'<br><span class="witz">Plan gescheitert ('+esc(E.ersatz)+'), Ersatz ohne Vor-den-Toren-Ring.</span>':'')+(Wl.ms?' <span class="leise">· Welt gerechnet in '+kom(Wl.ms)+' ms</span>':'');Wl.ms=0}
 function neu(){var w;try{w=wahl();if(E.probe){delete w.art;delete w.posten;w.einw=SB.PROBE_EINW}E.plan=planVon(w)}catch(e){$('#sbInfo').innerHTML='<span class="witz">'+esc(e.message)+'</span>';return}
  var B=(E.orte.biome||[]).filter(function(b){return b.id===w.biom})[0],st=(E.orte.baustile||[]).filter(function(s){return s.id===w.stil})[0];
  $('#sbBauweise').innerHTML='Bauweise im Biom: '+esc(B?B.bauweise:'')+(st?' · Baustil: '+esc(st.de)+(st.kulturen?' ('+esc(st.kulturen.join(', '))+')':''):'')+(B&&B.nurAussenposten?' · <span class="witz">Hier wohnen nur Außenposten. Und die nicht gern.</span>':'');
@@ -146,8 +162,11 @@ function neu(){var w;try{w=wahl();if(E.probe){delete w.art;delete w.posten;w.ein
   (P.gespiegelt?' · gespiegelt':'')+' · Plan '+kb.toFixed(1)+' KB im Speicher (gespeichert wird nur das Rezept: Einwohner, Biom, Stil, Seed)';
  echtInfo(P,w);fenster(P,E.umland);E.fpRoh=null;
  if(E.probe||P.g>GANZ_BIS){E.fpObj=null;$('#sbSeite').textContent='First Person nur bis Marktflecken (größere Orte wären am Stück zu groß; im Spiel nur sichtbare Kacheln).';var c=$('#sbFp');c.getContext('2d').clearRect(0,0,c.width,c.height)}else fpBau()}
+// N11b5b: Teile, die ein echter Ort mit Weltwasser braucht und die beim Öffnen nicht geladen wurden (Marktstände, Schlammböden …), aus der Kartei nachladen, dann neu bauen
+function nachladen(L,P,umland){if(!E.kartei)return;E.geholt=E.geholt||{};var ids=L.filter(function(id){return E.kartei[id]&&!E.obj[id]&&!E.geholt[id]});if(!ids.length)return;ids.forEach(function(id){E.geholt[id]=1});
+ ids.reduce(function(k,id){return k.then(function(){return lade('kartei/obj/'+id+'.json').then(function(o){E.obj[id]=o},function(){})})},Promise.resolve()).then(function(){if(E.plan===P)fenster(P,umland)})}
 // Sichtfenster (N6b2-0): Wischen wie später im Spiel; je Bild ein Schritt mit 4 ms, gezeichnet werden fertige Kacheln, sonst das Ersatzbild aus dem Plan
-function fenster(P,umland){var lauf=++E.lauf,kb=SB.kachelBauer(P,hole,{umland:umland?4:0}),z=$('#sbKarte'),PAL=S.PALETTEN[S.PALETTE].farben,bilder=new Map();E.kb=kb;
+function fenster(P,umland){var lauf=++E.lauf,kb=SB.kachelBauer(P,hole,{umland:umland?4:0,bru:P.flussbr?bruVor():null}),z=$('#sbKarte'),PAL=S.PALETTEN[S.PALETTE].farben,bilder=new Map();E.kb=kb;
  z.innerHTML='<canvas id="sbFenster" class="pixel" title="Wischen zum Verschieben"></canvas><p class="leise" id="sbZaehler"></p>';
  var cv=$('#sbFenster'),cw=Math.max(240,Math.min(z.clientWidth||360,640)),ch=Math.min(480,Math.round(cw*4/3));cv.width=cw;cv.height=ch;var x=cv.getContext('2d');x.imageSmoothingEnabled=false;
  var U=umland?4:0,vx=kb.ax-cw/2,vy=kb.ay+(P.W/2+U)*16-ch/2,zieh=null,zeit=0;
@@ -164,7 +183,7 @@ function fenster(P,umland){var lauf=++E.lauf,kb=SB.kachelBauer(P,hole,{umland:um
  (function tick(){if(lauf!==E.lauf)return;kb.schritt(4);x.clearRect(0,0,cw,ch);var vis=kb.sichtbare(),offen=[];
   vis.forEach(function(k){if(k.fertig){if(k.px)x.drawImage(kachelBild(k),k.x-vx,k.y-vy)}else offen.push(k)});ersatz(offen);
   bilder.forEach(function(b,t){var k=kb.kachel(t%kb.NX,(t/kb.NX)|0);if(!k||k.px!==b.px)bilder.delete(t)});
-  var jetzt=performance.now();if(jetzt-zeit>250){zeit=jetzt;var s=kb.stand();$('#sbZaehler').innerHTML=(s.aufgebaut?'':'Fächer werden angelegt … · ')+'Im Bild '+s.imBild+' Kacheln, davon '+(vis.length-offen.length)+' fertig'+
+  var jetzt=performance.now();if(jetzt-zeit>250){zeit=jetzt;var s=kb.stand();if(s.fehlt.length)nachladen(s.fehlt,P,umland);$('#sbZaehler').innerHTML=(s.aufgebaut?'':'Fächer werden angelegt … · ')+'Im Bild '+s.imBild+' Kacheln, davon '+(vis.length-offen.length)+' fertig'+
    ' · gehalten '+s.gehalten+' / '+kb.grenze+' ('+(s.bytes/1024).toFixed(0)+' KB) · gebaut '+s.gebaut+' · verworfen '+s.verworfen+' · Gebäudebilder '+s.haeuser+' ('+(s.hausBytes/1024).toFixed(0)+' KB)'+
    ' · größter Schritt '+s.maxMs.toFixed(1)+' ms · Fächer '+s.aufbauMs.toFixed(0)+' ms in Schritten, Index '+(s.fachBytes/1024).toFixed(0)+' KB · Rohbild '+kb.w+' × '+kb.h+' ('+s.kacheln+' Kachelplätze)'+
    (s.fehlt.length?' · <span class="witz">fehlt: '+esc(s.fehlt.join(', '))+'</span>':'')+(s.ueber?' · <span class="witz">'+s.ueber+' Gebäude größer als geschätzt</span>':'')}
