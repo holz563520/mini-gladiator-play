@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='48fddd67', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a381df34', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -371,7 +371,12 @@ function reichTipp(L,hat,ort,str){ORT_LETZT=ort||null;ORT_HTML='';STR_HTML=stras
   var wer=(ri?[L[0],L[ri]]:[L[0]]).map(function(e){return P.titelName(P.herrscher(WSEED,e),t)}).join(' › '),ch=P.chronik(WSEED,L.slice(ri),t,H.name);
   window.AT3SPIEL.herrscher={wer:wer,chronik:ch};
   REICH_HTML=esc(t('reich.antwortet',{kette:H.ketteText(L,t)}))+'<br><span class="leise">'+esc(t('person.herrscht',{wer:wer}))+'</span>'+(ch?'<br><span class="leise">'+esc(ch)+'</span>':'');infoZeigen()},function(){})}
-function karteStarten(w){var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
+// SB5 (Spielbarkeit): im Spiel den Probeboden ausblenden und #karte (Plantisch, Vorschläge, Arena-, Orts- und Objektkarten) direkt unter die Weltkarte
+// hinter #weltInfo setzen; sb5Sicht holt Knöpfe einer Karte nur so weit ins Bild wie nötig (Geist auf der Karte bleibt sichtbar). Notausschalter ?sb5=0
+var SB5_AUS=/[?&]sb5=0/.test(location.search),SB5_D=null;
+function sb5Layout(){if(SB5_AUS)return;var k=$('karte'),w=$('weltInfo');if(k.previousElementSibling!==w)w.parentNode.insertBefore(k,w.nextSibling);$('feld').hidden=true;document.body.classList.add('sb5')}
+function sb5Sicht(el){if(SB5_AUS||!el||!el.getBoundingClientRect)return;var r=el.getBoundingClientRect(),h=window.innerHeight||0;if(h&&(r.bottom>h||r.top<0))try{el.scrollIntoView({block:'nearest'})}catch(x){}}
+function karteStarten(w){sb5Layout();var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
  if(sp&&sp.start)START=sp.start;
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
@@ -649,7 +654,7 @@ function kbVorschau(d,notiz){var el=$('karte');window.AT3SPIEL.kbPlan=d;if(windo
   (q.ok?'':'<br><span class="schlecht">'+esc(t('kb.nein.sonst',{g:q.grund}))+'</span>')+(kann?'':q.ok?'<br><span class="schlecht">'+esc(t('kb.nein.no_gold'))+'</span>':'')+
   (KBV.handAn?'<br><b>'+esc(t('kb.hand.tippen'))+'</b>':'')+
   '<br>'+knopf('kbBauen','kb.bauen',kann)+(KB_GAUS?'':knopf('kbAnderswo','kb.anderswo')+knopf('kbAnderes','kb.anderes',kbSlots(p).length>0)+knopf('kbHand',KBV.handAn?'kb.hand.fertig':'kb.vonhand'))+knopf('kbZu','kb.abbrechen');
- el.innerHTML=h;
+ el.innerHTML=h;if(SB5_D!==d){SB5_D=d;sb5Sicht($('kbBauen'))}      // SB5: nur bei neuem Plan
  $('kbZu').onclick=kbZu;
  $('kbBauen').onclick=function(){$('kbBauen').disabled=true;KB_WARTE=true;KBV.handAn=false;if(KARTE&&KARTE.geist)KARTE.geist(null);KERN.befehl('kbBauen',p);var sp=bmSag('angenommen');el.innerHTML=esc(t('kb.gebaut'))+bmZeile(sp);if(!sp)sprich(t('kb.gebaut'))};
  if(KB_GAUS)return;
