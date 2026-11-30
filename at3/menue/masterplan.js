@@ -2,12 +2,12 @@
 // masterplan.js, parkgrundriss.js, gebaeuderegeln.js, pfadsinn.js und den Datentafeln). Probegelände wählen; der Masterplan wird im Weltkern gerechnet
 // (Anfrage „masterplan“, einmal je Gelände, Hintergrundkern). Gezeigt: Park-Rahmen der höchsten Stufe, die passt, die Bereiche aller Stufen ineinander,
 // die freigehaltenen Korridore, Ringmitte und Querspange, das Baupaket der gewählten Stufe und ihre Erfolgsprüfung als Liste (Geldreserve und Besucher
-// zum Ausprobieren). Seit N12d2b1 dazu der Ausbau (masterausbau.js): Querspange, Great Amphitheatre mit Abkürzungen, zweiter Eingang, Viertel. Stufen, Gebäude je Stufe und Schwellen stehen als Tabelle aus daten/masterplan.json darunter, mit Datenprüfer.
+// zum Ausprobieren). Seit N12d2b1 dazu der Ausbau (masterausbau.js): Querspange, Great Amphitheatre mit Abkürzungen, zweiter Eingang, Viertel. Seit N12d2b2 „gewachsen“ (masterwachsen.js): jede Stufe behält alles von der vorigen und bekommt einen Anbau, neu Hinzugekommenes umrahmt, Gestaltetes des Spielers markiert; Umschalter auf „neu geordnet“ (wie N12d2a). Stufen, Gebäude je Stufe und Schwellen stehen als Tabelle aus daten/masterplan.json darunter, mit Datenprüfer.
 // Bedienung deutsch (Regel 10), Spieltexte englisch aus der Datentafel. Kerne: Rechnung im Weltkern, hier nur Zeichnen bei Änderung.
 (function(){
 'use strict';
 var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
-var GEL={weit:'Weit (160 × 128, bis 3000 Besucher)',flach:'Flach',huegel:'Hügel mit Fels',eng:'Eng am Fluss',bebaut:'Bebaut, geschützte Fläche',winzig:'Winzig',schachtel:'Schachtel'};
+var GEL={weit:'Weit (160 × 128, bis 3000 Besucher)',flach:'Flach',huegel:'Hügel mit Fels',eng:'Eng am Fluss',bebaut:'Bebaut, geschützte Fläche',gestaltet:'Weit mit eigener Gestaltung (geschützt)',winzig:'Winzig',schachtel:'Schachtel'};
 var TEIL={spange:'Querspange der Acht',mitte:'Great Amphitheatre in der Mitte',abkuerzung:'Abkürzungen',eingang2:'zweiter Eingang'};
 var GR_DE={loop:'voller Ring',postponed:'Ring, Buden verschoben',mitte_frei:'voller Ring, Mitte frei',too_small:'passt nicht mehr auf das Gelände',no_space:'kein Platz im Bereich'};
 var PP={kreislauf:'Besucherkreislauf je Attraktion',essen:'Essen',trinken:'Trinken',latrine:'Latrinen',schleife:'Schleifen unter Obergrenze',ausgang:'Ausgang erreichbar',reserve:'Geldreserve'};
@@ -15,16 +15,16 @@ var FB={0:'#cdb98a',1:'#9a8a6a',2:'#c9862a',3:'#5a4a3a',4:'#4a6a8a',5:'#8a7aa0'}
 var KF={1:'#8a6a3a',2:'#b49a6a',3:'#c9862a',4:'#5a6a4a'},GF={attraktion:'#6a2a1a',bude:'#a0502a',tuer:'#3a3a3a'};
 var SF=['#2a6a2a','#2a4a8a','#8a5a1a','#7a1a5a'];
 window.AT3_MASTERPLAN={aufbauen:function(el){
- return Promise.all(['gebaeuderegeln.js','pfadsinn.js','parkgrundriss.js','masterplan.js','masterausbau.js','daten/parkgrundriss.json','daten/gebaeuderegeln.json','daten/gebaeude.json','daten/wegklassen.json','daten/masterplan.json']
+ return Promise.all(['gebaeuderegeln.js','pfadsinn.js','parkgrundriss.js','masterplan.js','masterausbau.js','masterwachsen.js','daten/parkgrundriss.json','daten/gebaeuderegeln.json','daten/gebaeude.json','daten/wegklassen.json','daten/masterplan.json']
   .map(function(f){return AT3ED.lade('welt',f)})).then(function(x){
-  var PG=window.AT3PARK,MP=window.AT3MASTER,C={P:x[5],R:x[6],KAT:x[7].gebaeude,W:x[8],M:x[9]},AU=window.AT3AUSBAU,M=C.M,D=MP.datenPruefen(M,C.KAT,C.P),wk=null,nr=0,warte={};
+  var PG=window.AT3PARK,MP=window.AT3MASTER,C={P:x[6],R:x[7],KAT:x[8].gebaeude,W:x[9],M:x[10]},AU=window.AT3AUSBAU,M=C.M,D=MP.datenPruefen(M,C.KAT,C.P),wk=null,nr=0,warte={};
   var h='<h3>Masterplan in Ausbaustufen</h3><p class="leise">Der Park wächst nach einem Plan aus dem Gelände, nicht Gebäude für Gebäude ins Blaue. '+
    'Die Standortsuche (N12d) sucht zuerst Platz für die höchste Stufe, die passt; ihr Rahmen ist der Park. Jede kleinere Stufe bekommt darin einen eigenen Bereich an derselben Eingangsseite, '+
    'was spätere Stufen brauchen, bleibt als Korridor frei (dazu Ringmitte für das Great Amphitheatre und Querspange der Acht). Die nächste Stufe wird erst vorgeschlagen, wenn die Erfolgsprüfung grün ist. '+
    'Gerechnet wird einmal je Gelände im Weltkern. Zahlen sind Vorschläge (Regel 11).</p>'+
    '<p class="'+(D.fehler.length?'witz':'leise')+'">Datenprüfer: '+D.fehler.length+' Fehler'+(D.fehler.length?'':' – der Baumeister nickt, der Erfinder hat schon Stufe 5 gezeichnet.')+'</p>'+
    (D.fehler.length?'<ul>'+D.fehler.map(function(f){return'<li class="witz">'+esc(f.id)+': '+esc(f.text)+'</li>'}).join('')+'</ul>':'')+
-   '<div class="wZeile"><select id="mpGel">'+C.P.muster.concat(['weit']).map(function(n){return'<option value="'+n+'">'+esc(GEL[n]||n)+'</option>'}).join('')+'</select></div>'+
+   '<div class="wZeile"><select id="mpGel">'+C.P.muster.concat(['weit','gestaltet']).map(function(n){return'<option value="'+n+'">'+esc(GEL[n]||n)+'</option>'}).join('')+'</select> <label><input type="checkbox" id="mpWachs" checked> gewachsen (N12d2b2)</label></div>'+
    '<p class="leise">Rahmen je Stufe farbig (1 grün, 2 blau, 3 ocker, 4 purpur), Korridore der späteren Stufen schraffiert, Ringmitte und Querspange gestrichelt; '+
    'darin das Baupaket der gewählten Stufe wie in der Standortsuche.</p>'+
    '<canvas id="mpFlaeche" class="pixel" style="max-width:100%;touch-action:manipulation;border:3px solid var(--rand)"></canvas>'+
@@ -35,7 +35,7 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    '<p class="leise">Je Bude versorgt: Essen '+M.werte.proBude.essen+', Trinken '+M.werte.proBude.trinken+', Latrine '+M.werte.proBude.latrine+' Besucher · Schleife fasst '+M.werte.personenJeFeld+' je Feld · gleichzeitig wartend '+Math.round(M.werte.anteilWartend*100)+' %.</p>';
   el.innerHTML=h;
   var cv=el.querySelector('#mpFlaeche'),out=el.querySelector('#mpErg'),stEl=el.querySelector('#mpStufen'),pr=el.querySelector('#mpPruef'),gel=el.querySelector('#mpGel'),
-   gold=el.querySelector('#mpGold'),bes=el.querySelector('#mpBes'),G=null,E=null,si=0,S=5;
+   gold=el.querySelector('#mpGold'),wachs=el.querySelector('#mpWachs'),bes=el.querySelector('#mpBes'),G=null,E=null,si=0,S=5;
   function rechne(){G=MP.muster(gel.value);var auf={w:G.w,h:G.h,g:G.g,erd:G.erd},t0=performance.now(),id=++nr;out.innerHTML='<p class="leise">Der Baumeister zeichnet vier Stufen …</p>';pr.innerHTML='';
    function fertig(erg,kern,zw){if(id!==nr)return;E=erg;E.dauer=performance.now()-t0;E.kern=kern;E.zw=zw;si=Math.max(0,E.top);zeigen()}
    try{if(!wk){wk=new Worker('weltkern.js'+location.search);wk.onmessage=function(m){var d=m.data;if(d.art==='masterplan'&&warte[d.id]){var f=warte[d.id];delete warte[d.id];f(d)}}}
@@ -44,14 +44,19 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    catch(e){fertig(MP.rechnen(auf,C),'Hauptkern',false)}}
   function zeigen(){var c=cv.getContext('2d'),i,x,y;cv.width=G.w*S;cv.height=G.h*S;
    for(i=0;i<G.w*G.h;i++){x=i%G.w;y=(i/G.w)|0;c.fillStyle=FB[G.g[i]]||'#000';c.fillRect(x*S,y*S,S,S);if(G.erd[i]&&!G.g[i]){c.fillStyle='rgba(60,40,20,'+Math.min(.5,G.erd[i]*.12)+')';c.fillRect(x*S,y*S,S,S)}}
-   var st=E.stufen[si]||null,au=st&&st.ausbau,v=st&&st.vorschlag&&au?AU.mitAusbau(st.vorschlag,au):st&&st.vorschlag;
+   var st=E.stufen[si]||null,wa=wachs.checked&&st&&st.wachsen&&st.wachsen.gesamt?st.wachsen:null,au=wa?wa.ausbau:st&&st.ausbau,v=wa?wa.gesamt:st&&st.vorschlag&&au?AU.mitAusbau(st.vorschlag,au):st&&st.vorschlag;
    if(st){c.save();st.korridore.forEach(function(k){c.fillStyle='rgba(40,30,20,.18)';c.fillRect(k.x*S,k.y*S,k.w*S,k.h*S)});c.restore();
     st.frei.forEach(function(f){c.setLineDash([4,3]);c.strokeStyle='#3a2a1a';c.lineWidth=1;c.strokeRect(f.x*S+.5,f.y*S+.5,f.w*S-1,f.h*S-1);c.setLineDash([])})}
    if(v){v.wege.forEach(function(f){c.fillStyle=KF[f[2]];c.fillRect(f[0]*S,f[1]*S,S,S)});
     v.anschluss.forEach(function(f){c.fillStyle='#d8c8a0';c.fillRect(f[0]*S+1,f[1]*S+1,S-2,S-2)});
     v.gebaeude.forEach(function(g){c.fillStyle=GF[g.art]||'#000';c.fillRect(g.x*S+1,g.y*S+1,g.w*S-2,g.h*S-2);
      if(g.haus)[g.haus.ein,g.haus.aus].forEach(function(p,j){c.fillStyle=j?'#b02a1a':'#2a8a2a';c.fillRect(p[0]*S,p[1]*S,S,S)})})}
-   if(au)(au.viertel||[]).forEach(function(q,j){c.strokeStyle=['#b02a1a','#2a6a2a','#7a1a5a'][j%3];c.lineWidth=2;c.setLineDash([2,2]);c.strokeRect(q.x*S-2,q.y*S-2,q.w*S+4,q.h*S+4);c.setLineDash([]);
+   if(wa&&wa.art==='anbau'){c.strokeStyle='#fff';c.lineWidth=1;wa.neu.wege.forEach(function(f){c.strokeRect(f[0]*S+.5,f[1]*S+.5,S-1,S-1)});
+    wa.neu.gebaeude.forEach(function(g){c.strokeRect(g.x*S+.5,g.y*S+.5,g.w*S-1,g.h*S-1)});c.fillStyle='#ffe060';wa.verbindung.wege.forEach(function(f){c.fillRect(f[0]*S+1,f[1]*S+1,S-2,S-2)})}
+   if(wa&&wa.gestaltet){var q0=wa.gestaltet;c.strokeStyle='#e03030';c.lineWidth=2;c.setLineDash([5,3]);c.strokeRect(q0.x*S-1,q0.y*S-1,q0.w*S+2,q0.h*S+2);c.setLineDash([])}
+   if(wa)(wa.viertel||[]).forEach(function(q,j){c.strokeStyle=['#b02a1a','#2a6a2a','#7a1a5a'][j%3];c.lineWidth=2;c.setLineDash([2,2]);c.strokeRect(q.x*S-2,q.y*S-2,q.w*S+4,q.h*S+4);c.setLineDash([]);
+    c.fillStyle='#1a1008';c.font='bold 11px sans-serif';c.fillText(q.name,q.x*S,q.y*S-4)});
+   if(au&&!wa)(au.viertel||[]).forEach(function(q,j){c.strokeStyle=['#b02a1a','#2a6a2a','#7a1a5a'][j%3];c.lineWidth=2;c.setLineDash([2,2]);c.strokeRect(q.x*S-2,q.y*S-2,q.w*S+4,q.h*S+4);c.setLineDash([]);
     c.fillStyle='#1a1008';c.font='bold 11px sans-serif';c.fillText(q.name,q.x*S,q.y*S-4)});
    if(au&&au.eingang2){c.fillStyle='#fff';c.beginPath();c.arc(au.eingang2[0]*S+S/2,au.eingang2[1]*S+S/2,S*.7,0,7);c.fill()}
    E.stufen.forEach(function(s,j){if(!s.bereich)return;var b=s.bereich;c.strokeStyle=SF[j%SF.length];c.lineWidth=j===si?3:1.5;c.strokeRect(b.x*S+1,b.y*S+1,b.w*S-2,b.h*S-2)});
@@ -63,17 +68,21 @@ window.AT3_MASTERPLAN={aufbauen:function(el){
    if(!E.ok&&E.erste)t+='<p class="witz">Erste Stufe: '+esc(PG.text(E.erste.grund,C.P))+(E.erste.groesste?' · größte freie Fläche '+E.erste.groesste.w+' × '+E.erste.groesste.h+', nötig etwa '+E.erste.braucht.w+' × '+E.erste.braucht.h:'')+'</p>';
    if(st&&st.bereich)t+='<p>Stufe '+st.nr+' „'+esc(st.name)+'“: Bereich '+st.bereich.w+' × '+st.bereich.h+' ab ('+st.bereich.x+', '+st.bereich.y+'), '+st.korridore.length+' Korridore frei für spätere Stufen'+
     (st.frei.length?', dazu '+st.frei.map(function(f){return f.art==='mitte'?'Ringmitte '+f.w+' × '+f.h+' für '+esc(f.ids.join(', ')):'Querspange '+f.w+' × '+f.h}).join(', '):'')+
-    (v?' · Paket '+v.gebaeude.length+' Gebäude, '+v.kosten.gold+' G Wege':' · kein Paket')+(v&&v.verschoben&&v.verschoben.length?' · verschoben: '+esc(v.verschoben.join(', ')):'')+'</p>';
+    (v?' · Paket '+v.gebaeude.length+' Gebäude'+(v.kosten?', '+v.kosten.gold+' G Wege':''):' · kein Paket')+(v&&v.verschoben&&v.verschoben.length?' · verschoben: '+esc(v.verschoben.join(', ')):'')+'</p>';
    if(au)t+='<p>Ausbau (N12d2b1): '+(au.teile.length?esc(au.teile.map(function(x){return TEIL[x]||x}).join(', ')):'nichts')+
     (au.blick?' · Amphitheatre '+(au.blick==='ring'?'mit Rundgang zum Ring':'zur Abkürzung'):'')+' · '+au.kosten+' G · Path sense '+(au.pfad.ok?'🟢':'🔴 '+esc(au.pfad.fehler.join(', ')))+
     (au.pfad.hinweise.length?' · Hinweise: '+esc(au.pfad.hinweise.join(', ')):'')+'</p>'+
     (au.hinweise.length?'<p class="witz">'+au.hinweise.map(function(h){return'„'+esc(M.en[h]||h)+'“'}).join(' ')+'</p>':'')+
     (au.viertel.length?'<p class="leise">Viertel: '+au.viertel.map(function(q){return esc(q.name)+' ('+esc(q.gebaeude.join(', '))+')'}).join(' · ')+'</p>':'');
+   if(wa)t+='<p>Wachsen (N12d2b2): '+({start:'erste Stufe',anbau:'Anbau an Stufe '+(si)+' – nichts wird abgerissen',neu:'neu geordnet (kein Anbau passt)'}[wa.art]||wa.art)+
+    (wa.anbau?' · Anbauring '+wa.anbau.w+' × '+wa.anbau.h+', Verbindungsweg '+wa.verbindung.wege.length+' Felder (gelb)':'')+' · '+wa.kosten+' G neu · Path sense '+(wa.pfad&&wa.pfad.ok?'🟢':'🔴 '+esc(wa.pfad?wa.pfad.fehler.join(', '):''))+
+    ' · '+(E.wachsenMs|0)+' ms, '+(E.wachsenSuchen|0)+' Suchen</p>'+(wa.hinweise.length?'<p class="witz">'+wa.hinweise.map(function(h){return'„'+esc(M.en[h]||h)+'“'}).join(' ')+'</p>':'')+
+    (wa.gestaltet?'<p class="leise">Eigene Gestaltung im Weg: '+wa.gestaltet.felder+' Felder (rot gestrichelt), der Plan geht darum herum.</p>':'');
    out.innerHTML=t;pruef()}
   function pruef(){var st=E&&E.stufen[si];if(!st||!st.vorschlag){pr.innerHTML='';return}var md=JSON.parse(JSON.stringify(M.stufen[si]));if(bes.value!=='')md.besucher=+bes.value;
-   var zu=MP.zustandAusPaket(st.ausbau?AU.mitAusbau(st.vorschlag,st.ausbau):st.vorschlag,md,C,gold.value===''?null:+gold.value),r=MP.naechste(E,si,zu,M);
+   var wa=wachs.checked&&st.wachsen&&st.wachsen.gesamt,zu=MP.zustandAusPaket(wa?st.wachsen.gesamt:st.ausbau?AU.mitAusbau(st.vorschlag,st.ausbau):st.vorschlag,md,C,gold.value===''?null:+gold.value),r=MP.naechste(E,si,zu,M);
    pr.innerHTML='<h4>Erfolgsprüfung Stufe '+st.nr+' ('+zu.besucher+' Besucher)</h4><table class="tabelle"><tr><th>Punkt</th><th>ist</th><th>soll</th><th></th></tr>'+r.liste.map(function(p){
      return'<tr><td>'+esc(PP[p.id]||p.id)+'</td><td>'+esc(Array.isArray(p.ist)?p.ist.join(', '):p.ist==null?'?':p.ist)+'</td><td>'+esc(p.soll)+'</td><td>'+(p.ok===true?'🟢':p.ok===null?'⚪':'🔴')+'</td></tr>'}).join('')+'</table>'+
     '<p class="'+(r.gruen?'leise':'witz')+'">„'+esc(r.text)+'“'+(r.naechste!=null?' → nächster Vorschlag: Stufe '+(r.naechste+1)+' '+esc(M.stufen[r.naechste].name):'')+'</p>'}
-  gel.onchange=rechne;gold.oninput=pruef;bes.oninput=pruef;rechne()})}};
+  gel.onchange=rechne;wachs.onchange=zeigen;gold.oninput=pruef;bes.oninput=pruef;rechne()})}};
 })();

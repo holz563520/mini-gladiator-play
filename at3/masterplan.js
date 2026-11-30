@@ -10,14 +10,14 @@
 // (Anfrage „masterplan“, einmal je Gelände, Ergebnis nach Geländeabdruck zwischengespeichert, nie je Bild). Kosten wachsen nur mit der Parkfläche.
 // Bis zu 3000 Besucher (Thomas, 29.11.2026): Schleifen je Stufe länger (daten: schlange), Probegelände „weit“ 160 × 128 für die großen Stufen.
 // Wiederverwendet: suchen(), bauen(), Feldcodes und Probegelände aus parkgrundriss.js, Regeln aus gebaeuderegeln.js. Notausschalter ?n12d2=0 (Weltkern
-// antwortet „aus“). Acht, Great Amphitheatre in der Mitte und zweiter Eingang als echte Wege: masterausbau.js (N12d2b1, Stufe.ausbau). Noch nicht: Anschluss an Plantisch und Spiel (N12d2c).
+// antwortet „aus“). Wachsen statt neu ordnen: masterwachsen.js (N12d2b2, Stufe.wachsen; paket(plan,s) gibt das Paket einer Stufe). Acht, Great Amphitheatre in der Mitte und zweiter Eingang als echte Wege: masterausbau.js (N12d2b1, Stufe.ausbau). Noch nicht: Anschluss an Plantisch und Spiel (N12d2c).
 (function(root){
 'use strict';
 var DIRS=[[0,1],[1,0],[0,-1],[-1,0]];   // Eingangsseite nach außen je Drehung des Pakets (wie parkgrundriss.js drehen())
 
-function libs(){var PG=root.AT3PARK,GR=root.AT3REGELN,AU=root.AT3AUSBAU;
- if((!PG||!GR||!AU)&&typeof require==='function'){PG=PG||require('./parkgrundriss.js');GR=GR||require('./gebaeuderegeln.js');try{AU=AU||require('./masterausbau.js')}catch(e){}}
- return{PG:PG,GR:GR,AU:AU}}
+function libs(){var PG=root.AT3PARK,GR=root.AT3REGELN,AU=root.AT3AUSBAU,WA=root.AT3WACHSEN;
+ if((!PG||!GR||!AU||!WA)&&typeof require==='function'){PG=PG||require('./parkgrundriss.js');GR=GR||require('./gebaeuderegeln.js');try{AU=AU||require('./masterausbau.js')}catch(e){}try{WA=WA||require('./masterwachsen.js')}catch(e){}}
+ return{PG:PG,GR:GR,AU:AU,WA:WA}}
 
 // ── Bedarf einer Stufe: alle Gebäude bis einschließlich dieser Stufe (ohne die für die Mitte) ──
 function bedarf(M,s){var L=[];for(var i=0;i<=s&&i<M.stufen.length;i++)L=L.concat(M.stufen[i].neu||[]);return L}
@@ -29,8 +29,11 @@ function stueckeVon(ids,C){var kat={},L=[];(C.KAT||[]).forEach(function(g){kat[g
 function cStufe(C,s,z){var q=C.M.stufen[s]&&C.M.stufen[s].schlange;if(!q&&!z)return C;var P2=JSON.parse(JSON.stringify(C.P));if(q)P2.werte.schlange=q;if(z)P2.werte.zuschlag=[z,z+6];
  return{P:P2,R:C.R,KAT:C.KAT,W:C.W,GR:C.GR,PS:C.PS,PG:C.PG,M:C.M}}
 // Probegelände: die aus parkgrundriss.js, dazu „weit“ (160 × 128, flach, Straße am Südrand) für die großen Stufen
-function muster(name,seed){var PG=libs().PG;if(name!=='weit')return PG.muster(name,seed);var w=160,h=128,g=new Uint8Array(w*h),erd=new Uint8Array(w*h);
- for(var x=0;x<w;x++)g[(h-1)*w+x]=PG.WEG;return{name:name,w:w,h:h,g:g,erd:erd,parktor:null}}
+// N12d2b2: „gestaltet“ = „weit“ mit vom Spieler gestalteten (geschützten) Flächen neben dem ersten Ring, wo der Park sonst hinwachsen würde
+function muster(name,seed){var PG=libs().PG;if(name!=='weit'&&name!=='gestaltet')return PG.muster(name,seed);var w=160,h=128,g=new Uint8Array(w*h),erd=new Uint8Array(w*h),x,y;
+ for(x=0;x<w;x++)g[(h-1)*w+x]=PG.WEG;
+ if(name==='gestaltet'){for(y=96;y<122;y++)for(x=60;x<72;x++)g[y*w+x]=PG.GESCHUETZT;for(y=60;y<70;y++)for(x=40;x<56;x++)g[y*w+x]=PG.GESCHUETZT}
+ return{name:name,w:w,h:h,g:g,erd:erd,parktor:null}}
 
 // ── Rechtecke ──
 function innen(a,b){return a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h}
@@ -95,6 +98,8 @@ function rechnen(gel,C){C=C||{};var L=libs();C.PG=C.PG||L.PG;C.GR=C.GR||L.GR;var
   erg.stufen.push(o)}
  // N12d2b1: Querspange, Great Amphitheatre mit Abkürzungen und zweiter Eingang als echte Wege (masterausbau.js; ohne die Datei oder mit C.ohneAusbau wie N12d2a)
  if(L.AU&&!C.ohneAusbau)L.AU.ausbauen(erg,gel,C);
+ // N12d2b2: jede Stufe wächst aus der vorigen (masterwachsen.js, Ergebnis je Stufe in „wachsen“; vorschlag und ausbau bleiben wie oben; ohne Ausbau oder mit C.ohneWachsen nicht)
+ if(L.WA&&L.AU&&!C.ohneAusbau&&!C.ohneWachsen)L.WA.wachsen(erg,gel,C);
  erg.ms=Date.now()-t0;return erg}
 
 // ── Erfolgsprüfung ──
@@ -149,10 +154,12 @@ function datenPruefen(M,KAT,P){var F=[];function f(id,t){F.push({id:id,text:t})}
  if(!(W.anteilWartend>=0&&W.anteilWartend<=1))f('anteilWartend','Anteil 0 bis 1');if(!(W.ausgangAnteil>0&&W.ausgangAnteil<=1))f('ausgangAnteil','Anteil über 0 bis 1');
  ['essen','trinken','latrine'].forEach(function(g){if(!(W.proBude&&W.proBude[g]>0))f('proBude.'+g,'Zahl > 0 fehlt');
   if(P&&P.versorgung&&!(P.versorgung[g]||[]).length)f('versorgung.'+g,'in parkgrundriss.json fehlt die Gruppe')});
- (M.pruefpunkte||[]).concat(['gruen','rot','letzte','no_plan','kleiner','corridor','mitte','spange']).forEach(function(k){if(!M.en||!M.en[k])f('en.'+k,'englischer Text fehlt')});
+ (M.pruefpunkte||[]).concat(['gruen','rot','letzte','no_plan','kleiner','corridor','mitte','spange','anbau','verbindung','regrow_reordered','regrow_no_connection','expansion_no_fit','corridor_built']).forEach(function(k){if(!M.en||!M.en[k])f('en.'+k,'englischer Text fehlt')});
  return{fehler:F}}
 
 var MP={rechnen:rechnen,muster:muster,vorgabe:vorgabe,pruefen:pruefen,zustandAusPaket:zustandAusPaket,naechste:naechste,abdruck:abdruck,datenPruefen:datenPruefen,
- bedarf:bedarf,mitte:mitte,minus:minus,innen:innen,bereich:bereich,DIRS:DIRS};
+ bedarf:bedarf,mitte:mitte,minus:minus,innen:innen,bereich:bereich,DIRS:DIRS,
+ stueckeVon:stueckeVon,cStufe:cStufe,zuschlagMitte:zuschlagMitte,   // N12d2b2 (masterwachsen.js)
+ paket:function(plan,s){var WA=libs().WA;if(WA)return WA.paket(plan,s);var st=plan&&plan.stufen&&plan.stufen[s];return st?st.vorschlag:null}};
 if(typeof module!=='undefined'&&module.exports)module.exports=MP;else root.AT3MASTER=MP;
 })(typeof self!=='undefined'?self:this);

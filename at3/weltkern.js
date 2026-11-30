@@ -196,15 +196,18 @@ function parkgrundriss(d){if(PG_AUS){self.postMessage({art:'parkgrundriss',id:d.
   .catch(function(x){self.postMessage({art:'parkgrundriss',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
 // N12d2a Masterplan in Ausbaustufen: masterplan.js (mit parkgrundriss.js) und daten/masterplan.json erst mit der ersten Anfrage. Auftrag {w,h,g,erd,parktor} wie N12d;
 // gerechnet wird einmal je Gelände: Ergebnis nach Geländeabdruck zwischengespeichert (neu nur bei Geländeänderung, nie je Bild). Notausschalter ?n12d2=0 (Antwort „aus“).
-var MP_AUS=/[?&]n12d2=0/.test(self.location.search), AU_AUS=/[?&]n12d2b=0/.test(self.location.search), mpDaten=null, mpZwischen=new Map();
+var MP_AUS=/[?&]n12d2=0/.test(self.location.search), AU_AUS=/[?&]n12d2b=0/.test(self.location.search), WA_AUS=/[?&]n12d2b2=0/.test(self.location.search), mpDaten=null, mpZwischen=new Map();
 function masterplan(d){if(MP_AUS||PG_AUS){self.postMessage({art:'masterplan',id:d.id,aus:true,erg:null});return}
- var q=self.location.search;if(!self.AT3REGELN)importScripts('gebaeuderegeln.js'+q);if(!self.AT3PFAD)importScripts('pfadsinn.js'+q);if(!self.AT3PARK)importScripts('parkgrundriss.js'+q);if(!self.AT3MASTER)importScripts('masterplan.js'+q);if(!AU_AUS&&!self.AT3AUSBAU)importScripts('masterausbau.js'+q);   // N12d2b1: Ausbau, ?n12d2b=0 aus
+ var q=self.location.search;if(!self.AT3REGELN)importScripts('gebaeuderegeln.js'+q);if(!self.AT3PFAD)importScripts('pfadsinn.js'+q);if(!self.AT3PARK)importScripts('parkgrundriss.js'+q);if(!self.AT3MASTER)importScripts('masterplan.js'+q);if(!AU_AUS&&!self.AT3AUSBAU)importScripts('masterausbau.js'+q);if(!AU_AUS&&!WA_AUS&&!self.AT3WACHSEN)importScripts('masterwachsen.js'+q);   // N12d2b1: Ausbau, ?n12d2b=0 aus; N12d2b2: Wachsen, ?n12d2b2=0 aus
  function j(u){return fetch(u).then(function(r){return r.json()})}
  (mpDaten?Promise.resolve(mpDaten):Promise.all([j('daten/parkgrundriss.json'),j('daten/gebaeuderegeln.json'),j('daten/gebaeude.json'),j('daten/wegklassen.json'),j('daten/masterplan.json')])
    .then(function(x){mpDaten={P:x[0],R:x[1],KAT:x[2].gebaeude,W:x[3],M:x[4]};return mpDaten}))
   .then(function(C){var t=performance.now(),erg=null,f=null,ab=0,alt=false;
+   // N12d2b2: Auftrag mit Weltlage (welt:{x,y}) → was der Spieler gestaltet hat (AT3GEST, N12ga), wird im Gelände geschützt; der Plan geht darum herum
+   if(d.auftrag&&d.auftrag.welt&&self.AT3WACHSEN&&!self.AT3GEST)try{importScripts('gestaltung.js'+q)}catch(x){}
+   if(d.auftrag&&d.auftrag.welt&&self.AT3GEST&&self.AT3WACHSEN)self.AT3WACHSEN.gestaltung(d.auftrag,function(X,Y){return self.AT3GEST.geschuetzt(z,X,Y)});
    try{ab=self.AT3MASTER.abdruck(d.auftrag,C.M,C.P);if(mpZwischen.has(ab)){erg=mpZwischen.get(ab);alt=true}
-    else{erg=self.AT3MASTER.rechnen(d.auftrag,{P:C.P,R:C.R,KAT:C.KAT,W:C.W,M:C.M,ohneAusbau:AU_AUS});if(mpZwischen.size>=4)mpZwischen.delete(mpZwischen.keys().next().value);mpZwischen.set(ab,erg)}}catch(x){f=String(x&&x.message||x)}
+    else{erg=self.AT3MASTER.rechnen(d.auftrag,{P:C.P,R:C.R,KAT:C.KAT,W:C.W,M:C.M,ohneAusbau:AU_AUS,ohneWachsen:WA_AUS});if(mpZwischen.size>=4)mpZwischen.delete(mpZwischen.keys().next().value);mpZwischen.set(ab,erg)}}catch(x){f=String(x&&x.message||x)}
    self.postMessage({art:'masterplan',id:d.id,erg:erg,fehler:f,abdruck:ab,zwischen:alt,ms:performance.now()-t})})
   .catch(function(x){self.postMessage({art:'masterplan',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
 self.onmessage=function(e){var d=e.data;

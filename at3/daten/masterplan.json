@@ -1,6 +1,6 @@
 {
  "format": "at3-masterplan",
- "version": 3,
+ "version": 4,
  "hinweis": "N12d2a (29.11.2026, AT3_NEUAUSRICHTUNG.md 3.4 „Ausbaustufen“): Stufen, Gebäude je Stufe und Schwellen der Erfolgsprüfung für masterplan.js. Alle Zahlen und Namen sind Vorschläge (Regel 11). Gebäude je Stufe: nur die neuen; jede Stufe enthält alle Gebäude der Stufen davor. „mitte“: Gebäude für die Ringmitte (Great Amphitheatre, als echtes Gebäude mit Schleife und Abkürzungen seit N12d2b1, masterausbau.js). „viertel“: welche Attraktionen zu welchem Viertel gehören (N12d2b1). Version 3: Viertel und Ausbau. Bänke und Abfallgruben (Kleinzeug) kommen mit N12c2b. Version 2 (Thomas, 29.11.2026): bis zu 3000 Besucher wie in RollerCoaster Tycoon; „schlange“ = Felder Warteschleife je Attraktion in dieser Stufe (gerade, Zickzack mit N12e).",
  "stufen": [
   {"nr": 1, "id": "first-loop", "name": "First Loop", "grundriss": "ring", "besucher": 200, "schlange": 3, "reserve": 200,
@@ -18,7 +18,12 @@
   "proBude": {"essen": 750, "trinken": 750, "latrine": 1000},
   "anteilWartend": 0.06,
   "personenJeFeld": 6,
-  "ausgangAnteil": 1
+  "ausgangAnteil": 1,
+  "wachsenSuchen": 8,
+  "wachsenJeSeite": 2,
+  "wachsenGut": 3,
+  "wachsenAusbauMalus": 400,
+  "gestaltetRand": 6
  },
  "werteText": {
   "spiel": "so viele Felder Spielraum bekommt der Bereich einer Stufe über ihr Baupaket hinaus (links, rechts und nach hinten)",
@@ -26,7 +31,12 @@
   "proBude": "so viele Besucher versorgt eine Bude ihrer Gruppe (Essen, Trinken, Latrine)",
   "anteilWartend": "Anteil der Besucher, der gleichzeitig in Schleifen steht (für die Prüfung eines geplanten Pakets; im Spiel zählt N12e die echten)",
   "personenJeFeld": "so viele Wartende fasst ein Feld Warteschleife (Obergrenze der Schleife)",
-  "ausgangAnteil": "dieser Anteil der Besucherwege muss den Ausgang erreichen (1 = von überall)"
+  "ausgangAnteil": "dieser Anteil der Besucherwege muss den Ausgang erreichen (1 = von überall)",
+  "wachsenSuchen": "N12d2b2: so viele Standortsuchen für den Anbau einer Stufe höchstens (keine Endlossuche)",
+  "wachsenJeSeite": "so viele Lagen für den Verbindungsweg je Ringseite werden versucht",
+  "wachsenGut": "nach so vielen passenden Anbauten wird der beste genommen",
+  "wachsenAusbauMalus": "Punktabzug je fehlendem Ausbauteil (Querspange, Mitte, zweiter Eingang) im Anbau",
+  "gestaltetRand": "so viele Felder um den gewachsenen Park wird nach Gestaltetem des Spielers geschaut"
  },
  "viertel": {
   "kampf": {"name": "The Blood Quarter", "ids": ["fighting-pit", "arena", "hall-of-dead", "training-yard"]},
@@ -59,6 +69,12 @@
   "spange_no_fit": "The cross path does not fit. The figure eight stays a zero.",
   "mitte_no_fit": "The Great Amphitheatre does not fit in the middle yet. The middle stays empty and expectant.",
   "second_gate_no_fit": "No room for a second entrance at the back.",
-  "second_gate_no_road": "The second entrance leads nowhere. Yet."
+  "second_gate_no_road": "The second entrance leads nowhere. Yet.",
+  "anbau": "The park grows. Nothing is torn down; the old loop simply gets a longer walk.",
+  "verbindung": "Connecting path through the service road. The carts will wait. They always do.",
+  "regrow_reordered": "No room to grow from the last stage. This stage would mean tearing down and starting over.",
+  "regrow_no_connection": "No side of the old loop leads anywhere. This stage would mean tearing down and starting over.",
+  "expansion_no_fit": "The extension fits, but its cross path, middle or second entrance does not. Yet.",
+  "corridor_built": "Your own handiwork sits where the park wanted to grow. The Builder plans around it, loudly."
  }
 }
