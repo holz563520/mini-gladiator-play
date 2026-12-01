@@ -130,6 +130,15 @@ const BLACK={head:'blk',mark:'blk',L:40.5,leg:1.06,bulk:.92,hump:0,belly:.5,neck
 const B13_OFF=typeof location!=='undefined'&&/[?&]baerB13=0/.test(location.search);
 if(!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.black=BLACK;SHAPES_BY.cinnamon={...BLACK,L:40.5,headS:.99,ear:1.28};
  SHAPES_BY.kermode={...BLACK,L:39.5,bulk:.9,headS:.97,snout:1,ear:1.25,shag:.4,legW:.93};}
+// B14 Eisbär (Bauart H): langer Hals, schmaler langer Kopf mit „römischer“ Nase, kleine Ohren, kein Buckel, Hinterhand höher als die Schulter
+// (rump, nur im Stand gelesen), lange Beine, riesige Pranken mit Fell über Zehen und Sohle (paw), kurze dunkle Krallen, dichtes Fell; Kopf in
+// dist/baer-koepfe.js (BAER.HEADS.polar). Pizzly (Grolar Bear): Mischform, leichter Buckel, kürzerer Hals, Kopf zwischen beiden Eltern (pz),
+// braune Beine (leg) und brauner Augenring (Fellfarbe ring).
+const POLAR={head:'polar',L:46,leg:1.08,bulk:1,hump:0,rump:3.2,belly:.6,neck:16.5,headS:.94,snout:1.2,ear:.6,stop:0,claw:1.8,shag:.7,legW:1.12,paw:1.4,tail:.7};
+// Notausschalter ?baerB14=0: Eisbär und Pizzly gelten wieder als nicht gebaut (alter Stand)
+const B14_OFF=typeof location!=='undefined'&&/[?&]baerB14=0/.test(location.search);
+if(!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.polar=POLAR;
+ SHAPES_BY.pizzly={...POLAR,pz:1,legMix:.4,L:45,leg:1.03,hump:1.8,rump:.8,neck:14,headS:1.02,snout:1.08,ear:.78,stop:.4,claw:3,shag:.9,legW:1.08,paw:.8,tail:.8};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -155,7 +164,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
@@ -207,7 +216,7 @@ function poseSet(mode,SH){const lf=SH.leg,L=SH.L,A0=-L/2-3.5,rH=12*SH.bulk,reach
  if(mode==='sit'){const hx=A0-12.5*lf,hy=-rH*.86,p=1.0,sx=hx+L*Math.cos(p),sy=hy-L*Math.sin(p);return {hx,hy,p,bend:4.5,ax:A0,ay:-5.2,wx:sx+5,wy:sy+23.5*lf,pa:-1.2,ne:.42,he:-.16,sag:2};}
  if(mode==='lie'){const hx=-L/2-1,hy=-rH*.84;return {hx,hy,p:0,bend:-.4,ax:A0,ay:-5,wx:hx+L+15*lf,wy:-5.2,pa:0,ne:-.3,he:-.03,sag:3};}
  if(mode==='rear'){const hx=A0+3,hy=-(5.2+reach*.94),p=1.4,sx=hx+L*Math.cos(p),sy=hy-L*Math.sin(p);return {hx,hy,p,bend:1.8,ax:A0,ay:-5.2,wx:sx+9.5,wy:sy+17*lf,pa:-1.25,ne:.95,he:-.12,sag:3.2};}
- const hx=-L/2,hy=-(5.2+reach*.9),p=.02;return {hx,hy,p,bend:0,ax:A0,ay:-5.2,wx:hx+L*Math.cos(p)-.5,wy:-5.4,pa:0,ne:-.32,he:-.3,sag:0};}
+ const rb=SH.rump||0,hx=-L/2,hy=-(5.2+reach*.9)-rb,p=.02-rb/L;return {hx,hy,p,bend:0,ax:A0,ay:-5.2,wx:hx+L*Math.cos(p)-.5,wy:-5.4,pa:0,ne:-.32,he:-.3,sag:0};}
 const KEYS=['hx','hy','p','bend','ax','ay','wx','wy','pa','ne','he','sag'];
 const ease=u=>u*u*u*(u*(u*6-15)+10);
 // Aktuelle Haltung (gemischt). Schwere Bären brauchen länger.
@@ -348,14 +357,17 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
    const mx=bx+dx*len*.55-dy*len*.05,my=by+dy*len*.55+dx*len*.05+len*.08;seg(c,bx,by,mx,gy(my),.85,clawC);seg(c,mx,gy(my),mx+dx*len*.38-dy*len*.3,gy(my+dy*len*.38+dx*len*.3+len*.42),.6,clawC);}
   else seg(c,bx,by,bx+dx*len*.8-dy*len*.12,gy(by+dy*len*.8+dx*len*.12+len*.28),.75,clawC);}M[4]=bs*z0;}
   // Farbe nach Tiefe: beim Wenden wird das nahe Bein zum fernen, ohne Farbsprung
- const upN=col.leg||mix(base,legC,.35);
+ const upN=col.leg?(SH.legMix?mix(base,col.leg,SH.legMix):col.leg):mix(base,legC,.35);// legMix (B14 Pizzly): Oberschenkel nur teils in der Beinfarbe
  function drawLeg(l){const dz=l.near?1:-1,dq=Math.round(cl((dz*cb+1)/2+(l.front?.5:-.3)*sb,0,1)*8)/8,cc=dq>=1?legC:dq<=0?farC:mix(farC,legC,dq),up=dq>=1?upN:dq<=0?farC:mix(farC,upN,dq);lay(dz*zw);
   if(l.front){limb(c,l.jx,Math.min(l.jy,-8*lw*bk),l.kx,l.ky,16*lw*bk,12.5*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,12.5*lw,10.4*lw,cc);
    const dx=Math.cos(l.ang),dy=-Math.sin(l.ang),pr=3.1*lw,x0=l.fx-dx*1.2,y0=l.fy-dy*1.2+2.2,x1=l.fx+dx*6.6,y1=l.fy+dy*6.6+2.2,gp=y=>Math.min(y,-pr);
-   limb(c,x0-dx*2.6,gp(y0-dy*2.6),x1,gp(y1),6.2*lw,5.2*lw,cc);claws(x1+dx*2,gp(y1)+dy*2+.2,dx,dy,5.2*lw,4);}
+   limb(c,x0-dx*2.6,gp(y0-dy*2.6),x1,gp(y1),6.2*lw,5.2*lw,cc);claws(x1+dx*2,gp(y1)+dy*2+.2,dx,dy,5.2*lw,4);if(SH.paw)pawFur(x0-dx*2.6,gp(y0-dy*2.6),x1+dx*1.6,gp(y1),dx,dy,pr,cc);}
   else{limb(c,l.jx,Math.min(l.jy,-10*lw*bk),l.kx,l.ky,20*lw*bk,14*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,13.5*lw,10*lw,cc);
    {const fr=2.9*lw,dx=Math.cos(l.ang),dy=-Math.sin(l.ang),y0=l.fy+2.2,gf=y=>Math.min(y,-fr),xt=l.fx+dx*9.6,yt=gf(y0+dy*9.6+.4);// Sohle: Ferse bis Zehen, rollt beim Gehen ab
-    limb(c,l.fx-dx*3.6,gf(y0-dy*3.6),xt,yt,5.8*lw,4.8*lw,cc);claws(xt+dx*1.8,yt+dy*1.8+.1,dx,dy,4.8*lw,3);}}}
+    limb(c,l.fx-dx*3.6,gf(y0-dy*3.6),xt,yt,5.8*lw,4.8*lw,cc);claws(xt+dx*1.8,yt+dy*1.8+.1,dx,dy,4.8*lw,3);if(SH.paw)pawFur(l.fx-dx*3.6,gf(y0-dy*3.6),xt+dx*1.2,yt,dx,dy,fr,cc);}}}
+ // B14 Pfotenfell (SH.paw, Eisbär): dichtes Haar über den Zehen und unter der Sohle, Krallen schauen nur vorn heraus; hängt am Boden (gy) fest
+ function pawFur(xa,ya,xb,yb,dx,dy,r,cc){const hc=mix(cc,light,.35),n=5,P=SH.paw;for(let i=0;i<=n;i++){const u=i/n,x=lerp(xa,xb,u),y=lerp(ya,yb,u)+r*.9,h=hrand(i*5.3+seed+xa*.1);
+   seg(c,x,gy(y-.2),x-dx*(.6+h)*P,gy(y+(.7+.8*h)*P),.8,i%2?hc:mix(cc,shade,.45));}seg(c,xb,gy(yb-r*.6),xb+dx*1.1*P,gy(yb+r*.5),.9,hc);}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sb+(l.near?zw:-zw)*cb,LS=Y?[...R.legs].sort((p,q)=>dep(p)-dep(q)):R.legs;
  for(const l of LS)if(Y?dep(l)<0:!l.near)drawLeg(l);lay(0);

@@ -516,4 +516,63 @@ BAER.COATS.cinnamon=[
 BAER.COATS.kermode=[
  {id:'cream',name:'Spirit White',w:4,base:'#e4dcc6',light:'#f4eee0',shade:'#c8bea4',dark:'#968c74',muzzle:'#cdb892',nose:'#3a2c24',claw:'#d8ceb8'},
  {id:'gold',name:'Pale Gold',w:2,base:'#dccaa0',light:'#efe2c2',shade:'#bfac82',dark:'#8c7a56',muzzle:'#c4a97e',nose:'#3a2c24',claw:'#d4c6a8'}];
+// ---------------------------------------------------------------- Eisbär (Bauart H, B14): Eisbär und Pizzly
+// Echtes Tier Eisbär: langer schmaler Kopf, flacher Schädel, der ohne Stirnabsatz in eine lange Schnauze übergeht, Nasenrücken leicht gewölbt
+// („römische Nase“), kleine runde Ohren weit hinten und tief am Kopf, kleine dunkle Augen, große schwarze Nase, schwarze Lippen (schwarze Haut),
+// gelblich weißes Fell, das an Wangen und Kehle dicker ist. Pizzly (pz): Kopf zwischen Eisbär und Grizzly: etwas kürzere Schnauze, leichter
+// Stirnabsatz, größere Ohren, oft brauner Ring um die Augen (Fellfarbe ring) und bräunliche Schnauze.
+BAER.HEADS.polar=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,st=SH.stop,pz=SH.pz||0,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6.4+8.4*sn,tooth='#ece2c8',nose=col.nose||'#0e0c0b',lip=mix(nose,shade,.25),earIn=mix(shade,dark,.45),ring=col.ring;
+ disk(c,-4.8-1.2*eb+.4*ef,-5.7+1.4*eb-.3*ef,2.2*e*(1-.25*eb),mix(shade,dark,.25));// fernes Ohr (klein, tief hinten)
+ disk(c,-1.6,2.6,6.6,base);disk(c,-3.2,4.6,4.6,mix(base,shade,.25));// dicke Wangen und Kehle
+ disk(c,-.6,-.6,6.8,base);// flacher, schmaler Schädel
+ // Profil: flacher Scheitel, kein (Pizzly: leichter) Stirnabsatz, leicht gewölbter Nasenrücken, lange Schnauze, Unterkiefer
+ poly(c,[[-4,-6.4],[1,-6.9],[4.4,-6.3-st*.3],[6.6+(tip-6.6)*.45,-5.2+.6*st],[tip-1.6,-3.4],[tip,-2.2],[tip+.3,.1],[tip-.6,1.9],[tip-3.2,2.9],[6,4],[2,5.8],[-3,5.6]],base);
+ poly(c,[[tip-6.2,-4.2+.4*st],[tip-1.6,-3.3],[tip-.1,-2.2],[tip+.2,.1],[tip-.6,1.8],[tip-3.2,2.7],[tip-6.6,3],[tip-7.4,.2]],mz);// Schnauze (beim Eisbären kaum heller)
+ if(ring)poly(c,[[1.6,-5.4],[4.2,-5.8],[5.8,-4.2],[5.2,-2],[2.6,-1.8],[1.2,-3.4]],ring);// brauner Augenring (Pizzly)
+ if(m<.03){poly(c,[[1,4.8],[6,3.2],[tip-3.2,2.8],[6.2,4.4],[2,6]],shade);// Schatten unterm Kiefer
+  seg(c,tip-.5,1.1,tip-8.6,2.3,.6,lip);}// lange schwarze Lippenlinie
+ else{const jx0=5,jy0=2.4,an=m*.75,jl=tip-1.2-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.6,1],[tip-.5,2.2],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#2e1210');
+  poly(c,[[jx0+1.5,jy0-.2],[tip-2.6,1.4],[X(jl-2.4,-.9),Y(jl-2.4,-.9)],[X(1.5,.4),Y(1.5,.4)]],'#5e2622');
+  push(jx0,jy0,an);
+  if(m>.4)poly(c,[[1.4,-.5],[jl-2.2,-1.5],[jl-.9,-1.25],[jl-1.6,-.5],[1.6,.6]],'#5a3a48');// Zunge (beim Eisbären blauschwarz)
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.5],[.6,2.3],[-3.4,2.4]],mix(mz,shade,.35));seg(c,jl-6,-.95,jl+.2,-1.1,.5,lip);
+  poly(c,[[jl-2.3,-.95],[jl-1.3,-1.05],[jl-1.7,-2.7]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);rr(c,jl-5,-1.25,1.4,.6,tooth);rr(c,jl-3.4,-1.35,1,.7,tooth);// Eckzahn, Schneidezahn, Reißzähne
+  pop();}
+ if(lp>.03){poly(c,[[tip-5.4,1.9],[tip-.7,1.05],[tip-.6,1-1.3*lp],[tip-5.2,1.8-1.2*lp]],'#4a1c1a');rr(c,tip-5,1.8-.9*lp,1.5,.2+.8*lp,tooth);rr(c,tip-1.5,1.1-.8*lp,.8,.2+.7*lp,tooth);
+  seg(c,tip-5.6,1.8-1.2*lp,tip-.6,1-1.3*lp,.45,lip);if(lp>.3){seg(c,tip-3.6,-3,tip-4.1,-1.6,.5,shade);seg(c,tip-5.4,-3.4,tip-6,-1.8,.5,shade);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-3.2,1.45-.9*lp],[tip-2,1.2-.9*lp],[tip-2.4,3.2]],tooth);// Eckzahn oben
+ poly(c,[[tip-2,-3.4+f.nose],[tip+.1,-2.4+f.nose],[tip+.5,-.1+f.nose*.5],[tip-1.3,-.4+f.nose*.5]],nose);// große schwarze Nase
+ if(f.blink>.5)rr(c,3.2,-3.9,1.5,.5,shade);else{rr(c,3.3,-4.6,1.2,1.2,'#0a0808');rr(c,3.7,-4.6,.4,.4,'#5a5048');}// kleines dunkles Auge
+ {const x=-3.4-1.6*eb+.5*ef,y=-5.9+1.8*eb-.3*ef,r=2.5*e*(1-.2*eb);disk(c,x,y,r,base);disk(c,x+.3,y+.3,r*.5,earIn);}// nahes Ohr: klein, rund, tief hinten
+ if(pz<.5){seg(c,-6.4,1.6,-7.4,4.8,1,shade);seg(c,-4.6,4.4,-5.4,7,1,shade);}else{seg(c,-6.6,2,-7.8,5.4,1,shade);seg(c,-4.6,4.6,-5.6,7.6,1,shade);}// Wangen- und Nackenfell
+};
+BAER.HEADS_FRONT.polar=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,pz=SH.pz||0,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#ece2c8',nose=col.nose||'#0e0c0b',ring=col.ring;
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.8,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=3+dn,sn=2.9+.8*SH.snout,W=pz?7.8:7.2;
+ // kleine runde Ohren weit außen und tief am Kopf, das ferne kleiner
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(5.8+1.2*eb)-yw*1.4,y=-5.4+1.6*eb-.4*ef,r=2.4*e*far;disk(c,x,y,r,base);disk(c,x-sd*.2,y+.3,r*.5,mix(shade,dark,.45));};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ poly(c,[[-5.4,-5.4],[5.4,-5.4],[W,-1],[W+.4,4],[4.6,7.6],[-4.6,7.6],[-W-.4,4],[-W,-1]],base);disk(c,0,-1,6.8,base);// schmaler Kopf, breite befellte Wangen
+ poly(c,[[-W,4.2],[-4.4,7.6],[4.4,7.6],[W,4.2],[4.6,6.4],[-4.6,6.4]],shade);
+ for(const sd of [-1,1]){const x=ex+sd*3.1;if(ring)poly(c,[[x-1.8,-4.8],[x+1.8,-4.8],[x+2.2,-2.8],[x+1.4,-1.4],[x-1.4,-1.4],[x-2.2,-2.8]],ring);}
+ poly(c,[[ex-1.6,-4.2],[ex+1.6,-4.2],[mx+2.4,my-2.6],[mx-2.4,my-2.6]],mix(base,mz,.5));// langer Nasenrücken
+ disk(c,mx,my,sn,mz);poly(c,[[mx-sn+.5,my],[mx+sn-.5,my],[mx+sn-1.3,my+sn+.2],[mx-sn+1.3,my+sn+.2]],mz);
+ if(m>=.03){const h=1+4.4*m;rr(c,mx-2.4,my+1.2,4.8,h,'#2e1210');if(m>.4)rr(c,mx-1.2,my+1.2+h*.5,2.4,h*.5,'#5a3a48');
+  rr(c,mx-2.4,my+1.2,1,1+1.3*m,tooth);rr(c,mx+1.4,my+1.2,1,1+1.3*m,tooth);rr(c,mx-2,my+.4+h,.9,.9,tooth);rr(c,mx+1.1,my+.4+h,.9,.9,tooth);
+  rr(c,mx-2.8,my+1.2+h,5.6,1.7,mix(mz,shade,.35));}
+ else{rr(c,mx-.4,my+.4,.9,1.8,nose);rr(c,mx-2.4,my+2,4.8,.8,nose);}// schwarze Lippen
+ if(lp>.03){rr(c,mx-2.6,my+1,5.2,.4+1*lp,'#4a1c1a');rr(c,mx-2.4,my+1.2,4.8,.3+.7*lp,tooth);rr(c,mx-2.5,my+1.2,1,.8+1.2*lp,tooth);rr(c,mx+1.5,my+1.2,1,.8+1.2*lp,tooth);}
+ rr(c,mx-2,my-2.2+f.nose*.5,4,2.6,nose);rr(c,mx-1,my+.2+f.nose*.5,2,.7,nose);// große schwarze Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.1-.6;if(f.blink>.5)rr(c,x-.2,-2.8,1.5,.5,shade);else{rr(c,x,-3.5,1.2,1.2,'#0a0808');rr(c,x+.4,-3.5,.4,.4,'#5a5048');}}
+};
+// Fell: Eisbär gelblich weiß (im Sommer gelber), schwarze Nase, Lippen und Augen, kurze dunkle Krallen; Pizzly cremeweiß mit braunen Beinen,
+// braunem Augenring und bräunlicher Schnauze, selten fast ganz hellbraun
+BAER.COATS.polar=[
+ {id:'white',name:'Yellowish White',w:5,base:'#e9e1ca',light:'#f7f2e3',shade:'#cdc2a2',dark:'#9e9276',muzzle:'#e0d6bc',nose:'#0e0c0b',claw:'#4a433b'},
+ {id:'summer',name:'Summer Yellow',w:2,base:'#e2d3a8',light:'#f1e6c6',shade:'#c4b282',dark:'#8f7e56',muzzle:'#d8c79c',nose:'#0e0c0b',claw:'#4a433b'},
+ {id:'ivory',name:'Ivory',w:2,base:'#eeeadc',light:'#fbf9f2',shade:'#d2ccb8',dark:'#a39d8a',muzzle:'#e6e1d2',nose:'#0e0c0b',claw:'#4a433b'}];
+BAER.COATS.pizzly=[
+ {id:'cream',name:'Cream, Brown Legs',w:4,base:'#e0d1ae',light:'#efe4c8',shade:'#c0ae86',dark:'#7e6a4c',muzzle:'#c9ae86',leg:'#8a6a48',ring:'#9a7a56',nose:'#14100d',claw:'#3a3028'},
+ {id:'tawny',name:'Tawny',w:2,base:'#cdb68a',light:'#e0cda6',shade:'#a99368',dark:'#6a5638',muzzle:'#b89a70',leg:'#765838',ring:'#8a6a46',nose:'#14100d',claw:'#3a3028'}];
 })();
