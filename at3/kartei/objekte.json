@@ -48027,6 +48027,1914 @@
    "name": "Kraal Gate (thorns)",
    "status": "uebernommen",
    "datei": "obj/pferch-gatter-ost-dorn.json"
+  },
+  {
+   "id": "laub-gasse",
+   "version": 1,
+   "typ": 21200,
+   "kat": "boden",
+   "name": "Leaf Lane",
+   "status": "skizze",
+   "datei": "obj/laub-gasse.json"
+  },
+  {
+   "id": "laub-gasse-a",
+   "version": 1,
+   "typ": 21201,
+   "kat": "boden",
+   "name": "Leaf Lane A",
+   "status": "skizze",
+   "datei": "obj/laub-gasse-a.json"
+  },
+  {
+   "id": "laub-gasse-b",
+   "version": 1,
+   "typ": 21202,
+   "kat": "boden",
+   "name": "Leaf Lane B",
+   "status": "skizze",
+   "datei": "obj/laub-gasse-b.json"
+  },
+  {
+   "id": "laub-gasse-c",
+   "version": 1,
+   "typ": 21203,
+   "kat": "boden",
+   "name": "Leaf Lane C",
+   "status": "skizze",
+   "datei": "obj/laub-gasse-c.json"
+  },
+  {
+   "id": "laub-gasse-d",
+   "version": 1,
+   "typ": 21204,
+   "kat": "boden",
+   "name": "Leaf Lane D",
+   "status": "skizze",
+   "datei": "obj/laub-gasse-d.json"
+  },
+  {
+   "id": "laub-gasse-e",
+   "version": 1,
+   "typ": 21205,
+   "kat": "boden",
+   "name": "Leaf Lane E",
+   "status": "skizze",
+   "datei": "obj/laub-gasse-e.json"
+  },
+  {
+   "id": "laub-gasse-f",
+   "version": 1,
+   "typ": 21206,
+   "kat": "boden",
+   "name": "Leaf Lane F",
+   "status": "skizze",
+   "datei": "obj/laub-gasse-f.json"
+  },
+  {
+   "id": "laub-platz",
+   "version": 1,
+   "typ": 21207,
+   "kat": "boden",
+   "name": "Fieldstone Market",
+   "status": "skizze",
+   "datei": "obj/laub-platz.json"
+  },
+  {
+   "id": "laub-platz-a",
+   "version": 1,
+   "typ": 21208,
+   "kat": "boden",
+   "name": "Fieldstone Market A",
+   "status": "skizze",
+   "datei": "obj/laub-platz-a.json"
+  },
+  {
+   "id": "laub-platz-b",
+   "version": 1,
+   "typ": 21209,
+   "kat": "boden",
+   "name": "Fieldstone Market B",
+   "status": "skizze",
+   "datei": "obj/laub-platz-b.json"
+  },
+  {
+   "id": "laub-platz-c",
+   "version": 1,
+   "typ": 21210,
+   "kat": "boden",
+   "name": "Fieldstone Market C",
+   "status": "skizze",
+   "datei": "obj/laub-platz-c.json"
+  },
+  {
+   "id": "laub-platz-d",
+   "version": 1,
+   "typ": 21211,
+   "kat": "boden",
+   "name": "Fieldstone Market D",
+   "status": "skizze",
+   "datei": "obj/laub-platz-d.json"
+  },
+  {
+   "id": "laub-platz-e",
+   "version": 1,
+   "typ": 21212,
+   "kat": "boden",
+   "name": "Fieldstone Market E",
+   "status": "skizze",
+   "datei": "obj/laub-platz-e.json"
+  },
+  {
+   "id": "laub-platz-f",
+   "version": 1,
+   "typ": 21213,
+   "kat": "boden",
+   "name": "Fieldstone Market F",
+   "status": "skizze",
+   "datei": "obj/laub-platz-f.json"
+  },
+  {
+   "id": "laub-forum",
+   "version": 1,
+   "typ": 21214,
+   "kat": "boden",
+   "name": "Sandstone Square",
+   "status": "skizze",
+   "datei": "obj/laub-forum.json"
+  },
+  {
+   "id": "laub-forum-a",
+   "version": 1,
+   "typ": 21215,
+   "kat": "boden",
+   "name": "Sandstone Square A",
+   "status": "skizze",
+   "datei": "obj/laub-forum-a.json"
+  },
+  {
+   "id": "laub-forum-b",
+   "version": 1,
+   "typ": 21216,
+   "kat": "boden",
+   "name": "Sandstone Square B",
+   "status": "skizze",
+   "datei": "obj/laub-forum-b.json"
+  },
+  {
+   "id": "laub-forum-c",
+   "version": 1,
+   "typ": 21217,
+   "kat": "boden",
+   "name": "Sandstone Square C",
+   "status": "skizze",
+   "datei": "obj/laub-forum-c.json"
+  },
+  {
+   "id": "laub-forum-d",
+   "version": 1,
+   "typ": 21218,
+   "kat": "boden",
+   "name": "Sandstone Square D",
+   "status": "skizze",
+   "datei": "obj/laub-forum-d.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-a",
+   "version": 1,
+   "typ": 21219,
+   "kat": "dach",
+   "name": "Shingle Right A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-b",
+   "version": 1,
+   "typ": 21220,
+   "kat": "dach",
+   "name": "Shingle Right B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-c",
+   "version": 1,
+   "typ": 21221,
+   "kat": "dach",
+   "name": "Shingle Right C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-d",
+   "version": 1,
+   "typ": 21222,
+   "kat": "dach",
+   "name": "Shingle Right D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-e",
+   "version": 1,
+   "typ": 21223,
+   "kat": "dach",
+   "name": "Shingle Right E",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-f",
+   "version": 1,
+   "typ": 21224,
+   "kat": "dach",
+   "name": "Shingle Right F",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-a",
+   "version": 1,
+   "typ": 21225,
+   "kat": "dach",
+   "name": "Shingle Left A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-b",
+   "version": 1,
+   "typ": 21226,
+   "kat": "dach",
+   "name": "Shingle Left B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-c",
+   "version": 1,
+   "typ": 21227,
+   "kat": "dach",
+   "name": "Shingle Left C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-d",
+   "version": 1,
+   "typ": 21228,
+   "kat": "dach",
+   "name": "Shingle Left D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-r",
+   "version": 1,
+   "typ": 21229,
+   "kat": "dach",
+   "name": "Shingle Right Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 21230,
+   "kat": "dach",
+   "name": "Shingle Right Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 21231,
+   "kat": "dach",
+   "name": "Shingle Right Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 21232,
+   "kat": "dach",
+   "name": "Shingle Right Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-k",
+   "version": 1,
+   "typ": 21233,
+   "kat": "dach",
+   "name": "Shingle Right Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 21234,
+   "kat": "dach",
+   "name": "Shingle Right Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 21235,
+   "kat": "dach",
+   "name": "Shingle Right Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 21236,
+   "kat": "dach",
+   "name": "Shingle Right Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-s",
+   "version": 1,
+   "typ": 21237,
+   "kat": "dach",
+   "name": "Shingle Right Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-s-a",
+   "version": 1,
+   "typ": 21238,
+   "kat": "dach",
+   "name": "Shingle Right Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-s-b",
+   "version": 1,
+   "typ": 21239,
+   "kat": "dach",
+   "name": "Shingle Right Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-s-c",
+   "version": 1,
+   "typ": 21240,
+   "kat": "dach",
+   "name": "Shingle Right Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-n",
+   "version": 1,
+   "typ": 21241,
+   "kat": "dach",
+   "name": "Shingle Right Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-n-a",
+   "version": 1,
+   "typ": 21242,
+   "kat": "dach",
+   "name": "Shingle Right Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-n-b",
+   "version": 1,
+   "typ": 21243,
+   "kat": "dach",
+   "name": "Shingle Right Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-n-c",
+   "version": 1,
+   "typ": 21244,
+   "kat": "dach",
+   "name": "Shingle Right Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rs",
+   "version": 1,
+   "typ": 21245,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rs-a",
+   "version": 1,
+   "typ": 21246,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rs-b",
+   "version": 1,
+   "typ": 21247,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rs-c",
+   "version": 1,
+   "typ": 21248,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rn",
+   "version": 1,
+   "typ": 21249,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rn-a",
+   "version": 1,
+   "typ": 21250,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rn-b",
+   "version": 1,
+   "typ": 21251,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-rn-c",
+   "version": 1,
+   "typ": 21252,
+   "kat": "dach",
+   "name": "Shingle Right Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-ks",
+   "version": 1,
+   "typ": 21253,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-ks-a",
+   "version": 1,
+   "typ": 21254,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-ks-b",
+   "version": 1,
+   "typ": 21255,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-ks-c",
+   "version": 1,
+   "typ": 21256,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-kn",
+   "version": 1,
+   "typ": 21257,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-kn-a",
+   "version": 1,
+   "typ": 21258,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-kn-b",
+   "version": 1,
+   "typ": 21259,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-ab-i-kn-c",
+   "version": 1,
+   "typ": 21260,
+   "kat": "dach",
+   "name": "Shingle Right Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-r",
+   "version": 1,
+   "typ": 21261,
+   "kat": "dach",
+   "name": "Shingle Left Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-k",
+   "version": 1,
+   "typ": 21262,
+   "kat": "dach",
+   "name": "Shingle Left Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-s",
+   "version": 1,
+   "typ": 21263,
+   "kat": "dach",
+   "name": "Shingle Left Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-n",
+   "version": 1,
+   "typ": 21264,
+   "kat": "dach",
+   "name": "Shingle Left Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-rs",
+   "version": 1,
+   "typ": 21265,
+   "kat": "dach",
+   "name": "Shingle Left Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-rn",
+   "version": 1,
+   "typ": 21266,
+   "kat": "dach",
+   "name": "Shingle Left Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-ks",
+   "version": 1,
+   "typ": 21267,
+   "kat": "dach",
+   "name": "Shingle Left Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-auf-i-kn",
+   "version": 1,
+   "typ": 21268,
+   "kat": "dach",
+   "name": "Shingle Left Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-flach-a",
+   "version": 1,
+   "typ": 21269,
+   "kat": "dach",
+   "name": "Shingled Roof, Flat A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-flach-a.json"
+  },
+  {
+   "id": "bk-fachwerk-dach-flach-d",
+   "version": 1,
+   "typ": 21270,
+   "kat": "dach",
+   "name": "Shingled Roof, Flat D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachwerk-dach-flach-d.json"
+  },
+  {
+   "id": "bk-fachwerk-boden",
+   "version": 1,
+   "typ": 21271,
+   "kat": "boden",
+   "name": "Oak Plank Floor",
+   "status": "skizze",
+   "datei": "obj/bk-fachwerk-boden.json"
+  },
+  {
+   "id": "bk-fachhalle-boden",
+   "version": 1,
+   "typ": 21272,
+   "kat": "boden",
+   "name": "Guildhall Floor",
+   "status": "skizze",
+   "datei": "obj/bk-fachhalle-boden.json"
+  },
+  {
+   "id": "bk-fachhalle-rang",
+   "version": 1,
+   "typ": 21273,
+   "kat": "boden",
+   "name": "Oak Benches",
+   "status": "skizze",
+   "datei": "obj/bk-fachhalle-rang.json"
+  },
+  {
+   "id": "bk-fachhalle-schild",
+   "version": 1,
+   "typ": 21274,
+   "kat": "einrichtung",
+   "name": "Guildhall Sign",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-schild.json"
+  },
+  {
+   "id": "bk-fachhalle-wand",
+   "version": 1,
+   "typ": 21275,
+   "kat": "wand",
+   "name": "Guildhall Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-a",
+   "version": 1,
+   "typ": 21276,
+   "kat": "wand",
+   "name": "Guildhall Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-a.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-b",
+   "version": 1,
+   "typ": 21277,
+   "kat": "wand",
+   "name": "Guildhall Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-b.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-c",
+   "version": 1,
+   "typ": 21278,
+   "kat": "wand",
+   "name": "Guildhall Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-c.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-d",
+   "version": 1,
+   "typ": 21279,
+   "kat": "wand",
+   "name": "Guildhall Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-d.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-e",
+   "version": 1,
+   "typ": 21280,
+   "kat": "wand",
+   "name": "Guildhall Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-e.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-f",
+   "version": 1,
+   "typ": 21281,
+   "kat": "wand",
+   "name": "Guildhall Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-f.json"
+  },
+  {
+   "id": "bk-fachhalle-tuer",
+   "version": 1,
+   "typ": 21282,
+   "kat": "wand",
+   "name": "Guildhall Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-tuer.json"
+  },
+  {
+   "id": "bk-fachhalle-tuer-a",
+   "version": 1,
+   "typ": 21283,
+   "kat": "wand",
+   "name": "Guildhall Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-tuer-a.json"
+  },
+  {
+   "id": "bk-fachhalle-fenster",
+   "version": 1,
+   "typ": 21284,
+   "kat": "wand",
+   "name": "Guildhall Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-fenster.json"
+  },
+  {
+   "id": "bk-fachhalle-fenster-a",
+   "version": 1,
+   "typ": 21285,
+   "kat": "wand",
+   "name": "Guildhall Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-fenster-a.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-oben",
+   "version": 1,
+   "typ": 21286,
+   "kat": "wand",
+   "name": "Guildhall Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-oben.json"
+  },
+  {
+   "id": "bk-fachhalle-wand-oben-a",
+   "version": 1,
+   "typ": 21287,
+   "kat": "wand",
+   "name": "Guildhall Upper Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-wand-oben-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i",
+   "version": 1,
+   "typ": 21288,
+   "kat": "dach",
+   "name": "Slate Roof Slope, Right",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-a",
+   "version": 1,
+   "typ": 21289,
+   "kat": "dach",
+   "name": "Slate Right A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-b",
+   "version": 1,
+   "typ": 21290,
+   "kat": "dach",
+   "name": "Slate Right B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-c",
+   "version": 1,
+   "typ": 21291,
+   "kat": "dach",
+   "name": "Slate Right C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-d",
+   "version": 1,
+   "typ": 21292,
+   "kat": "dach",
+   "name": "Slate Right D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-e",
+   "version": 1,
+   "typ": 21293,
+   "kat": "dach",
+   "name": "Slate Right E",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-f",
+   "version": 1,
+   "typ": 21294,
+   "kat": "dach",
+   "name": "Slate Right F",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-k",
+   "version": 1,
+   "typ": 21295,
+   "kat": "dach",
+   "name": "Slate Right Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 21296,
+   "kat": "dach",
+   "name": "Slate Right Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 21297,
+   "kat": "dach",
+   "name": "Slate Right Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 21298,
+   "kat": "dach",
+   "name": "Slate Right Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-kn",
+   "version": 1,
+   "typ": 21299,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-kn-a",
+   "version": 1,
+   "typ": 21300,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-kn-b",
+   "version": 1,
+   "typ": 21301,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-kn-c",
+   "version": 1,
+   "typ": 21302,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-ks",
+   "version": 1,
+   "typ": 21303,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-ks-a",
+   "version": 1,
+   "typ": 21304,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-ks-b",
+   "version": 1,
+   "typ": 21305,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-ks-c",
+   "version": 1,
+   "typ": 21306,
+   "kat": "dach",
+   "name": "Slate Right Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-n",
+   "version": 1,
+   "typ": 21307,
+   "kat": "dach",
+   "name": "Slate Right Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-n-a",
+   "version": 1,
+   "typ": 21308,
+   "kat": "dach",
+   "name": "Slate Right Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-n-b",
+   "version": 1,
+   "typ": 21309,
+   "kat": "dach",
+   "name": "Slate Right Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-n-c",
+   "version": 1,
+   "typ": 21310,
+   "kat": "dach",
+   "name": "Slate Right Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-r",
+   "version": 1,
+   "typ": 21311,
+   "kat": "dach",
+   "name": "Slate Right Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 21312,
+   "kat": "dach",
+   "name": "Slate Right Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 21313,
+   "kat": "dach",
+   "name": "Slate Right Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 21314,
+   "kat": "dach",
+   "name": "Slate Right Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rn",
+   "version": 1,
+   "typ": 21315,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rn-a",
+   "version": 1,
+   "typ": 21316,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rn-b",
+   "version": 1,
+   "typ": 21317,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rn-c",
+   "version": 1,
+   "typ": 21318,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rs",
+   "version": 1,
+   "typ": 21319,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rs-a",
+   "version": 1,
+   "typ": 21320,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rs-b",
+   "version": 1,
+   "typ": 21321,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-rs-c",
+   "version": 1,
+   "typ": 21322,
+   "kat": "dach",
+   "name": "Slate Right Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-s",
+   "version": 1,
+   "typ": 21323,
+   "kat": "dach",
+   "name": "Slate Right Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-s-a",
+   "version": 1,
+   "typ": 21324,
+   "kat": "dach",
+   "name": "Slate Right Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-s-b",
+   "version": 1,
+   "typ": 21325,
+   "kat": "dach",
+   "name": "Slate Right Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-i-s-c",
+   "version": 1,
+   "typ": 21326,
+   "kat": "dach",
+   "name": "Slate Right Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j",
+   "version": 1,
+   "typ": 21327,
+   "kat": "dach",
+   "name": "Slate Roof Slope, Front",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-a",
+   "version": 1,
+   "typ": 21328,
+   "kat": "dach",
+   "name": "Slate Front A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-b",
+   "version": 1,
+   "typ": 21329,
+   "kat": "dach",
+   "name": "Slate Front B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-c",
+   "version": 1,
+   "typ": 21330,
+   "kat": "dach",
+   "name": "Slate Front C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-d",
+   "version": 1,
+   "typ": 21331,
+   "kat": "dach",
+   "name": "Slate Front D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-e",
+   "version": 1,
+   "typ": 21332,
+   "kat": "dach",
+   "name": "Slate Front E",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-f",
+   "version": 1,
+   "typ": 21333,
+   "kat": "dach",
+   "name": "Slate Front F",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-k",
+   "version": 1,
+   "typ": 21334,
+   "kat": "dach",
+   "name": "Slate Front Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-k-a",
+   "version": 1,
+   "typ": 21335,
+   "kat": "dach",
+   "name": "Slate Front Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-k-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-k-b",
+   "version": 1,
+   "typ": 21336,
+   "kat": "dach",
+   "name": "Slate Front Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-k-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-k-c",
+   "version": 1,
+   "typ": 21337,
+   "kat": "dach",
+   "name": "Slate Front Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-k-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-kn",
+   "version": 1,
+   "typ": 21338,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-kn-a",
+   "version": 1,
+   "typ": 21339,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-kn-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-kn-b",
+   "version": 1,
+   "typ": 21340,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-kn-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-kn-c",
+   "version": 1,
+   "typ": 21341,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-kn-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-ks",
+   "version": 1,
+   "typ": 21342,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-ks-a",
+   "version": 1,
+   "typ": 21343,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-ks-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-ks-b",
+   "version": 1,
+   "typ": 21344,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-ks-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-ks-c",
+   "version": 1,
+   "typ": 21345,
+   "kat": "dach",
+   "name": "Slate Front Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-ks-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-n",
+   "version": 1,
+   "typ": 21346,
+   "kat": "dach",
+   "name": "Slate Front Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-n-a",
+   "version": 1,
+   "typ": 21347,
+   "kat": "dach",
+   "name": "Slate Front Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-n-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-n-b",
+   "version": 1,
+   "typ": 21348,
+   "kat": "dach",
+   "name": "Slate Front Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-n-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-n-c",
+   "version": 1,
+   "typ": 21349,
+   "kat": "dach",
+   "name": "Slate Front Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-n-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-r",
+   "version": 1,
+   "typ": 21350,
+   "kat": "dach",
+   "name": "Slate Front Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-r-a",
+   "version": 1,
+   "typ": 21351,
+   "kat": "dach",
+   "name": "Slate Front Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-r-b",
+   "version": 1,
+   "typ": 21352,
+   "kat": "dach",
+   "name": "Slate Front Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-r-c",
+   "version": 1,
+   "typ": 21353,
+   "kat": "dach",
+   "name": "Slate Front Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-r-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rn",
+   "version": 1,
+   "typ": 21354,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rn-a",
+   "version": 1,
+   "typ": 21355,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rn-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rn-b",
+   "version": 1,
+   "typ": 21356,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rn-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rn-c",
+   "version": 1,
+   "typ": 21357,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rn-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rs",
+   "version": 1,
+   "typ": 21358,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rs-a",
+   "version": 1,
+   "typ": 21359,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rs-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rs-b",
+   "version": 1,
+   "typ": 21360,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rs-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-rs-c",
+   "version": 1,
+   "typ": 21361,
+   "kat": "dach",
+   "name": "Slate Front Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-rs-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-s",
+   "version": 1,
+   "typ": 21362,
+   "kat": "dach",
+   "name": "Slate Front Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-s-a",
+   "version": 1,
+   "typ": 21363,
+   "kat": "dach",
+   "name": "Slate Front Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-s-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-s-b",
+   "version": 1,
+   "typ": 21364,
+   "kat": "dach",
+   "name": "Slate Front Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-s-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-ab-j-s-c",
+   "version": 1,
+   "typ": 21365,
+   "kat": "dach",
+   "name": "Slate Front Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-ab-j-s-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i",
+   "version": 1,
+   "typ": 21366,
+   "kat": "dach",
+   "name": "Slate Roof Slope, Left",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-a",
+   "version": 1,
+   "typ": 21367,
+   "kat": "dach",
+   "name": "Slate Left A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-b",
+   "version": 1,
+   "typ": 21368,
+   "kat": "dach",
+   "name": "Slate Left B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-c",
+   "version": 1,
+   "typ": 21369,
+   "kat": "dach",
+   "name": "Slate Left C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-d",
+   "version": 1,
+   "typ": 21370,
+   "kat": "dach",
+   "name": "Slate Left D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-k",
+   "version": 1,
+   "typ": 21371,
+   "kat": "dach",
+   "name": "Slate Left Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-kn",
+   "version": 1,
+   "typ": 21372,
+   "kat": "dach",
+   "name": "Slate Left Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-ks",
+   "version": 1,
+   "typ": 21373,
+   "kat": "dach",
+   "name": "Slate Left Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-n",
+   "version": 1,
+   "typ": 21374,
+   "kat": "dach",
+   "name": "Slate Left Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-r",
+   "version": 1,
+   "typ": 21375,
+   "kat": "dach",
+   "name": "Slate Left Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-rn",
+   "version": 1,
+   "typ": 21376,
+   "kat": "dach",
+   "name": "Slate Left Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-rs",
+   "version": 1,
+   "typ": 21377,
+   "kat": "dach",
+   "name": "Slate Left Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-i-s",
+   "version": 1,
+   "typ": 21378,
+   "kat": "dach",
+   "name": "Slate Left Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j",
+   "version": 1,
+   "typ": 21379,
+   "kat": "dach",
+   "name": "Slate Roof Slope, Rear",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-a",
+   "version": 1,
+   "typ": 21380,
+   "kat": "dach",
+   "name": "Slate Rear A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-b",
+   "version": 1,
+   "typ": 21381,
+   "kat": "dach",
+   "name": "Slate Rear B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-c",
+   "version": 1,
+   "typ": 21382,
+   "kat": "dach",
+   "name": "Slate Rear C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-d",
+   "version": 1,
+   "typ": 21383,
+   "kat": "dach",
+   "name": "Slate Rear D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-k",
+   "version": 1,
+   "typ": 21384,
+   "kat": "dach",
+   "name": "Slate Rear K",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-kn",
+   "version": 1,
+   "typ": 21385,
+   "kat": "dach",
+   "name": "Slate Rear KN",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-ks",
+   "version": 1,
+   "typ": 21386,
+   "kat": "dach",
+   "name": "Slate Rear KS",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-n",
+   "version": 1,
+   "typ": 21387,
+   "kat": "dach",
+   "name": "Slate Rear N",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-r",
+   "version": 1,
+   "typ": 21388,
+   "kat": "dach",
+   "name": "Slate Rear R",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-rn",
+   "version": 1,
+   "typ": 21389,
+   "kat": "dach",
+   "name": "Slate Rear RN",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-rs",
+   "version": 1,
+   "typ": 21390,
+   "kat": "dach",
+   "name": "Slate Rear RS",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-auf-j-s",
+   "version": 1,
+   "typ": 21391,
+   "kat": "dach",
+   "name": "Slate Rear S",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-flach",
+   "version": 1,
+   "typ": 21392,
+   "kat": "dach",
+   "name": "Slate Roof, Flat",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-flach.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-flach-a",
+   "version": 1,
+   "typ": 21393,
+   "kat": "dach",
+   "name": "Slate Roof, Flat A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-flach-a.json"
+  },
+  {
+   "id": "bk-fachhalle-dach-flach-d",
+   "version": 1,
+   "typ": 21394,
+   "kat": "dach",
+   "name": "Slate Roof, Flat D",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-dach-flach-d.json"
+  },
+  {
+   "id": "bk-fachhalle-giebel",
+   "version": 1,
+   "typ": 21395,
+   "kat": "wand",
+   "name": "Guildhall Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-giebel.json"
+  },
+  {
+   "id": "bk-fachhalle-giebel-a",
+   "version": 1,
+   "typ": 21396,
+   "kat": "wand",
+   "name": "Guildhall Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-giebel-a.json"
+  },
+  {
+   "id": "bk-fachhalle-giebel-ab",
+   "version": 1,
+   "typ": 21397,
+   "kat": "wand",
+   "name": "Guildhall Gable Peak (down)",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-giebel-ab.json"
+  },
+  {
+   "id": "bk-fachhalle-giebel-auf",
+   "version": 1,
+   "typ": 21398,
+   "kat": "wand",
+   "name": "Guildhall Gable Peak (up)",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-giebel-auf.json"
+  },
+  {
+   "id": "bk-fachhalle-giebel-b",
+   "version": 1,
+   "typ": 21399,
+   "kat": "wand",
+   "name": "Guildhall Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-giebel-b.json"
+  },
+  {
+   "id": "bk-fachhalle-giebel-c",
+   "version": 1,
+   "typ": 21400,
+   "kat": "wand",
+   "name": "Guildhall Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-fachhalle-giebel-c.json"
+  },
+  {
+   "id": "tempel-klein-vorn-laub",
+   "version": 1,
+   "typ": 21401,
+   "kat": "anlage",
+   "name": "Grove Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-laub.json"
+  },
+  {
+   "id": "tempel-klein-vorn-laub-i",
+   "version": 1,
+   "typ": 21402,
+   "kat": "anlage",
+   "name": "Grove Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-laub-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-laub",
+   "version": 1,
+   "typ": 21403,
+   "kat": "anlage",
+   "name": "Grove Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-laub.json"
+  },
+  {
+   "id": "tempel-klein-hinten-laub-i",
+   "version": 1,
+   "typ": 21404,
+   "kat": "anlage",
+   "name": "Grove Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-laub-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-laub",
+   "version": 1,
+   "typ": 21405,
+   "kat": "anlage",
+   "name": "Great Grove Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-laub.json"
+  },
+  {
+   "id": "tempel-gross-vorn-laub-i",
+   "version": 1,
+   "typ": 21406,
+   "kat": "anlage",
+   "name": "Great Grove Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-laub-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-laub",
+   "version": 1,
+   "typ": 21407,
+   "kat": "anlage",
+   "name": "Great Grove Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-laub.json"
+  },
+  {
+   "id": "tempel-gross-hinten-laub-i",
+   "version": 1,
+   "typ": 21408,
+   "kat": "anlage",
+   "name": "Great Grove Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-laub-i.json"
+  },
+  {
+   "id": "laub-brunnen",
+   "version": 1,
+   "typ": 21409,
+   "kat": "einrichtung",
+   "name": "Oak Draw Well",
+   "status": "uebernommen",
+   "datei": "obj/laub-brunnen.json"
+  },
+  {
+   "id": "laub-brunnen-a",
+   "version": 1,
+   "typ": 21410,
+   "kat": "einrichtung",
+   "name": "Oak Draw Well A",
+   "status": "uebernommen",
+   "datei": "obj/laub-brunnen-a.json"
+  },
+  {
+   "id": "laub-brunnen-b",
+   "version": 1,
+   "typ": 21411,
+   "kat": "einrichtung",
+   "name": "Oak Draw Well B",
+   "status": "uebernommen",
+   "datei": "obj/laub-brunnen-b.json"
   }
  ]
 }
