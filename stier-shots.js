@@ -83,9 +83,10 @@ function stampStep(e,dt){e.t+=dt;const S=state(e),P=e.P,x=P.x,y=P.y+S.sink;
  return e.t<e.len;}
 
 // ---------------------------------------------------------------- Zeichnen
-let gBase=null,gOver=null,gBull=null;
-function layers(W,H){gBase??=document.createElement('canvas');if(gBase.width!==W||gBase.height!==H){gBase.width=W;gBase.height=H;}gOver??=document.createElement('canvas');gOver.width=FW;gOver.height=FH;
- gBull??=document.createElement('canvas');gBull.width=FW;gBull.height=FH;const o=gOver.getContext('2d');o.imageSmoothingEnabled=false;return o;}
+let gOver=null,gBull=null;
+function layers(){// Ebenen nur einmal anlegen (Größe neu setzen legt die Leinwand jedes Bild neu an)
+ if(!gOver){gOver=document.createElement('canvas');gOver.width=FW;gOver.height=FH;}
+ if(!gBull){gBull=document.createElement('canvas');gBull.width=FW;gBull.height=FH;}const o=gOver.getContext('2d');o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;return o;}
 const Bx=c=>(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
 // Der echte Stier: Lage so, dass die Mitte beider Vorderhufe im Augenblick des Aufpralls auf dem Treffpunkt steht; danach steht er fest (Hinterhand ruht)
 function bull(o,e,S,P){const f=e.fig,k=PXCM*C.CM;
@@ -162,12 +163,14 @@ function finish(g,w,h,e,k){if(e.flash>0){g.fillStyle=`rgba(255,246,220,${e.flash
   const big=e.title.toUpperCase();fit(big,32,true);g.fillStyle='#17201c';g.fillText(big,w/2+2,by+8*u+2);g.fillStyle='#f29b83';g.fillText(big,w/2,by+8*u);
   fit(e.line3,16);g.fillStyle='#efe0b3';g.fillText(e.line3+(e.preview?'':'   ·   tap to skip'),w/2,by+43*u);}
  g.restore();}
-function paintStamp(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=state(e),a=pose(e),o=layers(W,H),bg=gBase.getContext('2d');bg.imageSmoothingEnabled=false;
+function paintStamp(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=state(e),a=pose(e),o=layers();
  const TZ=Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),burst=S.burst;
  const mood=a<0?'terror':e.kill?(S.st<1?'pain':S.st<2?'shock':'out'):a<.35?'pain':a<.8?'shock':'out';
  if(burst&&!e.shards){try{e.shards=shatter(e,tt,S);}catch{e.shards=[];}}
- M.faceShot.paint(bg,W,H,{g:e.g,team:e.team,mood,yaw:-.16,pale:cl((a-.3)/1.6)*.85,blood:cl((a+(e.pre?.8:0))/1.2),hurt:cl((a+(e.pre?1:0))/1.2),noseCrack:e.kill&&S.st>=1?1:0,sink:S.sink,tilt:S.tilt,zoom:TZ,shake:0,black:true,
-  noHead:burst,fx:burst?{stump:Math.max(.01,a-ST.s2)}:undefined,dark:e.kill?cl((a-2.4)/1)*.55:0},tt);
+ // Leistung (Nachtrag ST3d2): das Gesicht malt direkt ins Bild (spart die eigene Ebene in voller Größe und ihre Kopie). Die Leinwand wird danach aus
+ // den Aufzeichnungen des Gesichts genommen, damit das Sprechsystem den Kopf nicht über die Hufe nachmalt.
+ const FO={g:e.g,team:e.team,mood,yaw:-.16,pale:cl((a-.3)/1.6)*.85,blood:cl((a+(e.pre?.8:0))/1.2),hurt:cl((a+(e.pre?1:0))/1.2),noseCrack:e.kill&&S.st>=1?1:0,sink:S.sink,tilt:S.tilt,zoom:TZ,shake:0,black:true,
+  noHead:burst,fx:burst?{stump:Math.max(.01,a-ST.s2)}:undefined,dark:e.kill?cl((a-2.4)/1)*.55:0};
  const z=TZ*1.12,s=Math.max(W/160,H/104)*z,x0=Math.round(W/2-160*s/2),y0=Math.round(Math.min(0,(H-104*s)*.42));
  const B=Bx(o);o.clearRect(0,0,FW,FH);
  damage(o,e,S,B);
@@ -178,7 +181,12 @@ function paintStamp(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t
  bull(o,e,S,e.P);
  for(const p of e.parts)B(p.x,p.y,p.s,p.s,p.c||(p.s>1?'#7d150e':'#b8352a'));
  const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.35);
- ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBase,shx,shy);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
+ // Beben: das Gesicht verschiebt seine kleine Ebene beim Hochskalieren selbst (o.shake, ein Zufallswert je Achse); für diesen einen Aufruf bekommt es genau
+ // die Verschiebung der Hufe (shx, shy), Maßstab wie in face-shots.js (Zug ins Bild 7 % über 5 s). So bebt alles gemeinsam ohne Kopie in voller Größe.
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+ if(shx||shy){const sF=Math.max(W/160,H/104)*TZ*1.12*(1+.07*ease(tt/5)),R=Math.random,u=[.5+shx/sF,.5+shy/(sF*.7)];Math.random=()=>u.length?u.shift():R();try{M.faceShot.paint(ctx,W,H,{...FO,shake:1},tt);}finally{Math.random=R;}}
+ else M.faceShot.paint(ctx,W,H,FO,tt);
+ try{M.faceShot.records?.().delete(cv);}catch{}ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  if(a>0)vign(ctx,W,H,Math.min(.6,(e.kill?.15+.15*S.st:.18)));
  finish(ctx,W,H,e,a);}
 
