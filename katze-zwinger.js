@@ -28,7 +28,7 @@ const voice=D=>Z.roars(D)?'roar':'purr';
 const busy=(c,me,k)=>c.cats.some(o=>o!==me&&o.z.act===k);
 function weights(c,cat){const D=cat.D,s=D.stats,w=s.wild/100,m=s.mut/100,a=s.ausdauer/100,last=cat.z.last;
  const W={pace:.8+w*2,sphinx:1.6,sleep:1.1+(1-a)*1.4,back:.5,sit:1.2,groom:1.3,stretch:.4,yawn:.6,post:.6+w*.6,swipe:.2+w*1.4*m,eat:.9,drink:.8,twitch:.7+w*.5,flehmen:.6,mark:.4+m*.5,stare:.3+m*1.1};
- W[voice(D)]=Z.roars(D)?.4+w*.8:.7;
+ W[voice(D)]=Z.roars(D)?1.4+w*1.8:.7;// brüllt deutlich öfter (Thomas 01.12.2026)
  if(last&&W[last])W[last]*=.1;if(['sleep','back','sphinx'].includes(last)){W.stretch+=3;W.yawn+=1.5;}if(last==='eat'){W.drink+=2;W.groom+=2;}if(last==='drink')W.groom+=1;
  for(const k of ['drink','post','eat','swipe','mark'])if(busy(c,cat,k))W[k]=0;return W;}
 function pick(W){let s=0;for(const k in W)s+=W[k];let r=Math.random()*s;for(const k in W){r-=W[k];if(r<=0)return k;}return 'sit';}
@@ -71,7 +71,7 @@ Z.start=function(c,cat,k){const z=cat.z,a=cat.a,D=cat.D,G=geo(c);if(k==='roar'||
  const d=ACTS[k].d;z.dur=d?rnd(d[0],d[1]):99;
  if(k==='pace'){z.laps=2+Math.round(D.stats.wild/100*3);z.goal=K.facing(a)>0?G.hi:G.lo;a.pace=.9+.3*D.stats.wild/100;}
  if(k==='swipe')z.n=2+(Math.random()<.5?1:0);
- if(k==='roar')z.n=2+(Math.random()<.5?1:0),z.dur=z.n*4+1.6;
+ if(k==='roar')z.n=3+(Math.random()<.5?1:0),z.dur=z.n*4+1.6;
  if(k==='eat'&&!(c.meat&&c.meat.left>.15))c.meat={x:G.meatX+rnd(-10,10),left:1,t0:Z.t};
  if(['sit','groom','yawn'].includes(k)&&a.mode!=='sit'&&!(k==='yawn'&&['lie','side','crouch'].includes(a.mode)))K.pose(a,'sit');
  if(k==='purr'&&!['sit','lie'].includes(a.mode))K.pose(a,Math.random()<.5?'sit':'lie');

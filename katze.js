@@ -298,16 +298,17 @@ KATZE.yaw=(a,t)=>a.turn?yawOf(a,t):null;
 KATZE.headX=(a,t,R)=>{const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1);return F*(Y?Math.cos(Y.b):1)*R.nbx+F*(Y?Math.cos(Y.h):1)*(R.hcx-R.nbx);};
 
 // ---------------------------------------------------------------- Mimik (KA2): Ohren spielen, Zähne zeigen, gähnen, Lippe hochziehen (Flehmen), brüllen, Schwanz peitscht
-const EXPR={ears:{de:'Ohren',dur:1.6},snarl:{de:'Zähne zeigen',dur:2.6},yawn:{de:'Gähnen',dur:3.2},flehmen:{de:'Lippe hochziehen',dur:3},roar:{de:'Brüllen',dur:3.4},lash:{de:'Schwanz peitscht',dur:2.4}};
+const EXPR={ears:{de:'Ohren',dur:1.6},snarl:{de:'Zähne zeigen',dur:2.6},yawn:{de:'Gähnen',dur:3.2},flehmen:{de:'Lippe hochziehen',dur:3},roar:{de:'Brüllen',dur:3},lash:{de:'Schwanz peitscht',dur:2.4}};
 KATZE.EXPR=EXPR;KATZE.express=(a,kind,t)=>{if(EXPR[kind])a.expr={kind,t0:t,dur:EXPR[kind].dur};};
 function faceOf(a,t,ph){const F={mouth:0,lip:0,ear:0,blink:0,nose:0,tongue:0,dne:0,dhe:0,lash:0,claws:0},bt=(t+ph*3)%4.9;if(t>0&&bt>4.76)F.blink=1;
- const J=a.jump;if(J){const u=t-J.t0,fl=smooth(cl((u-J.tw)/.12,0,1))*smooth(cl((J.t2+.1-u)/.2,0,1));F.ear=.6*(1-fl)-.8*fl;F.mouth=.32*fl;F.lip=.4*fl;F.claws=fl;return F;}
+ const J=a.jump;if(J){const u=t-J.t0,fl=smooth(cl((u-J.tw)/.12,0,1))*smooth(cl((J.t2+.1-u)/.2,0,1));F.ear=.6*(1-fl)-.8*fl;F.mouth=.7*fl;F.lip=.95*fl;F.nose=fl;F.claws=fl;return F;}
  const X=a.expr;if(!X)return F;const u=(t-X.t0)/X.dur;if(u>=1||u<0){if(u>=1)a.expr=null;return F;}
- const ramp=X.kind==='yawn'?.36:.2,e=smooth(cl(u/ramp,0,1))*smooth(cl((1-u)/ramp,0,1));
- if(X.kind==='snarl'){F.lip=e*(.92+.08*Math.sin(t*31));F.mouth=.26*e;F.ear=-e;F.nose=e;F.dne=-.1*e;F.dhe=-.05*e;F.lash=.6*e;}
+ const ramp=X.kind==='yawn'?.36:X.kind==='roar'?.12:.2,e=smooth(cl(u/ramp,0,1))*smooth(cl((1-u)/ramp,0,1));
+ if(X.kind==='snarl'){F.lip=e*(.96+.04*Math.sin(t*31));F.mouth=.42*e;F.ear=-e;F.nose=e;F.dne=-.1*e;F.dhe=-.05*e;F.lash=.6*e;}
  else if(X.kind==='yawn'){F.mouth=e;F.tongue=e;F.dhe=.34*e;F.dne=.1*e;F.ear=-.5*e;if(e>.4)F.blink=1;}
  else if(X.kind==='flehmen'){F.lip=.85*e;F.mouth=.16*e;F.nose=e;F.dne=.22*e;F.dhe=.42*e;F.ear=-.3*e;if(e>.6)F.blink=1;}
- else if(X.kind==='roar'){F.mouth=.82*e*(.94+.06*Math.sin(t*27));F.lip=.45*e;F.tongue=.5*e;F.dne=.1*e;F.dhe=.2*e;F.ear=-.45*e;}
+ // Brüllen (Thomas 01.12.2026: bedrohlicher): Maul weit auf (rund 55°), Lippe ganz hoch, alle Zähne frei, Nase gerunzelt, Ohren angelegt
+ else if(X.kind==='roar'){F.mouth=1.22*e*(.95+.05*Math.sin(t*27));F.lip=e;F.nose=e;F.tongue=.3*e;F.dne=.12*e;F.dhe=.26*e;F.ear=-.75*e;}
  else if(X.kind==='lash')F.lash=e;
  else F.ear=Math.sin(u*TAU*2)*e;
  return F;}

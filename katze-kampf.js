@@ -44,7 +44,9 @@
 const M=window.MG,C=window.KATZE,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2,MC=4.2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1,sprint:1},force:null};C.K=K;
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1,sprint:1,laut:1},force:null};C.K=K;
+// Laute im Kampf (01.12.2026): Brüllen, Schmerz über katze-sound.js (KA8), Schalter K.OPT.laut, Adresse ?katzeLaute=0
+if(!C.sound)C.sound=(k,b)=>{if(K.OPT.laut&&b?.katze)try{C.playSound?.(k,b.katze);}catch(e){}};
 // Sprint, Zurückweichen, Drohen (KA3f1, Rückmeldung Thomas 30.11.2026 „brutal echt“): Galopp als Löwensprint (dist/katze.js), Zurückweichen als schneller Satz nach hinten
 // mit eingezogenem Kopf und flachen Ohren statt Rückwärtsgehen, Drohen kurz und angespannt (tief, Muskeln gespannt, zwei Scheinstöße, Fauchen, peitschender Schwanz).
 // Schalter K.OPT.sprint (zusammen mit KATZE.SPRINT), Adresse ?katzeSprint=0.
@@ -202,7 +204,7 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=arm
  M.hit(b,t,false,ef);const landed=t.taken>old;
  if(landed){b.hits++;if(kind==='bite'||kind==='choke'||kind==='nape')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+.2);const p=t.g.body[partId];if(p&&kind!=='ram')p.bleed=(p.bleed||0)+(.6+dmg*.025)*f;
   try{const pt=M.contactAnchor(t,partId||'chest');spray(b,pt.x,pt.y+8,Math.max(4,t.y-pt.y),8+dmg*.35,b.a);}catch{}
-  if(!wasDead&&t.g.dead)b.kills++;
+  if(!wasDead&&t.g.dead){b.kills++;b.roarAt=0;}
   if(K.OPT.nah&&K.shot)try{shotFor(b,t,kind,partId,t.taken-old,!wasDead&&t.g.dead,f<.75);}catch{}}
  return landed;}
 // KA5a: Nahaufnahme „Katze verletzt Mensch“ im Bild des Treffers (dist/katze-shots.js an TIER_SHOTS). Welche gezeigt wird, entscheidet der Katzen-Kampf-Editor
@@ -628,10 +630,14 @@ function bearSpace(b){for(const br of b.actors){if(!br.bear||br.g.dead)continue;
   if(a.katze&&(a.fig.jump||a.inClinch||['downed','cpin','join'].includes(a.mode)))continue;if(a.bear&&(a.mode==='clinch'||br.mode==='clinch'))continue;
   const dx=a.x-br.x,dy=a.y-br.y,d=Math.hypot(dx,dy*1.6)||1,min=(br.r+(a.r||14))*.8;if(d>=min)continue;const wa=a.katze||a.bear?br.P.mass/(br.P.mass+a.P.mass):1;
   a.x+=dx/d*(min-d)*.5*wa;a.y+=dy/d*(min-d)*.3*wa;if(a.katze||a.bear){br.x-=dx/d*(min-d)*.5*(1-wa);br.y-=dy/d*(min-d)*.3*(1-wa);}}}}
+const ROAR_IN=['approach','stalk','regroup','threat','backoff','pin','cpin'];
 function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b.cool=Math.max(0,b.cool-dt);b.leapCool=Math.max(0,b.leapCool-dt);b.hit=Math.max(0,b.hit-dt);stepSpray(b,dt);
  if(!b.g.dead){let bl=0;for(const p of PARTS){const v=b.bleed[p]||0;if(v>0){bl+=v;b.bleed[p]=v*Math.exp(-dt*.1);}}b.blood=Math.max(0,b.blood-bl*dt);
   if(bl>.25&&Math.random()<dt*6){const w=partWorld(b,PARTS[Math.floor(Math.random()*6)]);stain(w.x,w.y,1+Math.random()*2);}
   b.energy=Math.min(100,b.energy+dt*4*P.stam);packMorale(b,dt);if(b.blood<=16)die(b,bt.actors.find(a=>a.id===b.lastAttacker)||null,'Bled out');}
+ // Brüllen im Kampf (Thomas 01.12.2026): rein optisch und als Laut, ohne Einfluss auf den Ablauf (kein Zufall verbraucht).
+ // Beim Lauern und Annähern alle 5–8 s, nach einem Riss am Menschen sofort.
+ if(!b.g.dead&&!fig.jump&&!fig.expr&&ROAR_IN.includes(b.mode)&&t>=(b.roarAt??1.5)){b.roars=(b.roars||0)+1;b.roarAt=t+5+3*((b.roars*.618+(b.id||'').length*.37)%1);C.express(fig,'roar',t);C.sound?.('roar',b);}
  if(b.g.dead){b.pool=b.pool||{r:0};b.pool.r=Math.min(22*P.sz,b.pool.r+dt*5);animate(b,dt,t);return;}
  let V=b.victim&&bt.actors.find(a=>a.id===b.victim);
  if(V&&V.g.dead&&(HOLD.includes(b.mode)||CHOLD.includes(b.mode))){log(b.g.name+' holds on a little longer, to be sure. '+V.g.name+' has stopped arguing.');releaseVictim(b);state(b,'approach');b.cool=.9;V=null;}

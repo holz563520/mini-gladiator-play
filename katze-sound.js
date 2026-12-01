@@ -100,7 +100,7 @@ function playFor(kind,D,vol=1,a){const k=resolve(kind,D);return play(k,scaleOf(D
 function render(kind,D,sr=22050){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return Promise.resolve(null);const k=resolve(kind,D),a=new O(1,Math.ceil(sr*8),sr);
  const dur=play(k,scaleOf(D),1,packOf(D),a);return a.startRendering().then(buf=>({buf,kind:k,dur}));}
 // nicht aufdringlich (wie bei den Hunden): höchstens ein Laut alle 0,7 s (Schmerz und Tod ausgenommen), dieselbe Art derselben Katze seltener
-const lastS={},GAP={roar:9000,purr:6000,growl:2500,chuff:3000,scratch:1500};let lastAny=-1e9;
+const lastS={},GAP={roar:4000,purr:6000,growl:2500,chuff:3000,scratch:1500};let lastAny=-1e9;
 function allow(kind,key){const n=performance.now();if(kind!=='pain'&&kind!=='death'&&n-lastAny<700)return false;if(n-(lastS[key]??-1e9)<(GAP[kind]||600))return false;lastS[key]=n;lastAny=n;return true;}
 K.audio={ac,play,playFor,render,resolve,allow,packOf,scaleOf,LAUTE,ALT_DE,off:OFF};
 K.playSound=(kind,D,vol=1)=>{if(OFF||!D)return;if(!allow(kind,(D.id||D.breed)+':'+kind))return;playFor(kind,D,vol);};
