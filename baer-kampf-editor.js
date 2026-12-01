@@ -23,7 +23,7 @@ for(const s of ['A','B']){
  for(const [id,n] of RUEST)$('ruest'+s).insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
 }
 function sync(){for(const s of ['A','B']){const art=val('art'+s);for(const l of $('art'+s).closest('.team').querySelectorAll('[data-fuer]'))l.hidden=l.dataset.fuer!==art;}
- for(const k of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug']){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}}
+ for(const k of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug']){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}K.OPT.boden=$('boden').checked?1:0;K.OPT.bodenOut=val('bodenOut')||null;/* B3d3 */}
 
 // ---------- Aufstellung ----------
 function mensch(team,s,i){const q=+val('stufe'+s),rng=S.rng,g=M.makeGladiator(q,team===1);S.rng=rng;g.role='Soldat';
@@ -84,7 +84,10 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  // B3d2: Drag beim Beinbiss läuft gleichzeitig mit der Arena (die Kampfzeit steht nicht); eine laufende Nahaufnahme hat Vorrang, außer der Knopf hat es verlangt
  const dragShot=(b,V,limb,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||!b?.bear)return false;if(TS.active){if(!nahForce)return false;TS.skip();}nahForce=false;
   TS.play({kind:'drag',bear:b,victim:V,part:limb,shake:!!o.shake});nahInfo=(o.shake?'Beinbiss, Schütteln: ':'Beinbiss, Drag: ')+({lsh:'linke Wade',rsh:'rechte Wade',lt:'linker Oberschenkel',rt:'rechter Oberschenkel'}[limb]||limb)+' (läuft gleichzeitig mit der Arena)';return true;};
- K.shot=(kind,b,V,limb,o={})=>{if(kind==='death')return deathShot(b,V,o);if(kind==='drag')return dragShot(b,V,limb,o);if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
+ // B3d3: Abwehr am Boden (Arme vor dem Gesicht, Tritt nach dem Tier) läuft wie Drag gleichzeitig mit der Arena, einmal je Liegen (das zählt baer-kampf.js)
+ const bodenShot=(b,V,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||!b?.bear)return false;if(TS.active){if(!nahForce)return false;TS.skip();}nahForce=false;
+  TS.play({kind:'boden',bear:b,victim:V,how:o.how});nahInfo='Am Boden: '+(o.how==='kick'?'Tritt nach dem Tier':'Arme vor dem Gesicht')+' (läuft gleichzeitig mit der Arena)';return true;};
+ K.shot=(kind,b,V,limb,o={})=>{if(kind==='death')return deathShot(b,V,o);if(kind==='drag')return dragShot(b,V,limb,o);if(kind==='boden')return bodenShot(b,V,o);if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
   // B6a: Mensch verletzt Bär (b = der Bär, V = der Gladiator): nur schwere Treffer (ab NAH_MIN_WUNDE Gewebepunkten), je Waffenart und Stelle einmal je Bär, tödlich immer
   if(kind==='hurt'){const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
@@ -127,6 +130,11 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
     nahForce=true;K.forceHurt={part};M.rexReceive(pu,a,proj,{...ef,range:9999});nahInfo=nahForce?'Kein Treffer (der Bär ist ausgewichen oder schon tot).':nahInfo;nahForce=false;}
    else{const item=cls==='fist'?null:M.makeItem('weapon',WAFFE_ID[cls],3,'metal');TS.play({kind:'hurt',victim:a,attacker:pu,part,cls,wItem:item,dmg:$('nahTod').checked?4:2.6,kill:$('nahTod').checked,preview:true,proj:['arrow','bolt','javelin','throwaxe'].includes(cls)});nahInfo='Mensch verletzt Bär: '+WAFFE_DE[cls]+', '+BTEIL_DE[part]+' (nur Nahaufnahme)';}
    return;}
+  if(k==='bodenCover'||k==='bodenKick'){// B3d3: immer im Kampf (die Nahaufnahme liest die Arena): der Bär wirft die Übungsfigur um und drückt sie nieder
+   K.OPT.nah=1;$('nah').checked=true;K.OPT.boden=1;$('boden').checked=true;K.OPT.bodenOut=k==='bodenKick'?'groundKick':'groundCover';$('bodenOut').value=K.OPT.bodenOut;pu.puppeBack=false;K.force='pin';nahForce=true;a.cool=0;S.battle.paused=false;
+   nahInfo='Der Bär wirft den Gegner um …';
+   if(!$('nahKampf').checked){const bt=S.battle;for(let i=0;i<60*20&&!TS.cur&&!TS.q.length&&!bt.ende;i++)K.fixed(1/60);if(!TS.cur&&!TS.q.length)nahInfo='Noch keine Nahaufnahme (der Bär ist nicht über ihm), bitte noch einmal drücken.';}
+   return;}
   if(k==='legdrag'){// B3d2: immer im Kampf (die Nahaufnahme liest die Arena): der Bär beißt sicher ins Bein und zieht, die Nahaufnahme kommt, wenn der Gladiator umkippt
    K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force='bein';K.beinSure=true;nahForce=true;a.cool=0;S.battle.paused=false;nahInfo='Der Bär geht zum Gegner und beißt ins Bein …';
    if(!$('nahKampf').checked){/* ohne „im Kampf“: den Anlauf in der Arena vorrechnen (ohne Bild), bis der Gladiator umkippt; dann läuft die Nahaufnahme sofort, weiter mit der echten Arena */
@@ -162,7 +170,7 @@ $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('paus
 $('einzel').onclick=()=>{const b=S.battle;if(!b)return;if(TS?.active&&TS.cur?.live){b.paused=false;K.fixed(1/30);TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}/* B3d2: Drag läuft mit der Arena */else if(TS?.active){TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['artA','artB','zahlA','zahlB','sorteA','sorteB','rasseA','rasseB','stufeA','stufeB','waffeA','waffeB','ruestA','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
-for(const id of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug'])$(id).addEventListener('input',sync);
+for(const id of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug'])$(id).addEventListener('input',sync);for(const id of ['boden','bodenOut'])$(id).addEventListener('change',sync);if(!K.OPT.boden)$('boden').checked=false;
 $('tiere').checked=!!K.OPT.tiere;$('tiere').addEventListener('change',()=>{K.OPT.tiere=$('tiere').checked?1:0;});// B4a
 $('baerBaer').checked=!!K.OPT.baerBaer;$('baerBaer').addEventListener('change',()=>{K.OPT.baerBaer=$('baerBaer').checked?1:0;});// B4b
 $('reakt').checked=!!K.OPT.reakt;$('reakt').addEventListener('change',()=>{K.OPT.reakt=$('reakt').checked?1:0;});

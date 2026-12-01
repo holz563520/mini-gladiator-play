@@ -1148,29 +1148,8 @@ function drawStampPulp(ctx,L){for(const q of L){const x=Math.round(q.x),y=Math.r
  R(-7,-2,14,4,'#4c0f0b');R(-4,-3,8,6,'#4c0f0b');R(-4,-1,8,2,'#7d150e');for(const p of q.bits)R(p.x,p.y,p.w||p.s,p.s,p.c);}}
 // Haltung des Mannes (nur Bild, gezeichnet über M.fallFx.pose wie ST3c3b): sieht ihn steigen, Arme vor das Gesicht, Kopf weg; wegrollen; Kopf in den Sand
 // gedrückt; zucken und erschlaffen (tot) oder benommen liegen (Arme sinken langsam vom Gesicht)
-const STP_SPLAY=d=>d<0?{t:-1.32,py:-.5,l:0,h:[0,0],fL:[-13,1],fR:[14,-1],hM:[18,-40],hO:[-21,-30]}:{t:1.36,py:-.5,l:0,h:[0,0],fL:[-11,1],fR:[13,-1],hM:[16,-36],hO:[-19,-26]};
-function stampPose(V,dt){const S0=V.stp,g=V.bg||(V.bg={kind:'stamp',t:0,from:null,fk:1,cyc:0,rolls:0,ep:S.battle.time,crawlTry:null,rollTry:{},d:bgSide(V),moved:0,tr:0}),d=g.d;
- if(g.kind!=='stamp'||S0.k!==S0.k0){g.from=g.base||bgLie(d);g.fk=0;g.kind='stamp';S0.k0=S0.k;}
- if(!V.g.dead&&!V.down&&!(V.fallTimer>(V.riseDuration||1.25))||(S0.k==='see'||S0.k==='end')&&!act(S0.by)?.stamp?.on&&S0.t>.3&&S0.k0===S0.k&&S0.k!=='end'){S0.k='end';S0.t=Math.max(S0.t,.4);}// Zerstampfen vorbei oder er steht auf: weich zurück ins Liegen des Spiels
- if(S0.k==='end'&&!V.g.dead&&!V.down&&!(V.fallTimer>(V.riseDuration||1.25))){delete V.stp;g.kind='none';V.bgP=g.base||bgLie(d);return;}
- S0.t+=dt;const t=S0.t,tm=S.battle.time+(V.seed||0),tr=Math.sin(tm*23)*.6+Math.sin(tm*11)*.4;let tar,rate=1/.2;
- const C0=bgCover(d,tr*.6),turn=[C0.h[0]-2.2,C0.h[1]];// Kopf weg vom Stier gedreht
- if(S0.k==='see'||S0.k==='end'){tar={...C0,h:turn};rate=1/.18;if(S0.k==='end'&&t>.6){delete V.stp;g.kind='none';V.bgP=g.base;return;}}
- else if(S0.k==='roll'){const T=.42,u=Math.min(1,t/T);tar=bgRoll(d,u%1);rate=1/.08;S0.ry??=(V.y<(BY[0]+BY[1])/2?1:-1);if(g.fk>=1||t>.08){const dy=18*Math.sin(u*Math.PI)*dt/T*Math.PI/2;V.y=cl(V.y+S0.ry*dy,BY[0],BY[1]);}
-  if(t>=T*2){S0.k='see';S0.t=0;}else if(t>=T&&!S0.r2){S0.r2=1;}if(S0.r2&&t>=T)tar=bgRoll(d,(t-T)/T);}
- else{const X=bgX(0,0,(g.base||C0).t),down=[X.s,X.c],pr=S0.press||0;
-  if(S0.k==='hit'){// Aufprall: Kopf in den Sand gedrückt, Arme vom Gesicht weggeschlagen, Beine stoßen
-   const k=ease(t/.16),Sp=STP_SPLAY(d),A=bgMix(C0,Sp,k*.7);tar={...A,py:A.py-1.2*k,h:[turn[0]+down[0]*4*pr,turn[1]+down[1]*4*pr],fL:[A.fL[0]-3*Math.sin(t*40)*(1-k*.5),A.fL[1]],fR:[A.fR[0]+3*Math.sin(t*37),A.fR[1]]};rate=1/.1;
-   if(t>=.25){S0.k=S0.dead?'twitch':'daze';S0.t=0;}}
-  else if(S0.k==='twitch'){// Arme und Beine zucken, immer schwächer, dann erschlaffen sie
-   const Sp=STP_SPLAY(d),fade=Math.max(0,1-t/1.6),z=(i,f)=>Math.sin(tm*f+i*1.7)*Math.max(0,Math.sin(tm*f*.37+i))*fade;
-   tar={...Sp,py:Sp.py-1*pr,h:[down[0]*4*pr,down[1]*4*pr],hM:[Sp.hM[0]+3*z(1,31),Sp.hM[1]+2*z(2,27)],hO:[Sp.hO[0]+3*z(3,29),Sp.hO[1]+2*z(4,33)],fL:[Sp.fL[0]+3*z(5,23),Sp.fL[1]-2*Math.abs(z(6,21))],fR:[Sp.fR[0]+3*z(7,26),Sp.fR[1]-2*Math.abs(z(8,24))]};rate=1/.25;
-   if(t>=2.4){S0.k='slack';S0.t=0;}}
-  else if(S0.k==='slack'){tar=bgLie(d);rate=1/.8;if(t>1){delete V.stp;g.kind='none';V.bgP=tar;V._bgOn=false;return;}}
-  else{// benommen: die Arme sinken langsam vom Gesicht, der Kopf rollt etwas, sonst still
-   const Sp=STP_SPLAY(d),k=ease(t/1.6),A=bgMix(C0,Sp,.35+.5*k),wob=Math.sin(tm*1.7)*.8;tar={...A,h:[A.h[0]+wob+down[0]*3*pr,A.h[1]+down[1]*3*pr]};rate=1/.4;
-   if(t>=2.6&&!pr){delete V.stp;g.kind='none';V.bgP=g.base;return;}}}
- g.fk=Math.min(1,g.fk+dt*rate);const P=g.from?bgMix(g.from,tar,ease(g.fk)):tar;g.base=P;V.bgP=P;V._bgOn=true;V.moveSpeed=0;}
+// ausgelagert in die gemeinsame Gladiator-Datei (B3d3, dist/gladiator-boden.js, GLADI_BODEN.blow); hier nur der Anschluss an den Stier
+const stampPose=(V,dt)=>GB.blow(V,dt,{BY,on:by=>!!act(by)?.stamp?.on});
 K.stampPose=stampPose;
 // ---------------------------------------------------------------- Bild: Skelett rechnen, Ort aus den Hufen übernehmen
 function animate(b,dt,t){const fig=b.fig;C.step(fig,dt,t);if(b.hlOver!=null)fig.hl=b.hlOver;fig.jerk=b.jerk||0;fig.kick=b.kick||0;fig.kickLeg=b.kickLeg??2;fig.rear=b.rear||0;fig.rearReach=b.rearReach||0;fig.rearDx=b.rearDx||0;fig.rearLunge=b.rearLunge||0;fig.rearDy=b.rearDy||0;fig.rearLook=b.rearLook||0;if(b.swH&&!fig.turn)fig.thH=fig.th+b.swH;
@@ -1193,30 +1172,9 @@ K.stepBull=stepBull;
 // vor dem Aufstehen kehrt die Haltung weich ins Liegen des Spiels zurück. Notausschalter ?stierBoden=0.
 // Flucht: Ein verwundeter oder entmutigter Stier sucht den Ausgang (Tor oben in der Mitte der Arena), wartet davor, bis es aufgeht, und trottet hinaus
 // (a.fled: aus dem Kampf). Chance nach Moral, Gesundheit, Mut und Wildheit (Vorschlag): Kampfrinder fast nie, Ochsen und zahme Rassen bald. ?stierFlucht=0.
-const BGL=1.35,GATE={x:520};
-const bgX=(px,py,t)=>{const s=Math.sin(t),c=Math.cos(t);return {tx:px-30*s,ty:py+30*c,c,s,t};};
-const bgW=(X,p)=>[X.tx+X.c*p[0]-X.s*p[1],X.ty+X.s*p[0]+X.c*p[1]];
-function bgKnee(h,x,y){const dx=x-h.x,dy=y-h.y,d=cl(Math.hypot(dx,dy),.01,31.95),a=Math.atan2(dy,dx),th=Math.acos(cl(d/32,-1,1));return {x:h.x+Math.cos(a-th)*16,y:h.y+Math.sin(a-th)*16};}
-const bgLie=d=>({t:d*BGL,py:0,l:0,h:[0,0],fL:[-10,0],fR:[12,-2],hM:[2,-35],hO:[-17,-26]});// wie das Liegen des Spiels (sturz-fx.js LIE_LIMBS)
-function bgCover(d,tr){return d<0?{t:-1.2,py:2,l:4,h:[1.5,2.5+tr*.4],fL:[7,-15],fR:[12,-17+tr*.5],hM:[10,-57+tr*.6],hO:[5,-60]}// auf dem Rücken: Knie an die Brust, Unterarme vors Gesicht
- :{t:1.18,py:3,l:3,h:[1,3+tr*.4],fL:[-12,-11],fR:[-6,-13+tr*.5],hM:[3,-60+tr*.6],hO:[-1,-62]};}// auf dem Bauch: zusammengerollt, Hände über dem Hinterkopf
-function bgMix(A,B,k){if(k<=0)return A;if(k>=1)return B;const m=(a,b)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)];return {t:lerp(A.t,B.t,k),py:lerp(A.py,B.py,k),l:lerp(A.l,B.l,k),h:m(A.h,B.h),fL:m(A.fL,B.fL),fR:m(A.fR,B.fR),hM:m(A.hM,B.hM),hO:m(A.hO,B.hO)};}
-function bgRoll(d,u){const s=Math.sin(u*Math.PI),C0=bgCover(d,0);// eine Rolle: auf die Seite (Körper hebt sich, Knie und Arme eng), wieder flach
- return bgMix({...C0,hM:[8,-46],hO:[4,-48],l:2},{t:d*(BGL-.45),py:5,l:3,h:[1,2],fL:[6,-14],fR:[10,-16],hM:[9,-44],hO:[5,-47]},s);}
-// Wegschieben: Zyklus aus Nachsetzen (Körper ruht, Füße/Hände greifen neu) und Schub (Körper gleitet um D zum Kopf hin, die stützenden Glieder stehen fest)
-const BG_CYC={scoot:.75,crawl:.85},BG_D={scoot:9,crawl:8};
-function bgScoot(u,m){// auf dem Rücken, auf die Ellbogen gestützt, Fersen schieben; m: Schubweg in Körpereinheiten in diesem Zyklus
- const re=u<.45,k=re?ease(u/.45):1,bend=[8,lerp(-4,-12,k)],lift=re?Math.sin(k*Math.PI)*2:0;
- const fy=re?bend[1]:-12+m,hy=re?lerp(-31,-38,k):-38+m;
- return {t:-1.15,py:4,l:3,h:[1,1],fL:[6+lift,fy+1],fR:[10+lift,fy],hM:[-9,hy],hO:[-12,hy+3]};}
-function bgCrawl(u,m,Dm){// auf dem Bauch, Ellbogen ziehen abwechselnd (der ziehende Unterarm liegt fest im Sand), das gegenüberliegende Knie schiebt nach
- // m: Schubweg dieses Zyklus bis jetzt, Dm: ganzer Schubweg je Zyklus (Körpereinheiten). Hand A greift in der ersten Hälfte vor, Hand B in der zweiten.
- const half=u<.5?0:1,v=(u-half*.5)/.5,re=v<.4,k=ease(re?v/.4:1),R=-66,lift=re?2*Math.sin(k*Math.PI):0;
- const A=half===0&&re?[3-lift,lerp(R+Dm,R,k)]:[3,R+m],Bh=half===1&&re?[3-lift,lerp(R+Dm,R,k)]:[3,half?R+m-Dm/2:R+Dm/2+m];
- const kA=[-11+3*Math.sin(u*TAU),lerp(-10,-4,.5+.5*Math.cos(u*TAU))],kB=[-11-3*Math.sin(u*TAU),lerp(-10,-4,.5-.5*Math.cos(u*TAU))];
- return {t:1.25,py:1+.6*Math.sin(u*TAU*2),l:2,h:[1.5,-1],hM:A,hO:Bh,fL:kB,fR:kA};}
-const bgSide=V=>(V.fallSide||-1)>0?1:-1;
-const bgHead=V=>faceOf(V)*bgSide(V);// wohin sein Kopf zeigt (Welt-x)
+// Haltungen, Rolle, Kriechen und Zeichnen ausgelagert in die gemeinsame Gladiator-Datei (B3d3, dist/gladiator-boden.js), hier nur die Entscheidung des Liegenden am Stier
+const GATE={x:520},GB=window.GLADI_BODEN;
+const {lie:bgLie,X:bgX,side:bgSide,head:bgHead}=GB,BG_CYC=GB.CYC;
 function bgLying(V){if(!human(V)||V.g.dead||V.horn||V.fly||V.bw||V.gutLie||V.gut&&V.down||V.state==='crawl'||V.draggedBy||V.grabbedBy)return false;
  if(V.down||V.state==='fallen'&&!(V.fallTimer>0))return true;const r=V.riseDuration||1.25;return (V.fallTimer||0)>r&&((V.fallDuration||2.1)-V.fallTimer)>.35;}
 const bgLeft=V=>V.down||!(V.fallTimer>0)?99:V.fallTimer-(V.riseDuration||1.25);
@@ -1228,9 +1186,7 @@ function bgThreat(V){let best=null;for(const B of S.battle.actors){if(!B.stier||
 function bgJolt(V,a){if(V&&K.OPT.boden&&V.bgP)V.bgJ={t:0,a};}
 K.bgJolt=bgJolt;
 // Stelle am Liegenden in seiner jetzigen Haltung (ST3c3b): Beine und Arme folgen Füßen und Händen, damit das Horn beim Nachsetzen genau dort trifft
-function bgPoint(V,part){const P=V.bgP,X=bgX(12+30*Math.sin(P.t),5-30*Math.cos(P.t)-P.py,P.t),s=figS(V),L=part[0]==='l',r=part.slice(1),LEGK={t:.35,sh:.7,f:1},ARMK={ua:.35,fa:.7,h:1};
- let q;if(LEGK[r]!=null&&(L||part[0]==='r')){const f=L?P.fL:P.fR,k=LEGK[r];q=[f[0]*k,lerp(-26,f[1],k)];}else if(ARMK[r]!=null&&(L||part[0]==='r')){const h=L?P.hO:P.hM,k=ARMK[r];q=[lerp(L?-3:3,h[0],k),lerp(-47,h[1],k)];}else q=[0,HY[part]??-45];
- const w=bgW(X,q);return {x:V.x+faceOf(V)*s*wideOf(V)*w[0],y:V.y+s*w[1]};}K.bgStats={};
+const bgPoint=GB.point;K.bgStats={};
 function bodenStep(V,dt){if(V.stier)return;if(V.stp){stampPose(V,dt);return;}const on=K.OPT.boden&&bgLying(V),G=V.bg;
  if(!on){if(G){delete V.bg;delete V.bgP;V._bgOn=false;}return;}
  const g=V.bg||(V.bg={kind:'none',t:0,from:null,fk:1,cyc:0,rolls:0,ep:S.battle.time,crawlTry:null,rollTry:{},d:bgSide(V),moved:0,tr:0});
@@ -1251,37 +1207,10 @@ function bodenStep(V,dt){if(V.stier)return;if(V.stp){stampPose(V,dt);return;}con
   if(g.kind==='crawl'&&left>.9+BG_CYC[d<0?'scoot':'crawl']&&room>14&&(V.down?g.moved<60:g.moved<90))want='crawl';
   else if(g.crawlTry&&away&&room>30&&left>1.5&&g.moved<20)want='crawl';}
  if(want!==g.kind){{g.from=g.base||bgLie(d);g.fk=0;g.kind=want;g.t=0;g.cyc=0;g.push=0;if(want!=='none')K.bgStats[want]=(K.bgStats[want]||0)+1;if(want==='roll'){g.rolls++;g.rollN=fo==='groundRoll'?3:2+(Math.random()<.4?1:0);g.ry=Math.sign(V.y-(th?.B.y??V.y))||(V.y<400?1:-1);if(V.y+g.ry*45>BY[1]||V.y+g.ry*45<BY[0])g.ry=-g.ry;g.rx=th?Math.sign(V.x-th.B.x)||1:0;}}}
- g.t+=dt;const rate=want==='cover'?1/.28:want==='none'?(left<.75?1/Math.max(.1,left-.3):1/.45):1/.3;g.fk=Math.min(1,g.fk+dt*rate);
- g.tr=Math.sin((S.battle.time+(V.seed||0))*23)*.6+Math.sin((S.battle.time+(V.seed||0))*11)*.4;
- let tar,s=figS(V)*wideOf(V);
- if(g.kind==='cover')tar=bgCover(d,g.tr*(th?1:.3));
- else if(g.kind==='roll'){const T=.48,u=Math.min(1,g.t/T),dy=15*Math.sin(u*Math.PI)*dt/T*Math.PI/2;tar=bgRoll(d,u);
-  if(g.fk>=1){V.y=cl(V.y+g.ry*dy,BY[0],BY[1]);V.x=cl(V.x+g.rx*dy*.3,BX[0],BX[1]);}else g.t=0;
-  if(u>=1){g.cyc++;g.t=0;}}
- else if(g.kind==='crawl'){const sc=d<0?'scoot':'crawl',T=BG_CYC[sc],D=BG_D[sc]*(V.down?.55:1),u=(g.t%T)/T,c=Math.floor(g.t/T);
-  if(c!==g.cyc){g.cyc=c;g.push=0;}
-  const pv=v=>v<.4?0:ease((v-.4)/.6),wantC=sc==='scoot'?D*(u<.45?0:ease((u-.45)/.55)):D/2*(u<.5?pv(u/.5):1+pv((u-.5)/.5));
-  if(g.fk>=1){const step=Math.max(0,wantC-(g.push||0));g.push=(g.push||0)+step;V.x=cl(V.x+bgHead(V)*step,BX[0],BX[1]);g.moved+=step;}else g.t=0;
-  const m=(g.push||0)/s;tar=sc==='scoot'?bgScoot(u,m):bgCrawl(u,m,D/s);}
- else tar=bgLie(d);
- let P=g.from?bgMix(g.from,tar,ease(g.fk)):tar;g.base=P;
- if(V.bgJ){const J=V.bgJ;J.t+=dt;const k=J.t<.12?Math.sin(J.t/.12*Math.PI/2):Math.max(0,1-(J.t-.12)/.35);P={...P,py:P.py+J.a*k,h:[P.h[0],P.h[1]-J.a*.3*k]};if(J.t>.5)delete V.bgJ;}
- V.bgP=P;V._bgOn=g.kind!=='none'||g.fk<1||!!V.bgJ;if(!V._bgOn){g.from=null;}
- V.moveSpeed=0;}
+ GB.run(V,dt,{left,th:!!th,BX,BY});}
 // Welt-Ort der Glieder (für Tests und Messung): Becken, Hände, Füße
-K.bgWorld=V=>{const P=V.bgP;if(!P)return null;const X=bgX(12+30*Math.sin(P.t),5-30*Math.cos(P.t)-P.py,P.t),s=figS(V)*wideOf(V),f=faceOf(V),w=p=>{const q=bgW(X,p);return {x:V.x+f*s*q[0],y:V.y+figS(V)*q[1]};};
- return {pelvis:w([0,-30]),hM:w(P.hM),hO:w(P.hO),fL:w(P.fL),fR:w(P.fR),head:w([0,-62])};};
-function bgFx(V){const F=V._bgFx||(V._bgFx={S:false,C:false,hold:false,sh:1,T:null,P:null,hx:0,hy:0,
-  lift(){return F.T.ty;},tilt(){return F.T.t;},tx(){return F.T.tx;},lean(){return F.P.l;},
-  leg(side,hip,foot,knee){const p=side==='l'?F.P.fL:F.P.fR;let fx=p[0],fy=p[1];const dx=fx-hip.x,dy=fy-hip.y,dd=Math.hypot(dx,dy);if(dd>31.4){fx=hip.x+dx*31.4/dd;fy=hip.y+dy*31.4/dd;}
-   const kn=bgKnee(hip,fx,fy);foot.x=fx;foot.y=fy;knee.x=kn.x;knee.y=kn.y;return 0;},
-  hands(m,o,wa,sh){const out={m,o,a:.1-F.T.t},b=F.V.g.body;for(const [k,sd,p] of [['m','r',F.P.hM],['o','l',F.P.hO]]){if(b[sd+'ua']?.fracture||b[sd+'fa']?.fracture)continue;
-    const r=sh[sd];let x=p[0],y=p[1];const dx=x-r.x,dy=y-r.y,dd=Math.hypot(dx,dy);if(dd>27){x=r.x+dx/dd*27;y=r.y+dy/dd*27;}out[k]={x,y};}return out;}});
- F.V=V;F.P=V.bgP;F.T=bgX(12+30*Math.sin(F.P.t),5-30*Math.cos(F.P.t)-F.P.py,F.P.t);F.hx=F.P.h[0];F.hy=F.P.h[1];F.sh=cl(Math.abs(F.P.t)/1.1,0,1);return F;}
-function hookFall(){const F0=M.fallFx;if(F0?.stierBg)return;
- M.fallFx={stierBg:1,base:F0,get on(){return true;},get active(){return F0?F0.active:true;},
-  pose(a,t){if(a?._bgOn&&a.bgP)return bgFx(a);return F0?.on?F0.pose(a,t):null;},busy(a){return !!(a?._bgOn&&a.bgP)||!!F0?.busy?.(a);},onDown(a){F0?.onDown?.(a);},
-  state:F0?.state,clip:F0?.clip,evalClip:F0?.evalClip,N:F0?.N};}
+K.bgWorld=GB.world;
+const hookFall=GB.hook;
 K.bodenStep=bodenStep;
 
 // Flucht des Stiers: zum Tor oben in der Mitte, davor warten (das Tor geht auf, er ist aus dem Kampf), dann schräg hinein ins Dunkel

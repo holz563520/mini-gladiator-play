@@ -553,7 +553,7 @@ function paintDeath(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  finish(ctx,W,H,e,t-1.2);}
 T.DEATH_KINDS=['man','dog','lion','bear','none'];
-let OWN_DRAG=null;
+let OWN_DRAG=null,OWN_BODEN=null;
 // ---------------------------------------------------------------- B3d2 DRAG (01.12.2026): Nahaufnahme zum Beinbiss und Rückwärtszerren aus B3d1
 // Gebaut wie „Drag“ der Katzen (KA3g2, katze-shots.js, Wunsch Thomas 01.12.2026: keine neu gemalten Figuren, wie die Löwen-Version): echte Figuren im Maßstab der Arena.
 // · TIER_SHOTS.play({kind:'drag', bear:bär, victim:gladiator, part:'lsh'|'rsh'|'lt'|'rt', shake}) (bear = der Kämpfer aus BAER.K). Startet in dem Bild, in dem der
@@ -679,9 +679,58 @@ function dragPaint(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=
  finish(ctx,W,H,e,t-.3);}
 T.DRAG_LEGS=Object.keys(LEGN);T.BAER_DRAG={DFW,DFH,DZ,DTAIL};
 OWN_DRAG=[dragStep,dragPaint];
+
+// ---------------------------------------------------------------- B3d3: Nahaufnahmen der Abwehr am Boden („Arms over the face“, „Kicking at the bear“)
+// · TIER_SHOTS.play({kind:'boden', bear:bär, victim:mensch, how:'cover'|'kick'}) aus baer-kampf.js, wenn der Liegende unter dem Bären die Arme vor das Gesicht
+//   nimmt bzw. nach ihm tritt (einmal je Liegen). Läuft wie „Drag“ GLEICHZEITIG mit der Arena (e.live): jedes Bild liest die Haltung der Arena (V.bgP aus der
+//   gemeinsamen Gladiator-Datei dist/gladiator-boden.js), Bär und Mann sind die echten Figuren, nur näher (gleiche Richtung, gleicher Augenblick).
+// · Bühne wie „Drag“ (Arenawand, Sand), Kamera fest zwischen Kopf des Bären und Kopf bzw. Füßen des Mannes, beim Biss in die Unterarme Wackeln und Blut,
+//   beim Tritt Sand von den Fersen. Endet, wenn er die Haltung in der Arena aufgibt (dann 0,6 s Ausblenden). Notausschalter ?baerBoden=0 (Arena) bzw.
+//   TIER_SHOTS.bodenOff (nur die Nahaufnahme). Nur Darstellung, ändert keinen Kampfwert.
+T.bodenOff=false;try{if(new URLSearchParams(location.search).get('baerBodenNah')==='0')T.bodenOff=true;}catch{}
+const BTITLE={cover:['Arms over the face','Curled up','Forearms first'],kick:['Kicking at the bear','Both feet','Get off me']};
+const BQUIP={cover:['forearms are cheaper than faces. Slightly.','he makes himself small. The bear is not fooled by size.','the arms hold. The arms are also on the menu.'],
+ kick:['the bear takes it as an invitation.','both heels, full force. The bear blinks.','he kicks like a mule. The bear eats mules.']};
+const baseMake6=T.make;
+T.make=function(o){if(o.kind!=='boden')return baseMake6.apply(this,arguments);
+ const b=o.bear,V=o.victim,how=o.how==='kick'?'kick':'cover',{N,NL,D}=bearLook(b),A=B.actor(D,'stand');A.SH=b.fig?.SH||B.shapeOf(b.bear);
+ const seed=((M.s.battle?.time||0)*977+String(b.id).length*131+(b.bear?.seed||7))%1e5|0,bn=b.g?.name||'The bear',vn=V.g?.name||'He';
+ const e={kind:'boden',live:true,how,bear:b,bid:b.id,vid:V.id,victim:V,g:V.g,team:V.team,seed,t:0,len:9,end:null,preview:!!o.preview,onEnd:o.onEnd||null,beast:{name:bn},parts:[],shake:0,flash:0,ev:{},
+  title:BTITLE[how][seed%3],line1:how==='kick'?`${vn} kicks out at ${bn} with both feet:`:`${vn} curls up under ${bn}, arms locked over his face:`,line3:BQUIP[how][seed%3],
+  z:how==='kick'?1.35:1.6,cx:null,cy:null,off:0,bt:b.ticks,kh:-1};
+ try{e.portrait=portrait(b,A,N,NL);}catch{e.portrait=null;}bupdate(e,0);return e;};
+function bupdate(e,dt){const b=e.bear,V=act(e.vid)||e.Vc;e.Vc=V;const GBd=window.GLADI_BODEN,w=V?.bgP&&GBd?GBd.world(V):null;if(w)e.w=w;if(!e.w)return;
+ // Kamera: Mitte zwischen Kopf des Bären und dem Kopf (Arme) bzw. den Füßen (Tritt) des Mannes, weich nachgeführt
+ const mw=maw(b,M.s.battle?.time||0),tgt=e.how==='kick'?{x:(e.w.fL.x+e.w.fR.x)/2,y:(e.w.fL.y+e.w.fR.y)/2}:e.w.head,tx=(mw.x+tgt.x)/2,ty=(b.y-mw.z+tgt.y)/2+6;
+ if(e.cx==null){e.cx=tx;e.cy=ty;}const k=cl(dt*6);e.cx+=(tx-e.cx)*k;e.cy+=(ty-e.cy)*k;}
+function bodenStep2(e,dt){e.t+=dt;const b=e.bear,V=act(e.vid),g=V?.bg;
+ if(e.end==null){const keep=b&&!b.g.dead&&V&&V._bgOn&&g&&(g.kind===e.how||g.kind==='cover'||g.kind==='kick')&&M.s.battle?.actors?.indexOf(b)>=0;
+  if(!keep||e.t>8){e.end=e.t;e.len=e.t+DTAIL;e.line3=V?.g?.dead?'and then the arms stop moving.':!V?._bgOn?'he gets his feet back under him. For now.':e.line3;}else e.len=e.t+9;}
+ if(e.end!=null&&e.t>=e.len)return false;
+ if(e.end==null){bupdate(e,dt);
+  if(b.ticks!==e.bt&&b.mode==='pin'){e.bt=b.ticks;e.shake=1;const h=e.w.head;for(let i=0;i<5;i++)e.parts.push({x:h.x+rn(-4,4),y:h.y+rn(-2,2),z:rn(2,8),vx:rn(-20,20),vz:rn(5,25),life:rn(.5,1),s:rr()<.4?2:1,c:i%2?'#8d1c13':'#b0281c'});}
+  if(g?.kind==='kick'&&g.kh!=null&&g.kh!==e.kh){e.kh=g.kh;e.shake=.6;e.kicks=(e.kicks||0)+1;const f={x:(e.w.fL.x+e.w.fR.x)/2,y:V.y};ddust(e,f.x,f.y,7,Math.sign(b.x-f.x)||1,1,1);}}
+ e.shake*=Math.exp(-dt*7);
+ for(const q of e.parts){q.x+=q.vx*dt;q.z+=q.vz*dt;q.vz-=40*dt;q.vx*=Math.exp(-dt*2.5);if(q.z<0){q.z=0;q.vz=0;q.vx*=.5;}q.life-=dt;}e.parts=e.parts.filter(q=>q.life>0);
+ return true;}
+let gBoden=null;
+function bodenPaint(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=e.bear,V=e.Vc,t=e.t,Z=e.z;gBoden=cvs(gBoden,DFW,DFH);const o=gBoden.getContext('2d',SOFT),L=dlayers(e);
+ o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;o.clearRect(0,0,DFW,DFH);
+ const X=x=>DFW/2+(x-e.cx)*Z,Y=y=>DGY-10+(y-e.cy)*Z;
+ dstrip(o,L.wall,0,DWALL,e.cx*Z*.55);for(const [y0,y1,f] of BANDS)dstrip(o,L.sand,y0,y1-y0,e.cx*Z*f);
+ // Mann: echte Figur des Spiels in der Haltung der Arena (Anschluss der gemeinsamen Gladiator-Datei), Bär: echte Figur der Arena; wer weiter vorn steht, zuletzt
+ const man=()=>{if(!V)return;window.GLADI_BODEN?.hook();const c0={...V,id:'b3d3-'+V.id,x:0,y:0,moveSpeed:0,gaitSpeed:0,draggedBy:null,grabbedBy:null,lift:null,pinnedBy:null};
+  drawing=true;o.save();try{o.translate(Math.round(X(V.x)),Math.round(Y(V.y)));o.scale(Z/.6,Z/.6);M.renderLudusActors(o,[c0]);}catch(err){e.err=String(err);}finally{o.restore();drawing=false;}};
+ const bear=()=>{o.save();try{B.draw(o,b.fig,Math.round(X(b.x)),Math.round(Y(b.y)),B.K.SCALE*Z,1,{time:M.s.battle?.time||t});}catch(err){e.err=String(err);}finally{o.restore();}};
+ if(V&&V.y>b.y){bear();man();}else{man();bear();}
+ for(const p of e.parts){const a=cl(p.life/.5);o.globalAlpha=.55+.45*a;R(o,X(p.x),Y(p.y)-p.z*Z,p.s,p.s,p.c);}o.globalAlpha=1;
+ const sc=Math.max(W/DFW,H/DFH),x0=Math.round(W/2-DFW*sc/2),y0=Math.round(H/2-DFH*sc/2),shx=Math.round(rn(-1,1)*e.shake*sc*.9),shy=Math.round(rn(-1,1)*e.shake*sc*.5);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBoden,0,0,DFW,DFH,x0+shx,y0+shy,Math.round(DFW*sc),Math.round(DFH*sc));
+ finish(ctx,W,H,e,t-.3);}
+OWN_BODEN=[bodenStep2,bodenPaint];
 }
-// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang', 'intro', 'death' und 'drag')
-const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro],death:[deathStep,paintDeath],drag:OWN_DRAG};
+// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang', 'intro', 'death', 'drag' und 'boden')
+const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro],death:[deathStep,paintDeath],drag:OWN_DRAG,boden:OWN_BODEN};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const F=OWN[e?.kind];return F?F[0](e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,F=OWN[e?.kind];if(!F)return baseStep.apply(this,arguments);
  if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

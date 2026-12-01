@@ -45,9 +45,9 @@
 // =====================================================================================================
 (()=>{
 const M=window.MG,B=window.BAER,AN=window.AN;if(!M||!B||!AN)return;
-const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2;
+const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,GB=()=>window.GLADI_BODEN,cl=M.clamp,TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{tear:1,head:1,schaden:1,haerte:1,ringen:1,ziel:1,sturm:1,tempo:1.75,reakt:1,wucht:1.9,ueben:0,zeigen:0,brei:1,nah:1,skalp:1,genick:1,genickHp:40,schleudern:1,gross:1,tiere:1,umwerfen:1.5,baerBaer:1,wirbel:1,bein:1,beinZug:1,beinWehr:1},force:null};B.K=K;
+const K={SCALE:1.08,TMAX:180,OPT:{tear:1,head:1,schaden:1,haerte:1,ringen:1,ziel:1,sturm:1,tempo:1.75,reakt:1,wucht:1.9,ueben:0,zeigen:0,brei:1,nah:1,skalp:1,genick:1,genickHp:40,schleudern:1,gross:1,tiere:1,umwerfen:1.5,baerBaer:1,wirbel:1,bein:1,beinZug:1,beinWehr:1,boden:1,bodenOut:null},force:null};B.K=K;
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Threat display','Drohen','Richtet sich auf, brüllt, zeigt die Zähne.'],['bluff','Bluff charge','Scheinangriff','Stürmt heran und bricht kurz vorher ab.'],
@@ -305,7 +305,7 @@ function headChance(b,V){if(b.P.skulls<3||b.bear.stats.biss<70||V.g.body.head?.m
 function flayChance(b,V){if(!human(V)||V.flayed||V.g.faceFlayed||b.P.skulls<2||V.g.body.head?.missing)return 0;const helm=helmOf(V);if(helm?.art==='closed')return 0;
  return (b.P.bauart==='B'?.1:.05)*(helm?.5:1)*K.OPT.skalp;}
 K.tearChance=tearChance;K.headChance=headChance;K.flayChance=flayChance;
-try{const q=new URLSearchParams(location.search);if(q.get('baerWirbel')==='0')K.OPT.wirbel=0;if(q.get('baerBein')==='0')K.OPT.bein=0;if(q.get('baerAbriss')==='0')K.OPT.tear=0;if(q.get('baerTiere')==='0')K.OPT.tiere=0;if(q.get('baerBaer')==='0')K.OPT.baerBaer=0;if(q.get('baerKopfbiss')==='0')K.OPT.head=0;if(q.get('baerRingen')==='0')K.OPT.ringen=0;if(q.get('baerZiel')==='0')K.OPT.ziel=0;if(q.get('baerSturm')==='0')K.OPT.sturm=0;if(q.get('baerReakt')==='0')K.OPT.reakt=0;if(q.get('baerBrei')==='0')K.OPT.brei=0;if(q.get('baerNah')==='0')K.OPT.nah=0;if(q.get('skalp')==='0')K.OPT.skalp=0;if(q.get('baerGenick')==='0')K.OPT.genick=0;if(q.get('baerSchleudern')==='0')K.OPT.schleudern=0;if(q.get('baerGross')==='0')K.OPT.gross=0;}catch{}
+try{const q=new URLSearchParams(location.search);if(q.get('baerWirbel')==='0')K.OPT.wirbel=0;if(q.get('baerBein')==='0')K.OPT.bein=0;if(q.get('baerBoden')==='0')K.OPT.boden=0;if(q.get('baerAbriss')==='0')K.OPT.tear=0;if(q.get('baerTiere')==='0')K.OPT.tiere=0;if(q.get('baerBaer')==='0')K.OPT.baerBaer=0;if(q.get('baerKopfbiss')==='0')K.OPT.head=0;if(q.get('baerRingen')==='0')K.OPT.ringen=0;if(q.get('baerZiel')==='0')K.OPT.ziel=0;if(q.get('baerSturm')==='0')K.OPT.sturm=0;if(q.get('baerReakt')==='0')K.OPT.reakt=0;if(q.get('baerBrei')==='0')K.OPT.brei=0;if(q.get('baerNah')==='0')K.OPT.nah=0;if(q.get('skalp')==='0')K.OPT.skalp=0;if(q.get('baerGenick')==='0')K.OPT.genick=0;if(q.get('baerSchleudern')==='0')K.OPT.schleudern=0;if(q.get('baerGross')==='0')K.OPT.gross=0;}catch{}
 const DOG_AT=[['kopf',.15],['hals',.15],['brust',.25],['bauch',.25],['vl',.1],['hl',.1]];
 function humanPart(b,t,kind){const A=b.P.bauart;let L=kind==='pin'?PIN_AT:kind==='bite'?BITE_AT:SWIPE_AT;
  if(kind==='swipe'&&A==='B')L=[['head',.6],...L.slice(1)];// Lippenbär: Sichelkrallen ins Gesicht
@@ -489,7 +489,7 @@ function spot(b,t){const side=b.x<=t.x?-1:1;return {x:t.x+side*(reachOf(b)+(t.r|
 // Schalter: K.OPT.ziel (0 = alte feste Bewegungen), Adresse ?baerZiel=0.
 const HY={head:-62,neck:-56,chest:-47,belly:-35,ls:-49,rs:-49,lua:-43,rua:-43,lfa:-35,rfa:-35,lh:-35,rh:-35,lt:-23,rt:-23,lsh:-11,rsh:-11,lf:-2,rf:-2};
 // Stelle am Liegenden in Arenakoordinaten: dieselbe Lage wie contactAnchor in sim.js, aber für jedes Körperteil
-function groundPoint(V,part){const sc=(V.g.height||180)/180*1.14,face=Math.cos(V.a||0)>=0?1:-1,rot=(V.fallSide||-1)*1.35,xs=part[0]==='l'?-8:part[0]==='r'?8:0,ys=HY[part]??-45;
+function groundPoint(V,part){if(V._bgOn&&V.bgP&&!V.beinLock&&GB())return GB().point(V,part);/* B3d3: Stelle folgt der Haltung am Boden (gemeinsame Gladiator-Datei) */const sc=(V.g.height||180)/180*1.14,face=Math.cos(V.a||0)>=0?1:-1,rot=(V.fallSide||-1)*1.35,xs=part[0]==='l'?-8:part[0]==='r'?8:0,ys=HY[part]??-45;
  return {x:V.x+(12+Math.cos(rot)*xs-Math.sin(rot)*ys)*sc*face,y:V.y+(5+Math.sin(rot)*xs+Math.cos(rot)*ys)*sc};}
 function worldPoint(V,part){if(V.bear)return {x:V.x,y:V.y-34*V.P.sz*K.SCALE};if(V.dog)return {x:V.x,y:V.y-14};if(V.lion)return {x:V.x,y:V.y-36*(V.P.size||1)};part=part||'chest';
  if(fallen(V))return groundPoint(V,part);try{return M.contactAnchor(V,part);}catch{return {x:V.x,y:V.y-50};}}
@@ -956,6 +956,73 @@ function drawSpur(ctx,L,t){while(L.length&&t-L[0].t>30)L.shift();if(L.length<2)r
  ctx.globalAlpha=a0;}
 K.stepBear=stepBear;
 
+// ---------------------------------------------------------------- Abwehr am Boden (B3d3, Bewegungen aus der gemeinsamen Gladiator-Datei dist/gladiator-boden.js)
+// Liegt der Gladiator, schützt er sich wie am Stier: Arme vor Gesicht und Kopf verschränkt, Knie vor den Bauch; er tritt mit beiden Beinen nach dem Bären,
+// rollt sich weg oder schiebt sich rückwärts fort. Wahl nach Lage und nach Mut (Willenskraft) und Kraft (Vorschlag, Regel 11):
+// · Bär über ihm (Niederdrücken): Arme vor das Gesicht, Knie an; liegt er auf dem Rücken und steht der Bär an seinen Füßen, tritt er mit Chance
+//   0,10 + 0,008 × (Kraft − 50) + 0,006 × (Mut − 50) (3–50 %, einmal je Niederdrücken gewürfelt) stattdessen nach ihm.
+// · Bär am Bein (Beinbiss B3d1): das gepackte Bein bleibt, wie es liegt; das freie Bein tritt, die Hände krallen in den Sand, beim Stich krümmt er sich hoch
+//   (die Gegenwehr selbst würfelt B3d1 wie bisher, hier nur das Bild).
+// · Bär kommt auf ihn zu: auf dem Rücken, Bär an den Füßen, mutig genug (gleiche Chance × 1,5): Knie gespannt, tritt, sobald der Bär heran ist;
+//   sonst rollt er sich mit Glück (Gewandtheit, Mut; einmal je Liegen, wie beim Stier) quer aus der Bahn, sonst Arme vor das Gesicht.
+// · Bär fern: schiebt sich rückwärts weg wie beim Stier (in Richtung seines Kopfes, nur wenn der vom Bären weg zeigt).
+// Nur Bild, keine neue Regel: wann er liegt und ob der Bär trifft, entscheidet der Kampfkern; die Bisse folgen der Haltung (groundPoint).
+// Notausschalter ?baerBoden=0 (K.OPT.boden); K.OPT.bodenOut zwingt die Übungsfigur ('groundCover'|'groundKick'|'groundRoll'|'groundCrawl').
+// Nahaufnahmen „Arms over the face“ und „Kicking at the bear“ (dist/baer-shots.js, kind 'boden'), gleichzeitig mit der Arena, einmal je Liegen.
+K.bgStats={};K.bgWorld=V=>GB()?.world(V);
+function bgLying(V){if(!human(V)||V.g.dead||V.grabbedBy||V.draggedBy||V.lieWarp||V.lieChain||V.gutLie)return false;
+ const bt=S.battle,pin=V.pinnedBy&&bt.actors.find(l=>l.id===V.pinnedBy&&!l.g.dead&&l.victim===V.id);
+ if(pin&&!(pin.mode==='pin'&&!pin.carry||pin.mode==='bein'&&pin.phase>=2))return false;
+ if(bt.actors.some(l=>l.bear&&l.toss&&l.toss.id===V.id))return false;
+ if(V.down||V.state==='fallen'&&!(V.fallTimer>0))return true;const r=V.riseDuration||1.25;return (V.fallTimer||0)>r&&((V.fallDuration||2.1)-V.fallTimer)>.35;}
+const bgLeft=V=>V.down||!(V.fallTimer>0)?99:V.fallTimer-(V.riseDuration||1.25);
+function bgThreat(V){let best=null;for(const B0 of S.battle.actors){if(!B0.bear||B0.g.dead||B0.fled)continue;const d=dist(B0,V);let lv=0,kind='';
+  if(B0.victim===V.id&&B0.mode==='bein'&&B0.phase>=2){lv=4;kind='bein';}
+  else if(B0.victim===V.id&&B0.mode==='pin'&&d<70){lv=3;kind='over';}
+  else if(d<200&&['approach','charge','swipe','bite','pin'].includes(B0.mode)&&(V.x-B0.x)*B.facing(B0.fig)>-10){lv=2;kind='come';}
+  else if(d<110){lv=1;kind='near';}
+  if(lv&&(!best||lv>best.lv))best={B:B0,lv,kind,d};}return best;}
+const kickP=V=>{const st=V.g.stats||{};return cl(.1+((st.strength||50)-50)*.008+((st.will??50)-50)*.006,.03,.5);};
+function bodenShot(B0,V,how){if(!K.OPT.nah||!K.shot||window.TIER_SHOTS?.bodenOff||V.bodenShot===V.bg?.ep)return;V.bodenShot=V.bg?.ep;try{K.shot('boden',B0,V,null,{how});}catch{}}
+function bodenStep(V,dt){const G0=GB();if(!G0)return;
+ // Übungsfigur zum Treten: fällt auf den Rücken, die Füße zum Bären (einmal im ersten Bild des Sturzes, damit nichts umklappt)
+ if(K.OPT.bodenOut==='groundKick'&&V.puppe){const down=V.down||V.fallTimer>0;if(down&&!V.kickSet){const B0=S.battle.actors.find(a=>a.bear&&!a.g.dead);if(B0){V.fallSide=-1;V.a=B0.x>V.x?0:Math.PI;V.kickSet=true;}}else if(!down)V.kickSet=false;}const on=K.OPT.boden&&bgLying(V),g0=V.bg;
+ if(!on){if(g0){delete V.bg;delete V.bgP;V._bgOn=false;}return;}
+ const g=V.bg||(V.bg=G0.state(V));
+ if(g.d!==G0.side(V)){g.d=G0.side(V);g.kind='none';g.from=null;}
+ const d=g.d,th=bgThreat(V),left=bgLeft(V),st=V.g.stats||{},awake=!V.down||(V.g.blood??100)>30,fo=K.OPT.bodenOut&&V.puppe?K.OPT.bodenOut:null;
+ const feet=th&&d<0&&G0.along(V,th.B.x)>-30;// Bär an seinen Füßen, er liegt auf dem Rücken
+ let want='none';
+ if(th?.kind==='bein')want='wehr';
+ else if(!awake||left<.9&&th?.kind!=='over')want='none';// unter dem Bären hält ihn das Niederdrücken am Boden (der Kampfkern hält die Uhr kurz vor dem Aufstehen)
+ else if(th?.kind==='over'){const key='o'+th.B.id+':'+g.ep;g.kickTry??={};
+  if(g.kickTry[key]==null){g.kickTry=Object.fromEntries([[key,fo==='groundKick'||fo!=='groundCover'&&Math.random()<kickP(V)]]);}
+  want=g.kickTry[key]&&(feet||fo==='groundKick'&&d<0)?'kick':'cover';}
+ else if(th?.kind==='come'){const key='c'+th.B.id+':'+g.ep;
+  if(g.kind==='roll'&&g.cyc<g.rollN)want='roll';
+  else{if(g.rollTry[key]==null){const kk=(feet||fo==='groundKick'&&d<0)&&(fo==='groundKick'||!fo&&Math.random()<kickP(V)*1.5);
+    g.rollTry[key]=kk?'kick':fo==='groundRoll'||!fo&&g.rolls<1&&Math.random()<cl(.18+((st.agility||48)-40)*.008+((st.will??50)-50)*.004,.08,.6)?'roll':'cover';}
+   want=g.rollTry[key]==='roll'&&th.d<60&&g.kind!=='roll'?'cover':g.rollTry[key];}}
+ else if(th&&th.lv>=1)want='cover';
+ else if(g.kind==='roll'&&g.cyc<g.rollN)want='roll';
+ else{const B0=S.battle.actors.find(a=>a.bear&&!a.g.dead&&!a.fled),away=!B0||(V.x-B0.x)*G0.head(V)>-20,room=G0.head(V)>0?BX[1]-V.x:V.x-BX[0];
+  if(g.crawlTry==null&&left>1.5&&(!B0||dist(B0,V)>120))g.crawlTry=fo==='groundCrawl'||!fo&&Math.random()<(V.down?.45:.55)+((st.will??50)-50)*.004;
+  if(g.kind==='crawl'&&left>.9+G0.CYC[d<0?'scoot':'crawl']&&room>14&&(V.down?g.moved<60:g.moved<90))want='crawl';
+  else if(g.crawlTry&&away&&room>30&&left>1.5&&g.moved<20)want='crawl';}
+ if(want!==g.kind){g.from=g.base||G0.lie(d);g.fk=0;g.kind=want;g.t=0;g.cyc=0;g.push=0;if(want!=='none')K.bgStats[want]=(K.bgStats[want]||0)+1;
+  if(want==='roll'){g.rolls++;g.rollN=fo==='groundRoll'?3:2+(Math.random()<.4?1:0);g.ry=Math.sign(V.y-(th?.B.y??V.y))||(V.y<400?1:-1);if(V.y+g.ry*45>BY[1]||V.y+g.ry*45<BY[0])g.ry=-g.ry;g.rx=th?Math.sign(V.x-th.B.x)||1:0;}
+  if(want==='kick'||want==='cover'&&th?.kind==='over')bodenShot(th.B,V,want);}
+ const tm=S.battle.time;
+ G0.run(V,dt,{left,th:!!th,BX,BY,tar:G=>{
+  if(G.kind==='kick'){// gespannt, bis der Bär heran ist; dann tritt er im Takt, die Beine stoßen zum Bären
+   const near=th&&(th.kind==='over'||th.d<reachOf(th.B)+30),T=G0.KICK_T;if(!near){G.t=Math.min(G.t,.25*T);return G0.kick(.2,G.tr);}
+   const u=(G.t%T)/T,n=Math.floor(G.t/T);if(n!==G.kn){G.kn=n;}if(u>.5&&G.kh!==n){G.kh=n;K.bgStats.kicks=(K.bgStats.kicks||0)+1;const w=G0.world(V);if(w&&th)sand(th.B,(w.fL.x+w.fR.x)/2,V.y+1,3,0,.4);}
+   G.kOut=G0.kickOut(u);return G0.kick(u,G.tr);}
+  if(G.kind==='wehr'){const B0=th?.B,W=B0?.wehr,s=W?tm-W.t:9;
+   return G0.wehr(d,(B0?.at||'lsh')[0],W?{k:W.k,s}:null,tm+(V.seed||0));}
+  return null;}});}
+K.bodenStep=bodenStep;K.bgThreat=bgThreat;
+
 // ---------------------------------------------------------------- Zeichnen in der Arena (über M.drawRex)
 const baseDraw=M.drawRex;
 M.drawRex=function(ctx,a){if(!a?.bear)return baseDraw?.apply(this,arguments);const px=Math.round(a.x),py=Math.round(a.y),t=S.battle?.time||0;
@@ -997,6 +1064,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.bx){BX=b.bx;BY=b
    else{if(a.pinnedBy)delete a.pinnedBy;const held=b.hasDogs&&DG().humanPre(a);if(!held)M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);if(held){a.wind=0;a.pendingStrike=null;}}
    M.updateLocomotion(a,x,y,p,dt*1.12);
    if(a.beinLock&&pin&&pin.mode==='bein'){a.a=a.beinLock.a;a.fallSide=a.beinLock.fs;}// B3d1: der Gezerrte bleibt mit dem Kopf vom Bären weg liegen
+   bodenStep(a,dt);// B3d3: Abwehr am Boden
    if(a.puppeBack&&a.puppe&&!a.g.dead){const br=b.actors.find(l=>l.bear&&!l.g.dead);if(br)a.a=br.x>a.x?Math.PI:0;}}// B5c1: bleibt auch nach dem Laufschritt weggedreht
   if(b.hasDogs)for(const d of b.actors)if(d.dog&&d.mode==='grip'&&d.victim){const v=b.actors.find(a=>a.id===d.victim);if(v)DG().holdOn(d,v,dt);}
   M.collisionPairs({actors:b.actors.filter(a=>!a.dog&&!a.bear&&!a.grabbedBy?.startsWith?.('hund-')&&!(a.lion&&(a.mode==='leap'||a.g.dead)))});
@@ -1006,7 +1074,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.bx){BX=b.bx;BY=b
   if(b.hasDogs)for(const a of b.actors)if(a.dog&&a._px!=null&&a.mode!=='leap'){const jx=a.x-a._px,jy=a.y-a._py,jl=Math.hypot(jx,jy);if(jl>4){a.x=a._px+jx/jl*4;a.y=a._py+jy/jl*4;}}
   for(const a of b.actors)if(a.g.dead&&!a.death)a.death=true;
  }finally{H?.setSim?.(false);}
- H?.post?.(b,dt);
+ H?.post?.(b,dt);GB()?.hook();// B3d3
  if(b.ende)return;const L=[live(b,0).length,live(b,1).length],late=b.time-b.startTime>=K.TMAX;if(L[0]&&L[1]&&!late)return;
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};K.onEnd?.(b);}
