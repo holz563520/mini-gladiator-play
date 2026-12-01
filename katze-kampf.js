@@ -141,7 +141,7 @@ function hurt(b,part,dmg,kind,att){if(b.g.dead||!(dmg>0))return 0;const P=b.P;
  return wd;}
 K.hurt=hurt;
 function die(b,a,cause){if(b.g.dead)return;releaseVictim(b);b.g.dead=true;b.down=true;b.death=true;b.g.cause=cause||'Bled out';b.g.killer=a?a.g.name:'';if(a)a.kills=(a.kills||0)+1;state(b,'dead',99);
- const fig=b.fig;if(fig.jump){fig.jump=null;fig.mode='stand';fig.pose=null;}C.go(fig,null);fig.back=0;C.pose(fig,'side');log(a?a.g.name+' kills '+b.g.name+'. ('+b.g.cause+') The crowd wanted it the other way round.':b.g.name+' bleeds out in the sand.');}
+ const fig=b.fig;if(fig.jump){fig.jump=null;fig.mode='stand';fig.pose=null;}C.go(fig,null);fig.back=0;C.pose(fig,'side');log(a?a.g.name+' kills '+b.g.name+'. ('+b.g.cause+') The crowd wanted it the other way round.':b.g.name+' bleeds out in the sand.');K.deathShot?.(b,a);/* KA6d: Sterbe-Nahaufnahme (katze-tod.js) */}
 
 // ---------------------------------------------------------------- Treffer an der Katze (Mensch, Hund, Löwe) über M.rexReceive
 const HPART={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};
