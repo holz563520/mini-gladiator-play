@@ -113,7 +113,13 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // (hind: Becken höher als die Schulter), große Pfoten, sehr langer dicker Schwanz mit dunkler Spitze (tuft); einfarbig ohne Muster, Bauch, Kehle und Schnauze
 // weiß, schwarze Flecken an den Schnurrhaarwurzeln. Florida-Puma kleiner, schlanker, dunkler rötlich braun; Patagonischer Puma groß und schwer, gräulich.
  floridapuma:{head:'puma',L:46,leg:.98,bulk:.9,chest:.98,tuck:1.2,wither:.3,neck:14.5,headS:.86,snout:.8,ear:.92,tail:1.38,tailW:1.2,mane:0,maneBelly:0,legW:.98,paw:1.08,tuft:.5,hind:1.1,legL:[.06,.18,.36],leap:1.2},
- patagonian:{head:'puma',L:49,leg:1,bulk:1,chest:1.04,tuck:1.05,wither:.4,neck:14.5,headS:.9,snout:.82,ear:.88,tail:1.36,tailW:1.32,mane:0,maneBelly:0,legW:1.06,paw:1.14,tuft:.55,hind:1.12,legL:[.08,.2,.38],leap:1.25}};
+ patagonian:{head:'puma',L:49,leg:1,bulk:1,chest:1.04,tuck:1.05,wither:.4,neck:14.5,headS:.9,snout:.82,ear:.88,tail:1.36,tailW:1.32,mane:0,maneBelly:0,legW:1.06,paw:1.14,tuft:.55,hind:1.12,legL:[.08,.2,.38],leap:1.25},
+// Gepard (KA14, Regel 7: echtes Tier): leicht und hochbeinig wie ein Windhund, sehr tiefe Brust und ganz schmale Taille, biegsamer Rücken, kleiner runder Kopf
+// mit kurzer Schnauze und kleinen Ohren, dünne Beine mit kleinen Pfoten (stumpfe Krallen), langer flacher Schwanz als Steuer mit Ringen und weißer Spitze;
+// goldgelb mit runden schwarzen Vollflecken (pat 'spot'), Tränenstreifen im Gesicht. Königsgepard: dieselbe Gestalt, Flecken zu großen Klecksen
+// zusammengeflossen, drei breite Streifen über den Rücken (pat 'king').
+ cheetah:{head:'cheetah',L:44,leg:1.22,bulk:.82,chest:1.12,tuck:1.9,wither:.8,neck:14,headS:.78,snout:.74,ear:.72,tail:1.3,tailW:.95,mane:0,maneBelly:0,legW:.82,paw:.86,tuft:.35,pat:'spot',patN:70,patS:1,legL:[.12,.28,.5]},
+ kingcheetah:{head:'cheetah',L:44,leg:1.22,bulk:.84,chest:1.12,tuck:1.85,wither:.8,neck:14,headS:.79,snout:.74,ear:.72,tail:1.3,tailW:.98,mane:0,maneBelly:0,legW:.83,paw:.87,tuft:.4,pat:'king',patN:26,patS:1,legL:[.12,.28,.5]}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -206,6 +212,17 @@ function rosettesOf(D){const key=D.breed+'|'+D.seed;let S=ROS.get(key);if(S)retu
   ros.forEach(cl2);hip.forEach(cl2);thigh.forEach(T=>T.forEach(cl2));
   S.neck=[];for(const s0 of [.3,.68])for(let f=.08;f<.92;f+=.12)S.neck.push({f,s:s0+(q()-.5)*.04,r:Z*.62});
   S.tail=S.tail.filter(o=>o.v<.3);S.rings=[];for(let v=.3+.03*q();v<.9;v+=.075+.02*q())S.rings.push(v);}
+ // KA14 Gepard: keine Rosetten, dicht gesetzte runde Vollflecken über Rumpf, Hüfte und Keule (bleiben unten am Bauch kleiner), Schwanz zuerst gefleckt, dann
+ // vier bis sechs Ringe. Königsgepard: wenige große zusammengeflossene Kleckse und drei breite Streifen über den Rücken. Eigener Zufall.
+ if(SH.pat==='spot'||SH.pat==='king'){const q=mulberry((D.seed^0x6c8e9cf5)>>>0),K2=SH.pat==='king';S.ros=[];S.hip=[];S.thigh=[[],[]];S.solid=[];
+  const N=SH.patN||60;for(let i=0;i<N;i++){const u=.02+.96*q(),d=.12+.74*Math.sqrt(q());S.solid.push({u,d,r:Z*(K2?1.1+.8*q():.62+.22*q())*(d>.75?.8:1)});}
+  if(K2){for(const d0 of [.03,.16,.29])for(let u=.03;u<.97;u+=.05)if(q()<.88)S.solid.push({u,d:d0+(q()-.5)*.02,r:Z*(.72+.18*q())});
+   for(let i=0;i<7;i++){const u=.1+.8*q(),d=.42+.3*q();for(let k=0;k<3;k++)S.solid.push({u:u+(q()-.5)*.06,d:d+(q()-.5)*.08,r:Z*(.95+.35*q())});}}
+  S.sho=Array.from({length:K2?6:12},()=>({a:(q()-.3)*1.1,b:(q()-.5)*1.4,r:Z*(K2?1+.5*q():.62+.2*q())}));
+  S.thigh=[0,1].map(()=>Array.from({length:K2?3:8},()=>({f:.12+.76*q(),s:(q()-.5)*1.5,r:Z*(K2?1.3:.62)*(.85+.3*q()),solid:1})));
+  S.leg.forEach(B=>B.forEach(o=>{o.r=Z*(.55+.2*q());}));
+  S.tail=S.tail.filter(o=>o.v<.45);S.rings=[];for(let v=.5+.03*q();v<.88;v+=.075+.02*q())S.rings.push(v);
+  S.neck=Array.from({length:K2?6:10},()=>({f:.12+.76*q(),s:.12+.76*q(),r:Z*(.55+.2*q())}));}
  if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
 KATZE.rosettesOf=rosettesOf;
 
@@ -457,7 +474,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const LT=[1,0,0,1,0,0],TL=[1,0,0,1,0,0];// Lage beim Wenden: Rumpf und Schwanz
 function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000;
- const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar'||SH.pat==='cloud')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
+ const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar'||SH.pat==='cloud'||SH.pat==='spot'||SH.pat==='king')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
  // Wenden (KA2b): Ein Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird die Katze von vorn schmal und hoch statt zum Strich.
  // plain: Blick nach rechts ohne Wenden, dann wird wie bisher ohne Umrechnung gezeichnet.
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,fc=F*ch,zw=5.4*bk,plain=!Y&&F===1;
@@ -491,7 +508,7 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    for(const s of B){const ax=s.up?l.jx:l.kx,ay=s.up?l.jy:l.ky,bx=s.up?l.kx:l.fx,by=s.up?l.ky:l.fy,f=s.up?.2+.7*s.f:.08+.75*s.f,dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,hw=(s.up?lerp(w1,w2,f):lerp(w2,w3,f))/2;
     spot(lerp(ax,bx,f)-dy/dl*hw*s.s*.75,lerp(ay,by,f)+dx/dl*hw*s.s*.75,s.r*(s.up?1:.8));}
    if(!fr){const T=RS.thigh[l.near?0:1],dx=l.kx-l.jx,dy=l.ky-l.jy,dl=Math.hypot(dx,dy)||1,P=o=>{const hw=lerp(w1,w2,o.f)/2;return [lerp(l.jx,l.kx,o.f)-dy/dl*hw*o.s,lerp(l.jy,l.ky,o.f)+dx/dl*hw*o.s];};
-    spots(c,pcol);for(const o of T){const [x,y]=P(o);fillR(x,y,o,.7);}spots(c,mix(up,pcol,SH.patMid||.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);if(o.dots)dots(x,y,o);}}
+    spots(c,pcol);for(const o of T){const [x,y]=P(o);if(o.solid)spot(x,y,o.r);else fillR(x,y,o,.7);}if(T.length&&!T[0].solid){spots(c,mix(up,pcol,SH.patMid||.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);if(o.dots)dots(x,y,o);}}}
    spots(c,pcol);}}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sb+(l.near?zw:-zw)*cb,LS=Y?[...R.legs].sort((p,q)=>dep(p)-dep(q)):R.legs;

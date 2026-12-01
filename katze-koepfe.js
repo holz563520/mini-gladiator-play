@@ -241,4 +241,32 @@ K.COATS.floridapuma=[
 K.COATS.patagonian=[
  {id:'fawn',name:'Silver fawn',w:5,base:'#b39674',light:'#e8dcc8',shade:'#8d7452',dark:'#584530',muzzle:'#f3ece0',nose:'#c48676',mane:'#e8dcc8',maneDark:'#b39674',eye:'#c9a644',tuft:'#33261a'},
  {id:'grey',name:'Grey',w:3,base:'#a49888',light:'#e2dbd0',shade:'#7f7464',dark:'#4e463c',muzzle:'#f2eee6',nose:'#c08a80',mane:'#e2dbd0',maneDark:'#a49888',eye:'#c3a84e',tuft:'#2e2822'}];
+// ---------------------------------------------------------------- Gepard (Bauart G, KA14). Echtes Tier: kleiner runder Kopf mit kurzer Schnauze und
+// hoch liegenden Augen, kleine runde Ohren mit schwarzer Rückseite, schwarze Nase, schwarzer Tränenstreifen vom inneren Augenwinkel bis zum Mundwinkel,
+// kleine Flecken auf Stirn und Scheitel. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, finstere Braue; Rückmeldung Thomas 01.12.2026 „bedrohlich“).
+const GS2=new Map();
+function chFace(D){const k=D.seed;let v=GS2.get(k);if(v)return v;let a=(k^0x510e527f)>>>0;const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ const fh=[],ck=[],fr=[];
+ for(let i=0;i<9;i++)fh.push([-4.4+6.4*r(),-6.8+3*r(),.3+.12*r()]);
+ for(let i=0;i<5;i++)ck.push([-4.4+4.4*r(),-1.8+4*r(),.34+.12*r()]);
+ for(let i=0;i<9;i++)fr.push([(r()-.5)*7.6,-7.8+3*r(),.34+.14*r()]);
+ v={fh:fh.filter(([x,y])=>!(x>1.8&&y>-5.8)),ck,fr:fr.filter(([x,y])=>Math.abs(x)>1||y<-6.6)};if(GS2.size>400)GS2.clear();GS2.set(k,v);return v;}
+K.HEADS.cheetah=(c,D,SH,col,o)=>{const f=o.f||F0,e=SH.ear,P=col.pat||'#16110c',w=col.muzzle,V=chFace(D),sn=SH.snout,tip=5.6+7*sn,lu=(f.lip||0)*1.3;
+ const eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),ex=-2.3*eb+.5*ef,ey=2.6*eb-.7*ef,er=1-.22*eb;
+ K.HEADS.lion(c,D,SH,col,o);
+ for(const [x,y,r] of V.fh)disk(c,x,y,r,P);for(const [x,y,r] of V.ck)disk(c,x,y,r,P);
+ seg(c,6.1,-2.3,tip-5.4,2.3-lu*.5,.75,P);// Tränenstreifen
+ const ox=-2+ex,oy=-6.9+ey,orr=2.6*e*er;disk(c,ox,oy,orr,P);disk(c,ox+.55,oy+.35,orr*.58,mix(w,col.shade,.35));
+};
+K.HEADS_FRONT.cheetah=(c,D,SH,col,o)=>{const f=o.f||F0,lu=(f.lip||0)*1.1,P=col.pat||'#16110c',V=chFace(D),yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2,mx=yw*3.2,my=2.2+Math.max(0,Math.min(2,-(o.pitch||0)*4));
+ K.HEADS_FRONT.lion(c,D,SH,col,o);
+ for(const [x,y,r] of V.fr)disk(c,ex+x,y,r,P);
+ for(const sd of [-1,1])seg(c,ex+sd*2.4,-2.1,mx+sd*2.9,my+.7-lu*.5,.7,P);// Tränenstreifen
+};
+// Fell der Geparden (KA14): Farben passend zu den Nahaufnahmen (KATZE_NAH Bauart G), pat = Fleckenfarbe, schwarze Nase.
+K.COATS.cheetah=[
+ {id:'golden',name:'Golden',w:5,base:'#d6a85c',light:'#f3e7c8',shade:'#b0823c',dark:'#6a4c22',muzzle:'#f4ecda',nose:'#1c1612',mane:'#f3e7c8',maneDark:'#d6a85c',eye:'#c8932e',tuft:'#16110c',pat:'#16110c'},
+ {id:'pale',name:'Pale',w:3,base:'#dcb878',light:'#f5ecd6',shade:'#b69456',dark:'#6e5430',muzzle:'#f6efe0',nose:'#1c1612',mane:'#f5ecd6',maneDark:'#dcb878',eye:'#c99a38',tuft:'#18130e',pat:'#18130e'}];
+K.COATS.kingcheetah=[
+ {id:'king',name:'King',w:1,base:'#d6a85c',light:'#f3e7c8',shade:'#b0823c',dark:'#6a4c22',muzzle:'#f4ecda',nose:'#1c1612',mane:'#f3e7c8',maneDark:'#d6a85c',eye:'#c8932e',tuft:'#16110c',pat:'#120e0a'}];
 })();
