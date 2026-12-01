@@ -71,7 +71,7 @@ for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforee
 $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;const b=S.battle?.actors.find(a=>a.katze&&a.team===0&&!a.g.dead);if(b)b.cool=0;};
 
 // ---------- Zustand ----------
-const MODE_DE={approach:'geht auf den Gegner zu',dead:'tot',gone:'geflohen',downed:'liegt auf der Seite (umgeworfen)',wrestle:'ringt aufgerichtet (Rear-up wrestle)',cpin:'hält eine liegende Katze (Pin a cat)',join:'packt die Beute an den Beinen (Pride: joins in)',whirl:'wirbelt herum gegen den Hund hinten (Whirl round)',kring:'ringt aufgerichtet mit einer Katze (Upright wrestle)',floored:'liegt am Boden (umgeworfen)',clinch:'ringt aufgerichtet (Bär gegen Bär)',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
+const MODE_DE={approach:'geht auf den Gegner zu',legdrag:'Beinbiss und Rückwärtszerren (Leg bite and drag)',dead:'tot',gone:'geflohen',downed:'liegt auf der Seite (umgeworfen)',wrestle:'ringt aufgerichtet (Rear-up wrestle)',cpin:'hält eine liegende Katze (Pin a cat)',join:'packt die Beute an den Beinen (Pride: joins in)',whirl:'wirbelt herum gegen den Hund hinten (Whirl round)',kring:'ringt aufgerichtet mit einer Katze (Upright wrestle)',floored:'liegt am Boden (umgeworfen)',clinch:'ringt aufgerichtet (Bär gegen Bär)',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
 const bar=(v,rot)=>`<span class="bar${rot?' rot':''}"><i style="width:${Math.round(Math.max(0,Math.min(100,v)))}%"></i></span>`;
 const BZ=window.Beasts;
 function karte(a){
