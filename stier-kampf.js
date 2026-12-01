@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: ARENA THEORY · STIER-KAMPF (ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1; eigenständige Testversion; wird nur vom Stier-Kampf-Editor dist/stier-kampf.html geladen)
+// WAS DIE DATEI TUT: ARENA THEORY · STIER-KAMPF (ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1, ST3d2; eigenständige Testversion; wird nur vom Stier-Kampf-Editor dist/stier-kampf.html geladen)
 // =====================================================================================================
 // · Rind als Kämpfer nach dem Muster von Katze und Bär (dist/katze-kampf.js, dist/baer-kampf.js): Menschen treffen das Rind über M.rexReceive,
 //   das Rind trifft Menschen über M.hit; gezeichnet über M.drawRex mit STIER.draw (Skelett und Bewegung aus dist/stier.js, ST1 und ST2).
@@ -22,6 +22,7 @@
 // · Am Boden und Flucht (ST3c3b): schützt Kopf und Bauch, rollt sich weg, kriecht weg; Stier flieht verwundet oder entmutigt zum Tor. ?stierBoden=0, ?stierFlucht=0.
 // · Kopf zerstampfen (ST3d1): steigt über dem Liegenden vorn hoch, beide Vorderhufe auf den Kopf, drückt nach, stampft noch einmal; Mann schützt das Gesicht,
 //   rollt weg, zuckt und erschlafft oder bleibt benommen liegen; Helm entscheidet. ?stierStampf=0.
+// · ST3d2: Nahaufnahme Kopf zerstampfen (dist/stier-shots.js über TIER_SHOTS): K.shot im Bild des Aufpralls, der Kampf steht, solange TIER_SHOTS.active gilt.
 // · An die Wand drücken und Horn bricht (ST3c3a): gequetscht zwischen Stirn und Mauer, Arme stemmen, sackt herunter; Horn bricht an Schild, Mauer, Speer. ?stierQuetsch=0, ?stierHorn=0.
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in ST19). Schalter: K.OPT, Adresse ?stierWand=0, ?stierNach=0.
 // =====================================================================================================
@@ -1070,8 +1071,8 @@ const jolt=Math.sin(cl(t/.3,0,1)*Math.PI),sag=cl((t-.3)/1.6,0,1);
 // oder er rollt sich im letzten Augenblick weg (dann treffen die Hufe Schulter, Brust oder nur den Sand). Getroffen: Kopf in den Sand gedrückt, Arme und
 // Beine zucken und erschlaffen (tot, Kopf zerquetscht) oder er bleibt benommen liegen (Helm hält). Helm entscheidet über die Wege des Spiels (Tod,
 // Kopfwunde über M.hit, Schädelbruch über M.skullBlow). Chance je Nachsetzen nach Wildheit und Kraft (Vorschlag: Spanischer Kampfstier rund jedes fünfte),
-// Regler „Zerstampfen“ (K.OPT.stampf 0–3), Notausschalter ?stierStampf=0. Steigen über den Anschluss a.rear in stier.js. Nahaufnahme folgt in ST3d2
-// (K.shot('stamp',…) wird im Bild des Aufpralls gerufen, wenn es ihn gibt).
+// Regler „Zerstampfen“ (K.OPT.stampf 0–3), Notausschalter ?stierStampf=0. Steigen über den Anschluss a.rear in stier.js. Nahaufnahme ST3d2
+// (K.shot('stamp',…) im Bild des Aufpralls, gesetzt vom Kampf-Editor; dist/stier-shots.js).
 const ST={set:.7,rise:.75,rise2:.5,top:.12,fall:.2,press:.8,back:.5,top1:.9,top2:.72,dx:6};K.ST=ST;
 const STAMP_KILL={none:.85,leather:.6,medium:.35,metal:.12};K.STAMP_KILL=STAMP_KILL;
 function helmMat(V){try{for(const i of M.armorItems(V.g)||[])if(M.definition(i)?.parts?.includes('head'))return ['leather','medium'].includes(i.material)?i.material:'metal';}catch{}return 'none';}
@@ -1349,12 +1350,14 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};for(const a of b.actors)if(a.gut)gutFate(a);K.onEnd?.(b);}
 K.fixed=fixed;
-const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.stier)return inner.apply(this,arguments);return fixed(dt);};
+const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.stier)return inner.apply(this,arguments);if(window.TIER_SHOTS?.active)return;/* ST3d2: Nahaufnahme läuft, Kampfzeit steht (wie baer-kampf.js; K.fixed selbst rechnet weiter, für Tests und Bild vor) */return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
 const CNT=['charges','sidesteps','dives','frights','shields','spears','breaks','cuts','cutHits','rams','grazes','misses','walls','throws','gores','tramples','blows','spaces','butts','caved','impales','tosses','flings','hooks','swings','kicks','nahHits','nahMiss','lifts','guts','pins','hornBreaks','flees','stamps','stampHits','crushed'];K.CNT=CNT;
-K.series=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,deadBulls:0,ms:0,gut:{},...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
+const seriesRaw=function(make,n=20,maxSeconds=K.TMAX+5){const old=S.battle,R={n,wins:[0,0],draw:0,time:0,deadBulls:0,ms:0,gut:{},...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();
  for(let i=0;i<n;i++){const b=K.build(make());b.time=b.startTime=0;S.battle=b;M.stains.length=0;let k=0;while(!b.ende&&k++<maxSeconds*60)fixed(1/60);
   const w=b.ende?b.ende.winner:-1;if(w<0)R.draw++;else R.wins[w]++;R.time+=b.time;for(const a of b.actors){if(a.stier){for(const k of CNT)R[k]+=a[k]||0;if(a.g.dead)R.deadBulls++;}else if(a.gut){const f=a.gut.fate||gutFate(a);R.gut[f]=(R.gut[f]||0)+1;}}}
  R.time/=n;R.ms=performance.now()-t0;S.battle=old;return R;};
+// ST3d2: gerechnete Serien zeigen keine Nahaufnahme und halten nicht an (wie baer-kampf.js)
+K.series=function(){const TS=window.TIER_SHOTS,act=TS?.active,sh=K.shot;if(TS)TS.active=false;K.shot=null;try{return seriesRaw.apply(this,arguments);}finally{K.shot=sh;if(TS)TS.active=act||TS.active;}};
 })();

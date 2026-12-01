@@ -1,5 +1,5 @@
 'use strict';
-/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
+/* STIER-KAMPF-EDITOR (stier-kampf.html, Schritte ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1, ST3d2): baut mit STIER.K.build (stier-kampf.js) einen Kampf Rinder gegen Menschen,
    zeigt Zustand, Wunden, Kampfbericht, löst einzelne Angriffe aus, erzwingt den Ausgang des nächsten Ansturms, misst den Abstand zwischen Stirn
    und Trefferstelle und rechnet viele Kämpfe ohne Bild. Bedienung Deutsch, Rinderinhalte Englisch. Aufbau vom Katzen-Kampf-Editor übernommen.
    Ändert keinen Spielstand: Der Speicher des Spiels wird hier gar nicht geladen, M.persist ist abgeschaltet. */
@@ -37,7 +37,7 @@ let tab='kampf';
 // Reiter Attacken (ST3a2, wie Bär und Katze): erstes Rind der Seite A gegen eine Übungsfigur mit der Ausrüstung der Seite B
 const spec=()=>tab==='kampf'?{blue:reihe(+val('zahlA'),rind),red:reihe(+val('zahlB'),mensch),title:'Bull ring'}:{blue:[rind(0)],red:[mensch(0)],title:'Bull ring'};
 let run=null,logLen=-1;
-function build(){S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.stains.length=0;if(M.limbs)M.limbs.length=0;K.contacts.length=0;K.force=null;K.forceOut=null;
+function build(){window.TIER_SHOTS?.skip?.();S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.stains.length=0;if(M.limbs)M.limbs.length=0;K.contacts.length=0;K.force=null;K.forceOut=null;
  const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};if(tab!=='kampf'){const pu=b.actors.find(a=>!a.stier);if(pu)pu.puppe=!$('wehrt').checked;}S.options.speed=+val('spd');$('pause').textContent='⏸ Pause';logLen=-1;}
 $('go').onclick=build;
 function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('primary',k.dataset.tab===t);for(const e of document.querySelectorAll('[data-tabs]'))e.hidden=!e.dataset.tabs.split(' ').includes(t);
@@ -47,7 +47,7 @@ $('gutRoll').onclick=()=>{const V=opfer();if(V){V.gut.fate=null;K.gutFate(V,K.OP
 $('gutScar').onclick=()=>{const V=opfer();if(!V)return;if(V.gut.fate!=='lives')K.gutFate(V,K.OPT.versorgung,'lives');K.gutHealed(V);const B=erster();if(B){B.mode='approach';B.clock=0;}};
 $('tabs').onclick=e=>{const t=e.target.closest('[data-tab]')?.dataset.tab;if(t)setTab(t);};$('wehrt').onchange=build;$('reakt').onchange=()=>{sync();build();};$('puppeNeu').onclick=build;
 $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('pause').textContent=b.paused?'▶ Weiter':'⏸ Pause';};
-$('einzel').onclick=()=>{const b=S.battle;if(!b)return;b.paused=false;K.fixed(1/60);b.paused=true;$('pause').textContent='▶ Weiter';};
+$('einzel').onclick=()=>{const b=S.battle;if(!b)return;const TS=window.TIER_SHOTS;if(TS?.active){TS.step(1/30);if(TS.cur)TS.paint($('shotCanvas'));}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['zahlA','zahlB','sorteA','formA','stufeB','waffeB','schildB','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of REGLER)$(id).addEventListener('input',sync);$('versorg').addEventListener('change',sync);$('gutOut').addEventListener('change',sync);if(!K.OPT.schlitz)$('schlitz').value=0;if(!K.OPT.stampf)$('stampf').value=0;
@@ -99,6 +99,26 @@ const cam={x:520,y:390,b:null};M.battleCamera=b=>{if(!b?.stier||!run)return null
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
  $('serie').innerHTML=`Seite A (Rinder) gewinnt <b>${R.wins[0]}</b> · Seite B (Menschen) gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Rinder ${R.deadBulls} · Anläufe ${R.charges} · Seitschritte ${R.sidesteps} · Hechtsprünge ${R.dives} · Schild gestemmt ${R.shields} · Speer eingestemmt ${R.spears} (gebrochen ${R.breaks}) · Hiebe im Vorbeilaufen ${R.cutHits}/${R.cuts} · Angst ${R.frights} · umgerammt ${R.rams} · aufgespießt ${R.impales} · gestreift ${R.grazes} · verfehlt ${R.misses} · herumgeworfen ${R.throws} · in die Wand ${R.walls} · nachgesetzt ${R.gores} · getrampelt ${R.tramples} · verschnauft ${R.blows} · Bauch aufgeschlitzt ${R.guts} (überlebt ${R.gut.lives||0}, danach gestorben ${R.gut.died||0}, in der Arena gestorben ${R.gut.arena||0}) · Kopf zerstampft ${R.stamps} (getroffen ${R.stampHits}, zerquetscht ${R.crushed})<br>Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+
+// ---------- Nahaufnahmen (ST3d2): Kopf zerstampfen, aus dist/stier-shots.js über TIER_SHOTS (echtes Gesicht und echter Helm des Spiels, echter Stier) ----------
+// Der Kampfkern ruft K.shot('stamp',stier,mann,{kill,helm,n}) im Bild des Aufpralls. Nur im sichtbaren Kampf, nie in gerechneten Serien. Gezeigt wird das erste
+// Stampfen je Mann und jedes tödliche; vom Knopf ausgelöst immer. Solange sie läuft, steht der Kampf (stier-kampf.js fragt TIER_SHOTS.active ab).
+{const TS=window.TIER_SHOTS,shotCv=$('shotCanvas');let nahForce=false;const seen=new Set();let seenB=null;
+ K.OPT.shot=TS&&!TS.stampOff?1:0;$('nahauf').checked=!!K.OPT.shot;$('nahauf').addEventListener('change',()=>{K.OPT.shot=$('nahauf').checked?1:0;});
+ const HELM_DE={none:'ohne Helm',leather:'Lederkappe',medium:'Helm (Schienen)',metal:'Metallhelm'};
+ const info=t=>{$('nahInfo').textContent=t;};
+ K.shot=(kind,b,V,o={})=>{if(kind!=='stamp'||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;
+  if(seenB!==run.b){seenB=run.b;seen.clear();}const key=(V.id??V.g.name);if(!nahForce&&!o.kill&&(TS.active||seen.has(key)))return false;nahForce=false;seen.add(key);
+  TS.play({kind:'stamp',victim:V,bull:b,...o});info('Im Kampf: Kopf zerstampfen, '+(o.n>1?o.n+'. Stampfen, ':'')+(HELM_DE[o.helm]||o.helm)+', '+(o.kill?'zerquetscht':'überlebt')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;};
+ $('nahGalerie').onclick=e=>{const k=e.target.closest('[data-nah]')?.dataset.nah;if(!k||!TS)return;
+  if($('nahKampf').checked&&k!=='stamp2'){build();K.OPT.shot=1;$('nahauf').checked=true;nahForce=true;document.querySelector(`[data-aus="${k}"]`)?.click();S.battle.paused=false;info('Der Stier wirft den Mann um, stellt sich über ihn und steigt …');return;}
+  build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;const helm=K.helmMat(V),kill=k==='stampCrush';
+  TS.play({kind:'stamp',victim:V,bull:b,kill,helm,n:k==='stamp2'?2:1,preview:true});info('Nur Nahaufnahme: Kopf zerstampfen, '+(k==='stamp2'?'zweites Stampfen, ':'')+(HELM_DE[helm]||helm)+', '+(kill?'zerquetscht':'überlebt'));};
+ $('nahStop').onclick=()=>TS?.skip();shotCv.onclick=()=>TS?.skip();
+ let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!TS)return;
+  if(!TS.cur&&TS.q.length)TS.step(0);
+  if(TS.cur){if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));if(TS.cur){if(shotCv.hidden)shotCv.hidden=false;TS.paint(shotCv);}}
+  if(!TS.cur&&!TS.q.length&&!shotCv.hidden)shotCv.hidden=true;};requestAnimationFrame(frame);}
 sync();build();
-window.STIER_KAMPF_ED={build,spec,setTab};
+window.STIER_KAMPF_ED={build,spec,setTab,shots:window.TIER_SHOTS};
 })();

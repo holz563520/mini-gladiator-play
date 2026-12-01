@@ -22,6 +22,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 .bbar .btn{min-height:38px}
 .stage{position:relative;background:#101719;border:1px solid var(--line)}
 #arenaCanvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#shotCanvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:pointer;background:#120c09}
 .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;font-size:13px;color:var(--cream);margin:8px 0}
 .karte{border:1px solid var(--line);padding:6px 8px;background:#17201f}
 .karte b{color:var(--gold);font-weight:normal}
@@ -36,7 +37,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 </style></head><body><div class="wrap">
 <div class="tl">Arena Theory · Werkzeug · <a href="stier-editor.html">zurück zum Stier-Editor</a></div><h1>Stiere · Kampf-Editor</h1>
 <p class="sub">Stiere und Ochsen gegen Menschen, mit der echten Kampflogik des Spiels. Testversion (Schritte ST3a1 bis ST3c2): Ziel fassen (anstarren, Kopf senken, scharren, schnauben), Abstand schaffen (trabt weg und kommt im Bogen zurück), Anlauf im Galopp mit fast gerader Bahn, Kopf senken in den letzten zwei Sprüngen, dann Umrammen, Aufspießen (tragen, schütteln, hochwerfen oder abschleudern), Streifen oder Verfehlen. Nach dem Verfehlen wirft er sich herum oder kracht in die Wand und ist benommen. Nachsetzen am Liegenden, Trampeln, Ermüden. Wunden und Blut am Rind sitzen an der getroffenen Stelle. Aufspießen, Tragen und Hochwerfen folgen in ST3a2, die Bewegungen der Gladiatoren zum Ausweichen in ST3b. Die Werte sind vorläufig und noch nicht eingemessen. Bisher hat nur der Spanische Kampfstier eine eigene Gestalt, alle anderen Rassen (mit * markiert) kämpfen mit ihren eigenen Werten in seinem Körper. Dein Spielstand wird nicht verändert.</p>
-<div class="bbar" id="tabs"><button class="btn primary" type="button" data-tab="kampf">Kampf</button><button class="btn" type="button" data-tab="attacken">Attacken (Übungsfigur)</button><button class="btn" type="button" data-tab="wunden">Wunden</button></div>
+<div class="bbar" id="tabs"><button class="btn primary" type="button" data-tab="kampf">Kampf</button><button class="btn" type="button" data-tab="attacken">Attacken (Übungsfigur)</button><button class="btn" type="button" data-tab="wunden">Wunden</button><button class="btn" type="button" data-tab="nah">Nahaufnahmen</button></div>
 <p class="sub" data-tabs="attacken wunden" hidden>Attacken einzeln ansehen (ST3a2): Das erste Rind der Seite A steht einer Übungsfigur gegenüber (ein Mensch mit Stufe, Waffe und Rüstung der Seite B). Das Rind greift nur an, wenn du unten einen Angriff oder einen Ausgang antippst. „Aufspießen und hochwerfen“ / „… abschleudern“ zeigen die ganze Folge: Horn dringt ein, Kopf hoch, tragen, schütteln, Wurf, Flug, Aufschlag. Am besten mit Tempo ⅛ und „Bild vor“.</p>
 <div class="teams">
  <div class="team"><h3>Seite A (links): Rinder</h3><div class="bbar">
@@ -65,8 +66,23 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" id="puppeNeu" type="button" data-tabs="attacken wunden" hidden>Übungsfigur neu aufstellen</button>
  <label class="frei" title="Zeigt die Stirn des Rinds (gelber Punkt) und seine Bahn"><input type="checkbox" id="zeigen"> Stirn und Bahn zeigen</label>
 </div>
-<div class="stage"><canvas id="arenaCanvas" width="1040" height="720"></canvas></div>
+<div class="stage"><canvas id="arenaCanvas" width="1040" height="720"></canvas><canvas id="shotCanvas" width="1040" height="720" hidden title="Antippen: Nahaufnahme überspringen"></canvas></div>
 <div class="hud" id="hud">Lädt …</div>
+<div data-tabs="nah" hidden>
+<h2>Nahaufnahmen (ST3d2)</h2>
+<p class="sub">Galerie der Nahaufnahmen am Stier. Opfer ist die Übungsfigur mit Stufe und Rüstung der Seite B (ihr echtes Gesicht, ihr echter Helm wie in den Nahaufnahmen des Spiels), der Stier ist das erste Rind der Seite A mit seinem Fell. „Im Kampf“ lässt den Stier den Angriff in der Arena ausführen: Die Nahaufnahme beginnt in dem Bild, in dem die Hufe den Kopf treffen, die Kampfzeit steht so lange, danach liegt der Mann wie in der Arena. Ohne „Im Kampf“ nur die Nahaufnahme. Der Helm kommt aus der Rüstung der Seite B (keine = ohne Helm). Am besten mit Tempo ¼ und „Bild vor“.</p>
+<div class="bbar">
+ <label class="frei"><input type="checkbox" id="nahKampf" checked> Im Kampf (Arena und Nahaufnahme gleichzeitig)</label>
+ <label class="frei" title="Aus = keine Nahaufnahmen, der Kampf läuft durch (Notausschalter, auch über die Adresse ?stierNahaufnahme=0)"><input type="checkbox" id="nahauf" checked> Nahaufnahmen im Kampf</label>
+</div>
+<div class="bbar" id="nahGalerie">
+ <button class="btn" type="button" data-nah="stampCrush">Kopf zerstampfen: zerquetscht</button>
+ <button class="btn" type="button" data-nah="stampHelm">Kopf zerstampfen: Helm hält</button>
+ <button class="btn" type="button" data-nah="stamp2">Zweites Stampfen (Beule schon da)</button>
+ <button class="btn" type="button" id="nahStop">Nahaufnahme abbrechen</button>
+</div>
+<p class="sub" id="nahInfo">Noch keine Nahaufnahme.</p>
+</div>
 <h2>Angriff auslösen</h2>
 <p class="sub">Das erste Rind der Seite A nimmt den gewählten Angriff als Nächstes. Für den Ansturm schafft es sich erst Abstand, wenn der Gegner zu nah steht; für „Nachsetzen“ wird der Gegner vorher umgeworfen. Mit „Ausgang erzwingen“ endet der nächste Ansturm so, wie gewählt (zum Ansehen jeder Folge). Am besten in Zeitlupe und mit „Bild vor“ ansehen.</p>
 <div class="bbar" id="angriffe"></div>
@@ -127,8 +143,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='027ac8a1',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','stier','stier-koepfe','stier-kampf','stier-kampf-editor'];
+(async()=>{const V='db9619fd',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','stier','stier-koepfe','stier-kampf','face-shots','tier-shots','stier-shots','stier-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>
