@@ -42879,6 +42879,492 @@
    "name": "Horse Paddock (cut rope)",
    "status": "skizze",
    "datei": "obj/steppe-koppel-c.json"
+  },
+  {
+   "id": "berg-gerste",
+   "version": 1,
+   "typ": 23100,
+   "kat": "boden",
+   "name": "Terraced Barley",
+   "status": "skizze",
+   "datei": "obj/berg-gerste.json"
+  },
+  {
+   "id": "berg-gerste-a",
+   "version": 1,
+   "typ": 23101,
+   "kat": "boden",
+   "name": "Terraced Barley B",
+   "status": "skizze",
+   "datei": "obj/berg-gerste-a.json"
+  },
+  {
+   "id": "berg-gerste-j",
+   "version": 1,
+   "typ": 23102,
+   "kat": "boden",
+   "name": "Terraced Barley",
+   "status": "skizze",
+   "datei": "obj/berg-gerste-j.json"
+  },
+  {
+   "id": "berg-gerste-j-a",
+   "version": 1,
+   "typ": 23103,
+   "kat": "boden",
+   "name": "Terraced Barley B",
+   "status": "skizze",
+   "datei": "obj/berg-gerste-j-a.json"
+  },
+  {
+   "id": "berg-garten",
+   "version": 1,
+   "typ": 23104,
+   "kat": "boden",
+   "name": "Terrace Garden",
+   "status": "skizze",
+   "datei": "obj/berg-garten.json"
+  },
+  {
+   "id": "berg-garten-a",
+   "version": 1,
+   "typ": 23105,
+   "kat": "boden",
+   "name": "Terrace Garden B",
+   "status": "skizze",
+   "datei": "obj/berg-garten-a.json"
+  },
+  {
+   "id": "berg-garten-b",
+   "version": 1,
+   "typ": 23106,
+   "kat": "boden",
+   "name": "Terrace Garden (hoe)",
+   "status": "skizze",
+   "datei": "obj/berg-garten-b.json"
+  },
+  {
+   "id": "berg-garten-j",
+   "version": 1,
+   "typ": 23107,
+   "kat": "boden",
+   "name": "Terrace Garden",
+   "status": "skizze",
+   "datei": "obj/berg-garten-j.json"
+  },
+  {
+   "id": "berg-garten-j-a",
+   "version": 1,
+   "typ": 23108,
+   "kat": "boden",
+   "name": "Terrace Garden B",
+   "status": "skizze",
+   "datei": "obj/berg-garten-j-a.json"
+  },
+  {
+   "id": "berg-garten-j-b",
+   "version": 1,
+   "typ": 23109,
+   "kat": "boden",
+   "name": "Terrace Garden (hoe)",
+   "status": "skizze",
+   "datei": "obj/berg-garten-j-b.json"
+  },
+  {
+   "id": "berg-huelsen",
+   "version": 1,
+   "typ": 23110,
+   "kat": "boden",
+   "name": "Terraced Beans",
+   "status": "skizze",
+   "datei": "obj/berg-huelsen.json"
+  },
+  {
+   "id": "berg-huelsen-a",
+   "version": 1,
+   "typ": 23111,
+   "kat": "boden",
+   "name": "Terraced Beans B",
+   "status": "skizze",
+   "datei": "obj/berg-huelsen-a.json"
+  },
+  {
+   "id": "berg-huelsen-j",
+   "version": 1,
+   "typ": 23112,
+   "kat": "boden",
+   "name": "Terraced Beans",
+   "status": "skizze",
+   "datei": "obj/berg-huelsen-j.json"
+  },
+  {
+   "id": "berg-huelsen-j-a",
+   "version": 1,
+   "typ": 23113,
+   "kat": "boden",
+   "name": "Terraced Beans B",
+   "status": "skizze",
+   "datei": "obj/berg-huelsen-j-a.json"
+  },
+  {
+   "id": "berg-alm",
+   "version": 1,
+   "typ": 23114,
+   "kat": "boden",
+   "name": "Alpine Pasture",
+   "status": "skizze",
+   "datei": "obj/berg-alm.json"
+  },
+  {
+   "id": "berg-alm-a",
+   "version": 1,
+   "typ": 23115,
+   "kat": "boden",
+   "name": "Alpine Pasture B",
+   "status": "skizze",
+   "datei": "obj/berg-alm-a.json"
+  },
+  {
+   "id": "berg-alm-b",
+   "version": 1,
+   "typ": 23116,
+   "kat": "boden",
+   "name": "Alpine Pasture (boulder)",
+   "status": "skizze",
+   "datei": "obj/berg-alm-b.json"
+  },
+  {
+   "id": "berg-alm-c",
+   "version": 1,
+   "typ": 23117,
+   "kat": "boden",
+   "name": "Alpine Pasture (salt lick)",
+   "status": "skizze",
+   "datei": "obj/berg-alm-c.json"
+  },
+  {
+   "id": "berg-alm-d",
+   "version": 1,
+   "typ": 23118,
+   "kat": "boden",
+   "name": "Alpine Pasture (lost bell)",
+   "status": "skizze",
+   "datei": "obj/berg-alm-d.json"
+  },
+  {
+   "id": "berg-pferch",
+   "version": 1,
+   "typ": 23119,
+   "kat": "boden",
+   "name": "Stony Pen",
+   "status": "skizze",
+   "datei": "obj/berg-pferch.json"
+  },
+  {
+   "id": "berg-pferch-a",
+   "version": 1,
+   "typ": 23120,
+   "kat": "boden",
+   "name": "Stony Pen (trough)",
+   "status": "skizze",
+   "datei": "obj/berg-pferch-a.json"
+  },
+  {
+   "id": "berg-heu",
+   "version": 1,
+   "typ": 23121,
+   "kat": "boden",
+   "name": "Hay Meadow",
+   "status": "skizze",
+   "datei": "obj/berg-heu.json"
+  },
+  {
+   "id": "berg-heu-b",
+   "version": 1,
+   "typ": 23122,
+   "kat": "boden",
+   "name": "Hay Meadow B",
+   "status": "skizze",
+   "datei": "obj/berg-heu-b.json"
+  },
+  {
+   "id": "berg-heu-a",
+   "version": 1,
+   "typ": 23123,
+   "kat": "boden",
+   "name": "Hay Meadow (rake)",
+   "status": "skizze",
+   "datei": "obj/berg-heu-a.json"
+  },
+  {
+   "id": "berg-wiese-a",
+   "version": 1,
+   "typ": 23124,
+   "kat": "boden",
+   "name": "Alpine Meadow",
+   "status": "skizze",
+   "datei": "obj/berg-wiese-a.json"
+  },
+  {
+   "id": "berg-wiese-b",
+   "version": 1,
+   "typ": 23125,
+   "kat": "boden",
+   "name": "Stony Meadow",
+   "status": "skizze",
+   "datei": "obj/berg-wiese-b.json"
+  },
+  {
+   "id": "berg-wiese-c",
+   "version": 1,
+   "typ": 23126,
+   "kat": "boden",
+   "name": "Meadow (cairn)",
+   "status": "skizze",
+   "datei": "obj/berg-wiese-c.json"
+  },
+  {
+   "id": "berg-geroell",
+   "version": 1,
+   "typ": 23127,
+   "kat": "boden",
+   "name": "Scree",
+   "status": "skizze",
+   "datei": "obj/berg-geroell.json"
+  },
+  {
+   "id": "berg-geroell-a",
+   "version": 1,
+   "typ": 23128,
+   "kat": "boden",
+   "name": "Scree B",
+   "status": "skizze",
+   "datei": "obj/berg-geroell-a.json"
+  },
+  {
+   "id": "berg-geroell-b",
+   "version": 1,
+   "typ": 23129,
+   "kat": "boden",
+   "name": "Grassy Scree",
+   "status": "skizze",
+   "datei": "obj/berg-geroell-b.json"
+  },
+  {
+   "id": "berg-geroell-c",
+   "version": 1,
+   "typ": 23130,
+   "kat": "boden",
+   "name": "Scree (broken pick)",
+   "status": "skizze",
+   "datei": "obj/berg-geroell-c.json"
+  },
+  {
+   "id": "berg-geroell-d",
+   "version": 1,
+   "typ": 23131,
+   "kat": "boden",
+   "name": "Scree (boot)",
+   "status": "skizze",
+   "datei": "obj/berg-geroell-d.json"
+  },
+  {
+   "id": "berg-fels-a",
+   "version": 2,
+   "typ": 23132,
+   "kat": "boden",
+   "name": "Bare Rock",
+   "status": "skizze",
+   "datei": "obj/berg-fels-a.json"
+  },
+  {
+   "id": "berg-fels-c",
+   "version": 1,
+   "typ": 23153,
+   "kat": "boden",
+   "name": "Bare Rock B",
+   "status": "skizze",
+   "datei": "obj/berg-fels-c.json"
+  },
+  {
+   "id": "berg-fels-b",
+   "version": 2,
+   "typ": 23133,
+   "kat": "boden",
+   "name": "Bare Rock (piton)",
+   "status": "skizze",
+   "datei": "obj/berg-fels-b.json"
+  },
+  {
+   "id": "berg-heustadel",
+   "version": 1,
+   "typ": 23134,
+   "kat": "einrichtung",
+   "name": "Hay Barn",
+   "status": "uebernommen",
+   "datei": "obj/berg-heustadel.json"
+  },
+  {
+   "id": "berg-heustadel-a",
+   "version": 1,
+   "typ": 23135,
+   "kat": "einrichtung",
+   "name": "Hay Barn (scythe)",
+   "status": "uebernommen",
+   "datei": "obj/berg-heustadel-a.json"
+  },
+  {
+   "id": "berg-heustadel-b",
+   "version": 1,
+   "typ": 23136,
+   "kat": "einrichtung",
+   "name": "Hay Barn (scorched)",
+   "status": "uebernommen",
+   "datei": "obj/berg-heustadel-b.json"
+  },
+  {
+   "id": "pferch-zaun-nord-berg",
+   "version": 1,
+   "typ": 23137,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-berg.json"
+  },
+  {
+   "id": "pferch-zaun-nord-a-berg",
+   "version": 1,
+   "typ": 23138,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (moss)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-a-berg.json"
+  },
+  {
+   "id": "pferch-zaun-nord-b-berg",
+   "version": 1,
+   "typ": 23139,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-b-berg.json"
+  },
+  {
+   "id": "pferch-gatter-nord-berg",
+   "version": 1,
+   "typ": 23140,
+   "kat": "einrichtung",
+   "name": "Pen Gate (stone wall)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-berg.json"
+  },
+  {
+   "id": "pferch-zaun-west-berg",
+   "version": 1,
+   "typ": 23141,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-berg.json"
+  },
+  {
+   "id": "pferch-zaun-west-a-berg",
+   "version": 1,
+   "typ": 23142,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (moss)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-a-berg.json"
+  },
+  {
+   "id": "pferch-zaun-west-b-berg",
+   "version": 1,
+   "typ": 23143,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-b-berg.json"
+  },
+  {
+   "id": "pferch-gatter-west-berg",
+   "version": 1,
+   "typ": 23144,
+   "kat": "einrichtung",
+   "name": "Pen Gate (stone wall)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-berg.json"
+  },
+  {
+   "id": "pferch-zaun-sued-berg",
+   "version": 1,
+   "typ": 23145,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-berg.json"
+  },
+  {
+   "id": "pferch-zaun-sued-a-berg",
+   "version": 1,
+   "typ": 23146,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (moss)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-a-berg.json"
+  },
+  {
+   "id": "pferch-zaun-sued-b-berg",
+   "version": 1,
+   "typ": 23147,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-b-berg.json"
+  },
+  {
+   "id": "pferch-gatter-sued-berg",
+   "version": 1,
+   "typ": 23148,
+   "kat": "einrichtung",
+   "name": "Pen Gate (stone wall)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-berg.json"
+  },
+  {
+   "id": "pferch-zaun-ost-berg",
+   "version": 1,
+   "typ": 23149,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-berg.json"
+  },
+  {
+   "id": "pferch-zaun-ost-a-berg",
+   "version": 1,
+   "typ": 23150,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (moss)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-a-berg.json"
+  },
+  {
+   "id": "pferch-zaun-ost-b-berg",
+   "version": 1,
+   "typ": 23151,
+   "kat": "einrichtung",
+   "name": "Dry Stone Pen Wall (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-b-berg.json"
+  },
+  {
+   "id": "pferch-gatter-ost-berg",
+   "version": 1,
+   "typ": 23152,
+   "kat": "einrichtung",
+   "name": "Pen Gate (stone wall)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-berg.json"
   }
  ]
 }
