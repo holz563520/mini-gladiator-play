@@ -194,4 +194,29 @@ K.COATS.jaguar=[
 K.COATS.pantanal=[
  {id:'pale',name:'Pale gold',w:5,base:'#d3a359',light:'#f3e8d0',shade:'#ab7d38',dark:'#64451f',muzzle:'#f5eee0',nose:'#c58a7e',mane:'#f3e8d0',maneDark:'#d3a359',eye:'#cba83e',tuft:'#1c140e',pat:'#1c140e'},
  {id:'golden',name:'Golden',w:3,base:'#c8913e',light:'#efe2c4',shade:'#a06d27',dark:'#5c3d18',muzzle:'#f2e9d6',nose:'#c08478',mane:'#efe2c4',maneDark:'#c8913e',eye:'#c9a43a',tuft:'#18120d',pat:'#18120d'}];
+// ---------------------------------------------------------------- Schneeleopard und Nebelparder (Bauart E, KA12)
+// Schneeleopard: Kopf des Leoparden (klein und rund durch die Gestalt: headS, snout, ear), Flecken in der Fellfarbe, blassgrüne Augen. Fell rauchgrau bis
+// cremeweiß, Musterfarbe nur dunkelgrau (verwaschen); Farben passend zu den Nahaufnahmen (KATZE_NAH Sorte snow).
+K.COATS.snow=[
+ {id:'smoke',name:'Smoke grey',w:5,base:'#cfcabd',light:'#efece4',shade:'#a6a090',dark:'#6e685c',muzzle:'#f4f2eb',nose:'#b78a8a',mane:'#efece4',maneDark:'#cfcabd',eye:'#aab88c',tuft:'#3a3631',pat:'#4a4540'},
+ {id:'cream',name:'Cream',w:3,base:'#d9d0bb',light:'#f3efe4',shade:'#b0a68e',dark:'#766c58',muzzle:'#f6f3ea',nose:'#bb8c88',mane:'#f3efe4',maneDark:'#d9d0bb',eye:'#a9b98e',tuft:'#3e3830',pat:'#4e473e'}];
+// Nebelparder: Leopardenkopf (Flecken auf Stirn und Scheitel, schwarze Ohrrückseite mit weißem Fleck, finstere Braue vom Löwenkopf) mit zwei dunklen
+// Streifen über die Backe und den längsten Eckzähnen aller lebenden Katzen im Verhältnis: die oberen Eckzähne schauen auch bei geschlossenem Maul unter der
+// Lippe hervor und werden beim Zähnezeigen und Brüllen sehr lang. Fell graugelb (Bauart E der Nahaufnahmen).
+K.HEADS.clouded=(c,D,SH,col,o)=>{const f=o.f||F0,P=col.pat||'#2a2418',sn=SH.snout,tip=5.6+7*sn,lip=f.lip||0,lu=lip*1.3,fang=Math.max(f.mouth||0,lip*.8),zahn='#f4eedc';
+ K.HEADS.leopard(c,D,SH,col,o);
+ seg(c,2.6,-3.2,-2.4,-2.2,.6,P);seg(c,3.2,-.9,-1.6,.9,.6,P);// zwei Streifen über die Backe
+ const open=lip>.2||(f.mouth||0)>.2,y0=open?1.5-lu*.3:1.9,L=open?4.4+2.4*fang:1.7;
+ poly(c,[[tip-2.4,y0],[tip-.8,y0],[tip-1.3,y0+L],[tip-1.7,y0+L+.35]],zahn);// langer oberer Eckzahn
+};
+K.HEADS_FRONT.clouded=(c,D,SH,col,o)=>{const f=o.f||F0,m=f.mouth||0,lp=f.lip||0,lu=lp*1.1,fang=Math.max(m,lp*.8),zahn='#f4eedc',P=col.pat||'#2a2418';
+ K.HEADS_FRONT.leopard(c,D,SH,col,o);
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.2,ex=yw*2,my=2.2+Math.max(0,Math.min(2,-(o.pitch||0)*4)),open=lp>.2||m>.2;
+ for(const sd of [-1,1])seg(c,ex+sd*4.6,-3.2,ex+sd*7.4,-1.6,.55,P);// Backenstreifen
+ const y0=open?my+2.3-lu*.5:my+2.1,y1=open?my+.6-lu*.3+3.4+2.8*fang:my+3.5;
+ for(const x of [mx-2.9,mx+1.9])if(y1>y0+.3)poly(c,[[x,y0],[x+1.1,y0],[x+.7,y1],[x+.4,y1+.3]],zahn);// lange obere Eckzähne
+};
+K.COATS.clouded=[
+ {id:'ochre',name:'Grey ochre',w:5,base:'#a89a78',light:'#ddd5bf',shade:'#7d6f52',dark:'#4a3f2c',muzzle:'#efe9da',nose:'#b88482',mane:'#ddd5bf',maneDark:'#a89a78',eye:'#c8b860',tuft:'#2a2418',pat:'#2a2418'},
+ {id:'tawny',name:'Tawny',w:3,base:'#b39a68',light:'#e2d6bc',shade:'#8a7248',dark:'#504028',muzzle:'#f0e8d6',nose:'#b9847e',mane:'#e2d6bc',maneDark:'#b39a68',eye:'#c9b45a',tuft:'#2a2216',pat:'#2a2216'}];
 })();

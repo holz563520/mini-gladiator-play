@@ -100,7 +100,15 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // bis zum Sprunggelenk hinab), sehr großer, breiter Kopf mit kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren; wenige große, eckige Rosetten mit
 // ein bis vier Punkten in der Mitte (pat 'jaguar'), Vollflecken an Rückgrat, Beinen und weißem Bauch. Pantanal-Jaguar: größer, massiger, Stiernacken, heller.
  jaguar:{head:'jaguar',L:44,leg:.82,bulk:1.08,chest:1.1,tuck:.75,wither:.6,neck:12,headS:1.2,snout:.82,ear:.7,tail:.66,tailW:1.4,mane:0,maneBelly:0,legW:1.18,paw:1.16,tuft:.3,pat:'jaguar',patN:11,patS:1.35,legL:[.06,.2,.5]},
- pantanal:{head:'jaguar',L:46,leg:.83,bulk:1.15,chest:1.14,tuck:.6,wither:.8,neck:12.5,headS:1.26,snout:.84,ear:.68,tail:.64,tailW:1.48,mane:0,maneBelly:0,legW:1.24,paw:1.22,tuft:.3,pat:'jaguar',patN:11,patS:1.45,legL:[.06,.2,.5]}};
+ pantanal:{head:'jaguar',L:46,leg:.83,bulk:1.15,chest:1.14,tuck:.6,wither:.8,neck:12.5,headS:1.26,snout:.84,ear:.68,tail:.64,tailW:1.48,mane:0,maneBelly:0,legW:1.24,paw:1.22,tuft:.3,pat:'jaguar',patN:11,patS:1.45,legL:[.06,.2,.5]},
+// Schneeleopard und Nebelparder (KA12, Regel 7: echtes Tier). Schneeleopard: gedrungen, dichtes langes Fell (dicker Rumpf), kurze Vorderbeine, riesige
+// Pfoten (Schneeschuhe), kleiner runder Kopf mit kurzer Schnauze und kleinen runden Ohren, Schwanz fast so lang wie der Körper und sehr dick; rauchgrau bis
+// cremeweiß mit großen, verwaschenen offenen Rosetten (pat 'rosette' mit großen patS, wenigen patN); weitester Sprung aller Katzen (leap: Faktor auf
+// KATZE.leapRange, sonst 1). Nebelparder: langer niedriger Rumpf auf sehr kurzen Beinen, breite Pfoten, Schwanz so lang wie der Körper und dick, langer
+// Kopf mit den längsten Eckzähnen im Verhältnis; große Wolkenflecken (pat 'cloud': lang gezogene, dunkel umrandete Flecken mit dunklerer Mitte, patMid),
+// zwei Streifen im Nacken, Ringe am Schwanz.
+ snow:{head:'leopard',L:44,leg:.84,bulk:1.08,chest:1.04,tuck:.55,wither:.4,neck:12,headS:.98,snout:.72,ear:.64,tail:1.55,tailW:1.95,mane:0,maneBelly:0,legW:1.14,paw:1.34,tuft:.3,pat:'rosette',patN:12,patS:1.45,legL:[.12,.28,.6],leap:1.35},
+ clouded:{head:'clouded',L:47,leg:.78,bulk:.92,chest:.98,tuck:.95,wither:.3,neck:12.5,headS:1.02,snout:.92,ear:.66,tail:1.5,tailW:1.55,mane:0,maneBelly:0,legW:1.06,paw:1.18,tuft:.3,pat:'cloud',patN:9,patS:1.35,patMid:.3,legL:[.06,.2,.5],leap:1.15}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -187,6 +195,12 @@ function rosettesOf(D){const key=D.breed+'|'+D.seed;let S=ROS.get(key);if(S)retu
  if(SH.pat==='jaguar'){const q=mulberry((D.seed^0x51ed270b)>>>0),dot=o=>{o.n=4+(q()<.45?1:0);o.gap=.62+.16*q();const m=1+Math.floor(q()*q()*4),d=[];
    for(let i=0;i<m;i++){const an=q()*TAU,rr=m===1?.08*q():.22+.12*q();d.push([Math.cos(an)*rr,Math.sin(an)*rr*.86,.17+.07*q()]);}o.dots=d;};
   ros.forEach(dot);hip.forEach(dot);thigh.forEach(T=>T.forEach(dot));}
+ // KA12 Nebelparder: Wolkenflecken (zwei lange Bögen um eine lang gezogene, schräge, dunklere Mitte: ex Streckung, ang Schräge, th dickerer Rand),
+ // zwei Streifen im Nacken (Flecken in zwei Linien), Schwanz mit vielen Ringen. Eigener Zufall, die anderen Sorten bleiben gleich.
+ if(SH.pat==='cloud'){const q=mulberry((D.seed^0x1f83d9ab)>>>0),cl2=o=>{o.n=2;o.gap=.6+.14*q();o.ex=1.45+.55*q();o.ang=(q()-.5)*.9;o.th=.9;};
+  ros.forEach(cl2);hip.forEach(cl2);thigh.forEach(T=>T.forEach(cl2));
+  S.neck=[];for(const s0 of [.3,.68])for(let f=.08;f<.92;f+=.12)S.neck.push({f,s:s0+(q()-.5)*.04,r:Z*.62});
+  S.tail=S.tail.filter(o=>o.v<.3);S.rings=[];for(let v=.3+.03*q();v<.9;v+=.075+.02*q())S.rings.push(v);}
  if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
 KATZE.rosettesOf=rosettesOf;
 
@@ -211,7 +225,11 @@ const SP=[];let SPn=0;
 function spots(c,col){if(!SPn)return;c.fillStyle=col;c.beginPath();for(let i=0;i<SPn;i+=3){const x=SP[i],y=SP[i+1],r=SP[i+2];if(TM)spansDisk(c,txf(x,y),tyf(x,y),r*TS);else spansDisk(c,x,y,r);}c.fill();SPn=0;}
 const spot=(x,y,r)=>{SP[SPn++]=x;SP[SPn++]=Math.min(y,G-r*.3);SP[SPn++]=r;};
 // Rosette (KA10): n Bögen aus dichten kleinen Flecken um die Mitte, dazwischen Lücken (gap Anteil eines Bogens), leicht flach gedrückt
-function ring(x,y,o){const k=TAU/o.n,len=k*o.gap,st=Math.max(2,Math.round(len*o.r/.8));for(let i=0;i<o.n;i++)for(let j=0;j<=st;j++){const an=o.rot+i*k+len*j/st;spot(x+Math.cos(an)*o.r,y+Math.sin(an)*o.r*.86,o.r*.12+.32);}}
+function ring(x,y,o){if(o.ex){cloud(x,y,o);return;}const k=TAU/o.n,len=k*o.gap,st=Math.max(2,Math.round(len*o.r/.8));for(let i=0;i<o.n;i++)for(let j=0;j<=st;j++){const an=o.rot+i*k+len*j/st;spot(x+Math.cos(an)*o.r,y+Math.sin(an)*o.r*.86,o.r*.12+.32);}}
+// Wolkenfleck (KA12, Nebelparder): lang gezogener schräger Ring mit dickerem Rand; fillR füllt die Mitte (ohne ex wie bisher ein Fleck)
+function cloud(x,y,o){const k=TAU/o.n,len=k*o.gap,rx=o.r*o.ex,ry=o.r*.86,ca=Math.cos(o.ang),sa=Math.sin(o.ang),st=Math.max(3,Math.round(len*rx/.8)),w=o.r*.12*o.th+.3;
+ for(let i=0;i<o.n;i++)for(let j=0;j<=st;j++){const an=o.rot+i*k+len*j/st,u=Math.cos(an)*rx,v=Math.sin(an)*ry;spot(x+u*ca-v*sa,y+u*sa+v*ca,w);}}
+function fillR(x,y,o,f){if(!o.ex){spot(x,y,o.r*f);return;}const ca=Math.cos(o.ang),sa=Math.sin(o.ang),rx=o.r*o.ex;for(const m of [-.55,0,.55])spot(x+m*rx*ca,y+m*rx*sa,o.r*f*(1-Math.abs(m)*.35));}
 // Jaguar (KA11): Punkte in der Mitte der Rosette, im selben fill wie der Ring
 const dots=(x,y,o)=>{for(const [dx,dy,r] of o.dots)spot(x+dx*o.r,y+dy*o.r,Math.max(.45,r*o.r));};
 function rr(c,x,y,w,h,col){const g=GS;c.fillStyle=col;if(TM){const cx=txf(x+w/2,y+h/2),cy=tyf(x+w/2,y+h/2),W=Math.max(1,Math.round(w*TS/g)),H=Math.max(1,Math.round(h*TS/g));c.fillRect(Math.round(cx/g-W/2)*g,Math.round(cy/g-H/2)*g,W*g,H*g);return;}
@@ -296,7 +314,7 @@ KATZE.leap=a=>{if(a.jump)return;a.go=null;a.want='crouch';a.leapWant=true;};
 // Wenden (KA2b): Die Katze bremst, steht auf, dreht sich über die Vorderansicht um die Hochachse und läuft danach in die neue Richtung weiter.
 KATZE.turn=a=>{a.turnWant=true;};KATZE.facing=a=>a.facing||1;
 // Sprungweite in Einheiten, abgeleitet aus Schnelligkeit, Kraft und Gewicht (kein eigener Wert; vorläufig, wird in KA25 eingemessen)
-KATZE.leapRange=D=>cl(95+.5*D.stats.tempo+.45*D.stats.kraft-12*Math.log2(D.weight/100),60,260);
+KATZE.leapRange=D=>cl((95+.5*D.stats.tempo+.45*D.stats.kraft-12*Math.log2(D.weight/100))*(shapeOf(D).leap||1),60,260);// leap je Gestalt (KA12), sonst 1
 function startJump(a,t,SH){const D=a.cat,sz=szOf(D,SH),hs=Math.sqrt(cl(D.weight/200,.3,2)),range=Math.min(KATZE.leapRange(D),a.leapDist||1e9)/sz,h=(KATZE.WUCHT?.2:.12)*range,Tf=2*Math.sqrt(2*h*sz/441);// 441 Einheiten/s² = Erdbeschleunigung
  const tw=KATZE.FLINK?.24:.5,t1=tw+(KATZE.FLINK?.17:.2)*hs,t2=t1+Tf,ta=t2+.14,t3=ta+.36*hs,F=[[0,'crouch'],[tw,'crouch'],[t1,'launch'],[t1+.38*Tf,'fly'],[t1+.78*Tf,'reach'],[t2,'touch'],[ta,'absorb'],[t3,'stand']].map(([tt,m])=>({t:tt,P:poseSet(m,SH),m:{}}));
  // Steigungen je Station: null, wo die Richtung wechselt oder ein Wert stehen bleibt (stehende Pfoten bleiben stehen, nichts schwingt über)
@@ -432,7 +450,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const LT=[1,0,0,1,0,0],TL=[1,0,0,1,0,0];// Lage beim Wenden: Rumpf und Schwanz
 function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000;
- const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
+ const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar'||SH.pat==='cloud')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
  // Wenden (KA2b): Ein Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird die Katze von vorn schmal und hoch statt zum Strich.
  // plain: Blick nach rechts ohne Wenden, dann wird wie bisher ohne Umrechnung gezeichnet.
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,fc=F*ch,zw=5.4*bk,plain=!Y&&F===1;
@@ -466,7 +484,7 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    for(const s of B){const ax=s.up?l.jx:l.kx,ay=s.up?l.jy:l.ky,bx=s.up?l.kx:l.fx,by=s.up?l.ky:l.fy,f=s.up?.2+.7*s.f:.08+.75*s.f,dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,hw=(s.up?lerp(w1,w2,f):lerp(w2,w3,f))/2;
     spot(lerp(ax,bx,f)-dy/dl*hw*s.s*.75,lerp(ay,by,f)+dx/dl*hw*s.s*.75,s.r*(s.up?1:.8));}
    if(!fr){const T=RS.thigh[l.near?0:1],dx=l.kx-l.jx,dy=l.ky-l.jy,dl=Math.hypot(dx,dy)||1,P=o=>{const hw=lerp(w1,w2,o.f)/2;return [lerp(l.jx,l.kx,o.f)-dy/dl*hw*o.s,lerp(l.jy,l.ky,o.f)+dx/dl*hw*o.s];};
-    spots(c,pcol);for(const o of T){const [x,y]=P(o);spot(x,y,o.r*.7);}spots(c,mix(up,pcol,.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);if(o.dots)dots(x,y,o);}}
+    spots(c,pcol);for(const o of T){const [x,y]=P(o);fillR(x,y,o,.7);}spots(c,mix(up,pcol,SH.patMid||.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);if(o.dots)dots(x,y,o);}}
    spots(c,pcol);}}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sb+(l.near?zw:-zw)*cb,LS=Y?[...R.legs].sort((p,q)=>dep(p)-dep(q)):R.legs;
@@ -521,10 +539,10 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
      L0.push(P(uc-hw,d));R0.push(P(uc+hw,d));}
     poly(c,L0.concat(R0.reverse()),pcol);}}
   if(RS){const at=(A,v)=>{const f=cl(v,0,1)*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];},
-    P=(v,d)=>{const a=at(top,v),b=at(bot,v);return [lerp(a[0],b[0],d),lerp(a[1],b[1],d)];},mid=mix(base,pcol,.28);
+    P=(v,d)=>{const a=at(top,v),b=at(bot,v);return [lerp(a[0],b[0],d),lerp(a[1],b[1],d)];},mid=mix(base,pcol,SH.patMid||.28);
    // KA10: Rosetten (Mitte etwas dunkler, dann der Ring aus Flecken mit einer Lücke), dazu Vollflecken an Rückgrat, Schulter, Hüfte und Bauch
    const HP=o=>[hx+(-Tx*o.a+Nx*o.b)*rH,hy+(-Ty*o.a+Ny*o.b)*rH],SP2=o=>[sx+(Tx*o.a+Nx*o.b)*rS,sy+(Ty*o.a+Ny*o.b)*rS];
-   for(const o of RS.ros){const [x,y]=P(o.u,o.d);spot(x,y,o.r*.7);}for(const o of RS.hip){const [x,y]=HP(o);spot(x,y,o.r*.66);}spots(c,mid);
+   for(const o of RS.ros){const [x,y]=P(o.u,o.d);fillR(x,y,o,.7);}for(const o of RS.hip){const [x,y]=HP(o);fillR(x,y,o,.66);}spots(c,mid);
    for(const o of RS.ros){const [x,y]=P(o.u,o.d);ring(x,y,o);if(o.dots)dots(x,y,o);}for(const o of RS.hip){const [x,y]=HP(o);ring(x,y,o);if(o.dots)dots(x,y,o);}
    for(const o of RS.solid){const [x,y]=P(o.u,o.d);spot(x,y,o.r);}for(const o of RS.sho){const [x,y]=SP2(o);spot(x,y,o.r);}spots(c,pcol);}}
  else if(sb>.02)blob(sx,sy+rS*.55,rS*.5,light,-3*bk*cb);// von vorn: helle Brust zwischen den Vorderbeinen
