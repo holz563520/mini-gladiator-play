@@ -94,11 +94,18 @@ function ansicht(e,T){if(!e)return'<p class="leise">'+esc(t(T,'mpk.rechnet'))+'<
 // ── Weltkern-Anfrage {art:'masterpark',id,x,y,sperr,start,ohne,geist}: ändert nichts (geist = Stufe für die Geistervorschau, N12f2c2). Antwort {erg,abdruck,zwischen,ms} oder {aus}/{fehler} ──
 var daten=null,ZW=new Map(),ZWW=new Map(),ZL=null;
 function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[],k0=z.kb,KQ=KB();
- if(k0&&k0.stufe&&KQ){var rw=d.w||KQ.RW,rh=d.h||KQ.RH;d=Object.assign({},d,{x:um(k0.x0+(rw>>1)),y:k0.y0+(rh>>1)})}      // SB2: Rahmen des gebauten Parks (von Hand versetzt), sonst liegt ein Anbau außerhalb seines Rahmens („frame“)
+ if(k0&&k0.stufe&&KQ){var rw=k0.rw||d.w||KQ.RW,rh=k0.rh||d.h||KQ.RH;d=Object.assign({},d,{x:um(k0.x0+(rw>>1)),y:k0.y0+(rh>>1)});
+  if(SB11&&k0.stufe>=2&&KQ.GROSS)d.w=KQ.RW+2*KQ.GROSS,d.h=KQ.RH+2*KQ.GROSS}      // SB11: Stufen 3–4 im größeren Rahmen, gleiche Mitte      // SB2: Rahmen des gebauten Parks (von Hand versetzt), sonst liegt ein Anbau außerhalb seines Rahmens („frame“)
  if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
  var gel=gelaende(z,d),M0=MP(),ab=(M0.abdruck(gel,M,D.P)^(ohne.length*2654435761))>>>0,plan=ZW.get(ab),alt=!!plan;
  if(!plan){plan=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
- var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var gw=wachsGebaut(z,gel,d.geist|0,D,M,ab),pw=gw?plan:ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D,gw)}return r}
+ var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;anbauGrenze(z,gel,zu,r.erg,D,M,ab);/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var gw=wachsGebaut(z,gel,d.geist|0,D,M,ab),pw=gw?plan:ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gel,pw,d.geist|0,D,gw)}return r}
+// SB11: Der volle Ring einer höheren Stufe passt im Rahmen oft nicht („too_small“), als Anbau an den gebauten Park (wachsGebaut, wie der Geist) aber schon.
+// Bei grüner Prüfung und gemerktem Paket wird die nächste Stufe dann als Anbau genannt (grund 'anbau'). Nur im Weltkern, Ergebnis zwischengespeichert (ZG).
+// Notausschalter ?sb11=0.
+var SB11=!(root.location&&/[?&]sb11=0/.test(root.location.search||''));
+function anbauGrenze(z,gel,zu,e,D,M,ab){if(!SB11||!zu||!e.pruef||!e.pruef.gruen||e.naechste!=null)return;var n=zu.stufe+1,st=e.stufen[n];if(!st||st.passt)return;
+ var gw=wachsGebaut(z,gel,n+1,D,M,ab);if(!gw||!gw.G)return;st.passt=true;st.grund='anbau';e.naechste=n;e.text=(M.en&&M.en.gruen)||e.text}
 // N12f2c2: Geistervorschau einer späteren Stufe für den Plantisch (nur zeigen; gebaut wird sie mit N12e3). Bauwert wie beim Komplettbau (komplettbau.js wert),
 // gerechnet mit Wachsen (masterwachsen.js, Stufe n übernimmt den gebauten Park, nur auf „Show me“, eigener Zwischenspeicher), schon gebaute Wege und Gebäude fallen weg, Preis 1 je neuem Feld wie bau.js. Antwort {plan,namen,felder,wege,kosten,stufe,name} oder {grund}
 function geist(z,gel,plan,n,D,gw){var st=plan&&plan.stufen&&plan.stufen[n-1],WA=root.AT3WACHSEN||req('masterwachsen.js'),v=gw?gw.G:st&&((WA&&WA.paket(plan,n-1))||st.vorschlag);
@@ -167,7 +174,7 @@ function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;sel
   .then(function(D){var t0=performance.now(),r=rechnen(z,d,D,haken);r.ms=performance.now()-t0;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var MPK={merken:merken,pvOk:pvOk,geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
+var MPK={sb11:function(v){if(v!=null)SB11=!!v;return SB11},merken:merken,pvOk:pvOk,geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
  leeren:function(){ZW.clear();ZWW.clear();ZG.clear();ZL=null;GEMERKT=null},zuletzt:function(){return ZL},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=MPK;else root.AT3MPARK=MPK;
 })(typeof self!=='undefined'?self:this);

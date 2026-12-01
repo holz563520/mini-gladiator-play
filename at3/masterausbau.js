@@ -41,6 +41,9 @@ function regeln(g,v,au,gel,C){var GR=C.GR,PG=C.PG,M=belegung(v,au),r=regelVon(g.
  return GR.pruefen(p,function(X,Y){var kk=K(X,Y);if(eigen.has(kk))return welt(X,Y);var c=M.get(kk);if(c==null)return welt(X,Y);return c===3?GR.SCHLANGE:c>=1&&c<=4?GR.WEG:GR.BELEGT},g.haus)}
 
 // ── Querspange der Acht: Hauptrundweg quer durch die Ringmitte, vom vorderen zum hinteren Ring ──
+// SB11: Querspange und Abkürzungen der Mitte nur auf freiem Gelände oder vorhandenem Weg (vorher ungeprüft: Weg auf Fels/Steilhang, Bau scheiterte mit „nature“); Notausschalter ?sb11=0
+var SB11=!(root.location&&/[?&]sb11=0/.test(root.location.search||''));
+function aufGel(L,gel,PG){if(!SB11||!gel||!gel.g)return true;for(var i=0;i<L.length;i++){var x=L[i][0],y=L[i][1];if(x<0||y<0||x>=gel.w||y>=gel.h)return false;var c=gel.g[y*gel.w+x];if(c!==PG.FREI&&c!==PG.WEG)return false}return true}
 function spange(R,b,dir){var L=[],x,y;
  if(dir[1]){var sx=R.x+(R.w>>1)-(b>>1);for(y=R.y+b;y<R.y+R.h-b;y++)for(x=sx;x<sx+b;x++)L.push([x,y,1])}
  else{var sy=R.y+(R.h>>1)-(b>>1);for(x=R.x+b;x<R.x+R.w-b;x++)for(y=sy;y<sy+b;y++)L.push([x,y,1])}
@@ -131,12 +134,12 @@ function ausbauen(plan,gel,C){var L=libs();C.PG=C.PG||L.PG;C.GR=C.GR||L.GR;C.PS=
  M.stufen.forEach(function(s,i){if(erste<0&&(s.grundriss==='acht'||s.grundriss==='grand'))erste=i});
  plan.stufen.forEach(function(st,s){var v=st.vorschlag;if(!v||!v.ring||s>plan.top)return;var gr=M.stufen[s].grundriss,
   au={wege:[],ohne:[],gebaeude:[],dienst:[],eingaenge:[],anschluss2:[],teile:[],hinweise:[],viertel:[],kosten:0,pfad:null};
-  if(gr==='acht'){var sp=spange(v.ring,b,dir),t={wege:sp};var r1=pfad(v,t,C);pr++;
+  if(gr==='acht'){var sp=spange(v.ring,b,dir),t={wege:sp};var r1=aufGel(sp,gel,C.PG)?pfad(v,t,C):{ok:false};pr++;
    if(r1.ok){au.wege=au.wege.concat(sp);au.teile.push('spange')}else au.hinweise.push('spange_no_fit')}
   if(gr==='grand'){var ids=MP?MP.mitte(M,s):[],q=M.stufen[s].schlange||C.P.werte.schlange;
    ids.forEach(function(id){var Ls=lagenMitte(id,v.ring,b,dir,q,C),gut=null;
     for(var i=0;i<Ls.length&&!gut;i++){var t2={wege:au.wege.concat(Ls[i].wege),gebaeude:au.gebaeude.concat([Ls[i].geb])};pr++;
-     if(pfad(v,t2,C).ok&&regeln(Ls[i].geb,v,t2,gel,C).ok)gut=Ls[i]}
+     if(aufGel(Ls[i].wege,gel,C.PG)&&pfad(v,t2,C).ok&&regeln(Ls[i].geb,v,t2,gel,C).ok)gut=Ls[i]}
     if(gut){au.wege=au.wege.concat(gut.wege);au.gebaeude.push(gut.geb);au.teile.push('mitte','abkuerzung');au.abkuerzungen=gut.abk;au.blick=gut.zumRing?'ring':'abkuerzung'}
     else au.hinweise.push('mitte_no_fit')});
    if(!(M.ausbau&&M.ausbau.eingang2===false)){var E2=eingang2(v,au,gel,C,dir),gut2=null;
@@ -154,6 +157,6 @@ function mitAusbau(v,au){if(!v||!au)return v;var oh=new Set((au.ohne||[]).map(fu
  var o=Object.assign({},v);o.wege=v.wege.filter(function(f){return !oh.has(K(f[0],f[1]))}).concat(au.wege,(au.anschluss2||[]).map(function(f){return[f[0],f[1],2]}));
  o.gebaeude=v.gebaeude.concat(au.gebaeude||[]);o.dienst=(v.dienst||[]).concat(au.dienst||[]);o.eingaenge=au.eingaenge||[];return o}
 
-var AU={ausbauen:ausbauen,mitAusbau:mitAusbau,pfad:pfad,spange:spange,lagenMitte:lagenMitte,eingang2:eingang2,viertel:viertel,belegung:belegung};
+var AU={sb11:function(v){if(v!=null)SB11=!!v;return SB11},ausbauen:ausbauen,mitAusbau:mitAusbau,pfad:pfad,spange:spange,lagenMitte:lagenMitte,eingang2:eingang2,viertel:viertel,belegung:belegung};
 if(typeof module!=='undefined'&&module.exports)module.exports=AU;else root.AT3AUSBAU=AU;
 })(typeof self!=='undefined'?self:this);

@@ -41,7 +41,7 @@ function zeile(sp){return sp?'<p class="karte"><b>'+esc(sp.wer)+':</b> '+esc(sp.
 // ── Geistervorschau eines Einzelgebäudes ──
 function zeigen(e){EV={offen:true,e:e,bid:e.bid,nicht:[],hand:null,handAn:false,d:null,slot:0,sp:O.sag('vorschlag',{building:name(e.bid),cost:e.kosten+' gold'})};holen('')}
 function zu(){EV.offen=false;EV.handAn=false;O.angetippt(null);if(O.karte()&&O.karte().geist)O.karte().geist(null);O.el().textContent=''}
-function mitte(){var A=O.glad()&&O.glad().arena,k=O.komplett();if(A&&A.platz)return[A.x,A.y];return k?[O.um(k.x0+80),k.y0+64]:null}
+function mitte(){var A=O.glad()&&O.glad().arena,k=O.komplett();if(A&&A.platz)return[A.x,A.y];return k?[O.um(k.x0+((k.rw||160)>>1)),k.y0+((k.rh||128)>>1)]:null}      // SB11: Mitte bleibt nach dem Verschieben
 function holen(notiz){var el=O.el(),m=mitte(),K=O.kern();if(!m||!K||!K.einzel)return;O.angetippt('einzelbau');EV.offen=true;
  el.innerHTML='<b>'+esc(name(EV.bid))+'</b><br><span class="leise">'+esc(t(EV.hand?'hand.prueft':'plant'))+'</span>';
  K.einzel({bid:EV.bid,x:m[0],y:m[1],sperr:O.sperr(),nicht:EV.nicht,hand:EV.hand,pb:EV.e.pb}).then(function(d){vorschau(d,notiz)})}

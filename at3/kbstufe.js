@@ -31,7 +31,7 @@ function pfad(z,w){var k=z.kb,B=BAU(),C=new Map(),i,j;
  var ax=1e9,ay=1e9,bx=-1e9,by=-1e9;function box(X,Y){var dx=um(X)-k.x0;if(dx>WX/2)dx-=WX;if(dx<ax)ax=dx;if(dx>bx)bx=dx;if(Y<ay)ay=Y;if(Y>by)by=Y}
  Bt.forEach(function(e){box(e.x0+e.b.x,e.y0+e.b.y);box(e.x0+e.b.x+e.b.w-1,e.y0+e.b.y+e.b.h-1);[e.b.ein,e.b.aus].forEach(function(p){if(p)box(e.x0+p[0],e.y0+p[1])})});
  for(i=0;i<k.wege.length;i+=2)box(k.wege[i],k.wege[i+1]);for(i=0;i<NW.length;i+=3)box(NW[i],NW[i+1]);
- var cx=um(k.x0+(160>>1)),cy=k.y0+(128>>1);box(cx,cy);
+ var cx=um(k.x0+((k.rw||160)>>1)),cy=k.y0+((k.rh||128)>>1);      // SB11: Mitte bleibt nach dem Verschiebenbox(cx,cy);
  ax-=RAND;ay-=RAND;bx+=RAND;by+=RAND;var W=bx-ax+1,H=by-ay+1;if(W*H>MAX_FELDER)return{grund:'too_big',x:um(k.x0),y:k.y0};
  function ix(X,Y){var dx=um(X)-k.x0;if(dx>WX/2)dx-=WX;dx-=ax;var dy=Y-ay;return dx<0||dy<0||dx>=W||dy>=H?-1:dy*W+dx}
  function XY(n){return[um(k.x0+ax+n%W),ay+((n/W)|0)]}
