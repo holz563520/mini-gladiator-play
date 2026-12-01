@@ -114,6 +114,14 @@ const PANDA={head:'panda',mark:'panda',L:39,leg:1.0,bulk:1.08,hump:0,belly:1.4,n
 // Notausschalter ?baerB11=0: Brillenbär und beide Pandas gelten wieder als nicht gebaut (alter Stand)
 const B11_OFF=typeof location!=='undefined'&&/[?&]baerB11=0/.test(location.search);
 if(!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.spectacled=SPEC;SHAPES_BY.panda=PANDA;SHAPES_BY.pandaqinling={...PANDA,L:38.5,bulk:1.05,headS:1.2,snout:.62,ear:1,legW:1.06};}
+// B12 Kragenbär (Bauart E): mittelgroß, schlanker als der Braunbär, kein Buckel, runder Kopf mit fast geradem Profil und mittellanger heller
+// Schnauze, sehr große runde abstehende Ohren, kurze gebogene dunkle Kletterkrallen; Halskrause aus langem Fell an Nacken, Halsseiten und Kehle
+// (ruff: Größe der Krause), weißes Kinn (chin, Japan ohne) und weißes V auf der Brust (vW: Breite; beim Japanischen oft schwach oder fehlend), beides über BAER.MARKS.moon.
+const MOON={head:'moon',mark:'moon',ruff:1.2,vW:1,chin:1,L:39.5,leg:1.04,bulk:.93,hump:.3,belly:.3,neck:11.5,headS:1.04,snout:.8,ear:1.45,stop:.55,claw:3,shag:.8,legW:.95,tail:.6};
+// Notausschalter ?baerB12=0: alle drei Kragenbären gelten wieder als nicht gebaut (alter Stand)
+const B12_OFF=typeof location!=='undefined'&&/[?&]baerB12=0/.test(location.search);
+if(!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.moon=MOON;SHAPES_BY.moonjapan={...MOON,ruff:.7,vW:.55,chin:0,L:37.5,bulk:.9,headS:1.02,snout:.74,ear:1.35,shag:.6,legW:.93};
+ SHAPES_BY.moonussuri={...MOON,ruff:1.6,vW:1.15,L:41.5,bulk:.98,hump:.6,headS:1.07,snout:.84,ear:1.4,claw:3.2,shag:1.1,legW:.98,tail:.65};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');

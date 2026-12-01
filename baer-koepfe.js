@@ -338,4 +338,105 @@ BAER.COATS.panda=[
 BAER.COATS.pandaqinling=[
  {id:'tan',name:'Brown and Tan',w:5,base:'#c8b398',light:'#dccab3',shade:'#a28f78',dark:'#3b2b20',muzzle:'#c0ac93',leg:'#4a3527',claw:'#cfc0a6'},
  {id:'pale',name:'Pale Brown',w:2,base:'#d5c5ae',light:'#e6d8c5',shade:'#ac9c87',dark:'#433226',muzzle:'#ccbaa3',leg:'#5b4333',claw:'#cfc0a6'}];
+
+// ---------------------------------------------------------------- Kragenbär (Bauart E, B12): Himalaya-, Japanischer und Ussuri-Kragenbär
+// Echtes Tier: runder Kopf mit fast geradem Profil (kaum Stirnabsatz), mittellange helle bis graubraune Schnauze, oft weißes Kinn,
+// sehr große runde Ohren, die weit auseinander oben am Kopf abstehen, kleine Augen; lange Haare an Hinterkopf, Backen und Kehle gehen in die
+// Halskrause über (der Hals wirkt dick wie eine Mähne); weißes V oder Halbmond auf der Brust (Japan oft schwach oder fehlend).
+BAER.HEADS.moon=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,st=SH.stop,rf=SH.ruff||1,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6.2+8*sn,tooth='#e8dcc0',hair=lt,earIn=mix(mix(dark,shade,.5),mz,.25),chin=SH.chin?(col.bib||mz):null;
+ const tuft=(x,y,an,len,w,cc)=>seg(c,x,y,x+Math.cos(an)*len,y+Math.sin(an)*len,w,cc);
+ // fernes Ohr: groß und rund, steht oben am Hinterkopf ab
+ disk(c,-4.9-1.4*eb+.4*ef,-9.3+1.6*eb-.3*ef,2.5*e*(1-.25*eb),mix(dark,shade,.4));
+ // lange Haare an Hinterkopf, Backen und Kehle, nach hinten unten gekämmt (gehen in die Halskrause über)
+ disk(c,-2.4,2.4,7.3+.5*rf,base);
+ for(let i=0;i<6;i++){const an=1.05+i*.3,x=-2.4+Math.cos(an)*7,y=2.4+Math.sin(an)*7;tuft(x,y,an+.3,.9+.9*rf,.9,i%2?hair:base);}
+ disk(c,0,-.2,7.6,base);// runder Schädel
+ // fast gerades Profil: flacher Stirnabsatz, Nasenrücken, mittellange Schnauze, Unterkiefer
+ poly(c,[[-1,-7.7],[3.4,-7.3],[5.8,-5.7-st*.4],[7.4,-3.9+st*.2],[tip-1.4,-3],[tip,-2],[tip+.3,.1],[tip-.6,2.1],[tip-3,3.3],[6,4.4],[2,6.4],[-3,6]],base);
+ poly(c,[[6.9,-3.6+st*.2],[tip-1.4,-2.9],[tip,-1.9],[tip+.2,.1],[tip-.7,1.9],[tip-3,3],[6.8,3.4],[5.6,.2]],mz);// helle Schnauze
+ poly(c,[[4.8,-2.6],[7,-3.4],[5.9,.4],[6.6,3.2],[4,3.2]],mix(base,mz,.45));// Übergang zur Backe
+ if(m<.03){poly(c,[[1,5.2],[6,3.5],[tip-3,3.1],[6.2,4.7],[2,6.5]],shade);// Schatten unterm Kiefer
+  if(chin)poly(c,[[tip-6,3.2],[tip-2.8,2.8],[tip-1.4,3.2],[tip-2.8,4.4],[tip-6.2,4.8]],chin);// weißes Kinn
+  seg(c,tip-.5,1.2,7.2,2.2,.55,mix(dark,'#000000',.3));}// Maulspalte
+ else{const jx0=5.4,jy0=2.6,an=m*.78,jl=tip-1.2-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.6,1.05],[tip-.5,2.3],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#3a1512');
+  poly(c,[[jx0+1.5,jy0-.2],[tip-2.6,1.5],[X(jl-2.4,-.9),Y(jl-2.4,-.9)],[X(1.5,.4),Y(1.5,.4)]],'#6e2a25');
+  push(jx0,jy0,an);
+  if(m>.4)poly(c,[[1.4,-.5],[jl-2.2,-1.5],[jl-.9,-1.25],[jl-1.6,-.5],[1.6,.6]],'#b65c53');// Zunge
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.6],[.6,2.4],[-3.4,2.5]],mix(base,mz,.5));poly(c,[[jl-4.6,-.72],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.6]],mz);
+  if(chin)poly(c,[[jl-4.4,.6],[jl-.2,.3],[jl-1.4,1.6],[jl-4.4,2.2]],chin);
+  poly(c,[[jl-2.3,-.95],[jl-1.3,-1.05],[jl-1.7,-2.6]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);rr(c,jl-4.6,-1.25,1.6,.6,tooth);// Eckzahn unten, Schneidezahn, Backenzähne
+  pop();}
+ if(lp>.03){poly(c,[[tip-5,2],[tip-.7,1.15],[tip-.6,1.1-1.3*lp],[tip-4.8,1.9-1.2*lp]],'#6a2420');rr(c,tip-4.6,1.9-.9*lp,1.5,.2+.8*lp,tooth);rr(c,tip-1.5,1.2-.8*lp,.8,.2+.7*lp,tooth);
+  if(lp>.3){seg(c,tip-3.4,-3,tip-3.9,-1.5,.5,shade);seg(c,tip-5,-3,tip-5.6,-1.4,.5,shade);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-3.1,1.55-.9*lp],[tip-1.9,1.3-.9*lp],[tip-2.3,3.2]],tooth);// Eckzahn oben
+ poly(c,[[tip-1.7,-3.1+f.nose],[tip+.1,-2.2+f.nose],[tip+.4,-.2+f.nose*.5],[tip-1.1,-.5+f.nose*.5]],'#141010');// Nase
+ if(f.blink>.5)rr(c,4,-3,1.6,.5,shade);else{rr(c,4,-3.7,1.4,1.3,'#0a0808');rr(c,4.4,-3.7,.4,.4,'#6a5c4c');}seg(c,3.4,-4.6+.5*lp,5.8,-4.9+.5*lp,.6,hair);// kleines Auge, Braue
+ // nahes Ohr: groß, rund, steht ab; heller Haarsaum am Rand, damit es sich vom schwarzen Fell abhebt
+ {const x=-3.6-1.8*eb+.6*ef,y=-9.4+2*eb-.3*ef,r=2.7*e*(1-.2*eb);disk(c,x,y,r,base);disk(c,x+.3,y+.4,r*.55,earIn);
+  for(let i=0;i<4;i++){const an=-2.6+i*.42;tuft(x+Math.cos(an)*r*.8,y+Math.sin(an)*r*.8,an,.9+.3*rf,.7,hair);}}
+};
+BAER.HEADS_FRONT.moon=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,rf=SH.ruff||1,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0';
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.4,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.6+dn,sn=3.4+.9*SH.snout,hair=lt,chin=SH.chin?(col.bib||mz):null;
+ const tuft=(x,y,an,len,w,cc)=>seg(c,x,y,x+Math.cos(an)*len,y+Math.sin(an)*len,w,cc);
+ // große runde Ohren weit außen oben (wie Henkel), das ferne kleiner
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(7.4+1.4*eb)-yw*1.4,y=-7.8+2*eb-.4*ef,r=2.8*e*far;disk(c,x,y,r,base);disk(c,x-sd*.2,y+.4,r*.55,mix(mix(dark,shade,.5),mz,.25));
+  for(let i=0;i<3;i++){const an=(sd>0?-1.2:-1.95)+sd*(i-1)*.5;tuft(x+Math.cos(an)*r*.8,y+Math.sin(an)*r*.8,an,.9+.3*rf,.7,hair);}};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ // Krause um Backen und Kinn: lange Haare nach außen und unten
+ disk(c,0,1.2,8.6+.6*rf,base);for(let i=0;i<9;i++){const an=-.15+i*(Math.PI+.3)/8;tuft(Math.cos(an)*(8.2+.4*rf),1.2+Math.sin(an)*(8.2+.4*rf),an+(Math.cos(an)>0?.35:-.35),1.2+1.3*rf,.9,i%2?hair:base);}
+ poly(c,[[-6.4,-5.8],[6.4,-5.8],[8.4,-1],[8,4],[5,7.2],[-5,7.2],[-8,4],[-8.4,-1]],base);disk(c,0,-1.4,8,base);// runder Schädel
+ poly(c,[[ex-1.8,-4.6],[ex+1.8,-4.6],[mx+2.5,my-2.6],[mx-2.5,my-2.6]],mix(base,mz,.45));// Nasenrücken
+ disk(c,mx,my,sn,mz);poly(c,[[mx-sn+.6,my],[mx+sn-.6,my],[mx+sn-1.6,my+sn-.2],[mx-sn+1.6,my+sn-.2]],mz);// Schnauze
+ if(m>=.03){const h=1+4.4*m;rr(c,mx-2.6,my+1.2,5.2,h,'#3a1512');if(m>.4)rr(c,mx-1.3,my+1.2+h*.5,2.6,h*.5,'#b65c53');
+  rr(c,mx-2.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx+1.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx-2.2,my+.4+h,.9,.9,tooth);rr(c,mx+1.3,my+.4+h,.9,.9,tooth);
+  rr(c,mx-3,my+1.2+h,6,1.7,chin||mix(base,mz,.55));}
+ else{rr(c,mx-.4,my+.4,.9,1.8,mix(dark,'#000000',.3));rr(c,mx-2.2,my+2,4.4,.8,mix(dark,'#000000',.3));if(chin)rr(c,mx-2.6,my+2.9,5.2,1.6,chin);}// Maulspalte, weißes Kinn
+ if(lp>.03){rr(c,mx-2.8,my+1,5.6,.4+1*lp,'#6a2420');rr(c,mx-2.6,my+1.2,5.2,.3+.7*lp,tooth);rr(c,mx-2.7,my+1.2,1,.8+1.2*lp,tooth);rr(c,mx+1.7,my+1.2,1,.8+1.2*lp,tooth);
+  if(lp>.3){rr(c,mx-2,my-3.2,.6,1.4,shade);rr(c,mx+1.4,my-3.2,.6,1.4,shade);}}
+ rr(c,mx-1.7,my-2+f.nose*.5,3.4,2.2,'#141010');rr(c,mx-.9,my+.1+f.nose*.5,1.8,.7,'#141010');// Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.8-.6;if(f.blink>.5)rr(c,x-.2,-2.6,1.6,.5,shade);else{rr(c,x,-3.3,1.2,1.2,'#0a0808');rr(c,x+.4,-3.3,.4,.4,'#6a5c4c');}rr(c,x-.5,-4.4+.6*lp,2.2,.6,hair);}
+};
+// Halskrause und weißes V: von der Seite eine Fellmasse um den Hals (an der Kehle am längsten, hängt), Haare auf der Halsseite nach hinten
+// gekämmt, vorn an der Brust ein Arm des V als Halbmond; von vorn die Krause links und rechts weit abstehend, darunter das ganze V.
+// Stärke des V je Bär: SH.vW mal eigener Streuung; ist vW klein (Japan), fehlt es bei rund einem Drittel ganz.
+const moonV=(SH,seed)=>{const v=SH.vW??1,h=hrK(11,seed);return v<.8?(h<.3?0:v*(.6+.6*hrK(12,seed))):v*(.85+.3*hrK(12,seed));};
+BAER.MARKS.moon=(c,g)=>{const {col,bc,x0,y0,x1,y1,w0,w1,gy,sx,sy,Tx,Ty,Nx,Ny,seed}=g,SH=g.SH,rf=SH.ruff||1,cr=col.bib||col.muzzle,crS=mix(cr,col.shade,.35),hair=col.light,bk=SH.bulk,side=Math.abs(bc),r=13.6*bk,vk=moonV(SH,seed);
+ const hr=i=>hrK(i,seed);
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1;let px=-dy/l,py=dx/l;if(py>0){px=-px;py=-py;}// px,py zeigt zum Nacken, die Kehle liegt gegenüber
+ const N=(u,o,sd)=>{const w=(w0+(w1-w0)*u)/2;return [x0+dx*u+sd*px*(w-o),gy(y0+dy*u+sd*py*(w-o))];};// sd 1 Nacken, -1 Kehle; o<0 nach außen
+ if(side>.5){const k=(side-.5)/.5,nape=[],thr=[];
+  for(let i=0;i<=6;i++){const u=.12+i*.14,sw=Math.sin(Math.PI*(i+.5)/7);nape.push(N(u,-(.5+.7*rf)*sw,1));thr.push(N(u,-(1.4+2.6*rf)*(.35+.65*sw),-1));}
+  poly(c,[...nape,...thr.reverse()],col.base);
+  // ausgefranste Haarspitzen: an der Kehle lang und nach unten hinten hängend, am Nacken kurz nach hinten
+  for(let i=0;i<7;i++){const u=.18+i*.11,[ax,ay]=N(u,-(1+2.2*rf)*(.4+.6*Math.sin(Math.PI*(i+.5)/7)),-1),len=(1.5+1.3*hr(i))*rf;seg(c,ax,ay,ax-px*len*.75-dx/l*len*.6,gy(ay-py*len*.75-dy/l*len*.6),1,i%2?hair:col.base);}
+  for(let i=0;i<5;i++){const u=.2+i*.15,[ax,ay]=N(u,-(.3+.5*rf),1),len=(1+.8*hr(i+7))*rf;seg(c,ax,ay,ax+px*len*.35-dx/l*len*.9,gy(ay+py*len*.35-dy/l*len*.9),.9,i%2?col.base:hair);}
+  // Haare auf der Halsseite (die Krause von der Seite gesehen), nach hinten unten gekämmt
+  for(let i=0;i<4;i++){const u=.3+i*.16,cx=x0+dx*u+px*(1.5-2.5*hr(i+20)),cy=y0+dy*u+py*(1.5-2.5*hr(i+20)),len=(1.4+.9*hr(i+13))*rf;seg(c,cx,gy(cy),cx-dx/l*len-px*len*.4,gy(cy-dy/l*len-py*len*.4),.9,hair);}
+  // weißes V vorn an der Brust: ein Arm als Halbmond, in der Mitte am breitesten
+  if(vk>0){const w=(3+1.2*k)*bk*vk,a0=.22,a1=1.3,out=[],inn=[];for(let i=0;i<=7;i++){const t=i/7,an=a0+(a1-a0)*t,wd=w*(.35+.65*Math.sin(Math.PI*(.15+.75*t)));out.push(B(an,r+.6));inn.push(B(an,r+.6-wd));}
+   poly(c,[...out,...inn.reverse()],cr);const [ex0,ey0]=B(a0+.15,r+.2-w*.6),[ex1,ey1]=B(a1-.15,r+.2-w*.6);seg(c,ex0,ey0,ex1,ey1,.5,crS);}}
+ else{const k=1-side*.6,hs=SH.headS,cx=(x0+x1)/2+bc*2,top=y1+8.4*hs,R=7.2*bk;
+  // Krause von vorn: links und rechts am Hals weit abstehend, Spitzen nach außen unten
+  for(const sd of [-1,1]){const pts=[];for(let i=0;i<=5;i++){const v=i/5,yy=lerpK(y1+2*hs,y0+3,v),xx=lerpK(x1,x0,v)+sd*((lerpK(w1,w0,v))*.5+(.6+1.4*rf)*Math.sin(Math.PI*(.2+.8*v)))*k;pts.push([xx,yy]);}
+   pts.push([cx,y0+3],[cx,y1+2*hs]);poly(c,pts,col.base);
+   for(let i=0;i<5;i++){const v=.12+i*.2,yy=lerpK(y1+2*hs,y0+3,v),xx=lerpK(x1,x0,v)+sd*((lerpK(w1,w0,v))*.5+(.4+1.2*rf)*Math.sin(Math.PI*(.2+.8*v)))*k;seg(c,xx,yy,xx+sd*(1.2+1.2*hr(i+sd*5+30))*rf*k,yy+1.3+.9*hr(i+40),1,i%2?hair:col.base);}}
+  // V bzw. Halbmond: zwei Arme von den Schultern zur Mitte, in der Mitte am breitesten
+  if(vk>0){const mid=top+R*.9,wd=2.7*bk*vk;for(const sd of [-1,1]){let lx=cx+sd*R*k,ly=top;for(let j=1;j<=4;j++){const t=j/4,nx=cx+sd*R*k*(1-t),ny=top+(mid-top)*t-1.2*Math.sin(Math.PI*t)*vk;seg(c,lx,ly,nx,ny,wd*(.55+.45*t),cr);lx=nx;ly=ny;}}
+   seg(c,cx-wd*.5,mid+.5,cx+wd*.5,mid+.5,.5,crS);}}
+};
+const lerpK=(a,b,t)=>a+(b-a)*t;
+// Fell: Himalaya schwarz mit dichter Krause, breitem weißem V und weißem Kinn (selten braun); Japan schwarz, dunkle Schnauze, V schwach;
+// Ussuri schwarz und lang, mächtige Krause, breites V
+BAER.COATS.moon=[
+ {id:'black',name:'Black',w:6,base:'#1c1a18',light:'#433c36',shade:'#12100f',dark:'#070606',muzzle:'#9a8266',bib:'#ece6d8',claw:'#5e554c'},
+ {id:'brownphase',name:'Brown Phase',w:1,base:'#3a2a1f',light:'#5e4634',shade:'#261b14',dark:'#100b08',muzzle:'#a88c6c',bib:'#e6dcc8',claw:'#5e554c'}];
+BAER.COATS.moonjapan=[
+ {id:'black',name:'Black',w:5,base:'#191716',light:'#3b3532',shade:'#100f0e',dark:'#060505',muzzle:'#5c4c3e',bib:'#d8d0c0',claw:'#4e4640'},
+ {id:'sooty',name:'Sooty Brown',w:2,base:'#242019',light:'#463e33',shade:'#17140f',dark:'#080706',muzzle:'#6a5644',bib:'#d2c8b4',claw:'#4e4640'}];
+BAER.COATS.moonussuri=[
+ {id:'black',name:'Long Black',w:5,base:'#1d1a18',light:'#47403a',shade:'#121010',dark:'#070606',muzzle:'#a08a6c',bib:'#efe9dc',claw:'#5e554c'},
+ {id:'rusty',name:'Rusty Tips',w:1,base:'#2a211c',light:'#584536',shade:'#1a1411',dark:'#0b0908',muzzle:'#a8906e',bib:'#ebe2d0',claw:'#5e554c'}];
 })();
