@@ -132,7 +132,7 @@ function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];re
   var key=e.typ+e.id,a=BEW[key],R=RICHT[e.dir&3]||RICHT[0];
   if(!a)a={hx:R[0],hy:R[1],x:x,y:y,weg:0};else{var dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy);if(l>1e-4&&l<2){a.hx=dx/l;a.hy=dy/l;a.weg+=l}else if(!e.geht){a.hx=a.hx*.8+R[0]*.2;a.hy=a.hy*.8+R[1]*.2;var n=Math.hypot(a.hx,a.hy)||1;a.hx/=n;a.hy/=n}}
   a.x=x;a.y=y;neu[key]=a;var nah=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)<r2;if(nah&&(e.geht||a.pose))geht=true;
-  if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}aus.push({art:'besucher',x:x,y:y,z:F.hoehe(w,x,y),r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
+  if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}aus.push({art:'besucher',x:x,y:y,z:F.hoehe(w,x,y)+(e.dz||0),r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
   var pose=(e.typ==='person'||e.typ==='tier')&&e.geht?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0;if(nah&&pose!==a.pose)geht=true;a.pose=pose;
   var zf=F.hoehe(w,x,y),BQ=e.ob&&w.bru&&window.AT3BRFP;if(BQ)zf=BQ.hoehe(w.bru,function(u,v){return F.hoehe(w,u,v)},x,y,1);   // N11b4b: Figuren auf dem Deck (Ebene von der Karte)
   aus.push({art:e.art,x:x,y:y,z:zf,r:0,bew:true,hx:a.hx,hy:a.hy,pose:pose,typ:e.typ,karte:e.karte})}

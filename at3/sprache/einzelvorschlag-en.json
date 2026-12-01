@@ -39,5 +39,10 @@
  "rat.sweeper": "sweep the sand",
  "rat.paved_path": "pave the path",
  "rat.more_fights": "better fights",
- "wartet": "{n} proposal(s) from the complaints wait at the Plan Table (Drafting Shed)."
+ "wartet": "{n} proposal(s) from the complaints wait at the Plan Table (Drafting Shed).",
+ "theater.grund": "The Theatre is invented. Seats for five hundred, one gate, and a stage that has seen worse. Shall we put it by the park?",
+ "theater.inhalt": "{b}, {w} × {h} fields, gate facing the path; queue of {l} fields to the entrance booth, path from the gate to the exit booth.",
+ "theater.kosten": "{f} building and booth fields, {wg} path fields: {k} gold",
+ "theater.info": "One gate for in and out. Both booths stand on the park path, the queue runs from the entrance booth to the gate. Guests climb to their seats; the cheap rows are higher, the view is not.",
+ "theater.hand": "Placed by hand: both booths must still touch a finished park path."
 }

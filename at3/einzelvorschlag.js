@@ -11,12 +11,12 @@
 // Kerne: Hauptkern zeigt nur (beim Antippen), gerechnet wird im Weltkern; nichts je Bild außer dem Geist (weltkarte.js, < 1 ms). Notausschalter ?n12fb=0.
 (function(root){
 'use strict';
-var O=null,GV=null,T=null,ED=null,KAT=null,ERF=null,PBT=null,L=null,EV={offen:false},AUS=/[?&]n12fb=0/.test(root.location&&root.location.search||'');
+var LPT=null,TH_AUS=/[?&]n12i1b=0/.test(root.location&&root.location.search||''),TH_FREI=/[?&]theaterFrei=1/.test(root.location&&root.location.search||''),O=null,GV=null,T=null,ED=null,KAT=null,ERF=null,PBT=null,L=null,EV={offen:false},AUS=/[?&]n12fb=0/.test(root.location&&root.location.search||'');
 function t(k,w){var s=(T&&T[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function esc(s){return O.esc(String(s))}
 function name(id){var g=KAT&&KAT[id];return g?g.name:id}
 function laden(o){O=o;if(AUS)return Promise.resolve(null);return L||(L=Promise.all([o.json('sprache/einzelvorschlag-en.json'),o.json('daten/einzelbau.json'),o.json('daten/gebaeude.json'),
-  o.json('daten/erfindungen.json').catch(function(){return null}),o.json('sprache/parkbericht-en.json'),o.json('daten/geistvorschau.json').catch(function(){return{tausch:{}}})]).then(function(x){GV=x[5];T=x[0];ED=x[1];KAT={};(x[2].gebaeude||[]).forEach(function(g){KAT[g.id]=g});
+  o.json('daten/erfindungen.json').catch(function(){return null}),o.json('sprache/parkbericht-en.json'),o.json('daten/geistvorschau.json').catch(function(){return{tausch:{}}}),o.json('daten/lastpark.json').catch(function(){return null})]).then(function(x){LPT=x[6];GV=x[5];T=x[0];ED=x[1];KAT={};(x[2].gebaeude||[]).forEach(function(g){KAT[g.id]=g});
   ERF=x[3];PBT=x[4];return API},function(e){L=null;throw e}))}
 // Gebäude einer Gruppe, die es schon gibt: Grundbestand (erfindungen.json), dessen Tauschbuden wie im First Loop (geistvorschau.json, N12fa) und Erfundenes (Plantisch)
 function verfuegbar(gr){var G=(ED.gruppen[gr]||[]).slice(),ok={},P=O.plantisch();(ERF&&ERF.grundbestand||[]).forEach(function(id){ok[id]=1;((GV&&GV.tausch&&GV.tausch[id])||[]).forEach(function(a){ok[a]=1})});
@@ -24,8 +24,14 @@ function verfuegbar(gr){var G=(ED.gruppen[gr]||[]).slice(),ok={},P=O.plantisch()
 function imBau(gr){var k=O.komplett();if(!k)return false;return k.bauten.some(function(b){return !b.fertig&&(ED.gruppen[gr]||[]).indexOf(b.id)>=0})}
 function hat(gr){var k=O.komplett();return k?k.bauten.filter(function(b){return(ED.gruppen[gr]||[]).indexOf(b.id)>=0}).map(function(b){return b.id}):[]}
 function standard(gr){var L2=verfuegbar(gr),da=hat(gr);for(var i=0;i<L2.length;i++)if(da.indexOf(L2[i])<0)return L2[i];return L2[0]}      // „second_food“: lieber etwas Neues
+// ── N12i1b: Theater nach der Erfindung (plantisch.js erfunden(); zum Testen ?theaterFrei=1) als Einzelbau mit Häuschen, Schlange und Weg (einzelbau.js suchenAttr) ──
+var TH='park-theatre';
+function theater(){var k=O.komplett(),P=O.plantisch();if(TH_AUS||!T||!k||k.stufe<1||k.bauten.some(function(b){return b.id===TH}))return null;
+ if(!TH_FREI&&!(P&&P.erfunden&&P.erfunden().indexOf(TH)>=0))return null;var g=KAT[TH];
+ var e={id:'th-'+TH,art:'attraktion',bid:TH,name:name(TH),grund:t('theater.grund'),kosten:g&&g.groesse?g.groesse.w*g.groesse.h+26:134,ablehnen:function(){}};e.zeigen=function(){zeigen(e)};return e}
 // ── Plantisch-Quelle: [{id,name,grund,kosten,zeigen,ablehnen}] ──
-function quelle(){var A=O.glad()&&O.glad().arena,P=A&&A.pb;if(AUS||!T||!P||!P.vor)return[];var k=O.komplett(),park=!!(k&&k.stufe>=1);
+function quelle(){var th=theater(),L=quelle0();return th?[th].concat(L):L}
+function quelle0(){var A=O.glad()&&O.glad().arena,P=A&&A.pb;if(AUS||!T||!P||!P.vor)return[];var k=O.komplett(),park=!!(k&&k.stufe>=1);
  return P.vor.map(function(v){var gr=ED.ideen[v.idee],X=PBT.vorschlag&&PBT.vorschlag[v.idee],satz=X?String(X[v.stimme]||X.builder).replace('{n}',v.n).replace('{bes}',v.bes):'';
   var e={id:'pb-'+v.id,pb:v.id,idee:v.idee,ablehnen:function(){O.befehl('pbWeg',{pb:v.id})}};
   if(!gr||gr==='rat'){e.art='rat';e.name=t('rat.name',{t:t('rat.'+v.idee)});e.grund=satz;e.kosten=0;e.zeigen=function(){rat(e,A)};return e}
@@ -53,19 +59,22 @@ function vorschau(d,notiz){var el=O.el();if(O.ist()!=='einzelbau'||!EV.offen)ret
  var w=d.bau,q=d.pruef||{},kann=!!(q.ok&&q.kosten<=d.gold),alt=verfuegbar(EV.e.gr);
  if(q.ok&&!kann&&!EV.pleite){EV.pleite=1;EV.sp=O.sag('pleite',{cost:(q.kosten|0)+' gold'})}var spz=zeile(EV.sp);EV.sp=null;
  if(KA&&!EV.handAn)KA.geh(O.um(d.X+(w.w>>1)),d.Y+(w.h>>1));geist(d,!!q.ok);
- var h='<b>'+esc(t('titel',{b:name(w.id)}))+'</b>'+spz+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(t('inhalt',{b:name(w.id),w:w.w,h:w.h}))+
-  '<br><span class="leise">'+esc(t('geist'))+'</span><br>'+esc(t('kosten',{f:q.felder|0,k:q.kosten|0}))+'<br><b>'+esc(t('preis',{k:q.kosten|0,g:d.gold|0}))+'</b>'+
-  (q.bretter!=null&&q.vorrat?'<br>'+esc(t('material',{b:q.bretter|0,v:q.vorrat[0]|0})):'')+'<br><span class="leise">'+esc(t('bude.info'))+'</span>'+
-  (d.hand?'<br><span class="leise">'+esc(t('hand.hinweis'))+'</span>':'')+(q.ok?'':'<br><span class="schlecht">'+esc(t('nein',{g:q.grund}))+'</span>')+
+ var h='<b>'+esc(t('titel',{b:name(w.id)}))+'</b>'+spz+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(t(d.attr?'theater.inhalt':'inhalt',{b:name(w.id),w:w.w,h:w.h,l:w.lang|0}))+
+  '<br><span class="leise">'+esc(t('geist'))+'</span><br>'+esc(d.attr?t('theater.kosten',{f:q.felder|0,wg:q.wege|0,k:q.kosten|0}):t('kosten',{f:q.felder|0,k:q.kosten|0}))+'<br><b>'+esc(t('preis',{k:q.kosten|0,g:d.gold|0}))+'</b>'+
+  (q.bretter!=null&&q.vorrat?'<br>'+esc(t('material',{b:q.bretter|0,v:q.vorrat[0]|0})):'')+'<br><span class="leise">'+esc(t(d.attr?'theater.info':'bude.info'))+'</span>'+
+  (d.hand?'<br><span class="leise">'+esc(t(d.attr?'theater.hand':'hand.hinweis'))+'</span>':'')+(q.ok?'':'<br><span class="schlecht">'+esc(t('nein',{g:q.grund}))+'</span>')+
   (kann||!q.ok?'':'<br><span class="schlecht">'+esc(t('nein.no_gold'))+'</span>')+(EV.handAn?'<br><b>'+esc(t('hand.tippen'))+'</b>':'')+
-  '<br>'+knopf('evBauen','bauen',kann)+knopf('evAnderswo','anderswo')+knopf('evAnderes','anderes',alt.length>1)+knopf('evHand',EV.handAn?'hand.fertig':'vonhand')+knopf('evZu','abbrechen');
+  '<br>'+knopf('evBauen','bauen',kann)+knopf('evAnderswo','anderswo')+(d.attr?'':knopf('evAnderes','anderes',alt.length>1))+knopf('evHand',EV.handAn?'hand.fertig':'vonhand')+knopf('evZu','abbrechen');
  el.innerHTML=h;var $=function(i){return el.querySelector('#'+i)};$('evZu').onclick=zu;
  $('evBauen').onclick=function(){$('evBauen').disabled=true;EV.handAn=false;EV.warte=w;EV.seit=letztEb();if(KA&&KA.geist)KA.geist(null);O.befehl('ebBauen',w);var sp=O.sag('angenommen');el.innerHTML=esc(t('gebaut'))+zeile(sp);if(!sp)O.sprich(t('gebaut'))};
  $('evAnderswo').onclick=function(){if(EV.nicht.length>=6)EV.nicht.shift();EV.nicht.push([d.X-2,d.Y-2,w.w+4,w.h+4]);EV.hand=null;EV.handAn=false;EV.sp=O.sag('anderswo');holen('')};
- $('evAnderes').onclick=function(){if(alt.length<2)return;EV.bid=alt[(alt.indexOf(EV.bid)+1)%alt.length];EV.hand=null;EV.handAn=false;EV.sp=O.sag('anderes');holen('')};
+ if($('evAnderes'))$('evAnderes').onclick=function(){if(alt.length<2)return;EV.bid=alt[(alt.indexOf(EV.bid)+1)%alt.length];EV.hand=null;EV.handAn=false;EV.sp=O.sag('anderes');holen('')};
  $('evHand').onclick=function(){EV.handAn=!EV.handAn;if(EV.handAn)EV.sp=O.sag('vonhand');vorschau(d,'')}}
 function geist(d,ok){var KA=O.karte();if(!KA||!KA.geist)return;O.bild(d.bau.id,d.bau.dreh).then(function(art){if(EV.d!==d||!EV.offen||!art)return;var w=d.bau;
- KA.geist({wege:[],bauten:[{art:art,x:O.um(d.X+(w.w>>1)),y:d.Y+(w.h>>1),r:0,X0:d.X,Y0:d.Y,w:w.w,h:w.h}],ok:ok,hand:EV.handAn,tipp:tipp,an:function(){return EV.offen&&O.ist()==='einzelbau'}})}).catch(function(e){console.warn('Geistervorschau:',e)})}
+ var Wg=[],Bt=[{art:art,x:O.um(d.X+(w.w>>1)),y:d.Y+(w.h>>1),r:0,X0:d.X,Y0:d.Y,w:w.w,h:w.h}],ox=d.X-w.x,oy=d.Y-w.y;      // N12i1b: Schlange, Weg und Häuschen der Attraktion
+ if(w.wege)for(var i=0;i<w.wege.length;i+=3)Wg.push(O.um(ox+w.wege[i]),oy+w.wege[i+1],w.wege[i+2]);
+ if(w.ein&&LPT&&LPT.haeuschen)['ein','aus'].forEach(function(s){var q=w[s];Bt.push({art:LPT.haeuschen[s],x:O.um(ox+q[0]),y:oy+q[1],r:w.dreh&1,X0:O.um(ox+q[0]),Y0:oy+q[1],w:1,h:1})});
+ KA.geist({wege:Wg,bauten:Bt,ok:ok,hand:EV.handAn,tipp:tipp,an:function(){return EV.offen&&O.ist()==='einzelbau'}})}).catch(function(e){console.warn('Geistervorschau:',e)})}
 function tipp(X,Y){if(!EV.handAn)return;EV.hand=[X,Y];holen('')}
 // ── Antwort auf ebBauen (Komplettbau-Meldung mit eb = 1): erledigt oder neuer Platz, wenn sich die Welt geändert hat ──
 function letztEb(){var k=O.komplett(),m=k&&k.meld&&k.meld.filter(function(x){return x.eb}).pop();return m?m.tick:-1}
@@ -75,6 +84,6 @@ function meld(k){if(!EV.warte)return;var m=k&&k.meld&&k.meld.filter(function(x){
  if(EV.offen&&O.ist()==='einzelbau'){EV.hand=null;holen(t('neu',{g:m.grund}))}}
 // Zeile auf der Arenakarte (statt der Vorschläge selbst): Hinweis auf den Plantisch
 function arenaZeile(P){return !AUS&&T&&P&&P.vor&&P.vor.length?t('wartet',{n:P.vor.length}):''}
-var API={laden:laden,quelle:quelle,meld:meld,arenaZeile:arenaZeile,aus:function(){return AUS},zustand:function(){return EV}};
+var API={theater:theater,laden:laden,quelle:quelle,meld:meld,arenaZeile:arenaZeile,aus:function(){return AUS},zustand:function(){return EV}};
 root.AT3EINZELVOR=API;
 })(typeof window!=='undefined'?window:globalThis);
