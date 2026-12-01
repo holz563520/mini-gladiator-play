@@ -23,7 +23,7 @@ for(const s of ['A','B']){
  for(const [id,n] of RUEST)$('ruest'+s).insertAdjacentHTML('beforeend',`<option value="${id}"${id==='leather'?' selected':''}>${n}</option>`);
 }
 function sync(){for(const s of ['A','B']){const art=val('art'+s);for(const l of $('art'+s).closest('.team').querySelectorAll('[data-fuer]'))l.hidden=l.dataset.fuer!==art;}
- for(const k of ['tear','head','skalp','schaden','haerte','tempo','umwerfen']){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}}
+ for(const k of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug']){K.OPT[k]=+val(k);$(k+'Text').textContent=nf(K.OPT[k],2)+'×';}}
 
 // ---------- Aufstellung ----------
 function mensch(team,s,i){const q=+val('stufe'+s),rng=S.rng,g=M.makeGladiator(q,team===1);S.rng=rng;g.role='Soldat';
@@ -153,7 +153,7 @@ $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('paus
 $('einzel').onclick=()=>{const b=S.battle;if(!b)return;if(TS?.active){TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['artA','artB','zahlA','zahlB','sorteA','sorteB','rasseA','rasseB','stufeA','stufeB','waffeA','waffeB','ruestA','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
-for(const id of ['tear','head','skalp','schaden','haerte','tempo','umwerfen'])$(id).addEventListener('input',sync);
+for(const id of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug'])$(id).addEventListener('input',sync);
 $('tiere').checked=!!K.OPT.tiere;$('tiere').addEventListener('change',()=>{K.OPT.tiere=$('tiere').checked?1:0;});// B4a
 $('baerBaer').checked=!!K.OPT.baerBaer;$('baerBaer').addEventListener('change',()=>{K.OPT.baerBaer=$('baerBaer').checked?1:0;});// B4b
 $('reakt').checked=!!K.OPT.reakt;$('reakt').addEventListener('change',()=>{K.OPT.reakt=$('reakt').checked?1:0;});
@@ -167,7 +167,7 @@ function karte(a){
  if(a.bear){const D=a.bear,Br=B.breed(D.breed);return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(Br.name)} · ${D.weight} kg · Seite ${a.team?'B':'A'}<br>`+
   (a.g.dead?`<span class="tot">tot: ${esc(a.g.cause)}</span>`:a.fled?'<span class="tot">geflohen</span>':`${esc(MODE_DE[a.mode]||a.mode)}`)+
   `<br>Gesundheit ${bar(K.health(a))} Blut ${bar(a.blood,1)} Mut ${bar(a.morale)}<div class="teile">`+K.PARTS.map(p=>`<span>${K.PART_DE[p]} ${Math.round(a.tissue[p]/a.max[p]*100)} %</span>`).join('')+
-  `</div><small>Treffer ${a.hits} · getötet ${a.kills} · abgerissen ${a.torn||0} · geschleudert (Glied) ${a.tossed||0} · Kopfbisse ${a.crushed||0} · Genickbisse ${a.napes||0} · Gesichter abgezogen ${a.flayed||0} · gerungen (Bär) ${a.wrestles||0} · gepackt ${a.grapples||0} · umgesprungen ${a.pounces||0} · umgeworfen ${a.floors||0} · geschleudert ${a.flung||0} · weggezerrt ${a.dragged||0}`+(K.lame(a)>0?` · lahmt ${Math.round(K.lame(a)*100)} %`:'')+`</small></div>`;}
+  `</div><small>Treffer ${a.hits} · getötet ${a.kills} · abgerissen ${a.torn||0} · geschleudert (Glied) ${a.tossed||0} · Kopfbisse ${a.crushed||0} · Genickbisse ${a.napes||0} · Gesichter abgezogen ${a.flayed||0} · gerungen (Bär) ${a.wrestles||0} · gepackt ${a.grapples||0} · Beinbisse ${a.legdrags||0} (gezerrt ${a.legPull||0}, losgetreten ${a.legFree||0}) · umgesprungen ${a.pounces||0} · umgeworfen ${a.floors||0} · geschleudert ${a.flung||0} · weggezerrt ${a.dragged||0}`+(K.lame(a)>0?` · lahmt ${Math.round(K.lame(a)*100)} %`:'')+`</small></div>`;}
  if(a.lion&&!a.bear){const BZ=window.Beasts;return `<div class="karte"><b>${esc(a.g.name)}</b> · Löwe aus 1.0 · ${a.g.weight} kg · Seite ${a.team?'B':'A'}<br>`+(a.g.dead?`<span class="tot">tot: ${esc(a.g.cause||'')}</span>`:`${esc(a.mode||'')} · Gesundheit ${bar(BZ?.health?.(a)??0)} Blut ${bar(a.blood??100,1)}`)+`<br><small>getötet ${a.kills||0}</small></div>`;}// B4a
  if(a.dog){return `<div class="karte"><b>${esc(a.g.name)}</b> · ${esc(a.dog.breedName||'Hund')} · ${a.dog.weight} kg · Seite ${a.team?'B':'A'}<br>`+(a.g.dead?'<span class="tot">tot</span>':a.fled?'<span class="tot">geflohen</span>':a.submit?'<span class="tot">unterwirft sich</span>':`Gesundheit ${bar(DOG.health(a))} Blut ${bar(a.blood,1)}`)+'</div>';}
  const g=a.g,weg=Object.entries(g.body).filter(([,p])=>p.missing).map(([id])=>M.partName?M.partName(id):id);
@@ -199,8 +199,8 @@ const cam={x:520,y:390};M.battleCamera=function(b){if(kinoAn())return hudCam.app
 
 // ---------- Viele Kämpfe ----------
 $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{const alt=S.battle,p=alt?.paused;if(alt)alt.paused=true;let R;try{R=K.series(spec,30);}catch(e){$('serie').textContent='Fehler: '+e.message;return;}finally{S.battle=alt;if(alt)alt.paused=p;}
- $('serie').innerHTML=`Seite A gewinnt <b>${R.wins[0]}</b> · Seite B gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Bären ${R.deadBears} · geflohene Bären ${R.fled} · abgerissene Gliedmaßen ${R.torn} · Genickbisse ${R.napes} · Kopfbisse ${R.crushed} · Gesichter abgezogen ${R.flayed} · gepackt ${R.grapples} · geschleudert ${R.flung} · weggezerrt ${R.dragged} · Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
-for(const k of ['tear','head','skalp'])if(K.OPT[k]===0)$(k).value='0';// Notausschalter aus der Adresse
+ $('serie').innerHTML=`Seite A gewinnt <b>${R.wins[0]}</b> · Seite B gewinnt <b>${R.wins[1]}</b> · ohne Sieger <b>${R.draw}</b> (von ${R.n})<br>mittlere Kampfdauer ${nf(R.time)} s · tote Bären ${R.deadBears} · geflohene Bären ${R.fled} · abgerissene Gliedmaßen ${R.torn} · Beinbisse ${R.legdrags} (gezerrt ${R.legPull}, losgetreten ${R.legFree}) · Genickbisse ${R.napes} · Kopfbisse ${R.crushed} · Gesichter abgezogen ${R.flayed} · gepackt ${R.grapples} · geschleudert ${R.flung} · weggezerrt ${R.dragged} · Rechenzeit ${nf(R.ms/R.n,0)} ms je Kampf`;},30);};
+for(const k of ['tear','head','skalp','bein'])if(K.OPT[k]===0)$(k).value='0';// Notausschalter aus der Adresse
 sync();wSync();kinoSet(kinoOn);setTab('kampf');
 window.BAER_KAMPF_ED={build,spec,setTab,shots:TS};
 })();
