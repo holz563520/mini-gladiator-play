@@ -43806,6 +43806,1257 @@
    "name": "Empty Rack, Red Rag",
    "status": "uebernommen",
    "datei": "obj/tundra-gestell-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 29091,
+   "kat": "dach",
+   "name": "Frond Side Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 29092,
+   "kat": "dach",
+   "name": "Frond Side Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 29093,
+   "kat": "dach",
+   "name": "Frond Side Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-k",
+   "version": 2,
+   "typ": 29000,
+   "kat": "dach",
+   "name": "Frond Side Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-kn-a",
+   "version": 1,
+   "typ": 29094,
+   "kat": "dach",
+   "name": "Frond Side Ridge End L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-kn-b",
+   "version": 1,
+   "typ": 29095,
+   "kat": "dach",
+   "name": "Frond Side Ridge End L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-kn-c",
+   "version": 1,
+   "typ": 29096,
+   "kat": "dach",
+   "name": "Frond Side Ridge End L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-kn",
+   "version": 2,
+   "typ": 29001,
+   "kat": "dach",
+   "name": "Frond Side Ridge End L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-ks-a",
+   "version": 1,
+   "typ": 29097,
+   "kat": "dach",
+   "name": "Frond Side Ridge End R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-ks-b",
+   "version": 1,
+   "typ": 29098,
+   "kat": "dach",
+   "name": "Frond Side Ridge End R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-ks-c",
+   "version": 1,
+   "typ": 29099,
+   "kat": "dach",
+   "name": "Frond Side Ridge End R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-ks",
+   "version": 2,
+   "typ": 29002,
+   "kat": "dach",
+   "name": "Frond Side Ridge End R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-n-a",
+   "version": 1,
+   "typ": 29100,
+   "kat": "dach",
+   "name": "Frond Side Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-n-b",
+   "version": 1,
+   "typ": 29101,
+   "kat": "dach",
+   "name": "Frond Side Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-n-c",
+   "version": 1,
+   "typ": 29102,
+   "kat": "dach",
+   "name": "Frond Side Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-n",
+   "version": 2,
+   "typ": 29003,
+   "kat": "dach",
+   "name": "Frond Side Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 29103,
+   "kat": "dach",
+   "name": "Frond Side Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 29104,
+   "kat": "dach",
+   "name": "Frond Side Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 29105,
+   "kat": "dach",
+   "name": "Frond Side Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-r",
+   "version": 2,
+   "typ": 29004,
+   "kat": "dach",
+   "name": "Frond Side Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rn-a",
+   "version": 1,
+   "typ": 29106,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rn-b",
+   "version": 1,
+   "typ": 29107,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rn-c",
+   "version": 1,
+   "typ": 29108,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rn",
+   "version": 2,
+   "typ": 29005,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rs-a",
+   "version": 1,
+   "typ": 29109,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rs-b",
+   "version": 1,
+   "typ": 29110,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rs-c",
+   "version": 1,
+   "typ": 29111,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-rs",
+   "version": 2,
+   "typ": 29006,
+   "kat": "dach",
+   "name": "Frond Side Eave Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-s-a",
+   "version": 1,
+   "typ": 29112,
+   "kat": "dach",
+   "name": "Frond Side Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-s-b",
+   "version": 1,
+   "typ": 29113,
+   "kat": "dach",
+   "name": "Frond Side Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-s-c",
+   "version": 1,
+   "typ": 29114,
+   "kat": "dach",
+   "name": "Frond Side Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-s",
+   "version": 2,
+   "typ": 29007,
+   "kat": "dach",
+   "name": "Frond Side Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i",
+   "version": 2,
+   "typ": 29008,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-k-a",
+   "version": 1,
+   "typ": 29115,
+   "kat": "dach",
+   "name": "Frond Front Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-k-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-k-b",
+   "version": 1,
+   "typ": 29116,
+   "kat": "dach",
+   "name": "Frond Front Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-k-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-k-c",
+   "version": 1,
+   "typ": 29117,
+   "kat": "dach",
+   "name": "Frond Front Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-k-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-k",
+   "version": 2,
+   "typ": 29009,
+   "kat": "dach",
+   "name": "Frond Front Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-kn-a",
+   "version": 1,
+   "typ": 29118,
+   "kat": "dach",
+   "name": "Frond Front Ridge End L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-kn-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-kn-b",
+   "version": 1,
+   "typ": 29119,
+   "kat": "dach",
+   "name": "Frond Front Ridge End L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-kn-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-kn-c",
+   "version": 1,
+   "typ": 29120,
+   "kat": "dach",
+   "name": "Frond Front Ridge End L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-kn-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-kn",
+   "version": 2,
+   "typ": 29010,
+   "kat": "dach",
+   "name": "Frond Front Ridge End L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-ks-a",
+   "version": 1,
+   "typ": 29121,
+   "kat": "dach",
+   "name": "Frond Front Ridge End R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-ks-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-ks-b",
+   "version": 1,
+   "typ": 29122,
+   "kat": "dach",
+   "name": "Frond Front Ridge End R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-ks-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-ks-c",
+   "version": 1,
+   "typ": 29123,
+   "kat": "dach",
+   "name": "Frond Front Ridge End R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-ks-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-ks",
+   "version": 2,
+   "typ": 29011,
+   "kat": "dach",
+   "name": "Frond Front Ridge End R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-n-a",
+   "version": 1,
+   "typ": 29124,
+   "kat": "dach",
+   "name": "Frond Front Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-n-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-n-b",
+   "version": 1,
+   "typ": 29125,
+   "kat": "dach",
+   "name": "Frond Front Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-n-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-n-c",
+   "version": 1,
+   "typ": 29126,
+   "kat": "dach",
+   "name": "Frond Front Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-n-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-n",
+   "version": 2,
+   "typ": 29012,
+   "kat": "dach",
+   "name": "Frond Front Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-r-a",
+   "version": 1,
+   "typ": 29127,
+   "kat": "dach",
+   "name": "Frond Front Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-r-b",
+   "version": 1,
+   "typ": 29128,
+   "kat": "dach",
+   "name": "Frond Front Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-r-c",
+   "version": 1,
+   "typ": 29129,
+   "kat": "dach",
+   "name": "Frond Front Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-r-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-r",
+   "version": 2,
+   "typ": 29013,
+   "kat": "dach",
+   "name": "Frond Front Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rn-a",
+   "version": 1,
+   "typ": 29130,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rn-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rn-b",
+   "version": 1,
+   "typ": 29131,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rn-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rn-c",
+   "version": 1,
+   "typ": 29132,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rn-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rn",
+   "version": 2,
+   "typ": 29014,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rs-a",
+   "version": 1,
+   "typ": 29133,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rs-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rs-b",
+   "version": 1,
+   "typ": 29134,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rs-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rs-c",
+   "version": 1,
+   "typ": 29135,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rs-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-rs",
+   "version": 2,
+   "typ": 29015,
+   "kat": "dach",
+   "name": "Frond Front Eave Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-s-a",
+   "version": 1,
+   "typ": 29136,
+   "kat": "dach",
+   "name": "Frond Front Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-s-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-s-b",
+   "version": 1,
+   "typ": 29137,
+   "kat": "dach",
+   "name": "Frond Front Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-s-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-s-c",
+   "version": 1,
+   "typ": 29138,
+   "kat": "dach",
+   "name": "Frond Front Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-s-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-s",
+   "version": 2,
+   "typ": 29016,
+   "kat": "dach",
+   "name": "Frond Front Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j",
+   "version": 2,
+   "typ": 29017,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-k",
+   "version": 2,
+   "typ": 29018,
+   "kat": "dach",
+   "name": "Frond Back Side Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-kn",
+   "version": 2,
+   "typ": 29019,
+   "kat": "dach",
+   "name": "Frond Back Side Ridge End L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-ks",
+   "version": 2,
+   "typ": 29020,
+   "kat": "dach",
+   "name": "Frond Back Side Ridge End R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-n",
+   "version": 2,
+   "typ": 29021,
+   "kat": "dach",
+   "name": "Frond Back Side Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-r",
+   "version": 2,
+   "typ": 29022,
+   "kat": "dach",
+   "name": "Frond Back Side Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-rn",
+   "version": 2,
+   "typ": 29023,
+   "kat": "dach",
+   "name": "Frond Back Side Eave Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-rs",
+   "version": 2,
+   "typ": 29024,
+   "kat": "dach",
+   "name": "Frond Back Side Eave Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-s",
+   "version": 2,
+   "typ": 29025,
+   "kat": "dach",
+   "name": "Frond Back Side Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i",
+   "version": 2,
+   "typ": 29026,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-k",
+   "version": 2,
+   "typ": 29027,
+   "kat": "dach",
+   "name": "Frond Back Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-kn",
+   "version": 2,
+   "typ": 29028,
+   "kat": "dach",
+   "name": "Frond Back Ridge End L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-ks",
+   "version": 2,
+   "typ": 29029,
+   "kat": "dach",
+   "name": "Frond Back Ridge End R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-n",
+   "version": 2,
+   "typ": 29030,
+   "kat": "dach",
+   "name": "Frond Back Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-r",
+   "version": 2,
+   "typ": 29031,
+   "kat": "dach",
+   "name": "Frond Back Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-rn",
+   "version": 2,
+   "typ": 29032,
+   "kat": "dach",
+   "name": "Frond Back Eave Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-rs",
+   "version": 2,
+   "typ": 29033,
+   "kat": "dach",
+   "name": "Frond Back Eave Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-s",
+   "version": 2,
+   "typ": 29034,
+   "kat": "dach",
+   "name": "Frond Back Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j",
+   "version": 2,
+   "typ": 29035,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach",
+   "version": 2,
+   "typ": 29036,
+   "kat": "dach",
+   "name": "Flat Frond Roof",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach.json"
+  },
+  {
+   "id": "bk-pfahl-giebel-ab",
+   "version": 2,
+   "typ": 29090,
+   "kat": "wand",
+   "name": "Stilt Plank Gable Peak (down)",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-giebel-ab.json"
+  },
+  {
+   "id": "bk-pfahl-giebel-auf",
+   "version": 3,
+   "typ": 29037,
+   "kat": "wand",
+   "name": "Stilt Plank Gable Peak (up)",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-giebel-auf.json"
+  },
+  {
+   "id": "bk-pfahl-giebel",
+   "version": 3,
+   "typ": 29038,
+   "kat": "wand",
+   "name": "Stilt Plank Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-giebel.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-a",
+   "version": 3,
+   "typ": 29039,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-b",
+   "version": 3,
+   "typ": 29040,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-c",
+   "version": 3,
+   "typ": 29041,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-d",
+   "version": 3,
+   "typ": 29042,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-e",
+   "version": 3,
+   "typ": 29043,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-j-f",
+   "version": 3,
+   "typ": 29044,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Front F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-a",
+   "version": 3,
+   "typ": 29045,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-b",
+   "version": 3,
+   "typ": 29046,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-c",
+   "version": 3,
+   "typ": 29047,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-d",
+   "version": 3,
+   "typ": 29048,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-e",
+   "version": 3,
+   "typ": 29049,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-j-f",
+   "version": 3,
+   "typ": 29050,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-a",
+   "version": 3,
+   "typ": 29051,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-b",
+   "version": 3,
+   "typ": 29052,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-c",
+   "version": 3,
+   "typ": 29053,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-d",
+   "version": 3,
+   "typ": 29054,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-e",
+   "version": 3,
+   "typ": 29055,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-pfahl-dach-ab-i-f",
+   "version": 3,
+   "typ": 29056,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Side F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-a",
+   "version": 3,
+   "typ": 29057,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-b",
+   "version": 3,
+   "typ": 29058,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-c",
+   "version": 3,
+   "typ": 29059,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-d",
+   "version": 3,
+   "typ": 29060,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-e",
+   "version": 3,
+   "typ": 29061,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-pfahl-dach-auf-i-f",
+   "version": 3,
+   "typ": 29062,
+   "kat": "dach",
+   "name": "Frond Roof Slope, Back Side F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach-a",
+   "version": 3,
+   "typ": 29063,
+   "kat": "dach",
+   "name": "Flat Frond Roof A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach-a.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach-b",
+   "version": 3,
+   "typ": 29064,
+   "kat": "dach",
+   "name": "Flat Frond Roof B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach-b.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach-c",
+   "version": 3,
+   "typ": 29065,
+   "kat": "dach",
+   "name": "Flat Frond Roof C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach-c.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach-d",
+   "version": 3,
+   "typ": 29066,
+   "kat": "dach",
+   "name": "Flat Frond Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach-d.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach-e",
+   "version": 3,
+   "typ": 29067,
+   "kat": "dach",
+   "name": "Flat Frond Roof E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach-e.json"
+  },
+  {
+   "id": "bk-pfahl-dach-flach-f",
+   "version": 3,
+   "typ": 29068,
+   "kat": "dach",
+   "name": "Flat Frond Roof F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-dach-flach-f.json"
+  },
+  {
+   "id": "bk-pfahl-giebel-a",
+   "version": 3,
+   "typ": 29069,
+   "kat": "wand",
+   "name": "Stilt Plank Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-giebel-a.json"
+  },
+  {
+   "id": "bk-pfahl-giebel-b",
+   "version": 3,
+   "typ": 29070,
+   "kat": "wand",
+   "name": "Stilt Plank Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-giebel-b.json"
+  },
+  {
+   "id": "bk-pfahl-giebel-c",
+   "version": 3,
+   "typ": 29071,
+   "kat": "wand",
+   "name": "Stilt Plank Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-giebel-c.json"
+  },
+  {
+   "id": "bk-pfahl-wand-c",
+   "version": 1,
+   "typ": 29072,
+   "kat": "wand",
+   "name": "Stilt Plank Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-wand-c.json"
+  },
+  {
+   "id": "bk-pfahl-wand-e",
+   "version": 1,
+   "typ": 29073,
+   "kat": "wand",
+   "name": "Stilt Plank Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-wand-e.json"
+  },
+  {
+   "id": "bk-pfahl-wand-f",
+   "version": 2,
+   "typ": 29074,
+   "kat": "wand",
+   "name": "Stilt Plank Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-wand-f.json"
+  },
+  {
+   "id": "bk-pfahl-tuer-a",
+   "version": 1,
+   "typ": 29075,
+   "kat": "wand",
+   "name": "Stilt Plank Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-tuer-a.json"
+  },
+  {
+   "id": "bk-pfahl-tuer-b",
+   "version": 1,
+   "typ": 29076,
+   "kat": "wand",
+   "name": "Stilt Plank Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-tuer-b.json"
+  },
+  {
+   "id": "bk-pfahl-tuer-d",
+   "version": 1,
+   "typ": 29077,
+   "kat": "wand",
+   "name": "Stilt Plank Door D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-tuer-d.json"
+  },
+  {
+   "id": "bk-pfahl-fenster-c",
+   "version": 1,
+   "typ": 29078,
+   "kat": "wand",
+   "name": "Stilt Plank Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-fenster-c.json"
+  },
+  {
+   "id": "bk-pfahl-fenster-e",
+   "version": 1,
+   "typ": 29079,
+   "kat": "wand",
+   "name": "Stilt Plank Window E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-fenster-e.json"
+  },
+  {
+   "id": "bk-pfahl-wand-oben-b",
+   "version": 1,
+   "typ": 29080,
+   "kat": "wand",
+   "name": "Stilt Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-wand-oben-b.json"
+  },
+  {
+   "id": "bk-pfahl-wand-oben-c",
+   "version": 1,
+   "typ": 29081,
+   "kat": "wand",
+   "name": "Stilt Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pfahl-wand-oben-c.json"
+  },
+  {
+   "id": "elend-mang-opium-sued",
+   "version": 1,
+   "typ": 29082,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-opium-sued.json"
+  },
+  {
+   "id": "elend-mang-opium-ost",
+   "version": 1,
+   "typ": 29083,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-opium-ost.json"
+  },
+  {
+   "id": "elend-mang-opium-nord",
+   "version": 1,
+   "typ": 29084,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-opium-nord.json"
+  },
+  {
+   "id": "elend-mang-opium-west",
+   "version": 1,
+   "typ": 29085,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-opium-west.json"
+  },
+  {
+   "id": "elend-mang-hasch-sued",
+   "version": 1,
+   "typ": 29086,
+   "kat": "anlage",
+   "name": "Hemp Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-hasch-sued.json"
+  },
+  {
+   "id": "elend-mang-hasch-ost",
+   "version": 1,
+   "typ": 29087,
+   "kat": "anlage",
+   "name": "Hemp Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-hasch-ost.json"
+  },
+  {
+   "id": "elend-mang-hasch-nord",
+   "version": 1,
+   "typ": 29088,
+   "kat": "anlage",
+   "name": "Hemp Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-hasch-nord.json"
+  },
+  {
+   "id": "elend-mang-hasch-west",
+   "version": 1,
+   "typ": 29089,
+   "kat": "anlage",
+   "name": "Hemp Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-mang-hasch-west.json"
   }
  ]
 }
