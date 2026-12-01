@@ -219,4 +219,26 @@ K.HEADS_FRONT.clouded=(c,D,SH,col,o)=>{const f=o.f||F0,m=f.mouth||0,lp=f.lip||0,
 K.COATS.clouded=[
  {id:'ochre',name:'Grey ochre',w:5,base:'#a89a78',light:'#ddd5bf',shade:'#7d6f52',dark:'#4a3f2c',muzzle:'#efe9da',nose:'#b88482',mane:'#ddd5bf',maneDark:'#a89a78',eye:'#c8b860',tuft:'#2a2418',pat:'#2a2418'},
  {id:'tawny',name:'Tawny',w:3,base:'#b39a68',light:'#e2d6bc',shade:'#8a7248',dark:'#504028',muzzle:'#f0e8d6',nose:'#b9847e',mane:'#e2d6bc',maneDark:'#b39a68',eye:'#c9b45a',tuft:'#2a2216',pat:'#2a2216'}];
+// ---------------------------------------------------------------- Puma (Bauart F, KA13). Echtes Tier: kleiner runder Kopf, kurze Schnauze, weiße
+// Schnauze und Kinn, schwarze Flecken an den Schnurrhaarwurzeln (der „Schnurrbart“ des Pumas), dunkle Ohrrückseite ohne weißen Fleck, keine Flecken im Fell.
+// Grundform und Mimik vom Löwenkopf (gleicher Kiefer, lange Eckzähne, finstere Braue; Rückmeldung Thomas 01.12.2026 „bedrohlich“).
+K.HEADS.puma=(c,D,SH,col,o)=>{const f=o.f||F0,e=SH.ear,sn=SH.snout,tip=5.6+7*sn,lu=(f.lip||0)*1.3,M=mix(col.dark,'#000000',.45);
+ const eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),ex=-2.3*eb+.5*ef,ey=2.6*eb-.7*ef,er=1-.22*eb;
+ K.HEADS.lion(c,D,SH,col,o);
+ poly(c,[[tip-5.8,-.4-lu*.6],[tip-2.9,-1-lu*.6],[tip-2.6,.4-lu*.6],[tip-5.4,1.2-lu*.5]],M);// schwarzer Schnurrbartfleck
+ poly(c,[[tip-2.5,-.9-lu*.6],[tip-1.2,-1.1-lu*.6],[tip-1.4,-.2-lu*.6],[tip-2.3,.1-lu*.6]],col.muzzle);// weiß vorn an der Oberlippe
+ const ox=-2+ex,oy=-6.9+ey,orr=2.9*e*er;disk(c,ox,oy,orr,mix(col.dark,col.shade,.3));disk(c,ox+.55,oy+.35,orr*.6,mix(col.muzzle,col.shade,.4));// aufrechtes Ohr, Rückseite dunkel
+};
+K.HEADS_FRONT.puma=(c,D,SH,col,o)=>{const f=o.f||F0,lp=f.lip||0,lu=lp*1.1,M=mix(col.dark,'#000000',.45);
+ K.HEADS_FRONT.lion(c,D,SH,col,o);
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.2,my=2.2+Math.max(0,Math.min(2,-(o.pitch||0)*4));
+ for(const sd of [-1,1])poly(c,[[mx+sd*2.6,my-1.3-lu*.5],[mx+sd*4.6,my-1.6-lu*.5],[mx+sd*4.8,my+.2-lu*.5],[mx+sd*3,my+.6-lu*.5]],M);// Schnurrbartflecken
+};
+// Fell der Pumas (KA13): Farben passend zu den Nahaufnahmen (KATZE_NAH Sorten floridapuma, patagonian), tuft = dunkle Schwanzspitze, kein Muster.
+K.COATS.floridapuma=[
+ {id:'rust',name:'Rust brown',w:5,base:'#a8794a',light:'#e0cfb4',shade:'#845a33',dark:'#4e341c',muzzle:'#f1e9dc',nose:'#c08070',mane:'#e0cfb4',maneDark:'#a8794a',eye:'#c9a644',tuft:'#2e1f14'},
+ {id:'dusky',name:'Dusky',w:3,base:'#977048',light:'#d8c6aa',shade:'#755232',dark:'#46301c',muzzle:'#eee5d6',nose:'#b87a6c',mane:'#d8c6aa',maneDark:'#977048',eye:'#c7a446',tuft:'#271a11'}];
+K.COATS.patagonian=[
+ {id:'fawn',name:'Silver fawn',w:5,base:'#b39674',light:'#e8dcc8',shade:'#8d7452',dark:'#584530',muzzle:'#f3ece0',nose:'#c48676',mane:'#e8dcc8',maneDark:'#b39674',eye:'#c9a644',tuft:'#33261a'},
+ {id:'grey',name:'Grey',w:3,base:'#a49888',light:'#e2dbd0',shade:'#7f7464',dark:'#4e463c',muzzle:'#f2eee6',nose:'#c08a80',mane:'#e2dbd0',maneDark:'#a49888',eye:'#c3a84e',tuft:'#2e2822'}];
 })();

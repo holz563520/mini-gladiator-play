@@ -108,7 +108,12 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // Kopf mit den längsten Eckzähnen im Verhältnis; große Wolkenflecken (pat 'cloud': lang gezogene, dunkel umrandete Flecken mit dunklerer Mitte, patMid),
 // zwei Streifen im Nacken, Ringe am Schwanz.
  snow:{head:'leopard',L:44,leg:.84,bulk:1.08,chest:1.04,tuck:.55,wither:.4,neck:12,headS:.98,snout:.72,ear:.64,tail:1.55,tailW:1.95,mane:0,maneBelly:0,legW:1.14,paw:1.34,tuft:.3,pat:'rosette',patN:12,patS:1.45,legL:[.12,.28,.6],leap:1.35},
- clouded:{head:'clouded',L:47,leg:.78,bulk:.92,chest:.98,tuck:.95,wither:.3,neck:12.5,headS:1.02,snout:.92,ear:.66,tail:1.5,tailW:1.55,mane:0,maneBelly:0,legW:1.06,paw:1.18,tuft:.3,pat:'cloud',patN:9,patS:1.35,patMid:.3,legL:[.06,.2,.5],leap:1.15}};
+ clouded:{head:'clouded',L:47,leg:.78,bulk:.92,chest:.98,tuck:.95,wither:.3,neck:12.5,headS:1.02,snout:.92,ear:.66,tail:1.5,tailW:1.55,mane:0,maneBelly:0,legW:1.06,paw:1.18,tuft:.3,pat:'cloud',patN:9,patS:1.35,patMid:.3,legL:[.06,.2,.5],leap:1.15},
+// Puma (KA13, Regel 7: echtes Tier): schlank und lang, langer Hals, kleiner runder Kopf mit kurzer Schnauze und aufrechten runden Ohren, lange Hinterbeine
+// (hind: Becken höher als die Schulter), große Pfoten, sehr langer dicker Schwanz mit dunkler Spitze (tuft); einfarbig ohne Muster, Bauch, Kehle und Schnauze
+// weiß, schwarze Flecken an den Schnurrhaarwurzeln. Florida-Puma kleiner, schlanker, dunkler rötlich braun; Patagonischer Puma groß und schwer, gräulich.
+ floridapuma:{head:'puma',L:46,leg:.98,bulk:.9,chest:.98,tuck:1.2,wither:.3,neck:14.5,headS:.86,snout:.8,ear:.92,tail:1.38,tailW:1.2,mane:0,maneBelly:0,legW:.98,paw:1.08,tuft:.5,hind:1.1,legL:[.06,.18,.36],leap:1.2},
+ patagonian:{head:'puma',L:49,leg:1,bulk:1,chest:1.04,tuck:1.05,wither:.4,neck:14.5,headS:.9,snout:.82,ear:.88,tail:1.36,tailW:1.32,mane:0,maneBelly:0,legW:1.06,paw:1.14,tuft:.55,hind:1.12,legL:[.08,.2,.38],leap:1.25}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -269,7 +274,9 @@ function poseRaw(mode,SH){const lf=SH.leg,L=SH.L,A0=-L/2-3,H0=26.5*lf+11,WX=-L/2
  if(mode==='absorb')return {hx:-L/2-5,hy:-H0+5,p:-.1,bend:1,ax:A0-4.5,ay:-1.7-9.6*lf,wx:WX,wy:-6.2,pa:-1.3,ne:.5,he:-.12,sag:.4,ta:2.9,tc:.6,dL:.03};
  const hx=-L/2,hy=-H0,p=.025;return {hx,hy,p,bend:0,ax:A0-3.3,ay:-1.7-10.5*lf,wx:hx+L*Math.cos(p)+1.2,wy:-6.2,pa:-1.3,ne:.42,he:-.14,sag:0,ta:1.95,tc:1.75};}
 const KEYS=['hx','hy','p','bend','ax','ay','wx','wy','pa','ne','he','sag','ta','tc','tdx','tdy','z','dL','sc'];
-function poseSet(mode,SH){const P=poseRaw(mode,SH);for(const k of KEYS)if(P[k]===undefined)P[k]=0;return P;}
+// Lange Hinterbeine (KA13, Puma: hind > 1): Becken höher, Rücken fällt zur Schulter ab, Sprunggelenk höher; die Schulterhöhe bleibt. Ohne hind wie bisher.
+function poseSet(mode,SH){const P=poseRaw(mode,SH);
+ if(SH.hind&&SH.hind!==1&&mode!=='sit'&&mode!=='lie'&&mode!=='side'&&mode!=='crouch'){const e=(SH.hind-1)*29*SH.leg*.92;P.hy-=e;P.p=Math.asin(cl(Math.sin(P.p)-e/SH.L,-.9,.9));if(P.ay!==undefined)P.ay-=(SH.hind-1)*10.5*SH.leg;}for(const k of KEYS)if(P[k]===undefined)P[k]=0;return P;}
 const ease=u=>u*u*u*(u*(u*6-15)+10);
 // Aktuelle Haltung (gemischt). Schwere Katzen brauchen etwas länger.
 function curPose(a,t,SH){const P=a.pose;if(!P||P.mode!==a.mode&&!P.to){const set=poseSet(a.mode,SH);a.pose={mode:a.mode,cur:set,to:null};return set;}
@@ -401,7 +408,7 @@ function rig(a,t,SH){const O=a.over,C0=a.jump?jumpPose(a,t):curPose(a,t,SH),C=O?
   if(twA<.05){twA=gs*.1;twP=2*TAU*c;twK=2;}
   if(KATZE.SPRINT){const ps=i=>F4[i].st?Math.sin(Math.PI*cl(F4[i].s*1.3,0,1)):0,gw=W[3]*gs+.5*W[2]*gs;mh=Math.max(mh,gw*ps(2));mf=Math.max(mf,gw*ps(3));}}// Muskeln arbeiten: Schenkel beim Abdruck, Oberarm beim Aufsetzen
  if(tl>.002){dhy+=1.6*tl;dne-=.14*tl;dhe-=.05*tl;dta+=.5*tl;dtc-=.5*tl;}
- const L=SH.L*(1-C.dL-dL),p=C.p+dp,bend=C.bend+dbend,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),fem=14*lf,tib=15*lf,hum=12.5*lf,rad=16.5*lf,Ty0=Math.abs(Math.sin(C.p)),MC=4.2;
+ const L=SH.L*(1-C.dL-dL),p=C.p+dp,bend=C.bend+dbend,Tx=Math.cos(p),Ty=-Math.sin(p),Nx=-Math.sin(p),Ny=-Math.cos(p),hd=SH.hind||1,fem=14*lf*hd,tib=15*lf*hd,hum=12.5*lf,rad=16.5*lf,Ty0=Math.abs(Math.sin(C.p)),MC=4.2;
  let hx=C.hx+SH.L*dL*.5,hy=C.hy+breathe*.1+dhy-z;
  // Hinterpfoten stehen fest: reicht das Bein im Übergang nicht, gibt das Becken nach, nicht die Pfote
  if(!F4&&!air&&C.tdy>-.5){const jx=hx+1.5*Tx-3*Nx,jy=hy+1.5*Ty-3*Ny,dx=C.ax-jx,dy=C.ay-jy,d=Math.hypot(dx,dy),mx=fem+tib-.4;if(d>mx){hx+=dx/d*(d-mx);hy+=dy/d*(d-mx);}}
