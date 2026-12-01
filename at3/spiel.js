@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='6e2485a2', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='acbe8f10', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -822,9 +822,21 @@ function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.
  if(P&&ku)name=P.name({kultur:ku,vor:h%8,fam:(h>>>3)%6});else{var N=t('person.namen').split('|');name=N[h%N.length]}
  var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1};      // SB1b: Parkgast (parkgaeste.js)
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
-function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b>'+esc(I.name)+'</b><br>'+esc(I.zeile)+'<br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'');
+function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span><br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'')+lgKnopf();lgBesucher(k);
  window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});if(!R||R.s||!redeGeht())sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);
  if(R&&!R.s)redeLaden().then(function(ok){if(ok&&window.AT3SPIEL.angetippt==='besucher:'+k.id)besucherKarte(k)})}      // N14a: beim ersten Antippen Sätze nachladen
+// ── N14b1 The Crowd Ledger (crowdledger.js, Texte sprache/ledger-en.json, beides erst beim ersten Öffnen bzw. Antippen geladen): Liste aller Besucher mit Person aus
+// der Rangordnung ihres Herkunftsorts, Zusammenfassung je Ort und Herr, „Visit“ öffnet die Stadtkarte mit „The Pecking Order“. Beim Antippen eines Gasts zeigt die Karte
+// dieselbe Person (Name, Beruf, Ort, Laune, Geldbeutel, Gekauftes). Rechnung im Weltkern (KERN.leute, frage 'ledger'). Notausschalter ?n14b=0. ──
+var LG_AUS=/[?&]n14b=0/.test(location.search)||LEUTE_AUS, LG_L=null;
+function lgLaden(){return LG_L||(LG_L=Promise.all([skript('crowdledger.js','AT3LEDGER'),hrLaden().catch(function(){return null})]).catch(function(e){LG_L=null;throw e}))}
+function lgO(){return{kern:KERN,t:t,esc:esc,json:holeJson,P:window.AT3HERRSCHER,H:window.AT3HERRSCHAFT,nach:$('feld'),sprich:sprich,zahl:function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)},
+ stadt:function(k){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,true)})}}}
+function lgKnopf(){return LG_AUS||!KERN||!KERN.leute?'':'<br><button type="button" class="knopf klein" id="lgKnopf">'+esc(window.AT3LEDGER?window.AT3LEDGER.knopf():'The Crowd Ledger')+'</button>'}
+function lgOeffnen(r){return lgLaden().then(function(){return window.AT3LEDGER.oeffnen(lgO(),r)}).catch(function(e){console.warn('Crowd Ledger:',e)})}
+function lgBesucher(k){if(LG_AUS||!KERN||!KERN.leute)return;lgLaden().then(function(){return window.AT3LEDGER.gast(lgO(),k.id)}).then(function(c){if(!c||window.AT3SPIEL.angetippt!=='besucher:'+k.id)return;
+ var n=$('besName'),z=$('besZeile');if(n)n.textContent=c.name;if(z)z.textContent=c.zeile+'. '+c.mehr;var B=window.AT3SPIEL.besucherKarte;if(B){B.name=c.name;B.zeile=c.zeile;B.ledger=c}},function(){})}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='lgKnopf')lgOeffnen()});
 // ── N14a Antippen und Reden wie 2.0 (welt-leben.js/welt-saetze.js): Zuschauer, Parkgäste und Reisende sagen beim Antippen einen Satz (gerede.js, Sätze aus 2.0
 // englisch in sprache/gerede-en.json, beides erst beim ersten Antippen geladen), gesprochen mit der Stimme; Knopf „Talk more“ = noch ein Satz. Stand und
 // Charakterzug aus der Kennung (nur Darstellung, kein Spielstand). Notausschalter ?n14a=0. ──
@@ -964,6 +976,7 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
  else h+='<br><span class="leise">'+esc(A.letzt?arenaLetzt(A.letzt):t('arena.frei'))+'</span>'+(A.bes&&A.bes.ende&&arenaZuschauer(A.bes)?'<br><span class="leise">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br><button class="knopf klein" data-arena="wahl">'+esc(t('arena.planen'))+'</button>';
  if(A.gefallen)h+='<br><span class="leise">'+esc(t('arena.gefallen.zahl',{n:A.gefallen}))+'</span>';
  if(A.gross&&A.anlage&&!A.anlage.offen){asvLaden();if(ASV)h+=ASV.knopf(A.anlage)}      // N12gb: Anschluss vorschlagen
+ if(A.gross)h+=lgKnopf();      // N14b1: The Crowd Ledger
  if(A.gross&&A.pb)h+=pbHtml(A.pb);      // N12g2: Parkbericht und Vorschlag des Baumeisters (bis N12f2c hier statt am Plantisch)
  e.innerHTML=h;if(ASV)ASV.binden(e);[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
  if(!still)sprich(t('arena.titel')+'. '+(T?t('arena.termin.kurz',{tag:T.tag+1}):t('arena.frei')))}
