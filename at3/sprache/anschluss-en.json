@@ -5,7 +5,11 @@
  "teil.exit": "Path from the gate to the exit kiosk: {n} new tiles",
  "teil.street_ein": "Path from the entrance kiosk to the street: {n} new tiles",
  "teil.street_aus": "Path from the exit kiosk to the street: {n} new tiles",
+ "haus.ein": "The entrance kiosk moves to this side of the path, where a queue can reach it (free).",
+ "haus.aus": "The exit kiosk moves to where a path from the gate can reach it (free).",
+ "baeume": "Trees in the way get felled: {n} (+{k} gold). The wood is burnt for luck.",
  "fehlt.queue": "No room for a queue to the gate. Move the entrance kiosk or clear the way.",
+ "fehlt.gate_on_path": "The gate opens straight onto a path, and a queue may not start on one. Move the arena a few tiles off the path (✋ Move).",
  "fehlt.exit": "No room for a path from the gate to the exit kiosk.",
  "fehlt.street_ein": "No way from the entrance kiosk to any street.",
  "fehlt.street_aus": "No way from the exit kiosk to any street.",
@@ -32,5 +36,6 @@
  "f.no_building": "Nothing here that needs a door.",
  "nicht.gruen.lup": "Even with this the curtains stay drawn: {g}",
  "f.open.lup": "A path already runs along the wall. The gentlemen have run out of excuses.",
- "f.sonst": "The Builder shrugs: {g}"
+ "f.sonst": "The Builder shrugs: {g}",
+ "f.house": "The kiosk would not budge. Check the map and set it by hand."
 }

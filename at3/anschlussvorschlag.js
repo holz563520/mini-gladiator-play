@@ -9,25 +9,30 @@
 'use strict';
 var O=null,T=null,L=null,S={offen:false,d:null,nr:-1,still:false,ziel:null},AUS=/[?&]n12gb=0/.test(root.location&&root.location.search||'');
 var GRUENDE={no_queue_to_gate:1,no_path_from_gate:1,house_not_at_street:1};
+var SB7=!/[?&]sb7=0/.test(root.location&&root.location.search||'');
 function t(k,w){var s=(T&&T[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function tk(k){return S.ziel&&T&&T[k+'.'+S.ziel]?k+'.'+S.ziel:k}   // SB10: eigener Text je Gebäude mit Tür, sonst der der Anlage
 function esc(s){return O.esc(String(s))}
 function laden(o){O=o;if(AUS)return Promise.resolve(null);return L||(L=o.json('sprache/anschluss-en.json').then(function(x){T=x;return API},function(e){L=null;throw e}))}
 function zu(){S.offen=false;var K=O.karte();if(K&&K.geist)K.geist(null);if(O.ist()==='anschluss'){O.angetippt(null);O.el().textContent=''}}
 function geist(d){var K=O.karte();if(!K||!K.geist)return;var W=[];d.teile.forEach(function(p){for(var i=0;i<p.felder.length;i+=2)W.push(p.felder[i],p.felder[i+1],p.b)});
- K.geist({wege:W,bauten:[],ok:!!d.gruen,an:function(){return S.offen&&O.ist()==='anschluss'}});
+ var B=(d.haus||[]).map(function(h){return{art:h.art==='ein'?'arena-eingang':'arena-ausgang',x:h.x,y:h.y,r:h.seite&1,X0:h.x,Y0:h.y,w:1,h:1}});      // SB7: versetztes Häuschen als Geist
+ K.geist({wege:W,bauten:B,ok:!!d.gruen,an:function(){return S.offen&&O.ist()==='anschluss'}});
  var p=d.teile[0];if(p&&p.alle.length){var i=(p.alle.length>>2)*2;K.geh(p.alle[i],p.alle[i+1])}}
 // zeigen(still): still = nach dem Setzen eines Häuschens (dann nur bei einem Vorschlag die Karte öffnen, Fehler schweigen)
+// SB7: nach dem Setzen auch „kein Platz“ (fehlt) gleich zeigen, statt zu schweigen; versetzte Häuschen zählen als Vorschlag
 function zeigen(still,notiz,ziel){var K=O.kern();if(!K||!K.anschluss)return;S.still=!!still;S.ziel=ziel||null;   // SB10: ziel 'lup' = Gebäude mit Tür
  if(!still){S.offen=true;O.angetippt('anschluss');O.el().innerHTML='<b>'+esc(t('titel'))+'</b><br><span class="leise">'+esc(t('plant'))+'</span>'}
- K.anschluss(S.ziel?{ziel:S.ziel}:undefined).then(function(d){if(!d||d.aus)return;if(S.still&&(d.fehler||!d.neu))return;if(S.still){S.offen=true;O.angetippt('anschluss')}
+ K.anschluss(S.ziel?{ziel:S.ziel}:undefined).then(function(d){if(!d||d.aus)return;if(S.still&&(d.fehler||(!d.neu&&!(d.haus&&d.haus.length)&&!(SB7&&d.fehlt&&d.fehlt.length))))return;if(S.still){S.offen=true;O.angetippt('anschluss')}
   if(!S.offen||O.ist()!=='anschluss')return;karte(d,notiz)})}
 function karte(d,notiz){var el=O.el();S.d=d;
- if(d.fehler||(!d.neu&&!(d.fehlt&&d.fehlt.length))){   // SB10: fehlt etwas, den Grund zeigen statt „nichts zu bauen“
+ if(d.fehler||(!d.neu&&!(d.haus&&d.haus.length)&&!(d.fehlt&&d.fehlt.length))){   // SB10: fehlt etwas, den Grund zeigen statt „nichts zu bauen“
 var K=O.karte();if(K&&K.geist)K.geist(null);var tx=d.fehler?(T['f.'+d.fehler]?t(tk('f.'+d.fehler)):t('f.sonst',{g:d.fehler})):t('f.nothing');el.innerHTML='<b>'+esc(t('titel'))+'</b><br>'+esc(tx)+
   '<br><button class="knopf klein" id="asvZu">'+esc(t('abbrechen'))+'</button>';el.querySelector('#asvZu').onclick=zu;return}
  geist(d);var kann=d.gruen&&d.kosten<=d.gold,h='<b>'+esc(t('titel'))+'</b>'+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'');
  d.teile.forEach(function(p){if(p.felder.length)h+='<br>'+esc(t('teil.'+p.zweck,{n:p.felder.length>>1}))});
+ (d.haus||[]).forEach(function(q){h+='<br>'+esc(t('haus.'+q.art))});      // SB7
+ if(d.baeume)h+='<br>'+esc(t('baeume',{n:d.baeume,k:d.baeume*(d.roden||1)}));
  d.fehlt.forEach(function(z){h+='<br><span class="schlecht">'+esc(t('fehlt.'+z))+'</span>'});
  h+='<br><span class="leise">'+esc(t('geist'))+'</span><br><b>'+esc(t('preis',{k:d.kosten|0,n:d.neu|0,g:d.gold|0}))+'</b><br><span class="leise">'+esc(t(d.auto?'auto':'eigen'))+'</span>';
  if(!d.gruen)h+='<br><span class="schlecht">'+esc(t(tk('nicht.gruen'),{g:(d.nach||[]).concat(d.bad?[d.bad]:[]).join(', ')}))+'</span>';

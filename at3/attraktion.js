@@ -88,8 +88,8 @@ function seite(rec,X,Y){var A=ANLAGEN[rec.typ],best=-1,bd=1e9;
  for(var s=0;s<4;s++){var nx=um(X+DX[s]),ny=Y+DY[s];if(!innen(rec,nx,ny))continue;var dx=2*rel(nx,rec.x)-(A.w-1),dy=2*(ny-rec.y)-(A.h-1),d=dx*dx+dy*dy;if(d<bd){bd=d;best=s}}
  return best}
 // N12j1: Hat die Anlage ein festes Tor (ANLAGEN.tor), steht das Häuschen immer vor seiner Tür an der Südseite: Tippen vor dem Tor genügt, die Lage rastet ein.
-function hausPruefen(z,rec,art,X,Y){if(HAUS.indexOf(art)<0)return{ok:false,grund:'invalid'};if(rec.x<0)return{ok:false,grund:'unplaced'};X=um(X);
- if(rec.m)return hausTor(z,rec,art,X,Y);
+function hausPruefen(z,rec,art,X,Y,frei){if(HAUS.indexOf(art)<0)return{ok:false,grund:'invalid'};if(rec.x<0)return{ok:false,grund:'unplaced'};X=um(X);
+ if(rec.m)return hausTor(z,rec,art,X,Y,frei);      // SB7: frei = Weg zur Straße kommt mit dem Anschluss (anschlussplan.js), nur Weltkern
  var T=ANLAGEN[rec.typ].tor;if(T){var mx=um(rec.x+(ANLAGEN[rec.typ].w>>1));if(Y!==rec.y+ANLAGEN[rec.typ].h||Math.abs(rel(X,mx))>T.weit)return{ok:false,grund:'not_at_gate',x:X,y:Y};X=um(mx+T[art])}
  var alt=rec[art],ander=rec[art==='ein'?'aus':'ein'];if(alt&&alt[0]===X&&alt[1]===Y)return{ok:false,grund:'nothing'};
  if(innen(rec,X,Y)||(ander&&ander[0]===X&&ander[1]===Y))return{ok:false,grund:'occupied',x:X,y:Y};
@@ -99,14 +99,14 @@ function hausPruefen(z,rec,art,X,Y){if(HAUS.indexOf(art)<0)return{ok:false,grund
  return{ok:true,grund:'',seite:s,x:X,y:Y}}
 // N12cb: Häuschen an der Straße: nicht auf der Anlage, nicht auf dem anderen Häuschen, nicht auf den Feldern vor dem Tor, Nachbar eines normalen Wegs
 // (gebauter Weg außer Queue Path, oder Weltstraße). Seite = zum Tor hin (Bild gespiegelt danach, Schild „closed“ auf der Gegenseite).
-function hausTor(z,rec,art,X,Y){var alt=rec[art],ander=rec[art==='ein'?'aus':'ein'],tv=torVor(rec),C=new Map(),s;if(alt&&alt[0]===X&&alt[1]===Y)return{ok:false,grund:'nothing'};
+function hausTor(z,rec,art,X,Y,frei){var alt=rec[art],ander=rec[art==='ein'?'aus':'ein'],tv=torVor(rec),C=new Map(),s;if(alt&&alt[0]===X&&alt[1]===Y)return{ok:false,grund:'nothing'};
  if(innen(rec,X,Y)||(ander&&ander[0]===X&&ander[1]===Y))return{ok:false,grund:'occupied',x:X,y:Y};
  for(s=0;s<2;s++)if(tv[s][0]===X&&tv[s][1]===Y)return{ok:false,grund:'gate_front',x:X,y:Y};
- if(!amWeg(z,rec,X,Y,-1,C))return{ok:false,grund:'not_at_street',x:X,y:Y};
+ if(!frei&&!amWeg(z,rec,X,Y,-1,C))return{ok:false,grund:'not_at_street',x:X,y:Y};
  var g=BAU().anlageBoden(z,X,Y,C,0,SB6);if(typeof g==='string')return{ok:false,grund:g,x:X,y:Y};if(g[1]-g[0]>1)return{ok:false,grund:'too_steep',x:X,y:Y};
  var t=tv[art==='ein'?0:1],dx=rel(t[0],X),dy=t[1]-Y;s=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2);
  return{ok:true,grund:'',seite:s,x:X,y:Y}}
-function hausSetzen(z,rec,art,X,Y){X=um(X);var p=hausPruefen(z,rec,art,X,Y);if(!p.ok)return p.grund;var r=raum(rec);X=p.x;Y=p.y;
+function hausSetzen(z,rec,art,X,Y,frei){X=um(X);var p=hausPruefen(z,rec,art,X,Y,frei);if(!p.ok)return p.grund;var r=raum(rec);X=p.x;Y=p.y;
  if(rec[art])BAU().anlageLoeschen(z,[rec[art][0],rec[art][1]],r);
  BAU().anlageSchreiben(z,[X,Y],BAU().A_HAUS,r);rec[art]=[X,Y,p.seite];rec.v=-1;zustand(z,rec);return null}
 
