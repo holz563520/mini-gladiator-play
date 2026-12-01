@@ -153,7 +153,7 @@ function fort(z,b){if(b.fertig)return 8;if(!b.ab)return 0;var k=z.kb;if(!b.mat)r
  var B=BAU(),L=felder(b,k.x0,k.y0),f=0;for(var q=0;q<L.length;q+=2)if(B.anlageZu(z,L[q],L[q+1])===B.Z_FERTIG)f++;return Math.min(7,(f*8/Math.max(1,L.length>>1))|0)}
 function fortKey(z){var k=z.kb,s='';if(!k)return s;for(var i=0;i<k.bauten.length;i++){var b=k.bauten[i];if(b.ab&&!b.fertig)s+=i+'.'+fort(z,b)+';'}return s}
 var RICHTUNG=['sued','ost','nord','west'];
-function bild(T,id,dreh){var e=(T.bilder&&T.bilder[id])||T.unbekannt;if(e.stand)return{art:'marktstand-'+e.stand+'-2x2-'+(T.richtung||RICHTUNG)[dreh&3],ersatz:!!e.ersatz};return{art:e.bild,ersatz:!!e.ersatz}}
+function bild(T,id,dreh){var e=(T.bilder&&T.bilder[id])||T.unbekannt;if(e.dreh)return{art:e.dreh[dreh&3],ersatz:!!e.ersatz};if(e.stand)return{art:'marktstand-'+e.stand+'-2x2-'+(T.richtung||RICHTUNG)[dreh&3],ersatz:!!e.ersatz};return{art:e.bild,ersatz:!!e.ersatz}}      // N12i1: „dreh“ = eigenes Bild je Drehung (Theater)
 function fest(m,T){var L=[];if(!m||!T)return L;m.bauten.forEach(function(b){if(!b.fertig)return;var x=um(m.x0+b.x+(b.w>>1)),y=m.y0+b.y+(b.h>>1),bi=bild(T,b.id,b.dreh);
  L.push({art:bi.art,x:x,y:y,anl:1,info:{kb:1,id:b.id,ersatz:bi.ersatz}});
  ['ein','aus'].forEach(function(s){var p=b[s];if(p&&T.haeuschen)L.push({art:T.haeuschen[s],x:um(m.x0+p[0]),y:m.y0+p[1],r:b.dreh&1,info:{kb:1,id:b.id,haus:s}})})});return L}

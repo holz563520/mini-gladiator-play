@@ -42,6 +42,7 @@
    "menagerie": {"plaetze": 40, "einlassSek": 3},
    "massage": {"plaetze": 2, "einlassSek": 30},
    "arena-bath": {"plaetze": 12, "einlassSek": 10},
+   "park-theatre": {"plaetze": 60, "einlassSek": 2},
    "hall-of-dead": {"plaetze": 20, "einlassSek": 6},
    "slave-market": {"plaetze": 10, "einlassSek": 10},
    "racetrack": {"plaetze": 60, "einlassSek": 2},

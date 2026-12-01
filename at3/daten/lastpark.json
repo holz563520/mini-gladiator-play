@@ -9,6 +9,7 @@
   "drafting-shed": {"bild": "drafting-shed"},
   "hall-of-dead": {"bild": "hall-of-fallen"},
   "arena-bath": {"bild": "lupanar-common", "ersatz": true},
+  "park-theatre": {"bild": "theater-vorn", "dreh": ["theater-vorn", "theater-vorn-i", "theater-hinten", "theater-hinten-i"]},
   "massage": {"bild": "barracks", "ersatz": true},
   "infirmary": {"bild": "training-yard", "ersatz": true},
   "spoliarium": {"bild": "slave-market", "ersatz": true},

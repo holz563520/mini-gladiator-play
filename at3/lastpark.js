@@ -28,7 +28,7 @@ function platz(A,x,y,T){var cx=Math.floor(um(x)/ZF),cy=Math.max(0,Math.min(GH-1,
 
 // ── Park in die Welt schreiben. G = besucherlast.js gelaende(), T = daten/lastpark.json, W = daten/wegklassen.json, B = bau.js ──
 function wegByte(W,kl,B){var k=W&&W.klassen&&W.klassen[kl],a=k?k.standard:2;if(a===5)return 5|(Z_FERTIG<<4);return a|(Z_FERTIG<<4)|((B.KLASSE[kl]||0)<<6)}
-function bild(T,id,dreh){var e=T.bilder[id]||T.unbekannt;if(e.stand)return{art:'marktstand-'+e.stand+'-2x2-'+T.richtung[dreh&3],ersatz:!!e.ersatz};return{art:e.bild,ersatz:!!e.ersatz}}
+function bild(T,id,dreh){var e=T.bilder[id]||T.unbekannt;if(e.dreh)return{art:e.dreh[dreh&3],ersatz:!!e.ersatz};if(e.stand)return{art:'marktstand-'+e.stand+'-2x2-'+T.richtung[dreh&3],ersatz:!!e.ersatz};return{art:e.bild,ersatz:!!e.ersatz}}      // N12i1: „dreh“ = eigenes Bild je Drehung (Theater)
 function setzen(z,G,mx,my,T,W,B){var t0=Date.now?Date.now():0,w=G.w,h=G.h,x0=um(mx-(w>>1)),y0=Math.max(1,Math.min(WY-h-2,my-(h>>1))),i,x,y;
  var V={1:wegByte(W,'hauptrundweg',B),2:wegByte(W,'nebenweg',B),3:5|(Z_FERTIG<<4),4:wegByte(W,'dienstweg',B),5:4|(Z_FERTIG<<4),6:wegByte(W,'hauptrundweg',B)};
  var belegt=new Uint8Array(w*h),fest=[],ersatz={},nr=0x4000000,zahl={wege:0,bauten:0,haeuschen:0,mitte:0,parks:G.K*G.K};

@@ -220,6 +220,12 @@
    "h": 12,
    "liefer": "n"
   },
+  "park-theatre": {
+   "w": 12,
+   "h": 9,
+   "liefer": "n",
+   "notiz": "N12i1: Theater aus N6b3d (theater-vorn, Fläche 12 × 9), Tor mitten in der Rückwand des Bühnenhauses (Felder 5 und 6 der Südseite wie im Bild), Lieferung von hinten über das Halbrund"
+  },
   "fortune": {
    "w": 4,
    "h": 4
