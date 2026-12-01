@@ -14,6 +14,9 @@ const TAU=Math.PI*2,CM=180/81,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const KATZE={};window.KATZE=KATZE;KATZE.CM=CM;
 // Flinker (Rückmeldung Thomas 30.11.2026): schneller anfahren, schneller ducken und abspringen. Notausschalter KATZE.FLINK=0 bzw. Adresse ?katzeFlink=0.
 KATZE.FLINK=1;try{if(new URLSearchParams(location.search).get('katzeFlink')==='0')KATZE.FLINK=0;}catch{}
+// Wuchtsprung (Rückmeldung Thomas 01.12.2026: „der Sprung muss viel eindrucksvoller sein“): höherer Bogen, längere Flugzeit, tieferes Ducken vor dem Absprung.
+// Notausschalter KATZE.WUCHT=0 bzw. Adresse ?katzeWirbel=0.
+KATZE.WUCHT=1;try{if(new URLSearchParams(location.search).get('katzeWirbel')==='0')KATZE.WUCHT=0;}catch{}
 // Sprint und Muskeln (KA3f1, Rückmeldung Thomas 30.11.2026 „brutal echt“): Galopp als echter Löwensprint (weiter, schneller, Wirbelsäule bündelt und streckt sich stärker,
 // Kopf tief und ruhig, Schwanz steuert), Schulter- und Schenkelmuskeln arbeiten sichtbar. Notausschalter KATZE.SPRINT=0 bzw. Adresse ?katzeSprint=0; umschalten mit KATZE.setSprint(on).
 KATZE.SPRINT=1;try{if(new URLSearchParams(location.search).get('katzeSprint')==='0')KATZE.SPRINT=0;}catch{}
@@ -294,7 +297,7 @@ KATZE.leap=a=>{if(a.jump)return;a.go=null;a.want='crouch';a.leapWant=true;};
 KATZE.turn=a=>{a.turnWant=true;};KATZE.facing=a=>a.facing||1;
 // Sprungweite in Einheiten, abgeleitet aus Schnelligkeit, Kraft und Gewicht (kein eigener Wert; vorläufig, wird in KA25 eingemessen)
 KATZE.leapRange=D=>cl(95+.5*D.stats.tempo+.45*D.stats.kraft-12*Math.log2(D.weight/100),60,260);
-function startJump(a,t,SH){const D=a.cat,sz=szOf(D,SH),hs=Math.sqrt(cl(D.weight/200,.3,2)),range=Math.min(KATZE.leapRange(D),a.leapDist||1e9)/sz,h=.12*range,Tf=2*Math.sqrt(2*h*sz/441);// 441 Einheiten/s² = Erdbeschleunigung
+function startJump(a,t,SH){const D=a.cat,sz=szOf(D,SH),hs=Math.sqrt(cl(D.weight/200,.3,2)),range=Math.min(KATZE.leapRange(D),a.leapDist||1e9)/sz,h=(KATZE.WUCHT?.2:.12)*range,Tf=2*Math.sqrt(2*h*sz/441);// 441 Einheiten/s² = Erdbeschleunigung
  const tw=KATZE.FLINK?.24:.5,t1=tw+(KATZE.FLINK?.17:.2)*hs,t2=t1+Tf,ta=t2+.14,t3=ta+.36*hs,F=[[0,'crouch'],[tw,'crouch'],[t1,'launch'],[t1+.38*Tf,'fly'],[t1+.78*Tf,'reach'],[t2,'touch'],[ta,'absorb'],[t3,'stand']].map(([tt,m])=>({t:tt,P:poseSet(m,SH),m:{}}));
  // Steigungen je Station: null, wo die Richtung wechselt oder ein Wert stehen bleibt (stehende Pfoten bleiben stehen, nichts schwingt über)
  for(const k of KEYS)for(let i=0;i<F.length;i++){if(i===0||i===F.length-1){F[i].m[k]=0;continue;}const d0=(F[i].P[k]-F[i-1].P[k])/(F[i].t-F[i-1].t),d1=(F[i+1].P[k]-F[i].P[k])/(F[i+1].t-F[i].t);F[i].m[k]=d0*d1<=0?0:2*d0*d1/(d0+d1);}

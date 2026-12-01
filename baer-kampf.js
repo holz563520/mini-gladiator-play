@@ -47,7 +47,7 @@
 const M=window.MG,B=window.BAER,AN=window.AN;if(!M||!B||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{tear:1,head:1,schaden:1,haerte:1,ringen:1,ziel:1,sturm:1,tempo:1.75,reakt:1,wucht:1.9,ueben:0,zeigen:0,brei:1,nah:1,skalp:1,genick:1,genickHp:40,schleudern:1,gross:1,tiere:1,umwerfen:1.5,baerBaer:1},force:null};B.K=K;
+const K={SCALE:1.08,TMAX:180,OPT:{tear:1,head:1,schaden:1,haerte:1,ringen:1,ziel:1,sturm:1,tempo:1.75,reakt:1,wucht:1.9,ueben:0,zeigen:0,brei:1,nah:1,skalp:1,genick:1,genickHp:40,schleudern:1,gross:1,tiere:1,umwerfen:1.5,baerBaer:1,wirbel:1},force:null};B.K=K;
 
 // ---------------------------------------------------------------- Angriffe (Name im Spiel Englisch, Bedienung Deutsch)
 K.ATTACKS=[['threat','Threat display','Drohen','Richtet sich auf, brüllt, zeigt die Zähne.'],['bluff','Bluff charge','Scheinangriff','Stürmt heran und bricht kurz vorher ab.'],
@@ -305,7 +305,7 @@ function headChance(b,V){if(b.P.skulls<3||b.bear.stats.biss<70||V.g.body.head?.m
 function flayChance(b,V){if(!human(V)||V.flayed||V.g.faceFlayed||b.P.skulls<2||V.g.body.head?.missing)return 0;const helm=helmOf(V);if(helm?.art==='closed')return 0;
  return (b.P.bauart==='B'?.1:.05)*(helm?.5:1)*K.OPT.skalp;}
 K.tearChance=tearChance;K.headChance=headChance;K.flayChance=flayChance;
-try{const q=new URLSearchParams(location.search);if(q.get('baerAbriss')==='0')K.OPT.tear=0;if(q.get('baerTiere')==='0')K.OPT.tiere=0;if(q.get('baerBaer')==='0')K.OPT.baerBaer=0;if(q.get('baerKopfbiss')==='0')K.OPT.head=0;if(q.get('baerRingen')==='0')K.OPT.ringen=0;if(q.get('baerZiel')==='0')K.OPT.ziel=0;if(q.get('baerSturm')==='0')K.OPT.sturm=0;if(q.get('baerReakt')==='0')K.OPT.reakt=0;if(q.get('baerBrei')==='0')K.OPT.brei=0;if(q.get('baerNah')==='0')K.OPT.nah=0;if(q.get('skalp')==='0')K.OPT.skalp=0;if(q.get('baerGenick')==='0')K.OPT.genick=0;if(q.get('baerSchleudern')==='0')K.OPT.schleudern=0;if(q.get('baerGross')==='0')K.OPT.gross=0;}catch{}
+try{const q=new URLSearchParams(location.search);if(q.get('baerWirbel')==='0')K.OPT.wirbel=0;if(q.get('baerAbriss')==='0')K.OPT.tear=0;if(q.get('baerTiere')==='0')K.OPT.tiere=0;if(q.get('baerBaer')==='0')K.OPT.baerBaer=0;if(q.get('baerKopfbiss')==='0')K.OPT.head=0;if(q.get('baerRingen')==='0')K.OPT.ringen=0;if(q.get('baerZiel')==='0')K.OPT.ziel=0;if(q.get('baerSturm')==='0')K.OPT.sturm=0;if(q.get('baerReakt')==='0')K.OPT.reakt=0;if(q.get('baerBrei')==='0')K.OPT.brei=0;if(q.get('baerNah')==='0')K.OPT.nah=0;if(q.get('skalp')==='0')K.OPT.skalp=0;if(q.get('baerGenick')==='0')K.OPT.genick=0;if(q.get('baerSchleudern')==='0')K.OPT.schleudern=0;if(q.get('baerGross')==='0')K.OPT.gross=0;}catch{}
 const DOG_AT=[['kopf',.15],['hals',.15],['brust',.25],['bauch',.25],['vl',.1],['hl',.1]];
 function humanPart(b,t,kind){const A=b.P.bauart;let L=kind==='pin'?PIN_AT:kind==='bite'?BITE_AT:SWIPE_AT;
  if(kind==='swipe'&&A==='B')L=[['head',.6],...L.slice(1)];// Lippenbär: Sichelkrallen ins Gesicht
@@ -313,11 +313,23 @@ function humanPart(b,t,kind){const A=b.P.bauart;let L=kind==='pin'?PIN_AT:kind==
  let p=pick(L);if(t.g.body[p]?.missing)p='chest';return p;}
 // Rüstung: Zähne wie beim Hund (DOG.biteFactor), Krallen und Wucht kommen besser durch
 function armorF(t,part,kind){const bf=DG()?.biteFactor?.(t,part,kind==='ram'?'leap':'bite')?.f??1;return kind==='bite'||kind==='pin'?Math.min(1,bf*1.35):kind==='ram'||kind==='slam'?.6+.4*bf:.4+.6*bf;}
+// TATZENWIRBEL (Rückmeldung Thomas 01.12.2026: „hauen ständig daneben, sollen mit Schlagkombinationen auf die Gegner eindreschen“).
+// Prankenhiebe kommen im Bogen von oben und von der Seite um den Schild herum: Hiebe und Bisse treffen wie ein Folgeschlag (comboBonus), der Schild
+// fängt weniger ab; mitten in einer Kombination ist die Deckung offen. Nach dem Hieb geht es ohne Pause weiter: Pranke links, Pranke rechts, Biss
+// (2 bis 4 Angriffe, wilde Bären mehr), jeder Folgeangriff schneller. Schalter K.OPT.wirbel, Adresse ?baerWirbel=0.
+function wirbelEf(ef,b,kind){if(kind==='ram'||kind==='slam'){ef.blockRoll=Math.random()/.6;return;}if(kind!=='swipe'&&kind!=='bite')return;ef.comboBonus=true;ef.blockRoll=Math.random()/((b.combo||0)>0&&S.battle.time<(b.comboUntil||0)+1.5?.3:.5);}
+function chain(b,T,m){if(!K.OPT.wirbel||b.swat||!T||T.g.dead||!human(T)||fallen(T)||b.energy<14||K.lame(b)>.6||HOLD.includes(b.mode))return false;const mx=2+Math.round(2*b.P.wild);if((b.combo||0)>=mx)return false;
+ b.combo=(b.combo||0)+1;b.comboUntil=S.battle.time+1;
+ if(!inReach(b,T)){if(dist(b,T)<reachOf(b)+120){state(b,'approach');b.cool=0;return true;}b.combo=0;return false;}
+ const k=m==='swipe'?(Math.random()<.65?'swipe':'bite'):'swipe';b.side=k==='swipe'?(m==='swipe'?1-(b.side||0):0):b.side;b.aim=T.id;b.at=humanPart(b,T,k);b.energy-=5;b.combos=(b.combos||0)+1;
+ state(b,k,(k==='swipe'?.95+.25*cl(b.bear.weight/400,.3,2):1.25)*.8);
+ if(b.combo===2&&Math.random()<.5)log(pick([[b.g.name+' keeps swinging. Left paw, right paw, teeth.',1],[b.g.name+' beats on '+T.g.name+' like a door it wants opened.',1],[b.g.name+' does not wait to see if that one hurt.',1]]));return true;}
 function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,f=armorF(t,partId,kind);dmg*=f*K.OPT.schaden;
  const rg=fallen(t)?Math.max(70,dist(b,t)+20):70;/* am Liegenden steht der Bär am Rumpf, nicht an den Füßen (B3c1) */
  const ef={...M.effective(b),damage:dmg,range:rg,attackKey:'bear-'+kind,partId,w:{id:'bear-'+kind,name:NAME[kind]||'Mauling',damage:dmg,range:rg,weight:kind==='ram'?14:kind==='slam'?12:kind==='swipe'?8:4,pen:.3,crit:1.2,bladed:false,ammo:0,block:0}};
+ if(K.OPT.wirbel)wirbelEf(ef,b,kind);
  M.hit(b,t,false,ef);const landed=t.taken>old;
- if(landed){b.hits++;if(kind!=='ram')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+(kind==='swipe'||kind==='slam'?.03:.2));const p=t.g.body[partId];if(p&&kind!=='ram')p.bleed=(p.bleed||0)+(.6+dmg*.025)*f;
+ if(landed){b.hits++;if(K.OPT.wirbel&&kind==='swipe'&&!t.g.dead&&!fallen(t)){t.kx=(t.kx||0)+(t.x>=b.x?1:-1)*16;b.whack=S.battle.time;}/* Tatzenwirbel: jeder Hieb lässt ihn taumeln, das Tier setzt nach */if(kind!=='ram')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+(kind==='swipe'||kind==='slam'?.03:.2));const p=t.g.body[partId];if(p&&kind!=='ram')p.bleed=(p.bleed||0)+(.6+dmg*.025)*f;
   try{const pt=M.contactAnchor(t,partId||'chest');spray(b,pt.x,pt.y+8,Math.max(4,t.y-pt.y),8+dmg*.35,b.a);}catch{}
   if(!wasDead&&t.g.dead){b.kills++;}}
  b.lastHurt=landed?{t,part:partId,dmg:t.taken-old,kill:!wasDead&&t.g.dead,armored:f<.95,kind,back:!fallen(t)&&Math.cos(t.a||0)*(t.x-b.x)>0}:null;// Rücken im Augenblick des Treffers (der Hieb kann ihn danach umwerfen)// B5c1: für die Nahaufnahme des Treffers
@@ -530,8 +542,8 @@ function over(b,t){const m=b.mode,u=b.duration?cl(b.clock/b.duration,0,1):0,O={}
   const C=curOf(fig),SH=fig.SH||B.shapeOf(fig.bear),w=sm(u/.34),s=sm((u-.34)/.12),f=sm((u-.46)/.16),r=sm((u-.62)/.38),k=1-r,Bd=lean(C,SH,A,26*SH.leg);
   const hx=A.x-5-C.wx,hy=A.y-C.wy,wx=hx*.3-9,wy=Math.min(hy-9,-17),fx=hx+8,fy=Math.min(0,hy+15);
   const px=u<.34?wx*w:u<.46?L2(wx,hx,s):L2(hx,fx,f),py=u<.34?wy*w:u<.46?L2(wy,hy,s):L2(hy,fy,f);
-  O.nx=px*k;O.ny=py*k;O.na=(-1.0*w*(1-s)+.8*s*(1-f)-.5*f)*k;O.p=Bd.p*w*k+.04*s*k;O.hx=(Bd.hx*(.25*w+.75*s)-3*w*(1-s))*k;O.bend=1.2*w*(1-s)*k;
-  O.ne=(.2*w-.12*s)*k;O.he=(.14*s-.08*w)*k;O.lip=.9*k;O.mouth=(.15*w+.4*s)*k;O.ear=-.8*k;if(Bd.p>.12)O.fy=-3*Bd.p*w*k;}
+  if(b.side===1){O.fx=px*k;O.fy=py*k;}else{O.nx=px*k;O.ny=py*k;O.na=(-1.0*w*(1-s)+.8*s*(1-f)-.5*f)*k;}O.p=Bd.p*w*k+.04*s*k;O.hx=(Bd.hx*(.25*w+.75*s)-3*w*(1-s))*k;O.bend=1.2*w*(1-s)*k;
+  O.ne=(.2*w-.12*s)*k;O.he=(.14*s-.08*w)*k;O.lip=.9*k;O.mouth=(.15*w+.4*s)*k;O.ear=-.8*k;if(Bd.p>.12&&b.side!==1)O.fy=-3*Bd.p*w*k;}
  else if(A&&m==='bite'){// Hals streckt sich, Maul auf, Kopf schnappt an die Stelle, Kiefer zu, Schütteln mit Kopf und Nacken
   const C=curOf(fig),SH=fig.SH||B.shapeOf(fig.bear),back=sm(u/.12)*(1-sm((u-.12)/.14)),l=sm((u-.1)/.22),r=sm((u-.82)/.18),k=1-r,held=b.struck&&b.landed&&u>.36,sh=held?Math.sin(t*44)*k:0;
   const Bd=lean(C,SH,A,(SH.neck+11*SH.headS)*.92);O.p=Bd.p*l*k+.03*sh;O.hx=(Bd.hx*l-3*back)*k;const q=mouthTo(C,{p:Bd.p,hx:Bd.hx},SH,A);
@@ -595,12 +607,13 @@ function over(b,t){const m=b.mode,u=b.duration?cl(b.clock/b.duration,0,1):0,O={}
  else if(m==='drag'){const e=sm(b.clock/.4);O.ne=-.3*e;O.he=-.4*e+.05*Math.sin(t*7)*e;O.mouth=.22*e;O.lip=e;O.ear=-.8*e;O.hy=.8*e;}
  else if(m==='bluff'||m==='charge'){O.lip=.7;O.mouth=.25;O.ear=-.8;
   if(b.leap){// der letzte Galoppsprung: Brust und Vorderpranken voraus, Hinterläufe strecken sich nach hinten, Maul auf
-   const u=cl(b.leap.t/.26,0,1),sn=Math.sin(Math.PI*u*.9),e=sm(u/.5);O.hy=-6*sn;O.p=.2*sn;O.nx=11*e;O.fx=11*e;O.ny=-8*sn-2*e;O.fy=-8*sn-2*e;O.ax=-5*e;O.ay=-5*sn;O.mouth=.3+.6*e;O.lip=1;O.ne=.15*e;}}
+   const W=K.OPT.wirbel?1:0,u=cl(b.leap.t/(W?.34:.26),0,1),sn=Math.sin(Math.PI*u*.9),e=sm(u/.5);O.hy=-(6+9*W)*sn;O.p=(.2+.08*W)*sn;O.nx=(11+5*W)*e;O.fx=(11+5*W)*e;O.ny=-(8+5*W)*sn-2*e;O.fy=-(8+5*W)*sn-2*e;if(W){O.bend=(O.bend||0)-1.2*e;O.claws=e;}O.ax=-5*e;O.ay=-5*sn;O.mouth=.3+.6*e;O.lip=1;O.ne=.15*e;}}
  else if(m==='dodge'){const e=sm(u/.22)*(1-sm((u-.5)/.5));O.hx=-8*e;O.p=.1*e;O.ne=.3*e;O.he=.24*e;O.ear=-1;O.lip=e;O.mouth=.3*e;}// Rumpf und Kopf zucken zurück, die Pranken bleiben stehen
  else if(m==='floored'){const e=1-sm((u-.5)/.5);O.ear=-1;O.lip=e;O.mouth=.7*e;}// B4a: umgeworfen, Ohren angelegt, Maul offen
  else if(m==='recoil'){const e=sm(u/.2)*(1-sm((u-.45)/.55));O.hx=-4*e;O.p=.06*e;O.ne=.16*e;O.ear=-1;O.lip=e;O.mouth=.75*e;}// zurückgeworfen, Schmerzbrüllen
  else if(m==='back'){const e=sm(b.clock/.3);O.ne=-.16*e;O.he=.12*e;O.ear=-e;O.lip=.6*e;O.mouth=.12*e;O.hy=e;}// Kopf tief zum Gegner, Ohren angelegt
  else if(m==='dead'){const e=sm(b.clock/1.2);O.he=-.3*e;O.ne=-.15*e;O.mouth=.25*e;}
+ if(K.OPT.wirbel&&m==='swipe'&&!b.swat){const q=(u-.47)/.3,im=q>0&&q<1?Math.sin(Math.PI*q):0;O.hx=(O.hx||0)+5*im;O.hy=(O.hy||0)+1.5*im;O.mouth=Math.max(O.mouth||0,.5*im);O.ear=Math.min(O.ear||0,-im);}// Tatzenwirbel: das ganze Gewicht wirft sich in den Hieb
  // Treffer (B3c3): Der Bär zuckt an der getroffenen Stelle zusammen (e), dann schnellt der Kopf zum Angreifer (s), bei spürbaren Treffern brüllt er.
  const fl=K.OPT.reakt&&b.fl&&!b.g.dead?b.fl:null;
  if(fl){const q=(t-fl.t)/.55;if(q>=1||q<0)b.fl=null;else{const kl=m==='approach'||m==='back'||m==='recoil'||m==='dodge'||m==='flee'?1:HOLD.includes(m)?.15:.35;/* mitten im eigenen Angriff nur ein kleines Zucken: Pranke und Maul bleiben am Ziel (B3c1) */
@@ -641,11 +654,11 @@ function chooseAttack(b,t){const f=K.force;if(f&&b.team===0){K.force=null;if(['t
  if(b.tissue.vl/b.max.vl<.35){w.swipe*=.3;if(w.clinch)w.clinch*=.3;w.slam*=.3;if(w.grapple)w.grapple*=.2;}return pick(Object.entries(w));}
 // Umspringen (B3c2): Aufprall mit Brust und Vorderpranken. Der Schaden ist der alte Rammstoß (wächst nicht mit dem höheren Tempo). Menschen fliegen
 // nach Gewichtsverhältnis (Flug über b.toss wie beim Wegschleudern), der Bär verliert am Gegner den größten Teil seines Tempos, landet bei ihm und drückt nieder.
-function pounce(b,T){const fig=b.fig,P=b.P,v=fig.v||0,f=B.facing(fig);b.leap=null;b.energy-=12;sand(b,b.x+f*22*P.sz*K.SCALE,b.y+1,12,f*v*.2,1.3);
+function pounce(b,T){const fig=b.fig,P=b.P,v=fig.v||0,f=B.facing(fig);b.leap=null;b.energy-=12;sand(b,b.x+f*22*P.sz*K.SCALE,b.y+1,K.OPT.wirbel?24:12,f*v*.2,K.OPT.wirbel?2:1.3);
  const ok=strike(b,T,'ram',P.ram*(v/K.OPT.tempo/250)*rnd(.85,1.15));
  if(ok&&bump(b,T))return;// B4b: zwei Bären prallen zusammen und richten sich auf
  if(!ok||!human(T)){if(ok&&T.dog)T.kbx=(T.kbx||0)+Math.cos(b.a)*90;if(!ok&&human(T)){T.ky=(T.ky||0)+(T.y>=b.y?1:-1)*70;/* er wirft sich zur Seite, der Bär schiebt ihn nicht vor sich her */}if(!ok&&human(T))log(T.g.name+' gets out of the way. '+b.g.name+' thunders past, taking the breeze with it.');state(b,'approach');b.cool=.5;return;}
- const D=cl(40+20*P.mass/(T.g.weight||80),50,170),l=Math.hypot(b.dirx,b.diry*.5)||1,tt=.3+D/400;
+ const D=cl(40+20*P.mass/(T.g.weight||80),50,170)*(K.OPT.wirbel?1.35:1),l=Math.hypot(b.dirx,b.diry*.5)||1,tt=.3+D/400;
  M.knockdown(T,'Run down by '+b.g.name,3);
  {let best=null,bx=-1e9;for(const fs of [-1,1]){T.fallSide=fs;const x=(groundPoint(T,'head').x-T.x)*f;if(x>bx){bx=x;best=fs;}}T.fallSide=best;}// von vorn umgerissen: er fällt nach hinten, der Kopf zeigt vom Bären weg
  b.toss={id:T.id,vx:b.dirx/l*2*D/tt,vy:b.diry*.5/l*2*D/tt,left:tt,T:tt};fig.v=v*.45;b.pounces=(b.pounces||0)+1;b.pounceD=D;b.rush=true;
@@ -686,15 +699,15 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
   if(!b.struck&&b.clock>=b.duration*hitAt){b.struck=true;const ok=tg&&!tg.g.dead&&(b.swat&&tg.mode==='grip'&&tg.victim===b.id||Math.abs(tg.x-b.x)<reachOf(b)+(tg.r||14)+16&&Math.abs(tg.y-b.y)<26);
    // Abreißen am Stehenden (Startwerte: erst ab ☠4): entschieden vor dem Biss, am schon schwer verletzten Glied
    const up0=ok&&human(tg)&&!fallen(tg),at=ok&&human(tg)?(b.at&&!tg.g.body[b.at]?.missing?b.at:humanPart(b,tg,m)):null,rip=m==='bite'&&at&&!fallen(tg)&&P.skulls>=4&&Math.random()<tearChance(b,tg,at)?limbFor(b,tg,at):null;
-   b.landed=ok&&strike(b,tg,m,m==='swipe'?P.swipe*rnd(.85,1.15):P.bite*rnd(.85,1.15),at);if(ok)b.chk={kind:m};
+   b.landed=ok&&strike(b,tg,m,m==='swipe'?P.swipe*rnd(.85,1.15):P.bite*rnd(.85,1.15),at);if(ok&&!(m==='swipe'&&b.side===1))b.chk={kind:m};
    if(b.landed&&b.swat&&tg.dog){const gp=dogPart(b,tg.gripPart,tg)||'hl';fangShot(b,tg,gp,0,{how:'swat',wound:lastBite(b,gp)});tg.kbx=(tg.kbx||0)+(tg.x>=b.x?1:-1)*70;log(b.g.name+' swats '+tg.g.name+' off.');}
-   if(b.landed&&m==='swipe'&&human(tg)&&Math.random()<cl(P.mass/(tg.g.weight||80)/9,.1,.75)){fell(b,tg,'Swatted down by '+b.g.name,2.2,60);log(b.g.name+' swats '+tg.g.name+' off his feet.');}
+   if(b.landed&&m==='swipe'&&human(tg)&&Math.random()<cl(P.mass/(tg.g.weight||80)/9,.1,.75)*(K.OPT.wirbel&&(b.combo||0)<1?.3:1)){fell(b,tg,'Swatted down by '+b.g.name,2.2,60);log(b.g.name+' swats '+tg.g.name+' off his feet.');}
    const fn=b.flayNext;if(b.landed)b.flayNext=false;/* Editor: versucht es, bis ein Hieb ins Gesicht trifft */if(b.landed&&m==='swipe'&&at==='head'&&up0&&!tg.g.dead&&(fn&&!tg.flayed&&helmOf(tg)?.art!=='closed'||P.bauart==='B'&&Math.random()<flayChance(b,tg))){if(K.OPT.nah)K.shot?.('flay',b,tg,'claw');flayFace(b,tg,'claw');b.lastHurt=null;}// B5b: Sichelkrallen ziehen das Gesicht ab
    if(b.landed&&m==='swipe')clawShot(b,'claw');else if(b.landed&&m==='bite'&&!(rip&&!tg.g.dead))biteShot(b,'bite');/* B5c2 */else b.lastHurt=null;
    if(!b.landed&&m==='bite')b.duration=Math.min(b.duration,b.clock+.35);
    if(rip&&b.landed&&!tg.g.dead&&!tg.g.body[rip]?.missing){finisher(b,tg,'tear',rip);animate(b,dt,t);return;}}// der Bär reißt den Mann am Glied zu Boden
   if(m==='bite'&&b.landed&&b.struck&&tg&&!tg.g.dead){const n=Math.floor((b.clock-b.duration*.34)/.22);if(n>b.ticks&&b.ticks<3&&b.clock<b.duration*.82){b.ticks=n;if(strike(b,tg,'bite',P.shake*rnd(.8,1.2)))biteShot(b,'bite');if(human(tg)){tg.kx=(tg.kx||0)+(Math.random()<.5?-1:1)*18;}}}
-  if(b.clock>=b.duration){b.swat=false;state(b,'approach');b.cool=rnd(.3,.75)*(b.energy<25?1.6:1)*(1.3-P.wild*.5);}}
+  if(b.clock>=b.duration&&!chain(b,tg,m)){b.swat=false;b.combo=0;b.side=0;state(b,'approach');b.cool=rnd(.3,.75)*(b.energy<25?1.6:1)*(1.3-P.wild*.5)*(K.OPT.wirbel?.6:1);}}
  else if(m==='slam'){halt(b);const tg=bt.actors.find(a=>a.id===b.aim);
   if(b.phase===0){if(fig.mode!=='rear'&&!fig.want)B.pose(fig,'rear');if(fig.mode==='rear'&&!B.moving(fig)&&b.clock>.5||b.clock>3.2){b.phase=1;b.clock=0;b.duration=(1.5+.45*cl(b.bear.weight/400,.3,2))/fig.rate;B.pose(fig,'stand');}}
   else{if(!b.struck&&b.clock>=b.duration*.62){b.struck=true;const ok=tg&&!tg.g.dead&&Math.abs(tg.x-b.x)<reachOf(b)+(tg.r||14)+20&&Math.abs(tg.y-b.y)<28;
@@ -769,10 +782,10 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    if(m==='bluff'&&d<stopAt+brake(fig)*P.sz){halt(b);if((fig.v||0)<8){log(b.g.name+' charges and stops short. Just checking.');state(b,'approach');b.cool=rnd(.4,.9);}}
    else{const sturm=m==='charge'&&K.OPT.sturm,reach=26*P.sz*K.SCALE+(T.r||14);head(b,T.x,T.y,'run',sturm);
     if(sturm){// Umspringen: rund eine Viertelsekunde vor dem Gegner springt der Bär ab; in der Luft bremst nichts
-     if(!b.leap&&(fig.v||0)>110&&!fig.turn&&d<reach+(fig.v||0)*P.sz*K.SCALE*.26){b.leap={t:0,v:fig.v};B.sound?.('huff',b);}
+     if(!b.leap&&(fig.v||0)>110&&!fig.turn&&d<reach+(fig.v||0)*P.sz*K.SCALE*(K.OPT.wirbel?.32:.26)){b.leap={t:0,v:fig.v};B.sound?.('huff',b);if(K.OPT.wirbel){const f=B.facing(fig);sand(b,b.x-f*20*P.sz*K.SCALE,b.y+1,14,-f*80,1.6);}}
      if(b.leap){b.leap.t+=dt;fig.v=Math.max(fig.v||0,b.leap.v);
-      if(d<reach){pounce(b,T);animate(b,dt,t);return;}
-      if(b.leap.t>.55){log(b.g.name+' lands where '+T.g.name+' no longer is.');state(b,'approach');b.cool=.6;b.energy-=8;}}
+      if(d<reach+(K.OPT.wirbel?16:0)){pounce(b,T);animate(b,dt,t);return;}
+      if(b.leap.t>(K.OPT.wirbel?.65:.55)){log(b.g.name+' lands where '+T.g.name+' no longer is.');state(b,'approach');b.cool=.6;b.energy-=8;}}
      else if(b.clock>6)state(b,'approach');}
     else if(m==='charge'&&d<reach&&(fig.v||0)>110){const v=fig.v;if(strike(b,T,'ram',P.ram*(v/250)*rnd(.85,1.15))){if(bump(b,T)){animate(b,dt,t);return;}if(human(T)){fell(b,T,'Run down by '+b.g.name,2.6,95);log(b.g.name+' runs '+T.g.name+' down.');}else if(T.dog){T.kbx=(T.kbx||0)+Math.cos(b.a)*90;}}state(b,'approach');b.cool=.5;b.energy-=12;}
     else if(b.clock>6)state(b,'approach');}}}
@@ -840,11 +853,11 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    if(K.OPT.baerBaer&&T.bear&&T.mode==='floored'&&b.cool<=0&&!T.napedBy&&T.napeEp!==T.flooredAt&&(f==='bnape'||!f&&Math.random()<.6)){if(f)K.force=null;b.victim=T.id;state(b,'bnape');b.phase=0;T.napedBy=b.id;animate(b,dt,t);return;}// B4b
    if(fallen(T)&&d<70*P.sz+20){b.victim=T.id;b.interrupt=0;state(b,'pin');if(b.stoodOver!==T.id){b.stoodOver=T.id;log(b.g.name+' stands over '+T.g.name+'.');}}
    else if(ds>12&&!(b.cool<=0&&inReach(b,T)&&!(K.OPT.ueben&&b.team===0)))head(b,sp.x,sp.y,ds>70?'run':'walk');// im Übungsmodus geht er immer erst an seinen Platz vor dem Gegner
-   else{halt(b);if(faceTo(b,T)&&b.cool<=0&&(fig.v||0)<45&&!B.moving(fig)){const sn=b.snap;b.snap=false;if(sn){b.retort=null;b.retorts++;log(b.g.name+' snaps back at '+T.g.name+'.');}const k=sn?(Math.random()<(T.dog?.3:.5)?'swipe':'bite'):chooseAttack(b,T);b.aim=T.id;b.at=human(T)&&(k==='swipe'||k==='bite'||k==='slam')?(b.flayNext&&k==='swipe'?'head':K.forceAt&&b.team===0&&!T.g.body[K.forceAt]?.missing?K.forceAt:humanPart(b,T,k)):null;if(b.team===0)K.forceAt=null;/* die Stelle steht vor dem Ausholen fest: Pranke und Maul zielen darauf */b.energy-=k==='slam'?10:6;
+   else{halt(b);if(faceTo(b,T)&&b.cool<=0&&(fig.v||0)<45&&!B.moving(fig)){const sn=b.snap;b.snap=false;if(sn){b.retort=null;b.retorts++;log(b.g.name+' snaps back at '+T.g.name+'.');}const k=sn?(Math.random()<(T.dog?.3:.5)?'swipe':'bite'):chooseAttack(b,T);b.aim=T.id;b.at=human(T)&&(k==='swipe'||k==='bite'||k==='slam')?(b.flayNext&&k==='swipe'?'head':K.forceAt&&b.team===0&&!T.g.body[K.forceAt]?.missing?K.forceAt:humanPart(b,T,k)):null;if(b.team===0)K.forceAt=null;/* die Stelle steht vor dem Ausholen fest: Pranke und Maul zielen darauf */b.energy-=k==='slam'?10:6;if(t>(b.comboUntil||0)){b.combo=0;b.side=0;}else if(k==='swipe')b.side=1-(b.side||0);
      if(k==='pin'){b.victim=T.id;b.interrupt=0;state(b,'pin');}else if(k==='slam'){state(b,'slam');b.phase=0;}
      else if(k==='clinch'){startClinch(b,T);}
      else if(k==='grapple'){b.victim=T.id;b.interrupt=0;state(b,'grapple');b.phase=0;}else if(k==='fling'){b.victim=T.id;b.interrupt=0;b.held=false;state(b,'fling',1.2);}else if(k==='charge'||k==='bluff'||k==='threat'){state(b,k,k==='threat'?2.3:0);if(k==='threat')b.thrForce=true;}
-     else state(b,k,(k==='swipe'?.95+.25*cl(b.bear.weight/400,.3,2):1.25)*(sn?.8:1));}}}}
+     else state(b,k,(k==='swipe'?.95+.25*cl(b.bear.weight/400,.3,2):1.25)*(sn?.8:1)*(b.combo>0&&K.OPT.wirbel?.8:1));}}}}
  animate(b,dt,t);}
 function animate(b,dt,t){const fig=b.fig,P=b.P;over(b,t);B.step(fig,dt,t);fig._R=B.rig(fig,t);if(b.chk)contactCheck(b);// rechnet auch ohne Bild die Haltung weiter (Reihenrechnung)
  // Sand spritzt, wo im Sturm eine Pranke aufsetzt oder abdrückt (B3c2)
