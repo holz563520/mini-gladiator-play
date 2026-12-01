@@ -93,12 +93,15 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
 // Langhaus auf Stelzen, bk-langhaus-*), ganz:'regen' (Tempel-Ganzbild mit Ritualbaum). Notausschalter: Angaben in der Regenwald-Zeile entfernen (weg wieder 'boden-erde').
 // N6c3a (Wüste, 30.11.2026): satzJe gibt einer weiteren Bauklasse einen eigenen Biom-Satz (Wüste: Marmorbauten aus Sandstein, bk-sandstein-*).
 // Notausschalter: satzJe in BIOME entfernen (dann wieder bk-marmor-*).
+// N6c3b (Wüste, Thomas 01.12.2026, Zweig claude/at3-n6c3b-desert): Gassen weg:'wueste-gasse' (gestampfter Lehm), Marktplatz platz:'bk-sandstein-boden',
+// Forum platzM:'wueste-forum' (Fliesenstern statt Marmor), Varianten über bodenVar wie Tundra; Leitgebäude über wueste:{…} (wuesteLeit). Notausschalter:
+// die Angaben in der Wüsten-Zeile entfernen (weg wieder 'boden-sand') bzw. opt.bodenVar:false / opt.wuesteLeit:false.
 function satzVon(B,grund,kl){if(B.satz&&(kl===grund||(B.satzKlassen&&B.satzKlassen.indexOf(kl)>=0)))return B.satz;return B.satzJe&&B.satzJe[kl]||null}
 var BIOME={
  mediterranean:{klasse:'brick',dach:'sattel',wand:STEIN,satz:'putz',pflaster:true,felder:true,boden:BODEN_MM,weg:'boden-weg',baeume:BAEUME_MM,dichte:.16,feld:'bk-feld'},
  grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',satzKlassen:['brick'],satzJe:{marble:'steppehalle'},ganz:'steppe',bilder:'steppe',posten:'steppe',boden:(function(){var m='steppe-gras',l=[],k;for(k=0;k<400;k++)l.push(k%300===11?m+'-c':k%300===137?m+'-d':k%300===251?m+'-e':k%4===1?m+'-a':k%12===6?m+'-b':m);return l})(),weg:'steppe-gasse',platz:'steppe-platz',platzM:'steppe-forum',bodenVar:{'steppe-gasse':{selten:[['d',1/45],['e',1/70],['f',1/90]],ruhig:[['',5],['a',1],['b',3],['c',3]]},'steppe-platz':{selten:[['d',1/60],['e',1/80],['f',1/90]],ruhig:[['',4],['a',3],['b',3],['c',2]]},'steppe-forum':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]}},baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
  broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',satzKlassen:['brick'],bilder:'laub',posten:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
- desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],satzJe:{marble:'sandstein'},bilder:'wueste',posten:'wueste',boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
+ desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],satzJe:{marble:'sandstein'},bilder:'wueste',posten:'wueste',boden:['boden-sand'],weg:'wueste-gasse',platz:'bk-sandstein-boden',platzM:'wueste-forum',bodenVar:{'wueste-gasse':{selten:[['d',1/70],['e',1/90],['f',1/110]],ruhig:[['',6],['a',2],['b',3],['c',1]]},'bk-sandstein-boden':{selten:[['d',1/100],['e',1/80],['f',1/110]],ruhig:[['',5],['a',2],['b',2],['c',1]]},'wueste-forum':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]}},wueste:{brunnen:['wueste-brunnen','wueste-brunnen','wueste-brunnen-a','wueste-brunnen-a','wueste-brunnen-b'],zisterne:['wueste-zisterne','wueste-zisterne','wueste-zisterne-a'],zisterneAb:4,segel:['segel-wueste','segel-wueste','segel-wueste-a','segel-wueste-a','segel-wueste-b','segel-wueste-c','segel-wueste-c','segel-wueste-d','segel-wueste-e'],segelAb:3,segelMax:36,windturm:['wueste-windturm','wueste-windturm','wueste-windturm-a','wueste-windturm-b'],windturmAb:3,windturmMax:4,karawanAb:4},baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],satzJe:{marble:'gneis'},grossPlatz:{ab:4,o:'pflaster-gneis',m:'pflaster-gneisforum'},bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
  savanna:{klasse:'clay-wood',dach:'walm',dachR:OCKER,satz:'rotlehm',satzKlassen:['brick'],satzJe:{marble:'rotlehm'},posten:'savanne',boden:['boden-gras','boden-sand'],weg:'savanne-gasse',platz:'savanne-platz',platzM:'savanne-rat',bodenVar:{'savanne-gasse':{selten:[['d',1/70],['e',1/110],['f',1/90]],ruhig:[['',8],['a',.5],['b',2],['c',3]]},'savanne-platz':{selten:[['d',1/60],['e',1/100],['f',1/120]],ruhig:[['',8],['a',.5],['b',2],['c',2]]},'savanne-rat':{selten:[['b',1/80],['c',1/120]],ruhig:[['',4],['a',2],['d',2]]}},brunnen:['savanne-brunnen','savanne-brunnen-a','savanne-brunnen-b'],schatten:['savanne-schattenbaum','savanne-schattenbaum-a','savanne-schattenbaum-b'],baeume:['baum-akazie','baum-baobab','blume-hohes-gras'],dichte:.07,feld:'boden-erde'},   // N6c5b Gassen, Plätze, Leitgebäude (Notausschalter: Angaben entfernen, opt.platzDinge:false)
  conifer:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:HOLZ,satz:'block',satzKlassen:['brick'],bilder:'taiga',posten:'taiga',boden:['boden-gras','boden-erde'],weg:'boden-erde',baeume:['baum-tanne','baum-birke'],dichte:.32,feld:'bk-feld'},
@@ -1045,7 +1048,7 @@ function plan0(opt){
  if(!elend&&opt.ehrensaeulen!==false)ehrensaeulen(P);
  if(!elend&&opt.marktstaende!==false)marktStaende(P,opt);   // N7f1 Marktstände nach Warengruppen, groß nach Handelsmenge (opt.marktstaende:false = Einheitsstand wie vorher)
  if(!elend){flurPlan(P,opt);dauerDinge(P,opt);pferchZaun(P,opt)}
- if(MW||MS)P.dinge=P.dinge.filter(function(d){return d.rolle==='steg'||d.rolle==='bruecke'||!WELT_Z[P.zellen.charAt(d.j*P.W+d.i)]});if(!elend)leuchtturm(P,opt);   // N7a5a2: nichts Gebautes auf Weltwasser und Weltufer   // N6b4b2 Flurgürtel mit Höfen, Feldern und Feldwegen in Bildfeldern, ganz zum Schluss (Hofhäuser vorn in P.bauten; opt.flur:false = wie vorher)   // N6b3b4 Ehrensäulen am Marktplatz (opt.ehrensaeulen:false = wie vorher)
+ if(MW||MS)P.dinge=P.dinge.filter(function(d){return d.rolle==='steg'||d.rolle==='bruecke'||!WELT_Z[P.zellen.charAt(d.j*P.W+d.i)]});if(!elend){leuchtturm(P,opt);wuesteLeit(P,opt)}   // N7a5a2: nichts Gebautes auf Weltwasser und Weltufer   // N6b4b2 Flurgürtel mit Höfen, Feldern und Feldwegen in Bildfeldern, ganz zum Schluss (Hofhäuser vorn in P.bauten; opt.flur:false = wie vorher)   // N6b3b4 Ehrensäulen am Marktplatz (opt.ehrensaeulen:false = wie vorher)
  if(!elend)platzDinge(P,opt);   // N6c5b Savanne: Brunnen mit Schöpfstelle statt ware-water, Schattenbaum auf jedem Lehmplatz (opt.platzDinge:false = wie vorher)
  if(elendAn(B)&&opt.budenbild!==false&&opt.elendDinge!==false&&(elend||(g>=MAUER_AB&&P.aussen&&P.aussen.buden)))elendDinge(P,seed);   // N6b5b1 Dinge im Elendsviertel (opt.elendDinge:false = wie vorher)
  budenBild(P,opt);   // N6b5a Elendsbuden als Ganzbild (opt.budenbild:false = wie vorher)
@@ -1288,6 +1291,40 @@ function platzDinge(P,opt){var B=BIOME[P.biom];if(!B||(!B.brunnen&&!B.schatten)|
    w=Math.abs(cx-mx)+Math.abs(cy-my)-r*.35+rausch(cx,cy,s+212)*.5;if(w<bw){bw=w;best=c}});
   if(best<0)continue;x=best%W;y=(best/W)|0;F[best]=F[best-1]=F[best-W]=F[best-W-1]=1;
   P.dinge.push({id:B.schatten[Math.floor(rausch(x,y,s+213)*B.schatten.length)],i:x,j:y,w:2,h:2,rolle:'schatten',hz:P.hoehe?P.hoehe.charCodeAt(best)-48:0})}}
+// N6c3b Wüste (Thomas 01.12.2026, Zweig claude/at3-n6c3b-desert): Leitgebäude als Dinge aus BIOME.wueste. Der Brunnen (ware-water) wird Lehmbrunnen,
+// ab Marktflecken Kuppelzisterne (gleiches Feld); ab Dorf Sonnensegel des Basars über freien Marktfeldern (begehbar, Kartei Feld f, Schachbrett, nicht vor Türen);
+// Windtürme neben Häusern auf freiem Grund (Dorf 1, je Stufe +1, höchstens windturmMax); ab Marktflecken eine Karawanserei 3 × 3 auf freiem Grund
+// mit Gasse vor dem Tor (Mitte einer Seite), möglichst weit vom Ortskern. Kosten: einmal je Ort, wenige Läufe über die Planfelder.
+// Notausschalter: wueste im Biom entfernen oder opt.wuesteLeit:false.
+function wuesteLeit(P,opt){var B=BIOME[P.biom],L=B&&B.wueste;if(!L||opt.wuesteLeit===false)return;
+ var W=P.W,WW=W*W,Z=P.zellen,g=P.g|0,sd=P.seed|0,k,x,y,HZ=P.hoehe,st={segel:0,windtuerme:0,karawanserei:null};P.wueste=st;
+ var wahl=function(l,i,j,s){return l[Math.floor(rausch(i,j,sd+s)*l.length)]},hz=function(i,j){return HZ?HZ.charCodeAt(j*W+i)-48:0};
+ P.dinge.forEach(function(d){if(d.rolle==='well'&&d.id===DING.well)d.id=wahl(g>=L.zisterneAb?L.zisterne:L.brunnen,d.i,d.j,201)});
+ var F=new Uint8Array(WW),vor=new Uint8Array(WW);   // 1 Ding, 2 Haus, 3 Abstand zum Windturm
+ P.dinge.forEach(function(o){var w=o.w||1,h=o.h||1,m=o.rolle==='market'?1:0;for(y=o.j-h+1-m;y<=o.j+m;y++)for(x=o.i-w+1-m;x<=o.i+m;x++)if(x>=0&&y>=0&&x<W&&y<W){if(y>o.j-h&&y<=o.j&&x>o.i-w&&x<=o.i)F[y*W+x]=1;else vor[y*W+x]=1}});   // um Marktstände (Theke) bleibt frei
+ P.bauten.forEach(function(b){var r0=b.rund?1:0,bh=b.rund?b.w:b.h;for(y=Math.max(0,b.j-r0);y<Math.min(W,b.j+bh+r0);y++)for(x=Math.max(0,b.i-r0);x<Math.min(W,b.i+b.w+r0);x++)F[y*W+x]=b.id==='shack'||r0?1:2;
+  if(b.tuer){var fx=b.tuer[0]+b.tuer[2],fy=b.tuer[1]+b.tuer[3];if(fx>=0&&fy>=0&&fx<W&&fy<W)vor[fy*W+fx]=1}});
+ if(L.segel&&g>=L.segelAb){var M=new Uint8Array(WW),Q=[],h=0;   // nur die Marktplätze (Plätze mit Ständen), höchstens segelMax Segel
+  P.dinge.forEach(function(o){if(o.rolle==='market'&&o.i>=0&&o.j>=0&&o.i<W&&o.j<W){var q=o.j*W+o.i;if(!M[q]){M[q]=1;Q.push(q)}}});
+  while(h<Q.length){var q0=Q[h++],qx=q0%W,qy=(q0/W)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(r){var xx=qx+r[0],yy=qy+r[1],q=yy*W+xx;if(xx>=0&&yy>=0&&xx<W&&yy<W&&!M[q]&&Z.charAt(q)==='o'){M[q]=1;Q.push(q)}})}
+  Q.sort(function(a,b){return rausch(a%W,(a/W)|0,sd+203)-rausch(b%W,(b/W)|0,sd+203)});
+  var SM=Math.round(L.segelMax*Math.min(1,(g-2)/4));for(h=0;h<Q.length&&st.segel<SM;h++){k=Q[h];x=k%W;y=(k/W)|0;if(Z.charAt(k)!=='o'||F[k]||vor[k]||((x+y)&1))continue;
+   P.dinge.push({id:wahl(L.segel,x,y,204),i:x,j:y,rolle:'segel',hz:hz(x,y)});F[k]=1;st.segel++}}
+ var frei=function(q,i,j){return Z.charAt(q)==='g'&&!F[q]&&!vor[q]&&!flurArt(P,i,j)};
+ if(L.karawanAb&&g>=L.karawanAb){var best=null,bw=-1,c0=(W-1)/2,a2,b2;
+  for(y=0;y+2<W;y++)for(x=0;x+2<W;x++){var ok=true,h0=hz(x,y);for(b2=0;b2<3&&ok;b2++)for(a2=0;a2<3&&ok;a2++)if(!frei((y+b2)*W+x+a2,x+a2,y+b2)||hz(x+a2,y+b2)!==h0)ok=false;
+   if(!ok)continue;var S4=[['sued',x+1,y+3],['ost',x+3,y+1],['west',x-1,y+1],['nord',x+1,y-1]],r=null;
+   for(var s4=0;s4<4&&!r;s4++){var sx=S4[s4][1],sy=S4[s4][2];if(sx>=0&&sy>=0&&sx<W&&sy<W&&Z.charAt(sy*W+sx)==='s'&&!F[sy*W+sx])r=S4[s4][0]}
+   if(!r)continue;var bwert=Math.abs(x+1-c0)+Math.abs(y+1-c0)+rausch(x,y,sd+207);if(bwert>bw){bw=bwert;best=[x,y,r]}}
+  if(best){var id='wueste-karawanserei-'+(rausch(best[0],best[1],sd+208)<.5?1:2)+'-'+best[2];
+   P.dinge.push({id:id,i:best[0]+2,j:best[1]+2,w:3,h:3,rolle:'karawanserei',hz:hz(best[0],best[1])});st.karawanserei={id:id,i:best[0]+2,j:best[1]+2};
+   for(b2=0;b2<3;b2++)for(a2=0;a2<3;a2++)F[(best[1]+b2)*W+best[0]+a2]=1}}
+ if(L.windturm&&g>=L.windturmAb){var n=Math.min(L.windturmMax,g-L.windturmAb+1),K=[],R4=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(y=1;y<W-1;y++)for(x=1;x<W-1;x++){k=y*W+x;if(frei(k,x,y)&&R4.some(function(r){return F[(y+r[1])*W+x+r[0]]===2}))K.push(k)}
+  K.sort(function(a,b){return rausch(a%W,(a/W)|0,sd+205)-rausch(b%W,(b/W)|0,sd+205)});
+  for(var c=0;c<K.length&&st.windtuerme<n;c++){k=K[c];x=k%W;y=(k/W)|0;if(F[k])continue;
+   P.dinge.push({id:wahl(L.windturm,x,y,206),i:x,j:y,rolle:'windturm',hz:hz(x,y)});st.windtuerme++;
+   for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<W&&!F[yy*W+xx])F[yy*W+xx]=3}F[k]=1}}}
 // N6b3b4 Ehrensäulen (Thomas 23.11.2026): nur Biome mit Pflaster (Mittelmeer), ab Marktflecken auf dem Marktplatz, Marktflecken 1, Stadt 2, ab Großstadt 3.
 // Markt = größte zusammenhängende Platzfläche (o) mit einem Marktstand. Stelle: zweite Reihe vom Platzrand (die äußere Reihe bleibt zum Gehen frei),
 // kein Ding darauf, nicht vor oder neben einem Eingang, mindestens EHREN_ABSTAND Felder auseinander; die freien Platzfelder bleiben zusammenhängend.

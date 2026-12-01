@@ -6,7 +6,7 @@
   {"id": "mediterranean", "de": "Mittelmeer-Buschland", "en": "Mediterranean Scrub", "bauweise": "weiß verputzte Häuser, rote Ziegel, Säulen, Weinberge und Olivenhaine am Hang"},
   {"id": "grassland", "de": "Grasland, Steppe", "en": "Grassland", "bauweise": "Holz und Lehm, Pferdekoppeln, Zelte am Rand, weite Felder"},
   {"id": "broadleaf", "de": "Laubwald", "en": "Broadleaf Forest", "bauweise": "Fachwerk und Holz, Palisade, Rodungen, Schweine, Holzstapel"},
-  {"id": "desert", "de": "Wüste", "en": "Desert", "bauweise": "Lehmziegel, flache Dächer, Innenhöfe, Palmen und Oase, Kamele, Sand in den Gassen"},
+  {"id": "desert", "de": "Wüste", "en": "Desert", "bauweise": "Lehmziegel, flache Dächer, Innenhöfe, Palmen und Oase, Kamele, gestampfte Lehmgassen, Marktplatz aus Sandstein mit Sonnensegeln, Karawanserei, Zisterne und Windtürme"},
   {"id": "mountain", "de": "Gebirge", "en": "Mountains", "bauweise": "Steinhäuser in Terrassen am Hang, Burg auf dem Fels, Minenstollen"},
   {"id": "savanna", "de": "Savanne", "en": "Savanna", "bauweise": "Rundhütten mit Strohkegeldach, Dornenzaun (Kral), Rinder, einzelne Schirmakazien"},
   {"id": "conifer", "de": "Nadelwald, Taiga", "en": "Taiga", "bauweise": "Blockhäuser, steile Dächer, Schnee auf den Dächern im Winterbild, Harzfässer"},

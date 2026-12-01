@@ -40287,6 +40287,366 @@
    "name": "Great Crowned Beast Hall Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-steppe-i.json"
+  },
+  {
+   "id": "wueste-gasse",
+   "version": 1,
+   "typ": 22200,
+   "kat": "boden",
+   "name": "Rammed Clay Lane",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse.json"
+  },
+  {
+   "id": "wueste-gasse-a",
+   "version": 1,
+   "typ": 22201,
+   "kat": "boden",
+   "name": "Rammed Clay Lane A",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse-a.json"
+  },
+  {
+   "id": "wueste-gasse-b",
+   "version": 1,
+   "typ": 22202,
+   "kat": "boden",
+   "name": "Rammed Clay Lane B",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse-b.json"
+  },
+  {
+   "id": "wueste-gasse-c",
+   "version": 1,
+   "typ": 22203,
+   "kat": "boden",
+   "name": "Rammed Clay Lane C",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse-c.json"
+  },
+  {
+   "id": "wueste-gasse-d",
+   "version": 1,
+   "typ": 22204,
+   "kat": "boden",
+   "name": "Rammed Clay Lane D",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse-d.json"
+  },
+  {
+   "id": "wueste-gasse-e",
+   "version": 1,
+   "typ": 22205,
+   "kat": "boden",
+   "name": "Rammed Clay Lane E",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse-e.json"
+  },
+  {
+   "id": "wueste-gasse-f",
+   "version": 1,
+   "typ": 22206,
+   "kat": "boden",
+   "name": "Rammed Clay Lane F",
+   "status": "skizze",
+   "datei": "obj/wueste-gasse-f.json"
+  },
+  {
+   "id": "bk-sandstein-boden-a",
+   "version": 1,
+   "typ": 22207,
+   "kat": "boden",
+   "name": "Sandstone Floor A",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden-a.json"
+  },
+  {
+   "id": "bk-sandstein-boden-b",
+   "version": 1,
+   "typ": 22208,
+   "kat": "boden",
+   "name": "Sandstone Floor B",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden-b.json"
+  },
+  {
+   "id": "bk-sandstein-boden-c",
+   "version": 1,
+   "typ": 22209,
+   "kat": "boden",
+   "name": "Sandstone Floor C",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden-c.json"
+  },
+  {
+   "id": "bk-sandstein-boden-d",
+   "version": 1,
+   "typ": 22210,
+   "kat": "boden",
+   "name": "Sandstone Floor D",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden-d.json"
+  },
+  {
+   "id": "bk-sandstein-boden-e",
+   "version": 1,
+   "typ": 22211,
+   "kat": "boden",
+   "name": "Sandstone Floor E",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden-e.json"
+  },
+  {
+   "id": "bk-sandstein-boden-f",
+   "version": 1,
+   "typ": 22212,
+   "kat": "boden",
+   "name": "Sandstone Floor F",
+   "status": "skizze",
+   "datei": "obj/bk-sandstein-boden-f.json"
+  },
+  {
+   "id": "wueste-forum",
+   "version": 1,
+   "typ": 22213,
+   "kat": "boden",
+   "name": "Desert Forum Slabs",
+   "status": "skizze",
+   "datei": "obj/wueste-forum.json"
+  },
+  {
+   "id": "wueste-forum-a",
+   "version": 1,
+   "typ": 22214,
+   "kat": "boden",
+   "name": "Desert Forum Slabs A",
+   "status": "skizze",
+   "datei": "obj/wueste-forum-a.json"
+  },
+  {
+   "id": "wueste-forum-b",
+   "version": 1,
+   "typ": 22215,
+   "kat": "boden",
+   "name": "Desert Forum Slabs B",
+   "status": "skizze",
+   "datei": "obj/wueste-forum-b.json"
+  },
+  {
+   "id": "wueste-forum-c",
+   "version": 1,
+   "typ": 22216,
+   "kat": "boden",
+   "name": "Desert Forum Slabs C",
+   "status": "skizze",
+   "datei": "obj/wueste-forum-c.json"
+  },
+  {
+   "id": "wueste-forum-d",
+   "version": 1,
+   "typ": 22217,
+   "kat": "boden",
+   "name": "Desert Forum Slabs D",
+   "status": "skizze",
+   "datei": "obj/wueste-forum-d.json"
+  },
+  {
+   "id": "segel-wueste",
+   "version": 1,
+   "typ": 22218,
+   "kat": "einrichtung",
+   "name": "Bazaar Sun Sail",
+   "status": "uebernommen",
+   "datei": "obj/segel-wueste.json"
+  },
+  {
+   "id": "segel-wueste-a",
+   "version": 1,
+   "typ": 22219,
+   "kat": "einrichtung",
+   "name": "Bazaar Sun Sail A",
+   "status": "uebernommen",
+   "datei": "obj/segel-wueste-a.json"
+  },
+  {
+   "id": "segel-wueste-b",
+   "version": 1,
+   "typ": 22220,
+   "kat": "einrichtung",
+   "name": "Bazaar Sun Sail B",
+   "status": "uebernommen",
+   "datei": "obj/segel-wueste-b.json"
+  },
+  {
+   "id": "segel-wueste-c",
+   "version": 1,
+   "typ": 22221,
+   "kat": "einrichtung",
+   "name": "Bazaar Sun Sail C",
+   "status": "uebernommen",
+   "datei": "obj/segel-wueste-c.json"
+  },
+  {
+   "id": "segel-wueste-d",
+   "version": 1,
+   "typ": 22222,
+   "kat": "einrichtung",
+   "name": "Bazaar Sun Sail D",
+   "status": "uebernommen",
+   "datei": "obj/segel-wueste-d.json"
+  },
+  {
+   "id": "segel-wueste-e",
+   "version": 1,
+   "typ": 22223,
+   "kat": "einrichtung",
+   "name": "Bazaar Sun Sail E",
+   "status": "uebernommen",
+   "datei": "obj/segel-wueste-e.json"
+  },
+  {
+   "id": "wueste-brunnen",
+   "version": 1,
+   "typ": 22224,
+   "kat": "anlage",
+   "name": "Desert Well",
+   "status": "uebernommen",
+   "datei": "obj/wueste-brunnen.json"
+  },
+  {
+   "id": "wueste-brunnen-a",
+   "version": 1,
+   "typ": 22225,
+   "kat": "anlage",
+   "name": "Desert Well A",
+   "status": "uebernommen",
+   "datei": "obj/wueste-brunnen-a.json"
+  },
+  {
+   "id": "wueste-brunnen-b",
+   "version": 1,
+   "typ": 22226,
+   "kat": "anlage",
+   "name": "Desert Well B",
+   "status": "uebernommen",
+   "datei": "obj/wueste-brunnen-b.json"
+  },
+  {
+   "id": "wueste-zisterne",
+   "version": 1,
+   "typ": 22227,
+   "kat": "anlage",
+   "name": "Domed Cistern",
+   "status": "uebernommen",
+   "datei": "obj/wueste-zisterne.json"
+  },
+  {
+   "id": "wueste-zisterne-a",
+   "version": 1,
+   "typ": 22228,
+   "kat": "anlage",
+   "name": "Domed Cistern A",
+   "status": "uebernommen",
+   "datei": "obj/wueste-zisterne-a.json"
+  },
+  {
+   "id": "wueste-windturm",
+   "version": 1,
+   "typ": 22229,
+   "kat": "anlage",
+   "name": "Wind Tower",
+   "status": "uebernommen",
+   "datei": "obj/wueste-windturm.json"
+  },
+  {
+   "id": "wueste-windturm-a",
+   "version": 1,
+   "typ": 22230,
+   "kat": "anlage",
+   "name": "Wind Tower A",
+   "status": "uebernommen",
+   "datei": "obj/wueste-windturm-a.json"
+  },
+  {
+   "id": "wueste-windturm-b",
+   "version": 1,
+   "typ": 22231,
+   "kat": "anlage",
+   "name": "Wind Tower B",
+   "status": "uebernommen",
+   "datei": "obj/wueste-windturm-b.json"
+  },
+  {
+   "id": "wueste-karawanserei-1-sued",
+   "version": 1,
+   "typ": 22232,
+   "kat": "anlage",
+   "name": "Caravanserai S",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-1-sued.json"
+  },
+  {
+   "id": "wueste-karawanserei-1-ost",
+   "version": 1,
+   "typ": 22233,
+   "kat": "anlage",
+   "name": "Caravanserai E",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-1-ost.json"
+  },
+  {
+   "id": "wueste-karawanserei-1-nord",
+   "version": 1,
+   "typ": 22234,
+   "kat": "anlage",
+   "name": "Caravanserai N",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-1-nord.json"
+  },
+  {
+   "id": "wueste-karawanserei-1-west",
+   "version": 1,
+   "typ": 22235,
+   "kat": "anlage",
+   "name": "Caravanserai W",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-1-west.json"
+  },
+  {
+   "id": "wueste-karawanserei-2-sued",
+   "version": 1,
+   "typ": 22236,
+   "kat": "anlage",
+   "name": "Debtors' Caravanserai S",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-2-sued.json"
+  },
+  {
+   "id": "wueste-karawanserei-2-ost",
+   "version": 1,
+   "typ": 22237,
+   "kat": "anlage",
+   "name": "Debtors' Caravanserai E",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-2-ost.json"
+  },
+  {
+   "id": "wueste-karawanserei-2-nord",
+   "version": 1,
+   "typ": 22238,
+   "kat": "anlage",
+   "name": "Debtors' Caravanserai N",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-2-nord.json"
+  },
+  {
+   "id": "wueste-karawanserei-2-west",
+   "version": 1,
+   "typ": 22239,
+   "kat": "anlage",
+   "name": "Debtors' Caravanserai W",
+   "status": "uebernommen",
+   "datei": "obj/wueste-karawanserei-2-west.json"
   }
  ]
 }
