@@ -20,8 +20,13 @@
 // N12cb (28.11.2026, Regel 20): Im Tormodus der Anlage (attraktion.js rec.m) kommen die Zuschauer am Eingangshäuschen an der Straße an, die Schlange führt
 // von dort über den Queue Path zum Tor (vorn = Feld vor Tür IN), drinnen geht es ab dem Tor zum Platz, hinaus durch Tür OUT und über den Weg vom Tor
 // zum Ausgangshäuschen, dann heim. Alte Anlagen (Häuschen am Rand) wie bisher. Rechnung, Kosten und Spielstand unverändert (ein Heimweg je Ankunftspunkt).
+// SB12 (01.12.2026): Der Einlass schafft höchstens einen Zuschauer je V_TAKT Ticks (Schlange 1 Feld/s, Abstand ½ Feld), 200 Zuschauer brauchen also ~100 s; der Ruf
+// der Kämpfer (arena.js RUF, 75 s vor dem Kampf) reichte nie. Darum beginnen die Zuschauer je nach Schlangenlänge früher: Vorlauf = Anreise V_WEG + Schlange
+// (1 Feld/s) + Einlass soll × V_TAKT + Gang zum Platz V_DRIN + Spielraum V_PUFFER, mindestens wie bisher (KAMPF − RUF), höchstens V_MAX vor dem Kampf; nur bei offener
+// Arena (sonst wie bisher zum Ruf). Kein Spielstand (Beginn b.t0 wie bisher), Schlangenlänge einmal je Änderung der Anlage. Notausschalter ?sb12=0.
 (function(root){
 'use strict';
+function AR(){return root.AT3ARENA||(typeof module!=='undefined'&&module.exports?require('./arena.js'):null)}
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
 function WE(){return root.AT3WEGSTROM||(typeof module!=='undefined'&&module.exports?require('./wegstrom.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
@@ -34,6 +39,8 @@ function SITZE(){var N=typeof module!=='undefined'&&module.exports;if(TYP==='san
 var ST=64, WX=ST*9600, WY=ST*4800, M31=2147483647, STAND=1, MELD=9, TYPEN=60;
 // Vorschlagswerte (Ticks: 20 = 1 s)
 var ZUSCHAUER=40, TICKET=1, SPAWN=400, EIN=5, ABSTAND=128, SCHRITT_Q=13, WEIT=30, ORTE_MAX=3, GEHEN=400, MAX_V=2048, MAX_PF=4096;
+var V_WEG=1200, V_DRIN=300, V_PUFFER=400, V_TAKT=10, V_MAX=5400;      // SB12: Vorschläge (Regel 11), Ticks
+var SB12=!(root.location&&/[?&]sb12=0/.test(root.location.search||''));
 var LEN_O=256000, LEN_D=362039, VF=128;      // wie personen.js: Tempo 100 = 1 Feld/s
 var B_HIN=1, B_SCHLANGE=2, B_HINEIN=3, B_SITZT=4, B_HINAUS=5, B_HEIM=6, B_KEHRT=7, B_RAUS=8, ZUST=['','arrives','queues','enters','seated','leaves','home','turns','backs'];
 var DX=[0,-1,0,1], DY=[-1,0,1,0];
@@ -66,6 +73,15 @@ function punkt(z,cx,cy,ox,oy){var dx=rel(ox,cx),dy=oy-cy,L=Math.floor(Math.sqrt(
  for(var r=0;r<=8;r++)for(var v=-r;v<=r;v++)for(var u=-r;u<=r;u++){if(Math.max(Math.abs(u),Math.abs(v))!==r)continue;var X=um(px+u),Y=py+v;if(Y<1||Y>=WY-1||!P.gangbar(z,X,Y))continue;
   if(normal(BAU().wegTyp(z,X,Y,C)))return[X,Y];if(!erst)erst=[X,Y]}
  return erst}
+
+// ── SB12: früherer Ruf der Zuschauer ──
+var VK=typeof WeakMap!=='undefined'?new WeakMap():null;
+function schlangeLang(z,anl){var c=VK&&VK.get(anl);if(c&&c.v===anl.v&&c.x===anl.x&&c.y===anl.y)return c.n;var K=ATT().kette(z,anl),n=K?K.length>>1:0;
+ if(VK)VK.set(anl,{v:anl.v,x:anl.x,y:anl.y,n:n});return n}
+function vorlauf(z,anl,t){var A=AR(),soll=Math.min(SITZE().plaetze.length,ZUSCHAUER*(t.skulls|0));
+ return Math.max(A.KAMPF-A.RUF,Math.min(V_MAX,V_WEG+schlangeLang(z,anl)*20+soll*V_TAKT+V_DRIN+V_PUFFER))}
+function frueh(z,t,anl){if(!SB12||t.zu>=1||z.tick%20||!anl.offen)return false;var A=AR();if(!A)return false;var p=z.tick-t.tag*A.TAG;
+ return p>=A.KAMPF-V_MAX&&p<A.RUF&&p>=A.KAMPF-vorlauf(z,anl,t)}
 
 // ── Termin beginnt (Ruf) ──
 function neu(z,a,r,t){var anl=r.anl,S=SITZE(),b={id:t.id,rng:((t.seed^0x2545f491)>>>0)||1,soll:0,n:0,t0:z.tick,nid:1,sp:[],P:[],W:[],v:[],Q:[],K:null,kv:-1,
@@ -101,6 +117,7 @@ function finde(b,id){for(var i=0;i<b.v.length;i++)if(b.v[i].id===id)return b.v[i
 // ── Ende (Ergebnis, Absage): alle gehen. Gibt die Zahl derer zurück, die drin sind (sitzen oder zum Platz gehen). ──
 function ende(z,r){var b=r.bes;if(!b)return 0;var n=0;b.ende=1;b.soll=b.n;
  for(var i=0;i<b.v.length;i++){var v=b.v[i];if(v.st===B_SITZT||v.st===B_HINEIN){n++;if(v.st===B_SITZT)v.t=z.tick+bis(b,GEHEN)}}
+ if(SB12)schliessen(b);      // SB12: wer noch ansteht, kehrt um (vorher blieb er für immer in der Schlange, und zu keinem späteren Kampf kam mehr Publikum)
  return n}
 function schliessen(b){for(var i=0;i<b.v.length;i++){var v=b.v[i];if(v.st===B_HIN)kehren(b,v);else if(v.st===B_SCHLANGE)v.st=B_RAUS}b.Q=[]}
 
@@ -110,7 +127,8 @@ function wechsel(r){var b=r.bes,anl=r.anl;if(!b||!anl)return;TYP=anl.typ;b.v=b.v
 // ── Ein Tick (aus arena.js, nur große Arena) ──
 function schritt(z,a,r){var t=r.termin,b=r.bes,anl=r.anl;if(anl)TYP=anl.typ;
  if(b&&!b.v.length&&(!t||t.id!==b.id))r.bes=b=null;      // fertig: alle weg, Termin vorbei (Wege und Plätze vergessen)
- if(!b){if(t&&t.zu>=1&&anl&&anl.x>=0){r.bes=b=neu(z,a,r,t);a.zaehler++}else return}
+ if(!b){if(t&&anl&&anl.x>=0&&(t.zu>=1||frueh(z,t,anl))){      // SB12: offen auch vor dem Ruf
+  r.bes=b=neu(z,a,r,t);a.zaehler++}else return}
  if(anl.x!==b.ax||anl.y!==b.ay){b.v=b.v.filter(function(v){return v.st===B_HIN||v.st===B_KEHRT||v.st===B_HEIM});b.Q=[];b.K=null;b.ende=1;b.sitz.fill(0)}      // versetzt
  if(!b.ende&&(!t||t.id!==b.id)){ende(z,r)}
  if(anl.v!==b.kv){b.kv=anl.v;var K=anl.offen?ATT().kette(z,anl):null;if(K)b.K=K;else if(!b.ende){schliessen(b);b.soll=b.n}}
@@ -146,7 +164,7 @@ function kurzK(b){var c=zaehlen(b);return[b.sp.length,b.soll,b.n,c.hin,c.schlang
 function herkunft(z,b){var a=z&&z.gla,O=a&&a.orte||[],A=z&&z.wg&&z.wg.ans,vk=A&&A.vk;
  return b.sp.map(function(s){var k=s[3]<0?0:ORTE_MAX-s[2],o=O[k];if(!o)return[0,''];var ku=vk&&vk.vol&&vk.vol[o[0]]?vk.tab[vk.vol[o[0]]-1]>>>24:0;return[ku,o[4]||'']})}
 function kurz(r,z){var b=r&&r.bes;if(!b)return null;var c=zaehlen(b);return{id:b.id,soll:b.soll,kommen:b.n,hin:c.hin,schlange:c.schlange,drin:c.drin+c.sitzen,sitzen:c.sitzen,gehen:c.gehen,
- tickets:b.tk,ende:b.ende,ohne:b.ohne,plaetze:b.sitz.length,frei:frei(b),her:herkunft(z,b)}}
+ tickets:b.tk,ende:b.ende,ohne:b.ohne,t0:b.t0,plaetze:b.sitz.length,frei:frei(b),her:herkunft(z,b)}}
 // Je Zuschauer MELD Zahlen: Nummer, Lage x und y in 1/256 Feld (draußen und in der Schlange; drinnen das Häuschen bzw. der Platz), Zustand, Typ (0–59),
 // Platz (−1 keiner), Fortschritt drinnen 0–256 (zum Platz bzw. zum Ausgang), Richtung, Ankunftspunkt (AR2b: Herkunft über kurz().her)
 function meld(z){var r=z.gla&&z.gla.ar,b=r&&r.bes;if(!b)return new Int32Array(1);if(r.anl)TYP=r.anl.typ;var n=b.v.length,A=new Int32Array(1+n*MELD),S=SITZE().plaetze,anl=r.anl,K=b.K;A[0]=n;
@@ -189,6 +207,7 @@ function ausStand(d,typ){if(d==null)return null;TYP=typ||'sandgrube';var S=SITZE
  b=JSON.parse(JSON.stringify(d));delete b.format;b.v=V;b.zk='';return b}
 
 var BES={STAND:STAND,MELD:MELD,ZUST:ZUST,ZUSCHAUER:ZUSCHAUER,TICKET:TICKET,SPAWN:SPAWN,EIN:EIN,GEHEN:GEHEN,WEIT:WEIT,B_HIN:B_HIN,B_SCHLANGE:B_SCHLANGE,B_HINEIN:B_HINEIN,B_SITZT:B_SITZT,
- B_HINAUS:B_HINAUS,B_HEIM:B_HEIM,B_KEHRT:B_KEHRT,B_RAUS:B_RAUS,adel:adel,weg:weg,schritt:schritt,wechsel:wechsel,ende:ende,zaehlen:zaehlen,kurz:kurz,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand};
+ B_HINAUS:B_HINAUS,B_HEIM:B_HEIM,B_KEHRT:B_KEHRT,B_RAUS:B_RAUS,adel:adel,weg:weg,schritt:schritt,wechsel:wechsel,ende:ende,zaehlen:zaehlen,kurz:kurz,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand,
+ vorlauf:vorlauf,sb12An:function(v){if(v!=null)SB12=!!v;return SB12}};
 if(typeof module!=='undefined'&&module.exports)module.exports=BES;else root.AT3BES=BES;
 })(typeof self!=='undefined'?self:this);

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='e571f313', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='6b945dc8', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -930,7 +930,7 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
  if(A.gross&&A.anlage)info=OBJTXT[A.anlage.id+'.info']||info;
  h='<b>'+esc(t('arena.titel'))+'</b>'+(info&&!still?'<br><span class="leise">'+esc(info)+'</span>':'')+(A.gross&&A.anlage?'<br><span class="'+(A.anlage.offen?'leise':'schlecht')+'">'+esc(attZustand(A.anlage))+'</span>':'');      // AR1c1: offen/zu
  if(T)h+='<br>'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+'<br><span class="leise">'+esc(t('arena.kaempfer',{n:T.ids.map(personName).join(', ')}))+'</span><br><span class="leise">'+
-  esc(t('arena.zu'+T.zu,{da:A.da|0,n:T.ids.length}))+'</span>'+(A.bes?'<br><span class="'+(A.bes.ohne?'schlecht':'leise')+'">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br>'+(T.zu===2?'<button class="knopf klein" data-arena="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf klein" data-arena="ergebnis">'+esc(t('arena.nurerg'))+'</button> ':'')+'<button class="knopf klein" data-arena="absage">'+esc(t('arena.absage'))+'</button>';
+  esc(t('arena.zu'+T.zu+sb12Leer(A,T),{da:A.da|0,n:T.ids.length}))+'</span>'+(A.bes?'<br><span class="'+(A.bes.ohne?'schlecht':'leise')+'">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br>'+(T.zu===2?'<button class="knopf klein" data-arena="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf klein" data-arena="ergebnis">'+esc(t('arena.nurerg'))+'</button> ':'')+'<button class="knopf klein" data-arena="absage">'+esc(t('arena.absage'))+'</button>';
  else h+='<br><span class="leise">'+esc(A.letzt?arenaLetzt(A.letzt):t('arena.frei'))+'</span>'+(A.bes&&A.bes.ende&&arenaZuschauer(A.bes)?'<br><span class="leise">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br><button class="knopf klein" data-arena="wahl">'+esc(t('arena.planen'))+'</button>';
  if(A.gefallen)h+='<br><span class="leise">'+esc(t('arena.gefallen.zahl',{n:A.gefallen}))+'</span>';
  if(A.gross&&A.anlage&&!A.anlage.offen){asvLaden();if(ASV)h+=ASV.knopf(A.anlage)}      // N12gb: Anschluss vorschlagen
@@ -956,11 +956,13 @@ function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q
 function arenaSenden(D,erg){KERN.befehl('arenaErgebnis',{id:D.termin.id,praemie:Math.max(0,erg.praemie|0),gewonnen:erg.gewonnen?1:0,auf:erg.auf||null,
   spekt:Math.max(0,Math.min(100000,Math.round((+erg.spekt||1)*100))),ruhm:Math.max(0,Math.min(10000,Math.round((+erg.ruhmMul||1)*1000))),angesehen:erg.angesehen===false?0:1,
   einheiten:erg.einheiten.map(function(u){return{key:u.key,g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache}})})}
+// SB12: „The crowd is seated“ nur, wenn wirklich jemand sitzt (große Arena mit echten Zuschauern); Notausschalter ?sb12=0
+function sb12Leer(A,T){return T&&T.zu===2&&A&&A.bes&&!(A.bes.sitzen>0)&&!/[?&]sb12=0/.test(location.search)?'.leer':''}
 function arenaFrage(){var A=GLAD&&GLAD.arena,T=A&&A.termin;if(!T||ARENA_OFFEN||$('arenaFrage'))return;arenaPause();
  var d=document.createElement('div');d.id='arenaFrage';d.className='arena-frage';
- d.innerHTML='<div class="arena-frage-box"><b>'+esc(t('arena.frage'))+'</b><br><span class="leise">'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+'</span><br><span class="leise">'+esc(t('arena.frage.leise'))+'</span><br>'+
+ var fq=t('arena.frage'+sb12Leer(A,T));d.innerHTML='<div class="arena-frage-box"><b>'+esc(fq)+'</b><br><span class="leise">'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+'</span><br><span class="leise">'+esc(t('arena.frage.leise'))+'</span><br>'+
   '<button class="knopf" data-wahl="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+esc(t('arena.nurerg'))+'</button></div>';
- document.body.appendChild(d);sprich(t('arena.frage')+' '+t('arena.frage.leise'));
+ document.body.appendChild(d);sprich(fq+' '+t('arena.frage.leise'));
  [].forEach.call(d.querySelectorAll('[data-wahl]'),function(b){b.onclick=function(){d.remove();arenaWeiter();if(b.dataset.wahl==='kampf')arenaFenster('kampf');else arenaNurErgebnis()}})}
 function arenaNurErgebnis(){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.rechnet');var D=null;
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
