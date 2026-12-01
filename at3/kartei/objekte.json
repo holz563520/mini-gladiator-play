@@ -40647,6 +40647,1473 @@
    "name": "Debtors' Caravanserai W",
    "status": "uebernommen",
    "datei": "obj/wueste-karawanserei-2-west.json"
+  },
+  {
+   "id": "nadel-gasse",
+   "version": 1,
+   "typ": 25200,
+   "kat": "boden",
+   "name": "Corduroy Road",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse.json"
+  },
+  {
+   "id": "nadel-gasse-a",
+   "version": 1,
+   "typ": 25201,
+   "kat": "boden",
+   "name": "Corduroy Road A",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse-a.json"
+  },
+  {
+   "id": "nadel-gasse-b",
+   "version": 1,
+   "typ": 25202,
+   "kat": "boden",
+   "name": "Corduroy Road B",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse-b.json"
+  },
+  {
+   "id": "nadel-gasse-c",
+   "version": 1,
+   "typ": 25203,
+   "kat": "boden",
+   "name": "Corduroy Road C",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse-c.json"
+  },
+  {
+   "id": "nadel-gasse-d",
+   "version": 1,
+   "typ": 25204,
+   "kat": "boden",
+   "name": "Corduroy Road D",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse-d.json"
+  },
+  {
+   "id": "nadel-gasse-e",
+   "version": 1,
+   "typ": 25205,
+   "kat": "boden",
+   "name": "Corduroy Road E",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse-e.json"
+  },
+  {
+   "id": "nadel-gasse-f",
+   "version": 1,
+   "typ": 25206,
+   "kat": "boden",
+   "name": "Corduroy Road F",
+   "status": "skizze",
+   "datei": "obj/nadel-gasse-f.json"
+  },
+  {
+   "id": "nadel-platz",
+   "version": 1,
+   "typ": 25207,
+   "kat": "boden",
+   "name": "Timber Yard",
+   "status": "skizze",
+   "datei": "obj/nadel-platz.json"
+  },
+  {
+   "id": "nadel-platz-a",
+   "version": 1,
+   "typ": 25208,
+   "kat": "boden",
+   "name": "Timber Yard A",
+   "status": "skizze",
+   "datei": "obj/nadel-platz-a.json"
+  },
+  {
+   "id": "nadel-platz-b",
+   "version": 1,
+   "typ": 25209,
+   "kat": "boden",
+   "name": "Timber Yard B",
+   "status": "skizze",
+   "datei": "obj/nadel-platz-b.json"
+  },
+  {
+   "id": "nadel-platz-c",
+   "version": 1,
+   "typ": 25210,
+   "kat": "boden",
+   "name": "Timber Yard C",
+   "status": "skizze",
+   "datei": "obj/nadel-platz-c.json"
+  },
+  {
+   "id": "nadel-platz-d",
+   "version": 1,
+   "typ": 25211,
+   "kat": "boden",
+   "name": "Timber Yard D",
+   "status": "skizze",
+   "datei": "obj/nadel-platz-d.json"
+  },
+  {
+   "id": "nadel-platz-e",
+   "version": 1,
+   "typ": 25212,
+   "kat": "boden",
+   "name": "Timber Yard E",
+   "status": "skizze",
+   "datei": "obj/nadel-platz-e.json"
+  },
+  {
+   "id": "nadel-platz-f",
+   "version": 1,
+   "typ": 25213,
+   "kat": "boden",
+   "name": "Timber Yard F",
+   "status": "skizze",
+   "datei": "obj/nadel-platz-f.json"
+  },
+  {
+   "id": "nadel-forum",
+   "version": 1,
+   "typ": 25214,
+   "kat": "boden",
+   "name": "Plank Square",
+   "status": "skizze",
+   "datei": "obj/nadel-forum.json"
+  },
+  {
+   "id": "nadel-forum-a",
+   "version": 1,
+   "typ": 25215,
+   "kat": "boden",
+   "name": "Plank Square A",
+   "status": "skizze",
+   "datei": "obj/nadel-forum-a.json"
+  },
+  {
+   "id": "nadel-forum-b",
+   "version": 1,
+   "typ": 25216,
+   "kat": "boden",
+   "name": "Plank Square B",
+   "status": "skizze",
+   "datei": "obj/nadel-forum-b.json"
+  },
+  {
+   "id": "nadel-forum-c",
+   "version": 1,
+   "typ": 25217,
+   "kat": "boden",
+   "name": "Plank Square C",
+   "status": "skizze",
+   "datei": "obj/nadel-forum-c.json"
+  },
+  {
+   "id": "nadel-forum-d",
+   "version": 1,
+   "typ": 25218,
+   "kat": "boden",
+   "name": "Plank Square D",
+   "status": "skizze",
+   "datei": "obj/nadel-forum-d.json"
+  },
+  {
+   "id": "bk-blockhalle-boden",
+   "version": 1,
+   "typ": 25219,
+   "kat": "boden",
+   "name": "Hall Floor",
+   "status": "skizze",
+   "datei": "obj/bk-blockhalle-boden.json"
+  },
+  {
+   "id": "bk-blockhalle-rang",
+   "version": 1,
+   "typ": 25220,
+   "kat": "boden",
+   "name": "Plank Tiers",
+   "status": "skizze",
+   "datei": "obj/bk-blockhalle-rang.json"
+  },
+  {
+   "id": "bk-blockhalle-schild",
+   "version": 1,
+   "typ": 25221,
+   "kat": "einrichtung",
+   "name": "Hall Sign",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-schild.json"
+  },
+  {
+   "id": "bk-blockhalle-wand",
+   "version": 1,
+   "typ": 25222,
+   "kat": "wand",
+   "name": "Hall Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-a",
+   "version": 1,
+   "typ": 25223,
+   "kat": "wand",
+   "name": "Hall Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-a.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-b",
+   "version": 1,
+   "typ": 25224,
+   "kat": "wand",
+   "name": "Hall Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-b.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-c",
+   "version": 1,
+   "typ": 25225,
+   "kat": "wand",
+   "name": "Hall Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-c.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-d",
+   "version": 1,
+   "typ": 25226,
+   "kat": "wand",
+   "name": "Hall Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-d.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-e",
+   "version": 1,
+   "typ": 25227,
+   "kat": "wand",
+   "name": "Hall Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-e.json"
+  },
+  {
+   "id": "bk-blockhalle-tuer",
+   "version": 1,
+   "typ": 25228,
+   "kat": "wand",
+   "name": "Hall Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-tuer.json"
+  },
+  {
+   "id": "bk-blockhalle-tuer-a",
+   "version": 1,
+   "typ": 25229,
+   "kat": "wand",
+   "name": "Hall Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-tuer-a.json"
+  },
+  {
+   "id": "bk-blockhalle-fenster",
+   "version": 1,
+   "typ": 25230,
+   "kat": "wand",
+   "name": "Hall Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-fenster.json"
+  },
+  {
+   "id": "bk-blockhalle-fenster-a",
+   "version": 1,
+   "typ": 25231,
+   "kat": "wand",
+   "name": "Hall Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-fenster-a.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-oben",
+   "version": 1,
+   "typ": 25232,
+   "kat": "wand",
+   "name": "Hall Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-oben.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-oben-a",
+   "version": 1,
+   "typ": 25233,
+   "kat": "wand",
+   "name": "Hall Upper Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-oben-a.json"
+  },
+  {
+   "id": "bk-blockhalle-wand-oben-b",
+   "version": 1,
+   "typ": 25234,
+   "kat": "wand",
+   "name": "Hall Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-wand-oben-b.json"
+  },
+  {
+   "id": "bk-block-dach-flach-d",
+   "version": 1,
+   "typ": 25235,
+   "kat": "dach",
+   "name": "Log Flat Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-block-dach-flach-d.json"
+  },
+  {
+   "id": "bk-block-boden",
+   "version": 1,
+   "typ": 25236,
+   "kat": "boden",
+   "name": "Log House Floor",
+   "status": "skizze",
+   "datei": "obj/bk-block-boden.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i",
+   "version": 1,
+   "typ": 25237,
+   "kat": "dach",
+   "name": "Tar Shingled Roof Slope, Right",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-a",
+   "version": 1,
+   "typ": 25238,
+   "kat": "dach",
+   "name": "Tar Shingle Right A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-b",
+   "version": 1,
+   "typ": 25239,
+   "kat": "dach",
+   "name": "Tar Shingle Right B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-c",
+   "version": 1,
+   "typ": 25240,
+   "kat": "dach",
+   "name": "Tar Shingle Right C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-d",
+   "version": 1,
+   "typ": 25241,
+   "kat": "dach",
+   "name": "Tar Shingle Right D",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-e",
+   "version": 1,
+   "typ": 25242,
+   "kat": "dach",
+   "name": "Tar Shingle Right E",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-f",
+   "version": 1,
+   "typ": 25243,
+   "kat": "dach",
+   "name": "Tar Shingle Right F",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-k",
+   "version": 1,
+   "typ": 25244,
+   "kat": "dach",
+   "name": "Tar Shingle Right Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-k-a",
+   "version": 1,
+   "typ": 25245,
+   "kat": "dach",
+   "name": "Tar Shingle Right Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-k-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-k-b",
+   "version": 1,
+   "typ": 25246,
+   "kat": "dach",
+   "name": "Tar Shingle Right Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-k-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-k-c",
+   "version": 1,
+   "typ": 25247,
+   "kat": "dach",
+   "name": "Tar Shingle Right Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-k-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-kn",
+   "version": 1,
+   "typ": 25248,
+   "kat": "dach",
+   "name": "Tar Shingle Right Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-kn-a",
+   "version": 1,
+   "typ": 25249,
+   "kat": "dach",
+   "name": "Tar Right Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-kn-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-kn-b",
+   "version": 1,
+   "typ": 25250,
+   "kat": "dach",
+   "name": "Tar Right Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-kn-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-kn-c",
+   "version": 1,
+   "typ": 25251,
+   "kat": "dach",
+   "name": "Tar Right Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-kn-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-ks",
+   "version": 1,
+   "typ": 25252,
+   "kat": "dach",
+   "name": "Tar Shingle Right Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-ks-a",
+   "version": 1,
+   "typ": 25253,
+   "kat": "dach",
+   "name": "Tar Right Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-ks-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-ks-b",
+   "version": 1,
+   "typ": 25254,
+   "kat": "dach",
+   "name": "Tar Right Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-ks-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-ks-c",
+   "version": 1,
+   "typ": 25255,
+   "kat": "dach",
+   "name": "Tar Right Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-ks-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-n",
+   "version": 1,
+   "typ": 25256,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-n-a",
+   "version": 1,
+   "typ": 25257,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-n-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-n-b",
+   "version": 1,
+   "typ": 25258,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-n-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-n-c",
+   "version": 1,
+   "typ": 25259,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-n-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-r",
+   "version": 1,
+   "typ": 25260,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 25261,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 25262,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-r-c",
+   "version": 1,
+   "typ": 25263,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-r-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rn",
+   "version": 1,
+   "typ": 25264,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rn-a",
+   "version": 1,
+   "typ": 25265,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rn-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rn-b",
+   "version": 1,
+   "typ": 25266,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rn-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rn-c",
+   "version": 1,
+   "typ": 25267,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rn-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rs",
+   "version": 1,
+   "typ": 25268,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rs-a",
+   "version": 1,
+   "typ": 25269,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rs-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rs-b",
+   "version": 1,
+   "typ": 25270,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rs-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-rs-c",
+   "version": 1,
+   "typ": 25271,
+   "kat": "dach",
+   "name": "Tar Shingle Right Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-rs-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-s",
+   "version": 1,
+   "typ": 25272,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-s-a",
+   "version": 1,
+   "typ": 25273,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-s-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-s-b",
+   "version": 1,
+   "typ": 25274,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-s-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-i-s-c",
+   "version": 1,
+   "typ": 25275,
+   "kat": "dach",
+   "name": "Tar Shingle Right Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-i-s-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j",
+   "version": 1,
+   "typ": 25276,
+   "kat": "dach",
+   "name": "Tar Shingled Roof Slope, Front",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-a",
+   "version": 1,
+   "typ": 25277,
+   "kat": "dach",
+   "name": "Tar Shingle Front A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-b",
+   "version": 1,
+   "typ": 25278,
+   "kat": "dach",
+   "name": "Tar Shingle Front B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-c",
+   "version": 1,
+   "typ": 25279,
+   "kat": "dach",
+   "name": "Tar Shingle Front C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-d",
+   "version": 1,
+   "typ": 25280,
+   "kat": "dach",
+   "name": "Tar Shingle Front D",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-e",
+   "version": 1,
+   "typ": 25281,
+   "kat": "dach",
+   "name": "Tar Shingle Front E",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-f",
+   "version": 1,
+   "typ": 25282,
+   "kat": "dach",
+   "name": "Tar Shingle Front F",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-k",
+   "version": 1,
+   "typ": 25283,
+   "kat": "dach",
+   "name": "Tar Shingle Front Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-k-a",
+   "version": 1,
+   "typ": 25284,
+   "kat": "dach",
+   "name": "Tar Shingle Front Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-k-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-k-b",
+   "version": 1,
+   "typ": 25285,
+   "kat": "dach",
+   "name": "Tar Shingle Front Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-k-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-k-c",
+   "version": 1,
+   "typ": 25286,
+   "kat": "dach",
+   "name": "Tar Shingle Front Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-k-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-kn",
+   "version": 1,
+   "typ": 25287,
+   "kat": "dach",
+   "name": "Tar Shingle Front Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-kn-a",
+   "version": 1,
+   "typ": 25288,
+   "kat": "dach",
+   "name": "Tar Front Ridge+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-kn-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-kn-b",
+   "version": 1,
+   "typ": 25289,
+   "kat": "dach",
+   "name": "Tar Front Ridge+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-kn-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-kn-c",
+   "version": 1,
+   "typ": 25290,
+   "kat": "dach",
+   "name": "Tar Front Ridge+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-kn-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-ks",
+   "version": 1,
+   "typ": 25291,
+   "kat": "dach",
+   "name": "Tar Shingle Front Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-ks-a",
+   "version": 1,
+   "typ": 25292,
+   "kat": "dach",
+   "name": "Tar Front Ridge+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-ks-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-ks-b",
+   "version": 1,
+   "typ": 25293,
+   "kat": "dach",
+   "name": "Tar Front Ridge+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-ks-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-ks-c",
+   "version": 1,
+   "typ": 25294,
+   "kat": "dach",
+   "name": "Tar Front Ridge+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-ks-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-n",
+   "version": 1,
+   "typ": 25295,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-n-a",
+   "version": 1,
+   "typ": 25296,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-n-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-n-b",
+   "version": 1,
+   "typ": 25297,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-n-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-n-c",
+   "version": 1,
+   "typ": 25298,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-n-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-r",
+   "version": 1,
+   "typ": 25299,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-r-a",
+   "version": 1,
+   "typ": 25300,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-r-b",
+   "version": 1,
+   "typ": 25301,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-r-c",
+   "version": 1,
+   "typ": 25302,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-r-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rn",
+   "version": 1,
+   "typ": 25303,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rn-a",
+   "version": 1,
+   "typ": 25304,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable L A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rn-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rn-b",
+   "version": 1,
+   "typ": 25305,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable L B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rn-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rn-c",
+   "version": 1,
+   "typ": 25306,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable L C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rn-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rs",
+   "version": 1,
+   "typ": 25307,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rs-a",
+   "version": 1,
+   "typ": 25308,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rs-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rs-b",
+   "version": 1,
+   "typ": 25309,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rs-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-rs-c",
+   "version": 1,
+   "typ": 25310,
+   "kat": "dach",
+   "name": "Tar Shingle Front Eave+Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-rs-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-s",
+   "version": 1,
+   "typ": 25311,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-s-a",
+   "version": 1,
+   "typ": 25312,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable R A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-s-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-s-b",
+   "version": 1,
+   "typ": 25313,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable R B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-s-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-ab-j-s-c",
+   "version": 1,
+   "typ": 25314,
+   "kat": "dach",
+   "name": "Tar Shingle Front Gable R C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-ab-j-s-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i",
+   "version": 1,
+   "typ": 25315,
+   "kat": "dach",
+   "name": "Tar Shingled Roof Slope, Left",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-a",
+   "version": 1,
+   "typ": 25316,
+   "kat": "dach",
+   "name": "Tar Shingle Left A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-b",
+   "version": 1,
+   "typ": 25317,
+   "kat": "dach",
+   "name": "Tar Shingle Left B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-c",
+   "version": 1,
+   "typ": 25318,
+   "kat": "dach",
+   "name": "Tar Shingle Left C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-d",
+   "version": 1,
+   "typ": 25319,
+   "kat": "dach",
+   "name": "Tar Shingle Left D",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-k",
+   "version": 1,
+   "typ": 25320,
+   "kat": "dach",
+   "name": "Tar Shingle Left Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-kn",
+   "version": 1,
+   "typ": 25321,
+   "kat": "dach",
+   "name": "Tar Shingle Left Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-ks",
+   "version": 1,
+   "typ": 25322,
+   "kat": "dach",
+   "name": "Tar Shingle Left Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-n",
+   "version": 1,
+   "typ": 25323,
+   "kat": "dach",
+   "name": "Tar Shingle Left Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-r",
+   "version": 1,
+   "typ": 25324,
+   "kat": "dach",
+   "name": "Tar Shingle Left Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-rn",
+   "version": 1,
+   "typ": 25325,
+   "kat": "dach",
+   "name": "Tar Shingle Left Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-rs",
+   "version": 1,
+   "typ": 25326,
+   "kat": "dach",
+   "name": "Tar Shingle Left Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-i-s",
+   "version": 1,
+   "typ": 25327,
+   "kat": "dach",
+   "name": "Tar Shingle Left Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j",
+   "version": 1,
+   "typ": 25328,
+   "kat": "dach",
+   "name": "Tar Shingled Roof Slope, Rear",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-a",
+   "version": 1,
+   "typ": 25329,
+   "kat": "dach",
+   "name": "Tar Shingle Rear A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-b",
+   "version": 1,
+   "typ": 25330,
+   "kat": "dach",
+   "name": "Tar Shingle Rear B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-c",
+   "version": 1,
+   "typ": 25331,
+   "kat": "dach",
+   "name": "Tar Shingle Rear C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-d",
+   "version": 1,
+   "typ": 25332,
+   "kat": "dach",
+   "name": "Tar Shingle Rear D",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-k",
+   "version": 1,
+   "typ": 25333,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-kn",
+   "version": 1,
+   "typ": 25334,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-ks",
+   "version": 1,
+   "typ": 25335,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-n",
+   "version": 1,
+   "typ": 25336,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-r",
+   "version": 1,
+   "typ": 25337,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-rn",
+   "version": 1,
+   "typ": 25338,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-rs",
+   "version": 1,
+   "typ": 25339,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-auf-j-s",
+   "version": 1,
+   "typ": 25340,
+   "kat": "dach",
+   "name": "Tar Shingle Rear Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-flach",
+   "version": 1,
+   "typ": 25341,
+   "kat": "dach",
+   "name": "Tar Shingled Roof, Flat",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-flach.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-flach-a",
+   "version": 1,
+   "typ": 25342,
+   "kat": "dach",
+   "name": "Tar Shingle Flat A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-flach-a.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-flach-b",
+   "version": 1,
+   "typ": 25343,
+   "kat": "dach",
+   "name": "Tar Shingle Flat B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-flach-b.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-flach-c",
+   "version": 1,
+   "typ": 25344,
+   "kat": "dach",
+   "name": "Tar Shingle Flat C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-flach-c.json"
+  },
+  {
+   "id": "bk-blockhalle-dach-flach-d",
+   "version": 1,
+   "typ": 25345,
+   "kat": "dach",
+   "name": "Tar Log Flat Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-dach-flach-d.json"
+  },
+  {
+   "id": "bk-blockhalle-giebel",
+   "version": 1,
+   "typ": 25346,
+   "kat": "wand",
+   "name": "Hall Log Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-giebel.json"
+  },
+  {
+   "id": "bk-blockhalle-giebel-a",
+   "version": 1,
+   "typ": 25347,
+   "kat": "wand",
+   "name": "Hall Log Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-giebel-a.json"
+  },
+  {
+   "id": "bk-blockhalle-giebel-ab",
+   "version": 1,
+   "typ": 25348,
+   "kat": "wand",
+   "name": "Hall Log Gable Peak (down)",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-giebel-ab.json"
+  },
+  {
+   "id": "bk-blockhalle-giebel-auf",
+   "version": 1,
+   "typ": 25349,
+   "kat": "wand",
+   "name": "Hall Log Gable Peak (up)",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-giebel-auf.json"
+  },
+  {
+   "id": "bk-blockhalle-giebel-b",
+   "version": 1,
+   "typ": 25350,
+   "kat": "wand",
+   "name": "Hall Log Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-giebel-b.json"
+  },
+  {
+   "id": "bk-blockhalle-giebel-c",
+   "version": 1,
+   "typ": 25351,
+   "kat": "wand",
+   "name": "Hall Log Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-blockhalle-giebel-c.json"
+  },
+  {
+   "id": "tempel-klein-vorn-nadel",
+   "version": 1,
+   "typ": 25352,
+   "kat": "anlage",
+   "name": "Flame Stave Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-nadel.json"
+  },
+  {
+   "id": "tempel-klein-vorn-nadel-i",
+   "version": 1,
+   "typ": 25353,
+   "kat": "anlage",
+   "name": "Flame Stave Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-nadel-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-nadel",
+   "version": 1,
+   "typ": 25354,
+   "kat": "anlage",
+   "name": "Flame Stave Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-nadel.json"
+  },
+  {
+   "id": "tempel-klein-hinten-nadel-i",
+   "version": 1,
+   "typ": 25355,
+   "kat": "anlage",
+   "name": "Flame Stave Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-nadel-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-nadel",
+   "version": 1,
+   "typ": 25356,
+   "kat": "anlage",
+   "name": "Great Flame Stave Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-nadel.json"
+  },
+  {
+   "id": "tempel-gross-vorn-nadel-i",
+   "version": 1,
+   "typ": 25357,
+   "kat": "anlage",
+   "name": "Great Flame Stave Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-nadel-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-nadel",
+   "version": 1,
+   "typ": 25358,
+   "kat": "anlage",
+   "name": "Great Flame Stave Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-nadel.json"
+  },
+  {
+   "id": "tempel-gross-hinten-nadel-i",
+   "version": 1,
+   "typ": 25359,
+   "kat": "anlage",
+   "name": "Great Flame Stave Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-nadel-i.json"
+  },
+  {
+   "id": "nadel-brunnen",
+   "version": 1,
+   "typ": 25360,
+   "kat": "einrichtung",
+   "name": "Roofed Log Well",
+   "status": "uebernommen",
+   "datei": "obj/nadel-brunnen.json"
+  },
+  {
+   "id": "nadel-brunnen-a",
+   "version": 1,
+   "typ": 25361,
+   "kat": "einrichtung",
+   "name": "Roofed Log Well A",
+   "status": "uebernommen",
+   "datei": "obj/nadel-brunnen-a.json"
+  },
+  {
+   "id": "nadel-brunnen-b",
+   "version": 1,
+   "typ": 25362,
+   "kat": "einrichtung",
+   "name": "Roofed Log Well B",
+   "status": "uebernommen",
+   "datei": "obj/nadel-brunnen-b.json"
   }
  ]
 }
