@@ -107,10 +107,19 @@ $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{c
  K.OPT.shot=TS&&!TS.stampOff?1:0;$('nahauf').checked=!!K.OPT.shot;$('nahauf').addEventListener('change',()=>{K.OPT.shot=$('nahauf').checked?1:0;});
  const HELM_DE={none:'ohne Helm',leather:'Lederkappe',medium:'Helm (Schienen)',metal:'Metallhelm'};
  const info=t=>{$('nahInfo').textContent=t;};
- K.shot=(kind,b,V,o={})=>{if(kind!=='stamp'||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;
+ const RAMS=[['ramChest',{part:'chest'},'Umrammen: Brust'],['ramCave',{part:'chest',cave:true},'Umrammen: Rippen brechen'],['ramKill',{part:'chest',kill:true,cave:true},'Umrammen: tödlich'],['ramShoulder',{part:'ls'},'Umrammen: Schulter'],['ramBelly',{part:'belly'},'Umrammen: Bauch'],['ramShieldOver',{shield:'over'},'Umrammen: Schild, umgeworfen'],['ramShieldKnee',{shield:'knee'},'Umrammen: Schild, in die Knie']];
+ K.OPT.shotRam=0;$('nahRam').checked=false;$('nahRam').addEventListener('change',()=>{K.OPT.shotRam=$('nahRam').checked?1:0;});
+ K.shot=(kind,b,V,o={})=>{if(!['stamp','ram'].includes(kind)||kind==='ram'&&!K.OPT.shotRam&&!nahForce||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;
+  if(kind==='ram'){nahForce=false;TS.play({kind:'ram',victim:V,bull:b,...o});info('Im Kampf: Umrammen, '+(o.shield?'Schild ('+o.shield+')':o.part)+(o.kill?', tödlich':o.cave?', Brustkorb eingedrückt':'')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;}
   if(seenB!==run.b){seenB=run.b;seen.clear();}const key=(V.id??V.g.name);if(!nahForce&&!o.kill&&(TS.active||seen.has(key)))return false;nahForce=false;seen.add(key);
   TS.play({kind:'stamp',victim:V,bull:b,...o});info('Im Kampf: Kopf zerstampfen, '+(o.n>1?o.n+'. Stampfen, ':'')+(HELM_DE[o.helm]||o.helm)+', '+(o.kill?'zerquetscht':'überlebt')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;};
  $('nahGalerie').onclick=e=>{const k=e.target.closest('[data-nah]')?.dataset.nah;if(!k||!TS)return;
+  if(k==='alle'){build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;const helm=K.helmMat(V);// ST7a1: alle Nahaufnahmen nacheinander (wie katze-kampf-editor.js)
+   for(const o of [{kind:'stamp',kill:true,helm,n:1},{kind:'stamp',kill:false,helm,n:1},...RAMS.map(([,o])=>({kind:'ram',...o}))])TS.play({victim:V,bull:b,preview:true,...o});info('Alle Nahaufnahmen nacheinander ('+TS.q.length+')');return;}
+  const R=RAMS.find(([id])=>id===k);
+  if(R){if($('nahKampf').checked){build();K.OPT.shot=1;$('nahauf').checked=true;nahForce=true;const sh=R[1].shield;if(sh){$('schildB').value=$('schildB').value==='none'?'roundshield':$('schildB').value;$('schildB').dispatchEvent(new Event('change'));build();K.OPT.shot=1;nahForce=true;}
+    document.querySelector(`[data-aus="${sh?'shield'+sh[0].toUpperCase()+sh.slice(1):'ram'}"]`)?.click();S.battle.paused=false;info('Der Stier nimmt Anlauf …');return;}
+   build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;TS.play({kind:'ram',victim:V,bull:b,preview:true,...R[1]});info('Nur Nahaufnahme: '+R[2]);return;}
   if($('nahKampf').checked&&k!=='stamp2'){build();K.OPT.shot=1;$('nahauf').checked=true;nahForce=true;document.querySelector(`[data-aus="${k}"]`)?.click();S.battle.paused=false;info('Der Stier wirft den Mann um, stellt sich über ihn und steigt …');return;}
   build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;const helm=K.helmMat(V),kill=k==='stampCrush';
   TS.play({kind:'stamp',victim:V,bull:b,kill,helm,n:k==='stamp2'?2:1,preview:true});info('Nur Nahaufnahme: Kopf zerstampfen, '+(k==='stamp2'?'zweites Stampfen, ':'')+(HELM_DE[helm]||helm)+', '+(kill?'zerquetscht':'überlebt'));};

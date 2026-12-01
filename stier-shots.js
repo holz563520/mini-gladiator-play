@@ -190,11 +190,109 @@ function paintStamp(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t
  if(a>0)vign(ctx,W,H,Math.min(.6,(e.kill?.15+.15*S.st:.18)));
  finish(ctx,W,H,e,a);}
 
-// ---------------------------------------------------------------- Umleitungen (nur für kind:'stamp')
-const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){return e?.kind==='stamp'?stampStep(e,dt):baseStepEntry.apply(this,arguments);};
-const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur;if(e?.kind!=='stamp')return baseStep.apply(this,arguments);
- if(stampStep(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
-const basePaint=T.paint;T.paint=function(cv,e=T.cur){if(e?.kind!=='stamp')return basePaint.apply(this,arguments);if(!cv||!M.faceShot)return false;const t0=performance.now();paintStamp(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
+// ---------------------------------------------------------------- ST7a Umrammen (kind:'ram')
+// Echtes Tier: In den letzten zwei Galoppsprüngen geht der Kopf tief, die Stirn zeigt nach vorn, die Hörner stehen zu beiden Seiten des Manns. Stirn, dann Schulter und
+// Brust des Rinds treffen ihn mit dem ganzen Gewicht; der Mann knickt über dem Kopf zusammen (Luft weg, Rippen brechen), dann reißt ihn der Schwung von den Füßen
+// und wirft ihn nach hinten weg. Der Stier läuft mit gesenktem Kopf weiter durch die Stelle.
+// Bild wie „Kopf zerstampfen“: 160 × 104 auf Schwarz, Gesicht, Helm und Schultern aus dem Spiel (M.faceShot), Stier im selben Maßstab (2,05 Bildpunkte je cm),
+// der Kopf aus STIER_NAH (Pixelkopf je Rasse, tief gesenkt, Hörner aus derselben Kurve wie in der Arena). Der Mann liegt auf einer eigenen Ebene, die mit ihm
+// zusammenknickt und weggeschleudert wird (Abdrücke, Beulen und Risse auf der Brust gehen mit).
+// Stellen (wie in der Arena, impactPart): Brust (Brustbein), Schulter links/rechts, Bauch, Oberschenkel (unter dem Bildrand: man sieht Stirn und Hörner von unten kommen).
+// Schild (shieldHit in stier-kampf.js): die Stirn trifft den Schild; umgeworfen (over), in die Knie (knee) oder zurückgeschoben (push).
+// TIER_SHOTS.play({kind:'ram', victim, bull, part, kill, cave, shield:'over'|'knee'|'push'|null, preview, onEnd}).
+const RAM={imp:.75,in:.55,knick:.2,fly:.65,lenHit:2.5,lenShield:2.6,pitch:.9,yaw:.7};T.RAM=RAM;
+// Treffpunkt der Stirn im Bild (160 × 104) je Stelle; Schulter des Manns links ist im Bild rechts (er schaut zum Betrachter)
+// Der Mann steht im Bild um MX0 nach links versetzt (sein Gesicht bleibt frei, der Stier kommt von rechts); Treffpunkte im Bild schon versetzt
+const MX0=-22,RAMAT={chest:{x:58,y:100},ls:{x:86,y:95},rs:{x:32,y:95},belly:{x:58,y:114},lt:{x:72,y:128},rt:{x:44,y:128}},SHIELD_AT={x:62,y:96};
+const PART_RAM={chest:'chest',ls:'left shoulder',rs:'right shoulder',belly:'belly',lt:'left thigh',rt:'right thigh'};
+const armorMat=g=>{try{for(const i of M.armorItems(g)||[]){const d=M.definition?.(i);if(d?.parts?.includes('chest')){const lk=M.itemLook(i)||{},mat=['leather','medium'].includes(i.material)?i.material:'metal';return {mat,col:mat==='metal'?(lk.metal||'#9aa3a8'):(lk.leather||'#7b5a38'),edge:lk.edge||lk.trim||'#c9d2d6'};}}}catch{}return null;};
+function ramMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.create(C.FIRST,1);
+ const sh=o.shield||null,sItem=sh?(()=>{try{return M.usableShield?.(V)||M.gear?.(g,'shield')||V?.g?.equipment?.shield;}catch{return null;}})():null,sDef=sItem?.def||(sh?'roundshield':null);
+ const part=RAMAT[o.part]?o.part:'chest',e={kind:'ram',g,team:V?.team??1,victim:V,bull:b,D,part,shield:sh,sItem,sDef,kill:!!o.kill,cave:!!o.cave,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
+  t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb:b?.hornBr||null,beast:{name:b?.g?.name||D.name||'The bull'}};
+ e.A=sh?{...SHIELD_AT}:{...RAMAT[part]};e.len=sh?RAM.lenShield:RAM.lenHit;
+ {const c=document.createElement('canvas');try{M.renderPortrait(c,g,{unarmored:true});e.portrait=c;}catch{}}
+ // Kopf des Stiers: ein Bild je Nahaufnahme (tief gesenkt, Augenweiß sichtbar); Stirn = vorderster Punkt der Stirnlinie
+ const N=window.STIER_NAH;if(N&&!N.off){try{e.head=N.sprite(D,{pc:N.pcOf(D,PXCM),pitch:RAM.pitch,yaw:RAM.yaw,white:1,hornBr:e.hb});e.brow=e.head.at(4,-5.6,0);/* Stirn zwischen den Hörnern */}catch{e.head=null;}}
+ const name=g?.name||'Someone',bull=e.beast.name,nm=PART_RAM[part]||'chest',ar=e.armor;
+ if(sh){e.title=sh==='over'?'Over the shield':sh==='knee'?'Driven to his knees':'Shoved back';e.line1=bull+' hits '+name+"'s shield at full gallop:";
+  e.line3=sh==='over'?(e.kill?'the shield held. Everything behind it did not.':'the shield holds. The man behind it goes over like a beetle under its own lid.'):sh==='knee'?'he keeps the shield. He loses the ground under it.':'half a ton, slowed down by one plank. He will feel the plank tomorrow.';}
+ else{e.title=e.kill?'Run down':e.cave?'Ribs stove in':part==='chest'?'Run down':nm[0].toUpperCase()+nm.slice(1)+' charged';
+  e.line1=bull+(part==='chest'?' hits '+name+' head-on:':' drives its forehead into '+name+"'s "+nm+':');
+  e.line3=e.kill?'he leaves the ground alive. He does not come back down that way.':e.cave?'the ribs go in like a basket under a cart.':ar?.mat==='metal'?'the armour keeps the horns out. Nothing keeps half a ton out.':ar?'leather against a running bull. A brave gesture.':'forehead to breastbone. The breastbone loses.';}
+ return e;}
+// Lage je Augenblick: Stirn des Stiers (x, y im Bild), Mann (dx, dy, Drehung, Stauchung), Mimik
+function ramState(e){const a=e.t-RAM.imp,A=e.A,sh=e.shield;
+ let hx,hy;if(a<0){const k=cl((e.t-(RAM.imp-RAM.in))/RAM.in);hx=A.x+(1-k)*(FW-A.x+60)-1;hy=A.y+(1-k)*6;}// gerade Bahn, kaum Nachlenken; Kopf geht in den letzten Sprüngen noch tiefer
+ else{const push=sh==='knee'||sh==='push'?14:sh?22:26,k=ease(cl(a/.35));hx=A.x-1-push*k-(sh==='knee'||sh==='push'?20*ease(cl((a-.3)/.5)):0);hy=A.y+(sh==='knee'?18*ease(cl((a-.15)/.4)):sh==='push'?4*k:-2*k);}
+ // Mann: knickt über dem Kopf zusammen, dann fliegt er nach hinten weg (im Bild nach links oben aus dem Bild); Schild: in die Knie oder zurückgeschoben
+ let mx=0,my=0,rot=0,sq=1,sc=1,sink=0,tilt=0;
+ if(a<0){sink=-2*ease(cl((e.t-.2)/.4))+3*ease(cl((e.t-.45)/.3));tilt=0;}// zuckt zurück, duckt sich
+ else if(sh==='knee'){const k=ease(cl(a/.45));mx=-10*k;my=26*k;rot=-.08*k;sink=4*ease(cl(a/.2));tilt=.06*k;}
+ else if(sh==='push'){const k=ease(cl(a/.4));mx=-30*k;my=3*k;rot=-.06*k;sink=3*ease(cl(a/.15))*(1-k*.5);}
+ else{const kn=ease(cl(a/RAM.knick)),fl=cl((a-RAM.knick*.6)/RAM.fly);sink=9*kn;tilt=.18*kn;sq=1-.07*kn*(1-fl);mx=-8*kn;my=4*kn;
+  if(fl>0){const f2=ease(fl);mx+=-150*f2;my+=-34*Math.sin(Math.PI*Math.min(1,fl*1.2))+20*fl*fl;rot=-.75*f2;sc=1-.18*f2;}}
+ const mood=a<0?'terror':e.kill&&a>RAM.knick?'out':a<.5?'shock':'pain';
+ return {a,hx,hy,mx,my,rot,sq,sc,sink,tilt,mood};}
+function ramStep(e,dt){e.t+=dt;const S=ramState(e),A=e.A;
+ if(once(e,'imp',RAM.imp)){e.shake=e.shield?6:7;e.flash=.35;const bl=!e.armor&&!e.shield;
+  // Atem und Speichel aus dem Mund (Luft aus der Lunge), Blut nur wenn die Rippen brechen oder es tödlich ist; Splitter vom Schild
+  blood(e,80+MX0,62,6,60,-2.2,1.2,'#d9d2c4',.6);if(e.cave||e.kill)blood(e,80+MX0,62,e.kill?18:10,90,-1.9,1.1);
+  if(e.shield)for(let i=0;i<8;i++)blood(e,A.x+rnd(-6,6),A.y+rnd(-4,4),1,110,rnd(-2.8,-.4),.8,i%2?'#6b4a2c':'#8a6440',.9);
+  else if(bl)blood(e,A.x,A.y,4,50,-1.8,1.4,'#d9d2c4',.5);}
+ // Schnauben nach dem Treffer: Atem aus den Nüstern
+ if(S.a>.3&&S.a<1.6&&Math.random()<dt*6&&e.head){const n=e.head.at(9.3,-.5),bx=S.hx-e.brow[0],by=S.hy-e.brow[1];for(let i=0;i<2;i++)e.parts.push({x:bx+n[0],y:by+n[1],vx:rnd(-30,-8),vy:rnd(5,25),life:rnd(.3,.6),s:1,c:'#cfc6b4',dust:1});}
+ for(let i=e.parts.length-1;i>=0;i--){const p=e.parts[i];p.vy+=(p.dust?20:170)*dt;if(p.dust)p.vx*=1-2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0||p.y>FH+4||p.x<-4||p.x>FW+4)e.parts.splice(i,1);}
+ e.shake=Math.max(0,e.shake-dt*12);e.flash=Math.max(0,e.flash-dt*4);return e.t<e.len;}
+// Spuren auf dem Mann (in seiner Ebene, gehen mit ihm): Delle und Kratzer in der Rüstung, ohne Rüstung roter Abdruck der Stirn, bei gebrochenen Rippen eingedrückt
+function ramMarks(o,e,S,B){if(S.a<0)return;const A={x:e.A.x-MX0,y:e.A.y},k=ease(cl(S.a/.12));if(A.y>FH+2)return;
+ if(e.shield){const L=shieldLook(e);for(let i=0;i<7;i++){const an=-2.6+i*.75+hsh(e.seed+i)*.4,len=(5+hsh(e.seed+i*3)*9)*k;let x=A.x,y=A.y;for(let j=0;j<len;j++){x+=Math.cos(an+Math.sin(j*.7+i)*.3);y+=Math.sin(an+Math.sin(j*.7+i)*.3);B(x,y,1,1,L.dark);}}
+  B(A.x-6,A.y-3,12*k,6,L.dark);B(A.x-5,A.y-2,10*k,1,L.edge);return;}
+ const ar=e.armor;if(ar?.mat==='metal'){B(A.x-8,A.y-4,16*k,7,'#3c4144');B(A.x-7,A.y-4,14*k,1,'#d5dde0');B(A.x-6,A.y+3,12*k,1,'#2a2e30');for(let i=0;i<5;i++){const x=A.x-10+i*5+hsh(e.seed+i)*2;B(x,A.y-6+hsh(e.seed+i*5)*3,1,4,'#2a2e30');}}
+ else if(ar){B(A.x-8,A.y-3,16*k,6,'#2c1d12');for(let i=0;i<6;i++)B(A.x-9+i*3.4,A.y-4+hsh(e.seed+i)*8,2,1,'#c9a878');}
+ else{B(A.x-9,A.y-4,18*k,8,'#8a3a3a');B(A.x-7,A.y-3,14*k,6,'#a34a44');if(e.cave||e.kill){B(A.x-6,A.y-1,12*k,3,'#5a1a1a');for(let i=0;i<6;i++){const sx=i<3?-1:1,y=A.y-5+(i%3)*5;B(A.x+sx*(9+i%3),y,sx*6*k,1,'#5a1a1a');}}}}
+// Schild vor dem Mann (in seiner Ebene): Form nach Art (Buckel klein und rund … Turmschild groß und eckig), Farben aus dem Gegenstand des Spiels
+const SHAPE_S={buckler:{r:13},smallshield:{r:20},roundshield:{r:27},scutum:{w:50,h:66,top:60},tower:{w:60,h:76,top:52}};
+function shieldLook(e){if(e.sLook)return e.sLook;let p={};try{p=M.itemLook(e.sItem)||{};}catch{}const wood=p.wood||'#7b5a38',metal=p.metal||'#9aa3a8';return e.sLook={wood,metal,edge:p.edge||'#c9d2d6',dark:'#2a1d14',boss:metal};}
+function paintShield(o,e,B){const L=shieldLook(e),f=SHAPE_S[e.sDef]||SHAPE_S.roundshield,cx=SHIELD_AT.x-MX0,cy=SHIELD_AT.y-2;
+ if(f.r){for(let y=-f.r;y<=f.r;y++){const w=Math.round(Math.sqrt(f.r*f.r-y*y));for(let x=-w;x<=w;x++){const r=Math.hypot(x,y),edge=r>f.r-2.2,lit=(x+y)<-f.r*.4;B(cx+x,cy+y,1,1,edge?(lit?L.edge:L.metal):hsh(e.seed+Math.round((x+80)/5))<.15&&Math.abs(x)%5===0?L.dark:lit?mixHex(L.wood,'#ffffff',.12):L.wood);}}
+  const br=Math.max(3,f.r*.28);for(let y=-br;y<=br;y++){const w=Math.round(Math.sqrt(br*br-y*y));for(let x=-w;x<=w;x++)B(cx+x,cy+y,1,1,x+y<-br*.3?L.edge:L.boss);}return;}
+ const x0=cx-f.w/2,y0=f.top;for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){const ex=x<2||x>=f.w-2||y<2,u=x/f.w,curve=Math.abs(u-.5)>.38;B(x0+x,y0+y,1,1,ex?L.metal:curve?mixHex(L.wood,'#000000',.25):x%9===0?mixHex(L.wood,'#000000',.15):L.wood);}
+ B(cx-6,y0+f.h*.38-6,12,12,L.boss);B(cx-5,y0+f.h*.38-5,4,4,L.edge);}
+const mixHex=(a,b,k)=>{const p=h=>/^#[0-9a-f]{6}$/i.test(h)?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):[90,90,90],x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('');};
+let gMan=null,gManO=null;
+function paintRam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=ramState(e),a=S.a;
+ const TZ=Math.max(.6,(W/160)/(Math.max(W/160,H/104)*1.12)),z=TZ*1.12,s=Math.max(W/160,H/104)*z,x0=Math.round(W/2-160*s/2),y0=Math.round(Math.min(0,(H-104*s)*.42));
+ // Ebene des Manns: Gesicht des Spiels ohne Hintergrund, darauf Schild und Spuren im Raster 160 × 104
+ if(!gMan||gMan.width!==W||gMan.height!==H){gMan=document.createElement('canvas');gMan.width=W;gMan.height=H;}
+ if(!gManO){gManO=document.createElement('canvas');gManO.width=FW;gManO.height=FH;}
+ const mq=gMan.getContext('2d');mq.setTransform(1,0,0,1,0,0);mq.clearRect(0,0,W,H);
+ M.faceShot.paint(mq,W,H,{g:e.g,team:e.team,mood:S.mood,yaw:a<0?.2+.4*ease(cl(tt/.5)):.5,pale:cl((a-.3)/1.4)*.6,blood:e.cave||e.kill?cl(a/.8):0,hurt:cl(a/.6),sink:S.sink,tilt:S.tilt,zoom:TZ,shake:0,black:true,clear:true},tt);
+ try{M.faceShot.records?.().delete(gMan);}catch{}
+ const mo=gManO.getContext('2d');mo.setTransform(1,0,0,1,0,0);mo.clearRect(0,0,FW,FH);mo.imageSmoothingEnabled=false;const Bm=Bx(mo);
+ if(e.shield)paintShield(mo,e,Bm);ramMarks(mo,e,S,Bm);
+ mq.setTransform(1,0,0,1,0,0);mq.imageSmoothingEnabled=false;mq.drawImage(gManO,0,0,FW,FH,x0,y0,Math.round(FW*s),Math.round(FH*s));
+ // Stier: Kopf und Hals im Raster 160 × 104, darüber Atem, Speichel, Blut
+ const o=layers();o.clearRect(0,0,FW,FH);
+ if(e.head){const hx=Math.round(S.hx-e.brow[0]),hy=Math.round(S.hy-e.brow[1]);o.drawImage(e.head.cv,hx,hy);}
+ else{const f=C.actor(e.D,'stand');f.SH=e.bull?.fig?.SH;C.step(f,0,0);f.hl=1;try{C.draw(o,f,Math.round(S.hx+40),Math.round(S.hy+30),PXCM*C.CM,-1,{time:tt,noShadow:true,px:1/(PXCM*C.CM)});}catch{}}
+ for(const p of e.parts)Bx(o)(p.x,p.y,p.s,p.s,p.c||(p.s>1?'#7d150e':'#b8352a'));
+ const shx=Math.round(rnd(-1,1)*e.shake*s*.3),shy=Math.round(rnd(-1,1)*e.shake*s*.3);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ // Mann knickt um den Treffpunkt und fliegt (Drehung um die Stirn des Stiers)
+ const px=x0+(e.A.x-MX0)*s,py=y0+Math.min(e.A.y,FH)*s;ctx.save();ctx.translate(px+(S.mx+MX0)*s+shx,py+S.my*s+shy);ctx.rotate(S.rot);ctx.scale(S.sc,S.sc*S.sq);ctx.drawImage(gMan,-px,-py);ctx.restore();
+ ctx.drawImage(o.canvas,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
+ if(a>0)vign(ctx,W,H,e.kill?.45:e.cave?.35:.22);finish(ctx,W,H,e,a-.2);}
+
+// ---------------------------------------------------------------- Umleitungen (nur für die Arten am Stier: 'stamp', 'ram')
+const KINDS={stamp:{step:stampStep,paint:paintStamp},ram:{step:ramStep,paint:paintRam,make:ramMake}};T.STIER_KINDS=Object.keys(KINDS);
+const baseMake2=T.make;T.make=function(o){return o?.kind==='ram'?ramMake(o):baseMake2.apply(this,arguments);};
+const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const K2=KINDS[e?.kind];return K2?K2.step(e,dt):baseStepEntry.apply(this,arguments);};
+const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,K2=KINDS[e?.kind];if(!K2)return baseStep.apply(this,arguments);
+ if(K2.step(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
+const basePaint=T.paint;T.paint=function(cv,e=T.cur){const K2=KINDS[e?.kind];if(!K2)return basePaint.apply(this,arguments);if(!cv||!M.faceShot)return false;const t0=performance.now();K2.paint(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
+// Für Tests: Lage der Stirn und des Treffpunkts beim Umrammen (Bild 160 × 104)
+T.ramProbe=function(e){const S=ramState(e);return {brow:{x:S.hx,y:S.hy},at:{...e.A},man:{x:e.A.x+S.mx,y:e.A.y+S.my,rot:S.rot},a:S.a,head:!!e.head};};
 // Für Tests und den Editor: Lage der Hufe und des Treffpunkts im Bild (160 × 104) zum Zeitpunkt e.t
 // Für Tests: Unterkante der Hufe im letzten gemalten Bild und Treffpunkt auf dem Kopf (Bild 160 × 104)
 T.stampProbe=function(e){const S=state(e),h=gBull?hoofBox(gBull.getContext('2d',{willReadFrequently:true}),FW,FH):null;return {hoof:h,head:{x:e.P.x,y:e.P.y+S.sink},a:S.a,st:S.st,anchor:e.anchor};};

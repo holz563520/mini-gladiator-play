@@ -23,6 +23,7 @@
 // · Kopf zerstampfen (ST3d1): steigt über dem Liegenden vorn hoch, beide Vorderhufe auf den Kopf, drückt nach, stampft noch einmal; Mann schützt das Gesicht,
 //   rollt weg, zuckt und erschlafft oder bleibt benommen liegen; Helm entscheidet. ?stierStampf=0.
 // · ST3d2: Nahaufnahme Kopf zerstampfen (dist/stier-shots.js über TIER_SHOTS): K.shot im Bild des Aufpralls, der Kampf steht, solange TIER_SHOTS.active gilt.
+// · ST7a1: K.shot('ram',…) beim Umrammen (Stelle, tödlich, Brustkorb eingedrückt) und beim Schild (umgeworfen, in die Knie), im Bild des Aufpralls.
 // · An die Wand drücken und Horn bricht (ST3c3a): gequetscht zwischen Stirn und Mauer, Arme stemmen, sackt herunter; Horn bricht an Schild, Mauer, Speer. ?stierQuetsch=0, ?stierHorn=0.
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in ST19). Schalter: K.OPT, Adresse ?stierWand=0, ?stierNach=0.
 // =====================================================================================================
@@ -266,6 +267,7 @@ function impact(b,V){const fig=b.fig,P=b.P,v=fig.v||0,sf=cl(v/(380*P.pc),0,1.1),
   const ribs=V.g.body.chest?.hp>0?'chest':pick([['ls',.4],['rs',.4],['neck',.2]]);// ist der Brustkorb schon eingedrückt, trifft es Schultern und Hals
   const ok=part===ribs?strike(b,V,'ram',dmg,part):strike(b,V,'ram',dmg*.6,part)|strike(b,V,'ram',dmg*.55,ribs);b.rams++;
   const D=cl(25+38*sf*Math.sqrt(P.mass/(V.g.weight||80)),30,190),tt=.3+D/400;
+  K.shot?.('ram',b,V,{part,kill:V.g.dead,cave:!(V.g.body.chest?.hp>0)});// ST7a: Nahaufnahme Umrammen im Bild des Aufpralls (dist/stier-shots.js)
   if(!V.g.dead){M.knockdown(V,'Run down by '+b.g.name,2.6+1.2*sf);bestSide(b,V,f);}V.kx=V.ky=0;b.toss={id:V.id,vx:f*2*D/tt,vy:side*D*.35*2/tt,left:tt,T:tt};
   fig.v=v*cl(1-.6*(V.g.weight||80)/P.mass,.6,.95);
   if(V.g.dead)log(b.g.name+' goes through '+V.g.name+' at full gallop. He lands somewhere behind it, finished.');
@@ -675,7 +677,7 @@ function shieldHit(b,V,sf,lk){const P=b.P,f=facing(b),area=shieldArea(V);if(!are
  const side=V.y>=b.y?1:-1,dmg=P.ram*(.35+.65*sf)*K.OPT.wucht*rnd(.85,1.15);
  const D=cl(25+38*sf*Math.sqrt(P.mass/(V.g.weight||80)),30,190),str=V.g.stats.strength||48,q=D*(1.25-.5*str/100)*(1.12-.4*area);
  const res=fz==='shieldPush'?'push':fz==='shieldKnee'?'knee':fz==='shieldOver'?'over':lk==='graze'?'push':q<62?'push':q<105?'knee':'over';
- contact('ram',b,V,'ls');strike(b,V,'ram',dmg*({push:lk==='graze'?.04:.1,knee:.16,over:.3}[res]),'ls');hornRoll(b,'shield',sf);V.shieldHits=(V.shieldHits||0)+1;b.fig.v=(b.fig.v||0)*(res==='over'?.85:.72);
+ contact('ram',b,V,'ls');strike(b,V,'ram',dmg*({push:lk==='graze'?.04:.1,knee:.16,over:.3}[res]),'ls');if(res!=='push')K.shot?.('ram',b,V,{part:'chest',shield:res,kill:V.g.dead});hornRoll(b,'shield',sf);V.shieldHits=(V.shieldHits||0)+1;b.fig.v=(b.fig.v||0)*(res==='over'?.85:.72);
  const A=V.bwArms;if(V.g.dead||res==='over'||!upright(V)){wehrEnd(V);if(!V.g.dead&&!V.down){M.knockdown(V,'Bowled over behind his shield by '+b.g.name,2.2+sf);bestSide(b,V,f);}
   V.kx=V.ky=0;const Dd=D*.7,tt=.3+Dd/400;b.toss={id:V.id,vx:f*2*Dd/tt,vy:side*Dd*.3*2/tt,left:tt,T:tt};
   if(!V.g.dead)log(b.g.name+' hits the shield and keeps going. '+V.g.name+' goes over backwards with the shield on top of him, like a beetle under its own lid.');return true;}
