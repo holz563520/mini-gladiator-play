@@ -439,4 +439,81 @@ BAER.COATS.moonjapan=[
 BAER.COATS.moonussuri=[
  {id:'black',name:'Long Black',w:5,base:'#1d1a18',light:'#47403a',shade:'#121010',dark:'#070606',muzzle:'#a08a6c',bib:'#efe9dc',claw:'#5e554c'},
  {id:'rusty',name:'Rusty Tips',w:1,base:'#2a211c',light:'#584536',shade:'#1a1411',dark:'#0b0908',muzzle:'#a8906e',bib:'#ebe2d0',claw:'#5e554c'}];
+// ---------------------------------------------------------------- Schwarzbär (Bauart F, B13): Östlicher Schwarzbär, Zimtbär, Kermodebär
+// Echtes Tier: gerades „römisches“ Profil ohne Stirnabsatz (die Stirn läuft in einer Linie in den Nasenrücken), längere, schmal zulaufende
+// helle (hellbraune) Schnauze, hohe, aufrechte, etwas spitz-ovale Ohren oben auf dem Kopf (größer als beim Braunbären), kleine Augen,
+// glattes kurzes Fell ohne Nackenzotteln. Manche Bären tragen einen kleinen weißen Brustfleck (Fellfarbe bib, BAER.MARKS.blk).
+// Kermodebär: cremeweiß, aber Nase, Lippen und Augen dunkel (kein Albino); Zimtbär: rotbraun mit heller Schnauze.
+BAER.HEADS.blk=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6.6+8*sn,tooth='#e8dcc0',nose=col.nose||'#141010',earIn=mix(mix(dark,shade,.5),base,.3),mzS=mix(mz,shade,.4);
+ // hohes, aufrechtes Ohr (oval, nach oben etwas spitz), sitzt oben auf dem Kopf
+ const earS=(x,y,r,cc,ci)=>{poly(c,[[x-r*.85,y+r*.55],[x-r*.95,y-r*.2],[x-r*.55,y-r*1.05],[x,y-r*1.35],[x+r*.55,y-r*1.05],[x+r*.9,y-r*.2],[x+r*.8,y+r*.55]],cc);if(ci)poly(c,[[x-r*.45,y+r*.35],[x-r*.5,y-r*.25],[x,y-r*.85],[x+r*.45,y-r*.25],[x+r*.4,y+r*.35]],ci);};
+ earS(-4.2-1.4*eb+.5*ef,-7.6+1.8*eb-.4*ef,2.5*e*(1-.25*eb),mix(dark,shade,.4),null);// fernes Ohr
+ disk(c,-1.4,3,6.9,base);// Backen, Wamme (glatt, keine Zotteln)
+ disk(c,0,-.2,7.5,base);// Schädel, etwas schmaler als beim Braunbären
+ // gerades Profil: Stirn und Nasenrücken in einer Linie bis zur Nase, Schnauze läuft schmal zu, Unterkiefer
+ poly(c,[[-1,-7.6],[3.2,-7],[tip-1.6,-3.1],[tip-.2,-2.1],[tip+.3,.1],[tip-.6,2],[tip-3.2,3],[6,4.2],[2,6.2],[-3,5.8]],base);
+ // helle Schnauze: reicht als Keil weit den Nasenrücken hinauf bis vor die Augen
+ poly(c,[[5.8,-4.6],[tip-1.6,-3],[tip-.1,-2],[tip+.2,.1],[tip-.7,1.8],[tip-3.2,2.8],[6.6,3.3],[5.4,.6],[5,-2.6]],mz);
+ poly(c,[[3.8,-3.4],[5.8,-4.6],[5,-2.6],[5.4,.6],[6.6,3.3],[4,3.2]],mix(base,mz,.45));
+ if(m<.03){poly(c,[[1,5],[6,3.3],[tip-3.2,2.9],[6.2,4.6],[2,6.3]],shade);// Schatten unterm Kiefer
+  seg(c,tip-.5,1.15,7.2,2.2,.55,mix(nose,'#000000',.2));}// Maulspalte (dunkle Lippen, auch beim Kermodebären)
+ else{const jx0=5.4,jy0=2.5,an=m*.78,jl=tip-1.2-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.6,1],[tip-.5,2.2],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#3a1512');
+  poly(c,[[jx0+1.5,jy0-.2],[tip-2.6,1.4],[X(jl-2.4,-.9),Y(jl-2.4,-.9)],[X(1.5,.4),Y(1.5,.4)]],'#6e2a25');
+  push(jx0,jy0,an);
+  if(m>.4)poly(c,[[1.4,-.5],[jl-2.2,-1.5],[jl-.9,-1.25],[jl-1.6,-.5],[1.6,.6]],'#b65c53');// Zunge
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.5],[.6,2.3],[-3.4,2.4]],mzS);poly(c,[[jl-4.6,-.72],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.5]],mz);
+  seg(c,jl-4.4,-.9,jl+.1,-1.1,.45,mix(nose,mz,.3));// dunkle Lippe am Unterkiefer
+  poly(c,[[jl-2.3,-.95],[jl-1.3,-1.05],[jl-1.7,-2.5]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);rr(c,jl-4.6,-1.25,1.6,.6,tooth);// Eckzahn unten, Schneidezahn, Backenzähne
+  pop();}
+ if(lp>.03){poly(c,[[tip-5,1.9],[tip-.7,1.1],[tip-.6,1.05-1.3*lp],[tip-4.8,1.8-1.2*lp]],'#6a2420');rr(c,tip-4.6,1.8-.9*lp,1.5,.2+.8*lp,tooth);rr(c,tip-1.5,1.15-.8*lp,.8,.2+.7*lp,tooth);
+  if(lp>.3){seg(c,tip-3.4,-2.9,tip-3.9,-1.5,.5,mzS);seg(c,tip-5,-3.2,tip-5.6,-1.6,.5,mzS);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-3.1,1.5-.9*lp],[tip-1.9,1.25-.9*lp],[tip-2.3,3.1]],tooth);// Eckzahn oben
+ poly(c,[[tip-1.6,-3.1+f.nose],[tip+.1,-2.2+f.nose],[tip+.4,-.2+f.nose*.5],[tip-1,-.5+f.nose*.5]],nose);// Nase
+ if(f.blink>.5)rr(c,3.4,-3.6,1.6,.5,shade);else{rr(c,3.5,-4.3,1.3,1.3,'#0a0808');rr(c,3.9,-4.3,.4,.4,'#6a5c4c');}rr(c,3.1,-5.3+.5*lp,2.4,.6,shade);// kleines Auge, Braue
+ earS(-3-1.8*eb+.6*ef,-8+2*eb-.4*ef,2.8*e*(1-.2*eb),base,earIn);// nahes Ohr
+};
+BAER.HEADS_FRONT.blk=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0',nose=col.nose||'#141010';
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.6,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.8+dn,sn=3.1+.9*SH.snout,earIn=mix(mix(dark,shade,.5),base,.3);
+ // hohe aufrechte Ohren oben auf dem Kopf, das ferne kleiner
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(5.6+1.4*eb)-yw*1.4,y=-7.6+2*eb-.5*ef,r=2.7*e*far;
+  poly(c,[[x-r*.85,y+r*.6],[x-r*.95,y-r*.2],[x-r*.5,y-r*1.05],[x,y-r*1.35],[x+r*.5,y-r*1.05],[x+r*.95,y-r*.2],[x+r*.85,y+r*.6]],base);
+  poly(c,[[x-r*.45,y+r*.35],[x-r*.5,y-r*.25],[x,y-r*.85],[x+r*.5,y-r*.25],[x+r*.45,y+r*.35]],earIn);};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ poly(c,[[-6,-5.8],[6,-5.8],[7.8,-1],[7.4,4],[4.6,7.2],[-4.6,7.2],[-7.4,4],[-7.8,-1]],base);disk(c,0,-1.4,7.6,base);// schmalerer Schädel
+ poly(c,[[-7,4.2],[-4.4,7.2],[4.4,7.2],[7,4.2],[4.6,6],[-4.6,6]],shade);// Schatten unter den Backen
+ // helle Schnauze als langer Keil, der zwischen den Augen bis zur Stirn hinaufreicht
+ poly(c,[[ex-1.4,-4.6],[ex+1.4,-4.6],[mx+2.6,my-2.4],[mx-2.6,my-2.4]],mix(base,mz,.55));
+ disk(c,mx,my,sn,mz);poly(c,[[mx-sn+.6,my],[mx+sn-.6,my],[mx+sn-1.4,my+sn+.2],[mx-sn+1.4,my+sn+.2]],mz);
+ if(m>=.03){const h=1+4.4*m;rr(c,mx-2.4,my+1.2,4.8,h,'#3a1512');if(m>.4)rr(c,mx-1.2,my+1.2+h*.5,2.4,h*.5,'#b65c53');
+  rr(c,mx-2.4,my+1.2,1,1+1.3*m,tooth);rr(c,mx+1.4,my+1.2,1,1+1.3*m,tooth);rr(c,mx-2,my+.4+h,.9,.9,tooth);rr(c,mx+1.1,my+.4+h,.9,.9,tooth);
+  rr(c,mx-2.8,my+1.2+h,5.6,1.7,mix(mz,shade,.4));}
+ else{rr(c,mx-.4,my+.4,.9,1.8,mix(nose,'#000000',.2));rr(c,mx-2,my+2,4,.8,mix(nose,'#000000',.2));}
+ if(lp>.03){rr(c,mx-2.6,my+1,5.2,.4+1*lp,'#6a2420');rr(c,mx-2.4,my+1.2,4.8,.3+.7*lp,tooth);rr(c,mx-2.5,my+1.2,1,.8+1.2*lp,tooth);rr(c,mx+1.5,my+1.2,1,.8+1.2*lp,tooth);
+  if(lp>.3){rr(c,mx-1.8,my-3.2,.6,1.4,shade);rr(c,mx+1.2,my-3.2,.6,1.4,shade);}}
+ rr(c,mx-1.6,my-2+f.nose*.5,3.2,2.2,nose);rr(c,mx-.8,my+.1+f.nose*.5,1.6,.7,nose);// Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.4-.6;if(f.blink>.5)rr(c,x-.2,-3,1.5,.5,shade);else{rr(c,x,-3.7,1.2,1.2,'#0a0808');rr(c,x+.4,-3.7,.4,.4,'#6a5c4c');}rr(c,x-.5,-4.8+.6*lp,2.2,.6,shade);}
+};
+// Weißer Brustfleck (nur wenn das Fell bib setzt): von der Seite ein kleiner Fleck vorn an der Brust, von vorn ein kleines V bzw. ein Fleck mitten auf der Brust
+BAER.MARKS.blk=(c,g)=>{const {col,bc,x0,y0,x1,y1,gy,sx,sy,Tx,Ty,Nx,Ny,seed}=g;if(!col.bib)return;const bk=g.SH.bulk,cr=col.bib,crS=mix(cr,col.shade,.35),side=Math.abs(bc),r=13.6*bk,sz=.7+.6*hrK(21,seed);
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ if(side>.5){const w=3*bk*sz,a0=.85,a1=.85+.6*sz,out=[],inn=[];for(let i=0;i<=5;i++){const t=i/5,an=a0+(a1-a0)*t,wd=w*(.3+.7*Math.sin(Math.PI*t));out.push(B(an,r+.5));inn.push(B(an,r+.5-wd));}
+  poly(c,[...out,...inn.reverse()],cr);}
+ else{const hs=g.SH.headS,cx=(x0+x1)/2+bc*2,top=y1+10.6*hs,h=5.4*bk*sz,w=2.8*bk*sz;
+  poly(c,[[cx-w,top],[cx-w*.35,top+h*.2],[cx,top+h],[cx+w*.35,top+h*.2],[cx+w,top],[cx+w*.2,top+h*.75],[cx,top+h*1.15],[cx-w*.2,top+h*.75]],cr);rr(c,cx-.3,top+h*.6,.6,.6,crS);}
+};
+// Fell: Östlicher Schwarzbär tiefschwarz glänzend, hellbraune Schnauze, manche mit weißem Brustfleck; Zimtbär rotbraun wie Zimt mit heller
+// Schnauze (dunkler bis blonder Ton); Kermodebär cremeweiß bis hell goldgelb, Nase, Lippen und Augen dunkel, Krallen hell (kein Albino)
+BAER.COATS.black=[
+ {id:'black',name:'Black',w:6,base:'#1b1917',light:'#3f3934',shade:'#11100e',dark:'#060505',muzzle:'#a3825e',claw:'#3e3732'},
+ {id:'blaze',name:'Black, White Blaze',w:2,base:'#1b1917',light:'#3f3934',shade:'#11100e',dark:'#060505',muzzle:'#a3825e',bib:'#e8e2d4',claw:'#3e3732'},
+ {id:'brownnose',name:'Black, Brown Face',w:1,base:'#1e1a17',light:'#433a32',shade:'#13110f',dark:'#070605',muzzle:'#8a6a4a',claw:'#3e3732'}];
+BAER.COATS.cinnamon=[
+ {id:'cinnamon',name:'Cinnamon',w:5,base:'#8a512b',light:'#ab6f42',shade:'#663a1d',dark:'#3b210f',muzzle:'#c09a6e',nose:'#2a1a12',claw:'#4a3628'},
+ {id:'darkcinnamon',name:'Dark Cinnamon',w:2,base:'#6c3e22',light:'#8c5734',shade:'#4f2c17',dark:'#2c180b',muzzle:'#b08c64',nose:'#24160f',claw:'#45332a'},
+ {id:'blond',name:'Blond Cinnamon',w:1,base:'#a26c3d',light:'#c48f5c',shade:'#7a4f2b',dark:'#452c16',muzzle:'#d2b086',nose:'#2a1a12',claw:'#5a4434'}];
+BAER.COATS.kermode=[
+ {id:'cream',name:'Spirit White',w:4,base:'#e4dcc6',light:'#f4eee0',shade:'#c8bea4',dark:'#968c74',muzzle:'#cdb892',nose:'#3a2c24',claw:'#d8ceb8'},
+ {id:'gold',name:'Pale Gold',w:2,base:'#dccaa0',light:'#efe2c2',shade:'#bfac82',dark:'#8c7a56',muzzle:'#c4a97e',nose:'#3a2c24',claw:'#d4c6a8'}];
 })();

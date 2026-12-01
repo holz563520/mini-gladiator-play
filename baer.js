@@ -122,6 +122,14 @@ const MOON={head:'moon',mark:'moon',ruff:1.2,vW:1,chin:1,L:39.5,leg:1.04,bulk:.9
 const B12_OFF=typeof location!=='undefined'&&/[?&]baerB12=0/.test(location.search);
 if(!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.moon=MOON;SHAPES_BY.moonjapan={...MOON,ruff:.7,vW:.55,chin:0,L:37.5,bulk:.9,headS:1.02,snout:.74,ear:1.35,shag:.6,legW:.93};
  SHAPES_BY.moonussuri={...MOON,ruff:1.6,vW:1.15,L:41.5,bulk:.98,hump:.6,headS:1.07,snout:.84,ear:1.4,claw:3.2,shag:1.1,legW:.98,tail:.65};}
+// B13 Schwarzbär (Bauart F): gerader Rücken ohne Buckel (Kruppe etwa so hoch wie die Schulter), gerades Profil ohne Stirnabsatz, längere schmale
+// helle Schnauze, hohe aufrechte Ohren, kurzes glattes Fell, kurze gebogene dunkle Kletterkrallen, hohe schlanke Beine (schnell);
+// Kopf und Brustfleck (nur Felle mit bib) in dist/baer-koepfe.js (BAER.HEADS.blk, BAER.MARKS.blk), Nase je Fell (nose, Kermodebär dunkel).
+const BLACK={head:'blk',mark:'blk',L:40.5,leg:1.06,bulk:.92,hump:0,belly:.5,neck:11.5,headS:.98,snout:1.02,ear:1.3,stop:0,claw:2.7,shag:.3,legW:.94,tail:.55};
+// Notausschalter ?baerB13=0: alle drei Schwarzbären gelten wieder als nicht gebaut (alter Stand)
+const B13_OFF=typeof location!=='undefined'&&/[?&]baerB13=0/.test(location.search);
+if(!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.black=BLACK;SHAPES_BY.cinnamon={...BLACK,L:40.5,headS:.99,ear:1.28};
+ SHAPES_BY.kermode={...BLACK,L:39.5,bulk:.9,headS:.97,snout:1,ear:1.25,shag:.4,legW:.93};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -147,7 +155,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg'])if(coat[k])colors[k]=k==='claw'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
