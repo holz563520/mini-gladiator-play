@@ -116,11 +116,14 @@ var BIOME={
  coast:{klasse:'brick',dach:'sattel',satz:'kueste',bilder:'kueste',platz:'bk-kueste-boden',gasse:'gasse-kueste',grossPlatz:{ab:4,o:'pflaster-kai',m:'pflaster-kaiforum',q:false},leuchtturm:true,boden:['boden-gras','boden-sand'],weg:'boden-weg',baeume:['baum-pappel','busch-gruen'],dichte:.05,feld:'bk-feld',wasser:true,
   umland:{felder:{'wheat-farm':'kueste-feld-weizen','barley-farm':'kueste-feld-gerste','market-garden':'kueste-feld-tang',stable:'kueste-salzwiese','chicken-coop':'kueste-pferch','oyster-bed':'kueste-muschelbank','murex-pens':'kueste-purpurbecken'},
    wechsel:{'kueste-feld-tang':['kueste-feld-tangtrocken',.3]},reihe:['kueste-feld-weizen','kueste-feld-gerste','kueste-feld-tang','kueste-feld-tangtrocken'],sand:.3,duene:.4,
-   rang:{'kueste-feld-weizen':8,'kueste-feld-gerste':8,'kueste-feld-tang':8,'kueste-feld-tangtrocken':8,'kueste-salzwiese':11,'kueste-pferch':5,'kueste-muschelbank':1,'kueste-purpurbecken':0,'kueste-strandhafer':7,'kueste-watt':1},
+   rang:{'kueste-sandgras':10,'kueste-trampelrand':6,'kueste-feld-weizen':8,'kueste-feld-gerste':8,'kueste-feld-tang':8,'kueste-feld-tangtrocken':8,'kueste-salzwiese':11,'kueste-pferch':5,'kueste-muschelbank':1,'kueste-purpurbecken':0,'kueste-strandhafer':7,'kueste-watt':1},
    var:{'kueste-feld-weizen':{selten:[['b',1/40],['c',1/90]],ruhig:[['',3],['a',2]]},'kueste-feld-gerste':{selten:[['b',1/30]],ruhig:[['',3],['a',2]]},'kueste-feld-tang':{selten:[['b',1/30]],ruhig:[['',3],['a',2]]},
     'kueste-feld-tangtrocken':{selten:[],ruhig:[['',1],['a',1]]},'kueste-salzwiese':{selten:[['c',1/40],['d',1/80]],ruhig:[['',3],['a',3],['b',1]]},'kueste-muschelbank':{selten:[['b',1/20]],ruhig:[['',1],['a',1]]},
     'kueste-purpurbecken':{selten:[['a',1/12]],ruhig:[['',1]]},'kueste-pferch':{selten:[['a',1/6]],ruhig:[['',1]]},'kueste-strandhafer':{selten:[['c',1/25],['d',1/120]],ruhig:[['',3],['a',2],['b',2]]},
-    'kueste-watt':{selten:[['d',1/90],['e',1/120]],ruhig:[['',3],['a',2],['b',2],['c',1]]}}}},   // N6c7c Umland und Landwirtschaft (Notausschalter: umland entfernen oder opt.umlandBild:false)
+    'kueste-watt':{selten:[['d',1/90],['e',1/120]],ruhig:[['',3],['a',2],['b',2],['c',1]]},
+    'kueste-sandgras':{selten:[['c',1/40],['d',1/70]],ruhig:[['',3],['a',2],['b',2]]},'kueste-trampelrand':{selten:[['b',1/25],['c',1/35]],ruhig:[['',3],['a',2]]}},
+   kante:'kueste-sandgras',trampel:'kueste-trampelrand'},   // N6c7d Übergänge Wiese–Sand/Düne/Kai und Wiese–Elendsschlamm (Notausschalter: kante/trampel entfernen)
+  budeVar:[.14,.08,.14,.14,.14,.13,.03,.03,.085,.085],budeErsatz:{1:11,4:12,5:13,8:14}},   // N6c7d: weniger Bootsdach-Buden (2), neue Buden 9 und 10, Buden 1/4/5/8 mit ausgefranstem Dach als 11–14 (Notausschalter: budeVar/budeErsatz entfernen)   // N6c7c Umland und Landwirtschaft (Notausschalter: umland entfernen oder opt.umlandBild:false)
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',satzKlassen:['brick'],satzJe:{marble:'sumpfhalle'},bilder:'sumpf',posten:'sumpf',boden:['boden-erde','boden-gras'],weg:'sumpf-steg',platz:'sumpf-deck',platzM:'sumpf-ratsdeck',bodenVar:{'sumpf-steg':{selten:[['d',1/70],['e',1/80],['f',1/90]],ruhig:[['',6],['a',3],['b',2],['c',2]]},'sumpf-deck':{selten:[['a',1/25],['b',1/30],['c',1/35],['d',1/60],['e',1/120],['f',1/150]],ruhig:[['',5],['g',3],['h',3]]},'sumpf-ratsdeck':{selten:[['b',1/40],['c',1/50]],ruhig:[['',4],['a',3],['d',2]]}},baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
  rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],satzJe:{marble:'langhaus'},ganz:'regen',bilder:'regen',posten:'regen',boden:['boden-gras'],weg:'regen-gasse',platz:'regen-platz',platzM:'regen-ritual',bodenVar:{'regen-gasse':{selten:[['d',1/50],['e',1/120],['f',1/120]],ruhig:[['',8],['a',3],['b',1],['c',2]]},'regen-platz':{selten:[['d',1/90],['e',1/150],['f',1/200]],ruhig:[['',6],['a',2],['b',1],['c',3]]},'regen-ritual':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',2]]}},baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',satzKlassen:['brick'],bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
@@ -3138,14 +3141,22 @@ function umlandAbstand(P){var A=UMLAND_AB&&UMLAND_AB.get(P);if(A)return A;var W=
  for(k=0;k<N;k++){var ch=Z.charAt(k);if(UMLAND_NASS.test(ch)||ch==='u'||ch==='v'){A[k]=0;Q[t++]=k}}
  while(h<t){k=Q[h++];var d=A[k]+1;if(d>=UMLAND_WEIT)continue;var i=k%W,j=(k-i)/W;for(q=0;q<4;q++){var x=i+UMLAND_N4[q][0],y=j+UMLAND_N4[q][1];if(x<0||y<0||x>=W||y>=W)continue;var m=y*W+x;if(A[m]>d){A[m]=d;Q[t++]=m}}}
  if(UMLAND_AB)UMLAND_AB.set(P,A);return A}
-function umlandBoden(P,UL,c,i,j){var W=P.W,Z=P.zellen,q,x,y,ch,nass=false,strand=false;
- for(q=0;q<4;q++){x=i+UMLAND_N4[q][0];y=j+UMLAND_N4[q][1];ch=x>=0&&y>=0&&x<W&&y<W?Z.charAt(y*W+x):'g';if(UMLAND_NASS.test(ch))nass=true;else if(ch==='u'||ch==='v')strand=true}
+function umlandBoden(P,UL,c,i,j,BUF){var W=P.W,Z=P.zellen,q,x,y,ch,nass=false,strand=false,schl=false,kai=false;
+ for(q=0;q<4;q++){x=i+UMLAND_N4[q][0];y=j+UMLAND_N4[q][1];var drin=x>=0&&y>=0&&x<W&&y<W;ch=drin?Z.charAt(y*W+x):'g';if(UMLAND_NASS.test(ch))nass=true;else if(ch==='u'||ch==='v')strand=true;
+  else if(ch==='e'||ch==='x'||(BUF&&drin&&ch==='g'&&BUF[y*W+x]))schl=true;else if(ch==='q')kai=true}
+ if(c==='g'&&schl&&UL.trampel)return umlandWahl(UL,UL.trampel,i,j,P.seed|0);   // N6c7d: Wiese am Elendsschlamm zertreten
  if(c!=='g')return nass?umlandWahl(UL,'kueste-watt',i,j,P.seed|0):'boden-sand';
  if(nass)return 'boden-sand';if(strand)return umlandWahl(UL,'kueste-strandhafer',i,j,P.seed|0);
  // Sand–Düne–Wiese nach Abstand zum Ufer (draußen um den Plan: Abstand des nächsten Randfelds + Überstand) und weichem Rauschen
  var ci=i<0?0:i>=W?W-1:i,cj=j<0?0:j>=W?W-1:j,d=umlandAbstand(P)[cj*W+ci]+Math.max(ci-i,i-ci,cj-j,j-cj),t=Math.min(d/UMLAND_WEIT,1);
  var n=saumRausch(i/6+.37,j/6+.61,(P.seed|0)+251)*.75+saumRausch(i/2.3,j/2.3,(P.seed|0)+253)*.25,sc=n*.6+t*.6-.05;
- return sc<UL.sand?'boden-sand':sc<UL.duene||n<.06?umlandWahl(UL,'kueste-strandhafer',i,j,P.seed|0):'boden-gras'}
+ var r=sc<UL.sand?'boden-sand':sc<UL.duene||n<.06?umlandWahl(UL,'kueste-strandhafer',i,j,P.seed|0):'boden-gras';
+ if(r!=='boden-gras'||!UL.kante)return r;if(kai)return umlandWahl(UL,UL.kante,i,j,P.seed|0);
+ // N6c7d: Wiese neben Sand oder Düne wird sandige Wiese (4 Nachbarn, gleiche Rechnung ohne Suche)
+ for(q=0;q<4;q++){x=i+UMLAND_N4[q][0];y=j+UMLAND_N4[q][1];var xi=x<0?0:x>=W?W-1:x,yj=y<0?0:y>=W?W-1:y,cq=x>=0&&y>=0&&x<W&&y<W?Z.charAt(y*W+x):'g';if(cq!=='g')continue;
+  var d2=umlandAbstand(P)[yj*W+xi]+Math.max(xi-x,x-xi,yj-y,y-yj),n2=saumRausch(x/6+.37,y/6+.61,(P.seed|0)+251)*.75+saumRausch(x/2.3,y/2.3,(P.seed|0)+253)*.25;
+  if(n2*.6+Math.min(d2/UMLAND_WEIT,1)*.6-.05<UL.duene||n2<.06)return umlandWahl(UL,UL.kante,i,j,P.seed|0)}
+ return r}
 function umlandIds(B){var UL=B.umland,L=[];if(!UL)return L;var add=function(id){var V=UL.var[id],R=UL.reihe.indexOf(id)>=0?[id,id+'-j']:[id];
   R.forEach(function(r){L.push(r);if(V)V.selten.concat(V.ruhig).forEach(function(v){if(v[0])L.push(r+'-'+v[0])})})};
  Object.keys(UL.var).forEach(add);return L}
@@ -3210,7 +3221,9 @@ function schlammAuflage(P,s){var W=P.W,Z=P.zellen,N=W*W,HZ=P.hoehe||null,occ=new
   else if(c==='g'&&nah[k]&&rausch(x,y,s+805)<SA_WAESCHE){o={id:saId('waesche',rausch(x,y,s+806)),i:x,j:y,hoch:1};hoch++}
   if(o){if(HZ)o.hz=HZ.charCodeAt(k)-48;P.dinge.push(o);neu++}}
  P.matsch=M.join('');P.schlammAuflage={dinge:neu,hoch:hoch}}
-function budeVariante(i,j,seed){var u=rausch(i,j,seed+277),k;for(k=0;k<BUDE_VAR.length-1;k++){u-=BUDE_VAR[k];if(u<0)return k+1}return BUDE_VAR.length}
+function budeVariante(i,j,seed,bk){var BV=bk&&BUDE_BK[bk],V=BV&&BV.v||BUDE_VAR,u=rausch(i,j,seed+277),k,r=V.length;for(k=0;k<V.length-1;k++){u-=V[k];if(u<0){r=k+1;break}}return BV&&BV.e&&BV.e[r]||r}
+// N6c7d: eigene Budengewichte (budeVar) und Ersatzbilder (budeErsatz) je Bildsatz aus BIOME; ohne Angabe wie vorher
+var BUDE_BK={};Object.keys(BIOME).forEach(function(b){var B=BIOME[b],k=B.budeBilder||B.bilder;if(k&&(B.budeVar||B.budeErsatz))BUDE_BK[k]={v:B.budeVar||null,e:B.budeErsatz||null}});
 // N6c1d (Grasland, Thomas 01.12.2026): weicher Gürtel um das Elendsviertel statt harter Kante Schlamm–Gras. B.elendSaum {id, weit (Felder), anteil je Abstand
 // 1…weit, var [[Variante, Gewicht], …]}; Abstand zu Schlamm- und Budenfeldern einmal je Plan (Lauf über W × W, gemerkt), Wahl nach weichem Rauschen.
 var ELEND_SAUM_AB=typeof WeakMap!=='undefined'?new WeakMap():null;
@@ -3224,7 +3237,7 @@ function elendSaumWahl(P,ES,i,j){var W=P.W;if(i<0||j<0||i>=W||j>=W)return null;v
  var s=0,k,V=ES.var;for(k=0;k<V.length;k++)s+=V[k][1];var u=rausch(i,j,(P.seed|0)+267)*s;for(k=0;k<V.length-1;k++){u-=V[k][1];if(u<0)break}return ES.id+(V[k][0]?'-'+V[k][0]:'')}
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['steppe-trampel'+v]=7});   // N6c1d: Gras franst über den Trampelgürtel, der über den Schlamm
 function budenBild(P,opt){var B=BIOME[P.biom];if(!elendAn(B)||(opt&&opt.budenbild===false))return;var s=P.seed>>>0;P.schlamm=true;
- P.bauten.forEach(function(b){if(b.rolle==='shack'&&b.tuer&&b.w<=3&&b.h<=3){b.bv=budeVariante(b.i,b.j,s);if(B.bilder)b.bk=B.budeBilder||B.bilder;if(opt&&opt.drogenbude===false)return;
+ P.bauten.forEach(function(b){if(b.rolle==='shack'&&b.tuer&&b.w<=3&&b.h<=3){b.bv=budeVariante(b.i,b.j,s,B.bilder&&(B.budeBilder||B.bilder));if(B.bilder)b.bk=B.budeBilder||B.bilder;if(opt&&opt.drogenbude===false)return;
   var u=rausch(b.i,b.j,s+911);if(u<DROGE_ANTEIL)b.dv=u<DROGE_ANTEIL/2?'opium':'hasch'}})}   // N6b5b2 Drogenbude nur auf dem Türfeld (Haufen: übrige Felder normale Buden)
 // N6b5b2 (Thomas 24.11.2026): Opiumküche und Haschischpresse (tools/at3-drogenbude.py) selten statt einer Bude, etwa 1 von 30, nur Bild (keine Ware,
 // keine Bewohner, Wirtschaft erst N15e1). Eigene Wahl nach Lage (rausch), b.bv bleibt; Notausschalter opt.drogenbude:false.
@@ -3375,7 +3388,7 @@ function elendGewirr(P,s,f){f=f||{eng:true,dinge:true};var W=P.W,N=W*W,r=rng(has
 function grubeId(P,i,j){var W=P.W,x=function(a,b){return a>=0&&b>=0&&a<W&&b<W&&P.zellen.charAt(b*W+a)==='x'};var l=x(i-1,j),o=x(i,j-1);return GRUBE_IDS[(l?1:0)+(o?2:0)]}
 var BUDE_C=new Map();
 function budeBild(b,hole){var g=budeGanz(b);if(!g)return null;var ids=[],cells=[],di,dj;
- for(dj=0;dj<b.h;dj++)for(di=0;di<b.w;di++){var tf=b.i+di===b.tuer[0]&&b.j+dj===b.tuer[1],id=tf?g.id:'elend-'+(b.bk?b.bk+'-':'')+'bude-'+budeVariante(b.i+di,b.j+dj,b.bv*977)+'-'+g.hr,o=hole(id),sp=o&&malbild(o);
+ for(dj=0;dj<b.h;dj++)for(di=0;di<b.w;di++){var tf=b.i+di===b.tuer[0]&&b.j+dj===b.tuer[1],id=tf?g.id:'elend-'+(b.bk?b.bk+'-':'')+'bude-'+budeVariante(b.i+di,b.j+dj,b.bv*977,b.bk)+'-'+g.hr,o=hole(id),sp=o&&malbild(o);
   if(!sp)return null;ids.push(id);cells.push({sp:sp,o:o,x:(di-dj)*32,y:(di+dj)*16+16,t:di+dj})}   // Anker der Kartei = Feldmitte, hier obere Ecke von Feld (0, 0)
  var key=b.w+'x'+b.h+'|'+ids.join('|'),m=BUDE_C.get(key);if(m&&m.o===cells[0].o)return{sp:m.sp,fehlt:[],teile:cells.length};
  cells.sort(function(a,c){return a.t-c.t});var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -3502,7 +3515,7 @@ function elemente(P,hole,opt){opt=opt||{};var SN=schneeAn(opt),hole0=hole;if(SN)
  var BUF=budeFelder(P),bodenId=function(i,j){var innen=i>=0&&j>=0&&i<W&&j<W,c=innen?P.zellen.charAt(j*W+i):'g';if(BW&&innen&&BW[j*W+i])return flussWahl(i,j,P.seed);if(c==='x'&&P.grube&&innen)return grubeId(P,i,j);   // N6b5b3 Müllgrube
   if(BUF&&innen&&c==='g'&&BUF[j*W+i])c='e';if(c==='e'&&P.schlamm&&innen)return schlammWahl(i,j,P.seed>>>0);   // N6b5a Erde unter Buden, Schlammböden
   if(PK&&innen){var pc=PK[j*W+i];if(pc){if(pc===2)return 'pflaster-basalt-a';if(pc===3)return 'pflaster-basalt-b';return pflasterWahl(pc===1?'basalt':pc===4?'gasse':pc===5?'platz':'marmor',i,j,P.seed|0)}}
-  if(UL){if(innen&&(c==='f'||c==='p')){var uf=umlandFeld(P,UL,i,j);if(uf)return uf}if(c==='g'||c==='u'||c==='v')return umlandBoden(P,UL,c,i,j)}   // N6c7c Küste
+  if(UL){if(innen&&(c==='f'||c==='p')){var uf=umlandFeld(P,UL,i,j);if(uf)return uf}if(c==='g'||c==='u'||c==='v')return umlandBoden(P,UL,c,i,j,BUF)}   // N6c7c Küste (N6c7d: BUF für den Trampelrand)
   if(c==='g'){if(FB&&innen&&P.dauer){var fh=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fh)return fh}if(ZN)return zonenWahl(ZN,i,j,P.seed|0);if(B.bodenWahl&&BODEN_WAHL[B.bodenWahl]&&opt.bodenWahl!==false)return BODEN_WAHL[B.bodenWahl](i,j,P.seed|0);   // N6c11c
   if(B.elendSaum&&P.schlamm&&opt.elendSaum!==false){var es=elendSaumWahl(P,B.elendSaum,i,j);if(es)return es}   // N6c1d Grasland: zertrampelter Gürtel ums Elendsviertel
   var l=B.boden;return l[Math.floor(rausch(i,j,P.seed+1)*l.length*(l.length>1?.75:1))%l.length]}

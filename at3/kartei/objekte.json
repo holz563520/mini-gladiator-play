@@ -45633,6 +45633,303 @@
    "name": "Dwarf Birch, Red Rag",
    "status": "uebernommen",
    "datei": "obj/tundra-zwergbirke-b.json"
+  },
+  {
+   "id": "elend-kueste-bude-9-sued",
+   "version": 1,
+   "typ": 26300,
+   "kat": "anlage",
+   "name": "Barrel-Stave Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-9-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-9-ost",
+   "version": 1,
+   "typ": 26301,
+   "kat": "anlage",
+   "name": "Barrel-Stave Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-9-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-9-nord",
+   "version": 1,
+   "typ": 26302,
+   "kat": "anlage",
+   "name": "Barrel-Stave Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-9-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-9-west",
+   "version": 1,
+   "typ": 26303,
+   "kat": "anlage",
+   "name": "Barrel-Stave Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-9-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-10-sued",
+   "version": 1,
+   "typ": 26304,
+   "kat": "anlage",
+   "name": "Net Loft Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-10-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-10-ost",
+   "version": 1,
+   "typ": 26305,
+   "kat": "anlage",
+   "name": "Net Loft Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-10-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-10-nord",
+   "version": 1,
+   "typ": 26306,
+   "kat": "anlage",
+   "name": "Net Loft Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-10-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-10-west",
+   "version": 1,
+   "typ": 26307,
+   "kat": "anlage",
+   "name": "Net Loft Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-10-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-11-sued",
+   "version": 1,
+   "typ": 26308,
+   "kat": "anlage",
+   "name": "Driftwood Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-11-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-11-ost",
+   "version": 1,
+   "typ": 26309,
+   "kat": "anlage",
+   "name": "Driftwood Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-11-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-11-nord",
+   "version": 1,
+   "typ": 26310,
+   "kat": "anlage",
+   "name": "Driftwood Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-11-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-11-west",
+   "version": 1,
+   "typ": 26311,
+   "kat": "anlage",
+   "name": "Driftwood Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-11-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-12-sued",
+   "version": 1,
+   "typ": 26312,
+   "kat": "anlage",
+   "name": "Salt Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-12-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-12-ost",
+   "version": 1,
+   "typ": 26313,
+   "kat": "anlage",
+   "name": "Salt Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-12-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-12-nord",
+   "version": 1,
+   "typ": 26314,
+   "kat": "anlage",
+   "name": "Salt Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-12-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-12-west",
+   "version": 1,
+   "typ": 26315,
+   "kat": "anlage",
+   "name": "Salt Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-12-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-13-sued",
+   "version": 1,
+   "typ": 26316,
+   "kat": "anlage",
+   "name": "Patchwork Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-13-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-13-ost",
+   "version": 1,
+   "typ": 26317,
+   "kat": "anlage",
+   "name": "Patchwork Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-13-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-13-nord",
+   "version": 1,
+   "typ": 26318,
+   "kat": "anlage",
+   "name": "Patchwork Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-13-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-13-west",
+   "version": 1,
+   "typ": 26319,
+   "kat": "anlage",
+   "name": "Patchwork Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-13-west.json"
+  },
+  {
+   "id": "elend-kueste-bude-14-sued",
+   "version": 1,
+   "typ": 26320,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-14-sued.json"
+  },
+  {
+   "id": "elend-kueste-bude-14-ost",
+   "version": 1,
+   "typ": 26321,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-14-ost.json"
+  },
+  {
+   "id": "elend-kueste-bude-14-nord",
+   "version": 1,
+   "typ": 26322,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-14-nord.json"
+  },
+  {
+   "id": "elend-kueste-bude-14-west",
+   "version": 1,
+   "typ": 26323,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-kueste-bude-14-west.json"
+  },
+  {
+   "id": "kueste-sandgras",
+   "version": 2,
+   "typ": 26324,
+   "kat": "boden",
+   "name": "Sandy Coast Meadow",
+   "status": "skizze",
+   "datei": "obj/kueste-sandgras.json"
+  },
+  {
+   "id": "kueste-sandgras-a",
+   "version": 2,
+   "typ": 26325,
+   "kat": "boden",
+   "name": "Sandy Coast Meadow B",
+   "status": "skizze",
+   "datei": "obj/kueste-sandgras-a.json"
+  },
+  {
+   "id": "kueste-sandgras-b",
+   "version": 2,
+   "typ": 26326,
+   "kat": "boden",
+   "name": "Sandy Coast Meadow C",
+   "status": "skizze",
+   "datei": "obj/kueste-sandgras-b.json"
+  },
+  {
+   "id": "kueste-sandgras-c",
+   "version": 2,
+   "typ": 26327,
+   "kat": "boden",
+   "name": "Sandy Meadow (driftwood)",
+   "status": "skizze",
+   "datei": "obj/kueste-sandgras-c.json"
+  },
+  {
+   "id": "kueste-sandgras-d",
+   "version": 2,
+   "typ": 26328,
+   "kat": "boden",
+   "name": "Sandy Meadow (cold fire)",
+   "status": "skizze",
+   "datei": "obj/kueste-sandgras-d.json"
+  },
+  {
+   "id": "kueste-trampelrand",
+   "version": 3,
+   "typ": 26329,
+   "kat": "boden",
+   "name": "Trampled Slum Edge",
+   "status": "skizze",
+   "datei": "obj/kueste-trampelrand.json"
+  },
+  {
+   "id": "kueste-trampelrand-a",
+   "version": 3,
+   "typ": 26330,
+   "kat": "boden",
+   "name": "Trampled Slum Edge B",
+   "status": "skizze",
+   "datei": "obj/kueste-trampelrand-a.json"
+  },
+  {
+   "id": "kueste-trampelrand-b",
+   "version": 3,
+   "typ": 26331,
+   "kat": "boden",
+   "name": "Slum Edge (broken oar)",
+   "status": "skizze",
+   "datei": "obj/kueste-trampelrand-b.json"
+  },
+  {
+   "id": "kueste-trampelrand-c",
+   "version": 3,
+   "typ": 26332,
+   "kat": "boden",
+   "name": "Slum Edge (tally crate)",
+   "status": "skizze",
+   "datei": "obj/kueste-trampelrand-c.json"
   }
  ]
 }
