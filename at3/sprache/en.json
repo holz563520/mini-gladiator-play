@@ -569,6 +569,7 @@
   "pfad.ring_split": "The main loop is in pieces. A circle, the Inventor says, is just a line that tried harder.",
   "pfad.dead_end": "A path that leads nowhere. Not even the Inventor knows why he built it.",
   "pfad.unreachable": "Nobody can reach this from the entrance. Peace and quiet, and no money.",
+  "pfad.entry_blocked": "An entrance booth has no path from the entrance. The queue forms in theory only.", "pfad.exit_blocked": "An exit booth has no path back to the ring. Guests leave by climbing.", "pfad.cross_link": "One queue links two attractions. Guests pick the shorter wait and the longer argument.",
   "pfad.exit_against_flow": "The exit leads back against the flow. They will walk straight into their own queue.",
   "pfad.exit_off_ring": "The exit hut does not lead back to the main loop. Where is the exit? Asking for my remaining friends.",
   "pfad.queue_missing": "This attraction has no queue from its entrance hut to the gate. A queue is just a crowd that has given up.",

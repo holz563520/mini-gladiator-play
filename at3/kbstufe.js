@@ -62,6 +62,13 @@ function pfad(z,w){var k=z.kb,B=BAU(),C=new Map(),i,j;
   kn++;var neuDa=L.some(function(c){return neuW[c]});if(neuDa&&(quer||ein.size>1)){var qq=XY(L[0]);return{grund:'cross_link',x:qq[0],y:qq[1]}}}
  return null}
 
-var KBS={vorher:vorher,pfad:pfad,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+// N12h2: „Path sense“ der Bauleiste über den ganzen gebauten Park (ohne neue Stufe): alle gebauten Wege zählen wie neue, damit auch unerreichbare Wege und
+// Querverbindungen von Warteschleifen gemeldet werden; an = Arena-Anlage (attraktion.js kurz) zählt als weiteres Gebäude mit Häuschen. Antwort wie pfadsinn.js welt(): {ok, fehler:[{grund,x,y}], hinweise:[], zahlen:{park}}; null ohne Park.
+function park(z,an){var k=z.kb,B=BAU(),i;if(!k||!k.stufe)return null;var W=[];
+ function rel(p){var dx=um(p[0])-um(k.x0);if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;return[dx,p[1]-k.y0]}      // Arena-Anlage (attraktion.js kurz) als Gebäude mit Häuschen dazu
+ var Ga=an&&an.x>=0?[{id:'arena',x:rel([an.x,an.y])[0],y:an.y-k.y0,w:an.w,h:an.h,ein:an.ein?rel(an.ein):null,aus:an.aus?rel(an.aus):null}]:[];
+ for(i=0;i<k.wege.length;i+=2){var dx=um(k.wege[i])-um(k.x0);if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;W.push(dx,k.wege[i+1]-k.y0,B.wegAt(z,k.wege[i],k.wege[i+1])|0)}
+ var f=pfad(z,{x0:k.x0,y0:k.y0,bauten:Ga,wege:W});return{ok:!f,fehler:f?[f]:[],hinweise:[],zahlen:{park:k.stufe,wege:W.length/3,bauten:k.bauten.length,arena:Ga.length}}}
+var KBS={vorher:vorher,pfad:pfad,park:park,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=KBS;else root.AT3KBSTUFE=KBS;
 })(typeof self!=='undefined'?self:this);

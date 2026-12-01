@@ -18,7 +18,8 @@
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function GRG(){return root.AT3REGELN||(typeof module!=='undefined'&&module.exports?require('./gebaeuderegeln.js'):null)}
 var SB6=!(root.location&&/[?&]sb6=0/.test(root.location.search||''));      // SB6: Fels im Fußabdruck räumen, nächste freie Stelle vorschlagen
-var TOR=!(root.location&&/[?&]n12cb=0/.test(root.location.search||''));      // N12cb: Tormodus für neu gesetzte Anlagen mit Tor
+var TOR=!(root.location&&/[?&]n12cb=0/.test(root.location.search||'')), N12H2=!(root.location&&/[?&]n12h2=0/.test(root.location.search||''));      // N12h2: freie Stelle ohne Tor auf dem Weg
+      // N12cb: Tormodus für neu gesetzte Anlagen mit Tor
 var ST=64, WX=ST*9600, WY=ST*4800, MAX_SCHLANGE=256, WEG_Q=5;
 var DX=[0,-1,0,1], DY=[-1,0,1,0];                        // Seiten 0 Nord, 1 West, 2 Süd, 3 Ost
 // Tafel der Anlagen: Kennung in der Kartei, Fläche, Fußabdruck (x = gesperrt, f = frei, Zeile für Zeile von Nord nach Süd)
@@ -69,7 +70,7 @@ function wechseln(z,rec,typ,cx,cy,sperr){var A=ANLAGEN[typ];if(!A)return'invalid
 // ── SB6: nächste freie Stelle für den Fußabdruck der Art typ um die Mitte cx,cy (höchstens R Felder weit). Boden einmal je Feld im Umkreis (Karte, Raster),
 //    dann Kandidaten nach Abstand: Summenfeld für „etwas im Weg“ (O(1) je Lage), Höhe nur für saubere Lagen, zuletzt pruefen (Leute, Sperrfelder).
 //    Kosten: (w+2R)·(h+2R) Bodenprüfungen (25 × 17, R 32: rund 7.200), einmal je abgelehntem Setzen. Gibt [cx,cy] oder null.
-function frei(z,rec,typ,cx,cy,sperr,R){var A=ANLAGEN[typ];if(!A||!z.wg||!z.wg.ans)return null;R=R||32;var W=A.w+2*R,H=A.h+2*R,x0=um(cx-(A.w>>1)-R),y0=cy-(A.h>>1)-R,
+function frei(z,rec,typ,cx,cy,sperr,R){var A=ANLAGEN[typ],ruck=null;if(!A||!z.wg||!z.wg.ans)return null;R=R||32;var W=A.w+2*R,H=A.h+2*R,x0=um(cx-(A.w>>1)-R),y0=cy-(A.h>>1)-R,
   N=W*H,bad=new Int32Array((W+1)*(H+1)),lo=new Int16Array(N),hi=new Int16Array(N),C=new Map(),r=raum(rec),i,j,k;
  for(j=0;j<H;j++)for(i=0;i<W;i++){k=j*W+i;var Y=y0+j,g=Y<0?'edge':BAU().anlageBoden(z,um(x0+i),Y,C,r,SB6),b=typeof g==='string'?1:0;if(!b){lo[k]=g[0];hi[k]=g[1]}
   bad[(j+1)*(W+1)+i+1]=b+bad[j*(W+1)+i+1]+bad[(j+1)*(W+1)+i]-bad[j*(W+1)+i]}
@@ -78,8 +79,9 @@ function frei(z,rec,typ,cx,cy,sperr,R){var A=ANLAGEN[typ];if(!A||!z.wg||!z.wg.an
  for(var n=0;n<O.length;n++){i=K[O[n]+1];j=K[O[n]+2];
   if(bad[(j+A.h)*(W+1)+i+A.w]-bad[j*(W+1)+i+A.w]-bad[(j+A.h)*(W+1)+i]+bad[j*(W+1)+i])continue;
   var mn=1e9,mx=-1;for(var b2=0;b2<A.h&&mx-mn<=1;b2++)for(var a2=0;a2<A.w;a2++){if(!belegt(A,a2,b2))continue;k=(j+b2)*W+i+a2;if(lo[k]<mn)mn=lo[k];if(hi[k]>mx)mx=hi[k]}
-  if(mx-mn>1)continue;var nx=um(x0+i),ny=y0+j;if(pruefen(z,neu(typ,rec.id),nx,ny,sperr).ok)return[um(nx+(A.w>>1)),ny+(A.h>>1)]}
- return null}
+  if(mx-mn>1)continue;var nx=um(x0+i),ny=y0+j;if(!pruefen(z,neu(typ,rec.id),nx,ny,sperr).ok)continue;var m=[um(nx+(A.w>>1)),ny+(A.h>>1)];
+  if(!N12H2||!TOR||!A.tor||!GRG())return m;var tv=torVor({typ:typ,x:nx,y:ny,m:1});if(!tv||!tv.some(function(q){return BAU().wegTyp(z,q[0],q[1],C)}))return m;if(!ruck)ruck=m}      // N12h2: Tor öffnet auf einen Weg (Anschluss unmöglich, gate_on_path) nur als Rückfall
+ return ruck||null}
 function alle(rec){var L=felder(ANLAGEN[rec.typ],rec.x,rec.y);HAUS.forEach(function(h){if(rec[h])L.push(rec[h][0],rec[h][1])});return L}
 
 // ── Häuschen: je ein Feld direkt außen am Rand (Nachbar eines Fußabdruck-Felds), nicht auf dem anderen Häuschen ──
@@ -174,6 +176,6 @@ function kurz(rec){if(!rec)return null;var A=ANLAGEN[rec.typ];return{typ:rec.typ
  offen:rec.offen,grund:rec.grund,schlange:rec.schlange,ende:rec.ende?rec.ende.slice():null,m:rec.m|0,tor:torVor(rec)}}      // N12cb: tor = Felder vor Tür IN/OUT (Tormodus), sonst null
 
 var AT={ANLAGEN:ANLAGEN,MAX_SCHLANGE:MAX_SCHLANGE,WEG_Q:WEG_Q,neu:neu,felder:felder,innen:innen,seite:seite,pruefen:pruefen,setzen:setzen,wechseln:wechseln,hausPruefen:hausPruefen,hausSetzen:hausSetzen,
- zustand:zustand,kette:kette,torVor:torVor,frei:frei,sb6An:function(v){if(v!=null)SB6=!!v;return SB6},torAn:function(v){TOR=!!v},stand:stand,ausStand:ausStand,abdruck:abdruck,kurz:kurz};
+ zustand:zustand,kette:kette,torVor:torVor,frei:frei,sb6An:function(v){if(v!=null)SB6=!!v;return SB6},n12h2An:function(v){if(v!=null)N12H2=!!v;return N12H2},torAn:function(v){TOR=!!v},stand:stand,ausStand:ausStand,abdruck:abdruck,kurz:kurz};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT;else root.AT3ATT=AT;
 })(typeof self!=='undefined'?self:this);

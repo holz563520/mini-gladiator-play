@@ -181,9 +181,10 @@ function pfadsinn(d){if(PS_AUS){self.postMessage({art:'pfadsinn',id:d.id,aus:tru
   .catch(function(x){self.postMessage({art:'pfadsinn',id:d.id,erg:null,fehler:String(x&&x.message||x)})})}
 // N12c2b2: Path sense über die gebaute Wegschicht. welt = {x,y,w,h} oder true (Rechteck um die Arena-Anlage, Rand PS_RAND, höchstens PS_MAX × PS_MAX).
 // Liest nur bau.js (Wegbyte, Weltstraße über wegTyp) und attraktion.js kurz(); ändert nichts. Ohne Park: Antwort mit grund no_park.
-var PS_RAND=24, PS_MAX=256;
+var PS_RAND=24, PS_MAX=256, PSP_AUS=/[?&]n12h2=0/.test(self.location.search);
 function psWelt(r,W){var B=self.AT3BAU;if(!B||!z.bau)return{ok:false,fehler:[{grund:'no_park',x:null,y:null}],hinweise:[],zahlen:{}};
  var ar=z.gla&&z.gla.ar,an=ar&&ar.anl&&self.AT3ATT?self.AT3ATT.kurz(ar.anl):null;
+ var pk=null;if(r===true&&!PSP_AUS&&z.kb&&z.kb.stufe){if(!self.AT3KBSTUFE)importScripts('kbstufe.js'+self.location.search);pk=self.AT3KBSTUFE.park?self.AT3KBSTUFE.park(z,an):null;if(pk)return pk}      // N12h2: gebauter Park (Komplettbau, samt Arena) statt „No park yet“ bzw. Rechteck um die Arena
  if(r===true||typeof r!=='object'){if(!an||an.x<0)return{ok:false,fehler:[{grund:'no_park',x:null,y:null}],hinweise:[],zahlen:{}};
   r={x:an.x-PS_RAND,y:an.y-PS_RAND,w:an.w+2*PS_RAND,h:an.h+2*PS_RAND}}
  var WX=B.WX||614400,w=Math.min(PS_MAX,Math.max(1,r.w|0)),h=Math.min(PS_MAX,Math.max(1,r.h|0)),x=(((r.x|0)%WX)+WX)%WX,y=Math.max(0,r.y|0),C=new Map();
