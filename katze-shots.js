@@ -818,6 +818,62 @@ function paintDrag(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=
  const sc=Math.max(W/FW,H/FH),x0=Math.round(W/2-FW*sc/2),y0=Math.round(H/2-FH*sc/2),shx=Math.round(rnd(-1,1)*e.shake*sc*.9),shy=Math.round(rnd(-1,1)*e.shake*sc*.5);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*sc),Math.round(FH*sc));
  T._catFinish?.(ctx,W,H,e,t-.3);}
+
+// ---------------------------------------------------------------- KA3g3: Nahaufnahmen der Abwehr am Boden („Arms over the face“, „Kicking at the cat“), wie Bär B3d3
+// · TIER_SHOTS.play({kind:'catBoden', cat, victim, how:'cover'|'kick'}) aus katze-boden.js, wenn der Liegende unter der Katze die Arme vor das Gesicht nimmt
+//   bzw. nach ihr tritt (einmal je Liegen). Läuft wie „Drag“ GLEICHZEITIG mit der Arena (e.live): jedes Bild liest die Haltung der Arena (V.bgP aus der
+//   gemeinsamen Gladiator-Datei dist/gladiator-boden.js), Katze und Mann sind die echten Figuren, nur näher (gleiche Richtung, gleicher Augenblick).
+// · Bühne wie „Drag“ (Arenawand, Sand), Kamera zwischen Maul der Katze und Kopf bzw. Füßen des Mannes; bei jedem Biss Wackeln und Blut an den Unterarmen,
+//   beim Tritt Sand von den Fersen. Endet, wenn er die Haltung in der Arena aufgibt (dann 0,6 s Ausblenden). Notausschalter ?katzeBoden=0 (Arena) bzw.
+//   ?katzeBodenNah=0 (TIER_SHOTS.catBodenOff, nur die Nahaufnahme). Nur Darstellung, ändert keinen Kampfwert.
+T.catBodenOff=false;try{if(new URLSearchParams(location.search).get('katzeBodenNah')==='0')T.catBodenOff=true;}catch{}
+const BTAIL=.6,BT={cover:['Arms over the face','Curled up','Forearms first'],kick:['Kicking at the cat','Both feet','Get off me']};
+const BQ={cover:['forearms are cheaper than faces. Slightly.','he makes himself small. Cats like small things.','the arms hold. The arms are also on the menu.'],
+ kick:['the cat takes it as play. It plays rough.','both heels, full force. The cat blinks once.','he kicks like a mule. Lions eat zebras, which are mules with stripes.']};
+let gBod=null;
+const baseMakeB=T.make;
+T.make=function(o){if(o.kind!=='catBoden')return baseMakeB.apply(this,arguments);
+ const b=o.cat,V=o.victim,how=o.how==='kick'?'kick':'cover',seed=((M.s.battle?.time||0)*977+String(b.id).length*131+(b.katze?.seed||7))%1e5|0,D0=b.katze||{},bn=b.g?.name||D0.name||'The cat',vn=V.g?.name||'He';
+ const e={kind:'catBoden',live:true,how,cat:b,cid:b.id,vid:V.id,g:V.g,team:V.team,seed,t:0,len:9,end:null,preview:!!o.preview,onEnd:o.onEnd||null,
+  beast:{name:bn,kg:D0.weight||190,cat:true},parts:[],shake:0,flash:0,ev:{},tk:b.tickAt,kh:null,bites:0,kicks:0,
+  title:BT[how][seed%3],line1:how==='kick'?`${vn} kicks out at ${bn} with both feet:`:`${vn} curls up under ${bn}, arms locked over his face:`,line3:BQ[how][seed%3],
+  z:how==='kick'?1.35:1.6,cx:null,cy:null};
+ try{e.portrait=T._catPortrait?.(b,T.catView(b))||null;}catch{e.portrait=null;}bUpdate(e,0);return e;};
+function bUpdate(e,dt){const b=e.cat,V=act(e.vid)||e.Vc;e.Vc=V;const G0=window.GLADI_BODEN,w=V?.bgP&&G0?G0.world(V):null;if(w)e.w=w;if(!e.w)return;
+ const mw=I.mouthWorld(b),tg=e.how==='kick'?{x:(e.w.fL.x+e.w.fR.x)/2,y:(e.w.fL.y+e.w.fR.y)/2}:e.w.head,tx=(mw.x+tg.x)/2,ty=(b.y-mw.z+tg.y)/2+6;e.mw={x:mw.x,y:b.y-mw.z};
+ if(e.cx==null){e.cx=tx;e.cy=ty;}const k=cl(dt*6);e.cx+=(tx-e.cx)*k;e.cy+=(ty-e.cy)*k;}
+function bodenStep3(e,dt){e.t+=dt;const b=e.cat,V=act(e.vid),g=V?.bg;
+ if(T.q.length){if(V&&e.t<1.5&&(V.bodenRe||0)<2){V.bodenRe=(V.bodenRe||0)+1;V.bodenShot=null;}return false;}// eine andere Nahaufnahme wartet (Würgebiss, Abriss, tödlich …): sofort Platz machen, damit sie im Bild ihres Geschehens beginnt; früh verdrängt, darf „Am Boden“ danach noch einmal (höchstens zweimal)
+ if(e.how==='kick'&&g&&g.kind!=='kick')e.off=(e.off||0)+dt;else e.off=0;// „Tritt“: endet gut eine Sekunde, nachdem er aufhört zu treten (sie ist dann an seinem Hals)
+ if(e.end==null){const keep=!T.q.length&&b&&!b.g.dead&&V&&V._bgOn&&g&&(g.kind==='cover'||g.kind==='kick')&&e.off<1.2&&M.s.battle?.actors?.indexOf(b)>=0;
+  if(!keep||e.t>8){e.end=e.t;e.len=e.t+BTAIL;e.line3=V?.g?.dead?'and then the arms stop moving.':!V?._bgOn?'he gets his feet back under him. For now.':e.line3;}else e.len=e.t+9;}
+ if(e.end!=null&&e.t>=e.len)return false;
+ if(e.end==null){bUpdate(e,dt);
+  // Biss (Würgebiss, Nackenbiss): Kopf und Unterarme wackeln, Blut spritzt an Hals und Armen
+  if(b.tickAt!==e.tk&&['pin','nape','join'].includes(b.mode)){e.tk=b.tickAt;e.shake=1;e.bites++;const h=e.w.head;for(let i=0;i<5;i++)e.parts.push({x:h.x+rnd(-4,4),y:h.y+rnd(-2,2),z:rnd(2,8),vx:rnd(-20,20),vz:rnd(5,25),life:rnd(.5,1),s:rr()<.4?2:1,c:i%2?'#8d1c13':'#b0281c'});}
+  // Tritt: Sand fliegt von den Fersen zur Katze
+  if(g?.kind==='kick'&&g.kh!=null&&g.kh!==e.kh){e.kh=g.kh;e.shake=.6;e.kicks++;const fx=(e.w.fL.x+e.w.fR.x)/2;dust(e,fx,V.y,7,Math.sign(b.x-fx)||1,1,1);}}
+ e.shake*=Math.exp(-dt*7);
+ for(const q of e.parts){q.x+=q.vx*dt;q.z+=q.vz*dt;q.vz-=40*dt;q.vx*=Math.exp(-dt*2.5);if(q.z<0){q.z=0;q.vz=0;q.vx*=.5;}q.life-=dt;}e.parts=e.parts.filter(q=>q.life>0);
+ return true;}
+function paintBoden(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=e.cat,V=e.Vc,t=e.t,Zb=e.z,fc=C.facing(b.fig);gBod=cvs(gBod,FW,FH);const o=gBod.getContext('2d',SOFT),L=layers(e);
+ o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;o.clearRect(0,0,FW,FH);
+ const X=x=>FW/2+(x-e.cx)*Zb,Y=y=>GY-6+(y-e.cy)*Zb;
+ strip(o,L.wall,0,WALL,e.cx*Zb*.55);for(const [y0,y1,f] of BANDS)strip(o,L.sand,y0,y1-y0,e.cx*Zb*f);
+ // Mann: echte Figur des Spiels in der Haltung der Arena (Anschluss der gemeinsamen Gladiator-Datei), Katze: echte Figur der Arena; wer weiter vorn liegt, zuletzt
+ const man=()=>{if(!V)return;window.GLADI_BODEN?.hook();const c0={...V,id:'ka3g3-'+V.id,x:0,y:0,moveSpeed:0,gaitSpeed:0,draggedBy:null,grabbedBy:null,lift:null,pinnedBy:null};
+  o.save();try{o.translate(Math.round(X(V.x)),Math.round(Y(V.y)));o.scale(Zb/.6,Zb/.6);M.renderLudusActors(o,[c0]);}catch(err){e.err=String(err);}finally{o.restore();}};
+ let Rg=null;const cat=()=>{o.save();try{Rg=C.draw(o,b.fig,Math.round(X(b.x)),Math.round(Y(b.y)),K.SCALE*Zb,1,{time:M.s.battle?.time||t,noShadow:false});}catch(err){e.err=String(err);}finally{o.restore();}};
+ cat();man();// der Mann immer vorn: er liegt der Kamera zugewandt am Boden, Arme bzw. Beine zwischen sich und der Katze (sonst verdeckt ihn ihr Körper)
+ // Augen glänzen (starrer, böser Blick, wie bei „Drag“)
+ if(Rg){const [ex,ey]=eyeAt(Rg,b.P.SH,X(b.x),Y(b.y),I.scaleOf(b)*Zb,fc);e.eye={x:Math.round(ex),y:Math.round(ey)};o.fillStyle='rgba(255,170,60,.28)';o.fillRect(e.eye.x-1,e.eye.y-1,3,3);o.fillStyle='rgba(255,236,150,.95)';o.fillRect(e.eye.x,e.eye.y,1,1);}
+ for(const p of e.parts){const a=cl(p.life/.5);o.globalAlpha=.55+.45*a;R(o,X(p.x),Y(p.y)-p.z*Zb,p.s,p.s,p.c);}o.globalAlpha=1;
+ const sc=Math.max(W/FW,H/FH),x0=Math.round(W/2-FW*sc/2),y0=Math.round(H/2-FH*sc/2),shx=Math.round(rnd(-1,1)*e.shake*sc*.9),shy=Math.round(rnd(-1,1)*e.shake*sc*.5);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gBod,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*sc),Math.round(FH*sc));
+ T._catFinish?.(ctx,W,H,e,t-.3);}
+// Eine Nahaufnahme, die im Bild ihres Geschehens beginnen muss (Abriss, tödlich …), verdrängt eine noch nicht begonnene „Am Boden“-Nahaufnahme aus der Reihe
+{const bp=T.play;T.play=function(o){if(o&&!['catBoden','catDrag'].includes(o.kind))for(let i=T.q.length-1;i>=0;i--)if(T.q[i]?.kind==='catBoden')T.q.splice(i,1);return bp.apply(this,arguments);};}
+T._catOwn6.catBoden=[bodenStep3,paintBoden];T.CAT_KINDS?.push('catBoden');
 T.CAT_DRAG={FW,FH,Z,TAIL};
 T._catOwn6.catDrag=[dragStep,paintDrag];T.CAT_KINDS?.push('catDrag');
 })();

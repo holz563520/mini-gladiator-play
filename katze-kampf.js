@@ -337,7 +337,7 @@ function spot(b,t){const side=b.x<=t.x?-1:1;return {x:cl(t.x+side*(reachOf(b)+(t
 // dass Vorderpranke bzw. Hals und Kopf hinreichen (hoch: Vorderkörper hebt sich, die Katze steht kurz auf den Hinterbeinen), dann greifen Pranke und Maul den Punkt.
 const HY={head:-62,neck:-56,chest:-47,belly:-35,ls:-49,rs:-49,lua:-43,rua:-43,lfa:-35,rfa:-35,lh:-35,rh:-35,lt:-23,rt:-23,lsh:-11,rsh:-11,lf:-2,rf:-2};
 // Stelle am Liegenden in Arenakoordinaten: dieselbe Lage wie contactAnchor in sim.js, aber für jedes Körperteil
-function groundPoint(V,part){const sc=(V.g.height||180)/180*1.14,face=Math.cos(V.a||0)>=0?1:-1,rot=(V.fallSide||-1)*1.35,xs=part[0]==='l'?-8:part[0]==='r'?8:0,ys=HY[part]??-45;
+function groundPoint(V,part){if(V._bgOn&&V.bgP&&!V.bgLeg&&window.GLADI_BODEN)return window.GLADI_BODEN.point(V,part);/* KA3g3: Stelle folgt der Haltung am Boden (gemeinsame Gladiator-Datei, katze-boden.js) */const sc=(V.g.height||180)/180*1.14,face=Math.cos(V.a||0)>=0?1:-1,rot=(V.fallSide||-1)*1.35,xs=part[0]==='l'?-8:part[0]==='r'?8:0,ys=HY[part]??-45;
  return {x:V.x+(12+Math.cos(rot)*xs-Math.sin(rot)*ys)*sc*face,y:V.y+(5+Math.sin(rot)*xs+Math.cos(rot)*ys)*sc};}
 function worldPoint(V,part){if(V.dog){const p=DG()?.anchorOf?.(V,PART_MAX[part]?part:CATP[part]||'brust',S.battle?.time||0);if(p)return {x:p.x,y:p.y};}if(V.katze){const w=partWorld(V,catPart(part));return {x:w.x,y:V.y-w.z};}if(V.bear&&BK()){const w=BK().partWorld(V,catPart(part));return {x:w.x,y:V.y-w.z};}part=part||'chest';if(fallen(V))return groundPoint(V,part);try{return M.contactAnchor(V,part);}catch{return {x:V.x,y:V.y-50};}}
 function aimPoint(b,V,part){const w=worldPoint(V,part),s=scaleOf(b);return {x:cl((w.x-b.x)*C.facing(b.fig)/s,6,84),y:cl((w.y-b.y)/s,-96,-2)};}
@@ -985,7 +985,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
     if(a.pinnedBy)delete a.pinnedBy;a.cool=Math.max(a.cool||0,1);M.updateActor(a,dt*1.12);a.wind=0;a.pendingStrike=null;
     if(!(a.fallTimer>0)&&!a.down&&a.state!=='fallen'&&Math.abs(a.kx||0)+Math.abs(a.ky||0)<.5){a.x=x;a.y=y;}}
    else{if(a.pinnedBy)delete a.pinnedBy;const held=b.hasDogs&&DG().humanPre(a);if(!held)M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);if(held){a.wind=0;a.pendingStrike=null;}}
-   M.updateLocomotion(a,x,y,p,dt*1.12);}
+   M.updateLocomotion(a,x,y,p,dt*1.12);K.bodenStep?.(a,dt);}// KA3g3: Abwehr am Boden (katze-boden.js)
   if(b.hasDogs)for(const d of b.actors)if(d.dog&&d.mode==='grip'&&d.victim){const v=b.actors.find(a=>a.id===d.victim);if(v){K.asking=d;DG().holdOn(d,v,dt);K.asking=null;}}
   M.collisionPairs({actors:b.actors.filter(a=>!a.katze&&!a.dog&&!a.bear&&!(a.lion&&(a.mode==='leap'||a.g.dead)))});
   // Menschen stehen nicht in der Katze: der Schwerere bleibt, der Leichtere weicht (nicht im Sprung, sonst könnte sie nie landen)
@@ -1003,7 +1003,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};K.onEnd?.(b);}
 K.fixed=fixed;
-const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);if(K.shot&&window.TIER_SHOTS?.active&&!window.TIER_SHOTS.cur?.live)return;/* KA3g2: eine gleichzeitige Nahaufnahme (Drag) hält den Kampf nicht an *//* KA5a: während einer Katzen-Nahaufnahme steht die Kampfzeit (wie beim Bären) */return fixed(dt);};
+const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);{const X=window.TIER_SHOTS;if(K.shot&&X?.active&&!((X.cur||X.q?.[0])?.live&&!X.q.some(e=>!e.live)))return;}/* KA3g3: eine (auch wartende) gleichzeitige Nahaufnahme hält den Kampf nicht an, eine wartende gewöhnliche schon (sie beginnt im Bild ihres Geschehens) *//* KA3g2: eine gleichzeitige Nahaufnahme (Drag) hält den Kampf nicht an *//* KA5a: während einer Katzen-Nahaufnahme steht die Kampfzeit (wie beim Bären) */return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const CNT=['stalks','lurks','feints','boxes','grabs','napes','rakes','dragged','dodges','recoils','skullBites','retorts','tears','scalps','faces','snaps','wrestles','cpins','escapes','kicks','guards','joins','flanks','downs','swats','whirls','shaken','dogDowns','brings','bleaps','bfloors','bthrown','bdodges','regroups','legdrags','ldShakes','ldFree','ldKicks','ldStabs'],old=S.battle,R={n,wins:[0,0],draw:0,time:0,pounces:0,landed:0,pins:0,deadCats:0,fled:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();

@@ -210,6 +210,18 @@ if(TS&&TS.cat){
  // KA3g2: Knopf „Drag“: Kampf neu, die Katze geht an ihren Platz und beißt ins Bein; die Nahaufnahme beginnt mit dem Zug von selbst
  if($('nahDrag'))$('nahDrag').onclick=()=>{alle=null;TS.skip();K.OPT.nah=1;$('nah').checked=true;build();const b=S.battle,a=b.actors.find(x=>x.katze&&x.team===0);if(!a)return;{let n=0;while(n++<240&&!(b.time>.5&&(a.fig.v||0)<1&&a.mode==='approach'))K.fixed(1/60);}K.force='legdrag';a.cool=0;
   nahInfo='Die Katze beißt ins Bein …'+(TS.catDragOff?' (Nahaufnahme „Drag“ ist über ?katzeDrag=0 aus)':'');};
+ // KA3g3: Abwehr am Boden (Arme vor dem Gesicht, Tritt nach dem Tier) läuft wie Drag gleichzeitig mit der Arena, einmal je Liegen (das zählt katze-boden.js)
+ {const ks=K.shot;K.shot=(kind,b,V,limb,o={})=>{if(kind!=='catBoden'){// jede andere Nahaufnahme geht vor: läuft nur „Am Boden“, zählt das nicht als laufende Nahaufnahme (sie macht dann Platz, katze-shots.js)
+   const nurB=TS.active&&(!TS.cur||TS.cur.kind==='catBoden')&&TS.q.every(e=>e.kind==='catBoden');if(!nurB)return ks(kind,b,V,limb,o);TS.active=false;let r=false;try{r=ks(kind,b,V,limb,o);}finally{TS.active=true;}return r;}if(!TS.ready()||TS.catBodenOff||!run||S.battle!==run.b||!b?.katze||!isHuman(V))return false;if(TS.active){if(!nahForce)return false;TS.skip();}nahForce=false;
+  TS.play({kind:'catBoden',cat:b,victim:V,how:o.how});nahInfo='Am Boden: '+(o.how==='kick'?'Tritt nach dem Tier':'Arme vor dem Gesicht')+' · gleichzeitig mit der Arena (der Kampf läuft weiter)';return true;};}
+ // Knöpfe „Am Boden“: Kampf neu, die Katze geht an ihren Platz, reißt die Übungsfigur um und hält sie nieder; die Übungsfigur schützt sich bzw. tritt
+ document.addEventListener('click',ev=>{const k=ev.target.closest('[data-boden]')?.dataset.boden;if(!k)return;alle=null;TS.skip();K.OPT.nah=1;$('nah').checked=true;K.OPT.boden=1;if($('boden'))$('boden').checked=true;
+  K.OPT.bodenOut=k==='kick'?'groundKick':'groundCover';if($('bodenOut'))$('bodenOut').value=K.OPT.bodenOut;build();const b=S.battle,a=b.actors.find(x=>x.katze&&x.team===0);if(!a)return;
+  {let n=0;while(n++<240&&!(b.time>.5&&(a.fig.v||0)<1&&a.mode==='approach'))K.fixed(1/60);}
+  if(k==='kick'){const pu=b.actors.find(isHuman);if(pu){pu.fallSide=-1;pu.a=a.x>pu.x?0:Math.PI;M.knockdown(pu,'Test',4);pu.fallSide=-1;pu.a=a.x>pu.x?0:Math.PI;}}// Tritt: er liegt schon auf dem Rücken, die Füße zur Katze; sie kommt über seine Beine an den Hals
+  K.force='pin';nahForce=true;a.cool=0;b.paused=false;nahInfo=(k==='kick'?'Die Katze kommt über seine Beine …':'Die Katze reißt den Gegner um …')+(TS.catBodenOff?' (Nahaufnahme über ?katzeBodenNah=0 aus)':'');});
+ if($('boden')){$('boden').checked=!!K.OPT.boden;$('boden').addEventListener('change',()=>{K.OPT.boden=$('boden').checked?1:0;});}
+ if($('bodenOut'))$('bodenOut').addEventListener('change',()=>{K.OPT.bodenOut=$('bodenOut').value||null;});
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(alle!=null&&!TS.cur&&!TS.q.length){if(alle>=LISTE.length)alle=null;else{const [k,o]=LISTE[alle++];build();nahInfo='Galerie '+alle+'/'+LISTE.length+': '+(galerieBild(k,o)||'');}}
   if(!TS.cur&&TS.q.length)TS.step(0);
