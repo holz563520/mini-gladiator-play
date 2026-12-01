@@ -154,5 +154,7 @@ function nahKarte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Er
    L={w:LW,h:LH,p64:lp,waren:WAREN}}}finally{M.s.rng=rng}
  return {nah:true,stufe:stufe,fw:m.qw,fh:m.qh,ax:m.ax,ay:m.ay,posen:KPOSEN.map(function(p){return {id:p.id,ab:p.ab,n:p.n}}),n:KN,spalten:SP,palette:palName,blaetter:aus,lasten:L,ms:G.performance.now()-t0}}
 var FB={NW:NW,NH:NH,PW:PW,PH:PH,PAX:PAX,PAY:PAY,POSEN:POSEN,N:N,STAND:STAND,TYPEN:TYPEN,figuren:figuren,besucher:besucher,karte:karte,nahKarte:nahKarte,KPOSEN:KPOSEN,KN:KN,WAREN:WAREN,QW:QW,QH:QH,VH:VH,vornHinten:vornHinten};
+// N12i1c1 (Thomas 01.12.2026): Sitzbilder (sitzbild.js) bauen auf derselben Figur auf: Innenteile nur lesend freigeben, hier nichts geändert
+FB.intern={NAX:NAX,NAY:NAY,REF:REF,FX:FX,FY:FY,akteur:akteur,nahAkteur:nahAkteur,nahMass:nahMass,kleinP64:kleinP64,kleinQ:kleinQ,btypenGs:btypenGs,vhBild:vhBild,vhStil:vhStil,VH_DUNKEL:VH_DUNKEL};
 if(typeof module!=='undefined'&&module.exports)module.exports=FB;else G.AT3Figurbild=FB;
 })(typeof self!=='undefined'?self:globalThis);

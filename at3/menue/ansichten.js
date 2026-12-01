@@ -7,7 +7,11 @@ AT3ED.menue('ansichten',function(el,c){
   '<p><button class="knopf" id="aAuf">Kartenansicht und First Person<small>alle Richtungen · nah und fern · Prüfer · Speicher</small></button></p>'+
   '<div id="aInhalt"></div>'+
   '<p><button class="knopf" id="aProbe">Begehbare Probe<small>M7 · in einen Gladiator schlüpfen · Berge, Wald, See, Hof · Messung je Bild</small></button></p>'+
-  '<div id="aProbeInhalt"></div>';
+  '<div id="aProbeInhalt"></div>'+
+  '<p><button class="knopf" id="aSitz">Sitzende<small>N12i1c1 · alle Sitzbilder · Anlagen voll besetzt 1×, 2×, 4×, First Person · Prüfung und Messung</small></button></p>'+
+  '<div id="aSitzInhalt"></div>';
+ el.querySelector('#aSitz').onclick=function(){var z=el.querySelector('#aSitzInhalt');if(z.childNodes.length)return;z.innerHTML='<p class="leise">Bänke werden abgestaubt …</p>';      // N12i1c1
+  AT3ED.lade('ansichten','at3-64.js').then(function(){return AT3ED.lade('ansichten','menue/sitzende.js')}).then(function(){return SITZENDE.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Bank zusammengebrochen: '+e.message+'</p>'})};
  el.querySelector('#aProbe').onclick=function(){var z=el.querySelector('#aProbeInhalt'),A=function(u){return AT3ED.lade('ansichten',u)};
   if(z.childNodes.length&&window.PROBE&&PROBE.zustand().el===z)return;z.innerHTML='<p class="leise">Gladiator wird geweckt …</p>';
   A('at3-64.js').then(function(){return A('fp.js')}).then(function(){return A('fpwelt.js')}).then(function(){return A('menue/probe.js')})

@@ -207,6 +207,10 @@ KK.kfiguren=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('a
 KK.knah=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3-64.js?v='+v);if(!G.AT3Figurbild)importScripts('figurbild.js?v='+v);}
  return G.AT3Figurbild.nahKarte(G.MG,G.AT3_64,w||{});};
 
+// N12i1c1 (Thomas 01.12.2026): Sitzbilder der Besuchertypen (ganze Sitzpose aus derselben Figur, sitzbild.js). wunsch {btypen, bseed, stufen, vh, palette}
+KK.ksitz=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3-64.js?v='+v);if(!G.AT3Figurbild)importScripts('figurbild.js?v='+v);if(!G.AT3Sitzbild)importScripts('sitzbild.js?v='+v);}
+ return G.AT3Sitzbild.karte(G.MG,G.AT3_64,G.AT3Figurbild,w||{});};
+
 // N9c (Rangordnung): Gesicht und ganze Figur der Stadtleute für ihr Profil. Gladiator aus stadtfigur.js gladiator (ohne Aussehen), Aussehen aus 1.0 ensureIdentity
 // über die feste Kennung (wie das Musterblatt F1a), Kleidfarbe je Stand; Gesicht mit arena.js renderPortrait (80 × 100, wie die Kandidatenkarte G9c2), Figur mit
 // renderSimpleFigure (einfache 1.0-Figur wie F1, 48 × 84, stehend). Verbraucht keinen Spielzufall. wunsch {gs:[g …]} (höchstens 4) → {bilder:[{gesicht, figur}|null …], ms}
@@ -220,7 +224,9 @@ KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};
 
 if(imWorker){
- G.onmessage=function(e){var d=e.data;if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}
+ G.onmessage=function(e){var d=e.data;if(d.art==='ksitz'){try{var r=KK.ksitz(d.wunsch),tr=[];r.blaetter.forEach(function(x){['s1','s2','s4','vh'].forEach(function(k){if(x[k])tr.push(x[k].p64.buffer)})});G.postMessage({nr:d.nr,ergebnis:r},tr);}
+   catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // N12i1c1
+  if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
