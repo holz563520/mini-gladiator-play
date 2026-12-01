@@ -11,7 +11,7 @@
   {"id": "savanna", "de": "Savanne", "en": "Savanna", "bauweise": "Rundhütten mit Strohkegeldach, Dornenzaun (Kral), Rinder, einzelne Schirmakazien"},
   {"id": "conifer", "de": "Nadelwald, Taiga", "en": "Taiga", "bauweise": "Blockhäuser, steile Dächer, Schnee auf den Dächern im Winterbild, Harzfässer"},
   {"id": "coast", "de": "Küste, Fluss", "en": "Coast", "bauweise": "Hafen, Kais, Fischerboote, Netze, Leuchtfeuer"},
-  {"id": "swamp", "de": "Sumpf", "en": "Swamp", "bauweise": "Pfahlhäuser über Wasser, Schilfdächer, Bohlenwege, Kähne"},
+  {"id": "swamp", "de": "Sumpf", "en": "Swamp", "bauweise": "Pfahlhäuser über Wasser, Schilfdächer, Bohlenwege, Kähne; Bohlenstege auf Pfählen, Plattformplätze über dem Wasser mit Regenfass und Torfstapel, Ratsplattform aus geteerten Balken, Pfahl-Ratshaus aus geteerten Planken mit roten Bindeschnüren und Bannern der Fever Saints (N6c8b)"},
   {"id": "rainforest", "de": "Regenwald", "en": "Rainforest", "bauweise": "Pfahlbauten, Palmblattdächer, Stege, Lichtung im Dickicht, Fluss mit Booten"},
   {"id": "mangrove", "de": "Mangroven", "en": "Mangroves", "bauweise": "Pfahldörfer zwischen Luftwurzeln, Stege über Brackwasser bei Ebbe und Flut, Einbäume, Krabbenreusen, Salz- und Fischtrocknung"},
   {"id": "tundra", "de": "Tundra", "en": "Tundra", "bauweise": "Grassodenhäuser, Fellzelte, Rentiere, Trockengestelle für Fisch; Bohlenwege aus Treibholz über Moor, Kiesplätze mit Feldsteinen, Thingsteine, Sodenhallen mit Walknochentor und Steinmännern (N6c11b)"},

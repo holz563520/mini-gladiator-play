@@ -38478,6 +38478,825 @@
    "name": "Great Stilt Shrine Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-regen-i.json"
+  },
+  {
+   "id": "sumpf-steg",
+   "version": 1,
+   "typ": 27200,
+   "kat": "boden",
+   "name": "Stilt Boardwalk",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg.json"
+  },
+  {
+   "id": "sumpf-steg-a",
+   "version": 1,
+   "typ": 27201,
+   "kat": "boden",
+   "name": "Stilt Boardwalk A",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg-a.json"
+  },
+  {
+   "id": "sumpf-steg-b",
+   "version": 1,
+   "typ": 27202,
+   "kat": "boden",
+   "name": "Stilt Boardwalk B",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg-b.json"
+  },
+  {
+   "id": "sumpf-steg-c",
+   "version": 1,
+   "typ": 27203,
+   "kat": "boden",
+   "name": "Stilt Boardwalk C",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg-c.json"
+  },
+  {
+   "id": "sumpf-steg-d",
+   "version": 1,
+   "typ": 27204,
+   "kat": "boden",
+   "name": "Stilt Boardwalk D",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg-d.json"
+  },
+  {
+   "id": "sumpf-steg-e",
+   "version": 1,
+   "typ": 27205,
+   "kat": "boden",
+   "name": "Stilt Boardwalk E",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg-e.json"
+  },
+  {
+   "id": "sumpf-steg-f",
+   "version": 1,
+   "typ": 27206,
+   "kat": "boden",
+   "name": "Stilt Boardwalk F",
+   "status": "skizze",
+   "datei": "obj/sumpf-steg-f.json"
+  },
+  {
+   "id": "sumpf-deck",
+   "version": 1,
+   "typ": 27207,
+   "kat": "boden",
+   "name": "Stilt Platform",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck.json"
+  },
+  {
+   "id": "sumpf-deck-a",
+   "version": 1,
+   "typ": 27208,
+   "kat": "boden",
+   "name": "Stilt Platform A",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-a.json"
+  },
+  {
+   "id": "sumpf-deck-b",
+   "version": 1,
+   "typ": 27209,
+   "kat": "boden",
+   "name": "Stilt Platform B",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-b.json"
+  },
+  {
+   "id": "sumpf-deck-c",
+   "version": 1,
+   "typ": 27210,
+   "kat": "boden",
+   "name": "Stilt Platform C",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-c.json"
+  },
+  {
+   "id": "sumpf-deck-d",
+   "version": 1,
+   "typ": 27211,
+   "kat": "boden",
+   "name": "Stilt Platform D",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-d.json"
+  },
+  {
+   "id": "sumpf-deck-e",
+   "version": 1,
+   "typ": 27212,
+   "kat": "boden",
+   "name": "Stilt Platform E",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-e.json"
+  },
+  {
+   "id": "sumpf-deck-f",
+   "version": 1,
+   "typ": 27213,
+   "kat": "boden",
+   "name": "Stilt Platform F",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-f.json"
+  },
+  {
+   "id": "sumpf-deck-g",
+   "version": 1,
+   "typ": 27214,
+   "kat": "boden",
+   "name": "Stilt Platform G",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-g.json"
+  },
+  {
+   "id": "sumpf-deck-h",
+   "version": 1,
+   "typ": 27215,
+   "kat": "boden",
+   "name": "Stilt Platform H",
+   "status": "skizze",
+   "datei": "obj/sumpf-deck-h.json"
+  },
+  {
+   "id": "sumpf-ratsdeck",
+   "version": 1,
+   "typ": 27216,
+   "kat": "boden",
+   "name": "Council Deck",
+   "status": "skizze",
+   "datei": "obj/sumpf-ratsdeck.json"
+  },
+  {
+   "id": "sumpf-ratsdeck-a",
+   "version": 1,
+   "typ": 27217,
+   "kat": "boden",
+   "name": "Council Deck A",
+   "status": "skizze",
+   "datei": "obj/sumpf-ratsdeck-a.json"
+  },
+  {
+   "id": "sumpf-ratsdeck-b",
+   "version": 1,
+   "typ": 27218,
+   "kat": "boden",
+   "name": "Council Deck B",
+   "status": "skizze",
+   "datei": "obj/sumpf-ratsdeck-b.json"
+  },
+  {
+   "id": "sumpf-ratsdeck-c",
+   "version": 1,
+   "typ": 27219,
+   "kat": "boden",
+   "name": "Council Deck C",
+   "status": "skizze",
+   "datei": "obj/sumpf-ratsdeck-c.json"
+  },
+  {
+   "id": "sumpf-ratsdeck-d",
+   "version": 1,
+   "typ": 27220,
+   "kat": "boden",
+   "name": "Council Deck D",
+   "status": "skizze",
+   "datei": "obj/sumpf-ratsdeck-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand",
+   "version": 1,
+   "typ": 27221,
+   "kat": "wand",
+   "name": "Council Stilt Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-a",
+   "version": 1,
+   "typ": 27222,
+   "kat": "wand",
+   "name": "Council Stilt Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-b",
+   "version": 1,
+   "typ": 27223,
+   "kat": "wand",
+   "name": "Council Stilt Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-c",
+   "version": 1,
+   "typ": 27224,
+   "kat": "wand",
+   "name": "Council Stilt Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-d",
+   "version": 1,
+   "typ": 27225,
+   "kat": "wand",
+   "name": "Council Stilt Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-e",
+   "version": 1,
+   "typ": 27226,
+   "kat": "wand",
+   "name": "Council Stilt Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-f",
+   "version": 1,
+   "typ": 27227,
+   "kat": "wand",
+   "name": "Council Stilt Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-wand-oben",
+   "version": 1,
+   "typ": 27228,
+   "kat": "wand",
+   "name": "Council Stilt Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-wand-oben.json"
+  },
+  {
+   "id": "bk-sumpfhalle-fenster",
+   "version": 1,
+   "typ": 27229,
+   "kat": "wand",
+   "name": "Council Stilt Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-fenster.json"
+  },
+  {
+   "id": "bk-sumpfhalle-tuer",
+   "version": 1,
+   "typ": 27230,
+   "kat": "wand",
+   "name": "Council Stilt Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-tuer.json"
+  },
+  {
+   "id": "bk-sumpfhalle-tuer-a",
+   "version": 1,
+   "typ": 27231,
+   "kat": "wand",
+   "name": "Council Stilt Door A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-tuer-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-tuer-b",
+   "version": 1,
+   "typ": 27232,
+   "kat": "wand",
+   "name": "Council Stilt Door B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-tuer-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-tuer-c",
+   "version": 1,
+   "typ": 27233,
+   "kat": "wand",
+   "name": "Council Stilt Door C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-tuer-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-tuer-d",
+   "version": 1,
+   "typ": 27234,
+   "kat": "wand",
+   "name": "Council Stilt Door D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-tuer-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-tuer-f",
+   "version": 1,
+   "typ": 27235,
+   "kat": "wand",
+   "name": "Council Stilt Door F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-tuer-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-giebel",
+   "version": 1,
+   "typ": 27236,
+   "kat": "wand",
+   "name": "Council Plank Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-giebel.json"
+  },
+  {
+   "id": "bk-sumpfhalle-giebel-auf",
+   "version": 1,
+   "typ": 27237,
+   "kat": "wand",
+   "name": "Council Plank Gable Peak (up)",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-giebel-auf.json"
+  },
+  {
+   "id": "bk-sumpfhalle-giebel-ab",
+   "version": 1,
+   "typ": 27238,
+   "kat": "wand",
+   "name": "Council Plank Gable Peak (down)",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-giebel-ab.json"
+  },
+  {
+   "id": "bk-sumpfhalle-rang",
+   "version": 1,
+   "typ": 27239,
+   "kat": "boden",
+   "name": "Council Plank Tiers",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-rang.json"
+  },
+  {
+   "id": "bk-sumpfhalle-schild",
+   "version": 1,
+   "typ": 27240,
+   "kat": "einrichtung",
+   "name": "Council Sign",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-schild.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden",
+   "version": 1,
+   "typ": 27241,
+   "kat": "boden",
+   "name": "Council Floor",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden-a",
+   "version": 1,
+   "typ": 27242,
+   "kat": "boden",
+   "name": "Council Floor A",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden-b",
+   "version": 1,
+   "typ": 27243,
+   "kat": "boden",
+   "name": "Council Floor B",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden-c",
+   "version": 1,
+   "typ": 27244,
+   "kat": "boden",
+   "name": "Council Floor C",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden-d",
+   "version": 1,
+   "typ": 27245,
+   "kat": "boden",
+   "name": "Council Floor D",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden-e",
+   "version": 1,
+   "typ": 27246,
+   "kat": "boden",
+   "name": "Council Floor E",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-boden-f",
+   "version": 1,
+   "typ": 27247,
+   "kat": "boden",
+   "name": "Council Floor F",
+   "status": "skizze",
+   "datei": "obj/bk-sumpfhalle-boden-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach",
+   "version": 1,
+   "typ": 27248,
+   "kat": "dach",
+   "name": "Council Flat Thatch",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach-a",
+   "version": 1,
+   "typ": 27249,
+   "kat": "dach",
+   "name": "Council Flat Thatch A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach-b",
+   "version": 1,
+   "typ": 27250,
+   "kat": "dach",
+   "name": "Council Flat Thatch B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach-c",
+   "version": 1,
+   "typ": 27251,
+   "kat": "dach",
+   "name": "Council Flat Thatch C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach-d",
+   "version": 1,
+   "typ": 27252,
+   "kat": "dach",
+   "name": "Council Flat Thatch D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach-e",
+   "version": 1,
+   "typ": 27253,
+   "kat": "dach",
+   "name": "Council Flat Thatch E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-flach-f",
+   "version": 1,
+   "typ": 27254,
+   "kat": "dach",
+   "name": "Council Flat Thatch F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-flach-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i",
+   "version": 1,
+   "typ": 27255,
+   "kat": "dach",
+   "name": "Council Thatch Side",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-a",
+   "version": 1,
+   "typ": 27256,
+   "kat": "dach",
+   "name": "Council Thatch Side A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-b",
+   "version": 1,
+   "typ": 27257,
+   "kat": "dach",
+   "name": "Council Thatch Side B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-c",
+   "version": 1,
+   "typ": 27258,
+   "kat": "dach",
+   "name": "Council Thatch Side C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-d",
+   "version": 1,
+   "typ": 27259,
+   "kat": "dach",
+   "name": "Council Thatch Side D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-e",
+   "version": 1,
+   "typ": 27260,
+   "kat": "dach",
+   "name": "Council Thatch Side E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-f",
+   "version": 1,
+   "typ": 27261,
+   "kat": "dach",
+   "name": "Council Thatch Side F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-k",
+   "version": 1,
+   "typ": 27262,
+   "kat": "dach",
+   "name": "Council Thatch Side Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-i-r",
+   "version": 1,
+   "typ": 27263,
+   "kat": "dach",
+   "name": "Council Thatch Side Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j",
+   "version": 1,
+   "typ": 27264,
+   "kat": "dach",
+   "name": "Council Thatch Front",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-a",
+   "version": 1,
+   "typ": 27265,
+   "kat": "dach",
+   "name": "Council Thatch Front A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-b",
+   "version": 1,
+   "typ": 27266,
+   "kat": "dach",
+   "name": "Council Thatch Front B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-c",
+   "version": 1,
+   "typ": 27267,
+   "kat": "dach",
+   "name": "Council Thatch Front C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-d",
+   "version": 1,
+   "typ": 27268,
+   "kat": "dach",
+   "name": "Council Thatch Front D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-e",
+   "version": 1,
+   "typ": 27269,
+   "kat": "dach",
+   "name": "Council Thatch Front E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-f",
+   "version": 1,
+   "typ": 27270,
+   "kat": "dach",
+   "name": "Council Thatch Front F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-k",
+   "version": 1,
+   "typ": 27271,
+   "kat": "dach",
+   "name": "Council Thatch Front Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-ab-j-r",
+   "version": 1,
+   "typ": 27272,
+   "kat": "dach",
+   "name": "Council Thatch Front Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i",
+   "version": 1,
+   "typ": 27273,
+   "kat": "dach",
+   "name": "Council Thatch Back Side",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-a",
+   "version": 1,
+   "typ": 27274,
+   "kat": "dach",
+   "name": "Council Thatch Back Side A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-b",
+   "version": 1,
+   "typ": 27275,
+   "kat": "dach",
+   "name": "Council Thatch Back Side B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-c",
+   "version": 1,
+   "typ": 27276,
+   "kat": "dach",
+   "name": "Council Thatch Back Side C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-d",
+   "version": 1,
+   "typ": 27277,
+   "kat": "dach",
+   "name": "Council Thatch Back Side D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-e",
+   "version": 1,
+   "typ": 27278,
+   "kat": "dach",
+   "name": "Council Thatch Back Side E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-f",
+   "version": 1,
+   "typ": 27279,
+   "kat": "dach",
+   "name": "Council Thatch Back Side F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-k",
+   "version": 1,
+   "typ": 27280,
+   "kat": "dach",
+   "name": "Council Thatch Back Side Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-i-r",
+   "version": 1,
+   "typ": 27281,
+   "kat": "dach",
+   "name": "Council Thatch Back Side Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j",
+   "version": 1,
+   "typ": 27282,
+   "kat": "dach",
+   "name": "Council Thatch Back",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-a",
+   "version": 1,
+   "typ": 27283,
+   "kat": "dach",
+   "name": "Council Thatch Back A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-b",
+   "version": 1,
+   "typ": 27284,
+   "kat": "dach",
+   "name": "Council Thatch Back B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-c",
+   "version": 1,
+   "typ": 27285,
+   "kat": "dach",
+   "name": "Council Thatch Back C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-d",
+   "version": 1,
+   "typ": 27286,
+   "kat": "dach",
+   "name": "Council Thatch Back D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-e",
+   "version": 1,
+   "typ": 27287,
+   "kat": "dach",
+   "name": "Council Thatch Back E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-f",
+   "version": 1,
+   "typ": 27288,
+   "kat": "dach",
+   "name": "Council Thatch Back F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-k",
+   "version": 1,
+   "typ": 27289,
+   "kat": "dach",
+   "name": "Council Thatch Back Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-sumpfhalle-dach-auf-j-r",
+   "version": 1,
+   "typ": 27290,
+   "kat": "dach",
+   "name": "Council Thatch Back Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-sumpfhalle-dach-auf-j-r.json"
   }
  ]
 }
