@@ -88,7 +88,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn primary" type="button" data-nah6="catFang">Tier gegen Katze</button></div>
 <h2>Vorstellung (KA6c)</h2>
 <p class="sub">Die Katze tritt aus dem dunklen Gang ins Fackellicht, bleibt stehen, senkt den Kopf und fixiert den Gegner, knurrt, brüllt dann mit weit aufgerissenem Maul (Löwe, Tiger, Leopard, Jaguar, Urzeitlöwen, Mischlinge) oder faucht (alle, die nicht brüllen können), zum Schluss der böse Blick mit glänzenden Augen. Dazu Name, Sorte, Werte und ein Satz je Bauart. Im Reiter Kampf stellt sich jede Katze zu Kampfbeginn vor (Schalter „Vorstellung beim Einzug“); mit „im Kampf“ beginnt der Kampf hier neu mit Vorstellung. Antippen überspringt.</p>
-<div class="bbar"><button class="btn primary" type="button" id="nahIntro">Vorstellung<br><small>Enter the cat</small></button></div>
+<div class="bbar"><button class="btn primary" type="button" id="nahIntro">Vorstellung<br><small>Enter the cat</small></button><button class="btn" type="button" id="nahDrag" title="KA3g2: Die Katze beißt im Kampf ins Bein und zerrt den Gladiator rückwärts; die Nahaufnahme „Drag“ läuft gleichzeitig mit der Arena (gleiche Richtung, gleiche Dauer, der Kampf läuft weiter). Kleine Katzen ziehen nicht, sie schütteln nur (dann keine Nahaufnahme). Notausschalter ?katzeDrag=0.">Drag<br><small>Beinbiss und Rückwärtszerren</small></button></div>
 <h2>Kopf und Pranke je Sorte</h2>
 <p class="sub">Alle 42 Sorten mit ihrem Nahaufnahme-Kopf (Maul halb offen, Lefze hoch) und ihrer Pranke im gleichen Maßstab. Noch nicht gebaute Sorten haben im Nahbild ihren Kopf, ihre Pranke, ihre Farben und ihr Muster; der Körper hat bis zu ihrem Schritt die Gestalt des Löwen.</p>
 <div class="bbar"><button class="btn" type="button" id="sheetGo">Alle Sorten zeigen</button></div><canvas id="sheet" width="10" height="10" hidden></canvas></div>
@@ -140,7 +140,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.KATZE_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Bären-Kampf-Editor), danach die Katzen. Die Katzendateien werden nur hier und im Katzen-Editor geladen.
-(async()=>{const V='8abfa61a',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='cbd0837a',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-sound','katze-kampf','katze-beinzug','katze-nahkopf','katze-shots','katze-vorstellung','katze-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>

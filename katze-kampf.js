@@ -1003,7 +1003,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};K.onEnd?.(b);}
 K.fixed=fixed;
-const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);if(K.shot&&window.TIER_SHOTS?.active)return;/* KA5a: während einer Katzen-Nahaufnahme steht die Kampfzeit (wie beim Bären) */return fixed(dt);};
+const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.katze)return inner.apply(this,arguments);if(K.shot&&window.TIER_SHOTS?.active&&!window.TIER_SHOTS.cur?.live)return;/* KA3g2: eine gleichzeitige Nahaufnahme (Drag) hält den Kampf nicht an *//* KA5a: während einer Katzen-Nahaufnahme steht die Kampfzeit (wie beim Bären) */return fixed(dt);};
 
 // Viele Kämpfe derselben Aufstellung ohne Bild rechnen (make: liefert je Kampf eine frische Aufstellung)
 K.series=function(make,n=20,maxSeconds=K.TMAX+5){const CNT=['stalks','lurks','feints','boxes','grabs','napes','rakes','dragged','dodges','recoils','skullBites','retorts','tears','scalps','faces','snaps','wrestles','cpins','escapes','kicks','guards','joins','flanks','downs','swats','whirls','shaken','dogDowns','brings','bleaps','bfloors','bthrown','bdodges','regroups','legdrags','ldShakes','ldFree','ldKicks','ldStabs'],old=S.battle,R={n,wins:[0,0],draw:0,time:0,pounces:0,landed:0,pins:0,deadCats:0,fled:0,ms:0,...Object.fromEntries(CNT.map(k=>[k,0]))},t0=performance.now();

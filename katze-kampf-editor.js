@@ -148,7 +148,10 @@ if(TS&&TS.cat){
  const fang6=(b,V,limb,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!b?.katze||!V||isHuman(V))return false;const key=(b.id??b.g.name)+'|fang|'+(V.id??V.g?.name)+'|'+o.how+(o.how==='swat'?'':'|'+limb);if(seenB!==run.b){seenB=run.b;seen.clear();}
   if(!nahForce&&!o.kill&&(TS.active||(o.how!=='swat'&&(o.dmg||0)<(FANG_MIN[o.how]||1.5))||seen.has(key)))return false;nahForce=false;seen.add(key);
   TS.play({kind:'catFang',victim:b,attacker:V,part:limb,...o});nahInfo='Tier gegen Katze: '+FANG_DE[o.how]+', '+(KTEIL_DE[limb]||limb)+(o.dmg?', '+nf(o.dmg,1)+' Gewebepunkte':'')+(o.kill?', tödlich':'')+' · im Bild des Treffers';return true;};
- K.shot=(kind,b,V,limb,o={})=>{if(kind==='catFang')return fang6(b,V,limb,o);if(kind!=='catHurt')return shot5(kind,b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!b?.katze||!isHuman(V))return false;
+ // KA3g2: Nahaufnahme „Drag“ beim Rückwärtszerren (katze-beinzug.js ruft sie zu Beginn des Zugs), läuft gleichzeitig mit der Arena; nicht, wenn schon eine Nahaufnahme läuft
+ const drag2=(b,V,limb)=>{if(!TS.ready()||TS.catDragOff||!run||S.battle!==run.b||!b?.katze||!isHuman(V)||TS.active)return false;TS.play({kind:'catDrag',cat:b,victim:V,part:limb});
+  nahInfo='Rückwärtszerren (Drag): '+(BSTELLE_DE[limb]||limb)+' · gleichzeitig mit der Arena (der Kampf läuft weiter)';return true;};
+ K.shot=(kind,b,V,limb,o={})=>{if(kind==='catDrag')return drag2(b,V,limb);if(kind==='catFang')return fang6(b,V,limb,o);if(kind!=='catHurt')return shot5(kind,b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!b?.katze||!isHuman(V))return false;
   const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
   if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
   TS.play({kind:'catHurt',victim:b,attacker:V,part:limb,...o});nahInfo='Mensch verletzt Katze: '+(WAFFE_DE[o.cls]||o.cls)+', '+(KTEIL_DE[limb]||limb)+', '+nf(o.dmg||0,1)+' Gewebepunkte'+(o.kill?', tödlich':'')+' · im Bild des Treffers';return true;};
@@ -194,6 +197,9 @@ if(TS&&TS.cat){
  // KA6c: Vorstellung. Knopf im Reiter Nahaufnahmen: mit „im Kampf“ beginnt der Kampf neu und jede Katze stellt sich vor, sonst nur die Nahaufnahme der ersten Katze
  function vorIntro(){const a=ersteKatze();if(!a||!TS.CAT_INTRO_LEN)return null;TS.play({kind:'catIntro',cat:a,preview:true});return 'Vorstellung: '+(a.katze.breedName||a.katze.breed);}
  if($('nahIntro'))$('nahIntro').onclick=()=>{alle=null;TS.skip();if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;build();intro(S.battle,true);nahInfo='Vorstellung zu Kampfbeginn (danach läuft der Kampf)';}else{build();nahInfo=(vorIntro()||'')+' (nur Nahaufnahme)';}};
+ // KA3g2: Knopf „Drag“: Kampf neu, die Katze geht an ihren Platz und beißt ins Bein; die Nahaufnahme beginnt mit dem Zug von selbst
+ if($('nahDrag'))$('nahDrag').onclick=()=>{alle=null;TS.skip();K.OPT.nah=1;$('nah').checked=true;build();const b=S.battle,a=b.actors.find(x=>x.katze&&x.team===0);if(!a)return;{let n=0;while(n++<240&&!(b.time>.5&&(a.fig.v||0)<1&&a.mode==='approach'))K.fixed(1/60);}K.force='legdrag';a.cool=0;
+  nahInfo='Die Katze beißt ins Bein …'+(TS.catDragOff?' (Nahaufnahme „Drag“ ist über ?katzeDrag=0 aus)':'');};
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(alle!=null&&!TS.cur&&!TS.q.length){if(alle>=LISTE.length)alle=null;else{const [k,o]=LISTE[alle++];build();nahInfo='Galerie '+alle+'/'+LISTE.length+': '+((k==='catIntro'?vorIntro():k==='catHurt'||k==='catFang'?window.KATZE_NAH6?.vorschau6(k,{tod:false,...o}):vorschau(k,{tod:false,...o}))||'');}}
   if(!TS.cur&&TS.q.length)TS.step(0);

@@ -70,7 +70,7 @@ function step(b,dt,t){const T=I.act(b.victim),P=b.P,fig=b.fig,f=C.facing(fig);
   I.halt(b);if(b.ticks<1&&b.clock>=.22){b.ticks=1;b.ldYank=b.clock;if(!T.g.dead){fall(b,T,t);I.log(b.g.name+' plants its forelegs and wrenches back. '+T.g.name+' goes over backwards.');}}
   if(b.ticks>=1)follow(b,T,dt,1);
   if(b.clock>=.6){const q=pull(b.ldQ),room=room0(b);b.ldLen=Math.min(room,lerp(28,LD.LEN,q)*rnd(.8,1.15));b.ldV=lerp(.35,1,q)*LD.V;b.ldTo={x:cl(b.x-f*b.ldLen,I.BX[0],I.BX[1]),y:cl(b.y+rnd(-20,20),I.BY[0],I.BY[1])};
-   b.ldStart={x:T.x,y:T.y};b.phase=b.ldLen>12?2:9;b.clock=0;b.Oprev=null;if(b.phase===9)I.log(b.g.name+' has its back to the wall and cannot pull. It goes for the throat instead.');}
+   b.ldStart={x:T.x,y:T.y};b.phase=b.ldLen>12?2:9;b.clock=0;b.Oprev=null;if(b.phase===2&&K.OPT.nah&&K.shot)try{K.shot('catDrag',b,T,b.part,{});}catch{}/* KA3g2: Nahaufnahme „Drag“ gleichzeitig mit dem Zug (katze-shots.js) */if(b.phase===9)I.log(b.g.name+' has its back to the wall and cannot pull. It goes for the throat instead.');}
   if(b.phase===9){endPull(b,T);}return;}
  // phase 2: rückwärts zerren in Rucken. Die Katze geht rückwärts (Füße rutschen nicht), das Bein bleibt am Maul; der Ruck kommt aus Hals und Nacken.
  T.pinnedBy=b.id;const ph=(b.clock%LD.RUCK)/LD.RUCK,pulse=Math.pow(Math.max(0,Math.sin(Math.PI*cl(ph/.55,0,1))),1.5);b.ldPulse=pulse;

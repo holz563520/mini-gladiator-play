@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: NAHAUFNAHMEN DER KATZEN: „Katze verletzt Mensch“ (KA5a/KA5b) mit der Katze in den Bildern von TIER_SHOTS, „Mensch verletzt Katze“ (KA6a) und „Tier gegen Katze“ (KA6b).
+// WAS DIE DATEI TUT: NAHAUFNAHMEN DER KATZEN: „Katze verletzt Mensch“ (KA5a/KA5b) mit der Katze in den Bildern von TIER_SHOTS, „Mensch verletzt Katze“ (KA6a), „Tier gegen Katze“ (KA6b) und „Drag“ beim Beinbiss (KA3g2, gleichzeitig mit der Arena).
 // =====================================================================================================
 // · Aufbau nach dem Muster von dist/baer-shots.js: hängt sich an TIER_SHOTS an (make wird nur für Katzen umgeleitet), tier-shots.js bleibt unverändert.
 //   Das Opfer ist wie bei den Bären das echte Bild des Spiels (Gesicht, Helm, Rüstung, Arm oder Bein des echten Gladiators).
@@ -664,4 +664,160 @@ const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift(
  if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
 const basePaint=T.paint;T.paint=function(cv,e=T.cur){const F=OWN[e?.kind];if(!F)return basePaint.apply(this,arguments);if(!cv)return false;const t0=performance.now();F[1](cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
 T.CAT_KINDS?.push('catHurt','catFang');
+})();
+
+// =====================================================================================================
+// KA3g2 (01.12.2026): NAHAUFNAHME „DRAG“ zum Beinbiss aus KA3g1 (dist/katze-beinzug.js), kind 'catDrag', Muster KA6 (eigene make/step/paint über T._catOwn6).
+// · Gleichzeitig mit der Arena: Die Nahaufnahme hält den Kampf nicht an (e.live; katze-kampf.js lässt die Kampfzeit laufen). Sie liest in jedem Bild den echten
+//   Zustand der Katze und des Gezogenen (Lage, Zugrichtung, Ruck b.ldPulse, neuer Ruck b.ldYank, Bremsen b.ldBrake, Tritte b.ldKicks, Stiche b.ldStabs) und endet,
+//   wenn der Zug in der Arena endet (dann 0,4 s Ausblenden). Gleiche Richtung: gezeichnet wird in Weltrichtung, nichts wird gespiegelt.
+// · Bild 208 × 135, Seitenansicht in Augenhöhe des Sands, ein Bildpunkt je Arena-Bildpunkt, ganzzahlig vergrößert (Katze und Mann im selben Maßstab wie in der Arena).
+//   Die Kamera folgt dem Paar; Sand (in vier Tiefen), Arenawand (langsamer, weiter weg) und Schleifspur laufen dadurch in Zugrichtung durchs Bild,
+//   jeder Ruck ist als Sprung des Hintergrunds, Ruck des Katzenkopfs, Wackeln und Staubwolke zu sehen.
+// · Die Katze: der echte Körper aus KATZE.draw in genau der Haltung der Arena (fig.over aus katze-beinzug.js: Maul am Bein, Ruck aus Hals und Nacken),
+//   die nahe Pranke an seiner Hüfte (auf seine Haltung in diesem Bild umgerechnet), dazu das bedrohliche Gesicht (Lefze hoch, Ohren flach, Brauen tief, Augen glänzen).
+// · Der Mann: die echte Figur des Spiels (Rüstung, Haut, Helm; M.renderLudusActors) flach auf dem Rücken über den Liegen-Anschluss M.fallFx.pose (wie der Stier
+//   ST3c3b): das gepackte Bein gestreckt und zum Maul hochgezogen, das freie Knie angezogen (tritt, wenn er in der Arena tritt), die Hände über dem Kopf greifen
+//   in den Sand und ziehen Rinnen (beim Bremsen graben sie sich ein), beim Stich krümmt er sich hoch. Der Kopf schlägt beim Ruck nach.
+// Notausschalter ?katzeDrag=0 (TIER_SHOTS.catDragOff), alle Katzenbilder ?katzeNah=0. Nur Darstellung, ändert keinen Kampfwert.
+// =====================================================================================================
+(()=>{
+const M=window.MG,T=window.TIER_SHOTS,C=window.KATZE,K=C?.K;if(!M||!T||!C||!K||!K.I||!T._catOwn6||T.catOff)return;const I=K.I;
+T.catDragOff=false;try{if(new URLSearchParams(location.search).get('katzeDrag')==='0')T.catDragOff=true;}catch{}
+const FW=208,FH=135,Z=1,GY=92,TAIL=.4,TW=480,WALL=50;
+// eigener Zufall: die Nahaufnahme darf den Ablauf des Kampfs nicht verändern
+let rs=0x9e3779b9;const rr=()=>{rs=(rs+0x6D2B79F5)>>>0;let x=Math.imul(rs^rs>>>15,rs|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ease=v=>{v=cl(v);return v*v*(3-2*v);},rnd=(a,b)=>a+rr()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));};
+const mixC=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*cl(t)).toString(16).padStart(2,'0')).join('');};
+const cvs=(c,w,h)=>{c??=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return c;};
+const SOFT={willReadFrequently:true};let gOver=null;
+const act=id=>M.s.battle?.actors?.find(a=>a.id===id)||null;
+const LEG_EN={lt:'left thigh',rt:'right thigh',lsh:'left calf',rsh:'right calf'};
+const TITLE=['Dragged by the leg','Feet first','Reverse gear','Taken for a walk'];
+const QUIP={A:'lions drag a buffalo half a mile. He weighs less than a buffalo.',B:'tigers drag a cow into the long grass. The arena has no grass.',C:'leopards haul antelopes up trees. Luckily there is no tree.',
+ D:'jaguars drag caimans out of rivers. He is drier, and easier.',J:'last done in the Ice Age. The technique has not changed.',K:'half lion, half tiger. Both halves pull.'};
+const quip=b=>QUIP[b.P?.bauart]||'the sand is not on his side.';
+
+// ---------------------------------------------------------------- Haltung des Gezogenen (Liegen-Anschluss des Spiels, Körpermaß wie stier-kampf.js)
+// Körperrahmen: p[0] quer (auf dem Rücken: nach oben), p[1] längs (Füße 0, Hüfte −26, Kopf −62); Drehpunkt (12 | 5 − py), t < 0: auf dem Rücken
+const figS=V=>(V.g.height||180)/180*1.14,wideOf=V=>cl(.85+(V.g.weight||80)/420,.98,1.18)*(V.g.statureWide||1);
+const bgX=(t,py)=>({tx:12,ty:5-py,c:Math.cos(t),s:Math.sin(t),t});
+const bgW=(X,p)=>[X.tx+X.c*p[0]-X.s*p[1],X.ty+X.s*p[0]+X.c*p[1]];
+function knee(h,x,y){const dx=x-h.x,dy=y-h.y,d=cl(Math.hypot(dx,dy),.01,31.95),a=Math.atan2(dy,dx),th=Math.acos(cl(d/32,-1,1));return {x:h.x+Math.cos(a-th)*16,y:h.y+Math.sin(a-th)*16};}
+function fxOf(e){const F=e.fx||(e.fx={S:false,C:false,hold:false,sh:1,T:null,P:null,hx:0,hy:0,
+  lift(){return F.T.ty;},tilt(){return F.T.t;},tx(){return F.T.tx;},lean(){return F.P.l;},
+  leg(side,hip,foot,kn){const p=side==='l'?F.P.fL:F.P.fR;let fx=p[0],fy=p[1];const dx=fx-hip.x,dy=fy-hip.y,dd=Math.hypot(dx,dy);if(dd>31.4){fx=hip.x+dx*31.4/dd;fy=hip.y+dy*31.4/dd;}
+   const k=knee(hip,fx,fy);foot.x=fx;foot.y=fy;kn.x=k.x;kn.y=k.y;return 0;},
+  hands(m,o,wa,sh){const out={m,o,a:.1-F.T.t};for(const [k,sd,p] of [['m','r',F.P.hM],['o','l',F.P.hO]]){const r=sh[sd];let x=p[0],y=p[1];const dx=x-r.x,dy=y-r.y,dd=Math.hypot(dx,dy);if(dd>27){x=r.x+dx/dd*27;y=r.y+dy/dd*27;}out[k]={x,y};}return out;}});
+ F.P=e.P;F.T=bgX(e.P.t,e.P.py);F.hx=e.P.h[0];F.hy=e.P.h[1];F.sh=cl(Math.abs(F.P.t)/1.1,0,1);return F;}
+// Anschluss nur für die Figur dieser Nahaufnahme (a._ldFx); alles andere geht an den bisherigen Anschluss (sturz-fx.js, Stier) bzw. bleibt wie ohne
+let drawing=false;
+function hookFall(){const F0=M.fallFx;if(F0?.ldDrag)return;const W=Object.create(F0||null);
+ Object.defineProperties(W,{ldDrag:{value:1},on:{get(){return drawing||!!F0?.on;}},active:{get(){return F0?F0.active:true;}}});
+ W.pose=function(a,t){if(a?._ldFx)return a._ldFx;return F0?.on?F0.pose(a,t):null;};W.busy=function(a){return !!a?._ldFx||!!F0?.busy?.(a);};W.onDown=function(a){F0?.onDown?.(a);};M.fallFx=W;}
+// Punkt am Körper des Gezogenen in Weltkoordinaten (Arena), aus der Haltung dieses Bilds
+function bodyW(e,p){const X=bgX(e.P.t,e.P.py),q=bgW(X,p),V=e.Vc;return {x:e.ax+e.mf*figS(V)*wideOf(V)*q[0],y:e.ay+figS(V)*q[1]};}
+const legPt=(P,side,k)=>{const f=side==='l'?P.fL:P.fR;return [f[0]*k,lerp(-26,f[1],k)];};
+
+// ---------------------------------------------------------------- Aufbau
+const baseMake=T.make;
+T.make=function(o){if(o.kind!=='catDrag')return baseMake.apply(this,arguments);
+ const b=o.cat,V=o.victim,part=o.part||b.part||'lsh',seed=((M.s.battle?.time||0)*977+String(b.id).length*131+(b.katze?.seed||7))%1e5|0,D0=b.katze||{};
+ const e={kind:'catDrag',live:true,cat:b,cid:b.id,vid:V.id,g:V.g,team:V.team,part,side:part[0],k:part.length===2?.35:.7,seed,t:0,len:9,end:null,preview:!!o.preview,onEnd:o.onEnd||null,
+  beast:{name:b.g?.name||D0.name||'The cat',kg:D0.weight||190,cat:true},parts:[],shake:0,flash:0,ev:{},yk:b.ldYank,kicks:b.ldKicks||0,stabs:b.ldStabs||0,kick:-9,stab:-9,brake:0,
+  title:TITLE[seed%TITLE.length],line1:`${b.g?.name||'The cat'} drags ${V.g?.name||'him'} backwards by the ${LEG_EN[part]||'leg'}:`,line3:quip(b),
+  P:{t:-1.36,py:0,l:0,h:[0,0],fL:[0,0],fR:[9,-13],hM:[-1,-71],hO:[-1,-68]},cx:null,cy:null,vx:0};
+ try{e.portrait=T._catPortrait?.(b,T.catView(b))||null;}catch{e.portrait=null;}
+ update(e,0);e.h0=e.hands.map(h=>({...h}));e.p0={...e.pel};return e;};
+
+// Haltung und Lage in diesem Bild aus dem Zustand der Arena
+function update(e,dt){const b=e.cat,V=act(e.vid)||e.Vc,fc=C.facing(b.fig),pulse=b.ldPulse||0,t=e.t;e.Vc=V;e.fc=fc;e.mf=-fc;// sein Kopf zeigt von der Katze weg
+ // Ereignisse der Arena: Tritt, Stich, Bremsen (in den Sand krallen)
+ if((b.ldKicks||0)>e.kicks){e.kicks=b.ldKicks;e.kick=t;}if((b.ldStabs||0)>e.stabs){e.stabs=b.ldStabs;e.stab=t;}const brk=(b.ldBrake||0)>0;if(brk&&!e.brk)e.brake=t;e.brk=brk;
+ const P=e.P,ki=t-e.kick,kk=ki>=0&&ki<.42?Math.sin(Math.PI*ki/.42):0,si=t-e.stab,ss=si>=0&&si<.5?Math.sin(Math.PI*si/.5):0;
+ // Rumpf flach auf dem Rücken; beim Ruck streckt er sich, der Kopf schlägt nach; beim Stich krümmt er sich hoch
+ P.t=-1.36-.04*pulse+.34*ss;P.py=0;P.l=0;P.h=[.6*Math.sin(t*7.3),-1.8*pulse+.8*ss];
+ // freies Bein: liegt flach, zum Tritt zieht er das Knie an und stößt die Ferse zur Katze; gepacktes Bein gestreckt (Lage unten nach dem Maul)
+ const free=e.side==='l'?'fR':'fL';const ku=ki>=0&&ki<.55?ki/.55:1,pull=ku<.45?ease(ku/.45):1-ease((ku-.45)/.55);P[free]=ku<.45?[lerp(-1.5,9,pull),lerp(1,-13,pull)]:[lerp(-1.5,lerp(5,9,pull),Math.min(1,pull*1.6)),lerp(1,lerp(4,-13,pull),Math.min(1,pull*1.6))];
+ // Hände über dem Kopf: greifen abwechselnd in den Sand (vor, hinein, ziehen), beim Bremsen graben sie sich ein; beim Stich geht die Waffenhand zur Katze
+ const cyc=(h,ph)=>{const u=((t*1.9+ph)%1+1)%1,re=u<.35,k=ease(re?u/.35:(u-.35)/.65);return re?[lerp(-2,3,Math.sin(k*Math.PI)),lerp(-66,-77,k)]:[-2.5,lerp(-77,-66,k)];};
+ const dig=brk?ease((t-e.brake)/.15):0;let hM=cyc(0,0),hO=cyc(1,.5);hM=[lerp(hM[0],-3.5,dig),lerp(hM[1],-74,dig)];hO=[lerp(hO[0],-3.5,dig),lerp(hO[1],-71,dig)];
+ P.hM=[lerp(hM[0],13,ss),lerp(hM[1],-28,ss)];P.hO=hO;
+ // Mund der Katze (Arena): dort liegt das gepackte Bein; daraus Hubhöhe des Beins und Lage des Körpers
+ const mw=I.mouthWorld(b),my=b.y-mw.z,gs=e.side==='l'?'fL':'fR',S=figS(V),X=bgX(P.t,P.py);
+ P[gs]=[0,0];const p1=legPt(P,e.side,e.k)[1],need=((my-V.y)/S-X.ty-X.c*p1)/X.s;// Höhe quer zum Körper, die den Punkt auf Maulhöhe bringt
+ P[gs]=[cl(need/e.k,0,24),.5];e.ay=V.y;const q=bgW(X,legPt(P,e.side,e.k));e.ax=mw.x-e.mf*S*wideOf(V)*q[0];
+ e.pel=bodyW(e,[0,-30]);e.head=bodyW(e,[0,-64]);e.hands=[bodyW(e,[0,P.hM[1]]),bodyW(e,[0,P.hO[1]])].map((w,i)=>({x:w.x,y:V.y+(i?-1.5:1.5),dig:i?P.hO[0]<0:P.hM[0]<0}));
+ e.hip=bodyW(e,e.k>.5?legPt(P,e.side,.35):[4,-33]);// Pranke: am Oberschenkel, wenn das Maul an der Wade ist, sonst an der Hüfte
+ // Kamera: folgt der Mitte zwischen Katze und Kopf des Gezogenen, etwas weich (so ruckt das Paar sichtbar gegen den Hintergrund)
+ const tx=(b.x+e.head.x)/2+fc*12,ty=(b.y+V.y)/2;if(e.cx==null){e.cx=tx;e.cy=ty;e.px=V.x;}const k=cl(dt*9);e.cx+=(tx-e.cx)*k;e.cy+=(ty-e.cy)*k;
+ e.vx=dt>0?lerp(e.vx,(V.x-e.px)/dt,cl(dt*10)):0;e.px=V.x;}
+
+// ---------------------------------------------------------------- Ablauf
+function dust(e,x,y,n,dir,up=1,big=0){for(let i=0;i<n;i++)e.parts.push({x:x+rnd(-4,4),y:y+rnd(-2,2),z:rnd(0,2),vx:dir*rnd(10,38)+rnd(-8,8),vz:rnd(8,26)*up,life:rnd(.45,1.1)+big*.5,s:rr()<.3+big*.3?2:1,c:['#c9a46c','#a8834f','#e0c48e','#8a6a40'][i%4]});}
+function dragStep(e,dt){e.t+=dt;const b=e.cat,V=act(e.vid);
+ if(e.end==null){if(T.q.length||!b||b.g.dead||b.mode!=='legdrag'||b.phase!==2||!V||b.victim!==V.id||V.g.dead){e.end=e.t;e.len=e.t+TAIL;}else e.len=e.t+9;}
+ if(e.end!=null&&e.t>=e.len)return false;
+ if(e.end==null)update(e,dt);
+ const fc=e.fc,back=fc;// Staub fliegt nach hinten (zum Kopfende, weg von der Katze)
+ if(e.end==null&&b.ldYank!==e.yk){e.yk=b.ldYank;e.shake=1;e.rucks=(e.rucks||0)+1;dust(e,e.pel.x,e.Vc.y,9,back,1.2,1);for(const h of e.hands)dust(e,h.x,h.y,4,back,.8);dust(e,e.cat.x-fc*10,e.cat.y,3,-fc,.6);}
+ if(e.end==null&&Math.abs(e.vx)>12&&rr()<dt*Math.abs(e.vx)*.25){dust(e,e.pel.x+back*rnd(0,12),e.Vc.y,1,back,.5);if(rr()<.5)dust(e,e.hands[rr()<.5?0:1].x,e.Vc.y,1,back,.4);}
+ if(e.end==null&&e.brk&&rr()<dt*14)for(const h of e.hands)dust(e,h.x,h.y,1,back,1.1);
+ e.shake*=Math.exp(-dt*6);
+ for(const q of e.parts){q.x+=q.vx*dt;q.z+=q.vz*dt;q.vz-=40*dt;q.vx*=Math.exp(-dt*2.5);if(q.z<0){q.z=0;q.vz=0;q.vx*=.5;}q.life-=dt;}e.parts=e.parts.filter(q=>q.life>0);
+ return true;}
+
+// ---------------------------------------------------------------- Hintergrund: Arenawand und Sand, je Schicht ein Streifen von 480 Bildpunkten, der sich wiederholt (einmal je Nahaufnahme)
+const BANDS=[[WALL,66,.72],[66,82,.86],[82,100,1],[100,FH,1.18]];// Sandstreifen: oben, unten, Lauf (Bildpunkte im Bild je Bildpunkt Kamera)
+function layers(e){if(e.L)return e.L;const sd=e.seed%53,wall=document.createElement('canvas');wall.width=TW;wall.height=WALL;const g=wall.getContext('2d');
+ // Ränge oben (dunkel, Geländer), darunter die Wand aus Steinblöcken mit Deckplatte, ein Tor und Fackelhalter (keine gemalten Menschen)
+ R(g,0,0,TW,WALL,'#1a120d');for(let x=0;x<TW;x+=6)R(g,x,9,2,9,'#2c2119');R(g,0,8,TW,2,'#3a2c20');R(g,0,18,TW,2,'#4a3a2a');
+ for(let y=20,r=0;y<WALL-2;y+=7,r++){let x=-(r&1)*9;while(x<TW){const w=13+Math.round(hsh(sd+x*.31+r*7.7)*9),n=hsh(x*.73+r*3.1+sd);R(g,x+1,y+1,w-1,6,mixC('#6b5a45','#86735a',n));R(g,x+1,y+6,w-1,1,'#4a3b2c');R(g,x+1,y+1,w-1,1,mixC('#8f7c61','#a08c70',n));x+=w;}}
+ R(g,0,20,TW,1,'#2a2018');R(g,0,WALL-3,TW,3,'#3e3124');
+ for(const gx of [70,330]){R(g,gx,26,40,WALL-26,'#0b0806');for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI;R(g,Math.round(gx+20+Math.cos(a)*22),Math.round(34+Math.sin(a)*10),4,3,i&1?'#5a4a38':'#4d3f2f');}for(let x=gx+4;x<gx+38;x+=6)R(g,x,30,2,WALL-31,'#231a13');}
+ for(const fx of [200,450]){R(g,fx,30,3,8,'#2e2117');R(g,fx-2,28,7,3,'#5a4632');}
+ for(let i=0;i<10;i++){const x=hsh(i*5.3+sd)*TW|0,y=24+hsh(i*2.9)*30|0;R(g,x,y,2,1,'#4a3b2c');}
+ const sand=document.createElement('canvas');sand.width=TW;sand.height=FH;const q=sand.getContext('2d');
+ for(let y=WALL;y<FH;y++){const u=(y-WALL)/(FH-WALL);R(q,0,y,TW,1,mixC('#9c7a4c','#c49d64',u*1.15));}
+ R(q,0,WALL,TW,2,'#6d5536');R(q,0,WALL+2,TW,1,'#86683f');// Schatten am Fuß der Wand
+ for(let i=0;i<900;i++){const y=WALL+3+Math.floor(Math.pow(hsh(i*1.7+sd),.8)*(FH-WALL-3)),u=(y-WALL)/(FH-WALL),x=Math.floor(hsh(i*3.13+sd*.7)*TW),n=hsh(i*9.1);
+  if(n<.55)R(q,x,y,1,1,mixC('#8a6a40','#b89060',hsh(i)));else if(n<.8)R(q,x,y,1,1,'#e2c890');else if(n<.95){const w=1+Math.round(u*2);R(q,x,y,w+1,w,'#7a6040');R(q,x,y,w,1,'#cdb07a');}else R(q,x,y,2+Math.round(u*3),1,'#a07c4c');}
+ for(let i=0;i<5;i++){const x=hsh(i*4.4+sd)*TW,y=WALL+10+hsh(i*6.1)*(FH-WALL-14),w=10+hsh(i)*18;q.fillStyle='rgba(110,30,22,.35)';q.beginPath();q.ellipse(x,y,w,w*.22,0,0,Math.PI*2);q.fill();}// alte Blutflecken
+ return e.L={wall,sand};}
+// Streifen mit Versatz: Kamera × Faktor, wiederholt
+function strip(o,src,sy,h,off,dy=sy){let x=-(((off%TW)+TW)%TW);while(x<FW){o.drawImage(src,0,sy,TW,h,Math.round(x),dy,TW,h);x+=TW;}}
+const SX=(e,x)=>FW/2+(x-e.cx)*Z,SY=(e,y)=>GY+(y-e.cy)*Z;
+// Schleifspur: Furche unter dem Rücken und Rinnen der Finger, vom Anfang des Zugs bis zum Körper (liegt fest im Sand, läuft also mit)
+function trail(o,e){const y=Math.round(SY(e,e.Vc?.y??e.cy)),x0=SX(e,e.pel.x),x1=SX(e,e.p0.x+(e.pel.x-e.p0.x>0?0:0)),a=Math.min(x0,x1),b=Math.max(x0,x1);
+ if(b-a>1){R(o,a,y+1,b-a,3,'#7d673f');R(o,a,y+2,b-a,1,'#5e4b2c');R(o,a,y,b-a,1,'#d8bc84');R(o,a,y+4,b-a,1,'#b09060');}
+ e.hands.forEach((h,i)=>{const hx=SX(e,h.x),h0=SX(e,e.h0[i].x),hy=Math.round(SY(e,h.y))+2,l=Math.min(hx,h0),r=Math.max(hx,h0);if(r-l<1)return;for(const d of [-1,1])R(o,l,hy+d,r-l,1,'#6d5634');R(o,l,hy-2,r-l,1,'#dcc28c');});}
+// Auge der Katze (Kopfrahmen wie in katze.js: Auge bei rund 4,6 | −3,3), mit Blickrichtung
+function eyeAt(Rg,SH,x,y,s,f){const hs=SH.headS||1,co=Math.cos(Rg.he)*hs,si=Math.sin(Rg.he)*hs,hy0=Math.min(Rg.hcy,-.25-6*hs),ex=4.6,ey=-3.3;return [x+f*s*(co*ex+si*ey+Rg.hcx),y+s*(-si*ex+co*ey+hy0)];}
+function paintDrag(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=e.cat,V=e.Vc,t=e.t,fc=e.fc;gOver=cvs(gOver,FW,FH);const o=gOver.getContext('2d',SOFT),L=layers(e);
+ o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;
+ // Hintergrund: Wand weiter weg (läuft langsamer), Sand in vier Tiefen; alles läuft gegen die Bewegung der Kamera, also mit dem Zug
+ strip(o,L.wall,0,WALL,e.cx*Z*.55);for(const [y0,y1,f] of BANDS)strip(o,L.sand,y0,y1-y0,e.cx*Z*f);
+ trail(o,e);
+ // Mann: echte Figur des Spiels in der Haltung dieses Bilds (eigene Kennung, damit kein fertiges Liegebild der Arena genommen wird)
+ hookFall();const cl0={...V,id:'ka3g2-'+V.id,a:fc>0?Math.PI:0,fallSide:-1,_ldFx:fxOf(e),x:0,y:0,moveSpeed:0,gaitSpeed:0,draggedBy:null,grabbedBy:null,lift:null};
+ drawing=true;o.save();try{o.translate(Math.round(SX(e,e.ax)),Math.round(SY(e,e.ay)));o.scale(Z/.6,Z/.6);M.renderLudusActors(o,[cl0]);}catch(err){e.err=String(err);}finally{o.restore();drawing=false;}
+ // Hände greifen in den Sand: kleine aufgeworfene Häufchen vor den Fingern (beim Bremsen größer)
+ for(const h of e.hands){const x=Math.round(SX(e,h.x)),y=Math.round(SY(e,h.y)),w=e.brk?4:2;R(o,x+(fc>0?2:-2-w),y,w,1,'#d9bd86');R(o,x+(fc>0?2:-2-w),y+1,w+1,1,'#8f7146');}
+ // Katze: Haltung der Arena, nahe Pranke an seiner Hüfte (in dieser Haltung), bedrohliches Gesicht
+ const fig=b.fig,O0=fig.over,s=I.scaleOf(b),tc=b.aimPts?.[0];let Rg=null;
+ if(O0){const O={...O0};if(tc&&O0.nx!=null){const tw={x:b.x+fc*tc.x*s,y:b.y+tc.y*s};O.nx+=(e.hip.x-tw.x)*fc/s;O.ny+=(e.hip.y-tw.y)/s;}O.lip=Math.max(O.lip||0,.9);O.ear=Math.min(O.ear||0,-1);O.claws=1;fig.over=O;}
+ o.save();try{Rg=C.draw(o,fig,Math.round(SX(e,b.x)),Math.round(SY(e,b.y)),K.SCALE*Z,1,{time:M.s.battle?.time||t,noShadow:false});}catch(err){e.err=String(err);}finally{o.restore();fig.over=O0;}
+ // Augen glänzen (starrer, böser Blick)
+ if(Rg){const [ex,ey]=eyeAt(Rg,b.P.SH,SX(e,b.x),SY(e,b.y),s*Z,fc);e.eye={x:Math.round(ex),y:Math.round(ey)};o.fillStyle='rgba(255,170,60,.28)';o.fillRect(e.eye.x-1,e.eye.y-1,3,3);o.fillStyle='rgba(255,236,150,.95)';o.fillRect(e.eye.x,e.eye.y,1,1);}
+ // Staub (fliegt nach hinten, bleibt im Sand liegen und läuft mit)
+ for(const p of e.parts){const a=cl(p.life/.5);o.globalAlpha=.55+.45*a;R(o,SX(e,p.x),SY(e,p.y)-p.z*Z,p.s,p.s,p.c);}o.globalAlpha=1;
+ // Bewegungsunschärfe am Bildrand beim Ruck (wenige Sandstreifen)
+ const pl=b.ldPulse||0;if(pl>.5&&e.end==null){o.fillStyle=`rgba(230,200,150,${.12*(pl-.5)})`;for(let i=0;i<6;i++)o.fillRect(0,GY+8+i*7+Math.round(hsh(i+Math.floor(t*12))*5),FW,1);}
+ // auf die Zeichenfläche: vergrößert, Wackeln beim Ruck
+ const sc=Math.max(W/FW,H/FH),x0=Math.round(W/2-FW*sc/2),y0=Math.round(H/2-FH*sc/2),shx=Math.round(rnd(-1,1)*e.shake*sc*.9),shy=Math.round(rnd(-1,1)*e.shake*sc*.5);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*sc),Math.round(FH*sc));
+ T._catFinish?.(ctx,W,H,e,t-.3);}
+T.CAT_DRAG={FW,FH,Z,TAIL};
+T._catOwn6.catDrag=[dragStep,paintDrag];T.CAT_KINDS?.push('catDrag');
 })();
