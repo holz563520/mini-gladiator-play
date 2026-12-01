@@ -73,6 +73,7 @@ function medPlatz(z,a){if(a.md||!a.ar||!a.ar.platz||z.tick%20)return;var P=PERS(
 // die Kartenstücke da sind (einmal je Sekunde), Felder mit Weg, Gebautem oder eigener Gestaltung bleiben dabei unberührt (Empfehlung ohne Rückfrage).
 // Befehl bmProbe {id, kosten}: Probelauf einer Erfindung (plantisch.js) bezahlen, Gold aus der Baukasse, Meldung {bm:1, ok, grund, id, kosten}.
 // Notausschalter ?n12f2c2b=0: keine Sperre, Suche wie vorher, bmProbe kostet nichts (Meldung ok mit kosten 0).
+var N12H_AUS=!!(root.location&&/[?&]n12h(Bh)?=0/.test(root.location.search||''));      // N12h: Notausschalter für die Platzsuche der Bauhütte
 var BH_W=5,BH_H=4,BH_RAUM=0x3b00001,BH_KOSTEN_MAX=100000,BH_AUS=!!(root.location&&/[?&]n12f2c2b=0/.test(root.location.search||''));
 function GES(){return root.AT3GEST||(typeof module!=='undefined'&&module.exports?require('./gestaltung.js'):null)}
 function bhRaum(){return(BAU().RAUM_ANL|BH_RAUM)>>>0}
@@ -81,14 +82,16 @@ function bhSperren(z,a){if(BH_AUS||!a.bh||a.bhs||z.tick%20)return;var B=BAU(),G=
  for(var j=0;j<BH_H;j++)for(var i=0;i<BH_W;i++){var X=um(a.bh[0]+i),Y=a.bh[1]+j,b=B.anlageBoden(z,X,Y,C,r);if(b==='too_far')return;
   if(typeof b==='string'||(z.ges&&G&&G.geschuetzt(z,X,Y)))continue;L.push(X,Y)}
  if(L.length)B.anlageSchreiben(z,L,B.A_ANLAGE,r);a.bhs=1;a.zaehler++}
-function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null,C=new Map();if(!P)return;
+function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null,C=new Map(),warte=0;if(!P)return;
  function frei(x0,y0){for(var j=0;j<=BH_H;j++)for(var i=0;i<BH_W;i++){if(j===BH_H&&i!==2)continue;var X=um(x0+i),Y=y0+j;
    if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay))return false;
-   if(j<BH_H&&!BH_AUS&&bhEigen(z,X,Y))continue;if(!P.gangbar(z,X,Y))return false;
+   if(j<BH_H&&!BH_AUS&&bhEigen(z,X,Y))continue;
+   if(j<BH_H&&!BH_AUS&&!N12H_AUS){var g=BAU().anlageBoden(z,X,Y,C,0);if(g==='too_far')warte=1;if(typeof g==='string'||g[1]-g[0]>1)return false;continue}      // N12h: Bäume unter der Hütte rodet bhSperren, darum zählt hier nur der Boden (Wald, Regenwald, Mangroven fanden sonst nie Platz)
+   if(!P.gangbar(z,X,Y))return false;
    if(j<BH_H&&!BH_AUS&&typeof BAU().anlageBoden(z,X,Y,C,0)==='string')return false}return true}
  for(var q=0;q<=8&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
   var X0=um(a.sx+6+dx),Y0=a.sy-3+dy;if(frei(X0,Y0)){f=[X0,Y0];break}}
- a.bhv=(a.bhv|0)+1;if(f){a.bh=f;a.bhs=0;a.zaehler++}}
+ if(!f&&warte&&!N12H_AUS)return;a.bhv=(a.bhv|0)+1;if(f){a.bh=f;a.bhs=0;a.zaehler++}}      // N12h: Gelände noch nicht geladen (too_far) zählt nicht als Versuch
 // N10c2b2a: Platz des Zwingers (The Kennels, 5 × 4, Tor nach Süden) westlich des Startplatzes, sobald die Bauhütte steht (oder aufgegeben hat); einmal je Sekunde,
 // höchstens 10 Versuche. Alle Felder und das Feld vor dem Tor gangbar, nicht auf Marktstand, Medicus, Arena oder Bauhütte. Wie die Bauhütte nur Platz und Bild, die Fläche
 // wird noch nicht gesperrt. Vor dem Tor startet die Meute (hatzzug.js). Notausschalter im Spiel ?n10c2b2=0 (Spiel zeigt ihn nicht, Meute startet am Ludus-Platz).

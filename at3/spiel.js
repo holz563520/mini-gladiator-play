@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='43055a23', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d15723ab', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -94,6 +94,11 @@ function sprich(x){if(STIMME&&STIMME.istAn())STIMME.sag(x)}
 function stimmeKnopf(){var z=STIMME&&STIMME.zustand(),an=!!(STIMME&&STIMME.istAn()),k=$('stimmeKnopf');k.textContent=t(an?'stimme.an':'stimme.aus');k.setAttribute('aria-pressed',an?'true':'false');
  if(z&&z.fehler)$('status').innerHTML='<span class="schlecht">'+esc(t('stimme.fehlt',{e:z.fehler}))+'</span>';
  if(!$('mess').hidden)messZeigen()}
+// N12h: Todesursachen aus 1.0 (sim.js, deutsch, z. B. „Halsschnitt“, „Tödlicher Stich: Hals“) bei der Anzeige englisch, mit den Begriffen des Kampffensters
+// (kampf-en.js + sprache/kampf-en/begriffe.json, einmal geladen, sobald das Spiel läuft). Vor dem Laden oder mit ?n12h=0 bleibt der Text, wie er ist.
+var URS_TR=null,URS_L=false;function ursLaden(){if(URS_L||/[?&]n12h=0/.test(location.search))return;URS_L=true;var s=document.createElement('script');s.src='kampf-en.js?v='+V;
+ s.onload=function(){holeJson('sprache/kampf-en/begriffe.json').then(function(b){if(window.AT3KampfEN&&AT3KampfEN.begriffe)URS_TR=AT3KampfEN.begriffe(b)}).catch(function(){})};document.head.appendChild(s)}
+function urs(u){return URS_TR&&u?URS_TR(u):u}
 function stimmeLaden(){if(stimmeLaedt)return stimmeLaedt;stimmeLaedt=new Promise(function(ja,nein){var s=document.createElement('script');s.src='stimme.js?v='+V;
   s.onload=function(){STIMME=window.AT3STIMME;STIMME.beiAenderung(stimmeKnopf);ja(STIMME)};s.onerror=function(){stimmeLaedt=null;nein(new Error('stimme.js'))};document.head.appendChild(s)});return stimmeLaedt}
 function stimmeUmschalten(){
@@ -409,7 +414,7 @@ function karteStarten(w){sb5Layout();var sp=w.daten&&w.daten.spiel,kw=w.daten&&w
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
- KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;
+ KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;ursLaden();
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));
   if(/[?&]nosave\b/.test(location.search)&&/[?&]karrenprobe\b/.test(location.search))karrenprobe();
   if(/[?&]nosave\b/.test(location.search)&&/[?&]warenprobe\b/.test(location.search))warenprobe();
@@ -970,7 +975,7 @@ var BERICHT=null;
 function arenaBericht(){var B=BERICHT;if(!B)return;var e=$('karte'),erg=B.erg,A=GLAD&&GLAD.arena,L=A&&A.letzt&&A.letzt.id===B.id?A.letzt:null;window.AT3SPIEL.angetippt='bericht';
  var h='<b>'+esc(t(erg.gewonnen?'arena.bericht.sieg':'arena.bericht.niederlage',{s:'☠'.repeat(B.skulls|0),l:B.label}))+'</b>';
  if(L)h+='<br>'+esc(L.bonus==null?t('arena.bericht.geld',{g:L.praemie|0,z:L.zuschauer|0,t:L.tickets|0}):t('arena.bericht.geld2',{g:L.praemie|0,z:L.zuschauer|0,t:L.tickets|0,b:L.bonus|0})+(L.ohne?' '+t('arena.ohne'):''));
- erg.einheiten.filter(function(u){return u.team===0}).forEach(function(u){var z=u.tot?(u.ursache?t('arena.bericht.tot',{u:u.ursache}):t('arena.bericht.tot0')):u.schwer?t('arena.bericht.schwer'):u.verletzt?t('arena.bericht.leicht'):t('arena.bericht.heil');
+ erg.einheiten.filter(function(u){return u.team===0}).forEach(function(u){var z=u.tot?(u.ursache?t('arena.bericht.tot',{u:urs(u.ursache)}):t('arena.bericht.tot0')):u.schwer?t('arena.bericht.schwer'):u.verletzt?t('arena.bericht.leicht'):t('arena.bericht.heil');
   h+='<br><span class="'+(u.tot||u.schwer?'schlecht':'leise')+'">'+esc(u.name+': '+z+(u.kills?' · '+t('arena.bericht.kills',{k:u.kills}):''))+'</span>'});
  if(L&&L.tote&&L.tote.length)h+='<br><span class="leise">'+esc(t('arena.gefallen',{n:L.tote.join(', ')}))+'</span>';
  h+='<br><button class="knopf klein" id="berichtZu">'+esc(t('arena.bericht.weiter'))+'</button>';e.innerHTML=h;$('berichtZu').onclick=function(){BERICHT=null;e.textContent='';window.AT3SPIEL.angetippt=''}}
@@ -1004,7 +1009,7 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
 function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
  if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';
- e.innerHTML='<b>'+esc(t('leiche.titel',{n:l.name}))+'</b>'+(l.her?'<br><span class="leise">'+esc(t('leiche.her',{o:l.her}))+'</span>':'')+(l.ursache?'<br>'+esc(t('leiche.ursache',{u:l.ursache})):'')+'<br><span class="leise">'+esc(t('leiche.info'))+'</span>';
+ e.innerHTML='<b>'+esc(t('leiche.titel',{n:l.name}))+'</b>'+(l.her?'<br><span class="leise">'+esc(t('leiche.her',{o:l.her}))+'</span>':'')+(l.ursache?'<br>'+esc(t('leiche.ursache',{u:urs(l.ursache)})):'')+'<br><span class="leise">'+esc(t('leiche.info'))+'</span>';
  sprich(t('leiche.titel',{n:l.name}))}
 // ── G9c2 Kandidatenkarte wie in 1.0 (Thomas 17.11.2026): Reiter I–V, Porträt aus 1.0, vor dem Kauf verdeckt (Kampfwert, Talent, Klassen, Eigenschaften „?“),
 // nach dem Kauf Aufdeckkarte mit Kampfwert, Talentstufe, Klassen, Eigenschaften, Plus/Minus und Seltenheit (Fortuna); dazu die Händlersprüche aus 1.0, englisch.
