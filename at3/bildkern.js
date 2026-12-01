@@ -390,7 +390,7 @@ function fp(d,m,t){if(!FPA){importScripts('brueckefp.js'+self.location.search,'f
  L.forEach(function(c){var k=um(c[0])*8192+c[1];if(st.has(k))return;var b=G.ausschnitt(A,c[0],c[1],lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:c[0],cy:c[1],daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,um(c[0]),c[1]);st.set(k,b);neu++});
  var sp=new Uint8Array(NAT.ARTEN.length);(d.sperr||[]).forEach(function(id){var i=NAT.ARTEN.indexOf(id);if(i>=0)sp[i]=1});
  var RA=rastFp(d.ox,d.oy),nf=natFrei();if(RA){var nf0=nf;nf=function(X,Y){return RP.frei(X,Y)&&(!nf0||nf0(X,Y))}}   // N7e2c: auf dem Platz keine Natur (wie im Bodenbild)
- var w=FPA.bauen(BB,NAT,hole,seed,d.ox,d.oy,sp,F,nf,BAU.size?{hole:holeBau,BODEN:BAUB.BODEN,PUNKT:BAUB.PUNKT,DACHF:dachF()}:null,anl(d.anl),kuli(),RA,BRU.size||bruStadt()?holeBruAlle:null,hbFp(d.bh));m.welt=w;FPL={ox:w.ox,oy:w.oy};if(w.kulisse)w.orte=fpOrte(w);m.arten=w.artenX?NAT.ARTEN.concat(w.artenX):NAT.ARTEN;m.neu=neu;m.us=(performance.now()-t)*1000;self.postMessage(m,FPA.puffer(w));weiter()}
+ var w=FPA.bauen(BB,NAT,hole,seed,d.ox,d.oy,sp,F,nf,BAU.size?{hole:holeBau,BODEN:BAUB.BODEN,PUNKT:BAUB.PUNKT,DACHF:dachF()}:null,anl(d.anl),kuli(),RA,BRU.size||bruStadt()?holeBruAlle:null,hbFp(d.bh));thFp(w,d.th);m.welt=w;FPL={ox:w.ox,oy:w.oy};if(w.kulisse)w.orte=fpOrte(w);m.arten=w.artenX?NAT.ARTEN.concat(w.artenX):NAT.ARTEN;m.neu=neu;m.us=(performance.now()-t)*1000;self.postMessage(m,FPA.puffer(w));weiter()}
 // N12f2c2b: Bauhütte als Haus im Ausschnitt (fpausschnitt.js huette); nur ganze Zahlen in vernünftigen Grenzen, sonst nichts
 function hbFp(b){function g(v,a,c){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=c}return b&&g(b.x,0,BB.WX-1)&&g(b.y,0,BB.WY-1)&&g(b.w,1,8)&&g(b.h,1,8)&&g(b.tuer,0,b.w-1)&&g(b.dach,-1,63)?b:null}
 // N7e2c (29.11.2026): Rastplätze und Fährhütten (rastplatz.js rechtecke, dieselbe Lage wie Bild und Sperre) als Kulisse im Ausschnitt (fpausschnitt.js rast).
@@ -408,6 +408,11 @@ function fpOrte(w){var L=[];OFL.orte.forEach(function(o){if(o.posten)return;var 
 function fpBeruehrt(L){if(!FPL||!N7B3)return false;for(var n=0;n<L.length;n++){var cx=(L[n]/8192)|0,cy=L[n]%8192,dx=cx*64-FPL.ox;dx=((dx%BB.WX)+BB.WX)%BB.WX;if(dx>BB.WX/2)dx-=BB.WX;
   if(dx>-64&&dx<FPA.N&&cy*64>FPL.oy-64&&cy*64<FPL.oy+FPA.N)return true}return false}
 // AR1c2: Arena in First Person: Höhenfeld aus daten/arena-fp.json (vom Hauptkern mitgeschickt, hier einmal entpackt) und Lage der Anlage mit Häuschen
+// N12i1b2: Theater des Parks wie die Arena als Höhenfeld (daten/theater-fp.json, je Lage vom Hauptkern mitgeschickt, hier je Lage einmal entpackt), höchstens 4
+var THF={};
+function thFp(w,L){if(!Array.isArray(L)||!L.length)return;var R=[];L.slice(0,4).forEach(function(a){if(!a||!a.fp||typeof a.fp.h!=='string')return;var k=a.id+':'+a.fp.h.length;
+  if(!THF[k])THF[k]=FPA.entpacken(a.fp);var r=FPA.anlage({d:THF[k],x:a.x,y:a.y,w:a.w,h:a.h,haus:[]},BB,hole,w.ox,w.oy,BB.WX,w.h,w.farbe);if(r){r.id=a.id;R.push(r)}});
+ if(R.length)w.anlT=R}
 function anl(a){if(!a||!a.fp)return null;if(!ANF||ANF.h!==a.fp.h){ANF={h:a.fp.h,d:FPA.entpacken(a.fp)}}return{d:ANF.d,x:a.x,y:a.y,w:a.w,h:a.h,haus:a.haus||[]}}
 function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
  for(var r=0;r<MY;r++)for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx+=(Math.abs(dy)===r?1:2*r||1)){var x=MX+dx,y=MY+dy,i=y*G.GW+x;

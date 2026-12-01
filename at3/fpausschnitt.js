@@ -226,7 +226,7 @@ function anlage(AN,BB,hole,ox,oy,WX,h,farbe){var D=AN.d,n=D.n,mi=D.mitte,LA=D.au
    for(k=0;k<hm.length;k++){var al=wx*hm[k][0]+wy*hm[k][1],qu=Math.abs(wx*hm[k][1]-wy*hm[k][0]);if(qu>.5||al<D.raus-LA)continue;
     var tq=Math.max(0,Math.min(1,(D.raus-al)/LA));dh[q]=Math.round(tq*D.umgang);auf[q]=Math.round(tq*250)+1;fi[q]=0;ca[q]=D.treppe[Math.floor(al*U)&1];break}}}
  for(j=0;j<n;j++){var gj=j0+j;if(gj<0||gj>=M)continue;
-  for(i=0;i<n;i++){var gi=i0+i;q=j*n+i;if(gi<0||gi>=M||dh[q]===255)continue;var g=gj*M+gi;h[g]=auf&&auf[q]?h[g]+(base+D.umgang/32-h[g])*(auf[q]-1)/250:base+dh[q]/32;farbe[g]=ca&&ca[q]!==255?ca[q]:D.c[q]}}
+  for(i=0;i<n;i++){var gi=i0+i;q=j*n+i;if(gi<0||gi>=M||dh[q]===255)continue;var g=gj*M+gi;h[g]=auf&&auf[q]?h[g]+(base+D.umgang/32-h[g])*(auf[q]-1)/250:base+dh[q]/32;var cq=ca&&ca[q]!==255?ca[q]:D.c[q];if(cq!==255)farbe[g]=cq}}   // N12i1b2: Farbe 255 = Boden bleibt (Bodenring des Theaters)
  return{i0:i0,j0:j0,n:n,h:dh,fi:fi,tab:D.tab,nb:D.baender,bpg:32/D.band,base:base}}
 // AR1c2: daten/arena-fp.json entpacken (Base64 → Felder), einmal je Kern
 function entpacken(J){function b(s){var t=typeof atob==='function'?atob(s):Buffer.from(s,'base64').toString('binary'),u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}

@@ -12,6 +12,7 @@
 // Antippen zeigt dieselbe Karte wie auf der Karte. Läuft jemand in Sichtweite, wird weiter gezeichnet; sonst schaut ein kleiner Wecker alle 0,25 s nach.
 // Gezeichnet wird nur, wenn sich etwas bewegt hat, und nur solange die Ansicht offen und sichtbar ist.
 // N11b4b: Brücken (brueckefp.js, mit fpwelt.js geladen): Deck, Geländer, Pfeiler; oben laufen (cam.e), darunter durch; Arbeiter und Karren oben auf Deckhöhe.
+// N12i1b2: Theater des Parks als Höhenfeld wie die Arena (daten/theater-fp.json, w.anlT), Gäste sitzen auf ihren Reihen, Antippen zeigt die Objektkarte. Notausschalter ?n12i1b2=0.
 // AR2c2: Zuschauer kommen mit (KARTE.bewegte, Lage wie auf der Karte), Bild je nach Blick von vorn, hinten oder der Seite; fehlende Blätter bestellt die Karte nach. Notausschalter ?ar2c2=0.
 var AT3FP=(function(){
 'use strict';
@@ -45,7 +46,7 @@ var SICHT=24,SICHT_ANL=47,ANL_ZONE=4;
 function anlMitte(wx,wy){if(ANL_AUS||!P.o||!P.o.anlage)return null;var A=P.o.anlage();if(!A||A.x<0||A.w<=30)return null;var mx=A.x+A.w/2,my=A.y+A.h/2,dx=mx-wx;dx-=Math.round(dx/WX)*WX;
  return Math.hypot(dx,my-wy)<A.w/2+ANL_ZONE?{ox:Math.floor(wx+dx)-MITTE,oy:Math.floor(my)-MITTE}:null}
 function holen(ox,oy){var o=P.o,sperr=[];for(var id in o.objekte){var k=o.objekte[id].karte;if(k&&k.feld==='x')sperr.push(id)}
- return new Promise(function(ok,no){var n=0;(function frag(){o.karte.frage('fp',{ox:ox,oy:oy,sperr:sperr,anl:anlDaten(),bh:huette()}).then(function(r){
+ return new Promise(function(ok,no){var n=0;(function frag(){o.karte.frage('fp',{ox:ox,oy:oy,sperr:sperr,anl:anlDaten(),bh:huette(),th:theater()}).then(function(r){
    if(r.fehlt||!r.welt){if(++n>40)return no(new Error('picture core not ready'));return setTimeout(frag,250)}ok(r)})})()})}
 // N12f2c2b: Bauhütte (The Drafting Shed, 5 × 4, Tür Süd Mitte) als Haus im Ausschnitt (fpausschnitt.js huette). Dachfarbe = häufigste Farbe im oberen Drittel
 // des Kartei-Bilds (dort liegt das Dach), einmal gerechnet; bis das Bild da ist −1 (Ziegel). Notausschalter ?n12f2c2b=0 (oder ?n12f2c=0): keine Hütte in First Person.
@@ -54,6 +55,18 @@ function huette(){var g=!HUE_AUS&&window.AT3SPIEL&&window.AT3SPIEL.glad,b=g&&g.b
  if(HDACH==null){var o=P.o.objekte&&P.o.objekte['drafting-shed'],bi=o&&o.bild;if(bi&&bi.z){var Z=S().ZEICHEN,n=new Uint32Array(64),m=0,hy=Math.max(1,(bi.h/3)|0);HDACH=-1;
    for(var y=0;y<hy;y++){var r=bi.z[y]||'';for(var x=0;x<r.length;x++){var c=Z.indexOf(r[x]);if(c>=0&&c<64)n[c]++}}for(var k=0;k<64;k++)if(n[k]>m){m=n[k];HDACH=k}}}
  return{x:b[0],y:b[1],w:5,h:4,tuer:2,dach:HDACH==null?-1:HDACH}}
+// N12i1b2: Theater des Parks in First Person: Höhenfeld je Lage aus daten/theater-fp.json (tools/at3-theater.py --fp, derselbe Bauplan wie Bild und Sitzplätze),
+// einmal geladen, sobald ein fertiges Theater im Komplettbau steht (AT3SPIEL.komplett, höchstens 4). Der Bildkern legt es wie die Arena in den Ausschnitt (w.anlT).
+// Notausschalter ?n12i1b2=0: Theater in First Person wie vorher (nur Boden, Gäste in der Höhe der Meldung).
+var TH_AUS=/[?&]n12i1b2=0/.test(location.search),THFP=null,THFP_L=null,TH_BILD=['theater-vorn','theater-vorn-i','theater-hinten','theater-hinten-i'];
+function thListe(){var S=!TH_AUS&&window.AT3SPIEL,k=S&&S.komplett;return k&&k.bauten?k.bauten.filter(function(b){return b.id==='park-theatre'&&b.fertig}).slice(0,4).map(function(b){return{b:b,k:k}}):[]}
+function thLaden(){if(TH_AUS||!thListe().length)return Promise.resolve(null);if(THFP_L)return THFP_L;
+ THFP_L=(P.o.json?P.o.json('daten/theater-fp.json'):fetch('daten/theater-fp.json').then(function(r){return r.ok?r.json():null})).then(function(j){THFP=j&&j.format==='at3-theater-fp'?j:null;return THFP}).catch(function(){THFP_L=null;return null});return THFP_L}
+function theater(){var T=thListe();if(!T.length)return null;if(!THFP){thLaden();return null}var R=[];
+ T.forEach(function(e){var b=e.b,id=TH_BILD[b.dreh&3],L=THFP.lagen[id];if(!L)return;var X=(e.k.x0+b.x)%WX;if(X<0)X+=WX;R.push({id:id,x:X,y:e.k.y0+b.y,w:L.fw,h:L.fh,fp:L})});return R.length?R:null}
+// Höhe eines Parkgasts im Theater: sitzend auf der Sitzfläche seiner Reihe (Meldung dz = Sitzfläche − 4 Kartenpunkte), gehend nie unter dem Höhenfeld (Bühne, Treppen)
+function thZ(w,x,y,e,F){var L=w.anlT;if(!L||e.dz==null)return null;for(var k=0;k<L.length;k++){var A=L[k],ai=Math.round(x*4)-A.i0,aj=Math.round(y*4)-A.j0;
+  if(ai>=0&&aj>=0&&ai<A.n&&aj<A.n&&A.h[aj*A.n+ai]!==255){var b=A.base+e.dz;return e.sitzt?b+4/32:Math.max(F.hoehe(w,x,y),b)}}return null}
 function annehmen(r){var w=r.welt,F=window.AT3_FPW,L=[],ids=r.arten;
  if(!P.arten){P.arten={};ids.forEach(function(id){P.arten[id]=P.o.objekte[id]||ersatz(id)});['figur-arbeiter','karren-ochse','tier-reh','markt-stand','arena-sand','arena-eingang','arena-ausgang','schild-closed','medicus','leiche'].forEach(function(id){P.arten[id]=P.o.objekte[id]||ersatz(id)})}
  ids.forEach(function(id){if(!P.arten[id])P.arten[id]=P.o.objekte[id]||ersatz(id)});   // N7e2c: Brunnen und Wegweiser kommen hinter den Naturarten dazu
@@ -70,7 +83,7 @@ function platz(w,x,y){var F=window.AT3_FPW;for(var r=0;r<30;r++)for(var dy=-r;dy
 function an(o){P.o=o;var k=o.karte.kamera();
  if(!k||k.globus)return Promise.reject(new Error('globe'));
  var ox=Math.floor(k.x)-MITTE,oy=Math.floor(k.y)-MITTE,am=anlMitte(k.x,k.y);if(am){ox=am.ox;oy=am.oy}P.holt=true;
- return anlFp().then(function(){return holen(ox,oy)}).then(function(r){var w=annehmen(r),lx=k.x-w.ox,ly=k.y-w.oy;if(lx<0)lx+=WX;var p=platz(w,lx,ly);P.holt=false;
+ return Promise.all([anlFp(),thLaden()]).then(function(){return holen(ox,oy)}).then(function(r){var w=annehmen(r),lx=k.x-w.ox,ly=k.y-w.oy;if(lx<0)lx+=WX;var p=platz(w,lx,ly);P.holt=false;
   if(!p)throw new Error('no ground');
   P.w=w;P.cam={x:p.x,y:p.y,a:-Math.PI/2,z:null};window.AT3_FPW.bewegen(w,P.cam,0,0,1,AUGE);
   groesse();if(!P.eing)eingaben(o.cv);P.an=true;P.neu=true;P.zeiten=[];BEW={};weckerAn();starten();return position()})
@@ -107,7 +120,8 @@ function antippen(e){var cv=P.o.cv,r=cv.getBoundingClientRect(),sx=(e.clientX-r.
  if(wa&&X>=0&&X<OPT.W&&wa.d[X]<1e8&&sy>=wa.y0[X]&&sy<wa.y1[X]&&(!best||wa.d[X]<best.d)){if(rastTipp(X,wa.d[X])||stadtTipp(X,wa.d[X]))return;var id=WAENDE[wa.typ[X]-1],wo=P.o.objekte[id];
   if(P.o.beiObjekt)P.o.beiObjekt(id,!wo,wa.d[X]*3);return}
  // AR1c2: Arena (Ring, Ränge, Sand) unter dem Finger, wenn sie näher ist als das Objekt: Arena-Karte wie auf der Karte
- var an=P.letzt&&P.letzt.anl;if(an&&X>=0&&X<OPT.W&&an.d[X]<1e8&&sy>=an.y0[X]&&sy<an.y1[X]&&(!best||an.d[X]<best.d)&&P.o.beiBewegt){P.o.beiBewegt('fest',{art:'arena-sandgrube',anl:1},an.d[X]*3);return}
+ var an=P.letzt&&P.letzt.anl;if(an&&X>=0&&X<OPT.W&&an.d[X]<1e8&&sy>=an.y0[X]&&sy<an.y1[X]&&(!best||an.d[X]<best.d)&&P.o.beiBewegt){var aT=an.L&&an.L[an.k[X]];if(aT&&aT.id&&P.o.beiObjekt){P.o.beiObjekt(aT.id,!P.o.objekte[aT.id],an.d[X]*3);return}   // N12i1b2: Theater → Objektkarte
+  P.o.beiBewegt('fest',{art:'arena-sandgrube',anl:1},an.d[X]*3);return}
  if(best&&best.o.bew&&P.o.beiBewegt){P.o.beiBewegt(best.o.typ,best.o.karte,best.d*3);return}   // FP3: Arbeiter, Karren
  var ob=best&&P.arten[best.o.art];if(P.o.beiObjekt)P.o.beiObjekt(ob?ob.id:null,ob?!!ob.ersatz:false,best?best.d*3:0)}
 
@@ -128,11 +142,12 @@ var RICHT=[[1,0],[0,1],[0,-1],[-1,0]];   // Kartenrichtung 0 = +x, 1 = +y, 2 = �
 function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];return false}
  var L=K.bewegte(),F=window.AT3_FPW,aus=[],neu={},c=P.cam,r2=(OPT.sicht+2)*(OPT.sicht+2),geht=false;
  for(var i=0;i<L.length;i++){var e=L[i],x=e.x-w.ox,y=e.y-w.oy;if(x<-WX/2)x+=WX;else if(x>WX/2)x-=WX;if(x<0||y<0||x>=N||y>=N)continue;
+  if(e.typ==='fest'&&w.anlT&&TH_BILD.indexOf(e.art)>=0)continue;      // N12i1b2: das Theater steht als Höhenfeld da, nicht noch einmal als Kartenbild
   if(e.typ==='fest'&&P.arten&&!P.arten[e.art]&&P.o.objekte&&P.o.objekte[e.art])P.arten[e.art]=P.o.objekte[e.art];      // N12f2c2b: später geladene feste Objekte (Baumeister)
   var key=e.typ+e.id,a=BEW[key],R=RICHT[e.dir&3]||RICHT[0];
   if(!a)a={hx:R[0],hy:R[1],x:x,y:y,weg:0};else{var dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy);if(l>1e-4&&l<2){a.hx=dx/l;a.hy=dy/l;a.weg+=l}else if(!e.geht){a.hx=a.hx*.8+R[0]*.2;a.hy=a.hy*.8+R[1]*.2;var n=Math.hypot(a.hx,a.hy)||1;a.hx/=n;a.hy/=n}}
   a.x=x;a.y=y;neu[key]=a;var nah=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)<r2;if(nah&&(e.geht||a.pose))geht=true;
-  if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}aus.push({art:'besucher',x:x,y:y,z:F.hoehe(w,x,y)+(e.dz||0),r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
+  if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}aus.push({art:'besucher',x:x,y:y,z:(w.anlT&&thZ(w,x,y,e,F))||F.hoehe(w,x,y)+(e.dz||0),r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
   var pose=(e.typ==='person'||e.typ==='tier')&&e.geht?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0;if(nah&&pose!==a.pose)geht=true;a.pose=pose;
   var zf=F.hoehe(w,x,y),BQ=e.ob&&w.bru&&window.AT3BRFP;if(BQ)zf=BQ.hoehe(w.bru,function(u,v){return F.hoehe(w,u,v)},x,y,1);   // N11b4b: Figuren auf dem Deck (Ebene von der Karte)
   aus.push({art:e.art,x:x,y:y,z:zf,r:0,bew:true,hx:a.hx,hy:a.hy,pose:pose,typ:e.typ,karte:e.karte})}

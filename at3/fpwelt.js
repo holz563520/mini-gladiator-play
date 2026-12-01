@@ -133,7 +133,7 @@ function bruFarben(S){var h=function(i){return S.nummer(3,i)},st=function(i){ret
 function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,pal=opt.pal||S.PALETTE,m=vorbereiten(w,W,H,pal,!!opt.muster,S,FP);
  buf.set(m.bg);var hz=Math.round(H*FP.HORIZONT/FP.H),f=m.f,fa=m.farbe,nb=m.nebel,NL=NEBEL.length,h=w.h,schritte=0,stein=m.stein,cz=cam.z;
  var ca=Math.cos(cam.a),sa=Math.sin(cam.a),holz=m.holz,tw=m.tw,ty0=m.ty0,ty1=m.ty1,tt=m.tt,ov=m.ov,nov=0;
- var AN=w.anl||null,anY0=m.anY0||(m.anY0=new Float32Array(W)),anY1=m.anY1||(m.anY1=new Float32Array(W)),anD=m.anD||(m.anD=new Float32Array(W));if(anY0.length!==W){anY0=m.anY0=new Float32Array(W);anY1=m.anY1=new Float32Array(W);anD=m.anD=new Float32Array(W)}
+ var ANS=w.anlT&&w.anlT.length?(w.anl?[w.anl]:[]).concat(w.anlT):null,AN=w.anl||(ANS&&ANS[0])||null,NA=ANS?ANS.length:AN?1:0,anY0=m.anY0||(m.anY0=new Float32Array(W)),anY1=m.anY1||(m.anY1=new Float32Array(W)),anD=m.anD||(m.anD=new Float32Array(W)),anK=m.anK||(m.anK=new Uint8Array(W));if(anY0.length!==W){anY0=m.anY0=new Float32Array(W);anY1=m.anY1=new Float32Array(W);anD=m.anD=new Float32Array(W);anK=m.anK=new Uint8Array(W)}   // N12i1b2: w.anlT = Theater (wie die Arena), je Spalte welche Anlage (anK)
  var BRW=w.bru&&BFw()&&BFw().an()?w.bru:null,BFZ=BRW?BFw():null,BRC=BRW?(m.bruC||(m.bruC=bruFarben(S))):null,bruPx=0;   // N11b4b
  var IN=w.innen,DR=w.dachR,DC=w.dachC,zb=m.zb,zs=m.zs,zk=m.zk,zf=m.zfr=(m.zfr+1)&0xffff||1,du=m.du,deck0=m.decke,dachPx=0,sl=-1,sc=0,dk=false,ytop=0;
  // Stein der Wand an Bildzeile yy (Tiefe d, Fuß hb, Lage u entlang der Kante): Fugen, Seite heller/dunkler, Mauerkrone oben
@@ -171,11 +171,11 @@ function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,p
     pfx=fx;pfy=fy;if(yb<=0)break}
    var d=t*co,hh=hoeheIn(h,px,py),y=hz+((cz-hh)*f/d)|0;
    if(y<yb){var gi=(Math.round(py*U)*M+Math.round(px*U)),lv=Math.min(NL-1,(d/sicht*NL)|0),c=nb[lv*64+fa[gi]];if(y<0)y=0;var y0t=y;
-    if(AN){var ai=(gi%M)-AN.i0,aj=((gi/M)|0)-AN.j0;   // AR1c2: Arena-Punkt: Wandseite (Zeilen zwischen voriger und neuer Höhe) in ihrer Farbe je Höhenband, Antippen merken
-     if(ai>=0&&aj>=0&&ai<AN.n&&aj<AN.n&&AN.h[aj*AN.n+ai]!==255){if(anY0[x]>y)anY0[x]=y;if(anY1[x]<yb)anY1[x]=yb;if(anD[x]>d)anD[x]=d;var tf=AN.fi[aj*AN.n+ai];
+    for(var ka=0;ka<NA;ka++){if(ANS)AN=ANS[ka];var ai=(gi%M)-AN.i0,aj=((gi/M)|0)-AN.j0;   // AR1c2: Arena-Punkt: Wandseite (Zeilen zwischen voriger und neuer Höhe) in ihrer Farbe je Höhenband, Antippen merken
+     if(ai>=0&&aj>=0&&ai<AN.n&&aj<AN.n&&AN.h[aj*AN.n+ai]!==255){if(anY0[x]>y)anY0[x]=y;if(anY1[x]<yb)anY1[x]=yb;if(anD[x]>d){anD[x]=d;anK[x]=ka}var tf=AN.fi[aj*AN.n+ai];
       if(tf&&hh>hp+.01){var yf=Math.min(yb,(hz+((cz-hp)*f/d))|0),to=(tf-1)*AN.nb,lvl=lv*64;
        for(var ya=y;ya<yf;ya++){if(dk&&zs[ya*W+x]===zf)continue;var bd=((cz-(ya-hz)*d/f-AN.base)*AN.bpg)|0,fc=bd>=0&&bd<AN.nb?AN.tab[to+bd]:255;buf[ya*W+x]=fc===255?c:nb[lvl+fc]}
-       if(yf>y)y=yf}}}
+       if(yf>y)y=yf}break}}
     if(dk){for(var yy=y;yy<yb;yy++)if(zs[yy*W+x]!==zf)buf[yy*W+x]=c}else for(var yy=y;yy<yb;yy++)buf[yy*W+x]=c;yb=y0t;m.pd[b+n]=d;m.py[b+n]=yb;n++;if(yb<=0)break}
    hp=hh;
    // FP2b: Dach über diesem Feld (fertig, Dach zu): Platte zwischen Decke (Traufe) und Dachfläche
@@ -227,7 +227,7 @@ function zeichne(buf,w,cam,opt,arten,S,FP){var W=opt.W,H=opt.H,sicht=opt.sicht,p
  return{bruPx:bruPx,schritte:schritte,objekte:treffer.length,bewegte:BW.length,kandidaten:liste.length,treffer:treffer,stuerze:nov,dachPx:dachPx,
   dach:{zk:zk,zb:zb,zs:zs,zf:zf,W:W,an:!!IN},   // FP2b: Antippen: Bildpunkt mit zs = zf und zk 1 = Dach/Decke (Tiefe zb)
   wand:{d:tw,y0:ty0,y1:ty1,typ:tt},
-  anl:AN?{y0:anY0,y1:anY1,d:anD}:null}}   // AR1c2: je Spalte Zeilen und Tiefe der Arena (Antippen)
+  anl:NA?{y0:anY0,y1:anY1,d:anD,k:anK,L:ANS||[AN]}:null}}   // AR1c2: je Spalte Zeilen und Tiefe der Arena (Antippen)
 
 // ---------- Laufen ----------
 // Wie eine Figur: Wände auf Kanten, Wasser (außer Steg), Bäume sperren ihr Feld, Hänge steiler als 50° nicht begehbar. Gleiten an Hindernissen.
@@ -238,8 +238,8 @@ function frei(w,x0,y0,x1,y1){if(x1<1||y1<1||x1>N-1||y1>N-1)return false;
  if(gb!==fb&&sperrt(kv(w.wandY,fa+Math.max(gb,fb)*N),x0))return false;
  if(w.sperre[Math.floor(sy)*N+Math.floor(sx)])return false;
  var k=Math.round(sy*U)*M+Math.round(sx*U);if((w.h[k]<WL||w.biom[k]===BIOM.wasser)&&w.biom[k]!==BIOM.steg)return false;   // FP1: Bergseen liegen über WL, zählen über das Biom
- var dh=hoehe(w,x1,y1)-hoehe(w,x0,y0),dist=Math.hypot(x1-x0,y1-y0)||1e-6,A=w.anl;
- if(A){var ai=Math.round(x1*U)-A.i0,aj=Math.round(y1*U)-A.j0;if(ai>=0&&aj>=0&&ai<A.n&&aj<A.n&&A.h[aj*A.n+ai]!==255)dh=Math.abs(dh)}   // AR1c2: in der Arena auch nicht hinunterspringen (Podium sperrt den Sand in beide Richtungen)
+ var dh=hoehe(w,x1,y1)-hoehe(w,x0,y0),dist=Math.hypot(x1-x0,y1-y0)||1e-6,AL=w.anlT&&w.anlT.length?(w.anl?[w.anl]:[]).concat(w.anlT):w.anl?[w.anl]:null;   // N12i1b2: auch im Theater
+ for(var ka=0;AL&&ka<AL.length;ka++){var A=AL[ka],ai=Math.round(x1*U)-A.i0,aj=Math.round(y1*U)-A.j0;if(ai>=0&&aj>=0&&ai<A.n&&aj<A.n&&A.h[aj*A.n+ai]!==255){dh=Math.abs(dh);break}}   // AR1c2: in der Arena auch nicht hinunterspringen (Podium sperrt den Sand in beide Richtungen)
  return dh/dist<=STEIL}
 // N11b4b: mit Brücken (w.bru) zweite Ebene cam.e (1 = oben auf dem Deck): Schritte nach brueckefp.js schritt; oben gelten Wasser, Hang und Wände des Bodens nicht.
 function bewegen(w,cam,vor,seit,dt,auge){var ca=Math.cos(cam.a),sa=Math.sin(cam.a),mx=(vor*ca-seit*sa)*dt,my=(vor*sa+seit*ca)*dt,x=cam.x,y=cam.y;
