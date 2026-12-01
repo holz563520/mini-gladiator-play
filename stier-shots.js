@@ -246,7 +246,7 @@ function ramStep(e,dt){e.t+=dt;const S=ramState(e),A=e.A;
   if(e.shield)for(let i=0;i<8;i++)blood(e,A.x+rnd(-6,6),A.y+rnd(-4,4),1,110,rnd(-2.8,-.4),.8,i%2?'#6b4a2c':'#8a6440',.9);
   else if(bl)blood(e,A.x,A.y,4,50,-1.8,1.4,'#d9d2c4',.5);}
  // Schnauben nach dem Treffer: Atem aus den Nüstern
- if(S.a>.3&&S.a<1.6&&Math.random()<dt*6&&e.head){const n=e.head.at(9.3,-.5),bx=(n[0]-e.brow[0])/RS+S.hx,by=(n[1]-e.brow[1])/RS+S.hy;for(let i=0;i<2;i++)e.parts.push({x:bx,y:by,vx:rnd(-30,-8),vy:rnd(5,25),life:rnd(.3,.6),s:1,c:'#cfc6b4',dust:1});}
+ if(S.a>.3&&S.a<1.6&&Math.random()<dt*6&&e.head){const n=e.head.nos||e.head.at(9.3,-.5),bx=(n[0]-e.brow[0])/RS+S.hx,by=(n[1]-e.brow[1])/RS+S.hy;for(let i=0;i<2;i++)e.parts.push({x:bx,y:by,vx:rnd(-30,-8),vy:rnd(5,25),life:rnd(.3,.6),s:1,c:'#cfc6b4',dust:1});}
  for(let i=e.parts.length-1;i>=0;i--){const p=e.parts[i];p.vy+=(p.dust?20:170)*dt;if(p.dust)p.vx*=1-2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0||p.y>FH+4||p.x<-4||p.x>FW+4)e.parts.splice(i,1);}
  e.shake=Math.max(0,e.shake-dt*12);e.flash=Math.max(0,e.flash-dt*4);return e.t<e.len;}
 // Malen im Raster: Rechteck in Einheiten (wird RS-fach gezeichnet) und einzelne Rasterpunkte
@@ -274,8 +274,12 @@ function manBody(o,e,ext){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd
  const cloth='#665748',belt='#3a2a22',T=ar?{base:ar.col,lit:mixHex(ar.col,'#ffffff',ar.mat==='metal'?.35:.15),shd:mixHex(ar.col,'#000000',.35),line:mixHex(ar.col,'#000000',.6)}:{base:skin,lit,shd,line};
  // Schulterbreite aus der untersten Zeile des Gesichtsbilds (ext: linker und rechter Rand), Arme beginnen unter den Schulterenden
  const L0=ext?ext[0]:cx-70,R0=ext?ext[1]:cx+70,half=(R0-L0)/2,mid=(L0+R0)/2;
- const arm=(sd,dy)=>{// Mitte und halbe Breite des Arms in Zeile dy: Oberarm hängt leicht nach außen, Ellbogen bei 58, Unterarm etwas nach innen, Faust
-  const top=sd<0?L0:R0,hw0=Math.max(9,half*.17);if(dy<58){const k=dy/58,cap=dy<16?3.5*Math.cos(dy/16*1.57):0;return [top-sd*(hw0+.5)+sd*2*k,hw0*(1-.2*k)+cap];}const k=(dy-58)/50;return [top-sd*(hw0+.5)+sd*2-sd*7*k,hw0*.8-1.5*k];};
+ // ST7a2b Arme rund: Schultermuskel als Kappe, Bizeps wölbt sich, Ellbogen schmaler, Unterarm wölbt sich unter dem Ellbogen und wird zum Handgelenk schmal,
+ // Faust unten rund; Mitte hängt leicht nach außen, Unterarm etwas nach innen (Mitte und halbe Breite des Arms in Zeile dy)
+ const hw0=Math.max(9,half*.17),arm=(sd,dy)=>{const top=sd<0?L0:R0,c0=top-sd*(hw0+.5);
+  if(dy<58){const k=dy/58,cap=dy<18?3.8*Math.cos(dy/18*1.57):0,bic=Math.sin(Math.PI*cl((dy-8)/46))*.16;return [c0+sd*2*k,hw0*(.9+bic-.12*cl((dy-50)/8))+cap];}
+  const k=(dy-58)/50,fore=Math.sin(Math.PI*cl((dy-56)/34))*.14,wr=cl((dy-84)/14)*.2,fist=dy>100?.12-(dy>105?(1-Math.sqrt(Math.max(0,1-((dy-105)/8)**2)))*.7:0):0;
+  return [c0+sd*2-sd*7*k,hw0*(.78+fore-wr+fist)];};
  for(let y=y0;y<RH+8;y++){const dy=y-y0;
   const hw=dy<74?half*.8-dy*.12:half*.8-74*.12-1,bl=dy>=74&&dy<82,lo=dy>=82;
   for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw;let c;
@@ -286,9 +290,17 @@ function manBody(o,e,ext){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd
     else if(ar){if((dy%10===0&&Math.abs(u)<.85&&x%3===0)||(Math.abs(u)<.04))c=T.line;}
     else{const pec=Math.abs(dy-(20+Math.abs(u)*12))<1&&Math.abs(u)>.08&&Math.abs(u)<.78,ab=dy>34&&dy<72&&(Math.abs(u)<.03||((dy-34)%11===0&&Math.abs(u)<.28));if(pec||ab)c=shd;}}
    p(x,y,c);}
-  // Arme über dem Rumpf: rund (Licht links), Ellbogenfalte, Faust
-  for(const sd of [-1,1]){const [ax,aw]=arm(sd,dy);if(dy>112)continue;const fist=dy>100;for(let x=Math.round(ax-aw);x<=Math.round(ax+aw);x++){const u=(x-ax)/aw;let c=Math.abs(u)>.84?line:u<-.45?lit:u<-.1?mixHex(lit,skin,.5):u>.5?shd:u>.2?mixHex(skin,shd,.5):skin;
-    if(dy>55&&dy<60&&u>-.3)c=shd;if(fist&&((dy-100)%4===0&&Math.abs(u)<.7))c=line;if(dy>110)c=line;p(x,y,c);}}}}
+  // Arme über dem Rumpf: rund schattiert wie ein Zylinder (Licht von links oben, Stufen mit Raster), Kante dunkel, Unterkante des Bizeps, Ellbogenfalte,
+  // Muskelfurche am Unterarm, Fingerrillen an der Faust, Faust unten rund
+  const TON=[line,shd,mixHex(skin,shd,.5),skin,mixHex(lit,skin,.5),lit],BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(const sd of [-1,1]){const [ax,aw]=arm(sd,dy);if(dy>113||aw<1)continue;const fist=dy>100;for(let x=Math.round(ax-aw);x<=Math.round(ax+aw);x++){const u=(x-ax)/aw;if(Math.abs(u)>1.02)continue;
+    const n=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.62*u+.78*n)-.06*cl((dy-50)/60),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);
+    if(Math.abs(u)>.88)ti=0;
+    if(dy>44&&dy<52&&Math.abs(dy-(46+4*u*u+2*Math.max(0,u)))<1&&u>-.5)ti=Math.min(ti,1);// Unterkante des Bizeps
+    if(dy>56&&dy<60&&u>-.35&&u<.6)ti=Math.min(ti,dy===58?1:2);// Ellbogenfalte
+    if(dy>62&&dy<88&&Math.abs(u-(.18+.004*(dy-62)))<.07)ti=Math.min(ti,2);// Furche am Unterarm
+    if(fist&&dy<109&&(dy-101)%3===0&&Math.abs(u)<.7)ti=Math.min(ti,1);// Fingerrillen
+    p(x,y,TON[cl(ti,0,5)]);}}}}
 let gMan=null,gFace=null,gR=null;
 function paintRam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=ramState(e),a=S.a;
  if(!gMan){gMan=document.createElement('canvas');gMan.width=RW;gMan.height=RH;gFace=document.createElement('canvas');gFace.width=FW;gFace.height=FH;gR=document.createElement('canvas');gR.width=RW;gR.height=RH;}
@@ -314,9 +326,9 @@ function paintRam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=
  if(a>0)vign(ctx,W,H,e.kill?.45:e.cave?.35:.22);finish(ctx,W,H,e,a-.2);}
 
 // Kopf vormalen: solange ein Kampf mit Stier läuft, wird sein Kopf für das Umrammen in Leerlaufpausen gemalt (Scheiben zu höchstens 8 ms, stier-nahkopf.js),
-// damit im Bild des Aufpralls nichts mehr gemalt werden muss. Prüft einmal je Sekunde; nur Lesen, ändert nichts am Kampf.
+// damit im Bild des Aufpralls nichts mehr gemalt werden muss. Prüft alle 0,3 Sekunden; nur Lesen, ändert nichts am Kampf.
 const ramHeadOpt=b=>({pc:window.STIER_NAH.pcOf(b.stier,PXCM),pitch:RAM.pitch,yaw:RAM.yaw,white:1,hornBr:b.fig?.hornBr||b.hornBr||null});T.ramHeadOpt=ramHeadOpt;
-setInterval(()=>{const N=window.STIER_NAH;if(!N||N.off||T.stampOff)return;const bt=M.s?.battle;if(!bt?.actors)return;for(const a of bt.actors)if(a.stier&&!N.ready(a.stier,ramHeadOpt(a)))N.prewarm(a.stier,[ramHeadOpt(a)]);},1000);
+setInterval(()=>{const N=window.STIER_NAH;if(!N||N.off||T.stampOff)return;const bt=M.s?.battle;if(!bt?.actors)return;for(const a of bt.actors)if(a.stier&&!N.ready(a.stier,ramHeadOpt(a)))N.prewarm(a.stier,[ramHeadOpt(a)]);},300);// ST7a2b: alle 0,3 s, damit auch die Galerie gleich nach dem Aufbau den fertigen Kopf findet
 // ---------------------------------------------------------------- Umleitungen (nur für die Arten am Stier: 'stamp', 'ram')
 const KINDS={stamp:{step:stampStep,paint:paintStamp},ram:{step:ramStep,paint:paintRam,make:ramMake}};T.STIER_KINDS=Object.keys(KINDS);
 const baseMake2=T.make;T.make=function(o){return o?.kind==='ram'?ramMake(o):baseMake2.apply(this,arguments);};

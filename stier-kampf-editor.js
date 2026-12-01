@@ -108,7 +108,8 @@ $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{c
  const HELM_DE={none:'ohne Helm',leather:'Lederkappe',medium:'Helm (Schienen)',metal:'Metallhelm'};
  const info=t=>{$('nahInfo').textContent=t;};
  const RAMS=[['ramChest',{part:'chest'},'Umrammen: Brust'],['ramCave',{part:'chest',cave:true},'Umrammen: Rippen brechen'],['ramKill',{part:'chest',kill:true,cave:true},'Umrammen: tödlich'],['ramShoulder',{part:'ls'},'Umrammen: Schulter'],['ramBelly',{part:'belly'},'Umrammen: Bauch'],['ramShieldOver',{shield:'over'},'Umrammen: Schild, umgeworfen'],['ramShieldKnee',{shield:'knee'},'Umrammen: Schild, in die Knie']];
- K.OPT.shotRam=0;$('nahRam').checked=false;$('nahRam').addEventListener('change',()=>{K.OPT.shotRam=$('nahRam').checked?1:0;});
+ K.OPT.shotRam=1;$('nahRam').checked=true;// ST7a2b: Umrammen im Kampf an (vorher Rohfassung, aus)
+ $('nahRam').addEventListener('change',()=>{K.OPT.shotRam=$('nahRam').checked?1:0;});
  K.shot=(kind,b,V,o={})=>{if(!['stamp','ram'].includes(kind)||kind==='ram'&&!K.OPT.shotRam&&!nahForce||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;
   if(kind==='ram'){nahForce=false;TS.play({kind:'ram',victim:V,bull:b,...o});info('Im Kampf: Umrammen, '+(o.shield?'Schild ('+o.shield+')':o.part)+(o.kill?', tödlich':o.cave?', Brustkorb eingedrückt':'')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;}
   if(seenB!==run.b){seenB=run.b;seen.clear();}const key=(V.id??V.g.name);if(!nahForce&&!o.kill&&(TS.active||seen.has(key)))return false;nahForce=false;seen.add(key);

@@ -73,7 +73,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <p class="sub">Galerie der Nahaufnahmen am Stier. Opfer ist die Übungsfigur mit Stufe und Rüstung der Seite B (ihr echtes Gesicht, ihr echter Helm wie in den Nahaufnahmen des Spiels), der Stier ist das erste Rind der Seite A mit seinem Fell. „Im Kampf“ lässt den Stier den Angriff in der Arena ausführen: Die Nahaufnahme beginnt in dem Bild, in dem die Hufe den Kopf treffen, die Kampfzeit steht so lange, danach liegt der Mann wie in der Arena. Ohne „Im Kampf“ nur die Nahaufnahme. Der Helm kommt aus der Rüstung der Seite B (keine = ohne Helm). Am besten mit Tempo ¼ und „Bild vor“.</p>
 <div class="bbar">
  <label class="frei"><input type="checkbox" id="nahKampf" checked> Im Kampf (Arena und Nahaufnahme gleichzeitig)</label>
- <label class="frei" title="ST7a1: Umrammen ist eine Rohfassung (Stierkopf und Bildaufbau kommen fertig mit ST7a2), darum im Kampf erst auf Wunsch"><input type="checkbox" id="nahRam"> Umrammen im Kampf (Rohfassung)</label>
+ <label class="frei" title="ST7a2b: Umrammen ist abnahmereif und kommt im Kampf von selbst; abschalten mit ?stierNahaufnahme=0 oder hier"><input type="checkbox" id="nahRam" checked> Umrammen im Kampf</label>
  <label class="frei" title="Aus = keine Nahaufnahmen, der Kampf läuft durch (Notausschalter, auch über die Adresse ?stierNahaufnahme=0)"><input type="checkbox" id="nahauf" checked> Nahaufnahmen im Kampf</label>
 </div>
 <div class="bbar" id="nahGalerie">
@@ -152,7 +152,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='b34aa5e3',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='8e7d6f9b',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','stier','stier-koepfe','stier-kampf','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
