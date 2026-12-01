@@ -45462,6 +45462,177 @@
    "name": "Hemp Shed W",
    "status": "uebernommen",
    "datei": "obj/elend-steppe-f-hasch-west.json"
+  },
+  {
+   "id": "bk-sode-tuer-c",
+   "version": 1,
+   "typ": 30400,
+   "kat": "wand",
+   "name": "Sod House Door C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-tuer-c.json"
+  },
+  {
+   "id": "bk-sode-tuer-d",
+   "version": 2,
+   "typ": 30401,
+   "kat": "wand",
+   "name": "Sod House Door D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-tuer-d.json"
+  },
+  {
+   "id": "bk-sode-tuer-e",
+   "version": 1,
+   "typ": 30402,
+   "kat": "wand",
+   "name": "Sod House Door E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-tuer-e.json"
+  },
+  {
+   "id": "bk-sode-tuer-f",
+   "version": 1,
+   "typ": 30403,
+   "kat": "wand",
+   "name": "Sod House Door F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-tuer-f.json"
+  },
+  {
+   "id": "bk-sode-fenster-f",
+   "version": 1,
+   "typ": 30404,
+   "kat": "wand",
+   "name": "Sod House Window F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-fenster-f.json"
+  },
+  {
+   "id": "bk-sode-wand-oben-d",
+   "version": 1,
+   "typ": 30405,
+   "kat": "wand",
+   "name": "Sod Upper Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-oben-d.json"
+  },
+  {
+   "id": "bk-sode-wand-oben-e",
+   "version": 1,
+   "typ": 30406,
+   "kat": "wand",
+   "name": "Sod Upper Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-oben-e.json"
+  },
+  {
+   "id": "bk-sode-wand-oben-f",
+   "version": 1,
+   "typ": 30407,
+   "kat": "wand",
+   "name": "Sod Upper Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sode-wand-oben-f.json"
+  },
+  {
+   "id": "bk-sodehalle-tuer-b",
+   "version": 2,
+   "typ": 30408,
+   "kat": "wand",
+   "name": "Turf Hall Gate B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-tuer-b.json"
+  },
+  {
+   "id": "bk-sodehalle-tuer-c",
+   "version": 1,
+   "typ": 30409,
+   "kat": "wand",
+   "name": "Turf Hall Gate C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-tuer-c.json"
+  },
+  {
+   "id": "bk-sodehalle-tuer-d",
+   "version": 1,
+   "typ": 30410,
+   "kat": "wand",
+   "name": "Turf Hall Gate D",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-tuer-d.json"
+  },
+  {
+   "id": "bk-sodehalle-wand-f",
+   "version": 1,
+   "typ": 30411,
+   "kat": "wand",
+   "name": "Turf Hall Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-wand-f.json"
+  },
+  {
+   "id": "tundra-schneerand",
+   "version": 1,
+   "typ": 30412,
+   "kat": "boden",
+   "name": "Snow Patches on Scree",
+   "status": "skizze",
+   "datei": "obj/tundra-schneerand.json"
+  },
+  {
+   "id": "tundra-schneerand-a",
+   "version": 1,
+   "typ": 30413,
+   "kat": "boden",
+   "name": "Snow Patches on Scree B",
+   "status": "skizze",
+   "datei": "obj/tundra-schneerand-a.json"
+  },
+  {
+   "id": "tundra-moosgeroell",
+   "version": 1,
+   "typ": 30414,
+   "kat": "boden",
+   "name": "Mossy Scree",
+   "status": "skizze",
+   "datei": "obj/tundra-moosgeroell.json"
+  },
+  {
+   "id": "tundra-moosgeroell-a",
+   "version": 1,
+   "typ": 30415,
+   "kat": "boden",
+   "name": "Mossy Scree B",
+   "status": "skizze",
+   "datei": "obj/tundra-moosgeroell-a.json"
+  },
+  {
+   "id": "tundra-zwergbirke",
+   "version": 2,
+   "typ": 30416,
+   "kat": "blume",
+   "name": "Dwarf Birch",
+   "status": "uebernommen",
+   "datei": "obj/tundra-zwergbirke.json"
+  },
+  {
+   "id": "tundra-zwergbirke-a",
+   "version": 1,
+   "typ": 30417,
+   "kat": "blume",
+   "name": "Crowberry Mound",
+   "status": "uebernommen",
+   "datei": "obj/tundra-zwergbirke-a.json"
+  },
+  {
+   "id": "tundra-zwergbirke-b",
+   "version": 2,
+   "typ": 30418,
+   "kat": "blume",
+   "name": "Dwarf Birch, Red Rag",
+   "status": "uebernommen",
+   "datei": "obj/tundra-zwergbirke-b.json"
   }
  ]
 }
