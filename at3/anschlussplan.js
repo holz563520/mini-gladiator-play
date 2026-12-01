@@ -152,6 +152,31 @@ var bauenAnlage=bauen,anfrageAnlage=anfrage;
 bauen=function(z,w,nr,meld){if(!w||w.ziel==null)return bauenAnlage(z,w,nr,meld);if(TUER_AUS||AUS){meld(z,nr,'off',{an:1});return}if(!tuerOk(w.ziel)){meld(z,nr,'no_building',{an:1});return}
  var orig=plan;plan=function(z2){return planTuer(z2,w.ziel)};try{bauenAnlage(z,w,nr,meld)}finally{plan=orig}};
 anfrage=function(z,d){if(!d||d.ziel==null)return anfrageAnlage(z,d);var orig=plan;plan=function(z2){return TUER_AUS?{aus:true}:planTuer(z2,d.ziel)};try{anfrageAnlage(z,d)}finally{plan=orig}};
-var AN={sb7:function(v){SB7=!!v},GRUENDE:GRUENDE,planTuer:planTuer,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
+// ── N12gbbbb: Bude bzw. Betriebsgebäude des Komplettbaus nach dem Versetzen ohne Weg an Theke/Tür (kbversetzen.js Hinweis counter_not_on_path / door_blocked):
+// kürzester Kiesweg von den Feldern vor Theke bzw. Tür (gebaeuderegeln.js plan vor, Bude 2 Felder, Tür 1) bis ans Wegnetz, gleiche Suche, Preise, Geist und anBauen
+// wie SB10, Ziel 'kb:<id>'. Die Felder vor der Theke müssen frei, Baum (wird gefällt wie SB7) oder schon Weg sein (sonst front_blocked), Queue Path davor = stall_has_queue. Notausschalter ?n12gbbbb=0.
+var KB_AUS=!!(root.location&&/[?&]n12gbbbb=0/.test(root.location.search||''));
+function KBV(){return root.AT3KBVERSETZ||(typeof module!=='undefined'&&module.exports?require('./kbversetzen.js'):null)}
+function kbId(ziel){var m=typeof ziel==='string'&&/^kb:([a-z0-9-]{1,40})$/.exec(ziel);return m?m[1]:null}
+function planKb(z,ziel){if(KB_AUS)return{aus:true};var id=kbId(ziel),kb=z.kb,b=null,i;if(kb&&kb.stufe)for(i=0;i<kb.bauten.length;i++)if(kb.bauten[i].id===id)b=kb.bauten[i];
+ if(!b||!b.fertig||(b.art!=='bude'&&b.art!=='tuer'))return{fehler:'no_building'};if(!z.wg||!z.wg.ans)return{fehler:'no_world'};
+ var B=BAU(),C=new Map(),P=new Map(),f=arten(z,P),X0=um(kb.x0+b.x),Y0=kb.y0+b.y,V=GRG().plan(KBV().regel(b),X0,Y0,b.dreh).vor,N=[],T=[],fehlt=[],offen=true,t;
+ for(i=0;i<V.length;i++){var vx=um(V[i][0]),vy=V[i][1];t=B.wegTyp(z,vx,vy,C);if(t===5)return{fehler:'stall_has_queue'};if((t>=1&&t<=4)||t>10)continue;offen=false;
+  if(fk(f(vx,vy))<0)return{fehler:'front_blocked'};N.push(vx,vy)}      // frei oder Baum (SB7: wird gefällt), Fels/Bauwerk/Hang = front_blocked
+ if(offen)return{fehler:'open'};
+ var L=suche(V,function(X,Y){var a=f(X,Y);return a===W?0:fk(a)},function(X,Y){return f(X,Y)===W});
+ if(L){var S=new Set(),F=[],Bm=[],A=L.concat(N);for(i=0;i<A.length;i+=2){var kk=A[i+1]*WX+A[i],a=f(A[i],A[i+1]);if(S.has(kk)||(a!==FREI&&a!==BAUM))continue;S.add(kk);F.push(A[i],A[i+1]);if(a===BAUM)Bm.push(A[i],A[i+1])}
+  T.push({zweck:b.art==='bude'?'counter':'kbdoor',art:WEG_ART,felder:F,alle:A,baum:Bm})}else fehlt.push(b.art==='bude'?'counter':'kbdoor');
+ var kosten=0,neu=0,seg=0,grund='',baeume=0;      // Bäume einzeln bepreist wie SB7, der Rest wie bau.js pruefenWeg
+ T.forEach(function(t){t.st=stuecke(t.felder);seg+=t.st.length;neu+=t.felder.length/2;t.kosten=t.baum.length/2*(B.PREIS+RODEN);baeume+=t.baum.length/2;
+  var BS=new Set();for(var i=0;i<t.baum.length;i+=2)BS.add(k(t.baum[i],t.baum[i+1]));var ohne=[];for(i=0;i<t.felder.length;i+=2)if(!BS.has(k(t.felder[i],t.felder[i+1])))ohne.push(t.felder[i],t.felder[i+1]);
+  stuecke(ohne).forEach(function(q){var e=B.pruefenWeg(z,{x:q.x,y:q.y,w:q.w,h:q.h,art:t.art,klasse:WEG_KL});if(!e.ok&&e.grund!=='no_gold'&&!grund)grund=e.grund;t.kosten+=e.kosten|0});kosten+=t.kosten});
+ var hin=b.art==='bude'?'counter_not_on_path':'door_blocked';
+ var sig=hash('kb:'+id+':'+X0+','+Y0+','+b.dreh+'|'+T.map(function(t){return t.zweck+':'+t.felder.join(',')}).join('|'));
+ return{ziel:ziel,grund:'closed',vorher:[hin],nach:L?[]:[hin],teile:T,fehlt:fehlt,neu:neu,stuecke:seg,baeume:baeume,roden:RODEN,kosten:kosten,gold:z.bau?z.bau.gold:B.START_GOLD,sig:sig,gruen:!!L&&!grund,bad:grund,auto:0}}
+var planTuer0=planTuer,tuerOk0=tuerOk;
+tuerOk=function(ziel){return kbId(ziel)?!KB_AUS:tuerOk0(ziel)};
+planTuer=function(z,ziel){return kbId(ziel)?planKb(z,ziel):planTuer0(z,ziel)};
+var AN={sb7:function(v){SB7=!!v},GRUENDE:GRUENDE,planTuer:planTuer,planKb:planKb,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=AN;else root.AT3ANSCHLUSS=AN;
 })(typeof self!=='undefined'?self:this);

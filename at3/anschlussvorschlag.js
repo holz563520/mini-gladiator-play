@@ -4,6 +4,7 @@
 // „Confirm & build“ schickt anBauen {sig} (der Weltkern rechnet neu; hat sich die Welt geändert, kommt der neue Plan zum erneuten Bestätigen), „Cancel“ verwirft.
 // Ausgelöst nach dem Setzen eines Häuschens (spiel.js arenaMeld) und über den Knopf „Suggest connection“ auf der Arenakarte.
 // SB10: auch für Gebäude mit Tür (Lupanar, ziel 'lup'): normaler Weg von der Wand bis ans Wegnetz, Knopf auf der Lupanar-Karte, nach dem Setzen still.
+// N12gbbbb: auch für versetzte Buden und Betriebsgebäude (ziel 'kb:<id>'), nach dem Versetzen gleich offen, wenn Theke bzw. Tür keinen Weg haben.
 // Kerne: Hauptkern zeigt nur (beim Antippen bzw. nach dem Setzen), gerechnet wird im Weltkern; je Bild nur der Geist (< 1 ms). Notausschalter ?n12gb=0.
 (function(root){
 'use strict';
@@ -11,7 +12,7 @@ var O=null,T=null,L=null,S={offen:false,d:null,nr:-1,still:false,ziel:null},AUS=
 var GRUENDE={no_queue_to_gate:1,no_path_from_gate:1,house_not_at_street:1};
 var SB7=!/[?&]sb7=0/.test(root.location&&root.location.search||'');
 function t(k,w){var s=(T&&T[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
-function tk(k){return S.ziel&&T&&T[k+'.'+S.ziel]?k+'.'+S.ziel:k}   // SB10: eigener Text je Gebäude mit Tür, sonst der der Anlage
+function tk(k){var z=S.ziel&&/^kb:/.test(S.ziel)?'kb':S.ziel;return z&&T&&T[k+'.'+z]?k+'.'+z:k}   // N12gbbbb: 'kb:<id>' = Bude/Betriebsgebäude, ein Text für alle   // SB10: eigener Text je Gebäude mit Tür, sonst der der Anlage
 function esc(s){return O.esc(String(s))}
 function laden(o){O=o;if(AUS)return Promise.resolve(null);return L||(L=o.json('sprache/anschluss-en.json').then(function(x){T=x;return API},function(e){L=null;throw e}))}
 function zu(){S.offen=false;var K=O.karte();if(K&&K.geist)K.geist(null);if(O.ist()==='anschluss'){O.angetippt(null);O.el().textContent=''}}
@@ -54,6 +55,8 @@ function binden(el){var b=el&&el.querySelector('#asvKnopf');if(b)b.onclick=funct
 function nachTuer(ziel,m){if(m&&m.stufe&&!m.offen)zeigen(true,null,ziel)}
 function knopfTuer(m){return m&&m.stufe&&!m.offen?'<br><button class="knopf klein" id="asvTuer">'+esc(t('knopf'))+'</button>':''}
 function bindenTuer(el,ziel){var b=el&&el.querySelector('#asvTuer');if(b)b.onclick=function(){zeigen(false,null,ziel)}}
-var API={nachTuer:nachTuer,knopfTuer:knopfTuer,bindenTuer:bindenTuer,zeigen:zeigen,zu:zu,meld:meld,nachHaus:nachHaus,knopf:knopf,binden:binden,GRUENDE:GRUENDE,zustand:function(){return{offen:S.offen,nr:S.nr,d:S.d,ziel:S.ziel}}};
+// N12gbbbb: nach dem Versetzen einer Bude bzw. eines Betriebsgebäudes ohne Weg an Theke/Tür den Vorschlag öffnen (ziel 'kb:<id>'). Notausschalter ?n12gbbbb=0.
+function nachKb(id){if(/[?&]n12gbbbb=0/.test(root.location&&root.location.search||'')||typeof id!=='string')return;zeigen(false,null,'kb:'+id)}      // gleich offen: der Hinweis steht schon in der Bauzeile, darum auch den Grund zeigen, wenn kein Weg passt
+var API={nachKb:nachKb,nachTuer:nachTuer,knopfTuer:knopfTuer,bindenTuer:bindenTuer,zeigen:zeigen,zu:zu,meld:meld,nachHaus:nachHaus,knopf:knopf,binden:binden,GRUENDE:GRUENDE,zustand:function(){return{offen:S.offen,nr:S.nr,d:S.d,ziel:S.ziel}}};
 root.AT3ANSCHLUSSVOR={laden:laden};
 })(typeof self!=='undefined'?self:this);

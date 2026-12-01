@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='db9619fd', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f2b87637', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -875,6 +875,7 @@ function kbvAuf(f){if(KBV_AUS||!KB_M||!KB_M.stufe||!KB_T||!window.AT3KOMPLETT)re
  VZ={art:'kb',id:b.id,x:f.x,y:f.y};KARTE.rahmen({x:X0,y:KB_M.y0+b.y,w:b.w,h:b.h},null);$('bauInfo').textContent=t('ges.gewaehlt.kb',{n:kbName(b.id)||b.id});window.AT3SPIEL.gesAuf=VZ;
  vgStart(VZ,{kb:1,id:b.id,w:b.w,h:b.h,dreh:b.dreh,arten:ar});return true}
 function kbvMeld(m){if(m.ok&&m.warte){kbvWartet=m.id;return t('ges.kb.wartet')}if(m.id===kbvWartet)kbvWartet=null;
+ if(m.ok&&m.fertig&&m.hin&&m.id)asvLaden().then(function(A){if(A&&A.nachKb)A.nachKb(m.id)});      // N12gbbbb: Anschluss nach dem Versetzen anbieten
  return !m.ok?attText(m.grund):m.ab?t('ges.kb.abOk'):t('ges.kb.ok')+(m.hin?' '+t('ges.kb.hin.'+m.hin):'')}
 // N12gbb: Geist beim Versetzen (versetzgeist.js, erst beim ersten Aufheben geladen). Notausschalter ?n12gbb=0.
 var VG_L=null;function vgStart(v,A){if(/[?&]n12gbb=0/.test(location.search))return;(VG_L||(VG_L=skript('versetzgeist.js','AT3VERSETZGEIST').then(function(){return window.AT3VERSETZGEIST.laden({json:holeJson,karte:function(){return KARTE},kern:function(){return KERN},

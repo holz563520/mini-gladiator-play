@@ -37,5 +37,13 @@
  "nicht.gruen.lup": "Even with this the curtains stay drawn: {g}",
  "f.open.lup": "A path already runs along the wall. The gentlemen have run out of excuses.",
  "f.sonst": "The Builder shrugs: {g}",
- "f.house": "The kiosk would not budge. Check the map and set it by hand."
+ "f.house": "The kiosk would not budge. Check the map and set it by hand.",
+ "teil.counter": "Path from the counter to the nearest path or road: {n} new tiles",
+ "fehlt.counter": "No way from the counter to any path or road. Turn the stall, clear the trees, or move it again (✋ Move).",
+ "nicht.gruen.kb": "Even with this nobody finds the place: {g}",
+ "f.open.kb": "Counter and door already face a path. Customers have no excuse left.",
+ "f.front_blocked": "The ground in front of the counter or door is blocked or too steep for a path. Move it again (✋ Move).",
+ "f.stall_has_queue": "A queue runs in front of the counter. Stalls sell to paths, not to queues.",
+ "teil.kbdoor": "Path from the door to the nearest path or road: {n} new tiles",
+ "fehlt.kbdoor": "No way from the door to any path or road. Turn the building, clear the trees, or move it again (✋ Move)."
 }
