@@ -44,8 +44,9 @@
 const M=window.MG,C=window.KATZE,AN=window.AN;if(!M||!C||!AN)return;
 const S=M.s,H=window.HahnArena,DG=()=>window.DOG,BZ=()=>window.Beasts,cl=M.clamp,TAU=Math.PI*2,MC=4.2;
 const rnd=(a,b)=>a+Math.random()*(b-a),sm=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u);},lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1,sprint:1,laut:1},force:null};C.K=K;
+const K={SCALE:1.08,TMAX:180,OPT:{schaden:1,haerte:1,maehne:1,sprung:1,reakt:1,wucht:1.9,tear:1,skalp:1,nah:1,ueben:0,zeigen:0,ringen:1,rudel:1,rival:1,hunde:1,baer:1,flink:1,sprint:1,laut:1,klug:1},force:null};C.K=K;
 // Laute im Kampf (01.12.2026): Brüllen, Schmerz über katze-sound.js (KA8), Schalter K.OPT.laut, Adresse ?katzeLaute=0
+try{const q=new URLSearchParams(location.search);if(q.get('katzeLaute')==='0')K.OPT.laut=0;if(q.get('katzeKlug')==='0')K.OPT.klug=0;}catch{}
 if(!C.sound)C.sound=(k,b)=>{if(K.OPT.laut&&b?.katze)try{C.playSound?.(k,b.katze);}catch(e){}};
 // Sprint, Zurückweichen, Drohen (KA3f1, Rückmeldung Thomas 30.11.2026 „brutal echt“): Galopp als Löwensprint (dist/katze.js), Zurückweichen als schneller Satz nach hinten
 // mit eingezogenem Kopf und flachen Ohren statt Rückwärtsgehen, Drohen kurz und angespannt (tief, Muskeln gespannt, zwei Scheinstöße, Fauchen, peitschender Schwanz).
@@ -177,11 +178,11 @@ function dodge(d,a,boost=1){if(d.mode==='dodge'&&(a.x-d.x)*C.facing(d.fig)>0)ret
 function afterHit(d,a,wd){if(d.g.dead)return;const t=S.battle?.time||0;
  if(K.OPT.reakt&&!HOLD.includes(d.mode)&&!d.fig.jump&&a){
   // schwerer Treffer: wirft sie einen Schritt zurück (nicht mitten im eigenen Angriff, nicht im Lauf), danach Gegenangriff
-  const fl=K.OPT.flink,frei=fl?['approach','stalk','feint','dodge','threat'].includes(d.mode)||d.mode==='pounce'&&d.phase===0:['approach','stalk','feint','dodge'].includes(d.mode);
-  if((d.recoilNext||wd>=(fl?.5:K.OPT.wucht))&&t-(d.recoilAt||-9)>(fl?.7:2)&&(fl||(d.fig.v||0)<60)&&frei){d.recoilNext=false;d.recoilAt=t;d.recoils++;d.from=a.id;d.recoilW=cl(wd/K.OPT.wucht,.5,1.6);if(d.fig.mode==='crouch')C.pose(d.fig,'stand');state(d,'recoil',fl?.45+.2*d.recoilW:.6);// flink: jeder echte Treffer, Weg nach Wuchtd.retort=a.id;d.retortUntil=t+1.8;d.grudge=a.id;
+  const fl=K.OPT.flink,frei=fl?['approach','stalk','feint','dodge','threat'].includes(d.mode)||d.mode==='pounce'&&d.phase===0&&!(K.OPT.klug&&d.gap):['approach','stalk','feint','dodge'].includes(d.mode);
+  const kl=K.OPT.klug;if((d.recoilNext||wd>=(kl?K.OPT.wucht*.65:fl?.5:K.OPT.wucht))&&t-(d.recoilAt||-9)>(kl?1.8:fl?.7:2)&&(fl||(d.fig.v||0)<60)&&frei){d.recoilNext=false;d.recoilAt=t;d.recoils++;d.from=a.id;d.recoilW=cl(wd/K.OPT.wucht,.5,1.6);if(d.fig.mode==='crouch')C.pose(d.fig,'stand');state(d,'recoil',fl?(kl?.38:.45)+.2*d.recoilW:.6);if(kl)d.rcDir=wegZiel(d,a,80,true);// flink: jeder echte Treffer, Weg nach Wuchtd.retort=a.id;d.retortUntil=t+1.8;d.grudge=a.id;
    log(wd>=K.OPT.wucht?'The blow throws '+d.g.name+' back a step. It snarls and comes straight back.':d.g.name+' flinches back from the blade, ears flat, and comes again.');}
   // sonst: der Kopf schnellt zum Angreifer, sie schlägt oder beißt zurück, sobald er in Reichweite ist
-  else if(wd>.5&&['approach','stalk','feint'].includes(d.mode)&&Math.random()<.45+.4*d.P.wild){d.retort=a.id;d.retortUntil=t+1.3;d.grudge=a.id;if(d.mode!=='approach')state(d,'approach');}}
+  else if(wd>.5&&['approach','stalk','feint'].includes(d.mode)&&Math.random()<(K.OPT.klug?.7+.3*d.P.wild:.45+.4*d.P.wild)){d.retort=a.id;d.retortUntil=t+1.3;d.grudge=a.id;if(d.mode!=='approach')state(d,'approach');}}
  if(HOLD.includes(d.mode)||CHOLD.includes(d.mode)){d.interrupt=(d.interrupt||0)+wd;if(d.interrupt>=d.P.interrupt*.3){releaseVictim(d);d.grudge=a.id;state(d,'approach');d.cool=.3;log(a.g.name+' drives '+d.g.name+' off its victim.');}}}
 const baseReceive=M.rexReceive;M.rexReceive=function(a,d){if(d?.katze)return receive.apply(this,arguments);return baseReceive?.apply(this,arguments);};
 
@@ -291,7 +292,7 @@ function head(b,tx,ty,gait,durch){const fig=b.fig,dx=tx-b.x,dy=ty-b.y,d=Math.hyp
  if(Math.abs(dx)>12&&want!==C.facing(fig)&&!fig.turn&&!fig.turnWant)C.turn(fig);
  if(fig.turn||fig.turnWant||fig.mode!=='stand'&&!fig.go){C.go(fig,null);if(fig.mode!=='stand'&&!fig.jump)C.pose(fig,'stand');}
  else if(!durch&&d<=brake(b)+2)C.go(fig,null);
- else{const lame=K.lame(b);if(lame>.45&&gait==='gallop')gait='trot';C.go(fig,gait);fig.pace=b.P.pace*(1-.5*lame)*(b.energy<15?.8:1);}
+ else{const lame=K.lame(b);if(lame>.45&&gait==='gallop')gait='trot';C.go(fig,gait);fig.pace=b.P.pace*(1-.5*lame)*(b.energy<15?.8:1)*(K.OPT.klug&&gait!=='walk'?1.18:1);}
  b.dirx=dx/d;b.diry=dy/d;return d;}
 // Rückwärts gehen (KA3b, wie Bär B3c3): Blick bleibt, wo er ist; der Körper geht nach hinten (KATZE a.back). Läuft sie noch vorwärts, hält sie erst an.
 function backTo(b,tx,ty,pf=1){const fig=b.fig,dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;
@@ -303,6 +304,16 @@ function faceTo(b,t){const fig=b.fig,want=t.x>=b.x?1:-1;if(want!==C.facing(fig)&
 // Platz vor dem Gegner: die Katze steht seitlich daneben, Pranke und Maul reichen hin
 const reachOf=b=>(b.P.SH.L*.5+23)*scaleOf(b);
 const inReach=(b,t)=>(t.x-b.x)*C.facing(b.fig)>10&&Math.abs(t.x-b.x)<reachOf(b)+(t.r||14)*.5+8&&Math.abs(t.y-b.y)<22&&!b.fig.turn;
+// Klug kämpfen (Rückmeldung Thomas 01.12.2026, Schalter K.OPT.klug, Adresse ?katzeKlug=0): Fluchtziel weg von den Gegnern, aber nie in die Wand.
+// Prüft 16 Richtungen: Abstand zur Wand am Ziel, Abstand zu allen Gegnern am Ziel, Weg nicht durch einen Gegner hindurch. back=1: nicht auf den Angreifer zu (Satz rückwärts).
+const WAND=b=>Math.min(b.x-BX[0],BX[1]-b.x,(b.y-BY[0])*2,(BY[1]-b.y)*2);
+function wegZiel(b,A,len,back){const F=foesOf(b),ax=A?A.x-b.x:0,ay=A?A.y-b.y:0,al=Math.hypot(ax,ay)||1;let best=null,bs=-1e9;
+ for(let i=0;i<16;i++){const w=i/16*Math.PI*2,ux=Math.cos(w),uy=Math.sin(w)*.75;if(back&&A&&(ux*ax+uy*ay)/al>-.05)continue;
+  const tx=cl(b.x+ux*len,BX[0]+40,BX[1]-40),ty=cl(b.y+uy*len,BY[0]+20,BY[1]-20),got=Math.hypot(tx-b.x,ty-b.y);
+  let fd=1e9,thr=0;for(const f of F){fd=Math.min(fd,Math.hypot(f.x-tx,f.y-ty));const vx=f.x-b.x,vy=f.y-b.y,pr=(vx*ux+vy*uy);if(pr>0&&pr<got){const q=Math.hypot(vx-ux*pr,vy-uy*pr);if(q<45)thr+=45-q;}}
+  const wall=Math.min(tx-BX[0],BX[1]-tx,(ty-BY[0])*2,(BY[1]-ty)*2);const sc=Math.min(wall,160)*1.2+Math.min(fd,300)*.8+got*.5-thr*4;if(sc>bs){bs=sc;best={x:tx,y:ty,ux,uy,got};}}
+ return best||{x:b.x,y:b.y,ux:0,uy:0,got:0};}
+function foesOf(b){return (S.battle?.actors||[]).filter(a=>a.team!==b.team&&!a.g.dead&&!a.fled);}
 function spot(b,t){const side=b.x<=t.x?-1:1;return {x:cl(t.x+side*(reachOf(b)+(t.r||14)*.2),BX[0],BX[1]),y:t.y+1};}
 
 // ---------------------------------------------------------------- Zielen: Pranke und Maul treffen die Stelle (von Anfang an, wie Bär B3c1)
@@ -630,6 +641,10 @@ function bearSpace(b){for(const br of b.actors){if(!br.bear||br.g.dead)continue;
   if(a.katze&&(a.fig.jump||a.inClinch||['downed','cpin','join'].includes(a.mode)))continue;if(a.bear&&(a.mode==='clinch'||br.mode==='clinch'))continue;
   const dx=a.x-br.x,dy=a.y-br.y,d=Math.hypot(dx,dy*1.6)||1,min=(br.r+(a.r||14))*.8;if(d>=min)continue;const wa=a.katze||a.bear?br.P.mass/(br.P.mass+a.P.mass):1;
   a.x+=dx/d*(min-d)*.5*wa;a.y+=dy/d*(min-d)*.3*wa;if(a.katze||a.bear){br.x-=dx/d*(min-d)*.5*(1-wa);br.y-=dy/d*(min-d)*.3*(1-wa);}}}}
+// An der Wand (klug): steht sie länger als 0,9 s an der Wand und kommt ein Gegner von innen, bricht sie seitlich zur Mitte aus und kommt im Anlauf zurück
+function wallBreak(b,T,t,dt){const near=WAND(b)<70;b.wallT=near?(b.wallT||0)+dt:0;if(b.wallT<.9||t-(b.rgAt||-99)<3||K.lame(b)>.6||b.fig.jump)return false;
+ const F=foesOf(b).filter(f=>dist(f,b)<170);if(!F.length)return false;const g=wegZiel(b,F[0],260);if(g.got<60)return false;
+ b.wallT=0;b.rgTo=g;b.rgAt=t;b.regroups=(b.regroups||0)+1;b.wallBreaks=(b.wallBreaks||0)+1;state(b,'regroup',4.5);b.rgFoe=T.id;log(pick([[b.g.name+' will not be pinned to the wall. It goes round '+T.g.name+' like water round a stone.',1],[b.g.name+' slips along the wall and out into open sand. The wall was never the plan.',1]]));return true;}
 const ROAR_IN=['approach','stalk','regroup','threat','backoff','pin','cpin'];
 function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b.cool=Math.max(0,b.cool-dt);b.leapCool=Math.max(0,b.leapCool-dt);b.hit=Math.max(0,b.hit-dt);stepSpray(b,dt);
  if(!b.g.dead){let bl=0;for(const p of PARTS){const v=b.bleed[p]||0;if(v>0){bl+=v;b.bleed[p]=v*Math.exp(-dt*.1);}}b.blood=Math.max(0,b.blood-bl*dt);
@@ -648,8 +663,8 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
  if(m==='gone'){halt(b);animate(b,dt,t);return;}
  if(m==='regroup'){const F=act(b.rgFoe),Tg=F&&!F.g.dead&&!fallen(F)?F:chooseTarget(b);if(fig.mode!=='stand'&&!fig.want&&!fig.jump&&!fig.turn)C.pose(fig,'stand');// KA3f1 Absetzen: weit weg rennen (0), umdrehen und fixieren (1), dann Anstürmen
   if(!Tg){halt(b);state(b,'approach');}
-  else if(b.phase===0){const d=head(b,b.rgTo.x,b.rgTo.y,'gallop',true);if(d<26||b.clock>2.8){halt(b);b.phase=1;b.pc=b.clock;b.rgWait=rnd(.35,.8);}}
-  else{halt(b);faceTo(b,Tg);if(b.clock-b.pc>b.rgWait&&!fig.turn&&!fig.turnWant&&(fig.v||0)<5){state(b,'approach');b.cool=0;b.charge=true;b.targetId=Tg.id;if(K.OPT.sprung&&Math.random()<.55){b.wantLeap=true;b.leapCool=0;b.energy=Math.max(b.energy,40);}log(b.g.name+' comes back at '+Tg.g.name+' at a flat run.');}}
+  else if(b.phase===0){const d=head(b,b.rgTo.x,b.rgTo.y,'gallop',true);if(d<26||b.clock>2.8){halt(b);b.phase=1;b.pc=b.clock;b.rgWait=K.OPT.klug?rnd(.15,.4):rnd(.35,.8);}}
+  else{halt(b);faceTo(b,Tg);if(b.clock-b.pc>b.rgWait&&!fig.turn&&!fig.turnWant&&(fig.v||0)<5){state(b,'approach');b.cool=0;b.charge=true;b.targetId=Tg.id;if(K.OPT.sprung&&Math.random()<(K.OPT.klug&&K.lame(b)<.45?.9:.55)){b.wantLeap=true;b.leapCool=0;b.energy=Math.max(b.energy,40);}log(b.g.name+' comes back at '+Tg.g.name+' at a flat run.');}}
   animate(b,dt,t);return;}
  if(m==='downed'){stepDowned(b,dt,t);animate(b,dt,t);return;}// KA4a: liegt auf der Seite (von einer Katze umgeworfen)
  if(m==='wrestle'){stepWrestle(b,dt,t);animate(b,dt,t);return;}// KA4a: aufgerichtet ringen mit einer anderen Katze
@@ -666,7 +681,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
     else if(T.bear&&!T.g.dead&&K.OPT.baer)bearLanding(b,T,ok);
     else if(T.dog&&!ok)log(T.g.name+' jinks aside. '+b.g.name+' lands on nothing.');}
    else if(T)log(b.g.name+' springs and finds only sand where '+T.g.name+' was standing.');}
-  if(!J){b.leapCool=rnd(3.5,6);const Vv=b.afterLand&&bt.actors.find(a=>a.id===b.victim);b.afterLand=false;const Wr=b.wrestleAfter&&act(b.wrestleAfter);b.wrestleAfter=null;
+  if(!J){b.leapCool=K.OPT.klug?rnd(2,3.5):rnd(3.5,6);b.gap=null;const Vv=b.afterLand&&bt.actors.find(a=>a.id===b.victim);b.afterLand=false;const Wr=b.wrestleAfter&&act(b.wrestleAfter);b.wrestleAfter=null;
   if(Vv&&!Vv.g.dead&&fallen(Vv)){state(b,'pin');if(b.fromBehind)b.wantHold='nape';}
   else if(Vv&&Vv.katze&&!Vv.g.dead&&Vv.heldBy===b.id){state(b,'cpin');b.cnape=b.fromBehind||Math.random()<.3;}
   else if(Wr&&canWrestle(b,Wr,true))startWrestle(b,Wr);
@@ -694,6 +709,8 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
   else if((!b.planned||t>(b.planAt||0)+4&&d>120)&&!rt&&human(T)&&!fallen(T)&&!f){b.planned=true;b.planAt=t;const pl=planOf(b,T,d);
    if(pl==='stalk'){state(b,'stalk',12);b.targetId=T.id;b.stalks++;log(b.g.name+' drops low and starts to circle '+T.g.name+'. It is in no hurry. He is.');}
    else if(pl==='feint'){state(b,'feint',5);b.targetId=T.id;b.feints++;}}
+  else if(K.OPT.klug&&wallBreak(b,T,t,dt)){}
+  else if(K.OPT.klug&&K.OPT.sprung&&!(K.OPT.ueben&&b.team===0)&&!fallen(T)&&human(T)&&b.leapCool<=0&&b.energy>25&&K.lame(b)<.45&&d<leapMin(b)+30&&(rt||foesOf(b).filter(f=>dist(f,b)<150).length>1||b.clock>1.6)&&Math.random()<dt*(rt?4:3)){const Tj=rt&&human(rt)&&!fallen(rt)?rt:T;state(b,'pounce',7);b.targetId=Tj.id;b.retort=null;b.gap=null;log(pick([[b.g.name+' wheels away, takes three bounds of room, and turns.',1],[b.g.name+' gives ground on purpose. Nobody in the arena mistakes it for retreat.',1]]));}// klug: bedrängt oder zu lange ohne Treffer: Abstand holen, dann springen
   else if(!rt&&K.OPT.sprung&&!fallen(T)&&!(T.katze&&(T.mode==='downed'||T.mode==='wrestle'))&&!(bt.hasDogs&&hangers(b).length)&&(b.wantLeap||!(K.OPT.ueben&&b.team===0)&&b.leapCool<=0&&b.energy>30&&d>leapMin(b)+30&&K.lame(b)<.45)){b.wantLeap=false;state(b,'pounce',7);b.targetId=T.id;}
   else{const sp=spot(b,T),fl=K.OPT.flink,dd=head(b,sp.x,sp.y,d>(fl?150:280)?'gallop':d>(fl?60:130)?'trot':'walk');if(dd<10)faceTo(b,T);
    if(['swipe','flurry','bite','box','grab'].includes(f)&&!inReach(b,T))K.force=f;// Knopf gedrückt: erst hingehen
@@ -705,9 +722,10 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
     else{if((k==='box'||k==='grab')&&!human(T))k='swipe';startAttack(b,T,k);}}}}
  else if(m==='threat'){halt(b);faceTo(b,T);if(b.clock>b.duration||d<115&&b.clock>.5){state(b,'approach');b.cool=.2;}}
  else if(m==='pounce'){const mx=leapMax(b),mn=leapMin(b);
-  if(fallen(T)||T.g.dead||b.clock>b.duration||b.phase===0&&d<mn&&!b.forcedLeap){if(b.phase===1)C.pose(fig,'stand');state(b,'approach');b.leapCool=1.5;}
+  if(fallen(T)||T.g.dead||b.clock>b.duration||b.phase===0&&d<mn&&!b.forcedLeap&&!K.OPT.klug){if(b.phase===1)C.pose(fig,'stand');state(b,'approach');b.leapCool=1.5;}
   else if(b.phase===0){
-   if(d<mn){const ax=cl(b.x+(b.x<T.x?-1:1)*(mn+40-d+30),BX[0],BX[1]);if(Math.abs(ax-b.x)<12){state(b,'approach');b.leapCool=2.5;}else head(b,ax,b.y,'trot',true);}// zu nah: nimmt erst Abstand
+   if(d<mn&&K.OPT.klug){if(!b.gap||b.clock<.05)b.gap=wegZiel(b,T,mn+70-d+40);const dd=Math.hypot(b.gap.x-b.x,b.gap.y-b.y);if(b.gap.got<25||b.clock>3){state(b,'approach');b.leapCool=1.2;b.gap=null;}else if(dd>14)head(b,b.gap.x,b.gap.y,'gallop',true);else{b.gap=null;halt(b);}}// klug: im Galopp Abstand holen, weg von Gegnern und Wand, dann umdrehen und springen
+   else if(d<mn){const ax=cl(b.x+(b.x<T.x?-1:1)*(mn+40-d+30),BX[0],BX[1]);if(Math.abs(ax-b.x)<12){state(b,'approach');b.leapCool=2.5;}else head(b,ax,b.y,'trot',true);}// zu nah: nimmt erst Abstand
    else if(d>mx*.72+closing(b,T)*prep()+brake(b))head(b,T.x,T.y,d>mx+(K.OPT.flink?90:320)?'gallop':d>mx+(K.OPT.flink?30:120)?'trot':'walk',true);// kommt der Gegner entgegen, bleibt sie stehen und lauert: sie duckt sich so früh, dass er beim Absprung im Sprungfenster ist
    else{halt(b);if(faceTo(b,T)&&(fig.v||0)<1&&(fig.mode==='stand'||fig.mode==='crouch')&&!C.moving(fig)){b.phase=1;C.leap(fig);}}}
   else if(b.phase===1){// duckt sich; bis zum Absprung folgt die Sprungweite dem Gegner (mit Vorhalt)
@@ -805,11 +823,11 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
  else if(m==='dodge'||m==='recoil'){const A=act(b.from),u=b.clock/b.duration;if(fig.mode!=='stand'&&!fig.want&&!fig.jump)C.pose(fig,'stand');
   // Ausweichen: ein Sprung zurück (in der Luft wandert der Körper, die Pfoten rutschen nicht); zurückgeworfen: ein Schritt vom Angreifer weg
   if(m==='dodge'){halt(b);if(A&&u>.1&&u<.6){const away=A.x>=b.x?-1:1,l=dist(A,b)||1;b.x=cl(b.x+away*55*dt,BX[0],BX[1]);b.y=cl(b.y-(A.y-b.y)/l*12*dt,BY[0],BY[1]);}}
-  else if(K.OPT.sprint){halt(b);if(A&&u>RH[0]&&u<RH[1]){const away=A.x>=b.x?-1:1,l=dist(A,b)||1,V=b.rcV||{w:1,s:0},w=(40+30*(b.recoilW||1))*V.w/(b.duration*(RH[1]-RH[0]));b.x=cl(b.x+away*w*dt,BX[0],BX[1]);b.y=cl(b.y+(-(A.y-b.y)/l*14+V.s*70)*dt,BY[0],BY[1]);}}// KA3f1: nur in der Luft, die Pfoten rutschen nicht
+  else if(K.OPT.sprint){halt(b);if(A&&u>RH[0]&&u<RH[1]){const away=A.x>=b.x?-1:1,l=dist(A,b)||1,V=b.rcV||{w:1,s:0},w=(40+30*(b.recoilW||1))*V.w/(b.duration*(RH[1]-RH[0]));const rd=K.OPT.klug&&b.rcDir;if(rd&&rd.got>5){b.x=cl(b.x+rd.ux*w*dt,BX[0],BX[1]);b.y=cl(b.y+(rd.uy*w*.8+V.s*70)*dt,BY[0],BY[1]);}else{b.x=cl(b.x+away*w*dt,BX[0],BX[1]);b.y=cl(b.y+(-(A.y-b.y)/l*14+V.s*70)*dt,BY[0],BY[1]);}}}// KA3f1: nur in der Luft, die Pfoten rutschen nicht
   else if(A&&b.clock<b.duration*.65){const away=A.x>=b.x?-1:1,fl=K.OPT.flink,tx=cl(b.x+away*(fl?35+30*(b.recoilW||1):40),BX[0],BX[1]);if(away===-C.facing(fig))backTo(b,tx,b.y,fl?2.6:1.6);else head(b,tx,b.y,fl?'trot':'walk');}else halt(b);
   if(b.clock>=b.duration){halt(b);const A2=act(b.from);// Absetzen (Rückmeldung Thomas 01.12.2026): manchmal rennt sie nach dem Satz weit weg, dreht um und stürmt wieder an
    if(m==='recoil'&&K.OPT.sprint&&A2&&!A2.g.dead&&t-(b.rgAt||-99)>5&&K.lame(b)<.45&&Math.random()<cl(.3+.25*((b.recoilW||1)-1)+(b.energy>50?.08:0),.2,.55)){const aw=A2.x>=b.x?-1:1,far=rnd(230,400),tx=cl(b.x+aw*far,BX[0]+30,BX[1]-30),ty=cl(b.y+rnd(-90,90),BY[0]+10,BY[1]-10);
-    b.rgTo={x:Math.abs(tx-b.x)<120?cl(b.x-aw*far,BX[0]+30,BX[1]-30):tx,y:ty};b.rgAt=t;b.regroups=(b.regroups||0)+1;state(b,'regroup',4.5);b.rgFoe=A2.id;log(pick([[b.g.name+' bolts across the sand. The crowd cheers, briefly, until it turns round.',1],[b.g.name+' runs for it. Then stops. Then looks back. That is worse.',1],[b.g.name+' puts thirty paces between itself and '+A2.g.name+'. It is only borrowing them.',1]]));}
+    b.rgTo=K.OPT.klug?wegZiel(b,A2,far):{x:Math.abs(tx-b.x)<120?cl(b.x-aw*far,BX[0]+30,BX[1]-30):tx,y:ty};b.rgAt=t;b.regroups=(b.regroups||0)+1;state(b,'regroup',4.5);b.rgFoe=A2.id;log(pick([[b.g.name+' bolts across the sand. The crowd cheers, briefly, until it turns round.',1],[b.g.name+' runs for it. Then stops. Then looks back. That is worse.',1],[b.g.name+' puts thirty paces between itself and '+A2.g.name+'. It is only borrowing them.',1]]));}
    else{state(b,'approach');b.cool=m==='dodge'?0:.2;}}}
  animate(b,dt,t);}
 function animate(b,dt,t){const fig=b.fig;over(b,t);C.step(fig,dt,t);fig._R=C.rig(fig,t);if(b.chk)contactCheck(b);if(K.OPT.zeigen&&b.team===0)trail(b,t);// rechnet auch ohne Bild die Haltung weiter (Reihenrechnung)
