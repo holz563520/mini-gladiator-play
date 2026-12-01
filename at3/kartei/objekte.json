@@ -37470,6 +37470,249 @@
    "name": "Great Frost Hall Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-tundra-i.json"
+  },
+  {
+   "id": "savanne-gasse",
+   "version": 1,
+   "typ": 24200,
+   "kat": "boden",
+   "name": "Red Earth Lane",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse.json"
+  },
+  {
+   "id": "savanne-gasse-a",
+   "version": 1,
+   "typ": 24201,
+   "kat": "boden",
+   "name": "Red Earth Lane A",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse-a.json"
+  },
+  {
+   "id": "savanne-gasse-b",
+   "version": 1,
+   "typ": 24202,
+   "kat": "boden",
+   "name": "Red Earth Lane B",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse-b.json"
+  },
+  {
+   "id": "savanne-gasse-c",
+   "version": 1,
+   "typ": 24203,
+   "kat": "boden",
+   "name": "Red Earth Lane C",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse-c.json"
+  },
+  {
+   "id": "savanne-gasse-d",
+   "version": 1,
+   "typ": 24204,
+   "kat": "boden",
+   "name": "Red Earth Lane D",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse-d.json"
+  },
+  {
+   "id": "savanne-gasse-e",
+   "version": 1,
+   "typ": 24205,
+   "kat": "boden",
+   "name": "Red Earth Lane E",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse-e.json"
+  },
+  {
+   "id": "savanne-gasse-f",
+   "version": 1,
+   "typ": 24206,
+   "kat": "boden",
+   "name": "Red Earth Lane F",
+   "status": "skizze",
+   "datei": "obj/savanne-gasse-f.json"
+  },
+  {
+   "id": "savanne-platz",
+   "version": 1,
+   "typ": 24207,
+   "kat": "boden",
+   "name": "Swept Clay Square",
+   "status": "skizze",
+   "datei": "obj/savanne-platz.json"
+  },
+  {
+   "id": "savanne-platz-a",
+   "version": 1,
+   "typ": 24208,
+   "kat": "boden",
+   "name": "Swept Clay Square A",
+   "status": "skizze",
+   "datei": "obj/savanne-platz-a.json"
+  },
+  {
+   "id": "savanne-platz-b",
+   "version": 1,
+   "typ": 24209,
+   "kat": "boden",
+   "name": "Swept Clay Square B",
+   "status": "skizze",
+   "datei": "obj/savanne-platz-b.json"
+  },
+  {
+   "id": "savanne-platz-c",
+   "version": 1,
+   "typ": 24210,
+   "kat": "boden",
+   "name": "Swept Clay Square C",
+   "status": "skizze",
+   "datei": "obj/savanne-platz-c.json"
+  },
+  {
+   "id": "savanne-platz-d",
+   "version": 1,
+   "typ": 24211,
+   "kat": "boden",
+   "name": "Swept Clay Square D",
+   "status": "skizze",
+   "datei": "obj/savanne-platz-d.json"
+  },
+  {
+   "id": "savanne-platz-e",
+   "version": 1,
+   "typ": 24212,
+   "kat": "boden",
+   "name": "Swept Clay Square E",
+   "status": "skizze",
+   "datei": "obj/savanne-platz-e.json"
+  },
+  {
+   "id": "savanne-platz-f",
+   "version": 1,
+   "typ": 24213,
+   "kat": "boden",
+   "name": "Swept Clay Square F",
+   "status": "skizze",
+   "datei": "obj/savanne-platz-f.json"
+  },
+  {
+   "id": "savanne-rat",
+   "version": 1,
+   "typ": 24214,
+   "kat": "boden",
+   "name": "Laterite Council Yard",
+   "status": "skizze",
+   "datei": "obj/savanne-rat.json"
+  },
+  {
+   "id": "savanne-rat-a",
+   "version": 1,
+   "typ": 24215,
+   "kat": "boden",
+   "name": "Laterite Council Yard A",
+   "status": "skizze",
+   "datei": "obj/savanne-rat-a.json"
+  },
+  {
+   "id": "savanne-rat-b",
+   "version": 1,
+   "typ": 24216,
+   "kat": "boden",
+   "name": "Laterite Council Yard B",
+   "status": "skizze",
+   "datei": "obj/savanne-rat-b.json"
+  },
+  {
+   "id": "savanne-rat-c",
+   "version": 1,
+   "typ": 24217,
+   "kat": "boden",
+   "name": "Laterite Council Yard C",
+   "status": "skizze",
+   "datei": "obj/savanne-rat-c.json"
+  },
+  {
+   "id": "savanne-rat-d",
+   "version": 1,
+   "typ": 24218,
+   "kat": "boden",
+   "name": "Laterite Council Yard D",
+   "status": "skizze",
+   "datei": "obj/savanne-rat-d.json"
+  },
+  {
+   "id": "savanne-brunnen",
+   "version": 1,
+   "typ": 24219,
+   "kat": "einrichtung",
+   "name": "Well with Drawing Place",
+   "status": "uebernommen",
+   "datei": "obj/savanne-brunnen.json"
+  },
+  {
+   "id": "savanne-brunnen-a",
+   "version": 1,
+   "typ": 24220,
+   "kat": "einrichtung",
+   "name": "Well with Drawing Place A",
+   "status": "uebernommen",
+   "datei": "obj/savanne-brunnen-a.json"
+  },
+  {
+   "id": "savanne-brunnen-b",
+   "version": 1,
+   "typ": 24221,
+   "kat": "einrichtung",
+   "name": "Well with Drawing Place B",
+   "status": "uebernommen",
+   "datei": "obj/savanne-brunnen-b.json"
+  },
+  {
+   "id": "savanne-schattenbaum",
+   "version": 1,
+   "typ": 24222,
+   "kat": "anlage",
+   "name": "Shade Tree",
+   "status": "uebernommen",
+   "datei": "obj/savanne-schattenbaum.json"
+  },
+  {
+   "id": "savanne-schattenbaum-a",
+   "version": 1,
+   "typ": 24223,
+   "kat": "anlage",
+   "name": "Shade Tree A",
+   "status": "uebernommen",
+   "datei": "obj/savanne-schattenbaum-a.json"
+  },
+  {
+   "id": "savanne-schattenbaum-b",
+   "version": 1,
+   "typ": 24224,
+   "kat": "anlage",
+   "name": "Shade Tree B",
+   "status": "uebernommen",
+   "datei": "obj/savanne-schattenbaum-b.json"
+  },
+  {
+   "id": "bk-rotlehm-rang",
+   "version": 1,
+   "typ": 24225,
+   "kat": "boden",
+   "name": "Red Daub Tiers",
+   "status": "skizze",
+   "datei": "obj/bk-rotlehm-rang.json"
+  },
+  {
+   "id": "bk-rotlehm-schild",
+   "version": 1,
+   "typ": 24226,
+   "kat": "einrichtung",
+   "name": "Red Daub Sign",
+   "status": "uebernommen",
+   "datei": "obj/bk-rotlehm-schild.json"
   }
  ]
 }
