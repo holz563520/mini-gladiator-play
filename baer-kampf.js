@@ -643,7 +643,7 @@ function chooseTarget(b){const L=foes(b);if(!L.length)return null;
  const up=L.filter(a=>!human(a)||!(a.down&&M.health(a.g)<25));
  return (up.length?up:L).sort((p,q)=>dist(p,b)-dist(q,b))[0];}
 const fallen=t=>human(t)&&((t.fallTimer||0)>0||t.down||t.state==='fallen');
-function chooseAttack(b,t){const f=K.force;if(f&&b.team===0){K.force=null;if(['tear','crush','flay','pin','nape'].includes(f)&&human(t)){b.pinForce=f==='pin'&&K.forceAt||null;if(b.pinForce)b.pinPart=b.pinForce;/* B5c2 */if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial=f==='pin'?null:f;return 'pin';}if(f==='bein'&&human(t)&&!fallen(t)&&legPick(t))return 'bein';/* B3d1 */if(f==='drag'&&human(t)){if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial='drag';return 'pin';}
+function chooseAttack(b,t){const f=K.force;if(f&&b.team===0){K.force=null;if(['tear','crush','flay','pin','nape'].includes(f)&&human(t)){b.pinForce=f==='pin'&&K.forceAt||null;if(b.pinForce)b.pinPart=b.pinForce;/* B5c2 */if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial=f==='pin'?null:f;return 'pin';}if(f==='bein'&&human(t)&&!fallen(t)&&legPick(t)){b.beinSure=!!K.beinSure;K.beinSure=false;return 'bein';}/* B3d1; B3d2: Editor-Knopf „Drag“ fasst sicher */if(f==='drag'&&human(t)){if(!fallen(t))fell(b,t,'Pulled down by '+b.g.name,2.6,10);b.wantSpecial='drag';return 'pin';}
   if((f==='clinch'||f==='bnape')&&t.bear){if(canClinch(b,t,true)){b.mustWin=f==='bnape';return 'clinch';}K.force=f;return 'swipe';}/* B4b: Partner noch beschäftigt, später erneut */
   if((f==='grapple'||f==='fling')&&human(t)&&!fallen(t))return f;if(f==='flayclaw'&&human(t)&&!fallen(t)){b.flayNext=true;return 'swipe';}/* B5b, Editor: Sichelkrallen ins Gesicht am Stehenden */if(['swipe','slam','bite','charge','threat','bluff'].includes(f))return f;}
  if(fallen(t))return 'pin';
@@ -888,6 +888,10 @@ function legPick(V){const L=LEG_AT.filter(e=>!V.g.body[e[0]]?.missing);return L.
 function beinChance(V,part){return .8*(DG()?.armorMat?.(V,part)?.5:1);}
 function zugOf(b,V){const r=b.P.mass/((V.g.weight||80)*1.1);return cl((r-1.3)/1.7,0,1);}
 K.beinChance=beinChance;K.zugOf=zugOf;K.legPick=legPick;
+// B3d2: Nahaufnahme „Drag“ (dist/baer-shots.js, kind 'drag'), gleichzeitig mit der Arena (die Kampfzeit läuft weiter, siehe M.fixedStep unten).
+// Schalter K.OPT.nah, Adresse ?baerNah=0, nur diese: ?baerDrag=0.
+function dragShot(b,V,part){if(!K.OPT.nah||!K.shot||window.TIER_SHOTS?.dragOff)return false;try{return K.shot('drag',b,V,part,{shake:b.phase===3});}catch{return false;}}
+K.dragShot=dragShot;
 function endBein(b,V,why){const bt=S.battle;b.beinEnd=why;delete V.beinLock;
  if(why==='wall')log(b.g.name+' backs into the wall and lets the leg drop.');else if(why==='shake')log(b.g.name+' lets go of the leg and goes for the rest of '+V.g.name+'.');
  else log(b.g.name+' drops the leg, '+Math.round(b.beinLen/42*10)/10+' m from where '+V.g.name+' fell.');// 1 Bildpunkt ≈ 2,4 cm
@@ -897,7 +901,7 @@ function stepBein(b,dt,t){const bt=S.battle,fig=b.fig,P=b.P,V=bt.actors.find(a=>
  if(b.phase===0){halt(b);// Schnappen ins Bein (Bewegung wie der Biss, B3c1)
   if(!b.struck&&b.clock>=b.duration*.34){b.struck=true;const part=b.at&&!V.g.body[b.at]?.missing?b.at:legPick(V),ok=!fallen(V)&&Math.abs(V.x-b.x)<reachOf(b)+(V.r||14)+16&&Math.abs(V.y-b.y)<26;
    b.landed=ok&&!!part&&strike(b,V,'bite',P.bite*.8*rnd(.85,1.15),part);b.lastHurt=null;
-   if(b.landed&&!V.g.dead&&!fallen(V)&&Math.random()<beinChance(V,part)){b.at=part;b.phase=1;b.clock=0;b.ticks=0;hold(b,V);b.legdrags=(b.legdrags||0)+1;
+   if(b.landed&&!V.g.dead&&!fallen(V)&&(b.beinSure||Math.random()<beinChance(V,part))){b.beinSure=false;b.at=part;b.phase=1;b.clock=0;b.ticks=0;hold(b,V);b.legdrags=(b.legdrags||0)+1;
     log(b.g.name+' sinks its teeth into '+V.g.name+"'s "+LEG_NAME[part]+' and plants its front paws.');}
    else{if(b.landed&&!V.g.dead&&DG()?.armorMat?.(V,part))log(b.g.name+"'s teeth skid off "+V.g.name+"'s "+(part[1]==='t'?'thigh guard':'greave')+'.');b.duration=Math.min(b.duration,b.clock+.35);}}
   if(b.phase===0&&b.clock>=b.duration){releaseVictim(b);state(b,'approach');b.cool=rnd(.4,.8);}
@@ -909,6 +913,7 @@ function stepBein(b,dt,t){const bt=S.battle,fig=b.fig,P=b.P,V=bt.actors.find(a=>
    if(Math.random()<.3&&!V.disarmed&&M.gear?.(V.g,'weapon')){try{M.dropGear(V,'weapon');log(V.g.name+"'s weapon spins out of his hand as he goes down.");}catch{}}
    const z=zugOf(b,V);b.zug=z;b.beinGoal=(50+110*z)*rnd(.85,1.15);b.beinLen=0;b.beinNext=t+rnd(.5,.8);b.clawUntil=0;b.stall=0;b.slip=false;b.phase=z<.08?3:2;b.clock=0;b.ticks=0;b.cyc=-1;
    sand(b,V.x,V.y+1,8,-f*40,.8);
+   dragShot(b,V,part);// B3d2: Nahaufnahme „Drag“ startet in diesem Bild und läuft mit der Arena
    if(b.phase===3)log(b.g.name+' is too light to haul '+V.g.name+' off. It shakes the leg instead.');
    else{b.legPull=(b.legPull||0)+1;log(b.g.name+' throws its weight back. '+V.g.name+' goes over backwards and the sand starts moving under him.');}}
   return;}
@@ -932,7 +937,7 @@ function stepBein(b,dt,t){const bt=S.battle,fig=b.fig,P=b.P,V=bt.actors.find(a=>
  if(newRuck&&b.phase===2&&b.clock>.1){const h=groundPoint(V,'belly');sand(b,h.x,h.y+1,5,f*30,.55);}
  // Gegenwehr
  if(K.OPT.beinWehr&&t>=b.beinNext&&M.health(V.g)>12){b.beinNext=t+rnd(.6,.9);const st=V.g.stats||{},str=(st.strength||50)/50,w=M.weapon?.(V),armed=!V.disarmed&&w&&w.id!=='fist',free=(part[0]==='l'?'r':'l')+'sh',L=[];
-  if(armed)L.push(['stab',.45]);if(!V.g.body[free]?.missing)L.push(['kick',.35]);L.push(['claw',.2]);const k=pick(L);let wd=0,p=0;
+  if(armed)L.push(['stab',.45]);if(!V.g.body[free]?.missing)L.push(['kick',.35]);L.push(['claw',.2]);const k=pick(L);let wd=0,p=0;b.wehr={k,t};// B3d2: die Nahaufnahme zeigt die Gegenwehr
   if(k==='claw'){b.clawUntil=t+.9;const hp=groundPoint(V,'lh');sand(b,hp.x,hp.y+1,5,f*25,.45);if(!b.clawLog){b.clawLog=true;log(V.g.name+' claws at the sand. The sand does not care.');}}
   else if(k==='stab'){if(Math.random()<cl(.25+(st.dexterity||48)*.006,.2,.7)){const ef=M.effective(V);wd=hurt(b,Math.random()<.6?'kopf':'hals',(ef.damage||10)*rnd(.5,.8),w.bladed?'stab':'blunt',V);p=cl(.12+.18*wd,0,.6);log(V.g.name+' stabs back at '+b.g.name+"'s head from the ground.");}}
   else if(Math.random()<.55){wd=hurt(b,'kopf',(5+3*str)*rnd(.8,1.2),'blunt',V);p=cl(.06+.15*wd,0,.4);log(V.g.name+' kicks '+b.g.name+' in the face with his free foot.');}
@@ -1006,7 +1011,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.bx){BX=b.bx;BY=b
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
  b.ende={winner:L[0]&&L[1]?-1:L[0]?0:L[1]?1:-1,at:b.time,timeout:late&&!!(L[0]&&L[1])};K.onEnd?.(b);}
 K.fixed=fixed;K.groundPoint=groundPoint;K.maw=mawWorld;K.partWorld=partWorld;// B4b: für den Test
-const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.baer)return inner.apply(this,arguments);if(window.TIER_SHOTS?.active)return;/* B3b3: Nahaufnahmen von 1.0 (injury-shots.js) halten auch den Bärenkampf an wie den Schritt des Spiels: Wiederholung des Treffers steht, die Waffe bleibt kurz am Treffer,
+const inner=M.fixedStep;M.fixedStep=function(dt){const b=S.battle;if(!b?.baer)return inner.apply(this,arguments);{const TS=window.TIER_SHOTS;if(TS?.active&&!(TS.cur?.live||!TS.cur&&TS.q[0]?.live))return;}/* B3d2: „Drag“ läuft gleichzeitig mit der Arena (e.live), die Kampfzeit steht dabei nicht *//* B3b3: Nahaufnahmen von 1.0 (injury-shots.js) halten auch den Bärenkampf an wie den Schritt des Spiels: Wiederholung des Treffers steht, die Waffe bleibt kurz am Treffer,
    im Kino-Moment Zeitlupe (ks Kampfsekunden je echter Sekunde), sonst Stillstand. Die Bären-Nahaufnahme im Kinobild (tier-kino.js, A.tier) hält über TIER_SHOTS.active an. */
  {const A=M.injuryShots?.arena;if(A&&!A.live&&!A.tier){if(M.kinoReplay?.active)return;const s=A.shot,k=s.t-(M.injuryShots.HIT||.55);if(k>=0&&k<.3&&!['through','death','collapse'].includes(s.o?.kind))return;
   const ks=M.kinoCam?.slow;if(!ks)return;const now=performance.now(),el=Math.min(.1,Math.max(0,(now-(A.bearPaceAt||now))/1000));A.bearPaceAt=now;A.bearPace=Math.min(.05,(A.bearPace||0)+el*ks);if(A.bearPace<dt)return;A.bearPace-=dt;}}

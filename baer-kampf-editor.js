@@ -81,7 +81,10 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
  // B6d: Tod des Bären. Läuft oder wartet schon eine tödliche Nahaufnahme dieses Bären (Mensch oder Tier), zeigt sie das Sterben schon: keine zweite.
  const deathShot=(b,V,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!b?.bear)return false;if([TS.cur,...TS.q].some(e=>e?.kill&&e.bear===b))return false;
   TS.play({kind:'death',bear:b,attacker:V,cause:o.cause});nahInfo='Tod des Bären: '+(o.cause||'')+(V?' (durch '+V.g.name+')':'');return true;};
- K.shot=(kind,b,V,limb,o={})=>{if(kind==='death')return deathShot(b,V,o);if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
+ // B3d2: Drag beim Beinbiss läuft gleichzeitig mit der Arena (die Kampfzeit steht nicht); eine laufende Nahaufnahme hat Vorrang, außer der Knopf hat es verlangt
+ const dragShot=(b,V,limb,o)=>{if(!TS.ready()||!run||S.battle!==run.b||!V?.g||!b?.bear)return false;if(TS.active){if(!nahForce)return false;TS.skip();}nahForce=false;
+  TS.play({kind:'drag',bear:b,victim:V,part:limb,shake:!!o.shake});nahInfo=(o.shake?'Beinbiss, Schütteln: ':'Beinbiss, Drag: ')+({lsh:'linke Wade',rsh:'rechte Wade',lt:'linker Oberschenkel',rt:'rechter Oberschenkel'}[limb]||limb)+' (läuft gleichzeitig mit der Arena)';return true;};
+ K.shot=(kind,b,V,limb,o={})=>{if(kind==='death')return deathShot(b,V,o);if(kind==='drag')return dragShot(b,V,limb,o);if(kind==='fang')return fangShot(b,V,limb,o);if(!TS.ready()||!run||S.battle!==run.b||!V?.g||V.bear||V.dog)return false;
   // B6a: Mensch verletzt Bär (b = der Bär, V = der Gladiator): nur schwere Treffer (ab NAH_MIN_WUNDE Gewebepunkten), je Waffenart und Stelle einmal je Bär, tödlich immer
   if(kind==='hurt'){const key=(b.id??b.g.name)+'|hurt|'+o.cls+'|'+limb;if(seenB!==run.b){seenB=run.b;seen.clear();}
    if(!nahForce&&!o.kill&&(TS.active||(o.dmg||0)<NAH_MIN_WUNDE||seen.has(key)))return false;nahForce=false;seen.add(key);
@@ -124,6 +127,12 @@ if(TS){for(const id of TS.LIMBS)$('nahGlied').insertAdjacentHTML('beforeend',`<o
     nahForce=true;K.forceHurt={part};M.rexReceive(pu,a,proj,{...ef,range:9999});nahInfo=nahForce?'Kein Treffer (der Bär ist ausgewichen oder schon tot).':nahInfo;nahForce=false;}
    else{const item=cls==='fist'?null:M.makeItem('weapon',WAFFE_ID[cls],3,'metal');TS.play({kind:'hurt',victim:a,attacker:pu,part,cls,wItem:item,dmg:$('nahTod').checked?4:2.6,kill:$('nahTod').checked,preview:true,proj:['arrow','bolt','javelin','throwaxe'].includes(cls)});nahInfo='Mensch verletzt Bär: '+WAFFE_DE[cls]+', '+BTEIL_DE[part]+' (nur Nahaufnahme)';}
    return;}
+  if(k==='legdrag'){// B3d2: immer im Kampf (die Nahaufnahme liest die Arena): der Bär beißt sicher ins Bein und zieht, die Nahaufnahme kommt, wenn der Gladiator umkippt
+   K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force='bein';K.beinSure=true;nahForce=true;a.cool=0;S.battle.paused=false;nahInfo='Der Bär geht zum Gegner und beißt ins Bein …';
+   if(!$('nahKampf').checked){/* ohne „im Kampf“: den Anlauf in der Arena vorrechnen (ohne Bild), bis der Gladiator umkippt; dann läuft die Nahaufnahme sofort, weiter mit der echten Arena */
+    const bt=S.battle;let tries=0;for(let i=0;i<60*40&&!TS.cur&&!TS.q.length&&!bt.ende;i++){if(!K.force&&a.mode!=='bein'&&++tries<8){K.force='bein';K.beinSure=true;nahForce=true;a.cool=0;}K.fixed(1/60);}
+    if(!TS.cur&&!TS.q.length)nahInfo='Der Beinbiss hat nicht gefasst (Abstand), bitte noch einmal drücken.';}
+   return;}
   if(k==='nape'||k==='drag'){// B5c3
    if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;pu.puppeBack=false;K.force=k;nahForce=true;a.cool=0;nahInfo='Der Bär geht zum Gegner und greift an …';}
    else{TS.play({kind:k==='nape'?'nape':'pin',limb:k==='nape'?'neck':(Math.random()<.5?'ls':'rs'),drag:k==='drag',victim:pu,beast:TS.bear(a),kill:k==='nape',armored:false,preview:true});nahInfo=(k==='nape'?'Genickbiss':'Wegzerren')+' (nur Nahaufnahme)';}
@@ -150,7 +159,7 @@ const wSync=()=>{$('wStarkText').textContent=nf(+val('wStark'),1);};$('wStark').
 $('wSetzen').onclick=()=>{const b=ersterBaer();if(!b||b.g.dead)return;K.wound(b,val('wStelle'),val('wArt'),+val('wStark'));};
 $('wHeilen').onclick=()=>{const b=ersterBaer();if(!b)return;if(b.g.dead)build();else K.heal(b);};
 $('pause').onclick=()=>{const b=S.battle;if(!b)return;b.paused=!b.paused;$('pause').textContent=b.paused?'▶ Weiter':'⏸ Pause';};
-$('einzel').onclick=()=>{const b=S.battle;if(!b)return;if(TS?.active){TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
+$('einzel').onclick=()=>{const b=S.battle;if(!b)return;if(TS?.active&&TS.cur?.live){b.paused=false;K.fixed(1/30);TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}/* B3d2: Drag läuft mit der Arena */else if(TS?.active){TS.step(1/30);TK?.tick();TS.paint(TK?.on&&TK.host()||shotCv);}else{b.paused=false;K.fixed(1/60);}b.paused=true;$('pause').textContent='▶ Weiter';};
 $('spd').onchange=()=>{S.options.speed=+val('spd');};
 for(const id of ['artA','artB','zahlA','zahlB','sorteA','sorteB','rasseA','rasseB','stufeA','stufeB','waffeA','waffeB','ruestA','ruestB','werte'])$(id).addEventListener('input',()=>{sync();build();});
 for(const id of ['tear','head','skalp','schaden','haerte','tempo','umwerfen','bein','beinZug'])$(id).addEventListener('input',sync);

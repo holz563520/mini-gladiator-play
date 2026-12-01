@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle, Vorstellung beim Einzug in die Arena (B6c), Tod des Bären (B6d).
+// WAS DIE DATEI TUT: NAHAUFNAHMEN AM BÄREN: „Mensch verletzt Bär“ (B6a, je Waffenart eine eigene Bewegung) „Tier gegen Bär“ (B6b: Hund, Löwe, Bär beißt Bär), Wunde an der echten Stelle, Vorstellung beim Einzug in die Arena (B6c), Tod des Bären (B6d), Drag beim Beinbiss (B3d2, läuft gleichzeitig mit der Arena).
 // =====================================================================================================
 // · Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Art kind:'hurt' an (make, step, stepEntry, paint werden nur für diese Art umgeleitet);
 //   tier-shots.js selbst bleibt unverändert. Bild 160 × 104 wie dort, ganzzahlig vergrößert, Einblendung im Stil des Spiels, Texte Englisch.
@@ -21,6 +21,7 @@
 // B6b (29.11.2026): Tier gegen Bär (kind:'fang'), Abschnitt „B6b“ unten; Notausschalter ?baerTierNah=0 (TIER_SHOTS.fangOff).
 // B6c (29.11.2026): Vorstellung, wenn der Bär in die Arena kommt (kind:'intro'), Abschnitt „B6c“ unten; Notausschalter ?baerVorstellung=0 (TIER_SHOTS.introOff).
 // B6d (29.11.2026): Tod des Bären (kind:'death'), Abschnitt „B6d“ unten; Notausschalter ?baerTod=0 (TIER_SHOTS.deathOff).
+// B3d2 (01.12.2026): Nahaufnahme „Drag“ zum Beinbiss (kind:'drag'), läuft gleichzeitig mit der Arena, Abschnitt „B3d2“ unten; Notausschalter ?baerDrag=0 (TIER_SHOTS.dragOff).
 // =====================================================================================================
 (()=>{
 const M=window.MG,T=window.TIER_SHOTS,B=window.BAER;if(!M||!T||!B)return;
@@ -552,8 +553,135 @@ function paintDeath(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,t
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gOver,0,0,FW,FH,x0+shx,y0+shy,Math.round(FW*s),Math.round(FH*s));
  finish(ctx,W,H,e,t-1.2);}
 T.DEATH_KINDS=['man','dog','lion','bear','none'];
-// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang', 'intro' und 'death')
-const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro],death:[deathStep,paintDeath]};
+let OWN_DRAG=null;
+// ---------------------------------------------------------------- B3d2 DRAG (01.12.2026): Nahaufnahme zum Beinbiss und Rückwärtszerren aus B3d1
+// Gebaut wie „Drag“ der Katzen (KA3g2, katze-shots.js, Wunsch Thomas 01.12.2026: keine neu gemalten Figuren, wie die Löwen-Version): echte Figuren im Maßstab der Arena.
+// · TIER_SHOTS.play({kind:'drag', bear:bär, victim:gladiator, part:'lsh'|'rsh'|'lt'|'rt', shake}) (bear = der Kämpfer aus BAER.K). Startet in dem Bild, in dem der
+//   Gladiator in der Arena nach hinten kippt (stepBein, Wechsel in Phase 2 bzw. 3), und läuft GLEICHZEITIG mit der Arena: die Kampfzeit steht dabei NICHT
+//   (e.live, baer-kampf.js lässt M.fixedStep weiterlaufen). Jedes Bild liest den Zustand der Arena (Lage, Zugrichtung, Ruck, Gegenwehr b.wehr, Krallen
+//   b.clawUntil) und endet, wenn der Zug in der Arena endet (dann 0,6 s Ausblenden). Gleiche Richtung: gezeichnet in Weltrichtung, nichts gespiegelt.
+// · Bild 208 × 135, Seitenansicht in Augenhöhe des Sands, ein Bildpunkt je Arena-Bildpunkt, ganzzahlig vergrößert (Bär und Mann im Maßstab der Arena).
+//   Die Kamera folgt dem Paar; Sand (vier Tiefen), Arenawand (langsamer, weiter weg) und Schleifspur laufen dadurch in Zugrichtung durchs Bild, jeder Ruck
+//   ist als Sprung des Hintergrunds, Ruck des Bärenkopfs, Wackeln und Staubwolke zu sehen.
+// · Der Bär: die echte Figur der Arena (b.fig, BAER.draw) in genau ihrer Haltung (beinOver: Vorderpranken gestemmt, Kopf tief, Ruck aus Hals und Nacken).
+// · Der Mann: die echte Figur des Spiels (Rüstung, Haut, Helm; M.renderLudusActors) flach auf dem Rücken über den Liegen-Anschluss M.fallFx.pose (wie Katze und
+//   Stier): das gepackte Bein gestreckt zum Maul hochgezogen, das freie Bein tritt, wenn er in der Arena tritt, die Hände über dem Kopf greifen in den Sand und
+//   ziehen Rinnen (beim Krallen graben sie sich ein), beim Stich krümmt er sich hoch. Eigener Zufall: die Nahaufnahme verändert den Kampf nicht.
+// Notausschalter ?baerDrag=0 (TIER_SHOTS.dragOff), alle ?baerNah=0. Nur Darstellung, ändert keinen Kampfwert.
+T.dragOff=false;try{if(new URLSearchParams(location.search).get('baerDrag')==='0')T.dragOff=true;}catch{}
+{
+const DFW=208,DFH=135,DZ=1,DGY=92,DTAIL=.6,DTW=480,DWALL=50;
+let rs=0x7f4a7c15;const rr=()=>{rs=(rs+0x6D2B79F5)>>>0;let x=Math.imul(rs^rs>>>15,rs|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;},rn=(a,b)=>a+rr()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
+const act=id=>M.s.battle?.actors?.find(a=>a.id===id)||null;
+const LEGN={lsh:'left calf',rsh:'right calf',lt:'left thigh',rt:'right thigh'},DTITLE=['Dragged by the leg','Feet first','Reverse gear','Taken for a walk'];
+const DQUIP=['bears drag elk calves into the bushes. He is about the same size.','one jerk at a time. Bears are patient with food.','the sand is not on his side.','he claws at the sand. The sand does not care.'];
+let gDrag=null;
+// Haltung des Gezogenen (Liegen-Anschluss des Spiels, Körpermaß wie stier-kampf.js und katze-shots.js): p[0] quer (auf dem Rücken: nach oben), p[1] längs (Füße 0, Hüfte −26, Kopf −62)
+const figS=V=>(V.g.height||180)/180*1.14,wideOf=V=>cl(.85+(V.g.weight||80)/420,.98,1.18)*(V.g.statureWide||1);
+const bgX=(t,py)=>({tx:12,ty:5-py,c:Math.cos(t),s:Math.sin(t),t}),bgW=(X,p)=>[X.tx+X.c*p[0]-X.s*p[1],X.ty+X.s*p[0]+X.c*p[1]];
+function knee(h,x,y){const dx=x-h.x,dy=y-h.y,d=cl(Math.hypot(dx,dy),.01,31.95),a=Math.atan2(dy,dx),th=Math.acos(cl(d/32,-1,1));return {x:h.x+Math.cos(a-th)*16,y:h.y+Math.sin(a-th)*16};}
+function fxOf(e){const F=e.fx||(e.fx={S:false,C:false,hold:false,sh:1,T:null,P:null,hx:0,hy:0,
+  lift(){return F.T.ty;},tilt(){return F.T.t;},tx(){return F.T.tx;},lean(){return F.P.l;},
+  leg(side,hip,foot,kn){const p=side==='l'?F.P.fL:F.P.fR;let fx=p[0],fy=p[1];const dx=fx-hip.x,dy=fy-hip.y,dd=Math.hypot(dx,dy);if(dd>31.4){fx=hip.x+dx*31.4/dd;fy=hip.y+dy*31.4/dd;}
+   const k=knee(hip,fx,fy);foot.x=fx;foot.y=fy;kn.x=k.x;kn.y=k.y;return 0;},
+  hands(m,o,wa,sh){const out={m,o,a:.1-F.T.t};for(const [k,sd,p] of [['m','r',F.P.hM],['o','l',F.P.hO]]){const r=sh[sd];let x=p[0],y=p[1];const dx=x-r.x,dy=y-r.y,dd=Math.hypot(dx,dy);if(dd>27){x=r.x+dx/dd*27;y=r.y+dy/dd*27;}out[k]={x,y};}return out;}});
+ F.P=e.P;F.T=bgX(e.P.t,e.P.py);F.hx=e.P.h[0];F.hy=e.P.h[1];F.sh=cl(Math.abs(F.P.t)/1.1,0,1);return F;}
+// Anschluss nur für die Figur dieser Nahaufnahme (a._ldFx, dieselbe Kennung wie bei den Katzen); alles andere geht an den bisherigen Anschluss
+let drawing=false;
+function hookFall(){const F0=M.fallFx;if(F0?.ldDrag)return;const W=Object.create(F0||null);
+ Object.defineProperties(W,{ldDrag:{value:1},on:{get(){return drawing||!!F0?.on;}},active:{get(){return F0?F0.active:true;}}});
+ W.pose=function(a,t){if(a?._ldFx)return a._ldFx;return F0?.on?F0.pose(a,t):null;};W.busy=function(a){return !!a?._ldFx||!!F0?.busy?.(a);};W.onDown=function(a){F0?.onDown?.(a);};M.fallFx=W;}
+function bodyW(e,p){const X=bgX(e.P.t,e.P.py),q=bgW(X,p),V=e.Vc;return {x:e.ax+e.mf*figS(V)*wideOf(V)*q[0],y:e.ay+figS(V)*q[1]};}
+const legPt=(P,side,k)=>{const f=side==='l'?P.fL:P.fR;return [f[0]*k,lerp(-26,f[1],k)];};
+// Maul des Bären in der Arena (wie mawWorld in baer-kampf.js, aus dem Gerüst dieses Bilds): x und Höhe über dem Sand
+function maw(b,t){const fig=b.fig,SH=fig.SH||B.shapeOf(fig.bear),hs=SH.headS||1,f=B.facing(fig),s=(b.P?.sz||1)*B.K.SCALE,R=B.rig(fig,t),he=R.he||0;
+ return {x:b.x+f*(R.hcx+Math.cos(he)*11*hs)*s,y:b.y,z:-(R.hcy-Math.sin(he)*11*hs+1.6*hs)*s};}
+const baseMake5=T.make;
+T.make=function(o){if(o.kind!=='drag')return baseMake5.apply(this,arguments);
+ const b=o.bear,V=o.victim,part=LEGN[o.part]?o.part:'lsh',{N,NL,D}=bearLook(b),A=B.actor(D,'stand');A.SH=b.fig?.SH||B.shapeOf(b.bear);
+ const seed=((M.s.battle?.time||0)*977+String(b.id).length*131+(b.bear?.seed||7))%1e5|0,bn=b.g?.name||'The bear',vn=V.g?.name||'him',shake=!!o.shake;
+ const e={kind:'drag',live:true,bear:b,bid:b.id,vid:V.id,victim:V,g:V.g,team:V.team,part,limb:part,side:part[0],k:part.length===3?.35:.7,seed,t:0,len:9,end:null,preview:!!o.preview,onEnd:o.onEnd||null,
+  beast:{name:bn},parts:[],shake:0,flash:0,ev:{},yk:b.cyc,wehrT:b.wehr?.t,kick:-9,stab:-9,brake:0,brk:false,
+  title:shake?'Shaken by the leg':DTITLE[seed%DTITLE.length],line1:shake?`${bn} has ${vn} by the ${LEGN[part]} and shakes:`:`${bn} drags ${vn} backwards by the ${LEGN[part]}:`,
+  line3:shake?'too light to haul him. Not too light to chew.':DQUIP[seed%DQUIP.length],
+  P:{t:-1.36,py:0,l:0,h:[0,0],fL:[0,0],fR:[9,-13],hM:[-1,-71],hO:[-1,-68]},cx:null,cy:null,vx:0};
+ try{e.portrait=portrait(b,A,N,NL);}catch{e.portrait=null;}
+ dupdate(e,0);e.h0=e.hands.map(h=>({...h}));e.p0={...e.pel};return e;};
+// Ruck wie beinOver in baer-kampf.js: Kopf und Nacken reißen schnell hoch und zurück (0 … 1)
+const pulseOf=b=>{if(b.mode!=='bein'||b.phase!==2)return 0;const c=((b.clock||0)%.5)/.5;return c<.22?ease(c/.22):1-ease((c-.22)/.78);};
+function dupdate(e,dt){const b=e.bear,V=act(e.vid)||e.Vc,bt=M.s.battle,tt=bt?.time||0,fc=B.facing(b.fig),pulse=pulseOf(b),t=e.t;e.Vc=V;e.fc=fc;e.f=fc;e.mf=-fc;// sein Kopf zeigt vom Bären weg
+ // Gegenwehr der Arena: Tritt, Stich, in den Sand krallen
+ const W=b.wehr;if(W&&W.t!==e.wehrT){e.wehrT=W.t;if(W.k==='kick')e.kick=t;else if(W.k==='stab')e.stab=t;}
+ const brk=tt<(b.clawUntil||0);if(brk&&!e.brk)e.brake=t;e.brk=brk;
+ const P=e.P,ki=t-e.kick,si=t-e.stab,ss=si>=0&&si<.5?Math.sin(Math.PI*si/.5):0;
+ P.t=-1.36-.04*pulse+.34*ss;P.py=0;P.l=0;P.h=[.6*Math.sin(t*7.3),-1.8*pulse+.8*ss];
+ const free=e.side==='l'?'fR':'fL',ku=ki>=0&&ki<.55?ki/.55:1,pull=ku<.45?ease(ku/.45):1-ease((ku-.45)/.55);
+ P[free]=ku<.45?[lerp(-1.5,9,pull),lerp(1,-13,pull)]:[lerp(-1.5,lerp(5,9,pull),Math.min(1,pull*1.6)),lerp(1,lerp(4,-13,pull),Math.min(1,pull*1.6))];
+ const cyc=(h,ph)=>{const u=((t*1.9+ph)%1+1)%1,re=u<.35,k=ease(re?u/.35:(u-.35)/.65);return re?[lerp(-2,3,Math.sin(k*Math.PI)),lerp(-66,-77,k)]:[-2.5,lerp(-77,-66,k)];};
+ const dig=brk?ease((t-e.brake)/.15):0;let hM=cyc(0,0),hO=cyc(1,.5);hM=[lerp(hM[0],-3.5,dig),lerp(hM[1],-74,dig)];hO=[lerp(hO[0],-3.5,dig),lerp(hO[1],-71,dig)];
+ P.hM=[lerp(hM[0],13,ss),lerp(hM[1],-28,ss)];P.hO=hO;
+ // Maul des Bären (Arena): dort liegt das gepackte Bein; daraus Hubhöhe des Beins und Lage des Körpers
+ const mw=maw(b,tt),my=b.y-mw.z,gs=e.side==='l'?'fL':'fR',S=figS(V),X=bgX(P.t,P.py);
+ P[gs]=[0,0];const p1=legPt(P,e.side,e.k)[1],need=((my-V.y)/S-X.ty-X.c*p1)/X.s;
+ P[gs]=[cl(need/e.k,0,24),.5];e.ay=V.y;const q=bgW(X,legPt(P,e.side,e.k));e.ax=mw.x-e.mf*S*wideOf(V)*q[0];
+ e.pel=bodyW(e,[0,-30]);e.head=bodyW(e,[0,-64]);e.hands=[bodyW(e,[0,P.hM[1]]),bodyW(e,[0,P.hO[1]])].map((w,i)=>({x:w.x,y:V.y+(i?-1.5:1.5)}));e.hipW=e.pel.x;
+ // Kamera: Mitte zwischen Bär und Kopf des Gezogenen, etwas weich (so ruckt das Paar sichtbar gegen den Hintergrund)
+ const tx=(b.x+e.head.x)/2+fc*12,ty=(b.y+V.y)/2;if(e.cx==null){e.cx=tx;e.cy=ty;e.px=V.x;}const k=cl(dt*9);e.cx+=(tx-e.cx)*k;e.cy+=(ty-e.cy)*k;e.camW=e.cx;
+ e.vx=dt>0?lerp(e.vx,(e.pel.x-(e.lp??e.pel.x))/dt,cl(dt*10)):0;e.lp=e.pel.x;}
+function ddust(e,x,y,n,dir,up=1,big=0){for(let i=0;i<n;i++)e.parts.push({x:x+rn(-4,4),y:y+rn(-2,2),z:rn(0,2),vx:dir*rn(10,38)+rn(-8,8),vz:rn(8,26)*up,life:rn(.45,1.1)+big*.5,s:rr()<.3+big*.3?2:1,c:['#c9a46c','#a8834f','#e0c48e','#8a6a40'][i%4]});}
+function dragStep(e,dt){e.t+=dt;const b=e.bear,V=act(e.vid);
+ if(e.end==null){if(!b||b.g.dead||b.mode!=='bein'||b.phase<2||!V||b.victim!==V.id||V.g.dead||M.s.battle?.actors?.indexOf(b)<0){e.end=e.t;e.len=e.t+DTAIL;
+   const why=b?.beinEnd,m=Math.round((b?.beinLen||0)/42*10)/10;e.line3=V?.g?.dead?'he stops kicking. The bear does not stop pulling.':why==='free'?'a kick to the snout. The bear lets go. For now.':why==='wall'?'the wall ends the trip. Not the bear.':why==='shake'?'it lets the leg drop and looks for a better handle.':m>0?'dropped '+m+' m from where he fell. Feet first.':e.line3;}
+  else e.len=e.t+9;}
+ if(e.end!=null&&e.t>=e.len)return false;
+ if(e.end==null)dupdate(e,dt);
+ const fc=e.fc,back=fc;// Staub fliegt nach hinten (zum Kopfende, weg vom Bären)
+ if(e.end==null&&b.phase===2&&b.cyc!==e.yk){e.yk=b.cyc;e.shake=1;e.rucks=(e.rucks||0)+1;ddust(e,e.pel.x,e.Vc.y,9,back,1.2,1);for(const h of e.hands)ddust(e,h.x,h.y,4,back,.8);ddust(e,b.x-fc*14,b.y,3,-fc,.6);}
+ if(e.end==null&&Math.abs(e.vx)>12&&rr()<dt*Math.abs(e.vx)*.25){ddust(e,e.pel.x+back*rn(0,12),e.Vc.y,1,back,.5);if(rr()<.5)ddust(e,e.hands[rr()<.5?0:1].x,e.Vc.y,1,back,.4);}
+ if(e.end==null&&e.brk&&rr()<dt*14)for(const h of e.hands)ddust(e,h.x,h.y,1,back,1.1);
+ e.shake*=Math.exp(-dt*6);
+ for(const q of e.parts){q.x+=q.vx*dt;q.z+=q.vz*dt;q.vz-=40*dt;q.vx*=Math.exp(-dt*2.5);if(q.z<0){q.z=0;q.vz=0;q.vx*=.5;}q.life-=dt;}e.parts=e.parts.filter(q=>q.life>0);
+ return true;}
+// Hintergrund: Arenawand und Sand, je Schicht ein Streifen von 480 Bildpunkten, der sich wiederholt (einmal je Nahaufnahme)
+const BANDS=[[DWALL,66,.72],[66,82,.86],[82,100,1],[100,DFH,1.18]];
+function dlayers(e){if(e.L)return e.L;const sd=e.seed%53,wall=document.createElement('canvas');wall.width=DTW;wall.height=DWALL;const g=wall.getContext('2d');
+ R(g,0,0,DTW,DWALL,'#1a120d');for(let x=0;x<DTW;x+=6)R(g,x,9,2,9,'#2c2119');R(g,0,8,DTW,2,'#3a2c20');R(g,0,18,DTW,2,'#4a3a2a');
+ for(let y=20,r=0;y<DWALL-2;y+=7,r++){let x=-(r&1)*9;while(x<DTW){const w=13+Math.round(hsh(sd+x*.31+r*7.7)*9),n=hsh(x*.73+r*3.1+sd);R(g,x+1,y+1,w-1,6,mixC('#6b5a45','#86735a',n));R(g,x+1,y+6,w-1,1,'#4a3b2c');R(g,x+1,y+1,w-1,1,mixC('#8f7c61','#a08c70',n));x+=w;}}
+ R(g,0,20,DTW,1,'#2a2018');R(g,0,DWALL-3,DTW,3,'#3e3124');
+ for(const gx of [70,330]){R(g,gx,26,40,DWALL-26,'#0b0806');for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI;R(g,Math.round(gx+20+Math.cos(a)*22),Math.round(34+Math.sin(a)*10),4,3,i&1?'#5a4a38':'#4d3f2f');}for(let x=gx+4;x<gx+38;x+=6)R(g,x,30,2,DWALL-31,'#231a13');}
+ for(const fx of [200,450]){R(g,fx,30,3,8,'#2e2117');R(g,fx-2,28,7,3,'#5a4632');}
+ const sand=document.createElement('canvas');sand.width=DTW;sand.height=DFH;const q=sand.getContext('2d');
+ for(let y=DWALL;y<DFH;y++){const u=(y-DWALL)/(DFH-DWALL);R(q,0,y,DTW,1,mixC('#9c7a4c','#c49d64',cl(u*1.15)));}
+ R(q,0,DWALL,DTW,2,'#6d5536');R(q,0,DWALL+2,DTW,1,'#86683f');
+ for(let i=0;i<900;i++){const y=DWALL+3+Math.floor(Math.pow(hsh(i*1.7+sd),.8)*(DFH-DWALL-3)),u=(y-DWALL)/(DFH-DWALL),x=Math.floor(hsh(i*3.13+sd*.7)*DTW),n=hsh(i*9.1);
+  if(n<.55)R(q,x,y,1,1,mixC('#8a6a40','#b89060',hsh(i)));else if(n<.8)R(q,x,y,1,1,'#e2c890');else if(n<.95){const w=1+Math.round(u*2);R(q,x,y,w+1,w,'#7a6040');R(q,x,y,w,1,'#cdb07a');}else R(q,x,y,2+Math.round(u*3),1,'#a07c4c');}
+ return e.L={wall,sand};}
+function dstrip(o,src,sy,h,off){let x=-(((off%DTW)+DTW)%DTW);while(x<DFW){o.drawImage(src,0,sy,DTW,h,Math.round(x),sy,DTW,h);x+=DTW;}}
+const SX=(e,x)=>DFW/2+(x-e.cx)*DZ,SY=(e,y)=>DGY+(y-e.cy)*DZ;
+// Schleifspur: die echte aus der Arena (b.spur, liegt fest im Sand und läuft mit), dazu die Rinnen der Finger vom Anfang des Zugs bis zu den Händen
+function dtrail(o,e){const tt=M.s.battle?.time||0,y=Math.round(SY(e,e.Vc?.y??e.cy));for(const p of e.bear.spur||[]){const age=tt-p.t;if(age>30)continue;const x=Math.round(SX(e,p.x));if(x<-4||x>DFW+4)continue;o.globalAlpha=cl(1-age/30);
+  R(o,x-2,y+1,4,3,'#7d673f');R(o,x-2,y+2,4,1,'#5e4b2c');R(o,x-2,y,4,1,'#d8bc84');R(o,x-2,y+4,4,1,'#b09060');}o.globalAlpha=1;
+ e.hands.forEach((h,i)=>{const hx=SX(e,h.x),h0=SX(e,e.h0[i].x),hy=Math.round(SY(e,h.y))+2,l=Math.min(hx,h0),r=Math.max(hx,h0);if(r-l<1)return;for(const d of [-1,1])R(o,l,hy+d,r-l,1,'#6d5634');R(o,l,hy-2,r-l,1,'#dcc28c');});}
+function dragPaint(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,b=e.bear,V=e.Vc,t=e.t,fc=e.fc;gDrag=cvs(gDrag,DFW,DFH);const o=gDrag.getContext('2d',SOFT),L=dlayers(e);
+ o.setTransform(1,0,0,1,0,0);o.imageSmoothingEnabled=false;
+ dstrip(o,L.wall,0,DWALL,e.cx*DZ*.55);for(const [y0,y1,f] of BANDS)dstrip(o,L.sand,y0,y1-y0,e.cx*DZ*f);
+ dtrail(o,e);
+ // Mann: echte Figur des Spiels in der Haltung dieses Bilds (eigene Kennung, damit kein fertiges Liegebild der Arena genommen wird)
+ hookFall();const cl0={...V,id:'b3d2-'+V.id,a:fc>0?Math.PI:0,fallSide:-1,_ldFx:fxOf(e),x:0,y:0,moveSpeed:0,gaitSpeed:0,draggedBy:null,grabbedBy:null,lift:null,pinnedBy:null};
+ drawing=true;o.save();try{o.translate(Math.round(SX(e,e.ax)),Math.round(SY(e,e.ay)));o.scale(DZ/.6,DZ/.6);M.renderLudusActors(o,[cl0]);}catch(err){e.err=String(err);}finally{o.restore();drawing=false;}
+ for(const h of e.hands){const x=Math.round(SX(e,h.x)),y=Math.round(SY(e,h.y)),w=e.brk?4:2;R(o,x+(fc>0?2:-2-w),y,w,1,'#d9bd86');R(o,x+(fc>0?2:-2-w),y+1,w+1,1,'#8f7146');}
+ // Bär: die Figur der Arena in genau ihrer Haltung
+ o.save();try{B.draw(o,b.fig,Math.round(SX(e,b.x)),Math.round(SY(e,b.y)),B.K.SCALE*DZ,1,{time:M.s.battle?.time||t});}catch(err){e.err=String(err);}finally{o.restore();}
+ for(const p of e.parts){const a=cl(p.life/.5);o.globalAlpha=.55+.45*a;R(o,SX(e,p.x),SY(e,p.y)-p.z*DZ,p.s,p.s,p.c);}o.globalAlpha=1;
+ const pl=pulseOf(b);if(pl>.5&&e.end==null){o.fillStyle=`rgba(230,200,150,${.12*(pl-.5)})`;for(let i=0;i<6;i++)o.fillRect(0,DGY+8+i*7+Math.round(hsh(i+Math.floor(t*12))*5),DFW,1);}
+ const sc=Math.max(W/DFW,H/DFH),x0=Math.round(W/2-DFW*sc/2),y0=Math.round(H/2-DFH*sc/2),shx=Math.round(rn(-1,1)*e.shake*sc*.9),shy=Math.round(rn(-1,1)*e.shake*sc*.5);
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(gDrag,0,0,DFW,DFH,x0+shx,y0+shy,Math.round(DFW*sc),Math.round(DFH*sc));
+ finish(ctx,W,H,e,t-.3);}
+T.DRAG_LEGS=Object.keys(LEGN);T.BAER_DRAG={DFW,DFH,DZ,DTAIL};
+OWN_DRAG=[dragStep,dragPaint];
+}
+// ---------------------------------------------------------------- Umleitungen (nur für kind:'hurt', 'fang', 'intro', 'death' und 'drag')
+const OWN={hurt:[hurtStep,paintHurt],fang:[fangStep,paintFang],intro:[introStep,paintIntro],death:[deathStep,paintDeath],drag:OWN_DRAG};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const F=OWN[e?.kind];return F?F[0](e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,F=OWN[e?.kind];if(!F)return baseStep.apply(this,arguments);
  if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

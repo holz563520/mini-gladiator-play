@@ -107,6 +107,7 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
  <button class="btn primary" type="button" data-nah="pin">Niederdrücken<br><small>Pinned and mauled</small></button></div>
 <div class="bbar"><button class="btn primary" type="button" data-nah="nape">Genickbiss<br><small>Neck broken</small></button>
  <button class="btn primary" type="button" data-nah="drag">Wegzerren<br><small>Dragged away</small></button>
+ <button class="btn primary" type="button" data-nah="legdrag" title="B3d2: Beinbiss und Rückwärtszerren in der Arena mit der Nahaufnahme „Drag“, beide gleichzeitig (gleiche Richtung, gleiche Dauer). Nur diese aus: Adresse ?baerDrag=0">Beinbiss: Drag<br><small>Dragged by the leg</small></button>
  <label class="frei"><input type="checkbox" id="nahSchleudern" checked> Glied schleudern (nach dem Abreißen)</label>
  <label class="frei"><input type="checkbox" id="nahGenick" checked> Genickbiss im Kampf</label></div>
 <div class="bbar"><label>Waffe<select id="nahWaffe"></select></label><label>Stelle am Bären<select id="nahTeil"></select></label>
@@ -166,7 +167,7 @@ body.bhud .stage #arenaCanvas{height:min(calc(100vw*720/1040),58vh)}
 <script>window.BAER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Wurfnetz-Editor), danach die Bären. Die Bärendateien werden nur hier und im Bären-Editor geladen.
-(async()=>{const V='74246053',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='c630deb7',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','todes-fx','sturz-fx','battle-hud','kino-kamera','tier-shots','tier-kino','baer','baer-koepfe','baer-nahkopf','baer-mini','baer-shots','baer-kampf','baer-sound','baer-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
