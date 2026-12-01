@@ -132,4 +132,36 @@ K.COATS.bengal=[
 K.COATS.siberian=[
  {id:'pale',name:'Pale orange',w:6,base:'#cf8d4e',light:'#f3e9d8',shade:'#a86c34',dark:'#62401e',muzzle:'#f6f0e6',nose:'#c98c7e',mane:'#f3e9d8',maneDark:'#cf8d4e',eye:'#d2a83a',tuft:'#1e140c',pat:'#2a1a10'},
  {id:'winter',name:'Winter coat',w:3,base:'#d69c62',light:'#f6eee2',shade:'#b07a44',dark:'#6a4826',muzzle:'#f8f3ea',nose:'#cc9284',mane:'#f6eee2',maneDark:'#d69c62',eye:'#d4ab3e',tuft:'#22170e',pat:'#33200f'}];
+// ---------------------------------------------------------------- Leopard (Bauart C, KA10). Echtes Tier: großer, breiter, runder Kopf mit kurzer Schnauze,
+// kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbgrüne Augen, weiße Schnauze und Kehle, schwarze Lippenlinie; dichte kleine Vollflecken auf Stirn,
+// Scheitel, Schläfe und Backe, Reihen schwarzer Punkte an den Schnurrhaarwurzeln. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche langen Eckzähne,
+// finstere Braue beim Drohen; Rückmeldung Thomas 01.12.2026 „bedrohlich“). Flecken leicht je Tier verschoben (D.seed), Farbe aus dem Fell (col.pat).
+// Schwarzer Panther: derselbe Kopf, die Flecken scheinen nur dunkel durch.
+const LS=new Map();
+function leoFace(D){const k=D.seed;let v=LS.get(k);if(v)return v;let a=(k^0x6a09e667)>>>0;const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ const fh=[],ck=[],fr=[];
+ for(let i=0;i<7;i++)fh.push([-4+6*r(),-6.6+2.8*r(),.38+.18*r()]);// Stirn und Scheitel (vor der Braue)
+ for(let i=0;i<6;i++)ck.push([-4.4+5*r(),-2.2+4.2*r(),.42+.2*r()]);// Schläfe und Backe hinter dem Auge
+ for(let i=0;i<7;i++)fr.push([(r()-.5)*7.4,-7.6+2.8*r(),.45+.2*r()]);// von vorn: Stirn
+ v={fh:fh.filter(([x,y])=>!(x>1.8&&y>-5.8)),ck,fr:fr.filter(([x,y])=>Math.abs(x)>1||y<-6.4)};if(LS.size>400)LS.clear();LS.set(k,v);return v;}
+K.HEADS.leopard=(c,D,SH,col,o)=>{const f=o.f||F0,e=SH.ear,P=col.pat||'#1e1610',w=col.muzzle,V=leoFace(D),sn=SH.snout,tip=5.6+7*sn,lu=(f.lip||0)*1.3;
+ const eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),ex=-2.3*eb+.5*ef,ey=2.6*eb-.7*ef,er=1-.22*eb;
+ K.HEADS.lion(c,D,SH,col,o);
+ for(const [x,y,r] of V.fh)disk(c,x,y,r,P);for(const [x,y,r] of V.ck)disk(c,x,y,r,P);
+ // nahes Ohr: klein und rund, Rückseite schwarz mit weißem Fleck, innen hell
+ const ox=-2+ex,oy=-6.9+ey,orr=2.9*e*er;disk(c,ox,oy,orr,P);disk(c,ox+.55,oy+.35,orr*.58,mix(w,col.shade,.35));disk(c,ox-.95*orr*.45,oy-.2,orr*.32,w);
+};
+K.HEADS_FRONT.leopard=(c,D,SH,col,o)=>{const P=col.pat||'#1e1610',V=leoFace(D),yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2;
+ K.HEADS_FRONT.lion(c,D,SH,col,o);
+ for(const [x,y,r] of V.fr)disk(c,ex+x,y,r,P);
+ for(const sd of [-1,1]){disk(c,ex+sd*6.6,-.2,.55,P);disk(c,ex+sd*7.2,1.6,.5,P);disk(c,ex+sd*5.8,-2.4,.5,P);}// Backe und Schläfe
+};
+// Fell der Leoparden (KA10): Farben passend zu den Nahaufnahmen (KATZE_NAH Bauart C), pat = Fleckenfarbe. Afrikanischer Leopard goldgelb (Savanne heller,
+// Wald satter); Schwarzer Panther fast schwarz mit durchscheinenden Rosetten, gelbgrüne Augen.
+K.COATS.leopard=[
+ {id:'golden',name:'Golden',w:5,base:'#c99a52',light:'#efe3c8',shade:'#a07534',dark:'#5e421f',muzzle:'#f2ead8',nose:'#c88a80',mane:'#efe3c8',maneDark:'#c99a52',eye:'#c7b13a',tuft:'#1e1610',pat:'#1e1610'},
+ {id:'savanna',name:'Pale savanna',w:3,base:'#d3ae6e',light:'#f2e8d2',shade:'#ab864a',dark:'#66492a',muzzle:'#f5eee0',nose:'#c98e84',mane:'#f2e8d2',maneDark:'#d3ae6e',eye:'#bfb342',tuft:'#231a12',pat:'#231a12'},
+ {id:'forest',name:'Deep forest',w:2,base:'#b9813c',light:'#eadcbc',shade:'#8f5f26',dark:'#523515',muzzle:'#f0e6d2',nose:'#c08074',mane:'#eadcbc',maneDark:'#b9813c',eye:'#c9ad36',tuft:'#18110b',pat:'#18110b'}];
+K.COATS.blackpanther=[
+ {id:'black',name:'Black',w:1,base:'#2b2521',light:'#3a332d',shade:'#1b1714',dark:'#0d0b0a',muzzle:'#3c352f',nose:'#221a16',mane:'#3a332d',maneDark:'#2b2521',eye:'#cfc43c',tuft:'#0b0908',pat:'#141110'}];
 })();

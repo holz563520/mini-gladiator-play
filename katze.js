@@ -87,7 +87,12 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // Bengaltiger: schlank-muskulös, kräftig orange, viele schmale schwarze Streifen. Sibirischer Tiger: größer, dicker (Winterfell), heller, weniger und
 // schmalere bräunliche Streifen, großer Backenbart und Bauchfell.
  bengal:{head:'tiger',L:47,leg:.97,bulk:1.02,chest:1.02,tuck:.7,wither:.9,neck:13,headS:1.02,snout:.9,ear:.85,tail:1.2,tailW:1.05,mane:0,maneBelly:0,legW:1.06,paw:1.05,tuft:.5,pat:'stripe',patN:14,patW:1,patL:1,ruff:1,legL:[.04,.16,.45]},
- siberian:{head:'tiger',L:49,leg:.98,bulk:1.1,chest:1.06,tuck:.5,wither:1,neck:13.5,headS:1.08,snout:.92,ear:.8,tail:1.15,tailW:1.15,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.55,pat:'stripe',patN:11,patW:.8,patL:.9,ruff:1.45,legL:[.05,.18,.48]}};
+ siberian:{head:'tiger',L:49,leg:.98,bulk:1.1,chest:1.06,tuck:.5,wither:1,neck:13.5,headS:1.08,snout:.92,ear:.8,tail:1.15,tailW:1.15,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.55,pat:'stripe',patN:11,patW:.8,patL:.9,ruff:1.45,legL:[.05,.18,.48]},
+// Leopard (KA10, Regel 7: echtes Tier): langgestreckter, sehr muskulöser Rumpf auf kurzen, kräftigen Beinen, tief am Boden, kaum Widerrist, schwerer Nacken,
+// großer breiter Kopf mit kurzer Schnauze und kleinen runden Ohren, sehr langer Schwanz mit weißer Unterseite an der Spitze; Rosetten je Tier (pat 'rosette',
+// patN Zahl, patS Größe). Schwarzer Panther: dieselbe Gestalt (ein schwarzer Leopard), etwas schlanker, Muster scheint nur dunkel durch.
+ leopard:{head:'leopard',L:46,leg:.86,bulk:.98,chest:1.02,tuck:.95,wither:.5,neck:12.5,headS:1.1,snout:.8,ear:.74,tail:1.3,tailW:1.25,mane:0,maneBelly:0,legW:1.08,paw:1.06,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.06,.2,.5]},
+ blackpanther:{head:'leopard',L:46,leg:.87,bulk:.95,chest:1,tuck:1.05,wither:.5,neck:12.5,headS:1.08,snout:.8,ear:.74,tail:1.32,tailW:1.2,mane:0,maneBelly:0,legW:1.05,paw:1.04,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.04,.1,.25]}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -148,6 +153,28 @@ function stripesOf(D){const key=D.breed+'|'+D.seed;let S=STRIPES.get(key);if(S)r
  const neck=[0,1].map(()=>({f:.25+.5*r(),l:.4+.4*r()}));
  S={body,leg,tail,neck};if(STRIPES.size>400)STRIPES.clear();STRIPES.set(key,S);return S;}
 KATZE.stripesOf=stripesOf;
+// ---------------------------------------------------------------- Rosetten je Tier (KA10, Leopard; Regel 5: einmal je Tier erzeugt und gemerkt, nie je Bild neu)
+// Echtes Tier: Flanke und Rücken voller Rosetten (offene Ringe aus drei bis fünf Flecken, die Mitte etwas dunkler als das Fell, ohne Punkt darin wie beim
+// Jaguar), in versetzten Reihen; Rückgrat, Schulter, Hüfte, Hals und Beine mit kleinen Vollflecken, heller Bauch mit wenigen großen Vollflecken; Schwanz oben
+// gefleckt, zur Spitze hin Halbringe, Spitze oben schwarz, unten weiß. Beim Schwarzen Panther scheint dasselbe Muster nur dunkel durch (Farbe col.pat).
+// ros: {u Lage vom Becken (0) zur Schulter (1), d Tiefe vom Rücken (0) zum Bauch (1), r Größe, n Flecken, rot Drehung, gap Lücke} · solid: Vollflecken
+const ROS=new Map();
+function rosettesOf(D){const key=D.breed+'|'+D.seed;let S=ROS.get(key);if(S)return S;const SH=shapeOf(D),r=mulberry((D.seed^0x2b6e9d31)>>>0),ros=[],solid=[],Z=SH.patS||1;
+ const rows=[.24,.5,.75],per=Math.max(3,Math.round((SH.patN||16)*(.9+.2*r())/rows.length));
+ rows.forEach((d0,j)=>{for(let i=0;i<per;i++){const u=.04+.9*(i+.5*(j&1)+.3*r())/per;if(u>.95)continue;
+  ros.push({u,d:d0+(r()-.5)*.08+(.5-u)*.04,r:Z*(2.1+.5*r())*(j===2?.85:1),n:3+(r()<.4?1:0),rot:r()*TAU,gap:.55+.2*r()});}});
+ // Hüfte und Keule (um die Mitte des Beckens, Anteile von dessen Halbmesser: a nach hinten, b nach oben): Rosetten; Schulter: Vollflecken
+ const hip=[[.15,.55],[.6,.25],[.55,-.3],[.1,-.05]].map(([a,b])=>({a:a+(r()-.5)*.15,b:b+(r()-.5)*.15,r:Z*(2.1+.4*r()),n:3+(r()<.4?1:0),rot:r()*TAU,gap:.55+.2*r()}));
+ const sho=[[.25,.45],[.55,.1],[.35,-.3],[.65,-.45],[.05,-.55],[.0,.15]].map(([a,b])=>({a:a+(r()-.5)*.15,b:b+(r()-.5)*.15,r:Z*(.9+.4*r())}));
+ for(let i=0;i<9;i++)solid.push({u:.03+.92*(i+r())/9,d:.05+.05*r(),r:Z*(.9+.4*r())});// Rückgrat
+ for(let i=0;i<4;i++)solid.push({u:.14+.72*(i+r())/4,d:.88+.05*r(),r:Z*(1.2+.5*r())});// Bauch
+ const leg=[0,1,2,3].map(()=>Array.from({length:7},(_,i)=>({up:i<3,f:.12+.76*r(),s:(r()-.5)*1.1,r:Z*(.85+.35*r())})));
+ const thigh=[0,1].map(()=>[[.18,.32],[.45,-.38],[.72,.12]].map(([f,s])=>({f:f+(r()-.5)*.1,s:s+(r()-.5)*.2,r:Z*(1.9+.4*r()),n:3+(r()<.4?1:0),rot:r()*TAU,gap:.55+.2*r()})));// Keule: Rosetten
+ const tail=[];for(let v=.1;v<.58;v+=.11+.06*r())tail.push({v,s:(r()-.5)*.6,r:.6+.25*r()});
+ const rings=[];for(let v=.63+.03*r();v<.89;v+=.08+.03*r())rings.push(v);
+ const neck=Array.from({length:6},()=>({f:.12+.76*r(),s:.12+.76*r(),r:Z*(.85+.3*r())}));
+ S={ros,solid,hip,sho,leg,thigh,tail,rings,neck};if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
+KATZE.rosettesOf=rosettesOf;
 
 // ---------------------------------------------------------------- Grundformen im Pixelraster (Wunsch Thomas 27.11.2026: Pixelgrafik wie die Figuren und der Löwe aus 1.0)
 // Jede Form wird zeilenweise in ganze Rasterkästchen zerlegt (wie R und bone im Löwen aus 1.0, dist/lion.js), kein weicher Rand, kein Zurücklesen von Bildern.
@@ -165,6 +192,12 @@ const PB=[];
 function loadPts(pts){const n=pts.length;if(TM)for(let i=0;i<n;i++){const x=pts[i][0],y=pts[i][1];PB[i*2]=txf(x,y);PB[i*2+1]=tyf(x,y);}else for(let i=0;i<n;i++){PB[i*2]=pts[i][0];PB[i*2+1]=pts[i][1];}return n;}
 function poly(c,pts,col){c.fillStyle=col;c.beginPath();spansPoly(c,PB,loadPts(pts));c.fill();}
 function disk(c,x,y,r,col){c.fillStyle=col;c.beginPath();if(TM)spansDisk(c,txf(x,y),tyf(x,y),r*TS);else spansDisk(c,x,y,r);c.fill();}
+// Viele Flecken in einem Pfad und einem fill (KA10, Rosetten): spot(x,y,r) sammelt, spots(c,Farbe) füllt alle gesammelten auf einmal
+const SP=[];let SPn=0;
+function spots(c,col){if(!SPn)return;c.fillStyle=col;c.beginPath();for(let i=0;i<SPn;i+=3){const x=SP[i],y=SP[i+1],r=SP[i+2];if(TM)spansDisk(c,txf(x,y),tyf(x,y),r*TS);else spansDisk(c,x,y,r);}c.fill();SPn=0;}
+const spot=(x,y,r)=>{SP[SPn++]=x;SP[SPn++]=Math.min(y,G-r*.3);SP[SPn++]=r;};
+// Rosette (KA10): n Bögen aus dichten kleinen Flecken um die Mitte, dazwischen Lücken (gap Anteil eines Bogens), leicht flach gedrückt
+function ring(x,y,o){const k=TAU/o.n,len=k*o.gap,st=Math.max(2,Math.round(len*o.r/.8));for(let i=0;i<o.n;i++)for(let j=0;j<=st;j++){const an=o.rot+i*k+len*j/st;spot(x+Math.cos(an)*o.r,y+Math.sin(an)*o.r*.86,o.r*.12+.32);}}
 function rr(c,x,y,w,h,col){const g=GS;c.fillStyle=col;if(TM){const cx=txf(x+w/2,y+h/2),cy=tyf(x+w/2,y+h/2),W=Math.max(1,Math.round(w*TS/g)),H=Math.max(1,Math.round(h*TS/g));c.fillRect(Math.round(cx/g-W/2)*g,Math.round(cy/g-H/2)*g,W*g,H*g);return;}
  c.fillRect(Math.round(x/g)*g,Math.round(y/g)*g,Math.max(1,Math.round(w/g))*g,Math.max(1,Math.round(h/g))*g);}
 // Dünne Linie als Kette von Kästchen (wie bone im Löwen aus 1.0)
@@ -383,7 +416,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const LT=[1,0,0,1,0,0],TL=[1,0,0,1,0,0];// Lage beim Wenden: Rumpf und Schwanz
 function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000;
- const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,pcol=col.pat||'#1b120c';
+ const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=SH.pat==='rosette'&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
  // Wenden (KA2b): Ein Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird die Katze von vorn schmal und hoch statt zum Strich.
  // plain: Blick nach rechts ohne Wenden, dann wird wie bisher ohne Umrechnung gezeichnet.
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,fc=F*ch,zw=5.4*bk,plain=!Y&&F===1;
@@ -412,7 +445,13 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
   if(PS&&dq>.5){const B=PS.leg[(l.front?0:2)+(l.near?0:1)],fr=l.front,w1=(fr?14.5:19)*lw*bk,w2=(fr?9.6:10.8)*lw;// Querbinden: Oberarm/Schenkel, dazu Unterarm/Lauf
    for(let i=0;i<B.length;i++){const s=B[i],up=i<(fr?2:3),ax=up?l.jx:l.kx,ay=up?l.jy:l.ky,bx=up?l.kx:l.fx,by=up?l.ky:l.fy,f=up?s.f*.8+.15:s.f*.7,px=lerp(ax,bx,f),py=lerp(ay,by,f),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1;
     const nx=-dy/dl,ny=dx/dl,tx=dx/dl*s.w*.7,ty=dy/dl*s.w*.7,hw=(up?lerp(w1,w2,f):lerp(w2,(fr?6.2:5.6)*lw,f))/2,a=hw*.95,b=-hw*(s.l*2-1);
-    poly(c,[[px+nx*a-tx,gy(py+ny*a-ty)],[px+nx*a+tx,gy(py+ny*a+ty)],[px+nx*b+tx*.3+dx/dl*.6,gy(py+ny*b+ty*.3+dy/dl*.6)]],pcol);}}}
+    poly(c,[[px+nx*a-tx,gy(py+ny*a-ty)],[px+nx*a+tx,gy(py+ny*a+ty)],[px+nx*b+tx*.3+dx/dl*.6,gy(py+ny*b+ty*.3+dy/dl*.6)]],pcol);}}
+  if(RS&&dq>.5){const B=RS.leg[(l.front?0:2)+(l.near?0:1)],fr=l.front,w1=(fr?14.5:19)*lw*bk,w2=(fr?9.6:10.8)*lw,w3=(fr?6.2:5.6)*lw;// Vollflecken an Oberarm/Schenkel und Unterarm/Lauf
+   for(const s of B){const ax=s.up?l.jx:l.kx,ay=s.up?l.jy:l.ky,bx=s.up?l.kx:l.fx,by=s.up?l.ky:l.fy,f=s.up?.2+.7*s.f:.08+.75*s.f,dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,hw=(s.up?lerp(w1,w2,f):lerp(w2,w3,f))/2;
+    spot(lerp(ax,bx,f)-dy/dl*hw*s.s*.75,lerp(ay,by,f)+dx/dl*hw*s.s*.75,s.r*(s.up?1:.8));}
+   if(!fr){const T=RS.thigh[l.near?0:1],dx=l.kx-l.jx,dy=l.ky-l.jy,dl=Math.hypot(dx,dy)||1,P=o=>{const hw=lerp(w1,w2,o.f)/2;return [lerp(l.jx,l.kx,o.f)-dy/dl*hw*o.s,lerp(l.jy,l.ky,o.f)+dx/dl*hw*o.s];};
+    spots(c,pcol);for(const o of T){const [x,y]=P(o);spot(x,y,o.r*.7);}spots(c,mix(up,pcol,.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);}}
+   spots(c,pcol);}}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sb+(l.near?zw:-zw)*cb,LS=Y?[...R.legs].sort((p,q)=>dep(p)-dep(q)):R.legs;
  for(const l of LS)if(Y?dep(l)<0:!l.near)drawLeg(l);lay(0);
@@ -426,6 +465,11 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
   if(PS){const at=(A,v)=>{const f=v*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];};// Ringe, nach hinten breiter
    for(const v of PS.tail){const v1=Math.min(1,v+.035+.02*v);poly(c,[at(up,v),at(up,v1),at(dn,v1),at(dn,v)],pcol);}
    poly(c,[at(up,.93),up[n],dn[n],at(dn,.93)],pcol);}
+  if(RS){const at=(A,v)=>{const f=v*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];};// KA10: oben Flecken, dann Halbringe, Spitze oben schwarz, unten weiß
+   for(const s of RS.tail){const p=at(up,s.v),q=at(dn,s.v),k=.32+s.s*.3;spot(lerp(p[0],q[0],k),lerp(p[1],q[1],k),s.r*lerp(w0,w0*.45,s.v)*.42);}spots(c,pcol);
+   for(const v of RS.rings){const v1=Math.min(1,v+.04),a0=at(up,v),a1=at(up,v1),b0=at(dn,v),b1=at(dn,v1);poly(c,[a0,a1,[lerp(a1[0],b1[0],.62),lerp(a1[1],b1[1],.62)],[lerp(a0[0],b0[0],.62),lerp(a0[1],b0[1],.62)]],pcol);}
+   const e0=at(up,.92),e1=at(dn,.92),m0=[lerp(e0[0],e1[0],.55),lerp(e0[1],e1[1],.55)],m1=[lerp(up[n][0],dn[n][0],.55),lerp(up[n][1],dn[n][1],.55)];
+   poly(c,[e0,up[n],m1,m0],pcol);poly(c,[m0,m1,dn[n],e1],light);}
   if(SH.tail>.3){const tf=SH.tuft??1;disk(c,x,Math.min(y,-1.6),2.4*SH.tailW*tf,col.tuft);disk(c,x-1.2,Math.min(y+.8,-1.4),1.7*SH.tailW*tf,col.tuft);}lay(0);}
  // ---- Rumpf: Wirbelsäule als Bogen vom Becken zur Schulter; tiefer Brustkorb, schmale Taille, Widerrist
  const top=[],bot=[],n=14,mx=(hx+sx)/2+Nx*R.bend*2,my=(hy+sy)/2+Ny*R.bend*2,br=R.breathe*.3;
@@ -449,6 +493,8 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
  if(PS&&Math.abs(bc)>.5){const ax=bc*(sx+Tx*1.5),ay=Math.min(sy+Ty*1.5,-nw/2),bx=HX,by=Math.min(R.hcy,-6.5*SH.headS),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,nx=dy/dl*(bc<0?-1:1),ny=-dx/dl*(bc<0?-1:1);
   for(const s of PS.neck){const px=lerp(ax,bx,s.f),py=lerp(ay,by,s.f),hw=lerp(nw,13*SH.headS,s.f)/2;// vom Nacken nach unten, schmaler werdend
    poly(c,[[px+nx*hw-dx/dl*.9,gy(py+ny*hw-dy/dl*.9)],[px+nx*hw+dx/dl*.9,gy(py+ny*hw+dy/dl*.9)],[px+nx*hw*(1-2*s.l)+dx/dl*1.6,gy(py+ny*hw*(1-2*s.l)+dy/dl*1.6)]],pcol);}}
+ if(RS&&Math.abs(bc)>.5){const ax=bc*(sx+Tx*1.5),ay=Math.min(sy+Ty*1.5,-nw/2),bx=HX,by=Math.min(R.hcy,-6.5*SH.headS),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,nx=dy/dl*(bc<0?-1:1),ny=-dx/dl*(bc<0?-1:1);
+  for(const s of RS.neck){const hw=lerp(nw,13*SH.headS,s.f)/2*.8;spot(lerp(ax,bx,s.f)+nx*hw*(1-2*s.s),lerp(ay,by,s.f)+ny*hw*(1-2*s.s),s.r);}spots(c,pcol);}// KA10: Vollflecken am Hals
  lay(0);
  // heller Bauch (Katzen sind unten heller), dunklerer Rückenstreif
  if(strip){poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.6,gy(y+Ny*2.6)]).concat(bot.slice(1,n).reverse()),light);
@@ -457,7 +503,14 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
     P=(v,d)=>{const a=at(top,v),b=at(bot,v);return [lerp(a[0],b[0],d),gy(lerp(a[1],b[1],d))];};
    for(const st of PS.body){const L0=[],R0=[],d0=st.dy||0;for(let k=0;k<=4;k++){const s=k/4,uc=st.u+st.sl*s+st.wv*Math.sin(s*3.1),hw=st.w/2*(1-.82*s)*(st.dy?Math.sin(Math.PI*cl(s*.9+.1,0,1))+.2:1),d=d0+st.d*s;
      L0.push(P(uc-hw,d));R0.push(P(uc+hw,d));}
-    poly(c,L0.concat(R0.reverse()),pcol);}}}
+    poly(c,L0.concat(R0.reverse()),pcol);}}
+  if(RS){const at=(A,v)=>{const f=cl(v,0,1)*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];},
+    P=(v,d)=>{const a=at(top,v),b=at(bot,v);return [lerp(a[0],b[0],d),lerp(a[1],b[1],d)];},mid=mix(base,pcol,.28);
+   // KA10: Rosetten (Mitte etwas dunkler, dann der Ring aus Flecken mit einer Lücke), dazu Vollflecken an Rückgrat, Schulter, Hüfte und Bauch
+   const HP=o=>[hx+(-Tx*o.a+Nx*o.b)*rH,hy+(-Ty*o.a+Ny*o.b)*rH],SP2=o=>[sx+(Tx*o.a+Nx*o.b)*rS,sy+(Ty*o.a+Ny*o.b)*rS];
+   for(const o of RS.ros){const [x,y]=P(o.u,o.d);spot(x,y,o.r*.7);}for(const o of RS.hip){const [x,y]=HP(o);spot(x,y,o.r*.66);}spots(c,mid);
+   for(const o of RS.ros){const [x,y]=P(o.u,o.d);ring(x,y,o);}for(const o of RS.hip){const [x,y]=HP(o);ring(x,y,o);}
+   for(const o of RS.solid){const [x,y]=P(o.u,o.d);spot(x,y,o.r);}for(const o of RS.sho){const [x,y]=SP2(o);spot(x,y,o.r);}spots(c,pcol);}}
  else if(sb>.02)blob(sx,sy+rS*.55,rS*.5,light,-3*bk*cb);// von vorn: helle Brust zwischen den Vorderbeinen
  for(const l of LS)if(Y?dep(l)>=0:l.near)drawLeg(l);lay(0);
  // ---- Mähne: zottelige Büschel an Schulter, Brust, Hals und ums Gesicht; fest je Katze, flimmert nicht.
