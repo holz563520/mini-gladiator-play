@@ -81,6 +81,9 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
   for(k=0;k<48;k++)l.push(m);for(q in z)z[q].forEach(function(n){l[n]=m+q});return l})(),
  BAEUME_MM=['baum-olive','baum-olive','baum-olive-a','baum-olive-b','baum-olive-c','baum-zypresse','baum-zypresse','baum-zypresse-a','baum-zypresse-b','baum-zypresse-c',
   'busch-macchia','busch-macchia','busch-macchia-a','busch-macchia-a','busch-macchia-b','busch-macchia-c'];
+// N6c1b (Grasland, Thomas 01.12.2026, Zweig claude/at3-n6c1b-grassland): eigener Steppenboden boden:steppe-gras(-a…-e) statt boden-gras (Liste wie BODEN_MM,
+// 400er-Liste, gezählt 300: -a jedes 4., -b jedes 12., selten -c Schädel, -d Pfeil, -e Feuerring je 1/300), Gassen weg:'steppe-gasse', Pferdemarkt platz:'steppe-platz', Forum platzM:'steppe-forum'
+// mit bodenVar, Leitgebäude satzJe marble:'steppehalle' (Hordenhallen bk-steppehalle-*), Tempel ganz:'steppe'. Notausschalter: Angaben in der Graslandzeile entfernen.
 // N6c11b (Tundra, Thomas 30.11.2026, Zweig claude/at3-n6c11b-tundra): Gassen weg:'tundra-gasse' (Bohlenweg aus Treibholz), Plätze platz:'tundra-platz' (Kies mit
 // Feldsteinen), Marmorplätze platzM:'tundra-thing' (Thingsteine statt bk-marmor-boden); bodenVar wählt je Feld eine Variante nach Lage (wie grossWahl, ruhig häufig,
 // auffällig selten). satzJe marble:'sodehalle' (Leitgebäude und Grüfte als Sodenhallen), ganz:'tundra' (Tempel-Ganzbild tempel-…-tundra, fehlt es, das gemeinsame).
@@ -93,7 +96,7 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
 function satzVon(B,grund,kl){if(B.satz&&(kl===grund||(B.satzKlassen&&B.satzKlassen.indexOf(kl)>=0)))return B.satz;return B.satzJe&&B.satzJe[kl]||null}
 var BIOME={
  mediterranean:{klasse:'brick',dach:'sattel',wand:STEIN,satz:'putz',pflaster:true,felder:true,boden:BODEN_MM,weg:'boden-weg',baeume:BAEUME_MM,dichte:.16,feld:'bk-feld'},
- grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',satzKlassen:['brick'],bilder:'steppe',posten:'steppe',boden:['boden-gras'],weg:'boden-weg',baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
+ grassland:{klasse:'clay-wood',dach:'sattel',satz:'steppe',satzKlassen:['brick'],satzJe:{marble:'steppehalle'},ganz:'steppe',bilder:'steppe',posten:'steppe',boden:(function(){var m='steppe-gras',l=[],k;for(k=0;k<400;k++)l.push(k%300===11?m+'-c':k%300===137?m+'-d':k%300===251?m+'-e':k%4===1?m+'-a':k%12===6?m+'-b':m);return l})(),weg:'steppe-gasse',platz:'steppe-platz',platzM:'steppe-forum',bodenVar:{'steppe-gasse':{selten:[['d',1/45],['e',1/70],['f',1/90]],ruhig:[['',5],['a',1],['b',3],['c',3]]},'steppe-platz':{selten:[['d',1/60],['e',1/80],['f',1/90]],ruhig:[['',4],['a',3],['b',3],['c',2]]},'steppe-forum':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]}},baeume:['baum-pappel','busch-hasel'],dichte:.06,feld:'bk-feld'},
  broadleaf:{klasse:'clay-wood',dach:'sattel',wand:HOLZ,satz:'fachwerk',satzKlassen:['brick'],bilder:'laub',posten:'laub',boden:['boden-gras'],weg:'boden-erde',baeume:['baum-eiche-skizze','baum-buche','baum-apfel','busch-gruen'],dichte:.3,feld:'bk-feld'},
  desert:{klasse:'clay-wood',dach:'flach',wand:SAND,dachR:SAND,satz:'sandlehm',satzKlassen:['brick'],satzJe:{marble:'sandstein'},bilder:'wueste',posten:'wueste',boden:['boden-sand'],weg:'boden-sand',baeume:['baum-dattelpalme','busch-tamariske'],dichte:.03,feld:'boden-erde'},
  mountain:{klasse:'marble',dach:'sattel',dachR:HOLZ,satz:'gneis',satzKlassen:['brick','clay-wood'],satzJe:{marble:'gneis'},grossPlatz:{ab:4,o:'pflaster-gneis',m:'pflaster-gneisforum'},bilder:'berg',posten:'berg',boden:['boden-fels','boden-gras'],weg:'boden-weg',baeume:['baum-tanne','fels-block'],dichte:.14,feld:'bk-feld'},
@@ -3004,6 +3007,7 @@ function bodenVarIds(B){var L=[];if(B.platzM)L.push(B.platzM);if(B.bodenVar)Obje
 function grossIds(B,P){var L=[];if(B.gasse)L.push(B.gasse,B.gasse+'-a',B.gasse+'-b',B.gasse+'-c',B.gasse+'-d',B.gasse+'-e',B.gasse+'-f');if(B.leuchtturm&&P.leuchtturm)L.push(P.leuchtturm.id);if(B.grossPlatz&&(P.g|0)>=B.grossPlatz.ab)[B.grossPlatz.o,B.grossPlatz.m].forEach(function(id){var V=GROSS_VAR[id];L.push(id);if(V)V.selten.concat(V.ruhig).forEach(function(v){if(v[0])L.push(id+'-'+v[0])})});return L}
 ['','-a','-b','-c','-d','-e','-f'].forEach(function(v){SAUM_RANG['gasse-kueste'+v]=3});   // N6c7b: Gras und Feld fransen über den Muschelkies wie über boden-weg
 ['','-a','-b','-c','-d','-e','-f'].forEach(function(v){SAUM_RANG['savanne-gasse'+v]=3});   // N6c5b: Gras und Feld fransen über die Roterde wie über boden-weg
+['','-a','-b','-c','-d','-e'].forEach(function(v){SAUM_RANG['steppe-gras'+v]=12});['','-a','-b','-c','-d','-e','-f'].forEach(function(v){SAUM_RANG['steppe-gasse'+v]=3;SAUM_RANG['steppe-platz'+v]=3});   // N6c1b Grasland wie boden-gras/boden-weg   // N6c7b: Gras und Feld fransen über den Muschelkies wie über boden-weg
 function pflasterWahl(art,i,j,seed){var V=PFL_VAR[art],u=rausch(i,j,seed+131),k,s=0,id='pflaster-'+art;
  for(k=0;k<V.selten.length;k++){s+=V.selten[k][1];if(u<s)return id+'-'+V.selten[k][0]}
  u=(u-s)/(1-s);var g=0;V.ruhig.forEach(function(r){g+=r[1]});u*=g;for(k=0;k<V.ruhig.length;k++){u-=V.ruhig[k][1];if(u<0)break}var r=V.ruhig[Math.min(k,V.ruhig.length-1)][0];return r?id+'-'+r:id}

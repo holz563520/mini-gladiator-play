@@ -39297,6 +39297,996 @@
    "name": "Council Thatch Back Eave",
    "status": "uebernommen",
    "datei": "obj/bk-sumpfhalle-dach-auf-j-r.json"
+  },
+  {
+   "id": "steppe-gras",
+   "version": 3,
+   "typ": 20200,
+   "kat": "boden",
+   "name": "Steppe Grass",
+   "status": "skizze",
+   "datei": "obj/steppe-gras.json"
+  },
+  {
+   "id": "steppe-gras-a",
+   "version": 3,
+   "typ": 20201,
+   "kat": "boden",
+   "name": "Steppe Grass A",
+   "status": "skizze",
+   "datei": "obj/steppe-gras-a.json"
+  },
+  {
+   "id": "steppe-gras-b",
+   "version": 3,
+   "typ": 20202,
+   "kat": "boden",
+   "name": "Steppe Grass B",
+   "status": "skizze",
+   "datei": "obj/steppe-gras-b.json"
+  },
+  {
+   "id": "steppe-gras-c",
+   "version": 3,
+   "typ": 20203,
+   "kat": "boden",
+   "name": "Steppe Grass C",
+   "status": "skizze",
+   "datei": "obj/steppe-gras-c.json"
+  },
+  {
+   "id": "steppe-gras-d",
+   "version": 3,
+   "typ": 20204,
+   "kat": "boden",
+   "name": "Steppe Grass D",
+   "status": "skizze",
+   "datei": "obj/steppe-gras-d.json"
+  },
+  {
+   "id": "steppe-gras-e",
+   "version": 3,
+   "typ": 20205,
+   "kat": "boden",
+   "name": "Steppe Grass E",
+   "status": "skizze",
+   "datei": "obj/steppe-gras-e.json"
+  },
+  {
+   "id": "steppe-gasse",
+   "version": 3,
+   "typ": 20206,
+   "kat": "boden",
+   "name": "Steppe Lane",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse.json"
+  },
+  {
+   "id": "steppe-gasse-a",
+   "version": 3,
+   "typ": 20207,
+   "kat": "boden",
+   "name": "Steppe Lane A",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse-a.json"
+  },
+  {
+   "id": "steppe-gasse-b",
+   "version": 3,
+   "typ": 20208,
+   "kat": "boden",
+   "name": "Steppe Lane B",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse-b.json"
+  },
+  {
+   "id": "steppe-gasse-c",
+   "version": 3,
+   "typ": 20209,
+   "kat": "boden",
+   "name": "Steppe Lane C",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse-c.json"
+  },
+  {
+   "id": "steppe-gasse-d",
+   "version": 3,
+   "typ": 20210,
+   "kat": "boden",
+   "name": "Steppe Lane D",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse-d.json"
+  },
+  {
+   "id": "steppe-gasse-e",
+   "version": 3,
+   "typ": 20211,
+   "kat": "boden",
+   "name": "Steppe Lane E",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse-e.json"
+  },
+  {
+   "id": "steppe-gasse-f",
+   "version": 3,
+   "typ": 20212,
+   "kat": "boden",
+   "name": "Steppe Lane F",
+   "status": "skizze",
+   "datei": "obj/steppe-gasse-f.json"
+  },
+  {
+   "id": "steppe-platz",
+   "version": 3,
+   "typ": 20213,
+   "kat": "boden",
+   "name": "Horse Market Ground",
+   "status": "skizze",
+   "datei": "obj/steppe-platz.json"
+  },
+  {
+   "id": "steppe-platz-a",
+   "version": 3,
+   "typ": 20214,
+   "kat": "boden",
+   "name": "Horse Market Ground A",
+   "status": "skizze",
+   "datei": "obj/steppe-platz-a.json"
+  },
+  {
+   "id": "steppe-platz-b",
+   "version": 3,
+   "typ": 20215,
+   "kat": "boden",
+   "name": "Horse Market Ground B",
+   "status": "skizze",
+   "datei": "obj/steppe-platz-b.json"
+  },
+  {
+   "id": "steppe-platz-c",
+   "version": 3,
+   "typ": 20216,
+   "kat": "boden",
+   "name": "Horse Market Ground C",
+   "status": "skizze",
+   "datei": "obj/steppe-platz-c.json"
+  },
+  {
+   "id": "steppe-platz-d",
+   "version": 3,
+   "typ": 20217,
+   "kat": "boden",
+   "name": "Horse Market Ground D",
+   "status": "skizze",
+   "datei": "obj/steppe-platz-d.json"
+  },
+  {
+   "id": "steppe-platz-e",
+   "version": 3,
+   "typ": 20218,
+   "kat": "boden",
+   "name": "Horse Market Ground E",
+   "status": "skizze",
+   "datei": "obj/steppe-platz-e.json"
+  },
+  {
+   "id": "steppe-platz-f",
+   "version": 3,
+   "typ": 20219,
+   "kat": "boden",
+   "name": "Horse Market Ground F",
+   "status": "skizze",
+   "datei": "obj/steppe-platz-f.json"
+  },
+  {
+   "id": "steppe-forum",
+   "version": 3,
+   "typ": 20220,
+   "kat": "boden",
+   "name": "Clay Brick Court",
+   "status": "skizze",
+   "datei": "obj/steppe-forum.json"
+  },
+  {
+   "id": "steppe-forum-a",
+   "version": 3,
+   "typ": 20221,
+   "kat": "boden",
+   "name": "Clay Brick Court A",
+   "status": "skizze",
+   "datei": "obj/steppe-forum-a.json"
+  },
+  {
+   "id": "steppe-forum-b",
+   "version": 3,
+   "typ": 20222,
+   "kat": "boden",
+   "name": "Clay Brick Court B",
+   "status": "skizze",
+   "datei": "obj/steppe-forum-b.json"
+  },
+  {
+   "id": "steppe-forum-c",
+   "version": 3,
+   "typ": 20223,
+   "kat": "boden",
+   "name": "Clay Brick Court C",
+   "status": "skizze",
+   "datei": "obj/steppe-forum-c.json"
+  },
+  {
+   "id": "steppe-forum-d",
+   "version": 3,
+   "typ": 20224,
+   "kat": "boden",
+   "name": "Clay Brick Court D",
+   "status": "skizze",
+   "datei": "obj/steppe-forum-d.json"
+  },
+  {
+   "id": "bk-steppehalle-wand",
+   "version": 3,
+   "typ": 20225,
+   "kat": "wand",
+   "name": "Horde Hall Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-a",
+   "version": 3,
+   "typ": 20226,
+   "kat": "wand",
+   "name": "Horde Hall Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-a.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-b",
+   "version": 3,
+   "typ": 20227,
+   "kat": "wand",
+   "name": "Horde Hall Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-b.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-c",
+   "version": 3,
+   "typ": 20228,
+   "kat": "wand",
+   "name": "Horde Hall Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-c.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-d",
+   "version": 3,
+   "typ": 20229,
+   "kat": "wand",
+   "name": "Horde Hall Wall D",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-d.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-e",
+   "version": 3,
+   "typ": 20230,
+   "kat": "wand",
+   "name": "Horde Hall Wall E",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-e.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-f",
+   "version": 3,
+   "typ": 20231,
+   "kat": "wand",
+   "name": "Horde Hall Wall F",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-f.json"
+  },
+  {
+   "id": "bk-steppehalle-wand-oben",
+   "version": 3,
+   "typ": 20232,
+   "kat": "wand",
+   "name": "Horde Hall Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-wand-oben.json"
+  },
+  {
+   "id": "bk-steppehalle-fenster",
+   "version": 3,
+   "typ": 20233,
+   "kat": "wand",
+   "name": "Horde Hall Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-fenster.json"
+  },
+  {
+   "id": "bk-steppehalle-tuer",
+   "version": 3,
+   "typ": 20234,
+   "kat": "wand",
+   "name": "Horde Hall Gate",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-tuer.json"
+  },
+  {
+   "id": "bk-steppehalle-tuer-a",
+   "version": 3,
+   "typ": 20235,
+   "kat": "wand",
+   "name": "Horde Hall Gate A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-tuer-a.json"
+  },
+  {
+   "id": "bk-steppehalle-schild",
+   "version": 3,
+   "typ": 20236,
+   "kat": "einrichtung",
+   "name": "Horde Hall Sign",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-schild.json"
+  },
+  {
+   "id": "bk-steppehalle-rang",
+   "version": 3,
+   "typ": 20237,
+   "kat": "boden",
+   "name": "Clay Tiers",
+   "status": "skizze",
+   "datei": "obj/bk-steppehalle-rang.json"
+  },
+  {
+   "id": "bk-steppehalle-giebel",
+   "version": 3,
+   "typ": 20238,
+   "kat": "wand",
+   "name": "Horde Hall Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-giebel.json"
+  },
+  {
+   "id": "bk-steppehalle-giebel-ab",
+   "version": 3,
+   "typ": 20239,
+   "kat": "wand",
+   "name": "Horde Hall Gable Down",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-giebel-ab.json"
+  },
+  {
+   "id": "bk-steppehalle-giebel-auf",
+   "version": 3,
+   "typ": 20240,
+   "kat": "wand",
+   "name": "Horde Hall Gable Up",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-giebel-auf.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i",
+   "version": 3,
+   "typ": 20241,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-a",
+   "version": 3,
+   "typ": 20242,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-c",
+   "version": 3,
+   "typ": 20243,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-e",
+   "version": 3,
+   "typ": 20244,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I E",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-d",
+   "version": 3,
+   "typ": 20245,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I D",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-f",
+   "version": 3,
+   "typ": 20246,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I F",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-r",
+   "version": 3,
+   "typ": 20247,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I R",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-k",
+   "version": 3,
+   "typ": 20248,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I K",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-s",
+   "version": 3,
+   "typ": 20249,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I S",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-n",
+   "version": 3,
+   "typ": 20250,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I N",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-rs",
+   "version": 3,
+   "typ": 20251,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I RS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-rn",
+   "version": 3,
+   "typ": 20252,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I RN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-ks",
+   "version": 3,
+   "typ": 20253,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I KS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-i-kn",
+   "version": 3,
+   "typ": 20254,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down I KN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j",
+   "version": 3,
+   "typ": 20255,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-a",
+   "version": 3,
+   "typ": 20256,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-c",
+   "version": 3,
+   "typ": 20257,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-e",
+   "version": 3,
+   "typ": 20258,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J E",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-d",
+   "version": 3,
+   "typ": 20259,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J D",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-f",
+   "version": 3,
+   "typ": 20260,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J F",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-r",
+   "version": 3,
+   "typ": 20261,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J R",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-k",
+   "version": 3,
+   "typ": 20262,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J K",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-s",
+   "version": 3,
+   "typ": 20263,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J S",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-n",
+   "version": 3,
+   "typ": 20264,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J N",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-rs",
+   "version": 3,
+   "typ": 20265,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J RS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-rn",
+   "version": 3,
+   "typ": 20266,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J RN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-ks",
+   "version": 3,
+   "typ": 20267,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J KS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-ab-j-kn",
+   "version": 3,
+   "typ": 20268,
+   "kat": "dach",
+   "name": "Horde Hall Roof Down J KN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i",
+   "version": 3,
+   "typ": 20269,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-a",
+   "version": 3,
+   "typ": 20270,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-c",
+   "version": 3,
+   "typ": 20271,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-e",
+   "version": 3,
+   "typ": 20272,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I E",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-d",
+   "version": 3,
+   "typ": 20273,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I D",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-f",
+   "version": 3,
+   "typ": 20274,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I F",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-r",
+   "version": 3,
+   "typ": 20275,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I R",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-k",
+   "version": 3,
+   "typ": 20276,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I K",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-s",
+   "version": 3,
+   "typ": 20277,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I S",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-n",
+   "version": 3,
+   "typ": 20278,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I N",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-rs",
+   "version": 3,
+   "typ": 20279,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I RS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-rn",
+   "version": 3,
+   "typ": 20280,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I RN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-ks",
+   "version": 3,
+   "typ": 20281,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I KS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-i-kn",
+   "version": 3,
+   "typ": 20282,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up I KN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j",
+   "version": 3,
+   "typ": 20283,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-a",
+   "version": 3,
+   "typ": 20284,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-c",
+   "version": 3,
+   "typ": 20285,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-e",
+   "version": 3,
+   "typ": 20286,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J E",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-d",
+   "version": 3,
+   "typ": 20287,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J D",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-f",
+   "version": 3,
+   "typ": 20288,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J F",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-r",
+   "version": 3,
+   "typ": 20289,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J R",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-k",
+   "version": 3,
+   "typ": 20290,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J K",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-s",
+   "version": 3,
+   "typ": 20291,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J S",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-n",
+   "version": 3,
+   "typ": 20292,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J N",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-rs",
+   "version": 3,
+   "typ": 20293,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J RS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-rn",
+   "version": 3,
+   "typ": 20294,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J RN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-ks",
+   "version": 3,
+   "typ": 20295,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J KS",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-auf-j-kn",
+   "version": 3,
+   "typ": 20296,
+   "kat": "dach",
+   "name": "Horde Hall Roof Up J KN",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-flach",
+   "version": 3,
+   "typ": 20297,
+   "kat": "dach",
+   "name": "Horde Hall Flat Roof",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-flach.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-flach-a",
+   "version": 3,
+   "typ": 20298,
+   "kat": "dach",
+   "name": "Horde Hall Flat Roof A",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-flach-a.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-flach-c",
+   "version": 3,
+   "typ": 20299,
+   "kat": "dach",
+   "name": "Horde Hall Flat Roof C",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-flach-c.json"
+  },
+  {
+   "id": "bk-steppehalle-dach-flach-d",
+   "version": 3,
+   "typ": 20300,
+   "kat": "dach",
+   "name": "Horde Hall Flat Roof D",
+   "status": "uebernommen",
+   "datei": "obj/bk-steppehalle-dach-flach-d.json"
+  },
+  {
+   "id": "bk-steppehalle-boden",
+   "version": 3,
+   "typ": 20301,
+   "kat": "boden",
+   "name": "Horde Hall Floor",
+   "status": "skizze",
+   "datei": "obj/bk-steppehalle-boden.json"
+  },
+  {
+   "id": "tempel-klein-vorn-steppe",
+   "version": 3,
+   "typ": 20302,
+   "kat": "anlage",
+   "name": "Hall of the Crowned Beast",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-steppe.json"
+  },
+  {
+   "id": "tempel-klein-hinten-steppe",
+   "version": 3,
+   "typ": 20303,
+   "kat": "anlage",
+   "name": "Crowned Beast Hall Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-steppe.json"
+  },
+  {
+   "id": "tempel-klein-vorn-steppe-i",
+   "version": 3,
+   "typ": 20304,
+   "kat": "anlage",
+   "name": "Hall of the Crowned Beast I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-steppe-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-steppe-i",
+   "version": 3,
+   "typ": 20305,
+   "kat": "anlage",
+   "name": "Crowned Beast Hall Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-steppe-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-steppe",
+   "version": 3,
+   "typ": 20306,
+   "kat": "anlage",
+   "name": "Great Crowned Beast Hall",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-steppe.json"
+  },
+  {
+   "id": "tempel-gross-hinten-steppe",
+   "version": 3,
+   "typ": 20307,
+   "kat": "anlage",
+   "name": "Great Crowned Beast Hall Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-steppe.json"
+  },
+  {
+   "id": "tempel-gross-vorn-steppe-i",
+   "version": 3,
+   "typ": 20308,
+   "kat": "anlage",
+   "name": "Great Crowned Beast Hall I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-steppe-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-steppe-i",
+   "version": 3,
+   "typ": 20309,
+   "kat": "anlage",
+   "name": "Great Crowned Beast Hall Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-steppe-i.json"
   }
  ]
 }
