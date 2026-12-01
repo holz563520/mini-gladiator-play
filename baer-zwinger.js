@@ -23,6 +23,7 @@ const ACTS={
  rattle:{de:'Am Gitter rütteln',en:'rattles the bars',dur:[2.6,4]},rub:{de:'Rücken am Pfosten schubbern',en:'scratches its back on the post',dur:[5,8]},
  lick:{de:'Pfoten lecken',en:'licks its paws',dur:[4,7]},fish:{de:'Fressen: Fisch',en:'eats a fish',dur:[6,9]},
  bone:{de:'Fressen: Knochen',en:'gnaws a bone',dur:[6,10]},honey:{de:'Fressen: Honigtopf',en:'raids the honey pot',dur:[6,9]},
+ bamboo:{de:'Fressen im Sitzen: Bambus',en:'eats bamboo sitting down',dur:[8,12]},fruit:{de:'Fressen im Sitzen: Früchte',en:'eats fruit sitting down',dur:[6,9]},// B11
  drink:{de:'Trinken',en:'drinks',dur:[3.5,5.5]},scent:{de:'Wittern',en:'scents the air',dur:[4,6]},
  hum:{de:'Brummen',en:'grumbles',dur:[3,5]},roar:{de:'Brüllen',en:'roars',dur:[3,4]},
  yawn:{de:'Gähnen',en:'yawns',dur:[3.4,3.4]},shake:{de:'Sich schütteln',en:'shakes itself off',dur:[1.5,1.9]}};
@@ -34,7 +35,11 @@ function weights(D,last){const s=D.stats,w=s.wild/100,m=s.mut/100,au=s.ausdauer/
  const W={pace:.6+w*1.8,sway:.3+w*.8,sit:1.3,back:.4+(1-w)*.7,sleep:.7+(1-au)*1.4,barsup:.5+m*.8,rattle:.2+w*1.4+m*.4,rub:.8,lick:.8,
   fish:.6,bone:.6,honey:.5,drink:.8,scent:.9,hum:.5+(1-m)*.4,roar:.2+w*1.1+m*.6,yawn:.5,shake:.4};
  if(last)W[last]*=.12;if(last==='sleep'||last==='back'){W.yawn+=2.5;W.shake+=1.5;W.sit+=1;}if(last==='drink')W.shake+=1;
- if(last==='rattle'||last==='roar')W.pace+=1;return W;}
+ if(last==='rattle'||last==='roar')W.pace+=1;
+ // B11: Panda frisst fast nur Bambus und sitzt dabei, der Brillenbär sitzt und frisst Früchte; andere Sorten wählen das nie von selbst
+ const ba=B.breed(D.breed)?.bauart;if(ba==='D'){W.bamboo=2.6;W.fish*=.2;W.bone*=.2;W.sit+=.6;W.pace*=.6;}else if(ba==='C'){W.fruit=1.5;W.fish*=.6;}
+ return W;}
+Z.weights=weights;// für Tests
 function pickW(W){let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0)return k;}return 'sit';}
 
 // ---------------------------------------------------------------- Käfig und Bär
@@ -63,6 +68,7 @@ function plan(c,k){const a=c.a,H=c.H,E=ext(c),f=a.facing||1,s=Math.random()<.5?-
  case 'drink':{const tx=-H+16*E.sz;S.push({walk:tx+(E.front-6*E.sz)},{face:-1},{main:D,fn:'drink'});break;}
  case 'fish':case 'bone':{const fx=H*.3;S.push({walk:fx-f*0},{pose:'lie'},{main:D,fn:k,food:k});break;}
  case 'honey':{S.push({walk:H*.05},{pose:'sit'},{main:D,fn:'honey',food:'honey'});break;}
+ case 'bamboo':case 'fruit':S.push({pose:'sit'},{main:D,fn:k,food:k});break;
  case 'scent':S.push({pose:'rear'},{main:D,fn:'scent'});break;
  case 'hum':S.push({main:D,fn:'hum'});break;
  case 'roar':S.push({pose:Math.random()<.45?'rear':'stand'},{main:D,fn:'roar'});break;
@@ -150,6 +156,12 @@ function mainOver(c,fn,tl,u,e,dt){const a=c.a,O=c.ov||(c.ov={}),t=Z.t,ph=c.mainS
   const cyc=(tl*.42+ph)%1,dip=sm(cl((cyc-.0)/.25,0,1))*(1-sm(cl((cyc-.35)/.2,0,1))),lift=sm(cl((cyc-.35)/.2,0,1))*(1-sm(cl((cyc-.85)/.15,0,1)));
   const tx=l.fx+(px/a.P.sz-l.fx)*dip+(mx-l.fx)*.85*lift,ty=l.fy+(py-l.fy)*dip+(my-l.fy)*.85*lift;O.nx=(tx-l.fx)*e;O.ny=(ty-l.fy)*e;O.na=-.8*lift*e;
   O.ne=(-.25+.12*lift-.15*dip)*e;O.he=(-.2-.15*dip)*e;O.mouth=(.12+.3*lift*(.5+.5*Math.sin(tl*TAU*2)))*e;c.honeyPaw=lift>.2||dip>.5;break;}
+ case 'bamboo':case 'fruit':{// B11: sitzt aufrecht, hält das Futter mit der nahen Vorderpranke vor das Maul (Panda: Stange schräg, mit dem Daumenballen gehalten),
+  // beißt ab (Kopf vor, Maul auf), zieht den Kopf zurück und kaut mit kleinen schnellen Kieferbewegungen; die andere Pranke ruht auf dem Bauch
+  const R=R0(),l=R.legs[3],o=R.legs[1],hs=(a.SH||B.shapeOf(a.bear)).headS,mx=R.hcx+4*hs,my=R.hcy+10*hs,cyc=(tl*(fn==='bamboo'?.38:.3)+ph)%1;
+  const bite=sm(cl(cyc/.18,0,1))*(1-sm(cl((cyc-.24)/.14,0,1))),chew=cyc>.3?.5+.5*Math.sin(tl*TAU*3.2):0;
+  O.nx=(mx-l.fx)*.9*e;O.ny=(my-l.fy)*.9*e;O.na=-1.15*e;O.fx=(R.cx+6-o.fx)*.35*e;O.fy=(R.hcy+16*hs-o.fy)*.3*e;
+  O.ne=(-.14+.05*bite)*e;O.he=(-.32-.12*bite)*e;O.mouth=(bite*.5+chew*.18)*e;O.ear=.2*e;c.eatPaw=e>.5;break;}
  case 'drink':{// Kopf tief ins Wasser, schöpft mit der Zunge (kurzes Nicken)
   const lp=Math.sin(tl*TAU*2.2);O.ne=(-.95+.04*lp)*e;O.he=(-.45+.04*lp)*e;O.wx=-3*e;O.wy=0;O.hy=1.5*e;O.p=-.1*e;O.mouth=(.18+.12*lp)*e;O.ear=-.2*e;
   if(Math.random()<dt*3*e)dust(c,'drop');break;}
@@ -198,6 +210,14 @@ function helmet(c,x,y,k){R(c,x-4.4*k,y-5*k,8.8*k,4*k,'#6d6a62');R(c,x-5*k,y-1.4*
 function fish(c,x,y,k,left,f){const L=Math.max(.15,left);R(c,x-6*k*L*f,y-2.6*k,12*k*L,2.6*k,'#8aa0a8');R(c,x-6*k*L*f,y-2.6*k,12*k*L,.9*k,'#c8d6da');
  if(left>.4)R(c,x+(f>0?5*k:-7*k),y-3.2*k,2*k,3.8*k,'#6c8088');if(left<.8)R(c,x-1*k,y-1.6*k,3*k,1*k,'#a0322a');R(c,x-(f>0?7:-5)*k*L,y-3.6*k,2*k,4.6*k,'#5e7078');}
 function bone(c,x,y,k){R(c,x-6*k,y-1.6*k,12*k,1.6*k,'#e7dcc2');R(c,x-7*k,y-2.6*k,2.2*k,2.6*k,'#e7dcc2');R(c,x+4.8*k,y-2.6*k,2.2*k,2.6*k,'#e7dcc2');R(c,x-2*k,y-1.6*k,3*k,.8*k,'#8a2a20');}
+// B11 Bambusstange: vom Pfotenballen schräg zum Maul, oben angebissen; wird beim Fressen kürzer, unten hängen ein paar Blätter
+function stalk(c,x0,y0,x1,y1,k,left,f){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,L=l*(.55+.65*Math.max(0,left)),bx=x0-ux*9*k,by=y0-uy*9*k,n=Math.max(4,Math.round((L+9*k)/2));
+ for(let i=0;i<=n;i++){const v=i/n,x=bx+ux*(L+9*k)*v,y=by+uy*(L+9*k)*v;R(c,Math.round(x-1.2*k),Math.round(y-1.2*k),Math.max(2,2.4*k),Math.max(2,2.4*k),i%5===2?'#8fa04a':'#6f8a34');}
+ for(let j=0;j<3;j++){const x=bx+ux*(2+j*3)*k,y=by+uy*(2+j*3)*k;for(let i=1;i<6;i++)R(c,Math.round(x-f*i*1.4*k),Math.round(y+i*(.6+.3*j)*k),Math.max(2,1.6*k),Math.max(1,1*k),j%2?'#5e7a2c':'#7d9a3e');}
+ R(c,Math.round(bx+ux*(L+9*k)-1.2*k),Math.round(by+uy*(L+9*k)-1.2*k),Math.max(2,2.4*k),Math.max(2,2.4*k),'#c7c78a');}
+// B11 Frucht (Brillenbär): rund, rot bis orange, wird beim Fressen kleiner
+function fruitIn(c,x,y,k,left){const r=Math.max(1.5,(2.2+1.6*Math.max(0,left))*k);R(c,Math.round(x-r),Math.round(y-r),Math.round(2*r),Math.round(2*r),'#c4522a');R(c,Math.round(x-r*.5),Math.round(y-r*.7),Math.max(1,Math.round(r*.6)),Math.max(1,Math.round(r*.5)),'#e8873f');
+ if(left<.6)R(c,Math.round(x+r*.2),Math.round(y-r*.2),Math.max(1,Math.round(r*.7)),Math.max(1,Math.round(r*.8)),'#f0d090');R(c,Math.round(x-.5*k),Math.round(y-r-1.5*k),Math.max(1,Math.round(k)),Math.max(1,Math.round(1.6*k)),'#4a5a22');}
 function pot(c,x,y,k,level){R(c,x-5*k,y-9*k,10*k,9*k,'#9a5a2a');R(c,x-6*k,y-10*k,12*k,2*k,'#7a4420');R(c,x-4*k,y-7*k,2*k,5*k,'#b87438');R(c,x-4.6*k,y-10.6*k,9.2*k,1*k,'#e0a530');
  if(level>.3)R(c,x+3*k,y-9*k,1.4*k,3*k*level,'#e0a530');}
 function bars(c,x0,x1,y0,y1,shake,i){const j=shake?Math.round(Math.sin(Z.t*TAU*6.2)*1.5*shake):0;
@@ -231,6 +251,8 @@ Z.draw=function(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=Z.t;c.i
     if(F&&cage.cur&&cage.cur.main){const f=a.facing||1,l=Rg.legs[3],ux=px+f*l.fx*sz*k,uy=fy;const left=1-(t-F.t0)/(F.t1-F.t0);
      if(F.kind==='fish')fish(c,ux+f*4*sz*k,uy,u*sz*2.1,left,f);
      else if(F.kind==='bone'){bone(c,ux+f*4*sz*k,uy,u*sz*1.6);F.x=(ux+f*4*sz*k-cx)/k;}
+     if((F.kind==='bamboo'||F.kind==='fruit')&&cage.eatPaw){const hs=(a.SH||B.shapeOf(a.bear)).headS,qx=ux,qy=fy+(l.fy-1)*sz*k,mxp=px+f*(Rg.hcx+8*hs)*sz*k,myp=fy+(Rg.hcy+4*hs)*sz*k;
+      if(F.kind==='bamboo')stalk(c,qx,qy,mxp,myp,u*sz,left,f);else fruitIn(c,qx+f*1*sz*k,qy-2*sz*k,u*sz,left);}
      if(F.kind==='honey'&&cage.honeyPaw)R(c,ux+f*2*sz*k,fy+(l.fy+1)*sz*k,4*sz*k,2*sz*k,'#e0a530');}
     if(cage.act==='sleep'&&cage.cur&&cage.cur.main){zzz(c,px+(a.facing||1)*(ext(cage).front-10*sz)*k,fy-30*sz*k,t,k);}}
    for(const p of cage.dust)R(c,cx+p.x*k,fy+p.y*k,2,2,p.col);

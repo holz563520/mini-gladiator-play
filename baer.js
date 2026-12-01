@@ -105,6 +105,15 @@ const SLOTH={head:'sloth',mark:'sloth',chest:'Y',L:40,leg:1.1,bulk:.9,hump:0,bel
 // Notausschalter ?baerB10=0: beide Lippenbären gelten wieder als nicht gebaut (alter Stand)
 const B10_OFF=typeof location!=='undefined'&&/[?&]baerB10=0/.test(location.search);
 if(!B10_OFF&&!B9_OFF){SHAPES_BY.sloth=SLOTH;SHAPES_BY.slothlanka={...SLOTH,chest:'V',L:39,leg:1.08,bulk:.86,headS:1,snout:1.16,ear:1.1,claw:6,shag:1.5,legW:.9,tail:1.4};}
+// B11 Brillenbär (Bauart C): mittelgroß, schlanker als der Braunbär, lange Vorderbeine, kaum Buckel, kurze Schnauze mit steiler Stirn,
+// runde Ohren, mäßig zottelig; helle Brille um die Augen und Zeichnung über Kehle und Brust (BAER.MARKS.spec in dist/baer-koepfe.js).
+// B11 Panda (Bauart D): rund und gedrungen, sehr großer breiter Kopf (Kaumuskeln), kurze Schnauze, kurze dicke Beine, kein Buckel,
+// schwarze Beine und Schultergurt (Fellfarbe leg, Gurt über BAER.MARKS.panda), kurzer heller Schwanz; Qinling braun statt schwarz, kleinerer Kopf.
+const SPEC={head:'spec',mark:'spec',L:40,leg:1.06,bulk:.92,hump:.8,belly:.4,neck:12,headS:1.08,snout:.7,ear:.85,stop:1.2,claw:3.8,shag:.7,legW:.95,tail:.7};
+const PANDA={head:'panda',mark:'panda',L:39,leg:1.0,bulk:1.08,hump:0,belly:1.4,neck:11,headS:1.28,snout:.6,ear:1.05,stop:1.4,claw:3.3,shag:.35,legW:1.1,tail:.95};
+// Notausschalter ?baerB11=0: Brillenbär und beide Pandas gelten wieder als nicht gebaut (alter Stand)
+const B11_OFF=typeof location!=='undefined'&&/[?&]baerB11=0/.test(location.search);
+if(!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.spectacled=SPEC;SHAPES_BY.panda=PANDA;SHAPES_BY.pandaqinling={...PANDA,L:38.5,bulk:1.05,headS:1.2,snout:.62,ear:1,legW:1.06};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -130,7 +139,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib'])if(coat[k])colors[k]=k==='claw'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg'])if(coat[k])colors[k]=k==='claw'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
@@ -309,7 +318,7 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,seed=D.seed%1000,q=a.q||0,qx=a.qx||0;
  // Wenden: Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird der Bär von vorn breit statt schmal
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,ts=bc,zw=8.5*bk;
- const base=col.base,light=col.light,shade=col.shade,dark=col.dark,legC=mix(base,dark,.34),farC=mix(dark,shade,.45),clawC=col.claw;
+ const base=col.base,light=col.light,shade=col.shade,dark=col.dark,legC=col.leg||mix(base,dark,.34),farC=col.leg?mix(col.leg,'#000000',.32):mix(dark,shade,.45),clawC=col.claw;// leg: eigene Beinfarbe (B11 Panda)
  c.save();c.translate(px,py);c.scale(k,k);
  if(!opt.noShadow){c.fillStyle='#1c140c50';c.beginPath();c.ellipse(face*ts*R.cx*sz,1.2,(L*.5+18+R.lie*8)*sz*(1-cl(R.p,0,1.4)*.35)*Math.max(.42,Math.abs(ts)),(4.2+R.lie)*sz,0,0,TAU);c.fill();}
  c.scale(face*sz,sz);GS=(opt.px||BAER.PX)/sz;MST.length=0;
@@ -323,7 +332,7 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
    const mx=bx+dx*len*.55-dy*len*.05,my=by+dy*len*.55+dx*len*.05+len*.08;seg(c,bx,by,mx,gy(my),.85,clawC);seg(c,mx,gy(my),mx+dx*len*.38-dy*len*.3,gy(my+dy*len*.38+dx*len*.3+len*.42),.6,clawC);}
   else seg(c,bx,by,bx+dx*len*.8-dy*len*.12,gy(by+dy*len*.8+dx*len*.12+len*.28),.75,clawC);}M[4]=bs*z0;}
   // Farbe nach Tiefe: beim Wenden wird das nahe Bein zum fernen, ohne Farbsprung
- const upN=mix(base,legC,.35);
+ const upN=col.leg||mix(base,legC,.35);
  function drawLeg(l){const dz=l.near?1:-1,dq=Math.round(cl((dz*cb+1)/2+(l.front?.5:-.3)*sb,0,1)*8)/8,cc=dq>=1?legC:dq<=0?farC:mix(farC,legC,dq),up=dq>=1?upN:dq<=0?farC:mix(farC,upN,dq);lay(dz*zw);
   if(l.front){limb(c,l.jx,Math.min(l.jy,-8*lw*bk),l.kx,l.ky,16*lw*bk,12.5*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,12.5*lw,10.4*lw,cc);
    const dx=Math.cos(l.ang),dy=-Math.sin(l.ang),pr=3.1*lw,x0=l.fx-dx*1.2,y0=l.fy-dy*1.2+2.2,x1=l.fx+dx*6.6,y1=l.fy+dy*6.6+2.2,gp=y=>Math.min(y,-pr);

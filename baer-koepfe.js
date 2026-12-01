@@ -242,4 +242,100 @@ BAER.COATS.sloth=[
  {id:'black',name:'Shaggy Black',w:5,base:'#1d1917',light:'#4a3f37',shade:'#121010',dark:'#070606',muzzle:'#cfc6b6',bib:'#e6ded0',claw:'#efe9dc'},
  {id:'rusty',name:'Rusty Tips',w:2,base:'#2a201a',light:'#5e4634',shade:'#1a1411',dark:'#0b0908',muzzle:'#cbbfaa',bib:'#e3d8c3',claw:'#efe9dc'},
  {id:'grizzled',name:'Grizzled',w:1,base:'#2b2826',light:'#5f5853',shade:'#1b1918',dark:'#0b0a0a',muzzle:'#d3ccbf',bib:'#ece6da',claw:'#efe9dc'}];
+// ---------------------------------------------------------------- Brillenbär (Bauart C) und Panda (Bauart D), B11
+// Echtes Tier Brillenbär: runder Kopf mit kurzer Schnauze und steiler Stirn, runde Ohren, schwarzbraunes Fell; cremefarbene „Brille“
+// um die Augen, bei jedem Bären anders (ganz, offen, mit Streifen über die Backe), Zeichnung läuft über Kehle und Brust.
+// Echtes Tier Panda: sehr großer breiter Kopf (Kaumuskeln für Bambus), kurze Schnauze, schwarze runde Ohren, schwarze Augenflecken,
+// die nach außen unten hängen, kleine dunkle Augen; schwarze Beine und Schultergurt (Fellfarbe leg), sonst weiß (Qinling: braun auf hellbraun).
+const hrK=(i,s)=>{const v=Math.sin(i*12.9898+s*.731)*43758.5453;return v-Math.floor(v);};
+const glassesOf=D=>Math.floor(hrK(3,D.seed||1)*3);// 0 ganze Brille, 1 offen (nur vorn und unten), 2 mit Streifen über die Backe
+function roundHead(c,D,SH,col,o,pd){const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,blk=col.leg||dark,cr=col.bib||mz,e=SH.ear,sn=SH.snout,st=SH.stop,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const R=pd?8.7:8,tip=(pd?7.4:6.8)+8*sn,tooth='#e8dcc0',mzS=mix(mz,shade,.45),earF=pd?mix(blk,'#000000',.3):mix(dark,shade,.4);
+ disk(c,-3.8-1*eb+.4*ef,-7.2+1.2*eb,(pd?3.1:2.6)*e*(1-.2*eb),earF);// fernes Ohr
+ disk(c,-1.4,3.2,R-.4,base);disk(c,0,-.4,R,base);// Backen (Panda: dicke Kaumuskeln), runder Schädel
+ poly(c,[[-1,-R+.1],[3.6,-R+.9],[5.6+st*.3,-5.2-st*.5],[7.2,-3.2],[tip-1,-2.6],[tip+.2,-1.4],[tip+.4,.6],[tip-.6,2.6],[tip-3,3.8],[6,5.4],[2,R-1.2],[-3,R-1.8]],base);// steile Stirn, kurze Schnauze
+ poly(c,[[5.4,-2.4],[7,-3.2],[tip-1.1,-2.5],[tip+.1,-1.4],[tip+.3,.6],[tip-.7,2.4],[tip-3,3.5],[6,4.4],[4.6,1.6]],mz);
+ poly(c,[[4.6,1.6],[6,4.4],[tip-3,3.5],[tip-2.4,4.6],[5.8,5.6],[3.6,4]],mzS);// Kinn im Schatten
+ if(m<.03)seg(c,tip-.4,1.5,6.4,2.7,.55,mix(dark,'#000000',.3));// Maulspalte
+ else{const jx0=5,jy0=2.8,an=m*.8,jl=tip-1.1-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.5,1.25],[tip-.4,2.5],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#3a1512');
+  push(jx0,jy0,an);if(m>.4)poly(c,[[1.4,-.5],[jl-1.8,-1.4],[jl-.7,-1.2],[jl-1.4,-.4],[1.6,.6]],'#b65c53');// Zunge
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.7],[.6,2.5],[-3.4,2.6]],mzS);poly(c,[[jl-4.2,-.72],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.7]],mz);
+  poly(c,[[jl-2.3,-.95],[jl-1.3,-1.05],[jl-1.7,-2.4]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);rr(c,jl-4.4,-1.25,1.8,.6,tooth);// Eckzahn, Schneidezahn, breite Backenzähne
+  pop();}
+ if(lp>.03){poly(c,[[tip-4.6,2.2],[tip-.6,1.35],[tip-.5,1.3-1.3*lp],[tip-4.4,2.1-1.2*lp]],'#6a2420');rr(c,tip-4.3,2.1-.9*lp,1.4,.2+.8*lp,tooth);rr(c,tip-1.4,1.4-.8*lp,.8,.2+.7*lp,tooth);
+  if(lp>.3){seg(c,tip-3.2,-2.6,tip-3.7,-1.3,.5,mzS);seg(c,tip-4.6,-2.7,tip-5.2,-1.3,.5,mzS);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-2.9,1.75-.9*lp],[tip-1.8,1.5-.9*lp],[tip-2.2,3.3]],tooth);// Eckzahn oben
+ poly(c,[[tip-1.6,-2.8+f.nose],[tip+.3,-2+f.nose],[tip+.5,0+f.nose*.5],[tip-1,-.4+f.nose*.5]],'#141010');// Nase
+ if(pd){// Augenfleck: hängt nach hinten unten, das Auge sitzt oben vorn darin
+  poly(c,[[2.2,-5.5],[4.8,-5.8],[6.2,-4.4],[6,-2.6],[4.6,-1],[2.6,.8],[1.2,.2],[1,-2.6]],blk);
+  if(f.blink>.5)rr(c,3.8,-3.6,1.6,.5,mix(blk,lt,.25));else{rr(c,4,-4.4,1.3,1.3,'#0a0808');rr(c,4.5,-4.4,.5,.5,'#d9d2c6');}}
+ else{const v=glassesOf(D);// Brille: Ring um das Auge, Steg über den Nasenrücken, bei manchen ein Streifen über die Backe zur Kehle
+  poly(c,[[1.2,-6.4],[4.8,-6.8],[6.8,-4.6],[6.6,-2],[4.8,-.3],[1.8,-.6],[.4,-3.4]],cr);
+  if(v===1)poly(c,[[0,-7],[3.6,-7.2],[3.2,-4.6],[1.4,-3.6],[0,-4]],base);
+  seg(c,5.8,-4.6,tip-2.4,-2.7,.9,cr);seg(c,6.4,-2.6,tip-2.6,-1,.7,mix(cr,mz,.5));
+  if(v===2)seg(c,3.4,-1.6,1.8,4.6,1.3,cr);
+  poly(c,[[2.6,-4.9],[4.8,-5.1],[5.5,-3.6],[4.7,-2.2],[2.8,-2.3]],base);// dunkles Fell um das Auge, die Brille bleibt als Ring
+  if(f.blink>.5)rr(c,3.4,-3.6,1.6,.5,shade);else{rr(c,3.7,-4.2,1.2,1.2,'#0c0806');rr(c,4.1,-4.2,.5,.5,'#7a6a58');}
+  seg(c,2.4,-5.8+.5*lp,5,-6+.5*lp,.6,mix(cr,base,.4));}// Braue
+ // nahes Ohr: rund; beim Panda schwarz und dick befellt
+ {const x=-3-1.4*eb+.5*ef,y=-7.4+1.6*eb-.3*ef,r=(pd?3.3:2.9)*e*(1-.2*eb);
+  if(pd){disk(c,x,y,r,blk);disk(c,x+.3,y+.4,r*.45,mix(blk,'#000000',.4));}else{disk(c,x,y,r,base);disk(c,x+.2,y+.3,1.5*e*(1-.3*eb),mix(dark,shade,.5));}}
+ if(!pd&&SH.shag>0){seg(c,-6.8,1.8,-7.8,5,.9,shade);seg(c,-4.8,4.6,-5.6,7.4,.9,shade);}// Nackenfell
+}
+function roundFront(c,D,SH,col,o,pd){const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,blk=col.leg||dark,cr=col.bib||mz,e=SH.ear,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0';
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.4,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.6+dn,sn=3.9+.9*SH.snout,W=pd?9.8:8.7;
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(6.6+1*eb)-yw*1.4,y=-6.4+1.6*eb-.4*ef,r=(pd?3.4:2.9)*e*far;
+  if(pd){disk(c,x,y,r,blk);disk(c,x-sd*.3,y+.4,r*.45,mix(blk,'#000000',.4));}else{disk(c,x,y,r,base);disk(c,x-sd*.2,y+.3,1.5*e*far,mix(dark,shade,.5));}};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ poly(c,[[-6.8,-6],[6.8,-6],[W,-1],[W-.2,4.4],[5.6,7.8],[-5.6,7.8],[-W+.2,4.4],[-W,-1]],base);disk(c,0,-1.2,8.4,base);// breiter runder Schädel
+ const v=pd?0:glassesOf(D);
+ for(const sd of [-1,1]){const x=ex+sd*3.7,far=sd*yw<0?1-.35*Math.abs(yw):1;
+  if(pd)poly(c,[[x-sd*1.3,-5.6],[x+sd*1.9*far,-5.3],[x+sd*2.8*far,-2.4],[x+sd*1.9*far,.6],[x+sd*.2,.2],[x-sd*1.5,-2.8]],blk);// Augenfleck hängt nach außen unten
+  else{poly(c,[[x-1.9,-5.4],[x+1.9,-5.4],[x+2.4,-3],[x+1.8,-1.1],[x-1.8,-1.1],[x-2.4,-3]],cr);if(v===1)rr(c,x-sd*.2-(sd>0?0:2.4),-5.8,2.4,2.2,base);
+   if(v===2)seg(c,x+sd*1.6,-1.4,x+sd*2.6,4.4,1.2,cr);rr(c,x-1.2,-4.4,2.4,2.4,mix(base,dark,.3));}}
+ if(!pd)rr(c,ex-1.6,-3.6,3.2,1,cr);// Steg der Brille
+ poly(c,[[mx-3.4+ex*.2,-1.8],[mx+3.4+ex*.2,-1.8],[mx+sn,my],[mx+sn-1.2,my+sn-.4],[mx-sn+1.2,my+sn-.4],[mx-sn,my]],mz);// kurze Schnauze
+ if(m>=.03){const h=1+4.2*m;rr(c,mx-2.6,my+1.2,5.2,h,'#3a1512');if(m>.4)rr(c,mx-1.4,my+1.2+h*.5,2.8,h*.5,'#b65c53');
+  rr(c,mx-2.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx+1.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx-3,my+1.2+h,6,1.7,mix(mz,shade,.45));}
+ else{rr(c,mx-.4,my+.6,.9,1.6,mix(dark,'#000000',.3));rr(c,mx-2.4,my+2.1,4.8,.8,mix(dark,'#000000',.3));}
+ if(lp>.03){rr(c,mx-2.8,my+1,5.6,.4+1*lp,'#6a2420');rr(c,mx-2.6,my+1.2,5.2,.3+.7*lp,tooth);}
+ rr(c,mx-2,my-1.8+f.nose*.5,4,2.2,'#141010');// Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.7-.6;if(f.blink>.5)rr(c,x-.2,-3.1,1.5,.5,pd?mix(blk,lt,.25):shade);else{rr(c,x,-3.8,1.2,1.2,'#0a0808');rr(c,x+.4,-3.8,.5,.5,pd?'#d9d2c6':'#7a6a58');}}
+}
+BAER.HEADS.spec=(c,D,SH,col,o)=>roundHead(c,D,SH,col,o,false);BAER.HEADS_FRONT.spec=(c,D,SH,col,o)=>roundFront(c,D,SH,col,o,false);
+BAER.HEADS.panda=(c,D,SH,col,o)=>roundHead(c,D,SH,col,o,true);BAER.HEADS_FRONT.panda=(c,D,SH,col,o)=>roundFront(c,D,SH,col,o,true);
+// Brillenbär: helle Zeichnung über Kehle und Brust (von der Seite ein Streifen vom Kinn die Kehle hinab bis vorn an die Brust, von vorn ein Latz)
+BAER.MARKS.spec=(c,g)=>{const {col,bc,x0,y0,x1,y1,w0,w1,gy,sx,sy,Tx,Ty,Nx,Ny,seed}=g,bk=g.SH.bulk,cr=col.bib||col.muzzle,crS=mix(cr,col.shade,.45),side=Math.abs(bc),r=13.6*bk,wv=.7+.6*hrK(5,seed);
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1;let px=-dy/l,py=dx/l;if(py>0){px=-px;py=-py;}// px,py zeigt zum Nacken, die Kehle liegt gegenüber
+ const K=(u,o)=>{const w=(w0+(w1-w0)*u)/2;return [x0+dx*u-px*(w-o),gy(y0+dy*u-py*(w-o))];};
+ if(side>.5){const k=(side-.5)/.5,out=[],inn=[];
+  for(let i=0;i<=5;i++){const u=.9-i*.16,wd=(1.4+1.1*Math.sin(Math.PI*i/9))*wv*(.5+.5*k);out.push(K(u,.4));inn.push(K(u,.4+wd));}
+  for(let i=0;i<=5;i++){const an=.35+i*.12,wd=(2.4-1.6*i/5)*wv*bk*(.5+.5*k);out.push(B(an,r+.4));inn.push(B(an,r+.4-wd));}
+  poly(c,[...out,...inn.reverse()],cr);const e0=K(.6,.6+1.4*wv),e1=B(.6,r-1.2*wv);seg(c,e0[0],e0[1],e1[0],e1[1],.6,crS);}
+ else{const k=1-side*.6,hs=g.SH.headS,cx=(x0+x1)/2+bc*2,top=y1+7.8*hs,R=5.2*bk*wv;
+  poly(c,[[cx-2*k,top],[cx+2*k,top],[cx+R*k,top+R*.9],[cx+R*.6*k,top+R*1.7],[cx,top+R*2],[cx-R*.6*k,top+R*1.7],[cx-R*k,top+R*.9]],cr);rr(c,cx-.4,top+R*1.2,.8,R*.6,crS);}
+};
+// Panda: schwarzer Schultergurt, der von den schwarzen Vorderbeinen über die Schultern läuft (Kopf und Hals bleiben hell)
+BAER.MARKS.panda=(c,g)=>{const {col,bc,gy,sx,sy,Tx,Ty,Nx,Ny}=g,bk=g.SH.bulk,blk=col.leg||col.dark,side=Math.abs(bc),r=13.6*bk-.4;
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ if(side>.5){const pts=[];for(let i=0;i<=5;i++)pts.push(B(-2.05+i*.15,r));// über die Schultern
+  pts.push(B(-.8,r*.62),B(-.15,r*.5),B(.3,r*.7));for(let i=0;i<=8;i++)pts.push(B(.35+i*.2,r));// vorn an der Kehle vorbei, unten um die Brust
+  pts.push(B(2.3,r*.55),B(2.9,r*.45),B(-2.6,r*.6));poly(c,pts,blk);}
+ else{const k=1-side*.6,cx=bc*sx,cy=sy+1.5*bk,R=12.5*bk;// von vorn: Gurt über beide Schultern, unter dem Kopf die Brust
+  poly(c,[[cx-R*1.1*k,cy-R*.55],[cx-R*.45*k,cy-R*.95],[cx+R*.45*k,cy-R*.95],[cx+R*1.1*k,cy-R*.55],[cx+R*1.05*k,cy+R*.5],[cx-R*1.05*k,cy+R*.5]],blk);}
+};
+// Fell: Brillenbär schwarz bis schwarzbraun mit cremefarbener Brille; Panda weiß mit schwarzen Beinen, Ohren, Augenflecken und Gurt;
+// Qinling-Panda dunkelbraun auf hellbraun
+BAER.COATS.spectacled=[
+ {id:'black',name:'Black',w:5,base:'#1f1b18',light:'#473e36',shade:'#14110f',dark:'#080706',muzzle:'#c7b088',bib:'#e8d8b0',claw:'#cbbd9e'},
+ {id:'brownblack',name:'Black Brown',w:3,base:'#2f241c',light:'#554336',shade:'#1e1712',dark:'#0e0a08',muzzle:'#c4aa80',bib:'#e4d0a0',claw:'#cbbd9e'},
+ {id:'faint',name:'Faint Glasses',w:1,base:'#231e1a',light:'#4a4038',shade:'#161210',dark:'#090807',muzzle:'#a99572',bib:'#c2ab7e',claw:'#cbbd9e'}];
+BAER.COATS.panda=[
+ {id:'pied',name:'Black and White',w:5,base:'#e8e4d9',light:'#f7f5ee',shade:'#c2bbac',dark:'#2a2826',muzzle:'#dad4c7',leg:'#1d1c1b',claw:'#cfc7b6'},
+ {id:'cream',name:'Cream and Black',w:2,base:'#e4d9c3',light:'#f2ead9',shade:'#bdb199',dark:'#2c2925',muzzle:'#d6cab2',leg:'#22201e',claw:'#cfc7b6'}];
+BAER.COATS.pandaqinling=[
+ {id:'tan',name:'Brown and Tan',w:5,base:'#c8b398',light:'#dccab3',shade:'#a28f78',dark:'#3b2b20',muzzle:'#c0ac93',leg:'#4a3527',claw:'#cfc0a6'},
+ {id:'pale',name:'Pale Brown',w:2,base:'#d5c5ae',light:'#e6d8c5',shade:'#ac9c87',dark:'#433226',muzzle:'#ccbaa3',leg:'#5b4333',claw:'#cfc0a6'}];
 })();
