@@ -124,7 +124,7 @@ var BIOME={
  swamp:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'sumpf',satzKlassen:['brick'],satzJe:{marble:'sumpfhalle'},bilder:'sumpf',posten:'sumpf',boden:['boden-erde','boden-gras'],weg:'sumpf-steg',platz:'sumpf-deck',platzM:'sumpf-ratsdeck',bodenVar:{'sumpf-steg':{selten:[['d',1/70],['e',1/80],['f',1/90]],ruhig:[['',6],['a',3],['b',2],['c',2]]},'sumpf-deck':{selten:[['a',1/25],['b',1/30],['c',1/35],['d',1/60],['e',1/120],['f',1/150]],ruhig:[['',5],['g',3],['h',3]]},'sumpf-ratsdeck':{selten:[['b',1/40],['c',1/50]],ruhig:[['',4],['a',3],['d',2]]}},baeume:['blume-schilf','busch-gruen','baum-lianen'],dichte:.2,feld:'boden-erde',wasser:true},
  rainforest:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:GRUEN,satz:'palm',satzKlassen:['brick'],satzJe:{marble:'langhaus'},ganz:'regen',bilder:'regen',posten:'regen',boden:['boden-gras'],weg:'regen-gasse',platz:'regen-platz',platzM:'regen-ritual',bodenVar:{'regen-gasse':{selten:[['d',1/50],['e',1/120],['f',1/120]],ruhig:[['',8],['a',3],['b',1],['c',2]]},'regen-platz':{selten:[['d',1/90],['e',1/150],['f',1/200]],ruhig:[['',6],['a',2],['b',1],['c',3]]},'regen-ritual':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',2]]}},baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'boden-sand',baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true},
- tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',satzKlassen:['brick'],satzJe:{marble:'sodehalle'},ganz:'tundra',bilder:'tundra',posten:'tundra',boden:['boden-erde','boden-gras'],weg:'tundra-gasse',platz:'tundra-platz',platzM:'tundra-thing',bodenVar:{'tundra-gasse':{selten:[['a',1/25],['d',1/60],['e',1/90],['f',1/70]],ruhig:[['',6],['b',1],['c',3]]},'tundra-platz':{selten:[['a',1/22],['d',1/100],['e',1/120],['f',1/150]],ruhig:[['',6],['b',1],['c',3]]},'tundra-thing':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]}},baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
+ tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',satzKlassen:['brick'],satzJe:{marble:'sodehalle'},ganz:'tundra',bilder:'tundra',posten:'tundra',felder:true,flurJe:'tundra',bodenWahl:'tundra',zaun:'-sode',boden:['tundra-moos','tundra-moos-a','tundra-moos-b','tundra-geroell','tundra-geroell-a','tundra-schnee','tundra-schnee-a'],weg:'tundra-gasse',platz:'tundra-platz',platzM:'tundra-thing',bodenVar:{'tundra-gasse':{selten:[['a',1/25],['d',1/60],['e',1/90],['f',1/70]],ruhig:[['',6],['b',1],['c',3]]},'tundra-platz':{selten:[['a',1/22],['d',1/100],['e',1/120],['f',1/150]],ruhig:[['',6],['b',1],['c',3]]},'tundra-thing':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]}},baeume:['busch-gruen','fels-block'],dichte:.04,feld:'boden-erde'},
  snow:{klasse:'marble',dach:'flach',posten:'schnee',boden:['boden-fels'],weg:'boden-fels',baeume:['fels-block'],dichte:.03,feld:'boden-fels',nurAussenposten:true}};
 // Baustile der Kulturen (daten/ortsbilder.json, zweite Achse): überschreiben Bauklasse, Dach und Farben; Boden und Pflanzen bleiben vom Biom.
 var STILE={
@@ -2681,7 +2681,7 @@ function flurTempo(P,i,j,profil,opt){var id=flurArt(P,i,j);if(!id)return null;va
 // Notausschalter opt.pferch:false. Kosten: einmal je Ort, linear in der Zahl der Pferchfelder.
 var PFERCH_FUSS=70,ZAUN_SEITE=['nord','west','sued','ost'],ZAUN_D=[[0,-1],[-1,0],[0,1],[1,0]];
 function pferchZaun(P,opt){if(!P.flur||!hofBildAn(P,opt)||(opt&&(opt.pferch===false||opt.feldbild===false)))return;
- var W=P.W,WW=W*W,Z=P.zellen,FZ=P.flur.z,HZ=P.hoehe,seed=P.seed>>>0,k,i,j,s;
+ var W=P.W,WW=W*W,Z=P.zellen,FZ=P.flur.z,HZ=P.hoehe,seed=P.seed>>>0,k,i,j,s,ZS=BIOME[P.biom]&&BIOME[P.biom].zaun||'';   // N6c11c Sodenwall (Tundra: zaun:'-sode')
  var pen=function(i,j){return i>=0&&j>=0&&i<W&&j<W&&FELD_BILD[flurArt(P,i,j)]==='feld-pferch'};
  var bau=new Uint8Array(WW);P.bauten.forEach(function(b){for(var y=Math.max(0,b.j);y<Math.min(W,b.j+b.h);y++)for(var x=Math.max(0,b.i);x<Math.min(W,b.i+b.w);x++)bau[y*W+x]=1});
  var rang=function(i,j,von){if(i<0||j<0||i>=W||j>=W)return 0;var q=j*W+i,c=Z.charAt(q);if(bau[q]||pen(i,j))return 0;if(HZ&&HZ.charAt(q)!==HZ.charAt(von))return 0;
@@ -2698,7 +2698,7 @@ function pferchZaun(P,opt){if(!P.flur||!hofBildAn(P,opt)||(opt&&(opt.pferch===fa
  Object.keys(M).forEach(function(q){q=+q;var qi=q%W,qj=(q/W)|0,hz=HZ?HZ.charCodeAt(q)-48:0;
   for(var s3=0;s3<4;s3++){var tor=tore.some(function(t){return t[0]===qi&&t[1]===qj&&t[2]===s3});if(!(M[q]&(1<<s3))&&!tor)continue;
    var u=rausch(qi*4+s3,qj,seed+241),v=tor?'':u<1/12?'-b':u<.3?'-a':'';
-   var d={id:'pferch-'+(tor?'gatter':'zaun')+'-'+ZAUN_SEITE[s3]+v+(BIOME[P.biom]&&BIOME[P.biom].pferchZu&&!(opt&&opt.feldJe===false)?BIOME[P.biom].pferchZu:''),i:qi,j:qj,rolle:'pferch'};if(HZ)d.hz=hz;P.dinge.push(d)}});
+   var d={id:'pferch-'+(tor?'gatter':'zaun')+'-'+ZAUN_SEITE[s3]+ZS+v+(BIOME[P.biom]&&BIOME[P.biom].pferchZu&&!(opt&&opt.feldJe===false)?BIOME[P.biom].pferchZu:''),i:qi,j:qj,rolle:'pferch'};if(HZ)d.hz=hz;P.dinge.push(d)}});
  var KK=Object.keys(M).map(Number).sort(function(a,b){return a-b});
  P.flur.zaun={k:KK,m:KK.map(function(q){return M[q].toString(16)}).join(''),tore:tore,kanten:kanten,fehlt:fehlt}}
 function zaunMaske(z,q){var lo=0,hi=z.k.length-1;while(lo<=hi){var m=(lo+hi)>>1;if(z.k[m]===q)return parseInt(z.m.charAt(m),16);if(z.k[m]<q)lo=m+1;else hi=m-1}return 0}
@@ -2991,7 +2991,7 @@ function dauerDing(P,k,i,j){var u=rausch(i,j,P.seed+231),v=rausch(i,j,P.seed+233
   if((ax==='i'?j:i)&1){var di=ax==='i'?0:1,dj=1-di;if(flurArt(P,i-di,j-dj)===k||flurArt(P,i+di,j+dj)===k)return null}return 'rebstock'+(ax==='j'?'-j':'')+(v<.05?'-b':v<.35?'-a':'')}
  if(k==='bacchant-grove'){if(u>.55)return null;return 'bacchant-ranke'+(v<.06?'-b':v<.25?'-a':'')}
  return null}
-function dauerDinge(P,opt){var B=BIOME[P.biom];if(!P.flur||!B||!B.felder||(opt&&(opt.dauer===false||opt.feldbild===false)))return;P.dauer=1;
+function dauerDinge(P,opt){var B=BIOME[P.biom];if(!P.flur||!B||!B.felder||(opt&&(opt.dauer===false||opt.feldbild===false)))return;P.dauer=1;var TJ=FELD_JE[B.flurJe];if(TJ&&TJ.dinge&&opt.gestell!==false)TJ.dinge(P);   // N6c11c
  var W=P.W,alt={};for(var h in HAIN)alt[HAIN[h]]=1;
  P.dinge=P.dinge.filter(function(d){return !(alt[d.id]&&d.rolle&&DAUER_BILD[flurArt(P,d.i,d.j)])});   // alte Bäume im Schachbrett (vor N6b4c2)
  var HZ=P.hoehe;for(var j=0;j<W;j++)for(var i=0;i<W;i++){var k=flurArt(P,i,j);if(!k||!DAUER_BILD[k])continue;var id=dauerDing(P,k,i,j);if(!id)continue;
@@ -3007,7 +3007,8 @@ function flurBildBiom(P,B,i,j){var k=flurArt(P,i,j),b=k&&B.flurBild[k];if(!b)ret
  if(B.flurReihe&&B.flurReihe[b]&&feldAchse(P,i,j)==='j')b+='-j';
  var bl=B.flurBlock&&B.flurBlock[b];if(bl){var v=bl[Math.floor(rausch(i>>2,j>>2,P.seed+241)*bl.length)%bl.length];if(v)return b+'-'+v}
  var V=B.bodenVar&&B.bodenVar[b];return V?bodenVarWahl(V,b,i,j,(P.seed|0)+7):b}
-function feldBild(P,i,j){var BB=BIOME[P.biom];if(BB&&BB.flurBild)return flurBildBiom(P,BB,i,j);var id=flurArt(P,i,j),b=id&&(FELD_BILD[id]||(P.dauer&&DAUER_BILD[id]));if(!b)return null;
+function feldBild(P,i,j){var BB=BIOME[P.biom];if(BB&&BB.flurBild)return flurBildBiom(P,BB,i,j);var id=flurArt(P,i,j),TJ=id&&BB&&FELD_JE[BB.flurJe];if(TJ)return TJ.bild(P,i,j);   // N6c11c eigene Feldbilder des Bioms
+ var b=id&&(FELD_BILD[id]||(P.dauer&&DAUER_BILD[id]));if(!b)return null;
  if(b==='feld-garten'&&rausch(i>>1,j>>1,P.seed+211)<.4)b='feld-huelsen';   // Hülsenfrüchte als Beete im Gemüsegarten (Thomas 23.11.2026)
  var V=FELD_VAR[b],u=rausch(i,j,P.seed+217),s=0,k,o=FELD_REIHE[b]&&feldAchse(P,i,j)==='j'?b+'-j':b;
  for(k=0;k<V.selten.length;k++){s+=V.selten[k][1];if(u<s)return o+'-'+V.selten[k][0]}
@@ -3044,6 +3045,37 @@ DAUER_IDS.forEach(function(id){SAUM_RANG[id]=/^feld-bacchant/.test(id)?6:8});
 Object.keys(BIOME).forEach(function(b){var B=BIOME[b];if(B.feldJe)FELD_IDS.forEach(function(id){for(var m in B.feldJe)if(id===m||id.indexOf(m+'-')===0)SAUM_RANG[B.feldJe[m]+id.slice(m.length)]=SAUM_RANG[id]});   // N6c4c
  if(B.feldKultur)for(var k in B.feldKultur){var K=B.feldKultur[k];SAUM_RANG[K.id]=K.rang;K.selten.concat(K.ruhig).forEach(function(v){if(v[0])SAUM_RANG[K.id+'-'+v[0]]=K.rang})}
  if(B.zonen)B.zonen.arten.forEach(function(A,z){A.ruhig.concat(A.selten).forEach(function(r){if(!/^boden-/.test(r[0]))SAUM_RANG[r[0]]=B.zonen.rang[z]})})});   // N6b4c2   // N6b4c1: Weide fast wie Gras, Pferch wie Erde
+// N6c11c Tundra-Umland (Thomas 01.12.2026, Zweig claude/at3-n6c11c-tundra): Biome mit flurJe malen ihre Flur mit eigenen Feldbildern statt FELD_BILD
+// (Kulturen und Wirtschaft bleiben wie in landwirtschaft.json: Tundra „kaum“, die Flur kommt aus chicken-coop und stable). Art je Fleck (wackliges
+// Raster TU_RASTER, Anteile TU_ART, Vorschlag Regel 11): karge Gerste, Rüben, Moosweide, Flechtenweide, Torfstich, leerer Rentierpferch; Reihen wie
+// Mittelmeer (feldAchse), Varianten nach Lage (ruhig häufig, auffällig selten). Pferche (Kultur mit Bild feld-pferch) liegen hinter Sodenwällen
+// (pferchZaun mit BIOME.zaun '-sode'), Trockengestelle stehen innen auf Gersten-, Torf- und Weideflecken (TU_GESTELL je Feld). Naturboden über
+// BODEN_WAHL: Moos, Geröll und Schnee in weichen Flecken, Säume Moos > Geröll > Schnee. Kosten: je Feld ein paar Rauschwerte beim Malen.
+// Notausschalter: flurJe/bodenWahl/zaun in der Tundra-Zeile entfernen bzw. opt.feldbild:false, opt.bodenWahl:false, opt.gestell:false.
+var TU_FELD={'tundra-gerste':{selten:[['b',1/45]],ruhig:[['',3],['a',2]],reihe:1},'tundra-rueben':{selten:[['b',1/35]],ruhig:[['',3],['a',2]],reihe:1},
+ 'tundra-moosweide':{selten:[['c',1/60]],ruhig:[['',3],['a',2],['b',1]]},'tundra-flechte':{selten:[],ruhig:[['',2],['a',1]]},
+ 'tundra-torf':{selten:[['b',1/25]],ruhig:[['',2],['a',1]]},'tundra-pferch':{selten:[['a',1/8]],ruhig:[['',1]]}},
+ TU_ART=[['tundra-torf',.1],['tundra-moosweide',.24],['tundra-flechte',.12],['tundra-pferch',.12],['tundra-rueben',.16],['tundra-gerste',.26]],
+ TU_RASTER=6,TU_GESTELL=1/6,TU_SCHNEE=.32,TU_GEROELL=.43;
+function tundraArt(P,i,j){var s=P.seed|0,oi=Math.floor(saumRausch(j/4,i/4,s+305)*4),oj=Math.floor(saumRausch(i/4,j/4,s+307)*4),
+  u=rausch(Math.floor((i+oi)/TU_RASTER),Math.floor((j+oj)/TU_RASTER),s+303),k;for(k=0;k<TU_ART.length-1;k++){u-=TU_ART[k][1];if(u<0)break}return TU_ART[k][0]}
+function tundraFeld(P,i,j){var b=tundraArt(P,i,j),V=TU_FELD[b],u=rausch(i,j,P.seed+217),s=0,k,o=V.reihe&&feldAchse(P,i,j)==='j'?b+'-j':b;
+ for(k=0;k<V.selten.length;k++){s+=V.selten[k][1];if(u<s)return o+'-'+V.selten[k][0]}
+ u=(u-s)/(1-s);var g=0;V.ruhig.forEach(function(r){g+=r[1]});u*=g;for(k=0;k<V.ruhig.length;k++){u-=V.ruhig[k][1];if(u<0)break}
+ var r=V.ruhig[Math.min(k,V.ruhig.length-1)][0];return r?o+'-'+r:o}
+function tundraDinge(P){var W=P.W,z=P.flur.z,Z=P.zellen,HZ=P.hoehe,j,i,q;
+ for(j=1;j<W-1;j++)for(i=1;i<W-1;i++){var k0=j*W+i,c=z.charAt(k0);if(c==='.'||!/[fp]/.test(Z.charAt(k0)))continue;
+  if((z.charAt(k0-1)===c)+(z.charAt(k0+1)===c)+(z.charAt(k0-W)===c)+(z.charAt(k0+W)===c)<1)continue;   // nicht auf Einzelfeldern (Gestell ist begehbar wie das Feld, Gatter bleibt frei)
+  var u=rausch(i,j,P.seed+321);if(u>=TU_GESTELL)continue;var a=tundraArt(P,i,j),v=u/TU_GESTELL,id=null;
+  if(a==='tundra-gerste')id=v<.15?'tundra-gestell-b':'tundra-gestell';else if(a==='tundra-torf')id=v<.5?'tundra-gestell-b':'tundra-gestell-a';else if(a==='tundra-moosweide'||a==='tundra-pferch')id='tundra-gestell-a';
+  if(!id)continue;var d={id:id,i:i,j:j,rolle:'gestell'};if(HZ)d.hz=HZ.charCodeAt(k0)-48;P.dinge.push(d)}}
+function tundraBoden(i,j,s){var n=saumRausch(i/7,j/7,s+311)*.7+saumRausch(i/2.5,j/2.5,s+313)*.3,u=rausch(i,j,s+317);
+ if(n<TU_SCHNEE)return u<.35?'tundra-schnee-a':'tundra-schnee';if(n<TU_GEROELL)return u<.4?'tundra-geroell-a':'tundra-geroell';var m=saumRausch(i/3,j/3,s+319);return m<.36?'tundra-moos-b':m>.64?'tundra-moos-a':'tundra-moos'}
+var FELD_JE={tundra:{bild:tundraFeld,dinge:tundraDinge,ids:(function(){var L=[];Object.keys(TU_FELD).forEach(function(b){var V=TU_FELD[b];(V.reihe?['','-j']:['']).forEach(function(o){
+  V.selten.concat(V.ruhig).forEach(function(v){L.push(b+o+(v[0]?'-'+v[0]:''))})})});return L})()}},
+ BODEN_WAHL={tundra:tundraBoden};
+FELD_JE.tundra.ids.forEach(function(id){SAUM_RANG[id]=/^tundra-(moosweide|flechte)/.test(id)?9:/^tundra-(pferch|torf)/.test(id)?5:8});
+['','-a','-b'].forEach(function(v){SAUM_RANG['tundra-moos'+v]=12;SAUM_RANG['tundra-geroell'+v]=2;SAUM_RANG['tundra-schnee'+v]=1});
 var SAUM_MERK=typeof WeakMap!=='undefined'?new WeakMap():null;
 function saumRausch(x,y,s){var xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=rausch(xi,yi,s),b=rausch(xi+1,yi,s),c=rausch(xi,yi+1,s),d=rausch(xi+1,yi+1,s);
  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
@@ -3455,7 +3487,8 @@ function elemente(P,hole,opt){opt=opt||{};var SN=schneeAn(opt),hole0=hole;if(SN)
   if(BUF&&innen&&c==='g'&&BUF[j*W+i])c='e';if(c==='e'&&P.schlamm&&innen)return schlammWahl(i,j,P.seed>>>0);   // N6b5a Erde unter Buden, Schlammböden
   if(PK&&innen){var pc=PK[j*W+i];if(pc){if(pc===2)return 'pflaster-basalt-a';if(pc===3)return 'pflaster-basalt-b';return pflasterWahl(pc===1?'basalt':pc===4?'gasse':pc===5?'platz':'marmor',i,j,P.seed|0)}}
   if(UL){if(innen&&(c==='f'||c==='p')){var uf=umlandFeld(P,UL,i,j);if(uf)return uf}if(c==='g'||c==='u'||c==='v')return umlandBoden(P,UL,c,i,j)}   // N6c7c Küste
-  if(c==='g'){if(FB&&innen&&P.dauer){var fh=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fh)return fh}if(ZN)return zonenWahl(ZN,i,j,P.seed|0);var l=B.boden;return l[Math.floor(rausch(i,j,P.seed+1)*l.length*(l.length>1?.75:1))%l.length]}
+  if(c==='g'){if(FB&&innen&&P.dauer){var fh=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fh)return fh}if(ZN)return zonenWahl(ZN,i,j,P.seed|0);if(B.bodenWahl&&BODEN_WAHL[B.bodenWahl]&&opt.bodenWahl!==false)return BODEN_WAHL[B.bodenWahl](i,j,P.seed|0);   // N6c11c
+  var l=B.boden;return l[Math.floor(rausch(i,j,P.seed+1)*l.length*(l.length>1?.75:1))%l.length]}
   if(FB&&innen&&(c==='f'||c==='p')){var fb=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fb)return fb}   // N6b4c1 (Hainboden N6b4c2 oben bei 'g')
   if(P.matsch&&innen&&P.matsch.charAt(j*W+i)==='1')return schlammWahl(i,j,P.seed>>>0);   // Auflage Schlamm
   if(GP&&innen){var gp=c==='o'||(c==='q'&&GP.q!==false)?GP.o:c==='m'?GP.m:null;if(gp)return grossWahl(gp,i,j,P.seed|0)}   // N6c4 Gebirge ab Marktflecken
@@ -3643,7 +3676,7 @@ function kacheln(r,K){K=K||256;var L=[],ty,tx,y;for(ty=0;ty<r.h;ty+=K)for(tx=0;t
 // Kennzahlen eines Plans für Anzeige und Tests
 function zaehle(P){var n={haeuser:0,mauer:0,besondere:0,dinge:P.dinge.length};P.bauten.forEach(function(b){if(b.rolle==='house'||b.rolle==='shack')n.haeuser++;else if(b.rolle==='mauer')n.mauer++;else n.besondere++});return n}
 // Alle Kartei-Kennungen, die ein Plan braucht (Editor lädt nur diese)
-function kennungen(P){var bk=BK(),s={},B=BIOME[P.biom];B.boden.concat([B.weg,B.platz||B.weg,P.feld||'bk-feld','boden-wasser','boden-erde','boden-gras','boden-fels','bk-marmor-boden','boden-sand','steg-deck-i','steg-deck-j'].concat(B.pflaster&&P.pflaster!==false&&(P.g|0)>=MAUER_AB?PFL_IDS:[]).concat(grossIds(B,P),bodenVarIds(B),umlandIds(B)).concat((B.felder||B.flurBild)&&P.flur?FELD_IDS:[],feldJeIds(B),P.dauer?DAUER_IDS:[],P.wehr?WEHR_IDS:[],P.forum?FORUM_IDS().concat(FORUM_GANZ_IDS(P.forum)):[],P.hoehe?['fels-kante-i','fels-kante-j','fels-treppe-s','fels-treppe-n','fels-treppe-o','fels-treppe-w']:[],FLUSS_VAR,Object.keys(RAMPE).map(function(k){return RAMPE[k]}))).forEach(function(i){s[i]=1});
+function kennungen(P){var bk=BK(),s={},B=BIOME[P.biom];B.boden.concat([B.weg,B.platz||B.weg,P.feld||'bk-feld','boden-wasser','boden-erde','boden-gras','boden-fels','bk-marmor-boden','boden-sand','steg-deck-i','steg-deck-j'].concat(B.pflaster&&P.pflaster!==false&&(P.g|0)>=MAUER_AB?PFL_IDS:[]).concat(grossIds(B,P),bodenVarIds(B),umlandIds(B)).concat((B.felder||B.flurBild)&&P.flur?(FELD_JE[B.flurJe]?FELD_JE[B.flurJe].ids:FELD_IDS):[],feldJeIds(B),P.dauer?DAUER_IDS:[],P.wehr?WEHR_IDS:[],P.forum?FORUM_IDS().concat(FORUM_GANZ_IDS(P.forum)):[],P.hoehe?['fels-kante-i','fels-kante-j','fels-treppe-s','fels-treppe-n','fels-treppe-o','fels-treppe-w']:[],FLUSS_VAR,Object.keys(RAMPE).map(function(k){return RAMPE[k]}))).forEach(function(i){s[i]=1});
  bk.KLASSEN.forEach(function(k){s['bk-'+k.kurz+'-boden']=1});B.baeume.forEach(function(i){s[i]=1});for(var h in HAIN)s[HAIN[h]]=1;P.dinge.forEach(function(d){s[d.id]=1});if(P.grube)GRUBE_IDS.forEach(function(i){s[i]=1});if(P.matsch)SCHLAMM.forEach(function(x){s[x[0]]=1});return Object.keys(s)}
 
 var SB={AUFLAGE_SCHNEE:AUFLAGE_SCHNEE,SCHNEE_IDS:SCHNEE_IDS,SCHNEE_ART:SCHNEE_ART,schneeWahl:schneeWahl,schneeHole:schneeHole,SA_IDS:SA_IDS,schlammAuflage:schlammAuflage,flussBruecken:flussBruecken,FBR_HOCH:FBR_HOCH,FBR_BREIT:FBR_BREIT,FBR_SCHIFF:FBR_SCHIFF,MARKT_HANDEL:MARKT_HANDEL,MARKT_GRUPPEN:MARKT_GRUPPEN,MARKT_GROSS:MARKT_GROSS,marktStaende:marktStaende,marktLage:marktLage,POSTEN_ART:POSTEN_ART,BUENDEL_MAX:BUENDEL_MAX,HAFEN_MAX:HAFEN_MAX,buendeln:buendeln,GRUBE_IDS:GRUBE_IDS,grubeId:grubeId,SCHLAMM:SCHLAMM,schlammWahl:schlammWahl,BUDE_VAR:BUDE_VAR,budeGanz:budeGanz,budeBild:budeBild,budeVariante:budeVariante,FISCHER_LAGER:FISCHER_LAGER,UFER_LAGER:UFER_LAGER,WASCH_LAGER:WASCH_LAGER,SALZ_LAGER:SALZ_LAGER,SALZ_BECKEN:SALZ_BECKEN,JAGD_LAGER:JAGD_LAGER,postenGanz:postenGanz,postenBildAn:postenBildAn,MINE_LAGER:MINE_LAGER,BRUCH_LAGER:BRUCH_LAGER,BRUCH_PLATZ:BRUCH_PLATZ,HOLZ_LAGER:HOLZ_LAGER,KOEHLER_LAGER:KOEHLER_LAGER,KOEHLER_PLATZ:KOEHLER_PLATZ,POSTEN_SELTEN:POSTEN_SELTEN,presseGanz:presseGanz,hofPresse:hofPresse,PRESSE:PRESSE,PRESSE_ID:PRESSE_ID,pferchZaun:pferchZaun,flurKante:flurKante,hofGanz:hofGanz,hofTuerOff:hofTuerOff,HOF_BILD_VAR:HOF_BILD_VAR,PFERCH_FUSS:PFERCH_FUSS,dauerDinge:dauerDinge,dauerDing:dauerDing,DAUER_BILD:DAUER_BILD,DAUER_IDS:DAUER_IDS,DAUER_DINGE:DAUER_DINGE,DAUER_STUMPF:DAUER_STUMPF,postenPlan:postenPlan,postenBegeh:postenBegeh,postenSeite:postenSeite,POSTEN_ANLAGE:POSTEN_ANLAGE,POSTEN_HOF:POSTEN_HOF,POSTEN_W:POSTEN_W,POSTEN_GROSS:POSTEN_GROSS,POSTEN_SEITEN:POSTEN_SEITEN,malbild:malbild,saumObj:saumObj,SAUM_RANG:SAUM_RANG,FELD_IDS:FELD_IDS,FELD_BILD:FELD_BILD,feldBild:feldBild,feldAchse:feldAchse,SAUM_SCHMAL:SAUM_SCHMAL,setzeLandw:setzeLandw,landwDaten:landwDaten,flurArt:flurArt,flurTempo:flurTempo,FLUR_RASTER:FLUR_RASTER,FLUR_WEIT:FLUR_WEIT,FLUR_HOFRAND:FLUR_HOFRAND,HOF_HAUS:HOF_HAUS,KOENIGSPALAST:KOENIGSPALAST,koenigspalastFest:koenigspalastFest,koenigspalastGanz:koenigspalastGanz,SENAT:SENAT,senatFest:senatFest,senatGanz:senatGanz,STATTHALTER:STATTHALTER,statthalterFest:statthalterFest,statthalterGanz:statthalterGanz,THEATER:THEATER,theaterFest:theaterFest,theaterGanz:theaterGanz,festLage:festLage,FORUM:FORUM,FORUM_GANZ:FORUM_GANZ,forumGanzEls:forumGanzEls,forumGanzBild:forumGanzBild,FORUM_GANZ_IDS:FORUM_GANZ_IDS,forumFest:forumFest,forumArt:forumArt,forumTeile:forumTeile,forumId:forumId,FORUM_IDS:FORUM_IDS,TEMPEL:TEMPEL,ehrensaeulen:ehrensaeulen,EHREN_ART:EHREN_ART,REL_BIOM:REL_BIOM,tempelGanz:tempelGanz,tempelUmwidmen:tempelUmwidmen,ganzBild:ganzBild,relKurz:relKurz,PFL_IDS:PFL_IDS,pflasterKarte:pflasterKarte,pflasterWahl:pflasterWahl,TOR_B:TOR_B,TOR_GERADE:TOR_GERADE,MAUER_BILD:MAUER_BILD,toreGeradeOk:torGeradeOk,wehrLese:wehrLese,WEHR_IDS:WEHR_IDS,WEHR_H:WEHR_H,TURM_H:TURM_H,TURM_AB:TURM_AB,mauerwerk:mauerwerk,wehrNachbarn:wehrNachbarn,wehrDrehen:wehrDrehen,HSTUFE:HSTUFE,GIPFEL1:GIPFEL1,GIPFEL2:GIPFEL2,huegelPlan:huegelPlan,innenMaske:innenMaske,TOTE:TOTE,HOF_JE:HOF_JE,GRAB_JE:GRAB_JE,GRAB_MAX:GRAB_MAX,elemente:elemente,kachelBauer:kachelBauer,HOCH:HOCH,hoch:hoch,skalieren:skalieren,ARTEN:ARTEN,BIOME:BIOME,STILE:STILE,plan:plan,blockMass:blockMass,setzeDaten:setzeDaten,PROBE_EINW:PROBE_EINW,ART_G:ART_G,spiegeln:spiegeln,drehen:drehen,bauer:bauer,malen:malen,kacheln:kacheln,zaehle:zaehle,kennungen:kennungen,hashT:hashT};

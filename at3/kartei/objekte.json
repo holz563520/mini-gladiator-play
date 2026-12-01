@@ -43365,6 +43365,447 @@
    "name": "Pen Gate (stone wall)",
    "status": "uebernommen",
    "datei": "obj/pferch-gatter-ost-berg.json"
+  },
+  {
+   "id": "tundra-gerste",
+   "version": 1,
+   "typ": 30300,
+   "kat": "boden",
+   "name": "Meagre Barley",
+   "status": "skizze",
+   "datei": "obj/tundra-gerste.json"
+  },
+  {
+   "id": "tundra-gerste-a",
+   "version": 1,
+   "typ": 30301,
+   "kat": "boden",
+   "name": "Meagre Barley B",
+   "status": "skizze",
+   "datei": "obj/tundra-gerste-a.json"
+  },
+  {
+   "id": "tundra-gerste-b",
+   "version": 1,
+   "typ": 30302,
+   "kat": "boden",
+   "name": "Meagre Barley (frost)",
+   "status": "skizze",
+   "datei": "obj/tundra-gerste-b.json"
+  },
+  {
+   "id": "tundra-gerste-j",
+   "version": 1,
+   "typ": 30303,
+   "kat": "boden",
+   "name": "Meagre Barley J",
+   "status": "skizze",
+   "datei": "obj/tundra-gerste-j.json"
+  },
+  {
+   "id": "tundra-gerste-j-a",
+   "version": 1,
+   "typ": 30304,
+   "kat": "boden",
+   "name": "Meagre Barley B J",
+   "status": "skizze",
+   "datei": "obj/tundra-gerste-j-a.json"
+  },
+  {
+   "id": "tundra-gerste-j-b",
+   "version": 1,
+   "typ": 30305,
+   "kat": "boden",
+   "name": "Meagre Barley (frost) J",
+   "status": "skizze",
+   "datei": "obj/tundra-gerste-j-b.json"
+  },
+  {
+   "id": "tundra-rueben",
+   "version": 1,
+   "typ": 30306,
+   "kat": "boden",
+   "name": "Turnip Rows",
+   "status": "skizze",
+   "datei": "obj/tundra-rueben.json"
+  },
+  {
+   "id": "tundra-rueben-a",
+   "version": 1,
+   "typ": 30307,
+   "kat": "boden",
+   "name": "Turnip Rows B",
+   "status": "skizze",
+   "datei": "obj/tundra-rueben-a.json"
+  },
+  {
+   "id": "tundra-rueben-b",
+   "version": 1,
+   "typ": 30308,
+   "kat": "boden",
+   "name": "Turnip Rows (theft)",
+   "status": "skizze",
+   "datei": "obj/tundra-rueben-b.json"
+  },
+  {
+   "id": "tundra-rueben-j",
+   "version": 1,
+   "typ": 30309,
+   "kat": "boden",
+   "name": "Turnip Rows J",
+   "status": "skizze",
+   "datei": "obj/tundra-rueben-j.json"
+  },
+  {
+   "id": "tundra-rueben-j-a",
+   "version": 1,
+   "typ": 30310,
+   "kat": "boden",
+   "name": "Turnip Rows B J",
+   "status": "skizze",
+   "datei": "obj/tundra-rueben-j-a.json"
+  },
+  {
+   "id": "tundra-rueben-j-b",
+   "version": 1,
+   "typ": 30311,
+   "kat": "boden",
+   "name": "Turnip Rows (theft) J",
+   "status": "skizze",
+   "datei": "obj/tundra-rueben-j-b.json"
+  },
+  {
+   "id": "tundra-moosweide",
+   "version": 2,
+   "typ": 30312,
+   "kat": "boden",
+   "name": "Moss Pasture",
+   "status": "skizze",
+   "datei": "obj/tundra-moosweide.json"
+  },
+  {
+   "id": "tundra-moosweide-a",
+   "version": 2,
+   "typ": 30313,
+   "kat": "boden",
+   "name": "Moss Pasture B",
+   "status": "skizze",
+   "datei": "obj/tundra-moosweide-a.json"
+  },
+  {
+   "id": "tundra-moosweide-b",
+   "version": 3,
+   "typ": 30314,
+   "kat": "boden",
+   "name": "Moss Pasture C",
+   "status": "skizze",
+   "datei": "obj/tundra-moosweide-b.json"
+  },
+  {
+   "id": "tundra-moosweide-c",
+   "version": 2,
+   "typ": 30315,
+   "kat": "boden",
+   "name": "Moss Pasture (boundary)",
+   "status": "skizze",
+   "datei": "obj/tundra-moosweide-c.json"
+  },
+  {
+   "id": "tundra-flechte",
+   "version": 1,
+   "typ": 30316,
+   "kat": "boden",
+   "name": "Lichen Pasture",
+   "status": "skizze",
+   "datei": "obj/tundra-flechte.json"
+  },
+  {
+   "id": "tundra-flechte-a",
+   "version": 1,
+   "typ": 30317,
+   "kat": "boden",
+   "name": "Lichen Pasture B",
+   "status": "skizze",
+   "datei": "obj/tundra-flechte-a.json"
+  },
+  {
+   "id": "tundra-torf",
+   "version": 2,
+   "typ": 30318,
+   "kat": "boden",
+   "name": "Peat Cutting",
+   "status": "skizze",
+   "datei": "obj/tundra-torf.json"
+  },
+  {
+   "id": "tundra-torf-a",
+   "version": 2,
+   "typ": 30319,
+   "kat": "boden",
+   "name": "Peat Cutting B",
+   "status": "skizze",
+   "datei": "obj/tundra-torf-a.json"
+  },
+  {
+   "id": "tundra-torf-b",
+   "version": 2,
+   "typ": 30320,
+   "kat": "boden",
+   "name": "Peat Cutting (spade)",
+   "status": "skizze",
+   "datei": "obj/tundra-torf-b.json"
+  },
+  {
+   "id": "tundra-pferch",
+   "version": 1,
+   "typ": 30321,
+   "kat": "boden",
+   "name": "Empty Reindeer Pen",
+   "status": "skizze",
+   "datei": "obj/tundra-pferch.json"
+  },
+  {
+   "id": "tundra-pferch-a",
+   "version": 1,
+   "typ": 30322,
+   "kat": "boden",
+   "name": "Empty Reindeer Pen B",
+   "status": "skizze",
+   "datei": "obj/tundra-pferch-a.json"
+  },
+  {
+   "id": "tundra-moos",
+   "version": 2,
+   "typ": 30323,
+   "kat": "boden",
+   "name": "Tundra Moss",
+   "status": "skizze",
+   "datei": "obj/tundra-moos.json"
+  },
+  {
+   "id": "tundra-moos-a",
+   "version": 2,
+   "typ": 30324,
+   "kat": "boden",
+   "name": "Tundra Moss B",
+   "status": "skizze",
+   "datei": "obj/tundra-moos-a.json"
+  },
+  {
+   "id": "tundra-moos-b",
+   "version": 3,
+   "typ": 30325,
+   "kat": "boden",
+   "name": "Tundra Moss C",
+   "status": "skizze",
+   "datei": "obj/tundra-moos-b.json"
+  },
+  {
+   "id": "tundra-geroell",
+   "version": 1,
+   "typ": 30326,
+   "kat": "boden",
+   "name": "Frost Scree",
+   "status": "skizze",
+   "datei": "obj/tundra-geroell.json"
+  },
+  {
+   "id": "tundra-geroell-a",
+   "version": 1,
+   "typ": 30327,
+   "kat": "boden",
+   "name": "Frost Scree B",
+   "status": "skizze",
+   "datei": "obj/tundra-geroell-a.json"
+  },
+  {
+   "id": "tundra-schnee",
+   "version": 1,
+   "typ": 30328,
+   "kat": "boden",
+   "name": "Old Snow",
+   "status": "skizze",
+   "datei": "obj/tundra-schnee.json"
+  },
+  {
+   "id": "tundra-schnee-a",
+   "version": 2,
+   "typ": 30329,
+   "kat": "boden",
+   "name": "Old Snow B",
+   "status": "skizze",
+   "datei": "obj/tundra-schnee-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-sode",
+   "version": 3,
+   "typ": 30330,
+   "kat": "einrichtung",
+   "name": "Turf Wall N",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-sode.json"
+  },
+  {
+   "id": "pferch-zaun-nord-sode-a",
+   "version": 3,
+   "typ": 30331,
+   "kat": "einrichtung",
+   "name": "Turf Wall Slumped N",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-sode-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-sode-b",
+   "version": 3,
+   "typ": 30332,
+   "kat": "einrichtung",
+   "name": "Turf Wall Antler N",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-sode-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-sode",
+   "version": 3,
+   "typ": 30333,
+   "kat": "einrichtung",
+   "name": "Turf Wall Gate N",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-sode.json"
+  },
+  {
+   "id": "pferch-zaun-west-sode",
+   "version": 3,
+   "typ": 30334,
+   "kat": "einrichtung",
+   "name": "Turf Wall W",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-sode.json"
+  },
+  {
+   "id": "pferch-zaun-west-sode-a",
+   "version": 3,
+   "typ": 30335,
+   "kat": "einrichtung",
+   "name": "Turf Wall Slumped W",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-sode-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-sode-b",
+   "version": 3,
+   "typ": 30336,
+   "kat": "einrichtung",
+   "name": "Turf Wall Antler W",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-sode-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-sode",
+   "version": 3,
+   "typ": 30337,
+   "kat": "einrichtung",
+   "name": "Turf Wall Gate W",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-sode.json"
+  },
+  {
+   "id": "pferch-zaun-sued-sode",
+   "version": 3,
+   "typ": 30338,
+   "kat": "einrichtung",
+   "name": "Turf Wall S",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-sode.json"
+  },
+  {
+   "id": "pferch-zaun-sued-sode-a",
+   "version": 3,
+   "typ": 30339,
+   "kat": "einrichtung",
+   "name": "Turf Wall Slumped S",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-sode-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-sode-b",
+   "version": 3,
+   "typ": 30340,
+   "kat": "einrichtung",
+   "name": "Turf Wall Antler S",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-sode-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-sode",
+   "version": 3,
+   "typ": 30341,
+   "kat": "einrichtung",
+   "name": "Turf Wall Gate S",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-sode.json"
+  },
+  {
+   "id": "pferch-zaun-ost-sode",
+   "version": 3,
+   "typ": 30342,
+   "kat": "einrichtung",
+   "name": "Turf Wall E",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-sode.json"
+  },
+  {
+   "id": "pferch-zaun-ost-sode-a",
+   "version": 3,
+   "typ": 30343,
+   "kat": "einrichtung",
+   "name": "Turf Wall Slumped E",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-sode-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-sode-b",
+   "version": 3,
+   "typ": 30344,
+   "kat": "einrichtung",
+   "name": "Turf Wall Antler E",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-sode-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-sode",
+   "version": 3,
+   "typ": 30345,
+   "kat": "einrichtung",
+   "name": "Turf Wall Gate E",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-sode.json"
+  },
+  {
+   "id": "tundra-gestell",
+   "version": 2,
+   "typ": 30346,
+   "kat": "einrichtung",
+   "name": "Barley Drying Rack",
+   "status": "uebernommen",
+   "datei": "obj/tundra-gestell.json"
+  },
+  {
+   "id": "tundra-gestell-a",
+   "version": 2,
+   "typ": 30347,
+   "kat": "einrichtung",
+   "name": "Hide Drying Rack",
+   "status": "uebernommen",
+   "datei": "obj/tundra-gestell-a.json"
+  },
+  {
+   "id": "tundra-gestell-b",
+   "version": 2,
+   "typ": 30348,
+   "kat": "einrichtung",
+   "name": "Empty Rack, Red Rag",
+   "status": "uebernommen",
+   "datei": "obj/tundra-gestell-b.json"
   }
  ]
 }
