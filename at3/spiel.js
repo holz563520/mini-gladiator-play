@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2d230703', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a4ff1366', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1242,7 +1242,7 @@ window.AT3SPIEL={zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:
 
 Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJson('kartei/objekte.json'),holeJson('kartei/budgets.json'),holeJson('spiel-budgets.json')])
 .then(function(d){TXT=d[0].texte;OBJTXT=d[1].texte;kartei=d[2];B=d[3];BUDGETS=d[4];mess.datenMs=performance.now();texteSetzen();platzWaehlen();
- return S.ladeUebernommene({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]})},function(datei){return holeJson('kartei/'+datei)},B,ladeHinweis)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)
+ return (S.ladeKatalog||S.ladeUebernommene)({objekte:kartei.objekte.filter(function(e){return !SPAET[e.id]})},function(datei){return holeJson('kartei/'+datei)},B,ladeHinweis)})      // AR4: SPAET erst bei Bedarf (spaetObjekt)  SB14: gepackter Katalog (at3-64.js ladeKatalog, ?sb14=0)
 .then(function(g){geladen=g;mess.objekteMs=performance.now();if(KARTE)KARTE.natur(g.objekte);if(VERKEHR)figurenHolen();
  var f=document.fonts&&document.fonts.load?document.fonts.load('18px "AT3 Text"').catch(function(){}):Promise.resolve();
  return Promise.race([f,new Promise(function(r){setTimeout(r,3000)})])})

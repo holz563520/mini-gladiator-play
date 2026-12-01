@@ -221,10 +221,29 @@ function ladeUebernommene(kartei,holen,B,fortschritt){var aus={objekte:{},abgele
  function strang(){if(i>=auf.length)return Promise.resolve();return eins(auf[i++]).then(strang)}
  var s=[];for(var k=0;k<Math.min(PAR,auf.length);k++)s.push(strang());
  return Promise.all(s).then(function(){return aus})}
+// SB14 (01.12.2026): Katalog gepackt. tools/at3-katalogpack.cjs (beim Deploy) legt kartei/pack/ an: wenige große Dateien je Art, ladbar dort schon geprüft.
+// Gilt ein Packungseintrag nur, wenn Kennung und Kartei-Version zur aktuellen Kartei passen; alles andere (neu, geändert, Teil fehlt) holt
+// ladeUebernommene wie bisher einzeln. Ohne Packung (404) oder mit ?sb14=0: alles wie bisher.
+var PACK_AUS=typeof location!=='undefined'&&/[?&]sb14=0/.test(location.search||'');
+function ladeKatalog(kartei,holen,B,fortschritt){var L=(kartei&&kartei.objekte)||[];
+ if(PACK_AUS)return ladeUebernommene(kartei,holen,B,fortschritt);
+ return Promise.resolve().then(function(){return holen('pack/index.json')}).then(function(ix){
+  if(!ix||ix.format!=='at3-katpack'||!ix.e||!ix.teile)throw new Error('keine Packung');
+  var aus={objekte:{},abgelehnt:[],pack:{teile:ix.teile.length,aus:0,einzeln:0}},will={},gedeckt={},n=0,fertig=0,ab={};
+  L.forEach(function(e){if(e.status==='uebernommen'){var p=ix.e[e.id];if(p&&p[1]===e.version)will[e.id]=e}});
+  (ix.abgelehnt||[]).forEach(function(a){ab[a.id]=a});
+  L.forEach(function(e){var a=ab[e.id];if(e.status==='uebernommen'&&a&&a.v===e.version){aus.abgelehnt.push({id:e.id,gruende:a.gruende});gedeckt[e.id]=1}});
+  var teile={};for(var id in will){n++;teile[ix.e[id][0]]=1}
+  return Promise.all(Object.keys(teile).map(function(nr){var t=ix.teile[nr];
+   return holen('pack/'+t.datei).then(function(arr){arr.forEach(function(o){if(o&&will[o.id]&&!gedeckt[o.id]){aus.objekte[o.id]=o;gedeckt[o.id]=1;aus.pack.aus++}})},function(){})
+    .then(function(){fertig+=t.n;if(fortschritt)try{fortschritt(Math.min(fertig,n),n)}catch(x){}})}))
+  .then(function(){var rest=L.filter(function(e){return !gedeckt[e.id]});aus.pack.einzeln=rest.filter(function(e){return e.status==='uebernommen'}).length;
+   return ladeUebernommene({objekte:rest},holen,B,aus.pack.einzeln?fortschritt:null).then(function(r){for(var k in r.objekte)aus.objekte[k]=r.objekte[k];aus.abgelehnt=aus.abgelehnt.concat(r.abgelehnt);return aus})})
+ },function(){return ladeUebernommene(kartei,holen,B,fortschritt)})}
 var PALETTE='A';   // Entscheidung Thomas 15.11.2026 (E5)
 var AT3_64={PALETTE:PALETTE,STATUS:STATUS,naechste:naechste,pruefeObjekt:pruefeObjekt,ZEICHEN:ZEICHEN,LEER:LEER,REIHEN:REIHEN,PALETTEN:PALETTEN,FELD:FELD,HOEHE:HOEHE,GESCHOSS:GESCHOSS,GROESSEN:GROESSEN,
  START:START,nummer:function(reihe,stufe){return START[reihe]+stufe},
  dunkler:function(n){for(var r=REIHEN.length-1;r>=0;r--)if(n>=START[r])return n>START[r]?n-1:n;return n},farbe:farbe,pruefe:pruefe,pruefePunkte:pruefePunkte,zuCanvas:zuCanvas,bytes:bytes,
- RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
+ RICHTUNGEN:RICHTUNGEN,FELDER:FELDER,ordne:ordne,signatur:signatur,dateiBytes:dateiBytes,nachAenderung:nachAenderung,budgetGruppe:budgetGruppe,bewerte:bewerte,ladbar:ladbar,ladeUebernommene:ladeUebernommene,ladeKatalog:ladeKatalog,spiegelBild:spiegelBild,istBewegt:istBewegt,bewegtWahl:bewegtWahl,posenZahl:posenZahl,halbBild:halbBild,istVerweis:istVerweis,richtungsBild:richtungsBild,fpBild:fpBild,FP_SEITEN:FP_SEITEN,fpSeiten:fpSeiten,zwischenBild:zwischenBild,ansichtenErgaenzen:ansichtenErgaenzen,pruefeAnsichten:pruefeAnsichten,ansichtenBytes:ansichtenBytes};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT3_64;else G.AT3_64=AT3_64;
 })(typeof window!=='undefined'?window:globalThis);
