@@ -209,7 +209,10 @@ function ladbar(o,B){var f=pruefeObjekt(o);if(!o||o.format!=='at3-objekt')return
 // holen(datei) → Promise mit dem Objekt. Ergebnis {objekte:{id:o}, abgelehnt:[{id,gruende}]}.
 // Rückmeldung Thomas 30.11.2026 („alles schwarz“): höchstens 24 Dateien gleichzeitig (vorher alle ~3.400 auf einmal, die Hälfte scheiterte mit
 // ERR_INSUFFICIENT_RESOURCES), jede gescheiterte Datei ein zweites Mal; fortschritt(fertig,gesamt) wahlweise für den Ladehinweis.
-function ladeUebernommene(kartei,holen,B,fortschritt){var aus={objekte:{},abgelehnt:[]},L=(kartei&&kartei.objekte)||[],auf=[],i=0,fertig=0,PAR=24;
+// SB13 (01.12.2026): 64 statt 24 gleichzeitig. Am Handy (HTTP/2, je Datei eine Rundreise, nach 10 min Rückfrage 304) bestimmen die Rundreisen die Ladezeit
+// vor Continue bzw. neuer Welt; 64 bleibt weit unter der Grenze von damals (~3.400). Notausschalter ?sb13=0 (wieder 24).
+var LADE_PAR=typeof location!=='undefined'&&/[?&]sb13=0/.test(location.search||'')?24:64;
+function ladeUebernommene(kartei,holen,B,fortschritt){var aus={objekte:{},abgelehnt:[]},L=(kartei&&kartei.objekte)||[],auf=[],i=0,fertig=0,PAR=LADE_PAR;
  L.forEach(function(e){if(e.status!=='uebernommen')aus.abgelehnt.push({id:e.id,gruende:['in der Kartei nicht übernommen']});else auf.push(e)});
  function eins(e){return Promise.resolve().then(function(){return holen(e.datei)}).catch(function(){return new Promise(function(r){setTimeout(r,300)}).then(function(){return holen(e.datei)})})
   .then(function(o){var f=ladbar(o,B);if(o&&o.id!==e.id)f.push('Kennung passt nicht zur Kartei');
