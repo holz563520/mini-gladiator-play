@@ -47424,6 +47424,609 @@
    "name": "Tide House Flat Fronds F",
    "status": "uebernommen",
    "datei": "obj/bk-manghalle-dach-flach-f.json"
+  },
+  {
+   "id": "savanne-hirse",
+   "version": 2,
+   "typ": 24400,
+   "kat": "boden",
+   "name": "Millet Field",
+   "status": "skizze",
+   "datei": "obj/savanne-hirse.json"
+  },
+  {
+   "id": "savanne-hirse-a",
+   "version": 2,
+   "typ": 24401,
+   "kat": "boden",
+   "name": "Millet Field B",
+   "status": "skizze",
+   "datei": "obj/savanne-hirse-a.json"
+  },
+  {
+   "id": "savanne-hirse-b",
+   "version": 2,
+   "typ": 24402,
+   "kat": "boden",
+   "name": "Millet Field (rattles)",
+   "status": "skizze",
+   "datei": "obj/savanne-hirse-b.json"
+  },
+  {
+   "id": "savanne-hirse-j",
+   "version": 2,
+   "typ": 24403,
+   "kat": "boden",
+   "name": "Millet Field",
+   "status": "skizze",
+   "datei": "obj/savanne-hirse-j.json"
+  },
+  {
+   "id": "savanne-hirse-j-a",
+   "version": 2,
+   "typ": 24404,
+   "kat": "boden",
+   "name": "Millet Field B",
+   "status": "skizze",
+   "datei": "obj/savanne-hirse-j-a.json"
+  },
+  {
+   "id": "savanne-hirse-j-b",
+   "version": 2,
+   "typ": 24405,
+   "kat": "boden",
+   "name": "Millet Field (rattles)",
+   "status": "skizze",
+   "datei": "obj/savanne-hirse-j-b.json"
+  },
+  {
+   "id": "savanne-sorghum",
+   "version": 2,
+   "typ": 24406,
+   "kat": "boden",
+   "name": "Sorghum Field",
+   "status": "skizze",
+   "datei": "obj/savanne-sorghum.json"
+  },
+  {
+   "id": "savanne-sorghum-a",
+   "version": 2,
+   "typ": 24407,
+   "kat": "boden",
+   "name": "Sorghum Field B",
+   "status": "skizze",
+   "datei": "obj/savanne-sorghum-a.json"
+  },
+  {
+   "id": "savanne-sorghum-b",
+   "version": 2,
+   "typ": 24408,
+   "kat": "boden",
+   "name": "Sorghum Field (hoe)",
+   "status": "skizze",
+   "datei": "obj/savanne-sorghum-b.json"
+  },
+  {
+   "id": "savanne-sorghum-j",
+   "version": 2,
+   "typ": 24409,
+   "kat": "boden",
+   "name": "Sorghum Field",
+   "status": "skizze",
+   "datei": "obj/savanne-sorghum-j.json"
+  },
+  {
+   "id": "savanne-sorghum-j-a",
+   "version": 2,
+   "typ": 24410,
+   "kat": "boden",
+   "name": "Sorghum Field B",
+   "status": "skizze",
+   "datei": "obj/savanne-sorghum-j-a.json"
+  },
+  {
+   "id": "savanne-sorghum-j-b",
+   "version": 2,
+   "typ": 24411,
+   "kat": "boden",
+   "name": "Sorghum Field (hoe)",
+   "status": "skizze",
+   "datei": "obj/savanne-sorghum-j-b.json"
+  },
+  {
+   "id": "savanne-erdnuss",
+   "version": 1,
+   "typ": 24412,
+   "kat": "boden",
+   "name": "Groundnut Field",
+   "status": "skizze",
+   "datei": "obj/savanne-erdnuss.json"
+  },
+  {
+   "id": "savanne-erdnuss-a",
+   "version": 1,
+   "typ": 24413,
+   "kat": "boden",
+   "name": "Groundnut Field (lifted)",
+   "status": "skizze",
+   "datei": "obj/savanne-erdnuss-a.json"
+  },
+  {
+   "id": "savanne-erdnuss-b",
+   "version": 1,
+   "typ": 24414,
+   "kat": "boden",
+   "name": "Groundnut Field (hoe)",
+   "status": "skizze",
+   "datei": "obj/savanne-erdnuss-b.json"
+  },
+  {
+   "id": "savanne-erdnuss-j",
+   "version": 1,
+   "typ": 24415,
+   "kat": "boden",
+   "name": "Groundnut Field",
+   "status": "skizze",
+   "datei": "obj/savanne-erdnuss-j.json"
+  },
+  {
+   "id": "savanne-erdnuss-j-a",
+   "version": 1,
+   "typ": 24416,
+   "kat": "boden",
+   "name": "Groundnut Field (lifted)",
+   "status": "skizze",
+   "datei": "obj/savanne-erdnuss-j-a.json"
+  },
+  {
+   "id": "savanne-erdnuss-j-b",
+   "version": 1,
+   "typ": 24417,
+   "kat": "boden",
+   "name": "Groundnut Field (hoe)",
+   "status": "skizze",
+   "datei": "obj/savanne-erdnuss-j-b.json"
+  },
+  {
+   "id": "savanne-baumwolle",
+   "version": 2,
+   "typ": 24418,
+   "kat": "boden",
+   "name": "Cotton Field",
+   "status": "skizze",
+   "datei": "obj/savanne-baumwolle.json"
+  },
+  {
+   "id": "savanne-baumwolle-a",
+   "version": 2,
+   "typ": 24419,
+   "kat": "boden",
+   "name": "Cotton Field (picked)",
+   "status": "skizze",
+   "datei": "obj/savanne-baumwolle-a.json"
+  },
+  {
+   "id": "savanne-baumwolle-b",
+   "version": 2,
+   "typ": 24420,
+   "kat": "boden",
+   "name": "Cotton Field (torn sack)",
+   "status": "skizze",
+   "datei": "obj/savanne-baumwolle-b.json"
+  },
+  {
+   "id": "savanne-baumwolle-j",
+   "version": 2,
+   "typ": 24421,
+   "kat": "boden",
+   "name": "Cotton Field",
+   "status": "skizze",
+   "datei": "obj/savanne-baumwolle-j.json"
+  },
+  {
+   "id": "savanne-baumwolle-j-a",
+   "version": 2,
+   "typ": 24422,
+   "kat": "boden",
+   "name": "Cotton Field (picked)",
+   "status": "skizze",
+   "datei": "obj/savanne-baumwolle-j-a.json"
+  },
+  {
+   "id": "savanne-baumwolle-j-b",
+   "version": 2,
+   "typ": 24423,
+   "kat": "boden",
+   "name": "Cotton Field (torn sack)",
+   "status": "skizze",
+   "datei": "obj/savanne-baumwolle-j-b.json"
+  },
+  {
+   "id": "savanne-brache",
+   "version": 1,
+   "typ": 24424,
+   "kat": "boden",
+   "name": "Burnt Fallow",
+   "status": "skizze",
+   "datei": "obj/savanne-brache.json"
+  },
+  {
+   "id": "savanne-brache-a",
+   "version": 1,
+   "typ": 24425,
+   "kat": "boden",
+   "name": "Fallow Field",
+   "status": "skizze",
+   "datei": "obj/savanne-brache-a.json"
+  },
+  {
+   "id": "savanne-brache-j",
+   "version": 1,
+   "typ": 24426,
+   "kat": "boden",
+   "name": "Burnt Fallow",
+   "status": "skizze",
+   "datei": "obj/savanne-brache-j.json"
+  },
+  {
+   "id": "savanne-brache-j-a",
+   "version": 1,
+   "typ": 24427,
+   "kat": "boden",
+   "name": "Fallow Field",
+   "status": "skizze",
+   "datei": "obj/savanne-brache-j-a.json"
+  },
+  {
+   "id": "savanne-kuerbis",
+   "version": 1,
+   "typ": 24428,
+   "kat": "boden",
+   "name": "Pumpkin Patch",
+   "status": "skizze",
+   "datei": "obj/savanne-kuerbis.json"
+  },
+  {
+   "id": "savanne-kuerbis-a",
+   "version": 1,
+   "typ": 24429,
+   "kat": "boden",
+   "name": "Pumpkin Patch B",
+   "status": "skizze",
+   "datei": "obj/savanne-kuerbis-a.json"
+  },
+  {
+   "id": "savanne-kuerbis-b",
+   "version": 1,
+   "typ": 24430,
+   "kat": "boden",
+   "name": "Pumpkin Patch (split)",
+   "status": "skizze",
+   "datei": "obj/savanne-kuerbis-b.json"
+  },
+  {
+   "id": "savanne-weide",
+   "version": 2,
+   "typ": 24431,
+   "kat": "boden",
+   "name": "Savanna Pasture",
+   "status": "skizze",
+   "datei": "obj/savanne-weide.json"
+  },
+  {
+   "id": "savanne-weide-a",
+   "version": 2,
+   "typ": 24432,
+   "kat": "boden",
+   "name": "Savanna Pasture B",
+   "status": "skizze",
+   "datei": "obj/savanne-weide-a.json"
+  },
+  {
+   "id": "savanne-weide-b",
+   "version": 3,
+   "typ": 24433,
+   "kat": "boden",
+   "name": "Pasture (dry waterhole)",
+   "status": "skizze",
+   "datei": "obj/savanne-weide-b.json"
+  },
+  {
+   "id": "savanne-weide-c",
+   "version": 2,
+   "typ": 24434,
+   "kat": "boden",
+   "name": "Pasture (lost bell)",
+   "status": "skizze",
+   "datei": "obj/savanne-weide-c.json"
+  },
+  {
+   "id": "savanne-kral",
+   "version": 1,
+   "typ": 24435,
+   "kat": "boden",
+   "name": "Cattle Kraal",
+   "status": "skizze",
+   "datei": "obj/savanne-kral.json"
+  },
+  {
+   "id": "savanne-kral-a",
+   "version": 1,
+   "typ": 24436,
+   "kat": "boden",
+   "name": "Cattle Kraal (trough)",
+   "status": "skizze",
+   "datei": "obj/savanne-kral-a.json"
+  },
+  {
+   "id": "savanne-kral-b",
+   "version": 1,
+   "typ": 24437,
+   "kat": "boden",
+   "name": "Cattle Kraal (spilt milk)",
+   "status": "skizze",
+   "datei": "obj/savanne-kral-b.json"
+  },
+  {
+   "id": "savanne-gras",
+   "version": 2,
+   "typ": 24438,
+   "kat": "boden",
+   "name": "Savanna Grass",
+   "status": "skizze",
+   "datei": "obj/savanne-gras.json"
+  },
+  {
+   "id": "savanne-gras-a",
+   "version": 2,
+   "typ": 24439,
+   "kat": "boden",
+   "name": "Savanna Grass B",
+   "status": "skizze",
+   "datei": "obj/savanne-gras-a.json"
+  },
+  {
+   "id": "savanne-gras-b",
+   "version": 2,
+   "typ": 24440,
+   "kat": "boden",
+   "name": "Savanna Grass C",
+   "status": "skizze",
+   "datei": "obj/savanne-gras-b.json"
+  },
+  {
+   "id": "savanne-gras-c",
+   "version": 2,
+   "typ": 24441,
+   "kat": "boden",
+   "name": "Savanna Grass (burnt)",
+   "status": "skizze",
+   "datei": "obj/savanne-gras-c.json"
+  },
+  {
+   "id": "savanne-gras-d",
+   "version": 2,
+   "typ": 24442,
+   "kat": "boden",
+   "name": "Savanna Grass (skull)",
+   "status": "skizze",
+   "datei": "obj/savanne-gras-d.json"
+  },
+  {
+   "id": "savanne-trocken",
+   "version": 2,
+   "typ": 24443,
+   "kat": "boden",
+   "name": "Dry Grass on Red Earth",
+   "status": "skizze",
+   "datei": "obj/savanne-trocken.json"
+  },
+  {
+   "id": "savanne-trocken-a",
+   "version": 2,
+   "typ": 24444,
+   "kat": "boden",
+   "name": "Dry Grass on Red Earth B",
+   "status": "skizze",
+   "datei": "obj/savanne-trocken-a.json"
+  },
+  {
+   "id": "savanne-trocken-b",
+   "version": 2,
+   "typ": 24445,
+   "kat": "boden",
+   "name": "Red Earth (termite mound)",
+   "status": "skizze",
+   "datei": "obj/savanne-trocken-b.json"
+  },
+  {
+   "id": "savanne-kahl",
+   "version": 2,
+   "typ": 24446,
+   "kat": "boden",
+   "name": "Bare Red Earth",
+   "status": "skizze",
+   "datei": "obj/savanne-kahl.json"
+  },
+  {
+   "id": "savanne-kahl-a",
+   "version": 2,
+   "typ": 24447,
+   "kat": "boden",
+   "name": "Bare Red Earth (cracked)",
+   "status": "skizze",
+   "datei": "obj/savanne-kahl-a.json"
+  },
+  {
+   "id": "savanne-kahl-b",
+   "version": 2,
+   "typ": 24448,
+   "kat": "boden",
+   "name": "Red Earth (old fireplace)",
+   "status": "skizze",
+   "datei": "obj/savanne-kahl-b.json"
+  },
+  {
+   "id": "savanne-termitenofen",
+   "version": 1,
+   "typ": 24449,
+   "kat": "einrichtung",
+   "name": "Termite Mound Oven",
+   "status": "uebernommen",
+   "datei": "obj/savanne-termitenofen.json"
+  },
+  {
+   "id": "savanne-termitenofen-a",
+   "version": 1,
+   "typ": 24450,
+   "kat": "einrichtung",
+   "name": "Termite Mound Oven (pots)",
+   "status": "uebernommen",
+   "datei": "obj/savanne-termitenofen-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-dorn",
+   "version": 2,
+   "typ": 24451,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-nord-dorn-a",
+   "version": 2,
+   "typ": 24452,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (warning)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-dorn-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-dorn-b",
+   "version": 2,
+   "typ": 24453,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-dorn-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-dorn",
+   "version": 2,
+   "typ": 24454,
+   "kat": "einrichtung",
+   "name": "Kraal Gate (thorns)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-west-dorn",
+   "version": 2,
+   "typ": 24455,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-west-dorn-a",
+   "version": 2,
+   "typ": 24456,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (warning)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-dorn-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-dorn-b",
+   "version": 2,
+   "typ": 24457,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-dorn-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-dorn",
+   "version": 2,
+   "typ": 24458,
+   "kat": "einrichtung",
+   "name": "Kraal Gate (thorns)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-sued-dorn",
+   "version": 2,
+   "typ": 24459,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-sued-dorn-a",
+   "version": 2,
+   "typ": 24460,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (warning)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-dorn-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-dorn-b",
+   "version": 2,
+   "typ": 24461,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-dorn-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-dorn",
+   "version": 2,
+   "typ": 24462,
+   "kat": "einrichtung",
+   "name": "Kraal Gate (thorns)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-ost-dorn",
+   "version": 2,
+   "typ": 24463,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-dorn.json"
+  },
+  {
+   "id": "pferch-zaun-ost-dorn-a",
+   "version": 2,
+   "typ": 24464,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (warning)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-dorn-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-dorn-b",
+   "version": 2,
+   "typ": 24465,
+   "kat": "einrichtung",
+   "name": "Thorn Hedge (gap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-dorn-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-dorn",
+   "version": 2,
+   "typ": 24466,
+   "kat": "einrichtung",
+   "name": "Kraal Gate (thorns)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-dorn.json"
   }
  ]
 }
