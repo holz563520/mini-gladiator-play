@@ -349,7 +349,7 @@ function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.f
  if(d.frage==='namen'){namen(d,m,t);return}
  if(d.frage==='haus'){var oh=OFL&&woL()?OFL.orte.get(d.k|0):null;m.da=!!(oh&&oh.P);m.haus=oh?WO.hausWo(oh,d.hid,d.q|0,d.n|0,BB.WX):null;self.postMessage(m);return}   // N9a2: wo liegt Haus q (Show home)
  if(d.frage==='bau'){var ob=OFL&&hkL()?OFL.orte.get(d.k|0):null;m.da=!!(ob&&ob.P);m.haus=ob?HK.bauWo(ob,d.hid,d.q|0,d.n|0,BB.WX):null;m.ohne=m.da&&!m.haus;self.postMessage(m);return}   // N9c2: wo liegt der frühere Arbeitsplatz
- if(d.frage==='stadt'){m.ort=stadtSuche(d);m.us=(performance.now()-t)*1000;self.postMessage(m);return}      // N7b2: Ort unter dem Finger (Fernstufen, Globus)      // N7a3c2: Ortsnamen im Ausschnitt
+ if(d.frage==='stadt'){m.ort=d.k!=null?stadtInfo(d.k|0):stadtSuche(d);m.us=(performance.now()-t)*1000;self.postMessage(m);return}      // N7b2: Ort unter dem Finger (Fernstufen, Globus)      // N7a3c2: Ortsnamen im Ausschnitt
  if(d.frage==='globus'){texAn();var gl=FB.globus(TEX,TEXD,d.W,d.H,d.R,d.lon,d.lat,d.s,F.pal[F.dunkel],globusOrte(),F,d.fein?gtFein(8):null);   // N7h3: gemerkte feine Kacheln auch beim Drehen
  m.w=gl.w;m.h=gl.h;m.buf=gl.px;tr.push(gl.px.buffer)}
  else if(d.frage==='erdbild'){var e=SP.erdBild(A,F);m.w=SP.GW;m.h=SP.GH;m.buf=e;tr.push(e.buffer)}

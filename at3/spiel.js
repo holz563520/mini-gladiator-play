@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='8b11e5ef', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7c2b90cb', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -132,7 +132,7 @@ function kernLos(w){WSEED=w.seed>>>0;PT_STAND=w.daten&&w.daten.spiel&&w.daten.sp
  var s=document.createElement('script'),s2=document.createElement('script'),da=0;s.src='kernstart.js?v='+V;s2.src='weltkarte.js?v='+V;s.onerror=function(){kernAusfall('kernstart.js')};s2.onerror=function(){kernAusfall('weltkarte.js')};
  s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,beiKomplett:beiKomplett,beiLupanar:beiLupanar,
   beiBereit:function(){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
-   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
+   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,mp:mpStand(),bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
    karteStarten(w);if(w.daten)w.daten.markt=null;   // N15b2c2: an die Karte übergeben, hier nicht weiter festhalten
    window.AT3SPIEL_KERN=true}})};
  document.head.appendChild(s);document.head.appendChild(s2)}
@@ -220,7 +220,7 @@ function hrLaden(){return HRL||(HRL=Promise.all([['herrschaften.js','AT3HERRSCHA
 // N7b2 (27.11.2026): einfache Stadtkarte beim Antippen eines Orts (Fernstufen, Globus, Ortsfläche in der Kartenansicht): Name, Größe mit Einwohnern, Vorsteher
 // und Herr (Herrscher der Herrschaft, zu der der Ort gehört; herrscher.js aus Seed und Nummer). Rechnung beim Antippen im Hauptkern, wenige Mikrosekunden.
 var STADT_LETZT=null;
-function stadtKarte(r,haus,hafen){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
+function stadtKarte(r,haus,hafen,auf){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
  var D=x[0],O=window.AT3ORTE,P=window.AT3HERRSCHER,b=O.bilanz(WSEED,r,D,r.einwZ),name=O.voll(b,t),gr=O.groesseName(r.g,t),e=r.kette&&r.kette[0],vor=null,herr=null;
  if(P&&!P.AUS&&e){vor=P.vorsteher(WSEED,r.k,r.art||1,e);herr=P.herrscher(WSEED,e)}
  var vw=vor?P.titelName(vor,t):'',hw=herr?P.titelName(herr,t):'',witz=t('stadt.witz.'+r.g);
@@ -229,6 +229,7 @@ function stadtKarte(r,haus,hafen){if(!r)return;STADT_LETZT=r;var tip=r;Promise.a
   '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>'+(LEUTE_AUS||!KERN||!KERN.leute?'':'<br><button class="knopf klein" id="leuteKnopf">'+esc(t('leute.knopf'))+'</button>');
  if($('leuteKnopf'))$('leuteKnopf').onclick=function(){leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt})};
  if(haus&&$('leuteKnopf')){KARTE.hausMarke(haus);leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,haus:haus})}   // N9a2: Wohnhaus angetippt → seine Bewohner
+ if(MP_O)MP_O.stadtKarte($('karte'),{k:r.k,name:name,punkt:r.punkt});if(auf&&$('leuteKnopf'))$('leuteKnopf').click();   // N19: „Remember“ und Öffnen aus My Places
  sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz);if(hafen)hafenZeile(hafen,name)},function(){})}
 // N9b: Stadtansicht „The Pecking Order“ (stadtansicht.js, erst beim ersten Antippen des Knopfs geladen; Leute aus dem Weltkern über KERN.leute). Notausschalter ?n9b=0
 var LEUTE_AUS=/[?&](n9b|n9a)=0/.test(location.search), LEUTE_L=null;
@@ -382,8 +383,18 @@ function reichTipp(L,hat,ort,str){ORT_LETZT=ort||null;ORT_HTML='';STR_HTML=stras
 var SB5_AUS=/[?&]sb5=0/.test(location.search),SB5_D=null;
 function sb5Layout(){if(SB5_AUS)return;var k=$('karte'),w=$('weltInfo');if(k.previousElementSibling!==w)w.parentNode.insertBefore(k,w.nextSibling);$('feld').hidden=true;document.body.classList.add('sb5')}
 function sb5Sicht(el){if(SB5_AUS||!el||!el.getBoundingClientRect)return;var r=el.getBoundingClientRect(),h=window.innerHeight||0;if(h&&(r.bottom>h||r.top<0))try{el.scrollIntoView({block:'nearest'})}catch(x){}}
+// N19 Leiste „My Places“ (meineorte.js, erst mit der Karte geladen): Arena-Park(s) aus der Gladiatoren-Meldung, Gemerktes im Spielstand (spiel.mp).
+// Antippen zentriert, zweites Antippen öffnet (Park: Karte ganz nah; Ort: Stadtkarte und „The Pecking Order“). Nichts je Bild. Notausschalter ?n19=0
+var MP_AUS=/[?&]n19=0/.test(location.search), MP_O=null, MP_STAND=null;
+function mpStand(){return MP_O?MP_O.stand():MP_STAND}
+function mpParks(){var g=GLAD,A=g&&g.arena;if(A&&A.platz&&A.x!=null)return[{id:'0',x:A.x+.5,y:A.y+.5,stand:'arena'}];if(g&&g.platz&&g.markt)return[{id:'0',x:g.markt[0]+.5,y:g.markt[1]+.5,stand:'markt'}];
+ return START?[{id:'0',x:START[0]+.5,y:START[1]+.5,stand:'start'}]:[]}
+function mpStarten(st){MP_STAND=st||null;if(MP_AUS||MP_O)return;skript('meineorte.js','AT3MEINEORTE').then(function(){var M=window.AT3MEINEORTE;
+ return M.starten({kopf:$('zoomRaus')&&$('zoomRaus').parentNode,karte:function(){return KARTE},parks:mpParks,stand:MP_STAND,json:holeJson,
+  stadt:function(k,auf){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,auf)})}}).then(function(){MP_O=M})}).catch(function(e){console.warn('My Places:',e)})}
 function karteStarten(w){sb5Layout();var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
  if(sp&&sp.start)START=sp.start;
+ mpStarten(sp&&sp.mp);   // N19
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
