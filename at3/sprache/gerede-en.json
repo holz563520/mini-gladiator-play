@@ -1,0 +1,187 @@
+{
+ "format": "at3-gerede-1",
+ "sprache": "en",
+ "hinweis": "N14a: what spectators, park guests and travellers say when tapped. Taken from Arena Theory 2.0 (welt-saetze.js: general, time of day, origin, traits, jobs; zuschauer.js: crowd calls), translated with the black humour rewritten for English, and fitted to people who watch rather than bleed. Placeholders: {glad} one of your gladiators, {ort} home, {nach} destination, {von} start. Weight: optional '|n' at the end of a line (default 1).",
+ "saetze": {
+  "allgemein": [
+   "I'm fine. Nothing broken that I need today.",
+   "The gruel at the inn moved today. I ate it anyway. It fought back.|1",
+   "I don't like how the vultures look at me. They've read the programme.",
+   "All good. I haven't buried anyone today. The day is still young, mind.",
+   "I counted my family this morning. We used to be more.",
+   "What I don't like? The sand. It gets everywhere. Even where a tooth used to be.",
+   "{glad} owes me three coins. I hope he lives until payday.",
+   "If {glad} dies today, I get his sandals. I asked. He looked at me funny.",
+   "The medicus says I'm healthy. He didn't put the saw down while saying it."
+  ],
+  "zeit.nacht": [
+   "It's the middle of the night. Either something's on fire or you can't sleep either.",
+   "At night you can hear the Hall of the Fallen. They complain about the food. Still."
+  ],
+  "zeit.morgen": [
+   "Mornings, the world is still in order. Then everyone else wakes up."
+  ],
+  "zeit.mittag": [
+   "Noon. There's gruel. There was gruel yesterday. It was the same gruel."
+  ],
+  "zeit.abend": [
+   "Evening. Whoever still has all his fingers gets to play dice."
+  ],
+  "herkunft": [
+   "In {ort} we have a word for weather like this. It's not a nice word.",
+   "Back home in {ort} they think I'm dead. I don't want to disappoint them, so I'm in no hurry."
+  ],
+  "stand.0": [
+   "I grow turnips. The turnips win most years.",
+   "My lord takes half. The weather takes the other half. I keep the blisters."
+  ],
+  "stand.1": [
+   "They call me the village oaf. In fairness, they've met me.",
+   "I came for the fight. I stayed because I forgot the way home."
+  ],
+  "stand.2": [
+   "A day's work for a day's bread. Today I skipped the work. Bread's next."
+  ],
+  "stand.3": [
+   "I make sandals. Half the arena dies in my sandals. Nobody complains about the fit."
+  ],
+  "stand.4": [
+   "Everything has a price. The trick is selling it to the widow before the funeral.",
+   "I sell used gear. The stains almost come out."
+  ],
+  "stand.5": [
+   "I'm a citizen. That means I get to vote on who bleeds.",
+   "I pay my taxes. In return the city lets me watch other people bleed."
+  ],
+  "stand.6": [
+   "I have a box seat at home. I come here to smell the common people.",
+   "Do try not to bleed on my toga. It's older than you."
+  ],
+  "zuschauer.1": [
+   "Long walk. Paid for it in blisters. The fight had better be worth the feet.",
+   "I left the goats with my brother. One of them will be missing. Hopefully a goat."
+  ],
+  "zuschauer.2": [
+   "I've been practising what I'll shout. It rhymes with 'kill him'.",
+   "Queues. Life is queues. Then a ditch."
+  ],
+  "zuschauer.3": [
+   "Forty steps up. I counted. Then I lost count. Then I lost a sandal."
+  ],
+  "zuschauer.4": [
+   "Hoc habet!|2",
+   "Iugula!",
+   "More blood!",
+   "Get up! Come on!",
+   "Boring! Fight already!",
+   "Ooh. That hurt. Do it again.",
+   "I came for blood. Preferably not mine."
+  ],
+  "zuschauer.5": [
+   "Good fight. I'll tell it better by tonight.",
+   "I saw an ear fly. I'm keeping the story, the ear can stay."
+  ],
+  "zuschauer.6": [
+   "The fight gets better with every mile home. By the gate it'll be a war."
+  ],
+  "zuschauer.7": [
+   "The arena didn't want my copper today. Its loss. My copper stays mine."
+  ],
+  "zuschauer.8": [
+   "I'm leaving the queue. Patience was never my strong suit. Neither was standing."
+  ],
+  "gast.1": [
+   "Lovely park. Smells of sweat, iron and somebody's last meal.",
+   "My purse is still warm. Give it an hour."
+  ],
+  "gast.2": [
+   "I'm deciding what to complain about. The latrine is in the lead.",
+   "Nice queue. I'll stand here and judge it."
+  ],
+  "reise.trade": [
+   "Buy cheap, sell dear, pray nobody checks the scales.",
+   "I sell used gear. The previous owner only wore it once."
+  ],
+  "reise.supply": [
+   "Hauling grain. My back resigned weeks ago, I work without it now.",
+   "Full cart out, empty promises back. That's supply."
+  ],
+  "reise.tax": [
+   "I collect taxes. Funny, everyone I meet suddenly owns nothing."
+  ],
+  "reise.arena": [
+   "I'm off to the arena in {nach}. I walk like a man who has read the programme.",
+   "Half my village went to watch strangers bleed. I'm the half that's late."
+  ],
+  "reise.faith": [
+   "Pilgrimage to {nach}. The gods are exactly as far away as before, but my feet are closer to them."
+  ],
+  "reise.politics": [
+   "I carry a letter nobody will read and everybody will obey."
+  ],
+  "reise.village": [
+   "Off to see the cousins. I'll come back married or bruised. Possibly both."
+  ],
+  "reise.rueck": [
+   "Going home to {nach}. Home is where they forgot to change the locks.",
+   "Coming back from {von}. I left a lot there. Mostly coin."
+  ],
+  "reise.p.1": [
+   "The cart squeaks. I oiled it. Now it squeaks wetly."
+  ],
+  "reise.p.2": [
+   "The horse knows the way. I'm just here so it doesn't look like it escaped."
+  ],
+  "reise.p.3": [
+   "Twelve camels, six guards, one of me. Guess who's expendable.",
+   "Bandits? Every caravan is either rich or dead by evening. Variety keeps you young."
+  ],
+  "soldat": [
+   "All quiet. Too quiet. Either something's coming or I've fallen asleep.",
+   "I'm on lookout. So far I've seen three crows and my will to live. The crows are still there."
+  ],
+  "soldat.patrol": [
+   "We walk the road so the bandits know exactly when not to be on it."
+  ],
+  "soldat.relief": [
+   "Fresh boots in, tired boots out. The barracks smell stays where it is."
+  ],
+  "soldat.escort": [
+   "I guard the taxes. Nobody guards the taxpayers."
+  ],
+  "soldat.recruit": [
+   "My mother thinks I'm learning pottery.",
+   "I'm a recruit. The sergeant says I'll be very good one day. He didn't say which day. Hopefully before."
+  ],
+  "probe": [
+   "I survey the roads. Nobody knows who pays me, least of all me."
+  ],
+  "zug": {
+   "0": [
+    "Fear? Never heard of it. The medicus calls that a diagnosis."
+   ],
+   "1": [
+    "I'm not a coward. I just like being alive. Around here that's a minority opinion."
+   ],
+   "2": [
+    "I don't like anyone today. Didn't like them yesterday either."
+   ],
+   "4": [
+    "I'd die for my lord. Reluctantly, but on time."
+   ],
+   "5": [
+    "If one falls, there's more gruel for the rest of us. I see the good in everything."
+   ],
+   "9": [
+    "Smell that? No? Shame. It smells like yesterday."
+   ],
+   "10": [
+    "Everyone dies. Some sooner. Most of them before me."
+   ],
+   "11": [
+    "Nobody cuts me down. At most they cut me shorter."
+   ]
+  }
+ },
+ "knopf": "Talk more"
+}

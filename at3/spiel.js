@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='6b6bd7a4', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='495927bf', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -151,13 +151,14 @@ function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo'
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
 function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // N10b2b2: eigener Trupp
  var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();
- KERN.verkehrInfo(v.platz,v.kenn).then(function(a){if(ORT_LETZT!==tip)return;window.AT3SPIEL.verkehr=a;if(!a){ORT_HTML='<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen();return}
+ Promise.all([KERN.verkehrInfo(v.platz,v.kenn),redeLaden()]).then(function(r){var a=r[0];if(ORT_LETZT!==tip)return;window.AT3SPIEL.verkehr=a;      // N14a: Sätze mit nachladenif(!a){ORT_HTML='<span class="leise">'+esc(t('verkehr.fort'))+'</span>';infoZeigen();return}
   var h=Math.max(0,Math.round((a.an-a.tick)/500)),wann=t(h<1?'verkehr.an0':'verkehr.an',{h:h}),L=[];
   if(a.soldaten){L.push('<b>'+esc(t('verkehr.sold',{n:a.n,truppe:t('sold.truppe.'+a.truppe),art:t('sold.art.'+a.art),heim:a.heimName}))+'</b>');
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('sold.witz.'+a.art))+'</span>')}
   else if(a.probe){L.push('<b>'+esc(t('verkehr.p.'+a.p))+'</b>');L.push(esc(t('verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('verkehr.probe'))+'</span>')}
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
+  var R=redeReise(v,a),rs=redeHtml(R);if(rs){L.push(rs);R.L=L;window.AT3SPIEL.rede=R.s;sprich(R.s)}      // N14a: Reisende reden
   var fk=folgeKnopf(a,L[0].replace(/<[^>]+>/g,''));if(fk)L.push(fk);   // N13d2a: „Follow“
   if(!ZIEL_AUS&&a.p===3&&!a.soldaten&&!a.probe&&a.heim!=null){ZIEL_TIP={art:'karawane',x:a};L.push('<button type="button" class="knopf klein" id="zielKnopf">Deal with it</button>')}   // N10b2b1: Karawane als Ziel
   ORT_HTML=L.join('<br>');infoZeigen();
@@ -810,8 +811,26 @@ function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.
  if(P&&ku)name=P.name({kultur:ku,vor:h%8,fam:(h>>>3)%6});else{var N=t('person.namen').split('|');name=N[h%N.length]}
  var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1};      // SB1b: Parkgast (parkgaeste.js)
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
-function besucherKarte(k){var I=besucherInfo(k);$('karte').innerHTML='<b>'+esc(I.name)+'</b><br>'+esc(I.zeile)+'<br><span class="leise">'+esc(I.zust)+'</span>';
- window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I);sprich(I.name+'. '+I.zeile+'. '+I.zust)}
+function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b>'+esc(I.name)+'</b><br>'+esc(I.zeile)+'<br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'');
+ window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});if(!R||R.s||!redeGeht())sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);
+ if(R&&!R.s)redeLaden().then(function(ok){if(ok&&window.AT3SPIEL.angetippt==='besucher:'+k.id)besucherKarte(k)})}      // N14a: beim ersten Antippen Sätze nachladen
+// ── N14a Antippen und Reden wie 2.0 (welt-leben.js/welt-saetze.js): Zuschauer, Parkgäste und Reisende sagen beim Antippen einen Satz (gerede.js, Sätze aus 2.0
+// englisch in sprache/gerede-en.json, beides erst beim ersten Antippen geladen), gesprochen mit der Stimme; Knopf „Talk more“ = noch ein Satz. Stand und
+// Charakterzug aus der Kennung (nur Darstellung, kein Spielstand). Notausschalter ?n14a=0. ──
+var REDE=null, REDE_L=null, REDE_AUS=/[?&]n14a=0/.test(location.search);
+function redeLaden(){if(REDE_AUS)return Promise.resolve(false);return REDE_L||(REDE_L=skript('gerede.js','AT3GEREDE').then(function(){return window.AT3GEREDE.laden(holeJson)}).then(function(){return true},function(e){console.warn('Gerede:',e);REDE_L=null;return false}))}
+function redeGeht(){return!REDE_AUS&&!(window.AT3GEREDE&&window.AT3GEREDE.bereit)&&REDE_L!==false}      // Sätze kommen noch
+function redeGlad(){var p=GLAD&&GLAD.per,n=[];for(var id in p||{})if(p[id]&&p[id].name&&n.length<40)n.push(p[id].name);return n}
+function redeStunde(){var T=window.AT3SPIEL&&window.AT3SPIEL.tick;return T==null?null:(T%12000)/500}
+function redeSatz(R){var G=window.AT3GEREDE;R.stunde=redeStunde();R.glad=redeGlad();R.s=G&&G.bereit&&!REDE_AUS?G.satz(R):'';return R.s}
+function redeSpan(x){return'<span id="redeZeile">“'+esc(x)+'”</span>'}
+function redeHtml(R){if(!R)return'';REDE=R;if(!redeSatz(R))return'';return redeSpan(R.s)+' <button type="button" class="knopf klein" id="redeKnopf">'+esc(window.AT3GEREDE.knopf())+'</button>'}
+function redeBes(k,I){if(REDE_AUS)return null;var h=besHash('rede',k.id);return{key:'bes:'+k.id,art:I.gast?'gast':'zuschauer',st:I.gast?(k.st===1?1:2):k.st,stand:BES_STAND[k.typ%20],ort:I.ort||'',zug:h%3===0?(h>>>8)%16:null}}
+function redeReise(v,a){if(REDE_AUS||!a)return null;var h=besHash('rede',v.platz+':'+v.kenn),S={trade:4,supply:2,arena:h%6,faith:h%6,politics:5,village:h%2};
+ return{key:'verkehr:'+v.platz,art:a.soldaten?'soldat':a.probe?'probe':'reise',sart:a.art,grund:a.grund,rueck:!!a.rueck,p:a.p|0,stand:a.soldaten||a.probe?null:S[a.grund],ort:a.heimName||'',nach:a.nachName||'',von:a.vonName||'',zug:h%3===0?(h>>>8)%16:null}}
+document.addEventListener('click',function(e){if(!e.target||e.target.id!=='redeKnopf'||!REDE)return;var z=document.getElementById('redeZeile'),alt=redeSpan(REDE.s);if(!z||!redeSatz(REDE))return;z.textContent='“'+REDE.s+'”';
+ var neu=redeSpan(REDE.s);ORT_HTML=ORT_HTML.replace(alt,neu);if(UE_BASIS)UE_BASIS=UE_BASIS.replace(alt,neu);if(REDE.L)REDE.L.forEach(function(x,i){REDE.L[i]=x.replace(alt,neu)});      // gleiche Zeile auch nach dem Nachladen der Ladung
+ if(window.AT3SPIEL.besucherKarte&&REDE.key.indexOf('bes:')===0)window.AT3SPIEL.besucherKarte.rede=REDE.s;window.AT3SPIEL.rede=REDE.s;sprich(REDE.s)})
 // ── F1b Kartenfiguren wie 2.0 (Thomas 18.11.2026): fehlt einer Person ihr Posenblatt (neu oder Datenstand gv geändert), holt das Spiel ihr Aussehen vom Weltkern
 // (glaDaten figur) und lässt den Kampfkern das Blatt in AT3-64 zeichnen (KA.kfiguren). Höchstens 8 je Auftrag, immer nur ein Auftrag unterwegs; bis dahin Ersatzbild.
 // Kerne: Hauptkern nur Nachfrage und einmal ins Canvas legen, gezeichnet wird im Kampfkern. Notausschalter: ?f1=0 ──
