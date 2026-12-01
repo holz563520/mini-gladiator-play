@@ -164,4 +164,34 @@ K.COATS.leopard=[
  {id:'forest',name:'Deep forest',w:2,base:'#b9813c',light:'#eadcbc',shade:'#8f5f26',dark:'#523515',muzzle:'#f0e6d2',nose:'#c08074',mane:'#eadcbc',maneDark:'#b9813c',eye:'#c9ad36',tuft:'#18110b',pat:'#18110b'}];
 K.COATS.blackpanther=[
  {id:'black',name:'Black',w:1,base:'#2b2521',light:'#3a332d',shade:'#1b1714',dark:'#0d0b0a',muzzle:'#3c352f',nose:'#221a16',mane:'#3a332d',maneDark:'#2b2521',eye:'#cfc43c',tuft:'#0b0908',pat:'#141110'}];
+// ---------------------------------------------------------------- Jaguar (Bauart D, KA11). Echtes Tier: sehr großer, breiter, fast viereckiger Kopf mit
+// kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbe Augen, weiße Schnauze und Kehle; auf Stirn und
+// Scheitel dichte kleine Flecken, auf Backe und Schläfe größere, dazu eine dunkle Linie vom Mundwinkel nach hinten. Grundform und Mimik vom Löwenkopf
+// (gleicher Kiefer, lange Eckzähne, finstere Braue; Rückmeldung Thomas 01.12.2026 „bedrohlich“). Flecken leicht je Tier verschoben (D.seed).
+const JS=new Map();
+function jagFace(D){const k=D.seed;let v=JS.get(k);if(v)return v;let a=(k^0x3c6ef372)>>>0;const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ const fh=[],ck=[],fr=[];
+ for(let i=0;i<9;i++)fh.push([-4.4+6.4*r(),-6.8+3*r(),.36+.16*r()]);// Stirn und Scheitel: dicht und klein
+ for(let i=0;i<5;i++)ck.push([-4.6+5*r(),-2+4*r(),.6+.25*r()]);// Schläfe und Backe: größer
+ for(let i=0;i<9;i++)fr.push([(r()-.5)*8,-7.8+3*r(),.42+.2*r()]);// von vorn: Stirn
+ v={fh:fh.filter(([x,y])=>!(x>1.8&&y>-5.8)),ck,fr:fr.filter(([x,y])=>Math.abs(x)>1||y<-6.6)};if(JS.size>400)JS.clear();JS.set(k,v);return v;}
+K.HEADS.jaguar=(c,D,SH,col,o)=>{const f=o.f||F0,e=SH.ear,P=col.pat||'#18120d',w=col.muzzle,V=jagFace(D),sn=SH.snout;
+ const eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),ex=-2.3*eb+.5*ef,ey=2.6*eb-.7*ef,er=1-.22*eb;
+ K.HEADS.lion(c,D,SH,col,o);
+ for(const [x,y,r] of V.fh)disk(c,x,y,r,P);for(const [x,y,r] of V.ck)disk(c,x,y,r,P);
+ const mw=5.2+5*sn;disk(c,mw-1.6,1.6+.6*(f.mouth||0),.42,P);disk(c,mw-2.6,1.4+.4*(f.mouth||0),.42,P);// dunkle Linie hinter dem Mundwinkel
+ const ox=-2.2+ex,oy=-6.8+ey,orr=2.8*e*er;disk(c,ox,oy,orr,P);disk(c,ox+.55,oy+.35,orr*.58,mix(w,col.shade,.35));disk(c,ox-.95*orr*.45,oy-.2,orr*.32,w);
+};
+K.HEADS_FRONT.jaguar=(c,D,SH,col,o)=>{const P=col.pat||'#18120d',V=jagFace(D),yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2;
+ K.HEADS_FRONT.lion(c,D,SH,col,o);
+ for(const [x,y,r] of V.fr)disk(c,ex+x,y,r,P);
+ for(const sd of [-1,1]){disk(c,ex+sd*6.8,-.2,.7,P);disk(c,ex+sd*7.4,1.8,.62,P);disk(c,ex+sd*6,-2.6,.6,P);disk(c,ex+sd*5.2,1.2,.45,P);}// Backe und Schläfe
+};
+// Fell der Jaguare (KA11): Farben passend zu den Nahaufnahmen (KATZE_NAH Bauart D), pat = Fleckenfarbe. Jaguar goldgelb bis rostgelb; Pantanal-Jaguar heller.
+K.COATS.jaguar=[
+ {id:'golden',name:'Golden',w:5,base:'#c8913e',light:'#efe2c4',shade:'#a06d27',dark:'#5c3d18',muzzle:'#f2e9d6',nose:'#c08478',mane:'#efe2c4',maneDark:'#c8913e',eye:'#c9a43a',tuft:'#18120d',pat:'#18120d'},
+ {id:'rust',name:'Rusty',w:3,base:'#bf7f34',light:'#ecdcbc',shade:'#975f22',dark:'#563614',muzzle:'#f0e5d0',nose:'#bc7f72',mane:'#ecdcbc',maneDark:'#bf7f34',eye:'#cda436',tuft:'#160f0a',pat:'#160f0a'}];
+K.COATS.pantanal=[
+ {id:'pale',name:'Pale gold',w:5,base:'#d3a359',light:'#f3e8d0',shade:'#ab7d38',dark:'#64451f',muzzle:'#f5eee0',nose:'#c58a7e',mane:'#f3e8d0',maneDark:'#d3a359',eye:'#cba83e',tuft:'#1c140e',pat:'#1c140e'},
+ {id:'golden',name:'Golden',w:3,base:'#c8913e',light:'#efe2c4',shade:'#a06d27',dark:'#5c3d18',muzzle:'#f2e9d6',nose:'#c08478',mane:'#efe2c4',maneDark:'#c8913e',eye:'#c9a43a',tuft:'#18120d',pat:'#18120d'}];
 })();

@@ -92,7 +92,12 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // großer breiter Kopf mit kurzer Schnauze und kleinen runden Ohren, sehr langer Schwanz mit weißer Unterseite an der Spitze; Rosetten je Tier (pat 'rosette',
 // patN Zahl, patS Größe). Schwarzer Panther: dieselbe Gestalt (ein schwarzer Leopard), etwas schlanker, Muster scheint nur dunkel durch.
  leopard:{head:'leopard',L:46,leg:.86,bulk:.98,chest:1.02,tuck:.95,wither:.5,neck:12.5,headS:1.1,snout:.8,ear:.74,tail:1.3,tailW:1.25,mane:0,maneBelly:0,legW:1.08,paw:1.06,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.06,.2,.5]},
- blackpanther:{head:'leopard',L:46,leg:.87,bulk:.95,chest:1,tuck:1.05,wither:.5,neck:12.5,headS:1.08,snout:.8,ear:.74,tail:1.32,tailW:1.2,mane:0,maneBelly:0,legW:1.05,paw:1.04,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.04,.1,.25]}};
+ blackpanther:{head:'leopard',L:46,leg:.87,bulk:.95,chest:1,tuck:1.05,wither:.5,neck:12.5,headS:1.08,snout:.8,ear:.74,tail:1.32,tailW:1.2,mane:0,maneBelly:0,legW:1.05,paw:1.04,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.04,.1,.25]},
+// Jaguar (KA11, Regel 7: echtes Tier): gedrungen und schwer, tiefe breite Brust, kurze sehr dicke Beine und große Pranken, kurzer dicker Schwanz (reicht kaum
+// bis zum Sprunggelenk hinab), sehr großer, breiter Kopf mit kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren; wenige große, eckige Rosetten mit
+// ein bis vier Punkten in der Mitte (pat 'jaguar'), Vollflecken an Rückgrat, Beinen und weißem Bauch. Pantanal-Jaguar: größer, massiger, Stiernacken, heller.
+ jaguar:{head:'jaguar',L:44,leg:.82,bulk:1.08,chest:1.1,tuck:.75,wither:.6,neck:12,headS:1.2,snout:.82,ear:.7,tail:.66,tailW:1.4,mane:0,maneBelly:0,legW:1.18,paw:1.16,tuft:.3,pat:'jaguar',patN:11,patS:1.35,legL:[.06,.2,.5]},
+ pantanal:{head:'jaguar',L:46,leg:.83,bulk:1.15,chest:1.14,tuck:.6,wither:.8,neck:12.5,headS:1.26,snout:.84,ear:.68,tail:.64,tailW:1.48,mane:0,maneBelly:0,legW:1.24,paw:1.22,tuft:.3,pat:'jaguar',patN:11,patS:1.45,legL:[.06,.2,.5]}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -173,7 +178,13 @@ function rosettesOf(D){const key=D.breed+'|'+D.seed;let S=ROS.get(key);if(S)retu
  const tail=[];for(let v=.1;v<.58;v+=.11+.06*r())tail.push({v,s:(r()-.5)*.6,r:.6+.25*r()});
  const rings=[];for(let v=.63+.03*r();v<.89;v+=.08+.03*r())rings.push(v);
  const neck=Array.from({length:6},()=>({f:.12+.76*r(),s:.12+.76*r(),r:Z*(.85+.3*r())}));
- S={ros,solid,hip,sho,leg,thigh,tail,rings,neck};if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
+ S={ros,solid,hip,sho,leg,thigh,tail,rings,neck};
+ // KA11 Jaguar: eckigere Rosetten (vier bis fünf kurze Bögen, kleinere Lücken) mit ein bis vier Punkten in der Mitte (dots: [x, y, r] in Anteilen des
+ // Halbmessers). Eigener Zufall, damit die Leoparden genau gleich bleiben.
+ if(SH.pat==='jaguar'){const q=mulberry((D.seed^0x51ed270b)>>>0),dot=o=>{o.n=4+(q()<.45?1:0);o.gap=.62+.16*q();const m=1+Math.floor(q()*q()*4),d=[];
+   for(let i=0;i<m;i++){const an=q()*TAU,rr=m===1?.08*q():.22+.12*q();d.push([Math.cos(an)*rr,Math.sin(an)*rr*.86,.17+.07*q()]);}o.dots=d;};
+  ros.forEach(dot);hip.forEach(dot);thigh.forEach(T=>T.forEach(dot));}
+ if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
 KATZE.rosettesOf=rosettesOf;
 
 // ---------------------------------------------------------------- Grundformen im Pixelraster (Wunsch Thomas 27.11.2026: Pixelgrafik wie die Figuren und der Löwe aus 1.0)
@@ -198,6 +209,8 @@ function spots(c,col){if(!SPn)return;c.fillStyle=col;c.beginPath();for(let i=0;i
 const spot=(x,y,r)=>{SP[SPn++]=x;SP[SPn++]=Math.min(y,G-r*.3);SP[SPn++]=r;};
 // Rosette (KA10): n Bögen aus dichten kleinen Flecken um die Mitte, dazwischen Lücken (gap Anteil eines Bogens), leicht flach gedrückt
 function ring(x,y,o){const k=TAU/o.n,len=k*o.gap,st=Math.max(2,Math.round(len*o.r/.8));for(let i=0;i<o.n;i++)for(let j=0;j<=st;j++){const an=o.rot+i*k+len*j/st;spot(x+Math.cos(an)*o.r,y+Math.sin(an)*o.r*.86,o.r*.12+.32);}}
+// Jaguar (KA11): Punkte in der Mitte der Rosette, im selben fill wie der Ring
+const dots=(x,y,o)=>{for(const [dx,dy,r] of o.dots)spot(x+dx*o.r,y+dy*o.r,Math.max(.45,r*o.r));};
 function rr(c,x,y,w,h,col){const g=GS;c.fillStyle=col;if(TM){const cx=txf(x+w/2,y+h/2),cy=tyf(x+w/2,y+h/2),W=Math.max(1,Math.round(w*TS/g)),H=Math.max(1,Math.round(h*TS/g));c.fillRect(Math.round(cx/g-W/2)*g,Math.round(cy/g-H/2)*g,W*g,H*g);return;}
  c.fillRect(Math.round(x/g)*g,Math.round(y/g)*g,Math.max(1,Math.round(w/g))*g,Math.max(1,Math.round(h/g))*g);}
 // Dünne Linie als Kette von Kästchen (wie bone im Löwen aus 1.0)
@@ -416,7 +429,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const LT=[1,0,0,1,0,0],TL=[1,0,0,1,0,0];// Lage beim Wenden: Rumpf und Schwanz
 function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000;
- const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=SH.pat==='rosette'&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
+ const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
  // Wenden (KA2b): Ein Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird die Katze von vorn schmal und hoch statt zum Strich.
  // plain: Blick nach rechts ohne Wenden, dann wird wie bisher ohne Umrechnung gezeichnet.
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,fc=F*ch,zw=5.4*bk,plain=!Y&&F===1;
@@ -450,7 +463,7 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    for(const s of B){const ax=s.up?l.jx:l.kx,ay=s.up?l.jy:l.ky,bx=s.up?l.kx:l.fx,by=s.up?l.ky:l.fy,f=s.up?.2+.7*s.f:.08+.75*s.f,dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,hw=(s.up?lerp(w1,w2,f):lerp(w2,w3,f))/2;
     spot(lerp(ax,bx,f)-dy/dl*hw*s.s*.75,lerp(ay,by,f)+dx/dl*hw*s.s*.75,s.r*(s.up?1:.8));}
    if(!fr){const T=RS.thigh[l.near?0:1],dx=l.kx-l.jx,dy=l.ky-l.jy,dl=Math.hypot(dx,dy)||1,P=o=>{const hw=lerp(w1,w2,o.f)/2;return [lerp(l.jx,l.kx,o.f)-dy/dl*hw*o.s,lerp(l.jy,l.ky,o.f)+dx/dl*hw*o.s];};
-    spots(c,pcol);for(const o of T){const [x,y]=P(o);spot(x,y,o.r*.7);}spots(c,mix(up,pcol,.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);}}
+    spots(c,pcol);for(const o of T){const [x,y]=P(o);spot(x,y,o.r*.7);}spots(c,mix(up,pcol,.28));for(const o of T){const [x,y]=P(o);ring(x,y,o);if(o.dots)dots(x,y,o);}}
    spots(c,pcol);}}
  // Reihenfolge nach Tiefe: von der Seite ferne Beine, Rumpf, nahe Beine; von vorn Hinterbeine, Rumpf, Vorderbeine
  const dep=l=>(l.jx-R.cx)*sb+(l.near?zw:-zw)*cb,LS=Y?[...R.legs].sort((p,q)=>dep(p)-dep(q)):R.legs;
@@ -509,7 +522,7 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    // KA10: Rosetten (Mitte etwas dunkler, dann der Ring aus Flecken mit einer Lücke), dazu Vollflecken an Rückgrat, Schulter, Hüfte und Bauch
    const HP=o=>[hx+(-Tx*o.a+Nx*o.b)*rH,hy+(-Ty*o.a+Ny*o.b)*rH],SP2=o=>[sx+(Tx*o.a+Nx*o.b)*rS,sy+(Ty*o.a+Ny*o.b)*rS];
    for(const o of RS.ros){const [x,y]=P(o.u,o.d);spot(x,y,o.r*.7);}for(const o of RS.hip){const [x,y]=HP(o);spot(x,y,o.r*.66);}spots(c,mid);
-   for(const o of RS.ros){const [x,y]=P(o.u,o.d);ring(x,y,o);}for(const o of RS.hip){const [x,y]=HP(o);ring(x,y,o);}
+   for(const o of RS.ros){const [x,y]=P(o.u,o.d);ring(x,y,o);if(o.dots)dots(x,y,o);}for(const o of RS.hip){const [x,y]=HP(o);ring(x,y,o);if(o.dots)dots(x,y,o);}
    for(const o of RS.solid){const [x,y]=P(o.u,o.d);spot(x,y,o.r);}for(const o of RS.sho){const [x,y]=SP2(o);spot(x,y,o.r);}spots(c,pcol);}}
  else if(sb>.02)blob(sx,sy+rS*.55,rS*.5,light,-3*bk*cb);// von vorn: helle Brust zwischen den Vorderbeinen
  for(const l of LS)if(Y?dep(l)>=0:l.near)drawLeg(l);lay(0);

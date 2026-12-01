@@ -118,6 +118,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <label class="frei" title="KA5a: Aus = keine Nahaufnahmen „Katze verletzt Mensch“ im Kampf (auch über die Adresse ?katzeNah=0). Im Kampf: Prankenhieb ab 35 Schaden, Biss ab 25, Biss am Liegenden und Würgebiss ab 20, je Art und Stelle einmal je Opfer; tödlich, Abreißen, Gesicht abziehen und Nackenbiss immer."><input type="checkbox" id="nah" checked> Nahaufnahmen</label>
  <label class="frei" title="Aus = die Katze springt nicht mehr an (auch über die Adresse ?katzeSprung=0)"><input type="checkbox" id="sprung" checked> Ansprung</label>
  <label class="frei" title="Aus = die Katze zuckt nicht an der getroffenen Stelle, weicht nicht aus, wird nicht zurückgeworfen und greift nicht sofort zurück an (auch über die Adresse ?katzeReakt=0)"><input type="checkbox" id="reakt" checked> Reagieren und Ausweichen</label>
+ <label class="frei" title="Vorschlag, bis zur Entscheidung von Thomas aus: Jaguare beißen Menschen oft in den Kopf, die Eckzähne stechen durch Helm und Schädeldecke (auch über die Adresse ?katzeSchaedel=1)"><input type="checkbox" id="schaedel"> Schädelstich des Jaguars (KA11, Vorschlag)</label>
  <label class="frei" title="Aus = Katzen richten sich gegeneinander nicht mehr auf und ringen nicht (auch über die Adresse ?katzeRingen=0)"><input type="checkbox" id="ringen" checked> Ringen (Katze gegen Katze)</label>
  <label class="frei" title="Aus = mehrere Löwen kämpfen jeder für sich (auch über die Adresse ?katzeRudel=0)"><input type="checkbox" id="rudel" checked> Rudel (Löwen zu mehreren)</label>
  <label class="frei" title="Aus = der Hund hängt am Menschenpunkt statt am Katzenskelett, die Katze schlägt hängende Hunde nicht gezielt weg, wirbelt nicht herum, die Meute kostet keinen Mut und reißt nicht um (auch über die Adresse ?katzeHunde=0)"><input type="checkbox" id="hunde" checked> Hund an der Katze (KA4b)</label>
@@ -135,7 +136,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.KATZE_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Bären-Kampf-Editor), danach die Katzen. Die Katzendateien werden nur hier und im Katzen-Editor geladen.
-(async()=>{const V='dbd9cf64',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+(async()=>{const V='04a9fb30',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
  const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-sound','katze-kampf','katze-nahkopf','katze-shots','katze-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
