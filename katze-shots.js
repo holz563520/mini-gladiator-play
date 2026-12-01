@@ -340,7 +340,7 @@ function catView(b){const N=NAH(),D0=b.katze||b.cat||b,L=N?N.look(D0):null,SH0=b
  const D=L?{...D0,appearance:{...D0.appearance,colors:{...D0.appearance.colors,...L.col,tuft:D0.appearance.colors.tuft||L.patC}}}:D0,
   SH=L&&!built?{...SH0,mane:Math.min(SH0.mane,(L.ruff||0)*.9),maneBelly:L.ruff>1?SH0.maneBelly:0}:SH0,A=C.actor(D,'stand');A.SH=SH;A.facing=1;
  return {N,L,D,SH,A,sz:C.szOf(D,SH),kg:D0.weight||190,col:D.appearance.colors,maneCol:L?.mane||D.appearance.colors.dark};}
-T.catView=catView;
+T.catView=catView;T._catPortrait=(b,V)=>portrait(b,V);T._catFinish=(g,w,h,e,k)=>finish(g,w,h,e,k);// KA6c: Kopfbild und Einblendung auch für die Vorstellung (dist/katze-vorstellung.js)
 function armOf(g){const A=g?.appearance||{};let cuff=null;try{const it=(M.armorItems?.(g)||[]).find(i=>i.def==='rightarm');if(it){const lk=M.itemLook?.(it)||{};cuff=it.material==='leather'||it.material==='medium'?(lk.leather||'#7b5a38'):(lk.metal||'#9aa3a8');}}catch{}
  return {skin:A.skin||'#c99a72',shade:A.shade||'#9c7353',cloth:A.cloth||'#7a4b3a',cuff};}
 // Kopfbild der Katze für die Einblendung (Nahkopf der Sorte, Maul leicht offen), einmal je Katze

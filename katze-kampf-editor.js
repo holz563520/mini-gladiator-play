@@ -44,7 +44,11 @@ let run=null,logLen=-1;
 function build(){S.battle=null;M.shots?.forEach?.(p=>p.active=false);M.stains.length=0;if(M.limbs)M.limbs.length=0;
  K.force=null;const b=K.build(spec());b.time=b.startTime=0;S.battle=b;run={b,end:0};S.options.speed=+val('spd');
  if(tab!=='kampf'){const pu=b.actors.find(a=>!a.katze&&!a.dog);if(pu)pu.puppe=!(tab==='attacken'&&$('wehrt').checked);for(const a of b.actors)if(a.katze)a.threatDone=true;}
- $('pause').textContent='⏸ Pause';logLen=-1;try{for(const a of b.actors)if(a.katze)window.TIER_SHOTS?.prewarmCat?.(a);}catch{}}
+ $('pause').textContent='⏸ Pause';logLen=-1;try{for(const a of b.actors)if(a.katze)window.TIER_SHOTS?.prewarmCat?.(a);}catch{}
+ intro(b);}// KA6c: Vorstellung jeder Katze zu Kampfbeginn (Kampfzeit steht, solange sie läuft)
+// KA6c: im Reiter Kampf mit „Vorstellung beim Einzug“ (oder all: Knopf Vorstellung im Kampf) stellt sich jede Katze nacheinander vor
+function intro(b,all=false){const TS=window.TIER_SHOTS;if(!TS?.CAT_INTRO_LEN)return;TS.q=TS.q.filter(x=>x.kind!=='catIntro');if(TS.cur?.kind==='catIntro')TS.cur=null;TS.active=!!(TS.cur||TS.q.length);/* alte Vorstellungen eines neu aufgebauten Kampfs fallen weg */
+ if(TS.catIntroOff||!K.OPT.nah||(!all&&(tab!=='kampf'||!$('vorstellung')?.checked)))return;for(const a of b.actors)if(a.katze)TS.play({kind:'catIntro',cat:a});}
 $('go').onclick=build;
 function setTab(t){tab=t;for(const k of $('tabs').children)k.classList.toggle('primary',k.dataset.tab===t);for(const e of document.querySelectorAll('[data-tabs]'))e.hidden=!e.dataset.tabs.split(' ').includes(t);sync();
  K.OPT.ueben=t==='kampf'?0:1;K.OPT.zeigen=t==='attacken'&&$('zeigen').checked?1:0;build();}
@@ -185,10 +189,13 @@ if(TS&&TS.cat){
  let alle=null;const LISTE=[['claw',{st:'head'}],['claw',{st:'chest'}],['claw',{st:'back'}],['claw',{st:'rua'}],['bite',{st:'rs'}],['bite',{st:'lfa'}],['bite',{st:'rt'}],['bitegrab',{st:'head'}],['pin',{st:'belly'}],['throat',{}],['nape',{}],['drag',{}],['tear',{st:'rfa'}],['tear',{st:'lsh'}],['flay',{}],['grip',{}],['rake',{}],['sabre',{}],['legclaw',{st:'lt'}],['legclaw',{st:'rsh'}],['combo',{}],['napehold',{}],['choke',{tod:true}],
   ['catHurt',{cls:'sword',st:'bauch'}],['catHurt',{cls:'sword',st:'hals'}],['catHurt',{cls:'dagger',st:'brust'}],['catHurt',{cls:'spear',st:'bauch'}],['catHurt',{cls:'trident',st:'hl'}],['catHurt',{cls:'axe',st:'brust'}],['catHurt',{cls:'halberd',st:'bauch'}],
   ['catHurt',{cls:'blunt',st:'kopf'}],['catHurt',{cls:'fist',st:'kopf'}],['catHurt',{cls:'arrow',st:'bauch'}],['catHurt',{cls:'bolt',st:'brust'}],['catHurt',{cls:'javelin',st:'bauch'}],['catHurt',{cls:'throwaxe',st:'vl'}],['catHurt',{cls:'sword',st:'schwanz'}],
-  ['catFang',{how:'hang'}],['catFang',{how:'swat'}],['catFang',{how:'clinch'}],['catFang',{how:'rake'}],['catFang',{how:'bear'}]];
+  ['catFang',{how:'hang'}],['catFang',{how:'swat'}],['catFang',{how:'clinch'}],['catFang',{how:'rake'}],['catFang',{how:'bear'}],['catIntro',{}]];
  $('nahAlle').onclick=()=>{build();alle=0;};
+ // KA6c: Vorstellung. Knopf im Reiter Nahaufnahmen: mit „im Kampf“ beginnt der Kampf neu und jede Katze stellt sich vor, sonst nur die Nahaufnahme der ersten Katze
+ function vorIntro(){const a=ersteKatze();if(!a||!TS.CAT_INTRO_LEN)return null;TS.play({kind:'catIntro',cat:a,preview:true});return 'Vorstellung: '+(a.katze.breedName||a.katze.breed);}
+ if($('nahIntro'))$('nahIntro').onclick=()=>{alle=null;TS.skip();if($('nahKampf').checked){K.OPT.nah=1;$('nah').checked=true;build();intro(S.battle,true);nahInfo='Vorstellung zu Kampfbeginn (danach läuft der Kampf)';}else{build();nahInfo=(vorIntro()||'')+' (nur Nahaufnahme)';}};
  let last=0;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(alle!=null&&!TS.cur&&!TS.q.length){if(alle>=LISTE.length)alle=null;else{const [k,o]=LISTE[alle++];build();nahInfo='Galerie '+alle+'/'+LISTE.length+': '+((k==='catHurt'||k==='catFang'?window.KATZE_NAH6?.vorschau6(k,{tod:false,...o}):vorschau(k,{tod:false,...o}))||'');}}
+  if(alle!=null&&!TS.cur&&!TS.q.length){if(alle>=LISTE.length)alle=null;else{const [k,o]=LISTE[alle++];build();nahInfo='Galerie '+alle+'/'+LISTE.length+': '+((k==='catIntro'?vorIntro():k==='catHurt'||k==='catFang'?window.KATZE_NAH6?.vorschau6(k,{tod:false,...o}):vorschau(k,{tod:false,...o}))||'');}}
   if(!TS.cur&&TS.q.length)TS.step(0);
   if(TS.cur){if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));if(TS.cur){if(shotCv.hidden)shotCv.hidden=false;TS.paint(shotCv);}}
   if(!TS.cur&&!TS.q.length&&!shotCv.hidden)shotCv.hidden=true;};requestAnimationFrame(frame);

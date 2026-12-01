@@ -42114,6 +42114,429 @@
    "name": "Roofed Log Well B",
    "status": "uebernommen",
    "datei": "obj/nadel-brunnen-b.json"
+  },
+  {
+   "id": "kueste-feld-gerste",
+   "version": 1,
+   "typ": 26200,
+   "kat": "boden",
+   "name": "Sand Barley",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-gerste.json"
+  },
+  {
+   "id": "kueste-feld-gerste-a",
+   "version": 1,
+   "typ": 26201,
+   "kat": "boden",
+   "name": "Sand Barley B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-gerste-a.json"
+  },
+  {
+   "id": "kueste-feld-gerste-b",
+   "version": 1,
+   "typ": 26202,
+   "kat": "boden",
+   "name": "Sand Barley (windbreak)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-gerste-b.json"
+  },
+  {
+   "id": "kueste-feld-gerste-j",
+   "version": 1,
+   "typ": 26203,
+   "kat": "boden",
+   "name": "Sand Barley",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-gerste-j.json"
+  },
+  {
+   "id": "kueste-feld-gerste-j-a",
+   "version": 1,
+   "typ": 26204,
+   "kat": "boden",
+   "name": "Sand Barley B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-gerste-j-a.json"
+  },
+  {
+   "id": "kueste-feld-gerste-j-b",
+   "version": 1,
+   "typ": 26205,
+   "kat": "boden",
+   "name": "Sand Barley (windbreak)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-gerste-j-b.json"
+  },
+  {
+   "id": "kueste-feld-weizen",
+   "version": 1,
+   "typ": 26206,
+   "kat": "boden",
+   "name": "Salt Wheat",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen.json"
+  },
+  {
+   "id": "kueste-feld-weizen-a",
+   "version": 1,
+   "typ": 26207,
+   "kat": "boden",
+   "name": "Salt Wheat B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-a.json"
+  },
+  {
+   "id": "kueste-feld-weizen-b",
+   "version": 1,
+   "typ": 26208,
+   "kat": "boden",
+   "name": "Salt Wheat (storm surge)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-b.json"
+  },
+  {
+   "id": "kueste-feld-weizen-c",
+   "version": 1,
+   "typ": 26209,
+   "kat": "boden",
+   "name": "Salt Wheat (anchor)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-c.json"
+  },
+  {
+   "id": "kueste-feld-weizen-j",
+   "version": 1,
+   "typ": 26210,
+   "kat": "boden",
+   "name": "Salt Wheat",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-j.json"
+  },
+  {
+   "id": "kueste-feld-weizen-j-a",
+   "version": 1,
+   "typ": 26211,
+   "kat": "boden",
+   "name": "Salt Wheat B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-j-a.json"
+  },
+  {
+   "id": "kueste-feld-weizen-j-b",
+   "version": 1,
+   "typ": 26212,
+   "kat": "boden",
+   "name": "Salt Wheat (storm surge)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-j-b.json"
+  },
+  {
+   "id": "kueste-feld-weizen-j-c",
+   "version": 1,
+   "typ": 26213,
+   "kat": "boden",
+   "name": "Salt Wheat (anchor)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-weizen-j-c.json"
+  },
+  {
+   "id": "kueste-feld-tang",
+   "version": 1,
+   "typ": 26214,
+   "kat": "boden",
+   "name": "Kelp-Mulched Garden",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tang.json"
+  },
+  {
+   "id": "kueste-feld-tang-a",
+   "version": 1,
+   "typ": 26215,
+   "kat": "boden",
+   "name": "Kelp-Mulched Garden B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tang-a.json"
+  },
+  {
+   "id": "kueste-feld-tang-b",
+   "version": 1,
+   "typ": 26216,
+   "kat": "boden",
+   "name": "Kelp Garden (basket)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tang-b.json"
+  },
+  {
+   "id": "kueste-feld-tang-j",
+   "version": 1,
+   "typ": 26217,
+   "kat": "boden",
+   "name": "Kelp-Mulched Garden",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tang-j.json"
+  },
+  {
+   "id": "kueste-feld-tang-j-a",
+   "version": 1,
+   "typ": 26218,
+   "kat": "boden",
+   "name": "Kelp-Mulched Garden B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tang-j-a.json"
+  },
+  {
+   "id": "kueste-feld-tang-j-b",
+   "version": 1,
+   "typ": 26219,
+   "kat": "boden",
+   "name": "Kelp Garden (basket)",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tang-j-b.json"
+  },
+  {
+   "id": "kueste-feld-tangtrocken",
+   "version": 1,
+   "typ": 26220,
+   "kat": "boden",
+   "name": "Kelp Drying Field",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tangtrocken.json"
+  },
+  {
+   "id": "kueste-feld-tangtrocken-a",
+   "version": 1,
+   "typ": 26221,
+   "kat": "boden",
+   "name": "Kelp Drying Field B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tangtrocken-a.json"
+  },
+  {
+   "id": "kueste-feld-tangtrocken-j",
+   "version": 1,
+   "typ": 26222,
+   "kat": "boden",
+   "name": "Kelp Drying Field",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tangtrocken-j.json"
+  },
+  {
+   "id": "kueste-feld-tangtrocken-j-a",
+   "version": 1,
+   "typ": 26223,
+   "kat": "boden",
+   "name": "Kelp Drying Field B",
+   "status": "skizze",
+   "datei": "obj/kueste-feld-tangtrocken-j-a.json"
+  },
+  {
+   "id": "kueste-salzwiese",
+   "version": 1,
+   "typ": 26224,
+   "kat": "boden",
+   "name": "Salt Meadow Pasture",
+   "status": "skizze",
+   "datei": "obj/kueste-salzwiese.json"
+  },
+  {
+   "id": "kueste-salzwiese-a",
+   "version": 1,
+   "typ": 26225,
+   "kat": "boden",
+   "name": "Salt Meadow Pasture B",
+   "status": "skizze",
+   "datei": "obj/kueste-salzwiese-a.json"
+  },
+  {
+   "id": "kueste-salzwiese-b",
+   "version": 1,
+   "typ": 26226,
+   "kat": "boden",
+   "name": "Salt Meadow (creek)",
+   "status": "skizze",
+   "datei": "obj/kueste-salzwiese-b.json"
+  },
+  {
+   "id": "kueste-salzwiese-c",
+   "version": 1,
+   "typ": 26227,
+   "kat": "boden",
+   "name": "Salt Meadow (salt garden)",
+   "status": "skizze",
+   "datei": "obj/kueste-salzwiese-c.json"
+  },
+  {
+   "id": "kueste-salzwiese-d",
+   "version": 1,
+   "typ": 26228,
+   "kat": "boden",
+   "name": "Salt Meadow (salt rake)",
+   "status": "skizze",
+   "datei": "obj/kueste-salzwiese-d.json"
+  },
+  {
+   "id": "kueste-muschelbank",
+   "version": 1,
+   "typ": 26229,
+   "kat": "boden",
+   "name": "Oyster Bed",
+   "status": "skizze",
+   "datei": "obj/kueste-muschelbank.json"
+  },
+  {
+   "id": "kueste-muschelbank-a",
+   "version": 1,
+   "typ": 26230,
+   "kat": "boden",
+   "name": "Oyster Bed B",
+   "status": "skizze",
+   "datei": "obj/kueste-muschelbank-a.json"
+  },
+  {
+   "id": "kueste-muschelbank-b",
+   "version": 1,
+   "typ": 26231,
+   "kat": "boden",
+   "name": "Oyster Bed (collapsed rack)",
+   "status": "skizze",
+   "datei": "obj/kueste-muschelbank-b.json"
+  },
+  {
+   "id": "kueste-purpurbecken",
+   "version": 1,
+   "typ": 26232,
+   "kat": "boden",
+   "name": "Murex Pens",
+   "status": "skizze",
+   "datei": "obj/kueste-purpurbecken.json"
+  },
+  {
+   "id": "kueste-purpurbecken-a",
+   "version": 1,
+   "typ": 26233,
+   "kat": "boden",
+   "name": "Murex Pens (drained)",
+   "status": "skizze",
+   "datei": "obj/kueste-purpurbecken-a.json"
+  },
+  {
+   "id": "kueste-pferch",
+   "version": 1,
+   "typ": 26234,
+   "kat": "boden",
+   "name": "Sand Pen",
+   "status": "skizze",
+   "datei": "obj/kueste-pferch.json"
+  },
+  {
+   "id": "kueste-pferch-a",
+   "version": 1,
+   "typ": 26235,
+   "kat": "boden",
+   "name": "Sand Pen (barrel trough)",
+   "status": "skizze",
+   "datei": "obj/kueste-pferch-a.json"
+  },
+  {
+   "id": "kueste-strandhafer",
+   "version": 1,
+   "typ": 26236,
+   "kat": "boden",
+   "name": "Marram Dune",
+   "status": "skizze",
+   "datei": "obj/kueste-strandhafer.json"
+  },
+  {
+   "id": "kueste-strandhafer-a",
+   "version": 1,
+   "typ": 26237,
+   "kat": "boden",
+   "name": "Marram Dune B",
+   "status": "skizze",
+   "datei": "obj/kueste-strandhafer-a.json"
+  },
+  {
+   "id": "kueste-strandhafer-b",
+   "version": 1,
+   "typ": 26238,
+   "kat": "boden",
+   "name": "Marram Dune C",
+   "status": "skizze",
+   "datei": "obj/kueste-strandhafer-b.json"
+  },
+  {
+   "id": "kueste-strandhafer-c",
+   "version": 1,
+   "typ": 26239,
+   "kat": "boden",
+   "name": "Marram Dune (sand fence)",
+   "status": "skizze",
+   "datei": "obj/kueste-strandhafer-c.json"
+  },
+  {
+   "id": "kueste-strandhafer-d",
+   "version": 1,
+   "typ": 26240,
+   "kat": "boden",
+   "name": "Marram Dune (buried party)",
+   "status": "skizze",
+   "datei": "obj/kueste-strandhafer-d.json"
+  },
+  {
+   "id": "kueste-watt",
+   "version": 1,
+   "typ": 26241,
+   "kat": "boden",
+   "name": "Tidal Flat",
+   "status": "skizze",
+   "datei": "obj/kueste-watt.json"
+  },
+  {
+   "id": "kueste-watt-a",
+   "version": 1,
+   "typ": 26242,
+   "kat": "boden",
+   "name": "Tidal Flat B",
+   "status": "skizze",
+   "datei": "obj/kueste-watt-a.json"
+  },
+  {
+   "id": "kueste-watt-b",
+   "version": 1,
+   "typ": 26243,
+   "kat": "boden",
+   "name": "Tidal Flat C",
+   "status": "skizze",
+   "datei": "obj/kueste-watt-b.json"
+  },
+  {
+   "id": "kueste-watt-c",
+   "version": 1,
+   "typ": 26244,
+   "kat": "boden",
+   "name": "Tidal Flat (creek)",
+   "status": "skizze",
+   "datei": "obj/kueste-watt-c.json"
+  },
+  {
+   "id": "kueste-watt-d",
+   "version": 1,
+   "typ": 26245,
+   "kat": "boden",
+   "name": "Tidal Flat (sunken barrel)",
+   "status": "skizze",
+   "datei": "obj/kueste-watt-d.json"
+  },
+  {
+   "id": "kueste-watt-e",
+   "version": 1,
+   "typ": 26246,
+   "kat": "boden",
+   "name": "Tidal Flat (chain post)",
+   "status": "skizze",
+   "datei": "obj/kueste-watt-e.json"
   }
  ]
 }
