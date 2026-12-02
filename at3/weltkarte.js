@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='e54a6be0', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='369f88fd', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -214,6 +214,7 @@ var t0=performance.now();
   if(BN[4].size&&!(cam.nah===2&&lod===0)){BN[4].clear();M.besNah4=0}      // Z4b: 4×-Zuschauerblätter nur auf 4× im Speicher
   besGeht=false;if(BESU.size&&lod<STUFEN){var tb=performance.now();besucherMalen(CX,CY,Z,W,H);M.besucherMs=performance.now()-tb;if(M.besucherMs>(M.maxBesucherMs||0))M.maxBesucherMs=M.besucherMs;if(besGeht)weiter=true}      // AR2b: Zuschauer
   if(LASTMAL&&lod<STUFEN){var tl=performance.now();if(LASTMAL(LMAPI,CX,CY,Z,W,H))weiter=true;M.lastMalMs=performance.now()-tl;if(M.lastMalMs>(M.maxLastMalMs||0))M.maxLastMalMs=M.lastMalMs}      // N12e0b: Lasttest-Besucher (lastbesucher.js)
+  if(FAUST&&lod<STUFEN){if(FAUST.malen(FAPI,CX,CY,Z,W,H))weiter=true}      // N14b2: Faust des Lanista (faust.js)
   tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht)weiter=true}      // G8: Rehe
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
@@ -512,7 +513,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function figurVergessen(da){FIG.forEach(function(v,id){if(!da[id])FIG.delete(id)});FN.forEach(function(v,id){if(!da[id])FN.delete(id)});FN4.forEach(function(v,id){if(!da[id])FN4.delete(id)});M.figuren=FIG.size}
  function personenMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS;
   PER.forEach(function(e,id){var L=perLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;if(e.ob)h=figH(e,x,y,h);   // N11b4b
-   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;var rm=Z<.5?2:1;if(sx<-32*rm||sy<-32*rm||sx>W+32*rm||sy>H+50*rm)return;n++;if(L[2])geht=true;e.sx=sx;e.sy=sy;
+   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;if(FAUST){var fz=FAUST.ort('p',id,sx,sy);if(fz===0)return;if(fz){sx=fz[0];sy=fz[1]}}var rm=Z<.5?2:1;if(sx<-32*rm||sy<-32*rm||sx>W+32*rm||sy>H+50*rm)return;n++;if(L[2])geht=true;e.sx=sx;e.sy=sy;      // N14b2: in der Faust / gerade abgesetzt
    var Q=null,QK=FNK,QL=FNLAST,qs=1,vier=nah&&cam.nah===2&&!Z4AUS;if(nah){if(vier){Q=FN4.get(id);if(Q){QK=FN4K;QL=FN4LAST}else{Q=FN.get(id);qs=2}}else Q=FN.get(id)}   // Z4a: 4× eigenes Blatt, sonst 2×-Blatt doppelt
    var QW=!F1CAUS&&cam.lod===0&&ruht?(vier?FN4.get(id):nah?Q:FN.get(id)):null;if(!F1CAUS&&cam.lod===0&&ruht&&(!QW||(GV[id]!=null&&QW.gv!==GV[id])))fehlt++;
    if(Q){var vq=verdeckt(x,y,Math.round(QK.ay*qs*Z));e.verdeckt=vq;var rq=(e.dir&3)===0||(e.dir&3)===2?0:1,aq=e.zust===3&&(e.auf===3||(e.auf>=5&&e.auf!==11&&e.auf!==12)),
@@ -653,7 +654,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   var hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;
   BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg){BESU_Q(e);return}var x=lg.x,y=lg.y,zp=lg.zp,sitzt=lg.sitzt,innen=lg.innen,re=lg.re;if(lg.geht)geht=true;
    x+=Math.round((cam.x-x)/WX)*WX;
-   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-zp-CY)/Z+H/2;e.sx=-1e9;if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;
+   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-zp-CY)/Z+H/2;e.sx=-1e9;if(FAUST&&!sitzt){var fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
    if(!innen&&AN){var cxw=AN.x+.5,cyw=AN.y+.5;cxw+=Math.round((x-cxw)/WX)*WX;if(x+y<cxw+cyw){var Bb=AN.B,u=(sx-AN.sx)*AN.Z/(Bb.w/2),v=(sy-(AN.sy-(Bb.ay-Bb.h/2)/AN.Z))*AN.Z/(Bb.h/2);if(u*u+v*v<=1){hinten++;return}}}      // hinter dem Ring
    n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}
    var lauf=!sitzt&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
@@ -672,6 +673,10 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if((fl.length||nfl.length)&&ruht&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}}
  function BESU_Q(e){e.sx=-1e9}
  // N12e0b Lasttest-Besucher (lastbesucher.js, nur ?nosave&lasttest): die Datei malt selbst über diesen Haken, mit den Blättern der 60 Besuchertypen (BFIG, FK) der Zuschauer.
+ // N14b2 Faust des Lanista (faust.js hängt sich mit faust(f) ein): zeichnet über den Figuren, versteckt die gepackte Figur, nimmt Antippen zuerst. Notausschalter ?n14b2=0
+ var FAUST=null, FAPI={g:g,blatt:function(art,id){if(art==='p'){var F=FIG.get(id);if(F)return{c:F.c,K:FK};var B=PBILD&&PBILD[0];return B?{c:B.c,w:B.w,h:B.h,ax:B.ax,ay:B.ay}:null}var e=BESU.get(id),G=e&&BFIG.get(e.typ);return G?{c:G.c,K:FK}:null},
+  schirm:function(x,y){var Z=zf(),h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;x+=Math.round((cam.x-x)/WX)*WX;return[((x-y)*32-(cam.x-cam.y)*32)/Z+cv.width/2,((x+y)*16-h*8-((cam.x+cam.y)*16-cam.z*8))/Z+cv.height/2]},
+  boden:function(cx,cy){return bodenPos(cx,cy)},cv:cv,zf:function(){return zf()},plan:function(){plan()},ziehen:function(){return zeiger.size>0}};
  var LASTMAL=null, LMAPI={g:g,WX:WX,umX:umX,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},fig:function(typ){return BFIG.get(typ)},FK:FK,ersatz:ERSATZ,pbild:function(){return PBILD}};
  // ── N8b Arbeiter der Außenposten (29.11.2026): Wege je Posten kommen vom Bildkern (postenleben.js wege, nur bei Änderung der gehaltenen Posten), die Lage
  // rechnet die Karte aus der Spielzeit (postenleben.js lage; Uhr aus spieltag, zwischen zwei Meldungen fortgeschrieben, steht in der Pause). Blatt je Besuchertyp
@@ -916,7 +921,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var radZeit=0;cv.addEventListener('wheel',function(e){e.preventDefault();var t=performance.now();if(t-radZeit<160)return;radZeit=t;zoom(e.deltaY>0?1:-1)},{passive:false});
  function feldBei(cx,cy){return new Promise(function(ok){if(!bk)return ok(null);var r=cv.getBoundingClientRect(),Z=zf(),f=cv.width/(r.width||1),id=++feldNr;feldOk[id]=ok;
   bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,py:(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z})})}
- function tipp(cx,cy,pt){if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y),pt==='mouse');return}      // N12fa: Geist von Hand setzen
+ function tipp(cx,cy,pt){if(FAUST&&FAUST.tipp(cx,cy,pt))return;      // N14b2: Faust setzt ab
+ if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y),pt==='mouse');return}      // N12fa: Geist von Hand setzen
  if(wahl){if(cam.lod<STUFEN&&!glob)feldBei(cx,cy).then(function(fd){var w=fd&&fd.x!=null?fd:weltBei(cx,cy);if(w&&wahl)wahl.beiTipp(w.x,w.y)});else{var w=weltBei(cx,cy);if(w)wahl.beiTipp(w.x,w.y)}return}
   if(glob){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),R=globR(),x=((cx-r.left)*f-cv.width/2)/R,y=-((cy-r.top)*f-cv.height/2)/R,q=x*x+y*y;if(q>=1)return;
    var z=Math.sqrt(1-q),cl=Math.cos(glob.lat),sl=Math.sin(glob.lat),la=Math.asin(y*cl+z*sl),lo=glob.lon+Math.atan2(x,z*cl-y*sl),gx=modu(lo/ZP,1)*WX,gy=(.5-la/Math.PI)*WY;
@@ -976,6 +982,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
+  faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
+  wer:function(cx,cy){if(WZ_AKTIV()||glob||cam.lod>=STUFEN)return null;var p=personBei(cx,cy);if(p)return{art:'p',k:p};var b=besucherBei(cx,cy);if(b){var e=BESU.get(b.id);b.sitzt=!!(e&&e.sitzt);return{art:'b',k:b}}return null},      // N14b2: wer liegt unter dem Finger
   festRaster:function(an){FR_AUS=!an;FRAS=null;plan();return!FR_AUS},      // N12e0c: Raster der festen Bilder an/aus (Messung)
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},
   besucherBild:function(t){var F=BFIG.get(t);return F?{w:F.w,h:F.h,p64:F.p64,vh:F.vh,fw:FK.w,fh:FK.h,ax:FK.ax,ay:FK.ay,vhN:FK.vhN||0,gehen:FK.gehen|0,stehen:FK.stehen|0}:null},      // AR2c1: für First Person (AR2c2)

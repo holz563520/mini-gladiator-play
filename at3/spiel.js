@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='e54a6be0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='369f88fd', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -278,7 +278,13 @@ function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
 var FANG_AUS=ZW_AUS||/[?&]n10c2b2c=0/.test(location.search);
 function zwListe(){var DW=window.AT3DWI,H=DW&&DW._ui.H;return H&&H.hunde&&H.hunde.spiel?DW.zwinger(GLAD&&GLAD.zw,H.hunde.spiel,GLAD&&GLAD.wseed||WSEED):[]}
 function fangKnopf(){if(FANG_AUS)return;skript('hundfang.js','AT3HUNDFANG').then(function(){return window.AT3HUNDFANG.laden(holeJson)}).then(function(){var zu=$('zwZu');if(window.AT3SPIEL.angetippt!=='kennels'||!zu||$('zwFang'))return;
- var b=document.createElement('button');b.className='knopf klein';b.id='zwFang';b.textContent=window.AT3HUNDFANG.tx('hf.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);b.onclick=fangOeffnen},function(x){console.warn('Hundefang:',x)})}
+ var b=document.createElement('button');b.className='knopf klein';b.id='zwFang';b.textContent=window.AT3HUNDFANG.tx('hf.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);b.onclick=fangOeffnen;
+ if(!window.AT3HUNDFANG.HV_AUS&&window.AT3HUNDFANG.verkaufen){var v=document.createElement('button');v.className='knopf klein';v.id='zwVerkauf';v.textContent=window.AT3HUNDFANG.tx('hv.knopf');zu.parentNode.insertBefore(v,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);v.onclick=verkaufOeffnen}},function(x){console.warn('Hundefang:',x)})}      // N10c2b2b: Knopf „Sell dogs“
+// N10c2b2b: Hunde verkaufen (hundfang.js verkaufen, Regel 24: nur fangen und verkaufen). Septimus Rabies kauft am Zwinger an. Notausschalter ?n10c2b2b=0
+function verkaufOeffnen(){window.AT3HUNDFANG.verkaufen({el:$('karte'),kern:KERN,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},zwinger:zwListe,zurueck:zwingerKarte,
+ gespeichert:function(){return !!(GLAD&&GLAD.zw)},weg:function(){var w={};(GLAD&&GLAD.hz?GLAD.hz.zug:[]).forEach(function(t){t.hunde.forEach(function(d){w[d[0]]=1})});return w},
+ weiter:function(f){var z0=GLAD&&GLAD.zw?GLAD.zw.length:-1,n=0;(function warte(){if(++n>20||(GLAD&&GLAD.zw&&GLAD.zw.length!==z0))return f();setTimeout(warte,150)})()},
+ angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Hunde verkaufen:',x)})}
 function fangOeffnen(){window.AT3HUNDFANG._ui.sel=-1;window.AT3HUNDFANG.karren({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},
  zwinger:zwListe,zurueck:zwingerKarte,angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Hundefang:',x)})}
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
@@ -416,7 +422,7 @@ function karteStarten(w){sb5Layout();var sp=w.daten&&w.daten.spiel,kw=w.daten&&w
   beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(BAUW==='versetzen')gesTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else if(BAUW==='lupanar')lupTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
- bauAnschliessen();warenAnschliessen();
+ bauAnschliessen();warenAnschliessen();faustAn();      // N14b2
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.war))KERN.befehl('wirtschaft',{x:sp.start[0],y:sp.start[1]});      // G7: Spielstand von vor G7 → Wirtschaft am Startplatz einschalten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.ket))KERN.befehl('ketten',{an:1});
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
@@ -595,7 +601,7 @@ function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(
  var gl=GLAD&&GLAD.per&&GLAD.per[k.id],her=gl?herkunftText(gl):'';
  $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
   [1,2,4,8,16,32,64].map(function(bit,i){return '<button class="knopf klein" id="pRolle'+bit+'" aria-pressed="'+(k.darf&bit?'true':'false')+'">'+esc(t('person.rolle.'+(i+1)))+'</button>'}).join(' ')+
-  (gl&&gl.hp<100&&GLAD&&GLAD.medicus?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'');      // K0: zum Medicus
+  (gl&&gl.hp<100&&GLAD&&GLAD.medicus?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'')+faustKnopf('p',k);      // K0: zum Medicus      // N14b2
  [1,2,4,8,16,32,64].forEach(function(bit){$('pRolle'+bit).onclick=function(){k.darf^=bit;KERN.befehl('personRolle',{id:k.id,darf:k.darf});personKarte(k)}});
  if($('pMedicus'))$('pMedicus').onclick=function(){medicusKarte()};
  if($('pHer'))$('pHer').onclick=function(ev){ev.preventDefault();herkunftOeffnen(k,gl)};      // N9c2: Herkunft antippen → früheres Haus, Arbeitsplatz, Geschichte
@@ -822,7 +828,7 @@ function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.
  if(P&&ku)name=P.name({kultur:ku,vor:h%8,fam:(h>>>3)%6});else{var N=t('person.namen').split('|');name=N[h%N.length]}
  var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1};      // SB1b: Parkgast (parkgaeste.js)
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
-function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span><br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'')+lgKnopf();lgBesucher(k);
+function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span><br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);      // N14b2
  window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});if(!R||R.s||!redeGeht())sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);
  if(R&&!R.s)redeLaden().then(function(ok){if(ok&&window.AT3SPIEL.angetippt==='besucher:'+k.id)besucherKarte(k)})}      // N14a: beim ersten Antippen Sätze nachladen
 // ── N14b1 The Crowd Ledger (crowdledger.js, Texte sprache/ledger-en.json, beides erst beim ersten Öffnen bzw. Antippen geladen): Liste aller Besucher mit Person aus
@@ -837,6 +843,15 @@ function lgOeffnen(r){return lgLaden().then(function(){return window.AT3LEDGER.o
 function lgBesucher(k){if(LG_AUS||!KERN||!KERN.leute)return;lgLaden().then(function(){return window.AT3LEDGER.gast(lgO(),k.id)}).then(function(c){if(!c||window.AT3SPIEL.angetippt!=='besucher:'+k.id)return;
  var n=$('besName'),z=$('besZeile');if(n)n.textContent=c.name;if(z)z.textContent=c.zeile+'. '+c.mehr;var B=window.AT3SPIEL.besucherKarte;if(B){B.name=c.name;B.zeile=c.zeile;B.ledger=c}},function(){})}
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='lgKnopf')lgOeffnen()});
+// ── N14b2 Die Faust des Lanista (faust.js, Texte sprache/faust-en.json, Bilder faust-offen/-packt/-haelt aus der Kartei): Figur lange drücken oder Knopf
+// „Grab by the collar“ → die Faust packt sie am Kragen; Antippen der Karte setzt ab (Gladiatoren über den Befehl faust im Weltkern, Gäste nur im Bild). Notausschalter ?n14b2=0. ──
+var FAUST_AUS=/[?&]n14b2=0/.test(location.search), FAUST_K=null;
+function faustAn(){if(FAUST_AUS||!KARTE||!KARTE.faust)return;skript('faust.js','AT3FAUST').then(function(){window.AT3FAUST.an({karte:KARTE,kern:KERN,cv:$('weltCv'),S:S,json:holeJson,sprich:sprich,R:3,
+  objekte:function(){return geladen&&geladen.objekte},name:personName,besName:function(k){return besucherInfo(k).name},darf:function(){return !BAUW&&!fpAn},
+  farbe:function(n){return S.PALETTEN[S.PALETTE].farben[n]},angetippt:function(art,k){FAUST_K={art:art,k:k}}})}).catch(function(e){console.warn('Faust:',e)})}
+function faustKnopf(art,k){var F=window.AT3FAUST;if(FAUST_AUS||!F||(art==='b'&&k.sitzt))return '';var z=F.zeile(art,k.id);FAUST_K={art:art,k:k};
+ return (z?'<br><span class="leise" id="faustZeile">'+esc(z)+'</span>':'')+'<br><button type="button" class="knopf klein" id="faustKnopf">'+esc(F.knopf())+'</button>'}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='faustKnopf'&&FAUST_K&&window.AT3FAUST)window.AT3FAUST.packen(FAUST_K.art,FAUST_K.k,false)});
 // ── N14a Antippen und Reden wie 2.0 (welt-leben.js/welt-saetze.js): Zuschauer, Parkgäste und Reisende sagen beim Antippen einen Satz (gerede.js, Sätze aus 2.0
 // englisch in sprache/gerede-en.json, beides erst beim ersten Antippen geladen), gesprochen mit der Stimme; Knopf „Talk more“ = noch ein Satz. Stand und
 // Charakterzug aus der Kennung (nur Darstellung, kein Spielstand). Notausschalter ?n14a=0. ──

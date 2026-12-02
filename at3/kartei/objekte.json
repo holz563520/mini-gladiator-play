@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34028,
+ "typMax": 34031,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -13575,6 +13575,33 @@
    "name": "Clean Water Mostly",
    "status": "uebernommen",
    "datei": "obj/elend-wasser-2.json"
+  },
+  {
+   "id": "faust-haelt",
+   "version": 2,
+   "typ": 34031,
+   "kat": "einrichtung",
+   "name": "The Lanista's Fist (holding)",
+   "status": "uebernommen",
+   "datei": "obj/faust-haelt.json"
+  },
+  {
+   "id": "faust-offen",
+   "version": 2,
+   "typ": 34029,
+   "kat": "einrichtung",
+   "name": "The Lanista's Fist (open)",
+   "status": "uebernommen",
+   "datei": "obj/faust-offen.json"
+  },
+  {
+   "id": "faust-packt",
+   "version": 2,
+   "typ": 34030,
+   "kat": "einrichtung",
+   "name": "The Lanista's Fist (grabbing)",
+   "status": "uebernommen",
+   "datei": "obj/faust-packt.json"
   },
   {
    "id": "feld-alraune",

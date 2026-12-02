@@ -51,7 +51,8 @@ function melde(a,m){if(!a.meld)a.meld=[];m.hf=1;a.meld.push(m);if(a.meld.length>
 function weg(z,a,id){if(ANG()&&ANG().weg(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function zwinger(z){return z.dwi&&z.dwi.zw?z.dwi.zw:null}
 function grundVon(z,a,F,tag){if(!a.zg)return 'no_kennels';if(F.used===tag)return 'used';if(a.hz&&a.hz.zug&&a.hz.zug.length)return 'pack';return ''}
-function befehl(z,art,w){var a=z.gla;if(AUS||art!=='fangErgebnis'||!a||!a.platz)return;var F=a.fang||(a.fang=neu()),tag=tagVon(z);
+function befehl(z,art,w){if(art==='hundVerkauf'){verkauf(z,w);return}      // N10c2b2b
+ var a=z.gla;if(AUS||art!=='fangErgebnis'||!a||!a.platz)return;var F=a.fang||(a.fang=neu()),tag=tagVon(z);
  if(w.tag!==tag){melde(a,{tick:z.tick,ok:0,grund:'late',q:w.q});return}
  var g=grundVon(z,a,F,tag);if(g){melde(a,{tick:z.tick,ok:0,grund:g,q:w.q});return}
  var J=auftraege(weltSeed(z),tag,a.orte)[w.j];
@@ -73,6 +74,22 @@ function befehl(z,art,w){var a=z.gla;if(AUS||art!=='fangErgebnis'||!a||!a.platz)
   z.dwi.zw=Z}
  F.used=tag;F.n++;F.letzt={q:w.q,tag:tag,j:w.j,skulls:J.skulls,ausgang:w.ausgang,hund:w.hund?w.hund[1]:'',rein:rein,ort:J.ort?J.ort.name:'',tote:tote,text:w.text.slice(0,MAXTXT)};
  melde(a,{tick:z.tick,ok:1,q:w.q,ausgang:w.ausgang,rein:rein})}
+// ── N10c2b2b Hunde verkaufen (Regel 24: Tiere nur fangen und verkaufen, nie kaufen): Septimus Rabies kauft am Zwinger an wie in 1.0 (hundefang.js Tierhandel).
+// Preis wie 1.0 dogValue (Kampfwert^1,6 / 4 + 8 je Sieg, auf 5 gerundet): Kampfwert der Stufe aus dem Kampfkern (33 + 14 × Stufe), Siege = Hatzen des Hunds;
+// Gesundheit kennt der Zwinger noch nicht (= 100 %). Grundpreise je Stufe fest als Tabelle (keine Gleitkommarechnung im Weltkern). Vorschlag (Regel 11).
+// Befehl hundVerkauf {id, start}: Zwinger steht, Meute daheim, Hund im Zwinger (start = Startmeute aus dem Seed, solange der Spielstand noch keinen Zwinger hat);
+// Hund verlässt den Zwinger (z.dwi.zw), Gold in die Kasse (z.bau.gold). Notausschalter ?n10c2b2b=0 (auch an den Weltkern).
+var HV_AUS=!!(root.location&&/[?&]n10c2b2b=0/.test(root.location.search||'')), HV_GRUND=[65,120,180,250,330,415,510], HV_SIEG=8;
+function hvPreis(stufe,hatz){var p=HV_GRUND[Math.max(0,Math.min(6,stufe|0))]+HV_SIEG*(hatz|0);return Math.max(5,Math.round(p/5)*5)}
+ARTEN.hundVerkauf=function(w){return !AUS&&!HV_AUS&&!!w&&txt(w.id,24)&&!!w.id&&(w.start===null||(Array.isArray(w.start)&&w.start.length<=MAXH&&w.start.every(zwEintrag)))};
+function verkauf(z,w){var a=z.gla;if(AUS||HV_AUS||!a||!a.platz)return;var m={tick:z.tick,hv:1,ok:0,id:w.id};
+ if(!a.zg){m.grund='no_kennels';melde(a,m);return}if(a.hz&&a.hz.zug&&a.hz.zug.length){m.grund='pack';melde(a,m);return}
+ var Z=zwinger(z)||(w.start||[]).map(function(e){return e.slice()}),i=-1;for(var j=0;j<Z.length;j++)if(Z[j][0]===w.id){i=j;break}
+ if(i<0){m.grund='gone';melde(a,m);return}
+ var e=Z[i],p=hvPreis(e[3],e[4]);Z.splice(i,1);
+ if(!z.dwi){var DW=root.AT3DWI||(typeof module!=='undefined'&&module.exports?require('./dealwithit.js'):null);z.dwi=DW&&DW.neu?DW.neu():{format:1,o:{},log:[],n:0}}
+ z.dwi.zw=Z;if(z.bau){z.bau.gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1}
+ m.ok=1;m.name=e[1];m.preis=p;melde(a,m)}
 // volle Daten für den Karren (nur auf Nachfrage): Aufträge, Trupp-Kandidaten mit 1.0-Daten, Zwinger, Sperren
 function daten(z){var a=z.gla;if(!a)return null;var F=a.fang||neu(),tag=tagVon(z),K=[];
  for(var id in a.per){var p=a.per[id];if(!p||!p.g||p.g.dead)continue;K.push({pid:+id,gv:p.gv|0,g:p.g,her:p.her,geb:p.geb,hp:p.hp==null?100:p.hp,ruht:p.ruht|0,weg:weg(z,a,+id)?1:0})}
@@ -98,7 +115,7 @@ function bewaffnung(men){var stumpf=!men.length||men.some(function(g){var w=waff
 // ── 2) Hauptkern ──
 var UI={T:null,G:null,L:null,laeuft:false,sel:-1,bait:0,men:[],buch:{},D:null};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
-function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/hundefang-en.json').then(function(d){UI.T=d.texte;UI.G=d.geruechte;UI.X=d.ausgang;return true},function(x){UI.L=null;throw x})}
+function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/hundefang-en.json').then(function(d){UI.T=d.texte;UI.G=d.geruechte;UI.X=d.ausgang;UI.V2=d.verkauf||[];return true},function(x){UI.L=null;throw x})}
 function zeile(L,salt){return L&&L.length?L[(salt>>>0)%L.length]:''}
 function geruecht(J){var L=UI.G&&UI.G[String(J.skulls)]||[];return String(L[J.t%Math.max(1,L.length)]||'').split('{ort}').join(J.ort?J.ort.name:tx('hf.wildnis'))}
 function totenkoepfe(n){return new Array(n+1).join('☠')}
@@ -176,7 +193,22 @@ function bericht(o,R){var e=o.el,esc=o.esc;if(o.angetippt()!=='fang')return;
  h+='<button class="knopf klein" id="hfWeiter">'+esc(tx(R.X.a==='fang'?'hf.inzwinger':'hf.brett'))+'</button>';e.innerHTML=h;
  e.querySelector('#hfWeiter').onclick=function(){if(R.X.a==='fang')o.zurueck();else karren(o)}}
 
-var HF={AUS:AUS,STAND:STAND,MAXH:MAXH,JOBS:JOBS,MANN:MANN,STUFE:STUFE,KO_BLUT:KO_BLUT,KO_STUMPF:KO_STUMPF,KO_SONST:KO_SONST,LOS:LOS,ARTEN:ARTEN,auftraege:auftraege,neu:neu,befehl:befehl,daten:daten,
+// ── N10c2b2b Hauptkern: Rabies kauft an (wie 1.0 Tierhandel: erst „Sell · Preis“, dann „Really sell?“). o wie karren(o), dazu gespeichert() (Zwinger im Spielstand?)
+// und weg() (Kennungen der Hunde, die mit der Meute unterwegs sind). Kein Kauf von Hunden (Regel 24).
+var HVU={arm:'',letzt:null};
+function verkaufen(o){var e=o.el,esc=o.esc;if(AUS||HV_AUS)return Promise.resolve(false);o.angetippt('verkauf');
+ return laden(o.json).then(function(){if(o.angetippt()!=='verkauf')return false;var zw=o.zwinger(),weg=o.weg?o.weg():{},pack=Object.keys(weg).length>0,h='<b>'+esc(tx('hv.titel'))+'</b><br>';
+  h+='<span class="leise">'+esc(zw.length?tx('hv.gruss'):tx('hv.leer'))+'</span><br>';
+  if(HVU.letzt)h+=esc(HVU.letzt)+'<br>';if(pack)h+='<span class="schlecht">'+esc(tx('hv.pack'))+'</span><br>';
+  zw.forEach(function(d){var p=hvPreis(d.stufe,d.hatz),an=HVU.arm===d.id;h+=esc(tx('hv.hund',{name:d.name,stufe:d.stufe|0,hatz:d.hatz|0,biss:d.biss|0}))+' <button class="knopf klein'+(an?' an':'')+'" data-hv="'+esc(d.id)+'"'+(pack?' disabled':'')+'>'+esc(tx(an?'hv.wirklich':'hv.verkaufen',{p:p}))+'</button><br>'});
+  h+='<span class="leise">'+esc(tx('hv.regel'))+'</span><br><button class="knopf klein" id="hvZu">'+esc(tx('hf.zurueck'))+'</button>';e.innerHTML=h;
+  e.querySelector('#hvZu').onclick=function(){HVU.arm='';HVU.letzt=null;o.zurueck()};
+  Array.prototype.forEach.call(e.querySelectorAll('[data-hv]'),function(b){b.onclick=function(){var id=b.getAttribute('data-hv'),d=zw.filter(function(x){return x.id===id})[0];if(!d)return;
+   if(HVU.arm!==id){HVU.arm=id;verkaufen(o);return}HVU.arm='';var p=hvPreis(d.stufe,d.hatz),L=UI.V2||[],s=L.length?L[hash(id)%L.length]:'';
+   o.kern.befehl('hundVerkauf',{id:id,start:o.gespeichert()?null:zwTupel(zw)});HVU.letzt=tx('hv.verkauft',{name:d.name,p:p})+(s?' “'+s+'”':'');o.info(HVU.letzt);o.sprich(HVU.letzt);
+   o.weiter(function(){if(o.angetippt()==='verkauf')verkaufen(o)})}});
+  return true})}
+var HF={AUS:AUS,HV_AUS:HV_AUS,hvPreis:hvPreis,verkaufen:verkaufen,_hv:HVU,STAND:STAND,MAXH:MAXH,JOBS:JOBS,MANN:MANN,STUFE:STUFE,KO_BLUT:KO_BLUT,KO_STUMPF:KO_STUMPF,KO_SONST:KO_SONST,LOS:LOS,ARTEN:ARTEN,auftraege:auftraege,neu:neu,befehl:befehl,daten:daten,
  abdruck:abdruck,stand:stand,ausStand:ausStand,ausgang:ausgang,bewaffnung:bewaffnung,hash:hash,laden:laden,tx:tx,geruecht:geruecht,kandidaten:kandidaten,hundWunsch:hundWunsch,
  karren:karren,jagd:jagd,zwTupel:zwTupel,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=HF;else root.AT3HUNDFANG=HF;

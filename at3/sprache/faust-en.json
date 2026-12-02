@@ -1,0 +1,28 @@
+{
+ "format": "at3-sprache",
+ "sprache": "en",
+ "texte": {
+  "knopf": "Grab by the collar",
+  "zurueck": "Put back",
+  "hinweis": "{n} dangles from your fist. Tap the map to put {wen} down.",
+  "hinweisMaus": "{n} dangles from your fist. Click where to put {wen} down.",
+  "wen.p": "him",
+  "wen.b": "them",
+  "ab": "{n} put down.",
+  "abZurueck": "{n} is back where it started. Nobody noticed.",
+  "abNicht": "Nobody can stand there. {n} landed on the nearest dry spot or walked back.",
+  "nein.arena": "Not during a fight. Even the Lanista has rules.",
+  "nein.fort": "Away on a raid. Your arm is long, but not that long.",
+  "nein.sitzt": "Seated guests stay seated. The usher would riot.",
+  "nein.weg": "{n} is not on the map right now.",
+  "nein.voll": "Your fist is busy. One collar at a time.",
+  "muerrisch": "Grumpy: grabbed {n} times. Mood only, no harm done.",
+  "gepackt": "Grabbed by the Lanista. Will tell everyone back home.",
+  "hoch": ["I can walk, you know!", "Not the neck, not the neck!", "Is this a promotion?", "If this is about the bread, it wasn't me.", "My feet were doing fine on their own.", "Careful, I bruise like a peach.", "Higher than my wages, at least."],
+  "haengt": ["The view is lovely. Put me down.", "I can see my bunk from here.", "Swinging is not in my contract.", "Is this how the gods carry people?", "My collar is writing its will.", "If you drop me, aim for something soft."],
+  "runter": ["Ow. Dignity: zero.", "Right. Where was I?", "Next time, ask.", "I'll walk from here, thanks.", "Landed. Mostly on my pride.", "Same dirt, different spot. Lovely."],
+  "muerrischHoch": ["Again? I'm not a sack of turnips.", "Every time I get comfortable…", "The collar is ruined. I hope you're happy.", "I'll remember this at the next fight. Vaguely."],
+  "gastHoch": ["I paid for a ticket, not a flight!", "Put me down or I'm telling my village!", "Is this part of the show?", "I only came for the sausages!", "My mother warned me about arenas."],
+  "gastRunter": ["Never coming back. Probably.", "My cousin will hear about this.", "Best thing that happened all day, honestly.", "I want a refund. And a drink."]
+ }
+}

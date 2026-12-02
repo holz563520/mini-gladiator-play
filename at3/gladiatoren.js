@@ -125,6 +125,7 @@ var ARTEN={
  glaHeil:function(w){return !!w&&w.tag===Math.floor(w.tag)&&w.tag>=0&&Array.isArray(w.liste)&&w.liste.length<=MAX_G&&w.liste.every(function(e){return !!e&&e.pid===Math.floor(e.pid)&&e.pid>=1&&
   e.gv===Math.floor(e.gv)&&e.gv>=0&&istG(e.g)&&e.hp===Math.floor(e.hp)&&e.hp>=0&&e.hp<=100&&(e.ruht===0||e.ruht===1)})},
  fangErgebnis:function(w){return !!HF()&&HF().ARTEN.fangErgebnis(w)},      // N10c2b2c
+ hundVerkauf:function(w){return !!HF()&&!!HF().ARTEN.hundVerkauf&&HF().ARTEN.hundVerkauf(w)},      // N10c2b2b: Rabies kauft Hunde an
  hatz:function(w){return !!HZ()&&HZ().ARTEN.hatz(w)},hatzErgebnis:function(w){return !!HZ()&&HZ().ARTEN.hatzErgebnis(w)},      // N10c2b1
  angriff:function(w){return !!ANG()&&ANG().ARTEN.angriff(w)},angriffErgebnis:function(w){return !!ANG()&&ANG().ARTEN.angriffErgebnis(w)},      // N10b2
  arenaTermin:function(w){return AR().ARTEN.arenaTermin(w)},arenaSetzen:function(w){return AR().ARTEN.arenaSetzen(w)},arenaHaus:function(w){return AR().ARTEN.arenaHaus(w)},arenaAbsage:function(w){return AR().ARTEN.arenaAbsage(w)},arenaErgebnis:function(w){return AR().ARTEN.arenaErgebnis(w)}};      // G9d2
@@ -133,7 +134,7 @@ function melde(a,m){a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++
 function befehl(z,art,w){
  if(art==='gladiatoren'){start(z);return}
  if(art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'){AR().befehl(z,art,w);return}
- if(art==='fangErgebnis'){if(HF())HF().befehl(z,art,w);return}      // N10c2b2c
+ if(art==='fangErgebnis'||art==='hundVerkauf'){if(HF())HF().befehl(z,art,w);return}      // N10c2b2c, N10c2b2b
  if(art==='hatz'||art==='hatzErgebnis'){if(HZ())HZ().befehl(z,art,w);return}      // N10c2b1
  if(art==='angriff'||art==='angriffErgebnis'){if(ANG())ANG().befehl(z,art,w);return}      // N10b2      // AR1b: arenaSetzen, arenaHaus      // G9d2
  var a=z.gla;if(!a||!a.platz)return;var d=tag(z),i;

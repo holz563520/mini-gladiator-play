@@ -164,6 +164,13 @@ function ruhen(z,g,c){var s=soll(z,c),KE=z.ket?KET():null;
  if(c.auf===A_RUHEN){if(!s){los(g,c);return}
   if(KE&&c.zust===Z_ARBEITET&&KE.essPause(z,c)){los(g,c);var F=[c];KE.essen(z,g,F);if(F[0]){c.auf=A_RUHEN;c.zust=Z_ARBEITET}}return}
  if(!s||c.auf===A_ARENA||c.auf===A_FORT)return;if(KE&&c.auf===KE.A_ESSEN)return;aufhoeren(z,c);c.auf=A_RUHEN;var U=unterkunft(z,c);if(U)geh(z,c,U[0],U[1]);else c.zust=Z_ARBEITET}      // K0: beim Essen nicht unterbrechen
+// N14b2 Faust des Lanista (faust.js): Person am Kragen hochnehmen und an Feld x, y absetzen. Nicht zur Arena Gerufene (11) und nicht auf einem Angriff (14);
+// Laufendes wie bei Unterbrechungen übergeben (aufhoeren: Ware ablegen, Aufträge frei), dann kurz staunen (warten ohne Grund) und weiter wie immer.
+// Ist das Feld nicht begehbar, das nächste begehbare im Umkreis FAUST_R, sonst bleibt sie, wo sie war. Rückgabe 1 = abgesetzt, 0 = nicht.
+var FAUST_R=3, FAUST_STAUNEN=30;      // Vorschlag: 1,5 s staunen
+function faust(z,id,x,y){var g=z.per,c=g&&finde(g,id);if(!c||c.auf===A_ARENA||c.auf===A_FORT)return 0;var P=null;
+ if(!z.wg||gangbar(z,x,y))P=[x,y];else for(var r=1;r<=FAUST_R&&!P;r++)for(var dy=-r;dy<=r&&!P;dy++)for(var dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;var X=umX(x+dx),Y=y+dy;if(gangbar(z,X,Y)){P=[X,Y];break}}
+ if(!P)return 0;var ruht=c.auf===A_RUHEN;aufhoeren(z,c);c.x=P[0];c.y=P[1];c.zust=Z_WARTET;c.t=z.tick+FAUST_STAUNEN;c.grund=0;if(ruht)c.t=z.tick;return 1}
 // Tote Person aus der Welt nehmen
 function weg(z,id){var g=z.per;if(!g)return false;for(var i=0;i<g.p.length;i++)if(g.p[i].id===id){var c=g.p[i];aufhoeren(z,c);g.p.splice(i,1);return true}return false}
 function schritt(z,neuL){var g=z.per;if(!g)return;var gl=z.gla&&z.gla.per;for(var i=0;i<g.p.length;i++){var c=g.p[i];if(gl&&(c.auf===A_RUHEN||(gl[c.id]&&gl[c.id].ruht)))ruhen(z,g,c);bewegen(z,g,c);
@@ -221,6 +228,6 @@ function ausStand(d,z){var i,j;
 
 var P={N_START:N_START,MELD:MELD,JE_TICK:JE_TICK,FRIST:FRIST,WIEDER:WIEDER,NAH:NAH,LEERLAUF:LEERLAUF,ZUST:ZUST,Z_FREI:Z_FREI,Z_SUCHT:Z_SUCHT,Z_GEHT:Z_GEHT,Z_ARBEITET:Z_ARBEITET,Z_WARTET:Z_WARTET,
  A_HOLEN:A_HOLEN,A_BRINGEN:A_BRINGEN,A_BAUEN:A_BAUEN,A_RUECK:A_RUECK,start:start,rolle:rolle,schritt:schritt,uebernehmen:uebernehmen,abdruck:abdruck,meld:meld,stand:stand,ausStand:ausStand,
- A_RUHEN:A_RUHEN,TEMPO_MIN:TEMPO_MIN,langsam:langsam,gesund:gesund,weg:weg,amBau:amBau,hatBauer:hatBauer,inReichweite:inReichweite,gebaut:gebaut,finde:finde,los:los,geh:geh,zurueck:zurueck,gangbar:gangbar,dazu:dazu,MAX_P:MAX_P,ALLE:ALLE};
+ A_RUHEN:A_RUHEN,TEMPO_MIN:TEMPO_MIN,langsam:langsam,gesund:gesund,weg:weg,amBau:amBau,hatBauer:hatBauer,inReichweite:inReichweite,gebaut:gebaut,finde:finde,los:los,geh:geh,zurueck:zurueck,gangbar:gangbar,dazu:dazu,MAX_P:MAX_P,ALLE:ALLE,faust:faust,FAUST_R:FAUST_R};      // N14b2
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3PERS=P;
 })(typeof self!=='undefined'?self:this);

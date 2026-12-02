@@ -1,5 +1,5 @@
 {
- "hinweis": "N10c2b2c: Texte für den Hundefang am Zwinger (hundfang.js). Nach 1.0 hundefang.js / hundefang-texte.js (Septimus Rabies, der Hundsgraf), englisch neu geschrieben, schwarzer Humor, Entwurf (Regel 11). {ort} = Ort des Gerüchts, {hund} = Name des Hunds, {name} = Lockvogel.",
+ "hinweis": "N10c2b2c: Texte für den Hundefang am Zwinger (hundfang.js). Nach 1.0 hundefang.js / hundefang-texte.js (Septimus Rabies, der Hundsgraf), englisch neu geschrieben, schwarzer Humor, Entwurf (Regel 11). {ort} = Ort des Gerüchts, {hund} = Name des Hunds, {name} = Lockvogel. N10c2b2b: hv.* und verkauf = Rabies kauft Hunde an (Regel 24).",
  "texte": {
   "hf.titel": "Septimus Rabies, the Dog Count",
   "hf.gruss": "His cart stands by your kennels. He smells of wet fur and foam. \"Five rumours a day, one hunt a day. You catch them, I keep the book.\"",
@@ -60,7 +60,17 @@
   "hf.h.tot": "dead",
   "hf.h.weg": "gone",
   "hf.h.frei": "still out there",
-  "hf.inzwinger": "Into the kennels"
+  "hf.inzwinger": "Into the kennels",
+  "hv.knopf": "Sell dogs (Septimus Rabies)",
+  "hv.titel": "Septimus Rabies buys dogs",
+  "hv.gruss": "“I pay fair. Fair for me. Dogs are caught, never bought, so I only ever buy. Lovely business, that.”",
+  "hv.leer": "“Nothing to sell? Then go and catch something. I'll wait. I'm good at waiting, ask my creditors.”",
+  "hv.hund": "{name} · level {stufe} · {hatz} hunts, {biss} bites",
+  "hv.verkaufen": "Sell · {p} gold",
+  "hv.wirklich": "Really sell? {p} gold",
+  "hv.pack": "The pack is out. Rabies only buys what he can see, smell and kick.",
+  "hv.verkauft": "{name} belongs to Rabies now. +{p} gold.",
+  "hv.regel": "Price by level, plus 8 gold for every hunt survived. Rabies buys, never sells: dogs are caught, not bought."
  },
  "geruechte": {
   "1": ["A mangy stray is stealing sausages in {ort}. The butcher wants it gone, the children want it kept.", "Something small keeps biting ankles at the well of {ort}. Mostly the tax collector's.", "A stray sleeps on the temple steps of {ort} and growls at the priests. Some say it is a prophet.", "Chickens are going missing in {ort}. The fox has an alibi."],
@@ -79,5 +89,6 @@
   "zeit": ["After three minutes both sides walk away, panting. Rabies calls it diplomacy.", "Nobody wins, everybody bleeds a little. Rabies calls it a draw and a lesson."],
   "lockTot": ["{name} went first and did not come back. Rabies calls that a perfect bait.", "{name} kept the dog busy. Permanently."],
   "lockLebt": ["{name} survived being bait. Rabies is visibly disappointed.", "{name} ran faster than the dog. Nobody knew {name} could run."]
- }
+ },
+ "verkauf": ["He gets a lovely cage. Almost as lovely as yours.", "Good animal. Would have bitten you eventually.", "I'll find him a nice family. Hungry, but nice.", "Pleasure doing business. Mostly mine.", "Don't look at him like that. He's already forgotten you."]
 }
