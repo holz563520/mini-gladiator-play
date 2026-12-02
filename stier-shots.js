@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: NAHAUFNAHMEN AM STIER (ST3d2, Wunsch Thomas 30.11.2026): Kopf zerstampfen. Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Art kind:'stamp'.
+// WAS DIE DATEI TUT: NAHAUFNAHMEN AM STIER (ST3d2, ST7a, ST7b): Kopf zerstampfen, Umrammen, Aufspießen. Hängt sich an TIER_SHOTS (tier-shots.js) als eigene Arten kind:'stamp', 'ram', 'impale'.
 // =====================================================================================================
 // · Aufbau wie „Kopf zerdrücken“ beim Bären (B5a, tier-shots.js und baer-shots.js nur als Vorlage gelesen, beide bleiben unverändert): Bild 160 × 104 auf
 //   Schwarz, ganzzahlig vergrößert, Einblendung im Stil des Spiels, Texte Englisch. make, stepEntry, step und paint werden nur für kind:'stamp' umgeleitet.
@@ -270,7 +270,7 @@ function paintShield(o,e){const L=shieldLook(e),f=SHAPE_S[e.sDef]||SHAPE_S.round
 const mixHex=(a,b,k)=>{const p=h=>/^#[0-9a-f]{6}$/i.test(h)?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):[90,90,90],x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('');};
 // Rumpf unter dem Gesicht (Rasterpunkte): Arme hängen an den Schultern, Rumpf verjüngt sich zur Hüfte, Gürtel, Schurz; Brustpanzer aus dem Gegenstand des Spiels
 // (Metall in Bändern, Leder mit Nähten), sonst Haut mit Brust- und Bauchlinien. Licht von links oben wie im Gesicht. Farben der Haut aus g.appearance.
-function manBody(o,e,ext){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd=A.shade||'#875e43',lit=mixHex(skin,'#fff2dc',.2),line=mixHex(shd,'#1a0f0a',.55),ar=e.armor,cx=MXF+FW/2,y0=MYF+FH-2,p=P1(o);
+function manBody(o,e,ext,yEnd=RH+8){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd=A.shade||'#875e43',lit=mixHex(skin,'#fff2dc',.2),line=mixHex(shd,'#1a0f0a',.55),ar=e.armor,cx=MXF+FW/2,y0=MYF+FH-2,p=P1(o);
  const cloth='#665748',belt='#3a2a22',T=ar?{base:ar.col,lit:mixHex(ar.col,'#ffffff',ar.mat==='metal'?.35:.15),shd:mixHex(ar.col,'#000000',.35),line:mixHex(ar.col,'#000000',.6)}:{base:skin,lit,shd,line};
  // Schulterbreite aus der untersten Zeile des Gesichtsbilds (ext: linker und rechter Rand), Arme beginnen unter den Schulterenden
  const L0=ext?ext[0]:cx-70,R0=ext?ext[1]:cx+70,half=(R0-L0)/2,mid=(L0+R0)/2;
@@ -280,8 +280,8 @@ function manBody(o,e,ext){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd
   if(dy<58){const k=dy/58,cap=dy<18?3.8*Math.cos(dy/18*1.57):0,bic=Math.sin(Math.PI*cl((dy-8)/46))*.16;return [c0+sd*2*k,hw0*(.9+bic-.12*cl((dy-50)/8))+cap];}
   const k=(dy-58)/50,fore=Math.sin(Math.PI*cl((dy-56)/34))*.14,wr=cl((dy-84)/14)*.2,fist=dy>100?.12-(dy>105?(1-Math.sqrt(Math.max(0,1-((dy-105)/8)**2)))*.7:0):0;
   return [c0+sd*2-sd*7*k,hw0*(.78+fore-wr+fist)];};
- for(let y=y0;y<RH+8;y++){const dy=y-y0;
-  const hw=dy<74?half*.8-dy*.12:half*.8-74*.12-1,bl=dy>=74&&dy<82,lo=dy>=82;
+ for(let y=y0;y<yEnd;y++){const dy=y-y0;
+  const hw=dy<74?half*.8-dy*.12:half*.8-74*.12-1,bl=dy>=74&&dy<82,lo=dy>=82;if(e.hem&&dy>=e.hem){/* ST7b: unter dem Saum malt stier-shots die Beine */}else 
   for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw;let c;
    if(bl)c=Math.abs(u)<.08&&dy>75&&dy<81?'#b89a5a':u<-.6?mixHex(belt,'#ffffff',.12):belt;
    else if(lo)c=Math.abs(u)>.92?mixHex(cloth,'#000000',.4):u>.3||(x-mid)%17===0?mixHex(cloth,'#000000',.22):u<-.5?mixHex(cloth,'#ffffff',.1):cloth;
@@ -328,10 +328,137 @@ function paintRam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=
 // Kopf vormalen: solange ein Kampf mit Stier läuft, wird sein Kopf für das Umrammen in Leerlaufpausen gemalt (Scheiben zu höchstens 8 ms, stier-nahkopf.js),
 // damit im Bild des Aufpralls nichts mehr gemalt werden muss. Prüft alle 0,3 Sekunden; nur Lesen, ändert nichts am Kampf.
 const ramHeadOpt=b=>({pc:window.STIER_NAH.pcOf(b.stier,PXCM),pitch:RAM.pitch,yaw:RAM.yaw,white:1,hornBr:b.fig?.hornBr||b.hornBr||null});T.ramHeadOpt=ramHeadOpt;
-setInterval(()=>{const N=window.STIER_NAH;if(!N||N.off||T.stampOff)return;const bt=M.s?.battle;if(!bt?.actors)return;for(const a of bt.actors)if(a.stier&&!N.ready(a.stier,ramHeadOpt(a)))N.prewarm(a.stier,[ramHeadOpt(a)]);},300);// ST7a2b: alle 0,3 s, damit auch die Galerie gleich nach dem Aufbau den fertigen Kopf findet
-// ---------------------------------------------------------------- Umleitungen (nur für die Arten am Stier: 'stamp', 'ram')
-const KINDS={stamp:{step:stampStep,paint:paintStamp},ram:{step:ramStep,paint:paintRam,make:ramMake}};T.STIER_KINDS=Object.keys(KINDS);
-const baseMake2=T.make;T.make=function(o){return o?.kind==='ram'?ramMake(o):baseMake2.apply(this,arguments);};
+setInterval(()=>{const N=window.STIER_NAH;if(!N||N.off||T.stampOff)return;const bt=M.s?.battle;if(!bt?.actors)return;for(const a of bt.actors)if(a.stier){if(!N.ready(a.stier,ramHeadOpt(a)))N.prewarm(a.stier,[ramHeadOpt(a)]);/* ST7b: Kopf zum Aufspießen in allen Neigungen, führendes Horn zuerst */const L=T.impHeadOpts(a);if(L.some(o=>!N.ready(a.stier,o)))N.prewarm(a.stier,L);}},300);// ST7a2b: alle 0,3 s, damit auch die Galerie gleich nach dem Aufbau den fertigen Kopf findet
+// ---------------------------------------------------------------- ST7b Aufspießen (kind:'impale')
+// Echtes Tier: Der Kopf ist im letzten Sprung tief, das führende Horn (jedes Tier hat ein bevorzugtes) zeigt auf den Mann und dringt mit dem ganzen Schwung ein; die
+// Rüstung reißt oder das Horn findet die Lücke. Dann reißt der Stier den Kopf hoch: der Mann wird angehoben, die Füße verlieren den Boden, er klappt über dem Horn
+// zusammen und hängt daran; der Stier trägt ihn ein paar Schritte, schüttelt (das Horn geht bei jedem Schütteln ein Stück tiefer), dann ein Ruck nach oben: das
+// Horn kommt blutig heraus und der Körper fliegt, beim Hochwerfen über den Rücken des Stiers, beim Abschleudern flach zur Seite.
+// Bild wie beim Umrammen (ST7a2): Raster 320 × 208, Mann aus dem Spiel (Gesicht, Helm, Schultern aus M.faceShot, Rumpf, Arme, Gürtel, Schurz, hier dazu die Beine),
+// Kopf aus STIER_NAH im selben Maßstab. Gleichzeitigkeit mit der Arena (stier-kampf.js startImpale): dieselbe Stelle, dasselbe Horn (b.lead), dieselbe Rüstung,
+// derselbe Wurf (b.throwWant); die Nahaufnahme beginnt im Bild, in dem das Horn trifft, die Kampfzeit steht.
+// Regel 10 (kein Umklappen): das führende Horn ist immer das nahe. Rechtes Horn → der Stier kommt von rechts (Drehung 0,3), linkes Horn → von links (Drehung π − 0,3),
+// beides echte Ansichten des räumlichen Kopfs. Das Anheben ist eine echte Neigung des Kopfs: Bilder mit den Neigungen 1,05 … 0,45 (vorgemalt), verankert an dem
+// Punkt des Horns, der in der Wunde sitzt; der Teil des Horns im Körper wird ausgeblendet.
+// Stellen: chest Brust, belly Bauch, groin Leiste, thigh Oberschenkel (Kamera tiefer, Beine im Bild), back Rücken (der Mann stand abgewandt: der Kopf ist hinter
+// ihm, er biegt sich nach hinten durch).
+// TIER_SHOTS.play({kind:'impale', victim, bull, spot, lead:'l'|'r', toss:'toss'|'fling', kill, ok, preview, onEnd}). Notausschalter: ?stierNahaufnahme=0.
+const SPI={imp:.75,in:.55,pen:.14,lift:.5,carry:.75,jerk:.16,after:1.35,pitch:[1.05,.9,.75,.6,.45],yaw:.3,yawBack:.5};T.SPI=SPI;
+const SPOT={chest:{dx:6,y:64,cam:0,lift:20,fold:.34},belly:{dx:5,y:80,cam:0,lift:20,fold:.42},groin:{dx:2,y:103,cam:8,lift:24,fold:.3,camF:.35},thigh:{dx:9,y:112,cam:14,lift:24,fold:.16,camF:0},back:{dx:-3,y:76,cam:0,lift:20,fold:-.12,camF:.4}};
+const SPOT_EN={chest:'chest',belly:'belly',groin:'groin',thigh:'thigh',back:'back'};T.IMP_SPOTS=Object.keys(SPOT);
+const impTimes=e=>{const t1=SPI.imp,t2=t1+SPI.pen,t3=t2+SPI.lift,t4=t3+SPI.carry,t5=t4+SPI.jerk;return {t1,t2,t3,t4,t5,end:t5+SPI.after};};
+const impYaw=(side,back)=>{const y=back?SPI.yawBack:SPI.yaw;return side>0?y:Math.PI-y;};
+const impOpts=(D,lead,back,hb)=>{const N=window.STIER_NAH,side=lead==='l'?-1:1;return SPI.pitch.map(p=>({pc:N.pcOf(D,PXCM),pitch:p,yaw:impYaw(side,back),white:1,hornBr:hb||null}));};
+T.impHeadOpts=(b,lead=b.lead||'r',back=false)=>impOpts(b.stier,lead,back,b.fig?.hornBr||b.hornBr||null);
+// Horn im System des Kopfs (Einheiten der Kopfzeichner): Punkte vom Ansatz zur Spitze, Bogenlänge
+function hornLine(D,lead,hb){const N=window.STIER_NAH,L=N.look(D),s=lead==='l'?1:-1,fr=hb?.[lead],P=fr!=null&&fr<1?C.hornCut(L.P,fr):L.P;
+ const pts=P.map(q=>[-1.4+q[0],-4.8-q[1],s*(4.4+q[2])]),len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));
+ return {pts,len,L:len[len.length-1]};}
+// Punkt des Horns, d Kopfeinheiten (Bogen) hinter der Spitze
+function hornBack(H,d){const tot=H.L,want=Math.max(0,tot-d);for(let i=1;i<H.pts.length;i++)if(H.len[i]>=want){const k=(want-H.len[i-1])/Math.max(1e-6,H.len[i]-H.len[i-1]),a=H.pts[i-1],b=H.pts[i];return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}return H.pts[H.pts.length-1];}
+function impMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.create(C.FIRST,1),lead=o.lead==='l'?'l':'r',side=lead==='l'?-1:1;
+ const spot=SPOT[o.spot]?o.spot:'belly',sp=SPOT[spot],back=spot==='back',hb=b?.fig?.hornBr||b?.hornBr||null;
+ const e={kind:'impale',g,team:V?.team??1,victim:V,bull:b,D,spot,sp,back,lead,side,toss:o.toss==='fling'?'fling':'toss',kill:!!o.kill,ok:o.ok!==false,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
+  t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb,hem:112,beast:{name:b?.g?.name||D.name||'The bull'}};
+ e.wArm=['chest','belly','back'].includes(spot)?e.armor:null;// an der Wunde zählt die Rüstung nur am Rumpf (Oberschenkel und Leiste sind frei)
+ e.A={x:MCX+side*sp.dx,y:sp.y};e.T=impTimes(e);e.len=e.T.end;
+ {const c=document.createElement('canvas');try{M.renderPortrait(c,g,{unarmored:true});e.portrait=c;}catch{}}
+ const N=window.STIER_NAH;if(N&&!N.off){try{e.opts=impOpts(D,lead,back,hb);e.H=hornLine(D,lead,hb);
+  // Tiefe im Körper: lange spitze Hörner tiefer; hält die Rüstung, nur die Spitze (Kopfeinheiten)
+  if(!e.wArm)e.ok=true;e.dep=Math.min(e.H.L*.42,6.5)*(e.ok?1:.32);N.prewarm(D,e.opts);e.spr=[];e.spr[0]=N.sprite(D,e.opts[0]);}catch{e.opts=null;}}
+ const name=g?.name||'Someone',bull=e.beast.name,hn=(lead==='l'?'left':'right')+' horn',nm=SPOT_EN[spot],ar=e.wArm,toss=e.toss==='toss';
+ e.title=e.kill?(toss?'Gored and tossed':'Gored and slung'):!e.ok?'The armour turns it':spot==='back'?'Gored from behind':'Gored in the '+nm;
+ e.line1=bull+(spot==='back'?' catches '+name+' from behind on its '+hn+':':!e.ok?' drives its '+hn+' into '+name+"'s armour:":' hooks '+name+' on its '+hn+', through the '+nm+':');
+ const L3={chest:'the ribs were a suggestion. The horn did not take it.',belly:'in through the soft part. Bulls know where the soft part is.',groin:'there is no good place to be gored. This is the worst one.',
+  thigh:'through the thigh and up he goes. The leg comes along, mostly.',back:'he ran. The bull ran faster. It usually does.'};
+ e.line3=e.kill?(toss?'up, over, and down. Only one of those was alive.':'slung off the horn like a wet rag. He lands like one too.'):!e.ok?(ar?.mat==='metal'?'the plate bends, the horn slips, the man flies anyway.':'the armour takes the point. The man takes the rest.'):L3[spot];
+ return e;}
+// Lage je Augenblick: d Tiefe im Horn (Kopfeinheiten), E Ort der Wunde (Einheiten), Neigung des Kopfs (Bildnummer 0 … 4, auch Zwischenwerte), Mann (Drehung, Flug)
+function impState(e){const T2=e.T,t=e.t,A=e.A,sp=e.sp,s=e.side;let d=0,Ex=A.x,Ey=A.y,pi=0,rot=0,sq=1,mood='terror',sink=0,tilt=0,on=true,fx=0,fy=0,fr=0,hx=0,hy=0;
+ if(t<T2.t1){const k=cl((t-(T2.t1-SPI.in))/SPI.in);Ex=A.x+s*(1-k)*(FW-A.x+70);Ey=A.y+(1-k)*7;sink=-2*ease(cl((t-.2)/.4))+3*ease(cl((t-.45)/.3));}
+ else if(t<T2.t2){const k=ease(cl((t-T2.t1)/SPI.pen));d=e.dep*k;Ex=A.x+s*1.5*k;mood='shock';sink=3+3*k;tilt=.04*k*s;rot=s*sp.fold*.15*k;}
+ else{d=e.dep;const kl=ease(cl((t-T2.t2)/SPI.lift));pi=2.4*kl;Ey=A.y-sp.lift*kl;Ex=A.x+s*(1.5+3*kl);rot=s*sp.fold*(.15+.85*kl);sq=1-.06*kl;sink=6;tilt=.08*s*kl;mood=e.kill&&kl>.6?'out':'shock';
+  if(t>=T2.t3){const u=t-T2.t3,carry=cl(u/.3),sh=u>.3?Math.sin((u-.3)*Math.PI*2*3)*cl((T2.t4-t)/.1):0;// tragen, dann schütteln wie in der Arena (3 je Sekunde)
+   Ex+=-s*4*ease(carry)+s*3*sh;Ey+=-1.5*Math.abs(sh);pi=2.4+.5*sh;rot+=s*.1*sh;if(sh)d=e.dep+.6*Math.abs(sh);mood=e.kill?'out':'pain';}
+  if(t>=T2.t4){const k=ease(cl((t-T2.t4)/SPI.jerk)),toss=e.toss==='toss';pi=2.4+1.6*k;Ey-=(toss?10:4)*k;Ex+=(toss?s*2:-s*12)*k;}
+  if(t>=T2.t5){on=false;const u=t-T2.t5,toss=e.toss==='toss';d=0;// los: der Mann fliegt (Einheiten), der Kopf sinkt wieder und der Stier läuft weiter
+   const vx=toss?s*55:-s*120,vy=toss?-140:-45,gg=230;fx=vx*u;fy=vy*u+.5*gg*u*u;fr=(toss?s*4.2:-s*2.6)*u;
+   hx=-s*30*ease(cl(u/1.2));hy=12*ease(cl(u/.6));pi=4*(1-ease(cl(u/.5)))+1.2*ease(cl(u/.5));}}
+ if(e.back){rot=-rot*.5;tilt=-Math.abs(tilt)*1.5;}
+ // Kamera geht beim Anheben mit nach oben (das Gesicht bleibt im Bild), nach dem Wurf langsam zurück
+ const camUp=t<T2.t2?0:sp.lift*(sp.camF??.75)*ease(cl((t-T2.t2)/SPI.lift))*(t<T2.t5?1:1-.5*ease(cl((t-T2.t5)/.8)));
+ return {camUp,d,Ex,Ey,pi,rot,sq,mood,sink,tilt,on,fx,fy,fr,hx,hy,a:t-T2.t1};}
+// Kopfbild zur Neigungsnummer: nächstes vorgemalte (sonst das erste, das schon da ist); malt nur, wenn noch keins da ist
+function impSprite(e,pi){const N=window.STIER_NAH;if(!e.opts)return null;const want=Math.round(cl(pi,0,e.opts.length-1));
+ for(const k of [want,want-1,want+1,want-2,want+2,0,4,3,1]){if(k<0||k>=e.opts.length)continue;if(e.spr[k])return e.spr[k];if(N.ready(e.D,e.opts[k]))return e.spr[k]=N.sprite(e.D,e.opts[k]);}
+ return e.spr[0]||(e.spr[0]=N.sprite(e.D,e.opts[0]));}
+// Kopf mit ausgeblendetem Teil des Horns im Körper und Blut am Horn (je Bild, Tiefe und Zustand einmal gerechnet und gemerkt)
+function impHead(e,S,d,bloody){const key=S.pitch+'|'+Math.round(d*4)+'|'+(bloody?1:0)+'|'+(e.back?1:0);e.hc=e.hc||new Map();let c=e.hc.get(key);if(c)return c;
+ const tip=S.at(...e.H.pts[e.H.pts.length-1]),pd=S.at(...hornBack(e.H,d)),q=S.at(...hornBack(e.H,d+1.2));let ux=tip[0]-q[0],uy=tip[1]-q[1];const n=Math.hypot(ux,uy)||1;ux/=n;uy/=n;
+ c=document.createElement('canvas');c.width=S.W;c.height=S.H;const g=c.getContext('2d');g.drawImage(S.cv,0,0);
+ if(d>0||bloody){const im=g.getImageData(0,0,S.W,S.H),D=im.data,r=(e.H.L*.6+2)*S.pc,bl=(e.dep+2)*S.pc;
+  for(let y=Math.max(0,Math.floor(tip[1]-r));y<Math.min(S.H,tip[1]+r);y++)for(let x=Math.max(0,Math.floor(tip[0]-r));x<Math.min(S.W,tip[0]+r);x++){const k=y*S.W+x;if(S.P[k]!==6||!D[k*4+3])continue;
+   const sv=(x-pd[0])*ux+(y-pd[1])*uy;
+   if(d>0&&sv>0&&!e.back){D[k*4+3]=0;continue;}// im Körper
+   const from=bloody?-bl:-1.2*S.pc;if(sv>from){// Streifen längs des Horns: nah an der Wunde ganz rot, weiter weg laufen einzelne Bahnen aus; oben (Licht) heller
+    const pv=(x-pd[0])*-uy+(y-pd[1])*ux,lane=Math.round(pv/1.6),len=(.35+.65*hsh(e.seed+lane*3.1))*(sv>0?1e9:-from),cov=sv>-len*.35||-sv<len;
+    if(cov&&(sv>-1.2*S.pc||hsh(e.seed+lane)<.7)){const lum=(D[k*4]+D[k*4+1]+D[k*4+2])/3,edge=Math.abs(-sv-len)<1.5;const c=edge||lum<90?[0x5a,0x0e,0x0a]:lum>190?[0xc0,0x40,0x32]:[0x8d,0x22,0x19];D[k*4]=c[0];D[k*4+1]=c[1];D[k*4+2]=c[2];}}}
+  g.putImageData(im,0,0);}
+ if(e.hc.size>24)e.hc.clear();e.hc.set(key,c);return c;}
+function impStep(e,dt){const was=e.t;e.t+=dt;const S=impState(e),T2=e.T,A=e.A,s=e.side;
+ if(once(e,'imp',T2.t1)){e.shake=6;e.flash=.3;if(e.wArm&&!e.ok){for(let i=0;i<10;i++)blood(e,A.x,A.y,1,90,rnd(-3,-.2),1,i%2?'#fff4c0':'#ffd36a',.35);}
+  else if(e.back)blood(e,MCX+s*22,A.y,8,70,s>0?-.5:Math.PI+.5,1.1);else blood(e,A.x+s*1,A.y,e.wArm?5:9,70,s>0?-.4:Math.PI+.4,1.1);blood(e,MOUTH.x,MOUTH.y,5,50,-2.2,1.2,'#d9d2c4',.5);}
+ if(once(e,'lift',T2.t2)){e.shake=Math.max(e.shake,4);if(e.kill)blood(e,MOUTH.x,MOUTH.y,10,70,-1.9,1.1);}
+ if(once(e,'out',T2.t5)){e.shake=5;blood(e,e.tipU?e.tipU[0]:S.Ex,e.tipU?e.tipU[1]:S.Ey,e.kill?22:14,110,s>0?-2.2:-0.9,1.3);}
+ // Blut läuft aus der Wunde am Körper herunter, solange er am Horn hängt; nach dem Loslassen tropft es vom Horn
+ if(S.on&&e.t>T2.t1+.05&&Math.random()<dt*(e.wArm&&!e.ok?3:14))e.parts.push({x:(e.back?S.Ex+s*20-A.x+MCX:S.Ex)+rnd(-1.5,1.5),y:S.Ey+rnd(0,2),vx:rnd(-6,6),vy:rnd(5,25),life:rnd(.4,.9),s:Math.random()<.3?2:1});
+ if(!S.on&&e.t-T2.t5<1&&Math.random()<dt*8&&e.tipU)e.parts.push({x:e.tipU[0],y:e.tipU[1],vx:rnd(-4,4),vy:rnd(0,10),life:rnd(.5,1),s:1});
+ if(S.a>.4&&Math.random()<dt*4&&e.nosU)for(let i=0;i<2;i++)e.parts.push({x:e.nosU[0],y:e.nosU[1],vx:-s*rnd(8,30),vy:rnd(5,25),life:rnd(.3,.6),s:1,c:'#cfc6b4',dust:1});
+ for(let i=e.parts.length-1;i>=0;i--){const p=e.parts[i];p.vy+=(p.dust?20:170)*dt;if(p.dust)p.vx*=1-2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0||p.y>FH+40||p.x<-4||p.x>FW+4)e.parts.splice(i,1);}
+ e.shake=Math.max(0,e.shake-dt*12);e.flash=Math.max(0,e.flash-dt*4);return e.t<e.len;}
+// Wunde auf dem Mann (in seiner Ebene, geht mit ihm): ohne Rüstung Loch und Blutbahn nach unten; Leder reißt; Metall reißt oder (hält) Kratzer mit Delle
+function impMarks(o,e,S){if(e.t<e.T.t1||e.back)return;const B=BR(o),A=e.A,k=ease(cl((e.t-e.T.t1)/.12)),ar=e.wArm,run=cl((e.t-e.T.t1)/1.6);
+ if(ar&&!e.ok){if(ar.mat==='metal'){B(A.x-7,A.y-2,14*k,4,'#3c4144');B(A.x-6,A.y-2,12*k,.5,'#e8eef0');}else{B(A.x-6,A.y-2,12*k,4,'#2c1d12');}return;}
+ if(ar){const lip=ar.mat==='metal'?'#d5dde0':'#c9a878',dk=ar.mat==='metal'?'#2a2e30':'#1c120b';B(A.x-5,A.y-4,10*k,8,dk);for(let i=0;i<7;i++){const an=i/7*6.28,r=4.5+hsh(e.seed+i)*2.5;B(A.x+Math.cos(an)*r,A.y+Math.sin(an)*r*.8,1,1,lip);}}
+ B(A.x-3,A.y-3,6*k,6,'#5a0e0a');B(A.x-2,A.y-2,4*k,4,'#2a0605');
+ for(let i=0;i<3;i++){const x=A.x-2+i*2+hsh(e.seed+i)*1.5,l=(6+hsh(e.seed+i*3)*16)*run;B(x,A.y+2,1,l,i%2?'#7d150e':'#a3231d');}}
+// Beine unter dem Saum (Rasterpunkte), rund schattiert wie die Arme, Saum ausgefranst
+function impLegs(o,e,ext){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd=A.shade||'#875e43',lit=mixHex(skin,'#fff2dc',.2),line=mixHex(shd,'#1a0f0a',.55),cx=MXF+FW/2,y0=MYF+FH-2+e.hem,p=P1(o);
+ const L0=ext?ext[0]:cx-70,R0=ext?ext[1]:cx+70,half=(R0-L0)/2,mid=(L0+R0)/2,TON=[line,shd,mixHex(skin,shd,.5),skin,mixHex(lit,skin,.5),lit],BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ for(let y=y0;y<y0+150;y++){const dy=y-y0;for(const sd of [-1,1]){const c0=mid+sd*half*.3,w=half*.27*(1-.25*cl(dy/120))+(dy>118&&dy<132?2:0);
+   for(let x=Math.round(c0-w);x<=Math.round(c0+w);x++){const u=(x-c0)/w,n=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.62*u+.78*n),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);if(Math.abs(u)>.88)ti=0;if(dy<5)ti=Math.min(ti,1);p(x,y,TON[cl(ti,0,5)]);}}}
+ const cloth='#665748',hw=half*.8-74*.12-1;for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const l=2+Math.round(hsh(e.seed+x*.37|0)*5);for(let j=0;j<l;j++)p(x,y0+j,j===l-1?mixHex(cloth,'#000000',.45):(x-mid)%17===0?mixHex(cloth,'#000000',.22):cloth);}}
+let gM2=null,gR2=null;
+function paintImpale(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=impState(e),s=e.side,MH=RH+170,cam=Math.round((e.sp.cam-S.camUp)*RS);
+ if(!gM2){gM2=document.createElement('canvas');gM2.width=RW;gM2.height=MH;gR2=document.createElement('canvas');gR2.width=RW;gR2.height=RH;}if(!gFace){gFace=document.createElement('canvas');gFace.width=FW;gFace.height=FH;}
+ const mq=gM2.getContext('2d'),fq=gFace.getContext('2d');mq.setTransform(1,0,0,1,0,0);mq.clearRect(0,0,RW,MH);mq.imageSmoothingEnabled=false;fq.setTransform(1,0,0,1,0,0);fq.clearRect(0,0,FW,FH);
+ const a=S.a;M.faceShot.paint(fq,FW,FH,{g:e.g,team:e.team,mood:S.mood,yaw:a<0?.2*s+.4*s*ease(cl(tt/.5)):.5*s,pale:cl((a-.3)/1.4)*.7,blood:e.kill?cl(a/.8):0,hurt:cl(a/.5),sink:S.sink,tilt:S.tilt,zoom:1/(1.12*(1+.07*ease(tt/5))),shake:0,black:true,clear:true},tt);
+ try{M.faceShot.records?.().delete(gFace);}catch{}
+ if(!e.bodyCv){const c=document.createElement('canvas');c.width=RW;c.height=MH;const q=c.getContext('2d'),dd=fq.getImageData(0,FH-1,FW,1).data;let l=-1,r=-1;for(let x=0;x<FW;x++)if(dd[x*4+3]>200){if(l<0)l=x;r=x;}
+  const ext=l>=0?[MXF+l,MXF+r]:null;impLegs(q,e,ext);manBody(q,e,ext,MH);e.bodyCv=c;}
+ mq.drawImage(e.bodyCv,0,0);mq.drawImage(gFace,MXF,MYF);impMarks(mq,e,S);
+ const rq=gR2.getContext('2d');rq.setTransform(1,0,0,1,0,0);rq.imageSmoothingEnabled=false;rq.fillStyle='#000';rq.fillRect(0,0,RW,RH);
+ const shx=Math.round(rnd(-1,1)*e.shake*.6),shy=Math.round(rnd(-1,1)*e.shake*.6);rq.translate(shx,shy-cam);
+ // Kopf: Bild zur Neigung, der Punkt des Horns in Tiefe d sitzt auf der Wunde (vor dem Treffer: die Spitze auf der Bahn)
+ const Sp=impSprite(e,S.pi);let hX=0,hY=0,hc=null;
+ if(Sp){const anc=Sp.at(...hornBack(e.H,e.back?0:S.on?S.d:(e.dep||0)))/* Rücken: die Spitze sitzt hinter ihm in der Wunde, nichts ragt heraus */,hx0=S.on?S.Ex:(e.relE||[S.Ex])[0]+S.hx,hy0=S.on?S.Ey:(e.relE||[0,S.Ey])[1]+S.hy;
+  if(S.on)e.relE=[S.Ex,S.Ey];hX=Math.round(hx0*RS-anc[0]);hY=Math.round(hy0*RS-anc[1]);hc=impHead(e,Sp,S.on?S.d:0,e.t>e.T.t1+.05);
+  const tp=Sp.at(...e.H.pts[e.H.pts.length-1]);e.tipU=[(hX+tp[0])/RS,(hY+tp[1])/RS];const ns=Sp.nos;if(ns)e.nosU=[(hX+ns[0])/RS,(hY+ns[1])/RS];e.anchorU=[(hX+anc[0])/RS,(hY+anc[1])/RS];e.browU=[(hX+Sp.at(4,-5.6,0)[0])/RS,(hY+Sp.at(4,-5.6,0)[1])/RS];
+  rq.drawImage(Sp.far,hX,hY);if(e.back)rq.drawImage(hc,hX,hY);}
+ // Mann: hängt an der Wunde (Drehpunkt), klappt über dem Horn zusammen; nach dem Loslassen fliegt er
+ const px=e.A.x*RS,py=e.A.y*RS,pre=tt<e.T.t1,ox=pre?e.A.x:(S.on?S.Ex:e.relE?.[0]??S.Ex)+S.fx,oy=pre?e.A.y:(S.on?S.Ey:e.relE?.[1]??S.Ey)+S.fy;// vor dem Treffer steht der Mann still
+ rq.save();rq.translate(ox*RS,oy*RS);rq.rotate(S.rot+S.fr);rq.scale(1,S.sq);rq.drawImage(gM2,-px,-py);rq.restore();
+ if(Sp&&!e.back)rq.drawImage(hc,hX,hY);
+ if(!Sp){const f=C.actor(e.D,'stand');f.SH=e.bull?.fig?.SH;C.step(f,0,0);f.hl=1;try{C.draw(rq,f,Math.round(S.Ex*RS+80*s),Math.round(S.Ey*RS+60),PXCM*C.CM,-s,{time:tt,noShadow:true,px:1/(PXCM*C.CM)});}catch{}}
+ const B=BR(rq);for(const p of e.parts)B(p.x,p.y,p.s,p.s,p.c||(p.s>1?'#7d150e':'#b8352a'));
+ rq.setTransform(1,0,0,1,0,0);
+ const sc=Math.max(W/RW,H/RH),dx=Math.round((W-RW*sc)/2),dy=Math.round((H-RH*sc)/2);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ ctx.drawImage(gR2,0,0,RW,RH,dx,dy,Math.round(RW*sc),Math.round(RH*sc));if(a>0)vign(ctx,W,H,e.kill?.45:.3);finish(ctx,W,H,e,a-.3);}
+// Für Tests: Lage der Wunde, der Spitze und des Ankers (Bild 160 × 104, ohne Kameraversatz), Zustand
+T.impProbe=function(e){const S=impState(e);return {E:{x:S.Ex,y:S.Ey},at:{...e.A},a:S.a,d:S.d,on:S.on,pi:S.pi,tip:e.tipU?{x:e.tipU[0],y:e.tipU[1]}:null,anchor:e.anchorU?{x:e.anchorU[0],y:e.anchorU[1]}:null,brow:e.browU?{x:e.browU[0],y:e.browU[1]}:null,cam:e.sp.cam,len:e.len,T:e.T};};
+// ---------------------------------------------------------------- Umleitungen (nur für die Arten am Stier: 'stamp', 'ram', 'impale')
+const KINDS={stamp:{step:stampStep,paint:paintStamp},ram:{step:ramStep,paint:paintRam,make:ramMake},impale:{step:impStep,paint:paintImpale,make:impMake}};T.STIER_KINDS=Object.keys(KINDS);
+const baseMake2=T.make;T.make=function(o){return o?.kind==='ram'?ramMake(o):o?.kind==='impale'?impMake(o):baseMake2.apply(this,arguments);};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const K2=KINDS[e?.kind];return K2?K2.step(e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,K2=KINDS[e?.kind];if(!K2)return baseStep.apply(this,arguments);
  if(K2.step(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

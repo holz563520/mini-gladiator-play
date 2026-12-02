@@ -24,6 +24,8 @@
 //   rollt weg, zuckt und erschlafft oder bleibt benommen liegen; Helm entscheidet. ?stierStampf=0.
 // · ST3d2: Nahaufnahme Kopf zerstampfen (dist/stier-shots.js über TIER_SHOTS): K.shot im Bild des Aufpralls, der Kampf steht, solange TIER_SHOTS.active gilt.
 // · ST7a1: K.shot('ram',…) beim Umrammen (Stelle, tödlich, Brustkorb eingedrückt) und beim Schild (umgeworfen, in die Knie), im Bild des Aufpralls.
+// · ST7b: K.shot('impale',…) beim Aufspießen im Bild des Treffers (Stelle, führendes Horn, Wurf, tödlich, Rüstung hält); stand der Mann abgewandt, sitzt das Horn im Rücken
+//   (V.horn.back: Drehpunkt hinten, er biegt sich nach hinten durch; abschaltbar mit K.OPT.spiessRuecken=0).
 // · An die Wand drücken und Horn bricht (ST3c3a): gequetscht zwischen Stirn und Mauer, Arme stemmen, sackt herunter; Horn bricht an Schild, Mauer, Speer. ?stierQuetsch=0, ?stierHorn=0.
 // Keine Spieldatei wird geändert; die Werte sind vorläufig (Einmessen in ST19). Schalter: K.OPT, Adresse ?stierWand=0, ?stierNach=0.
 // =====================================================================================================
@@ -294,9 +296,13 @@ function startImpale(b,V,sf){const fig=b.fig,P=b.P,f=facing(b),t=S.battle.time;
  // das führende Horn trifft die Seite des Manns, die ihm gegenüber steht: linkes Horn → rechter Oberschenkel
  let part=impactPart(b,V,hornTip(b),IMP_PARTS.filter(p=>p[0]!=='l'&&p[0]!=='r'||p===(b.lead==='l'?'rt':'lt')));if(b.gutForce)part='belly';part=safePart(V,part);
  contact('impale',b,V,part);const dmg=P.gore*(.55+.45*sf)*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'gore',dmg,part);b.impales++;
+ const away=K.OPT.spiessRuecken!==0&&!V.down&&Math.cos(V.a||0)*(b.x-V.x)<0;// ST7b: stand er abgewandt (lief weg), trifft das Horn den Rücken
  if(!M.knockdown(V,'Gored by '+b.g.name,3)){V.fallTimer=V.fallDuration=3;V.riseDuration=V.riseDuration||1.25;V.state='fallen';}
- V.fallSide=1;V.a=b.x<V.x?Math.PI:0;V.kx=V.ky=0;V.wind=0;V.pendingStrike=null;V.block=false;
+ V.fallSide=1;if(!away)V.a=b.x<V.x?Math.PI:0;V.kx=V.ky=0;V.wind=0;V.pendingStrike=null;V.block=false;
  V.horn={by:b.id,part,near:Math.random()<.5,sw:0,swv:0,fold:.25,sf};b.victim=V.id;b.throwWant=b.throwWant||(Math.random()<cl(.35+P.mass/((V.g.weight||80)*20),.35,.75)?'toss':'fling');
+ if(away)V.horn.back=true;
+ // ST7b: Nahaufnahme im Bild des Treffers: dieselbe Stelle (Oberschenkel nahe der Mitte als Leiste), dasselbe Horn, derselbe Wurf (dist/stier-shots.js kind:'impale')
+ K.shot?.('impale',b,V,{spot:away?'back':part==='belly'||part==='chest'?part:Math.random()<.35?'groin':'thigh',lead:b.lead==='l'?'l':'r',toss:b.throwWant,kill:V.g.dead,ok});
  state(b,'impale');b.carryT=rnd(.45,.95)*(1.2-.4*P.wild);b.tipPrev=null;fig.v=(fig.v||0)*cl(1-.5*(V.g.weight||80)/P.mass,.55,.9);C.go(fig,'trot');C.head(fig,'up');b.hornBlood=1;
  log(V.g.dead?b.g.name+' picks up what is left of '+V.g.name+' on its '+(b.lead==='l'?'left':'right')+' horn.':
   b.g.name+' hooks '+V.g.name+' on its '+(b.lead==='l'?'left':'right')+' horn, through the '+IMP_EN[part]+(ok?'':' (the armour turns most of it)')+', and lifts him off the sand.');}
@@ -320,7 +326,8 @@ function attach(b,dt){const V=act(b.victim);if(!V||!V.horn)return;const H=V.horn
  H.swv+=(-38*H.sw-5*H.swv-cl(ax,-4000,4000)*.0016-cl(ay,-4000,4000)*.0008*fac)*dt;H.sw=cl(H.sw+H.swv*dt,-.7,.7);
  // ST3c1: H.bl 0 … 1 blendet weich vom Stand in die Lage am Horn (Drehpunkt wandert von seiner Stelle am Körper zur Hornspitze); H.base: Grundneigung (Hornstoß: aufrecht)
  const e=H.bl==null?1:ease(H.bl);if(H.bl!=null){H.bl=Math.min(1,H.bl+dt/.14);H.x0??=V.x;H.y0??=V.y;}
- const [px,py]=PIV[H.part]||PIV.belly,thigh=H.part==='lt'||H.part==='rt',base=(H.base??(Math.PI/2+(thigh?.55:0)))+fac*H.sw,fold=H.fold*(thigh?.45:1)+.06*Math.sin((S.battle?.time||0)*11+V.x);
+ let [px,py]=PIV[H.part]||PIV.belly;if(H.back)px=-px;// ST7b: im Rücken sitzt der Drehpunkt hinten, der Mann biegt sich über dem Horn nach hinten durch
+ const thigh=H.part==='lt'||H.part==='rt',base=(H.base??((H.back?-1:1)*(Math.PI/2+(thigh?.55:0))))+fac*H.sw,fold=H.fold*(thigh?.45:1)+.06*Math.sin((S.battle?.time||0)*11+V.x);
  const s=figS(V);V.x=lerp(H.x0??tip.x,tip.x,e);V.y=cl(lerp(H.y0??V.y,b.y+(H.near?3:-3)*u,e),BY[0],BY[1]);V.kx=V.ky=0;
  const pyW=lerp((H.y0??V.y)+py*s,tip.y,e);V.lift={dx:0,dy:pyW-V.y-py*(1-e)*s,tx:px*(1-e),ty:py*(1-e),px,py,r:(base+fold)*e,rf:(base-fold)*e};H.tip=tip;}
 // Wurf: Hochwerfen (über den Rücken des Stiers, mit Überschlag, landet auf Rücken, Bauch oder Kopf) oder Abschleudern (seitlich, flach, rutscht aus).
