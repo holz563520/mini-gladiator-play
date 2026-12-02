@@ -24,7 +24,9 @@ function TG(){if(root.AT3THEATERGAESTE)return root.AT3THEATERGAESTE;if(typeof mo
 // N12k2c1: Zuschauer der Rennbahn gehen sichtbar zu ihrem Stehplatz (rennbahngaeste.js, gleicher Ablauf wie das Theater, v.dm merkt die Datei). Notausschalter ?n12k2c=0
 function RBG(){if(root.AT3RENNBAHNGAESTE)return root.AT3RENNBAHNGAESTE;if(typeof module!=='undefined'&&module.exports)return require('./rennbahngaeste.js');try{importScripts('rennbahngaeste.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3RENNBAHNGAESTE||null}
 function DM(v){return v.dm||TG()}
-function hinein(z,v){var b=z.kb.bauten[v.a],T=b&&b.id==='park-theatre'?TG():b&&b.id==='racetrack'?RBG():null;if(T&&T.start(z,v,b,v.a)){v.mode=IM_THEATER;v.dm=T;return}v.mode=IM_HAUS;v.bis=z.tick+DRIN}
+function hinein(z,v){var b=z.kb.bauten[v.a],T=b&&b.id==='park-theatre'?TG():b&&b.id==='racetrack'?RBG():b&&b.id==='fighting-pit'?KGG():null;if(T&&T.start(z,v,b,v.a)){v.mode=IM_THEATER;v.dm=T;return}v.mode=IM_HAUS;v.bis=z.tick+DRIN}
+// N12k1c: Kampfgrube: stehende Zuschauer (kampfgrube-gaeste.js), gleicher Ablauf wie das Theater (v.dm merkt die Datei). Notausschalter ?n12k1c=0
+function KGG(){if(root.AT3KAMPFGRUBEGAESTE)return root.AT3KAMPFGRUBEGAESTE;if(typeof module!=='undefined'&&module.exports)return require('./kampfgrube-gaeste.js');try{importScripts('kampfgrube-gaeste.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3KAMPFGRUBEGAESTE||null}
 function PBT(){return root.AT3PARKBETRIEB||(typeof module!=='undefined'&&module.exports?require('./parkbetrieb.js'):null)}
 function um(X){X%=WX;return X<0?X+WX:X}
 function dx1(a,b){var d=b-a;return d>1?d-WX:d<-1?d+WX:d}
@@ -124,11 +126,11 @@ function meld(z,A){var n0=A&&A.length?A[0]|0:0;if(AUS||!S.fig.size)return A;var 
  if(!L.length)return A;var R=new Int32Array(1+(n0+L.length)*MELD);if(n0)R.set(A.subarray(1,1+n0*MELD),1);R[0]=n0+L.length;
  for(var i=0;i<L.length;i++){var v=L[i],o=1+(n0+i)*MELD,p=lage(z,v);R[o]=KENNUNG+(v.id&0x3fffffff);R[o+1]=p[0];R[o+2]=p[1];R[o+3]=p[2];R[o+4]=(v.typ*3+v.id%3)%60;R[o+5]=-1;R[o+6]=p[4]|0;R[o+7]=p[3];R[o+8]=-1}
  return R}
-function zaehlen(){var c={alle:S.fig.size,gehen:0,schlange:0,drin:0,stehen:0,heim:0};S.fig.forEach(function(v){if(v.mode===ANSTEHEN)c.schlange++;else if(v.mode===IM_HAUS)c.drin++;else if(v.mode===IM_THEATER){c.theater=(c.theater|0)+1;if(v.th&&v.th.ph===1)c.sitzen=(c.sitzen|0)+1}else if(v.mode===STEHT)c.stehen++;else if(v.mode===GEHT_HEIM)c.heim++;else c.gehen++});return c}
+function zaehlen(){var c={alle:S.fig.size,gehen:0,schlange:0,drin:0,stehen:0,heim:0};S.fig.forEach(function(v){if(v.mode===ANSTEHEN)c.schlange++;else if(v.mode===IM_HAUS)c.drin++;else if(v.mode===IM_THEATER&&v.th&&v.th.kg){c.grube=(c.grube|0)+1;if(v.th.ph===1)c.stehenGrube=(c.stehenGrube|0)+1}else if(v.mode===IM_THEATER){c.theater=(c.theater|0)+1;if(v.th&&v.th.ph===1)c.sitzen=(c.sitzen|0)+1}else if(v.mode===STEHT)c.stehen++;else if(v.mode===GEHT_HEIM)c.heim++;else c.gehen++});return c}
 function figur(id){return S.fig.get(id)||null}
 function lageFeld(v){return v&&v.f>=0?[S.FX[v.f],S.FY[v.f]]:null}
 var PG={KENNUNG:KENNUNG,MELD:MELD,schritt:schritt,meld:meld,zaehlen:zaehlen,figur:figur,lageFeld:lageFeld,ist:function(id){return id>=KENNUNG},
  netz:function(){return{n:S.n,tor:S.tor>=0?S.poi[S.tor]:-1,attr:S.attr,bude:S.bude,bummel:S.bummel.length,ms:S.ms}},feld:function(i){return[S.FX[i],S.FY[i],S.Q[i]]},
- neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu()},an:function(x){AUS=!x}};
+ neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu();if(root.AT3KAMPFGRUBEGAESTE)root.AT3KAMPFGRUBEGAESTE.neu()},an:function(x){AUS=!x}};
 if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARKGAESTE=PG;
 })(typeof self!=='undefined'?self:this);

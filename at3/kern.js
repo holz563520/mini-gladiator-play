@@ -75,7 +75,10 @@ var GES_ARTEN={gestAn:1,gestFrei:1,gestSchutz:1,anlageUmzug:1,anBauen:1,kbUmzug:
 // N12e1 Komplettbau nach Zustimmung: komplettbau.js (nur Weltkern, braucht bau.js), erst mit dem Befehl kbBauen. Ohne ihn bleibt z.kb leer und der Fingerabdruck wie bisher.
 function PBT(){if(root.AT3PARKBETRIEB)return root.AT3PARKBETRIEB;if(typeof module!=='undefined'&&module.exports)return require('./parkbetrieb.js');if(typeof root.importScripts==='function'){root.importScripts('parkbetrieb.js'+(root.location&&root.location.search||''));return root.AT3PARKBETRIEB}return null}   // SB1a
 function KB(){if(root.AT3KOMPLETT)return root.AT3KOMPLETT;if(typeof module!=='undefined'&&module.exports)return require('./komplettbau.js');if(typeof root.importScripts==='function'){root.importScripts('komplettbau.js'+(root.location&&root.location.search||''));return root.AT3KOMPLETT}return null}
-var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)
+var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};
+// N12k1c Kampfgrube: Ergebnis eines Kampfs aus dem Kampfkern (kampfgrube-betrieb.js, Spielstand im Parkbetrieb). Notausschalter ?n12k1c=0 (Befehl tut nichts)
+function KGB(){if(root.AT3KAMPFGRUBEBETRIEB)return root.AT3KAMPFGRUBEBETRIEB;if(typeof module!=='undefined'&&module.exports)return require('./kampfgrube-betrieb.js');if(typeof root.importScripts==='function'){root.importScripts('kampfgrube-betrieb.js'+(root.location&&root.location.search||''));return root.AT3KAMPFGRUBEBETRIEB}return null}
+var KG_ARTEN={grubeKampf:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)
 // N10e2b Lupanar im Spiel: lupanarpark.js (nur Weltkern, braucht bau.js), erst mit dem Befehl lupSetzen. Ohne ihn bleibt z.lup leer und der Fingerabdruck wie bisher.
 function LUPP(){if(root.AT3LUPPARK)return root.AT3LUPPARK;if(typeof module!=='undefined'&&module.exports)return require('./lupanarpark.js');if(typeof root.importScripts==='function'){root.importScripts('lupanarpark.js'+(root.location&&root.location.search||''));return root.AT3LUPPARK}return null}
 var LUP_ARTEN={lupSetzen:1,lupAusbau:1,lupBuch:1};      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
@@ -122,7 +125,7 @@ var ARTEN={
  neu:function(w){return typeof w==='number'&&w>=0&&w<=4294967295&&w===Math.floor(w)}
 };
 function befehl(z,b){
- var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(GEL_ARTEN[b.art]&&GELM()&&GELM().ARTEN[b.art])||(BRU_ARTEN[b.art]&&BRU()&&BRU().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art])||(REI_ARTEN[b.art]&&REI()&&REI().ARTEN[b.art])||(TIE_ARTEN[b.art]&&TIE()&&TIE().ARTEN[b.art])||(DWI_ARTEN[b.art]&&DWI()&&DWI().ARTEN[b.art])||(GES_ARTEN[b.art]&&GES()&&GES().ARTEN[b.art])||(KB_ARTEN[b.art]&&KB()&&KB().ARTEN[b.art])||(LUP_ARTEN[b.art]&&LUPP()&&LUPP().ARTEN[b.art]));
+ var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(GEL_ARTEN[b.art]&&GELM()&&GELM().ARTEN[b.art])||(BRU_ARTEN[b.art]&&BRU()&&BRU().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art])||(REI_ARTEN[b.art]&&REI()&&REI().ARTEN[b.art])||(TIE_ARTEN[b.art]&&TIE()&&TIE().ARTEN[b.art])||(DWI_ARTEN[b.art]&&DWI()&&DWI().ARTEN[b.art])||(GES_ARTEN[b.art]&&GES()&&GES().ARTEN[b.art])||(KB_ARTEN[b.art]&&KB()&&KB().ARTEN[b.art])||(LUP_ARTEN[b.art]&&LUPP()&&LUPP().ARTEN[b.art])||(KG_ARTEN[b.art]&&KGB()&&KGB().BEFEHLE[b.art]));
  if(!pruef)return'unbekannter Befehl';
  if(!pruef(b.wert))return'ungültiger Wert';
  if(!(b.nr===(b.nr|0)&&b.nr>=0))return'keine Laufnummer';
@@ -143,6 +146,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(WEG_ARTEN[b.art])WEG().befehl(z,b.art,b.wert,b.nr);
   else if(WAR_ARTEN[b.art]){WAR().befehl(z,b.art,b.wert);if(z.ges)GES().merk(z,b.art,b.wert)}
   else if(LUP_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();LUPP().befehl(z,b.art,b.wert,b.nr)}      // N10e2b
+  else if(KG_ARTEN[b.art])KGB().befehl(z,b.art,b.wert);      // N12k1c
   else if(KB_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();KB().befehl(z,b.art,b.wert,b.nr)}      // N12e1
   else if(GES_ARTEN[b.art]){if(b.art!=='gestAn'&&!z.bau&&BAU())z.bau=BAU().neu();GES().befehl(z,b.art,b.wert,b.nr)}      // N12ga
   else if(REI_ARTEN[b.art])REI().befehl(z,b.art,b.wert);
@@ -280,7 +284,7 @@ function verteiler(max){max=max||MAX_SCHLANGE;var schlange=[],fertig={},version=
   verwerfen:function(neueVersion){version=neueVersion;schlange=[];fertig={};nFertig=0},
   version:function(){return version},laenge:function(){return schlange.length},fertige:function(){return nFertig},max:max}}
 
-var K={LUP_ARTEN:LUP_ARTEN,KB_ARTEN:KB_ARTEN,GES_ARTEN:GES_ARTEN,DWI_ARTEN:DWI_ARTEN,BRU_ARTEN:BRU_ARTEN,TIE_ARTEN:TIE_ARTEN,REI_ARTEN:REI_ARTEN,WAR_ARTEN:WAR_ARTEN,BAU_ARTEN:BAU_ARTEN,GEL_ARTEN:GEL_ARTEN,WEG_ARTEN:WEG_ARTEN,RW_ARTEN:RW_ARTEN,WS_ARTEN:WS_ARTEN,WG_AUFTRAG:WG_AUFTRAG,TICKS:TICKS,STROEME:STROEME,MAX_LAST:MAX_LAST,MAX_WARTE:MAX_WARTE,FELD:FELD,RAND:RAND,FERN:FERN,JE_TICK:JE_TICK,FRIST:FRIST,MAX_SCHLANGE:MAX_SCHLANGE,
+var K={KG_ARTEN:KG_ARTEN,LUP_ARTEN:LUP_ARTEN,KB_ARTEN:KB_ARTEN,GES_ARTEN:GES_ARTEN,DWI_ARTEN:DWI_ARTEN,BRU_ARTEN:BRU_ARTEN,TIE_ARTEN:TIE_ARTEN,REI_ARTEN:REI_ARTEN,WAR_ARTEN:WAR_ARTEN,BAU_ARTEN:BAU_ARTEN,GEL_ARTEN:GEL_ARTEN,WEG_ARTEN:WEG_ARTEN,RW_ARTEN:RW_ARTEN,WS_ARTEN:WS_ARTEN,WG_AUFTRAG:WG_AUFTRAG,TICKS:TICKS,STROEME:STROEME,MAX_LAST:MAX_LAST,MAX_WARTE:MAX_WARTE,FELD:FELD,RAND:RAND,FERN:FERN,JE_TICK:JE_TICK,FRIST:FRIST,MAX_SCHLANGE:MAX_SCHLANGE,
  neu:neu,zufall:zufall,zufallBis:zufallBis,befehl:befehl,anwenden:anwenden,faellig:faellig,auftragRechnen:auftragRechnen,schritt:schritt,abdruck:abdruck,
  verteiler:verteiler,stand:stand,ausStand:ausStand,STAND:STAND};
 if(typeof module!=='undefined'&&module.exports)module.exports=K;else root.AT3KERN=K;

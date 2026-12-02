@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5bc9b364', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='dc39981a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -78,7 +78,7 @@ function karteZeigen(e){var cv=$('boden'),r=cv.getBoundingClientRect(),x=(e.clie
 function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,info=OBJTXT[id+'.info']||'';
  k.innerHTML=ersatz?'<b>'+esc(t('spiel.ersatzName'))+': '+esc(name)+'</b><br>'+esc(t('spiel.ersatzInfo')):'<b>'+esc(name)+'</b><br>'+esc(info);
  window.AT3SPIEL.angetippt=id;
- if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id);rennKarte(id)}      // N12i2a, N12k2c1
+ if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id);rennKarte(id);grubeKarte(id)}      // N12i2a, N12k2c1, N12k1c
 // ── N12k2c1 Hunderennen (rennen.js im Weltkern, Frage 'rennen'; rennhunde.js hier: Hunde auf der Karte, Rennhundkarte, Objektkarte des Dog Track). Erst geladen,
 // wenn eine Rennbahn im Komplettbau steht. AT3SPIEL.rennFrage nur für Tests. Notausschalter ?n12k2c=0 ──
 var N12K2C_AUS=/[?&]n12k2c=0/.test(location.search), RH_START=false;
@@ -93,6 +93,17 @@ function showKarte(id){if(N12I2_AUS||!/^theater-(vorn|hinten)(-i)?$/.test(id)||!
  var html=$('karte').innerHTML,erst=true;
  (function neu(){if(window.AT3SPIEL.angetippt!==id)return;Promise.all([skript('theatershow.js','AT3THEATERSHOW'),SHOW_T||(SHOW_T=holeJson('sprache/theatershow-en.json'))]).then(function(r){return (window.AT3SPIEL.showFrage||KERN.leute)({frage:'show'}).then(function(d){
    if(window.AT3SPIEL.angetippt!==id)return;var z=d&&window.AT3THEATERSHOW.zeile(d.show,r[1]);if(!z)return;$('karte').innerHTML=html+'<br>'+z.html;window.AT3SPIEL.show=d.show;if(erst){erst=false;sprich(z.text)}setTimeout(neu,1000)})}).catch(function(e){SHOW_T=null;console.warn('Shows:',e)})})()}
+// ── N12k1c Kampfgrube (kampfgrube-betrieb.js: Rechnung im Weltkern, Frage 'grube'; Kämpfe im Kampfkern G9): Sobald eine fertige Kampfgrube im Park steht, lässt das
+// Spiel jeden Kampf im Kampfkern rechnen und schickt das Ergebnis genau einmal mit grubeKampf in den Weltkern. Objektkarte „Fighting Pit“: Kampf, Phase, Zuschauer,
+// Wetten und der letzte Ausgang (einmal je Sekunde neu, solange sie offen ist). AT3SPIEL.grubeFrage nur für Tests. Notausschalter ?n12k1c=0. ──
+var N12K1C_AUS=/[?&]n12k1c=0/.test(location.search), KG_T=null;
+function kgDa(){var k=window.AT3SPIEL&&window.AT3SPIEL.komplett;return !!(k&&k.bauten&&k.bauten.some(function(b){return b.id==='fighting-pit'&&b.fertig}))}
+function kgLaden(){return Promise.all([skript('kampfgrube-betrieb.js','AT3KAMPFGRUBEBETRIEB'),KG_T||(KG_T=holeJson('sprache/kampfgrube-en.json'))]).catch(function(e){KG_T=null;throw e})}
+setInterval(function(){if(N12K1C_AUS||!KERN||!KERN.leute||!kgDa()||window.AT3KAMPFGRUBEBETRIEB&&window.AT3KAMPFGRUBEBETRIEB.HK.an)return;
+ kgLaden().then(function(){window.AT3KAMPFGRUBEBETRIEB.hauptkern({frage:function(){return kgDa()?KERN.leute({frage:'grube'}):null},befehl:function(a,w){return KERN.befehl(a,w)},anschluss:anschluss,v:V})},function(e){console.warn('Fighting Pit:',e)})},3000);
+function grubeKarte(id){if(N12K1C_AUS||!/^fighting-pit(-ost|-nord|-west)?$/.test(id)||!KERN||!KERN.leute||!kgDa())return;var html=$('karte').innerHTML,erst=true;
+ (function neu(){if(window.AT3SPIEL.angetippt!==id)return;kgLaden().then(function(r){return (window.AT3SPIEL.grubeFrage||KERN.leute)({frage:'grube'}).then(function(d){
+   if(window.AT3SPIEL.angetippt!==id)return;var z=d&&window.AT3KAMPFGRUBEBETRIEB.zeile(d.grube,r[1]);if(!z)return;$('karte').innerHTML=html+'<br>'+z.html;window.AT3SPIEL.grube=d.grube;if(erst){erst=false;sprich(z.text)}setTimeout(neu,1000)})}).catch(function(e){console.warn('Fighting Pit:',e)})})()}
 // N7e1: Rastplatz am Weg angetippt: Kartei-Bild wie oben, dazu der Spruch des Haltepunkts (strassen.js); bei Ersatzbildern (Herberge, Karawanserei, Fort bis N7e2)
 // steht die Art als Überschrift, das Ersatzbild nur als Beschreibung darunter.
 function haltZeile(o){var k=$('karte'),z=t('strasse.halt.'+o.halt);window.AT3SPIEL.halt=o.halt;
@@ -1098,7 +1109,7 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}      // N12k2c1      // N12i2a: Theater des Parks → Objektkarte mit Show
+function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
  if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';
