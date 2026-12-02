@@ -44,5 +44,10 @@
  "theater.inhalt": "{b}, {w} × {h} fields, gate facing the path; queue of {l} fields to the entrance booth, path from the gate to the exit booth.",
  "theater.kosten": "{f} building and booth fields, {wg} path fields: {k} gold",
  "theater.info": "One gate for in and out. Both booths stand on the park path, the queue runs from the entrance booth to the gate. Guests climb to their seats; the cheap rows are higher, the view is not.",
- "theater.hand": "Placed by hand: both booths must still touch a finished park path."
+ "theater.hand": "Placed by hand: both booths must still touch a finished park path.",
+ "rennbahn.grund": "The Racetrack is invented. A dog track to start with: six traps, one sausage on a rag, and a crowd that bets the rent. Shall we put it by the park?",
+ "rennbahn.inhalt": "{b}, {w} × {h} fields, gate facing the path; queue of {l} fields to the entrance booth, path from the gate to the exit booth.",
+ "rennbahn.kosten": "{f} building and booth fields, {wg} path fields: {k} gold",
+ "rennbahn.info": "One gate for in and out, under the judges' box. Both booths stand on the park path, the queue runs from the entrance booth to the gate. Guests stand at the rail; the dogs are caught, never bought.",
+ "rennbahn.hand": "Placed by hand: both booths must still touch a finished park path."
 }

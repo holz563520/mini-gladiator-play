@@ -11,6 +11,7 @@
   "arena-bath": {"bild": "arena-bath-vorn", "dreh": ["arena-bath-vorn", "arena-bath-vorn-i", "arena-bath-hinten", "arena-bath-hinten-i"]},
   "park-theatre": {"bild": "theater-vorn", "dreh": ["theater-vorn", "theater-vorn-i", "theater-hinten", "theater-hinten-i"]},
   "massage": {"bild": "massage-vorn", "dreh": ["massage-vorn", "massage-vorn-i", "massage-hinten", "massage-hinten-i"]},
+  "racetrack": {"bild": "rennbahn-hund", "dreh": ["rennbahn-hund", "rennbahn-hund-i", "rennbahn-hund-hinten", "rennbahn-hund-hinten-i"]},
   "infirmary": {"bild": "training-yard", "ersatz": true},
   "spoliarium": {"bild": "slave-market", "ersatz": true},
   "torch-store": {"bild": "armoury", "ersatz": true},

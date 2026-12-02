@@ -12,7 +12,7 @@
 // Nichts wächst mit der Welt (Regel 14). Voraussetzung: Komplettbau Stufe 1 ist bestätigt (sonst Antwort „no_park“, dann führt der Vorschlag zum First Loop).
 // Notausschalter ?n12fb=0 (Anfrage „aus“, Befehle abgelehnt). Alle Zahlen sind Vorschläge (Regel 11). Wiederverwendet: Gelände, Prüfung, Baufolge und Bilder aus
 // komplettbau.js (N12e1/N12e2a/N12e2c), Regeln aus gebaeuderegeln.js (N12ca), Vorschlagsliste aus parkbericht.js (N12g2).
-// N12i1b: auch die Attraktion „park-theatre“ nach der Erfindung (suchenAttr/bauenAttr unten: Tor zur Straße, gerade Schlange zum Eingangshäuschen, Weg zum Ausgangshäuschen).
+// N12k2b: ebenso die Rennbahn „racetrack“ (Dog Track 12 × 36, Notausschalter ?n12k2b=0). N12i1b: auch die Attraktion „park-theatre“ nach der Erfindung (suchenAttr/bauenAttr unten: Tor zur Straße, gerade Schlange zum Eingangshäuschen, Weg zum Ausgangshäuschen).
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, WY=ST*4800, FREI=0, WEG=1, SCHLANGE=2, BELEGT=3, AUSSEN=4;
@@ -67,15 +67,15 @@ function pruefen(z,w){var k=z.kb;if(!k||!k.stufe)return{ok:false,grund:'no_park'
 // Buden: jedes Parkwegfeld im Rahmen × 4 Drehungen × Schlangenlänge LMIN…LMAX, schnelle Feldprüfung, dann die besten Kandidaten mit gebaeuderegeln.js pruefen
 // (Tor, Schlange zum Tor, Weg vom Tor, Häuschen an der Straße), Ebenheit und komplettbau.js pruefen (Boden, Hang, Geschütztes, Leute, Preis). Längere Schlange
 // zählt besser (Strafe je fehlendes Feld). Notausschalter ?n12i1b=0 (Theater nicht als Einzelbau). Zahlen sind Vorschläge (Regel 11).
-var ATTR={'park-theatre':1}, LMIN=4, LMAX=12, RAHMEN_A=96, PRUEF_A=24, AUS_A=!!(root.location&&/[?&]n12i1b=0/.test(root.location.search||''));
+var ATTR={'park-theatre':1,'racetrack':1}, LMIN=4, LMAX=12, RAHMEN_A=96, RAHMEN_R=144, PRUEF_A=24, AUS_A=!!(root.location&&/[?&]n12i1b=0/.test(root.location.search||''));
 function geom(r,dreh,L){var p=GR().plan(r,0,0,dreh),o=[p.tor.einVor[0]-p.tor.ein[0],p.tor.einVor[1]-p.tor.ein[1]],q=[],w=[],i;
  for(i=0;i<L;i++){q.push([p.tor.einVor[0]+o[0]*i,p.tor.einVor[1]+o[1]*i]);w.push([p.tor.ausVor[0]+o[0]*i,p.tor.ausVor[1]+o[1]*i])}
  return{p:p,o:o,L:L,q:q,w:w,ein:[p.tor.einVor[0]+o[0]*L,p.tor.einVor[1]+o[1]*L],aus:[p.tor.ausVor[0]+o[0]*L,p.tor.ausVor[1]+o[1]*L],
   a1:[p.tor.einVor[0]+o[0]*(L+1),p.tor.einVor[1]+o[1]*(L+1)],a2:[p.tor.ausVor[0]+o[0]*(L+1),p.tor.ausVor[1]+o[1]*(L+1)]}}
-function suchenAttr(z,d,D,g){var k=z.kb,B=BAU();if(k.bauten.some(function(b){return b.id===d.id}))return{grund:'already'};
+function suchenAttr(z,d,D,g){var k=z.kb,B=BAU();if(d.id==='racetrack'&&root.location&&/[?&]n12k2b=0/.test(root.location.search||''))return{grund:'off'};if(k.bauten.some(function(b){return b.id===d.id}))return{grund:'already'};
  var r=GR().regel(D.R,d.id,g.zugang);if(!r||r.zugang!=='tor')return{grund:'unknown'};
  var hand=Array.isArray(d.hand)&&d.hand.length===2&&G(d.hand[0],0,WX-1)&&G(d.hand[1],0,WY-1)?d.hand:null,mx=hand?hand[0]:d.x,my=hand?hand[1]:d.y;
- var gel=KB().gelaende(z,mx,my,RAHMEN_A,RAHMEN_A,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h,HO=gel.hoch||gel.erd,C=new Map();
+ var RA=d.id==='racetrack'?RAHMEN_R:RAHMEN_A,gel=KB().gelaende(z,mx,my,RA,RA,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h,HO=gel.hoch||gel.erd,C=new Map();
  var NETZ=new Map();for(var i=0;i+1<k.wege.length;i+=2){var nx=rel(k.wege[i],gel.x0),ny=k.wege[i+1]-gel.y0,v0=B.wegAt(z,k.wege[i],k.wege[i+1]);      // Parkwege, auch noch im Bau (die Gebäude kommen nach den Wegen)
   if(nx>=0&&ny>=0&&nx<W&&ny<H&&v0)NETZ.set(ny*W+nx,(v0&7)===5?SCHLANGE:((v0>>6)&3)===3?BELEGT+1:WEG)}
  function feld(x,y){if(x<0||y<0||x>=W||y>=H)return AUSSEN;var n=NETZ.get(y*W+x);if(n!=null)return n>BELEGT?WEG:n;var c=gel.g[y*W+x];return c>AUSSEN?BELEGT:c}
@@ -83,7 +83,9 @@ function suchenAttr(z,d,D,g){var k=z.kb,B=BAU();if(k.bauten.some(function(b){ret
  function frei(x,y){return feld(x,y)===FREI&&!NETZ.has(y*W+x)}
  var GE=[],dreh,L;for(dreh=0;dreh<4;dreh++)for(L=LMAX;L>=LMIN;L--)GE.push(geom(r,dreh,L));
  var cx=rel(mx,gel.x0),cy=my-gel.y0,K=[];
- function versuch(e,x,y){var j,f;if(!strasse(x+e.a1[0],y+e.a1[1])||!strasse(x+e.a2[0],y+e.a2[1]))return;
+ var PX=rel(gel.x0,k.x0),PY=gel.y0-k.y0;      // N12k2b: Lage relativ zum Park muss 0 … MAX_REL bleiben (der große Rahmen der Rennbahn ragt über den Park hinaus)
+ function imPark(x,y,w,h){return PX+x>=0&&PY+y>=0&&PX+x+w<=MAX_REL&&PY+y+h<=MAX_REL}
+ function versuch(e,x,y){var j,f;if(!imPark(x,y,e.p.w,e.p.h)||!imPark(x+e.ein[0],y+e.ein[1],1,1)||!imPark(x+e.aus[0],y+e.aus[1],1,1))return;if(!strasse(x+e.a1[0],y+e.a1[1])||!strasse(x+e.a2[0],y+e.a2[1]))return;
   if(!frei(x+e.ein[0],y+e.ein[1])||!frei(x+e.aus[0],y+e.aus[1]))return;
   for(j=0;j<e.L;j++){if(!frei(x+e.q[j][0],y+e.q[j][1])||!frei(x+e.w[j][0],y+e.w[j][1]))return}
   for(j=0;j<e.p.felder.length;j++){f=e.p.felder[j];if(!frei(x+f[0],y+f[1]))return}
@@ -125,7 +127,7 @@ function bauenAttr(z,w,nr){var k=z.kb,B=BAU();if(AUS_A)return melde(z,nr,'off');
  var L=[],Wg=[];for(i=0;i<w.wege.length;i+=3){var X=um(k.x0+w.wege[i]),Y=k.y0+w.wege[i+1];L.push(X,Y,w.wege[i+2]);Wg.push(X,Y)}
  B.planWege(z,L,32);k.wege=k.wege.concat(Wg);k.offen+=Wg.length>>1;k.bauten.push(e);z.bau.gold-=p.kosten;
  return melde(z,nr,null,{id:w.id,kosten:p.kosten,felder:p.felder,wege:p.wege})}
-function attrOk(w){return !!w&&typeof w==='object'&&!!ATTR[w.id]&&w.art==='attraktion'&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&G(w.w,1,16)&&G(w.h,1,16)&&G(w.dreh,0,3)&&
+function attrOk(w){return !!w&&typeof w==='object'&&!!ATTR[w.id]&&w.art==='attraktion'&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&G(w.w,1,w.id==='racetrack'?36:16)&&G(w.h,1,w.id==='racetrack'?36:16)&&G(w.dreh,0,3)&&
  [w.ein,w.aus].every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,MAX_REL)&&G(q[1],0,MAX_REL)})&&Array.isArray(w.anker)&&w.anker.length===2&&w.anker.every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,MAX_REL)&&G(q[1],0,MAX_REL)})&&
  Array.isArray(w.wege)&&w.wege.length%3===0&&w.wege.length<=LMAX*6&&w.wege.every(function(v,i){return i%3===2?(v===5||v===130):G(v,0,MAX_REL)})&&G(w.pb,0,2147483647)}
 

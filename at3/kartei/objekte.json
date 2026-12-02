@@ -51330,6 +51330,42 @@
    "name": "Beastrium W",
    "status": "uebernommen",
    "datei": "obj/beastrium-hinten-i.json"
+  },
+  {
+   "id": "rennbahn-hund",
+   "version": 1,
+   "typ": 34041,
+   "kat": "anlage",
+   "name": "Dog Track",
+   "status": "uebernommen",
+   "datei": "obj/rennbahn-hund.json"
+  },
+  {
+   "id": "rennbahn-hund-hinten",
+   "version": 1,
+   "typ": 34042,
+   "kat": "anlage",
+   "name": "Dog Track N",
+   "status": "uebernommen",
+   "datei": "obj/rennbahn-hund-hinten.json"
+  },
+  {
+   "id": "rennbahn-hund-i",
+   "version": 1,
+   "typ": 34043,
+   "kat": "anlage",
+   "name": "Dog Track E",
+   "status": "uebernommen",
+   "datei": "obj/rennbahn-hund-i.json"
+  },
+  {
+   "id": "rennbahn-hund-hinten-i",
+   "version": 1,
+   "typ": 34044,
+   "kat": "anlage",
+   "name": "Dog Track W",
+   "status": "uebernommen",
+   "datei": "obj/rennbahn-hund-hinten-i.json"
   }
  ]
 }
