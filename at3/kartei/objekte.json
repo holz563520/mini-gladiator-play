@@ -49962,6 +49962,600 @@
    "name": "Oak Draw Well B",
    "status": "uebernommen",
    "datei": "obj/laub-brunnen-b.json"
+  },
+  {
+   "id": "oase-gerste",
+   "version": 1,
+   "typ": 22300,
+   "kat": "boden",
+   "name": "Oasis Barley",
+   "status": "skizze",
+   "datei": "obj/oase-gerste.json"
+  },
+  {
+   "id": "oase-gerste-a",
+   "version": 1,
+   "typ": 22301,
+   "kat": "boden",
+   "name": "Oasis Barley B",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-a.json"
+  },
+  {
+   "id": "oase-gerste-b",
+   "version": 1,
+   "typ": 22302,
+   "kat": "boden",
+   "name": "Oasis Barley (sand drift)",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-b.json"
+  },
+  {
+   "id": "oase-gerste-c",
+   "version": 1,
+   "typ": 22303,
+   "kat": "boden",
+   "name": "Oasis Barley (sickle)",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-c.json"
+  },
+  {
+   "id": "oase-gerste-j",
+   "version": 1,
+   "typ": 22304,
+   "kat": "boden",
+   "name": "Oasis Barley",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-j.json"
+  },
+  {
+   "id": "oase-gerste-j-a",
+   "version": 1,
+   "typ": 22305,
+   "kat": "boden",
+   "name": "Oasis Barley B",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-j-a.json"
+  },
+  {
+   "id": "oase-gerste-j-b",
+   "version": 1,
+   "typ": 22306,
+   "kat": "boden",
+   "name": "Oasis Barley (sand drift)",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-j-b.json"
+  },
+  {
+   "id": "oase-gerste-j-c",
+   "version": 1,
+   "typ": 22307,
+   "kat": "boden",
+   "name": "Oasis Barley (sickle)",
+   "status": "skizze",
+   "datei": "obj/oase-gerste-j-c.json"
+  },
+  {
+   "id": "oase-hirse",
+   "version": 1,
+   "typ": 22308,
+   "kat": "boden",
+   "name": "Oasis Millet",
+   "status": "skizze",
+   "datei": "obj/oase-hirse.json"
+  },
+  {
+   "id": "oase-hirse-a",
+   "version": 1,
+   "typ": 22309,
+   "kat": "boden",
+   "name": "Oasis Millet B",
+   "status": "skizze",
+   "datei": "obj/oase-hirse-a.json"
+  },
+  {
+   "id": "oase-hirse-b",
+   "version": 1,
+   "typ": 22310,
+   "kat": "boden",
+   "name": "Oasis Millet (skull pole)",
+   "status": "skizze",
+   "datei": "obj/oase-hirse-b.json"
+  },
+  {
+   "id": "oase-hirse-j",
+   "version": 1,
+   "typ": 22311,
+   "kat": "boden",
+   "name": "Oasis Millet",
+   "status": "skizze",
+   "datei": "obj/oase-hirse-j.json"
+  },
+  {
+   "id": "oase-hirse-j-a",
+   "version": 1,
+   "typ": 22312,
+   "kat": "boden",
+   "name": "Oasis Millet B",
+   "status": "skizze",
+   "datei": "obj/oase-hirse-j-a.json"
+  },
+  {
+   "id": "oase-hirse-j-b",
+   "version": 1,
+   "typ": 22313,
+   "kat": "boden",
+   "name": "Oasis Millet (skull pole)",
+   "status": "skizze",
+   "datei": "obj/oase-hirse-j-b.json"
+  },
+  {
+   "id": "oase-garten",
+   "version": 1,
+   "typ": 22314,
+   "kat": "boden",
+   "name": "Oasis Garden",
+   "status": "skizze",
+   "datei": "obj/oase-garten.json"
+  },
+  {
+   "id": "oase-garten-a",
+   "version": 1,
+   "typ": 22315,
+   "kat": "boden",
+   "name": "Oasis Garden B",
+   "status": "skizze",
+   "datei": "obj/oase-garten-a.json"
+  },
+  {
+   "id": "oase-garten-b",
+   "version": 1,
+   "typ": 22316,
+   "kat": "boden",
+   "name": "Oasis Garden (broken jar)",
+   "status": "skizze",
+   "datei": "obj/oase-garten-b.json"
+  },
+  {
+   "id": "oase-garten-c",
+   "version": 1,
+   "typ": 22317,
+   "kat": "boden",
+   "name": "Oasis Garden (dammed rill)",
+   "status": "skizze",
+   "datei": "obj/oase-garten-c.json"
+  },
+  {
+   "id": "oase-garten-j",
+   "version": 1,
+   "typ": 22318,
+   "kat": "boden",
+   "name": "Oasis Garden",
+   "status": "skizze",
+   "datei": "obj/oase-garten-j.json"
+  },
+  {
+   "id": "oase-garten-j-a",
+   "version": 1,
+   "typ": 22319,
+   "kat": "boden",
+   "name": "Oasis Garden B",
+   "status": "skizze",
+   "datei": "obj/oase-garten-j-a.json"
+  },
+  {
+   "id": "oase-garten-j-b",
+   "version": 1,
+   "typ": 22320,
+   "kat": "boden",
+   "name": "Oasis Garden (broken jar)",
+   "status": "skizze",
+   "datei": "obj/oase-garten-j-b.json"
+  },
+  {
+   "id": "oase-garten-j-c",
+   "version": 1,
+   "typ": 22321,
+   "kat": "boden",
+   "name": "Oasis Garden (dammed rill)",
+   "status": "skizze",
+   "datei": "obj/oase-garten-j-c.json"
+  },
+  {
+   "id": "oase-graben",
+   "version": 1,
+   "typ": 22322,
+   "kat": "boden",
+   "name": "Irrigation Ditch",
+   "status": "skizze",
+   "datei": "obj/oase-graben.json"
+  },
+  {
+   "id": "oase-graben-a",
+   "version": 1,
+   "typ": 22323,
+   "kat": "boden",
+   "name": "Irrigation Ditch (reeds)",
+   "status": "skizze",
+   "datei": "obj/oase-graben-a.json"
+  },
+  {
+   "id": "oase-graben-b",
+   "version": 1,
+   "typ": 22324,
+   "kat": "boden",
+   "name": "Irrigation Ditch (sluice)",
+   "status": "skizze",
+   "datei": "obj/oase-graben-b.json"
+  },
+  {
+   "id": "oase-graben-c",
+   "version": 1,
+   "typ": 22325,
+   "kat": "boden",
+   "name": "Irrigation Ditch (sandal)",
+   "status": "skizze",
+   "datei": "obj/oase-graben-c.json"
+  },
+  {
+   "id": "oase-graben-j",
+   "version": 1,
+   "typ": 22326,
+   "kat": "boden",
+   "name": "Irrigation Ditch",
+   "status": "skizze",
+   "datei": "obj/oase-graben-j.json"
+  },
+  {
+   "id": "oase-graben-j-a",
+   "version": 1,
+   "typ": 22327,
+   "kat": "boden",
+   "name": "Irrigation Ditch (reeds)",
+   "status": "skizze",
+   "datei": "obj/oase-graben-j-a.json"
+  },
+  {
+   "id": "oase-graben-j-b",
+   "version": 1,
+   "typ": 22328,
+   "kat": "boden",
+   "name": "Irrigation Ditch (sluice)",
+   "status": "skizze",
+   "datei": "obj/oase-graben-j-b.json"
+  },
+  {
+   "id": "oase-graben-j-c",
+   "version": 1,
+   "typ": 22329,
+   "kat": "boden",
+   "name": "Irrigation Ditch (sandal)",
+   "status": "skizze",
+   "datei": "obj/oase-graben-j-c.json"
+  },
+  {
+   "id": "oase-hain",
+   "version": 2,
+   "typ": 22330,
+   "kat": "boden",
+   "name": "Date Grove Floor",
+   "status": "skizze",
+   "datei": "obj/oase-hain.json"
+  },
+  {
+   "id": "oase-hain-a",
+   "version": 2,
+   "typ": 22331,
+   "kat": "boden",
+   "name": "Date Grove Floor B",
+   "status": "skizze",
+   "datei": "obj/oase-hain-a.json"
+  },
+  {
+   "id": "oase-hain-b",
+   "version": 2,
+   "typ": 22332,
+   "kat": "boden",
+   "name": "Date Grove Floor (tax pile)",
+   "status": "skizze",
+   "datei": "obj/oase-hain-b.json"
+  },
+  {
+   "id": "oase-pferch",
+   "version": 2,
+   "typ": 22333,
+   "kat": "boden",
+   "name": "Oasis Pen",
+   "status": "skizze",
+   "datei": "obj/oase-pferch.json"
+  },
+  {
+   "id": "oase-pferch-a",
+   "version": 2,
+   "typ": 22334,
+   "kat": "boden",
+   "name": "Oasis Pen (trough)",
+   "status": "skizze",
+   "datei": "obj/oase-pferch-a.json"
+  },
+  {
+   "id": "oase-pferch-b",
+   "version": 2,
+   "typ": 22335,
+   "kat": "boden",
+   "name": "Oasis Pen (shards)",
+   "status": "skizze",
+   "datei": "obj/oase-pferch-b.json"
+  },
+  {
+   "id": "oase-kamelpferch",
+   "version": 1,
+   "typ": 22336,
+   "kat": "boden",
+   "name": "Camel Pen",
+   "status": "skizze",
+   "datei": "obj/oase-kamelpferch.json"
+  },
+  {
+   "id": "oase-kamelpferch-a",
+   "version": 1,
+   "typ": 22337,
+   "kat": "boden",
+   "name": "Camel Pen (trough)",
+   "status": "skizze",
+   "datei": "obj/oase-kamelpferch-a.json"
+  },
+  {
+   "id": "oase-kamelpferch-b",
+   "version": 1,
+   "typ": 22338,
+   "kat": "boden",
+   "name": "Camel Pen (saddle)",
+   "status": "skizze",
+   "datei": "obj/oase-kamelpferch-b.json"
+  },
+  {
+   "id": "oase-kamelpferch-c",
+   "version": 1,
+   "typ": 22339,
+   "kat": "boden",
+   "name": "Camel Pen (dung pyramid)",
+   "status": "skizze",
+   "datei": "obj/oase-kamelpferch-c.json"
+  },
+  {
+   "id": "oase-rand",
+   "version": 2,
+   "typ": 22340,
+   "kat": "boden",
+   "name": "Oasis Fringe",
+   "status": "skizze",
+   "datei": "obj/oase-rand.json"
+  },
+  {
+   "id": "oase-rand-a",
+   "version": 2,
+   "typ": 22341,
+   "kat": "boden",
+   "name": "Oasis Fringe B",
+   "status": "skizze",
+   "datei": "obj/oase-rand-a.json"
+  },
+  {
+   "id": "oase-rand-b",
+   "version": 1,
+   "typ": 22342,
+   "kat": "boden",
+   "name": "Oasis Fringe (thorn bush)",
+   "status": "skizze",
+   "datei": "obj/oase-rand-b.json"
+  },
+  {
+   "id": "oase-rand-c",
+   "version": 1,
+   "typ": 22343,
+   "kat": "boden",
+   "name": "Oasis Fringe (footprints)",
+   "status": "skizze",
+   "datei": "obj/oase-rand-c.json"
+  },
+  {
+   "id": "oase-schoepfrad",
+   "version": 2,
+   "typ": 22344,
+   "kat": "einrichtung",
+   "name": "Water Wheel",
+   "status": "uebernommen",
+   "datei": "obj/oase-schoepfrad.json"
+  },
+  {
+   "id": "oase-schoepfrad-a",
+   "version": 2,
+   "typ": 22345,
+   "kat": "einrichtung",
+   "name": "Water Wheel B",
+   "status": "uebernommen",
+   "datei": "obj/oase-schoepfrad-a.json"
+  },
+  {
+   "id": "oase-schoepfrad-b",
+   "version": 2,
+   "typ": 22346,
+   "kat": "einrichtung",
+   "name": "Water Wheel (broken)",
+   "status": "uebernommen",
+   "datei": "obj/oase-schoepfrad-b.json"
+  },
+  {
+   "id": "oase-palme",
+   "version": 2,
+   "typ": 22347,
+   "kat": "baum",
+   "name": "Date Palm (grove)",
+   "status": "uebernommen",
+   "datei": "obj/oase-palme.json"
+  },
+  {
+   "id": "oase-palme-a",
+   "version": 2,
+   "typ": 22348,
+   "kat": "baum",
+   "name": "Date Palm (climbing belt)",
+   "status": "uebernommen",
+   "datei": "obj/oase-palme-a.json"
+  },
+  {
+   "id": "oase-palme-b",
+   "version": 2,
+   "typ": 22349,
+   "kat": "baum",
+   "name": "Date Palm (topped)",
+   "status": "uebernommen",
+   "datei": "obj/oase-palme-b.json"
+  },
+  {
+   "id": "pferch-zaun-nord-wueste",
+   "version": 1,
+   "typ": 22350,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-nord-wueste-a",
+   "version": 1,
+   "typ": 22300,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (fronds)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-wueste-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-wueste-b",
+   "version": 1,
+   "typ": 22301,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (slumped)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-wueste-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-wueste",
+   "version": 1,
+   "typ": 22353,
+   "kat": "einrichtung",
+   "name": "Pen Gate (palm wood)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-west-wueste",
+   "version": 1,
+   "typ": 22354,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-west-wueste-a",
+   "version": 1,
+   "typ": 22302,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (fronds)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-wueste-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-wueste-b",
+   "version": 1,
+   "typ": 22303,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (slumped)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-wueste-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-wueste",
+   "version": 1,
+   "typ": 22357,
+   "kat": "einrichtung",
+   "name": "Pen Gate (palm wood)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-sued-wueste",
+   "version": 1,
+   "typ": 22358,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-sued-wueste-a",
+   "version": 1,
+   "typ": 22304,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (fronds)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-wueste-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-wueste-b",
+   "version": 1,
+   "typ": 22305,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (slumped)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-wueste-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-wueste",
+   "version": 1,
+   "typ": 22361,
+   "kat": "einrichtung",
+   "name": "Pen Gate (palm wood)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-ost-wueste",
+   "version": 1,
+   "typ": 22362,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-wueste.json"
+  },
+  {
+   "id": "pferch-zaun-ost-wueste-a",
+   "version": 1,
+   "typ": 22306,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (fronds)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-wueste-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-wueste-b",
+   "version": 1,
+   "typ": 22307,
+   "kat": "einrichtung",
+   "name": "Mud Pen Wall (slumped)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-wueste-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-wueste",
+   "version": 1,
+   "typ": 22365,
+   "kat": "einrichtung",
+   "name": "Pen Gate (palm wood)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-wueste.json"
   }
  ]
 }
