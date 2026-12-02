@@ -57,6 +57,13 @@ if(!C.sound)C.sound=(k,b)=>{if(K.OPT.laut&&b?.katze)try{C.playSound?.(k,b.katze)
 // Schalter K.OPT.sprint (zusammen mit KATZE.SPRINT), Adresse ?katzeSprint=0.
 try{if(new URLSearchParams(location.search).get('katzeSprint')==='0')K.OPT.sprint=0;}catch{}
 K.setSprint=on=>{K.OPT.sprint=on?1:0;C.setSprint(on);};
+// KA3e (Rückmeldung Thomas 30.11.2026): Beim Würgebiss stand der Kopf des Liegenden als Block vor dem Maul. Ursache: die Katze trat von der
+// Rumpfseite an die Kehle, der Kopf des Opfers (in der Arena zuerst gezeichnet) ragte dann gleich hinter dem Maul hoch. Jetzt tritt sie von der
+// Kopfseite heran, mit dem Gesicht zum Rumpf: Maul an der Kehle, der Kopf des Opfers liegt unter Kinn, Mähne und Brust. Gilt für Würgebiss,
+// Nackenbiss, Wegzerren (fasst gleich so) und Niederhalten gegen Katze (cpin). Schalter K.OPT.kehle, Adresse ?katzeKehle=0.
+K.OPT.kehle=1;try{if(new URLSearchParams(location.search).get('katzeKehle')==='0')K.OPT.kehle=0;}catch{}
+// Blickrichtung beim Halten: +1 nach rechts. hp = Kopf des Opfers, gp = Kehle; ohne Schalter wie bisher von der Seite, auf der sie steht.
+function holdFace(b,gp,hp){if(!K.OPT.kehle||!hp||Math.abs(hp.x-gp.x)<1)return b.x<=gp.x?1:-1;return hp.x>gp.x?-1:1;}K.holdFace=holdFace;
 try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeNah')==='0')K.OPT.nah=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;if(q.get('katzeFlink')==='0')K.OPT.flink=0;if(q.get('katzeWirbel')==='0')K.OPT.wirbel=0;}catch{}
 // Flink (Rückmeldung Thomas 30.11.2026): sprintet früher und schneller heran, weicht bei jedem Treffer zurück, zerrt ein Opfer am Boden sofort von den anderen weg,
 // lauert kürzer, springt schneller. Schalter K.OPT.flink (zusammen mit KATZE.FLINK in dist/katze.js), Adresse ?katzeFlink=0.
@@ -526,7 +533,7 @@ function stepCHold(b,V,dt,t){const P=b.P,fig=b.fig,s=scaleOf(b),m=b.mode,cat=V&&
  if(m==='join'){const Hm=holderOf(b,V),hp=foes(b).some(a=>a!==V&&!fallen(a)&&!a.down&&!(a.katze&&a.mode==='downed')&&dist(a,V)<230);// kommen Helfer, lässt es die Beine los und wehrt sie ab
   if(!Hm||hp||!(cat?V.mode==='downed':fallen(V))||b.clock>7){end(.5);return;}if(cat)V.joinedBy=b.id;}
  const part=m==='join'?b.legPart||'hl':'hals',gp=cat?partWorld(V,part):groundPoint(V,part);
- if(b.phase===0){const f=b.x<=gp.x?1:-1,mr=(P.SH.L*.5+P.SH.neck*.7+7)*s,x=cl(gp.x-f*mr,BX[0],BX[1]),y=cl(V.y+(m==='join'?-14:3),BY[0],BY[1]),dd=head(b,x,y,'walk');
+ if(b.phase===0){const f=m==='join'?(b.x<=gp.x?1:-1):holdFace(b,gp,cat?partWorld(V,'kopf'):groundPoint(V,'head')),mr=(P.SH.L*.5+P.SH.neck*.7+7)*s,x=cl(gp.x-f*mr,BX[0],BX[1]),y=cl(V.y+(m==='join'?-14:3),BY[0],BY[1]),dd=head(b,x,y,m!=='join'&&K.OPT.kehle&&Math.abs(x-b.x)>45?'trot':'walk');
   if(dd<8){halt(b);if(faceTo(b,gp)&&f===C.facing(fig)&&!fig.turn&&(fig.v||0)<2&&fig.mode==='stand'){b.phase=1;b.clock=0;b.tickAt=-9;b.interrupt=0;
     if(m==='cpin'){b.cpins++;b.pins++;log(b.g.name+(b.cnape?' pins '+V.g.name+' down and sinks its fangs into the nape.':' stands over '+V.g.name+' and takes it by the throat.'));}
     else{b.joins++;log(b.g.name+' joins in and takes '+V.g.name+' by the '+(cat?'hind leg':'leg')+'. Lions do not take turns.');}}}
@@ -778,7 +785,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
   if(b.team===0&&(K.force==='tear'||K.force==='scalp')&&m!=='tear'&&m!=='scalp'){b.wantNext=K.force;K.force=null;if(b.wantNext==='scalp'&&m==='nape'){state(b,'pin');b.wantHold='pin';}}
   if(!fallen(T)||T.pinnedBy&&T.pinnedBy!==b.id){releaseVictim(b);state(b,'approach');b.cool=.3;}
   else if(m==='pin'&&b.phase===0){// neben den Hals des Liegenden treten: so, dass das Maul die Kehle erreicht
-   const gp=groundPoint(T,'neck'),f=b.x<=gp.x?1:-1,s=scaleOf(b),mr=(P.SH.L*.5+P.SH.neck*.7+7)*s,x=cl(gp.x-f*mr,BX[0],BX[1]),y=cl(T.y+3,BY[0],BY[1]),dd=head(b,x,y,'walk');T.pinnedBy=b.id;
+   const gp=groundPoint(T,'neck'),f=holdFace(b,gp,groundPoint(T,'head')),s=scaleOf(b),mr=(P.SH.L*.5+P.SH.neck*.7+7)*s,x=cl(gp.x-f*mr,BX[0],BX[1]),y=cl(T.y+3,BY[0],BY[1]),dd=head(b,x,y,K.OPT.kehle&&Math.abs(x-b.x)>45&&!T._bgOn?'trot':'walk');/* KA3e: um den Kopf herum im Trab; wehrt er sich am Boden (KA3g3), Schritt für Schritt durch seine Tritte */T.pinnedBy=b.id;
    if(dd<8){halt(b);if((f===C.facing(fig)||faceTo(b,gp))&&f===C.facing(fig)&&!fig.turn&&(fig.v||0)<2&&fig.mode==='stand'){b.phase=1;b.clock=0;b.tickAt=-9;b.interrupt=0;b.pins++;const hold=b.wantHold||(Math.random()<P.napeP*.5?'nape':'pin');b.wantHold=null;
      if(hold==='nape'){b.mode='nape';b.napes++;b.attacks.nape=(b.attacks.nape||0)+1;log(b.g.name+' plants both paws on '+T.g.name+"'s back and drives its fangs into his neck, between the bones.");}
      else log(b.g.name+' stands over '+T.g.name+', one paw on his chest, and takes him by the throat.');aimHold(b,T);}}
@@ -980,7 +987,7 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
    if(a.lion){BZ().step(a,dt);continue;}// KA3d: Löwe aus 1.0 (Rex Vetus, arena-beasts.js) für „alt neben neu“, Schritt wie arena-core.js
    const x=a.x,y=a.y,p=a.phase||0,pin=a.pinnedBy&&b.actors.find(l=>l.id===a.pinnedBy&&!l.g.dead&&l.victim===a.id);
    if(pin&&!a.g.dead){// liegt unter der Katze: fällt zu Ende, steht aber nicht auf und schlägt nicht
-    a.wind=0;a.pendingStrike=null;M.updateActor(a,dt*1.12);if(!a.g.dead&&!a.down)a.fallTimer=Math.max(a.fallTimer||0,(a.riseDuration||1)+.45);a.wind=0;a.pendingStrike=null;}
+    a.wind=0;a.pendingStrike=null;M.updateActor(a,dt*1.12);if(!a.g.dead&&!a.down)a.fallTimer=Math.max(a.fallTimer||0,(a.riseDuration||1)+.45);a.wind=0;a.pendingStrike=null;if(K.OPT.kehle&&a.state==='rising')a.state='fallen';}// KA3e: wer schon halb aufstand, liegt unter der Katze wieder flach (sonst sitzt er im Bild aufrecht vor ihrem Maul)
    else if(a.puppe&&!a.g.dead){// Übungsfigur (KA3d, wie Bär B3b2): steht still und schlägt nicht; fällt und wird gehalten wie jeder andere
     if(a.pinnedBy)delete a.pinnedBy;a.cool=Math.max(a.cool||0,1);M.updateActor(a,dt*1.12);a.wind=0;a.pendingStrike=null;
     if(!(a.fallTimer>0)&&!a.down&&a.state!=='fallen'&&Math.abs(a.kx||0)+Math.abs(a.ky||0)<.5){a.x=x;a.y=y;}}
