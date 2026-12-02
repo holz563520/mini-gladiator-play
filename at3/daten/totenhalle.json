@@ -1,0 +1,819 @@
+{
+ "format": "at3-totenhalle",
+ "version": 1,
+ "gebaeude": "hall-of-dead",
+ "lagen": {
+  "halle-tote-vorn": {
+   "w": 8,
+   "h": 10,
+   "tor": [
+    64,
+    160
+   ],
+   "tuer": [
+    64,
+    64
+   ],
+   "innen": [
+    64,
+    37
+   ],
+   "altar": [
+    64,
+    89
+   ],
+   "priester": [
+    78,
+    95
+   ],
+   "kerzen": [
+    [
+     27,
+     82
+    ],
+    [
+     101,
+     82
+    ]
+   ],
+   "graeber": [
+    [
+     14,
+     105,
+     4,
+     0,
+     14,
+     115
+    ],
+    [
+     28,
+     105,
+     4,
+     0,
+     28,
+     115
+    ],
+    [
+     42,
+     105,
+     5,
+     0,
+     42,
+     115
+    ],
+    [
+     86,
+     105,
+     5,
+     0,
+     86,
+     115
+    ],
+    [
+     100,
+     105,
+     4,
+     0,
+     100,
+     115
+    ],
+    [
+     114,
+     105,
+     4,
+     0,
+     114,
+     115
+    ],
+    [
+     14,
+     122,
+     2,
+     0,
+     14,
+     132
+    ],
+    [
+     28,
+     122,
+     3,
+     0,
+     28,
+     132
+    ],
+    [
+     42,
+     122,
+     2,
+     0,
+     42,
+     132
+    ],
+    [
+     86,
+     122,
+     2,
+     0,
+     86,
+     132
+    ],
+    [
+     100,
+     122,
+     3,
+     0,
+     100,
+     132
+    ],
+    [
+     114,
+     122,
+     2,
+     0,
+     114,
+     132
+    ],
+    [
+     14,
+     140,
+     2,
+     0,
+     14,
+     150
+    ],
+    [
+     28,
+     140,
+     1,
+     0,
+     28,
+     150
+    ],
+    [
+     42,
+     140,
+     1,
+     0,
+     42,
+     150
+    ],
+    [
+     86,
+     140,
+     1,
+     0,
+     86,
+     150
+    ],
+    [
+     100,
+     140,
+     1,
+     1,
+     100,
+     150
+    ],
+    [
+     114,
+     140,
+     2,
+     0,
+     114,
+     150
+    ]
+   ]
+  },
+  "halle-tote-vorn-i": {
+   "w": 10,
+   "h": 8,
+   "tor": [
+    160,
+    64
+   ],
+   "tuer": [
+    64,
+    64
+   ],
+   "innen": [
+    37,
+    64
+   ],
+   "altar": [
+    89,
+    64
+   ],
+   "priester": [
+    95,
+    78
+   ],
+   "kerzen": [
+    [
+     82,
+     27
+    ],
+    [
+     82,
+     101
+    ]
+   ],
+   "graeber": [
+    [
+     105,
+     14,
+     4,
+     0,
+     115,
+     14
+    ],
+    [
+     105,
+     28,
+     4,
+     0,
+     115,
+     28
+    ],
+    [
+     105,
+     42,
+     5,
+     0,
+     115,
+     42
+    ],
+    [
+     105,
+     86,
+     5,
+     0,
+     115,
+     86
+    ],
+    [
+     105,
+     100,
+     4,
+     0,
+     115,
+     100
+    ],
+    [
+     105,
+     114,
+     4,
+     0,
+     115,
+     114
+    ],
+    [
+     122,
+     14,
+     2,
+     0,
+     132,
+     14
+    ],
+    [
+     122,
+     28,
+     3,
+     0,
+     132,
+     28
+    ],
+    [
+     122,
+     42,
+     2,
+     0,
+     132,
+     42
+    ],
+    [
+     122,
+     86,
+     2,
+     0,
+     132,
+     86
+    ],
+    [
+     122,
+     100,
+     3,
+     0,
+     132,
+     100
+    ],
+    [
+     122,
+     114,
+     2,
+     0,
+     132,
+     114
+    ],
+    [
+     140,
+     14,
+     2,
+     0,
+     150,
+     14
+    ],
+    [
+     140,
+     28,
+     1,
+     0,
+     150,
+     28
+    ],
+    [
+     140,
+     42,
+     1,
+     0,
+     150,
+     42
+    ],
+    [
+     140,
+     86,
+     1,
+     0,
+     150,
+     86
+    ],
+    [
+     140,
+     100,
+     1,
+     1,
+     150,
+     100
+    ],
+    [
+     140,
+     114,
+     2,
+     0,
+     150,
+     114
+    ]
+   ]
+  },
+  "halle-tote-hinten": {
+   "w": 8,
+   "h": 10,
+   "tor": [
+    64,
+    0
+   ],
+   "tuer": [
+    64,
+    96
+   ],
+   "innen": [
+    64,
+    123
+   ],
+   "altar": [
+    64,
+    71
+   ],
+   "priester": [
+    78,
+    65
+   ],
+   "kerzen": [
+    [
+     27,
+     78
+    ],
+    [
+     101,
+     78
+    ]
+   ],
+   "graeber": [
+    [
+     14,
+     55,
+     4,
+     0,
+     14,
+     45
+    ],
+    [
+     28,
+     55,
+     4,
+     0,
+     28,
+     45
+    ],
+    [
+     42,
+     55,
+     5,
+     0,
+     42,
+     45
+    ],
+    [
+     86,
+     55,
+     5,
+     0,
+     86,
+     45
+    ],
+    [
+     100,
+     55,
+     4,
+     0,
+     100,
+     45
+    ],
+    [
+     114,
+     55,
+     4,
+     0,
+     114,
+     45
+    ],
+    [
+     14,
+     38,
+     2,
+     0,
+     14,
+     28
+    ],
+    [
+     28,
+     38,
+     3,
+     0,
+     28,
+     28
+    ],
+    [
+     42,
+     38,
+     2,
+     0,
+     42,
+     28
+    ],
+    [
+     86,
+     38,
+     2,
+     0,
+     86,
+     28
+    ],
+    [
+     100,
+     38,
+     3,
+     0,
+     100,
+     28
+    ],
+    [
+     114,
+     38,
+     2,
+     0,
+     114,
+     28
+    ],
+    [
+     14,
+     20,
+     2,
+     0,
+     14,
+     10
+    ],
+    [
+     28,
+     20,
+     1,
+     0,
+     28,
+     10
+    ],
+    [
+     42,
+     20,
+     1,
+     0,
+     42,
+     10
+    ],
+    [
+     86,
+     20,
+     1,
+     0,
+     86,
+     10
+    ],
+    [
+     100,
+     20,
+     1,
+     1,
+     100,
+     10
+    ],
+    [
+     114,
+     20,
+     2,
+     0,
+     114,
+     10
+    ]
+   ]
+  },
+  "halle-tote-hinten-i": {
+   "w": 10,
+   "h": 8,
+   "tor": [
+    0,
+    64
+   ],
+   "tuer": [
+    96,
+    64
+   ],
+   "innen": [
+    123,
+    64
+   ],
+   "altar": [
+    71,
+    64
+   ],
+   "priester": [
+    65,
+    78
+   ],
+   "kerzen": [
+    [
+     78,
+     27
+    ],
+    [
+     78,
+     101
+    ]
+   ],
+   "graeber": [
+    [
+     55,
+     14,
+     4,
+     0,
+     45,
+     14
+    ],
+    [
+     55,
+     28,
+     4,
+     0,
+     45,
+     28
+    ],
+    [
+     55,
+     42,
+     5,
+     0,
+     45,
+     42
+    ],
+    [
+     55,
+     86,
+     5,
+     0,
+     45,
+     86
+    ],
+    [
+     55,
+     100,
+     4,
+     0,
+     45,
+     100
+    ],
+    [
+     55,
+     114,
+     4,
+     0,
+     45,
+     114
+    ],
+    [
+     38,
+     14,
+     2,
+     0,
+     28,
+     14
+    ],
+    [
+     38,
+     28,
+     3,
+     0,
+     28,
+     28
+    ],
+    [
+     38,
+     42,
+     2,
+     0,
+     28,
+     42
+    ],
+    [
+     38,
+     86,
+     2,
+     0,
+     28,
+     86
+    ],
+    [
+     38,
+     100,
+     3,
+     0,
+     28,
+     100
+    ],
+    [
+     38,
+     114,
+     2,
+     0,
+     28,
+     114
+    ],
+    [
+     20,
+     14,
+     2,
+     0,
+     10,
+     14
+    ],
+    [
+     20,
+     28,
+     1,
+     0,
+     10,
+     28
+    ],
+    [
+     20,
+     42,
+     1,
+     0,
+     10,
+     42
+    ],
+    [
+     20,
+     86,
+     1,
+     0,
+     10,
+     86
+    ],
+    [
+     20,
+     100,
+     1,
+     1,
+     10,
+     100
+    ],
+    [
+     20,
+     114,
+     2,
+     0,
+     10,
+     114
+    ]
+   ]
+  }
+ },
+ "hinweis": "N12k5a (02.12.2026, Empfehlung ohne Rückfrage): Hall of the Fallen aus 2.0 (welt-halle.js, hall.js). Lagen und Grabplätze aus tools/at3-totenhalle.py --daten (Punkte in 1/16 Feld der gedrehten Fläche; je Grab [x, y, Stufe des Steins im Bild, offen, Stehplatz x, y]). Die Gefallenen kommen aus dem Spielstand (Arena: gefallen, mit Name, Ursache, Tag, Kampf, Schädel); totenhalle.js ordnet sie den Steinen zu. Stufe aus den Schädeln des Kampfs (Überfall = 2). Texte englisch, schwarzer Humor wie in 2.0. Zahlen sind Vorschläge (Regel 11).",
+ "stufen": [
+  "",
+  "Nameless",
+  "Fighter",
+  "Veteran",
+  "Champion",
+  "Legend"
+ ],
+ "stufeUeberfall": 2,
+ "titel": {
+  "1": [
+   "The Nameless",
+   "The Unknown",
+   "Sand Fodder",
+   "The Hesitant"
+  ],
+  "2": [
+   "The Fighter",
+   "The Stubborn",
+   "The Steadfast",
+   "Blade of the Ludus"
+  ],
+  "3": [
+   "The Veteran",
+   "The Scarred",
+   "Iron of the Ludus",
+   "The Tireless"
+  ],
+  "4": [
+   "Champion of the Sand",
+   "The Unbeaten (Until Then)",
+   "The Butcher",
+   "Lion of the Arena"
+  ],
+  "5": [
+   "Legend of the Arena",
+   "The Immortal (Mostly)",
+   "The Eternal",
+   "Terror of All Schools"
+  ]
+ },
+ "inschriften": {
+  "1": [
+   "He came, he saw, he fell over.",
+   "Short was his road, long is his nap.",
+   "The sand forgot him faster than we did.",
+   "More courage than luck. Much more.",
+   "He might have become something. We will never know."
+  ],
+  "2": [
+   "He stood as long as he could. Then a bit less.",
+   "A sword, a shield, an honest ending.",
+   "He gave the sand everything. The sand kept it.",
+   "Not the greatest, but he never stayed down. Until the end.",
+   "His wins remain. So do his debts."
+  ],
+  "3": [
+   "Many fights, many scars, one name. Spelled wrong.",
+   "The sand knew his step.",
+   "He taught the young how to win, and later how not to.",
+   "Grew old in a world where nobody grows old.",
+   "His shield rests. His reputation still works."
+  ],
+  "4": [
+   "The crowd shouted his name. It still owes him a drink.",
+   "Gold on the coffin, blood on the sand.",
+   "He beat everyone except the last one.",
+   "Sponsored by the ludus. Refunds not available.",
+   "Tickets sold out. So did he."
+  ],
+  "5": [
+   "Here lies a legend. Do not wake him, he hits back.",
+   "The arena still whispers his name, mostly in fear.",
+   "Undefeated until the day he wasn't.",
+   "Statues fade. This one was expensive.",
+   "Death took him on the third try."
+  ]
+ },
+ "ueberfall": [
+  "Fell in a raid. The loot was disappointing.",
+  "Went to take a village, the village took him.",
+  "Died far from home, for somebody else's cart."
+ ],
+ "offen": {
+  "titel": "Reserved",
+  "text": "Freshly dug. The management is optimistic."
+ },
+ "leer": {
+  "titel": "Free plot",
+  "text": "No one yet. The priest checks the schedule daily."
+ }
+}

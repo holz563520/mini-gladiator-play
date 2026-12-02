@@ -316,10 +316,8 @@
   "hall-of-dead": {
    "w": 8,
    "h": 10,
-   "vorschlag": [
-    "Fläche"
-   ],
-   "liefer": "n"
+   "liefer": "n",
+   "notiz": "N12k5a: Ganzbilder halle-tote-* (Fläche 8 × 10), Tor = Lücke in der Friedhofsmauer mitten an der Südseite (Felder 3 und 4 wie im Bild), Lieferung (Kerzen) von hinten"
   },
   "vice-tent": {
    "w": 4,

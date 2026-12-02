@@ -7,7 +7,7 @@
   "menagerie": {"bild": "menagerie"},
   "beastrium": {"bild": "beastrium"},
   "drafting-shed": {"bild": "drafting-shed"},
-  "hall-of-dead": {"bild": "hall-of-fallen"},
+  "hall-of-dead": {"bild": "halle-tote-vorn", "dreh": ["halle-tote-vorn", "halle-tote-vorn-i", "halle-tote-hinten", "halle-tote-hinten-i"]},
   "arena-bath": {"bild": "arena-bath-vorn", "dreh": ["arena-bath-vorn", "arena-bath-vorn-i", "arena-bath-hinten", "arena-bath-hinten-i"]},
   "park-theatre": {"bild": "theater-vorn", "dreh": ["theater-vorn", "theater-vorn-i", "theater-hinten", "theater-hinten-i"]},
   "massage": {"bild": "massage-vorn", "dreh": ["massage-vorn", "massage-vorn-i", "massage-hinten", "massage-hinten-i"]},

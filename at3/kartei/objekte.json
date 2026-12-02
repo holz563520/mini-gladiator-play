@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34040,
+ "typMax": 34603,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -51222,6 +51222,42 @@
    "name": "Oil & Massage W",
    "status": "uebernommen",
    "datei": "obj/massage-hinten-i.json"
+  },
+  {
+   "id": "halle-tote-vorn",
+   "version": 1,
+   "typ": 34600,
+   "kat": "anlage",
+   "name": "Hall of the Fallen",
+   "status": "uebernommen",
+   "datei": "obj/halle-tote-vorn.json"
+  },
+  {
+   "id": "halle-tote-vorn-i",
+   "version": 1,
+   "typ": 34601,
+   "kat": "anlage",
+   "name": "Hall of the Fallen E",
+   "status": "uebernommen",
+   "datei": "obj/halle-tote-vorn-i.json"
+  },
+  {
+   "id": "halle-tote-hinten",
+   "version": 1,
+   "typ": 34602,
+   "kat": "anlage",
+   "name": "Hall of the Fallen N",
+   "status": "uebernommen",
+   "datei": "obj/halle-tote-hinten.json"
+  },
+  {
+   "id": "halle-tote-hinten-i",
+   "version": 1,
+   "typ": 34603,
+   "kat": "anlage",
+   "name": "Hall of the Fallen W",
+   "status": "uebernommen",
+   "datei": "obj/halle-tote-hinten-i.json"
   }
  ]
 }
