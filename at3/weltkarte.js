@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='7a5f54f3', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='1fa89c64', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -716,7 +716,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // bis das Bild fertig ist, zeigt die Karte das Ersatzbild. festNeu(art): ein Objekt kam nachträglich (spiel.js spaetObjekt), sein Bild neu holen.
  var FGROSS=600000, FBAU={};
  function festGross(k,b){if(FBAU[k])return;FBAU[k]=1;var c=document.createElement('canvas');c.width=b.w;c.height=b.h;var x2=c.getContext('2d'),y=0;M.festVorMs[k]=0;
-  (function teil(){var t0=performance.now(),h=Math.min(64,b.h-y);x2.drawImage(S.zuCanvas({w:b.w,h:h,z:b.z.slice(y,y+h)},S.PALETTE),0,y);y+=h;var ms=performance.now()-t0;if(ms>M.festVorMs[k])M.festVorMs[k]=ms;
+  (function teil(){var t0=performance.now(),h=Math.min(Math.max(16,Math.floor(131072/b.w)),64,b.h-y);/* N12j2: Streifenhöhe nach Bildbreite, höchstens 128 K Bildpunkte je Schritt */x2.drawImage(S.zuCanvas({w:b.w,h:h,z:b.z.slice(y,y+h)},S.PALETTE),0,y);y+=h;var ms=performance.now()-t0;if(ms>M.festVorMs[k])M.festVorMs[k]=ms;
    if(y<b.h)setTimeout(teil,0);else{delete FBAU[k];FBILD[k]={c:c,w:b.w,h:b.h,ax:b.ax,ay:b.ay};plan()}})()}
  function festNeu(art){if(/^figur-(reise|truppe)-/.test(art||'')){FIG_NEU=true;plan();return}FRAS=null;Object.keys(FBILD).forEach(function(k){if(k.indexOf(art+':')===0)delete FBILD[k]});plan()}
  function festBild(art,ri){var k=art+':'+(ri|0);if(k in FBILD)return FBILD[k];var ob=FOBJ&&FOBJ[art],r=null;if(ob&&ob.bild){var b=S.richtungsBild(ob,ri|0)||ob.bild;if(b.w*b.h>FGROSS){FBILD[k]=null;festGross(k,b);return null}

@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34031,
+ "typMax": 34032,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -12,6 +12,15 @@
    "name": "Great Amphitheatre",
    "status": "uebernommen",
    "datei": "obj/arena-amphitheater.json"
+  },
+  {
+   "id": "arena-amphitheater-viertel",
+   "version": 1,
+   "typ": 34032,
+   "kat": "anlage",
+   "name": "Great Amphitheatre",
+   "status": "uebernommen",
+   "datei": "obj/arena-amphitheater-viertel.json"
   },
   {
    "id": "arena-ausgang",

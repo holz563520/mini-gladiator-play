@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='7a5f54f3', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='1fa89c64', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -547,7 +547,7 @@ function lupKarte(){var e=$('karte');window.AT3SPIEL.angetippt='lupanar';skript(
  if(b)b.onclick=function(){b.disabled=true;LUP_WARTE=true;KERN.befehl('lupAusbau',{stufe:+b.dataset.stufe})};var lb=$('lupBuch');if(lb){lb.onclick=function(){LUP_BUCH=!LUP_BUCH;lupBuch()};if(LUP_BUCH)lupBuch()}})}
 // N10e3b: Buch „The Discreet Ledger“ an der Lupanar-Karte (bleibt offen, wenn die Karte neu gemalt wird)
 function lupBuch(){var el=$('lupBuchInhalt');if(!el)return;if(!LUP_BUCH||LB_AUS){el.hidden=true;window.AT3SPIEL.lupBuch=false;return}skript('lupanarbuch.js','AT3LUPBUCH').then(function(){return window.AT3LUPBUCH.buchZeigen(el,LUP_M,holeJson,esc)}).then(function(x){window.AT3SPIEL.lupBuch=!!x}).catch(function(e){console.warn('Lupanar-Buch:',e)})}
-var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:0}, ART_NR={lager:1,werkstatt:2,unterkunft:3,kueche:4,jagdhuette:5}, WEG_NR={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, ATT_WZ={arena:1,amphi:1,eingang:1,ausgang:1}, ANL_WZ={arena:/[?&]arenaRechteck=0/.test(location.search)?['sandgrube',17,17]:['sandviertel',25,17],amphi:['amphitheater',47,47]},      // N12j1: Sandgrube als Rechteck 25 × 17 mit Budenviertel; Notausschalter ?arenaRechteck=0 (alter eckiger Platz)
+var BAUW=null, bauNr={}, bauVor=null, bauVorLaeuft=false, bauStand={gold:null,s:0}, ART_NR={lager:1,werkstatt:2,unterkunft:3,kueche:4,jagdhuette:5}, WEG_NR={trampelpfad:1,kiesweg:2,pflaster:3,steinstrasse:4,warteweg:5}, ATT_WZ={arena:1,amphi:1,eingang:1,ausgang:1}, ANL_WZ={arena:/[?&]arenaRechteck=0/.test(location.search)?['sandgrube',17,17]:['sandviertel',25,17],amphi:/[?&]arenaRechteck=0/.test(location.search)?['amphitheater',47,47]:['amphiviertel',71,47]},      // N12j2: Great Amphitheatre mit Steinviertel 71 × 47      // N12j1: Sandgrube als Rechteck 25 × 17 mit Budenviertel; Notausschalter ?arenaRechteck=0 (alter eckiger Platz)
     MAXA=1024, MAXL=256;
 // N12c2b2: Wegklasse für neue Wege (Bits 6–7 in bau.js): '' = aus dem Belag, sonst hauptrundweg / nebenweg / dienstweg; „Path sense“ prüft die gebaute Wegschicht
 // im Weltkern (KERN.pfadsinn). Notausschalter ?n12c2b2=0: keine Klassenleiste, kein Prüfknopf.
@@ -821,7 +821,7 @@ var AR2C_AUS=/[?&]ar2c=0/.test(location.search);
 function skript(src,glob){return new Promise(function(ok,no){if(window[glob])return ok();var s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
 // AR4: Sitzplätze je Art der Anlage (Great Amphitheatre: arena-sitze-amphitheater.js, erst geladen, wenn dort Zuschauer sind)
 function besArenaPflegen(){if(AR2B_AUS||!KARTE||!KARTE.besucherArena)return;var A=GLAD&&GLAD.arena,B=A&&A.gross&&A.anlage&&A.bes;if(!B){if(besArenaPflegen.an){besArenaPflegen.an=false;KARTE.besucherArena(null)}return}
- var amphi=A.anlage.typ==='amphitheater',gl=amphi?'AT3SITZE_AMPHI':'AT3SITZE',rechteck=A.anlage.typ==='sandviertel';
+ var amphi=A.anlage.typ==='amphitheater'||A.anlage.typ==='amphiviertel',gl=amphi?'AT3SITZE_AMPHI':'AT3SITZE',rechteck=A.anlage.typ==='sandviertel'||A.anlage.typ==='amphiviertel';      // N12j2
  if(!window[gl]||!window.AT3HERRSCHER){if(!BESL)BESL=Promise.all([skript(amphi?'arena-sitze-amphitheater.js':'arena-sitze.js',gl),skript('herrscher.js','AT3HERRSCHER')]).then(function(){BESL=null;besArenaPflegen()},function(e){BESL=null;console.warn('Zuschauer:',e)});return}
  besArenaPflegen.an=true;KARTE.besucherArena(A.anlage,rechteck?window[gl].rechteck:window[gl])}      // N12j1: Plätze des Runds im Rechteck
 // Z4b: danach die Nahblätter für 2× und 4× (KA.knah btypen, volle 1.0-Figur ohne Waffen), auf 2× höchstens 4 je Auftrag, auf 4× einer; gezeichnet im Kampfkern
@@ -922,7 +922,7 @@ var ARENA_OFFEN=false, arenaAuto='', arenaTempo=0;
 // ohne Arena, ein Hinweis zeigt den Weg ins Baumenü. Alles nur Liste und Text im Hauptkern, gerechnet wird im Weltkern (attraktion.js). ──
 var DXS=[0,-1,0,1], DYS=[-1,0,1,0], attHinweis=false;
 // AR4: sehr große Kartei-Objekte (Great Amphitheatre, 3 MB) lädt das Spiel erst, wenn die Anlage steht; bis dahin zeigt die Karte das Ersatzbild (Regel 20)
-var SPAET={'arena-amphitheater':1}, SPAETL={};
+var SPAET={'arena-amphitheater':1,'arena-amphitheater-viertel':1}, SPAETL={};      // N12j2: Steinviertel (9 MB) ebenso spät
 // N13d2b: Figurenblätter der Reisenden erst mit „Traffic“ laden (26 kleine Bilder, nicht beim Start). Notausschalter ?n13d2b=0 (bleiben ungeladen, Arbeiterfigur).
 var N13D2B=!/[?&]n13d2b=0/.test(location.search||''), FIGUREN_N13D2B=['trade','supply','tax','arena','faith','politics','village'].map(function(g){return'reise-'+g}).concat(['legion','levy','company','temple-guard','warband','gang'].map(function(g){return'truppe-'+g}));
 FIGUREN_N13D2B.forEach(function(b){['a','b'].forEach(function(v){SPAET['figur-'+b+'-'+v]=1})});

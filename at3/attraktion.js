@@ -30,7 +30,10 @@ var ANLAGEN={
  // N12j1 (Thomas 27.11.2026): Sandgrube als Rechteck 25 × 17 mit Budenviertel (= kartei arena-sandgrube-viertel, Test). Das Rund steht in der Mitte, die lange Seite
  // liegt in Ost-West-Richtung. Doppeltor in der Mitte der Südseite: tor = Lage der Häuschen in Feldern neben der Mittelspalte (Eingang links vor IN, Ausgang rechts
  // vor OUT), weit = so nah an der Mitte muss der Spieler tippen. Die alte Art sandgrube (eckiger Platz 17 × 17) bleibt für alte Spielstände und ?arenaRechteck=0.
- sandviertel:{id:'arena-sandgrube-viertel',w:25,h:17,feld:new Array(25*17+1).join('x'),tor:{ein:-2,aus:2,weit:3}}};
+ sandviertel:{id:'arena-sandgrube-viertel',w:25,h:17,feld:new Array(25*17+1).join('x'),tor:{ein:-2,aus:2,weit:3}},
+ // N12j2 (02.12.2026): Great Amphitheatre als Rechteck 71 × 47 mit Steinviertel (= kartei arena-amphitheater-viertel, Test). Rund wie AR4 in der Mitte, Doppeltor
+ // in der Mitte der Südseite wie beim Budenviertel. Die alte Art amphitheater (eckiger Platz 47 × 47) bleibt für alte Spielstände und ?arenaRechteck=0.
+ amphiviertel:{id:'arena-amphitheater-viertel',w:71,h:47,feld:new Array(71*47+1).join('x'),tor:{ein:-2,aus:2,weit:3}}};
 var HAUS=['ein','aus'];
 function um(X){return X<0?X+WX:X>=WX?X-WX:X}
 function rel(X,x0){var d=X-x0;if(d<-WX/2)d+=WX;else if(d>WX/2)d-=WX;return d}      // Abstand in x über die Naht
