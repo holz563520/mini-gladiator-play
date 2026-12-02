@@ -112,7 +112,8 @@
    "vorschlag": [
     "Fläche"
    ],
-   "liefer": "n"
+   "liefer": "n",
+   "notiz": "N12k3: Beastrium 10 × 10 (Ganzbilder beastrium-vorn …), Tor mitten in der Südseite (Felder 4 und 5 wie im Bild), Mittelgang zwischen zwei Käfigreihen"
   },
   "menagerie": {
    "w": 12,
@@ -120,7 +121,8 @@
    "vorschlag": [
     "Fläche"
    ],
-   "liefer": "n"
+   "liefer": "n",
+   "notiz": "N12k3: Menagerie 12 × 10 (Ganzbilder menagerie-vorn …), Tor mitten in der Südseite (Felder 5 und 6 wie im Bild), Kieswege vom Tor an den Gehegen vorbei"
   },
   "waffenkammer": {
    "w": 5,

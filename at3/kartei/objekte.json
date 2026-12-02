@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34603,
+ "typMax": 34611,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -51258,6 +51258,78 @@
    "name": "Hall of the Fallen W",
    "status": "uebernommen",
    "datei": "obj/halle-tote-hinten-i.json"
+  },
+  {
+   "id": "menagerie-vorn",
+   "version": 1,
+   "typ": 34604,
+   "kat": "anlage",
+   "name": "Menagerie",
+   "status": "uebernommen",
+   "datei": "obj/menagerie-vorn.json"
+  },
+  {
+   "id": "menagerie-vorn-i",
+   "version": 1,
+   "typ": 34605,
+   "kat": "anlage",
+   "name": "Menagerie E",
+   "status": "uebernommen",
+   "datei": "obj/menagerie-vorn-i.json"
+  },
+  {
+   "id": "menagerie-hinten",
+   "version": 1,
+   "typ": 34606,
+   "kat": "anlage",
+   "name": "Menagerie N",
+   "status": "uebernommen",
+   "datei": "obj/menagerie-hinten.json"
+  },
+  {
+   "id": "menagerie-hinten-i",
+   "version": 1,
+   "typ": 34607,
+   "kat": "anlage",
+   "name": "Menagerie W",
+   "status": "uebernommen",
+   "datei": "obj/menagerie-hinten-i.json"
+  },
+  {
+   "id": "beastrium-vorn",
+   "version": 1,
+   "typ": 34608,
+   "kat": "anlage",
+   "name": "Beastrium",
+   "status": "uebernommen",
+   "datei": "obj/beastrium-vorn.json"
+  },
+  {
+   "id": "beastrium-vorn-i",
+   "version": 1,
+   "typ": 34609,
+   "kat": "anlage",
+   "name": "Beastrium E",
+   "status": "uebernommen",
+   "datei": "obj/beastrium-vorn-i.json"
+  },
+  {
+   "id": "beastrium-hinten",
+   "version": 1,
+   "typ": 34610,
+   "kat": "anlage",
+   "name": "Beastrium N",
+   "status": "uebernommen",
+   "datei": "obj/beastrium-hinten.json"
+  },
+  {
+   "id": "beastrium-hinten-i",
+   "version": 1,
+   "typ": 34611,
+   "kat": "anlage",
+   "name": "Beastrium W",
+   "status": "uebernommen",
+   "datei": "obj/beastrium-hinten-i.json"
   }
  ]
 }
