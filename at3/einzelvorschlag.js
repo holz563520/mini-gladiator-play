@@ -29,9 +29,11 @@ function hat(gr){var k=O.komplett();return k?k.bauten.filter(function(b){return(
 function standard(gr){var L2=verfuegbar(gr),da=hat(gr);for(var i=0;i<L2.length;i++)if(da.indexOf(L2[i])<0)return L2[i];return L2[0]}      // „second_food“: lieber etwas Neues
 // ── N12i1b: Theater nach der Erfindung (plantisch.js erfunden(); zum Testen ?theaterFrei=1) als Einzelbau mit Häuschen, Schlange und Weg (einzelbau.js suchenAttr) ──
 var TH='park-theatre',RB_AUS=/[?&]n12k2b=0/.test(root.location&&root.location.search||''),RB_FREI=/[?&]rennbahnFrei=1/.test(root.location&&root.location.search||'');
+// N12k5b: Hall of the Fallen erst ab Parkstufe 4 (ab), dort kommt die Erfindung; nur wenn der Masterplan sie nicht schon gebaut oder geplant hat. ?halleFrei=1 Test, ?n12k5b=0 aus
+var HA_AUS=/[?&]n12k5b=0/.test(root.location&&root.location.search||''),HA_FREI=/[?&]halleFrei=1/.test(root.location&&root.location.search||'');
 // N12k2b: Attraktionen als Einzelbau nach der Erfindung: Theater und Rennbahn (Dog Track; zum Testen ?rennbahnFrei=1, Notausschalter ?n12k2b=0). tk = Textschlüssel
-var ATTRS=[{id:TH,tk:'theater',aus:function(){return TH_AUS},frei:function(){return TH_FREI}},{id:'racetrack',tk:'rennbahn',aus:function(){return RB_AUS},frei:function(){return RB_FREI}}];
-function attraktion(A){var k=O.komplett(),P=O.plantisch();if(A.aus()||!T||!k||k.stufe<1||k.bauten.some(function(b){return b.id===A.id}))return null;
+var ATTRS=[{id:TH,tk:'theater',aus:function(){return TH_AUS},frei:function(){return TH_FREI}},{id:'racetrack',tk:'rennbahn',aus:function(){return RB_AUS},frei:function(){return RB_FREI}},{id:'hall-of-dead',tk:'halle',ab:4,aus:function(){return HA_AUS},frei:function(){return HA_FREI}}];
+function attraktion(A){var k=O.komplett(),P=O.plantisch();if(A.aus()||!T||!k||k.stufe<1||(A.ab&&!A.frei()&&k.stufe<A.ab)||k.bauten.some(function(b){return b.id===A.id}))return null;
  if(!A.frei()&&!(P&&P.erfunden&&P.erfunden().indexOf(A.id)>=0))return null;var g=KAT[A.id],gs=g&&g.groesse?(g.groesse.stufen?g.groesse.stufen[0]:g.groesse):null;
  var e={id:'th-'+A.id,art:'attraktion',bid:A.id,tk:A.tk,name:gs&&gs.name?gs.name:name(A.id),grund:t(A.tk+'.grund'),kosten:gs?gs.w*gs.h+26:134,ablehnen:function(){}};e.zeigen=function(){zeigen(e)};return e}
 function theater(){return attraktion(ATTRS[0])}

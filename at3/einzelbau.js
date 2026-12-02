@@ -67,7 +67,7 @@ function pruefen(z,w){var k=z.kb;if(!k||!k.stufe)return{ok:false,grund:'no_park'
 // Buden: jedes Parkwegfeld im Rahmen × 4 Drehungen × Schlangenlänge LMIN…LMAX, schnelle Feldprüfung, dann die besten Kandidaten mit gebaeuderegeln.js pruefen
 // (Tor, Schlange zum Tor, Weg vom Tor, Häuschen an der Straße), Ebenheit und komplettbau.js pruefen (Boden, Hang, Geschütztes, Leute, Preis). Längere Schlange
 // zählt besser (Strafe je fehlendes Feld). Notausschalter ?n12i1b=0 (Theater nicht als Einzelbau). Zahlen sind Vorschläge (Regel 11).
-var ATTR={'park-theatre':1,'racetrack':1,'fighting-pit':1},      // N12k1b: Kampfgrube als Einzelbau
+var ATTR={'park-theatre':1,'racetrack':1,'fighting-pit':1,'hall-of-dead':1},      // N12k1b: Kampfgrube als Einzelbau · N12k5b: Hall of the Fallen
  LMIN=4, LMAX=12, RAHMEN_A=96, RAHMEN_R=144, PRUEF_A=24, AUS_A=!!(root.location&&/[?&]n12i1b=0/.test(root.location.search||''));
 function geom(r,dreh,L){var p=GR().plan(r,0,0,dreh),o=[p.tor.einVor[0]-p.tor.ein[0],p.tor.einVor[1]-p.tor.ein[1]],q=[],w=[],i;
  for(i=0;i<L;i++){q.push([p.tor.einVor[0]+o[0]*i,p.tor.einVor[1]+o[1]*i]);w.push([p.tor.ausVor[0]+o[0]*i,p.tor.ausVor[1]+o[1]*i])}
