@@ -85,7 +85,8 @@
    "vorschlag": [
     "Fläche"
    ],
-   "liefer": "n"
+   "liefer": "n",
+   "notiz": "N12k1a: Kampfgrube 9 × 9 (Bild je Drehung fighting-pit/-ost/-nord/-west), Tor Felder 3 und 4 der Südseite wie im Bild, Stehplätze in kampfgrube-plaetze.js, Wartepferch der Kämpfer und Lieferung hinten"
   },
   "training-yard": {
    "w": 8,

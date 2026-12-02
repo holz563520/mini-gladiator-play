@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34611,
+ "typMax": 34614,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -14199,7 +14199,7 @@
   },
   {
    "id": "fighting-pit",
-   "version": 1,
+   "version": 2,
    "typ": 967,
    "kat": "anlage",
    "name": "Fighting Pit",
@@ -51366,6 +51366,33 @@
    "name": "Dog Track W",
    "status": "uebernommen",
    "datei": "obj/rennbahn-hund-hinten-i.json"
+  },
+  {
+   "id": "fighting-pit-ost",
+   "version": 2,
+   "typ": 34612,
+   "kat": "anlage",
+   "name": "Fighting Pit E",
+   "status": "uebernommen",
+   "datei": "obj/fighting-pit-ost.json"
+  },
+  {
+   "id": "fighting-pit-nord",
+   "version": 2,
+   "typ": 34613,
+   "kat": "anlage",
+   "name": "Fighting Pit N",
+   "status": "uebernommen",
+   "datei": "obj/fighting-pit-nord.json"
+  },
+  {
+   "id": "fighting-pit-west",
+   "version": 2,
+   "typ": 34614,
+   "kat": "anlage",
+   "name": "Fighting Pit W",
+   "status": "uebernommen",
+   "datei": "obj/fighting-pit-west.json"
   }
  ]
 }

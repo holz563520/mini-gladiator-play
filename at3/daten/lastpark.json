@@ -3,7 +3,7 @@
  "hinweis": "N12e0a (30.11.2026, Empfehlung ohne Rückfrage): Bildtafel für den Besucher-Lasttest mit Originalgrafik (?nosave&lasttest=K). Je Gebäude des Masterplans ein übernommenes Ganzbild aus der Kartei. Gebäude ohne eigenes Bild bekommen das nächstbeste vorhandene Bild (ersatz: true), damit Zeichenlast und Bildgröße echt sind; die eigenen Bilder kommen mit den Grafikschritten. Buden nehmen den Marktstand 2 × 2 mit der Theke zum Weg (richtung nach dreh). Mitte = Arena in der Ringmitte, wenn dort Platz ist. Alles Vorschläge (Regel 11), nur Test, kein Spielstand.",
  "richtung": ["sued", "ost", "nord", "west"],
  "bilder": {
-  "fighting-pit": {"bild": "fighting-pit"},
+  "fighting-pit": {"bild": "fighting-pit", "dreh": ["fighting-pit", "fighting-pit-ost", "fighting-pit-nord", "fighting-pit-west"]},
   "menagerie": {"bild": "menagerie-vorn", "dreh": ["menagerie-vorn", "menagerie-vorn-i", "menagerie-hinten", "menagerie-hinten-i"]},
   "beastrium": {"bild": "beastrium-vorn", "dreh": ["beastrium-vorn", "beastrium-vorn-i", "beastrium-hinten", "beastrium-hinten-i"]},
   "drafting-shed": {"bild": "drafting-shed"},

@@ -15,8 +15,11 @@ var LPT=null,TH_AUS=/[?&]n12i1b=0/.test(root.location&&root.location.search||'')
 function t(k,w){var s=(T&&T[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function esc(s){return O.esc(String(s))}
 function name(id){var g=KAT&&KAT[id];return g?g.name:id}
+// N12k1b: Skripte weiterer Attraktionen (je eine eigene Datei, trägt sich in root.AT3EINZEL_ATTR ein); fehlt eine, geht alles andere weiter
+var ATTR_SKRIPTE=['kampfgrube.js'];
+function skr(src){return new Promise(function(ok){var d=root.document;if(!d||!d.createElement){ok(null);return}var s=d.createElement('script');var q='';[].forEach.call(d.getElementsByTagName('script'),function(x){var m=/einzelvorschlag\.js(\?v=[^&#]*)/.exec(x.src||'');if(m)q=m[1]});s.src=src+q;s.onload=function(){ok(1)};s.onerror=function(){ok(null)};d.head.appendChild(s)})}
 function laden(o){O=o;if(AUS)return Promise.resolve(null);return L||(L=Promise.all([o.json('sprache/einzelvorschlag-en.json'),o.json('daten/einzelbau.json'),o.json('daten/gebaeude.json'),
-  o.json('daten/erfindungen.json').catch(function(){return null}),o.json('sprache/parkbericht-en.json'),o.json('daten/geistvorschau.json').catch(function(){return{tausch:{}}}),o.json('daten/lastpark.json').catch(function(){return null})]).then(function(x){LPT=x[6];GV=x[5];T=x[0];ED=x[1];KAT={};(x[2].gebaeude||[]).forEach(function(g){KAT[g.id]=g});
+  o.json('daten/erfindungen.json').catch(function(){return null}),o.json('sprache/parkbericht-en.json'),o.json('daten/geistvorschau.json').catch(function(){return{tausch:{}}}),o.json('daten/lastpark.json').catch(function(){return null})].concat(ATTR_SKRIPTE.map(skr))).then(function(x){LPT=x[6];GV=x[5];T=x[0];ED=x[1];KAT={};(x[2].gebaeude||[]).forEach(function(g){KAT[g.id]=g});
   ERF=x[3];PBT=x[4];return API},function(e){L=null;throw e}))}
 // Gebäude einer Gruppe, die es schon gibt: Grundbestand (erfindungen.json), dessen Tauschbuden wie im First Loop (geistvorschau.json, N12fa) und Erfundenes (Plantisch)
 function verfuegbar(gr){var G=(ED.gruppen[gr]||[]).slice(),ok={},P=O.plantisch();(ERF&&ERF.grundbestand||[]).forEach(function(id){ok[id]=1;((GV&&GV.tausch&&GV.tausch[id])||[]).forEach(function(a){ok[a]=1})});
@@ -34,7 +37,9 @@ function attraktion(A){var k=O.komplett(),P=O.plantisch();if(A.aus()||!T||!k||k.
 function theater(){return attraktion(ATTRS[0])}
 function rennbahn(){return attraktion(ATTRS[1])}
 // ── Plantisch-Quelle: [{id,name,grund,kosten,zeigen,ablehnen}] ──
-function quelle(){var L=quelle0(),A=ATTRS.map(attraktion).filter(Boolean);return A.concat(L)}
+// N12k1b: weitere Attraktionen aus eigenen Dateien (z. B. kampfgrube.js: root.AT3EINZEL_ATTR[id].vorschlag), wenn der Park sie nicht hat und sie erfunden sind
+function weitere(){var R=[],A=root.AT3EINZEL_ATTR||{};if(!T)return R;Object.keys(A).forEach(function(id){var e=A[id].vorschlag&&A[id].vorschlag({k:O.komplett(),P:O.plantisch(),KAT:KAT,t:t,name:name});if(e){e.zeigen=function(){zeigen(e)};R.push(e)}});return R}
+function quelle(){var L=quelle0(),A=ATTRS.map(attraktion).filter(Boolean).concat(weitere());return A.concat(L)}
 function quelle0(){var A=O.glad()&&O.glad().arena,P=A&&A.pb;if(AUS||!T||!P||!P.vor)return[];var k=O.komplett(),park=!!(k&&k.stufe>=1);
  return P.vor.map(function(v){var gr=ED.ideen[v.idee],X=PBT.vorschlag&&PBT.vorschlag[v.idee],satz=X?String(X[v.stimme]||X.builder).replace('{n}',v.n).replace('{bes}',v.bes):'';
   var e={id:'pb-'+v.id,pb:v.id,idee:v.idee,ablehnen:function(){O.befehl('pbWeg',{pb:v.id})}};
