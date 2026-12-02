@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='cd4864bf', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='1dbc9f4a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -658,6 +658,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    if(!innen&&AN){var cxw=AN.x+.5,cyw=AN.y+.5;cxw+=Math.round((x-cxw)/WX)*WX;if(x+y<cxw+cyw){var Bb=AN.B,u=(sx-AN.sx)*AN.Z/(Bb.w/2),v=(sy-(AN.sy-(Bb.ay-Bb.h/2)/AN.Z))*AN.Z/(Bb.h/2);if(u*u+v*v<=1){hinten++;return}}}      // hinter dem Ring
    n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}
    var lauf=!sitzt&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
+   var SZ=window.AT3SITZSPIEL;if(SZ){var zs=SZ.zustand(id,sitzt,t,sx,sy,re);if(zs&&SZ.karte(g,e.typ,zs,nS,Z))return}      // N12i1c2: ganze Sitzbilder (sitzspiel.js), sonst wie bisher
    if(nS){BSEEN.set(e.typ,t);var Mp=BN[nS],Q=Mp.get(e.typ),QK=BNK[nS],qs=1;if(!Q&&nS===4){Q=BN[2].get(e.typ);QK=BNK[2];qs=2}
     if(!Mp.has(e.typ)&&F&&ruht&&!nf[e.typ]&&Mp.size+nfl.length<BNHART[nS]){nf[e.typ]=1;nfl.push(e.typ)}      // erst Kartenblatt, dann Nahblatt
     if(Q){var qf=lauf?QK.gehen+((Math.floor(t/110)+id)%8):QK.stehen,qx=Math.round(sx-QK.ax*qs);

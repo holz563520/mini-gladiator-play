@@ -162,6 +162,7 @@ function besNr(typ,B,art,i){var c=VB.get(typ);if(!c||c.B.p64!==B.p64){c={B:B};VB
 function ersatz2(){if(!ERS){var s=S(),n=s.naechste(62,57,52,s.PALETTE),px=new Uint8Array(4*14).fill(n);ERS={w:4,h:14,ax:2,ay:13,px:px,k:'e'}}return ERS}
 function besBild(e,a,x,y,c){var K=P.o.karte,B=K.besucherBild?K.besucherBild(e.btyp):null;if(!B){BFEHLT[e.btyp]=1;return ersatz2()}
  var dx=c.x-x,dy=c.y-y,d=Math.hypot(dx,dy)||1,zu=(a.hx*dx+a.hy*dy)/d,re=-a.hx*Math.sin(c.a)+a.hy*Math.cos(c.a),l=Math.hypot(zu,re)||1,lauf=e.geht&&!e.sitzt;
+ var SZ=e.sitzt&&window.AT3SITZSPIEL;if(SZ){var zr=re>=0?0:1,zs=SZ.zustand(e.id,true,performance.now(),0,0,zr),nz=SZ.fp(e.btyp,Math.abs(zu)/l>.7071?(zu<0?'hinten':'vorn'):'seite',zr,zs&&zs.halb);if(nz)return nz}      // N12i1c2: ganze Sitzbilder
  if(B.vh&&Math.abs(zu)/l>.7071)return besNr(e.btyp,B,'v',(zu<0?4:0)+(e.sitzt?3:lauf?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0));
  var row=re>=0?0:1;if(e.sitzt)return besNr(e.btyp,B,'k',row*16+B.stehen);
  return besNr(e.btyp,B,'s',row*16+(lauf?B.gehen+((Math.floor(a.weg*2/SCHRITT)+(e.id|0))%8):B.stehen))}

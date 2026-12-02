@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='cd4864bf', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='1dbc9f4a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -812,7 +812,14 @@ function besArenaPflegen(){if(AR2B_AUS||!KARTE||!KARTE.besucherArena)return;var 
 function besucherNahPflegen(){var N=KARTE.besucherNahFehlt&&KARTE.besucherNahFehlt();if(!N)return;BESW=true;var teil=N.typen.slice(0,N.stufe===4?1:4);
  anschluss().then(function(KA){return KA.knah({btypen:teil,bseed:WSEED>>>0,ohneArbeit:true,stufe:N.stufe,lasten:false},'',V)}).then(function(R){if(KARTE)KARTE.besucherNahBlaetter(R)})
   .catch(function(e){console.warn('Zuschauer nah:',e)}).then(function(){BESW=false;if(KARTE)KARTE.plan()})}
-function besucherPflegen(){if(AR2B_AUS||BESW||!KARTE||!KARTE.besucherFehlt)return;var fehlt=KARTE.besucherFehlt();if(!fehlt.length)return besucherNahPflegen();BESW=true;var mehr=fehlt.length>8;
+// ── N12i1c2 Sitzbilder im Spiel (sitzspiel.js, erst mit den ersten Zuschauern geladen): ganze Sitzpose statt Oberkörper auf Karte und in First Person, für Arena und Theater.
+// Blätter zeichnet der Kampfkern (KA.ksitz, sitzbild.js), gleicher Seed wie die Gehbilder; nur Typen, die gerade sitzend im Bild sind. Notausschalter ?n12i1c2=0 ──
+var SITZL=null, SITZW=false, N12I1C2_AUS=/[?&]n12i1c2=0/.test(location.search);
+function sitzLaden(){if(N12I1C2_AUS||window.AT3SITZSPIEL||SITZL)return;SITZL=skript('sitzspiel.js','AT3SITZSPIEL').then(function(){window.AT3SITZSPIEL.beiFehlt=sitzPflegen;if(KARTE)KARTE.plan()},function(e){SITZL=null;console.warn('Sitzbilder:',e)})}
+function sitzPflegen(){var Z=window.AT3SITZSPIEL,a=Z&&!SITZW&&sitzPflegen.fehler<3&&Z.auftrag(),ok=true;if(!a)return;SITZW=true;a.bseed=WSEED>>>0;      // nach 3 Fehlern bleibt das alte Bild
+ anschluss().then(function(KA){return KA.ksitz(a,'',V)}).then(function(R){Z.blaetter(R)}).catch(function(e){ok=false;sitzPflegen.fehler++;console.warn('Sitzbilder:',e)}).then(function(){SITZW=false;if(KARTE)KARTE.plan();if(ok&&Z.auftrag())setTimeout(sitzPflegen,50)})}
+sitzPflegen.fehler=0;
+function besucherPflegen(){sitzLaden();if(AR2B_AUS||BESW||!KARTE||!KARTE.besucherFehlt)return;var fehlt=KARTE.besucherFehlt();if(!fehlt.length)return besucherNahPflegen();BESW=true;var mehr=fehlt.length>8;
  anschluss().then(function(KA){return KA.kfiguren({btypen:fehlt.slice(0,8),bseed:WSEED>>>0,ohneArbeit:true,vh:!AR2C_AUS},'',V)}).then(function(R){if(KARTE)KARTE.besucherBlaetter(R)})
   .catch(function(e){mehr=false;console.warn('Zuschauerfiguren:',e)}).then(function(){BESW=false;if(mehr)setTimeout(besucherPflegen,50)})}
 // ── N8b Arbeiter der Außenposten (postenleben.js): Lage rechnet die Karte, die Datei kommt erst mit dem ersten Posten im Fenster. Blätter der einfachen
