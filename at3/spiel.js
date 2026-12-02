@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='d3f1aed0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7a5f54f3', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -78,7 +78,14 @@ function karteZeigen(e){var cv=$('boden'),r=cv.getBoundingClientRect(),x=(e.clie
 function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,info=OBJTXT[id+'.info']||'';
  k.innerHTML=ersatz?'<b>'+esc(t('spiel.ersatzName'))+': '+esc(name)+'</b><br>'+esc(t('spiel.ersatzInfo')):'<b>'+esc(name)+'</b><br>'+esc(info);
  window.AT3SPIEL.angetippt=id;
- if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info)}
+ if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id)}      // N12i2a
+// ── N12i2a Shows im Theater (theatershow.js, Rechnung im Weltkern, Frage 'show'): Objektkarte „Theatre“ zeigt Stück, Ablauf, Ruf und die letzte Reaktion,
+// solange sie offen ist (einmal je Sekunde neu). Nur Theater des Parks (Bilder theater-*). AT3SPIEL.showFrage nur für Tests. Notausschalter ?n12i2=0. ──
+var N12I2_AUS=/[?&]n12i2=0/.test(location.search), SHOW_T=null;
+function showKarte(id){if(N12I2_AUS||!/^theater-(vorn|hinten)(-i)?$/.test(id)||!KERN||!KERN.leute)return;var k=window.AT3SPIEL.komplett;if(!k||!k.bauten||!k.bauten.some(function(b){return b.id==='park-theatre'&&b.fertig}))return;
+ var html=$('karte').innerHTML,erst=true;
+ (function neu(){if(window.AT3SPIEL.angetippt!==id)return;Promise.all([skript('theatershow.js','AT3THEATERSHOW'),SHOW_T||(SHOW_T=holeJson('sprache/theatershow-en.json'))]).then(function(r){return (window.AT3SPIEL.showFrage||KERN.leute)({frage:'show'}).then(function(d){
+   if(window.AT3SPIEL.angetippt!==id)return;var z=d&&window.AT3THEATERSHOW.zeile(d.show,r[1]);if(!z)return;$('karte').innerHTML=html+'<br>'+z.html;window.AT3SPIEL.show=d.show;if(erst){erst=false;sprich(z.text)}setTimeout(neu,1000)})}).catch(function(e){SHOW_T=null;console.warn('Shows:',e)})})()}
 // N7e1: Rastplatz am Weg angetippt: Kartei-Bild wie oben, dazu der Spruch des Haltepunkts (strassen.js); bei Ersatzbildern (Herberge, Karawanserei, Fort bis N7e2)
 // steht die Art als Überschrift, das Ersatzbild nur als Beschreibung darunter.
 function haltZeile(o){var k=$('karte'),z=t('strasse.halt.'+o.halt);window.AT3SPIEL.halt=o.halt;
@@ -1082,7 +1089,8 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
+function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}      // N12i2a: Theater des Parks → Objektkarte mit Show
+if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
  if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';
  e.innerHTML='<b>'+esc(t('leiche.titel',{n:l.name}))+'</b>'+(l.her?'<br><span class="leise">'+esc(t('leiche.her',{o:l.her}))+'</span>':'')+(l.ursache?'<br>'+esc(t('leiche.ursache',{u:urs(l.ursache)})):'')+'<br><span class="leise">'+esc(t('leiche.info'))+'</span>';

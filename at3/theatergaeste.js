@@ -16,6 +16,8 @@ var AUS=!!(root.location&&/[?&]n12i1b=0/.test(root.location.search||''));
 var BEL={};      // je Attraktion (Index in z.kb.bauten): Uint8Array der belegten Plätze
 function SITZE(){if(root.AT3SITZE_THEATER)return root.AT3SITZE_THEATER;if(typeof module!=='undefined'&&module.exports)return require('./theater-sitze.js');
  if(typeof importScripts==='function'){importScripts('theater-sitze.js'+((root.location&&root.location.search)||''));return root.AT3SITZE_THEATER}return null}
+// N12i2a: Shows (theatershow.js): sitzen bis zum Auslass der Vorstellung, beim Applaus aufstehen. Ohne Shows (?n12i2=0) wie bisher SITZ
+function TS(){if(root.AT3THEATERSHOW)return root.AT3THEATERSHOW;if(typeof module!=='undefined'&&module.exports)return require('./theatershow.js');return null}
 function um(X){X%=WX;return X<0?X+WX:X}
 function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function richtung(dx,dy){return Math.abs(dx)>=Math.abs(dy)?(dx>0?0:3):(dy>0?1:2)}
@@ -38,13 +40,13 @@ function start(z,v,b,a){if(!ist(b))return false;var L=lageVon(b);if(!L)return fa
 function frei(v){var t=v.th;if(t&&BEL[t.a])BEL[t.a][t.s]=0}
 // Ein Takt. raus = vom Betrieb entlassen. Gibt true zurück, wenn der Gast wieder am Tor steht (parkgaeste.js setzt ihn ans Ausgangshäuschen).
 function schritt(z,v,raus){var t=v.th;if(!t)return true;var G=t.len[t.len.length-1];
- if(t.ph===0){t.q+=t.sp;if(t.q>=G){t.q=G;t.ph=1;t.bis=z.tick+SITZ+h100(z.seed>>>0,v.id,'ts')%200}}
+ if(t.ph===0){t.q+=t.sp;if(t.q>=G){t.q=G;t.ph=1;var S=TS(),e=S?S.ende(z,t.a):null;t.bis=e!=null?e+h100(z.seed>>>0,v.id,'ts')%80:z.tick+SITZ+h100(z.seed>>>0,v.id,'ts')%200}}      // N12i2a
  else if(t.ph===1){if(raus||z.tick>=t.bis)t.ph=2}
  else{t.q-=t.sp;if(t.q<=0){frei(v);v.th=null;return true}}
  if(raus&&t.ph===0)t.ph=2;return false}
 // Lage für die Meldung: [x, y in 1/256 Feld, Zustand, Richtung, Höhe in Kartenpunkten]
 function lage(z,v){var t=v.th,P=punkt(t),a=P.a,b=P.b,x=P.x,y=P.y,h=P.h,st=S_GEHT,dir;
- if(t.ph===1){st=S_SITZT;h-=4;dir=richtung(t.buehne[0]-x,t.buehne[1]-y)}else{dir=t.ph===2?richtung(a[0]-b[0],a[1]-b[1]):richtung(b[0]-a[0],b[1]-a[1])}
+ if(t.ph===1){var S=TS();dir=richtung(t.buehne[0]-x,t.buehne[1]-y);if(S&&S.reaktion(z,t.a)===1&&(h100(z.seed>>>0,v.id,'ap')&3))st=S_GEHT;else{st=S_SITZT;h-=4}}      // N12i2a: Applaus = aufstehen (drei von vier)else{dir=t.ph===2?richtung(a[0]-b[0],a[1]-b[1]):richtung(b[0]-a[0],b[1]-a[1])}
  var px=Math.round((t.x0*16+x)*16),py=Math.round((t.y0*16+y)*16);if(px>=WX*256)px-=WX*256;return[px,py,st,dir,Math.max(0,Math.round(h))]}
 // Im Bühnenhaus (Tor → Bühnenhaus → Bühne → Orchestra) unter dem Dach: nicht zeigen, wie in RollerCoaster Tycoon drinnen. Dazu verdeckt das Bühnenhaus (Quader aus
 // tools/at3-theater.py SCAENA: quer 0,5 … 11,5, tief 6,9 … 8,85 Felder, Dach bis 106 Kartenpunkte, mit Überstand etwas größer) auf der Karte die Plätze dahinter (Lagen vorn und vorn-i):
