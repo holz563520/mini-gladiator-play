@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='98aa49c1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='709f967c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -990,6 +990,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
   rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
+  punktBei:function(cx,cy){if(glob||cam.lod>=STUFEN)return null;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,h=cam.z,p,i;      // N12k5c: Punkt der Welt (Felder, Kommazahl) unter dem Finger, mit Höhe (Grab antippen)
+   for(i=0;i<2;i++){var PY=PY0+(h-cam.z)*8;p=[(PX/32+PY/16)/2,(PY/16-PX/32)/2];var hb=hoeheBei(umX(Math.floor(p[0])),Math.floor(p[1]));if(hb==null)break;h=hb}return{x:umX(p[0]),y:p[1]}},
   wer:function(cx,cy){if(WZ_AKTIV()||glob||cam.lod>=STUFEN)return null;var p=personBei(cx,cy);if(p)return{art:'p',k:p};var b=besucherBei(cx,cy);if(b){var e=BESU.get(b.id);b.sitzt=!!(e&&e.sitzt);return{art:'b',k:b}}return null},      // N14b2: wer liegt unter dem Finger
   festRaster:function(an){FR_AUS=!an;FRAS=null;plan();return!FR_AUS},      // N12e0c: Raster der festen Bilder an/aus (Messung)
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},

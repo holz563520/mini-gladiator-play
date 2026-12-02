@@ -40,6 +40,10 @@ function istRb(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='racetrack'}
 // N12k1c: Kampfgrube (kampfgrube-betrieb.js, erst geladen, wenn eine Kampfgrube im Park steht). Notausschalter ?n12k1c=0
 function KGB(){if(root.AT3KAMPFGRUBEBETRIEB)return root.AT3KAMPFGRUBEBETRIEB;if(typeof module!=='undefined'&&module.exports)return require('./kampfgrube-betrieb.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('kampfgrube-betrieb.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3KAMPFGRUBEBETRIEB||null}
+// N12k5c: Hall of the Fallen (totenhalle-betrieb.js, erst geladen, wenn eine Halle im Park steht): Besuche, Kerzen gegen Kupfer, Ruhm. Notausschalter ?n12k5c=0
+function TFB(){if(root.AT3TOTENHALLEBETRIEB)return root.AT3TOTENHALLEBETRIEB;if(typeof module!=='undefined'&&module.exports)return require('./totenhalle-betrieb.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('totenhalle-betrieb.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3TOTENHALLEBETRIEB||null}
+function istTf(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='hall-of-dead'}
 function istKg(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='fighting-pit'}
 function istTh(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='park-theatre'}
 function GR(id){var E=EBU();return E&&E.GRUPPE?E.GRUPPE[id]||null:null}
@@ -72,7 +76,7 @@ function schritt(z){if(AUS||z.tick%SEK||!z.kb||!z.kb.stufe)return;var t=z.pbt;
  else t.acc=0;
  // Vorstellungen: alle SHOW Ticks je Attraktion bis PLAETZE Gäste von vorn
  Object.keys(t.q).forEach(function(k){var Q=t.q[k];if(P.attr.indexOf(+k)<0){t.q[k]=[];return}if((((z.tick-(+k)*37)%SHOW)+SHOW)%SHOW>=SEK)return;
-  var n=Math.min(PLAETZE,Q.length);for(var j=0;j<n;j++){var gi=suche(t,Q[j]);if(gi>=0){t.v[gi+3]|=F_GESEHEN;t.v[gi+5]=-1;kasse(t,'attr',ATTR_PREIS)}}t.q[k]=Q.slice(n);if(n&&istTh(z,+k)&&THS())THS().einlass(z,+k,n);if(n&&istRb(z,+k)&&RNN())RNN().einlass(z,+k,n);if(n&&istKg(z,+k)&&KGB())KGB().einlass(z,+k,n)});      // N12i2a, N12k2c1, N12k1c
+  var n=Math.min(PLAETZE,Q.length);for(var j=0;j<n;j++){var gi=suche(t,Q[j]);if(gi>=0){t.v[gi+3]|=F_GESEHEN;t.v[gi+5]=-1;kasse(t,'attr',ATTR_PREIS)}}t.q[k]=Q.slice(n);if(n&&istTh(z,+k)&&THS())THS().einlass(z,+k,n);if(n&&istRb(z,+k)&&RNN())RNN().einlass(z,+k,n);if(n&&istKg(z,+k)&&KGB())KGB().einlass(z,+k,n);if(n&&istTf(z,+k)&&TFB())TFB().einlass(z,+k,Q.slice(0,n))});      // N12k5c      // N12i2a, N12k2c1, N12k1c
  // Gäste
  var bleib=[];for(i=0;i<t.v.length;i+=V){g=t.v.slice(i,i+V);var alter=z.tick-g[1],dauer=Math.max(1,g[2]-g[1]),p=alter*100/dauer;
   if(!(g[3]&F_ATTR)&&p>=15){g[3]|=F_ATTR;
@@ -106,7 +110,7 @@ var FELDER=['gaeste','eintritt','attr','essen','trinken','latrine','gold'];
 function zArr(s){return FELDER.map(function(f){return s[f]})}
 function arrZ(a){var s=nulZ();FELDER.forEach(function(f,i){s[f]=a[i]});return s}
 function stand(t){if(!t)return null;var q=[];Object.keys(t.q).forEach(function(k){if(t.q[k].length)q.push([+k].concat(t.q[k]))});var kd=[];Object.keys(t.kd).forEach(function(k){kd.push(+k,t.kd[k])});
- return{format:STAND,n:t.n,acc:t.acc,tag:t.tag,v:t.v.slice(),q:q,kd:kd,heute:zArr(t.heute),gestern:t.gestern?[t.gestern.tag].concat(zArr(t.gestern.z)):null,ges:zArr(t.ges),offen:t.offen,zl:t.zl,th:t.th&&THS()?THS().stand(t.th):undefined,rn:t.rn&&RNN()?RNN().stand(t.rn):undefined,kg:t.kg&&KGB()?KGB().stand(t.kg):undefined}}      // N12k1c: kg      // N12k2c1: rn      // N12i2a: th
+ return{format:STAND,n:t.n,acc:t.acc,tag:t.tag,v:t.v.slice(),q:q,kd:kd,heute:zArr(t.heute),gestern:t.gestern?[t.gestern.tag].concat(zArr(t.gestern.z)):null,ges:zArr(t.ges),offen:t.offen,zl:t.zl,th:t.th&&THS()?THS().stand(t.th):undefined,rn:t.rn&&RNN()?RNN().stand(t.rn):undefined,kg:t.kg&&KGB()?KGB().stand(t.kg):undefined,tf:t.tf&&TFB()?TFB().stand(t.tf):undefined}}      // N12k5c: tf      // N12k1c: kg      // N12k2c1: rn      // N12i2a: th
 function G(v,a,c){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=c}
 function Lz(a,n){return Array.isArray(a)&&a.length===n&&a.every(function(v){return G(v,0,M31)})}
 function ausStand(d){if(!d||d.format!==STAND||!G(d.n,1,M31)||!G(d.acc,0,M31)||!G(d.tag,-1,M31)||!G(d.offen,0,MAX_GOLD)||!G(d.zl,0,M31))return null;
@@ -115,8 +119,8 @@ function ausStand(d){if(!d||d.format!==STAND||!G(d.n,1,M31)||!G(d.acc,0,M31)||!G
  if(!Array.isArray(d.q)||d.q.length>255||!d.q.every(function(e){return Array.isArray(e)&&e.length>=2&&e.length<=FASST+1&&e.every(function(v,i){return i?G(v,1,M31):G(v,0,255)})}))return null;
  if(!Array.isArray(d.kd)||d.kd.length%2||d.kd.length>512||!d.kd.every(function(v){return G(v,0,M31)}))return null;
  var t=neu(),i;t.n=d.n;t.acc=d.acc;t.tag=d.tag;t.v=d.v.slice();t.offen=d.offen;t.zl=d.zl;t.heute=arrZ(d.heute);t.ges=arrZ(d.ges);
- t.gestern=d.gestern?{tag:d.gestern[0],z:arrZ(d.gestern.slice(1))}:null;d.q.forEach(function(e){t.q[e[0]]=e.slice(1)});for(i=0;i<d.kd.length;i+=2)t.kd[d.kd[i]]=d.kd[i+1];if(d.th&&THS())t.th=THS().ausStand(d.th)||undefined;if(d.rn&&RNN())t.rn=RNN().ausStand(d.rn)||undefined;if(d.kg&&KGB())t.kg=KGB().ausStand(d.kg)||undefined;return t}      // N12i2a: kaputte Shows beginnen neu
-function abdruck(t,f){f(-2101);f(t.n);f(t.acc);f(t.tag);f(t.offen);f(t.ges.gold);f(t.ges.gaeste);for(var i=0;i<t.v.length;i++)f(t.v[i]);if(t.th&&THS())THS().abdruck(t.th,f);if(t.rn&&RNN())RNN().abdruck(t.rn,f);if(t.kg&&KGB())KGB().abdruck(t.kg,f)}      // N12i2a, N12k1c
+ t.gestern=d.gestern?{tag:d.gestern[0],z:arrZ(d.gestern.slice(1))}:null;d.q.forEach(function(e){t.q[e[0]]=e.slice(1)});for(i=0;i<d.kd.length;i+=2)t.kd[d.kd[i]]=d.kd[i+1];if(d.th&&THS())t.th=THS().ausStand(d.th)||undefined;if(d.rn&&RNN())t.rn=RNN().ausStand(d.rn)||undefined;if(d.kg&&KGB())t.kg=KGB().ausStand(d.kg)||undefined;if(d.tf&&TFB())t.tf=TFB().ausStand(d.tf)||undefined;return t}      // N12k5c      // N12i2a: kaputte Shows beginnen neu
+function abdruck(t,f){f(-2101);f(t.n);f(t.acc);f(t.tag);f(t.offen);f(t.ges.gold);f(t.ges.gaeste);for(var i=0;i<t.v.length;i++)f(t.v[i]);if(t.th&&THS())THS().abdruck(t.th,f);if(t.rn&&RNN())RNN().abdruck(t.rn,f);if(t.kg&&KGB())KGB().abdruck(t.kg,f);if(t.tf&&TFB())TFB().abdruck(t.tf,f)}      // N12k5c      // N12i2a, N12k1c
 
 var PBT={STAND:STAND,BESUCHER:BESUCHER,EINTRITT:EINTRITT,ATTR_PREIS:ATTR_PREIS,ESSEN_PREIS:ESSEN_PREIS,TRINKEN_PREIS:TRINKEN_PREIS,KUNDEN_TAG:KUNDEN_TAG,FASST:FASST,PLAETZE:PLAETZE,SHOW:SHOW,
  neu:neu,schritt:schritt,kurz:kurz,stand:stand,ausStand:ausStand,abdruck:abdruck,park:park,ziel:ziel,an:function(x){AUS=!x}};

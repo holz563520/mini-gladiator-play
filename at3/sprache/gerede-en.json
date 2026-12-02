@@ -181,7 +181,31 @@
    "11": [
     "Nobody cuts me down. At most they cut me shorter."
    ]
-  }
+  },
+  "halle.trauer": [
+   "He owed me money. Now he owes the gods.",
+   "Every year I bring a candle. Every year it costs more.",
+   "He always said he'd die in the sand. Show-off.",
+   "I come here to talk to him. He finally listens.",
+   "They spelled his name right this time. Progress.",
+   "The priest says he's in a better place. Have you seen the sand?"
+  ],
+  "halle.neugier": [
+   "I just read the stones. Better than the arena programme.",
+   "So many legends. All of them quite flat now.",
+   "Look, this one choked on a grape. In the arena!",
+   "I like a place where nobody pushes in the queue.",
+   "Free plot? I'll pass, thank you.",
+   "Reserved. Optimistic management, this."
+  ],
+  "halle.priester": [
+   "Candles, one copper. Prayers are free, results not guaranteed.",
+   "Mind the open grave. It is not for you. Yet.",
+   "The dead are quiet customers. I like that in a flock.",
+   "Every fight in the arena is a sermon for me. Short ones, mostly.",
+   "Light one for a friend. Or for the one who killed him, I don't judge.",
+   "The gods keep the tally. I just keep the candles lit."
+  ]
  },
  "knopf": "Talk more"
 }
