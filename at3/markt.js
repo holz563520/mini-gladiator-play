@@ -62,8 +62,8 @@ var RUHE=1e-6;
 function bis(MD,M,k,zt,faktor,EPOCHE){var n=0;EPOCHE=EPOCHE||10;while(M.tag[k]<zt){var t=M.tag[k],e=t>0?Math.floor(t/EPOCHE):0;
   if(e!==M.ep[k]){M.ep[k]=e;var f=faktor?faktor(k,e):1;if(f!==M.f[k])M.ruh[k]=0;M.f[k]=f}
   var ab=M.sab&&M.sab.length?abzug(M,k,t):null;if(ab)M.ruh[k]=0;   // N10d2b2: Sabotage drückt das Angebot, solange sie wirkt (keine Ruhe)
-  if(M.ruh[k]){M.tag[k]=Math.min(zt,(e+1)*EPOCHE);continue}
-  if(schritt(MD,M,k,M.f[k],ab)<RUHE)M.ruh[k]=1;n++}return n}
+  if(M.ruh[k]){M.tag[k]=Math.min(zt,(e+1)*EPOCHE);if(M.nach)M.nach(k);continue}
+  if(schritt(MD,M,k,M.f[k],ab)<RUHE)M.ruh[k]=1;n++;if(M.nach)M.nach(k)}return n}   // N15c: M.nach(k) holt die Stadtrechnung nach (stadtrechnung.js)
 // N10d2b2: Sabotage-Folgen im Markt. M.sab = flache Liste [k, Gruppe, Menge je Tag (ohne Einwohnerfaktor), ab Tag, bis Tag]*; höchstens SABMAX Einträge.
 // Kosten nur für Orte mit Eintrag (eine kurze Liste), sonst ein Längenvergleich je Ort und Tag. Abgelaufenes fällt beim nächsten Eintrag weg. Kommt mit dem Marktstand (N15b2c2).
 var SABMAX=256,SL=5;

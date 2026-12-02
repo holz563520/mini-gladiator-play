@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='45fa2d8a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='77c1aa61', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -319,7 +319,7 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
    window.AT3SPIEL.ort.flur={felder:o.felder,stufe:o.stufe.id,fehl:o.fehl,ueber:o.ueber,waren:o.zeilen.length};ORT_HTML+=flurHtml(o,LD);infoZeigen()},function(){});
   // N15a: Markt des Orts vom Marktkern (Preis je Warengruppe, Vorrat, Angebot, Bedarf; Notausschalter ?n15a=0)
   if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
-   ORT_HTML+=marktHtml(m);infoZeigen()},function(){});
+   if(m.stadt)window.AT3SPIEL.ort.stadt=m.stadt;ORT_HTML+=marktHtml(m)+stadtHtml(m.stadt);infoZeigen()},function(){});   // N15c: Stufen, Elendsviertel, Vices
   // N13b: Reisende des Orts vom Weltkern (weg, zu Gast, auf dem Weg hierher; reisegruende.js, Notausschalter ?n13b=0)
   if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen)+(m.soldaten?soldHtml(m.soldaten):'');if(m.soldaten)window.AT3SPIEL.ort.soldaten=m.soldaten;infoZeigen();   // N13c: Soldaten
    // N15b2a: Ladung der Händler an den echten Reisen (Weltkern: wer kommt und geht; Marktkern: was sie tragen und an Zoll zahlen)
@@ -364,6 +364,15 @@ function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p|
  if(m.waren&&m.waren.length){h+='<table><tr><th>'+esc(t('flur.ware'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th></tr>';
   m.waren.forEach(function(w){h+='<tr><td>'+esc(w.name)+'</td><td>'+flurZahl(w.preis)+'</td><td>'+(w.an>1e-9?flurZahl(w.an):'–')+'</td><td>'+(w.be>1e-9?flurZahl(w.be):'–')+'</td></tr>'});h+='</table>'}
  return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'}
+// N15c: Stände (Versorgung, Laune, Auf- und Abstieg), Elendsviertel und Vices des Orts aus der Stadtrechnung (stadtrechnung.js im Marktkern, Notausschalter ?n15c=0)
+function stadtHtml(S){if(!S||!S.staende||!S.staende.length)return '';var P=function(x){return Math.round(x*100)+' %'},el=S.elend||{},ab=0,
+  h='<details class="flur markt"><summary>'+esc(t('stadtr.zeile',{l:Math.round(S.laune),a:Math.round(S.arbeit),el:el.n>0.5?t('stadtr.zeile.el',{n:Math.round(el.n)}):''}))+'</summary><table><tr><th>'+esc(t('stadtr.stand'))+'</th><th>'+esc(t('stadtr.leute'))+'</th><th>'+esc(t('stadtr.grund'))+'</th><th>'+esc(t('stadtr.zusatz'))+'</th><th>'+esc(t('stadtr.laune'))+'</th><th>'+esc(t('stadtr.zug'))+'</th></tr>';
+ S.staende.forEach(function(x){if(x.mob<-0.02)ab++;h+='<tr><td>'+esc(x.name)+'</td><td>'+Math.round(x.eff)+'</td><td class="'+(x.grund<0.5?'schlecht':x.grund>=0.9?'gut':'')+'">'+P(x.grund)+'</td><td>'+P(x.zusatz)+'</td><td>'+Math.round(x.laune)+'</td><td>'+(x.mob>0.005?esc(t('stadtr.auf'))+' '+P(x.mob):x.mob<-0.005?esc(t('stadtr.ab'))+' '+P(-x.mob):'–')+'</td></tr>'});
+ h+='</table>';if(el.art)h+='<p>'+esc(t('stadtr.elend.'+el.art,{n:Math.round(el.n),t:el.tenements}))+'</p>';
+ if(S.vices&&S.vices.length){h+='<table><tr><th>'+esc(t('stadtr.vice'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.vzug'))+'</th><th>'+esc(t('stadtr.entzug'))+'</th></tr>';
+  S.vices.forEach(function(v){h+='<tr><td>'+esc(v.name)+'</td><td>'+flurZahl(v.abh)+' %</td><td>'+P(v.zug)+'</td><td>'+(v.entzug>0.05?'<b>'+flurZahl(v.entzug)+' %</b>':'–')+'</td></tr>'});h+='</table>'}
+ else h+='<p class="leise">'+esc(t('stadtr.keine'))+'</p>';
+ return h+'<span class="leise">'+esc(t(ab*2>=S.staende.length?'stadtr.witz.ab':'stadtr.witz.gut'))+'</span></details>'}
 // N6b4b2: Landwirtschaft nur beim Antippen eines Orts laden (Skript und vier Datendateien, einmal je Sitzung)
 var LWL=null;
 function landwLaden(){return LWL||(LWL=new Promise(function(ok,no){if(window.AT3LANDW)return ok();var s=document.createElement('script');s.src='landwirtschaft.js?v='+V;s.onload=ok;s.onerror=function(){LWL=null;no(new Error('landwirtschaft.js'))};document.head.appendChild(s)})
