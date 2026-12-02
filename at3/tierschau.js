@@ -7,6 +7,11 @@
 // 8 Käfigen je Bau, Sichtbereich O(Käfige); nichts hängt von der Weltgröße ab (Regel 14). Notausschalter ?n12k3=0 (keine Tiere, leere Käfige wie die Bilder).
 // Wiederverwendet (Regel 17): Hunde aus dem Zwinger von hundfang.js, Käfigansichten und Zeichner aus 1.0 (hund-zwinger.js, katze-zwinger.js, baer-zwinger.js,
 // stier-stall.js, nur gelesen), Käfigreihen des Beastriums aus 2.0 (welt-gebaeude.js), Lagen wie theater-sitze.js.
+// N12k3b Bauen und Anschluss: beide Bauten kommen mit dem Masterplan (daten/masterplan.json: Beastrium Stufe 2, Menagerie Stufe 3) samt Warteschleife nach
+// parkgrundriss.json (Beastrium 30 Plätze, Menagerie 40), Häuschen und Bild je Drehung (lastpark.json „dreh“) über den Komplettbau. Fehlt einer im Park, obwohl
+// seine Stufe gebaut ist, schlägt der Plantisch ihn als Einzelbau vor (vorschlag(), wie kampfgrube.js: einzelvorschlag.js lädt diese Datei, Weltkern
+// einzelbau.js suchenAttr/bauenAttr: Tor zur Straße, Schlange vom Eingangshäuschen zum Tor, Weg vom Tor zum Ausgangshäuschen, Regel 20). Vor seiner Stufe nicht,
+// sonst stünde er mit der Stufe ein zweites Mal im Park (der Masterplan prüft Erfindungen nicht). Zum Testen ?tierschauFrei=1 (ab Stufe 1). Notausschalter ?n12k3b=0.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n12k3=0/.test(root.location.search||''));
@@ -42,6 +47,17 @@ function belegung(L,tiere,vergeben){var R={plaetze:{},ohne:[]};if(AUS||!L)return
 // Nur diese Tiere bewegen sich (Verhalten aus der Käfigansicht), alle anderen ruhen ohne Rechnung.
 function sichtbar(L,ox,oy,sicht){var R=[];if(!L||!sicht)return R;var dx=ox*16,dy=oy*16;
  L.kaefige.forEach(function(c){var r=c.r;if(r[2]+dx<sicht[0]||r[0]+dx>sicht[2]||r[3]+dy<sicht[1]||r[1]+dy>sicht[3])return;R.push(c.id)});return R}
-var API={AUS:AUS,BAUTEN:BAUTEN,DREH:DREH,ARTEN:ARTEN,KLASSE:KLASSE,lage:lage,gefangene:gefangene,belegung:belegung,sichtbar:sichtbar,istTier:istTier};
+// ── N12k3b: Bauvorschlag am Plantisch (o = {k: Komplettbau des Parks, KAT: Katalog nach id, t: Texte, name: Name}; Eintrag oder null) ──
+var loc=root.location&&root.location.search||'',AUS_B=/[?&]n12k3b=0/.test(loc),FREI=/[?&]tierschauFrei=1/.test(loc);
+var STUFE={beastrium:2,menagerie:3};                        // wie daten/masterplan.json (Test at3-n12k3b prüft das)
+var GROESSE={menagerie:{w:12,h:10},beastrium:{w:10,h:10}};
+function vorschlag(id,o){var k=o&&o.k;if(AUS||AUS_B||!k||!(k.stufe>=1)||!STUFE[id])return null;
+ if((k.bauten||[]).some(function(b){return b.id===id}))return null;                                     // steht schon oder ist im Bau
+ if(!FREI&&!(k.stufe>=STUFE[id]))return null;                                                           // vor seiner Stufe bringt ihn der Masterplan
+ var g=o.KAT&&o.KAT[id],G=g&&g.groesse&&g.groesse.w?g.groesse:GROESSE[id];
+ return{id:'ts-'+id,art:'attraktion',bid:id,tk:id,name:o.name?o.name(id):(id==='menagerie'?'Menagerie':'Beastrium'),grund:o.t?o.t(id+'.grund'):'',kosten:G.w*G.h+26,ablehnen:function(){}}}
+var BAU_API={};BAUTEN.forEach(function(id){BAU_API[id]={id:id,vorschlag:function(o){return vorschlag(id,o)}}});
+if(typeof module==='undefined'||!module.exports){root.AT3EINZEL_ATTR=root.AT3EINZEL_ATTR||{};BAUTEN.forEach(function(id){root.AT3EINZEL_ATTR[id]=BAU_API[id]})}
+var API={AUS:AUS,STUFE:STUFE,vorschlag:vorschlag,bAus:function(v){if(v!=null)AUS_B=!!v;return AUS_B},frei:function(v){if(v!=null)FREI=!!v;return FREI},BAUTEN:BAUTEN,DREH:DREH,ARTEN:ARTEN,KLASSE:KLASSE,lage:lage,gefangene:gefangene,belegung:belegung,sichtbar:sichtbar,istTier:istTier};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3TIERSCHAU=API;
 })(typeof self!=='undefined'?self:this);
