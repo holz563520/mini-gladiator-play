@@ -24,7 +24,7 @@ function um(X){X%=WX;return X<0?X+WX:X}
 // ── Gelände: echtes Gelände wie beim Komplettbau, der eigene Komplettbau-Park gilt als Boden ──
 function gelaende(z,d){var K=KB(),g=K.gelaende(z,d.x,d.y,d.w||K.RW,d.h||K.RH,d.sperr||[],d.start||null),k=z.kb,w=g.w,h=g.h,i;
  function frei(X,Y){var dx=um(X)-g.x0;if(dx<0)dx+=WX;var dy=Y-g.y0;if(dx>=0&&dy>=0&&dx<w&&dy<h)g.g[dy*w+dx]=FREI}
- if(k&&k.stufe){k.bauten.forEach(function(b){for(var j=0;j<b.h;j++)for(var q=0;q<b.w;q++)frei(k.x0+b.x+q,k.y0+b.y+j);
+ var vp=versetztPaare(k);if(k&&k.stufe){k.bauten.forEach(function(b){if(vp.some(function(q){return q.b===b}))return;for(var j=0;j<b.h;j++)for(var q=0;q<b.w;q++)frei(k.x0+b.x+q,k.y0+b.y+j);
    [b.ein,b.aus].forEach(function(p){if(p)frei(k.x0+p[0],k.y0+p[1])})});
   for(i=0;i<k.wege.length;i+=2)frei(k.wege[i],k.wege[i+1]);
   if(!g.parktor&&d.start){var weg=false;for(i=0;i<g.g.length&&!weg;i++)if(g.g[i]===1)weg=true;
@@ -114,7 +114,9 @@ function geist(z,gel,plan,n,D,gw){var st=plan&&plan.stufen&&plan.stufen[n-1],WA=
  var um0=0;for(i=0;i<w.wege.length;i+=3){var wv=z.bau?B.wegAt(z,um(w.x0+w.wege[i]),w.y0+w.wege[i+1]):0;if(!wv)L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);
   else if(umKlasse(wv,w.wege[i+2])){L.push(w.wege[i],w.wege[i+1],w.wege[i+2]);um0++}}w.wege=L;      // N12e3: vorhandener Weg mit anderer Klasse (Verbindungsweg durch den Dienstweg) bleibt drin, wird nur umgestellt (kostenlos)
  var alt={};if(z.kb)z.kb.bauten.forEach(function(b){alt[um(z.kb.x0+b.x)+':'+(z.kb.y0+b.y)+':'+b.id]=1});
+ versetztPaare(z.kb).forEach(function(q){alt[q.X+':'+q.Y+':'+q.id]=1});      // SB15: versetzte Bude gilt an ihrer Planlage als gebaut
  w.bauten=w.bauten.filter(function(b){return !alt[um(w.x0+b.x)+':'+(w.y0+b.y)+':'+b.id]});w.bauten.forEach(function(b){f+=b.w*b.h+(b.ein?1:0)+(b.aus?1:0)});
+ if(SB15&&z.kb&&z.kb.stufe&&K.pruefen&&z.wg&&z.wg.ans){var pr=K.pruefen(z,w);if(pr&&!pr.ok&&pr.grund!=='no_world')return{grund:pr.grund+(pr.x!=null?' @ '+pr.x+','+pr.y:''),stufe:n,pruef:pr}}      // SB15: Geist erst nach derselben Prüfung wie „Confirm & build“ grün, sonst Grund zeigen
  if(gw)GEMERKT={n:n,sig:sig(w.bauten,w.x0,w.y0),G:gw.G,x0:gel.x0,y0:gel.y0};      // SB2: für merken() nach dem Bau
  return{plan:w,namen:w.bauten.map(function(b){return nam[b.id]||b.id}),felder:f,wege:L.length/3-um0,kosten:f+L.length/3-um0,umklassen:um0,stufe:n,name:st.name||'',gewachsen:gw?1:0}}
 
@@ -139,8 +141,18 @@ function kompakt(G){var c=function(a){return(a||[]).map(function(f){return f.sli
  return{x:G.x,y:G.y,w:G.w,h:G.h,dreh:G.dreh&3,typ:G.typ,ring:G.ring?{x:G.ring.x,y:G.ring.y,w:G.ring.w,h:G.ring.h,b:G.ring.b}:null,ringe:(G.ringe||[]).map(function(r){return{x:r.x,y:r.y,w:r.w,h:r.h,b:r.b}}),
   eingang:G.eingang.slice(),dienst:c(G.dienst),wege:c(G.wege),anschluss:c(G.anschluss),anschluss2:c(G.anschluss2),eingaenge:c(G.eingaenge),
   gebaeude:G.gebaeude.map(function(b){return{id:b.id,art:b.art||'',x:b.x,y:b.y,w:b.w,h:b.h,dreh:b.dreh&3,haus:b.haus?{ein:b.haus.ein.slice(),aus:b.haus.aus.slice()}:null}})}}
-// Gesamtpaket aus dem Spielstand in den Rahmen des Geländes schieben (Welt-Umrundung beachtet)
-function versetzt(p,gel){var WA=WAc(),G=WA.kopie(p.g),dx=um(p.x0-gel.x0),dy=p.y0-gel.y0;if(dx>WX/2)dx-=WX;
+// SB15: von Hand versetzte Buden und Betriebsgebäude (kbversetzen.js) stehen im gemerkten Paket noch an der Planlage. Bisher gab das Gelände die neue Lage als
+// eigenen Park frei (das Wachsen plante darüber hinweg, „occupied“) und der Geist strich nur Gebäude mit gleicher Lage (dieselbe Bude kam an der alten Lage ein
+// zweites Mal). Jetzt: die neue Lage bleibt im Gelände belegt, die Planlage im Paket bleibt belegt (Lücke, keine neue Bude), und der Geist führt die Bude als
+// gebaut. Paare: Paket-Gebäude ohne gebautes Gegenstück an seiner Lage ↔ gebautes Gebäude gleicher Kennung ohne Gegenstück im Paket. Notausschalter ?sb15=0.
+var SB15=!(root.location&&/[?&]sb15=0/.test(root.location.search||''));
+function versetztPaare(k){var p=k&&k.v,P=[];if(!SB15||!k||!k.stufe||!p||!p.g||!Array.isArray(p.g.gebaeude))return P;
+ var frei=k.bauten.slice(),offen=[];
+ p.g.gebaeude.forEach(function(g){var X=um(p.x0+g.x),Y=p.y0+g.y;for(var i=0;i<frei.length;i++){var b=frei[i];if(b.id===g.id&&um(k.x0+b.x)===X&&k.y0+b.y===Y){frei.splice(i,1);return}}offen.push([g,X,Y])});
+ offen.forEach(function(o){if(o[0].haus)return;for(var i=0;i<frei.length;i++){var b=frei[i];if(b.id!==o[0].id||b.ein||b.aus)continue;P.push({b:b,id:b.id,X:o[1],Y:o[2]});frei.splice(i,1);return}});
+ return P}
+function versetzt(p,gel){return versetzt0(p,gel)}
+function versetzt0(p,gel){var WA=WAc(),G=WA.kopie(p.g),dx=um(p.x0-gel.x0),dy=p.y0-gel.y0;if(dx>WX/2)dx-=WX;
  G.ringe=(p.g.ringe||[]).map(function(r){return Object.assign({},r)});if(!G.ringe.length&&G.ring)G.ringe=[Object.assign({},G.ring)];
  if(!dx&&!dy)return WA.einfuegen(G,{});
  var f=function(q){q[0]+=dx;q[1]+=dy};G.wege.forEach(f);G.dienst.forEach(f);G.anschluss.forEach(f);G.anschluss2.forEach(f);G.eingaenge.forEach(f);f(G.eingang);
@@ -149,7 +161,7 @@ function versetzt(p,gel){var WA=WAc(),G=WA.kopie(p.g),dx=um(p.x0-gel.x0),dy=p.y0
 // Stufe n (1-basiert) aus dem gemerkten Paket wachsen lassen: {G} oder {grund}; null = kein gemerktes Paket (alter Weg)
 var ZG=new Map();
 function wachsGebaut(z,gel,n,D,M,ab){var k=z.kb,p=k&&k.v;if(!p||!k.stufe||p.s!==k.stufe||n<=p.s||!pvOk(p))return null;
- var key=ab+':'+n+':'+p.s+':'+p.x0+':'+p.y0+':'+p.g.gebaeude.length+':'+p.g.wege.length;if(ZG.has(key))return ZG.get(key);
+ var key=ab+':'+n+':'+p.s+':'+p.x0+':'+p.y0+':'+p.g.gebaeude.length+':'+p.g.wege.length+':'+(k.zaehler|0)+':'+k.x0+':'+k.y0;if(ZG.has(key))return ZG.get(key);
  var WA=WAc(),r;
  try{var G=versetzt(p,gel),C={P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,PG:root.AT3PARK||req('parkgrundriss.js'),GR:root.AT3REGELN||req('gebaeuderegeln.js'),PS:root.AT3PFAD||req('pfadsinn.js')},pl={dir:DIRS[G.dreh&3]};
   for(var s=p.s;s<n&&G;s++){var a=WA.anbauen(G,s,pl,gel,C);if(!a.ok){r={grund:a.grund||'no_annex_fit'};G=null}else G=a.best.G2}
@@ -174,7 +186,7 @@ function anfrage(z,d,haken){function antwort(m){m.art='masterpark';m.id=d.id;sel
   .then(function(D){var t0=performance.now(),r=rechnen(z,d,D,haken);r.ms=performance.now()-t0;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var MPK={sb11:function(v){if(v!=null)SB11=!!v;return SB11},merken:merken,pvOk:pvOk,geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
+var MPK={sb11:function(v){if(v!=null)SB11=!!v;return SB11},sb15:function(v){if(v!=null)SB15=!!v;return SB15},versetztPaare:versetztPaare,merken:merken,pvOk:pvOk,geist:geist,gelaende:gelaende,zustand:zustand,auswerten:auswerten,vorschlag:vorschlag,ansicht:ansicht,rechnen:rechnen,anfrage:anfrage,
  leeren:function(){ZW.clear();ZWW.clear();ZG.clear();ZL=null;GEMERKT=null},zuletzt:function(){return ZL},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=MPK;else root.AT3MPARK=MPK;
 })(typeof self!=='undefined'?self:this);
