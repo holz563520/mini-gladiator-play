@@ -50556,6 +50556,591 @@
    "name": "Pen Gate (palm wood)",
    "status": "uebernommen",
    "datei": "obj/pferch-gatter-ost-wueste.json"
+  },
+  {
+   "id": "berg-dorfplatz",
+   "version": 1,
+   "typ": 23200,
+   "kat": "boden",
+   "name": "Fieldstone Square",
+   "status": "skizze",
+   "datei": "obj/berg-dorfplatz.json"
+  },
+  {
+   "id": "berg-dorfplatz-a",
+   "version": 1,
+   "typ": 23201,
+   "kat": "boden",
+   "name": "Fieldstone Square B",
+   "status": "skizze",
+   "datei": "obj/berg-dorfplatz-a.json"
+  },
+  {
+   "id": "berg-dorfplatz-b",
+   "version": 1,
+   "typ": 23202,
+   "kat": "boden",
+   "name": "Fieldstone Square C",
+   "status": "skizze",
+   "datei": "obj/berg-dorfplatz-b.json"
+  },
+  {
+   "id": "berg-dorfplatz-c",
+   "version": 1,
+   "typ": 23203,
+   "kat": "boden",
+   "name": "Fieldstone Square (gutter)",
+   "status": "skizze",
+   "datei": "obj/berg-dorfplatz-c.json"
+  },
+  {
+   "id": "berg-dorfplatz-d",
+   "version": 1,
+   "typ": 23204,
+   "kat": "boden",
+   "name": "Fieldstone Square (tally)",
+   "status": "skizze",
+   "datei": "obj/berg-dorfplatz-d.json"
+  },
+  {
+   "id": "berg-trampel",
+   "version": 1,
+   "typ": 23205,
+   "kat": "boden",
+   "name": "Trampled Slope",
+   "status": "skizze",
+   "datei": "obj/berg-trampel.json"
+  },
+  {
+   "id": "berg-trampel-a",
+   "version": 1,
+   "typ": 23206,
+   "kat": "boden",
+   "name": "Trampled Slope B",
+   "status": "skizze",
+   "datei": "obj/berg-trampel-a.json"
+  },
+  {
+   "id": "berg-trampel-b",
+   "version": 1,
+   "typ": 23207,
+   "kat": "boden",
+   "name": "Trampled Slope C",
+   "status": "skizze",
+   "datei": "obj/berg-trampel-b.json"
+  },
+  {
+   "id": "berg-trampel-c",
+   "version": 1,
+   "typ": 23208,
+   "kat": "boden",
+   "name": "Trampled Slope (helmet)",
+   "status": "skizze",
+   "datei": "obj/berg-trampel-c.json"
+  },
+  {
+   "id": "berg-trampel-d",
+   "version": 1,
+   "typ": 23209,
+   "kat": "boden",
+   "name": "Trampled Slope (cart wheel)",
+   "status": "skizze",
+   "datei": "obj/berg-trampel-d.json"
+  },
+  {
+   "id": "baum-berg-zirbe",
+   "version": 1,
+   "typ": 23210,
+   "kat": "baum",
+   "name": "Stone Pine",
+   "status": "uebernommen",
+   "datei": "obj/baum-berg-zirbe.json"
+  },
+  {
+   "id": "baum-berg-laerche",
+   "version": 2,
+   "typ": 23211,
+   "kat": "baum",
+   "name": "Larch",
+   "status": "uebernommen",
+   "datei": "obj/baum-berg-laerche.json"
+  },
+  {
+   "id": "baum-berg-blitz",
+   "version": 2,
+   "typ": 23212,
+   "kat": "baum",
+   "name": "Lightning Fir",
+   "status": "uebernommen",
+   "datei": "obj/baum-berg-blitz.json"
+  },
+  {
+   "id": "berg-brocken",
+   "version": 2,
+   "typ": 23213,
+   "kat": "baum",
+   "name": "Mossy Boulder",
+   "status": "uebernommen",
+   "datei": "obj/berg-brocken.json"
+  },
+  {
+   "id": "berg-brocken-a",
+   "version": 2,
+   "typ": 23214,
+   "kat": "baum",
+   "name": "Frost-Split Boulder",
+   "status": "uebernommen",
+   "datei": "obj/berg-brocken-a.json"
+  },
+  {
+   "id": "berg-brocken-b",
+   "version": 2,
+   "typ": 23215,
+   "kat": "baum",
+   "name": "Flat Boulder",
+   "status": "uebernommen",
+   "datei": "obj/berg-brocken-b.json"
+  },
+  {
+   "id": "berg-brocken-c",
+   "version": 2,
+   "typ": 23216,
+   "kat": "baum",
+   "name": "Tally Boulder",
+   "status": "uebernommen",
+   "datei": "obj/berg-brocken-c.json"
+  },
+  {
+   "id": "elend-berg-f-bude-1-sued",
+   "version": 1,
+   "typ": 23217,
+   "kat": "anlage",
+   "name": "Slab Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-1-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-1-ost",
+   "version": 1,
+   "typ": 23218,
+   "kat": "anlage",
+   "name": "Slab Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-1-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-1-nord",
+   "version": 1,
+   "typ": 23219,
+   "kat": "anlage",
+   "name": "Slab Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-1-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-1-west",
+   "version": 1,
+   "typ": 23220,
+   "kat": "anlage",
+   "name": "Slab Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-1-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-2-sued",
+   "version": 1,
+   "typ": 23221,
+   "kat": "anlage",
+   "name": "Larch Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-2-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-2-ost",
+   "version": 1,
+   "typ": 23222,
+   "kat": "anlage",
+   "name": "Larch Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-2-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-2-nord",
+   "version": 1,
+   "typ": 23223,
+   "kat": "anlage",
+   "name": "Larch Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-2-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-2-west",
+   "version": 1,
+   "typ": 23224,
+   "kat": "anlage",
+   "name": "Larch Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-2-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-3-sued",
+   "version": 1,
+   "typ": 23225,
+   "kat": "anlage",
+   "name": "Ore-Stone Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-3-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-3-ost",
+   "version": 1,
+   "typ": 23226,
+   "kat": "anlage",
+   "name": "Ore-Stone Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-3-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-3-nord",
+   "version": 1,
+   "typ": 23227,
+   "kat": "anlage",
+   "name": "Ore-Stone Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-3-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-3-west",
+   "version": 1,
+   "typ": 23228,
+   "kat": "anlage",
+   "name": "Ore-Stone Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-3-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-4-sued",
+   "version": 1,
+   "typ": 23229,
+   "kat": "anlage",
+   "name": "Shack with Awning S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-4-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-4-ost",
+   "version": 1,
+   "typ": 23230,
+   "kat": "anlage",
+   "name": "Shack with Awning E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-4-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-4-nord",
+   "version": 1,
+   "typ": 23231,
+   "kat": "anlage",
+   "name": "Shack with Awning N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-4-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-4-west",
+   "version": 1,
+   "typ": 23232,
+   "kat": "anlage",
+   "name": "Shack with Awning W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-4-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-5-sued",
+   "version": 1,
+   "typ": 23233,
+   "kat": "anlage",
+   "name": "Patchwork Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-5-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-5-ost",
+   "version": 1,
+   "typ": 23234,
+   "kat": "anlage",
+   "name": "Patchwork Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-5-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-5-nord",
+   "version": 1,
+   "typ": 23235,
+   "kat": "anlage",
+   "name": "Patchwork Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-5-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-5-west",
+   "version": 1,
+   "typ": 23236,
+   "kat": "anlage",
+   "name": "Patchwork Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-5-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-6-sued",
+   "version": 1,
+   "typ": 23237,
+   "kat": "anlage",
+   "name": "Shack of Old Signs S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-6-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-6-ost",
+   "version": 1,
+   "typ": 23238,
+   "kat": "anlage",
+   "name": "Shack of Old Signs E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-6-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-6-nord",
+   "version": 1,
+   "typ": 23239,
+   "kat": "anlage",
+   "name": "Shack of Old Signs N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-6-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-6-west",
+   "version": 1,
+   "typ": 23240,
+   "kat": "anlage",
+   "name": "Shack of Old Signs W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-6-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-7-sued",
+   "version": 1,
+   "typ": 23241,
+   "kat": "anlage",
+   "name": "Sagging Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-7-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-7-ost",
+   "version": 1,
+   "typ": 23242,
+   "kat": "anlage",
+   "name": "Sagging Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-7-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-7-nord",
+   "version": 1,
+   "typ": 23243,
+   "kat": "anlage",
+   "name": "Sagging Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-7-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-7-west",
+   "version": 1,
+   "typ": 23244,
+   "kat": "anlage",
+   "name": "Sagging Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-7-west.json"
+  },
+  {
+   "id": "elend-berg-f-bude-8-sued",
+   "version": 1,
+   "typ": 23245,
+   "kat": "anlage",
+   "name": "Evicted Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-8-sued.json"
+  },
+  {
+   "id": "elend-berg-f-bude-8-ost",
+   "version": 1,
+   "typ": 23246,
+   "kat": "anlage",
+   "name": "Evicted Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-8-ost.json"
+  },
+  {
+   "id": "elend-berg-f-bude-8-nord",
+   "version": 1,
+   "typ": 23247,
+   "kat": "anlage",
+   "name": "Evicted Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-8-nord.json"
+  },
+  {
+   "id": "elend-berg-f-bude-8-west",
+   "version": 1,
+   "typ": 23248,
+   "kat": "anlage",
+   "name": "Evicted Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-bude-8-west.json"
+  },
+  {
+   "id": "elend-berg-f-opium-sued",
+   "version": 1,
+   "typ": 23249,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-opium-sued.json"
+  },
+  {
+   "id": "elend-berg-f-opium-ost",
+   "version": 1,
+   "typ": 23250,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-opium-ost.json"
+  },
+  {
+   "id": "elend-berg-f-opium-nord",
+   "version": 1,
+   "typ": 23251,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-opium-nord.json"
+  },
+  {
+   "id": "elend-berg-f-opium-west",
+   "version": 1,
+   "typ": 23252,
+   "kat": "anlage",
+   "name": "Dust Cough Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-opium-west.json"
+  },
+  {
+   "id": "elend-berg-f-hasch-sued",
+   "version": 1,
+   "typ": 23253,
+   "kat": "anlage",
+   "name": "Pass Hemp Press S",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-hasch-sued.json"
+  },
+  {
+   "id": "elend-berg-f-hasch-ost",
+   "version": 1,
+   "typ": 23254,
+   "kat": "anlage",
+   "name": "Pass Hemp Press E",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-hasch-ost.json"
+  },
+  {
+   "id": "elend-berg-f-hasch-nord",
+   "version": 1,
+   "typ": 23255,
+   "kat": "anlage",
+   "name": "Pass Hemp Press N",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-hasch-nord.json"
+  },
+  {
+   "id": "elend-berg-f-hasch-west",
+   "version": 1,
+   "typ": 23256,
+   "kat": "anlage",
+   "name": "Pass Hemp Press W",
+   "status": "uebernommen",
+   "datei": "obj/elend-berg-f-hasch-west.json"
+  },
+  {
+   "id": "tempel-klein-vorn-berg",
+   "version": 2,
+   "typ": 23257,
+   "kat": "anlage",
+   "name": "Hall of the Deep Mother",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-berg.json"
+  },
+  {
+   "id": "tempel-klein-hinten-berg",
+   "version": 2,
+   "typ": 23258,
+   "kat": "anlage",
+   "name": "Deep Mother Hall Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-berg.json"
+  },
+  {
+   "id": "tempel-klein-vorn-berg-i",
+   "version": 2,
+   "typ": 23259,
+   "kat": "anlage",
+   "name": "Hall of the Deep Mother I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-berg-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-berg-i",
+   "version": 2,
+   "typ": 23260,
+   "kat": "anlage",
+   "name": "Deep Mother Hall Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-berg-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-berg",
+   "version": 2,
+   "typ": 23261,
+   "kat": "anlage",
+   "name": "Great Deep Mother Hall",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-berg.json"
+  },
+  {
+   "id": "tempel-gross-hinten-berg",
+   "version": 2,
+   "typ": 23262,
+   "kat": "anlage",
+   "name": "Great Deep Mother Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-berg.json"
+  },
+  {
+   "id": "tempel-gross-vorn-berg-i",
+   "version": 2,
+   "typ": 23263,
+   "kat": "anlage",
+   "name": "Great Deep Mother Hall I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-berg-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-berg-i",
+   "version": 2,
+   "typ": 23264,
+   "kat": "anlage",
+   "name": "Great Deep Mother Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-berg-i.json"
   }
  ]
 }
