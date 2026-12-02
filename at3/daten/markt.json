@@ -1,6 +1,6 @@
 {
  "format": 1,
- "hinweis": "N15a Markt und Preis je Ort (AT3_NEUAUSRICHTUNG 9a.1). Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben.",
+ "hinweis": "N15a Markt und Preis je Ort (AT3_NEUAUSRICHTUNG 9a.1). Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben. N15e1a: vice = Nachfrage der Stände nach Vices je Kopf und Tag (Wretches … Nobles), aufgeteilt gleich auf viceWaren; drogen = Anbau je Kopf in passenden Orten (Biome der Feldart in landwirtschaft.json), nur bis Größe bisG, nur jeder anteil-te Ort (Hash der Ortszelle), seltene Feldarten noch seltener (selten), Verarbeitung abstrakt in einem Schritt.",
  "sollTage": 10,
  "kapTage": 30,
  "elast": 0.6,
@@ -12,5 +12,33 @@
  "kopfGrund": 0.02,
  "kopfZusatz": 0.01,
  "billig": 0.8,
- "teuer": 1.25
+ "teuer": 1.25,
+ "vice": {
+  "kopf": [
+   0.004,
+   0.003,
+   0.002,
+   0.002,
+   0.003,
+   0.004
+  ]
+ },
+ "viceWaren": [
+  "selenes-creeper",
+  "gorgon-dust",
+  "lethe-water",
+  "bacchants-tears",
+  "hydra-smoke",
+  "cerberus-root",
+  "opium",
+  "hashish",
+  "henbane",
+  "mandrake"
+ ],
+ "drogen": {
+  "jeKopf": 0.05,
+  "anteil": 0.3,
+  "selten": 0.2,
+  "bisG": 4
+ }
 }

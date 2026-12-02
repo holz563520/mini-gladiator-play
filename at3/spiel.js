@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='aa8030fe', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d3f1aed0', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -366,11 +366,11 @@ function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p|
  return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'}
 // N15c: Stände (Versorgung, Laune, Auf- und Abstieg), Elendsviertel und Vices des Orts aus der Stadtrechnung (stadtrechnung.js im Marktkern, Notausschalter ?n15c=0)
 function stadtHtml(S){if(!S||!S.staende||!S.staende.length)return '';var P=function(x){return Math.round(x*100)+' %'},el=S.elend||{},ab=0,
-  h='<details class="flur markt"><summary>'+esc(t('stadtr.zeile',{l:Math.round(S.laune),a:Math.round(S.arbeit),el:el.n>0.5?t('stadtr.zeile.el',{n:Math.round(el.n)}):''}))+'</summary><table><tr><th>'+esc(t('stadtr.stand'))+'</th><th>'+esc(t('stadtr.leute'))+'</th><th>'+esc(t('stadtr.grund'))+'</th><th>'+esc(t('stadtr.zusatz'))+'</th><th>'+esc(t('stadtr.laune'))+'</th><th>'+esc(t('stadtr.zug'))+'</th></tr>';
- S.staende.forEach(function(x){if(x.mob<-0.02)ab++;h+='<tr><td>'+esc(x.name)+'</td><td>'+Math.round(x.eff)+'</td><td class="'+(x.grund<0.5?'schlecht':x.grund>=0.9?'gut':'')+'">'+P(x.grund)+'</td><td>'+P(x.zusatz)+'</td><td>'+Math.round(x.laune)+'</td><td>'+(x.mob>0.005?esc(t('stadtr.auf'))+' '+P(x.mob):x.mob<-0.005?esc(t('stadtr.ab'))+' '+P(-x.mob):'–')+'</td></tr>'});
- h+='</table>';if(el.art)h+='<p>'+esc(t('stadtr.elend.'+el.art,{n:Math.round(el.n),t:el.tenements}))+'</p>';
- if(S.vices&&S.vices.length){h+='<table><tr><th>'+esc(t('stadtr.vice'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.vzug'))+'</th><th>'+esc(t('stadtr.entzug'))+'</th></tr>';
-  S.vices.forEach(function(v){h+='<tr><td>'+esc(v.name)+'</td><td>'+flurZahl(v.abh)+' %</td><td>'+P(v.zug)+'</td><td>'+(v.entzug>0.05?'<b>'+flurZahl(v.entzug)+' %</b>':'–')+'</td></tr>'});h+='</table>'}
+  h='<details class="flur markt"><summary>'+esc(t('stadtr.zeile',{l:Math.round(S.laune),a:Math.round(S.arbeit),el:el.n>0.5?t('stadtr.zeile.el',{n:Math.round(el.n)}):''}))+'</summary><table><tr><th>'+esc(t('stadtr.stand'))+'</th><th>'+esc(t('stadtr.leute'))+'</th><th>'+esc(t('stadtr.grund'))+'</th><th>'+esc(t('stadtr.zusatz'))+'</th><th>'+esc(t('stadtr.laune'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.zug'))+'</th></tr>';
+ S.staende.forEach(function(x){if(x.mob<-0.02)ab++;h+='<tr><td>'+esc(x.name)+'</td><td>'+Math.round(x.eff)+'</td><td class="'+(x.grund<0.5?'schlecht':x.grund>=0.9?'gut':'')+'">'+P(x.grund)+'</td><td>'+P(x.zusatz)+'</td><td>'+Math.round(x.laune)+'</td><td>'+(x.abh>0.05?flurZahl(x.abh)+' %':'–')+'</td><td>'+(x.mob>0.005?esc(t('stadtr.auf'))+' '+P(x.mob):x.mob<-0.005?esc(t('stadtr.ab'))+' '+P(-x.mob):'–')+'</td></tr>'});
+ h+='</table>';if(el.art)h+='<p>'+esc(t('stadtr.elend.'+el.art,{n:Math.round(el.n),t:el.tenements}))+(el.abh>0.05?' '+esc(t('stadtr.elend.abh',{a:flurZahl(el.abh)})):'')+'</p>';   // N15e1a: Sucht im Elendsviertel
+ if(S.vices&&S.vices.length){h+='<table><tr><th>'+esc(t('stadtr.vice'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.vzug'))+'</th><th>'+esc(t('stadtr.entzug'))+'</th><th>'+esc(t('stadtr.problem'))+'</th></tr>';
+  S.vices.forEach(function(v){h+='<tr><td>'+esc(v.name)+'</td><td>'+flurZahl(v.abh)+' %</td><td>'+P(v.zug)+'</td><td>'+(v.entzug>0.05?'<b>'+flurZahl(v.entzug)+' %</b>':'–')+'</td><td class="'+(v.problem>=50?'schlecht':'')+'">'+(v.problem!=null?Math.round(v.problem):'–')+'</td></tr>'});h+='</table>'}
  else h+='<p class="leise">'+esc(t('stadtr.keine'))+'</p>';
  return h+'<span class="leise">'+esc(t(ab*2>=S.staende.length?'stadtr.witz.ab':'stadtr.witz.gut'))+'</span></details>'}
 // N6b4b2: Landwirtschaft nur beim Antippen eines Orts laden (Skript und vier Datendateien, einmal je Sitzung)

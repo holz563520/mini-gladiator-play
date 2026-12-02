@@ -11,7 +11,8 @@
 // Folge aus Seed und Spieltag (gleich auf jedem Gerät, nach dem Laden wird aufgeholt); Spielstand erst mit N15b, wenn Händler und Eingriffe ihn ändern.
 (function(root){
 'use strict';
-var NAH=['crops','animals'];   // deckt der Nahrungskorb (landwirtschaft.js), nicht noch einmal je Stand
+var NAH=['crops','animals'];
+var AUS_E1=!!(root.location&&/[?&]n15e1=0/.test(root.location.search||''));   // N15e1a: Notausschalter Vice-Nachfrage und Drogenanbau   // deckt der Nahrungskorb (landwirtschaft.js), nicht noch einmal je Stand
 
 // Daten: MJ = markt.json, waren, LWD = landwirtschaft.js daten(), rez = rezepte.json, stufen = stufen.json
 function daten(MJ,waren,LWD,rez,stufen){
@@ -22,7 +23,13 @@ function daten(MJ,waren,LWD,rez,stufen){
  (waren.waren||[]).forEach(function(w){var b=gb[w.gruppe];if(b==null||gi[b]==null)return;var x=GR[gi[b]];wg[w.id]=gi[b];W[w.id]=w;x.basis+=w.preis||1;x.halt+=w.haltbar||365;x.n++});
  GR.forEach(function(x){x.basis=x.n?x.basis/x.n:1;x.halt=x.n?x.halt/x.n:365;x.rate=Math.min(1,(MJ.verderbJeHaltbar||0)/x.halt)});
  var tag=rez.tag_sek||600,rezGeb={};(rez.rezepte||[]).forEach(function(r){(rezGeb[r.geb]||(rezGeb[r.geb]=[])).push(r)});
- return{MJ:MJ,GR:GR,NG:GR.length,gi:gi,wg:wg,W:W,LWD:LWD,tag:tag,rezGeb:rezGeb,stufen:(stufen&&stufen.stufen)||[]}}
+ // N15e1a: Drogenwaren (waren.json droge.kultur → Feldart aus landwirtschaft.json mit Biomen) und Vice-Waren, auf die sich die Nachfrage der Stände verteilt
+ var DR=[],VW=[];if(!AUS_E1){(waren.waren||[]).forEach(function(w){if(!w.droge||wg[w.id]==null)return;var K=null;(LWD&&LWD.K||[]).forEach(function(x){if(x.id===w.droge.kultur)K=x});
+   if(K)DR.push({w:w.id,biome:K.biome||[],selten:!!(K.k&&K.k.selten)})});
+  (MJ.viceWaren||[]).forEach(function(id){if(wg[id]!=null)VW.push(id)})}
+ return{MJ:MJ,GR:GR,NG:GR.length,gi:gi,wg:wg,W:W,LWD:LWD,tag:tag,rezGeb:rezGeb,stufen:(stufen&&stufen.stufen)||[],DR:DR,VW:VW}}
+// N15e1a: fester Zufall 0…1 aus der Ortszelle (gleich auf jedem Gerät und Kern)
+function zu01(z,s){var h=Math.imul((z>>>0)^Math.imul(s,0x9e3779b1),0x85ebca6b)>>>0;h=Math.imul(h^(h>>>13),0xc2b2ae35)>>>0;return((h^(h>>>16))>>>0)/4294967296}
 
 // Hat landwirtschaft.js diesen Eingang schon im Bedarf (wächst irgendwo oder lässt sich bis zur Feldware zurückverfolgen)?
 function lwHat(LWD,L){for(var i=0;i<L.length;i++)if(LWD.kw[L[i]])return true;return !!LWD.halb[L[0]]}
@@ -38,6 +45,11 @@ function fluss(MD,LW,b){var an=new Float64Array(MD.NG),be=new Float64Array(MD.NG
  var MJ=MD.MJ;MD.stufen.forEach(function(s,i){var leute=(b.stufen&&b.stufen[i])||0;if(!leute)return;
   [['grund',MJ.kopfGrund],['zusatz',MJ.kopfZusatz]].forEach(function(q){(s[q[0]]||[]).forEach(function(x){var w=x.w||(x.oder&&x.oder[0]);if(!w||!MD.W[w])return;
    if(NAH.indexOf(MD.W[w].gruppe)>=0)return;dazu(w,0,leute*q[1])})})});
+ // N15e1a: Nachfrage der Stände nach Vices (gleich auf die Vice-Waren verteilt) und Drogenanbau abgelegener Orte (eine Droge je Ort, Verarbeitung abstrakt in einem Schritt)
+ var VK=MJ.vice&&MJ.vice.kopf;if(VK&&MD.VW&&MD.VW.length){var vt=0;for(var i=0;i<VK.length;i++)vt+=VK[i]*((b.stufen&&b.stufen[i])||0);MD.VW.forEach(function(w){dazu(w,0,vt/MD.VW.length)})}
+ var DJ=MJ.drogen,r=b.roh||{};if(DJ&&MD.DR&&MD.DR.length&&(r.g|0)<=DJ.bisG&&r.zonen&&r.zonen.length&&zu01(r.zelle,1)<DJ.anteil){var bi=MD.LWD.zon[r.zonen[0][0]],L=[];
+  MD.DR.forEach(function(d){if(d.biome.indexOf(bi)>=0&&(!d.selten||zu01(r.zelle,3)<DJ.selten))L.push(d)});
+  if(L.length)dazu(L[Math.floor(zu01(r.zelle,2)*L.length)].w,1,(b.einwohner||0)*DJ.jeKopf)}
  return{an:an,be:be,waren:WA,stufe:o.stufe.id,fehlLW:o.fehl}}
 
 // Speicher für n Orte (alles flache Zahlenfelder, nichts je Ort als Objekt)

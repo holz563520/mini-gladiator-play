@@ -1,13 +1,66 @@
 {
  "format": 1,
- "hinweis": "N15c Stufen, Elendsviertel, Vices als Rechnung der Städte (AT3_WIRTSCHAFT.md 4 und 6.2, AT3_NEUAUSRICHTUNG 9a). Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben. kauf: Preisfaktor, den ein Stand (Wretches … Nobles) noch voll zahlt; darüber sinkt die Versorgung im Verhältnis.",
- "kauf": [1, 1.2, 1.5, 2, 3, 4],
+ "hinweis": "N15c Stufen, Elendsviertel, Vices als Rechnung der Städte (AT3_WIRTSCHAFT.md 4 und 6.2, AT3_NEUAUSRICHTUNG 9a). Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben. kauf: Preisfaktor, den ein Stand (Wretches … Nobles) noch voll zahlt; darüber sinkt die Versorgung im Verhältnis. N15e1a: Sucht je Stand und Elendsviertel (Zeilen), Zugang aus der Marktgruppe vice (Deckung × Leistbarkeit), Elendsviertel + schmuggelAnteil; problem: Problemwert je Vice = abh × Abhängige % + entzug × Entzug % + arbeit × Arbeitsausfall %, gedämpft.",
+ "kauf": [
+  1,
+  1.2,
+  1.5,
+  2,
+  3,
+  4
+ ],
  "grund": 0.7,
  "zusatz": 0.3,
  "launeDaempf": 0.1,
- "auf": {"grund": 0.9, "zusatz": 0.5, "rate": 0.002, "max": 0.2},
- "ab": {"grund": 0.4, "rate": 0.004, "max": 0.3},
+ "auf": {
+  "grund": 0.9,
+  "zusatz": 0.5,
+  "rate": 0.002,
+  "max": 0.2
+ },
+ "ab": {
+  "grund": 0.4,
+  "rate": 0.004,
+  "max": 0.3
+ },
  "zurueck": 0.001,
- "elend": {"ab": 4, "dorfMax": 30, "tenement": 30, "basis": 0.05, "armut": 0.5, "enge": 0.3, "daempf": 0.05},
- "vice": {"kopf": [0.01, 0.008, 0.005, 0.004, 0.006, 0.008], "elend": 0.05, "nutzerJe": 0.05, "schmuggel": 0.03, "haus": [0.7, 0.3], "auf": 0.02, "abbau": 0.005, "launeJe": 10, "tempoJe": 10, "entzugLaune": 0.3, "entzugArbeit": 0.2}
+ "elend": {
+  "ab": 4,
+  "dorfMax": 30,
+  "tenement": 30,
+  "basis": 0.05,
+  "armut": 0.5,
+  "enge": 0.3,
+  "daempf": 0.05
+ },
+ "vice": {
+  "kopf": [
+   0.01,
+   0.008,
+   0.005,
+   0.004,
+   0.006,
+   0.008
+  ],
+  "elend": 0.05,
+  "nutzerJe": 0.05,
+  "schmuggel": 0.03,
+  "haus": [
+   0.7,
+   0.3
+  ],
+  "auf": 0.02,
+  "abbau": 0.005,
+  "launeJe": 10,
+  "tempoJe": 10,
+  "entzugLaune": 0.3,
+  "entzugArbeit": 0.2,
+  "schmuggelAnteil": 0.3
+ },
+ "problem": {
+  "abh": 2,
+  "entzug": 3,
+  "arbeit": 5,
+  "daempf": 0.05
+ }
 }
