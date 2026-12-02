@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34032,
+ "typMax": 34040,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -51150,6 +51150,78 @@
    "name": "Great Deep Mother Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-berg-i.json"
+  },
+  {
+   "id": "arena-bath-vorn",
+   "version": 1,
+   "typ": 34033,
+   "kat": "anlage",
+   "name": "Arena Baths",
+   "status": "uebernommen",
+   "datei": "obj/arena-bath-vorn.json"
+  },
+  {
+   "id": "arena-bath-vorn-i",
+   "version": 1,
+   "typ": 34034,
+   "kat": "anlage",
+   "name": "Arena Baths E",
+   "status": "uebernommen",
+   "datei": "obj/arena-bath-vorn-i.json"
+  },
+  {
+   "id": "arena-bath-hinten",
+   "version": 1,
+   "typ": 34035,
+   "kat": "anlage",
+   "name": "Arena Baths N",
+   "status": "uebernommen",
+   "datei": "obj/arena-bath-hinten.json"
+  },
+  {
+   "id": "arena-bath-hinten-i",
+   "version": 1,
+   "typ": 34036,
+   "kat": "anlage",
+   "name": "Arena Baths W",
+   "status": "uebernommen",
+   "datei": "obj/arena-bath-hinten-i.json"
+  },
+  {
+   "id": "massage-vorn",
+   "version": 1,
+   "typ": 34037,
+   "kat": "anlage",
+   "name": "Oil & Massage",
+   "status": "uebernommen",
+   "datei": "obj/massage-vorn.json"
+  },
+  {
+   "id": "massage-vorn-i",
+   "version": 1,
+   "typ": 34038,
+   "kat": "anlage",
+   "name": "Oil & Massage E",
+   "status": "uebernommen",
+   "datei": "obj/massage-vorn-i.json"
+  },
+  {
+   "id": "massage-hinten",
+   "version": 1,
+   "typ": 34039,
+   "kat": "anlage",
+   "name": "Oil & Massage N",
+   "status": "uebernommen",
+   "datei": "obj/massage-hinten.json"
+  },
+  {
+   "id": "massage-hinten-i",
+   "version": 1,
+   "typ": 34040,
+   "kat": "anlage",
+   "name": "Oil & Massage W",
+   "status": "uebernommen",
+   "datei": "obj/massage-hinten-i.json"
   }
  ]
 }

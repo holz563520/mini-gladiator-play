@@ -213,12 +213,14 @@
   "massage": {
    "w": 6,
    "h": 6,
-   "liefer": "n"
+   "liefer": "n",
+   "notiz": "N12k4a: Ganzbilder massage-vorn/-vorn-i/-hinten/-hinten-i, Tor mitten in der Südseite (Felder 2 und 3, Gattertor im Flechtzaun wie im Bild), Bauplan bad.js, Lieferung von hinten"
   },
   "arena-bath": {
    "w": 12,
    "h": 12,
-   "liefer": "n"
+   "liefer": "n",
+   "notiz": "N12k4a: Ganzbilder arena-bath-vorn/-vorn-i/-hinten/-hinten-i, Tor mitten in der Südseite (Felder 5 und 6, Steintor wie im Bild), Bauplan bad.js, Lieferhof mit Holzstapel und Zisterne hinten"
   },
   "park-theatre": {
    "w": 12,
