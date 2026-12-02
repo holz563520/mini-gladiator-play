@@ -21,7 +21,10 @@ var DX=[1,0,-1,0], DY=[0,1,0,-1];
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 // N12i1b: Theatergäste gehen sichtbar zu ihrem Platz (theatergaeste.js, nur Weltkern). hinein() statt IM_HAUS; Notausschalter ?n12i1b=0
 function TG(){if(root.AT3THEATERGAESTE)return root.AT3THEATERGAESTE;if(typeof module!=='undefined'&&module.exports)return require('./theatergaeste.js');try{importScripts('theatergaeste.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3THEATERGAESTE||null}
-function hinein(z,v){var b=z.kb.bauten[v.a],T=b&&b.id==='park-theatre'?TG():null;if(T&&T.start(z,v,b,v.a)){v.mode=IM_THEATER;return}v.mode=IM_HAUS;v.bis=z.tick+DRIN}
+// N12k2c1: Zuschauer der Rennbahn gehen sichtbar zu ihrem Stehplatz (rennbahngaeste.js, gleicher Ablauf wie das Theater, v.dm merkt die Datei). Notausschalter ?n12k2c=0
+function RBG(){if(root.AT3RENNBAHNGAESTE)return root.AT3RENNBAHNGAESTE;if(typeof module!=='undefined'&&module.exports)return require('./rennbahngaeste.js');try{importScripts('rennbahngaeste.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3RENNBAHNGAESTE||null}
+function DM(v){return v.dm||TG()}
+function hinein(z,v){var b=z.kb.bauten[v.a],T=b&&b.id==='park-theatre'?TG():b&&b.id==='racetrack'?RBG():null;if(T&&T.start(z,v,b,v.a)){v.mode=IM_THEATER;v.dm=T;return}v.mode=IM_HAUS;v.bis=z.tick+DRIN}
 function PBT(){return root.AT3PARKBETRIEB||(typeof module!=='undefined'&&module.exports?require('./parkbetrieb.js'):null)}
 function um(X){X%=WX;return X<0?X+WX:X}
 function dx1(a,b){var d=b-a;return d>1?d-WX:d<-1?d+WX:d}
@@ -87,7 +90,7 @@ function ankommen(z,v,t,o){var f=v.f;
  ['essen','trinken','latrine'].forEach(function(gr,i){if(v.mode!==GEH)return;var bit=[D_ESSEN,D_TRINKEN,D_LATRINE][i];if(!(v.erl&bit)&&S.bude[gr].some(function(p){return S.poi[p]===f})){v.erl|=bit;v.mode=STEHT;v.bis=z.tick+STEH}});
  if(v.mode===GEH){v.ziel=-1;v.k++;if(S.bummel.indexOf(S.poi.indexOf(f))>=0){v.mode=STEHT;v.bis=z.tick+40+h100(z.seed>>>0,v.id,'s'+v.k)%160}}}      // am Schlenderpunkt kurz stehen
 function takt(z,v,t,o){
- if(v.mode===IM_THEATER){if(!TG()||TG().schritt(z,v,o==null)){v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1}else return}      // N12i1b: zurück am Tor = Ausgangshäuschen
+ if(v.mode===IM_THEATER){if(!DM(v)||DM(v).schritt(z,v,o==null)){v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1}else return}      // N12i1b: zurück am Tor = Ausgangshäuschen
  if(o==null&&v.mode!==GEHT_HEIM){v.mode=GEHT_HEIM;v.ziel=S.tor}      // vom Betrieb entlassen: zum Eingang und weg
  if(v.mode===ANSTEHEN){var a=t.v[o+5];if(a>=0)return;if(t.v[o+3]&16&&!(v.erl&D_ATTR)){v.erl|=D_ATTR;hinein(z,v);return}v.mode=GEH;v.ziel=-1;v.f=S.poi[S.attr[v.a]?S.attr[v.a].ein:S.tor]}
  if(v.mode===IM_HAUS){if(z.tick<v.bis)return;v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1}
@@ -109,7 +112,7 @@ function schritt(z){if(AUS||!z||!z.kb||!z.kb.stufe||!z.pbt||!PBT()||!BAU()||!z.b
 
 // ── Meldung: an die Zuschauer-Meldung (besucher.js meld) angehängt, nur Gäste im Fenster um den Blick ──
 function imFenster(z,X,Y){var w=z.wg;if(!w||!w.stuecke||!w.stuecke.size)return true;return w.stuecke.has((X>>6)*8192+(Y>>6))}
-function lage(z,v){if(v.mode===IM_THEATER&&v.th)return TG().lage(z,v);      // N12i1b: [x, y, Zustand 11/12, Richtung, Höhe]
+function lage(z,v){if(v.mode===IM_THEATER&&v.th)return DM(v).lage(z,v);      // N12i1b: [x, y, Zustand 11/12, Richtung, Höhe]
  var X=S.FX[v.f],Y=S.FY[v.f],px=X*256+128,py=Y*256+128,dir=v.dir,st=B_SCHLANGE;
  if(v.mode===ANSTEHEN&&S.attr[v.a]){var A=S.attr[v.a],Q=z.pbt.q[v.a]||[],qi=Q.indexOf(v.id),L=A.lin;
   if(qi>=0&&L.length&&(qi>>1)<L.length){var c=L[qi>>1],nx=(qi>>1)+1<L.length?L[(qi>>1)+1]:c;px=S.FX[c]*256+128+(qi&1)*dx1(S.FX[c],S.FX[nx])*128;py=S.FY[c]*256+128+(qi&1)*(S.FY[nx]-S.FY[c])*128;
@@ -117,7 +120,7 @@ function lage(z,v){if(v.mode===IM_THEATER&&v.th)return TG().lage(z,v);      // N
  else if(v.n>=0){var f=Math.min(256,Math.floor((z.tick-v.t)*256/v.tp));px+=dx1(X,S.FX[v.n])*f;py+=(S.FY[v.n]-Y)*f;st=B_HIN}
  if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256;return[px,py,st,dir]}
 function meld(z,A){var n0=A&&A.length?A[0]|0:0;if(AUS||!S.fig.size)return A;var L=[];
- S.fig.forEach(function(v){if(v.mode===IM_HAUS||v.f<0)return;if(v.mode===IM_THEATER&&!(v.th&&TG().sicht(v)))return;if(!imFenster(z,S.FX[v.f],S.FY[v.f]))return;L.push(v)});
+ S.fig.forEach(function(v){if(v.mode===IM_HAUS||v.f<0)return;if(v.mode===IM_THEATER&&!(v.th&&DM(v).sicht(v)))return;if(!imFenster(z,S.FX[v.f],S.FY[v.f]))return;L.push(v)});
  if(!L.length)return A;var R=new Int32Array(1+(n0+L.length)*MELD);if(n0)R.set(A.subarray(1,1+n0*MELD),1);R[0]=n0+L.length;
  for(var i=0;i<L.length;i++){var v=L[i],o=1+(n0+i)*MELD,p=lage(z,v);R[o]=KENNUNG+(v.id&0x3fffffff);R[o+1]=p[0];R[o+2]=p[1];R[o+3]=p[2];R[o+4]=(v.typ*3+v.id%3)%60;R[o+5]=-1;R[o+6]=p[4]|0;R[o+7]=p[3];R[o+8]=-1}
  return R}
@@ -126,6 +129,6 @@ function figur(id){return S.fig.get(id)||null}
 function lageFeld(v){return v&&v.f>=0?[S.FX[v.f],S.FY[v.f]]:null}
 var PG={KENNUNG:KENNUNG,MELD:MELD,schritt:schritt,meld:meld,zaehlen:zaehlen,figur:figur,lageFeld:lageFeld,ist:function(id){return id>=KENNUNG},
  netz:function(){return{n:S.n,tor:S.tor>=0?S.poi[S.tor]:-1,attr:S.attr,bude:S.bude,bummel:S.bummel.length,ms:S.ms}},feld:function(i){return[S.FX[i],S.FY[i],S.Q[i]]},
- neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu()},an:function(x){AUS=!x}};
+ neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu()},an:function(x){AUS=!x}};
 if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARKGAESTE=PG;
 })(typeof self!=='undefined'?self:this);

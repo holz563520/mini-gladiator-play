@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a873ca2f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='5bc9b364', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -78,7 +78,14 @@ function karteZeigen(e){var cv=$('boden'),r=cv.getBoundingClientRect(),x=(e.clie
 function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,info=OBJTXT[id+'.info']||'';
  k.innerHTML=ersatz?'<b>'+esc(t('spiel.ersatzName'))+': '+esc(name)+'</b><br>'+esc(t('spiel.ersatzInfo')):'<b>'+esc(name)+'</b><br>'+esc(info);
  window.AT3SPIEL.angetippt=id;
- if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id)}      // N12i2a
+ if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id);rennKarte(id)}      // N12i2a, N12k2c1
+// ── N12k2c1 Hunderennen (rennen.js im Weltkern, Frage 'rennen'; rennhunde.js hier: Hunde auf der Karte, Rennhundkarte, Objektkarte des Dog Track). Erst geladen,
+// wenn eine Rennbahn im Komplettbau steht. AT3SPIEL.rennFrage nur für Tests. Notausschalter ?n12k2c=0 ──
+var N12K2C_AUS=/[?&]n12k2c=0/.test(location.search), RH_START=false;
+function rennKarte(id){if(!N12K2C_AUS&&window.AT3RENNHUNDE)window.AT3RENNHUNDE.karte(id,$('karte').innerHTML)}
+function rennStart(){if(N12K2C_AUS||RH_START||!KARTE)return;RH_START=true;skript('rennhunde.js','AT3RENNHUNDE').then(function(){window.AT3RENNHUNDE.start({kern:KERN,karte:KARTE,skript:skript,json:holeJson,esc:esc,sprich:sprich,
+  el:function(){return $('karte')},angetippt:function(x){if(x!==undefined)window.AT3SPIEL.angetippt=x;return window.AT3SPIEL.angetippt}})}).catch(function(e){RH_START=false;console.warn('Rennhunde:',e)})}
+window.AT3RENNSTART=rennStart;      // nur für Tests (Bahn im Hauptkern fertig gesetzt)
 // ── N12i2a Shows im Theater (theatershow.js, Rechnung im Weltkern, Frage 'show'): Objektkarte „Theatre“ zeigt Stück, Ablauf, Ruf und die letzte Reaktion,
 // solange sie offen ist (einmal je Sekunde neu). Nur Theater des Parks (Bilder theater-*). AT3SPIEL.showFrage nur für Tests. Notausschalter ?n12i2=0. ──
 var N12I2_AUS=/[?&]n12i2=0/.test(location.search), SHOW_T=null;
@@ -429,7 +436,8 @@ function karteStarten(w){sb5Layout();var sp=w.daten&&w.daten.spiel,kw=w.daten&&w
   beiKarren:function(k){if(BAUW&&!fpAn)return false;karrenKarte(k);return true},
   beiPerson:function(k){if(BAUW&&!fpAn)return false;personKarte(k);return true},
   beiTier:function(k){if(BAUW&&!fpAn)return false;tierKarte(k);return true},      // G8: Reh antippen
-  beiMeute:function(h){if(BAUW&&!fpAn)return false;hundKarte(h);return true},      // N10c2b1: eigener Hund unterwegs
+  beiMeute:function(h){if(BAUW&&!fpAn)return false;hundKarte(h);return true},
+  beiRennhund:function(h){if(BAUW&&!fpAn)return false;return window.AT3RENNHUNDE?window.AT3RENNHUNDE.hundKarte(h):false},      // N12k2c1: Rennhund antippen      // N10c2b1: eigener Hund unterwegs
   beiWild:function(k){if(BAUW&&!fpAn)return false;wildKarte(k);return true},      // T1b: Wildtier antippen → Tierprofil
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
@@ -730,7 +738,8 @@ function kbHandTipp(X,Y){var d=KBV.d;if(!KBV.handAn||!d||!d.plan)return;var r=kb
 function kbMaterial(q){if(q.stein==null)return '';var v=q.vorrat,s='<br>'+esc(t('kb.material',{s:q.stein|0,b:q.bretter|0}))+(v?' '+esc(t('kb.vorrat',{s:v[1]|0,b:v[0]|0})):'');
  if(v&&(v[1]<q.stein||v[0]<q.bretter))s+='<br><span class="schlecht">'+esc(t('kb.knapp'))+'</span>';return s}
 var KB_BSB_AUS=/[?&]n12e2c=0/.test(location.search);      // N12e2c Baustellenbild (baustellenbild.js), Notausschalter ?n12e2c=0
-function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;if(EV_O)EV_O.meld(KB_M);      // N12fb
+function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;if(KB_M&&KB_M.bauten&&KB_M.bauten.some(function(b){return b.id==='racetrack'&&b.fertig}))rennStart();      // N12k2c1
+ if(EV_O)EV_O.meld(KB_M);      // N12fb
 var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
  if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(MPS.warte){KB_WARTE=false;mpsMeld(m);m={ok:1};}      /* N12e3 */if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}
  if(KB_M&&KB_M.stufe>=1){var offen=KB_M.bauten.filter(function(b){return !b.fertig}).length;var sn=KB_M.stufe>1&&MPK_E&&MPK_E.stufen&&MPK_E.stufen[KB_M.stufe-1]?MPK_E.stufen[KB_M.stufe-1].name:'';      // N12e3: Name der Stufe ab 2
@@ -1089,7 +1098,7 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}      // N12i2a: Theater des Parks → Objektkarte mit Show
+function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}      // N12k2c1      // N12i2a: Theater des Parks → Objektkarte mit Show
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
  if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';

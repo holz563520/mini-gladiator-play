@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='a873ca2f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='5bc9b364', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -217,6 +217,7 @@ var t0=performance.now();
   if(FAUST&&lod<STUFEN){if(FAUST.malen(FAPI,CX,CY,Z,W,H))weiter=true}      // N14b2: Faust des Lanista (faust.js)
   tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht)weiter=true}      // G8: Rehe
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
+  if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H))weiter=true;M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
@@ -582,6 +583,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // Bild: Ersatzbild der Art „hund“ (wie die Wildhunde, T1b) dunkler und mit rotem Halsband (eigene Hunde), bis T4 die Tierbilder bringt. Nur Hunde im Bild werden
  // gezeichnet; laufen welche im Bild, zeichnet ein eigener Zeitgeber nach. Antippen meldet den Hund (o.beiMeute). Notausschalter ?n10c2b=0 (spiel.js schickt nichts). ──
  var MEUTE=[], meT=0, ME_MS=50, MBILD=null;
+ // N12k2c1 Hunderennen: rennhunde.js hängt sich mit rennhunde(f) ein und malt die Renner selbst (Bild der eigenen Meute, nur Hunde im Bild). Notausschalter ?n12k2c=0
+ var RENNH=null, RHAPI={g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
  function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob)plan()}
  function meLage(t,tk){var HL=window.AT3HATZZUG;if(HL&&HL.lage){var q=HL.lage(t,tk);return[q[0],q[1],!!q[2]]}var x0=t.x0+.5,y0=t.y0+.5,x1=t.x+.5,y1=t.y+.5,f,d=x1-x0;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;
   if(t.zu===0)f=(tk-t.ab)/Math.max(1,t.an-t.ab);else if(t.zu===1)f=1;else f=1-(tk-(t.heim-t.t))/Math.max(1,t.t);f=Math.max(0,Math.min(1,f));
@@ -639,8 +642,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function innenDauer(h,s){var B=BINFO,P=B.S.plaetze[s],x0=h[0]-B.x;x0-=Math.round(x0/WX)*WX;var hx=x0*16+8,hy=(h[1]-B.y)*16+8,dx=Math.abs(P[0]-hx),dy=Math.abs(P[1]-hy),d=Math.max(dx,dy)+(Math.min(dx,dy)>>1);return TREPPE+Math.floor(d*25/16)}
  // AR2c2: Lage eines Zuschauers jetzt (Karte und First Person gemeinsam): {x,y (Welt), zp (Höhe in Kartenpunkten), sitzt, innen, re (Kartenreihe), geht}, null = nicht zeigen
  function besLage(e,id,t,B,hc){var gh=false,x,y,zp,sitzt=false,innen=false,re,f=Math.min(1,Math.max(0,besDt>0?(t-besT)/besDt:1)),pr=e.pr0+(e.pr-e.pr0)*f;
-   if(e.st===11||e.st===12){var LT=perLage(e,t,besT,besDt),hT=hoeheBei(umX(Math.floor(LT[0])),Math.floor(LT[1]));if(hT==null)hT=cam.z;var dT=e.dir&3;      // N12i1b: Parkgast im Theater (theatergaeste.js), Höhe in pr
-    return{x:LT[0],y:LT[1],zp:hT*8+pr,sitzt:e.st===12,innen:true,re:dT===0||dT===2?0:1,geht:e.st===11,th:1,dz:pr/32,hx:dT===0?1:dT===3?-1:0,hy:dT===1?1:dT===2?-1:0}}
+   if(e.st===11||e.st===12||e.st===13){var LT=perLage(e,t,besT,besDt),hT=RENNH&&RENNH.hoehe?RENNH.hoehe(RHAPI,LT[0],LT[1]):null;if(hT==null)hT=hoeheBei(umX(Math.floor(LT[0])),Math.floor(LT[1]));      // N12k2c1: auf der Rennbahn Höhe des Bilds
+   if(hT==null)hT=cam.z;var dT=e.dir&3;      // N12i1b: Parkgast im Theater (theatergaeste.js), Höhe in pr
+    return{x:LT[0],y:LT[1],zp:hT*8+pr,sitzt:e.st===12,innen:true,re:dT===0||dT===2?0:1,geht:e.st===11,steht:e.st===13,th:1,dz:pr/32,hx:dT===0?1:dT===3?-1:0,hy:dT===1?1:dT===2?-1:0}}
    if((e.st===B_HINEIN||e.st===B_HINAUS||e.st===B_SITZT)&&B&&e.sitz>=0&&e.sitz<B.S.plaetze.length){innen=true;
     if(e.st===B_SITZT){var P=B.S.plaetze[e.sitz];x=B.x+P[0]/16;y=B.y+P[1]/16;zp=hc*8+P[4]-4;sitzt=true;var cdx=(B.cx-x)-(B.cy-y);re=cdx>=0?0:1}
     else{var h=e.st===B_HINEIN?B.ein:B.aus;if(!h)return null;var T=innenDauer(h,e.sitz),tt=pr/256*T;if(e.st===B_HINAUS)tt=T-tt;
@@ -657,7 +661,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-zp-CY)/Z+H/2;e.sx=-1e9;if(FAUST&&!sitzt){var fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
    if(!innen&&AN){var cxw=AN.x+.5,cyw=AN.y+.5;cxw+=Math.round((x-cxw)/WX)*WX;if(x+y<cxw+cyw){var Bb=AN.B,u=(sx-AN.sx)*AN.Z/(Bb.w/2),v=(sy-(AN.sy-(Bb.ay-Bb.h/2)/AN.Z))*AN.Z/(Bb.h/2);if(u*u+v*v<=1){hinten++;return}}}      // hinter dem Ring
    n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}
-   var lauf=!sitzt&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
+   var lauf=!sitzt&&!lg.steht&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
    var SZ=window.AT3SITZSPIEL;if(SZ){var zs=SZ.zustand(id,sitzt,t,sx,sy,re);if(zs&&SZ.karte(g,e.typ,zs,nS,Z))return}      // N12i1c2: ganze Sitzbilder (sitzspiel.js), sonst wie bisher
    if(nS){BSEEN.set(e.typ,t);var Mp=BN[nS],Q=Mp.get(e.typ),QK=BNK[nS],qs=1;if(!Q&&nS===4){Q=BN[2].get(e.typ);QK=BNK[2];qs=2}
     if(!Mp.has(e.typ)&&F&&ruht&&!nf[e.typ]&&Mp.size+nfl.length<BNHART[nS]){nf[e.typ]=1;nfl.push(e.typ)}      // erst Kartenblatt, dann Nahblatt
@@ -937,7 +941,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(o.beiBesucher&&!WZ_AKTIV()){var bb=besucherBei(cx,cy);if(bb&&o.beiBesucher(bb)!==false)return}      // AR2b: Zuschauer
   if(o.beiKarren&&!WZ_AKTIV()){var kk=karrenBei(cx,cy);if(kk&&o.beiKarren(kk)!==false)return}
   if(o.beiTier&&!WZ_AKTIV()){var tt=tierBei(cx,cy);if(tt&&o.beiTier(tt)!==false)return}      // G8
-  if(o.beiMeute&&!WZ_AKTIV()){var mh=meuteBei(cx,cy);if(mh&&o.beiMeute(mh)!==false)return}      // N10c2b1: eigener Hund → Hundekarte
+  if(o.beiMeute&&!WZ_AKTIV()){var mh=meuteBei(cx,cy);if(mh&&o.beiMeute(mh)!==false)return}
+  if(RENNH&&o.beiRennhund&&!WZ_AKTIV()){var rh=RENNH.bei(RHAPI,cx,cy);if(rh&&o.beiRennhund(rh)!==false)return}      // N12k2c1      // N10c2b1: eigener Hund → Hundekarte
   if(o.beiWild&&!WZ_AKTIV()){var wt=wildBei(cx,cy);if(wt&&o.beiWild(wt)!==false)return}      // T1b: Wildtier → Tierprofil
   if(o.beiFest&&!WZ_AKTIV()){var fe=festBei(cx,cy);if(fe&&o.beiFest(fe)!==false)return}      // G9c1: Marktstand
   feldBei(cx,cy).then(function(fd){var r=fd&&fd.bau&&fd.bau.raum;                              // G5b: Gebäude antippen schaltet in 1× sein Dach auf/zu (wie 2.0)
@@ -983,6 +988,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
+  rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
   wer:function(cx,cy){if(WZ_AKTIV()||glob||cam.lod>=STUFEN)return null;var p=personBei(cx,cy);if(p)return{art:'p',k:p};var b=besucherBei(cx,cy);if(b){var e=BESU.get(b.id);b.sitzt=!!(e&&e.sitzt);return{art:'b',k:b}}return null},      // N14b2: wer liegt unter dem Finger
   festRaster:function(an){FR_AUS=!an;FRAS=null;plan();return!FR_AUS},      // N12e0c: Raster der festen Bilder an/aus (Messung)
