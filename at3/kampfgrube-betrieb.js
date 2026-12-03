@@ -97,7 +97,7 @@ function rechne(o,a,k){var key=a+':'+k.nr;if(HK.offen[key]||HK.fertig[key])retur
    HK.letzt={w:w,ms:E.rechenMs};HK.n++;HK.fertig[key]=1;delete HK.offen[key];return o.befehl('grubeKampf',w)})})})
  .catch(function(x){delete HK.offen[key];HK.fertig[key]=1;HK.fehler++;if(root.console)console.warn('Fighting Pit:',x)})}
 function hauptkern(o){if(HK.an||AUS)return HK;HK.an=true;
- (function takt(){if(!HK.an)return;Promise.resolve(o.frage()).then(function(d){var L=d&&d.kg||[];L.forEach(function(x){if(x.kampf)rechne(o,x.a,x.kampf)})},function(){})
+ (function takt(){if(!HK.an)return;Promise.resolve(o.frage()).then(function(d){var L=d&&(d.kg||d.grube&&d.grube.kg)||[];L.forEach(function(x){if(x.kampf)rechne(o,x.a,x.kampf)})},function(){})      // Spielbarkeit 2: im Spiel kommt die Weltkern-Antwort {art:'leute',grube:{kg}} (spiel.js), vorher nie ein Kampf gerechnet
   .then(function(){setTimeout(takt,o.takt||2000)})})();return HK}
 // ── Hauptkern: Zeilen der Objektkarte (T = Texte aus sprache/kampfgrube-en.json) ──
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
