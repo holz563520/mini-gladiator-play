@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='de10acd8', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='1375dabe', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -456,7 +456,8 @@ function mpParks(){var g=GLAD,A=g&&g.arena;if(A&&A.platz&&A.x!=null)return[{id:'
 function mpStarten(st){MP_STAND=st||null;if(MP_AUS||MP_O)return;skript('meineorte.js','AT3MEINEORTE').then(function(){var M=window.AT3MEINEORTE;
  return M.starten({kopf:$('zoomRaus')&&$('zoomRaus').parentNode,karte:function(){return KARTE},parks:mpParks,stand:MP_STAND,json:holeJson,
   stadt:function(k,auf){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,auf)})}}).then(function(){MP_O=M})}).catch(function(e){console.warn('My Places:',e)})}
-function karteStarten(w){sb5Layout();var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
+function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // SB17
+ var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
  if(sp&&sp.start)START=sp.start;
  mpStarten(sp&&sp.mp);   // N19
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
@@ -674,12 +675,23 @@ function anschluss(){if(KAL)return KAL;KAL=new Promise(function(ok,no){if(window
 function herkunftText(g){var h=g.her,b=g.geb;if(!h)return '';var a=t('glad.ort.'+h.art);return b&&b.ortId!==h.ortId?t('glad.her2',{o:h.name,a:a,b:b.name}):t('glad.her1',{o:h.name,a:a})}
 // N12f2c: Bauhütte, Baumeister und Plantisch (plantisch.js, erst wenn der Weltkern den Platz der Bauhütte meldet). Notausschalter ?n12f2c=0
 var PT_AUS=/[?&]n12f2c=0/.test(location.search), PT_ARTEN={'drafting-shed':1,'baumeister-figur':1,'bm-zeichen':1}, PT_O=null, PT_L=null, PT_STAND=null, FEST_BASIS=[];
+// ── SB17 Ruhm am Plantisch (05.12.2026, Empfehlung ohne Rückfrage): Ruhm = Schulruhm aus der Arena (1.0 fame in der Aufstellung, unter 0 zählt 0) + Ruhm der
+// Hall of the Fallen (Besuche und Kerzen, totenhalle-betrieb.js), höchstens 150 (erfindungen.json ruhm.max). Schulruhm beim Laden aus dem Spielstand und nach jedem
+// Arenakampf aus dem Ergebnis (arenaSenden), Hallenruhm beim Laden und höchstens alle 15 s per Frage 'halle', nur wenn eine Halle steht. Bauhütte folgt der Parkstufe
+// (Stufe 1 → 1, 2 → 2, ab 3 → 3; eine eigene Ausbaustufe der Hütte gibt es noch nicht, vorher stand sie fest auf 1 und sperrte Theater und Dog Track). Notausschalter ?sb17=0 ──
+var SB17_AUS=/[?&]sb17=0/.test(location.search), RUHM={s:0,h:0,t:0,l:false};
+function ruhmStand(k){RUHM.s=0;RUHM.h=0;RUHM.t=0;try{var f=k&&k.gla&&k.gla.ar&&k.gla.ar.auf&&k.gla.ar.auf.fame,g=k&&k.pbt&&k.pbt.tf&&k.pbt.tf.ges;if(typeof f==='number'&&isFinite(f))RUHM.s=f;if(Array.isArray(g)&&typeof g[5]==='number')RUHM.h=g[5]}catch(e){}}
+function ruhmAuf(a){if(a&&typeof a.fame==='number'&&isFinite(a.fame))RUHM.s=a.fame}
+function ruhmHalle(){var n=Date.now();if(RUHM.l||n-RUHM.t<15000||!KERN||!KERN.leute||!KB_M||!KB_M.bauten||!KB_M.bauten.some(function(b){return b.id==='hall-of-dead'&&b.fertig}))return;RUHM.t=n;RUHM.l=true;
+ KERN.leute({frage:'halle'}).then(function(d){var g=d&&d.halle&&d.halle.ges;if(g&&typeof g.ruhm==='number')RUHM.h=g.ruhm;RUHM.l=false},function(){RUHM.l=false})}
+function sb17Ruhm(){if(SB17_AUS)return 0;ruhmHalle();return Math.min(150,Math.max(0,RUHM.s)+Math.max(0,RUHM.h|0))}
+function sb17Huette(){if(SB17_AUS)return 1;var p=KB_M&&KB_M.bauten&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0;return Math.max(1,Math.min(3,p))}
 function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH.fest(GLAD.bauhuette):[]}
 function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST))}      // N10e2b: LUP_FEST
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a;if(a==='plantisch')sb8Weg()},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
-  parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:function(){return 1},ruhm:function(){return 0},baustelle:kbBaustelle,befehl:function(a,w){KERN.befehl(a,w)}})})      // N12f2c2a; N12f2c2b: befehl für den Probelauf (bmProbe)
+  parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:sb17Huette,ruhm:sb17Ruhm,baustelle:kbBaustelle,befehl:function(a,w){KERN.befehl(a,w)}})})      // N12f2c2a; N12f2c2b: befehl für den Probelauf (bmProbe)
   .then(function(P){PT_O=P;P.quelle(ptQuelle);evLaden();if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
 // (Masterplan und Standortsuche auf dem echten Gelände um den Marktstand) und zeigt ihn seit N12fa als Geistervorschau (unten) mit fünf Aktionen. Erst die Bestätigung schickt den Befehl kbBauen; der Weltkern prüft alles noch einmal. Fertige Gebäude kommen als
@@ -1078,7 +1090,8 @@ function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q
 // ── G9d3 Ergebnis und Folgen (Thomas 17.11.2026). Ergebnis genau einmal mit arenaErgebnis in den Weltkern, dazu Spektakel (×100) und Ruhmfaktor (×1000) aus 1.0 für die
 // Tickets (arena.js). Ist der Kampf fällig, fragt das Spiel: ansehen (Kampffenster wie G9d2) oder nur Ergebnis (KA.arena im Kampfkern, ohne Fenster, die Weltuhr läuft
 // weiter, danach kurzer Ergebnisbericht). Solange die Frage offen ist, steht die Weltuhr. ──
-function arenaSenden(D,erg){KERN.befehl('arenaErgebnis',{id:D.termin.id,praemie:Math.max(0,erg.praemie|0),gewonnen:erg.gewonnen?1:0,auf:erg.auf||null,
+function arenaSenden(D,erg){ruhmAuf(erg&&erg.auf);      // SB17
+ KERN.befehl('arenaErgebnis',{id:D.termin.id,praemie:Math.max(0,erg.praemie|0),gewonnen:erg.gewonnen?1:0,auf:erg.auf||null,
   spekt:Math.max(0,Math.min(100000,Math.round((+erg.spekt||1)*100))),ruhm:Math.max(0,Math.min(10000,Math.round((+erg.ruhmMul||1)*1000))),angesehen:erg.angesehen===false?0:1,
   einheiten:erg.einheiten.map(function(u){return{key:u.key,g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache}})})}
 // SB12: „The crowd is seated“ nur, wenn wirklich jemand sitzt (große Arena mit echten Zuschauern); Notausschalter ?sb12=0
