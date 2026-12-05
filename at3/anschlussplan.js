@@ -9,6 +9,10 @@
 // SB7 (30.11.2026): Steht das Eingangshäuschen hinter einem Weg (die Schlange darf keinen Weg kreuzen) oder findet der Weg vom Tor das Ausgangshäuschen nicht, versetzt
 // der Plan das Häuschen auf das nächste passende Feld (Regeln wie arenaHaus, möglichst 8 Felder Schlange), kostenlos wie von Hand; Tor direkt am Weg = Meldung
 // gate_on_path (Arena versetzen). Notausschalter ?sb7=0 (Plan wie vorher).
+// SB18 (05.12.2026): Ein Dienstweg (Klasse dienstweg, z. B. hinter den Bauten des Komplettbaus) ist für Gäste kein Weg (Path sense, kbstufe.js). Bisher zählte er
+// im Plan als Wegnetz: das Ausgangshäuschen blieb an einem Dienstweg stehen bzw. der Weg vom Tor lief über ihn, Path sense meldete „exit_blocked“. Jetzt ist er
+// im Plan eigene Feldart DW: kein Netz für die Häuschen (Teil 3 legt dann einen Kiesweg bis an einen Besucherweg), nicht begehbar für Weg und Schlange, versetzte
+// Häuschen nur neben einen Besucherweg (oder auf freies Land mit Weg zum Netz). Für die Regelprobe zählt er weiter als Weg (wie attraktion.js). Notausschalter ?sb18=0.
 // Suche: Breitensuche mit Kosten 0 (vorhandener Weg) / 1 (neues Feld), höchstens MAX_BESUCH Felder und MAX_LANG Felder Länge je Teil; nichts hängt von der
 // Weltgröße ab (Regel 14). Kerne: nur Weltkern (und Node-Tests), Rechnung nur auf Nachfrage bzw. beim Bestätigen (Regel 13).
 // Wiederverwendet: Tormodus, Felder vor dem Tor und Häuschen aus attraktion.js (N12cb), Regelprüfung aus gebaeuderegeln.js (N12ca), Bodenregeln, Preis und
@@ -20,9 +24,9 @@ function ATT(){return root.AT3ATT||(typeof module!=='undefined'&&module.exports?
 function GRG(){return root.AT3REGELN||(typeof module!=='undefined'&&module.exports?require('./gebaeuderegeln.js'):null)}
 function GES(){return root.AT3GEST||(typeof module!=='undefined'&&module.exports?require('./gestaltung.js'):null)}
 function ARN(){return root.AT3ARENA||(typeof module!=='undefined'&&module.exports?require('./arena.js'):null)}      // SB7: Häuschen versetzen wie arenaHaus
-var AUS=!!(root.location&&/[?&]n12gb=0/.test(root.location.search||'')), SB7=!(root.location&&/[?&]sb7=0/.test(root.location.search||''));
+var AUS=!!(root.location&&/[?&]n12gb=0/.test(root.location.search||'')), SB7=!(root.location&&/[?&]sb7=0/.test(root.location.search||'')), SB18=!(root.location&&/[?&]sb18=0/.test(root.location.search||''));
 var ST=64, WX=ST*9600, WY=ST*4800, DX=[0,-1,0,1], DY=[-1,0,1,0], MAX_BESUCH=6144, MAX_LANG=64, MIN_Q=8;
-var FREI=0, W=1, Q=2, SPERR=3, BAUM=4, RODEN=1;      // SB7: BAUM = Baum im Weg (wird für den Anschluss gefällt), RODEN = Gold je Baum (Vorschlag)
+var FREI=0, W=1, Q=2, SPERR=3, BAUM=4, DW=5, RODEN=1;      // SB18: DW = Dienstweg (für Gäste kein Weg)      // SB7: BAUM = Baum im Weg (wird für den Anschluss gefällt), RODEN = Gold je Baum (Vorschlag)
 function fk(a){return a===FREI?1:a===BAUM&&SB7?2:-1}
 var WEG_ART='kiesweg', WEG_KL='nebenweg', Q_ART='warteweg', BYTE={kiesweg:2|(2<<6),warteweg:5};
 var GRUENDE={no_queue_to_gate:1,no_path_from_gate:1,house_not_at_street:1};
@@ -31,9 +35,10 @@ function rel(X,x0){var d=X-x0;if(d<-WX/2)d+=WX;else if(d>WX/2)d-=WX;return d}
 function k(X,Y){return Y*WX+um(X)}
 function anlage(z){var r=z&&z.gla&&z.gla.ar;return r&&r.anl&&r.anl.x>=0?r.anl:null}
 // Feldart für die Suche: P = geplante Felder (Schlüssel → W/Q), sonst Bauwerk/Wegschicht/Weltstraße/Boden der Welt
-function arten(z,P){var C=new Map(),B=BAU(),M=new Map();
+function arten(z,P,dw){      // SB18: dw = Dienstweg als eigene Feldart (nur der Arena-Anschluss; Tür- und Budenanschluss wie bisher)
+ var C=new Map(),B=BAU(),M=new Map();
  return function(X,Y){X=um(X);if(Y<0||Y>=WY-1)return SPERR;var kk=Y*WX+X,p=P.get(kk);if(p)return p;if(M.has(kk))return M.get(kk);var a;
-  if(B.feld(z,X,Y))a=SPERR;else{var v=B.wegAt(z,X,Y);if(v)a=(v&7)===5?Q:W;else if(B.wegTyp(z,X,Y,C)>10)a=W;else{var bw=B.bodenWeg(z,X,Y,C);a=typeof bw!=='string'?FREI:bw==='nature'&&typeof B.anlageBoden(z,X,Y,C,0)!=='string'?BAUM:SPERR}}      // SB7: Baum (nicht Fels) = BAUM
+  if(B.feld(z,X,Y))a=SPERR;else{var v=B.wegAt(z,X,Y);if(v)a=(v&7)===5?Q:dw&&(v>>6)===B.KLASSE.dienstweg?DW:W;else if(B.wegTyp(z,X,Y,C)>10)a=W;else{var bw=B.bodenWeg(z,X,Y,C);a=typeof bw!=='string'?FREI:bw==='nature'&&typeof B.anlageBoden(z,X,Y,C,0)!=='string'?BAUM:SPERR}}      // SB7: Baum (nicht Fels) = BAUM
   M.set(kk,a);return a}}
 // Breitensuche mit Kosten 0/1 (Eimer je Kosten). kosten(X,Y) → 0, 1 oder −1 (gesperrt); ziel(X,Y) → true. Gibt die Feldliste [X,Y,…] vom Start bis zum Ziel oder null.
 function suche(starts,kosten,ziel){var D=new Map(),V=new Map(),L=new Map(),E=[[]],n=0,i,s;
@@ -51,7 +56,7 @@ function neben(f,X,Y,code){for(var s=0;s<4;s++)if(f(X+DX[s],Y+DY[s])===code)retu
 function regel(A){return{id:A.id,art:'attraktion',zugang:'tor',w:A.w,h:A.h,seite:'s',breite:2,haeuschen:true,schlange:true,reserve:0,liefer:null,anstehen:0,
  tor:{ein:A.tor.ein,aus:A.tor.aus},ausbau:null,schlangeMax:ATT().MAX_SCHLANGE,anlage:null}}
 function probe(z,rec,f,E,U){var R=GRG(),A=ATT().ANLAGEN[rec.typ];if(!A.ap)A.ap=R.plan(regel(A),0,0,0);
- function feld(i,j){var X=um(rec.x+i),Y=rec.y+j;if(ATT().innen(rec,X,Y))return R.FREI;var a=f(X,Y);return a===Q?R.SCHLANGE:a===W?R.WEG:R.FREI}
+ function feld(i,j){var X=um(rec.x+i),Y=rec.y+j;if(ATT().innen(rec,X,Y))return R.FREI;var a=f(X,Y);return a===Q?R.SCHLANGE:a===W||a===DW?R.WEG:R.FREI}      // SB18: Dienstweg zählt für die Regel wie attraktion.js
  function lok(h){return h?[rel(h[0],rec.x),h[1]-rec.y]:null}
  var e=R.pruefen(A.ap,feld,{ein:lok(E||rec.ein),aus:lok(U||rec.aus)});return e.fehler.map(function(x){return x.grund})}
 // Gerade Stücke aus neuen Feldern (Pfadreihenfolge) als Rechtecke für bauWeg
@@ -66,7 +71,9 @@ function stuecke(F){var S=[],i=0;while(i<F.length){var x0=F[i],y0=F[i+1],j=i+2,a
 function aufKette(V,kx,nk){var c=kx;while(c>=0){if(c===nk)return true;c=V.get(c)}return false}
 function hausPlatz(z,rec,art,f,P,anders,min,frei){return function(X,Y,kx,V){if(min){var n=0,c=kx;while(c>=0){n++;c=V.get(c)}if(n<min)return false}for(var s=0;s<4;s++){var nx=um(X+DX[s]),ny=Y+DY[s],nk=k(nx,ny);
   if(f(nx,ny)!==FREI||P.has(nk)||aufKette(V,kx,nk)||(anders&&anders[0]===nx&&anders[1]===ny))continue;
+  if(SB18&&!frei&&!besucherNeben(f,P,nx,ny))continue;      // SB18: nicht nur an einem Dienstweg
   var h=ATT().hausPruefen(z,rec,art,nx,ny,frei);if(h.ok){V.platz=[h.x,h.y,h.seite,frei?1:0];return true}}return false}}
+function besucherNeben(f,P,X,Y){for(var s=0;s<4;s++){var nx=um(X+DX[s]),ny=Y+DY[s];if(f(nx,ny)===W&&!P.has(k(nx,ny)))return true}return false}
 function umsuche1(starts,kosten,ziel){var V0=null,L=suche(starts,kosten,function(X,Y,kx,V){V0=V;return ziel(X,Y,kx,V)});return L&&V0&&V0.platz?{L:L,h:V0.platz}:null}
 // Schlange möglichst mit MIN_Q Feldern (sonst stauen sich die Zuschauer schon am Häuschen), sonst die kürzeste; Weg vom Tor immer der kürzeste. frei (nur im
 // zweiten Durchgang, Weg vom Tor schon geplant): Häuschen auch auf freiem Land, den Weg zum Netz plant Teil 3 mit (er darf am geplanten Weg vom Tor entlanglaufen).
@@ -77,7 +84,7 @@ function hash(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 function plan1(z,vorn){var rec=anlage(z);if(!rec)return{fehler:'unplaced'};if(!rec.m||!ATT().ANLAGEN[rec.typ].tor)return{fehler:'old_layout'};
  if(!z.wg||!z.wg.ans)return{fehler:'no_world'};ATT().zustand(z,rec);
  if(rec.offen)return{fehler:'open'};if(!rec.ein)return{fehler:'no_entrance'};if(!rec.aus)return{fehler:'no_exit'};
- var P=new Map(),f=arten(z,P),tv=ATT().torVor(rec),ev=tv[0],av=tv[1],ek=k(ev[0],ev[1]),ak=k(av[0],av[1]),T=[],fehlt=[],HS=[],ein=rec.ein,aus=rec.aus,vorher=probe(z,rec,f);
+ var P=new Map(),f=arten(z,P,SB18),tv=ATT().torVor(rec),ev=tv[0],av=tv[1],ek=k(ev[0],ev[1]),ak=k(av[0],av[1]),T=[],fehlt=[],HS=[],ein=rec.ein,aus=rec.aus,vorher=probe(z,rec,f);
  function merk(zweck,art,L,code){var N=[],Bm=[];for(var i=0;i<L.length;i+=2){var a=f(L[i],L[i+1]);if(a===FREI||a===BAUM)N.push(L[i],L[i+1]);if(a===BAUM)Bm.push(L[i],L[i+1]);P.set(k(L[i],L[i+1]),code)}T.push({zweck:zweck,art:art,felder:N,alle:L,baum:Bm})}
  function s1(){
  // 1. Schlange: vom Feld vor Tür IN über Queue Path oder freies Land bis an das Eingangshäuschen (nie über normale Wege, nie vor Tür OUT)
@@ -177,6 +184,6 @@ function planKb(z,ziel){if(KB_AUS)return{aus:true};var id=kbId(ziel),kb=z.kb,b=n
 var planTuer0=planTuer,tuerOk0=tuerOk;
 tuerOk=function(ziel){return kbId(ziel)?!KB_AUS:tuerOk0(ziel)};
 planTuer=function(z,ziel){return kbId(ziel)?planKb(z,ziel):planTuer0(z,ziel)};
-var AN={sb7:function(v){SB7=!!v},GRUENDE:GRUENDE,planTuer:planTuer,planKb:planKb,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
+var AN={sb7:function(v){SB7=!!v},sb18:function(v){SB18=!!v},GRUENDE:GRUENDE,planTuer:planTuer,planKb:planKb,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=AN;else root.AT3ANSCHLUSS=AN;
 })(typeof self!=='undefined'?self:this);
