@@ -16,6 +16,10 @@
 // Kerne: Rechnung im Weltkern (Regel 13), das Nachrechnen für die Karte im Hauptkern einmal je Rennen (6 Hunde × ~600 Bilder, unter 2 ms).
 // Kosten (Regel 14): je Sekunde fest je fertiger Rennbahn (höchstens 4 gemeldet), ein Rennen je PERIODE; nichts wächst mit der Welt.
 // Notausschalter ?n12k2c=0 (keine Rennen, Zuschauer verschwinden wie bisher im Gebäude).
+// SB16 (05.12.2026): Hat der Zwinger weniger als MIN_FELD Hunde, läuft keine leere Bahn mehr: Zuschauer leihen ihre Straßenköter für ein „Mutt Derby“ (ERSATZ_FELD Läufer
+// zusammen mit dem eigenen Hund, Stufe 0, schwach, je Rennen fest aus dem Seed). Geliehen, nicht gekauft, gehören nie dem Park und gehen nach dem Rennen heim (Regel 24 bleibt).
+// Die Objektkarte sagt dann klar, dass im Zwinger Hunde fehlen und wo man sie fängt. Wetten und Kasse wie bei echten Rennen. Siege der Köter zählen nicht in die Bahnstatistik.
+// Notausschalter nur dafür ?sb16=0 (dann wieder „no race“ wie vorher). Empfehlung ohne Rückfrage, Zahlen sind Vorschläge (Regel 11).
 (function(root){
 'use strict';
 var STAND=1, SEK=20, M31=2147483647, MAX_GOLD=100000000, FPS=30;
@@ -24,6 +28,12 @@ var PERIODE=2400, START=1240, LAUF_ENDE=1840, SIEG_ENDE=1960;      // 120 s: Ein
 var DIST=250, SPUREN=6, MIN_FELD=2, EINSATZ=1, MARGE=15, VOLL=200, Q_MIN=11, Q_MAX=990, BOXEN_VOR=200;      // Strecke in m (1.0 „Dorfrennen“), Quote in Zehnteln
 var PH_EIN=0, PH_LAUF=1, PH_SIEG=2, PH_AUS=3;
 var AUS=!!(root.location&&/[?&]n12k2c=0/.test(root.location.search||''));
+var ERSATZ_FELD=4, ERSATZ_AUS=!!(root.location&&/[?&]sb16=0/.test(root.location.search||''));      // SB16, Vorschlag (Regel 11)
+var KOETER=['Scab','Mange Pie','Old Limp','Tripe Breath','Wobbles','Sir Itchalot','Cart-Dodger','Three-Legs Larry','Gutter Prince','Flea Cathedral','Bonebreath',"Nobody's Rex"];
+// Texte für SB16 (rennen-en.json darf in diesem Schritt nicht angefasst werden; steht dort ein gleichnamiger Text, gilt der)
+var TX16={ersatz:"Mutt Derby: the kennels hold {n} caught dog(s), so the punters lent their own curs. Nobody bought anything; the mutts go home after, if they still have one.",
+ ersatzInfo:"Want real races? Catch dogs at your kennels (Dog catching, Septimus Rabies). Two caught dogs and the track is yours again.",
+ ersatzHund:"{name}, a punter's mutt, lent for one race. Not yours, not for sale, not caught."};
 function h32(seed,a,s){var h=2166136261,i,t=seed+':'+a+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function cl(v,a,b){return Math.min(b,Math.max(a,v))}
 function ist(z,a){var k=z&&z.kb,b=k&&k.bauten[a];return !AUS&&!!b&&b.id==='racetrack'}
@@ -71,6 +81,12 @@ function quoten(F){if(!F.length)return[];var key=F.map(function(d){return d.id+'
  var q=w.map(function(x){return cl(Math.floor(10*(100-MARGE)/100/(x/s)),Q_MIN,Q_MAX)});if(QC.size>64)QC.clear();QC.set(key,q);return q.slice()}
 // Ein ganzes Rennen aus Feld und Seed (Weltkern und Hauptkern rechnen dasselbe)
 function rennen(F,seed){return simulate(F,DIST,seed>>>0)}
+// SB16: Feld mit geliehenen Kötern auffüllen, wenn der Zwinger zu wenig Hunde hat (je Rennbahn a und Rennen nr fest)
+function koeter(d){return!!d&&typeof d.id==='string'&&d.id.indexOf('koeter:')===0}
+function mitErsatz(z,a,nr,F){if(AUS||ERSATZ_AUS||!F||F.length>=MIN_FELD||!z)return F;var L=F.slice(),b=h32(z.seed>>>0,a,'kt'+nr)%KOETER.length,i=0;
+ while(L.length<ERSATZ_FELD){var h=h32(z.seed>>>0,a,'kt'+nr+':'+i),w=werte(h,0);
+  L.push({id:'koeter:'+h.toString(36),name:KOETER[(b+i*5)%KOETER.length],stufe:0,seed:h,tempo:w.tempo,ausdauer:w.ausdauer});i++}
+ return L}
 function rseed(z,a,nr){return h32(z.seed>>>0,a,'rn'+nr)}
 
 // ── Spielstand je Rennbahn (Index in z.kb.bauten) ──
@@ -79,7 +95,7 @@ function T(z){var t=z.pbt;if(!t)return null;return t.rn||(t.rn=neu())}
 function eintrag(t,a){return t.v[a]||(t.v[a]={w:0,nr:-1,n:0,f:[],q:[],s:[],sg:-1,pl:[],zt:0,ein:0,aus:0,g:0,nrA:-1,sieg:{}})}
 // Zuschauer eines Einlasses (parkbetrieb.js); wer während Lauf und Siegerehrung kommt, wettet aufs nächste Rennen
 function einlass(z,a,n){if(!n||!ist(z,a))return;var t=T(z);if(!t)return;var e=eintrag(t,a);e.w=Math.min(VOLL*2,e.w+n)}
-function startRennen(z,a,e,nr){e.nr=nr;e.n=Math.min(VOLL,e.w);e.w=Math.max(0,e.w-e.n);e.f=feld(z);e.q=quoten(e.f);e.s=e.f.map(function(){return 0});e.sg=-1;e.pl=[];e.zt=0;e.ein=0;e.aus=0;e.g=0;
+function startRennen(z,a,e,nr){e.nr=nr;e.n=Math.min(VOLL,e.w);e.w=Math.max(0,e.w-e.n);e.f=mitErsatz(z,a,nr,feld(z));e.q=quoten(e.f);e.s=e.f.map(function(){return 0});e.sg=-1;e.pl=[];e.zt=0;e.ein=0;e.aus=0;e.g=0;
  if(e.f.length<MIN_FELD)return;var R=rennen(e.f,rseed(z,a,nr));e.sg=R.order[0];e.pl=R.lanes.map(function(l){return l.place});e.zt=Math.round((R.lanes[e.sg].time||0)*100);
  var w=e.q.map(function(q){return 1000/q}),ws=w.reduce(function(x,y){return x+y},0);      // Wetten: Favorit beliebter
  for(var i=0;i<e.n;i++){var r=(h32(z.seed>>>0,a,'w'+nr+':'+i)%10000)/10000*ws,k=0;while(k<w.length-1&&r>=w[k]){r-=w[k];k++}e.s[k]++}
@@ -89,7 +105,7 @@ function abrechnen(z,t,e,th){var g=e.ein-e.aus,bau=z.bau;th.ges.rennen++;
  th.ges.einsatz+=e.ein;th.ges.aus+=e.aus;
  if(g>0){t.heute.gold+=g;t.ges.gold+=g;t.offen=Math.min(MAX_GOLD,t.offen+g);th.ges.haus+=g}
  else if(g<0){var c=bau?Math.min(bau.gold,-g):0;if(bau&&c){bau.gold-=c;bau.zaehler++}g=-c;th.ges.verlust+=c}
- e.g=g;var id=e.f[e.sg].id;e.sieg[id]=Math.min(M31,(e.sieg[id]|0)+1);var ks=Object.keys(e.sieg);if(ks.length>32)delete e.sieg[ks[0]]}
+ e.g=g;if(koeter(e.f[e.sg]))return;var id=e.f[e.sg].id;e.sieg[id]=Math.min(M31,(e.sieg[id]|0)+1);var ks=Object.keys(e.sieg);if(ks.length>32)delete e.sieg[ks[0]]}
 // ── Eine Sekunde (aus parkbetrieb.js nach den Vorstellungen; P = park(z)) ──
 function schritt(z,t,P){if(AUS||!t)return;var th=t.rn;
  for(var i=0;i<P.attr.length;i++){var a=P.attr[i];if(!ist(z,a))continue;if(!th)th=T(z);var e=eintrag(th,a),L=lauf(z.tick,a);
@@ -101,10 +117,10 @@ function phaseJetzt(z,a){if(AUS||!ist(z,a))return -1;return phase(lauf(z.tick,a)
 // Meldung an den Hauptkern (Frage „rennen“): höchstens 4 Rennbahnen, mit Feld, Seed und Startzeit, damit Karte und Objektkarte dasselbe Rennen nachrechnen
 function kurz(z){var t=z&&z.pbt&&z.pbt.rn;if(AUS||!z||!z.kb)return null;var L=[],k=z.kb;
  k.bauten.forEach(function(b,a){if(L.length>=4||!b.fertig||!ist(z,a))return;var e=t&&t.v[a]||null,R=lauf(z.tick,a),ph=phase(R.ph),jetzt=!!e&&e.nr===R.nr&&ph>PH_EIN;
-  var naechst=jetzt?null:feld(z),x=k.x0+b.x;
+  var naechst=jetzt?null:mitErsatz(z,a,R.ph>=START?R.nr+1:R.nr,feld(z)),x=k.x0+b.x,ff=jetzt?e.f:naechst;
   L.push({a:a,x:x,y:k.y0+b.y,dreh:b.dreh&3,nr:R.nr,ph:ph,tick:z.tick,start:z.tick-R.ph+START,rest:Math.ceil(((ph===PH_EIN?START:ph===PH_LAUF?LAUF_ENDE:ph===PH_SIEG?SIEG_ENDE:PERIODE)-R.ph)/SEK),
    f:jetzt?e.f:naechst,q:jetzt?e.q:quoten(naechst),s:jetzt?e.s:null,n:jetzt?e.n:Math.min(VOLL,e?e.w:0),seed:jetzt?rseed(z,a,R.nr):0,sg:jetzt&&ph>=PH_SIEG?e.sg:-1,zt:jetzt&&ph>=PH_SIEG?e.zt:0,
-   ein:jetzt?e.ein:0,aus:jetzt&&ph>=PH_SIEG?e.aus:0,g:jetzt&&ph>=PH_SIEG?e.g:0,sieg:e?Object.assign({},e.sieg):{},
+   ko:ff.filter(koeter).length,ein:jetzt?e.ein:0,aus:jetzt&&ph>=PH_SIEG?e.aus:0,g:jetzt&&ph>=PH_SIEG?e.g:0,sieg:e?Object.assign({},e.sieg):{},
    letzt:!jetzt&&e&&e.nrA>=0&&e.nrA===e.nr?(e.f.length>=MIN_FELD?{name:e.f[e.sg].name,n:e.n,ein:e.ein,aus:e.aus,g:e.g,q:e.q[e.sg]}:{leer:1}):null})});
  return{rn:L,ges:t?Object.assign({},t.ges):null,PERIODE:PERIODE,START:START,DIST:DIST}}
 // ── Spielstand (im Parkbetrieb; kaputt = verworfen, Rennbahn beginnt neu) ──
@@ -129,9 +145,12 @@ function abdruck(th,f){if(!th)return;f(-2122);GES.forEach(function(k){f(th.ges[k
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fuell(s,o){return String(s||'').replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
 function quote(q){return(q/10).toFixed(1)}
+function tx(T,k){return T[k]!=null?T[k]:TX16[k]}
 function zeile(d,T){if(!d||!d.rn||!d.rn.length||!T)return null;var H=[],S=[];
  d.rn.forEach(function(x,i){var pre=d.rn.length>1?fuell(T.nr,{n:i+1})+' ':'',ph=T['phase.'+x.ph]||'',leer=!x.f||x.f.length<MIN_FELD;
   var z1=pre+fuell(leer?T.leer:T.jetzt,{phase:ph,s:x.rest,n:x.n,hunde:x.f?x.f.length:0});H.push('<b>'+esc(z1)+'</b>');S.push(z1);
+  var ko=leer?0:x.f.filter(koeter).length;
+  if(ko){var z0=fuell(tx(T,'ersatz'),{n:x.f.length-ko});H.push('<b>'+esc(z0)+'</b><br><span class="leise">'+esc(tx(T,'ersatzInfo'))+'</span>');S.push(z0+' '+tx(T,'ersatzInfo'))}
   if(!leer){var L=x.f.map(function(h,k){return fuell(T.hund,{nr:k+1,name:h.name,quote:quote(x.q[k]||0),einsatz:x.s?x.s[k]:'–',sieg:x.sieg&&x.sieg[h.id]|0})});H.push('<span class="leise">'+esc(L.join(' · '))+'</span>')}
   else H.push('<span class="leise">'+esc(T.leerInfo)+'</span>');
   if(!leer&&x.sg>=0){var w=x.f[x.sg],z2=fuell(x.g>=0?T.sieg:T.siegVerlust,{name:w.name,quote:quote(x.q[x.sg]),zeit:(x.zt/100).toFixed(2),ein:x.ein,aus:x.aus,g:Math.abs(x.g)});H.push(esc(z2));S.push(z2)}
@@ -141,6 +160,7 @@ function zeile(d,T){if(!d||!d.rn||!d.rn.length||!T)return null;var H=[],S=[];
  return{html:H.join('<br>'),text:S.join(' ')}}
 var RN={STAND:STAND,PERIODE:PERIODE,START:START,LAUF_ENDE:LAUF_ENDE,SIEG_ENDE:SIEG_ENDE,DIST:DIST,FPS:FPS,SPUREN:SPUREN,MIN_FELD:MIN_FELD,EINSATZ:EINSATZ,MARGE:MARGE,VOLL:VOLL,BOXEN_VOR:BOXEN_VOR,
  PH_EIN:PH_EIN,PH_LAUF:PH_LAUF,PH_SIEG:PH_SIEG,PH_AUS:PH_AUS,lauf:lauf,phase:phase,phaseJetzt:phaseJetzt,werte:werte,feld:feld,quoten:quoten,rennen:rennen,simulate:simulate,RW:RW,
+ ERSATZ_FELD:ERSATZ_FELD,koeter:koeter,mitErsatz:mitErsatz,ersatzText:function(d){return fuell(TX16.ersatzHund,{name:d&&d.name||'?'})},ersatzAn:function(x){ERSATZ_AUS=!x},
  einlass:einlass,schritt:schritt,ende:ende,kurz:kurz,stand:stand,ausStand:ausStand,abdruck:abdruck,zeile:zeile,an:function(x){AUS=!x},aus:function(){return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RN;else root.AT3RENNEN=RN;
 })(typeof self!=='undefined'?self:this);
