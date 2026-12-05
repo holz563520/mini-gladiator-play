@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='080e443c', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d2a25e12', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1232,7 +1232,13 @@ function bauAnschliessen(){var k=$('bauKnopf');k.disabled=false;k.textContent=t(
  addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('bauLeiste').hidden){if(BAUW)bauWahl(null);else bauOffen(false)}});   // wie 2.0
  KARTE.werkzeug({gel:function(e){if(TERR&&BAUW==='terrain')TERR.gel(e)},aktiv:function(){return !!BAUW&&!fpAn},form:function(){return BAUW?BAUWZ[BAUW].form:'rechteck'},zieht:bauZieht,fertig:bauFertig,weg:function(){KARTE.rahmen(null);bauHilfe()}})}
 function bauOffen(an){$('bauLeiste').hidden=!an;$('bauKnopf').setAttribute('aria-pressed',an?'true':'false');if(!an)bauWahl(null);else{bauWahl(null);bauGoldZeigen();try{$('bauLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}
-function bauWahl(a){VZ=null;if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe();wklZeigen()}
+// SB21: Solange Move gewählt ist, darf die Seite nicht kürzer werden (sonst zieht der Browser die Scrollstelle nach und die Karte springt am Handy zwischen Aufheben und Absetzen,
+// der Tipp landet neben dem grünen Geist). Mindesthöhe von body wächst nur mit, beim Verlassen von Move wieder frei. Notausschalter ?sb21=0.
+var SB21_AUS=/[?&]sb21=0/.test(location.search),SB21_RO=null;
+function sb21Halten(an){if(SB21_AUS)return;var b=document.body;if(!an){if(SB21_RO){SB21_RO.disconnect();SB21_RO=null}b.style.minHeight='';window.AT3SPIEL.sb21=0;return}
+ var h=function(){var n=Math.max(b.scrollHeight,parseFloat(b.style.minHeight)||0);b.style.minHeight=n+'px';window.AT3SPIEL.sb21=n};h();
+ if(!SB21_RO&&window.ResizeObserver){SB21_RO=new ResizeObserver(h);SB21_RO.observe(document.querySelector('main')||b)}}
+function bauWahl(a){VZ=null;sb21Halten(a==='versetzen');if(TERR&&a!=='terrain'){TERR.aus();TERR=null;window.AT3SPIEL.terrain=null}if(BRW&&a!=='bruecke'){BRW.aus();BRW=null;window.AT3SPIEL.bruecke=null}if(KARTE&&KARTE.gelRahmen)KARTE.gelRahmen(null);BAUW=a;pfadA=null;if(KARTE)KARTE.pfad(null);[].forEach.call(document.querySelectorAll('#bauLeiste [data-bau]'),function(b){b.setAttribute('aria-pressed',b.dataset.bau===a?'true':'false')});KARTE.rahmen(null);bauVor=null;bauHilfe();wklZeigen()}
 function bauHilfe(){var AA=GLAD&&GLAD.arena&&GLAD.arena.anlage,tm=AA&&AA.m&&(BAUW==='eingang'||BAUW==='ausgang')?'.tor':'';$('bauInfo').textContent=t(BAUW?'bau.hilfe.'+BAUW+tm:'bau.wahl');/* N12cb: Häuschen an der Straße */if(BAUW==='terrain'&&!TERR)terrainAn();if(BAUW==='bruecke'&&!BRW)bruAn()}
 // N11b3b: Brückenwerkzeug erst beim ersten Wählen laden; Knöpfe (Holz/Stein, Richtung, hoch/eben/runter, ✓, ↶) unter der Bauleiste
 function bruAn(){if(bruLaedt)return;bruLaedt=skript('bruwz.js','AT3BRUWZ').then(function(){bruLaedt=null;if(BAUW!=='bruecke'||BRW)return;
