@@ -592,6 +592,7 @@
   "bes.titel": "Spectator",
   "bes.zeile": "{stand} from {ort}",
   "bes.gast.zeile": "{stand}, paying guest of your park",
+  "sm.name": "Gaius the Trader", "sm.zeile": "Slave trader, on stage at your park market", "sm.zust.1": "Praising the merchandise. Tap the market for today's recruits.", "sm.zust.2": "Strolling to the block, hammer in hand.",
   "bes.gast.zust.1": "Strolling the park. The purse is still warm.",
   "bes.gast.zust.2": "Standing about, deciding what to complain about.",
   "bes.zeileOhne": "{stand}, from somewhere nobody asks about",

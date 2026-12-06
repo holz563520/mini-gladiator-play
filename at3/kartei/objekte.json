@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 34614,
+ "typMax": 38603,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -51393,6 +51393,42 @@
    "name": "Fighting Pit W",
    "status": "uebernommen",
    "datei": "obj/fighting-pit-west.json"
+  },
+  {
+   "id": "sklavenmarkt-vorn",
+   "version": 1,
+   "typ": 38600,
+   "kat": "anlage",
+   "name": "Slave Market",
+   "status": "uebernommen",
+   "datei": "obj/sklavenmarkt-vorn.json"
+  },
+  {
+   "id": "sklavenmarkt-vorn-i",
+   "version": 1,
+   "typ": 38601,
+   "kat": "anlage",
+   "name": "Slave Market E",
+   "status": "uebernommen",
+   "datei": "obj/sklavenmarkt-vorn-i.json"
+  },
+  {
+   "id": "sklavenmarkt-hinten",
+   "version": 1,
+   "typ": 38602,
+   "kat": "anlage",
+   "name": "Slave Market N",
+   "status": "uebernommen",
+   "datei": "obj/sklavenmarkt-hinten.json"
+  },
+  {
+   "id": "sklavenmarkt-hinten-i",
+   "version": 1,
+   "typ": 38603,
+   "kat": "anlage",
+   "name": "Slave Market W",
+   "status": "uebernommen",
+   "datei": "obj/sklavenmarkt-hinten-i.json"
   }
  ]
 }
