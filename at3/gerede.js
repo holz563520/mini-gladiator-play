@@ -20,6 +20,7 @@ function alle(k){var out=[],rng=k.rng||Math.random,glad=(k.glad||[]).filter(Bool
  // Lage (am stärksten): Zuschauer je Zustand, Parkgast, Reisende je Grund und Gefährt, Soldaten je Auftrag
  if(k.art==='zuschauer')add('lage','zuschauer.'+k.st,k.st===4?5:4);
  else if(k.art==='gast'&&k.halle)add('lage','halle.'+k.halle,6);      // N12k5c: Hall of the Fallen (Trauernde, Neugierige, Priester)
+ else if(k.art==='gast'&&k.bad)add('lage','bad.'+k.bad,6);      // N12k4c1: Arena Baths und Oil & Massage (Becken, Bank, Massagebank, Personal)
  else if(k.art==='gast')add('lage','gast.'+(k.st===1?1:2),4);
  else if(k.art==='reise'){add('lage',k.rueck?'reise.rueck':'reise.'+k.grund,4);if(k.p)add('lage','reise.p.'+k.p,3)}
  else if(k.art==='soldat'){add('lage','soldat.'+k.sart,4);add('lage','soldat',3)}

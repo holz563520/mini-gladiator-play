@@ -205,6 +205,38 @@
    "Every fight in the arena is a sermon for me. Short ones, mostly.",
    "Light one for a friend. Or for the one who killed him, I don't judge.",
    "The gods keep the tally. I just keep the candles lit."
+  ],
+  "bad.becken": [
+   "The water is cold. The pink bits are warm. Don't ask.",
+   "I come here to wash off the arena. Mostly other people's arena.",
+   "Something brushed my leg. I'm choosing to believe it was soap.",
+   "Best seat in the park. You can't hear the screaming under water.",
+   "They change the water weekly. Twice after a good massacre.",
+   "I'd stand up, but then everyone sees me."
+  ],
+  "bad.bank": [
+   "Warm stone, cold pool, hot gossip. Perfect.",
+   "I'm waiting for the pool to turn less pink.",
+   "The towels have names on them. Not ours.",
+   "I paid to sit on a rock. Best money I've spent all week.",
+   "Rest is a luxury. Here it costs one gold.",
+   "My back hurts from watching the fights."
+  ],
+  "bad.liege": [
+   "Ow. Ow. Yes. There. Ow.",
+   "He learned anatomy from the losers. It shows.",
+   "I can feel my knots leaving. And some of my teeth.",
+   "Olive oil for common backs, perfume for senators. I smell like a salad.",
+   "If I scream, keep going. That means it's working.",
+   "Bruises are included in the price. Generously."
+  ],
+  "bad.personal": [
+   "Soap, oil, strigil. And for the hard cases, a bucket.",
+   "No running, no drowning, no dying in the pool. House rules.",
+   "I scrub gladiators for a living. Senators are worse.",
+   "The pink is from the drain. The drain is from the arena. Don't ask further.",
+   "Next! Keep your sandals on, the floor bites.",
+   "I've seen every scar in this town. Twice."
   ]
  },
  "knopf": "Talk more"

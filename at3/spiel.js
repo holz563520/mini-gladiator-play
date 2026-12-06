@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ee116921', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e325b83e', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -78,7 +78,7 @@ function karteZeigen(e){var cv=$('boden'),r=cv.getBoundingClientRect(),x=(e.clie
 function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,info=OBJTXT[id+'.info']||'';
  k.innerHTML=ersatz?'<b>'+esc(t('spiel.ersatzName'))+': '+esc(name)+'</b><br>'+esc(t('spiel.ersatzInfo')):'<b>'+esc(name)+'</b><br>'+esc(info);
  window.AT3SPIEL.angetippt=id;
- if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id);rennKarte(id);grubeKarte(id);halleKarte(id)}      // N12i2a, N12k2c1, N12k1c, N12k5c
+ if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id);rennKarte(id);grubeKarte(id);halleKarte(id);badKarte(id)}      // N12i2a, N12k2c1, N12k1c, N12k5c
 // ── N12k2c1 Hunderennen (rennen.js im Weltkern, Frage 'rennen'; rennhunde.js hier: Hunde auf der Karte, Rennhundkarte, Objektkarte des Dog Track). Erst geladen,
 // wenn eine Rennbahn im Komplettbau steht. AT3SPIEL.rennFrage nur für Tests. Notausschalter ?n12k2c=0 ──
 var N12K2C_AUS=/[?&]n12k2c=0/.test(location.search), RH_START=false;
@@ -130,6 +130,19 @@ function tfBes(k,I){var r=tfRolle(k);if(!r)return I;var T=TF_TX||{},f=function(x
 // N12k6: Händler des Sklavenmarkts im Park (sklavenmarkt-gaeste.js, Feld 8 = -6): derselbe Händler wie am Marktstand G9c1 (sprache/handel-en.json). ?n12k6=0 aus
 var N12K6_AUS=/[?&]n12k6=0/.test(location.search);
 function smBes(k,I){if(N12K6_AUS||!k||k.sp!==-6)return I;var H=HANDEL&&HANDEL.haendler;if(!HANDEL)handel().catch(function(){});I.name=H&&H.name||t('sm.name');I.zeile=t('sm.zeile');I.ort='';I.zust=t('sm.zust.'+(k.st===13?1:2));I.haendler=1;return I}
+// ── N12k4c1 Arena Baths und Oil & Massage (bad-betrieb.js: Rechnung im Weltkern, Frage 'bad'; bad-gaeste.js: Gäste im Becken, auf den Bänken, Personal):
+// Objektkarte mit Gästen, Vorstellungen, Vorrat und Einkauf; Antippen eines Gasts oder des Personals (Feld 8: -11 Becken, -12 Bank, -13 Massagebank, -14 Personal).
+// Texte sprache/bad-en.json, erst geladen, wenn ein Bad oder eine Massage steht. Notausschalter ?n12k4c=0. ──
+var N12K4C_AUS=/[?&]n12k4c=0/.test(location.search), BD_T=null, BD_TX=null;
+function bdDa(){var k=window.AT3SPIEL&&window.AT3SPIEL.komplett;return !!(k&&k.bauten&&k.bauten.some(function(b){return (b.id==='arena-bath'||b.id==='massage')&&b.fertig}))}
+function bdLaden(){return Promise.all([skript('bad-betrieb.js','AT3BADBETRIEB'),BD_T||(BD_T=holeJson('sprache/bad-en.json'))]).then(function(r){BD_TX=r[1];return r}).catch(function(e){BD_T=null;throw e})}
+setInterval(function(){if(!N12K4C_AUS&&!BD_TX&&!BD_T&&bdDa())bdLaden().catch(function(e){console.warn('Arena Baths:',e)})},4000);
+function badKarte(id){var m=/^(arena-bath|massage)-(vorn|hinten)(-i)?$/.exec(id);if(N12K4C_AUS||!m||!KERN||!KERN.leute||!bdDa())return;var html=$('karte').innerHTML,erst=true;
+ (function neu(){if(window.AT3SPIEL.angetippt!==id)return;bdLaden().then(function(r){return (window.AT3SPIEL.badFrage||KERN.leute)({frage:'bad'}).then(function(d){
+   if(window.AT3SPIEL.angetippt!==id)return;var z=d&&window.AT3BADBETRIEB.zeile(d.bad,r[1],m[1]);window.AT3SPIEL.bad=d&&d.bad;if(!z)return;$('karte').innerHTML=html+'<br>'+z.html;if(fpAn)$('weltInfo').innerHTML=$('karte').innerHTML;if(erst){erst=false;sprich(z.text)}setTimeout(neu,1000)})}).catch(function(e){console.warn('Arena Baths:',e)})})()}
+function bdBes(k,I){if(N12K4C_AUS||!k||!(k.sp<=-11&&k.sp>=-14))return I;var r=['becken','bank','liege','personal'][-11-k.sp],T=BD_TX||{},f=function(x,d){return T[x]||d};
+ if(r==='personal'){var N=t('person.namen').split('|');I.name=fuellTx(f('personal.name','{n} the Scrubber'),{n:N[besHash('badp',k.id)%N.length]});I.zeile=f('personal.zeile','Bath attendant. Has seen everything twice.');I.ort='';I.personal=1}
+ I.zust=f('zust.'+r+'.'+(k.st===11?2:1),r==='becken'?'Soaking in the cold pool.':r==='bank'?'Resting on a stone bench.':r==='liege'?'Being kneaded on the massage bench.':'Working.');I.bad=r;return I}
 function fuellTx(s,o){return String(s).replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
 // N7e1: Rastplatz am Weg angetippt: Kartei-Bild wie oben, dazu der Spruch des Haltepunkts (strassen.js); bei Ersatzbildern (Herberge, Karawanserei, Fort bis N7e2)
 // steht die Art als Überschrift, das Ersatzbild nur als Beschreibung darunter.
@@ -908,7 +921,7 @@ function besHash(s,n){var h=0x811c9dc5;s=String(s)+'#'+n;for(var i=0;i<s.length;
 var BES_STAND=[0,0,0,0,0,1,1,1,2,2,3,3,3,4,4,5,5,6,6,6];      // wie figurbild.js STAND (Typ % 20 → Stand)
 function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.her[k.sp]||[0,''],ku=her[0]>=1&&her[0]<=24?her[0]:0,P=window.AT3HERRSCHER,h=besHash(B?B.id:'',k.id),name;
  if(P&&ku)name=P.name({kultur:ku,vor:h%8,fam:(h>>>3)%6});else{var N=t('person.namen').split('|');name=N[h%N.length]}
- var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return smBes(k,tfBes(k,{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1}));      // N12k5c: Rolle in der Halle      // SB1b: Parkgast (parkgaeste.js)
+ var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return bdBes(k,smBes(k,tfBes(k,{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1})));      // N12k5c: Rolle in der Halle      // SB1b: Parkgast (parkgaeste.js)      // N12k4c1: Bad und Massage
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
 function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span><br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);      // N14b2
  window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});if(!R||R.s||!redeGeht())sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);
@@ -945,7 +958,7 @@ function redeStunde(){var T=window.AT3SPIEL&&window.AT3SPIEL.tick;return T==null
 function redeSatz(R){var G=window.AT3GEREDE;R.stunde=redeStunde();R.glad=redeGlad();R.s=G&&G.bereit&&!REDE_AUS?G.satz(R):'';return R.s}
 function redeSpan(x){return'<span id="redeZeile">“'+esc(x)+'”</span>'}
 function redeHtml(R){if(!R)return'';REDE=R;if(!redeSatz(R))return'';return redeSpan(R.s)+' <button type="button" class="knopf klein" id="redeKnopf">'+esc(window.AT3GEREDE.knopf())+'</button>'}
-function redeBes(k,I){if(REDE_AUS)return null;var h=besHash('rede',k.id);return{key:'bes:'+k.id,art:I.gast?'gast':'zuschauer',halle:I.halle||null,st:I.gast?(k.st===1?1:2):k.st,stand:BES_STAND[k.typ%20],ort:I.ort||'',zug:h%3===0?(h>>>8)%16:null}}
+function redeBes(k,I){if(REDE_AUS)return null;var h=besHash('rede',k.id);return{key:'bes:'+k.id,art:I.gast?'gast':'zuschauer',halle:I.halle||null,bad:I.bad||null,st:I.gast?(k.st===1?1:2):k.st,stand:BES_STAND[k.typ%20],ort:I.ort||'',zug:h%3===0?(h>>>8)%16:null}}
 function redeReise(v,a){if(REDE_AUS||!a)return null;var h=besHash('rede',v.platz+':'+v.kenn),S={trade:4,supply:2,arena:h%6,faith:h%6,politics:5,village:h%2};
  return{key:'verkehr:'+v.platz,art:a.soldaten?'soldat':a.probe?'probe':'reise',sart:a.art,grund:a.grund,rueck:!!a.rueck,p:a.p|0,stand:a.soldaten||a.probe?null:S[a.grund],ort:a.heimName||'',nach:a.nachName||'',von:a.vonName||'',zug:h%3===0?(h>>>8)%16:null}}
 document.addEventListener('click',function(e){if(!e.target||e.target.id!=='redeKnopf'||!REDE)return;var z=document.getElementById('redeZeile'),alt=redeSpan(REDE.s);if(!z||!redeSatz(REDE))return;z.textContent='“'+REDE.s+'”';
@@ -1149,7 +1162,7 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show
+function festKarte(e){if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K4C_AUS&&e.info&&e.info.kb&&(e.info.id==='arena-bath'||e.info.id==='massage')&&!e.info.haus){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1 · N12k4c1: Bad und Massage mit eigener Objektkarte
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
  if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person
 function leicheKarte(l){var e=$('karte');window.AT3SPIEL.angetippt='leiche';

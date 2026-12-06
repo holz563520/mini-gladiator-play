@@ -26,6 +26,9 @@
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}   // N12b2b: Reisen (im Weltkern nur, wenn reisen.js schon geladen ist)
 function KBH(z){return z&&z.kb?(root.AT3KOMPLETT||(typeof module!=='undefined'&&module.exports?require('./komplettbau.js'):null)):null}   // N12b2c: Bauherr (nur mit Komplettbau)
+// N12k4c1: Badwaren (Wasser, Feuerholz, Seife, Olivenöl, Parfum) für Arena Baths und Oil & Massage: eigener kleiner Vorrat in bad-betrieb.js, der Verwalter kauft dort nach
+function badB(z){var B=z&&z.kb&&z.kb.bauten;if(!B||!B.some(function(b){return b.fertig&&(b.id==='arena-bath'||b.id==='massage')}))return null;if(root.AT3BADBETRIEB)return root.AT3BADBETRIEB;
+ if(typeof module!=='undefined'&&module.exports)return require('./bad-betrieb.js');if(typeof root.importScripts==='function'){try{root.importScripts('bad-betrieb.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3BADBETRIEB||null}
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 var TAG=12000, STAND=3, NW=6, M31=2147483647, WX=614400;
 // Vorschläge (Regel 11)
@@ -117,7 +120,7 @@ function abladen(z,f){var e=z.ek,W=WAR(),L=lagerListe(z),w,j,sum=0;
  e.n++;e.log.push([z.tick,f.o,sum]);if(e.log.length>MAX_LOG)e.log.shift();hinweis(e,'arrived');e.zaehler++}
 function schritt(z){var e=z.ek;if(!e||AUS||!z.war||!z.bau)return;
  for(var i=e.f.length-1;i>=0;i--)if(!folgen(z,e.f[i])&&e.f[i].an<=z.tick){var f=e.f[i];e.f.splice(i,1);abladen(z,f)}
- var d=Math.floor(z.tick/TAG);if(d!==e.tag){e.tag=d;planen(z)}}
+ var d=Math.floor(z.tick/TAG);if(d!==e.tag){e.tag=d;planen(z);var BB=badB(z);if(BB){var bk=BB.einkauf(z);if(bk>0){e.gold+=bk;e.zaehler++}}}}      // N12k4c1: Badwaren
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function Z(v){return typeof v==='number'&&isFinite(v)&&v>=-1&&v<=1e9}
 var ARTEN={einkauf:function(w){return !!w&&G(w.an,0,1)},

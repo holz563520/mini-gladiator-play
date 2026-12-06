@@ -56,6 +56,7 @@ function kaeufe(z,g){var P=PBT(),pr=P?{e:P.EINTRITT,a:P.ATTR_PREIS,h:P.ESSEN_PRE
   if((f&F_LA)&&h100(seed,g.id,'l')%100<P_LATRINE&&!(f&(F_MURR<<LA)))K.push('latrine');
   if(root.AT3TOTENHALLEGAESTE&&root.AT3TOTENHALLEGAESTE.kerzeGekauft(g.id))K.push('candle');      // N12k5c: Kerze in der Hall of the Fallen (Kupfer, nicht in „aus“)
   if(root.AT3TIERSCHAU&&root.AT3TIERSCHAU.gaeste){var ts=root.AT3TIERSCHAU.gaeste.gesehen(g.id);if(ts)K.push(ts===2?'beasts':'cages')}      // N12k3c: Tierschau besucht (Eintritt steckt in „show“)
+  if(root.AT3BADBETRIEB){var bk=root.AT3BADBETRIEB.kauf(g.id);if(bk)K.push(bk)}      // N12k4c1: Bad oder Massage (im Eintritt der Vorstellung, nicht in „aus“)
   var m=bits(f);laune=m>=2?'furious':m===1?'grumbling':(f&F_GESEHEN)?'delighted':g.wo>=0?'impatient':'content'}
  else{if(g.st===B_HINEIN||g.st===B_SITZT||g.st===B_HINAUS){K.push('arena');aus+=TICKET}laune=g.st===B_SITZT?'thrilled':g.st===B_SCHLANGE?'impatient':'content'}
  return{kauf:K,aus:aus,laune:laune}}
