@@ -66,7 +66,9 @@ B.SOUND_BY=Object.assign(B.SOUND_BY||{},{
  kodiak:{fs:.9,roarLen:1.8},alaska:{fs:.92},grizzly:{roarFry:.85},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
  sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.05,roarF:[120,190,100]},
  marsican:{roarVol:.7,huffN:3},cantabrian:{fs:1.04},pyrenean:{roarLen:1.35},
- carpathian:{fs:.96,roarLen:1.6},caucasian:{roarFry:.8},atlas:{roarVol:1.1,roarFry:.82}});// B20: Karpatenbär tief und lang, Kaukasischer rau, Atlasbär laut und rau// B19: Abruzzenbär gutmütig und leiser, Kantabrischer leichtfüßig, Pyrenäenbär kürzeres Brüllen
+ carpathian:{fs:.96,roarLen:1.6},caucasian:{roarFry:.8},atlas:{roarVol:1.1,roarFry:.82},
+ gobi:{fs:1.08,roarVol:.75,huffN:4},isabelline:{roarLen:1.3,fs:1.02},syrian:{roarFry:.76,fs:1.03}});// B21: Gobibär hell, leiser, viel Schnaufen; Isabellbär langes Brüllen; Syrischer rau
+// B20: Karpatenbär tief und lang, Kaukasischer rau, Atlasbär laut und rau// B19: Abruzzenbär gutmütig und leiser, Kantabrischer leichtfüßig, Pyrenäenbär kürzeres Brüllen
 const REF={};for(const X of B.BREEDS){(REF[X.bauart]=REF[X.bauart]||[]).push(X.kg0);}
 for(const k in REF){const L=REF[k].sort((x,y)=>x-y);REF[k]=L[L.length>>1];}
 const PACKS=new Map();

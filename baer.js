@@ -196,6 +196,16 @@ if(!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF
  SHAPES_BY.carpathian={L:44.5,bulk:1.06,hump:4.7,belly:.5,neck:12.5,headS:1.16,snout:.98,ear:.95,stop:1.05,claw:3.6,shag:1.15,legW:1.04};
  SHAPES_BY.caucasian={mark:'patch',L:43,leg:1.01,bulk:1.02,hump:4.5,neck:12.5,headS:1.1,snout:1.02,ear:1,stop:1,claw:3.5,shag:1.1,legW:1.01};
  SHAPES_BY.atlas={L:41.5,leg:.95,bulk:1.06,hump:4.2,belly:.8,headS:1.1,snout:.84,ear:.95,stop:1.25,claw:3.5,shag:1.6,legW:1.04,tail:1.1};}
+// B21 Braunbären Asien 1 (Bauart G, Kopf 'br'). Gobibär: Wüstenbär, mager und hochbeinig, kleiner Kopf, dünnes kurzes Fell, hell sandbraun,
+// dunklere Beine (leg, legMix), heller Halsstreif (Fellfarbe collar über BAER.MARKS.collar, collarW Breite, nur gelesen, wenn die Sorte es setzt).
+// Isabellbär (Himalaya-Braunbär): rötlich sandfarben bis strohgelb, helle Haarspitzen (light), dichtes langes Fell, größere Ohren, lange helle
+// Krallen; manche mit hellem Kragen (collar). Syrischer Braunbär: kleinster Braunbär Vorderasiens, hell strohblond bis graubraun, dunkler
+// Mähnenstreif am Widerrist (Fellfarbe patch dunkel über den vorhandenen BAER.MARKS.patch), helle Krallen.
+const B21_OFF=typeof location!=='undefined'&&/[?&]baerB21=0/.test(location.search);// Notausschalter ?baerB21=0 (mit ?baerB20=0 usw. ebenfalls aus)
+if(!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.gobi={mark:'collar',collarW:.8,L:40,leg:1.1,bulk:.86,hump:3.2,belly:-.6,neck:12.5,headS:1,snout:1.04,ear:1.05,stop:.95,claw:3.2,shag:.4,legW:.9,legMix:.6,tail:.8};
+ SHAPES_BY.isabelline={mark:'collar',collarW:1.1,L:41,leg:1.02,bulk:.95,hump:3.8,neck:12,headS:1.06,snout:1,ear:1.18,stop:1,claw:3.9,shag:1.3,legW:.97,tail:.9};
+ SHAPES_BY.syrian={mark:'patch',L:42,leg:1.01,bulk:.97,hump:4.1,neck:12,headS:1.07,snout:1.02,ear:1.05,stop:1,claw:3.6,shag:1.05,legW:.98};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -221,7 +231,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring','head','patch','belly'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring','head','patch','belly','collar'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}

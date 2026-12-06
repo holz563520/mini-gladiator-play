@@ -110,6 +110,42 @@ BAER.COATS.atlas=[
  {id:'redbelly',name:'Black-brown, Red Belly',w:4,base:'#30221a',light:'#57402f',shade:'#211710',dark:'#110b07',muzzle:'#d6ccb8',belly:'#7a3a1f',claw:'#cfc3a4'},
  {id:'brown',name:'Dark Brown, Rust Belly',w:2,base:'#3e2c1f',light:'#664b35',shade:'#2b1e15',dark:'#160f09',muzzle:'#cdc0a6',belly:'#8a4724',claw:'#d4c6a6'},
  {id:'black',name:'Black, Red Belly',w:1,base:'#211a16',light:'#433630',shade:'#17120f',dark:'#090706',muzzle:'#d0c6b4',belly:'#6c321c',claw:'#c8bc9e'}];
+// ---------------------------------------------------------------- Braunbären Asien 1 (Bauart G, B21), Kopf 'br'
+// Heller Halsstreif bzw. Kragen (Fellfarbe collar, Breite SH.collarW): von der Seite ein Bogen um die Vorderkante der Schulter vom Widerrist
+// bis zur Brust, innen ausgefranst (fest je Bär); von vorn ein Bogen über die Brust unter dem Kinn. Ohne collar im Fell zeichnet er nichts.
+const lerpC=(a,b,t)=>a+(b-a)*t;
+BAER.MARKS.collar=(c,g)=>{const {col,bc,x0,y0,x1,y1,w0,w1,gy,sx,sy,Tx,Ty,Nx,Ny,seed}=g;if(!col.collar)return;const SH=g.SH,cw=SH.collarW||1,bk=SH.bulk,side=Math.abs(bc),
+ cc=col.collar,ce=mix(cc,col.base,.5),hr=i=>hrK(i,seed),r=13.6*bk;
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1;let px=-dy/l,py=dx/l;if(py>0){px=-px;py=-py;}
+ const N=(u,o,sd)=>{const w=(w0+(w1-w0)*u)/2;return [x0+dx*u+sd*px*(w-o),gy(y0+dy*u+sd*py*(w-o))];};// sd 1 Nacken, -1 Kehle
+ if(side>.5){// Band am Halsansatz: Bogen um die Vorderkante der Schulter vom Widerrist bis zur Brust, innen ausgefranst
+  const n=10,a0=-1.9,a1=1.35,R0=r+.3,wd=(4.6+3*cw)*bk,out=[],inn=[],o2=[],i2=[];
+  for(let i=0;i<=n;i++){const t=i/n,an=a0+(a1-a0)*t,sw=.7+.3*Math.sin(Math.PI*t),fr=hr(i);out.push(B(an,R0));inn.push(B(an,R0-wd*sw*(.85+.3*fr)));
+   o2.push(B(an,R0-.5));i2.push(B(an,R0-wd*sw*(.62+.22*hr(i+11))));}
+  poly(c,[...out,...inn.reverse()],ce);poly(c,[...o2,...i2.reverse()],cc);
+  // abstehende Haarspitzen am Rand zum Rumpf
+  for(let i=1;i<n;i+=2){const t=i/n,an=a0+(a1-a0)*t,sw=.7+.3*Math.sin(Math.PI*t),[ax,ay]=B(an,R0-wd*sw*.8),[bx,by]=B(an+.08,R0-wd*sw*(1.05+.25*hr(i+20)));seg(c,ax,ay,bx,by,.8,ce);}}
+ else{const k=1-side*.6,hs=SH.headS,cx=(x0+x1)/2+bc*2,top=y1+7.6*hs,W=(6.6+1.6*cw)*bk*k,h=(1.6+1.6*cw)*bk,up=[],dn=[];
+  // Bogen über die Brust: oben glatt unter dem Kinn, unten ausgefranst
+  for(let i=0;i<=8;i++){const t=i/8,x=cx-W+2*W*t,sg=Math.sin(Math.PI*t);up.push([x,top+2.2*sg]);dn.push([x,top+2.2*sg+h*(.55+.45*sg)+.9*(hr(i+50)-.5)]);}
+  poly(c,[...up,...dn.reverse()],cc);for(let i=1;i<8;i+=2){const [x,y]=dn[8-i];seg(c,x,y-.6,x+(hr(i+60)-.5),y+.9+.6*hr(i+70),.8,ce);}}
+};
+// Gobibär: hell sandbraun bis falb, dünnes Fell, dunklere Beine (leg), heller Halsstreif (collar; nicht jeder hat ihn)
+BAER.COATS.gobi=[
+ {id:'sand',name:'Sandy, Pale Collar',w:4,base:'#9a7a52',light:'#bea079',shade:'#735a3b',dark:'#3b2c1c',muzzle:'#c2a684',leg:'#4e3a27',collar:'#d6c4a2',claw:'#dccfb4'},
+ {id:'dun',name:'Dun',w:2,base:'#8b6c48',light:'#ad9068',shade:'#674f34',dark:'#352819',muzzle:'#b49878',leg:'#45331f',claw:'#d4c6aa'},
+ {id:'pale',name:'Pale Sand, Collar',w:1,base:'#ae9168',light:'#ccb48e',shade:'#836a49',dark:'#433321',muzzle:'#cdb594',leg:'#5a4430',collar:'#e3d6bb',claw:'#e2d6bc'}];
+// Isabellbär: rötlich sandfarben bis strohgelb, Haarspitzen hell (light), Krallen hell und lang; manche mit hellem Kragen
+BAER.COATS.isabelline=[
+ {id:'redsand',name:'Reddish Sand',w:4,base:'#a2714a',light:'#d0a77a',shade:'#7a5235',dark:'#3e281a',muzzle:'#c49c74',claw:'#e6dac0'},
+ {id:'straw',name:'Straw',w:2,base:'#b48f5c',light:'#dcc290',shade:'#876b43',dark:'#463622',muzzle:'#cdb088',claw:'#ebe1c8'},
+ {id:'collar',name:'Reddish, Pale Collar',w:1,base:'#94673f',light:'#c69c6e',shade:'#6e4b2e',dark:'#382416',muzzle:'#bc9670',collar:'#dcc8a6',claw:'#e4d8be'}];
+// Syrischer Braunbär: hell strohblond bis graubraun, dunkler Mähnenstreif am Widerrist (patch, dunkel), helle Krallen
+BAER.COATS.syrian=[
+ {id:'straw',name:'Straw Blond, Dark Mane',w:4,base:'#a98a5e',light:'#cdb486',shade:'#7e6644',dark:'#3f3121',muzzle:'#c4a986',patch:'#5c4630',claw:'#eee4cc'},
+ {id:'greybrown',name:'Grey Brown, Dark Mane',w:2,base:'#87765f',light:'#aa9a82',shade:'#645746',dark:'#332c22',muzzle:'#b3a28a',patch:'#4e4334',claw:'#e6dcc4'},
+ {id:'pale',name:'Pale Straw',w:1,base:'#bfa47a',light:'#ddc9a2',shade:'#8f7958',dark:'#4a3d2a',muzzle:'#d1bb98',patch:'#7a6246',claw:'#f0e8d4'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut
