@@ -1,0 +1,17 @@
+{
+  "hwege.knopf": "Trade routes",
+  "hwege.kopf": "Trade route",
+  "hwege.kurz": "{n} traders on the road with {m} loads: {waren}.",
+  "hwege.laedt": "Counting the crates and the lies on the manifests ...",
+  "hwege.titel": "{von} → {nach}",
+  "hwege.einer": "One trader on the road, {m} loads, {zoll} gold in tolls already promised to someone with a gate.",
+  "hwege.mehr": "{n} traders on the road, {m} loads, {zoll} gold in tolls already promised to someone with a gate.",
+  "hwege.spalte.waren": "Cargo",
+  "hwege.spalte.menge": "Loads",
+  "hwege.spalte.zoll": "Toll",
+  "hwege.spalte.an": "Arrives",
+  "hwege.heute": "today, if the bandits allow",
+  "hwege.tag": "in 1 day",
+  "hwege.tage": "in {n} days",
+  "hwege.rest": "… and {n} more, too poor to be worth listing."
+}

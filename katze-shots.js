@@ -50,7 +50,7 @@ T.cat=function(a){const N=NAH(),D0=a.katze||a.cat||a,L=N?N.look(D0):null,SH0=a.P
     const hk=SH.head,h0=C.HEADS[hk];C.HEADS[hk]=noHead;try{C.draw(q,A,ox,oy,k,-1,{time:0,noShadow:true,noHeadMane:true,px:1/k});}finally{C.HEADS[hk]=h0;}
     const pat=bodyPat(N,L,k);if(pat){q.save();q.globalCompositeOperation='source-atop';q.translate(ox,oy);q.scale(-1,1);q.drawImage(pat,-pat.ox,-pat.oy);q.restore();}this.bodyKey=key;}
    c.drawImage(this.body,px-ox,py-oy);
-   bl=o.blood||0;c.save();c.translate(px,py);c.scale(-k*sz,k*sz);c.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(c,L,k*sz*hs,{mouth:cl(o.mouth||0),lip:1},bl);c.restore();}};};
+   bl=o.blood||0;c.save();c.translate(px,py);c.scale(-k*sz,k*sz);c.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(c,L,k*sz*hs,{mouth:cl(o.mouth||0),lip:1,t:o.t,strike:o.strike??cl((cl(o.mouth||0)-.25)/.45),die:o.die||0},bl);c.restore();}};};
 // Kopf vormalen (beim Aufbau des Kampfs, in Leerlaufpausen): Größen der Nahaufnahmen (Maßstab 1,84 … 2,05 × cm)
 T.prewarmCat=function(a){const N=NAH();if(!N||!a?.katze)return;const D=a.katze,SH=a.P?.SH||C.shapeOf(D),L=N.look(D),f=C.CM*C.szOf(D,SH)*SH.headS;N.prewarm(L,[1.84,1.95,2,2.05].map(k=>k*f));
  const id=window.requestIdleCallback||(g=>setTimeout(g,60));for(const k of [2.05,1.95,2])id(()=>bodyPat(N,L,k*C.CM));};
@@ -423,7 +423,7 @@ function drawCat(q,e,x,y,k,S){const V=e.V,A=V.A,L=V.L,N=V.N,f=e.face,sz=V.sz,hs=
   const pat=T._catBodyPat?.(N,L,k);if(pat){b.save();b.globalCompositeOperation='source-atop';b.translate(ox,oy);b.scale(f,1);b.drawImage(pat,-pat.ox,-pat.oy);b.restore();}e.bodyKey=key;e.pat=pat;}
  q.drawImage(e.body,x-ox,y-oy);
  const R=C.rig(A,0),hy0=Math.min(R.hcy,-.25-6*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs;
- q.save();q.translate(x,y);q.scale(f*k*sz,k*sz);q.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(q,L,k*sz*hs,{mouth:cl(S.mouth),lip:1},S.bl||0);q.restore();}
+ q.save();q.translate(x,y);q.scale(f*k*sz,k*sz);q.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(q,L,k*sz*hs,{mouth:cl(S.mouth),lip:1,t:e.t,strike:S.a<0?ease(cl((S.a+.7)/.7)):.9*(1-cl(S.a/1.4)),die:S.fall||0},S.bl||0);q.restore();}
 function paintBear(e,S,L){const q=gBear.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;
  const sink=S.fall*10*e.pxcm,tilt=S.fall;q.save();try{drawCat(q,e,Math.round(L.bx-S.J),Math.round(L.by+sink),L.k,S);}finally{q.restore();}
  q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),Math.round(L.bx-S.J)-FW,Math.round(L.by+sink)-FH*2);

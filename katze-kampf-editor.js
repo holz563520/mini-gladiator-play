@@ -71,7 +71,7 @@ for(const [id,en,de,text] of K.ATTACKS)$('angriffe').insertAdjacentHTML('beforee
 $('angriffe').onclick=e=>{const k=e.target.closest('[data-angriff]')?.dataset.angriff;if(!k)return;K.force=k;const b=S.battle?.actors.find(a=>a.katze&&a.team===0&&!a.g.dead);if(b)b.cool=0;};
 
 // ---------- Zustand ----------
-const MODE_DE={approach:'geht auf den Gegner zu',legdrag:'Beinbiss und Rückwärtszerren (Leg bite and drag)',dead:'tot',gone:'geflohen',downed:'liegt auf der Seite (umgeworfen)',wrestle:'ringt aufgerichtet (Rear-up wrestle)',cpin:'hält eine liegende Katze (Pin a cat)',join:'packt die Beute an den Beinen (Pride: joins in)',whirl:'wirbelt herum gegen den Hund hinten (Whirl round)',kring:'ringt aufgerichtet mit einer Katze (Upright wrestle)',floored:'liegt am Boden (umgeworfen)',clinch:'ringt aufgerichtet (Bär gegen Bär)',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
+const MODE_DE={approach:'geht auf den Gegner zu',legdrag:'Beinbiss und Rückwärtszerren (Leg bite and drag)',trip:'schlägt im Lauf die Beine weg (Leg sweep)',dead:'tot',gone:'geflohen',downed:'liegt auf der Seite (umgeworfen)',wrestle:'ringt aufgerichtet (Rear-up wrestle)',cpin:'hält eine liegende Katze (Pin a cat)',join:'packt die Beute an den Beinen (Pride: joins in)',whirl:'wirbelt herum gegen den Hund hinten (Whirl round)',kring:'ringt aufgerichtet mit einer Katze (Upright wrestle)',floored:'liegt am Boden (umgeworfen)',clinch:'ringt aufgerichtet (Bär gegen Bär)',...Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[2]+' ('+a[1]+')']))};
 const bar=(v,rot)=>`<span class="bar${rot?' rot':''}"><i style="width:${Math.round(Math.max(0,Math.min(100,v)))}%"></i></span>`;
 const BZ=window.Beasts;
 function karte(a){
@@ -228,6 +228,18 @@ if(TS&&TS.cat){
   if(TS.cur){if(!S.battle?.paused)TS.step(dt*(+val('spd')||1));if(TS.cur){if(shotCv.hidden)shotCv.hidden=false;TS.paint(shotCv);}}
   if(!TS.cur&&!TS.q.length&&!shotCv.hidden)shotCv.hidden=true;};requestAnimationFrame(frame);
  setInterval(()=>{if(tab==='nah'||nahInfo)$('nahText').textContent=nahInfo;},250);
+ // Augen alt neben neu (KA5c): Kopf der Sorte von Katze A groß, links altes starres Auge, rechts neues; Ablauf 6 s in Schleife
+ if($('augenAlt'))$('augenAlt').onchange=()=>{if(window.KATZE_NAH)window.KATZE_NAH.eyesOld=$('augenAlt').checked;};
+ const AUGEN={run:false},ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const augenPhase=t=>{const u=t%6;return u<2.6?{name:'lauern (fixiert, Blicksprünge)',strike:0,mouth:.05}:u<3.6?{name:'ansetzen (Pupillen eng, Lider schmal, Stirn zieht sich zusammen)',strike:ease((u-2.6)/.8),mouth:.1+.25*ease((u-2.6)/1)}
+  :u<4.4?{name:'zuschlagen (Maul auf)',strike:1,mouth:.85}:{name:'nachlassen',strike:1-ease((u-4.4)/1.2),mouth:.85-.75*ease((u-4.4)/.8)}};
+ const augenBild=(cv,t)=>{const N=window.KATZE_NAH;if(!N)return null;const D=C.create(val('sorteA'),7),L=N.look(D),g=cv.getContext('2d'),P=augenPhase(t),pc=7;g.imageSmoothingEnabled=false;g.fillStyle='#120c09';g.fillRect(0,0,cv.width,cv.height);
+  const one=(x,old)=>{const o0=N.eyesOld;N.eyesOld=old;try{const H=N.head(L,pc,{mouth:P.mouth,lip:1,t,strike:P.strike},0);g.drawImage(H.cv,Math.round(x-H.ox),Math.round(170-H.oy));}finally{N.eyesOld=o0;}};
+  one(cv.width*.27,true);one(cv.width*.75,false);g.fillStyle='#efe0b3';g.font="13px 'Courier Prime',monospace";g.fillText('alt',10,18);g.fillText('neu',cv.width/2+10,18);return P;};
+ window.KATZE_AUGEN={bild:augenBild,phase:augenPhase};
+ if($('augenGo'))$('augenGo').onclick=()=>{const cv=$('augenCv');cv.hidden=false;if(AUGEN.run)return;AUGEN.run=true;const t0=performance.now();
+  const loop=()=>{if(!AUGEN.run)return;const P=augenBild(cv,(performance.now()-t0)/1000);if(P)$('augenText').textContent=P.name;requestAnimationFrame(loop);};loop();};
+ if($('augenStop'))$('augenStop').onclick=()=>{AUGEN.run=false;};
  // Übersicht Kopf und Pranke aller Sorten (im gleichen Maßstab, Kopf auf Kopfgröße der Sorte bezogen)
  $('sheetGo').onclick=()=>{const N=window.KATZE_NAH;if(!N)return;const cv=$('sheet'),cols=6,cw=210,chh=170,B=C.BREEDS;cv.width=cols*cw;cv.height=Math.ceil(B.length/cols)*chh;cv.hidden=false;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#120c09';g.fillRect(0,0,cv.width,cv.height);
   B.forEach((br,i)=>{const D=C.create(br.id,7+i),L=N.look(D),x=(i%cols)*cw,y=Math.floor(i/cols)*chh,H=N.head(L,4.2,{mouth:.5,lip:1},0),pw=N.paw(L,D.weight,1.5,false,i);

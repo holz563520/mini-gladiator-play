@@ -32,6 +32,8 @@ if(N15B)importScripts.apply(self,[['wegsuche.js','AT3WEG'],['reisen.js','AT3REIS
 var N15C=!/[?&]n15c=0/.test(Q);if(N15C&&!self.AT3STADTR)importScripts('stadtrechnung.js'+Q);var SR=N15C?self.AT3STADTR:null,SD=null,S=null;
 var N15E2=N15C&&!/[?&]n15e2=0/.test(Q);if(N15E2&&!self.AT3VERBOTE)importScripts('verbote.js'+Q);var VBM=N15E2?self.AT3VERBOTE:null;   // N15e2a: Verbote je Stadt (verbote.js), ?n15e2=0 aus   // N15c: Stufen, Elendsviertel, Vices (stadtrechnung.js)
 var SU=self.AT3WEG,RS=self.AT3REISEN,RG=self.AT3REISEGRUND,HA=self.AT3HANDEL;
+var N15D1=N15B&&!/[?&]n15d1=0/.test(Q),HW=null,PXY=null;if(N15D1){try{if(!self.AT3HWEGE)importScripts('handelswege.js'+Q);HW=self.AT3HWEGE}catch(x){HW=null}}   // N15d1: Handelswege (handelswege.js)
+function pkt(k){if(!PXY||PXY.length!==2*n)PXY=new Float64Array(2*n).fill(NaN);if(PXY[2*k]!==PXY[2*k]){var z=A.orte[k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0);PXY[2*k]=p[0];PXY[2*k+1]=p[1]}return PXY}
 var N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, SCH=eingebettet?2:4;   // eingebettet im Bildkern kürzere Anteile
 var A=null, seed=0, gen=-1, MD=null, PD=null, laden=null, M=null, OO=null, n=0, ZIEL=0, cur=0, timer=0, fragen=[], ST={orte:0,flussMs:0,maxOrtMs:0,tagMs:0,maxSchMs:0,runden:0};
 var HD=null,H=null,RW=null,T=0,PH=0,ck=0,ANK=false;   // N15b1: Händlerzustand; T = nächster Spieltag, PH 0 vorbereiten, 1 Markttag, 2 Abfahrten
@@ -172,7 +174,7 @@ function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return 
 function handelNeu(){H=null;T=0;PH=0;ck=0;ANK=false;if(!N15B||!HD||!A||!A.kopf)return;
  try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n)}catch(x){H=null}}
 function nachricht(d){
- if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;ZK=null;
+ if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;PXY=null;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;ZK=null;
   daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);stadtNeu();OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
  else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
@@ -187,6 +189,8 @@ function nachricht(d){
  else if(d.art==='ekKauf'&&EKA){if(M&&(!H||PH>0))kaufen(d.l)}   // N12b2a: Kauf des Parks senkt den Vorrat
  else if(d.art==='suchtstat')antwortSuchtStat(d);   // N15e5
  else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),sart:d.sart,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
+ else if(d.art==='routen'||d.art==='route'){var RR=null;if(HW&&H&&M&&PH>0){var t0=performance.now();if(d.art==='routen'&&Array.isArray(d.box)&&d.box.length===4)RR=HW.routen(H,MD,pkt,d.box.map(Number),G.GW*G.ZF,d.max|0);   // N15d1: Handelswege im Ausschnitt, Händler einer Strecke
+   else if(d.art==='route'&&d.von>=0&&d.nach>=0&&d.von<n&&d.nach<n){RR=HW.route(H,MD,d.von|0,d.nach|0,T);RR.vonName=nameVon(d.von|0);RR.nachName=nameVon(d.nach|0)}ST.hwegeMs=performance.now()-t0}antwort({art:'markt',id:d.id,gen:gen,tag:T,routen:RR})}
  else if(d.art==='stand')antwort({art:'marktStand',id:d.id,tag:ZIEL,n:n,fertig:!!M&&n>0&&(H?PH>0&&T>=ZIEL:cur>=n),st:ST,handel:H?{tag:T,st:H.st,wartend:H.ew.size}:null})}
 self.AT3MARKTKERN={nachricht:nachricht};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};

@@ -13,7 +13,9 @@
 //   Einmal gemalt und gemerkt, in Leerlaufpausen vorgemalt (prewarm), danach nur drawImage.
 // · KATZE_NAH.paw(look,kg,pxcm,bloody,seed): Vorderpranke als Bild in Bildpunkten je cm (Krallen nach +x, tip = Spitze der mittleren Kralle).
 // · KATZE_NAH.furAt(look,X,Y,s): Muster an einer Stelle (für Körper und Pranke).
+// · KA5c: bewegte, bedrohliche Augen (eyeAt, eyeLayer): fixieren, Blicksprünge, enge Pupillen und schmale Lider vor dem Zuschlagen, Stirnfurchen, selten Blinzeln.
 // Notausschalter: ?katzeNahKopf=0 (Kopf aus dem Katzen-Zeichner, Pranke wie beim Bären).
+// Notausschalter Augen: ?katzeAugen=0 (altes starres Auge).
 (()=>{
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ease=v=>{v=cl(v);return v*v*(3-2*v);},hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixA=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),hex=c=>'#'+c.map(v=>cl(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
@@ -244,6 +246,47 @@ function prewarm(L,pcs,lp=1){if(OFF)return;for(const p0 of pcs){const S=layers(L
 function bloodOf(L,S,bq){let B=S.bl.get(bq);if(!B){const G=geo(L);B={up:bloodLayer(L,G,S.up,bq,false),jaw:bloodLayer(L,G,S.jaw,bq,true)};S.bl.set(bq,B);}return B;}
 // Öffnung des Mauls (Kopfeinheiten): Gelenk dreht bis 0,85 rad, mit Säbeln weiter (Säbelzahnkatzen reißen das Maul bis 95° auf)
 const gape=(L,m)=>m*(.85+.55*cl(L.sabre/1.6));
+// ---------------------------------------------------------------- Augen (KA5c, Rückmeldung Thomas 30.11.2026: „bedrohliche Augen, echt bewegt“)
+// Echtes Tier: eine jagende Großkatze fixiert ihr Opfer, der Kopf steht still, nur die Augen springen in kleinen schnellen Sprüngen (Sakkaden) und kehren
+// zum Ziel zurück; kurz vor dem Zuschlagen ziehen sich die Pupillen zusammen, die Lider werden schmal, Brauen und Stirn ziehen sich nach vorn unten
+// zusammen (Furchen über dem Auge). Geblinzelt wird selten und nie im Angriff. Sterbend: Lider halb zu, Pupillen weit, Blick sinkt.
+// Zustand E: gx,gy Blick (−1…1, +x zur Schnauze, +y nach unten), pu Pupille (0 eng … 1 weit), lid Oberlid (0 offen … 1 zu), low Unterlid, brow Stirn (0…1).
+// eyeAt(t,o): Zustand aus der Zeit t (s); o.strike 0…1 (gleich wird zugeschlagen), o.mouth, o.die 0…1, o.seed, o.gx/o.gy Blickziel.
+// Bild: kleines Pixelbild über dem Auge im Raster des Oberkopfs, je Zustand (gerastert) einmal gemalt und gemerkt; Notausschalter ?katzeAugen=0,
+// KATZE_NAH.eyesOld=true zeigt das alte starre Auge (alt neben neu in der Galerie).
+const EYE_OFF=/[?&]katzeAugen=0/.test(location.search);
+function eyeAt(t,o={}){const sd=(o.seed||0)%97,st=cl(o.strike||0),m=cl(o.mouth||0),die=cl(o.die||0),live=1-die,T=t+sd*.37;
+ const sac=n=>hsh(sd+n*9.1)<.35?[0,0]:[(hsh(sd+n*3.1)-.5)*.62,(hsh(sd+n*5.7)-.5)*.42];// Sprungziel, oft zurück aufs Opfer
+ const n=Math.floor(T/.42),u=T-n*.42,k=ease(u/.045),a0=sac(n-1),a1=sac(n),amp=live*(1-.55*st);
+ const gx=(o.gx??.42)+(a0[0]+(a1[0]-a0[0])*k)*amp,gy=(o.gy??.22)+(a0[1]+(a1[1]-a0[1])*k)*amp+.55*die;
+ let lid=.24+.24*st+.1*m,low=.08+.26*st+.08*m,brow=cl(.3+.6*st+.4*m),pu=cl(.5-.4*st+.05*Math.sin(T*1.3));
+ const b=Math.floor(T/5.3),bt=b*5.3+.6+hsh(sd+b*2.3)*3.4,bu=(T-bt)/.15;if(bu>0&&bu<1&&st<.3&&live>.5)lid=Math.max(lid,Math.sin(Math.PI*bu)*1.05);
+ lid=lid+(.62-lid)*die;low=low*(1-die);brow*=live;pu=pu+(.95-pu)*die;
+ return {gx:cl(gx,-1,1),gy:cl(gy,-1,1),pu,lid:cl(lid),low:cl(low),brow};}
+const EYE_DK=[0x16,0x0e,0x0a],PUP=[0x0b,0x07,0x05],GLINT=[0xf6,0xf0,0xe2];
+function eyeLayer(L,G,pc,E){const r=(v,n)=>Math.round(v*n)/n,gx=r(E.gx,6),gy=r(E.gy,6),pu=r(E.pu,5),lid=r(E.lid,8),low=r(E.low,4),brow=r(E.brow,4),key=pc+'|'+gx+'|'+gy+'|'+pu+'|'+lid+'|'+low+'|'+brow;
+ L.eyes??=new Map();let S=L.eyes.get(key);if(S)return S;if(L.eyes.size>240)L.eyes.clear();
+ const [ex,ey]=G.eye,erx=G.erx,ery=G.ery,X0=Math.floor((ex-erx*1.8)*pc)/pc,Y0=Math.floor((ey-ery*3.3)*pc)/pc,W=Math.ceil(erx*3.6*pc)+1,H=Math.ceil(ery*4.8*pc)+1;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d'),im=q.createImageData(W,H),d=im.data;
+ const cE=rgb(L.eye),cB=rgb(L.base),cS=rgb(L.shade),cD=rgb(L.dark),cLt=rgb(L.light),lidC=mixA(cB,cS,.35),lowC=mixA(cLt,cB,.45),sd=seedOf(L),px1=1/pc;
+ const pcx=.1+gx*.34,pcy=gy*.3,rp=.17+.3*pu,sw=.05+.27*pu,closed=lid>=.97;
+ const browY=rx=>-1.22+.2*rx*rx+.42*brow*(.35+.65*cl((rx+1)/2)),lidK=rx=>cl(lid*(.72+.55*rx)),topOf=(rx,s)=>-s+2*s*lidK(rx);// Stirn und Lid senken sich nach vorn (böser Schrägblick)
+ const set=(u,v,c,a=255)=>{const i4=(v*W+u)*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=a;};
+ for(let v=0;v<H;v++)for(let u=0;u<W;u++){const X=X0+(u+.5)/pc,Y=Y0+(v+.5)/pc,rx=(X-ex)/erx,ry=(Y-ey)/ery,r2=rx*rx+ry*ry;
+  if(r2<=1){const s=Math.sqrt(1-rx*rx),top=topOf(rx,s),bot=s-1.4*s*low*(.8+.2*rx),edge=1.2*px1/ery;
+   if(closed||ry<=top||ry>=bot){const up=closed?ry<s*.25:ry<=top;let c=up?lidC:lowC;if(hsh(sd+u*3.3+v*7.1)<.22)c=up?cS:cB;
+    if(Math.abs(ry-(closed?s*.25:up?top:bot))<edge)c=EYE_DK;set(u,v,c);continue;}
+   if(ry-top<edge||bot-ry<edge){set(u,v,EYE_DK);continue;}
+   let c=r2>.72?mixA(cE,[0,0,0],.35):cE;if(ry-top<.38)c=mixA(c,[0,0,0],.3+.25*brow);// Schatten von Lid und Stirn
+   const pr=L.slit?(Math.abs(rx-pcx)<sw&&Math.abs(ry-pcy)<.82):((rx-pcx)**2+(ry-pcy)**2<rp*rp);if(pr)c=PUP;
+   if(rx>.26&&rx<.5&&ry<-.2&&ry>-.5&&ry>top+.12)c=GLINT;
+   set(u,v,c);continue;}
+  if(r2<=1.5&&ry<0&&X>ex-erx*1.25&&lid>.04){const rc=cl(rx,-.999,.999),s=Math.sqrt(1-rc*rc),top=topOf(rc,s)*Math.sqrt(1.5);// Rand über dem gesenkten Lid wird Lidfell
+   if(ry<top-1.2*px1/ery){let c=lidC;if(hsh(sd+u*3.3+v*7.1)<.22)c=cS;set(u,v,c);continue;}}
+  if(brow>.25&&Math.abs(rx)<1.15&&ry<-.7){const by=browY(rx),ba=brow-.25;
+   if(ry>by-.36&&ry<by+.06){set(u,v,cD,Math.round(60+150*ba));continue;}// Brauenwulst
+   if(brow>.45&&ry<by-.55&&ry>by-1.3)for(let j=0;j<2;j++){const lx=-.35+.7*j+.45*(ry-by+.55);if(Math.abs(rx-lx)*erx<.55*px1+.04&&hsh(sd+j*7+v*.13)<.95){set(u,v,cD,Math.round(60+160*(brow-.45)));break;}}}}// Stirnfurchen
+ q.putImageData(im,0,0);S={cv,W,H,ox:-X0*pc,oy:-Y0*pc};L.eyes.set(key,S);return S;}
 // In den Kopfrahmen der Zeichenfläche legen (c steht auf Kopfeinheiten, pc = Bildpunkte je Einheit): Mähne, gedrehter Unterkiefer, Oberkopf, Blut.
 // Vorher wird die Fläche zwischen den Kiefern ausgestanzt, damit dort auch der Hals des Zeichners nicht durchscheint.
 function drawHead(c,L,pc0,f,blood){const G=geo(L),pc=pcQ(pc0),m=Math.round(cl(f.mouth||0)*16)/16,lp=Math.round(cl(f.lip||0)*4)/4,bq=Math.round(cl(blood||0,0,.4)*10)/10,S=layers(L,pc,lp),al=gape(L,m);
@@ -253,7 +296,9 @@ function drawHead(c,L,pc0,f,blood){const G=geo(L),pc=pcQ(pc0),m=Math.round(cl(f.
  const B=bq>0?bloodOf(L,S,bq):null;
  put(S.back);
  c.save();c.translate(G.Hx,G.Hy);c.rotate(al);put(S.jaw);if(B)put(S.jaw,B.jaw);c.restore();
- put(S.up);if(B)put(S.up,B.up);c.restore();}
+ put(S.up);if(B)put(S.up,B.up);
+ if(!EYE_OFF&&!API.eyesOld&&f.eye!==false){const E=f.eye||eyeAt(f.t??performance.now()/1000,{mouth:f.mouth,strike:f.strike,die:f.die,seed:seedOf(L)});put(eyeLayer(L,G,pc,E));}// Augen (KA5c)
+ c.restore();}
 function headSprite(L,pc,f,blood){const G=geo(L),B=bounds(L,G),W=Math.ceil((B.X1-B.X0)*pc),H=Math.ceil((B.Y1+2-B.Y0)*pc),cv=document.createElement('canvas');cv.width=W;cv.height=H;
  const c=cv.getContext('2d');c.translate(-B.X0*pc,-B.Y0*pc);c.scale(pc,pc);drawHead(c,L,pc,f,blood);return {cv,ox:-B.X0*pc,oy:-B.Y0*pc,pc};}
 
@@ -303,5 +348,5 @@ function paw(L,kg,pxcm,bloody,seed=1){const key=pxcm.toFixed(2)+(bloody?'b':'')+
   const edge=u*u+v*v>R*R*.8&&rx>.35,c2=edge?cD:c;q.fillStyle=`rgb(${c2[0]},${c2[1]},${c2[2]})`;q.fillRect(x,y,1,1);}}
  S={cv,tip};L.paws.set(key,S);return S;}
 
-window.KATZE_NAH={look,head:headSprite,drawHead,prewarm,geo,paw,furAt,gape,off:OFF,BAU,SORT};
+const API=window.KATZE_NAH={look,head:headSprite,drawHead,prewarm,geo,paw,furAt,gape,off:OFF,BAU,SORT,eyeAt,eyeLayer,eyesOld:false,eyeOff:EYE_OFF};
 })();

@@ -85,6 +85,13 @@ const SHAPE0={head:'lion',L:42,leg:1,bulk:1,chest:1,tuck:1,wither:1.6,neck:14,he
 const SHAPE_INFO=[['L','Rumpflänge',34,54,.5],['leg','Beinlänge',.7,1.4,.01],['bulk','Rumpfdicke',.7,1.4,.01],['chest','Brusttiefe',.6,1.5,.01],['tuck','Taille',0,2,.05],['wither','Widerrist',0,5,.1],['neck','Halslänge',8,22,.5],['headS','Kopfgröße',.7,1.4,.01],['snout','Schnauzenlänge',.6,1.5,.01],['ear','Ohrgröße',.5,2.5,.01],['tail','Schwanzlänge',.1,1.6,.01],['tailW','Schwanzdicke',.5,2.5,.05],['mane','Mähne',0,1.6,.01],['maneBelly','Bauchmähne',0,1.5,.01],['legW','Beindicke',.7,1.5,.01],['paw','Pfotengröße',.7,1.6,.01]];
 // Berberlöwe: gedrungen und tief gebaut, breiter Kopf, sehr große dunkle Mähne bis unter den Bauch
 const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBelly:1},
+// Löwen 2 (KA17, Regel 7: echtes Tier). Massai-Löwe: der Löwe aus dem Bilderbuch, hochbeinig und schlank, gerader Rücken (wenig Widerrist), volle nach
+// hinten gekämmte Mähne ohne Bauchmähne, nur ein paar Fransen an der Brust. Asiatischer Löwe: etwas kleiner und leichter, kurze dünne Mähne, die Ohren
+// bleiben frei, längs am Bauch eine hängende Hautfalte (fold), große Schwanzquaste (tuft). Tsavo-Löwe: hager mit langen Beinen und schmaler Taille,
+// keine Mähne, nur kurze Stoppeln an Nacken und Kehle (stub: kurze Haarstriche statt Büscheln), etwas längere Schnauze und größere Ohren. Kopf: der bedrohliche Löwenkopf.
+ masai:{leg:1.06,bulk:.98,chest:1.02,tuck:1.1,wither:.9,neck:14.5,headS:1.04,mane:1.05,maneBelly:.18,legW:.98},
+ asiatic:{leg:.97,bulk:.97,chest:1,tuck:1.05,wither:1.4,headS:.98,ear:1.12,mane:.58,maneBelly:0,tail:1.05,tuft:1.4,fold:1},
+ tsavo:{L:43,leg:1.09,bulk:.88,chest:.98,tuck:1.4,wither:1.3,neck:14.5,headS:1,snout:1.06,ear:1.08,mane:0,maneBelly:0,stub:1,legW:.95,tuft:.85},
 // Tiger (KA9, Regel 7: echtes Tier): langer, tief hängender Rumpf, gerader Rücken mit wenig Widerrist, schwere Vorderhand, keine Mähne, sehr langer Schwanz
 // mit schwarzer Spitze statt Quaste, runder Kopf mit kürzerer Schnauze; Streifen je Tier (pat, patN Zahl, patW Breite, patL Länge), Backenbart (ruff).
 // Bengaltiger: schlank-muskulös, kräftig orange, viele schmale schwarze Streifen. Sibirischer Tiger: größer, dicker (Winterfell), heller, weniger und
@@ -557,6 +564,9 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
  // heller Bauch (Katzen sind unten heller), dunklerer Rückenstreif
  if(strip){poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.6,gy(y+Ny*2.6)]).concat(bot.slice(1,n).reverse()),light);
   poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*1.4,y-Ny*1.4])),mix(base,shade,.45));
+  // Hautfalte längs am Bauch (Asiatischer Löwe, KA17): hängt vom Ellbogen bis vor die Keule etwas unter dem Bauch, schwingt im Lauf leicht mit
+  if(SH.fold>.05){const fd=[],fu=[];for(let i=3;i<=n-3;i++){const q=Math.sin(Math.PI*(i-3)/(n-6)),d=-(.4+2.6*q*SH.fold)-R.q*.3*q;fu.push([bot[i][0]+Nx*1.2,gy(bot[i][1]+Ny*1.2)]);fd.push([bot[i][0]+Nx*d,gy(bot[i][1]+Ny*d)]);}
+   poly(c,fu.concat(fd.slice().reverse()),mix(base,shade,.3));poly(c,fd.slice(1,-1).concat(fd.slice(1,-1).reverse().map(([x,y])=>[x+Nx*1.1,y+Ny*1.1])),mix(shade,dark,.35));}
   if(PS){const at=(A,v)=>{const f=cl(v,0,1)*n,i=Math.min(n-1,Math.floor(f)),q=f-i;return [lerp(A[i][0],A[i+1][0],q),lerp(A[i][1],A[i+1][1],q)];},
     P=(v,d)=>{const a=at(top,v),b=at(bot,v);return [lerp(a[0],b[0],d),gy(lerp(a[1],b[1],d))];};
    for(const st of PS.body){const L0=[],R0=[],d0=st.dy||0;for(let k=0;k<=4;k++){const s=k/4,uc=st.u+st.sl*s+st.wv*Math.sin(s*3.1),hw=st.w/2*(1-.82*s)*(st.dy?Math.sin(Math.PI*cl(s*.9+.1,0,1))+.2:1),d=d0+st.d*s;
@@ -590,6 +600,9 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
   tuft(HX-fc*4*hs,R.hcy+1,11.2*m*hs,ml,6);}
   // einzelne Strähnen
   for(let i=0;i<10;i++){const h=hrand(i*3.3+seed),h2=hrand(i*8.7+seed),x=lerp(SX-bc*10*m,HX-fc*2,h)+mc*mqx*.7,y=lerp(sy-8*m,ny0+12*m,h2)+mq*(.3+.7*h2);seg(c,x,gy(y),x-mc*(1.5+h*1.5),gy(y+2.4+h2*2),.8,i%2?mix(ml,md,.25):md);}}
+ // ---- Stoppelmähne (Tsavo-Löwe, KA17): kurze, etwas dunklere Haarstriche an Nacken, Kehle und Schulter, fest je Katze; keine Büschel
+ if(SH.stub>.05&&m<=.05){const mc=(bc+fc)/2,sc=mix(col.base,col.dark,.4),sl=mix(col.base,col.mane,.6),NX=lerp(SX,HX,.5),ny0=lerp(sy,R.hcy,.5);
+  for(let i=0;i<14;i++){const h=hrand(i*4.1+seed),h2=hrand(i*9.3+seed),x=lerp(SX-bc*4,HX-fc*3,h),y=lerp(ny0-6,ny0+9,h2)+R.q*.3*h2,l=(1.4+h*1.4)*SH.stub;seg(c,x,gy(y),x-mc*l,gy(y+l*.8),.8,i%3?sc:sl);}}
  // ---- Kopf (Zeichner je Sorte): von der Seite, solange der Kopf weniger als 60° zum Betrachter gedreht ist (die Schnauze wird dabei kürzer), sonst von vorn
  {const hs=SH.headS,hy0=Math.min(R.hcy,G-6*hs),o={t,breathe:R.breathe,prim:KATZE.prim,f:R.face};TS=hs;
   if(Math.abs(ch)>=.5){const s=fc<0?-1:1,co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs;TM=[s*co,-si,s*si,co,HX,hy0];

@@ -81,6 +81,18 @@ K.COATS.barbary=[
  {id:'dark',name:'Dark-maned',w:5,base:'#b18a50',light:'#d9be8a',shade:'#7c582f',dark:'#49341f',muzzle:'#efe6d2',nose:'#3b2a22',mane:'#8c6b3d',maneDark:'#33261a',eye:'#c9962e',tuft:'#2a2018'},
  {id:'black',name:'Black-maned',w:3,base:'#ab8c60',light:'#d6c19a',shade:'#876c46',dark:'#544027',muzzle:'#ece3cf',nose:'#33241d',mane:'#5d4628',maneDark:'#1d1712',eye:'#c08f2c',tuft:'#1b1511'},
  {id:'tawny',name:'Tawny-maned',w:2,base:'#bd9a62',light:'#e0cba0',shade:'#977949',dark:'#60482b',muzzle:'#f1e9d6',nose:'#40302a',mane:'#aa8950',maneDark:'#5c4426',eye:'#d09c30',tuft:'#33261a'}];
+// Fell der Löwen 2 (KA17), passend zu den Nahaufnahmen (KATZE_NAH Sorten masai, asiatic, tsavo). Massai-Löwe goldgelb, Mähne blond bis rostbraun
+// (außen dunkler); Asiatischer Löwe gelbgrau mit kurzer, hellbrauner Mähne; Tsavo-Löwe blass sandgelb, die Stoppeln am Hals kaum dunkler als das Fell.
+K.COATS.masai=[
+ {id:'golden',name:'Golden',w:5,base:'#c49a58',light:'#e8d4a6',shade:'#9b7438',dark:'#5e4422',muzzle:'#f1e8d4',nose:'#4a3226',mane:'#9c7a46',maneDark:'#4a3520',eye:'#cf9a2e',tuft:'#2e2218'},
+ {id:'blond',name:'Blond-maned',w:2,base:'#c9a263',light:'#ecdbb2',shade:'#a07c44',dark:'#634a28',muzzle:'#f3ebd8',nose:'#4a3226',mane:'#d2b277',maneDark:'#9c7a46',eye:'#d2a032',tuft:'#3a2a1c'},
+ {id:'rust',name:'Rust-maned',w:3,base:'#c0955a',light:'#e6d1a4',shade:'#986f3a',dark:'#5a4022',muzzle:'#f1e8d4',nose:'#45302a',mane:'#a5683a',maneDark:'#5a3218',eye:'#cc962e',tuft:'#2a1c12'}];
+K.COATS.asiatic=[
+ {id:'greyish',name:'Greyish tawny',w:5,base:'#b39a6c',light:'#dccba4',shade:'#8c7448',dark:'#55452c',muzzle:'#eee6d4',nose:'#4a3228',mane:'#97794c',maneDark:'#5c472c',eye:'#c9962e',tuft:'#2c2218'},
+ {id:'sandy',name:'Sandy',w:3,base:'#bb9e6a',light:'#e2d0a8',shade:'#957848',dark:'#5c4a2c',muzzle:'#f0e8d6',nose:'#4a3228',mane:'#a3865a',maneDark:'#6a5232',eye:'#cd9a30',tuft:'#30251a'}];
+K.COATS.tsavo=[
+ {id:'pale',name:'Pale sand',w:5,base:'#bd9b66',light:'#e4d2ae',shade:'#97784a',dark:'#5e4a2e',muzzle:'#f1e9d8',nose:'#4a3228',mane:'#a88a5a',maneDark:'#8a6e44',eye:'#d0a030',tuft:'#2e2318'},
+ {id:'dusty',name:'Dusty',w:3,base:'#b49568',light:'#dccaa8',shade:'#8f744c',dark:'#594630',muzzle:'#eee6d6',nose:'#45302a',mane:'#9c8058',maneDark:'#7e6644',eye:'#c99a30',tuft:'#2a2016'}];
 // ---------------------------------------------------------------- Tiger (Bauart B, KA9). Echtes Tier: runder Kopf, kürzere Schnauze als der Löwe, weißer Backenbart, der seitlich
 // und nach unten absteht, weiße Flecken über den Augen, weiße Schnauze und weißes Kinn, rosa Nase, gelbe Augen, schwarze Ohrrückseiten mit weißem Fleck,
 // Streifen auf Stirn (Doppelbögen), an der Schläfe hinter dem Auge und quer über die Backen. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche Zähne).

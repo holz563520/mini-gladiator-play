@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='f6ffa2af', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='8818f753', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -273,6 +273,16 @@ function maerkteAnschliessen(){var k=$('maerkteKnopf');if(!KARTE.maerkte||!KARTE
  var T={};MK_GRUPPEN.forEach(function(g){T[g]=t('maerkte.kurz.'+g)});try{MAERKTE=localStorage.getItem('at3.maerkte')==='1'}catch(x){}
  MAERKTE=KARTE.maerkte(MAERKTE,T);k.setAttribute('aria-pressed',MAERKTE?'true':'false');
  k.onclick=function(){MAERKTE=KARTE.maerkte(!MAERKTE);k.setAttribute('aria-pressed',MAERKTE?'true':'false');try{localStorage.setItem('at3.maerkte',MAERKTE?'1':'0')}catch(x){}}}
+// N15d1: Knopf „Trade routes“ (handelswege.js, Texte sprache/handelswege-en.json); Antippen einer Linie zeigt Strecke, Händler und Ladungen. Notausschalter ?n15d1=0
+var HW_T=null;function hwegeAnschliessen(){if(/[?&]n15d1=0/.test(location.search)||!KARTE.handelswege||!KARTE.handelswegeGeht)return;
+ Promise.all([skript('handelswege.js','AT3HWEGE'),HW_T||(HW_T=holeJson('sprache/handelswege-en.json'))]).then(function(r){var T=r[1],K={};MK_GRUPPEN.forEach(function(g){K['kurz.'+g]=t('maerkte.kurz.'+g)});
+  function tx(k,w){var s=T[k]!=null?T[k]:k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
+  window.AT3HWEGE.start({karte:KARTE,knopfNach:$('maerkteKnopf'),text:tx,T:K,beiRoute:function(z){var tip={hw:z};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='handelsweg:'+z.von+':'+z.nach;window.AT3SPIEL.handelsweg=z;
+   var W=z.waren.map(function(w){return t('maerkte.kurz.'+w.id)+' '+w.m}).join(', ');ORT_HTML='<b>'+esc(tx('hwege.kopf'))+'</b><br>'+esc(tx('hwege.kurz',{n:z.haendler,m:z.m,waren:W}))+'<br><i>'+esc(tx('hwege.laedt'))+'</i>';infoZeigen();
+   var api=window.AT3HWEGE.api();(api||{frage:function(){return Promise.resolve(null)}}).frage({art:'route',von:z.von,nach:z.nach}).then(function(a){if(ORT_LETZT!==tip)return;var r=a&&a.routen;if(!r){ORT_HTML=ORT_HTML.replace(/<br><i>.*<\/i>$/,'');infoZeigen();return}
+    var h='<b>'+esc(tx('hwege.titel',{von:r.vonName,nach:r.nachName}))+'</b><br>'+esc(tx(r.n===1?'hwege.einer':'hwege.mehr',{n:r.n,m:z.m,zoll:z.zoll}))+'<table class="flur markt"><tr><th>'+esc(tx('hwege.spalte.waren'))+'</th><th>'+esc(tx('hwege.spalte.menge'))+'</th><th>'+esc(tx('hwege.spalte.zoll'))+'</th><th>'+esc(tx('hwege.spalte.an'))+'</th></tr>';
+    r.h.forEach(function(e){h+='<tr><td>'+esc(e.waren.map(function(w){return t('maerkte.kurz.'+w[0])+' '+w[1]}).join(', '))+'</td><td>'+e.m+'</td><td>'+e.zoll+'</td><td>'+esc(e.tage?tx(e.tage===1?'hwege.tag':'hwege.tage',{n:e.tage}):tx('hwege.heute'))+'</td></tr>'});
+    h+='</table>';if(r.n>r.h.length)h+=esc(tx('hwege.rest',{n:r.n-r.h.length}));window.AT3SPIEL.handelsweg.info=r;ORT_HTML=h;infoZeigen()},function(){})}});}).catch(function(){})}
 function marktSchild(k,name,s){if(SUCHT_AN)return suchtSchild(k,name,s);var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
  ORT_HTML=s&&s.id?'<b>'+esc(t('maerkte.schild',{ort:name,ware:t('maerkte.kurz.'+s.id),ampel:t('markt.ampel.'+s.ampel)}))+'</b>':'<b>'+esc(t('maerkte.leer',{ort:name}))+'</b>';infoZeigen();
  KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;window.AT3SPIEL.marktSchild.tag=m.tag;window.AT3SPIEL.marktSchild.gruppen=m.gruppen.length;var h=marktHtml(m);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
@@ -511,7 +521,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
-  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
+  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var hk=$('hwegeKnopf');if(hk)hk.hidden=!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
     // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
   beiReich:reichTipp,
   beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
@@ -537,7 +547,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();suchtAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
