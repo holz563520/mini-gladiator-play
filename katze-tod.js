@@ -43,7 +43,7 @@ T.catDeathText=function(o){const b=o.cat||o.victim,who=o.who||whoOf(o.attacker),
 T.CAT_DEATH_KINDS=Object.keys(TITLE);
 
 // ---------------------------------------------------------------- Aufbau
-function actorOf(V,mode,wounds){const A=C.actor(V.D,mode);A.SH=V.SH;A.facing=1;A.wounds=(wounds||[]).map(w=>({...w}));A.rate=1;return A;}
+function actorOf(V,mode,wounds){const A=C.actor(V.D,mode);A.SH=V.SH;A.sabreBroken=V.brk||0;/* KA16b: Stumpf */A.facing=1;A.wounds=(wounds||[]).map(w=>({...w}));A.rate=1;return A;}
 // Maßstab einmal ausmessen: Katze stehend und in der Seitenlage zeichnen und die Umrisse lesen (nur beim Aufbau, nie je Bild)
 function fitOf(V,wounds){const W=520,H=300,k0=.5,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',SOFT);g.imageSmoothingEnabled=false;let x0=W,x1=0,y0=H;
  for(const m of ['stand','side']){g.clearRect(0,0,W,H);const A=actorOf(V,m,wounds);C.draw(g,A,W/2,H-40,k0,1,{time:0,noShadow:true,px:1/k0});const d=g.getImageData(0,0,W,H).data;

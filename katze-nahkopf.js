@@ -14,6 +14,8 @@
 // · KATZE_NAH.paw(look,kg,pxcm,bloody,seed): Vorderpranke als Bild in Bildpunkten je cm (Krallen nach +x, tip = Spitze der mittleren Kralle).
 // · KATZE_NAH.furAt(look,X,Y,s): Muster an einer Stelle (für Körper und Pranke).
 // · KA5c: bewegte, bedrohliche Augen (eyeAt, eyeLayer): fixieren, Blicksprünge, enge Pupillen und schmale Lider vor dem Zuschlagen, Stirnfurchen, selten Blinzeln.
+// · KA16b: abgebrochene Säbel: f.brk in drawHead/head (1 = der nahe Säbel ist ein Stumpf und der ferne steht dahinter, 2 = beide), sabrePt (Punkt auf dem
+//   Säbel im Kopfrahmen), shard (das abgebrochene Stück als Bild), STUMP (so viel vom Säbel bleibt stehen). Ohne brk Bild für Bild wie vorher.
 // Notausschalter: ?katzeNahKopf=0 (Kopf aus dem Katzen-Zeichner, Pranke wie beim Bären).
 // Notausschalter Augen: ?katzeAugen=0 (altes starres Auge).
 (()=>{
@@ -104,7 +106,7 @@ function furAt(L,X,Y,s,ang=0){const p=L.pat;if(!p||p==='none')return 0;const sd=
  return 0;}
 
 // ---------------------------------------------------------------- Kopf von der Seite, Punkt für Punkt
-const GUM=[0x9a,0x44,0x46],GUM2=[0x72,0x2a,0x2c],TOOTH=[0xf2,0xec,0xdc],TOOTH2=[0xc6,0xb8,0x98],LIPC=[0x22,0x16,0x12];
+const GUM=[0x9a,0x44,0x46],GUM2=[0x72,0x2a,0x2c],TOOTH=[0xf2,0xec,0xdc],TOOTH2=[0xc6,0xb8,0x98],LIPC=[0x22,0x16,0x12],FRAC=[0xa8,0x7c,0x5a],PULP=[0x5e,0x1c,0x18],TOOTHF=[0xb4,0xa6,0x86];
 const BLOOD=[[0x8d,0x22,0x19],[0x5a,0x0e,0x0a],[0xa8,0x2c,0x20]];
 // Maße (Kopfeinheiten wie KATZE.HEADS.lion: Schädel rund 7, Schnauzenspitze 5,6 + 7 × Schnauze)
 function geo(L){if(L.geo)return L.geo;const sn=L.sn,tip=4.9+5.4*sn,crW=L.crW,crH=L.crH,Hx=1.2,Hy=3.4;
@@ -124,7 +126,19 @@ const jawBot=(G,x)=>jawTop(G,x)+3.1-.95*cl(x/G.jl);
 function earPart(L,G,X,Y,E,er,far){const dy=(Y-E[1])/(er*1.05),dx=(X-E[0])/(er*.82);if(dy>1||dy<-1.25)return 0;
  const w=dy>=0?Math.sqrt(Math.max(0,1-dy*dy)):Math.max(0,1-Math.pow(-dy/1.25,1.4-.9*L.earPt))*(1-.25*L.earPt);if(Math.abs(dx)>w)return 0;
  if(far)return 13;const inner=dx>-.15&&Math.abs(dx-.25)<w*.55&&dy>-.95&&dy<.65;return inner?11:12;}
-function upperPart(L,G,X,Y,lp){const {tip,Hx,top,lipY,front,cr,ch}=G;
+// KA16b: Säbelform (Mitte und halbe Breite in der Tiefe yy unter der Lippe), Bruchkante je Spalte schräg und gezackt: hinten bleibt mehr stehen als vorn
+const STUMP=.3,sabX=(L,G,yy)=>G.tip-2.05-(.1+.05*L.sabre)*yy-.018*L.sabre*yy*yy,sabW=(G,yy)=>G.cW*.5*Math.pow(Math.max(0,1-yy/G.cL),.6)+.05;
+const breakY=(L,G,X,fern)=>{const u=cl((X-sabX(L,G,G.cL*STUMP))/(G.cW*.5),-1,1);return G.cL*(STUMP+(fern?.03:0))-u*G.cW*.15+(hsh(Math.floor((X+9)*4.5)*3.7+(fern?5:0)+L.id.length)-.5)*G.cW*.5;};
+// Punkt auf dem Säbel (u 0 Wurzel … 1 Spitze; fern = der hintere Säbel, der nach dem ersten Bruch bleibt) im Kopfrahmen
+// sichtbare Länge: sehr lange, stark gebogene Säbel (populator) enden im Bild an der Maulecke
+const sabVis=(L,G)=>{if(G.cV)return G.cV;let y=G.cL;while(y>1&&sabX(L,G,y)<=G.Hx+.32)y-=.05;return G.cV=y;};
+function sabrePt(L,u,fern){const G=geo(L),yy=Math.min(G.cL*(fern?.95:1)*u,sabVis(L,G)),x=sabX(L,G,yy)+(fern?G.cW*.5+.12:0);return {x,y:G.lipY(x)+yy};}
+// das abgebrochene Stück (Bruchkante bis Spitze) als Bild, pc Bildpunkte je Kopfeinheit; Drehpunkt ox,oy = Mitte des Stücks
+function shard(L,pc){const G=geo(L),key=pcQ(pc);L.shards??=new Map();let S=L.shards.get(key);if(S)return S;pc=key;const mx=sabX(L,G,G.cL*.6),my=G.cL*.6,hw=Math.abs(sabX(L,G,G.cL)-sabX(L,G,0))/2+G.cW+.4,hh=G.cL*.5+.3,W=Math.ceil(hw*2*pc),H=Math.ceil(hh*2*pc),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const q=cv.getContext('2d'),im=q.createImageData(W,H),d=im.data;for(let v=0;v<H;v++)for(let u=0;u<W;u++){const X=mx-hw+(u+.5)/pc,yy=my-hh+(v+.5)/pc,dx=X-sabX(L,G,yy),w=sabW(G,yy),by=breakY(L,G,X);if(yy<by||yy>=sabVis(L,G)||Math.abs(dx)>=w)continue;
+  const c=yy<by+1.2/pc?FRAC:dx<-w*.35?TOOTH2:(u+v)%7===0?TOOTH2:TOOTH,i4=(v*W+u)*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
+ q.putImageData(im,0,0);S={cv,ox:W/2,oy:H/2};if(L.shards.size>6)L.shards.clear();L.shards.set(key,S);return S;}
+function upperPart(L,G,X,Y,lp,brk=0){const {tip,Hx,top,lipY,front,cr,ch}=G;
  const lipUp=X2=>lipY(X2)-lp*.9*ease((X2-Hx-.4)/2.2)*(1-.4*ease((X2-(tip-1.4))/1.2));
  const nx=tip-.5,ny=G.yN+.75;if(((X-nx)/.95)**2+((Y-ny)/.68)**2<=1&&Y>=G.yN+.1&&X<=front(Y)+.3)return 4;// Nasenleder
  const E=G.ear,er=G.er;
@@ -139,7 +153,10 @@ function upperPart(L,G,X,Y,lp){const {tip,Hx,top,lipY,front,cr,ch}=G;
  const inX=X>Hx+.3&&X<tip-.1;
  if(inX&&Y>lu&&Y<=ly&&lp>0)return 8;
  if(inX&&Y>ly-.05){const xc=tip-2.05,yy=Y-ly,cL=G.cL,cw=G.cW,bend=-(.1+.05*L.sabre)*yy-.018*L.sabre*yy*yy;
-  if(yy<cL&&Math.abs(X-(xc+bend))<cw*.5*Math.pow(1-yy/cL,.6)+.05)return 9;// Eckzahn (Säbel)
+  if(brk){const dx=X-(xc+bend);// KA16b: Stumpf mit Bruchkante (Zahnbein, dunkler Kern); der ferne Säbel steht etwas weiter vorn dahinter
+   if(yy<cL&&Math.abs(dx)<sabW(G,yy)){const by=breakY(L,G,X);if(yy<by)return yy>by-.34?(Math.abs(dx)<cw*.16?20:19):9;}
+   const fx=dx-cw*.5-.12,fl=cL*.96;if(yy<fl&&Math.abs(fx)<cw*.45*Math.pow(1-yy/fl,.6)+.09){if(brk<2)return 21;if(yy<breakY(L,G,X-cw*.5-.12,true)*.85)return 21;}}
+  else if(yy<cL&&Math.abs(X-(xc+bend))<cw*.5*Math.pow(1-yy/cL,.6)+.05)return 9;// Eckzahn (Säbel)
   if(X>tip-1.35&&X<tip-.3&&yy<.42)return 9;// Schneidezähne
   for(let i=0;i<2;i++){const c=xc-1.5-1.05*i;if(c>Hx+.6&&Math.abs(X-c)<.32*(1-yy/.5)&&yy<.5)return 9;}}
  if(up)return 0;
@@ -214,6 +231,7 @@ function paintLayer(L,G,pc,X0,Y0,X1,Y1,part,kind){{const ax=kind==='jaw'?G.Hx:0,
   else if(p===11)c=mixA(rgb(L.light),[0x8a,0x60,0x58],.25);
   else if(p===15)c=LIPC;else if(p===8)c=(u+v*3)%5===0?GUM2:GUM;
   else if(p===9)c=(u+v)%4===0?TOOTH2:TOOTH;
+  else if(p===19)c=FRAC;else if(p===20)c=PULP;else if(p===21)c=(u+v)%4===0?TOOTH2:TOOTHF;// KA16b: Bruchkante, Kern, ferner Säbel
   const i4=k*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}
  // dunkler Rand an Kinn und Schnauze (nicht an den Fellspitzen), damit der Kopf vor dem Opfer steht
  for(let v=1;v<H-1;v++)for(let u=1;u<W-1;u++){const k=v*W+u,p=P2[k];if(!(p===2||p===3||p===15)||!P[k])continue;if(!P2[k+W]||!P2[k+1]){const i4=k*4;d[i4]=d[i4]*.5|0;d[i4+1]=d[i4+1]*.5|0;d[i4+2]=d[i4+2]*.5|0;}}
@@ -225,7 +243,7 @@ function paintLayer(L,G,pc,X0,Y0,X1,Y1,part,kind){{const ax=kind==='jaw'?G.Hx:0,
   q.globalAlpha=1;}
  return {cv,P:P2,W,H,ox:-X0*pc,oy:-Y0*pc,X0,Y0,pc};}
 function bloodLayer(L,G,S,bq,jaw){const cv=document.createElement('canvas');cv.width=S.W;cv.height=S.H;const q=cv.getContext('2d'),im=q.createImageData(S.W,S.H),d=im.data,sd=seedOf(L)*3,{W,H,P,X0,Y0,pc}=S;
- for(let v=0;v<H;v++)for(let u=0;u<W;u++){const p=P[v*W+u];if(!(p===15||p===9||p===3||p===2))continue;const X=X0+(u+.5)/pc,Y=Y0+(v+.5)/pc;let w=1;
+ for(let v=0;v<H;v++)for(let u=0;u<W;u++){const p=P[v*W+u];if(!(p===15||p===9||p===3||p===2||p>=19))continue;const X=X0+(u+.5)/pc,Y=Y0+(v+.5)/pc;let w=1;
   if(jaw){if(p===3)w=X<0?0:1-(Y-jawTop(G,X))/1.4;}else{if(p===3)continue;if(p===2)w=X>G.Hx?1-(G.lipY(X)-Y)/1.5:0;}
   const bn=hsh(sd+u*1.7+Math.floor(v/2)*7.3);if(w>0&&bn<bq*(p===2?.6:1.8)*w){const c=BLOOD[(bn*31|0)%3],i4=(v*W+u)*4;d[i4]=c[0];d[i4+1]=c[1];d[i4+2]=c[2];d[i4+3]=255;}}
  if(jaw&&bq>.15)for(let i=0;i<3;i++){const X=1+i*1.5+hsh(sd+i)*.7,u=Math.round((X-X0)*pc);if(u<0||u>=W)continue;let v0=-1;for(let v=H-1;v>0;v--){const pp=P[v*W+u];if(pp===3||pp===15){v0=v;break;}}if(v0<0)continue;
@@ -233,16 +251,16 @@ function bloodLayer(L,G,S,bq,jaw){const cv=document.createElement('canvas');cv.w
  q.putImageData(im,0,0);return cv;}
 const pcQ=pc=>Math.max(1,Math.round(pc*4)/4);
 function bounds(L,G){const r=L.ruff||0;return {X0:-11-6*r-L.shag,Y0:-11.5-5.5*r-L.tuftE*4.2-G.er*.5,X1:G.tip+6.5,Y1:G.Hy+4.5+G.cL+6*r+2.5*L.cheekR};}
-function layers(L,pc,lp){const G=geo(L),key=pc+'|'+lp;L.lay??=new Map();let S=L.lay.get(key);if(!S){if(L.lay.size>12)L.lay.clear();
+function layers(L,pc,lp,brk=0){const G=geo(L),key=pc+'|'+lp+(brk?'|b'+brk:'');L.lay??=new Map();let S=L.lay.get(key);if(!S){if(L.lay.size>12)L.lay.clear();
  const B=bounds(L,G),U={};
- S={get up(){return U.up??=paintLayer(L,G,pc,B.X0,B.Y0,B.X1,B.Y1,(X,Y)=>upperPart(L,G,X,Y,lp),'up');},
-  get back(){return U.back??=(lp?layers(L,pc,0).back:paintLayer(L,G,pc,B.X0,B.Y0,3.5+5*(L.ruff||0),B.Y1,(X,Y)=>backPart(L,G,X,Y),'back'));},// Mähne und Kiefer hängen nicht an der Lefze
-  get jaw(){return U.jaw??=(lp?layers(L,pc,0).jaw:paintLayer(L,G,pc,-3.2,-2.6,G.jl+.6,4.8+L.shag*.5,(x,y)=>jawPart(L,G,x,y),'jaw'));},U,bl:new Map()};L.lay.set(key,S);}
+ S={get up(){return U.up??=paintLayer(L,G,pc,B.X0,B.Y0,B.X1,B.Y1,(X,Y)=>upperPart(L,G,X,Y,lp,brk),'up');},
+  get back(){return U.back??=(lp||brk?layers(L,pc,0).back:paintLayer(L,G,pc,B.X0,B.Y0,3.5+5*(L.ruff||0),B.Y1,(X,Y)=>backPart(L,G,X,Y),'back'));},// Mähne und Kiefer hängen nicht an der Lefze
+  get jaw(){return U.jaw??=(lp||brk?layers(L,pc,0).jaw:paintLayer(L,G,pc,-3.2,-2.6,G.jl+.6,4.8+L.shag*.5,(x,y)=>jawPart(L,G,x,y),'jaw'));},U,bl:new Map()};L.lay.set(key,S);}
  return S;}
 const QUEUE=[];let busy=false;
 const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:1500}):f=>setTimeout(f,50);
 function pump(){if(!QUEUE.length){busy=false;return;}busy=true;idle(()=>{const t0=performance.now();while(QUEUE.length&&performance.now()-t0<12)QUEUE.shift()();pump();});}
-function prewarm(L,pcs,lp=1){if(OFF)return;for(const p0 of pcs){const S=layers(L,pcQ(p0),lp);for(const k of ['back','jaw','up'])if(!S.U[k])QUEUE.push(()=>S[k]);}if(!busy)pump();}
+function prewarm(L,pcs,lp=1,brk=0){if(OFF)return;for(const p0 of pcs){const S=layers(L,pcQ(p0),lp,brk);for(const k of ['back','jaw','up'])if(!S.U[k])QUEUE.push(()=>S[k]);}if(!busy)pump();}
 function bloodOf(L,S,bq){let B=S.bl.get(bq);if(!B){const G=geo(L);B={up:bloodLayer(L,G,S.up,bq,false),jaw:bloodLayer(L,G,S.jaw,bq,true)};S.bl.set(bq,B);}return B;}
 // Öffnung des Mauls (Kopfeinheiten): Gelenk dreht bis 0,85 rad, mit Säbeln weiter (Säbelzahnkatzen reißen das Maul bis 95° auf)
 const gape=(L,m)=>m*(.85+.55*cl(L.sabre/1.6));
@@ -289,7 +307,7 @@ function eyeLayer(L,G,pc,E){const r=(v,n)=>Math.round(v*n)/n,gx=r(E.gx,6),gy=r(E
  q.putImageData(im,0,0);S={cv,W,H,ox:-X0*pc,oy:-Y0*pc};L.eyes.set(key,S);return S;}
 // In den Kopfrahmen der Zeichenfläche legen (c steht auf Kopfeinheiten, pc = Bildpunkte je Einheit): Mähne, gedrehter Unterkiefer, Oberkopf, Blut.
 // Vorher wird die Fläche zwischen den Kiefern ausgestanzt, damit dort auch der Hals des Zeichners nicht durchscheint.
-function drawHead(c,L,pc0,f,blood){const G=geo(L),pc=pcQ(pc0),m=Math.round(cl(f.mouth||0)*16)/16,lp=Math.round(cl(f.lip||0)*4)/4,bq=Math.round(cl(blood||0,0,.4)*10)/10,S=layers(L,pc,lp),al=gape(L,m);
+function drawHead(c,L,pc0,f,blood){const G=geo(L),pc=pcQ(pc0),m=Math.round(cl(f.mouth||0)*16)/16,lp=Math.round(cl(f.lip||0)*4)/4,bq=Math.round(cl(blood||0,0,.4)*10)/10,S=layers(L,pc,lp,L.bauart==='I'?cl(f.brk|0,0,2):0),al=gape(L,m);
  const put=(T,cv)=>c.drawImage(cv||T.cv,-T.ox/pc,-T.oy/pc,T.W/pc,T.H/pc);c.save();c.imageSmoothingEnabled=false;
  if(al>.03){c.save();c.globalCompositeOperation='destination-out';c.beginPath();const ca=Math.cos(al),sa=Math.sin(al),J=(x,y)=>[G.Hx+(x-G.Hx)*ca-(y-G.Hy)*sa,G.Hy+(x-G.Hx)*sa+(y-G.Hy)*ca];
   c.moveTo(G.Hx-.3,G.Hy-.1);for(let x=G.Hx;x<=G.tip-.1;x+=.5)c.lineTo(x,G.lipY(x)-.1);for(let x=G.tip-.3;x>=G.Hx;x-=.5){const p=J(x,G.lipY(x)+.1);c.lineTo(p[0],p[1]);}c.closePath();c.fill();c.restore();}
@@ -348,5 +366,5 @@ function paw(L,kg,pxcm,bloody,seed=1){const key=pxcm.toFixed(2)+(bloody?'b':'')+
   const edge=u*u+v*v>R*R*.8&&rx>.35,c2=edge?cD:c;q.fillStyle=`rgb(${c2[0]},${c2[1]},${c2[2]})`;q.fillRect(x,y,1,1);}}
  S={cv,tip};L.paws.set(key,S);return S;}
 
-const API=window.KATZE_NAH={look,head:headSprite,drawHead,prewarm,geo,paw,furAt,gape,off:OFF,BAU,SORT,eyeAt,eyeLayer,eyesOld:false,eyeOff:EYE_OFF};
+const API=window.KATZE_NAH={look,head:headSprite,drawHead,prewarm,geo,paw,furAt,gape,off:OFF,BAU,SORT,eyeAt,eyeLayer,eyesOld:false,sabrePt,shard,STUMP,eyeOff:EYE_OFF};
 })();

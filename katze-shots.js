@@ -12,6 +12,8 @@
 // · KA5b (gebaut, 29.11.2026): eigene Katzenbilder als eigene Arten (Abschnitt „KA5b“ unten): Festkrallen ('grip'), Aufschlitzen mit den Hinterläufen
 //   ('rake'), Säbelzahnstich in den Hals ('sabre'), Prankenhieb ans Bein ('legclaw'), Prankenfolge links-rechts ('combo'), Nackenbiss ohne Tod von oben am
 //   Liegenden ('napehold'), Würgebiss bis zum Ersticken ('choke', der Blick erlischt). Notausschalter ?katzeNahEigen=0 (dann wie KA5a).
+// · KA16b (06.12.2026): Säbelzahnkatzen (Bauart I) zeigen abgebrochene Säbel als Stumpf in allen Nahaufnahmen (b.fig.sabreBroken, beast.brk, catView().brk)
+//   und ein eigenes Bild „Säbel bricht an Rüstung“ (kind 'sabre' mit snap, Abschnitt „KA16b“ unten). Notausschalter ?katzeSaebelNah=0 (T.sabreOff: wie vorher).
 // · Die Pranke: TIER_SHOTS malt die Bärenpranke über e.paws (ein Bild je Größe); für Katzen liegt dort ein Vorrat, der die Katzenpranke der Sorte liefert.
 // Nur Darstellung, ändert keinen Kampfwert. Notausschalter: ?katzeNah=0 (keine Katzen-Nahaufnahmen), ?katzeNahKopf=0 (alter Kopf, Bärenpranke).
 // =====================================================================================================
@@ -20,6 +22,9 @@ const T=window.TIER_SHOTS,C=window.KATZE;if(!T||!C)return;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 T.catOff=false;try{if(new URLSearchParams(location.search).get('katzeNah')==='0')T.catOff=true;}catch{}
 const NAH=()=>{const N=window.KATZE_NAH;return N&&!N.off?N:null;};
+// KA16b: wie viele Säbel der Katze abgebrochen sind (nur Bauart I)
+T.sabreOff=false;try{if(new URLSearchParams(location.search).get('katzeSaebelNah')==='0')T.sabreOff=true;}catch{}
+T.brkOf=a=>T.sabreOff||C.breed((a?.katze||a?.cat||a)?.breed)?.bauart!=='I'?0:cl((a?.fig?.sabreBroken||0)|0,0,2);
 
 // ---------------------------------------------------------------- Das Tier: Katze
 // Muster der Sorte auf dem Körper: einmal je Maßstab als Bild vorgezeichnet (Lage relativ zum Körper), je Bild nur über den Körper gelegt (source-atop)
@@ -35,9 +40,12 @@ const noHead=()=>{};
 T.cat=function(a){const N=NAH(),D0=a.katze||a.cat||a,L=N?N.look(D0):null,SH0=a.P?.SH||a.fig?.SH||C.shapeOf(D0),built=!!C.breed(D0.breed)?.built;
  // Körper in den Farben der Sorte; noch nicht gebaute Sorten haben die Gestalt des Löwen: ohne eigene Mähne nur so viel Mähne, wie die Sorte hat
  const D=L?{...D0,appearance:{...D0.appearance,colors:{...D0.appearance.colors,...L.col,tuft:D0.appearance.colors.tuft||L.patC}}}:D0,
-  SH=L&&!built?{...SH0,mane:Math.min(SH0.mane,(L.ruff||0)*.9),maneBelly:L.ruff>1?SH0.maneBelly:0}:SH0,A=C.actor(D,'stand');A.SH=SH;A.facing=1;A.wounds=(a.wounds||[]).map(w=>({...w}));
+  SH=L&&!built?{...SH0,mane:Math.min(SH0.mane,(L.ruff||0)*.9),maneBelly:L.ruff>1?SH0.maneBelly:0}:SH0,A=C.actor(D,'stand');A.SH=SH;A.facing=1;A.wounds=(a.wounds||[]).map(w=>({...w}));const brk=A.sabreBroken=T.brkOf(a);
  const sz=C.szOf(D,SH),hs=SH.headS;let bl=0;
- return {name:a.g?.name||D0.name||'The cat',cat:true,col:L?L.paw:D0.appearance?.colors||null,look:null,catLook:L,kg:D0.weight||190,sloth:false,polar:false,keys:null,cm:C.CM,
+ return {name:a.g?.name||D0.name||'The cat',cat:true,col:L?L.paw:D0.appearance?.colors||null,look:null,catLook:L,kg:D0.weight||190,sloth:false,polar:false,keys:null,cm:C.CM,brk,
+  // KA16b: Lage eines Punkts (Kopfrahmen) im Bild, wenn draw(c,P,o) die Katze zeichnet, und Bildpunkte je Kopfeinheit
+  headPt(P,o,X,Y){const al=N.gape(L,cl(o.mouth||0)),G=N.geo(L);A.over={he:o.he||0,ne:o.ne||0,mouth:0,lip:1,ear:-1,claws:1};const R=C.rig(A,0),q=o.k*sz,hy0=Math.min(R.hcy,-.25-6*hs),mX=G.tip-2.4,mY=G.lipY(mX)+(mX-G.Hx)*Math.sin(al)*.5,co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs;
+   return {x:P.x+q*(co*(mX-X)+si*(mY-Y)),y:P.y-q*(-si*(mX-X)+co*(mY-Y)),pc:q*hs,he:R.he};},
   // Körper: hängt nicht an der Kopfneigung (den Kopf malt KATZE_NAH), darum einmal je Maßstab, Halswinkel und Wundenzahl als Bild vorgezeichnet und je Bild
   // nur hingelegt (Zeichenarbeit klein, Regel 5); Atmen und Schwanzwippen stehen in der kurzen Nahaufnahme still.
   body:null,bodyKey:'',
@@ -50,16 +58,16 @@ T.cat=function(a){const N=NAH(),D0=a.katze||a.cat||a,L=N?N.look(D0):null,SH0=a.P
     const hk=SH.head,h0=C.HEADS[hk];C.HEADS[hk]=noHead;try{C.draw(q,A,ox,oy,k,-1,{time:0,noShadow:true,noHeadMane:true,px:1/k});}finally{C.HEADS[hk]=h0;}
     const pat=bodyPat(N,L,k);if(pat){q.save();q.globalCompositeOperation='source-atop';q.translate(ox,oy);q.scale(-1,1);q.drawImage(pat,-pat.ox,-pat.oy);q.restore();}this.bodyKey=key;}
    c.drawImage(this.body,px-ox,py-oy);
-   bl=o.blood||0;c.save();c.translate(px,py);c.scale(-k*sz,k*sz);c.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(c,L,k*sz*hs,{mouth:cl(o.mouth||0),lip:1,t:o.t,strike:o.strike??cl((cl(o.mouth||0)-.25)/.45),die:o.die||0},bl);c.restore();}};};
+   bl=o.blood||0;c.save();c.translate(px,py);c.scale(-k*sz,k*sz);c.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(c,L,k*sz*hs,{mouth:cl(o.mouth||0),lip:1,t:o.t,strike:o.strike??cl((cl(o.mouth||0)-.25)/.45),die:o.die||0,brk:o.brk??this.brk},bl);c.restore();}};};
 // Kopf vormalen (beim Aufbau des Kampfs, in Leerlaufpausen): Größen der Nahaufnahmen (Maßstab 1,84 … 2,05 × cm)
-T.prewarmCat=function(a){const N=NAH();if(!N||!a?.katze)return;const D=a.katze,SH=a.P?.SH||C.shapeOf(D),L=N.look(D),f=C.CM*C.szOf(D,SH)*SH.headS;N.prewarm(L,[1.84,1.95,2,2.05].map(k=>k*f));
+T.prewarmCat=function(a){const N=NAH();if(!N||!a?.katze)return;const D=a.katze,SH=a.P?.SH||C.shapeOf(D),L=N.look(D),f=C.CM*C.szOf(D,SH)*SH.headS;N.prewarm(L,[1.84,1.95,2,2.05].map(k=>k*f),1,T.brkOf(a));
  const id=window.requestIdleCallback||(g=>setTimeout(g,60));for(const k of [2.05,1.95,2])id(()=>bodyPat(N,L,k*C.CM));};
 
 // ---------------------------------------------------------------- Texte (Englisch, schwarzer Humor; ersetzen die Bärentexte)
 const SIDE=id=>id[0]==='l'?'left':'right',LIMB_EN={h:'hand',fa:'forearm',ua:'arm',f:'foot',sh:'leg below the knee',t:'leg'};
 const BP={head:'head',neck:'throat',ls:'left shoulder',rs:'right shoulder',chest:'chest',belly:'belly',lua:'left arm',rua:'right arm',lfa:'left forearm',rfa:'right forearm',lh:'left hand',rh:'right hand',lt:'left thigh',rt:'right thigh',lsh:'left calf',rsh:'right calf',lf:'left foot',rf:'right foot'};
 const Cap=s=>s[0].toUpperCase()+s.slice(1);
-function catTexts(e,o){const att=e.beast.name,name=e.g?.name||'Someone',kg=Math.round(e.beast.kg),L=e.beast.catLook||{},sab=(L.sabre||0)>1,lion=L.bauart==='A',tig=L.bauart==='B',p=e.part;
+function catTexts(e,o){const att=e.beast.name,name=e.g?.name||'Someone',kg=Math.round(e.beast.kg),L=e.beast.catLook||{},brk=e.beast.brk||0,sab=(L.sabre||0)>1&&brk<2,lion=L.bauart==='A',tig=L.bauart==='B',p=e.part;
  if(e.kind==='claw'){if(e.zone==='face'){e.title='Clawed across the face';e.line1=att+' rakes '+name+"'s face:";
    e.line3=e.kill?'four hooks, brow to jaw. The face was the last thing he had left.':e.helm?'the helmet covers the brow. The claws found the cheek.':'four furrows, brow to jaw. Cats play with their food. This is the playing.';}
   else if(e.zone==='back'){e.title='Back raked';e.line1=att+' catches '+name+' from behind:';e.line3=e.kill?'cats wait for the back. He showed it once.':'he turned round. Cats have been waiting for that since Rome.';}
@@ -74,7 +82,7 @@ function catTexts(e,o){const att=e.beast.name,name=e.g?.name||'Someone',kg=Math.
    kg+' kilos of cat on his chest. Breathing is optional.';return;}
  if(e.kind==='bite'){const nm=BP[p]||'arm';e.title=e.kill?(p==='head'?'Skull bitten through':p==='neck'?'Throat torn out':'Bitten to death'):(p==='head'?'Bitten in the head':Cap(nm)+' bitten');
   e.line1=e.held?att+' holds '+name+' with both paws and bites the '+nm+':':att+' bites '+name+"'s "+nm+':';
-  e.line3=e.kill?'the cat lets go when there is nothing left to hold.':p==='head'?(e.helm?(e.helm.mat==='metal'?'the fangs slide off the bronze. The neck does not.':'the leather cap is chew toy now.'):(sab?'two daggers, one skull. The skull loses.':'four fangs, one head. Cats bite where it counts.')):
+  e.line3=e.kill?'the cat lets go when there is nothing left to hold.':p==='head'?(e.helm?(e.helm.mat==='metal'?'the fangs slide off the bronze. The neck does not.':'the leather cap is chew toy now.'):(sab?(brk?'one dagger left, one skull. The skull still loses.':'two daggers, one skull. The skull loses.'):'four fangs, one head. Cats bite where it counts.')):
    e.armored?'the bronze dents. The fangs find the gap.':e.zone==='leg'?'he will limp. If he walks again.':e.zone==='body'?'the ribs creak between the jaws.':'fangs to the bone, then the shaking.';return;}
  if(e.kind==='tear'){const k=e.limb.slice(1),s=SIDE(e.limb);e.title=Cap(s)+' '+LIMB_EN[k]+' torn off';e.line1=att+' braces its hind legs and wrenches '+name+"'s "+s+' '+LIMB_EN[k]+':';
   e.line3='skin, muscle, sinew, bone. In that order.';if(e.toss)e.line3b='then it bats it about. Cats play with their food.';return;}
@@ -110,20 +118,22 @@ const FALL={grip:['bite','ls',{held:true}],rake:['pin','belly',{}],sabre:['pin',
 const helmOf=g=>{try{for(const i of M.armorItems(g)||[])if(i.def==='helm'){const mat=['leather','medium'].includes(i.material)?i.material:'metal';return {mat};}}catch{}return null;};
 const once=(e,k,at)=>e.ev[k]||e.t<at?false:(e.ev[k]=1);
 const PARTN={lt:'left thigh',rt:'right thigh',lsh:'left calf',rsh:'right calf',lf:'left calf',rf:'right calf'};
-function ownTexts(e){const att=e.beast.name,name=e.g?.name||'Someone',L=e.beast.catLook||{},sab=(L.sabre||0)>1,lion=L.bauart==='A',kg=Math.round(e.beast.kg||190);
+function ownTexts(e){const att=e.beast.name,name=e.g?.name||'Someone',L=e.beast.catLook||{},sab=(L.sabre||0)>1,lion=L.bauart==='A',kg=Math.round(e.beast.kg||190),one=e.kind==='sabre'&&e.brk===1;
+ if(e.snap){snapTexts(e,att,name,kg);return;}
  const X={grip:['Claws in the shoulders',att+' sinks both forepaws into '+name+"'s shoulders:",e.armored?'the shoulder plates squeal. The claws find the straps.':'and pulls him in. Close enough to smell its breath. Much too close.'],
   rake:[e.kill?'Opened up':'Hind-leg rake',att+' hugs '+name+' close and kicks with both hind feet:',e.kill?'the front paws hold him. The back paws empty him.':e.armored?'the armour takes the first kick. Not the second.':'the belly opens in strips. House cats do this to cushions.'],
-  sabre:[sab?(e.kill?'Sabre to the throat':'Sabre stab'):(e.kill?'Fangs to the throat':'Throat stab'),att+(sab?' gapes wide and stabs both sabres into ':' drives its canines into ')+name+"'s neck:",e.kill?'two blades, one throat. He empties in seconds.':'two holes, both pumping. Time is now short.'],
+  sabre:[sab?(e.kill?'Sabre to the throat':'Sabre stab'):(e.kill?'Fangs to the throat':'Throat stab'),att+(one?' stabs its one remaining sabre into ':sab?' gapes wide and stabs both sabres into ':' drives its canines into ')+name+"'s neck:",one?(e.kill?'one blade, one throat. The other was never really needed.':'one hole instead of two. It pumps just as well.'):e.kill?'two blades, one throat. He empties in seconds.':'two holes, both pumping. Time is now short.'],
   legclaw:[e.kill?'Hamstrung':'Leg raked',att+' swipes low at '+name+"'s "+(PARTN[e.part]||'leg')+':',e.armored?'the greave turns two claws. Two is not four.':e.kill?'he goes down and stays down. The cat prefers them that way.':'four furrows to the bone. He will dance differently now.'],
   combo:['Left, right',att+' boxes '+name+' with both paws, right then left:',e.kill?'the second paw was unnecessary. Cats do not care.':e.armored?'the bronze rings twice. Like a dinner bell.':'eight furrows, criss-crossed. The cat calls it grooming.'],
   napehold:['Nape bite',att+' pins '+name+' down and bites into the back of his neck:',e.helm?'the helmet saves the spine. Not the neck around it.':'the fangs miss the gap between the vertebrae. This time.'],
   choke:[e.kill?'Strangled':'Choked',att+' clamps its jaws on '+name+"'s throat and waits:",e.kill?(lion?'the kicking slows, then stops. The lion holds on a little longer. Lions are thorough.':'the kicking slows, then stops. The eyes stay open. Nobody is home.'):'he goes limp. The cat lets go. '+kg+' kilos of patience, briefly exhausted.']}[e.kind];
  [e.title,e.line1,e.line3]=X;}
 function ownMake(o){const v=o.victim,g=v?.g||o.g,e={kind:o.kind,own:true,part:o.limb||'chest',g,team:v?.team??o.team??1,beast:o.beast,t:0,parts:[],stains:[],drips:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,preview:!!o.preview,onEnd:o.onEnd||null,
-  kill:!!o.kill,armored:!!o.armored,imp:IMP,len:OWN[o.kind]};
+  kill:!!o.kill,armored:!!o.armored,imp:IMP,len:OWN[o.kind],brk:o.beast.brk||0};
+ if(o.kind==='sabre'&&o.snap)snapInit(e,o);
  e.helm=helmOf(g);if(e.kind==='legclaw'){if(!/^[lr](t|sh|f)$/.test(e.part))e.part='lt';if(e.part[1]==='f')e.part=e.part[0]+'sh';e.right=e.part[0]==='r';}
  if(e.kind==='combo')e.part=['chest','belly'].includes(e.part)?e.part:'chest';if(e.kind==='rake')e.part='belly';
- if(e.kind==='choke'&&!e.kill)e.len=5.2;if(e.kind==='sabre'&&e.kill)e.len=5.0;
+ if(e.kind==='choke'&&!e.kill)e.len=5.2;if(e.kind==='sabre'&&e.kill&&!e.snap)e.len=5.0;
  if(e.kind==='legclaw'||e.kind==='combo'){const leg=e.kind==='legclaw',view=e.view=M.injuryShots?.viewOf(e.part)||'chest',A0={thigh:[67,44],shin:[70,46],chest:[88,52],belly:[86,52]}[view]||[80,50];
   e.C=leg?[{x:A0[0],y:A0[1]}]:[{x:A0[0]+6,y:A0[1]-4},{x:A0[0]-6,y:A0[1]-2}];e.dir=leg?[2.0]:[2.16,Math.PI-2.16];}
  ownTexts(e);
@@ -196,9 +206,51 @@ function compose(ctx,W,H,V,e,o,dx=0,dy=0,bg='#000'){const shx=Math.round(dx*V.s+
 // Stellen im Gesichtsbild (Ebene 160 × 104, stehend; Kopf Mitte x 80, Kinn y ≈ 72)
 const SPOT={ls:{x:31,y:85},rs:{x:129,y:85},neckR:{x:95,y:90},throat:{x:84,y:93}};
 
+// ================================================================ KA16b: Säbel bricht an Rüstung (06.12.2026)
+// Echtes Tier (Regel 7): Die Säbel waren lang, flach und quer kaum belastbar; auf etwas Hartem rutscht die Spitze nicht ein, der Druck des Nackens biegt die
+// Klinge, sie bricht quer im oberen Drittel. Ablauf: Maul über 90° offen, der Säbel kommt von oben auf Helm oder Schulterplatte, sitzt kurz auf und biegt sich
+// (Kratzer, Funken bei Metall), bricht; das Stück wirbelt weg, springt einmal auf und bleibt liegen, Zahnsplitter fliegen; die Katze sackt mit dem Schwung
+// nach, reißt den Kopf zurück und faucht mit dem Stumpf. Er hat eine Beule, einen Kratzer und lebt meistens noch.
+// part 'neck' = der Helm (schützt Kopf und Hals), 'ls'/'rs' = Schulterplatte; seine rechte Schulter ist im Bild links: dort liegt das ganze Bild gespiegelt.
+const SNAP=.16,PRESS=2.2,HOLDK=1.75;// Bruch nach dem Aufsetzen (s), Druck nach unten (Bildpunkte), Vergrößerung der Katze
+const matOf=(g,part)=>{try{const A=window.DOG?.armorMat?.({g},part);return A?A.m:null;}catch{return null;}};T.snapMat=matOf;
+function snapInit(e,o){const p=['ls','rs','neck'].includes(o.limb)?o.limb:'neck';e.mat=o.mat||matOf(e.g,p);if(!e.beast.catLook||!e.beast.headPt||!e.mat)return;// ohne Rüstung an der Stelle (Vorschau) bleibt es beim Säbelzahnstich
+ e.snap=true;e.part=p;e.right=p==='rs';e.len=5.2;e.n1=cl(e.brk||1,1,2);e.n0=e.n1-1;e.hp=p==='neck'?{x:101,y:66}:{x:116,y:82};
+ const N=window.KATZE_NAH,h=e.beast.headPt({x:0,y:0},{k:HOLDK*(e.beast.cm||2.2),he:0,mouth:1},0,0);N.prewarm(e.beast.catLook,[h.pc],1,e.n0);N.prewarm(e.beast.catLook,[h.pc],1,e.n1);}
+function snapTexts(e,att,name,kg){const helm=e.part==='neck',last=e.n1===2,soft=e.mat==='leather',what=helm?'helmet':BP[e.part].split(' ')[0]+' shoulder '+(soft?'guard':'plate');
+ e.title=last?'Last sabre snapped':'Sabre snapped';e.line1=att+' aims for the throat and stabs '+(helm?'the helmet':'the '+what)+':';
+ e.line3=e.kill?'the sabre breaks. So does he. The judges call it a draw.':last?'both gone. What is left is '+kg+' kilos of bad mood.':soft?'beaten by a piece of cow. The cat will not mention this at home.':'metal one, tooth nil. Somewhere a blacksmith smiles.';}
+// Lage der Katze je Zeitpunkt: so, dass die Säbelspitze auf dem Zielpunkt sitzt (vor dem Bruch), danach Nachsacken, Zurückreißen, Fauchen
+function snapPose(e){const a=e.t-e.imp,k=HOLDK*(e.beast.cm||2.2),L=e.beast.catLook,N=window.KATZE_NAH,come=a<0?ease(e.t/e.imp):1,b=a-SNAP,drop=b<0?0:ease(b/.1)*(1-ease((b-.14)/.35)),back=b<.14?0:ease((b-.14)/.5),
+  wut=back>=1?Math.sin(a*17)*.5*Math.exp(-(b-.64)*1.1):0,he=(e.part==='neck'?.82:.34)+.12*(1-come)+(a>0&&b<0?-.05*a/SNAP:0)-.12*drop+.06*back+wut*.03,mouth=a<0?.6+.4*come:1-.3*ease(b/.12)*(1-back)-.12*back,o={k,he,mouth},tp=N.sabrePt(L,1,e.n0===1),q=e.beast.headPt({x:0,y:0},o,tp.x,tp.y),pr=a<0?0:b<0?PRESS*a/SNAP:PRESS;
+ const X=e.hp.x-q.x+34*(1-come)+(e.part==='neck'?10:15)*back+wut;let Y=e.hp.y-q.y-40*(1-come)+pr+7*drop+(e.part==='neck'?10:2)*back,ey=N.geo(L).eye,eyY=Y+e.beast.headPt({x:0,y:0},o,ey[0],ey[1]).y;if(back>0)Y+=cl(15-eyY,0,26)*back;/* das Auge bleibt beim Fauchen im Bild, auch bei den größten Katzen */return {a,b,P:{x:X,y:Y},o,pc:q.pc,he:q.he};}
+T._snapPose=snapPose;// für den Test (Sprung je Bild, Spitze auf der Rüstung)
+function snapStep(e,dt){const a=e.t-e.imp,H=e.hp,metal=e.mat!=='leather';
+ if(once(e,'hit',e.imp)){e.shake=3;e.flash=metal?.18:.08;if(metal)for(let i=0;i<9;i++)spark(e,H.x,H.y,rnd(50,130),-1.57+rnd(-1.3,1.3));}
+ if(a>0&&a<SNAP&&metal){e.acc=(e.acc||0)+dt;if(e.acc>.03){e.acc=0;spark(e,H.x,H.y,rnd(40,90),-1.57+rnd(-1.4,1.4));}}
+ if(once(e,'snap',e.imp+SNAP)){e.shake=6;e.flash=.45;const S=snapPose(e),N=window.KATZE_NAH,L=e.beast.catLook,t1=N.sabrePt(L,1),m=N.sabrePt(L,.6,e.n0===1),c=e.beast.headPt(S.P,S.o,m.x,m.y),r=N.sabrePt(L,N.STUMP),c2=e.beast.headPt(S.P,S.o,r.x,r.y);
+  e.frag={x:c.x,y:c.y,vx:-46,vy:-74,an:S.he,w:-11,pc:S.pc,n:0,flat:-Math.atan2(t1.y-r.y,r.x-t1.x)};
+  for(let i=0;i<14;i++){const an=rnd(-Math.PI,0),v=rnd(30,120);e.parts.push({x:c2.x,y:c2.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:rnd(.5,1.3),s:Math.random()<.3?2:1,c:Math.random()<.6?'#f2ecdc':'#c6b898'});}}
+ if(once(e,'cut',e.imp+SNAP+.12)){const x=H.x-(e.part==='neck'?4:12),y=H.y+(e.part==='neck'?9:3);e.cut={x,y};blood(e,x,y,e.kill?14:5,50,-1.8,1.1);drip(e,x,y+1,e.kill?26:12,e.kill?18:8);if(e.kill){drip(e,x-2,y+2,24,16);drip(e,x+2,y+2,20,14);}}
+ const f=e.frag;if(f?.rest)f.an+=(lieAn(f)-f.an)*Math.min(1,dt*13);else if(f){f.vy+=210*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.n)f.an+=(lieAn(f)-f.an)*Math.min(1,dt*13);else f.an+=f.w*dt;const fl=87;if(f.y>fl&&f.vy>0){f.y=fl;f.n++;if(f.n>=3)f.rest=true;else{f.vy*=-.34;f.vx*=.45;if(metal)e.shake=Math.max(e.shake,.8);}}}}
+// liegt flach: nächste Lage, in der das Stück waagerecht ist
+const lieAn=f=>f.lie??=f.flat+Math.round((f.an-f.flat)/Math.PI)*Math.PI;
+const spark=(e,x,y,v,an)=>e.parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:rnd(.12,.4),s:1,c:['#fff6d0','#ffd56a','#ff9a3c'][Math.random()*3|0]});
+function snapPaint(ctx,W,H,e,o,B){const S=snapPose(e),{a,b}=S,out=e.kill&&a>2.6,soft=e.mat==='leather',P=e.hp,jolt=b<0?0:Math.exp(-b*5)*Math.sin(b*22),
+  V=faceView(e,W,H,e.t,{mood:a<0?'terror':b<.5?'shock':out?'out':e.kill?'pain':a<2?'pain':'nervous',pale:e.kill?cl(a/2.4)*.8:0,blood:e.kill?cl(a/1.5)*.4:0,hurt:cl(a/1)*(e.kill?1:.3),sink:a<0?0:1.5*cl(a/SNAP)+jolt*1.5+(out?ease(a-2.6)*8:0),tilt:(e.right?1:-1)*(a<0?0:.035*cl(a/SNAP)*(1-.6*ease((b-.4)/.8))+jolt*.02)+(out?ease(a-2.6)*.1:0)});
+ const M0=mask(W,H,V.x0,V.y0,V.s,e.right),Bd=Bm(B,M0);
+ if(a>=0){// Beule und Kratzer: die Spitze rutscht ein Stück, dann bricht der Säbel
+  const n=Math.round(3+6*cl(a/SNAP));for(let j=0;j<n;j++){const x=P.x-j*.9,y=P.y+j*.45;Bd(x,y,1,1,soft?'#1f130b':'#2b2f33');Bd(x,y-1,1,1,soft?'#b98d5c':'#f3f6f4');}
+  for(let y=-2;y<=2;y++)for(let x=-3;x<=3;x++){const d=Math.hypot(x/1.5,y);if(d<2.1)Bd(P.x+x,P.y+y,1,1,d<1?(soft?'#150c07':'#1d2023'):y>0?(soft?'#a87b4c':'#e4eae8'):(soft?'#38230f':'#4c5358'));}}
+ if(e.cut){Bd(e.cut.x-1,e.cut.y,3,1,'#5d140f');Bd(e.cut.x,e.cut.y+1,2,1,'#a3261b');}
+ const q=gTier.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;q.save();try{e.beast.draw(q,{x:S.P.x,y:S.P.y},{...S.o,blood:e.kill&&b>.14?.1:0,t:e.t,strike:1,brk:b<0?e.n0:e.n1});}finally{q.restore();}o.drawImage(gTier,0,0);
+ const f=e.frag;if(f&&b>=0){const h=window.KATZE_NAH.shard(e.beast.catLook,f.pc);if(f.rest)B(f.x-h.oy*.7,f.y+2,h.oy*1.4,1,'rgba(0,0,0,.35)');o.save();o.imageSmoothingEnabled=false;o.translate(Math.round(f.x),Math.round(f.y));o.rotate(f.an);o.scale(-1,1);o.drawImage(h.cv,-Math.round(h.ox),-Math.round(h.oy));o.restore();}
+ drops(o,e);compose(ctx,W,H,V,e,o,0,0);vign(ctx,W,H,a>0?(e.kill?.35:.16):0);finish(ctx,W,H,e,b);}
+
 // ---------------------------------------------------------------- Ablauf je Bild
 function ownStep(e,dt){e.t+=dt;const a=e.t-e.imp,k=e.kind,cm=e.beast.cm||2.2;
- if(k==='grip'){for(const sd of ['ls','rs']){const P=SPOT[sd];if(once(e,'h'+sd,e.imp+(sd==='rs'?.06:0))){e.shake=4;e.flash=.22;blood(e,P.x,P.y,e.armored?3:9,70,-1.9,1.2);if(!e.armored)for(let i=0;i<3;i++)drip(e,P.x-5+i*4,P.y+1,18,10);}}
+ if(e.snap)snapStep(e,dt);
+ else if(k==='grip'){for(const sd of ['ls','rs']){const P=SPOT[sd];if(once(e,'h'+sd,e.imp+(sd==='rs'?.06:0))){e.shake=4;e.flash=.22;blood(e,P.x,P.y,e.armored?3:9,70,-1.9,1.2);if(!e.armored)for(let i=0;i<3;i++)drip(e,P.x-5+i*4,P.y+1,18,10);}}
   if(once(e,'pull',e.imp+.45))e.shake=3;}
  else if(k==='rake'){for(const [i,at] of [[0,.0],[1,.75]].map(v=>v)){if(once(e,'k'+i,e.imp+at)){e.shake=5;e.flash=.2;for(const sx of [-1,1])blood(e,80+sx*22,62,e.armored?4:12,100,1.4+sx*.3,.9);}}
   if(e.kill&&once(e,'gut',e.imp+1.6)){e.shake=3;blood(e,80,70,20,60,1.57,1.4,'#c2496a');}}
@@ -221,6 +273,7 @@ function chokeState(e){const a=e.t-e.imp,dead=e.kill?3.4:3.0,str=a<0?1:cl(1-a/de
 
 // ---------------------------------------------------------------- Zeichnen je Bild
 function paintOwn(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,a=tt-e.imp,o=layers(W,H),B=Bx(o),k=e.kind,cm=e.beast.cm||2.2;gBase.getContext('2d').imageSmoothingEnabled=false;
+ if(e.snap){snapPaint(ctx,W,H,e,o,B);return;}
  if(k==='grip'){// beide Pranken kommen von oben, haken in die Schultern, ziehen ihn heran (näher, kippt nach vorn); das Maul kommt von rechts oben
   const pull=a<.45?0:ease((a-.45)/1.1),z=1+.32*pull,V=faceView(e,W,H,tt,{mood:a<0?'scared':a<.5?'shock':'terror',blood:cl(a/1.4)*.4,hurt:cl(a/1)*.6,sink:-4*pull,tilt:-.05*pull+Math.sin(a*20)*.01*(1-pull),zoom:z});
   const M0=mask(W,H,V.x0,V.y0,V.s,false),pc=3.2*z,slide=a<0?0:Math.min(6,a*3)*(1-.6*pull);
@@ -240,7 +293,7 @@ function paintOwn(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=
  if(k==='sabre'){// Maul weit offen (Säbel über 90°), von rechts oben in die Halsseite, herausziehen, das Blut pulsiert
   const out=e.kill&&a>2.8,pale=cl((a-.4)/(e.kill?2.4:3.6))*(e.kill?.95:.6),V=faceView(e,W,H,tt,{mood:a<0?'terror':a<.25?'shock':out?'out':'pain',pale,blood:cl(a/1.5)*.65,hurt:cl(a/.8),sink:a<0?0:2+(out?ease((a-2.8)/1)*9:0),tilt:a<0?0:.04+(out?ease((a-2.8)/1)*.12:0)});
   const M0=mask(W,H,V.x0,V.y0,V.s,false),P=e.hp=SPOT.neckR,L=e.beast.catLook||{},sab=(L.sabre||0)>1,dep=a<0?0:a<.35?ease(a/.12):1-ease((a-.35)/.35),back=a<.35?0:ease((a-.35)/.5);
-  holes(Bm(B,M0),sab?[{x:P.x-4,y:P.y-5,dx:.15,dy:1,l:7},{x:P.x+4,y:P.y-3,dx:.15,dy:1,l:6}]:[{x:P.x-3,y:P.y-2,dx:0,dy:1,l:3},{x:P.x+3,y:P.y-1,dx:0,dy:1,l:3},{x:P.x-2,y:P.y+5,dx:0,dy:1,l:2},{x:P.x+3,y:P.y+6,dx:0,dy:1,l:2}],a,sab);
+  holes(Bm(B,M0),sab?[{x:P.x-4,y:P.y-5,dx:.15,dy:1,l:7},{x:P.x+4,y:P.y-3,dx:.15,dy:1,l:6}].slice(0,e.brk?1:2):[{x:P.x-3,y:P.y-2,dx:0,dy:1,l:3},...(e.brk?[]:[{x:P.x+3,y:P.y-1,dx:0,dy:1,l:3}]),{x:P.x-2,y:P.y+5,dx:0,dy:1,l:2},{x:P.x+3,y:P.y+6,dx:0,dy:1,l:2}],a,sab);
   if(a>.5){const pump=Math.max(0,Math.sin(a*7.5));if(pump>.3)for(let j=0;j<Math.round(4*pump);j++)B(P.x+1+j*2,P.y-1-Math.round(pump*j*.6),2,1,j%2?'#c4231a':'#8d150d');}// Stoß aus der Schlagader
   const come=a<0?ease(tt/e.imp):1,X=P.x+10+30*(1-come)+26*back,Y=P.y-8-34*(1-come)-18*back+4*dep;
   catHead(o,e,{x:Math.round(X),y:Math.round(Y)},2.0*cm,-.75+.35*back,a<0?.6+.4*come:a<.35?1:1-.5*back,.15+.15*back);
@@ -275,12 +328,31 @@ function paintOwn(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=
 const pawCm=e=>12*Math.cbrt((e.beast?.kg||190)/250);// Breite der Vorderpfote in cm (Katze schmaler als Bär)
 
 // ---------------------------------------------------------------- Einhängen: nur diese Arten umgeleitet
-const make5a=T.make;T.make=function(o){if(o?.beast?.cat&&OWN[o.kind]){if(T.ownOff){const [k,l,x]=FALL[o.kind];return make5a.call(this,{...o,kind:k,limb:o.kind==='legclaw'||o.kind==='combo'?o.limb||l:l,...x});}return ownMake(o);}return make5a.apply(this,arguments);};
+const make5a=T.make;T.make=function(o){if(o?.beast?.cat&&OWN[o.kind]){if(T.ownOff){const [k,l,x]=FALL[o.kind];return make5a.call(this,{...o,kind:k,limb:o.kind==='legclaw'||o.kind==='combo'?o.limb||l:l,...x});}return ownMake(o.kind==='sabre'&&!o.snap&&o.beast.brk>=2?{...o,kind:'choke'}:o);}/* KA16b: ohne Säbel würgt sie wie jede Katze */return make5a.apply(this,arguments);};
 const se=T.stepEntry;T.stepEntry=function(e,dt){return e?.own?ownStep(e,dt):se.apply(this,arguments);};
 const st=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur;if(!e?.own)return st.apply(this,arguments);
  if(ownStep(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
 const pt=T.paint;T.paint=function(cv,e=T.cur){if(!e?.own)return pt.apply(this,arguments);if(!cv||!T.ready()||!e.beast)return false;const t0=performance.now();paintOwn(cv,e);T.ms=T.ms*.9+(performance.now()-t0)*.1;return true;};
 T.CAT_KINDS.push(...T.CAT_OWN);
+
+// ---------------------------------------------------------------- KA16b: Auslösung im Kampf und Vorschau im Editor
+// Der Bruch selbst steht in dist/katze-saebel.js (unverändert): bricht beim Stich ein Säbel, zeigt der sichtbare Kampf dieses Bild statt des Säbelzahnstichs,
+// immer (höchstens zweimal je Katze). Gerechnete Serien zeigen nichts. Kampfwerte unverändert.
+const K=C.K;if(K?.SB&&K.I&&!T.sabreOff){let serie=0;const s0=K.series;if(s0)K.series=function(){serie++;try{return s0.apply(this,arguments);}finally{serie--;}};
+ const $=id=>document.getElementById(id),wahl=()=>$('nahSaebel')?.value||'',sb0=K.SB.bite;
+ K.SB.bite=function(b,V){const show=K.shot,n0=b.fig?.sabreBroken||0;if(!show||!K.OPT.nah||serie||T.catOff||T.ownOff||!NAH()||!T.ready()||!M.s.battle?.actors.includes(b))return sb0.apply(this,arguments);
+  const strike=K.I.strike,dead0=V?.g?.dead,broke=()=>(b.fig.sabreBroken||0)>n0,W=K.SB_WERTE,force=/^snap/.test(wahl())&&$('nahKampf')?.checked&&!n0,old=force?{BREAK:W.BREAK,GLANCE:W.GLANCE}:null;let at='neck',r;
+  if(force)W.BREAK={leather:1,medium:1,metal:1};// nur Editor: „im Kampf“ mit „bricht“ gewählt, der erste Stich auf Rüstung bricht sicher
+  K.I.strike=function(a1,a2,a3,a4,where){if(a1===b&&broke())at=where||'neck';return strike.apply(this,arguments);};K.shot=function(kind){return kind==='sabre'&&broke()?true:show.apply(this,arguments);};
+  try{r=sb0.apply(this,arguments);}finally{K.I.strike=strike;K.shot=show;if(old)Object.assign(W,old);}
+  if(broke())try{T.play({kind:'sabre',snap:true,limb:at,victim:V,beast:T.cat(b),armored:true,kill:!dead0&&!!V.g.dead});}catch{}
+  return r;};
+ // Vorschau: Auswahl „Säbel“ im Reiter Nahaufnahmen (nur bei Säbelzahnkatzen sichtbar), gilt für alle Bilder der Katze ohne Kampf
+ const nach=$('nahTod')?.closest('label');if(nach){nach.insertAdjacentHTML('afterend','<label id="nahSaebelFeld" hidden>Säbel (Säbelzahnkatzen)<select id="nahSaebel"><option value="">beide ganz</option><option value="1">einer abgebrochen</option><option value="2">beide abgebrochen</option><option value="snap">bricht am Helm (Säbelzahnstich, Gegner mit Rüstung)</option><option value="snapls">bricht an der linken Schulter</option><option value="snaprs">bricht an der rechten Schulter</option></select></label>');
+  const feld=()=>{$('nahSaebelFeld').hidden=C.breed($('sorteA')?.value)?.bauart!=='I';};document.addEventListener('input',feld);document.addEventListener('change',feld);document.addEventListener('click',()=>setTimeout(feld));setTimeout(feld,500);
+  const play0=T.play;T.play=function(o){const w=wahl(),c=o?.preview&&w?M.s.battle?.actors.find(x=>x.katze&&x.team===0):null;if(!c||C.breed(c.katze.breed)?.bauart!=='I')return play0.apply(this,arguments);
+   const sn=/^snap/.test(w);if(!sn||o.kind==='sabre'){c.fig.sabreBroken=sn?1:+w;if(o.beast?.cat)o={...o,beast:T.cat(c)};if(sn)o={...o,snap:true,limb:w.slice(4)||'neck'};}
+   return play0.call(this,o);};}}
 })();
 
 // =====================================================================================================
@@ -338,15 +410,15 @@ const QUIP_MANE='the blade tangles in the mane. Half of it never arrives.',QUIP_
 // Die Katze wie in TIER_SHOTS.cat: Körper in den Farben der Sorte; noch nicht gebaute Sorten haben die Gestalt des Löwen mit der Mähne ihrer Sorte
 function catView(b){const N=NAH(),D0=b.katze||b.cat||b,L=N?N.look(D0):null,SH0=b.P?.SH||b.fig?.SH||C.shapeOf(D0),built=!!C.breed?.(D0.breed)?.built;
  const D=L?{...D0,appearance:{...D0.appearance,colors:{...D0.appearance.colors,...L.col,tuft:D0.appearance.colors.tuft||L.patC}}}:D0,
-  SH=L&&!built?{...SH0,mane:Math.min(SH0.mane,(L.ruff||0)*.9),maneBelly:L.ruff>1?SH0.maneBelly:0}:SH0,A=C.actor(D,'stand');A.SH=SH;A.facing=1;
- return {N,L,D,SH,A,sz:C.szOf(D,SH),kg:D0.weight||190,col:D.appearance.colors,maneCol:L?.mane||D.appearance.colors.dark};}
+  SH=L&&!built?{...SH0,mane:Math.min(SH0.mane,(L.ruff||0)*.9),maneBelly:L.ruff>1?SH0.maneBelly:0}:SH0,A=C.actor(D,'stand');A.SH=SH;A.facing=1;const brk=A.sabreBroken=T.brkOf(b);
+ return {brk,N,L,D,SH,A,sz:C.szOf(D,SH),kg:D0.weight||190,col:D.appearance.colors,maneCol:L?.mane||D.appearance.colors.dark};}
 T.catView=catView;T._catPortrait=(b,V)=>portrait(b,V);T._catFinish=(g,w,h,e,k)=>finish(g,w,h,e,k);// KA6c: Kopfbild und Einblendung auch für die Vorstellung (dist/katze-vorstellung.js)
 function armOf(g){const A=g?.appearance||{};let cuff=null;try{const it=(M.armorItems?.(g)||[]).find(i=>i.def==='rightarm');if(it){const lk=M.itemLook?.(it)||{};cuff=it.material==='leather'||it.material==='medium'?(lk.leather||'#7b5a38'):(lk.metal||'#9aa3a8');}}catch{}
  return {skin:A.skin||'#c99a72',shade:A.shade||'#9c7353',cloth:A.cloth||'#7a4b3a',cuff};}
 // Kopfbild der Katze für die Einblendung (Nahkopf der Sorte, Maul leicht offen), einmal je Katze
 const PORT=new WeakMap();
-function portrait(b,V){let cv=PORT.get(b);if(cv)return cv;const w=96;cv=document.createElement('canvas');cv.width=w;cv.height=w;const c=cv.getContext('2d');c.fillStyle='#2a2119';c.fillRect(0,0,w,w);
- if(V.N&&V.L){const H=V.N.head(V.L,3.2,{mouth:.3,lip:1},0),s=Math.min(1.4,84/Math.max(H.cv.width,H.cv.height));c.imageSmoothingEnabled=false;c.drawImage(H.cv,Math.round(w*.42-H.ox*s),Math.round(w*.5-H.oy*s),Math.round(H.cv.width*s),Math.round(H.cv.height*s));}
+function portrait(b,V){let cv=PORT.get(b);if(cv&&cv.brk===(V.brk||0))return cv;const w=96;cv=document.createElement('canvas');cv.brk=V.brk||0;/* KA16b: nach einem Säbelbruch neu */cv.width=w;cv.height=w;const c=cv.getContext('2d');c.fillStyle='#2a2119';c.fillRect(0,0,w,w);
+ if(V.N&&V.L){const H=V.N.head(V.L,3.2,{mouth:.3,lip:1,brk:V.brk},0),s=Math.min(1.4,84/Math.max(H.cv.width,H.cv.height));c.imageSmoothingEnabled=false;c.drawImage(H.cv,Math.round(w*.42-H.ox*s),Math.round(w*.5-H.oy*s),Math.round(H.cv.width*s),Math.round(H.cv.height*s));}
  PORT.set(b,cv);return cv;}
 // Bildpunkte je cm: kleine Katzen näher (ein Luchs füllt das Bild wie ein Löwe, nur feiner)
 const zoomOf=(part,kg)=>ZOOM[part]*cl(Math.pow(200/Math.max(8,kg),.33),.95,2.1);
@@ -423,7 +495,7 @@ function drawCat(q,e,x,y,k,S){const V=e.V,A=V.A,L=V.L,N=V.N,f=e.face,sz=V.sz,hs=
   const pat=T._catBodyPat?.(N,L,k);if(pat){b.save();b.globalCompositeOperation='source-atop';b.translate(ox,oy);b.scale(f,1);b.drawImage(pat,-pat.ox,-pat.oy);b.restore();}e.bodyKey=key;e.pat=pat;}
  q.drawImage(e.body,x-ox,y-oy);
  const R=C.rig(A,0),hy0=Math.min(R.hcy,-.25-6*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs;
- q.save();q.translate(x,y);q.scale(f*k*sz,k*sz);q.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(q,L,k*sz*hs,{mouth:cl(S.mouth),lip:1,t:e.t,strike:S.a<0?ease(cl((S.a+.7)/.7)):.9*(1-cl(S.a/1.4)),die:S.fall||0},S.bl||0);q.restore();}
+ q.save();q.translate(x,y);q.scale(f*k*sz,k*sz);q.transform(co,-si,si,co,R.hcx,hy0);N.drawHead(q,L,k*sz*hs,{mouth:cl(S.mouth),lip:1,t:e.t,strike:S.a<0?ease(cl((S.a+.7)/.7)):.9*(1-cl(S.a/1.4)),die:S.fall||0,brk:V.brk},S.bl||0);q.restore();}
 function paintBear(e,S,L){const q=gBear.getContext('2d',SOFT);q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH);q.imageSmoothingEnabled=false;
  const sink=S.fall*10*e.pxcm,tilt=S.fall;q.save();try{drawCat(q,e,Math.round(L.bx-S.J),Math.round(L.by+sink),L.k,S);}finally{q.restore();}
  q.globalCompositeOperation='source-atop';q.drawImage(furTex(e),Math.round(L.bx-S.J)-FW,Math.round(L.by+sink)-FH*2);
