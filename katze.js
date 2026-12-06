@@ -104,6 +104,14 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // schmalere bräunliche Streifen, großer Backenbart und Bauchfell.
  bengal:{head:'tiger',L:47,leg:.97,bulk:1.02,chest:1.02,tuck:.7,wither:.9,neck:13,headS:1.02,snout:.9,ear:.85,tail:1.2,tailW:1.05,mane:0,maneBelly:0,legW:1.06,paw:1.05,tuft:.5,pat:'stripe',patN:14,patW:1,patL:1,ruff:1,legL:[.04,.16,.45]},
  siberian:{head:'tiger',L:49,leg:.98,bulk:1.1,chest:1.06,tuck:.5,wither:1,neck:13.5,headS:1.08,snout:.92,ear:.8,tail:1.15,tailW:1.15,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.55,pat:'stripe',patN:11,patW:.8,patL:.9,ruff:1.45,legL:[.05,.18,.48]},
+// Tiger 3 (KA20, Regel 7: echtes Tier). Südchinesischer Tiger: mittelgroß und schlank, schmaler Schädel mit etwas längerer Schnauze, kurzes, leuchtend
+// gelboranges Fell, wenige, sehr breite und kurze Streifen weit auseinander (oft rautenförmig), kleiner Backenbart. Indochinesischer Tiger: kleiner und
+// dunkler als der Bengaltiger, Dschungeltier mit kompaktem Rumpf, viele schmale, kurze Streifen (oft doppelt oder abgebrochen). Kaspischer Tiger
+// (ausgestorben, der Tiger der Römer aus Persien): groß und schwer, dickes langes Winterfell (dicker Rumpf, buschiger Schwanz), rostig ockerfarben, viele
+// schmale, eng stehende braune statt schwarze Streifen (Fell pat), sehr großer Backenbart. Kopf: der bedrohliche Tigerkopf (auf dem Löwenkopf).
+ southchina:{head:'tiger',L:45,leg:.96,bulk:.97,chest:1,tuck:.85,wither:.85,neck:12.8,headS:.97,snout:.98,ear:.86,tail:1.2,tailW:1,mane:0,maneBelly:0,legW:1.02,paw:1.01,tuft:.5,pat:'stripe',patN:9,patW:1.45,patL:.8,ruff:.75,legL:[.04,.16,.45]},
+ indochinese:{head:'tiger',L:45,leg:.95,bulk:.99,chest:1.01,tuck:.75,wither:.85,neck:12.8,headS:1,snout:.9,ear:.84,tail:1.18,tailW:1.02,mane:0,maneBelly:0,legW:1.04,paw:1.03,tuft:.5,pat:'stripe',patN:18,patW:.78,patL:.78,ruff:.85,legL:[.04,.16,.45]},
+ caspian:{head:'tiger',L:49,leg:.98,bulk:1.13,chest:1.08,tuck:.45,wither:1,neck:13.6,headS:1.08,snout:.92,ear:.78,tail:1.12,tailW:1.3,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.55,pat:'stripe',patN:17,patW:.62,patL:.92,ruff:1.65,legL:[.05,.18,.48]},
 // Leopard (KA10, Regel 7: echtes Tier): langgestreckter, sehr muskulöser Rumpf auf kurzen, kräftigen Beinen, tief am Boden, kaum Widerrist, schwerer Nacken,
 // großer breiter Kopf mit kurzer Schnauze und kleinen runden Ohren, sehr langer Schwanz mit weißer Unterseite an der Spitze; Rosetten je Tier (pat 'rosette',
 // patN Zahl, patS Größe). Schwarzer Panther: dieselbe Gestalt (ein schwarzer Leopard), etwas schlanker, Muster scheint nur dunkel durch.

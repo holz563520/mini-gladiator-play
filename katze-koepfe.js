@@ -154,6 +154,17 @@ K.COATS.bengal=[
 K.COATS.siberian=[
  {id:'pale',name:'Pale orange',w:6,base:'#cf8d4e',light:'#f3e9d8',shade:'#a86c34',dark:'#62401e',muzzle:'#f6f0e6',nose:'#c98c7e',mane:'#f3e9d8',maneDark:'#cf8d4e',eye:'#d2a83a',tuft:'#1e140c',pat:'#2a1a10'},
  {id:'winter',name:'Winter coat',w:3,base:'#d69c62',light:'#f6eee2',shade:'#b07a44',dark:'#6a4826',muzzle:'#f8f3ea',nose:'#cc9284',mane:'#f6eee2',maneDark:'#d69c62',eye:'#d4ab3e',tuft:'#22170e',pat:'#33200f'}];
+// Fell der Tiger 3 (KA20), passend zu den Nahaufnahmen (KATZE_NAH Sorten southchina, indochinese, caspian). Südchinesischer Tiger leuchtend gelborange,
+// Indochinesischer Tiger dunkler, Kaspischer Tiger rostig ocker mit braunen Streifen.
+K.COATS.southchina=[
+ {id:'bright',name:'Bright orange',w:6,base:'#c66d2c',light:'#f0e3cf',shade:'#9c5020',dark:'#56290e',muzzle:'#f4ebde',nose:'#c98c7e',mane:'#f0e3cf',maneDark:'#c66d2c',eye:'#d8b234',tuft:'#17100b',pat:'#1b120c'},
+ {id:'yellow',name:'Tawny yellow',w:3,base:'#cc7c34',light:'#f2e6d2',shade:'#a35c24',dark:'#5a3010',muzzle:'#f5ede0',nose:'#c98c7e',mane:'#f2e6d2',maneDark:'#cc7c34',eye:'#dab838',tuft:'#18110b',pat:'#1c130c'}];
+K.COATS.indochinese=[
+ {id:'dark',name:'Dark orange',w:6,base:'#c06a2e',light:'#efe2ce',shade:'#985020',dark:'#552a10',muzzle:'#f2e9dc',nose:'#c08074',mane:'#efe2ce',maneDark:'#c06a2e',eye:'#d3a62e',tuft:'#140d09',pat:'#160f0a'},
+ {id:'forest',name:'Forest dusk',w:3,base:'#b25e28',light:'#ebdcc6',shade:'#8a461a',dark:'#4c240c',muzzle:'#efe4d4',nose:'#b87a6e',mane:'#ebdcc6',maneDark:'#b25e28',eye:'#cfa02c',tuft:'#120c08',pat:'#140d09'}];
+K.COATS.caspian=[
+ {id:'rust',name:'Rusty ochre',w:6,base:'#c88a48',light:'#eee2cc',shade:'#a0682e',dark:'#5e3a18',muzzle:'#f4ece0',nose:'#c98c7e',mane:'#eee2cc',maneDark:'#c88a48',eye:'#d2a83a',tuft:'#2a1a0e',pat:'#3e2614'},
+ {id:'winter',name:'Winter coat',w:4,base:'#d09a5c',light:'#f3e9d8',shade:'#a87642',dark:'#664422',muzzle:'#f7f1e6',nose:'#cc9284',mane:'#f3e9d8',maneDark:'#d09a5c',eye:'#d4ab3e',tuft:'#2e1e10',pat:'#45301a'}];
 // ---------------------------------------------------------------- Leopard (Bauart C, KA10). Echtes Tier: großer, breiter, runder Kopf mit kurzer Schnauze,
 // kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbgrüne Augen, weiße Schnauze und Kehle, schwarze Lippenlinie; dichte kleine Vollflecken auf Stirn,
 // Scheitel, Schläfe und Backe, Reihen schwarzer Punkte an den Schnurrhaarwurzeln. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche langen Eckzähne,

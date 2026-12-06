@@ -152,7 +152,7 @@ function herde(){if(ED.tab==='messung'&&$('herde').checked){const cv=$('herdeBil
 // Notausschalter: ?stierStall=0 blendet den Reiter aus.
 const ST={rate:1,pause:false,step:0,ms:null,real:0,pens:[{kind:'stand',breed:S.FIRST,form:'ox',two:true,seed:1},{kind:'box',breed:S.FIRST,form:'bull',two:false,seed:2},{kind:'pen',breed:'bison',form:'bull',two:false,seed:3}]};ED.st=ST;
 if(new URLSearchParams(location.search).get('stierStall')==='0')$('stallReiter').remove();
-const ladeJs=(name,ok)=>{const V='fa002569',v=V.startsWith('__')?Date.now().toString(36):V;return new Promise((res,no)=>{const s=el('script',{src:name+'?v='+v});s.onload=()=>{ok&&ok();res();};s.onerror=no;document.head.append(s);});};
+const ladeJs=(name,ok)=>{const V='52b5aec3',v=V.startsWith('__')?Date.now().toString(36):V;return new Promise((res,no)=>{const s=el('script',{src:name+'?v='+v});s.onload=()=>{ok&&ok();res();};s.onerror=no;document.head.append(s);});};
 function stLaden(){if(ST.load)return ST.load;return ST.load=Promise.all([ladeJs('stier-stall.js'),S.audio?null:ltLaden()]).then(stBauen);}
 function stSetzen(){const Z=S.stall;Z.setPens(ST.pens.map(c=>{const ox=c.form==='ox',L=[S.create(c.breed,c.seed*7919+20261129,c.form)];if(c.two&&ox)L.push(S.create(c.breed,c.seed*104729+7,c.form));return {kind:c.kind,cows:L};}));
  const W=$('stWer'),old=W.value;W.innerHTML='';Z.pens.forEach((p,i)=>p&&p.cows.forEach((ct,j)=>W.append(el('option',{value:i+','+j},Z.KINDS[p.kind].de+' · '+ct.D.name+' ('+S.breed(ct.D.breed).name+', '+FORM[ct.D.form]+')'))));if([...W.options].some(o=>o.value===old))W.value=old;}
@@ -188,7 +188,7 @@ document.querySelector('nav button[data-tab=welt]')?.addEventListener('click',()
 // Notausschalter: ?stierLaut=0 macht alle Laute stumm (in stier-sound.js), ?stierLautReiter=0 blendet den Reiter aus.
 const LT={breed:S.FIRST,form:'bull',D:null,kind:'moo',timer:null,load:null};ED.lt=LT;
 if(new URLSearchParams(location.search).get('stierLautReiter')==='0')$('lautReiter').remove();
-function ltLaden(){if(LT.load)return LT.load;const V='fa002569',v=V.startsWith('__')?Date.now().toString(36):V;
+function ltLaden(){if(LT.load)return LT.load;const V='52b5aec3',v=V.startsWith('__')?Date.now().toString(36):V;
  return LT.load=new Promise((ok,no)=>{const s=el('script',{src:'stier-sound.js?v='+v});s.onload=()=>{ltBauen();ok();};s.onerror=no;document.head.append(s);});}
 const RUF={moo:'muht',grunt:'grunzt',roar:'grollt'};
 function ltTier(seed){LT.D=S.create(LT.breed,seed,LT.form);const A=S.audio,P=A.profileOf(LT.breed),p=A.pitchOf(LT.D);
