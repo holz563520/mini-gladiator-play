@@ -120,6 +120,9 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // Persischer Leopard (KA18): der größte Leopard, schwerer und länger als der Afrikanische, dickes langes Winterfell (dickerer Rumpf, sehr dicker buschiger
 // Schwanz), großer Kopf; hell graugelb mit großen, weit stehenden Rosetten (weniger, größere: patN, patS).
  persian:{head:'leopard',L:48,leg:.88,bulk:1.05,chest:1.05,tuck:.8,wither:.6,neck:12.8,headS:1.13,snout:.82,ear:.72,tail:1.28,tailW:1.5,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.3,pat:'rosette',patN:12,patS:1.32,legL:[.07,.22,.52]},
+// Amurleopard (KA21): Leopard aus dem kalten Fernen Osten, kleiner als der Persische, längere Beine für den Schnee, dichtes langes Winterfell (sehr dicker
+// buschiger Schwanz), sehr hell cremegelb mit großen, weit stehenden Rosetten mit dickem schwarzem Rand, gelbgrüne Augen.
+ amur:{head:'leopard',L:45,leg:.94,bulk:1,chest:1.02,tuck:.9,wither:.5,neck:12.4,headS:1.06,snout:.8,ear:.72,tail:1.34,tailW:1.55,mane:0,maneBelly:0,legW:1.05,paw:1.12,tuft:.3,pat:'rosette',patN:11,patS:1.38,legL:[.07,.22,.52]},
 // Jaguar (KA11, Regel 7: echtes Tier): gedrungen und schwer, tiefe breite Brust, kurze sehr dicke Beine und große Pranken, kurzer dicker Schwanz (reicht kaum
 // bis zum Sprunggelenk hinab), sehr großer, breiter Kopf mit kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren; wenige große, eckige Rosetten mit
 // ein bis vier Punkten in der Mitte (pat 'jaguar'), Vollflecken an Rückgrat, Beinen und weißem Bauch. Pantanal-Jaguar: größer, massiger, Stiernacken, heller.
@@ -160,7 +163,13 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // Ringen, Flecken am Rumpf und Längsstreifen im Nacken (neckLines). Alle drei springen hoch und weit (leap), der Serval am weitesten.
  lynx:{head:'lynx',L:38,leg:1.14,bulk:.92,chest:1.02,tuck:1.1,wither:.5,neck:12.5,headS:1.2,snout:.72,ear:.42,earP:1.12,earT:1,ruff:1,tail:.22,tailW:1.35,mane:0,maneBelly:0,legW:.96,paw:1.32,tuft:0,stubTip:1,hind:1.06,pat:'spot',patN:34,patS:.8,patRing:0,legL:[.06,.18,.4],leap:1.15},
  caracal:{head:'caracal',L:40,leg:1.12,bulk:.86,chest:1,tuck:1.3,wither:.4,neck:13,headS:1.1,snout:.74,ear:.4,earP:1.5,earT:1.3,tail:.56,tailW:.95,mane:0,maneBelly:0,legW:.9,paw:1,tuft:.55,hind:1.08,legL:[.04,.12,.3],leap:1.3},
- serval:{head:'serval',L:38,leg:1.32,bulk:.8,chest:1.02,tuck:1.5,wither:.6,neck:15,headS:.98,snout:.72,ear:.4,earP:2.1,earB:1.6,earT:0,tail:.48,tailW:.95,mane:0,maneBelly:0,legW:.84,paw:.9,tuft:.5,hind:1.04,pat:'spot',patN:40,patS:.95,neckLines:1,legL:[.06,.2,.45],leap:1.35}};
+ serval:{head:'serval',L:38,leg:1.32,bulk:.8,chest:1.02,tuck:1.5,wither:.6,neck:15,headS:.98,snout:.72,ear:.4,earP:2.1,earB:1.6,earT:0,tail:.48,tailW:.95,mane:0,maneBelly:0,legW:.84,paw:.9,tuft:.5,hind:1.04,pat:'spot',patN:40,patS:.95,neckLines:1,legL:[.06,.2,.45],leap:1.35},
+// Rotluchs und Ozelot (KA21, Regel 7: echtes Tier). Rotluchs: halb so groß wie der Eurasische Luchs, kompakt, Hinterbeine länger, kurze Ohrpinsel, kleiner
+// Backenbart, Stummelschwanz oben schwarz an der Spitze, unten weiß, rötlich- bis graubraun mit dunklen Flecken und gebänderten Beinen. Ozelot: niedrig und
+// kräftig gebaut, kurze Beine mit auffallend großen Vorderpfoten, großer Kopf, runde Ohren mit schwarzer Rückseite und weißem Fleck, mittellanger
+// geringelter Schwanz; Fell mit Ketten länglicher, dunkel umrandeter Flecken mit bräunlicher Mitte (pat 'cloud', klein), Nackenstreifen, Streifen über die Backe.
+ bobcat:{head:'lynx',L:36,leg:1.04,bulk:.94,chest:1.02,tuck:1.05,wither:.5,neck:12.5,headS:1.16,snout:.72,ear:.42,earP:.92,earT:.42,ruff:.7,tail:.2,tailW:1.25,mane:0,maneBelly:0,legW:.98,paw:1.12,tuft:0,stubTip:1,hind:1.07,pat:'spot',patN:30,patS:.72,patRing:0,legL:[.1,.26,.5],leap:1.12},
+ ocelot:{head:'ocelot',L:39,leg:.86,bulk:.94,chest:1.02,tuck:1,wither:.4,neck:12.2,headS:1.18,snout:.74,ear:.6,tail:.6,tailW:.95,mane:0,maneBelly:0,legW:1.04,paw:1.2,tuft:.3,pat:'cloud',patN:17,patS:.56,patMid:.34,legL:[.06,.2,.5],leap:1.1}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';

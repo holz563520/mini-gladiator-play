@@ -201,6 +201,10 @@ K.COATS.blackpanther=[
 K.COATS.persian=[
  {id:'pale',name:'Pale grey',w:5,base:'#b9a98c',light:'#ece5d6',shade:'#8f8068',dark:'#5a4e3c',muzzle:'#f3ecdf',nose:'#c09088',mane:'#ece5d6',maneDark:'#b9a98c',eye:'#c2b04a',tuft:'#2e261e',pat:'#2e271f'},
  {id:'sandy',name:'Sandy grey',w:3,base:'#c0a682',light:'#efe6d4',shade:'#967c58',dark:'#5e4c34',muzzle:'#f4ede0',nose:'#c48e84',mane:'#efe6d4',maneDark:'#c0a682',eye:'#c7b244',tuft:'#2a2118',pat:'#30261b'}];
+// Amurleopard (KA21): sehr hell cremegelb, Rosetten schwarz und dick, gelbgrüne Augen, passend zur Nahaufnahme (KATZE_NAH Sorte amur).
+K.COATS.amur=[
+ {id:'cream',name:'Pale cream',w:5,base:'#d9b27a',light:'#f3e9d6',shade:'#b08a52',dark:'#6e5230',muzzle:'#f6efe2',nose:'#c49088',mane:'#f3e9d6',maneDark:'#d9b27a',eye:'#b9b048',tuft:'#1c1610',pat:'#1e1711'},
+ {id:'winter',name:'Winter gold',w:3,base:'#d4a66c',light:'#f1e4ce',shade:'#aa7e48',dark:'#684a2a',muzzle:'#f5ede0',nose:'#c48c80',mane:'#f1e4ce',maneDark:'#d4a66c',eye:'#bcb04a',tuft:'#1c150f',pat:'#1f1710'}];
 // ---------------------------------------------------------------- Jaguar (Bauart D, KA11). Echtes Tier: sehr großer, breiter, fast viereckiger Kopf mit
 // kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbe Augen, weiße Schnauze und Kehle; auf Stirn und
 // Scheitel dichte kleine Flecken, auf Backe und Schläfe größere, dazu eine dunkle Linie vom Mundwinkel nach hinten. Grundform und Mimik vom Löwenkopf
@@ -386,6 +390,12 @@ K.HEADS_FRONT.caracal=kleinVorn('caracal',(c,D,SH,col,o,f,vor)=>{if(vor)return;c
 K.HEADS.serval=kleinSeite('serval',(c,D,SH,col,o,f)=>{const P=col.pat||col.tuft;seg(c,2.6,-6.2,-3.6,-6.6,.6,P);seg(c,2,-5.3,-3.8,-4.8,.55,P);for(const [x,y] of [[-.2,1.2],[-1.8,1.9],[-3.4,2.6]])disk(c,x,y,.5,P);});
 K.HEADS_FRONT.serval=kleinVorn('serval',(c,D,SH,col,o,f,vor)=>{if(vor)return;const P=col.pat||col.tuft,yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2;
  for(const sd of [-1,1]){seg(c,ex+sd*1.1,-5.2,ex+sd*1.5,-7.6,.55,P);seg(c,ex+sd*2.7,-5,ex+sd*3.4,-7.2,.5,P);}seg(c,ex,-5.4,ex,-7.8,.5,P);});
+// Ozelot (KA21): Leopardenkopf (runde Ohren mit schwarzer Rückseite und weißem Fleck, Flecken auf Stirn und Scheitel), dazu zwei schwarze Streifen über die
+// Backe nach hinten und ein Streifen vom Auge zum Scheitel, weiß ums Auge.
+K.HEADS.ocelot=(c,D,SH,col,o)=>{K.HEADS.leopard(c,D,SH,col,o);const P=col.pat||'#1e1610';
+ for(let i=0;i<2;i++){const y=.4+i*2.1;seg(c,1.4-i*.5,y,-3-i*.8,y+2,.6,P);}seg(c,3.6,-5.4,.6,-7.2,.5,P);};
+K.HEADS_FRONT.ocelot=(c,D,SH,col,o)=>{K.HEADS_FRONT.leopard(c,D,SH,col,o);const P=col.pat||'#1e1610',ex=Math.max(-1,Math.min(1,o.yaw||0))*2;
+ for(const sd of [-1,1]){seg(c,ex+sd*3.6,-.6,ex+sd*6.4,1.2,.5,P);seg(c,ex+sd*3.4,1.4,ex+sd*6,3.2,.5,P);seg(c,ex+sd*1.6,-5,ex+sd*1.2,-7.4,.45,P);}};
 // Fell (KA15): Farben passend zu den Nahaufnahmen (KATZE_NAH Sorten lynx, caracal, serval), pat = Fleckenfarbe, tuft = Pinsel, Ohrspitze, Schwanzspitze.
 K.COATS.lynx=[
  {id:'grey',name:'Grey',w:4,base:'#aa977c',light:'#e6dccb',shade:'#857259',dark:'#4f4232',muzzle:'#f2ede3',nose:'#c08a80',mane:'#e6dccb',maneDark:'#aa977c',eye:'#c8a640',tuft:'#191410',pat:'#3a2c20'},
@@ -397,4 +407,12 @@ K.COATS.caracal=[
 K.COATS.serval=[
  {id:'golden',name:'Golden',w:5,base:'#d2a65a',light:'#f2e6cc',shade:'#ab8038',dark:'#66491c',muzzle:'#f4ecda',nose:'#b5786a',mane:'#f2e6cc',maneDark:'#d2a65a',eye:'#c9a33e',tuft:'#15110c',pat:'#15110c'},
  {id:'pale',name:'Pale',w:3,base:'#d8b77c',light:'#f5ecd8',shade:'#b29458',dark:'#6c5430',muzzle:'#f6efe0',nose:'#bb7e70',mane:'#f5ecd8',maneDark:'#d8b77c',eye:'#c9a640',tuft:'#17130e',pat:'#17130e'}];
+// Fell Rotluchs und Ozelot (KA21), passend zu den Nahaufnahmen (KATZE_NAH Sorten bobcat, ocelot). Rotluchs rötlich- bis graubraun mit dunklen Flecken, Pinsel und
+// Schwanzspitze schwarz; Ozelot goldgelb bis grau mit schwarzen Fleckenketten und bräunlicher Mitte.
+K.COATS.bobcat=[
+ {id:'red',name:'Reddish brown',w:5,base:'#a98458',light:'#e6dac4',shade:'#84643e',dark:'#4e3a22',muzzle:'#f1ebe0',nose:'#c08678',mane:'#e6dac4',maneDark:'#a98458',eye:'#c9a23a',tuft:'#18120d',pat:'#2e2016'},
+ {id:'grey',name:'Grey brown',w:3,base:'#9c8a72',light:'#e2d9ca',shade:'#776650',dark:'#463a2c',muzzle:'#f0ebe2',nose:'#bc8a80',mane:'#e2d9ca',maneDark:'#9c8a72',eye:'#c6a440',tuft:'#18140f',pat:'#2c2219'}];
+K.COATS.ocelot=[
+ {id:'golden',name:'Golden',w:5,base:'#c9a066',light:'#f1e6d0',shade:'#a27a40',dark:'#604624',muzzle:'#f5eee0',nose:'#b87e70',mane:'#f1e6d0',maneDark:'#c9a066',eye:'#b89a3a',tuft:'#17110b',pat:'#17110b'},
+ {id:'grey',name:'Forest grey',w:3,base:'#b39e7c',light:'#ebe2d0',shade:'#8c7858',dark:'#544632',muzzle:'#f3ede2',nose:'#b48076',mane:'#ebe2d0',maneDark:'#b39e7c',eye:'#b49a40',tuft:'#18130d',pat:'#18130d'}];
 })();
