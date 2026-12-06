@@ -403,5 +403,7 @@ const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift(
  if(F[0](e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};
 const basePaint=T.paint;T.paint=function(cv,e=T.cur){const F=OWN[e?.kind];if(!F)return basePaint.apply(this,arguments);if(!cv)return false;const t0=performance.now();F[1](cv,e);T.ms=(T.ms||0)*.9+(performance.now()-t0)*.1;return true;};
 // Für Tests: Wundpunkt, Maul, Zustand
+// Bausteine für ST8b (stier-tier-nah.js: Tier gegen Stier, Vorstellung): gleiche Bühne, gleiches Licht, gleiche Einblendung
+T.STIER_WUNDE_LIB={backdrop,rimFast,torch,finish,vign,portrait,actorOf,oldWounds,headPt,fitOf,sizeOf,mixC,hsh};
 T.bullHurtProbe=e=>({P:e.P?{...e.P}:null,mz:e.mz?{...e.mz}:null,a:e.t-e.imp,how:e.how,napeD:e.napeD});
 })();

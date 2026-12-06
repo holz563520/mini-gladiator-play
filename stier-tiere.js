@@ -99,7 +99,7 @@ function forced(b,t){const k=K.force;K.force=null;const L=S.battle.actors.filter
  const V=L.sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0],f=facing(b),u=uOf(b),D=DG(),hip=Math.abs(b.NP?.hip||b.P.SH.L*.5)*u;
  V.tfly=null;V.z=0;D.release(V);for(const a of S.battle.actors)if(a.dog&&a!==V&&a.victim===b.id&&k==='tshake'){D.release(a);D.state(a,'backoff',.6);}
  if(k==='tshake'){V.down=false;V.mode='grip';V.clock=0;V.duration=(V.P.hold||3)*1.5;// wie beginGrip in hund.js
-  V.victim=b.id;V.gripPart='head';V.grips=(V.grips||0)+1;V._sp={v:b.id,p:'head',s:'nase'};V.gripFace=-f;V.gripT=.5;V.a=V.gripFace>0?0:Math.PI;V.interruptDamage=0;V.shakeT=.25;V.gkT=null;V.gkHit=null;
+  V.victim=b.id;V.gripPart='head';V.grips=(V.grips||0)+1;V._sp={v:b.id,p:'head',s:K.forceSpot==='ohr'?'ohr':'nase'};K.forceSpot=null;V.gripFace=-f;V.gripT=.5;V.a=V.gripFace>0?0:Math.PI;V.interruptDamage=0;V.shakeT=.25;V.gkT=null;V.gkHit=null;
   const w=spotWorld(b,'nase');V.x=cl(w.x+f*20*V.P.sz,BX[0],BX[1]);V.y=b.y+2;V._px=V.x;V._py=V.y;}
  else{V.down=k==='tgore';D.state(V,k==='tgore'?'down':'stalk',k==='tgore'?6:0);V.x=cl(k==='tkick'?b.x-f*(hip+8*u):b.x+f*(b.ext+(k==='tgore'?4:10)*u),BX[0]+10,BX[1]-10);V.y=b.y+2;V._px=V.x;V._py=V.y;V.a=Math.atan2(0,b.x-V.x);V.cool=Math.max(V.cool||0,1.2);}
  start(b,k,V,t);b.tSure=!!K.tierSure;return true;}// K.tierSure (Tests): der Hund weicht nicht aus, das Abschütteln gelingt nach dem sechsten Schlag
@@ -120,7 +120,7 @@ function run(b,dt,t){const fig=b.fig,V=act(b.tv),c=b.clock+=dt,k=b.mode,f=facing
   const n=Math.floor((c+.0833)/(1/6));// Umkehrpunkt des Kopfs: dann reißt es am Hund
   if(on&&n>b.shN&&c>.2){b.shN=n;const D=DG(),q=b.P.mass/Math.max(5,V.dog.weight),p=cl(.04+.009*q,.05,.3)*(b.energy<10?.5:1);
    dogHit(b,V,pick([['kopf',.4],['hals',.4],['brust',.2]]),rnd(.8,1.6),'blunt');
-   if(!b.tSure&&Math.random()<p||V.g.dead||b.tSure&&b.shN>=6){const sd=Math.sign(Math.sin(ph))*b.shSide||1;b.dShakeOffs++;fling(b,V,f*rnd(60,110),sd*rnd(50,90),rnd(150,210),'shake');
+   if(!b.tSure&&Math.random()<p||V.g.dead||b.tSure&&b.shN>=6){const sd=Math.sign(Math.sin(ph))*b.shSide||1;b.dShakeOffs++;const sp0=spotOf(b,V.gripPart,V);fling(b,V,f*rnd(60,110),sd*rnd(50,90),rnd(150,210),'shake');K.tierShot?.('shake',b,V,{spot:sp0,kill:V.g.dead});
     log(V.g.dead?b.g.name+' shakes '+V.g.name+' off. It lands like laundry and does not get up.':b.g.name+' whips its head round and '+V.g.name+' lets go of the '+SP_EN[spotOf(b,V.gripPart,V)]+' somewhere over the crowd.');b.offAt=c;}}
   if(c>b.duration||!on&&c-(b.offAt??c)>.3){if(on)log(V.g.name+' is still attached. The bull stops to breathe, the dog does not.');endMode(b,on?.1:undefined);}
   return;}
@@ -131,7 +131,7 @@ function run(b,dt,t){const fig=b.fig,V=act(b.tv),c=b.clock+=dt,k=b.mode,f=facing
   else if(b.phase===1){const uu=cl((c-b.pc)/.22,0,1),e=ease(uu);b.hlOver=1-e;b.jerk=e;
    if(!b.tres&&uu>=.45){const tip=K.hornTip(b),grip=V?.mode==='grip'&&V.victim===b.id,near=V&&!V.g.dead&&!V.tfly&&(grip||Math.abs(V.x-tip.x)<22*u+(V.r||12)*.6&&Math.abs(V.y-b.y)<24*u);
     b.tres=near?'hit':'air';if(near){b.dTossHits++;const sf=b.P.mass/Math.max(5,V.dog.weight);dogHit(b,V,pick([['bauch',.45],['brust',.4],['hals',.15]]),b.P.gore*rnd(.35,.6),'stab');
-     const over=Math.random()<.55;fling(b,V,over?-f*rnd(30,90):f*rnd(10,50),over?rnd(-20,20):(V.y>=b.y?1:-1)*rnd(60,110),cl(rnd(240,330)*Math.sqrt(cl(sf/12,.5,1.4)),180,420),'toss');
+     const over=Math.random()<.55;fling(b,V,over?-f*rnd(30,90):f*rnd(10,50),over?rnd(-20,20):(V.y>=b.y?1:-1)*rnd(60,110),cl(rnd(240,330)*Math.sqrt(cl(sf/12,.5,1.4)),180,420),'toss');K.tierShot?.('toss',b,V,{over,kill:V.g.dead});
      log(V.g.dead?b.g.name+' gets a horn under '+V.g.name+' and throws it over its shoulder. It comes down dead.':over?b.g.name+' hooks '+V.g.name+' up and tosses it clean over its back.':b.g.name+' hooks '+V.g.name+' and flings it aside like a boot.');}}
    if(uu>=1){b.phase=2;b.pc=c;}}
   else{const e=ease((c-b.pc)/.4);b.jerk=1-e;b.hlOver=0;if(e>=1)endMode(b);}
@@ -248,7 +248,7 @@ function canGrip(W,b,forced){const t=S.battle.time;return !!(K.OPT.baeren&&W?.be
  (forced||['approach','threat','space','blown','bface'].includes(b.mode)&&!b.fig.turn&&!b.fig.turnWant&&(b.fig.v||0)<60&&t-(b.gripEndAt??-9)>2.5&&W.energy>20)&&frontB(b,W));}
 function startGrip(W,b,how){bfree(W);bstate(W,'sgrip',99);W.sgrip=b.id;W.gT=0;W.upT=0;W.gBite=0;W.fig.rate=2.6;BB().go(W.fig,null);W.energy-=4;
  setMode(b,'bgrip',W);b.duration=rnd(3.5,6);b.next=rnd(.6,1);b.bk=null;b.bGrips++;b.energy-=3;b.gHold=0;W.fig.v=0;if(how==='catch'){b.bCatches++;b.fig.v=0;}// der Aufprall hält beide an
- log(how==='catch'?W.g.name+' meets the charge standing up and gets both paws on the head of '+b.g.name+'. Half a ton stops in a very short distance.':W.g.name+' rises in front of '+b.g.name+' and takes it by the head. It is less of a hug than it looks.');}
+ log(how==='catch'?W.g.name+' meets the charge standing up and gets both paws on the head of '+b.g.name+'. Half a ton stops in a very short distance.':W.g.name+' rises in front of '+b.g.name+' and takes it by the head. It is less of a hug than it looks.');K.tierShot?.('bgrip',b,W,{how});}
 function gripEnd(W,b){if(W&&W.mode==='sgrip'){W.sgrip=null;bstate(W,'approach');W.cool=rnd(.6,1.2);if(!W.g.dead&&W.fig.mode!=='stand')BB().pose(W.fig,'stand');}
  if(b&&b.mode==='bgrip'){b.gripEndAt=S.battle.time;endMode(b,rnd(.3,.6));}}
 // Der Bär im Griff: richtet sich auf (BAER.pose 'rear'), Gesicht zum Stier, Pranken auf Nacken und Kopf, beißt im Takt (0,75 s) in Nase, Kopf und Hals
@@ -282,7 +282,7 @@ function runGrip(b,dt,t){const W=act(b.tv),fig=b.fig,c=b.clock+=dt,f=facing(b),u
  if(q.k==='up'){// Kopf noch tiefer (0,18 s), Horn reißt hoch in den Bauch (0,22 s), zurück (0,2 s)
   if(s<.18){b.hlOver=lerp(base,.95,ease(s/.18));b.jerk=0;}
   else if(s<.4){const e=ease((s-.18)/.22);b.hlOver=lerp(.95,.15,e);b.jerk=e;
-   if(!q.res&&e>=.45){const hit=Math.random()<.75||b.tSure;q.res=hit?'hit':'air';if(hit){b.bUpHits++;const part=pick([['bauch',.5],['brust',.35],['hals',.15]]),wd=bearHit(b,W,part,b.P.gore*rnd(.35,.6),'stab');
+   if(!q.res&&e>=.45){const hit=Math.random()<.75||b.tSure;q.res=hit?'hit':'air';if(hit){b.bUpHits++;const part=pick([['bauch',.5],['brust',.35],['hals',.15]]),wd=bearHit(b,W,part,b.P.gore*rnd(.35,.6),'stab');K.tierShot?.('bgore',b,W,{part,kill:W.g.dead,grip:true});
      log(W.g.dead?b.g.name+' drives a horn up into '+W.g.name+' and the bear stops holding anything.':b.g.name+' rips a horn up into the '+PART_EN_B[part]+' of '+W.g.name+'. Standing up was a tactical choice with a downside.');
      if(!W.g.dead&&!b.tSure&&Math.random()<cl(.15+wd*.04,.15,.5)){gripEnd(W,b);recoilB(W,b);return;}}}}
   else if(s<.6){const e=ease((s-.4)/.2);b.jerk=1-e;b.hlOver=lerp(.15,base,e);}
@@ -345,7 +345,7 @@ function runB(b,dt,t){const fig=b.fig,W=act(b.tv),c=b.clock+=dt,k=b.mode,f=facin
    if(c>=.3){b.phase=1;b.pc=c;b.sn=0;C.expr(fig,'toss',t);}}
   else if(b.phase===1){const uu=cl((c-b.pc)/.22,0,1),e=ease(uu);b.hlOver=1-e;b.jerk=e;
    if(!b.tres&&uu>=.45){const tip=K.hornTip(b),ch=ok?chestB(W):null,rh=ok?(ch.x-tip.x)*f:0,near=ok&&W.mode!=='sgrip'&&rh<26*u&&rh>-((tip.x-K.brow(b).x)*f+40*u)&&Math.abs(W.y-b.y)<30*u;b.tres=near?'hit':'air';// Brust des Bären irgendwo am Horn, von der Stirn bis kurz vor die Spitze: steht er Brust an Stirn, hakt das Horn trotzdem ein
-    if(near){b.bTossHits++;const part=pick([['bauch',.45],['brust',.4],['hals',.15]]),wd=bearHit(b,W,part,b.P.gore*rnd(.4,.65),'stab'),r=b.P.mass/Math.max(30,W.P.mass);
+    if(near){b.bTossHits++;const part=pick([['bauch',.45],['brust',.4],['hals',.15]]),wd=bearHit(b,W,part,b.P.gore*rnd(.4,.65),'stab'),r=b.P.mass/Math.max(30,W.P.mass);K.tierShot?.('bgore',b,W,{part,kill:W.g.dead,grip:false});
      if(W.g.dead)log(b.g.name+' hooks a horn into '+W.g.name+' and lifts. The bear comes off the horn finished.');
      else if(r>2.8){floorB(W,b,rnd(1.4,1.9),f*rnd(40,80),(W.y>=b.y?1:-1)*rnd(100,150),b.g.name+' gets a horn under '+W.g.name+' and throws the whole bear aside.');}
      else{recoilB(W,b);log(b.g.name+' rips a horn into the '+PART_EN_B[part]+' of '+W.g.name+'. The bear rocks back a step and roars about it.');}}}

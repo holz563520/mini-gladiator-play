@@ -140,6 +140,26 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" type="button" data-wand="gore">Nachsetzen am Liegenden</button>
 </div>
 <p class="sub" id="wandInfo">Noch keine Nahaufnahme an Wand oder Boden.</p>
+<h3>Tier gegen Stier und Vorstellung (ST8b)</h3>
+<p class="sub">Der echte Stier der Seite A gegen den echten Hund oder Bären (Rasse und Art aus Seite B), Kopfbewegung wie in der Arena. „Im Kampf“: Seite B wird auf Hunde bzw. Bären gestellt, der Angriff erzwungen und die Nahaufnahme kommt im Bild des Geschehens. Im Kampf kommt jede Art einmal je Stier, tödliche immer; die Vorstellung einmal je Kampf im Reiter Kampf.</p>
+<div class="bbar">
+ <label class="frei" title="Hund abgeschüttelt, Hund hochgeworfen, Bär packt den Kopf, Horn in den Bären (Notausschalter ?stierTierNah=0)"><input type="checkbox" id="nahTier" checked> Tier gegen Stier im Kampf</label>
+ <label class="frei" title="Scharren, Schnauben, Dampf aus den Nüstern zu Beginn jedes Kampfs im Reiter Kampf (Notausschalter ?stierVorstellung=0)"><input type="checkbox" id="nahIntro" checked> Vorstellung im Kampf</label>
+</div>
+<div class="bbar" id="tierNahGalerie">
+ <button class="btn" type="button" data-tn="shake">Hund an der Nase abgeschüttelt</button>
+ <button class="btn" type="button" data-tn="shakeEar">Hund am Ohr abgeschüttelt</button>
+ <button class="btn" type="button" data-tn="toss">Hund über den Rücken geworfen</button>
+ <button class="btn" type="button" data-tn="tossSide">Hund zur Seite geworfen</button>
+ <button class="btn" type="button" data-tn="tossKill">Hund hochgeworfen: tödlich</button>
+ <button class="btn" type="button" data-tn="bgrip">Bär packt den Kopf</button>
+ <button class="btn" type="button" data-tn="bgore">Horn in den Bauch (im Griff)</button>
+ <button class="btn" type="button" data-tn="bgoreStand">Horn in den Bären (vor dem Kopf)</button>
+ <button class="btn" type="button" data-tn="bgoreKill">Horn in den Bären: tödlich</button>
+ <button class="btn" type="button" data-tn="intro">Vorstellung</button>
+ <button class="btn" type="button" data-tn="alle">Alle nacheinander</button>
+</div>
+<p class="sub" id="tierNahInfo">Noch keine Tier-Nahaufnahme.</p>
 </div>
 <h2>Angriff auslösen</h2>
 <p class="sub">Das erste Rind der Seite A nimmt den gewählten Angriff als Nächstes. Für den Ansturm schafft es sich erst Abstand, wenn der Gegner zu nah steht; für „Nachsetzen“ wird der Gegner vorher umgeworfen. Mit „Ausgang erzwingen“ endet der nächste Ansturm so, wie gewählt (zum Ansehen jeder Folge). Am besten in Zeitlupe und mit „Bild vor“ ansehen.</p>
@@ -204,8 +224,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='0e08ace1',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-shots-nah','stier-wunde','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor'];
+(async()=>{const V='fa002569',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-shots-nah','stier-wunde','stier-tier-nah','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor','stier-tier-nah-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>
