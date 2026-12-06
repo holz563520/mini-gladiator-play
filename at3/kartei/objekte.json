@@ -52356,6 +52356,591 @@
    "name": "Bamboo Gate",
    "status": "uebernommen",
    "datei": "obj/pferch-gatter-ost-bambus.json"
+  },
+  {
+   "id": "nadel-roggen",
+   "version": 1,
+   "typ": 25400,
+   "kat": "boden",
+   "name": "Rye Field",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen.json"
+  },
+  {
+   "id": "nadel-roggen-a",
+   "version": 1,
+   "typ": 25401,
+   "kat": "boden",
+   "name": "Rye Field B",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-a.json"
+  },
+  {
+   "id": "nadel-roggen-b",
+   "version": 1,
+   "typ": 25402,
+   "kat": "boden",
+   "name": "Rye Field (ergot)",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-b.json"
+  },
+  {
+   "id": "nadel-roggen-c",
+   "version": 1,
+   "typ": 25403,
+   "kat": "boden",
+   "name": "Rye Field (crows)",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-c.json"
+  },
+  {
+   "id": "nadel-roggen-j",
+   "version": 1,
+   "typ": 25404,
+   "kat": "boden",
+   "name": "Rye Field",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-j.json"
+  },
+  {
+   "id": "nadel-roggen-j-a",
+   "version": 1,
+   "typ": 25405,
+   "kat": "boden",
+   "name": "Rye Field B",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-j-a.json"
+  },
+  {
+   "id": "nadel-roggen-j-b",
+   "version": 1,
+   "typ": 25406,
+   "kat": "boden",
+   "name": "Rye Field (ergot)",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-j-b.json"
+  },
+  {
+   "id": "nadel-roggen-j-c",
+   "version": 1,
+   "typ": 25407,
+   "kat": "boden",
+   "name": "Rye Field (crows)",
+   "status": "skizze",
+   "datei": "obj/nadel-roggen-j-c.json"
+  },
+  {
+   "id": "nadel-gerste",
+   "version": 1,
+   "typ": 25408,
+   "kat": "boden",
+   "name": "Barley Field",
+   "status": "skizze",
+   "datei": "obj/nadel-gerste.json"
+  },
+  {
+   "id": "nadel-gerste-a",
+   "version": 1,
+   "typ": 25409,
+   "kat": "boden",
+   "name": "Barley Field B",
+   "status": "skizze",
+   "datei": "obj/nadel-gerste-a.json"
+  },
+  {
+   "id": "nadel-gerste-b",
+   "version": 1,
+   "typ": 25410,
+   "kat": "boden",
+   "name": "Barley Field (sickle)",
+   "status": "skizze",
+   "datei": "obj/nadel-gerste-b.json"
+  },
+  {
+   "id": "nadel-gerste-j",
+   "version": 1,
+   "typ": 25411,
+   "kat": "boden",
+   "name": "Barley Field",
+   "status": "skizze",
+   "datei": "obj/nadel-gerste-j.json"
+  },
+  {
+   "id": "nadel-gerste-j-a",
+   "version": 1,
+   "typ": 25412,
+   "kat": "boden",
+   "name": "Barley Field B",
+   "status": "skizze",
+   "datei": "obj/nadel-gerste-j-a.json"
+  },
+  {
+   "id": "nadel-gerste-j-b",
+   "version": 1,
+   "typ": 25413,
+   "kat": "boden",
+   "name": "Barley Field (sickle)",
+   "status": "skizze",
+   "datei": "obj/nadel-gerste-j-b.json"
+  },
+  {
+   "id": "nadel-flachs",
+   "version": 1,
+   "typ": 25414,
+   "kat": "boden",
+   "name": "Flax Field",
+   "status": "skizze",
+   "datei": "obj/nadel-flachs.json"
+  },
+  {
+   "id": "nadel-flachs-a",
+   "version": 1,
+   "typ": 25415,
+   "kat": "boden",
+   "name": "Flax Field (pulled)",
+   "status": "skizze",
+   "datei": "obj/nadel-flachs-a.json"
+  },
+  {
+   "id": "nadel-flachs-b",
+   "version": 1,
+   "typ": 25416,
+   "kat": "boden",
+   "name": "Flax Field (ripple comb)",
+   "status": "skizze",
+   "datei": "obj/nadel-flachs-b.json"
+  },
+  {
+   "id": "nadel-flachs-j",
+   "version": 1,
+   "typ": 25417,
+   "kat": "boden",
+   "name": "Flax Field",
+   "status": "skizze",
+   "datei": "obj/nadel-flachs-j.json"
+  },
+  {
+   "id": "nadel-flachs-j-a",
+   "version": 1,
+   "typ": 25418,
+   "kat": "boden",
+   "name": "Flax Field (pulled)",
+   "status": "skizze",
+   "datei": "obj/nadel-flachs-j-a.json"
+  },
+  {
+   "id": "nadel-flachs-j-b",
+   "version": 1,
+   "typ": 25419,
+   "kat": "boden",
+   "name": "Flax Field (ripple comb)",
+   "status": "skizze",
+   "datei": "obj/nadel-flachs-j-b.json"
+  },
+  {
+   "id": "nadel-rueben",
+   "version": 1,
+   "typ": 25420,
+   "kat": "boden",
+   "name": "Turnip Field",
+   "status": "skizze",
+   "datei": "obj/nadel-rueben.json"
+  },
+  {
+   "id": "nadel-rueben-a",
+   "version": 1,
+   "typ": 25421,
+   "kat": "boden",
+   "name": "Turnip Field (lifted)",
+   "status": "skizze",
+   "datei": "obj/nadel-rueben-a.json"
+  },
+  {
+   "id": "nadel-rueben-b",
+   "version": 1,
+   "typ": 25422,
+   "kat": "boden",
+   "name": "Turnip Field (hoe)",
+   "status": "skizze",
+   "datei": "obj/nadel-rueben-b.json"
+  },
+  {
+   "id": "nadel-rueben-j",
+   "version": 1,
+   "typ": 25423,
+   "kat": "boden",
+   "name": "Turnip Field",
+   "status": "skizze",
+   "datei": "obj/nadel-rueben-j.json"
+  },
+  {
+   "id": "nadel-rueben-j-a",
+   "version": 1,
+   "typ": 25424,
+   "kat": "boden",
+   "name": "Turnip Field (lifted)",
+   "status": "skizze",
+   "datei": "obj/nadel-rueben-j-a.json"
+  },
+  {
+   "id": "nadel-rueben-j-b",
+   "version": 1,
+   "typ": 25425,
+   "kat": "boden",
+   "name": "Turnip Field (hoe)",
+   "status": "skizze",
+   "datei": "obj/nadel-rueben-j-b.json"
+  },
+  {
+   "id": "nadel-brand",
+   "version": 2,
+   "typ": 25426,
+   "kat": "boden",
+   "name": "Slash-and-Burn Field",
+   "status": "skizze",
+   "datei": "obj/nadel-brand.json"
+  },
+  {
+   "id": "nadel-brand-a",
+   "version": 2,
+   "typ": 25427,
+   "kat": "boden",
+   "name": "Slash-and-Burn Field B",
+   "status": "skizze",
+   "datei": "obj/nadel-brand-a.json"
+  },
+  {
+   "id": "nadel-brand-b",
+   "version": 2,
+   "typ": 25428,
+   "kat": "boden",
+   "name": "Slash-and-Burn Field (axe)",
+   "status": "skizze",
+   "datei": "obj/nadel-brand-b.json"
+  },
+  {
+   "id": "nadel-brand-c",
+   "version": 1,
+   "typ": 25464,
+   "kat": "boden",
+   "name": "Slash-and-Burn Field C",
+   "status": "skizze",
+   "datei": "obj/nadel-brand-c.json"
+  },
+  {
+   "id": "nadel-pferch",
+   "version": 2,
+   "typ": 25429,
+   "kat": "boden",
+   "name": "Hen Yard",
+   "status": "skizze",
+   "datei": "obj/nadel-pferch.json"
+  },
+  {
+   "id": "nadel-pferch-a",
+   "version": 1,
+   "typ": 25430,
+   "kat": "boden",
+   "name": "Hen Yard (trough)",
+   "status": "skizze",
+   "datei": "obj/nadel-pferch-a.json"
+  },
+  {
+   "id": "nadel-pferch-b",
+   "version": 2,
+   "typ": 25431,
+   "kat": "boden",
+   "name": "Hen Yard (fox visit)",
+   "status": "skizze",
+   "datei": "obj/nadel-pferch-b.json"
+  },
+  {
+   "id": "nadel-moos",
+   "version": 1,
+   "typ": 25432,
+   "kat": "boden",
+   "name": "Moss and Needles",
+   "status": "skizze",
+   "datei": "obj/nadel-moos.json"
+  },
+  {
+   "id": "nadel-moos-a",
+   "version": 1,
+   "typ": 25433,
+   "kat": "boden",
+   "name": "Moss and Needles B",
+   "status": "skizze",
+   "datei": "obj/nadel-moos-a.json"
+  },
+  {
+   "id": "nadel-moos-b",
+   "version": 1,
+   "typ": 25434,
+   "kat": "boden",
+   "name": "Moss and Lichen",
+   "status": "skizze",
+   "datei": "obj/nadel-moos-b.json"
+  },
+  {
+   "id": "nadel-moos-c",
+   "version": 1,
+   "typ": 25435,
+   "kat": "boden",
+   "name": "Moss (toadstool ring)",
+   "status": "skizze",
+   "datei": "obj/nadel-moos-c.json"
+  },
+  {
+   "id": "nadel-moos-d",
+   "version": 2,
+   "typ": 25436,
+   "kat": "boden",
+   "name": "Moss (iron trap)",
+   "status": "skizze",
+   "datei": "obj/nadel-moos-d.json"
+  },
+  {
+   "id": "nadel-waldweide",
+   "version": 1,
+   "typ": 25437,
+   "kat": "boden",
+   "name": "Wood Pasture",
+   "status": "skizze",
+   "datei": "obj/nadel-waldweide.json"
+  },
+  {
+   "id": "nadel-waldweide-a",
+   "version": 1,
+   "typ": 25438,
+   "kat": "boden",
+   "name": "Wood Pasture (stump)",
+   "status": "skizze",
+   "datei": "obj/nadel-waldweide-a.json"
+  },
+  {
+   "id": "nadel-waldweide-b",
+   "version": 2,
+   "typ": 25439,
+   "kat": "boden",
+   "name": "Wood Pasture (fresh stump)",
+   "status": "skizze",
+   "datei": "obj/nadel-waldweide-b.json"
+  },
+  {
+   "id": "nadel-waldweide-c",
+   "version": 1,
+   "typ": 25440,
+   "kat": "boden",
+   "name": "Wood Pasture (bell)",
+   "status": "skizze",
+   "datei": "obj/nadel-waldweide-c.json"
+  },
+  {
+   "id": "nadel-rodung",
+   "version": 3,
+   "typ": 25441,
+   "kat": "boden",
+   "name": "Clearing",
+   "status": "skizze",
+   "datei": "obj/nadel-rodung.json"
+  },
+  {
+   "id": "nadel-rodung-a",
+   "version": 3,
+   "typ": 25442,
+   "kat": "boden",
+   "name": "Clearing B",
+   "status": "skizze",
+   "datei": "obj/nadel-rodung-a.json"
+  },
+  {
+   "id": "nadel-rodung-b",
+   "version": 3,
+   "typ": 25443,
+   "kat": "boden",
+   "name": "Clearing (root plate)",
+   "status": "skizze",
+   "datei": "obj/nadel-rodung-b.json"
+  },
+  {
+   "id": "nadel-kornhes",
+   "version": 1,
+   "typ": 25444,
+   "kat": "einrichtung",
+   "name": "Grain Rack",
+   "status": "uebernommen",
+   "datei": "obj/nadel-kornhes.json"
+  },
+  {
+   "id": "nadel-kornhes-a",
+   "version": 1,
+   "typ": 25445,
+   "kat": "einrichtung",
+   "name": "Grain Rack (half empty)",
+   "status": "uebernommen",
+   "datei": "obj/nadel-kornhes-a.json"
+  },
+  {
+   "id": "nadel-harzbaum",
+   "version": 1,
+   "typ": 25446,
+   "kat": "baum",
+   "name": "Resin Pine",
+   "status": "uebernommen",
+   "datei": "obj/nadel-harzbaum.json"
+  },
+  {
+   "id": "nadel-harzbaum-a",
+   "version": 1,
+   "typ": 25447,
+   "kat": "baum",
+   "name": "Resin Pine (pitch barrel)",
+   "status": "uebernommen",
+   "datei": "obj/nadel-harzbaum-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-nadel",
+   "version": 3,
+   "typ": 25448,
+   "kat": "einrichtung",
+   "name": "Slanted Pole Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-nord-nadel-a",
+   "version": 3,
+   "typ": 25449,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (elk skull)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-nadel-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-nadel-b",
+   "version": 3,
+   "typ": 25450,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-nadel-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-nadel",
+   "version": 3,
+   "typ": 25451,
+   "kat": "einrichtung",
+   "name": "Pole Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-west-nadel",
+   "version": 3,
+   "typ": 25452,
+   "kat": "einrichtung",
+   "name": "Slanted Pole Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-west-nadel-a",
+   "version": 3,
+   "typ": 25453,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (elk skull)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-nadel-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-nadel-b",
+   "version": 3,
+   "typ": 25454,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-nadel-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-nadel",
+   "version": 3,
+   "typ": 25455,
+   "kat": "einrichtung",
+   "name": "Pole Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-sued-nadel",
+   "version": 3,
+   "typ": 25456,
+   "kat": "einrichtung",
+   "name": "Slanted Pole Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-sued-nadel-a",
+   "version": 3,
+   "typ": 25457,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (elk skull)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-nadel-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-nadel-b",
+   "version": 3,
+   "typ": 25458,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-nadel-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-nadel",
+   "version": 3,
+   "typ": 25459,
+   "kat": "einrichtung",
+   "name": "Pole Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-ost-nadel",
+   "version": 3,
+   "typ": 25460,
+   "kat": "einrichtung",
+   "name": "Slanted Pole Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-nadel.json"
+  },
+  {
+   "id": "pferch-zaun-ost-nadel-a",
+   "version": 3,
+   "typ": 25461,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (elk skull)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-nadel-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-nadel-b",
+   "version": 3,
+   "typ": 25462,
+   "kat": "einrichtung",
+   "name": "Slanted Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-nadel-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-nadel",
+   "version": 3,
+   "typ": 25463,
+   "kat": "einrichtung",
+   "name": "Pole Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-nadel.json"
   }
  ]
 }
