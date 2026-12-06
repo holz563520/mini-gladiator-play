@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 38615,
+ "typMax": 39026,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -57441,6 +57441,249 @@
    "name": "Great Long Table Hall I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-savanne-i.json"
+  },
+  {
+   "id": "ort-teil-bath-hinten",
+   "version": 2,
+   "typ": 39000,
+   "kat": "anlage",
+   "name": "Bathhouse N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-hinten.json"
+  },
+  {
+   "id": "ort-teil-bath-i",
+   "version": 1,
+   "typ": 39001,
+   "kat": "anlage",
+   "name": "Bathhouse E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-i.json"
+  },
+  {
+   "id": "ort-teil-bath-hinten-i",
+   "version": 2,
+   "typ": 39002,
+   "kat": "anlage",
+   "name": "Bathhouse W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-bath-a-hinten",
+   "version": 2,
+   "typ": 39003,
+   "kat": "anlage",
+   "name": "Bathhouse A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-a-hinten.json"
+  },
+  {
+   "id": "ort-teil-bath-a-i",
+   "version": 1,
+   "typ": 39004,
+   "kat": "anlage",
+   "name": "Bathhouse A E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-a-i.json"
+  },
+  {
+   "id": "ort-teil-bath-a-hinten-i",
+   "version": 2,
+   "typ": 39005,
+   "kat": "anlage",
+   "name": "Bathhouse A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-a-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-bath-b-hinten",
+   "version": 2,
+   "typ": 39006,
+   "kat": "anlage",
+   "name": "Bathhouse B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-b-hinten.json"
+  },
+  {
+   "id": "ort-teil-bath-b-i",
+   "version": 1,
+   "typ": 39007,
+   "kat": "anlage",
+   "name": "Bathhouse B E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-b-i.json"
+  },
+  {
+   "id": "ort-teil-bath-b-hinten-i",
+   "version": 2,
+   "typ": 39008,
+   "kat": "anlage",
+   "name": "Bathhouse B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-bath-b-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-barracks-hinten",
+   "version": 1,
+   "typ": 39009,
+   "kat": "anlage",
+   "name": "Barracks N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-hinten.json"
+  },
+  {
+   "id": "ort-teil-barracks-i",
+   "version": 1,
+   "typ": 39010,
+   "kat": "anlage",
+   "name": "Barracks E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-i.json"
+  },
+  {
+   "id": "ort-teil-barracks-hinten-i",
+   "version": 1,
+   "typ": 39011,
+   "kat": "anlage",
+   "name": "Barracks W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-barracks-a-hinten",
+   "version": 1,
+   "typ": 39012,
+   "kat": "anlage",
+   "name": "Barracks A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-a-hinten.json"
+  },
+  {
+   "id": "ort-teil-barracks-a-i",
+   "version": 1,
+   "typ": 39013,
+   "kat": "anlage",
+   "name": "Barracks A E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-a-i.json"
+  },
+  {
+   "id": "ort-teil-barracks-a-hinten-i",
+   "version": 1,
+   "typ": 39014,
+   "kat": "anlage",
+   "name": "Barracks A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-a-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-barracks-b-hinten",
+   "version": 1,
+   "typ": 39015,
+   "kat": "anlage",
+   "name": "Barracks B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-b-hinten.json"
+  },
+  {
+   "id": "ort-teil-barracks-b-i",
+   "version": 1,
+   "typ": 39016,
+   "kat": "anlage",
+   "name": "Barracks B E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-b-i.json"
+  },
+  {
+   "id": "ort-teil-barracks-b-hinten-i",
+   "version": 1,
+   "typ": 39017,
+   "kat": "anlage",
+   "name": "Barracks B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-barracks-b-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-granary-hinten",
+   "version": 2,
+   "typ": 39018,
+   "kat": "anlage",
+   "name": "Granary N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-hinten.json"
+  },
+  {
+   "id": "ort-teil-granary-i",
+   "version": 2,
+   "typ": 39019,
+   "kat": "anlage",
+   "name": "Granary E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-i.json"
+  },
+  {
+   "id": "ort-teil-granary-hinten-i",
+   "version": 2,
+   "typ": 39020,
+   "kat": "anlage",
+   "name": "Granary W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-granary-a-hinten",
+   "version": 2,
+   "typ": 39021,
+   "kat": "anlage",
+   "name": "Granary A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-a-hinten.json"
+  },
+  {
+   "id": "ort-teil-granary-a-i",
+   "version": 2,
+   "typ": 39022,
+   "kat": "anlage",
+   "name": "Granary A E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-a-i.json"
+  },
+  {
+   "id": "ort-teil-granary-a-hinten-i",
+   "version": 2,
+   "typ": 39023,
+   "kat": "anlage",
+   "name": "Granary A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-a-hinten-i.json"
+  },
+  {
+   "id": "ort-teil-granary-b-hinten",
+   "version": 2,
+   "typ": 39024,
+   "kat": "anlage",
+   "name": "Granary B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-b-hinten.json"
+  },
+  {
+   "id": "ort-teil-granary-b-i",
+   "version": 2,
+   "typ": 39025,
+   "kat": "anlage",
+   "name": "Granary B E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-b-i.json"
+  },
+  {
+   "id": "ort-teil-granary-b-hinten-i",
+   "version": 2,
+   "typ": 39026,
+   "kat": "anlage",
+   "name": "Granary B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-granary-b-hinten-i.json"
   }
  ]
 }
