@@ -57297,6 +57297,78 @@
    "name": "Herders' Camp 2 W",
    "status": "uebernommen",
    "datei": "obj/hof-savanne-herders-camp-2-west.json"
+  },
+  {
+   "id": "tempel-klein-vorn-savanne",
+   "version": 2,
+   "typ": 24900,
+   "kat": "anlage",
+   "name": "Long Table Shrine",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-savanne.json"
+  },
+  {
+   "id": "tempel-klein-vorn-savanne-i",
+   "version": 2,
+   "typ": 24901,
+   "kat": "anlage",
+   "name": "Long Table Shrine I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-savanne-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-savanne",
+   "version": 2,
+   "typ": 24902,
+   "kat": "anlage",
+   "name": "Long Table Shrine",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-savanne.json"
+  },
+  {
+   "id": "tempel-klein-hinten-savanne-i",
+   "version": 2,
+   "typ": 24903,
+   "kat": "anlage",
+   "name": "Long Table Shrine I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-savanne-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-savanne",
+   "version": 2,
+   "typ": 24904,
+   "kat": "anlage",
+   "name": "Great Long Table Hall",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-savanne.json"
+  },
+  {
+   "id": "tempel-gross-vorn-savanne-i",
+   "version": 2,
+   "typ": 24905,
+   "kat": "anlage",
+   "name": "Great Long Table Hall I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-savanne-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-savanne",
+   "version": 2,
+   "typ": 24906,
+   "kat": "anlage",
+   "name": "Great Long Table Hall",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-savanne.json"
+  },
+  {
+   "id": "tempel-gross-hinten-savanne-i",
+   "version": 2,
+   "typ": 24907,
+   "kat": "anlage",
+   "name": "Great Long Table Hall I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-savanne-i.json"
   }
  ]
 }
