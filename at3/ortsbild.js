@@ -60,7 +60,7 @@ function umschlag(A,k,r,b,D){if(!N7E3||D&&D.umschlag===false||!r||r.art<3||!A||!
 // Master-Editor ohne Marktdaten) oder mit ?n7f2=0 (D.handel === false): kein opt.handel, Stände wie N7f1. Kosten: rund 0,1 ms je Ort, einmal je Plan.
 var N7F2=!(G&&G.location&&/[?&]n7f2=0/.test(G.location.search||'')),H_NORM={3:4.9,4:3.2,5:3.4,6:3.2,7:4.0},H_STUFE=[.75,.9,1.15,1.45];
 function handel(k,r,b,D,zs){if(!N7F2||!D||D.handel===false||!D.MK||!D.MD||!D.LW||!r||r.art<3||!b||!(b.einwohner>0))return null;
- var fl=D.MK.fluss(D.MD,D.LW,b),h=0,g;for(g=0;g<D.MD.NG;g++)h+=fl.an[g]+fl.be[g];
+ var fl=D.MK.fluss(D.MD,D.LW,b,true),h=0,g;for(g=0;g<D.MD.NG;g++)h+=fl.an[g]+fl.be[g];
  var f=zs&&zs.handel>0?zs.handel:D.handelFaktor?D.handelFaktor(k)||1:1,q=h*f/b.einwohner/(H_NORM[r.g]||3.4),st=0;while(st<H_STUFE.length&&q>=H_STUFE[st])st++;
  return{h:Math.round(h*f),q:Math.round(q*100)/100,stufe:st,f:f}}
 // Plan sicher bauen: SB = stadtbild.js. Echte Orte treffen Lagen, die im Editor selten vorkommen; scheitert der Plan (z. B. „Außenring passt nicht“) auch mit

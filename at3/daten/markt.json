@@ -9,6 +9,55 @@
  "daempf": 0.2,
  "maxSchritt": 0.08,
  "verderbJeHaltbar": 0.25,
+ "handwerk": {
+  "hinweis": "B3: Handwerk der Orte (Mühle und Bäckerei, Metzgerei, Weberei, Gerberei), Vorschläge (Regel 11). Angebot = Bedarf der Stände an „fuer“ × (boden + spanne × Deckung des Umlands mit „roh“).",
+  "boden": 0.5,
+  "spanne": 0.7,
+  "werke": [
+   {
+    "geb": [
+     "mill",
+     "bakery"
+    ],
+    "w": "bread",
+    "roh": "crops",
+    "fuer": [
+     "puls",
+     "bread"
+    ]
+   },
+   {
+    "geb": [
+     "butcher"
+    ],
+    "w": "sausages",
+    "roh": "animals",
+    "fuer": [
+     "grilled-fish"
+    ]
+   },
+   {
+    "geb": [
+     "weaver"
+    ],
+    "w": "rough-tunic",
+    "roh": "crops",
+    "fuer": [
+     "rough-tunic"
+    ]
+   },
+   {
+    "geb": [
+     "tannery"
+    ],
+    "w": "sandals",
+    "roh": "animals",
+    "fuer": [
+     "sandals"
+    ]
+   }
+  ]
+ },
  "kopfGrund": 0.02,
  "kopfZusatz": 0.01,
  "billig": 0.8,
