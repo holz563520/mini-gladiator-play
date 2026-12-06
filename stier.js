@@ -77,9 +77,21 @@ const SHAPE_INFO=[['L','Rumpflänge',36,60,.5],['leg','Beinlänge',.7,1.4,.01],[
  ['neck','Halslänge',8,22,.5],['neckW','Halsdicke',.6,1.4,.01],['headS','Kopfgröße',.7,1.4,.01],['face','Gesichtslänge',.6,1.5,.01],['dewlap','Wamme',0,2.5,.05],['ear','Ohrgröße',.5,2.5,.01],['tail','Schwanzlänge',.4,1.4,.01],['legW','Beindicke',.7,1.5,.01],['hoof','Hufgröße',.7,1.6,.01],
  ['hornLen','Horn: Länge',2,70,.1],['hornThick','Horn: Dicke',.5,3,.05],['hornFwd','Horn: Richtung nach vorn',-1,1,.05],['hornUp','Horn: Richtung nach oben',-1,1,.05],['hornOut','Horn: Schwung nach außen',-1,1,.05]];
 // Spanischer Kampfstier: trocken bemuskelt, schwere Vorderhand, mächtiger Nackenkamm, kurze Haken zur Seite, dann nach vorn und oben
-const SHAPES_BY={lidia:{}};
+const SHAPES_BY={lidia:{},
+ // ST11 Zugrinder (Bauart B, hochbeinig): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // Chianina: größtes Rind, sehr hohe Beine, langer gerader Rumpf, kräftige Hinterhand, langes schmales Gesicht, kurze nach vorn gebogene Hörner
+ chianina:{head:'chianina',L:49,leg:1.24,bulk:.94,chest:.9,rump:1.06,wither:1.4,crest:.62,neck:14.5,neckW:.92,headS:1.02,face:1.24,dewlap:.55,ear:.85,tail:1.12,legW:1.02,hoof:1.04,
+  hornLen:8.6,hornThick:.82,hornFwd:.75,hornUp:.35,hornOut:-.15},
+ // Maremmana: grobes Steppenrind der Sümpfe, tiefe Brust, Wamme, Stier mit dicken Halbmondhörnern (zur Seite, dann hoch und einwärts)
+ maremmana:{head:'maremmana',L:46,leg:1.08,bulk:1.04,chest:1.06,rump:.95,wither:2.6,crest:1.05,neck:13.5,neckW:1.02,headS:1.1,face:1.14,dewlap:1.45,ear:1.05,tail:1.05,legW:1.1,hoof:1.06,
+  hornLen:33,hornThick:1.55,hornFwd:.4,hornUp:.95,hornOut:.02},
+ // Ungarisches Steppenrind: hochbeinig und trocken, sehr lange, weit ausladende Hörner, die sich zur Leier aufschwingen
+ hungrey:{head:'hungrey',L:46,leg:1.13,bulk:.95,chest:1,rump:.94,wither:2.2,crest:.9,neck:14,neckW:.95,headS:1.04,face:1.16,dewlap:1.2,ear:1,tail:1.08,legW:1.04,hoof:1.02,
+  hornLen:31,hornThick:1.12,hornFwd:.05,hornUp:.85,hornOut:.42,hornLyr:.5}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN};
+// Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
+const OX_SHAPE_BY={maremmana:{hornFwd:.05,hornUp:1,hornOut:.3,hornLyr:.85,hornThick:1.25}};
 const werteOf=(w,form,wild)=>{if(form!=='ox')return {...w};const v={...w};for(const k in OX)v[k]=cl(v[k]+(k==='folg'&&wild?OX_WILD_FOLG:OX[k]),1,100);return v;};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,horn0,span0,k,z,step,extinct,wild,desc,descOx])=>{const werte={};STATS.forEach(([s],i)=>werte[s]=k[i]);ZSTATS.forEach(([s],i)=>werte[s]=z[i]);
  const ox=werteOf(werte,'ox',!!wild),r1=x=>Math.round(x*10)/10;
@@ -90,15 +102,18 @@ const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id===FIRST);
 const formOf=d=>(d&&(d.cat||d).form)==='ox'?'ox':'bull';
 // Gestalt einer Rasse in einer Form (gemerkt)
 function shapeOf(d,form){const x=d&&d.cat||d,B=breed(x&&x.breed||x),f=form||formOf(d),key='_sh'+f;if(B[key])return B[key];const S={...SHAPE0,...(B.shape||{})};
- if(f==='ox')for(const k in OX_SHAPE)S[k]=Math.round(S[k]*OX_SHAPE[k]*100)/100;return B[key]=S;}
+ if(f==='ox'){for(const k in OX_SHAPE)S[k]=Math.round(S[k]*OX_SHAPE[k]*100)/100;Object.assign(S,OX_SHAPE_BY[B.id]||{});}return B[key]=S;}
 const sollOf=(B,form)=>form==='ox'?B.werteOx:B.werte;
-Object.assign(STIER,{BREEDS,STATS,ZSTATS,ALL,KAMPF,ZUG,kampfOf,zugOf,BAUART,FORMS,FORM_NAME,SHAPE0,SHAPE_INFO,OX,OX_SHAPE,breed,shapeOf,sollOf,werteOf,skullsOf,yokesOf,SKULLS,YOKES,FIRST});
+Object.assign(STIER,{BREEDS,STATS,ZSTATS,ALL,KAMPF,ZUG,kampfOf,zugOf,BAUART,FORMS,FORM_NAME,SHAPE0,SHAPE_INFO,OX,OX_SHAPE,OX_SHAPE_BY,breed,shapeOf,sollOf,werteOf,skullsOf,yokesOf,SKULLS,YOKES,FIRST});
 
 // ---------------------------------------------------------------- Fell, Köpfe, Hörner (Rassen tragen sich in dist/stier-koepfe.js ein)
 // base Fell · light Lichter (Rücken, Schulter, nahe Beine) · shade Schatten · dark dunkel (ferne Beine, Muster) · muzzle Flotzmaul · nose Nüstern und Maulspalte
 // horn Horn · hornTip Hornspitze · eye Auge · tuft Schwanzquaste und Stirnlocken · hoof Klauen
 const COLKEYS=['base','light','shade','dark','muzzle','nose','horn','hornTip','eye','tuft','hoof'],FURKEYS=['base','light','shade','dark'];
 STIER.COLKEYS=COLKEYS;
+// ST11 Zusatzfarben (freiwillig, nur wenn das Fell sie nennt): fore dunkle Vorderhand des Stiers (Hals, Nacken, Schultern, Vorderbeine; der Ochse bleibt einfarbig),
+// ring dunkle Haut um die Augen (Kopfzeichner)
+const COLX=['fore','ring'];STIER.COLX=COLX;
 STIER.COATS={_:[{id:'black',name:'Black',w:1,base:'#2b2622',light:'#4a4138',shade:'#1d1916',dark:'#110e0c',muzzle:'#3d3631',nose:'#0c0a09',horn:'#e6dcc2',hornTip:'#1a1512',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#15110e'}]};
 STIER.HEADS={};STIER.HEADS_FRONT={};
 const NAMES=['Minos','Ferdinand','Widowmaker','Buttercup','Islero','Nero','Daisy','Sulla','Old Grudge','Tiny','Granizo','Brutus','Sweetheart','Murciélago','Crassus','Gentle','Anvil','Cicero','Midnight','Princess','Tarquin','Bonesetter','Clover','Vulcan','Patience','Hannibal','Dust','Regret','Maximus','Mercy'];
@@ -117,6 +132,7 @@ function create(breedId=FIRST,seed=(Math.random()*4294967296)>>>0,form='bull'){f
  for(const [k] of ALL){const m=W[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=STIER.COATS[B.id]||STIER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
  const f=.94+r()*.12,colors={};for(const k of COLKEYS)colors[k]=FURKEYS.includes(k)?shadeHex(coat[k],f):coat[k];
+ for(const k of COLX)if(coat[k])colors[k]=k==='fore'?shadeHex(coat[k],f):coat[k];// ST11: nur wenn das Fell sie hat (sonst bleibt das Tier wie vorher)
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk,form),horn=.9+r()*.2,hornSide=r()<.5?'L':'R';
  return {id:'stier-'+form+'-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,form,formName:FORM_NAME[form],soll:form==='ox'?B.sollOx:B.soll,zugSoll:form==='ox'?B.zugSollOx:B.zugSoll,
   name:NAMES[Math.floor(r()*NAMES.length)],sex:form==='ox'?'Steer':'Bull',ageYears:4+Math.floor(r()*7),groesse,bulk,height:sz.height,weight:sz.weight,stats,caps,
@@ -169,9 +185,11 @@ STIER.prim={rr,poly,disk,seg,limb,hrand};
 // Achsen im Stand: f nach vorn, u nach oben, l zur Seite (nach außen). Der Ansatz geht zur Seite und leicht nach oben, die Spitze zeigt in die Richtung der Gestalt.
 // Ergebnis: Punkte [f,u,l,Anteil 0–1]. Wird je Gestalt einmal gerechnet und gemerkt.
 const HN=9,HORNS=new Map();
-function hornCurve(SH,ind=1){const key=SH.hornLen+'|'+SH.hornFwd+'|'+SH.hornUp+'|'+SH.hornOut+'|'+ind;let P=HORNS.get(key);if(P)return P;
+function hornCurve(SH,ind=1){const ly=SH.hornLyr||0,key=SH.hornLen+'|'+SH.hornFwd+'|'+SH.hornUp+'|'+SH.hornOut+'|'+ind+(ly?'|'+ly:'');let P=HORNS.get(key);if(P)return P;
  const len=SH.hornLen*ind,st=len/(HN-1);let f=0,u=0,l=0;P=[[0,0,0,0]];
- for(let i=1;i<HN;i++){const s=Math.pow((i-.5)/(HN-1),.8);let df=lerp(0,SH.hornFwd,s),du=lerp(.22,SH.hornUp,s),dl=lerp(1,SH.hornOut,s);const n=Math.hypot(df,du,dl)||1;f+=df/n*st;u+=du/n*st;l+=dl/n*st;P.push([f,u,l,i/(HN-1)]);}
+ for(let i=1;i<HN;i++){const s=Math.pow((i-.5)/(HN-1),.8);let df=lerp(0,SH.hornFwd,s),du=lerp(.22,SH.hornUp,s),dl=lerp(1,SH.hornOut,s);
+  // ST11 Leier (hornLyr, nur wenn gesetzt): in der Mitte steigt das Horn steil und neigt sich einwärts, die Spitze schwingt wieder nach außen und leicht zurück
+  if(ly){dl+=ly*(1.4*Math.pow(cl((s-.68)/.32,0,1),1.4)-.75*Math.sin(Math.PI*cl((s-.22)/.5,0,1)));df-=ly*.35*Math.pow(cl((s-.6)/.4,0,1),2);}const n=Math.hypot(df,du,dl)||1;f+=df/n*st;u+=du/n*st;l+=dl/n*st;P.push([f,u,l,i/(HN-1)]);}
  if(HORNS.size>200)HORNS.clear();HORNS.set(key,P);return P;}
 STIER.hornCurve=hornCurve;
 // Spannweite von Spitze zu Spitze in cm (für Steckbrief und Test): zweimal der seitliche Weg plus der Abstand der Ansätze
@@ -405,6 +423,8 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const back=!!opt.back&&Math.sin(R.th)<-.002,dkk=opt.dk??DK;// ST6 Weltgrafik: back = schräg von hinten (nur mit opt.back), dk = Tiefe im Bild (Karte 0,5 statt DK)
  const sn=Math.sin(R.th),cs=Math.cos(R.th),plain=!back&&sn<.002&&Math.abs(R.lean)<.002,cX=plain?1:cs,sX=plain?0:sn,cD=plain?(cs<0?-1:1):cs,lam=plain?0:R.lean,aX=Math.abs(cX);if(plain&&cs<0)face=-face;
  const base=col.base,light=col.light,shade=col.shade,dark=col.dark,farC=mix(shade,dark,.6),nearC=mix(base,light,.3),nearLo=mix(base,light,.42),jcN=mix(base,light,.55);
+ // ST11: dunkle Vorderhand des Stiers (Fell mit fore); ohne fore ist FB genau base und alles bleibt bildgleich
+ const FB=bull&&col.fore?mix(base,col.fore,.85):base,FN=FB===base?nearC:mix(FB,light,.24),FL=FB===base?nearLo:mix(FB,light,.34),FJ=FB===base?jcN:mix(FB,light,.42);
  const PX=(x,y,z)=>x*cX-(z-lam*y)*sX,DY=(x,z)=>dkk*(x*sX+z*cD);
  const lay=z=>{if(plain){TM=null;return;}LT[0]=cX;LT[1]=dkk*sX;LT[2]=lam*sX;LT[4]=-z*sX;LT[5]=dkk*z*cD;TM=LT;};
  c.save();c.translate(px,py);c.scale(k,k);
@@ -414,7 +434,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const blob=(x,y,rx,ry,cc,z=0,wr=.9)=>{const X=plain?x:PX(x,y,z),dy=plain?0:DY(x,z),r=plain?rx:rx*(aX+(1-aX)*wr),pts=[],tm=TM;TM=null;for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([X+Math.cos(an)*r,gy(y+Math.sin(an)*ry)+dy]);}poly(c,pts,cc);TM=tm;};
  // ---- Bein: Punkte einzeln ins Bild gerechnet (jeder Huf hat seinen eigenen Platz in der Tiefe). Farbe nach Tiefe: beim Wenden wird das nahe Bein ohne Sprung zum fernen.
  const lm=(x,y,o,xx,yy,oo,w1,w2,cc)=>limb(c,x,Math.min(y,G-w1/2)+o,xx,Math.min(yy,G-w2/2)+oo,w1,w2,cc),dk=(x,y,o,r,cc)=>disk(c,x,Math.min(y,G-r)+o,r,cc);
- function drawLeg(l){const dq=plain?(l.near?1:0):Math.round(cl((l.zs*cD+1)/2+(l.front?.5:-.3)*sX,0,1)*8)/8,up=dq>=1?nearC:dq<=0?farC:mix(farC,nearC,dq),lo=dq>=1?nearLo:dq<=0?farC:mix(farC,nearLo,dq),jc=dq>=1?jcN:dq<=0?farC:mix(farC,jcN,dq);
+ function drawLeg(l){const nC=l.front?FN:nearC,nL=l.front?FL:nearLo,nJ=l.front?FJ:jcN,dq=plain?(l.near?1:0):Math.round(cl((l.zs*cD+1)/2+(l.front?.5:-.3)*sX,0,1)*8)/8,up=dq>=1?nC:dq<=0?farC:mix(farC,nC,dq),lo=dq>=1?nL:dq<=0?farC:mix(farC,nL,dq),jc=dq>=1?nJ:dq<=0?farC:mix(farC,nJ,dq);
   const oj=DY(l.jx,l.jz),ok=DY(l.kx,l.kz),of=DY(l.fx,l.fz),jX=PX(l.jx,l.jy,l.jz),eX=PX(l.ex,l.ey,l.jz),kX=PX(l.kx,l.ky,l.kz),fX=PX(l.fx,l.fy,l.fz);TM=null;
   if(l.front){lm(jX,l.jy+2,oj,eX,l.ey,oj,14*lw*bk,9.5*lw,up);lm(eX,l.ey,oj,kX,l.ky,ok,8.4*lw,5*lw,up);dk(kX,l.ky,ok,3*lw,jc);lm(kX,l.ky,ok,fX,l.fy,of,4.3*lw,3.9*lw,lo);dk(fX,l.fy,of,2.5*lw,lo);}
   else{lm(jX-cX,l.jy+3,oj,eX,l.ey,oj,19*lw*bk*SH.rump,11.5*lw,up);lm(eX,l.ey,oj,kX,l.ky,ok,9.6*lw,5.2*lw,up);dk(kX,l.ky,ok,3*lw,jc);lm(kX,l.ky,ok,fX,l.fy,of,4.6*lw,4*lw,lo);dk(fX,l.fy,of,2.6*lw,lo);}
@@ -432,8 +452,8 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const thx=HX-2*hs*cH,thy=HY+6.2*hs,bx=SX+8.5*cX,byb=sy+(7.4+4.2*SH.chest)*bk-2.5+SO;
  const neckDraw=()=>{TM=null;
  if(SH.dewlap>.05&&!back){const dl=SH.dewlap,mxx=lerp(thx,bx,.55),myy=lerp(thy,byb,.55),dw=plain?1:Math.max(aX,.35)*(cN<0?-1:1);
-  poly(c,[[thx-dw,gy(thy-2)],[thx+1.5*dw,gy(thy+1.4*dl)],[mxx+2.4*dl*dw,gy(myy+3.4*dl)],[bx+1.6*dl*dw,gy(byb+1.2*dl)],[bx-5*dw,gy(byb-2)],[SX+2*cX,gy(sy+2)+SO]],mix(base,shade,.45));}
- limb(c,PX(sx+2.5*Tx,sy,0),Math.min(sy+2.5*Ty+.5,G-nw/2)+SO,HX-1.5*cH,Math.min(R.hcy+.5,G-hw/2)+HO,nw,hw,base);lay(0);
+  poly(c,[[thx-dw,gy(thy-2)],[thx+1.5*dw,gy(thy+1.4*dl)],[mxx+2.4*dl*dw,gy(myy+3.4*dl)],[bx+1.6*dl*dw,gy(byb+1.2*dl)],[bx-5*dw,gy(byb-2)],[SX+2*cX,gy(sy+2)+SO]],mix(FB,shade,.45));}
+ limb(c,PX(sx+2.5*Tx,sy,0),Math.min(sy+2.5*Ty+.5,G-nw/2)+SO,HX-1.5*cH,Math.min(R.hcy+.5,G-hw/2)+HO,nw,hw,FB);lay(0);
  };
  const tailDraw=()=>{
  // ---- Schwanz: lange Rute, hängt fast senkrecht bis unter das Sprunggelenk, am Ende die Quaste. Beim Wenden hängt er nach (eigener Winkel), im Galopp steht er hoch.
@@ -447,8 +467,8 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const crestDraw=()=>{
  TM=null;const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([x+Math.cos(an)*rx,gy(y+Math.sin(an)*ry)]);}poly(c,pts,cc);},wN=Math.abs(cN)+(1-Math.abs(cN))*.8,NBY=R.nby+DY(R.nbx,0);
  if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
-  el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,base);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,base);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,base);
-  el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(base,light,.5));}
+  el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,FB);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,FB);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,FB);
+  el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(FB,light,.5));}
  if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(base,light,.4));
  };
  const headDraw=()=>{
@@ -479,12 +499,12 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
   const rb=(9.8+5*su*SH.chest-1.5*Math.sin(Math.PI*cl(u/.55,0,1))*(1-C.sag)+C.sag*1.2*Math.sin(Math.PI*u)+br*Math.sin(Math.PI*u))*bk;
   top.push([x+Nx*rt,gy(y+Ny*rt)]);bot.push([x-Nx*rb,gy(y-Ny*rb)]);}
  const rH=8.7*bk*SH.rump,rS=(9.6+2.5*SH.chest)*bk,strip=aX>.5;lay(0);
- blob(hx-2*SH.rump,hy+1,rH,9.2*bk*SH.rump,base);blob(sx,sy,rS,rS,base);
+ blob(hx-2*SH.rump,hy+1,rH,9.2*bk*SH.rump,base);blob(sx,sy,rS,rS,FB);
  if(!plain){// von vorn: Becken, Bauch und Brustkorb als runde Massen mit Breite; die Brust des Stiers ist breit und tief, dahinter wölbt sich der Bauch
-  const mx=hx+L*Tx*.5,my=hy+L*Ty*.5+1;for(const sd of [-1,1]){blob(hx-2*SH.rump,hy+1.5,rH*.95,9.2*bk*SH.rump,base,sd*4.4*bk);blob(mx,my,10.4*bk,10.6*bk,base,sd*3.4*bk);blob(sx,sy+.8,rS*.96,rS,base,sd*4.6*bk);}
+  const mx=hx+L*Tx*.5,my=hy+L*Ty*.5+1;for(const sd of [-1,1]){blob(hx-2*SH.rump,hy+1.5,rH*.95,9.2*bk*SH.rump,base,sd*4.4*bk);blob(mx,my,10.4*bk,10.6*bk,base,sd*3.4*bk);blob(sx,sy+.8,rS*.96,rS,FB,sd*4.6*bk);}
   TM=null;limb(c,PX(hx,hy,0),Math.min(hy,G-rH)+DY(hx,0),PX(sx,sy,0),Math.min(sy,G-rS)+DY(sx,0),2*rH,2*rS,base);lay(0);}
  if(aX>.15)poly(c,[...top,...[...bot].reverse()],base);
- blob(sx+4.5,sy+(7.4+4.2*SH.chest)*bk-4,7*bk,5.2*bk,base,0,1.25);// Brustbein (Vorbrust), von vorn breit
+ blob(sx+4.5,sy+(7.4+4.2*SH.chest)*bk-4,7*bk,5.2*bk,FB,0,1.25);// Brustbein (Vorbrust), von vorn breit
  // Hodensack (nur Stier) und Pinselhaare am Bauch
  if(bull&&aX>.3)blob(hx+4.5,gy(hy+(8.8+4.4)*bk+2.2-C.sag*5),3*bk,4.2*bk,mix(base,shade,.5));
  if(strip)seg(c,hx+L*.52,gy(bot[6][1]-.4),hx+L*.52-.6,gy(bot[6][1]+2.4),.8,col.tuft);
@@ -493,13 +513,16 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  if(strip){poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*2.2,gy(y-Ny*2.2)])),mix(base,light,.5));
   poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.4,gy(y+Ny*2.4)]).concat(bot.slice(1,n).reverse()),mix(base,shade,.6));}
  else{blob((hx+sx)/2,(hy+sy)/2-9.5*bk,5,2,mix(base,light,.42),0,2);blob(sx+2,sy+rS*.62,rS*.5,rS*.42,mix(base,shade,.5),0,1.5);}// von vorn: Licht auf dem Rücken, Schatten zwischen den Vorderbeinen
+ // ST11 dunkle Vorderhand (nur Stier mit fore): Schulter und Brust dunkel, nach hinten verlaufend, oben ein schmales Licht
+ if(FB!==base&&aX>.15){const sl=(i0,i1)=>top.slice(i0,i1+1).concat(bot.slice(Math.min(n,i0+1),Math.min(n,i1+1)+1).reverse());// unten eine Stufe weiter vorn: die Grenze läuft schräg wie die Schulterpoly(c,sl(5,7),mix(base,FB,.2));poly(c,sl(7,8),mix(base,FB,.45));poly(c,sl(8,9),mix(base,FB,.72));poly(c,sl(9,n),FB);
+  if(strip)poly(c,top.slice(9,n).concat(top.slice(9,n).reverse().map(([x,y])=>[x-Nx*1.8,gy(y-Ny*1.8)])),mix(FB,light,.4));}
  // Fellmuster (gemerkt): Stromung als schräge dunkle Streifen
  {const P=patternOf(D);if(P.st.length){const cc=mix(shade,dark,.35);if(aX>.25)for(const [u,v0,v1,du,h] of P.st){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);
    seg(c,lerp(tx,bxx,v0)+du*L*v0,gy(lerp(ty,byy,v0)),lerp(tx,bxx,v1)+du*L*v1,gy(lerp(ty,byy,v1)),h>.8?1.5:.9,cc);}
    TM=null;if(!back)for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}}
  for(const l of LS)if(dep(l)>=0)drawLeg(l);lay(0);
  // Schulter- und Hüftlicht (Muskel) auf der Seite zum Betrachter, danach der Nackenkamm
- if(!back){const zn=cD<0?-8:8,cl2=mix(base,light,.24);blob(sx-3.5,sy+2,4.4*bk,7*bk,cl2,zn);if(aX<.75)blob(sx-3.5,sy+2,4.4*bk*(1-aX),7*bk,cl2,-zn);if(aX>.3)blob(hx+1.5,hy+3,4*bk*SH.rump,5.6*bk*SH.rump,mix(base,light,.2),zn);}
+ if(!back){const zn=cD<0?-8:8,cl2=mix(FB,light,.24);blob(sx-3.5,sy+2,4.4*bk,7*bk,cl2,zn);if(aX<.75)blob(sx-3.5,sy+2,4.4*bk*(1-aX),7*bk,cl2,-zn);if(aX>.3)blob(hx+1.5,hy+3,4*bk*SH.rump,5.6*bk*SH.rump,mix(base,light,.2),zn);}
  // ---- Nackenkamm (Stier): der Nackenmuskel steht als hoher Wulst über Hals und Widerrist
  if(!back)crestDraw();
  if(!back)headDraw();else tailDraw();
@@ -520,10 +543,11 @@ STIER.view=(a,t)=>{const SH=a.SH||shapeOf(a.cat),R=rig(a,t,SH),s=Math.sin(R.th),
 STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||shapeOf(D),sz=szOf(D,SH),hs=SH.headS,bk=SH.bulk,bull=D.form!=='ox';
  c.save();c.translate(px,py);c.scale(k*sz,k*sz);GS=(opt.px||STIER.PX)/sz;TM=null;TS=1;
  const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<18;i++){const an=i/18*TAU;pts.push([x+Math.cos(an)*rx,y+Math.sin(an)*ry]);}poly(c,pts,cc);};
- if(!opt.headOnly){const w=(13.5+3*SH.chest)*bk*SH.neckW;el(0,9,w,13*bk,mix(col.shade,col.dark,.35));el(0,3,w*.82,11*bk,mix(col.base,col.shade,.6));
-  if(SH.crest>.05)el(0,-8.5-2*SH.crest,(8+3.5*SH.crest)*bk,(5+4.5*SH.crest)*bk,mix(col.base,col.shade,.35));
-  if(SH.crest>.05)el(0,-10.5-3.4*SH.crest,(5+2.5*SH.crest)*bk,(1.6+1.6*SH.crest)*bk,mix(col.base,col.light,.45));
-  if(SH.dewlap>.05)poly(c,[[-2.2,12],[2.2,12],[1.6*SH.dewlap,17+3*SH.dewlap],[-1.6*SH.dewlap,17+3*SH.dewlap]],mix(col.base,col.shade,.2));}
+ if(!opt.headOnly){const B0=bull&&col.fore?mix(col.base,col.fore,.85):col.base;// ST11 dunkle Vorderhand
+  const w=(13.5+3*SH.chest)*bk*SH.neckW;el(0,9,w,13*bk,mix(col.shade,col.dark,.35));el(0,3,w*.82,11*bk,mix(B0,col.shade,.6));
+  if(SH.crest>.05)el(0,-8.5-2*SH.crest,(8+3.5*SH.crest)*bk,(5+4.5*SH.crest)*bk,mix(B0,col.shade,.35));
+  if(SH.crest>.05)el(0,-10.5-3.4*SH.crest,(5+2.5*SH.crest)*bk,(1.6+1.6*SH.crest)*bk,mix(B0,col.light,.45));
+  if(SH.dewlap>.05)poly(c,[[-2.2,12],[2.2,12],[1.6*SH.dewlap,17+3*SH.dewlap],[-1.6*SH.dewlap,17+3*SH.dewlap]],mix(B0,col.shade,.2));}
  TM=[hs,0,0,hs,0,0];TS=hs;const P=hornCurve(SH,D.appearance.horn||1);
  (STIER.HEADS_FRONT[SH.head]||headFrontPlain)(c,D,SH,col,{prim:STIER.prim,horn:P,bull});TM=null;TS=1;c.restore();};
 // ST6 Weltgrafik: Hinterkopf (genau von hinten, nur mit opt.back): Hörner, Genick mit Stirnlocken, Ohren; kein Gesicht

@@ -67,4 +67,69 @@ S.COATS.lidia=[
  {id:'negro',name:'Black',w:7,base:'#2b2622',light:'#4d443a',shade:'#1d1916',dark:'#100d0b',muzzle:'#403832',nose:'#0b0908',horn:'#e8dfc6',hornTip:'#17120f',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#14100d'},
  {id:'castano',name:'Dark Brown',w:2,base:'#4c3123',light:'#735037',shade:'#33201a',dark:'#1b110d',muzzle:'#2f2622',nose:'#0f0b09',horn:'#e6dbbe',hornTip:'#1a1410',eye:'#1c110b',tuft:'#1c120d',hoof:'#18120e'},
  {id:'chorreado',name:'Brindle',w:1,pattern:'brindle',base:'#5c3c27',light:'#80593c',shade:'#3c2519',dark:'#120c09',muzzle:'#2f2622',nose:'#0f0b09',horn:'#e6dbbe',hornTip:'#1a1410',eye:'#1c110b',tuft:'#160f0b',hoof:'#18120e'}];
+// ---------------------------------------------------------------- ST11 Zugrinder (Bauart B): Chianina, Maremmana, Ungarisches Steppenrind
+// Gemeinsamer Kopf der hochbeinigen Steppen- und Zugrinder: langes, gerades Gesicht, flache Stirn ohne Locken, das Genick zwischen den Hornansätzen leicht erhoben,
+// dunkle Haut an Flotzmaul und Augen. Je Rasse andere Werte (op): smoke dunkelt den Kopf des Stiers zur Farbe fore ab, ring Breite des dunklen Augenrings,
+// poll Höhe des Genicks, drop Ohren hängen leicht, mz Länge des Flotzmauls, w Breite des Gesichts von vorn.
+const steppeSide=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),dark=col.dark,
+ e=SH.ear,tip=7+9*SH.face,th=3.7*SH.hornThick,line=col.nose,ea=.5*f.ear+op.drop,ns=1+.7*f.nost,mz=op.mz,ring=col.ring||mix(hb,dark,.5);
+ const X=(s,ax)=>(ff,u,l)=>ax+o.hornX(s)(ff,u,l),Y=(s,ay)=>(ff,u,l)=>ay+o.hornY(s)(ff,u,l);
+ // fernes Ohr und fernes Horn
+ poly(c,rot([[-1.6,-5.4],[-7.6*e,-6.8],[-8.6*e,-5.2],[-5.4*e,-3.9],[-1.6,-3.8]],-1.6,-4.6,ea),mix(shade,dark,.5));
+ horn(c,o.hornS?o.hornS(-1):o.horn,X(-1,-.6),Y(-1,-6.4-op.poll),th,mix(col.horn,shade,.38),mix(col.hornTip,shade,.2));
+ // Schädel mit erhobenem Genick, langer gerader Nasenrücken, schmales Maul, flache Ganasche
+ disk(c,0,0,6.2,hb);disk(c,1.3,1.6,5.1,hb);disk(c,-.9,-5.6-op.poll*.6,2.4,hb);
+ poly(c,[[-3.4,-6.4-op.poll],[1,-7-op.poll*.5],[4,-6.3],[8.5,-5.2],[tip-2.6,-3.8],[tip-.2,-2.6],[tip+.3,1.1],[tip-1.4,3.1],[tip-5.2,3.5],[4,5.6],[-1,6.2],[-4.8,4.3],[-5.6,-2.2]],hb);
+ poly(c,[[1.2,-6.6-op.poll*.4],[4,-6.2],[8.5,-5.1],[tip-2.8,-3.7],[tip-3.4,-2.8],[8,-4.3],[3.6,-5.2],[1,-5.6]],mix(hb,light,.55));// Licht auf Stirn und Nasenrücken
+ poly(c,[[4,5.4],[tip-5.6,3.4],[tip-6,2.4],[3,4.2],[-2,5],[-1,6.1]],mix(hb,shade,.6));// Schatten unter der Ganasche
+ // Flotzmaul: dunkle Haut, bei den grauen Rassen und der Chianina schwarz; Nüster und Maulspalte
+ poly(c,[[tip-mz,-3.3],[tip-.2,-2.6],[tip+.3,1.1],[tip-1.4,3],[tip-mz-.4,2.7],[tip-mz-.6,-.4]],col.muzzle);
+ rr(c,tip-1.9-.5*(ns-1),-1.6-.5*(ns-1),1.4*ns,1.2*ns,line);rr(c,tip-2.3-(ns-1),-1.1,.7,.7,line);seg(c,tip+.1,1.6,tip-4.6,2.4,.45,line);
+ rr(c,tip-.6,-2.2,.7,.6,mix(col.muzzle,'#ffffff',.22));
+ // Auge im dunklen Hautring (Chianina schmal, Steppenrind breit und rauchig)
+ if(op.ring>0)rr(c,3.4-op.ring,-4.6-op.ring*.6,2.8+2*op.ring,2.4+1.2*op.ring,ring);
+ if(f.blink)seg(c,3.6,-3.4,6,-3.3,.6,mix(hb,shade,.6));
+ else{if(f.white>.25){rr(c,3.5,-4.4,1.2,1.9,'#e9e1cc');rr(c,3.6,-4.5,2.6,.6,'#e9e1cc');}rr(c,3.8+.6*f.white,-4.2+.3*f.white,2.1,1.6,col.eye);rr(c,5.1,-4.1,.6,.6,'#d6c9aa');}
+ seg(c,2.8,-5.2+.4*f.white,6.4,-4.9-.3*f.white,.55,mix(hb,shade,.55));
+ // nahes Horn am erhobenen Genick, darunter das nahe Ohr
+ disk(c,-1.8,-5.6-op.poll,th*.6,mix(col.horn,shade,.3));horn(c,o.hornS?o.hornS(1):o.horn,X(1,-1.8),Y(1,-5.6-op.poll),th,col.horn,col.hornTip);
+ poly(c,rot([[-2.4,-4.2],[-9.6*e,-4],[-10.6*e,-2.4],[-7*e,-1],[-2.6,-1.7]],-2.5,-3,ea),mix(hb,light,.25));
+ poly(c,rot([[-4,-3.5],[-9.2*e,-3.2],[-7.2*e,-1.9],[-4,-2.4]],-2.5,-3,ea),mix(shade,'#7a6a5c',.35));};
+const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),
+ e=SH.ear,th=3.7*SH.hornThick,ea=1.6*f.ear+2.6*op.drop,ns=1+.6*f.nost,w=op.w,ring=col.ring||mix(hb,col.dark,.5);
+ const d=-(o.pitch||0),yc=o.yc||0,q=o.q===undefined?1:o.q,cd=Math.cos(d),sd=Math.sin(d),F=SH.face*Math.max(.5,Math.min(1.12,1-.55*d)),y=v=>v>0?v*F:v,hy=-9.2-op.poll;
+ for(const s of [-1,1]){// Ohren, dann Hörner (hinter dem Schädel); die Hörner stehen oben am erhobenen Genick
+  poly(c,[[s*6.2*w,-5.8],[s*(7.6*w+5.6*e),-6.4-ea],[s*(7.6*w+6.8*e),-4.8-ea],[s*(7.6*w+3.6*e),-2.9-.4*ea],[s*6.6*w,-3]],mix(hb,light,.18));
+  poly(c,[[s*7.6*w,-5],[s*(7.6*w+5*e),-5.5-ea],[s*(7.6*w+3.6*e),-3.8-.5*ea],[s*7.6*w,-3.8]],mix(shade,'#7a6a5c',.3));
+  horn(c,o.hornS?o.hornS(s):o.horn,(ff,u,l)=>s*q*(5+l)+yc*ff,(ff,u,l)=>hy-u*cd+ff*sd,th,col.horn,col.hornTip);}
+ // Schädel: schmaler und länger als beim Kampfstier, das Genick als flacher Bogen zwischen den Hörnern
+ poly(c,[[-6*w,-9.4-op.poll*.6],[0,-10.2-op.poll],[6*w,-9.4-op.poll*.6],[8.2*w,-3.6],[7*w,y(2)],[5.2*w,y(7.5)],[4.8*w,y(12.4)],[3.3*w,y(14.2)],[-3.3*w,y(14.2)],[-4.8*w,y(12.4)],[-5.2*w,y(7.5)],[-7*w,y(2)],[-8.2*w,-3.6]],hb);
+ poly(c,[[-2.4*w,-6],[2.4*w,-6],[2.7*w,y(7.4)],[-2.7*w,y(7.4)]],mix(hb,light,.34));// Nasenrücken
+ for(const s of [-1,1])poly(c,[[s*8.1*w,-3.4],[s*5.2*w,-2.4],[s*4.2*w,y(6.5)],[s*5.2*w,y(7.5)],[s*7*w,y(2)]],mix(hb,light,.16));// Wangen
+ poly(c,[[-4.9*w,y(8.2)],[4.9*w,y(8.2)],[5*w,y(12.3)],[3.3*w,y(14.2)],[-3.3*w,y(14.2)],[-5*w,y(12.3)]],col.muzzle);
+ seg(c,-3*w,y(13),3*w,y(13),.45,col.nose);rr(c,-.3,y(9.6),.6,3.4*F,mix(col.muzzle,col.nose,.6));
+ for(const s of [-1,1]){const ex=s*6.5*w;rr(c,s*2.5*w-1.1*ns,y(9.6)-.4*(ns-1),2.1*ns,1.5*ns,col.nose);
+  if(op.ring>0)rr(c,ex-1.5-op.ring,-4.4-op.ring*.6,3+2*op.ring,2.6+1.2*op.ring,ring);
+  if(f.blink)seg(c,ex-1.2,-3,ex+1.2,-3,.6,mix(hb,shade,.6));
+  else{if(f.white>.25)rr(c,ex-1.4+s*.5,-4,2.8,2.2,'#e9e1cc');rr(c,ex-1.1-s*.5*f.white,-3.7,2.1,1.6,col.eye);rr(c,ex-.4+s*.5,-3.6,.6,.6,'#d6c9aa');}
+  seg(c,s*4.4*w,-5,s*8.2*w,-4.6-.4*f.white,.55,mix(hb,shade,.5));
+  disk(c,s*q*5,hy,th*.6,mix(col.horn,shade,.3));}
+ rr(c,-3.2*w,hy+.6,6.4*w,1.3,mix(hb,light,.4));};// Licht auf dem Genick
+// Werte je Rasse (Vorschlag): Chianina mit schmalem schwarzem Augenrand, Maremmana mit dunklem Stierkopf, Steppenrind mit breiten rauchigen Augenringen
+const OPS={chianina:{smoke:0,ring:.35,poll:.9,drop:.12,mz:3.6,w:.92},maremmana:{smoke:.7,ring:.5,poll:1.3,drop:.18,mz:3.8,w:.98},hungrey:{smoke:.55,ring:.95,poll:1.2,drop:.1,mz:3.6,w:.94}};
+for(const id in OPS){S.HEADS[id]=steppeSide(OPS[id]);S.HEADS_FRONT[id]=steppeFront(OPS[id]);}
+
+// Fell: Chianina porzellanweiß mit schwarzer Haut (Flotzmaul, Augenrand, Quaste, Klauen); die Stiere sind an Hals und Schulter etwas grauer
+S.COATS.chianina=[
+ {id:'porcellana',name:'Porcelain White',w:6,base:'#e6e1d4',light:'#f5f2e8',shade:'#bfb8a8',dark:'#958d7e',fore:'#c9c4b9',ring:'#3b3634',muzzle:'#2a2624',nose:'#0e0c0b',horn:'#ddd3b8',hornTip:'#1d1814',eye:'#1a120c',tuft:'#1c1917',hoof:'#1c1815'},
+ {id:'grigiastro',name:'Off-White',w:2,base:'#dcd6c8',light:'#efebe0',shade:'#b4ad9c',dark:'#8a8273',fore:'#bdb7aa',ring:'#3b3634',muzzle:'#2a2624',nose:'#0e0c0b',horn:'#d8cdb0',hornTip:'#1d1814',eye:'#1a120c',tuft:'#1c1917',hoof:'#1c1815'}];
+// Maremmana: grau, Stier mit fast schwarzer Vorderhand und hellerer Hinterhand, schwarzes Flotzmaul; Hörner hell mit dunkler Spitze
+S.COATS.maremmana=[
+ {id:'grigio',name:'Grey',w:5,base:'#a5a299',light:'#c6c3ba',shade:'#7c7972',dark:'#54514d',fore:'#3a3836',ring:'#34312f',muzzle:'#211e1c',nose:'#0c0b0a',horn:'#dcd0b2',hornTip:'#1b1612',eye:'#1a120c',tuft:'#1d1a18',hoof:'#1d1916'},
+ {id:'chiaro',name:'Pale Grey',w:2,base:'#bcb9b0',light:'#d8d5cc',shade:'#8f8c84',dark:'#625f5a',fore:'#4a4845',ring:'#34312f',muzzle:'#211e1c',nose:'#0c0b0a',horn:'#dcd0b2',hornTip:'#1b1612',eye:'#1a120c',tuft:'#1d1a18',hoof:'#1d1916'},
+ {id:'ferro',name:'Iron Grey',w:1,base:'#878580',light:'#a8a6a0',shade:'#62605c',dark:'#42403d',fore:'#2e2c2b',ring:'#2a2826',muzzle:'#1c1a19',nose:'#0b0a09',horn:'#d6caab',hornTip:'#1b1612',eye:'#1a120c',tuft:'#181615',hoof:'#1b1715'}];
+// Ungarisches Steppenrind: silbergrau, Stier an Hals, Schultern und um die Augen rauchig dunkel; sehr lange helle Hörner mit schwarzer Spitze
+S.COATS.hungrey=[
+ {id:'ezust',name:'Silver Grey',w:5,base:'#c2bfb7',light:'#dfdcd4',shade:'#99968f',dark:'#6c6964',fore:'#6a6864',ring:'#2e2b29',muzzle:'#24211f',nose:'#0d0b0a',horn:'#e3d9c0',hornTip:'#16120f',eye:'#1a120c',tuft:'#1f1c1a',hoof:'#1e1a17'},
+ {id:'hamu',name:'Ash Grey',w:2,base:'#aeaba3',light:'#ccc9c1',shade:'#85827c',dark:'#5c5955',fore:'#5a5855',ring:'#2a2725',muzzle:'#211e1c',nose:'#0c0b0a',horn:'#e0d5ba',hornTip:'#16120f',eye:'#1a120c',tuft:'#1c1a18',hoof:'#1c1815'}];
 })();

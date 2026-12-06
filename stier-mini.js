@@ -9,7 +9,7 @@
 const S=window.STIER,CACHE=new Map(),SAND='#cdbb96';
 // Das typische Tier einer Rasse und Form: Rassengröße, häufigstes Fell, unverfälschte Farben, mittlere Hörner
 function typical(B,form){const D=S.create(B.id,1,form),coat=(S.COATS[B.id]||S.COATS._)[0];D.height=Math.round(B.cm0*(form==='ox'?1.05:1));D.weight=B.kg0;
- D.appearance.coat=coat.id;D.appearance.coatName=coat.name;D.appearance.pattern=coat.pattern||'';D.appearance.horn=1;for(const k of S.COLKEYS)D.appearance.colors[k]=coat[k];return D;}
+ D.appearance.coat=coat.id;D.appearance.coatName=coat.name;D.appearance.pattern=coat.pattern||'';D.appearance.horn=1;for(const k of S.COLKEYS)D.appearance.colors[k]=coat[k];for(const k of S.COLX||[])if(coat[k])D.appearance.colors[k]=coat[k];else delete D.appearance.colors[k];return D;}
 S.typical=(id,form='bull')=>typical(S.breed(id),form);
 // scale: Bildpunkte je Zentimeter. Ohne Angabe füllt das Tier das Bild (für Listen); mit Angabe stimmt das Größenverhältnis zwischen Rassen und Formen.
 S.mini=(x,kind='side',w=96,scale=0,form='bull')=>{const isBreed=typeof x==='string'||!x.seed,B=S.breed(isBreed?(x.id||x):x.breed),D=isBreed?typical(B,form):x;
