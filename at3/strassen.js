@@ -49,8 +49,11 @@ function lauf(J,k){var A=J.A,a=A.orte[A.kanten[k*4]]&0xffffff,b=A.orte[A.kanten[
  for(var x=anf,y=J.pn-1;x<y;x++,y--){var z=J.pfad[x];J.pfad[x]=J.pfad[y];J.pfad[y]=z}}   // von a nach b
 
 // Rang der Verbindung k aus Größe, Herrschaft, Grundnetz, Klasse und Lauf
-function rangVon(J,k){var A=J.A,art=A.kanten[k*4+3];if(art&8)return 16;var a=A.kanten[k*4],b=A.kanten[k*4+1],ga=J.g[a],gb=J.g[b],mi=Math.min(ga,gb),ma=Math.max(ga,gb),l;
- if(J.grund[k]&&(mi>=5&&J.top[a]>=0&&J.top[a]===J.top[b]||ma===7))l=4;else if(mi>=4||ma>=5)l=3;else if((art&3)===2||mi>=3)l=2;else l=1;
+function rangVon(J,k){return J.A.kanten[k*4+3]&8?16:rangMit(J,k,grundStufe(J,k))}
+// N15d3: Stufe 1–4 ohne Lauf (Weltkern, strassenrang.js) und Rang-Byte zu einer Stufe (Karawanenroute nach dem Lauf) getrennt; zusammen wie vorher
+function grundStufe(J,k){var A=J.A,art=A.kanten[k*4+3],a=A.kanten[k*4],b=A.kanten[k*4+1],ga=J.g[a],gb=J.g[b],mi=Math.min(ga,gb),ma=Math.max(ga,gb);
+ return J.grund[k]&&(mi>=5&&J.top[a]>=0&&J.top[a]===J.top[b]||ma===7)?4:mi>=4||ma>=5?3:(art&3)===2||mi>=3?2:1}
+function rangMit(J,k,l){var A=J.A;
  if(l<=3){var p0=J.p0[k],p1=J.p0[k+1],tr=0;for(var x=p0;x<p1;x++)if(Z_TROCKEN[zone(A,J.pfad[x])])tr++;if(p1>p0&&tr*2>p1-p0)l|=8}
  return l}
 function stufe(b){return b&7}
@@ -126,6 +129,6 @@ function naechste(J,x,y){if(!J||!J.fertig)return -1;var zx=Math.floor(x/1024),zy
  return be<=900*900?best:-1}
 
 var S={AUS:AUS,RANG:RANG,HALT:HALT,RAST4:RAST4,RAST3:RAST3,BRUNNEN:BRUNNEN,WACHT:WACHT,start:start,weiter:weiter,netz:netz,zelle:zelle,naechste:naechste,
- bauweise:bauweise,rangId:rangId,idx:idx};
+ bauweise:bauweise,rangId:rangId,idx:idx,grundStufe:grundStufe,rangMit:rangMit,wert:wert};
 if(typeof module!=='undefined'&&module.exports)module.exports=S;else root.AT3STRASSEN=S;
 })(typeof self!=='undefined'?self:this);

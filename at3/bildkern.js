@@ -265,13 +265,22 @@ function weiter(){if(!laeuft){laeuft=true;setTimeout(arbeit,0)}}
 var BELJ=null, BELL=false, BEL_MS=4, BELM={ms:0,karteMs:0,schritte:0};
 // N7d4 (29.11.2026): mit „wegNeu“ bekommen auch Fernstufen und Globus den Rang je Ausgang (fernbild.js rangAn): Ausdünnen nach Rang, Farben der Beläge. Notausschalter ?n7d4=0.
 var N7D4=!/[?&]n7d4=0/.test(self.location.search);
-function belagStart(){BELJ=null;BB.strassen(null);FB.rangAn(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
+// N15d3 (06.12.2026): Straßenränge nach Verkehr (strassenrang.js). Änderungen des Weltkerns warten in SRQ, bis das Netz steht; vor der Belagkarte nur ins Netz, danach auch in
+// Belagkarte, Ausgänge und Kreuzungen. Höchstens SR_JE Verbindungen je Schritt, dann „wegTeil“ mit den geänderten Erdzellen: die Karte holt nur Bilder neu, die sie berühren.
+var SRQ=new Map(),SRL=false,SR_JE=64,BELZ=null;
+function srMeldung(d){for(var i=0;i+1<d.buf.length;i+=2)SRQ.set(d.buf[i],d.buf[i+1]);srDran()}
+function srDran(){if(!SRQ.size||!A||!SN||BELJ&&BELJ.Z)return false;var J=A._n5d;if(!J||!J.fertig||J.seed!==seed)return false;if(!self.AT3STRASSENRANG)try{importScripts('strassenrang.js'+self.location.search)}catch(x){SRQ.clear();return false}
+ var t=performance.now(),L=[],it=SRQ.entries(),e;while(L.length<SR_JE*2&&!(e=it.next()).done)L.push(e.value[0],e.value[1]);for(var i=0;i<L.length;i+=2)SRQ.delete(L[i]);
+ var r=self.AT3STRASSENRANG.anwenden(J,L,SN,BELZ);if(BELZ&&r.zellen.length){if(N7D4&&r.reich)FB.rangAn({Z:BELZ.Z,ZA:BELZ.ZA,A:A});self.postMessage({art:'wegTeil',gen:gen,fern:N7D4,reich:r.reich,zellen:r.zellen,n:L.length/2,ms:performance.now()-t})}
+ if(SRQ.size&&!SRL){SRL=true;setTimeout(function(){SRL=false;srDran()},0)}return SRQ.size>0}
+function belagStart(){BELZ=null;BELJ=null;BB.strassen(null);FB.rangAn(null);if(!BB.belagAn||!BB.belagAn()||!A||!A.kanten)return;var O=orLaden();if(!O)return;
  if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}if(!SN)return;
  BELJ={g:gen,A:A,J:A._n5d&&A._n5d.seed===seed?A._n5d:SN.start(seed,A,O,HR)};BELM={ms:0,karteMs:0,schritte:0};if(!BELL){BELL=true;setTimeout(belagSchritt,0)}}
 function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;var t=performance.now();BELM.schritte++;
  if(A._n5d&&A._n5d.seed===seed&&A._n5d.fertig)j.J=A._n5d;
  if(!j.J.fertig&&!SN.weiter(j.J,BEL_MS)){BELM.ms+=performance.now()-t;BELL=true;setTimeout(belagSchritt,0);return}
  if(!A._n5d){try{Object.defineProperty(A,'_n5d',{value:j.J,configurable:true,writable:true})}catch(x){A._n5d=j.J}}
+ if(!j.Z&&srDran()){BELL=true;setTimeout(belagSchritt,0);return}   // N15d3: gemeldete Ränge zuerst ins Netz
  var t2=performance.now();if(!j.Z){j.Z=new Uint8Array(BB.BL.GW*BB.BL.GH);j.i=0}
  while(j.i<j.Z.length&&performance.now()-t<BEL_MS){BB.BL.karte(j.J,A,SN,j.Z,j.i,j.i+8192);j.i+=8192}   // Karte in Stücken zu 8.192 Zellen
  BELM.karteMs+=performance.now()-t2;BELM.ms+=performance.now()-t;if(j.i<j.Z.length){BELL=true;setTimeout(belagSchritt,0);return}
@@ -279,7 +288,7 @@ function belagSchritt(){BELL=false;var j=BELJ;if(!j||j.g!==gen||j.A!==A)return;v
   while(j.k<j.J.nK&&performance.now()-t<BEL_MS){KRx.ausgaenge(j.J,j.ZA,j.k,j.k+2048);j.k+=2048}BELM.kreuzMs=(BELM.kreuzMs||0)+performance.now()-t3;BELM.ms+=performance.now()-t3;
   if(j.k<j.J.nK){BELL=true;setTimeout(belagSchritt,0);return}}
  BELJ=null;
- if(BB.strassen(j.Z)){if(KRx)BB.kreuzung(KRx.neu(seed,A,G,j.Z,j.ZA));if(N7D4)FB.rangAn({Z:j.Z,ZA:KRx?j.ZA:null,A:A});self.postMessage({art:'wegNeu',gen:gen,fern:N7D4,ms:BELM.ms,karteMs:BELM.karteMs,kreuzMs:BELM.kreuzMs||0,schritte:BELM.schritte})}}
+ if(BB.strassen(j.Z)){BELZ={Z:j.Z,ZA:KRx?j.ZA:null,K:null,BL:BB.BL,KR:KRx};if(KRx)BB.kreuzung(BELZ.K=KRx.neu(seed,A,G,j.Z,j.ZA));setTimeout(srDran,0);if(N7D4)FB.rangAn({Z:j.Z,ZA:KRx?j.ZA:null,A:A});self.postMessage({art:'wegNeu',gen:gen,fern:N7D4,ms:BELM.ms,karteMs:BELM.karteMs,kreuzMs:BELM.kreuzMs||0,schritte:BELM.schritte})}}
 // N7e1 (28.11.2026): Rast- und Handelsplätze am Weg (rastplatz.js). Sobald das Straßennetz fertig ist (N7d1 rechnet es nach jeder neuen Welt), stehen die
 // Haltepunkte als Kartei-Bilder neben der Straße in den Bodenbildern (1× bis ⅛) und sind antippbar. Eigener kleiner Kartei-Lader (höchstens 1 MB); fehlt ein
 // Bild, zeigt das Bodenbild den Platz noch nicht und wird nach dem Laden neu geholt („ortNeu“ mit den wartenden Stücken). Lage einmal je Zelle, gemerkt.
@@ -380,7 +389,7 @@ function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.f
     if(AP){m.ort.umg=AP.umgebung(seed,A,kk);m.ort.punkt=[bp[0],bp[1]];m.ort.fremd=AP.fremde?AP.fremde(seed,A,kk,G.ortPunkt,OR):null}}}}
   if(OR&&A.kanten){if(SN==null){try{importScripts('strassen.js'+self.location.search);SN=self.AT3STRASSEN.AUS?false:self.AT3STRASSEN}catch(x){SN=false}}   // N5d: Straße unter dem Finger (Notausschalter ?n5d=0)
    if(SN){var t5=performance.now(),neu5=!A._n5d,J5=SN.netz(seed,A,OR,HR),zi=SN.naechste(J5,(d.x%G.WF+G.WF)%G.WF,d.y),sz=zi>=0?SN.zelle(J5,zi):null;
-    if(sz){sz.an=ON?ON.name(seed,A.orte[sz.a]&0xffffff,A.orte[sz.a]>>>24,A.vk):'';sz.bn=ON?ON.name(seed,A.orte[sz.b]&0xffffff,A.orte[sz.b]>>>24,A.vk):'';sz.zelle=zi;sz.einheit=A.hs?A.hs.zel[zi]:0;m.strasse=sz}
+    if(sz){if(J5.er0)sz.rang0=SN.rangId(J5.er0[sz.k]);sz.an=ON?ON.name(seed,A.orte[sz.a]&0xffffff,A.orte[sz.a]>>>24,A.vk):'';sz.bn=ON?ON.name(seed,A.orte[sz.b]&0xffffff,A.orte[sz.b]>>>24,A.vk):'';sz.zelle=zi;sz.einheit=A.hs?A.hs.zel[zi]:0;m.strasse=sz}
     if(neu5)m.n5dMs=performance.now()-t5}}}
  m.us=(performance.now()-t)*1000;self.postMessage(m,tr)}
 // FP1: Ausschnitt 96 × 96 Felder um den Gladiator (fpausschnitt.js, erst beim ersten Mal geladen). Das Fenster der Stücke rückt zum Ausschnitt,
@@ -430,7 +439,7 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
 self.onmessage=function(e){var d=e.data;
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
  else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';   // N8b
-A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
+A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}
@@ -440,6 +449,7 @@ A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=
  else if(d.art==='bau'){if(d.leer){BAU.clear();BRU.clear()}(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])});(d.bru||[]).forEach(function(e){if(e[1])BRU.set(e[0],e[1]);else BRU.delete(e[0])})
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
      var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});weiter()}}}           // G5b: Bau-Kartenstücke (dünn)
+ else if(d.art==='strRang'){if(d.gen===gen)srMeldung(d)}   // N15d3
  else if(d.art==='bild'){rastAn();var t=performance.now();if(d.lod>=BB.STUFEN&&d.lod<=FB.MINI_BIS&&A&&F)miniAn();if(d.lod>=BB.STUFEN&&A&&F)groeAn();var r=d.gen!==gen||!F?null:d.lod>=BB.STUFEN?(A?FB.kachel(G,A,seed,d.x0,d.y0,d.lod,F,d.lod>=FB.U_AB?ueb():null,reiche()):null):BB.bild(hole,d.x0,d.y0,d.lod,F,NBILD?{N:NAT,seed:seed,BILD:NBILD}:null,BA(d.offen),OFL?OFL.fuerBild(d.x0,d.y0,BB.TEIL<<d.lod,d.lod,F):null),m={art:'bild',gen:d.gen,nv:d.nv,key:d.key,x0:d.x0,y0:d.y0,lod:d.lod};
   if(!r){m.fehlt=true;self.postMessage(m);return}
   m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.rast=r.rast||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();rastLaden();

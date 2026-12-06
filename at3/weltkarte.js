@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='9cd47e97', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='0da42576', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -98,12 +98,18 @@ function starten(o){
   if(d.art==='wsErde'){gen=d.gen;seed=d.seed;BRS.clear();BRK=null;bekannt.clear();bilderWeg();fehlt.clear();offen.clear();blickK=-1;M.stuecke=0;
    if(okern)okern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N7a2a: eigene Kopie der Erde für den Ortskern
    if(mkern)mkern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N15a: eigene Kopie für den Marktkern
-   bk.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf},[d.buf.buffer]);if(spTag>0)bk.postMessage({art:'spieltag',tag:spTag});   // N7c2: Spieltag nach neuer Welt wieder melden
+   bk.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf},[d.buf.buffer]);if(o.strassenRang)strRang(o.strassenRang());   // N15d3: bekannte Abweichungen gleich mit
+   if(spTag>0)bk.postMessage({art:'spieltag',tag:spTag});   // N7c2: Spieltag nach neuer Welt wieder melden
    if(hatKam)blick();else if(o.waehlen){if(o.beiErde)o.beiErde()}else bk.postMessage({art:'start'});plan()}
   else if(d.art==='wsStueck')kern.wsZurueck(d.buf)}
  // N4c1: Knopf „Realms“: Bildkern umschalten, Fernbilder und Globus verwerfen (unterwegs mit alter NV fliegen weg), Nahbilder bleiben
  // N17a: ei = {s, hl, plaetze} schaltet die Einflusskarte (einfluss.js im Bildkern) statt der Reiche ein; gleiche Verwerfung der Fernbilder
  function reiche(an,ei){if(!bk)return;bk.postMessage({art:'reiche',an:!!an,ei:an&&ei?ei:null});NV++;schWeg();bilder.forEach(function(b,k){if(b.lod>=STUFEN){if(b.bmp&&b.bmp.close)b.bmp.close();bytes-=b.bytes;bilder.delete(k);altB.delete(k)}});fehlt.clear();gimg=null;gimgKey='';gsch=null;gsKey=gsWeg='';plan()}
+ // N15d3: geänderte Straßenränge an den Bildkern; „wegTeil“ kommt mit den geänderten Erdzellen zurück, nur Bilder darüber werden neu geholt (altes bleibt stehen)
+ function strRang(b){if(bk&&gen>=0&&b&&b.length)bk.postMessage({art:'strRang',gen:gen,buf:b})}
+ function wegTeil(d){var L=d.zellen,R=16,ZF=1024,n=0;bilder.forEach(function(b,key){if(b.lod>=STUFEN&&!d.fern)return;var m=TEIL<<b.lod;for(var i=0;i<L.length;i++){var y=((L[i]/600)|0)*ZF,dx=modu((L[i]%600)*ZF-R-b.x0,WX);
+   if((dx<m||dx+ZF+2*R>WX)&&y-R<b.y0+m&&y+ZF+R>b.y0){altB.add(key);n++;if(b.lod>=STUFEN)schWeg(key);break}}});if(d.fern&&d.reich){gimgKey='';gsch=null;gsKey=''}
+  M.strRang={n:((M.strRang&&M.strRang.n)|0)+d.n,ms:d.ms,maxMs:Math.max(d.ms,(M.strRang&&M.strRang.maxMs)||0),zellen:L.length,bilder:n,alle:bilder.size};plan()}
  function bilderWeg(){bilder.forEach(function(b){if(b.bmp&&b.bmp.close)b.bmp.close()});bilder.clear();altB.clear();bytes=0;schWeg()}
  // N7h1: scharfe Fernbilder (Schlüssel wie die groben)
  var schB=new Map(), schBytes=0, schSig='', schRuhe=0, schCam='';
@@ -130,6 +136,7 @@ function starten(o){
     
     if((dx<n||dx+f[2]>WX)&&f[1]<b.y0+n&&f[1]+f[2]>b.y0){altB.add(key);schWeg(key);break}}});plan()}
   else if(d.art==='wegNeu'){if(d.gen!==gen)return;M.belag={ms:d.ms,karteMs:d.karteMs,kreuzMs:d.kreuzMs,schritte:d.schritte};bilder.forEach(function(b,key){if(b.lod<STUFEN)altB.add(key);else if(d.fern){altB.add(key);schWeg(key)}});if(d.fern){gimgKey='';gsch=null;gsKey=''}plan()}   // N7d1: Straßenbeläge da → nahe Bilder neu holen (altes bleibt stehen); N7d4: Fernstufen und Globus nach Rang auch
+  else if(d.art==='wegTeil')wegTeil(d);   // N15d3
   else if(d.art==='ortNeu'){if(d.baustelle)M.baustelle=(M.baustelle|0)+1;   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
    if(d.sbru)sbruDa(d.sbru);if(d.fpNeu&&window.AT3FP&&window.AT3FP.zustand().an)window.AT3FP.bauNeu();var S=new Set(d.stuecke||[]);   // N7b3: Stadtplan im First-Person-Ausschnitt angekommenS.forEach(function(k){stV.set(k,++BV)});   // N7a2a: Ortsfläche eingeebnet (oder Park gewinnt): Bilder dieser Stücke neu holen
    bilder.forEach(function(b,key){if(b.lod<STUFEN&&S.has(stk(b.x0,b.y0)))altB.add(key)});if(d.karteiB!=null){M.kartei=d.kartei;M.karteiB=d.karteiB;M.ortEMs=d.eMs}if(d.posten!=null){M.posten=d.posten;M.postenListen=d.postenListen;M.postenMs=d.postenMs}if(d.hausB!=null){M.haeuser=d.haeuser;M.hausB=d.hausB;M.hausMs=d.hausMs;M.listeMs=d.listeMs;M.hausPausen=d.hausPausen;M.listen=d.listen;M.halbN=d.halbN;M.halbB=d.halbB;M.halbMs=d.halbMs;M.fernN=d.fernN;M.fernB=d.fernB;M.fernMs=d.fernMs}if(d.name){M.orte=(M.orte||0)+1;M.ortMs=d.ms;if(d.ms>(M.ortMaxMs||0))M.ortMaxMs=d.ms;if(d.ersatz)M.ortErsatz=(M.ortErsatz||0)+1}plan()}
@@ -1018,6 +1025,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp,ban:e?e.ban|0:0})}return L},   // N7f3
   verkehr:function(an){if(!N13D||!o.verkehrFrage)an=false;VERKEHR=!!an;if(!VERKEHR){VKL=[];vkKey='';FOLGE=null;M.folge=null}plan();return VERKEHR},verkehrAn:function(){return VERKEHR},folgen:folgen,folgeAn:function(){return FOLGE?{platz:FOLGE.platz,kenn:FOLGE.kenn}:null},folgenGeht:N13D2,verkehrGeht:N13D,VK_BIS:VK_BIS,   // N13d1
   verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},
+  strRang:strRang,   // N15d3
   handelEchte:function(b){if(N15A&&!tot&&b&&b.length&&!/[?&]n15b2c=0/.test(location.search))zumMarkt({art:'echt',buf:b})},   // N15b2c: echte Ankunft und Rast der Händler an den Marktkern
   raub:function(S){return new Promise(function(ok){if(!N15A||tot||!S||S.length<7)return ok(null);var id=++mkNr;mkF[id]=ok;if(!zumMarkt({art:'raub',id:id,schl:Array.prototype.slice.call(S,0,7)}))delete mkF[id],ok(null)})},   // N10d2b: Überfall auf eine Karawane (Marktkern)
   sabotage:function(k,l){return new Promise(function(ok){if(!N15A||tot||!(k>=0)||!Array.isArray(l)||!l.length)return ok(null);var id=++mkNr;mkF[id]=ok;if(!zumMarkt({art:'sabotage',id:id,k:k|0,l:l.slice(0,8)}))delete mkF[id],ok(null)})},   // N10d2b2: Sabotage-Folgen im Marktkern (Angebot weniger auf Zeit, Vorrat weg)

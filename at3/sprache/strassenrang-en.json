@@ -1,0 +1,10 @@
+{
+  "r.verkehr": "Traffic: about {n} a day (a cart counts as three walkers, a caravan as six).",
+  "r.misst": "Traffic: the counting clerk has only just sat down.",
+  "r.leer": "Traffic: none. Even the bandits moved on.",
+  "r.auf": "Upgraded from {rang} on day {tag}. The ruler calls it vision. The quarry slaves call it Tuesday.",
+  "r.ab": "Fallen from {rang} since day {tag}. The potholes have names now.",
+  "r.wieder": "Back to its old rank since day {tag}.",
+  "r.steigt": "Busier than it can bear: if this keeps up, an upgrade in about {n} days.",
+  "r.faellt": "Nobody repairs what nobody uses: it loses its rank in about {n} days."
+}

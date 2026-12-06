@@ -72,7 +72,7 @@ function wegLaden(){wsLaden();bauLaden();if(!self.AT3WEG)importScripts('begehbar
 // (Netz je Helfer einmal je Welt). An den Hauptkern höchstens 1× je Sekunde die Zähler (reiSenden), die Lage einzelner Reisen nur auf Nachfrage (reiseInfo).
 // Notausschalter ?n13a=0: Befehl reiseProbe wird abgelehnt.
 var REI_AUS=/[?&]n13a=0/.test(self.location.search), reiLetzt=-99;
-function reiLaden(){wegLaden();if(!self.AT3REISEN)importScripts('reisen.js'+self.location.search);if(!self.AT3REISEGRUND)importScripts('orte.js'+self.location.search,'reisegruende.js'+self.location.search);if(!self.AT3SOLDATEN)importScripts('soldaten.js'+self.location.search)}   // N13b: wer reist warum (Ortsgrößen aus orte.js); N13c: Soldaten
+function reiLaden(){wegLaden();if(!self.AT3REISEN)importScripts('reisen.js'+self.location.search);if(!self.AT3REISEGRUND)importScripts('orte.js'+self.location.search,'reisegruende.js'+self.location.search);if(!self.AT3SOLDATEN)importScripts('soldaten.js'+self.location.search);if(!self.AT3STRASSENRANG)importScripts('strassenrang.js'+self.location.search);if(!self.AT3HERRSCHAFT)importScripts('herrschaften.js'+self.location.search);if(!self.AT3STRASSEN)importScripts('strassen.js'+self.location.search)}   // N15d3: Straßenrang   // N13b: wer reist warum (Ortsgrößen aus orte.js); N13c: Soldaten
 var RG_AUS=/[?&]n13b=0/.test(self.location.search);   // N13b: Notausschalter, Befehl reiseGruende wird abgelehnt
 var SO_AUS=/[?&]n13c=0/.test(self.location.search);
 var VK_AUS=/[?&]n13d=0/.test(self.location.search);   // N13d1: Notausschalter Verkehr auf der Karte (Fragen werden leer beantwortet)   // N13c: Notausschalter, Befehl soldaten wird abgelehnt
@@ -82,7 +82,9 @@ function tieLaden(){if(!self.AT3TIERE)importScripts('tiere.js'+self.location.sea
 var WILD_AUS=/[?&]t1[ab]=0/.test(self.location.search), wildAn=false, WILD=null;
 function wildLaden(){tieLaden();if(!self.AT3WILD)importScripts('wildsicht.js'+self.location.search);if(!WILD)WILD=self.AT3WILD.neu()}
 function wildSenden(immer){if(!wildAn||!z||!z.wg)return;var a=self.AT3WILD.sammeln(WILD,z,immer);if(!a)return;self.postMessage({art:'wild',tick:z.tick,arten:self.AT3WILD.arten(),ms:WILD.ms,buf:a},[a.buffer])}
-function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})
+// N15d3: geänderte Straßenränge an die Karte (über den Hauptkern): nach Start und Laden einmal alle Abweichungen, danach nur neue, höchstens alle SR_TAKT Ticks (30 s bei 1×; gesammelt, damit Fernbilder selten neu entstehen)
+var srVon=null,srLetzt=0,SR_TAKT=600;function srSenden(){var s=z&&z.rei&&z.rei.sr,R=self.AT3STRASSENRANG;if(!s||!R||R.AUS||!R.bereit(z))return;s=z.rei.sr;var voll=s!==srVon;if(!voll&&(!s.neu.length||(z.tick-srLetzt<SR_TAKT&&z.tick>=srLetzt)))return;srVon=s;srLetzt=z.tick;var b=R.meld(s,voll);self.postMessage({art:'strassenRang',voll:voll,buf:b},[b.buffer])}
+function reiSenden(){if(!z||!z.rei||(z.tick-reiLetzt<20&&z.tick>=reiLetzt))return;reiLetzt=z.tick;srSenden();self.postMessage({art:'reisen',tick:z.tick,st:self.AT3REISEN.zaehler(z)})
  if(HL_AN&&z.rei.gr){var hl=z.rei.hl;if(!hl)z.rei.hl=[];else if(hl.length){var hb=Int32Array.from(hl);hl.length=0;self.postMessage({art:'handelEchte',tick:z.tick,buf:hb},[hb.buffer])}}}   // N15b2c: echte Ankünfte der Händler an den Marktkern (über den Hauptkern)
 var HL_AN=!/[?&]n15b2c=0/.test(self.location.search);
 function wegSenden(){if(!z.weg||!z.weg.meld.length)return;var M=self.AT3WEGSTROM.meld(z.weg),tr=[];
@@ -150,7 +152,7 @@ function senden(){if(!neuesBild||!puffer.length)return;neuesBild=false;var b=puf
 
 function takt(){if(modus==='lauf'){laufen();return}
  var jetzt=performance.now(),dt=jetzt-letzt;letzt=jetzt;
- if(!laeuft||!sichtbar||z.tempo===0){schuld=0;ueber=false;senden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();wildSenden();return}       // Pause: kein Zeitgeber, weiter erst nach Befehl
+ if(!laeuft||!sichtbar||z.tempo===0){schuld=0;ueber=false;senden();wsSenden();bauSenden();gelSenden();wegSenden();karSenden();warSenden();glaSenden();wildSenden();if(z.rei&&z.rei.sr&&z.rei.sr!==srVon)srSenden();return}       // Pause: kein Zeitgeber, weiter erst nach Befehl
  schuld+=dt*z.tempo*K.TICKS/1000;
  if(schuld>MAXNACH){verloren+=Math.floor(schuld-MAXNACH);schuld=MAXNACH;ueber=true}
  var ende=jetzt+SCHEIBE;
@@ -251,6 +253,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
  else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
+ else if(d.art==='strasseInfo'){var sri=z&&z.rei&&z.rei.sr&&self.AT3STRASSENRANG;self.postMessage({art:'strasseInfo',id:d.id,info:sri?sri.info(z,d.k|0):null})}   // N15d3: Verkehr einer Straße beim Antippen
  else if(d.art==='reiseOrt'){var ro=z&&z.rei&&self.AT3REISEGRUND;self.postMessage({art:'reiseOrt',id:d.id,k:d.k,tick:z?z.tick:0,an:!!(ro&&z.rei.gr),zahlen:ro?self.AT3REISEGRUND.zahlen(z,d.k|0):null,handel:ro&&self.AT3REISEGRUND.handelOrt?self.AT3REISEGRUND.handelOrt(z,d.k|0,12):null,soldaten:z&&z.rei&&z.rei.so&&self.AT3SOLDATEN?self.AT3SOLDATEN.zahlen(z,d.k|0):null})}   // N13b: Reisende eines Orts (weg, zu Gast, im Kommen); N15b2a: Händler mit Schlüssel für die Ladung
  else if(d.art==='verkehr'){var vr=null;if(!VK_AUS&&z&&(z.rei&&self.AT3REISEN&&self.AT3REISEN.netz()||z.gla&&z.gla.ang&&z.gla.ang.zug.length)){/* N10b2b2: eigene Trupps auch ohne Reisen */if(!self.AT3VERKEHR)importScripts('verkehr.js'+self.location.search);if(!self.AT3HERRSCHAFT)importScripts('herrschaften.js'+self.location.search);vr=self.AT3VERKEHR.frage(z,+d.x0||0,+d.w||0,+d.y0||0,+d.y1||0,z.tick)}var vb=vr?vr.buf:new Int32Array(1);self.postMessage({art:'verkehr',id:d.id,tick:z?z.tick:0,tempo:z?z.tempo:0,aus:VK_AUS,zuGross:!!(vr&&vr.zuGross),voll:!!(vr&&vr.voll),zellen:vr?vr.zellen:0,arbeit:vr?vr.arbeit:0,buf:vb},[vb.buffer])}   // N13d1: Reisen im Kartenausschnitt (verkehr.js)
  else if(d.art==='verkehrInfo'){var vi=null;if(!VK_AUS&&z&&z.rei&&self.AT3REISEN){if(!self.AT3VERKEHR)importScripts('verkehr.js'+self.location.search);if(!self.AT3ORTSNAMEN)importScripts('ortsnamen.js'+self.location.search);vi=self.AT3VERKEHR.info(z,d.platz|0,d.kenn|0)}self.postMessage({art:'verkehrInfo',id:d.id,info:vi})}   // N13d1: Auskunft beim Antippen

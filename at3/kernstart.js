@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='9cd47e97', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='0da42576', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -34,6 +34,7 @@ function starten(opt){opt=opt||{};
   bruPruefen:function(w,an){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'bruPruefen',id:id,wert:w||null,anfang:an||null})})},   // N11b3b: Geisterstück und Anfang (bruecke.js pruefen/anfang/info)
   gelPruefen:function(w){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.erg)};welt.postMessage({art:'gelPruefen',id:id,wert:w})})},   // N11a1: Geländevorschau
   leute:function(d){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage,m={};for(var x in d)m[x]=d[x];m.art='leute';m.id=id;wartend[id]=ok;welt.postMessage(m)})},      // N9b: Leute eines Orts (stadtleute.js im Weltkern; Fragen ort, geb, seite, person)
+  strasseInfo:function(k){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.info)};welt.postMessage({art:'strasseInfo',id:id,k:k|0})})},      // N15d3: Verkehr und Rang einer Straße
   reiseOrt:function(k){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'reiseOrt',id:id,k:k|0})})},      // N13b: Reisende eines Orts
   verkehr:function(r){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=ok;welt.postMessage({art:'verkehr',id:id,x0:r.x0,w:r.w,y0:r.y0,y1:r.y1})})},      // N13d1: Reisen im Kartenausschnitt
   verkehrInfo:function(platz,kenn){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.info)};welt.postMessage({art:'verkehrInfo',id:id,platz:platz|0,kenn:kenn|0})})},      // N13d1: Auskunft beim Antippen
@@ -55,7 +56,7 @@ function starten(opt){opt=opt||{};
  if(typeof Worker==='undefined'||typeof MessageChannel==='undefined'){setTimeout(function(){ausfall('no background cores')},0);return H}
  try{
   var n=opt.helfer==null?helferZahl(navigator.hardwareConcurrency||1):opt.helfer, ports=[];
-  welt=new Worker(BASIS+'weltkern.js?v='+V+(/[?&]nosave/.test(location.search)&&/[?&]n18gold=1/.test(location.search)?'&nosave&n18gold=1':'')+(location.search.match(/[?&]((n18a|n10c2b2c|n10c2b2|n10c2b|n10c2|hundeHetzen|n10b2|n10b|n15b2c|n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b|n12cb|n12e|n12e2|n12e2b|n5d|n7d2b|n7e1|n7e2a|n7e2b|n11a3|n7d3b|n7e3)=0)/g)||[]).join('').replace(/\?/g,'&')+(location.search.match(/[?&](n15e3b?=0|apoFrei=1)/g)||[]).join('').replace(/\?/g,'&'));      // N15e3b: Apotheke-Schalter auch im Weltkern   // N10c2b1: auch ?n10c2b/n10c2/hundeHetzen=0 (Meute) · N11a3: auch ?n11a3=0 · N7e2b: auch ?n5d/n7d2b/n7e1/n7e2a/n7e2b=0 (Rastplätze in der Sperrkarte des eingebetteten Ortskerns) · Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
+  welt=new Worker(BASIS+'weltkern.js?v='+V+(/[?&]nosave/.test(location.search)&&/[?&]n18gold=1/.test(location.search)?'&nosave&n18gold=1':'')+(location.search.match(/[?&]((n15d3|n18a|n10c2b2c|n10c2b2|n10c2b|n10c2|hundeHetzen|n10b2|n10b|n15b2c|n2[bcd]|n4b|ar1b|n7a4a2|n7a4b1|n7a5a0|n7a5a2b|n7a5a3a|n7a5a3b|n7a5a3b2|n7a5a3b0|n7a5a3c1|n7a5a3c2|n7a5b1|n7a5d|n7a5e2?|n7a5f|t1a|t1b|n12cb|n12e|n12e2|n12e2b|n5d|n7d2b|n7e1|n7e2a|n7e2b|n11a3|n7d3b|n7e3)=0)/g)||[]).join('').replace(/\?/g,'&')+(location.search.match(/[?&](n15e3b?=0|apoFrei=1)/g)||[]).join('').replace(/\?/g,'&'));      // N15e3b: Apotheke-Schalter auch im Weltkern   // N10c2b1: auch ?n10c2b/n10c2/hundeHetzen=0 (Meute) · N11a3: auch ?n11a3=0 · N7e2b: auch ?n5d/n7d2b/n7e1/n7e2a/n7e2b=0 (Rastplätze in der Sperrkarte des eingebetteten Ortskerns) · Notausschalter ?n2b=0, ?n2c=0, ?n2d=0, ?n4b=0 an die Kerne (N2d: vorher nur n2b; T1a: ?t1a=0)
   welt.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('world core failed')};
   for(var i=0;i<n;i++){var h=new Worker(BASIS+'helfer.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n7a5a0|n7a5a3b0|n7d3b)=0/g)||[]).join('').replace(/\?/g,'&')),k=new MessageChannel();
    h.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ausfall('helper core failed')};
@@ -77,6 +78,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='lupanar'){if(opt.beiLupanar)try{opt.beiLupanar(d)}catch(x){}}   // N10e2b: Lupanar, nur bei Änderung
    else if(d.art==='komplettbau'){if(opt.beiKomplett)try{opt.beiKomplett(d)}catch(x){}}   // N12e1: Komplettbau, nur bei Änderung
    else if(d.art==='gladiatoren'){if(opt.beiGladiatoren)try{opt.beiGladiatoren(d)}catch(x){}}   // G9c1: Gladiatoren und Sklavenmarkt, nur bei Änderung
+   else if(d.art==='strassenRang'){if(opt.beiStrassenRang)try{opt.beiStrassenRang(d)}catch(x){}}   // N15d3: geänderte Straßenränge (an die Karte)
    else if(d.art==='handelEchte'){if(opt.beiHandelEchte)try{opt.beiHandelEchte(d)}catch(x){}}   // N15b2c: echte Ankünfte der Händler (an den Marktkern)
    else if(d.art==='reisen'){Z.reisen=d.st}   // N13a: Zähler der Reisen (höchstens 1× je Sekunde)
    else if(d.art==='ortsweg'){Z.ow=d.st}   // N7a4a2: Messwerte der Sperrkarten (höchstens 1× je Sekunde)
@@ -87,7 +89,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='reiseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}

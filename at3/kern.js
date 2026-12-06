@@ -65,7 +65,7 @@ var BRU_ARTEN={bruStueck:1,bruZurueck:1,bruEntfernen:1};
 // Reisen (N13a): reisen.js = Reisen als Datensätze, Ereignis-Warteschlange, Routen als Helferauftrag „reise“, Spielstand (nur Weltkern; Routen in den Helfern).
 // Ohne Befehl reiseProbe bleibt z.rei leer, die Datei wird nicht geladen und der Fingerabdruck ist derselbe wie bisher.
 function REI(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
-var REI_ARTEN={reiseProbe:1,reiseGruende:1,soldaten:1};   // N13b: reiseGruende {an} = wer reist warum (reisegruende.js); N13c: soldaten {an} (soldaten.js)
+var REI_ARTEN={reiseProbe:1,reiseGruende:1,soldaten:1,strassenRang:1};   // N13b: reiseGruende {an} = wer reist warum (reisegruende.js); N13c: soldaten {an} (soldaten.js)
 function TIE(){return root.AT3TIERE||(typeof module!=='undefined'&&module.exports?require('./tiere.js'):null)}   // T1a: Tiergerüst (nur Änderungen, Nachwachsen als Ereignis)
 var TIE_ARTEN={tierWeg:1,tierWunde:1};
 function DWI(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){root.importScripts('dealwithit.js'+(root.location&&root.location.search||''));return root.AT3DWI}return null}   // N10a2: Deal with it (Folgen im Spielstand)

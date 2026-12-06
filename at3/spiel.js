@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9cd47e97', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0da42576', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -207,7 +207,7 @@ function kernStarten(){$('uhrInfo').textContent=t('uhr.wartet');uhrLage='wartet'
 function kernLos(w){WSEED=w.seed>>>0;PT_STAND=w.daten&&w.daten.spiel&&w.daten.spiel.bm||null;      // N12f2c: Plantisch-Zustand
 
  var s=document.createElement('script'),s2=document.createElement('script'),da=0;s.src='kernstart.js?v='+V;s2.src='weltkarte.js?v='+V;s.onerror=function(){kernAusfall('kernstart.js')};s2.onerror=function(){kernAusfall('weltkarte.js')};
- s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiHebel:beiHebel,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,beiKomplett:beiKomplett,beiLupanar:beiLupanar,
+ s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiHebel:beiHebel,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiStrassenRang:beiStrassenRang,beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,beiKomplett:beiKomplett,beiLupanar:beiLupanar,
   beiBereit:function(){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
    SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,mp:mpStand(),bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
    karteStarten(w);if(w.daten)w.daten.markt=null;   // N15b2c2: an die Karte übergeben, hier nicht weiter festhalten
@@ -331,6 +331,14 @@ function suchtSchild(k,name,s){var tip={k:k,sucht:1},S=window.AT3SUCHT;ORT_LETZT
 function infoZeigen(){$('weltInfo').innerHTML=REICH_HTML+STR_HTML+ORT_HTML}
 // N5d: Straße unter dem Finger: Rang, beide Orte, Bauweise, Haltepunkt mit Spruch, Zoll an die unterste Herrschaft (Notausschalter ?n5d=0: der Bildkern schickt keine)
 var STR_HTML='';
+// N15d3: Straßen steigen und fallen mit dem Verkehr (strassenrang.js). Abweichungen vom Weltkern merken und an die Karte geben; Antippen zeigt Verkehr, Wechsel und Aussicht. Notausschalter ?n15d3=0
+var SR_AUS=/[?&]n15d3=0/.test(location.search), SR_M=new Map(), SR_T=null;
+function srAlle(){var L=[];SR_M.forEach(function(a,k){L.push(k,a)});return Int32Array.from(L)}
+function beiStrassenRang(d){if(SR_AUS)return;if(d.voll)SR_M.clear();for(var i=0;i<d.buf.length;i+=2)SR_M.set(d.buf[i],d.buf[i+1]);if(KARTE&&KARTE.strRang)KARTE.strRang(d.buf)}
+function srZeile(s){if(SR_AUS||!s||s.k==null||!KERN||!KERN.strasseInfo)return;var tip=window.AT3SPIEL.strasse;Promise.all([KERN.strasseInfo(s.k),SR_T||(SR_T=holeJson('sprache/strassenrang-en.json'))]).then(function(r){var a=r[0],T=r[1];
+  if(!a||window.AT3SPIEL.strasse!==tip)return;function x(k,p){return esc(T[k].replace(/\{(\w+)\}/g,function(_,n){return p&&p[n]!=null?p[n]:''}))}var L=[a.misst?x('r.misst'):a.verkehr<.5?x('r.leer'):x('r.verkehr',{n:Math.round(a.verkehr)})];
+  if(a.ab)L.push(x(a.ab>0?'r.auf':'r.ab',{rang:t('strasse.rang.'+(s.rang0||s.rang)),tag:a.seit+1}));else if(a.seit>=0)L.push(x('r.wieder',{tag:a.seit+1}));
+  if(a.druck>2)L.push(x('r.steigt',{n:a.rest}));else if(a.druck<-2)L.push(x('r.faellt',{n:a.rest}));tip.verkehr=a;STR_HTML+='<br><span class="leise">'+L.join(' ')+'</span>';infoZeigen()},function(e){console.warn('Straßenrang:',e)})}
 function strasseHtml(s,L){if(!s)return '';window.AT3SPIEL.strasse={rang:s.rang,a:s.an,b:s.bn,bau:s.bau,halt:s.halt,zelle:s.zelle};
  var h='<br><b>'+esc(t('strasse.zeile',{rang:t('strasse.rang.'+s.rang),a:s.an,b:s.bn,bau:t('strasse.bau.'+s.bau)}))+'</b>';
  if(s.halt)h+='<br><span class="leise">'+esc(t('strasse.halt.'+s.halt))+'</span>';
@@ -527,10 +535,10 @@ function flurHtml(o,LD){var st=LD.S[o.stufe.id],kopf=o.felder?t('flur.zeile',{fe
  Z.forEach(function(z){h+='<tr><td>'+esc(z.name)+(z.felder?' <span class="leise">'+esc(t('flur.felder',{n:z.felder}))+'</span>':'')+'</td><td>'+flurZahl(z.bedarf)+'</td><td>'+(z.ernte?flurZahl(z.ernte):'–')+'</td><td>'+(z.fehl?'<b>'+flurZahl(z.fehl)+'</b>':'–')+'</td><td>'+(z.ueber>1e-9?flurZahl(z.ueber):'–')+'</td></tr>'});
  return h+'</table><span class="leise">'+esc(t(o.fehl>0?'flur.witz.zukauf':'flur.witz.satt'))+'</span></details>'}
 var ORT_LETZT=null;
-function reichTipp(L,hat,ort,str){ORT_LETZT=ort||null;ORT_HTML='';STR_HTML=strasseHtml(str,null);if(!str)window.AT3SPIEL.strasse=null;ortTipp(ort);
+function reichTipp(L,hat,ort,str){ORT_LETZT=ort||null;ORT_HTML='';STR_HTML=strasseHtml(str,null);srZeile(str);if(!str)window.AT3SPIEL.strasse=null;ortTipp(ort);
  if(!hat){REICH_HTML=esc(t('welt.leer'));infoZeigen();return}if(!L||!L.length){REICH_HTML=esc(t('reich.niemand'));infoZeigen();return}
  hrLaden()
- .then(function(){var H=window.AT3HERRSCHAFT,P=window.AT3HERRSCHER,el=$('weltInfo');window.AT3SPIEL.reich=L;STR_HTML=strasseHtml(str,L);REICH_HTML=esc(t('reich.antwortet',{kette:H.ketteText(L,t)}));infoZeigen();
+ .then(function(){var H=window.AT3HERRSCHAFT,P=window.AT3HERRSCHER,el=$('weltInfo');window.AT3SPIEL.reich=L;STR_HTML=strasseHtml(str,L);srZeile(str);REICH_HTML=esc(t('reich.antwortet',{kette:H.ketteText(L,t)}));infoZeigen();
   if(!P||P.AUS)return;var ri=0;while(ri<L.length-1&&L[ri].stufe)ri++;   // N4c2: Herrscher der untersten Stufe und des Reichs, Vorgeschichte des Reichs (Notausschalter ?n4c2=0)
   var wer=(ri?[L[0],L[ri]]:[L[0]]).map(function(e){return P.titelName(P.herrscher(WSEED,e),t)}).join(' › '),ch=P.chronik(WSEED,L.slice(ri),t,H.name);
   window.AT3SPIEL.herrscher={wer:wer,chronik:ch};
@@ -566,6 +574,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
   beiReich:reichTipp,
   beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
   beiMarktSchild:function(k,n,s){if(BAUW&&!fpAn)return;marktSchild(k,n,s)},
+  strassenRang:srAlle,      // N15d3
   verkehrFrage:function(r){return KERN&&KERN.verkehr?KERN.verkehr(r):Promise.resolve(null)},beiVerkehr:function(v){if(BAUW&&!fpAn)return false;verkehrKarte(v);return true},beiFolge:beiFolge,      // N13d1      // N7f3      // N7b2: Ortssymbol in den Fernstufen oder auf dem Globus
   beiKarren:function(k){if(BAUW&&!fpAn)return false;karrenKarte(k);return true},
   beiPerson:function(k){if(BAUW&&!fpAn)return false;personKarte(k);return true},
@@ -591,6 +600,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
+ if(!SR_AUS&&!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.sr))KERN.befehl('strassenRang',{an:1});      // N15d3: Straßenrang nach Verkehr
  KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig||KARTE.mess.bereit){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;setTimeout(ursLaden,0);      // SB19: „bereit“ = sichtbares Bild vollständig, laufende Gäste halten nicht mehr auf (weltkarte.js, ?sb19=0); Rest im nächsten Schritt
  
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));

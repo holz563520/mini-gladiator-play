@@ -15,6 +15,7 @@
 'use strict';
 function RG(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b: wer reist warum
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten
+function SRm(){return root.AT3STRASSENRANG||(typeof module!=='undefined'&&module.exports?require('./strassenrang.js'):null)}   // N15d3: Straßenrang nach Verkehr (Zustand g.sr, nur mit Befehl strassenRang)
 function VK(){return root.AT3VERKEHR||(typeof module!=='undefined'&&module.exports?require('./verkehr.js'):null)}   // N13d1: Raster für den Verkehr im Sichtbereich (nur wenn verkehr.js geladen und g.vk gebaut)
 function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b2b: Einkaufskarawane des Parks (letzte Meile)
 var EK_BIT=128;   // N12b2b: Merkmal der Einkaufskarawane in info (einkauf.js); ihre Reise endet nicht am letzten Ort, sondern am Park (letzte Meile, nicht im Ortsnetz)
@@ -32,7 +33,7 @@ var P_RAST=[600,6000], P_HOPS=6;         // Probelast: Rast 1–11 Spielminuten 
 var FREI=0, ROUTE=1, WARTET=2, UNTERWEGS=3;
 
 function G(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
-var ARTEN={reiseProbe:function(w){return !!w&&typeof w==='object'&&G(w.n,0,MAX_REISEN)},reiseGruende:function(w){return !!w&&typeof w==='object'&&(w.an===0||w.an===1)},soldaten:function(w){return !!w&&typeof w==='object'&&(w.an===0||w.an===1)}};   // N13b, N13c
+var ARTEN={reiseProbe:function(w){return !!w&&typeof w==='object'&&G(w.n,0,MAX_REISEN)},reiseGruende:function(w){return !!w&&typeof w==='object'&&(w.an===0||w.an===1)},soldaten:function(w){return !!w&&typeof w==='object'&&(w.an===0||w.an===1)},strassenRang:function(w){return !!w&&typeof w==='object'&&(w.an===0||w.an===1)}};   // N13b, N13c
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
 
 // ── Netz: Orte und Verbindungen (Format von wegsuche.js netzBauen), je Rechner einmal je Welt ──
@@ -133,8 +134,9 @@ function ankunft(z,i){var g=z.rei,r=g.ro[i],ziel=g.pool[g.rOff[r]+g.rN[r]-1],p=a
 // Je Tick (im Weltkern, nach der Übernahme): fällige Ereignisse in fester Reihenfolge, dann Routenaufträge vergeben
 function schritt(z,neuL){var g=z.rei;if(g.gr&&RG())RG().schritt(z);   // N13b: neue Reisen der Orte dieses Zeitfensters
  if(g.so&&SO())SO().schritt(z);   // N13c: Streifen, Ablösungen, Rekruten
+ if(g.sr&&SRm()&&netzWeltkern(z))SRm().schritt(z);   // N15d3: reihum höchstens zwei Verbindungen je Tick
  while(g.hN&&g.hT[0]<=z.tick){var t=g.hT[0],i=g.hI[0];qPop(g);if(faellig(g,i)!==t)continue;
-  if(stand_(g,i)===WARTET){setzeStand(g,i,UNTERWEGS);g.zahl.ab++;if(g.an[i]<=t)ankunft(z,i);else qPush(g,g.an[i],i)}
+  if(stand_(g,i)===WARTET){setzeStand(g,i,UNTERWEGS);g.zahl.ab++;if(g.sr&&SRm())SRm().zaehlen(z,i,kante);if(g.an[i]<=t)ankunft(z,i);else qPush(g,g.an[i],i)}
   else ankunft(z,i)}
  if(!g.anf.length||(g.anf.length<JE_AUFTRAG&&z.tick%SAMMELN))return;var w=z.wg;   // kleine Wünsche sammeln (alle SAMMELN Ticks ein Auftrag)
  if(!w||!w.ans||!netzWeltkern(z))return;   // N13b: Zeile stand vorher versehentlich im Kommentar
@@ -171,7 +173,8 @@ function zielOrt(g,i){var r=g.ro[i];return g.pool[g.rOff[r]+g.rN[r]-1]}
 function befehl(z,artB,w){var g=z.rei||(z.rei=neu());
  if(artB==='reiseGruende'){RG().befehl(z,w);return}   // N13b
  if(artB==='soldaten'){SO().befehl(z,w);return}   // N13c
- if(w.n===0){var ep=g.ep+1,gr=g.gr,so=g.so;z.rei=neu();z.rei.ep=ep;if(gr)z.rei.gr=gr;if(so){so.n=0;z.rei.so=so}return}   // alle Reisen weg (Probe beenden); laufende Aufträge der alten Runde werden bei der Übernahme übergangen
+ if(artB==='strassenRang'){if(SRm())SRm().befehl(z,w);return}   // N15d3
+ if(w.n===0){var ep=g.ep+1,gr=g.gr,so=g.so,sr=g.sr;z.rei=neu();if(sr)z.rei.sr=sr;z.rei.ep=ep;if(gr)z.rei.gr=gr;if(so){so.n=0;z.rei.so=so}return}   // alle Reisen weg (Probe beenden); laufende Aufträge der alten Runde werden bei der Übernahme übergangen
  if(!netzWeltkern(z)){g.wartend=(g.wartend||0)+w.n;return}
  probeAnlegen(z,w.n)}
 function probeAnlegen(z,n){var g=z.rei,nO=NETZ.nO;
@@ -185,6 +188,7 @@ function abdruck(g,f){f(g.ep);f(g.hoch);f(g.nr);f(g.n);f(g.wartend|0);f(g.anf.le
   if(s===ROUTE){f(g.ro[i]);continue}var r=g.ro[i];f(r);f(g.rN[r]);for(var k=0;k<g.rN[r];k++)f(g.pool[g.rOff[r]+k])}
  if(g.gr){f(0x6772);f(g.gr.seit);f(g.gr.bis);f(g.gr.zahl)}   // N13b (ohne Gründe wie bisher)
  if(g.so&&SO())SO().abdruck(g.so,f);   // N13c (ohne Soldaten wie bisher)
+ if(g.sr&&SRm())SRm().abdruck(g.sr,f);   // N15d3 (ohne Befehl wie bisher)
  f(g.frei.length);for(var j=0;j<g.frei.length;j++)f(g.frei[j]);f(g.rFrei.length);for(j=0;j<g.rFrei.length;j++)f(g.rFrei[j])}
 function bytes(g){var b=g.cap*24+g.hT.length*8+g.pool.byteLength+g.rKey.length*40+g.frei.length*8+g.anf.length*8;return b}
 function zaehler(z){var g=z.rei;if(!g)return null;var u=0,w=0,o=0;for(var i=0;i<g.hoch;i++){var s=stand_(g,i);if(s===UNTERWEGS)u++;else if(s===WARTET)w++;else if(s===ROUTE)o++}
@@ -200,7 +204,7 @@ function stand(g,z){var H=g.hoch,R=[],lauf=[];
  for(var q=0;q<z.offen.length;q++){var o=z.offen[q];if(o.art==='reise'&&o.ep===g.ep)lauf.push([o.nr,o.faellig].concat(o.slots))}
  return{format:STAND,ep:g.ep,hoch:H,nr:g.nr,n:g.n,probe:g.probe,wartend:g.wartend|0,rHoch:g.rKey.length,frei:g.frei.slice(),rFrei:g.rFrei.slice(),anf:g.anf.slice(),lauf:lauf,zahl:g.zahl,
   ro:i32b64(g.ro.subarray(0,H)),ab:i32b64(g.ab.subarray(0,H)),an:i32b64(g.an.subarray(0,H)),info:i32b64(g.info.subarray(0,H)),wer:i32b64(g.wer.subarray(0,H)),kenn:i32b64(g.kenn.subarray(0,H)),
-  routen:i32b64(R),gr:g.gr&&RG()?RG().stand(g.gr):null,so:g.so&&SO()?SO().stand(g.so):null}}
+  routen:i32b64(R),gr:g.gr&&RG()?RG().stand(g.gr):null,so:g.so&&SO()?SO().stand(g.so):null,sr:g.sr&&SRm()?SRm().stand(g.sr):null}}
 // Nach dem Laden der Welt aufrufen (weltstrom.ausStand). Gibt die neu zu vergebenden Aufträge zurück oder null (ungültig).
 function ausStand(d,z){var M=2147483647,i;
  if(!d||d.format!==STAND||!G(d.hoch,0,MAX_REISEN)||!G(d.nr,0,M)||!G(d.n,0,d.hoch)||!G(d.probe,0,d.n)||!G(d.wartend,0,MAX_REISEN)||!G(d.rHoch,0,MAX_REISEN*2))return null;
@@ -210,6 +214,7 @@ function ausStand(d,z){var M=2147483647,i;
  if(!liste(d.frei,d.hoch,d.hoch)||!liste(d.rFrei,d.rHoch,d.rHoch)||!liste(d.anf,d.hoch,d.hoch)||!Array.isArray(d.lauf)||d.lauf.length>MAX_LAUF)return null;
  if(d.gr!=null){var RGd=RG(),gr=RGd?RGd.ausStand(d.gr):null;if(!gr)return null;g.gr=gr}   // N13b
  if(d.so!=null){var SOd=SO(),so=SOd?SOd.ausStand(d.so):null;if(!so)return null;g.so=so}   // N13c
+ if(d.sr!=null&&SRm())g.sr=SRm().ausStand(d.sr);   // N15d3
  g.frei=d.frei.slice();g.rFrei=d.rFrei.slice();g.anf=d.anf.slice();if(d.zahl&&typeof d.zahl==='object')for(var zk in g.zahl)if(G(d.zahl[zk],0,4294967295))g.zahl[zk]=d.zahl[zk];
  var ru=unb64(d.routen);if(!ru||ru.length%4)return null;var R=new Int32Array(ru.buffer),p=0;
  for(i=0;i<d.rHoch;i++){g.rKey[i]=-1;g.rN[i]=0;g.rRef[i]=0;g.rDauer[i]=0;g.rOff[i]=0}
