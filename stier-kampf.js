@@ -1270,7 +1270,7 @@ M.drawRex=function(ctx,a){if(!a?.stier)return baseDraw?.apply(this,arguments);co
 
 // ---------------------------------------------------------------- Kampf bauen und rechnen (Bausteine wie arena-core.js, dazu der Zweig für Rinder)
 // Einheit: {kind:'bull',D,key} oder wie in AN.build ({kind:'human',g,key})
-K.build=function(spec){const nc=u=>u.kind!=='bull',nb=u=>nc(u)&&u.kind!=='bear';// ST4b: Bären baut stier-tiere.js (K.afterBuild)
+K.build=function(spec){const nc=u=>u.kind!=='bull',nb=u=>nc(u)&&u.kind!=='bear'&&u.kind!=='cat';// ST4b/ST4c: Bären und Katzen baut stier-tiere.js (K.afterBuild)
  const b=AN.build({blue:spec.blue.filter(nb),red:spec.red.filter(nb),title:spec.title||'Bull ring',small:true});b.stier=true;b.editor=true;
  [spec.blue,spec.red].forEach((list,team)=>{const L=list.filter(u=>!nc(u)),others=list.length-L.length;L.forEach((u,i)=>{
    const a=K.makeFighter(u.D,team,team?820-(others?70:0):230+(others?70:0),cl(395+(i-(L.length-1)/2)*130,220,580));a.unit={kind:'bull',key:u.key,L:{name:u.D.name},row:'front'};a.unitKey=u.key;a.row='front';b.actors.push(a);});});
@@ -1290,9 +1290,9 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
    else{if(a.bw&&a.bw.kind!=='brace'){a.cool=Math.max(a.cool||0,.25);a.wind=0;a.pendingStrike=null;}M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);}
    const still=wehrStep(a,dt,x,y);M.updateLocomotion(a,still?a.x:x,still?a.y:y,p,dt*1.12);bodenStep(a,dt);}
   K.postStep?.(b,dt);// ST4a: Griffe der Hunde, Flug, Platz am Rind (stier-tiere.js)
-  M.collisionPairs({actors:b.actors.filter(a=>!a.stier&&!a.dog&&!a.bear&&!a.horn&&!a.fly)});// ST4b: Bären weichen in stier-tiere.js
+  M.collisionPairs({actors:b.actors.filter(a=>!a.stier&&!a.dog&&!a.bear&&!a.katze&&!a.horn&&!a.fly)});// ST4b/ST4c: Bären und Katzen weichen in stier-tiere.js
   // Menschen stehen nicht im Rind: sie weichen dem Körper (Rumpf als längliche Form), nicht im schnellen Lauf (da wird gerammt) und nicht, wer liegt
-  for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.dog&&!a.bear&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly&&a.bw?.kind!=='pinned'){const dx0=a.x-c.x,rear=dx0*facing(c)<0&&c.NP,L=rear?Math.abs(c.NP.hip)*uOf(c)+10:c.P.SH.L*.5*uOf(c)+6,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=rear&&ex?(a.r||14)*.8+2:(c.r+(a.r||14))*.8;// ST3c1: hinter dem Rind zählt das Hinterteil (Kruppe), nicht die Rumpfellipse
+  for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.dog&&!a.bear&&!a.katze&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly&&a.bw?.kind!=='pinned'){const dx0=a.x-c.x,rear=dx0*facing(c)<0&&c.NP,L=rear?Math.abs(c.NP.hip)*uOf(c)+10:c.P.SH.L*.5*uOf(c)+6,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=rear&&ex?(a.r||14)*.8+2:(c.r+(a.r||14))*.8;// ST3c1: hinter dem Rind zählt das Hinterteil (Kruppe), nicht die Rumpfellipse
    if(d<min){if(ex===0){a.y+=Math.sign(dy||1)*(min-Math.abs(dy*1.6))*.4;}else{a.x+=ex/d*(min-d)*.6;a.y+=dy/d*(min-d)*.3;}}}
   M.stepProjectiles(dt);
   for(const a of b.actors)if(a.g.dead&&!a.death)a.death=true;

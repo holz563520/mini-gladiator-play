@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: STIER GEGEN TIERE (ST4a: Hunde; ST4b: Bären aus baer-kampf.js; eigenständige Testversion, wird nur vom Stier-Kampf-Editor dist/stier-kampf.html nach dist/stier-kampf.js geladen)
+// WAS DIE DATEI TUT: STIER GEGEN TIERE (ST4a: Hunde; ST4b: Bären aus baer-kampf.js; ST4c: Großkatzen aus katze-kampf.js; eigenständige Testversion, wird nur vom Stier-Kampf-Editor dist/stier-kampf.html nach dist/stier-kampf.js geladen)
 // =====================================================================================================
 // Echtes Tier als Maßstab (Hetzhunde an Rindern, Bullenbeißer): Hunde fassen das Rind vorn an Nase, Ohr und Wamme oder am Vorderlauf, von hinten an
 // Hinterlauf und Flanke. Der Stier wehrt sich so, wie es Rinder tun: Hängt ein Hund an Nase oder Ohr, schüttelt er den Kopf, bis der Hund abfliegt
@@ -412,4 +412,299 @@ const basePost=K.postStep;K.postStep=function(b,dt){basePost(b,dt);if(!b.hasBear
  for(const a of b.actors)if(a.bear){a._px=a.x;a._py=a.y;}};
 const baseDone=K.logDone;K.logDone=function(b,top){baseDone(b,top);if(!b.hasBears||b.log[0]===top)return;let i=0;
  while(i<b.log.length&&b.log[i]!==top){const e=b.log[i];if(/The king of beasts was/.test(e.text))b.log.splice(i,1);else i++;}};// die Tötung beschreibt das Rind selbst (die() in stier-kampf.js)
+// =====================================================================================================
+// ST4c: STIER GEGEN KATZE (Löwe, Tiger und alle Großkatzen aus dist/katze-kampf.js, unverändert, mit ihrem eigenen Schritt KATZE.K.stepCat)
+// Echtes Tier als Maßstab (Löwen an Büffeln und Rindern, Tiger an Gaur und Wasserbüffel, römische Tierhetzen): Die Katze springt das Rind von hinten
+// oder von der Seite an und landet auf Kruppe, Rücken oder Nacken; sie hält sich mit den Krallen der Vorderpranken in der Haut und beißt in Nacken und
+// Wirbelsäule. Das Rind wehrt sich so, wie es Rinder tun: Es bockt (steigt vorn hoch, schlägt hinten aus), reißt den Kopf zurück und hakt mit dem Horn
+// nach der Katze auf den Schultern, und es rennt mit der Katze auf dem Rücken gegen die Mauer. Am Boden wirft es Katzen vor dem Kopf mit dem Horn hoch,
+// schlägt nach hinten aus, spießt Liegende, und im Ansturm springen die meisten Katzen beiseite, die übrigen fliegen.
+// Für den Schritt der Katze gilt das Rind als Gegner wie der Löwe aus 1.0 (kein Hund, keine Katze, kein Bär): sie schleicht, droht, schlägt und springt
+// über ihre gewohnten Wege; ihre Treffer kommen über M.hit → M.rexReceive (Abschnitt unten). Die Landung auf dem Rind (statt im Sand), das Reiten, das
+// Aufspringen aus dem Stand und der Flug nach dem Abwerfen führt diese Datei; gezeichnet wird die Katze von katze-kampf.js (Höhe über KATZE a.over.z).
+// Notausschalter ?stierKatze=0 (K.OPT.katzen). Werte vorläufig (ST19).
+const KC=()=>window.KATZE,CK=()=>window.KATZE?.K;
+K.OPT.katzen=1;try{if(new URLSearchParams(location.search).get('stierKatze')==='0')K.OPT.katzen=0;}catch{}
+const CMOD=['cbuck','cwall','ctoss','ckick','cgore'];K.CAT_MODES=CMOD;
+const CNTC=['cRides','cLeaps','cHops','cBites','cBucks','cThrows','cHooks','cHookHits','cWalls','cWallHits','cTosses','cTossHits','cKicks','cKickHits','cGores','cLaneHits','cLaneDodges','cKills'];for(const k of CNTC)if(!K.CNT.includes(k))K.CNT.push(k);
+K.ATTACKS.push(['cride','Cat on the back','Katze springt auf','Die Katze springt auf Kruppe, Rücken oder Nacken, krallt sich fest und beißt in Nacken und Wirbelsäule.'],
+ ['cbuck','Buck the cat off','Bocken und abwerfen','Sitzt eine Katze auf dem Rücken, bockt der Stier: steigt vorn hoch, schlägt hinten aus und hakt mit dem Horn nach hinten, bis sie abfliegt.'],
+ ['cwall','Ram the wall','Gegen die Mauer rammen','Mit der Katze auf dem Rücken rennt der Stier gegen die Mauer; wer auf dem Nacken sitzt, wird gequetscht, wer weiter hinten sitzt, fliegt nach vorn ab.'],
+ ['ctoss','Toss the cat','Katze hochwerfen','Steht eine Katze vor dem Kopf, senkt er den Kopf und wirft sie mit dem Horn hoch.'],
+ ['ckick','Kick the cat','Katze ausschlagen','Steht eine Katze hinten, schlägt er mit dem Hinterhuf aus.'],
+ ['cgore','Gore the cat','Katze aufspießen','Liegt eine Katze vor ihm, stößt er das Horn hinein und reißt den Kopf hoch.']);
+const CATF=1.6,CATIN=.85;// Wucht des Rinds an der Katze und der Katze am Rind (Vorschlag, eingemessen in ST4c)
+const SPOT_U={kruppe:.16,ruecken:.52,nacken:.9},SPOT_EN={kruppe:'rump',ruecken:'back',nacken:'neck'},SPOT_DE={kruppe:'Kruppe',ruecken:'Rücken',nacken:'Nacken'};K.CSPOT_DE=SPOT_DE;
+const spotU=u=>u>.72?'nacken':u>.34?'ruecken':'kruppe';
+const sOf=c=>c.P.sz*CK().SCALE;
+const ridersOf=b=>S.battle.actors.filter(c=>c.katze&&c.kride&&c.kride.b===b.id&&!c.g.dead);K.riders=ridersOf;
+const catDown=c=>c.mode==='downed'&&!c.fig.jump;
+const catFree=c=>c.katze&&!c.g.dead&&!c.fled&&!c.kride&&!c.cfly&&!c.fig.jump&&c.mode!=='downed'&&c.mode!=='gone'&&c.mode!=='flee';
+// Rückenlinie des Rinds (wie der Zeichner in stier.js: gerade Linie vom Hüftgelenk zur Schulter, darüber Rumpfdicke, Widerrist und Buckel); u 0 Hüfte … 1 Schulter
+function backLocal(b,u){const R=b.fig._R,SH=b.P.SH,bk=SH.bulk,su=u*u*(3-2*u);
+ const rt=(9.8+2.2*su*SH.chest)*bk+SH.wither*Math.exp(-Math.pow((u-.88)/.14,2))+5.5*SH.hump*Math.exp(-Math.pow((u-.92)/.13,2))-.7*Math.sin(Math.PI*cl((u-.2)/.5,0,1));
+ return [R.hx+R.L*R.Tx*u+R.Nx*rt,R.hy+R.L*R.Ty*u+R.Ny*rt];}
+// Bildpunkt auf dem Rücken: Ort am Boden (x, y mit Tiefe wie toWorld in stier-kampf.js) und Höhe z
+function backW(b,u){const R=b.fig._R,U=uOf(b);if(!R)return {x:b.x,y:b.y,z:40*U};const [lx,ly]=backLocal(b,u),th=R.th||0;return {x:b.x+Math.cos(th)*lx*U,y:b.y+C.DK*Math.sin(th)*lx*U,z:-ly*U,lx,ly};}
+K.backW=backW;
+// Lage auf der Rückenlinie zu einer Stelle x im Bild (0 Hüfte … 1 Schulter)
+function uAt(b,x){const a=backW(b,0),c=backW(b,1),d=c.x-a.x;return Math.abs(d)<1?.5:(x-a.x)/d;}
+// Wunde vom Biss auf dem Rücken: sitzt oben auf dem Rücken, nicht in der Mitte des Teils (Versatz u, v wie WOUND_AT in stier-kampf.js)
+function placeWound(b,n0,u){if(b.wounds.length<=n0||!b.fig._R)return;const w=b.wounds[b.wounds.length-1],[ax,ay]=K.anchor(b.fig._R,w.part),[lx,ly]=backLocal(b,cl(u,0,1.02));w.u=lx-ax+rnd(-1.5,1.5);w.v=ly-ay+rnd(1,2.5);}
+function catHit(b,c,part,dmg,kind){if(!c||c.g.dead)return 0;const dead0=c.g.dead,wd=CK().hurt(c,part,dmg*CATF*K.OPT.schaden,kind,b);b.hits++;c.lastAttacker=b.id;
+ if(!dead0&&c.g.dead){b.kills++;b.cKills++;if(c.kride)dropRider(c,b,0);}return wd;}
+const baseOtherC=K.hitOther;K.hitOther=function(b,t,kind,dmg,at){if(t?.katze&&K.OPT.katzen){if(t.g.dead)return false;catHit(b,t,['kopf','hals','brust','bauch','vl','hl'].includes(at)?at:pick([['brust',.35],['bauch',.35],['hals',.15],['vl',.15]]),dmg,kind==='gore'?'stab':'blunt');return true;}return baseOtherC?.apply(this,arguments)||false;};
+
+// ---------------------------------------------------------------- Die Katze trifft das Rind (hurtHuman in katze-kampf.js → M.hit → M.rexReceive): Stelle nach Lage und Angriff
+const HP_C={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};
+const baseRecC=M.rexReceive;M.rexReceive=function(a,d,proj,snap){if(!(d?.stier&&a?.katze&&K.OPT.katzen))return baseRecC.apply(this,arguments);if(d.g.dead)return;
+ const ef=snap||M.effective(a),k=String(ef.attackKey||'').replace('cat-',''),bite=k==='bite'||k==='choke'||k==='nape'||k==='pin',ram=k==='ram',rx=(a.x-d.x)*facing(d);
+ let part,u=null;
+ if(a.kride){u=a.kride.u;part=a.kride.spot==='nacken'?'hals':a.kride.spot==='kruppe'?'hl':'bauch';}
+ else if(rx>d.ext*.35)part=bite?pick([['hals',.35],['nase',.2],['kopf',.2],['vl',.25]]):pick([['kopf',.35],['hals',.25],['brust',.2],['vl',.2]]);
+ else if(rx<-d.ext*.45)part=pick([['hl',.65],['bauch',.35]]);
+ else part=HP_C[ef.partId]&&!['kopf'].includes(HP_C[ef.partId])?HP_C[ef.partId]:pick([['bauch',.35],['brust',.25],['vl',.15],['hl',.25]]);
+ const nose=part==='nase',n0=d.wounds.length,wd=K.hurt(d,nose?'kopf':part,(ef.damage||10)*rnd(.85,1.15)*CATIN,bite?'bite':ram?'blunt':'claw',a);if(u!=null)placeWound(d,n0,u);
+ if(nose&&!d.g.dead){d.tissue.kopf=Math.max(d.tissue.kopf,d.max.kopf*.3);d.morale-=wd*1.1*(1.2-d.P.mut);}// Biss in die Nase: Schmerz und Blut, kein Schädelbruch
+ d.hitAt=S.battle?.time||0;if(wd>1&&['approach','threat','space'].includes(d.mode))d.grudge=a.id;};
+// Wohin die Katze zielt (M.contactAnchor für ihre Pranke und ihr Maul): Stellen am Menschen auf Stellen am Rind
+const baseAnchorC=M.contactAnchor;M.contactAnchor=function(v,part){if(!v?.stier||!K.OPT.katzen||!S.battle?.hasCats||!v.fig?._R||K.asking?.dog)return baseAnchorC.apply(this,arguments);
+ const p=HP_C[part]||'brust',w=K.partWorld(v,p);return {x:w.x,y:v.y-w.z};};
+
+// ---------------------------------------------------------------- Auf dem Rind: Landung aus dem Sprung, Aufspringen aus dem Stand, Reiten
+// Haltung der Katze auf dem Rücken (KATZE a.over): geduckt, flach, Krallen der Vorderpranken in der Haut, Kopf tief am Nacken; z hebt die ganze Katze
+K.RIDEO={belly:7.5,ne:-.22,he:-.12,p:0};// Bauch über dem Rückgrat der Katze (Einheiten) und Kopfhaltung (Vorschlag, im Bild eingestellt)
+function rideZ(c,R){const r=c.fig._R;if(!r)return 0;const s=sOf(c),O=K.RIDEO;// Bauchhöhe der Katze ohne Anheben (Einheiten, aus dem letzten Bild)
+ const spineY=(r.hy+r.sy)/2+(r.z||0),belly=-(spineY+O.belly);return Math.max(0,R.bz/s-belly);}
+function startRide(c,b,u,how){// das Maul sitzt höchstens so weit hinten, dass die Mitte der Katze noch über der Hüfte liegt (eine große Katze liegt der Länge nach auf dem Rücken)
+ {const r=c.fig._R,s=sOf(c),mo=r?(r.hcx+2)*s:(c.P.SH.L*.5+18)*s,Lb=Math.abs(backW(b,1).x-backW(b,0).x)||40;u=Math.max(u,Math.min(SPOT_U.nacken,.06+mo/Lb));}
+ const R={b:b.id,u:cl(u,.08,.98),spot:spotU(u),t0:S.battle.time,how,hop:how==='hop'?0:1,biteN:0,clawN:0,z:null,x0:c.x,y0:c.y,z0:how==='hop'?0:null,bz:0};R.spot0=R.spot;
+ if(how==='leap'&&c.fig.jump){const J=c.fig.jump,t=S.battle.time,f=cl((t-J.t0-J.t1)/J.Tf,0,1);R.z0=4*J.h*f*(1-f);}// Höhe aus dem Sprung (Einheiten der Katze): weich weiter
+ c.fig.jump=null;c.fig.pose=null;c.fig.mode='crouch';c.fig.go=null;c.fig.want=null;c.fig.leapWant=false;c.fig.v=0;
+ c.kride=R;c.mode='kride';c.clock=0;c.duration=99;c.struck=true;c.victim=null;c.targetId=b.id;c.wantLeap=false;b.cRides++;if(how==='leap')b.cLeaps++;else b.cHops++;
+ b.morale-=6*(1.2-b.P.mut);b.grudge=c.id;
+ log(how==='hop'?c.g.name+' gets its claws into '+b.g.name+' and hauls itself up onto the '+SPOT_EN[R.spot]+'. The bull disapproves of passengers.':
+  c.g.name+' lands on the '+SPOT_EN[R.spot]+' of '+b.g.name+' and sinks its claws in. Half a ton of beef discovers it has a rider.');}
+// Abspringen oder abgeworfen werden: weiter mit dem Flug (vx, vy, vz in Bildpunkten je Sekunde); feet: landet auf den Pfoten
+function dropRider(c,b,how,vx=0,vy=0,vz=0,feet){const R=c.kride;if(!R)return;c.kride=null;c.over=null;const z=(c.fig.over?.z||0)*sOf(c);c.fig.over=null;
+ if(c.g.dead){c.cfly={vx:vx*.5,vy,vz:0,z,feet:false,by:b?.id};return;}
+ c.cfly={vx,vy,vz,z,feet:!!feet,by:b?.id,how};c.mode='cfly';c.clock=0;if(!feet)KC().pose(c.fig,'side');}
+function stepRide(c,dt,t){const R=c.kride,b=act(R.b),fig=c.fig,s=sOf(c);c.clock+=dt;
+ // Blutung wie in stepCat (sonst steht sie im Reiten still); bei wenig Blut lässt sie los
+ let bl=0;for(const p of CK().PARTS){const v=c.bleed[p]||0;if(v>0){bl+=v;c.bleed[p]=v*Math.exp(-dt*.1);}}c.blood=Math.max(0,c.blood-bl*dt);
+ if(!b||b.g.dead||b.fled||b.fade){dropRider(c,b,'off',rnd(-40,40),(c.y>=(b?.y??c.y)?1:-1)*rnd(40,80),rnd(110,150),true);if(b?.g.dead)log(c.g.name+' steps down off '+b.g.name+'. The ride is over; dinner is not.');return;}
+ if(c.blood<=18||c.energy<=2){dropRider(c,b,'weak',-facing(b)*rnd(20,50),rnd(-30,30),rnd(40,80),false);log(c.g.name+' loses its grip and slides off '+b.g.name+'.');return;}
+ const f=facing(b),hopping=R.hop<1;c.energy=Math.max(0,c.energy-dt*(hopping?6:2.4));b.energy=Math.max(0,b.energy-dt*1.6);// die Last auf dem Rücken
+ // Sie arbeitet sich Pranke um Pranke nach vorn zum Nacken (wie Löwen an Büffeln), solange das Rind nicht bockt; nur wer nach vorn schaut
+ const fc0=KC().facing(fig),crawl=!hopping&&t-R.t0>.6&&b.mode!=='cbuck'&&b.mode!=='cwall'&&fc0===facing(b)&&R.u<SPOT_U.nacken&&!fig.turn;if(crawl){R.u=Math.min(SPOT_U.nacken,R.u+dt*.12);const sp=spotU(R.u);if(sp!==R.spot){R.spot=sp;if(sp==='nacken')log(c.g.name+' has worked its way up to the neck of '+b.g.name+'. This is where it wanted to be.');}}
+ // Lage: Vorderpranken auf der Stelle, die Katze liegt der Länge nach auf der Rückenlinie (in ihrer Blickrichtung)
+ // Lage: das Maul der Katze sitzt auf der Stelle (Nacken: am Widerrist), der Körper liegt der Länge nach auf dem Rücken dahinter; die Höhe kommt vom Rücken
+ // unter ihrer Mitte (eine große Katze ist so lang wie das Rind: die Hinterbeine hängen über die Kruppe). Sie schaut immer nach vorn wie das Rind:
+ // landet sie verkehrt herum oder dreht sich das Rind, dreht sie sich auf dem Rücken mit (Drehung von katze.js, nie umgeklappt)
+ const fc=KC().facing(fig),r0=fig._R,mo0=r0?(r0.hcx+2)*s:(c.P.SH.L*.5+18)*s,P0=backW(b,R.u);
+ if(!fig.turn&&!fig.turnWant&&fc!==f&&!b.fig.turn&&!hopping){const hs=Math.sqrt(cl(c.katze.weight/200,.3,2));fig.turn={t0:t,dur:(.8+.3*hs)/(fig.rate||1),from:fc};}// Drehung wie KATZE.turn, aber geduckt (KATZE.turn stellt sie erst auf)
+ // nach dem Umdrehen dreht sie sich um ihre Mitte: das Maul liegt jetzt dort, wohin sie schaut (von da arbeitet sie sich wieder vor)
+ if(R.turning&&!fig.turn){R.u=cl(uAt(b,c.x+fc*mo0),.08,SPOT_U.nacken);R.spot=spotU(R.u);R.ox=c.x-b.x;}R.turning=!!fig.turn;
+ // dreht sich das Rind, dreht sie sich mit ihm im selben Takt (gleiche Dauer, gleicher Stand der Drehung) und bleibt an derselben Stelle seines Körpers
+ const bT=b.fig.turn;if(bT){if(R.ucHold==null)R.ucHold=uAt(b,c.x);const to=bT.to===0?1:-1;if(!fig.turn&&fc!==to)fig.turn={t0:t-bT.u*bT.dur,dur:bT.dur,from:fc};}else if(R.ucHold!=null){R.ucHold=null;R.ox=c.x-b.x;}
+ const cx=R.ucHold!=null?backW(b,R.ucHold).x:fig.turn?c.x:backW(b,R.u).x-fc*mo0,uc=cl(uAt(b,cx),0,1),W=backW(b,uc);R.bz=W.z;
+ let tx=cx,ty=W.y+1,z=rideZ(c,R);
+ if(hopping){R.hop=Math.min(1,R.hop+dt/.42);const e=ease(R.hop),arc=Math.sin(Math.PI*R.hop)*14;tx=lerp(R.x0,tx,e);ty=lerp(R.y0,ty,e);z=lerp(R.z0||0,z,e)+arc;}
+ else if(R.z0!=null){const k=ease(cl((t-R.t0)/.25,0,1));z=lerp(R.z0,z,k);tx=lerp(R.x0,tx,k);ty=lerp(R.y0,ty,k);if(k>=1)R.z0=null;}// aus dem Sprung: Ort, Tiefe und Höhe weich auf den Rücken
+ // auf dem Rücken rückt sie höchstens 40 Bildpunkte je Sekunde nach (nach dem Umdrehen, beim Vorarbeiten); in der Drehung bleibt sie, wo sie ist
+ if(hopping||R.z0!=null||R.ox==null||R.ucHold!=null)R.ox=tx-b.x;else if(!fig.turn&&!fig.turnWant)R.ox+=cl(tx-b.x-R.ox,-40*dt,40*dt);tx=b.x+R.ox;
+ c.x=tx;c.y=ty;c._px=c.x;c._py=c.y;
+ // Bisse in Nacken und Rücken (0,8 s), Krallen (1,1 s); nach dem Ankommen erst festkrallen
+ const set=hopping?0:t-R.t0,O=K.RIDEO,cyc=(set-.35)/.8,cyc0=(set-.35-dt)/.8;let mo=.25,bd=0;
+ if(set>.35&&Math.floor(cyc)>Math.floor(cyc0)){R.biteN++;b.cBites++;const n0=b.wounds.length,part=R.spot==='nacken'?'hals':R.spot==='kruppe'?'hl':'bauch';
+  const wd=K.hurt(b,part,c.P.bite*(R.spot==='nacken'?.9:R.spot==='ruecken'?.6:.45)*rnd(.85,1.15)*CATIN*CK().OPT.schaden*(CK().fury?.(c)?1.15:1),'bite',c);placeWound(b,n0,R.u);c.fig.mouthBlood=Math.min(1,(c.fig.mouthBlood||0)+.12);c.hits++;
+  b.morale-=wd*(R.spot==='nacken'?1:.6)*(1.2-b.P.mut);b.hitAt=t;if(R.biteN===2||Math.random()<.15)log(c.g.name+(R.spot==='nacken'?' has its teeth in the neck of ':R.spot==='kruppe'?' tears at the rump of ':' bites down on the spine of ')+b.g.name+'.');
+  if(b.g.dead){c.kills=(c.kills||0)+1;return;}}
+ if(set>.35){const q=((set-.35)%.8)/.8;mo=q<.25?.95:.3;bd=q<.25?Math.sin(Math.PI*q/.25):0;}
+ const cq=(set-.6)/1.1,cq0=(set-.6-dt)/1.1;if(set>.6&&Math.floor(cq)>Math.floor(cq0)){R.clawN++;const n0=b.wounds.length;K.hurt(b,R.spot==='nacken'?'brust':R.spot==='kruppe'?'hl':'bauch',c.P.swipe*.1*rnd(.8,1.2)*CATIN*CK().OPT.schaden,'claw',c);placeWound(b,n0,R.u+fc*f*rnd(.02,.08));}
+ // Haltung: geduckt, Kopf tief am Rücken; im Biss geht der Kopf hinunter und das Maul auf; beim Bocken des Rinds hält sie dagegen (Pranken weit, Ohren flach)
+ const bk=b.mode==='cbuck'||b.mode==='cwall'?1:0,R0=b.fig._R,tilt=R0?Math.atan2(-(R0.Ty||0),Math.abs(R0.Tx||1))*fc*f:0;
+ fig.over={z,p:O.p+tilt*.8,ne:O.ne-.18*bd,he:O.he-.15*bd,mouth:mo,lip:1,ear:-1,claws:1,lash:.5+.5*bk,nx:3+2*bk+(crawl?2*Math.sin(t*7):0),ny:3,fx:2+2*bk+(crawl?2*Math.sin(t*7+Math.PI):0),fy:3};
+ KC().step(fig,dt,t);fig._R=KC().rig(fig,t);
+ // Bauch genau auf den Rücken: einmal nachmessen und nachstellen (der Rücken kippt beim Bocken schnell, die Katze kippt mit)
+ {const r=fig._R,gap=r?-((r.hy+r.sy)/2+O.belly)*s-W.z:0;if(r&&!hopping&&R.z0==null&&Math.abs(gap)>.3){fig.over.z=Math.max(0,fig.over.z-gap/s);fig._R=KC().rig(fig,t);}const r2=fig._R;R.gap=r2&&!hopping?-((r2.hy+r2.sy)/2+O.belly)*s-W.z:null;}}// R.gap: Bauch der Katze über dem Rücken (Bildpunkte, Prüfwert)
+// Flug nach dem Abwerfen (oder Sprung beiseite): Ort und Höhe rechnet diese Datei; danach liegt sie auf der Seite (katze-kampf.js lässt sie aufstehen)
+function stepCatFly(c,dt,t){const F=c.cfly,fig=c.fig,s=sOf(c);c.clock+=dt;F.vz-=G*dt;c.x=cl(c.x+F.vx*dt,BX[0]+8,BX[1]-8);c.y=cl(c.y+F.vy*dt,BY[0],BY[1]);F.z=Math.max(0,F.z+F.vz*dt);
+ if(c.x<=BX[0]+8||c.x>=BX[1]-8){if(Math.abs(F.vx)>60&&!c.g.dead&&!F.wall){F.wall=1;catHit(act(F.by),c,pick([['kopf',.4],['brust',.4],['bauch',.2]]),Math.abs(F.vx)/60,'blunt');}F.vx*=-.25;}
+ c._px=c.x;c._py=c.y;
+ if(F.z<=0&&F.vz<0){const vi=Math.abs(F.vz),hit=F.feet?0:cl((vi-110)/35,0,9);c.cfly=null;fig.over=null;
+  if(hit>0&&!c.g.dead)catHit(act(F.by),c,pick([['brust',.35],['bauch',.3],['kopf',.15],['vl',.2]]),hit,'blunt');
+  try{M.emit?.(c.x,c.y,F.feet?6:12,'#bda579',60);}catch{}
+  if(c.g.dead){fig.over=null;KC().step(fig,dt,t);fig._R=KC().rig(fig,t);return;}
+  if(F.feet){c.mode='approach';c.clock=0;c.duration=0;c.struck=false;c.phase=0;c.cool=rnd(.2,.5);c.leapCool=Math.max(c.leapCool||0,rnd(1,2));KC().pose(fig,'stand');}
+  else{c.mode='downed';c.clock=0;c.duration=rnd(.8,1.5)+hit*.08;c.struck=false;c.phase=0;delete c.heldBy;c.downs=(c.downs||0)+1;KC().pose(fig,'side');}
+  KC().step(fig,dt,t);fig._R=KC().rig(fig,t);return;}
+ fig.over={z:F.z/s,ear:-1,mouth:F.feet?.4:.8,lip:1,lash:1,claws:F.feet?0:1};KC().go(fig,null);KC().step(fig,dt,t);fig._R=KC().rig(fig,t);}
+// Sprung der Katze auf das Rind: im Fallen, wenn die Vorderpranken über dem Rücken sind und sie tief genug ist, landet sie dort (sonst im Sand daneben)
+function leapCheck(c,b,t){const J=c.fig.jump,u=t-J.t0;if(!b.fig._R||u<=J.t1||b.g.dead)return false;const f=(u-J.t1)/J.Tf,s=sOf(c),fc=KC().facing(c.fig);
+ const z=(f<1?4*J.h*f*(1-f):0)*s,px=c.x+fc*(c.P.SH.L*.5+1.2)*s,ub=uAt(b,px),W=backW(b,cl(ub,0,1));
+ if(f>.4&&ub>-.06&&ub<1.08&&Math.abs(c.y-b.y)<26*uOf(b)&&z<=W.z+6*s&&z>=W.z-22*s){startRide(c,b,ub,'leap');return true;}
+ if(t-J.t0>=J.t2&&!c.struck){c.struck=true;c.victim=null;c.afterLand=false;// im Sand gelandet: nur ein Riss im Vorbeispringen, wenn sie das Rind noch erreicht
+  const near=Math.abs(c.y-b.y)<26*uOf(b)&&ub>-.15&&ub<1.2;if(near){K.hurt(b,'bauch',c.P.swipe*.3*CATIN*CK().OPT.schaden*rnd(.85,1.15),'claw',c);
+   log(c.g.name+' comes down beside '+b.g.name+' instead of on it and rakes the flank on the way past.');}
+  else log(c.g.name+' leaps and finds only sand where '+b.g.name+' was a moment ago. Half a ton should be easier to hit.');return false;}
+ return false;}
+// Sprung auf ein Rind: höher als gegen einen Menschen (der Rücken liegt rund anderthalb Meter hoch); Flugzeit und Weg nach derselben Rechnung wie startJump
+// in katze.js (Erdbeschleunigung 441 Einheiten/s²), gleich im ersten Bild des Sprungs, noch im Ducken (nichts springt im Bild)
+function raiseLeap(c,b){const J=c.fig.jump,s=sOf(c),sz=c.P.sz,need=(backW(b,.5).z+9*uOf(b))/s;J.bull=1;if(J.h>=need||!b.fig._R)return;
+ const D=c.katze,hs=Math.sqrt(cl(D.weight/200,.3,2)),Tf=2*Math.sqrt(2*need*sz/441),t2=J.t1+Tf,ta=t2+.14,t3=ta+.36*hs,vx=(J.range-2)/(Tf+.3*(J.t1-J.tw)+.3*(ta-t2)),F=J.frames;
+ Object.assign(J,{h:need,Tf,t2,ta,t3,vx,dA:.3*vx*(J.t1-J.tw),dB:.3*vx*(ta-t2)});F[3].t=J.t1+.38*Tf;F[4].t=J.t1+.78*Tf;F[5].t=t2;F[6].t=ta;F[7].t=t3;
+ for(const k of Object.keys(F[0].P))for(let i=0;i<F.length;i++){if(i===0||i===F.length-1){F[i].m[k]=0;continue;}const d0=(F[i].P[k]-F[i-1].P[k])/(F[i].t-F[i-1].t),d1=(F[i+1].P[k]-F[i].P[k])/(F[i+1].t-F[i].t);F[i].m[k]=d0*d1<=0?0:2*d0*d1/(d0+d1);}}
+// Aufspringen aus dem Stand: steht sie neben oder hinter dem langsamen Rind, schlägt sie die Krallen in Flanke oder Kruppe und zieht sich hinauf
+function hopWant(c,b,dt){if(!K.OPT.katzen||!b||b.g.dead||c.energy<30||(b.fig.v||0)>70||b.fig.turn||(c.leapCool||0)>0)return false;const s=sOf(c);
+ const rx=(c.x-b.x)*facing(b),ry=Math.abs(c.y-b.y),hip=Math.abs(b.NP?.hip||b.P.SH.L*.5)*uOf(b);if(ry>34*uOf(b)||rx>b.ext*.4||rx<-(hip+40*s))return false;
+ return !!K.hopSure||Math.random()<dt*(.5+.9*c.P.wild)*(ridersOf(b).length?.5:1);}// K.hopSure (Tests): springt auf, sobald sie richtig steht
+function startHop(c,b){const u=cl(uAt(b,c.x),.08,.6);c.fig.jump=null;KC().go(c.fig,null);if(KC().facing(c.fig)!==facing(b)&&!c.fig.turn&&(c.x-b.x)*facing(b)<0)KC().turn(c.fig);startRide(c,b,u,'hop');}
+// Der Schritt der Katze im Stier-Kampf
+function stepCatIn(c,dt){const bt=S.battle,t=bt.time,CKK=CK();if(!CKK)return;
+ if(c.kride&&K.OPT.katzen){if(c.g.dead){dropRider(c,act(c.kride.b),'dead');}else{stepRide(c,dt,t);return;}}
+ if(c.cfly){stepCatFly(c,dt,t);return;}
+ // Übungskatze (c.puppe, Tests und Editor wie die Übungsfigur): steht still und greift nicht an; Abwerfen, Flug und Liegen laufen wie sonst
+ if(c.puppe&&!c.g.dead&&c.mode!=='downed'){const F=KC();F.go(c.fig,null);if(c.fig.mode!=='stand'&&!F.moving(c.fig))F.pose(c.fig,'stand');c.fig.over=null;c.mode='approach';c.cool=1;F.step(c.fig,dt,t);c.fig._R=F.rig(c.fig,t);c._px=c.x;c._py=c.y;return;}
+ const T=act(c.targetId);
+ if(K.OPT.katzen&&c.mode==='pounce'&&c.phase===2&&c.fig.jump&&!c.struck&&T?.stier&&leapCheck(c,T,t)){stepRide(c,dt,t);return;}
+ const m0=c.mode;CKK.stepCat(c,dt);
+ if(!K.OPT.katzen||c.g.dead)return;const V=act(c.targetId)||act(c.victim);
+ // Was gegen einen Menschen passt, aber nicht gegen ein Rind: Festkrallen und Heranziehen wird zum Aufspringen, Halten am Boden fällt weg (das Rind liegt nicht)
+ if(V?.stier&&['grab','pin','nape','rake','drag','tear','scalp','legdrag','trip'].includes(c.mode)){if(c.mode==='grab'&&hopWant(c,V,1)){startHop(c,V);return;}c.mode='approach';c.clock=0;c.victim=null;c.cool=.3;}
+ else if(V?.stier&&c.mode==='approach'&&c.fig.mode==='stand'&&!c.fig.jump&&hopWant(c,V,dt))startHop(c,V);
+ const J=c.fig.jump,Tj=act(c.targetId);if(J&&!J.bull&&c.mode==='pounce'&&Tj?.stier&&S.battle.time-J.t0<J.tw)raiseLeap(c,Tj);}
+
+// ---------------------------------------------------------------- Der Stier gegen Katzen (vor dem gewohnten Ablauf in stepBull)
+const roomC=(b,f=facing(b))=>f>0?BX[1]-b.ext-b.x:b.x-(BX[0]+b.ext);
+function catDecide(b,dt,t){const bt=S.battle;if(!K.OPT.katzen||!bt.hasCats)return false;
+ if(CMOD.includes(b.mode)){if(b.mode==='cbuck')runBuck(b,dt,t);else if(b.mode==='cwall')runWall(b,dt,t);else runC(b,dt,t);return true;}
+ if(['cride',...CMOD].includes(K.force)&&b.team===0&&!b.g.dead&&b.mode==='approach'&&forcedC(b,t))return true;
+ if(K.tierHold&&b.team===0&&!b.g.dead){halt(b);b.hlOver=null;return true;}// K.tierHold (Tests, Editor): das Rind steht still (Übungsstier), Abwehr nur auf Knopfdruck
+ if(b.g.dead||!['approach','threat','space','blown'].includes(b.mode)||b.fig.turn||b.fig.turnWant||(b.tcCool||0)>t)return false;
+ b.tcCool=t+.25;const Rd=ridersOf(b);
+ if(Rd.length&&b.energy>3){// Reiter: meist bocken, manchmal (wild, mit Platz zum Anlauf) gegen die Mauer
+  if(b.energy>25&&Math.random()<.22+.25*b.P.wild){startC(b,'cwall',Rd[0]);return true;}startC(b,'cbuck',Rd[0]);return true;}
+ if(b.mode==='blown'||b.energy<6)return false;
+ const L=bt.actors.filter(a=>a.katze&&a.team!==b.team&&!a.g.dead&&!a.fled&&!a.kride&&!a.cfly);
+ const ly=L.find(c=>catDown(c)&&front(b,c));if(ly&&Math.random()<.55+.35*b.P.wild){startC(b,'cgore',ly);return true;}
+ const fr=L.filter(c=>!catDown(c)&&!c.fig.jump&&front(b,c)).sort((p,q)=>rel(b,p).dx-rel(b,q).dx)[0];if(fr&&Math.random()<.45+.4*b.P.wild){startC(b,'ctoss',fr);return true;}
+ const bk=L.find(c=>!c.fig.jump&&behind(b,c));if(bk&&Math.random()<.3+.25*b.P.wild){startC(b,'ckick',bk);return true;}
+ return false;}
+function startC(b,mode,c){setMode(b,mode,c);b.energy-=mode==='cwall'?5:3;b.tcCool=S.battle.time+rnd(.6,1.4)*(1.15-.3*b.P.wild);
+ if(mode==='cbuck'){b.cBucks++;b.duration=rnd(1.8,3);b.bN=-1;log(b.g.name+' feels claws in its back and starts to buck like a cart on a bad road.');}
+ else if(mode==='cwall'){b.cWalls++;b.duration=4.5;b.wallSide=null;log(b.g.name+' wheels and runs for the wall with '+c.g.name+' still aboard. It has had an idea.');}
+ else if(mode==='ctoss'){b.cTosses++;if(Math.random()<.5)log(b.g.name+' drops its head at '+c.g.name+'.');}
+ else if(mode==='ckick'){b.cKicks++;b.kickLeg=facing(b)>0?2:0;}else b.cGores++;}
+// Abwerfen vom Rücken: wie leicht, hängt am Gewicht beider, an der Kraft der Katze und an der Stelle (vorn fliegt sie beim Ausschlagen, hinten beim Steigen)
+function throwP(b,c,peak){const q=b.P.mass/Math.max(30,c.P.mass),sp=c.kride.spot,fit=peak==='rear'?(sp==='kruppe'?1.5:sp==='ruecken'?1:.5):(sp==='nacken'?1.5:sp==='ruecken'?1:.6);
+ return cl((.05+.05*q)*fit*(c.energy<30?1.6:1)*(b.energy>10?1:.4),.04,.6);}
+// Bocken: je Schlag 0,8 s; 0–0,4 s steigt er vorn hoch (Kopf hoch, hakt nach hinten), 0,4–0,8 s schlägt er hinten aus
+function runBuck(b,dt,t){const fig=b.fig,c=b.clock+=dt,f=facing(b),R=ridersOf(b);halt(b);b.energy=Math.max(0,b.energy-dt*3);
+ if(b.phase===0&&c<.4&&(b.tWait+=dt)<1.5&&((fig.v||0)>3||C.moving?.(fig))){b.clock=0;return;}// erst ausrollen (Hufe stehen fest)
+ if(b.phase===0){b.phase=1;b.pc=c;}
+ const s=c-b.pc,n=Math.floor(s/.8),q=s-n*.8,on=R.length>0,hi=ease(s/.25);
+ if(n!==b.bN){b.bN=n;b.bRes=null;if(!on||s>b.duration||b.energy<2){if(b.rear<.02&&Math.abs(b.kick)<.02){b.rear=0;endMode(b,.2);return;}}}
+ const fade=on&&s<=b.duration&&b.energy>=2?1:0;
+ if(q<.4){const k=Math.sin(Math.PI*q/.4);b.rear=.36*k*(fade||b.rear>.02?1:0);b.kick=0;b.hlOver=lerp(b.hl0,lerp(.25,-.05,k),hi);b.jerk=.4*k;
+  // Steigen: Reiter hinten rutschen ab; Kopf hakt nach hinten zum Reiter auf dem Nacken
+  if(fade&&!b.bRes&&q>=.2){b.bRes='rear';for(const r of R){if(r.kride.spot==='nacken'&&Math.random()<.35+.3*b.P.wild){b.cHooks++;if(Math.random()<.5||b.tSure){b.cHookHits++;catHit(b,r,pick([['bauch',.45],['brust',.35],['vl',.2]]),b.P.gore*rnd(.25,.45),'stab');
+     log(b.g.name+' throws its head back and hooks a horn into '+r.g.name+'. Riding on the neck has a downside.');if(r.g.dead)continue;}}
+   if(!b.tSure&&Math.random()<throwP(b,r,'rear')||b.tSure&&n>=1&&r.kride.spot!=='nacken'){b.cThrows++;dropRider(r,b,'buck',-f*rnd(60,120),(r.y>=b.y?1:-1)*rnd(20,60),rnd(120,180),false);
+     log(b.g.name+' rears and '+r.g.name+' slides off the back end like a sack off a cart.');}}}}
+ else{const k=Math.sin(Math.PI*(q-.4)/.4);b.rear=0;b.kick=k*(fade||b.kick>.02?1:0);b.hlOver=lerp(b.hl0,lerp(.25,.6,k),hi);b.jerk=0;
+  // Ausschlagen: die Hinterhand fliegt hoch, Reiter vorn werden über die Schultern geworfen
+  if(fade&&b.bRes!=='kick'&&q>=.6){b.bRes='kick';for(const r of R){if(!r.kride)continue;if(!b.tSure&&Math.random()<throwP(b,r,'kick')||b.tSure&&n>=1){b.cThrows++;dropRider(r,b,'buck',f*rnd(90,150),(r.y>=b.y?1:-1)*rnd(20,60),rnd(150,220),false);
+     log(b.g.name+' kicks up its hind end and '+r.g.name+' goes over its head. The bull did not ask for this either.');}}}}}
+// Gegen die Mauer: (falls nötig) herumdrehen, im Galopp auf die Mauer zu, Schulter voran hinein; Reiter auf dem Nacken werden gequetscht, weiter hinten fliegen sie ab
+function runWall(b,dt,t){const fig=b.fig,c=b.clock+=dt,R=ridersOf(b),st=C.state(fig);
+ if(b.phase===0){// Richtung: zur Mauer, vor der er am meisten Anlauf hat (höchstens 2 s überlegen)
+  if(b.wallSide==null){b.wallSide=roomC(b,1)>roomC(b,-1)?1:-1;}
+  if(b.wallSide!==facing(b)){C.go(fig,null);if(!fig.turn&&!fig.turnWant&&(fig.v||0)<5&&!C.moving?.(fig))C.turn(fig,'stand');if(c>4.5)endMode(b);return;}
+  if(fig.turn||fig.turnWant)return;b.phase=1;b.pc=c;C.head(fig,'low');}
+ if(b.phase===1){const r=roomC(b),v=fig.v||0;C.go(fig,b.energy<8?'trot':'gallop');b.ty=b.y;b.hlOver=lerp(b.hlOver??b.hl0,.35,Math.min(1,dt*4));
+  if(!R.length&&c-b.pc>.4){C.go(fig,null);b.phase=3;b.pc=c;return;}// Reiter schon weg: auslaufen
+  if(r<=v*uOf(b)*dt+1){if(v>100){b.x+=facing(b)*Math.max(0,r);/* der Rest dieses Bilds: Stirn und Schulter an der Mauer */fig.v=0;C.go(fig,null);b.ty=null;const sf=cl(v/(380*b.P.pc),.3,1.1),w=K.brow(b);b.cWallHits++;b.phase=2;b.pc=c;
+    K.hurt(b,'brust',(4+8*sf)*rnd(.8,1.2),'blunt',null);try{M.emit?.(w.x,b.y,14,'#bda579',80);}catch{}C.expr(fig,'toss',t);
+    for(const q of R){const sp=q.kride.spot,f=facing(b);if(sp==='nacken'){catHit(b,q,pick([['brust',.4],['kopf',.3],['bauch',.3]]),b.P.ram*.35*sf*rnd(.8,1.2),'blunt');if(!q.g.dead)dropRider(q,b,'wall',-f*rnd(30,60),(q.y>=b.y?1:-1)*rnd(30,60),rnd(60,100),false);
+      log(b.g.name+' slams shoulder-first into the wall and crushes '+q.g.name+' between neck and stone.');}
+     else if(Math.random()<(sp==='ruecken'?.65:.4)*(q.energy<30?1.3:1)||b.tSure){catHit(b,q,pick([['kopf',.35],['brust',.4],['vl',.25]]),b.P.ram*.2*sf*rnd(.8,1.2),'blunt');dropRider(q,b,'wall',f*rnd(40,80),(q.y>=b.y?1:-1)*rnd(40,70),rnd(120,170),false);
+      log(b.g.name+' stops dead at the wall. '+q.g.name+' does not, and meets the wall a moment later.');}
+     else log(q.g.name+' stays on '+b.g.name+' through the crash, claws to the knuckle.');}}
+   else{C.go(fig,null);b.phase=3;b.pc=c;}}
+  if(c-b.pc>6){C.go(fig,null);b.phase=3;b.pc=c;}return;}
+ if(b.phase===2){halt(b);const k=c-b.pc;b.hlOver=lerp(.35,.8,ease(k/.25))*(1-ease((k-.5)/.5));if(k>1){C.head(fig,'up');endMode(b,.3);}return;}
+ halt(b);if((fig.v||0)<3&&!C.moving?.(fig)||c-b.pc>2)endMode(b,.2);}
+// Ablauf wie gegen Hunde (gleiche Zeiten, Bild für Bild über die Hebel des Rinds): Katze hochwerfen, ausschlagen, aufspießen
+function runC(b,dt,t){const fig=b.fig,V=act(b.tv),c=b.clock+=dt,k=b.mode,f=facing(b),u=uOf(b);halt(b);b.energy=Math.max(0,b.energy-dt*2);
+ if(b.phase===0&&c<.4&&(b.tWait+=dt)<1.5&&((fig.v||0)>3||C.moving?.(fig))){b.clock=0;return;}
+ const ok=V&&!V.g.dead&&!V.kride&&!V.cfly;
+ const dodge=(sc)=>{if(!ok||b.tres||b.tSure||catDown(V)||V.fig.jump)return false;if(Math.random()<V.P.evade*sc*(V.energy>30?1:.4)){b.tres='miss';b.tcCool=t+rnd(1.2,2.4);const sd=V.y>=b.y?1:-1;V.cfly={vx:-f*rnd(30,60),vy:sd*rnd(110,150),vz:rnd(150,190),z:0,feet:true,by:b.id};V.mode='cfly';V.clock=0;return true;}return false;};
+ if(k==='ctoss'){// Kopf ganz tief (0,3 s), Horn hochreißen (0,22 s), zurück (0,4 s)
+  if(b.phase===0){b.hlOver=lerp(b.hl0,1,ease(c/.3));if(c>.05&&!b.sn){b.sn=1;C.expr(fig,'snort',t);}if(c>.12)dodge(.9);if(c>=.3){b.phase=1;b.pc=c;b.sn=0;C.expr(fig,'toss',t);}}
+  else if(b.phase===1){const uu=cl((c-b.pc)/.22,0,1),e=ease(uu);b.hlOver=1-e;b.jerk=e;
+   if(!b.tres&&uu>=.45){const tip=K.hornTip(b),near=ok&&!catDown(V)&&Math.abs(V.x-tip.x)<28*u+V.r*.6&&Math.abs(V.y-b.y)<28*u;b.tres=near?'hit':'air';if(!near)b.tcCool=t+rnd(1.2,2.4);// verfehlt: er braucht einen Moment
+    if(near){b.cTossHits++;const sf=b.P.mass/Math.max(30,V.P.mass);catHit(b,V,pick([['bauch',.45],['brust',.4],['hals',.15]]),b.P.gore*rnd(.35,.6),'stab');
+     if(!V.g.dead){const over=sf>3&&Math.random()<.5;V.cfly={vx:over?-f*rnd(40,90):f*rnd(10,50),vy:(V.y>=b.y?1:-1)*rnd(over?10:60,over?30:110),vz:cl(rnd(200,300)*Math.sqrt(cl(sf/4,.4,1.3)),130,360),z:0,feet:false,by:b.id};V.mode='cfly';V.clock=0;KC().pose(V.fig,'side');}
+     log(V.g.dead?b.g.name+' gets a horn under '+V.g.name+' and lifts. The cat comes off the horn finished.':b.g.name+' hooks '+V.g.name+' on the horn and flings it into the air. Cats land on their feet; this one does not.');}}
+   if(uu>=1){b.phase=2;b.pc=c;}}
+  else{const e=ease((c-b.pc)/.4);b.jerk=1-e;b.hlOver=0;if(e>=1)endMode(b);}
+  return;}
+ if(k==='ckick'){// Gewicht nach vorn (0,3 s), Huf schnellt nach hinten (0,15 s), zurück (0,4 s)
+  if(b.phase===0){const e=ease(c/.3);b.kick=-.3*e;b.hlOver=lerp(b.hl0,.35,e);if(c>.15)dodge(.8);if(c>=.3){b.phase=1;b.pc=c;}}
+  else if(b.phase===1){const uu=cl((c-b.pc)/.15,0,1);b.kick=lerp(-.3,1,ease(uu));
+   if(!b.tres&&(b.kick>=.75||uu>=1)){const h=K.hoofW(b),near=ok&&Math.abs(V.x-h.x)<20*u+V.r*.6&&Math.abs(V.y-b.y)<26*u;b.tres=near?'hit':'air';
+    if(near){b.cKickHits++;const part=pick([['kopf',.35],['brust',.45],['vl',.2]]);catHit(b,V,part,b.P.gore*rnd(.3,.5),'blunt');
+     if(!V.g.dead){V.cfly={vx:-f*rnd(110,170),vy:rnd(-30,30),vz:rnd(80,130),z:0,feet:false,by:b.id};V.mode='cfly';V.clock=0;KC().pose(V.fig,'side');}
+     log(V.g.dead?b.g.name+' kicks out behind and '+V.g.name+' does not get up.':b.g.name+' lashes out behind and catches '+V.g.name+' square. The cat leaves backwards.');}}
+   if(uu>=1){b.phase=2;b.pc=c;}}
+  else{const e=ease((c-b.pc)/.4);b.kick=1-e;b.hlOver=.35*(1-e);if(e>=1)endMode(b);}
+  return;}
+ // cgore: Kopf bis an den Boden (0,4 s), Horn hinein und hochreißen (0,22 s), zurück (0,4 s)
+ if(b.phase===0){b.hlOver=lerp(b.hl0,1.15,ease(c/.4));if(c>=.4){b.phase=1;b.pc=c;}if(ok&&!catDown(V)&&c<.3)endMode(b);}
+ else if(b.phase===1){const uu=cl((c-b.pc)/.22,0,1),e=ease(uu);b.hlOver=1.15*(1-e);b.jerk=e*.8;
+  if(!b.tres&&uu>=.3){const tip=K.hornTip(b),near=ok&&catDown(V)&&Math.abs(V.x-tip.x)<V.r+26*u&&Math.abs(V.y-b.y)<28*u;b.tres=near?'hit':'air';
+   if(near){const part=pick([['bauch',.5],['brust',.35],['hals',.15]]);catHit(b,V,part,b.P.gore*rnd(.5,.8),'stab');if(!V.g.dead)V.duration=Math.max(V.duration,V.clock+.8);
+    log(V.g.dead?b.g.name+' puts a horn into '+V.g.name+' where it lies. The cat does not get up.':b.g.name+' drives a horn into '+V.g.name+' while it is down.');}}
+  if(uu>=1){b.phase=2;b.pc=c;}}
+ else{const e=ease((c-b.pc)/.4);b.jerk=.8*(1-e);b.hlOver=0;if(e>=1)endMode(b);}}
+const prevDecideC=K.tierStep;K.tierStep=function(b,dt,t){return catDecide(b,dt,t)||prevDecideC(b,dt,t);};
+// Knopf im Kampf-Editor: die nächste Katze kommt an die passende Stelle (auf den Rücken, vor den Kopf, hinter das Rind, liegend vor den Kopf), dann läuft die Abwehr
+function forcedC(b,t){const k=K.force;K.force=null;const L=S.battle.actors.filter(a=>a.katze&&a.team!==b.team&&!a.g.dead);if(!L.length)return false;
+ const c=L.sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0],f=facing(b),u=uOf(b),hip=Math.abs(b.NP?.hip||b.P.SH.L*.5)*u,fig=c.fig,F=KC();
+ if(c.kride)dropRider(c,b,'off');c.cfly=null;fig.jump=null;fig.over=null;F.go(fig,null);c.victim=null;c.inClinch=false;
+ if(k==='cride'||k==='cbuck'||k==='cwall'){const sp=K.cSpot||(k==='cwall'?'nacken':'ruecken');if(F.facing(fig)!==f){fig.facing=f;fig.turn=null;fig.turnWant=false;}F.snap?.(fig,'crouch');c.x=backW(b,SPOT_U[sp]).x;c.y=b.y+1;
+  startRide(c,b,SPOT_U[sp],'leap');c.kride.z0=null;if(k!=='cride')startC(b,k,c);b.tSure=!!K.tierSure;return true;}
+ const face=k==='ckick'?f:-f;if(F.facing(fig)!==face){fig.facing=face;fig.turn=null;fig.turnWant=false;}// Übungsstellung: einmal hingestellt, nicht im Kampf gedreht
+ if(k==='cgore'){c.x=cl(b.x+f*(b.ext+c.r*.5),BX[0]+10,BX[1]-10);c.y=b.y+2;c.mode='downed';c.clock=0;c.duration=6;F.snap?.(fig,'side');}
+ else{c.x=cl(k==='ckick'?b.x-f*(hip+c.r*.6+6*u):b.x+f*(b.ext+10*u+c.r*.6),BX[0]+10,BX[1]-10);c.y=b.y+2;c.mode='approach';c.clock=0;c.cool=3;c.leapCool=3;F.snap?.(fig,'stand');}
+ c._px=c.x;c._py=c.y;startC(b,k,c);b.tSure=!!K.tierSure;return true;}
+
+// ---------------------------------------------------------------- Ansturm durch Katzen (aus lane() in stier-kampf.js): fast alle springen beiseite, die übrigen fliegen
+function laneCat(b,V){if(V.kride||V.cfly||V.fig.jump||V.g.dead)return;const f=facing(b),w=K.brow(b),v=b.fig.v||0,u=uOf(b),pre=b.tLane||(b.tLane={}),dx=(V.x-w.x)*f,dy=Math.abs(V.y-b.y),was=pre[V.id];pre[V.id]=dx;
+ if(v<90||b.fig.turn||b.hitIds.has(V.id))return;const L=K.laneOf(b,V).graze;if(was==null||!(was>0&&dx<=0)||dy>L)return;b.hitIds.add(V.id);
+ const sf=cl(v/(380*b.P.pc),0,1.1);
+ if(catDown(V)){if(Math.random()<.6){b.tramples++;catHit(b,V,pick([['brust',.4],['bauch',.4],['kopf',.2]]),b.P.hoof*cl(v/300,.6,1.3)*rnd(.8,1.2),'blunt');log(b.g.name+' gallops straight over '+V.g.name+'.');}return;}
+ const lf=K.laneForce;if(lf!=='ram'&&(lf==='dodge'||Math.random()<cl(.45+V.P.evade*1.4,.45,.9)*(V.energy>30?1:.5))){b.cLaneDodges++;const sd=V.y>=b.y?1:-1;V.cfly={vx:f*rnd(10,40),vy:sd*rnd(120,160),vz:rnd(170,210),z:0,feet:true,by:b.id};V.mode='cfly';V.clock=0;
+  if(Math.random()<.4)log(V.g.name+' bounds aside and lets '+b.g.name+' thunder past. Cats do not do head-on.');return;}
+ b.cLaneHits++;const low=b.lowered,sm=cl(b.P.mass/Math.max(30,V.P.mass)/4,.4,1.3);
+ catHit(b,V,low?pick([['bauch',.4],['brust',.45],['hals',.15]]):pick([['brust',.6],['kopf',.2],['vl',.2]]),b.P.gore*rnd(.45,.75)*(.5+.6*sf),low?'stab':'blunt');b.fig.v=v*cl(1-.25/sm,.5,.9);
+ if(!V.g.dead){V.cfly={vx:f*v*u*rnd(.25,.4),vy:(V.y>=b.y?1:-1)*rnd(10,50),vz:low?rnd(220,320)*Math.sqrt(sm):rnd(90,140),z:0,feet:false,by:b.id};V.mode='cfly';V.clock=0;KC().pose(V.fig,'side');}
+ log(V.g.dead?b.g.name+' hits '+V.g.name+' at full gallop. The cat does not get up.':low?b.g.name+' catches '+V.g.name+' on the horns at full gallop and throws it high.':b.g.name+' runs '+V.g.name+' down chest first and keeps going.');}
+const prevLaneC=K.tierLane;K.tierLane=function(b,V){if(V?.katze){if(K.OPT.katzen&&!V.g.dead)laneCat(b,V);return;}return prevLaneC(b,V);};
+
+// ---------------------------------------------------------------- Katzen bauen, Schritt, Platz und Kampfbericht
+const prevAfterC=K.afterBuild;K.afterBuild=function(b,spec){prevAfterC(b,spec);
+ if(spec&&CK())[spec.blue,spec.red].forEach((list,team)=>{const L=list.filter(u=>u.kind==='cat');L.forEach((u,i)=>{
+  const a=CK().makeFighter(u.D,team,team?800:240,cl(395+(i-(L.length-1)/2)*120,220,580));a.unit={kind:'cat',key:u.key,L:{name:u.D.name},row:'front'};a.unitKey=u.key;a.row='front';a._px=a.x;a._py=a.y;b.actors.push(a);});});
+ b.hasCats=b.actors.some(a=>a.katze);for(const a of b.actors)if(a.stier)for(const k of CNTC)a[k]=0;};
+const prevStepC=K.stepOther;K.stepOther=function(a,dt){if(a.katze){stepCatIn(a,dt);return true;}return prevStepC(a,dt);};
+const prevPostC=K.postStep;K.postStep=function(b,dt){prevPostC(b,dt);if(!b.hasCats)return;
+ // Katzen stehen nicht im Rind (Rumpf als längliche Form; nicht wer reitet, fliegt, springt oder liegt); die Katze weicht, das Rind bleibt stehen
+ for(const c of b.actors)if(c.stier&&!c.g.dead)for(const a of b.actors){if(!a.katze||a.g.dead||a.kride||a.cfly||a.fig.jump||a.mode==='downed')continue;
+  const L=c.P.SH.L*.5*uOf(c)+4,dx0=a.x-c.x,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=(c.r+a.r)*.8;
+  if(d<min){if(ex===0)a.y=cl(a.y+Math.sign(dy||1)*Math.min(3,(min-Math.abs(dy*1.6))*.4),BY[0],BY[1]);else{a.x=cl(a.x+ex/d*Math.min(3,(min-d)*.6),BX[0]+10,BX[1]-10);a.y=cl(a.y+dy/d*Math.min(2,(min-d)*.3),BY[0],BY[1]);}}}
+ // Katzen stehen nicht ineinander
+ const L=b.actors.filter(a=>a.katze&&!a.g.dead&&!a.kride&&!a.cfly&&!a.fig.jump);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy*1.6)||1,min=(p.r+q.r)*.7;if(d<min){const k=(min-d)/d*.25;p.x-=dx*k;p.y-=dy*k*.6;q.x+=dx*k;q.y+=dy*k*.6;}}
+ for(const a of b.actors)if(a.katze){a._px=a.x;a._py=a.y;}};
 })();
