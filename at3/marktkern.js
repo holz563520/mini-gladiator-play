@@ -22,6 +22,7 @@
 // N16a: hebel {id, op, k, kid (Kennung von Betrieb oder Versteck), …} → markt {id, tag, heb} (hebelAn): Wirtschaft manipulieren (aufkaufen, verkaufen, überschwemmen, Betriebe, künstlicher Mangel). ?n16a=0 aus.
 // N16c: hebel {id, h, …} → markt {id, tag, hebel} (hebel-n16c.js): h vorschau {k, e, tage} · sabotage {k, a speicher|brunnen, g} · mode {zelle, ruhm, g} ·
 // geruecht {k, a, g} · geruechte {k} · ziele {schl} · umleiten {schl, ziel} · umgeleitet {schl}; Zustand mit dem Marktstand (o.hb). Notausschalter ?n16c=0.
+// N15d2: Preisverlauf je Ort und Spieltag (preise.js, Ring der letzten 30 Tage, nur mit Händlern); Antwort „markt“ trägt verlauf, Schildart „preis:<Gruppe>“. ?n15d2=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -38,6 +39,7 @@ var N15E2=N15C&&!/[?&]n15e2=0/.test(Q);if(N15E2&&!self.AT3VERBOTE)importScripts(
 var N16C=!/[?&]n16c=0/.test(Q);if(N16C&&!self.AT3HEBEL16C)importScripts('hebel-n16c.js'+Q);var HBM=N16C?self.AT3HEBEL16C:null,HB=null;   // N16c: Hebel des Spielers
 var SU=self.AT3WEG,RS=self.AT3REISEN,RG=self.AT3REISEGRUND,HA=self.AT3HANDEL;
 var N15D1=N15B&&!/[?&]n15d1=0/.test(Q),HW=null,PXY=null;if(N15D1){try{if(!self.AT3HWEGE)importScripts('handelswege.js'+Q);HW=self.AT3HWEGE}catch(x){HW=null}}   // N15d1: Handelswege (handelswege.js)
+var N15D2=N15B&&!/[?&]n15d2=0/.test(Q),PR=null,VL=null;if(N15D2){try{if(!self.AT3PREISE)importScripts('preise.js'+Q);PR=self.AT3PREISE}catch(x){PR=null}}   // N15d2: Preisverlauf und Preisschilder (preise.js)
 function pkt(k){if(!PXY||PXY.length!==2*n)PXY=new Float64Array(2*n).fill(NaN);if(PXY[2*k]!==PXY[2*k]){var z=A.orte[k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0);PXY[2*k]=p[0];PXY[2*k+1]=p[1]}return PXY}
 var N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, SCH=eingebettet?2:4;   // eingebettet im Bildkern kürzere Anteile
 var A=null, seed=0, gen=-1, MD=null, PD=null, laden=null, M=null, OO=null, n=0, ZIEL=0, cur=0, timer=0, fragen=[], ST={orte:0,flussMs:0,maxOrtMs:0,tagMs:0,maxSchMs:0,runden:0};
@@ -67,8 +69,12 @@ function antwortLadung(f,g){if(!H)return antwort({art:'markt',id:f.id,gen:g,fehl
 // N7f3: Schilder der Weltkarte (Knopf „Markets“): je Ort der Liste die Hauptware (Gruppe mit dem größten Angebot heute) und ihre Preis-Ampel, eine Sammelfrage
 // für alle Orte im Bild. Antwort schilder: [k, Gruppe, Ampel, Preisfaktor]* flach; Orte ohne Angebot fehlen. Ohne Händler (?n15b=0) wird jeder Ort zuerst nachgerechnet.
 var SCHILD_MAX=256;
-function antwortSchilder(f,g){if(f.sart==='sucht')return schilderSucht(f,g);var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
+function antwortSchilder(f,g){if(f.sart==='sucht')return schilderSucht(f,g);if(PR&&typeof f.sart==='string'&&f.sart.indexOf('preis:')===0)return schilderPreis(f,g);var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
   var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100)}
+ antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
+// N15d2: Schildart „preis:<Gruppe>“: Preisfaktor, Ampel und Trend der gewählten Gruppe je Ort
+function schilderPreis(f,g){var L=[],q=MD.gi[f.sart.slice(6)];if(q!=null)for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
+  var x=PR.schild(VL,MK,MD,M,k,q);L.push(k,x[0],x[1],x[2])}
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
 // N10d2b2: Sabotage-Folgen im Marktkern. l = Einträge {w: Ware | g: Gruppe | geb: Gebäudeart, a: Anteil in % (negativ), t: Tage} oder {weg: [[Ware, Menge]]} (Überfall am Außenposten).
 // Ware: der Anteil ihres heutigen Angebots im Ort; Gruppe: der Anteil des Gruppenangebots; Gebäudeart: der Anteil dessen, was ein Gebäude dieser Art je Tag macht. Ab dem
@@ -153,7 +159,7 @@ function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z)
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
 function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
 function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
- I.art='markt';I.id=f.id;I.gen=g;if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;
+ I.art='markt';I.id=f.id;I.gen=g;if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;if(VL)I.verlauf=PR.verlauf(VL,MD,f.k);   // N15d2: Preiskurve
  if(H){var X=HA.info(HD,MD,H,f.k);I.gruppen.forEach(function(x){var e=X.gruppen[x.id];x.ein=e?e.ein:0;x.aus=e?e.aus:0});delete X.gruppen;I.handel=X}antwort(I)}
 // N15b1: Gleichschritt. Erst alle Orte vorbereiten (PH 0), dann je Spieltag T: Ankunft, Markttag aller Orte (PH 1), Abfahrten Ort für Ort (PH 2), Rückfahrten.
 // Fragen werden erst nach dem Vorbereiten beantwortet (sonst hinge das Ergebnis vom Zeitpunkt der Frage ab), möglichst nach dem Aufholen bis zum heutigen Tag;
@@ -165,7 +171,7 @@ function einSchritt(){
  if(LADE&&sauber())einsetzen();
  if(PH===0){if(cur<n){var t1=performance.now();bereit(cur);var dt=performance.now()-t1;ST.orte++;ST.flussMs+=dt;if(dt>ST.maxOrtMs)ST.maxOrtMs=dt;cur++;return true}PH=1;cur=0;return true}
  if(T>=ZIEL)return false;
- if(PH===1){if(!ANK){HA.ankommen(H,M,T);ANK=true}if(cur<n){MK.bis(MD,M,cur,T+1,faktor,WA?WA.EPOCHE:10);cur++;return true}HA.altern(HD,H);PH=2;ck=0;return true}
+ if(PH===1){if(!ANK){HA.ankommen(H,M,T);ANK=true}if(cur<n){MK.bis(MD,M,cur,T+1,faktor,WA?WA.EPOCHE:10);if(VL)PR.merk(VL,M,cur,T);cur++;return true}HA.altern(HD,H);PH=2;ck=0;return true}
  if(ck<n){HA.abfahren(HD,MD,M,H,RG,RS,RW,T,ck,ck+1);ck++;return true}
  if(!HA.rueckTeil(HD,MD,M,H,RS,T,8))return true;T++;PH=1;cur=0;ANK=false;return true}
 // N15b2c2: Stand packen (angefangenen Tag zuerst zu Ende rechnen, dann alles kopieren; Komprimieren danach ohne Eile). Noch nicht eingesetzter geladener
@@ -192,7 +198,7 @@ function einsetzen(){var o=LADE;LADE=null;LADEP=null;if(!o||(o.seed>>>0)!==seed|
  if(!HA.standLaden(H,o.h,PK)){ST.ladenFehler='handel';M.hat.fill(0);cur=0;handelNeu();return}   // Markt schon überschrieben: sauber von Tag 0 neu
  if(S&&!(o.s&&SR.laden(S,o.s,PK)))SR.abHeute(S,M);
  if(HB)HBM.laden(HB,M,H,o.hb);   // N16c: Gerüchte, Umleitungen, Moden (alte Stände ohne: leer)   // N15c: alter Stand ohne Stadtrechnung: ab heute frisch
- T=o.T|0;PH=1;cur=0;ANK=false;ck=0;ST.geladen=T;ST.ladenMs=performance.now()-t0}
+ T=o.T|0;PH=1;cur=0;ANK=false;ck=0;if(VL)PR.leeren(VL);ST.geladen=T;ST.ladenMs=performance.now()-t0}
 function laufHandel(t0,g){
  if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.ek||f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
  while(performance.now()-t0<SCH){if(!einSchritt())break}
@@ -205,7 +211,7 @@ function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return 
  if(cur<n||fragen.length)weiter();else ST.runden++}
 // N15b1: Netz (wie im Weltkern) und Händlerzustand für die Welt; ohne Orte-Netz in der Erde bleibt es beim Ablauf ohne Händler
 function handelNeu(){H=null;T=0;PH=0;ck=0;ANK=false;if(!N15B||!HD||!A||!A.kopf)return;
- try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n);if(HB)HBM.anH(HB,H)}catch(x){H=null}}
+ try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n);if(HB)HBM.anH(HB,H)}catch(x){H=null}VL=H&&PR?PR.verlaufNeu(n,MD.NG):null}   // N15d2: Verlauf neu mit dem Händlerzustand
 // N16c: Hebel des Spielers (hebel-n16c.js). Gruppen kommen als Kennung (food, drink …), Orte als Nummer k, Reisen als Schlüssel wie bei ladung
 function hebel(d){if(!HB||!M)return null;var k=d.k|0,R=null,gi=function(id){var q=MD.gi[id];return q==null?-1:q},s=Array.isArray(d.schl)?d.schl.map(Number):null,h=d.h;
  if(h==='vorschau'){if(k>=0&&k<n){if(!H)vor(k);var e=d.e&&typeof d.e==='object'?Object.assign({},d.e,{g:d.e.g==null||d.e.g===-1?-1:gi(d.e.g)}):null;R=HBM.vorschau(HB,MK,MD,M,H,k,e,Math.min(60,d.tage|0))}}

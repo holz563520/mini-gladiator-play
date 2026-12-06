@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='9d48dc2f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='a23e4c84', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -294,9 +294,9 @@ var t0=performance.now(),WG=0;
   x.font=fn;x.fillStyle=NF.tinte;x.fillText(txt,q+6,Math.round(H/2+p*.32));
   hart(x,W,H,SF.F);b={c:c,w:W,h:H};SBILD.set(key,b);if(SBILD.size>SBILD_MAX)SBILD.delete(SBILD.keys().next().value);
   var ms=performance.now()-t0;M.schildBilder=(M.schildBilder|0)+1;if(ms>(M.maxSchildBildMs||0))M.maxSchildBildMs=ms;return b}
- function schildFrage(){if(sFrage||!SFEHLT.length||!N15A)return;var L=SFEHLT.slice(0,256),tag=spTagM,g0=gen,id=++mkNr;sFrage=true;M.schildFragen=(M.schildFragen|0)+1;var tq=performance.now();
+ function schildFrage(){if(sFrage||!SFEHLT.length||!N15A)return;var L=SFEHLT.slice(0,256),tag=spTagM,g0=gen,sa=SART,id=++mkNr;sFrage=true;M.schildFragen=(M.schildFragen|0)+1;var tq=performance.now();
   L.forEach(function(k){var e=SCHILD.get(k);if(e)e.frag=tag;else SCHILD.set(k,{id:null,frag:tag})});
-  mkF[id]=function(a){sFrage=false;if(!a||g0!==gen)return;M.schildAntwortMs=performance.now()-tq;var S=a.schilder||[],da={};
+  mkF[id]=function(a){sFrage=false;if(!a||g0!==gen)return;if(sa!==SART){plan();return}/* N15d2: alte Schildart verwerfen */M.schildAntwortMs=performance.now()-tq;var S=a.schilder||[],da={};
    for(var i=0;i+3<S.length;i+=4){da[S[i]]=1;var e=SCHILD.get(S[i])||{};e.id=S[i+1];e.amp=S[i+2];e.p=S[i+3];e.frag=tag;SCHILD.set(S[i],e)}
    L.forEach(function(k){if(!da[k]){var e=SCHILD.get(k);if(e){e.id=null;e.frag=tag}}});if(SCHILD.size>NAMEN_MAX)SCHILD.delete(SCHILD.keys().next().value);M.schildOrte=SCHILD.size;plan()};
   mkTag(spTagM);if(!zumMarkt({art:'schilder',id:id,liste:L,sart:SART})){delete mkF[id];sFrage=false}}
@@ -999,7 +999,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
   markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},marktSichern:function(){return markt(-1,'sichern').then(function(d){return d&&d.sicher||null})},   // N15b2c2
      // N15a
-  maerkteArt:function(a){a=a==='sucht'?'sucht':'markt';if(a!==SART){SART=a;SCHILD.clear();SRECHT.length=0;plan()}return SART},   // N15e5: Schalter „Addiction“ nutzt die Marktschilder
+  maerkteArt:function(a){a=a==='sucht'||/^preis:[a-z-]+$/.test(a)?a:'markt';if(a!==SART){SART=a;SCHILD.clear();SRECHT.length=0;plan()}return SART},   // N15e5: Schalter „Addiction“ nutzt die Marktschilder; N15d2: „preis:<Gruppe>“ (Schicht „Prices“)
   einfluss:function(q){return new Promise(function(ok){if(tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);var m={art:'einfluss',id:id};for(var k in q)if(k!=='art'&&k!=='id')m[k]=q[k];if(!zumMarkt(m))delete mkF[id],ok(null)})},   // N17a: Liste der Einflusskarte aus dem Marktkern
   suchtStat:function(ks,welt){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'suchtstat',id:id,ks:ks||[],welt:!!welt}))delete mkF[id],ok(null)})},   // N15e5
   handelswege:function(m){HWEG=m||null;HWAPI=HWEG?{g:g,cam:cam,WX:WX,M:M,plan:plan,tag:function(){return spTagM},frage:function(q){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;q.id=id;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt(q))delete mkF[id],ok(null)})}}:null;plan();return HWAPI},handelswegeGeht:N15A,   // N15d1

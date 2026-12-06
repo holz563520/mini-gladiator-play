@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9d48dc2f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a23e4c84', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -289,9 +289,19 @@ var HW_T=null;function hwegeAnschliessen(){if(/[?&]n15d1=0/.test(location.search
     var h='<b>'+esc(tx('hwege.titel',{von:r.vonName,nach:r.nachName}))+'</b><br>'+esc(tx(r.n===1?'hwege.einer':'hwege.mehr',{n:r.n,m:z.m,zoll:z.zoll}))+'<table class="flur markt"><tr><th>'+esc(tx('hwege.spalte.waren'))+'</th><th>'+esc(tx('hwege.spalte.menge'))+'</th><th>'+esc(tx('hwege.spalte.zoll'))+'</th><th>'+esc(tx('hwege.spalte.an'))+'</th></tr>';
     r.h.forEach(function(e){h+='<tr><td>'+esc(e.waren.map(function(w){return t('maerkte.kurz.'+w[0])+' '+w[1]}).join(', '))+'</td><td>'+e.m+'</td><td>'+e.zoll+'</td><td>'+esc(e.tage?tx(e.tage===1?'hwege.tag':'hwege.tage',{n:e.tage}):tx('hwege.heute'))+'</td></tr>'});
     h+='</table>';if(r.n>r.h.length)h+=esc(tx('hwege.rest',{n:r.n-r.h.length}));window.AT3SPIEL.handelsweg.info=r;ORT_HTML=h;infoZeigen()},function(){})}});}).catch(function(){})}
-function marktSchild(k,name,s){if(SUCHT_AN)return suchtSchild(k,name,s);var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
+function marktSchild(k,name,s){if(SUCHT_AN)return suchtSchild(k,name,s);if(window.AT3PREISE&&window.AT3PREISE.an())return preisSchild(k,name,s);var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
  ORT_HTML=s&&s.id?'<b>'+esc(t('maerkte.schild',{ort:name,ware:t('maerkte.kurz.'+s.id),ampel:t('markt.ampel.'+s.ampel)}))+'</b>':'<b>'+esc(t('maerkte.leer',{ort:name}))+'</b>';infoZeigen();
  KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;window.AT3SPIEL.marktSchild.tag=m.tag;window.AT3SPIEL.marktSchild.gruppen=m.gruppen.length;var h=marktHtml(m);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
+// N15d2: Knopf „Prices“ mit Wahl der Warengruppe (preise.js, Texte sprache/preise-en.json): Marktschilder zeigen Preis, Ampel und Trend der Gruppe; Preiskurve in der Ortsinfo. ?n15d2=0 aus
+function preiseAnschliessen(){var mk=$('maerkteKnopf');if(/[?&]n15d2=0/.test(location.search)||!mk||mk.dataset.aus||!KARTE.maerkteArt)return;
+ Promise.all([skript('preise.js','AT3PREISE'),holeJson('sprache/preise-en.json')]).then(function(r){var T=r[1];MK_GRUPPEN.forEach(function(g){T['kurz.'+g]=t('maerkte.kurz.'+g)});['cheap','fair','dear'].forEach(function(a){T['ampel.'+a]=t('markt.ampel.'+a)});
+  window.AT3PREISE.start({karte:KARTE,knopfNach:mk,T:T,gruppen:MK_GRUPPEN,vorAn:function(){MAERKTE=false;mk.setAttribute('aria-pressed','false');var sk=$('suchtKnopf');if(SUCHT_AN&&sk){SUCHT_AN=false;sk.setAttribute('aria-pressed','false')}}})}).catch(function(e){console.warn('preise.js:',e)})}
+// N15d2: Preisschild antippen: Kopfzeile, große Preiskurve der gewählten Gruppe, darunter die Markttabelle (offen)
+function preisSchild(k,name,s){var P=window.AT3PREISE,gid=P.gruppe(),tip={k:k,preis:gid};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='preisSchild:'+k;window.AT3SPIEL.preisSchild={k:k,name:name,gruppe:gid,id:s&&s.id,ampel:s&&s.ampel,p:s&&s.p};
+ ORT_HTML='<b>'+esc(P.kopf(name,s))+'</b>';infoZeigen();
+ KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;var v=m.verlauf;window.AT3SPIEL.preisSchild.tage=v?v.p[0].length:0;
+  ORT_HTML+=v?'<div class="preiskurveGross" style="margin:4px 0">'+P.kurve(v,gid,true)+'<br><span class="leise">'+esc(P.tx('p.kurve.titel',{ware:t('maerkte.kurz.'+gid),n:v.p[0].length}))+'</span></div>':'<br><span class="leise">'+esc(P.tx('p.kurve.leer'))+'</span>';
+  var h=marktHtml(m);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
 // N15e5: Schalter „Addiction“ neben „Markets“ (sucht.js): die Marktschilder zeigen dann Abhängige in % und das häufigste Vice, die Info die Welt-Statistik;
 // Antippen eines Schilds zeigt die Sucht des Orts. Schließt „Markets“ aus und umgekehrt. Grundstellung aus. Notausschalter ?n15e5=0
 var SUCHT_AN=false;
@@ -466,11 +476,11 @@ function handelHtml(H){if(!H)return '';var h='<p class="leise">'+esc(t(H.zoll>=0
  if(H.sperrWaren&&H.sperrWaren.length)h+=' '+esc(t('handel.verbot',{waren:H.sperrWaren.join(', ')}));
  if(H.gesperrt>0.05)h+=' '+esc(t('handel.fehde',{n:flurZahl(H.gesperrt)}));
  return h+'</p>'}
-function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1)});if(!G.length)return '';
+function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1)});if(!G.length)return '';var KV=m.verlauf&&window.AT3PREISE?window.AT3PREISE:null;   // N15d2: Spalte Preiskurve
  var teuer=G.filter(function(x){return x.ampel==='dear'}).length,billig=G.filter(function(x){return x.ampel==='cheap'}).length,
   kopf=t('markt.zeile',{tag:m.tag,teuer:G[0].name,billig:G[G.length-1].name,nt:teuer,nb:billig}),
-  h='<details class="flur markt"><summary>'+esc(kopf)+'</summary><table><tr><th>'+esc(t('markt.gruppe'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.vorrat'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th><th>'+esc(t('markt.fehl'))+'</th>'+(m.handel?'<th>'+esc(t('handel.ein'))+'</th><th>'+esc(t('handel.aus'))+'</th>':'')+'</tr>';
- G.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td class="'+(x.ampel==='dear'?'schlecht':x.ampel==='cheap'?'gut':'')+'">'+flurZahl(x.preis)+' <span class="leise">'+esc(t('markt.ampel.'+x.ampel))+'</span></td><td>'+flurZahl(x.v)+'</td><td>'+(x.an>1e-9?flurZahl(x.an):'–')+'</td><td>'+(x.be>1e-9?flurZahl(x.be):'–')+'</td><td>'+(x.fehl>1e-9?'<b>'+flurZahl(x.fehl)+'</b>':'–')+'</td>'+(m.handel?'<td>'+(x.ein>0.05?flurZahl(x.ein):'–')+'</td><td>'+(x.aus>0.05?flurZahl(x.aus):'–')+'</td>':'')+'</tr>'});
+  h='<details class="flur markt"><summary>'+esc(kopf)+'</summary><table><tr><th>'+esc(t('markt.gruppe'))+'</th><th>'+esc(t('markt.preis'))+(KV?' <span class="leise">'+esc(KV.tx('p.spalte',{n:m.verlauf.p[0].length}))+'</span>':'')+'</th><th>'+esc(t('markt.vorrat'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th><th>'+esc(t('markt.fehl'))+'</th>'+(m.handel?'<th>'+esc(t('handel.ein'))+'</th><th>'+esc(t('handel.aus'))+'</th>':'')+'</tr>';
+ G.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td class="'+(x.ampel==='dear'?'schlecht':x.ampel==='cheap'?'gut':'')+'">'+flurZahl(x.preis)+' <span class="leise">'+esc(t('markt.ampel.'+x.ampel))+'</span>'+(KV?'<br>'+KV.kurve(m.verlauf,x.id,false):'')+'</td><td>'+flurZahl(x.v)+'</td><td>'+(x.an>1e-9?flurZahl(x.an):'–')+'</td><td>'+(x.be>1e-9?flurZahl(x.be):'–')+'</td><td>'+(x.fehl>1e-9?'<b>'+flurZahl(x.fehl)+'</b>':'–')+'</td>'+(m.handel?'<td>'+(x.ein>0.05?flurZahl(x.ein):'–')+'</td><td>'+(x.aus>0.05?flurZahl(x.aus):'–')+'</td>':'')+'</tr>'});
  h+='</table>'+handelHtml(m.handel);
  if(m.waren&&m.waren.length){h+='<table><tr><th>'+esc(t('flur.ware'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th></tr>';
   m.waren.forEach(function(w){h+='<tr><td>'+esc(w.name)+'</td><td>'+flurZahl(w.preis)+'</td><td>'+(w.an>1e-9?flurZahl(w.an):'–')+'</td><td>'+(w.be>1e-9?flurZahl(w.be):'–')+'</td></tr>'});h+='</table>'}
@@ -527,7 +537,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
-  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var hk=$('hwegeKnopf');if(hk)hk.hidden=!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
+  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var hk=$('hwegeKnopf');if(hk)hk.hidden=!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;if(window.AT3PREISE)window.AT3PREISE.sicht($('maerkteKnopf').hidden);var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
     // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
   beiReich:reichTipp,
   beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
@@ -553,7 +563,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();preiseAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten

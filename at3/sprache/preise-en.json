@@ -1,0 +1,12 @@
+{
+  "p.knopf": "Prices",
+  "p.wahl": "Goods group for the price signs",
+  "p.schild": "{ware} in {ort}: {p} ({ampel})",
+  "p.leer": "{ort} sells no {ware}. Nobody here can even spell it.",
+  "p.spalte": "· curve {n} days",
+  "p.kurve.aria": "Price curve over {n} days, from {von} to {bis}",
+  "p.kurve.vor": "{n} days ago",
+  "p.kurve.heute": "today",
+  "p.kurve.titel": "{ware}, last {n} days. Green: a bargain. Red: someone is getting rich, and it is not you.",
+  "p.kurve.leer": "No price history yet. The scribes are still sharpening their quills."
+}
