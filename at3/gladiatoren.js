@@ -28,6 +28,9 @@ function HZ(){var h=root.AT3HATZZUG||(typeof module!=='undefined'&&module.export
 function ANG(){var a=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null);return a&&!a.AUS?a:null}      // N10b2: Angriff im Spiel
 function HF(){var h=root.AT3HUNDFANG||(typeof module!=='undefined'&&module.exports?require('./hundfang.js'):null);return h&&!h.AUS?h:null}      // N10c2b2c: Hunde fangen
 function RUE(){if(!root.AT3RUEST&&typeof module!=='undefined'&&module.exports)return require('./ausruestung.js');if(!root.AT3RUEST&&typeof root.importScripts==='function'&&!/[?&]b6=0/.test(root.location&&root.location.search||'')){try{root.importScripts('ausruestung.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3RUEST||null}      // B6: Waffen und Rüstung vom Markt
+// B4: Ludus-Gebäude (ludusbauten.js, erst geladen, wenn ein Park steht): Infirmary heilt mit, Cells halten Unverkaufte zurück
+function LB(z){if(root.AT3LUDUSB)return root.AT3LUDUSB;if(typeof module!=='undefined'&&module.exports)return require('./ludusbauten.js');if(z&&!z.kb&&!z.prk)return null;
+ if(typeof root.importScripts==='function'){try{root.importScripts('ludusbauten.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3LUDUSB||null}
 function ON(){return root.AT3ORTSNAMEN||(typeof module!=='undefined'&&module.exports?require('./ortsnamen.js'):null)}
 var MED_MAX=1e6, STAND=1, HEIL_MAX=30, PREIS=100, LOT=5, ORTE=8, GLEICH=70, TAG=12000, MAX_G=4096, WX=64*9600;   // PREIS, LOT wie trader.js (1.0); GLEICH: % Geburtsort = Herkunftsort (Vorschlag)
 var ART=['','dorf','stadt','hafen','hafen'];   // Ortsart im Weltnetz: 1 Dorf, 2 Stadt, 3 Hafendorf, 4 Hafenstadt
@@ -109,7 +112,7 @@ function zgTor(a){return a.zg&&!ZG_AUS?[um(a.zg[0]+2),a.zg[1]+ZG_H]:[a.sx,a.sy]}
 // Startpersonen ohne Gladiatordaten (die Spielstartfünf, Stände von vor G9c)
 function ohne(z){var g=z.per,L=[];if(!g)return L;for(var i=0;i<g.p.length;i++)if(!z.gla.per[g.p[i].id])L.push(g.p[i].id);return L}
 // G9d3: Heilung fällig? {tag, tage}
-function heil(z){var a=z.gla;if(!a||!a.platz||a.hl<0)return null;var d=tag(z);return a.hl<d?{tag:d,tage:Math.min(HEIL_MAX,d-a.hl)}:null}
+function heil(z){var a=z.gla;if(!a||!a.platz||a.hl<0)return null;var d=tag(z);if(a.hl>=d)return null;var r={tag:d,tage:Math.min(HEIL_MAX,d-a.hl)},L=LB(z);if(L&&L.heilung(z))r.spital=1;return r}      // B4: Infirmary
 function braucht(z){var a=z.gla;if(!a||!a.platz)return null;var d=tag(z),n=ohne(z).length;if(a.tag===d&&!n)return null;return{tag:d,lot:a.tag===d?0:LOT,start:n}}
 
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
@@ -119,7 +122,7 @@ var ARTEN={
   Array.isArray(w.start)&&w.start.length<=64&&w.start.every(istG)},
  glaBehandle:function(w){return !!w&&w.pid===Math.floor(w.pid)&&w.pid>=1&&w.gv===Math.floor(w.gv)&&w.gv>=0&&(w.tier===1||w.tier===2||w.tier===3)&&
   w.kosten===Math.floor(w.kosten)&&w.kosten>=0&&w.kosten<=MED_MAX&&istG(w.g)&&w.hp===Math.floor(w.hp)&&w.hp>=0&&w.hp<=100&&(w.ruht===0||w.ruht===1)},      // K0
- glaKauf:function(w){return !!w&&w.i===Math.floor(w.i)&&w.i>=0&&w.i<LOT&&w.tag===Math.floor(w.tag)},
+ glaKauf:function(w){return !!w&&w.i===Math.floor(w.i)&&w.i>=0&&w.i<LOT+3&&w.tag===Math.floor(w.tag)},
  glaRekrut:function(w){var gz=function(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b},tx=function(v){return typeof v==='string'&&v.length<=60};      // N10d3b
   return !!w&&gz(w.k,0,1048575)&&gz(w.nr,0,4194303)&&tx(w.q)&&tx(w.name)&&tx(w.ort)&&gz(w.alter,18,120)&&istG(w.g)},
  bmProbe:function(w){return !!w&&typeof w.id==='string'&&/^[a-z0-9-]{1,60}$/.test(w.id)&&w.kosten===Math.floor(w.kosten)&&w.kosten>=0&&w.kosten<=BH_KOSTEN_MAX},      // N12f2c2b
@@ -145,7 +148,8 @@ function befehl(z,art,w){
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<k){melde(a,{tick:z.tick,bm:1,ok:0,grund:'no_gold',id:w.id,kosten:k});return}
   z.bau.gold-=k;z.bau.zaehler++;melde(a,{tick:z.tick,bm:1,ok:1,id:w.id,kosten:k});return}
  if(art==='glaLot'){
-  if(w.lot.length&&w.tag===d&&a.tag!==d){a.lot=w.lot.map(function(g){return rec(z,a,g)});a.tag=d;a.verkauft=0}      // veraltete Lieferungen (anderer Tag) fallen weg
+  if(w.lot.length&&w.tag===d&&a.tag!==d){var LZ=LB(z);a.zl=LZ?LZ.nachschub(z,a.zl,a.lot,d):[];      // B4: Cells
+   a.lot=w.lot.map(function(g){return rec(z,a,g)});a.tag=d;a.verkauft=0}      // veraltete Lieferungen (anderer Tag) fallen weg
   var L=ohne(z);for(i=0;i<L.length&&i<w.start.length;i++)a.per[L[i]]=rec(z,a,w.start[i]);
   a.zaehler++;return}
  if(art==='glaHeil'){if(w.tag!==d||a.hl>=d)return;      // G9d3: veraltete Heilung (anderer Tag) fällt weg
@@ -156,11 +160,11 @@ function befehl(z,art,w){
   z.bau.gold-=w.kosten;z.bau.zaehler++;p.g=JSON.parse(JSON.stringify(w.g));p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;
   melde(a,{tick:z.tick,med:1,ok:1,id:w.pid,name:p.g.name,tier:w.tier,kosten:w.kosten});return}
  if(art==='glaRekrut'){rekrut(z,a,w);return}      // N10d3b
- if(art==='glaKauf'){var k=a.lot[w.i];
+ if(art==='glaKauf'){var zi=w.i-LOT,ze=zi>=0&&a.zl?a.zl[zi]:null,k=zi>=0?ze&&ze.r:a.lot[w.i];      // B4: ab LOT die Zellen
   if(w.tag!==a.tag||a.tag!==d||!k){melde(a,{tick:z.tick,ok:0,grund:'gone'});return}
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<PREIS){melde(a,{tick:z.tick,ok:0,grund:'no_gold'});return}
   var id=PERS().dazu(z,a.mx,a.my);if(!id){melde(a,{tick:z.tick,ok:0,grund:'full'});return}
-  z.bau.gold-=PREIS;z.bau.zaehler++;a.per[id]=k;a.lot[w.i]=null;a.verkauft++;melde(a,{tick:z.tick,ok:1,id:id,name:k.g.name});return}}
+  z.bau.gold-=PREIS;z.bau.zaehler++;a.per[id]=k;if(zi>=0)a.zl[zi]=null;else a.lot[w.i]=null;a.verkauft++;melde(a,{tick:z.tick,ok:1,id:id,name:k.g.name});return}}
 // N10d3b (30.11.2026): Entführte Person kommt als Gladiator in den eigenen Ludus (Weg 3 aus handlungen-n10d3.js). Das Spiel würfelt im Kampfkern wie am Sklavenmarkt
 // und schickt glaRekrut {k, nr, q, name, alter, ort, g}. Angenommen nur, wenn der dwi-Befehl die Person dieses Orts in den letzten 2 Spieltagen in den Ludus gebracht hat
 // (z.dwi.o[k].weg[nr] = [Tag, 3]) und sie noch nicht da ist (Marke rk am Gladiator). Neue Person am Marktstand wie ein Kauf, Herkunft und Geburtsort = ihr Ort.
@@ -183,24 +187,25 @@ function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.
  talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
 function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
  return{zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,zwinger:a.zg&&!ZG_AUS?{x:a.zg[0],y:a.zg[1],tor:zgTor(a)}:null,zw:z.dwi&&z.dwi.zw?z.dwi.zw.map(function(e){return e.slice()}):null,wseed:z.wg?z.wg.seed>>>0:0,ang:ANG()?ANG().kurz(z):null,hz:HZ()?HZ().kurz(z):null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
-  lot:a.tag===tag(z)?a.lot.map(function(r){return r?kurz(r):null}):[],braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null}}
+  lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null}}
 // Volle 1.0-Daten einer Person oder eines Kandidaten (G9c2 Karte, G9d Kampf); nur auf Nachfrage
 function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.angriff)return ANG()?ANG().daten(z,String(wo.angriff)):null;if(wo.hatz)return HZ()?HZ().daten(z,String(wo.hatz)):null;if(wo.fang)return HF()?HF().daten(z):null;      // N10c2b2c      // N10c2b1      // N10b2: Kampf eines fälligen Trupps
  if(wo.arena){var DA=AR().daten(z);if(DA&&a.ang&&ANG())DA.kader=DA.kader.filter(function(k){return !ANG().weg(z,k.pid)});return DA}      // G9d2: Kampffenster
  if(wo.heil){var L=[];for(var id in a.per){var q=a.per[id];if(q&&q.g&&!q.g.dead)L.push({pid:+id,gv:q.gv|0,g:q.g})}return JSON.parse(JSON.stringify({tag:tag(z),liste:L}))}      // G9d3: alle Lebenden zur Heilung
  if(wo.figur){var F=[];wo.figur.forEach(function(id){var q=a.per[id];if(q&&q.g)F.push({pid:+id,gv:q.gv|0,g:a.rue&&RUE()?RUE().ohne(q.g):q.g})});return JSON.parse(JSON.stringify(F))}      // F1b: Aussehen für die Kartenblätter
- var r=wo.person!=null?a.per[wo.person]:a.tag===tag(z)?a.lot[wo.i]:null;return r?JSON.parse(JSON.stringify(r)):null}
+ var r=wo.person!=null?a.per[wo.person]:a.tag===tag(z)?(wo.i>=LOT?(a.zl&&a.zl[wo.i-LOT]||{}).r:a.lot[wo.i]):null;return r?JSON.parse(JSON.stringify(r)):null}
 
 function abdruck(a,f){f(a.platz?1:0);f(a.mx);f(a.my);f(a.tag);f(a.frage);f(a.verkauft);f(a.orte.length);
  var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0)});f(a.hl)
- a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1]);if(a.bhs)f(1)}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f);if(a.fang&&HF())HF().abdruck(a.fang,f);if(a.rue&&RUE())RUE().abdruck(a.rue,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
+ a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});if(a.zl&&a.zl.length)a.zl.forEach(function(e){f(e?e.bis:-1);f(e&&e.r.her?e.r.her.ortId:-1)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1]);if(a.bhs)f(1)}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f);if(a.fang&&HF())HF().abdruck(a.fang,f);if(a.rue&&RUE())RUE().abdruck(a.rue,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
 function stand(a){var r={format:STAND,zaehler:a.zaehler,mx:a.mx,my:a.my,orte:a.orte.map(function(o){return o.slice()}),tag:a.tag,frage:a.frage,lot:a.lot.slice(),per:Object.assign({},a.per),verkauft:a.verkauft,
- sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0,bhs:a.bhs?1:0,zg:a.zg?a.zg.slice():null,zgv:a.zgv|0,ang:a.ang&&ANG()?ANG().stand(a.ang):null,hz:a.hz&&HZ()?HZ().stand(a.hz):null};if(a.fang&&HF())r.fang=HF().stand(a.fang);if(a.rue&&RUE())r.rue=RUE().stand(a.rue);return r}      // N10c2b2c: nur mit Fang
+ sx:a.sx,sy:a.sy,platz:a.platz,versuche:a.versuche|0,hl:a.hl,hf:a.hf|0,ar:AR().stand(a.ar),md:a.md?a.md.slice():null,mdv:a.mdv|0,bh:a.bh?a.bh.slice():null,bhv:a.bhv|0,bhs:a.bhs?1:0,zg:a.zg?a.zg.slice():null,zgv:a.zgv|0,ang:a.ang&&ANG()?ANG().stand(a.ang):null,hz:a.hz&&HZ()?HZ().stand(a.hz):null};if(a.fang&&HF())r.fang=HF().stand(a.fang);if(a.rue&&RUE())r.rue=RUE().stand(a.rue);if(a.zl&&a.zl.length)r.zl=a.zl.slice();return r}      // N10c2b2c: nur mit Fang
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isArray(d.lot)||!d.per||typeof d.per!=='object')return null;
  var okR=function(r){return r===null||(r&&istG(r.g))};if(!d.lot.every(okR))return null;for(var id in d.per)if(!okR(d.per[id])||d.per[id]===null)return null;
  var ar=d.ar==null?null:AR().ausStand(d.ar);if(ar===false)return null;
  var ang=d.ang==null||!ANG()?null:ANG().ausStand(d.ang);if(ang===false)return null;var hz=d.hz==null||!HZ()?null:HZ().ausStand(d.hz);if(hz===false)return null;var fg=d.fang==null||!HF()?null:HF().ausStand(d.fang);if(fg===false)return null;      // N10c2b2c      // N10c2b1      // N10b2: Stände ohne Angriff laden wie bisher      // G9d2: Stände von vor G9d2 haben keine Arena (entsteht von selbst)
- return{rue:d.rue&&RUE()?RUE().ausStand(d.rue):null,fang:fg,ar:ar,ang:ang,hz:hz,zaehler:d.zaehler|0,mx:d.mx|0,my:d.my|0,orte:d.orte.map(function(o){return o.slice()}),tag:d.tag|0,frage:d.frage|0,lot:d.lot.slice(),per:Object.assign({},d.per),verkauft:d.verkauft|0,meld:[],
+ var zl=d.zl&&LB(null)?LB(null).ausStand(d.zl,okR):[];      // B4
+ return{zl:zl,rue:d.rue&&RUE()?RUE().ausStand(d.rue):null,fang:fg,ar:ar,ang:ang,hz:hz,zaehler:d.zaehler|0,mx:d.mx|0,my:d.my|0,orte:d.orte.map(function(o){return o.slice()}),tag:d.tag|0,frage:d.frage|0,lot:d.lot.slice(),per:Object.assign({},d.per),verkauft:d.verkauft|0,meld:[],
   sx:d.sx|0,sy:d.sy|0,platz:!!d.platz,versuche:d.versuche|0,hl:typeof d.hl==='number'&&d.hl===Math.floor(d.hl)&&d.hl>=-1?d.hl:-1,hf:d.hf|0,
   md:Array.isArray(d.md)&&d.md.length===2&&d.md.every(function(v){return v===Math.floor(v)&&v>=0})?d.md.slice():null,mdv:d.mdv|0,
   bh:Array.isArray(d.bh)&&d.bh.length===2&&d.bh.every(function(v){return v===Math.floor(v)&&v>=0})?d.bh.slice():null,bhv:0,bhs:d.bhs===1?1:0,

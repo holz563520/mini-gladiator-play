@@ -77,7 +77,7 @@ th{color:var(--tinte2)}
 /* G9c2 Kandidatenkarte (Sklavenmarkt wie 1.0): Porträt aus 1.0 (volle Farben wie die Kampfansicht, E7), Rest in Palette A */
 .mk-karte{margin:6px 0;padding:6px 8px;border:2px solid var(--rand);background:var(--papier)}
 .mk-quote{margin:4px 0;font-style:italic;color:var(--tinte2)}.mk-quote b{font-style:normal;color:var(--blut);font-weight:normal}
-.mk-reiter{display:flex;gap:4px;margin:4px 0}.mk-reiter .knopf{min-width:44px}.mk-reiter .knopf[aria-pressed=true]{background:var(--knopf-an);box-shadow:inset 3px 3px 0 var(--tinte2)}
+.mk-reiter{display:flex;gap:4px;margin:4px 0;flex-wrap:wrap}.mk-reiter .knopf{min-width:44px}.mk-reiter .knopf[aria-pressed=true]{background:var(--knopf-an);box-shadow:inset 3px 3px 0 var(--tinte2)}
 .mk-weg{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;color:var(--tinte2);text-decoration:line-through;opacity:.6}
 .mk-kopf{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.mk-kopf>div{line-height:1.2}
 .mk-bild{width:120px;height:150px;flex:none;image-rendering:pixelated;border:2px solid var(--rand);background:var(--nacht)}

@@ -31,37 +31,54 @@ var GRUPPE={'stall-porridge':'essen','stall-fish':'essen','stall-sausage':'essen
  'stall-beer':'trinken','stall-wine':'trinken','stall-water':'trinken','public-latrine':'latrine'};
 // N15e3b: Buden ohne Bedarfsgruppe, die der Plantisch trotzdem als Einzelbau anbietet (Apotheke, apothekebude.js); Notausschalter ?n15e3b=0
 var BUDE_X=root.location&&/[?&]n15e3b=0/.test(root.location.search||'')?{}:{'apothecary-stall':1};
+// B4: Ludus-Betriebsgebäude mit einer Tür am Weg (ludusbauten.js): eins je Park, größerer Rahmen RAHMEN_L, weil 8 × 9 Felder neben dem Ring selten frei sind; Notausschalter ?b4=0
+var LUDUS=root.location&&/[?&]b4=0/.test(root.location.search||'')?{}:{'training-yard':1,'infirmary':1,'waffenkammer':1,'cells':1},RAHMEN_L=144,ZUWEG_T=24;
+// Liegt neben den Parkwegen kein Platz frei, führt ein kurzer Zuweg (Kiesweg, Nebenweg, höchstens ZUWEG_T Felder, 1 Gold je Feld) vom nächsten Parkweg zur Tür (w.wege wie bei den Attraktionen).
 // Buden im Park (fertig) und im Bau, je Gruppe. Für parkbericht.js (Überlast je Bude, kein zweiter Vorschlag während des Baus)
 function buden(z){var r={essen:0,trinken:0,latrine:0,bau:{essen:0,trinken:0,latrine:0}},k=z&&z.kb;if(AUS||!k)return r;
  k.bauten.forEach(function(b){var g=GRUPPE[b.id];if(!g)return;if(b.fertig)r[g]++;else r.bau[g]++});return r}
 
 // ── Standortsuche (reine Rechnung, ändert nichts). d = {id, x, y, nicht:[[X,Y,w,h]…], sperr:[…], hand:[X,Y]|null}; D = {R (gebaeuderegeln.json), KAT (Katalog)} ──
 function katalog(KAT,id){for(var i=0;i<KAT.length;i++)if(KAT[i].id===id)return KAT[i];return null}
-function suchen(z,d,D){var k=z.kb;if(!k||!k.stufe)return{grund:'no_park'};var g=katalog(D.KAT,d.id);if(g&&ATTR[d.id]&&!AUS_A)return suchenAttr(z,d,D,g);if(!g||!(GRUPPE[d.id]||BUDE_X[d.id]))return{grund:'unknown'};
- var r=GR().regel(D.R,d.id,g.zugang);if(!r)return{grund:'unknown'};
+function suchen(z,d,D){var k=z.kb;if(!k||!k.stufe)return{grund:'no_park'};var g=katalog(D.KAT,d.id);if(g&&ATTR[d.id]&&!AUS_A)return suchenAttr(z,d,D,g);if(!g||!(GRUPPE[d.id]||BUDE_X[d.id]||LUDUS[d.id]))return{grund:'unknown'};if(LUDUS[d.id]&&k.bauten.some(function(b){return b.id===d.id}))return{grund:'already'};
+ var r=GR().regel(D.R,d.id,g.zugang);if(!r)return{grund:'unknown'};if(LUDUS[d.id])r.liefer='tuer';      // B4: Lieferung durch die Tür, kein zweiter Weg hinten nötig
  var hand=Array.isArray(d.hand)&&d.hand.length===2&&G(d.hand[0],0,WX-1)&&G(d.hand[1],0,WY-1)?d.hand:null,mx=hand?hand[0]:d.x,my=hand?hand[1]:d.y;
- var gel=KB().gelaende(z,mx,my,RAHMEN,RAHMEN,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h;
+ var RG=LUDUS[d.id]?RAHMEN_L:RAHMEN,gel=KB().gelaende(z,mx,my,RG,RG,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h;
  function feld(x,y){if(x<0||y<0||x>=W||y>=H)return AUSSEN;var c=gel.g[y*W+x];return c>AUSSEN?BELEGT:c}
  function flach(p){var a=255,b=0,HO=gel.hoch||gel.erd;for(var i=0;i<p.felder.length;i++){var q=p.felder[i][1]*W+p.felder[i][0],e=gel.erd[q],f=HO[q];if(e<a)a=e;if(f>b)b=f}return b-a<=1}      // SB3: höchste Ecke aus hoch wie komplettbau.js pruefen
  var cx=rel(mx,gel.x0),cy=my-gel.y0,best=null,bd=1e9,fb=null,dreh,i;
  function nimm(p,e){var c=p.x+(p.w>>1),c2=p.y+(p.h>>1),dd=Math.abs(c-cx)+Math.abs(c2-cy)+(e.hinweise.length?6:0);if(dd<bd){bd=dd;best={p:p,e:e}}}
+ var NP=null;if(LUDUS[d.id]){NP=new Set();for(i=0;i+1<k.wege.length;i+=2){var nx=rel(k.wege[i],gel.x0),ny=k.wege[i+1]-gel.y0;if(nx>=0&&ny>=0&&nx<W&&ny<H)NP.add(ny*W+nx)}}      // B4: Tür nur an Wegen des Parks, nicht an Trampelpfad oder Landstraße
  if(hand){for(dreh=0;dreh<4;dreh++){var ph=GR().plan(r,cx-((dreh&1?r.h:r.w)>>1),cy-((dreh&1?r.w:r.h)>>1),dreh),eh=GR().pruefen(ph,feld);
    if(eh.ok&&flach(ph))nimm(ph,eh);else if(!fb)fb={p:ph,e:eh}}}
  else for(dreh=0;dreh<4;dreh++){var v=GR().plan(r,0,0,dreh).vor[0];
-  for(i=0;i<W*H;i++){if(gel.g[i]!==WEG)continue;var p=GR().plan(r,(i%W)-v[0],((i/W)|0)-v[1],dreh);if(p.x<0||p.y<0||p.x+p.w>W||p.y+p.h>H)continue;
+  for(i=0;i<W*H;i++){if(gel.g[i]!==WEG||(NP&&!NP.has(i)))continue;var p=GR().plan(r,(i%W)-v[0],((i/W)|0)-v[1],dreh);if(p.x<0||p.y<0||p.x+p.w>W||p.y+p.h>H)continue;
    var e=GR().pruefen(p,feld);if(e.ok&&flach(p))nimm(p,e)}}
+ var zw=null;if(!best&&LUDUS[d.id]&&!hand)zuTuer();
+ function zuTuer(){var N=W*H,dist=new Int16Array(N).fill(-1),von=new Int32Array(N).fill(-1),Q=[],a,q,j,K=[],DX=[1,-1,0,0],DY=[0,0,1,-1];
+  for(a=0;a<N;a++)if(gel.g[a]===WEG&&NP.has(a)){dist[a]=0;Q.push(a)}
+  for(a=0;a<Q.length;a++){q=Q[a];if(dist[q]>=ZUWEG_T)continue;for(j=0;j<4;j++){var x1=q%W+DX[j],y1=((q/W)|0)+DY[j],q1=y1*W+x1;if(x1<0||y1<0||x1>=W||y1>=H||dist[q1]>=0||gel.g[q1]!==FREI)continue;dist[q1]=dist[q]+1;von[q1]=q;Q.push(q1)}}
+  for(dreh=0;dreh<4;dreh++){var p0=GR().plan(r,0,0,dreh),v=p0.vor[0];Q.forEach(function(q){if(!dist[q])return;var x=q%W-v[0],y=((q/W)|0)-v[1];if(x<0||y<0||x+p0.w>W||y+p0.h>H)return;
+    K.push([x,y,dreh,q,Math.abs(x+(p0.w>>1)-cx)+Math.abs(y+(p0.h>>1)-cy)+dist[q]*2])})}
+  K.sort(function(a,b){return a[4]-b[4]});
+  for(a=0;a<K.length&&!best;a++){var c=K[a],p=GR().plan(r,c[0],c[1],c[2]),frei=p.felder.every(function(f){return feld(f[0],f[1])===FREI});if(!frei||!flach(p))continue;
+   var L=[],drin=new Set(p.felder.map(function(f){return f[1]*W+f[0]})),ok=true;for(q=c[3];dist[q]>0;q=von[q]){if(drin.has(q)){ok=false;break}L.push(q)}if(!ok)continue;
+   var S=new Set(L),e=GR().pruefen(p,function(x,y){return S.has(y*W+x)?WEG:feld(x,y)});if(e.ok){best={p:p,e:e};zw=L}}}
  var nimmt=best||fb;if(!nimmt)return{grund:hand?'no_fit':'no_space'};
  var P=nimmt.p,X=um(gel.x0+P.x),Y=gel.y0+P.y,x=rel(X,k.x0),y=Y-k.y0,vor=P.vor.map(function(q){return[um(gel.x0+q[0]),gel.y0+q[1]]});
- var w={id:d.id,art:g.zugang,x:x,y:y,w:P.w,h:P.h,dreh:P.dreh,vor:vor,pb:G(d.pb,0,2147483647)?d.pb:0},pr=pruefen(z,w);
+ var w={id:d.id,art:g.zugang,x:x,y:y,w:P.w,h:P.h,dreh:P.dreh,vor:vor,pb:G(d.pb,0,2147483647)?d.pb:0};if(zw){w.wege=[];zw.forEach(function(q){w.wege.push(rel(um(gel.x0+q%W),k.x0),gel.y0+((q/W)|0)-k.y0,130)})}var pr=pruefen(z,w);
  if(pr.ok&&!best)pr={ok:false,grund:nimmt.e.fehler.length?nimmt.e.fehler[0].grund:'too_steep'};
  return{bau:w,pruef:pr,gold:z.bau?z.bau.gold:BAU().START_GOLD,X:X,Y:Y,name:g.name,hand:hand?1:0}}
 
 // ── Gegen die aktuelle Welt prüfen (ändert nichts): Fläche (Boden, Hang, Geschütztes, Leute: komplettbau.js), Vorfelder auf normalem Weg, Rahmen des Komplettbaus ──
 function pruefen(z,w){var k=z.kb;if(!k||!k.stufe)return{ok:false,grund:'no_park'};if(!G(w.x,0,MAX_REL)||!G(w.y,0,MAX_REL)||w.x+w.w>MAX_REL||w.y+w.h>MAX_REL)return{ok:false,grund:'too_far'};
- if(k.bauten.length>=MAX_BAUTEN)return{ok:false,grund:'park_full'};var B=BAU(),C=new Map(),i;
- for(i=0;i<w.vor.length;i++){var t=B.wegTyp(z,w.vor[i][0],w.vor[i][1],C);if(t===5)return{ok:false,grund:'stall_has_queue',x:w.vor[i][0],y:w.vor[i][1]};
+ if(k.bauten.length>=MAX_BAUTEN)return{ok:false,grund:'park_full'};var B=BAU(),C=new Map(),i,ZW=w.wege||[],neu=new Set(),an=!ZW.length;
+ for(i=0;i<ZW.length;i+=3){var zx=um(k.x0+ZW[i]),zy=k.y0+ZW[i+1];if(B.wegTyp(z,zx,zy,C)||B.wegAt(z,zx,zy))return{ok:false,grund:'occupied',x:zx,y:zy};neu.add(zy*WX+zx);      // B4: Zuweg zur Tür
+  if(!an)an=[[1,0],[-1,0],[0,1],[0,-1]].some(function(q){var t0=B.wegTyp(z,um(zx+q[0]),zy+q[1],C);return !!t0&&t0!==5})}
+ if(!an)return{ok:false,grund:'door_blocked'};
+ for(i=0;i<w.vor.length;i++){if(neu.has(w.vor[i][1]*WX+w.vor[i][0]))continue;var t=B.wegTyp(z,w.vor[i][0],w.vor[i][1],C);if(t===5)return{ok:false,grund:'stall_has_queue',x:w.vor[i][0],y:w.vor[i][1]};
   if(!t)return{ok:false,grund:w.art==='tuer'?'door_blocked':'counter_not_on_path',x:w.vor[i][0],y:w.vor[i][1]}}
- return KB().pruefen(z,{x0:k.x0,y0:k.y0,wege:[],bauten:[{id:w.id,art:w.art,x:w.x,y:w.y,w:w.w,h:w.h,dreh:w.dreh,ein:null,aus:null}]})}      // belegt, Hang, Geschütztes, Leute
+ return KB().pruefen(z,{x0:k.x0,y0:k.y0,wege:ZW,bauten:[{id:w.id,art:w.art,x:w.x,y:w.y,w:w.w,h:w.h,dreh:w.dreh,ein:null,aus:null}]})}      // belegt, Hang, Geschütztes, Leute
 
 // ── N12i1b: Attraktion als Einzelbau (Theater nach der Erfindung). Das Gebäude steht mit dem Tor zur Straße; vom Feld vor Tür IN führt eine gerade Warteschlange
 // (Queue Path) bis zum Eingangshäuschen, vom Feld vor Tür OUT daneben ein normaler Weg (Kiesweg, Nebenweg) bis zum Ausgangshäuschen; beide Häuschen stehen
@@ -176,15 +193,16 @@ function attrOk(w){return !!w&&typeof w==='object'&&!!ATTR[w.id]&&w.art==='attra
 
 // ── Befehle ──
 function vorOk(v){return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,WX-1)&&G(q[1],0,WY-1)})}
-var ARTEN={ebBauen:function(w){if(w&&ATTR[w.id])return attrOk(w);return !!w&&typeof w==='object'&&typeof w.id==='string'&&!!(GRUPPE[w.id]||BUDE_X[w.id])&&(w.art==='bude'||w.art==='tuer')&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&
-  G(w.w,1,8)&&G(w.h,1,8)&&G(w.dreh,0,3)&&vorOk(w.vor)&&G(w.pb,0,2147483647)},
+var ARTEN={ebBauen:function(w){if(w&&ATTR[w.id])return attrOk(w);return !!w&&typeof w==='object'&&typeof w.id==='string'&&!!(GRUPPE[w.id]||BUDE_X[w.id]||LUDUS[w.id])&&(w.art==='bude'||w.art==='tuer')&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&
+  G(w.w,1,LUDUS[w.id]?9:8)&&G(w.h,1,LUDUS[w.id]?9:8)&&G(w.dreh,0,3)&&vorOk(w.vor)&&(w.wege===undefined||(!!LUDUS[w.id]&&Array.isArray(w.wege)&&w.wege.length%3===0&&w.wege.length<=ZUWEG_T*3&&w.wege.every(function(v,i){return i%3===2?v===130:G(v,0,MAX_REL)})))&&G(w.pb,0,2147483647)},
  pbWeg:function(w){return !!w&&typeof w==='object'&&G(w.pb,1,2147483647)}};
 function melde(z,nr,grund,mehr){var k=z.kb,m=mehr||{};m.nr=nr;m.eb=1;m.ok=grund?0:1;m.grund=grund||'';m.tick=z.tick;if(!k)return grund;k.meld.push(m);if(k.meld.length>MAX_MELD)k.meld.shift();k.zaehler++;return grund||null}
 function bauen(z,w,nr){if(AUS)return melde(z,nr,'off');if(ATTR[w.id])return bauenAttr(z,w,nr);var k=z.kb,B=BAU();if(!k||!k.stufe)return melde(z,nr,'no_park');
- var p=pruefen(z,w);if(!p.ok)return melde(z,nr,p.grund,{id:w.id,x:p.x,y:p.y});if(!z.bau)z.bau=B.neu();if(p.kosten>z.bau.gold)return melde(z,nr,'no_gold',{id:w.id,kosten:p.kosten});
+ if(LUDUS[w.id]&&k.bauten.some(function(b){return b.id===w.id}))return melde(z,nr,'already',{id:w.id});var p=pruefen(z,w);if(!p.ok)return melde(z,nr,p.grund,{id:w.id,x:p.x,y:p.y});if(!z.bau)z.bau=B.neu();if(p.kosten>z.bau.gold)return melde(z,nr,'no_gold',{id:w.id,kosten:p.kosten});
  var L=[],i,j;for(j=0;j<w.h;j++)for(i=0;i<w.w;i++)L.push(um(k.x0+w.x+i),k.y0+w.y+j);
  var raum=(B.RAUM_ANL|(RAUM0+k.n++))>>>0;B.anlageSchreiben(z,L,B.A_ANLAGE,raum);var mat=B.kbMat&&B.kbMat()?1:0;if(mat)B.planAnlage(z,L,0);
  k.bauten.push({id:w.id,art:w.art,x:w.x,y:w.y,w:w.w,h:w.h,dreh:w.dreh,ein:null,aus:null,raum:raum,ab:0,fertig:0,mat:mat});z.bau.gold-=p.kosten;
+ if(w.wege&&w.wege.length){var WL=[],WP=[];for(i=0;i<w.wege.length;i+=3){var X3=um(k.x0+w.wege[i]),Y3=k.y0+w.wege[i+1];WL.push(X3,Y3,w.wege[i+2]);WP.push(X3,Y3)}B.planWege(z,WL,32);k.wege=k.wege.concat(WP);k.offen+=WP.length>>1}      // B4: Zuweg
  if(w.pb&&PB())PB().weg(z,w.pb);      // angenommen: Vorschlag aus dem Bericht erledigt
  return melde(z,nr,null,{id:w.id,kosten:p.kosten,felder:p.felder})}
 function befehl(z,art,w,nr){if(art==='ebBauen')return bauen(z,w,nr);if(art==='pbWeg'){if(AUS)return'off';return PB()&&PB().weg(z,w.pb)?null:'gone'}return null}
@@ -201,6 +219,6 @@ function anfrage(z,d,haken){function antwort(m){m.art='einzel';m.id=d.id;m.laeuf
   .then(function(D){var t=performance.now(),r=suchen(z,{id:d.bid,x:d.x,y:d.y,nicht:(d.nicht||[]).slice(0,MAX_NICHT),sperr:d.sperr||[],hand:d.hand||null,pb:d.pb|0},D);r.ms=performance.now()-t;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var EB={ATTR:ATTR,BUDE_X:BUDE_X,LMIN:LMIN,LMAX:LMAX,suchenAttr:suchenAttr,pruefenAttr:pruefenAttr,aAus:function(v){if(v!=null)AUS_A=!!v;return AUS_A},sb20:function(v){if(v!=null)SB20=!!v;return SB20},ZUWEG:ZUWEG,ARTEN:ARTEN,GRUPPE:GRUPPE,RAHMEN:RAHMEN,buden:buden,suchen:suchen,pruefen:pruefen,befehl:befehl,anfrage:anfrage,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var EB={LUDUS:LUDUS,ATTR:ATTR,BUDE_X:BUDE_X,LMIN:LMIN,LMAX:LMAX,suchenAttr:suchenAttr,pruefenAttr:pruefenAttr,aAus:function(v){if(v!=null)AUS_A=!!v;return AUS_A},sb20:function(v){if(v!=null)SB20=!!v;return SB20},ZUWEG:ZUWEG,ARTEN:ARTEN,GRUPPE:GRUPPE,RAHMEN:RAHMEN,buden:buden,suchen:suchen,pruefen:pruefen,befehl:befehl,anfrage:anfrage,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=EB;else root.AT3EINZELBAU=EB;
 })(typeof self!=='undefined'?self:this);

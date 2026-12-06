@@ -16,7 +16,7 @@ function t(k,w){var s=(T&&T[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join
 function esc(s){return O.esc(String(s))}
 function name(id){var g=KAT&&KAT[id];return g?g.name:id}
 // N12k1b: Skripte weiterer Attraktionen (je eine eigene Datei, trägt sich in root.AT3EINZEL_ATTR ein); fehlt eine, geht alles andere weiter
-var ATTR_SKRIPTE=['kampfgrube.js','tierschau.js','bad.js','sklavenmarkt.js','apothekebude.js'];      // N15e3b: Apotheke als Bude      // N12k6: Sklavenmarkt      // N12k3b: Menagerie und Beastrium · N12k4b: Massage und Bad
+var ATTR_SKRIPTE=['kampfgrube.js','tierschau.js','bad.js','sklavenmarkt.js','apothekebude.js','ludusbauten.js'];      // B4: Training Yard, Infirmary, Armoury, Cells      // N15e3b: Apotheke als Bude      // N12k6: Sklavenmarkt      // N12k3b: Menagerie und Beastrium · N12k4b: Massage und Bad
 function skr(src){return new Promise(function(ok){var d=root.document;if(!d||!d.createElement){ok(null);return}var s=d.createElement('script');var q='';[].forEach.call(d.getElementsByTagName('script'),function(x){var m=/einzelvorschlag\.js(\?v=[^&#]*)/.exec(x.src||'');if(m)q=m[1]});s.src=src+q;s.onload=function(){ok(1)};s.onerror=function(){ok(null)};d.head.appendChild(s)})}
 function laden(o){O=o;if(AUS)return Promise.resolve(null);return L||(L=Promise.all([o.json('sprache/einzelvorschlag-en.json'),o.json('daten/einzelbau.json'),o.json('daten/gebaeude.json'),
   o.json('daten/erfindungen.json').catch(function(){return null}),o.json('sprache/parkbericht-en.json'),o.json('daten/geistvorschau.json').catch(function(){return{tausch:{}}}),o.json('daten/lastpark.json').catch(function(){return null})].concat(ATTR_SKRIPTE.map(skr))).then(function(x){LPT=x[6];GV=x[5];T=x[0];ED=x[1];KAT={};(x[2].gebaeude||[]).forEach(function(g){KAT[g.id]=g});
@@ -71,9 +71,9 @@ function vorschau(d,notiz){var el=O.el();if(O.ist()!=='einzelbau'||!EV.offen)ret
  var w=d.bau,q=d.pruef||{},kann=!!(q.ok&&q.kosten<=d.gold),alt=verfuegbar(EV.e.gr);
  if(q.ok&&!kann&&!EV.pleite){EV.pleite=1;EV.sp=O.sag('pleite',{cost:(q.kosten|0)+' gold'})}var spz=zeile(EV.sp);EV.sp=null;
  if(KA&&!EV.handAn)KA.geh(O.um(d.X+(w.w>>1)),d.Y+(w.h>>1));geist(d,!!q.ok);
- var h='<b>'+esc(t('titel',{b:name(w.id)}))+'</b>'+spz+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(t(d.attr?tk()+'.inhalt':'inhalt',{b:name(w.id),w:w.w,h:w.h,l:w.lang|0}))+
+ var h='<b>'+esc(t('titel',{b:name(w.id)}))+'</b>'+spz+(notiz?'<br><span class="schlecht">'+esc(notiz)+'</span>':'')+'<br>'+esc(EV.e&&EV.e.inhalt?EV.e.inhalt(name(w.id),w):t(d.attr?tk()+'.inhalt':'inhalt',{b:name(w.id),w:w.w,h:w.h,l:w.lang|0}))+
   '<br><span class="leise">'+esc(t('geist'))+'</span><br>'+esc(d.attr?t(tk()+'.kosten',{f:q.felder|0,wg:q.wege|0,k:q.kosten|0}):t('kosten',{f:q.felder|0,k:q.kosten|0}))+'<br><b>'+esc(t('preis',{k:q.kosten|0,g:d.gold|0}))+'</b>'+
-  (q.bretter!=null&&q.vorrat?'<br>'+esc(t('material',{b:q.bretter|0,v:q.vorrat[0]|0})):'')+'<br><span class="leise">'+esc(t(d.attr?tk()+'.info':'bude.info'))+'</span>'+
+  (q.bretter!=null&&q.vorrat?'<br>'+esc(t('material',{b:q.bretter|0,v:q.vorrat[0]|0})):'')+'<br><span class="leise">'+esc(EV.e&&EV.e.info||t(d.attr?tk()+'.info':'bude.info'))+'</span>'+
   (d.hand?'<br><span class="leise">'+esc(t(d.attr?tk()+'.hand':'hand.hinweis'))+'</span>':'')+(q.ok?'':'<br><span class="schlecht">'+esc(t('nein',{g:q.grund}))+'</span>')+
   (kann||!q.ok?'':'<br><span class="schlecht">'+esc(t('nein.no_gold'))+'</span>')+(EV.handAn?'<br><b>'+esc(t('hand.tippen'))+'</b>':'')+
   '<br>'+knopf('evBauen','bauen',kann)+knopf('evAnderswo','anderswo')+(d.attr?'':knopf('evAnderes','anderes',alt.length>1))+knopf('evHand',EV.handAn?'hand.fertig':'vonhand')+knopf('evZu','abbrechen');

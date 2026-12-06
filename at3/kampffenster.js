@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='b9b2ccdf';
+var BUILD='0d4b6b54';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -120,6 +120,7 @@ var BUILD='b9b2ccdf';
    S.roster=(a.kader||[]).map(k=>{k.g.enemy=false;return k.g;});
    vorKampf=new Map(S.roster.map(g=>[String(g.id),g]));      // K0: 1.0 nimmt Tote nach dem Kampf aus dem Kader; ihre Daten (dead) kommen von hier
    S.aufstellung=JSON.parse(JSON.stringify((modus==='kampf'?a.termin&&a.termin.auf:a.auf)||{}));
+   if(a.lern)for(const k of ['training','strength','endurance','weapons','archery'])if(a.lern[k])S.buildings[k]=Math.max(S.buildings[k]|0,1);      // B4: Training Yard, Armoury (1.0: +3 % Lerntempo)
    S.gold=a.gold|0;S.day=(a.heute|0)+1;S.rng=(a.seed>>>0)||1;S.battle=null;
    festOffer=modus==='kampf'?JSON.parse(JSON.stringify(a.termin.offer)):null;
    const orig=A.offers;A.offers=function(){if(festOffer)return [festOffer];const o=orig.apply(this,arguments);o.forEach(x=>herkunft(x,a.orte));offersZuletzt=o;return o;};

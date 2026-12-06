@@ -151,10 +151,13 @@ function folgen(z,a,r,t,w){var tote=[],P=PERS();
 function kurz(z){var a=z.gla,r=a&&a.ar;if(!r)return null;var t=r.termin;
  return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,pb:PBR()?PBR().kurz(z):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length}:null}}
 function ortO(o){return{art:ART[o[1]],ortId:o[0],name:o[4],x:o[2],y:o[3]}}
+// B4: Lerntempo aus Training Yard und Armoury (Gebäudestufen von 1.0, ludusbauten.js), nur mit Park geladen
+function lernB4(z){if(!z.kb&&!z.prk)return null;if(!root.AT3LUDUSB){if(typeof module!=='undefined'&&module.exports)return require('./ludusbauten.js').lernen(z);
+  if(typeof root.importScripts==='function'){try{root.importScripts('ludusbauten.js'+(root.location&&root.location.search||''))}catch(e){}}}return root.AT3LUDUSB?root.AT3LUDUSB.lernen(z):null}
 // Volle Daten fürs Kampffenster (nur auf Nachfrage): Kader (alle lebenden Gladiatoren mit 1.0-Daten), gespeicherte Aufstellung, Orte nah/fern, Termin mit Angebot
 function daten(z){var a=z.gla,r=a&&a.ar;if(!r||!z.per)return null;var P=PERS(),K=[];
  for(var i=0;i<z.per.p.length;i++){var id=z.per.p[i].id,p=a.per[id];if(!p||!p.g||(p.zustand&&p.zustand.tot)||p.g.dead)continue;K.push({pid:id,g:p.g,her:p.her,geb:p.geb})}
- return JSON.parse(JSON.stringify({kader:K,auf:r.auf,orte:{nah:a.orte.map(ortO),fern:r.fern.map(ortO)},termin:r.termin,heute:tag(z),gold:z.bau?z.bau.gold:BAU().START_GOLD}))}
+ return JSON.parse(JSON.stringify({kader:K,auf:r.auf,orte:{nah:a.orte.map(ortO),fern:r.fern.map(ortO)},termin:r.termin,lern:lernB4(z),heute:tag(z),gold:z.bau?z.bau.gold:BAU().START_GOLD}))}
 
 function abdruck(r,f){if(!r){f(-1);return}f(r.platz?1:0);f(r.ax);f(r.ay);f(r.n);f(r.da);f(r.fern.length);var t=r.termin;f(t?t.tag:-1);f(t?t.zu:-1);f(t?t.ids.length:0);if(t)t.ids.forEach(f);
  f(Object.keys(r.buch.erledigt).length);f(r.leichen.length);r.leichen.forEach(function(l){f(l.id);f(l.x);f(l.y);f(l.bis)});f(r.gef.length);

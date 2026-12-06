@@ -139,7 +139,7 @@ function l3Null(){var BZ=G.Beasts;if(BZ){if(BZ.stats)BZ.stats={tears:0,snaps:0,r
 KK.l3Null=l3Null;
 KK.arena=function(w){
  vorbereiten();zusatzArena();l3Null();
- var M=G.MG,S=M.s,A=G.Aufstellung,AN=G.AN,altZufall=Math.random,z=(w.seed>>>0)^0x9e3779b9,altRoster=S.roster;
+ var M=G.MG,S=M.s,A=G.Aufstellung,AN=G.AN,altZufall=Math.random,z=(w.seed>>>0)^0x9e3779b9,altRoster=S.roster,altBau=S.buildings;S.buildings=KK.lernBau(altBau,w.lern);
  var st=JSON.parse(JSON.stringify(w.auf||{}));['lineup','vows','fallen','log'].forEach(function(k){if(!Array.isArray(st[k]))st[k]=[];});if(typeof st.fame!=='number')st.fame=0;if(st.hero===undefined)st.hero=null;
  S.roster=(w.kader||[]).map(function(g){g=JSON.parse(JSON.stringify(g));g.enemy=false;return g;});S.day=(w.heute|0)+1;S.rng=(w.seed>>>0)||1;S.battle=null;
  var GG=function(id){return S.roster.find(function(g){return g.id===id;});};
@@ -168,22 +168,24 @@ KK.arena=function(w){
   return {auftrag:w.id,arena:1,praemie:Math.max(0,Math.round(+r.gold||0)),gewonnen:r.won?1:0,auf:st,angesehen:false,spekt:+r.spect||0,ruhmMul:+r.fameMul||1,
    sieger:out.winner,zeit:out.time,einheiten:out.units.map(function(u){return {key:String(u.key),art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',g:u.team===0?ersetze(GV(u.key)):null};})};
- }finally{Math.random=altZufall;S.battle=null;S.roster=altRoster;}};
+ }finally{Math.random=altZufall;S.battle=null;S.roster=altRoster;S.buildings=altBau;}};
+// B4: Gebäudestufen von 1.0 (+3 % Lerntempo je Stufe, data.js) für Training Yard und Armoury; ohne lern unverändert
+KK.lernBau=function(alt,lern){var b={};for(var k in alt)b[k]=alt[k];if(lern)['training','strength','endurance','weapons','archery'].forEach(function(k){if(lern[k])b[k]=Math.max(b[k]|0,1);});return b;};
 
 // ---------- G9d3: tägliche Heilung wie 1.0 (Thomas 17.11.2026: „Heilen wie 1.0“) ----------
 // Ruft den unveränderten Tageswechsel aus data.js (KK.tagRoh, siehe KK.lade) für die übergebenen Gladiatoren auf. Was der Tageswechsel sonst noch anfasst
-// (Markt, Sponsor, Verkäufe, Haushalt), ist für diese Dauer abgeschaltet und wird danach zurückgesetzt. Kein Spital, keine Behandlung (gibt es in AT3 noch nicht).
+// (Markt, Sponsor, Verkäufe, Haushalt), ist für diese Dauer abgeschaltet und wird danach zurückgesetzt. Spital (hospital 1) nur mit fertiger Infirmary (w.spital, B4), keine Behandlung.
 // wunsch {tag (AT3-Spieltag), tage (1–30), gs:[g …]} → [{g, hp (Gesundheit 0–100 wie 1.0 health), ruht (schwer verletzt nach den Kasernenregeln aus 1.0)}]
 // Schwer verletzt = 1.0 M.army.eligibility meldet eine Verletzungsursache (Körperteil, Gesundheit, Schwere, Blutung, Bruch); Erschöpfung, Reserve usw. zählen nicht.
 var NICHT_VERLETZT=/Erschöpfung|Reserve|geschont|Schmiedelehre|nicht aktiv/;
 KK.verletzt=function(g){var M=G.MG;try{var e=M.army&&M.army.eligibility?M.army.eligibility(g):{ok:true,causes:[]};return (e.causes||[]).some(function(c){return !NICHT_VERLETZT.test(c);});}catch(e){return false;}};
 KK.heile=function(w){
  vorbereiten();if(!KK.tagRoh)throw new Error('Tageswechsel aus data.js fehlt');
- var M=G.MG,S=M.s,tage=Math.max(1,Math.min(30,w.tage|0)),alt={roster:S.roster,day:S.day,lastMarket:S.lastMarket,sponsor:S.sponsor,battle:S.battle,rng:S.rng},cs=M.chargeSold,hd=M.householdDay;
- try{M.chargeSold=null;M.householdDay=null;S.battle=null;S.sponsor=null;S.day=Math.max(0,(w.tag|0)-tage);S.lastMarket=S.day+1e9;
+ var M=G.MG,S=M.s,tage=Math.max(1,Math.min(30,w.tage|0)),alt={roster:S.roster,day:S.day,lastMarket:S.lastMarket,sponsor:S.sponsor,battle:S.battle,rng:S.rng},cs=M.chargeSold,hd=M.householdDay,hosp=S.buildings.hospital;
+ try{S.buildings.hospital=w.spital?1:0;M.chargeSold=null;M.householdDay=null;S.battle=null;S.sponsor=null;S.day=Math.max(0,(w.tag|0)-tage);S.lastMarket=S.day+1e9;
   S.roster=(w.gs||[]).map(function(g){return JSON.parse(JSON.stringify(g));});KK.tagRoh(tage);
   return S.roster.map(function(g){return {g:g,hp:Math.max(0,Math.min(100,Math.round(M.health(g)))),ruht:g.dead?0:KK.verletzt(g)?1:0};});}
- finally{M.chargeSold=cs;M.householdDay=hd;S.roster=alt.roster;S.day=alt.day;S.lastMarket=alt.lastMarket;S.sponsor=alt.sponsor;S.battle=alt.battle;S.rng=alt.rng;}};
+ finally{S.buildings.hospital=hosp;M.chargeSold=cs;M.householdDay=hd;S.roster=alt.roster;S.day=alt.day;S.lastMarket=alt.lastMarket;S.sponsor=alt.sponsor;S.battle=alt.battle;S.rng=alt.rng;}};
 
 // ---------- K0: Medicus wie 1.0 (Thomas 18.11.2026: Stufen und Kosten wie 1.0, Gebäude am festen Platz, keine Automatik) ----------
 // Unverändertes treat() und medicalCost() aus data.js: Stufe 1 „Medicus“, 2 „Premium“, 3 „Special care“ (medic.js TIER), danach heilt der Tageswechsel (KK.heile)

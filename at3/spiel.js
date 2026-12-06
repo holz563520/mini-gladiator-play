@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='b9b2ccdf', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0d4b6b54', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -974,7 +974,7 @@ function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;if(window
  // G9d3 Heilung wie 1.0: neuer Spieltag → alle Lebenden im Kampfkern heilen (KA.heile, Tageswechsel aus data.js), Ergebnis mit glaHeil zurück. Einmal je Spieltag.
  var h=GLAD&&GLAD.heil;if(h&&heilWarte!==h.tag){heilWarte=h.tag;
   Promise.all([anschluss(),KERN.glaDaten({heil:1})]).then(function(r){var KA=r[0],D=r[1];if(!D||D.tag!==h.tag||!D.liste.length){if(D&&D.tag===h.tag)KERN.befehl('glaHeil',{tag:h.tag,liste:[]});return null}
-   return KA.heile({tag:h.tag,tage:h.tage,gs:D.liste.map(function(e){return e.g})},'',V).then(function(H){var nach={};H.forEach(function(x){if(x&&x.g)nach[String(x.g.id)]=x});
+   return KA.heile({tag:h.tag,tage:h.tage,spital:h.spital|0,gs:D.liste.map(function(e){return e.g})},'',V).then(function(H){var nach={};H.forEach(function(x){if(x&&x.g)nach[String(x.g.id)]=x});
     KERN.befehl('glaHeil',{tag:h.tag,liste:D.liste.map(function(e){var x=nach[String(e.g.id)];return x?{pid:e.pid,gv:e.gv,g:x.g,hp:x.hp,ruht:x.ruht}:null}).filter(Boolean)})})})
    .catch(function(e){heilWarte=-1;console.warn('Heilung:',e)})}
  var b=GLAD&&GLAD.braucht;if(b){var key=b.tag+':'+b.lot+':'+b.start;if(glaWarte!==key){glaWarte=key;
@@ -1196,7 +1196,7 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
 function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.laedt');var D=null;
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
  Promise.all([anschluss(),KERN.glaDaten({arena:1})]).then(function(r){var KA=r[0];D=r[1];if(!D||(modus==='kampf'&&!D.termin))throw new Error('no data');
-  var a={id:modus==='kampf'?'arena-'+D.termin.id:'arena-wahl-'+Date.now(),modus:modus,kader:D.kader.map(function(k){return{g:k.g}}),auf:D.auf,orte:D.orte,heute:D.heute,gold:D.gold,
+  var a={id:modus==='kampf'?'arena-'+D.termin.id:'arena-wahl-'+Date.now(),modus:modus,kader:D.kader.map(function(k){return{g:k.g}}),auf:D.auf,orte:D.orte,heute:D.heute,lern:D.lern,gold:D.gold,
    seed:modus==='kampf'?D.termin.seed:1,termin:D.termin};
   return KA.fenster(a,{basis:'',v:V,pause:arenaPause,weiter:arenaWeiter})}).then(function(erg){
   if(modus==='wahl'&&erg&&erg.termin){var T=erg.termin,P={};D.kader.forEach(function(k){P[String(k.g.id)]=k.pid});
@@ -1224,7 +1224,7 @@ function arenaFrage(){var A=GLAD&&GLAD.arena,T=A&&A.termin;if(!T||ARENA_OFFEN||$
 function arenaNurErgebnis(){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.rechnet');var D=null;
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
  Promise.all([anschluss(),KERN.glaDaten({arena:1})]).then(function(r){var KA=r[0];D=r[1];if(!D||!D.termin)throw new Error('no data');
-  return KA.arena({id:'arena-'+D.termin.id,seed:D.termin.seed,kader:D.kader.map(function(k){return k.g}),auf:D.termin.auf||D.auf,offer:D.termin.offer,heute:D.heute},'',V)}).then(function(erg){fin();
+  return KA.arena({id:'arena-'+D.termin.id,seed:D.termin.seed,kader:D.kader.map(function(k){return k.g}),auf:D.termin.auf||D.auf,offer:D.termin.offer,heute:D.heute,lern:D.lern},'',V)}).then(function(erg){fin();
   if(!erg)return;if(erg.fehler){$('weltInfo').textContent=erg.fehler==='unfit'?t('arena.unfit',{n:erg.name}):t('arena.nein.nobody2');arenaAuto='';return}
   arenaSenden(D,erg);BERICHT={erg:erg,id:D.termin.id,label:D.termin.label,skulls:D.termin.skulls};arenaBericht();
   var txt=t(erg.gewonnen?'arena.sieg':'arena.niederlage',{g:erg.praemie|0});$('weltInfo').textContent=txt;sprich(txt)},
@@ -1265,7 +1265,8 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(!/[?&]n15e3b?=0/.test(location.search)&&e.info&&e.info.kb&&e.info.id==='apothecary-stall'&&!e.info.haus&&e.info.baustelle==null&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15e3b: Apotheke im Park → Rezepturfenster
+function festKarte(e){if(e.info&&e.info.kb&&!e.info.haus&&e.info.baustelle==null&&window.AT3LUDUSB&&AT3LUDUSB.karte(e.info,{el:$('karte'),esc:esc,glad:GLAD,name:OBJTXT[e.art+'.name']?OBJTXT[e.art+'.name'].replace(/ [ENW]$/,''):e.info.id,medicus:function(){medicusKarte()},markt:function(i){MK.rev=null;MK.i=i;marktKarte()}})){window.AT3SPIEL.angetippt='ludusbau';return true}      // B4: Training Yard, Infirmary, Armoury, Cells
+if(!/[?&]n15e3b?=0/.test(location.search)&&e.info&&e.info.kb&&e.info.id==='apothecary-stall'&&!e.info.haus&&e.info.baustelle==null&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15e3b: Apotheke im Park → Rezepturfenster
 if(!N12K3C_AUS&&e.info&&e.info.kb&&(e.info.id==='menagerie'||e.info.id==='beastrium')&&!e.info.haus){objektKarte(e.art);return true}      // N12k3c2: Tierschau des Parks (auch First Person)
 if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K4C_AUS&&e.info&&e.info.kb&&(e.info.id==='arena-bath'||e.info.id==='massage')&&!e.info.haus){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1 · N12k4c1: Bad und Massage mit eigener Objektkarte
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
@@ -1332,7 +1333,7 @@ function marktKarte(still,neuBild){var G2=GLAD,e=$('karte'),info=OBJTXT['markt-s
  if(still&&!neuBild&&e.dataset.mk===G2.tag+':'+i+':'+n+':'+G2.gold+':'+MK.quote)return;e.dataset.mk=G2.tag+':'+i+':'+n+':'+G2.gold+':'+MK.quote;MK.zeige=i;
  var spruch=MK.quote||anpreisen(k);
  h+='<div class="mk-karte"><b class="leise">'+esc(K.kopf.replace('{n}',n).replace('{m}',lot.length))+'</b><p class="mk-quote"><b>'+esc(H.name)+':</b> “'+esc(spruch)+'”</p>'+
-  '<div class="mk-reiter">'+lot.map(function(x,j){var r=['I','II','III','IV','V'][j]||String(j+1);return x?'<button class="knopf klein" data-zeig="'+j+'" aria-pressed="'+(j===i)+'">'+r+'</button>':'<span class="mk-weg" title="'+esc(K.verkauft)+'">'+r+'</span>'}).join('')+'</div>'+
+  '<div class="mk-reiter">'+lot.map(function(x,j){var r=['I','II','III','IV','V','VI','VII','VIII'][j]||String(j+1);return x?'<button class="knopf klein" data-zeig="'+j+'" aria-pressed="'+(j===i)+'">'+r+'</button>':'<span class="mk-weg" title="'+esc(K.verkauft)+'">'+r+'</span>'}).join('')+'</div>'+
   kopfHtml(k,c,false)+'<p class="mk-traits"><span>'+esc(K.eigenschaften)+': ?</span></p><p class="leise">'+esc(K.verdeckt)+'</p>'+
   '<div class="mk-kauf"><span class="leise">'+esc(K.preis.replace('{p}',G2.preis).replace('{g}',G2.gold))+'</span><button class="knopf klein" data-kauf="'+i+'"'+(G2.gold<G2.preis?' disabled':'')+'>'+esc(K.kaufen.replace('{p}',G2.preis))+'</button></div></div>';
  e.innerHTML=h;zeichneBild(e);

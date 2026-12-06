@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 39027,
+ "typMax": 40015,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -57693,6 +57693,150 @@
    "name": "Bath Steam",
    "status": "uebernommen",
    "datei": "obj/bad-dampf.json"
+  },
+  {
+   "id": "ludus-training-sued",
+   "version": 1,
+   "typ": 40000,
+   "kat": "anlage",
+   "name": "Training Yard",
+   "status": "uebernommen",
+   "datei": "obj/ludus-training-sued.json"
+  },
+  {
+   "id": "ludus-training-ost",
+   "version": 1,
+   "typ": 40001,
+   "kat": "anlage",
+   "name": "Training Yard E",
+   "status": "uebernommen",
+   "datei": "obj/ludus-training-ost.json"
+  },
+  {
+   "id": "ludus-training-nord",
+   "version": 1,
+   "typ": 40002,
+   "kat": "anlage",
+   "name": "Training Yard N",
+   "status": "uebernommen",
+   "datei": "obj/ludus-training-nord.json"
+  },
+  {
+   "id": "ludus-training-west",
+   "version": 1,
+   "typ": 40003,
+   "kat": "anlage",
+   "name": "Training Yard W",
+   "status": "uebernommen",
+   "datei": "obj/ludus-training-west.json"
+  },
+  {
+   "id": "ludus-infirmary-sued",
+   "version": 1,
+   "typ": 40004,
+   "kat": "anlage",
+   "name": "Infirmary",
+   "status": "uebernommen",
+   "datei": "obj/ludus-infirmary-sued.json"
+  },
+  {
+   "id": "ludus-infirmary-ost",
+   "version": 1,
+   "typ": 40005,
+   "kat": "anlage",
+   "name": "Infirmary E",
+   "status": "uebernommen",
+   "datei": "obj/ludus-infirmary-ost.json"
+  },
+  {
+   "id": "ludus-infirmary-nord",
+   "version": 1,
+   "typ": 40006,
+   "kat": "anlage",
+   "name": "Infirmary N",
+   "status": "uebernommen",
+   "datei": "obj/ludus-infirmary-nord.json"
+  },
+  {
+   "id": "ludus-infirmary-west",
+   "version": 1,
+   "typ": 40007,
+   "kat": "anlage",
+   "name": "Infirmary W",
+   "status": "uebernommen",
+   "datei": "obj/ludus-infirmary-west.json"
+  },
+  {
+   "id": "ludus-armoury-sued",
+   "version": 1,
+   "typ": 40008,
+   "kat": "anlage",
+   "name": "Armoury",
+   "status": "uebernommen",
+   "datei": "obj/ludus-armoury-sued.json"
+  },
+  {
+   "id": "ludus-armoury-ost",
+   "version": 1,
+   "typ": 40009,
+   "kat": "anlage",
+   "name": "Armoury E",
+   "status": "uebernommen",
+   "datei": "obj/ludus-armoury-ost.json"
+  },
+  {
+   "id": "ludus-armoury-nord",
+   "version": 1,
+   "typ": 40010,
+   "kat": "anlage",
+   "name": "Armoury N",
+   "status": "uebernommen",
+   "datei": "obj/ludus-armoury-nord.json"
+  },
+  {
+   "id": "ludus-armoury-west",
+   "version": 1,
+   "typ": 40011,
+   "kat": "anlage",
+   "name": "Armoury W",
+   "status": "uebernommen",
+   "datei": "obj/ludus-armoury-west.json"
+  },
+  {
+   "id": "ludus-cells-sued",
+   "version": 1,
+   "typ": 40012,
+   "kat": "anlage",
+   "name": "Cells",
+   "status": "uebernommen",
+   "datei": "obj/ludus-cells-sued.json"
+  },
+  {
+   "id": "ludus-cells-ost",
+   "version": 1,
+   "typ": 40013,
+   "kat": "anlage",
+   "name": "Cells E",
+   "status": "uebernommen",
+   "datei": "obj/ludus-cells-ost.json"
+  },
+  {
+   "id": "ludus-cells-nord",
+   "version": 1,
+   "typ": 40014,
+   "kat": "anlage",
+   "name": "Cells N",
+   "status": "uebernommen",
+   "datei": "obj/ludus-cells-nord.json"
+  },
+  {
+   "id": "ludus-cells-west",
+   "version": 1,
+   "typ": 40015,
+   "kat": "anlage",
+   "name": "Cells W",
+   "status": "uebernommen",
+   "datei": "obj/ludus-cells-west.json"
   }
  ]
 }
