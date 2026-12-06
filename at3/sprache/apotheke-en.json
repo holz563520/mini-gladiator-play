@@ -42,5 +42,16 @@
  "log.2p": "Day {tag}: {ort} banned “{rez}”. The town has discovered it has a problem.",
  "log.3": "Day {tag}: “{rez}” brewed and bottled.",
  "log.4": "Day {tag}: “{rez}” retired. Quietly.",
- "warte": "The runners go out at dawn."
+ "warte": "The runners go out at dawn.",
+ "spalte.art": "Trade",
+ "art.0": "Sell",
+ "art.1": "Free samples",
+ "art.2": "Cheap in the rookery",
+ "ku": "regulars: {l}",
+ "ku.droge": "{d} {n}",
+ "ohneElend": "no rookery, the cheap stuff walks past",
+ "kosten": "Free samples have cost you {g} gold so far. Generosity is an investment.",
+ "log.5": "Day {tag}: “{rez}” now goes out differently. The runners adjust their smiles.",
+ "log.6": "Day {tag}: {w} gold of samples handed out. The first one is always free.",
+ "artInfo": "Free samples cost you the stock but make regulars. Cheap in the rookery sells twice as much at half price to people with nothing else. Regulars buy every day at full price from a tonic of the same drug that sells, and do not ask about the price."
 }

@@ -206,6 +206,15 @@ if(!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OF
  SHAPES_BY.gobi={mark:'collar',collarW:.8,L:40,leg:1.1,bulk:.86,hump:3.2,belly:-.6,neck:12.5,headS:1,snout:1.04,ear:1.05,stop:.95,claw:3.2,shag:.4,legW:.9,legMix:.6,tail:.8};
  SHAPES_BY.isabelline={mark:'collar',collarW:1.1,L:41,leg:1.02,bulk:.95,hump:3.8,neck:12,headS:1.06,snout:1,ear:1.18,stop:1,claw:3.9,shag:1.3,legW:.97,tail:.9};
  SHAPES_BY.syrian={mark:'patch',L:42,leg:1.01,bulk:.97,hump:4.1,neck:12,headS:1.07,snout:1.02,ear:1.05,stop:1,claw:3.6,shag:1.05,legW:.98};}
+// B22 Braunbären Asien 2 (Bauart G, Kopf 'br'). Tien-Shan-Bär: mittelgroß, hellbraun bis rötlich, auffällig lange weiße Krallen (claw, Fellfarbe
+// claw fast weiß), oft hellere Vorderbeine nicht. Tibetischer Blaubär: dichtes langes zotteliges Fell, schwarzbraun mit bläulichem Schimmer
+// (light blaugrau), breiter heller gelbbrauner Kragen über Schultern und Brust (BAER.MARKS.collar aus B21 mit breitem collarW).
+// Sibirischer Braunbär: groß und schwer, dunkelbraun bis fast schwarz, langes dichtes Fell, langer Schädel (snout), hoher Buckel.
+const B22_OFF=typeof location!=='undefined'&&/[?&]baerB22=0/.test(location.search);// Notausschalter ?baerB22=0 (mit ?baerB21=0 usw. ebenfalls aus)
+if(!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.tianshan={L:42,leg:1.03,bulk:.98,hump:4.2,neck:12.5,headS:1.07,snout:1.02,ear:1.08,stop:1,claw:4.8,shag:1.05,legW:.99};
+ SHAPES_BY.tibetanblue={mark:'collar',collarW:1.7,L:42,leg:.99,bulk:1,hump:4.3,neck:12,headS:1.08,snout:1.06,ear:1.12,stop:.95,claw:3.8,shag:1.55,legW:1,tail:.9};
+ SHAPES_BY.siberian={L:45,leg:.98,bulk:1.06,hump:4.5,belly:.5,neck:13,headS:1.13,snout:1.12,ear:.92,stop:.9,claw:3.7,shag:1.3,legW:1.05};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');

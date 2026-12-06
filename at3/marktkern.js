@@ -29,6 +29,7 @@ importScripts.apply(self,DATEIEN.filter(function(d){return !self[d[1]]}).map(fun
 var G=self.AT3WG, ON=self.AT3ORTSNAMEN, O=self.AT3ORTE, AP=self.AT3POSTEN, LW=self.AT3LANDW, WA=self.AT3WACHSTUM, MK=self.AT3MARKT;
 var N15B=!/[?&]n15b=0/.test(Q);var N15B2C=!/[?&]n15b2c=0/.test(Q);var N15B2C2=!/[?&]n15b2c2=0/.test(Q),LADE=null,SFORM=1;   // N15b2c: echte Ankunft und Rast (aus: wieder geschätzt wie N15b2a)
 if(N15B)importScripts.apply(self,[['wegsuche.js','AT3WEG'],['reisen.js','AT3REISEN'],['reisegruende.js','AT3REISEGRUND'],['handel.js','AT3HANDEL']].filter(function(d){return !self[d[1]]}).map(function(d){return d[0]+Q}));
+var N15E4=!/[?&]n15e4=0/.test(Q);   // N15e4a
 var N15C=!/[?&]n15c=0/.test(Q);if(N15C&&!self.AT3STADTR)importScripts('stadtrechnung.js'+Q);var SR=N15C?self.AT3STADTR:null,SD=null,S=null;
 var N15E2=N15C&&!/[?&]n15e2=0/.test(Q);if(N15E2&&!self.AT3VERBOTE)importScripts('verbote.js'+Q);var VBM=N15E2?self.AT3VERBOTE:null;   // N15e2a: Verbote je Stadt (verbote.js), ?n15e2=0 aus   // N15c: Stufen, Elendsviertel, Vices (stadtrechnung.js)
 var SU=self.AT3WEG,RS=self.AT3REISEN,RG=self.AT3REISEGRUND,HA=self.AT3HANDEL;
@@ -209,6 +210,7 @@ function nachricht(d){
  else if(d.art==='einkauf'&&EKA){fragen.push({id:d.id,k:-1,ek:1,zellen:Array.prototype.slice.call(d.zellen||[],0,16),waren:Array.prototype.slice.call(d.waren||[],0,8).map(String),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N12b2a
  else if(d.art==='ekKauf'&&EKA){if(M&&(!H||PH>0))kaufen(d.l)}   // N12b2a: Kauf des Parks senkt den Vorrat
  else if(d.art==='suchtstat')antwortSuchtStat(d);   // N15e5
+ else if(d.art==='anfix'){var SRA=self.AT3STADTR;if(N15E4&&N15C&&M&&S&&SRA&&SRA.anfix&&Array.isArray(d.l)&&Array.isArray(d.waren)){var AL=d.l.slice(0,4*64),c=0;for(var ai=0;ai+3<AL.length;ai+=4){var ak=kVon(AL[ai]);if(ak<0)continue;if(!H)vor(ak);else if(!M.hat[ak])continue;var aw=String(d.waren[AL[ai+1]|0]||''),av=-1;for(var vv=0;vv<SD.NV;vv++)if(SD.V[vv].ware===aw)av=vv;if(SRA.anfix(SD,S,ak,av,AL[ai+2],AL[ai+3]))c++}ST.anfix=(ST.anfix|0)+c}}   // N15e4a: Stammkunden der Apotheke werden Abhängige im Ort
  else if(d.art==='einfluss')antwortEinfluss(d);   // N17a
  else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),sart:d.sart,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
  else if(d.art==='routen'||d.art==='route'){var RR=null;if(HW&&H&&M&&PH>0){var t0=performance.now();if(d.art==='routen'&&Array.isArray(d.box)&&d.box.length===4)RR=HW.routen(H,MD,pkt,d.box.map(Number),G.GW*G.ZF,d.max|0);   // N15d1: Handelswege im Ausschnitt, Händler einer Strecke

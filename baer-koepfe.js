@@ -146,6 +146,22 @@ BAER.COATS.syrian=[
  {id:'straw',name:'Straw Blond, Dark Mane',w:4,base:'#a98a5e',light:'#cdb486',shade:'#7e6644',dark:'#3f3121',muzzle:'#c4a986',patch:'#5c4630',claw:'#eee4cc'},
  {id:'greybrown',name:'Grey Brown, Dark Mane',w:2,base:'#87765f',light:'#aa9a82',shade:'#645746',dark:'#332c22',muzzle:'#b3a28a',patch:'#4e4334',claw:'#e6dcc4'},
  {id:'pale',name:'Pale Straw',w:1,base:'#bfa47a',light:'#ddc9a2',shade:'#8f7958',dark:'#4a3d2a',muzzle:'#d1bb98',patch:'#7a6246',claw:'#f0e8d4'}];
+// ---------------------------------------------------------------- Braunbären Asien 2 (Bauart G, B22), Kopf 'br'
+// Tien-Shan-Bär: hellbraun bis rötlich, Krallen fast weiß und sehr lang
+BAER.COATS.tianshan=[
+ {id:'lightbrown',name:'Light Brown',w:4,base:'#8e6a45',light:'#b8946a',shade:'#674c31',dark:'#36271a',muzzle:'#bc9e7a',claw:'#f4f0e4'},
+ {id:'reddish',name:'Reddish Brown',w:3,base:'#8c5a36',light:'#b48258',shade:'#663f25',dark:'#352013',muzzle:'#b8936e',claw:'#f2ede0'},
+ {id:'fawn',name:'Fawn',w:1,base:'#a3845c',light:'#c7aa80',shade:'#7a6143',dark:'#3f3222',muzzle:'#cbb290',claw:'#f6f2e8'}];
+// Tibetischer Blaubär: schwarzbraun mit bläulichem Schimmer (light blaugrau), breiter gelbbrauner Kragen (collar) über Schultern und Brust
+BAER.COATS.tibetanblue=[
+ {id:'blue',name:'Blue-black, Tawny Collar',w:4,base:'#2e2a2b',light:'#5d6670',shade:'#1f1c1d',dark:'#0e0d0e',muzzle:'#9b8a72',collar:'#a4875c',claw:'#d6cdbd'},
+ {id:'brown',name:'Black-brown, Tawny Collar',w:2,base:'#35291f',light:'#5f5a58',shade:'#251c15',dark:'#110c09',muzzle:'#a08a6c',collar:'#ad8b5c',claw:'#d4cab8'},
+ {id:'grey',name:'Slate, Pale Collar',w:1,base:'#3b3a3d',light:'#6f7883',shade:'#29282b',dark:'#121214',muzzle:'#a8998a',collar:'#bba07a',claw:'#dcd4c6'}];
+// Sibirischer Braunbär: dunkelbraun bis fast schwarz, langes dichtes Fell
+BAER.COATS.siberian=[
+ {id:'dark',name:'Dark Brown',w:4,base:'#45301f',light:'#6a4d33',shade:'#302115',dark:'#170f09',muzzle:'#8e7254',claw:'#ccbc98'},
+ {id:'blackish',name:'Nearly Black',w:3,base:'#2b2019',light:'#4c3b2e',shade:'#1d1510',dark:'#0b0806',muzzle:'#7f6852',claw:'#c4b492'},
+ {id:'brown',name:'Brown',w:1,base:'#5c4029',light:'#82603f',shade:'#412c1c',dark:'#22160d',muzzle:'#a08060',claw:'#d4c4a0'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut
