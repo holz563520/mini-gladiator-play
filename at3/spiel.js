@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='406f6e44', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='2cf5c840', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -707,7 +707,10 @@ function einkaufMarkt(E){if(!N12B2||!E||!KARTE)return;
   KARTE.einkaufPreise(E.frage,E.waren).then(function(a){EKM.lauf=0;if(!a||!a.preise||!a.preise.length)return;var l=[];
    a.preise.forEach(function(x){l.push(x.zelle);[x.b,x.p,x.v,x.g].forEach(function(F){for(var j=0;j<6;j++)l.push(+F[j]||0)})});KERN.befehl('einkaufMarkt',{tag:tg,l:l.slice(0,25*3)})},function(){EKM.lauf=0})}}
 function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);if(WAREN&&WAREN.apo&&window.AT3APOUI)window.AT3APOUI.neu(WAREN.apo,KERN,KARTE);      // N15e3a: Apotheke
- window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen()}
+ window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen();plZeigen()}
+// B0 Parkleiste (parkleiste.js): Gold, Mahlzeiten und Wasser in Tagen, Ruhm, Arbeitsstätten; Antippen öffnet die Warenliste. Notausschalter ?b0=0
+var PL=null;function plZeigen(j){if(!PL&&window.AT3PARKLEISTE&&$('parkLeiste'))PL=window.AT3PARKLEISTE.neu({el:$('parkLeiste'),t:t,esc:esc,
+ quelle:function(){return{gold:bauStand.gold,waren:WAREN,ruhm:sb17Ruhm()}},auf:function(){var k=$('warenKnopf');if($('warenLeiste').hidden&&!k.disabled)k.click()}});if(PL)PL.zeigen(j)}
 function warenAnschliessen(){var k=$('warenKnopf');k.textContent=t('waren.knopf');k.onclick=function(){var an=!!$('warenLeiste').hidden;$('warenLeiste').hidden=!an;k.setAttribute('aria-pressed',an?'true':'false');if(an){warenZeigen();try{$('warenLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}}
 // G8: Warenliste aus den Zahlen ab Stelle o (nw Waren), Nullen von Stamm und Fleisch weggelassen
 function warenListe(a,o,nw){var L=[];for(var w=0;w<nw;w++){var v=a[o+w];if(v||w<4)L.push(t('ware.'+w)+' '+v)}return L.join(' · ')}
@@ -741,7 +744,7 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
   for(i=0;i<W.lager.length&&i<6;i++){var L=W.lager[i];h+='<p class="leise"><a href="#" data-geh="'+L[1]+','+L[2]+'">'+esc(t('waren.lager',{n:L[0]}))+'</a> '+esc(t('waren.inhalt',{liste:warenListe(L,4,NW),k:L[3]}))+'</p>'}
   for(i=0;i<W.stapel.length&&i<4;i++){var S2=W.stapel[i];h+='<p class="leise"><a href="#" data-geh="'+S2[1]+','+S2[2]+'">'+esc(t('waren.stapel'))+'</a> '+esc(t('waren.inhalt0',{liste:warenListe(S2,3,NW)}))+'</p>'}
   var KT=W.ket;if(KT){var AN=['','','werkstatt','','kueche','jagdhuette'];h+='<p class="leise">'+esc(t('ketten.tag',{n:KT.tag}))+' · '+esc(t('ketten.ziel',{a:KT.soll[0],c:KT.soll[2],d:KT.soll[3],e:KT.soll[4],f:KT.soll[5]}))+'</p>';
-   for(i=0;i<KT.werk.length&&i<6;i++){var Wk=KT.werk[i];h+='<p class="leise"><a href="#" data-geh="'+Wk[2]+','+Wk[3]+'">'+esc(t('ketten.werk',{name:t('bau.art.'+AN[Wk[1]]),n:Wk[0]}))+'</a> '+esc(warenListeVoll(Wk,4,NW))+'</p>'}
+   for(i=0;i<KT.werk.length&&i<6;i++){var Wk=KT.werk[i];h+='<p class="leise"><a href="#" data-geh="'+Wk[2]+','+Wk[3]+'">'+esc(t('ketten.werk',{name:t('bau.art.'+AN[Wk[1]]),n:Wk[0],liste:''}))+'</a> '+esc(warenListeVoll(Wk,4,NW))+(KT.ws&&KT.ws[i]!=null&&window.AT3PARKLEISTE&&!/[?&]b0=0/.test(location.search)?' · <b'+((KT.ws[i]&15)===2?' class="schlecht"':'')+'>'+esc(window.AT3PARKLEISTE.status(KT.ws[i],t))+'</b>':'')+'</p>'}
    var ez=[],EG=W.ek&&W.ek.gek||[];for(w=0;w<NW;w++)if(W.erz[w]-(EG[w]||0)>0)ez.push(t('ware.'+w)+' '+(W.erz[w]-(EG[w]||0)));      // N12b1: Gekauftes zählt nicht als erzeugtif(ez.length)h+='<p class="leise">'+esc(t('ketten.erz',{liste:ez.join(' · ')}))+'</p>';
    for(var bit=1;bit<=128;bit*=2)if(KT.hin&bit)h+='<p class="karte">'+esc(t('ketten.hin.'+bit))+'</p>'}}
  if(W.ek)h+=einkaufHtml(W.ek,NW);      // N12b1: Verwalter und Karawanen
@@ -1393,7 +1396,7 @@ function beiWeg(d){(d.meld||[]).forEach(function(m){window.AT3SPIEL.wegLetzt=m;v
    (m.modus?t(m.teil?'weg.okTeil':'weg.okFern',{n:m.felder,o:m.orte?m.orte.length/2:0}):t('weg.ok',{n:m.felder,s:(m.kosten/10000).toFixed(0)}))+' '+t('weg.zeit',{ms:ms,k:m.knoten,h:m.helfer})})}
 function beiGel(d){if(KARTE&&KARTE.beiGel)KARTE.beiGel(d);if(TERR)TERR.beiGel(d);if(fpAn&&d.stuecke&&d.stuecke.length&&window.AT3FP)window.AT3FP.bauNeu()}   // N11a1: Gelände geändert → Karte (und First Person) neu
 function beiBau(d){if(KARTE)KARTE.beiBau(d);if(ASV)ASV.meld(d.meld);      // N12gb
-if(fpAn&&(d.stuecke&&d.stuecke.length||d.bru&&d.bru.length)&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();
+if(fpAn&&(d.stuecke&&d.stuecke.length||d.bru&&d.bru.length)&&window.AT3FP)window.AT3FP.bauNeu();bauStand.gold=d.gold;bauStand.s=d.baustellen;if(!$('bauLeiste').hidden)bauGoldZeigen();plZeigen();
  (d.meld||[]).forEach(function(m){var a=bauNr[m.nr];if(!a&&!(m.kbv&&kbvWartet))return;delete bauNr[m.nr];KARTE.rahmen(null);window.AT3SPIEL.bauMeld=m;
   $('bauInfo').textContent=a==='kbUmzug'||m.kbv?kbvMeld(m):!m.ok?(m.ges?attText(m.grund):grundText(m.grund)):a==='rueckgabe'?(m.felder?t('ges.okFrei',{n:m.felder})+(m.anl?' '+t('ges.anlFrei'):''):t('ges.okFrei0')):a==='abriss'?t('bau.okAb'):a==='dach'?t('bau.okDach',{n:m.felder||0}):a==='wand'?(m.kosten?t('bau.okWand',{n:m.waende,g:m.kosten}):t('bau.okWandAb',{n:m.waende})):
    a==='tuer'?t('bau.okTuer.'+(m.typ||'tuer')):WEG_NR[a]?(m.umklassen&&!m.felder?t('wkl.okUm',{n:m.umklassen}):m.rampe?t('bau.okWegRampe',{n:m.felder||0,g:m.kosten||0,e:m.rampe}):t('bau.okWeg',{n:m.felder||0,g:m.kosten||0})):a==='huelle'?(m.kosten?t('bau.okHuelle',{g:m.kosten}):t('bau.okHuelleLeer')):(m.eben?t('bau.okEben',{g:m.kosten||0,e:m.eben}):t('bau.ok',{g:(m.kosten||0)}))})}

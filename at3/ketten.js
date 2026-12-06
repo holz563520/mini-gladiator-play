@@ -187,7 +187,18 @@ function abdruck(k,f){var i,j;f(k.tag0);f(k.rnr);for(i=0;i<7;i++)f(k.wa[i]);for(
 function meld(z){var k=z.ket,Wn=W(),g=z.per,WK=[],PE=[];
  z.war.inv.forEach(function(i){if(i.t===Wn.T_WERK&&WK.length<32)WK.push([i.id,Wn.werkArt(z,i.id),i.x,i.y].concat(i.p))});
  if(g)for(var i=0;i<g.p.length&&i<64;i++){var c=g.p[i];PE.push([c.id,c.n0,c.n1,c.n2,c.n3,c.n4,c.n5,c.n6])}
- return{tag:Math.floor((z.tick-k.tag0)/TAG)+1,soll:k.soll.slice(),hin:k.hin,rehe:k.reh.length,stuempfe:k.st.length,werk:WK,pers:PE}}
+ var WS=WK.map(function(e){return werkStatus(z,Wn.hole(z.war,Wn.T_WERK,e[0]),e[1])});      // B0: Zustand je Arbeitsstätte
+ return{tag:Math.floor((z.tick-k.tag0)/TAG)+1,soll:k.soll.slice(),hin:k.hin,rehe:k.reh.length,stuempfe:k.st.length,werk:WK,pers:PE,ws:WS}}
+// ── B0 (06.12.2026): Zustand einer Arbeitsstätte für die Gebäudekarte „arbeitet / fehlt / steht still“ (nur Anzeige, ändert nichts) ──
+// 1 arbeitet (jemand sägt, kocht oder jagt dort), 0 steht still (Erzeugnis hat seinen Sollbestand), 2 | Ware << 4 fehlt (Zutat weder da noch unterwegs;
+// Ware 15 = kein Wild im Revier), 3 wartet auf eine freie Person. Kosten: je Stätte ein Blick auf die Personen, nur beim Melden (einmal je Sekunde).
+var WS_WILD=15;
+function werkStatus(z,i,art){var k=z.ket,Wn=W();if(!i||!k)return 0;
+ function da(w){return i.p[w]+i.e[w]>=1}
+ if(art===2){if(inWerk(z,A_SAEGEN,i.id))return 1;if(!fehlt(z,Wn.BRETT))return 0;return da(Wn.STAMM)?3:2|Wn.STAMM<<4}
+ if(art===4){if(inWerk(z,A_KOCHEN,i.id))return 1;if(!fehlt(z,Wn.MAHL))return 0;if(!da(Wn.FLEISCH))return 2|Wn.FLEISCH<<4;return da(Wn.WASSER)?3:2|Wn.WASSER<<4}
+ if(art===5){if(jaegerVon(k,i.id))return 1;if(!fehlt(z,Wn.FLEISCH))return 0;for(var q=0;q<k.reh.length;q++)if(k.reh[q].rev===i.id)return 3;return 2|WS_WILD<<4}
+ return 0}
 // Rehe für die Karte: je Reh 5 Zahlen (Nummer, Lage x und y in 1/256 Feld, Richtung, Zustand 0 steht, 1 geht, 2 hält still)
 var MELD=5;
 function tiere(z){var k=z.ket,n=k.reh.length,a=new Int32Array(1+n*MELD);a[0]=n;
@@ -211,7 +222,7 @@ function ausStand(d){var i,j;
   if(i&&o.id<=k.reh[i-1].id)return null;k.reh.push(o)}
  return k}
 
-var K={TAG:TAG,SOLL:SOLL,AKT:AKT,FAELL_R:FAELL_R,FAELL_T:FAELL_T,FAELL_M:FAELL_M,WACHS:WACHS,SAEG_T:SAEG_T,SAEG_M:SAEG_M,KOCH_T:KOCH_T,KOCH_M:KOCH_M,WASSER_R:WASSER_R,WASSER_T:WASSER_T,WASSER_M:WASSER_M,
+var K={werkStatus:werkStatus,WS_WILD:WS_WILD,TAG:TAG,SOLL:SOLL,AKT:AKT,FAELL_R:FAELL_R,FAELL_T:FAELL_T,FAELL_M:FAELL_M,WACHS:WACHS,SAEG_T:SAEG_T,SAEG_M:SAEG_M,KOCH_T:KOCH_T,KOCH_M:KOCH_M,WASSER_R:WASSER_R,WASSER_T:WASSER_T,WASSER_M:WASSER_M,
  JAGD_R:JAGD_R,JAGD_T:JAGD_T,JAGD_M:JAGD_M,REH_MAX:REH_MAX,ESS_MAHL:ESS_MAHL,ESS_WASSER:ESS_WASSER,GNADE:GNADE,TAKT:TAKT,MELD:MELD,
  A_FAELLEN:A_FAELLEN,A_SAEGEN:A_SAEGEN,A_KOCHEN:A_KOCHEN,A_JAGEN:A_JAGEN,A_WASSER:A_WASSER,A_ESSEN:A_ESSEN,
  start:start,schritt:schritt,essen:essen,arbeit:arbeit,ankunft:ankunft,werk:werk,gescheitert:gescheitert,essPause:essPause,abdruck:abdruck,meld:meld,tiere:tiere,stand:stand,ausStand:ausStand,
