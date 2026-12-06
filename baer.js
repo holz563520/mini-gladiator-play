@@ -215,6 +215,15 @@ if(!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OF
  SHAPES_BY.tianshan={L:42,leg:1.03,bulk:.98,hump:4.2,neck:12.5,headS:1.07,snout:1.02,ear:1.08,stop:1,claw:4.8,shag:1.05,legW:.99};
  SHAPES_BY.tibetanblue={mark:'collar',collarW:1.7,L:42,leg:.99,bulk:1,hump:4.3,neck:12,headS:1.08,snout:1.06,ear:1.12,stop:.95,claw:3.8,shag:1.55,legW:1,tail:.9};
  SHAPES_BY.siberian={L:45,leg:.98,bulk:1.06,hump:4.5,belly:.5,neck:13,headS:1.13,snout:1.12,ear:.92,stop:.9,claw:3.7,shag:1.3,legW:1.05};}
+// B23 Braunbären Fernost (Bauart G, Kopf 'br'). Ussuri-Braunbär („schwarzer Grizzly“): groß, fast schwarz, langer Schädel mit flacher Stirn
+// (wenig Stirnabsatz), kräftiger Nacken. Kamtschatkabär: sehr groß und fett vom Lachs (bulk, belly; szK .96, weil Fett und Fell sonst über die Tabellenhöhe tragen), sehr breiter Schädel (headS), kurze
+// Schnauze, dunkelbraun mit violettem Schimmer der Haarspitzen (light). ABC-Inselbär: Braunbär mit Eisbärenblut, schmaler langer Kopf mit
+// geradem Profil (snout, stop klein), längerer Hals, flacherer Buckel, dunkelbraun. Nur vorhandene Gestaltwerte, vorhandene Sorten unverändert.
+const B23_OFF=typeof location!=='undefined'&&/[?&]baerB23=0/.test(location.search);// Notausschalter ?baerB23=0 (mit ?baerB22=0 usw. ebenfalls aus)
+if(!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.ussuribrown={L:44.5,leg:1,bulk:1.04,hump:4.4,belly:.4,neck:13,headS:1.1,snout:1.14,ear:.95,stop:.6,claw:3.6,shag:1.1,legW:1.04};
+ SHAPES_BY.kamchatka={szK:.96,L:46,leg:.99,bulk:1.13,hump:4.7,belly:1.1,neck:13,headS:1.24,snout:.92,ear:.9,stop:1.15,claw:3.7,shag:1.2,legW:1.09};
+ SHAPES_BY.abc={L:44,leg:1.02,bulk:.99,hump:3.4,belly:.3,neck:14,headS:1.02,snout:1.2,ear:.88,stop:.5,claw:3.3,shag:.9,legW:1.02,tail:.85};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');

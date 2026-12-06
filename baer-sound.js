@@ -68,7 +68,8 @@ B.SOUND_BY=Object.assign(B.SOUND_BY||{},{
  marsican:{roarVol:.7,huffN:3},cantabrian:{fs:1.04},pyrenean:{roarLen:1.35},
  carpathian:{fs:.96,roarLen:1.6},caucasian:{roarFry:.8},atlas:{roarVol:1.1,roarFry:.82},
  gobi:{fs:1.08,roarVol:.75,huffN:4},isabelline:{roarLen:1.3,fs:1.02},syrian:{roarFry:.76,fs:1.03},
- tianshan:{roarLen:1.2},tibetanblue:{roarFry:.84,huffN:4},siberian:{fs:.95,roarLen:1.5,roarVol:.9}});// B22: Tien-Shan längeres Brüllen, Blaubär rau mit viel Schnaufen, Sibirischer tief, lang, laut
+ tianshan:{roarLen:1.2},tibetanblue:{roarFry:.84,huffN:4},siberian:{fs:.95,roarLen:1.5,roarVol:.9},
+ ussuribrown:{fs:.94,roarFry:.8,roarLen:1.3},kamchatka:{fs:.9,roarLen:1.6,roarVol:.8,huffN:4},abc:{fs:.97,hiss:.3}});// B23: Ussuri tief und rau, Kamtschatka sehr tief, lang, gemütlicher, ABC mit etwas Eisbärenfauchen// B22: Tien-Shan längeres Brüllen, Blaubär rau mit viel Schnaufen, Sibirischer tief, lang, laut
 // B21: Gobibär hell, leiser, viel Schnaufen; Isabellbär langes Brüllen; Syrischer rau
 // B20: Karpatenbär tief und lang, Kaukasischer rau, Atlasbär laut und rau// B19: Abruzzenbär gutmütig und leiser, Kantabrischer leichtfüßig, Pyrenäenbär kürzeres Brüllen
 const REF={};for(const X of B.BREEDS){(REF[X.bauart]=REF[X.bauart]||[]).push(X.kg0);}

@@ -162,6 +162,22 @@ BAER.COATS.siberian=[
  {id:'dark',name:'Dark Brown',w:4,base:'#45301f',light:'#6a4d33',shade:'#302115',dark:'#170f09',muzzle:'#8e7254',claw:'#ccbc98'},
  {id:'blackish',name:'Nearly Black',w:3,base:'#2b2019',light:'#4c3b2e',shade:'#1d1510',dark:'#0b0806',muzzle:'#7f6852',claw:'#c4b492'},
  {id:'brown',name:'Brown',w:1,base:'#5c4029',light:'#82603f',shade:'#412c1c',dark:'#22160d',muzzle:'#a08060',claw:'#d4c4a0'}];
+// ---------------------------------------------------------------- Braunbären Fernost (Bauart G, B23), Kopf 'br'
+// Ussuri-Braunbär: fast schwarz („schwarzer Grizzly“), dunkle Beine, dunkle Schnauze
+BAER.COATS.ussuribrown=[
+ {id:'black',name:'Nearly Black',w:4,base:'#2a1f18',light:'#4a392c',shade:'#1c140f',dark:'#0a0705',muzzle:'#6e5a46',leg:'#17110c',claw:'#c6b692'},
+ {id:'blackbrown',name:'Black-brown',w:3,base:'#33251b',light:'#574332',shade:'#241a13',dark:'#110c08',muzzle:'#7d6650',leg:'#1d150f',claw:'#ccbc98'},
+ {id:'dark',name:'Dark Brown',w:1,base:'#42301f',light:'#674c33',shade:'#2e2115',dark:'#170f09',muzzle:'#8c7052',claw:'#d0c09c'}];
+// Kamtschatkabär: dunkelbraun mit violettem Schimmer der Haarspitzen (light), seltener heller
+BAER.COATS.kamchatka=[
+ {id:'violet',name:'Dark Brown, Violet Sheen',w:4,base:'#4b3328',light:'#6f5468',shade:'#35231b',dark:'#1a110d',muzzle:'#95785c',claw:'#d4c4a2'},
+ {id:'dark',name:'Dark Brown',w:3,base:'#563a22',light:'#775536',shade:'#3d2817',dark:'#21150b',muzzle:'#a0805c',claw:'#d8c8a4'},
+ {id:'pale',name:'Brown, Pale Tips',w:1,base:'#664632',light:'#977660',shade:'#48311f',dark:'#251810',muzzle:'#ae8e68',claw:'#dccca8'}];
+// ABC-Inselbär: dunkelbraun bis schwarzbraun, eher kurzes Fell
+BAER.COATS.abc=[
+ {id:'dark',name:'Dark Brown',w:4,base:'#3d2b1f',light:'#5f4734',shade:'#2b1e15',dark:'#150e0a',muzzle:'#8a7058',claw:'#d0c0a0'},
+ {id:'blackish',name:'Blackish Brown',w:2,base:'#30241c',light:'#4f3f32',shade:'#221912',dark:'#0e0a07',muzzle:'#7a6450',claw:'#c8b898'},
+ {id:'brown',name:'Brown',w:1,base:'#56402e',light:'#7c5f47',shade:'#3d2d20',dark:'#1f1610',muzzle:'#a08466',claw:'#d6c6a6'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut
