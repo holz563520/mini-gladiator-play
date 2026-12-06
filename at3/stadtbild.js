@@ -199,6 +199,10 @@ var BIOME={
    {ruhig:[['regen-farn',3],['regen-farn-a',3]],selten:[['regen-farn-b',1/60]]},{ruhig:[['regen-waldboden',3],['regen-waldboden-a',3]],selten:[['regen-waldboden-b',1/50],['regen-waldboden-c',1/120]]}]},
   stadel:{kulturen:['market-garden'],ids:['regen-trockengestell','regen-trockengestell','regen-trockengestell-a'],anteil:.5},zaun:'-bambus',
   hainJe:{orchard:[[['regen-kakao','regen-kakao','regen-kakao-a'],.5],[['regen-kautschuk','regen-kautschuk','regen-kautschuk-a'],.3],[['busch-banane'],.2]]},
+  // N6c9d Musterreihe (Thomas 06.12.2026, Zweig claude/at3-n6c9d-rainforest, tools/at3-biom-rainforest-d.py): Buden mit ausgefransten Dächern und Drogenbuden
+  // (budeBilder 'regen-f'), Trampelgürtel ums Elendsviertel (elendSaum). Innenboden bk-palm-boden und Plantage (HOF_BILD_VAR) kommen
+  // aus der Kartei. Notausschalter: budeBilder/elendSaum entfernen bzw. opt.elendSaum:false.
+  budeBilder:'regen-f',elendSaum:{id:'regen-trampel',weit:3,anteil:[.9,.55,.2],var:[['',5],['a',3],['b',3],['c',1],['d',.15]]},
   baeume:['baum-lianen','baum-kokospalme','busch-banane','baum-farn'],dichte:.42,feld:'boden-erde'},
  mangrove:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,satz:'pfahl',satzKlassen:['brick'],satzJe:{marble:'manghalle'},bilder:'mang',posten:'mang',boden:['boden-erde','boden-sand'],weg:'mang-steg',platz:'mang-deck',platzM:'mang-ratsdeck',bodenVar:{'mang-steg':{selten:[['c',1/60],['d',1/70],['e',1/90],['f',1/90]],ruhig:[['',6],['a',3],['b',2]]},'mang-deck':{selten:[['a',1/25],['b',1/60],['c',1/35],['d',1/60],['e',1/120],['f',1/150]],ruhig:[['',5],['g',3],['h',3]]},'mang-ratsdeck':{selten:[['b',1/40],['c',1/50]],ruhig:[['',4],['a',3],['d',2]]},'mang-pferch':{selten:[['b',1/50],['c',1/60]],ruhig:[['',3],['a',2]]}},baeume:['baum-mangrove','blume-schilf'],dichte:.22,feld:'boden-erde',wasser:true,
   // N6c10c Umland und Landwirtschaft (Thomas 06.12.2026, Zweig claude/at3-n6c10c-mangrove, Typ 29400–29436, tools/at3-biom-mangrove-c.py): Mangroven haben nur
@@ -2566,7 +2570,8 @@ var FLUR_PLATZ=1.25,FLUR_MAX=240,FLUR_RASTER=13,FLUR_WEIT=16,LW_BIOM={mountain:'
 // Seite gezählt wie die gedrehte Zeichnung: Süd und West ab kleinem i bzw. j, Ost und Nord von der anderen Ecke), darum legen flurPlan() und postenHof() die Tür
 // dorthin; so passt das Bild auch nach drehen(). Variante b.hv nach Lage (rausch, verbraucht keinen Zufall des Plans), die letzte selten.
 // Kein passendes Bild (andere Hofart, Tür woanders): Baukasten wie vorher. Notausschalter opt.hofbild:false.
-var HOF_BILD_VAR={cottage:[.5,.4,.1],farmstead:[.5,.4,.1],'villa-rustica':[.85,.15],'herders-camp':[.85,.15]},HOF_HOCH={cottage:52,farmstead:78,'villa-rustica':86,'herders-camp':54},
+var HOF_BILD_VAR={cottage:[.5,.4,.1],farmstead:[.5,.4,.1],'villa-rustica':[.85,.15],'herders-camp':[.85,.15],plantation:[.5,.5]},HOF_HOCH={cottage:52,farmstead:78,'villa-rustica':86,'herders-camp':54,plantation:70},   // N6c9d: plantation (nur Regenwald und Savanne; fehlt das Bild des Bioms, wie bisher aus Teilen)
+ 
  HOF_RICHT={'0,1':'sued','1,0':'ost','0,-1':'nord','-1,0':'west'};
 function hofBildAn(P,opt){var B=BIOME[P.biom];return !!(B&&(B.felder||B.bilder)&&!(opt&&opt.hofbild===false))}
 // Laubwald (Thomas 27.11.2026): Biome mit eigenen Bildern (B.bilder, z. B. 'laub') bekommen Hof- und Budenbilder unter eigener Kennung
@@ -3379,6 +3384,7 @@ function elendSaumWahl(P,ES,i,j){var W=P.W;if(i<0||j<0||i>=W||j>=W)return null;v
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['nadel-trampel'+v]=7});['','-a','-b','-c'].forEach(function(v){SAUM_RANG['nadel-garten'+v]=8});   // N6c6d Nadelwald   // N6c4d Gebirge: Wiese (12) franst über den Trampelgürtel, Geröll (6) nicht   // N6c1d: Gras franst über den Trampelgürtel, der über den Schlamm
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['laub-trampel'+v]=7});   // N6c2d Laubwald: Wiese (12) franst über den Trampelgürtel, der über den Schlamm
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['sumpf-trampel'+v]=7});   // N6c8d Sumpf: Gras (12) franst über den Trampelgürtel
+['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['regen-trampel'+v]=7});   // N6c9d Regenwald: Lichtungsgras (12) franst über den Trampelgürtel
 function budenBild(P,opt){var B=BIOME[P.biom];if(!elendAn(B)||(opt&&opt.budenbild===false))return;var s=P.seed>>>0;P.schlamm=true;
  P.bauten.forEach(function(b){if(b.rolle==='shack'&&b.tuer&&b.w<=3&&b.h<=3){b.bv=budeVariante(b.i,b.j,s,B.bilder&&(B.budeBilder||B.bilder));if(B.bilder)b.bk=B.budeBilder||B.bilder;if(opt&&opt.drogenbude===false)return;
   var u=rausch(b.i,b.j,s+911);if(u<DROGE_ANTEIL)b.dv=u<DROGE_ANTEIL/2?'opium':'hasch'}})}   // N6b5b2 Drogenbude nur auf dem Türfeld (Haufen: übrige Felder normale Buden)

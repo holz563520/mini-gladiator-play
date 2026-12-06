@@ -55002,6 +55002,492 @@
    "name": "Reed Hemp Press W",
    "status": "uebernommen",
    "datei": "obj/elend-sumpf-hasch-west.json"
+  },
+  {
+   "id": "regen-trampel",
+   "version": 1,
+   "typ": 28600,
+   "kat": "boden",
+   "name": "Trampled Clearing",
+   "status": "skizze",
+   "datei": "obj/regen-trampel.json"
+  },
+  {
+   "id": "regen-trampel-a",
+   "version": 1,
+   "typ": 28601,
+   "kat": "boden",
+   "name": "Trampled Clearing",
+   "status": "skizze",
+   "datei": "obj/regen-trampel-a.json"
+  },
+  {
+   "id": "regen-trampel-b",
+   "version": 1,
+   "typ": 28602,
+   "kat": "boden",
+   "name": "Trampled Clearing",
+   "status": "skizze",
+   "datei": "obj/regen-trampel-b.json"
+  },
+  {
+   "id": "regen-trampel-c",
+   "version": 1,
+   "typ": 28603,
+   "kat": "boden",
+   "name": "Trampled Clearing",
+   "status": "skizze",
+   "datei": "obj/regen-trampel-c.json"
+  },
+  {
+   "id": "regen-trampel-d",
+   "version": 1,
+   "typ": 28604,
+   "kat": "boden",
+   "name": "Trampled Clearing",
+   "status": "skizze",
+   "datei": "obj/regen-trampel-d.json"
+  },
+  {
+   "id": "bk-palm-boden",
+   "version": 2,
+   "typ": 28605,
+   "kat": "boden",
+   "name": "Bamboo House Floor",
+   "status": "skizze",
+   "datei": "obj/bk-palm-boden.json"
+  },
+  {
+   "id": "elend-regen-f-bude-1-sued",
+   "version": 1,
+   "typ": 28606,
+   "kat": "anlage",
+   "name": "Stilt Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-1-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-1-ost",
+   "version": 1,
+   "typ": 28607,
+   "kat": "anlage",
+   "name": "Stilt Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-1-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-1-nord",
+   "version": 1,
+   "typ": 28608,
+   "kat": "anlage",
+   "name": "Stilt Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-1-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-1-west",
+   "version": 1,
+   "typ": 28609,
+   "kat": "anlage",
+   "name": "Stilt Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-1-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-2-sued",
+   "version": 1,
+   "typ": 28610,
+   "kat": "anlage",
+   "name": "Frond Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-2-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-2-ost",
+   "version": 1,
+   "typ": 28611,
+   "kat": "anlage",
+   "name": "Frond Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-2-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-2-nord",
+   "version": 1,
+   "typ": 28612,
+   "kat": "anlage",
+   "name": "Frond Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-2-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-2-west",
+   "version": 1,
+   "typ": 28613,
+   "kat": "anlage",
+   "name": "Frond Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-2-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-3-sued",
+   "version": 1,
+   "typ": 28614,
+   "kat": "anlage",
+   "name": "Bark Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-3-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-3-ost",
+   "version": 1,
+   "typ": 28615,
+   "kat": "anlage",
+   "name": "Bark Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-3-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-3-nord",
+   "version": 1,
+   "typ": 28616,
+   "kat": "anlage",
+   "name": "Bark Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-3-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-3-west",
+   "version": 1,
+   "typ": 28617,
+   "kat": "anlage",
+   "name": "Bark Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-3-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-4-sued",
+   "version": 1,
+   "typ": 28618,
+   "kat": "anlage",
+   "name": "Banana Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-4-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-4-ost",
+   "version": 1,
+   "typ": 28619,
+   "kat": "anlage",
+   "name": "Banana Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-4-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-4-nord",
+   "version": 1,
+   "typ": 28620,
+   "kat": "anlage",
+   "name": "Banana Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-4-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-4-west",
+   "version": 1,
+   "typ": 28621,
+   "kat": "anlage",
+   "name": "Banana Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-4-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-5-sued",
+   "version": 1,
+   "typ": 28622,
+   "kat": "anlage",
+   "name": "Canoe-Roof Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-5-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-5-ost",
+   "version": 1,
+   "typ": 28623,
+   "kat": "anlage",
+   "name": "Canoe-Roof Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-5-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-5-nord",
+   "version": 1,
+   "typ": 28624,
+   "kat": "anlage",
+   "name": "Canoe-Roof Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-5-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-5-west",
+   "version": 1,
+   "typ": 28625,
+   "kat": "anlage",
+   "name": "Canoe-Roof Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-5-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-6-sued",
+   "version": 1,
+   "typ": 28626,
+   "kat": "anlage",
+   "name": "Cocoa Crate Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-6-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-6-ost",
+   "version": 1,
+   "typ": 28627,
+   "kat": "anlage",
+   "name": "Cocoa Crate Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-6-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-6-nord",
+   "version": 1,
+   "typ": 28628,
+   "kat": "anlage",
+   "name": "Cocoa Crate Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-6-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-6-west",
+   "version": 1,
+   "typ": 28629,
+   "kat": "anlage",
+   "name": "Cocoa Crate Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-6-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-7-sued",
+   "version": 1,
+   "typ": 28630,
+   "kat": "anlage",
+   "name": "Swallowed Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-7-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-7-ost",
+   "version": 1,
+   "typ": 28631,
+   "kat": "anlage",
+   "name": "Swallowed Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-7-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-7-nord",
+   "version": 1,
+   "typ": 28632,
+   "kat": "anlage",
+   "name": "Swallowed Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-7-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-7-west",
+   "version": 1,
+   "typ": 28633,
+   "kat": "anlage",
+   "name": "Swallowed Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-7-west.json"
+  },
+  {
+   "id": "elend-regen-f-bude-8-sued",
+   "version": 1,
+   "typ": 28634,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-8-sued.json"
+  },
+  {
+   "id": "elend-regen-f-bude-8-ost",
+   "version": 1,
+   "typ": 28635,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-8-ost.json"
+  },
+  {
+   "id": "elend-regen-f-bude-8-nord",
+   "version": 1,
+   "typ": 28636,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-8-nord.json"
+  },
+  {
+   "id": "elend-regen-f-bude-8-west",
+   "version": 1,
+   "typ": 28637,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-bude-8-west.json"
+  },
+  {
+   "id": "elend-regen-f-opium-sued",
+   "version": 1,
+   "typ": 28638,
+   "kat": "anlage",
+   "name": "Itch Cure Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-opium-sued.json"
+  },
+  {
+   "id": "elend-regen-f-opium-ost",
+   "version": 1,
+   "typ": 28639,
+   "kat": "anlage",
+   "name": "Itch Cure Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-opium-ost.json"
+  },
+  {
+   "id": "elend-regen-f-opium-nord",
+   "version": 1,
+   "typ": 28640,
+   "kat": "anlage",
+   "name": "Itch Cure Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-opium-nord.json"
+  },
+  {
+   "id": "elend-regen-f-opium-west",
+   "version": 1,
+   "typ": 28641,
+   "kat": "anlage",
+   "name": "Itch Cure Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-opium-west.json"
+  },
+  {
+   "id": "elend-regen-f-hasch-sued",
+   "version": 1,
+   "typ": 28642,
+   "kat": "anlage",
+   "name": "Frond Hemp Press S",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-hasch-sued.json"
+  },
+  {
+   "id": "elend-regen-f-hasch-ost",
+   "version": 1,
+   "typ": 28643,
+   "kat": "anlage",
+   "name": "Frond Hemp Press E",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-hasch-ost.json"
+  },
+  {
+   "id": "elend-regen-f-hasch-nord",
+   "version": 1,
+   "typ": 28644,
+   "kat": "anlage",
+   "name": "Frond Hemp Press N",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-hasch-nord.json"
+  },
+  {
+   "id": "elend-regen-f-hasch-west",
+   "version": 1,
+   "typ": 28645,
+   "kat": "anlage",
+   "name": "Frond Hemp Press W",
+   "status": "uebernommen",
+   "datei": "obj/elend-regen-f-hasch-west.json"
+  },
+  {
+   "id": "hof-regen-plantation-1-sued",
+   "version": 2,
+   "typ": 28646,
+   "kat": "anlage",
+   "name": "Pepper Plantation 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-1-sued.json"
+  },
+  {
+   "id": "hof-regen-plantation-1-ost",
+   "version": 2,
+   "typ": 28647,
+   "kat": "anlage",
+   "name": "Pepper Plantation 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-1-ost.json"
+  },
+  {
+   "id": "hof-regen-plantation-1-nord",
+   "version": 2,
+   "typ": 28648,
+   "kat": "anlage",
+   "name": "Pepper Plantation 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-1-nord.json"
+  },
+  {
+   "id": "hof-regen-plantation-1-west",
+   "version": 2,
+   "typ": 28649,
+   "kat": "anlage",
+   "name": "Pepper Plantation 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-1-west.json"
+  },
+  {
+   "id": "hof-regen-plantation-2-sued",
+   "version": 1,
+   "typ": 28650,
+   "kat": "anlage",
+   "name": "Rubber Plantation 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-2-sued.json"
+  },
+  {
+   "id": "hof-regen-plantation-2-ost",
+   "version": 1,
+   "typ": 28651,
+   "kat": "anlage",
+   "name": "Rubber Plantation 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-2-ost.json"
+  },
+  {
+   "id": "hof-regen-plantation-2-nord",
+   "version": 1,
+   "typ": 28652,
+   "kat": "anlage",
+   "name": "Rubber Plantation 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-2-nord.json"
+  },
+  {
+   "id": "hof-regen-plantation-2-west",
+   "version": 1,
+   "typ": 28653,
+   "kat": "anlage",
+   "name": "Rubber Plantation 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-regen-plantation-2-west.json"
   }
  ]
 }
