@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='b0d87427', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='8ad2e3cf', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -656,14 +656,24 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    nS=cam.nah&&cam.lod===0&&!Z4B_AUS?(cam.nah===2&&!Z4AUS?4:2):0,nf={},nfl=[];      // Z4b: Nahstufe der Zuschauer
   for(var fi=0;fi<FSICHT.length;fi++){var fe=FSICHT[fi];if(fe.anl&&fe.B)AN=fe}      // N12e0c: nur die gezeichneten festen Bilder (gleiche Reihenfolge)
   var hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;
-  BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg){BESU_Q(e);return}var x=lg.x,y=lg.y,zp=lg.zp,sitzt=lg.sitzt,innen=lg.innen,re=lg.re;if(lg.geht)geht=true;
-   x+=Math.round((cam.x-x)/WX)*WX;
-   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-zp-CY)/Z+H/2;e.sx=-1e9;if(FAUST&&!sitzt){var fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
+  // SB22 (05.12.2026): Gäste auf den Wegen (der häufigste Fall) ohne Zwischenobjekte rechnen, wer seitlich aus dem Bild ist, fällt vor der Höhe heraus; die Faust wird nur gefragt,
+  // wenn sie etwas hält oder abgesetzt hat (AT3FAUST.hand/platz). Gleiche Rechnung wie besLage/perLage, gleiche Bilder. Notausschalter ?sb22=0
+  if(besucherMalen.aus===undefined)besucherMalen.aus=/[?&]sb22=0/.test(location.search);var sb=!besucherMalen.aus&&!window.AT3_SB22_AUS,warm=sb?3:1e9,kalt=false,FA=FAUST&&window.AT3FAUST,fau=!!FAUST&&(!FA||!!FA.hand||FA.platz()>0),pf=besDt>0?(t-besT)/besDt:1,SP=B?B.S.plaetze.length:0,W2=W/2,H2=H/2;if(pf>1)pf=1;if(pf<0)pf=0;
+  // SB22 Regel 20: ein frisches Figurenblatt kostet beim ersten Zeichnen viel (Bild entsteht); höchstens 3 neue je Bild, der Rest steht so lange mit dem Ersatz da (Kartenblatt statt Nahblatt, sonst Platzhalter)
+  function frisch(o){if(o.w1)return false;if(warm>0){warm--;o.w1=1;return false}kalt=true;return true}
+  BESU.forEach(function(e,id){var x,y,zp,sitzt=false,innen=false,re,st=e.st,lg=null;
+   if(sb&&st!==11&&st!==12&&st!==13&&!((st===B_HINEIN||st===B_HINAUS||st===B_SITZT)&&B&&e.sitz>=0&&e.sitz<SP)){      // wie besLage, letzter Zweig
+    var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*128)dx+=WX*256;x=(e.px0+dx*pf)/256;y=(e.py0+(e.py-e.py0)*pf)/256;var gw=pf<1&&(dx!==0||e.py!==e.py0);e.geht=gw;if(gw)geht=true;
+    var fx=Math.floor(x),fy=Math.floor(y);re=(e.dir&3)===0||(e.dir&3)===2?0:1;x+=Math.round((cam.x-x)/WX)*WX;
+    if(!fau){var qx=((x-y)*32-CX)/Z+W2;if(qx<-32||qx>W+32){e.sx=-1e9;return}}
+    var hb=hoeheBei(umX(fx),fy);zp=(hb==null?cam.z:hb)*8}
+   else{lg=besLage(e,id,t,B,hc);if(!lg){BESU_Q(e);return}x=lg.x;y=lg.y;zp=lg.zp;sitzt=lg.sitzt;innen=lg.innen;re=lg.re;if(lg.geht)geht=true;x+=Math.round((cam.x-x)/WX)*WX}
+   var sx=((x-y)*32-CX)/Z+W2,sy=((x+y)*16-zp-CY)/Z+H2;e.sx=-1e9;if(fau&&!sitzt){var fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
    if(!innen&&AN){var cxw=AN.x+.5,cyw=AN.y+.5;cxw+=Math.round((x-cxw)/WX)*WX;if(x+y<cxw+cyw){var Bb=AN.B,u=(sx-AN.sx)*AN.Z/(Bb.w/2),v=(sy-(AN.sy-(Bb.ay-Bb.h/2)/AN.Z))*AN.Z/(Bb.h/2);if(u*u+v*v<=1){hinten++;return}}}      // hinter dem Ring
-   n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}
-   var lauf=!sitzt&&!lg.steht&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
+   n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}if(F&&frisch(F))F=null;
+   var lauf=!sitzt&&!(lg&&lg.steht)&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
    var SZ=e.sp===-11?null:window.AT3SITZSPIEL;if(SZ){var zs=SZ.zustand(id,sitzt,t,sx,sy,re);if(zs&&SZ.karte(g,e.typ,zs,nS,Z))return}      // N12i1c2: ganze Sitzbilder (sitzspiel.js), sonst wie bisher      // N12k4c1: im Becken (Rolle -11) Oberkörper über dem Wasser statt Sitzbild
-   if(nS){BSEEN.set(e.typ,t);var Mp=BN[nS],Q=Mp.get(e.typ),QK=BNK[nS],qs=1;if(!Q&&nS===4){Q=BN[2].get(e.typ);QK=BNK[2];qs=2}
+   if(nS){BSEEN.set(e.typ,t);var Mp=BN[nS],Q=Mp.get(e.typ),QK=BNK[nS],qs=1;if(!Q&&nS===4){Q=BN[2].get(e.typ);QK=BNK[2];qs=2}if(Q&&frisch(Q))Q=null;
     if(!Mp.has(e.typ)&&F&&ruht&&!nf[e.typ]&&Mp.size+nfl.length<BNHART[nS]){nf[e.typ]=1;nfl.push(e.typ)}      // erst Kartenblatt, dann Nahblatt
     if(Q){var qf=lauf?QK.gehen+((Math.floor(t/110)+id)%8):QK.stehen,qx=Math.round(sx-QK.ax*qs);
      if(sitzt){var qk=QK.ay-Math.round(7/Z/qs);g.drawImage(Q.c,qf*QK.w,re*QK.h,QK.w,qk,qx,Math.round(sy-qk*qs),QK.w*qs,qk*qs)}      // Oberkörper über der Bank (wie unten)
@@ -674,7 +684,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    var PB=PBILD&&PBILD[e.dir&3];
    if(PB&&!sitzt)g.drawImage(PB.c,Math.round(sx-PB.ax/Z),Math.round(sy-PB.ay/Z),Math.max(1,Math.round(PB.w/Z)),Math.max(1,Math.round(PB.h/Z)));
    else{g.fillStyle=ERSATZ;var eh=sitzt?12:20;g.fillRect(Math.round(sx-3/Z),Math.round(sy-eh/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round(eh/Z)))}});
-  M.besucherSichtbar=n;M.besucherHinten=hinten;besGeht=geht;besFehltL=fl;M.besFehlt=fl.length;besNahFehltL=nfl;besNahStufe=nS;M.besNahFehlt=nfl.length;
+  M.besucherSichtbar=n;M.besucherHinten=hinten;besGeht=geht||kalt;M.besKalt=kalt;besFehltL=fl;M.besFehlt=fl.length;besNahFehltL=nfl;besNahStufe=nS;M.besNahFehlt=nfl.length;
   if((fl.length||nfl.length)&&ruht&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}}
  function BESU_Q(e){e.sx=-1e9}
  // N12e0b Lasttest-Besucher (lastbesucher.js, nur ?nosave&lasttest): die Datei malt selbst über diesen Haken, mit den Blättern der 60 Besuchertypen (BFIG, FK) der Zuschauer.
