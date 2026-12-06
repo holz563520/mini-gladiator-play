@@ -11,6 +11,8 @@
 'use strict';
 var Q=root.location&&root.location.search||'';
 var AUS=/[?&]n16a=0/.test(Q);
+var AUS_B=AUS||/[?&]n16b=0/.test(Q);   // N16b: Rechte, Gildenlieferung, Kredite (?n16b=0 aus)
+var RARTEN=['mono','maut','sperre','gpreis','gmenge','gziel'],MAXR=32,MAXK=16,OPS_B=['recht','einzug','zurueck','kredit'];
 var TAG=12000, STAND=1, MAXB=40, MAXV=24, MAXW=64, MAXLOG=20, MAXT=60, GMAX=10000000, OPS=['kauf','verkauf','flut','betrieb','liefer','mangel','beute'];
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
@@ -20,7 +22,8 @@ function tagVon(z){return Math.floor((z.tick|0)/TAG)}
 function r2(x){return Math.round(x*100)/100}
 
 // ── Befehl prüfen (ändert nichts) ──
-var ARTEN={hebel:function(w){if(AUS||!w||typeof w!=='object'||OPS.indexOf(w.op)<0)return false;var o=w.op;
+var ARTEN={hebel:function(w){if(AUS||!w||typeof w!=='object'||(OPS.indexOf(w.op)<0&&(AUS_B||OPS_B.indexOf(w.op)<0)))return false;var o=w.op;
+ if(OPS_B.indexOf(o)>=0)return pruefB(w);
  if(w.gold!=null&&!G(w.gold,0,GMAX))return false;
  if(o==='kauf'||o==='verkauf'||o==='flut')return G(w.k,0,1048575)&&S(w.w,40)&&Z(w.m)&&w.m>0&&G(w.gold,0,GMAX);
  if(o==='betrieb')return G(w.k,0,1048575)&&S(w.typ,40)&&(w.name==null||S(w.name,60))&&G(w.gold,0,GMAX)&&G(w.ertrag,0,100000)&&G(w.id,1,2147483647)&&
@@ -29,7 +32,14 @@ var ARTEN={hebel:function(w){if(AUS||!w||typeof w!=='object'||OPS.indexOf(w.op)<
  if(o==='mangel')return G(w.k,0,1048575)&&S(w.w,40)&&G(w.gold,0,GMAX)&&G(w.id,1,2147483647)&&G(w.bis,0,2147483647)&&Z(w.m);
  if(o==='beute')return G(w.id,1,2147483647)&&G(w.gold,0,GMAX);
  return false}};
-function neu(z){return{format:STAND,zaehler:0,tag:z?tagVon(z):0,lager:{},betr:[],vst:[],log:[],ein:0,aus:0}}
+// N16b: Form der neuen Befehle. recht {k, art, w (Ware oder Gruppe), gold, id, bis, m (Menge je Tag ins Lager, nur gziel)}; einzug {id, gold} (Maut abholen);
+// zurueck {id, gold} (Markt hat abgelehnt: Recht weg, Gold zurück); kredit {k, an herr|betr, typ, name, gold, zins %, bis, risiko %, id, ertrag (Pfand je Tag), aus (Pfandbetrieb)}
+function pruefB(w){var o=w.op;if(o==='recht')return G(w.k,0,1048575)&&RARTEN.indexOf(w.art)>=0&&(w.w==null||S(w.w,40))&&G(w.gold,0,GMAX)&&G(w.id,1,2147483647)&&G(w.bis,0,2147483647)&&(w.m==null||Z(w.m));
+ if(o==='einzug'||o==='zurueck')return G(w.id,1,2147483647)&&G(w.gold,0,GMAX);
+ if(o==='kredit')return G(w.k,0,1048575)&&(w.an==='herr'||w.an==='betr')&&S(w.name,60)&&(w.typ==null||S(w.typ,40))&&G(w.gold,1,GMAX)&&G(w.zins,0,100)&&G(w.bis,0,2147483647)&&G(w.risiko,0,100)&&G(w.id,1,2147483647)&&G(w.ertrag,0,100000)&&
+  Array.isArray(w.aus)&&w.aus.length<=4&&w.aus.every(function(e){return Array.isArray(e)&&e.length===2&&S(e[0],40)&&Z(e[1])});
+ return false}
+function neu(z){return{format:STAND,zaehler:0,tag:z?tagVon(z):0,lager:{},betr:[],vst:[],log:[],ein:0,aus:0,rec:[],kred:[],klog:[]}}
 function kasse(z){if(!z.bau&&BAU())z.bau=BAU().neu();return z.bau}
 function gold(z,d){var b=kasse(z);if(!b)return false;if(d<0&&(b.gold|0)<-d)return false;b.gold+=d;if(b.zaehler!=null)b.zaehler++;return true}
 function log(z,H,nr,w,ok,grund){H.log.push({nr:nr|0,tick:z.tick|0,op:w.op,k:w.k==null?-1:w.k|0,w:w.w||w.typ||'',m:r2(+w.m||0),gold:w.gold|0,ok:ok?1:0,grund:grund||''});if(H.log.length>MAXLOG)H.log.shift();H.zaehler++;return grund||null}
@@ -40,32 +50,60 @@ function befehl(z,art,w,nr){if(art!=='hebel'||AUS)return null;if(!z.heb)z.heb=ne
   H.betr.push({id:w.id,k:w.k,typ:w.typ,name:w.name||w.typ,ertrag:w.ertrag,aus:w.aus.map(function(e){return[e[0],r2(e[1])]}),liefer:100,tag:tagVon(z),preis:g});H.aus+=g;return log(z,H,nr,w,1)}
  if(o==='liefer'){var b=H.betr.filter(function(x){return x.id===w.id})[0];if(!b)return log(z,H,nr,w,0,'no_business');b.liefer=w.liefer;return log(z,H,nr,w,1)}
  if(o==='mangel'){if(H.vst.length>=MAXV)return log(z,H,nr,w,0,'too_many');if(!gold(z,-g))return log(z,H,nr,w,0,'no_gold');H.vst.push({id:w.id,k:w.k,w:w.w,bis:w.bis,m:r2(w.m),preis:g});H.aus+=g;return log(z,H,nr,w,1)}
+ if(OPS_B.indexOf(o)>=0)return befehlB(z,H,w,nr,o,g);
  if(o==='beute'){var i=-1;H.vst.forEach(function(v,j){if(v.id===w.id)i=j});if(i<0)return log(z,H,nr,w,0,'no_cache');H.vst.splice(i,1);gold(z,g);H.ein+=g;return log(z,H,nr,w,1)}
  return null}
+// N16b: Rechte (bezahlt beim Setzen), Maut abholen, Rückgabe, Kredite (Summe beim Ausleihen weg, am Ende Rückzahlung mit Zins oder Pfand)
+function befehlB(z,H,w,nr,o,g){var R=H.rec||(H.rec=[]),K=H.kred||(H.kred=[]);
+ if(o==='recht'){if(R.length>=MAXR)return log(z,H,nr,w,0,'too_many');if(R.some(function(r){return r.id===w.id}))return log(z,H,nr,w,0,'twice');if(!gold(z,-g))return log(z,H,nr,w,0,'no_gold');
+  R.push({id:w.id,k:w.k,art:w.art,w:w.w||'',bis:w.bis,m:w.art==='gziel'?r2(+w.m||0):0,ab:tagVon(z),preis:g,gold:0});H.aus+=g;return log(z,H,nr,w,1)}
+ var r=R.filter(function(x){return x.id===w.id})[0];
+ if(o==='einzug'){gold(z,g);H.ein+=g;if(r)r.gold+=g;return log(z,H,nr,w,1)}   // Maut auch nach Ablauf des Rechts abholbar
+ if(o==='zurueck'){if(!r)return log(z,H,nr,w,0,'no_right');R.splice(R.indexOf(r),1);g=Math.min(g,r.preis|0);gold(z,g);H.aus-=g;return log(z,H,nr,w,1)}
+ if(o==='kredit'){if(K.length>=MAXK)return log(z,H,nr,w,0,'too_many');if(K.some(function(x){return x.id===w.id}))return log(z,H,nr,w,0,'twice');if(!gold(z,-g))return log(z,H,nr,w,0,'no_gold');
+  K.push({id:w.id,k:w.k,an:w.an,typ:w.typ||'',name:w.name,summe:g,zins:w.zins,bis:w.bis,risiko:w.risiko,ertrag:w.ertrag,aus:w.aus.map(function(e){return[e[0],r2(e[1])]}),tag:tagVon(z)});H.aus+=g;return log(z,H,nr,w,1)}
+ return null}
+// Fällt der Kredit aus? Fest aus der Kennung (gleich auf jedem Gerät), Wahrscheinlichkeit risiko %
+function faellt(x){var h=Math.imul(x.id^0x5bd1e995,0x9e3779b1)>>>0;h^=h>>>15;h=Math.imul(h,0x85ebca6b)>>>0;h=(h^(h>>>13))>>>0;return(h%100)<x.risiko}
+function abrechnenB(H,tg,t0){var R=H.rec,K=H.kred,g=0;
+ if(R&&R.length){R.forEach(function(r){if(r.art!=='gziel'||!(r.m>0))return;var d=Math.min(tg,r.bis)-Math.max(t0,r.ab);if(d>0)H.lager[r.w]=r2((H.lager[r.w]||0)+r.m*d)});H.rec=R.filter(function(r){return r.bis>tg})}
+ if(K&&K.length){var B=[];K.forEach(function(x){if(x.bis>tg){B.push(x);return}var e={id:x.id,name:x.name,tag:x.bis,summe:x.summe,ok:1,gold:0,pfand:''};
+   if(faellt(x)){e.ok=0;if(H.betr.length<MAXB){var amt=x.an==='herr';H.betr.push({id:x.id,k:x.k,typ:amt?'office':x.typ||'business',name:amt?'Office: '+x.name:x.name,ertrag:x.ertrag,aus:amt?[]:x.aus,liefer:100,tag:x.bis,preis:0,pfand:1});e.pfand=amt?'office':'business'}}
+   else{e.gold=Math.floor(x.summe*(100+x.zins)/100);g+=e.gold}(H.klog||(H.klog=[])).push(e);if(H.klog.length>8)H.klog.shift()});H.kred=B}
+ return g}
 // Spieltage abrechnen: Ertrag × Liefermenge in die Kasse, zurückgehaltene Ware ins Lager; abgelaufene Verstecke (zurück im Markt) fallen weg
-function abrechnen(z){var H=z.heb;if(!H)return false;var tg=tagVon(z);if(tg<=H.tag){if(tg<H.tag)H.tag=tg;return false}var d=Math.min(MAXT,tg-H.tag),g=0;H.tag=tg;
+function abrechnen(z){var H=z.heb;if(!H)return false;var tg=tagVon(z);if(tg<=H.tag){if(tg<H.tag)H.tag=tg;return false}var d=Math.min(MAXT,tg-H.tag),g=0,t0=H.tag;H.tag=tg;
  H.betr.forEach(function(b){g+=Math.round(b.ertrag*b.liefer/100*d);if(b.liefer<100)b.aus.forEach(function(e){H.lager[e[0]]=r2((H.lager[e[0]]||0)+e[1]*(100-b.liefer)/100*d)})});
+ g+=abrechnenB(H,tg,Math.max(t0,tg-MAXT));   // N16b
  if(g>0){gold(z,g);H.ein+=g}var n0=H.vst.length;H.vst=H.vst.filter(function(v){return v.bis>tg});H.zaehler++;H.gestern={tag:tg,gold:g,tage:d,weg:n0-H.vst.length};return true}
 
 // ── Spielstand und Fingerabdruck ──
 function abdruck(H,f){f(-6161);f(H.tag|0);f(H.ein|0);f(H.aus|0);f(H.betr.length);H.betr.forEach(function(b){f(b.id|0);f(b.k|0);f(b.liefer|0);f(b.ertrag|0)});
- f(H.vst.length);H.vst.forEach(function(v){f(v.id|0);f(v.bis|0)});Object.keys(H.lager).sort().forEach(function(w){f(Math.round(H.lager[w]*100))})}
+ f(H.vst.length);H.vst.forEach(function(v){f(v.id|0);f(v.bis|0)});Object.keys(H.lager).sort().forEach(function(w){f(Math.round(H.lager[w]*100))});
+ if((H.rec&&H.rec.length)||(H.kred&&H.kred.length)){f(-6162);(H.rec||[]).forEach(function(r){f(r.id|0);f(r.bis|0)});(H.kred||[]).forEach(function(x){f(x.id|0);f(x.bis|0);f(x.summe|0)})}}   // N16b, ohne Rechte und Kredite wie bisher
 function ganz(o){return JSON.parse(JSON.stringify(o))}
-function stand(H){return{format:STAND,zaehler:H.zaehler|0,tag:H.tag|0,lager:ganz(H.lager),betr:ganz(H.betr),vst:ganz(H.vst),ein:H.ein|0,aus:H.aus|0}}
+function stand(H){return{format:STAND,zaehler:H.zaehler|0,tag:H.tag|0,lager:ganz(H.lager),betr:ganz(H.betr),vst:ganz(H.vst),ein:H.ein|0,aus:H.aus|0,rec:ganz(H.rec||[]),kred:ganz(H.kred||[]),klog:ganz(H.klog||[])}}
 function ausStand(d){if(!d||d.format!==STAND||!G(d.tag,0,2147483647)||!d.lager||typeof d.lager!=='object'||!Array.isArray(d.betr)||d.betr.length>MAXB||!Array.isArray(d.vst)||d.vst.length>MAXV)return null;
  var L={},ok=true;Object.keys(d.lager).slice(0,MAXW).forEach(function(w){if(!S(w,40)||!Z(d.lager[w]))ok=false;else L[w]=d.lager[w]});
  if(!ok||!d.betr.every(function(b){return b&&G(b.id,1,2147483647)&&G(b.k,0,1048575)&&S(b.typ,40)&&G(b.ertrag,0,100000)&&G(b.liefer,0,100)&&Array.isArray(b.aus)&&b.aus.length<=4&&b.aus.every(function(e){return Array.isArray(e)&&S(e[0],40)&&Z(e[1])})})
   ||!d.vst.every(function(v){return v&&G(v.id,1,2147483647)&&G(v.k,0,1048575)&&S(v.w,40)&&G(v.bis,0,2147483647)}))return null;
  var H=neu(null);H.tag=d.tag;H.zaehler=d.zaehler|0;H.lager=L;H.ein=d.ein|0;H.aus=d.aus|0;
  H.betr=d.betr.map(function(b){return{id:b.id,k:b.k,typ:b.typ,name:S(b.name,60)?b.name:b.typ,ertrag:b.ertrag,aus:b.aus.map(function(e){return[e[0],e[1]]}),liefer:b.liefer,tag:b.tag|0,preis:b.preis|0}});
- H.vst=d.vst.map(function(v){return{id:v.id,k:v.k,w:v.w,bis:v.bis,m:+v.m||0,preis:v.preis|0}});return H}
+ H.vst=d.vst.map(function(v){return{id:v.id,k:v.k,w:v.w,bis:v.bis,m:+v.m||0,preis:v.preis|0}});
+ // N16b: Rechte und Kredite (alte Stände ohne: leer)
+ var rec=d.rec==null?[]:d.rec,kred=d.kred==null?[]:d.kred;if(!Array.isArray(rec)||rec.length>MAXR||!Array.isArray(kred)||kred.length>MAXK)return null;
+ if(!rec.every(function(r){return r&&G(r.id,1,2147483647)&&G(r.k,0,1048575)&&RARTEN.indexOf(r.art)>=0&&G(r.bis,0,2147483647)&&Z(+r.m||0)})||
+  !kred.every(function(x){return x&&G(x.id,1,2147483647)&&G(x.k,0,1048575)&&(x.an==='herr'||x.an==='betr')&&G(x.summe,1,GMAX)&&G(x.zins,0,100)&&G(x.risiko,0,100)&&G(x.bis,0,2147483647)&&G(x.ertrag,0,100000)&&Array.isArray(x.aus)}))return null;
+ H.rec=rec.map(function(r){return{id:r.id,k:r.k,art:r.art,w:S(r.w,40)?r.w:'',bis:r.bis,m:+r.m||0,ab:r.ab|0,preis:r.preis|0,gold:r.gold|0}});
+ H.kred=kred.map(function(x){return{id:x.id,k:x.k,an:x.an,typ:S(x.typ,40)?x.typ:'',name:S(x.name,60)?x.name:'?',summe:x.summe,zins:x.zins,bis:x.bis,risiko:x.risiko,ertrag:x.ertrag,aus:x.aus.slice(0,4).map(function(e){return[String(e[0]).slice(0,40),+e[1]||0]}),tag:x.tag|0}});
+ H.klog=Array.isArray(d.klog)?d.klog.slice(-8).filter(function(e){return e&&typeof e==='object'}).map(function(e){return{id:e.id|0,name:String(e.name||'').slice(0,60),tag:e.tag|0,summe:e.summe|0,ok:e.ok?1:0,gold:e.gold|0,pfand:String(e.pfand||'').slice(0,10)}}):[];return H}
 
 // ── Haken in weltkern.js (bauSenden): Spieltage abrechnen, Meldung nur bei Änderung ──
 var WK={letzt:''};
-function meld(z){var H=z.heb;return{tag:tagVon(z),zaehler:H.zaehler,lager:ganz(H.lager),betr:ganz(H.betr),vst:ganz(H.vst),log:H.log.slice(-6),ein:H.ein,aus:H.aus,gestern:H.gestern||null,gold:z.bau?z.bau.gold|0:0}}
+function meld(z){var H=z.heb;return{tag:tagVon(z),zaehler:H.zaehler,lager:ganz(H.lager),betr:ganz(H.betr),vst:ganz(H.vst),log:H.log.slice(-6),ein:H.ein,aus:H.aus,rec:ganz(H.rec||[]),kred:ganz(H.kred||[]),klog:ganz(H.klog||[]),gestern:H.gestern||null,gold:z.bau?z.bau.gold|0:0}}
 function weltkern(hol,post){var z=hol();if(!z||!z.heb){if(WK.letzt){WK.letzt='';post({art:'hebel',meld:null})}return}if(!AUS)abrechnen(z);
  var key=z.heb.zaehler+':'+tagVon(z);if(key!==WK.letzt){WK.letzt=key;post({art:'hebel',meld:meld(z)})}}
 
-var API={AUS:AUS,ARTEN:ARTEN,OPS:OPS,MAXB:MAXB,MAXV:MAXV,TAG:TAG,neu:neu,befehl:befehl,abrechnen:abrechnen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,weltkern:weltkern,_wk:WK};
+var API={AUS:AUS,AUS_B:AUS_B,OPS_B:OPS_B,RARTEN:RARTEN,faellt:faellt,ARTEN:ARTEN,OPS:OPS,MAXB:MAXB,MAXV:MAXV,TAG:TAG,neu:neu,befehl:befehl,abrechnen:abrechnen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,weltkern:weltkern,_wk:WK};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3HEBEL=API;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Wirtschaft manipulieren, Hauptkern-Teil (AT3 Schritt N16a, AT3_NEUAUSRICHTUNG.md 9a.2). Fenster „Play the market“ am angetippten Ort
+// WAS DIE DATEI TUT: Wirtschaft manipulieren, Hauptkern-Teil (AT3 Schritte N16a und N16b, AT3_NEUAUSRICHTUNG.md 9a.2; N16b: Reiter Ruler, Guild, Credit). Fenster „Play the market“ am angetippten Ort
 // (Knopf unter der Markttabelle, spiel.js): Aufkaufen (Corner), Verkaufen, Überschwemmen (Flood), Betriebe kaufen (Buy out) mit Liefermenge, künstlicher Mangel
 // (Fake shortage), eigenes Lager. Fragt den Marktkern (weltkarte.js hebel → marktkern.js hebelAn) nach Preisen, Vorrat und Betrieben des Orts, ändert den Markt
 // und bucht Gold, Lager, Betriebe und Verstecke mit dem Befehl „hebel“ im Weltkern (hebel.js). Berater nennt vorher Preis und Wirkung (grüne Pläne gelingen).
@@ -8,11 +8,13 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n16a=0/.test(root.location.search||''));
-var UI={C:null,T:null,box:null,o:null,ort:null,info:null,reiter:'kauf',M:null,warten:[],msg:''};
+var AUS_B=AUS||!!(root.location&&/[?&]n16b=0/.test(root.location.search||''));   // N16b: Reiter Ruler, Guild, Credit
+var UI={C:null,T:null,B:null,R:null,box:null,o:null,ort:null,info:null,reiter:'kauf',M:null,warten:[],msg:''};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)s=k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function zahl(x){x=+x||0;return x>=100?String(Math.round(x)):x>=10?x.toFixed(1).replace(/\.0$/,''):String(Math.round(x*100)/100)}
 function rid(){return 1+Math.floor(Math.random()*2147483646)}
-function laden(o){if(UI.C&&UI.T)return Promise.resolve();return Promise.all([o.json('daten/hebel.json'),o.json('sprache/hebel-en.json')]).then(function(r){UI.C=r[0];UI.T=r[1]})}
+function laden(o){if(UI.C&&UI.T)return Promise.resolve();return Promise.all([o.json('daten/hebel.json'),o.json('sprache/hebel-en.json')].concat(AUS_B?[]:[o.json('daten/hebel-n16b.json'),o.json('sprache/hebel-n16b-en.json')])).then(function(r){UI.C=r[0];UI.T=r[1];
+ if(r[2]&&r[3]){UI.B=r[2];for(var k in r[3])UI.T[k]=r[3][k]}})}   // N16b: eigene Zahlen und Texte
 // Meldung des Weltkerns (hebel.js meld), von spiel.js weitergereicht
 function beiMeld(m){UI.M=m||null;var W=UI.warten;UI.warten=[];W.forEach(function(w){var e=m&&(m.log||[]).filter(function(x){return x.nr===w.nr})[0];if(e)w.ok(e);else UI.warten.push(w)})}
 function warte(nr){return new Promise(function(ok){if(nr<0)return ok(null);var e=UI.M&&(UI.M.log||[]).filter(function(x){return x.nr===nr})[0];if(e)return ok(e);
@@ -33,13 +35,13 @@ function fenster(){zu();var d=document.createElement('div');d.id='hebelBox';d.cl
 function zu(){if(UI.box){UI.box.remove();UI.box=null}if(root.AT3SPIEL)root.AT3SPIEL.hebel=null}
 function oeffnen(o,ort){if(AUS)return Promise.resolve(false);UI.o=o;UI.ort=ort;UI.msg='';var el=fenster(),e=o.esc;el.innerHTML='<p class="leise">…</p>';
  return laden(o).then(function(){el.innerHTML='<p class="leise">'+e(tx('heb.laedt'))+'</p>';return neuLaden()}).then(function(){return true},function(x){el.innerHTML='<p>'+e(tx('heb.fehler',{g:x&&x.message||x}))+'</p>';return false})}
-function neuLaden(){return markt({op:'info',k:UI.ort.k}).then(function(I){UI.info=I;zeigen()})}
+function neuLaden(){return markt({op:'info',k:UI.ort.k}).then(function(I){UI.info=I;if(!UI.B||!I)return zeigen();return markt({op:'rinfo',k:UI.ort.k,cut:UI.B.mono.cut}).then(function(R){UI.R=R;zeigen()})})}   // N16b: Herrschaft, Rechte, Einfuhr
 function zeigen(){var el=document.getElementById('hebel');if(!el)return;var e=UI.o.esc,I=UI.info,C=UI.C;
  var h='<h3>'+e(tx('heb.titel',{ort:UI.ort.name||(I&&I.name)||'?'}))+'</h3>';
  if(!I){el.innerHTML=h+'<p>'+e(tx('heb.keinMarkt'))+'</p><div class="seiten"><span></span><button class="knopf klein" data-h="zu">'+e(tx('heb.zu'))+'</button></div>';return}
- h+='<p class="leise">'+e(tx('heb.gold',{g:gold()}))+'</p><div class="seiten">';['kauf','flut','betr','mangel','lager'].forEach(function(r){h+='<button class="knopf klein'+(UI.reiter===r?' an':'')+'" data-h="reiter" data-r="'+r+'">'+e(tx('heb.reiter.'+r))+'</button>'});h+='</div>';
+ h+='<p class="leise">'+e(tx('heb.gold',{g:gold()}))+'</p><div class="seiten">';['kauf','flut','betr','mangel','lager'].concat(UI.B?['herr','gilde','kredit']:[]).forEach(function(r){h+='<button class="knopf klein'+(UI.reiter===r?' an':'')+'" data-h="reiter" data-r="'+r+'">'+e(tx('heb.reiter.'+r))+'</button>'});h+='</div>';
  if(UI.msg)h+='<p><b>'+e(UI.msg)+'</b></p>';
- h+=({kauf:hKauf,flut:hFlut,betr:hBetr,mangel:hMangel,lager:hLager}[UI.reiter])(e,I,C);
+ h+=({kauf:hKauf,flut:hFlut,betr:hBetr,mangel:hMangel,lager:hLager,herr:hHerr,gilde:hGilde,kredit:hKredit}[UI.reiter]||hKauf)(e,I,C);
  h+='<div class="seiten"><span class="leise">'+e(tx('heb.witz'))+'</span><button class="knopf klein" data-h="zu">'+e(tx('heb.zu'))+'</button></div>';el.innerHTML=h;
  if(root.AT3SPIEL)root.AT3SPIEL.hebel={k:I.k,reiter:UI.reiter,waren:I.waren.length,betriebe:I.betriebe.length,verstecke:I.verstecke.length,msg:UI.msg,knoepfe:el.querySelectorAll('button[data-h]').length}}
 function waren(I){return I.waren.slice(0,UI.C.maxWaren||10)}
@@ -62,6 +64,7 @@ function hBetr(e,I,C){var h='<p>'+e(tx('heb.betr.text'))+'</p>',m=meld(),eig=m&&
   h+='<p>'+e(tx('heb.betr.zeile',{name:b.name,n:b.n,aus:aus}))+(P.pleite?' <b>'+e(tx('heb.betr.pleite'))+'</b>':'')+'<br>';
   h+=n>=b.n?'<span class="leise">'+e(tx('heb.betr.voll',{name:b.name}))+'</span>':'<button class="knopf klein" data-h="betr" data-i="'+i+'"'+(P.preis>gold()?' disabled':'')+'>'+e(tx('heb.betr.knopf',{g:P.preis,e:P.ertrag}))+'</button>';h+='</p>'});
  if(eig.length){h+='<h4>'+e(tx('heb.betr.deine'))+'</h4>';eig.forEach(function(b){h+='<p>'+e(tx('heb.betr.liefer',{name:b.name,ort:b.k===I.k?(UI.ort.name||I.name):'#'+b.k,e:Math.round(b.ertrag*b.liefer/100),l:b.liefer}))+'<br>';
+  if(!b.aus||!b.aus.length){h+='<span class="leise">'+e(tx('heb.amt.zeile'))+'</span></p>';return}
   C.betrieb.liefer.forEach(function(l){h+='<button class="knopf klein'+(b.liefer===l?' an':'')+'" data-h="liefer" data-id="'+b.id+'" data-l="'+l+'"'+(b.liefer===l?' disabled':'')+'>'+e(tx('heb.betr.l'+l))+'</button> '});h+='</p>'});
   h+='<p class="leise">'+e(tx('heb.betr.berater'))+'</p>'}
  return h}
@@ -73,6 +76,63 @@ function hMangel(e,I,C){var M=C.mangel,h='<p>'+e(tx('heb.mangel.text',{a:Math.ro
 function hLager(e,I,C){var L=lager(),ks=Object.keys(L).filter(function(w){return L[w]>=0.01}),m=meld(),h='';
  h+=ks.length?ks.map(function(w){return'<p>'+e(tx('heb.lager.zeile',{name:wareName(w),m:zahl(L[w])}))+(L[w]>=1?' <button class="knopf klein" data-h="verkaufW" data-w="'+e(w)+'">'+e(tx('heb.verkauf.knopf',{a:100,m:Math.floor(L[w]),g:'?'}).replace(' for about ? gold',''))+'</button>':'')+'</p>'}).join(''):'<p>'+e(tx('heb.lager.leer'))+'</p>';
  if(m){h+='<p class="leise">'+e(tx('heb.lager.summe',{ein:m.ein|0,aus:m.aus|0}))+'</p>';if(m.gestern&&m.gestern.gold)h+='<p class="leise">'+e(tx('heb.lager.gestern',{tag:m.gestern.tag,g:m.gestern.gold}))+'</p>'}return h}
+
+// ── N16b: Herrscher (Monopol, Zoll, Sperre), Gilde, Kredit. Zahlen aus daten/hebel-n16b.json, Rechnung im Marktkern (hebel-n16b.js), Gold im Weltkern (hebel.js) ──
+function kostMono(gr,R){var B=UI.B.mono;return Math.ceil(B.grund+B.anteil*gr.wert*Math.max(1,R.orte)*B.tage)}
+function kostMaut(s,R){var B=UI.B.maut;return Math.ceil(B.grund+B.anteil*R.einfuhr*s*B.tage)}
+function kostSperre(t,R){var B=UI.B.sperre;return Math.ceil((B.grundTag+B.anteilTag*R.einfuhr)*t)}
+function wertW(x){return Math.max(0,x.an||0)*x.b*x.p}
+function kostGilde(art,x){var B=UI.B.gilde,a=art==='gpreis'?1:art==='gmenge'?B.menge:B.ziel,f=art==='gpreis'?B.preisAnteil:art==='gmenge'?B.mengeAnteil:B.zielAnteil;return Math.ceil(B.grund+f*wertW(x)*a*B.tage)}
+function teuer(R){return(R&&R.gruppen||[]).filter(function(g){return g.p>1.25}).length}
+function risikoHerr(R){var B=UI.B.kredit.herr;return Math.min(B.risikoMax,B.risiko+B.risikoJeTeuer*teuer(R))}
+function risikoBetr(b){var B=UI.B.kredit.betr;return preisBetr(b).pleite?B.risikoPleite:B.risiko}
+function rechtName(r){var G=UI.R&&(UI.R.gruppen||[]).filter(function(g){return g.id===r.g})[0];return G?G.name:(r.g||'')}
+function hHerr(e,I,C){var R=UI.R,B=UI.B,h='';if(!R)return '<p>'+e(tx('heb.keinMarkt'))+'</p>';
+ h+='<p>'+e(R.low>=0?tx('heb.herr.text',{n:R.orte,orte:R.namen.join(', ')}):tx('heb.herr.frei'))+'</p>';
+ var rs=R.rechte.filter(function(r){return r.art==='mono'||r.art==='maut'||r.art==='sperre'});
+ if(rs.length){h+='<h4>'+e(tx('heb.herr.deine'))+'</h4>';rs.forEach(function(r){h+='<p>'+e(tx('heb.recht.'+r.art,{g:rechtName(r),s:Math.round(r.satz*100),bis:r.bis}))+(r.aktiv?'':' '+e(tx('heb.recht.vorbei')));
+   if(r.art==='maut')h+=r.gold>=1?' <button class="knopf klein" data-h="einzug" data-id="'+r.id+'">'+e(tx('heb.maut.einzug',{g:r.gold}))+'</button>':' <span class="leise">'+e(tx('heb.maut.nochnix'))+'</span>';h+='</p>'})}
+ if(!R.handel)h+='<p class="leise">'+e(tx('heb.herr.ohneHandel'))+'</p>';
+ h+='<h4>'+e(tx('heb.mono.titel'))+'</h4><p class="leise">'+e(tx('heb.mono.text',{t:B.mono.tage,c:Math.round(B.mono.cut*100)}))+'</p>';
+ R.gruppen.slice().sort(function(a,b){return b.wert-a.wert}).slice(0,8).forEach(function(gr,i){var g=kostMono(gr,R);
+  h+='<p><button class="knopf klein" data-h="mono" data-g="'+e(gr.id)+'"'+(g>gold()?' disabled':'')+'>'+e(tx('heb.mono.knopf',{name:gr.name,t:B.mono.tage,g:g}))+'</button><br><span class="leise">'+e(tx('heb.mono.berater',{z:zahl(gr.zMono),p:zahl(gr.p),e:zahl(gr.ein)}))+'</span></p>'});
+ h+='<h4>'+e(tx('heb.maut.titel'))+'</h4><p class="leise">'+e(tx('heb.maut.text',{e:zahl(R.einfuhr),t:B.maut.tage}))+'</p><p>';
+ B.maut.saetze.forEach(function(s){var g=kostMaut(s,R);h+='<button class="knopf klein" data-h="maut" data-s="'+s+'"'+(g>gold()?' disabled':'')+'>'+e(tx('heb.maut.knopf',{s:Math.round(s*100),t:B.maut.tage,g:g}))+'</button> '});
+ h+='<br><span class="leise">'+e(tx('heb.maut.berater',{x:zahl(R.einfuhr*B.maut.saetze[0]),y:zahl(R.einfuhr*B.maut.saetze[B.maut.saetze.length-1])}))+'</span></p>';
+ h+='<h4>'+e(tx('heb.sperre.titel'))+'</h4><p class="leise">'+e(tx('heb.sperre.text'))+'</p><p>';
+ B.sperre.tage.forEach(function(t){var g=kostSperre(t,R);h+='<button class="knopf klein" data-h="sperre" data-t="'+t+'"'+(g>gold()?' disabled':'')+'>'+e(tx('heb.sperre.knopf',{t:t,g:g}))+'</button> '});
+ return h+'<br><span class="leise">'+e(tx('heb.sperre.berater',{e:zahl(R.einfuhrMenge)}))+'</span></p>'}
+function hGilde(e,I,C){var B=UI.B.gilde,R=UI.R,h='<p>'+e(tx('heb.gilde.text',{t:B.tage}))+'</p>',rs=R?R.rechte.filter(function(r){return r.art.charAt(0)==='g'}):[];
+ if(rs.length){h+='<h4>'+e(tx('heb.gilde.deine'))+'</h4>';rs.forEach(function(r){h+='<p class="leise">'+e(tx('heb.recht.'+r.art,{g:rechtName(r),s:Math.round(r.satz*100),bis:r.bis}))+'</p>'})}
+ waren(I).forEach(function(x,i){var wg=wertW(x);h+='<p>'+e(tx('heb.gilde.zeile',{name:x.name,preis:zahl(x.b*x.p),an:zahl(x.an||0)}))+'<br>';
+  var gp=kostGilde('gpreis',x);h+='<button class="knopf klein" data-h="gpreis" data-i="'+i+'"'+(gp>gold()?' disabled':'')+'>'+e(tx('heb.gilde.preis',{r:Math.round(B.rabatt*100),g:gp}))+'</button> ';
+  if(wg>0){var gm=kostGilde('gmenge',x),gz=kostGilde('gziel',x);
+   h+='<button class="knopf klein" data-h="gmenge" data-i="'+i+'"'+(gm>gold()?' disabled':'')+'>'+e(tx('heb.gilde.menge',{a:Math.round(B.menge*100),g:gm}))+'</button> ';
+   h+='<button class="knopf klein" data-h="gziel" data-i="'+i+'"'+(gz>gold()?' disabled':'')+'>'+e(tx('heb.gilde.ziel',{a:Math.round(B.ziel*100),m:zahl(x.an*B.ziel),g:gz}))+'</button>'}
+  h+='<br><span class="leise">'+e(tx('heb.gilde.berater',{t:B.tage}))+'</span></p>'});return h}
+function hKredit(e,I,C){var B=UI.B.kredit,m=meld(),h='<p>'+e(tx('heb.kredit.text'))+'</p>',R=UI.R;
+ var kr=(m&&m.kred||[]),kl=(m&&m.klog||[]);if(kr.length){h+='<h4>'+e(tx('heb.kredit.laufend'))+'</h4>';kr.forEach(function(x){h+='<p class="leise">'+e(tx('heb.kredit.zeile',{name:x.name,s:x.summe,z:x.zins,bis:x.bis,r:x.risiko}))+'</p>'})}
+ kl.slice().reverse().slice(0,4).forEach(function(x){h+='<p class="leise">'+e(x.ok?tx('heb.kredit.zurueck',{name:x.name,g:x.gold}):tx(x.pfand?'heb.kredit.pfand':'heb.kredit.weg',{name:x.name}))+'</p>'});
+ var rh=risikoHerr(R);h+='<h4>'+e(tx('heb.kredit.herr',{ort:UI.ort.name||I.name}))+'</h4><p>';
+ B.summen.forEach(function(s){h+='<button class="knopf klein" data-h="kredit" data-an="herr" data-s="'+s+'"'+(s>gold()?' disabled':'')+'>'+e(tx('heb.kredit.knopf',{s:s,z:B.herr.zins,t:B.herr.tage,r:rh}))+'</button> '});
+ h+='<br><span class="leise">'+e(tx('heb.kredit.herrBerater',{a:Math.round(B.herr.amtAnteil*1000)/10,n:teuer(R)}))+'</span></p>';
+ I.betriebe.slice(0,6).forEach(function(b,i){var rb=risikoBetr(b);h+='<h4>'+e(tx('heb.kredit.betr',{name:b.name}))+'</h4><p>';
+  B.summen.forEach(function(s){h+='<button class="knopf klein" data-h="kredit" data-an="betr" data-i="'+i+'" data-s="'+s+'"'+(s>gold()?' disabled':'')+'>'+e(tx('heb.kredit.knopf',{s:s,z:B.betr.zins,t:B.betr.tage,r:rb}))+'</button> '});
+  h+='<br><span class="leise">'+e(tx('heb.kredit.betrBerater',{e:preisBetr(b).ertrag}))+'</span></p>'});return h}
+// Recht setzen: erst bezahlen (Weltkern), dann im Markt eintragen; lehnt der Markt ab, kommt das Gold zurück
+function recht(art,o){var I=UI.info,B=UI.B,id=rid(),t=art==='mono'?B.mono.tage:art==='maut'?B.maut.tage:art==='sperre'?o.t:B.gilde.tage,x=o.x;
+ var g=art==='mono'?kostMono(o.gr,UI.R):art==='maut'?kostMaut(o.s,UI.R):art==='sperre'?kostSperre(t,UI.R):kostGilde(art,x);if(g>gold())return fertig(tx('heb.zuwenig'));
+ var w=art==='mono'?o.gr.id:x?x.id:null,mt=art==='gziel'?Math.round(x.an*B.gilde.ziel*100)/100:0;
+ return befehl({op:'recht',k:I.k,art:art,w:w,gold:g,id:id,bis:(I.tag|0)+t,m:mt}).then(function(e){var f=abgelehnt(e);if(f)return fertig(f);
+  var q={op:art,k:I.k,t:t,kid:id};if(art==='mono'){q.g=w;q.cut=B.mono.cut}else if(art==='maut')q.satz=o.s;else if(x){q.w=x.id;if(art==='gpreis')q.rabatt=B.gilde.rabatt;else q.anteil=art==='gmenge'?B.gilde.menge:B.gilde.ziel}
+  return markt(q).then(function(r){if(!r||((art==='gmenge'||art==='gziel')&&!(r.m>0)))return befehl({op:'zurueck',id:id,gold:g}).then(function(){return fertig(tx('heb.recht.nein'))});
+   return fertig(tx('heb.recht.ok.'+art,{g:g,name:art==='mono'?o.gr.name:x?x.name:'',t:t,n:r.orte||1,bis:r.bis,s:Math.round((o.s||0)*100),m:zahl(r.m||0)}))})})}
+function einzug(id){return markt({op:'einzug',k:UI.info.k,kid:id}).then(function(r){if(!r||!(r.gold>0))return fertig(tx('heb.maut.nochnix'));
+ return befehl({op:'einzug',id:id,gold:r.gold}).then(function(e){return fertig(abgelehnt(e)||tx('heb.maut.ok',{g:r.gold}))})})}
+function kredit(an,s,b){var I=UI.info,B=UI.B.kredit,K=B[an],id=rid();if(s>gold())return fertig(tx('heb.zuwenig'));
+ var name=an==='herr'?(UI.ort.name||I.name||'?'):b.name,w={op:'kredit',k:I.k,an:an,typ:an==='betr'?b.typ:'office',name:String(name).slice(0,60),gold:s,zins:K.zins,bis:(I.tag|0)+K.tage,
+  risiko:an==='herr'?risikoHerr(UI.R):risikoBetr(b),id:id,ertrag:an==='herr'?Math.round(s*B.herr.amtAnteil):preisBetr(b).ertrag,aus:an==='betr'?b.aus.slice(0,4).map(function(a){return[a[0],Math.round(a[1]*100)/100]}):[]};
+ return befehl(w).then(function(e){return fertig(abgelehnt(e)||tx('heb.kredit.ok',{s:s,name:name,g:Math.floor(s*(100+K.zins)/100),bis:w.bis}))})}
 
 // ── Handlungen ──
 function fertig(s){UI.msg=s;if(UI.o.sprich)try{UI.o.sprich(s)}catch(x){}return neuLaden()}
@@ -104,10 +164,12 @@ var BUSY=false;
 function klick(ev){var d=UI.box,b=ev.target&&ev.target.closest?ev.target.closest('[data-h]'):null;if(ev.target===d){zu();return}if(!b||b.disabled)return;var h=b.dataset.h,I=UI.info;
  if(h==='zu')return zu();if(h==='reiter'){UI.reiter=b.dataset.r;UI.msg='';return zeigen()}if(BUSY||!I)return;var x=I.waren[+b.dataset.i];
  var p=h==='kauf'?kauf(x,+b.dataset.a):h==='verkauf'?verkauf(x,+b.dataset.a):h==='verkaufW'?verkauf({id:b.dataset.w,name:wareName(b.dataset.w)},1):h==='flut'?flut(b.dataset.w):h==='betr'?betrieb(I.betriebe[+b.dataset.i]):h==='liefer'?liefer(+b.dataset.id,+b.dataset.l):
-  h==='mangel'?mangel(x):h==='beute'?beute(+b.dataset.id):null;if(!p)return;BUSY=true;b.disabled=true;
+  h==='mangel'?mangel(x):h==='beute'?beute(+b.dataset.id):
+  h==='mono'?recht('mono',{gr:(UI.R.gruppen||[]).filter(function(g){return g.id===b.dataset.g})[0]}):h==='maut'?recht('maut',{s:+b.dataset.s}):h==='sperre'?recht('sperre',{t:+b.dataset.t}):
+  h==='gpreis'||h==='gmenge'||h==='gziel'?recht(h,{x:x}):h==='einzug'?einzug(+b.dataset.id):h==='kredit'?kredit(b.dataset.an,+b.dataset.s,I.betriebe[+b.dataset.i]):null;   // N16bif(!p)return;BUSY=true;b.disabled=true;
  p.then(function(){BUSY=false},function(err){BUSY=false;UI.msg=tx('heb.fehler',{g:err&&err.message||err});zeigen()})}
 
-var API={AUS:AUS,oeffnen:oeffnen,zu:zu,beiMeld:beiMeld,preisBetr:preisBetr,preisMangel:preisMangel,_ui:UI};
+var API={AUS:AUS,AUS_B:AUS_B,kostMono:kostMono,kostMaut:kostMaut,kostSperre:kostSperre,kostGilde:kostGilde,risikoHerr:risikoHerr,risikoBetr:risikoBetr,oeffnen:oeffnen,zu:zu,beiMeld:beiMeld,preisBetr:preisBetr,preisMangel:preisMangel,_ui:UI};
 root.AT3HEBELUI=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:this);

@@ -132,13 +132,13 @@ function auspacken(P,A){if(!P||P.l!==A.length)return false;var C=A.constructor,E
  if(!ok(P.i)||!ok(P.w)||P.i.length%4||P.w.length!==P.i.length/4*E)return false;var I=new Uint32Array(kopie(P.i).buffer),W=new C(kopie(P.w).buffer);
  for(var i=0;i<I.length;i++)if(I[i]>=A.length)return false;A.fill(P.d||0);for(i=0;i<I.length;i++)A[I[i]]=W[i];return true}
 var FELDER=[['v',0],['p',1],['fehl',0],['tag',0],['ep',-1],['ruh',0],['f',1]];   // an, be, hat kommen beim Vorbereiten wieder aus Seed und Ortsbilanz
-function sichern(M){var o={n:M.n,NG:M.NG};FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});if(M.sab&&M.sab.length)o.sab=M.sab.slice();if(M.hb&&M.hb.length)o.hb=M.hb.slice();if(M.vst&&M.vst.length)o.vst=M.vst.slice();return o}   // N16a: Betriebe, Verstecke   // N10d2b2: laufende Sabotage mit
+function sichern(M){var o={n:M.n,NG:M.NG};FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});if(M.sab&&M.sab.length)o.sab=M.sab.slice();if(M.hb&&M.hb.length)o.hb=M.hb.slice();if(M.vst&&M.vst.length)o.vst=M.vst.slice();if(M.r16&&M.r16.length)o.r16=M.r16.slice();return o}   // N16a: Betriebe, Verstecke   // N10d2b2: laufende Sabotage mit
 // Geladenen Stand in den vorbereiteten Markt M (alle Orte hat=1). Prüft zuerst alles, ändert nur bei Erfolg. Rückgabe true/false
 function laden(M,o){if(!o||o.n!==M.n||o.NG!==M.NG)return false;var T={};
  for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new M[f].constructor(M[f].length);if(!auspacken(o[f],A))return false;T[f]=A}
  var sab=Array.isArray(o.sab)&&o.sab.length%SL===0&&o.sab.length<=SABMAX*SL&&o.sab.every(function(v){return typeof v==='number'&&isFinite(v)})?o.sab.slice():[];   // N10d2b2: alte Stände ohne sab
  function flach(x,l,mx){return Array.isArray(x)&&x.length%l===0&&x.length<=mx*l&&x.every(function(v){return typeof v==='number'&&isFinite(v)})?x.slice():[]}   // N16a: alte Stände ohne hb/vst
- for(var f in T)M[f].set(T[f]);M.sab=sab;M.hb=flach(o.hb,HL,HBMAX);M.vst=flach(o.vst,VL,VSTMAX);return true}
+ for(var f in T)M[f].set(T[f]);M.sab=sab;M.hb=flach(o.hb,HL,HBMAX);M.vst=flach(o.vst,VL,VSTMAX);M.r16=flach(o.r16,7,128);M.r16v=(M.r16v|0)+1;return true}   // N16b: Rechte des Spielers (hebel-n16b.js), alte Stände ohne
 
 // N12b2a: Einkauf des Parks (einkauf.js im Weltkern, über den Hauptkern). ekInfo: je Ware der Liste ids (waren.json-Kennungen) Grundpreis, Preisfaktor
 // und Vorrat ihrer Gruppe sowie die Gruppe (Waren derselben Gruppe teilen sich den Vorrat). ekKauf: der Kauf senkt den Vorrat der Gruppe (nie unter 0)

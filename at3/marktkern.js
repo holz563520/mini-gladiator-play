@@ -18,6 +18,7 @@
 // N10d2b: raub {id, schl} (Schlüssel einer echten Reise wie bei ladung) → markt {id, tag, raub: {waren, wert, an} oder null}; die Ladung kommt am Ziel nicht an.
 // N10d2b2: sabotage {id, k, l} → markt {id, tag, sab: {n, weg, wert} oder null} (sabotageAn).
 // N15c: Stadtrechnung (stadtrechnung.js) am Haken M.nach: Antwort „markt“ trägt stadt {staende, laune, arbeit, elend, vices}, Spielstand mit dem Marktstand (o.s). ?n15c=0 aus.
+// N16b: hebel mit op rinfo, mono, maut, sperre, gpreis, gmenge, gziel, einzug (hebel-n16b.js): Monopol, Zoll und Sperre, Gilde; Aufkaufen mit Gildenrabatt. ?n16b=0 aus.
 // N16a: hebel {id, op, k, kid (Kennung von Betrieb oder Versteck), …} → markt {id, tag, heb} (hebelAn): Wirtschaft manipulieren (aufkaufen, verkaufen, überschwemmen, Betriebe, künstlicher Mangel). ?n16a=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
@@ -80,6 +81,9 @@ function sabotageAn(k,l){var r={n:0,weg:[],wert:0},G=M.NG,o=k*G,von=M.tag[k],fl=
 // dem Zielpreis nach dem Kauf (höchstens teurer), Verkauf zum Mittel mit dem Zielpreis danach (höchstens billiger). Betriebe = Leitgebäude der Ortsbilanz (rezepte.json).
 // Rechnet nur auf Anfrage für einen Ort (eine Handvoll Gruppen und Gebäude), nichts je Tag außer den kleinen Listen in markt.js.
 var N16A=!/[?&]n16a=0/.test(Q);
+var N16B=N16A&&!/[?&]n16b=0/.test(Q);if(N16B&&!self.AT3HEBEL16B)importScripts('hebel-n16b.js'+Q);var HB16=N16B?self.AT3HEBEL16B:null;   // N16b: Monopol, Zoll und Sperre, Gilde (hebel-n16b.js)
+function fl16(k){return MK.fluss(MD,LW,O.bilanz(seed,O.roh(seed,A,k,ON),PD))}
+
 function wPreis(k,w){var g=MD.wg[w],W=MD.W[w];if(g==null||!W)return null;var o=k*M.NG+g,f=M.f[k];return{g:g,b:W.preis||1,p:M.p[o],v:M.v[o],an:M.an[o]*f,be:M.be[o]*f}}
 function zielNach(x,dv){return MK.ziel(MD.MJ,Math.max(0,x.v+dv),x.an,x.be)}
 function hebelInfo(k){var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss(MD,LW,b),t=M.tag[k],W=[],B=[];
@@ -93,10 +97,12 @@ function hebelInfo(k){var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss
 function gid(o){var r={};Object.keys(o).forEach(function(g){r[MD.GR[+g].id]=o[g]});return r}
 function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k);if(!M.hat[k]||(H&&PH===0))return null;
  if(op==='info')return hebelInfo(k);
+ if(HB16&&HB16.OPS[op]){if(H)H.r16M=M;return HB16.an({M:M,MK:MK,MD:MD,H:H,HA:HA,A:A,n:n,wPreis:wPreis,fluss:fl16,name:nameVon},d)}   // N16b
  var x=d.w!=null?wPreis(k,String(d.w)):null,m=Math.max(0,+d.m||0),t=M.tag[k];
- if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var kost=function(q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2)};
+ if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var rb=HB16?HB16.rabatt(M,k,x.g):0,kost=function(q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2*(1-rb))};   // N16b: bestochene Gilde verkauft billiger
+ 
   var gm=d.gmax!=null?Math.max(0,+d.gmax||0):Infinity;if(kost(mm)>gm){var lo=0,hi=mm;for(var it=0;it<24&&hi-lo>1;it++){var mi=Math.floor((lo+hi)/2);if(kost(mi)<=gm)lo=mi;else hi=mi}mm=lo;if(!(mm>0))return{m:0,gold:0,arm:1}}   // gmax: höchstens so viel Gold
-  var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z}}
+  var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z,rabatt:rb}}
  if(op==='verkauf'||op==='dazu'){if(!x||!(m>0))return null;var z2=Math.min(x.p,zielNach(x,m));MK.vorratDazu(M,k,x.g,m);return{m:m,gold:op==='dazu'?0:Math.floor(m*x.b*(x.p+z2)/2),p:x.p,ziel:z2}}
  if(op==='flut'){var tg=Math.max(1,Math.min(30,d.t|0));if(!x||!(m>0))return null;if(!MK.zufuhr(M,k,x.g,m/tg,t,t+tg))return null;var dump=Math.max(0.1,Math.min(1,+d.dump||0.5));
   return{m:m,bis:t+tg,gold:Math.floor(m*x.b*x.p*dump),p:x.p,ziel:zielNach(x,x.be*tg)}}

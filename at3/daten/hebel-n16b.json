@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "hinweis": "N16b Wirtschaft manipulieren (AT3_NEUAUSRICHTUNG.md 9a.2): Monopol über einen bestochenen Herrscher, Zoll und Sperre, Gilde bestechen, Kredit. Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben. mono: tage = Dauer, cut = Anteil, den die übrigen Anbieter in allen Orten der Herrschaft weniger verkaufen dürfen (fremde Ware der Gruppe kommt gar nicht hinein), Bestechung = grund + anteil (1 %) × Tageswert der Gruppe im Ort (Bedarf × Grundpreis × Preis) × Orte der Herrschaft × tage. maut: saetze = wählbare Mautsätze (kommen auf den Zoll, die Maut geht an den Spieler), Bestechung = grund + anteil × erwartete Maut (Einfuhrwert je Tag × Satz × tage). sperre: tage = wählbare Dauer, Kosten je Tag = grundTag + anteilTag × Einfuhrwert je Tag (keine Karawane hinein oder hinaus). gilde: tage = Dauer; rabatt = Nachlass beim Aufkaufen in diesem Ort; menge = Anteil des Angebots der Ware, den die Gilde zurückhält; ziel = Anteil, den sie in dein Lager liefert; Bestechung = grund + Anteil × Tageswert des Angebots der Ware × (menge bzw. ziel) × tage. kredit: summen = wählbare Summen; herr bzw. betr: zins in %, tage = Laufzeit, risiko = Ausfall in % (Herrscher + risikoJeTeuer je teurer Warengruppe, höchstens risikoMax; Betrieb pleite = risikoPleite); Pfand: Betrieb (Ertrag wie beim Kauf) bzw. Amt des Herrschers (Ertrag je Tag = Summe × amtAnteil).",
+ "mono": {"tage": 30, "cut": 0.5, "grund": 200, "anteil": 0.01},
+ "maut": {"saetze": [0.1, 0.25], "tage": 30, "grund": 100, "anteil": 0.3},
+ "sperre": {"tage": [3, 7], "grundTag": 40, "anteilTag": 0.2},
+ "gilde": {"tage": 14, "grund": 30, "rabatt": 0.4, "preisAnteil": 0.05, "menge": 0.5, "mengeAnteil": 0.1, "ziel": 0.3, "zielAnteil": 0.5},
+ "kredit": {"summen": [100, 500, 2000], "herr": {"zins": 15, "tage": 60, "risiko": 5, "risikoJeTeuer": 5, "risikoMax": 40, "amtAnteil": 0.02}, "betr": {"zins": 10, "tage": 30, "risiko": 10, "risikoPleite": 50}}
+}
