@@ -46365,7 +46365,7 @@
   },
   {
    "id": "bk-manghalle-boden",
-   "version": 1,
+   "version": 2,
    "typ": 29244,
    "kat": "boden",
    "name": "Tide House Floor",
@@ -46374,7 +46374,7 @@
   },
   {
    "id": "bk-manghalle-boden-a",
-   "version": 1,
+   "version": 2,
    "typ": 29245,
    "kat": "boden",
    "name": "Tide House Floor A",
@@ -46383,7 +46383,7 @@
   },
   {
    "id": "bk-manghalle-boden-b",
-   "version": 1,
+   "version": 2,
    "typ": 29246,
    "kat": "boden",
    "name": "Tide House Floor B",
@@ -46392,7 +46392,7 @@
   },
   {
    "id": "bk-manghalle-boden-c",
-   "version": 1,
+   "version": 2,
    "typ": 29247,
    "kat": "boden",
    "name": "Tide House Floor C",
@@ -46401,7 +46401,7 @@
   },
   {
    "id": "bk-manghalle-boden-d",
-   "version": 1,
+   "version": 2,
    "typ": 29248,
    "kat": "boden",
    "name": "Tide House Floor D",
@@ -46410,7 +46410,7 @@
   },
   {
    "id": "bk-manghalle-boden-e",
-   "version": 1,
+   "version": 2,
    "typ": 29249,
    "kat": "boden",
    "name": "Tide House Floor E",
@@ -46419,7 +46419,7 @@
   },
   {
    "id": "bk-manghalle-boden-f",
-   "version": 1,
+   "version": 2,
    "typ": 29250,
    "kat": "boden",
    "name": "Tide House Floor F",
