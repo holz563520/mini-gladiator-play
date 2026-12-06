@@ -55974,6 +55974,411 @@
    "name": "Hemp Shed W",
    "status": "uebernommen",
    "datei": "obj/elend-wueste-f-hasch-west.json"
+  },
+  {
+   "id": "savanne-trampel",
+   "version": 2,
+   "typ": 24600,
+   "kat": "boden",
+   "name": "Trampled Grass",
+   "status": "skizze",
+   "datei": "obj/savanne-trampel.json"
+  },
+  {
+   "id": "savanne-trampel-a",
+   "version": 2,
+   "typ": 24601,
+   "kat": "boden",
+   "name": "Trampled Grass",
+   "status": "skizze",
+   "datei": "obj/savanne-trampel-a.json"
+  },
+  {
+   "id": "savanne-trampel-b",
+   "version": 2,
+   "typ": 24602,
+   "kat": "boden",
+   "name": "Trampled Grass",
+   "status": "skizze",
+   "datei": "obj/savanne-trampel-b.json"
+  },
+  {
+   "id": "savanne-trampel-c",
+   "version": 2,
+   "typ": 24603,
+   "kat": "boden",
+   "name": "Trampled Grass",
+   "status": "skizze",
+   "datei": "obj/savanne-trampel-c.json"
+  },
+  {
+   "id": "savanne-trampel-d",
+   "version": 2,
+   "typ": 24604,
+   "kat": "boden",
+   "name": "Trampled Grass",
+   "status": "skizze",
+   "datei": "obj/savanne-trampel-d.json"
+  },
+  {
+   "id": "elend-savanne-bude-1-sued",
+   "version": 2,
+   "typ": 24605,
+   "kat": "anlage",
+   "name": "Red Mud Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-1-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-1-ost",
+   "version": 2,
+   "typ": 24606,
+   "kat": "anlage",
+   "name": "Red Mud Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-1-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-1-nord",
+   "version": 2,
+   "typ": 24607,
+   "kat": "anlage",
+   "name": "Red Mud Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-1-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-1-west",
+   "version": 2,
+   "typ": 24608,
+   "kat": "anlage",
+   "name": "Red Mud Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-1-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-2-sued",
+   "version": 2,
+   "typ": 24609,
+   "kat": "anlage",
+   "name": "Wattle Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-2-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-2-ost",
+   "version": 2,
+   "typ": 24610,
+   "kat": "anlage",
+   "name": "Wattle Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-2-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-2-nord",
+   "version": 2,
+   "typ": 24611,
+   "kat": "anlage",
+   "name": "Wattle Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-2-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-2-west",
+   "version": 2,
+   "typ": 24612,
+   "kat": "anlage",
+   "name": "Wattle Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-2-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-3-sued",
+   "version": 2,
+   "typ": 24613,
+   "kat": "anlage",
+   "name": "Mat Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-3-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-3-ost",
+   "version": 2,
+   "typ": 24614,
+   "kat": "anlage",
+   "name": "Mat Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-3-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-3-nord",
+   "version": 2,
+   "typ": 24615,
+   "kat": "anlage",
+   "name": "Mat Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-3-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-3-west",
+   "version": 2,
+   "typ": 24616,
+   "kat": "anlage",
+   "name": "Mat Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-3-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-4-sued",
+   "version": 2,
+   "typ": 24617,
+   "kat": "anlage",
+   "name": "Firewood Stall S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-4-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-4-ost",
+   "version": 2,
+   "typ": 24618,
+   "kat": "anlage",
+   "name": "Firewood Stall E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-4-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-4-nord",
+   "version": 2,
+   "typ": 24619,
+   "kat": "anlage",
+   "name": "Firewood Stall N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-4-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-4-west",
+   "version": 2,
+   "typ": 24620,
+   "kat": "anlage",
+   "name": "Firewood Stall W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-4-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-5-sued",
+   "version": 2,
+   "typ": 24621,
+   "kat": "anlage",
+   "name": "Low Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-5-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-5-ost",
+   "version": 2,
+   "typ": 24622,
+   "kat": "anlage",
+   "name": "Low Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-5-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-5-nord",
+   "version": 2,
+   "typ": 24623,
+   "kat": "anlage",
+   "name": "Low Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-5-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-5-west",
+   "version": 2,
+   "typ": 24624,
+   "kat": "anlage",
+   "name": "Low Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-5-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-6-sued",
+   "version": 2,
+   "typ": 24625,
+   "kat": "anlage",
+   "name": "Shack of the Cattle Sign S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-6-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-6-ost",
+   "version": 2,
+   "typ": 24626,
+   "kat": "anlage",
+   "name": "Shack of the Cattle Sign E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-6-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-6-nord",
+   "version": 2,
+   "typ": 24627,
+   "kat": "anlage",
+   "name": "Shack of the Cattle Sign N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-6-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-6-west",
+   "version": 2,
+   "typ": 24628,
+   "kat": "anlage",
+   "name": "Shack of the Cattle Sign W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-6-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-7-sued",
+   "version": 2,
+   "typ": 24629,
+   "kat": "anlage",
+   "name": "Termite Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-7-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-7-ost",
+   "version": 2,
+   "typ": 24630,
+   "kat": "anlage",
+   "name": "Termite Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-7-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-7-nord",
+   "version": 2,
+   "typ": 24631,
+   "kat": "anlage",
+   "name": "Termite Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-7-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-7-west",
+   "version": 2,
+   "typ": 24632,
+   "kat": "anlage",
+   "name": "Termite Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-7-west.json"
+  },
+  {
+   "id": "elend-savanne-bude-8-sued",
+   "version": 2,
+   "typ": 24633,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-8-sued.json"
+  },
+  {
+   "id": "elend-savanne-bude-8-ost",
+   "version": 2,
+   "typ": 24634,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-8-ost.json"
+  },
+  {
+   "id": "elend-savanne-bude-8-nord",
+   "version": 2,
+   "typ": 24635,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-8-nord.json"
+  },
+  {
+   "id": "elend-savanne-bude-8-west",
+   "version": 2,
+   "typ": 24636,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-bude-8-west.json"
+  },
+  {
+   "id": "elend-savanne-opium-sued",
+   "version": 2,
+   "typ": 24637,
+   "kat": "anlage",
+   "name": "Hunger Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-opium-sued.json"
+  },
+  {
+   "id": "elend-savanne-opium-ost",
+   "version": 2,
+   "typ": 24638,
+   "kat": "anlage",
+   "name": "Hunger Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-opium-ost.json"
+  },
+  {
+   "id": "elend-savanne-opium-nord",
+   "version": 2,
+   "typ": 24639,
+   "kat": "anlage",
+   "name": "Hunger Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-opium-nord.json"
+  },
+  {
+   "id": "elend-savanne-opium-west",
+   "version": 2,
+   "typ": 24640,
+   "kat": "anlage",
+   "name": "Hunger Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-opium-west.json"
+  },
+  {
+   "id": "elend-savanne-hasch-sued",
+   "version": 2,
+   "typ": 24641,
+   "kat": "anlage",
+   "name": "Mat Hemp Press S",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-hasch-sued.json"
+  },
+  {
+   "id": "elend-savanne-hasch-ost",
+   "version": 2,
+   "typ": 24642,
+   "kat": "anlage",
+   "name": "Mat Hemp Press E",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-hasch-ost.json"
+  },
+  {
+   "id": "elend-savanne-hasch-nord",
+   "version": 2,
+   "typ": 24643,
+   "kat": "anlage",
+   "name": "Mat Hemp Press N",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-hasch-nord.json"
+  },
+  {
+   "id": "elend-savanne-hasch-west",
+   "version": 2,
+   "typ": 24644,
+   "kat": "anlage",
+   "name": "Mat Hemp Press W",
+   "status": "uebernommen",
+   "datei": "obj/elend-savanne-hasch-west.json"
   }
  ]
 }
