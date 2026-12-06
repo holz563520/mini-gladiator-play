@@ -20,6 +20,8 @@ function libs(){var PG=root.AT3PARK,GR=root.AT3REGELN,PS=root.AT3PFAD,AU=root.AT
  return{PG:PG,GR:GR,PS:PS,AU:AU,MP:MP}}
 function K(x,y){return x+','+y}
 var DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
+// SB20 (05.12.2026): passt kein voller Ring als Anbau an den gebauten Park (C.spaet, nur masterpark.js wachsGebaut), nimmt anbauen einen Anbau mit verschobenen Buden (Hinweis 'postponed'). Notausschalter ?sb20=0.
+var SB20=!(root.location&&/[?&]sb20=0/.test(root.location.search||''));
 
 // ── Paket-Hilfen ──
 function kopie(v){return{x:v.x,y:v.y,w:v.w,h:v.h,dreh:v.dreh,typ:v.typ,ring:v.ring?Object.assign({},v.ring):null,ringe:(v.ringe||(v.ring?[v.ring]:[])).map(function(r){return Object.assign({},r)}),
@@ -71,10 +73,14 @@ function anbauen(G,s,plan,gel,C){var L=libs(),PG=C.PG,M=C.M,MP=L.MP,AU=L.AU,mx=(
  // Ringe von neu nach alt, Seiten: zuerst links und rechts der Eingangsseite, dann hinten (die Eingangsseite bleibt der Vorplatz)
  var d=plan.dir,seiten=[[d[1],d[0]],[-d[1],-d[0]],[-d[0],-d[1]]],K2=[];
  G.ringe.slice().reverse().forEach(function(R){seiten.forEach(function(sd){auswahl(verbinder(G,R,sd,gel,C),je).forEach(function(c){K2.push({R:R,seite:sd,c:c})})})});
- var best=null;
+ var best=null,spaet=[];
  for(var i=0;i<K2.length&&erg.suchen<mx&&gut<gutMax;i++){var k=K2[i],ver={wege:k.c.weg.concat([[k.c.aus[0],k.c.aus[1],2]]),ohne:k.c.ohne,dienst:k.c.dienst},G1=einfuegen(kopie(G),ver);
   var gs=gesperrt(gel,G1,PG,true);gs.g[k.c.aus[1]*gel.w+k.c.aus[0]]=PG.WEG;gs.bedarf=ids;
-  var e=PG.suchen(gs,Cs);erg.suchen++;if(!e.ok||e.art!=='loop')continue;
+  var e=PG.suchen(gs,Cs);erg.suchen++;if(e.ok&&e.art==='postponed'&&SB20&&C.spaet)spaet.push({k:k,ver:ver,G1:G1,e:e});if(!e.ok||e.art!=='loop')continue;
+  probieren(k,ver,G1,e)}
+ // SB20: Kein voller Ring passt: einen Anbau mit verschobenen Buden nehmen („postponed“, die Buden kommen später einzeln über den Plantisch), statt der Stufe gar keinen
+ if(!best)for(i=0;i<spaet.length&&gut<gutMax;i++)probieren(spaet[i].k,spaet[i].ver,spaet[i].G1,spaet[i].e,true);
+ function probieren(k,ver,G1,e,sp){
   for(var j=0;j<e.vorschlaege.length;j++){var a=e.vorschlaege[j],an=a.anschluss||[];
    // Anbau: Wege samt Anschluss (wird Nebenweg im Park), Gebäude, Dienstzugänge, Ring
    var teil={wege:a.wege.map(function(f){return f.slice()}),gebaeude:a.gebaeude,dienst:a.dienst,ring:a.ring};
@@ -82,7 +88,7 @@ function anbauen(G,s,plan,gel,C){var L=libs(),PG=C.PG,M=C.M,MP=L.MP,AU=L.AU,mx=(
    var punkte=a.punkte-(an.length+ver.wege.length)*((C.P.gewichte&&C.P.gewichte.anschluss)||1);
    // Ausbau der Stufe gleich mit prüfen: ein Anbau, in dem Querspange, Mitte oder zweiter Eingang fehlen, verliert Punkte
    var x=mitAusbauPruefen(a,G1,G2,s,plan,gel,C);punkte-=((M.werte&&M.werte.wachsenAusbauMalus)||400)*x.hin.length;
-   gut++;if(!best||punkte>best.punkte)best={punkte:punkte,ver:ver,a:a,G1:G1,G2:x.G,pr:x.pr||pr,au:x.au,hin:x.hin,seite:k.seite,z:z};break}}
+   if(sp)x.hin.push('postponed');gut++;if(!best||punkte>best.punkte)best={punkte:punkte,ver:ver,a:a,G1:G1,G2:x.G,pr:x.pr||pr,au:x.au,hin:x.hin,seite:k.seite,z:z};break}}
  if(!best){erg.grund=K2.length?'no_annex_fit':'no_connection';return erg}
  erg.ok=true;erg.best=best;return erg}
 
@@ -135,7 +141,7 @@ function paket(plan,s){var st=plan&&plan.stufen&&plan.stufen[s];if(!st)return nu
 function gestaltung(gel,fn){var PG=libs().PG,o=gel.welt||{x:0,y:0},n=0;if(!gel||!gel.g||typeof fn!=='function')return 0;
  for(var y=0;y<gel.h;y++)for(var x=0;x<gel.w;x++){var i=y*gel.w+x;if(gel.g[i]===PG.FREI&&fn(o.x+x,o.y+y)){gel.g[i]=PG.GESCHUETZT;n++}}gel.gestaltet=n;return n}
 
-var WA={anbauen:anbauen,      // SB2: Anbau an den gebauten Park (masterpark.js wachsGebaut)
+var WA={sb20:function(v){if(v!=null)SB20=!!v;return SB20},anbauen:anbauen,      // SB2: Anbau an den gebauten Park (masterpark.js wachsGebaut)
  wachsen:wachsen,gestaltung:gestaltung,paket:paket,verbinder:verbinder,pfadGanz:pfadGanz,gestaltetIn:gestaltetIn,gesperrt:gesperrt,einfuegen:einfuegen,kopie:kopie};
 if(typeof module!=='undefined'&&module.exports)module.exports=WA;else root.AT3WACHSEN=WA;
 })(typeof self!=='undefined'?self:this);

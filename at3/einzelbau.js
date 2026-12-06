@@ -74,42 +74,81 @@ function geom(r,dreh,L){var p=GR().plan(r,0,0,dreh),o=[p.tor.einVor[0]-p.tor.ein
  for(i=0;i<L;i++){q.push([p.tor.einVor[0]+o[0]*i,p.tor.einVor[1]+o[1]*i]);w.push([p.tor.ausVor[0]+o[0]*i,p.tor.ausVor[1]+o[1]*i])}
  return{p:p,o:o,L:L,q:q,w:w,ein:[p.tor.einVor[0]+o[0]*L,p.tor.einVor[1]+o[1]*L],aus:[p.tor.ausVor[0]+o[0]*L,p.tor.ausVor[1]+o[1]*L],
   a1:[p.tor.einVor[0]+o[0]*(L+1),p.tor.einVor[1]+o[1]*(L+1)],a2:[p.tor.ausVor[0]+o[0]*(L+1),p.tor.ausVor[1]+o[1]*(L+1)]}}
+// SB20 (Spielbarkeit 3, 05.12.2026): Große Attraktionen fanden in Wüste und Steppe keinen Platz. Drei Änderungen (Notausschalter ?sb20=0 = wie vorher):
+// (1) Rahmen über alle Parkwege (plus Rand RAND_A/RAND_R, höchstens SB20_MAX) statt nur RAHMEN_A/RAHMEN_R um die Mitte: am Hang oder neben einem See lag der Park
+//     oft halb außerhalb, die Suche sah nur wenige Wegfelder. (2) Ebenheit (höchstens 1 Stufe über die Fläche, wie komplettbau.js pruefen) schon bei der
+//     Vorauswahl: vorher füllten schiefe Plätze die PRUEF_A besten Kandidaten, dann kam ein roter Geist auf Fels oder Düne. (3) Liegt kein ebener Platz direkt
+//     am Parkweg, darf ein kurzer Zuweg (normaler Weg, höchstens ZUWEG Felder) vom nächsten Parkweg zu den Häuschen führen (Suche über eine Breitensuche ab allen
+//     Parkwegen, Summenfläche für belegte Felder, Ebenheit nur für die besten). Zuweg kostet wie jeder Weg 1 Gold je Feld und zählt beim Vergleich mit.
+var RAND_A=30, RAND_R=52, SB20_MAX=420, ZUWEG=40, ZUWEG_L=[12,10,8,6,4], SB20=!(root.location&&/[?&]sb20=0/.test(root.location.search||''));
 function suchenAttr(z,d,D,g){var k=z.kb,B=BAU();if(d.id==='racetrack'&&root.location&&/[?&]n12k2b=0/.test(root.location.search||''))return{grund:'off'};if(k.bauten.some(function(b){return b.id===d.id}))return{grund:'already'};
  var r=GR().regel(D.R,d.id,g.zugang);if(!r||r.zugang!=='tor')return{grund:'unknown'};
  var hand=Array.isArray(d.hand)&&d.hand.length===2&&G(d.hand[0],0,WX-1)&&G(d.hand[1],0,WY-1)?d.hand:null,mx=hand?hand[0]:d.x,my=hand?hand[1]:d.y;
- var RA=d.id==='racetrack'?RAHMEN_R:RAHMEN_A,gel=KB().gelaende(z,mx,my,RA,RA,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h,HO=gel.hoch||gel.erd,C=new Map();
+ var RA=d.id==='racetrack'?RAHMEN_R:RAHMEN_A,gx=mx,gy=my,RW=RA,RH=RA,ii;
+ if(SB20&&!hand&&k.wege.length){var bx0=0,by0=0,bx1=0,by1=0;for(ii=0;ii+1<k.wege.length;ii+=2){var rx=rel(k.wege[ii],mx),ry=k.wege[ii+1]-my;if(rx<bx0)bx0=rx;if(rx>bx1)bx1=rx;if(ry<by0)by0=ry;if(ry>by1)by1=ry}
+  var RN=d.id==='racetrack'?RAND_R:RAND_A;gx=um(mx+((bx0+bx1)>>1));gy=my+((by0+by1)>>1);RW=Math.min(SB20_MAX,Math.max(RA,bx1-bx0+1+2*RN));RH=Math.min(SB20_MAX,Math.max(RA,by1-by0+1+2*RN))}      // SB20 (1): Mitte bleibt im Rahmen
+ var gel=KB().gelaende(z,gx,gy,RW,RH,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h,HO=gel.hoch||gel.erd,C=new Map();
  var NETZ=new Map();for(var i=0;i+1<k.wege.length;i+=2){var nx=rel(k.wege[i],gel.x0),ny=k.wege[i+1]-gel.y0,v0=B.wegAt(z,k.wege[i],k.wege[i+1]);      // Parkwege, auch noch im Bau (die Gebäude kommen nach den Wegen)
   if(nx>=0&&ny>=0&&nx<W&&ny<H&&v0)NETZ.set(ny*W+nx,(v0&7)===5?SCHLANGE:((v0>>6)&3)===3?BELEGT+1:WEG)}
  function feld(x,y){if(x<0||y<0||x>=W||y>=H)return AUSSEN;var n=NETZ.get(y*W+x);if(n!=null)return n>BELEGT?WEG:n;var c=gel.g[y*W+x];return c>AUSSEN?BELEGT:c}
  function strasse(x,y){return x>=0&&y>=0&&x<W&&y<H&&NETZ.get(y*W+x)===WEG}
  function frei(x,y){return feld(x,y)===FREI&&!NETZ.has(y*W+x)}
+ function eben(p,x,y){var a=255,b=0;for(var j=0;j<p.felder.length;j++){var q=(y+p.felder[j][1])*W+x+p.felder[j][0];if(gel.erd[q]<a)a=gel.erd[q];if(HO[q]>b)b=HO[q]}return b-a<=1}
  var GE=[],dreh,L;for(dreh=0;dreh<4;dreh++)for(L=LMAX;L>=LMIN;L--)GE.push(geom(r,dreh,L));
  var cx=rel(mx,gel.x0),cy=my-gel.y0,K=[];
  var PX=rel(gel.x0,k.x0),PY=gel.y0-k.y0;      // N12k2b: Lage relativ zum Park muss 0 … MAX_REL bleiben (der große Rahmen der Rennbahn ragt über den Park hinaus)
  function imPark(x,y,w,h){return PX+x>=0&&PY+y>=0&&PX+x+w<=MAX_REL&&PY+y+h<=MAX_REL}
- function versuch(e,x,y){var j,f;if(!imPark(x,y,e.p.w,e.p.h)||!imPark(x+e.ein[0],y+e.ein[1],1,1)||!imPark(x+e.aus[0],y+e.aus[1],1,1))return;if(!strasse(x+e.a1[0],y+e.a1[1])||!strasse(x+e.a2[0],y+e.a2[1]))return;
-  if(!frei(x+e.ein[0],y+e.ein[1])||!frei(x+e.aus[0],y+e.aus[1]))return;
-  for(j=0;j<e.L;j++){if(!frei(x+e.q[j][0],y+e.q[j][1])||!frei(x+e.w[j][0],y+e.w[j][1]))return}
+ function grundOk(e,x,y){var j,f;if(!imPark(x,y,e.p.w,e.p.h)||!imPark(x+e.ein[0],y+e.ein[1],1,1)||!imPark(x+e.aus[0],y+e.aus[1],1,1))return false;
+  if(!frei(x+e.ein[0],y+e.ein[1])||!frei(x+e.aus[0],y+e.aus[1]))return false;
+  for(j=0;j<e.L;j++){if(!frei(x+e.q[j][0],y+e.q[j][1])||!frei(x+e.w[j][0],y+e.w[j][1]))return false}return true}
+ function versuch(e,x,y){var j,f;if(!grundOk(e,x,y))return;if(!strasse(x+e.a1[0],y+e.a1[1])||!strasse(x+e.a2[0],y+e.a2[1]))return;
   for(j=0;j<e.p.felder.length;j++){f=e.p.felder[j];if(!frei(x+f[0],y+f[1]))return}
+  if(SB20&&!hand&&!eben(e.p,x,y))return;      // SB20 (2)
   var dd=Math.abs(x+(e.p.w>>1)-cx)+Math.abs(y+(e.p.h>>1)-cy)+(LMAX-e.L)*3;K.push({e:e,x:x,y:y,dd:dd})}
  GE.forEach(function(e){if(hand){versuch(e,cx-(e.p.w>>1),cy-(e.p.h>>1));return}
   for(var i=0;i<W*H;i++){if(NETZ.get(i)!==WEG)continue;versuch(e,(i%W)-e.a1[0],((i/W)|0)-e.a1[1])}});
  K.sort(function(a,b){return a.dd-b.dd});
  function auf(c){var e=c.e,x=c.x,y=c.y,M=new Map(),j;function m(p,v){M.set((y+p[1])*W+(x+p[0]),v)}
   e.q.forEach(function(p){m(p,SCHLANGE)});e.w.forEach(function(p){m(p,WEG)});m(e.ein,BELEGT);m(e.aus,BELEGT);
+  if(c.zw)c.zw.forEach(function(q){M.set(q,WEG)});      // SB20 (3): Zuweg zählt als Weg vor den Häuschen
   var ff=function(X,Y){var v=M.get(Y*W+X);return v===undefined?feld(X,Y):v};
   var p=GR().plan(r,x,y,e.p.dreh),pr=GR().pruefen(p,ff,{ein:[x+e.ein[0],y+e.ein[1]],aus:[x+e.aus[0],y+e.aus[1]]});
   var a=255,b=0;for(j=0;j<p.felder.length;j++){var qq=p.felder[j][1]*W+p.felder[j][0];if(gel.erd[qq]<a)a=gel.erd[qq];if(HO[qq]>b)b=HO[qq]}
   if(pr.ok&&b-a>1)pr={ok:false,fehler:[{grund:'too_steep'}],hinweise:pr.hinweise};return pr}
  var best=null,erst=null;for(var n=0;n<K.length&&n<PRUEF_A&&!best;n++){var pr=auf(K[n]);if(pr.ok)best={c:K[n],e:pr};else if(!erst)erst={c:K[n],e:pr}}
+ var nZ=0;if(SB20&&!best){var Z=zuwegSuchen();nZ=Z.length;for(n=0;n<Z.length&&!best;n++){pr=auf(Z[n]);if(pr.ok)best={c:Z[n],e:pr};else if(!erst&&hand)erst={c:Z[n],e:pr}}}
+ // SB20 (3): Plätze mit Zuweg. Breitensuche ab allen Parkwegen über freie Felder (je Feld höchstens 1 Stufe, wie jeder Weg), Abstand höchstens ZUWEG.
+ function zuwegSuchen(){var N=W*H,dist=new Int16Array(N).fill(-1),von=new Int32Array(N).fill(-1),Q=new Int32Array(N),qa=0,qe=0,q,DX=[1,-1,0,0],DY=[0,0,1,-1];
+  NETZ.forEach(function(v,key){if(v===WEG){dist[key]=0;Q[qe++]=key}});
+  while(qa<qe){q=Q[qa++];if(dist[q]>=ZUWEG)continue;var x0=q%W,y0=(q/W)|0;for(var t=0;t<4;t++){var x1=x0+DX[t],y1=y0+DY[t],q1=y1*W+x1;if(x1<0||y1<0||x1>=W||y1>=H||dist[q1]>=0||!frei(x1,y1))continue;dist[q1]=dist[q]+1;von[q1]=q;Q[qe++]=q1}}
+  var S=new Int32Array((W+1)*(H+1)),x,y;for(y=0;y<H;y++){var zs=0;for(x=0;x<W;x++){zs+=frei(x,y)?0:1;S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+zs}}      // Summenfläche der belegten Felder
+  function belegt(x,y,w,h){return S[(y+h)*(W+1)+x+w]-S[y*(W+1)+x+w]-S[(y+h)*(W+1)+x]+S[y*(W+1)+x]}
+  function d0(x,y){return x<0||y<0||x>=W||y>=H?-1:dist[y*W+x]}
+  var GZ=GE.filter(function(e){return ZUWEG_L.indexOf(e.L)>=0}),R=[];
+  if(hand)GZ.forEach(function(e){probe(e,cx-(e.p.w>>1),cy-(e.p.h>>1))});
+  else for(var qi0=0;qi0<qe;qi0++){var a1=Q[qi0];if(dist[a1]<1)continue;GZ.forEach(function(e){probe(e,(a1%W)-e.a1[0],((a1/W)|0)-e.a1[1])})}
+  function probe(e,x,y){var p=e.p,da=d0(x+e.a1[0],y+e.a1[1]),db=d0(x+e.a2[0],y+e.a2[1]);if(da<0||db<0||(da===0&&db===0))return;
+   if(x<0||y<0||x+p.w>W||y+p.h>H||belegt(x,y,p.w,p.h))return;if(!grundOk(e,x,y))return;
+   R.push({e:e,x:x,y:y,z:Math.min(da,db),dd:Math.abs(x+(p.w>>1)-cx)+Math.abs(y+(p.h>>1)-cy)+(LMAX-e.L)*3+Math.min(da,db)*2})}
+  R.sort(function(a,b){return a.dd-b.dd});var out=[];
+  for(var j=0;j<R.length&&out.length<PRUEF_A;j++){var c=R[j],e=c.e;if(!eben(e.p,c.x,c.y))continue;
+   var A1=(c.y+e.a1[1])*W+c.x+e.a1[0],A2=(c.y+e.a2[1])*W+c.x+e.a2[0],st=dist[A1]<=dist[A2]?A1:A2,zw=[],ok=true,eig=new Set(),f;
+   e.p.felder.forEach(function(f){eig.add((c.y+f[1])*W+c.x+f[0])});e.q.concat(e.w,[e.ein,e.aus]).forEach(function(f){eig.add((c.y+f[1])*W+c.x+f[0])});
+   [A1,A2].forEach(function(a){if(dist[a]>0&&a!==st)zw.push(a)});
+   for(f=st;dist[f]>0;f=von[f]){if(eig.has(f)||!imPark(f%W,(f/W)|0,1,1)){ok=false;break}zw.push(f)}
+   if(!ok||!zw.length)continue;c.zw=zw;c.j=f;out.push(c)}
+  return out}
  if(!best&&!erst&&hand){var e0=GE[0];erst={c:{e:e0,x:cx-(e0.p.w>>1),y:cy-(e0.p.h>>1)},e:{fehler:[{grund:'no_fit'}]}}}
  var nimmt=best||erst;if(!nimmt)return{grund:hand?'no_fit':'no_space'};
  var c=nimmt.c,E=c.e,X=um(gel.x0+c.x),Y=gel.y0+c.y,ox=rel(X,k.x0),oy=Y-k.y0,KL=B.KLASSE||{nebenweg:2},WB=2|((KL.nebenweg||2)<<6);
  function rp(q){return[ox+q[0],oy+q[1]]}
  var wege=[];E.q.forEach(function(q){wege.push(ox+q[0],oy+q[1],5)});E.w.forEach(function(q){wege.push(ox+q[0],oy+q[1],WB)});
- var w={id:d.id,art:'attraktion',x:ox,y:oy,w:E.p.w,h:E.p.h,dreh:E.p.dreh,ein:rp(E.ein),aus:rp(E.aus),wege:wege,anker:[rp(E.a1),rp(E.a2)],lang:E.L,pb:0},pr2=pruefenAttr(z,w);
+ var anker=[rp(E.a1),rp(E.a2)];
+ if(c.zw){c.zw.forEach(function(q){wege.push(ox+(q%W)-c.x,oy+((q/W)|0)-c.y,WB)});var J=[ox+(c.j%W)-c.x,oy+((c.j/W)|0)-c.y];anker=[J,J]}      // SB20 (3): Häuschen hängen über den Zuweg am Parkweg J
+ var w={id:d.id,art:'attraktion',x:ox,y:oy,w:E.p.w,h:E.p.h,dreh:E.p.dreh,ein:rp(E.ein),aus:rp(E.aus),wege:wege,anker:anker,lang:E.L,pb:0},pr2=pruefenAttr(z,w);
+ if(c.zw)w.zuweg=c.zw.length;
  if(pr2.ok&&!best)pr2={ok:false,grund:nimmt.e.fehler&&nimmt.e.fehler.length?nimmt.e.fehler[0].grund:'no_fit'};
- return{bau:w,pruef:pr2,gold:z.bau?z.bau.gold:B.START_GOLD,X:X,Y:Y,name:g.name,hand:hand?1:0,attr:1,kandidaten:K.length}}
+ return{bau:w,pruef:pr2,gold:z.bau?z.bau.gold:B.START_GOLD,X:X,Y:Y,name:g.name,hand:hand?1:0,attr:1,kandidaten:K.length+nZ}}
 // Gegen die aktuelle Welt prüfen: Häuschen an fertigem Parkweg (Anker), Wege und Gebäude frei (komplettbau.js pruefen: Boden, Hang, Geschütztes, Leute, Preis)
 function pruefenAttr(z,w){var k=z.kb,B=BAU(),i;if(!k||!k.stufe)return{ok:false,grund:'no_park'};if(k.bauten.length>=MAX_BAUTEN)return{ok:false,grund:'park_full'};
  if(k.bauten.some(function(b){return b.id===w.id}))return{ok:false,grund:'already'};
@@ -131,7 +170,7 @@ function bauenAttr(z,w,nr){var k=z.kb,B=BAU();if(AUS_A)return melde(z,nr,'off');
  return melde(z,nr,null,{id:w.id,kosten:p.kosten,felder:p.felder,wege:p.wege})}
 function attrOk(w){return !!w&&typeof w==='object'&&!!ATTR[w.id]&&w.art==='attraktion'&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&G(w.w,1,w.id==='racetrack'?36:16)&&G(w.h,1,w.id==='racetrack'?36:16)&&G(w.dreh,0,3)&&
  [w.ein,w.aus].every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,MAX_REL)&&G(q[1],0,MAX_REL)})&&Array.isArray(w.anker)&&w.anker.length===2&&w.anker.every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,MAX_REL)&&G(q[1],0,MAX_REL)})&&
- Array.isArray(w.wege)&&w.wege.length%3===0&&w.wege.length<=LMAX*6&&w.wege.every(function(v,i){return i%3===2?(v===5||v===130):G(v,0,MAX_REL)})&&G(w.pb,0,2147483647)}
+ Array.isArray(w.wege)&&w.wege.length%3===0&&w.wege.length<=LMAX*6+(SB20?(ZUWEG+1)*3:0)&&w.wege.every(function(v,i){return i%3===2?(v===5||v===130):G(v,0,MAX_REL)})&&G(w.pb,0,2147483647)}
 
 // ── Befehle ──
 function vorOk(v){return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,WX-1)&&G(q[1],0,WY-1)})}
@@ -160,6 +199,6 @@ function anfrage(z,d,haken){function antwort(m){m.art='einzel';m.id=d.id;m.laeuf
   .then(function(D){var t=performance.now(),r=suchen(z,{id:d.bid,x:d.x,y:d.y,nicht:(d.nicht||[]).slice(0,MAX_NICHT),sperr:d.sperr||[],hand:d.hand||null,pb:d.pb|0},D);r.ms=performance.now()-t;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var EB={ATTR:ATTR,LMIN:LMIN,LMAX:LMAX,suchenAttr:suchenAttr,pruefenAttr:pruefenAttr,aAus:function(v){if(v!=null)AUS_A=!!v;return AUS_A},ARTEN:ARTEN,GRUPPE:GRUPPE,RAHMEN:RAHMEN,buden:buden,suchen:suchen,pruefen:pruefen,befehl:befehl,anfrage:anfrage,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var EB={ATTR:ATTR,LMIN:LMIN,LMAX:LMAX,suchenAttr:suchenAttr,pruefenAttr:pruefenAttr,aAus:function(v){if(v!=null)AUS_A=!!v;return AUS_A},sb20:function(v){if(v!=null)SB20=!!v;return SB20},ZUWEG:ZUWEG,ARTEN:ARTEN,GRUPPE:GRUPPE,RAHMEN:RAHMEN,buden:buden,suchen:suchen,pruefen:pruefen,befehl:befehl,anfrage:anfrage,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=EB;else root.AT3EINZELBAU=EB;
 })(typeof self!=='undefined'?self:this);

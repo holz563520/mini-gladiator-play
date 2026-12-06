@@ -65,7 +65,7 @@ function holen(notiz){var el=O.el(),m=mitte(),K=O.kern();if(!m||!K||!K.einzel)re
 function knopf(id,k,an){return '<button class="knopf'+(id==='evBauen'?'':' klein')+'" id="'+id+'"'+(an===false?' disabled':'')+'>'+esc(t(k))+'</button> '}
 function vorschau(d,notiz){var el=O.el();if(O.ist()!=='einzelbau'||!EV.offen)return;EV.d=d;var KA=O.karte();
  if(!d||d.aus||d.fehler||!d.bau){if(KA&&KA.geist)KA.geist(null);var anders=EV.nicht.length>0;
-  el.innerHTML='<b>'+esc(name(EV.bid))+'</b><br>'+esc(anders?t('anderswo.keiner'):t('keinPlatz',{g:d&&(d.grund||d.fehler)||'?'}))+'<br>'+(anders?knopf('evZurueck','anderswo.zurueck'):'')+knopf('evZu','abbrechen');
+  el.innerHTML='<b>'+esc(name(EV.bid))+'</b><br>'+esc(anders?t('anderswo.keiner'):t(EV.e&&EV.e.art==='attraktion'&&T['attr.keinPlatz']?'attr.keinPlatz':'keinPlatz',{g:d&&(d.grund||d.fehler)||'?'}))+'<br>'+(anders?knopf('evZurueck','anderswo.zurueck'):'')+knopf('evZu','abbrechen');
   if(anders)el.querySelector('#evZurueck').onclick=function(){EV.nicht=[];EV.hand=null;holen('')};el.querySelector('#evZu').onclick=zu;return}
  var w=d.bau,q=d.pruef||{},kann=!!(q.ok&&q.kosten<=d.gold),alt=verfuegbar(EV.e.gr);
  if(q.ok&&!kann&&!EV.pleite){EV.pleite=1;EV.sp=O.sag('pleite',{cost:(q.kosten|0)+' gold'})}var spz=zeile(EV.sp);EV.sp=null;

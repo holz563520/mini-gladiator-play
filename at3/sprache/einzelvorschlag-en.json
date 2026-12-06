@@ -20,6 +20,7 @@
  "anderswo.keiner": "No other spot near the park. The Builder looked twice. Well, once.",
  "anderswo.zurueck": "Back to the first spot",
  "keinPlatz": "No spot near the park ({g}). Build a path first; stalls need someone walking past.",
+ "attr.keinPlatz": "No level spot near the park ({g}). The Builder wants flat ground within a short stroll of a path. Grow the park a little and ask him again.",
  "gebaut": "Ordered. The Builder is already blaming the ground.",
  "gebaut.ok": "{b} ordered. The builders are on their way, eventually.",
  "nein": "Not built: {g}",
