@@ -68,10 +68,11 @@ function antwortLadung(f,g){if(!H)return antwort({art:'markt',id:f.id,gen:g,fehl
  antwort({art:'markt',id:f.id,gen:g,tag:T,ladung:L})}
 // N7f3: Schilder der Weltkarte (Knopf „Markets“): je Ort der Liste die Hauptware (Gruppe mit dem größten Angebot heute) und ihre Preis-Ampel, eine Sammelfrage
 // für alle Orte im Bild. Antwort schilder: [k, Gruppe, Ampel, Preisfaktor]* flach; Orte ohne Angebot fehlen. Ohne Händler (?n15b=0) wird jeder Ort zuerst nachgerechnet.
-var SCHILD_MAX=256;
-function antwortSchilder(f,g){if(f.sart==='sucht')return schilderSucht(f,g);if(PR&&typeof f.sart==='string'&&f.sart.indexOf('preis:')===0)return schilderPreis(f,g);var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
-  var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100)}
- antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
+var SCHILD_MAX=256,N15E2B=!/[?&]n15e2b=0/.test(Q);   // N15e2b: Notausschalter Bann-Siegel auf den Marktschildern
+function antwortSchilder(f,g){if(f.sart==='sucht')return schilderSucht(f,g);if(PR&&typeof f.sart==='string'&&f.sart.indexOf('preis:')===0)return schilderPreis(f,g);var L=[],G=M.NG,BN=N15E2B&&S&&SD&&SD.VB&&S.ban?[]:null;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
+  var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100);
+  if(BN){var nb=0;for(var v=0,vo=k*SD.NV;v<SD.NV;v++)if(S.ban[vo+v])nb++;if(nb)BN.push(k,nb)}}   // N15e2b: Banne je Ort (Zahl der gebannten Vices)
+ antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L,bann:BN})}
 // N15d2: Schildart „preis:<Gruppe>“: Preisfaktor, Ampel und Trend der gewählten Gruppe je Ort
 function schilderPreis(f,g){var L=[],q=MD.gi[f.sart.slice(6)];if(q!=null)for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
   var x=PR.schild(VL,MK,MD,M,k,q);L.push(k,x[0],x[1],x[2])}

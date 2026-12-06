@@ -1,0 +1,16 @@
+{
+ "bann.schild": "BANNED",
+ "bann.titel": "Forbidden fruit",
+ "bann.laedt": "Asking the watch what is forbidden…",
+ "bann.keins": "Nothing is banned here. Everything is for sale, including the magistrate.",
+ "bann.vorab": "{n}: banned by decree{herr}. Has been since before anyone can remember, which is exactly how long the smugglers have been rich.",
+ "bann.vorab.herr": " of {h}",
+ "bann.problem": "{n}: banned for {d} days, because half the street started seeing gods.",
+ "bann.problem.frisch": "{n}: banned since today. The ink is still wet; the dealers are already dry.",
+ "bann.preis": "Black market: smugglers and fences charge × {f}.",
+ "bann.beschlag": "Confiscated by the watch so far: {c}. Officially burned. Unofficially, the watch has never been happier.",
+ "bann.beschlag0": "Confiscated by the watch so far: nothing. They are looking very hard, mostly in the other direction.",
+ "bann.schildZeile": "{n} banned here. Ask the fences, not the watch.",
+ "bann.schildZeile1": "One vice banned here. Ask the fences, not the watch.",
+ "bann.fehlt": "The watch would not say. Probably bribed."
+}

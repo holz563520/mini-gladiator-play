@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='77e6bd69', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='013cb5fd', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -285,19 +285,22 @@ var t0=performance.now(),WG=0;
   for(var k in A){var v=parseInt(A[k].slice(1),16),r=v>>16,gg=(v>>8)&255,bb=v&255;if(P){var f=P.farbe(P.PALETTEN[P.PALETTE].farben[P.naechste(r,gg,bb,P.PALETTE)]);r=f[0];gg=f[1];bb=f[2]}R[k]='rgb('+r+','+gg+','+bb+')';L.push(r,gg,bb)}
   return{F:L,A:R}}
  var SF=null;
- function schildBild(e,px){var key=e.id+':'+e.amp+':'+px,b=SBILD.get(key);if(b){SBILD.delete(key);SBILD.set(key,b);return b}
+ function schildBild(e,px){var key=e.id+':'+e.amp+':'+px+':'+(e.ban|0),b=SBILD.get(key);if(b){SBILD.delete(key);SBILD.set(key,b);return b}
   if(!SF)SF=schildFarben();var t0=performance.now(),p=Math.max(13,px-4),fn=p+'px "AT3 Text",ui-monospace,monospace',txt=STEXT[e.id]||e.id,
-   c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});x.font=fn;var w1=Math.ceil(x.measureText(txt).width),q=p-5,W=w1+q+9,H=p+4;
+   c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});x.font=fn;var w1=Math.ceil(x.measureText(txt).width),q=p-5,W=w1+q+9,H=p+4,
+   bt=e.ban>0?(STEXT.__bann||'BANNED'):'',fb=Math.max(10,p-5)+'px "AT3 Text",ui-monospace,monospace',bw=0;if(bt){x.font=fb;bw=Math.ceil(x.measureText(bt).width)+8;W+=bw+3}   // N15e2b: rotes Siegel „banned“
   c.width=W;c.height=H;x=c.getContext('2d',{willReadFrequently:true});x.textBaseline='alphabetic';
   x.fillStyle=NF.rand;x.fillRect(0,0,W,H);x.fillStyle=NF.papier;x.fillRect(1,1,W-2,H-2);
   var qy=Math.round((H-q)/2);x.fillStyle=NF.tinte;x.fillRect(3,qy,q,q);x.fillStyle=SF.A[e.amp]||SF.A.fair;x.fillRect(4,qy+1,q-2,q-2);
   x.font=fn;x.fillStyle=NF.tinte;x.fillText(txt,q+6,Math.round(H/2+p*.32));
+  if(bt){var bx=W-bw-3;x.fillStyle=NF.blut;x.fillRect(bx,2,bw,H-4);x.fillStyle=NF.papier;x.fillRect(bx+1,3,bw-2,1);x.fillRect(bx+1,H-4,bw-2,1);x.font=fb;x.fillText(bt,bx+4,Math.round(H/2+(p-5)*.34))}
   hart(x,W,H,SF.F);b={c:c,w:W,h:H};SBILD.set(key,b);if(SBILD.size>SBILD_MAX)SBILD.delete(SBILD.keys().next().value);
   var ms=performance.now()-t0;M.schildBilder=(M.schildBilder|0)+1;if(ms>(M.maxSchildBildMs||0))M.maxSchildBildMs=ms;return b}
  function schildFrage(){if(sFrage||!SFEHLT.length||!N15A)return;var L=SFEHLT.slice(0,256),tag=spTagM,g0=gen,sa=SART,id=++mkNr;sFrage=true;M.schildFragen=(M.schildFragen|0)+1;var tq=performance.now();
   L.forEach(function(k){var e=SCHILD.get(k);if(e)e.frag=tag;else SCHILD.set(k,{id:null,frag:tag})});
   mkF[id]=function(a){sFrage=false;if(!a||g0!==gen)return;if(sa!==SART){plan();return}/* N15d2: alte Schildart verwerfen */M.schildAntwortMs=performance.now()-tq;var S=a.schilder||[],da={};
-   for(var i=0;i+3<S.length;i+=4){da[S[i]]=1;var e=SCHILD.get(S[i])||{};e.id=S[i+1];e.amp=S[i+2];e.p=S[i+3];e.frag=tag;SCHILD.set(S[i],e)}
+   var BN={},Bq=N15E2B&&a.bann||[];for(var j=0;j+1<Bq.length;j+=2)BN[Bq[j]]=Bq[j+1];   // N15e2b: Zahl der Banne je Ort
+   for(var i=0;i+3<S.length;i+=4){da[S[i]]=1;var e=SCHILD.get(S[i])||{};e.id=S[i+1];e.amp=S[i+2];e.p=S[i+3];e.ban=BN[S[i]]|0;e.frag=tag;SCHILD.set(S[i],e)}
    L.forEach(function(k){if(!da[k]){var e=SCHILD.get(k);if(e){e.id=null;e.frag=tag}}});if(SCHILD.size>NAMEN_MAX)SCHILD.delete(SCHILD.keys().next().value);M.schildOrte=SCHILD.size;plan()};
   mkTag(spTagM);if(!zumMarkt({art:'schilder',id:id,liste:L,sart:SART})){delete mkF[id];sFrage=false}}
  function schildDazu(o,x0,y0,b,R){var e=SCHILD.get(o.k);if(!e||e.frag<spTagM)SFEHLT.push(o.k);if(!e||!e.id)return;
@@ -957,7 +960,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    frage('stadt',{x:x,y:y,T:tippT(f),glob:gl}).then(function(a){if(a&&a.ort){o.beiStadt(a.ort);return}if(glob&&glob.lon===gl.lon&&glob.lat===gl.lat)zurKarte(gx,gy,3)});return}
   if(VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()&&cam.lod<=VK_BIS){var vv=verkehrBei(cx,cy);if(vv&&o.beiVerkehr(vv)!==false)return}      // N13d1: Reise antippen
   if(cam.lod>=STUFEN&&HWEG&&!glob){var rh=cv.getBoundingClientRect(),fh=cv.width/(rh.width||1);if(HWEG.tipp((cx-rh.left)*fh,(cy-rh.top)*fh))return}   // N15d1: Handelsweg unter dem Finger
-  if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p}:null);return}}   // N7f3: Marktschild unter dem Finger
+  if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p,ban:se.ban|0}:null);return}}   // N7f3: Marktschild unter dem Finger
   if(cam.lod>=STUFEN&&N7B2&&o.beiStadt){var ws=weltBei(cx,cy),fs=cv.width/(cv.getBoundingClientRect().width||1);if(ws)frage('stadt',{x:ws.x,y:ws.y,Z:zf(),T:tippT(fs),mini:cam.lod<=9}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)})}   // N7b2: Ortssymbol unter dem Finger → Stadtkarte
   if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
@@ -1003,7 +1006,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   einfluss:function(q){return new Promise(function(ok){if(tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);var m={art:'einfluss',id:id};for(var k in q)if(k!=='art'&&k!=='id')m[k]=q[k];if(!zumMarkt(m))delete mkF[id],ok(null)})},   // N17a: Liste der Einflusskarte aus dem Marktkern
   suchtStat:function(ks,welt){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'suchtstat',id:id,ks:ks||[],welt:!!welt}))delete mkF[id],ok(null)})},   // N15e5
   handelswege:function(m){HWEG=m||null;HWAPI=HWEG?{g:g,cam:cam,WX:WX,M:M,plan:plan,tag:function(){return spTagM},frage:function(q){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;q.id=id;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt(q))delete mkF[id],ok(null)})}}:null;plan();return HWAPI},handelswegeGeht:N15A,   // N15d1
-  maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp})}return L},   // N7f3
+  maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp,ban:e?e.ban|0:0})}return L},   // N7f3
   verkehr:function(an){if(!N13D||!o.verkehrFrage)an=false;VERKEHR=!!an;if(!VERKEHR){VKL=[];vkKey='';FOLGE=null;M.folge=null}plan();return VERKEHR},verkehrAn:function(){return VERKEHR},folgen:folgen,folgeAn:function(){return FOLGE?{platz:FOLGE.platz,kenn:FOLGE.kenn}:null},folgenGeht:N13D2,verkehrGeht:N13D,VK_BIS:VK_BIS,   // N13d1
   verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},
   handelEchte:function(b){if(N15A&&!tot&&b&&b.length&&!/[?&]n15b2c=0/.test(location.search))zumMarkt({art:'echt',buf:b})},   // N15b2c: echte Ankunft und Rast der Händler an den Marktkern
@@ -1058,6 +1061,7 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
 var spTag=0, spProbe=null, N7C2=!/[?&]n7c2=0/.test(location.search||'');
 var N7C3=N7C2&&!/[?&]n7c3=0/.test(location.search||'');   // N7c3: Spieltag mit Bruchteil (Achtel) an den Bildkern
 var N15A=!/[?&]n15a=0/.test(location.search||'');   // N15a: Notausschalter Markt je Ort
-var N7F3=!/[?&]n7f3=0/.test(location.search||'');   // N7f3: Notausschalter Knopf „Markets“ und Marktschilder
+var N7F3=!/[?&]n7f3=0/.test(location.search||'');
+var N15E2B=!/[?&]n15e2b=0/.test(location.search||'');   // N15e2b: Notausschalter Bann-Siegel auf den Marktschildern   // N7f3: Notausschalter Knopf „Markets“ und Marktschilder
 window.AT3KARTE={starten:starten,STUFEN:STUFEN,MAXL:MAXL,SPEICHER:SPEICHER,WX:WX,WY:WY,POL:POL};
 })();

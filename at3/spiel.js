@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='77e6bd69', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='013cb5fd', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -278,7 +278,11 @@ var MAERKTE=false, MK_GRUPPEN=['raw','crops','animals','intermediate','food','dr
 function maerkteAnschliessen(){var k=$('maerkteKnopf');if(!KARTE.maerkte||!KARTE.maerkteGeht){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('maerkte.knopf');
  var T={};MK_GRUPPEN.forEach(function(g){T[g]=t('maerkte.kurz.'+g)});try{MAERKTE=localStorage.getItem('at3.maerkte')==='1'}catch(x){}
  MAERKTE=KARTE.maerkte(MAERKTE,T);k.setAttribute('aria-pressed',MAERKTE?'true':'false');
- k.onclick=function(){MAERKTE=KARTE.maerkte(!MAERKTE);k.setAttribute('aria-pressed',MAERKTE?'true':'false');try{localStorage.setItem('at3.maerkte',MAERKTE?'1':'0')}catch(x){}}}
+ k.onclick=function(){MAERKTE=KARTE.maerkte(!MAERKTE);k.setAttribute('aria-pressed',MAERKTE?'true':'false');try{localStorage.setItem('at3.maerkte',MAERKTE?'1':'0')}catch(x){}}
+ verboteUi().then(function(U){if(U){T.__bann=U.schild();KARTE.maerkte(MAERKTE,T)}})}   // N15e2b: Text des Siegels „BANNED“
+// N15e2b: Anzeige der Verbote (verbote-ui.js, erst bei Bedarf geladen): Siegel auf den Marktschildern, Zeile beim Antippen, Block in der Stadtübersicht. Notausschalter ?n15e2b=0
+var VBUI_AUS=/[?&]n15e2b=0/.test(location.search),VBUI=null;
+function verboteUi(){if(VBUI_AUS)return Promise.resolve(null);return VBUI||(VBUI=skript('verbote-ui.js','AT3VERBOTEUI').then(function(){return window.AT3VERBOTEUI.init({json:holeJson,esc:esc,zahl:function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)}})}).then(function(){return window.AT3VERBOTEUI},function(e){console.warn('Verbote:',e);return null}))}
 // N15d1: Knopf „Trade routes“ (handelswege.js, Texte sprache/handelswege-en.json); Antippen einer Linie zeigt Strecke, Händler und Ladungen. Notausschalter ?n15d1=0
 var HW_T=null;function hwegeAnschliessen(){if(/[?&]n15d1=0/.test(location.search)||!KARTE.handelswege||!KARTE.handelswegeGeht)return;
  Promise.all([skript('handelswege.js','AT3HWEGE'),HW_T||(HW_T=holeJson('sprache/handelswege-en.json'))]).then(function(r){var T=r[1],K={};MK_GRUPPEN.forEach(function(g){K['kurz.'+g]=t('maerkte.kurz.'+g)});
@@ -290,7 +294,7 @@ var HW_T=null;function hwegeAnschliessen(){if(/[?&]n15d1=0/.test(location.search
     r.h.forEach(function(e){h+='<tr><td>'+esc(e.waren.map(function(w){return t('maerkte.kurz.'+w[0])+' '+w[1]}).join(', '))+'</td><td>'+e.m+'</td><td>'+e.zoll+'</td><td>'+esc(e.tage?tx(e.tage===1?'hwege.tag':'hwege.tage',{n:e.tage}):tx('hwege.heute'))+'</td></tr>'});
     h+='</table>';if(r.n>r.h.length)h+=esc(tx('hwege.rest',{n:r.n-r.h.length}));window.AT3SPIEL.handelsweg.info=r;ORT_HTML=h;infoZeigen()},function(){})}});}).catch(function(){})}
 function marktSchild(k,name,s){if(SUCHT_AN)return suchtSchild(k,name,s);if(window.AT3PREISE&&window.AT3PREISE.an())return preisSchild(k,name,s);var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
- ORT_HTML=s&&s.id?'<b>'+esc(t('maerkte.schild',{ort:name,ware:t('maerkte.kurz.'+s.id),ampel:t('markt.ampel.'+s.ampel)}))+'</b>':'<b>'+esc(t('maerkte.leer',{ort:name}))+'</b>';infoZeigen();
+ ORT_HTML=s&&s.id?'<b>'+esc(t('maerkte.schild',{ort:name,ware:t('maerkte.kurz.'+s.id),ampel:t('markt.ampel.'+s.ampel)}))+'</b>':'<b>'+esc(t('maerkte.leer',{ort:name}))+'</b>';if(s&&s.ban>0&&window.AT3VERBOTEUI){window.AT3SPIEL.marktSchild.ban=s.ban;ORT_HTML+='<br><b class="schlecht">'+window.AT3VERBOTEUI.schildZeile(s.ban)+'</b>'}infoZeigen();   // N15e2b
  KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;window.AT3SPIEL.marktSchild.tag=m.tag;window.AT3SPIEL.marktSchild.gruppen=m.gruppen.length;var h=marktHtml(m);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
 // N15d2: Knopf „Prices“ mit Wahl der Warengruppe (preise.js, Texte sprache/preise-en.json): Marktschilder zeigen Preis, Ampel und Trend der Gruppe; Preiskurve in der Ortsinfo. ?n15d2=0 aus
 function preiseAnschliessen(){var mk=$('maerkteKnopf');if(/[?&]n15d2=0/.test(location.search)||!mk||mk.dataset.aus||!KARTE.maerkteArt)return;
@@ -424,7 +428,7 @@ function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(fun
   info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
- .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
+ .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;if(!VBUI_AUS&&KARTE&&KARTE.markt)o.verbote=function(k,el,still,herr){return verboteUi().then(function(U){return U?U.stadt(el,KARTE.markt(k),still,herr):false})};   /* N15e2b */o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
  // N9a2: „Show home“: Karte zum Ort (nah), dann beim Bildkern nach Haus q fragen, bis der Stadtplan da ist; hinschauen und das Haus mit einer Raute hervorheben
 var HEIM_NR=0;
 function heimZeigen(k,w,punkt){if(!KARTE||!w||(w.art!=='haus'&&w.art!=='bau'))return Promise.resolve(false);var fr=w.art==='bau'?'bau':'haus';   // N9c2: auch der frühere Arbeitsplatz (Frage bau)

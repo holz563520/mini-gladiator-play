@@ -106,6 +106,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1];
  if(x.art==='stadt'){var c=ORT.chef;h+='<h3>'+e(t('leute.kopf'))+'</h3>'+antw([]);
   h+=personReihe(c,[]);var sz=ORT.geb[c.geb];if(!RAUS&&O.kette&&O.kette.length)h+=reihe('reich',O.kette[0].u|0,t('herrschaft.knopf',{name:hName(O.kette[0])}),O.herr||'');h+='<p class="leise">'+e(sz?t('leute.sitz',{geb:gebTitel(sz)}):t('leute.ohneSitz'))+'</p>';
   h+='<p class="leise">'+e(t('leute.zahlen',{leute:O.zahl(ORT.leute),funktion:O.zahl(ORT.funktion),arbeiter:O.zahl(ORT.arbeiter)}))+'</p>';
+  if(O.verbote)h+='<div id="leuteBann"></div>';   // N15e2b: Verbote des Orts (verbote-ui.js)
   if(DWB&&ORT.dwi){root.AT3DWI.ortZeilen(ORT.dwi).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});if(root.AT3ANGRIFFZUG&&root.AT3SPIEL)root.AT3ANGRIFFZUG.zeilen(root.AT3SPIEL.glad,ORT.k).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});if(root.AT3HATZZUG&&root.AT3SPIEL){var GL=root.AT3SPIEL.glad;root.AT3HATZZUG.zeilen(GL,ORT.k,root.AT3SPIEL.tick!=null?root.AT3SPIEL.tick:(GL&&GL.heute|0)*12000).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'})}h+=dwiKnopf({art:'ort',id:'o'+ORT.k})}   // N10b2: eigene Trupps im Kopf
   HAUPT.forEach(function(id){var z=Z[id];h+=reihe('zweig',id,t('leute.zweig.'+id),id==='street'?t('leute.zweigZeile',{geb:0,leute:0}):t('leute.zweigZeile',{geb:O.zahl(z.geb),leute:O.zahl(z.leute)}))})}
  else if(x.art==='zweig'){var z=Z[x.h];h+=antw([chefName()])+'<p class="leise">'+e(t('leute.witz.'+x.h))+'</p>';
@@ -134,7 +135,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1];
    if(O.zeigeHeim){var wi=WOHN.length;WOHN.push({art:'haus',id:H.id,q:H.qs[0],n:H.n});h+='<p><button class="knopf klein" data-l="heim" data-v="'+wi+'">'+e(t('wohn.zeige'))+'</button></p>'}
    if(!H.zahl){h+='<p class="leise">'+e(t('wohn.niemandArbeit'))+'</p>';I.innerHTML=h;return}
    var S={s:H.seite,n:H.seiten};h+='<h3>'+e(t('wohn.bewohner'))+'</h3>'+blaettern(S);H.leute.forEach(function(p){h+=personReihe(p,p.rolle==='chef'?[]:[chefName()])});h+=blaettern(S);I.innerHTML=h},fehler)}
- I.innerHTML=h}
+ I.innerHTML=h;if(x.art==='stadt'&&O.verbote)O.verbote(ORT.k,document.getElementById('leuteBann'),function(){return nr===FERTIG},O.herr||'')}   // N15e2b
 // ── N9d Herrschaft über mehrere Orte: Herrscher, Hof, Äste (Vasallen, Unter-Einheiten), Orte; aus dem Weltkern (Frage reich), je Einheit und Seite gemerkt ──
 function reichHolen(x){var key=x.u+':'+(x.s|0)+':'+(x.sv|0),r=RC.get(key);if(r)return Promise.resolve(r);
  return frage({frage:'reich',u:x.u,seite:x.s|0,seitev:x.sv|0}).then(function(a){var R=a.reich,nm=hName(R.einheit);
