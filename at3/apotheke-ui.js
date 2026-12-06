@@ -18,10 +18,11 @@ function markt(){if(!A||!A.frage||!A.frage.length||MT.lauf||A.tag===MT.tag||!KA|
   a.preise.forEach(function(x){l.push(x.zelle);for(var j=0;j<4;j++)l.push(+x.p[j]||0);for(j=0;j<4;j++)l.push(x.pw?+x.pw[j]||0:0);for(j=0;j<4;j++)l.push(x.bn?+x.bn[j]||0:0)});
   K.befehl('apoMarkt',{tag:tg,l:l.slice(0,13*3)})},function(){MT.lauf=0})}
 // N15e4a: Stammkunden einmal je Spieltag an den Marktkern (dort Abhängige im Ort); Orte, die keine Kunden mehr haben, bekommen einmal 0
-var DR={tag:-2,alt:{}};
-function druck(){if(!A||!A.e4||A.tag===DR.tag||!KA||!KA.anfix)return;var L=(A.druck||[]).slice(),neu={};for(var i=0;i+3<L.length;i+=4)neu[L[i]+':'+L[i+1]]=1;
- Object.keys(DR.alt).forEach(function(k){if(!neu[k]){var q=k.split(':');L.push(+q[0],+q[1],0,0)}});if(!L.length){DR.tag=A.tag;return}
- if(KA.anfix(L,A.waren)){DR.tag=A.tag;DR.alt=neu;if(root.AT3SPIEL)root.AT3SPIEL.apoDruck={tag:A.tag,n:L.length/4}}}
+var DR={tag:-2,alt:{},kip:''};
+function druck(){if(!A||!A.e4||!KA||!KA.anfix)return;var P=(A.kip||[]).slice(),pk=P.join(',');if(A.tag===DR.tag&&pk===DR.kip)return;   // N16d: gekippte Banne gehen sofort mit
+ var L=(A.druck||[]).slice(),neu={};for(var i=0;i+3<L.length;i+=4)neu[L[i]+':'+L[i+1]]=1;
+ Object.keys(DR.alt).forEach(function(k){if(!neu[k]){var q=k.split(':');L.push(+q[0],+q[1],0,0)}});if(!L.length&&!P.length){DR.tag=A.tag;DR.kip=pk;return}
+ if(KA.anfix(L,A.waren,P)){DR.tag=A.tag;DR.alt=neu;DR.kip=pk;if(root.AT3SPIEL)root.AT3SPIEL.apoDruck={tag:A.tag,n:L.length/4,kip:P.length/4}}}
 // Zeile im Goods-Fenster
 function zeile(apo){if(AUS||!apo)return'';var n=(apo.rez||[]).filter(function(r){return r.an}).length;
  return '<p class="leise"><b>'+esc(t('titel'))+'</b> '+esc(n?t('zeile',{n:n,g:apo.gold|0}):t('zeileLeer'))+' <button class="knopf klein" id="apoAuf">'+esc(t('oeffnen'))+'</button></p>'}
@@ -57,10 +58,20 @@ function liste(){var e=$('apoListe');if(!e||!A)return;var D=A.drogen||[],T=A.tra
   var ku=A.e4&&o.ku?o.ku.map(function(n,i){return n>0?t('ku.droge',{d:D[i],n:n}):''}).filter(Boolean):[];if(ku.length)tx.push(esc(t('ku',{l:ku.join(', ')})));
   if(A.e4&&!o.elend)tx.push(esc(t('ohneElend')));
   var pw=(o.pw||[]).map(function(p,i){return p>=10?t('problem',{d:D[i],p:p}):''}).filter(Boolean);
-  h+='<p class="leise">'+esc(o.name)+(tx.length?' · '+tx.join(' · '):'')+(pw.length?' · '+esc(pw.join(' · ')):'')+'</p>'});
+  h+='<p class="leise">'+esc(o.name)+(tx.length?' · '+tx.join(' · '):'')+(pw.length?' · '+esc(pw.join(' · ')):'')+'</p>'+hebel(o,D)});
+ if(A.dh)h+='<p class="leise">'+esc(t('dh.rat'))+'</p>'+(A.hebelNein?'<p class="schlecht">'+esc(t('dh.nein.'+A.hebelNein))+'</p>':'');
  if(RA.length&&A.tag>=0&&!(A.log||[]).some(function(l){return l.art===1}))h+='<p class="leise">'+esc(t('warte'))+'</p>';
- if((A.log||[]).length){h+='<p><b>'+esc(t('log'))+'</b></p>';A.log.slice(0,6).forEach(function(l){h+='<p class="leise">'+esc(t('log.'+l.art+(l.art===2&&l.w?'p':''),{tag:l.tag+1,w:l.w,ort:l.ort,rez:l.rez}))+'</p>'})}
+ if((A.log||[]).length){h+='<p><b>'+esc(t('log'))+'</b></p>';A.log.slice(0,6).forEach(function(l){h+='<p class="leise">'+esc(t('log.'+l.art+(l.art===2&&l.w?'p':'')+(l.art===11?'.'+(l.w&3):''),{tag:l.tag+1,w:l.w,ort:l.ort,rez:l.rez,d:l.d||''}))+'</p>'})}
  if(A.e4&&A.ko)h+='<p class="leise">'+esc(t('kosten',{g:A.ko|0}))+'</p>';
- e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-art]'),function(s){s.onchange=function(){K.befehl('apoArt',{id:+s.dataset.art,a:+s.value})}});[].forEach.call(e.querySelectorAll('[data-weg]'),function(b){b.onclick=function(){K.befehl('apoWeg',{id:+b.dataset.weg})}});if($('apoName'))pruef()}
+ e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-art]'),function(s){s.onchange=function(){K.befehl('apoArt',{id:+s.dataset.art,a:+s.value})}});[].forEach.call(e.querySelectorAll('[data-zufuhr]'),function(x){x.onchange=function(){var q=x.dataset.zufuhr.split(':');K.befehl('apoHebel',{op:0,zelle:+q[0],d:+q[1],m:+x.value})}});   // N16d
+ [].forEach.call(e.querySelectorAll('[data-kipp]'),function(b){b.onclick=function(){var q=b.dataset.kipp.split(':');K.befehl('apoHebel',{op:1,zelle:+q[0],d:+q[1]})}});
+ [].forEach.call(e.querySelectorAll('[data-anz]'),function(b){b.onclick=function(){K.befehl('apoHebel',{op:2,zelle:+b.dataset.anz})}});
+ [].forEach.call(e.querySelectorAll('[data-weg]'),function(b){b.onclick=function(){K.befehl('apoWeg',{id:+b.dataset.weg})}});if($('apoName'))pruef()}
+// N16d Drogenhebel je Ort: Nachschub je Droge, Bann kippen (nur bei Bann), Konkurrenz anschwärzen. Zahlen fertig aus der Meldung (apotheke.js meldOrt)
+function hebel(o,D){var x=o.dh;if(!A||!A.dh||!x)return'';var kasse=A.kasse|0,h='<p class="leise" style="margin-left:1em">'+esc(t('dh.zufuhr'))+' ';
+ h+=[0,1,2,3].map(function(d){return '<label>'+esc(D[d]||'')+' <select data-zufuhr="'+o.zelle+':'+d+'" aria-label="'+esc(t('dh.zufuhr')+' '+(D[d]||''))+'">'+[0,1,2].map(function(m){return '<option value="'+m+'"'+((x.m[d]|0)===m?' selected':'')+'>'+esc(t('dh.m.'+m))+'</option>'}).join('')+'</select></label>'}).join(' ')+'</p>';
+ var b=[];[0,1,2,3].forEach(function(d){if(x.frei[d])b.push(esc(t('dh.frei',{d:D[d],n:x.frei[d]})));else if(x.kp[d])b.push('<button class="knopf klein" data-kipp="'+o.zelle+':'+d+'"'+(kasse<x.kp[d][0]?' disabled':'')+'>'+esc(t('dh.kipp',{d:D[d],g:x.kp[d][0],p:x.kp[d][1]}))+'</button>')});
+ var rv=t('rival.'+x.riv);b.push(x.zu?esc(t('dh.zu',{r:rv,n:x.zu})):esc(t('dh.rival',{r:rv}))+' <button class="knopf klein" data-anz="'+o.zelle+'"'+(kasse<x.ap?' disabled':'')+'>'+esc(t('dh.anz',{g:x.ap,p:x.ch}))+'</button>');
+ return h+'<p class="leise" style="margin-left:1em">'+b.join(' · ')+'</p>'}
 root.AT3APOUI={neu:neu,zeile:zeile,binden:binden,oeffnen:oeffnen};
 })(typeof window!=='undefined'?window:this);

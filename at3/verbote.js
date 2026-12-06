@@ -28,6 +28,7 @@ function vorab(VD,S,k,NV,h,seed){var o=k*NV,p=h.sys>=0&&h.sys<SYS.length?VD.vora
 
 // Ein Tag: Problemwert pw einer Vice an Stelle i (Ort k, Vice v). Bann nach Dauer über der Schwelle, Aufhebung nach Mindestdauer unter „aufheben“
 function tag(VD,S,i,pw){var b=S.ban[i],c=S.bh[i];
+ if(S.bg&&S.bg[i]){var g=S.bg[i],r=(g&0x7fff)-1;S.bg[i]=r>0?(g&0x8000)|r:0;S.ban[i]=r>0||!(g&0x8000)?0:BANN_VORAB;S.bh[i]=0;return}   // N16d: Bann gekippt (Bestechung), danach Problemwert bzw. der alte Bann
  if(b===BANN_VORAB)return;
  if(b===0){if(pw>=VD.schwelle){c++;if(c>=VD.tageHoch){S.ban[i]=BANN_PROBLEM;c=0}}else c=0}
  else{if(c<65535)c++;if(c>=VD.mindestTage&&pw<=VD.aufheben){S.ban[i]=0;c=0}}

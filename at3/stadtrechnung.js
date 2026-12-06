@@ -22,11 +22,12 @@ function daten(SJ,VJ,MD,rez){var gb={};
 
 function neu(SD,n){var NV=SD.NV;return{n:n,NV:NV,je:new Float32Array(n*NS),hoch:new Uint8Array(n),g:new Uint8Array(n),ve:new Float32Array(n*NV),
  mob:new Float32Array(n*NS),lau:new Float32Array(n*NS),el:new Float32Array(n),abh:new Float32Array(n*NR*NV),pw:new Float32Array(n*NV),t:new Int32Array(n),ini:new Uint8Array(n),
- ban:new Uint8Array(n*NV),bh:new Uint16Array(n*NV),bs:new Float32Array(n),vl:new Uint8Array(n*VLN),hv:new Uint8Array(n),pk:new Float32Array(n*NV*2)}}   // pk: N15e4a Stammkunden des Spielers je Ort und Vice (aus Proben, aus dem Elendsviertel)   // vl, hv: N15e5   // N15e2a: Bann je Ort und Vice (verbote.js), Tage, beschlagnahmt
+ ban:new Uint8Array(n*NV),bh:new Uint16Array(n*NV),bs:new Float32Array(n),vl:new Uint8Array(n*VLN),hv:new Uint8Array(n),pk:new Float32Array(n*NV*2),bg:new Uint16Array(n*NV)}}   // bg: N16d Bann gekippt (Resttage, Bit 15 = war von vornherein)
+   // pk: N15e4a Stammkunden des Spielers je Ort und Vice (aus Proben, aus dem Elendsviertel)   // vl, hv: N15e5   // N15e2a: Bann je Ort und Vice (verbote.js), Tage, beschlagnahmt
 // Ort k aus Ortsbilanz b und Strömen fl (markt.fluss) setzen, Zustand auf Tag 0
 function setze(SD,S,k,b,fl){var o=k*NS,h=0;for(var s=0;s<NS;s++){var x=(b.stufen&&b.stufen[s])||0;S.je[o+s]=x;if(x>0)h=s+1;S.mob[o+s]=0;S.lau[o+s]=0}
  S.hoch[k]=h;S.hv[k]=0;S.g[k]=(b.roh&&b.roh.g)|0;S.el[k]=0;S.t[k]=0;S.ini[k]=0;
- var se=0;for(var v=0;v<SD.NV;v++){var e=0;SD.V[v].waren.forEach(function(w){var x=fl&&fl.waren&&fl.waren[w];if(x)e+=x.an});S.ve[k*SD.NV+v]=e;se+=e;S.pw[k*SD.NV+v]=0}S.abh.fill(0,k*NR*SD.NV,(k+1)*NR*SD.NV);S.ban.fill(0,k*SD.NV,(k+1)*SD.NV);S.bh.fill(0,k*SD.NV,(k+1)*SD.NV);S.bs[k]=0;if(S.pk)S.pk.fill(0,k*SD.NV*2,(k+1)*SD.NV*2);   // N15e2a, N15e4a
+ var se=0;for(var v=0;v<SD.NV;v++){var e=0;SD.V[v].waren.forEach(function(w){var x=fl&&fl.waren&&fl.waren[w];if(x)e+=x.an});S.ve[k*SD.NV+v]=e;se+=e;S.pw[k*SD.NV+v]=0}S.abh.fill(0,k*NR*SD.NV,(k+1)*NR*SD.NV);S.ban.fill(0,k*SD.NV,(k+1)*SD.NV);S.bh.fill(0,k*SD.NV,(k+1)*SD.NV);S.bs[k]=0;if(S.bg)S.bg.fill(0,k*SD.NV,(k+1)*SD.NV);if(S.pk)S.pk.fill(0,k*SD.NV*2,(k+1)*SD.NV*2);   // N15e2a, N15e4a
  // Ohne eigene Erzeugung: zwei Hausvices des Elendsviertels (fest aus der Ortszelle), Anteil hv[0] und hv[1] (Schmuggel und Hinterhof, bis N15e1 echte Ware bringt)
  if(!(se>0)&&SD.HV.length){var z=((b.roh&&b.roh.zelle)>>>0)*2654435761>>>0,a=SD.HV[z%SD.HV.length],c=SD.HV[((z>>>8)%(SD.HV.length-1)+1+z%SD.HV.length)%SD.HV.length],H=SD.SJ.vice.haus||[.7,.3];
   S.ve[k*SD.NV+a]=H[0];S.ve[k*SD.NV+c]+=H[1];S.hv[k]=1}}   // hv: nur Hausvices, kein eigener Anbau (N15e5 Lieferanten)
@@ -82,6 +83,9 @@ function tag(SD,S,k,E,R){var SJ=SD.SJ,o=k*NS,h=S.hoch[k],L=L_,eff=R?new Float64A
 // N15e4a: Anteil der Zeile r, den der Spieler versorgt: Proben-Kunden über alle Zeilen nach Köpfen, Elendsware im Elendsviertel (ohne Viertel bei den Wretches)
 function spieler(pg,pe,r,lr,ein){var x=ein>0?pg/ein:0,re=lr[NS]>0.5?NS:0;if(pe>0&&r===re&&lr[re]>0.5)x+=pe/lr[re];return x>1?1:x}
 // N15e4a: Druck aus der Apotheke setzen (Marktkern-Nachricht anfix): Stammkunden je Ort und Vice, schwinden um ab je Tag, bis die nächste Meldung kommt
+// N16d: Bann gekippt (Marktkern-Nachricht anfix mit kip): Ort k, Vice v ist noch t Tage frei; vorab = es war ein Bann von vornherein (kommt danach zurück)
+function kippen(SD,S,k,v,t,vorab){if(!S.bg||!SD.VB||k<0||k>=S.n||v<0||v>=SD.NV)return false;var i=k*SD.NV+v,alt=S.bg[i],w=(alt&0x8000)||S.ban[i]===SD.VB.f.BANN_VORAB||vorab?0x8000:0;
+ S.bg[i]=w|Math.max(1,Math.min(0x7fff,t|0));S.ban[i]=0;S.bh[i]=0;return true}
 function anfix(SD,S,k,v,g,e){if(!S.pk||k<0||k>=S.n||v<0||v>=SD.NV)return false;var i=(k*SD.NV+v)*2;S.pk[i]=Math.max(0,Math.min(1e6,+g||0));S.pk[i+1]=Math.max(0,Math.min(1e6,+e||0));return true}
 var PK_AB=0.97;
 // Ort k bis zum Markttag des Orts nachholen (Haken aus markt.bis)
@@ -98,7 +102,7 @@ function beschlag(SD,S,M,k,d){var NV=SD.NV,vo=k*NV,vg=SD.vg,se=0,nf=0,sh=0,v;if(
 function info(SD,S,M,k){if(!S.ini[k])return null;var o=k*NS,NV=SD.NV;
  // Kopie: Ort k als Stelle 0 (veränderliche Felder kopiert, feste als Ausschnitt), damit die Auskunft den Zustand nicht weiterrechnet
  var K={je:S.je.subarray(o,o+NS),hoch:Uint8Array.of(S.hoch[k]),g:Uint8Array.of(S.g[k]),ve:S.ve.subarray(k*NV,k*NV+NV),mob:S.mob.slice(o,o+NS),lau:S.lau.slice(o,o+NS),
-  el:Float32Array.of(S.el[k]),abh:S.abh.slice(k*NR*NV,(k+1)*NR*NV),pw:S.pw.slice(k*NV,k*NV+NV),ini:Uint8Array.of(1),ban:S.ban.slice(k*NV,k*NV+NV),bh:S.bh.slice(k*NV,k*NV+NV),pk:S.pk?S.pk.slice(k*NV*2,(k+1)*NV*2):null},R={},E=eingang(SD,M,k);
+  el:Float32Array.of(S.el[k]),abh:S.abh.slice(k*NR*NV,(k+1)*NR*NV),pw:S.pw.slice(k*NV,k*NV+NV),ini:Uint8Array.of(1),ban:S.ban.slice(k*NV,k*NV+NV),bh:S.bh.slice(k*NV,k*NV+NV),bg:S.bg?S.bg.slice(k*NV,k*NV+NV):null,pk:S.pk?S.pk.slice(k*NV*2,(k+1)*NV*2):null},R={},E=eingang(SD,M,k);
  tag(SD,K,0,E,R);
  var st=[],lsum=0;for(var s=0;s<S.hoch[k];s++){var e={key:SD.ST[s].key,name:SD.ST[s].name,leute:S.je[o+s]*E.fa,eff:R.eff[s],grund:E.gV[s],zusatz:E.zV[s],laune:S.lau[o+s],mob:S.mob[o+s],abh:Math.min(100,R.zeilen[s])};st.push(e);lsum+=e.laune*e.eff}
  var EL=SD.SJ.elend,el=S.el[k];
@@ -111,7 +115,8 @@ function verbote(SD,S,k){var L=[],NV=SD.NV;for(var v=0;v<NV;v++){var b=S.ban[k*N
 
 // Spielstand: nur der veränderliche Zustand (je, hoch, g, ve kommen beim Vorbereiten wieder aus Seed und Ortsbilanz). PK = {packen, auspacken} aus markt.js
 var FELDER=[['mob',0],['lau',0],['el',0],['abh',0],['pw',0],['t',0],['ini',0]];
-var FELDER2=[['ban',0],['bh',0],['bs',0],['vl',0],['pk',0]];   // pk: N15e4a   // vl: N15e5 Verlauf   // N15e2a: Verbote (optional beim Laden)
+var FELDER2=[['ban',0],['bh',0],['bs',0],['vl',0],['pk',0],['bg',0]];   // bg: N16d
+   // pk: N15e4a   // vl: N15e5 Verlauf   // N15e2a: Verbote (optional beim Laden)
 function sichern(S,PK){var o={n:S.n,NV:S.NV};FELDER.concat(FELDER2).forEach(function(x){o[x[0]]=PK.packen(S[x[0]],x[1])});return o}
 function laden(S,o,PK){if(!o||o.n!==S.n||o.NV!==S.NV)return false;var T={};
  for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new S[f].constructor(S[f].length);if(!PK.auspacken(o[f],A))return false;T[f]=A}
@@ -160,7 +165,7 @@ function schild(SD,S,M,k){if(!S.ini[k])return null;var NV=SD.NV,L=zeilenLeute(S,
  for(r=0;r<NR;r++){tot+=L[r];for(v=0;v<NV;v++)h[v]+=S.abh[ao+r*NV+v]/100*L[r]}for(v=0;v<NV;v++){H+=h[v];if(h[v]>bh){bh=h[v];b=v}}
  return{p:tot>0?Math.min(100,100*H/tot):0,v:b,name:b>=0?SD.V[b].name:null}}
 
-var API={NS:NS,NR:NR,anfix:anfix,spieler:spieler,sucht:sucht,stat:stat,schild:schild,verlauf:verlauf,daten:daten,neu:neu,setze:setze,eingang:eingang,tag:tag,bis:bis,info:info,sichern:sichern,laden:laden,abHeute:abHeute};
+var API={NS:NS,NR:NR,anfix:anfix,kippen:kippen,spieler:spieler,sucht:sucht,stat:stat,schild:schild,verlauf:verlauf,daten:daten,neu:neu,setze:setze,eingang:eingang,tag:tag,bis:bis,info:info,sichern:sichern,laden:laden,abHeute:abHeute};
 root.AT3STADTR=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof self!=='undefined'?self:this);

@@ -162,7 +162,8 @@ var ARTEN={
  wirtschaft:function(w){return !!w&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)},
  ketten:function(w){return !!w&&G(w.an,1,1)},
  einkauf:function(w){return !!EK()&&EK().ARTEN.einkauf(w)},      // N12b1
- apoRezept:function(w){return !!APO()&&APO().ARTEN.apoRezept(w)},apoWeg:function(w){return !!APO()&&APO().ARTEN.apoWeg(w)},apoArt:function(w){return !!APO()&&!!APO().ARTEN.apoArt&&APO().ARTEN.apoArt(w)},apoMarkt:function(w){return !!APO()&&APO().ARTEN.apoMarkt(w)},      // N15e3a
+ apoRezept:function(w){return !!APO()&&APO().ARTEN.apoRezept(w)},apoWeg:function(w){return !!APO()&&APO().ARTEN.apoWeg(w)},apoArt:function(w){return !!APO()&&!!APO().ARTEN.apoArt&&APO().ARTEN.apoArt(w)},apoMarkt:function(w){return !!APO()&&APO().ARTEN.apoMarkt(w)},apoHebel:function(w){return !!APO()&&!!APO().ARTEN.apoHebel&&APO().ARTEN.apoHebel(w)},   // N16d
+      // N15e3a
  einkaufMarkt:function(w){return !!EK()&&EK().ARTEN.einkaufMarkt(w)},      // N12b2a: Marktpreise und Quittung vom Hauptkern
  lieferung:function(w){return !!w&&G(w.von,1,4294967295)&&G(w.nach,1,4294967295)&&w.von!==w.nach&&G(w.ware,0,NW-1)&&G(w.menge,1,MAX_MENGE)},
  personRolle:function(w){return !!w&&G(w.id,1,M31)&&G(w.darf,0,127)},
@@ -178,7 +179,7 @@ function befehl(z,art,w){
  if(!z.war)return;
  if(art==='ketten'){var Kt=KET();if(Kt&&!z.ket)Kt.start(z);return}
  if(art==='einkauf'||art==='einkaufMarkt'){if(EK())EK().befehl(z,w,art);return}      // N12b1, N12b2a
- if(art==='apoRezept'||art==='apoWeg'||art==='apoMarkt'||art==='apoArt'){if(APO())APO().befehl(z,art,w);return}      // N15e3a
+ if(art==='apoRezept'||art==='apoWeg'||art==='apoMarkt'||art==='apoArt'||art==='apoHebel'){if(APO())APO().befehl(z,art,w);return}      // N15e3a
  if(art==='gladiatoren'||art==='fangErgebnis'||art==='hundVerkauf'||art==='glaLot'||art==='glaKauf'||art==='glaRekrut'||art==='bmProbe'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'||art==='angriff'||art==='angriffErgebnis'||art==='hatz'||art==='hatzErgebnis'){GLA().befehl(z,art,w);return}      // G9c1: Gladiatoren und Sklavenmarkt
  if(art==='personRolle'){var P2=PERS();if(P2)P2.rolle(z,w.id,w.darf);return}
  if(art==='faust'){var P3=PERS();if(P3&&P3.faust)P3.faust(z,w.id,w.x,w.y);return}      // N14b2
