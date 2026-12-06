@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='8ad2e3cf', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ed3b76de', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -218,6 +218,7 @@ var t0=performance.now();
   tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht)weiter=true}      // G8: Rehe
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H))weiter=true;M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
+  if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H))weiter=true;M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
@@ -584,6 +585,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // gezeichnet; laufen welche im Bild, zeichnet ein eigener Zeitgeber nach. Antippen meldet den Hund (o.beiMeute). Notausschalter ?n10c2b=0 (spiel.js schickt nichts). ──
  var MEUTE=[], meT=0, ME_MS=50, MBILD=null;
  // N12k2c1 Hunderennen: rennhunde.js hängt sich mit rennhunde(f) ein und malt die Renner selbst (Bild der eigenen Meute, nur Hunde im Bild). Notausschalter ?n12k2c=0
+ var TSCH=null;      // N12k3c2: tierschau.js hängt sich mit tierschau(f) ein (malen, bei), nutzt RHAPI. Notausschalter ?n12k3c=0
  var RENNH=null, RHAPI={g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
  function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob)plan()}
  function meLage(t,tk){var HL=window.AT3HATZZUG;if(HL&&HL.lage){var q=HL.lage(t,tk);return[q[0],q[1],!!q[2]]}var x0=t.x0+.5,y0=t.y0+.5,x1=t.x+.5,y1=t.y+.5,f,d=x1-x0;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;
@@ -952,6 +954,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(o.beiKarren&&!WZ_AKTIV()){var kk=karrenBei(cx,cy);if(kk&&o.beiKarren(kk)!==false)return}
   if(o.beiTier&&!WZ_AKTIV()){var tt=tierBei(cx,cy);if(tt&&o.beiTier(tt)!==false)return}      // G8
   if(o.beiMeute&&!WZ_AKTIV()){var mh=meuteBei(cx,cy);if(mh&&o.beiMeute(mh)!==false)return}
+  if(TSCH&&o.beiTierschau&&!WZ_AKTIV()){var ts2=TSCH.bei(RHAPI,cx,cy);if(ts2&&o.beiTierschau(ts2)!==false)return}      // N12k3c2: Tier im Käfig
   if(RENNH&&o.beiRennhund&&!WZ_AKTIV()){var rh=RENNH.bei(RHAPI,cx,cy);if(rh&&o.beiRennhund(rh)!==false)return}      // N12k2c1      // N10c2b1: eigener Hund → Hundekarte
   if(o.beiWild&&!WZ_AKTIV()){var wt=wildBei(cx,cy);if(wt&&o.beiWild(wt)!==false)return}      // T1b: Wildtier → Tierprofil
   if(o.beiFest&&!WZ_AKTIV()){var fe=festBei(cx,cy);if(fe&&o.beiFest(fe)!==false)return}      // G9c1: Marktstand
@@ -998,6 +1001,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
+  tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
   punktBei:function(cx,cy){if(glob||cam.lod>=STUFEN)return null;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,h=cam.z,p,i;      // N12k5c: Punkt der Welt (Felder, Kommazahl) unter dem Finger, mit Höhe (Grab antippen)

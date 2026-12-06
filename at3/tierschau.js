@@ -70,7 +70,7 @@ if(typeof module==='undefined'||!module.exports){root.AT3EINZEL_ATTR=root.AT3EIN
 // kein Spielstand, kein Fingerabdruck, Weltkern und Karte rechnen dieselbe Lage. Kosten (Regel 14): Gast einmal je Einlass höchstens ~40 Punkte, je Takt fest;
 // Tiere nur für Bauten und Käfige im Bild (sichtbar()), je Tier O(1); Belegung je 32 Takte einmal; nichts wächst mit der Welt.
 var AUS_C=AUS||/[?&]n12k3c=0/.test(loc);
-var SEK=20, WXW=64*9600, S_GEHT=11, S_STEHT=13, KENNUNG_P=0x7ffe0000, PFLEGER_TYP=3, SP_PFLEGER=-5, SP_GAST=-6;
+var SEK=20, WXW=64*9600, S_GEHT=11, S_STEHT=13, KENNUNG_P=0x7ffd0000, PFLEGER_TYP=3, SP_PFLEGER=-5, SP_GAST=-15;      // N12k3c2: Gaffer -15 und Kennung 0x7ffd…, weil -6 und 0x7ffe… schon Sklavenmarkt und Bad belegen
 var TAKT=90*SEK, SLOT=8, HALT_TIER=6*SEK, HALT_LEER=30, FUETTERN=4*SEK, PF_SP=1, PF_START=10*SEK;
 // Verhalten je Art: [Name wie in der Käfigansicht aus 1.0, Gewicht, Art des Ziels]
 var VERH={
@@ -214,7 +214,7 @@ function karte(id,html){var m=/^(menagerie|beastrium)-(vorn|hinten)(-i)?$/.exec(
  (function neu(){if(KO.angetippt()!==id){if(KKARTE===id)KKARTE=null;return}(root.AT3SPIEL&&root.AT3SPIEL.tierschauFrage||KO.kern.leute)({frage:'tierschau'}).then(function(d){
    if(KO.angetippt()!==id)return;KD=d&&d.tierschau||KD;var z=zeile(KD,m[1]);if(!z)return;KO.el().innerHTML=html+'<br>'+z.html;root.AT3SPIEL.tierschau=KD;if(KO.info)KO.info();if(erst){erst=false;KO.sprich(z.text)}setTimeout(neu,1000)})
   .catch(function(e){console.warn('Tierschau:',e)})})()}
-// Rolle eines angetippten Gasts (Feld 8 der Meldung): -5 Pfleger, -6 Gaffer
+// Rolle eines angetippten Gasts (Feld 8 der Meldung): -5 Pfleger, -15 Gaffer (N12k3c2)
 function besucher(k,I,namen){if(AUS_C||!k||(k.sp!==SP_PFLEGER&&k.sp!==SP_GAST))return I;
  if(k.sp===SP_PFLEGER){var N=namen||['Brutus'];I.name=tx('rolle.pfleger.name',{n:N[(k.id*2654435761>>>0)%N.length]});I.zeile=tx('rolle.pfleger.zeile');I.ort='';I.zust=tx(k.st===S_STEHT?'rolle.pfleger.feed':'rolle.pfleger.round');I.pfleger=1}
  else I.zust=tx('rolle.gast');I.tierschau=1;return I}
