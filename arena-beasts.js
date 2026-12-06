@@ -24,7 +24,7 @@ const BZ={fx:true};window.Beasts=BZ;
 // wird nichts geladen. Notausschalter der Nahaufnahme allein: ?loeweNah=0.
 BZ.nahLaden=function(){if(BZ.nahLoad||typeof document==='undefined'||!document.head||!M.injuryShots||!M.faceShot)return;const V=typeof BUILD==='string'?BUILD:'',q=V&&!V.startsWith('__')?'?v='+V:'';
  BZ.nahLoad=(async()=>{const W=window;for(const [n,da] of [['tier-shots',()=>W.TIER_SHOTS],['tier-kino',()=>W.TIER_KINO],['katze',()=>W.KATZE],['katze-koepfe',()=>W.KATZE?.COATS?.barbary],['katze-nahkopf',()=>W.KATZE_NAH],['katze-shots',()=>W.TIER_SHOTS?.cat],['loewe-shots',()=>W.LOEWE_SHOTS]]){if(da())continue;
-  await new Promise(ok=>{const s=document.createElement('script');s.src=n+'.js'+q;s.onload=ok;s.onerror=ok;document.head.appendChild(s);});}})();};
+  await new Promise(ok=>{const s=document.createElement('script');s.src=(window.LOEWE_NAH_BASIS||'')+n+'.js'+q;/* L3: AT3-Kampffenster liegt in at3/ und setzt LOEWE_NAH_BASIS='../' */s.onload=ok;s.onerror=ok;document.head.appendChild(s);});}})();};
 BZ.nah=(l,t,id,cut)=>{try{return !!window.LOEWE_SHOTS?.start?.(l,t,id,TEAR_NAME[id],false,cut);}catch{return false;}};
 BZ.ABRISS={chance:.09,hp:100,every:.5,dauer:.9};BZ.stats={tears:0,snaps:0,rolls:0};// Zähler für den Ausgleichstest (tests/loewe-l1.cjs)
 // ---------- Gesicht abziehen (LOEWE_FAHRPLAN.md L4a, Regeln in BAER_FAHRPLAN.md „Skalpieren“) ----------

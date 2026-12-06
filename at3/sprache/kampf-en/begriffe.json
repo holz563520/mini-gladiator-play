@@ -139,7 +139,12 @@
 "Tödliche Brustverletzung": "Fatal chest wound",
 "Tödlicher Kopftreffer": "Fatal head hit",
 "Gesamtzustand": "Overall condition",
-"GEFALLEN": "FALLEN"
+"GEFALLEN": "FALLEN",
+"Tödlicher Kehlbiss": "Fatal throat bite",
+"Tödlicher Biss": "Fatal bite",
+"Tödlicher Angriff am Boden": "Fatal attack on the ground",
+"An den Wunden verendet": "Died of its wounds",
+"In der Arena gefallen": "Fell in the arena"
 },
 "Rollen": {
 "Soldat": "Soldier",

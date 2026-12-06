@@ -39,26 +39,40 @@ L.nahKopf=true;try{if(new URLSearchParams(location.search).get('loeweNahKopf')==
 const REX_COL={base:'#b18a50',light:'#d0ac6c',shade:'#7c582f',dark:'#49341f',muzzle:'#d5b478',nose:'#30261f',mane:'#78502c',maneDark:'#48301f',eye:'#c9962e',tuft:'#48301f'};
 let rexCat=null;
 function catLion(a){const C=window.KATZE,N=window.KATZE_NAH;if(!L.nahKopf||!C?.create||!N||N.off||typeof T.cat!=='function'||T.catOff)return null;
- if(!rexCat){rexCat=C.create('barbary',1010);rexCat.weight=190;rexCat.appearance={...rexCat.appearance,coat:'rex10',colors:{...rexCat.appearance.colors,...REX_COL}};}
- const B=T.cat({katze:rexCat,g:{name:a?.g?.name||'Der Löwe'},wounds:[]});B.lion=true;B.name=a?.g?.name||'Der Löwe';return B;}
+ if(!rexCat){rexCat=C.create('barbary',1010);if(!L.at3){rexCat.weight=190;rexCat.appearance={...rexCat.appearance,coat:'rex10',colors:{...rexCat.appearance.colors,...REX_COL}};}}
+ const nm=a?.g?.name||TX().lion,B=T.cat({katze:rexCat,g:{name:nm},wounds:[]});B.lion=true;B.name=nm;return B;}
+L.katze=()=>rexCat;// zum Prüfen (tests/loewe-l3.cjs)
 const lion0=T.lion;T.lion=function(a){let B=null;try{B=catLion(a);}catch(err){console.warn('Löwen-Nahkopf',err);B=null;}return B||lion0(a);};
 
 // ---------------------------------------------------------------- Start (aus arena-beasts.js, im Bild des Abrisses)
 const TITLE={lua:'Linker Arm',rua:'Rechter Arm'};
 const LINE3=['Haut, Muskel, Sehne, Knochen. Genau in dieser Reihenfolge.','Ein Ruck mit dem Nacken. Der Medicus kann einpacken.','Fundsachen bitte beim Löwen abholen.','Der Löwe nimmt, was er kriegt. Rückgabe ausgeschlossen.'];
+// L3 AT3 (LOEWE_FAHRPLAN.md): im Kampffenster von Arena Theory 3.0 (window.LOEWE_AT3, gesetzt von dist/at3/kampffenster.js) sind die Texte englisch (AT3 spielt
+// nur Englisch) und der Nahkopf ist der Berberlöwe der neuen Katze in seinem eigenen Fell (KATZEN_FAHRPLAN.md: die neue Katze ist die Grundlage für AT3).
+// Ohne LOEWE_AT3 (Hauptspiel 1.0, Löwen-Editor) bleibt alles wie in L2/L4a.
+const DE={lion:'Der Löwe',someone:'jemandem',hold:' im Maul',cut:' abgerissen',bites:' verbeißt sich in ',of:' von ',skip:'Antippen überspringt',line3:LINE3,
+ faceHold:'Gesicht im Maul',faceCut:'Gesicht abgezogen',face1:' schließt das Maul über dem Gesicht von '};
+const EN={lion:'The lion',someone:'somebody',hold:' in the jaws',cut:' torn off',bites:' sinks its teeth into ',of:' of ',skip:'tap to skip',
+ line3:['Skin, muscle, sinew, bone. In that order.','One jerk of the neck. The medicus can pack up.','Lost property: ask the lion.','The lion takes what it gets. No returns.'],
+ faceHold:'Face in the jaws',faceCut:'Face torn off',face1:' closes its jaws over the face of ',
+ line3f:['Brow to chin, in one piece. He is still in there, looking out.','The lion takes the soft parts first. The face was soft.','Lids, nose, lips: collected. The rest stays on display.'],
+ limb:{lh:'Left hand',rh:'Right hand',lf:'Left foot',rf:'Right foot',lfa:'Left forearm',rfa:'Right forearm',lsh:'Left shin',rsh:'Right shin',lua:'Left arm',rua:'Right arm'},
+ acc:{lh:'the left hand',rh:'the right hand',lf:'the left foot',rf:'the right foot',lfa:'the left forearm',rfa:'the right forearm',lsh:'the left shin',rsh:'the right shin',lua:'the left arm',rua:'the right arm'}};
+L.at3=!!window.LOEWE_AT3;const TX=()=>L.at3?EN:DE;
 function wanted(t){const b=S.battle;if(!b||b.benchmark||M.benchmarkActive||typeof document==='undefined')return false;const m=M.injuryShots?.mode?.()||'all';if(m==='off')return false;if(m!=='all'&&t.team!==0)return false;return true;}
 L.ready=()=>!L.off&&!!T.ready?.();
 L.start=function(l,t,limb,acc,force,cut){if(!L.ready()||!t?.g||!l)return false;if(!force&&!wanted(t))return false;
- const e=T.play({kind:'tear',limb,victim:t,beast:T.lion(l),toss:false});const g=t.g,lion=l.g?.name||'Der Löwe';
+ const e=T.play({kind:'tear',limb,victim:t,beast:T.lion(l),toss:false}),X=TX();const g=t.g,lion=l.g?.name||X.lion;
  e.lion=true;e.battle=S.battle?.id??null;e.lionId=l.id;e.victimId=t.id;
- {const nm=TITLE[limb]||M.partName?.(limb)||limb;e.titleCut=nm+' abgerissen';e.titleHold=nm+' im Maul';e.title=e.titleHold;}e.line1=lion+' verbeißt sich in '+(acc||M.partName?.(limb)||limb)+' von '+(g.name||'jemandem')+':';e.line3=LINE3[e.seed%LINE3.length];
+ {const nm=(L.at3?EN.limb[limb]:TITLE[limb])||M.partName?.(limb)||limb;e.titleCut=nm+X.cut;e.titleHold=nm+X.hold;e.title=e.titleHold;}
+ e.line1=lion+X.bites+((L.at3?EN.acc[limb]:acc)||acc||M.partName?.(limb)||limb)+X.of+(g.name||X.someone)+':';e.line3=X.line3[e.seed%X.line3.length];
  /* Abriss in der Arena (M.sever) genau im Augenblick des Abrisses der Nahaufnahme; spätestens am Ende oder beim Überspringen, nie in einem anderen Kampf */
  if(cut){const bt=S.battle;e.cut=()=>{if(e.cutDone)return;e.cutDone=true;if(S.battle===bt)try{cut();}catch(err){console.warn('Löwen-Abriss',err);}};const end0=e.onEnd;e.onEnd=x=>{e.cut();end0?.(x);};}
  L.stats.shots++;L.last=e;return true;};
 // Einblendung (L2-Prüfung, Empfehlung ohne Rückfrage): das Band unten sagt bis zum Abriss „… im Maul“ und erst ab dem Augenblick des Abrisses „… abgerissen“
 // (gleichzeitig mit der Arena); die Zeile unten passt samt Hinweis „Antippen überspringt“ hinein; die Zeile oben bekommt einen dunklen Grund, damit Auge und Schnurrhaare des Löwen sie nicht verdecken. tier-shots.js bleibt unverändert.
 const paint0=T.paint;T.paint=function(cv,e=T.cur){if(!e?.lion||!e.titleCut)return paint0.apply(this,arguments);
- const l1=e.line1,l3=e.line3,pv=e.preview;e.title=e.ev?.[e.cutKey||'tear']?e.titleCut:e.titleHold;e.line1='';/* Hinweis vor dem Einpassen anhängen, sonst ragt die Zeile links hinaus */e.line3=(l3||'')+(pv?'':'   ·   Antippen überspringt');e.preview=true;
+ const l1=e.line1,l3=e.line3,pv=e.preview;e.title=e.ev?.[e.cutKey||'tear']?e.titleCut:e.titleHold;e.line1='';/* Hinweis vor dem Einpassen anhängen, sonst ragt die Zeile links hinaus */e.line3=(l3||'')+(pv?'':'   ·   '+TX().skip);e.preview=true;
  let r;try{r=paint0.call(this,cv,e);}finally{e.line1=l1;e.line3=l3;e.preview=pv;}
  if(r&&l1){const g=cv.getContext('2d'),w=cv.width,h=cv.height,u=Math.min(w/660,h/420),pw=Math.round(72*u),px=Math.round(10*u),x=px+pw+12*u,y=px+31*u;
   const fi=1-Math.min(1,Math.max(0,e.t/.3)),fo=Math.min(1,Math.max(0,(e.t-(e.len-.35))/.35)),al=1-Math.max(fi,fo);
@@ -70,9 +84,9 @@ const paint0=T.paint;T.paint=function(cv,e=T.cur){if(!e?.lion||!e.titleCut)retur
 // die Kampfzeit steht, das Gesicht kommt in der Arena (cut) genau im Augenblick „off“ der Nahaufnahme ab. Helm wie an der Figur (tier-shots.js liest ihn selbst).
 const LINE3F=['Von der Stirn bis zum Kinn, in einem Stück. Er ist noch drin und schaut heraus.','Der Löwe nimmt das Weiche zuerst. Das Gesicht war weich.','Lider, Nase, Lippen: abgeholt. Der Rest bleibt zur Ansicht.'];
 L.flay=function(l,t,cut,force){if(!L.ready()||!t?.g||!l)return false;if(!force&&!wanted(t))return false;
- const e=T.play({kind:'flay',victim:t,beast:T.lion(l),how:'bite'}),g=t.g,lion=l.g?.name||'Der Löwe';
- e.lion=true;e.battle=S.battle?.id??null;e.lionId=l.id;e.victimId=t.id;e.cutKey='off';e.titleHold='Gesicht im Maul';e.titleCut='Gesicht abgezogen';e.title=e.titleHold;
- e.line1=lion+' schließt das Maul über dem Gesicht von '+(g.name||'jemandem')+':';e.line3=LINE3F[e.seed%LINE3F.length];
+ const e=T.play({kind:'flay',victim:t,beast:T.lion(l),how:'bite'}),g=t.g,X=TX(),lion=l.g?.name||X.lion,L3F=X.line3f||LINE3F;
+ e.lion=true;e.battle=S.battle?.id??null;e.lionId=l.id;e.victimId=t.id;e.cutKey='off';e.titleHold=X.faceHold;e.titleCut=X.faceCut;e.title=e.titleHold;
+ e.line1=lion+X.face1+(g.name||X.someone)+':';e.line3=L3F[e.seed%L3F.length];
  if(cut){const bt=S.battle;e.cut=()=>{if(e.cutDone)return;e.cutDone=true;if(S.battle===bt)try{cut();}catch(err){console.warn('Löwen-Gesicht',err);}};const end0=e.onEnd;e.onEnd=x=>{e.cut();end0?.(x);};}
  L.stats.flays=(L.stats.flays||0)+1;L.last=e;return true;};
 const mine=()=>!!(T.cur?.lion||(!T.cur&&T.q[0]?.lion));

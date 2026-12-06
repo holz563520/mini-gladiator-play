@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='45cfc7b0';
+var BUILD='9f73cdd1';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -38,6 +38,9 @@ var BUILD='45cfc7b0';
  window.addEventListener('error',e=>{if(!window.AT3_KF_BEREIT)fehler(e.message);});
  // ---------- G9d4: Englisch beim Laden (kampf-en.js). Dateien aus sprache/kampf-en/index.json werden geholt, übersetzt und als Blob geladen. ----------
  // 1.0 bleibt unverändert. Fehlt etwas oder geht etwas schief, lädt die Datei einfach deutsch. ?de=1 schaltet die Übersetzung ab (zum Vergleichen).
+ // L3 (LOEWE_FAHRPLAN.md): Löwen reißen in AT3 Glieder ab (L1) und ziehen Gesichter ab (L4a), Regeln unverändert aus arena-beasts.js; Nahaufnahmen englisch mit dem
+ // Berberlöwen der neuen Katze (loewe-shots.js), aus dist/ nachgeladen, erst wenn ein Löwe kämpft. Notausschalter ?l3=0 (Löwe wie bisher). Hauptspiel 1.0 unberührt.
+ if(!/[?&]l3=0/.test(location.search)){window.LOEWE_ABRISS=window.LOEWE_SKALP=window.LOEWE_AT3=true;window.LOEWE_NAH_BASIS='../';}
  const EN=window.AT3_KF_EN={an:!/[?&]de=1/.test(location.search),dateien:0,ersetzt:0,code:0,ms:0,fehler:[]},blob={};
  // G9d4d Begriffe: Schlüsseltexte aus 1.0-Daten erst bei der Anzeige englisch (Seitentext, title, Canvas-Schrift, Stimme). Der Code rechnet weiter deutsch.
  // Kosten: nur geänderte Textstücke, jedes Wort einmal (Zwischenspeicher); gemessen in AT3_KF_EN.begriffeMs.

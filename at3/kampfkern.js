@@ -8,6 +8,8 @@
 (function(G){
 var DATEIEN=['arena-headless','data','household','management','scout','sim','benchmark','school','world','forge','spy','arena','techniques','manager','school-ui','world-ui','mobile','ludus','intro','forge-ui','forge-intro','scene-nav','barracks','trader','wanderer-talk','wanderers','smith-wrath','archer-plot','hall','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core'];
 var imWorker=typeof importScripts==='function'&&typeof G.document==='undefined';
+// L3 (LOEWE_FAHRPLAN.md): auch „nur Ergebnis“ mit Abreißen (L1) und Gesicht abziehen (L4a) wie im Kampffenster; Notausschalter ?l3=0. Muss vor arena-beasts.js stehen.
+if(imWorker&&!/[?&]l3=0/.test(G.location&&G.location.search||''))G.LOEWE_ABRISS=G.LOEWE_SKALP=true;
 var KK={DATEIEN:DATEIEN,bereit:false};G.AT3Kampfkern=KK;
 // Laden: die 1.0-Dateien in fester Reihenfolge. Vor world.js bekommt 1.0 eine leere Schulwelt, sonst erzeugt world.js beim Laden 30 Schulen
 // mit 540 Gladiatoren (rund 10 s), die AT3 nie braucht: AT3-Kämpfer kommen aus der AT3-Welt. Die Kampfrechnung selbst bleibt unverändert.
@@ -36,6 +38,7 @@ KK.rechne=function(auftrag){
  vorbereiten();
  var M=G.MG,AN=G.AN,t0=(G.performance||Date).now();
  M.s.rng=auftrag.seed>>>0;
+ l3Null();
  // G9b: Hunde und Löwen würfeln in 1.0 mit Math.random (Menschen mit MG.s.rng). Damit gleicher Seed auch bei Tieren denselben Kampf ergibt,
  // bekommt der Kampfkern für die Dauer eines Kampfs einen Math.random aus dem Seed. 1.0 bleibt unverändert; nur dieser Kern ist betroffen.
  var altZufall=Math.random,z=(auftrag.seed>>>0)^0x9e3779b9;
@@ -130,8 +133,12 @@ KK.ZUSATZ_ARENA=['arena-calibration','arena-challenges','aufstellung-core','outs
 function zusatzArena(){if(imWorker){if(!G.ARENA_CALIBRATION)importScripts('../arena-calibration.js?v='+v);zusatz();if(!G.Aufstellung)importScripts('../aufstellung-core.js?v='+v);
   if(!(G.MG&&G.MG.outsideLeader))importScripts('../outside-leader.js?v='+v);}
  if(!G.Aufstellung)throw new Error('aufstellung-core.js fehlt');}
+// L3: arena-beasts.js mischt seine Zähler in den eigenen Zufall des Abreißens (L1) und Gesichtabziehens (L4a); je Kampf auf null, sonst wäre ein gleicher
+// Auftrag mit Löwen nach einem anderen Kampf anders (Gleichheitsprobe, „nur Ergebnis“)
+function l3Null(){var BZ=G.Beasts;if(BZ){if(BZ.stats)BZ.stats={tears:0,snaps:0,rolls:0};if(BZ.skStats)BZ.skStats={flays:0,snaps:0,blocked:0,starts:0};}}
+KK.l3Null=l3Null;
 KK.arena=function(w){
- vorbereiten();zusatzArena();
+ vorbereiten();zusatzArena();l3Null();
  var M=G.MG,S=M.s,A=G.Aufstellung,AN=G.AN,altZufall=Math.random,z=(w.seed>>>0)^0x9e3779b9,altRoster=S.roster;
  var st=JSON.parse(JSON.stringify(w.auf||{}));['lineup','vows','fallen','log'].forEach(function(k){if(!Array.isArray(st[k]))st[k]=[];});if(typeof st.fame!=='number')st.fame=0;if(st.hero===undefined)st.hero=null;
  S.roster=(w.kader||[]).map(function(g){g=JSON.parse(JSON.stringify(g));g.enemy=false;return g;});S.day=(w.heute|0)+1;S.rng=(w.seed>>>0)||1;S.battle=null;

@@ -7,6 +7,8 @@
 (function(G){
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
+// L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
+function L3AUS(){try{return /[?&]l3=0/.test(G.location&&G.location.search||'')?'&l3=0':'';}catch(e){return '';}}
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
 // ---------- Kämpfer und Herkunft ----------
@@ -42,7 +44,7 @@ KA.auftrag=function(id,seed,teams,titel){
 // kern.laden (G9b): {ms: vom Start bis bereit auf dem Hauptkern gemessen, kernMs, dateien, bytes, entpackt: vom Kampfkern selbst gemeldet}
 KA.starteKern=function(basis,v){
  if(KA.kern)return KA.kern;
- var t0=(G.performance||Date).now(),w=new Worker((basis||'')+'kampfkern.js?v='+(v||'')),k={w:w,laden:null};
+ var t0=(G.performance||Date).now(),w=new Worker((basis||'')+'kampfkern.js?v='+(v||'')+L3AUS()),k={w:w,laden:null};
  k.bereit=new Promise(function(ok,nein){w.onerror=function(e){nein(new Error('Kampfkern ausgefallen: '+(e.message||e)));};
   w.onmessage=function(e){var d=e.data;if(d.bereit){k.laden={ms:Math.round((G.performance||Date).now()-t0),kernMs:d.ladeMs,dateien:d.dateien,bytes:d.bytes,entpackt:d.entpackt};ok(k.laden);return;}
    var p=KA.warte[d.nr];if(!p)return;delete KA.warte[d.nr];d.fehler?p.nein(new Error(d.fehler)):p.ok(d.ergebnis);};});
@@ -91,7 +93,7 @@ KA.fenster=function(auftrag,opt){
   var huelle=D.createElement('div'),rahmen=D.createElement('iframe'),zu=false,laeuft=false;
   huelle.id='at3Kampffenster';huelle.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#120c09';
   rahmen.title='Arena';rahmen.allow='autoplay';rahmen.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
-  rahmen.src=(opt.basis||'')+'kampffenster.html?v='+encodeURIComponent(opt.v||'')+'&preload=off';
+  rahmen.src=(opt.basis||'')+'kampffenster.html?v='+encodeURIComponent(opt.v||'')+'&preload=off'+L3AUS();
   var ab=D.createElement('button');ab.type='button';ab.textContent='✕';ab.title='Cancel';ab.setAttribute('aria-label','Cancel');
   ab.style.cssText='position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;z-index:2;font:bold 18px monospace;padding:6px 12px;border:2px solid #6b5537;background:#2a1d14;color:#e8d9b5';
   function ende(f,wert){if(zu)return;zu=true;G.removeEventListener('message',hoer);try{rahmen.src='about:blank';}catch(e){}huelle.remove();KA.offen=null;
