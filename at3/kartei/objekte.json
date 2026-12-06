@@ -54399,6 +54399,411 @@
    "name": "Turf Hemp Press W",
    "status": "uebernommen",
    "datei": "obj/elend-taiga-f-hasch-west.json"
+  },
+  {
+   "id": "laub-trampel",
+   "version": 1,
+   "typ": 21600,
+   "kat": "boden",
+   "name": "Trampled Forest Edge",
+   "status": "skizze",
+   "datei": "obj/laub-trampel.json"
+  },
+  {
+   "id": "laub-trampel-a",
+   "version": 1,
+   "typ": 21601,
+   "kat": "boden",
+   "name": "Trampled Forest Edge B",
+   "status": "skizze",
+   "datei": "obj/laub-trampel-a.json"
+  },
+  {
+   "id": "laub-trampel-b",
+   "version": 1,
+   "typ": 21602,
+   "kat": "boden",
+   "name": "Trampled Forest Edge C",
+   "status": "skizze",
+   "datei": "obj/laub-trampel-b.json"
+  },
+  {
+   "id": "laub-trampel-c",
+   "version": 1,
+   "typ": 21603,
+   "kat": "boden",
+   "name": "Trampled Edge (firewood)",
+   "status": "skizze",
+   "datei": "obj/laub-trampel-c.json"
+  },
+  {
+   "id": "laub-trampel-d",
+   "version": 1,
+   "typ": 21604,
+   "kat": "boden",
+   "name": "Trampled Edge (snare)",
+   "status": "skizze",
+   "datei": "obj/laub-trampel-d.json"
+  },
+  {
+   "id": "elend-laub-f-bude-1-sued",
+   "version": 1,
+   "typ": 21605,
+   "kat": "anlage",
+   "name": "Slab Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-1-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-1-ost",
+   "version": 1,
+   "typ": 21606,
+   "kat": "anlage",
+   "name": "Slab Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-1-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-1-nord",
+   "version": 1,
+   "typ": 21607,
+   "kat": "anlage",
+   "name": "Slab Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-1-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-1-west",
+   "version": 1,
+   "typ": 21608,
+   "kat": "anlage",
+   "name": "Slab Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-1-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-2-sued",
+   "version": 1,
+   "typ": 21609,
+   "kat": "anlage",
+   "name": "Bark Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-2-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-2-ost",
+   "version": 1,
+   "typ": 21610,
+   "kat": "anlage",
+   "name": "Bark Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-2-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-2-nord",
+   "version": 1,
+   "typ": 21611,
+   "kat": "anlage",
+   "name": "Bark Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-2-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-2-west",
+   "version": 1,
+   "typ": 21612,
+   "kat": "anlage",
+   "name": "Bark Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-2-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-3-sued",
+   "version": 1,
+   "typ": 21613,
+   "kat": "anlage",
+   "name": "Wattle Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-3-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-3-ost",
+   "version": 1,
+   "typ": 21614,
+   "kat": "anlage",
+   "name": "Wattle Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-3-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-3-nord",
+   "version": 1,
+   "typ": 21615,
+   "kat": "anlage",
+   "name": "Wattle Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-3-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-3-west",
+   "version": 1,
+   "typ": 21616,
+   "kat": "anlage",
+   "name": "Wattle Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-3-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-4-sued",
+   "version": 1,
+   "typ": 21617,
+   "kat": "anlage",
+   "name": "Firewood Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-4-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-4-ost",
+   "version": 1,
+   "typ": 21618,
+   "kat": "anlage",
+   "name": "Firewood Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-4-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-4-nord",
+   "version": 1,
+   "typ": 21619,
+   "kat": "anlage",
+   "name": "Firewood Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-4-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-4-west",
+   "version": 1,
+   "typ": 21620,
+   "kat": "anlage",
+   "name": "Firewood Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-4-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-5-sued",
+   "version": 1,
+   "typ": 21621,
+   "kat": "anlage",
+   "name": "Patchwork Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-5-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-5-ost",
+   "version": 1,
+   "typ": 21622,
+   "kat": "anlage",
+   "name": "Patchwork Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-5-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-5-nord",
+   "version": 1,
+   "typ": 21623,
+   "kat": "anlage",
+   "name": "Patchwork Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-5-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-5-west",
+   "version": 1,
+   "typ": 21624,
+   "kat": "anlage",
+   "name": "Patchwork Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-5-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-6-sued",
+   "version": 1,
+   "typ": 21625,
+   "kat": "anlage",
+   "name": "Shack of Old Signs S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-6-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-6-ost",
+   "version": 1,
+   "typ": 21626,
+   "kat": "anlage",
+   "name": "Shack of Old Signs E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-6-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-6-nord",
+   "version": 1,
+   "typ": 21627,
+   "kat": "anlage",
+   "name": "Shack of Old Signs N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-6-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-6-west",
+   "version": 1,
+   "typ": 21628,
+   "kat": "anlage",
+   "name": "Shack of Old Signs W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-6-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-7-sued",
+   "version": 1,
+   "typ": 21629,
+   "kat": "anlage",
+   "name": "Sinking Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-7-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-7-ost",
+   "version": 1,
+   "typ": 21630,
+   "kat": "anlage",
+   "name": "Sinking Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-7-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-7-nord",
+   "version": 1,
+   "typ": 21631,
+   "kat": "anlage",
+   "name": "Sinking Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-7-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-7-west",
+   "version": 1,
+   "typ": 21632,
+   "kat": "anlage",
+   "name": "Sinking Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-7-west.json"
+  },
+  {
+   "id": "elend-laub-f-bude-8-sued",
+   "version": 1,
+   "typ": 21633,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-8-sued.json"
+  },
+  {
+   "id": "elend-laub-f-bude-8-ost",
+   "version": 1,
+   "typ": 21634,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-8-ost.json"
+  },
+  {
+   "id": "elend-laub-f-bude-8-nord",
+   "version": 1,
+   "typ": 21635,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-8-nord.json"
+  },
+  {
+   "id": "elend-laub-f-bude-8-west",
+   "version": 1,
+   "typ": 21636,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-bude-8-west.json"
+  },
+  {
+   "id": "elend-laub-f-opium-sued",
+   "version": 1,
+   "typ": 21637,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-opium-sued.json"
+  },
+  {
+   "id": "elend-laub-f-opium-ost",
+   "version": 1,
+   "typ": 21638,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-opium-ost.json"
+  },
+  {
+   "id": "elend-laub-f-opium-nord",
+   "version": 1,
+   "typ": 21639,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-opium-nord.json"
+  },
+  {
+   "id": "elend-laub-f-opium-west",
+   "version": 1,
+   "typ": 21640,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-opium-west.json"
+  },
+  {
+   "id": "elend-laub-f-hasch-sued",
+   "version": 1,
+   "typ": 21641,
+   "kat": "anlage",
+   "name": "Hemp Shed S",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-hasch-sued.json"
+  },
+  {
+   "id": "elend-laub-f-hasch-ost",
+   "version": 1,
+   "typ": 21642,
+   "kat": "anlage",
+   "name": "Hemp Shed E",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-hasch-ost.json"
+  },
+  {
+   "id": "elend-laub-f-hasch-nord",
+   "version": 1,
+   "typ": 21643,
+   "kat": "anlage",
+   "name": "Hemp Shed N",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-hasch-nord.json"
+  },
+  {
+   "id": "elend-laub-f-hasch-west",
+   "version": 1,
+   "typ": 21644,
+   "kat": "anlage",
+   "name": "Hemp Shed W",
+   "status": "uebernommen",
+   "datei": "obj/elend-laub-f-hasch-west.json"
   }
  ]
 }
