@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='12f93d15', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ffaaa19f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -97,7 +97,8 @@ function starten(o){
    if(hatKam)blick();else if(o.waehlen){if(o.beiErde)o.beiErde()}else bk.postMessage({art:'start'});plan()}
   else if(d.art==='wsStueck')kern.wsZurueck(d.buf)}
  // N4c1: Knopf „Realms“: Bildkern umschalten, Fernbilder und Globus verwerfen (unterwegs mit alter NV fliegen weg), Nahbilder bleiben
- function reiche(an){if(!bk)return;bk.postMessage({art:'reiche',an:!!an});NV++;schWeg();bilder.forEach(function(b,k){if(b.lod>=STUFEN){if(b.bmp&&b.bmp.close)b.bmp.close();bytes-=b.bytes;bilder.delete(k);altB.delete(k)}});fehlt.clear();gimg=null;gimgKey='';gsch=null;gsKey=gsWeg='';plan()}
+ // N17a: ei = {s, hl, plaetze} schaltet die Einflusskarte (einfluss.js im Bildkern) statt der Reiche ein; gleiche Verwerfung der Fernbilder
+ function reiche(an,ei){if(!bk)return;bk.postMessage({art:'reiche',an:!!an,ei:an&&ei?ei:null});NV++;schWeg();bilder.forEach(function(b,k){if(b.lod>=STUFEN){if(b.bmp&&b.bmp.close)b.bmp.close();bytes-=b.bytes;bilder.delete(k);altB.delete(k)}});fehlt.clear();gimg=null;gimgKey='';gsch=null;gsKey=gsWeg='';plan()}
  function bilderWeg(){bilder.forEach(function(b){if(b.bmp&&b.bmp.close)b.bmp.close()});bilder.clear();altB.clear();bytes=0;schWeg()}
  // N7h1: scharfe Fernbilder (Schlüssel wie die groben)
  var schB=new Map(), schBytes=0, schSig='', schRuhe=0, schCam='';
@@ -993,6 +994,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},marktSichern:function(){return markt(-1,'sichern').then(function(d){return d&&d.sicher||null})},   // N15b2c2
      // N15a
   maerkteArt:function(a){a=a==='sucht'?'sucht':'markt';if(a!==SART){SART=a;SCHILD.clear();SRECHT.length=0;plan()}return SART},   // N15e5: Schalter „Addiction“ nutzt die Marktschilder
+  einfluss:function(q){return new Promise(function(ok){if(tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);var m={art:'einfluss',id:id};for(var k in q)if(k!=='art'&&k!=='id')m[k]=q[k];if(!zumMarkt(m))delete mkF[id],ok(null)})},   // N17a: Liste der Einflusskarte aus dem Marktkern
   suchtStat:function(ks,welt){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'suchtstat',id:id,ks:ks||[],welt:!!welt}))delete mkF[id],ok(null)})},   // N15e5
   handelswege:function(m){HWEG=m||null;HWAPI=HWEG?{g:g,cam:cam,WX:WX,M:M,plan:plan,tag:function(){return spTagM},frage:function(q){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;q.id=id;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt(q))delete mkF[id],ok(null)})}}:null;plan();return HWAPI},handelswegeGeht:N15A,   // N15d1
   maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp})}return L},   // N7f3

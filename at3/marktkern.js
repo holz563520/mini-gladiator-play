@@ -111,6 +111,27 @@ function schilderSucht(f,g){var L=[];if(S)for(var i=0;i<f.schild.length&&i<SCHIL
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
 function antwortSuchtStat(d){var st=null;if(M&&S&&SR.stat){var t0=performance.now();st=SR.stat(SD,S,M,d.welt?null:Array.prototype.slice.call(d.ks||[],0,20000),nameVon);st.ms=performance.now()-t0;ST.suchtStat=(ST.suchtStat|0)+1}
  antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,stat:st})}
+// N17a Einflusskarte (einfluss.js): Liste je Stufe einmal je Spieltag (und je Plätze bei „You“), Seite sortiert, Namen nur für die Seite. Einwohner zur Spielzeit
+// wie das Wachstum (ortswachstum.js), Reichtum = Warenvorrat × Grundpreis × Marktpreis, Truppen = Garnisonen. Notausschalter ?n17a=0.
+var EIL=null;
+function antwortEinfluss(d){var r=null;try{if(A&&!/[?&]n17a=0/.test(Q)){if(!self.AT3EINFLUSS)importScripts('einfluss.js'+Q);if(!self.AT3HERRSCHAFT)importScripts('herrschaften.js'+Q);
+ var EF=self.AT3EINFLUSS,HRm=self.AT3HERRSCHAFT,s=d.s|0,tag=H?T:ZIEL,pl=Array.isArray(d.plaetze)?d.plaetze.slice(0,64):[],key=gen+'|'+s+'|'+tag+'|'+JSON.stringify(pl),t0=performance.now();
+ if(!EIL||EIL.key!==key){var si=O.sitze(A),NG=M?M.NG:0;
+  var Li=EF.liste(A,s,{plaetze:pl,sitze:si,HR:HRm,groesse:function(k){return O.groesse(seed,A,k)},
+   leute:function(k){var o=OO&&OO[k];if(o)return M&&M.ep[k]>0?WA.stand(seed,o,M.ep[k]).einw:o.einw0;return O.grundEinw(seed,A.orte[k]&0xffffff,O.groesse(seed,A,k))},
+   reich:function(k){if(!M||!M.hat[k]||!MD)return 0;var w=0;for(var g=0;g<NG;g++)w+=M.v[k*NG+g]*MD.GR[g].basis*M.p[k*NG+g];return w}});
+  EIL=Li?{key:key,Li:Li,sum:EF.summe(Li),ms:performance.now()-t0}:null}
+ if(EIL){var hs=A.hs,nm=function(c){return ON.name(seed,c&0xffffff,c>>>24,A.vk)},P=EF.seite(EIL.Li,d.sort,d.seite,d.gross,!!d.ab);
+  var ein=function(e){var x={id:e.id,fl:e.fl,orte:e.orte,leute:e.leute,reich:e.reich,truppen:e.truppen,sitz:e.sitz,k:e.k,p:e.p};
+   if(e.u>=0){x.e=HRm.einheit(hs,A.vk,e.u);x.e.sitzName=e.sitz>=0&&e.sitz<n?nm(A.orte[e.sitz]):''}else if(e.k>=0)x.name=nm(A.orte[e.k]);
+   if(e.sitz>=0&&e.sitz<n){var c=A.orte[e.sitz]&0xffffff;x.x=(c%G.GW+.5)*1024;x.y=(Math.floor(c/G.GW)+.5)*1024}return x};
+  r={s:s,tag:tag,seed:seed,n:P.n,seite:P.seite,seiten:P.seiten,sort:P.sort,rang0:P.rang0,E:P.E.map(ein),sum:EIL.sum,msListe:EIL.ms};
+  var wu=d.wahlU==null?-1:d.wahlU|0;if(d.wahl>0||wu>=0){var e0=null;for(var i=0;i<EIL.Li.E.length;i++){var ee=EIL.Li.E[i];if(d.wahl>0?ee.id===(d.wahl|0):ee.u===wu||ee.k===(d.wahlK==null?-2:d.wahlK|0)){e0=ee;break}}
+   if(e0){var W=ein(e0),u0=e0.u>=0?e0.u:e0.k>=0&&hs.ort[e0.k]?hs.ort[e0.k]-1:-1;W.rang=EF.rang(EIL.Li,e0.id,d.sort);
+    if(u0>=0){W.kette=HRm.info(hs,A.vk,A.orte,u0,seed,ON);if(e0.u>=0)W.kette.shift()}else W.kette=[];
+    if(e0.u>=0){var T=hs.tab,K=[];for(var u=0;u<hs.zahl[0];u++)if(T[u*4]-1===e0.u){var ke=HRm.einheit(hs,A.vk,u);ke.sitzName=nm(A.orte[T[u*4+1]]);K.push(ke)}W.kinder=K.slice(0,40);W.kinderN=K.length}
+    r.wahl=W}}}}}catch(x){ST.einflussFehler=String(x&&x.message||x);r=null}
+ if(r)ST.einfluss=(ST.einfluss|0)+1;antwort({art:'markt',id:d.id,gen:gen,einfluss:r})}
 var EKA=!/[?&]n12b2=0/.test(Q),ZK=null;
 function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xffffff,i)}var k=ZK.get(z);return k==null?-1:k}
 // N15e3a: Problemwert je Ware (stadtrechnung.js, 0–100) für die Apotheke; ohne Stadtrechnung oder keine Vice-Ware 0
@@ -188,6 +209,7 @@ function nachricht(d){
  else if(d.art==='einkauf'&&EKA){fragen.push({id:d.id,k:-1,ek:1,zellen:Array.prototype.slice.call(d.zellen||[],0,16),waren:Array.prototype.slice.call(d.waren||[],0,8).map(String),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N12b2a
  else if(d.art==='ekKauf'&&EKA){if(M&&(!H||PH>0))kaufen(d.l)}   // N12b2a: Kauf des Parks senkt den Vorrat
  else if(d.art==='suchtstat')antwortSuchtStat(d);   // N15e5
+ else if(d.art==='einfluss')antwortEinfluss(d);   // N17a
  else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),sart:d.sart,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
  else if(d.art==='routen'||d.art==='route'){var RR=null;if(HW&&H&&M&&PH>0){var t0=performance.now();if(d.art==='routen'&&Array.isArray(d.box)&&d.box.length===4)RR=HW.routen(H,MD,pkt,d.box.map(Number),G.GW*G.ZF,d.max|0);   // N15d1: Handelswege im Ausschnitt, Händler einer Strecke
    else if(d.art==='route'&&d.von>=0&&d.nach>=0&&d.von<n&&d.nach<n){RR=HW.route(H,MD,d.von|0,d.nach|0,T);RR.vonName=nameVon(d.von|0);RR.nachName=nameVon(d.nach|0)}ST.hwegeMs=performance.now()-t0}antwort({art:'markt',id:d.id,gen:gen,tag:T,routen:RR})}

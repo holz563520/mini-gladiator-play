@@ -18,7 +18,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='12f93d15', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='ffaaa19f', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 // ── Prüfsumme (FNV-1a über den gespeicherten Text) ──
 function pruefsumme(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -71,7 +71,7 @@ function altText(schema){return schema===2?'start.altKlima':'start.alt'}   // N2
 function zeitText(sek){var h=Math.floor(sek/3600),m=Math.floor(sek/60)%60;return h+'h '+(m<10?'0':'')+m+'m'}
 function datum(ms){try{return new Date(ms).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
 function start(opt){T=opt.t||T;
- if(/[?&]nosave\b/.test(location.search))return Promise.resolve({platz:0,seed:1,dichte:1,name:'',daten:null});
+ if(/[?&]nosave\b/.test(location.search)){var nd=/[?&]dichte=([012])\b/.exec(location.search);return Promise.resolve({platz:0,seed:1,dichte:nd?+nd[1]:1,name:'',daten:null})}   // N17a: ?nosave&dichte=0|1|2 für Messungen (Riesenwelt = dicht)
  return new Promise(function(fertig){
   var el=document.createElement('div');el.id='at3Start';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
   var k=[null,null,null], frei={}, ohne=false, frage=null, neu=null, meldung={}, bereit=false;

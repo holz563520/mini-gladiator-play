@@ -118,7 +118,7 @@ function farben(Bf,lod,F,U,RE){var S2=Bf.S,GS2=Bf.GS,HS2=Bf.HS,BI2=Bf.BI,RQ2=Bf.
  for(j=0;j<S2;j++)for(i=0;i<S2;i++){q=(j+M)*GS2+i+M;var b=BI2[q],c=ueb?UFARBE[b]:BFARBE[b];
   if(b>=2&&b<=9||b>=13){var gx=(HS2[q+1]-HS2[q-1])/(2*st),gy=(HS2[q+GS2]-HS2[q-GS2])/(2*st),sh=gx>T2?2:gx>T1?1:gx<-T2?-2:gx<-T1?-1:0;   // Licht von Westen wie im Bodenbild
    if(gy>T2)sh--;while(sh>0){c=he[c];sh--}while(sh<0){c=du[c];sh++}
-   if(RE){var rr=RQ2[q];if(rr){var rc=RE.f[rr-1],m4=rm*4-1,h2=rm*2;if((RQ2[q+1]&&RQ2[q+1]!==rr)||(RQ2[q+GS2]&&RQ2[q+GS2]!==rr))c=du[rc];else if(((i&m4)===0&&(j&m4)===0)||((i&m4)===h2&&(j&m4)===h2))c=rc}}}
+   if(RE){var rr=RQ2[q];if(rr){var rc=RE.f[rr-1],m4=rm*4-1,h2=rm*2;if((RQ2[q+1]&&RQ2[q+1]!==rr)||(RQ2[q+GS2]&&RQ2[q+GS2]!==rr))c=du[rc];else if(RE.hl?rr===RE.hl&&((i+j)&1)===0:((i&m4)===0&&(j&m4)===0)||((i&m4)===h2&&(j&m4)===h2))c=rc}}}   // N17a: RE.hl = hervorgehobenes Gebiet im dichten Schachmuster, übrige nur mit Rand
   COL2[j*S2+i]=c}}
 function kachel(G,A,seed,x0,y0,lod,F,U,RE){seed=seed>>>0;x0=umF(x0);zeilen(K0,G,A,seed,x0,y0,lod,U,RE,0,K0.GS,0);return fertig(K0,G,A,seed,x0,y0,lod,F,U,RE)}
 // N7h1 Weltansicht schärfer: scharfe Fassung eines Fernbilds als Auftrag in kleinen Zeitanteilen (Bildkern). 256 × 256 Stichproben (eine je Bildpunkt der
@@ -341,7 +341,7 @@ function dunkler(tex,F){var inv=new Map(),d=new Uint32Array(tex.length);for(var 
 
 // N4c1: Reiche auf dem Erdbild des Globus (600 × 300 Farben): Grenze dunkel, jede vierte Zelle in der Reichsfarbe
 function reicheErde(tex,RE,F){for(var i=0;i<GW*GH;i++){var r=RE.z[i];if(!r)continue;var x=i%GW,y=(i/GW)|0,e=RE.z[x+1<GW?i+1:i+1-GW],s=y+1<GH?RE.z[i+GW]:0,rc=RE.f[r-1];
-  if((e&&e!==r)||(s&&s!==r))tex[i]=F.pal[F.du[rc]];else if(!(x&1)&&!(y&1))tex[i]=F.pal[rc]}return tex}
+  if((e&&e!==r)||(s&&s!==r))tex[i]=F.pal[F.du[rc]];else if(RE.hl?r===RE.hl&&!((x+y)&1):!(x&1)&&!(y&1))tex[i]=F.pal[rc]}return tex}   // N17a: Hervorhebung wie in farben()
 var FB={rangAn:rangAn,R_BIS:R_BIS,R_FARBE:R_FARBE,n7h2An:n7h2An,groesseAn:groesseAn,globusOrte:globusOrte,symbole:symbole,SYM_ROH:SYM_ROH,miniAn:miniAn,MINI_BIS:MINI_BIS,ortNr:ortNr,reicheErde:reicheErde,S:S,IW:IW,IH:IH,MAX:MAX,WEGE_BIS:WEGE_BIS,TAB:TAB,kachel:kachel,scharf:scharf,S_SCHARF:S_SCHARF,feinH:feinH,uebersicht:uebersicht,UFARBE:UFARBE,U_AB:U_AB,globus:globus,globusAuftrag:globusAuftrag,globusKachel:globusKachel,globusBedarf:globusBedarf,globusStufe:globusStufe,GK:GK,GTX:GTX,GTY:GTY,aufGlobus:aufGlobus,dunkler:dunkler,weich:weich};
 if(typeof module!=='undefined'&&module.exports)module.exports=FB;else root.AT3FERN=FB;
 })(typeof self!=='undefined'?self:this);

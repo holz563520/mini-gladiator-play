@@ -33,6 +33,7 @@
 // N7a2b3: Gebäudebilder in Abschnitten (stadtbild.js bauAuftrag, größter Schritt ≤ 8 ms gedrosselt), Messfeld in der Weltkarte mit ?mess=1; Notausschalter ?n7a2b3=0.
 'use strict';
 importScripts('bodenbild.js'+self.location.search,'weltgen.js'+self.location.search,'natur.js'+self.location.search,'startplatz.js'+self.location.search,'fernbild.js'+self.location.search,'baubild.js'+self.location.search,'bruebild.js'+self.location.search,'wegzeug.js'+self.location.search,'herrschaften.js'+self.location.search);
+var HR=self.AT3HERRSCHAFT, REI=true, RE=null, EI=null, EIZ=null;   // N17a: EI = {s, hl, plaetze} Einflusskarte statt Reiche (einfluss.js erst beim ersten Einschalten)
 var HR=self.AT3HERRSCHAFT, REI=true, RE=null;   // N4c1: Reiche in den Fernbildern (Knopf „Realms“), Tafeln einmal je Welt
 var BAUB=self.AT3BAUBILD, BAU=new Map(), BBILD=null, BRB=self.AT3BRUBILD, BRU=new Map(), BRBILD=null, WZ=self.AT3WEGZEUG||null, WZB=null,   // N12c2b1: Kleinzeug am Weg (wegzeug.js)
       // N11b3a: Brücken (bruebild.js)
@@ -339,9 +340,15 @@ function gArbeit(){GJL=false;var J=GJ;if(!J)return;if(!A||!F||J.d.gen!==gen){GJ=
 // Übersichtsbiome (Globus, Fernstufen ab ⅟1024): einmal je Welt, beim ersten Bedarf
 function ueb(){if(!UEB)UEB=FB.uebersicht(G,A,seed);return UEB}
 // N4c1: Reich + 1 je Erdzelle und Farbnummer je Reich (Vasallen eine Stufe heller), nur wenn die Erde Herrschaften trägt und der Knopf an ist
-function reiche(){if(!REI||!A||!A.hs||!F)return null;if(RE)return RE;var hs=A.hs,T=HR.tafel(hs),z=new Uint16Array(G.N),f=new Uint8Array(hs.zahl[0]),i,u;
+function reiche(){if(!REI||!A||!A.hs||!F)return null;if(RE)return RE;if(EI)return RE=einflussRE();var hs=A.hs,T=HR.tafel(hs),z=new Uint16Array(G.N),f=new Uint8Array(hs.zahl[0]),i,u;
  for(i=0;i<G.N;i++){u=hs.zel[i];z[i]=u?T[u-1]&16383:0}
  for(u=0;u<hs.zahl[0];u++){var c=HR.farbe(hs,u);f[u]=hs.tab[u*4+3]&256?F.he[c]:c}return RE={z:z,f:f}}
+// N17a: Gebiete der gewählten Stufe als RE (z = Gebiet + 1 je Zelle, f = Farbnummer je Gebiet, hl = hervorgehoben); Gold für „You“ = Palettenfarbe nahe #d4a017
+function einflussRE(){try{if(!self.AT3EINFLUSS)importScripts('einfluss.js'+(self.location&&self.location.search||''))}catch(x){return null}var EF=self.AT3EINFLUSS;
+ var gold=null;if(EI.s===5){var b=1e9;for(var i=0;i<F.pal.length;i++){var c=F.pal[i],d=Math.abs((c&255)-212)+Math.abs((c>>8&255)-160)+Math.abs((c>>16&255)-23);if(d<b){b=d;gold=i}}}
+ var key=EI.s+'|'+JSON.stringify(EI.plaetze),Z=EIZ&&EIZ.key===key&&EIZ.A===A?EIZ.Z:EF.zellen(A,EI.s,{plaetze:EI.plaetze,gold:gold,HR:HR});if(!Z)return null;EIZ={key:key,A:A,Z:Z};   // Hervorheben rechnet nicht neu
+var f=new Uint8Array(Math.max(1,Z.ids));for(var g=1;g<=Z.ids;g++){var c2=Z.f[g];f[g-1]=Z.he&&Z.he[g]?F.he[c2]:c2}
+ return{z:Z.z,f:f,hl:EI.hl|0}}
 function dunkelste(p){var b=0,bl=1e9;for(var i=0;i<p.length;i++){var c=p[i],l=(c&255)*3+((c>>8)&255)*6+((c>>16)&255);if(l<bl){bl=l;b=i}}return b}
 // G4c: Fragen der Startplatz-Wahl. Bilder gehen als Zahlenfeld zurück (klein, einmalig), der Hauptkern malt sie nur.
 function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.fehlt=true;self.postMessage(m);return}var t=performance.now();
@@ -452,5 +459,5 @@ A=G.ansicht(d.buf.buffer);SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=
  else if(d.art==='gscharf')gscharf(d);   // N7h3
  else if(d.art==='wahl')wahl(d);
  else if(d.art==='messNeu'){if(OFL&&OFL.messNeu)OFL.messNeu()}   // N7a2b3: Messfeld „Reset“
- else if(d.art==='reiche'){REI=!!d.an;RE=null;SCHA=null;SCH.length=0;TEX=TEXD=null;gtLeeren()}   // N4c1: Knopf „Realms“; die Karte verwirft ihre Fernbilder selbst
+ else if(d.art==='reiche'){REI=!!d.an;EI=d.an&&d.ei&&d.ei.s>=0?{s:d.ei.s|0,hl:d.ei.hl|0,plaetze:d.ei.plaetze||[]}:null;RE=null;SCHA=null;SCH.length=0;TEX=TEXD=null;gtLeeren()}   // N4c1: Knopf „Realms“; die Karte verwirft ihre Fernbilder selbst
  else if(d.art==='start'){self.postMessage({art:'start',gen:gen,platz:A?startplatz():null})}};

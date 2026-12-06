@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='12f93d15', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ffaaa19f', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -213,6 +213,12 @@ function kernLos(w){WSEED=w.seed>>>0;PT_STAND=w.daten&&w.daten.spiel&&w.daten.sp
 // N4c1: Reiche in den Fernstufen (Knopf „Realms“, Grundstellung an, gemerkt im Browser) und Antippen dort: „Answers to: County › Duchy › Kingdom“.
 // Namen baut herrschaften.js (erst beim ersten Antippen geladen) aus den Daten des Bildkerns und der Sprachdatei. N4c2: dazu herrscher.js (Herrscher, Vorgeschichte).
 var REICHE=true, HRL=null, ORL=null, ORT_HTML='', REICH_HTML='';   // N5b: Ortskarte (orte.js und Daten erst beim ersten Antippen eines Orts)
+// N17a Einflusskarte (einfluss-ui.js, erst mit der Karte geladen): Knopf „Spheres“ neben „Realms“, Rangstufen, Liste nach Größe, Hervorheben; Notausschalter ?n17a=0
+function einflussAnschliessen(){var rk=$('reicheKnopf');if(!rk||$('eiKnopf')||!KARTE||!KARTE.einfluss||/[?&]n17a=0/.test(location.search))return;
+ Promise.all([skript('herrschaften.js','AT3HERRSCHAFT'),skript('herrscher.js','AT3HERRSCHER'),skript('einfluss-ui.js','AT3EINFLUSSUI')]).then(function(){
+  return window.AT3EINFLUSSUI.starten({karte:function(){return KARTE},t:t,json:holeJson,nach:rk,reiche:function(){return REICHE},
+   stadt:function(k){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,true)})}})}).then(function(){
+  var alt=rk.onclick;rk.onclick=function(){var U=window.AT3EINFLUSSUI;if(U&&U.an())U.zu();if(alt)alt.apply(this,arguments)}},function(e){console.warn('einfluss-ui.js:',e)})}
 function reicheAnschliessen(){try{REICHE=localStorage.getItem('at3.reiche')!=='0'}catch(x){}var k=$('reicheKnopf');k.textContent=t('reich.knopf');k.setAttribute('aria-pressed',REICHE?'true':'false');
  if(!REICHE)KARTE.reiche(false);
  k.onclick=function(){REICHE=!REICHE;k.setAttribute('aria-pressed',REICHE?'true':'false');try{localStorage.setItem('at3.reiche',REICHE?'1':'0')}catch(x){}KARTE.reiche(REICHE)}}
@@ -547,7 +553,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
