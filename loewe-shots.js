@@ -58,7 +58,7 @@ L.start=function(l,t,limb,acc,force,cut){if(!L.ready()||!t?.g||!l)return false;i
 // Einblendung (L2-Prüfung, Empfehlung ohne Rückfrage): das Band unten sagt bis zum Abriss „… im Maul“ und erst ab dem Augenblick des Abrisses „… abgerissen“
 // (gleichzeitig mit der Arena); die Zeile unten passt samt Hinweis „Antippen überspringt“ hinein; die Zeile oben bekommt einen dunklen Grund, damit Auge und Schnurrhaare des Löwen sie nicht verdecken. tier-shots.js bleibt unverändert.
 const paint0=T.paint;T.paint=function(cv,e=T.cur){if(!e?.lion||!e.titleCut)return paint0.apply(this,arguments);
- const l1=e.line1,l3=e.line3,pv=e.preview;e.title=e.ev?.tear?e.titleCut:e.titleHold;e.line1='';/* Hinweis vor dem Einpassen anhängen, sonst ragt die Zeile links hinaus */e.line3=(l3||'')+(pv?'':'   ·   Antippen überspringt');e.preview=true;
+ const l1=e.line1,l3=e.line3,pv=e.preview;e.title=e.ev?.[e.cutKey||'tear']?e.titleCut:e.titleHold;e.line1='';/* Hinweis vor dem Einpassen anhängen, sonst ragt die Zeile links hinaus */e.line3=(l3||'')+(pv?'':'   ·   Antippen überspringt');e.preview=true;
  let r;try{r=paint0.call(this,cv,e);}finally{e.line1=l1;e.line3=l3;e.preview=pv;}
  if(r&&l1){const g=cv.getContext('2d'),w=cv.width,h=cv.height,u=Math.min(w/660,h/420),pw=Math.round(72*u),px=Math.round(10*u),x=px+pw+12*u,y=px+31*u;
   const fi=1-Math.min(1,Math.max(0,e.t/.3)),fo=Math.min(1,Math.max(0,(e.t-(e.len-.35))/.35)),al=1-Math.max(fi,fo);
@@ -66,6 +66,15 @@ const paint0=T.paint;T.paint=function(cv,e=T.cur){if(!e?.lion||!e.titleCut)retur
   const tw=g.measureText(l1).width;g.fillStyle='rgba(13,10,8,.78)';g.fillRect(Math.round(x-5*u),Math.round(y-3*u),Math.round(tw+10*u),Math.round(zz+6*u));
   g.fillStyle='#17201c';g.fillText(l1,x+1,y+1);g.fillStyle='#e0b565';g.fillText(l1,x,y);g.restore();}
  return r;};
+// L4a Gesicht abziehen (LOEWE_FAHRPLAN.md): Nahaufnahme „flay“ aus tier-shots.js mit demselben Löwen, im Bild, in dem der Löwe in der Arena ansetzt;
+// die Kampfzeit steht, das Gesicht kommt in der Arena (cut) genau im Augenblick „off“ der Nahaufnahme ab. Helm wie an der Figur (tier-shots.js liest ihn selbst).
+const LINE3F=['Von der Stirn bis zum Kinn, in einem Stück. Er ist noch drin und schaut heraus.','Der Löwe nimmt das Weiche zuerst. Das Gesicht war weich.','Lider, Nase, Lippen: abgeholt. Der Rest bleibt zur Ansicht.'];
+L.flay=function(l,t,cut,force){if(!L.ready()||!t?.g||!l)return false;if(!force&&!wanted(t))return false;
+ const e=T.play({kind:'flay',victim:t,beast:T.lion(l),how:'bite'}),g=t.g,lion=l.g?.name||'Der Löwe';
+ e.lion=true;e.battle=S.battle?.id??null;e.lionId=l.id;e.victimId=t.id;e.cutKey='off';e.titleHold='Gesicht im Maul';e.titleCut='Gesicht abgezogen';e.title=e.titleHold;
+ e.line1=lion+' schließt das Maul über dem Gesicht von '+(g.name||'jemandem')+':';e.line3=LINE3F[e.seed%LINE3F.length];
+ if(cut){const bt=S.battle;e.cut=()=>{if(e.cutDone)return;e.cutDone=true;if(S.battle===bt)try{cut();}catch(err){console.warn('Löwen-Gesicht',err);}};const end0=e.onEnd;e.onEnd=x=>{e.cut();end0?.(x);};}
+ L.stats.flays=(L.stats.flays||0)+1;L.last=e;return true;};
 const mine=()=>!!(T.cur?.lion||(!T.cur&&T.q[0]?.lion));
 
 // ---------------------------------------------------------------- Anzeige im Spiel
@@ -77,7 +86,7 @@ L.host=null;// Löwen-Editor: eigene Fläche statt Kinobild oder Fläche über d
 L.frame=function(dt){if(!T.cur&&T.q.length&&T.q[0].lion)T.step(0);const e=T.cur;if(!e?.lion){if(L.canvas||K()?.on&&!T.active)end();return false;}
  if(e.battle!=null&&S.battle?.id!==e.battle){T.skip();end();return false;}
  const kc=!L.host&&K()?.ready?.()?K().begin(e):null;if(!L.host&&!kc&&K()?.wait&&K().wait<20)return true;/* eine laufende 1.0-Nahaufnahme wird erst weggenommen */
- if(!S.battle?.paused)T.step(dt*L.speed);if(e.cut&&e.ev.tear)e.cut();K()?.tick?.();if(T.cur===e){try{T.paint(L.host||kc||overlay());}catch(err){console.warn('Löwen-Nahaufnahme',err);T.skip();}}
+ if(!S.battle?.paused)T.step(dt*L.speed);if(e.cut&&e.ev[e.cutKey||'tear'])e.cut();K()?.tick?.();if(T.cur===e){try{T.paint(L.host||kc||overlay());}catch(err){console.warn('Löwen-Nahaufnahme',err);T.skip();}}
  if(!T.cur?.lion&&!(T.q[0]?.lion)){end();return false;}return true;};
 // Kampfzeit steht während der Löwen-Nahaufnahme; die Darstellung führt sie weiter
 if(typeof M.fixedStep==='function'){const fixed=M.fixedStep;M.fixedStep=function(){if(T.active&&mine())return;return fixed.apply(this,arguments);};}

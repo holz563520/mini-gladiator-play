@@ -27,6 +27,17 @@ BZ.nahLaden=function(){if(BZ.nahLoad||typeof document==='undefined'||!document.h
   await new Promise(ok=>{const s=document.createElement('script');s.src=n+'.js'+q;s.onload=ok;s.onerror=ok;document.head.appendChild(s);});}})();};
 BZ.nah=(l,t,id,cut)=>{try{return !!window.LOEWE_SHOTS?.start?.(l,t,id,TEAR_NAME[id],false,cut);}catch{return false;}};
 BZ.ABRISS={chance:.09,hp:100,every:.5,dauer:.9};BZ.stats={tears:0,snaps:0,rolls:0};// Zähler für den Ausgleichstest (tests/loewe-l1.cjs)
+// ---------- Gesicht abziehen (LOEWE_FAHRPLAN.md L4a, Regeln in BAER_FAHRPLAN.md „Skalpieren“) ----------
+// Hält der Löwe das liegende Opfer am Kopf (Kopfgriff beim Wegzerren und Zerfleischen), ist jeder Schnapper (alle SKALP.every s) ein Biss ins Gesicht:
+// SKALP.chance je Schnapper (3 %, wie die Katzen in katze-kampf.js), offener Helm (Leder) halbiert, geschlossener (Metall) verhindert es; höchstens einmal je
+// Opfer und Kampf, nicht tödlich. Folgen wie eine schwere Kopfwunde (Schmerz, Blutung, etwas Schaden am Kopf), keine Sonderregel. Danach ist das Gesicht
+// bis zum Kampfende roh (Muster der Katzen, freie Augäpfel), der Hautlappen fällt in den Sand. Der Zustand liegt nur am Kämpfer (a.flayed), nicht am
+// Gladiator: nichts davon kommt in den Spielstand. Bleibendes Narbengesicht, Porträt, Medicus, Erzähler, Maske: L4b mit SK3 (nach SK1).
+// Eigener Zufall wie beim Abreißen (verbraucht den Spielzufall nicht). Schalter: ?loeweSkalp=1 an, ?loeweSkalp=0 aus; bis zur Abnahme im Hauptspiel AUS.
+{let q=null;try{q=((typeof location!=='undefined'&&location.search)||'').match(/[?&]loeweSkalp=([01])/)?.[1]||null;}catch{}
+ BZ.skalp=q==='1'||q!=='0'&&!!window.LOEWE_SKALP;}
+BZ.SKALP={chance:.03,every:.5,dauer:1.2,at:.62};BZ.skStats={flays:0,snaps:0,blocked:0,starts:0};
+BZ.nahFlay=(l,t,cut)=>{try{return !!window.LOEWE_SHOTS?.flay?.(l,t,cut);}catch{return false;}};
 const TEAR_DRAG=['lh','rh','lf','rf','lfa','rfa','lsh','rsh'],TEAR_MAUL=[...TEAR_DRAG,'lua','rua'];// ganzer Arm nur am still Liegenden, ganzes Bein nie
 const TEAR_NAME={lh:'die linke Hand',rh:'die rechte Hand',lf:'den linken Fuß',rf:'den rechten Fuß',lfa:'den linken Unterarm',rfa:'den rechten Unterarm',lsh:'den linken Unterschenkel',rsh:'den rechten Unterschenkel',lua:'den linken Arm',rua:'den rechten Arm'};
 const alive=a=>!a.g.dead&&!a.surrendered;
@@ -81,7 +92,7 @@ function hurt(l,t,kind){if(!t||!alive(t))return false;const old=t.taken,wasDead=
   if(kind==='bite'&&t.g.body.neck.hp<9&&!t.g.dead)M.death(t,'Tödlicher Kehlbiss',l);if(!wasDead&&t.g.dead){l.kills=(l.kills||0)+1;if(kind==='bite')l.bites++;}
   if(BZ.fx)M.shake=Math.max(M.shake||0,kind==='swipe'?4:kind==='leap'?11:7);log(kind==='bite'?l.g.name+' beißt '+nameOf(t)+'.':kind==='leap'?l.g.name+' reißt '+nameOf(t)+' um!':l.g.name+' trifft '+nameOf(t)+' mit der Pranke.');}
  return t.taken>old;}
-function beginGrip(l,t){l.tear=null;l.limbClock=0;l.gripFace=t.x>=l.x?1:-1;l.victim=t.id;l.grabs++;l.gripType=M.rng()<.65?'head':'body';l.interruptDamage=0;t.grabbedBy=l.id;t.draggedBy=l.id;t.wind=0;t.pendingStrike=null;t.swing=0;t.kx=t.ky=0;t.fallTimer=Math.max(2.3,t.fallTimer||0);t.fallDuration=Math.max(t.fallDuration||0,t.fallTimer);
+function beginGrip(l,t){l.tear=null;l.limbClock=0;l.flay=null;l.faceClock=0;l.gripFace=t.x>=l.x?1:-1;l.victim=t.id;l.grabs++;l.gripType=M.rng()<.65||l.forceHead?'head':'body';/* forceHead nur im Löwen-Editor (L4a), der Zufall wird gleich verbraucht */l.interruptDamage=0;t.grabbedBy=l.id;t.draggedBy=l.id;t.wind=0;t.pendingStrike=null;t.swing=0;t.kx=t.ky=0;t.fallTimer=Math.max(2.3,t.fallTimer||0);t.fallDuration=Math.max(t.fallDuration||0,t.fallTimer);
  const part=t.g.body[l.gripType==='head'?'head':'chest'],damage=Math.min(12,Math.max(0,part.hp-20))*(l.P.bite/54);part.hp-=damage;part.pain=Math.min(100,part.pain+18);part.bleed+=.6;part.grade=M.injuryGrade(part);t.g.blood=Math.max(0,t.g.blood-2);t.taken+=damage;l.damage+=damage;M.recordDamage(l,'grip',damage);
  if(damage>0){try{const point=M.contactAnchor({...t,down:true},l.gripType==='head'?'head':'chest');blood(point.x,point.y+12,6);}catch{}t.hit=.23;t.bloodMarks=t.bloodMarks||{};t.bloodMarks[l.gripType==='head'?'head':'chest']=1;}
  state(l,'drag',l.P.grip);log(l.g.name+' packt '+nameOf(t)+' und zieht '+(t.hahn?'ihn':'ihn')+' weg!');}
@@ -109,8 +120,35 @@ function tearCut(l,t,limb,face){if(t.g.body[limb]?.missing||!M.sever?.(l,t,limb)
  const piece=M.limbs[M.limbs.length-1];if(piece&&piece.owner===t.id){piece.x=l.x+face*44*l.P.size;piece.y=l.y+4;piece.vx=-face*30;piece.vy=12;piece.z=24*l.P.size;piece.vz=10;}// fällt dort, wo der Löwe es fallen lässt
  blood(t.x,t.y,16);if(BZ.fx)M.shake=Math.max(M.shake||0,9);log(l.g.name+' reißt '+nameOf(t)+' '+TEAR_NAME[limb]+' ab!');return true;}
 
+// L4a Gesicht abziehen: Schnapper ins Gesicht des am Kopf Gehaltenen; Ablauf 1,2 s (Zähne über Stirn und Augen, Ruck, bei 62 % kommt das Gesicht ab).
+function helmArt(t){try{for(const i of M.armorItems?.(t.g)||[])if(i.def==='helm')return ['leather','medium'].includes(i.material)?'open':'closed';}catch{}return null;}
+function flayChance(t){const h=helmArt(t);return h==='closed'?0:BZ.SKALP.chance*(h?.5:1);}
+BZ.flayChance=t=>flayChance(t);BZ.helmArt=t=>helmArt(t);
+function flayTry(l,t,dt){if(l.gripType!=='head'||t.hahn||t.dog||t.lion||t.flayed||t.g.body.head?.missing)return;l.faceClock=(l.faceClock||0)+dt;if(l.faceClock<BZ.SKALP.every)return;l.faceClock=0;BZ.skStats.snaps++;
+ const c=flayChance(t);if(!c){BZ.skStats.blocked++;return;}if(tearRoll(l,3+(BZ.skStats.snaps&15)*8)>=c)return;l.flay={t:0,done:false};BZ.skStats.starts++;log(l.g.name+' schließt das Maul über dem Gesicht von '+nameOf(t)+'.');}
+function flayStep(l,t,dt){const F=l.flay,D=BZ.SKALP.dauer,face=l.gripFace||1;F.t+=dt;l.clock-=dt;l.velocity*=Math.exp(-dt*10);l.moveSpeed=0;alignGrip(l,t,dt);
+ const k=F.t/D,pull=k<.4?0:k<BZ.SKALP.at?(k-.4)/(BZ.SKALP.at-.4):1;l.x=cl(l.x-face*pull*6*l.P.size*Math.min(1,dt*10),95,945);t.hit=Math.max(t.hit||0,.08);
+ if(!F.done&&k>=BZ.SKALP.at){F.done=true;if(!t.flayed&&!BZ.nahFlay(l,t,()=>flayCut(l,t,face)))flayCut(l,t,face);}
+ if(k>=1){l.flay=null;l.faceClock=0;if(BZ.fx)BZ.sound?.('snarl');}}
+// Das Gesicht kommt ab (ohne Nahaufnahme sofort, mit Nahaufnahme in ihrem Augenblick, gleiche Kampfzeit): Folgen über den Kopf wie eine schwere Kopfwunde.
+function flayCut(l,t,face){if(t.flayed||t.g.dead||t.g.body.head?.missing)return false;const h=t.g.body.head,b=S.battle;t.flayed={t:b?.time||0,by:l.g.name};l.flays=(l.flays||0)+1;BZ.skStats.flays++;
+ const dmg=Math.min(10,Math.max(0,h.hp-12))*(l.P.bite/54);h.hp-=dmg;h.pain=Math.min(100,(h.pain||0)+45);h.bleed=(h.bleed||0)+3;h.grade=M.injuryGrade(h);t.g.blood=Math.max(0,t.g.blood-4);t.taken+=dmg;l.damage+=dmg;M.recordDamage?.(l,'flay',dmg);
+ t.bloodMarks=t.bloodMarks||{};t.bloodMarks.head=1;let p={x:t.x,y:t.y};try{p=M.contactAnchor({...t,down:true},'head');}catch{}blood(p.x,p.y+10,12);
+ if(b){(b.loeweFlaps=b.loeweFlaps||[]).push({x:p.x+face*8,y:p.y+14,skin:t.g.skin||t.g.look?.skin||'#c99a74'});}
+ if(BZ.fx)M.shake=Math.max(M.shake||0,7);log(l.g.name+' zieht '+nameOf(t)+' das Gesicht ab, von der Stirn bis zum Kinn. Die Augen schauen noch heraus.');return true;}
+// Rohes Gesicht an der Figur (Muster und Lage wie katze-kampf.js drawFace) und Hautlappen im Sand
+const FACE=['.e.rrLre.e.','erLrrLrrLre','rrrLrrrLrrr','rLrrrrrrrLr','rrddrrrddrr','rrrrrrrrrrr','rdddrrrdddr','rWWWrrrrWWW','rWPWrrrrWPW','rWWWrrddWWW','rrrrrrddrrr','errrrrrrrre','rrTTTTTTrrr','erTdTdTdrre','.e.errre.e.'],
+ FACE_C={r:'#9c2219',L:'#c4493c',d:'#4e0b08',e:'#7a1810',W:'#f3efe2',P:'#1d1410',T:'#eee4c6'};
+function drawFace(ctx,V){const g=V.g,sc=(g.height||180)/180*1.14,wide=cl(.85+(g.weight||80)/420,.98,1.18)*(g.statureWide||1),face=Math.cos(V.a||0)>=0?1:-1,fl=(V.fallTimer||0)>0||V.down||V.state==='fallen'||g.dead?1:0,age=(S.battle?.time||0)-(V.flayed.t||0);
+ ctx.save();ctx.translate(Math.round(V.x),Math.round(V.y));ctx.scale(sc*wide*face,sc);ctx.translate(fl*12,0);ctx.rotate(fl*(V.fallSide||-1)*1.35);
+ for(let j=0;j<FACE.length;j++)for(let i=0;i<11;i++){const k=FACE[j][i];if(!k||k==='.')continue;ctx.fillStyle=FACE_C[k];ctx.fillRect(-4+i,-71+j,1.04,1.04);}
+ ctx.fillStyle='#8d1c13';const n=Math.min(3,1+Math.floor(age*2));for(let i=0;i<n;i++)ctx.fillRect(-2+i*3,-56,1,Math.min(5,1+age*2+i)|0);ctx.restore();}
+function drawFlap(ctx,f){const W=[2,5,7,7,6,3];for(let j=0;j<W.length;j++){ctx.fillStyle=j%3===1?'#a0281e':f.skin;ctx.fillRect(Math.round(f.x-3),Math.round(f.y+j*.5),W[j],1);}ctx.fillStyle='#5a0d08';ctx.fillRect(Math.round(f.x-2),Math.round(f.y+1),1,1);ctx.fillRect(Math.round(f.x),Math.round(f.y+1),1,1);}
+{const aa=M.afterActor;M.afterActor=function(ctx,a){aa?.apply(this,arguments);if(a?.flayed&&a.g&&!a.g.body?.head?.missing)try{drawFace(ctx,a);}catch{}};
+ const ul=M.battleUnderlay;M.battleUnderlay=function(ctx,b){ul?.apply(this,arguments);if(b?.loeweFlaps)for(const f of b.loeweFlaps)try{drawFlap(ctx,f);}catch{}};}
+
 // ---------- Ein Schritt der Löwen-KI (aus lion.js, mit Gegnern beider Seiten) ----------
-function step(l,dt){const b=S.battle;if(BZ.abriss&&!BZ.nahLoad)BZ.nahLaden();l.hit=Math.max(0,(l.hit||0)-dt);l.clock+=dt;l.cool-=dt;l.pounceCD-=dt;l.energy=Math.min(100,l.energy+dt*8);if(l.g.dead)return;
+function step(l,dt){const b=S.battle;if((BZ.abriss||BZ.skalp)&&!BZ.nahLoad)BZ.nahLaden();l.hit=Math.max(0,(l.hit||0)-dt);l.clock+=dt;l.cool-=dt;l.pounceCD-=dt;l.energy=Math.min(100,l.energy+dt*8);if(l.g.dead)return;
  l.blood=Math.max(0,l.blood-l.bleeding*dt*.28);if(l.blood<=15){dieLion(l,b.actors.find(a=>a.id===l.lastAttacker));return;}
  if(l.bleeding>.3){l.drip=(l.drip||0)-dt;if(l.drip<=0){l.drip=.32+1/(l.bleeding+1);M.stains.push({x:l.x,y:l.y,r:Math.min(5,1+l.bleeding)});if(M.stains.length>300)M.stains.shift();}}/* im Netz: festhalten, um sich schlagen, nach Ablauf losreißen */if(l.netTimer>0){l.netTimer-=dt;l.velocity=0;l.moveSpeed=0;if(l.mode!=='snarl')state(l,'snarl',l.netTimer+.1);l.a=(l.netFace??1)>0?0:Math.PI;l.heading=l.a;if(l.netTimer<=0){l.netTimer=0;l.netFree=S.battle.time;M.floater?.(l.x,l.y-48,'LOSGERISSEN','#d8c79a');M.netArt?.drop?.(l);log((l.g.name||'Der Löwe')+' reißt das Netz in Fetzen.');state(l,'evade',.5);}return;}
  let t=b.actors.find(a=>a.id===l.target);const targets=b.actors.filter(a=>a.team!==l.team&&alive(a));l.moveSpeed=0;if(!targets.length){if(l.mode!=='roar'&&l.mode!=='recover')state(l,'roar',2.4);return;}
@@ -120,7 +158,7 @@ function step(l,dt){const b=S.battle;if(BZ.abriss&&!BZ.nahLoad)BZ.nahLaden();l.h
  if(l.mode==='sprint'){walk(l,t.x,t.y,385*condition,dt);l.energy=Math.max(0,l.energy-dt*22);if(d<137||l.clock>.9){l.sx=l.x;l.sy=l.y;const an=M.angle(l,t),len=Math.min(160,Math.max(15,dist(l,t)-28));l.ex=cl(l.x+Math.cos(an)*len,95,945);l.ey=cl(l.y+Math.sin(an)*len,165,615);l.leapHit=false;l.leapLanded=false;state(l,'leap',.26);}return;}
  if(l.mode==='crouch'){l.velocity*=Math.exp(-dt*12);l.a+=cl(M.angleDiff(M.angle(l,t),l.a),-dt*7,dt*7);if(l.clock>=l.duration)state(l,'sprint',1);return;}
  if(['drag','maul'].includes(l.mode)){t=b.actors.find(a=>a.id===l.victim);if(!t||!alive(t)){l.gripAborts++;release(l);state(l,'evade',.7);return;}const friends=targets.filter(a=>a!==t&&!a.down);t.fallTimer=Math.max(2.3,t.fallTimer||0);t.state='fallen';t.grabbedBy=l.id;t.draggedBy=l.id;t.moveSpeed=0;
-  if(l.tear){tearStep(l,t,dt);return;}if(BZ.abriss){tearTry(l,t,dt);if(l.tear)return;}
+  if(l.tear){tearStep(l,t,dt);return;}if(l.flay){flayStep(l,t,dt);return;}if(BZ.abriss){tearTry(l,t,dt);if(l.tear)return;}if(BZ.skalp){flayTry(l,t,dt);if(l.flay)return;}
   if(l.mode==='drag'){if(friends.length)escape(l,friends,dt,l.P.drag*condition);else{const a=l.heading;walk(l,l.x+Math.cos(a)*80,l.y+Math.sin(a)*80,l.P.drag*.7,dt);}alignGrip(l,t,dt);if(l.clock>=l.P.grip-.6)state(l,'maul',.6);}
   else{l.velocity*=Math.exp(-dt*10);alignGrip(l,t,dt);if(l.clock>=l.duration){t.hit=.23;M.death(t,l.gripType==='head'?'Tödlicher Biss':'Tödlicher Angriff am Boden',l);l.bites++;l.gripKills++;l.kills=(l.kills||0)+1;if(BZ.fx)M.shake=Math.max(M.shake||0,8);log('Die Hilfe kommt zu spät für '+nameOf(t)+'.');release(l);state(l,'evade',.7);l.pounceCD=2.4;}}
   return;}

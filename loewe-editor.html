@@ -33,7 +33,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <p class="sub">Der Löwe aus 1.0 reißt einem gepackten, liegenden Gladiator ein Glied ab (L1). Hier läuft der echte Kampf des Spiels mit erzwungenem Abriss am gewählten Glied: Im Bild des Abrisses startet die Nahaufnahme (rechts), die Kampfzeit steht so lange, danach fehlt das Glied an der Figur und liegt dort, wo der Löwe es fallen ließ. Darunter die Galerie aller Glieder, Bild für Bild. Antippen der Nahaufnahme überspringt.</p>
 <div class="bbar">
  <label>Glied<select id="glied"></select></label>
- <label>Rüstung<select id="ruest"><option value="0">keine</option><option value="1">Arm- und Beinschienen</option></select></label>
+ <label>Rüstung<select id="ruest"><option value="0">keine</option><option value="1">Arm- und Beinschienen</option><option value="2">offener Helm (Leder)</option><option value="3">geschlossener Helm (Metall)</option></select></label>
  <label>Tempo<select id="spd"><option value="0.25">¼ (Zeitlupe)</option><option value="0.5">½</option><option value="1" selected>1×</option></select></label>
  <button class="btn primary" id="kampf" type="button">▶ Im Kampf</button>
  <button class="btn" id="nur" type="button">▶ Nur Nahaufnahme</button>
@@ -48,7 +48,7 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <div class="gal" id="gal"></div>
 <p class="sub err" id="err" hidden></p>
 </div>
-<script>window.LOEWE_ABRISS=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
+<script>window.LOEWE_ABRISS=true;window.LOEWE_SKALP=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Wurfnetz-Editor, dazu die Nahaufnahmen)
 (async()=>{const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','face-shots','injury-shots','tier-shots','tier-kino','katze','katze-koepfe','katze-nahkopf','katze-shots','loewe-shots','loewe-editor'];
