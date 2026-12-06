@@ -157,6 +157,15 @@ const POLAR={head:'polar',L:46,leg:1.08,bulk:1,hump:0,rump:3.2,belly:.6,neck:16.
 const B14_OFF=typeof location!=='undefined'&&/[?&]baerB14=0/.test(location.search);
 if(!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.polar=POLAR;
  SHAPES_BY.pizzly={...POLAR,pz:1,legMix:.4,L:45,leg:1.03,hump:1.8,rump:.8,neck:14,headS:1.02,snout:1.08,ear:.78,stop:.4,claw:3,shag:.9,legW:1.08,paw:.8,tail:.8};}
+// B19 Braunbären Europa 1 (Bauart G, Kopf 'br' wie der Europäische Braunbär): kleinere Bergbären Südeuropas.
+// Abruzzenbär: gedrungen, breiter Kopf mit kurzem breitem Gesicht und deutlichem Stirnabsatz, heller Kopf (Fellfarbe head), ruhiger Blick.
+// Kantabrischer Braunbär: klein und schlank, etwas höhere Beine, dunkelbraun mit gelblichen Haarspitzen (light), dunkle Beine (leg, legMix).
+// Pyrenäenbär: mittelgroß, goldbraun, dunkle Beine, heller Kopf. Alles nur über vorhandene Gestaltwerte; Fellfarbe head liest nur der Kopf 'br'.
+const B19_OFF=typeof location!=='undefined'&&/[?&]baerB19=0/.test(location.search);// Notausschalter ?baerB19=0 (mit ?baerB14=0 usw. ebenfalls aus)
+if(!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.cantabrian={L:39.5,leg:1.03,bulk:.91,hump:3.7,legMix:.45,headS:1.05,snout:.98,ear:1.06,stop:1.05,claw:3.1,shag:.85,legW:.94,tail:.9};
+ SHAPES_BY.marsican={L:40.5,leg:.97,bulk:.99,hump:3.5,belly:.4,headS:1.14,snout:.8,ear:.96,stop:1.4,claw:3.2,shag:.95,legW:.98};
+ SHAPES_BY.pyrenean={L:41.5,leg:1,bulk:.97,hump:4,legMix:.55,headS:1.08,snout:.95,ear:1,stop:1.12,claw:3.3,legW:.97};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -182,7 +191,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring','head'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}

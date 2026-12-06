@@ -10,10 +10,10 @@ const BAER=window.BAER,{rr,poly,disk,seg,push,pop}=BAER.prim,mix=BAER.mix;
 // ---------------------------------------------------------------- Braunbär (Bauart G): breiter Schädel, eingedelltes Profil, kleine runde Ohren, helle Schnauze
 // Mimik (o.f aus baer.js): mouth Maul auf (0–1) · lip Lefzen gehoben · ear Ohren (-1 angelegt … 1 nach vorn) · blink Auge zu · nose Nase zuckt
 const F0={mouth:0,lip:0,ear:0,blink:0,nose:0};
-BAER.HEADS.br=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,sn=SH.snout,st=SH.stop,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+BAER.HEADS.br=(c,D,SH,col,o)=>{const base=col.head||col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,sn=SH.snout,st=SH.stop,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
  const tip=6.4+8*sn,tooth='#e8dcc0';// Nasenspitze
  disk(c,-4.4-1.4*eb+.5*ef,-6.6+1.6*eb-.3*ef,2.7*e*(1-.2*eb),mix(dark,shade,.4));// fernes Ohr
- disk(c,-1.2,3.2,7.2,base);// Backen, Wamme
+ disk(c,-1.2,3.2,7.2,col.head?mix(col.base,base,.5):base);// Backen, Wamme (B19: heller Kopf geht über die Wamme in den Hals über)
  disk(c,0,0,7.9,base);// Schädel
  // Stirn mit Absatz, Nasenrücken, Schnauze, Unterkiefer
  poly(c,[[-1,-7.6],[3.4,-7.1],[5.6,-5.4-st*.5],[7,-3.5+st*.25],[tip-1.4,-3],[tip,-2],[tip+.3,.2],[tip-.6,2.2],[tip-3,3.4],[6,4.6],[2,6.6],[-3,6]],base);
@@ -45,12 +45,12 @@ BAER.HEADS.br=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade
 // Braunbär von vorn (für das Wenden über die Vorderansicht): breiter Schädel, Ohren links und rechts, helle Schnauze in der Mitte.
 // o.yaw -1…1: Schnauze, Nase und Augen rücken zu der Seite, in die der Kopf gerade schaut (Dreiviertelansicht), das ferne Ohr wird kleiner.
 // o.pitch: Kopf gesenkt (negativ) schiebt die Schnauze tiefer. Mimik wie in der Seitenansicht (Maul, Lefzen, Ohren, Blinzeln, Nase).
-BAER.HEADS_FRONT.br=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0';
+BAER.HEADS_FRONT.br=(c,D,SH,col,o)=>{const base=col.head||col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0';
  const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.4,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.4+dn,sn=3.6+.9*SH.snout;
  const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(6+1.2*eb)-yw*1.4,y=-6.3+2.2*eb-.4*ef;disk(c,x,y,3*e*far,base);disk(c,x+sd*-.2,y+.4,1.7*e*far,mix(dark,shade,.5));};
  ear(yw>0?-1:1);ear(yw>0?1:-1);// fernes Ohr zuerst
  poly(c,[[-6.4,-5.6],[6.4,-5.6],[8.6,-1],[8.2,4],[5,7.4],[-5,7.4],[-8.2,4],[-8.6,-1]],base);disk(c,0,-1.4,8.1,base);// Schädel und Backen
- poly(c,[[-7.6,4.4],[-4.6,7.4],[4.6,7.4],[7.6,4.4],[5,6.2],[-5,6.2]],shade);// Schatten unter den Backen
+ poly(c,[[-7.6,4.4],[-4.6,7.4],[4.6,7.4],[7.6,4.4],[5,6.2],[-5,6.2]],col.head?mix(col.base,shade,.5):shade);// Schatten unter den Backen (B19: mit hellem Kopf zum Hals hin dunkler)
  poly(c,[[ex-1.9,-4.6],[ex+1.9,-4.6],[mx+2.6,my-2.6],[mx-2.6,my-2.6]],mix(base,mz,.45));// Nasenrücken
  disk(c,mx,my,sn,mz);poly(c,[[mx-sn+.6,my],[mx+sn-.6,my],[mx+sn-1.6,my+sn-.2],[mx-sn+1.6,my+sn-.2]],mz);// Schnauze
  if(m>=.03){const h=1+4.4*m;rr(c,mx-2.6,my+1.2,5.2,h,'#3a1512');if(m>.4)rr(c,mx-1.3,my+1.2+h*.5,2.6,h*.5,'#b65c53');// Rachen, Zunge
@@ -69,6 +69,21 @@ BAER.COATS.brown=[
  {id:'dark',name:'Dark Brown',w:3,base:'#54392a',light:'#775638',shade:'#3a271c',dark:'#20150e',muzzle:'#927354',claw:'#cdbd98'},
  {id:'golden',name:'Golden Brown',w:2,base:'#8a6338',light:'#b08a55',shade:'#614527',dark:'#352416',muzzle:'#c2a374',claw:'#e0d2ae'},
  {id:'grey',name:'Grey Brown',w:1,base:'#6b5a48',light:'#948169',shade:'#4a3e32',dark:'#2a221b',muzzle:'#ad9a80',claw:'#d8c8a2'}];
+// ---------------------------------------------------------------- Braunbären Europa 1 (Bauart G, B19), Kopf 'br'
+// Kantabrischer Braunbär: dunkelbraun, Haarspitzen gelblich bis blond (light: Rücken, Buckel, abstehende Zotteln), dunkle Beine (leg);
+// Abruzzenbär: braun mit hellerem Kopf (head), breites kurzes Gesicht; Pyrenäenbär: goldbraun, dunkle Beine, heller Kopf.
+BAER.COATS.cantabrian=[
+ {id:'tipped',name:'Dark Brown, Golden Tips',w:4,base:'#4f3524',light:'#a8854e',shade:'#37251a',dark:'#1c120b',muzzle:'#9c7c55',leg:'#211711',claw:'#cfc09a'},
+ {id:'blond',name:'Blond-tipped',w:2,base:'#6a4a2c',light:'#c4a26a',shade:'#4a321f',dark:'#24170d',muzzle:'#b39468',leg:'#2a1d13',claw:'#d4c6a2'},
+ {id:'dark',name:'Dark Brown',w:1,base:'#402c1f',light:'#7a5c3c',shade:'#2d1f16',dark:'#160e09',muzzle:'#8e7050',leg:'#1a120d',claw:'#c8b894'}];
+BAER.COATS.marsican=[
+ {id:'palehead',name:'Brown, Pale Head',w:4,base:'#5e432c',light:'#7f6146',shade:'#43301f',dark:'#251910',muzzle:'#a88c68',head:'#8d6f4e',claw:'#d4c4a0'},
+ {id:'dark',name:'Dark Brown',w:2,base:'#4c3524',light:'#6c4f37',shade:'#362619',dark:'#1e140c',muzzle:'#9a7d5a',head:'#6e533a',claw:'#ccbc98'},
+ {id:'fawn',name:'Fawn',w:1,base:'#7a5a3a',light:'#9e7d58',shade:'#583f27',dark:'#311f12',muzzle:'#bca07a',head:'#a3845f',claw:'#dccdaa'}];
+BAER.COATS.pyrenean=[
+ {id:'golden',name:'Golden Brown',w:4,base:'#86602f',light:'#b08a52',shade:'#5f4321',dark:'#34230f',muzzle:'#c3a070',leg:'#3a2716',head:'#a68050',claw:'#dccca6'},
+ {id:'brown',name:'Brown, Dark Legs',w:2,base:'#6c4b2d',light:'#90704a',shade:'#4c341f',dark:'#2a1b0f',muzzle:'#ad8d64',leg:'#2e1f13',head:'#8a6a45',claw:'#d4c4a0'},
+ {id:'pale',name:'Pale Gold',w:1,base:'#9d7745',light:'#c4a06a',shade:'#735630',dark:'#3e2c16',muzzle:'#d0b182',leg:'#4a3420',head:'#b8945f',claw:'#e2d4b2'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut

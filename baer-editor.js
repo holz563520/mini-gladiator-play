@@ -45,7 +45,7 @@ function verteilung(){const cv=$('verteilung'),c=cv.getContext('2d'),X=B.breed(E
 function gestalt(){const G=$('gestalt');G.innerHTML='';for(const [k,de,lo,hi,st] of B.SHAPE_INFO){const l=el('label'),r=el('input',{type:'range',min:lo,max:hi,step:st,value:ED.shape[k]}),o=el('span',{},String(ED.shape[k]));
   r.oninput=()=>{ED.shape[k]=+r.value;o.textContent=r.value;const m=ED.actor.mode;B.snap(ED.actor,m);ausgabe();};l.append(el('span',{},de),r,o);G.append(l);}}
 function fell(){const F=$('fell');F.innerHTML='';const col=ED.bear.appearance.colors;
- for(const [k,de] of [['base','Fell'],['light','hell'],['shade','Schatten'],['dark','dunkel'],['muzzle','Schnauze'],['claw','Krallen']]){const l=el('label',{style:'font-size:13px'}),i=el('input',{type:'color',value:col[k]});i.oninput=()=>{col[k]=i.value;ausgabe();};l.append(i,' '+de);F.append(l);}}
+ for(const [k,de] of [['base','Fell'],['light','hell'],['shade','Schatten'],['dark','dunkel'],['muzzle','Schnauze'],['claw','Krallen'],...(col.head?[['head','Kopf']]:[])]){const l=el('label',{style:'font-size:13px'}),i=el('input',{type:'color',value:col[k]});i.oninput=()=>{col[k]=i.value;ausgabe();};l.append(i,' '+de);F.append(l);}}
 function ausgabe(){const S0=B.shapeOf(ED.breed),d={};for(const [k] of B.SHAPE_INFO)if(ED.shape[k]!==S0[k])d[k]=ED.shape[k];$('ausgabe').value=ED.breed+' shape:'+JSON.stringify(d)+' colors:'+JSON.stringify(ED.bear.appearance.colors);}
 // Maßstabsfiguren als Schattenrisse (echte Figuren kommen mit dem Kampf in B3): Höhe in cm
 function schatten(c,x,gy,k,art){c.save();c.translate(x,gy);c.scale(k/B.CM,k/B.CM);c.fillStyle='#5e524090';const R=(a,b,w,h)=>c.fillRect(a,-b-h,w,h),K=(a,b,r)=>{c.beginPath();c.arc(a,-b,r,0,7);c.fill();};

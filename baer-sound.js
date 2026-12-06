@@ -64,7 +64,8 @@ const PACK_BAUART={
 // Einzelne Sorten mit eigener Note (weitere trägt Phase C ein)
 B.SOUND_BY=Object.assign(B.SOUND_BY||{},{
  kodiak:{fs:.9,roarLen:1.8},alaska:{fs:.92},grizzly:{roarFry:.85},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
- sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.05,roarF:[120,190,100]}});
+ sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.05,roarF:[120,190,100]},
+ marsican:{roarVol:.7,huffN:3},cantabrian:{fs:1.04},pyrenean:{roarLen:1.35}});// B19: Abruzzenbär gutmütig und leiser, Kantabrischer leichtfüßig, Pyrenäenbär kürzeres Brüllen
 const REF={};for(const X of B.BREEDS){(REF[X.bauart]=REF[X.bauart]||[]).push(X.kg0);}
 for(const k in REF){const L=REF[k].sort((x,y)=>x-y);REF[k]=L[L.length>>1];}
 const PACKS=new Map();
