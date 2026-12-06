@@ -341,6 +341,17 @@ K.HEADS_FRONT.sabre=(c,D,SH,col,o)=>{const f=o.f||F0,m=f.mouth||0,lp=f.lip||0,lu
 K.COATS.smilodon=[
  {id:'tawny',name:'Tawny',w:5,base:'#b8945e',light:'#e2d2b2',shade:'#906f40',dark:'#56411f',muzzle:'#efe4cc',nose:'#9c6a5c',mane:'#e2d2b2',maneDark:'#b8945e',eye:'#c79a34',tuft:'#56411f',pat:'#9c7a48'},
  {id:'dun',name:'Dun',w:3,base:'#ad9268',light:'#ddcfb4',shade:'#87704a',dark:'#52432a',muzzle:'#ece2cc',nose:'#97695c',mane:'#ddcfb4',maneDark:'#ad9268',eye:'#c49a3a',tuft:'#52432a',pat:'#937a52'}];
+// Fell der Säbelzahnkatzen 2 (KA22), passend zu den Nahaufnahmen (KATZE_NAH Bauart I bzw. Sorten dinofelis, populator): Megantereon gelbbraun mit blassen
+// Flecken, Dinofelis ockergelb mit blassen Rosetten, Smilodon populator dunkler gelbbraun.
+K.COATS.megantereon=[
+ {id:'tawny',name:'Tawny',w:5,base:'#b8945e',light:'#e2d2b2',shade:'#906f40',dark:'#56411f',muzzle:'#efe4cc',nose:'#9c6a5c',mane:'#e2d2b2',maneDark:'#b8945e',eye:'#c79a34',tuft:'#56411f',pat:'#8a6a3c'},
+ {id:'grey',name:'Grey tawny',w:3,base:'#a99472',light:'#ddd1ba',shade:'#82704e',dark:'#4e432e',muzzle:'#ece4d2',nose:'#96695e',mane:'#ddd1ba',maneDark:'#a99472',eye:'#c59c3c',tuft:'#4e432e',pat:'#7e6a4a'}];
+K.COATS.dinofelis=[
+ {id:'ochre',name:'Ochre',w:5,base:'#c49a5a',light:'#e9dcc0',shade:'#9c7438',dark:'#5c4320',muzzle:'#f0e6d0',nose:'#a06c5c',mane:'#e9dcc0',maneDark:'#c49a5a',eye:'#c8a032',tuft:'#3e2c16',pat:'#6e5028'},
+ {id:'forest',name:'Forest brown',w:3,base:'#b0864c',light:'#e2d2b2',shade:'#886230',dark:'#523a1a',muzzle:'#ede2ca',nose:'#9a6656',mane:'#e2d2b2',maneDark:'#b0864c',eye:'#c49c30',tuft:'#3a2914',pat:'#614520'}];
+K.COATS.populator=[
+ {id:'dark',name:'Dark tawny',w:5,base:'#a98450',light:'#dccaa6',shade:'#83623a',dark:'#4e3a1f',muzzle:'#ebdfc6',nose:'#946456',mane:'#dccaa6',maneDark:'#a98450',eye:'#c4962e',tuft:'#4e3a1f',pat:'#8c6c40'},
+ {id:'dun',name:'Pampas dun',w:3,base:'#a68e66',light:'#d9cbb0',shade:'#806a46',dark:'#4c3f28',muzzle:'#e9e0cc',nose:'#926658',mane:'#d9cbb0',maneDark:'#a68e66',eye:'#c29a36',tuft:'#4c3f28',pat:'#8a744e'}];
 K.COATS.homotherium=[
  {id:'sand',name:'Sand',w:5,base:'#c7a978',light:'#ebe0c8',shade:'#a08458',dark:'#625034',muzzle:'#f1e9d6',nose:'#a07060',mane:'#ebe0c8',maneDark:'#c7a978',eye:'#c9a040',tuft:'#625034'},
  {id:'grey',name:'Steppe grey',w:3,base:'#b6a688',light:'#e4dccb',shade:'#8f8064',dark:'#594e3a',muzzle:'#efe9dc',nose:'#9c7266',mane:'#e4dccb',maneDark:'#b6a688',eye:'#c4a446',tuft:'#594e3a'}];

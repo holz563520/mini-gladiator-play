@@ -155,6 +155,14 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // sabre: Länge der Säbel im Kopf (wie KATZE_NAH), Kopf 'sabre' (katze-koepfe.js) zeichnet sie auch bei geschlossenem Maul. leap: kürzerer Sprung (Lauerjäger).
  smilodon:{head:'sabre',L:43,leg:.9,bulk:1.2,chest:1.16,tuck:.45,wither:2.8,neck:13,headS:1.14,snout:.86,ear:.6,tail:.22,tailW:1.6,mane:0,maneBelly:0,legW:1.16,foreW:1.2,paw:1.26,tuft:0,hind:.9,pat:'spot',patN:22,patS:1.3,patRing:0,sabre:1.6,legL:[.1,.24,.42],leap:.8},
  homotherium:{head:'sabre',L:45,leg:1.08,bulk:.98,chest:1.06,tuck:1.15,wither:2.2,neck:16,headS:.98,snout:.98,ear:.58,tail:.3,tailW:1.25,mane:0,maneBelly:0,legW:1.02,foreW:1.12,paw:1.08,tuft:0,hind:.82,sabre:.85,legL:[.1,.22,.4],leap:.9},
+// Säbelzahnkatzen 2 (KA22, Regel 7: echtes Tier, nach Skelettfunden). Megantereon: die erste Säbelzahnkatze, so groß wie ein Jaguar, kräftig und
+// gedrungen mit sehr starken Vorderbeinen, Rücken fällt leicht ab, kurzer Schwanz, lange Säbel mit Kinnlappen, vermutlich gefleckt. Dinofelis: „falsche
+// Säbelzahnkatze“, Körper wie ein schwerer Jaguar mit langem Schwanz, starken Vorderbeinen, breitem Kopf, nur kurzen abgeflachten Säbeln; blasse Rosetten
+// (Vorschlag nach dem Waldleben). Smilodon populator: die schwerste Katze aller Zeiten (400 kg), noch höherer Widerrist und dickere Vorderbeine als der
+// Smilodon fatalis, riesiger Kopf mit den längsten Säbeln, Stummelschwanz, dunkler gelbbraun mit blassen Flecken.
+ megantereon:{head:'sabre',L:42,leg:.88,bulk:1.08,chest:1.08,tuck:.7,wither:1.6,neck:12.8,headS:1.06,snout:.84,ear:.62,tail:.42,tailW:1.25,mane:0,maneBelly:0,legW:1.08,foreW:1.16,paw:1.18,tuft:0,hind:.95,pat:'spot',patN:24,patS:1.1,patRing:0,sabre:1.15,legL:[.08,.22,.45],leap:.9},
+ dinofelis:{head:'sabre',L:44,leg:.86,bulk:1.1,chest:1.1,tuck:.7,wither:.8,neck:12.5,headS:1.12,snout:.84,ear:.66,tail:.95,tailW:1.25,mane:0,maneBelly:0,legW:1.12,foreW:1.12,paw:1.16,tuft:.3,pat:'rosette',patN:13,patS:1.2,sabre:.5,legL:[.06,.2,.5],leap:.95},
+ populator:{head:'sabre',L:46,leg:.95,bulk:1.18,chest:1.16,tuck:.4,wither:3.2,neck:13.4,headS:1.16,snout:.88,ear:.58,tail:.2,tailW:1.6,mane:0,maneBelly:0,legW:1.18,foreW:1.28,paw:1.34,tuft:0,hind:.88,pat:'spot',patN:20,patS:1.4,patRing:0,sabre:1.85,legL:[.1,.24,.42],leap:.7},
 // Luchs und Kleinkatzen (KA15, Regel 7: echtes Tier). Eurasischer Luchs: kurzer Rumpf auf langen Beinen, Hinterbeine länger (hind), riesige behaarte Pfoten
 // (Schneeschuhe), Stummelschwanz mit schwarzer Spitze (stubTip), Backenbart (ruff), hohe spitze Ohren (earP: Höhe der Spitzohren, die runden Löwenohren
 // werden klein) mit langen schwarzen Pinseln (earT); grau bis rötlich mit wechselnd vielen dunklen Flecken. Karakal: schlank und hochbeinig, einfarbig
