@@ -25,6 +25,7 @@
 // · ST3d2: Nahaufnahme Kopf zerstampfen (dist/stier-shots.js über TIER_SHOTS): K.shot im Bild des Aufpralls, der Kampf steht, solange TIER_SHOTS.active gilt.
 // · ST7a1: K.shot('ram',…) beim Umrammen (Stelle, tödlich, Brustkorb eingedrückt) und beim Schild (umgeworfen, in die Knie), im Bild des Aufpralls.
 // · ST7c: K.shot('hook'|'gut'|'swing'|'kick',…) in nahHit im Bild des Treffers (Stelle, Horn, Rüstung, Ausgang); angehoben: K.shot('impale',…,{below:true}).
+// · ST8a: K.hurtShot (Treffer eines Menschen, eingestemmter Speer) und K.deathShot (Tod) aus dist/stier-wunde.js; K.forcePart legt die Stelle des nächsten Treffers fest.
 // · ST7b: K.shot('impale',…) beim Aufspießen im Bild des Treffers (Stelle, führendes Horn, Wurf, tödlich, Rüstung hält); stand der Mann abgewandt, sitzt das Horn im Rücken
 //   (V.horn.back: Drehpunkt hinten, er biegt sich nach hinten durch; abschaltbar mit K.OPT.spiessRuecken=0).
 // · An die Wand drücken und Horn bricht (ST3c3a): gequetscht zwischen Stirn und Mauer, Arme stemmen, sackt herunter; Horn bricht an Schild, Mauer, Speer. ?stierQuetsch=0, ?stierHorn=0.
@@ -139,7 +140,7 @@ K.hurt=hurt;
 // Tod: Das Rind sinkt über den Kniefall auf die Seite des Liegens (Haltung „Liegen“ aus ST1/ST2)
 function die(b,a,cause){if(b.g.dead)return;b.g.dead=true;b.down=true;b.death=true;b.g.cause=cause||'Bled out';b.g.killer=a?a.g.name:'';if(a)a.kills=(a.kills||0)+1;state(b,'dead',99);
  const fig=b.fig;C.go(fig,null);C.head(fig,'up');b.ty=null;if(!fig.turn)C.pose(fig,'lie');
- log(a?a.g.name+' kills '+b.g.name+'. ('+b.g.cause+') The butcher has been told to wait.':b.g.name+' kneels in the sand and does not get up. The crowd claps for the sand.');}
+ log(a?a.g.name+' kills '+b.g.name+'. ('+b.g.cause+') The butcher has been told to wait.':b.g.name+' kneels in the sand and does not get up. The crowd claps for the sand.');K.deathShot?.(b,a,b.g.cause);/* ST8a: Sterbe-Nahaufnahme (stier-wunde.js) */}
 
 // ---------------------------------------------------------------- Treffer am Rind (Mensch, Hund, Löwe) über M.rexReceive
 const HPART={head:'kopf',neck:'hals',chest:'brust',belly:'bauch',ls:'brust',rs:'brust',lua:'vl',rua:'vl',lfa:'vl',rfa:'vl',lh:'vl',rh:'vl',lt:'hl',rt:'hl',lsh:'hl',rsh:'hl',lf:'hl',rf:'hl'};
@@ -152,9 +153,11 @@ function receive(a,d,projectile,snapshot){if(d.g.dead)return;const ef=snapshot||
  const acc=cl(.25+(projectile?ag.precision:ag.dexterity||48)*.014+(ag.experience||0)*.01-fast+easy,.2,.97);if(Math.random()>acc)return;
  let dmg=ef.damage*rnd(.8,1.2)*(projectile?1:M.spacingFactor?M.spacingFactor(w,dist(a,d)-d.r*.5,ef.range):1)*(a.energy<15?.6:1);if(w.id==='fist')dmg*=.25;else if(w.bladed)dmg*=1.05;
  const rel=Math.abs(M.angleDiff(M.angle(d,a),d.a)),r=Math.random();
- const part=rel<.9?(r<.35?'kopf':r<.55?'hals':r<.8?'brust':'vl'):rel<2.2?(r<.18?'hals':r<.36?'brust':r<.74?'bauch':r<.86?'vl':'hl'):(r<.55?'hl':r<.92?'bauch':'hals');
+ const part=K.forcePart||(rel<.9?(r<.35?'kopf':r<.55?'hals':r<.8?'brust':'vl'):rel<2.2?(r<.18?'hals':r<.36?'brust':r<.74?'bauch':r<.86?'vl':'hl'):(r<.55?'hl':r<.92?'bauch':'hals'));K.forcePart=null;// ST8a: K.forcePart (Kampf-Editor) legt die Stelle des nächsten Treffers fest
  const kind=w.bladed?(w.attack==='thrust'||/spear|trident|dagger|javelin/.test(w.id||'')?'stab':'cut'):projectile?'stab':'blunt';
- const wd=hurt(d,part,dmg,kind,a);M.recordDamage?.(a,ef.attackKey||a.lastAttackKey||'slash',dmg);a.contactPoint={x:d.x,y:d.y-30*d.P.sz};if(w.item)w.item.blood=Math.min(1,(w.item.blood||0)+dmg/55);
+ const n0=d.wounds.length,w0=d.wounds[n0-1],dead0=d.g.dead,wd=hurt(d,part,dmg,kind,a);M.recordDamage?.(a,ef.attackKey||a.lastAttackKey||'slash',dmg);
+ K.hurtShot?.(d,a,part,wd,w,!!projectile,d.wounds[d.wounds.length-1]!==w0?d.wounds[d.wounds.length-1]:null,!dead0&&d.g.dead);// ST8a: Nahaufnahme „Mensch verletzt Stier“ (stier-wunde.js)
+a.contactPoint={x:d.x,y:d.y-30*d.P.sz};if(w.item)w.item.blood=Math.min(1,(w.item.blood||0)+dmg/55);
  if(wd>5)log(a.g.name+' hits '+d.g.name+' in the '+PART_EN[part]+'.');afterHit(d,a,wd);}
 // Ein Treffer macht ihn nicht langsamer: Der Ansturm lässt sich nicht abbrechen (Regel 7). Steht er, merkt er sich den Angreifer und nimmt ihn als Nächstes.
 function afterHit(d,a,wd){if(d.g.dead||!a)return;const t=S.battle?.time||0;
@@ -705,7 +708,7 @@ K.spearPt=spearPt;
 function touch(b,V){const w=V.bw,P=b.P,sf=cl((b.fig.v||0)/(380*P.pc),0,1.1),fz=b.braceForce&&BRACE_OUT[b.braceForce]==='spear'&&V.id===b.targetId?b.braceForce:null,ef=M.effective(V),wp=ef.w||{},it=M.weapon(V)?.item;
  const u=reachU(b,V)??1,part=u<.6?'hals':'kopf',dmg=(ef.damage||wp.damage||18)*rnd(.85,1.15)*(1.5+3*sf)*Math.sqrt(P.mass/550)*K.OPT.schaden;
  const brk=fz?fz==='spearBreak':Math.random()<cl(.15+.5*sf*Math.sqrt(P.mass/550)-.05*(it?.q||1),.08,.85);if(fz)b.braceForce=null;
- w.hit={t:w.t,part,brk,u};w.item=it||{kind:'weapon',def:M.weapon(V).id,q:1};const wd=hurt(b,part,dmg,'stab',V);M.recordDamage?.(V,'bull-spear',dmg);if(it)it.blood=Math.min(1,(it.blood||0)+.6);afterHit(b,V,wd);
+ w.hit={t:w.t,part,brk,u};w.item=it||{kind:'weapon',def:M.weapon(V).id,q:1};const nw0=b.wounds[b.wounds.length-1],dd0=b.g.dead,wd=hurt(b,part,dmg,'stab',V);M.recordDamage?.(V,'bull-spear',dmg);K.hurtShot?.(b,V,part,wd,{id:M.weapon(V)?.id,item:it},false,b.wounds[b.wounds.length-1]!==nw0?b.wounds[b.wounds.length-1]:null,!dd0&&b.g.dead,{how:'brace',brk});/* ST8a: Speer biegt sich */if(it)it.blood=Math.min(1,(it.blood||0)+.6);afterHit(b,V,wd);
  b.fig.v=(b.fig.v||0)*(brk?.8:.62);C.expr(b.fig,'toss',S.battle.time);b.bendV=V.id;if(part==='kopf'||b.hornForce==='spear')hornRoll(b,'spear',sf);
  // der Kopf kommt trotzdem: kurz danach reißt er den Mann um (Wucht nach Gewicht und Tempo, ein gutes Stück davon fängt der Schaft ab)
  const rp=impactPart(b,V);w.ram={part:rp,dmg:P.ram*(.35+.65*sf)*K.OPT.wucht*rnd(.85,1.15)*.35,D:cl(25+38*sf*Math.sqrt(P.mass/(V.g.weight||80)),30,190)*.55,side:V.y>=b.y?1:-1,f:facing(b)};w.knockAt=w.t+.1;
