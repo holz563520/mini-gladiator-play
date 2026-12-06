@@ -25,6 +25,7 @@ function KAR(){return root.AT3KARREN||(typeof module!=='undefined'&&module.expor
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
+function APO(){if(root.AT3APOTHEKE)return root.AT3APOTHEKE;if(typeof module!=='undefined'&&module.exports)return require('./apotheke.js');if(typeof root.importScripts==='function'&&!/[?&]n15e3=0/.test(root.location&&root.location.search||'')){try{root.importScripts('apotheke.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3APOTHEKE||null}   // N15e3a: Apotheke
 function EK(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b1: Einkauf des Verwalters
 var WX=614400, WY=307200, STAND=2, M31=2147483647;
 var WAREN=['boards','stone','water','meal','log','meat'], NW=6, NW_ALT=4, BRETT=0, STEIN=1, WASSER=2, MAHL=3, STAMM=4, FLEISCH=5;
@@ -152,7 +153,8 @@ function schritt(z){var g=z.war,b=z.bau;if(!b)return;
  if(g.bz!==b.zaehler||z.tick%200===0){g.bz=b.zaehler;abgleich(z)}
  if(z.tick%TAKT===0)anfragen(z);
  if(z.tick%AUSGLEICH===AUSGLEICH-1)verteilen(z);
- if(z.ek&&EK())EK().schritt(z)}      // N12b1: Karawanen ankommen lassen, einmal je Spieltag einkaufen
+ if(z.ek&&EK())EK().schritt(z);      // N12b1
+ if(z.apo&&APO())APO().schritt(z)}      // N15e3a: Apotheke verkauft einmal je Spieltag: Karawanen ankommen lassen, einmal je Spieltag einkaufen
 
 // ── Befehle ──
 function G(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -160,6 +162,7 @@ var ARTEN={
  wirtschaft:function(w){return !!w&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)},
  ketten:function(w){return !!w&&G(w.an,1,1)},
  einkauf:function(w){return !!EK()&&EK().ARTEN.einkauf(w)},      // N12b1
+ apoRezept:function(w){return !!APO()&&APO().ARTEN.apoRezept(w)},apoWeg:function(w){return !!APO()&&APO().ARTEN.apoWeg(w)},apoMarkt:function(w){return !!APO()&&APO().ARTEN.apoMarkt(w)},      // N15e3a
  einkaufMarkt:function(w){return !!EK()&&EK().ARTEN.einkaufMarkt(w)},      // N12b2a: Marktpreise und Quittung vom Hauptkern
  lieferung:function(w){return !!w&&G(w.von,1,4294967295)&&G(w.nach,1,4294967295)&&w.von!==w.nach&&G(w.ware,0,NW-1)&&G(w.menge,1,MAX_MENGE)},
  personRolle:function(w){return !!w&&G(w.id,1,M31)&&G(w.darf,0,127)},
@@ -175,6 +178,7 @@ function befehl(z,art,w){
  if(!z.war)return;
  if(art==='ketten'){var Kt=KET();if(Kt&&!z.ket)Kt.start(z);return}
  if(art==='einkauf'||art==='einkaufMarkt'){if(EK())EK().befehl(z,w,art);return}      // N12b1, N12b2a
+ if(art==='apoRezept'||art==='apoWeg'||art==='apoMarkt'){if(APO())APO().befehl(z,art,w);return}      // N15e3a
  if(art==='gladiatoren'||art==='fangErgebnis'||art==='hundVerkauf'||art==='glaLot'||art==='glaKauf'||art==='glaRekrut'||art==='bmProbe'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'||art==='angriff'||art==='angriffErgebnis'||art==='hatz'||art==='hatzErgebnis'){GLA().befehl(z,art,w);return}      // G9c1: Gladiatoren und Sklavenmarkt
  if(art==='personRolle'){var P2=PERS();if(P2)P2.rolle(z,w.id,w.darf);return}
  if(art==='faust'){var P3=PERS();if(P3&&P3.faust)P3.faust(z,w.id,w.x,w.y);return}      // N14b2
@@ -201,7 +205,7 @@ function meld(z){var g=z.war,b=z.bau,L=[],S=[],K=[],T=[nul(),nul(),nul()],BL=[],
   else if(i.t===T_KARREN||i.t===T_PERSON){for(w=0;w<NW;w++){T[2][w]+=i.p[w];if(i.t===T_KARREN&&i.p[w])K.push([i.id,w,i.p[w]])}}
   else for(w=0;w<NW;w++)T[0][w]+=i.p[w]});
  if(b)for(var q=0;q<b.auf.length&&BL.length<64;q++){var a2=b.auf[q];if(a2.zu!==BAU().B_LAEUFT||BAU().kbOhne(a2))continue;var gr=blocker(z,a2);if(gr){var Z=a2.ziele,j=Math.min(a2.i,Z.length/3-1);BL.push([a2.nr,gr,Z[j*3+1],Z[j*3+2]])}}
- return{an:1,nw:NW,start:g.start,zaehler:g.zaehler,gel:g.gel,verbr:g.verbr,auf:g.auf.length,summe:T,lager:L,stapel:S,karren:K,block:BL,erz:g.erz.slice(),vb:g.vb.slice(),ket:z.ket&&KET()?KET().meld(z):null,ek:z.ek&&EK()?EK().meld(z):null}}
+ return{an:1,nw:NW,start:g.start,zaehler:g.zaehler,gel:g.gel,verbr:g.verbr,auf:g.auf.length,summe:T,lager:L,stapel:S,karren:K,block:BL,erz:g.erz.slice(),vb:g.vb.slice(),ket:z.ket&&KET()?KET().meld(z):null,ek:z.ek&&EK()?EK().meld(z):null,apo:APO()?APO().meld(z):null}}
 function stand(g){var I=[];g.inv.forEach(function(i){I.push([i.t,i.id,i.x,i.y].concat(i.p,i.r,i.e))});
  return{format:STAND,sx:g.sx,sy:g.sy,start:g.start,nr:g.nr,snr:g.snr,gel:g.gel,verbr:g.verbr,zaehler:g.zaehler,bz:g.bz,erz:g.erz.slice(),vb:g.vb.slice(),inv:I,auf:g.auf.map(function(o){return OF.map(function(f){return o[f]})})}}
 // Prüft streng; null = Stand ungültig.

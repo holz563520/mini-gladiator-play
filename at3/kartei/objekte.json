@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 38603,
+ "typMax": 38607,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -51762,6 +51762,42 @@
    "name": "Net Fence Gate",
    "status": "uebernommen",
    "datei": "obj/pferch-gatter-ost-pfahl.json"
+  },
+  {
+   "id": "apotheke-sued",
+   "version": 3,
+   "typ": 38604,
+   "kat": "anlage",
+   "name": "Apothecary S",
+   "status": "uebernommen",
+   "datei": "obj/apotheke-sued.json"
+  },
+  {
+   "id": "apotheke-ost",
+   "version": 3,
+   "typ": 38605,
+   "kat": "anlage",
+   "name": "Apothecary E",
+   "status": "uebernommen",
+   "datei": "obj/apotheke-ost.json"
+  },
+  {
+   "id": "apotheke-nord",
+   "version": 3,
+   "typ": 38606,
+   "kat": "anlage",
+   "name": "Apothecary N",
+   "status": "uebernommen",
+   "datei": "obj/apotheke-nord.json"
+  },
+  {
+   "id": "apotheke-west",
+   "version": 3,
+   "typ": 38607,
+   "kat": "anlage",
+   "name": "Apothecary W",
+   "status": "uebernommen",
+   "datei": "obj/apotheke-west.json"
   }
  ]
 }

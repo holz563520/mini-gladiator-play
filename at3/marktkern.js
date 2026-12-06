@@ -74,7 +74,11 @@ function sabotageAn(k,l){var r={n:0,weg:[],wert:0},G=M.NG,o=k*G,von=M.tag[k],fl=
  ST.sab=(ST.sab|0)+r.n;return r}
 var EKA=!/[?&]n12b2=0/.test(Q),ZK=null;
 function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xffffff,i)}var k=ZK.get(z);return k==null?-1:k}
-function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;L.push(I)});
+// N15e3a: Problemwert je Ware (stadtrechnung.js, 0–100) für die Apotheke; ohne Stadtrechnung oder keine Vice-Ware 0
+function pwVon(k,W){return W.map(function(w){if(!S||!SD||!S.pw)return 0;for(var v=0;v<SD.NV;v++)if(SD.V[v].ware===w)return Math.round(S.pw[k*SD.NV+v])|0;return 0})}
+// N15e3a: Bann je Ware aus N15e2a (stadtrechnung.js S.ban: 1 Problem, 2 von vornherein), 0 = frei; die Apotheke verkauft Medizin dann teurer
+function bnVon(k,W){return W.map(function(w){if(!S||!SD||!S.ban||!SD.VB)return 0;for(var v=0;v<SD.NV;v++)if(SD.V[v].ware===w)return S.ban[k*SD.NV+v]|0;return 0})}
+function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;I.pw=pwVon(k,f.waren);I.bn=bnVon(k,f.waren);L.push(I)});
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
 function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
 function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
