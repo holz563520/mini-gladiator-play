@@ -281,4 +281,38 @@ K.COATS.cheetah=[
  {id:'pale',name:'Pale',w:3,base:'#dcb878',light:'#f5ecd6',shade:'#b69456',dark:'#6e5430',muzzle:'#f6efe0',nose:'#1c1612',mane:'#f5ecd6',maneDark:'#dcb878',eye:'#c99a38',tuft:'#18130e',pat:'#18130e'}];
 K.COATS.kingcheetah=[
  {id:'king',name:'King',w:1,base:'#d6a85c',light:'#f3e7c8',shade:'#b0823c',dark:'#6a4c22',muzzle:'#f4ecda',nose:'#1c1612',mane:'#f3e7c8',maneDark:'#d6a85c',eye:'#c8932e',tuft:'#16110c',pat:'#120e0a'}];
+// ---------------------------------------------------------------- Säbelzahnkatzen (Bauart I, KA16). Echtes Tier (Schädelfunde): breiter Schädel mit
+// kleinen Ohren, die oberen Eckzähne sind lange, flache, leicht nach hinten gebogene Klingen, die auch bei geschlossenem Maul weit unter das Kinn ragen
+// (Smilodon: sehr lang, SH.sabre 1,6; Homotherium: kurz und breit, mit gezacktem Rand, SH.sabre 0,85, halb von der Lippe bedeckt). Das Kinn trägt einen
+// Knochenlappen, an dem die Säbel liegen. Grundform und Mimik vom Löwenkopf (finstere Braue, Rückmeldung Thomas 01.12.2026 „bedrohlich“), ohne Mähne.
+// o.brk: abgebrochene Säbel (KA16, Säbel bricht an Rüstung): 1 = der nahe Säbel ist ein Stumpf, 2 = beide.
+const SB_Z='#f8f3e4',SB_S='#cfc2a2',SB_R='#9c8a68';
+function sabreBlade(c,x0,y0,Ls,w,bend,col,edge,stump,rim){const n=6,F=[],B=[];const Lx=stump?Ls*.3:Ls;
+ for(let i=0;i<=n;i++){const u=i/n,y=y0+u*Lx,xc=x0-bend*u*u*Lx,hw=w/2*Math.pow(1-u*(stump?.35:.92),.75);F.push([xc+hw,y]);B.push([xc-hw*.9,y]);}
+ if(stump){const e=F[n],f=B[n];F.push([e[0]-w*.15,e[1]+w*.35]);F.push([(e[0]+f[0])/2,e[1]-w*.1]);F.push([f[0]+w*.1,f[1]+w*.45]);}// gesplitterte Bruchkante
+ if(rim){const S=B.map(([x,y])=>[x-.45,y+.1]);poly(c,S.concat(B.slice().reverse()),rim);}// Schattenkante hinten: hebt den hellen Säbel vom hellen Kinn ab
+ poly(c,F.concat(B.reverse()),col);if(edge)seg(c,F[0][0]-.2,F[0][1]+.4,F[Math.min(n,F.length-1)-1][0]-.2,F[Math.min(n,F.length-1)-1][1],.32,edge);}
+K.HEADS.sabre=(c,D,SH,col,o)=>{const f=o.f||F0,sn=SH.snout,tip=5.6+7*sn,lu=(f.lip||0)*1.3,sb=SH.sabre??1.2,brk=o.brk||0;
+ K.HEADS.lion(c,D,SH,col,o);
+ const P=col.pat;if(P&&SH.pat){for(const [x,y] of [[-1.2,-4.4],[.8,-5.6],[-3,-3],[2.2,-3.2],[-.4,-1.6]])disk(c,x,y,.42,P);}// blasse Flecken auf Stirn und Backe (Smilodon)
+ // Säbel: Wurzel unter der Oberlippe vor dem Auge, Klinge nach unten, leicht nach hinten gebogen; der ferne Säbel etwas dahinter und dunkler
+ const x0=tip-2.6,y0=1.5-lu*.35,Ls=2.4+3.7*sb,w=2+.5*sb,bend=.3,rim=mix(col.dark,'#000000',.35);
+ sabreBlade(c,x0-.8,y0+.1,Ls*.97,w*.9,bend,SB_S,null,brk>=2,rim);
+ sabreBlade(c,x0,y0,Ls,w,bend,SB_Z,sb<1?SB_R:SB_S,brk>=1,rim);
+ if(sb<1&&!brk)for(let i=1;i<4;i++)rr(c,x0-bend*.1*i-w*.42,y0+Ls*i/4.2,.3,.3,SB_R);// Homotherium: gezackter Hinterrand
+ if(sb<1){const mz=col.muzzle;poly(c,[[tip-5,1.2-lu],[tip+.1,1-lu],[tip-.4,2.6-lu*.8],[tip-3.6,3.3-lu*.7]],mz);seg(c,tip-.4,2.5-lu*.8,tip-3.8,3.2-lu*.7,.45,'#2a1c16');}// Lippe deckt die kurzen Säbel halb
+};
+K.HEADS_FRONT.sabre=(c,D,SH,col,o)=>{const f=o.f||F0,m=f.mouth||0,lp=f.lip||0,lu=lp*1.1,sb=SH.sabre??1.2,brk=o.brk||0;
+ K.HEADS_FRONT.lion(c,D,SH,col,o);
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.2,my=2.2+Math.max(0,Math.min(2,-(o.pitch||0)*4)),Ls=2.4+3.7*sb,w=1.7+.4*sb,rim=mix(col.dark,'#000000',.35);
+ for(const sd of [-1,1]){const x=mx+sd*2.4,stump=sd<0?brk>=1:brk>=2;sabreBlade(c,x+sd*.2,my+.5-lu*.5,Ls,w,-sd*.12,SB_Z,SB_S,stump,rim);}// Säbel von vorn: zwei Klingen, leicht nach außen
+};
+// Fell der Säbelzahnkatzen (KA16), passend zu den Nahaufnahmen (KATZE_NAH Bauart I): Smilodon gelbbraun mit blassen Flecken (pat kaum dunkler als das
+// Fell), Homotherium einfarbig sandgelb bis graugelb. tuft = Farbe der Stummelschwanzspitze.
+K.COATS.smilodon=[
+ {id:'tawny',name:'Tawny',w:5,base:'#b8945e',light:'#e2d2b2',shade:'#906f40',dark:'#56411f',muzzle:'#efe4cc',nose:'#9c6a5c',mane:'#e2d2b2',maneDark:'#b8945e',eye:'#c79a34',tuft:'#56411f',pat:'#9c7a48'},
+ {id:'dun',name:'Dun',w:3,base:'#ad9268',light:'#ddcfb4',shade:'#87704a',dark:'#52432a',muzzle:'#ece2cc',nose:'#97695c',mane:'#ddcfb4',maneDark:'#ad9268',eye:'#c49a3a',tuft:'#52432a',pat:'#937a52'}];
+K.COATS.homotherium=[
+ {id:'sand',name:'Sand',w:5,base:'#c7a978',light:'#ebe0c8',shade:'#a08458',dark:'#625034',muzzle:'#f1e9d6',nose:'#a07060',mane:'#ebe0c8',maneDark:'#c7a978',eye:'#c9a040',tuft:'#625034'},
+ {id:'grey',name:'Steppe grey',w:3,base:'#b6a688',light:'#e4dccb',shade:'#8f8064',dark:'#594e3a',muzzle:'#efe9dc',nose:'#9c7266',mane:'#e4dccb',maneDark:'#b6a688',eye:'#c4a446',tuft:'#594e3a'}];
 })();

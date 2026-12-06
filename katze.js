@@ -126,7 +126,15 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // goldgelb mit runden schwarzen Vollflecken (pat 'spot'), Tränenstreifen im Gesicht. Königsgepard: dieselbe Gestalt, Flecken zu großen Klecksen
 // zusammengeflossen, drei breite Streifen über den Rücken (pat 'king').
  cheetah:{head:'cheetah',L:44,leg:1.22,bulk:.82,chest:1.12,tuck:1.9,wither:.8,neck:14,headS:.78,snout:.74,ear:.72,tail:1.3,tailW:.95,mane:0,maneBelly:0,legW:.82,paw:.86,tuft:.35,pat:'spot',patN:70,patS:1,legL:[.12,.28,.5]},
- kingcheetah:{head:'cheetah',L:44,leg:1.22,bulk:.84,chest:1.12,tuck:1.85,wither:.8,neck:14,headS:.79,snout:.74,ear:.72,tail:1.3,tailW:.98,mane:0,maneBelly:0,legW:.83,paw:.87,tuft:.4,pat:'king',patN:26,patS:1,legL:[.12,.28,.5]}};
+ kingcheetah:{head:'cheetah',L:44,leg:1.22,bulk:.84,chest:1.12,tuck:1.85,wither:.8,neck:14,headS:.79,snout:.74,ear:.72,tail:1.3,tailW:.98,mane:0,maneBelly:0,legW:.83,paw:.87,tuft:.4,pat:'king',patN:26,patS:1,legL:[.12,.28,.5]},
+// Säbelzahnkatzen (KA16, Regel 7: echtes Tier, nach Skelettfunden). Smilodon fatalis: gedrungen und bärenstark, hoher Widerrist, Rücken fällt zum Becken ab
+// (kurze Lende, Hinterbeine kürzer: hind < 1), sehr dicke Vorderbeine mit riesigen Pranken (foreW: Dicke der Vorderbeine und -pranken), dicker Nacken,
+// breiter Kopf mit kleinen Ohren, Stummelschwanz (kein Quast); Fell gelbbraun mit blassen Flecken (pat 'spot' ohne Schwanzringe: patRing 0, Fleckenfarbe
+// kaum dunkler als das Fell). Homotherium (Scimitarkatze): hochbeinig und schlanker, Vorderbeine deutlich länger als die Hinterbeine (stark abfallender
+// Rücken wie bei einer Hyäne), langer Hals, kleinerer Kopf mit längerer Schnauze, kurze breite Säbel, kurzer Schwanz, einfarbig sandgelb.
+// sabre: Länge der Säbel im Kopf (wie KATZE_NAH), Kopf 'sabre' (katze-koepfe.js) zeichnet sie auch bei geschlossenem Maul. leap: kürzerer Sprung (Lauerjäger).
+ smilodon:{head:'sabre',L:43,leg:.9,bulk:1.2,chest:1.16,tuck:.45,wither:2.8,neck:13,headS:1.14,snout:.86,ear:.6,tail:.22,tailW:1.6,mane:0,maneBelly:0,legW:1.16,foreW:1.2,paw:1.26,tuft:0,hind:.9,pat:'spot',patN:22,patS:1.3,patRing:0,sabre:1.6,legL:[.1,.24,.42],leap:.8},
+ homotherium:{head:'sabre',L:45,leg:1.08,bulk:.98,chest:1.06,tuck:1.15,wither:2.2,neck:16,headS:.98,snout:.98,ear:.58,tail:.3,tailW:1.25,mane:0,maneBelly:0,legW:1.02,foreW:1.12,paw:1.08,tuft:0,hind:.82,sabre:.85,legL:[.1,.22,.4],leap:.9}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -230,6 +238,7 @@ function rosettesOf(D){const key=D.breed+'|'+D.seed;let S=ROS.get(key);if(S)retu
   S.leg.forEach(B=>B.forEach(o=>{o.r=Z*(.55+.2*q());}));
   S.tail=S.tail.filter(o=>o.v<.45);S.rings=[];for(let v=.5+.03*q();v<.88;v+=.075+.02*q())S.rings.push(v);
   S.neck=Array.from({length:K2?6:10},()=>({f:.12+.76*q(),s:.12+.76*q(),r:Z*(.55+.2*q())}));}
+ if(SH.patRing===0){S.rings=[];S.tail=[];}// KA16 Smilodon: blasse Flecken, keine Ringe am Stummelschwanz
  if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
 KATZE.rosettesOf=rosettesOf;
 
@@ -481,7 +490,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const LT=[1,0,0,1,0,0],TL=[1,0,0,1,0,0];// Lage beim Wenden: Rumpf und Schwanz
 function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000;
- const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar'||SH.pat==='cloud'||SH.pat==='spot'||SH.pat==='king')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
+ const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,pw=SH.paw,lwB=lw,pwB=pw,seed=D.seed%1000,PS=SH.pat==='stripe'&&!opt.noPat?stripesOf(D):null,RS=(SH.pat==='rosette'||SH.pat==='jaguar'||SH.pat==='cloud'||SH.pat==='spot'||SH.pat==='king')&&!opt.noPat?rosettesOf(D):null,pcol=col.pat||'#1b120c';
  // Wenden (KA2b): Ein Punkt (x, Tiefe z zur nahen Seite) liegt im Bild bei x·bc + z·bs; Breiten bleiben, darum wird die Katze von vorn schmal und hoch statt zum Strich.
  // plain: Blick nach rechts ohne Wenden, dann wird wie bisher ohne Umrechnung gezeichnet.
  const Y=a.turn?yawOf(a,t):null,F=Y?Y.F:(a.facing||1),cb=Y?Math.cos(Y.b):1,sb=Y?Math.sin(Y.b):0,ch=Y?Math.cos(Y.h):1,bc=F*cb,bs=-F*sb,fc=F*ch,zw=5.4*bk,plain=!Y&&F===1;
@@ -491,17 +500,19 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
  c.scale(face*sz,sz);GS=(opt.px||KATZE.PX)/sz;TS=1;
  const lay=z=>{if(plain){TM=null;return;}LT[0]=bc;LT[4]=bs*z;TM=LT;};lay(0);
  // ---- Pfote: runder Ballen, Zehen nach vorn, Krallen eingezogen
- function paw(x,y,ang,cc,toe,claw){const dx=Math.cos(ang),dy=-Math.sin(ang),r=2.7*pw*lw,gp=v=>Math.min(v,-r);
+ // Säbelzahnkatzen (KA16): foreW macht Vorderbein und Vorderpranke dicker (ohne Angabe 1, dann wie bisher)
+ const lwF=lw*(SH.foreW||1);
+ function paw(x,y,ang,cc,toe,claw,fw=1){const pw=pwB*fw,lw=lwB*fw,dx=Math.cos(ang),dy=-Math.sin(ang),r=2.7*pw*lw,gp=v=>Math.min(v,-r);
   limb(c,x,gp(y),x+dx*4.8*pw,gp(y+dy*4.8*pw),5.4*pw*lw,4.8*pw*lw,cc);
   if(toe){const ex=x+dx*4.6*pw,ey=gp(y+dy*4.6*pw);seg(c,ex+.9,ey-.6,ex+1.5,ey+1.2,.45,toe);seg(c,ex-.9,ey-.9,ex-.5,ey+1.4,.45,toe);}
   if(claw>.3){const ex=x+dx*5.6*pw,ey=gp(y+dy*5.6*pw),l=2.2*claw*pw;for(let i=-1;i<=1;i++)seg(c,ex-dy*i*1.5,gp(ey+dx*i*1.5),ex-dy*i*1.5+dx*l+dy*l*.5,gp(ey+dx*i*1.5+dy*l+dx*l*.5),.5,'#efe6d2');}}
  // Farbe nach Tiefe: beim Wenden wird das nahe Bein zum fernen, ohne Farbsprung (dq 1 nah … 0 fern)
  function drawLeg(l){const dz=l.near?1:-1,dq=Y?Math.round(cl((dz*cb+1)/2+(l.front?.5:-.3)*sb,0,1)*8)/8:(l.near?1:0);
   const up=dq>=1?upN:dq<=0?farC:mix(farC,upN,dq),lo=dq>=1?loN:dq<=0?farC:mix(farC,loN,dq),pc=dq>=1?pcN:dq<=0?farP:mix(farP,pcN,dq),toe=dq>.5?shade:null;lay(dz*zw);
-  if(l.front){limb(c,l.jx,Math.min(l.jy,-7.3*lw*bk),l.kx,l.ky,14.5*lw*bk,9.6*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,8.8*lw,6.2*lw,lo);
+  if(l.front){const lw=lwF;limb(c,l.jx,Math.min(l.jy,-7.3*lw*bk),l.kx,l.ky,14.5*lw*bk,9.6*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,8.8*lw,6.2*lw,lo);
    const dx=Math.cos(l.ang),dy=-Math.sin(l.ang),flat=1-Math.abs(dy);// steht die Pfote, zeigt der Mittelfuß nach unten und die Zehen nach vorn
-   if(flat<.5){const bx=l.fx+dx*4.2,by=Math.min(l.fy+dy*4.2,-2.2*pw*lw);limb(c,l.fx,l.fy,bx,by,6*lw,5.2*lw*pw,lo);paw(bx-1.2,by,0,pc,toe);}
-   else paw(l.fx,l.fy+.4,l.ang,pc,toe,l.near?R.face.claws:0);}
+   const fw=SH.foreW||1;if(flat<.5){const bx=l.fx+dx*4.2,by=Math.min(l.fy+dy*4.2,-2.2*pw*lw);limb(c,l.fx,l.fy,bx,by,6*lw,5.2*lw*pw,lo);paw(bx-1.2,by,0,pc,toe,undefined,fw);}
+   else paw(l.fx,l.fy+.4,l.ang,pc,toe,l.near?R.face.claws:0,fw);}
   else{limb(c,l.jx,Math.min(l.jy,-9.6*lw*bk),l.kx,l.ky,19*lw*bk,10.8*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,9.8*lw,5.6*lw,lo);
    limb(c,l.fx,l.fy,l.tx,Math.min(l.ty,-2.4*lw),5.4*lw,4.8*lw,lo);paw(l.tx-.6,l.ty,l.pa||0,pc,toe);}
   if(dq>.5&&(l.front?R.mf:R.mh)>.05){const m=l.front?R.mf:R.mh,f0=l.front?.12:.1,f1=l.front?.55:.62,w=(l.front?13:17.5)*lw*bk;// KA3f1: Muskel spannt sich (heller, dicker), dunkle Furche dahinter
@@ -604,7 +615,7 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
  if(SH.stub>.05&&m<=.05){const mc=(bc+fc)/2,sc=mix(col.base,col.dark,.4),sl=mix(col.base,col.mane,.6),NX=lerp(SX,HX,.5),ny0=lerp(sy,R.hcy,.5);
   for(let i=0;i<14;i++){const h=hrand(i*4.1+seed),h2=hrand(i*9.3+seed),x=lerp(SX-bc*4,HX-fc*3,h),y=lerp(ny0-6,ny0+9,h2)+R.q*.3*h2,l=(1.4+h*1.4)*SH.stub;seg(c,x,gy(y),x-mc*l,gy(y+l*.8),.8,i%3?sc:sl);}}
  // ---- Kopf (Zeichner je Sorte): von der Seite, solange der Kopf weniger als 60° zum Betrachter gedreht ist (die Schnauze wird dabei kürzer), sonst von vorn
- {const hs=SH.headS,hy0=Math.min(R.hcy,G-6*hs),o={t,breathe:R.breathe,prim:KATZE.prim,f:R.face};TS=hs;
+ {const hs=SH.headS,hy0=Math.min(R.hcy,G-6*hs),o={t,breathe:R.breathe,prim:KATZE.prim,f:R.face,brk:a.sabreBroken||0};TS=hs;// brk: abgebrochene Säbel (KA16)
   if(Math.abs(ch)>=.5){const s=fc<0?-1:1,co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs;TM=[s*co,-si,s*si,co,HX,hy0];
    (KATZE.HEADS[SH.head]||headPlain)(c,D,Y?{...SH,snout:SH.snout*(.4+1.2*(Math.abs(ch)-.5))}:SH,col,o);}
   else{TM=[hs,0,0,hs,HX,hy0];o.yaw=fc*2;o.pitch=R.he;(KATZE.HEADS_FRONT[SH.head]||headFront)(c,D,SH,col,o);}
