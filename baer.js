@@ -130,6 +130,15 @@ const BLACK={head:'blk',mark:'blk',L:40.5,leg:1.06,bulk:.92,hump:0,belly:.5,neck
 const B13_OFF=typeof location!=='undefined'&&/[?&]baerB13=0/.test(location.search);
 if(!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.black=BLACK;SHAPES_BY.cinnamon={...BLACK,L:40.5,headS:.99,ear:1.28};
  SHAPES_BY.kermode={...BLACK,L:39.5,bulk:.9,headS:.97,snout:1,ear:1.25,shag:.4,legW:.93};}
+// B17 Kragenbär und Schwarzbären (Phase C, nur Gestalt und Fell): Belutschistan-Kragenbär (kleinster Kragenbär aus dem trockenen Bergland:
+// kurzes dünnes Fell, kleine Krause, schmales V, schlank und leicht), Florida-Schwarzbär (kurzes glattes Fell, schlank, oft weißer Brustfleck)
+// und Louisiana-Schwarzbär (langer, schmaler, flacher Schädel, lange Schnauze). Vorhandene Sorten bleiben unverändert.
+// Notausschalter ?baerB17=0: die drei Sorten gelten wieder als nicht gebaut (alter Stand)
+const B17_OFF=typeof location!=='undefined'&&/[?&]baerB17=0/.test(location.search);
+if(!B17_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.moonbaloch={...MOON,ruff:.55,vW:.82,L:36.5,leg:1.05,bulk:.86,hump:.2,belly:.1,neck:11.5,headS:1,snout:.82,ear:1.32,claw:2.9,shag:.35,legW:.9,tail:.55};
+ SHAPES_BY.blackflorida={...BLACK,L:39.5,bulk:.9,headS:.97,snout:1.02,ear:1.27,shag:.2,legW:.93};
+ SHAPES_BY.blacklouisiana={...BLACK,L:40,bulk:.9,headS:.96,snout:1.14,ear:1.24,shag:.3,legW:.93};}
 // B14 Eisbär (Bauart H): langer Hals, schmaler langer Kopf mit „römischer“ Nase, kleine Ohren, kein Buckel, Hinterhand höher als die Schulter
 // (rump, nur im Stand gelesen), lange Beine, riesige Pranken mit Fell über Zehen und Sohle (paw), kurze dunkle Krallen, dichtes Fell; Kopf in
 // dist/baer-koepfe.js (BAER.HEADS.polar). Pizzly (Grolar Bear): Mischform, leichter Buckel, kürzerer Hals, Kopf zwischen beiden Eltern (pz),

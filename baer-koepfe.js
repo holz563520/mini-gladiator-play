@@ -516,6 +516,20 @@ BAER.COATS.cinnamon=[
 BAER.COATS.kermode=[
  {id:'cream',name:'Spirit White',w:4,base:'#e4dcc6',light:'#f4eee0',shade:'#c8bea4',dark:'#968c74',muzzle:'#cdb892',nose:'#3a2c24',claw:'#d8ceb8'},
  {id:'gold',name:'Pale Gold',w:2,base:'#dccaa0',light:'#efe2c2',shade:'#bfac82',dark:'#8c7a56',muzzle:'#c4a97e',nose:'#3a2c24',claw:'#d4c6a8'}];
+// B17: Belutschistan-Kragenbär rostbraun bis schwarz, kurzes dünnes Fell, helle Schnauze, schmales V (Kopf und Krause: BAER.HEADS.moon, BAER.MARKS.moon)
+BAER.COATS.moonbaloch=[
+ {id:'rust',name:'Rust Brown',w:4,base:'#5a3420',light:'#7c4c30',shade:'#3e2315',dark:'#1c100a',muzzle:'#b3916c',bib:'#e4d6bc',claw:'#5a4c40'},
+ {id:'darkrust',name:'Dark Rust',w:2,base:'#3c2519',light:'#5c3c29',shade:'#281810',dark:'#110a06',muzzle:'#a8876a',bib:'#e0d4bc',claw:'#5a4c40'},
+ {id:'black',name:'Thin Black',w:2,base:'#221d19',light:'#4a3f36',shade:'#16120f',dark:'#090706',muzzle:'#a48a6c',bib:'#e6dfd0',claw:'#5a4c40'}];
+// B17: Florida-Schwarzbär schwarz glänzend, kurz, braune Schnauze, oft weißer Brustfleck; Louisiana-Schwarzbär schwarz, lange Schnauze, Fleck selten
+// (Kopf und Fleck: BAER.HEADS.blk, BAER.MARKS.blk; der Fleck erscheint nur bei Fellen mit bib)
+BAER.COATS.blackflorida=[
+ {id:'black',name:'Glossy Black',w:4,base:'#1a1816',light:'#423b35',shade:'#100f0d',dark:'#060505',muzzle:'#9a7652',claw:'#3e3732'},
+ {id:'blaze',name:'Black, White Blaze',w:3,base:'#1a1816',light:'#423b35',shade:'#100f0d',dark:'#060505',muzzle:'#9a7652',bib:'#ebe5d6',claw:'#3e3732'}];
+BAER.COATS.blacklouisiana=[
+ {id:'black',name:'Black',w:6,base:'#1c1917',light:'#3e3833',shade:'#12100f',dark:'#070605',muzzle:'#8e6f50',claw:'#3e3732'},
+ {id:'blaze',name:'Black, White Blaze',w:1,base:'#1c1917',light:'#3e3833',shade:'#12100f',dark:'#070605',muzzle:'#8e6f50',bib:'#e6e0d2',claw:'#3e3732'},
+ {id:'brownnose',name:'Black, Brown Face',w:1,base:'#1f1a16',light:'#443a31',shade:'#14110e',dark:'#070605',muzzle:'#7c5c3e',claw:'#3e3732'}];
 // ---------------------------------------------------------------- Eisbär (Bauart H, B14): Eisbär und Pizzly
 // Echtes Tier Eisbär: langer schmaler Kopf, flacher Schädel, der ohne Stirnabsatz in eine lange Schnauze übergeht, Nasenrücken leicht gewölbt
 // („römische Nase“), kleine runde Ohren weit hinten und tief am Kopf, kleine dunkle Augen, große schwarze Nase, schwarze Lippen (schwarze Haut),
