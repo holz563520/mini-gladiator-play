@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 38610,
+ "typMax": 38615,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -55077,12 +55077,57 @@
   },
   {
    "id": "bk-palm-boden",
-   "version": 2,
+   "version": 3,
    "typ": 28605,
    "kat": "boden",
    "name": "Bamboo House Floor",
    "status": "skizze",
    "datei": "obj/bk-palm-boden.json"
+  },
+  {
+   "id": "bk-palm-boden-a",
+   "version": 1,
+   "typ": 38611,
+   "kat": "boden",
+   "name": "Bamboo House Floor A",
+   "status": "skizze",
+   "datei": "obj/bk-palm-boden-a.json"
+  },
+  {
+   "id": "bk-palm-boden-b",
+   "version": 1,
+   "typ": 38612,
+   "kat": "boden",
+   "name": "Bamboo House Floor B",
+   "status": "skizze",
+   "datei": "obj/bk-palm-boden-b.json"
+  },
+  {
+   "id": "bk-palm-boden-c",
+   "version": 1,
+   "typ": 38613,
+   "kat": "boden",
+   "name": "Bamboo House Floor C",
+   "status": "skizze",
+   "datei": "obj/bk-palm-boden-c.json"
+  },
+  {
+   "id": "bk-palm-boden-d",
+   "version": 1,
+   "typ": 38614,
+   "kat": "boden",
+   "name": "Bamboo House Floor D",
+   "status": "skizze",
+   "datei": "obj/bk-palm-boden-d.json"
+  },
+  {
+   "id": "bk-palm-boden-e",
+   "version": 1,
+   "typ": 38615,
+   "kat": "boden",
+   "name": "Bamboo House Floor E",
+   "status": "skizze",
+   "datei": "obj/bk-palm-boden-e.json"
   },
   {
    "id": "elend-regen-f-bude-1-sued",
