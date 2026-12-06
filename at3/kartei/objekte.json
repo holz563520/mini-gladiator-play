@@ -50434,7 +50434,7 @@
   {
    "id": "pferch-zaun-nord-wueste-a",
    "version": 1,
-   "typ": 22300,
+   "typ": 22366,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (fronds)",
    "status": "uebernommen",
@@ -50443,7 +50443,7 @@
   {
    "id": "pferch-zaun-nord-wueste-b",
    "version": 1,
-   "typ": 22301,
+   "typ": 22367,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (slumped)",
    "status": "uebernommen",
@@ -50470,7 +50470,7 @@
   {
    "id": "pferch-zaun-west-wueste-a",
    "version": 1,
-   "typ": 22302,
+   "typ": 22368,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (fronds)",
    "status": "uebernommen",
@@ -50479,7 +50479,7 @@
   {
    "id": "pferch-zaun-west-wueste-b",
    "version": 1,
-   "typ": 22303,
+   "typ": 22369,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (slumped)",
    "status": "uebernommen",
@@ -50506,7 +50506,7 @@
   {
    "id": "pferch-zaun-sued-wueste-a",
    "version": 1,
-   "typ": 22304,
+   "typ": 22370,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (fronds)",
    "status": "uebernommen",
@@ -50515,7 +50515,7 @@
   {
    "id": "pferch-zaun-sued-wueste-b",
    "version": 1,
-   "typ": 22305,
+   "typ": 22371,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (slumped)",
    "status": "uebernommen",
@@ -50542,7 +50542,7 @@
   {
    "id": "pferch-zaun-ost-wueste-a",
    "version": 1,
-   "typ": 22306,
+   "typ": 22372,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (fronds)",
    "status": "uebernommen",
@@ -50551,7 +50551,7 @@
   {
    "id": "pferch-zaun-ost-wueste-b",
    "version": 1,
-   "typ": 22307,
+   "typ": 22373,
    "kat": "einrichtung",
    "name": "Mud Pen Wall (slumped)",
    "status": "uebernommen",
@@ -55488,6 +55488,492 @@
    "name": "Rubber Plantation 2 W",
    "status": "uebernommen",
    "datei": "obj/hof-regen-plantation-2-west.json"
+  },
+  {
+   "id": "wueste-trampel",
+   "version": 1,
+   "typ": 22600,
+   "kat": "boden",
+   "name": "Trampled Sand",
+   "status": "skizze",
+   "datei": "obj/wueste-trampel.json"
+  },
+  {
+   "id": "wueste-trampel-a",
+   "version": 1,
+   "typ": 22601,
+   "kat": "boden",
+   "name": "Trampled Sand",
+   "status": "skizze",
+   "datei": "obj/wueste-trampel-a.json"
+  },
+  {
+   "id": "wueste-trampel-b",
+   "version": 1,
+   "typ": 22602,
+   "kat": "boden",
+   "name": "Trampled Sand",
+   "status": "skizze",
+   "datei": "obj/wueste-trampel-b.json"
+  },
+  {
+   "id": "wueste-trampel-c",
+   "version": 1,
+   "typ": 22603,
+   "kat": "boden",
+   "name": "Trampled Sand",
+   "status": "skizze",
+   "datei": "obj/wueste-trampel-c.json"
+  },
+  {
+   "id": "wueste-trampel-d",
+   "version": 1,
+   "typ": 22604,
+   "kat": "boden",
+   "name": "Trampled Sand",
+   "status": "skizze",
+   "datei": "obj/wueste-trampel-d.json"
+  },
+  {
+   "id": "bk-sandlehm-boden",
+   "version": 1,
+   "typ": 22605,
+   "kat": "boden",
+   "name": "Desert Clay Floor",
+   "status": "skizze",
+   "datei": "obj/bk-sandlehm-boden.json"
+  },
+  {
+   "id": "tempel-klein-vorn-wueste",
+   "version": 3,
+   "typ": 22606,
+   "kat": "anlage",
+   "name": "Beast Crown Shrine",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-wueste.json"
+  },
+  {
+   "id": "tempel-klein-vorn-wueste-i",
+   "version": 3,
+   "typ": 22607,
+   "kat": "anlage",
+   "name": "Beast Crown Shrine I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-wueste-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-wueste",
+   "version": 3,
+   "typ": 22608,
+   "kat": "anlage",
+   "name": "Beast Crown Shrine",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-wueste.json"
+  },
+  {
+   "id": "tempel-klein-hinten-wueste-i",
+   "version": 3,
+   "typ": 22609,
+   "kat": "anlage",
+   "name": "Beast Crown Shrine I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-wueste-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-wueste",
+   "version": 3,
+   "typ": 22610,
+   "kat": "anlage",
+   "name": "Great Beast Crown Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-wueste.json"
+  },
+  {
+   "id": "tempel-gross-vorn-wueste-i",
+   "version": 3,
+   "typ": 22611,
+   "kat": "anlage",
+   "name": "Great Beast Crown Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-wueste-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-wueste",
+   "version": 3,
+   "typ": 22612,
+   "kat": "anlage",
+   "name": "Great Beast Crown Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-wueste.json"
+  },
+  {
+   "id": "tempel-gross-hinten-wueste-i",
+   "version": 3,
+   "typ": 22613,
+   "kat": "anlage",
+   "name": "Great Beast Crown Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-wueste-i.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-1-sued",
+   "version": 1,
+   "typ": 22614,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-1-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-1-ost",
+   "version": 1,
+   "typ": 22615,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-1-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-1-nord",
+   "version": 1,
+   "typ": 22616,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-1-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-1-west",
+   "version": 1,
+   "typ": 22617,
+   "kat": "anlage",
+   "name": "Mud Brick Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-1-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-2-sued",
+   "version": 1,
+   "typ": 22618,
+   "kat": "anlage",
+   "name": "Frond Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-2-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-2-ost",
+   "version": 1,
+   "typ": 22619,
+   "kat": "anlage",
+   "name": "Frond Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-2-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-2-nord",
+   "version": 1,
+   "typ": 22620,
+   "kat": "anlage",
+   "name": "Frond Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-2-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-2-west",
+   "version": 1,
+   "typ": 22621,
+   "kat": "anlage",
+   "name": "Frond Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-2-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-3-sued",
+   "version": 1,
+   "typ": 22622,
+   "kat": "anlage",
+   "name": "Sherd Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-3-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-3-ost",
+   "version": 1,
+   "typ": 22623,
+   "kat": "anlage",
+   "name": "Sherd Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-3-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-3-nord",
+   "version": 1,
+   "typ": 22624,
+   "kat": "anlage",
+   "name": "Sherd Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-3-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-3-west",
+   "version": 1,
+   "typ": 22625,
+   "kat": "anlage",
+   "name": "Sherd Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-3-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-4-sued",
+   "version": 1,
+   "typ": 22626,
+   "kat": "anlage",
+   "name": "Water Seller Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-4-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-4-ost",
+   "version": 1,
+   "typ": 22627,
+   "kat": "anlage",
+   "name": "Water Seller Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-4-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-4-nord",
+   "version": 1,
+   "typ": 22628,
+   "kat": "anlage",
+   "name": "Water Seller Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-4-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-4-west",
+   "version": 1,
+   "typ": 22629,
+   "kat": "anlage",
+   "name": "Water Seller Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-4-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-5-sued",
+   "version": 1,
+   "typ": 22630,
+   "kat": "anlage",
+   "name": "Patchwork Hovel S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-5-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-5-ost",
+   "version": 1,
+   "typ": 22631,
+   "kat": "anlage",
+   "name": "Patchwork Hovel E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-5-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-5-nord",
+   "version": 1,
+   "typ": 22632,
+   "kat": "anlage",
+   "name": "Patchwork Hovel N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-5-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-5-west",
+   "version": 1,
+   "typ": 22633,
+   "kat": "anlage",
+   "name": "Patchwork Hovel W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-5-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-6-sued",
+   "version": 1,
+   "typ": 22634,
+   "kat": "anlage",
+   "name": "Shack of Old Signs S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-6-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-6-ost",
+   "version": 1,
+   "typ": 22635,
+   "kat": "anlage",
+   "name": "Shack of Old Signs E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-6-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-6-nord",
+   "version": 1,
+   "typ": 22636,
+   "kat": "anlage",
+   "name": "Shack of Old Signs N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-6-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-6-west",
+   "version": 1,
+   "typ": 22637,
+   "kat": "anlage",
+   "name": "Shack of Old Signs W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-6-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-7-sued",
+   "version": 1,
+   "typ": 22638,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-7-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-7-ost",
+   "version": 1,
+   "typ": 22639,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-7-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-7-nord",
+   "version": 1,
+   "typ": 22640,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-7-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-7-west",
+   "version": 1,
+   "typ": 22641,
+   "kat": "anlage",
+   "name": "Dune-Eaten Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-7-west.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-8-sued",
+   "version": 1,
+   "typ": 22642,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-8-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-8-ost",
+   "version": 1,
+   "typ": 22643,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-8-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-8-nord",
+   "version": 1,
+   "typ": 22644,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-8-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-bude-8-west",
+   "version": 1,
+   "typ": 22645,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-bude-8-west.json"
+  },
+  {
+   "id": "elend-wueste-f-opium-sued",
+   "version": 1,
+   "typ": 22646,
+   "kat": "anlage",
+   "name": "Poppy Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-opium-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-opium-ost",
+   "version": 1,
+   "typ": 22647,
+   "kat": "anlage",
+   "name": "Poppy Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-opium-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-opium-nord",
+   "version": 1,
+   "typ": 22648,
+   "kat": "anlage",
+   "name": "Poppy Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-opium-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-opium-west",
+   "version": 1,
+   "typ": 22649,
+   "kat": "anlage",
+   "name": "Poppy Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-opium-west.json"
+  },
+  {
+   "id": "elend-wueste-f-hasch-sued",
+   "version": 1,
+   "typ": 22650,
+   "kat": "anlage",
+   "name": "Hemp Shed S",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-hasch-sued.json"
+  },
+  {
+   "id": "elend-wueste-f-hasch-ost",
+   "version": 1,
+   "typ": 22651,
+   "kat": "anlage",
+   "name": "Hemp Shed E",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-hasch-ost.json"
+  },
+  {
+   "id": "elend-wueste-f-hasch-nord",
+   "version": 1,
+   "typ": 22652,
+   "kat": "anlage",
+   "name": "Hemp Shed N",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-hasch-nord.json"
+  },
+  {
+   "id": "elend-wueste-f-hasch-west",
+   "version": 1,
+   "typ": 22653,
+   "kat": "anlage",
+   "name": "Hemp Shed W",
+   "status": "uebernommen",
+   "datei": "obj/elend-wueste-f-hasch-west.json"
   }
  ]
 }
