@@ -143,7 +143,16 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // Rücken wie bei einer Hyäne), langer Hals, kleinerer Kopf mit längerer Schnauze, kurze breite Säbel, kurzer Schwanz, einfarbig sandgelb.
 // sabre: Länge der Säbel im Kopf (wie KATZE_NAH), Kopf 'sabre' (katze-koepfe.js) zeichnet sie auch bei geschlossenem Maul. leap: kürzerer Sprung (Lauerjäger).
  smilodon:{head:'sabre',L:43,leg:.9,bulk:1.2,chest:1.16,tuck:.45,wither:2.8,neck:13,headS:1.14,snout:.86,ear:.6,tail:.22,tailW:1.6,mane:0,maneBelly:0,legW:1.16,foreW:1.2,paw:1.26,tuft:0,hind:.9,pat:'spot',patN:22,patS:1.3,patRing:0,sabre:1.6,legL:[.1,.24,.42],leap:.8},
- homotherium:{head:'sabre',L:45,leg:1.08,bulk:.98,chest:1.06,tuck:1.15,wither:2.2,neck:16,headS:.98,snout:.98,ear:.58,tail:.3,tailW:1.25,mane:0,maneBelly:0,legW:1.02,foreW:1.12,paw:1.08,tuft:0,hind:.82,sabre:.85,legL:[.1,.22,.4],leap:.9}};
+ homotherium:{head:'sabre',L:45,leg:1.08,bulk:.98,chest:1.06,tuck:1.15,wither:2.2,neck:16,headS:.98,snout:.98,ear:.58,tail:.3,tailW:1.25,mane:0,maneBelly:0,legW:1.02,foreW:1.12,paw:1.08,tuft:0,hind:.82,sabre:.85,legL:[.1,.22,.4],leap:.9},
+// Luchs und Kleinkatzen (KA15, Regel 7: echtes Tier). Eurasischer Luchs: kurzer Rumpf auf langen Beinen, Hinterbeine länger (hind), riesige behaarte Pfoten
+// (Schneeschuhe), Stummelschwanz mit schwarzer Spitze (stubTip), Backenbart (ruff), hohe spitze Ohren (earP: Höhe der Spitzohren, die runden Löwenohren
+// werden klein) mit langen schwarzen Pinseln (earT); grau bis rötlich mit wechselnd vielen dunklen Flecken. Karakal: schlank und hochbeinig, einfarbig
+// rötlich, sehr lange schmale Ohren mit schwarzer Rückseite und den längsten Pinseln, mittellanger Schwanz mit dunkler Spitze. Serval: die längsten Beine
+// und der längste Hals aller Katzen, kleiner Kopf, riesige ovale Ohren ohne Pinsel (earB: breitere Ohren), schwarzweiße Ohrrückseite, kurzer Schwanz mit
+// Ringen, Flecken am Rumpf und Längsstreifen im Nacken (neckLines). Alle drei springen hoch und weit (leap), der Serval am weitesten.
+ lynx:{head:'lynx',L:38,leg:1.14,bulk:.92,chest:1.02,tuck:1.1,wither:.5,neck:12.5,headS:1.2,snout:.72,ear:.42,earP:1.12,earT:1,ruff:1,tail:.22,tailW:1.35,mane:0,maneBelly:0,legW:.96,paw:1.32,tuft:0,stubTip:1,hind:1.06,pat:'spot',patN:34,patS:.8,patRing:0,legL:[.06,.18,.4],leap:1.15},
+ caracal:{head:'caracal',L:40,leg:1.12,bulk:.86,chest:1,tuck:1.3,wither:.4,neck:13,headS:1.1,snout:.74,ear:.4,earP:1.5,earT:1.3,tail:.56,tailW:.95,mane:0,maneBelly:0,legW:.9,paw:1,tuft:.55,hind:1.08,legL:[.04,.12,.3],leap:1.3},
+ serval:{head:'serval',L:38,leg:1.32,bulk:.8,chest:1.02,tuck:1.5,wither:.6,neck:15,headS:.98,snout:.72,ear:.4,earP:2.1,earB:1.6,earT:0,tail:.48,tailW:.95,mane:0,maneBelly:0,legW:.84,paw:.9,tuft:.5,hind:1.04,pat:'spot',patN:40,patS:.95,neckLines:1,legL:[.06,.2,.45],leap:1.35}};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
@@ -247,6 +256,8 @@ function rosettesOf(D){const key=D.breed+'|'+D.seed;let S=ROS.get(key);if(S)retu
   S.leg.forEach(B=>B.forEach(o=>{o.r=Z*(.55+.2*q());}));
   S.tail=S.tail.filter(o=>o.v<.45);S.rings=[];for(let v=.5+.03*q();v<.88;v+=.075+.02*q())S.rings.push(v);
   S.neck=Array.from({length:K2?6:10},()=>({f:.12+.76*q(),s:.12+.76*q(),r:Z*(.55+.2*q())}));}
+ // KA15 Serval: Flecken am Rumpf, im Nacken und über die Schulter drei Längsstreifen (Flecken dicht in Linien). Eigener Zufall, die anderen Sorten bleiben gleich.
+ if(SH.neckLines){const q=mulberry((D.seed^0x3c6ef372)>>>0);S.neck=[];for(const s0 of [.2,.5,.8])for(let f=.04;f<.96;f+=.085)S.neck.push({f,s:s0+(q()-.5)*.05,r:Z*.5});}
  if(SH.patRing===0){S.rings=[];S.tail=[];}// KA16 Smilodon: blasse Flecken, keine Ringe am Stummelschwanz
  if(ROS.size>400)ROS.clear();ROS.set(key,S);return S;}
 KATZE.rosettesOf=rosettesOf;
@@ -555,6 +566,7 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    for(const v of RS.rings){const v1=Math.min(1,v+.04),a0=at(up,v),a1=at(up,v1),b0=at(dn,v),b1=at(dn,v1);poly(c,[a0,a1,[lerp(a1[0],b1[0],.62),lerp(a1[1],b1[1],.62)],[lerp(a0[0],b0[0],.62),lerp(a0[1],b0[1],.62)]],pcol);}
    const e0=at(up,.92),e1=at(dn,.92),m0=[lerp(e0[0],e1[0],.55),lerp(e0[1],e1[1],.55)],m1=[lerp(up[n][0],dn[n][0],.55),lerp(up[n][1],dn[n][1],.55)];
    poly(c,[e0,up[n],m1,m0],pcol);poly(c,[m0,m1,dn[n],e1],light);}
+  if(SH.stubTip&&SH.tail<=.3)poly(c,up.slice(5).concat(dn.slice(5).reverse()),col.tuft);// KA15 Luchs: Stummelschwanz mit schwarzer Spitze
   if(SH.tail>.3){const tf=SH.tuft??1;disk(c,x,Math.min(y,-1.6),2.4*SH.tailW*tf,col.tuft);disk(c,x-1.2,Math.min(y+.8,-1.4),1.7*SH.tailW*tf,col.tuft);}lay(0);}
  // ---- Rumpf: Wirbelsäule als Bogen vom Becken zur Schulter; tiefer Brustkorb, schmale Taille, Widerrist
  const top=[],bot=[],n=14,mx=(hx+sx)/2+Nx*R.bend*2,my=(hy+sy)/2+Ny*R.bend*2,br=R.breathe*.3;

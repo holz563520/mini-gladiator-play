@@ -329,4 +329,61 @@ K.COATS.smilodon=[
 K.COATS.homotherium=[
  {id:'sand',name:'Sand',w:5,base:'#c7a978',light:'#ebe0c8',shade:'#a08458',dark:'#625034',muzzle:'#f1e9d6',nose:'#a07060',mane:'#ebe0c8',maneDark:'#c7a978',eye:'#c9a040',tuft:'#625034'},
  {id:'grey',name:'Steppe grey',w:3,base:'#b6a688',light:'#e4dccb',shade:'#8f8064',dark:'#594e3a',muzzle:'#efe9dc',nose:'#9c7266',mane:'#e4dccb',maneDark:'#b6a688',eye:'#c4a446',tuft:'#594e3a'}];
+// ---------------------------------------------------------------- Luchs und Kleinkatzen (Bauart H, KA15). Echtes Tier: hohe spitze Ohren (Luchs und Karakal mit
+// langen schwarzen Pinseln, der Karakal mit schwarzer Ohrrückseite, der Serval mit riesigen ovalen Ohren, schwarz mit weißem Querband), Luchs mit Backenbart
+// (helle Fransen mit zwei schwarzen Streifen), Karakal mit schwarzer Linie vom Auge zur Nase und schwarzem Fleck an den Schnurrhaaren, Serval mit kleinem
+// Kopf und Streifen über Stirn und Scheitel. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, finstere Braue, schmale Augen beim Drohen; Rückmeldung
+// Thomas 01.12.2026 „bedrohlich“); die runden Löwenohren werden klein (SH.ear), die Spitzohren (SH.earP Höhe, SH.earB Breite, SH.earT Pinsel) liegen
+// darüber und legen sich beim Drohen flach nach hinten (o.f.ear < 0).
+const HO={lynx:{back:c=>mix(c.shade,c.dark,.35),tip:c=>c.tuft,inner:c=>mix(c.muzzle,c.shade,.25)},
+ caracal:{back:c=>mix(c.dark,'#000000',.55),tip:c=>c.tuft,inner:c=>mix(c.muzzle,c.shade,.15)},
+ serval:{back:c=>mix(c.dark,'#000000',.6),tip:c=>c.tuft,inner:c=>mix(c.muzzle,c.shade,.1),band:c=>c.muzzle}};
+// Spitzohr von der Seite: Grund bx,by, Höhe h, Breite w; eb flach (0…1), far fernes Ohr (dunkler, ohne Innenseite)
+function spitzOhr(c,id,col,bx,by,h,w,tL,eb,far){const S=HO[id],tx=bx-.9-3.4*eb,ty=by-h*(1-.6*eb),b0=[bx-w*.5,by+.8],b1=[bx+w*.5,by+.8],at=(u,a,b)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],T=[tx,ty];
+ poly(c,[b0,b1,T],far?mix(S.back(col),'#000000',.2):S.back(col));
+ if(!far&&eb<.75)poly(c,[[bx+w*.5,by+.7],[bx+w*.02,by+.7],at(.76,[bx+w*.2,by+.7],T)],S.inner(col));// Innenseite: helle Haare an der Vorderkante
+ if(S.band&&!far)poly(c,[at(.38,b0,T),at(.4,b1,T),at(.56,b1,T),at(.54,b0,T)],S.band(col));// Serval: weißes Querband auf der Rückseite
+ poly(c,[at(.8,b0,T),at(.8,b1,T),T],S.tip(col));// dunkle Spitze
+ if(tL>0){const L=tL*(1-.35*eb);seg(c,tx,ty,tx-.7-1.6*eb,ty-L,.75,S.tip(col));seg(c,tx+.3,ty+.2,tx+.4-1.2*eb,ty-L*.7,.45,S.tip(col));}}// Pinsel
+function kleinSeite(id,extra){return (c,D,SH,col,o)=>{const f=o.f||F0,e=SH.earP||1,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),ex=-1.6*eb+.4*ef,ey=1.4*eb-.5*ef,w=4.4*(SH.earB||1),h=7.6*e,tL=3.8*(SH.earT||0);
+ spitzOhr(c,id,col,-3.9+ex,-5.9+ey,h*.94,w*.92,tL*.9,eb,true);// fernes Ohr (der Schädel deckt seinen Grund)
+ K.HEADS.lion(c,D,SH,col,o);extra(c,D,SH,col,o,f);
+ spitzOhr(c,id,col,-1.8+ex,-6.2+ey,h,w,tL,eb,false);};}
+function kleinVorn(id,extra){return (c,D,SH,col,o)=>{const f=o.f||F0,e=SH.earP||1,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),yw=Math.max(-1,Math.min(1,o.yaw||0)),S=HO[id],w=4.2*(SH.earB||1),h=7.6*e,tL=3.8*(SH.earT||0);
+ for(const sd of yw>0?[-1,1]:[1,-1]){const far=sd*yw<0?1-.28*Math.abs(yw):1,bx=sd*(4.3+1.6*eb)-yw*1.3,by=-5.6+1.6*eb-.4*ef,tx=bx+sd*(.9+3.2*eb),ty=by-h*far*(1-.55*eb),ww=w*far;
+  poly(c,[[bx-ww*.55,by+.6],[bx+ww*.55,by+.6],[tx,ty]],S.back(col));// Rand und Rückseite
+  if(eb<.8)poly(c,[[bx-ww*.32,by+.4],[bx+ww*.32,by+.4],[tx-sd*.2,ty+h*.3]],S.inner(col));// helle Innenseite
+  poly(c,[[tx-ww*.12,ty+h*.2],[tx+ww*.12,ty+h*.2],[tx,ty]],S.tip(col));
+  if(tL>0)seg(c,tx,ty,tx+sd*(.3+1.8*eb),ty-tL*(1-.35*eb),.75,S.tip(col));}
+ extra(c,D,SH,col,o,f,true);K.HEADS_FRONT.lion(c,D,SH,col,o);extra(c,D,SH,col,o,f,false);};}
+// Luchs: Backenbart von der Seite (hinter der Backe, Fransen nach unten hinten) und von vorn (zwei Fächer neben den Backen), je mit zwei schwarzen Streifen
+const RUFF=[[-1.6,1],[1.2,2.6],[3.6,5.4],[2.3,6],[2.9,8.6],[.9,7.3],[.7,9.6],[-1,7.6],[-2.3,9.2],[-2.9,6.6],[-4.8,7.6],[-4.3,4.6],[-6,4.2],[-4.4,1.6]];
+K.HEADS.lynx=kleinSeite('lynx',(c,D,SH,col,o,f)=>{const r=SH.ruff??1,P=col.pat||col.tuft;if(r>0){poly(c,RUFF.map(([x,y])=>[x*r,1+(y-1)*r]),mix(col.light,col.base,.3));
+  seg(c,-.4*r,2.6,1.2*r,6.6,.55,P);seg(c,-2.6*r,3,-2.2*r,7.4,.55,P);}
+ for(const [x,y] of [[.4,-6.4],[-1.6,-5.6],[1.8,-5.8],[-.4,-4.4]])disk(c,x,y,.42,P);});// Flecken auf Stirn und Scheitel
+K.HEADS_FRONT.lynx=kleinVorn('lynx',(c,D,SH,col,o,f,vor)=>{const r=SH.ruff??1,P=col.pat||col.tuft,yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2;
+ if(vor){if(r>0)for(const sd of [-1,1]){const X=x=>sd*(6.2+(x-6.2)*r);poly(c,[[X(5.8),-.6],[X(9.8),2.8],[X(8.4),3.2],[X(9.6),6],[X(7.4),5.2],[X(7.2),7.8],[X(5.4),6.2],[X(4.4),7.4]],mix(col.light,col.muzzle,.4));
+  seg(c,X(7.4),1.6,X(8.2),5.6,.55,P);seg(c,X(6),2.6,X(6.4),6.6,.55,P);}return;}
+ for(const [x,y] of [[-1.4,-6.2],[1.4,-6.2],[0,-5],[-2.8,-5.4],[2.8,-5.4]])disk(c,ex+x,y,.42,P);});
+// Karakal: schwarze Linie vom vorderen Augenwinkel zur Nase, schwarzer Fleck an den Schnurrhaaren, schwarze Linie über der Stirn
+K.HEADS.caracal=kleinSeite('caracal',(c,D,SH,col,o,f)=>{const sn=SH.snout,tip=5.6+7*sn,lu=(f.lip||0)*1.3,M=mix(col.dark,'#000000',.55);
+ seg(c,6.3,-2.7,tip-4.6,-1.7-lu*.4,.55,M);seg(c,3.2,-5.1,1,-7,.45,M);
+ poly(c,[[tip-5.6,-.2-lu*.6],[tip-3.4,-.7-lu*.6],[tip-3.2,.4-lu*.6],[tip-5.2,1-lu*.5]],M);});
+K.HEADS_FRONT.caracal=kleinVorn('caracal',(c,D,SH,col,o,f,vor)=>{if(vor)return;const lu=(f.lip||0)*1.1,M=mix(col.dark,'#000000',.55),yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2,mx=yw*3.2,my=2.2+Math.max(0,Math.min(2,-(o.pitch||0)*4));
+ for(const sd of [-1,1]){seg(c,ex+sd*2.3,-3,mx+sd*1.7,my-2.3,.4,M);poly(c,[[mx+sd*2.4,my-1-lu*.5],[mx+sd*4,my-1.2-lu*.5],[mx+sd*4.1,my+.2-lu*.5],[mx+sd*2.6,my+.5-lu*.5]],M);}});
+// Serval: Streifen über Stirn und Scheitel bis in den Nacken, Fleckenreihe auf der Backe
+K.HEADS.serval=kleinSeite('serval',(c,D,SH,col,o,f)=>{const P=col.pat||col.tuft;seg(c,2.6,-6.2,-3.6,-6.6,.6,P);seg(c,2,-5.3,-3.8,-4.8,.55,P);for(const [x,y] of [[-.2,1.2],[-1.8,1.9],[-3.4,2.6]])disk(c,x,y,.5,P);});
+K.HEADS_FRONT.serval=kleinVorn('serval',(c,D,SH,col,o,f,vor)=>{if(vor)return;const P=col.pat||col.tuft,yw=Math.max(-1,Math.min(1,o.yaw||0)),ex=yw*2;
+ for(const sd of [-1,1]){seg(c,ex+sd*1.1,-5.2,ex+sd*1.5,-7.6,.55,P);seg(c,ex+sd*2.7,-5,ex+sd*3.4,-7.2,.5,P);}seg(c,ex,-5.4,ex,-7.8,.5,P);});
+// Fell (KA15): Farben passend zu den Nahaufnahmen (KATZE_NAH Sorten lynx, caracal, serval), pat = Fleckenfarbe, tuft = Pinsel, Ohrspitze, Schwanzspitze.
+K.COATS.lynx=[
+ {id:'grey',name:'Grey',w:4,base:'#aa977c',light:'#e6dccb',shade:'#857259',dark:'#4f4232',muzzle:'#f2ede3',nose:'#c08a80',mane:'#e6dccb',maneDark:'#aa977c',eye:'#c8a640',tuft:'#191410',pat:'#3a2c20'},
+ {id:'rufous',name:'Rufous',w:4,base:'#b48558',light:'#ead9c0',shade:'#8d6440',dark:'#553b24',muzzle:'#f3ebdd',nose:'#c48676',mane:'#ead9c0',maneDark:'#b48558',eye:'#caa43c',tuft:'#1a130e',pat:'#3e2a1a'},
+ {id:'pale',name:'Pale winter',w:2,base:'#bcae98',light:'#ece6da',shade:'#968874',dark:'#5c5243',muzzle:'#f5f1ea',nose:'#c49088',mane:'#ece6da',maneDark:'#bcae98',eye:'#c6a84a',tuft:'#1c1814',pat:'#5a4a3a'}];
+K.COATS.caracal=[
+ {id:'brick',name:'Brick red',w:5,base:'#b5784a',light:'#eadac6',shade:'#8f5a33',dark:'#57361d',muzzle:'#f4ede2',nose:'#c2766a',mane:'#eadac6',maneDark:'#b5784a',eye:'#c9a23a',tuft:'#141010'},
+ {id:'sandy',name:'Sandy',w:3,base:'#c29a6c',light:'#efe3d0',shade:'#9b744a',dark:'#5e4428',muzzle:'#f6efe4',nose:'#c47e70',mane:'#efe3d0',maneDark:'#c29a6c',eye:'#caa640',tuft:'#141010'}];
+K.COATS.serval=[
+ {id:'golden',name:'Golden',w:5,base:'#d2a65a',light:'#f2e6cc',shade:'#ab8038',dark:'#66491c',muzzle:'#f4ecda',nose:'#b5786a',mane:'#f2e6cc',maneDark:'#d2a65a',eye:'#c9a33e',tuft:'#15110c',pat:'#15110c'},
+ {id:'pale',name:'Pale',w:3,base:'#d8b77c',light:'#f5ecd8',shade:'#b29458',dark:'#6c5430',muzzle:'#f6efe0',nose:'#bb7e70',mane:'#f5ecd8',maneDark:'#d8b77c',eye:'#c9a640',tuft:'#17130e',pat:'#17130e'}];
 })();
