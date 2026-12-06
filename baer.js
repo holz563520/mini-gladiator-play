@@ -139,6 +139,15 @@ if(!B17_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
  SHAPES_BY.moonbaloch={...MOON,ruff:.55,vW:.82,L:36.5,leg:1.05,bulk:.86,hump:.2,belly:.1,neck:11.5,headS:1,snout:.82,ear:1.32,claw:2.9,shag:.35,legW:.9,tail:.55};
  SHAPES_BY.blackflorida={...BLACK,L:39.5,bulk:.9,headS:.97,snout:1.02,ear:1.27,shag:.2,legW:.93};
  SHAPES_BY.blacklouisiana={...BLACK,L:40,bulk:.9,headS:.96,snout:1.14,ear:1.24,shag:.3,legW:.93};}
+// B18 Schwarzbären 3 (Phase C, nur Gestalt und Fell): Gletscherbär (silbrig blaugrau aus schwarzen Haaren mit weißen Spitzen, dichteres Fell,
+// dunklere Beine und dunkles Gesicht), Neufundland-Schwarzbär (kräftiger Bau, dichter langer Winterpelz), Haida-Gwaii-Schwarzbär (größter
+// Schwarzbär, sehr großer Schädel, mächtige Kiefer). Vorhandene Sorten bleiben unverändert.
+// Notausschalter ?baerB18=0: die drei Sorten gelten wieder als nicht gebaut (alter Stand)
+const B18_OFF=typeof location!=='undefined'&&/[?&]baerB18=0/.test(location.search);
+if(!B18_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.glacier={...BLACK,L:39.5,bulk:.92,headS:.97,snout:.98,ear:1.24,shag:.65,legW:.94};
+ SHAPES_BY.blacknewfoundland={...BLACK,L:41.5,bulk:.98,belly:.8,headS:1,snout:1.02,ear:1.2,shag:.95,legW:.98,tail:.6};
+ SHAPES_BY.blackhaida={...BLACK,L:43,bulk:1,belly:.7,headS:1.07,snout:1.05,ear:1.18,claw:2.9,shag:.5,legW:1,tail:.6};}
 // B14 Eisbär (Bauart H): langer Hals, schmaler langer Kopf mit „römischer“ Nase, kleine Ohren, kein Buckel, Hinterhand höher als die Schulter
 // (rump, nur im Stand gelesen), lange Beine, riesige Pranken mit Fell über Zehen und Sohle (paw), kurze dunkle Krallen, dichtes Fell; Kopf in
 // dist/baer-koepfe.js (BAER.HEADS.polar). Pizzly (Grolar Bear): Mischform, leichter Buckel, kürzerer Hals, Kopf zwischen beiden Eltern (pz),

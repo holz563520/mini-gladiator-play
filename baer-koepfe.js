@@ -530,6 +530,19 @@ BAER.COATS.blacklouisiana=[
  {id:'black',name:'Black',w:6,base:'#1c1917',light:'#3e3833',shade:'#12100f',dark:'#070605',muzzle:'#8e6f50',claw:'#3e3732'},
  {id:'blaze',name:'Black, White Blaze',w:1,base:'#1c1917',light:'#3e3833',shade:'#12100f',dark:'#070605',muzzle:'#8e6f50',bib:'#e6e0d2',claw:'#3e3732'},
  {id:'brownnose',name:'Black, Brown Face',w:1,base:'#1f1a16',light:'#443a31',shade:'#14110e',dark:'#070605',muzzle:'#7c5c3e',claw:'#3e3732'}];
+// B18: Gletscherbär silbrig blaugrau (schwarze Haare mit weißen Spitzen), Beine und Gesicht dunkler (leg, dunkle Nase), graue Schnauze;
+// Neufundland- und Haida-Gwaii-Schwarzbär schwarz, braune Schnauze, Brustfleck selten (Kopf und Fleck: BAER.HEADS.blk, BAER.MARKS.blk)
+BAER.COATS.glacier=[
+ {id:'bluegrey',name:'Blue-grey',w:4,base:'#69727a',light:'#8d969c',shade:'#4c545b',dark:'#2b3136',muzzle:'#a9a79c',nose:'#1a1716',leg:'#4a5258',claw:'#3a3836'},
+ {id:'silver',name:'Silver Blue',w:2,base:'#7e878d',light:'#a3abb0',shade:'#5e666c',dark:'#363c41',muzzle:'#b6b3a8',nose:'#1a1716',leg:'#565e64',claw:'#3a3836'},
+ {id:'slate',name:'Dark Slate',w:1,base:'#4f565c',light:'#727a80',shade:'#3a4045',dark:'#1e2226',muzzle:'#9a9488',nose:'#141211',leg:'#353b40',claw:'#3a3836'}];
+BAER.COATS.blacknewfoundland=[
+ {id:'black',name:'Winter Black',w:6,base:'#1b1816',light:'#443c35',shade:'#110f0e',dark:'#060505',muzzle:'#957454',claw:'#3e3732'},
+ {id:'blaze',name:'Black, White Blaze',w:1,base:'#1b1816',light:'#443c35',shade:'#110f0e',dark:'#060505',muzzle:'#957454',bib:'#e6e0d2',claw:'#3e3732'},
+ {id:'rusty',name:'Rusty Tips',w:1,base:'#221b17',light:'#56453a',shade:'#161210',dark:'#080606',muzzle:'#987656',claw:'#3e3732'}];
+BAER.COATS.blackhaida=[
+ {id:'black',name:'Island Black',w:6,base:'#181614',light:'#3c3631',shade:'#0f0e0c',dark:'#050404',muzzle:'#7f6248',claw:'#3a332e'},
+ {id:'blaze',name:'Black, White Blaze',w:1,base:'#181614',light:'#3c3631',shade:'#0f0e0c',dark:'#050404',muzzle:'#7f6248',bib:'#e4ddcf',claw:'#3a332e'}];
 // ---------------------------------------------------------------- Eisbär (Bauart H, B14): Eisbär und Pizzly
 // Echtes Tier Eisbär: langer schmaler Kopf, flacher Schädel, der ohne Stirnabsatz in eine lange Schnauze übergeht, Nasenrücken leicht gewölbt
 // („römische Nase“), kleine runde Ohren weit hinten und tief am Kopf, kleine dunkle Augen, große schwarze Nase, schwarze Lippen (schwarze Haut),
