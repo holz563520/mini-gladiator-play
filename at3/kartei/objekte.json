@@ -51798,6 +51798,564 @@
    "name": "Apothecary W",
    "status": "uebernommen",
    "datei": "obj/apotheke-west.json"
+  },
+  {
+   "id": "regen-maniok",
+   "version": 1,
+   "typ": 28300,
+   "kat": "boden",
+   "name": "Cassava Field",
+   "status": "skizze",
+   "datei": "obj/regen-maniok.json"
+  },
+  {
+   "id": "regen-maniok-a",
+   "version": 1,
+   "typ": 28301,
+   "kat": "boden",
+   "name": "Cassava Field B",
+   "status": "skizze",
+   "datei": "obj/regen-maniok-a.json"
+  },
+  {
+   "id": "regen-maniok-b",
+   "version": 1,
+   "typ": 28302,
+   "kat": "boden",
+   "name": "Cassava Field (dug up)",
+   "status": "skizze",
+   "datei": "obj/regen-maniok-b.json"
+  },
+  {
+   "id": "regen-maniok-j",
+   "version": 1,
+   "typ": 28303,
+   "kat": "boden",
+   "name": "Cassava Field",
+   "status": "skizze",
+   "datei": "obj/regen-maniok-j.json"
+  },
+  {
+   "id": "regen-maniok-j-a",
+   "version": 1,
+   "typ": 28304,
+   "kat": "boden",
+   "name": "Cassava Field B",
+   "status": "skizze",
+   "datei": "obj/regen-maniok-j-a.json"
+  },
+  {
+   "id": "regen-maniok-j-b",
+   "version": 1,
+   "typ": 28305,
+   "kat": "boden",
+   "name": "Cassava Field (dug up)",
+   "status": "skizze",
+   "datei": "obj/regen-maniok-j-b.json"
+  },
+  {
+   "id": "regen-pfeffer",
+   "version": 1,
+   "typ": 28306,
+   "kat": "boden",
+   "name": "Pepper Garden",
+   "status": "skizze",
+   "datei": "obj/regen-pfeffer.json"
+  },
+  {
+   "id": "regen-pfeffer-a",
+   "version": 1,
+   "typ": 28307,
+   "kat": "boden",
+   "name": "Pepper Garden (drying)",
+   "status": "skizze",
+   "datei": "obj/regen-pfeffer-a.json"
+  },
+  {
+   "id": "regen-pfeffer-b",
+   "version": 1,
+   "typ": 28308,
+   "kat": "boden",
+   "name": "Pepper Garden (fallen pole)",
+   "status": "skizze",
+   "datei": "obj/regen-pfeffer-b.json"
+  },
+  {
+   "id": "regen-pfeffer-j",
+   "version": 1,
+   "typ": 28309,
+   "kat": "boden",
+   "name": "Pepper Garden",
+   "status": "skizze",
+   "datei": "obj/regen-pfeffer-j.json"
+  },
+  {
+   "id": "regen-pfeffer-j-a",
+   "version": 1,
+   "typ": 28310,
+   "kat": "boden",
+   "name": "Pepper Garden (drying)",
+   "status": "skizze",
+   "datei": "obj/regen-pfeffer-j-a.json"
+  },
+  {
+   "id": "regen-pfeffer-j-b",
+   "version": 1,
+   "typ": 28311,
+   "kat": "boden",
+   "name": "Pepper Garden (fallen pole)",
+   "status": "skizze",
+   "datei": "obj/regen-pfeffer-j-b.json"
+  },
+  {
+   "id": "regen-zuckerrohr",
+   "version": 1,
+   "typ": 28312,
+   "kat": "boden",
+   "name": "Sugarcane Field",
+   "status": "skizze",
+   "datei": "obj/regen-zuckerrohr.json"
+  },
+  {
+   "id": "regen-zuckerrohr-a",
+   "version": 1,
+   "typ": 28313,
+   "kat": "boden",
+   "name": "Sugarcane Field (cut)",
+   "status": "skizze",
+   "datei": "obj/regen-zuckerrohr-a.json"
+  },
+  {
+   "id": "regen-zuckerrohr-b",
+   "version": 1,
+   "typ": 28314,
+   "kat": "boden",
+   "name": "Sugarcane Field (machete)",
+   "status": "skizze",
+   "datei": "obj/regen-zuckerrohr-b.json"
+  },
+  {
+   "id": "regen-zuckerrohr-j",
+   "version": 1,
+   "typ": 28315,
+   "kat": "boden",
+   "name": "Sugarcane Field",
+   "status": "skizze",
+   "datei": "obj/regen-zuckerrohr-j.json"
+  },
+  {
+   "id": "regen-zuckerrohr-j-a",
+   "version": 1,
+   "typ": 28316,
+   "kat": "boden",
+   "name": "Sugarcane Field (cut)",
+   "status": "skizze",
+   "datei": "obj/regen-zuckerrohr-j-a.json"
+  },
+  {
+   "id": "regen-zuckerrohr-j-b",
+   "version": 1,
+   "typ": 28317,
+   "kat": "boden",
+   "name": "Sugarcane Field (machete)",
+   "status": "skizze",
+   "datei": "obj/regen-zuckerrohr-j-b.json"
+  },
+  {
+   "id": "regen-brand",
+   "version": 1,
+   "typ": 28318,
+   "kat": "boden",
+   "name": "Slash-and-Burn Clearing",
+   "status": "skizze",
+   "datei": "obj/regen-brand.json"
+  },
+  {
+   "id": "regen-brand-a",
+   "version": 1,
+   "typ": 28319,
+   "kat": "boden",
+   "name": "Slash-and-Burn (sown)",
+   "status": "skizze",
+   "datei": "obj/regen-brand-a.json"
+  },
+  {
+   "id": "regen-brand-b",
+   "version": 1,
+   "typ": 28320,
+   "kat": "boden",
+   "name": "Slash-and-Burn (cracked pot)",
+   "status": "skizze",
+   "datei": "obj/regen-brand-b.json"
+  },
+  {
+   "id": "regen-plantage",
+   "version": 1,
+   "typ": 28321,
+   "kat": "boden",
+   "name": "Plantation Ground",
+   "status": "skizze",
+   "datei": "obj/regen-plantage.json"
+  },
+  {
+   "id": "regen-plantage-a",
+   "version": 1,
+   "typ": 28322,
+   "kat": "boden",
+   "name": "Plantation Ground B",
+   "status": "skizze",
+   "datei": "obj/regen-plantage-a.json"
+  },
+  {
+   "id": "regen-plantage-b",
+   "version": 1,
+   "typ": 28323,
+   "kat": "boden",
+   "name": "Plantation (split pods)",
+   "status": "skizze",
+   "datei": "obj/regen-plantage-b.json"
+  },
+  {
+   "id": "regen-plantage-c",
+   "version": 1,
+   "typ": 28324,
+   "kat": "boden",
+   "name": "Plantation (latex cup)",
+   "status": "skizze",
+   "datei": "obj/regen-plantage-c.json"
+  },
+  {
+   "id": "regen-huehner",
+   "version": 1,
+   "typ": 28325,
+   "kat": "boden",
+   "name": "Chicken Run",
+   "status": "skizze",
+   "datei": "obj/regen-huehner.json"
+  },
+  {
+   "id": "regen-huehner-a",
+   "version": 1,
+   "typ": 28326,
+   "kat": "boden",
+   "name": "Chicken Run (trough)",
+   "status": "skizze",
+   "datei": "obj/regen-huehner-a.json"
+  },
+  {
+   "id": "regen-huehner-b",
+   "version": 1,
+   "typ": 28327,
+   "kat": "boden",
+   "name": "Chicken Run (broken eggs)",
+   "status": "skizze",
+   "datei": "obj/regen-huehner-b.json"
+  },
+  {
+   "id": "regen-gras",
+   "version": 1,
+   "typ": 28328,
+   "kat": "boden",
+   "name": "Clearing Grass",
+   "status": "skizze",
+   "datei": "obj/regen-gras.json"
+  },
+  {
+   "id": "regen-gras-a",
+   "version": 1,
+   "typ": 28329,
+   "kat": "boden",
+   "name": "Clearing Grass B",
+   "status": "skizze",
+   "datei": "obj/regen-gras-a.json"
+  },
+  {
+   "id": "regen-gras-b",
+   "version": 1,
+   "typ": 28330,
+   "kat": "boden",
+   "name": "Clearing Grass C",
+   "status": "skizze",
+   "datei": "obj/regen-gras-b.json"
+  },
+  {
+   "id": "regen-gras-c",
+   "version": 1,
+   "typ": 28331,
+   "kat": "boden",
+   "name": "Clearing Grass (fresh stump)",
+   "status": "skizze",
+   "datei": "obj/regen-gras-c.json"
+  },
+  {
+   "id": "regen-gras-d",
+   "version": 1,
+   "typ": 28332,
+   "kat": "boden",
+   "name": "Clearing Grass (mossy skull)",
+   "status": "skizze",
+   "datei": "obj/regen-gras-d.json"
+  },
+  {
+   "id": "regen-farn",
+   "version": 1,
+   "typ": 28333,
+   "kat": "boden",
+   "name": "Ferns and Leaf Litter",
+   "status": "skizze",
+   "datei": "obj/regen-farn.json"
+  },
+  {
+   "id": "regen-farn-a",
+   "version": 1,
+   "typ": 28334,
+   "kat": "boden",
+   "name": "Ferns and Leaf Litter B",
+   "status": "skizze",
+   "datei": "obj/regen-farn-a.json"
+  },
+  {
+   "id": "regen-farn-b",
+   "version": 1,
+   "typ": 28335,
+   "kat": "boden",
+   "name": "Ferns (fallen frond)",
+   "status": "skizze",
+   "datei": "obj/regen-farn-b.json"
+  },
+  {
+   "id": "regen-waldboden",
+   "version": 1,
+   "typ": 28336,
+   "kat": "boden",
+   "name": "Jungle Floor",
+   "status": "skizze",
+   "datei": "obj/regen-waldboden.json"
+  },
+  {
+   "id": "regen-waldboden-a",
+   "version": 1,
+   "typ": 28337,
+   "kat": "boden",
+   "name": "Jungle Floor B",
+   "status": "skizze",
+   "datei": "obj/regen-waldboden-a.json"
+  },
+  {
+   "id": "regen-waldboden-b",
+   "version": 1,
+   "typ": 28338,
+   "kat": "boden",
+   "name": "Jungle Floor (fallen log)",
+   "status": "skizze",
+   "datei": "obj/regen-waldboden-b.json"
+  },
+  {
+   "id": "regen-waldboden-c",
+   "version": 1,
+   "typ": 28339,
+   "kat": "boden",
+   "name": "Jungle Floor (mushroom ring)",
+   "status": "skizze",
+   "datei": "obj/regen-waldboden-c.json"
+  },
+  {
+   "id": "regen-kakao",
+   "version": 2,
+   "typ": 28340,
+   "kat": "baum",
+   "name": "Cocoa Tree",
+   "status": "uebernommen",
+   "datei": "obj/regen-kakao.json"
+  },
+  {
+   "id": "regen-kakao-a",
+   "version": 2,
+   "typ": 28341,
+   "kat": "baum",
+   "name": "Cocoa Tree B",
+   "status": "uebernommen",
+   "datei": "obj/regen-kakao-a.json"
+  },
+  {
+   "id": "regen-kautschuk",
+   "version": 2,
+   "typ": 28342,
+   "kat": "baum",
+   "name": "Rubber Tree",
+   "status": "uebernommen",
+   "datei": "obj/regen-kautschuk.json"
+  },
+  {
+   "id": "regen-kautschuk-a",
+   "version": 2,
+   "typ": 28343,
+   "kat": "baum",
+   "name": "Rubber Tree (old)",
+   "status": "uebernommen",
+   "datei": "obj/regen-kautschuk-a.json"
+  },
+  {
+   "id": "regen-trockengestell",
+   "version": 1,
+   "typ": 28344,
+   "kat": "einrichtung",
+   "name": "Drying Rack",
+   "status": "uebernommen",
+   "datei": "obj/regen-trockengestell.json"
+  },
+  {
+   "id": "regen-trockengestell-a",
+   "version": 1,
+   "typ": 28345,
+   "kat": "einrichtung",
+   "name": "Drying Rack (thatched)",
+   "status": "uebernommen",
+   "datei": "obj/regen-trockengestell-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-bambus",
+   "version": 1,
+   "typ": 28346,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-nord-bambus-a",
+   "version": 1,
+   "typ": 28347,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (charms)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-bambus-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-bambus-b",
+   "version": 1,
+   "typ": 28348,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-bambus-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-bambus",
+   "version": 1,
+   "typ": 28349,
+   "kat": "einrichtung",
+   "name": "Bamboo Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-west-bambus",
+   "version": 1,
+   "typ": 28350,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-west-bambus-a",
+   "version": 1,
+   "typ": 28351,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (charms)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-bambus-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-bambus-b",
+   "version": 1,
+   "typ": 28352,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-bambus-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-bambus",
+   "version": 1,
+   "typ": 28353,
+   "kat": "einrichtung",
+   "name": "Bamboo Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-sued-bambus",
+   "version": 1,
+   "typ": 28354,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-sued-bambus-a",
+   "version": 1,
+   "typ": 28355,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (charms)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-bambus-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-bambus-b",
+   "version": 1,
+   "typ": 28356,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-bambus-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-bambus",
+   "version": 1,
+   "typ": 28357,
+   "kat": "einrichtung",
+   "name": "Bamboo Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-ost-bambus",
+   "version": 1,
+   "typ": 28358,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-bambus.json"
+  },
+  {
+   "id": "pferch-zaun-ost-bambus-a",
+   "version": 1,
+   "typ": 28359,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (charms)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-bambus-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-bambus-b",
+   "version": 1,
+   "typ": 28360,
+   "kat": "einrichtung",
+   "name": "Bamboo Fence (broken)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-bambus-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-bambus",
+   "version": 1,
+   "typ": 28361,
+   "kat": "einrichtung",
+   "name": "Bamboo Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-bambus.json"
   }
  ]
 }
