@@ -178,6 +178,16 @@ const ARCTO={head:'arcto',szK:.88,L:39,leg:1.34,bulk:.96,hump:2.2,belly:.2,neck:
 const B15_OFF=typeof location!=='undefined'&&/[?&]baerB15=0/.test(location.search);
 if(!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.cave=CAVE;SHAPES_BY.shortfaced=ARCTO;
  SHAPES_BY.arctotherium={...ARCTO,mark:'arcto',szK:.85,L:43,leg:1.24,bulk:1.16,hump:3,belly:1.4,neck:13,headS:1.2,snout:.62,ear:.85,stop:1.4,claw:4,shag:.6,legW:1.16};}
+// B16 Kragenbären 2 (Phase C, nur Gestalt und Fell; Kopf, Krause und V über BAER.HEADS.moon und BAER.MARKS.moon): Formosa-Kragenbär (schlank,
+// mittlere Krause, breites weißes V, weißes Kinn), Indochina-Kragenbär (Tropenbär: kurzes glänzendes Fell, kleine Krause, cremefarbener
+// Halbmond, hellbraune Schnauze, kein weißes Kinn), Tibet-Kragenbär (sehr langes, wolliges Fell mit Unterwolle, mächtige Krause, die Ohren
+// stecken halb im Fell). Vorhandene Sorten bleiben unverändert.
+// Notausschalter ?baerB16=0: die drei Sorten gelten wieder als nicht gebaut (alter Stand)
+const B16_OFF=typeof location!=='undefined'&&/[?&]baerB16=0/.test(location.search);
+if(!B16_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.moonformosa={...MOON,ruff:1,vW:1.25,L:38.5,bulk:.91,hump:.25,headS:1.02,snout:.82,ear:1.42,claw:2.9,shag:.65,legW:.94,tail:.55};
+ SHAPES_BY.moonindochina={...MOON,ruff:.72,vW:.95,chin:0,L:39,bulk:.92,hump:.2,belly:.2,headS:1.02,snout:.86,ear:1.44,claw:3,shag:.45,legW:.94,tail:.55};
+ SHAPES_BY.moontibet={...MOON,ruff:1.8,vW:.9,L:40.5,bulk:1,hump:.5,belly:.5,headS:1.06,snout:.78,ear:1.28,claw:3.1,shag:1.6,legW:.98,tail:.7};}
 // B20 Braunbären Europa 2 und Afrika (Bauart G, Kopf 'br'). Karpatenbär: größter Bär Europas, schwer, großer breiter Kopf, dichtes dunkles Fell.
 // Kaukasischer Braunbär: kräftiger Nacken, wechselhaftes Fell, oft heller Schulterfleck (Fellfarbe patch über BAER.MARKS.patch).
 // Atlasbär: gedrungen, kurzer Kopf, zottelig, schwarzbraun mit rötlichem Bauch (Fellfarbe belly, nur der Rumpf liest sie) und weißer Schnauze.

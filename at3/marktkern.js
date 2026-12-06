@@ -18,6 +18,7 @@
 // N10d2b: raub {id, schl} (Schlüssel einer echten Reise wie bei ladung) → markt {id, tag, raub: {waren, wert, an} oder null}; die Ladung kommt am Ziel nicht an.
 // N10d2b2: sabotage {id, k, l} → markt {id, tag, sab: {n, weg, wert} oder null} (sabotageAn).
 // N15c: Stadtrechnung (stadtrechnung.js) am Haken M.nach: Antwort „markt“ trägt stadt {staende, laune, arbeit, elend, vices}, Spielstand mit dem Marktstand (o.s). ?n15c=0 aus.
+// N16a: hebel {id, op, k, kid (Kennung von Betrieb oder Versteck), …} → markt {id, tag, heb} (hebelAn): Wirtschaft manipulieren (aufkaufen, verkaufen, überschwemmen, Betriebe, künstlicher Mangel). ?n16a=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -72,6 +73,36 @@ function sabotageAn(k,l){var r={n:0,weg:[],wert:0},G=M.NG,o=k*G,von=M.tag[k],fl=
   else if(e.g!=null){var q=MD.gi[e.g];if(q!=null&&MK.sabotage(M,k,q,a*M.an[o+q],von,von+t))r.n++}
   else if(e.geb!=null){var B=MK.gebAus(MD,String(e.geb)),S={};Object.keys(B).forEach(function(w){var g=MD.wg[w];S[g]=(S[g]||0)+B[w]});Object.keys(S).forEach(function(g){if(MK.sabotage(M,k,+g,a*S[g],von,von+t))r.n++})}});
  ST.sab=(ST.sab|0)+r.n;return r}
+// N16a Wirtschaft manipulieren. Preise wie der Einkauf (Grundpreis der Ware × Faktor ihrer Gruppe); große Mengen bewegen den Preis: Kauf zum Mittel aus heutigem Preis und
+// dem Zielpreis nach dem Kauf (höchstens teurer), Verkauf zum Mittel mit dem Zielpreis danach (höchstens billiger). Betriebe = Leitgebäude der Ortsbilanz (rezepte.json).
+// Rechnet nur auf Anfrage für einen Ort (eine Handvoll Gruppen und Gebäude), nichts je Tag außer den kleinen Listen in markt.js.
+var N16A=!/[?&]n16a=0/.test(Q);
+function wPreis(k,w){var g=MD.wg[w],W=MD.W[w];if(g==null||!W)return null;var o=k*M.NG+g,f=M.f[k];return{g:g,b:W.preis||1,p:M.p[o],v:M.v[o],an:M.an[o]*f,be:M.be[o]*f}}
+function zielNach(x,dv){return MK.ziel(MD.MJ,Math.max(0,x.v+dv),x.an,x.be)}
+function hebelInfo(k){var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss(MD,LW,b),t=M.tag[k],W=[],B=[];
+ Object.keys(fl.waren).forEach(function(w){var x=wPreis(k,w);if(!x)return;var e=fl.waren[w];W.push({id:w,name:MD.W[w].name,g:MD.GR[x.g].id,b:x.b,p:Math.round(x.p*1000)/1000,v:Math.floor(x.v),an:e.an*M.f[k],be:e.be*M.f[k],
+  zKauf:Math.round(zielNach(x,-x.v)*1000)/1000,zFlut:Math.round(zielNach(x,x.be*10)*1000)/1000})});
+ W.sort(function(a,c){return(c.be+c.an)-(a.be+a.an)||(a.id<c.id?-1:1)});
+ (b.leit||[]).forEach(function(l){var R=MK.gebAus(MD,l.id),aus=[],wert=0,basis=0,pm=9;Object.keys(R).forEach(function(w){var x=wPreis(k,w);if(!x)return;aus.push([w,R[w]]);wert+=R[w]*x.b*x.p;basis+=R[w]*x.b;if(x.p<pm)pm=x.p});
+  if(aus.length)B.push({typ:l.id,name:l.name,n:l.n|0,aus:aus,wert:wert,basis:basis,pmin:Math.round(pm*1000)/1000})});
+ return{k:k,tag:t,name:r.name,waren:W.slice(0,16),betriebe:B.slice(0,12),verstecke:MK.verstecke(M,k).map(function(v){var p=M.p[k*M.NG+v.g];return{id:v.id,g:MD.GR[v.g].id,m:v.m,bis:v.bis,p0:v.p0,p:p,gewinn:Math.floor(v.m*MD.GR[v.g].basis*Math.max(0,p-v.p0))}}),
+  flut:gid(MK.zufuhrAktiv(M,k,t)),sab:gid(MK.sabAktiv(M,k,t))}}
+function gid(o){var r={};Object.keys(o).forEach(function(g){r[MD.GR[+g].id]=o[g]});return r}
+function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k);if(!M.hat[k]||(H&&PH===0))return null;
+ if(op==='info')return hebelInfo(k);
+ var x=d.w!=null?wPreis(k,String(d.w)):null,m=Math.max(0,+d.m||0),t=M.tag[k];
+ if(op==='kauf'){if(!x||!(m>0))return null;var mm=Math.min(m,Math.max(0,Math.floor(x.v)));if(!(mm>0))return{m:0,gold:0};var kost=function(q){return Math.ceil(q*x.b*(x.p+Math.max(x.p,zielNach(x,-q)))/2)};
+  var gm=d.gmax!=null?Math.max(0,+d.gmax||0):Infinity;if(kost(mm)>gm){var lo=0,hi=mm;for(var it=0;it<24&&hi-lo>1;it++){var mi=Math.floor((lo+hi)/2);if(kost(mi)<=gm)lo=mi;else hi=mi}mm=lo;if(!(mm>0))return{m:0,gold:0,arm:1}}   // gmax: höchstens so viel Gold
+  var z=Math.max(x.p,zielNach(x,-mm));MK.vorratWeg(M,k,x.g,mm);return{m:mm,gold:kost(mm),p:x.p,ziel:z}}
+ if(op==='verkauf'||op==='dazu'){if(!x||!(m>0))return null;var z2=Math.min(x.p,zielNach(x,m));MK.vorratDazu(M,k,x.g,m);return{m:m,gold:op==='dazu'?0:Math.floor(m*x.b*(x.p+z2)/2),p:x.p,ziel:z2}}
+ if(op==='flut'){var tg=Math.max(1,Math.min(30,d.t|0));if(!x||!(m>0))return null;if(!MK.zufuhr(M,k,x.g,m/tg,t,t+tg))return null;var dump=Math.max(0.1,Math.min(1,+d.dump||0.5));
+  return{m:m,bis:t+tg,gold:Math.floor(m*x.b*x.p*dump),p:x.p,ziel:zielNach(x,x.be*tg)}}
+ if(op==='halten'){var L=[];(Array.isArray(d.l)?d.l.slice(0,6):[]).forEach(function(e){var g=MD.wg[String(e[0])];if(g!=null&&+e[1]>0)L.push([g,+e[1]])});MK.halten(M,k,d.kid|0,L);return{ok:1,n:L.length}}
+ if(op==='mangel'){if(!x)return null;var a=Math.max(0,Math.min(0.9,+d.anteil||0)),tg2=Math.max(1,Math.min(30,d.t|0)),mv=Math.floor(x.v*a);if(!(mv>0))return{m:0};
+  var gm=MK.verstecken(M,k,x.g,mv,t+tg2,d.kid|0);return{m:gm,bis:t+tg2,p:x.p,ziel:zielNach(x,-gm),wert:Math.floor(gm*x.b*x.p)}}
+ if(op==='beute'){var V=MK.versteckHolen(M,d.kid|0);if(!V)return null;var gr=MD.GR[V.g],p=M.p[V.k*M.NG+V.g];MK.vorratDazu(M,V.k,V.g,V.m);   // freigegeben: Ware zum heutigen Preis auf den Markt, Spieler bekommt (Anteil vom) Aufschlag
+  return{m:V.m,g:gr.id,gold:Math.floor(V.m*gr.basis*Math.max(0,p-V.p0)),p:p,p0:V.p0}}
+ return null}
 var EKA=!/[?&]n12b2=0/.test(Q),ZK=null;
 function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xffffff,i)}var k=ZK.get(z);return k==null?-1:k}
 // N15e3a: Problemwert je Ware (stadtrechnung.js, 0–100) für die Apotheke; ohne Stadtrechnung oder keine Vice-Ware 0
@@ -142,6 +173,7 @@ function nachricht(d){
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
  else if(d.art==='raub'){var R=null;if(H&&M&&PH>0&&Array.isArray(d.schl)){R=HA.raub(MD,M,H,d.schl.map(Number));ST.raub=(ST.raub|0)+(R?1:0)}antwort({art:'markt',id:d.id,gen:gen,tag:T,raub:R})}   // N10d2b: Überfall, Ladung weg (handel.raub)
  else if(d.art==='sabotage'){var SR=null;if(M&&d.k>=0&&d.k<n&&Array.isArray(d.l)){if(!H)vor(d.k|0);if(M.hat[d.k|0])SR=sabotageAn(d.k|0,d.l.slice(0,8))}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,sab:SR})}   // N10d2b2: Sabotage-Folgen (Angebot weniger auf Zeit, Vorrat weg)
+ else if(d.art==='hebel'){var HR=null;if(N16A&&(!H||PH>0)){try{HR=hebelAn(d)}catch(x){ST.hebFehler=String(x&&x.message||x)}if(HR)ST.heb=(ST.heb|0)+1}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,heb:HR})}   // N16a
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
  else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
  else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten

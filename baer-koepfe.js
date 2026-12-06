@@ -480,6 +480,17 @@ BAER.COATS.moonjapan=[
 BAER.COATS.moonussuri=[
  {id:'black',name:'Long Black',w:5,base:'#1d1a18',light:'#47403a',shade:'#121010',dark:'#070606',muzzle:'#a08a6c',bib:'#efe9dc',claw:'#5e554c'},
  {id:'rusty',name:'Rusty Tips',w:1,base:'#2a211c',light:'#584536',shade:'#1a1411',dark:'#0b0908',muzzle:'#a8906e',bib:'#ebe2d0',claw:'#5e554c'}];
+// B16: Formosa-Kragenbär schwarz mit breitem, gelblich weißem V und weißem Kinn; Indochina-Kragenbär glänzend schwarz, kurz, cremefarbener
+// Halbmond, hellbraune Schnauze; Tibet-Kragenbär lang und wollig, braune Spitzen in der Unterwolle, seltener ganz braun
+BAER.COATS.moonformosa=[
+ {id:'black',name:'Black',w:5,base:'#1b1917',light:'#403a35',shade:'#11100e',dark:'#060505',muzzle:'#9c8468',bib:'#efe6cc',claw:'#5a5148'},
+ {id:'yellowv',name:'Black, Yellow V',w:2,base:'#1d1a17',light:'#433b34',shade:'#12100e',dark:'#070605',muzzle:'#a08664',bib:'#e8d6a4',claw:'#5a5148'}];
+BAER.COATS.moonindochina=[
+ {id:'glossy',name:'Glossy Black',w:5,base:'#181615',light:'#4c4540',shade:'#0f0e0d',dark:'#050404',muzzle:'#a8865e',bib:'#e6d6b0',claw:'#4e4640'},
+ {id:'brownmuzzle',name:'Black, Tan Face',w:2,base:'#1a1716',light:'#48403a',shade:'#100e0d',dark:'#060505',muzzle:'#b8946a',bib:'#e2cfa4',claw:'#4e4640'}];
+BAER.COATS.moontibet=[
+ {id:'woolly',name:'Woolly Black',w:5,base:'#221d19',light:'#56493c',shade:'#16120f',dark:'#080706',muzzle:'#9a846a',bib:'#ebe3d2',claw:'#5e554c'},
+ {id:'brown',name:'Woolly Brown',w:2,base:'#3a2b20',light:'#685038',shade:'#261c15',dark:'#110c08',muzzle:'#a68c6c',bib:'#e6dcc6',claw:'#5e554c'}];
 // ---------------------------------------------------------------- Schwarzbär (Bauart F, B13): Östlicher Schwarzbär, Zimtbär, Kermodebär
 // Echtes Tier: gerades „römisches“ Profil ohne Stirnabsatz (die Stirn läuft in einer Linie in den Nasenrücken), längere, schmal zulaufende
 // helle (hellbraune) Schnauze, hohe, aufrechte, etwas spitz-ovale Ohren oben auf dem Kopf (größer als beim Braunbären), kleine Augen,

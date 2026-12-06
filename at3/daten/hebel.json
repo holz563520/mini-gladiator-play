@@ -1,0 +1,11 @@
+{
+ "format": 1,
+ "hinweis": "N16a Wirtschaft manipulieren (AT3_NEUAUSRICHTUNG.md 9a.2): Aufkaufen, Überschwemmen, Betriebe kaufen, künstlicher Mangel. Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben. kaufAnteile = wählbare Anteile des Vorrats beim Aufkaufen; verkaufAnteile = Anteile des eigenen Lagers; flutTage = über so viele Tage kommt die Ware an, flutDump = Anteil des heutigen Preises, den der Spieler beim Überschwemmen bekommt; betrieb: preisTage = Kaufpreis in Tageswerten zum heutigen Preis, marge = Anteil des Tageswerts zum Grundpreis als täglicher Ertrag, pleiteP = Preisfaktor, unter dem Betriebe der Ware als pleite gelten, pleiteRabatt = Kaufpreis dann mal diesem Faktor; mangel: anteil = versteckter Anteil des Vorrats, tage = Dauer, bestechungGrund + bestechungAnteil × Wert des versteckten Vorrats = Bestechung, beuteAnteil = Anteil des Aufschlags (Preisanstieg seit dem Verstecken × Menge), der beim Spieler bleibt, wenn er den Vorrat freigibt (die Ware geht dann zum heutigen Preis auf den Markt; der Rest geht an Lagerverwalter und Händler).",
+ "kaufAnteile": [0.1, 0.25, 0.5, 1],
+ "verkaufAnteile": [0.25, 0.5, 1],
+ "flutTage": 5,
+ "flutDump": 0.5,
+ "betrieb": {"preisTage": 30, "marge": 0.4, "pleiteP": 0.6, "pleiteRabatt": 0.5, "liefer": [100, 50, 0]},
+ "mangel": {"anteil": 0.5, "tage": 7, "bestechungGrund": 20, "bestechungAnteil": 0.1, "beuteAnteil": 0.6},
+ "maxWaren": 10
+}
