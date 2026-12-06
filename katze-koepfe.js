@@ -43,6 +43,7 @@ K.HEADS.lion=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,
  poly(c,[[2.4,-5.6+.3*mn],[5,-5.2+.9*mn],[7,-4.4+1.5*mn],[7,-3.6+1.5*mn],[4.8,-4.3+.9*mn],[2.4,-4.6+.3*mn]],mix(dark,shade,.35));// Braue: schräg nach vorn unten, tiefer beim Drohen
  disk(c,-2+ex,-6.9+ey,2.9*e*er,base);disk(c,-1.9+ex,-6.6+ey,1.7*e*er,mix(mz,shade,.55));// nahes Ohr
  seg(c,-3.9+ex,-8.6+ey+eb,-4.6+ex,-5.6+ey,.9*e,mix(dark,'#000000',.2));// schwarzer Rand hinten am Ohr
+ if(col.earTip)disk(c,-2.5+ex,-8.9+ey+eb*.6,1.25*e*er,col.earTip);// schwarze Ohrspitze (Kaplöwe, KA18; nur wenn das Fell sie hat)
 };
 
 // Löwe von vorn (KA2b, für das Wenden über die Vorderansicht): breiter Schädel, runde Ohren links und rechts, breiter gerader Nasenrücken,
@@ -52,7 +53,7 @@ K.HEADS.lion=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,
 K.HEADS_FRONT.lion=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,e=SH.ear,f=o.f||F0,m=f.mouth||0,lp=f.lip||0,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),line='#2a1c16',zahn='#f4eedc';
  const mn=Math.min(1,.3+Math.max(lp,m*.85,eb*.6)),fang=Math.max(m,lp*.8);// Drohen (01.12.2026)
  const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.2,ex=yw*2,dn=Math.max(0,Math.min(2,-(o.pitch||0)*4)),my=2.2+dn,pd=2.5+.5*SH.snout,h=m>=.03?1+5.4*m:0,lu=lp*1.1;
- const ear=sd=>{const far=sd*yw<0?1-.28*Math.abs(yw):1,x=sd*(5.7+1.5*eb)-yw*1.3,y=-6.3+2.4*eb-.5*ef;disk(c,x,y,2.9*e*far,base);disk(c,x-sd*.3,y+.5,1.7*e*far,mix(mz,shade,.55));rr(c,x+sd*1.6*e*far-.4,y-1.4,.9,2.2,mix(dark,'#000000',.2));};
+ const ear=sd=>{const far=sd*yw<0?1-.28*Math.abs(yw):1,x=sd*(5.7+1.5*eb)-yw*1.3,y=-6.3+2.4*eb-.5*ef;disk(c,x,y,2.9*e*far,base);disk(c,x-sd*.3,y+.5,1.7*e*far,mix(mz,shade,.55));rr(c,x+sd*1.6*e*far-.4,y-1.4,.9,2.2,mix(dark,'#000000',.2));if(col.earTip)disk(c,x+sd*.6*e*far,y-2*e*far,1.2*e*far,col.earTip);};
  ear(yw>0?-1:1);ear(yw>0?1:-1);// fernes Ohr zuerst
  poly(c,[[-5.8,-6.2],[5.8,-6.2],[8,-1.6],[7.6,3],[4.8,6.4],[-4.8,6.4],[-7.6,3],[-8,-1.6]],base);disk(c,0,-1,7.6,base);// Schädel und Backen
  poly(c,[[-7.2,3.6],[-4.6,6.4],[4.6,6.4],[7.2,3.6],[4.8,5.4],[-4.8,5.4]],mix(base,shade,.6));// Schatten unter den Backen
@@ -93,6 +94,15 @@ K.COATS.asiatic=[
 K.COATS.tsavo=[
  {id:'pale',name:'Pale sand',w:5,base:'#bd9b66',light:'#e4d2ae',shade:'#97784a',dark:'#5e4a2e',muzzle:'#f1e9d8',nose:'#4a3228',mane:'#a88a5a',maneDark:'#8a6e44',eye:'#d0a030',tuft:'#2e2318'},
  {id:'dusty',name:'Dusty',w:3,base:'#b49568',light:'#dccaa8',shade:'#8f744c',dark:'#594630',muzzle:'#eee6d6',nose:'#45302a',mane:'#9c8058',maneDark:'#7e6644',eye:'#c99a30',tuft:'#2a2016'}];
+// Fell der Löwen 3 (KA18), passend zu den Nahaufnahmen (KATZE_NAH Sorten whitelion, cape). Weißer Löwe cremeweiß, Mähne heller als das Fell, rosa Nase,
+// blaugraue (häufiger) oder goldene Augen, Schwanzquaste hellbraun. Kaplöwe gelbbraun, Mähne außen tiefschwarz, innen ein hellerer Kranz ums Gesicht,
+// schwarze Quaste und Ohrspitzen (earTip).
+K.COATS.whitelion=[
+ {id:'blue',name:'Blue-eyed',w:5,base:'#e4dac2',light:'#f5efe2',shade:'#c6b99c',dark:'#968769',muzzle:'#f7f3ea',nose:'#d79e94',mane:'#efe7d2',maneDark:'#cdbf9e',eye:'#93abbb',tuft:'#a89676'},
+ {id:'gold',name:'Golden-eyed',w:3,base:'#e7dbbd',light:'#f6efdf',shade:'#c9b996',dark:'#9a8865',muzzle:'#f7f2e8',nose:'#d4978c',mane:'#f0e6cc',maneDark:'#d0bf97',eye:'#c9a040',tuft:'#9c8866'}];
+K.COATS.cape=[
+ {id:'black',name:'Black-maned',w:6,base:'#b48a52',light:'#dcc192',shade:'#8a6436',dark:'#4a3420',muzzle:'#efe5d0',nose:'#33241c',mane:'#9a7646',maneDark:'#15110d',eye:'#c8922c',tuft:'#141010',earTip:'#15110d'},
+ {id:'dusky',name:'Dusky',w:3,base:'#a9845a',light:'#d4bb94',shade:'#82623c',dark:'#463222',muzzle:'#ece2cd',nose:'#2e211b',mane:'#6e5232',maneDark:'#110e0b',eye:'#c28c2a',tuft:'#100d0b',earTip:'#110e0b'}];
 // ---------------------------------------------------------------- Tiger (Bauart B, KA9). Echtes Tier: runder Kopf, kürzere Schnauze als der Löwe, weißer Backenbart, der seitlich
 // und nach unten absteht, weiße Flecken über den Augen, weiße Schnauze und weißes Kinn, rosa Nase, gelbe Augen, schwarze Ohrrückseiten mit weißem Fleck,
 // Streifen auf Stirn (Doppelbögen), an der Schläfe hinter dem Auge und quer über die Backen. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche Zähne).
@@ -176,6 +186,10 @@ K.COATS.leopard=[
  {id:'forest',name:'Deep forest',w:2,base:'#b9813c',light:'#eadcbc',shade:'#8f5f26',dark:'#523515',muzzle:'#f0e6d2',nose:'#c08074',mane:'#eadcbc',maneDark:'#b9813c',eye:'#c9ad36',tuft:'#18110b',pat:'#18110b'}];
 K.COATS.blackpanther=[
  {id:'black',name:'Black',w:1,base:'#2b2521',light:'#3a332d',shade:'#1b1714',dark:'#0d0b0a',muzzle:'#3c352f',nose:'#221a16',mane:'#3a332d',maneDark:'#2b2521',eye:'#cfc43c',tuft:'#0b0908',pat:'#141110'}];
+// Persischer Leopard (KA18): hell graugelb, dunkel graubraune Rosetten, passend zur Nahaufnahme (KATZE_NAH Sorte persian).
+K.COATS.persian=[
+ {id:'pale',name:'Pale grey',w:5,base:'#b9a98c',light:'#ece5d6',shade:'#8f8068',dark:'#5a4e3c',muzzle:'#f3ecdf',nose:'#c09088',mane:'#ece5d6',maneDark:'#b9a98c',eye:'#c2b04a',tuft:'#2e261e',pat:'#2e271f'},
+ {id:'sandy',name:'Sandy grey',w:3,base:'#c0a682',light:'#efe6d4',shade:'#967c58',dark:'#5e4c34',muzzle:'#f4ede0',nose:'#c48e84',mane:'#efe6d4',maneDark:'#c0a682',eye:'#c7b244',tuft:'#2a2118',pat:'#30261b'}];
 // ---------------------------------------------------------------- Jaguar (Bauart D, KA11). Echtes Tier: sehr großer, breiter, fast viereckiger Kopf mit
 // kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbe Augen, weiße Schnauze und Kehle; auf Stirn und
 // Scheitel dichte kleine Flecken, auf Backe und Schläfe größere, dazu eine dunkle Linie vom Mundwinkel nach hinten. Grundform und Mimik vom Löwenkopf

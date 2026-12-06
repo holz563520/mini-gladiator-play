@@ -92,6 +92,12 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
  masai:{leg:1.06,bulk:.98,chest:1.02,tuck:1.1,wither:.9,neck:14.5,headS:1.04,mane:1.05,maneBelly:.18,legW:.98},
  asiatic:{leg:.97,bulk:.97,chest:1,tuck:1.05,wither:1.4,headS:.98,ear:1.12,mane:.58,maneBelly:0,tail:1.05,tuft:1.4,fold:1},
  tsavo:{L:43,leg:1.09,bulk:.88,chest:.98,tuck:1.4,wither:1.3,neck:14.5,headS:1,snout:1.06,ear:1.08,mane:0,maneBelly:0,stub:1,legW:.95,tuft:.85},
+// Löwen 3 (KA18, Regel 7: echtes Tier). Weißer Löwe: ein Südafrikanischer Löwe mit hellem Fell (Leuzismus, kein Albino): Gestalt eines kräftigen
+// Steppenlöwen, gerader Rücken, volle Mähne cremeweiß bis hellgelb mit kaum Bauchmähne, blaugraue oder goldene Augen, rosa Nase. Kaplöwe: der größte
+// Löwe, schwer und tief gebaut, sehr breiter Kopf, riesige tiefschwarze Mähne über Schultern und Brust bis unter den ganzen Bauch, heller Kranz ums
+// Gesicht (inneres Mähnenbüschel hell, äußeres schwarz), schwarze Ohrspitzen (Fell earTip, katze-koepfe.js). Kopf: der bedrohliche Löwenkopf.
+ whitelion:{leg:1.02,bulk:1,chest:1.04,tuck:1.05,wither:1.1,neck:14.2,headS:1.04,mane:1.02,maneBelly:.28,legW:1},
+ cape:{L:44,leg:.97,bulk:1.1,chest:1.1,tuck:.85,wither:1.8,neck:14,headS:1.15,mane:1.28,maneBelly:1.15,legW:1.06,paw:1.06},
 // Tiger (KA9, Regel 7: echtes Tier): langer, tief hängender Rumpf, gerader Rücken mit wenig Widerrist, schwere Vorderhand, keine Mähne, sehr langer Schwanz
 // mit schwarzer Spitze statt Quaste, runder Kopf mit kürzerer Schnauze; Streifen je Tier (pat, patN Zahl, patW Breite, patL Länge), Backenbart (ruff).
 // Bengaltiger: schlank-muskulös, kräftig orange, viele schmale schwarze Streifen. Sibirischer Tiger: größer, dicker (Winterfell), heller, weniger und
@@ -103,6 +109,9 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // patN Zahl, patS Größe). Schwarzer Panther: dieselbe Gestalt (ein schwarzer Leopard), etwas schlanker, Muster scheint nur dunkel durch.
  leopard:{head:'leopard',L:46,leg:.86,bulk:.98,chest:1.02,tuck:.95,wither:.5,neck:12.5,headS:1.1,snout:.8,ear:.74,tail:1.3,tailW:1.25,mane:0,maneBelly:0,legW:1.08,paw:1.06,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.06,.2,.5]},
  blackpanther:{head:'leopard',L:46,leg:.87,bulk:.95,chest:1,tuck:1.05,wither:.5,neck:12.5,headS:1.08,snout:.8,ear:.74,tail:1.32,tailW:1.2,mane:0,maneBelly:0,legW:1.05,paw:1.04,tuft:.3,pat:'rosette',patN:16,patS:1,legL:[.04,.1,.25]},
+// Persischer Leopard (KA18): der größte Leopard, schwerer und länger als der Afrikanische, dickes langes Winterfell (dickerer Rumpf, sehr dicker buschiger
+// Schwanz), großer Kopf; hell graugelb mit großen, weit stehenden Rosetten (weniger, größere: patN, patS).
+ persian:{head:'leopard',L:48,leg:.88,bulk:1.05,chest:1.05,tuck:.8,wither:.6,neck:12.8,headS:1.13,snout:.82,ear:.72,tail:1.28,tailW:1.5,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.3,pat:'rosette',patN:12,patS:1.32,legL:[.07,.22,.52]},
 // Jaguar (KA11, Regel 7: echtes Tier): gedrungen und schwer, tiefe breite Brust, kurze sehr dicke Beine und große Pranken, kurzer dicker Schwanz (reicht kaum
 // bis zum Sprunggelenk hinab), sehr großer, breiter Kopf mit kräftigem Kiefer und kurzer Schnauze, kleine runde Ohren; wenige große, eckige Rosetten mit
 // ein bis vier Punkten in der Mitte (pat 'jaguar'), Vollflecken an Rückgrat, Beinen und weißem Bauch. Pantanal-Jaguar: größer, massiger, Stiernacken, heller.
@@ -165,7 +174,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId=FIRST,seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=KATZE.COATS[B.id]||KATZE.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.94+r()*.12,colors={};for(const k of COLKEYS)colors[k]=FURKEYS.includes(k)?shadeHex(coat[k],f):coat[k];if(coat.pat)colors.pat=coat.pat;// Musterfarbe (Tiger, KA9)
+ const f=.94+r()*.12,colors={};for(const k of COLKEYS)colors[k]=FURKEYS.includes(k)?shadeHex(coat[k],f):coat[k];if(coat.pat)colors.pat=coat.pat;if(coat.earTip)colors.earTip=coat.earTip;// Musterfarbe (Tiger, KA9), schwarze Ohrspitzen (Kaplöwe, KA18)
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk),mane=.86+r()*.28;
  return {id:'katze-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:'Male',ageYears:4+Math.floor(r()*9),
   groesse,bulk,height:sz.height,length:sz.length,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,mane,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
