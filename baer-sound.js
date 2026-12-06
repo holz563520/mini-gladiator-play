@@ -63,12 +63,12 @@ const PACK_BAUART={
  I:{grF:55,roarF:[80,130,65],roarLen:2,roarFry:.9,painF:200,deathF:70,fs:.82,huffLp:700,roarVol:1.2}};
 // Einzelne Sorten mit eigener Note (weitere trägt Phase C ein)
 B.SOUND_BY=Object.assign(B.SOUND_BY||{},{
- kodiak:{fs:.9,roarLen:1.8},alaska:{fs:.92},grizzly:{roarFry:.85},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
+ kodiak:{fs:.9,roarLen:1.8},alaska:{fs:.92},grizzly:{roarFry:.85,roarVol:1.1,roarLen:1.6},mexicangrizzly:{fs:1.02,roarFry:.82},californiagrizzly:{fs:.94,roarFry:.85,roarLen:1.7,roarVol:1.1},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
  sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.05,roarF:[120,190,100]},
  marsican:{roarVol:.7,huffN:3},cantabrian:{fs:1.04},pyrenean:{roarLen:1.35},
  carpathian:{fs:.96,roarLen:1.6},caucasian:{roarFry:.8},atlas:{roarVol:1.1,roarFry:.82},
  gobi:{fs:1.08,roarVol:.75,huffN:4},isabelline:{roarLen:1.3,fs:1.02},syrian:{roarFry:.76,fs:1.03},
- tianshan:{roarLen:1.2},tibetanblue:{roarFry:.84,huffN:4},siberian:{fs:.95,roarLen:1.5,roarVol:.9},
+ tianshan:{roarLen:1.2},tibetanblue:{roarFry:.84,huffN:4},siberian:{fs:.95,roarLen:1.5,roarVol:.9},/* B24: Grizzly laut, rau und lang, Mexikanischer heller, Kalifornischer tief und lang */
  ussuribrown:{fs:.94,roarFry:.8,roarLen:1.3},kamchatka:{fs:.9,roarLen:1.6,roarVol:.8,huffN:4},abc:{fs:.97,hiss:.3}});// B23: Ussuri tief und rau, Kamtschatka sehr tief, lang, gemütlicher, ABC mit etwas Eisbärenfauchen// B22: Tien-Shan längeres Brüllen, Blaubär rau mit viel Schnaufen, Sibirischer tief, lang, laut
 // B21: Gobibär hell, leiser, viel Schnaufen; Isabellbär langes Brüllen; Syrischer rau
 // B20: Karpatenbär tief und lang, Kaukasischer rau, Atlasbär laut und rau// B19: Abruzzenbär gutmütig und leiser, Kantabrischer leichtfüßig, Pyrenäenbär kürzeres Brüllen

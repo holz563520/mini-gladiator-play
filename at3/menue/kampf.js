@@ -26,6 +26,7 @@ AT3ED.menue('kampf',function(el){
   {titel:'Tiere',seiten:[
    ['stier-editor.html','Stiere und Ochsen (Testdatei)','20 Rassen als Stier und Ochse: Körper, Hörner, Kampf- und Zugwerte, Bewegung, Stall und Pferch, Laute, Messung'],
    ['katze-editor.html','Katzen-Editor','Löwen, Tiger und alle Raubkatzen: Sorten, Körper, Haltungen, Messung (Testdatei KA1)'],
+   ['loewe-editor.html','Löwen-Editor','Löwe aus 1.0: Gliedmaße abreißen im Kampf mit Nahaufnahme im Gleichlauf, Galerie aller Glieder (L2)'],
    ['katze-kampf.html','Katzen-Kampf-Editor','Raubkatzen gegen Menschen: Ansprung, Prankenhieb, Würgebiss, Mähne als Schutz (Testversion KA3a)'],
    ['stier-kampf.html','Stier-Kampf-Editor','Stiere und Ochsen gegen Menschen: Ziel fassen, Anlauf, Umrammen, Streifen, Verfehlen, Wand, Nachsetzen (Testversion ST3a1)'],
    ['baer-kampf.html','Bären-Kampf-Editor','Bären gegen Menschen, Hunde und andere Bären (Testversion B3a)'],

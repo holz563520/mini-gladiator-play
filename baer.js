@@ -224,6 +224,16 @@ if(!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OF
  SHAPES_BY.ussuribrown={L:44.5,leg:1,bulk:1.04,hump:4.4,belly:.4,neck:13,headS:1.1,snout:1.14,ear:.95,stop:.6,claw:3.6,shag:1.1,legW:1.04};
  SHAPES_BY.kamchatka={szK:.96,L:46,leg:.99,bulk:1.13,hump:4.7,belly:1.1,neck:13,headS:1.24,snout:.92,ear:.9,stop:1.15,claw:3.7,shag:1.2,legW:1.09};
  SHAPES_BY.abc={L:44,leg:1.02,bulk:.99,hump:3.4,belly:.3,neck:14,headS:1.02,snout:1.2,ear:.88,stop:.5,claw:3.3,shag:.9,legW:1.02,tail:.85};}
+// B24 Grizzlys (Bauart G, Kopf 'br'). Grizzly: hoher Schulterbuckel, eingedelltes Profil (stop), sehr lange helle Krallen, Fell braun mit
+// silbergrauen Haarspitzen (light), dunklere Beine (leg, legMix). Mexikanischer Grizzly („el oso plateado“): kleinster Grizzly, silbrig
+// gelbgrau mit dunklerer Unterseite (Fellfarbe belly aus B20), große helle Krallen. Kalifornischer Grizzly: groß und schwer, gewaltiger
+// Buckel, goldbraun mit hellen Spitzen. Grizzly und Kalifornischer mit szK .95, weil der hohe Buckel sonst über die Tabellenhöhe trägt.
+// Nur vorhandene Gestaltwerte, vorhandene Sorten unverändert.
+const B24_OFF=typeof location!=='undefined'&&/[?&]baerB24=0/.test(location.search);// Notausschalter ?baerB24=0 (mit ?baerB23=0 usw. ebenfalls aus)
+if(!B24_OFF&&!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.grizzly={szK:.95,L:43.5,leg:1.01,bulk:1.03,hump:5.4,belly:.3,neck:12.5,headS:1.12,snout:.96,ear:.98,stop:1.3,claw:4.6,shag:1.2,legW:1.03,legMix:.5};
+ SHAPES_BY.mexicangrizzly={L:41.5,leg:1,bulk:.97,hump:4.9,neck:12,headS:1.07,snout:.96,ear:1,stop:1.25,claw:4.4,shag:1.1,legW:.98};
+ SHAPES_BY.californiagrizzly={szK:.95,L:45.5,leg:1,bulk:1.08,hump:6,belly:.6,neck:12.5,headS:1.17,snout:.98,ear:.95,stop:1.3,claw:4.6,shag:1.25,legW:1.07,legMix:.5};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');

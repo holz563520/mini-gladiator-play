@@ -19,6 +19,13 @@ const BZ={fx:true};window.Beasts=BZ;
 // vor dem Laden, für Editoren). Ist es aus, läuft der Löwe genau wie vorher (kein zusätzlicher Zufallswurf).
 {let q=null;try{q=((typeof location!=='undefined'&&location.search)||'').match(/[?&]loeweAbriss=([01])/)?.[1]||null;}catch{}
  BZ.abriss=q==='1'||q!=='0'&&!!window.LOEWE_ABRISS;}
+// L2 Nahaufnahmen (LOEWE_FAHRPLAN.md): ist das Abreißen an, lädt der erste Löwenschritt im Browser dist/tier-shots.js, dist/tier-kino.js, dist/katze.js,
+// katze-koepfe.js, katze-nahkopf.js, katze-shots.js (alle unverändert, Nahkopf) und dist/loewe-shots.js nach; im Bild des Abrisses startet dann die eigene Nahaufnahme je Glied (vor M.sever, Glied noch dran). Ist das Abreißen aus,
+// wird nichts geladen. Notausschalter der Nahaufnahme allein: ?loeweNah=0.
+BZ.nahLaden=function(){if(BZ.nahLoad||typeof document==='undefined'||!document.head||!M.injuryShots||!M.faceShot)return;const V=typeof BUILD==='string'?BUILD:'',q=V&&!V.startsWith('__')?'?v='+V:'';
+ BZ.nahLoad=(async()=>{const W=window;for(const [n,da] of [['tier-shots',()=>W.TIER_SHOTS],['tier-kino',()=>W.TIER_KINO],['katze',()=>W.KATZE],['katze-koepfe',()=>W.KATZE?.COATS?.barbary],['katze-nahkopf',()=>W.KATZE_NAH],['katze-shots',()=>W.TIER_SHOTS?.cat],['loewe-shots',()=>W.LOEWE_SHOTS]]){if(da())continue;
+  await new Promise(ok=>{const s=document.createElement('script');s.src=n+'.js'+q;s.onload=ok;s.onerror=ok;document.head.appendChild(s);});}})();};
+BZ.nah=(l,t,id,cut)=>{try{return !!window.LOEWE_SHOTS?.start?.(l,t,id,TEAR_NAME[id],false,cut);}catch{return false;}};
 BZ.ABRISS={chance:.09,hp:100,every:.5,dauer:.9};BZ.stats={tears:0,snaps:0,rolls:0};// Zähler für den Ausgleichstest (tests/loewe-l1.cjs)
 const TEAR_DRAG=['lh','rh','lf','rf','lfa','rfa','lsh','rsh'],TEAR_MAUL=[...TEAR_DRAG,'lua','rua'];// ganzer Arm nur am still Liegenden, ganzes Bein nie
 const TEAR_NAME={lh:'die linke Hand',rh:'die rechte Hand',lf:'den linken Fuß',rf:'den rechten Fuß',lfa:'den linken Unterarm',rfa:'den rechten Unterarm',lsh:'den linken Unterschenkel',rsh:'den rechten Unterschenkel',lua:'den linken Arm',rua:'den rechten Arm'};
@@ -93,13 +100,17 @@ function tearTry(l,t,dt){if(t.hahn||t.dog||t.lion||t.tornOnce)return;l.limbClock
 // Ablauf wie beim echten Löwen: Zähne schlagen ein, Hinterbeine stemmen, Ruck mit Kopf und Nacken nach hinten, das Glied reißt ab und fällt aus dem Maul.
 function tearStep(l,t,dt){const T=l.tear,D=BZ.ABRISS.dauer,face=l.gripFace||1;T.t+=dt;l.clock-=dt;/* die Uhr von Wegzerren/Zerfleischen steht solange */l.velocity*=Math.exp(-dt*10);l.moveSpeed=0;alignGrip(l,t,dt);
  const k=T.t/D,pull=k<.45?0:k<.72?(k-.45)/.27:1;l.x=cl(l.x-face*pull*9*l.P.size*Math.min(1,dt*10),95,945);t.hit=Math.max(t.hit||0,.08);
- if(!T.done&&k>=.72){T.done=true;if(!t.g.body[T.limb]?.missing&&M.sever?.(l,t,T.limb)){t.tornOnce=true;l.tears=(l.tears||0)+1;BZ.stats.tears++;
-   const piece=M.limbs[M.limbs.length-1];if(piece&&piece.owner===t.id){piece.x=l.x+face*44*l.P.size;piece.y=l.y+4;piece.vx=-face*30;piece.vy=12;piece.z=24*l.P.size;piece.vz=10;}// fällt dort, wo der Löwe es fallen lässt
-   blood(t.x,t.y,16);if(BZ.fx)M.shake=Math.max(M.shake||0,9);log(l.g.name+' reißt '+nameOf(t)+' '+TEAR_NAME[T.limb]+' ab!');}}
+ if(!T.done&&k>=.72){T.done=true;if(!t.g.body[T.limb]?.missing){const limb=T.limb;/* L2: Nahaufnahme im Bild des Abrisses, noch mit Glied; die Kampfzeit steht, bis sie das Glied abreißt (dann erst M.sever) */
+   if(!BZ.nah(l,t,limb,()=>tearCut(l,t,limb,face)))tearCut(l,t,limb,face);}}
  if(k>=1){l.tear=null;l.limbClock=0;if(BZ.fx)BZ.sound?.('snarl');}}
 
+// Das Glied reißt ab (M.sever) und fällt unter dem Maul zu Boden; ohne Nahaufnahme sofort, mit Nahaufnahme in ihrem Augenblick des Abrisses (gleiche Kampfzeit).
+function tearCut(l,t,limb,face){if(t.g.body[limb]?.missing||!M.sever?.(l,t,limb))return false;t.tornOnce=true;l.tears=(l.tears||0)+1;BZ.stats.tears++;
+ const piece=M.limbs[M.limbs.length-1];if(piece&&piece.owner===t.id){piece.x=l.x+face*44*l.P.size;piece.y=l.y+4;piece.vx=-face*30;piece.vy=12;piece.z=24*l.P.size;piece.vz=10;}// fällt dort, wo der Löwe es fallen lässt
+ blood(t.x,t.y,16);if(BZ.fx)M.shake=Math.max(M.shake||0,9);log(l.g.name+' reißt '+nameOf(t)+' '+TEAR_NAME[limb]+' ab!');return true;}
+
 // ---------- Ein Schritt der Löwen-KI (aus lion.js, mit Gegnern beider Seiten) ----------
-function step(l,dt){const b=S.battle;l.hit=Math.max(0,(l.hit||0)-dt);l.clock+=dt;l.cool-=dt;l.pounceCD-=dt;l.energy=Math.min(100,l.energy+dt*8);if(l.g.dead)return;
+function step(l,dt){const b=S.battle;if(BZ.abriss&&!BZ.nahLoad)BZ.nahLaden();l.hit=Math.max(0,(l.hit||0)-dt);l.clock+=dt;l.cool-=dt;l.pounceCD-=dt;l.energy=Math.min(100,l.energy+dt*8);if(l.g.dead)return;
  l.blood=Math.max(0,l.blood-l.bleeding*dt*.28);if(l.blood<=15){dieLion(l,b.actors.find(a=>a.id===l.lastAttacker));return;}
  if(l.bleeding>.3){l.drip=(l.drip||0)-dt;if(l.drip<=0){l.drip=.32+1/(l.bleeding+1);M.stains.push({x:l.x,y:l.y,r:Math.min(5,1+l.bleeding)});if(M.stains.length>300)M.stains.shift();}}/* im Netz: festhalten, um sich schlagen, nach Ablauf losreißen */if(l.netTimer>0){l.netTimer-=dt;l.velocity=0;l.moveSpeed=0;if(l.mode!=='snarl')state(l,'snarl',l.netTimer+.1);l.a=(l.netFace??1)>0?0:Math.PI;l.heading=l.a;if(l.netTimer<=0){l.netTimer=0;l.netFree=S.battle.time;M.floater?.(l.x,l.y-48,'LOSGERISSEN','#d8c79a');M.netArt?.drop?.(l);log((l.g.name||'Der Löwe')+' reißt das Netz in Fetzen.');state(l,'evade',.5);}return;}
  let t=b.actors.find(a=>a.id===l.target);const targets=b.actors.filter(a=>a.team!==l.team&&alive(a));l.moveSpeed=0;if(!targets.length){if(l.mode!=='roar'&&l.mode!=='recover')state(l,'roar',2.4);return;}

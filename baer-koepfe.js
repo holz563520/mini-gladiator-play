@@ -178,6 +178,22 @@ BAER.COATS.abc=[
  {id:'dark',name:'Dark Brown',w:4,base:'#3d2b1f',light:'#5f4734',shade:'#2b1e15',dark:'#150e0a',muzzle:'#8a7058',claw:'#d0c0a0'},
  {id:'blackish',name:'Blackish Brown',w:2,base:'#30241c',light:'#4f3f32',shade:'#221912',dark:'#0e0a07',muzzle:'#7a6450',claw:'#c8b898'},
  {id:'brown',name:'Brown',w:1,base:'#56402e',light:'#7c5f47',shade:'#3d2d20',dark:'#1f1610',muzzle:'#a08466',claw:'#d6c6a6'}];
+// ---------------------------------------------------------------- Grizzlys (Bauart G, B24), Kopf 'br'
+// Grizzly: braun mit silbergrauen Haarspitzen („grizzled“, light), dunklere Beine (leg), sehr helle lange Krallen
+BAER.COATS.grizzly=[
+ {id:'grizzled',name:'Grizzled Brown',w:4,base:'#6a4c33',light:'#b4a48c',shade:'#4d3624',dark:'#2b1e13',muzzle:'#a88a66',leg:'#3a2819',claw:'#ece2cc'},
+ {id:'silvertip',name:'Silvertip',w:2,base:'#5a4332',light:'#c6bcaa',shade:'#412f22',dark:'#231910',muzzle:'#a48a6c',leg:'#2e2017',claw:'#efe6d2'},
+ {id:'blond',name:'Blond Grizzled',w:1,base:'#8a6a44',light:'#cdb894',shade:'#664d30',dark:'#36281a',muzzle:'#bca07a',leg:'#4a3420',claw:'#f0e8d6'}];
+// Mexikanischer Grizzly: silbrig gelbgrau, dunklere Unterseite (belly)
+BAER.COATS.mexicangrizzly=[
+ {id:'silver',name:'Silver Yellow-grey',w:4,base:'#7d6a56',light:'#c4b8a0',shade:'#5c4c3c',dark:'#342a20',muzzle:'#b3a088',belly:'#4e3f31',claw:'#ece4d2'},
+ {id:'pale',name:'Pale Silver',w:2,base:'#8e7d68',light:'#d2c8b4',shade:'#685a4a',dark:'#3a3026',muzzle:'#c0ae96',belly:'#5a4a3a',claw:'#f0e8d8'},
+ {id:'tawny',name:'Tawny Silver',w:1,base:'#86704f',light:'#c8b48e',shade:'#625138',dark:'#372c1e',muzzle:'#b8a080',belly:'#523f2a',claw:'#ece2cc'}];
+// Kalifornischer Grizzly: goldbraun mit hellen Spitzen, dunklere Beine
+BAER.COATS.californiagrizzly=[
+ {id:'golden',name:'Golden Brown',w:4,base:'#946a36',light:'#d0aa6c',shade:'#6e4d26',dark:'#3e2a14',muzzle:'#c2a072',leg:'#5a3e20',claw:'#eee2c6'},
+ {id:'honey',name:'Honey, Pale Tips',w:2,base:'#a57a44',light:'#dcbe86',shade:'#7a5a32',dark:'#44301a',muzzle:'#ccac7e',leg:'#664826',claw:'#f0e6cc'},
+ {id:'brown',name:'Brown, Golden Tips',w:1,base:'#74502e',light:'#c09a62',shade:'#553a20',dark:'#2f2010',muzzle:'#b08c62',leg:'#46301a',claw:'#e8dcc0'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut
