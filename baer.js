@@ -234,6 +234,17 @@ if(!B24_OFF&&!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OF
  SHAPES_BY.grizzly={szK:.95,L:43.5,leg:1.01,bulk:1.03,hump:5.4,belly:.3,neck:12.5,headS:1.12,snout:.96,ear:.98,stop:1.3,claw:4.6,shag:1.2,legW:1.03,legMix:.5};
  SHAPES_BY.mexicangrizzly={L:41.5,leg:1,bulk:.97,hump:4.9,neck:12,headS:1.07,snout:.96,ear:1,stop:1.25,claw:4.4,shag:1.1,legW:.98};
  SHAPES_BY.californiagrizzly={szK:.95,L:45.5,leg:1,bulk:1.08,hump:6,belly:.6,neck:12.5,headS:1.17,snout:.98,ear:.95,stop:1.3,claw:4.6,shag:1.25,legW:1.07,legMix:.5};}
+// B25 Riesen. Alaska-Küstenbraunbär (Bauart G, Kopf 'br'): massiger Küstenbär, fett vom Lachs (bulk, belly), langer Rumpf, großer Kopf,
+// kürzere dunklere Krallen als der Grizzly (gräbt wenig), mittelbraun, im Sommer ausgebleicht (light). Kodiakbär: größter lebender Braunbär,
+// riesiger breiter Kopf, höchster Buckel der lebenden Braunbären, sehr dicker Rumpf und dicke Beine, dunkelbraun bis blond.
+// Florida-Kurzschnauzenbär (Bauart C wie der Brillenbär, Kopf 'spec', Zeichnung BAER.MARKS.spec nur schwach über die Fellfarbe bib):
+// wuchtiger tonnenförmiger Rumpf, kurzes breites Gesicht mit steiler Stirn, kräftige Beine, kaum Buckel.
+// szK: Zeichenmaß, damit die Schulterhöhe trotz Fett und Buckel der Tabelle entspricht. Nur vorhandene Gestaltwerte, Bestand unverändert.
+const B25_OFF=typeof location!=='undefined'&&/[?&]baerB25=0/.test(location.search);// Notausschalter ?baerB25=0 (mit ?baerB24=0 usw. ebenfalls aus)
+if(!B25_OFF&&!B24_OFF&&!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.alaska={szK:.96,L:46.5,leg:.99,bulk:1.12,hump:4.8,belly:1,neck:13,headS:1.2,snout:1.02,ear:.92,stop:1.05,claw:3.3,shag:1.05,legW:1.08};
+ SHAPES_BY.kodiak={szK:.92,L:47.5,leg:.99,bulk:1.17,hump:6.2,belly:1.1,neck:13,headS:1.3,snout:.96,ear:.88,stop:1.2,claw:3.5,shag:1.2,legW:1.12};
+ SHAPES_BY.floridacave={...SPEC,L:43,leg:1.02,bulk:1.14,hump:1.2,belly:1,neck:12.5,headS:1.16,snout:.66,ear:.8,stop:1.3,claw:3.9,shag:.55,legW:1.14,tail:.65};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');

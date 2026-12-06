@@ -194,6 +194,22 @@ BAER.COATS.californiagrizzly=[
  {id:'golden',name:'Golden Brown',w:4,base:'#946a36',light:'#d0aa6c',shade:'#6e4d26',dark:'#3e2a14',muzzle:'#c2a072',leg:'#5a3e20',claw:'#eee2c6'},
  {id:'honey',name:'Honey, Pale Tips',w:2,base:'#a57a44',light:'#dcbe86',shade:'#7a5a32',dark:'#44301a',muzzle:'#ccac7e',leg:'#664826',claw:'#f0e6cc'},
  {id:'brown',name:'Brown, Golden Tips',w:1,base:'#74502e',light:'#c09a62',shade:'#553a20',dark:'#2f2010',muzzle:'#b08c62',leg:'#46301a',claw:'#e8dcc0'}];
+// ---------------------------------------------------------------- Riesen (B25): Alaska-Küstenbraunbär und Kodiakbär (Bauart G, Kopf 'br')
+// Alaska: mittelbraun, im Sommer ausgebleicht (helle Spitzen, light), Krallen kürzer und dunkler als beim Grizzly
+BAER.COATS.alaska=[
+ {id:'brown',name:'Medium Brown',w:4,base:'#6e4b2e',light:'#9a7650',shade:'#4e341f',dark:'#2a1c10',muzzle:'#a8875f',claw:'#a89478'},
+ {id:'bleached',name:'Sun-bleached',w:2,base:'#7e5c3a',light:'#c0a074',shade:'#5c4229',dark:'#322416',muzzle:'#b8986c',claw:'#b09c80'},
+ {id:'dark',name:'Dark Brown',w:2,base:'#4f3624',light:'#73563a',shade:'#382618',dark:'#1d130b',muzzle:'#8e7052',claw:'#9e8a6e'}];
+// Kodiak: dunkelbraun bis blond
+BAER.COATS.kodiak=[
+ {id:'dark',name:'Dark Brown',w:4,base:'#4f3421',light:'#6f4d33',shade:'#382416',dark:'#1d120a',muzzle:'#8a6c4e',claw:'#a89478'},
+ {id:'brown',name:'Brown',w:3,base:'#6a482c',light:'#8e6a46',shade:'#4b321e',dark:'#28190e',muzzle:'#a4835c',claw:'#ae9a7c'},
+ {id:'blond',name:'Blond',w:1,base:'#9a7a4e',light:'#c6a878',shade:'#725a38',dark:'#3e301c',muzzle:'#c2a47a',claw:'#b8a486'}];
+// Florida-Kurzschnauzenbär (Bauart C, B25): dunkelbraun, nur schwache helle Zeichnung um Augen und Brust (bib nahe am Fell)
+BAER.COATS.floridacave=[
+ {id:'dark',name:'Dark Brown',w:5,base:'#3a2b21',light:'#574334',shade:'#281d16',dark:'#140e0a',muzzle:'#a98d67',bib:'#7a6450',claw:'#c8b896'},
+ {id:'blackish',name:'Blackish Brown',w:2,base:'#2c221b',light:'#4a3a2e',shade:'#1e1712',dark:'#0e0a08',muzzle:'#9a8060',bib:'#6a5646',claw:'#c2b292'},
+ {id:'faint',name:'Brown, Pale Glasses',w:1,base:'#46342a',light:'#66503e',shade:'#30241c',dark:'#18120d',muzzle:'#b09670',bib:'#9c8462',claw:'#ccbc9a'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut

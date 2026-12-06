@@ -63,7 +63,7 @@ const PACK_BAUART={
  I:{grF:55,roarF:[80,130,65],roarLen:2,roarFry:.9,painF:200,deathF:70,fs:.82,huffLp:700,roarVol:1.2}};
 // Einzelne Sorten mit eigener Note (weitere trägt Phase C ein)
 B.SOUND_BY=Object.assign(B.SOUND_BY||{},{
- kodiak:{fs:.9,roarLen:1.8},alaska:{fs:.92},grizzly:{roarFry:.85,roarVol:1.1,roarLen:1.6},mexicangrizzly:{fs:1.02,roarFry:.82},californiagrizzly:{fs:.94,roarFry:.85,roarLen:1.7,roarVol:1.1},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
+ kodiak:{fs:.86,roarLen:1.9,roarVol:1.1,huffN:4},alaska:{fs:.9,roarLen:1.6,roarVol:1.05},floridacave:{fs:.9,roarLen:1.4,roarFry:.85,roarVol:1},/* B25: Kodiak sehr tief, lang, laut; Alaska tief und lang; Florida-Kurzschnauzenbär tief und rau */grizzly:{roarFry:.85,roarVol:1.1,roarLen:1.6},mexicangrizzly:{fs:1.02,roarFry:.82},californiagrizzly:{fs:.94,roarFry:.85,roarLen:1.7,roarVol:1.1},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
  sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.05,roarF:[120,190,100]},
  marsican:{roarVol:.7,huffN:3},cantabrian:{fs:1.04},pyrenean:{roarLen:1.35},
  carpathian:{fs:.96,roarLen:1.6},caucasian:{roarFry:.8},atlas:{roarVol:1.1,roarFry:.82},
