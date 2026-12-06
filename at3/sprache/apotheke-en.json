@@ -89,5 +89,13 @@
  "rival.8": "The Bleeding Bowl",
  "rival.9": "Fumble and Sons, Apothecaries",
  "rival.10": "Last Resort Remedies",
- "rival.11": "Quack and Quill"
+ "rival.11": "Quack and Quill",
+ "zeileBude": "No apothecary yet. Build one at the plan table in your park; a respectable counter makes respectable poison.",
+ "zeileBau": "The apothecary is being built. The jars are already labelled.",
+ "grund.bude": "No apothecary in the park. Brewing in the open is called a crime.",
+ "theke": "At the counter in the park: {n} doses sold, {g} gold. Nobody asked for a refund. Nobody could.",
+ "thekeLeer": "At the counter in the park: no sales yet. Guests buy when there is something on the shelf.",
+ "bude.name": "Apothecary",
+ "bude.grund": "Your runners need a counter to sell from. One field, a window and a sign that says TONIC. Opens the tonic recipes.",
+ "bude.tipp": "Tap the apothecary in the park to mix tonics."
 }

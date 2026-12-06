@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5800b41d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ce9a0574', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1214,7 +1214,8 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
  Promise.all([anschluss(),KERN.glaDaten({figur:[pid]})]).then(function(r){var x=r[1]&&r[1][0];if(!x)throw new Error('gone');
   return r[0].behandle({gs:[x.g],tier:tier},'',V).then(function(B){setTimeout(function(){if(MED.warte){MED.warte=0;if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)}},5000);KERN.befehl('glaBehandle',{pid:pid,gv:x.gv,tier:tier,kosten:B.kosten,g:B.g,hp:B.hp,ruht:B.ruht})})})
   .catch(function(err){console.warn('Medicus:',err);MED.warte=0;$('weltInfo').textContent=t('med.fehler');if(window.AT3SPIEL.angetippt==='medicus')medicusKarte(true)})}
-function festKarte(e){if(!N12K3C_AUS&&e.info&&e.info.kb&&(e.info.id==='menagerie'||e.info.id==='beastrium')&&!e.info.haus){objektKarte(e.art);return true}      // N12k3c2: Tierschau des Parks (auch First Person)
+function festKarte(e){if(!/[?&]n15e3b?=0/.test(location.search)&&e.info&&e.info.kb&&e.info.id==='apothecary-stall'&&!e.info.haus&&e.info.baustelle==null&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15e3b: Apotheke im Park → Rezepturfenster
+if(!N12K3C_AUS&&e.info&&e.info.kb&&(e.info.id==='menagerie'||e.info.id==='beastrium')&&!e.info.haus){objektKarte(e.art);return true}      // N12k3c2: Tierschau des Parks (auch First Person)
 if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K4C_AUS&&e.info&&e.info.kb&&(e.info.id==='arena-bath'||e.info.id==='massage')&&!e.info.haus){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1 · N12k4c1: Bad und Massage mit eigener Objektkarte
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte
  if(PT_ARTEN[e.art]){ptOeffnen();return true}if(e.art==='markt-stand'){marktKarte();return true}if(e.art==='arena-sand'||e.anl||e.art==='arena-eingang'||e.art==='arena-ausgang'||e.art==='schild-closed'){arenaKarte();return true}if(e.art==='medicus'){medicusKarte();return true}if(e.art==='kennels'){zwingerKarte();return true}if(e.art==='leiche'&&e.info){leicheKarte(e.info);return true}return false}      // K0: Karte und First Person

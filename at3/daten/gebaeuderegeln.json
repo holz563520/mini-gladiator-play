@@ -326,6 +326,12 @@
   "vice-tent": {
    "w": 4,
    "h": 4
+  },
+  "apothecary-stall": {
+   "w": 1,
+   "h": 1,
+   "breite": 1,
+   "liefer": "theke"
   }
  }
 }

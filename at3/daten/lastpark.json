@@ -24,6 +24,7 @@
   "stall-wine": {"stand": "drink", "ersatz": true},
   "stall-beer": {"stand": "drink", "ersatz": true},
   "stall-water": {"stand": "drink", "ersatz": true},
+  "apothecary-stall": {"bild": "apotheke-sued", "dreh": ["apotheke-sued", "apotheke-ost", "apotheke-nord", "apotheke-west"]},
   "stall-souvenir": {"stand": "clothing", "ersatz": true},
   "fortune": {"stand": "exotic", "ersatz": true},
   "betting": {"stand": "exotic", "ersatz": true},

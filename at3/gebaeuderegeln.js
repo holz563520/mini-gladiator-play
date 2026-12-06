@@ -15,7 +15,7 @@ var MAX_SCHLANGE=256, MAX_WEG=1024;
 var DX=[0,-1,0,1], DY=[-1,0,1,0], SEITEN='nwse';           // Seiten 0 Nord, 1 West, 2 Süd, 3 Ost (wie attraktion.js)
 var ARTEN=['attraktion','bude','tuer','teil'], LIEFER=['n','w','s','e','tuer','theke',null];
 // Für Bude und Laden: diese Gebäude dürfen nie eine Warteschlange haben (Plan 3.3: Essen, Getränke, Toiletten, Souvenirs ohne Queue Path)
-var NIE_SCHLANGE=/^(stall-|public-latrine$|betting$|fortune$|healer-stall$|petal-thrower$|rotten-fruit$|vice-tent$)/;
+var NIE_SCHLANGE=/^(stall-|public-latrine$|betting$|fortune$|healer-stall$|petal-thrower$|rotten-fruit$|vice-tent$|apothecary-stall$)/;      // N15e3b: Apotheke
 var DE={occupied:'Fläche belegt',blocked:'Fläche nicht bebaubar',no_entrance:'kein Eingangshäuschen',no_exit:'kein Ausgangshäuschen',
  house_not_at_street:'Häuschen nicht an der Straße',house_on_building:'Häuschen auf dem Gebäude',no_queue_to_gate:'keine Warteschlange vom Eingangshäuschen zum Tor',
  no_path_from_gate:'kein normaler Weg vom Tor zum Ausgangshäuschen',counter_not_on_path:'Theke nicht am normalen Weg',stall_has_queue:'Bude an einer Warteschlange',

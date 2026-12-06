@@ -29,13 +29,15 @@ function rel(X,x0){var d=X-x0;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;return d}
 // Gruppen für den Bedarf (wie daten/einzelbau.json; hier fest, damit parkbericht.js ohne Daten zählen kann)
 var GRUPPE={'stall-porridge':'essen','stall-fish':'essen','stall-sausage':'essen','stall-pie':'essen','stall-roast':'essen','stall-exotic':'essen',
  'stall-beer':'trinken','stall-wine':'trinken','stall-water':'trinken','public-latrine':'latrine'};
+// N15e3b: Buden ohne Bedarfsgruppe, die der Plantisch trotzdem als Einzelbau anbietet (Apotheke, apothekebude.js); Notausschalter ?n15e3b=0
+var BUDE_X=root.location&&/[?&]n15e3b=0/.test(root.location.search||'')?{}:{'apothecary-stall':1};
 // Buden im Park (fertig) und im Bau, je Gruppe. Für parkbericht.js (Überlast je Bude, kein zweiter Vorschlag während des Baus)
 function buden(z){var r={essen:0,trinken:0,latrine:0,bau:{essen:0,trinken:0,latrine:0}},k=z&&z.kb;if(AUS||!k)return r;
  k.bauten.forEach(function(b){var g=GRUPPE[b.id];if(!g)return;if(b.fertig)r[g]++;else r.bau[g]++});return r}
 
 // ── Standortsuche (reine Rechnung, ändert nichts). d = {id, x, y, nicht:[[X,Y,w,h]…], sperr:[…], hand:[X,Y]|null}; D = {R (gebaeuderegeln.json), KAT (Katalog)} ──
 function katalog(KAT,id){for(var i=0;i<KAT.length;i++)if(KAT[i].id===id)return KAT[i];return null}
-function suchen(z,d,D){var k=z.kb;if(!k||!k.stufe)return{grund:'no_park'};var g=katalog(D.KAT,d.id);if(g&&ATTR[d.id]&&!AUS_A)return suchenAttr(z,d,D,g);if(!g||!GRUPPE[d.id])return{grund:'unknown'};
+function suchen(z,d,D){var k=z.kb;if(!k||!k.stufe)return{grund:'no_park'};var g=katalog(D.KAT,d.id);if(g&&ATTR[d.id]&&!AUS_A)return suchenAttr(z,d,D,g);if(!g||!(GRUPPE[d.id]||BUDE_X[d.id]))return{grund:'unknown'};
  var r=GR().regel(D.R,d.id,g.zugang);if(!r)return{grund:'unknown'};
  var hand=Array.isArray(d.hand)&&d.hand.length===2&&G(d.hand[0],0,WX-1)&&G(d.hand[1],0,WY-1)?d.hand:null,mx=hand?hand[0]:d.x,my=hand?hand[1]:d.y;
  var gel=KB().gelaende(z,mx,my,RAHMEN,RAHMEN,(d.sperr||[]).concat(d.nicht||[]),null),W=gel.w,H=gel.h;
@@ -174,7 +176,7 @@ function attrOk(w){return !!w&&typeof w==='object'&&!!ATTR[w.id]&&w.art==='attra
 
 // ── Befehle ──
 function vorOk(v){return Array.isArray(v)&&v.length>=1&&v.length<=12&&v.every(function(q){return Array.isArray(q)&&q.length===2&&G(q[0],0,WX-1)&&G(q[1],0,WY-1)})}
-var ARTEN={ebBauen:function(w){if(w&&ATTR[w.id])return attrOk(w);return !!w&&typeof w==='object'&&typeof w.id==='string'&&!!GRUPPE[w.id]&&(w.art==='bude'||w.art==='tuer')&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&
+var ARTEN={ebBauen:function(w){if(w&&ATTR[w.id])return attrOk(w);return !!w&&typeof w==='object'&&typeof w.id==='string'&&!!(GRUPPE[w.id]||BUDE_X[w.id])&&(w.art==='bude'||w.art==='tuer')&&G(w.x,0,MAX_REL)&&G(w.y,0,MAX_REL)&&
   G(w.w,1,8)&&G(w.h,1,8)&&G(w.dreh,0,3)&&vorOk(w.vor)&&G(w.pb,0,2147483647)},
  pbWeg:function(w){return !!w&&typeof w==='object'&&G(w.pb,1,2147483647)}};
 function melde(z,nr,grund,mehr){var k=z.kb,m=mehr||{};m.nr=nr;m.eb=1;m.ok=grund?0:1;m.grund=grund||'';m.tick=z.tick;if(!k)return grund;k.meld.push(m);if(k.meld.length>MAX_MELD)k.meld.shift();k.zaehler++;return grund||null}
@@ -199,6 +201,6 @@ function anfrage(z,d,haken){function antwort(m){m.art='einzel';m.id=d.id;m.laeuf
   .then(function(D){var t=performance.now(),r=suchen(z,{id:d.bid,x:d.x,y:d.y,nicht:(d.nicht||[]).slice(0,MAX_NICHT),sperr:d.sperr||[],hand:d.hand||null,pb:d.pb|0},D);r.ms=performance.now()-t;antwort(r)})
   .catch(function(x){antwort({fehler:String(x&&x.message||x)})})}
 
-var EB={ATTR:ATTR,LMIN:LMIN,LMAX:LMAX,suchenAttr:suchenAttr,pruefenAttr:pruefenAttr,aAus:function(v){if(v!=null)AUS_A=!!v;return AUS_A},sb20:function(v){if(v!=null)SB20=!!v;return SB20},ZUWEG:ZUWEG,ARTEN:ARTEN,GRUPPE:GRUPPE,RAHMEN:RAHMEN,buden:buden,suchen:suchen,pruefen:pruefen,befehl:befehl,anfrage:anfrage,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+var EB={ATTR:ATTR,BUDE_X:BUDE_X,LMIN:LMIN,LMAX:LMAX,suchenAttr:suchenAttr,pruefenAttr:pruefenAttr,aAus:function(v){if(v!=null)AUS_A=!!v;return AUS_A},sb20:function(v){if(v!=null)SB20=!!v;return SB20},ZUWEG:ZUWEG,ARTEN:ARTEN,GRUPPE:GRUPPE,RAHMEN:RAHMEN,buden:buden,suchen:suchen,pruefen:pruefen,befehl:befehl,anfrage:anfrage,aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=EB;else root.AT3EINZELBAU=EB;
 })(typeof self!=='undefined'?self:this);

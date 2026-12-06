@@ -65,7 +65,7 @@ function pruefen(E,KAT){
    var w=q.voraussetzung||{};if(w.parkstufe>v.parkstufe||w.bauhuette>v.bauhuette||w.ruhm>v.ruhm)f(e.id,'braucht '+x+', das erst später freigeschaltet wird')})});
  var reihe=reihenfolge(E);if(reihe.kreis.length)f('nach','Kreis in den Voraussetzungen: '+reihe.kreis.join(', '));
  // Abdeckung: jede Attraktion, Bude und jedes Bauteil des Arena-Geländes ist Grundbestand oder Erfindung (Betriebsgebäude kommen über den Bedarf)
- kat.forEach(function(g){if(g.bereich!=='arena'||g.zugang==='tuer'||grund[g.id])return;
+ kat.forEach(function(g){if(g.bereich!=='arena'||g.zugang==='tuer'||grund[g.id]||(E.andererWeg&&E.andererWeg[g.id]))return;      // N15e3b: andererWeg = kommt über ein eigenes System (Apotheke über die Wirtschaft)
   if(!L.some(function(e){return e.gebaeude===g.id&&!e.stufe}))h(g.id,g.name+' ('+g.zugang+') ist weder Grundbestand noch Erfindung')});
  // Stufenreihe: Stufe s braucht Stufe s−1 (über „nach“, auch mittelbar)
  L.forEach(function(e){if(!e.stufe||e.stufe<3)return;var vor=L.filter(function(x){return x.gebaeude===e.gebaeude&&x.stufe===e.stufe-1})[0];

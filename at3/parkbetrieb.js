@@ -25,7 +25,7 @@ var P_HUNGER=35, P_DURST=45, P_LATRINE=30;
 var KUNDEN_TAG=150;                       // Gäste je Bude und Spieltag (eine alle 4 s)
 var MAX_GAESTE=1024, ZAHLTAKT=200, V=7;   // V = Werte je Gast: id, ab, bis, f, typ, wo, qt
 var Q_=0, HU=1, DU=2, LA=3, CR=5, BO=7;
-var F_ATTR=1, F_HU=2, F_DU=4, F_LA=8, F_GESEHEN=16, F_MURR=256;
+var F_ATTR=1, F_HU=2, F_DU=4, F_LA=8, F_GESEHEN=16, F_AP=32, F_MURR=256;      // N15e3b: F_AP schon an der Apotheke gewesen
 var AUS=!!(root.location&&/[?&]sb1=0/.test(root.location.search||''));
 function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}
 function EBU(){if(root.AT3EINZELBAU)return root.AT3EINZELBAU;if(typeof module!=='undefined'&&module.exports)return require('./einzelbau.js');
@@ -50,15 +50,18 @@ function istBd(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&(b.id==='arena-bath'|
 function istTf(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='hall-of-dead'}
 function istKg(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='fighting-pit'}
 function istTh(z,a){var b=z.kb&&z.kb.bauten[a];return !!b&&b.id==='park-theatre'}
+// N15e3b: Apotheke (apotheke.js theke) im Weltkern, geladen wie in waren.js; ?n15e3b=0 oder ?n15e3=0: keine Theke
+function APO(){if(/[?&]n15e3b?=0/.test(root.location&&root.location.search||''))return null;if(root.AT3APOTHEKE)return root.AT3APOTHEKE;if(typeof module!=='undefined'&&module.exports)return require('./apotheke.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('apotheke.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3APOTHEKE||null}
 function GR(id){var E=EBU();return E&&E.GRUPPE?E.GRUPPE[id]||null:null}
 function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function nulZ(){return{gaeste:0,eintritt:0,attr:0,essen:0,trinken:0,latrine:0,gold:0}}
 function neu(){return{format:STAND,n:1,acc:0,tag:-1,v:[],q:{},kd:{},heute:nulZ(),gestern:null,ges:nulZ(),offen:0,zl:0,zaehler:0}}
 
 // Was der Park heute hat: fertige Attraktionen (Index in kb.bauten), fertige Buden je Gruppe, Stufe
-function park(z){var k=z.kb,r={attr:[],bud:{essen:[],trinken:[],latrine:[]},alle:0,fertig:0,nAttr:0};if(!k||!k.stufe)return r;      // Wege einer neuen Stufe im Bau schließen den Park nicht
+function park(z){var k=z.kb,r={attr:[],bud:{essen:[],trinken:[],latrine:[]},apo:[],alle:0,fertig:0,nAttr:0};if(!k||!k.stufe)return r;      // Wege einer neuen Stufe im Bau schließen den Park nicht
  k.bauten.forEach(function(b,i){r.alle++;if(b.art==='attraktion')r.nAttr++;if(!b.fertig)return;r.fertig++;
-  if(b.art==='attraktion')r.attr.push(i);else{var g=GR(b.id);if(g)r.bud[g].push(i)}});return r}
+  if(b.art==='attraktion')r.attr.push(i);else{var g=GR(b.id);if(g)r.bud[g].push(i);else if(b.id==='apothecary-stall')r.apo.push(i)}});return r}      // N15e3b
 // N12d2b3: ab Stufe 5 Gäste aus masterstufen.js (Grand Circuit 3000, je weiterer Stufe mehr; nur geladen, wenn der Park so groß ist), ohne Datei wie Stufe 4
 function besN3(s){var S=root.AT3STUFEN;if(!S)try{if(typeof require==='function')S=require('./masterstufen.js');else{importScripts('masterstufen.js'+(self.location.search||''));S=root.AT3STUFEN}}catch(x){}
  return S&&!S.aus()?S.besucher(null,s):BESUCHER[4]}
@@ -94,6 +97,7 @@ function schritt(z){if(AUS||z.tick%SEK||!z.kb||!z.kb.stufe)return;var t=z.pbt;
   if(!(g[3]&F_HU)&&p>=40){g[3]|=F_HU;if(h100(seed,g[0],'h')%100<P_HUNGER){if(bude(t,P.bud.essen)>=0)kasse(t,'essen',ESSEN_PREIS);else murr(z,t,g,HU)}}
   if(!(g[3]&F_DU)&&p>=55){g[3]|=F_DU;if(h100(seed,g[0],'u')%100<P_DURST){if(bude(t,P.bud.trinken)>=0)kasse(t,'trinken',TRINKEN_PREIS);else murr(z,t,g,DU)}}
   if(!(g[3]&F_LA)&&p>=75){g[3]|=F_LA;if(h100(seed,g[0],'l')%100<P_LATRINE){if(bude(t,P.bud.latrine)>=0)kasse(t,'latrine',LATRINE_PREIS);else murr(z,t,g,LA)}}
+  if(P.apo.length&&!(g[3]&F_AP)&&p>=65){g[3]|=F_AP;var AP=APO();if(AP&&z.apo&&h100(seed,g[0],'m')%100<AP.THEKE_P&&bude(t,P.apo)>=0){var pa=AP.theke(z,g[0]);if(pa>0){t.heute.gold+=pa;t.ges.gold+=pa;t.offen+=pa}}}      // N15e3b: Medizin an der Theke
   if(z.tick>=g[2]&&g[5]<0||z.tick>=g[2]+Q_WARTE){      // Gehen (wer noch ansteht, wartet höchstens Q_WARTE länger)
    if(g[5]>=0){var QQ=t.q[g[5]];if(QQ){var qi=QQ.indexOf(g[0]);if(qi>=0)QQ.splice(qi,1)}murr(z,t,g,Q_)}
    if(!(g[3]&F_GESEHEN))murr(z,t,g,BO);continue}

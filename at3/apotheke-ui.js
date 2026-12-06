@@ -2,6 +2,7 @@
 // (Name, Droge, Träger, Namensprüfung sofort beim Tippen, dieselbe wie im Weltkern: apotheke.js pruefeName), Liste der Rezepturen mit Absetzen, Orte mit Verdacht
 // und Bann, Kassenbuch. Fragt einmal je Spieltag die Preise und Problemwerte der Orte beim Marktkern (über weltkarte.js einkaufPreise wie der Verwalter) und gibt
 // sie dem Weltkern (Befehl apoMarkt). Alle Zahlen kommen fertig aus der Warenmeldung (apo), der Hauptkern rechnet nichts. Texte sprache/apotheke-en.json.
+// N15e3b: ohne fertige Bude im Park nur ein Hinweis statt „Open“; Antippen der Bude öffnet das Fenster (spiel.js festKarte), Zeile mit dem Thekenverkauf.
 // Rattenpergament: nur die vorhandenen Klassen (karte, knopf, leise, schlecht). Das Formular wird beim Aktualisieren nicht neu gebaut (Tippen bleibt stehen).
 (function(root){
 'use strict';
@@ -25,11 +26,12 @@ function druck(){if(!A||!A.e4||!KA||!KA.anfix)return;var P=(A.kip||[]).slice(),p
  if(KA.anfix(L,A.waren,P)){DR.tag=A.tag;DR.alt=neu;DR.kip=pk;if(root.AT3SPIEL)root.AT3SPIEL.apoDruck={tag:A.tag,n:L.length/4,kip:P.length/4}}}
 // Zeile im Goods-Fenster
 function zeile(apo){if(AUS||!apo)return'';var n=(apo.rez||[]).filter(function(r){return r.an}).length;
+ if(apo.bude!=null&&apo.bude<2)return '<p class="leise"><b>'+esc(t('titel'))+'</b> '+esc(t(apo.bude?'zeileBau':'zeileBude'))+'</p>';      // N15e3b: erst mit gebauter Bude
  return '<p class="leise"><b>'+esc(t('titel'))+'</b> '+esc(n?t('zeile',{n:n,g:apo.gold|0}):t('zeileLeer'))+' <button class="knopf klein" id="apoAuf">'+esc(t('oeffnen'))+'</button></p>'}
 function binden(){var b=$('apoAuf');if(b)b.onclick=function(){oeffnen(true)}}
 // Zustand für die Namensprüfung im Hauptkern (wie im Weltkern)
 function zustand(){var a={rez:[],bann:{}};if(!A)return a;a.rez=(A.rez||[]).map(function(r){return{n:r.name,an:r.an}});(A.orte||[]).forEach(function(o){a.bann[o.zelle]=o.bann||[]});return a}
-function oeffnen(an){var f=$('apoFenster');if(!f)return;f.hidden=!an;if(!an)return;if(!f.dataset.gebaut){bauen(f);f.dataset.gebaut=1}liste()}
+function oeffnen(an){var f=$('apoFenster');if(!f)return;if(an&&A&&A.bude!=null&&A.bude<2)an=false;f.hidden=!an;if(!an)return;if(!f.dataset.gebaut){bauen(f);f.dataset.gebaut=1}liste()}
 function bauen(f){var D=(A&&A.drogen)||['Opium','Hashish','Henbane','Mandrake'],T=(A&&A.traeger)||['Wine','Honey','Olive Oil'];
  f.innerHTML='<div class="karte"><button class="knopf klein" id="apoZu" style="float:right">'+esc(t('schliessen'))+'</button><b>'+esc(t('titel'))+'</b>'+
   '<div><canvas id="apoBild" width="1" height="1" style="image-rendering:pixelated;float:left;margin:4px 8px 4px 0"></canvas><p class="leise">'+esc(t('intro'))+(A&&A.e4?' '+esc(t('artInfo')):'')+'</p></div>'+
@@ -48,6 +50,7 @@ function bild(){var c=$('apoBild');if(!c||!root.fetch||!root.AT3_64)return;var g
 function artWahl(r){return '<select data-art="'+r.id+'" aria-label="'+esc(t('spalte.art'))+'">'+[0,1,2].map(function(i){return '<option value="'+i+'"'+((r.a|0)===i?' selected':'')+'>'+esc(t('art.'+i))+'</option>'}).join('')+'</select>'}
 function liste(){var e=$('apoListe');if(!e||!A)return;var D=A.drogen||[],T=A.traeger||[],h='',R=A.rez||[],RA=R.filter(function(r){return r.an});
  if(A.abgelehnt)h+='<p class="schlecht">'+esc(t('grund.'+A.abgelehnt))+'</p>';
+ if(A.bude!=null)h+='<p class="leise">'+esc(A.tn?t('theke',{n:A.tn|0,g:A.tg|0}):t('thekeLeer'))+'</p>';      // N15e3b: Verkauf an der Theke im Park
  h+='<p><b>'+esc(t('rez'))+'</b></p>';
  if(!R.length)h+='<p class="leise">'+esc(t('rezLeer'))+'</p>';
  else{h+='<table><tr><th>'+esc(t('spalte.name'))+'</th><th>'+esc(t('spalte.mix'))+'</th><th>'+esc(t('spalte.tag'))+'</th>'+(A.e4?'<th>'+esc(t('spalte.art'))+'</th>':'')+'<th>'+esc(t('spalte.summe'))+'</th><th>'+esc(t('spalte.gold'))+'</th><th></th></tr>';
@@ -73,5 +76,5 @@ function hebel(o,D){var x=o.dh;if(!A||!A.dh||!x)return'';var kasse=A.kasse|0,h='
  var b=[];[0,1,2,3].forEach(function(d){if(x.frei[d])b.push(esc(t('dh.frei',{d:D[d],n:x.frei[d]})));else if(x.kp[d])b.push('<button class="knopf klein" data-kipp="'+o.zelle+':'+d+'"'+(kasse<x.kp[d][0]?' disabled':'')+'>'+esc(t('dh.kipp',{d:D[d],g:x.kp[d][0],p:x.kp[d][1]}))+'</button>')});
  var rv=t('rival.'+x.riv);b.push(x.zu?esc(t('dh.zu',{r:rv,n:x.zu})):esc(t('dh.rival',{r:rv}))+' <button class="knopf klein" data-anz="'+o.zelle+'"'+(kasse<x.ap?' disabled':'')+'>'+esc(t('dh.anz',{g:x.ap,p:x.ch}))+'</button>');
  return h+'<p class="leise" style="margin-left:1em">'+b.join(' · ')+'</p>'}
-root.AT3APOUI={neu:neu,zeile:zeile,binden:binden,oeffnen:oeffnen};
+root.AT3APOUI={neu:neu,zeile:zeile,binden:binden,oeffnen:oeffnen,stand:function(){return AUS?null:A}};      // N15e3b: stand für den Plantisch (apothekebude.js)
 })(typeof window!=='undefined'?window:this);

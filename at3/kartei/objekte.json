@@ -51765,7 +51765,7 @@
   },
   {
    "id": "apotheke-sued",
-   "version": 3,
+   "version": 5,
    "typ": 38604,
    "kat": "anlage",
    "name": "Apothecary S",
@@ -51774,7 +51774,7 @@
   },
   {
    "id": "apotheke-ost",
-   "version": 3,
+   "version": 5,
    "typ": 38605,
    "kat": "anlage",
    "name": "Apothecary E",
@@ -51783,7 +51783,7 @@
   },
   {
    "id": "apotheke-nord",
-   "version": 3,
+   "version": 5,
    "typ": 38606,
    "kat": "anlage",
    "name": "Apothecary N",
@@ -51792,7 +51792,7 @@
   },
   {
    "id": "apotheke-west",
-   "version": 3,
+   "version": 5,
    "typ": 38607,
    "kat": "anlage",
    "name": "Apothecary W",

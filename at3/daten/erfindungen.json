@@ -21,6 +21,7 @@
   {"stufe": 4, "name": "Grand Circuit"}
  ],
  "grundbestand": ["arena", "queue", "stall-porridge", "stall-beer", "public-latrine"],
+ "andererWeg": {"apothecary-stall": "N15e3b: Apotheke als Bude, am Plantisch angeboten, sobald die Wirtschaft läuft (apothekebude.js), keine Erfindung"},
  "erfindungen": [
   {"id": "stall-water", "gebaeude": "stall-water", "art": "bude", "name": "Water Seller", "voraussetzung": {"parkstufe": 1, "bauhuette": 1, "ruhm": 0, "nach": []}, "probelauf": {"tage": 1, "kosten": 10, "satz": "The volunteer drank from every bucket. Two of them were water."}, "wirkung": "Sells water by the cup. Thirst becomes revenue."},
   {"id": "stall-fish", "gebaeude": "stall-fish", "art": "bude", "name": "Fish on a Stick", "voraussetzung": {"parkstufe": 1, "bauhuette": 1, "ruhm": 0, "nach": []}, "probelauf": {"tage": 2, "kosten": 20, "satz": "The volunteer ate the test batch. We have since stopped buying from that harbour."}, "wirkung": "Cheap food for the standing crowd."},
