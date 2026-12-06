@@ -169,6 +169,7 @@ var ARTEN={
  personRolle:function(w){return !!w&&G(w.id,1,M31)&&G(w.darf,0,127)},
  faust:function(w){return !!w&&G(w.id,1,M31)&&G(w.x,0,WX-1)&&G(w.y,0,WY-1)},      // N14b2: Faust des Lanista (personen.js faust)
  gladiatoren:function(w){return GLA().ARTEN.gladiatoren(w)},glaLot:function(w){return GLA().ARTEN.glaLot(w)},glaKauf:function(w){return GLA().ARTEN.glaKauf(w)},glaRekrut:function(w){return GLA().ARTEN.glaRekrut(w)},bmProbe:function(w){return GLA().ARTEN.bmProbe(w)},      // N12f2c2b
+ ruestStufe:function(w){return GLA().ARTEN.ruestStufe(w)},ruestMarkt:function(w){return GLA().ARTEN.ruestMarkt(w)},      // B6
  fangErgebnis:function(w){return GLA().ARTEN.fangErgebnis(w)},      // N10c2b2c
  hundVerkauf:function(w){return !!GLA().ARTEN.hundVerkauf&&GLA().ARTEN.hundVerkauf(w)},      // N10c2b2b
  hatz:function(w){return GLA().ARTEN.hatz(w)},hatzErgebnis:function(w){return GLA().ARTEN.hatzErgebnis(w)},      // N10c2b1
@@ -180,7 +181,7 @@ function befehl(z,art,w){
  if(art==='ketten'){var Kt=KET();if(Kt&&!z.ket)Kt.start(z);return}
  if(art==='einkauf'||art==='einkaufMarkt'){if(EK())EK().befehl(z,w,art);return}      // N12b1, N12b2a
  if(art==='apoRezept'||art==='apoWeg'||art==='apoMarkt'||art==='apoArt'||art==='apoHebel'){if(APO())APO().befehl(z,art,w);return}      // N15e3a
- if(art==='gladiatoren'||art==='fangErgebnis'||art==='hundVerkauf'||art==='glaLot'||art==='glaKauf'||art==='glaRekrut'||art==='bmProbe'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'||art==='angriff'||art==='angriffErgebnis'||art==='hatz'||art==='hatzErgebnis'){GLA().befehl(z,art,w);return}      // G9c1: Gladiatoren und Sklavenmarkt
+ if(art==='gladiatoren'||art==='fangErgebnis'||art==='hundVerkauf'||art==='glaLot'||art==='glaKauf'||art==='glaRekrut'||art==='bmProbe'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'||art==='angriff'||art==='angriffErgebnis'||art==='hatz'||art==='hatzErgebnis'||art==='ruestStufe'||art==='ruestMarkt'){GLA().befehl(z,art,w);return}      // G9c1: Gladiatoren und Sklavenmarkt
  if(art==='personRolle'){var P2=PERS();if(P2)P2.rolle(z,w.id,w.darf);return}
  if(art==='faust'){var P3=PERS();if(P3&&P3.faust)P3.faust(z,w.id,w.x,w.y);return}      // N14b2
  var g=z.war,v=hole(g,T_LAGER,w.von),n=hole(g,T_LAGER,w.nach);if(!v||!n)return;

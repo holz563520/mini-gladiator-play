@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='0da42576', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='b9b2ccdf', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -767,14 +767,15 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
    var ez=[],EG=W.ek&&W.ek.gek||[];for(w=0;w<NW;w++)if(W.erz[w]-(EG[w]||0)>0)ez.push(t('ware.'+w)+' '+(W.erz[w]-(EG[w]||0)));      // N12b1: Gekauftes zählt nicht als erzeugtif(ez.length)h+='<p class="leise">'+esc(t('ketten.erz',{liste:ez.join(' · ')}))+'</p>';
    for(var bit=1;bit<=128;bit*=2)if(KT.hin&bit)h+='<p class="karte">'+esc(t('ketten.hin.'+bit))+'</p>'}}
  if(W.ek)h+=einkaufHtml(W.ek,NW);      // N12b1: Verwalter und Karawanen
+ if(window.AT3RUESTUI)h+=window.AT3RUESTUI.zeile();      // B6
  if(W.apo&&window.AT3APOUI)h+=window.AT3APOUI.zeile(W.apo);      // N15e3a: Apotheke
  for(i=0;i<W.block.length&&i<6;i++){var b=W.block[i];h+='<p class="karte"><a href="#" data-geh="'+b[2]+','+b[3]+'">'+esc(t('waren.baustelle',{n:b[0]}))+'</a> '+esc(t('waren.block.'+b[1]))+'</p>'}
- e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-geh]'),function(a){a.onclick=function(ev){ev.preventDefault();var q=a.dataset.geh.split(',');KARTE.geh(+q[0]+.5,+q[1]+.5,0)}});if(window.AT3APOUI)window.AT3APOUI.binden()}
+ e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-geh]'),function(a){a.onclick=function(ev){ev.preventDefault();var q=a.dataset.geh.split(',');KARTE.geh(+q[0]+.5,+q[1]+.5,0)}});if(window.AT3APOUI)window.AT3APOUI.binden();if(window.AT3RUESTUI)window.AT3RUESTUI.binden()}
 // Arbeiter antippen: Name, Aufgabe, Last, Fähigkeiten; zwei Schalter für die Rollen (Eingreifen von Hand, sonst Automatik)
 // G8: Fähigkeiten f2–f6 und hungrig/durstig kommen gepackt (fa, fb) aus dem Weltkern
 function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(k.zust===4?'w':k.zust===0?0:k.auf)),fa=k.fa|0,fb=k.fb|0,hu=fb>>7,last=k.last?t('person.last',{m:k.last>>4,w:t('ware.'+((k.last&15)-1))}):'';
  var gl=GLAD&&GLAD.per&&GLAD.per[k.id],her=gl?herkunftText(gl):'';
- $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+(gl&&window.AT3SUCHT?window.AT3SUCHT.gladHtml(gl):'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
+ $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+(gl&&window.AT3SUCHT?window.AT3SUCHT.gladHtml(gl):'')+(gl&&window.AT3RUESTUI?window.AT3RUESTUI.person(gl):'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
   [1,2,4,8,16,32,64].map(function(bit,i){return '<button class="knopf klein" id="pRolle'+bit+'" aria-pressed="'+(k.darf&bit?'true':'false')+'">'+esc(t('person.rolle.'+(i+1)))+'</button>'}).join(' ')+
   (gl&&gl.hp<100&&GLAD&&GLAD.medicus?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'')+faustKnopf('p',k);      // K0: zum Medicus      // N14b2
  [1,2,4,8,16,32,64].forEach(function(bit){$('pRolle'+bit).onclick=function(){k.darf^=bit;KERN.befehl('personRolle',{id:k.id,darf:k.darf});personKarte(k)}});
@@ -965,7 +966,8 @@ function sb8Hinweis(){if(SB8.an||PT_AUS||KB_AUS||!GLAD||!GLAD.bauhuette||!GLAD.p
  $('weltInfo').innerHTML=esc(t('sb8.hinweis'))+'<br><button class="knopf klein" id="sb8Knopf">'+esc(t('sb8.knopf'))+'</button>';
  $('sb8Knopf').onclick=function(){if(KARTE)KARTE.geh(x,y,0);ptOeffnen()}}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
-function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;angMeld();hzMeld();      // N10c2b1      // N10b2
+function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
+ angMeld();hzMeld();      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});if(GLAD&&GLAD.bauhuette)sb8Pruef();      // N12f2c: Bauhütte steht → Plantisch laden

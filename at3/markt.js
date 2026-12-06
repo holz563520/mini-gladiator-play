@@ -13,6 +13,7 @@
 'use strict';
 var NAH=['crops','animals'];
 var AUS_B3=!!(root.location&&/[?&]b3=0/.test(root.location.search||''));   // B3: Notausschalter Handwerk der Orte
+var AUS_B6=!!(root.location&&/[?&]b6=0/.test(root.location.search||''));   // B6: Notausschalter Schmieden der Orte (und Ausrüstung im Park)
 var AUS_E1=!!(root.location&&/[?&]n15e1=0/.test(root.location.search||''));   // N15e1a: Notausschalter Vice-Nachfrage und Drogenanbau   // deckt der Nahrungskorb (landwirtschaft.js), nicht noch einmal je Stand
 
 // Daten: MJ = markt.json, waren, LWD = landwirtschaft.js daten(), rez = rezepte.json, stufen = stufen.json
@@ -52,7 +53,7 @@ function fluss(MD,LW,b,ohneHw){var an=new Float64Array(MD.NG),be=new Float64Arra
  var DJ=MJ.drogen,r=b.roh||{};if(DJ&&MD.DR&&MD.DR.length&&(r.g|0)<=DJ.bisG&&r.zonen&&r.zonen.length&&zu01(r.zelle,1)<DJ.anteil){var bi=MD.LWD.zon[r.zonen[0][0]],L=[];
   MD.DR.forEach(function(d){if(d.biome.indexOf(bi)>=0&&(!d.selten||zu01(r.zelle,3)<DJ.selten))L.push(d)});
   if(L.length)dazu(L[Math.floor(zu01(r.zelle,2)*L.length)].w,1,(b.einwohner||0)*DJ.jeKopf)}
- if(!ohneHw)handwerk(MD,b,o,WA,dazu);
+ if(!ohneHw){handwerk(MD,b,o,WA,dazu);schmieden(MD,b,dazu)}
  return{an:an,be:be,waren:WA,stufe:o.stufe.id,fehlLW:o.fehl}}
 // B3: Handwerk der Orte (Neuausrichtung 5.4, markt.json handwerk). Mühle, Bäckerei, Metzgerei, Weberei und Gerberei stehen in jedem Biom, sind darum nie Leitgebäude
 // (orte.js daten) und fehlten im Angebot. Sie arbeiten für den Bedarf der Stände an den Waren „fuer“; wie viel sie schaffen, folgt aus der Deckung des Umlands mit
@@ -62,6 +63,12 @@ function handwerk(MD,b,o,WA,dazu){var H=MD.MJ.handwerk;if(AUS_B3||!H)return;var 
  function deckung(gr){if(D[gr]!=null)return D[gr];var e=0,n=0;o.zeilen.forEach(function(z){var w=MD.W[z.ware];if(!w||w.gruppe!==gr||!(z.bedarf>0))return;n+=z.bedarf;e+=Math.min(z.ernte,z.bedarf)});return D[gr]=n>0?e/n:0}
  var L=[];H.werke.forEach(function(x){var n=0;x.fuer.forEach(function(w){if(WA[w])n+=WA[w].be});L.push(n*(H.boden+H.spanne*deckung(x.roh)))});
  H.werke.forEach(function(x,i){dazu(x.w,1,L[i])})}
+
+// B6: Schmieden der Orte (markt.json schmieden). Schmelze, Schmied, Waffen- und Rüstungsschmied, Bogner und Apotheke stehen in jedem Biom, sind darum wie das Handwerk (B3)
+// nie Leitgebäude; die Gruppe „arms“ war in keinem Ort der Welt zu haben. Bedarf je Kopf (Wachen, Jäger, Reisende), Angebot daraus mit boden, Zuschlag für Städte und für Orte
+// mit Erzmine: über 1 ist Überschuss für Händler und Park. Erz und Kohle werden nicht zusätzlich nachgefragt (abstrakt in einem Schritt wie B3).
+function schmieden(MD,b,dazu){var S=MD.MJ.schmieden,r=b.roh||{};if(AUS_B6||!S)return;var m=(b.leit||[]).some(function(l){return S.minen.indexOf(l.id)>=0});
+ S.werke.forEach(function(x){var n=(b.einwohner||0)*x.kopf/x.waren.length,a=n*(x.boden+((r.g|0)>=S.abG?x.stadt:0)+(m?x.erz:0));x.waren.forEach(function(w){dazu(w,0,n);dazu(w,1,a)})})}
 
 // Speicher für n Orte (alles flache Zahlenfelder, nichts je Ort als Objekt)
 function neu(MD,n){var G=MD.NG;return{n:n,NG:G,v:new Float64Array(n*G),p:new Float64Array(n*G),fehl:new Float32Array(n*G),an:new Float32Array(n*G),be:new Float32Array(n*G),
@@ -144,13 +151,13 @@ function auspacken(P,A){if(!P||P.l!==A.length)return false;var C=A.constructor,E
  if(!ok(P.i)||!ok(P.w)||P.i.length%4||P.w.length!==P.i.length/4*E)return false;var I=new Uint32Array(kopie(P.i).buffer),W=new C(kopie(P.w).buffer);
  for(var i=0;i<I.length;i++)if(I[i]>=A.length)return false;A.fill(P.d||0);for(i=0;i<I.length;i++)A[I[i]]=W[i];return true}
 var FELDER=[['v',0],['p',1],['fehl',0],['tag',0],['ep',-1],['ruh',0],['f',1]];   // an, be, hat kommen beim Vorbereiten wieder aus Seed und Ortsbilanz
-function sichern(M){var o={n:M.n,NG:M.NG};if(!AUS_B3)o.hw=1;FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});if(M.sab&&M.sab.length)o.sab=M.sab.slice();if(M.hb&&M.hb.length)o.hb=M.hb.slice();if(M.vst&&M.vst.length)o.vst=M.vst.slice();if(M.r16&&M.r16.length)o.r16=M.r16.slice();return o}   // N16a: Betriebe, Verstecke   // N10d2b2: laufende Sabotage mit
+function sichern(M){var o={n:M.n,NG:M.NG};if(!AUS_B3)o.hw=1;if(!AUS_B6)o.sm=1;FELDER.forEach(function(x){o[x[0]]=packen(M[x[0]],x[1])});if(M.sab&&M.sab.length)o.sab=M.sab.slice();if(M.hb&&M.hb.length)o.hb=M.hb.slice();if(M.vst&&M.vst.length)o.vst=M.vst.slice();if(M.r16&&M.r16.length)o.r16=M.r16.slice();return o}   // N16a: Betriebe, Verstecke   // N10d2b2: laufende Sabotage mit
 // Geladenen Stand in den vorbereiteten Markt M (alle Orte hat=1). Prüft zuerst alles, ändert nur bei Erfolg. Rückgabe true/false
 function laden(M,o){if(!o||o.n!==M.n||o.NG!==M.NG)return false;var T={};
  for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new M[f].constructor(M[f].length);if(!auspacken(o[f],A))return false;T[f]=A}
  var sab=Array.isArray(o.sab)&&o.sab.length%SL===0&&o.sab.length<=SABMAX*SL&&o.sab.every(function(v){return typeof v==='number'&&isFinite(v)})?o.sab.slice():[];   // N10d2b2: alte Stände ohne sab
  function flach(x,l,mx){return Array.isArray(x)&&x.length%l===0&&x.length<=mx*l&&x.every(function(v){return typeof v==='number'&&isFinite(v)})?x.slice():[]}   // N16a: alte Stände ohne hb/vst
- for(var f in T)M[f].set(T[f]);if(!!o.hw===AUS_B3)M.ruh.fill(0);   // B3: Stand ohne Handwerk (oder Schalter geändert): ruhende Orte wecken, die Preise ziehen von selbst nach
+ for(var f in T)M[f].set(T[f]);if(!!o.hw===AUS_B3||!!o.sm===AUS_B6)M.ruh.fill(0);   // B3: Stand ohne Handwerk (oder Schalter geändert): ruhende Orte wecken, die Preise ziehen von selbst nach
  M.sab=sab;M.hb=flach(o.hb,HL,HBMAX);M.vst=flach(o.vst,VL,VSTMAX);M.r16=flach(o.r16,7,128);M.r16v=(M.r16v|0)+1;return true}   // N16b: Rechte des Spielers (hebel-n16b.js), alte Stände ohne
 
 // N12b2a: Einkauf des Parks (einkauf.js im Weltkern, über den Hauptkern). ekInfo: je Ware der Liste ids (waren.json-Kennungen) Grundpreis, Preisfaktor

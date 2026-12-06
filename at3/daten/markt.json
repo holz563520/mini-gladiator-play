@@ -58,6 +58,51 @@
    }
   ]
  },
+ "schmieden": {
+  "hinweis": "B6: Schmieden, Bogner und Apotheken der Orte, Vorschläge (Regel 11). Bedarf = Einwohner × kopf (Wachen, Jäger, Reisende), gleich auf die Waren verteilt. Angebot = Bedarf × (boden + stadt ab Größe abG + erz mit einer Mine als Leitgebäude).",
+  "abG": 4,
+  "minen": [
+   "iron-mine",
+   "copper-mine",
+   "tin-mine"
+  ],
+  "werke": [
+   {
+    "geb": [
+     "smelter",
+     "blacksmith",
+     "weaponsmith",
+     "armourer",
+     "bowyer"
+    ],
+    "waren": [
+     "spear",
+     "gladius",
+     "shields",
+     "helmets",
+     "greaves",
+     "bows-arrows"
+    ],
+    "kopf": 0.005,
+    "boden": 0.8,
+    "stadt": 0.3,
+    "erz": 0.6
+   },
+   {
+    "geb": [
+     "physic-garden",
+     "apothecary"
+    ],
+    "waren": [
+     "salves"
+    ],
+    "kopf": 0.001,
+    "boden": 0.9,
+    "stadt": 0.2,
+    "erz": 0
+   }
+  ]
+ },
  "kopfGrund": 0.02,
  "kopfZusatz": 0.01,
  "billig": 0.8,
