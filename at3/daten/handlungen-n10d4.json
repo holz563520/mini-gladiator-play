@@ -1,0 +1,53 @@
+{
+ "format":1,
+ "hinweis":"Übrige Handlungen „Deal with it“, Teil N10d4 = N15e4b (06.12.2026): einzelne Personen anfixen. Eigene Datei neben handlungen.json (wie N10d1–N10d3); handlungen-n10d4.js schaltet „anfixen“ beim Verbinden ein. Alle Zahlen sind Vorschläge (Regel 11), Empfehlung ohne Rückfrage.",
+ "aktiv":[{"id":"anfixen","schritt":"N10d4"}],
+ "anfixen":{
+  "hinweis":"Vorschlag: Preis = Lohn für den Mittelsmann je Droge (die erste Dose ist gratis, der Mittelsmann nicht). Nur Erwachsene (ab 18), nie eigene Leute, ab Rang 86 zu gut beschützt (Leibarzt). Folgen: Sucht fest an der Person (Profil N15e5, Lieferant = du), Beziehung „geheimnis“ vom Spieler → erpressbar (N10d1) ohne Spitzel, Haltung +10 (sie mögen ihren großzügigen Freund, also anwerbbar, wenn sie nicht ganz abgeneigt sind). Anonym, kein Ereignis, niemand schlägt zurück (E15). Kein Gold für den Spieler (keine Balanceänderung).",
+  "dauer":1,
+  "alterMin":18,
+  "rangMax":85,
+  "haltung":10,
+  "beziehungWert":60,
+  "en":"Get {name} hooked: {preis} gold for a friendly go-between, {dauer} day. ",
+  "en_folgen":"{name} will need {ware} from now on, and you will know it. Blackmail gets easy, recruiting gets cheap, and your conscience gets a day off.",
+  "frage":"What goes into the first, very generous free sample?",
+  "frei":false
+ },
+ "wege":[
+  {"id":"opium","code":1,"de":"Opium","en":"Opium","preis":30,"staerke":75,"en_kurz":"Poppy tears. They come back for more, and then some.","frei":false},
+  {"id":"hashish","code":2,"de":"Haschisch","en":"Hashish","preis":12,"staerke":35,"en_kurz":"Cheap, cheerful, and slowly expensive.","frei":false},
+  {"id":"henbane","code":3,"de":"Bilsenkraut","en":"Henbane","preis":10,"staerke":45,"en_kurz":"Visions included. Sanity sold separately.","frei":false},
+  {"id":"mandrake","code":4,"de":"Alraune","en":"Mandrake","preis":20,"staerke":55,"en_kurz":"Screams when pulled. So will they, without it.","frei":false}
+ ],
+ "geheimnis":{"id":"sucht","de":"ist von deinem Stoff abhängig","en":"cannot get through a day without what your runners sell","frei":false},
+ "gruendeEn":{
+  "zujung":"Not a child. Not even in this town.",
+  "arzt":"Has a personal physician who tastes everything twice.",
+  "haengt":"Already hooked on your goods. Your runners know the way.",
+  "ware":"Choose what goes into the sample."
+ },
+ "texte":{
+  "dwi.f.hooked":"{name} is hooked and on your secret list.",
+  "dwi.art.opium":"Opium",
+  "dwi.art.hashish":"Hashish",
+  "dwi.art.henbane":"Henbane",
+  "dwi.art.mandrake":"Mandrake",
+  "dwi.hooked":"Hooked on your {ware} since day {tag}."
+ },
+ "beispiel":{
+  "hinweis":"Erfundener Prüffall für den Editor (nicht im Spiel). Eigene Leute p40–p42, damit die Prüffälle von N10d1–N10d3 unberührt bleiben: Odo wird angefixt, danach kennt der Spieler sein Geheimnis (Erpressen ok), zweimal geht nicht, Tibs ist zu jung, ohne Ware geht nichts, eigene Mira ist geschützt.",
+  "personen":[
+   {"id":"p40","name":"Odo Dregsworth","alter":34,"herrschaft":"h:12","familie":"dregsworth","vermoegen":30,"tot":0,"spieler":false,"ort":"o:lantern","ruf":40,"haltung":-35},
+   {"id":"p41","name":"Tibs Dregsworth","alter":14,"herrschaft":"h:12","familie":"dregsworth","vermoegen":1,"tot":0,"spieler":false,"ort":"o:lantern","ruf":10,"haltung":0}
+  ],
+  "auftraege":[
+   {"id":"h0","handlung":"anfixen","ziel":{"art":"person","id":"p40"},"art":"","erwartet":"ware"},
+   {"id":"h1","handlung":"anfixen","ziel":{"art":"person","id":"p40"},"art":"opium","erwartet":"ok"},
+   {"id":"h2","handlung":"anfixen","ziel":{"art":"person","id":"p40"},"art":"hashish","erwartet":"haengt"},
+   {"id":"h3","handlung":"erpressen","ziel":{"art":"person","id":"p40"},"erwartet":"ok"},
+   {"id":"h4","handlung":"anfixen","ziel":{"art":"person","id":"p41"},"art":"hashish","erwartet":"zujung"},
+   {"id":"h6","handlung":"anfixen","ziel":{"art":"person","id":"p14"},"art":"henbane","erwartet":"schutz"}
+  ]
+ }
+}
