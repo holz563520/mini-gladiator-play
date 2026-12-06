@@ -84,6 +84,32 @@ BAER.COATS.pyrenean=[
  {id:'golden',name:'Golden Brown',w:4,base:'#86602f',light:'#b08a52',shade:'#5f4321',dark:'#34230f',muzzle:'#c3a070',leg:'#3a2716',head:'#a68050',claw:'#dccca6'},
  {id:'brown',name:'Brown, Dark Legs',w:2,base:'#6c4b2d',light:'#90704a',shade:'#4c341f',dark:'#2a1b0f',muzzle:'#ad8d64',leg:'#2e1f13',head:'#8a6a45',claw:'#d4c4a0'},
  {id:'pale',name:'Pale Gold',w:1,base:'#9d7745',light:'#c4a06a',shade:'#735630',dark:'#3e2c16',muzzle:'#d0b182',leg:'#4a3420',head:'#b8945f',claw:'#e2d4b2'}];
+// ---------------------------------------------------------------- Braunbären Europa 2 und Afrika (Bauart G, B20), Kopf 'br'
+// Heller Schulterfleck (Kaukasischer Braunbär, Fellfarbe patch): über Widerrist und Schulterblatt, Rand ausgefranst (fest je Bär), von vorn auf
+// beiden Schultern. Ohne patch im Fell (manche Kaukasier sind einfarbig) zeichnet er nichts.
+BAER.MARKS.patch=(c,g)=>{const {col,bc,gy,sx,sy,Tx,Ty,Nx,Ny,seed}=g;if(!col.patch)return;const bk=g.SH.bulk,pc=col.patch,pe=mix(pc,col.base,.5),side=Math.abs(bc),r=13.6*bk+.3;
+ const B=(an,d)=>{const ux=Math.cos(an)*Tx-Math.sin(an)*Nx,uy=Math.cos(an)*Ty-Math.sin(an)*Ny;return [bc*(sx+ux*d),gy(sy+uy*d)];};
+ if(side>.5){const out=[],inn=[],n=7,a0=-2.55,a1=-.75;for(let i=0;i<=n;i++){const t=i/n,an=a0+(a1-a0)*t,fr=.6+.8*hrK(31+i,seed);out.push(B(an,r+.2*fr));inn.push(B(an,r*(.46+.12*fr+.18*Math.abs(t-.5))));}
+  poly(c,[...out,...inn.reverse()],pe);// ausgefranster Rand in der Mischfarbe, darin der Fleck
+  const o2=[],i2=[];for(let i=0;i<=n;i++){const t=i/n,an=a0+.18+(a1-a0-.36)*t,fr=hrK(41+i,seed);o2.push(B(an,r-.4));i2.push(B(an,r*(.58+.1*fr+.16*Math.abs(t-.5))));}
+  poly(c,[...o2,...i2.reverse()],pc);}
+ else{const k=1-side*.6,cx=bc*sx,cy=sy+1.5*bk,R=12.5*bk;for(const sd of [-1,1]){const x=cx+sd*R*.72*k,y=cy-R*.62;
+  poly(c,[[x-R*.38*k,y+R*.1],[x-R*.2*k,y-R*.3],[x+R*.22*k,y-R*.32],[x+R*.4*k,y+R*.05],[x+R*.1*k,y+R*.3],[x-R*.15*k,y+R*.28]],pe);disk(c,x,y-R*.02,R*.24,pc);}}
+};
+BAER.COATS.carpathian=[
+ {id:'dark',name:'Dark Brown',w:5,base:'#4f3524',light:'#76553a',shade:'#38261a',dark:'#1c120b',muzzle:'#9c7c58',claw:'#d4c4a0'},
+ {id:'brown',name:'Brown',w:3,base:'#654530',light:'#8c6848',shade:'#47301f',dark:'#251810',muzzle:'#ad8d66',claw:'#d8c8a2'},
+ {id:'blackish',name:'Blackish Brown',w:1,base:'#36271c',light:'#5a4430',shade:'#261b13',dark:'#100b07',muzzle:'#8c7052',claw:'#cbbb96'}];
+BAER.COATS.caucasian=[
+ {id:'greybrown',name:'Grey Brown, Pale Shoulders',w:3,base:'#5e4b3a',light:'#86715c',shade:'#42352a',dark:'#231b14',muzzle:'#a08a6e',patch:'#a39078',claw:'#d8c8a6'},
+ {id:'dark',name:'Dark Brown, Pale Shoulders',w:3,base:'#4c3526',light:'#6f5239',shade:'#35251a',dark:'#1c130c',muzzle:'#957856',patch:'#8a6e52',claw:'#d0c09c'},
+ {id:'plain',name:'Brown',w:2,base:'#634430',light:'#87664a',shade:'#462f20',dark:'#241810',muzzle:'#a88a64',claw:'#d8c8a2'},
+ {id:'pale',name:'Pale Grey Brown',w:1,base:'#7a6a56',light:'#a08e76',shade:'#57493b',dark:'#30271e',muzzle:'#b6a286',patch:'#bcab92',claw:'#e0d2b4'}];
+// Atlasbär: schwarzbraun und zottelig, Bauch und Unterseite rötlich (belly), Schnauze weißlich
+BAER.COATS.atlas=[
+ {id:'redbelly',name:'Black-brown, Red Belly',w:4,base:'#30221a',light:'#57402f',shade:'#211710',dark:'#110b07',muzzle:'#d6ccb8',belly:'#7a3a1f',claw:'#cfc3a4'},
+ {id:'brown',name:'Dark Brown, Rust Belly',w:2,base:'#3e2c1f',light:'#664b35',shade:'#2b1e15',dark:'#160f09',muzzle:'#cdc0a6',belly:'#8a4724',claw:'#d4c6a6'},
+ {id:'black',name:'Black, Red Belly',w:1,base:'#211a16',light:'#433630',shade:'#17120f',dark:'#090706',muzzle:'#d0c6b4',belly:'#6c321c',claw:'#c8bc9e'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut

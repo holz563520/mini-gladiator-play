@@ -8,7 +8,7 @@
 const BAER=window.BAER,CACHE=new Map();
 // Der typische Bär einer Sorte: Sortengröße, häufigstes Fell, unverfälschte Farben
 function typical(B){const D=BAER.create(B.id,1),coat=(BAER.COATS[B.id]||BAER.COATS._)[0];D.height=B.cm0;D.upright=B.up0;D.weight=B.kg0;
- D.appearance.coat=coat.id;D.appearance.coatName=coat.name;for(const k of ['base','light','shade','dark','muzzle','claw'])D.appearance.colors[k]=coat[k];if(coat.bib)D.appearance.colors.bib=coat.bib;if(coat.leg)D.appearance.colors.leg=coat.leg;if(coat.nose)D.appearance.colors.nose=coat.nose;if(coat.ring)D.appearance.colors.ring=coat.ring;if(coat.head)D.appearance.colors.head=coat.head;return D;}
+ D.appearance.coat=coat.id;D.appearance.coatName=coat.name;for(const k of ['base','light','shade','dark','muzzle','claw'])D.appearance.colors[k]=coat[k];if(coat.bib)D.appearance.colors.bib=coat.bib;if(coat.leg)D.appearance.colors.leg=coat.leg;if(coat.nose)D.appearance.colors.nose=coat.nose;if(coat.ring)D.appearance.colors.ring=coat.ring;if(coat.head)D.appearance.colors.head=coat.head;if(coat.patch)D.appearance.colors.patch=coat.patch;if(coat.belly)D.appearance.colors.belly=coat.belly;return D;}
 BAER.typical=id=>typical(BAER.breed(id));
 // scale: Bildpunkte je Zentimeter. Ohne Angabe füllt der Bär das Bild (für Listen); mit Angabe stimmt das Größenverhältnis zwischen Sorten.
 BAER.mini=(x,kind='side',w=96,scale=0)=>{const isBreed=typeof x==='string'||!x.seed,B=BAER.breed(isBreed?(x.id||x):x.breed),D=isBreed?typical(B):x;

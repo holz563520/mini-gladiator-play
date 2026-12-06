@@ -178,6 +178,14 @@ const ARCTO={head:'arcto',szK:.88,L:39,leg:1.34,bulk:.96,hump:2.2,belly:.2,neck:
 const B15_OFF=typeof location!=='undefined'&&/[?&]baerB15=0/.test(location.search);
 if(!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.cave=CAVE;SHAPES_BY.shortfaced=ARCTO;
  SHAPES_BY.arctotherium={...ARCTO,mark:'arcto',szK:.85,L:43,leg:1.24,bulk:1.16,hump:3,belly:1.4,neck:13,headS:1.2,snout:.62,ear:.85,stop:1.4,claw:4,shag:.6,legW:1.16};}
+// B20 Braunbären Europa 2 und Afrika (Bauart G, Kopf 'br'). Karpatenbär: größter Bär Europas, schwer, großer breiter Kopf, dichtes dunkles Fell.
+// Kaukasischer Braunbär: kräftiger Nacken, wechselhaftes Fell, oft heller Schulterfleck (Fellfarbe patch über BAER.MARKS.patch).
+// Atlasbär: gedrungen, kurzer Kopf, zottelig, schwarzbraun mit rötlichem Bauch (Fellfarbe belly, nur der Rumpf liest sie) und weißer Schnauze.
+const B20_OFF=typeof location!=='undefined'&&/[?&]baerB20=0/.test(location.search);// Notausschalter ?baerB20=0 (mit ?baerB19=0 usw. ebenfalls aus)
+if(!B20_OFF&&!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.carpathian={L:44.5,bulk:1.06,hump:4.7,belly:.5,neck:12.5,headS:1.16,snout:.98,ear:.95,stop:1.05,claw:3.6,shag:1.15,legW:1.04};
+ SHAPES_BY.caucasian={mark:'patch',L:43,leg:1.01,bulk:1.02,hump:4.5,neck:12.5,headS:1.1,snout:1.02,ear:1,stop:1,claw:3.5,shag:1.1,legW:1.01};
+ SHAPES_BY.atlas={L:41.5,leg:.95,bulk:1.06,hump:4.2,belly:.8,headS:1.1,snout:.84,ear:.95,stop:1.25,claw:3.5,shag:1.6,legW:1.04,tail:1.1};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -203,7 +211,7 @@ function sizeOf(B,groesse,kraftCap,bulk){const f=cl(1+(groesse-50)*.005,.88,1.12
 function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=breed(breedId),r=mulberry(seed),caps={},stats={};
  for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  const coats=BAER.COATS[B.id]||BAER.COATS._;let tw=coats.reduce((a,c)=>a+(c.w||1),0),x=r()*tw,coat=coats[0];for(const c of coats){x-=(c.w||1);if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring','head'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
+ const f=.93+r()*.14,colors={};for(const k of ['base','light','shade','dark','muzzle','claw','bib','leg','nose','ring','head','patch','belly'])if(coat[k])colors[k]=k==='claw'||k==='nose'?coat[k]:shadeHex(coat[k],f);
  const groesse=bern(r,50,12),bulk=r(),sz=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'baer-'+seed.toString(36),seed,wv:1,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Boar':'Sow',ageYears:5+Math.floor(r()*14),
   groesse,bulk,height:sz.height,upright:sz.upright,weight:sz.weight,stats,caps,appearance:{coat:coat.id,coatName:coat.name,colors,scarSeed:Math.floor(r()*1e6)},wins:0,losses:0,kills:0,dead:false};}
@@ -430,10 +438,10 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  const HX=bc*R.nbx+F*ch*(R.hcx-R.nbx),nw=24*bk;M[0]=1;M[4]=0;limb(c,bc*(sx+Tx*1),Math.min(sy+Ty*1,-nw/2),HX,Math.min(R.hcy,-7.75*SH.headS),nw,15.5*SH.headS,base);
  lay(0);
  // Schattierung: Bauch dunkler, Rücken und Buckel heller
- if(strip)poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*3.4,gy(y+Ny*3.4)]).concat(bot.slice(1,n).reverse()),SH.lightBelly&&col.bib?col.bib:shade);// lightBelly (B15 Höhlenbär): heller Bauch
+ if(strip)poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*3.4,gy(y+Ny*3.4)]).concat(bot.slice(1,n).reverse()),SH.lightBelly&&col.bib?col.bib:(col.belly||shade));// lightBelly (B15 Höhlenbär): heller Bauch; belly (B20 Atlasbär): eigene Bauchfarbe
  if(strip)poly(c,top.slice(2,n).concat(top.slice(2,n).reverse().map(([x,y],i)=>{return [x-Nx*2,y-Ny*2];})),light+'90');
  // Zotteln: am Bauch hängend, am Rücken und Buckel abstehend (fest je Bär, flimmert nicht)
- if(SH.shag>0&&strip){const s=SH.shag;for(let i=1;i<n;i++){const [x,y]=bot[i],h=hrand(i*3.7+seed);if(y<G-1){seg(c,x,y-.6,x-1.3-h+qx*(.5+h),gy(y+.9*s+h*s),.9,shade);seg(c,x+1.8,y-.6,x+.8-h+qx*(.4+h),gy(y+.6*s+h*.8*s),.8,mix(shade,dark,.4));}
+ if(SH.shag>0&&strip){const s=SH.shag;for(let i=1;i<n;i++){const [x,y]=bot[i],h=hrand(i*3.7+seed);if(y<G-1){seg(c,x,y-.6,x-1.3-h+qx*(.5+h),gy(y+.9*s+h*s),.9,col.belly||shade);seg(c,x+1.8,y-.6,x+.8-h+qx*(.4+h),gy(y+.6*s+h*.8*s),.8,mix(col.belly||shade,dark,.4));}
    if(i%2&&Math.abs(cb)>.3){const [X,Y]=top[i];seg(c,X,Y+.6,X-1.3*s-h*s*.6+qx*.5,Y-.15*s-h*.35*s-Math.abs(q)*.15,.9,mix(base,light,.5));}}
   for(let i=0;i<4;i++){const u=.25+i*.2,h=hrand(i*9.1+seed);seg(c,lerp(sx,R.hcx,u)-Nx*-8*bk*(1-u*.3),gy(lerp(sy,R.hcy,u)+ (8*bk*(1-u*.3))),lerp(sx,R.hcx,u)-1.5+qx*.6,gy(lerp(sy,R.hcy,u)+9.5*bk*(1-u*.3)+h*1.6*s),.9,shade);}}
  for(const l of LS)if(Y?dep(l)>=0:l.near)drawLeg(l);
