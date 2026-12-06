@@ -52941,6 +52941,492 @@
    "name": "Pole Fence Gate",
    "status": "uebernommen",
    "datei": "obj/pferch-gatter-ost-nadel.json"
+  },
+  {
+   "id": "sumpf-reis",
+   "version": 3,
+   "typ": 27400,
+   "kat": "boden",
+   "name": "Rice Paddy",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis.json"
+  },
+  {
+   "id": "sumpf-reis-a",
+   "version": 3,
+   "typ": 27401,
+   "kat": "boden",
+   "name": "Rice Paddy (ripening)",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-a.json"
+  },
+  {
+   "id": "sumpf-reis-b",
+   "version": 3,
+   "typ": 27402,
+   "kat": "boden",
+   "name": "Rice Paddy (bailing basket)",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-b.json"
+  },
+  {
+   "id": "sumpf-reis-c",
+   "version": 3,
+   "typ": 27403,
+   "kat": "boden",
+   "name": "Rice Paddy (fever post)",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-c.json"
+  },
+  {
+   "id": "sumpf-reis-j",
+   "version": 3,
+   "typ": 27404,
+   "kat": "boden",
+   "name": "Rice Paddy",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-j.json"
+  },
+  {
+   "id": "sumpf-reis-j-a",
+   "version": 3,
+   "typ": 27405,
+   "kat": "boden",
+   "name": "Rice Paddy (ripening)",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-j-a.json"
+  },
+  {
+   "id": "sumpf-reis-j-b",
+   "version": 3,
+   "typ": 27406,
+   "kat": "boden",
+   "name": "Rice Paddy (bailing basket)",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-j-b.json"
+  },
+  {
+   "id": "sumpf-reis-j-c",
+   "version": 3,
+   "typ": 27407,
+   "kat": "boden",
+   "name": "Rice Paddy (fever post)",
+   "status": "skizze",
+   "datei": "obj/sumpf-reis-j-c.json"
+  },
+  {
+   "id": "sumpf-schilf",
+   "version": 1,
+   "typ": 27408,
+   "kat": "boden",
+   "name": "Reed Cutting",
+   "status": "skizze",
+   "datei": "obj/sumpf-schilf.json"
+  },
+  {
+   "id": "sumpf-schilf-a",
+   "version": 1,
+   "typ": 27409,
+   "kat": "boden",
+   "name": "Reed Cutting (bundles)",
+   "status": "skizze",
+   "datei": "obj/sumpf-schilf-a.json"
+  },
+  {
+   "id": "sumpf-schilf-b",
+   "version": 1,
+   "typ": 27410,
+   "kat": "boden",
+   "name": "Reed Cutting (sickle)",
+   "status": "skizze",
+   "datei": "obj/sumpf-schilf-b.json"
+  },
+  {
+   "id": "sumpf-teich",
+   "version": 2,
+   "typ": 27411,
+   "kat": "boden",
+   "name": "Eel Pond",
+   "status": "skizze",
+   "datei": "obj/sumpf-teich.json"
+  },
+  {
+   "id": "sumpf-teich-a",
+   "version": 2,
+   "typ": 27412,
+   "kat": "boden",
+   "name": "Eel Pond (trap)",
+   "status": "skizze",
+   "datei": "obj/sumpf-teich-a.json"
+  },
+  {
+   "id": "sumpf-teich-b",
+   "version": 2,
+   "typ": 27413,
+   "kat": "boden",
+   "name": "Eel Pond (drifting bucket)",
+   "status": "skizze",
+   "datei": "obj/sumpf-teich-b.json"
+  },
+  {
+   "id": "sumpf-torf",
+   "version": 1,
+   "typ": 27414,
+   "kat": "boden",
+   "name": "Peat Cutting",
+   "status": "skizze",
+   "datei": "obj/sumpf-torf.json"
+  },
+  {
+   "id": "sumpf-torf-a",
+   "version": 1,
+   "typ": 27415,
+   "kat": "boden",
+   "name": "Peat Cutting (stack)",
+   "status": "skizze",
+   "datei": "obj/sumpf-torf-a.json"
+  },
+  {
+   "id": "sumpf-torf-b",
+   "version": 1,
+   "typ": 27416,
+   "kat": "boden",
+   "name": "Peat Cutting (skull)",
+   "status": "skizze",
+   "datei": "obj/sumpf-torf-b.json"
+  },
+  {
+   "id": "sumpf-egel",
+   "version": 2,
+   "typ": 27417,
+   "kat": "boden",
+   "name": "Leech Pond",
+   "status": "skizze",
+   "datei": "obj/sumpf-egel.json"
+  },
+  {
+   "id": "sumpf-egel-a",
+   "version": 2,
+   "typ": 27418,
+   "kat": "boden",
+   "name": "Leech Pond (broken jar)",
+   "status": "skizze",
+   "datei": "obj/sumpf-egel-a.json"
+  },
+  {
+   "id": "sumpf-suhle",
+   "version": 2,
+   "typ": 27419,
+   "kat": "boden",
+   "name": "Buffalo Wallow",
+   "status": "skizze",
+   "datei": "obj/sumpf-suhle.json"
+  },
+  {
+   "id": "sumpf-suhle-a",
+   "version": 2,
+   "typ": 27420,
+   "kat": "boden",
+   "name": "Buffalo Wallow (trough)",
+   "status": "skizze",
+   "datei": "obj/sumpf-suhle-a.json"
+  },
+  {
+   "id": "sumpf-suhle-b",
+   "version": 2,
+   "typ": 27421,
+   "kat": "boden",
+   "name": "Buffalo Wallow (horn)",
+   "status": "skizze",
+   "datei": "obj/sumpf-suhle-b.json"
+  },
+  {
+   "id": "sumpf-pferch",
+   "version": 2,
+   "typ": 27422,
+   "kat": "boden",
+   "name": "Swamp Hen Yard",
+   "status": "skizze",
+   "datei": "obj/sumpf-pferch.json"
+  },
+  {
+   "id": "sumpf-pferch-a",
+   "version": 2,
+   "typ": 27423,
+   "kat": "boden",
+   "name": "Swamp Hen Yard (eggshells)",
+   "status": "skizze",
+   "datei": "obj/sumpf-pferch-a.json"
+  },
+  {
+   "id": "sumpf-beet",
+   "version": 1,
+   "typ": 27424,
+   "kat": "boden",
+   "name": "Herb Bed",
+   "status": "skizze",
+   "datei": "obj/sumpf-beet.json"
+  },
+  {
+   "id": "sumpf-gras",
+   "version": 2,
+   "typ": 27425,
+   "kat": "boden",
+   "name": "Swamp Grass",
+   "status": "skizze",
+   "datei": "obj/sumpf-gras.json"
+  },
+  {
+   "id": "sumpf-gras-a",
+   "version": 2,
+   "typ": 27426,
+   "kat": "boden",
+   "name": "Swamp Grass B",
+   "status": "skizze",
+   "datei": "obj/sumpf-gras-a.json"
+  },
+  {
+   "id": "sumpf-gras-b",
+   "version": 1,
+   "typ": 27427,
+   "kat": "boden",
+   "name": "Swamp Grass C",
+   "status": "skizze",
+   "datei": "obj/sumpf-gras-b.json"
+  },
+  {
+   "id": "sumpf-gras-c",
+   "version": 2,
+   "typ": 27428,
+   "kat": "boden",
+   "name": "Swamp Grass (lily pool)",
+   "status": "skizze",
+   "datei": "obj/sumpf-gras-c.json"
+  },
+  {
+   "id": "sumpf-gras-d",
+   "version": 2,
+   "typ": 27429,
+   "kat": "boden",
+   "name": "Swamp Grass (fever post)",
+   "status": "skizze",
+   "datei": "obj/sumpf-gras-d.json"
+  },
+  {
+   "id": "sumpf-moor",
+   "version": 6,
+   "typ": 27430,
+   "kat": "boden",
+   "name": "Bog",
+   "status": "skizze",
+   "datei": "obj/sumpf-moor.json"
+  },
+  {
+   "id": "sumpf-moor-a",
+   "version": 6,
+   "typ": 27431,
+   "kat": "boden",
+   "name": "Bog B",
+   "status": "skizze",
+   "datei": "obj/sumpf-moor-a.json"
+  },
+  {
+   "id": "sumpf-moor-c",
+   "version": 5,
+   "typ": 27452,
+   "kat": "boden",
+   "name": "Bog C",
+   "status": "skizze",
+   "datei": "obj/sumpf-moor-c.json"
+  },
+  {
+   "id": "sumpf-moor-d",
+   "version": 5,
+   "typ": 27453,
+   "kat": "boden",
+   "name": "Bog D",
+   "status": "skizze",
+   "datei": "obj/sumpf-moor-d.json"
+  },
+  {
+   "id": "sumpf-moor-b",
+   "version": 6,
+   "typ": 27432,
+   "kat": "boden",
+   "name": "Bog (sunken wheel)",
+   "status": "skizze",
+   "datei": "obj/sumpf-moor-b.json"
+  },
+  {
+   "id": "sumpf-morast",
+   "version": 2,
+   "typ": 27433,
+   "kat": "boden",
+   "name": "Morass",
+   "status": "skizze",
+   "datei": "obj/sumpf-morast.json"
+  },
+  {
+   "id": "sumpf-morast-a",
+   "version": 2,
+   "typ": 27434,
+   "kat": "boden",
+   "name": "Morass B",
+   "status": "skizze",
+   "datei": "obj/sumpf-morast-a.json"
+  },
+  {
+   "id": "sumpf-morast-b",
+   "version": 2,
+   "typ": 27435,
+   "kat": "boden",
+   "name": "Morass (punt pole)",
+   "status": "skizze",
+   "datei": "obj/sumpf-morast-b.json"
+  },
+  {
+   "id": "pferch-zaun-nord-damm",
+   "version": 1,
+   "typ": 27436,
+   "kat": "einrichtung",
+   "name": "Clay Dike",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-damm.json"
+  },
+  {
+   "id": "pferch-zaun-nord-damm-a",
+   "version": 1,
+   "typ": 27437,
+   "kat": "einrichtung",
+   "name": "Clay Dike (fever post)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-damm-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-damm-b",
+   "version": 1,
+   "typ": 27438,
+   "kat": "einrichtung",
+   "name": "Clay Dike (patched breach)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-damm-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-damm",
+   "version": 1,
+   "typ": 27439,
+   "kat": "einrichtung",
+   "name": "Dike Sluice",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-damm.json"
+  },
+  {
+   "id": "pferch-zaun-west-damm",
+   "version": 1,
+   "typ": 27440,
+   "kat": "einrichtung",
+   "name": "Clay Dike",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-damm.json"
+  },
+  {
+   "id": "pferch-zaun-west-damm-a",
+   "version": 1,
+   "typ": 27441,
+   "kat": "einrichtung",
+   "name": "Clay Dike (fever post)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-damm-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-damm-b",
+   "version": 1,
+   "typ": 27442,
+   "kat": "einrichtung",
+   "name": "Clay Dike (patched breach)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-damm-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-damm",
+   "version": 1,
+   "typ": 27443,
+   "kat": "einrichtung",
+   "name": "Dike Sluice",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-damm.json"
+  },
+  {
+   "id": "pferch-zaun-sued-damm",
+   "version": 1,
+   "typ": 27444,
+   "kat": "einrichtung",
+   "name": "Clay Dike",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-damm.json"
+  },
+  {
+   "id": "pferch-zaun-sued-damm-a",
+   "version": 1,
+   "typ": 27445,
+   "kat": "einrichtung",
+   "name": "Clay Dike (fever post)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-damm-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-damm-b",
+   "version": 1,
+   "typ": 27446,
+   "kat": "einrichtung",
+   "name": "Clay Dike (patched breach)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-damm-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-damm",
+   "version": 1,
+   "typ": 27447,
+   "kat": "einrichtung",
+   "name": "Dike Sluice",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-damm.json"
+  },
+  {
+   "id": "pferch-zaun-ost-damm",
+   "version": 1,
+   "typ": 27448,
+   "kat": "einrichtung",
+   "name": "Clay Dike",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-damm.json"
+  },
+  {
+   "id": "pferch-zaun-ost-damm-a",
+   "version": 1,
+   "typ": 27449,
+   "kat": "einrichtung",
+   "name": "Clay Dike (fever post)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-damm-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-damm-b",
+   "version": 1,
+   "typ": 27450,
+   "kat": "einrichtung",
+   "name": "Clay Dike (patched breach)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-damm-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-damm",
+   "version": 1,
+   "typ": 27451,
+   "kat": "einrichtung",
+   "name": "Dike Sluice",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-damm.json"
   }
  ]
 }
