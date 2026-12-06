@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='ce9a0574', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='316e2d88', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -65,6 +65,11 @@ function starten(o){
  var BRUK=new Set(), BAUM=new Map(), TR=new Map(), altB=new Set(), fest=new Set(), OFFEN=[], offenS='', hoverR=0, WZ=null, wzRahmen=null, BV=0, stV=new Map();   // G5b
  var okern=null, fragen={}, frageNr=0, NV=0, bekannt=new Map(), bilder=new Map(), offen=new Map(), fehlt=new Map(), bytes=0, bildNr=0, geplant=false, zoomZeit=0, feldNr=0, feldOk={};
  var M={festMs:0,maxFestMs:0,festVorMs:{},globus:-1,globusUs:0,globusN:0,bilder:0,bytes:0,maxBytes:0,gerechnet:0,rechenUs:0,maxRechenUs:0,zeichnen:0,zeichenMs:0,maxZeichenMs:0,sichtbar:0,ersatz:0,fertig:false,stuecke:0,anfragen:0,verdraengt:0,bmp:null,natur:0,rechenL:[],rechenN:0,naturArten:0,naturErsatz:0,bau:0,bauStuecke:0,bauArten:0,bauErsatz:0,veraltet:0,offen:[]};
+ // SB19 (06.12.2026): „bereit“ = sichtbares Kartenbild erstmals vollständig (kein Ersatz, kein veraltetes Bild, Kamerahöhe angekommen); laufende Figuren
+ // (Gäste, Hunde, Karren …) halten es nicht auf, anders als „fertig“. Bleibt gesetzt (spiel.js meldet damit die Karte nach dem Laden). M.sb19 = Protokoll
+ // {bereitMs, fertigMs: erstes „fertig“, weiter: Gründe des letzten Weiterzeichnens 1 Höhe, 2 Einblenden, 4 Karren, 8 Arbeiter, 16 Gäste, 32 Last, 64 Faust,
+ // 128 Tiere, 256 Rennhunde, 512 Tierschau}. Notausschalter ?sb19=0 (nie „bereit“, spiel.js wartet wie früher auf „fertig“).
+ var SB19=!/[?&]sb19=0/.test(location.search);M.bereit=false;M.sb19={bereitMs:null,fertigMs:null,weiter:0};
  if(o.kam&&o.kam.length===3&&o.kam[0]>=0&&o.kam[0]<WX&&o.kam[1]>=0&&o.kam[1]<WY){cam.x=o.kam[0];cam.y=halteY(o.kam[1]);cam.lod=Math.max(0,Math.min(MAXL,o.kam[2]|0));hatKam=true}
 
  function ende(g2){if(tot)return;tot=true;try{mkern&&mkern.terminate()}catch(e){}mkern=null;try{bk&&bk.terminate()}catch(e){}bk=null;if(okern&&kern&&kern.ortskernWeg)kern.ortskernWeg();try{okern&&okern.terminate()}catch(e){}okern=null;if(o.beiAusfall)o.beiAusfall(g2)}
@@ -178,19 +183,19 @@ function starten(o){
  function mal(b,xu,CX,CY,Z,W,H){var s=b.lod===cam.lod&&!cam.nah?1:Math.pow(2,b.lod)/Z,x=((xu-b.y0)*32-CX)/Z+W/2-b.ox*s,y=((xu+b.y0)*16-CY)/Z+H/2-b.oy*s;   // xu: linke Ecke des Bildes in der Lage der Kamera
   g.drawImage(b.bmp,Math.round(x),Math.round(y),b.w*s,b.h*s);b.nr=bildNr}
  function zeichnen(){geplant=false;if(tot||cv.hidden)return;     // FP1: während First Person ist die Karte versteckt und zeichnet nichts
-var t0=performance.now();
+var t0=performance.now(),WG=0;
   var cw=cv.clientWidth||320,ch=cv.clientHeight||240,f=Math.max(1,Math.ceil(Math.max(cw/MAXB,ch/MAXH))),W=Math.round(cw/f),H=Math.round(ch/f);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   g.imageSmoothingEnabled=false;g.fillStyle=NACHT;g.fillRect(0,0,W,H);bildNr++;
   if(glob){globusZeichnen(W,H,t0);return}
   if(FOLGE)folgeKamera();   // N13d2a: Kamera folgt der Reise
-  var ziel=cam.lod>=STUFEN?0:hoeheUnter(),weiter=false;if(ziel!=null){if(!zFest){cam.z=ziel;zFest=true}else{var dz=ziel-cam.z;if(Math.abs(dz)<.05)cam.z=ziel;else{cam.z+=dz*.25;weiter=true}}}
+  var ziel=cam.lod>=STUFEN?0:hoeheUnter(),weiter=false;if(ziel!=null){if(!zFest){cam.z=ziel;zFest=true}else{var dz=ziel-cam.z;if(Math.abs(dz)<.05)cam.z=ziel;else{cam.z+=dz*.25;weiter=true;WG|=1}}}
   var lod=cam.lod,Z=zf(),CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16-cam.z*8,hb=W/2*Z,hh=H/2*Z,n=TEIL<<lod,i,c,b,ersatz=0;
   // G4d: in den Kartenstufen das Fernbild ⅟16 als Untergrund, solange Kartenstücke oder Bilder fehlen (nach einem Sprung vom Globus, nach dem Hereinzoomen)
   var grund=false;if(lod<STUFEN&&(bekannt.size<49||M.ersatz)){sichtFern(STUFEN,CX,CY,hb,hh,GRUND);for(i=0;i<GRUND.length;i++){c=GRUND[i];b=bilder.get(c.key);if(b){mal(b,c.xu,CX,CY,Z,W,H);grund=true}}}
   offenSetzen();sichtX(lod,CX,CY,hb,hh,LISTE).sort(function(a,b2){return(a.x0+a.y0)-(b2.x0+b2.y0)||a.x0-b2.x0});gemaltB.clear();
   var randN=0,veraltet=0,tS=performance.now();for(i=0;i<LISTE.length;i++){c=LISTE[i];b=bilder.get(c.key);var sb=lod>=STUFEN?schB.get(c.key):null;   // N7h1: scharfes Bild darüber einblenden
-   if(sb){var al=(tS-sb.t)/EINBLENDEN_MS;if(al>=1&&!altB.has(c.key)){mal(sb,c.xu,CX,CY,Z,W,H);if(b)b.nr=bildNr;continue}if(b)mal(b,c.xu,CX,CY,Z,W,H);g.globalAlpha=Math.max(0,Math.min(1,al));mal(sb,c.xu,CX,CY,Z,W,H);g.globalAlpha=1;if(al<1)weiter=true;if(b){if(altB.has(c.key))veraltet++;continue}}
+   if(sb){var al=(tS-sb.t)/EINBLENDEN_MS;if(al>=1&&!altB.has(c.key)){mal(sb,c.xu,CX,CY,Z,W,H);if(b)b.nr=bildNr;continue}if(b)mal(b,c.xu,CX,CY,Z,W,H);g.globalAlpha=Math.max(0,Math.min(1,al));mal(sb,c.xu,CX,CY,Z,W,H);g.globalAlpha=1;if(al<1){weiter=true;WG|=2}if(b){if(altB.has(c.key))veraltet++;continue}}
    if(b){mal(b,c.xu,CX,CY,Z,W,H);if(altB.has(c.key))veraltet++;continue}
    if(c.basis!==c.key&&(b=bilder.get(c.basis))){mal(b,c.xu,CX,CY,Z,W,H);veraltet++;continue}   // G5b: offenes Dach noch unterwegs → geschlossenes Bild zeigen
    if(c.rand)randN++;else ersatz++;   // Randbild (Nachbarstück jenseits des Fensters): gröbere Stufe zeigen, nicht anfragen, nicht als fehlend zählen
@@ -208,18 +213,18 @@ var t0=performance.now();
    if(lod>=STUFEN&&ruht&&!ersatz&&!veraltet&&!offen.size){if(jetzt-schRuhe>=VERWEILEN_MS){var SL=[];for(i=0;i<LISTE.length;i++){c=LISTE[i];if(!schB.has(c.key)&&bilder.has(c.key))SL.push(c)}
      SL.sort(function(a,b2){return a.ab-b2.ab});schListe(SL.map(function(c){return[c.key,c.x0,c.y0,lod]}))}else{schListe([]);setTimeout(plan,VERWEILEN_MS-(jetzt-schRuhe)+20)}}
    else schListe([])}
-  karFaehrt=false;if(KAR.size&&lod<STUFEN){var tk=performance.now();karrenMalen(CX,CY,Z,W,H);M.karrenMs=performance.now()-tk;if(karFaehrt)weiter=true}
+  karFaehrt=false;if(KAR.size&&lod<STUFEN){var tk=performance.now();karrenMalen(CX,CY,Z,W,H);M.karrenMs=performance.now()-tk;if(karFaehrt){weiter=true;WG|=4}}
   if(FEST.length&&lod<STUFEN){var tf=performance.now();festMalen(CX,CY,Z,W,H);M.festMs=performance.now()-tf;if(M.festMs>M.maxFestMs)M.maxFestMs=M.festMs}      // G9c1: Marktstand (vor den Personen, die davor stehen)
-  perGeht=false;if(PER.size&&lod<STUFEN){var tp=performance.now();personenMalen(CX,CY,Z,W,H);M.personenMs=performance.now()-tp;if(perGeht)weiter=true}      // G7: Arbeiter
+  perGeht=false;if(PER.size&&lod<STUFEN){var tp=performance.now();personenMalen(CX,CY,Z,W,H);M.personenMs=performance.now()-tp;if(perGeht){weiter=true;WG|=8}}      // G7: Arbeiter
   plGeht=false;if(PLEB.length&&lod<STUFEN){postenMalen(CX,CY,Z,W,H);if(plGeht&&!plT)plT=setTimeout(function(){plT=0;plan()},PL_MS)}      // N8b: Arbeiter der Außenposten (eigener Zeitgeber, „fertig“ bleibt unberührt)
   if(BN[4].size&&!(cam.nah===2&&lod===0)){BN[4].clear();M.besNah4=0}      // Z4b: 4×-Zuschauerblätter nur auf 4× im Speicher
-  besGeht=false;if(BESU.size&&lod<STUFEN){var tb=performance.now();besucherMalen(CX,CY,Z,W,H);M.besucherMs=performance.now()-tb;if(M.besucherMs>(M.maxBesucherMs||0))M.maxBesucherMs=M.besucherMs;if(besGeht)weiter=true}      // AR2b: Zuschauer
-  if(LASTMAL&&lod<STUFEN){var tl=performance.now();if(LASTMAL(LMAPI,CX,CY,Z,W,H))weiter=true;M.lastMalMs=performance.now()-tl;if(M.lastMalMs>(M.maxLastMalMs||0))M.maxLastMalMs=M.lastMalMs}      // N12e0b: Lasttest-Besucher (lastbesucher.js)
-  if(FAUST&&lod<STUFEN){if(FAUST.malen(FAPI,CX,CY,Z,W,H))weiter=true}      // N14b2: Faust des Lanista (faust.js)
-  tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht)weiter=true}      // G8: Rehe
+  besGeht=false;if(BESU.size&&lod<STUFEN){var tb=performance.now();besucherMalen(CX,CY,Z,W,H);M.besucherMs=performance.now()-tb;if(M.besucherMs>(M.maxBesucherMs||0))M.maxBesucherMs=M.besucherMs;if(besGeht){weiter=true;WG|=16}}      // AR2b: Zuschauer
+  if(LASTMAL&&lod<STUFEN){var tl=performance.now();if(LASTMAL(LMAPI,CX,CY,Z,W,H)){weiter=true;WG|=32}M.lastMalMs=performance.now()-tl;if(M.lastMalMs>(M.maxLastMalMs||0))M.maxLastMalMs=M.lastMalMs}      // N12e0b: Lasttest-Besucher (lastbesucher.js)
+  if(FAUST&&lod<STUFEN){if(FAUST.malen(FAPI,CX,CY,Z,W,H)){weiter=true;WG|=64}}      // N14b2: Faust des Lanista (faust.js)
+  tierGeht=false;if(TIER.size&&lod<STUFEN){tiereMalen(CX,CY,Z,W,H);if(tierGeht){weiter=true;WG|=128}}      // G8: Rehe
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
-  if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H))weiter=true;M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
-  if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H))weiter=true;M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
+  if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=256}M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
+  if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=512}M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
@@ -233,6 +238,7 @@ var t0=performance.now();
   if(marke){var mx=marke.x+Math.round((cam.x-marke.x)/WX)*WX,mh=lod<STUFEN?hoeheBei(marke.x,marke.y):0;kreuz(((mx-marke.y)*32-CX)/Z+W/2,((mx+marke.y)*16-(mh==null?cam.z:mh)*8-CY)/Z+H/2)}
   if(hmarke&&lod<STUFEN)hausRahmen(CX,CY,Z,W,H);   // N9a2: „Show home“
   M.sichtbar=LISTE.length;M.ersatz=ersatz;M.veraltet=veraltet;M.offen=OFFEN.slice();M.rand=randN;M.bilder=bilder.size;M.bytes=bytes;if(bytes>M.maxBytes)M.maxBytes=bytes;M.fertig=gen>=0&&hatKam&&LISTE.length>0&&!ersatz&&!veraltet&&!weiter;
+  M.sb19.weiter=WG;if(M.fertig&&M.sb19.fertigMs==null)M.sb19.fertigMs=Math.round(t0);if(SB19&&!M.bereit&&gen>=0&&hatKam&&LISTE.length>0&&!ersatz&&!veraltet&&!(WG&1)){M.bereit=true;M.sb19.bereitMs=Math.round(t0)}   // SB19
   var ms=performance.now()-t0;M.zeichnen++;M.zeichenMs+=ms;if(ms>M.maxZeichenMs)M.maxZeichenMs=ms;
   if(weiter)plan()}
  // ── G4d Globus: Stufen (Halbmesser halbiert bis die Kugel passt), Bild aus dem Bildkern, das letzte Bild bleibt stehen, bis das neue da ist ──
@@ -251,7 +257,7 @@ var t0=performance.now();
   if(marke){var lo=marke.x/WX*ZP-glob.lon,la=(.5-marke.y/WY)*Math.PI,cl=Math.cos(glob.lat),sl=Math.sin(glob.lat),cla=Math.cos(la),sla=Math.sin(la);
    if(sl*sla+cl*cla*Math.cos(lo)>0)kreuz(W/2+R*cla*Math.sin(lo),H/2-R*(cl*sla-sl*cla*Math.cos(lo)))}
   if(wahl&&wahl.bereit&&key===gimgKey){var bb=wahl.bereit;wahl.bereit=null;bb()}
-  M.globus=glob.g;M.sichtbar=1;M.ersatz=key===gimgKey?0:1;M.fertig=gen>=0&&key===gimgKey;
+  M.globus=glob.g;M.sichtbar=1;M.ersatz=key===gimgKey?0:1;M.fertig=gen>=0&&key===gimgKey;if(SB19&&M.fertig&&!M.bereit){M.bereit=true;M.sb19.bereitMs=Math.round(t0)}   // SB19
   var ms=performance.now()-t0;M.zeichnen++;M.zeichenMs+=ms;if(ms>M.maxZeichenMs)M.maxZeichenMs=ms}
  // N9a2: Raute um ein Wohnhaus (Grundfläche w × h Felder ab x, y), dunkler Rand und helle Linie wie das Kreuz
  function hausRahmen(CX,CY,Z,W,H){var m=hmarke,ox=m.x+Math.round((cam.x-m.x)/WX)*WX,hh=hoeheBei(umX(Math.floor(m.x+m.w/2)),Math.floor(m.y+m.h/2));if(hh==null)hh=cam.z;
