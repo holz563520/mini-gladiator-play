@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: STIER GEGEN TIERE (ST4a: Hunde; eigenständige Testversion, wird nur vom Stier-Kampf-Editor dist/stier-kampf.html nach dist/stier-kampf.js geladen)
+// WAS DIE DATEI TUT: STIER GEGEN TIERE (ST4a: Hunde; ST4b: Bären aus baer-kampf.js; eigenständige Testversion, wird nur vom Stier-Kampf-Editor dist/stier-kampf.html nach dist/stier-kampf.js geladen)
 // =====================================================================================================
 // Echtes Tier als Maßstab (Hetzhunde an Rindern, Bullenbeißer): Hunde fassen das Rind vorn an Nase, Ohr und Wamme oder am Vorderlauf, von hinten an
 // Hinterlauf und Flanke. Der Stier wehrt sich so, wie es Rinder tun: Hängt ein Hund an Nase oder Ohr, schüttelt er den Kopf, bis der Hund abfliegt
@@ -120,7 +120,7 @@ function run(b,dt,t){const fig=b.fig,V=act(b.tv),c=b.clock+=dt,k=b.mode,f=facing
   const n=Math.floor((c+.0833)/(1/6));// Umkehrpunkt des Kopfs: dann reißt es am Hund
   if(on&&n>b.shN&&c>.2){b.shN=n;const D=DG(),q=b.P.mass/Math.max(5,V.dog.weight),p=cl(.04+.009*q,.05,.3)*(b.energy<10?.5:1);
    dogHit(b,V,pick([['kopf',.4],['hals',.4],['brust',.2]]),rnd(.8,1.6),'blunt');
-   if(Math.random()<p||V.g.dead||b.tSure&&b.shN>=6){const sd=Math.sign(Math.sin(ph))*b.shSide||1;b.dShakeOffs++;fling(b,V,f*rnd(60,110),sd*rnd(50,90),rnd(150,210),'shake');
+   if(!b.tSure&&Math.random()<p||V.g.dead||b.tSure&&b.shN>=6){const sd=Math.sign(Math.sin(ph))*b.shSide||1;b.dShakeOffs++;fling(b,V,f*rnd(60,110),sd*rnd(50,90),rnd(150,210),'shake');
     log(V.g.dead?b.g.name+' shakes '+V.g.name+' off. It lands like laundry and does not get up.':b.g.name+' whips its head round and '+V.g.name+' lets go of the '+SP_EN[spotOf(b,V.gripPart,V)]+' somewhere over the crowd.');b.offAt=c;}}
   if(c>b.duration||!on&&c-(b.offAt??c)>.3){if(on)log(V.g.name+' is still attached. The bull stops to breathe, the dog does not.');endMode(b,on?.1:undefined);}
   return;}
@@ -198,4 +198,218 @@ const EN=[[/^(.+?) verbeißt sich .* von (.+)!$/,gripLine],[/^(.+?) tötet (.+?)
 function enDog(text,b){for(const [re,to] of EN){const m=text.match(re);if(m)return typeof to==='function'?to(b,m):text.replace(re,to);}let x=text;for(const a of b.actors)x=x.split(a.g.name).join('#');return /[äöüß]| (sich|der|die|den|und|von|im|am|ein|eine) /.test(x)?null:text;}
 K.enDog=enDog;
 K.logDone=function(b,top){if(!b.hasDogs||b.log[0]===top)return;let i=0;while(i<b.log.length&&b.log[i]!==top){const e=b.log[i],t=enDog(e.text,b);if(t==null)b.log.splice(i,1);else{e.text=t;i++;}}};
+// =====================================================================================================
+// ST4b: STIER GEGEN BÄR (die klassische Paarung der Römer; Bär aus dist/baer-kampf.js, unverändert, mit seinem eigenen Schritt wie in KA4c)
+// Echtes Tier als Maßstab (Bären- und Stierhetzen, Berichte aus Kalifornien): Der Bär richtet sich vor dem Kopf des Stiers auf, legt die Pranken auf Nacken
+// und Kopf, beißt in Nase, Kopf und Hals und zieht den Kopf nach unten. Der Stier wehrt sich mit dem, was er hat: Er reißt das Horn hoch in den Bauch
+// des aufgerichteten Bären, dreht den Kopf herum, bis der Bär abfliegt, oder schiebt ihn mit dem ganzen Gewicht zurück, bis er umfällt. Im Ansturm rammt
+// er den Bären um (nach Gewicht und Tempo) oder der Bär fängt den Kopf und hält ihn fest. Steht der Bär vor ihm, stößt er das Horn von unten in Brust und
+// Bauch; steht er hinten, schlägt er aus; liegt er, spießt er ihn. Für den Schritt des Bären gilt der Stier als Löwe (wie die Katze in KA4c): der Bär
+// zielt, schlägt und beißt ihn über dessen Empfang. Notausschalter ?stierBaer=0 (K.OPT.baeren). Werte vorläufig (ST19).
+const BK=()=>window.BAER?.K,BB=()=>window.BAER;
+K.OPT.baeren=1;try{if(new URLSearchParams(location.search).get('stierBaer')==='0')K.OPT.baeren=0;}catch{}
+const BMOD=['bgrip','btoss','bkick','bgore','bface'],BFORCE=['bgrip','btoss','bkick','bgore'];K.BEAR_MODES=BMOD;
+const CNTB=['bFaces','bGrips','bCatches','bUps','bUpHits','bTwists','bThrows','bPushes','bTopples','bTosses','bTossHits','bKicks','bKickHits','bGores','bLaneHits','bFloors','bKills'];for(const k of CNTB)if(!K.CNT.includes(k))K.CNT.push(k);
+K.ATTACKS.push(['bgrip','Bear grabs the head','Bär packt den Kopf','Der Bär richtet sich vor dem Kopf auf, legt die Pranken auf Nacken und Kopf und beißt; der Stier reißt das Horn hoch, dreht den Kopf oder schiebt.'],
+ ['btoss','Horn into the bear','Horn in den Bären','Steht der Bär vor dem Kopf, senkt der Stier den Kopf und reißt das Horn von unten in Brust und Bauch.'],
+ ['bkick','Kick the bear','Bär ausschlagen','Steht der Bär hinten, schlägt der Stier mit dem Hinterhuf aus.'],
+ ['bgore','Gore the bear','Bär aufspießen','Liegt der Bär vor ihm, stößt er das Horn hinein und reißt den Kopf hoch.'],
+ ['bface','Turn on the bear','Sich dem Bären stellen','Ist der Bär zu nah für einen Anlauf und folgt ihm, hört der Stier auf, Platz zu schaffen: er tritt im Stand um, bis er ihm die Hörner zeigt.']);
+const BEARF=2.2,BEARIN=.8;// Wucht des Rinds am Bären und des Bären am Rind (Vorschlag, eingemessen in ST4b)
+const PART_EN_B={kopf:'head',hals:'neck',brust:'chest',bauch:'belly',vl:'foreleg',hl:'hind leg'};
+function bstate(x,mode,dur=0){x.mode=mode;x.clock=0;x.duration=dur;x.struck=false;x.ticks=0;x.aimPt=null;x.leap=null;x.rush=false;}// wie state() in baer-kampf.js
+function bfree(W){if(!W.victim)return;const V=act(W.victim);if(V){if(V.grabbedBy===W.id)delete V.grabbedBy;if(V.pinnedBy===W.id)delete V.pinnedBy;}W.victim=null;delete W.rearFinish;W.held=false;}
+// Für den Schritt des Bären gilt jedes Rind als Löwe (kein Mensch): er zielt, schlägt und beißt es über M.rexReceive (Abschnitt unten)
+function lionize(bt,on){for(const a of bt.actors)if(a.stier){if(on){a._ln=a.lion;a._sr=a.surrendered;a.lion=true;if(a.fled)a.surrendered=true;}else{a.lion=a._ln;a.surrendered=a._sr;delete a._ln;delete a._sr;}}}
+// Brust des Bären in Arenakoordinaten (Bildpunkt; vor dem ersten Bild die Mitte)
+const chestB=W=>{const w=BK().partWorld(W,'brust');return {x:w.x,y:W.y-w.z};};
+const relB=(b,W)=>rel(b,W);
+const frontB=(b,W)=>{const r=relB(b,W),u=uOf(b),c=chestB(W),dc=(c.x-b.x)*facing(b);return dc>b.ext*.5&&dc<b.ext+46*u&&r.dy<30*u;};
+const behindB=(b,W)=>{const r=relB(b,W),u=uOf(b),hip=Math.abs(b.NP?.hip||b.P.SH.L*.5)*u;return r.dx<-hip*.5&&r.dx>-(hip+W.r+50*u)&&r.dy<30*u;};
+function floorB(W,b,dur,vx,vy,why){if(W.g.dead)return;bfree(W);if(W.mode==='sgrip')W.sgrip=null;bstate(W,'floored',dur);W.from=b.id;W.shove={vx,vy,left:.35};W.floors=(W.floors||0)+1;W.fig.rate=3.4;
+ BB().go(W.fig,null);BB().pose(W.fig,'lie');W.flooredAt=S.battle?.time||0;W.morale-=12*(1-W.P.mut*.5);b.bFloors++;try{M.emit?.(W.x,W.y,12,'#bda579',60);}catch{}if(why)log(why);}
+function recoilB(W,b){if(W.g.dead||['floored','recoil'].includes(W.mode))return;bfree(W);if(W.mode==='sgrip')W.sgrip=null;bstate(W,'recoil',.6);W.from=b.id;W.recoils=(W.recoils||0)+1;W.retort=b.id;W.retortUntil=(S.battle?.time||0)+1.8;W.fig.rate=2.6;}
+function bearHit(b,W,part,dmg,kind){const dead0=W.g.dead,wd=BK().hurt(W,part,dmg*BEARF*K.OPT.schaden,kind,b);W.lastAttacker=b.id;if(wd>2)W.grudge=b.id;b.hits++;
+ if(kind==='stab')b.hornBlood=Math.min(1,(b.hornBlood||0)+.25);if(!dead0&&W.g.dead){b.kills++;b.bKills++;if(W.mode==='sgrip')gripEnd(W,b);}return wd;}
+const baseOther=K.hitOther;K.hitOther=function(b,t,kind,dmg,at){if(t?.bear&&K.OPT.baeren){if(t.g.dead)return false;bearHit(b,t,['kopf','hals','brust','bauch','vl','hl'].includes(at)?at:pick([['brust',.4],['bauch',.35],['hals',.1],['vl',.15]]),dmg,kind==='gore'?'stab':'blunt');return true;}return baseOther?.apply(this,arguments)||false;};
+
+// ---------------------------------------------------------------- Der Bär trifft das Rind (über M.rexReceive aus hitLion in baer-kampf.js): Stelle nach Angriff und Lage
+const baseRecB=M.rexReceive;M.rexReceive=function(a,d,proj,snap){if(!(d?.stier&&a?.bear&&K.OPT.baeren))return baseRecB.apply(this,arguments);if(d.g.dead)return;
+ const ef=snap||M.effective(a),k=String(ef.attackKey||'').replace('baer-',''),bite=k==='bite'||k==='pin',fr=(a.x-d.x)*facing(d)>d.ext*.3;
+ const part=bite?(fr?pick([['nase',.25],['kopf',.2],['hals',.45],['brust',.1]]):pick([['hals',.3],['bauch',.35],['hl',.35]])):fr?pick([['kopf',.3],['hals',.35],['brust',.2],['vl',.15]]):pick([['bauch',.4],['hl',.35],['hals',.25]]);
+ const nose=part==='nase',wd=K.hurt(d,nose?'kopf':part,(ef.damage||10)*rnd(.85,1.15)*BEARIN*(nose?.5:1),bite?'bite':k==='ram'||k==='slam'?'blunt':'claw',a);
+ if(nose&&!d.g.dead){d.tissue.kopf=Math.max(d.tissue.kopf,d.max.kopf*.3);d.morale-=wd*1.1*(1.2-d.P.mut);}// Biss in die Nase: Schmerz und Blut, kein Schädelbruch
+ d.trauma=(d.trauma||0)+Math.max(.01,wd);d.hitAt=S.battle?.time||0;if(wd>1&&['approach','threat','space'].includes(d.mode))d.grudge=a.id;};
+
+// ---------------------------------------------------------------- Bär packt den Kopf ('sgrip' am Bären, 'bgrip' am Rind)
+K.GRIPX=4;K.GRIPO={p:-.75,hx:4,ne:-.8,he:.6,nx:14,ny:14,fx:20,fy:12,na:.8};// Haltung des Bären im Griff (Vorschlag, im Bild eingestellt)
+const GRIP_OK=['approach','back','threat','swipe','bite','slam','recoil','dodge'];
+function canGrip(W,b,forced){const t=S.battle.time;return !!(K.OPT.baeren&&W?.bear&&b?.stier&&!W.g.dead&&!b.g.dead&&!W.fled&&!b.fled&&GRIP_OK.includes(W.mode)&&!W.leap&&!W.fig.turn&&(W.fig.v||0)<70&&
+ (forced||['approach','threat','space','blown','bface'].includes(b.mode)&&!b.fig.turn&&!b.fig.turnWant&&(b.fig.v||0)<60&&t-(b.gripEndAt??-9)>2.5&&W.energy>20)&&frontB(b,W));}
+function startGrip(W,b,how){bfree(W);bstate(W,'sgrip',99);W.sgrip=b.id;W.gT=0;W.upT=0;W.gBite=0;W.fig.rate=2.6;BB().go(W.fig,null);W.energy-=4;
+ setMode(b,'bgrip',W);b.duration=rnd(3.5,6);b.next=rnd(.6,1);b.bk=null;b.bGrips++;b.energy-=3;b.gHold=0;W.fig.v=0;if(how==='catch'){b.bCatches++;b.fig.v=0;}// der Aufprall hält beide an
+ log(how==='catch'?W.g.name+' meets the charge standing up and gets both paws on the head of '+b.g.name+'. Half a ton stops in a very short distance.':W.g.name+' rises in front of '+b.g.name+' and takes it by the head. It is less of a hug than it looks.');}
+function gripEnd(W,b){if(W&&W.mode==='sgrip'){W.sgrip=null;bstate(W,'approach');W.cool=rnd(.6,1.2);if(!W.g.dead&&W.fig.mode!=='stand')BB().pose(W.fig,'stand');}
+ if(b&&b.mode==='bgrip'){b.gripEndAt=S.battle.time;endMode(b,rnd(.3,.6));}}
+// Der Bär im Griff: richtet sich auf (BAER.pose 'rear'), Gesicht zum Stier, Pranken auf Nacken und Kopf, beißt im Takt (0,75 s) in Nase, Kopf und Hals
+function stepGrip(W,dt,t){const b=act(W.sgrip),fig=W.fig,B=BB();if(!b||b.g.dead||b.mode!=='bgrip'||b.tv!==W.id){gripEnd(W,b);return false;}
+ W.clock+=dt;W.gT+=dt;W.hit=Math.max(0,(W.hit||0)-dt);W.energy=Math.max(0,W.energy-dt*5);B.go(fig,null);
+ const f=facing(b),want=-f;if(want!==B.facing(fig)&&!fig.turn&&!fig.turnWant)B.turn(fig);else if(!fig.turn&&fig.mode!=='rear'&&!fig.want)B.pose(fig,'rear');
+ const up=fig.mode==='rear'&&!B.moving(fig);W.upT=up?W.upT+dt:Math.max(0,W.upT-dt*2);
+ // Lage: die Stirn des Rinds drückt gegen die Brust des Bären (K.GRIPX Einheiten vor der Stirn), der Bär beugt sich darüber, die Pranken liegen auf dem Nacken;
+ // er rückt dafür im Aufrichten heran (höchstens 1,2 Einheiten je Bild)
+ if(fig._R&&!fig.turn&&b.bk?.k!=='push'){const w=K.brow(b),ch=chestB(W).x-W.x,tx=w.x+f*K.GRIPX*uOf(b)-ch,dx=cl(tx-W.x,-1.2,1.2),dy=cl(b.y-3-W.y,-1,1);W.x=cl(W.x+dx,BX[0]+10,BX[1]-10);W.y=cl(W.y+dy,BY[0],BY[1]);}// der Bär steht ein wenig hinter dem Rind: Kopf und Hörner bleiben vor seinem Bauch zu sehen
+ const cyc=(W.gT+.37)%.75,q0=(W.gT-dt+.37)%.75;
+ if(up&&W.gT>.6&&cyc<q0){const part=pick([['nase',.3],['kopf',.2],['hals',.4],['ohr',.1]]),nose=part==='nase';
+  const wd=K.hurt(b,part==='hals'?'hals':'kopf',W.P.bite*.5*rnd(.85,1.15)*BEARIN*K.OPT.schaden*(nose||part==='ohr'?.55:1),'bite',W);W.mouthOpen=t;W.fig.mouthBlood=Math.min(1,(W.fig.mouthBlood||0)+.1);W.gBite++;
+  if(nose||part==='ohr'){if(!b.g.dead)b.tissue.kopf=Math.max(b.tissue.kopf,b.max.kopf*.3);b.morale-=wd*(nose?1.4:.7)*(1.2-b.P.mut);}
+  if(wd>.5)K.hurt(b,'hals',(W.P.swipe||W.P.bite)*.12*rnd(.8,1.2)*BEARIN*K.OPT.schaden,'claw',W);// die Krallen im Nacken
+  b.lastAttacker=W.id;b.grudge=W.id;if(Math.random()<.4)log(W.g.name+(nose?' has its teeth in the nose of ':part==='ohr'?' tears at the ear of ':' bites deep into the neck of ')+b.g.name+'.');
+  if(b.g.dead){W.kills=(W.kills||0)+1;gripEnd(W,b);return false;}}
+ const e=ease(W.upT/.5),mo=t-(W.mouthOpen||-9)<.25?.95:.3+.15*Math.sin(t*9);
+ const G=K.GRIPO;fig.over={p:G.p*e,hx:G.hx*e,ne:G.ne*e,he:G.he*e,mouth:mo*e,lip:e,ear:-e,nx:G.nx*e,ny:G.ny*e,fx:G.fx*e,fy:G.fy*e,na:G.na*e};// über den Kopf des Stiers gebeugt, Zähne gezeigt, Pranken vor und tief auf Nacken und Kopf
+ B.step(fig,dt,t);fig._R=B.rig(fig,t);return true;}
+// Der Stier im Griff: der Kopf wird nach unten gezogen; alle 0,6–1 s wehrt er sich: Horn hoch in den Bauch, Kopf herumreißen oder schieben
+function runGrip(b,dt,t){const W=act(b.tv),fig=b.fig,c=b.clock+=dt,f=facing(b),u=uOf(b);
+ const on=W&&!W.g.dead&&W.mode==='sgrip'&&W.sgrip===b.id;if(!on){gripEnd(null,b);return;}
+ b.energy=Math.max(0,b.energy-dt*2.5);const held=ease((W.upT||0)/.5),base=lerp(b.hl0,.7,held);if((W.upT||0)<.3)b.duration+=dt;// die Zeit des Griffs zählt erst, wenn der Bär steht
+ const q=b.bk;if(!q){halt(b);b.hlOver=base;b.jerk=0;b.swH=0;
+  if(c>b.duration||b.energy<3&&Math.random()<dt){gripEnd(W,b);log(W.g.name+' and '+b.g.name+' come apart, both breathing hard. Neither will admit who let go.');return;}
+  if(c>=b.next&&W.upT>.3){const k=K.gripActs?.length?K.gripActs.shift():pick([['up',.45+.2*b.P.wild],['twist',.35],['push',.2+.15*(b.P.mass>W.P.mass?1:0)]]);b.bk={k,c0:c,res:null,side:Math.random()<.5?-1:1,x0:b.x};b.energy-=2;// K.gripActs (Tests): Reihenfolge vorgeben
+   if(k==='up')b.bUps++;else if(k==='twist')b.bTwists++;else{b.bPushes++;C.go(fig,'walk');}}
+  return;}
+ const s=c-q.c0;
+ if(q.k==='up'){// Kopf noch tiefer (0,18 s), Horn reißt hoch in den Bauch (0,22 s), zurück (0,2 s)
+  if(s<.18){b.hlOver=lerp(base,.95,ease(s/.18));b.jerk=0;}
+  else if(s<.4){const e=ease((s-.18)/.22);b.hlOver=lerp(.95,.15,e);b.jerk=e;
+   if(!q.res&&e>=.45){const hit=Math.random()<.75||b.tSure;q.res=hit?'hit':'air';if(hit){b.bUpHits++;const part=pick([['bauch',.5],['brust',.35],['hals',.15]]),wd=bearHit(b,W,part,b.P.gore*rnd(.35,.6),'stab');
+     log(W.g.dead?b.g.name+' drives a horn up into '+W.g.name+' and the bear stops holding anything.':b.g.name+' rips a horn up into the '+PART_EN_B[part]+' of '+W.g.name+'. Standing up was a tactical choice with a downside.');
+     if(!W.g.dead&&!b.tSure&&Math.random()<cl(.15+wd*.04,.15,.5)){gripEnd(W,b);recoilB(W,b);return;}}}}
+  else if(s<.6){const e=ease((s-.4)/.2);b.jerk=1-e;b.hlOver=lerp(.15,base,e);}
+  else{b.bk=null;b.next=c+rnd(.6,1);}
+  return;}
+ if(q.k==='twist'){// Kopf herumreißen (0,6 s): der Kopf schwenkt mit dem Bären daran zur Seite; in der Mitte entscheidet das Gewicht
+  const uu=cl(s/.6,0,1);b.swH=q.side*f*.5*Math.sin(Math.PI*uu);b.hlOver=lerp(base,.45,Math.sin(Math.PI*uu));b.jerk=.3*Math.sin(Math.PI*uu);
+  if(!q.res&&uu>=.5){const r=b.P.mass/Math.max(30,W.P.mass),p=cl(.06+.14*r,.06,.55)*(W.energy<30?1.5:1)*(b.energy>10?1:.4);q.res=Math.random()<p||b.tSure?'off':'held';
+   if(q.res==='off'){b.bThrows++;const heavy=r>1.3||b.tSure||Math.random()<.35,vy=q.side*rnd(90,140);gripEnd(W,b);
+    if(heavy)floorB(W,b,rnd(1.4,2),f*rnd(30,60),vy,b.g.name+' wrenches its head round and throws '+W.g.name+' off into the sand. The bear lands like furniture.');
+    else{recoilB(W,b);log(b.g.name+' twists its head free of '+W.g.name+'. The bear keeps the souvenir in its claws.');}return;}}
+  if(uu>=1){b.bk=null;b.next=c+rnd(.6,1);b.swH=0;}
+  return;}
+ // push: der Stier schiebt im Schritt (Beine laufen, Hufe stehen fest), der aufgerichtete Bär geht mit dem Schub rückwärts; danach kippt er vielleicht
+ const dx=b.x-q.x0;q.x0=b.x;W.x=cl(W.x+dx,BX[0]+10,BX[1]-10);b.hlOver=lerp(base,.8,ease(s/.2));
+ if(s>.75&&(fig.v||0)>1)C.go(fig,null);
+ if(s>.75&&!q.res){q.res='done';const r=b.P.mass/Math.max(30,W.P.mass),p=cl(.12*r,.04,.45)*(W.energy<30?1.5:1);
+  if(Math.random()<p||b.tSure){b.bTopples++;gripEnd(W,b);floorB(W,b,rnd(1.6,2.2),f*rnd(70,110),rnd(-20,20),b.g.name+' leans its whole weight forward and walks '+W.g.name+' over backwards. Bears are not built for reverse.');return;}}
+ if(s>1.1&&(fig.v||0)<2){b.bk=null;b.next=c+rnd(.5,.9);}}
+
+// ---------------------------------------------------------------- Der Stier gegen den Bären (vor dem gewohnten Ablauf in stepBull)
+function bearDecide(b,dt,t){const bt=S.battle;if(!K.OPT.baeren||!bt.hasBears)return false;
+ if(b.bCatchId){const W=act(b.bCatchId);b.bCatchId=null;if(W&&canGrip(W,b,true)){startGrip(W,b,'catch');runGrip(b,dt,t);return true;}}
+ if(BMOD.includes(b.mode)){if(b.mode==='bgrip')runGrip(b,dt,t);else if(b.mode==='bface')runFace(b,dt,t);else runB(b,dt,t);return true;}
+ if(BFORCE.includes(K.force)&&b.team===0&&!b.g.dead&&b.mode==='approach'&&forcedB(b,t))return true;
+ if(b.g.dead||!['approach','threat','space','blown'].includes(b.mode)||b.fig.turn||b.fig.turnWant||(b.tbCool||0)>t||b.mode==='blown'||b.energy<6)return false;
+ b.tbCool=t+.25;const L=bt.actors.filter(a=>a.bear&&a.team!==b.team&&!a.g.dead&&!a.fled);
+ const fl=L.find(W=>W.mode==='floored'&&frontB(b,W));if(fl&&Math.random()<.55+.35*b.P.wild){startB(b,'bgore',fl);return true;}
+ const fr=L.filter(W=>!['floored','sgrip'].includes(W.mode)&&!W.leap&&frontB(b,W))[0];if(fr&&Math.random()<.5+.4*b.P.wild){startB(b,'btoss',fr);return true;}
+ const bk=L.find(W=>W.mode!=='floored'&&behindB(b,W));if(bk&&Math.random()<.25+.2*b.P.wild){startB(b,'bkick',bk);return true;}
+ // Stellen: folgt ihm der Bär auf kurze Entfernung, schafft er keinen Platz mehr für den Anlauf, sondern tritt im Stand um und zeigt die Hörner
+ const u=uOf(b),cl0=L.filter(W=>W.mode!=='floored'&&Math.hypot(W.x-b.x,(W.y-b.y)*1.6)<b.ext+95*u).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];
+ if(cl0&&(b.mode==='space'&&b.clock>1.2&&t-(b.faceAt??-9)>2.5||b.mode==='approach'||b.mode==='threat'&&b.clock>.6)&&Math.random()<.5+.4*b.P.wild){b.faceAt=t;setMode(b,'bface',cl0);b.bFaces++;b.duration=rnd(1.8,2.8);return true;}
+ return false;}
+function runFace(b,dt,t){const fig=b.fig,W=act(b.tv),c=b.clock+=dt;halt(b);if(!W||W.g.dead||W.fled){endMode(b);return;}
+ const want=W.x>=b.x?1:-1;if(want!==facing(b)){if(!fig.turn&&!fig.turnWant&&(fig.v||0)<5)C.turn(fig,'auto');b.hlOver=null;}
+ else if(!fig.turn&&!fig.turnWant){b.hlOver=lerp(fig.hl||0,.55,Math.min(1,dt*6));// Kopf halb gesenkt, Hörner zum Bären
+  if(W.mode==='floored'&&frontB(b,W)){startB(b,'bgore',W);return;}if(frontB(b,W)&&!W.leap&&W.mode!=='sgrip'&&c>.25){startB(b,'btoss',W);return;}}
+ // er bleibt gestellt, solange der Bär nah bleibt (höchstens 7 s); ist der Bär weg, geht es mit Abstand und Anlauf weiter
+ const far=Math.hypot(W.x-b.x,(W.y-b.y)*1.6)>b.ext+150*uOf(b);if((far&&c>.6||c>7)&&!fig.turn&&!fig.turnWant){endMode(b,.2);}}
+const dogDecide=K.tierStep;K.tierStep=function(b,dt,t){return bearDecide(b,dt,t)||dogDecide(b,dt,t);};
+// Knopf im Kampf-Editor: der nächste Bär stellt sich an die passende Stelle (wie die Übungsfigur), dann läuft der Angriff
+function forcedB(b,t){const k=K.force;K.force=null;const L=S.battle.actors.filter(a=>a.bear&&a.team!==b.team&&!a.g.dead);if(!L.length)return false;
+ const W=L.sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0],f=facing(b),u=uOf(b),hip=Math.abs(b.NP?.hip||b.P.SH.L*.5)*u,B=BB();
+ bfree(W);if(W.mode==='sgrip')W.sgrip=null;W.leap=null;BB().go(W.fig,null);
+ const face=k==='bkick'?f:-f;if(B.facing(W.fig)!==face){W.fig.facing=face;W.fig.turn=null;W.fig.turnWant=false;}// Übungsstellung: einmal hingestellt, nicht im Kampf gedreht
+ const off=W.fig._R?Math.abs(chestB(W).x-W.x):W.r*1.2;
+ if(k==='bgore'){W.x=cl(b.x+f*(b.ext+W.r*.6),BX[0]+10,BX[1]-10);W.y=b.y+2;bstate(W,'floored',6);W.shove=null;W.fig.rate=3.4;B.pose(W.fig,'lie');}
+ else{W.x=cl(k==='bkick'?b.x-f*(hip+W.r+6*u):b.x+f*(b.ext+(k==='bgrip'?14:22)*u+Math.max(off,W.r*.8)),BX[0]+10,BX[1]-10);W.y=b.y+2;bstate(W,'approach');W.cool=3;if(W.fig.mode!=='stand')B.pose(W.fig,'stand');}
+ W._px=W.x;W._py=W.y;if(k==='bgrip'){startGrip(W,b,'close');}else startB(b,k,W);b.tSure=!!K.tierSure;return true;}
+function startB(b,mode,W){setMode(b,mode,W);b.energy-=3;b.tbCool=S.battle.time+(mode==='bkick'?rnd(1.8,3):rnd(1.1,2))*(1.15-.3*b.P.wild);// Pause nach jeder Abwehr: ein Rind kämpft in kurzen Stößen
+ if(mode==='btoss'){b.bTosses++;if(Math.random()<.5)log(b.g.name+' drops its head at '+W.g.name+'.');}else if(mode==='bkick'){b.bKicks++;b.kickLeg=facing(b)>0?2:0;}else b.bGores++;}
+// Ablauf wie gegen Hunde (gleiche Zeiten, Bild für Bild über die Hebel des Rinds); getroffen wird die Brust des Bären, nicht seine Mitte
+function runB(b,dt,t){const fig=b.fig,W=act(b.tv),c=b.clock+=dt,k=b.mode,f=facing(b),u=uOf(b);halt(b);b.energy=Math.max(0,b.energy-dt*2);
+ if(b.phase===0&&c<.4&&(b.tWait+=dt)<1.5&&((fig.v||0)>3||C.moving?.(fig))){b.clock=0;return;}// erst ausrollen lassen (Hufe stehen fest)
+ const ok=W&&!W.g.dead;
+ if(k==='btoss'){// Kopf ganz tief (0,3 s), Horn hochreißen (0,22 s), zurück (0,4 s)
+  if(b.phase===0){b.hlOver=lerp(b.hl0,1,ease(c/.3));if(c>.05&&!b.sn){b.sn=1;C.expr(fig,'snort',t);}
+   if(ok&&c>.12&&!b.tres&&!b.tSure&&W.mode==='approach'&&Math.random()<W.P.evade*.6){b.tres='miss';bstate(W,'dodge',.45);W.from=b.id;}
+   if(c>=.3){b.phase=1;b.pc=c;b.sn=0;C.expr(fig,'toss',t);}}
+  else if(b.phase===1){const uu=cl((c-b.pc)/.22,0,1),e=ease(uu);b.hlOver=1-e;b.jerk=e;
+   if(!b.tres&&uu>=.45){const tip=K.hornTip(b),ch=ok?chestB(W):null,rh=ok?(ch.x-tip.x)*f:0,near=ok&&W.mode!=='sgrip'&&rh<26*u&&rh>-((tip.x-K.brow(b).x)*f+40*u)&&Math.abs(W.y-b.y)<30*u;b.tres=near?'hit':'air';// Brust des Bären irgendwo am Horn, von der Stirn bis kurz vor die Spitze: steht er Brust an Stirn, hakt das Horn trotzdem ein
+    if(near){b.bTossHits++;const part=pick([['bauch',.45],['brust',.4],['hals',.15]]),wd=bearHit(b,W,part,b.P.gore*rnd(.4,.65),'stab'),r=b.P.mass/Math.max(30,W.P.mass);
+     if(W.g.dead)log(b.g.name+' hooks a horn into '+W.g.name+' and lifts. The bear comes off the horn finished.');
+     else if(r>2.8){floorB(W,b,rnd(1.4,1.9),f*rnd(40,80),(W.y>=b.y?1:-1)*rnd(100,150),b.g.name+' gets a horn under '+W.g.name+' and throws the whole bear aside.');}
+     else{recoilB(W,b);log(b.g.name+' rips a horn into the '+PART_EN_B[part]+' of '+W.g.name+'. The bear rocks back a step and roars about it.');}}}
+   if(uu>=1){b.phase=2;b.pc=c;}}
+  else{const e=ease((c-b.pc)/.4);b.jerk=1-e;b.hlOver=0;if(e>=1)endMode(b);}
+  return;}
+ if(k==='bkick'){// Gewicht nach vorn (0,3 s), Huf schnellt nach hinten (0,15 s), zurück (0,4 s)
+  if(b.phase===0){const e=ease(c/.3);b.kick=-.3*e;b.hlOver=lerp(b.hl0,.35,e);if(c>=.3){b.phase=1;b.pc=c;}}
+  else if(b.phase===1){const uu=cl((c-b.pc)/.15,0,1);b.kick=lerp(-.3,1,ease(uu));
+   if(!b.tres&&(b.kick>=.75||uu>=1)){const h=K.hoofW(b),ch=ok?chestB(W):null,near=ok&&Math.abs(ch.x-h.x)<30*u&&Math.abs(W.y-b.y)<30*u;b.tres=near?'hit':'air';
+    if(near){b.bKickHits++;const part=pick([['kopf',.35],['brust',.45],['vl',.2]]);bearHit(b,W,part,b.P.gore*rnd(.3,.5),'blunt');if(!W.g.dead)recoilB(W,b);
+     log(W.g.dead?b.g.name+' kicks out behind and '+W.g.name+' goes down for good.':b.g.name+' lashes out behind and catches '+W.g.name+' in the '+PART_EN_B[part]+'.');}}
+   if(uu>=1){b.phase=2;b.pc=c;}}
+  else{const e=ease((c-b.pc)/.4);b.kick=1-e;b.hlOver=.35*(1-e);if(e>=1)endMode(b);}
+  return;}
+ // bgore: Kopf bis an den Boden (0,4 s), Horn hinein und hochreißen (0,22 s), zurück (0,4 s)
+ if(b.phase===0){b.hlOver=lerp(b.hl0,1.15,ease(c/.4));if(c>=.4){b.phase=1;b.pc=c;}if(ok&&W.mode!=='floored'&&c<.3)endMode(b);}
+ else if(b.phase===1){const uu=cl((c-b.pc)/.22,0,1),e=ease(uu);b.hlOver=1.15*(1-e);b.jerk=e*.8;
+  if(!b.tres&&uu>=.3){const tip=K.hornTip(b),near=ok&&W.mode==='floored'&&Math.abs(W.x-tip.x)<W.r+26*u&&Math.abs(W.y-b.y)<30*u;b.tres=near?'hit':'air';
+   if(near){const part=pick([['bauch',.5],['brust',.35],['hals',.15]]);bearHit(b,W,part,b.P.gore*rnd(.5,.8),'stab');if(!W.g.dead)W.clock=Math.min(W.clock,W.duration*.4);
+    log(W.g.dead?b.g.name+' puts a horn into '+W.g.name+' where it lies. The bear does not get up.':b.g.name+' drives a horn into the '+PART_EN_B[part]+' of '+W.g.name+' while it is down.');}}
+  if(uu>=1){b.phase=2;b.pc=c;}}
+ else{const e=ease((c-b.pc)/.4);b.jerk=.8*(1-e);b.hlOver=0;if(e>=1)endMode(b);}}
+
+// ---------------------------------------------------------------- Ansturm gegen den Bären (aus lane() in stier-kampf.js): umrammen, fangen lassen oder trampeln
+function laneBear(b,W){const f=facing(b),w=K.brow(b),v=b.fig.v||0,u=uOf(b),pre=b.tLane||(b.tLane={}),fx=W.mode==='floored'?W.x:W.x-f*W.r*.8,dx=(fx-w.x)*f,dy=Math.abs(W.y-b.y),was=pre[W.id];pre[W.id]=dx;
+ if(v<90||b.fig.turn||b.hitIds.has(W.id)||W.mode==='sgrip')return;const L=K.laneOf(b,W).graze;if(was==null||!(was>0&&dx<=0)||dy>L)return;b.hitIds.add(W.id);
+ const sf=cl(v/(380*b.P.pc),0,1.1),r=b.P.mass/Math.max(30,W.P.mass);
+ if(W.mode==='floored'){if(Math.random()<.6){b.tramples++;bearHit(b,W,pick([['brust',.4],['bauch',.4],['kopf',.2]]),b.P.hoof*cl(v/300,.6,1.3)*rnd(.8,1.2)*2,'blunt');log(b.g.name+' gallops straight over '+W.g.name+'.');}return;}
+ // fangen: der Bär steht, schaut dem Stier entgegen und ist schwer genug
+ const sees=BB().facing(W.fig)===-f&&['approach','back','threat','recoil'].includes(W.mode)&&!W.leap,lf=K.laneForce;
+ if(lf!=='ram'&&sees&&(lf==='catch'||Math.random()<cl(.12+.5/r,.08,.6)*(W.energy>25?1:.3)*(W.P.bauart==='D'?.4:1))){// K.laneForce (Tests, Editor): 'catch' oder 'ram'
+ bearHit(b,W,pick([['brust',.6],['hals',.2],['vl',.2]]),b.P.gore*rnd(.2,.4),'stab');if(!W.g.dead)b.bCatchId=W.id;return;}
+ b.bLaneHits++;const low=b.lowered;
+ bearHit(b,W,low?pick([['bauch',.4],['brust',.45],['hals',.15]]):pick([['brust',.6],['kopf',.2],['vl',.2]]),b.P.gore*rnd(.45,.75)*(.5+.6*sf)+(low?0:b.P.ram*.15*sf),low?'stab':'blunt');
+ b.fig.v=v*cl(1-.8/r,.15,.85);// ein Bär ist kein Hund: der Aufprall frisst viel Tempo
+ if(W.g.dead){log(b.g.name+' hits '+W.g.name+' at full gallop. The bear does not get up.');return;}
+ if(lf==='ram'||Math.random()<cl(r*sf*.45-.1,.05,.9))floorB(W,b,rnd(1.5,2.1),f*cl(140*sf/Math.sqrt(1/r),60,220),(W.y>=b.y?1:-1)*rnd(80,120),low?b.g.name+' takes '+W.g.name+' on the horns at full gallop and bowls it over.':b.g.name+' runs into '+W.g.name+' chest first and the bear goes over backwards.');
+ else{recoilB(W,b);log(b.g.name+' slams into '+W.g.name+'. The bear rocks back and stays up, which nobody in the stands expected.');}}
+const dogLane=K.tierLane;K.tierLane=function(b,V){if(V?.bear){if(K.OPT.baeren&&!V.g.dead)laneBear(b,V);return;}return dogLane(b,V);};
+
+// ---------------------------------------------------------------- Bären bauen, Schritt, Platz und Kampfbericht
+const baseAfter=K.afterBuild;K.afterBuild=function(b,spec){baseAfter(b,spec);
+ if(spec&&BK())[spec.blue,spec.red].forEach((list,team)=>{const L=list.filter(u=>u.kind==='bear');L.forEach((u,i)=>{
+  const a=BK().makeFighter(u.D,team,team?800:240,cl(395+(i-(L.length-1)/2)*130,220,580));a.unit={kind:'bear',key:u.key,L:{name:u.D.name},row:'front'};a.unitKey=u.key;a.row='front';a._px=a.x;a._py=a.y;b.actors.push(a);});});
+ b.hasBears=b.actors.some(a=>a.bear);for(const a of b.actors)if(a.stier)for(const k of CNTB)a[k]=0;};
+function stepBearIn(W,dt){const bt=S.battle;if(!BK())return;
+ if(W.mode==='sgrip'&&!W.g.dead&&K.OPT.baeren&&stepGrip(W,dt,bt.time))return;
+ // Übungsbär (W.puppe, Tests und Editor wie die Übungsfigur): steht still und greift nicht an; Griff, Sturz und Zurückweichen laufen wie sonst
+ if(W.puppe&&!W.g.dead&&!['floored','recoil','sgrip'].includes(W.mode)){const B=BB();bstate(W,'approach');W.cool=1;B.go(W.fig,null);if(W.fig.mode!=='stand'&&!B.moving(W.fig))B.pose(W.fig,'stand');W.fig.over=null;B.step(W.fig,dt,bt.time);W.fig._R=B.rig(W.fig,bt.time);return;}
+ const m0=W.mode;lionize(bt,true);try{BK().stepBear(W,dt);}finally{lionize(bt,false);}
+ // greift der Bär den Kopf des Stiers aus der Nähe an, richtet er sich oft lieber auf und packt (Lippenbär seltener, er schlägt lieber)
+ if(K.OPT.baeren&&W.mode!==m0&&['swipe','bite','slam'].includes(W.mode)){const b=act(W.aim);if(b?.stier&&canGrip(W,b)&&Math.random()<(W.P.bauart==='D'?.25:.7))startGrip(W,b,'close');}
+ // steht der Bär vor dem Kopf des Stiers, der ihm die Hörner zeigt, richtet er sich auch ohne eigenen Schlag auf und packt zu (Vorschlag 2 je Sekunde)
+ else if(K.OPT.baeren&&!W.puppe&&['approach','threat','back'].includes(W.mode)&&W.cool<=.3){const b=act(W.aim)||S.battle.actors.find(a=>a.stier&&a.team!==W.team&&!a.g.dead);if(b?.stier&&canGrip(W,b)&&Math.random()<dt*2*(W.P.bauart==='D'?.3:1))startGrip(W,b,'close');}}
+const baseOtherStep=K.stepOther;K.stepOther=function(a,dt){if(a.bear){stepBearIn(a,dt);return true;}return baseOtherStep(a,dt);};
+const basePost=K.postStep;K.postStep=function(b,dt){basePost(b,dt);if(!b.hasBears)return;
+ // Bären stehen nicht im Rind (Rumpf als längliche Form); der Bär weicht, das Rind bleibt stehen (seine Hufe rutschen nie)
+ for(const c of b.actors)if(c.stier&&!c.g.dead)for(const a of b.actors){if(!a.bear||a.g.dead||a.mode==='sgrip'||a.leap)continue;
+  const L=c.P.SH.L*.5*uOf(c)+4,dx0=a.x-c.x,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=(c.r+a.r)*.8;
+  if(d<min){if(ex===0)a.y=cl(a.y+Math.sign(dy||1)*Math.min(3,(min-Math.abs(dy*1.6))*.4),BY[0],BY[1]);else{a.x=cl(a.x+ex/d*Math.min(3,(min-d)*.6),BX[0]+10,BX[1]-10);a.y=cl(a.y+dy/d*Math.min(2,(min-d)*.3),BY[0],BY[1]);}}}
+ // Bären stehen nicht ineinander
+ const L=b.actors.filter(a=>a.bear&&!a.g.dead&&a.mode!=='sgrip'&&!a.leap);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy*1.6)||1,min=(p.r+q.r)*.8;if(d<min){const k=(min-d)/d*.25;p.x-=dx*k;p.y-=dy*k*.6;q.x+=dx*k;q.y+=dy*k*.6;}}
+ for(const a of b.actors)if(a.bear){a._px=a.x;a._py=a.y;}};
+const baseDone=K.logDone;K.logDone=function(b,top){baseDone(b,top);if(!b.hasBears||b.log[0]===top)return;let i=0;
+ while(i<b.log.length&&b.log[i]!==top){const e=b.log[i];if(/The king of beasts was/.test(e.text))b.log.splice(i,1);else i++;}};// die Tötung beschreibt das Rind selbst (die() in stier-kampf.js)
 })();
