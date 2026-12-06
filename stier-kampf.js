@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: ARENA THEORY · STIER-KAMPF (ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1, ST3d2; eigenständige Testversion; wird nur vom Stier-Kampf-Editor dist/stier-kampf.html geladen)
+// WAS DIE DATEI TUT: ARENA THEORY · STIER-KAMPF (ST3a1, ST3a2, ST3b1, ST3b2, ST3c1, ST3c2, ST3c3a, ST3c3b, ST3d1, ST3d2; Anschlüsse für Tiere ST4a in stier-tiere.js; eigenständige Testversion; wird nur vom Stier-Kampf-Editor dist/stier-kampf.html geladen)
 // =====================================================================================================
 // · Rind als Kämpfer nach dem Muster von Katze und Bär (dist/katze-kampf.js, dist/baer-kampf.js): Menschen treffen das Rind über M.rexReceive,
 //   das Rind trifft Menschen über M.hit; gezeichnet über M.drawRex mit STIER.draw (Skelett und Bewegung aus dist/stier.js, ST1 und ST2).
@@ -91,7 +91,7 @@ K.makeFighter=function(D,team,x,y){
   mode:'approach',clock:0,duration:0,cool:rnd(.3,1),hit:0,victim:null,targetId:null,kills:0,hits:0,attacks:{},taken:0,lox:fig.ox,loz:fig.oz,ty:null,threatDone:false,phase:0,ticks:0,
   charges:0,sidesteps:0,dives:0,frights:0,rams:0,grazes:0,misses:0,walls:0,throws:0,gores:0,tramples:0,blows:0,spaces:0,butts:0,caved:0,impales:0,tosses:0,flings:0,hooks:0,swings:0,kicks:0,nahHits:0,nahMiss:0,lifts:0,shields:0,spears:0,breaks:0,cuts:0,cutHits:0,stamps:0,stampHits:0,crushed:0,stuck:[],debris:[],flights:[],lead:Math.random()<.5?'l':'r'});
  return a;};
-const out=a=>a.stier?a.g.dead||a.fled:a.down||a.surrendered||a.g.dead;K.out=out;
+const out=a=>a.stier?a.g.dead||a.fled:a.dog&&DG()?DG().out(a):a.down||a.surrendered||a.g.dead;K.out=out;// ST4a: Hunde zählen wie in hund.js
 K.health=b=>cl(Math.min(...['kopf','hals','brust'].map(p=>b.tissue[p]/b.max[p]),(b.tissue.bauch+b.tissue.vl+b.tissue.hl)/(b.max.bauch+b.max.vl+b.max.hl))*100*Math.min(1,b.blood/70),0,100);
 function log(t){const b=S.battle;if(!b)return;b.log.unshift({time:Math.floor(b.time),text:t});b.log.length=Math.min(60,b.log.length);K.onLog?.(t);}
 function state(b,mode,dur=0){if(b.fig?.back)C.back(b.fig,0);b.mode=mode;b.clock=0;b.duration=dur;b.struck=false;b.ticks=0;b.phase=0;if(NAME[mode])b.attacks[mode]=(b.attacks[mode]||0)+1;}
@@ -203,7 +203,7 @@ function caveIn(b,t){M.fallFx?.onDown?.(t);t.hitsAtDown??=t.hitsTaken||0;t.healt
  log(t.g.name+"'s ribcage has gone in like a basket under a cart. He stays down and breathes in very small pieces.");}
 function strike(b,t,kind,dmg,at){if(!t||t.g.dead)return false;
  if(t.stier){const wd=hurt(t,pick([['kopf',.3],['hals',.2],['brust',.2],['bauch',.2],['vl',.1]]),dmg*K.OPT.schaden,kind==='gore'?'stab':'blunt',b);b.hits++;if(t.g.dead)b.kills++;afterHit(t,b,wd);return true;}
- if(!human(t))return false;return hurtHuman(b,t,kind,at,dmg);}
+ if(!human(t))return K.hitOther?K.hitOther(b,t,kind,dmg,at):false;return hurtHuman(b,t,kind,at,dmg);}// ST4a: Tiere (stier-tiere.js)
 // Der Umgerannte fällt so, dass sein Kopf vom Rind weg zeigt (er wird von vorn umgerissen)
 const HY={head:-62,neck:-56,chest:-47,belly:-35,ls:-49,rs:-49,lua:-43,rua:-43,lfa:-35,rfa:-35,lh:-35,rh:-35,lt:-23,rt:-23,lsh:-11,rsh:-11,lf:-2,rf:-2};
 function groundPoint(V,part){if(V._bgOn&&V.bgP)return bgPoint(V,part);const sc=(V.g.height||180)/180*1.14,face=Math.cos(V.a||0)>=0?1:-1,rot=(V.fallSide||-1)*1.35,xs=part[0]==='l'?-8:part[0]==='r'?8:0,ys=HY[part]??-45;
@@ -238,7 +238,7 @@ function faceTo(b,t){const fig=b.fig,want=t.x>=b.x?1:-1;if(want!==facing(b)&&!fi
 const minRun=b=>cl(200+80*b.P.wild,200,280)*Math.sqrt(b.P.sz);// so viel Anlauf will er mindestens
 
 // ---------------------------------------------------------------- Ziel fassen: was sich bewegt, nah ist oder ihn zuletzt verletzt hat
-function foes(b){return S.battle.actors.filter(a=>a.team!==b.team&&!a.g.dead&&!a.surrendered&&!(a.stier&&a.fled));}
+function foes(b){return S.battle.actors.filter(a=>a.team!==b.team&&!a.g.dead&&!a.surrendered&&!(a.stier&&a.fled)&&!(a.dog&&DG()?.out(a)));}
 function chooseTarget(b){const L=foes(b).filter(a=>!a.horn&&!a.fly);if(!L.length)return null;
  const g=b.grudge&&L.find(a=>a.id===b.grudge);if(g&&dist(g,b)<420)return g;
  const up=L.filter(a=>a.stier||!a.down);// wer kampfunfähig liegt, ist kein Ziel, solange noch einer steht
@@ -373,6 +373,7 @@ function stepBull(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
  if(b.flights.length)stepFlights(b,dt);if(b.debris.length)stepDebris(b,dt);if(b.hornBits?.length)stepBits(b,dt);
  if(b.g.dead){if(b.victim){const V=act(b.victim);if(V?.horn)release(b,V,'fling');}b.pool=b.pool||{r:0};b.pool.r=Math.min(26*P.sz,b.pool.r+dt*5);animate(b,dt,t);return;}
  if(b.toss){const q=b.toss,V=act(q.id);if(V&&q.left>0){const k=q.left/q.T;V.x=cl(V.x+q.vx*k*dt,BX[0],BX[1]);V.y=cl(V.y+q.vy*k*dt,BY[0],BY[1]);q.left-=dt;if(Math.random()<dt*20)sand(b,V.x,V.y,1,-q.vx*.1,.6);}else b.toss=null;}
+ if(K.tierStep?.(b,dt,t)){animate(b,dt,t);return;}// ST4a: gegen Tiere (stier-tiere.js)
  const m=b.mode;
  // ---- Ansturm läuft: das Ziel steht fest, gewechselt wird erst nach dem Lauf
  if(m==='charge'){charge(b,dt,t);animate(b,dt,t);if(b.mode==='impale')attach(b,dt);return;}
@@ -462,7 +463,8 @@ function charge(b,dt,t){const fig=b.fig,P=b.P,T=act(b.targetId),f=facing(b),v=fi
 // Getroffen wird nur, wer vor dem Kopf stand und jetzt erreicht wird (Übergang von vorn nach hinten), nicht, wer schon neben dem Rumpf steht.
 // Mitte der Bahn: die Stirn zählt; am Rand: die Spitze des Horns.
 function lane(b){const f=facing(b),w=brow(b),h=hornTip(b),v=b.fig.v||0,pre=b.laneDx||(b.laneDx={});
- for(const V of foes(b)){if(!human(V)||V.horn||V.fly)continue;const dy=Math.abs(V.y-b.y),L=laneOf(b,V),pt=dy<L.ram?w:h,dx=(V.x-pt.x)*f,was=pre[V.id];pre[V.id]=dx;
+ for(const V of foes(b)){if(!human(V)){if(!V.stier)K.tierLane?.(b,V);continue;}if(V.horn||V.fly)continue;// ST4a: Tiere in der Bahn (stier-tiere.js)
+ const dy=Math.abs(V.y-b.y),L=laneOf(b,V),pt=dy<L.ram?w:h,dx=(V.x-pt.x)*f,was=pre[V.id];pre[V.id]=dx;
   if(v<90||b.fig.turn)continue;
   if(fallen(V)){if(!b.trampled.has(V.id)&&dy<L.ram&&(V.x-b.x)*f<b.ext*.2&&(V.x-b.x)*f>-b.ext*.6)trample(b,V);continue;}
   const hit=(V.r||12)*.4;if(K.OPT.wehr&&!b.hitIds.has(V.id)&&dx>hit&&dy<L.graze+8){prep(b,V,dx-hit,dy,L);plan(b,V,dx-hit,dy,L);if(V.bw?.kind==='spear')spearTouch(b,V);}
@@ -1263,12 +1265,14 @@ K.build=function(spec){const nc=u=>u.kind!=='bull';
  const b=AN.build({blue:spec.blue.filter(nc),red:spec.red.filter(nc),title:spec.title||'Bull ring',small:true});b.stier=true;b.editor=true;
  [spec.blue,spec.red].forEach((list,team)=>{const L=list.filter(u=>!nc(u)),others=list.length-L.length;L.forEach((u,i)=>{
    const a=K.makeFighter(u.D,team,team?820-(others?70:0):230+(others?70:0),cl(395+(i-(L.length-1)/2)*130,220,580));a.unit={kind:'bull',key:u.key,L:{name:u.D.name},row:'front'};a.unitKey=u.key;a.row='front';b.actors.push(a);});});
- return b;};
+ K.afterBuild?.(b,spec);return b;};
 const live=(b,t)=>b.actors.filter(a=>a.team===t&&!out(a));
 function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.ende.at>4)return;if(H?.shots?.active)return;
+ if(b.hasDogs&&DG()?.paused?.())return;const top=b.log[0];
  M.groundPools?.(dt);b.time+=dt;armsPre(b);H?.setSim?.(true);
  try{for(const a of b.actors){
    if(a.stier){stepBull(a,dt);continue;}
+   if(K.stepOther?.(a,dt))continue;// ST4a: Hunde (stier-tiere.js)
    const x=a.x,y=a.y,p=a.phase||0;
    if(a.horn||a.fly){// am Horn oder in der Luft (ST3a2): Wunden und Blutung laufen, sonst handelt er nicht; Ort und Lage setzt der Stier
     M.updateActor(a,dt*1.12);a.x=x;a.y=y;a.fallTimer=Math.max(a.fallTimer||0,(a.riseDuration||1.25)+.6);a.fallDuration=a.fallTimer+1;a.wind=0;a.pendingStrike=null;a.kx=a.ky=0;continue;}
@@ -1276,13 +1280,14 @@ function fixed(dt){const b=S.battle;if(!b||b.paused)return;if(b.ende&&b.time-b.e
     a.cool=Math.max(a.cool||0,1);M.updateActor(a,dt*1.12);a.wind=0;a.pendingStrike=null;if(!(a.fallTimer>0)&&!a.down&&a.state!=='fallen'&&Math.abs(a.kx||0)+Math.abs(a.ky||0)<.5){a.x=x;a.y=y;}}
    else{if(a.bw&&a.bw.kind!=='brace'){a.cool=Math.max(a.cool||0,.25);a.wind=0;a.pendingStrike=null;}M.resolveStrike(a,dt*1.12);M.updateActor(a,dt*1.12);}
    const still=wehrStep(a,dt,x,y);M.updateLocomotion(a,still?a.x:x,still?a.y:y,p,dt*1.12);bodenStep(a,dt);}
-  M.collisionPairs({actors:b.actors.filter(a=>!a.stier&&!a.horn&&!a.fly)});
+  K.postStep?.(b,dt);// ST4a: Griffe der Hunde, Flug, Platz am Rind (stier-tiere.js)
+  M.collisionPairs({actors:b.actors.filter(a=>!a.stier&&!a.dog&&!a.horn&&!a.fly)});
   // Menschen stehen nicht im Rind: sie weichen dem Körper (Rumpf als längliche Form), nicht im schnellen Lauf (da wird gerammt) und nicht, wer liegt
-  for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly&&a.bw?.kind!=='pinned'){const dx0=a.x-c.x,rear=dx0*facing(c)<0&&c.NP,L=rear?Math.abs(c.NP.hip)*uOf(c)+10:c.P.SH.L*.5*uOf(c)+6,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=rear&&ex?(a.r||14)*.8+2:(c.r+(a.r||14))*.8;// ST3c1: hinter dem Rind zählt das Hinterteil (Kruppe), nicht die Rumpfellipse
+  for(const c of b.actors)if(c.stier&&!c.g.dead&&(c.fig.v||0)<90)for(const a of b.actors)if(!a.stier&&!a.dog&&!a.g.dead&&!(a.fallTimer>0)&&!a.down&&!a.horn&&!a.fly&&a.bw?.kind!=='pinned'){const dx0=a.x-c.x,rear=dx0*facing(c)<0&&c.NP,L=rear?Math.abs(c.NP.hip)*uOf(c)+10:c.P.SH.L*.5*uOf(c)+6,ex=Math.max(0,Math.abs(dx0)-L)*Math.sign(dx0),dy=a.y-c.y,d=Math.hypot(ex,dy*1.6)||1,min=rear&&ex?(a.r||14)*.8+2:(c.r+(a.r||14))*.8;// ST3c1: hinter dem Rind zählt das Hinterteil (Kruppe), nicht die Rumpfellipse
    if(d<min){if(ex===0){a.y+=Math.sign(dy||1)*(min-Math.abs(dy*1.6))*.4;}else{a.x+=ex/d*(min-d)*.6;a.y+=dy/d*(min-d)*.3;}}}
   M.stepProjectiles(dt);
   for(const a of b.actors)if(a.g.dead&&!a.death)a.death=true;
- }finally{H?.setSim?.(false);}
+ }finally{H?.setSim?.(false);K.logDone?.(b,top);}
  H?.post?.(b,dt);armsPost(b,dt);gutLying(b);hookFall();
  if(b.ende)return;const L=[live(b,0).length,live(b,1).length],late=b.time-b.startTime>=K.TMAX;if(L[0]&&L[1]&&!late)return;
  b.endAt??=b.time;if(b.time-b.endAt<1)return;
