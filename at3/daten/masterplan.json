@@ -45,6 +45,15 @@
  },
  "ausbau": {"eingang2": true, "eingang2Lagen": 24, "anschlussMax": 30000},
  "ausbauText": {"eingang2": "zweiter Parkeingang auf der Rückseite (Grand Circuit)", "eingang2Lagen": "so viele Lagen für den zweiten Eingang werden höchstens geprüft", "anschlussMax": "so viele Felder sucht der Anschluss des zweiten Eingangs an die Straße höchstens ab"},
+ "ohneEnde": {"an": true, "ab": 5, "besucherPlus": 1000, "reservePlus": 500, "schlange": 6, "attraktionenJe": 2, "rand": 56, "maxStufe": 999,
+  "viertel": [
+   {"viertel": "kampf", "name": "The Blood Quarter", "ids": ["fighting-pit", "slave-market", "hall-of-dead"]},
+   {"viertel": "tiere", "name": "The Beast Quarter", "ids": ["beastrium", "racetrack", "menagerie"]},
+   {"viertel": "vergnuegen", "name": "The Pleasure Quarter", "ids": ["massage", "park-theatre", "arena-bath"]}
+  ],
+  "versorgung": {"essen": ["stall-roast", "stall-pie", "stall-sausage", "stall-porridge"], "trinken": ["stall-wine", "stall-water", "stall-beer"], "latrine": ["public-latrine"]},
+  "extra": ["stall-souvenir", "fortune", "healer-stall", "betting"]},
+ "ohneEndeText": {"ab": "N12d2b3: ab dieser Stufe kommen die Stufen aus der Regel statt aus der Liste (ohne Obergrenze, nur Anbau am gebauten Park)", "besucherPlus": "so viele Besucher mehr je weiterer Stufe (Grand Circuit 3000, dann 4000, 5000 …; 50.000 bei Stufe 51)", "reservePlus": "so viel mehr Geldreserve je weiterer Stufe", "attraktionenJe": "so viele Attraktionen bringt jede weitere Stufe, reihum aus ihrem Viertel (Kampf, Tiere, Vergnügen), Mehrfachbauten erlaubt", "rand": "so viele Felder Rand um den gebauten Park bekommt der Rahmen, in dem der Anbau gesucht wird", "maxStufe": "Sicherung für den Spielstand, keine Spielgrenze", "versorgung": "Buden, die eine weitere Stufe nachbaut, bis Essen, Trinken und Latrinen für ihre Besucherzahl reichen (nur Buden mit eigenem Bild)", "extra": "je weiterer Stufe eine Nebenbude, reihum"},
  "pruefpunkte": ["kreislauf", "essen", "trinken", "latrine", "schleife", "ausgang", "reserve"],
  "en": {
   "kreislauf": "Every attraction has its full loop: entry booth, queue, gate, path to the exit booth.",

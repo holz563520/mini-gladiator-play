@@ -96,10 +96,15 @@ var daten=null,ZW=new Map(),ZWW=new Map(),ZL=null;
 function rechnen(z,d,D,haken){var M=JSON.parse(JSON.stringify(D.M)),ohne=d.ohne||[],k0=z.kb,KQ=KB();
  if(k0&&k0.stufe&&KQ){var rw=k0.rw||d.w||KQ.RW,rh=k0.rh||d.h||KQ.RH;d=Object.assign({},d,{x:um(k0.x0+(rw>>1)),y:k0.y0+(rh>>1)});
   if(SB11&&k0.stufe>=2&&KQ.GROSS)d.w=KQ.RW+2*KQ.GROSS,d.h=KQ.RH+2*KQ.GROSS}      // SB11: Stufen 3–4 im größeren Rahmen, gleiche Mitte      // SB2: Rahmen des gebauten Parks (von Hand versetzt), sonst liegt ein Anbau außerhalb seines Rahmens („frame“)
+ var N3=N12D2B3(k0,d,D,M);if(N3){d=N3.d;D=N3.D;M=N3.M}      // N12d2b3: ab Grand Circuit Stufen ohne Obergrenze (masterstufen.js): Rahmen wächst mit dem Park, nur Anbau
  if(ohne.length)M.stufen.forEach(function(s){s.neu=(s.neu||[]).filter(function(id){return ohne.indexOf(id)<0})});
  var gel=gelaende(z,d),M0=MP(),ab=(M0.abdruck(gel,M,D.P)^(ohne.length*2654435761))>>>0,plan=ZW.get(ab),alt=!!plan;
- if(!plan){plan=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
- var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;anbauGrenze(z,gel,zu,r.erg,D,M,ab);var g2=null;function weit(){if(!g2){var w0=d.w||KQ.RW,h0=d.h||KQ.RH,F=(D.P&&D.P.werte&&D.P.werte.suchFlaecheMax)||65536,R=Math.min(SB20_RAND,Math.floor((Math.sqrt((w0-h0)*(w0-h0)+4*F)-w0-h0)/4));g2=gelaende(z,Object.assign({},d,{w:w0+2*R,h:h0+2*R}))}return g2}if(SB20&&k0&&k0.stufe&&KQ&&r.erg.naechste==null&&zu&&r.erg.pruef&&r.erg.pruef.gruen&&r.erg.stufen[zu.stufe+1]&&!r.erg.stufen[zu.stufe+1].passt)anbauGrenze(z,weit(),zu,r.erg,D,M,(ab^0x5b20)>>>0);if(SB20)spaeter(r.erg);/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var gl=gel,gw=wachsGebaut(z,gel,d.geist|0,D,M,ab);if(SB20&&gw&&!gw.G&&k0&&k0.stufe&&KQ){var gw2=wachsGebaut(z,weit(),d.geist|0,D,M,(ab^0x5b20)>>>0);if(gw2&&gw2.G){gl=g2;gw=gw2}}var pw=gw?plan:ZWW.get(ab);if(!pw){pw=M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gl,pw,d.geist|0,D,gw)}return r}
+ if(!plan){plan=N3?N3.plan:M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M,ohneWachsen:true});if(ZW.size>=MAX_Z)ZW.delete(ZW.keys().next().value);ZW.set(ab,plan)}
+ var zu=zustand(z,d,M,D.P,haken),r={erg:auswerten(plan,zu,M,D.KAT),abdruck:ab,zwischen:alt};ZL=r.erg;anbauGrenze(z,gel,zu,r.erg,D,M,ab);var g2=null;function weit(){if(!g2){var w0=d.w||KQ.RW,h0=d.h||KQ.RH,F=(D.P&&D.P.werte&&D.P.werte.suchFlaecheMax)||65536,R=Math.min(SB20_RAND,Math.floor((Math.sqrt((w0-h0)*(w0-h0)+4*F)-w0-h0)/4));g2=gelaende(z,Object.assign({},d,{w:w0+2*R,h:h0+2*R}))}return g2}if(SB20&&k0&&k0.stufe&&KQ&&r.erg.naechste==null&&zu&&r.erg.pruef&&r.erg.pruef.gruen&&r.erg.stufen[zu.stufe+1]&&!r.erg.stufen[zu.stufe+1].passt)anbauGrenze(z,weit(),zu,r.erg,D,M,(ab^0x5b20)>>>0);if(SB20)spaeter(r.erg);if(N3)STU().nachher(r.erg,M);/* N12e3: letzte Prüfung für kbstufe.js */if(d.geist){var gl=gel,gw=wachsGebaut(z,gel,d.geist|0,D,M,ab);if(SB20&&gw&&!gw.G&&k0&&k0.stufe&&KQ){var gw2=wachsGebaut(z,weit(),d.geist|0,D,M,(ab^0x5b20)>>>0);if(gw2&&gw2.G){gl=g2;gw=gw2}}var pw=gw?plan:ZWW.get(ab);if(!pw){pw=N3?plan:M0.rechnen(gel,{P:D.P,R:D.R,KAT:D.KAT,W:D.W,M:M});if(ZWW.size>=2)ZWW.delete(ZWW.keys().next().value);ZWW.set(ab,pw)}r.geist=geist(z,gl,pw,d.geist|0,D,gw)}return r}
+// N12d2b3: Stufen ohne Obergrenze (masterstufen.js, nur im Weltkern geladen, wenn der Park die letzte feste Stufe erreicht). Notausschalter ?n12d2b3=0.
+function STU(){if(root.AT3STUFEN)return root.AT3STUFEN;if(typeof require==='function')return require('./masterstufen.js');try{importScripts('masterstufen.js'+(self.location.search||''))}catch(x){}return root.AT3STUFEN||null}
+function N12D2B3(k,d,D,M){if(!k||!k.stufe||!M.ohneEnde||k.stufe<4)return null;var S=STU();return S?S.vorbereiten(k,d,D,M):null}
+function MAXS(){var S=root.AT3STUFEN||(typeof require==='function'?STU():null);return S&&!S.aus()?S.DEF.maxStufe:4}
 // SB11: Der volle Ring einer höheren Stufe passt im Rahmen oft nicht („too_small“), als Anbau an den gebauten Park (wachsGebaut, wie der Geist) aber schon.
 // Bei grüner Prüfung und gemerktem Paket wird die nächste Stufe dann als Anbau genannt (grund 'anbau'). Nur im Weltkern, Ergebnis zwischengespeichert (ZG).
 // Notausschalter ?sb11=0.
@@ -138,10 +143,11 @@ function zahl(v){return typeof v==='number'&&v===Math.floor(v)&&v>=-4096&&v<=409
 function feld(a,n){return Array.isArray(a)&&a.length>=n&&a.length<=4&&a.every(zahl)}
 function liste(a,n,max){return a==null||(Array.isArray(a)&&a.length<=max&&a.every(function(f){return feld(f,n)}))}
 function eck(r){return r==null||(r&&typeof r==='object'&&zahl(r.x)&&zahl(r.y)&&zahl(r.w)&&zahl(r.h))}
-function pvOk(p){var G=p&&p.g;if(!p||typeof p!=='object'||!zahl(p.s)||p.s<1||p.s>4||typeof p.x0!=='number'||typeof p.y0!=='number'||!G||typeof G!=='object')return false;
- if(!feld(G.eingang,2)||!zahl(G.dreh)||!eck(G.ring)||!liste(G.wege,3,8000)||!liste(G.dienst,2,4000)||!liste(G.anschluss,2,2000)||!liste(G.anschluss2,2,2000)||!liste(G.eingaenge,2,64))return false;
- if(G.ringe!=null&&!(Array.isArray(G.ringe)&&G.ringe.length<=8&&G.ringe.every(eck)))return false;
- return Array.isArray(G.gebaeude)&&G.gebaeude.length<=64&&G.gebaeude.every(function(b){return b&&typeof b.id==='string'&&/^[a-z0-9-]{1,40}$/.test(b.id)&&typeof b.art==='string'&&b.art.length<=16&&
+// N12d2b3: Grenzen des gemerkten Pakets wachsen mit der Stufe (bis Stufe 4 wie vorher: 8000 Wege, 4000 Dienstwege, 8 Ringe, 64 Gebäude)
+function pvOk(p){var G=p&&p.g;if(!p||typeof p!=='object'||!zahl(p.s)||p.s<1||p.s>MAXS()||typeof p.x0!=='number'||typeof p.y0!=='number'||!G||typeof G!=='object')return false;
+ if(!feld(G.eingang,2)||!zahl(G.dreh)||!eck(G.ring)||!liste(G.wege,3,2000*Math.max(4,p.s))||!liste(G.dienst,2,1000*Math.max(4,p.s))||!liste(G.anschluss,2,2000)||!liste(G.anschluss2,2,2000)||!liste(G.eingaenge,2,64))return false;
+ if(G.ringe!=null&&!(Array.isArray(G.ringe)&&G.ringe.length<=Math.max(8,p.s+4)&&G.ringe.every(eck)))return false;
+ return Array.isArray(G.gebaeude)&&G.gebaeude.length<=16*Math.max(4,p.s)&&G.gebaeude.every(function(b){return b&&typeof b.id==='string'&&/^[a-z0-9-]{1,40}$/.test(b.id)&&typeof b.art==='string'&&b.art.length<=16&&
   zahl(b.x)&&zahl(b.y)&&zahl(b.w)&&zahl(b.h)&&zahl(b.dreh)&&(b.haus==null||(b.haus&&feld(b.haus.ein,2)&&feld(b.haus.aus,2)))})}
 function kompakt(G){var c=function(a){return(a||[]).map(function(f){return f.slice()})};
  return{x:G.x,y:G.y,w:G.w,h:G.h,dreh:G.dreh&3,typ:G.typ,ring:G.ring?{x:G.ring.x,y:G.ring.y,w:G.ring.w,h:G.ring.h,b:G.ring.b}:null,ringe:(G.ringe||[]).map(function(r){return{x:r.x,y:r.y,w:r.w,h:r.h,b:r.b}}),

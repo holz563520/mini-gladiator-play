@@ -59,7 +59,10 @@ function neu(){return{format:STAND,n:1,acc:0,tag:-1,v:[],q:{},kd:{},heute:nulZ()
 function park(z){var k=z.kb,r={attr:[],bud:{essen:[],trinken:[],latrine:[]},alle:0,fertig:0,nAttr:0};if(!k||!k.stufe)return r;      // Wege einer neuen Stufe im Bau schließen den Park nicht
  k.bauten.forEach(function(b,i){r.alle++;if(b.art==='attraktion')r.nAttr++;if(!b.fertig)return;r.fertig++;
   if(b.art==='attraktion')r.attr.push(i);else{var g=GR(b.id);if(g)r.bud[g].push(i)}});return r}
-function ziel(z,P){var k=z.kb;if(!P.fertig)return 0;var B=BESUCHER[Math.min(4,k.stufe)]|0;
+// N12d2b3: ab Stufe 5 Gäste aus masterstufen.js (Grand Circuit 3000, je weiterer Stufe mehr; nur geladen, wenn der Park so groß ist), ohne Datei wie Stufe 4
+function besN3(s){var S=root.AT3STUFEN;if(!S)try{if(typeof require==='function')S=require('./masterstufen.js');else{importScripts('masterstufen.js'+(self.location.search||''));S=root.AT3STUFEN}}catch(x){}
+ return S&&!S.aus()?S.besucher(null,s):BESUCHER[4]}
+function ziel(z,P){var k=z.kb;if(!P.fertig)return 0;var B=(k.stufe>4?besN3(k.stufe):BESUCHER[Math.min(4,k.stufe)])|0;
  return P.attr.length?Math.floor(B*P.attr.length/Math.max(1,P.nAttr)):Math.floor(B*ANTEIL_OHNE/100)}
 
 function tagWechsel(z,t){var d=Math.floor(z.tick/TAG);if(d===t.tag)return;if(t.tag>=0)t.gestern={tag:t.tag,z:t.heute};t.tag=d;t.heute=nulZ();t.kd={};t.zaehler++}

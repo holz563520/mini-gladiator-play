@@ -16,7 +16,7 @@
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, WY=ST*4800, FREI=0, WEG=1, SCHLANGE=2, BELEGT=3, AUSSEN=4;
-var RAHMEN=72, MAX_REL=511, MAX_NICHT=6, MAX_BAUTEN=32, RAUM0=0x2000000, MAX_MELD=8;
+var RAHMEN=72, MAX_REL=root.location&&/[?&]n12d2b3=0/.test(root.location.search||'')?511:2047, MAX_NICHT=6, MAX_BAUTEN=32, RAUM0=0x2000000, MAX_MELD=8;
 var AUS=!!(root.location&&/[?&]n12fb=0/.test(root.location.search||''));
 function req(f){return typeof module!=='undefined'&&module.exports?require(f):null}
 function KB(){return root.AT3KOMPLETT||req('./komplettbau.js')}

@@ -27,9 +27,11 @@ function beweglich(b){return !!b&&!!b.fertig&&(b.art==='bude'||b.art==='tuer')&&
 function regel(b){var bude=b.art==='bude',q=b.dreh&1;
  return{id:b.id,art:b.art,zugang:bude?'theke':'tuer',w:q?b.h:b.w,h:q?b.w:b.h,seite:'s',breite:bude?2:1,haeuschen:false,schlange:false,reserve:0,liefer:null,anstehen:bude?1:0,tor:{ein:-1,aus:0},ausbau:null}}
 function leuteAuf(z){var S=new Set(),P=z.per?z.per.p:[];for(var i=0;i<P.length;i++)S.add(P[i].y*WX+P[i].x);return S}
+// N12d2b3: wächst der Park über 512 Felder hinaus (Stufen ohne Obergrenze), darf auch dort versetzt werden: Grenze = Park plus 64 Felder, höchstens 2047
+function relGrenze(k){var m=0;k.bauten.forEach(function(b){m=Math.max(m,b.x+b.w,b.y+b.h)});return Math.min(2047,Math.max(MAX_REL,m+64))}
 // Eine Lage (neue Mitte x, y, Drehung d): {grund} = geht nicht; sonst {X0,Y0,w,h,r,leute,zugang:true/false/'queue'}
 function lage(z,b,x,y,d,C,L){var B=BAU(),R=GR(),r=regel(b),p0=R.plan(r,0,0,d),W=p0.w,H=p0.h,X0=um(x-(W>>1)),Y0=y-(H>>1),k=z.kb,Gs=GES(),mn=1e9,mx=-1,leute=0,i;
- var dx=um(X0-k.x0),dy=Y0-k.y0;if(dx>WX/2||dx+W-1>MAX_REL||dy<0||dy+H-1>MAX_REL)return{grund:'frame'};
+ var dx=um(X0-k.x0),dy=Y0-k.y0,MR=relGrenze(k);if(dx>WX/2||dx+W-1>MR||dy<0||dy+H-1>MR)return{grund:'frame'};
  if(Y0<1||Y0+H>=WY-1)return{grund:'edge'};
  for(var j=0;j<H;j++)for(i=0;i<W;i++){var X=um(X0+i),Y=Y0+j,a=B.anlageBoden(z,X,Y,C,b.raum);if(typeof a==='string')return{grund:a};
   if(Gs&&z.ges&&Gs.geschuetzt(z,X,Y))return{grund:'protected'};if(L.has(Y*WX+X))leute=1;if(a[0]<mn)mn=a[0];if(a[1]>mx)mx=a[1]}

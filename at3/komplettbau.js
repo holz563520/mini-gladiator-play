@@ -19,7 +19,8 @@
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, WY=ST*4800, FREI=0, WEG=1, SCHLANGE=2, BELEGT=3, AUSSEN=4, GESCHUETZT=5;
-var RAUM0=0x2000000, MAX_WEGE=4096, MAX_BAUTEN=32, MAX_REL=511, MAX_MELD=8, TAKT=20, JE=32, JE_G=16, FELD_TICKS=10, RW=160, RH=128, GROSS=32, STAND='at3-komplettbau-1';
+var MAX_STUFE=root.location&&/[?&]n12d2b3=0/.test(root.location.search||'')?4:999;      // N12d2b3: Stufen ohne Obergrenze (masterstufen.js; 999 nur als Sicherung des Spielstands)
+var RAUM0=0x2000000, MAX_WEGE=4096, MAX_BAUTEN=32, MAX_REL=MAX_STUFE>4?2047:511, MAX_MELD=8, TAKT=20, JE=32, JE_G=16, FELD_TICKS=10, RW=160, RH=128, GROSS=32, STAND='at3-komplettbau-1';
 var CODE={1:'hauptrundweg',2:'nebenweg',3:'warteschleife',4:'dienstweg'};
 var AUS=!!(root.location&&/[?&]n12e=0/.test(root.location.search||''));
 var SB3=!(root.location&&/[?&]sb3=0/.test(root.location.search||''));      // Spielbarkeit SB3, Notausschalter ?sb3=0
@@ -64,7 +65,7 @@ function wert(v,gel,stufe,W,K){var L=[],seen={};
 // ── Befehl prüfen (Form) ──
 function punkt(p){return p===null||(Array.isArray(p)&&p.length===2&&G(p[0],0,MAX_REL)&&G(p[1],0,MAX_REL))}
 function bauOk(b){return !!b&&typeof b==='object'&&typeof b.id==='string'&&/^[a-z0-9-]{1,40}$/.test(b.id)&&typeof b.art==='string'&&b.art.length<=16&&G(b.x,0,MAX_REL)&&G(b.y,0,MAX_REL)&&G(b.w,1,64)&&G(b.h,1,64)&&G(b.dreh,0,3)&&punkt(b.ein)&&punkt(b.aus)}
-var ARTEN={kbBauen:function(w){if(!w||typeof w!=='object'||!G(w.stufe,1,4)||!G(w.x0,0,WX-1)||!G(w.y0,0,WY-1)||!Array.isArray(w.wege)||w.wege.length%3||w.wege.length>MAX_WEGE*3||!Array.isArray(w.bauten)||!w.bauten.length||w.bauten.length>MAX_BAUTEN)return false;
+var ARTEN={kbBauen:function(w){if(!w||typeof w!=='object'||!G(w.stufe,1,MAX_STUFE)||!G(w.x0,0,WX-1)||!G(w.y0,0,WY-1)||!Array.isArray(w.wege)||w.wege.length%3||w.wege.length>MAX_WEGE*3||!Array.isArray(w.bauten)||!w.bauten.length||w.bauten.length>MAX_BAUTEN)return false;
  for(var i=0;i<w.wege.length;i+=3){var c=w.wege[i+2];if(!G(w.wege[i],0,MAX_REL)||!G(w.wege[i+1],0,MAX_REL)||!G(c,1,255)||(c&7)<1||(c&7)>5||(c&0x38))return false}
  return w.bauten.every(bauOk)}};
 
@@ -119,10 +120,10 @@ function umsetzen(k,w){if(w.x0===k.x0&&w.y0===k.y0)return w;var dx=um(w.x0-k.x0)
  if(!Bt.every(bauOk))return null;return{stufe:w.stufe,x0:k.x0,y0:k.y0,wege:L,bauten:Bt}}
 // SB11: Stufen 3–4 rechnen im größeren Rahmen (GROSS Felder mehr je Seite, gleiche Mitte, masterpark.js). Liegt ein Teil links oder über dem Ursprung des
 // gebauten Parks, rückt der Ursprung dorthin: alle relativen Lagen der Gebäude wandern mit (Weltlage unverändert), k.rw/k.rh halten die Mitte fest.
-function verschieben(k,w){var dx=um(k.x0-w.x0),dy=k.y0-w.y0;if(dx>WX/2)dx-=WX;if(dx<0||dy<0||(!dx&&!dy))return false;
+function verschieben(k,w){var dx=um(k.x0-w.x0),dy=k.y0-w.y0;if(dx>WX/2)dx-=WX;if(MAX_STUFE>4){dx=Math.max(0,dx);dy=Math.max(0,dy)}if(dx<0||dy<0||(!dx&&!dy))return false;      // N12d2b3: Rahmen wächst mit dem Park, liegt nur in einer Richtung vor dem Ursprung: nur dorthin rücken
  if(!k.bauten.every(function(b){return b.x+b.w+dx<=MAX_REL&&b.y+b.h+dy<=MAX_REL}))return false;
  var f=function(q){return q?[q[0]+dx,q[1]+dy]:q};k.bauten.forEach(function(b){b.x+=dx;b.y+=dy;b.ein=f(b.ein);b.aus=f(b.aus)});
- k.rw=(k.rw||RW)+2*dx;k.rh=(k.rh||RH)+2*dy;k.x0=w.x0;k.y0=w.y0;k.zaehler++;return true}
+ k.rw=(k.rw||RW)+2*dx;k.rh=(k.rh||RH)+2*dy;k.x0=um(k.x0-dx);k.y0=k.y0-dy;k.zaehler++;return true}
 function MPK(){if(root.AT3MPARK)return root.AT3MPARK;if(typeof module!=='undefined'&&module.exports)return require('./masterpark.js');try{importScripts('masterpark.js'+(self.location.search||''))}catch(x){}return root.AT3MPARK||null}      // SB2
 function STU(){return root.AT3KBSTUFE||(typeof module!=='undefined'&&module.exports?require('./kbstufe.js'):(importScripts('kbstufe.js'+(self.location.search||'')),root.AT3KBSTUFE))}
 function befehl(z,art,w,nr){if(art==='kbBauen')return bauen(z,w,nr);if(EB_ARTEN[art])return EB().befehl(z,art,w,nr);return null}
@@ -161,10 +162,10 @@ function fest(m,T){var L=[];if(!m||!T)return L;m.bauten.forEach(function(b){if(!
 // ── Spielstand und Fingerabdruck ──
 function stand(k){return{format:STAND,stufe:k.stufe,x0:k.x0,y0:k.y0,n:k.n,offen:k.offen,zaehler:k.zaehler,wege:k.wege.slice(),
  bauten:k.bauten.map(function(b){var e=[b.id,b.art,b.x,b.y,b.w,b.h,b.dreh,b.ein,b.aus,b.raum,b.ab,b.fertig];if(b.mat)e.push(1);return e}),pv:k.v||undefined,rw:k.rw||undefined,rh:k.rh||undefined}}      // SB11: rw/rh = Rahmen nach dem Verschieben      // SB2: pv = Gesamtpaket (masterpark.js)      // N12e2a: 13. Wert = mit Material
-function ausStand(d){if(!d||d.format!==STAND||!G(d.stufe,0,4)||!G(d.x0,0,WX-1)||!G(d.y0,0,WY-1)||!G(d.n,0,1e6)||!G(d.offen,0,MAX_WEGE)||!G(d.zaehler,0,2147483647)||!Array.isArray(d.wege)||d.wege.length>MAX_WEGE*8||d.wege.length%2||!Array.isArray(d.bauten)||d.bauten.length>MAX_BAUTEN*4)return null;      // N12e3: bis zu 4 Stufen
+function ausStand(d){if(!d||d.format!==STAND||!G(d.stufe,0,MAX_STUFE)||!G(d.x0,0,WX-1)||!G(d.y0,0,WY-1)||!G(d.n,0,1e6)||!G(d.offen,0,MAX_WEGE)||!G(d.zaehler,0,2147483647)||!Array.isArray(d.wege)||d.wege.length>MAX_WEGE*2*Math.max(4,d.stufe)||d.wege.length%2||!Array.isArray(d.bauten)||d.bauten.length>MAX_BAUTEN*Math.max(4,d.stufe))return null;      // N12d2b3: Grenzen wachsen mit der Stufe      // N12e3: bis zu 4 Stufen
  if(!d.wege.every(function(v,i){return G(v,0,i%2?WY-1:WX-1)}))return null;var k=neu();k.stufe=d.stufe;k.x0=d.x0;k.y0=d.y0;k.n=d.n;k.offen=d.offen;k.zaehler=d.zaehler;k.wege=d.wege.slice();
  for(var i=0;i<d.bauten.length;i++){var a=d.bauten[i];if(!Array.isArray(a)||!(a.length===12||(a.length===13&&a[12]===1)))return null;var b={id:a[0],art:a[1],x:a[2],y:a[3],w:a[4],h:a[5],dreh:a[6],ein:a[7],aus:a[8],raum:a[9],ab:a[10],fertig:a[11],mat:a[12]?1:0};
-  if(!bauOk(b)||!G(b.raum,0,4294967295)||!G(b.ab,0,2147483647)||!G(b.fertig,0,2147483647))return null;k.bauten.push(b)}if(d.pv&&typeof d.pv==='object'&&G(d.pv.s,1,4))k.v=d.pv;if(G(d.rw,RW,2*MAX_REL)&&G(d.rh,RH,2*MAX_REL)){k.rw=d.rw;k.rh=d.rh}return k}      // SB2: geprüft wird pv in masterpark.js pvOk vor dem Gebrauch
+  if(!bauOk(b)||!G(b.raum,0,4294967295)||!G(b.ab,0,2147483647)||!G(b.fertig,0,2147483647))return null;k.bauten.push(b)}if(d.pv&&typeof d.pv==='object'&&G(d.pv.s,1,MAX_STUFE))k.v=d.pv;if(G(d.rw,RW,2*MAX_REL)&&G(d.rh,RH,2*MAX_REL)){k.rw=d.rw;k.rh=d.rh}return k}      // SB2: geprüft wird pv in masterpark.js pvOk vor dem Gebrauch
 function abdruck(k,f){f(-1212);f(k.stufe);f(k.x0);f(k.y0);f(k.n);f(k.offen);if(k.rw){f(k.rw);f(k.rh)}k.bauten.forEach(function(b){f(b.x);f(b.y);f(b.w);f(b.h);f(b.raum|0);f(b.ab);f(b.fertig);if(b.mat)f(7)})}
 
 // ── Weltkern-Anfrage {art:'komplett',id,x,y,sperr,start,ohne}: rechnet den Plan der ersten Stufe, ändert nichts. Antwort {plan,pruef,gold,namen,ms} oder {grund}/{aus} ──
