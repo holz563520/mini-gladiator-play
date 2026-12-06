@@ -56901,6 +56901,402 @@
    "name": "Hemp Hut W",
    "status": "uebernommen",
    "datei": "obj/elend-mang-f-hasch-west.json"
+  },
+  {
+   "id": "savanne-garten",
+   "version": 1,
+   "typ": 24813,
+   "kat": "boden",
+   "name": "Okra Garden",
+   "status": "skizze",
+   "datei": "obj/savanne-garten.json"
+  },
+  {
+   "id": "savanne-garten-a",
+   "version": 1,
+   "typ": 24814,
+   "kat": "boden",
+   "name": "Gourd Garden",
+   "status": "skizze",
+   "datei": "obj/savanne-garten-a.json"
+  },
+  {
+   "id": "savanne-garten-b",
+   "version": 1,
+   "typ": 24815,
+   "kat": "boden",
+   "name": "Okra Garden",
+   "status": "skizze",
+   "datei": "obj/savanne-garten-b.json"
+  },
+  {
+   "id": "savanne-garten-c",
+   "version": 1,
+   "typ": 24816,
+   "kat": "boden",
+   "name": "Dry Garden",
+   "status": "skizze",
+   "datei": "obj/savanne-garten-c.json"
+  },
+  {
+   "id": "hof-savanne-cottage-1-sued",
+   "version": 2,
+   "typ": 24800,
+   "kat": "anlage",
+   "name": "Round Hut 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-1-sued.json"
+  },
+  {
+   "id": "hof-savanne-cottage-1-ost",
+   "version": 1,
+   "typ": 24801,
+   "kat": "anlage",
+   "name": "Round Hut 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-1-ost.json"
+  },
+  {
+   "id": "hof-savanne-cottage-1-nord",
+   "version": 1,
+   "typ": 24802,
+   "kat": "anlage",
+   "name": "Round Hut 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-1-nord.json"
+  },
+  {
+   "id": "hof-savanne-cottage-1-west",
+   "version": 1,
+   "typ": 24803,
+   "kat": "anlage",
+   "name": "Round Hut 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-1-west.json"
+  },
+  {
+   "id": "hof-savanne-cottage-2-sued",
+   "version": 1,
+   "typ": 24804,
+   "kat": "anlage",
+   "name": "Round Hut 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-2-sued.json"
+  },
+  {
+   "id": "hof-savanne-cottage-2-ost",
+   "version": 1,
+   "typ": 24805,
+   "kat": "anlage",
+   "name": "Round Hut 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-2-ost.json"
+  },
+  {
+   "id": "hof-savanne-cottage-2-nord",
+   "version": 1,
+   "typ": 24806,
+   "kat": "anlage",
+   "name": "Round Hut 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-2-nord.json"
+  },
+  {
+   "id": "hof-savanne-cottage-2-west",
+   "version": 1,
+   "typ": 24807,
+   "kat": "anlage",
+   "name": "Round Hut 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-2-west.json"
+  },
+  {
+   "id": "hof-savanne-cottage-3-sued",
+   "version": 1,
+   "typ": 24808,
+   "kat": "anlage",
+   "name": "Round Hut 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-3-sued.json"
+  },
+  {
+   "id": "hof-savanne-cottage-3-ost",
+   "version": 1,
+   "typ": 24809,
+   "kat": "anlage",
+   "name": "Round Hut 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-3-ost.json"
+  },
+  {
+   "id": "hof-savanne-cottage-3-nord",
+   "version": 1,
+   "typ": 24810,
+   "kat": "anlage",
+   "name": "Round Hut 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-3-nord.json"
+  },
+  {
+   "id": "hof-savanne-cottage-3-west",
+   "version": 1,
+   "typ": 24811,
+   "kat": "anlage",
+   "name": "Round Hut 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-cottage-3-west.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-1-sued",
+   "version": 1,
+   "typ": 24812,
+   "kat": "anlage",
+   "name": "Compound 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-1-sued.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-1-ost",
+   "version": 1,
+   "typ": 24817,
+   "kat": "anlage",
+   "name": "Compound 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-1-ost.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-1-nord",
+   "version": 2,
+   "typ": 24818,
+   "kat": "anlage",
+   "name": "Compound 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-1-nord.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-1-west",
+   "version": 2,
+   "typ": 24819,
+   "kat": "anlage",
+   "name": "Compound 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-1-west.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-2-sued",
+   "version": 2,
+   "typ": 24820,
+   "kat": "anlage",
+   "name": "Compound 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-2-sued.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-2-ost",
+   "version": 2,
+   "typ": 24821,
+   "kat": "anlage",
+   "name": "Compound 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-2-ost.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-2-nord",
+   "version": 2,
+   "typ": 24822,
+   "kat": "anlage",
+   "name": "Compound 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-2-nord.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-2-west",
+   "version": 2,
+   "typ": 24823,
+   "kat": "anlage",
+   "name": "Compound 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-2-west.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-3-sued",
+   "version": 1,
+   "typ": 24824,
+   "kat": "anlage",
+   "name": "Compound 3 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-3-sued.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-3-ost",
+   "version": 1,
+   "typ": 24825,
+   "kat": "anlage",
+   "name": "Compound 3 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-3-ost.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-3-nord",
+   "version": 2,
+   "typ": 24826,
+   "kat": "anlage",
+   "name": "Compound 3 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-3-nord.json"
+  },
+  {
+   "id": "hof-savanne-farmstead-3-west",
+   "version": 2,
+   "typ": 24827,
+   "kat": "anlage",
+   "name": "Compound 3 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-farmstead-3-west.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-1-sued",
+   "version": 2,
+   "typ": 24828,
+   "kat": "anlage",
+   "name": "Chief's Kraal 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-1-sued.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-1-ost",
+   "version": 2,
+   "typ": 24829,
+   "kat": "anlage",
+   "name": "Chief's Kraal 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-1-ost.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-1-nord",
+   "version": 2,
+   "typ": 24830,
+   "kat": "anlage",
+   "name": "Chief's Kraal 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-1-nord.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-1-west",
+   "version": 2,
+   "typ": 24831,
+   "kat": "anlage",
+   "name": "Chief's Kraal 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-1-west.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-2-sued",
+   "version": 2,
+   "typ": 24832,
+   "kat": "anlage",
+   "name": "Chief's Kraal 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-2-sued.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-2-ost",
+   "version": 2,
+   "typ": 24833,
+   "kat": "anlage",
+   "name": "Chief's Kraal 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-2-ost.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-2-nord",
+   "version": 2,
+   "typ": 24834,
+   "kat": "anlage",
+   "name": "Chief's Kraal 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-2-nord.json"
+  },
+  {
+   "id": "hof-savanne-villa-rustica-2-west",
+   "version": 2,
+   "typ": 24835,
+   "kat": "anlage",
+   "name": "Chief's Kraal 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-villa-rustica-2-west.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-1-sued",
+   "version": 2,
+   "typ": 24836,
+   "kat": "anlage",
+   "name": "Herders' Camp 1 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-1-sued.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-1-ost",
+   "version": 2,
+   "typ": 24837,
+   "kat": "anlage",
+   "name": "Herders' Camp 1 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-1-ost.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-1-nord",
+   "version": 2,
+   "typ": 24838,
+   "kat": "anlage",
+   "name": "Herders' Camp 1 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-1-nord.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-1-west",
+   "version": 2,
+   "typ": 24839,
+   "kat": "anlage",
+   "name": "Herders' Camp 1 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-1-west.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-2-sued",
+   "version": 2,
+   "typ": 24840,
+   "kat": "anlage",
+   "name": "Herders' Camp 2 S",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-2-sued.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-2-ost",
+   "version": 2,
+   "typ": 24841,
+   "kat": "anlage",
+   "name": "Herders' Camp 2 E",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-2-ost.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-2-nord",
+   "version": 2,
+   "typ": 24842,
+   "kat": "anlage",
+   "name": "Herders' Camp 2 N",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-2-nord.json"
+  },
+  {
+   "id": "hof-savanne-herders-camp-2-west",
+   "version": 2,
+   "typ": 24843,
+   "kat": "anlage",
+   "name": "Herders' Camp 2 W",
+   "status": "uebernommen",
+   "datei": "obj/hof-savanne-herders-camp-2-west.json"
   }
  ]
 }
