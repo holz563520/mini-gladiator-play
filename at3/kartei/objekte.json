@@ -54804,6 +54804,204 @@
    "name": "Hemp Shed W",
    "status": "uebernommen",
    "datei": "obj/elend-laub-f-hasch-west.json"
+  },
+  {
+   "id": "sumpf-trampel",
+   "version": 1,
+   "typ": 27600,
+   "kat": "boden",
+   "name": "Trampled Bog Grass",
+   "status": "skizze",
+   "datei": "obj/sumpf-trampel.json"
+  },
+  {
+   "id": "sumpf-trampel-a",
+   "version": 1,
+   "typ": 27601,
+   "kat": "boden",
+   "name": "Trampled Bog Grass",
+   "status": "skizze",
+   "datei": "obj/sumpf-trampel-a.json"
+  },
+  {
+   "id": "sumpf-trampel-b",
+   "version": 1,
+   "typ": 27602,
+   "kat": "boden",
+   "name": "Trampled Bog Grass",
+   "status": "skizze",
+   "datei": "obj/sumpf-trampel-b.json"
+  },
+  {
+   "id": "sumpf-trampel-c",
+   "version": 1,
+   "typ": 27603,
+   "kat": "boden",
+   "name": "Trampled Bog Grass",
+   "status": "skizze",
+   "datei": "obj/sumpf-trampel-c.json"
+  },
+  {
+   "id": "sumpf-trampel-d",
+   "version": 1,
+   "typ": 27604,
+   "kat": "boden",
+   "name": "Trampled Bog Grass",
+   "status": "skizze",
+   "datei": "obj/sumpf-trampel-d.json"
+  },
+  {
+   "id": "bk-sumpf-boden",
+   "version": 1,
+   "typ": 27605,
+   "kat": "boden",
+   "name": "Stilt House Floor",
+   "status": "skizze",
+   "datei": "obj/bk-sumpf-boden.json"
+  },
+  {
+   "id": "tempel-klein-vorn-sumpf",
+   "version": 1,
+   "typ": 27606,
+   "kat": "anlage",
+   "name": "Fever Saints Chapel",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-sumpf.json"
+  },
+  {
+   "id": "tempel-klein-vorn-sumpf-i",
+   "version": 1,
+   "typ": 27607,
+   "kat": "anlage",
+   "name": "Fever Saints Chapel I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-sumpf-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-sumpf",
+   "version": 1,
+   "typ": 27608,
+   "kat": "anlage",
+   "name": "Fever Saints Chapel",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-sumpf.json"
+  },
+  {
+   "id": "tempel-klein-hinten-sumpf-i",
+   "version": 1,
+   "typ": 27609,
+   "kat": "anlage",
+   "name": "Fever Saints Chapel I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-sumpf-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-sumpf",
+   "version": 1,
+   "typ": 27610,
+   "kat": "anlage",
+   "name": "Great Fever Saints Hall",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-sumpf.json"
+  },
+  {
+   "id": "tempel-gross-vorn-sumpf-i",
+   "version": 1,
+   "typ": 27611,
+   "kat": "anlage",
+   "name": "Great Fever Saints Hall I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-sumpf-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-sumpf",
+   "version": 1,
+   "typ": 27612,
+   "kat": "anlage",
+   "name": "Great Fever Saints Hall",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-sumpf.json"
+  },
+  {
+   "id": "tempel-gross-hinten-sumpf-i",
+   "version": 1,
+   "typ": 27613,
+   "kat": "anlage",
+   "name": "Great Fever Saints Hall I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-sumpf-i.json"
+  },
+  {
+   "id": "elend-sumpf-opium-sued",
+   "version": 1,
+   "typ": 27614,
+   "kat": "anlage",
+   "name": "Fever Poppy Den S",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-opium-sued.json"
+  },
+  {
+   "id": "elend-sumpf-opium-ost",
+   "version": 1,
+   "typ": 27615,
+   "kat": "anlage",
+   "name": "Fever Poppy Den E",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-opium-ost.json"
+  },
+  {
+   "id": "elend-sumpf-opium-nord",
+   "version": 1,
+   "typ": 27616,
+   "kat": "anlage",
+   "name": "Fever Poppy Den N",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-opium-nord.json"
+  },
+  {
+   "id": "elend-sumpf-opium-west",
+   "version": 1,
+   "typ": 27617,
+   "kat": "anlage",
+   "name": "Fever Poppy Den W",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-opium-west.json"
+  },
+  {
+   "id": "elend-sumpf-hasch-sued",
+   "version": 1,
+   "typ": 27618,
+   "kat": "anlage",
+   "name": "Reed Hemp Press S",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-hasch-sued.json"
+  },
+  {
+   "id": "elend-sumpf-hasch-ost",
+   "version": 1,
+   "typ": 27619,
+   "kat": "anlage",
+   "name": "Reed Hemp Press E",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-hasch-ost.json"
+  },
+  {
+   "id": "elend-sumpf-hasch-nord",
+   "version": 1,
+   "typ": 27620,
+   "kat": "anlage",
+   "name": "Reed Hemp Press N",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-hasch-nord.json"
+  },
+  {
+   "id": "elend-sumpf-hasch-west",
+   "version": 1,
+   "typ": 27621,
+   "kat": "anlage",
+   "name": "Reed Hemp Press W",
+   "status": "uebernommen",
+   "datei": "obj/elend-sumpf-hasch-west.json"
   }
  ]
 }
