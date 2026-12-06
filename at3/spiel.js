@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9d82ba55', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f24f4c40', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -443,7 +443,8 @@ function stadtHtml(S){if(!S||!S.staende||!S.staende.length)return '';var P=funct
  S.staende.forEach(function(x){if(x.mob<-0.02)ab++;h+='<tr><td>'+esc(x.name)+'</td><td>'+Math.round(x.eff)+'</td><td class="'+(x.grund<0.5?'schlecht':x.grund>=0.9?'gut':'')+'">'+P(x.grund)+'</td><td>'+P(x.zusatz)+'</td><td>'+Math.round(x.laune)+'</td><td>'+(x.abh>0.05?flurZahl(x.abh)+' %':'–')+'</td><td>'+(x.mob>0.005?esc(t('stadtr.auf'))+' '+P(x.mob):x.mob<-0.005?esc(t('stadtr.ab'))+' '+P(-x.mob):'–')+'</td></tr>'});
  h+='</table>';if(el.art)h+='<p>'+esc(t('stadtr.elend.'+el.art,{n:Math.round(el.n),t:el.tenements}))+(el.abh>0.05?' '+esc(t('stadtr.elend.abh',{a:flurZahl(el.abh)})):'')+'</p>';   // N15e1a: Sucht im Elendsviertel
  if(S.vices&&S.vices.length){h+='<table><tr><th>'+esc(t('stadtr.vice'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.vzug'))+'</th><th>'+esc(t('stadtr.entzug'))+'</th><th>'+esc(t('stadtr.problem'))+'</th></tr>';
-  S.vices.forEach(function(v){h+='<tr><td>'+esc(v.name)+'</td><td>'+flurZahl(v.abh)+' %</td><td>'+P(v.zug)+'</td><td>'+(v.entzug>0.05?'<b>'+flurZahl(v.entzug)+' %</b>':'–')+'</td><td class="'+(v.problem>=50?'schlecht':'')+'">'+(v.problem!=null?Math.round(v.problem):'–')+'</td></tr>'});h+='</table>'}
+  S.vices.forEach(function(v){h+='<tr><td>'+esc(v.name)+(v.ban?' <b class="schlecht">'+esc(t('stadtr.bann'))+'</b>':'')+'</td><td>'+flurZahl(v.abh)+' %</td><td>'+P(v.zug)+'</td><td>'+(v.entzug>0.05?'<b>'+flurZahl(v.entzug)+' %</b>':'–')+'</td><td class="'+(v.problem>=50?'schlecht':'')+'">'+(v.problem!=null?Math.round(v.problem):'–')+'</td></tr>'});h+='</table>'
+  if(S.verbote&&S.verbote.length)h+='<p>'+esc(t('stadtr.bann.zeile',{l:S.verbote.map(function(x){return x.art==='vorab'?t('stadtr.bann.vorab',{n:x.name}):t('stadtr.bann.tage',{n:x.name,d:x.tage})}).join(', '),f:S.verbote[0].aufschlag,c:Math.round(S.beschlag||0)}))+'</p>'}   // N15e2a: Verbote je Stadt
  else h+='<p class="leise">'+esc(t('stadtr.keine'))+'</p>';
  return h+'<span class="leise">'+esc(t(ab*2>=S.staende.length?'stadtr.witz.ab':'stadtr.witz.gut'))+'</span></details>'}
 // N6b4b2: Landwirtschaft nur beim Antippen eines Orts laden (Skript und vier Datendateien, einmal je Sitzung)

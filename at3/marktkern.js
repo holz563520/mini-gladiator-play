@@ -28,7 +28,8 @@ importScripts.apply(self,DATEIEN.filter(function(d){return !self[d[1]]}).map(fun
 var G=self.AT3WG, ON=self.AT3ORTSNAMEN, O=self.AT3ORTE, AP=self.AT3POSTEN, LW=self.AT3LANDW, WA=self.AT3WACHSTUM, MK=self.AT3MARKT;
 var N15B=!/[?&]n15b=0/.test(Q);var N15B2C=!/[?&]n15b2c=0/.test(Q);var N15B2C2=!/[?&]n15b2c2=0/.test(Q),LADE=null,SFORM=1;   // N15b2c: echte Ankunft und Rast (aus: wieder geschätzt wie N15b2a)
 if(N15B)importScripts.apply(self,[['wegsuche.js','AT3WEG'],['reisen.js','AT3REISEN'],['reisegruende.js','AT3REISEGRUND'],['handel.js','AT3HANDEL']].filter(function(d){return !self[d[1]]}).map(function(d){return d[0]+Q}));
-var N15C=!/[?&]n15c=0/.test(Q);if(N15C&&!self.AT3STADTR)importScripts('stadtrechnung.js'+Q);var SR=N15C?self.AT3STADTR:null,SD=null,S=null;   // N15c: Stufen, Elendsviertel, Vices (stadtrechnung.js)
+var N15C=!/[?&]n15c=0/.test(Q);if(N15C&&!self.AT3STADTR)importScripts('stadtrechnung.js'+Q);var SR=N15C?self.AT3STADTR:null,SD=null,S=null;
+var N15E2=N15C&&!/[?&]n15e2=0/.test(Q);if(N15E2&&!self.AT3VERBOTE)importScripts('verbote.js'+Q);var VBM=N15E2?self.AT3VERBOTE:null;   // N15e2a: Verbote je Stadt (verbote.js), ?n15e2=0 aus   // N15c: Stufen, Elendsviertel, Vices (stadtrechnung.js)
 var SU=self.AT3WEG,RS=self.AT3REISEN,RG=self.AT3REISEGRUND,HA=self.AT3HANDEL;
 var N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, SCH=eingebettet?2:4;   // eingebettet im Bildkern kürzere Anteile
 var A=null, seed=0, gen=-1, MD=null, PD=null, laden=null, M=null, OO=null, n=0, ZIEL=0, cur=0, timer=0, fragen=[], ST={orte:0,flussMs:0,maxOrtMs:0,tagMs:0,maxSchMs:0,runden:0};
@@ -37,11 +38,11 @@ function json(f){return fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)th
 function daten(){if(laden)return laden;
  laden=Promise.all(['gebaeude','rezepte','kulturen','landwirtschaft','waren','stufen','markt'].concat(N15B?['handel']:[]).map(json)).then(function(r){
   PD=O.daten(r[0],r[1],r[2]);MD=MK.daten(r[6],r[4],LW.daten(r[3],r[0],r[4],r[1]),r[1],r[5]);if(N15B)HD=HA.daten(r[7],MD);
-  if(SR)return Promise.all(['stadtrechnung','vices'].map(json)).then(function(q){SD=SR.daten(q[0],q[1],MD,r[1]);return MD},function(){SD=null;return MD});return MD},function(e){laden=null;throw e});return laden}
+  if(SR)return Promise.all(['stadtrechnung','vices'].concat(VBM?['verbote']:[]).map(json)).then(function(q){SD=SR.daten(q[0],q[1],MD,r[1]);if(VBM&&q[2]){SD.VB=VBM.daten(q[2],SD.V);SD.VB.f=VBM}return MD},function(){SD=null;return MD});return MD},function(e){laden=null;throw e});return laden}
 function stadtNeu(){S=null;if(!SR||!SD||!M)return;S=SR.neu(SD,n);M.nach=function(k){SR.bis(SD,S,M,k)}}   // N15c: Stadtrechnung hängt am Markttag (markt.bis)
 function antwort(m){if(eingebettet){if(self.AT3_MARKTKERN_ANTWORT)self.AT3_MARKTKERN_ANTWORT(m)}else self.postMessage(m)}
 // Ort vorbereiten: Ströme aus der Grundbilanz, Ortsdaten fürs Wachstum (Platz wie bildkern.js gpl)
-function bereit(k){if(M.hat[k])return;var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss(MD,LW,b);MK.setze(MD,M,k,fl);if(S)SR.setze(SD,S,k,b,fl);
+function bereit(k){if(M.hat[k])return;var r=O.roh(seed,A,k,ON),b=O.bilanz(seed,r,PD),fl=MK.fluss(MD,LW,b);MK.setze(MD,M,k,fl);if(S){SR.setze(SD,S,k,b,fl);if(SD.VB)VBM.vorab(SD.VB,S,k,SD.NV,VBM.herrschaft(A,k),seed)}   // N15e2a: Bann von vornherein
  if(!N7C2){OO[k]=null;return}
  var gP;try{var z=A.orte[k]&0xffffff,P0=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),F2=AP.fremde?AP.fremde(seed,A,k,G.ortPunkt,O):null;
   gP=WA.platz(AP,r.g,AP.posten(seed,b,AP.umgebung(seed,A,k),PD,P0,F2),P0,F2)}catch(x){gP=r.g}

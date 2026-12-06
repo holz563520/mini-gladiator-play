@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "hinweis": "N15e2a Verbote je Stadt (AT3_NEUAUSRICHTUNG.md 9b, E34). Alle Zahlen sind Vorschläge (Regel 11), noch nicht von Thomas freigegeben. Bann wegen Problem: Problemwert einer Vice (stadtrechnung.js) mindestens schwelle an tageHoch Tagen in Folge; Aufhebung frühestens nach mindestTage, wenn er auf aufheben gesunken ist. Bann von vornherein: je Reich und Vice nach Herrschaftssystem (vorab: Anteil der Reiche für echte Drogen bzw. erfundene Vices), dazu Herrscher mit Prinzipien (Anteil der Teilherrschaften, bannen alle echten Drogen); hebt sich nicht von selbst auf. Folgen: Schwarzmarkt (Preis × aufschlag, nur zugang des Zugangs über Schmuggler und Hehler, Elendsviertel behält seinen Schmuggel), Beschlagnahme: Wachen fangen je Tag beschlag des gebannten Anteils der Vice-Lieferung ab (gezählt, keine Rückwirkung auf den Markt). Anbau läuft heimlich weiter.",
+ "schwelle": 60,
+ "tageHoch": 10,
+ "aufheben": 20,
+ "mindestTage": 90,
+ "vorab": {
+  "empire": [0.3, 0],
+  "kingdom": [0.15, 0],
+  "principality": [0.15, 0],
+  "republic": [0.1, 0],
+  "merchant-league": [0, 0],
+  "theocracy": [1, 0.5],
+  "tribal-lands": [0, 0],
+  "robber-barony": [0, 0]
+ },
+ "prinzipien": 0.05,
+ "aufschlag": 2,
+ "zugang": 0.4,
+ "beschlag": 0.05
+}

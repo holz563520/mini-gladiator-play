@@ -21,11 +21,12 @@ function daten(SJ,VJ,MD,rez){var gb={};
  return{SJ:SJ,MD:MD,ST:ST,V:V,NV:V.length,HV:HV,vg:MD.gi.vice==null?-1:MD.gi.vice,mk:!!(MD.VW&&MD.VW.length&&MD.MJ.vice)}}   // mk: Markt trägt die Vice-Nachfrage (N15e1a)
 
 function neu(SD,n){var NV=SD.NV;return{n:n,NV:NV,je:new Float32Array(n*NS),hoch:new Uint8Array(n),g:new Uint8Array(n),ve:new Float32Array(n*NV),
- mob:new Float32Array(n*NS),lau:new Float32Array(n*NS),el:new Float32Array(n),abh:new Float32Array(n*NR*NV),pw:new Float32Array(n*NV),t:new Int32Array(n),ini:new Uint8Array(n)}}
+ mob:new Float32Array(n*NS),lau:new Float32Array(n*NS),el:new Float32Array(n),abh:new Float32Array(n*NR*NV),pw:new Float32Array(n*NV),t:new Int32Array(n),ini:new Uint8Array(n),
+ ban:new Uint8Array(n*NV),bh:new Uint16Array(n*NV),bs:new Float32Array(n)}}   // N15e2a: Bann je Ort und Vice (verbote.js), Tage, beschlagnahmt
 // Ort k aus Ortsbilanz b und Strömen fl (markt.fluss) setzen, Zustand auf Tag 0
 function setze(SD,S,k,b,fl){var o=k*NS,h=0;for(var s=0;s<NS;s++){var x=(b.stufen&&b.stufen[s])||0;S.je[o+s]=x;if(x>0)h=s+1;S.mob[o+s]=0;S.lau[o+s]=0}
  S.hoch[k]=h;S.g[k]=(b.roh&&b.roh.g)|0;S.el[k]=0;S.t[k]=0;S.ini[k]=0;
- var se=0;for(var v=0;v<SD.NV;v++){var e=0;SD.V[v].waren.forEach(function(w){var x=fl&&fl.waren&&fl.waren[w];if(x)e+=x.an});S.ve[k*SD.NV+v]=e;se+=e;S.pw[k*SD.NV+v]=0}S.abh.fill(0,k*NR*SD.NV,(k+1)*NR*SD.NV);
+ var se=0;for(var v=0;v<SD.NV;v++){var e=0;SD.V[v].waren.forEach(function(w){var x=fl&&fl.waren&&fl.waren[w];if(x)e+=x.an});S.ve[k*SD.NV+v]=e;se+=e;S.pw[k*SD.NV+v]=0}S.abh.fill(0,k*NR*SD.NV,(k+1)*NR*SD.NV);S.ban.fill(0,k*SD.NV,(k+1)*SD.NV);S.bh.fill(0,k*SD.NV,(k+1)*SD.NV);S.bs[k]=0;   // N15e2a
  // Ohne eigene Erzeugung: zwei Hausvices des Elendsviertels (fest aus der Ortszelle), Anteil hv[0] und hv[1] (Schmuggel und Hinterhof, bis N15e1 echte Ware bringt)
  if(!(se>0)&&SD.HV.length){var z=((b.roh&&b.roh.zelle)>>>0)*2654435761>>>0,a=SD.HV[z%SD.HV.length],c=SD.HV[((z>>>8)%(SD.HV.length-1)+1+z%SD.HV.length)%SD.HV.length],H=SD.SJ.vice.haus||[.7,.3];
   S.ve[k*SD.NV+a]=H[0];S.ve[k*SD.NV+c]+=H[1]}}
@@ -38,7 +39,9 @@ function eingang(SD,M,k){var MD=SD.MD,SJ=SD.SJ,G=M.NG,o=k*G,fa=M.f[k],dk=new Flo
  var vg=SD.vg,va=vg>=0?M.an[o+vg]*fa+M.v[o+vg]/(MD.MJ.sollTage||10):0,zr=null;
  // N15e1a: trägt der Markt die Vice-Nachfrage, ist der Zugang je Stand die Deckung der Gruppe „vice“ mal Leistbarkeit; das Elendsviertel hat dazu den Schmuggel
  if(SD.mk&&vg>=0){zr=new Float64Array(NR);for(s=0;s<NS;s++)zr[s]=dk[vg]*Math.min(1,SJ.kauf[s]/M.p[o+vg]);zr[NS]=Math.min(1,zr[0]+(SJ.vice.schmuggelAnteil||0))}
- return{fa:fa,gV:gV,zV:zV,va:va,zr:zr}}
+ // N15e2a: gebannte Vices nur über Schmuggler und Hehler: Leistbarkeit mit Schwarzmarktpreis (× aufschlag), Anteil zugang; Elendsviertel behält seinen Schmuggel
+ var VB=SD.VB,zb=null;if(VB&&zr){zb=new Float64Array(NR);for(s=0;s<NS;s++)zb[s]=dk[vg]*Math.min(1,SJ.kauf[s]/(M.p[o+vg]*VB.aufschlag))*VB.zugang;zb[NS]=Math.min(1,zb[0]+(SJ.vice.schmuggelAnteil||0))}
+ return{fa:fa,gV:gV,zV:zV,va:va,zr:zr,zb:zb}}
 
 // Ein Tag für Ort k (Vice-Zugang: Markt + Schmuggel des Elendsviertels je Bewohner) mit den Eingängen E; L = Hilfsfeld (NS), R = Hilfsfeld für Rückgabe (optional, für info)
 var L_=new Float64Array(NS),EF_=new Float64Array(NS),LR_=new Float64Array(NR),BO_=new Float64Array(NR),EZ_=new Float64Array(NR);   // Hilfsfelder (keine Neuanlage je Tag)
@@ -58,15 +61,16 @@ function tag(SD,S,k,E,R){var SJ=SD.SJ,o=k*NS,h=S.hoch[k],L=L_,eff=R?new Float64A
  for(r=0;r<NS;r++)lr[r]=eff[r];lr[0]=Math.max(0,eff[0]-el);lr[NS]=Math.min(el,eff[0]);
  for(r=0;r<NR;r++)Bv+=(r<NS?VI.kopf[r]:VI.elend)*lr[r];
  var zg=E.zr?0:Bv>1e-9?Math.min(1,(E.va+VI.schmuggel*el)/Bv):0;for(v=0;v<NV;v++){se+=S.ve[vo+v];if(!SD.V[v].fern)nf++}
- var tempo=0,entz=0,VR=R?[]:null,RA=R?new Float64Array(NR):null,PW=SJ.problem;
+ var tempo=0,entz=0,VR=R?[]:null,RA=R?new Float64Array(NR):null,PW=SJ.problem,VB=SD.VB&&S.ban?SD.VB:null;   // N15e2a: Verbote
  for(v=0;v<NV;v++){var X=SD.V[v],an=se>1e-9?S.ve[vo+v]/se:X.fern?0:1/nf,sa=0,sen=0,su=0,sz=0,st=0;
-  for(r=0;r<NR;r++){var u=Math.min(1,(r<NS?VI.kopf[r]:VI.elend)*an/VI.nutzerJe),z=an>0?(E.zr?E.zr[r]:zg):0,zi=100*u*z*X.abh/3,i=ao+r*NV+v,a=S.abh[i];
+  var bn=VB?S.ban[vo+v]:0;   // N15e2a: gebannt → Zugang über Schmuggler und Hehler
+  for(r=0;r<NR;r++){var u=Math.min(1,(r<NS?VI.kopf[r]:VI.elend)*an/VI.nutzerJe),z=an>0?(bn?(E.zb?E.zb[r]:(r<NS?zg*VB.zugang:zg)):E.zr?E.zr[r]:zg):0,zi=100*u*z*X.abh/3,i=ao+r*NV+v,a=S.abh[i];
    a=zi>a?a+(zi-a)*VI.auf*X.abh:a-(a-zi)*VI.abbau;if(a<1e-6)a=0;S.abh[i]=a;var en=a*(1-z),l=lr[r];
    bo[r]+=X.laune*z*u*VI.launeJe;ez[r]+=en;sa+=a*l;sen+=en*l;su+=u*l;sz+=z*l;st+=X.tempo*z*u*VI.tempoJe*l;if(RA)RA[r]+=a}
   var ia=ein>0?sa/ein:0,ie=ein>0?sen/ein:0,it=ein>0?st/ein:0;tempo+=it;entz+=ie;
   // Problemwert je Vice (0–100): Abhängige, Entzug, Arbeitsausfall; gedämpft (N15e2 bannt danach)
-  var pz=PW?Math.min(100,PW.abh*ia+PW.entzug*ie+PW.arbeit*Math.max(0,-it)):0,pi=vo+v;S.pw[pi]=S.ini[k]&&PW?S.pw[pi]+(pz-S.pw[pi])*PW.daempf:pz;
-  if(VR&&(ia>0.01||su>0.001*ein))VR.push({ware:X.ware,name:X.name,echt:X.echt,abh:ia,zug:ein>0?sz/ein:0,nutzer:ein>0?su/ein:0,entzug:ie,problem:S.pw[pi]})}
+  var pz=PW?Math.min(100,PW.abh*ia+PW.entzug*ie+PW.arbeit*Math.max(0,-it)):0,pi=vo+v;S.pw[pi]=S.ini[k]&&PW?S.pw[pi]+(pz-S.pw[pi])*PW.daempf:pz;if(VB)VB.f.tag(VB,S,pi,S.pw[pi]);   // N15e2a: Bann nach Problemwert
+  if(VR&&(ia>0.01||su>0.001*ein||bn))VR.push({ware:X.ware,name:X.name,echt:X.echt,abh:ia,zug:ein>0?sz/ein:0,nutzer:ein>0?su/ein:0,entzug:ie,problem:S.pw[pi],ban:VB?S.ban[pi]:0,bt:VB?S.bh[pi]:0})}
  // Laune je Stand (Wretches: ohne Elendsviertel)
  for(s=0;s<NS;s++){var zl=100*(SJ.grund*E.gV[s]+SJ.zusatz*E.zV[s])+bo[s]-VI.entzugLaune*ez[s];zl=zl<0?0:zl>100?100:zl;
   S.lau[o+s]=S.ini[k]?S.lau[o+s]+(zl-S.lau[o+s])*SJ.launeDaempf:zl}
@@ -74,25 +78,35 @@ function tag(SD,S,k,E,R){var SJ=SD.SJ,o=k*NS,h=S.hoch[k],L=L_,eff=R?new Float64A
  if(R){R.eff=eff;R.ein=ein;R.vices=VR;R.bv=Bv;R.zug=zg;R.zeilen=RA;R.lr=lr.slice();R.arbeit=Math.max(0,100+tempo-VI.entzugArbeit*entz);R.entzug=entz;R.elendZiel=ze}}
 
 // Ort k bis zum Markttag des Orts nachholen (Haken aus markt.bis)
-function bis(SD,S,M,k){var d=M.tag[k]-S.t[k];if(d<=0)return 0;var E=eingang(SD,M,k);for(var i=0;i<d;i++)tag(SD,S,k,E,null);S.t[k]=M.tag[k];return d}
+function bis(SD,S,M,k){var d=M.tag[k]-S.t[k];if(d<=0)return 0;var E=eingang(SD,M,k);for(var i=0;i<d;i++)tag(SD,S,k,E,null);S.t[k]=M.tag[k];if(SD.VB)beschlag(SD,S,M,k,d);return d}
+// N15e2a: Wachen und Zoll fangen den gebannten Anteil der täglichen Vice-Lieferung ab (Anteil je Vice wie im Tag: eigene Erzeugung, sonst gleich auf die
+// Hausvices) und zählen ihn; keine Rückwirkung auf den Markt (Preisanstieg = Schwarzmarktpreis × aufschlag im Zugang der gebannten Vice)
+function beschlag(SD,S,M,k,d){var NV=SD.NV,vo=k*NV,vg=SD.vg,se=0,nf=0,sh=0,v;if(vg<0)return;for(v=0;v<NV;v++){if(S.ban[vo+v])sh=1;se+=S.ve[vo+v];if(!SD.V[v].fern)nf++}if(!sh)return;sh=0;
+ for(v=0;v<NV;v++)if(S.ban[vo+v])sh+=se>1e-9?S.ve[vo+v]/se:SD.V[v].fern?0:1/nf;
+ var i=k*M.NG+vg,va=M.an[i]*M.f[k]+M.v[i]/(SD.MD.MJ.sollTage||10);S.bs[k]+=SD.VB.f.beschlag(SD.VB,sh,va,d)}
 
 // Auskunft für Ort k (rechnet keinen Tag weiter: der Tag wird auf einer Kopie nachgestellt, nur für die abgeleiteten Zahlen)
 function info(SD,S,M,k){if(!S.ini[k])return null;var o=k*NS,NV=SD.NV;
  // Kopie: Ort k als Stelle 0 (veränderliche Felder kopiert, feste als Ausschnitt), damit die Auskunft den Zustand nicht weiterrechnet
  var K={je:S.je.subarray(o,o+NS),hoch:Uint8Array.of(S.hoch[k]),g:Uint8Array.of(S.g[k]),ve:S.ve.subarray(k*NV,k*NV+NV),mob:S.mob.slice(o,o+NS),lau:S.lau.slice(o,o+NS),
-  el:Float32Array.of(S.el[k]),abh:S.abh.slice(k*NR*NV,(k+1)*NR*NV),pw:S.pw.slice(k*NV,k*NV+NV),ini:Uint8Array.of(1)},R={},E=eingang(SD,M,k);
+  el:Float32Array.of(S.el[k]),abh:S.abh.slice(k*NR*NV,(k+1)*NR*NV),pw:S.pw.slice(k*NV,k*NV+NV),ini:Uint8Array.of(1),ban:S.ban.slice(k*NV,k*NV+NV),bh:S.bh.slice(k*NV,k*NV+NV)},R={},E=eingang(SD,M,k);
  tag(SD,K,0,E,R);
  var st=[],lsum=0;for(var s=0;s<S.hoch[k];s++){var e={key:SD.ST[s].key,name:SD.ST[s].name,leute:S.je[o+s]*E.fa,eff:R.eff[s],grund:E.gV[s],zusatz:E.zV[s],laune:S.lau[o+s],mob:S.mob[o+s],abh:Math.min(100,R.zeilen[s])};st.push(e);lsum+=e.laune*e.eff}
  var EL=SD.SJ.elend,el=S.el[k];
  return{tag:S.t[k],staende:st,laune:R.ein>0?lsum/R.ein:0,arbeit:R.arbeit,
   elend:{n:el,ziel:R.elendZiel,tenements:el>0.5?Math.ceil(el/EL.tenement):0,art:S.g[k]>=EL.ab&&el>=EL.tenement?'rookery':el>0.5?'tenement':null,abh:el>0.5?Math.min(100,R.zeilen[NS]):0},
-  vices:R.vices.map(function(x){return{ware:x.ware,name:x.name,echt:x.echt,abh:x.abh,zug:x.zug,nutzer:x.nutzer,entzug:x.entzug,problem:x.problem}}),viceBedarf:R.bv,viceZug:R.zug,entzug:R.entzug}}
+  vices:R.vices.map(function(x){return{ware:x.ware,name:x.name,echt:x.echt,abh:x.abh,zug:x.zug,nutzer:x.nutzer,entzug:x.entzug,problem:x.problem,ban:x.ban,bt:x.bt}}),viceBedarf:R.bv,viceZug:R.zug,entzug:R.entzug,
+  verbote:SD.VB?verbote(SD,S,k):null,beschlag:SD.VB?S.bs[k]:0}}
+// N15e2a: alle Banne eines Orts (auch Vices ohne Nutzer), art problem/vorab, Tage seit dem Bann (nur Problem-Bann), Schwarzmarktfaktor
+function verbote(SD,S,k){var L=[],NV=SD.NV;for(var v=0;v<NV;v++){var b=S.ban[k*NV+v];if(b)L.push({ware:SD.V[v].ware,name:SD.V[v].name,echt:SD.V[v].echt,art:b===2?'vorab':'problem',tage:b===1?S.bh[k*NV+v]:0,aufschlag:SD.VB.aufschlag})}return L}
 
 // Spielstand: nur der veränderliche Zustand (je, hoch, g, ve kommen beim Vorbereiten wieder aus Seed und Ortsbilanz). PK = {packen, auspacken} aus markt.js
 var FELDER=[['mob',0],['lau',0],['el',0],['abh',0],['pw',0],['t',0],['ini',0]];
-function sichern(S,PK){var o={n:S.n,NV:S.NV};FELDER.forEach(function(x){o[x[0]]=PK.packen(S[x[0]],x[1])});return o}
+var FELDER2=[['ban',0],['bh',0],['bs',0]];   // N15e2a: Verbote (optional beim Laden)
+function sichern(S,PK){var o={n:S.n,NV:S.NV};FELDER.concat(FELDER2).forEach(function(x){o[x[0]]=PK.packen(S[x[0]],x[1])});return o}
 function laden(S,o,PK){if(!o||o.n!==S.n||o.NV!==S.NV)return false;var T={};
  for(var i=0;i<FELDER.length;i++){var f=FELDER[i][0],A=new S[f].constructor(S[f].length);if(!PK.auspacken(o[f],A))return false;T[f]=A}
+ for(i=0;i<FELDER2.length;i++){f=FELDER2[i][0];A=new S[f].constructor(S[f].length);if(o[f]==null)continue;if(!PK.auspacken(o[f],A))return false;T[f]=A}   // N15e2a: alte Stände ohne Bann behalten die Vorab-Banne
  for(var f in T)S[f].set(T[f]);return true}
 // Ohne gespeicherten Stand (alter Spielstand): Zustand ab dem geladenen Markttag frisch beginnen
 function abHeute(S,M){for(var k=0;k<S.n;k++){S.t[k]=M.tag[k];S.ini[k]=0}}
