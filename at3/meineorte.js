@@ -39,7 +39,7 @@ function zeichen(a){return a==='park'?'⚔':a==='posten'?'⌂':a==='ort'?'♜':'
 function id(e,i){return e.a==='park'?'park:'+(e.id||i):e.a==='ort'?'ort:'+e.k:e.a==='posten'?'posten:'+(e.id||i):'fleck:'+Math.round(e.x)+','+Math.round(e.y)}
 // Alle Einträge, nur beim Öffnen oder nach einer Änderung (keine Arbeit je Bild)
 function eintraege(){var G={park:[],posten:[],ort:[],merk:[]},orte={};
- (O.parks?O.parks():[]).forEach(function(p,i){G.park.push({a:'park',id:p.id||String(i),x:p.x,y:p.y,name:p.name||t('park.name'),zeile:p.zeile||(p.stand?t('park.'+p.stand):''),nochmal:t('nochmal.park')})});
+ (O.parks?O.parks():[]).forEach(function(p,i){G.park.push({a:'park',id:p.id||String(i),x:p.x,y:p.y,name:p.name||t('park.name'),zeile:p.zeile||(p.stand?t('park.'+p.stand):''),nochmal:p.nochmal||t('nochmal.park'),oeffne:p.oeffne})});
  QUELLEN.forEach(function(q){var L;try{L=q()||[]}catch(x){L=[]}L.forEach(function(e,i){if(!e||!isFinite(e.x)||!isFinite(e.y))return;var g=e.a==='park'?'park':e.a==='posten'?'posten':e.a==='ort'?'ort':null;if(!g)return;
   if(g==='ort')orte[e.k]=true;G[g].push({a:e.a,id:e.id,k:e.k,x:e.x,y:e.y,name:e.name,zeile:e.zeile||'',nochmal:t('nochmal.'+e.a)})})});
  MERK.forEach(function(e){if(e.a==='ort'&&orte[e.k])return;G.merk.push({a:e.a,k:e.k,x:e.x,y:e.y,name:e.name||(e.a==='ort'?'?':t('fleck.wild')),zeile:e.a==='ort'?t('ort.zeile'):t('fleck.zeile'),nochmal:t(e.a==='ort'?'nochmal.ort':'nochmal.fleck'),merk:true})});
@@ -56,7 +56,7 @@ function malen(){if(!leiste)return;LISTE=eintraege();var h='',g='',besitz=false;
 function tipp(e){var k=K();if(!e)return;if(!k){info=t('keinekarte');malen();return}
  if(SEL!==e.id){SEL=e.id;k.zeigeAuf(e.x,e.y);info=t('zentriert',{name:e.name});malen();return}
  SEL='';zu();
- if(e.a==='park')k.geh(e.x,e.y,0);
+ if(e.a==='park'){if(e.oeffne)e.oeffne();k.geh(e.x,e.y,0)}      // N18a: weiterer Park wird beim Betreten der aktive (parks-ui.js)
  else if(e.a==='ort'){k.geh(e.x,e.y,4);if(O.stadt)O.stadt(e.k,true)}
  else k.geh(e.x,e.y,1)}
 function vergessen(e){if(!e)return;for(var i=0;i<MERK.length;i++){var m=MERK[i];if(m.a===e.a&&(e.a==='ort'?m.k===e.k:m.x===e.x&&m.y===e.y)){MERK.splice(i,1);break}}

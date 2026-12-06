@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2cf5c840', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='bab313fa', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -540,11 +540,16 @@ function sb5Sicht(el){if(SB5_AUS||!el||!el.getBoundingClientRect)return;var r=el
 // Antippen zentriert, zweites Antippen öffnet (Park: Karte ganz nah; Ort: Stadtkarte und „The Pecking Order“). Nichts je Bild. Notausschalter ?n19=0
 var MP_AUS=/[?&]n19=0/.test(location.search), MP_O=null, MP_STAND=null;
 function mpStand(){return MP_O?MP_O.stand():MP_STAND}
-function mpParks(){var g=GLAD,A=g&&g.arena;if(A&&A.platz&&A.x!=null)return[{id:'0',x:A.x+.5,y:A.y+.5,stand:'arena'}];if(g&&g.platz&&g.markt)return[{id:'0',x:g.markt[0]+.5,y:g.markt[1]+.5,stand:'markt'}];
+function mpParks(){if(window.AT3PARKSUI&&!PRK_AUS){var pk=AT3PARKSUI.parks();if(pk)return pk}return mpPark0()}      // N18a: mehrere Parks aus parks-ui.js
+function mpPark0(){var g=GLAD,A=g&&g.arena;if(A&&A.platz&&A.x!=null)return[{id:'0',x:A.x+.5,y:A.y+.5,stand:'arena'}];if(g&&g.platz&&g.markt)return[{id:'0',x:g.markt[0]+.5,y:g.markt[1]+.5,stand:'markt'}];
  return START?[{id:'0',x:START[0]+.5,y:START[1]+.5,stand:'start'}]:[]}
+// N18a Zweiter Park (parks-ui.js, nach My Places geladen): Freigabe, Bauplatz, Umschalten; der Komplettbau-Auftrag folgt dem aktiven Park. Notausschalter ?n18a=0
+var PRK_AUS=/[?&]n18a=0/.test(location.search);
+function prkStarten(){if(PRK_AUS||window.AT3PARKSUI&&AT3PARKSUI.bereit)return;skript('parks-ui.js','AT3PARKSUI').then(function(){return AT3PARKSUI.starten({kern:function(){return KERN},karte:function(){return KARTE},json:holeJson,
+ komplett:function(){return KB_M},glad:function(){return GLAD},ruhm:sb17Ruhm,gold:medGold,park0:function(){return mpPark0()[0]||null}})}).catch(function(e){console.warn('Parks:',e)})}
 function mpStarten(st){MP_STAND=st||null;if(MP_AUS||MP_O)return;skript('meineorte.js','AT3MEINEORTE').then(function(){var M=window.AT3MEINEORTE;
  return M.starten({kopf:$('zoomRaus')&&$('zoomRaus').parentNode,karte:function(){return KARTE},parks:mpParks,stand:MP_STAND,json:holeJson,
-  stadt:function(k,auf){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,auf)})}}).then(function(){MP_O=M})}).catch(function(e){console.warn('My Places:',e)})}
+  stadt:function(k,auf){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,auf)})}}).then(function(){MP_O=M;prkStarten()})}).catch(function(e){console.warn('My Places:',e)})}
 function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // SB17
  var sp=w.daten&&w.daten.spiel,kw=w.daten&&w.daten.kern&&w.daten.kern.welt,waehlen=!/[?&]nosave\b/.test(location.search)&&!(sp&&sp.kam);$('weltInfo').textContent=t('welt.wartet');
  if(sp&&sp.start)START=sp.start;
@@ -810,7 +815,8 @@ function bmSag(a,w,o){return PT_O&&PT_O.sag?PT_O.sag(a,w,o):null}
 function bmZeile(sp){return sp?'<p class="karte"><b>'+esc(sp.wer)+':</b> '+esc(sp.text)+'</p>':''}
 function kbName(id){var p=KB_PLAN&&KB_PLAN.plan;if(p)for(var i=0;i<p.bauten.length;i++)if(p.bauten[i].id===id)return KB_PLAN.namen[i];return MPS.nam[id]||''}      // N12e3: Namen späterer Stufen
 function kbBaustelle(){if(!KB_M||KB_M.stufe<1)return'';var b=KB_M.bauten.filter(function(b){return !b.fertig})[0];return b?kbName(b.id)||t('kb.bs'):KB_M.offen?t('kb.bs'):''}
-function kbAuftrag(){var g=GLAD||{},sp=[];if(g.markt)sp.push([g.markt[0]-1,g.markt[1]-1,3,3]);if(g.medicus)sp.push([g.medicus[0]-1,g.medicus[1]-1,3,3]);
+function kbAuftrag(){var pa=!PRK_AUS&&window.AT3PARKSUI&&AT3PARKSUI.aktiv();if(pa&&pa.id)return{x:pa.x,y:pa.y,start:[pa.x,pa.y],sperr:[],ohne:GLAD&&GLAD.bauhuette?['drafting-shed']:[]};      // N18a: weiterer Park
+ var g=GLAD||{},sp=[];if(g.markt)sp.push([g.markt[0]-1,g.markt[1]-1,3,3]);if(g.medicus)sp.push([g.medicus[0]-1,g.medicus[1]-1,3,3]);
  if(g.bauhuette)sp.push([g.bauhuette[0],g.bauhuette[1],5,5]);if(g.zwinger)sp.push([g.zwinger.x,g.zwinger.y,5,5]);
  return{x:g.markt[0],y:g.markt[1],start:[g.markt[0],g.markt[1]],sperr:sp,ohne:g.bauhuette?['drafting-shed']:[]}}
 // N12fa Geistervorschau mit Gesamtkosten und fünf Aktionen (ersetzt den einfachen Knopf aus N12e1). „Show me“ holt den Plan, die Karte zeigt ihn als Geist im

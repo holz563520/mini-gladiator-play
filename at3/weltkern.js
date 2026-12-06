@@ -34,6 +34,7 @@ function wsSenden(){var w=z.wg;if(!w)return;if(!wsAn){w.frisch.length=0;return}
 // eine kleine Nachricht (Bau-Zähler, Gold, Zahl der Baustellen, Ergebnisse der Befehle), nichts je Tick.
 // G5b: dazu die geänderten Kartenstücke (je ein Puffer, null = leer), damit die Karte sie zeichnen kann; nach neuer Welt oder Spielstand einmal „leer“.
 var bauLetzt=-1, bauGesendet=false, bauVon=null;
+var prkAkt=0;      // N18a: nach dem Umschalten des Parks einmal neu melden (Kasse des neuen Parks)
 function bauLaden(){if(!self.AT3BAU)importScripts('natur.js'+self.location.search,'bau.js'+self.location.search);if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.location.search);if(!self.AT3TRAMPEL)importScripts('trampel.js'+self.location.search);if(!self.AT3BRU)importScripts('bruecke.js'+self.location.search);karLaden()}   // N12a: Trampelpfade; N11b1: gelaendemodus.js gleich mit (Einebnen beim Bauen, 20 KB, legt nichts an)
 // Karren (G6c): begehbar.js, wegsuche.js, wegstrom.js und karren.js mit dem Bau, weil jedes Lager mit Tor von selbst einen Karren bekommt. An den Hauptkern geht,
 // solange es Karren gibt, nach jedem Takt eine kleine Zahlenliste (je Karren 6 Zahlen), danach einmal eine leere.
@@ -105,7 +106,7 @@ function bauSenden(){kbSenden();if(self.AT3HEBEL)self.AT3HEBEL.weltkern(function
 if(self.AT3LUPPARK)self.AT3LUPPARK.weltkern(function(){return z},function(m){self.postMessage(m)});      // N10e2b: Lupanar, Tagesrechnung einmal je Spieltag, Meldung nur bei Änderung
  var b=z.bau;if(z.bru&&z.bru.meld.length)self.postMessage({art:'bruMeld',meld:z.bru.meld.splice(0)});      // N11b3b: Ergebnisse der Brückenbefehle ans Werkzeug
 if(b!==bauVon){bauVon=b;if(bauGesendet){self.postMessage({art:'bau',leer:true,zaehler:0,gold:0,baustellen:0,meld:[]});bauGesendet=false}}
- if(!b){bauLetzt=-1;return}var bn=z.bru&&z.bru.neu.size&&self.AT3BRU;if(!b.meld.length&&b.zaehler===bauLetzt&&!b.neu.size&&!bn)return;bauLetzt=b.zaehler;      // N11b3a: auch geänderte Brücken
+ if(!b){bauLetzt=-1;return}if(z.prk&&z.prk.akt!==prkAkt){prkAkt=z.prk.akt;bauLetzt=-1}var bn=z.bru&&z.bru.neu.size&&self.AT3BRU;if(!b.meld.length&&b.zaehler===bauLetzt&&!b.neu.size&&!bn)return;bauLetzt=b.zaehler;      // N11b3a: auch geänderte Brücken
  var L=self.AT3BAU.geaendert(b),st=[],tr=[];for(var i=0;i<L.length;i++){var a=self.AT3BAU.stueck(b,L[i]);st.push([L[i],a]);if(a)tr.push(a.buffer)}bauGesendet=true;
  var m={art:'bau',zaehler:b.zaehler,gold:b.gold,baustellen:b.auf.length,meld:b.meld.splice(0),stuecke:st};if(bn){m.bru=self.AT3BRU.bild(z);m.bru.forEach(function(e){if(e[1])tr.push(e[1].buffer)})}self.postMessage(m,tr)}
 // N11a1 Geländemodus: gelaendemodus.js mit dem ersten Befehl gelAendern oder einem Spielstand mit Gelände (dazu Bau, weil Gold und gebaute Felder dort liegen).
@@ -239,6 +240,7 @@ self.onmessage=function(e){var d=e.data;
   warLetzt=-1;   // G6c   // G6b   // G4a: Welt aus dem Spielstand, Erde und Stücke neu aus dem Seed
   if(ausS)for(var j=0;j<ausS.auftraege.length;j++)V.auf(ausS.auftraege[j]);rwNull();selbst=fremd=verloren=gesamt=0;schuld=0;laeuft=true;modus='takt';letzt=performance.now();neuesBild=true;
   self.postMessage({art:'bereit',helfer:helfer.length});plane(0)}
+ else if(d.art==='leute'&&d.frage==='parks'){if(!self.AT3PARKS)importScripts('parks.js'+self.location.search);self.postMessage({art:'leute',id:d.id,parks:z?self.AT3PARKS.kurz(z,d.platz):null})}      // N18a: Liste der Parks (und Prüfung eines Bauplatzes), höchstens 8 Einträge
  else if(d.art==='leute'&&d.frage==='rennen')self.postMessage({art:'leute',id:d.id,rennen:self.AT3RENNEN&&z&&z.pbt?self.AT3RENNEN.kurz(z):null});      // N12k2c1: Hunderennen für Karte und Objektkarte
  else if(d.art==='leute'&&d.frage==='halle'){var TB=self.AT3TOTENHALLEBETRIEB;if(!TB&&z&&z.kb&&z.kb.bauten.some(function(b){return b.id==='hall-of-dead'})){try{importScripts('totenhalle-betrieb.js'+(self.location&&self.location.search||''))}catch(e){}TB=self.AT3TOTENHALLEBETRIEB}self.postMessage({art:'leute',id:d.id,halle:TB&&z?TB.kurz(z):null})}      // N12k5c: Hall of the Fallen (Objektkarte, Gräber)
  else if(d.art==='leute'&&d.frage==='bad'){var BB=self.AT3BADBETRIEB;if(!BB&&z&&z.kb&&z.kb.bauten.some(function(b){return b.id==='arena-bath'||b.id==='massage'})){try{importScripts('bad-betrieb.js'+(self.location&&self.location.search||''))}catch(e){}BB=self.AT3BADBETRIEB}self.postMessage({art:'leute',id:d.id,bad:BB&&z?BB.kurz(z):null})}      // N12k4c1: Arena Baths und Oil & Massage (Objektkarte)
