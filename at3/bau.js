@@ -28,6 +28,9 @@ var EBNEN=!(typeof location!=='undefined'&&/[?&]n11b1=0/.test(location.search||'
 // N11b3c: Bodenwege am Hang werden zur glatten Rampe (gelaendemodus.js rampenPlan), verdrehte Felder zurechtgerückt, Kosten im Preis. Notausschalter ?n11b3c=0: wie vorher.
 var RAMPE=!(typeof location!=='undefined'&&/[?&]n11b3c=0/.test(location.search||''));
 function BRU(){return root.AT3BRU||(typeof module!=='undefined'&&module.exports?require('./bruecke.js'):null)}   // N11b2: unter Brücken keine Gebäude, Wege nur bei 2 freien Stufen
+// N17b: Einflussbereich beim Bauen (einflussbau.js). Neue Gebäude-, Weg- und Anlagefelder nur im eigenen Einfluss; Notausschalter ?n17b=0.
+function EIN(){if(root.AT3EINFLUSSBAU)return root.AT3EINFLUSSBAU;if(typeof module!=='undefined'&&module.exports)return require('./einflussbau.js');if(typeof root.importScripts==='function'){try{root.importScripts('einflussbau.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3EINFLUSSBAU||null}
+function einV(z,X,Y){var E=EIN();return E?E.verbot(z,X,Y):null}
 function NAT(){return root.AT3NATUR||(typeof module!=='undefined'&&module.exports?require('./natur.js'):null)}
 var ST=64, FELDER=ST*ST, SX=9600, SY=4800, WX=ST*SX, WY=ST*SY, MEER=2048, LS=6;
 var START_GOLD=2000, PREIS=1;                           // K0 (Thomas 18.11.2026): Startgold wie 1.0 (data.js gold:2000) statt 10.000 Testgold; Bauen kostet bis Phase B weiter 1
@@ -61,7 +64,7 @@ function neu(){return{gold:START_GOLD,id:1,nr:1,zaehler:0,st:new Map(),raeume:ne
 // G6b: dazu die Wegversion je Kartenstück (wt: Tick der letzten Änderung). Gehört nicht in den Fingerabdruck, steht aber im Spielstand, damit eine
 // laufende Wegsuche nach dem Laden genauso als veraltet erkannt wird. Einträge älter als WT_ALT Ticks werden verworfen (Wege leben nur FRIST Ticks).
 var WT_ALT=200, WT_MAX=4096;
-function merk(b,X,Y){var k=(X>>6)*8192+(Y>>6);if(b.neu)b.neu.add(k);if(b.wt)b.wt.set(k,b.tk)}
+function merk(b,X,Y){var k=(X>>6)*8192+(Y>>6);if(b.neu)b.neu.add(k);if(b.ein)b.ein.add(k);if(b.wt)b.wt.set(k,b.tk)}
 function wtAlt(b,tick){if(b.wt.size<=WT_MAX)return;b.wt.forEach(function(t,k){if(t<tick-WT_ALT)b.wt.delete(k)})}
 var LEER=neu();
 
@@ -116,7 +119,7 @@ function planBoden(z,w){var b=z.bau||LEER,C=new Map(),art=ART[w.art],getr=w.getr
  if(w.y+w.h>WY-1)return{fehler:'edge'};
  for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;var a=artAt(b,X,Y);
   if(a){if(a!==art)return{fehler:'occupied',x:X,y:Y};continue}
-  var g=boden(z,X,Y,C,true,eb);if(typeof g==='string')return{fehler:g,x:X,y:Y};
+  var g=boden(z,X,Y,C,true,eb);if(typeof g==='string')return{fehler:g,x:X,y:Y};var ev=einV(z,X,Y);if(ev)return{fehler:ev,x:X,y:Y};      // N17b
   nm.set(fk(X,Y),neuL.length);neuL.push({X:X,Y:Y,i:i,j:j,rod:g,g:-1})}
  if(!neuL.length)return{fehler:'nothing'};
  var eben=null;if(eb&&eb.n){var EF=[];for(i=0;i<neuL.length;i++)EF.push(neuL[i].X,neuL[i].Y);eben=GELM().ebnenPlan(z,EF);if(eben.fehler)return{fehler:eben.fehler,x:w.x,y:w.y}}   // N11b1: schief → einebnen
@@ -214,7 +217,7 @@ function planWeg(z,w){var b=z.bau||LEER,C=new Map(),art=WEG[w.art],L=[],U=[],i,j
  for(j=0;j<w.h;j++)for(i=0;i<w.w;i++){X=um(w.x+i);Y=w.y+j;
   if(artAt(b,X,Y))return{fehler:'occupied',x:X,y:Y};
   var v=wegAt(b,X,Y);if((v&7)===art&&!(v&8)){if(kl>=0&&((v>>6)&3)!==kl)U.push(X,Y);continue}   // N12a: ausgetretener Pfad (Bit 3) wird beim Bauen zum festen Weg; N12c2b2: gleicher Belag = nur Klasse umstellen (kostenlos, sofort)
-  var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return{fehler:g,x:X,y:Y};L.push(X,Y,g)}
+  var g=bodenWeg(z,X,Y,C);if(typeof g==='string')return{fehler:g,x:X,y:Y};var ew=einV(z,X,Y);if(ew)return{fehler:ew,x:X,y:Y};L.push(X,Y,g)}      // N17b
  if(!L.length&&!U.length)return{fehler:'nothing'};
  if(!L.length)return{art:art,felder:L,kosten:0,rampe:null,klasse:kl,um:U};
  var rp=null;if(RAMPE&&GELM()&&GELM().rampenPlan){var RF=[];for(i=0;i<L.length;i+=3)RF.push(L[i],L[i+1]);rp=GELM().rampenPlan(z,RF)}   // N11b3c: Hang → Rampe
@@ -422,10 +425,12 @@ function anl(b,X,Y){return artAt(b,X,Y)>=A_ANLAGE}
 // Feld für den Fußabdruck oder ein Häuschen prüfen: Land, keine Weltstraße, kein gebauter Weg, nichts Gebautes (außer Feldern derselben Anlage, raum),
 // kein Fels; Bäume, Büsche und Blumen werden gerodet. Gibt einen Ablehnungsgrund oder [niedrigste, höchste Höhenstufe der vier Ecken, rodet 0/1] zurück.
 var SB11=!(typeof location!=='undefined'&&/[?&]sb11=0/.test(location.search||''));      // SB11, Notausschalter ?sb11=0
-function anlageBoden(z,X,Y,C,raum,fels){if(Y<0||Y>=WY-1)return'edge';var s=sicht(z,X>>6,Y>>6,C);if(!s)return'too_far';      // SB6: fels = Fels wird geräumt wie Bäume (nur die Arena, attraktion.js)
+function anlageBoden(z,X,Y,C,raum,fels,frei){      // N17b: frei = ohne Einflussprüfung (Platz für einen neuen Park, die Pacht bringt den Einfluss erst)
+if(Y<0||Y>=WY-1)return'edge';var s=sicht(z,X>>6,Y>>6,C);if(!s)return'too_far';      // SB6: fels = Fels wird geräumt wie Bäume (nur die Arena, attraktion.js)
  var q=qi(X,Y),mn=1e9,mx=-1;
  for(var k=0;k<4;k++){var x=um(X+(k&1)),y=Y+(k>>1),t=sicht(z,x>>6,y>>6,C);if(!t)return'too_far';var h=stufe(t.H[qi(x,y)]);if(h<mn)mn=h;if(h>mx)mx=h}
  var bio=s.B[q];if(bio<2||bio===10||bio===11)return'water';if(s.W[q])return'road';
+ var ea=frei?null:einV(z,X,Y);if(ea)return ea;      // N17b: eigene Felder gehen immer (einflussbau.js)
  var b=z.bau;if(b){var a=artAt(b,X,Y);if(a&&!(raum&&a>=A_ANLAGE&&raumAt(b,X,Y)===raum))return'occupied';if(wegAt(b,X,Y))return'road'}
  var N_=NAT(),n=SB11&&b&&(flagAt(b,X,Y)&F_ROD)?-1:N_.art(z.wg.seed,X,Y,bio,0,0),rod=0;if(n>=0){if(N_.sperrt(n)&&!N_.baum(n)&&!fels)return'nature';rod=1}      // SB11: schon gerodetes Feld (auch geräumter Fels) hat keine Natur mehr
  return[mn,mx,rod]}

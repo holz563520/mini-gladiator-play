@@ -45,7 +45,8 @@ function vorschau(z,rec,aktiv){var d=Math.max(0,tag(z)-rec.tag),f=(rec.pacht+rec
 function pruefen(z,x,y){if(AUS)return{ok:false,grund:'aus'};if(!z.bau)return{ok:false,grund:'no_world'};
  if(!G(x,0,WX-1)||!G(y,0,WY-1))return{ok:false,grund:'invalid'};
  var n=z.prk?z.prk.n.length:1;if(n>=MAX)return{ok:false,grund:'max'};
- var B=BAU(),r=B.anlageBoden(z,x,y,new Map(),0,true);if(typeof r==='string')return{ok:false,grund:r==='too_far'?'too_far':'water'};
+ var B=BAU(),r=B.anlageBoden(z,x,y,new Map(),0,true,true);      // N17b: ohne Einflussprüfung, die Pacht bringt den Einfluss
+ if(typeof r==='string')return{ok:false,grund:r==='too_far'?'too_far':'water'};
  var L=z.prk?z.prk.n:[{x:z.kb&&KB()?KB().mitte(z.kb)[0]:-1e9,y:z.kb&&KB()?KB().mitte(z.kb)[1]:-1e9}];
  for(var i=0;i<L.length;i++)if(dxW(L[i].x,x)<ABSTAND&&Math.abs(L[i].y-y)<ABSTAND)return{ok:false,grund:'near'};
  return{ok:true,handgeld:handgeld(z)}}

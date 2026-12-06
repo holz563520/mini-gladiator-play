@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='bab313fa', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='2e2833cb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -228,6 +228,7 @@ var t0=performance.now(),WG=0;
   if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
+  if(ERAND&&lod<STUFEN){var te=performance.now();einflussMalen(CX,CY,Z,W,H);M.einflussMs=performance.now()-te}      // N17b: Rand des Einflussbereichs beim Bauen
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
   if(wzPfad&&lod<STUFEN)pfadMalen(CX,CY,Z,W,H);
   if(gelPlan&&lod<STUFEN)gelPlanMalen(CX,CY,Z,W,H);      // N11a3
@@ -839,6 +840,13 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    for(i=2;i<L.length;i+=2){q=P(L[i]+.5,L[i+1]+.5);g.lineTo(q[0],q[1])}g.stroke()}
   if(a.a){q=P(a.a[0]+.5,a.a[1]+.5);kreuz(q[0],q[1])}if(L&&L.length>=2){q=P(L[L.length-2]+.5,L[L.length-1]+.5);kreuz(q[0],q[1])}
   g.lineCap='butt';g.lineJoin='miter'}
+ // N17b: Rand des Einflussbereichs (einflussbau.js über spiel.js): Linien in Feldern [x0,y0,x1,y1,…], eigen hell, fremde Orte rot. Flach auf Kamerahöhe wie rahmenMalen;
+ // je Bild nur die Linien im Ausschnitt (eine Prüfung je Linie), kein Bild, keine neue Arbeit beim Zoomen.
+ var ERAND=null;
+ function einflussMalen(CX,CY,Z,W,H){var hz=cam.z*8,n=0;function linien(L,farbe,breite,strich){if(!L||!L.length)return;var sh=Math.round((cam.x-L[0])/WX)*WX;g.strokeStyle=farbe;g.lineWidth=breite;if(g.setLineDash)g.setLineDash(strich);g.beginPath();
+   for(var i=0;i<L.length;i+=4){var x0=L[i]+sh,y0=L[i+1],x1=L[i+2]+sh,y1=L[i+3],ax=((x0-y0)*32-CX)/Z+W/2,ay=((x0+y0)*16-hz-CY)/Z+H/2,bx=((x1-y1)*32-CX)/Z+W/2,by=((x1+y1)*16-hz-CY)/Z+H/2;
+    if((ax<0&&bx<0)||(ax>W&&bx>W)||(ay<0&&by<0)||(ay>H&&by>H))continue;g.moveTo(ax,ay);g.lineTo(bx,by);n++}g.stroke()}
+  var b=Math.max(1.5,3/Z);linien(ERAND.fremd,'rgba(42,6,4,.8)',b+2,[]);linien(ERAND.fremd,'#e05a34',b,[6,4]);linien(ERAND.eigen,'rgba(42,6,4,.8)',b+2,[]);linien(ERAND.eigen,'#f0c868',b,[]);if(g.setLineDash)g.setLineDash([]);M.einflussLinien=n}
  function rahmenMalen(CX,CY,Z,W,H){var a=wzRahmen,xu=a.x+Math.round((cam.x-a.x)/WX)*WX,hz=cam.z*8,P=function(x,y){return[((x-y)*32-CX)/Z+W/2,((x+y)*16-hz-CY)/Z+H/2]};
   var p=[P(xu,a.y),P(xu+a.w,a.y),P(xu+a.w,a.y+a.h),P(xu,a.y+a.h)];g.lineWidth=Math.max(1,2/Z*2);
   g.fillStyle=a.ok?'rgba(70,98,30,.35)':a.ok===false?'rgba(140,26,16,.35)':'rgba(240,200,104,.25)';g.strokeStyle=a.ok?'#b4cc6c':a.ok===false?'#e05a34':'#f0c868';
@@ -1054,6 +1062,7 @@ pfad:function(P){wzPfad=P||null;plan()},rahmen:function(R,ok,fx,fy){wzRahmen=R?{
   wahlStart:function(beiTipp,beiBereit){wahl={beiTipp:beiTipp,bereit:beiBereit||null};marke=null;hatKam=true;glob={g:99,lon:Math.PI,lat:.3};plan();melden()},
   wahlEnde:function(){wahl=null;marke=null;plan()},
   marke:function(x,y){marke=x==null?null:{x:x+.5,y:y+.5};plan()},
+  einflussRand:function(d){ERAND=d&&(d.eigen||d.fremd)?{eigen:d.eigen||null,fremd:d.fremd||null}:null;plan()},einflussRandIst:function(){return ERAND},      // N17b
   hausMarke:function(h){hmarke=h&&h.w>0?{x:h.x,y:h.y,w:h.w,h:h.h}:null;plan()},hausMarkeIst:function(){return hmarke},   // N9a2
   zeigeAuf:function(x,y){if(glob){glob.lon=modu(x/WX*ZP,ZP);glob.lat=Math.max(-1.35,Math.min(1.35,(.5-y/WY)*Math.PI))}else{cam.x=umX(x);cam.y=halteY(y);zFest=false;blick()}plan()}}}
 
