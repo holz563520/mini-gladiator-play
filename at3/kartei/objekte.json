@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 38607,
+ "typMax": 38610,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -46347,12 +46347,39 @@
   },
   {
    "id": "bk-manghalle-rang",
-   "version": 1,
+   "version": 2,
    "typ": 29242,
    "kat": "boden",
    "name": "Tide House Tiers",
    "status": "skizze",
    "datei": "obj/bk-manghalle-rang.json"
+  },
+  {
+   "id": "bk-manghalle-rang-a",
+   "version": 1,
+   "typ": 38608,
+   "kat": "boden",
+   "name": "Tide House Tiers A",
+   "status": "skizze",
+   "datei": "obj/bk-manghalle-rang-a.json"
+  },
+  {
+   "id": "bk-manghalle-rang-b",
+   "version": 1,
+   "typ": 38609,
+   "kat": "boden",
+   "name": "Tide House Tiers B",
+   "status": "skizze",
+   "datei": "obj/bk-manghalle-rang-b.json"
+  },
+  {
+   "id": "bk-manghalle-rang-c",
+   "version": 1,
+   "typ": 38610,
+   "kat": "boden",
+   "name": "Tide House Tiers C",
+   "status": "skizze",
+   "datei": "obj/bk-manghalle-rang-c.json"
   },
   {
    "id": "bk-manghalle-schild",
