@@ -24,6 +24,7 @@
 //   rollt weg, zuckt und erschlafft oder bleibt benommen liegen; Helm entscheidet. ?stierStampf=0.
 // · ST3d2: Nahaufnahme Kopf zerstampfen (dist/stier-shots.js über TIER_SHOTS): K.shot im Bild des Aufpralls, der Kampf steht, solange TIER_SHOTS.active gilt.
 // · ST7a1: K.shot('ram',…) beim Umrammen (Stelle, tödlich, Brustkorb eingedrückt) und beim Schild (umgeworfen, in die Knie), im Bild des Aufpralls.
+// · ST7c: K.shot('hook'|'gut'|'swing'|'kick',…) in nahHit im Bild des Treffers (Stelle, Horn, Rüstung, Ausgang); angehoben: K.shot('impale',…,{below:true}).
 // · ST7b: K.shot('impale',…) beim Aufspießen im Bild des Treffers (Stelle, führendes Horn, Wurf, tödlich, Rüstung hält); stand der Mann abgewandt, sitzt das Horn im Rücken
 //   (V.horn.back: Drehpunkt hinten, er biegt sich nach hinten durch; abschaltbar mit K.OPT.spiessRuecken=0).
 // · An die Wand drücken und Horn bricht (ST3c3a): gequetscht zwischen Stirn und Mauer, Arme stemmen, sackt herunter; Horn bricht an Schild, Mauer, Speer. ?stierQuetsch=0, ?stierHorn=0.
@@ -877,16 +878,18 @@ function nahHit(b,V,kind,res,part,e2){if(res==='miss')return;
    wehrEnd(V);delete V.bwArms;if(!M.knockdown(V,'Hooked up by '+b.g.name,3)){V.fallTimer=V.fallDuration=3;V.riseDuration=V.riseDuration||1.25;V.state='fallen';}
    V.fallSide=1;V.a=b.x<V.x?Math.PI:0;V.kx=V.ky=0;V.wind=0;V.pendingStrike=null;V.block=false;
    V.horn={by:b.id,part:ex,near:sd>0,sw:0,swv:0,fold:.75,base:0,bl:0};b.victim=V.id;b.tipPrev=null;
-   log(b.g.name+' brings its '+(b.lead==='l'?'left':'right')+' horn up into '+V.g.name+"'s "+NAH_EN[ex]+(ok?'':' (the armour turns the point)')+' and lifts him clean off his feet, folded over the horn like washing on a line.');}
-  else if(ex==='belly'&&!V.g.dead&&gutRoll(b,V,.85)){gutWound(b,V,'hook');gutStart(b,V,0);}
-  else{nahStagger(b,V,ex,'hook',f,res);log(ok?b.g.name+' stabs upward into '+V.g.name+"'s "+NAH_EN[ex]+'. He staggers back holding it, which is the natural thing to do and no help at all.':b.g.name+' jabs up at '+V.g.name+'. The armour holds; his dignity does not.');}
+   log(b.g.name+' brings its '+(b.lead==='l'?'left':'right')+' horn up into '+V.g.name+"'s "+NAH_EN[ex]+(ok?'':' (the armour turns the point)')+' and lifts him clean off his feet, folded over the horn like washing on a line.');
+   K.shot?.('impale',b,V,{spot:ex==='belly'||ex==='chest'?ex:'thigh',lead:b.lead==='l'?'l':'r',toss:'fling',kill:V.g.dead,ok,below:true});}// ST7c: angehoben = Aufspießen aus ST7b, Horn von unten
+  else if(ex==='belly'&&!V.g.dead&&gutRoll(b,V,.85)){gutWound(b,V,'hook');gutStart(b,V,0);K.shot?.('gut',b,V,{lead:b.lead==='l'?'l':'r',out:V.bw?.kind==='gut'?V.bw.out:'lie',kill:V.g.dead});}// ST7c
+  else{nahStagger(b,V,ex,'hook',f,res);K.shot?.('hook',b,V,{part:ex,lead:b.lead==='l'?'l':'r',kill:V.g.dead,ok});/* ST7c */log(ok?b.g.name+' stabs upward into '+V.g.name+"'s "+NAH_EN[ex]+'. He staggers back holding it, which is the natural thing to do and no help at all.':b.g.name+' jabs up at '+V.g.name+'. The armour holds; his dignity does not.');}
   return;}
- if(kind==='swing'){const dmg=P.gore*.35*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'gore',dmg,ex);b.hornBlood=Math.min(1,(b.hornBlood||0)+.4);if(!V.g.dead)nahSpin(b,V,ex,res);
+ if(kind==='swing'){const dmg=P.gore*.35*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'gore',dmg,ex);b.hornBlood=Math.min(1,(b.hornBlood||0)+.4);if(!V.g.dead)nahSpin(b,V,ex,res);K.shot?.('swing',b,V,{part:ex,lead:b.lead==='l'?'l':'r',fall:res==='swingFall',kill:V.g.dead,ok});// ST7c
   log(ok?b.g.name+"'s horn catches "+V.g.name+' across the '+NAH_EN[ex]+' and spins him round like a door in the wind.':b.g.name+' swipes '+V.g.name+' with the side of its horn. The armour rings and he turns a full circle anyway.');return;}
  const dmg=P.hoof*1.3*K.OPT.wucht*rnd(.85,1.15),ok=strike(b,V,'hoof',dmg,ex);// Ausschlagen
  if(!V.g.dead){if(res==='kickFall'){const D=cl(22+14*Math.sqrt(P.mass/(V.g.weight||80)),24,60),tt=.25+D/400,away=-f;M.knockdown(V,'Kicked flat by '+b.g.name,2.2);bestSide(b,V,away);V.kx=V.ky=0;
    b.toss={id:V.id,vx:away*2*D/tt,vy:sd*D*.12*2/tt,left:tt,T:tt};wehrEnd(V);if(K.OPT.wehr)V.holdNext={part:ex,by:b.id,T:rnd(1.4,2)};}
   else nahStagger(b,V,ex,'kick',-f,res);}
+ K.shot?.('kick',b,V,{part:ex,fall:res==='kickFall',kill:V.g.dead,ok,leg:b.kickLeg??2});// ST7c
  log(ok?b.g.name+' kicks backwards and catches '+V.g.name+' in the '+NAH_EN[ex]+(res==='kickFall'?'. He sits down three paces away and holds it.':'. He folds round the place and holds it.'):b.g.name+' lands a hoof on '+V.g.name+"'s armour. It is a very loud way of being lucky.");}
 // Bewegungen des Manns (Fahrplan „Bewegungen der Gladiatoren“): getroffene Stelle halten, herumgewirbelt werden
 // Stelle halten geht auch kniend (das Spiel lässt ihn nach einem Treffer manchmal in die Knie gehen)

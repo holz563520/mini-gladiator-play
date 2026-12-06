@@ -293,7 +293,7 @@ function manBody(o,e,ext,yEnd=RH+8){const A=e.g?.appearance||{},skin=A.skin||'#c
   // Arme über dem Rumpf: rund schattiert wie ein Zylinder (Licht von links oben, Stufen mit Raster), Kante dunkel, Unterkante des Bizeps, Ellbogenfalte,
   // Muskelfurche am Unterarm, Fingerrillen an der Faust, Faust unten rund
   const TON=[line,shd,mixHex(skin,shd,.5),skin,mixHex(lit,skin,.5),lit],BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-  for(const sd of [-1,1]){const [ax,aw]=arm(sd,dy);if(dy>113||aw<1)continue;const fist=dy>100;for(let x=Math.round(ax-aw);x<=Math.round(ax+aw);x++){const u=(x-ax)/aw;if(Math.abs(u)>1.02)continue;
+  if(!e.noArms)for(const sd of [-1,1]){const [ax,aw]=arm(sd,dy);if(dy>113||aw<1)continue;const fist=dy>100;for(let x=Math.round(ax-aw);x<=Math.round(ax+aw);x++){const u=(x-ax)/aw;if(Math.abs(u)>1.02)continue;
     const n=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.62*u+.78*n)-.06*cl((dy-50)/60),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);
     if(Math.abs(u)>.88)ti=0;
     if(dy>44&&dy<52&&Math.abs(dy-(46+4*u*u+2*Math.max(0,u)))<1&&u>-.5)ti=Math.min(ti,1);// Unterkante des Bizeps
@@ -358,7 +358,7 @@ function hornLine(D,lead,hb){const N=window.STIER_NAH,L=N.look(D),s=lead==='l'?1
 function hornBack(H,d){const tot=H.L,want=Math.max(0,tot-d);for(let i=1;i<H.pts.length;i++)if(H.len[i]>=want){const k=(want-H.len[i-1])/Math.max(1e-6,H.len[i]-H.len[i-1]),a=H.pts[i-1],b=H.pts[i];return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];}return H.pts[H.pts.length-1];}
 function impMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.create(C.FIRST,1),lead=o.lead==='l'?'l':'r',side=lead==='l'?-1:1;
  const spot=SPOT[o.spot]?o.spot:'belly',sp=SPOT[spot],back=spot==='back',hb=b?.fig?.hornBr||b?.hornBr||null;
- const e={kind:'impale',g,team:V?.team??1,victim:V,bull:b,D,spot,sp,back,lead,side,toss:o.toss==='fling'?'fling':'toss',kill:!!o.kill,ok:o.ok!==false,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
+ const e={kind:'impale',g,team:V?.team??1,victim:V,bull:b,D,spot,sp,back,lead,side,toss:o.toss==='fling'?'fling':'toss',below:!!o.below,kill:!!o.kill,ok:o.ok!==false,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
   t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb,hem:112,beast:{name:b?.g?.name||D.name||'The bull'}};
  e.wArm=['chest','belly','back'].includes(spot)?e.armor:null;// an der Wunde zählt die Rüstung nur am Rumpf (Oberschenkel und Leiste sind frei)
  e.A={x:MCX+side*sp.dx,y:sp.y};e.T=impTimes(e);e.len=e.T.end;
@@ -375,7 +375,7 @@ function impMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.cre
  return e;}
 // Lage je Augenblick: d Tiefe im Horn (Kopfeinheiten), E Ort der Wunde (Einheiten), Neigung des Kopfs (Bildnummer 0 … 4, auch Zwischenwerte), Mann (Drehung, Flug)
 function impState(e){const T2=e.T,t=e.t,A=e.A,sp=e.sp,s=e.side;let d=0,Ex=A.x,Ey=A.y,pi=0,rot=0,sq=1,mood='terror',sink=0,tilt=0,on=true,fx=0,fy=0,fr=0,hx=0,hy=0;
- if(t<T2.t1){const k=cl((t-(T2.t1-SPI.in))/SPI.in);Ex=A.x+s*(1-k)*(FW-A.x+70);Ey=A.y+(1-k)*7;sink=-2*ease(cl((t-.2)/.4))+3*ease(cl((t-.45)/.3));}
+ if(t<T2.t1){const k=cl((t-(T2.t1-SPI.in))/SPI.in);Ex=A.x+s*(1-k)*(e.below?16:FW-A.x+70);Ey=A.y+(1-k)*(e.below?44:7);sink=-2*ease(cl((t-.2)/.4))+3*ease(cl((t-.45)/.3));}
  else if(t<T2.t2){const k=ease(cl((t-T2.t1)/SPI.pen));d=e.dep*k;Ex=A.x+s*1.5*k;mood='shock';sink=3+3*k;tilt=.04*k*s;rot=s*sp.fold*.15*k;}
  else{d=e.dep;const kl=ease(cl((t-T2.t2)/SPI.lift));pi=2.4*kl;Ey=A.y-sp.lift*kl;Ex=A.x+s*(1.5+3*kl);rot=s*sp.fold*(.15+.85*kl);sq=1-.06*kl;sink=6;tilt=.08*s*kl;mood=e.kill&&kl>.6?'out':'shock';
   if(t>=T2.t3){const u=t-T2.t3,carry=cl(u/.3),sh=u>.3?Math.sin((u-.3)*Math.PI*2*3)*cl((T2.t4-t)/.1):0;// tragen, dann schütteln wie in der Arena (3 je Sekunde)
@@ -393,7 +393,7 @@ function impSprite(e,pi){const N=window.STIER_NAH;if(!e.opts)return null;const w
  for(const k of [want,want-1,want+1,want-2,want+2,0,4,3,1]){if(k<0||k>=e.opts.length)continue;if(e.spr[k])return e.spr[k];if(N.ready(e.D,e.opts[k]))return e.spr[k]=N.sprite(e.D,e.opts[k]);}
  return e.spr[0]||(e.spr[0]=N.sprite(e.D,e.opts[0]));}
 // Kopf mit ausgeblendetem Teil des Horns im Körper und Blut am Horn (je Bild, Tiefe und Zustand einmal gerechnet und gemerkt)
-function impHead(e,S,d,bloody){const key=S.pitch+'|'+Math.round(d*4)+'|'+(bloody?1:0)+'|'+(e.back?1:0);e.hc=e.hc||new Map();let c=e.hc.get(key);if(c)return c;
+function impHead(e,S,d,bloody){const key=S.pitch+'|'+S.yaw+'|'+Math.round(d*4)+'|'+(bloody?1:0)+'|'+(e.back?1:0);e.hc=e.hc||new Map();let c=e.hc.get(key);if(c)return c;
  const tip=S.at(...e.H.pts[e.H.pts.length-1]),pd=S.at(...hornBack(e.H,d)),q=S.at(...hornBack(e.H,d+1.2));let ux=tip[0]-q[0],uy=tip[1]-q[1];const n=Math.hypot(ux,uy)||1;ux/=n;uy/=n;
  c=document.createElement('canvas');c.width=S.W;c.height=S.H;const g=c.getContext('2d');g.drawImage(S.cv,0,0);
  if(d>0||bloody){const im=g.getImageData(0,0,S.W,S.H),D=im.data,r=(e.H.L*.6+2)*S.pc,bl=(e.dep+2)*S.pc;
@@ -458,7 +458,10 @@ function paintImpale(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,
 T.impProbe=function(e){const S=impState(e);return {E:{x:S.Ex,y:S.Ey},at:{...e.A},a:S.a,d:S.d,on:S.on,pi:S.pi,tip:e.tipU?{x:e.tipU[0],y:e.tipU[1]}:null,anchor:e.anchorU?{x:e.anchorU[0],y:e.anchorU[1]}:null,brow:e.browU?{x:e.browU[0],y:e.browU[1]}:null,cam:e.sp.cam,len:e.len,T:e.T};};
 // ---------------------------------------------------------------- Umleitungen (nur für die Arten am Stier: 'stamp', 'ram', 'impale')
 const KINDS={stamp:{step:stampStep,paint:paintStamp},ram:{step:ramStep,paint:paintRam,make:ramMake},impale:{step:impStep,paint:paintImpale,make:impMake}};T.STIER_KINDS=Object.keys(KINDS);
-const baseMake2=T.make;T.make=function(o){return o?.kind==='ram'?ramMake(o):o?.kind==='impale'?impMake(o):baseMake2.apply(this,arguments);};
+const baseMake2=T.make;T.make=function(o){const K2=KINDS[o?.kind];return K2?.make?K2.make(o):baseMake2.apply(this,arguments);};
+// ST7c: weitere Arten am Stier (dist/stier-shots-nah.js) melden sich hier an und benutzen dieselben Bausteine (Mann, Kopf, Horn, Blut, Einblendung)
+T.stierKind=(name,def)=>{KINDS[name]=def;T.STIER_KINDS=Object.keys(KINDS);};
+T.STIER_LIB={FW,FH,RS,RW,RH,MXF,MYF,MCX,PXCM,MOUTH,SPI,cl,ease,rnd,hsh,lerp,mixHex,BR,P1,blood,once,vign,finish,armorMat,manBody,impLegs,hornLine,hornBack,impSprite,impHead,impOpts};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const K2=KINDS[e?.kind];return K2?K2.step(e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,K2=KINDS[e?.kind];if(!K2)return baseStep.apply(this,arguments);
  if(K2.step(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

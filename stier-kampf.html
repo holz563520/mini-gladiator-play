@@ -71,12 +71,13 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <div class="stage"><canvas id="arenaCanvas" width="1040" height="720"></canvas><canvas id="shotCanvas" width="1040" height="720" hidden title="Antippen: Nahaufnahme überspringen"></canvas></div>
 <div class="hud" id="hud">Lädt …</div>
 <div data-tabs="nah" hidden>
-<h2>Nahaufnahmen (ST3d2, ST7a1)</h2>
+<h2>Nahaufnahmen (ST3d2, ST7a, ST7b, ST7c)</h2>
 <p class="sub">Galerie der Nahaufnahmen am Stier. Opfer ist die Übungsfigur mit Stufe und Rüstung der Seite B (ihr echtes Gesicht, ihr echter Helm wie in den Nahaufnahmen des Spiels), der Stier ist das erste Rind der Seite A mit seinem Fell. „Im Kampf“ lässt den Stier den Angriff in der Arena ausführen: Die Nahaufnahme beginnt in dem Bild, in dem die Hufe den Kopf treffen, die Kampfzeit steht so lange, danach liegt der Mann wie in der Arena. Ohne „Im Kampf“ nur die Nahaufnahme. Der Helm kommt aus der Rüstung der Seite B (keine = ohne Helm). Am besten mit Tempo ¼ und „Bild vor“.</p>
 <div class="bbar">
  <label class="frei"><input type="checkbox" id="nahKampf" checked> Im Kampf (Arena und Nahaufnahme gleichzeitig)</label>
  <label class="frei" title="ST7a2b: Umrammen ist abnahmereif und kommt im Kampf von selbst; abschalten mit ?stierNahaufnahme=0 oder hier"><input type="checkbox" id="nahRam" checked> Umrammen im Kampf</label>
  <label class="frei" title="ST7b: Aufspießen kommt im Kampf im Bild des Treffers (dieselbe Stelle, dasselbe Horn, derselbe Wurf); abschalten mit ?stierNahaufnahme=0 oder hier"><input type="checkbox" id="nahImp" checked> Aufspießen im Kampf</label>
+ <label class="frei" title="ST7c: Hornstoß von unten, Bauch aufschlitzen, Hornschwenk und Ausschlagen kommen im Kampf im Bild des Treffers (dieselbe Stelle, dasselbe Horn, derselbe Ausgang)"><input type="checkbox" id="nahNah" checked> Nahbereich im Kampf</label>
  <label class="frei" title="Aus = keine Nahaufnahmen, der Kampf läuft durch (Notausschalter, auch über die Adresse ?stierNahaufnahme=0)"><input type="checkbox" id="nahauf" checked> Nahaufnahmen im Kampf</label>
 </div>
 <div class="bbar" id="nahGalerie">
@@ -163,8 +164,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='fb9e6bb7',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','stier','stier-koepfe','stier-kampf','stier-tiere','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-kampf-editor'];
+(async()=>{const V='c34fd2bf',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','stier','stier-koepfe','stier-kampf','stier-tiere','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-shots-nah','stier-kampf-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>

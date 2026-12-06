@@ -118,14 +118,31 @@ $('serieGo').onclick=()=>{$('serie').textContent='Rechnet …';setTimeout(()=>{c
  K.OPT.shotImpale=1;$('nahImp').checked=true;$('nahImp').addEventListener('change',()=>{K.OPT.shotImpale=$('nahImp').checked?1:0;});
  K.OPT.shotRam=1;$('nahRam').checked=true;// ST7a2b: Umrammen im Kampf an (vorher Rohfassung, aus)
  $('nahRam').addEventListener('change',()=>{K.OPT.shotRam=$('nahRam').checked?1:0;});
- K.shot=(kind,b,V,o={})=>{if(!['stamp','ram','impale'].includes(kind)||kind==='ram'&&!K.OPT.shotRam&&!nahForce||kind==='impale'&&!K.OPT.shotImpale&&!nahForce||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;
+ // ST7c: Nahbereich (Hornstoß von unten, Bauch aufschlitzen, Hornschwenk, Ausschlagen) aus dist/stier-shots-nah.js; letzter Wert der Liste: Ausgang zum Erzwingen in der Arena
+ const NAHS=[['hookBelly',{kind:'hook',part:'belly',lead:'r'},'Hornstoß von unten: Bauch','hookStab'],['hookThigh',{kind:'hook',part:'lt',lead:'r'},'Hornstoß von unten: Oberschenkel','hookStab'],
+  ['hookArmor',{kind:'hook',part:'belly',lead:'r',ok:false},'Hornstoß von unten: Rüstung hält','hookStab'],['hookLift',{kind:'impale',spot:'belly',lead:'r',toss:'fling',below:true},'Hornstoß von unten: angehoben','hookLift'],
+  ['gutDrag',{kind:'gut',lead:'r',out:'drag'},'Bauch aufgeschlitzt: kniet, hält zu','gutHook'],['gutFight',{kind:'gut',lead:'l',out:'fight'},'Bauch aufgeschlitzt: hält zu, steht','gutHook'],['gutLie',{kind:'gut',lead:'r',out:'lie'},'Bauch aufgeschlitzt: sackt weg','gutHook'],
+  ['swingCatch',{kind:'swing',part:'ls',lead:'r'},'Hornschwenk: fängt sich','swingCatch'],['swingFall',{kind:'swing',part:'lt',lead:'r',fall:true},'Hornschwenk: fällt','swingFall'],['swingBelly',{kind:'swing',part:'belly',lead:'l'},'Hornschwenk: Bauch (linkes Horn)','swingCatch'],
+  ['kickHold',{kind:'kick',part:'belly'},'Ausschlagen: hält die Stelle','kickHold'],['kickFall',{kind:'kick',part:'lt',fall:true},'Ausschlagen: umgeworfen','kickFall']];
+ const NAH_DE={hook:'Hornstoß von unten',gut:'Bauch aufgeschlitzt',swing:'Hornschwenk',kick:'Ausschlagen'},PART_DE={belly:'Bauch',chest:'Brust',lt:'linker Oberschenkel',rt:'rechter Oberschenkel',ls:'linke Schulter',rs:'rechte Schulter',lua:'linker Arm',rua:'rechter Arm'};
+ K.OPT.shotNah=1;$('nahNah').checked=true;$('nahNah').addEventListener('change',()=>{K.OPT.shotNah=$('nahNah').checked?1:0;});
+ {const gal=$('nahGalerie'),stop=gal.querySelector('[data-nah="alle"]');for(const [id,,de] of NAHS)(stop||gal.lastElementChild).insertAdjacentHTML('beforebegin',`<button class="btn" type="button" data-nah="${id}">${de}</button>`);}
+ K.shot=(kind,b,V,o={})=>{const nahK=['hook','gut','swing','kick'].includes(kind);
+  if(nahK){if(!K.OPT.shotNah&&!nahForce||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;nahForce=false;TS.play({kind,victim:V,bull:b,...o});
+   info('Im Kampf: '+NAH_DE[kind]+(kind==='gut'?', '+({drag:'kniet',fight:'hält zu',lie:'sackt weg'}[o.out]||o.out):', '+(PART_DE[o.part]||o.part))+(o.fall?', fällt':'')+(o.kill?', tödlich':'')+(o.ok===false?', Rüstung hält':'')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;}
+  if(!['stamp','ram','impale'].includes(kind)||kind==='ram'&&!K.OPT.shotRam&&!nahForce||kind==='impale'&&!K.OPT.shotImpale&&!nahForce||!TS||TS.stampOff||!K.OPT.shot||!M.faceShot||!run||S.battle!==run.b||!V?.g||V.stier)return false;
   if(kind==='impale'){nahForce=false;TS.play({kind:'impale',victim:V,bull:b,...o});info('Im Kampf: Aufspießen, '+(SPOT_DE[o.spot]||o.spot)+', '+(o.lead==='l'?'linkes':'rechtes')+' Horn, '+(o.toss==='fling'?'abgeschleudert':'hochgeworfen')+(o.kill?', tödlich':'')+(o.ok===false?', Rüstung hält':'')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;}
   if(kind==='ram'){nahForce=false;TS.play({kind:'ram',victim:V,bull:b,...o});info('Im Kampf: Umrammen, '+(o.shield?'Schild ('+o.shield+')':o.part)+(o.kill?', tödlich':o.cave?', Brustkorb eingedrückt':'')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;}
   if(seenB!==run.b){seenB=run.b;seen.clear();}const key=(V.id??V.g.name);if(!nahForce&&!o.kill&&(TS.active||seen.has(key)))return false;nahForce=false;seen.add(key);
   TS.play({kind:'stamp',victim:V,bull:b,...o});info('Im Kampf: Kopf zerstampfen, '+(o.n>1?o.n+'. Stampfen, ':'')+(HELM_DE[o.helm]||o.helm)+', '+(o.kill?'zerquetscht':'überlebt')+' (Kampfzeit '+nf(S.battle.time-S.battle.startTime)+' s)');return true;};
  $('nahGalerie').onclick=e=>{const k=e.target.closest('[data-nah]')?.dataset.nah;if(!k||!TS)return;
+  const NH=NAHS.find(([id])=>id===k);
+  if(NH){const o=NH[1];if($('nahKampf').checked){if(o.out){$('gutOut').value=o.out;$('gutOut').dispatchEvent(new Event('change'));}
+    if(o.ok===false&&$('ruestB').value==='none'){$('ruestB').value='metal';$('ruestB').dispatchEvent(new Event('input'));}
+    build();K.OPT.shot=1;$('nahauf').checked=true;nahForce=true;document.querySelector(`[data-aus="${NH[3]}"]`)?.click();S.battle.paused=false;info('Der Stier steht dicht beim Mann …');return;}
+   build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;TS.play({victim:V,bull:b,preview:true,...o});info('Nur Nahaufnahme: '+NH[2]);return;}
   if(k==='alle'){build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;const helm=K.helmMat(V);// ST7a1: alle Nahaufnahmen nacheinander (wie katze-kampf-editor.js)
-   for(const o of [{kind:'stamp',kill:true,helm,n:1},{kind:'stamp',kill:false,helm,n:1},...RAMS.map(([,o])=>({kind:'ram',...o})),...IMPS.map(([,o])=>({kind:'impale',...o}))])TS.play({victim:V,bull:b,preview:true,...o});info('Alle Nahaufnahmen nacheinander ('+TS.q.length+')');return;}
+   for(const o of [{kind:'stamp',kill:true,helm,n:1},{kind:'stamp',kill:false,helm,n:1},...RAMS.map(([,o])=>({kind:'ram',...o})),...IMPS.map(([,o])=>({kind:'impale',...o})),...NAHS.map(([,o])=>o)])TS.play({victim:V,bull:b,preview:true,...o});info('Alle Nahaufnahmen nacheinander ('+TS.q.length+')');return;}
   const I=IMPS.find(([id])=>id===k);
   if(I){if($('nahKampf').checked){build();K.OPT.shot=1;$('nahauf').checked=true;nahForce=true;document.querySelector(`[data-aus="${I[1].toss==='fling'?'fling':'impale'}"]`)?.click();S.battle.paused=false;info('Der Stier nimmt Anlauf und senkt das Horn …');return;}
    build();const b=erster(),V=S.battle.actors.find(a=>!a.stier);if(!b||!V)return;TS.play({kind:'impale',victim:V,bull:b,preview:true,...I[1]});info('Nur Nahaufnahme: '+I[2]);return;}
