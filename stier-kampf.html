@@ -123,6 +123,21 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" type="button" data-wunde="alle">Alle Waffen nacheinander</button>
 </div>
 <p class="sub" id="wundeInfo">Schwelle im Kampf: <span id="wundeMin"></span> Gewebepunkte.</p>
+<h3>Wand und Boden (ST7d)</h3>
+<p class="sub">Zeitlupe gleichzeitig mit der Arena: die Nahaufnahme rechnet den Kampf langsam weiter und zeigt genau, was dort geschieht. Der Mann ist die echte Figur des Spiels mit allen Rüstungsteilen, Schild und Waffe (Seite B). Jeder Knopf baut neu auf und erzwingt den Ausgang im Kampf.</p>
+<div class="bbar">
+ <label class="frei" title="Nahaufnahmen an der Wand, beim Hornbruch und am Liegenden (Notausschalter ?stierWand=0)"><input type="checkbox" id="nahWand" checked> Wand und Boden im Kampf</label>
+</div>
+<div class="bbar" id="wandGalerie">
+ <button class="btn" type="button" data-wand="pinLie">An die Wand drücken: sackt herunter, bleibt liegen</button>
+ <button class="btn" type="button" data-wand="pinRise">An die Wand drücken: steht wieder auf</button>
+ <button class="btn" type="button" data-wand="pinRibs">An die Wand drücken: Rippen brechen</button>
+ <button class="btn" type="button" data-wand="hornWall">Horn bricht an der Wand</button>
+ <button class="btn" type="button" data-wand="hornShield">Horn bricht am Schild</button>
+ <button class="btn" type="button" data-wand="hornSpear">Horn bricht am Speer</button>
+ <button class="btn" type="button" data-wand="gore">Nachsetzen am Liegenden</button>
+</div>
+<p class="sub" id="wandInfo">Noch keine Nahaufnahme an Wand oder Boden.</p>
 </div>
 <h2>Angriff auslösen</h2>
 <p class="sub">Das erste Rind der Seite A nimmt den gewählten Angriff als Nächstes. Für den Ansturm schafft es sich erst Abstand, wenn der Gegner zu nah steht; für „Nachsetzen“ wird der Gegner vorher umgeworfen. Mit „Ausgang erzwingen“ endet der nächste Ansturm so, wie gewählt (zum Ansehen jeder Folge). Am besten in Zeitlupe und mit „Bild vor“ ansehen.</p>
@@ -186,8 +201,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='48742fab',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-shots-nah','stier-wunde','stier-kampf-editor','stier-wunde-editor'];
+(async()=>{const V='77e6bd69',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','face-shots','injury-shots','tier-shots','stier-nahkopf','stier-shots','stier-shots-nah','stier-wunde','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>

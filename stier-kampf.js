@@ -25,6 +25,7 @@
 // · ST3d2: Nahaufnahme Kopf zerstampfen (dist/stier-shots.js über TIER_SHOTS): K.shot im Bild des Aufpralls, der Kampf steht, solange TIER_SHOTS.active gilt.
 // · ST7a1: K.shot('ram',…) beim Umrammen (Stelle, tödlich, Brustkorb eingedrückt) und beim Schild (umgeworfen, in die Knie), im Bild des Aufpralls.
 // · ST7c: K.shot('hook'|'gut'|'swing'|'kick',…) in nahHit im Bild des Treffers (Stelle, Horn, Rüstung, Ausgang); angehoben: K.shot('impale',…,{below:true}).
+// · ST7d: K.shot('wallPin'|'hornSnap'|'groundGore',…) beim Stoß an die Mauer (startPin), beim Hornbruch an Mauer, Schild, Speer (hornBreak) und wenn der Stier am Liegenden den Kopf senkt (gore); dist/stier-shots-wand.js.
 // · ST8a: K.hurtShot (Treffer eines Menschen, eingestemmter Speer) und K.deathShot (Tod) aus dist/stier-wunde.js; K.forcePart legt die Stelle des nächsten Treffers fest.
 // · ST7b: K.shot('impale',…) beim Aufspießen im Bild des Treffers (Stelle, führendes Horn, Wurf, tödlich, Rüstung hält); stand der Mann abgewandt, sitzt das Horn im Rücken
 //   (V.horn.back: Drehpunkt hinten, er biegt sich nach hinten durch; abschaltbar mit K.OPT.spiessRuecken=0).
@@ -497,7 +498,7 @@ function gore(b,T,dt,t){const fig=b.fig,P=b.P,u=uOf(b);
  // Seite wählen: von da, wo er schon steht; der Kopf reicht bis an die Stelle. ST3d1 Zerstampfen: über ihm, Blick in die Richtung seines Kopfs
  const sideX=SP?-SP.f:b.x<=gp.x?-1:1,spotX=SP?SP.x:cl(gp.x+sideX*reach,xb(b)[0],xb(b)[1]),spotY=SP?SP.y:cl(gp.y+1,BY[0],BY[1]),dyTol=SP?7:16;
  if(b.phase===0){C.head(fig,'up');const dx=spotX-b.x,dy=spotY-b.y;
-  if(Math.abs(dx)<9&&Math.abs(dy)<dyTol){halt(b);if(faceTo(b,SP?{x:b.x+SP.f*50}:gp)&&(fig.v||0)<2&&!C.moving(fig)){b.phase=1;b.pc=b.clock;if(SP){b.stamp.vid=T.id;stampStart(b,T);}}}
+  if(Math.abs(dx)<9&&Math.abs(dy)<dyTol){halt(b);if(faceTo(b,SP?{x:b.x+SP.f*50}:gp)&&(fig.v||0)<2&&!C.moving(fig)){b.phase=1;b.pc=b.clock;if(SP){b.stamp.vid=T.id;stampStart(b,T);}else K.shot?.('groundGore',b,T,{part:b.gorePart});/* ST7d */}}
   else if(Math.abs(dx)<30&&Math.abs(dy)>=dyTol)drive(b,spotX-sideX*70,spotY,'walk',true);// zu weit seitlich: ein paar Schritte zurück, dann neu ansetzen
   else drive(b,spotX,spotY,Math.abs(dx)>90?'trot':'walk',false);// zum Liegenden trabt er, die letzten Schritte geht er
   if(b.clock>7){b.gorePart=null;b.stamp=null;startSpace(b,T);}}
@@ -1034,6 +1035,7 @@ function hornBreak(b,how,side=nearSide(b),fr=rnd(.3,.6)){if(b.g.dead)return fals
  log({wall:'There is a crack like a pot dropped on stone. '+b.g.name+' leaves part of its '+H+' in the wall.',pin:b.g.name+"'s "+H+' hits the wall beside the man and snaps. The wall is unimpressed. So, briefly, is the bull.',
   shield:b.g.name+"'s "+H+' snaps on the shield boss and spins off into the sand. The shield maker will hear about this.',spear:'The spear point glances off '+b.g.name+"'s "+H+' and the horn breaks. Both parties look surprised.',
   editor:b.g.name+' now has one horn fewer than it would like.'}[how]||b.g.name+' breaks its '+H+'.');
+ if(how==='wall'||how==='shield'||how==='spear')K.shot?.('hornSnap',b,act(b.targetId)||null,{how,side});// ST7d
  return true;}
 K.hornBreak=hornBreak;K.hornMend=b=>{b.fig.hornBr=null;b.hornBr=null;delete b.stier.hornBroken;if(b.P.gore0!=null)b.P.gore=b.P.gore0;b.hornBits=[];};
 function stepBits(b,dt){for(const p of b.hornBits){p.t+=dt;if(p.z>0||p.vz>0){p.vz-=420*dt;p.z=Math.max(0,p.z+p.vz*dt);p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=p.av*dt;
@@ -1047,6 +1049,7 @@ function startPin(b,V,sf){const f=facing(b),P=b.P,fig=b.fig,r=V.r||12,part=impac
  state(b,'pin');b.pins=(b.pins||0)+1;b.targetId=V.id;b.pinT=rnd(1.1,1.7)*(.8+.4*P.wild);b.pinHit=0;fig.v=0;C.go(fig,null);b.ty=null;C.head(fig,'low');b.hl0=fig.hl||0;b.px0=b.x;
  const wx=(f>0?BX[1]:BX[0])-f*Math.max(2,r*.25);b.pinDx=wx-V.x;V.a=f>0?Math.PI:0;V.pendingStrike=null;V.wind=0;V.block=false;V.kx=V.ky=0;
  V.bw={kind:'pinned',by:b.id,t:0,x0:V.x,y0:V.y,wx,out:fo,from,fa:V.a};b.pinHorn=b.hornForce==='pin'||Math.random()<hornP(b,'pin');if(b.hornForce==='pin')b.hornForce=null;pinStep(V,V.bw,b,0);// Haltung gleich im selben Bild (kein Bild ohne Haltung)
+ K.shot?.('wallPin',b,V,{part});// ST7d: Nahaufnahme an die Wand drücken, Zeitlupe gleichzeitig mit der Arena (dist/stier-shots-wand.js); vor dem Treffer, damit ein Rippenbruch schon beim Stoß zu sehen ist
  strike(b,V,'ram',dmg,part);
  log(b.g.name+' catches '+V.g.name+' with his back to the wall and does not stop. There is nowhere to fly to, so he stays where he is, between a skull and a wall.');}
 function pin(b,dt,t){const fig=b.fig,P=b.P,V=act(b.targetId),c=b.clock,f=facing(b),X=xb(b);halt(b);
