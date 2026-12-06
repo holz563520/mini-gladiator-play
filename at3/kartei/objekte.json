@@ -53958,6 +53958,447 @@
    "name": "Bee Stand (toppled)",
    "status": "uebernommen",
    "datei": "obj/laub-bienenstand-a.json"
+  },
+  {
+   "id": "nadel-trampel",
+   "version": 2,
+   "typ": 25600,
+   "kat": "boden",
+   "name": "Trampled Moss",
+   "status": "skizze",
+   "datei": "obj/nadel-trampel.json"
+  },
+  {
+   "id": "nadel-trampel-a",
+   "version": 2,
+   "typ": 25601,
+   "kat": "boden",
+   "name": "Trampled Moss",
+   "status": "skizze",
+   "datei": "obj/nadel-trampel-a.json"
+  },
+  {
+   "id": "nadel-trampel-b",
+   "version": 2,
+   "typ": 25602,
+   "kat": "boden",
+   "name": "Trampled Moss",
+   "status": "skizze",
+   "datei": "obj/nadel-trampel-b.json"
+  },
+  {
+   "id": "nadel-trampel-c",
+   "version": 2,
+   "typ": 25603,
+   "kat": "boden",
+   "name": "Trampled Moss",
+   "status": "skizze",
+   "datei": "obj/nadel-trampel-c.json"
+  },
+  {
+   "id": "nadel-trampel-d",
+   "version": 2,
+   "typ": 25604,
+   "kat": "boden",
+   "name": "Trampled Moss",
+   "status": "skizze",
+   "datei": "obj/nadel-trampel-d.json"
+  },
+  {
+   "id": "nadel-garten",
+   "version": 1,
+   "typ": 25605,
+   "kat": "boden",
+   "name": "Kitchen Garden",
+   "status": "skizze",
+   "datei": "obj/nadel-garten.json"
+  },
+  {
+   "id": "nadel-garten-a",
+   "version": 1,
+   "typ": 25606,
+   "kat": "boden",
+   "name": "Kitchen Garden",
+   "status": "skizze",
+   "datei": "obj/nadel-garten-a.json"
+  },
+  {
+   "id": "nadel-garten-b",
+   "version": 1,
+   "typ": 25607,
+   "kat": "boden",
+   "name": "Kitchen Garden (hoe)",
+   "status": "skizze",
+   "datei": "obj/nadel-garten-b.json"
+  },
+  {
+   "id": "nadel-garten-c",
+   "version": 1,
+   "typ": 25608,
+   "kat": "boden",
+   "name": "Kitchen Garden (crows)",
+   "status": "skizze",
+   "datei": "obj/nadel-garten-c.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-1-sued",
+   "version": 1,
+   "typ": 25609,
+   "kat": "anlage",
+   "name": "Log-End Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-1-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-1-ost",
+   "version": 1,
+   "typ": 25610,
+   "kat": "anlage",
+   "name": "Log-End Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-1-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-1-nord",
+   "version": 1,
+   "typ": 25611,
+   "kat": "anlage",
+   "name": "Log-End Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-1-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-1-west",
+   "version": 1,
+   "typ": 25612,
+   "kat": "anlage",
+   "name": "Log-End Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-1-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-2-sued",
+   "version": 1,
+   "typ": 25613,
+   "kat": "anlage",
+   "name": "Birch Bark Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-2-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-2-ost",
+   "version": 1,
+   "typ": 25614,
+   "kat": "anlage",
+   "name": "Birch Bark Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-2-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-2-nord",
+   "version": 1,
+   "typ": 25615,
+   "kat": "anlage",
+   "name": "Birch Bark Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-2-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-2-west",
+   "version": 1,
+   "typ": 25616,
+   "kat": "anlage",
+   "name": "Birch Bark Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-2-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-3-sued",
+   "version": 1,
+   "typ": 25617,
+   "kat": "anlage",
+   "name": "Tarpaper Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-3-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-3-ost",
+   "version": 1,
+   "typ": 25618,
+   "kat": "anlage",
+   "name": "Tarpaper Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-3-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-3-nord",
+   "version": 1,
+   "typ": 25619,
+   "kat": "anlage",
+   "name": "Tarpaper Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-3-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-3-west",
+   "version": 1,
+   "typ": 25620,
+   "kat": "anlage",
+   "name": "Tarpaper Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-3-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-4-sued",
+   "version": 1,
+   "typ": 25621,
+   "kat": "anlage",
+   "name": "Rag Stall Shack S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-4-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-4-ost",
+   "version": 1,
+   "typ": 25622,
+   "kat": "anlage",
+   "name": "Rag Stall Shack E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-4-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-4-nord",
+   "version": 1,
+   "typ": 25623,
+   "kat": "anlage",
+   "name": "Rag Stall Shack N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-4-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-4-west",
+   "version": 1,
+   "typ": 25624,
+   "kat": "anlage",
+   "name": "Rag Stall Shack W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-4-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-5-sued",
+   "version": 1,
+   "typ": 25625,
+   "kat": "anlage",
+   "name": "Dugout S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-5-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-5-ost",
+   "version": 1,
+   "typ": 25626,
+   "kat": "anlage",
+   "name": "Dugout E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-5-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-5-nord",
+   "version": 1,
+   "typ": 25627,
+   "kat": "anlage",
+   "name": "Dugout N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-5-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-5-west",
+   "version": 1,
+   "typ": 25628,
+   "kat": "anlage",
+   "name": "Dugout W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-5-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-6-sued",
+   "version": 1,
+   "typ": 25629,
+   "kat": "anlage",
+   "name": "Shack of the Fur Sign S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-6-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-6-ost",
+   "version": 1,
+   "typ": 25630,
+   "kat": "anlage",
+   "name": "Shack of the Fur Sign E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-6-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-6-nord",
+   "version": 1,
+   "typ": 25631,
+   "kat": "anlage",
+   "name": "Shack of the Fur Sign N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-6-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-6-west",
+   "version": 1,
+   "typ": 25632,
+   "kat": "anlage",
+   "name": "Shack of the Fur Sign W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-6-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-7-sued",
+   "version": 1,
+   "typ": 25633,
+   "kat": "anlage",
+   "name": "Leaning Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-7-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-7-ost",
+   "version": 1,
+   "typ": 25634,
+   "kat": "anlage",
+   "name": "Leaning Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-7-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-7-nord",
+   "version": 1,
+   "typ": 25635,
+   "kat": "anlage",
+   "name": "Leaning Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-7-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-7-west",
+   "version": 1,
+   "typ": 25636,
+   "kat": "anlage",
+   "name": "Leaning Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-7-west.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-8-sued",
+   "version": 1,
+   "typ": 25637,
+   "kat": "anlage",
+   "name": "Evicted Hut S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-8-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-8-ost",
+   "version": 1,
+   "typ": 25638,
+   "kat": "anlage",
+   "name": "Evicted Hut E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-8-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-8-nord",
+   "version": 1,
+   "typ": 25639,
+   "kat": "anlage",
+   "name": "Evicted Hut N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-8-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-bude-8-west",
+   "version": 1,
+   "typ": 25640,
+   "kat": "anlage",
+   "name": "Evicted Hut W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-bude-8-west.json"
+  },
+  {
+   "id": "elend-taiga-f-opium-sued",
+   "version": 1,
+   "typ": 25641,
+   "kat": "anlage",
+   "name": "Frostbite Kitchen S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-opium-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-opium-ost",
+   "version": 1,
+   "typ": 25642,
+   "kat": "anlage",
+   "name": "Frostbite Kitchen E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-opium-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-opium-nord",
+   "version": 1,
+   "typ": 25643,
+   "kat": "anlage",
+   "name": "Frostbite Kitchen N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-opium-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-opium-west",
+   "version": 1,
+   "typ": 25644,
+   "kat": "anlage",
+   "name": "Frostbite Kitchen W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-opium-west.json"
+  },
+  {
+   "id": "elend-taiga-f-hasch-sued",
+   "version": 1,
+   "typ": 25645,
+   "kat": "anlage",
+   "name": "Turf Hemp Press S",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-hasch-sued.json"
+  },
+  {
+   "id": "elend-taiga-f-hasch-ost",
+   "version": 1,
+   "typ": 25646,
+   "kat": "anlage",
+   "name": "Turf Hemp Press E",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-hasch-ost.json"
+  },
+  {
+   "id": "elend-taiga-f-hasch-nord",
+   "version": 1,
+   "typ": 25647,
+   "kat": "anlage",
+   "name": "Turf Hemp Press N",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-hasch-nord.json"
+  },
+  {
+   "id": "elend-taiga-f-hasch-west",
+   "version": 1,
+   "typ": 25648,
+   "kat": "anlage",
+   "name": "Turf Hemp Press W",
+   "status": "uebernommen",
+   "datei": "obj/elend-taiga-f-hasch-west.json"
   }
  ]
 }
