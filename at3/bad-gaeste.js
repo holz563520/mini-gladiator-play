@@ -12,6 +12,11 @@
 // Kerne: nur Weltkern (Regel 13). Kosten (Regel 14): Weg je Gast einmal beim Einlass (höchstens 6 Punkte), je Takt fest je Gast drinnen, Personal fest je Bau.
 // Reine Darstellung: kein Spielstand, kein Fingerabdruck, kein Gameplay (Zählen und Verbrauch macht bad-betrieb.js beim Einlass). Notausschalter ?n12k4c=0.
 // Wiederverwendet: Aufbau, Laufen, Spiegeln und Priester-Muster aus totenhalle-gaeste.js, Verdecken aus theatergaeste.js, Plätze aus bad.js.
+// N12k4c2 Gladiatoren nach dem Kampf: Nach jedem Kampf der Fighting Pit (kampfgrube-betrieb.js, letzter abgerechneter Kampf, Sieg oder Unentschieden) kommen die
+// Überlebenden (Sieger zuerst, Zahl = Kämpfer − Tote, höchstens 3) K_ANKUNFT nach Kampfende vor das Tor des ersten fertigen Arena Baths, gehen hinein auf ihre drei
+// eigenen Plätze an der Südkante des Kaltbeckens (zwischen den Gästen, nie belegt von ihnen), baden K_BAD und gehen wieder hinaus (Wanderkämpfer: danach fort).
+// Reine Funktion aus Takt und Kampfergebnis (kein Spielstand, kein Fingerabdruck), gemeldet mit dem Personal (Rolle SP_KAEMPFER -21, im Becken Oberkörper wie -11; -15 gehört der Tierschau).
+// Namen für Antippen und Objektkarte: kaempferListe(z). Kosten fest: höchstens 4 Gruben × 3 Kämpfer je Meldung. Notausschalter ?n12k4c2=0.
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, S_GEHT=11, S_SITZT=12, S_STEHT=13, BAD='arena-bath', MAS='massage', KENNUNG_P=0x7ffe0000, TYP_P=[2,7];
@@ -20,7 +25,9 @@ var SP_BECKEN=-11, SP_BANK=-12, SP_LIEGE=-13, SP_PERSONAL=-14, HOCH_BECKEN=-7, H
 var GASSE=152, SUED=170, OST=174, MGASSE=79;      // Hofgasse vor dem Becken, Gasse vor den Südbänken, Rand östlich des Beckens; Massage: Gasse vor den Bänken (1/16 Feld, Lage vorn)
 // Häuser als Quader in Feldern (Lage vorn, wie tools/at3-bad.py HB, FL, MH mit Dachüberstand), z = Höhe bis zum First in Bildpunkten
 var HAUS={'arena-bath':[{a0:.3,a1:11.7,b0:.7,b1:4.5,z:72},{a0:.3,a1:3.6,b0:4.3,b1:9.4,z:50}],'massage':[{a0:.3,a1:5.7,b0:.3,b1:3.4,z:52}]};
-var AUS=!!(root.location&&/[?&]n12k4c=0/.test(root.location.search||''));
+var AUS=!!(root.location&&/[?&]n12k4c=0/.test(root.location.search||'')), AUS2=!!(root.location&&/[?&]n12k4c2=0/.test(root.location.search||''));
+// N12k4c2: Kämpfer aus der Grube (Vorschläge, Regel 11): Ankunft 5 s nach Kampfende, 50 s im Becken, nacheinander im Abstand von 1 s; Plätze Lage vorn in 1/16 Feld
+var KENNUNG_K=0x7ffc0000, SP_KAEMPFER=-21, K_ANKUNFT=100, K_BAD=1000, K_ABSTAND=20, K_SP=.8, K_PLATZ=[[88,132],[120,132],[152,132]];
 var BEL={}, HUELLE={};
 function q(){return(root.location&&root.location.search)||''}
 function BD(){if(root.AT3BAD)return root.AT3BAD;if(typeof module!=='undefined'&&module.exports)return require('./bad.js');
@@ -77,11 +84,35 @@ function personal(z){var R=[];if(AUS||!z||!z.kb)return R;var k=z.kb;
    var ph=(((z.tick-a*53)%P_TAKT)+P_TAKT)%P_TAKT,A=[Z.leine[0],Z.leine[1]+4],E=[Z.seife[0]-8,Z.seife[1]+2],f=ph<360?0:ph<450?(ph-360)/90:ph<810?1:1-(ph-810)/90;
    var P=[A[0]+(E[0]-A[0])*f,A[1]+(E[1]-A[1])*f],geht=f>0&&f<1;add(1,P,geht?S_GEHT:S_STEHT,geht?(ph<450?[E[0]+8,E[1]]:[A[0]-8,A[1]]):[P[0],P[1]-16])}
   else{var Bl=BEL[a];V.plaetze.forEach(function(Pl,i){if(Pl[2]!==2)return;if(!Bl||!Bl[i])return;add(i,[Pl[0]+(Pl[0]<V.w*8?12:-12),Pl[1]+6],S_STEHT,[Pl[0],Pl[1]],1)})}});
+ if(!AUS2&&!AUS)kaempfer(z,R);      // N12k4c2
  return R}
+// ── N12k4c2: Kämpfer der Fighting Pit nach dem Kampf ins Bad ──
+function KGB(){if(root.AT3KAMPFGRUBEBETRIEB)return root.AT3KAMPFGRUBEBETRIEB;if(typeof module!=='undefined'&&module.exports){try{return require('./kampfgrube-betrieb.js')}catch(e){return null}}return null}
+function ersterBad(k){for(var a=0;a<k.bauten.length;a++){var b=k.bauten[a];if(b&&b.fertig&&b.id===BAD)return a}return -1}
+function namenVon(s){return String(s||'').split(' & ').filter(function(x){return x})}
+// Gruppen: je Grube mit abgerechnetem Kampf {p, nr, art, t0 (Kampfende), namen der Überlebenden}
+function gruppen(z){var R=[],k=z&&z.kb,KG=KGB(),kg=z&&z.pbt&&z.pbt.kg;if(AUS||AUS2||!k||!KG||!kg)return R;var a=ersterBad(k);if(a<0)return R;
+ k.bauten.forEach(function(b,p){if(R.length>=4||!b||!b.fertig||b.id!=='fighting-pit')return;var e=kg.v[p],l=e&&e.l;if(!l||!(l.erg===1||l.erg===2)||l.s==null)return;
+  var A=KG.ARTEN[l.art]||KG.ARTEN[0],t0=l.nr*KG.PERIODE+KG.KAMPF_ENDE+p*37,bl=namenVon(l.b),rt=namenVon(l.rn),L=l.s===1?rt.concat(bl):bl.concat(rt),n=Math.max(0,Math.min(3,A.blau.n+A.rot.n-(l.t|0),L.length));
+  if(n)R.push({a:a,p:p,nr:l.nr,art:A.k,t0:t0,namen:L.slice(0,n)})});return R}
+function kWeg(V,k){var T=V.tor,I=V.innen,P=K_PLATZ[k];return[V.vor,T,I,[T[0],GASSE],[P[0],GASSE],P]}
+// Lage eines Kämpfers: null = nicht da; sonst {x,y in 1/16 Feld (gedreht), st, dir, sitzt}
+function kLage(z,g,k,V,b){var W=kWeg(V,k).map(function(x){return dreh(b.dreh,x,V.h*16)}),len=laenge(W),G=len[len.length-1],Ti=Math.ceil(G/K_SP),d=z.tick-g.t0-K_ANKUNFT-k*K_ABSTAND;
+ if(d<0||d>=Ti*2+K_BAD)return null;var q,raus=false,sitzt=false;if(d<Ti)q=d*K_SP;else if(d<Ti+K_BAD){q=G;sitzt=true}else{q=G-(d-Ti-K_BAD)*K_SP;raus=true}
+ var P=punkt(W,len,Math.max(0,Math.min(G,q))),dir;if(sitzt){var bl=dreh(b.dreh,[K_PLATZ[k][0],K_PLATZ[k][1]+16],V.h*16);dir=richtung(bl[0]-P.x,bl[1]-P.y)}
+ else dir=raus?richtung(P.a[0]-P.b[0],P.a[1]-P.b[1]):richtung(P.b[0]-P.a[0],P.b[1]-P.a[1]);return{x:P.x,y:P.y,st:sitzt?S_SITZT:S_GEHT,dir:dir,sitzt:sitzt}}
+function kTyp(name){return h100(0,name,'kt')%60}
+function kaempfer(z,R){var k=z.kb,G=gruppen(z);G.forEach(function(g){var b=k.bauten[g.a],V=vorn(BAD);if(!V)return;var x0=um(k.x0+b.x),y0=k.y0+b.y,d=b.dreh&3;
+  g.namen.forEach(function(nm,i){var L=kLage(z,g,i,V,b);if(!L||verdeckt(BAD,d,L.x,L.y,8))return;var w=wx(x0,y0,L.x,L.y);
+   R.push({id:KENNUNG_K+g.p*4+i,a:g.a,x:w[0],y:w[1],st:L.st,dir:L.dir,typ:kTyp(nm),sp:SP_KAEMPFER,hoehe:L.sitzt?HOCH_BECKEN:0})})})}
+// Namen der Kämpfer, die gerade im oder am Bad sind (Objektkarte, Antippen)
+function kaempferListe(z){var R=[];if(!z||!z.kb)return R;var k=z.kb,V=vorn(BAD);if(!V)return R;
+ gruppen(z).forEach(function(g){var b=k.bauten[g.a];g.namen.forEach(function(nm,i){var L=kLage(z,g,i,V,b);if(L)R.push({id:KENNUNG_K+g.p*4+i,name:nm,art:g.art,drin:L.sitzt?1:0})})});return R}
 // Belegte Plätze (BEL: 0 frei, sonst Art + 1) je Bau bzw. über alle
 function zaehlen(a){var c={drin:0,becken:0,bank:0,liege:0};function f(B){if(B)for(var i=0;i<B.length;i++){var x=B[i];if(!x)continue;c.drin++;if(x===1)c.becken++;else if(x===3)c.liege++;else c.bank++}}
  if(a==null){for(var k in BEL)f(BEL[k])}else f(BEL[a]);return c}
-var BDG={S_GEHT:S_GEHT,S_SITZT:S_SITZT,S_STEHT:S_STEHT,KENNUNG_P:KENNUNG_P,SP_BECKEN:SP_BECKEN,SP_BANK:SP_BANK,SP_LIEGE:SP_LIEGE,SP_PERSONAL:SP_PERSONAL,HOCH_BECKEN:HOCH_BECKEN,HOCH_BANK:HOCH_BANK,
+var BDG={KENNUNG_K:KENNUNG_K,SP_KAEMPFER:SP_KAEMPFER,K_ANKUNFT:K_ANKUNFT,K_BAD:K_BAD,K_PLATZ:K_PLATZ,gruppen:gruppen,kaempferListe:kaempferListe,kLage:kLage,an2:function(x){AUS2=!x},
+ S_GEHT:S_GEHT,S_SITZT:S_SITZT,S_STEHT:S_STEHT,KENNUNG_P:KENNUNG_P,SP_BECKEN:SP_BECKEN,SP_BANK:SP_BANK,SP_LIEGE:SP_LIEGE,SP_PERSONAL:SP_PERSONAL,HOCH_BECKEN:HOCH_BECKEN,HOCH_BANK:HOCH_BANK,
  HAUS:HAUS,ist:ist,start:start,schritt:schritt,lage:lage,sicht:sicht,verdeckt:verdeckt,frei:frei,weg:weg,dreh:dreh,personal:personal,zaehlen:zaehlen,
  neu:function(){BEL={}},an:function(x){AUS=!x}};
 if(typeof module!=='undefined'&&module.exports)module.exports=BDG;else root.AT3BADGAESTE=BDG;

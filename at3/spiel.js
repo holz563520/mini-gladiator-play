@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2e2833cb', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='41bded1a', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -144,11 +144,15 @@ function smBes(k,I){if(N12K6_AUS||!k||k.sp!==-6)return I;var H=HANDEL&&HANDEL.ha
 var N12K4C_AUS=/[?&]n12k4c=0/.test(location.search), BD_T=null, BD_TX=null;
 function bdDa(){var k=window.AT3SPIEL&&window.AT3SPIEL.komplett;return !!(k&&k.bauten&&k.bauten.some(function(b){return (b.id==='arena-bath'||b.id==='massage')&&b.fertig}))}
 function bdLaden(){return Promise.all([skript('bad-betrieb.js','AT3BADBETRIEB'),BD_T||(BD_T=holeJson('sprache/bad-en.json'))]).then(function(r){BD_TX=r[1];return r}).catch(function(e){BD_T=null;throw e})}
-setInterval(function(){if(!N12K4C_AUS&&!BD_TX&&!BD_T&&bdDa())bdLaden().catch(function(e){console.warn('Arena Baths:',e)})},4000);
+setInterval(function(){if(!N12K4C_AUS&&!BD_TX&&!BD_T&&bdDa())bdLaden().catch(function(e){console.warn('Arena Baths:',e)})
+ if(!N12K4C_AUS&&BD_TX&&bdDa()&&KERN&&KERN.leute&&!document.hidden)(window.AT3SPIEL.badFrage||KERN.leute)({frage:'bad'}).then(function(d){window.AT3SPIEL.badKf=d&&d.bad&&d.bad.kf||[]},function(){})},4000);      // N12k4c2: Namen der Kämpfer im Bad
 function badKarte(id){var m=/^(arena-bath|massage)-(vorn|hinten)(-i)?$/.exec(id);if(N12K4C_AUS||!m||!KERN||!KERN.leute||!bdDa())return;var html=$('karte').innerHTML,erst=true;
  (function neu(){if(window.AT3SPIEL.angetippt!==id)return;bdLaden().then(function(r){return (window.AT3SPIEL.badFrage||KERN.leute)({frage:'bad'}).then(function(d){
    if(window.AT3SPIEL.angetippt!==id)return;var z=d&&window.AT3BADBETRIEB.zeile(d.bad,r[1],m[1]);window.AT3SPIEL.bad=d&&d.bad;if(!z)return;$('karte').innerHTML=html+'<br>'+z.html;if(fpAn)$('weltInfo').innerHTML=$('karte').innerHTML;if(erst){erst=false;sprich(z.text)}setTimeout(neu,1000)})}).catch(function(e){console.warn('Arena Baths:',e)})})()}
-function bdBes(k,I){if(N12K4C_AUS||!k||!(k.sp<=-11&&k.sp>=-14))return I;var r=['becken','bank','liege','personal'][-11-k.sp],T=BD_TX||{},f=function(x,d){return T[x]||d};
+function bdBes(k,I){if(N12K4C_AUS||!k||!(k.sp<=-11&&k.sp>=-14||k.sp===-21))return I;var r=k.sp===-21?'kaempfer':['becken','bank','liege','personal'][-11-k.sp],T=BD_TX||{},f=function(x,d){return T[x]||d};
+ if(r==='kaempfer'){var KF=(window.AT3SPIEL.badKf||(window.AT3SPIEL.bad&&window.AT3SPIEL.bad.kf)||[]).filter(function(x){return x.id===k.id})[0];      // N12k4c2: Kämpfer der Fighting Pit im Bad
+  I.name=KF?KF.name:f('kaempfer.name','A pit fighter');I.zeile=fuellTx(f('kaempfer.zeile.'+(KF?KF.art:'x'),f('kaempfer.zeile','Fresh from the Fighting Pit.')),{});I.ort='';I.personal=1;I.gast=0;
+  I.zust=f('zust.kaempfer.'+(k.st===11?2:1),k.st===11?'Limping to or from the pool.':'Soaking the bruises. The pink in the water is partly his.');I.bad=r;return I}
  if(r==='personal'){var N=t('person.namen').split('|');I.name=fuellTx(f('personal.name','{n} the Scrubber'),{n:N[besHash('badp',k.id)%N.length]});I.zeile=f('personal.zeile','Bath attendant. Has seen everything twice.');I.ort='';I.personal=1}
  I.zust=f('zust.'+r+'.'+(k.st===11?2:1),r==='becken'?'Soaking in the cold pool.':r==='bank'?'Resting on a stone bench.':r==='liege'?'Being kneaded on the massage bench.':'Working.');I.bad=r;return I}
 function fuellTx(s,o){return String(s).replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}

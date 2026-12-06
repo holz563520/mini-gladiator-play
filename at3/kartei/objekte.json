@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 39026,
+ "typMax": 39027,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -57684,6 +57684,15 @@
    "name": "Granary B W",
    "status": "uebernommen",
    "datei": "obj/ort-teil-granary-b-hinten-i.json"
+  },
+  {
+   "id": "bad-dampf",
+   "version": 1,
+   "typ": 39027,
+   "kat": "anlage",
+   "name": "Bath Steam",
+   "status": "uebernommen",
+   "datei": "obj/bad-dampf.json"
   }
  ]
 }

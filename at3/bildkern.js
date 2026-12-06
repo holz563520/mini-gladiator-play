@@ -416,8 +416,9 @@ function fpBeruehrt(L){if(!FPL||!N7B3)return false;for(var n=0;n<L.length;n++){v
   if(dx>-64&&dx<FPA.N&&cy*64>FPL.oy-64&&cy*64<FPL.oy+FPA.N)return true}return false}
 // AR1c2: Arena in First Person: Höhenfeld aus daten/arena-fp.json (vom Hauptkern mitgeschickt, hier einmal entpackt) und Lage der Anlage mit Häuschen
 // N12i1b2: Theater des Parks wie die Arena als Höhenfeld (daten/theater-fp.json, je Lage vom Hauptkern mitgeschickt, hier je Lage einmal entpackt), höchstens 4
+// N12k4c2: dazu Arena Baths und Oil & Massage (daten/bad-fp.json), zusammen höchstens 8
 var THF={};
-function thFp(w,L){if(!Array.isArray(L)||!L.length)return;var R=[];L.slice(0,4).forEach(function(a){if(!a||!a.fp||typeof a.fp.h!=='string')return;var k=a.id+':'+a.fp.h.length;
+function thFp(w,L){if(!Array.isArray(L)||!L.length)return;var R=[];L.slice(0,8).forEach(function(a){if(!a||!a.fp||typeof a.fp.h!=='string')return;var k=a.id+':'+a.fp.h.length;
   if(!THF[k])THF[k]=FPA.entpacken(a.fp);var r=FPA.anlage({d:THF[k],x:a.x,y:a.y,w:a.w,h:a.h,haus:[]},BB,hole,w.ox,w.oy,BB.WX,w.h,w.farbe);if(r){r.id=a.id;R.push(r)}});
  if(R.length)w.anlT=R}
 function anl(a){if(!a||!a.fp)return null;if(!ANF||ANF.h!==a.fp.h){ANF={h:a.fp.h,d:FPA.entpacken(a.fp)}}return{d:ANF.d,x:a.x,y:a.y,w:a.w,h:a.h,haus:a.haus||[]}}

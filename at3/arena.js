@@ -26,6 +26,9 @@ function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?
 function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
 function ATT(){return root.AT3ATT||(typeof module!=='undefined'&&module.exports?require('./attraktion.js'):null)}
 function BES(){return root.AT3BES||(typeof module!=='undefined'&&module.exports?require('./besucher.js'):null)}
+// N12k4c2: Arena Baths im Park → Gladiatoren nach dem Kampf ins Bad (bad-betrieb.js erholen); nur geladen, wenn ein fertiges Bad steht
+function badErh(z){var B=z&&z.kb&&z.kb.bauten;if(!B||!B.some(function(b){return b&&b.fertig&&b.id==='arena-bath'}))return null;if(root.AT3BADBETRIEB)return root.AT3BADBETRIEB;
+ if(typeof module!=='undefined'&&module.exports)return require('./bad-betrieb.js');if(typeof root.importScripts==='function'){try{root.importScripts('bad-betrieb.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3BADBETRIEB||null}
 function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}   // N12g2: Parkbericht
 var AN=!!(root.location&&!/[?&]ar1b=0/.test(root.location.search||'')),AN2=!(root.location&&/[?&]ar2=0/.test(root.location.search||''));      // AR2a: Zuschauer (besucher.js); Notausschalter ?ar2=0      // AR1c1: neue Spiele bekommen die große Arena; Notausschalter ?ar1b=0 (Node-Tests: klein, AR.gross(true))
 var STAND=1, STAND_G=2, ZUSCHAUER=40, TICKET=1, MAX_LEICHEN=64, MAX_GEF=60, TAG=12000, RUF=4500, KAMPF=6000, SPAET=1200, A_ARENA=11, BUCH=32, FERN_R=8, ORTE=8, MAX_IDS=64, MAX_GOLD=100000000, WX=64*9600;   // RUF/KAMPF: Ticks ab Tagesbeginn (Vorschlag)
@@ -105,7 +108,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   if(r.gross&&AN2){var B=r.bes&&r.bes.id===t.id?r.bes:null;zu=B?BES().ende(z,r):0;bo=bonus(zu,w.spekt,w.ruhm);ohne=!B||B.ohne?1:0;tk=B?B.tk:0}      // AR2a: Tickets schon beim Einlass gezahlt, dazu der Bonus
   if(!z.bau)z.bau=BAU().neu();z.bau.gold+=w.praemie+(bo>=0?bo:tk);z.bau.zaehler++;
   if(w.auf)r.auf=JSON.parse(JSON.stringify(w.auf));
-  frei(z,t.ids);var tote=folgen(z,a,r,t,w);
+  frei(z,t.ids);var tote=folgen(z,a,r,t,w);var BDE=badErh(z);if(BDE)BDE.erholen(z,t.ids);      // N12k4c2: Überlebende ins Bad (bad-betrieb.js)
   r.termin=null;r.letzt={id:t.id,label:t.label,skulls:t.skulls,ort:t.ort,gewonnen:w.gewonnen,praemie:w.praemie,zuschauer:zu,tickets:tk,tote:tote,angesehen:w.angesehen===0?0:1,tag:d};if(bo>=0){r.letzt.bonus=bo;r.letzt.ohne=ohne}melde(a,{tick:z.tick,arena:1,ok:1,ende:t.id});return}}
 // ── AR1b: große Arena setzen und Häuschen ──
 function grosse(z,a,r,art,w){var m={tick:z.tick,arena:1,art:art};

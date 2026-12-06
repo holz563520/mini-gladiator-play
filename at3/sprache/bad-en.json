@@ -26,5 +26,15 @@
 "zust.liege.1":"Being kneaded on the massage bench. Loudly.",
 "zust.liege.2":"Walking to the massage bench like it's the arena.",
 "zust.personal.1":"Working: soap, towels, strigils, and the odd tooth.",
-"zust.personal.2":"Fetching fresh towels. The old ones are evidence now."
+"zust.personal.2":"Fetching fresh towels. The old ones are evidence now.",
+"kaempfer.name":"A pit fighter",
+"kaempfer.zeile":"Fresh from the Fighting Pit.",
+"kaempfer.zeile.recruits":"Fresh from a Recruits' Scrap in the Fighting Pit.",
+"kaempfer.zeile.penalty":"Survived a Punishment Bout in the Fighting Pit. Somehow.",
+"kaempfer.zeile.grudge":"Settled an Old Grudge in the Fighting Pit. The grudge lost.",
+"zust.kaempfer.1":"Soaking the bruises. The pink in the water is partly his.",
+"zust.kaempfer.2":"Limping to or from the pool, dripping on the mosaic.",
+"kf.1":"In the pool after the pit: {namen}.",
+"kf.2":"{n} fighters from the pit in the pool: {namen}.",
+"gl.zahlen":"Your gladiators after the arena: {n} baths ({w} hot +{h} health, {k} cold +{c} health)."
 }
