@@ -43,6 +43,7 @@ function regeln(g,v,au,gel,C){var GR=C.GR,PG=C.PG,M=belegung(v,au),r=regelVon(g.
 // ── Querspange der Acht: Hauptrundweg quer durch die Ringmitte, vom vorderen zum hinteren Ring ──
 // SB11: Querspange und Abkürzungen der Mitte nur auf freiem Gelände oder vorhandenem Weg (vorher ungeprüft: Weg auf Fels/Steilhang, Bau scheiterte mit „nature“); Notausschalter ?sb11=0
 var SB11=!(root.location&&/[?&]sb11=0/.test(root.location.search||''));
+var SP3LF=!(root.location&&/[?&]sp3lf=0/.test(root.location.search||''));      // Spielbarkeit 3: Lieferzugänge in eingang2 (siehe dort)
 function aufGel(L,gel,PG){if(!SB11||!gel||!gel.g)return true;for(var i=0;i<L.length;i++){var x=L[i][0],y=L[i][1];if(x<0||y<0||x>=gel.w||y>=gel.h)return false;var c=gel.g[y*gel.w+x];if(c!==PG.FREI&&c!==PG.WEG)return false}return true}
 function spange(R,b,dir){var L=[],x,y;
  if(dir[1]){var sx=R.x+(R.w>>1)-(b>>1);for(y=R.y+b;y<R.y+R.h-b;y++)for(x=sx;x<sx+b;x++)L.push([x,y,1])}
@@ -95,10 +96,14 @@ function eingang2(v,au,gel,C,dir){var PG=C.PG,R=v.ring,M=belegung(v,au),bk=[-dir
  var pp=quer?[1,0]:[0,1];
  // Lieferzugänge des Pakets: nach dem Öffnen des Dienstwegs muss jeder noch über den Dienstweg von außen erreichbar sein
  var LF=[];v.gebaeude.forEach(function(g){var r=regelVon(g.id,C),p=r&&C.GR.plan(r,g.x,g.y,g.dreh);if(p&&p.liefer&&p.liefer.art==='seite')LF.push(p.liefer.vor)});
+ var erreicht=null;
  function beliefert(ohne,neu){var oh=new Set(ohne.map(function(f){return K(f[0],f[1])})),S=new Set(),Q=[];
   (v.dienst||[]).concat(neu).forEach(function(d){var k=K(d[0],d[1]);if(M.get(k)===4&&!oh.has(k)&&!S.has(k)){S.add(k);Q.push(d)}});
   for(var i=0;i<Q.length;i++)for(var s2=0;s2<4;s2++){var nx=Q[i][0]+[1,-1,0,0][s2],ny=Q[i][1]+[0,0,1,-1][s2],nk=K(nx,ny);if(!S.has(nk)&&!oh.has(nk)&&M.get(nk)===4){S.add(nk);Q.push([nx,ny])}}
-  return LF.every(function(l){return S.has(K(l[0],l[1]))})}
+  erreicht=S;return(SP3LF?LF0:LF).every(function(l){return S.has(K(l[0],l[1]))})}
+ // Spielbarkeit 3 (06.12.2026): nur Lieferzugänge, die schon vorher über den Dienstweg erreichbar sind, müssen es bleiben. Liegt einer am Rundweg (Komplettbau erlaubt das),
+ // war beliefert() für jeden Durchbruch falsch: kein zweiter Eingang, kein Anbau nach Grand Circuit („no_annex_fit“ in 3 von 3 Welten). Notausschalter ?sp3lf=0.
+ var LF0=LF;if(SP3LF){var LFa=LF;LF=[];beliefert([],[])||0;LF=LFa;LF0=LF.filter(function(l){return erreicht.has(K(l[0],l[1]))})}
  for(var ci=0;ci<cs.length&&L.length<(C.M.ausbau&&C.M.ausbau.eingang2Lagen||24);ci++){var e0=rand(cs[ci]),weg=[],ohne=[],ok=true,t=1;
   while(true){var x=e0[0]+bk[0]*t,y=e0[1]+bk[1]*t;if(!imRahmen(x,y))break;var cc=M.get(K(x,y));
    if(cc==null){if(!gelFrei(x,y))ok=false}else if(cc===4){ohne.push([x,y]);for(var s=-1;s<=1;s+=2){var X=x+pp[0]*s,Y=y+pp[1]*s;if(M.get(K(X,Y))===4)ohne.push([X,Y])}}else ok=false;
@@ -157,6 +162,6 @@ function mitAusbau(v,au){if(!v||!au)return v;var oh=new Set((au.ohne||[]).map(fu
  var o=Object.assign({},v);o.wege=v.wege.filter(function(f){return !oh.has(K(f[0],f[1]))}).concat(au.wege,(au.anschluss2||[]).map(function(f){return[f[0],f[1],2]}));
  o.gebaeude=v.gebaeude.concat(au.gebaeude||[]);o.dienst=(v.dienst||[]).concat(au.dienst||[]);o.eingaenge=au.eingaenge||[];return o}
 
-var AU={sb11:function(v){if(v!=null)SB11=!!v;return SB11},ausbauen:ausbauen,mitAusbau:mitAusbau,pfad:pfad,spange:spange,lagenMitte:lagenMitte,eingang2:eingang2,viertel:viertel,belegung:belegung};
+var AU={sb11:function(v){if(v!=null)SB11=!!v;return SB11},sp3lf:function(v){if(v!=null)SP3LF=!!v;return SP3LF},ausbauen:ausbauen,mitAusbau:mitAusbau,pfad:pfad,spange:spange,lagenMitte:lagenMitte,eingang2:eingang2,viertel:viertel,belegung:belegung};
 if(typeof module!=='undefined'&&module.exports)module.exports=AU;else root.AT3AUSBAU=AU;
 })(typeof self!=='undefined'?self:this);
