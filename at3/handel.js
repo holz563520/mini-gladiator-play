@@ -86,10 +86,11 @@ function raub(MD,M,H,s){if(!s||s.length<LS)return null;var key=schluessel(s[0],s
 var WAHL={g:-1,m:0,z:0,ws:0};
 function laden(HD,MD,M,H,von,nach,cap,tage){var G=H.G,S=MD.MJ.sollTage,HJ=HD.HJ,ov=von*G,on=nach*G,fv=M.f[von],fn=M.f[nach];
  var z=zollSatz(HD,H,von,nach)+(M.r16&&M.r16.length&&R16()?R16().maut(M,nach):0),fr=1+(HJ.spanne||0)+(HJ.frachtJeTag||0)*tage,sn=sys(H,H.top[nach]),W=sn>=0?HD.ws[sn]:null,best=-1,bm=0,bw=0,ws=0;
- for(var g=0;g<G;g++){var bn=M.be[on+g]*fn;if(!(bn>0))continue;var pv=M.p[ov+g],net=M.p[on+g]*(1-z)-pv*fr;if(net<=0)continue;
+ for(var g=0;g<G;g++){var bn=M.be[on+g]*fn;if(!(bn>0))continue;var gf=H.gerF?H.gerF(nach,g):1;if(!(gf>0))continue;   // N16c: Gerücht (hebel-n16c.js): meiden 0, stürmen > 1
+  var pv=M.p[ov+g],net=M.p[on+g]*gf*(1-z)-pv*fr;if(net<=0)continue;
   if(W&&W[g]){ws++;continue}
   if(M.r16&&M.r16.length&&R16()&&R16().mono(M,nach,g)){ws++;continue}   // N16b: Monopol des Spielers, fremde Ware darf nicht hinein
-  var av=M.v[ov+g]-M.be[ov+g]*fv*S*HJ.restSoll,nd=bn*S*HJ.zielSoll-M.v[on+g]-H.unter[on+g],m=cap;if(av<m)m=av;if(nd<m)m=nd;if(!(m>1e-9))continue;
+  var av=M.v[ov+g]-M.be[ov+g]*fv*S*HJ.restSoll,nd=bn*S*HJ.zielSoll*gf-M.v[on+g]-H.unter[on+g],m=cap;if(av<m)m=av;if(nd<m)m=nd;if(!(m>1e-9))continue;
   var w=MD.GR[g].basis*net*m;if(w>bw){bw=w;bm=m;best=g}}
  WAHL.g=best;WAHL.m=bm;WAHL.z=z;WAHL.ws=ws;return WAHL}
 

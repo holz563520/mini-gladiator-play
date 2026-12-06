@@ -62,8 +62,8 @@ function setze(MD,M,k,fl){var G=M.NG,o=k*G,S=MD.MJ.sollTage;for(var g=0;g<G;g++)
 // Zielpreis aus Vorrat v, Angebot a, Bedarf b
 function ziel(MJ,v,a,b){if(!(b>0))return a>0?MJ.pMin:1;var S=MJ.sollTage,r=(v+a*S)/(2*b*S),f=r>0?Math.pow(r,-MJ.elast):MJ.pMax;return f<MJ.pMin?MJ.pMin:f>MJ.pMax?MJ.pMax:f}
 // Ein Spieltag für Ort k, Faktor fa (Einwohner zur Spielzeit / Grundeinwohner). Rückgabe: größte Änderung (relativ), daran erkennt bis() die Ruhe
-function schritt(MD,M,k,fa,ab){var MJ=MD.MJ,G=M.NG,o=k*G,S=MJ.sollTage,K=MJ.kapTage,D=MJ.daempf,MS=MJ.maxSchritt,mx=0;
- for(var g=0;g<G;g++){var v0=M.v[o+g];var i=o+g,a=M.an[i]*fa,b=M.be[i]*fa;if(ab&&ab[g]){a-=ab[g]*fa;if(a<0)a=0}var v=M.v[i]+a,u=b<v?b:v;v-=u;M.fehl[i]=b-u;
+function schritt(MD,M,k,fa,ab,mb){var MJ=MD.MJ,G=M.NG,o=k*G,S=MJ.sollTage,K=MJ.kapTage,D=MJ.daempf,MS=MJ.maxSchritt,mx=0;
+ for(var g=0;g<G;g++){var v0=M.v[o+g];var i=o+g,a=M.an[i]*fa,b=M.be[i]*fa*(mb?mb[g]:1);if(ab&&ab[g]){a-=ab[g]*fa;if(a<0)a=0}var v=M.v[i]+a,u=b<v?b:v;v-=u;M.fehl[i]=b-u;
   var so=b*S;if(v>so)v-=(v-so)*MD.GR[g].rate;var cap=K*(a>b?a:b);if(v>cap)v=cap;M.v[i]=v;
   var p=M.p[i],z=ziel(MJ,v,a,b),d=(z-p)*D,m=p*MS;if(d>m)d=m;else if(d<-m)d=-m;M.p[i]=p+d;
   var dv=Math.abs(v-v0)/(v0+1),dp=Math.abs(d)/p;if(dv>mx)mx=dv;if(dp>mx)mx=dp}
@@ -75,8 +75,9 @@ function bis(MD,M,k,zt,faktor,EPOCHE){var n=0;EPOCHE=EPOCHE||10;while(M.tag[k]<z
   if(e!==M.ep[k]){M.ep[k]=e;var f=faktor?faktor(k,e):1;if(f!==M.f[k])M.ruh[k]=0;M.f[k]=f}
   if(M.vst&&M.vst.length&&vstFaellig(M,k,t))M.ruh[k]=0;   // N16a: versteckte Vorräte (künstlicher Mangel) kommen am Ende zurück, bis dahin keine Ruhe
   var ab=(M.sab&&M.sab.length)||(M.hb&&M.hb.length)?abzug(M,k,t):null;if(ab)M.ruh[k]=0;   // N10d2b2 (N16a: auch Überschwemmen und zurückgehaltene Betriebsware): Sabotage drückt das Angebot, solange sie wirkt (keine Ruhe)
+  var mb=M.bed?M.bed(k,t):null;if(mb)M.ruh[k]=0;   // N16c: Mode hebt die Nachfrage (hebel-n16c.js), solange sie wirkt (keine Ruhe)
   if(M.ruh[k]){M.tag[k]=Math.min(zt,(e+1)*EPOCHE);if(M.nach)M.nach(k);continue}
-  if(schritt(MD,M,k,M.f[k],ab)<RUHE)M.ruh[k]=1;n++;if(M.nach)M.nach(k)}return n}   // N15c: M.nach(k) holt die Stadtrechnung nach (stadtrechnung.js)
+  if(schritt(MD,M,k,M.f[k],ab,mb)<RUHE)M.ruh[k]=1;n++;if(M.nach)M.nach(k)}return n}   // N15c: M.nach(k) holt die Stadtrechnung nach (stadtrechnung.js)
 // N10d2b2: Sabotage-Folgen im Markt. M.sab = flache Liste [k, Gruppe, Menge je Tag (ohne Einwohnerfaktor), ab Tag, bis Tag]*; höchstens SABMAX Einträge.
 // Kosten nur für Orte mit Eintrag (eine kurze Liste), sonst ein Längenvergleich je Ort und Tag. Abgelaufenes fällt beim nächsten Eintrag weg. Kommt mit dem Marktstand (N15b2c2).
 var SABMAX=256,SL=5;

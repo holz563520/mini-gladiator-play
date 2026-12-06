@@ -20,6 +20,8 @@
 // N15c: Stadtrechnung (stadtrechnung.js) am Haken M.nach: Antwort „markt“ trägt stadt {staende, laune, arbeit, elend, vices}, Spielstand mit dem Marktstand (o.s). ?n15c=0 aus.
 // N16b: hebel mit op rinfo, mono, maut, sperre, gpreis, gmenge, gziel, einzug (hebel-n16b.js): Monopol, Zoll und Sperre, Gilde; Aufkaufen mit Gildenrabatt. ?n16b=0 aus.
 // N16a: hebel {id, op, k, kid (Kennung von Betrieb oder Versteck), …} → markt {id, tag, heb} (hebelAn): Wirtschaft manipulieren (aufkaufen, verkaufen, überschwemmen, Betriebe, künstlicher Mangel). ?n16a=0 aus.
+// N16c: hebel {id, h, …} → markt {id, tag, hebel} (hebel-n16c.js): h vorschau {k, e, tage} · sabotage {k, a speicher|brunnen, g} · mode {zelle, ruhm, g} ·
+// geruecht {k, a, g} · geruechte {k} · ziele {schl} · umleiten {schl, ziel} · umgeleitet {schl}; Zustand mit dem Marktstand (o.hb). Notausschalter ?n16c=0.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 (function(){
 'use strict';
@@ -33,6 +35,7 @@ if(N15B)importScripts.apply(self,[['wegsuche.js','AT3WEG'],['reisen.js','AT3REIS
 var N15E4=!/[?&]n15e4=0/.test(Q);   // N15e4a
 var N15C=!/[?&]n15c=0/.test(Q);if(N15C&&!self.AT3STADTR)importScripts('stadtrechnung.js'+Q);var SR=N15C?self.AT3STADTR:null,SD=null,S=null;
 var N15E2=N15C&&!/[?&]n15e2=0/.test(Q);if(N15E2&&!self.AT3VERBOTE)importScripts('verbote.js'+Q);var VBM=N15E2?self.AT3VERBOTE:null;   // N15e2a: Verbote je Stadt (verbote.js), ?n15e2=0 aus   // N15c: Stufen, Elendsviertel, Vices (stadtrechnung.js)
+var N16C=!/[?&]n16c=0/.test(Q);if(N16C&&!self.AT3HEBEL16C)importScripts('hebel-n16c.js'+Q);var HBM=N16C?self.AT3HEBEL16C:null,HB=null;   // N16c: Hebel des Spielers
 var SU=self.AT3WEG,RS=self.AT3REISEN,RG=self.AT3REISEGRUND,HA=self.AT3HANDEL;
 var N15D1=N15B&&!/[?&]n15d1=0/.test(Q),HW=null,PXY=null;if(N15D1){try{if(!self.AT3HWEGE)importScripts('handelswege.js'+Q);HW=self.AT3HWEGE}catch(x){HW=null}}   // N15d1: Handelswege (handelswege.js)
 function pkt(k){if(!PXY||PXY.length!==2*n)PXY=new Float64Array(2*n).fill(NaN);if(PXY[2*k]!==PXY[2*k]){var z=A.orte[k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0);PXY[2*k]=p[0];PXY[2*k+1]=p[1]}return PXY}
@@ -43,7 +46,8 @@ function json(f){return fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)th
 function daten(){if(laden)return laden;
  laden=Promise.all(['gebaeude','rezepte','kulturen','landwirtschaft','waren','stufen','markt'].concat(N15B?['handel']:[]).map(json)).then(function(r){
   PD=O.daten(r[0],r[1],r[2]);MD=MK.daten(r[6],r[4],LW.daten(r[3],r[0],r[4],r[1]),r[1],r[5]);if(N15B)HD=HA.daten(r[7],MD);
-  if(SR)return Promise.all(['stadtrechnung','vices'].concat(VBM?['verbote']:[]).map(json)).then(function(q){SD=SR.daten(q[0],q[1],MD,r[1]);if(VBM&&q[2]){SD.VB=VBM.daten(q[2],SD.V);SD.VB.f=VBM}return MD},function(){SD=null;return MD});return MD},function(e){laden=null;throw e});return laden}
+  if(SR)return Promise.all(['stadtrechnung','vices'].concat(VBM?['verbote']:[]).map(json)).then(function(q){SD=SR.daten(q[0],q[1],MD,r[1]);if(VBM&&q[2]){SD.VB=VBM.daten(q[2],SD.V);SD.VB.f=VBM}return MD},function(){SD=null;return MD});return MD},function(e){laden=null;throw e});
+ if(HBM)laden=laden.then(function(md){return json('hebel-n16c').then(function(j){HB=HBM.daten(j,MD);return md},function(){HB=null;return md})});return laden}
 function stadtNeu(){S=null;if(!SR||!SD||!M)return;S=SR.neu(SD,n);M.nach=function(k){SR.bis(SD,S,M,k)}}   // N15c: Stadtrechnung hängt am Markttag (markt.bis)
 function antwort(m){if(eingebettet){if(self.AT3_MARKTKERN_ANTWORT)self.AT3_MARKTKERN_ANTWORT(m)}else self.postMessage(m)}
 // Ort vorbereiten: Ströme aus der Grundbilanz, Ortsdaten fürs Wachstum (Platz wie bildkern.js gpl)
@@ -181,12 +185,13 @@ function ausText(t){if(!t||t.form!==SFORM||typeof t.kopf!=='string'||typeof t.d!
   if(!o||o.seed!==t.seed||o.n!==t.n||o.T!==t.T)throw new Error('kopf');return o})}
 function sichern(){if(!N15B2C2)return Promise.resolve(null);if(LADEP)return Promise.resolve(LADEP);if(!H||!M||PH===0)return Promise.resolve(null);var t0=performance.now();
  while(!sauber()&&einSchritt()){}if(!sauber())return Promise.resolve(null);
- var o={seed:seed,n:n,T:T,m:MK.sichern(M),h:HA.standSichern(H,PK)};if(S)o.s=SR.sichern(S,PK);ST.sichernMs=performance.now()-t0;ST.sichern=(ST.sichern||0)+1;
+ var o={seed:seed,n:n,T:T,m:MK.sichern(M),h:HA.standSichern(H,PK)};if(S)o.s=SR.sichern(S,PK);if(HB)o.hb=HBM.sichern(M,H);ST.sichernMs=performance.now()-t0;ST.sichern=(ST.sichern||0)+1;
  return zuText(o).then(function(x){ST.sichernText=x.d.length;ST.packMs=performance.now()-t0;return x})}
 function einsetzen(){var o=LADE;LADE=null;LADEP=null;if(!o||(o.seed>>>0)!==seed||o.n!==n||!(o.T>=0)){ST.ladenFehler='passt nicht';return}
  var t0=performance.now();if(!MK.laden(M,o.m)){ST.ladenFehler='markt';return}
  if(!HA.standLaden(H,o.h,PK)){ST.ladenFehler='handel';M.hat.fill(0);cur=0;handelNeu();return}   // Markt schon überschrieben: sauber von Tag 0 neu
- if(S&&!(o.s&&SR.laden(S,o.s,PK)))SR.abHeute(S,M);   // N15c: alter Stand ohne Stadtrechnung: ab heute frisch
+ if(S&&!(o.s&&SR.laden(S,o.s,PK)))SR.abHeute(S,M);
+ if(HB)HBM.laden(HB,M,H,o.hb);   // N16c: Gerüchte, Umleitungen, Moden (alte Stände ohne: leer)   // N15c: alter Stand ohne Stadtrechnung: ab heute frisch
  T=o.T|0;PH=1;cur=0;ANK=false;ck=0;ST.geladen=T;ST.ladenMs=performance.now()-t0}
 function laufHandel(t0,g){
  if(PH>0&&fragen.length&&(T>=ZIEL||t0-fragen[0].t>WARTE))while(fragen.length){var f=fragen.shift();if(f.ek||f.liste||f.schild||(f.k>=0&&f.k<n))antwortMarkt(f,g);else antwort({art:'markt',id:f.id,gen:g,fehler:'k'})}
@@ -200,15 +205,26 @@ function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return 
  if(cur<n||fragen.length)weiter();else ST.runden++}
 // N15b1: Netz (wie im Weltkern) und Händlerzustand für die Welt; ohne Orte-Netz in der Erde bleibt es beim Ablauf ohne Händler
 function handelNeu(){H=null;T=0;PH=0;ck=0;ANK=false;if(!N15B||!HD||!A||!A.kopf)return;
- try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n)}catch(x){H=null}}
+ try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n);if(HB)HBM.anH(HB,H)}catch(x){H=null}}
+// N16c: Hebel des Spielers (hebel-n16c.js). Gruppen kommen als Kennung (food, drink …), Orte als Nummer k, Reisen als Schlüssel wie bei ladung
+function hebel(d){if(!HB||!M)return null;var k=d.k|0,R=null,gi=function(id){var q=MD.gi[id];return q==null?-1:q},s=Array.isArray(d.schl)?d.schl.map(Number):null,h=d.h;
+ if(h==='vorschau'){if(k>=0&&k<n){if(!H)vor(k);var e=d.e&&typeof d.e==='object'?Object.assign({},d.e,{g:d.e.g==null||d.e.g===-1?-1:gi(d.e.g)}):null;R=HBM.vorschau(HB,MK,MD,M,H,k,e,Math.min(60,d.tage|0))}}
+ else if(h==='sabotage'){if(k>=0&&k<n){if(!H)vor(k);R=HBM.sabotage(HB,MK,MD,M,k,d.a,gi(d.g))}}
+ else if(h==='mode'){if(!H||PH>0)R=HBM.mode(HB,A,M,n,d.zelle|0,+d.ruhm||0,gi(d.g),H?T:ZIEL)}
+ else if(H&&PH>0){if(h==='geruecht'&&k>=0&&k<n)R=HBM.geruecht(HB,H,k,d.a,gi(d.g),T);else if(h==='geruechte')R=HBM.geruechte(H,k,T);
+  else if(h==='ziele'&&s)R=HBM.ziele(HB,A,M,n,s[5],s[6]).map(function(x){return{k:x.k,d:x.d,name:nameVon(x.k)}});
+  else if(h==='umleiten'&&s){R=HBM.umleiten(HB,HA,MD,M,H,s,d.ziel|0);if(R)R.zielName=nameVon(R.ziel)}
+  else if(h==='umgeleitet'&&s)R=HBM.umgeleitet(HA,H,s)}
+ ST.hebel=(ST.hebel|0)+(R?1:0);return R}
 function nachricht(d){
  if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;PXY=null;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;ZK=null;
-  daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);stadtNeu();OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
+  daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);if(HB)HBM.anM(HB,M);stadtNeu();OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
  else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a
  else if(d.art==='raub'){var R=null;if(H&&M&&PH>0&&Array.isArray(d.schl)){R=HA.raub(MD,M,H,d.schl.map(Number));ST.raub=(ST.raub|0)+(R?1:0)}antwort({art:'markt',id:d.id,gen:gen,tag:T,raub:R})}   // N10d2b: Überfall, Ladung weg (handel.raub)
  else if(d.art==='sabotage'){var SR=null;if(M&&d.k>=0&&d.k<n&&Array.isArray(d.l)){if(!H)vor(d.k|0);if(M.hat[d.k|0])SR=sabotageAn(d.k|0,d.l.slice(0,8))}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,sab:SR})}   // N10d2b2: Sabotage-Folgen (Angebot weniger auf Zeit, Vorrat weg)
+ else if(d.art==='hebel'&&d.h!=null){var RH=null;try{RH=hebel(d)}catch(x){ST.hebelFehler=String(x&&x.message||x)}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,hebel:RH})}   // N16c: Hebel mit Feld h (hebel-n16c.js); ohne h weiter N16a/N16b (op)
  else if(d.art==='hebel'){var HR=null;if(N16A&&(!H||PH>0)){try{HR=hebelAn(d)}catch(x){ST.hebFehler=String(x&&x.message||x)}if(HR)ST.heb=(ST.heb|0)+1}antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,heb:HR})}   // N16a
  else if(d.art==='echt'){if(H&&N15B2C&&d.buf){HA.echt(H,d.buf,T);ST.echt=(ST.echt||0)+1}}   // N15b2c: echte Ankunft und Rast aus dem Weltkern (über den Hauptkern)
  else if(d.art==='sichern'){var g0=gen;sichern().then(function(x){antwort({art:'markt',id:d.id,gen:g0,sicher:x})},function(x){ST.sichernFehler=String(x&&x.message||x);antwort({art:'markt',id:d.id,gen:g0,sicher:null})})}   // N15b2c2
