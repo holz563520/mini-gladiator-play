@@ -103,6 +103,271 @@
    }
   ]
  },
+ "luxus": {
+  "hinweis": "B7: Getränke, Hausrat und Luxus der Orte, Vorschläge (Regel 11). Wie „handwerk“: Angebot = Bedarf der Stände an „fuer“ × Anteil, ab Ortsgröße „ab“. Anteil = boden + spanne × Deckung mit „roh“ oder anteil + streu × fester Zufall des Orts (jede Stadt ist für etwas anderes bekannt); steht eines der Leitgebäude „leit“ im Ort, kommt „plus“ dazu. „biome“: nur in Orten, deren größte Zone dazugehört (Wein, Met, Öl).",
+  "boden": 0.5,
+  "spanne": 0.7,
+  "werke": [
+   {
+    "geb": [
+     "brewery",
+     "posca"
+    ],
+    "w": "beer",
+    "fuer": [
+     "beer",
+     "posca"
+    ],
+    "ab": 2,
+    "roh": "crops",
+    "leit": [],
+    "plus": 0
+   },
+   {
+    "geb": [
+     "soap-maker"
+    ],
+    "w": "soap",
+    "fuer": [
+     "soap"
+    ],
+    "ab": 3,
+    "roh": "animals",
+    "leit": [],
+    "plus": 0
+   },
+   {
+    "geb": [
+     "potter"
+    ],
+    "w": "pottery",
+    "fuer": [
+     "pottery",
+     "oil-lamps"
+    ],
+    "ab": 3,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "clay-pit",
+     "brickworks"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "carpenter"
+    ],
+    "w": "furniture",
+    "fuer": [
+     "furniture"
+    ],
+    "ab": 4,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "woodcutter",
+     "sawmill"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "glassworks"
+    ],
+    "w": "glassware",
+    "fuer": [
+     "glassware"
+    ],
+    "ab": 4,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "salt-pan"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "scribe"
+    ],
+    "w": "writing-tablets",
+    "fuer": [
+     "writing-tablets"
+    ],
+    "ab": 4,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "papyrus-marsh",
+     "apiary"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "scribe"
+    ],
+    "w": "arena-programmes",
+    "fuer": [
+     "arena-programmes"
+    ],
+    "ab": 4,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "papyrus-marsh"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "gold-forge"
+    ],
+    "w": "jewellery",
+    "fuer": [
+     "jewellery"
+    ],
+    "ab": 5,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "gold-wash",
+     "silver-mine"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "perfumer"
+    ],
+    "w": "perfume",
+    "fuer": [
+     "perfume"
+    ],
+    "ab": 5,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "olive-grove",
+     "oil-press"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "mirror-maker"
+    ],
+    "w": "polished-mirrors",
+    "fuer": [
+     "polished-mirrors"
+    ],
+    "ab": 5,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "copper-mine",
+     "tin-mine"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "sculptor"
+    ],
+    "w": "statues",
+    "fuer": [
+     "statues"
+    ],
+    "ab": 5,
+    "anteil": 0.6,
+    "streu": 0.6,
+    "leit": [
+     "marble-quarry",
+     "quarry"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "winepress"
+    ],
+    "w": "wine",
+    "fuer": [
+     "wine"
+    ],
+    "ab": 3,
+    "biome": [
+     "mediterranean",
+     "broadleaf"
+    ],
+    "roh": "crops",
+    "leit": [
+     "vineyard",
+     "winepress"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "wine-cellar"
+    ],
+    "w": "fine-wine",
+    "fuer": [
+     "fine-wine"
+    ],
+    "ab": 5,
+    "biome": [
+     "mediterranean",
+     "broadleaf"
+    ],
+    "roh": "crops",
+    "leit": [
+     "vineyard",
+     "winepress"
+    ],
+    "plus": 0.5
+   },
+   {
+    "geb": [
+     "meadery"
+    ],
+    "w": "mead",
+    "fuer": [
+     "wine"
+    ],
+    "ab": 3,
+    "biome": [
+     "grassland",
+     "savanna"
+    ],
+    "roh": "crops",
+    "leit": [
+     "apiary"
+    ],
+    "plus": 0.3
+   },
+   {
+    "geb": [
+     "oil-press"
+    ],
+    "w": "olive-oil",
+    "fuer": [
+     "olive-oil"
+    ],
+    "ab": 4,
+    "biome": [
+     "mediterranean"
+    ],
+    "roh": "crops",
+    "leit": [
+     "olive-grove",
+     "oil-press"
+    ],
+    "plus": 0.5
+   }
+  ]
+ },
  "kopfGrund": 0.02,
  "kopfZusatz": 0.01,
  "billig": 0.8,
