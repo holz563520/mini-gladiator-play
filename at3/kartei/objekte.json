@@ -51429,6 +51429,339 @@
    "name": "Slave Market W",
    "status": "uebernommen",
    "datei": "obj/sklavenmarkt-hinten-i.json"
+  },
+  {
+   "id": "mang-pferch",
+   "version": 2,
+   "typ": 29400,
+   "kat": "boden",
+   "name": "Mud Hen Yard",
+   "status": "skizze",
+   "datei": "obj/mang-pferch.json"
+  },
+  {
+   "id": "mang-pferch-a",
+   "version": 2,
+   "typ": 29401,
+   "kat": "boden",
+   "name": "Mud Hen Yard B",
+   "status": "skizze",
+   "datei": "obj/mang-pferch-a.json"
+  },
+  {
+   "id": "mang-pferch-b",
+   "version": 2,
+   "typ": 29402,
+   "kat": "boden",
+   "name": "Hen Yard (spilt basket)",
+   "status": "skizze",
+   "datei": "obj/mang-pferch-b.json"
+  },
+  {
+   "id": "mang-pferch-c",
+   "version": 2,
+   "typ": 29403,
+   "kat": "boden",
+   "name": "Hen Yard (salt trough)",
+   "status": "skizze",
+   "datei": "obj/mang-pferch-c.json"
+  },
+  {
+   "id": "mang-salzwiese",
+   "version": 4,
+   "typ": 29404,
+   "kat": "boden",
+   "name": "Salt Meadow",
+   "status": "skizze",
+   "datei": "obj/mang-salzwiese.json"
+  },
+  {
+   "id": "mang-salzwiese-a",
+   "version": 5,
+   "typ": 29405,
+   "kat": "boden",
+   "name": "Salt Meadow (red glasswort)",
+   "status": "skizze",
+   "datei": "obj/mang-salzwiese-a.json"
+  },
+  {
+   "id": "mang-salzwiese-b",
+   "version": 3,
+   "typ": 29406,
+   "kat": "boden",
+   "name": "Salt Meadow (salt crust)",
+   "status": "skizze",
+   "datei": "obj/mang-salzwiese-b.json"
+  },
+  {
+   "id": "mang-salzwiese-c",
+   "version": 4,
+   "typ": 29407,
+   "kat": "boden",
+   "name": "Salt Pan",
+   "status": "skizze",
+   "datei": "obj/mang-salzwiese-c.json"
+  },
+  {
+   "id": "mang-salzwiese-d",
+   "version": 4,
+   "typ": 29408,
+   "kat": "boden",
+   "name": "Salt Meadow (sunk dugout)",
+   "status": "skizze",
+   "datei": "obj/mang-salzwiese-d.json"
+  },
+  {
+   "id": "mang-uebergang",
+   "version": 3,
+   "typ": 29409,
+   "kat": "boden",
+   "name": "Salt Grass on Mud",
+   "status": "skizze",
+   "datei": "obj/mang-uebergang.json"
+  },
+  {
+   "id": "mang-uebergang-a",
+   "version": 3,
+   "typ": 29410,
+   "kat": "boden",
+   "name": "Salt Grass on Mud B",
+   "status": "skizze",
+   "datei": "obj/mang-uebergang-a.json"
+  },
+  {
+   "id": "mang-schlick",
+   "version": 2,
+   "typ": 29411,
+   "kat": "boden",
+   "name": "Mangrove Mud",
+   "status": "skizze",
+   "datei": "obj/mang-schlick.json"
+  },
+  {
+   "id": "mang-schlick-a",
+   "version": 2,
+   "typ": 29412,
+   "kat": "boden",
+   "name": "Mangrove Mud B",
+   "status": "skizze",
+   "datei": "obj/mang-schlick-a.json"
+  },
+  {
+   "id": "mang-schlick-b",
+   "version": 2,
+   "typ": 29413,
+   "kat": "boden",
+   "name": "Mud (lost crab trap)",
+   "status": "skizze",
+   "datei": "obj/mang-schlick-b.json"
+  },
+  {
+   "id": "mang-schlick-c",
+   "version": 2,
+   "typ": 29414,
+   "kat": "boden",
+   "name": "Mud (anchor)",
+   "status": "skizze",
+   "datei": "obj/mang-schlick-c.json"
+  },
+  {
+   "id": "mang-schlick-d",
+   "version": 2,
+   "typ": 29415,
+   "kat": "boden",
+   "name": "Mud (Ledger pledge post)",
+   "status": "skizze",
+   "datei": "obj/mang-schlick-d.json"
+  },
+  {
+   "id": "mang-priel",
+   "version": 3,
+   "typ": 29416,
+   "kat": "boden",
+   "name": "Tidal Pools",
+   "status": "skizze",
+   "datei": "obj/mang-priel.json"
+  },
+  {
+   "id": "mang-priel-a",
+   "version": 3,
+   "typ": 29417,
+   "kat": "boden",
+   "name": "Tidal Pools B",
+   "status": "skizze",
+   "datei": "obj/mang-priel-a.json"
+  },
+  {
+   "id": "mang-priel-b",
+   "version": 3,
+   "typ": 29418,
+   "kat": "boden",
+   "name": "Pool (plank bridge)",
+   "status": "skizze",
+   "datei": "obj/mang-priel-b.json"
+  },
+  {
+   "id": "mang-huehnerstall",
+   "version": 1,
+   "typ": 29419,
+   "kat": "einrichtung",
+   "name": "Hen House on Stilts",
+   "status": "uebernommen",
+   "datei": "obj/mang-huehnerstall.json"
+  },
+  {
+   "id": "mang-huehnerstall-a",
+   "version": 1,
+   "typ": 29420,
+   "kat": "einrichtung",
+   "name": "Hen House on Stilts B",
+   "status": "uebernommen",
+   "datei": "obj/mang-huehnerstall-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-pfahl",
+   "version": 2,
+   "typ": 29421,
+   "kat": "einrichtung",
+   "name": "Net Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-nord-pfahl-a",
+   "version": 2,
+   "typ": 29422,
+   "kat": "einrichtung",
+   "name": "Net Fence (trap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-pfahl-a.json"
+  },
+  {
+   "id": "pferch-zaun-nord-pfahl-b",
+   "version": 2,
+   "typ": 29423,
+   "kat": "einrichtung",
+   "name": "Net Fence (torn)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-nord-pfahl-b.json"
+  },
+  {
+   "id": "pferch-gatter-nord-pfahl",
+   "version": 2,
+   "typ": 29424,
+   "kat": "einrichtung",
+   "name": "Net Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-nord-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-west-pfahl",
+   "version": 2,
+   "typ": 29425,
+   "kat": "einrichtung",
+   "name": "Net Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-west-pfahl-a",
+   "version": 2,
+   "typ": 29426,
+   "kat": "einrichtung",
+   "name": "Net Fence (trap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-pfahl-a.json"
+  },
+  {
+   "id": "pferch-zaun-west-pfahl-b",
+   "version": 2,
+   "typ": 29427,
+   "kat": "einrichtung",
+   "name": "Net Fence (torn)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-west-pfahl-b.json"
+  },
+  {
+   "id": "pferch-gatter-west-pfahl",
+   "version": 2,
+   "typ": 29428,
+   "kat": "einrichtung",
+   "name": "Net Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-west-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-sued-pfahl",
+   "version": 2,
+   "typ": 29429,
+   "kat": "einrichtung",
+   "name": "Net Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-sued-pfahl-a",
+   "version": 2,
+   "typ": 29430,
+   "kat": "einrichtung",
+   "name": "Net Fence (trap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-pfahl-a.json"
+  },
+  {
+   "id": "pferch-zaun-sued-pfahl-b",
+   "version": 2,
+   "typ": 29431,
+   "kat": "einrichtung",
+   "name": "Net Fence (torn)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-sued-pfahl-b.json"
+  },
+  {
+   "id": "pferch-gatter-sued-pfahl",
+   "version": 2,
+   "typ": 29432,
+   "kat": "einrichtung",
+   "name": "Net Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-sued-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-ost-pfahl",
+   "version": 2,
+   "typ": 29433,
+   "kat": "einrichtung",
+   "name": "Net Fence",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-pfahl.json"
+  },
+  {
+   "id": "pferch-zaun-ost-pfahl-a",
+   "version": 2,
+   "typ": 29434,
+   "kat": "einrichtung",
+   "name": "Net Fence (trap)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-pfahl-a.json"
+  },
+  {
+   "id": "pferch-zaun-ost-pfahl-b",
+   "version": 2,
+   "typ": 29435,
+   "kat": "einrichtung",
+   "name": "Net Fence (torn)",
+   "status": "uebernommen",
+   "datei": "obj/pferch-zaun-ost-pfahl-b.json"
+  },
+  {
+   "id": "pferch-gatter-ost-pfahl",
+   "version": 2,
+   "typ": 29436,
+   "kat": "einrichtung",
+   "name": "Net Fence Gate",
+   "status": "uebernommen",
+   "datei": "obj/pferch-gatter-ost-pfahl.json"
   }
  ]
 }
