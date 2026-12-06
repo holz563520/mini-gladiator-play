@@ -59,7 +59,7 @@ function antwortLadung(f,g){if(!H)return antwort({art:'markt',id:f.id,gen:g,fehl
 // N7f3: Schilder der Weltkarte (Knopf „Markets“): je Ort der Liste die Hauptware (Gruppe mit dem größten Angebot heute) und ihre Preis-Ampel, eine Sammelfrage
 // für alle Orte im Bild. Antwort schilder: [k, Gruppe, Ampel, Preisfaktor]* flach; Orte ohne Angebot fehlen. Ohne Händler (?n15b=0) wird jeder Ort zuerst nachgerechnet.
 var SCHILD_MAX=256;
-function antwortSchilder(f,g){var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
+function antwortSchilder(f,g){if(f.sart==='sucht')return schilderSucht(f,g);var L=[],G=M.NG;for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
   var o=k*G,b=-1,bv=0;for(var q=0;q<G;q++){var a=M.an[o+q];if(a>bv){bv=a;b=q}}if(b<0)continue;var p=M.p[o+b];L.push(k,MD.GR[b].id,MK.ampel(MD.MJ,p),Math.round(p*100)/100)}
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
 // N10d2b2: Sabotage-Folgen im Marktkern. l = Einträge {w: Ware | g: Gruppe | geb: Gebäudeart, a: Anteil in % (negativ), t: Tage} oder {weg: [[Ware, Menge]]} (Überfall am Außenposten).
@@ -103,6 +103,12 @@ function hebelAn(d){var k=d.k|0,op=d.op;if(!M||k<0||k>=n)return null;if(!H)vor(k
  if(op==='beute'){var V=MK.versteckHolen(M,d.kid|0);if(!V)return null;var gr=MD.GR[V.g],p=M.p[V.k*M.NG+V.g];MK.vorratDazu(M,V.k,V.g,V.m);   // freigegeben: Ware zum heutigen Preis auf den Markt, Spieler bekommt (Anteil vom) Aufschlag
   return{m:V.m,g:gr.id,gold:Math.floor(V.m*gr.basis*Math.max(0,p-V.p0)),p:p,p0:V.p0}}
  return null}
+// N15e5: Weltkarten-Schalter „Addiction“: Schilder mit Abhängigen in % und häufigstem Vice (Ampel cheap < 2 %, fair < 8 %, dear ab 8 %; Vorschlag); Statistik je Herrschaft und Welt
+function schilderSucht(f,g){var L=[];if(S)for(var i=0;i<f.schild.length&&i<SCHILD_MAX;i++){var k=f.schild[i]|0;if(k<0||k>=n)continue;if(!H)vor(k);else if(!M.hat[k])continue;
+  var x=SR.schild(SD,S,M,k);if(!x||x.v<0||x.p<0.05)continue;L.push(k,x.name+' '+(x.p<10?Math.round(x.p*10)/10:Math.round(x.p))+'%',x.p<2?'cheap':x.p<8?'fair':'dear',Math.round(x.p*10)/10)}
+ antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,schilder:L})}
+function antwortSuchtStat(d){var st=null;if(M&&S&&SR.stat){var t0=performance.now();st=SR.stat(SD,S,M,d.welt?null:Array.prototype.slice.call(d.ks||[],0,20000),nameVon);st.ms=performance.now()-t0;ST.suchtStat=(ST.suchtStat|0)+1}
+ antwort({art:'markt',id:d.id,gen:gen,tag:H?T:ZIEL,stat:st})}
 var EKA=!/[?&]n12b2=0/.test(Q),ZK=null;
 function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xffffff,i)}var k=ZK.get(z);return k==null?-1:k}
 // N15e3a: Problemwert je Ware (stadtrechnung.js, 0–100) für die Apotheke; ohne Stadtrechnung oder keine Vice-Ware 0
@@ -179,7 +185,8 @@ function nachricht(d){
  else if(d.art==='laden'){if(N15B2C2&&N15B&&d.stand&&typeof d.stand==='object'){var P=d.stand;LADEP=P;ausText(P).then(function(o){if(LADEP!==P)return;LADE=o;if(M)weiter()},function(x){if(LADEP===P)LADEP=null;ST.ladenFehler='text '+(x&&x.message||x)})}}   // N15b2c2: entpackt, eingesetzt an der nächsten Tagesgrenze nach dem Vorbereiten
  else if(d.art==='einkauf'&&EKA){fragen.push({id:d.id,k:-1,ek:1,zellen:Array.prototype.slice.call(d.zellen||[],0,16),waren:Array.prototype.slice.call(d.waren||[],0,8).map(String),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N12b2a
  else if(d.art==='ekKauf'&&EKA){if(M&&(!H||PH>0))kaufen(d.l)}   // N12b2a: Kauf des Parks senkt den Vorrat
- else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
+ else if(d.art==='suchtstat')antwortSuchtStat(d);   // N15e5
+ else if(d.art==='schilder'){fragen.push({id:d.id,k:-1,schild:Array.prototype.slice.call(d.liste||[],0,SCHILD_MAX),sart:d.sart,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N7f3
  else if(d.art==='stand')antwort({art:'marktStand',id:d.id,tag:ZIEL,n:n,fertig:!!M&&n>0&&(H?PH>0&&T>=ZIEL:cur>=n),st:ST,handel:H?{tag:T,st:H.st,wartend:H.ew.size}:null})}
 self.AT3MARKTKERN={nachricht:nachricht};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};

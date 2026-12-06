@@ -50,7 +50,7 @@ function reich(seed,A,d,ON){if(AUS)return{fehler:'aus'};var hs=A&&A.hs;if(!hs||!
  var K=kinder(V,u),SK=seite(K.length,d.seitev),O=orte(V,u),SO=seite(O.length,d.seite),ast=[],ort=[],i;
  for(i=SK.von;i<SK.bis;i++)ast.push(kurz(hs,A.vk,A.orte,V,K[i],seed,ON));
  for(i=SO.von;i<SO.bis;i++){var k=O[i],c=A.orte[k];ort.push({k:k,name:ON?ON.name(seed,c&0xffffff,c>>>24,A.vk):String(k),art:c>>>24,sitz:k===e.sitz})}
- return{einheit:e,kette:kette,herr:herr(seed,e),hof:hof(seed,e),ast:ast,astSeite:SK.s,astSeiten:SK.n,orte:ort,ortSeite:SO.s,ortSeiten:SO.n}}
+ return{einheit:e,kette:kette,herr:herr(seed,e),hof:hof(seed,e),ast:ast,astSeite:SK.s,astSeiten:SK.n,orte:ort,ortSeite:SO.s,ortSeiten:SO.n,ks:O.slice(0,20000)}}   // ks: alle Orte der Einheit (N15e5 Suchtstatistik)
 
 var R={AUS:AUS,SEITE:SEITE,HOF:HOF,HOFZAHL:HOFZAHL,verzeichnis:verzeichnis,kinder:kinder,orte:orte,herr:herr,hof:hof,reich:reich};
 if(typeof module!=='undefined'&&module.exports)module.exports=R;else root.AT3REICHSLEUTE=R;

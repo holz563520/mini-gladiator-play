@@ -126,7 +126,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1];
     L.forEach(function(p,i){var v=vorgesetzter(gb,S.s*SEITE+i);h+=personReihe(p,v===gb.kopf?[kn,ch]:[name(v),kn,ch])});h+=blaettern(S);I.innerHTML=h})},fehler)}
  else if(x.art==='person'&&O.F&&!O.F.AUS){I.innerHTML=profilHtml(x.p,x.ueber,nr);return profilBild(x.p,nr)}
  else if(x.art==='person'){var p=x.p;h+=antw(x.ueber.length?x.ueber:[]);h+='<p><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'</p><p>'+e(zeile(p))+'<br>'+e(mehr(p))+'</p>';
-  h+=wohnZeile(p)+dwiPerson(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
+  h+=(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
  else if(x.art==='haus'){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';var fr={frage:'haus',hid:x.id,seite:x.s|0};if(x.M!=null){fr.m=x.m;fr.M=x.M}else fr.q=x.q;
   return frage(fr).then(function(a){if(nr!==FERTIG)return;var H=a.haus,h='';x.L=H.qs;document.getElementById('leutePfad').innerHTML=pfad();if(root.AT3SPIEL)root.AT3SPIEL.wohn={id:H.id,qs:H.qs,zahl:H.zahl,je:H.je,seite:H.seite,leute:H.leute.map(function(p){return p.nr})};
    if(H.leer||!H.qs.length){I.innerHTML='<p class="leise">'+e(t('wohn.leer'))+'</p>';return}
@@ -159,7 +159,7 @@ function reichZeigen(x,nr,I){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))
   if(!R.orte.length)h+='<p class="leise">'+e(t('herrschaft.keineOrte'))+'</p>';
   else{var SO={s:R.ortSeite,n:R.ortSeiten};h+=rBlaettern(SO,'rseite');R.orte.forEach(function(o){var i=RORT.length,art=t('herrschaft.ortArt.'+o.art);
     RORT.push({k:o.k,ort:o.name,kette:R.kette,herr:R.herr&&O.P?O.P.titelName(R.herr,O.t):'',punkt:null});h+=reihe('rort',i,o.name,o.sitz?t('herrschaft.sitz',{art:art}):art)});h+=rBlaettern(SO,'rseite')}
-  I.innerHTML=h},fehler)}
+  I.innerHTML=h;if(root.AT3SUCHT)root.AT3SUCHT.herrschaft(I,R.ks,function(){return nr===FERTIG})},fehler)}   // N15e5: Suchtstatistik der Herrschaft
 // N9a2: Wohnort im Profil: Haus antippbar (Bewohner) und „Show home“, oder der Schlafplatz auf der Straße
 function wohnZeile(p){var w=p.wohn;if(!w||WAUS)return '';if(w.art==='strasse')return '<p>'+e(t('wohn.strasse',{platz:t('wohn.strasse.'+w.platz)}))+'</p>';
  var i=WOHN.length;WOHN.push(w);return '<p>'+e(t('wohn.lebt'))+' <button class="knopf klein" data-l="haus" data-v="'+i+'">'+e(hausTitel(w.id,[w.q]))+'</button>'+
@@ -173,7 +173,7 @@ function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),z=function(k,v){return '
   z('alter',t('figur.jahre',{n:p.alter|0}))+z('groesse',t('figur.cm',{n:P.groesse}))+z('gewicht',t('figur.kg',{n:P.gewicht}))+z('wuchs',t('figur.wuchs.'+P.wuchs))+
   z('stand',t('leute.stand.'+p.stand))+z('herkunft',p.reich!=null?p.sitzName||'–':O.ort)+'</table></div></div><table class="werte2">'+
   z('zug',O.t('person.zug.'+p.zug))+z('laster',O.t('person.laster.'+p.laster))+z('gold',t('figur.goldWert',{n:O.zahl(p.gold)}))+z('arena',O.t('person.arena.'+p.arena))+'</table>'+
-  '<p class="satz">'+e(t(P.satz.key))+'</p>'+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>';
+  '<p class="satz">'+e(t(P.satz.key))+'</p>'+(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>';
  return h}
 function malen(b){var g=document.getElementById('leuteGesicht'),f=document.getElementById('leuteFigur');if(!g||!f)return;
  var x=g.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b&&b.gesicht)x.drawImage(b.gesicht,0,0);

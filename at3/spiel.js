@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9d6f44af', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d088e898', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -273,9 +273,25 @@ function maerkteAnschliessen(){var k=$('maerkteKnopf');if(!KARTE.maerkte||!KARTE
  var T={};MK_GRUPPEN.forEach(function(g){T[g]=t('maerkte.kurz.'+g)});try{MAERKTE=localStorage.getItem('at3.maerkte')==='1'}catch(x){}
  MAERKTE=KARTE.maerkte(MAERKTE,T);k.setAttribute('aria-pressed',MAERKTE?'true':'false');
  k.onclick=function(){MAERKTE=KARTE.maerkte(!MAERKTE);k.setAttribute('aria-pressed',MAERKTE?'true':'false');try{localStorage.setItem('at3.maerkte',MAERKTE?'1':'0')}catch(x){}}}
-function marktSchild(k,name,s){var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
+function marktSchild(k,name,s){if(SUCHT_AN)return suchtSchild(k,name,s);var tip={k:k};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='marktSchild:'+k;window.AT3SPIEL.marktSchild={k:k,name:name,id:s&&s.id,ampel:s&&s.ampel};
  ORT_HTML=s&&s.id?'<b>'+esc(t('maerkte.schild',{ort:name,ware:t('maerkte.kurz.'+s.id),ampel:t('markt.ampel.'+s.ampel)}))+'</b>':'<b>'+esc(t('maerkte.leer',{ort:name}))+'</b>';infoZeigen();
  KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;window.AT3SPIEL.marktSchild.tag=m.tag;window.AT3SPIEL.marktSchild.gruppen=m.gruppen.length;var h=marktHtml(m);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
+// N15e5: Schalter „Addiction“ neben „Markets“ (sucht.js): die Marktschilder zeigen dann Abhängige in % und das häufigste Vice, die Info die Welt-Statistik;
+// Antippen eines Schilds zeigt die Sucht des Orts. Schließt „Markets“ aus und umgekehrt. Grundstellung aus. Notausschalter ?n15e5=0
+var SUCHT_AN=false;
+function suchtAnschliessen(){var mk=$('maerkteKnopf');if(!mk||mk.dataset.aus||!KARTE.maerkteArt||!KARTE.suchtStat||/[?&]n15e5=0/.test(location.search))return;
+ skript('sucht.js','AT3SUCHT').then(function(){return window.AT3SUCHT.init({json:holeJson,markt:KARTE.markt,stat:KARTE.suchtStat,esc:esc,zahl:function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)}})}).then(function(ok){
+  if(!ok||$('suchtKnopf'))return;var S=window.AT3SUCHT,b=document.createElement('button');b.id='suchtKnopf';b.type='button';b.className='knopf klein';b.textContent=S.t('w.knopf');b.setAttribute('aria-pressed','false');b.hidden=mk.hidden;
+  mk.insertAdjacentElement('afterend',b);var alt=mk.onclick;
+  mk.onclick=function(){if(SUCHT_AN){SUCHT_AN=false;b.setAttribute('aria-pressed','false');KARTE.maerkteArt('markt');MAERKTE=KARTE.maerkte(false)}if(alt)alt.apply(this,arguments)};
+  b.onclick=function(){SUCHT_AN=!SUCHT_AN;b.setAttribute('aria-pressed',SUCHT_AN?'true':'false');window.AT3SPIEL.sucht={an:SUCHT_AN};
+   KARTE.maerkteArt(SUCHT_AN?'sucht':'markt');MAERKTE=KARTE.maerkte(SUCHT_AN);mk.setAttribute('aria-pressed','false');if(!SUCHT_AN)return;
+   var tip={sucht:'welt'};ORT_LETZT=tip;REICH_HTML=STR_HTML='';ORT_HTML='<p class="leise">'+esc(S.t('s.laedt'))+'</p>';infoZeigen();
+   KARTE.suchtStat(null,true).then(function(a){if(ORT_LETZT!==tip)return;var st=a&&a.stat;window.AT3SPIEL.suchtStat={welt:true,orte:st?st.orte:0,einw:st?st.einw:0,hooked:st?st.hooked:0,vices:st?st.vices.length:0,ms:st?st.ms:null};
+    ORT_HTML=S.statHtml(st,S.t('s.titelWelt'));infoZeigen()},function(){})}},function(e){console.warn('sucht.js:',e)})}
+function suchtSchild(k,name,s){var tip={k:k,sucht:1},S=window.AT3SUCHT;ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='suchtSchild:'+k;window.AT3SPIEL.suchtSchild={k:k,name:name,id:s&&s.id,p:s&&s.p};
+ ORT_HTML='<b>'+esc(S.t('w.schild',{ort:name,v:s&&s.id||'–'}))+'</b>';infoZeigen();
+ KARTE.markt(k).then(function(m){if(ORT_LETZT!==tip||!m)return;var h=stadtHtml(m.stadt);if(h)ORT_HTML+=h.replace('<details class="flur markt">','<details class="flur markt" open>');infoZeigen()},function(){})}
 // N5b: Ort neben dem angetippten Punkt: voller Name, Größe, Einwohner, Leitgebäude (Notausschalter ?n5b=0: der Bildkern schickt keinen Ort)
 // N5c: dazu seine Außenposten und Gehöfte aus der Umgebung, die der Bildkern mitschickt (aussenposten.js; Notausschalter ?n5c=0)
 function infoZeigen(){$('weltInfo').innerHTML=REICH_HTML+STR_HTML+ORT_HTML}
@@ -452,6 +468,7 @@ function stadtHtml(S){if(!S||!S.staende||!S.staende.length)return '';var P=funct
   S.vices.forEach(function(v){h+='<tr><td>'+esc(v.name)+(v.ban?' <b class="schlecht">'+esc(t('stadtr.bann'))+'</b>':'')+'</td><td>'+flurZahl(v.abh)+' %</td><td>'+P(v.zug)+'</td><td>'+(v.entzug>0.05?'<b>'+flurZahl(v.entzug)+' %</b>':'–')+'</td><td class="'+(v.problem>=50?'schlecht':'')+'">'+(v.problem!=null?Math.round(v.problem):'–')+'</td></tr>'});h+='</table>'
   if(S.verbote&&S.verbote.length)h+='<p>'+esc(t('stadtr.bann.zeile',{l:S.verbote.map(function(x){return x.art==='vorab'?t('stadtr.bann.vorab',{n:x.name}):t('stadtr.bann.tage',{n:x.name,d:x.tage})}).join(', '),f:S.verbote[0].aufschlag,c:Math.round(S.beschlag||0)}))+'</p>'}   // N15e2a: Verbote je Stadt
  else h+='<p class="leise">'+esc(t('stadtr.keine'))+'</p>';
+ if(window.AT3SUCHT)h+=window.AT3SUCHT.ortHtml(S);   // N15e5: Abhängige gesamt, Verlauf, Verbote, Lieferanten
  return h+'<span class="leise">'+esc(t(ab*2>=S.staende.length?'stadtr.witz.ab':'stadtr.witz.gut'))+'</span></details>'}
 // N6b4b2: Landwirtschaft nur beim Antippen eines Orts laden (Skript und vier Datendateien, einmal je Sitzung)
 var LWL=null;
@@ -494,7 +511,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  KARTE=window.AT3KARTE.starten({cv:$('weltCv'),S:S,kern:KERN,kam:sp&&sp.kam,marktStand:w.daten&&w.daten.markt||null,waehlen:waehlen,beiErde:startWaehlen,
   beiAusfall:function(g){if(g)$('weltInfo').innerHTML='<span class="schlecht">'+esc(t('welt.ausfall',{e:g}))+'</span>'},
   beiNahFehlt:function(){figurenNahPflegen()},
-  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
+  beiZoom:function(l,z){$('weltInfo').textContent=l<0?t('welt.globus'):t('welt.zoom',{z:z});$('reicheKnopf').hidden=!(l<0||l>=4);$('maerkteKnopf').hidden=!!$('maerkteKnopf').dataset.aus||!(l>=4);var sk=$('suchtKnopf');if(sk)sk.hidden=$('maerkteKnopf').hidden;var vk=$('verkehrKnopf');if(vk)vk.hidden=!!vk.dataset.aus||l<0||l>(KARTE&&KARTE.VK_BIS!=null?KARTE.VK_BIS:9)},   // N13d1: „Traffic“ bis ⅟512, nicht am Globus   // N7f3: „Markets“ nur in den Fernstufen (ohne Globus)
     // N4c1: Knopf „Realms“ nur in den Fernstufen und am Globus
   beiReich:reichTipp,
   beiStadt:function(r){if(BAUW&&!fpAn)return;stadtKarte(r)},
@@ -520,7 +537,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();maerkteAnschliessen();suchtAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
@@ -693,7 +710,7 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
 // G8: Fähigkeiten f2–f6 und hungrig/durstig kommen gepackt (fa, fb) aus dem Weltkern
 function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(k.zust===4?'w':k.zust===0?0:k.auf)),fa=k.fa|0,fb=k.fb|0,hu=fb>>7,last=k.last?t('person.last',{m:k.last>>4,w:t('ware.'+((k.last&15)-1))}):'';
  var gl=GLAD&&GLAD.per&&GLAD.per[k.id],her=gl?herkunftText(gl):'';
- $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
+ $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+(gl&&window.AT3SUCHT?window.AT3SUCHT.gladHtml(gl):'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
   [1,2,4,8,16,32,64].map(function(bit,i){return '<button class="knopf klein" id="pRolle'+bit+'" aria-pressed="'+(k.darf&bit?'true':'false')+'">'+esc(t('person.rolle.'+(i+1)))+'</button>'}).join(' ')+
   (gl&&gl.hp<100&&GLAD&&GLAD.medicus?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'')+faustKnopf('p',k);      // K0: zum Medicus      // N14b2
  [1,2,4,8,16,32,64].forEach(function(bit){$('pRolle'+bit).onclick=function(){k.darf^=bit;KERN.befehl('personRolle',{id:k.id,darf:k.darf});personKarte(k)}});
