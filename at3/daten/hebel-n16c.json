@@ -15,8 +15,8 @@
  },
  "mode": {"preis": 60, "plus": 0.25, "tage": 20, "radiusGrund": 6, "radiusJeRuhm": 0.2, "radiusMax": 40, "maxOrte": 400, "max": 8},
  "sabotage": {
-  "speicher": {"anteil": 0.6, "name": "Burn the granary"},
-  "brunnen": {"gruppen": ["drink", "food"], "anteil": 0.3, "tage": 10, "name": "Foul the wells"}
+  "speicher": {"preis": 40, "anteil": 0.6, "name": "Burn the granary"},
+  "brunnen": {"preis": 35, "gruppen": ["drink", "food"], "anteil": 0.3, "tage": 10, "name": "Foul the wells"}
  },
  "vorschauTage": 10
 }

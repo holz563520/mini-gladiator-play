@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='619a6ffa', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='f2d50591', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -1012,6 +1012,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   anfix:function(L,W,P){if(!N15A||tot||!((L&&L.length)||(P&&P.length)))return false;return !!zumMarkt({art:'anfix',l:(L||[]).slice(0,4*64),waren:W,kip:P&&P.length?P.slice(0,4*64):undefined})},   // N16d: P gekippte Banne   // N15e4a: Stammkunden der Apotheke an den Marktkern
   einkaufPreise:function(Z,W){return new Promise(function(ok){if(!N15A||tot||!Z||!Z.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'einkauf',id:id,zellen:Z.slice(0,16),waren:W}))delete mkF[id],ok(null)})},   // N12b2a: Preise und Vorrat der nächsten Orte für den Verwalter
   hebel:function(m){return new Promise(function(ok){if(!N15A||tot||!m||typeof m.op!=='string')return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);var x=Object.assign({},m,{art:'hebel',id:id});if(!zumMarkt(x))delete mkF[id],ok(null)})},   // N16a: Wirtschaft manipulieren (Marktkern)
+  hebel16c:function(m){return new Promise(function(ok){if(!N15A||tot||!m||typeof m.h!=='string')return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);var x=Object.assign({},m,{art:'hebel',id:id});delete x.op;if(!zumMarkt(x))delete mkF[id],ok(null)})},   // N16c2: Hebel aus hebel-n16c.js (Feld h, Antwort hebel)
   einkaufKauf:function(l){return !!(N15A&&!tot&&l&&l.length&&zumMarkt({art:'ekKauf',l:l}))},   // N12b2a: Kauf senkt den Vorrat des Orts
   ladung:function(L){return new Promise(function(ok){if(!N15A||tot||!L||!L.length)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:'ladung',id:id,liste:L.slice(0,7*64)}))delete mkF[id],ok(null)})},   // N15b2a: Ladung echter Reisen
   messNeu:function(){M.maxRechenUs=0;M.maxScharfMs=0;M.maxGScharfMs=0;M.maxZeichenMs=0;M.maxFestMs=0;M.ortMaxMs=0;M.hausMs=0;M.listeMs=0;if(bk)bk.postMessage({art:'messNeu'})},frage:frage,zoom:zoom,plan:plan,feldBei:feldBei,natur:natur,beiBau:beiBau,beiGel:beiGel,karren:karren,personen:personen,besucher:besucher,besucherArena:besucherArena,festNeu:festNeu,besucherBlaetter:besucherBlaetter,besucherFehlt:function(){var L=besFehltL.slice();FPFEHLT.forEach(function(i){if(L.indexOf(i)<0)L.push(i)});return L.filter(function(i){return !BFIG.has(i)})},

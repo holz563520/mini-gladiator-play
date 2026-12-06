@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='619a6ffa', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f2d50591', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -248,7 +248,7 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
 // N10d2b: „Deal with it“ an einer beladenen Karawane im Verkehr → Überfall (handlungen-n10d2b.js, Ladung weg im Marktkern, Gold im Weltkern). Notausschalter ?n10d2b=0
 var UE_AUS=/[?&](n10d2b|n10d2)=0/.test(location.search), UE_BASIS='', UE_K=null;
 function ueKnopf(a,e,tip,wer){if(UE_AUS||DWI_AUS||!KARTE.raub||!a.schl||!a.unterwegs||!e||e.st!==0||!e.waren.length)return'';UE_K={a:a,e:e,tip:tip,wer:wer};
- return'<button type="button" class="knopf klein" id="ueKnopf">'+esc(t('verkehr.dwi'))+'</button>'}
+ return'<button type="button" class="knopf klein" id="ueKnopf">'+esc(t('verkehr.dwi'))+'</button>'+(N16C2_AUS||!KARTE.hebel16c?'':' <button type="button" class="knopf klein" id="umlKnopf">Bribe the carter</button>')}   // N16c2: Umleiten neben dem Überfall
 function ueOeffnen(){var k=UE_K;if(!k||ORT_LETZT!==k.tip)return;
  DWI_O.laden().then(function(){return skript('handlungen-n10d2b.js','AT3UEBERFALL')}).then(function(){return window.AT3UEBERFALL.laden(holeJson)}).then(function(){if(ORT_LETZT!==k.tip)return;
   window.AT3UEBERFALL.oeffnen({a:k.a,e:k.e,wer:k.wer,gold:medGold,esc:esc,raub:KARTE.raub,befehl:function(w){return KERN.befehl('dwi',w)},
@@ -365,6 +365,17 @@ function hebelKnopf(k,name,m){if(HEB_AUS||k==null||!m||!m.gruppen||!m.gruppen.le
 function beiHebel(d){HEB_M=d.meld||null;window.AT3SPIEL.hebelMeld=HEB_M;if(window.AT3HEBELUI)window.AT3HEBELUI.beiMeld(HEB_M)}
 function hebelAnschliessen(){if(HEB_AUS)return;$('weltInfo').addEventListener('click',function(e){if(!e.target||e.target.id!=='hebelKnopf'||!HEB_TIP)return;var x=HEB_TIP;
  skript('wirtschaftshebel.js','AT3HEBELUI').then(function(){window.AT3HEBELUI.beiMeld(HEB_M);return window.AT3HEBELUI.oeffnen({karte:KARTE,befehl:KERN.befehl,json:holeJson,esc:esc,gold:medGold,meld:function(){return HEB_M},sprich:sprich},x)},function(err){console.warn('Play the market:',err)})})}
+// N16c2: Hebel aus hebel-n16c.js (Marktkern) im Spiel: „Dirty tricks“ am Ort (Gerücht, Speicher, Brunnen, Mode) und „Bribe the carter“ an der Karawane (hebel-n16c-ui.js). ?n16c2=0 aus
+var N16C2_AUS=/[?&](n16c2|n16c)=0/.test(location.search),N16C2_TIP=null;
+function tricksKnopf(k,name,m,tip){if(N16C2_AUS||DWI_AUS||k==null||!m||!m.gruppen||!m.gruppen.length||!KARTE||!KARTE.hebel16c)return '';N16C2_TIP={k:k,name:name,tip:tip,gruppen:m.gruppen.map(function(x){return{id:x.id,name:x.name}})};return ' <button type="button" class="knopf klein" id="tricksKnopf">Dirty tricks</button>'}
+function n16c2Laden(){return skript('hebel-n16c-ui.js','AT3HEBEL16CUI').then(function(){return window.AT3HEBEL16CUI.laden(holeJson)})}
+function n16c2Anschliessen(){if(N16C2_AUS)return;var W=$('weltInfo');W.addEventListener('click',function(e){var x=e.target;if(!x)return;var U=window.AT3HEBEL16CUI;
+ if(x.id==='tricksKnopf'&&N16C2_TIP){var c=N16C2_TIP,basis=ORT_HTML;n16c2Laden().then(function(){if(ORT_LETZT!==c.tip)return;window.AT3HEBEL16CUI.ortOeffnen({k:c.k,name:c.name,gruppen:c.gruppen,karte:KARTE.hebel16c,befehl:function(w){return KERN.befehl('dwi',w)},gold:medGold,meld:function(){return HEB_M},esc:esc,
+   heim:function(){return KERN.leute?KERN.leute({frage:'ziel',k:c.k|0,dwi:1}).then(function(r){return r&&r.ort&&r.ort.dwi?r.ort.dwi.heim:null}):null},ruhm:sb17Ruhm,zeige:function(h){if(ORT_LETZT!==c.tip)return;ORT_HTML=basis+h;infoZeigen()}})},function(err){console.warn('Dirty tricks:',err)});return}
+ if(x.id==='umlKnopf'&&UE_K){var k=UE_K,basis2=UE_BASIS;DWI_O.laden().then(function(){return skript('handlungen-n10d2b.js','AT3UEBERFALL')}).then(function(){return window.AT3UEBERFALL.laden(holeJson)}).then(n16c2Laden).then(function(){if(ORT_LETZT!==k.tip)return;
+   window.AT3HEBEL16CUI.karaOeffnen({a:k.a,e:k.e,wachen:window.AT3UEBERFALL.wachen(k.a),karte:KARTE.hebel16c,befehl:function(w){return KERN.befehl('dwi',w)},gold:medGold,meld:function(){return HEB_M},esc:esc,zeige:function(h){if(ORT_LETZT!==k.tip)return;ORT_HTML=basis2+h;infoZeigen()}})},function(err){console.warn('Bribe the carter:',err)});return}
+ if(U&&x.closest){var b=x.closest('[data-n16c]');if(b&&b.tagName!=='SELECT'){U.ortKlick(b);return}b=x.closest('[data-n16u]');if(b)U.karaKlick(b)}});
+ W.addEventListener('change',function(e){var U=window.AT3HEBEL16CUI;if(U&&e.target&&e.target.dataset&&e.target.dataset.n16c==='g')U.ortWahl(e.target)})}
 function zielAnschliessen(){if(ZIEL_AUS)return;$('weltInfo').addEventListener('click',function(e){if(!e.target||e.target.id!=='zielKnopf'||!ZIEL_TIP)return;var x=ZIEL_TIP;
  skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){var Z=window.AT3ANGRIFFZIEL;return x.art==='karawane'?Z.oeffneKarawane(zielO(),x.x):Z.oeffnePosten(zielO(),x.x)},function(err){console.warn('Deal with it:',err)})})}
 // N10c2b1: Meute am Ziel → im Kampfkern kämpfen (ohne Frage, wie N10c2a), Folgen mit hatzErgebnis in den Weltkern (hatzzug.js); Hunde auf der Karte. Notausschalter ?n10c2b=0
@@ -440,7 +451,7 @@ function ortTipp(r){ORT_HTML='';if(!r)return;var tip=r;
    window.AT3SPIEL.ort.flur={felder:o.felder,stufe:o.stufe.id,fehl:o.fehl,ueber:o.ueber,waren:o.zeilen.length};ORT_HTML+=flurHtml(o,LD);infoZeigen()},function(){});
   // N15a: Markt des Orts vom Marktkern (Preis je Warengruppe, Vorrat, Angebot, Bedarf; Notausschalter ?n15a=0)
   if(KARTE&&KARTE.markt&&r.k!=null)KARTE.markt(r.k).then(function(m){if(tip!==ORT_LETZT||!m)return;window.AT3SPIEL.ort.markt={tag:m.tag,gruppen:m.gruppen.map(function(x){return{id:x.id,p:x.p,ampel:x.ampel,fehl:x.fehl}})};
-   if(m.stadt)window.AT3SPIEL.ort.stadt=m.stadt;ORT_HTML+=marktHtml(m)+hebelKnopf(r.k,window.AT3SPIEL.ort.name,m)+stadtHtml(m.stadt);infoZeigen()},function(){});   // N15c. N16a: Knopf „Play the market“: Stufen, Elendsviertel, Vices
+   if(m.stadt)window.AT3SPIEL.ort.stadt=m.stadt;ORT_HTML+=marktHtml(m)+hebelKnopf(r.k,window.AT3SPIEL.ort.name,m)+tricksKnopf(r.k,window.AT3SPIEL.ort.name,m,tip)+stadtHtml(m.stadt);infoZeigen()},function(){});   // N15c. N16a: Knopf „Play the market“: Stufen, Elendsviertel, Vices
   // N13b: Reisende des Orts vom Weltkern (weg, zu Gast, auf dem Weg hierher; reisegruende.js, Notausschalter ?n13b=0)
   if(KERN.reiseOrt&&r.k!=null)KERN.reiseOrt(r.k).then(function(m){if(tip!==ORT_LETZT||!m||!m.zahlen)return;window.AT3SPIEL.ort.reise=m.zahlen;ORT_HTML+=reiseHtml(m.zahlen)+(m.soldaten?soldHtml(m.soldaten):'');if(m.soldaten)window.AT3SPIEL.ort.soldaten=m.soldaten;infoZeigen();   // N13c: Soldaten
    // N15b2a: Ladung der Händler an den echten Reisen (Weltkern: wer kommt und geht; Marktkern: was sie tragen und an Zoll zahlen)
@@ -563,7 +574,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(sp&&sp.start&&!/[?&]n12b=0/.test(location.search)&&!(w.daten.kern&&w.daten.kern.ek))KERN.befehl('einkauf',{an:1});
  if(sp&&sp.start&&GES_AN&&!(w.daten.kern&&w.daten.kern.ges))KERN.befehl('gestAn',{an:1});      // N12ga: eigene Gestaltung schützen (auch rückwirkend ab jetzt)      // N12b1: Verwalter kauft in den nächsten Orten
  if(sp&&sp.start&&!(w.daten.kern&&w.daten.kern.gla))KERN.befehl('gladiatoren',{an:1});      // G9c1: Stand von vor G9c1 → Gladiatoren und Marktstand      // G8: Stand von vor G8 → erste Ketten einschalten (ohne Wirtschaft tut der Befehl nichts)
- $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();preiseAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
+ $('zoomRein').onclick=function(){KARTE.zoom(-1)};reicheAnschliessen();einflussAnschliessen();maerkteAnschliessen();hwegeAnschliessen();suchtAnschliessen();preiseAnschliessen();verkehrAnschliessen();zielAnschliessen();hebelAnschliessen();n16c2Anschliessen();$('zoomRaus').onclick=function(){KARTE.zoom(1)};$('fpKnopf').onclick=fpUmschalten;$('fpKnopf').disabled=fpWahl;
  if(!(kw&&kw.an)){KERN.befehl('weltdichte',w.dichte==null?1:w.dichte);KERN.befehl('weltseed',w.seed>>>0)}      // neue Welt (oder Stand von vor G4a): aus dem Seed anlegen
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten

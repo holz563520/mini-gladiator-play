@@ -245,6 +245,16 @@ if(!B25_OFF&&!B24_OFF&&!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B15_OF
  SHAPES_BY.alaska={szK:.96,L:46.5,leg:.99,bulk:1.12,hump:4.8,belly:1,neck:13,headS:1.2,snout:1.02,ear:.92,stop:1.05,claw:3.3,shag:1.05,legW:1.08};
  SHAPES_BY.kodiak={szK:.92,L:47.5,leg:.99,bulk:1.17,hump:6.2,belly:1.1,neck:13,headS:1.3,snout:.96,ear:.88,stop:1.2,claw:3.5,shag:1.2,legW:1.12};
  SHAPES_BY.floridacave={...SPEC,L:43,leg:1.02,bulk:1.14,hump:1.2,belly:1,neck:12.5,headS:1.16,snout:.66,ear:.8,stop:1.3,claw:3.9,shag:.55,legW:1.14,tail:.65};}
+// B26 Urzeit 2 (Bauart I). Auvergne-Bär (Ursus minimus): klein, schlank, kletterfreudig, Gestalt und Kopf wie der Kragenbär ('moon'), aber nur
+// kurze Krause (ruff) und statt des großen V nur ein kleiner heller Brustfleck (schmales V, vW), kurze gebogene Krallen. Etruskerbär (Ursus etruscus):
+// zwischen Kragenbär und Braunbär, Kopf 'br' mit leicht eingedelltem Profil, kaum Buckel, lange Beine, dunkelbraun. Kleiner Höhlenbär (kleine
+// Höhlenbärenform): Gestalt des Höhlenbären (Kopf 'cave'), kleiner, noch kürzere Beine, sehr steile Stirn, graubraun mit heller Schnauze und
+// hellem Bauch (lightBelly aus B15). Nur vorhandene Gestaltwerte, Bestand unverändert.
+const B26_OFF=typeof location!=='undefined'&&/[?&]baerB26=0/.test(location.search);// Notausschalter ?baerB26=0 (mit ?baerB25=0 usw. ebenfalls aus)
+if(!B26_OFF&&!B25_OFF&&!B24_OFF&&!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OFF&&!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.auvergne={...MOON,ruff:.3,vW:.5,chin:0,L:35,leg:1.08,bulk:.82,hump:.1,belly:0,neck:11.5,headS:1,snout:.86,ear:1.3,stop:.5,claw:2.8,shag:.35,legW:.86,tail:.55};
+ SHAPES_BY.etruscan={L:41,leg:1.04,bulk:.94,hump:1.6,belly:.3,neck:12,headS:1.04,snout:.96,ear:1.15,stop:.85,claw:3.2,shag:.8,legW:.96,tail:.75};
+ SHAPES_BY.smallcave={...CAVE,szK:1.01,L:40,leg:.86,bulk:1.06,hump:5.4,rump:-2.2,belly:.8,headS:1.15,snout:.82,ear:.8,stop:2.1,claw:3.2,shag:1.4,legW:1.12};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');

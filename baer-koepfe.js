@@ -210,6 +210,22 @@ BAER.COATS.floridacave=[
  {id:'dark',name:'Dark Brown',w:5,base:'#3a2b21',light:'#574334',shade:'#281d16',dark:'#140e0a',muzzle:'#a98d67',bib:'#7a6450',claw:'#c8b896'},
  {id:'blackish',name:'Blackish Brown',w:2,base:'#2c221b',light:'#4a3a2e',shade:'#1e1712',dark:'#0e0a08',muzzle:'#9a8060',bib:'#6a5646',claw:'#c2b292'},
  {id:'faint',name:'Brown, Pale Glasses',w:1,base:'#46342a',light:'#66503e',shade:'#30241c',dark:'#18120d',muzzle:'#b09670',bib:'#9c8462',claw:'#ccbc9a'}];
+// ---------------------------------------------------------------- Urzeit 2 (Bauart I, B26)
+// Auvergne-Bär: schwarzbraun mit hellem Brustfleck (bib, Zeichnung BAER.MARKS.blk)
+BAER.COATS.auvergne=[
+ {id:'blackbrown',name:'Black Brown, Pale Blaze',w:4,base:'#2e231b',light:'#4e3e31',shade:'#1f1812',dark:'#0e0a07',muzzle:'#a08462',bib:'#d8c8a8',claw:'#5a4e42'},
+ {id:'dark',name:'Dark Brown, Pale Blaze',w:2,base:'#3c2c20',light:'#5e4634',shade:'#291e16',dark:'#130e09',muzzle:'#a88c6a',bib:'#dccaa6',claw:'#5e5246'},
+ {id:'black',name:'Blackish, Cream Blaze',w:1,base:'#211c18',light:'#433a32',shade:'#16120f',dark:'#080605',muzzle:'#98806a',bib:'#e6dcc6',claw:'#544a40'}];
+// Etruskerbär: dunkelbraun
+BAER.COATS.etruscan=[
+ {id:'dark',name:'Dark Brown',w:4,base:'#5e432c',light:'#7f6044',shade:'#43301f',dark:'#251910',muzzle:'#9c7c5a',claw:'#bca988'},
+ {id:'umber',name:'Umber',w:2,base:'#4c3626',light:'#6c513a',shade:'#35261a',dark:'#1c130c',muzzle:'#8e7052',claw:'#b4a080'},
+ {id:'brown',name:'Brown',w:1,base:'#6c4e32',light:'#8e6c4a',shade:'#4c3623',dark:'#2a1d12',muzzle:'#a88a66',claw:'#c2ae8c'}];
+// Kleiner Höhlenbär: graubraun, hell an der Schnauze, heller Bauch (bib)
+BAER.COATS.smallcave=[
+ {id:'greybrown',name:'Grey Brown',w:4,base:'#6a5a48',light:'#8c7c66',shade:'#4a3e32',dark:'#28211a',muzzle:'#bcaa8c',bib:'#a09078',claw:'#d0c4a8'},
+ {id:'steppe',name:'Pale Steppe Grey',w:2,base:'#7a6c58',light:'#9e9078',shade:'#584c3e',dark:'#2e271f',muzzle:'#cab89a',bib:'#b2a288',claw:'#d6caae'},
+ {id:'brown',name:'Brownish Grey',w:1,base:'#62503c',light:'#84705a',shade:'#45372a',dark:'#241c15',muzzle:'#b4a080',bib:'#98846a',claw:'#ccbea0'}];
 // ---------------------------------------------------------------- Malaienbär (Bauart A, B9): Borneo-Sonnenbär und Malaienbär
 // Echtes Tier: breiter runder Kopf, kurze breite helle Schnauze, die bis unter die Augen reicht, winzige runde Ohren tief an der Seite,
 // kleine Augen, Stirn in Falten, kurzes glattes Fell (keine Nackenzotteln), sehr lange Zunge (beim Lecken weit heraus), lose Nackenhaut
