@@ -617,4 +617,119 @@ BAER.COATS.polar=[
 BAER.COATS.pizzly=[
  {id:'cream',name:'Cream, Brown Legs',w:4,base:'#e0d1ae',light:'#efe4c8',shade:'#c0ae86',dark:'#7e6a4c',muzzle:'#c9ae86',leg:'#8a6a48',ring:'#9a7a56',nose:'#14100d',claw:'#3a3028'},
  {id:'tawny',name:'Tawny',w:2,base:'#cdb68a',light:'#e0cda6',shade:'#a99368',dark:'#6a5638',muzzle:'#b89a70',leg:'#765838',ring:'#8a6a46',nose:'#14100d',claw:'#3a3028'}];
+// ---------------------------------------------------------------- Urzeit (Bauart I, B15): Höhlenbär, Kurznasenbär, Arctotherium
+// Echtes Tier Höhlenbär (nach Schädelfunden): sehr breiter, hoher Schädel, die Stirn steigt hinter der Schnauze steil und gewölbt an (kuppelförmig),
+// mittellange Schnauze, kleine Augen unter dem Stirnwulst, kleine runde Ohren, zotteliges Fell an Wangen und Nacken.
+BAER.HEADS.cave=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,st=SH.stop,s=SH.shag||1,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6.2+7.6*sn,tooth='#e8dcc0',dome=-9.6-.7*st;// Nasenspitze, Scheitel der Stirnkuppel
+ disk(c,-4.6-1.3*eb+.5*ef,-7.6+1.5*eb-.3*ef,2.3*e*(1-.2*eb),mix(dark,shade,.4));// fernes Ohr (klein)
+ disk(c,-1.4,3.4,7.8,base);disk(c,-.6,-1.6,8.8,base);// breite Backen, sehr breiter hoher Schädel
+ // Profil: Stirn steigt steil und gewölbt aus der Schnauze zur Kuppel, dann flach nach hinten
+ poly(c,[[-3.6,dome+1],[.6,dome],[3.8,dome+.9],[5.8,dome+3],[6.8,-5.4],[7.2,-3.6],[tip-1.4,-3],[tip,-2],[tip+.3,.2],[tip-.6,2.3],[tip-3,3.6],[6,4.8],[2,7],[-3,6.6]],base);
+ seg(c,.4,dome+.6,4,dome+1.4,.8,mix(base,lt,.5));seg(c,5.2,dome+3.2,6.4,-5,.6,mix(base,lt,.35));// Licht auf der Kuppel und der steilen Stirn
+ poly(c,[[7.4,-3.5],[tip-1.4,-2.9],[tip,-1.9],[tip+.2,.2],[tip-.7,2.1],[tip-3,3.3],[7.4,3.8],[6.4,.4]],mz);// Schnauze
+ poly(c,[[5.6,-2.6],[7.6,-3.3],[6.6,.6],[7.4,3.6],[4.8,3.4]],mix(base,mz,.5));
+ if(m<.03){poly(c,[[1,5.4],[6,3.8],[tip-3,3.4],[6.2,5],[2,6.9]],shade);seg(c,tip-.5,1.3,7.4,2.4,.55,mix(dark,'#000000',.3));}
+ else{const jx0=5.6,jy0=2.7,an=m*.78,jl=tip-1.2-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.6,1.1],[tip-.5,2.4],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.4),Y(0,1.4)]],'#3a1512');
+  poly(c,[[jx0+1.5,jy0-.2],[tip-2.6,1.6],[X(jl-2.4,-.9),Y(jl-2.4,-.9)],[X(1.5,.4),Y(1.5,.4)]],'#6e2a25');
+  push(jx0,jy0,an);if(m>.4)poly(c,[[1.4,-.5],[jl-2.2,-1.5],[jl-.9,-1.25],[jl-1.6,-.5],[1.6,.6]],'#b65c53');
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.7],[.6,2.5],[-3.4,2.6]],mix(base,mz,.55));poly(c,[[jl-4.6,-.72],[jl,-1.05],[jl+.5,.5],[jl-2.6,1.7]],mz);
+  poly(c,[[-3.2,1.7],[.6,1.7],[jl-2.6,1],[jl-2.6,1.7],[.6,2.5],[-3.4,2.6]],shade);
+  poly(c,[[jl-2.3,-.95],[jl-1.3,-1.05],[jl-1.7,-2.5]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);rr(c,jl-4.8,-1.25,2,.6,tooth);// Eckzahn, Schneidezahn, breite Mahlzähne
+  pop();}
+ if(lp>.03){poly(c,[[tip-5,2.1],[tip-.7,1.25],[tip-.6,1.2-1.3*lp],[tip-4.8,2-1.2*lp]],'#6a2420');rr(c,tip-4.6,2-.9*lp,1.5,.2+.8*lp,tooth);rr(c,tip-1.5,1.3-.8*lp,.8,.2+.7*lp,tooth);
+  if(lp>.3){seg(c,tip-3.4,-2.9,tip-3.9,-1.4,.5,shade);seg(c,tip-5,-2.9,tip-5.6,-1.3,.5,shade);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-3.1,1.65-.9*lp],[tip-1.9,1.4-.9*lp],[tip-2.3,3.3]],tooth);
+ poly(c,[[tip-1.7,-3+f.nose],[tip+.1,-2.1+f.nose],[tip+.4,-.1+f.nose*.5],[tip-1.1,-.4+f.nose*.5]],'#17100c');// Nase
+ rr(c,3.8,-5.4+.6*lp,3,1.1+.3*lp,shade);// Stirnwulst über dem Auge
+ if(f.blink>.5)rr(c,4.2,-3.6,1.7,.5,dark);else rr(c,4.4,-4.3,1.3,1.3,'#120c08');// kleines Auge unter dem Wulst
+ disk(c,-3.4-1.6*eb+.6*ef,-8.2+1.8*eb-.3*ef,2.6*e*(1-.2*eb),base);disk(c,-3.3-1.6*eb+.7*ef,-7.9+1.8*eb-.3*ef,1.4*e*(1-.3*eb),mix(dark,shade,.5));// nahes Ohr
+ seg(c,-6.8,2,-8.2,5.4+.8*s,1,shade);seg(c,-4.8,4.8,-5.8,7.6+.6*s,1,shade);seg(c,-1.6,6.4,-2.2,8.2+.5*s,.9,mix(shade,dark,.3));// Zotteln an Nacken und Wangen
+};
+BAER.HEADS_FRONT.cave=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,s=SH.shag||1,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0';
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3.4,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.8+dn,sn=3.7+.9*SH.snout;
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(7+1.2*eb)-yw*1.4,y=-7+2*eb-.4*ef;disk(c,x,y,2.6*e*far,base);disk(c,x-sd*.2,y+.3,1.4*e*far,mix(dark,shade,.5));};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ poly(c,[[-7.2,-6.4],[7.2,-6.4],[9.8,-1],[9.4,4.2],[5.6,8],[-5.6,8],[-9.4,4.2],[-9.8,-1]],base);disk(c,0,-2.2,8.8,base);// sehr breiter, hoher Schädel
+ rr(c,ex-3.4,-9.2,6.8,1,mix(base,lt,.45));// Licht auf der Kuppel
+ poly(c,[[-8.8,4.6],[-5.2,8],[5.2,8],[8.8,4.6],[5.6,6.6],[-5.6,6.6]],shade);
+ for(const sd of [-1,1])seg(c,sd*9.2,3,sd*10.2,6.4+.6*s,1,shade);// Zotteln an den Wangen
+ poly(c,[[ex-2.2,-4.4],[ex+2.2,-4.4],[mx+2.8,my-2.6],[mx-2.8,my-2.6]],mix(base,mz,.45));// Nasenrücken unter der steilen Stirn
+ disk(c,mx,my,sn,mz);poly(c,[[mx-sn+.6,my],[mx+sn-.6,my],[mx+sn-1.6,my+sn-.2],[mx-sn+1.6,my+sn-.2]],mz);
+ if(m>=.03){const h=1+4.4*m;rr(c,mx-2.6,my+1.2,5.2,h,'#3a1512');if(m>.4)rr(c,mx-1.3,my+1.2+h*.5,2.6,h*.5,'#b65c53');
+  rr(c,mx-2.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx+1.6,my+1.2,1,1+1.3*m,tooth);rr(c,mx-2.2,my+.4+h,.9,.9,tooth);rr(c,mx+1.3,my+.4+h,.9,.9,tooth);
+  rr(c,mx-3,my+1.2+h,6,1.7,mix(base,mz,.55));}
+ else{rr(c,mx-.4,my+.4,.9,1.8,mix(dark,'#000000',.3));rr(c,mx-2.2,my+2,4.4,.8,mix(dark,'#000000',.3));}
+ if(lp>.03){rr(c,mx-2.8,my+1,5.6,.4+1*lp,'#6a2420');rr(c,mx-2.6,my+1.2,5.2,.3+.7*lp,tooth);rr(c,mx-2.7,my+1.2,1,.8+1.2*lp,tooth);rr(c,mx+1.7,my+1.2,1,.8+1.2*lp,tooth);}
+ rr(c,mx-1.8,my-2+f.nose*.5,3.6,2.2,'#17100c');rr(c,mx-.9,my+.1+f.nose*.5,1.8,.7,'#17100c');
+ for(const sd of [-1,1]){const x=ex+sd*4.1-.6;rr(c,x-.8,-4.8+.6*lp,2.8,1.1+.3*lp,shade);if(f.blink>.5)rr(c,x-.2,-3,1.6,.5,dark);else rr(c,x,-3.6,1.3,1.3,'#120c08');}// Stirnwulst, Augen
+};
+// Echtes Tier Kurznasenbär (Arctodus) und Arctotherium (beide mit dem Brillenbären verwandt): kurzes, breites Gesicht, die Schnauze ist kurz
+// aber hoch und breit, große Nase, hoher gewölbter Schädel mit kurzem Stirnabsatz, Augen weiter vorn, mittelgroße runde Ohren. Kurznasenbär
+// mit heller Brille um die Augen (Fellfarbe ring), wie beim Brillenbären; Arctotherium ohne.
+BAER.HEADS.arcto=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,sn=SH.snout,st=SH.stop,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear);
+ const tip=6.8+7.6*sn,tooth='#e8dcc0',mzS=mix(mz,shade,.45),ring=col.ring;
+ disk(c,-3.8-1*eb+.4*ef,-7.6+1.2*eb,2.6*e*(1-.2*eb),mix(dark,shade,.4));// fernes Ohr
+ disk(c,-1,3.4,7.6,base);disk(c,0,-.8,8.4,base);// breite Backen, hoher runder Schädel
+ // Profil: hohe Kuppel, kurzer Stirnabsatz, kurze, hohe Schnauze mit tiefem Kinn
+ poly(c,[[-2,-9.2],[2.4,-9.4],[5.2,-7.8],[6.8,-5.4-.3*st],[7.6,-3.6],[tip-1,-3.3],[tip+.2,-2.1],[tip+.5,.6],[tip-.4,3],[tip-2.6,4.4],[6,5.6],[2,7.4],[-3,6.8]],base);
+ seg(c,1.4,-9,4.6,-8,.7,mix(base,lt,.45));// Licht auf der Kuppel
+ poly(c,[[7.4,-3.7],[tip-1,-3.2],[tip+.1,-2.1],[tip+.4,.6],[tip-.5,2.8],[tip-2.6,4.2],[6.8,4.6],[6,.6]],mz);// breite, kurze Schnauze
+ poly(c,[[6,.6],[6.8,4.6],[tip-2.6,4.2],[tip-2,5.2],[6.4,5.8],[4.6,3.6]],mzS);// tiefes Kinn im Schatten
+ if(m<.03)seg(c,tip-.4,1.8,6.6,3,.6,mix(dark,'#000000',.3));
+ else{const jx0=5.4,jy0=3,an=m*.8,jl=tip-1-jx0,ca=Math.cos(an),sa=Math.sin(an),X=(x,y)=>jx0+x*ca-y*sa,Y=(x,y)=>jy0+x*sa+y*ca;
+  poly(c,[[jx0-1,jy0-.9],[tip-.4,1.4],[tip-.3,2.8],[X(jl,-1.2),Y(jl,-1.2)],[X(0,1.6),Y(0,1.6)]],'#3a1512');
+  push(jx0,jy0,an);if(m>.4)poly(c,[[1.4,-.5],[jl-1.8,-1.4],[jl-.7,-1.2],[jl-1.4,-.4],[1.6,.6]],'#b65c53');
+  poly(c,[[-1.6,-.3],[jl,-1.05],[jl+.6,.7],[jl-2.4,2],[.6,2.8],[-3.4,2.8]],mzS);poly(c,[[jl-4.2,-.72],[jl,-1.05],[jl+.6,.7],[jl-2.4,2]],mz);
+  poly(c,[[jl-2.4,-.95],[jl-1.2,-1.05],[jl-1.7,-2.8]],tooth);rr(c,jl-.9,-1.6,.7,.7,tooth);rr(c,jl-4.4,-1.25,1.8,.6,tooth);// großer Eckzahn
+  pop();}
+ if(lp>.03){poly(c,[[tip-4.6,2.4],[tip-.5,1.6],[tip-.4,1.5-1.3*lp],[tip-4.4,2.3-1.2*lp]],'#6a2420');rr(c,tip-4.3,2.3-.9*lp,1.4,.2+.8*lp,tooth);rr(c,tip-1.4,1.6-.8*lp,.8,.2+.7*lp,tooth);
+  if(lp>.3){seg(c,tip-3,-2.9,tip-3.5,-1.4,.5,mzS);seg(c,tip-4.4,-3,tip-5,-1.4,.5,mzS);}}
+ if(m>=.03||lp>.03)poly(c,[[tip-2.9,1.95-.9*lp],[tip-1.7,1.7-.9*lp],[tip-2.2,3.8]],tooth);// großer Eckzahn oben
+ poly(c,[[tip-1.9,-3.4+f.nose],[tip+.4,-2.4+f.nose],[tip+.7,.2+f.nose*.5],[tip-1.3,-.3+f.nose*.5]],'#141010');// große Nase
+ if(ring){const rg=mix(ring,base,.35);poly(c,[[2.4,-6],[5,-6.4],[6.4,-4.6],[6.2,-2.6],[4.8,-1.6],[2.6,-1.8],[1.8,-3.6]],rg);seg(c,6,-4.4,tip-2.8,-3.1,.7,mix(rg,mz,.4));// helle Brille, Steg
+  poly(c,[[3.1,-5.1],[5,-5.4],[5.8,-4],[5,-2.5],[3.3,-2.6],[2.7,-3.8]],base);}
+ if(f.blink>.5)rr(c,3.8,-3.8,1.6,.5,shade);else{rr(c,4,-4.4,1.3,1.3,'#0c0806');rr(c,4.4,-4.4,.5,.5,'#7a6a58');}// Auge weiter vorn
+ seg(c,2.8,-5.8+.5*lp,5.6,-6+.5*lp,.6,shade);// Braue
+ {const x=-2.8-1.4*eb+.5*ef,y=-8+1.6*eb-.3*ef,r=2.8*e*(1-.2*eb);disk(c,x,y,r,base);disk(c,x+.2,y+.3,1.5*e*(1-.3*eb),mix(dark,shade,.5));}// nahes Ohr
+ if(SH.shag>.3){seg(c,-6.8,1.8,-7.8,5,.9,shade);seg(c,-4.8,4.6,-5.6,7.4,.9,shade);}else seg(c,-6.6,2,-7.2,4.6,.8,shade);// Nackenfell (kurz)
+};
+BAER.HEADS_FRONT.arcto=(c,D,SH,col,o)=>{const base=col.base,dark=col.dark,shade=col.shade,mz=col.muzzle,lt=col.light,e=SH.ear,f=o.f||F0,m=f.mouth,lp=f.lip,eb=Math.max(0,-f.ear),ef=Math.max(0,f.ear),tooth='#e8dcc0',ring=col.ring;
+ const yw=Math.max(-1,Math.min(1,o.yaw||0)),mx=yw*3,ex=yw*2.2,dn=Math.max(0,Math.min(2.2,-(o.pitch||0)*4)),my=2.4+dn,sn=4+.8*SH.snout,W=9.4;
+ const ear=(sd)=>{const far=sd*yw<0?1-.25*Math.abs(yw):1,x=sd*(6.8+1*eb)-yw*1.4,y=-6.8+1.6*eb-.4*ef,r=2.8*e*far;disk(c,x,y,r,base);disk(c,x-sd*.2,y+.3,1.5*e*far,mix(dark,shade,.5));};
+ ear(yw>0?-1:1);ear(yw>0?1:-1);
+ poly(c,[[-7,-6.2],[7,-6.2],[W,-1],[W-.2,4.6],[5.8,8],[-5.8,8],[-W+.2,4.6],[-W,-1]],base);disk(c,0,-1.8,8.6,base);// breiter, hoher Kopf
+ rr(c,ex-3,-9.6,6,1,mix(base,lt,.4));
+ poly(c,[[-8.6,4.8],[-5.4,8],[5.4,8],[8.6,4.8],[5.8,6.8],[-5.8,6.8]],shade);
+ const rg=ring&&mix(ring,base,.35);for(const sd of [-1,1]){const x=ex+sd*3.8;if(ring){poly(c,[[x-1.8,-5.4],[x+1.8,-5.4],[x+2.3,-3],[x+1.7,-1.2],[x-1.7,-1.2],[x-2.3,-3]],rg);rr(c,x-1.2,-4.4,2.4,2.4,mix(base,dark,.2));}}
+ if(ring)rr(c,ex-1.6,-3.8,3.2,1,rg);// Steg der Brille
+ poly(c,[[mx-4+ex*.2,-1.6],[mx+4+ex*.2,-1.6],[mx+sn+.4,my],[mx+sn-.8,my+sn],[mx-sn+.8,my+sn],[mx-sn-.4,my]],mz);// kurze, breite Schnauze
+ if(m>=.03){const h=1+4.4*m;rr(c,mx-2.8,my+1.4,5.6,h,'#3a1512');if(m>.4)rr(c,mx-1.4,my+1.4+h*.5,2.8,h*.5,'#b65c53');
+  rr(c,mx-2.8,my+1.4,1.1,1.4+1.4*m,tooth);rr(c,mx+1.7,my+1.4,1.1,1.4+1.4*m,tooth);rr(c,mx-3.2,my+1.4+h,6.4,1.8,mix(mz,shade,.45));}
+ else{rr(c,mx-.4,my+.6,.9,1.6,mix(dark,'#000000',.3));rr(c,mx-2.6,my+2.2,5.2,.8,mix(dark,'#000000',.3));}
+ if(lp>.03){rr(c,mx-3,my+1.2,6,.4+1*lp,'#6a2420');rr(c,mx-2.8,my+1.4,5.6,.3+.7*lp,tooth);rr(c,mx-2.9,my+1.4,1.1,.8+1.3*lp,tooth);rr(c,mx+1.8,my+1.4,1.1,.8+1.3*lp,tooth);}
+ rr(c,mx-2.2,my-2.2+f.nose*.5,4.4,2.6,'#141010');rr(c,mx-1,my+.3+f.nose*.5,2,.7,'#141010');// große Nase
+ for(const sd of [-1,1]){const x=ex+sd*3.8-.6;if(f.blink>.5)rr(c,x-.2,-3.1,1.6,.5,shade);else{rr(c,x,-3.8,1.3,1.3,'#0a0808');rr(c,x+.4,-3.8,.5,.5,'#7a6a58');}}
+};
+// Arctotherium: heller Kehlfleck (Fellfarbe bib); von der Seite ein Fleck an der Kehle unter dem Kinn, von vorn unter dem Kinn ein Latz
+BAER.MARKS.arcto=(c,g)=>{const {col,bc,x0,y0,x1,y1,w0,w1,gy,seed}=g;if(!col.bib)return;const cr=col.bib,crS=mix(cr,col.shade,.4),side=Math.abs(bc),hs=g.SH.headS,sz=.85+.3*hrK(31,seed);
+ const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1;let px=-dy/l,py=dx/l;if(py>0){px=-px;py=-py;}// px,py zum Nacken, die Kehle liegt gegenüber
+ const K=(u,o)=>{const w=(w0+(w1-w0)*u)/2;return [x0+dx*u-px*(w-o),gy(y0+dy*u-py*(w-o))];};
+ if(side>.5){const a=K(.92,.3),b=K(.62,.3),cc=K(.62,3.4*sz),d=K(.88,2.6*sz);poly(c,[a,b,cc,d],cr);seg(c,cc[0],cc[1],d[0],d[1],.6,crS);}
+ else{const k=1-side*.6,cx=(x0+x1)/2+bc*2,top=y1+7.6*hs,R=4*sz;poly(c,[[cx-R*1.2*k,top],[cx+R*1.2*k,top],[cx+R*.8*k,top+R*1.3],[cx,top+R*1.7],[cx-R*.8*k,top+R*1.3]],cr);}
+};
+// Fell: Höhlenbär braun und zottelig mit hellem Bauch (bib = Bauch); Kurznasenbär kurz und graubraun mit heller Brille (ring);
+// Arctotherium dunkelbraun mit hellem Kehlfleck (bib)
+BAER.COATS.cave=[
+ {id:'brown',name:'Shaggy Brown',w:5,base:'#6a4b30',light:'#8e6c48',shade:'#4a3320',dark:'#291b10',muzzle:'#9a7c5a',bib:'#a3865f',claw:'#d4c4a0'},
+ {id:'dark',name:'Dark Brown',w:3,base:'#523a28',light:'#73563c',shade:'#3a291c',dark:'#1f150d',muzzle:'#866a4c',bib:'#8e7454',claw:'#cbbb98'},
+ {id:'grey',name:'Grey Brown',w:2,base:'#6c5c4a',light:'#8e7e6a',shade:'#4c4034',dark:'#2a231c',muzzle:'#9a8a74',bib:'#a69680',claw:'#d4c8ae'}];
+BAER.COATS.shortfaced=[
+ {id:'greybrown',name:'Grey Brown',w:5,base:'#7a6650',light:'#9c8870',shade:'#58483a',dark:'#2e251c',muzzle:'#a8947a',ring:'#d2c2a0',claw:'#cfc0a2'},
+ {id:'tawny',name:'Tawny',w:3,base:'#86694a',light:'#a88a66',shade:'#614b34',dark:'#33271a',muzzle:'#b09676',ring:'#dccaa4',claw:'#cfc0a2'},
+ {id:'dark',name:'Dark Grey',w:1,base:'#5c5246',light:'#7c7062',shade:'#423a31',dark:'#221e19',muzzle:'#90826e',ring:'#c4b698',claw:'#c8baa0'}];
+BAER.COATS.arctotherium=[
+ {id:'dark',name:'Dark Brown',w:5,base:'#4c3626',light:'#6c503a',shade:'#35251a',dark:'#1b120c',muzzle:'#7e6448',bib:'#c8b08a',claw:'#c8b896'},
+ {id:'black',name:'Blackish Brown',w:2,base:'#3a2a20',light:'#594232',shade:'#281d16',dark:'#130d09',muzzle:'#6e5640',bib:'#bca47e',claw:'#c2b292'}];
 })();

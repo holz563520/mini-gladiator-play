@@ -166,6 +166,18 @@ if(!B19_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
  SHAPES_BY.cantabrian={L:39.5,leg:1.03,bulk:.91,hump:3.7,legMix:.45,headS:1.05,snout:.98,ear:1.06,stop:1.05,claw:3.1,shag:.85,legW:.94,tail:.9};
  SHAPES_BY.marsican={L:40.5,leg:.97,bulk:.99,hump:3.5,belly:.4,headS:1.14,snout:.8,ear:.96,stop:1.4,claw:3.2,shag:.95,legW:.98};
  SHAPES_BY.pyrenean={L:41.5,leg:1,bulk:.97,hump:4,legMix:.55,headS:1.08,snout:.95,ear:1,stop:1.12,claw:3.3,legW:.97};}
+// B15 Urzeit (Bauart I): Höhlenbär: sehr breiter Schädel mit steiler, gewölbter Stirn (Kopf BAER.HEADS.cave), hohe Schultern und abfallender
+// Rücken (rump negativ: Becken tiefer als beim Braunbären, nur im Stand gelesen), kurze dicke Beine, zottelig, heller Bauch (lightBelly: der
+// Bauchstreifen nimmt die Fellfarbe bib statt des Schattens, nur gelesen, wenn die Sorte es setzt). Kurznasenbär: sehr lange Beine, kurzer
+// Rumpf, kurzes breites Gesicht mit hohem Schädel (Kopf BAER.HEADS.arcto), kurzes Fell, helle Brille (Fellfarbe ring). Arctotherium: Bauart
+// Kurznasenbär, noch massiger, tiefer Brustkorb, heller Kehlfleck (BAER.MARKS.arcto). szK: Zeichenmaß, damit die Schulterhöhe trotz der langen
+// bzw. kurzen Beine der Tabelle entspricht (nur gelesen, wenn die Sorte es setzt).
+const CAVE={head:'cave',lightBelly:1,szK:.97,L:44,leg:.9,bulk:1.12,hump:6.4,rump:-2.6,belly:1,neck:11,headS:1.2,snout:.86,ear:.75,stop:1.9,claw:3.4,shag:1.7,legW:1.2,tail:.8};
+const ARCTO={head:'arcto',szK:.88,L:39,leg:1.34,bulk:.96,hump:2.2,belly:.2,neck:13.5,headS:1.12,snout:.55,ear:.9,stop:1.6,claw:3.6,shag:.35,legW:1.06,tail:.6};
+// Notausschalter ?baerB15=0: Höhlenbär, Kurznasenbär und Arctotherium gelten wieder als nicht gebaut (alter Stand)
+const B15_OFF=typeof location!=='undefined'&&/[?&]baerB15=0/.test(location.search);
+if(!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){SHAPES_BY.cave=CAVE;SHAPES_BY.shortfaced=ARCTO;
+ SHAPES_BY.arctotherium={...ARCTO,mark:'arcto',szK:.85,L:43,leg:1.24,bulk:1.16,hump:3,belly:1.4,neck:13,headS:1.2,snout:.62,ear:.85,stop:1.4,claw:4,shag:.6,legW:1.16};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
@@ -198,7 +210,7 @@ function create(breedId='brown',seed=(Math.random()*4294967296)>>>0){const B=bre
 // Talent wie DOG.talent: 63 ist der Durchschnitt der Sorte
 const talent=D=>{const B=breed(D.breed);return Math.round(cl(63+3.5*STATS.reduce((a,[k])=>a+(D.caps[k]-B.werte[k]),0)/STATS.length,1,99));};
 // Zeichenmaß: 47 Einheiten Schulterhöhe = Bezugsbär (105 cm)
-const params=D=>({sz:D.height/(47*CM)});
+const params=D=>{const k=shapeOf(D).szK;return {sz:k?D.height/(47*CM)*k:D.height/(47*CM)};};// szK (B15): nur Sorten, die es setzen
 BAER.create=create;BAER.sizeOf=sizeOf;BAER.talent=talent;BAER.params=params;
 // Bühnenfigur: ein Bär mit Haltung (wird vom Editor und später von Kampf und Käfig benutzt)
 BAER.actor=(D,mode='stand')=>({id:D.id,bear:D,P:params(D),mode,pose:null,queue:[]});
@@ -418,7 +430,7 @@ function drawBear(c,a,px,py,k,face,opt={}){const D=a.bear,col=D.appearance.color
  const HX=bc*R.nbx+F*ch*(R.hcx-R.nbx),nw=24*bk;M[0]=1;M[4]=0;limb(c,bc*(sx+Tx*1),Math.min(sy+Ty*1,-nw/2),HX,Math.min(R.hcy,-7.75*SH.headS),nw,15.5*SH.headS,base);
  lay(0);
  // Schattierung: Bauch dunkler, Rücken und Buckel heller
- if(strip)poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*3.4,gy(y+Ny*3.4)]).concat(bot.slice(1,n).reverse()),shade);
+ if(strip)poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*3.4,gy(y+Ny*3.4)]).concat(bot.slice(1,n).reverse()),SH.lightBelly&&col.bib?col.bib:shade);// lightBelly (B15 Höhlenbär): heller Bauch
  if(strip)poly(c,top.slice(2,n).concat(top.slice(2,n).reverse().map(([x,y],i)=>{return [x-Nx*2,y-Ny*2];})),light+'90');
  // Zotteln: am Bauch hängend, am Rücken und Buckel abstehend (fest je Bär, flimmert nicht)
  if(SH.shag>0&&strip){const s=SH.shag;for(let i=1;i<n;i++){const [x,y]=bot[i],h=hrand(i*3.7+seed);if(y<G-1){seg(c,x,y-.6,x-1.3-h+qx*(.5+h),gy(y+.9*s+h*s),.9,shade);seg(c,x+1.8,y-.6,x+.8-h+qx*(.4+h),gy(y+.6*s+h*.8*s),.8,mix(shade,dark,.4));}

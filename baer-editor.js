@@ -53,10 +53,10 @@ function schatten(c,x,gy,k,art){c.save();c.translate(x,gy);c.scale(k/B.CM,k/B.CM
  else if(art==='hund'){R(-36,40,70,30);R(-34,0,10,44);R(22,0,10,44);R(26,62,24,22);R(46,64,16,11);R(-48,60,14,6);}
  else{R(-80,66,140,50);R(-76,0,18,72);R(38,0,18,72);K(72,112,30);R(86,92,30,24);R(-112,92,34,8);R(-116,50,8,46);}
  c.restore();}
-function buehne(){const cv=$('buehne'),c=cv.getContext('2d'),W=cv.width,H=cv.height,gy=H-46,ver=$('vergleich').checked,k=Math.min((H-90)/(240/B.CM),ver?W/(585/B.CM):99),cm=k/B.CM,t=ED.T;c.imageSmoothingEnabled=false;
+function buehne(){const cv=$('buehne'),c=cv.getContext('2d'),W=cv.width,H=cv.height,gy=H-46,ver=$('vergleich').checked,big=Math.max(1,(ED.actor.bear.upright||0)/270),k=Math.min((H-90)/(240/B.CM),ver?W/(585/B.CM):99)/big,cm=k/B.CM,t=ED.T;c.imageSmoothingEnabled=false;// big (B15): sehr große Bären (ab 270 cm aufgerichtet) ganz zeigen
  c.fillStyle='#cdbb96';c.fillRect(0,0,W,H);c.fillStyle='#8a7350';c.fillRect(0,gy,W,H-gy);
  // Höhenlinien alle 50 cm
- c.font='11px Georgia';for(let h=50;h<=250;h+=50){const y=gy-h*cm;if(y<8)break;c.fillStyle='#b3a07a';c.fillRect(0,y,W,1);c.fillStyle='#7c6b4c';c.fillText(h+' cm',4,y-2);}
+ c.font='11px Georgia';for(let h=50;h<=450;h+=50){const y=gy-h*cm;if(y<8)break;c.fillStyle='#b3a07a';c.fillRect(0,y,W,1);c.fillStyle='#7c6b4c';c.fillText(h+' cm',4,y-2);}
  const bx=ver?470*cm:W*.5;
  if(ver){schatten(c,62*cm,gy,k,'mensch');schatten(c,150*cm,gy,k,'hund');schatten(c,290*cm,gy,k,'loewe');c.fillStyle='#5a4c36';c.fillText('Mensch 180 cm',62*cm-36,gy+16);c.fillText('Hund 75 cm',150*cm-28,gy+16);c.fillText('Löwe 120 cm',290*cm-30,gy+16);}
  B.draw(c,ED.actor,bx,gy,k,ED.face,{time:t});
