@@ -72,6 +72,7 @@ KA.kfiguren=function(wunsch,basis,v){return frage('kfiguren','wunsch',wunsch,bas
 KA.knah=function(wunsch,basis,v){return frage('knah','wunsch',wunsch,basis,v);};
 KA.ksitz=function(wunsch,basis,v){return frage('ksitz','wunsch',wunsch,basis,v);};      // N12i1c2: Sitzbilder (sitzbild.js) fürs Spiel
 // N9c: Gesicht und Figur der Stadtleute (kampfkern.js KK.leutebild). wunsch {gs:[g …]} → {bilder:[{gesicht, figur}|null …]}
+KA.hblatt=function(wunsch,basis,v){return frage('hblatt','wunsch',wunsch,basis,v);};      // N12k2c2: Rennhundblätter (hundblatt.js)
 KA.leutebild=function(wunsch,basis,v){return frage('leutebild','wunsch',wunsch,basis,v);};
 // G9b: Fingerabdruck eines Ergebnisses für die Gleichheitsprobe (Sieger, Zeit, je Kämpfer Zustand, Verletzungen und Daten nach dem Kampf)
 KA.abdruck=function(e){var s=JSON.stringify([e.sieger,e.zeit,e.einheiten.map(function(u){return [u.key,u.tot,u.unten,u.leben,u.kills,u.verletzungen,u.ursache,u.g];})]),h=0x811c9dc5;

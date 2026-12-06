@@ -14,6 +14,7 @@
 // N11b4b: Brücken (brueckefp.js, mit fpwelt.js geladen): Deck, Geländer, Pfeiler; oben laufen (cam.e), darunter durch; Arbeiter und Karren oben auf Deckhöhe.
 // N12i1b2: Theater des Parks als Höhenfeld wie die Arena (daten/theater-fp.json, w.anlT), Gäste sitzen auf ihren Reihen, Antippen zeigt die Objektkarte. Notausschalter ?n12i1b2=0.
 // AR2c2: Zuschauer kommen mit (KARTE.bewegte, Lage wie auf der Karte), Bild je nach Blick von vorn, hinten oder der Seite; fehlende Blätter bestellt die Karte nach. Notausschalter ?ar2c2=0.
+// N12k2c2: Dog Track als Höhenfeld (daten/rennbahn-fp.json), Zuschauer an Bande und auf den Stufen, Rennhunde mit Bildern aus 1.0. Notausschalter ?n12k2c2=0.
 // N12k4c2: Arena Baths und Oil & Massage als Höhenfeld (daten/bad-fp.json), Badegäste und Kämpfer im Becken ohne Beine, Dampf als festes Bild. Notausschalter ?n12k4c2=0.
 var AT3FP=(function(){
 'use strict';
@@ -66,7 +67,22 @@ function thLaden(){if(TH_AUS||!thListe().length)return Promise.resolve(null);if(
 function theater(){var T=thListe(),R=[];if(T.length){if(!THFP)thLaden();else
  T.forEach(function(e){var b=e.b,id=TH_BILD[b.dreh&3],L=THFP.lagen[id];if(!L)return;var X=(e.k.x0+b.x)%WX;if(X<0)X+=WX;R.push({id:id,x:X,y:e.k.y0+b.y,w:L.fw,h:L.fh,fp:L})})}
  bdListe().forEach(function(e){if(!BDFP){bdLaden();return}var b=e.b,id=b.id+BD_DREH[b.dreh&3],L=BDFP.lagen[id];if(!L||R.length>=8)return;var X=(e.k.x0+b.x)%WX;if(X<0)X+=WX;R.push({id:id,x:X,y:e.k.y0+b.y,w:L.fw,h:L.fh,fp:L,bad:b.id})});      // N12k4c2
+ rbListe().forEach(function(e){if(!RBFP){rbLaden();return}var b=e.b,id=RB_BILD[b.dreh&3],L=RBFP.lagen[id];if(!L||R.length>=8)return;var X=(e.k.x0+b.x)%WX;if(X<0)X+=WX;R.push({id:id,x:X,y:e.k.y0+b.y,w:L.fw,h:L.fh,fp:L,rb:1})});      // N12k2c2
  return R.length?R:null}
+// N12k2c2: Dog Track in First Person wie Bad und Theater: Höhenfeld je Lage aus daten/rennbahn-fp.json (tools/at3-rennbahn.py --fp, derselbe Bauplan wie Bild,
+// Spuren und Stehplätze), einmal geladen, sobald eine fertige Rennbahn im Park steht (zusammen mit Theatern und Bädern höchstens 8). Zuschauer stehen auf Gang und
+// Stufen (Höhe aus der Meldung), die Hunde laufen ihre Spuren mit den Bildern aus 1.0 (rennhunde.js fp, Blatt aus dem Kampfkern). Notausschalter ?n12k2c2=0.
+var RB_AUS=/[?&](n12k2c2|n12k2c)=0/.test(location.search),RBFP=null,RBFP_L=null,RB_BILD=['rennbahn-hund','rennbahn-hund-i','rennbahn-hund-hinten','rennbahn-hund-hinten-i'];
+function rbListe(){var S=!RB_AUS&&window.AT3SPIEL,k=S&&S.komplett;return k&&k.bauten?k.bauten.filter(function(b){return b.id==='racetrack'&&b.fertig}).slice(0,4).map(function(b){return{b:b,k:k}}):[]}
+function rbLaden(){if(RB_AUS||!rbListe().length)return Promise.resolve(null);if(RBFP_L)return RBFP_L;
+ RBFP_L=(P.o.json?P.o.json('daten/rennbahn-fp.json'):fetch('daten/rennbahn-fp.json').then(function(r){return r.ok?r.json():null})).then(function(j){RBFP=j&&j.format==='at3-rennbahn-fp'?j:null;if(RBFP)bauNeu();return RBFP}).catch(function(){RBFP_L=null;return null});return RBFP_L}
+// Rennhunde: Seitenbild aus dem Blatt (Reihe 0 nach rechts, 1 nach links, Bild 0–7 Galopp, 8 Stehen), Decke in der Spurfarbe mitten auf den Rücken; je Hund, Bild und Spur einmal gemerkt
+var RHB=new Map();
+function rhBild(h,c,x,y){var K=P.o.karte,B=K&&K.rennhundBild?K.rennhundBild(h.id):null;if(!B)return null;var dx=c.x-x,dy=c.y-y,re=-Math.cos(h.r)*Math.sin(c.a)+Math.sin(h.r)*Math.cos(c.a);
+ var row=re>=0?0:1,fr=h.lauf?(Math.floor(performance.now()/80)+h.k)&7:8,key=h.id+':'+row+':'+fr+':'+h.k,o=RHB.get(key);if(o&&o.B===B)return o.nb;
+ var w=B.fw,hh=B.fh,px=new Uint8Array(w*hh),x0=fr*w,y0=row*hh;for(var j=0;j<hh;j++)for(var i=0;i<w;i++)px[j*w+i]=B.p64[(y0+j)*B.w+x0+i];
+ var dk=B.decke&&B.decke[h.k%B.decke.length];if(dk!=null&&B.rk){var rx=row?w-1-B.rk[0]:B.rk[0],ry=B.rk[1];for(j=-1;j<=1;j++)for(i=-2;i<=1;i++){var q=(ry+j)*w+rx+i;if(q>=0&&q<px.length&&px[q]!==255)px[q]=dk}}
+ var nb={w:w,h:hh,ax:B.ax,ay:B.ay,px:px,k:'rh'+key};if(RHB.size>400)RHB.clear();RHB.set(key,{B:B,nb:nb});return nb}
 // N12k4c2: Arena Baths und Oil & Massage in First Person wie das Theater: Höhenfeld je Lage aus daten/bad-fp.json (tools/at3-bad.py --fp, derselbe Bauplan wie Bild und
 // Plätze), einmal geladen, sobald ein fertiges Bad oder eine Massage im Park steht (zusammen mit Theatern höchstens 8). Gäste und Kämpfer im Becken (Rolle -11/-21) nur
 // als Oberkörper auf der Wasserfläche (keine Beine), Dampf als festes Bild (Kartei bad-dampf) an den Abzügen und an der Tür der heißen Räume. Notausschalter ?n12k4c2=0.
@@ -81,6 +97,8 @@ function bdDampf(w,aus){if(BD_AUS||!w.anlT||!P.o.objekte||!P.o.objekte['bad-damp
  w.anlT.forEach(function(A){var m=/^arena-bath(-vorn|-hinten)(-i)?$/.exec(A.id||'');if(!m)return;var d=BD_DREH.indexOf(m[1]+(m[2]||'')),Wd=12;
   BD_DAMPF.forEach(function(q){var a=q[0],b=q[1],u=d===0?a:d===1?b:d===2?a:Wd-b,v=d===0?b:d===1?a:d===2?Wd-b:a,x=(A.i0+(A.n-1)/2)/4-Wd/2+u,y=(A.j0+(A.n-1)/2)/4-Wd/2+v;      // A.i0/j0: Ecke des Höhenfelds in ¼ Feld (fpausschnitt.js anlage)
    if(x<0||y<0||x>=N||y>=N)return;aus.push({art:'bad-dampf',x:x,y:y,z:A.base+q[2]/32,r:0})})})}
+// N12k2c2: Höhe auf der Rennbahn: Grund der Anlage + Höhe aus der Meldung (Bahn 2, Gang 3, Stufen in Kartenpunkten)
+function rbZ(w,x,y,dz){var L=w.anlT;for(var k=0;k<L.length;k++){var A=L[k];if(RB_BILD.indexOf(A.id)<0)continue;var ai=Math.round(x*4)-A.i0,aj=Math.round(y*4)-A.j0;if(ai>=0&&aj>=0&&ai<A.n&&aj<A.n&&A.h[aj*A.n+ai]!==255)return A.base+dz/32}return null}
 // Höhe eines Parkgasts im Theater: sitzend auf der Sitzfläche seiner Reihe (Meldung dz = Sitzfläche − 4 Kartenpunkte), gehend nie unter dem Höhenfeld (Bühne, Treppen)
 function thZ(w,x,y,e,F){var L=w.anlT;if(!L||e.dz==null)return null;for(var k=0;k<L.length;k++){var A=L[k],ai=Math.round(x*4)-A.i0,aj=Math.round(y*4)-A.j0;
   if(ai>=0&&aj>=0&&ai<A.n&&aj<A.n&&A.h[aj*A.n+ai]!==255){var b=A.base+e.dz;return e.sitzt?b+4/32:Math.max(F.hoehe(w,x,y),b)}}return null}
@@ -100,7 +118,7 @@ function platz(w,x,y){var F=window.AT3_FPW;for(var r=0;r<30;r++)for(var dy=-r;dy
 function an(o){P.o=o;var k=o.karte.kamera();
  if(!k||k.globus)return Promise.reject(new Error('globe'));
  var ox=Math.floor(k.x)-MITTE,oy=Math.floor(k.y)-MITTE,am=anlMitte(k.x,k.y);if(am){ox=am.ox;oy=am.oy}P.holt=true;
- return Promise.all([anlFp(),thLaden(),bdLaden()]).then(function(){return holen(ox,oy)}).then(function(r){var w=annehmen(r),lx=k.x-w.ox,ly=k.y-w.oy;if(lx<0)lx+=WX;var p=platz(w,lx,ly);P.holt=false;
+ return Promise.all([anlFp(),thLaden(),bdLaden(),rbLaden()]).then(function(){return holen(ox,oy)}).then(function(r){var w=annehmen(r),lx=k.x-w.ox,ly=k.y-w.oy;if(lx<0)lx+=WX;var p=platz(w,lx,ly);P.holt=false;
   if(!p)throw new Error('no ground');
   P.w=w;P.cam={x:p.x,y:p.y,a:-Math.PI/2,z:null};window.AT3_FPW.bewegen(w,P.cam,0,0,1,AUGE);
   groesse();if(!P.eing)eingaben(o.cv);P.an=true;P.neu=true;P.zeiten=[];BEW={};weckerAn();starten();return position()})
@@ -159,11 +177,12 @@ var RICHT=[[1,0],[0,1],[0,-1],[-1,0]];   // Kartenrichtung 0 = +x, 1 = +y, 2 = �
 function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];return false}
  var L=K.bewegte(),F=window.AT3_FPW,aus=[],neu={},c=P.cam,r2=(OPT.sicht+2)*(OPT.sicht+2),geht=false;
  for(var i=0;i<L.length;i++){var e=L[i],x=e.x-w.ox,y=e.y-w.oy;if(x<-WX/2)x+=WX;else if(x>WX/2)x-=WX;if(x<0||y<0||x>=N||y>=N)continue;
-  if(e.typ==='fest'&&w.anlT&&(TH_BILD.indexOf(e.art)>=0||(!BD_AUS&&/^(arena-bath|massage)-(vorn|hinten)(-i)?$/.test(e.art)&&w.anlT.some(function(A){return A.id===e.art}))))continue;      // N12k4c2: Bad und Massage ebenso      // N12i1b2: das Theater steht als Höhenfeld da, nicht noch einmal als Kartenbild
+  if(e.typ==='fest'&&w.anlT&&(TH_BILD.indexOf(e.art)>=0||(!BD_AUS&&/^(arena-bath|massage)-(vorn|hinten)(-i)?$/.test(e.art)&&w.anlT.some(function(A){return A.id===e.art}))||(!RB_AUS&&RB_BILD.indexOf(e.art)>=0&&w.anlT.some(function(A){return A.id===e.art}))))continue;      // N12k2c2: Rennbahn ebenso      // N12k4c2: Bad und Massage ebenso      // N12i1b2: das Theater steht als Höhenfeld da, nicht noch einmal als Kartenbild
   if(e.typ==='fest'&&P.arten&&!P.arten[e.art]&&P.o.objekte&&P.o.objekte[e.art])P.arten[e.art]=P.o.objekte[e.art];      // N12f2c2b: später geladene feste Objekte (Baumeister)
   var key=e.typ+e.id,a=BEW[key],R=RICHT[e.dir&3]||RICHT[0];
   if(!a)a={hx:R[0],hy:R[1],x:x,y:y,weg:0};else{var dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy);if(l>1e-4&&l<2){a.hx=dx/l;a.hy=dy/l;a.weg+=l}else if(!e.geht){a.hx=a.hx*.8+R[0]*.2;a.hy=a.hy*.8+R[1]*.2;var n=Math.hypot(a.hx,a.hy)||1;a.hx/=n;a.hy/=n}}
   a.x=x;a.y=y;neu[key]=a;var nah=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)<r2;if(nah&&(e.geht||a.pose))geht=true;
+  if(e.typ==='rennhund'){if(RB_AUS)continue;var nbh=rhBild(e,c,x,y);if(!nbh)continue;if(e.geht)geht=true;aus.push({art:'besucher',x:x,y:y,z:e.dz!=null&&w.anlT?(rbZ(w,x,y,e.dz)||F.hoehe(w,x,y)):F.hoehe(w,x,y),r:0,bew:true,hx:Math.cos(e.r),hy:Math.sin(e.r),nb:nbh,typ:'rennhund',karte:e.karte});continue}      // N12k2c2
   if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}var zb=(w.anlT&&thZ(w,x,y,e,F))||F.hoehe(w,x,y)+(e.dz||0);if(!BD_AUS&&e.sitzt&&bdBecken(e))zb+=BD_WASSER-(e.dz||0)-4/32;      // N12k4c2: Becken: Hüfte auf der Wasserfläche
   aus.push({art:'besucher',x:x,y:y,z:zb,r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
   var pose=(e.typ==='person'||e.typ==='tier')&&e.geht?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0;if(nah&&pose!==a.pose)geht=true;a.pose=pose;

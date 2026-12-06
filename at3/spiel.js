@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='41bded1a', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c06b0b11', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -83,7 +83,7 @@ function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,inf
 // wenn eine Rennbahn im Komplettbau steht. AT3SPIEL.rennFrage nur für Tests. Notausschalter ?n12k2c=0 ──
 var N12K2C_AUS=/[?&]n12k2c=0/.test(location.search), RH_START=false;
 function rennKarte(id){if(!N12K2C_AUS&&window.AT3RENNHUNDE)window.AT3RENNHUNDE.karte(id,$('karte').innerHTML)}
-function rennStart(){if(N12K2C_AUS||RH_START||!KARTE)return;RH_START=true;skript('rennhunde.js','AT3RENNHUNDE').then(function(){window.AT3RENNHUNDE.start({kern:KERN,karte:KARTE,skript:skript,json:holeJson,esc:esc,sprich:sprich,
+function rennStart(){if(N12K2C_AUS||RH_START||!KARTE)return;RH_START=true;skript('rennhunde.js','AT3RENNHUNDE').then(function(){window.AT3RENNHUNDE.start({kern:KERN,karte:KARTE,skript:skript,json:holeJson,esc:esc,sprich:sprich,anschluss:anschluss,V:V,
   el:function(){return $('karte')},angetippt:function(x){if(x!==undefined)window.AT3SPIEL.angetippt=x;return window.AT3SPIEL.angetippt}})}).catch(function(e){RH_START=false;console.warn('Rennhunde:',e)})}
 window.AT3RENNSTART=rennStart;
 // ── N12k3c2 Tierschau (tierschau.js: Gäste und Pfleger im Weltkern über parkgaeste.js, Frage 'tierschau'; hier Tiere auf der Karte, Tierkarte, Objektkarte von

@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='41bded1a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='c06b0b11', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -786,6 +786,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(!AR2B_AUS&&!AR2C2_AUS&&BESU.size){var B=BINFO,hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;      // AR2c2: Zuschauer (Lage wie auf der Karte), Sitzende schauen zur Mitte
    BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg)return;var hx=lg.th?lg.hx:0,hy=lg.th?lg.hy:0;if(lg.sitzt&&B&&!lg.th){hx=B.cx-lg.x;hy=B.cy-lg.y;var l=Math.hypot(hx,hy)||1;hx/=l;hy/=l}
     L.push({art:'besucher',id:id,x:lg.x,y:lg.y,dir:e.dir|0,geht:lg.geht,typ:'besucher',btyp:e.typ,sitzt:lg.sitzt,hx:hx,hy:hy,dz:lg.dz||0,karte:{id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}})})}
+  if(RENNH&&RENNH.fp)RENNH.fp(RHAPI).forEach(function(h){L.push({art:'rennhund',id:h.id,x:h.x,y:h.y,dir:0,geht:h.lauf,lauf:h.lauf,r:h.r,k:h.k,dz:2,typ:'rennhund',karte:{rennhund:h.id,spur:h.k+1}})});      // N12k2c2: Rennhunde in First Person
   FEST.forEach(function(e,i){if(e.anl)return;L.push({art:e.art,id:'f'+i+e.art,x:e.x+.5,y:e.y+.5,dir:0,geht:false,karte:e,typ:'fest'})});      // K0: feste Objekte (Markt, Arena, Medicus, Leiche) auch in First Person; AR1c1: große Anlage noch nicht (AR1c2)
   return L}
  function raumBei(X,Y){if(Y<0||Y>=WY)return 0;X=umX(X);var r=BAUM.get(stk(X,Y));return r?r[((Y&63)<<6)|(X&63)]:0}
@@ -1031,6 +1032,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
+  rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person
   rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
   punktBei:function(cx,cy){if(glob||cam.lod>=STUFEN)return null;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,h=cam.z,p,i;      // N12k5c: Punkt der Welt (Felder, Kommazahl) unter dem Finger, mit Höhe (Grab antippen)
