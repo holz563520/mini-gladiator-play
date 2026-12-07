@@ -9,8 +9,8 @@
 <label>Löwe<select id="wer"><option value="neu">neue Katze<option value="alt">aus 1.0 (zum Vergleich)</select></label>
 <label>Zufallszahl (gleich = gleiche Kämpfer)<input id="s" type="number" value="1" min="1" max="99999"></label>
 <button id="los">▶ Kampf ansehen</button><button id="re">Nur Ergebnis</button><div id="aus" role="status"></div></main>
-<script src="kampfanschluss.js?v=8ee71359"></script><script>
-(()=>{const KA=window.AT3Kampf,$=i=>document.getElementById(i),V='8ee71359',aus=$('aus'),alt=/[?&]l3b=0/.test(location.search);$('wer').value=alt?'alt':'neu';
+<script src="kampfanschluss.js?v=5e26dabc"></script><script>
+(()=>{const KA=window.AT3Kampf,$=i=>document.getElementById(i),V='5e26dabc',aus=$('aus'),alt=/[?&]l3b=0/.test(location.search);$('wer').value=alt?'alt':'neu';
  const W=new URLSearchParams(location.search);for(const k of ['n','q','nl','ql','s'])if(W.get(k))$(k).value=W.get(k);
  $('wer').onchange=()=>{const q=new URLSearchParams();for(const k of ['n','q','nl','ql','s'])q.set(k,$(k).value);if($('wer').value==='alt')q.set('l3b','0');location.search=q;};
  const lauf=async sehen=>{$('los').disabled=$('re').disabled=true;aus.textContent='Kämpfer werden gewürfelt …';try{const s=Math.max(1,$('s').value|0);

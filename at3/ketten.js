@@ -26,6 +26,9 @@ function W(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?
 function P(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function NAT(){return root.AT3NATUR||(typeof module!=='undefined'&&module.exports?require('./natur.js'):null)}
+// T3b: Jägerhütte jagt echtes Wild (jagd.js) statt der G8-Rehe; null = Notausschalter ?t3b=0, dann gilt G8 unverändert
+var JG_V=false,JG_H=null;function JG(){var h=JG_H||root.AT3JAGD;if(!h&&!JG_V){JG_V=true;if(typeof module!=='undefined'&&module.exports){try{h=require('./jagd.js')}catch(e){h=null}}
+ else if(typeof root.importScripts==='function'){try{root.importScripts('jagd.js'+(root.location&&root.location.search||''))}catch(e){}h=root.AT3JAGD}}JG_H=h||null;return h&&!h.AUS?h:null}
 var ST=64, FF=ST*ST, SX=9600, WX=ST*SX, WY=ST*4800, MEER=2048, LS=6, M31=2147483647, STAND=1;
 // ── Vorschlagswerte (Ticks: 20 = 1 s bei 1×) ──
 var TAG=12000;                                   // 1 Spieltag = 10 Minuten bei 1×
@@ -105,7 +108,7 @@ function hunger(z,k){var g=z.per,n=0;if(!g)return;for(var i=0;i<g.p.length;i++){
 function schritt(z){var k=z.ket;if(!k||!z.war||!z.per)return;if(k.reh.length)rehe(z,k);
  if(z.tick%TAKT!==PHASE)return;k.hin=0;
  for(var i=k.sperr.length-1;i>=0;i--)if(k.sperr[i][2]<=z.tick)k.sperr.splice(i,1);
- stuempfe(z,k);reviere(z,k);bestellen(z,k);hunger(z,k)}
+ var J=JG();stuempfe(z,k);if(J)J.pflege(z,k,A_JAGEN);else reviere(z,k);bestellen(z,k);hunger(z,k)}      // T3b: Reviere ohne G8-Rehe
 
 // ── Zuteilung (aus personen.js zuteilen): erst Essen und Trinken, zum Schluss die Arbeit der Ketten. F = freie Personen (vergeben = null). ──
 function durstig(z,c){return z.tick>=c.ew}
@@ -131,7 +134,9 @@ function arbeit(z,g,F,beste,frei){var k=z.ket,Wn=W(),war=z.war,n=0,L=null,j,q,c,
   for(j=0;j<KU.length&&n<frei;j++){i=KU[j];if(i.p[Wn.FLEISCH]<1||i.p[Wn.WASSER]<1||inWerk(z,A_KOCHEN,i.id))continue;if((c=nimm(i.x,i.y,T_KOCHEN,A_KOCHEN))){c.kr=i.id;P().geh(z,c,i.x,i.y)}}}
  // Jagen: je Jägerhütte eine Person, zum nächsten freien Reh des Reviers
  if(n<frei&&k.wa[T_JAGEN]<=z.tick&&fehlt(z,Wn.FLEISCH,zaehle(z,A_JAGEN)*JAGD_M)){var HU=werke(5),da=false;if(!HU.length)k.hin|=H_HUETTE;
-  for(j=0;j<HU.length&&n<frei;j++){i=HU[j];if(jaegerVon(k,i.id)){da=true;continue}var best=null,bd=0;
+  var J=JG();for(j=0;j<HU.length&&n<frei;j++){i=HU[j];
+   if(J){if(J.von(k,i.id)){da=true;continue}var zi=J.ziel(z,k,i);if(!zi)continue;da=true;if((c=nimm(zi.sx,zi.sy,T_JAGEN,A_JAGEN))){c.kr=i.id;J.los(k,c.id,i.id,zi);P().geh(z,c,zi.sx,zi.sy)}continue}      // T3b: echtes Wild
+   if(jaegerVon(k,i.id)){da=true;continue}var best=null,bd=0;
    for(q=0;q<k.reh.length;q++){var d=k.reh[q];if(d.rev!==i.id||d.j)continue;var e=weit(d.x,d.y,i.x,i.y);if(!best||e<bd){best=d;bd=e}}
    if(!best)continue;da=true;if((c=nimm(best.x,best.y,T_JAGEN,A_JAGEN))){c.kr=best.id;best.j=c.id;P().geh(z,c,best.x,best.y)}}
   if(HU.length&&!da&&!zaehle(z,A_JAGEN)){k.hin|=H_WILD;k.wa[T_JAGEN]=z.tick+WIEDER}}
@@ -151,7 +156,7 @@ function ankunft(z,c){var k=z.ket,Wn=W(),Pn=P(),g=z.per;
  if(c.auf===A_FAELLEN){if(!istBaum(z,c.kx,c.ky)){Pn.los(g,c);return}c.zust=Pn.Z_ARBEITET;c.kt=FAELL_T*200;return}
  if(c.auf===A_WASSER){if(!istWasser(z,c.kx,c.ky)){Pn.los(g,c);return}c.zust=Pn.Z_ARBEITET;c.kt=WASSER_T*200;return}
  if(c.auf===A_SAEGEN||c.auf===A_KOCHEN){if(!Wn.hole(z.war,Wn.T_WERK,c.kr)){Pn.los(g,c);return}c.zust=Pn.Z_ARBEITET;c.kt=0;c.leer=0;return}
- if(c.auf===A_JAGEN){var d=reh(k,c.kr);if(!d||d.j!==c.id){Pn.los(g,c);return}
+ if(c.auf===A_JAGEN){if(JG()){JG().ankunft(z,k,c,REH_NAH,JAGD_T,JAGD_VERSUCH);return}var d=reh(k,c.kr);if(!d||d.j!==c.id){Pn.los(g,c);return}
   var x=d.nx>=0?d.nx:d.x,y=d.nx>=0?d.ny:d.y;
   if(weit(c.x,c.y,x,y)<=REH_NAH){d.halt=1;c.zust=Pn.Z_ARBEITET;c.kt=JAGD_T*200;return}      // nah genug: das Reh hält still (es ahnt nichts), anpirschen und erlegen
   if(++c.leer>JAGD_VERSUCH){d.j=0;Pn.los(g,c);return}Pn.geh(z,c,x,y);return}      // das Reh ist weitergezogen: hinterher
@@ -168,11 +173,11 @@ function werk(z,c){var k=z.ket,Wn=W(),Pn=P(),g=z.per,i,d;if(c.hu&&(z.tick&1))ret
  c.kt-=tempo;if(c.kt>0)return;c.kt=0;
  if(c.auf===A_FAELLEN){if(istBaum(z,c.kx,c.ky)&&BAU().stumpf(z,c.kx,c.ky,1)){if(k.st.length>=MAX_STUMPF){var s0=k.st.shift();BAU().stumpf(z,s0[0],s0[1],0)}k.st.push([c.kx,c.ky,z.tick]);Wn.stapelNeu(z,c.x,c.y,Wn.STAMM,FAELL_M);xp(c,T_FAELLEN)}Pn.los(g,c);return}
  if(c.auf===A_WASSER){Wn.erzeugen(z,Wn.mach(z.war,Wn.T_PERSON,c.id,c.x,c.y),Wn.WASSER,WASSER_M);xp(c,T_WASSER);Pn.zurueck(z,c);return}
- if(c.auf===A_JAGEN){d=reh(k,c.kr);if(d&&d.j===c.id){k.reh.splice(k.reh.indexOf(d),1);Wn.stapelNeu(z,d.x,d.y,Wn.FLEISCH,JAGD_M);xp(c,T_JAGEN)}Pn.los(g,c);return}
+ if(c.auf===A_JAGEN){if(JG()){if(JG().erlegen(z,k,c))xp(c,T_JAGEN);Pn.los(g,c);return}d=reh(k,c.kr);if(d&&d.j===c.id){k.reh.splice(k.reh.indexOf(d),1);Wn.stapelNeu(z,d.x,d.y,Wn.FLEISCH,JAGD_M);xp(c,T_JAGEN)}Pn.los(g,c);return}
  Pn.los(g,c)}
 // Kein Weg zum Arbeitsort: Ziel eine Weile meiden (Baum, Wasserstelle), Reh freigeben
 function gescheitert(z,c){var k=z.ket;if(c.auf===A_FAELLEN||c.auf===A_WASSER){if(k.sperr.length>=MAX_SPERR)k.sperr.shift();k.sperr.push([c.kx,c.ky,z.tick+TAG])}
- else if(c.auf===A_JAGEN){var d=reh(k,c.kr);if(d&&d.j===c.id){d.j=0;d.halt=0}}else if(c.auf===A_ESSEN)c.et=z.tick+WIEDER}
+ else if(c.auf===A_JAGEN){if(JG()){JG().gescheitert(z,k,c);return}var d=reh(k,c.kr);if(d&&d.j===c.id){d.j=0;d.halt=0}}else if(c.auf===A_ESSEN)c.et=z.tick+WIEDER}
 // Soll ein Bauarbeiter die Baustelle verlassen, um zu essen? (nur wenn es irgendwo etwas gibt)
 function essPause(z,c){return(z.tick>=c.em||z.tick>=c.ew)&&z.tick>=c.et}
 
@@ -182,7 +187,7 @@ function abdruck(k,f){var i,j;f(k.tag0);f(k.rnr);for(i=0;i<7;i++)f(k.wa[i]);for(
  f(k.st.length);for(i=0;i<k.st.length;i++){f(k.st[i][0]);f(k.st[i][1]);f(k.st[i][2])}
  f(k.sperr.length);for(i=0;i<k.sperr.length;i++){f(k.sperr[i][0]);f(k.sperr[i][1]);f(k.sperr[i][2])}
  f(k.rev.length);for(i=0;i<k.rev.length;i++){f(k.rev[i].id);f(k.rev[i].x);f(k.rev[i].y);f(k.rev[i].t)}
- f(k.reh.length);for(i=0;i<k.reh.length;i++)for(j=0;j<RF.length;j++)f(k.reh[i][RF[j]])}
+ f(k.reh.length);for(i=0;i<k.reh.length;i++)for(j=0;j<RF.length;j++)f(k.reh[i][RF[j]]);if(JG())JG().abdruck(k,f)}
 // Für die Liste „Goods“ und die Karte des Arbeiters (nur bei Änderung der Waren, höchstens 4× je Sekunde)
 function meld(z){var k=z.ket,Wn=W(),g=z.per,WK=[],PE=[];
  z.war.inv.forEach(function(i){if(i.t===Wn.T_WERK&&WK.length<32)WK.push([i.id,Wn.werkArt(z,i.id),i.x,i.y].concat(i.p))});
@@ -197,7 +202,7 @@ function werkStatus(z,i,art){var k=z.ket,Wn=W();if(!i||!k)return 0;
  function da(w){return i.p[w]+i.e[w]>=1}
  if(art===2){if(inWerk(z,A_SAEGEN,i.id))return 1;if(!fehlt(z,Wn.BRETT))return 0;return da(Wn.STAMM)?3:2|Wn.STAMM<<4}
  if(art===4){if(inWerk(z,A_KOCHEN,i.id))return 1;if(!fehlt(z,Wn.MAHL))return 0;if(!da(Wn.FLEISCH))return 2|Wn.FLEISCH<<4;return da(Wn.WASSER)?3:2|Wn.WASSER<<4}
- if(art===5){if(jaegerVon(k,i.id))return 1;if(!fehlt(z,Wn.FLEISCH))return 0;for(var q=0;q<k.reh.length;q++)if(k.reh[q].rev===i.id)return 3;return 2|WS_WILD<<4}
+ if(art===5){if(JG())return JG().status(z,k,i,fehlt(z,Wn.FLEISCH),WS_WILD);if(jaegerVon(k,i.id))return 1;if(!fehlt(z,Wn.FLEISCH))return 0;for(var q=0;q<k.reh.length;q++)if(k.reh[q].rev===i.id)return 3;return 2|WS_WILD<<4}
  return 0}
 // Rehe für die Karte: je Reh 5 Zahlen (Nummer, Lage x und y in 1/256 Feld, Richtung, Zustand 0 steht, 1 geht, 2 hält still)
 var MELD=5;
@@ -206,7 +211,8 @@ function tiere(z){var k=z.ket,n=k.reh.length,a=new Int32Array(1+n*MELD);a[0]=n;
   if(d.nx>=0){var f=Math.floor(d.sub*256/REH_FELD),dx=d.nx-d.x;if(dx>1)dx-=WX;else if(dx<-1)dx+=WX;px+=dx*f;py+=(d.ny-d.y)*f;if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256}
   a[o]=d.id;a[o+1]=px;a[o+2]=py;a[o+3]=d.dir;a[o+4]=d.halt?2:d.nx>=0?1:0}
  return a}
-function stand(k){return{format:STAND,tag0:k.tag0,rnr:k.rnr,wa:k.wa.slice(),soll:k.soll.slice(),st:k.st.map(function(s){return s.slice()}),sperr:k.sperr.map(function(s){return s.slice()}),
+function stand(k){var s=standG8(k),J=JG();if(J&&(k.jg||k.jn)){var t=J.stand(k);s.jg=t.jg;s.jn=t.jn}return s}      // T3b: laufende Jagden
+function standG8(k){return{format:STAND,tag0:k.tag0,rnr:k.rnr,wa:k.wa.slice(),soll:k.soll.slice(),st:k.st.map(function(s){return s.slice()}),sperr:k.sperr.map(function(s){return s.slice()}),
  rev:k.rev.map(function(r){return[r.id,r.x,r.y,r.t]}),reh:k.reh.map(function(d){return RF.map(function(f){return d[f]})})}}
 function G(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
 function drei(L,max){if(!Array.isArray(L)||L.length>max)return false;for(var i=0;i<L.length;i++){var s=L[i];if(!Array.isArray(s)||s.length!==3||!G(s[0],0,WX-1)||!G(s[1],0,WY-1)||!G(s[2],0,M31))return false}return true}
@@ -220,13 +226,14 @@ function ausStand(d){var i,j;
  var GR={id:[1,d.rnr-1],x:[0,WX-1],y:[0,WY-1],nx:[-1,WX-1],ny:[-1,WY-1],sub:[0,REH_FELD],dir:[0,3],rev:[1,4294967295],hx:[0,WX-1],hy:[0,WY-1],j:[0,M31],halt:[0,1],t:[0,M31]};
  for(i=0;i<d.reh.length;i++){var a=d.reh[i],o={};if(!Array.isArray(a)||a.length!==RF.length)return null;for(j=0;j<RF.length;j++){var gr=GR[RF[j]];if(!G(a[j],gr[0],gr[1]))return null;o[RF[j]]=a[j]}
   if(i&&o.id<=k.reh[i-1].id)return null;k.reh.push(o)}
+ if((d.jg!=null||d.jn!=null)&&JG()&&!JG().ausStand(d,k))return null;      // T3b: fehlt jg (alter Stand), bleibt es leer
  return k}
 
 var K={werkStatus:werkStatus,WS_WILD:WS_WILD,TAG:TAG,SOLL:SOLL,AKT:AKT,FAELL_R:FAELL_R,FAELL_T:FAELL_T,FAELL_M:FAELL_M,WACHS:WACHS,SAEG_T:SAEG_T,SAEG_M:SAEG_M,KOCH_T:KOCH_T,KOCH_M:KOCH_M,WASSER_R:WASSER_R,WASSER_T:WASSER_T,WASSER_M:WASSER_M,
  JAGD_R:JAGD_R,JAGD_T:JAGD_T,JAGD_M:JAGD_M,REH_MAX:REH_MAX,ESS_MAHL:ESS_MAHL,ESS_WASSER:ESS_WASSER,GNADE:GNADE,TAKT:TAKT,MELD:MELD,
  A_FAELLEN:A_FAELLEN,A_SAEGEN:A_SAEGEN,A_KOCHEN:A_KOCHEN,A_JAGEN:A_JAGEN,A_WASSER:A_WASSER,A_ESSEN:A_ESSEN,
  start:start,schritt:schritt,essen:essen,arbeit:arbeit,ankunft:ankunft,werk:werk,gescheitert:gescheitert,essPause:essPause,abdruck:abdruck,meld:meld,tiere:tiere,stand:stand,ausStand:ausStand,
- istBaum:istBaum,istWasser:istWasser,lage:lage};
+ istBaum:istBaum,istWasser:istWasser,lage:lage,jagd:function(){return !!JG()}};
 if(typeof module!=='undefined'&&module.exports)module.exports=K;else root.AT3KETTEN=K;
 })(typeof self!=='undefined'?self:this);
 

@@ -1,0 +1,7 @@
+{
+ "_info": "Jägerhütte jagt echtes Wild (AT3 Schritt T3b). Alle Zahlen sind Vorschläge (Regel 11). gruppen = Tiergruppen aus tiere.json, auf die die Jäger der Jägerhütte pirschen (gefährliche Tiere fängt der Fallensteller am Zwinger, T3a). revier = Felder um die Hütte (wie JAGD_R aus G8). schon = so viele Tiere einer Art müssen im Revier leben, sonst bleibt die Art verschont (Bestandsschonung wie T3a); das Leittier wird nie gejagt. sperre = Spieltage, die ein unerreichbares Tier gemieden wird. Beute: Fleisch aus tiere.json als Stapel neben dem Jäger, der Rest (Häute, Felle, Knochen, Talg) zum Preis aus wildfang.json beuteGold als Gold.",
+ "gruppen": ["jagdwild"],
+ "revier": 32,
+ "schon": 3,
+ "sperre": 1
+}
