@@ -156,7 +156,9 @@ function kVon(z){if(!ZK){ZK=new Map();for(var i=0;i<n;i++)ZK.set(A.orte[i]&0xfff
 function pwVon(k,W){return W.map(function(w){if(!S||!SD||!S.pw)return 0;for(var v=0;v<SD.NV;v++)if(SD.V[v].ware===w)return Math.round(S.pw[k*SD.NV+v])|0;return 0})}
 // N15e3a: Bann je Ware aus N15e2a (stadtrechnung.js S.ban: 1 Problem, 2 von vornherein), 0 = frei; die Apotheke verkauft Medizin dann teurer
 function bnVon(k,W){return W.map(function(w){if(!S||!SD||!S.ban||!SD.VB)return 0;for(var v=0;v<SD.NV;v++)if(SD.V[v].ware===w)return S.ban[k*SD.NV+v]|0;return 0})}
-function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;I.pw=pwVon(k,f.waren);I.bn=bnVon(k,f.waren);L.push(I)});
+// B8: zahlungskräftige Einwohner aus der laufenden Ortsbilanz (mit Wachstum), die Ärmsten zählen halb; -1 ohne Stadtrechnung
+function ewVon(k){if(!S||!S.ini[k])return -1;var o=k*6,s=0;for(var i=0;i<6;i++)s+=Math.max(0,S.je[o+i]*(i?1:.5));return Math.round(s*M.f[k])}
+function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;I.pw=pwVon(k,f.waren);I.bn=bnVon(k,f.waren);I.ew=ewVon(k);L.push(I)});
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
 function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
 function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));

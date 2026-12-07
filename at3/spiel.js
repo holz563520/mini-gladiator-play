@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='3039e3c0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='115501bf', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -733,7 +733,11 @@ function einkaufMarkt(E){if(!N12B2||!E||!KARTE)return;
  if(E.frage&&E.frage.length&&!EKM.lauf&&E.tag!==EKM.tag&&KARTE.einkaufPreise){var tg=Math.max(0,E.tag|0);EKM.tag=E.tag;EKM.lauf=1;
   KARTE.einkaufPreise(E.frage,E.waren).then(function(a){EKM.lauf=0;if(!a||!a.preise||!a.preise.length)return;var l=[];
    a.preise.forEach(function(x){l.push(x.zelle);[x.b,x.p,x.v,x.g].forEach(function(F){for(var j=0;j<6;j++)l.push(+F[j]||0)})});KERN.befehl('einkaufMarkt',{tag:tg,l:l.slice(0,25*3)})},function(){EKM.lauf=0})}}
-function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);if(WAREN&&WAREN.apo&&window.AT3APOUI)window.AT3APOUI.neu(WAREN.apo,KERN,KARTE);      // N15e3a: Apotheke
+// B8 Buden mit Ware, Wettbude, Zulauf (budenbetrieb.js): Preisfrage, Zeilen in Goods, Karte einer Bude; erst geladen, wenn der Park Buden mit Vorrat meldet. Notausschalter ?b8=0
+function budenNeu(bu){skript('budenbetrieb.js','AT3BUDEN').then(function(B){B=window.AT3BUDEN;B.hole(holeJson);if(N12B2)B.frage(bu,KERN,KARTE)}).catch(function(){})}
+function budenKarte(e){var bu=WAREN&&WAREN.ek&&WAREN.ek.bu,i=e.info;if(!bu||!window.AT3BUDEN||!i||!i.kb||i.haus||i.baustelle!=null)return false;var kb=window.AT3SPIEL.komplett,A=[];
+ if(kb&&kb.bauten)kb.bauten.forEach(function(b,n){if(b.id===i.id)A.push(n)});var r=window.AT3BUDEN.karte(bu,i.id,A);if(!r)return false;window.AT3SPIEL.angetippt='bude:'+i.id;$('karte').innerHTML=r.html;sprich(r.text);return true}
+function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);if(WAREN&&WAREN.ek&&WAREN.ek.bu)budenNeu(WAREN.ek.bu);if(WAREN&&WAREN.apo&&window.AT3APOUI)window.AT3APOUI.neu(WAREN.apo,KERN,KARTE);      // N15e3a: Apotheke
  window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen();plZeigen()}
 // B0 Parkleiste (parkleiste.js): Gold, Mahlzeiten und Wasser in Tagen, Ruhm, Arbeitsstätten; Antippen öffnet die Warenliste. Notausschalter ?b0=0
 var PL=null;function plZeigen(j){if(!PL&&window.AT3PARKLEISTE&&$('parkLeiste'))PL=window.AT3PARKLEISTE.neu({el:$('parkLeiste'),t:t,esc:esc,
@@ -779,6 +783,7 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
    var ez=[],EG=W.ek&&W.ek.gek||[];for(w=0;w<NW;w++)if(W.erz[w]-(EG[w]||0)>0)ez.push(t('ware.'+w)+' '+(W.erz[w]-(EG[w]||0)));      // N12b1: Gekauftes zählt nicht als erzeugtif(ez.length)h+='<p class="leise">'+esc(t('ketten.erz',{liste:ez.join(' · ')}))+'</p>';
    for(var bit=1;bit<=128;bit*=2)if(KT.hin&bit)h+='<p class="karte">'+esc(t('ketten.hin.'+bit))+'</p>'}}
  if(W.ek)h+=einkaufHtml(W.ek,NW);      // N12b1: Verwalter und Karawanen
+ if(W.ek&&W.ek.bu&&window.AT3BUDEN)h+=window.AT3BUDEN.zeile(W.ek.bu);      // B8
  if(window.AT3RUESTUI)h+=window.AT3RUESTUI.zeile();      // B6
  if(W.apo&&window.AT3APOUI)h+=window.AT3APOUI.zeile(W.apo);      // N15e3a: Apotheke
  for(i=0;i<W.block.length&&i<6;i++){var b=W.block[i];h+='<p class="karte"><a href="#" data-geh="'+b[2]+','+b[3]+'">'+esc(t('waren.baustelle',{n:b[0]}))+'</a> '+esc(t('waren.block.'+b[1]))+'</p>'}
@@ -1331,6 +1336,7 @@ function festKarte(e){if(!/[?&](n15e4c|n15e3b?)=0/.test(location.search)&&e.info
  if(e.info&&e.info.kb&&!e.info.haus&&e.info.baustelle==null&&window.AT3LUDUSB&&AT3LUDUSB.karte(e.info,{el:$('karte'),esc:esc,glad:GLAD,name:OBJTXT[e.art+'.name']?OBJTXT[e.art+'.name'].replace(/ [ENW]$/,''):e.info.id,medicus:function(){medicusKarte()},markt:function(i){MK.rev=null;MK.i=i;marktKarte()}})){window.AT3SPIEL.angetippt='ludusbau';return true}      // B4: Training Yard, Infirmary, Armoury, Cells
 if(e.art==='apotheker-figur'&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15f: Apotheker antippen → Rezepturfenster
 if(!/[?&]n15e3b?=0/.test(location.search)&&e.info&&e.info.kb&&e.info.id==='apothecary-stall'&&!e.info.haus&&e.info.baustelle==null&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15e3b: Apotheke im Park → Rezepturfenster
+if(budenKarte(e))return true;      // B8: Bude des Parks
 if(!N12K3C_AUS&&e.info&&e.info.kb&&(e.info.id==='menagerie'||e.info.id==='beastrium')&&!e.info.haus){objektKarte(e.art);return true}      // N12k3c2: Tierschau des Parks (auch First Person)
 if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K4C_AUS&&e.info&&e.info.kb&&(e.info.id==='arena-bath'||e.info.id==='massage')&&!e.info.haus){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1 · N12k4c1: Bad und Massage mit eigener Objektkarte
 if(e.info&&e.info.lup){lupKarte();return true}      // N10e2b      // N12e0a: Bild im Lasttest-Park → Objektkarte

@@ -99,7 +99,8 @@ function zahl(z,rec,dt){var PB=PBT();if(!PB||!z.kb||!z.kb.stufe)return;var P=PB.
  zaehle('gaeste',g,0);zaehle('eintritt',g,PB.EINTRITT);
  // Attraktionen: jeder Gast will einmal (F[0], höchstens volle Schlangen), Plätze wachsen mit der Zeit (F[1] in Plätzen × SHOW, höchstens eine Vorstellung vorrätig)
  if(nA){F[0]=Math.min(F[0]+g,nA*PB.FASST);F[1]=Math.min(F[1]+nA*PB.PLAETZE*dt,nA*PB.PLAETZE*PB.SHOW);var fa=Math.min(F[0],Math.floor(F[1]/PB.SHOW));F[0]-=fa;F[1]-=fa*PB.SHOW;zaehle('attr',fa,PB.ATTR_PREIS)}else F[0]=F[1]=0;
- zaehle('essen',theke(P.bud.essen,anteil(2,P_HUNGER)),PB.ESSEN_PREIS);zaehle('trinken',theke(P.bud.trinken,anteil(3,P_DURST)),PB.TRINKEN_PREIS);
+ var nE=theke(P.bud.essen,anteil(2,P_HUNGER)),nT=theke(P.bud.trinken,anteil(3,P_DURST));zaehle('essen',nE,PB.ESSEN_PREIS);zaehle('trinken',nT,PB.TRINKEN_PREIS);
+ if(nE+nT&&z.ek&&!/[?&]b8=0/.test(root.location&&root.location.search||'')){var sV=t.ges.essen+t.ges.trinken;gold-=Math.floor(sV/4)-Math.floor((sV-nE-nT)/4)}      // B8: Ware der Buden pauschal, ein Viertel des Erlöses (budenbetrieb.js)
  zaehle('latrine',theke(P.bud.latrine,anteil(4,P_LATRINE)),0);
  var id0=t.n;t.n+=g;
  if(P.apo.length&&z.apo){var AP=APO();if(AP){var m=theke(P.apo,anteil(5,AP.THEKE_P));for(var j=0;j<m;j++){var pa=AP.theke(z,id0+j);if(pa>0)gold+=pa}}}      // Medizin wie im aktiven Park

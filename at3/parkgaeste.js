@@ -15,7 +15,8 @@
 var RAUS=4800, ST=64, WX=ST*9600, WY=ST*4800, KENNUNG=0x40000000, MAX=1536, MELD=9, TPF=20, STEH=60, DRIN=300, BUMMEL=6, SEK=20;
 var B_HIN=1, B_SCHLANGE=2;      // Zustände wie besucher.js (gehen bzw. stehen; drinnen und Sitzen gibt es hier nicht)
 var GEH=0, ANSTEHEN=1, IM_HAUS=2, STEHT=3, GEHT_HEIM=4, IM_THEATER=5;      // N12i1b: im Theater sichtbar (theatergaeste.js)
-var D_ESSEN=1, D_TRINKEN=2, D_LATRINE=4, D_ATTR=8;
+var D_ESSEN=1, D_TRINKEN=2, D_LATRINE=4, D_ATTR=8, D_MEHR=16;      // B8: D_MEHR weitere Bude (budenbetrieb.js)
+function BUD(){return root.AT3BUDEN||(typeof module!=='undefined'&&module.exports?require('./budenbetrieb.js'):null)}
 var AUS=!!(root.location&&/[?&]sb1b=0/.test(root.location.search||''));
 // BW2 (BEWEGUNG_FAHRPLAN.md): Gemüt, Gangart mit echtem Tempo, Pausen (stehen, umschauen, ausruhen, staunen, warten), kleine Umwege. Nur Darstellung des Parkbetriebs wie der Rest
 // dieser Datei: z.pbt wird nur gelesen, nichts gespeichert. Gemüt nach den Regeln von crowdledger.js (Murren → grantig/wütend, Schlange → ungeduldig, Vorstellung gesehen → froh),
@@ -76,7 +77,7 @@ function besterEingang(z,kand,P){var k=z.kb,C=new Int32Array(S.n).fill(-1),gr=[]
  // erreicht kein Kandidat eine Attraktion, ein anderes Stück aber schon: dessen erstes Feld (wie früher ohne Kandidaten das erste Feld der Parkwege)
  var gb=-1,gw=0;for(i=0;i<gr.length;i++)if(att[i]*1e6+gr[i]>gw&&att[i]){gw=att[i]*1e6+gr[i];gb=i}
  if(gb>=0&&(best<0||!att[C[best]]))for(i=0;i<S.n;i++)if(C[i]===gb)return i;return best}
-function ziele(z){var k=z.kb,B=BAU(),P=PBT().park(z),i,j;S.poi=[];S.dist=[];S.attr={};S.bude={essen:[],trinken:[],latrine:[]};S.bummel=[];S.tor=-1;
+function ziele(z){var k=z.kb,B=BAU(),P=PBT().park(z),i,j;S.poi=[];S.dist=[];S.attr={};S.bude={essen:[],trinken:[],latrine:[]};S.mehr={};S.bummel=[];S.tor=-1;
  // Parkeingang: Parkweg, der an einen fremden begehbaren Weg (Anschluss, Straße) grenzt; sonst das erste Feld der Parkwege
  // SB23: alle solchen Felder sind Kandidaten; genommen wird der, dessen Wegstück (ohne Queue Path) die meisten Attraktionen und Felder erreicht (vorher: der erste
  // in der Bauliste, oft ein abgetrenntes Stück an einem eigenen Anschluss, dann wurden die Gäste zu jedem Ziel „hingestellt“). Notausschalter ?sb23b=0
@@ -92,6 +93,7 @@ function ziele(z){var k=z.kb,B=BAU(),P=PBT().park(z),i,j;S.poi=[];S.dist=[];S.at
   while(q.length&&lin.length<256){var c=q.shift();lin.push(c);for(var d2=0;d2<4;d2++){var nb=S.NB[c*4+d2];if(nb>=0&&S.Q[nb]&&!seen.has(nb)){seen.add(nb);q.push(nb)}}}
   lin.reverse();S.attr[a]={ein:poi(e),aus:poi(o),lin:lin}});
  ['essen','trinken','latrine'].forEach(function(g){P.bud[g].forEach(function(a){var b=k.bauten[a];var f=neben(um(k.x0+b.x),k.y0+b.y,b.w,b.h,false);if(f>=0)S.bude[g].push(poi(f))})});
+ (P.mehr||[]).forEach(function(a){var b=k.bauten[a],f=neben(um(k.x0+b.x),k.y0+b.y,b.w,b.h,false);if(f>=0)S.mehr[a]=poi(f)});      // B8: Andenken, Wahrsagerin, Quacksalber, Wettbude
  var frei=[];for(i=0;i<S.n;i++)if(!S.Q[i])frei.push(i);
  for(j=0;j<BUMMEL&&frei.length;j++)S.bummel.push(poi(frei[h100(z.seed>>>0,j,'pg')%frei.length]));
  // BW2: Wegfelder bis 2 Felder um eine Attraktion: wer dort pausiert, staunt (einmal je Parkstand, Kosten nach Gebäudefläche)
@@ -130,6 +132,7 @@ function wahl(z,v,t,o){var seed=z.seed>>>0,g3=t.v[o+3],a=t.v[o+5],ab=t.v[o+1],p=
  if(!(v.erl&D_ATTR)&&(g3&16)&&v.a>=0&&S.attr[v.a])return S.attr[v.a].ein;      // Vorstellung lief, bevor er ankam: trotzdem hinein
  function bud(gr,bit,s,pz,P){if(v.erl&bit||p<pz||!S.bude[gr].length)return -1;if(h100(seed,v.id,s)%100>=P){v.erl|=bit;return -1}return S.bude[gr][v.id%S.bude[gr].length]}
  var b=bud('essen',D_ESSEN,'h',40,35);if(b>=0)return b;b=bud('trinken',D_TRINKEN,'u',55,45);if(b>=0)return b;b=bud('latrine',D_LATRINE,'l',75,30);if(b>=0)return b;
+ if(p>=70&&!(v.erl&D_MEHR)){var BX=BUD(),xa=BX&&Pb?BX.wahl(z,Pb.park(z),v.id):-1;if(xa>=0&&S.mehr&&S.mehr[xa]!=null){v.xa=xa;return S.mehr[xa]}v.erl|=D_MEHR}      // B8: weitere Bude, dieselbe Wahl wie die Rechnung
  return S.bummel.length?S.bummel[h100(seed,v.id,'b'+v.k)%S.bummel.length]:S.tor}
 function ankommen(z,v,t,o){var f=v.f;
  if(v.mode===GEHT_HEIM){v.mode=-1;return}
@@ -139,6 +142,7 @@ function ankommen(z,v,t,o){var f=v.f;
   if((t.v[o+3]&16)&&!(v.erl&D_ATTR)&&v.a===+k){v.erl|=D_ATTR;hinein(z,v);return}}
  ['essen','trinken','latrine'].forEach(function(gr,i){if(v.mode!==GEH)return;var bit=[D_ESSEN,D_TRINKEN,D_LATRINE][i];if(!(v.erl&bit)&&S.bude[gr].some(function(p){return S.poi[p]===f})){v.erl|=bit;v.mode=STEHT;v.bis=z.tick+STEH;
    v.pz=5;v.bd=[7,8,6][i];if(i===1&&bw2()&&h100(z.seed>>>0,v.id,'rz')%100<RAUSCH_P)v.rz=z.tick+STEH+RAUSCH_VON+h100(z.seed>>>0,v.id,'rd')%(RAUSCH_BIS-RAUSCH_VON)}});      // BW2: warten an der Theke (essen, trinken, Latrine: anstehen), Bier wirkt nach
+ if(v.mode===GEH&&v.xa>=0&&!(v.erl&D_MEHR)&&S.mehr&&S.poi[S.mehr[v.xa]]===f){v.erl|=D_MEHR;v.mode=STEHT;v.bis=z.tick+STEH;v.pz=5;v.bd=0}      // B8
  if(v.mode===GEH){v.ziel=-1;v.k++;if(S.bummel.indexOf(S.poi.indexOf(f))>=0){v.mode=STEHT;v.bis=z.tick+40+h100(z.seed>>>0,v.id,'s'+v.k)%160;v.bd=0;v.pz=v.gm===6?3:S.nah&&S.nah[f]?4:2}}}      // am Schlenderpunkt kurz stehen · BW2: umschauen, Müde setzen sich, an der Attraktion staunen
 function ausDerVorstellung(z,v){if(bw2()&&h100(z.seed>>>0,v.id,'bg')%100<BEGEISTERT_P)v.bg=z.tick+BEGEISTERT_T}      // BW2: einer von vieren kommt begeistert heraus. Der Rest hat Blut gesehen und will jetzt Grütze
 function takt(z,v,t,o){

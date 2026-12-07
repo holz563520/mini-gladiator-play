@@ -34,6 +34,8 @@ function TFU(z){var T=root.AT3TIERFUTTER;if(T)return T.hatTiere(z)?T:null;if(/[?
  if(!(z&&(z.dwi&&z.dwi.zw&&z.dwi.zw.length||z.gla&&z.gla.zg||z.tsc&&z.tsc.tiere&&z.tsc.tiere.length)))return null;
  if(typeof module!=='undefined'&&module.exports)T=require('./tierfutter.js');else if(typeof root.importScripts==='function'){try{root.importScripts('tierfutter.js'+(root.location&&root.location.search||''))}catch(x){}T=root.AT3TIERFUTTER}
  return T&&T.hatTiere(z)?T:null}
+function PBB(){return root.AT3PARKBETRIEB||(typeof module!=='undefined'&&module.exports?require('./parkbetrieb.js'):null)}   // B8: Ware der Buden (budenbetrieb.js über parkbetrieb.js)
+function BUD(){return /[?&]b8=0/.test(root.location&&root.location.search||'')?null:root.AT3BUDEN||(typeof module!=='undefined'&&module.exports?require('./budenbetrieb.js'):null)}
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 var TAG=12000, STAND=3, NW=6, M31=2147483647, WX=614400;
 // Vorschläge (Regel 11)
@@ -127,12 +129,14 @@ function abladen(z,f){var e=z.ek,W=WAR(),L=lagerListe(z),w,j,sum=0;
 function schritt(z){var e=z.ek;if(!e||AUS||!z.war||!z.bau)return;
  for(var i=e.f.length-1;i>=0;i--)if(!folgen(z,e.f[i])&&e.f[i].an<=z.tick){var f=e.f[i];e.f.splice(i,1);abladen(z,f)}
  var d=Math.floor(z.tick/TAG);if(d!==e.tag){e.tag=d;var TF=TFU(z);if(TF)TF.fressen(z,e);else if(e.tf){e.tf.b=0;e.tf.g=0;e.tf.hu=0}      // B9: Tiere fressen vor dem Einkauf
- planen(z);var BB=badB(z);if(BB){var bk=BB.einkauf(z);if(bk>0){e.gold+=bk;e.zaehler++}}}}      // N12k4c1: Badwaren
+ planen(z);var BB=badB(z);if(BB){var bk=BB.einkauf(z);if(bk>0){e.gold+=bk;e.zaehler++}}      // N12k4c1: Badwaren
+ if(z.pbt&&z.kb&&PBB()&&PBB().budenTag){var wk=PBB().budenTag(z);if(wk>0){e.gold+=wk;e.zaehler++}}}}      // B8: Ware der Buden
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function Z(v){return typeof v==='number'&&isFinite(v)&&v>=-1&&v<=1e9}
 var ARTEN={einkauf:function(w){return !!w&&G(w.an,0,1)},
- einkaufMarkt:function(w){if(!w)return false;if(w.quit!=null)return G(w.quit,0,M31);return G(w.tag,0,M31)&&Array.isArray(w.l)&&w.l.length%PR_N===0&&w.l.length<=PR_N*ORTE&&w.l.every(Z)}};
+ einkaufMarkt:function(w){if(!w)return false;if(w.bu)return !!BUD()&&BUD().ok(w);      /* B8 */if(w.quit!=null)return G(w.quit,0,M31);return G(w.tag,0,M31)&&Array.isArray(w.l)&&w.l.length%PR_N===0&&w.l.length<=PR_N*ORTE&&w.l.every(Z)}};
 function befehl(z,w,art){if(AUS||!z.war)return;
+ if(art==='einkaufMarkt'&&w.bu){if(BUD())BUD().befehl(z,w);return}      // B8
  if(art==='einkaufMarkt'){var e=z.ek;if(!e||AUS2)return;if(w.quit!=null){e.quit=Math.max(e.quit,w.quit);while(e.kq.length&&e.kq[0][0]<=e.quit)e.kq.shift();return}
   var L=w.l;for(var i=0;i+PR_N<=L.length;i+=PR_N){var zl=L[i],o=ortVon(z,zl);if(!o)continue;var x={tag:w.tag,b:[],p:[],v:[],g:[]};
    for(var j=0;j<NW;j++){x.b.push(L[i+1+j]);x.p.push(L[i+1+NW+j]);x.v.push(L[i+1+2*NW+j]);x.g.push(L[i+1+3*NW+j])}e.pr[zl]=x}return}
@@ -162,7 +166,7 @@ function meld(z){var e=z.ek;if(!e)return null;function nm(o){var r=ortVon(z,o);r
   f:e.f.map(function(x){return{name:nm(x.o),an:x.an,rest:Math.max(0,x.an-z.tick),k:x.k,m:x.m.slice(),pf:x.pf,reise:x.ri>=0}}),
   tag:e.tag,waren:MARKT,frage:AUS2?[]:orte(z).filter(function(o){var p=e.pr[o[0]];return !p||p.tag<e.tag}).map(function(o){return o[0]}),
   bau:e.bh===undefined?(e.bh=bauBedarf(z)):e.bh,      // N12b2c: Bedarf des Bauherrn (beim Laden einmal gerechnet)
-  kauf:e.kq.map(function(q){return q.slice()}),markt:markt(z),tf:TFU(z)?TFU(z).meld(z,e):null,      // B9: Futter der Tiere
+  kauf:e.kq.map(function(q){return q.slice()}),markt:markt(z),tf:TFU(z)?TFU(z).meld(z,e):null,bu:z.pbt&&z.pbt.bu&&BUD()?BUD().meld(z):null,      // B9: Futter der Tiere
   log:e.log.map(function(l){return{tick:l[0],name:nm(l[1]),m:l[2]}})}}
 // Kurzbericht für die Anzeige: Zahl der Orte mit frischen Preisen, günstigster (Mittel der Faktoren der gebrauchten Waren Bretter, Stein, Wasser, Mahlzeiten)
 function markt(z){var P=frisch(z);if(!P.length)return null;var b=null,bp=0;P.forEach(function(x){var s=0,c=0;for(var w=0;w<4;w++)if(x.pr.g[w]>=0){s+=x.pr.p[w];c++}
