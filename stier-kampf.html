@@ -107,6 +107,18 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" type="button" id="nahStop">Nahaufnahme abbrechen</button>
 </div>
 <p class="sub" id="nahInfo">Noch keine Nahaufnahme.</p>
+<h3>Ebenen und Bildfolgen (ST7e2)</h3>
+<p class="sub">Jede Nahaufnahme mit Mann zerlegt in getrennte Ebenen (Mann, Arme, Rüstung, Waffen, Spuren, Stierkopf nah und fern, Hinterhand, Vorderhand, Teilchen), alle im festen Maßstab 2,05 Rasterpunkte je cm, ohne Hintergrund. Übereinandergelegt ergeben sie genau das Bild. Mann, Rüstung, Schild und Waffe von Seite B, Stier von Seite A. „Speichern“ lädt eine ZIP-Datei: je Ebene ein Bogen mit allen Bildern und dazu <code>bildfolge.json</code> mit Maßen, Reihenfolge und benannten Schlüsselhaltungen (zur Wiederverwendung, z. B. First Person in AT3).</p>
+<div class="bbar">
+ <label>Nahaufnahme <select id="ebArt"></select></label>
+ <label>Schlüsselhaltung <select id="ebKey"></select></label>
+ <label>Bilder je Sekunde <select id="ebFps"><option>10</option><option selected>15</option><option>30</option></select></label>
+ <button class="btn" type="button" id="ebZeigen">Ebenen ansehen</button>
+ <button class="btn" type="button" id="ebKeys">Nur Schlüsselhaltungen speichern</button>
+ <button class="btn" type="button" id="ebFolge">Ganze Bildfolge speichern</button>
+</div>
+<p class="sub" id="ebInfo">Noch nichts zerlegt.</p>
+<canvas id="ebCanvas" width="10" height="10" hidden style="width:100%;image-rendering:pixelated;background:#101719"></canvas>
 <h3>Mensch verletzt Stier und Tod (ST8a)</h3>
 <p class="sub">Der echte Stier der Seite A mit seinen Wunden aus der Arena; die neue Wunde sitzt an der Stelle des Treffers. „Im Kampf“: echter Treffer der Übungsfigur mit ihrer Waffe (Seite B) an der gewählten Stelle über den Trefferweg des Kampfs; „Stich in den Nacken“ braucht Schwert oder Dolch, „Speer biegt sich“ stellt Speer ein. Im Kampf kommen nur schwere Treffer (ab der Schwelle), je Waffenart und Stelle einmal je Stier, tödliche immer; Nackenstich und Speer beim ersten Mal.</p>
 <div class="bbar">
@@ -227,8 +239,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='cc201777',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','stier-stiere','face-shots','injury-shots','tier-shots','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-wunde','stier-tier-nah','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor','stier-tier-nah-editor'];
+(async()=>{const V='2cc94c9f',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','stier-stiere','face-shots','injury-shots','tier-shots','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','stier-ebenen','stier-wunde','stier-tier-nah','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor','stier-tier-nah-editor','stier-ebenen-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>

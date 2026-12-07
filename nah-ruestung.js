@@ -15,6 +15,8 @@
 //   belt(put, mid, hw, y, kit, seed, rows)  → Gürtel mit Beschlägen; skirt(...) Schurz mit Riemen (Baltea) ab Zeile y
 //   weapon(put, H, ang, kit, opt)           → Waffe in der Faust H = [x, y], Klinge in Richtung ang (Bogenmaß); opt.len kürzt
 //   shield(put, H, kit, face)               → Schild an der Faust, face 0 … 1 (0 = Kante, 1 = ganz von vorn)
+//   ST7e2: knee(put, c, r, teil) Kniebuckel; foot(put, A, dir, len, w, töne) Fuß mit Sandale; shieldFlat(put, c, kit, flach) Schild flach am Boden;
+//   nackt(g, 'waffen'|'alles') derselbe Mann ohne Waffen bzw. ohne alles (Grundlage der getrennten Ebenen in dist/stier-ebenen.js)
 // · Nur Darstellung, ändert keinen Kampfwert und keinen Spielstand. Notausschalter: ?nahRuestung=0 (dann malen die Nahaufnahmen wie vor ST7e).
 // =====================================================================================================
 (()=>{
@@ -33,7 +35,7 @@ const KC=new WeakMap();
 function kit(g,fresh=false){if(!g)return null;const c=KC.get(g);if(!fresh&&c&&c.when>performance.now()-500)return c.k;// kurz gemerkt: die Ausrüstung ändert sich mitten in einer Nahaufnahme nicht
  const k={helm:null,chest:null,sh:[null,null],arm:[null,null],leg:[null,null],shield:null,weapon:null,belt:null,skirt:null};
  if(!off){let items=[];try{items=M.armorItems(g)||[];}catch{}
-  for(const i of items){const s=SLOT[i.def||i.id];const p=piece(i);if(!s||!p)continue;if(Array.isArray(s))k[s[0]][s[1]]=p;else k[s]=p;}
+  for(const i of items){const sl=i.def||i.id,s=Object.hasOwn(SLOT,sl)?SLOT[sl]:null;if(!s)continue;const p=piece(i);if(!p)continue;if(Array.isArray(s))k[s[0]][s[1]]=p;else k[s]=p;}
   try{const sh=M.gear?.(g,'shield');if(sh){let lk={};try{lk=M.itemLook(sh)||{};}catch{}k.shield={def:sh.def||'roundshield',wood:hx(lk.wood)||'#7b5a38',metal:hx(lk.metal)||'#9aa3a8',edge:hx(lk.edge)||'#c9d2d6',trim:hx(lk.trim)||'#59432f',cloth:hx(lk.cloth)||'#695c46'};}}catch{}
   try{const w=M.gear?.(g,'secondary')||M.gear?.(g,'weapon');if(w){let lk={};try{lk=M.itemLook(w)||{};}catch{}k.weapon={def:w.def||'gladius',metal:hx(lk.metal)||'#a9b2b6',edge:hx(lk.edge)||'#e6ecee',trim:hx(lk.trim)||'#59432f'};}}catch{}}
  // Gürtel und Schurz aus dem Gegenstand: Farben des Brustpanzers (Besatz, Nieten, Stoff), sonst Tunika in der Farbe der Figur
@@ -101,5 +103,23 @@ function shield(put,H,k,face=.4){const s=k?.shield;if(!s)return;const f=SH[s.def
    let c=edge?(lit?s.edge:s.metal):((Math.round((x-H[0])/fw)%14+14)%14===0?wood[0]:lit?wood[3]:u>.5?wood[1]:wood[2]);
    if(!f.r&&!edge&&Math.abs(v)<.06)c=s.metal;put(x,y,c);}}
  const br=Math.max(4,hh*.2);for(let y=-br;y<=br;y++){const w=Math.sqrt(br*br-y*y)*fw;for(let x=-w;x<=w;x++)put(Math.round(H[0]+x),Math.round(cy+y),x+y<-br*.3?s.edge:x+y>br*.4?mix(s.metal,'#000000',.3):s.metal);}}
-window.NAH_RUESTUNG={PXCM,off,kit,at,ramp,px,pauldron,belt,skirt,weapon,shield,mix};
+// ST7e2 Kniebuckel: gewölbte runde Platte mit Rand (Leder: gepolsterte Kappe), c = [x, y], r Halbmesser
+function knee(put,c,r,t){if(!t)return;const R=t.mat==='medium'?plates(t):ramp(t);for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const q=Math.hypot(x,y)/r;if(q>1)continue;const n=Math.sqrt(1-q*q),lv=.5+.5*(-.6*x/r-.32*y/r+.74*n);
+ put(Math.round(c[0]+x),Math.round(c[1]+y),q>.88?R[0]:q>.72?t.trim:R[cl(Math.round(lv*5),1,5)]);}}
+// ST7e2 Fuß mit Sandale, von vorn bzw. oben gesehen: Knöchel A, Richtung dir (Bogenmaß, Knöchel → Zehen), Länge und halbe Breite in Rasterpunkten, T sechs Hauttöne dunkel … hell
+function foot(put,A,dir,len,w,T){const dx=Math.cos(dir),dy=Math.sin(dir);for(let s=-3;s<=len;s+=.5)for(let q=-w;q<=w;q+=.5){const k=cl(s/len),hw=w*(.72+.28*Math.sin(Math.PI*Math.min(1,k*.8+.15)));if(Math.abs(q)>hw)continue;
+  const u=q/hw,tip=s>len-1.5,toe=s>len-6&&Math.abs(((q+w)%(w*2/5))-.2)<.5;let c=T[Math.abs(u)>.86||tip?0:toe?1:u<-.2?4:u>.5?2:3];
+  if(Math.abs(u)>.9)c='#2f2015';if([.15,.42,.66].some(z=>Math.abs(k-z)<.07)||Math.abs(u)<.1&&k<.7)c=u<0?'#7a5636':'#59402a';put(Math.round(A[0]+dx*s-dy*q),Math.round(A[1]+dy*s+dx*q),c);}}
+// ST7e2 Schild flach am Boden (Blick schräg von oben): Mitte c, längs der Waagerechten, flach Verkürzung in die Tiefe (0,5 = Blick 30° über dem Boden)
+function shieldFlat(put,c,k,flach=.55){const s=k?.shield;if(!s)return;const W=260,m=[];shield((x,y,col)=>{x=Math.round(x)+W;y=Math.round(y)+W;if(x>=0&&y>=0&&x<2*W&&y<2*W)m[y*2*W+x]=col;},[0,0],k,1);
+ let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;m.forEach((v,i)=>{const x=i%(2*W)-W,y=((i/(2*W))|0)-W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;});
+ const hw=(x1-x0)/2,hh=(y1-y0)/2,my=(y0+y1)/2,mx=(x0+x1)/2,H=Math.round(hw*flach);for(let y=-H-3;y<=H;y++)for(let x=-Math.ceil(hh);x<=hh;x++){// um 90° gedreht: die hohe Seite liegt waagerecht
+  const at=yy=>Math.abs(yy)>H?null:m[(Math.round(my+x)+W)*2*W+Math.round(mx+yy/flach)+W];const col=at(y);if(col){put(Math.round(c[0]+x),Math.round(c[1]+y),col);}else{const e2=at(y-3)||at(y-2)||at(y-1);if(e2)put(Math.round(c[0]+x),Math.round(c[1]+y),mix(s.metal,'#000000',.55));}}}
+// ST7e2 Gladiator ohne Ausrüstung (nur fürs Malen): 'waffen' ohne Schild und Waffe, 'alles' auch ohne Rüstung; das Original bleibt unverändert. So entstehen die Ebenen Rüstung und Waffen.
+// Unter einem Helm malt das Gesicht des Spiels (face-shots.js) den Kopf auf 78 % verkleinert. Damit der Kopf ohne Helm genau darunter passt, bekommt der Zwilling einen Platzhalter, der nur
+// beim Verkleinern als Helm gilt und beim Malen des Helms fehlt (Reihenfolge der Abfragen in face-shots.js: erst Größe, dann Helm; so bleibt die Datei des Spiels unverändert).
+const platzhalter=()=>{let n=0;return Object.defineProperty({def:'__proto__',id:'ohneHelm'},'helm',{get:()=>n++%2===0});};
+function nackt(g,was='alles'){if(!g)return g;let items=[];try{items=M.armorItems(g)||[];}catch{}const helm=items.some(i=>i.def==='helm'),armor=was==='alles'?(helm?{helm:platzhalter()}:{}):Object.fromEntries(items.map((i,k)=>[k,i]));
+ return {...g,enemyGear:{weapon:null,secondary:null,shield:null,armor}};}
+window.NAH_RUESTUNG={PXCM,off,kit,at,ramp,px,pauldron,belt,skirt,weapon,shield,knee,foot,shieldFlat,nackt,WF,mix};
 })();

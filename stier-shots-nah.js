@@ -26,7 +26,7 @@ const CAM={lt:26,rt:26}/* Oberschenkel: Kamera tiefer, damit Kopf und Horn bzw. 
 // Seite des Stiers im Bild: Stellen auf der linken Seite des Manns liegen im Bild rechts; sonst das führende Horn (rechtes Horn: von rechts, wie beim Aufspießen)
 const sideOf=(part,lead)=>/^l/.test(part)?1:/^r/.test(part)?-1:lead==='l'?-1:1;
 const N_=()=>window.STIER_NAH;
-let gM=null,gR=null,gF=null,gA=null,aIm=null,aU=null;const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+let gM=null,gR=null,gF=null,gA=null,aIm=null,aU=null;const ev=(e,n)=>!e.nur||e.nur.has(n);/* ST7e2: Ebenen einzeln malen (siehe stier-shots.js, dist/stier-ebenen.js) */const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 function layers(){if(!gM){gM=mk(RW,MH);gR=mk(RW,RH);gF=mk(FW,FH);gA=mk(RW,MH);aIm=gA.getContext('2d').createImageData(RW,MH);aU=new Uint32Array(aIm.data.buffer);}}
 const u32=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return (255<<24|v[2]<<16|v[1]<<8|v[0])>>>0;};
 
@@ -59,9 +59,9 @@ const U32=new Map(),uc=h=>{let v=U32.get(h);if(v===undefined){v=u32(h);U32.set(h
 // ST7e1: pc Rüstungsteil über dem Glied (Armschiene als Manica), s0 Rasterpunkte vom Ansatz der Schulter (Schienen laufen über den Ellbogen weiter), cuff Manschette am Ende
 function limb(e,A,B,r0,r1,bl,pc=null,s0=0,cuff=false){const TN=tone(e),NR=window.NAH_RUESTUNG,vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy||1,Ln=Math.sqrt(L2),nx=-vy/Ln,ny=vx/Ln,R=Math.max(r0,r1)+1;
  const x0=Math.max(0,Math.floor(Math.min(A[0],B[0])-R)),x1=Math.min(RW-1,Math.ceil(Math.max(A[0],B[0])+R)),y0=Math.max(0,Math.floor(Math.min(A[1],B[1])-R)),y1=Math.min(MH-1,Math.ceil(Math.max(A[1],B[1])+R));
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=cl(((x-A[0])*vx+(y-A[1])*vy)/L2),cx=A[0]+vx*t,cy=A[1]+vy*t,r=r0+(r1-r0)*t,du=(x-cx)*nx+(y-cy)*ny,dd=Math.hypot(x-cx,y-cy);if(dd>r)continue;
-  const u=du/r,nz=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.6*u*nx-.32*u*ny+.74*nz),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);if(Math.abs(u)>.88||dd>r-.6)ti=0;
-  if(pc){aU[y*RW+x]=bl&&t>.7&&hsh(e.seed+x*7.1+y*3.3)<bl*(t-.6)*1.4?TN.B[cl(ti,0,5)]:uc(cuff&&t>.9?(ti===0?NR.ramp(pc)[0]:pc.trim):NR.px(pc,ti,u,s0+t*Ln,x,y));continue;}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t0=((x-A[0])*vx+(y-A[1])*vy)/L2,t=cl(t0),cx=A[0]+vx*t,cy=A[1]+vy*t,r=r0+(r1-r0)*t,du=(x-cx)*nx+(y-cy)*ny,dd=Math.hypot(x-cx,y-cy);if(dd>r)continue;
+  const u=du/r,nz=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.6*u*nx-.32*u*ny+.74*nz),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);if(Math.abs(u)>.88||dd>r-.6&&t0>=0&&t0<=1)ti=0;/* runde Enden ohne eigene Kante, sonst steht am Gelenk ein dunkler Ring */
+  if(pc){aU[y*RW+x]=bl&&t>.7&&hsh(e.seed+x*7.1+y*3.3)<bl*(t-.6)*1.4?TN.B[cl(ti,0,5)]:uc(cuff&&t>.9?(ti===0?NR.ramp(pc)[0]:pc.trim):NR.px(pc,ti,u,s0+t0*Ln/* über die runden Enden weiter, sonst wird die Kappe am Ellbogen eine einzige dunkle Fuge */,x,y));continue;}
   aU[y*RW+x]=(bl&&t>.55&&hsh(e.seed+x*7.1+y*3.3)<bl*(t-.45)*1.6?TN.B:TN.T)[cl(ti,0,5)];}}
 function fist(e,H,r,dir,bl){const TN=tone(e);for(let y=Math.max(0,Math.floor(H[1]-r-1));y<=Math.min(MH-1,H[1]+r+1);y++)for(let x=Math.max(0,Math.floor(H[0]-r-1));x<=Math.min(RW-1,H[0]+r+1);x++){
   const dx=(x-H[0])/r,dy=(y-H[1])/r,q=dx*dx+dy*dy;if(q>1)continue;const nz=Math.sqrt(1-q),lv=.5+.5*(-.6*dx-.32*dy+.74*nz),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);
@@ -75,7 +75,7 @@ function gear(e,i,F,ang,hold){const NR=window.NAH_RUESTUNG,put=(x,y,c)=>{x|=0;y|
  if(!D){NR.weapon(put,F,-Math.PI/2-.5+hold*.4,e.kit);return;}/* Spitze schräg nach oben außen (bereit), nicht längs des Unterarms */const dt=e.t-D.t,y=D.H[1]+1000*dt*dt;if(y<MH+120)NR.weapon(put,[D.H[0]+D.vx*dt,y],D.ang+dt*4*(D.vx>0?1:-1),e.kit);}
 // beide Arme malen: hands[i] = Ziel der Hand (Rasterpunkte) oder null (hängt); k[i] Mischung zur Ruhestellung
 function paintArms(mq,e,hands,k){const Sh=shoulders(e),hw=Sh.hw;aU.fill(0);let any=0;
- for(let i=0;i<2;i++){const sd=i?1:-1,S=Sh.S[i],R=i===0&&e.kit?.weapon?[Sh.rest[0][0]-4,Sh.rest[0][1]-34]:Sh.rest[i]/* ST7e1: mit Waffe hält er die rechte Faust bereit vor der Hüfte */,H0=hands[i]||R,kk=hands[i]?k[i]:0,Ht=[lerp(R[0],H0[0],kk),lerp(R[1],H0[1],kk)],[E,H]=ik(S,Ht,sd,Sh.mid),bl=e.bloodHands*(hands[i]?kk:0);
+ for(let i=0;i<2;i++){const sd=i?1:-1,S=Sh.S[i],R=i===0&&(e.waffeHaltung??e.kit?.weapon)?[Sh.rest[0][0]-4,Sh.rest[0][1]-34]:Sh.rest[i]/* ST7e1: mit Waffe hält er die rechte Faust bereit vor der Hüfte */,H0=hands[i]||R,kk=hands[i]?k[i]:0,Ht=[lerp(R[0],H0[0],kk),lerp(R[1],H0[1],kk)],[E,H]=ik(S,Ht,sd,Sh.mid),bl=e.bloodHands*(hands[i]?kk:0);
   const AP=e.kit?.arm[i]||null;limb(e,S,E,hw*.98,hw*.78,0,AP,0);limb(e,E,H,hw*.8,hw*.58,bl,AP,UA,true);const dx=H[0]-E[0],dy=H[1]-E[1],dl=Math.hypot(dx,dy)||1,F=[H[0]+dx/dl*hw*.45,H[1]+dy/dl*hw*.45];
   if(e.kit)gear(e,i,F,Math.atan2(dy,dx),kk*(hands[i]?1:0));fist(e,F,hw*.72,[dx/dl,dy/dl],bl);any=1;}
  if(e.kit){const put=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<RW&&y<MH)aU[y*RW+x]=uc(c);},NR=window.NAH_RUESTUNG;
@@ -94,15 +94,15 @@ function paintNah(cv,e){layers();const ctx=cv.getContext('2d'),W=cv.width,H=cv.h
  try{M.faceShot.records?.().delete(gF);}catch{}
  if(!e.bodyCv){const c=mk(RW,MH),q=c.getContext('2d'),dd=fq.getImageData(0,FH-1,FW,1).data;let l=-1,r=-1;for(let x=0;x<FW;x++)if(dd[x*4+3]>200){if(l<0)l=x;r=x;}
   e.ext=l>=0?[MXF+l,MXF+r]:null;impLegs(q,e,e.ext);manBody(q,e,e.ext,MH);e.bodyCv=c;}
- mq.drawImage(e.bodyCv,0,0);mq.drawImage(gF,MXF,MYF);
- if(!ARMP(e.part))e.marks(mq,e,S);paintArms(mq,e,S.hands||[null,null],S.hk||[0,0]);if(ARMP(e.part))e.marks(mq,e,S);
- const rq=gR.getContext('2d');rq.setTransform(1,0,0,1,0,0);rq.imageSmoothingEnabled=false;rq.fillStyle='#000';rq.fillRect(0,0,RW,RH);
- const cam=Math.round(((e.cam||0)-(S.camUp||0)+(e.kind==='swing'?0:.7*cl(m.y,0,70)))*RS)/* die Kamera geht mit, wenn er in die Knie geht oder sich hinsetzt (die Wunde bleibt im Bild) */,shx=Math.round(rnd(-1,1)*e.shake*.6),shy=Math.round(rnd(-1,1)*e.shake*.6);rq.translate(shx,shy-cam);
+ if(ev(e,'mann')){mq.drawImage(e.bodyCv,0,0);mq.drawImage(gF,MXF,MYF);}
+ const mark=ev(e,'spuren');if(mark&&!ARMP(e.part))e.marks(mq,e,S);if(ev(e,'arme'))paintArms(mq,e,S.hands||[null,null],S.hk||[0,0]);if(mark&&ARMP(e.part))e.marks(mq,e,S);
+ const rq=gR.getContext('2d');rq.setTransform(1,0,0,1,0,0);rq.imageSmoothingEnabled=false;if(e.roh)rq.clearRect(0,0,RW,RH);else{rq.fillStyle='#000';rq.fillRect(0,0,RW,RH);}
+ const cam=Math.round(((e.cam||0)-(S.camUp||0)+(e.kind==='swing'?0:.7*cl(m.y,0,70)))*RS)/* die Kamera geht mit, wenn er in die Knie geht oder sich hinsetzt (die Wunde bleibt im Bild) */,shx=e.roh?0:Math.round(rnd(-1,1)*e.shake*.6),shy=e.roh?0:Math.round(rnd(-1,1)*e.shake*.6);rq.translate(shx,shy-cam);e.camR=cam;
  e.behind?.(rq,e,S);
  rq.save();rq.translate(PV[0]+m.x*RS,PV[1]+m.y*RS);rq.rotate(m.rot);rq.scale(m.sx,m.sy);rq.drawImage(gM,-PV[0],-PV[1]);rq.restore();
  e.front?.(rq,e,S);
- const B=BR(rq);for(const p of e.parts)B(p.x,p.y,p.s,p.s,p.c||(p.s>1?'#7d150e':'#b8352a'));
- rq.setTransform(1,0,0,1,0,0);
+ const B=BR(rq);if(ev(e,'teilchen'))for(const p of e.parts)B(p.x,p.y,p.s,p.s,p.c||(p.s>1?'#7d150e':'#b8352a'));
+ rq.setTransform(1,0,0,1,0,0);if(e.roh){e.raster=gR;return;}
  const sc=Math.max(W/RW,H/RH),dx=Math.round((W-RW*sc)/2),dy=Math.round((H-RH*sc)/2);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  ctx.drawImage(gR,0,0,RW,RH,dx,dy,Math.round(RW*sc),Math.round(RH*sc));if(a>0)vign(ctx,W,H,e.kill?.45:.3);finish(ctx,W,H,e,a-.3);}
 // Teilchen (Einheiten), wie in stier-shots.js
@@ -125,8 +125,8 @@ function headInit(e){const N=N_();if(!N||N.off)return;try{e.opts=impOpts(e.D,e.l
 function headPlace(e,S){const Sp=impSprite(e,S.pi);if(!Sp)return null;const anc=Sp.at(...hornBack(e.H,S.d)),hX=Math.round(S.P[0]*RS-anc[0]),hY=Math.round(S.P[1]*RS-anc[1]);
  const tp=Sp.at(...e.H.pts[e.H.pts.length-1]);e.tipU=[(hX+tp[0])/RS,(hY+tp[1])/RS];e.anchorU=[(hX+anc[0])/RS,(hY+anc[1])/RS];const ns=Sp.nos;if(ns)e.nosU=[(hX+ns[0])/RS,(hY+ns[1])/RS];
  const bw=Sp.at(4,-5.6,0);e.browU=[(hX+bw[0])/RS,(hY+bw[1])/RS];return {Sp,hX,hY,hc:impHead(e,Sp,S.d,e.t>IMP+.05)};}
-function headBehind(rq,e,S){const h=e._h=headPlace(e,S);if(h)rq.drawImage(h.Sp.far,h.hX,h.hY);}
-function headFront(rq,e,S){const h=e._h;if(h)rq.drawImage(h.hc,h.hX,h.hY);}
+function headBehind(rq,e,S){const h=e._h=headPlace(e,S);if(h&&ev(e,'stierkopf-fern'))rq.drawImage(h.Sp.far,h.hX,h.hY);}
+function headFront(rq,e,S){const h=e._h;if(h&&ev(e,'stierkopf'))rq.drawImage(h.hc,h.hX,h.hY);}
 // Wunde (Einheiten der Ebene des Manns) → Bild (Einheiten)
 const woundScr=(e,m,P)=>{const q=toScr(m,[P[0]*RS,P[1]*RS]);return [q[0]/RS,q[1]/RS];};
 
@@ -240,12 +240,12 @@ function swingState(e){const t=e.t,a=t-IMP,s=e.side,m={x:0,y:0,rot:0,sx:1,sy:1};
  return {a,man:m,mood,sink,fyaw,hands,hk,fi:swFi(t),q,d:0};}
 function swPlace(e,S){if(!e.opts)return null;const Sp=impSprite(e,S.fi);if(!Sp)return null;const pv=Sp.at(...SW.pv),hX=Math.round(e.Q[0]+S.q[0]-pv[0]),hY=Math.round(e.Q[1]+S.q[1]-pv[1]),tp=Sp.at(...e.H.pts[e.H.pts.length-1]);
  e.tipU=[(hX+tp[0])/RS,(hY+tp[1])/RS];const ns=Sp.nos;if(ns)e.nosU=[(hX+ns[0])/RS,(hY+ns[1])/RS];return {Sp,hX,hY,hc:e.t>IMP&&e.ok?impHead(e,Sp,0,true):Sp.cv};}
-function swBehind(rq,e,S){const h=e._h=swPlace(e,S);if(h)rq.drawImage(h.Sp.far,h.hX,h.hY);}
+function swBehind(rq,e,S){const h=e._h=swPlace(e,S);if(h&&ev(e,'stierkopf-fern'))rq.drawImage(h.Sp.far,h.hX,h.hY);}
 function swFront(rq,e,S){const h=e._h;if(!h)return;
  // Wischspur der Spitze beim Schwenken (helle Punkte, verblassen)
- const p=rq;for(let i=1;i<e.trail.length;i++){const A=e.trail[i-1],B2=e.trail[i],n=Math.ceil(Math.hypot(B2[0]-A[0],B2[1]-A[1])*RS/2),al=.15+.35*i/e.trail.length;p.fillStyle=`rgba(236,226,200,${al.toFixed(2)})`;
+ const p=rq;if(ev(e,'teilchen'))for(let i=1;i<e.trail.length;i++){const A=e.trail[i-1],B2=e.trail[i],n=Math.ceil(Math.hypot(B2[0]-A[0],B2[1]-A[1])*RS/2),al=.15+.35*i/e.trail.length;p.fillStyle=`rgba(236,226,200,${al.toFixed(2)})`;
   for(let k=0;k<n;k++){const u=k/n;p.fillRect(Math.round((A[0]+(B2[0]-A[0])*u)*RS),Math.round((A[1]+(B2[1]-A[1])*u)*RS),2,2);}}
- rq.drawImage(h.hc,h.hX,h.hY);}
+ if(ev(e,'stierkopf'))rq.drawImage(h.hc,h.hX,h.hY);}
 function swingMarks(o,e,S){if(e.t<IMP)return;const B=BR(o),A=e.A,s=e.side,k=ease(cl((e.t-IMP)/.06)),run=cl((e.t-IMP)/1.6),len=13;
  if(!e.ok){const c=e.wArm?.mat==='metal'?'#e8eef0':'#2c1d12';for(let i=0;i<len*k;i++)B(A.x+s*(len/2)-s*i,A.y-1+i*.12,1,.5+(i%3?0:.5),c);return;}
  for(let i=0;i<len*k;i++){const x=A.x+s*(len/2)-s*i,y=A.y-1+i*.15,w=Math.sin(Math.PI*i/len);B(x,y-.5*w,1,1+w,'#5a0e0a');B(x,y-1-.5*w,1,.5,'#a3231d');if(i%3===1)B(x,y+1,1,(3+hsh(e.seed+i)*9)*run,i%2?'#7d150e':'#a3231d');}}
@@ -276,18 +276,21 @@ function kickState(e){const t=e.t,a=t-IMP,s=e.side,m={x:0,y:0,rot:0,sx:1,sy:1};l
   if(!e.kill){const hh=holdAt(e,e.A,e.part==='belly'||e.part==='chest'),kk=ease(cl((a-(e.fall?.8:.25))/.35));hands=hh;hk=[hh[0]?kk:0,hh[1]?kk:0];}}
  return {a,man:m,mood,sink,tilt,fyaw,hands,hk,kick:kickVal(t)};}
 let gB=null,gBi=null;
-function kickFront(rq,e){if(!e.fig)return;const f=e.fig,s=e.side,t=e.t;f.kick=kickVal(t);
+// Licht auf einem flach gemalten Rind (eigene Ebene q, Wd × HB): Streiflicht oben und links, Schatten unten und rechts, in Stufen mit Raster
+function relief(q,Wd,HB){const im=q.getImageData(0,0,Wd,HB),D=im.data,N=Wd*HB,A=new Uint8Array(N),d2=2*Wd+2,d4=2*d2,d6=3*d2;let y0=HB,y1=0;
+ for(let i=0,j=3;i<N;i++,j+=4)if(D[j]>100){A[i]=1;const y=(i/Wd)|0;if(y<y0)y0=y;y1=y;}
+ for(let y=Math.max(1,y0);y<=Math.min(HB-2,y1);y++)for(let x=1,i=y*Wd+1;x<Wd-1;x++,i++){if(!A[i])continue;let k;
+  if(!A[i-1]||!A[i-Wd])k=1.75;else if(!A[i+1]||!A[i+Wd])k=.5;// Kante: oben und links Streiflicht, unten und rechts dunkel
+  else{const lit=(A[i-d2]?0:1)+(A[i-d4]?0:1)+(A[i-d6]?0:1);let dk=0;if(x+2<Wd&&y+2<HB&&!A[i+d2])dk++;if(x+4<Wd&&y+4<HB&&!A[i+d4])dk++;if(x+6<Wd&&y+6<HB&&!A[i+d6])dk++;k=1+(lit*.13-dk*.11)+((BY[(y&3)*4+(x&3)]+.5)/16-.5)*.08;}
+  const j=i*4;D[j]*=k;D[j+1]*=k;D[j+2]*=k;}/* Uint8Clamped begrenzt selbst auf 255 */
+ q.putImageData(im,0,0);}
+function kickFront(rq,e){if(!e.fig||!ev(e,'hinterhand'))return;const f=e.fig,s=e.side,t=e.t;f.kick=kickVal(t);
  // nach dem Treffer setzt das Rind das Bein ab und geht einen Schritt weg
  const away=t>.95?s*18*ease(cl((t-.95)/1.2)):0;
  // eigene Ebene: der Arena-Zeichner malt flach; im Maßstab der Nahaufnahme bekommt die Hinterhand Licht von links oben in Stufen mit Raster und eine dunkle Kante
  if(!gB){gB=mk(RW,RH+200);}const q=gB.getContext('2d'),HB=gB.height;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,RW,HB);const cam=Math.round((e.cam||0)*RS);
  try{C.draw(q,f,Math.round(e.O[0]+away),Math.round(e.O[1]-cam+60),e.k,s,{time:t,noShadow:true,px:1/e.k});}catch{}
- const im=q.getImageData(0,0,RW,HB),D=im.data,Wd=RW,al=i=>D[i*4+3]>100;
- for(let y=1;y<HB-1;y++)for(let x=1;x<Wd-1;x++){const i=y*Wd+x;if(!al(i))continue;let k=1;
-  if(!al(i-1)||!al(i-Wd))k=1.75;else if(!al(i+1)||!al(i+Wd))k=.5;// Kante: oben und links Streiflicht, unten und rechts dunkel
-  else{let lit=0,dk=0;for(let r=2;r<=6;r+=2){if(!al(i-r*Wd-r))lit++;if(x+r<Wd&&y+r<HB&&!al(i+r*Wd+r))dk++;}const di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;k=1+(lit*.13-dk*.11)+di*.08;}
-  D[i*4]=Math.min(255,D[i*4]*k);D[i*4+1]=Math.min(255,D[i*4+1]*k);D[i*4+2]=Math.min(255,D[i*4+2]*k);}
- q.putImageData(im,0,0);rq.drawImage(gB,0,cam-60);}
+ relief(q,RW,HB);rq.drawImage(gB,0,cam-60);}
 function kickMarks(o,e,S){if(e.t<IMP)return;const B=BR(o),A=e.A,s=e.side,k=ease(cl((e.t-IMP)/.08)),ar=e.wArm;
  if(ar||!e.ok){const c=ar?.mat==='metal'?'#2a2e30':'#1c120b';B(A.x-4,A.y-3,8*k,6,c);if(ar?.mat==='metal'){B(A.x-3,A.y-3,6*k,1,'#e8eef0');}return;}
  // zwei Klauen: zwei Halbmonde nebeneinander, rot, später blau
@@ -299,6 +302,8 @@ function kickStep(e,dt){e.t+=dt;const A=e.A,s=e.side;
   for(let i=0;i<6;i++)e.parts.push({x:A.x+s*4,y:A.y+rnd(-3,3),vx:s*rnd(10,40),vy:rnd(-20,10),life:rnd(.3,.7),s:1,c:'#b38c54',dust:1});if(e.kill)blood(e,MOUTH.x,MOUTH.y,10,70,-1.9,1.1);}
  e.bloodHands=0;parts(e,dt);return e.t<e.len;}
 
+// ST7e2: bewegliche Arme, Glieder und Licht für das Zerstampfen (dist/stier-shots-stampf.js); buf() ist der gemeinsame Malpuffer RW × MH in der Ebene des Manns
+T.STIER_LIB2={MH,limb,fist,ik,shoulders,tone,paintArms,relief,uc,mk,buf:()=>{layers();return {aU,aIm,gA};}};
 // ---------------------------------------------------------------- Anmelden
 const STEP={hook:hookStep,gut:gutStep,swing:swingStep,kick:kickStep},MAKE={hook:hookMake,gut:gutMake,swing:swingMake,kick:kickMake};
 for(const k of Object.keys(MAKE))T.stierKind(k,{make:MAKE[k],step:STEP[k],paint:paintNah});
