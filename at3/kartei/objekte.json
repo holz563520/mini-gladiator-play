@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41353,
+ "typMax": 41597,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -61689,6 +61689,1788 @@
    "name": "Ruins C E",
    "status": "uebernommen",
    "datei": "obj/ort-teil-ruins-c-ost.json"
+  },
+  {
+   "id": "bk-zelt-wand",
+   "version": 2,
+   "typ": 41400,
+   "kat": "wand",
+   "name": "Tent Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand.json"
+  },
+  {
+   "id": "bk-zelt-wand-a",
+   "version": 2,
+   "typ": 41401,
+   "kat": "wand",
+   "name": "Tent Wall Patched",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-a.json"
+  },
+  {
+   "id": "bk-zelt-wand-b",
+   "version": 2,
+   "typ": 41402,
+   "kat": "wand",
+   "name": "Tent Wall Arrows",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-b.json"
+  },
+  {
+   "id": "bk-zelt-wand-c",
+   "version": 2,
+   "typ": 41403,
+   "kat": "wand",
+   "name": "Tent Wall Tally",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-c.json"
+  },
+  {
+   "id": "bk-zelt-wand-d",
+   "version": 2,
+   "typ": 41404,
+   "kat": "wand",
+   "name": "Tent Wall Shields",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-d.json"
+  },
+  {
+   "id": "bk-zelt-wand-e",
+   "version": 2,
+   "typ": 41405,
+   "kat": "wand",
+   "name": "Tent Wall Rug",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-e.json"
+  },
+  {
+   "id": "bk-zelt-wand-f",
+   "version": 2,
+   "typ": 41406,
+   "kat": "wand",
+   "name": "Tent Wall Toll Board",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-f.json"
+  },
+  {
+   "id": "bk-zelt-tuer",
+   "version": 2,
+   "typ": 41407,
+   "kat": "wand",
+   "name": "Tent Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer.json"
+  },
+  {
+   "id": "bk-zelt-tuer-a",
+   "version": 2,
+   "typ": 41408,
+   "kat": "wand",
+   "name": "Tent Door Laced",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer-a.json"
+  },
+  {
+   "id": "bk-zelt-tuer-b",
+   "version": 2,
+   "typ": 41409,
+   "kat": "wand",
+   "name": "Tent Door Pennants",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer-b.json"
+  },
+  {
+   "id": "bk-zelt-tuer-c",
+   "version": 2,
+   "typ": 41410,
+   "kat": "wand",
+   "name": "Tent Door Laced Pennants",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer-c.json"
+  },
+  {
+   "id": "bk-zelt-tuer-d",
+   "version": 2,
+   "typ": 41411,
+   "kat": "wand",
+   "name": "Tent Door Skull",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer-d.json"
+  },
+  {
+   "id": "bk-zelt-tuer-e",
+   "version": 2,
+   "typ": 41412,
+   "kat": "wand",
+   "name": "Tent Door Toll Board",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer-e.json"
+  },
+  {
+   "id": "bk-zelt-tuer-f",
+   "version": 2,
+   "typ": 41413,
+   "kat": "wand",
+   "name": "Tent Door Laced Skull",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-tuer-f.json"
+  },
+  {
+   "id": "bk-zelt-fenster",
+   "version": 2,
+   "typ": 41414,
+   "kat": "wand",
+   "name": "Tent Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-fenster.json"
+  },
+  {
+   "id": "bk-zelt-fenster-a",
+   "version": 2,
+   "typ": 41415,
+   "kat": "wand",
+   "name": "Tent Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-fenster-a.json"
+  },
+  {
+   "id": "bk-zelt-fenster-b",
+   "version": 2,
+   "typ": 41416,
+   "kat": "wand",
+   "name": "Tent Window B",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-fenster-b.json"
+  },
+  {
+   "id": "bk-zelt-fenster-c",
+   "version": 2,
+   "typ": 41417,
+   "kat": "wand",
+   "name": "Tent Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-fenster-c.json"
+  },
+  {
+   "id": "bk-zelt-wand-oben",
+   "version": 2,
+   "typ": 41418,
+   "kat": "wand",
+   "name": "Tent Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-oben.json"
+  },
+  {
+   "id": "bk-zelt-wand-oben-a",
+   "version": 2,
+   "typ": 41419,
+   "kat": "wand",
+   "name": "Tent Upper Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-oben-a.json"
+  },
+  {
+   "id": "bk-zelt-wand-oben-b",
+   "version": 2,
+   "typ": 41420,
+   "kat": "wand",
+   "name": "Tent Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-oben-b.json"
+  },
+  {
+   "id": "bk-zelt-wand-oben-c",
+   "version": 2,
+   "typ": 41421,
+   "kat": "wand",
+   "name": "Tent Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-wand-oben-c.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach",
+   "version": 2,
+   "typ": 41422,
+   "kat": "dach",
+   "name": "Tent Canvas Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach-a",
+   "version": 2,
+   "typ": 41423,
+   "kat": "dach",
+   "name": "Tent Canvas Patched Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach-b",
+   "version": 2,
+   "typ": 41424,
+   "kat": "dach",
+   "name": "Tent Canvas Watermark Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach-c",
+   "version": 2,
+   "typ": 41425,
+   "kat": "dach",
+   "name": "Tent Canvas Dusty Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach-c.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach-d",
+   "version": 3,
+   "typ": 41426,
+   "kat": "dach",
+   "name": "Tent Canvas Torn Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach-d.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach-e",
+   "version": 2,
+   "typ": 41427,
+   "kat": "dach",
+   "name": "Tent Canvas Hide Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach-e.json"
+  },
+  {
+   "id": "bk-zelt-dach-flach-f",
+   "version": 2,
+   "typ": 41428,
+   "kat": "dach",
+   "name": "Tent Canvas Boots Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-flach-f.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j",
+   "version": 2,
+   "typ": 41429,
+   "kat": "dach",
+   "name": "Tent Canvas N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-a",
+   "version": 2,
+   "typ": 41430,
+   "kat": "dach",
+   "name": "Tent Canvas Patched N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-b",
+   "version": 2,
+   "typ": 41431,
+   "kat": "dach",
+   "name": "Tent Canvas Watermark N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-c",
+   "version": 2,
+   "typ": 41432,
+   "kat": "dach",
+   "name": "Tent Canvas Dusty N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-d",
+   "version": 3,
+   "typ": 41433,
+   "kat": "dach",
+   "name": "Tent Canvas Torn N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-e",
+   "version": 2,
+   "typ": 41434,
+   "kat": "dach",
+   "name": "Tent Canvas Hide N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-f",
+   "version": 2,
+   "typ": 41435,
+   "kat": "dach",
+   "name": "Tent Canvas Boots N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j",
+   "version": 2,
+   "typ": 41436,
+   "kat": "dach",
+   "name": "Tent Canvas S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-a",
+   "version": 2,
+   "typ": 41437,
+   "kat": "dach",
+   "name": "Tent Canvas Patched S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-b",
+   "version": 2,
+   "typ": 41438,
+   "kat": "dach",
+   "name": "Tent Canvas Watermark S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-c",
+   "version": 2,
+   "typ": 41439,
+   "kat": "dach",
+   "name": "Tent Canvas Dusty S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-d",
+   "version": 3,
+   "typ": 41440,
+   "kat": "dach",
+   "name": "Tent Canvas Torn S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-e",
+   "version": 2,
+   "typ": 41441,
+   "kat": "dach",
+   "name": "Tent Canvas Hide S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-f",
+   "version": 2,
+   "typ": 41442,
+   "kat": "dach",
+   "name": "Tent Canvas Boots S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i",
+   "version": 2,
+   "typ": 41443,
+   "kat": "dach",
+   "name": "Tent Canvas W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-a",
+   "version": 2,
+   "typ": 41444,
+   "kat": "dach",
+   "name": "Tent Canvas Patched W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-b",
+   "version": 2,
+   "typ": 41445,
+   "kat": "dach",
+   "name": "Tent Canvas Watermark W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-c",
+   "version": 2,
+   "typ": 41446,
+   "kat": "dach",
+   "name": "Tent Canvas Dusty W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-d",
+   "version": 3,
+   "typ": 41447,
+   "kat": "dach",
+   "name": "Tent Canvas Torn W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-e",
+   "version": 2,
+   "typ": 41448,
+   "kat": "dach",
+   "name": "Tent Canvas Hide W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-f",
+   "version": 2,
+   "typ": 41449,
+   "kat": "dach",
+   "name": "Tent Canvas Boots W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i",
+   "version": 2,
+   "typ": 41450,
+   "kat": "dach",
+   "name": "Tent Canvas E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-a",
+   "version": 2,
+   "typ": 41451,
+   "kat": "dach",
+   "name": "Tent Canvas Patched E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-b",
+   "version": 2,
+   "typ": 41452,
+   "kat": "dach",
+   "name": "Tent Canvas Watermark E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-c",
+   "version": 2,
+   "typ": 41453,
+   "kat": "dach",
+   "name": "Tent Canvas Dusty E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-d",
+   "version": 3,
+   "typ": 41454,
+   "kat": "dach",
+   "name": "Tent Canvas Torn E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-e",
+   "version": 2,
+   "typ": 41455,
+   "kat": "dach",
+   "name": "Tent Canvas Hide E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-f",
+   "version": 2,
+   "typ": 41456,
+   "kat": "dach",
+   "name": "Tent Canvas Boots E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-r",
+   "version": 2,
+   "typ": 41457,
+   "kat": "dach",
+   "name": "Tent Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-r-a",
+   "version": 2,
+   "typ": 41458,
+   "kat": "dach",
+   "name": "Tent Eave N Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-r-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-r-b",
+   "version": 2,
+   "typ": 41459,
+   "kat": "dach",
+   "name": "Tent Eave N Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-r-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-rws",
+   "version": 2,
+   "typ": 41460,
+   "kat": "dach",
+   "name": "Tent Eave N R",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-rws.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-rws-a",
+   "version": 2,
+   "typ": 41461,
+   "kat": "dach",
+   "name": "Tent Eave N R Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-rws-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-rws-b",
+   "version": 2,
+   "typ": 41462,
+   "kat": "dach",
+   "name": "Tent Eave N R Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-rws-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-rwn",
+   "version": 2,
+   "typ": 41463,
+   "kat": "dach",
+   "name": "Tent Eave N L",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-rwn.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-rwn-a",
+   "version": 2,
+   "typ": 41464,
+   "kat": "dach",
+   "name": "Tent Eave N L Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-rwn-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-rwn-b",
+   "version": 2,
+   "typ": 41465,
+   "kat": "dach",
+   "name": "Tent Eave N L Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-rwn-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-r",
+   "version": 2,
+   "typ": 41466,
+   "kat": "dach",
+   "name": "Tent Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-r-a",
+   "version": 2,
+   "typ": 41467,
+   "kat": "dach",
+   "name": "Tent Eave S Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-r-b",
+   "version": 2,
+   "typ": 41468,
+   "kat": "dach",
+   "name": "Tent Eave S Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-rws",
+   "version": 2,
+   "typ": 41469,
+   "kat": "dach",
+   "name": "Tent Eave S R",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-rws.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-rws-a",
+   "version": 2,
+   "typ": 41470,
+   "kat": "dach",
+   "name": "Tent Eave S R Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-rws-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-rws-b",
+   "version": 2,
+   "typ": 41471,
+   "kat": "dach",
+   "name": "Tent Eave S R Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-rws-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-rwn",
+   "version": 2,
+   "typ": 41472,
+   "kat": "dach",
+   "name": "Tent Eave S L",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-rwn.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-rwn-a",
+   "version": 2,
+   "typ": 41473,
+   "kat": "dach",
+   "name": "Tent Eave S L Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-rwn-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-rwn-b",
+   "version": 2,
+   "typ": 41474,
+   "kat": "dach",
+   "name": "Tent Eave S L Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-rwn-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-r",
+   "version": 2,
+   "typ": 41475,
+   "kat": "dach",
+   "name": "Tent Eave W",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-r-a",
+   "version": 2,
+   "typ": 41476,
+   "kat": "dach",
+   "name": "Tent Eave W Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-r-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-i-r-b",
+   "version": 2,
+   "typ": 41477,
+   "kat": "dach",
+   "name": "Tent Eave W Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-i-r-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-r",
+   "version": 2,
+   "typ": 41478,
+   "kat": "dach",
+   "name": "Tent Eave E",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-r-a",
+   "version": 2,
+   "typ": 41479,
+   "kat": "dach",
+   "name": "Tent Eave E Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-i-r-b",
+   "version": 2,
+   "typ": 41480,
+   "kat": "dach",
+   "name": "Tent Eave E Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-ws",
+   "version": 1,
+   "typ": 41590,
+   "kat": "dach",
+   "name": "Tent Hip N R",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-ws.json"
+  },
+  {
+   "id": "bk-zelt-dach-auf-j-wn",
+   "version": 1,
+   "typ": 41591,
+   "kat": "dach",
+   "name": "Tent Hip N L",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-auf-j-wn.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-ws",
+   "version": 1,
+   "typ": 41592,
+   "kat": "dach",
+   "name": "Tent Hip S R",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-ws.json"
+  },
+  {
+   "id": "bk-zelt-dach-ab-j-wn",
+   "version": 1,
+   "typ": 41593,
+   "kat": "dach",
+   "name": "Tent Hip S L",
+   "status": "uebernommen",
+   "datei": "obj/bk-zelt-dach-ab-j-wn.json"
+  },
+  {
+   "id": "bk-zelt-boden",
+   "version": 1,
+   "typ": 41481,
+   "kat": "boden",
+   "name": "Tent Floor",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden.json"
+  },
+  {
+   "id": "bk-zelt-boden-a",
+   "version": 1,
+   "typ": 41482,
+   "kat": "boden",
+   "name": "Tent Floor Worn",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden-a.json"
+  },
+  {
+   "id": "bk-zelt-boden-b",
+   "version": 1,
+   "typ": 41483,
+   "kat": "boden",
+   "name": "Tent Floor Stained",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden-b.json"
+  },
+  {
+   "id": "bk-zelt-boden-c",
+   "version": 1,
+   "typ": 41484,
+   "kat": "boden",
+   "name": "Tent Floor Straw",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden-c.json"
+  },
+  {
+   "id": "bk-zelt-boden-d",
+   "version": 1,
+   "typ": 41485,
+   "kat": "boden",
+   "name": "Tent Floor Hearth",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden-d.json"
+  },
+  {
+   "id": "bk-zelt-boden-e",
+   "version": 1,
+   "typ": 41486,
+   "kat": "boden",
+   "name": "Tent Floor Dice",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden-e.json"
+  },
+  {
+   "id": "bk-zelt-boden-f",
+   "version": 1,
+   "typ": 41487,
+   "kat": "boden",
+   "name": "Tent Floor Coins",
+   "status": "skizze",
+   "datei": "obj/bk-zelt-boden-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand",
+   "version": 2,
+   "typ": 41488,
+   "kat": "wand",
+   "name": "Grand Tent Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-a",
+   "version": 2,
+   "typ": 41489,
+   "kat": "wand",
+   "name": "Grand Tent Wall Patched",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-b",
+   "version": 2,
+   "typ": 41490,
+   "kat": "wand",
+   "name": "Grand Tent Wall Arrows",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-c",
+   "version": 2,
+   "typ": 41491,
+   "kat": "wand",
+   "name": "Grand Tent Wall Tally",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-d",
+   "version": 2,
+   "typ": 41492,
+   "kat": "wand",
+   "name": "Grand Tent Wall Shields",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-e",
+   "version": 2,
+   "typ": 41493,
+   "kat": "wand",
+   "name": "Grand Tent Wall Rug",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-f",
+   "version": 2,
+   "typ": 41494,
+   "kat": "wand",
+   "name": "Grand Tent Wall Toll Board",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer",
+   "version": 2,
+   "typ": 41495,
+   "kat": "wand",
+   "name": "Grand Tent Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer-a",
+   "version": 2,
+   "typ": 41496,
+   "kat": "wand",
+   "name": "Grand Tent Door Laced",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer-b",
+   "version": 2,
+   "typ": 41497,
+   "kat": "wand",
+   "name": "Grand Tent Door Pennants",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer-c",
+   "version": 2,
+   "typ": 41498,
+   "kat": "wand",
+   "name": "Grand Tent Door Laced Pennants",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer-d",
+   "version": 2,
+   "typ": 41499,
+   "kat": "wand",
+   "name": "Grand Tent Door Skull",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer-e",
+   "version": 2,
+   "typ": 41500,
+   "kat": "wand",
+   "name": "Grand Tent Door Toll Board",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-tuer-f",
+   "version": 2,
+   "typ": 41501,
+   "kat": "wand",
+   "name": "Grand Tent Door Laced Skull",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-tuer-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-fenster",
+   "version": 2,
+   "typ": 41502,
+   "kat": "wand",
+   "name": "Grand Tent Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-fenster.json"
+  },
+  {
+   "id": "bk-prunkzelt-fenster-a",
+   "version": 2,
+   "typ": 41503,
+   "kat": "wand",
+   "name": "Grand Tent Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-fenster-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-fenster-b",
+   "version": 2,
+   "typ": 41504,
+   "kat": "wand",
+   "name": "Grand Tent Window B",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-fenster-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-fenster-c",
+   "version": 2,
+   "typ": 41505,
+   "kat": "wand",
+   "name": "Grand Tent Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-fenster-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-oben",
+   "version": 2,
+   "typ": 41506,
+   "kat": "wand",
+   "name": "Grand Tent Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-oben.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-oben-a",
+   "version": 2,
+   "typ": 41507,
+   "kat": "wand",
+   "name": "Grand Tent Upper Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-oben-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-oben-b",
+   "version": 2,
+   "typ": 41508,
+   "kat": "wand",
+   "name": "Grand Tent Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-oben-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-wand-oben-c",
+   "version": 2,
+   "typ": 41509,
+   "kat": "wand",
+   "name": "Grand Tent Upper Wall C",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-wand-oben-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach",
+   "version": 2,
+   "typ": 41510,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach-a",
+   "version": 2,
+   "typ": 41511,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Patched Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach-b",
+   "version": 2,
+   "typ": 41512,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Watermark Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach-c",
+   "version": 2,
+   "typ": 41513,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Dusty Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach-d",
+   "version": 3,
+   "typ": 41514,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Torn Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach-e",
+   "version": 2,
+   "typ": 41515,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Hide Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-flach-f",
+   "version": 2,
+   "typ": 41516,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Boots Peak",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-flach-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j",
+   "version": 2,
+   "typ": 41517,
+   "kat": "dach",
+   "name": "Grand Tent Canvas N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-a",
+   "version": 2,
+   "typ": 41518,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Patched N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-b",
+   "version": 2,
+   "typ": 41519,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Watermark N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-c",
+   "version": 2,
+   "typ": 41520,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Dusty N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-d",
+   "version": 3,
+   "typ": 41521,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Torn N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-e",
+   "version": 2,
+   "typ": 41522,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Hide N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-f",
+   "version": 2,
+   "typ": 41523,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Boots N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j",
+   "version": 2,
+   "typ": 41524,
+   "kat": "dach",
+   "name": "Grand Tent Canvas S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-a",
+   "version": 2,
+   "typ": 41525,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Patched S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-b",
+   "version": 2,
+   "typ": 41526,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Watermark S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-c",
+   "version": 2,
+   "typ": 41527,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Dusty S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-d",
+   "version": 3,
+   "typ": 41528,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Torn S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-e",
+   "version": 2,
+   "typ": 41529,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Hide S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-f",
+   "version": 2,
+   "typ": 41530,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Boots S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i",
+   "version": 2,
+   "typ": 41531,
+   "kat": "dach",
+   "name": "Grand Tent Canvas W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-a",
+   "version": 2,
+   "typ": 41532,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Patched W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-b",
+   "version": 2,
+   "typ": 41533,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Watermark W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-c",
+   "version": 2,
+   "typ": 41534,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Dusty W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-d",
+   "version": 3,
+   "typ": 41535,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Torn W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-e",
+   "version": 2,
+   "typ": 41536,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Hide W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-f",
+   "version": 2,
+   "typ": 41537,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Boots W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i",
+   "version": 2,
+   "typ": 41538,
+   "kat": "dach",
+   "name": "Grand Tent Canvas E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-a",
+   "version": 2,
+   "typ": 41539,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Patched E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-b",
+   "version": 2,
+   "typ": 41540,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Watermark E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-c",
+   "version": 2,
+   "typ": 41541,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Dusty E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-d",
+   "version": 3,
+   "typ": 41542,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Torn E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-e",
+   "version": 2,
+   "typ": 41543,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Hide E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-f",
+   "version": 2,
+   "typ": 41544,
+   "kat": "dach",
+   "name": "Grand Tent Canvas Boots E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-r",
+   "version": 2,
+   "typ": 41545,
+   "kat": "dach",
+   "name": "Grand Tent Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-r-a",
+   "version": 2,
+   "typ": 41546,
+   "kat": "dach",
+   "name": "Grand Tent Eave N Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-r-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-r-b",
+   "version": 2,
+   "typ": 41547,
+   "kat": "dach",
+   "name": "Grand Tent Eave N Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-r-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-rws",
+   "version": 2,
+   "typ": 41548,
+   "kat": "dach",
+   "name": "Grand Tent Eave N R",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-rws.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-rws-a",
+   "version": 2,
+   "typ": 41549,
+   "kat": "dach",
+   "name": "Grand Tent Eave N R Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-rws-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-rws-b",
+   "version": 2,
+   "typ": 41550,
+   "kat": "dach",
+   "name": "Grand Tent Eave N R Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-rws-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-rwn",
+   "version": 2,
+   "typ": 41551,
+   "kat": "dach",
+   "name": "Grand Tent Eave N L",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-rwn.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-rwn-a",
+   "version": 2,
+   "typ": 41552,
+   "kat": "dach",
+   "name": "Grand Tent Eave N L Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-rwn-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-rwn-b",
+   "version": 2,
+   "typ": 41553,
+   "kat": "dach",
+   "name": "Grand Tent Eave N L Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-rwn-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-r",
+   "version": 2,
+   "typ": 41554,
+   "kat": "dach",
+   "name": "Grand Tent Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-r-a",
+   "version": 2,
+   "typ": 41555,
+   "kat": "dach",
+   "name": "Grand Tent Eave S Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-r-b",
+   "version": 2,
+   "typ": 41556,
+   "kat": "dach",
+   "name": "Grand Tent Eave S Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-rws",
+   "version": 2,
+   "typ": 41557,
+   "kat": "dach",
+   "name": "Grand Tent Eave S R",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-rws.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-rws-a",
+   "version": 2,
+   "typ": 41558,
+   "kat": "dach",
+   "name": "Grand Tent Eave S R Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-rws-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-rws-b",
+   "version": 2,
+   "typ": 41559,
+   "kat": "dach",
+   "name": "Grand Tent Eave S R Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-rws-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-rwn",
+   "version": 2,
+   "typ": 41560,
+   "kat": "dach",
+   "name": "Grand Tent Eave S L",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-rwn.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-rwn-a",
+   "version": 2,
+   "typ": 41561,
+   "kat": "dach",
+   "name": "Grand Tent Eave S L Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-rwn-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-rwn-b",
+   "version": 2,
+   "typ": 41562,
+   "kat": "dach",
+   "name": "Grand Tent Eave S L Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-rwn-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-r",
+   "version": 2,
+   "typ": 41563,
+   "kat": "dach",
+   "name": "Grand Tent Eave W",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-r-a",
+   "version": 2,
+   "typ": 41564,
+   "kat": "dach",
+   "name": "Grand Tent Eave W Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-r-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-i-r-b",
+   "version": 2,
+   "typ": 41565,
+   "kat": "dach",
+   "name": "Grand Tent Eave W Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-i-r-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-r",
+   "version": 2,
+   "typ": 41566,
+   "kat": "dach",
+   "name": "Grand Tent Eave E",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-r-a",
+   "version": 2,
+   "typ": 41567,
+   "kat": "dach",
+   "name": "Grand Tent Eave E Frayed",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-i-r-b",
+   "version": 2,
+   "typ": 41568,
+   "kat": "dach",
+   "name": "Grand Tent Eave E Bent",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-ws",
+   "version": 1,
+   "typ": 41594,
+   "kat": "dach",
+   "name": "Grand Tent Hip N R",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-ws.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-auf-j-wn",
+   "version": 1,
+   "typ": 41595,
+   "kat": "dach",
+   "name": "Grand Tent Hip N L",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-auf-j-wn.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-ws",
+   "version": 1,
+   "typ": 41596,
+   "kat": "dach",
+   "name": "Grand Tent Hip S R",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-ws.json"
+  },
+  {
+   "id": "bk-prunkzelt-dach-ab-j-wn",
+   "version": 1,
+   "typ": 41597,
+   "kat": "dach",
+   "name": "Grand Tent Hip S L",
+   "status": "uebernommen",
+   "datei": "obj/bk-prunkzelt-dach-ab-j-wn.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden",
+   "version": 1,
+   "typ": 41569,
+   "kat": "boden",
+   "name": "Grand Tent Floor",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden-a",
+   "version": 1,
+   "typ": 41570,
+   "kat": "boden",
+   "name": "Grand Tent Floor Worn",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden-a.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden-b",
+   "version": 1,
+   "typ": 41571,
+   "kat": "boden",
+   "name": "Grand Tent Floor Stained",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden-b.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden-c",
+   "version": 1,
+   "typ": 41572,
+   "kat": "boden",
+   "name": "Grand Tent Floor Straw",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden-c.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden-d",
+   "version": 1,
+   "typ": 41573,
+   "kat": "boden",
+   "name": "Grand Tent Floor Hearth",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden-d.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden-e",
+   "version": 1,
+   "typ": 41574,
+   "kat": "boden",
+   "name": "Grand Tent Floor Dice",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden-e.json"
+  },
+  {
+   "id": "bk-prunkzelt-boden-f",
+   "version": 1,
+   "typ": 41575,
+   "kat": "boden",
+   "name": "Grand Tent Floor Coins",
+   "status": "skizze",
+   "datei": "obj/bk-prunkzelt-boden-f.json"
+  },
+  {
+   "id": "lager-zelt",
+   "version": 1,
+   "typ": 41576,
+   "kat": "einrichtung",
+   "name": "Pack Saddles",
+   "status": "uebernommen",
+   "datei": "obj/lager-zelt.json"
+  },
+  {
+   "id": "lager-zelt-a",
+   "version": 1,
+   "typ": 41577,
+   "kat": "einrichtung",
+   "name": "Rug Stack",
+   "status": "uebernommen",
+   "datei": "obj/lager-zelt-a.json"
+  },
+  {
+   "id": "lager-zelt-b",
+   "version": 1,
+   "typ": 41578,
+   "kat": "einrichtung",
+   "name": "Cold Camp Kitchen",
+   "status": "uebernommen",
+   "datei": "obj/lager-zelt-b.json"
+  },
+  {
+   "id": "lager-zelt-c",
+   "version": 1,
+   "typ": 41579,
+   "kat": "einrichtung",
+   "name": "Empty Pen",
+   "status": "uebernommen",
+   "datei": "obj/lager-zelt-c.json"
+  },
+  {
+   "id": "lager-zelt-d",
+   "version": 1,
+   "typ": 41580,
+   "kat": "einrichtung",
+   "name": "Water Skins",
+   "status": "uebernommen",
+   "datei": "obj/lager-zelt-d.json"
+  },
+  {
+   "id": "lager-zelt-e",
+   "version": 2,
+   "typ": 41581,
+   "kat": "einrichtung",
+   "name": "Banner Stand",
+   "status": "uebernommen",
+   "datei": "obj/lager-zelt-e.json"
+  },
+  {
+   "id": "tempel-klein-vorn-zelt",
+   "version": 1,
+   "typ": 41582,
+   "kat": "anlage",
+   "name": "Tent Shrine",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-zelt.json"
+  },
+  {
+   "id": "tempel-klein-hinten-zelt",
+   "version": 1,
+   "typ": 41583,
+   "kat": "anlage",
+   "name": "Tent Shrine Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-zelt.json"
+  },
+  {
+   "id": "tempel-klein-vorn-zelt-i",
+   "version": 1,
+   "typ": 41584,
+   "kat": "anlage",
+   "name": "Tent Shrine I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-zelt-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-zelt-i",
+   "version": 1,
+   "typ": 41585,
+   "kat": "anlage",
+   "name": "Tent Shrine Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-zelt-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-zelt",
+   "version": 1,
+   "typ": 41586,
+   "kat": "anlage",
+   "name": "Great Tent Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-zelt.json"
+  },
+  {
+   "id": "tempel-gross-hinten-zelt",
+   "version": 1,
+   "typ": 41587,
+   "kat": "anlage",
+   "name": "Great Tent Temple Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-zelt.json"
+  },
+  {
+   "id": "tempel-gross-vorn-zelt-i",
+   "version": 1,
+   "typ": 41588,
+   "kat": "anlage",
+   "name": "Great Tent Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-zelt-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-zelt-i",
+   "version": 1,
+   "typ": 41589,
+   "kat": "anlage",
+   "name": "Great Tent Temple Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-zelt-i.json"
   }
  ]
 }

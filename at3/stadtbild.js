@@ -234,7 +234,7 @@ var STILE={
  marble:{klasse:'marble',dach:'walm',von:'mediterranean',heim:['mediterranean','coast']},
  pagoda:{klasse:'brick',dach:'walm',dachR:PURPUR,von:'mountain',heim:[],satz:'pagode',satzKlassen:['brick','clay-wood'],satzJe:{marble:'pagode'},ganz:'pagode'},   // N6d2 eigener Satz bk-pagode-* und Tempel …-pagode (Notausschalter: von bis ganz entfernen)
  'step-pyramid':{klasse:'marble',dach:'walm',wand:SAND,dachR:SAND,von:'desert',heim:[],satz:'stufe',satzKlassen:['brick','clay-wood'],satzJe:{marble:'stufe'},ganz:'stufe'},   // N6d3 eigener Satz bk-stufe-* (Dachterrassen, darum 'walm') und Tempel …-stufe (Notausschalter: dach:'flach' und von bis ganz entfernen)
- tents:{klasse:'clay-wood',dach:'walm',wand:HAUT,dachR:HAUT},
+ tents:{klasse:'clay-wood',dach:'walm',wand:HAUT,dachR:HAUT,von:'desert',heim:[],satz:'zelt',satzKlassen:['brick'],satzJe:{marble:'prunkzelt'},ganz:'zelt',gmax:1,lager:'lager-zelt'},   // N6d4 eigene Sätze bk-zelt-*, bk-prunkzelt-* und Tempel …-zelt (Notausschalter: von bis lager entfernen)
  stilts:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,von:'mangrove',heim:['mangrove','swamp','rainforest']},
  'style-09':{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:GRUEN,lang:true,von:'conifer',heim:['conifer','tundra']},
  'style-10':{klasse:'brick',dach:'flach',wand:STEIN,dachR:STEIN},
@@ -244,10 +244,13 @@ var STUFE={'clay-wood':'brick',brick:'marble',marble:'marble'};
 // N6d1 Baustil der Kultur als zweite Achse (Thomas 06.12.2026, Zweig claude/at3-n6d1): Bauklasse, Dach und Farben aus dem Stil, Teilesatz und Tempel-Ganzbild
 // aus dem Biom unter „von“; Boden, Pflanzen, Felder, Höfe, Buden und Außenposten bleiben vom Biom des Orts. Aus der Kultur des Orts (opt.stilKultur,
 // ortsbild.js) nur außerhalb der Heimat-Biome des Stils („heim“), dort sieht der Ort aus wie bisher; der Plan (Lage der Gassen und Bauten) hängt nicht davon ab.
-// Notausschalter: KULTUR_STIL = false bzw. opt.kulturStil:false. Stile ohne „von“ (Zelte, Kuppeln) folgen in N6d4 ff.
+// Notausschalter: KULTUR_STIL = false bzw. opt.kulturStil:false. Stile ohne „von“ (Kuppeln) folgen in N6d5.
 // N6d2 (Thomas 07.12.2026): Pagoden (Hesk) haben einen eigenen Satz (satz, satzJe, ganz direkt im Stil, „heim“ leer): Hesk baut Pagoden überall, auch im Gebirge;
 // stilBiom nimmt dann Teilesatz und Tempel aus dem Stil selbst statt aus dem Biom unter „von“.
 // N6d3 (07.12.2026): ebenso Stufenpyramiden (Nehet, Oloth) mit bk-stufe-*; die Dachplatten sind ebene Stufen, das Walmdach wird so ohne Code zur Stufenpyramide.
+// N6d4 (07.12.2026): Zelte (Zerreth, Karvan, Ulmor, Icemark): gmax = höchstens so viele Geschosse je Haus des eigenen Satzes, lager = Lagerplatz des Stils statt lager-platz
+// (stilDinge, ein Lauf über Bauten und Dinge, der Plan bleibt gleich). Höfe ohne eigenes Hofbild (Oasengärten) nehmen den Satz des Stils statt nackter Bauklasse.
+function stilDinge(P){var S=P.stil&&STILE[P.stil];if(!S||!S.satz)return;P.bauten.forEach(function(b){if(b.rolle==='hof'&&!b.hv&&!b.satz)b.satz=S.satz});if(S.gmax)P.bauten.forEach(function(b){if(b.satz&&b.g>S.gmax)b.g=S.gmax});if(S.lager)P.dinge.forEach(function(d){if(d.id==='lager-platz')d.id=S.lager})}
 var KULTUR_STIL=true,STIL_KEYS=['satz','satzKlassen','satzJe','ganz'],STIL_FORM=['klasse','dach','wand','dachR'],STIL_B={};
 function stilBiom(biom,stil){var S=stil&&STILE[stil],B=BIOME[biom];if(!S||!S.von||!B||!BIOME[S.von]||(S.von===biom&&!S.satz))return B;var k=biom+'|'+stil,M=STIL_B[k];if(M)return M;
  M={};var x;for(x in B)M[x]=B[x];var V=S.satz?S:BIOME[S.von];STIL_KEYS.forEach(function(q){if(q in V)M[q]=V[q];else delete M[q]});STIL_FORM.forEach(function(q){if(q in S)M[q]=S[q];else delete M[q]});return STIL_B[k]=M}
@@ -1189,7 +1192,7 @@ function plan0(opt){
  if(P.flur&&P.flur.fehlt>0&&(opt.flurV|0)<3&&!flurGedeckelt)return plan0(Object.assign({},opt,{flurV:(opt.flurV|0)+1}));
  var anz=P.flur&&P.flur.natur&&P.flur.anschluss;if(anz&&anz.randNoetig&&!anz.randFrei){var P3=plan0(Object.assign({},opt,{flurNatur:false}));if(P3&&P3.flur){P3.flur.naturAus=2;return P3}}   // N7a5c: ohne Feldweg zum Bildrand, wo Weltstraßen andocken müssen: Flur wie vorher
  if(P.flur&&P.flur.fehlt>0&&opt.flurNatur!==false){var P2=plan0(Object.assign({},opt,{flurNatur:false,flurV:0}));if(P2&&P2.flur&&P2.flur.fehlt<P.flur.fehlt){P2.flur.naturAus=1;return P2}}   // N7a5c: reicht der Platz nicht, Flur wie vorher
- P.dinge.forEach(function(d){d.id=dingWahl(d.id,d.i,d.j)});
+ stilDinge(P);P.dinge.forEach(function(d){d.id=dingWahl(d.id,d.i,d.j)});
  return P}
 // N6b3c1 Forum (Thomas 23.11.2026): begehbarer Marmorplatz mit Säulenhallen 2 tief an 3 Seiten (außen Läden, gesperrt; innen Säulengang, begehbar), die 4. Seite
 // offen zur Straße (am liebsten zur Hauptstraße), Rednerbühne 4 × 2 mittig vor der hinteren Halle, Reiterstandbild 2 × 2 auf der Achse mitten im freien Platz.
@@ -2662,7 +2665,7 @@ function wehrNachbarn(P,i,j,e){var W=P.W,w=P.wehr,X=wehrIndex(P),k=j*W+i,r=[],H=
   if(e==='gang'&&X.fuss[k])r.push({i:X.fuss[k][0],j:X.fuss[k][1],e:'boden'})}
  return r}
 // Fassungen loser Dinge (Thomas 22.11.2026): Lagerplatz in 6 Fassungen, nach Lage gewürfelt. 16 Plätze: Grundbild 4×, ruhige a/b/c je 3×, schwarzhumorige d 2×, e 1×.
-var DING_VAR={'lager-platz':'0000aaabbbcccdde'};
+var DING_VAR={'lager-platz':'0000aaabbbcccdde','lager-zelt':'000aaabbbcccddde'};
 function dingWahl(id,i,j){var v=DING_VAR[id];if(!v)return id;var c=v.charAt(Math.floor(rausch(i,j,hashT(id))*v.length));return c==='0'?id:id+'-'+c}
 var WOHN={townhouse:1,domus:1,villa:1,palazzo:1,tenement:1,cottage:1};
 // N6b2c3 (Thomas 22.11.2026): Stinktor (stinkendes Gewerbe, Elendsbuden als wilder Haufen an der Mauer) und Gräberstraße wie die Via Appia (Bestatter, Grabhäuschen
@@ -3769,7 +3772,7 @@ function schneeTeil(o,id,hole){if(!o||!o.bild||/^(bk-schnee|figur-|boden-|pflast
 // Reihenfolge wie bisher: Boden je Feld (hinten zuerst), dann Häuser, Mauerstücke, Rundbauten, Dinge, Umland-Bäume nach Tiefe. Rohbild w × h mit Anker (ax, ay) = obere Ecke von Feld (0, 0).
 function elemente(P,hole,opt){opt=opt||{};var SN=schneeAn(opt),hole0=hole;if(SN)hole=schneeHole(hole0);   // Schnee-Auflage (siehe oben)
  var bk=BK(),B=BIO(P),W=P.W,U=Math.max(0,opt.umland|0),WT=W+2*U,teil=holer(hole0);if(SN){var teil0=teil,TC={};teil=function(id,K,w,d){var key=id+'|'+K+'|'+w+'|'+d;if(!TC[key])TC[key]={o:schneeTeil(teil0(id,K,w,d),id,hole0)};return TC[key].o}}
- var gmax=1,hmax=0;P.bauten.forEach(function(b){if((b.g|0)>gmax)gmax=b.g|0;if(b.id==='temple')hmax=Math.max(hmax,hoch(b))});var HZ=P.hoehe||null,HMAX=(P.huegel?P.huegel.stufen:0)+(P.wehr?WEHR_H+TURM_H+1:0),TOP=176+HOCH_PLUS+(gmax-1)*GH+HMAX*HSTUFE;   // + Mauer und Türme (N6b2d)   // Platz oben für Geschosse (N6b2b1) und Burgberg (N6b2c4c3)
+ var gmax=1,hmax=0;P.bauten.forEach(function(b){if((b.g|0)>gmax)gmax=b.g|0;if(b.id==='temple'||DACH_STUFE[b.satz])hmax=Math.max(hmax,hoch(b))});var HZ=P.hoehe||null,HMAX=(P.huegel?P.huegel.stufen:0)+(P.wehr?WEHR_H+TURM_H+1:0),TOP=176+HOCH_PLUS+(gmax-1)*GH+HMAX*HSTUFE;   // + Mauer und Türme (N6b2d)   // Platz oben für Geschosse (N6b2b1) und Burgberg (N6b2c4c3)
  TOP=Math.max(TOP,hmax+8+HMAX*HSTUFE);var Zw=WT*64+64,Zh=WT*32+TOP+8,OX=WT*32+32,OY=TOP;
  // Bildlage eines Felds (i, j) im Plan (Umland hat negative bzw. zu große Zahlen): Ecke oben = ((i−j)·32, (i+j)·16)
  var bx=function(i,j){return OX+(i-j)*32},by=function(i,j){return OY+(i+U+j+U)*16};
@@ -3871,9 +3874,9 @@ function elemente(P,hole,opt){opt=opt||{};var SN=schneeAn(opt),hole0=hole;if(SN)
  var bauAuftrag=function(e){var b=e.b,R,FG=function(r){return{weiter:function(){return true},ergebnis:function(){return r}}};if(b.ganz){var fg=forumGanzBild(b,hole);if(!fg.sp)return FG({sp:{w:0,h:0,ax:0,ay:0,px:new Uint8Array(0)},X:e.X,Y:e.Y,fehlt:fg.fehlt,teile:0});fg.X=e.X;fg.Y=e.Y;return FG(fg)}
   var gz=b.vo!=null||(b.zv!=null&&ZUSATZ[b.id])||(b.zw!=null&&ZUSATZ2[b.id])||b.id==='temple'||b.id==='theatre'||b.id==='governor'||b.id==='senate'||b.id==='royal-palace'||PRESSE_ID[b.id]||(b.hv&&b.rolle==='hof')||(b.pv&&(b.rolle==='posten'||b.rolle==='stollen'))?ganzBild(b,hole,B.ganz):b.bv&&b.rolle==='shack'?budeBild(b,hole):null;if(gz){gz.X=e.X;gz.Y=e.Y;return FG(gz)}   // N6b3b1 Tempel als Ganzbild mit Wechselschild, N6b3d Theater
   if(b.rund){R=bk.bilde('rund',b.w,b.w,b.klasse);R.dinge=[];R.tueren=[]}
-  else R={w:b.w,h:b.h,c:new Array(b.w*b.h).fill('b'),klasse:b.klasse,achse:b.achse,dach:b.dach||'sattel',offen:false,tueren:b.tuer?[[b.tuer[0]-b.i,b.tuer[1]-b.j,b.tuer[2],b.tuer[3]]]:[],spina:[],dinge:[],geschosse:b.g||1};
+  else R={w:b.w,h:b.h,c:new Array(b.w*b.h).fill('b'),klasse:b.klasse,achse:b.achse,dach:b.dach||'sattel',offen:false,tueren:b.tuer?[[b.tuer[0]-b.i,b.tuer[1]-b.j,b.tuer[2],b.tuer[3]]]:[],spina:[],dinge:[],geschosse:b.g||1,dachStufe:DACH_STUFE[b.satz]||0};
   var vs=b.satz?'bk-'+KURZ[b.klasse]+'-':null;
-  var A=bk.setzenAuftrag(R,function(id){if(vs&&id.indexOf(vs)===0){var o=hole('bk-'+b.satz+'-'+id.slice(vs.length));if(o)return o}return teil(id,b.klasse,b.wand,b.dachR)},b.dach||'',true);
+  var A=bk.setzenAuftrag(R,function(id){if(vs&&id.indexOf(vs)===0){var o=hole('bk-'+b.satz+'-'+id.slice(vs.length));if(o)return o;if(NUR_SATZ[b.satz]&&LAGE_TEIL.test(id))return null}return teil(id,b.klasse,b.wand,b.dachR)},b.dach||'',true);
   return{weiter:A.weiter,ergebnis:function(){var r=A.ergebnis();return r?{sp:{w:r.w,h:r.h,ax:r.ax,ay:r.ay,px:r.px},X:e.X,Y:e.Y,fehlt:r.fehlt,teile:r.teile}:null}}};
  var bauBild=function(e){var A=bauAuftrag(e);A.weiter(null);return A.ergebnis()};
  return{w:Zw,h:Zh,ax:bx(0,0),ay:by(0,0),bx:bx,by:by,W:W,U:U,L:L,hole:hole,bauBild:bauBild,bauAuftrag:bauAuftrag,fuellen:fuellen,voll:function(){return stufe===5},
@@ -3904,8 +3907,10 @@ function bauer(P,hole,opt){var E=elemente(P,hole,opt),Zb={w:E.w,h:E.h,px:new Uin
 // Aufbau der Fächer (welches Element in welche Kachel) und das Zeichnen laufen in Schritten mit Zeitanteil (Regel 20). Koordinaten = Rohbild (w × h) wie elemente().
 // sicht(x,y,w,h) setzt den Bildausschnitt; schritt(ms) → true, wenn alles Gewünschte fertig ist; sichtbare() → Kacheln im Bild (fertige mit px); umrisse() → Ersatzbild.
 // Gebäuderahmen werden vorab geschätzt (ohne Bild): links h·32+16, rechts w·32+16, oben HOCH, unten (w+h)·16+16; ueber zählt Gebäude, die größer sind (Test: 0).
+// N6d4: Höhe je Dachring eigener Sätze (Zelte steiler); NUR_SATZ: fehlende Varianten und Randteile nicht aus der Bauklasse borgen (sonst Strohfirst auf dem Zelt)
+var DACH_STUFE={zelt:14,prunkzelt:14},NUR_SATZ={stufe:1,zelt:1,prunkzelt:1},LAGE_TEIL=/-(?:[rk]?[sn]|r?w[sn]|[rk]|[a-f])(?:-[a-f])?$/;
 var HOCH=96,GH=51,HOCH_PLUS=17;   // N6b2b1: Geschoss 51 statt 34 (+17), je weiteres Geschoss +51
-function hoch(b){if(b&&b.ganz)return FORUM_GANZ[b.art].hoch;var h=HOCH+HOCH_PLUS+(b&&b.g>1?(b.g-1)*GH:0);if(b&&b.id==='temple'&&tempelGanz(b))h=Math.max(h,(b.gross?TEMPEL.gross:TEMPEL.klein).hoch);if(b&&b.id==='theatre'&&theaterGanz(b))h=Math.max(h,THEATER.hoch);if(b&&b.id==='governor'&&statthalterGanz(b))h=Math.max(h,STATTHALTER.hoch);if(b&&b.id==='senate'&&senatGanz(b))h=Math.max(h,SENAT.hoch);if(b&&b.id==='royal-palace'&&koenigspalastGanz(b))h=Math.max(h,KOENIGSPALAST.hoch);if(b&&PRESSE_ID[b.id]&&presseGanz(b))h=Math.max(h,PRESSE.hoch);if(b&&b.hv&&hofGanz(b))h=Math.max(h,HOF_HOCH[b.hofart]);if(b&&b.bv&&budeGanz(b))h=Math.max(h,BUDE_HOCH);if(b&&b.pv&&postenGanz(b))h=Math.max(h,POSTEN_HOCH[b.rolle]);if(b&&b.zv!=null&&zusatzGanz(b))h=Math.max(h,ZUSATZ[b.id].hoch);if(b&&b.zw!=null&&zusatz2Ganz(b))h=Math.max(h,ZUSATZ2[b.id].hoch);return h}   // N6b3b1 Tempel-Ganzbild höher
+function hoch(b){if(b&&b.ganz)return FORUM_GANZ[b.art].hoch;var h=HOCH+HOCH_PLUS+(b&&b.g>1?(b.g-1)*GH:0);if(b&&DACH_STUFE[b.satz])h+=(DACH_STUFE[b.satz]-8)*6+16;if(b&&b.id==='temple'&&tempelGanz(b))h=Math.max(h,(b.gross?TEMPEL.gross:TEMPEL.klein).hoch);if(b&&b.id==='theatre'&&theaterGanz(b))h=Math.max(h,THEATER.hoch);if(b&&b.id==='governor'&&statthalterGanz(b))h=Math.max(h,STATTHALTER.hoch);if(b&&b.id==='senate'&&senatGanz(b))h=Math.max(h,SENAT.hoch);if(b&&b.id==='royal-palace'&&koenigspalastGanz(b))h=Math.max(h,KOENIGSPALAST.hoch);if(b&&PRESSE_ID[b.id]&&presseGanz(b))h=Math.max(h,PRESSE.hoch);if(b&&b.hv&&hofGanz(b))h=Math.max(h,HOF_HOCH[b.hofart]);if(b&&b.bv&&budeGanz(b))h=Math.max(h,BUDE_HOCH);if(b&&b.pv&&postenGanz(b))h=Math.max(h,POSTEN_HOCH[b.rolle]);if(b&&b.zv!=null&&zusatzGanz(b))h=Math.max(h,ZUSATZ[b.id].hoch);if(b&&b.zw!=null&&zusatz2Ganz(b))h=Math.max(h,ZUSATZ2[b.id].hoch);return h}   // N6b3b1 Tempel-Ganzbild höher
 function kachelBauer(P,hole,opt){opt=opt||{};var E=elemente(P,hole,{umland:opt.umland,inSchritten:true,saum:opt.saum,bru:opt.bru,auflage:opt.auflage}),K=opt.kachel||256,GRENZE=opt.grenze||32,RAND=opt.rand==null?1:opt.rand,HAUS=opt.hausSpeicher||1048576;
  var NX=Math.ceil(E.w/K),NY=Math.ceil(E.h/K),NK=NX*NY,L=E.L,N=0,box=null,hat=null,fehlt={};
  var anz=null,start=null,fach=null,pos=null,phase=-1,pk=0,aufbauMs=0,bauIdx=[],farben=null;
