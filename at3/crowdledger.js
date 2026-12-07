@@ -111,10 +111,10 @@ function berufText(id,rolle){if(rolle==='chef')return tx('ledger.beruf.chef');va
 function beruf(r){return r.p?berufText(r.geb,r.rolle):tx('ledger.unbekannt')}
 function berufKey(key){var p=key.split('@');return berufText(p[0],p[1]||'arbeiter')}
 function kaufText(K){return K.length?K.map(function(k){return tx('ledger.kauf.'+k)}).join(', '):tx('ledger.kauf.nichts')}
-// Infokarte eines Gasts (spiel.js besucherKarte): {name, zeile, mehr}
+// Infokarte eines Gasts (spiel.js besucherKarte): {name, zeile, mehr, p, laune}
 function karte(r){if(!r||!r.p)return null;return{name:pname(r.p),stand:tx('ledger.stand.'+r.p.stand),beruf:beruf(r),ort:r.ort,
  zeile:tx('ledger.karte.zeile',{beruf:beruf(r),ort:r.ort||'?'}),mehr:tx('ledger.karte.mehr',{laune:tx('ledger.laune.'+r.laune),beutel:zahl(r.beutel|0),kauf:kaufText(r.kauf)}),
- herr:r.herr?pname(r.herr):''}}
+ herr:r.herr?pname(r.herr):'',p:r.p,laune:r.laune,geb:r.geb||''}}      // GS3b: Person (für die Nahaufnahme, stadtfigur.js) und Laune (Mimik)
 function frage(d){d.frage='ledger';return O.kern.leute(d).then(function(a){if(!a)throw new Error('kein Kern');if(a.fehler)throw new Error(a.fehler);return a})}
 // Eine Person für die Infokarte (spiel.js), lädt Texte bei Bedarf
 function gast(o,kenn){if(AUS)return Promise.resolve(null);O=O||o;return texte(o).then(function(){return o.kern.leute({frage:'ledger',teil:'gast',kenn:kenn})}).then(function(a){return a&&!a.fehler&&a.gast?karte(a.gast):null},function(){return null})}

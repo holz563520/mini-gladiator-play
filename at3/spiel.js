@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='9cd9e877', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='c026bd58', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -246,7 +246,7 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
   else if(a.probe){L.push('<b>'+esc(t('verkehr.p.'+a.p))+'</b>');L.push(esc(t('verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('verkehr.probe'))+'</span>')}
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
-  var R=redeReise(v,a),rs=redeHtml(R);if(rs){L.push(rs);R.L=L;window.AT3SPIEL.rede=R.s;sprich(R.s)}      // N14a: Reisende reden
+  var R=redeReise(v,a),rs=redeHtml(R),nk=nahReise(v,a,R);if(rs){L.push(rs);R.L=L;window.AT3SPIEL.rede=R.s;if(!nk)sprich(R.s)}      // GS3b: Nahaufnahme spricht      // N14a: Reisende reden
   var fk=folgeKnopf(a,L[0].replace(/<[^>]+>/g,''));if(fk)L.push(fk);   // N13d2a: „Follow“
   if(!ZIEL_AUS&&a.p===3&&!a.soldaten&&!a.probe&&a.heim!=null){ZIEL_TIP={art:'karawane',x:a};L.push('<button type="button" class="knopf klein" id="zielKnopf">Deal with it</button>')}   // N10b2b1: Karawane als Ziel
   ORT_HTML=L.join('<br>');infoZeigen();
@@ -793,7 +793,7 @@ function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(
  [1,2,4,8,16,32,64].forEach(function(bit){$('pRolle'+bit).onclick=function(){k.darf^=bit;KERN.befehl('personRolle',{id:k.id,darf:k.darf});personKarte(k)}});
  if($('pMedicus'))$('pMedicus').onclick=function(){medicusKarte()};
  if($('pHer'))$('pHer').onclick=function(ev){ev.preventDefault();herkunftOeffnen(k,gl)};      // N9c2: Herkunft antippen → früheres Haus, Arbeitsplatz, Geschichte
- window.AT3SPIEL.angetippt='person:'+k.id;window.AT3SPIEL.personKarte=k;if(!personKarte.still)sprich(name+'. '+auf);personKarte.still=false}
+ window.AT3SPIEL.angetippt='person:'+k.id;window.AT3SPIEL.personKarte=k;if(!nahPers(k,name,gl)&&!personKarte.still)sprich(name+'. '+auf);personKarte.still=false}      // GS3b
 // ── G9c1 Gladiatoren und Sklavenmarkt: Übersicht vom Weltkern (gladiatoren.js meld, nur bei Änderung). Braucht der Markt Kandidaten (neuer Spieltag) oder
 // haben Personen noch keine Gladiatordaten, würfelt der Kampfkern (kampfkern.js, unverändertes 1.0, wie trader.js stock) und das Ergebnis geht mit glaLot zurück.
 // Würfeln läuft im Kampfkern (eigener Hintergrundkern), hier nur Laden des Anschlusses, Befehl und Liste. Gewürfelt wird je Spieltag nur einmal. ──
@@ -1041,7 +1041,7 @@ function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.
  var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return tsBes(k,bdBes(k,smBes(k,tfBes(k,{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1}))));      // N12k3c2: Pfleger und Gaffer der Tierschau      // N12k5c: Rolle in der Halle      // SB1b: Parkgast (parkgaeste.js)      // N12k4c1: Bad und Massage
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
 function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span><br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);      // N14b2
- window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});if(!R||R.s||!redeGeht())sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);
+ window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});var nk=nahBes(k,I,R);if((!R||R.s||!redeGeht())&&!(nk&&R&&R.s))sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);      // GS3b: mit Nahaufnahme spricht die Person ihren Satz selbst
  if(R&&!R.s)redeLaden().then(function(ok){if(ok&&window.AT3SPIEL.angetippt==='besucher:'+k.id)besucherKarte(k)})}      // N14a: beim ersten Antippen Sätze nachladen
 // ── N14b1 The Crowd Ledger (crowdledger.js, Texte sprache/ledger-en.json, beides erst beim ersten Öffnen bzw. Antippen geladen): Liste aller Besucher mit Person aus
 // der Rangordnung ihres Herkunftsorts, Zusammenfassung je Ort und Herr, „Visit“ öffnet die Stadtkarte mit „The Pecking Order“. Beim Antippen eines Gasts zeigt die Karte
@@ -1080,7 +1080,36 @@ function redeReise(v,a){if(REDE_AUS||!a)return null;var h=besHash('rede',v.platz
  return{key:'verkehr:'+v.platz,art:a.soldaten?'soldat':a.probe?'probe':'reise',sart:a.art,grund:a.grund,rueck:!!a.rueck,p:a.p|0,stand:a.soldaten||a.probe?null:S[a.grund],ort:a.heimName||'',nach:a.nachName||'',von:a.vonName||'',zug:h%3===0?(h>>>8)%16:null}}
 document.addEventListener('click',function(e){if(!e.target||e.target.id!=='redeKnopf'||!REDE)return;var z=document.getElementById('redeZeile'),alt=redeSpan(REDE.s);if(!z||!redeSatz(REDE))return;z.textContent='“'+REDE.s+'”';
  var neu=redeSpan(REDE.s);ORT_HTML=ORT_HTML.replace(alt,neu);if(UE_BASIS)UE_BASIS=UE_BASIS.replace(alt,neu);if(REDE.L)REDE.L.forEach(function(x,i){REDE.L[i]=x.replace(alt,neu)});      // gleiche Zeile auch nach dem Nachladen der Ladung
- if(window.AT3SPIEL.besucherKarte&&REDE.key.indexOf('bes:')===0)window.AT3SPIEL.besucherKarte.rede=REDE.s;window.AT3SPIEL.rede=REDE.s;sprich(REDE.s)})
+ if(window.AT3SPIEL.besucherKarte&&REDE.key.indexOf('bes:')===0)window.AT3SPIEL.besucherKarte.rede=REDE.s;window.AT3SPIEL.rede=REDE.s;if(!nahNeu(REDE))sprich(REDE.s)})      // GS3b
+// ── GS3b Sprechende Nahaufnahme auf den Antipp-Karten (gerede.js nahZeige, nahaufnahme.js aus GS3a nur benutzt, Bild im Kampfkern KA.nahbild): Parkgäste und Zuschauer
+// (Herkunftsperson aus dem Crowd Ledger, sonst Ersatzperson aus der Kennung), Reisende und Soldaten (Ersatzperson), eigene Arbeiter und Gladiatoren (echte 1.0-Daten mit
+// Narben und Ausrüstung, glaDaten person). Alles erst beim Antippen geladen, nicht in First Person. Notausschalter ?gs3=0 (Karten wie vorher). ──
+var NAHK_AUS=/[?&]gs3=0/.test(location.search), NAHK_P=null, NAHK_SATZ=new Map(), LAUNE_HAL={furious:-80,grumbling:-45,impatient:-40,delighted:50,thrilled:60};
+function nahGeht(){return!NAHK_AUS&&!REDE_AUS&&!fpAn}      // ?n14a=0 (kein Reden auf den Karten): auch keine Nahaufnahme
+var NAHK_NL=null;      // nahaufnahme.js nur einmal laden (zwei gleichzeitige Ladestellen würden die Datei zweimal ausführen)
+function nahO(key,vor,o){o.key=key;o.vor=vor;o.nah=function(){return window.AT3NAH?Promise.resolve(window.AT3NAH):NAHK_NL||(NAHK_NL=skript('nahaufnahme.js','AT3NAH').then(function(){return window.AT3NAH},function(e){NAHK_NL=null;throw e}))};
+ o.bild=function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})};o.stimme=function(){return STIMME&&STIMME.istAn()?STIMME:null};o.sprich=sprich;o.angetippt=function(){return window.AT3SPIEL.angetippt};return o}
+function nahLaden(){return redeLaden().then(function(ok){if(!ok||!window.AT3GEREDE)throw new Error('gerede.js');return window.AT3GEREDE})}      // ein Ladeweg mit dem Reden (N14a)
+// pb: wer ist wer für die Profilbilder (PB1 portraitbild.js g.pb): Stand, Rolle, Gebäude bzw. Besucherstand
+function nahFigur(p,name,pb){return skript('stadtfigur.js','AT3STADTFIGUR').then(function(){var g=window.AT3STADTFIGUR.gladiator(p,name);if(pb)g.pb=pb;return g})}
+var NAHK_BSTAND=['Bauer','Bauerntölpel','Tagelöhner','Handwerker','Händler','Bürger','Edelmann'];
+function nahOffen(key){var G=window.AT3GEREDE;return NAHK_P===key||!!(G&&G.nahZustand().key===key)}
+function nahBes(k,I,R){if(!nahGeht())return false;var key='besucher:'+k.id,h=besHash('nah',k.id),text=R&&R.s||'';if(nahOffen(key)&&!text)return true;
+ var lg=LG_AUS||!KERN||!KERN.leute?Promise.resolve(null):lgLaden().then(function(){return window.AT3LEDGER.gast(lgO(),k.id)}).catch(function(){return null});
+ Promise.all([nahLaden(),lg]).then(function(r){var GR=window.AT3GEREDE,c=r[1],p=c&&c.p?c.p:GR.nahPerson(h,BES_STAND[k.typ%20]);if(window.AT3SPIEL.angetippt!==key)return;
+  GR.nahZeige(nahO(key,$('karte'),{text:text,p:{zug:p.zug|0,dwi:{hal:c?LAUNE_HAL[c.laune]:null}},g:nahFigur(p,c&&c.name||I.name,c&&c.p?{standNr:p.stand|0,rolle:p.rolle||'arbeiter',gebaeude:c.geb||''}:{besucher:NAHK_BSTAND[BES_STAND[k.typ%20]]})}))}).catch(function(e){console.warn('Nahaufnahme:',e)});return true}
+function nahReise(v,a,R){if(!nahGeht()||!a)return false;var key='verkehr:'+v.platz,h=besHash('nah',v.platz+':'+v.kenn);
+ nahLaden().then(function(){var GR=window.AT3GEREDE,p=GR.nahPerson(h,R&&R.stand!=null?R.stand:a.soldaten?2:3,null,-3);if(window.AT3SPIEL.angetippt!==key)return;
+  GR.nahZeige(nahO(key,$('weltInfo'),{text:R&&R.s||'',p:{zug:p.zug},g:nahFigur(p,'',{standNr:p.stand})}))}).catch(function(e){console.warn('Nahaufnahme:',e)});return!!(R&&R.s)}
+// Arbeiter und Gladiatoren: die Karte wird jeden Takt neu geschrieben; Satz einmal je Person (gerede.js Art „person“), Figur einmal beim Öffnen
+function nahPers(k,name,gl){if(!nahGeht())return false;var key='person:'+k.id;if(nahOffen(key))return!REDE_AUS;NAHK_P=key;
+ Promise.all([redeLaden(),nahLaden()]).then(function(){var GR=window.AT3GEREDE,h=besHash('nah','p'+k.id),s=NAHK_SATZ.get(key),ers=function(){return nahFigur(GR.nahPerson(h,2,gl&&gl.alter,-4),name,{rolle:'gladiator'})};
+  if(s==null){s=redeSatz({key:key,art:'person',zug:h%3===0?(h>>>8)%16:null,ich:name})||'';NAHK_SATZ.set(key,s);if(NAHK_SATZ.size>60)NAHK_SATZ.delete(NAHK_SATZ.keys().next().value)}
+  var g=gl&&KERN.glaDaten?KERN.glaDaten({person:k.id}).then(function(r){var g=r&&r.g;if(!g)return ers();g=JSON.parse(JSON.stringify(g));g.id=g.id||'at3g-'+k.id;g.tuch=g.appearance&&g.appearance.cloth||null;g.pb={rolle:'gladiator'};return g},ers):ers();
+  if(window.AT3SPIEL.angetippt!==key)return;GR.nahZeige(nahO(key,$('karte'),{text:s,p:{zug:h%16},g:g}))}).catch(function(e){console.warn('Nahaufnahme:',e)}).then(function(){if(NAHK_P===key)NAHK_P=null});
+ return!REDE_AUS}
+// „Talk more“: neuer Satz in der offenen Nahaufnahme (spricht selbst); false, wenn keine offen ist
+function nahNeu(R){var G=window.AT3GEREDE;if(NAHK_AUS||!G||!R)return false;var key=String(R.key).replace(/^bes:/,'besucher:');return G.nahZustand().key===key&&G.nahText(R.s)}
 // ── F1b Kartenfiguren wie 2.0 (Thomas 18.11.2026): fehlt einer Person ihr Posenblatt (neu oder Datenstand gv geändert), holt das Spiel ihr Aussehen vom Weltkern
 // (glaDaten figur) und lässt den Kampfkern das Blatt in AT3-64 zeichnen (KA.kfiguren). Höchstens 8 je Auftrag, immer nur ein Auftrag unterwegs; bis dahin Ersatzbild.
 // Kerne: Hauptkern nur Nachfrage und einmal ins Canvas legen, gezeichnet wird im Kampfkern. Notausschalter: ?f1=0 ──

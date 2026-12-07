@@ -5,13 +5,15 @@
 // Zufall: der Seed kommt aus Text und Stimme (gleicher Satz = gleicher Ton), kein Spielzufall, kein Math.random.
 // Voice Lab: Stimmen, Aussprache-Wörterbuch und Akzent werden aus dessen Speicher nur GELESEN (mg-voice-en-*), nie geschrieben. Standardakzent: amerikanisch.
 // Zwischenspeicher: höchstens 12 Sätze und 6 MB Ton, ältester fliegt zuerst raus.
+// GS3b (07.12.2026): lage() sagt, welcher Satz gerade läuft, an welcher Stelle (s) und wie weit der Mund offen ist (aus dem Mundverlauf mouth der Engine, 20 ms je Wert).
+// Nur Lesen, für die sprechende Nahaufnahme auf den Antipp-Karten (gerede.js); keine Wirkung auf Ton oder Rechnung.
 (function(){
 'use strict';
-var V='9cd9e877', ERZAEHLER='erzaehler';
+var V='c026bd58', ERZAEHLER='erzaehler';
 var worker=null, tot=false, seq=0, wartet={}, ctx=null, quelle=null, an=false, wunsch=0;
 var cache=[], CACHE_N=12, CACHE_B=6*1048576;
 var Z={geladen:false, ladeMs:null, saetze:0, gesprochen:0, ausCache:0, rechenMs:null, dauerS:null, letzter:'', akzent:'us', fehler:null, spricht:false, hintergrund:true};
-var hoerer=[];
+var hoerer=[], laeuft=null;      // GS3b: {R, t0 (Tonzeit des Starts), text}
 function melde(){for(var i=0;i<hoerer.length;i++)try{hoerer[i](Z)}catch(e){}}
 
 function lies(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -52,20 +54,25 @@ function rechne(text,o){o=o||{};var key=o.stimme||ERZAEHLER,ak=akzent(),voice=st
   if(!Z.geladen){Z.geladen=true;Z.ladeMs=ms}else Z.rechenMs=ms;   // der erste Satz enthält das Laden der Stimme
   Z.saetze++;Z.dauerS=d.dur;if(!o.frisch)inCache(k,R);return R})}
 
-function still(){if(quelle){try{quelle.onended=null;quelle.stop()}catch(e){}try{quelle.disconnect()}catch(e){}quelle=null}if(Z.spricht){Z.spricht=false;melde()}}
-function spiele(R){if(!ctx)return;still();var b=ctx.createBuffer(1,R.data.length,R.sr),s=ctx.createBufferSource();b.getChannelData(0).set(R.data);s.buffer=b;s.connect(ctx.destination);
- s.onended=function(){if(quelle===s){try{s.disconnect()}catch(e){}quelle=null;Z.spricht=false;melde()}};quelle=s;s.start(ctx.currentTime+.02);Z.spricht=true;Z.gesprochen++;melde()}
+function still(){laeuft=null;if(quelle){try{quelle.onended=null;quelle.stop()}catch(e){}try{quelle.disconnect()}catch(e){}quelle=null}if(Z.spricht){Z.spricht=false;melde()}}
+function spiele(R,text){if(!ctx)return;still();var b=ctx.createBuffer(1,R.data.length,R.sr),s=ctx.createBufferSource();b.getChannelData(0).set(R.data);s.buffer=b;s.connect(ctx.destination);
+ s.onended=function(){if(quelle===s){try{s.disconnect()}catch(e){}quelle=null;laeuft=null;Z.spricht=false;melde()}};quelle=s;laeuft={R:R,t0:ctx.currentTime+.02,text:text||''};s.start(laeuft.t0);Z.spricht=true;Z.gesprochen++;melde()}
 
 // Spricht einen Satz. Der zuletzt gewünschte gewinnt: kommt ein neuer, bevor der alte fertig gerechnet ist, wird der alte nicht mehr abgespielt.
 function sag(text,o){text=String(text||'').replace(/\s+/g,' ').trim();if(!an||!text)return Promise.resolve(false);var meiner=++wunsch;Z.letzter=text;
- return rechne(text,o).then(function(R){if(!an||meiner!==wunsch)return false;spiele(R);return true},function(e){Z.fehler=String(e&&e.message||e);melde();return false})}
+ return rechne(text,o).then(function(R){if(!an||meiner!==wunsch)return false;spiele(R,text);return true},function(e){Z.fehler=String(e&&e.message||e);melde();return false})}
 
 // Einschalten: Tonausgang muss von spiel.js direkt im Antippen erzeugt und hier übergeben werden (Handy erlaubt Ton nur nach einem Tippen).
 function ein(tonCtx){if(tonCtx)ctx=tonCtx;if(!ctx){Z.fehler='no audio output';return false}if(ctx.state==='suspended'&&ctx.resume)ctx.resume();an=true;Z.fehler=tot?Z.fehler:null;melde();return true}
 function aus(){an=false;wunsch++;still();melde()}
+// GS3b: laufender Satz {text, t, dauer, mund 0–1} oder null; vor dem Tonstart (20 ms) t = 0 und Mund zu
+function mundBei(L,t){if(!L||!L.length)return 0;var a=0,b=L.length-1;if(t<=L[0].t)return L[0].o;if(t>=L[b].t)return L[b].o;while(b-a>1){var m=a+b>>1;if(L[m].t<=t)a=m;else b=m}
+ var x=L[a],y=L[b],u=(t-x.t)/Math.max(1e-6,y.t-x.t);return x.o+(y.o-x.o)*u}
+function lage(){var L=laeuft;if(!L||!ctx||!quelle)return null;var t=ctx.currentTime-L.t0;
+ return{text:L.text,t:Math.max(0,t),dauer:L.R.dur,mund:t<0?0:Math.max(0,Math.min(1,mundBei(L.R.mouth,t)||0))}}
 document.addEventListener('visibilitychange',function(){if(document.hidden)still()});
 
-window.AT3STIMME={ein:ein,aus:aus,sag:sag,rechne:rechne,still:still,istAn:function(){return an},zustand:function(){return Z},
+window.AT3STIMME={ein:ein,aus:aus,sag:sag,rechne:rechne,still:still,lage:lage,mundBei:mundBei,istAn:function(){return an},zustand:function(){return Z},
  beiAenderung:function(f){hoerer.push(f)},pruefsumme:function(R){var h=2166136261,d=new Uint8Array(R.data.buffer,R.data.byteOffset,R.data.byteLength);
   for(var i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,16777619)}return(h>>>0)+':'+R.data.length}};
 })();
