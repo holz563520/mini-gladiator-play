@@ -174,6 +174,29 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
  <button class="btn" type="button" data-tn="alle">Alle nacheinander</button>
 </div>
 <p class="sub" id="tierNahInfo">Noch keine Tier-Nahaufnahme.</p>
+<h3>Katze gegen Stier und Stier gegen Stier (ST8c)</h3>
+<p class="sub">Der echte Stier der Seite A gegen die echte Großkatze bzw. den Stier aus Seite B, Bewegung nur über die Hebel aus der Arena. „Im Kampf“: Seite B wird auf Großkatzen bzw. Stiere gestellt, der Angriff erzwungen, die Nahaufnahme kommt im Bild des Geschehens. Im Kampf kommt jede Art je Ausgang einmal je Stier, tödliche immer. Kein Mann im Bild, darum keine Rüstung; jede Figur auf eigener Ebene, Ebenen als ZIP.</p>
+<div class="bbar">
+ <label class="frei" title="Katze springt auf, Bocken und abwerfen, gegen die Mauer, Stirn an Stirn, Hörner drehen, Flankenstoß (Notausschalter ?stierRivaleNah=0)"><input type="checkbox" id="nahRiv" checked> Katze und Stier gegen Stier im Kampf</label>
+</div>
+<div class="bbar" id="rivNahGalerie">
+ <button class="btn" type="button" data-rn="ride">Katze springt auf, Nacken</button>
+ <button class="btn" type="button" data-rn="buckFront">Bocken: über den Kopf</button>
+ <button class="btn" type="button" data-rn="buckBack">Bocken: hinten herunter</button>
+ <button class="btn" type="button" data-rn="buckHook">Horn nach hinten</button>
+ <button class="btn" type="button" data-rn="wallCrush">Mauer: gequetscht</button>
+ <button class="btn" type="button" data-rn="wallFly">Mauer: Katze fliegt</button>
+ <button class="btn" type="button" data-rn="wallHold">Mauer: Katze hält sich</button>
+ <button class="btn" type="button" data-rn="clash">Stirn an Stirn, Schieben</button>
+ <button class="btn" type="button" data-rn="twist">Hörner drehen</button>
+ <button class="btn" type="button" data-rn="twistKill">Hörner drehen: tödlich</button>
+ <button class="btn" type="button" data-rn="flank">Flankenstoß</button>
+ <button class="btn" type="button" data-rn="flankKill">Flankenstoß: tödlich</button>
+ <button class="btn" type="button" data-rn="alle">Alle nacheinander</button>
+</div>
+<div class="bbar"><label class="frei">Bildfolge<select id="rivZipArt"><option value="ride">Katze springt auf</option><option value="buckFront">Bocken: über den Kopf</option><option value="wallCrush">Mauer: gequetscht</option><option value="clash">Stirn an Stirn</option><option value="twist">Hörner drehen</option><option value="flank">Flankenstoß</option></select></label>
+ <button class="btn" type="button" id="rivZip" data-rn="zip">Ebenen als ZIP</button></div>
+<p class="sub" id="rivNahInfo">Noch keine Katze- oder Stier-Nahaufnahme.</p>
 </div>
 <h2>Angriff auslösen</h2>
 <p class="sub">Das erste Rind der Seite A nimmt den gewählten Angriff als Nächstes. Für den Ansturm schafft es sich erst Abstand, wenn der Gegner zu nah steht; für „Nachsetzen“ wird der Gegner vorher umgeworfen. Mit „Ausgang erzwingen“ endet der nächste Ansturm so, wie gewählt (zum Ansehen jeder Folge). Am besten in Zeitlupe und mit „Bild vor“ ansehen.</p>
@@ -239,8 +262,8 @@ h2{color:var(--gold);letter-spacing:1px;text-transform:uppercase;font-size:15px;
 <script>window.STIER_KAMPF_EDITOR=true;window.onerror=(m,src,l)=>{const e=document.getElementById('err');if(e){e.hidden=false;e.textContent+='Fehler: '+m+' ('+String(src).split('/').pop()+':'+l+')\n';}};</script>
 <script>
 // Spielmodule in Reihenfolge laden (wie der Katzen-Kampf-Editor), danach die Rinder. Die Rinderdateien werden nur hier und im Stier-Editor geladen.
-(async()=>{const V='112e4db4',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
- const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','stier-stiere','face-shots','injury-shots','tier-shots','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','stier-ebenen','stier-wunde','stier-tier-nah','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor','stier-tier-nah-editor','stier-ebenen-editor'];
+(async()=>{const V='81b1a926',v=V.startsWith('__')?Date.now().toString(36).slice(-4):V;
+ const L=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','stier-stiere','face-shots','injury-shots','tier-shots','stier-nahkopf','nah-ruestung','stier-shots','stier-shots-nah','stier-shots-stampf','stier-ebenen','stier-wunde','stier-tier-nah','stier-rivale-nah','stier-shots-wand','stier-kampf-editor','stier-wunde-editor','stier-wand-editor','stier-tier-nah-editor','stier-rivale-nah-editor','stier-ebenen-editor'];
  for(const n of L)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=n+'.js?v='+v;s.onload=()=>{if(n==='data'&&window.MG&&!window.MG.ui)window.MG.ui={getPage:()=>'arena',render(){},click(){},notify(){},modal(){},close(){},open(){}};ok();};s.onerror=()=>no(Error(n+'.js fehlt'));document.body.appendChild(s);}).catch(e=>{window.onerror(e.message,n,0);});})();
 </script>
 </body></html>
