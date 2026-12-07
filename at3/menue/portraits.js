@@ -2,9 +2,12 @@
 // (1) Berufe je Zeichenpaket PB2a–e und Zweig mit Merkmal (Hand, Tracht, Kopf, Spuren), fehlende Berufe rot; (2) die 10 Stände mit Anteilen und die Zuordnung Person → Stand;
 // (3) alle Bauteile mit Farben und dem Schritt, der sie zeichnet; (4) Prüfer. Abgeglichen mit daten/gebaeude.json (alle Gebäude mit Arbeitern), den Hofämtern
 // (reichsleute.js HOF), den Einsätzen der Soldaten (soldaten.js ARTEN), den Herrschaftssystemen (daten/systeme.json) und der Palette AT3-64: kommt dort etwas dazu, wird es hier rot.
+// (5) PV0 Varianten (Thomas 07.12.2026): alle angemeldeten Varianten aus portrait-var-*.js je Stand nebeneinander in drei Größen (Nahaufnahme, Minibild, Kartenfigur, echt im
+// Kampfkern gezeichnet, je Variante erzwungen über g.pb.pv), nicht angenommene (kleine Fassung fehlt) und Prüffehler rot; erst beim Antippen geladen.
 // Nur lesen, nichts wird gespeichert. Das Spiel lädt weder diese Seite noch (vor PB1) den Katalog. pruefen und standVon sind reine Rechnung (Test tests/at3-pb0.cjs).
 (function(root){
 'use strict';
+var PVV=((typeof document!=='undefined'&&document.currentScript&&document.currentScript.src||'').match(/[?&]v=([^&]*)/)||[])[1]||'';
 var FELDER=['hintergrund','kleidung','kopf','schmuck','haar','bart','haltung'],STAENDE=['sklave','bettler','tageloehner','bauer','bauerntoelpel','handwerker','haendler','buerger','edelmann','herrscher'];
 var WO=['gesicht','haende','kleid','haar'],EINZEL=['herr','chef','gladiator','lanista'];
 function nach(L,id){for(var i=0;i<(L||[]).length;i++)if(L[i].id===id)return L[i];return null}
@@ -81,11 +84,36 @@ root.AT3ED.menue('portraits',function(el){
   function pruefer(){function li(L,k){return'<ul>'+L.map(function(x){return'<li class="'+k+'">'+esc(x)+'</li>'}).join('')+'</ul>'}
    return'<p>'+E.zahlen.berufe+' Berufe · '+E.zahlen.staende+' Stände · '+E.zahlen.bauteile+' Bauteile</p>'+luecken()+(E.fehler.length?'<h3 class="witz">Fehler ('+E.fehler.length+')</h3>'+li(E.fehler,'witz'):'<p class="gut">Keine Fehler.</p>')+
     '<h3>Hinweise ('+E.hinweise.length+')</h3>'+li(E.hinweise,'leise')}
-  var AN={berufe:['Berufe',berufe],staende:['Stände',staende],bauteile:['Bauteile',bauteile],pruefer:['Prüfer',pruefer]};
+  // ── PV0 Varianten: drei Größen je Variante, gezeichnet im Kampfkern (4 je Auftrag), Ersatz sofort, rote Rahmen bei Fehlern ──
+  var PV=null;
+  function varianten(){return'<p class="leise">Jede Variante einmal beschrieben, dreimal gemalt: Nahaufnahme, Minibild, Kartenfigur. Rot = fehlt oder falsch. Anteile sind Vorschläge.</p><div id="pvInhalt"><p class="leise">Der Hofmaler mischt noch Farben …</p></div>'}
+  function pvLaden(){if(PV)return PV;var NA=['sklave','bettler','tageloehner','bauer','bauerntoelpel','handwerker','haendler','buerger','edelmann','herrscher','reise','klima','haar','alter','farbe'];
+   PV=Promise.all(['portraitbild.js','stadtfigur.js','kampfanschluss.js'].map(lade)).then(function(){var P=root.AT3PORTRAIT;P.katalog(D);
+    return Promise.all(NA.map(function(n){return lade('portrait-var-'+n+'.js').then(function(){return n},function(){return null})}))}).then(function(da){return{P:root.AT3PORTRAIT,da:da.filter(Boolean)}});return PV}
+  function pvFuellen(){var z=el.querySelector('#pvInhalt');if(!z)return;pvLaden().then(function(R){var P=R.P,V=P.varianten(),E2=P.pruefeVarianten(Q.farben,STAENDE),FE={};
+    E2.fehler.forEach(function(f){(FE[f.id]=FE[f.id]||[]).push(f.text)});
+    var h='<p>'+V.an.length+' Varianten aus '+R.da.length+' von 15 Dateien'+(R.da.length?' ('+R.da.join(', ')+')':'')+'. '+(V.ab.length?'<span class="witz">'+V.ab.length+' nicht angenommen.</span>':'')+'</p>';
+    if(V.ab.length)h+='<h3 class="witz">Nicht angenommen</h3><ul>'+V.ab.map(function(a){return'<li class="witz" data-pvab="'+esc(a.id)+'">'+esc(a.id)+': '+esc(a.grund)+'</li>'}).join('')+'</ul>';
+    var sum=E2.fehler.filter(function(f){return f.id.indexOf('|')>0});if(sum.length)h+='<ul>'+sum.map(function(f){return'<li class="witz">'+esc(f.id.replace('|',' · '))+': '+esc(f.text)+'</li>'}).join('')+'</ul>';
+    if(!V.an.length)h+='<p class="leise">Noch keine Variante angemeldet. Die Garderobe ist leer, die Motten sind enttäuscht.</p>';
+    var jobs=[];STAENDE.forEach(function(sid){var L=V.an.filter(function(v){return v.stand==='*'?sid==='handwerker':v.stand[0]===sid});if(!L.length)return;var S=nach(D.staende,sid);
+     h+='<h3>'+esc(S?S.de:sid)+' ('+L.length+')</h3><div class="wZeile" style="flex-wrap:wrap;gap:6px">'+L.map(function(v){var f=FE[v.id],leer=!v.mini.tuch&&!v.mini.hut&&!v.mini.ton&&!v.karte.tuch&&!v.karte.hut&&!v.karte.akzent,n=jobs.length;jobs.push({v:v,sid:sid});
+      return'<div data-pv="'+esc(v.id)+'"'+(f?' data-pvfehler="1"':'')+' style="border:2px solid '+(f?'#8c1a10':'transparent')+';padding:3px;max-width:300px"><div style="display:flex;gap:4px;align-items:flex-end">'+
+       '<canvas id="pvN'+n+'" width="160" height="104" style="background:#2a2420"></canvas><canvas id="pvM'+n+'" width="80" height="100" style="background:#2a2420"></canvas><canvas id="pvF'+n+'" width="48" height="84" style="background:#d8c499;image-rendering:pixelated"></canvas></div>'+
+       '<div class="leise" title="'+esc(v.witz||'')+'">'+esc(v.id)+' · '+esc(v.feld)+' · '+v.anteil+' %'+(v.de?' · '+esc(v.de):'')+'</div>'+
+       (f?'<div class="witz">'+f.map(esc).join('<br>')+'</div>':'')+(leer?'<div class="leise">kleine Fassungen alle „wie bisher“</div>':'')+'</div>'}).join('')+'</div>'});
+    z.innerHTML=h;var KA=root.AT3Kampf,F=root.AT3STADTFIGUR,i=0;
+    function per(n){return{k:7,nr:n*13+5,kultur:1+n%8,vor:n%8,fam:n%6,alter:30+(n*7)%30,zug:n%16,laster:n%12,arena:3,gold:9,rolle:'arbeiter',stand:3}}
+    function weiter(){if(i>=jobs.length||!el.querySelector('#pvInhalt'))return;var teil=jobs.slice(i,i+4),ab=i;i+=4;
+     var gs=teil.map(function(j,k){var g=F.gladiator(per(ab+k),'PV');g.id='pv-'+j.v.id;g.pb={stand:j.sid,pv:[j.v.id]};return g});
+     KA.leutebild({gs:gs},'',PVV).then(function(r){r.bilder.forEach(function(b,k){if(!b)return;var m=el.querySelector('#pvM'+(ab+k)),f=el.querySelector('#pvF'+(ab+k));if(m)m.getContext('2d').drawImage(b.gesicht,0,0);if(f)f.getContext('2d').drawImage(b.figur,0,0)})
+      return Promise.all(gs.map(function(g,k){return KA.nahbild({id:g.id,g:g,t:1,talk:0,mood:'calm',yaw:0},'',PVV).then(function(x){var c=el.querySelector('#pvN'+(ab+k));if(c&&x&&x.bild)c.getContext('2d').drawImage(x.bild,0,0,160,104)})}))}).then(weiter,function(e){z.insertAdjacentHTML('afterbegin','<p class="witz">Kampfkern: '+esc(e.message)+'</p>')})}
+    weiter()}).catch(function(e){z.innerHTML='<p class="witz">Varianten nicht lesbar: '+esc(e.message)+'</p>'})}
+  var AN={berufe:['Berufe',berufe],staende:['Stände',staende],bauteile:['Bauteile',bauteile],varianten:['Varianten',varianten],pruefer:['Prüfer',pruefer]};
   function zeichne(){var schlecht=E.fehler.length+E.luecken.length;
    el.innerHTML='<p>Was Leute auf ihrem Profilbild tragen, halten und nicht mehr abgewaschen bekommen. Nur Daten, gemalt wird ab PB1. Alle Anteile sind Vorschläge.</p><div class="wZeile">'+Object.keys(AN).map(function(k){
      return'<button class="knopf klein'+(k===ansicht?' an':'')+'" data-ansicht="'+k+'">'+AN[k][0]+(k==='pruefer'&&schlecht?' ('+schlecht+')':'')+'</button>'}).join('')+'</div><div id="pInhalt">'+AN[ansicht][1]()+'</div>';
    [].forEach.call(el.querySelectorAll('[data-ansicht]'),function(b){b.onclick=function(){ansicht=b.dataset.ansicht;zeichne()}});
-   var s=el.querySelector('#pPaket');if(s)s.onchange=function(){paket=s.value;zeichne()}}
+   var s=el.querySelector('#pPaket');if(s)s.onchange=function(){paket=s.value;zeichne()};if(ansicht==='varianten')pvFuellen()}
   zeichne()}).catch(function(e){el.innerHTML='<p class="witz">Katalog nicht lesbar: '+String(e.message).replace(/</g,'&lt;')+'</p>'})});
 })(typeof self!=='undefined'?self:this);

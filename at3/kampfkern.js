@@ -252,7 +252,9 @@ KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
    // PB1: einfache Fassung im Minibild (portraitbild.js): Kleidfarbe nach Stand, Hintergrundton, Kopfbedeckung grob; ?pb1=0 bzw. ohne Katalog wie vorher
    if(!G.AT3PORTRAIT&&imWorker)try{importScripts('portraitbild.js?v='+v)}catch(e){}if(G.AT3PORTRAIT)try{pb=G.AT3PORTRAIT.miniVorher(g,w)}catch(e){pb=null}
    var c1=new G.OffscreenCanvas(80,100);M.renderPortrait(c1,g,{unarmored:true});if(pb)try{G.AT3PORTRAIT.miniNachher(c1,pb)}catch(e){}if(tal!=null)talentMarke(c1,tal,M);
-   var c2=new G.OffscreenCanvas(48,84),k=c2.getContext('2d');M.renderSimpleFigure(k,{g:g,team:0,ownCloth:true,x:24,y:78,z:0,a:0,energy:100,ammo:0,index:0,baseX:0,baseY:0,state:'idle',moveSpeed:0,phase:0});
+   // PV0: ganze Figur mit Kleid-, Hut- und Akzentfarbe der Variante (dieselbe Wahl wie die Karte); ohne Variante wie vorher
+   var kv=pb&&pb.karte,gf=kv?G.AT3PORTRAIT.karteG(g,kv):g,c2=new G.OffscreenCanvas(48,84),k=c2.getContext('2d',{willReadFrequently:!!kv});M.renderSimpleFigure(k,{g:gf,team:0,ownCloth:true,x:24,y:78,z:0,a:0,energy:100,ammo:0,index:0,baseX:0,baseY:0,state:'idle',moveSpeed:0,phase:0});
+   if(kv&&kv.akzent)try{G.AT3PORTRAIT.akzent(k,48,84,gf.appearance.cloth,kv.akzent,(g.height||180)/180)}catch(e){}
    aus.push({gesicht:c1.transferToImageBitmap(),figur:c2.transferToImageBitmap(),haut:g.appearance.skin||'',tuch:g.appearance.cloth||''});}catch(e){aus.push(null);}});}
  finally{M.s.rng=rng;}
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};

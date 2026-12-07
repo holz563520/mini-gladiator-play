@@ -12,10 +12,18 @@
 // Fehlt g.pb, wird der Stand aus der Kleidfarbe der Stadtleute (stadtfigur.js TUCH) gelesen; Beruf und Bauer gibt es dann nicht.
 // Fest je Person (Kennung g.id), kein Spielzufall, nichts gespeichert, keine Wirkung auf Werte oder Kämpfe. Zahlen und Anteile sind Vorschläge (Regel 11).
 // Kosten: Ausstattung und Hintergrund einmal je Person (höchstens 8 gemerkt), je Bild nur einige Hundert Pixelblöcke. Notausschalter ?pb1=0 (Kern-Adresse) bzw. w.pb1=0.
+// PV0 (BEWEGUNG_FAHRPLAN.md, 07.12.2026): Anmeldestelle PORTRAIT.variante(v) für die Variantendateien portrait-var-<name>.js (PV1–PV15, feste Liste NAMEN, fehlende stören nicht;
+// vor diesem Skript Geladenes wartet in self.PV_WARTE). v = {id 'name:kurz', stand [Katalog-Stände] oder '*', feld, anteil %, wenn, zeichne(Z), mini {tuch,hut,ton}, karte {tuch,hut,akzent}}.
+// Wahl aus der Kennung: je Feld höchstens eine Variante statt der PB0-Wahl (Anteile je Stand und Feld zusammen höchstens 60, sonst gestaucht), Spuren einzeln dazu, Farbe zuletzt.
+// Dieselbe Wahl gilt für Nahaufnahme, Minibild (KK.leutebild) und Kartenfigur (figurbild.js über karteVon/karteG/akzent; Stadtleute und Besucher, 1024 Personen gemerkt).
+// Was ein Beruf vorgibt (Kopf, Tracht), schlägt die Variante. g.pb.pv = [ids] erzwingt Varianten (nur Prüfer und Tests). Notausschalter ?pv=0 bzw. w.pv=0: alles wie PB1.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]pb1=0/.test(root.location.search||''));
 var EBENE=null, D=null, PAKETE=false, BERUF={}, TEIL={}, MERK=new Map(), MERKMAX=8;
+var PVAUS=!!(root.location&&/[?&]pv=0/.test(root.location.search||'')),FELDER=['kleidung','kopf','schmuck','hintergrund','tracht','haar','bart','spuren','farbe'],
+ NAMEN=['sklave','bettler','tageloehner','bauer','bauerntoelpel','handwerker','haendler','buerger','edelmann','herrscher','reise','klima','haar','alter','farbe'],
+ VAR={},VLISTE=[],ABG=[],PVGELADEN=false,KARTE=new Map(),KARTEMAX=1024,HG=null;
 
 // ── Katalog ──
 function katalog(d){if(d)D=d;if(D)return D;
@@ -24,9 +32,27 @@ function katalog(d){if(d)D=d;if(D)return D;
  return D}
 // Pakete PB2a–e (Dateien aus dem Katalog); fehlt eins noch, bleibt der Beruf ohne Merkmal
 function pakete(){if(PAKETE||!D)return;PAKETE=true;var v=(root.location&&(root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';
- (D.pakete||[]).forEach(function(p){try{if(typeof root.importScripts==='function')root.importScripts(p.datei+'?v='+v);else if(typeof require==='function')require(require('path').join(__dirname,p.datei))}catch(e){}})}
-function beruf(id,fn){if(typeof fn==='function')BERUF[id]=fn;MERK.clear();if(EBENE)EBENE.clear()}
-function teil(art,id,fn){if(typeof fn==='function')TEIL[art+':'+id]=fn;MERK.clear();if(EBENE)EBENE.clear()}
+ (D.pakete||[]).forEach(function(p){try{if(typeof root.importScripts==='function')root.importScripts(p.datei+'?v='+v);else if(typeof require==='function')require(require('path').join(__dirname,p.datei))}catch(e){}});pvLaden()}
+// PV0: die 15 Variantendateien (fehlt eine, gibt es ihre Varianten eben nicht; im Hauptkern lädt sie der Aufrufer selbst, z. B. der Prüfer)
+function pvLaden(){if(PVGELADEN||PVAUS)return;PVGELADEN=true;var v=(root.location&&(root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';
+ NAMEN.forEach(function(n){var f='portrait-var-'+n+'.js';try{if(typeof root.importScripts==='function')root.importScripts(f+'?v='+v);else if(typeof require==='function'&&typeof __dirname!=='undefined'){var fs=require('fs'),pa=require('path').join(__dirname,f);if(fs.existsSync(pa)){var m=require(pa);(m&&m.PV_WARTE||[]).splice(0).forEach(function(x){variante(x)})}}}catch(e){}})}
+function frisch(){MERK.clear();KARTE.clear();if(EBENE)EBENE.clear();if(HG)HG.clear()}
+function istFarbe(c){return c===null||c===undefined||/^#[0-9a-f]{6}$/i.test(c)}
+// Prüfung beim Anmelden: was fehlt, wird nicht angenommen (Liste ABG für den Prüfer)
+function grund(v){if(!v||typeof v!=='object')return'kein Objekt';if(typeof v.id!=='string'||v.id.indexOf(':')<1)return'Kennung fehlt (name:kurz)';
+ if(FELDER.indexOf(v.feld)<0)return'Feld „'+v.feld+'“ unbekannt';if(v.stand!=='*'&&!(Array.isArray(v.stand)&&v.stand.length))return'Stand fehlt';
+ if(!(v.anteil>=0&&v.anteil<=60))return'Anteil fehlt oder über 60';if(v.feld!=='farbe'&&typeof v.zeichne!=='function')return'zeichne fehlt';
+ var m=v.mini,k=v.karte;if(!m||typeof m!=='object'||!('tuch' in m)||!('hut' in m)||!('ton' in m))return'kleine Fassung mini {tuch, hut, ton} fehlt';
+ if(!k||typeof k!=='object'||!('tuch' in k)||!('hut' in k)||!('akzent' in k))return'kleine Fassung karte {tuch, hut, akzent} fehlt';
+ if(!istFarbe(m.tuch)||!istFarbe(m.ton)||!istFarbe(k.tuch)||!(istFarbe(k.hut)||/^[a-z-]+$/.test(k.hut))||!istFarbe(k.akzent)||v.feld==='farbe'&&!istFarbe(v.tuch))return'Farbe nicht #rrggbb';
+ if(m.hut!=null&&typeof m.hut!=='function'&&typeof m.hut!=='string')return'mini.hut weder Form noch Zeichnung';return''}
+function variante(v){var g=grund(v);if(g){ABG.push({id:v&&v.id||'?',grund:g});return false}
+ if(VAR[v.id])VLISTE.splice(VLISTE.indexOf(VAR[v.id]),1);VAR[v.id]=v;VLISTE.push(v);frisch();return true}
+function passt(w,q,g){if(!w)return true;if(w.biom&&w.biom.indexOf(q.biom)<0)return false;if(w.reise&&w.reise.indexOf(q.reise)<0)return false;
+ if(w.system&&w.system.indexOf(q.system)<0)return false;if(w.rolle&&w.rolle.indexOf(q.rolle)<0)return false;
+ if(w.alter){var a=+g.age;if(!(a>=w.alter[0]&&a<=w.alter[1]))return false}return true}
+function beruf(id,fn){if(typeof fn==='function')BERUF[id]=fn;frisch()}
+function teil(art,id,fn){if(typeof fn==='function')TEIL[art+':'+id]=fn;frisch()}
 function nach(L,id){for(var i=0;i<(L||[]).length;i++)if(L[i].id===id)return L[i];return null}
 function farben(art,id){var b=D&&nach(D.bauteile[art],id);return b&&b.farben||[]}
 
@@ -51,23 +77,39 @@ function standBesucher(n){var S=D.staende;for(var i=0;i<S.length;i++)if(S[i].bes
 var HAAR={geschoren:0,verfilzt:3,strubbel:1,topfschnitt:6,kurz:1,gekaemmt:2,geoelt:2,locken:9},BART={stoppeln:1,zottel:7,gestutzt:2,spitz:5,rasiert:0,'geoelter-bart':2};
 var HALTUNG={normal:[0,0],aufrecht:[-3,0],gebeugt:[5,.04],trottelig:[3,-.07],geduckt:[7,.02]};
 // Ausstattung einer Person (einmal je Person gerechnet)
-function ausstattung(g){if(!katalog())return null;var id=String(g.id||''),m=MERK.get(id);if(m)return m;
- var h=kenn(id),pb=g.pb||{},q={rolle:pb.rolle||'',standNr:pb.standNr|0,zweig:pb.zweig||'',haltung:pb.haltung,wert:pb.wert,gebaeude:pb.gebaeude};
+function ausstattung(g,ohne){if(!katalog())return null;ohne=!!(ohne||PVAUS);var id=String(g.id||''),key=id+(ohne?'|pv0':''),m=MERK.get(key);if(m)return m;
+ var h=kenn(id),pb=g.pb||{},q={rolle:pb.rolle||'',standNr:pb.standNr|0,zweig:pb.zweig||'',haltung:pb.haltung,wert:pb.wert,gebaeude:pb.gebaeude,biom:pb.biom,reise:pb.reise,system:pb.system};
  if(!q.standNr&&!pb.stand&&!pb.besucher)q.standNr=standAusTuch(g.appearance&&g.appearance.cloth);
  if(q.haltung==null&&root.AT3GANG&&root.AT3GANG.haltung&&q.standNr)try{q.haltung=root.AT3GANG.haltung({stand:Math.max(0,q.standNr),talent:g.talent!=null?g.talent:g.potential,alter:g.age})}catch(e){}
  var sid=pb.stand||(pb.besucher&&standBesucher(pb.besucher))||standVon(q)||'tageloehner',S=nach(D.staende,sid)||D.staende[2],b=berufVon(q),R=nach(D.rollen,q.rolle);
  var A={id:id,h:h,stand:S.id,hintergrund:wahlL(S.hintergrund,zz(h,1)),kleidung:wahlL(S.kleidung,zz(h,2)),kopf:wahlL(S.kopf,zz(h,3)),schmuck:wahlL(S.schmuck,zz(h,4)),
   haar:wahlL(S.haar,zz(h,5)),bart:wahlL(S.bart,zz(h,6)),haltung:wahlL(S.haltung,zz(h,7)),spuren:[],beruf:b?b.id:null,hand:'keine',tracht:'keine',zusatz:R?R.zusatz:'keiner'};
  S.spuren.forEach(function(s,i){if(zz(h,20+i)*100<s[1])A.spuren.push({art:s[0],wo:/^(schlamm|erde|kot|fett|staub)$/.test(s[0])?'kleid':'gesicht',st:1})});
- if(b){A.hand=b.je&&(b.je[q.gebaeude]||b.je[pb.system])||b.hand;A.tracht=b.tracht||'keine';if(b.kopf)A.kopf=b.kopf;
+ A.k=key;A.kopf0=A.kopf;A.var=[];A.vf={};if(!ohne&&VLISTE.length)waehle(A,S.id,q,g,pb,h);
+ if(b){A.hand=b.je&&(b.je[q.gebaeude]||b.je[pb.system])||b.hand;A.tracht=b.tracht||A.tracht;if(b.kopf)A.kopf=b.kopf;
   b.spuren.forEach(function(s){var st=s.st+(R&&R.spuren|0);if(st>0)A.spuren.push({art:s.art,wo:s.wo,st:st})})}
+ if(A.var.length)nachBeruf(A);
  var K=farben('kleidung',A.kleidung),T=g.appearance&&g.appearance.cloth;
  // Kleidfarbe: einfache Kleider in der Standfarbe der Person, besondere in ihren Katalogfarben
  A.tuch=/^(kittel|kittel-eng|tunika|tunika-kurz|mantel)$/.test(A.kleidung)&&/^#[0-9a-f]{6}$/i.test(T||'')?T:K[Math.floor(zz(h,8)*K.length)]||T||'#8a8370';
- A.ton=(farben('hintergrund',A.hintergrund)[1])||'#40352b';
- if(MERK.size>=MERKMAX)MERK.delete(MERK.keys().next().value);MERK.set(id,A);return A}
+ A.ton=(farben('hintergrund',A.hintergrund)[1])||'#40352b';if(A.var.length)kleine(A);
+ if(MERK.size>=MERKMAX)MERK.delete(MERK.keys().next().value);MERK.set(key,A);return A}
+// PV0: Wahl der Varianten (fest aus der Kennung, nie aus dem Spielzufall); erzwungen über pb.pv
+function setze(A,v){A.var=A.var.filter(function(x){return x.feld!==v.feld||v.feld==='spuren'});A.var.push(v);if(v.feld!=='spuren'&&v.feld!=='farbe'){A[v.feld]=v.id;A.vf[v.feld]=v}else if(v.feld==='farbe')A.vf.farbe=v}
+function waehle(A,sid,q,g,pb,h){if(pb.pv){[].concat(pb.pv).forEach(function(i){if(VAR[i])setze(A,VAR[i])});return}
+ FELDER.forEach(function(f,fi){var L=VLISTE.filter(function(v){return v.feld===f&&(v.stand==='*'||v.stand.indexOf(sid)>=0)&&passt(v.wenn,q,g)}),sum=0,s=0,u,i;if(!L.length)return;
+  if(f==='spuren'){L.forEach(function(v){if(zz(h,400+kenn(v.id)%9973)*100<v.anteil)setze(A,v)});return}
+  L.forEach(function(v){sum+=v.anteil});var k=sum>60?60/sum:1;u=zz(h,300+fi)*100;for(i=0;i<L.length;i++){s+=L[i].anteil*k;if(u<s){setze(A,L[i]);break}}})}
+// Was der Beruf vorgibt (Kopf, Tracht), bleibt; die Variante dieses Felds fällt weg
+function nachBeruf(A){A.var=A.var.filter(function(v){var ok=v.feld==='spuren'||v.feld==='farbe'||A[v.feld]===v.id;if(!ok)delete A.vf[v.feld];return ok})}
+// Kleine Fassungen: was eine Variante nicht setzt (null), bleibt wie bisher; die Farbe kommt zuletzt und gewinnt
+function kleine(A){var kt={tuch:null,hut:null,akzent:null},da=false;A.mhut=null;A.mtuch=null;
+ A.var.forEach(function(v){var t=v.feld==='farbe'?v.tuch||v.mini.tuch:v.mini.tuch;if(t)A.tuch=A.mtuch=t;if(v.mini.ton)A.ton=v.mini.ton;if(v.mini.hut!=null)A.mhut=v.mini.hut;
+  ['tuch','hut','akzent'].forEach(function(n){var c=v.karte[n];if(n==='hut'&&c&&c.charAt(0)!=='#')c=farben('kopf',c)[0]||null;if(c){kt[n]=c;da=true}})});A.karte=da?kt:null}   // karte.hut: Farbe oder Hutform (dann deren Katalogfarbe)
 // Figur mit gepflegtem Haar und Bart (Kopie; 1.0-Frisuren und -Bärte)
 function frisur(g,A){var a=g.appearance||{},n={};for(var k in a)n[k]=a[k];if(HAAR[A.haar]!=null)n.style=HAAR[A.haar];if(BART[A.bart]!=null)n.beard=BART[A.bart];
+ if(A.vf&&A.vf.haar&&typeof A.vf.haar.style==='number')n.style=A.vf.haar.style;if(A.vf&&A.vf.bart&&typeof A.vf.bart.beard==='number')n.beard=A.vf.bart.beard;   // PV: 1.0-Frisur bzw. -Bart unter der Variante
+
  var c={};for(k in g)c[k]=g[k];c.appearance=n;return c}
 
 // ── Farbe ──
@@ -101,7 +143,8 @@ function hintergrund(A,cv){var q=cv.getContext('2d'),f=farben('hintergrund',A.hi
    r(140,40,3,22,'#c3a347');r(138,62,7,8,'#e8cc70');break;   // Quaste
  }
  // dunkler Rand, damit das Gesicht vorn steht (statt des alten Verlaufs)
- var vg=q.createRadialGradient(74,44,18,80,52,104);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,6,4,.62)');q.fillStyle=vg;q.fillRect(0,0,160,104);return cv}
+ return rand(q,cv)}
+function rand(q,cv){var vg=q.createRadialGradient(74,44,18,80,52,104);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,6,4,.62)');q.fillStyle=vg;q.fillRect(0,0,160,104);return cv}
 
 // ── Zeichenwerkzeug (Güte wie das 1.0-Gesicht): Umriss, Licht von links oben, Grund, Schatten, Übergänge im Schachbrettmuster ──
 // toene(c) → {o Umriss, d Schatten, m Grund, l Licht, h Glanz}; form(r, y0, y1, f, T, o): f(y) → [xl, xr] oder [xl, xr, [lochL, lochR]] oder null;
@@ -274,13 +317,18 @@ function vorn(Z){var A=Z.aus,r=Z.r,sx=Z.x0,s=A.schmuck,f=farben('schmuck',s),Ta=
 
 // Paketzeichner sicher rufen
 function fremd(fn,Z,x){try{fn(Z,x)}catch(e){Z.fehler=(Z.fehler||0)+1}}
+// PV0: Varianten einer Person in die Ebene Z.ebene zeichnen (Z.v = die Variante); Fehler zählen bei der Variante (Prüfer), stören das Bild nicht
+function varZ(Z,f){var L=Z.aus.var;if(!L||!L.length)return;L.forEach(function(v){if(!f(v)||typeof v.zeichne!=='function')return;Z.v=v;Z.feld=v.feld;try{v.zeichne(Z)}catch(e){v._fehler=(v._fehler||0)+1;Z.fehler=(Z.fehler||0)+1}});Z.v=null}
+function istKleid(v){return v.feld==='kleidung'||v.feld==='farbe'}
+function nichtKleid(v){return !istKleid(v)}
+function alle(){return true}
 
 // ── Anschluss an die Nahaufnahme ──
 // opt(g, w) → Zusätze für M.faceShot.paint: {g (mit Frisur), under, onHead, sink, tilt, nach(k) malt Hintergrund und Vordergrund ins fertige Bild 320 × 208}
 // hemd = bisheriges Hemd aus nahaufnahme.js (für Spuren auf der Kleidung wird darüber gezeichnet)
-var HG=new Map(),EBENEMAX=30;EBENE=new Map();
+var EBENEMAX=30;HG=new Map();EBENE=new Map();
 function aktiv(w){return !AUS&&!(w&&w.pb1===0)&&!!katalog()}
-function nahOpt(g,w,M){if(!aktiv(w))return null;pakete();var A=ausstattung(g);if(!A)return null;var ap=g.appearance||{},t=+w.t||0,yaw=+w.yaw||0,
+function nahOpt(g,w,M){if(!aktiv(w))return null;pakete();var A=ausstattung(g,w&&w.pv===0);if(!A)return null;var ap=g.appearance||{},t=+w.t||0,yaw=+w.yaw||0,
  haut=hex(ap.skin,'#c19169'),schatten=hex(ap.shade,'#875e43'),licht=mix(haut,'#fff2dc',.22),hl=HALTUNG[A.haltung]||HALTUNG.normal,B=BERUF[A.beruf];
  function Zv(q,T,ebene,x0){var Z={ebene:ebene,q:q,r:T.r,x0:x0,fx:x0+Math.round(yaw*5),t:0,yaw:yaw,aus:A,haut:haut,schatten:schatten,licht:licht,f:farben,zz:function(n){return zz(A.h,1000+n)},
    ky:function(y){return 10+y},g:g,M:M};
@@ -290,28 +338,61 @@ function nahOpt(g,w,M){if(!aktiv(w))return null;pakete();var A=ausstattung(g);if
   fn(q,{r:function(x,y,w,hh,col){q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(hh)))}});
   if(EBENE.size>=EBENEMAX)EBENE.delete(EBENE.keys().next().value);EBENE.set(key,c);return c}
  return {aus:A,g:frisur(g,A),sink:hl[0],tilt:hl[1],
-  under:function(q,T,tt,yw){var x0=80+Math.round(yw*3),c=vor(A.id+'|r|'+x0,104,0,function(q2,T2){var Z=Zv(q2,T2,'rumpf',x0);kleid(Z);tracht(Z);if(TEIL['tracht:'+A.tracht])fremd(TEIL['tracht:'+A.tracht],Z);spuren(Z,'kleid');if(B)fremd(B,Z)});
+  under:function(q,T,tt,yw){var x0=80+Math.round(yw*3),c=vor(A.k+'|r|'+x0,104,0,function(q2,T2){var Z=Zv(q2,T2,'rumpf',x0);if(!A.vf.kleidung)kleid(Z);varZ(Z,istKleid);tracht(Z);if(TEIL['tracht:'+A.tracht])fremd(TEIL['tracht:'+A.tracht],Z);spuren(Z,'kleid');varZ(Z,nichtKleid);if(B)fremd(B,Z)});
    q.save();q.setTransform(1,0,0,1,0,0);q.drawImage(c,0,0);q.restore()},
-  onHead:function(q,T,tt,yw){var x0=80+Math.round(yw*4),fx=x0+Math.round(yw*5),c=vor(A.id+'|k|'+x0+'|'+fx,144,20,function(q2,T2){var Z=Zv(q2,T2,'kopf',x0);Z.fx=fx;kopfteil(Z);spuren(Z,'gesicht');spuren(Z,'haar');if(B)fremd(B,Z)});
+  onHead:function(q,T,tt,yw){var x0=80+Math.round(yw*4),fx=x0+Math.round(yw*5),c=vor(A.k+'|k|'+x0+'|'+fx,144,20,function(q2,T2){var Z=Zv(q2,T2,'kopf',x0);Z.fx=fx;kopfteil(Z);spuren(Z,'gesicht');spuren(Z,'haar');varZ(Z,alle);if(B)fremd(B,Z)});
    q.drawImage(c,0,-20)},
-  nach:function(k,W,H){var cv=HG.get(A.id);if(!cv){cv=hintergrund(A,new root.OffscreenCanvas(160,104));if(HG.size>=MERKMAX)HG.delete(HG.keys().next().value);HG.set(A.id,cv)}
+  nach:function(k,W,H){var cv=HG.get(A.k);if(!cv){cv=new root.OffscreenCanvas(160,104);var vh=A.vf.hintergrund;
+     if(vh){var q3=cv.getContext('2d');q3.fillStyle=A.ton;q3.fillRect(0,0,160,104);var Zh=Zv(q3,{r:function(x,y,w2,hh,col){q3.fillStyle=col;q3.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w2)),Math.max(1,Math.round(hh)))}},'hinten',80);
+      varZ(Zh,function(v){return v===vh});rand(q3,cv)}else hintergrund(A,cv);if(HG.size>=MERKMAX)HG.delete(HG.keys().next().value);HG.set(A.k,cv)}
    k.save();k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.globalCompositeOperation='destination-over';k.drawImage(cv,0,0,W,H);k.restore();
-   var x0=80+Math.round(yaw*3),c=vor(A.id+'|v|'+x0,104,0,function(q2,T2){var Z=Zv(q2,T2,'vorn',x0);vorn(Z);spuren(Z,'haende');if(B)fremd(B,Z)});
+   var x0=80+Math.round(yaw*3),c=vor(A.k+'|v|'+x0,104,0,function(q2,T2){var Z=Zv(q2,T2,'vorn',x0);vorn(Z);varZ(Z,alle);spuren(Z,'haende');if(B)fremd(B,Z)});
    k.save();k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.drawImage(c,0,0,W,H);k.restore()}}}
 
 // ── Minibild 80 × 100 (einfach): Kleidfarbe, Kopfbedeckung, Hintergrundton ──
 // vorher(g) setzt die Kleidfarbe; nachher(c) färbt den 1.0-Hintergrund (#202d2f) um und setzt die Kopfbedeckung grob auf den Scheitel
 var KAPPE={lappen:[0,0,1],kapuze:[0,3,1],strohhut:[4,1,0],filzkappe:[1,0,1],wollmuetze:[0,0,2],kopftuch:[0,2,1],stirnband:[0,0,0],reisehut:[4,0,0],lederkappe:[0,0,1],
  'kranz-blumen':[0,0,0],lorbeer:[0,0,0],stirnreif:[0,0,0],krone:[0,0,2],priesterbinde:[0,1,0],peruecke:[1,3,1],helm:[1,0,2],topfhelm:[1,0,2],'helm-busch':[1,0,3],schleier:[0,3,0]};
-function miniVorher(g,w){if(!aktiv(w))return null;pakete();var A=ausstattung(g);if(!A)return null;g.appearance=g.appearance||{};g.appearance.cloth=A.tuch;return A}
-function miniNachher(c,A){var k=c.getContext('2d'),d=k.getImageData(0,0,80,100),p=d.data,t=A.ton,R=parseInt(t.slice(1,3),16),G=parseInt(t.slice(3,5),16),Bl=parseInt(t.slice(5,7),16),top=-1,x,y,i,l=99,re=0;
+function miniVorher(g,w){if(!aktiv(w))return null;pakete();var A=ausstattung(g,w&&w.pv===0);if(!A)return null;g.appearance=g.appearance||{};g.appearance.cloth=A.tuch;return A}
+function miniNachher(c,A){var MT=A.mtuch?[1,3,5].map(function(j){return parseInt(A.mtuch.slice(j,j+2),16)}):null,k=c.getContext('2d'),d=k.getImageData(0,0,80,100),p=d.data,t=A.ton,R=parseInt(t.slice(1,3),16),G=parseInt(t.slice(3,5),16),Bl=parseInt(t.slice(5,7),16),top=-1,x,y,i,l=99,re=0;
  for(y=0;y<100;y++)for(x=0;x<80;x++){i=(y*80+x)*4;if(p[i]===32&&p[i+1]===45&&p[i+2]===47){var v=.62+.38*(1-Math.abs(x-40)/40)*(1-y/160);p[i]=R*v;p[i+1]=G*v;p[i+2]=Bl*v}
-  else if(y<82&&x>12&&x<68){if(top<0)top=y;if(y<top+5){l=Math.min(l,x);re=Math.max(re,x)}}}
- k.putImageData(d,0,0);var K=KAPPE[A.kopf];if(!K||top<0)return;var f=farben('kopf',A.kopf),a=hex(f[0],'#5c5650'),b=hex(f[1],a),m=(l+re)>>1,hw=Math.max(5,(re-l)>>1)+1;
+  else{if(y<82&&x>12&&x<68){if(top<0)top=y;if(y<top+5){l=Math.min(l,x);re=Math.max(re,x)}}
+   // PV0: das 1.0-Minibild zeigt den Oberkörper nackt; trägt eine Variante ein Kleid (mini.tuch), bekommt die Brust es mit V-Ausschnitt, hell und dunkel wie die Haut
+   if(MT&&y>=80&&p[i]>p[i+2]+24&&p[i]>90&&Math.abs(x-40)>=Math.max(0,9-(y-80))){var lu=Math.max(.55,Math.min(1.15,(p[i]+p[i+1]+p[i+2])/600));p[i]=MT[0]*lu;p[i+1]=MT[1]*lu;p[i+2]=MT[2]*lu}}}
+ k.putImageData(d,0,0);var hf=A.mhut!=null?A.mhut:A.vf&&A.vf.kopf?A.kopf0:A.kopf,m=(l+re)>>1,hw=Math.max(5,(re-l)>>1)+1;   // PV0: Hut der Variante (Form oder eigene Zeichnung), null = wie bisher
+ if(typeof hf==='function'){if(top>=0)try{hf(k,{top:top,l:l,re:re,m:m,hw:hw,aus:A})}catch(e){}return}
+ var K=KAPPE[hf];if(!K||top<0)return;var vk=A.mhut!=null&&A.karte&&A.karte.hut,f=farben('kopf',hf),a=hex(vk||f[0],'#5c5650'),b=vk?mix(a,'#fff4dc',.25):hex(f[1],a);
  function r(x0,y0,w,h,col){k.fillStyle=col;k.fillRect(x0,y0,w,h)}
- if(/stirnband|stirnreif|kranz|lorbeer|priesterbinde/.test(A.kopf)){r(m-hw,top+3,hw*2,2,a);r(m-hw,top+3,hw*2,1,b);return}
+ if(/stirnband|stirnreif|kranz|lorbeer|priesterbinde/.test(hf)){r(m-hw,top+3,hw*2,2,a);r(m-hw,top+3,hw*2,1,b);return}
  r(m-hw+1,top-1-K[2],hw*2-2,3+K[2],a);r(m-hw+1,top-1-K[2],hw*2-2,1,b);if(K[0])r(m-hw-K[0],top+2,hw*2+K[0]*2,1+(K[0]>2?1:0),b);if(K[1])r(m-hw,top+2,2,K[1]*3,a),r(m+hw-2,top+2,2,K[1]*3,a);
- if(A.kopf==='krone')for(x=-hw+2;x<hw-1;x+=3)r(m+x,top-5,1,2,b)}
+ if(hf==='krone')for(x=-hw+2;x<hw-1;x+=3)r(m+x,top-5,1,2,b)}
+
+// ── PV0 Kartenfigur (figurbild.js, KK.leutebild): Kleid-, Hut- und Akzentfarbe aus derselben Wahl ──
+// karteVon(g, pb) → {tuch, hut, akzent} oder null (keine Variante: Figur wie bisher); je Person gemerkt (höchstens 1024 kleine Einträge)
+function karteVon(g,pb){if(PVAUS||AUS||!g)return null;var id=String(g.id||'');if(!id)return null;if(KARTE.has(id))return KARTE.get(id)||null;if(!katalog())return null;pvLaden();
+ var A=VLISTE.length?ausstattung({id:id,appearance:g.appearance,pb:pb||g.pb,age:g.age,talent:g.talent,potential:g.potential}):null,kv=A&&A.karte||null;
+ if(KARTE.size>=KARTEMAX)KARTE.delete(KARTE.keys().next().value);KARTE.set(id,kv||0);return kv}
+// Kopie der Figur: Kleid in tuch, Hut über die Haarfarbe (die einfache Figur malt das Haar als Kappe oben auf den Kopf; Glatzen bekommen dafür Kurzhaar)
+function karteG(g,kv){var c={},a={},k;for(k in g)c[k]=g[k];for(k in g.appearance||{})a[k]=g.appearance[k];if(kv.tuch)a.cloth=kv.tuch;if(kv.hut){a.hair=kv.hut;if(a.style===7||a.style===10)a.style=1}c.appearance=a;return c}
+// Akzent als Gürtel: 2 Zeilen (× Maß u) Kleidpunkte umfärben, 8 Zeilen über der untersten Kleidzeile, höchstens bis zum oberen Rand des untersten Kleidstücks (einfache Figur: Hüfttuch)
+function akzent(k,W,H,tuch,farbe,u){if(!/^#[0-9a-f]{6}$/i.test(tuch||'')||!/^#[0-9a-f]{6}$/i.test(farbe||''))return;var d=k.getImageData(0,0,W,H),p=d.data,R=parseInt(tuch.slice(1,3),16),G2=parseInt(tuch.slice(3,5),16),B2=parseInt(tuch.slice(5,7),16),
+  r2=parseInt(farbe.slice(1,3),16),g2=parseInt(farbe.slice(3,5),16),b2=parseInt(farbe.slice(5,7),16),yb=-1,x,y,i;
+ for(y=H-1;y>=0&&yb<0;y--)for(x=0;x<W;x++){i=(y*W+x)*4;if(p[i+3]>200&&p[i]===R&&p[i+1]===G2&&p[i+2]===B2){yb=y;break}}if(yb<0)return;
+ function zeile(y){for(var x=0;x<W;x++){var j=(y*W+x)*4;if(p[j+3]>200&&p[j]===R&&p[j+1]===G2&&p[j+2]===B2)return true}return false}
+ var yt=yb;while(yt>0&&zeile(yt-1))yt--;var y0=Math.max(0,yt,Math.round(yb-8*u)),y1=Math.max(y0+1,y0+Math.round(2*u));   // oben im untersten Kleidstück (unter einer Rüstung: Hüfttuch)
+for(y=y0;y<y1;y++)for(x=0;x<W;x++){i=(y*W+x)*4;if(p[i+3]>200&&p[i]===R&&p[i+1]===G2&&p[i+2]===B2){p[i]=r2;p[i+1]=g2;p[i+2]=b2}}k.putImageData(d,0,0)}
+// Daten einer Variantendatei holen (synchron, wie der Katalog): PORTRAIT.json('portrait-var-bauer.json') → Objekt oder null
+function json(datei){try{if(typeof module!=='undefined'&&module.exports&&typeof require==='function')return JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'daten',datei),'utf8'))}catch(e){return null}
+ try{var x=new root.XMLHttpRequest(),v=(root.location&&(root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';x.open('GET','daten/'+datei+'?v='+v,false);x.send();if(x.status===200||x.status===0&&x.responseText)return JSON.parse(x.responseText)}catch(e){}return null}
+// Prüfer (Master-Editor, Tests): Farben in AT3-64, Stände im Katalog, Hutform bekannt, Summe der Anteile je Stand und Feld höchstens 60, abgelehnte Varianten
+function pruefeVarianten(farben,staende){var F=[],S={};staende=staende||(katalog()?D.staende.map(function(s){return s.id}):[]);if(farben)farben=farben.map(function(c){return String(c).toLowerCase()});
+ ABG.forEach(function(a){F.push({id:a.id,text:'nicht angenommen: '+a.grund})});
+ VLISTE.forEach(function(v){var kh=v.karte.hut&&v.karte.hut.charAt(0)!=='#'?null:v.karte.hut,c=[v.mini.tuch,v.mini.ton,v.karte.tuch,kh,v.karte.akzent,v.feld==='farbe'?v.tuch:null];if(v.karte.hut&&!kh&&!KAPPE[v.karte.hut])F.push({id:v.id,text:'Hutform '+v.karte.hut+' (karte) nicht in KAPPE'});if(farben)c.forEach(function(x){if(x&&farben.indexOf(x.toLowerCase())<0)F.push({id:v.id,text:'Farbe '+x+' nicht in AT3-64'})});
+  if(v.stand!=='*')v.stand.forEach(function(s){if(staende.indexOf(s)<0)F.push({id:v.id,text:'Stand '+s+' unbekannt'})});
+  if(typeof v.mini.hut==='string'&&!KAPPE[v.mini.hut])F.push({id:v.id,text:'Hutform '+v.mini.hut+' nicht in KAPPE'});if(NAMEN.indexOf(v.id.split(':')[0])<0)F.push({id:v.id,text:'Dateiname '+v.id.split(':')[0]+' nicht in der Liste'});
+  if(v._fehler)F.push({id:v.id,text:'zeichne warf '+v._fehler+'× einen Fehler'});
+  var bed=v.wenn?' wenn '+JSON.stringify(v.wenn):'';if(v.feld!=='spuren')(v.stand==='*'?staende:v.stand).forEach(function(s){var k=s+'|'+v.feld+bed;S[k]=(S[k]||0)+v.anteil})});   // je Bedingung (wenn) getrennt: schließen sich aus
+ Object.keys(S).forEach(function(k){if(S[k]>60)F.push({id:k,text:'Anteile zusammen '+S[k]+' % (höchstens 60, wird gestaucht)'})});return{fehler:F,summen:S}}
 
 // ── Hauptkern: Wunsch eines Aufrufers aus einer Person (stadtleute.js) bzw. einem Besucher ──
 // p = Person {stand 1–6, rolle, …}, z = {zweig, gebaeude, wert, system, besucher, haltung} (was der Aufrufer weiß)
@@ -320,7 +401,10 @@ function wunsch(p,z){z=z||{};var o={standNr:p&&p.stand|0,rolle:p&&p.rolle||''};f
 var A={AUS:AUS,katalog:katalog,beruf:beruf,teil:teil,ausstattung:ausstattung,standVon:function(q){katalog();return standVon(q)},berufVon:function(q){katalog();return berufVon(q)},
  HANDLAGE:HANDLAGE,frisur:frisur,nahOpt:nahOpt,miniVorher:miniVorher,miniNachher:miniNachher,wunsch:wunsch,HAND:HAND,HAAR:HAAR,BART:BART,HALTUNG:HALTUNG,
  _zeichner:{toene:toene,form:form,kasten:kasten,faust:faust,hintergrund:hintergrund,kleid:kleid,tracht:tracht,kopfteil:kopfteil,spuren:spuren,vorn:vorn},
- angemeldet:function(){return{berufe:Object.keys(BERUF),teile:Object.keys(TEIL)}}};
+ angemeldet:function(){return{berufe:Object.keys(BERUF),teile:Object.keys(TEIL),varianten:VLISTE.map(function(v){return v.id})}},
+ variante:variante,varianten:function(){return{an:VLISTE.slice(),ab:ABG.slice()}},pvLaden:pvLaden,karteVon:karteVon,karteG:karteG,akzent:akzent,json:json,pruefeVarianten:pruefeVarianten,
+ FELDER:FELDER,NAMEN:NAMEN,KAPPE:KAPPE,PVAUS:PVAUS,_karteMerk:function(){return KARTE.size}};
 root.PORTRAIT=A;root.AT3PORTRAIT=A;
+(root.PV_WARTE||[]).splice(0).forEach(function(v){variante(v)});   // PV0: was vor diesem Skript geladen wurde
 if(typeof module!=='undefined'&&module.exports)module.exports=A;
 })(typeof self!=='undefined'?self:this);

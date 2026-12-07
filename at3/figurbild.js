@@ -153,6 +153,12 @@ function haltung(g,ohneGs2){if(!g)return 0;var z=wurf(g.id||g.name||''),alt=g.ag
  if(!ohneGs2&&!GS2_AUS){if(g.gsH>=0&&g.gsH<=3)return g.gsH|0;if(g.figHaltung>=0&&g.figHaltung<=3)return g.figHaltung|0}
  if(g.zuschauer){if(st==='Noble')return z<8?3:1;if(alt>=60)return 2;if(EINFACH[st])return z<EINFACH[st]?3:0;if(st==='Merchant'||st==='Citizen')return z<35?1:0;return 0}
  var T=g.traits||[],p=!ohneGs2&&!GS2_AUS&&g.stadtperson&&Number.isFinite(g.talent)?g.talent:Number.isFinite(g.potential)?g.potential:62;if(alt>=55)return 2;if(p<40)return 3;return p>=70&&(T.indexOf('Diszipliniert')>=0||T.indexOf('Mutig')>=0)?1:0}
+// PV0 (BEWEGUNG_FAHRPLAN.md): Varianten der Profilbilder auch auf der Karte. Nur Stadtleute und Besucher; Kleid-, Hut- und Akzentfarbe aus portraitbild.js karteVon (dieselbe Wahl
+// wie Nahaufnahme und Minibild, je Person gemerkt). Ohne Variante, mit ?pv=0 bzw. w.pv=0 oder ohne portraitbild.js bleibt alles Byte für Byte wie vorher.
+var PV_AUS=!!(G.location&&/[?&]pv=0/.test(G.location.search||''));
+function pvKarte(g,w){if(PV_AUS||w&&w.pv===0||!g||!(g.zuschauer||g.stadtperson))return null;var P=G.AT3PORTRAIT;
+ if(!P&&typeof importScripts==='function'){try{importScripts('portraitbild.js?v='+((G.location&&(G.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''))}catch(x){}P=G.AT3PORTRAIT}
+ var kv=null;try{kv=P&&P.karteVon&&P.karteVon(g,g.zuschauer?{besucher:STAND[standNr(g)].name}:g.pb)}catch(x){}return kv?{g:P.karteG(g,kv),kv:kv,P:P}:null}
 function haltungVon(w,e){var h=e.haltung!=null?e.haltung:w.haltung!=null?w.haltung:haltung(e.g,!gs2An(w));return h>=0&&h<=3?h|0:0}
 // Anschlüsse von 1.0 nur für einen Aufruf setzen, danach genau wie vorher
 function mitHaltung(M,H,pose,f){var alt=[M.gait,M.fallFx,M.figureDecor],sitz=pose==='ausruhen',K={};
@@ -208,8 +214,10 @@ function karte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error
  try{if(w.btypen)w.gs=btypenGs(M,w);      // AR2b: Zuschauer = die 60 Besuchertypen (einmal je Seed gebaut)
   (w.gs||[]).forEach(function(e){var t=G.performance.now(),g=e.g,W=PW*KN,H=PH*2,p64=new Uint8Array(W*H).fill(255),dy=new Int8Array(KN*2),axt=null,hal=an?haltungVon(w,e):0;
    if(!g.appearance)try{M.ensureIdentity&&M.ensureIdentity(g)}catch(x){}
+   var pv=pvKarte(g,w);if(pv)g=pv.g;      // PV0
    for(var dir=0;dir<2;dir++)PL.forEach(function(p){if(w.ohneArbeit&&p.id==='arbeiten')return;for(var f=0;f<p.n;f++){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NW,NH);var ga=g;if(p.id==='arbeiten'){if(!axt)axt=mitAxt(M,g);ga=axt}      // AR2b: ohneArbeit (Zuschauer arbeiten nicht, Bilder bleiben leer)
     try{if(hal||p.id==='umschauen'||p.id==='ausruhen')maleEinfach(M,c,ga,dir,p.id,f,HALTUNG[hal]);else M.renderSimpleFigure(c,akteur(ga,dir,p.id,f))}catch(x){if(!karte.warn){karte.warn=1;console.warn('einfache Figur',x)}}
+    if(pv&&pv.kv.akzent)try{pv.P.akzent(c,NW,NH,g.appearance.cloth,pv.kv.akzent,(g.height||180)/180)}catch(x){}      // PV0: Gürtel in der Akzentfarbe
     var tp=oben(c);dy[dir*KN+p.ab+f]=tp>=NH?0:Math.round((tp-REF)*PH/NH);kleinP64(k,c,pal,nah,W,(p.ab+f)*PW,dir*PH,p64)}});
    var vh=w.vh?vornHinten(g,e.pid|0,k,pal,nah):null;      // AR2c1: von vorn und hinten (First Person)
    aus.push({pid:e.pid,w:W,h:H,p64:p64,dy:dy,haltung:hal,vh:vh,ms:G.performance.now()-t})})
@@ -240,6 +248,7 @@ function nahKarte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Er
   var SP=w.ohneArbeit&&!an?KPOSEN[2].ab:KN;      // Z4b: ohne Arbeit nur Gehen und Stehen im Blatt (9 statt 13 Spalten, spart Speicher); BW1: dazu Umschauen und Ausruhen gleich dahinter (12 statt 16), Lage steht in posen
   (w.gs||[]).forEach(function(e){var t=G.performance.now(),g=e.g,W=m.qw*SP,H=m.qh*2,p64=new Uint8Array(W*H).fill(255),dy=new Int8Array(KN*2),axt=null,hal=an?haltungVon(w,e):0;
    if(!g.appearance)try{M.ensureIdentity&&M.ensureIdentity(g)}catch(x){}
+   var pv=pvKarte(g,w);if(pv)g=pv.g;      // PV0: Kleid und Hut (Akzent nur auf der kleinen Karte)
    for(var dir=0;dir<2;dir++)PL.forEach(function(p){if(w.ohneArbeit&&p.id==='arbeiten')return;for(var f=0;f<p.n;f++){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,m.rw,m.rh);c.setTransform(SC,0,0,SC,0,0);var ga=g;if(p.id==='arbeiten'){if(!axt)axt=mitAxt(M,g);ga=axt}
     try{if(hal||p.id==='umschauen'||p.id==='ausruhen')maleVoll(M,c,ga,dir,p.id,f,HALTUNG[hal],m);else M.renderLudusActors(c,[nahAkteur(ga,dir,p.id,f)])}catch(x){if(!nahKarte.warn){nahKarte.warn=1;console.warn('volle Figur',x)}}
     c.setTransform(1,0,0,1,0,0);var tp=obenF(c,m);dy[dir*KN+p.ab+f]=tp>=m.rh?0:Math.round((tp/SC-REFN)*m.k);kleinQ(k,c,pal,nah,W,(p.ab+f)*m.qw,dir*m.qh,p64,m)}});
