@@ -93,10 +93,10 @@ const NAME=Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[1]]));
 const PART_MAX={kopf:28,hals:24,brust:40,bauch:36,vl:22,hl:22},PARTS=Object.keys(PART_MAX);K.PARTS=PARTS;
 K.PART_DE={kopf:'Kopf',hals:'Hals',brust:'Brust',bauch:'Flanke',vl:'Vorderpranke',hl:'Hinterlauf'};
 const PART_EN={kopf:'head',hals:'neck',brust:'chest',bauch:'flank',vl:'forepaw',hl:'hind leg'};
-function params(D){const s=D.stats,f=v=>v/50,wf=Math.pow(D.weight/250,.6),Br=C.breed(D.breed),SH=C.shapeOf(D),sz=C.szOf(D,SH);
+function params(D){const s=D.stats,f=v=>v/50,Br=C.breed(D.breed),wf=Math.pow(D.weight/250,.6)*(K.OPT.bal===0?1:Br.bal||1),/* KA25: Ausgleich je Sorte (KATZE.BAL, Vorschlag) */SH=C.shapeOf(D),sz=C.szOf(D,SH);
  const swipe=95*(.5+.5*f(s.pranke))*(.7+.3*f(s.kraft))*wf,bite=90*(.5+.5*f(s.biss))*(.8+.2*f(s.kraft))*wf;
  return {swipe,bite,choke:bite*.34,ram:34*(.5+.5*f(s.kraft))*wf*wf,res:27*(.6+.4*f(s.zaeh))*wf,mass:D.weight*(.6+.4*f(s.kraft)),pace:cl(.7+.3*f(s.tempo),.6,1.3),stam:.7+.3*f(s.ausdauer),
-  wild:cl(s.wild/100,0,1),mut:cl(s.mut/100,0,1),interrupt:22*(.7+.3*f(s.zaeh))*wf,sz,SH,mane:cl((SH.mane||0)*(D.appearance?.mane||1),0,1.3),bauart:Br.bauart,skulls:C.skullsOf(Br),leap:C.leapRange(D),
+  wild:cl(s.wild/100,0,1),mut:cl(s.mut/100,0,1),interrupt:22*(.7+.3*f(s.zaeh))*wf,sz,SH,mane:cl((SH.mane||0)*(D.appearance?.mane||1),0,1.3),bauart:Br.bauart,skulls:Br.skulls0??C.skullsOf(Br)/* KA25: Verhalten (Abriss, Zorn, Gesicht) nach der Tabellenklasse, die Anzeige nach der gemessenen */,leap:C.leapRange(D),
   // KA3b (vorläufig, KA25): Ausweichen aus Schnelligkeit, schwere Katzen weichen seltener aus; Vorlieben je Bauart (Tiger boxt und beißt in den Nacken, Leopard krallt sich fest und schlitzt)
   evade:cl(.34*(.4+.6*f(s.tempo))/Math.sqrt(Math.max(.3,D.weight/200)),.05,.5),boxP:{B:.3,K:.2,I:.04}[Br.bauart]??.1,grabP:{C:.3,D:.22,I:.3}[Br.bauart]??.13,
   napeP:{A:.3,J:.3,I:.15}[Br.bauart]??.7,rakeP:{C:.9,H:.9,D:.6}[Br.bauart]??.35};}

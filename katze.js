@@ -200,13 +200,20 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
 // geringelter Schwanz; Fell mit Ketten länglicher, dunkel umrandeter Flecken mit bräunlicher Mitte (pat 'cloud', klein), Nackenstreifen, Streifen über die Backe.
  bobcat:{head:'lynx',L:36,leg:1.04,bulk:.94,chest:1.02,tuck:1.05,wither:.5,neck:12.5,headS:1.16,snout:.72,ear:.42,earP:.92,earT:.42,ruff:.7,tail:.2,tailW:1.25,mane:0,maneBelly:0,legW:.98,paw:1.12,tuft:0,stubTip:1,hind:1.07,pat:'spot',patN:30,patS:.72,patRing:0,legL:[.1,.26,.5],leap:1.12},
  ocelot:{head:'ocelot',L:39,leg:.86,bulk:.94,chest:1.02,tuck:1,wither:.4,neck:12.2,headS:1.18,snout:.74,ear:.6,tail:.6,tailW:.95,mane:0,maneBelly:0,legW:1.04,paw:1.2,tuft:.3,pat:'cloud',patN:17,patS:.56,patMid:.34,legL:[.06,.2,.5],leap:1.1}};
-const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
- return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
+// KA25 Einmessen (07.12.2026, Vorschlag, Regel 11, Empfehlung ohne Rückfrage, Muster Bär B28): Klasse (☠) nach gemessener Kampfstärke, Ausgleichsfaktor
+// je Sorte nur für Ausreißer (wirkt in katze-kampf.js params wie das Gewicht). Zielstufe: frische Katze ☠k schlägt k talentierte Gladiatoren in etwa der Hälfte
+// der Kämpfe (Gladiatorwert GE zwischen k−0,5 und k+0,5, Toleranz 0,15). Werte und Siegquoten: KATZEN_SORTEN.md, „Einmessen (KA25)“. Notausschalter ?katzeKA25=0.
+const KA25_OFF=typeof location!=='undefined'&&/[?&]katzeKA25=0/.test(location.search);
+const KA25_SKULLS=KA25_OFF?{}:{asiatic:3,tsavo:2,masai:3,whitelion:2,barbary:3,cape:3,bali:2,sumatran:2,javan:2,southchina:2,indochinese:2,caspian:3,bengal:3,siberian:3,leopard:2,blackpanther:2,persian:2,jaguar:2,pantanal:2,floridapuma:2,patagonian:2,lynx:1,megantereon:2,dinofelis:2,homotherium:2,smilodon:3,populator:4,americancheetah:2,cavelion:3,ngandong:4,americanlion:3,tigon:2,liger:4};// gegen Gladiatorgruppen schwächer als die Tabelle (Befund KA25); das Verhalten bleibt bei skulls0 (katze-kampf.js params)
+const KA25_BAL=KA25_OFF?{}:{};// Ausgleich je Sorte: kein Ausreißer innerhalb der Klassen gefunden, Haken bleibt für Thomas
+const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,len0,skulls0,w,step,extinct,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);const skulls=KA25_SKULLS[id]??skulls0;
+ return {id,name,bauart,group:BAUART[bauart],kg0,cm0,len0,skulls,skulls0,bal:KA25_BAL[id]??1,werte,step,extinct:!!extinct,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const FIRST='barbary';
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id===FIRST);
 const shapeOf=d=>{const B=breed((d?.cat||d)?.breed||d);return B._sh||(B._sh={...SHAPE0,...(B.shape||{})});};
 KATZE.BREEDS=BREEDS;KATZE.STATS=STATS;KATZE.KAMPF=KAMPF;KATZE.kampfOf=kampfOf;KATZE.BAUART=BAUART;KATZE.SHAPE0=SHAPE0;KATZE.SHAPE_INFO=SHAPE_INFO;KATZE.breed=breed;KATZE.shapeOf=shapeOf;KATZE.FIRST=FIRST;
-KATZE.skullsOf=B=>(typeof B==='string'?breed(B):B).skulls;// bis zum Einmessen (KA25) aus der Tabelle
+KATZE.skullsOf=B=>(typeof B==='string'?breed(B):B).skulls;// seit KA25 nach gemessener Kampfstärke (skulls0: Tabelle aus KA0)
+KATZE.BAL=KA25_BAL;KATZE.KA25_SKULLS=KA25_SKULLS;KATZE.KA25_OFF=KA25_OFF;
 
 // ---------------------------------------------------------------- Fell und Köpfe (Sorten tragen sich in dist/katze-koepfe.js ein)
 // base Fell · light Bauch und Innenseiten (Katzen sind unten heller) · shade Schatten · dark dunkel · muzzle Schnauze und Kinn · nose Nasenspiegel
