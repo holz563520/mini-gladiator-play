@@ -319,7 +319,7 @@ function armorF(t,part,kind){const bf=DG()?.biteFactor?.(t,part,kind==='ram'?'le
 // fängt weniger ab; mitten in einer Kombination ist die Deckung offen. Nach dem Hieb geht es ohne Pause weiter: Pranke links, Pranke rechts, Biss
 // (2 bis 4 Angriffe, wilde Bären mehr), jeder Folgeangriff schneller. Schalter K.OPT.wirbel, Adresse ?baerWirbel=0.
 function wirbelEf(ef,b,kind){if(kind==='ram'||kind==='slam'){ef.blockRoll=Math.random()/.6;return;}if(kind!=='swipe'&&kind!=='bite')return;ef.comboBonus=true;ef.blockRoll=Math.random()/((b.combo||0)>0&&S.battle.time<(b.comboUntil||0)+1.5?.3:.5);}
-function chain(b,T,m){if(!K.OPT.wirbel||b.swat||!T||T.g.dead||!human(T)||fallen(T)||b.energy<14||K.lame(b)>.6||HOLD.includes(b.mode))return false;const mx=2+Math.round(2*b.P.wild);if((b.combo||0)>=mx)return false;
+function chain(b,T,m){if(b.solo){b.solo=false;return false;}if(!K.OPT.wirbel||b.swat||!T||T.g.dead||!human(T)||fallen(T)||b.energy<14||K.lame(b)>.6||HOLD.includes(b.mode))return false;const mx=2+Math.round(2*b.P.wild);if((b.combo||0)>=mx)return false;
  b.combo=(b.combo||0)+1;b.comboUntil=S.battle.time+1;
  if(!inReach(b,T)){if(dist(b,T)<reachOf(b)+120){state(b,'approach');b.cool=0;return true;}b.combo=0;return false;}
  const k=m==='swipe'?(Math.random()<.65?'swipe':'bite'):'swipe';b.side=k==='swipe'?(m==='swipe'?1-(b.side||0):0):b.side;b.aim=T.id;b.at=humanPart(b,T,k);b.energy-=5;b.combos=(b.combos||0)+1;
@@ -857,7 +857,7 @@ function stepBear(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;
    if(K.OPT.baerBaer&&T.bear&&T.mode==='floored'&&b.cool<=0&&!T.napedBy&&T.napeEp!==T.flooredAt&&(f==='bnape'||!f&&Math.random()<.6)){if(f)K.force=null;b.victim=T.id;state(b,'bnape');b.phase=0;T.napedBy=b.id;animate(b,dt,t);return;}// B4b
    if(fallen(T)&&d<70*P.sz+20){b.victim=T.id;b.interrupt=0;state(b,'pin');if(b.stoodOver!==T.id){b.stoodOver=T.id;log(b.g.name+' stands over '+T.g.name+'.');}}
    else if(ds>12&&!(b.cool<=0&&inReach(b,T)&&!(K.OPT.ueben&&b.team===0)))head(b,sp.x,sp.y,ds>70?'run':'walk');// im Übungsmodus geht er immer erst an seinen Platz vor dem Gegner
-   else{halt(b);if(faceTo(b,T)&&b.cool<=0&&(fig.v||0)<45&&!B.moving(fig)){const sn=b.snap;b.snap=false;if(sn){b.retort=null;b.retorts++;log(b.g.name+' snaps back at '+T.g.name+'.');}const k=sn?(Math.random()<(T.dog?.3:.5)?'swipe':'bite'):chooseAttack(b,T);b.aim=T.id;b.at=human(T)&&(k==='swipe'||k==='bite'||k==='slam')?(b.flayNext&&k==='swipe'?'head':K.forceAt&&b.team===0&&!T.g.body[K.forceAt]?.missing?K.forceAt:humanPart(b,T,k)):null;if(b.team===0)K.forceAt=null;/* die Stelle steht vor dem Ausholen fest: Pranke und Maul zielen darauf */b.energy-=k==='slam'?10:6;if(t>(b.comboUntil||0)){b.combo=0;b.side=0;}else if(k==='swipe')b.side=1-(b.side||0);
+   else{halt(b);if(faceTo(b,T)&&b.cool<=0&&(fig.v||0)<45&&!B.moving(fig)){const sn=b.snap;b.snap=false;if(sn){b.retort=null;b.retorts++;log(b.g.name+' snaps back at '+T.g.name+'.');}const k=sn?(Math.random()<(T.dog?.3:.5)?'swipe':'bite'):chooseAttack(b,T);b.aim=T.id;b.at=human(T)&&(k==='swipe'||k==='bite'||k==='slam')?(b.flayNext&&k==='swipe'?'head':K.forceAt&&b.team===0&&!T.g.body[K.forceAt]?.missing?K.forceAt:humanPart(b,T,k)):null;if(b.team===0){if(K.forceAt)b.solo=true;K.forceAt=null;}/* B29: vorgegebene Stelle (Editor) ohne Folgeschlag, sonst zeigt die Nahaufnahme den Folgeschlag an anderer Stelle. Die Stelle steht vor dem Ausholen fest: Pranke und Maul zielen darauf */b.energy-=k==='slam'?10:6;if(t>(b.comboUntil||0)){b.combo=0;b.side=0;}else if(k==='swipe')b.side=1-(b.side||0);
      if(k==='pin'){b.victim=T.id;b.interrupt=0;state(b,'pin');}else if(k==='bein'){b.victim=T.id;b.interrupt=0;b.at=legPick(T);state(b,'bein',.95);b.phase=0;}else if(k==='slam'){state(b,'slam');b.phase=0;}
      else if(k==='clinch'){startClinch(b,T);}
      else if(k==='grapple'){b.victim=T.id;b.interrupt=0;state(b,'grapple');b.phase=0;}else if(k==='fling'){b.victim=T.id;b.interrupt=0;b.held=false;state(b,'fling',1.2);}else if(k==='charge'||k==='bluff'||k==='threat'){state(b,k,k==='threat'?2.3:0);if(k==='threat')b.thrForce=true;}
@@ -984,7 +984,7 @@ function bgThreat(V){let best=null;for(const B0 of S.battle.actors){if(!B0.bear|
   else if(d<110){lv=1;kind='near';}
   if(lv&&(!best||lv>best.lv))best={B:B0,lv,kind,d};}return best;}
 const kickP=V=>{const st=V.g.stats||{};return cl(.1+((st.strength||50)-50)*.008+((st.will??50)-50)*.006,.03,.5);};
-function bodenShot(B0,V,how){if(!K.OPT.nah||!K.shot||window.TIER_SHOTS?.bodenOff||V.bodenShot===V.bg?.ep)return;V.bodenShot=V.bg?.ep;try{K.shot('boden',B0,V,null,{how});}catch{}}
+function bodenShot(B0,V,how){if(!K.OPT.nah||!K.shot||window.TIER_SHOTS?.bodenOff||V.bodenShot===V.bg?.ep)return;if(B0.wantSpecial||B0.pinForce)return;/* B29: im Editor vorgegebener Biss, Kopfbiss, Abriss: dessen Nahaufnahme zuerst */V.bodenShot=V.bg?.ep;try{K.shot('boden',B0,V,null,{how});}catch{}}
 function bodenStep(V,dt){const G0=GB();if(!G0)return;
  // Übungsfigur zum Treten: fällt auf den Rücken, die Füße zum Bären (einmal im ersten Bild des Sturzes, damit nichts umklappt)
  if(K.OPT.bodenOut==='groundKick'&&V.puppe){const down=V.down||V.fallTimer>0;if(down&&!V.kickSet){const B0=S.battle.actors.find(a=>a.bear&&!a.g.dead);if(B0){V.fallSide=-1;V.a=B0.x>V.x?0:Math.PI;V.kickSet=true;}}else if(!down)V.kickSet=false;}const on=K.OPT.boden&&bgLying(V),g0=V.bg;
