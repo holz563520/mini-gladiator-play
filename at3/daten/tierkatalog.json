@@ -1,129 +1,3014 @@
 {
- "_info": "Tierkatalog von Arena Theory 3.0 (Schritt T4, Teil 1: Wald, Wiese/Steppe, Sumpf, Fluss/Küste). Wird von tierkatalog.js zu daten/tiere.json und daten/tierwelt.json dazugemischt, beide bleiben unverändert. Alle Zahlen sind Vorschläge (Regel 11). ab = feste Artnummer der ersten Katalogart (Kennungen bleiben stabil, auch wenn tiere.json wächst; Lücken werden mit Platzhaltern ohne Vorkommen gefüllt). Felder je Art wie tiere.json, dazu welt = Verhalten wie tierwelt.json (flieht, jagt, Tempo) und bild: entweder Kartei-Objekte (stand, grasen, liegen wie ST6) oder blatt = Zeichnung aus 1.0 (datei baer, katze oder hund mit Sorte bzw. Rasse), im Kampfkern einmal vorgezeichnet (wildblatt.js). Grundformen (sparsam): Bär (baer.js), Katze (katze.js), Hund/Wolf (hund.js), Rind (stier.js, Weltgrafik ST6). blattAlt = Bilder für schon vorhandene Arten aus tiere.json, die bisher nur ein Ersatzbild hatten.",
+ "_info": "Tierkatalog von Arena Theory 3.0 (Schritt T4 Teil 1: Wald, Wiese/Steppe, Sumpf, Fluss/Küste; Schritt T5 Teil 2: Wüste, Tundra, Gebirge, Schnee/Eis, Tropen, Prachttiere). Neue Arten immer hinten anhängen, nie umordnen (die Reihenfolge ist die Artnummer). Wird von tierkatalog.js zu daten/tiere.json und daten/tierwelt.json dazugemischt, beide bleiben unverändert. Alle Zahlen sind Vorschläge (Regel 11). ab = feste Artnummer der ersten Katalogart (Kennungen bleiben stabil, auch wenn tiere.json wächst; Lücken werden mit Platzhaltern ohne Vorkommen gefüllt). Felder je Art wie tiere.json, dazu welt = Verhalten wie tierwelt.json (flieht, jagt, Tempo) und bild: entweder Kartei-Objekte (stand, grasen, liegen wie ST6) oder blatt = Zeichnung aus 1.0 (datei baer, katze oder hund mit Sorte bzw. Rasse), im Kampfkern einmal vorgezeichnet (wildblatt.js). Grundformen (sparsam): Bär (baer.js), Katze (katze.js), Hund/Wolf (hund.js), Rind (stier.js, Weltgrafik ST6). blattAlt = Bilder für schon vorhandene Arten aus tiere.json, die bisher nur ein Ersatzbild hatten.",
  "fassung": 1,
  "ab": 16,
  "blattAlt": {
-  "wolf": {"datei": "hund", "sorte": "wolf"},
-  "baer": {"datei": "baer", "sorte": "brown"},
-  "hund": {"datei": "hund", "sorte": "alaunt"}
+  "wolf": {
+   "datei": "hund",
+   "sorte": "wolf"
+  },
+  "baer": {
+   "datei": "baer",
+   "sorte": "brown"
+  },
+  "hund": {
+   "datei": "hund",
+   "sorte": "alaunt"
+  }
  },
  "arten": [
   {
-   "id": "schwarzbaer", "name": "Black Bear", "gruppe": "gefaehrlich", "teil": "wald",
+   "id": "schwarzbaer",
+   "name": "Black Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "wald",
    "info": "A black bear: climbs, steals honey, opens bins and the occasional skull. Smaller than a brown bear, which is little comfort up close.",
-   "biome": [5], "dichte": 160, "herde": [1, 1],
-   "werte": {"kraft": [55, 67], "tempo": [52, 64], "ausdauer": [52, 64], "wild": [44, 58], "gehorsam": [0, 6]},
-   "beute": {"meat": 22, "furs": 2, "bones": 2, "tallow": 2}, "lebend": 45, "nachwachsen": 35, "heilen": 5, "alter": [3, 18], "leben": 22, "gefahr": 3,
-   "quelle": {"datei": "baer.js", "sorte": "black"},
-   "welt": {"gehen": 0.6, "rennen": 3.8, "radius": 8, "flucht": 2, "flieht": ["mensch", "baer", "grizzly"], "jagt": [], "anteil": [4, 4, 1, 3], "bild": {"blatt": {"datei": "baer", "sorte": "black"}}}
+   "biome": [
+    5
+   ],
+   "dichte": 160,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     55,
+     67
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     44,
+     58
+    ],
+    "gehorsam": [
+     0,
+     6
+    ]
+   },
+   "beute": {
+    "meat": 22,
+    "furs": 2,
+    "bones": 2,
+    "tallow": 2
+   },
+   "lebend": 45,
+   "nachwachsen": 35,
+   "heilen": 5,
+   "alter": [
+    3,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "black"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.8,
+    "radius": 8,
+    "flucht": 2,
+    "flieht": [
+     "mensch",
+     "baer",
+     "grizzly"
+    ],
+    "jagt": [],
+    "anteil": [
+     4,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "black"
+     }
+    }
+   }
   },
   {
-   "id": "luchs", "name": "Lynx", "gruppe": "gefaehrlich", "teil": "wald",
+   "id": "luchs",
+   "name": "Lynx",
+   "gruppe": "gefaehrlich",
+   "teil": "wald",
    "info": "A lynx: tufted ears, big paws, no conversation. It has watched you for an hour. You noticed it just now, which was its idea.",
-   "biome": [5], "dichte": 180, "herde": [1, 2],
-   "werte": {"kraft": [34, 44], "tempo": [70, 82], "ausdauer": [44, 56], "wild": [58, 72], "gehorsam": [0, 5]},
-   "beute": {"meat": 5, "furs": 2, "bones": 1}, "lebend": 30, "nachwachsen": 25, "heilen": 4, "alter": [1, 12], "leben": 15, "gefahr": 2,
-   "quelle": {"datei": "katze.js", "sorte": "lynx"},
-   "welt": {"gehen": 0.6, "rennen": 6.0, "radius": 8, "flucht": 6, "flieht": ["mensch", "wolf", "baer", "schwarzbaer"], "jagt": ["hase", "reh"], "jagdWeite": 8, "jagdDauer": 8, "jagdLust": 2, "anteil": [0, 3, 3, 5], "bild": {"blatt": {"datei": "katze", "sorte": "lynx"}}}
+   "biome": [
+    5
+   ],
+   "dichte": 180,
+   "herde": [
+    1,
+    2
+   ],
+   "werte": {
+    "kraft": [
+     34,
+     44
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     44,
+     56
+    ],
+    "wild": [
+     58,
+     72
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 5,
+    "furs": 2,
+    "bones": 1
+   },
+   "lebend": 30,
+   "nachwachsen": 25,
+   "heilen": 4,
+   "alter": [
+    1,
+    12
+   ],
+   "leben": 15,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "lynx"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 8,
+    "flucht": 6,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "schwarzbaer"
+    ],
+    "jagt": [
+     "hase",
+     "reh"
+    ],
+    "jagdWeite": 8,
+    "jagdDauer": 8,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "lynx"
+     }
+    }
+   }
   },
   {
-   "id": "wisent", "name": "Wisent", "gruppe": "jagdwild", "teil": "wald",
+   "id": "wisent",
+   "name": "Wisent",
+   "gruppe": "jagdwild",
+   "teil": "wald",
    "info": "A wisent, the forest bison: a ton of beard and bad temper walking through the trees. The trees step aside. So should you.",
-   "biome": [5], "dichte": 120, "herde": [3, 8], "leittier": true,
-   "werte": {"kraft": [78, 90], "tempo": [44, 56], "ausdauer": [70, 82], "wild": [48, 62], "gehorsam": [0, 8]},
-   "beute": {"meat": 60, "hides": 3, "bones": 3, "tallow": 4}, "lebend": 70, "nachwachsen": 40, "heilen": 5, "alter": [2, 18], "leben": 22, "gefahr": 2,
-   "quelle": {"datei": "stier.js", "rasse": "wisent", "kartei": "stier-wisent-bull"},
-   "welt": {"gehen": 0.5, "rennen": 3.2, "radius": 6, "flucht": 2.5, "flieht": ["mensch", "wolf", "baer"], "jagt": [], "anteil": [6, 2, 2, 3], "bild": {"stand": "stier-wisent-bull", "grasen": "stier-wisent-bull-grasen", "liegen": "stier-wisent-bull-liegen"}}
+   "biome": [
+    5
+   ],
+   "dichte": 120,
+   "herde": [
+    3,
+    8
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     78,
+     90
+    ],
+    "tempo": [
+     44,
+     56
+    ],
+    "ausdauer": [
+     70,
+     82
+    ],
+    "wild": [
+     48,
+     62
+    ],
+    "gehorsam": [
+     0,
+     8
+    ]
+   },
+   "beute": {
+    "meat": 60,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 4
+   },
+   "lebend": 70,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "wisent",
+    "kartei": "stier-wisent-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.2,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "stand": "stier-wisent-bull",
+     "grasen": "stier-wisent-bull-grasen",
+     "liegen": "stier-wisent-bull-liegen"
+    }
+   }
   },
   {
-   "id": "rotluchs", "name": "Bobcat", "gruppe": "gefaehrlich", "teil": "wald",
+   "id": "rotluchs",
+   "name": "Bobcat",
+   "gruppe": "gefaehrlich",
+   "teil": "wald",
    "info": "A bobcat: a lynx that settled for less. Short tail, short temper, long memory for whoever touched its kittens.",
-   "biome": [5, 13, 15], "dichte": 150, "herde": [1, 1],
-   "werte": {"kraft": [24, 34], "tempo": [70, 82], "ausdauer": [40, 52], "wild": [60, 74], "gehorsam": [0, 5]},
-   "beute": {"meat": 3, "furs": 1, "bones": 1}, "lebend": 18, "nachwachsen": 20, "heilen": 3, "alter": [1, 10], "leben": 12, "gefahr": 1,
-   "quelle": {"datei": "katze.js", "sorte": "bobcat"},
-   "welt": {"gehen": 0.6, "rennen": 6.0, "radius": 6, "flucht": 6, "flieht": ["mensch", "wolf", "hund", "baer", "puma"], "jagt": ["hase"], "jagdWeite": 7, "jagdDauer": 7, "jagdLust": 2, "anteil": [0, 3, 3, 5], "bild": {"blatt": {"datei": "katze", "sorte": "bobcat"}}}
+   "biome": [
+    5,
+    13,
+    15
+   ],
+   "dichte": 150,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     24,
+     34
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     40,
+     52
+    ],
+    "wild": [
+     60,
+     74
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 3,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 18,
+   "nachwachsen": 20,
+   "heilen": 3,
+   "alter": [
+    1,
+    10
+   ],
+   "leben": 12,
+   "gefahr": 1,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "bobcat"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 6,
+    "flucht": 6,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "hund",
+     "baer",
+     "puma"
+    ],
+    "jagt": [
+     "hase"
+    ],
+    "jagdWeite": 7,
+    "jagdDauer": 7,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "bobcat"
+     }
+    }
+   }
   },
   {
-   "id": "bison", "name": "Steppe Bison", "gruppe": "jagdwild", "teil": "steppe",
+   "id": "bison",
+   "name": "Steppe Bison",
+   "gruppe": "jagdwild",
+   "teil": "steppe",
    "info": "A steppe bison: a hill of fur with horns at the front. The herd moves where it likes. The steppe used to be in the way.",
-   "biome": [4, 13], "dichte": 220, "herde": [5, 12], "leittier": true,
-   "werte": {"kraft": [80, 92], "tempo": [52, 64], "ausdauer": [76, 88], "wild": [46, 60], "gehorsam": [0, 8]},
-   "beute": {"meat": 64, "hides": 3, "bones": 3, "tallow": 5}, "lebend": 70, "nachwachsen": 40, "heilen": 5, "alter": [2, 18], "leben": 20, "gefahr": 2,
-   "quelle": {"datei": "stier.js", "rasse": "bison", "kartei": "stier-bison-bull"},
-   "welt": {"gehen": 0.5, "rennen": 3.6, "radius": 7, "flucht": 3, "flieht": ["mensch", "wolf", "grizzly"], "jagt": [], "anteil": [7, 2, 2, 3], "herde": [5, 12], "bild": {"stand": "stier-bison-bull", "grasen": "stier-bison-bull-grasen", "liegen": "stier-bison-bull-liegen"}}
+   "biome": [
+    4,
+    13
+   ],
+   "dichte": 220,
+   "herde": [
+    5,
+    12
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     80,
+     92
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     76,
+     88
+    ],
+    "wild": [
+     46,
+     60
+    ],
+    "gehorsam": [
+     0,
+     8
+    ]
+   },
+   "beute": {
+    "meat": 64,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 5
+   },
+   "lebend": 70,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 20,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "bison",
+    "kartei": "stier-bison-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.6,
+    "radius": 7,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "grizzly"
+    ],
+    "jagt": [],
+    "anteil": [
+     7,
+     2,
+     2,
+     3
+    ],
+    "herde": [
+     5,
+     12
+    ],
+    "bild": {
+     "stand": "stier-bison-bull",
+     "grasen": "stier-bison-bull-grasen",
+     "liegen": "stier-bison-bull-liegen"
+    }
+   }
   },
   {
-   "id": "grizzly", "name": "Grizzly Bear", "gruppe": "gefaehrlich", "teil": "steppe",
+   "id": "grizzly",
+   "name": "Grizzly Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "steppe",
    "info": "A grizzly: digs out marmots, roots and the occasional hunter. The hump on its back is muscle. So is the rest.",
-   "biome": [13, 4], "dichte": 110, "herde": [1, 1],
-   "werte": {"kraft": [72, 84], "tempo": [54, 66], "ausdauer": [56, 68], "wild": [62, 76], "gehorsam": [0, 4]},
-   "beute": {"meat": 36, "furs": 3, "bones": 2, "tallow": 4}, "lebend": 75, "nachwachsen": 45, "heilen": 5, "alter": [3, 20], "leben": 25, "gefahr": 4,
-   "quelle": {"datei": "baer.js", "sorte": "grizzly"},
-   "welt": {"gehen": 0.6, "rennen": 3.8, "radius": 9, "flucht": 0, "flieht": [], "jagt": [], "anteil": [3, 4, 1, 3], "bild": {"blatt": {"datei": "baer", "sorte": "grizzly"}}}
+   "biome": [
+    13,
+    4
+   ],
+   "dichte": 110,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     72,
+     84
+    ],
+    "tempo": [
+     54,
+     66
+    ],
+    "ausdauer": [
+     56,
+     68
+    ],
+    "wild": [
+     62,
+     76
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 36,
+    "furs": 3,
+    "bones": 2,
+    "tallow": 4
+   },
+   "lebend": 75,
+   "nachwachsen": 45,
+   "heilen": 5,
+   "alter": [
+    3,
+    20
+   ],
+   "leben": 25,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "grizzly"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.8,
+    "radius": 9,
+    "flucht": 0,
+    "flieht": [],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "grizzly"
+     }
+    }
+   }
   },
   {
-   "id": "puma", "name": "Puma", "gruppe": "gefaehrlich", "teil": "steppe",
+   "id": "puma",
+   "name": "Puma",
+   "gruppe": "gefaehrlich",
+   "teil": "steppe",
    "info": "A puma: the cat of a hundred names and no friends. It hunts from behind, which is why nobody has a good description of it.",
-   "biome": [4, 15], "dichte": 120, "herde": [1, 1],
-   "werte": {"kraft": [52, 64], "tempo": [70, 82], "ausdauer": [48, 60], "wild": [60, 74], "gehorsam": [0, 5]},
-   "beute": {"meat": 10, "furs": 2, "bones": 1}, "lebend": 45, "nachwachsen": 30, "heilen": 4, "alter": [1, 12], "leben": 14, "gefahr": 3,
-   "quelle": {"datei": "katze.js", "sorte": "patagonian"},
-   "welt": {"gehen": 0.6, "rennen": 6.2, "radius": 10, "flucht": 4, "flieht": ["mensch", "grizzly"], "jagt": ["reh", "hase", "wildschwein"], "jagdWeite": 10, "jagdDauer": 9, "jagdLust": 2, "anteil": [0, 3, 3, 5], "bild": {"blatt": {"datei": "katze", "sorte": "patagonian"}}}
+   "biome": [
+    4,
+    15
+   ],
+   "dichte": 120,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     52,
+     64
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     48,
+     60
+    ],
+    "wild": [
+     60,
+     74
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 10,
+    "furs": 2,
+    "bones": 1
+   },
+   "lebend": 45,
+   "nachwachsen": 30,
+   "heilen": 4,
+   "alter": [
+    1,
+    12
+   ],
+   "leben": 14,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "patagonian"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.2,
+    "radius": 10,
+    "flucht": 4,
+    "flieht": [
+     "mensch",
+     "grizzly"
+    ],
+    "jagt": [
+     "reh",
+     "hase",
+     "wildschwein"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "patagonian"
+     }
+    }
+   }
   },
   {
-   "id": "apenninwolf", "name": "Scrub Wolf", "gruppe": "gefaehrlich", "teil": "steppe",
+   "id": "apenninwolf",
+   "name": "Scrub Wolf",
+   "gruppe": "gefaehrlich",
+   "teil": "steppe",
    "info": "A scrub wolf of the dry hills: lean, grey-brown and hungry since the last empire fell. It sees shepherds as a delivery service.",
-   "biome": [15], "dichte": 240, "herde": [2, 5], "leittier": true,
-   "werte": {"kraft": [60, 72], "tempo": [62, 74], "ausdauer": [84, 94], "wild": [80, 92], "gehorsam": [0, 10]},
-   "beute": {"meat": 5, "furs": 1, "bones": 1}, "lebend": 18, "nachwachsen": 20, "heilen": 4, "alter": [1, 8], "leben": 10, "gefahr": 2,
-   "quelle": {"datei": "hund.js", "rasse": "apenninwolf"},
-   "welt": {"gehen": 1.0, "rennen": 5.5, "radius": 10, "flucht": 5, "flieht": ["mensch", "baer", "puma"], "jagt": ["reh", "hase"], "jagdWeite": 10, "jagdDauer": 12, "jagdLust": 3, "anteil": [0, 4, 2, 4], "bild": {"blatt": {"datei": "hund", "sorte": "apenninwolf"}}}
+   "biome": [
+    15
+   ],
+   "dichte": 240,
+   "herde": [
+    2,
+    5
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     60,
+     72
+    ],
+    "tempo": [
+     62,
+     74
+    ],
+    "ausdauer": [
+     84,
+     94
+    ],
+    "wild": [
+     80,
+     92
+    ],
+    "gehorsam": [
+     0,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 5,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 18,
+   "nachwachsen": 20,
+   "heilen": 4,
+   "alter": [
+    1,
+    8
+   ],
+   "leben": 10,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "hund.js",
+    "rasse": "apenninwolf"
+   },
+   "welt": {
+    "gehen": 1.0,
+    "rennen": 5.5,
+    "radius": 10,
+    "flucht": 5,
+    "flieht": [
+     "mensch",
+     "baer",
+     "puma"
+    ],
+    "jagt": [
+     "reh",
+     "hase"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 12,
+    "jagdLust": 3,
+    "anteil": [
+     0,
+     4,
+     2,
+     4
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "hund",
+      "sorte": "apenninwolf"
+     }
+    }
+   }
   },
   {
-   "id": "wasserbueffel", "name": "Wild Water Buffalo", "gruppe": "jagdwild", "teil": "sumpf",
+   "id": "wasserbueffel",
+   "name": "Wild Water Buffalo",
+   "gruppe": "jagdwild",
+   "teil": "sumpf",
    "info": "A wild water buffalo: lies in the mud all day and charges at whatever disturbs it. It considers everything a disturbance.",
-   "biome": [6, 17], "dichte": 200, "herde": [3, 9], "leittier": true,
-   "werte": {"kraft": [82, 94], "tempo": [46, 58], "ausdauer": [70, 82], "wild": [58, 72], "gehorsam": [0, 8]},
-   "beute": {"meat": 62, "hides": 3, "bones": 3, "tallow": 4}, "lebend": 65, "nachwachsen": 40, "heilen": 5, "alter": [2, 18], "leben": 20, "gefahr": 3,
-   "quelle": {"datei": "stier.js", "rasse": "waterbuffalo", "kartei": "stier-waterbuffalo-bull"},
-   "welt": {"gehen": 0.45, "rennen": 3.2, "radius": 6, "flucht": 1.5, "flieht": ["mensch", "tiger"], "jagt": [], "anteil": [5, 2, 2, 5], "herde": [3, 9], "bild": {"stand": "stier-waterbuffalo-bull", "grasen": "stier-waterbuffalo-bull-grasen", "liegen": "stier-waterbuffalo-bull-liegen"}}
+   "biome": [
+    6,
+    17
+   ],
+   "dichte": 200,
+   "herde": [
+    3,
+    9
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     82,
+     94
+    ],
+    "tempo": [
+     46,
+     58
+    ],
+    "ausdauer": [
+     70,
+     82
+    ],
+    "wild": [
+     58,
+     72
+    ],
+    "gehorsam": [
+     0,
+     8
+    ]
+   },
+   "beute": {
+    "meat": 62,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 4
+   },
+   "lebend": 65,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 20,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "waterbuffalo",
+    "kartei": "stier-waterbuffalo-bull"
+   },
+   "welt": {
+    "gehen": 0.45,
+    "rennen": 3.2,
+    "radius": 6,
+    "flucht": 1.5,
+    "flieht": [
+     "mensch",
+     "tiger"
+    ],
+    "jagt": [],
+    "anteil": [
+     5,
+     2,
+     2,
+     5
+    ],
+    "herde": [
+     3,
+     9
+    ],
+    "bild": {
+     "stand": "stier-waterbuffalo-bull",
+     "grasen": "stier-waterbuffalo-bull-grasen",
+     "liegen": "stier-waterbuffalo-bull-liegen"
+    }
+   }
   },
   {
-   "id": "camargue", "name": "Marsh Cattle", "gruppe": "jagdwild", "teil": "sumpf",
+   "id": "camargue",
+   "name": "Marsh Cattle",
+   "gruppe": "jagdwild",
+   "teil": "sumpf",
    "info": "Black marsh cattle, half wild and wholly unimpressed. They wade the reed beds, raise their horns and wait for someone to try.",
-   "biome": [6, 2], "dichte": 180, "herde": [4, 10], "leittier": true,
-   "werte": {"kraft": [62, 74], "tempo": [56, 68], "ausdauer": [64, 76], "wild": [62, 76], "gehorsam": [0, 10]},
-   "beute": {"meat": 34, "hides": 2, "bones": 2, "tallow": 3}, "lebend": 40, "nachwachsen": 30, "heilen": 4, "alter": [2, 16], "leben": 18, "gefahr": 2,
-   "quelle": {"datei": "stier.js", "rasse": "camargue", "kartei": "stier-camargue-bull"},
-   "welt": {"gehen": 0.5, "rennen": 3.8, "radius": 7, "flucht": 2.5, "flieht": ["mensch", "jaguar", "tiger"], "jagt": [], "anteil": [6, 3, 2, 3], "herde": [4, 10], "bild": {"stand": "stier-camargue-bull", "grasen": "stier-camargue-bull-grasen", "liegen": "stier-camargue-bull-liegen"}}
+   "biome": [
+    6,
+    2
+   ],
+   "dichte": 180,
+   "herde": [
+    4,
+    10
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     62,
+     74
+    ],
+    "tempo": [
+     56,
+     68
+    ],
+    "ausdauer": [
+     64,
+     76
+    ],
+    "wild": [
+     62,
+     76
+    ],
+    "gehorsam": [
+     0,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 34,
+    "hides": 2,
+    "bones": 2,
+    "tallow": 3
+   },
+   "lebend": 40,
+   "nachwachsen": 30,
+   "heilen": 4,
+   "alter": [
+    2,
+    16
+   ],
+   "leben": 18,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "camargue",
+    "kartei": "stier-camargue-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.8,
+    "radius": 7,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "jaguar",
+     "tiger"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     3,
+     2,
+     3
+    ],
+    "herde": [
+     4,
+     10
+    ],
+    "bild": {
+     "stand": "stier-camargue-bull",
+     "grasen": "stier-camargue-bull-grasen",
+     "liegen": "stier-camargue-bull-liegen"
+    }
+   }
   },
   {
-   "id": "jaguar", "name": "Marsh Jaguar", "gruppe": "gefaehrlich", "teil": "sumpf",
+   "id": "jaguar",
+   "name": "Marsh Jaguar",
+   "gruppe": "gefaehrlich",
+   "teil": "sumpf",
    "info": "A marsh jaguar: swims, climbs and bites through skulls on purpose. The reeds go quiet a moment before it arrives.",
-   "biome": [6], "dichte": 100, "herde": [1, 1],
-   "werte": {"kraft": [70, 82], "tempo": [62, 74], "ausdauer": [52, 64], "wild": [66, 80], "gehorsam": [0, 4]},
-   "beute": {"meat": 16, "furs": 3, "bones": 2}, "lebend": 80, "nachwachsen": 45, "heilen": 5, "alter": [2, 13], "leben": 15, "gefahr": 4,
-   "quelle": {"datei": "katze.js", "sorte": "pantanal"},
-   "welt": {"gehen": 0.6, "rennen": 5.6, "radius": 10, "flucht": 3, "flieht": ["mensch"], "jagt": ["wildschwein", "camargue", "reh"], "jagdWeite": 10, "jagdDauer": 9, "jagdLust": 2, "anteil": [0, 3, 2, 6], "bild": {"blatt": {"datei": "katze", "sorte": "pantanal"}}}
+   "biome": [
+    6
+   ],
+   "dichte": 100,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     70,
+     82
+    ],
+    "tempo": [
+     62,
+     74
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     66,
+     80
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 16,
+    "furs": 3,
+    "bones": 2
+   },
+   "lebend": 80,
+   "nachwachsen": 45,
+   "heilen": 5,
+   "alter": [
+    2,
+    13
+   ],
+   "leben": 15,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "pantanal"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 5.6,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "wildschwein",
+     "camargue",
+     "reh"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "pantanal"
+     }
+    }
+   }
   },
   {
-   "id": "tiger", "name": "Mangrove Tiger", "gruppe": "gefaehrlich", "teil": "kueste",
+   "id": "tiger",
+   "name": "Mangrove Tiger",
+   "gruppe": "gefaehrlich",
+   "teil": "kueste",
    "info": "A mangrove tiger: lives between tide and mud, swims better than your boatman and eats more boatmen than anyone admits.",
-   "biome": [17, 6], "dichte": 90, "herde": [1, 1],
-   "werte": {"kraft": [80, 92], "tempo": [62, 74], "ausdauer": [54, 66], "wild": [70, 84], "gehorsam": [0, 4]},
-   "beute": {"meat": 24, "furs": 3, "bones": 2}, "lebend": 95, "nachwachsen": 50, "heilen": 5, "alter": [2, 14], "leben": 15, "gefahr": 5,
-   "quelle": {"datei": "katze.js", "sorte": "bengal"},
-   "welt": {"gehen": 0.6, "rennen": 5.8, "radius": 12, "flucht": 2, "flieht": ["mensch"], "jagt": ["wasserbueffel", "wildschwein", "reh", "camargue"], "jagdWeite": 12, "jagdDauer": 10, "jagdLust": 2, "anteil": [0, 3, 2, 6], "bild": {"blatt": {"datei": "katze", "sorte": "bengal"}}}
+   "biome": [
+    17,
+    6
+   ],
+   "dichte": 90,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     80,
+     92
+    ],
+    "tempo": [
+     62,
+     74
+    ],
+    "ausdauer": [
+     54,
+     66
+    ],
+    "wild": [
+     70,
+     84
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 24,
+    "furs": 3,
+    "bones": 2
+   },
+   "lebend": 95,
+   "nachwachsen": 50,
+   "heilen": 5,
+   "alter": [
+    2,
+    14
+   ],
+   "leben": 15,
+   "gefahr": 5,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "bengal"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 5.8,
+    "radius": 12,
+    "flucht": 2,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "wasserbueffel",
+     "wildschwein",
+     "reh",
+     "camargue"
+    ],
+    "jagdWeite": 12,
+    "jagdDauer": 10,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "bengal"
+     }
+    }
+   }
   },
   {
-   "id": "kuestenbaer", "name": "Coast Bear", "gruppe": "gefaehrlich", "teil": "kueste",
+   "id": "kuestenbaer",
+   "name": "Coast Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "kueste",
    "info": "A coast bear: walks the beach at low tide, fishes the river mouths and turns over boats to see what is inside. Usually you.",
-   "biome": [2], "dichte": 140, "herde": [1, 2],
-   "werte": {"kraft": [76, 88], "tempo": [52, 64], "ausdauer": [58, 70], "wild": [56, 70], "gehorsam": [0, 4]},
-   "beute": {"meat": 40, "furs": 3, "bones": 3, "tallow": 5}, "lebend": 80, "nachwachsen": 45, "heilen": 5, "alter": [3, 22], "leben": 25, "gefahr": 4,
-   "quelle": {"datei": "baer.js", "sorte": "kamchatka"},
-   "welt": {"gehen": 0.55, "rennen": 3.6, "radius": 8, "flucht": 0, "flieht": [], "jagt": [], "anteil": [3, 4, 1, 3], "bild": {"blatt": {"datei": "baer", "sorte": "kamchatka"}}}
+   "biome": [
+    2
+   ],
+   "dichte": 140,
+   "herde": [
+    1,
+    2
+   ],
+   "werte": {
+    "kraft": [
+     76,
+     88
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     58,
+     70
+    ],
+    "wild": [
+     56,
+     70
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 40,
+    "furs": 3,
+    "bones": 3,
+    "tallow": 5
+   },
+   "lebend": 80,
+   "nachwachsen": 45,
+   "heilen": 5,
+   "alter": [
+    3,
+    22
+   ],
+   "leben": 25,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "kamchatka"
+   },
+   "welt": {
+    "gehen": 0.55,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 0,
+    "flieht": [],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "kamchatka"
+     }
+    }
+   }
+  },
+  {
+   "id": "karakal",
+   "name": "Caracal",
+   "gruppe": "gefaehrlich",
+   "teil": "wueste",
+   "info": "A caracal: ears like black feathers and a jump that takes birds out of the air. It treats the desert as its larder and you as a rumour.",
+   "biome": [
+    3,
+    14
+   ],
+   "dichte": 160,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     26,
+     36
+    ],
+    "tempo": [
+     72,
+     84
+    ],
+    "ausdauer": [
+     44,
+     56
+    ],
+    "wild": [
+     58,
+     72
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 4,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 18,
+   "nachwachsen": 20,
+   "heilen": 4,
+   "alter": [
+    1,
+    10
+   ],
+   "leben": 12,
+   "gefahr": 1,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "caracal"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "loewe",
+     "wolf",
+     "hund"
+    ],
+    "jagt": [
+     "hase"
+    ],
+    "jagdWeite": 7,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "caracal"
+     }
+    }
+   }
+  },
+  {
+   "id": "gobibaer",
+   "name": "Desert Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "wueste",
+   "info": "A desert bear: thin, sandy and very tired of dunes. It walks a day for a mouthful of roots and will not share them with you.",
+   "biome": [
+    3
+   ],
+   "dichte": 60,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     50,
+     62
+    ],
+    "tempo": [
+     48,
+     60
+    ],
+    "ausdauer": [
+     64,
+     76
+    ],
+    "wild": [
+     44,
+     58
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 18,
+    "furs": 2,
+    "bones": 2,
+    "tallow": 2
+   },
+   "lebend": 40,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    3,
+    18
+   ],
+   "leben": 20,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "gobi"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 2,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "gobi"
+     }
+    }
+   }
+  },
+  {
+   "id": "gepard",
+   "name": "Cheetah",
+   "gruppe": "gefaehrlich",
+   "teil": "wueste",
+   "info": "A cheetah: the fastest thing on four legs and finished after a hundred yards. Catch it in the first hundred, or wave as it leaves.",
+   "biome": [
+    3,
+    14
+   ],
+   "dichte": 140,
+   "herde": [
+    1,
+    3
+   ],
+   "werte": {
+    "kraft": [
+     36,
+     46
+    ],
+    "tempo": [
+     94,
+     100
+    ],
+    "ausdauer": [
+     30,
+     42
+    ],
+    "wild": [
+     46,
+     58
+    ],
+    "gehorsam": [
+     4,
+     12
+    ]
+   },
+   "beute": {
+    "meat": 12,
+    "furs": 2,
+    "bones": 1
+   },
+   "lebend": 55,
+   "nachwachsen": 30,
+   "heilen": 4,
+   "alter": [
+    1,
+    10
+   ],
+   "leben": 12,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "cheetah"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 8.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "loewe"
+    ],
+    "jagt": [
+     "hase",
+     "reh"
+    ],
+    "jagdWeite": 14,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     4,
+     4
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "cheetah"
+     }
+    }
+   }
+  },
+  {
+   "id": "polarwolf",
+   "name": "Tundra Wolf",
+   "gruppe": "gefaehrlich",
+   "teil": "tundra",
+   "info": "A tundra wolf, white as old bones. The pack walks a hundred miles for a meal and considers you a short walk.",
+   "biome": [
+    7,
+    9
+   ],
+   "dichte": 240,
+   "herde": [
+    4,
+    8
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     70,
+     82
+    ],
+    "tempo": [
+     60,
+     72
+    ],
+    "ausdauer": [
+     90,
+     100
+    ],
+    "wild": [
+     86,
+     96
+    ],
+    "gehorsam": [
+     0,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 5,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 22,
+   "nachwachsen": 20,
+   "heilen": 4,
+   "alter": [
+    1,
+    8
+   ],
+   "leben": 10,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "hund.js",
+    "rasse": "polarwolf"
+   },
+   "welt": {
+    "gehen": 1.0,
+    "rennen": 5.5,
+    "radius": 10,
+    "flucht": 5,
+    "flieht": [
+     "mensch",
+     "eisbaer"
+    ],
+    "jagt": [
+     "hase",
+     "reh"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 12,
+    "jagdLust": 3,
+    "anteil": [
+     0,
+     4,
+     2,
+     4
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "hund",
+      "sorte": "polarwolf"
+     }
+    }
+   }
+  },
+  {
+   "id": "tundrabaer",
+   "name": "Tundra Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "tundra",
+   "info": "A tundra bear: sleeps half the year and spends the other half making up for it. You are in the second half.",
+   "biome": [
+    7
+   ],
+   "dichte": 100,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     74,
+     86
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     58,
+     70
+    ],
+    "wild": [
+     58,
+     72
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 36,
+    "furs": 3,
+    "bones": 2,
+    "tallow": 4
+   },
+   "lebend": 75,
+   "nachwachsen": 45,
+   "heilen": 5,
+   "alter": [
+    3,
+    22
+   ],
+   "leben": 25,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "siberian"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 0,
+    "flieht": [],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "siberian"
+     }
+    }
+   }
+  },
+  {
+   "id": "schneeleopard",
+   "name": "Snow Leopard",
+   "gruppe": "gefaehrlich",
+   "teil": "gebirge",
+   "info": "A snow leopard: a grey ghost on grey rocks with a tail as long as your excuses. You will see its tracks. That is all.",
+   "biome": [
+    8,
+    9
+   ],
+   "dichte": 100,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     44,
+     56
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     54,
+     66
+    ],
+    "wild": [
+     56,
+     70
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 12,
+    "furs": 2,
+    "bones": 1
+   },
+   "lebend": 70,
+   "nachwachsen": 35,
+   "heilen": 5,
+   "alter": [
+    1,
+    12
+   ],
+   "leben": 14,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "snow"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "hase",
+     "yak"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "snow"
+     }
+    }
+   }
+  },
+  {
+   "id": "hochlandwolf",
+   "name": "Highland Wolf",
+   "gruppe": "gefaehrlich",
+   "teil": "gebirge",
+   "info": "A red highland wolf: slim, foxy and very serious about rodents. Rare, proud and not interested in you, for now.",
+   "biome": [
+    8
+   ],
+   "dichte": 160,
+   "herde": [
+    2,
+    6
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     44,
+     56
+    ],
+    "tempo": [
+     66,
+     78
+    ],
+    "ausdauer": [
+     78,
+     90
+    ],
+    "wild": [
+     70,
+     84
+    ],
+    "gehorsam": [
+     0,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 3,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 20,
+   "nachwachsen": 20,
+   "heilen": 4,
+   "alter": [
+    1,
+    8
+   ],
+   "leben": 10,
+   "gefahr": 1,
+   "quelle": {
+    "datei": "hund.js",
+    "rasse": "aethiopwolf"
+   },
+   "welt": {
+    "gehen": 1.0,
+    "rennen": 5.5,
+    "radius": 10,
+    "flucht": 5,
+    "flieht": [
+     "mensch",
+     "baer"
+    ],
+    "jagt": [
+     "hase"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 12,
+    "jagdLust": 3,
+    "anteil": [
+     0,
+     4,
+     2,
+     4
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "hund",
+      "sorte": "aethiopwolf"
+     }
+    }
+   }
+  },
+  {
+   "id": "yak",
+   "name": "Wild Yak",
+   "gruppe": "jagdwild",
+   "teil": "gebirge",
+   "info": "A wild yak: a shag carpet with horns that lives where the air gives up. Herders call it stubborn. The yak calls it altitude.",
+   "biome": [
+    8,
+    7
+   ],
+   "dichte": 180,
+   "herde": [
+    3,
+    9
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     80,
+     92
+    ],
+    "tempo": [
+     40,
+     52
+    ],
+    "ausdauer": [
+     84,
+     96
+    ],
+    "wild": [
+     50,
+     64
+    ],
+    "gehorsam": [
+     0,
+     8
+    ]
+   },
+   "beute": {
+    "meat": 58,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 5
+   },
+   "lebend": 65,
+   "nachwachsen": 40,
+   "heilen": 4,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 20,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "yak",
+    "kartei": "stier-yak-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.4,
+    "radius": 7,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "polarwolf",
+     "schneeleopard",
+     "wolf"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "herde": [
+     3,
+     9
+    ],
+    "bild": {
+     "stand": "stier-yak-bull",
+     "grasen": "stier-yak-bull-grasen",
+     "liegen": "stier-yak-bull-liegen"
+    }
+   }
+  },
+  {
+   "id": "kragenbaer",
+   "name": "Collared Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "gebirge",
+   "info": "A collared bear with a pale moon on its chest. Lives in the mountain woods and climbs to the honey, the fruit and the hunter in the tree.",
+   "biome": [
+    8,
+    5
+   ],
+   "dichte": 110,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     56,
+     68
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     54,
+     68
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 22,
+    "furs": 2,
+    "bones": 2,
+    "tallow": 2
+   },
+   "lebend": 50,
+   "nachwachsen": 35,
+   "heilen": 5,
+   "alter": [
+    3,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "moon"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 1,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "moon"
+     }
+    }
+   }
+  },
+  {
+   "id": "eisbaer",
+   "name": "Ice Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "schnee",
+   "info": "An ice bear: the only animal that sees a man in the snow and thinks 'supper' before 'danger'. It is usually right twice.",
+   "biome": [
+    9
+   ],
+   "dichte": 90,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     84,
+     96
+    ],
+    "tempo": [
+     54,
+     66
+    ],
+    "ausdauer": [
+     62,
+     74
+    ],
+    "wild": [
+     66,
+     80
+    ],
+    "gehorsam": [
+     0,
+     3
+    ]
+   },
+   "beute": {
+    "meat": 44,
+    "furs": 4,
+    "bones": 3,
+    "tallow": 6
+   },
+   "lebend": 100,
+   "nachwachsen": 50,
+   "heilen": 5,
+   "alter": [
+    3,
+    22
+   ],
+   "leben": 25,
+   "gefahr": 5,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "polar"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 0,
+    "flieht": [],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "polar"
+     }
+    }
+   }
+  },
+  {
+   "id": "schneetiger",
+   "name": "Snow Tiger",
+   "gruppe": "gefaehrlich",
+   "teil": "schnee",
+   "info": "A snow tiger: the largest cat there is, in a coat built for winter. It walks the frozen forest and the frozen forest goes quiet.",
+   "biome": [
+    9,
+    7
+   ],
+   "dichte": 70,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     84,
+     96
+    ],
+    "tempo": [
+     60,
+     72
+    ],
+    "ausdauer": [
+     56,
+     68
+    ],
+    "wild": [
+     70,
+     84
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 20,
+    "furs": 3,
+    "bones": 2
+   },
+   "lebend": 100,
+   "nachwachsen": 50,
+   "heilen": 5,
+   "alter": [
+    2,
+    14
+   ],
+   "leben": 15,
+   "gefahr": 5,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "siberian"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "yak",
+     "reh",
+     "wildschwein"
+    ],
+    "jagdWeite": 12,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "siberian"
+     }
+    }
+   }
+  },
+  {
+   "id": "leopard",
+   "name": "Leopard",
+   "gruppe": "gefaehrlich",
+   "teil": "tropen",
+   "info": "A leopard: drags its kill up a tree and eats in peace above everyone. If you look up and see spots, it has already decided.",
+   "biome": [
+    14,
+    16
+   ],
+   "dichte": 150,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     56,
+     68
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     64,
+     78
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 12,
+    "furs": 2,
+    "bones": 1
+   },
+   "lebend": 60,
+   "nachwachsen": 30,
+   "heilen": 5,
+   "alter": [
+    1,
+    12
+   ],
+   "leben": 14,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "leopard"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "loewe"
+    ],
+    "jagt": [
+     "reh",
+     "hase",
+     "wildschwein"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "leopard"
+     }
+    }
+   }
+  },
+  {
+   "id": "urwaldjaguar",
+   "name": "Jungle Jaguar",
+   "gruppe": "gefaehrlich",
+   "teil": "tropen",
+   "info": "A jungle jaguar: the bite that cracks turtles, used on whatever is slower than a turtle. In the rainforest that includes you.",
+   "biome": [
+    16
+   ],
+   "dichte": 110,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     70,
+     82
+    ],
+    "tempo": [
+     62,
+     74
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     66,
+     80
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 16,
+    "furs": 3,
+    "bones": 2
+   },
+   "lebend": 80,
+   "nachwachsen": 45,
+   "heilen": 5,
+   "alter": [
+    2,
+    13
+   ],
+   "leben": 15,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "jaguar"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "wildschwein",
+     "reh"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "jaguar"
+     }
+    }
+   }
+  },
+  {
+   "id": "malaienbaer",
+   "name": "Sun Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "tropen",
+   "info": "A sun bear: small, black, with a golden bib and an endless tongue. Built for honey. Uses the claws on everything else.",
+   "biome": [
+    16
+   ],
+   "dichte": 140,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     38,
+     48
+    ],
+    "tempo": [
+     46,
+     58
+    ],
+    "ausdauer": [
+     56,
+     68
+    ],
+    "wild": [
+     56,
+     70
+    ],
+    "gehorsam": [
+     0,
+     6
+    ]
+   },
+   "beute": {
+    "meat": 10,
+    "furs": 1,
+    "bones": 1,
+    "tallow": 1
+   },
+   "lebend": 30,
+   "nachwachsen": 30,
+   "heilen": 4,
+   "alter": [
+    2,
+    16
+   ],
+   "leben": 20,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "sun"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "leopard",
+     "urwaldjaguar",
+     "tiger"
+    ],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "sun"
+     }
+    }
+   }
+  },
+  {
+   "id": "lippenbaer",
+   "name": "Sloth Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "tropen",
+   "info": "A sloth bear: shaggy, loud and full of termites. It sucks them out of the hill like soup and treats faces as a side dish.",
+   "biome": [
+    16,
+    14
+   ],
+   "dichte": 120,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     46,
+     58
+    ],
+    "tempo": [
+     46,
+     58
+    ],
+    "ausdauer": [
+     48,
+     60
+    ],
+    "wild": [
+     66,
+     80
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 16,
+    "furs": 2,
+    "bones": 2,
+    "tallow": 2
+   },
+   "lebend": 40,
+   "nachwachsen": 35,
+   "heilen": 5,
+   "alter": [
+    2,
+    16
+   ],
+   "leben": 20,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "sloth"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 2,
+    "flieht": [
+     "mensch",
+     "leopard",
+     "tiger"
+    ],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "sloth"
+     }
+    }
+   }
+  },
+  {
+   "id": "nebelparder",
+   "name": "Clouded Leopard",
+   "gruppe": "gefaehrlich",
+   "teil": "tropen",
+   "info": "A clouded leopard: long fangs, short legs, a coat like smoke. Climbs down trees head first, and onto people the same way.",
+   "biome": [
+    16
+   ],
+   "dichte": 100,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     34,
+     44
+    ],
+    "tempo": [
+     62,
+     74
+    ],
+    "ausdauer": [
+     46,
+     58
+    ],
+    "wild": [
+     58,
+     72
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 4,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 45,
+   "nachwachsen": 30,
+   "heilen": 4,
+   "alter": [
+    1,
+    11
+   ],
+   "leben": 13,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "clouded"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "leopard",
+     "urwaldjaguar"
+    ],
+    "jagt": [
+     "hase"
+    ],
+    "jagdWeite": 7,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "clouded"
+     }
+    }
+   }
+  },
+  {
+   "id": "serval",
+   "name": "Serval",
+   "gruppe": "gefaehrlich",
+   "teil": "tropen",
+   "info": "A serval: legs like stilts, ears like dishes. It hears a mouse under the grass and leaps on it from a man's height away.",
+   "biome": [
+    14
+   ],
+   "dichte": 170,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     22,
+     32
+    ],
+    "tempo": [
+     76,
+     88
+    ],
+    "ausdauer": [
+     40,
+     52
+    ],
+    "wild": [
+     50,
+     64
+    ],
+    "gehorsam": [
+     4,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 2,
+    "furs": 1,
+    "bones": 1
+   },
+   "lebend": 20,
+   "nachwachsen": 20,
+   "heilen": 4,
+   "alter": [
+    1,
+    10
+   ],
+   "leben": 12,
+   "gefahr": 1,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "serval"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "loewe",
+     "leopard",
+     "hund"
+    ],
+    "jagt": [
+     "hase"
+    ],
+    "jagdWeite": 6,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     3,
+     5
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "serval"
+     }
+    }
+   }
+  },
+  {
+   "id": "kaffernbueffel",
+   "name": "Cape Buffalo",
+   "gruppe": "jagdwild",
+   "teil": "tropen",
+   "info": "A cape buffalo: the beast hunters call the Black Death and widows call worse. It remembers who shot at it and comes back to discuss it.",
+   "biome": [
+    14
+   ],
+   "dichte": 220,
+   "herde": [
+    6,
+    14
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     86,
+     98
+    ],
+    "tempo": [
+     50,
+     62
+    ],
+    "ausdauer": [
+     74,
+     86
+    ],
+    "wild": [
+     74,
+     88
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 66,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 5
+   },
+   "lebend": 80,
+   "nachwachsen": 45,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 20,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "cape",
+    "kartei": "stier-cape-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.4,
+    "radius": 7,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "herde": [
+     6,
+     14
+    ],
+    "bild": {
+     "stand": "stier-cape-bull",
+     "grasen": "stier-cape-bull-grasen",
+     "liegen": "stier-cape-bull-liegen"
+    }
+   }
+  },
+  {
+   "id": "weissloewe",
+   "name": "White Lion",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A white lion: pale as moonlight and just as rare. Priests call it a sign. The sign has teeth and a very good appetite.",
+   "biome": [
+    14
+   ],
+   "dichte": 12,
+   "herde": [
+    1,
+    3
+   ],
+   "werte": {
+    "kraft": [
+     74,
+     86
+    ],
+    "tempo": [
+     62,
+     74
+    ],
+    "ausdauer": [
+     46,
+     58
+    ],
+    "wild": [
+     66,
+     80
+    ],
+    "gehorsam": [
+     0,
+     5
+    ]
+   },
+   "beute": {
+    "meat": 20,
+    "furs": 2,
+    "bones": 2
+   },
+   "lebend": 250,
+   "nachwachsen": 120,
+   "heilen": 5,
+   "alter": [
+    2,
+    14
+   ],
+   "leben": 15,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "whitelion"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "hase",
+     "wildschwein",
+     "reh",
+     "kaffernbueffel"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "whitelion"
+     }
+    }
+   }
+  },
+  {
+   "id": "schwarzpanther",
+   "name": "Black Panther",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A black panther: a leopard in mourning clothes. In the jungle at night it is not there, until it is, and then you are not.",
+   "biome": [
+    16
+   ],
+   "dichte": 12,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     58,
+     70
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     66,
+     80
+    ],
+    "gehorsam": [
+     0,
+     4
+    ]
+   },
+   "beute": {
+    "meat": 12,
+    "furs": 3,
+    "bones": 1
+   },
+   "lebend": 240,
+   "nachwachsen": 120,
+   "heilen": 5,
+   "alter": [
+    1,
+    12
+   ],
+   "leben": 14,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "blackpanther"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 6.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [
+     "reh",
+     "wildschwein",
+     "hase"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "blackpanther"
+     }
+    }
+   }
+  },
+  {
+   "id": "koenigsgepard",
+   "name": "King Cheetah",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A king cheetah: stripes down the back, blotches for spots, a coat even other cheetahs stare at. Collectors pay. The cheetah runs.",
+   "biome": [
+    14,
+    3
+   ],
+   "dichte": 10,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     38,
+     48
+    ],
+    "tempo": [
+     94,
+     100
+    ],
+    "ausdauer": [
+     30,
+     42
+    ],
+    "wild": [
+     46,
+     58
+    ],
+    "gehorsam": [
+     4,
+     12
+    ]
+   },
+   "beute": {
+    "meat": 12,
+    "furs": 3,
+    "bones": 1
+   },
+   "lebend": 230,
+   "nachwachsen": 120,
+   "heilen": 4,
+   "alter": [
+    1,
+    10
+   ],
+   "leben": 12,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "kingcheetah"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 8.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [
+     "mensch",
+     "loewe"
+    ],
+    "jagt": [
+     "hase",
+     "reh"
+    ],
+    "jagdWeite": 14,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     4,
+     4
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "kingcheetah"
+     }
+    }
+   }
+  },
+  {
+   "id": "geisterbaer",
+   "name": "Spirit Bear",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A spirit bear: a black bear born white, and the forest folk swear it remembers the flood. It also remembers where you hid the fish.",
+   "biome": [
+    5
+   ],
+   "dichte": 10,
+   "herde": [
+    1,
+    1
+   ],
+   "werte": {
+    "kraft": [
+     56,
+     68
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     44,
+     58
+    ],
+    "gehorsam": [
+     0,
+     6
+    ]
+   },
+   "beute": {
+    "meat": 22,
+    "furs": 4,
+    "bones": 2,
+    "tallow": 2
+   },
+   "lebend": 220,
+   "nachwachsen": 120,
+   "heilen": 5,
+   "alter": [
+    3,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "baer.js",
+    "sorte": "kermode"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 3.6,
+    "radius": 8,
+    "flucht": 2,
+    "flieht": [
+     "mensch",
+     "grizzly"
+    ],
+    "jagt": [],
+    "anteil": [
+     3,
+     4,
+     1,
+     3
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "baer",
+      "sorte": "kermode"
+     }
+    }
+   }
+  },
+  {
+   "id": "saebelzahn",
+   "name": "Sabertooth",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A sabertooth: the scholars said they were all dead. The sabertooth disagrees, at length, with two very long arguments.",
+   "biome": [
+    7,
+    8
+   ],
+   "dichte": 8,
+   "herde": [
+    1,
+    2
+   ],
+   "werte": {
+    "kraft": [
+     88,
+     100
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     54,
+     66
+    ],
+    "wild": [
+     76,
+     90
+    ],
+    "gehorsam": [
+     0,
+     3
+    ]
+   },
+   "beute": {
+    "meat": 26,
+    "furs": 3,
+    "bones": 4
+   },
+   "lebend": 300,
+   "nachwachsen": 150,
+   "heilen": 5,
+   "alter": [
+    3,
+    16
+   ],
+   "leben": 16,
+   "gefahr": 5,
+   "quelle": {
+    "datei": "katze.js",
+    "sorte": "smilodon"
+   },
+   "welt": {
+    "gehen": 0.6,
+    "rennen": 5.0,
+    "radius": 10,
+    "flucht": 3,
+    "flieht": [],
+    "jagt": [
+     "yak",
+     "bison",
+     "wisent",
+     "reh"
+    ],
+    "jagdWeite": 10,
+    "jagdDauer": 9,
+    "jagdLust": 2,
+    "anteil": [
+     0,
+     3,
+     2,
+     6
+    ],
+    "bild": {
+     "blatt": {
+      "datei": "katze",
+      "sorte": "smilodon"
+     }
+    }
+   }
   }
  ]
 }

@@ -54001,7 +54001,7 @@
    "typ": 41324,
    "kat": "tier",
    "name": "Cape Buffalo",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-bull.json"
   },
   {
@@ -54019,7 +54019,7 @@
    "typ": 41326,
    "kat": "tier",
    "name": "Cape Buffalo, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-bull-grasen.json"
   },
   {
@@ -54028,7 +54028,7 @@
    "typ": 41325,
    "kat": "tier",
    "name": "Cape Buffalo, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-cape-bull-liegen.json"
   },
   {
@@ -54640,7 +54640,7 @@
    "typ": 41139,
    "kat": "tier",
    "name": "Yak",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-bull.json"
   },
   {
@@ -54658,7 +54658,7 @@
    "typ": 41141,
    "kat": "tier",
    "name": "Yak, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-bull-grasen.json"
   },
   {
@@ -54667,7 +54667,7 @@
    "typ": 41140,
    "kat": "tier",
    "name": "Yak, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-yak-bull-liegen.json"
   },
   {
