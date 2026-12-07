@@ -199,14 +199,59 @@ function b64(u8){var s='',C=8192;for(var i=0;i<u8.length;i+=C)s+=String.fromChar
 function unb64(s){if(typeof s!=='string')return null;var t;try{t=typeof atob==='function'?atob(s):Buffer.from(s,'base64').toString('binary')}catch(e){return null}var u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}
 function i32b64(a){var c=new Int32Array(a);return b64(new Uint8Array(c.buffer))}
 function b64i32(s,n){var u=unb64(s);if(!u||u.length!==n*4)return null;return new Int32Array(u.buffer)}
-function stand(g,z){var H=g.hoch,R=[],lauf=[];
+function stand(g,z){if(!SB27_AUS){var s2=stand2(g,z);if(s2)return s2}return stand1(g,z)}   // SB27: Fassung 2, sonst wie bisher
+function stand1(g,z){var H=g.hoch,R=[],lauf=[];
  for(var r=0;r<g.rKey.length;r++){if(g.rKey[r]<0||g.rN[r]===0)continue;R.push(r,g.rKey[r]%4294967296,Math.floor(g.rKey[r]/4294967296),g.rRef[r],g.rDauer[r],g.rN[r]);for(var k=0;k<g.rN[r];k++)R.push(g.pool[g.rOff[r]+k])}
  for(var q=0;q<z.offen.length;q++){var o=z.offen[q];if(o.art==='reise'&&o.ep===g.ep)lauf.push([o.nr,o.faellig].concat(o.slots))}
  return{format:STAND,ep:g.ep,hoch:H,nr:g.nr,n:g.n,probe:g.probe,wartend:g.wartend|0,rHoch:g.rKey.length,frei:g.frei.slice(),rFrei:g.rFrei.slice(),anf:g.anf.slice(),lauf:lauf,zahl:g.zahl,
   ro:i32b64(g.ro.subarray(0,H)),ab:i32b64(g.ab.subarray(0,H)),an:i32b64(g.an.subarray(0,H)),info:i32b64(g.info.subarray(0,H)),wer:i32b64(g.wer.subarray(0,H)),kenn:i32b64(g.kenn.subarray(0,H)),
   routen:i32b64(R),gr:g.gr&&RG()?RG().stand(g.gr):null,so:g.so&&SO()?SO().stand(g.so):null,sr:g.sr&&SRm()?SRm().stand(g.sr):null}}
+// ── SB27 (07.12.2026): kompakter Spielstand, Fassung 2. Laufzeit unverändert, nur die Form im Spielstand: Art/Stand je Platz als ein Byte (freie Plätze = 0,
+// ihre alten Werte entfallen), belegte Plätze und Routen als Zahlenstrom (LEB128, Zeiten relativ zum Speichertick, Kennung relativ zu nr, Knoten als Abstand
+// zum vorigen). Laden: Fassung 2 wird zuerst in Fassung 1 zurückgeschrieben und läuft dann durch dieselben Prüfungen; Fassung 1 lädt wie bisher.
+// Notausschalter ?sb27=0: es wird wieder Fassung 1 geschrieben (beide laden immer).
+var SB27_AUS=!!(root.location&&/[?&]sb27=0/.test(root.location.search||''));
+function vSchreiber(){var b=new Uint8Array(65536),n=0;
+ function u(v){if(n+10>b.length){var c=new Uint8Array(b.length*2);c.set(b);b=c}while(v>=128){b[n++]=(v%128)|128;v=Math.floor(v/128)}b[n++]=v}
+ return{u:u,s:function(v){u(v<0?-2*v-1:2*v)},fertig:function(){return b.subarray(0,n)}}}
+function vLeser(b){var p=0;function u(){var v=0,m=1,x;do{if(p>=b.length)throw 0;x=b[p++];v+=(x&127)*m;m*=128;if(m>1e15)throw 0}while(x&128);return v}
+ return{u:u,s:function(){var v=u();return v%2?-(v+1)/2:v/2},ende:function(){return p===b.length}}}
+function gleich(g,r,von,nach,p){var L=route(von,nach,p),o=g.rOff[r];if(!L||L.length!==g.rN[r])return false;for(var k=0;k<L.length;k++)if(L[k]!==g.pool[o+k])return false;return true}
+function dauerL(L,p){var d=0;for(var i=1;i<L.length;i++){var e=kante(L[i-1],L[i],p);d+=e>=0?zeit(e,p):1}return d}
+function stand2(g,z){var H=g.hoch,T=z.tick|0,inf=new Uint8Array(H),w=vSchreiber(),i,r,k,netzOk=!!z.wg&&!!z.wg.ans&&!!z.wg.ans.kopf&&netzWeltkern(z)&&NETZ.key===netzKey(z.wg);
+ if(netzOk&&(g._rOkN!==NETZ.key||!g._rOk)){g._rOk=[];g._rOkN=NETZ.key}var ok=g._rOk||[];   // geprüfte Routen je Platz (Schlüssel), nicht im Fingerabdruck
+ for(i=0;i<H;i++){if(g.info[i]>255||g.info[i]<0)return null;inf[i]=g.info[i]}
+ var lr=[];for(r=0;r<g.rKey.length;r++)if(g.rKey[r]>=0&&g.rN[r]>0)lr.push(r);
+ w.u(lr.length);var vr=-1;for(var q=0;q<lr.length;q++){r=lr[q];var key=g.rKey[r],p=key%4,qq=Math.floor(key/4),von=Math.floor(qq/65536),nach=qq%65536,o=g.rOff[r],v=von;
+  var nur=netzOk&&(ok[r]===key||gleich(g,r,von,nach,p));if(nur)ok[r]=key;   // Route aus dem Netz wiederholbar: nur der Schlüssel (nach dem Laden neu gerechnet)
+  w.u(r-vr-1);vr=r;w.u(von);w.u(nach);w.u(p);w.u(g.rRef[r]);w.u(g.rDauer[r]);w.u(g.rN[r]*2+(nur?1:0));if(!nur)for(k=0;k<g.rN[r];k++){w.s(g.pool[o+k]-v);v=g.pool[o+k]}}
+ for(i=0;i<H;i++){if(!inf[i])continue;var st=(inf[i]>>2)&3,ro=g.ro[i],an=g.an[i]-g.ab[i],h0=st===ROUTE?ro:g.pool[g.rOff[ro]],wr=g.wer[i]>>>0;
+  if(st!==ROUTE)an-=g.rDauer[ro];if(wr&(1<<18))h0=st===ROUTE?g.an[i]:g.pool[g.rOff[ro]+g.rN[ro]-1];   // Dauer aus der Route, Heimatort aus Start bzw. Ziel (Rückreise)
+  w.s(ro);w.s(g.ab[i]-T);w.s(an);w.u(Math.floor(wr/32768));w.s((wr&0x7fff)-(h0&0x7fff));w.s(g.nr-1-g.kenn[i])}
+ [g.frei,g.rFrei,g.anf].forEach(function(L){w.u(L.length);var v=0;for(var j=0;j<L.length;j++){w.s(L[j]-v);v=L[j]}});
+ var lauf=[];for(var x=0;x<z.offen.length;x++){var oo=z.offen[x];if(oo.art==='reise'&&oo.ep===g.ep)lauf.push([oo.nr,oo.faellig].concat(oo.slots))}
+ return{format:2,ep:g.ep,hoch:H,nr:g.nr,n:g.n,probe:g.probe,wartend:g.wartend|0,rHoch:g.rKey.length,tick:T,lauf:lauf,zahl:g.zahl,inf8:H?b64(inf):'',v:b64(w.fertig()),
+  nk:netzOk?NETZ.key:-1,gr:g.gr&&RG()?RG().stand(g.gr):null,so:g.so&&SO()?SO().stand(g.so):null,sr:g.sr&&SRm()?SRm().stand(g.sr):null}}
+// Fassung 2 → Fassung 1 (gleiche Felder wie stand), null bei Unsinn
+function v2zuV1(d,z){if(!d||!G(d.hoch,0,MAX_REISEN)||!G(d.tick,0,2147483647)||!G(d.nr,0,2147483647)||typeof d.v!=='string')return null;
+ var H=d.hoch,T=d.tick,inf=H?unb64(d.inf8):new Uint8Array(0),b=unb64(d.v);if(!inf||inf.length!==H||!b)return null;
+ var F={ro:new Int32Array(H),ab:new Int32Array(H),an:new Int32Array(H),info:new Int32Array(H),wer:new Int32Array(H),kenn:new Int32Array(H)},R=[],L3=[],i,k;
+ var OK=[],netzDa=-1;try{var l=vLeser(b),RD=new Map(),r0;
+  var nr_=l.u(),vr=-1;if(nr_>MAX_REISEN*2)return null;
+  for(var q=0;q<nr_;q++){var r=vr+1+l.u(),von=l.u(),nach=l.u(),p=l.u(),ref=l.u(),dau=l.u(),n=l.u(),v=von;vr=r;if(von>65535||nach>65535||p>3||n>MAX_KNOTEN*2+1)return null;
+   var key=(von*65536+nach)*4+p,nur=n%2;n=(n-nur)/2;if(n<1)return null;R.push(r,key%4294967296|0,Math.floor(key/4294967296),ref,dau,n);r0=v;
+   if(nur){if(netzDa<0)netzDa=!!z&&!!z.wg&&!!z.wg.ans&&!!z.wg.ans.kopf&&netzWeltkern(z)&&NETZ.key===d.nk?1:0;if(!netzDa)return null;   // nur Schlüssel: Route neu rechnen, Länge, Enden und Dauer müssen stimmen
+    var LL=route(von,nach,p);if(!LL||LL.length!==n||LL[0]!==von||LL[n-1]!==nach||dauerL(LL,p)!==dau)return null;for(k=0;k<n;k++)R.push(LL[k]);r0=von;v=nach;OK.push(r)}
+   else for(k=0;k<n;k++){v+=l.s();R.push(v);if(!k)r0=v}RD.set(r,[dau,r0,v])}
+  for(i=0;i<H;i++){if(!inf[i])continue;var st=(inf[i]>>2)&3,ro=l.s(),ab=T+l.s(),an=ab+l.s(),hi=l.u(),dh=l.s(),e=st===ROUTE?null:RD.get(ro);if(st!==ROUTE&&!e)return null;
+   if(e)an+=e[0];var wr=hi*32768,h0=st===ROUTE?ro:e[1];if(hi&8)h0=st===ROUTE?an:e[2];wr+=((h0&0x7fff)+dh)&0x7fff;
+   F.info[i]=inf[i];F.ro[i]=ro;F.ab[i]=ab;F.an[i]=an;F.wer[i]=wr|0;F.kenn[i]=d.nr-1-l.s()}
+  for(var j=0;j<3;j++){var m=l.u(),A=[],x=0;if(m>MAX_REISEN*2)return null;for(k=0;k<m;k++){x+=l.s();A.push(x)}L3.push(A)}
+  if(!l.ende())return null}catch(e){return null}
+ return{format:STAND,ep:d.ep,hoch:H,nr:d.nr,n:d.n,probe:d.probe,wartend:d.wartend,rHoch:d.rHoch,frei:L3[0],rFrei:L3[1],anf:L3[2],lauf:d.lauf,zahl:d.zahl,
+  ro:i32b64(F.ro),ab:i32b64(F.ab),an:i32b64(F.an),info:i32b64(F.info),wer:i32b64(F.wer),kenn:i32b64(F.kenn),routen:i32b64(R),gr:d.gr,so:d.so,sr:d.sr,_ok:OK}}
 // Nach dem Laden der Welt aufrufen (weltstrom.ausStand). Gibt die neu zu vergebenden Aufträge zurück oder null (ungültig).
-function ausStand(d,z){var M=2147483647,i;
+function ausStand(d,z){var M=2147483647,i,OK=null;if(d&&d.format===2){d=v2zuV1(d,z);if(!d)return null;OK=d._ok}   // SB27
  if(!d||d.format!==STAND||!G(d.hoch,0,MAX_REISEN)||!G(d.nr,0,M)||!G(d.n,0,d.hoch)||!G(d.probe,0,d.n)||!G(d.wartend,0,MAX_REISEN)||!G(d.rHoch,0,MAX_REISEN*2))return null;
  if(!G(d.ep,0,M))return null;var g=neu();g.ep=d.ep;wachsen(g,d.hoch);g.hoch=d.hoch;g.nr=d.nr;g.n=d.n;g.probe=d.probe;g.wartend=d.wartend;
  var F=['ro','ab','an','info','wer','kenn'];for(i=0;i<F.length;i++){var a=b64i32(d[F[i]],d.hoch);if(!a)return null;g[F[i]].set(a)}
@@ -225,7 +270,8 @@ function ausStand(d,z){var M=2147483647,i;
  var cnt=new Map(),nb=0,np=0;for(i=0;i<d.hoch;i++){var inf=g.info[i];if(!inf)continue;nb++;if(inf&16)np++;var s=(inf>>2)&3;if(s===0)return null;
   if(s===ROUTE)continue;var rr=g.ro[i];if(!G(rr,0,d.rHoch-1)||g.rKey[rr]<0)return null;cnt.set(rr,(cnt.get(rr)||0)+1);if(!(g.an[i]>=g.ab[i]))return null;qPush(g,faellig(g,i),i)}
  if(nb!==g.n||np!==g.probe)return null;if(g.so){var ns=0;for(i=0;i<d.hoch;i++)if(g.info[i]&64)ns++;if(ns!==g.so.n)return null}   // N13c: Zahl der Einheiten stimmtvar bad=false;cnt.forEach(function(v,k){if(g.rRef[k]!==v)bad=true});g.rMap.forEach(function(r){if(!cnt.has(r))bad=true});if(bad)return null;
- z.rei=g;var neuL=[];if(d.lauf.length&&!netzWeltkern(z))return null;
+ z.rei=g;if(OK&&OK.length&&NETZ){g._rOk=[];g._rOkN=NETZ.key;for(i=0;i<OK.length;i++)g._rOk[OK[i]]=g.rKey[OK[i]]}   // SB27: neu gerechnete Routen gelten als geprüft
+ var neuL=[];if(d.lauf.length&&!netzWeltkern(z))return null;
  for(i=0;i<d.lauf.length;i++){var l=d.lauf[i];if(!Array.isArray(l)||l.length<3||!G(l[0],0,z.auftragNr-1)||!G(l[1],0,M))return null;var sl=l.slice(2);
   for(var q=0;q<sl.length;q++)if(!G(sl[q],0,d.hoch-1)||((g.info[sl[q]]>>2)&3)!==ROUTE)return null;
   var j=auftrag(z,sl,l[0],l[1]);z.offen.push(j.o);neuL.push(j.a)}
@@ -233,6 +279,6 @@ function ausStand(d,z){var M=2147483647,i;
 
 var RS={ARTEN:ARTEN,STAND:STAND,TEMPO:TEMPO,SEE:SEE,LEN:LEN,FRIST:FRIST,JE_TICK:JE_TICK,JE_AUFTRAG:JE_AUFTRAG,MAX_REISEN:MAX_REISEN,FREI:FREI,ROUTE:ROUTE,WARTET:WARTET,UNTERWEGS:UNTERWEGS,
  neu:neu,befehl:befehl,vorab:vorab,schritt:schritt,uebernehmen:uebernehmen,rechnen:rechnen,anlegen:anlegen,lage:lage,zielOrt:zielOrt,abdruck:abdruck,stand:stand,ausStand:ausStand,
- zaehler:zaehler,bytes:bytes,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_};
+ zaehler:zaehler,bytes:bytes,stand1:stand1,v2zuV1:v2zuV1,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_};
 if(typeof module!=='undefined'&&module.exports)module.exports=RS;else root.AT3REISEN=RS;
 })(typeof self!=='undefined'?self:this);
