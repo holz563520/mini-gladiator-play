@@ -233,7 +233,7 @@ var STILE={
  fieldstone:{klasse:'marble',dach:'sattel',dachR:OCKER,von:'mountain',heim:['mountain']},
  marble:{klasse:'marble',dach:'walm',von:'mediterranean',heim:['mediterranean','coast']},
  pagoda:{klasse:'brick',dach:'walm',dachR:PURPUR,von:'mountain',heim:[],satz:'pagode',satzKlassen:['brick','clay-wood'],satzJe:{marble:'pagode'},ganz:'pagode'},   // N6d2 eigener Satz bk-pagode-* und Tempel …-pagode (Notausschalter: von bis ganz entfernen)
- 'step-pyramid':{klasse:'marble',dach:'flach',wand:SAND,dachR:SAND},
+ 'step-pyramid':{klasse:'marble',dach:'walm',wand:SAND,dachR:SAND,von:'desert',heim:[],satz:'stufe',satzKlassen:['brick','clay-wood'],satzJe:{marble:'stufe'},ganz:'stufe'},   // N6d3 eigener Satz bk-stufe-* (Dachterrassen, darum 'walm') und Tempel …-stufe (Notausschalter: dach:'flach' und von bis ganz entfernen)
  tents:{klasse:'clay-wood',dach:'walm',wand:HAUT,dachR:HAUT},
  stilts:{klasse:'clay-wood',dach:'walm',wand:HOLZ,dachR:OCKER,von:'mangrove',heim:['mangrove','swamp','rainforest']},
  'style-09':{klasse:'clay-wood',dach:'sattel',wand:HOLZ,dachR:GRUEN,lang:true,von:'conifer',heim:['conifer','tundra']},
@@ -244,9 +244,10 @@ var STUFE={'clay-wood':'brick',brick:'marble',marble:'marble'};
 // N6d1 Baustil der Kultur als zweite Achse (Thomas 06.12.2026, Zweig claude/at3-n6d1): Bauklasse, Dach und Farben aus dem Stil, Teilesatz und Tempel-Ganzbild
 // aus dem Biom unter „von“; Boden, Pflanzen, Felder, Höfe, Buden und Außenposten bleiben vom Biom des Orts. Aus der Kultur des Orts (opt.stilKultur,
 // ortsbild.js) nur außerhalb der Heimat-Biome des Stils („heim“), dort sieht der Ort aus wie bisher; der Plan (Lage der Gassen und Bauten) hängt nicht davon ab.
-// Notausschalter: KULTUR_STIL = false bzw. opt.kulturStil:false. Stile ohne „von“ (Stufenpyramiden, Zelte, Kuppeln) folgen in N6d3 ff.
+// Notausschalter: KULTUR_STIL = false bzw. opt.kulturStil:false. Stile ohne „von“ (Zelte, Kuppeln) folgen in N6d4 ff.
 // N6d2 (Thomas 07.12.2026): Pagoden (Hesk) haben einen eigenen Satz (satz, satzJe, ganz direkt im Stil, „heim“ leer): Hesk baut Pagoden überall, auch im Gebirge;
 // stilBiom nimmt dann Teilesatz und Tempel aus dem Stil selbst statt aus dem Biom unter „von“.
+// N6d3 (07.12.2026): ebenso Stufenpyramiden (Nehet, Oloth) mit bk-stufe-*; die Dachplatten sind ebene Stufen, das Walmdach wird so ohne Code zur Stufenpyramide.
 var KULTUR_STIL=true,STIL_KEYS=['satz','satzKlassen','satzJe','ganz'],STIL_FORM=['klasse','dach','wand','dachR'],STIL_B={};
 function stilBiom(biom,stil){var S=stil&&STILE[stil],B=BIOME[biom];if(!S||!S.von||!B||!BIOME[S.von]||(S.von===biom&&!S.satz))return B;var k=biom+'|'+stil,M=STIL_B[k];if(M)return M;
  M={};var x;for(x in B)M[x]=B[x];var V=S.satz?S:BIOME[S.von];STIL_KEYS.forEach(function(q){if(q in V)M[q]=V[q];else delete M[q]});STIL_FORM.forEach(function(q){if(q in S)M[q]=S[q];else delete M[q]});return STIL_B[k]=M}

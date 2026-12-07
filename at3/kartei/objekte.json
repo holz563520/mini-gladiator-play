@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41138,
+ "typMax": 41313,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -59907,6 +59907,1032 @@
    "name": "Arena B N",
    "status": "uebernommen",
    "datei": "obj/ort-teil-arena-b-nord.json"
+  },
+  {
+   "id": "bk-stufe-wand",
+   "version": 2,
+   "typ": 41200,
+   "kat": "wand",
+   "name": "Step House Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand.json"
+  },
+  {
+   "id": "bk-stufe-wand-a",
+   "version": 2,
+   "typ": 41201,
+   "kat": "wand",
+   "name": "Step House Wall Patched",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-a.json"
+  },
+  {
+   "id": "bk-stufe-wand-b",
+   "version": 2,
+   "typ": 41202,
+   "kat": "wand",
+   "name": "Step House Wall Vine",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-b.json"
+  },
+  {
+   "id": "bk-stufe-wand-c",
+   "version": 2,
+   "typ": 41203,
+   "kat": "wand",
+   "name": "Step House Flood Marks",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-c.json"
+  },
+  {
+   "id": "bk-stufe-wand-d",
+   "version": 2,
+   "typ": 41204,
+   "kat": "wand",
+   "name": "Step House Wall Niche",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-d.json"
+  },
+  {
+   "id": "bk-stufe-wand-e",
+   "version": 2,
+   "typ": 41205,
+   "kat": "wand",
+   "name": "Step House Stair Ledger",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-e.json"
+  },
+  {
+   "id": "bk-stufe-wand-f",
+   "version": 2,
+   "typ": 41206,
+   "kat": "wand",
+   "name": "Step House Wall Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-f.json"
+  },
+  {
+   "id": "bk-stufe-tuer",
+   "version": 2,
+   "typ": 41207,
+   "kat": "wand",
+   "name": "Step House Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer.json"
+  },
+  {
+   "id": "bk-stufe-tuer-a",
+   "version": 2,
+   "typ": 41208,
+   "kat": "wand",
+   "name": "Step House Door Half Open",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer-a.json"
+  },
+  {
+   "id": "bk-stufe-tuer-b",
+   "version": 2,
+   "typ": 41209,
+   "kat": "wand",
+   "name": "Step House Door Open",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer-b.json"
+  },
+  {
+   "id": "bk-stufe-tuer-c",
+   "version": 2,
+   "typ": 41210,
+   "kat": "wand",
+   "name": "Step House Door Garland",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer-c.json"
+  },
+  {
+   "id": "bk-stufe-tuer-d",
+   "version": 2,
+   "typ": 41211,
+   "kat": "wand",
+   "name": "Step House Door Tariff",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer-d.json"
+  },
+  {
+   "id": "bk-stufe-tuer-e",
+   "version": 2,
+   "typ": 41212,
+   "kat": "wand",
+   "name": "Step House Door Sealed",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer-e.json"
+  },
+  {
+   "id": "bk-stufe-tuer-f",
+   "version": 2,
+   "typ": 41213,
+   "kat": "wand",
+   "name": "Step House Door Sandals",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-tuer-f.json"
+  },
+  {
+   "id": "bk-stufe-fenster",
+   "version": 2,
+   "typ": 41214,
+   "kat": "wand",
+   "name": "Step House Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster.json"
+  },
+  {
+   "id": "bk-stufe-fenster-a",
+   "version": 2,
+   "typ": 41215,
+   "kat": "wand",
+   "name": "Step House Window Matted",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster-a.json"
+  },
+  {
+   "id": "bk-stufe-fenster-b",
+   "version": 2,
+   "typ": 41216,
+   "kat": "wand",
+   "name": "Step House Window Walled",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster-b.json"
+  },
+  {
+   "id": "bk-stufe-fenster-c",
+   "version": 2,
+   "typ": 41217,
+   "kat": "wand",
+   "name": "Step House Window Vine",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster-c.json"
+  },
+  {
+   "id": "bk-stufe-fenster-d",
+   "version": 2,
+   "typ": 41218,
+   "kat": "wand",
+   "name": "Step House Window Cloth",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster-d.json"
+  },
+  {
+   "id": "bk-stufe-fenster-e",
+   "version": 2,
+   "typ": 41219,
+   "kat": "wand",
+   "name": "Step House Window Garland",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster-e.json"
+  },
+  {
+   "id": "bk-stufe-fenster-f",
+   "version": 2,
+   "typ": 41220,
+   "kat": "wand",
+   "name": "Step House Window Basket",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-fenster-f.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben",
+   "version": 2,
+   "typ": 41221,
+   "kat": "wand",
+   "name": "Step House Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben-a",
+   "version": 2,
+   "typ": 41222,
+   "kat": "wand",
+   "name": "Step House Upper Wall Patched",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben-a.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben-b",
+   "version": 2,
+   "typ": 41223,
+   "kat": "wand",
+   "name": "Step House Upper Wall Cloth",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben-b.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben-c",
+   "version": 2,
+   "typ": 41224,
+   "kat": "wand",
+   "name": "Step House Upper Wall Vine",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben-c.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben-d",
+   "version": 2,
+   "typ": 41225,
+   "kat": "wand",
+   "name": "Step House Beast Mask",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben-d.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben-e",
+   "version": 2,
+   "typ": 41226,
+   "kat": "wand",
+   "name": "Step House Planter",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben-e.json"
+  },
+  {
+   "id": "bk-stufe-wand-oben-f",
+   "version": 2,
+   "typ": 41227,
+   "kat": "wand",
+   "name": "Step House Faded Sign",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-wand-oben-f.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach",
+   "version": 1,
+   "typ": 41228,
+   "kat": "dach",
+   "name": "Step Terrace Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach-a",
+   "version": 1,
+   "typ": 41229,
+   "kat": "dach",
+   "name": "Step Terrace Weeds Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach-b",
+   "version": 1,
+   "typ": 41230,
+   "kat": "dach",
+   "name": "Step Terrace Patch Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach-c",
+   "version": 2,
+   "typ": 41231,
+   "kat": "dach",
+   "name": "Step Terrace Stain Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach-c.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach-d",
+   "version": 1,
+   "typ": 41232,
+   "kat": "dach",
+   "name": "Step Terrace Drying Mat Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach-d.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach-e",
+   "version": 1,
+   "typ": 41233,
+   "kat": "dach",
+   "name": "Step Terrace Hatch Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach-e.json"
+  },
+  {
+   "id": "bk-stufe-dach-flach-f",
+   "version": 2,
+   "typ": 41234,
+   "kat": "dach",
+   "name": "Step Terrace Board Game Top",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-flach-f.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j",
+   "version": 1,
+   "typ": 41235,
+   "kat": "dach",
+   "name": "Step Terrace N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-a",
+   "version": 1,
+   "typ": 41236,
+   "kat": "dach",
+   "name": "Step Terrace Weeds N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-b",
+   "version": 1,
+   "typ": 41237,
+   "kat": "dach",
+   "name": "Step Terrace Patch N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-c",
+   "version": 2,
+   "typ": 41238,
+   "kat": "dach",
+   "name": "Step Terrace Stain N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-d",
+   "version": 1,
+   "typ": 41239,
+   "kat": "dach",
+   "name": "Step Terrace Drying Mat N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-e",
+   "version": 1,
+   "typ": 41240,
+   "kat": "dach",
+   "name": "Step Terrace Hatch N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-f",
+   "version": 2,
+   "typ": 41241,
+   "kat": "dach",
+   "name": "Step Terrace Board Game N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j",
+   "version": 1,
+   "typ": 41242,
+   "kat": "dach",
+   "name": "Step Terrace S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-a",
+   "version": 1,
+   "typ": 41243,
+   "kat": "dach",
+   "name": "Step Terrace Weeds S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-b",
+   "version": 1,
+   "typ": 41244,
+   "kat": "dach",
+   "name": "Step Terrace Patch S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-c",
+   "version": 2,
+   "typ": 41245,
+   "kat": "dach",
+   "name": "Step Terrace Stain S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-d",
+   "version": 1,
+   "typ": 41246,
+   "kat": "dach",
+   "name": "Step Terrace Drying Mat S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-e",
+   "version": 1,
+   "typ": 41247,
+   "kat": "dach",
+   "name": "Step Terrace Hatch S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-f",
+   "version": 2,
+   "typ": 41248,
+   "kat": "dach",
+   "name": "Step Terrace Board Game S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i",
+   "version": 1,
+   "typ": 41249,
+   "kat": "dach",
+   "name": "Step Terrace W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-a",
+   "version": 1,
+   "typ": 41250,
+   "kat": "dach",
+   "name": "Step Terrace Weeds W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-b",
+   "version": 1,
+   "typ": 41251,
+   "kat": "dach",
+   "name": "Step Terrace Patch W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-c",
+   "version": 2,
+   "typ": 41252,
+   "kat": "dach",
+   "name": "Step Terrace Stain W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-d",
+   "version": 1,
+   "typ": 41253,
+   "kat": "dach",
+   "name": "Step Terrace Drying Mat W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-e",
+   "version": 1,
+   "typ": 41254,
+   "kat": "dach",
+   "name": "Step Terrace Hatch W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-f",
+   "version": 2,
+   "typ": 41255,
+   "kat": "dach",
+   "name": "Step Terrace Board Game W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i",
+   "version": 1,
+   "typ": 41256,
+   "kat": "dach",
+   "name": "Step Terrace E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-a",
+   "version": 1,
+   "typ": 41257,
+   "kat": "dach",
+   "name": "Step Terrace Weeds E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-b",
+   "version": 1,
+   "typ": 41258,
+   "kat": "dach",
+   "name": "Step Terrace Patch E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-c",
+   "version": 2,
+   "typ": 41259,
+   "kat": "dach",
+   "name": "Step Terrace Stain E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-d",
+   "version": 1,
+   "typ": 41260,
+   "kat": "dach",
+   "name": "Step Terrace Drying Mat E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-e",
+   "version": 1,
+   "typ": 41261,
+   "kat": "dach",
+   "name": "Step Terrace Hatch E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-f",
+   "version": 2,
+   "typ": 41262,
+   "kat": "dach",
+   "name": "Step Terrace Board Game E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-r",
+   "version": 1,
+   "typ": 41263,
+   "kat": "dach",
+   "name": "Battlement N",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-r-a",
+   "version": 1,
+   "typ": 41264,
+   "kat": "dach",
+   "name": "Battlement N Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-r-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-r-b",
+   "version": 1,
+   "typ": 41265,
+   "kat": "dach",
+   "name": "Battlement N Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-r-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-rws",
+   "version": 1,
+   "typ": 41266,
+   "kat": "dach",
+   "name": "Battlement N Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-rws.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-rws-a",
+   "version": 1,
+   "typ": 41267,
+   "kat": "dach",
+   "name": "Battlement N Corner R Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-rws-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-rws-b",
+   "version": 1,
+   "typ": 41268,
+   "kat": "dach",
+   "name": "Battlement N Corner R Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-rws-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-rwn",
+   "version": 1,
+   "typ": 41269,
+   "kat": "dach",
+   "name": "Battlement N Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-rwn.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-rwn-a",
+   "version": 1,
+   "typ": 41270,
+   "kat": "dach",
+   "name": "Battlement N Corner L Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-rwn-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-j-rwn-b",
+   "version": 1,
+   "typ": 41271,
+   "kat": "dach",
+   "name": "Battlement N Corner L Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-j-rwn-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-r",
+   "version": 1,
+   "typ": 41272,
+   "kat": "dach",
+   "name": "Battlement S",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-r-a",
+   "version": 1,
+   "typ": 41273,
+   "kat": "dach",
+   "name": "Battlement S Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-r-b",
+   "version": 1,
+   "typ": 41274,
+   "kat": "dach",
+   "name": "Battlement S Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-rws",
+   "version": 1,
+   "typ": 41275,
+   "kat": "dach",
+   "name": "Battlement S Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-rws.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-rws-a",
+   "version": 1,
+   "typ": 41276,
+   "kat": "dach",
+   "name": "Battlement S Corner R Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-rws-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-rws-b",
+   "version": 1,
+   "typ": 41277,
+   "kat": "dach",
+   "name": "Battlement S Corner R Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-rws-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-rwn",
+   "version": 1,
+   "typ": 41278,
+   "kat": "dach",
+   "name": "Battlement S Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-rwn.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-rwn-a",
+   "version": 1,
+   "typ": 41279,
+   "kat": "dach",
+   "name": "Battlement S Corner L Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-rwn-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-j-rwn-b",
+   "version": 1,
+   "typ": 41280,
+   "kat": "dach",
+   "name": "Battlement S Corner L Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-j-rwn-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-r",
+   "version": 1,
+   "typ": 41281,
+   "kat": "dach",
+   "name": "Battlement W",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-r-a",
+   "version": 1,
+   "typ": 41282,
+   "kat": "dach",
+   "name": "Battlement W Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-r-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-r-b",
+   "version": 1,
+   "typ": 41283,
+   "kat": "dach",
+   "name": "Battlement W Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-r-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-rws",
+   "version": 1,
+   "typ": 41284,
+   "kat": "dach",
+   "name": "Battlement W Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-rws.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-rws-a",
+   "version": 1,
+   "typ": 41285,
+   "kat": "dach",
+   "name": "Battlement W Corner R Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-rws-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-rws-b",
+   "version": 1,
+   "typ": 41286,
+   "kat": "dach",
+   "name": "Battlement W Corner R Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-rws-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-rwn",
+   "version": 1,
+   "typ": 41287,
+   "kat": "dach",
+   "name": "Battlement W Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-rwn.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-rwn-a",
+   "version": 1,
+   "typ": 41288,
+   "kat": "dach",
+   "name": "Battlement W Corner L Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-rwn-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-auf-i-rwn-b",
+   "version": 1,
+   "typ": 41289,
+   "kat": "dach",
+   "name": "Battlement W Corner L Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-auf-i-rwn-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-r",
+   "version": 1,
+   "typ": 41290,
+   "kat": "dach",
+   "name": "Battlement E",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 41291,
+   "kat": "dach",
+   "name": "Battlement E Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 41292,
+   "kat": "dach",
+   "name": "Battlement E Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-rws",
+   "version": 1,
+   "typ": 41293,
+   "kat": "dach",
+   "name": "Battlement E Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-rws.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-rws-a",
+   "version": 1,
+   "typ": 41294,
+   "kat": "dach",
+   "name": "Battlement E Corner R Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-rws-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-rws-b",
+   "version": 1,
+   "typ": 41295,
+   "kat": "dach",
+   "name": "Battlement E Corner R Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-rws-b.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-rwn",
+   "version": 1,
+   "typ": 41296,
+   "kat": "dach",
+   "name": "Battlement E Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-rwn.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-rwn-a",
+   "version": 1,
+   "typ": 41297,
+   "kat": "dach",
+   "name": "Battlement E Corner L Worn",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-rwn-a.json"
+  },
+  {
+   "id": "bk-stufe-dach-ab-i-rwn-b",
+   "version": 1,
+   "typ": 41298,
+   "kat": "dach",
+   "name": "Battlement E Corner L Broken",
+   "status": "uebernommen",
+   "datei": "obj/bk-stufe-dach-ab-i-rwn-b.json"
+  },
+  {
+   "id": "bk-stufe-boden",
+   "version": 1,
+   "typ": 41299,
+   "kat": "boden",
+   "name": "Step House Floor",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden.json"
+  },
+  {
+   "id": "bk-stufe-boden-a",
+   "version": 1,
+   "typ": 41300,
+   "kat": "boden",
+   "name": "Step House Floor Worn",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden-a.json"
+  },
+  {
+   "id": "bk-stufe-boden-b",
+   "version": 1,
+   "typ": 41301,
+   "kat": "boden",
+   "name": "Step House Floor Patch",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden-b.json"
+  },
+  {
+   "id": "bk-stufe-boden-c",
+   "version": 1,
+   "typ": 41302,
+   "kat": "boden",
+   "name": "Step House Floor Crack",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden-c.json"
+  },
+  {
+   "id": "bk-stufe-boden-d",
+   "version": 1,
+   "typ": 41303,
+   "kat": "boden",
+   "name": "Step House Painted Floor",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden-d.json"
+  },
+  {
+   "id": "bk-stufe-boden-e",
+   "version": 1,
+   "typ": 41304,
+   "kat": "boden",
+   "name": "Step House Floor Pods",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden-e.json"
+  },
+  {
+   "id": "bk-stufe-boden-f",
+   "version": 1,
+   "typ": 41305,
+   "kat": "boden",
+   "name": "Step House Floor Pot",
+   "status": "skizze",
+   "datei": "obj/bk-stufe-boden-f.json"
+  },
+  {
+   "id": "tempel-klein-vorn-stufe",
+   "version": 2,
+   "typ": 41306,
+   "kat": "anlage",
+   "name": "Stair Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-stufe.json"
+  },
+  {
+   "id": "tempel-klein-hinten-stufe",
+   "version": 2,
+   "typ": 41307,
+   "kat": "anlage",
+   "name": "Stair Temple Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-stufe.json"
+  },
+  {
+   "id": "tempel-klein-vorn-stufe-i",
+   "version": 2,
+   "typ": 41308,
+   "kat": "anlage",
+   "name": "Stair Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-stufe-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-stufe-i",
+   "version": 2,
+   "typ": 41309,
+   "kat": "anlage",
+   "name": "Stair Temple Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-stufe-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-stufe",
+   "version": 2,
+   "typ": 41310,
+   "kat": "anlage",
+   "name": "Great Stair Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-stufe.json"
+  },
+  {
+   "id": "tempel-gross-hinten-stufe",
+   "version": 2,
+   "typ": 41311,
+   "kat": "anlage",
+   "name": "Great Stair Temple Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-stufe.json"
+  },
+  {
+   "id": "tempel-gross-vorn-stufe-i",
+   "version": 2,
+   "typ": 41312,
+   "kat": "anlage",
+   "name": "Great Stair Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-stufe-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-stufe-i",
+   "version": 2,
+   "typ": 41313,
+   "kat": "anlage",
+   "name": "Great Stair Temple Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-stufe-i.json"
   }
  ]
 }
