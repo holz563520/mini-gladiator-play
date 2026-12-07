@@ -12,7 +12,7 @@
 // Vorschläge (Regel 11, nur Darstellung): Tempo, STEH (Bude 3 s), DRIN (Vorstellung 15 s im Gebäude), 6 Schlenderpunkte. Notausschalter ?sb1b=0.
 (function(root){
 'use strict';
-var ST=64, WX=ST*9600, WY=ST*4800, KENNUNG=0x40000000, MAX=1536, MELD=9, TPF=20, STEH=60, DRIN=300, BUMMEL=6, SEK=20;
+var RAUS=4800, ST=64, WX=ST*9600, WY=ST*4800, KENNUNG=0x40000000, MAX=1536, MELD=9, TPF=20, STEH=60, DRIN=300, BUMMEL=6, SEK=20;
 var B_HIN=1, B_SCHLANGE=2;      // Zustände wie besucher.js (gehen bzw. stehen; drinnen und Sitzen gibt es hier nicht)
 var GEH=0, ANSTEHEN=1, IM_HAUS=2, STEHT=3, GEHT_HEIM=4, IM_THEATER=5;      // N12i1b: im Theater sichtbar (theatergaeste.js)
 var D_ESSEN=1, D_TRINKEN=2, D_LATRINE=4, D_ATTR=8;
@@ -25,6 +25,7 @@ var BW2AUS=!!(root.location&&/[?&]bw[02]=0/.test(root.location.search||''));
 var PAUSE=6, ABSCHNITT=6, MUEDE_AB=70, MUEDE_P=45, BEGEISTERT_P=25, BEGEISTERT_T=600, RAUSCH_P=30, RAUSCH_VON=1200, RAUSCH_BIS=2400, VICE_P=60, UMWEG_P=12, UMWEG_TORKEL=35, RAND=64;
 var GGM=null;function GG(){if(GGM)return GGM;if(root.AT3GANG)return GGM=root.AT3GANG;if(typeof module!=='undefined'&&module.exports)return GGM=require('./gang.js');try{importScripts('gang.js'+((root.location&&root.location.search)||''))}catch(e){return null}return GGM=root.AT3GANG||null}
 function bw2(){return !BW2AUS&&!!GG()}
+var SB23=!(root.location&&/[?&]sb23b=0/.test(root.location.search||''));      // SB23b (zweite Fassung, 07.12.2026): Eingang nach Erreichbarkeit, Figuren ohne Gast nach RAUS Ticks weg, Platz für neue Gäste
 var DX=[1,0,-1,0], DY=[0,1,0,-1];
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 // N12i1b: Theatergäste gehen sichtbar zu ihrem Platz (theatergaeste.js, nur Weltkern). hinein() statt IM_HAUS; Notausschalter ?n12i1b=0
@@ -67,10 +68,21 @@ function netz(z){var k=z.kb,B=BAU(),L=k.wege,M=new Map(),FX=[],FY=[],Q=[],i;
 function neben(x,y,w,h,qOk){var best=-1;for(var yy=y-1;yy<=y+h;yy++)for(var xx=x-1;xx<=x+w;xx++){var rand=xx===x-1||xx===x+w||yy===y-1||yy===y+h;if(!rand)continue;
   if((xx===x-1||xx===x+w)&&(yy===y-1||yy===y+h))continue;var j=S.M.get(key(um(xx),yy));if(j==null)continue;if(!S.Q[j])return j;if(qOk&&best<0)best=j}return best}
 function poi(f){if(f<0)return -1;var i=S.poi.indexOf(f);if(i>=0)return i;S.poi.push(f);S.dist.push(null);return S.poi.length-1}
+// SB23: Wegstücke (Zusammenhang ohne Queue Path) je Feld, dann je Kandidat: erreichbare Attraktionseingänge (Wegfeld neben dem Eingangshäuschen), dann Größe des Stücks
+function besterEingang(z,kand,P){var k=z.kb,C=new Int32Array(S.n).fill(-1),gr=[],i,c,d,q=[];
+ for(i=0;i<S.n;i++){if(S.Q[i]||C[i]>=0)continue;var nr=gr.length,m=0;C[i]=nr;q.length=0;q.push(i);for(var a=0;a<q.length;a++){c=q[a];m++;for(d=0;d<4;d++){var nb=S.NB[c*4+d];if(nb>=0&&C[nb]<0&&!S.Q[nb]){C[nb]=nr;q.push(nb)}}}gr.push(m)}
+ var att=new Int32Array(gr.length);P.attr.forEach(function(a){var b=k.bauten[a];if(!b||!b.ein)return;var e=neben(um(k.x0+b.ein[0]),k.y0+b.ein[1],1,1,true);if(e>=0&&C[e]>=0)att[C[e]]++});
+ var best=-1,bw=-1;kand.forEach(function(f){var g=C[f],w=att[g]*1e6+gr[g];if(w>bw){bw=w;best=f}});
+ // erreicht kein Kandidat eine Attraktion, ein anderes Stück aber schon: dessen erstes Feld (wie früher ohne Kandidaten das erste Feld der Parkwege)
+ var gb=-1,gw=0;for(i=0;i<gr.length;i++)if(att[i]*1e6+gr[i]>gw&&att[i]){gw=att[i]*1e6+gr[i];gb=i}
+ if(gb>=0&&(best<0||!att[C[best]]))for(i=0;i<S.n;i++)if(C[i]===gb)return i;return best}
 function ziele(z){var k=z.kb,B=BAU(),P=PBT().park(z),i,j;S.poi=[];S.dist=[];S.attr={};S.bude={essen:[],trinken:[],latrine:[]};S.bummel=[];S.tor=-1;
  // Parkeingang: Parkweg, der an einen fremden begehbaren Weg (Anschluss, Straße) grenzt; sonst das erste Feld der Parkwege
- for(i=0;i<S.n&&S.tor<0;i++){if(S.Q[i])continue;for(var d=0;d<4;d++){var X=um(S.FX[i]+DX[d]),Y=S.FY[i]+DY[d];if(S.M.has(key(X,Y)))continue;var wv=B.wegAt(z,X,Y);
-   if(B.wegTyp(z,X,Y)>0&&!(wv&&((wv>>6)&3)===3)&&!(wv&&(wv&7)===5)){S.tor=i;break}}}
+ // SB23: alle solchen Felder sind Kandidaten; genommen wird der, dessen Wegstück (ohne Queue Path) die meisten Attraktionen und Felder erreicht (vorher: der erste
+ // in der Bauliste, oft ein abgetrenntes Stück an einem eigenen Anschluss, dann wurden die Gäste zu jedem Ziel „hingestellt“). Notausschalter ?sb23b=0
+ var kand=[];for(i=0;i<S.n&&(SB23||!kand.length);i++){if(S.Q[i])continue;for(var d=0;d<4;d++){var X=um(S.FX[i]+DX[d]),Y=S.FY[i]+DY[d];if(S.M.has(key(X,Y)))continue;var wv=B.wegAt(z,X,Y);
+   if(B.wegTyp(z,X,Y)>0&&!(wv&&((wv>>6)&3)===3)&&!(wv&&(wv&7)===5)){kand.push(i);break}}}
+ if(SB23)S.tor=besterEingang(z,kand,P);else if(kand.length)S.tor=kand[0];
  if(S.tor<0&&S.n){var K0=S.M.get(key(k.wege[0],k.wege[1]));S.tor=K0!=null?K0:0}
  S.tor=poi(S.tor);
  P.attr.forEach(function(a){var b=k.bauten[a];if(!b||!b.ein)return;var ex=um(k.x0+b.ein[0]),ey=k.y0+b.ein[1],e=neben(ex,ey,1,1,true),o=b.aus?neben(um(k.x0+b.aus[0]),k.y0+b.aus[1],1,1,true):e;
@@ -130,6 +142,7 @@ function ankommen(z,v,t,o){var f=v.f;
  if(v.mode===GEH){v.ziel=-1;v.k++;if(S.bummel.indexOf(S.poi.indexOf(f))>=0){v.mode=STEHT;v.bis=z.tick+40+h100(z.seed>>>0,v.id,'s'+v.k)%160;v.bd=0;v.pz=v.gm===6?3:S.nah&&S.nah[f]?4:2}}}      // am Schlenderpunkt kurz stehen · BW2: umschauen, Müde setzen sich, an der Attraktion staunen
 function ausDerVorstellung(z,v){if(bw2()&&h100(z.seed>>>0,v.id,'bg')%100<BEGEISTERT_P)v.bg=z.tick+BEGEISTERT_T}      // BW2: einer von vieren kommt begeistert heraus. Der Rest hat Blut gesehen und will jetzt Grütze
 function takt(z,v,t,o){
+ if(SB23){if(o!=null)v.raus=0;else if(!v.raus)v.raus=z.tick;else if(z.tick-v.raus>RAUS){v.mode=-1;return}}      // SB23: vom Betrieb entlassen und nach RAUS Ticks noch im Park (hängt in einem Gebäude, Heimweg ohne Ende): weg, Platz frei
  if(v.mode===IM_THEATER){if(!DM(v)||DM(v).schritt(z,v,o==null)){v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1;ausDerVorstellung(z,v)}else return}      // N12i1b: zurück am Tor = Ausgangshäuschen
  if(o==null&&v.mode!==GEHT_HEIM){v.mode=GEHT_HEIM;v.ziel=S.tor;v.pz=0;v.bd=0}      // vom Betrieb entlassen: zum Eingang und weg
  if(v.mode===ANSTEHEN){var a=t.v[o+5];if(a>=0)return;if(t.v[o+3]&16&&!(v.erl&D_ATTR)){v.erl|=D_ATTR;hinein(z,v);return}v.mode=GEH;v.ziel=-1;v.f=S.poi[S.attr[v.a]?S.attr[v.a].ein:S.tor]}
@@ -159,6 +172,7 @@ function schritt(z){if(AUS||!z||!z.kb||!z.kb.stufe||!z.pbt||!PBT()||!BAU()||!z.b
  if(S.tick===z.tick)return;var t0=Date.now();pruefen(z);if(!S.n){S.fig.clear();return}
  var spring=S.tick<0||z.tick<S.tick||z.tick-S.tick>200;S.tick=z.tick;neuDiesenTakt=0;
  var t=z.pbt;if(!S.gi||S.giT!==t.v.length+':'+t.n+':'+(z.tick/SEK|0)){S.gi=gaeste(z);S.giT=t.v.length+':'+t.n+':'+(z.tick/SEK|0)}
+ if(SB23&&S.fig.size>=MAX){var frei=0;S.gi.forEach(function(o,id){if(!S.fig.has(id))frei++});if(frei){var ab=[];S.fig.forEach(function(v,id){if(ab.length<frei&&!S.gi.has(id)&&v.mode!==IM_THEATER&&!imFenster(z,S.FX[v.f],S.FY[v.f]))ab.push(id)});ab.forEach(function(id){S.fig.delete(id)})}}      // SB23: alle Plätze belegt: entlassene Gäste außerhalb des Bilds machen Platz
  S.gi.forEach(function(o,id){if(!S.fig.has(id)&&S.fig.size<MAX)S.fig.set(id,neuFigur(z,t,o))});
  var weg=[];S.fig.forEach(function(v,id){var o=S.gi.get(id);if(spring&&v.n>=0){v.f=v.n;v.n=-1}takt(z,v,t,o);if(v.mode===-1)weg.push(id)});
  weg.forEach(function(id){S.fig.delete(id)});S.ms=Date.now()-t0}
@@ -186,10 +200,21 @@ function wortVon(v){var G=GG(),m=v.mode;if(m===IM_THEATER||m===IM_HAUS)return 0;
  if(m===STEHT||m===PAUSE)return G.wort(v.gm,v.pz,v.ga,v.bd);
  return G.wort(v.gm,0,v.ga,m===GEHT_HEIM?11:0)}
 function zaehlen(){var c={alle:S.fig.size,gehen:0,schlange:0,drin:0,stehen:0,heim:0};S.fig.forEach(function(v){if(v.mode===ANSTEHEN)c.schlange++;else if(v.mode===IM_HAUS)c.drin++;else if(v.mode===IM_THEATER&&v.th&&v.th.tf){c.halle=(c.halle|0)+1;if(v.th.ph===1)c.stehenHalle=(c.stehenHalle|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.bd){c.bad=(c.bad|0)+1;if(v.th.ph===1)c.sitzenBad=(c.sitzenBad|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.ts){c.tierschau=(c.tierschau|0)+1;if(v.th.ph===1)c.stehenTierschau=(c.stehenTierschau|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.kg){c.grube=(c.grube|0)+1;if(v.th.ph===1)c.stehenGrube=(c.stehenGrube|0)+1}else if(v.mode===IM_THEATER){c.theater=(c.theater|0)+1;if(v.th&&v.th.ph===1)c.sitzen=(c.sitzen|0)+1}else if(v.mode===STEHT)c.stehen++;else if(v.mode===PAUSE){c.pause=(c.pause|0)+1;c['pz'+v.pz]=(c['pz'+v.pz]|0)+1}else if(v.mode===GEHT_HEIM)c.heim++;else c.gehen++});return c}
+// SB23: Befund für Tests (Weltkern-Frage 'parkgaeste'): Wegnetz, Ziele, Erreichbarkeit vom Eingang, Zustände der Figuren. Nur lesen, rechnet eine Breitensuche.
+function diagnose(z){if(!S.n)return{n:0,fig:S.fig.size};var D=new Int32Array(S.n).fill(-1),q=[],t=S.tor>=0?S.poi[S.tor]:-1,i,c,d;if(t>=0){D[t]=0;q.push(t)}
+ for(i=0;i<q.length;i++){c=q[i];for(d=0;d<4;d++){var nb=S.NB[c*4+d];if(nb>=0&&D[nb]<0&&!S.Q[nb]){D[nb]=D[c]+1;q.push(nb)}}}
+ function f(p){var x=S.poi[p];return x==null||x<0?null:[S.FX[x],S.FY[x],D[x]]}var A={},k=z&&z.kb,m={},nq=0;for(i=0;i<S.n;i++)if(S.Q[i])nq++;
+ for(var a in S.attr){var e=S.attr[a];A[a]={id:k&&k.bauten[a]&&k.bauten[a].id,ein:f(e.ein),aus:f(e.aus),lin:e.lin.length}}
+ S.fig.forEach(function(v){m[v.mode]=(m[v.mode]|0)+1});var t2=z&&z.pbt,an=0,ziel={};if(t2)for(i=0;i<t2.v.length;i+=7)if(t2.v[i+5]>=0){an++;ziel[t2.v[i+5]]=(ziel[t2.v[i+5]]|0)+1}
+ var grenz={},B=BAU(),kart=null;if(B&&z.bau){var x0=1e9,y0=1e9,x1=-1,y1=-1;for(i=0;i<S.n;i++){x0=Math.min(x0,S.FX[i]);x1=Math.max(x1,S.FX[i]);y0=Math.min(y0,S.FY[i]);y1=Math.max(y1,S.FY[i])}
+  if(x1-x0<200&&y1-y0<200){kart=[];for(var yy=y0-1;yy<=y1+1;yy++){var zl='';for(var xx=x0-1;xx<=x1+1;xx++){var j=S.M.get(key(um(xx),yy)),wv=B.wegAt(z,um(xx),yy);
+   zl+=j!=null?(S.Q[j]?'q':D[j]>=0?'o':'x'):wv?(((wv>>4)&3)!==3?'b':((wv>>6)&3)===3?'d':'w'):B.wegTyp(z,um(xx),yy)>0?'s':'.'}kart.push(zl)}}}
+ return{n:S.n,queue:nq,erreichbar:q.length,karte:kart,tor:f(S.tor),attr:A,bude:{essen:S.bude.essen.map(f),trinken:S.bude.trinken.map(f),latrine:S.bude.latrine.map(f)},bummel:S.bummel.map(f),
+  fig:S.fig.size,modi:m,gaeste:t2?t2.v.length/7:0,anstehen:an,ziel:ziel,x0:k&&k.x0,y0:k&&k.y0,ms:S.ms}}
 function figur(id){return S.fig.get(id)||null}
 function lageFeld(v){return v&&v.f>=0?[S.FX[v.f],S.FY[v.f]]:null}
-var PG={KENNUNG:KENNUNG,MELD:MELD,schritt:schritt,meld:meld,zaehlen:zaehlen,figur:figur,lageFeld:lageFeld,ist:function(id){return id>=KENNUNG},
+var PG={KENNUNG:KENNUNG,MELD:MELD,diagnose:diagnose,schritt:schritt,meld:meld,zaehlen:zaehlen,figur:figur,lageFeld:lageFeld,ist:function(id){return id>=KENNUNG},
  netz:function(){return{n:S.n,tor:S.tor>=0?S.poi[S.tor]:-1,attr:S.attr,bude:S.bude,bummel:S.bummel.length,ms:S.ms}},feld:function(i){return[S.FX[i],S.FY[i],S.Q[i]]},
- neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu();if(root.AT3KAMPFGRUBEGAESTE)root.AT3KAMPFGRUBEGAESTE.neu();if(root.AT3TOTENHALLEGAESTE)root.AT3TOTENHALLEGAESTE.neu();if(root.AT3SKLAVENMARKTGAESTE)root.AT3SKLAVENMARKTGAESTE.neu();if(root.AT3BADGAESTE)root.AT3BADGAESTE.neu();var TS=TSM||root.AT3TIERSCHAU;if(TS)TS.gaeste.neu()},an:function(x){AUS=!x},bw2:function(x){BW2AUS=!x},PAUSE:PAUSE};      // BW2: bw2(false) wie ?bw2=0 (für Tests)
+ neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu();if(root.AT3KAMPFGRUBEGAESTE)root.AT3KAMPFGRUBEGAESTE.neu();if(root.AT3TOTENHALLEGAESTE)root.AT3TOTENHALLEGAESTE.neu();if(root.AT3SKLAVENMARKTGAESTE)root.AT3SKLAVENMARKTGAESTE.neu();if(root.AT3BADGAESTE)root.AT3BADGAESTE.neu();var TS=TSM||root.AT3TIERSCHAU;if(TS)TS.gaeste.neu()},an:function(x){AUS=!x},bw2:function(x){BW2AUS=!x},PAUSE:PAUSE,sb23:function(x){SB23=!!x},RAUS:RAUS,MAX:MAX};      // BW2: bw2(false) wie ?bw2=0 (für Tests)
 if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARKGAESTE=PG;
 })(typeof self!=='undefined'?self:this);
