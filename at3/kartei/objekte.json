@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 40055,
+ "typMax": 41138,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -58575,6 +58575,1257 @@
    "name": "Domed Cistern A",
    "status": "uebernommen",
    "datei": "obj/wueste-zisterne-a.json"
+  },
+  {
+   "id": "bk-pagode-wand",
+   "version": 1,
+   "typ": 41000,
+   "kat": "wand",
+   "name": "Pagoda Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand.json"
+  },
+  {
+   "id": "bk-pagode-wand-a",
+   "version": 1,
+   "typ": 41001,
+   "kat": "wand",
+   "name": "Pagoda Wall Patched",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-a.json"
+  },
+  {
+   "id": "bk-pagode-wand-b",
+   "version": 1,
+   "typ": 41002,
+   "kat": "wand",
+   "name": "Pagoda Wall Talismans",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-b.json"
+  },
+  {
+   "id": "bk-pagode-wand-c",
+   "version": 1,
+   "typ": 41003,
+   "kat": "wand",
+   "name": "Pagoda Wall Vent",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-c.json"
+  },
+  {
+   "id": "bk-pagode-wand-d",
+   "version": 1,
+   "typ": 41004,
+   "kat": "wand",
+   "name": "Pagoda Wall Niche",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-d.json"
+  },
+  {
+   "id": "bk-pagode-wand-e",
+   "version": 1,
+   "typ": 41005,
+   "kat": "wand",
+   "name": "Pagoda Wall Tally",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-e.json"
+  },
+  {
+   "id": "bk-pagode-wand-f",
+   "version": 1,
+   "typ": 41006,
+   "kat": "wand",
+   "name": "Pagoda Wall Boarded",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-f.json"
+  },
+  {
+   "id": "bk-pagode-tuer",
+   "version": 1,
+   "typ": 41007,
+   "kat": "wand",
+   "name": "Pagoda Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer.json"
+  },
+  {
+   "id": "bk-pagode-tuer-a",
+   "version": 1,
+   "typ": 41008,
+   "kat": "wand",
+   "name": "Pagoda Door Ajar",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer-a.json"
+  },
+  {
+   "id": "bk-pagode-tuer-b",
+   "version": 1,
+   "typ": 41009,
+   "kat": "wand",
+   "name": "Pagoda Door Charms",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer-b.json"
+  },
+  {
+   "id": "bk-pagode-tuer-c",
+   "version": 1,
+   "typ": 41010,
+   "kat": "wand",
+   "name": "Pagoda Door Chime",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer-c.json"
+  },
+  {
+   "id": "bk-pagode-tuer-d",
+   "version": 1,
+   "typ": 41011,
+   "kat": "wand",
+   "name": "Pagoda Door Barred",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer-d.json"
+  },
+  {
+   "id": "bk-pagode-tuer-e",
+   "version": 1,
+   "typ": 41012,
+   "kat": "wand",
+   "name": "Pagoda Door Offerings",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer-e.json"
+  },
+  {
+   "id": "bk-pagode-tuer-f",
+   "version": 1,
+   "typ": 41013,
+   "kat": "wand",
+   "name": "Pagoda Door Eye",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-tuer-f.json"
+  },
+  {
+   "id": "bk-pagode-fenster",
+   "version": 1,
+   "typ": 41014,
+   "kat": "wand",
+   "name": "Pagoda Upper Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster.json"
+  },
+  {
+   "id": "bk-pagode-fenster-a",
+   "version": 1,
+   "typ": 41015,
+   "kat": "wand",
+   "name": "Pagoda Window Torn",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster-a.json"
+  },
+  {
+   "id": "bk-pagode-fenster-b",
+   "version": 1,
+   "typ": 41016,
+   "kat": "wand",
+   "name": "Pagoda Window Shutter",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster-b.json"
+  },
+  {
+   "id": "bk-pagode-fenster-c",
+   "version": 1,
+   "typ": 41017,
+   "kat": "wand",
+   "name": "Pagoda Window Scroll",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster-c.json"
+  },
+  {
+   "id": "bk-pagode-fenster-d",
+   "version": 1,
+   "typ": 41018,
+   "kat": "wand",
+   "name": "Pagoda Window Flags",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster-d.json"
+  },
+  {
+   "id": "bk-pagode-fenster-e",
+   "version": 1,
+   "typ": 41019,
+   "kat": "wand",
+   "name": "Pagoda Window Pine",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster-e.json"
+  },
+  {
+   "id": "bk-pagode-fenster-f",
+   "version": 1,
+   "typ": 41020,
+   "kat": "wand",
+   "name": "Pagoda Window Cloud",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-fenster-f.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben",
+   "version": 1,
+   "typ": 41021,
+   "kat": "wand",
+   "name": "Pagoda Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben-a",
+   "version": 1,
+   "typ": 41022,
+   "kat": "wand",
+   "name": "Pagoda Upper Wall Patched",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben-a.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben-b",
+   "version": 1,
+   "typ": 41023,
+   "kat": "wand",
+   "name": "Pagoda Upper Wall Flags",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben-b.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben-c",
+   "version": 1,
+   "typ": 41024,
+   "kat": "wand",
+   "name": "Pagoda Upper Wall Hoist",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben-c.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben-d",
+   "version": 1,
+   "typ": 41025,
+   "kat": "wand",
+   "name": "Pagoda Vow Board",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben-d.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben-e",
+   "version": 1,
+   "typ": 41026,
+   "kat": "wand",
+   "name": "Pagoda Upper Wall Cloud",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben-e.json"
+  },
+  {
+   "id": "bk-pagode-wand-oben-f",
+   "version": 1,
+   "typ": 41027,
+   "kat": "wand",
+   "name": "Pagoda Birdhouse",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-wand-oben-f.json"
+  },
+  {
+   "id": "bk-pagode-giebel",
+   "version": 1,
+   "typ": 41028,
+   "kat": "wand",
+   "name": "Pagoda Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel.json"
+  },
+  {
+   "id": "bk-pagode-giebel-a",
+   "version": 1,
+   "typ": 41029,
+   "kat": "wand",
+   "name": "Pagoda Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-a.json"
+  },
+  {
+   "id": "bk-pagode-giebel-b",
+   "version": 1,
+   "typ": 41030,
+   "kat": "wand",
+   "name": "Pagoda Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-b.json"
+  },
+  {
+   "id": "bk-pagode-giebel-c",
+   "version": 1,
+   "typ": 41031,
+   "kat": "wand",
+   "name": "Pagoda Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-c.json"
+  },
+  {
+   "id": "bk-pagode-giebel-d",
+   "version": 1,
+   "typ": 41032,
+   "kat": "wand",
+   "name": "Pagoda Gable D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-d.json"
+  },
+  {
+   "id": "bk-pagode-giebel-e",
+   "version": 1,
+   "typ": 41033,
+   "kat": "wand",
+   "name": "Pagoda Gable E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-e.json"
+  },
+  {
+   "id": "bk-pagode-giebel-f",
+   "version": 1,
+   "typ": 41034,
+   "kat": "wand",
+   "name": "Pagoda Gable F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-f.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf",
+   "version": 1,
+   "typ": 41035,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf-a",
+   "version": 1,
+   "typ": 41036,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf-a.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf-b",
+   "version": 1,
+   "typ": 41037,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf-b.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf-c",
+   "version": 1,
+   "typ": 41038,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf-c.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf-d",
+   "version": 1,
+   "typ": 41039,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf-d.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf-e",
+   "version": 1,
+   "typ": 41040,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf-e.json"
+  },
+  {
+   "id": "bk-pagode-giebel-auf-f",
+   "version": 1,
+   "typ": 41041,
+   "kat": "wand",
+   "name": "Pagoda Gable Rising F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-auf-f.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab",
+   "version": 1,
+   "typ": 41042,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab-a",
+   "version": 1,
+   "typ": 41043,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling A",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab-a.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab-b",
+   "version": 1,
+   "typ": 41044,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling B",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab-b.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab-c",
+   "version": 1,
+   "typ": 41045,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling C",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab-c.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab-d",
+   "version": 1,
+   "typ": 41046,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling D",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab-d.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab-e",
+   "version": 1,
+   "typ": 41047,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab-e.json"
+  },
+  {
+   "id": "bk-pagode-giebel-ab-f",
+   "version": 1,
+   "typ": 41048,
+   "kat": "wand",
+   "name": "Pagoda Gable Falling F",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-giebel-ab-f.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach",
+   "version": 1,
+   "typ": 41049,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach-a",
+   "version": 1,
+   "typ": 41050,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat Moss",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach-a.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach-b",
+   "version": 1,
+   "typ": 41051,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat Relaid",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach-b.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach-c",
+   "version": 1,
+   "typ": 41052,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat Needles",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach-c.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach-d",
+   "version": 1,
+   "typ": 41053,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat Hole",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach-d.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach-e",
+   "version": 1,
+   "typ": 41054,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat Patch",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach-e.json"
+  },
+  {
+   "id": "bk-pagode-dach-flach-f",
+   "version": 1,
+   "typ": 41055,
+   "kat": "dach",
+   "name": "Pagoda Roof Flat Slipped",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-flach-f.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j",
+   "version": 1,
+   "typ": 41056,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-a",
+   "version": 1,
+   "typ": 41057,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J Moss",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-b",
+   "version": 1,
+   "typ": 41058,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J Relaid",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-c",
+   "version": 1,
+   "typ": 41059,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J Needles",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-d",
+   "version": 1,
+   "typ": 41060,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J Hole",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-e",
+   "version": 1,
+   "typ": 41061,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J Patch",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-f",
+   "version": 1,
+   "typ": 41062,
+   "kat": "dach",
+   "name": "Pagoda Roof Up J Slipped",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j",
+   "version": 1,
+   "typ": 41063,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-a",
+   "version": 1,
+   "typ": 41064,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J Moss",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-b",
+   "version": 1,
+   "typ": 41065,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J Relaid",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-c",
+   "version": 1,
+   "typ": 41066,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J Needles",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-d",
+   "version": 1,
+   "typ": 41067,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J Hole",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-e",
+   "version": 1,
+   "typ": 41068,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J Patch",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-f",
+   "version": 1,
+   "typ": 41069,
+   "kat": "dach",
+   "name": "Pagoda Roof Down J Slipped",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i",
+   "version": 1,
+   "typ": 41070,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-a",
+   "version": 1,
+   "typ": 41071,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I Moss",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-b",
+   "version": 1,
+   "typ": 41072,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I Relaid",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-c",
+   "version": 1,
+   "typ": 41073,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I Needles",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-d",
+   "version": 1,
+   "typ": 41074,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I Hole",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-e",
+   "version": 1,
+   "typ": 41075,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I Patch",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-f",
+   "version": 1,
+   "typ": 41076,
+   "kat": "dach",
+   "name": "Pagoda Roof Up I Slipped",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i",
+   "version": 1,
+   "typ": 41077,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-a",
+   "version": 1,
+   "typ": 41078,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I Moss",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-b",
+   "version": 1,
+   "typ": 41079,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I Relaid",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-c",
+   "version": 1,
+   "typ": 41080,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I Needles",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-d",
+   "version": 1,
+   "typ": 41081,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I Hole",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-e",
+   "version": 1,
+   "typ": 41082,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I Patch",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-f",
+   "version": 1,
+   "typ": 41083,
+   "kat": "dach",
+   "name": "Pagoda Roof Down I Slipped",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-r",
+   "version": 1,
+   "typ": 41084,
+   "kat": "dach",
+   "name": "Pagoda Up J Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-k",
+   "version": 1,
+   "typ": 41085,
+   "kat": "dach",
+   "name": "Pagoda Up J Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-s",
+   "version": 1,
+   "typ": 41086,
+   "kat": "dach",
+   "name": "Pagoda Up J Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-n",
+   "version": 1,
+   "typ": 41087,
+   "kat": "dach",
+   "name": "Pagoda Up J Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-rs",
+   "version": 1,
+   "typ": 41088,
+   "kat": "dach",
+   "name": "Pagoda Up J Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-rn",
+   "version": 1,
+   "typ": 41089,
+   "kat": "dach",
+   "name": "Pagoda Up J Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-ks",
+   "version": 1,
+   "typ": 41090,
+   "kat": "dach",
+   "name": "Pagoda Up J Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-kn",
+   "version": 1,
+   "typ": 41091,
+   "kat": "dach",
+   "name": "Pagoda Up J Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-rws",
+   "version": 1,
+   "typ": 41092,
+   "kat": "dach",
+   "name": "Pagoda Up J Hip Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-rws.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-rwn",
+   "version": 1,
+   "typ": 41093,
+   "kat": "dach",
+   "name": "Pagoda Up J Hip Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-rwn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-r",
+   "version": 1,
+   "typ": 41094,
+   "kat": "dach",
+   "name": "Pagoda Down J Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-k",
+   "version": 1,
+   "typ": 41095,
+   "kat": "dach",
+   "name": "Pagoda Down J Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-s",
+   "version": 1,
+   "typ": 41096,
+   "kat": "dach",
+   "name": "Pagoda Down J Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-n",
+   "version": 1,
+   "typ": 41097,
+   "kat": "dach",
+   "name": "Pagoda Down J Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-rs",
+   "version": 1,
+   "typ": 41098,
+   "kat": "dach",
+   "name": "Pagoda Down J Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-rn",
+   "version": 1,
+   "typ": 41099,
+   "kat": "dach",
+   "name": "Pagoda Down J Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-ks",
+   "version": 1,
+   "typ": 41100,
+   "kat": "dach",
+   "name": "Pagoda Down J Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-kn",
+   "version": 1,
+   "typ": 41101,
+   "kat": "dach",
+   "name": "Pagoda Down J Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-rws",
+   "version": 1,
+   "typ": 41102,
+   "kat": "dach",
+   "name": "Pagoda Down J Hip Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-rws.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-rwn",
+   "version": 1,
+   "typ": 41103,
+   "kat": "dach",
+   "name": "Pagoda Down J Hip Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-rwn.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-r",
+   "version": 1,
+   "typ": 41104,
+   "kat": "dach",
+   "name": "Pagoda Up I Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-k",
+   "version": 1,
+   "typ": 41105,
+   "kat": "dach",
+   "name": "Pagoda Up I Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-s",
+   "version": 1,
+   "typ": 41106,
+   "kat": "dach",
+   "name": "Pagoda Up I Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-n",
+   "version": 1,
+   "typ": 41107,
+   "kat": "dach",
+   "name": "Pagoda Up I Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-rs",
+   "version": 1,
+   "typ": 41108,
+   "kat": "dach",
+   "name": "Pagoda Up I Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-rn",
+   "version": 1,
+   "typ": 41109,
+   "kat": "dach",
+   "name": "Pagoda Up I Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-ks",
+   "version": 1,
+   "typ": 41110,
+   "kat": "dach",
+   "name": "Pagoda Up I Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-kn",
+   "version": 1,
+   "typ": 41111,
+   "kat": "dach",
+   "name": "Pagoda Up I Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-rws",
+   "version": 1,
+   "typ": 41112,
+   "kat": "dach",
+   "name": "Pagoda Up I Hip Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-rws.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-rwn",
+   "version": 1,
+   "typ": 41113,
+   "kat": "dach",
+   "name": "Pagoda Up I Hip Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-rwn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-r",
+   "version": 1,
+   "typ": 41114,
+   "kat": "dach",
+   "name": "Pagoda Down I Eave",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-k",
+   "version": 1,
+   "typ": 41115,
+   "kat": "dach",
+   "name": "Pagoda Down I Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-s",
+   "version": 1,
+   "typ": 41116,
+   "kat": "dach",
+   "name": "Pagoda Down I Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-n",
+   "version": 1,
+   "typ": 41117,
+   "kat": "dach",
+   "name": "Pagoda Down I Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-rs",
+   "version": 1,
+   "typ": 41118,
+   "kat": "dach",
+   "name": "Pagoda Down I Eave+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-rn",
+   "version": 1,
+   "typ": 41119,
+   "kat": "dach",
+   "name": "Pagoda Down I Eave+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-ks",
+   "version": 1,
+   "typ": 41120,
+   "kat": "dach",
+   "name": "Pagoda Down I Ridge+Gable R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-kn",
+   "version": 1,
+   "typ": 41121,
+   "kat": "dach",
+   "name": "Pagoda Down I Ridge+Gable L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-rws",
+   "version": 1,
+   "typ": 41122,
+   "kat": "dach",
+   "name": "Pagoda Down I Hip Corner R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-rws.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-rwn",
+   "version": 1,
+   "typ": 41123,
+   "kat": "dach",
+   "name": "Pagoda Down I Hip Corner L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-rwn.json"
+  },
+  {
+   "id": "bk-pagode-boden",
+   "version": 1,
+   "typ": 41124,
+   "kat": "boden",
+   "name": "Cloister Gravel",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden.json"
+  },
+  {
+   "id": "bk-pagode-boden-a",
+   "version": 1,
+   "typ": 41125,
+   "kat": "boden",
+   "name": "Cloister Gravel Stone",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden-a.json"
+  },
+  {
+   "id": "bk-pagode-boden-b",
+   "version": 1,
+   "typ": 41126,
+   "kat": "boden",
+   "name": "Cloister Gravel Path",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden-b.json"
+  },
+  {
+   "id": "bk-pagode-boden-c",
+   "version": 1,
+   "typ": 41127,
+   "kat": "boden",
+   "name": "Cloister Gravel Moss",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden-c.json"
+  },
+  {
+   "id": "bk-pagode-boden-d",
+   "version": 1,
+   "typ": 41128,
+   "kat": "boden",
+   "name": "Cloister Basin",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden-d.json"
+  },
+  {
+   "id": "bk-pagode-boden-e",
+   "version": 1,
+   "typ": 41129,
+   "kat": "boden",
+   "name": "Cloister Raked Circle",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden-e.json"
+  },
+  {
+   "id": "bk-pagode-boden-f",
+   "version": 1,
+   "typ": 41130,
+   "kat": "boden",
+   "name": "Cloister Forgotten Rake",
+   "status": "skizze",
+   "datei": "obj/bk-pagode-boden-f.json"
+  },
+  {
+   "id": "tempel-klein-vorn-pagode",
+   "version": 1,
+   "typ": 41131,
+   "kat": "anlage",
+   "name": "Cloud Shrine of Hesk",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-pagode.json"
+  },
+  {
+   "id": "tempel-klein-hinten-pagode",
+   "version": 1,
+   "typ": 41132,
+   "kat": "anlage",
+   "name": "Cloud Shrine Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-pagode.json"
+  },
+  {
+   "id": "tempel-klein-vorn-pagode-i",
+   "version": 1,
+   "typ": 41133,
+   "kat": "anlage",
+   "name": "Cloud Shrine of Hesk I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-pagode-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-pagode-i",
+   "version": 1,
+   "typ": 41134,
+   "kat": "anlage",
+   "name": "Cloud Shrine Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-pagode-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-pagode",
+   "version": 1,
+   "typ": 41135,
+   "kat": "anlage",
+   "name": "Great Cloister Pagoda",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-pagode.json"
+  },
+  {
+   "id": "tempel-gross-hinten-pagode",
+   "version": 1,
+   "typ": 41136,
+   "kat": "anlage",
+   "name": "Great Pagoda Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-pagode.json"
+  },
+  {
+   "id": "tempel-gross-vorn-pagode-i",
+   "version": 1,
+   "typ": 41137,
+   "kat": "anlage",
+   "name": "Great Cloister Pagoda I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-pagode-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-pagode-i",
+   "version": 1,
+   "typ": 41138,
+   "kat": "anlage",
+   "name": "Great Pagoda Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-pagode-i.json"
   }
  ]
 }

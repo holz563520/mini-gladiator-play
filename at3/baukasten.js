@@ -275,6 +275,8 @@ function setzenAuftrag(L,hole,dachform,ohneWiese){
  function vorhanden(id){if(vorh[id]===undefined)vorh[id]=!!hole(id);return vorh[id]}
  function rand(D,i,j,form){var id=teil(D.t),R={id:id,x:0,y:0};if(D.t==='dach-flach'||!FIRST[D.t])return R;
   var f=FIRST[D.t],hang=D.d===0?'r':'',nb=zelle(L,i+f[0],j+f[1]);
+  // N6d2 (Thomas 07.12.2026): geschwungene Walmecke „-rws“/„-rwn“ nur, wenn der Satz sie hat (Pagoden); andere Sätze bleiben unverändert
+  if(form==='walm'&&hang==='r'){var lj=D.t.slice(-1)==='j',wsd=zelle(L,i+(lj?1:0),j+(lj?0:1))!=='b'?'s':zelle(L,i-(lj?1:0),j-(lj?0:1))!=='b'?'n':'';if(wsd&&vorhanden(id+'-rw'+wsd)){R.id=id+'-rw'+wsd;R.y=UEBER;return R}}
   if(!hang&&nb==='b'&&dachFeld(L,form,i+f[0],j+f[1]).t!==D.t)hang='k';
   var ai=L.achse==='i',side=form==='sattel'?(zelle(L,i+(ai?1:0),j+(ai?0:1))!=='b'?'s':zelle(L,i-(ai?1:0),j-(ai?0:1))!=='b'?'n':''):'';
   var tries=[hang+side,hang,side],k,t;
