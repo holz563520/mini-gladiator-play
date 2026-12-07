@@ -634,6 +634,7 @@
   "att.grund.not_at_gate": "The hut belongs in front of the gate on the south side. Tap there and it finds its door.",
   "att.grund.not_at_street": "The hut belongs at a road. Nobody buys a ticket in the middle of a meadow.",
   "att.grund.gate_front": "That field is in front of a gate door. Leave it for the queue or the way out.",
+  "att.grund.next_to_kiosk": "Too close to the other kiosk. Leave at least one field between entrance and exit, or the queue and the way out block each other.",
   "att.grund.small_arena": "This old game keeps its little arena. Big arenas come with new games only.",
   "att.grund.occupied": "Something is already there: a building, the market, the medicus or the other hut.",
   "att.grund.no_world": "The world is not ready yet.",

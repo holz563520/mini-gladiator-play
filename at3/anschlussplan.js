@@ -24,7 +24,7 @@ function ATT(){return root.AT3ATT||(typeof module!=='undefined'&&module.exports?
 function GRG(){return root.AT3REGELN||(typeof module!=='undefined'&&module.exports?require('./gebaeuderegeln.js'):null)}
 function GES(){return root.AT3GEST||(typeof module!=='undefined'&&module.exports?require('./gestaltung.js'):null)}
 function ARN(){return root.AT3ARENA||(typeof module!=='undefined'&&module.exports?require('./arena.js'):null)}      // SB7: Häuschen versetzen wie arenaHaus
-var AUS=!!(root.location&&/[?&]n12gb=0/.test(root.location.search||'')), SB7=!(root.location&&/[?&]sb7=0/.test(root.location.search||'')), SB18=!(root.location&&/[?&]sb18=0/.test(root.location.search||''));
+var AUS=!!(root.location&&/[?&]n12gb=0/.test(root.location.search||'')), SB7=!(root.location&&/[?&]sb7=0/.test(root.location.search||'')), SB18=!(root.location&&/[?&]sb18=0/.test(root.location.search||'')), SB26=!(root.location&&/[?&]sb26=0/.test(root.location.search||''));
 var ST=64, WX=ST*9600, WY=ST*4800, DX=[0,-1,0,1], DY=[-1,0,1,0], MAX_BESUCH=6144, MAX_LANG=64, MIN_Q=8;
 var FREI=0, W=1, Q=2, SPERR=3, BAUM=4, DW=5, RODEN=1;      // SB18: DW = Dienstweg (für Gäste kein Weg)      // SB7: BAUM = Baum im Weg (wird für den Anschluss gefällt), RODEN = Gold je Baum (Vorschlag)
 function fk(a){return a===FREI?1:a===BAUM&&SB7?2:-1}
@@ -70,7 +70,7 @@ function stuecke(F){var S=[],i=0;while(i<F.length){var x0=F[i],y0=F[i+1],j=i+2,a
 // Gesucht wird wie die Schlange bzw. der Weg selbst; das Häuschen kommt neben das letzte Feld, nie auf ein Feld der Kette oder ein geplantes Feld.
 function aufKette(V,kx,nk){var c=kx;while(c>=0){if(c===nk)return true;c=V.get(c)}return false}
 function hausPlatz(z,rec,art,f,P,anders,min,frei){return function(X,Y,kx,V){if(min){var n=0,c=kx;while(c>=0){n++;c=V.get(c)}if(n<min)return false}for(var s=0;s<4;s++){var nx=um(X+DX[s]),ny=Y+DY[s],nk=k(nx,ny);
-  if(f(nx,ny)!==FREI||P.has(nk)||aufKette(V,kx,nk)||(anders&&anders[0]===nx&&anders[1]===ny))continue;
+  if(f(nx,ny)!==FREI||P.has(nk)||aufKette(V,kx,nk)||(anders&&(SB26?Math.abs(rel(nx,anders[0]))<=1&&Math.abs(ny-anders[1])<=1:anders[0]===nx&&anders[1]===ny)))continue;      // SB26: nicht neben das andere Häuschen (auch das schon versetzte)
   if(SB18&&!frei&&!besucherNeben(f,P,nx,ny))continue;      // SB18: nicht nur an einem Dienstweg
   var h=ATT().hausPruefen(z,rec,art,nx,ny,frei);if(h.ok){V.platz=[h.x,h.y,h.seite,frei?1:0];return true}}return false}}
 function besucherNeben(f,P,X,Y){for(var s=0;s<4;s++){var nx=um(X+DX[s]),ny=Y+DY[s];if(f(nx,ny)===W&&!P.has(k(nx,ny)))return true}return false}
@@ -185,6 +185,6 @@ function planKb(z,ziel){if(KB_AUS)return{aus:true};var id=kbId(ziel),kb=z.kb,b=n
 var planTuer0=planTuer,tuerOk0=tuerOk;
 tuerOk=function(ziel){return kbId(ziel)?!KB_AUS:tuerOk0(ziel)};
 planTuer=function(z,ziel){return kbId(ziel)?planKb(z,ziel):planTuer0(z,ziel)};
-var AN={sb7:function(v){SB7=!!v},sb18:function(v){SB18=!!v},GRUENDE:GRUENDE,planTuer:planTuer,planKb:planKb,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
+var AN={sb7:function(v){SB7=!!v},sb18:function(v){SB18=!!v},sb26:function(v){SB26=!!v},GRUENDE:GRUENDE,planTuer:planTuer,planKb:planKb,TUER:TUER,ARTEN:ARTEN,BYTE:BYTE,MAX_BESUCH:MAX_BESUCH,MAX_LANG:MAX_LANG,plan:plan,bauen:bauen,anfrage:anfrage,stuecke:stuecke,an:function(v){AUS=!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=AN;else root.AT3ANSCHLUSS=AN;
 })(typeof self!=='undefined'?self:this);

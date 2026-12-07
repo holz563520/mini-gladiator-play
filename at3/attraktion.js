@@ -17,7 +17,8 @@
 'use strict';
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function GRG(){return root.AT3REGELN||(typeof module!=='undefined'&&module.exports?require('./gebaeuderegeln.js'):null)}
-var SB6=!(root.location&&/[?&]sb6=0/.test(root.location.search||''));      // SB6: Fels im Fußabdruck räumen, nächste freie Stelle vorschlagen
+var SB6=!(root.location&&/[?&]sb6=0/.test(root.location.search||''));
+var SB26=!(root.location&&/[?&]sb26=0/.test(root.location.search||''));      // SB26: Ein- und Ausgangshäuschen nie auf Nachbarfeldern (auch schräg), sonst sperren sich Schlange und Weg vom Tor      // SB6: Fels im Fußabdruck räumen, nächste freie Stelle vorschlagen
 var TOR=!(root.location&&/[?&]n12cb=0/.test(root.location.search||'')), N12H2=!(root.location&&/[?&]n12h2=0/.test(root.location.search||''));      // N12h2: freie Stelle ohne Tor auf dem Weg
       // N12cb: Tormodus für neu gesetzte Anlagen mit Tor
 var ST=64, WX=ST*9600, WY=ST*4800, MAX_SCHLANGE=256, WEG_Q=5;
@@ -107,6 +108,7 @@ function hausPruefen(z,rec,art,X,Y,frei){if(HAUS.indexOf(art)<0)return{ok:false,
 function hausTor(z,rec,art,X,Y,frei){var alt=rec[art],ander=rec[art==='ein'?'aus':'ein'],tv=torVor(rec),C=new Map(),s;if(alt&&alt[0]===X&&alt[1]===Y)return{ok:false,grund:'nothing'};
  if(innen(rec,X,Y)||(ander&&ander[0]===X&&ander[1]===Y))return{ok:false,grund:'occupied',x:X,y:Y};
  for(s=0;s<2;s++)if(tv[s][0]===X&&tv[s][1]===Y)return{ok:false,grund:'gate_front',x:X,y:Y};
+ if(SB26&&ander&&Math.abs(rel(ander[0],X))<=1&&Math.abs(ander[1]-Y)<=1)return{ok:false,grund:'next_to_kiosk',x:X,y:Y};      // SB26
  if(!frei&&!amWeg(z,rec,X,Y,-1,C))return{ok:false,grund:'not_at_street',x:X,y:Y};
  var g=BAU().anlageBoden(z,X,Y,C,0,SB6);if(typeof g==='string')return{ok:false,grund:g,x:X,y:Y};if(g[1]-g[0]>1)return{ok:false,grund:'too_steep',x:X,y:Y};
  var t=tv[art==='ein'?0:1],dx=rel(t[0],X),dy=t[1]-Y;s=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2);
@@ -179,6 +181,6 @@ function kurz(rec){if(!rec)return null;var A=ANLAGEN[rec.typ];return{typ:rec.typ
  offen:rec.offen,grund:rec.grund,schlange:rec.schlange,ende:rec.ende?rec.ende.slice():null,m:rec.m|0,tor:torVor(rec)}}      // N12cb: tor = Felder vor Tür IN/OUT (Tormodus), sonst null
 
 var AT={ANLAGEN:ANLAGEN,MAX_SCHLANGE:MAX_SCHLANGE,WEG_Q:WEG_Q,neu:neu,felder:felder,innen:innen,seite:seite,pruefen:pruefen,setzen:setzen,wechseln:wechseln,hausPruefen:hausPruefen,hausSetzen:hausSetzen,
- zustand:zustand,kette:kette,torVor:torVor,frei:frei,sb6An:function(v){if(v!=null)SB6=!!v;return SB6},n12h2An:function(v){if(v!=null)N12H2=!!v;return N12H2},torAn:function(v){TOR=!!v},stand:stand,ausStand:ausStand,abdruck:abdruck,kurz:kurz};
+ zustand:zustand,kette:kette,torVor:torVor,frei:frei,sb6An:function(v){if(v!=null)SB6=!!v;return SB6},sb26An:function(v){if(v!=null)SB26=!!v;return SB26},n12h2An:function(v){if(v!=null)N12H2=!!v;return N12H2},torAn:function(v){TOR=!!v},stand:stand,ausStand:ausStand,abdruck:abdruck,kurz:kurz};
 if(typeof module!=='undefined'&&module.exports)module.exports=AT;else root.AT3ATT=AT;
 })(typeof self!=='undefined'?self:this);
