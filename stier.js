@@ -118,7 +118,15 @@ const SHAPES_BY={lidia:{},
   hornLen:27.5,hornThick:1.35,hornFwd:.6,hornUp:.3,hornOut:.4,shag:8,shagFrom:-.12,shagNeck:6},
  // Yak: hoher Schulterbuckel, tief getragener Kopf, Bauchfransen bis fast zum Boden, Pferdeschweif; Hörner erst zur Seite, dann nach vorn und oben
  yak:{head:'yak',L:45,leg:.94,bulk:1.04,chest:1.05,rump:.94,wither:0,crest:.3,neck:13,neckW:1,headS:1.06,face:1,dewlap:0,ear:.75,tail:.95,legW:1.06,hoof:1.05,
-  hornLen:23.5,hornThick:1.15,hornFwd:.4,hornUp:1,hornOut:0,shag:21,shagFrom:-.14,shagNeck:11,shd:5,shdW:.24,low:.22,tailHair:1}};
+  hornLen:23.5,hornThick:1.15,hornFwd:.4,hornUp:1,hornOut:0,shag:21,shagFrom:-.14,shagNeck:11,shd:5,shdW:.24,low:.22,tailHair:1},
+ // ST16 Büffel (Bauart F): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // Neue Gestaltwerte, nur wirksam wenn gesetzt: hornDip das Horn fällt erst nach unten, bevor es sich aufschwingt; nose im Stand getragene Nase (positiv: waagerechter).
+ // Wasserbüffel: tonnenförmiger Leib auf kurzen dicken Beinen, große Hufe, Kopf vorgestreckt; flache Sichelhörner nach hinten am Hals entlang
+ waterbuffalo:{head:'waterbuffalo',L:46,leg:.95,bulk:1.1,chest:1.02,rump:1,wither:1.8,crest:.35,neck:14,neckW:.96,headS:1.1,face:1.14,dewlap:.15,ear:1.15,tail:.95,legW:1.14,hoof:1.26,
+  hornLen:34,hornThick:1.75,hornFwd:-1,hornUp:.42,hornOut:-.05,low:.18,nose:.3},
+ // Kaffernbüffel: massige Vorhand, kurzer dicker Hals, Kopf tief; Hornschild über der Stirn, die Hörner fallen nach unten und haken nach oben und innen
+ cape:{head:'cape',L:44,leg:.98,bulk:1.1,chest:1.14,rump:.98,wither:3,crest:.75,neck:12.5,neckW:1.1,headS:1.16,face:1,dewlap:.35,ear:1.25,tail:.98,legW:1.16,hoof:1.14,
+  hornLen:27.5,hornThick:1.75,hornFwd:-.75,hornUp:1.3,hornOut:-.1,hornDip:1.5,low:.1}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
@@ -145,7 +153,7 @@ const COLKEYS=['base','light','shade','dark','muzzle','nose','horn','hornTip','e
 STIER.COLKEYS=COLKEYS;
 // ST11 Zusatzfarben (freiwillig, nur wenn das Fell sie nennt): fore dunkle Vorderhand des Stiers (Hals, Nacken, Schultern, Vorderbeine; der Ochse bleibt einfarbig),
 // ring dunkle Haut um die Augen (Kopfzeichner)
-const COLX=['fore','ring','spot','mring'];STIER.COLX=COLX;// ST15: mring heller Maulring
+const COLX=['fore','ring','spot','mring','sock','band'];STIER.COLX=COLX;// ST15: mring heller Maulring · ST16: sock Strümpfe, band heller Kehlstreif
 // ST13: spot Farbe der Flecken und Platten (Fellmuster spots, patches)
 STIER.COATS={_:[{id:'black',name:'Black',w:1,base:'#2b2622',light:'#4a4138',shade:'#1d1916',dark:'#110e0c',muzzle:'#3d3631',nose:'#0c0a09',horn:'#e6dcc2',hornTip:'#1a1512',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#15110e'}]};
 STIER.HEADS={};STIER.HEADS_FRONT={};
@@ -240,13 +248,15 @@ function saum(c,n,len,col,seed,am,gm,wh,w1,w2,ym){const g=GS,sd=seed|0;let a=0,b
 // Achsen im Stand: f nach vorn, u nach oben, l zur Seite (nach außen). Der Ansatz geht zur Seite und leicht nach oben, die Spitze zeigt in die Richtung der Gestalt.
 // Ergebnis: Punkte [f,u,l,Anteil 0–1]. Wird je Gestalt einmal gerechnet und gemerkt.
 const HN=9,HORNS=new Map();
-function hornCurve(SH,ind=1){const ly=SH.hornLyr||0,tw=SH.hornTwist||0,key=SH.hornLen+'|'+SH.hornFwd+'|'+SH.hornUp+'|'+SH.hornOut+'|'+ind+(ly?'|'+ly:'')+(tw?'|t'+tw:'');let P=HORNS.get(key);if(P)return P;
+function hornCurve(SH,ind=1){const ly=SH.hornLyr||0,tw=SH.hornTwist||0,dip=SH.hornDip||0,key=SH.hornLen+'|'+SH.hornFwd+'|'+SH.hornUp+'|'+SH.hornOut+'|'+ind+(ly?'|'+ly:'')+(tw?'|t'+tw:'')+(dip?'|d'+dip:'');let P=HORNS.get(key);if(P)return P;
  const len=SH.hornLen*ind,st=len/(HN-1);let f=0,u=0,l=0;P=[[0,0,0,0]];
  for(let i=1;i<HN;i++){const s=Math.pow((i-.5)/(HN-1),.8);let df=lerp(0,SH.hornFwd,s),du=lerp(.22,SH.hornUp,s),dl=lerp(1,SH.hornOut,s);
   // ST11 Leier (hornLyr, nur wenn gesetzt): in der Mitte steigt das Horn steil und neigt sich einwärts, die Spitze schwingt wieder nach außen und leicht zurück
   if(ly){dl+=ly*(1.4*Math.pow(cl((s-.68)/.32,0,1),1.4)-.75*Math.sin(Math.PI*cl((s-.22)/.5,0,1)));df-=ly*.35*Math.pow(cl((s-.6)/.4,0,1),2);}
   // ST13 aufgedrehte Spitze (hornTwist, nur wenn gesetzt): das letzte Drittel dreht nach oben und etwas zurück (Texas-Langhorn)
-  if(tw){const q=Math.pow(cl((s-.62)/.38,0,1),1.5);du+=tw*1.7*q;df-=tw*.45*q;}const n=Math.hypot(df,du,dl)||1;f+=df/n*st;u+=du/n*st;l+=dl/n*st;P.push([f,u,l,i/(HN-1)]);}
+  if(tw){const q=Math.pow(cl((s-.62)/.38,0,1),1.5);du+=tw*1.7*q;df-=tw*.45*q;}
+  // ST16 fallendes Horn (hornDip, nur wenn gesetzt): die erste Hälfte sinkt nach unten, danach schwingt es sich auf (Kaffernbüffel)
+  if(dip)du-=dip*Math.sin(Math.PI*cl(s/.72,0,1));const n=Math.hypot(df,du,dl)||1;f+=df/n*st;u+=du/n*st;l+=dl/n*st;P.push([f,u,l,i/(HN-1)]);}
  if(HORNS.size>200)HORNS.clear();HORNS.set(key,P);return P;}
 STIER.hornCurve=hornCurve;
 // Spannweite von Spitze zu Spitze in cm (für Steckbrief und Test): zweimal der seitliche Weg plus der Abstand der Ansätze
@@ -273,6 +283,8 @@ function patternOf(D){let P=PATTERN.get(D);if(P&&P.kind===D.appearance.pattern)r
  if(P.kind==='spots'||P.kind==='patches'){const s=D.appearance.scarSeed%9973,big=P.kind==='patches',n=big?5+Math.floor(3*hrand(s)):16;P.sp=[];
   for(let i=0;i<n;i++)P.sp.push([.06+.88*hrand(i*3.7+s),.28+.44*hrand(i*6.1+s),big?3.2+3.4*hrand(i*8.3+s):.9+1.3*hrand(i*8.3+s)]);
   for(let i=0;i<(big?2:4);i++)P.sp.push([-(.2+.6*hrand(i*4.9+s+7)),.5,big?2.4+1.6*hrand(i*2.9+s):.8+.8*hrand(i*2.9+s)]);}
+ // ST16 Narben (scars): wenige kurze helle Striche am Rumpf (alte Kaffernbüffel)
+ if(P.kind==='scars'){const s=D.appearance.scarSeed%9973;for(let i=0;i<9;i++){const v0=.15+.5*hrand(i*5.7+s);P.st.push([.08+.84*hrand(i*3.1+s),v0,v0+.07+.12*hrand(i*7.9+s),(.5-hrand(i*2.3+s))*.16,.5]);}}
  PATTERN.set(D,P);return P;}
 STIER.patternOf=patternOf;
 
@@ -289,7 +301,7 @@ function poseRaw(mode,SH,ox){const lf=SH.leg,L=SH.L,H0=30*lf+9,bk=SH.bulk;
  // Kniefall: Vorderfußwurzeln am Boden, Klauen nach hinten untergeschlagen, Hinterbeine stehen, die Kruppe ist der höchste Punkt
  if(mode==='kneel'){const hy=-(H0-2.5),sy=-(12*lf+7),p=Math.asin(cl((hy-sy)/L,-.6,.6)),hx=-L/2+1.5,sx=hx+L*Math.cos(p);
   return {hx,hy,p,hfx:hx-2,hfy:-FET,ffx:sx-6.5,ffy:-2.3,ne:ox?.52:.62,he:-.62,sag:0,ta:1.5,tc:.3};}
- const hx=-L/2;return {hx,hy:-H0,p:0,hfx:hx-2.5,hfy:-FET,ffx:hx+L-2,ffy:-FET,ne:(ox?.3:.5)-(SH.low||0),he:ox?-.84:-.72,sag:0,ta:1.5,tc:.12};}
+ const hx=-L/2;return {hx,hy:-H0,p:0,hfx:hx-2.5,hfy:-FET,ffx:hx+L-2,ffy:-FET,ne:(ox?.3:.5)-(SH.low||0),he:(ox?-.84:-.72)+(SH.nose||0),sag:0,ta:1.5,tc:.12};}
 const KEYS=['hx','hy','p','hfx','hfy','ffx','ffy','ffx2','ffy2','ne','he','sag','ta','tc'];
 function poseSet(mode,SH,ox){const P=poseRaw(mode,SH,ox);if(P.ffx2===undefined){P.ffx2=P.ffx;P.ffy2=P.ffy;}for(const k of KEYS)if(P[k]===undefined)P[k]=0;return P;}
 const ease=u=>u*u*u*(u*(u*6-15)+10);
@@ -496,7 +508,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const blob=(x,y,rx,ry,cc,z=0,wr=.9)=>{const X=plain?x:PX(x,y,z),dy=plain?0:DY(x,z),r=plain?rx:rx*(aX+(1-aX)*wr),pts=[],tm=TM;TM=null;for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([X+Math.cos(an)*r,gy(y+Math.sin(an)*ry)+dy]);}poly(c,pts,cc);TM=tm;};
  // ---- Bein: Punkte einzeln ins Bild gerechnet (jeder Huf hat seinen eigenen Platz in der Tiefe). Farbe nach Tiefe: beim Wenden wird das nahe Bein ohne Sprung zum fernen.
  const lm=(x,y,o,xx,yy,oo,w1,w2,cc)=>limb(c,x,Math.min(y,G-w1/2)+o,xx,Math.min(yy,G-w2/2)+oo,w1,w2,cc),dk=(x,y,o,r,cc)=>disk(c,x,Math.min(y,G-r)+o,r,cc);
- function drawLeg(l){const nC=l.front?FN:nearC,nL=l.front?FL:nearLo,nJ=l.front?FJ:jcN,dq=plain?(l.near?1:0):Math.round(cl((l.zs*cD+1)/2+(l.front?.5:-.3)*sX,0,1)*8)/8,up=dq>=1?nC:dq<=0?farC:mix(farC,nC,dq),lo=dq>=1?nL:dq<=0?farC:mix(farC,nL,dq),jc=dq>=1?nJ:dq<=0?farC:mix(farC,nJ,dq);
+ function drawLeg(l){const nC=l.front?FN:nearC,nL=l.front?FL:nearLo,nJ=l.front?FJ:jcN,dq=plain?(l.near?1:0):Math.round(cl((l.zs*cD+1)/2+(l.front?.5:-.3)*sX,0,1)*8)/8,up=dq>=1?nC:dq<=0?farC:mix(farC,nC,dq),lo=col.sock?mix(mix(col.sock,dark,.45),col.sock,dq):dq>=1?nL:dq<=0?farC:mix(farC,nL,dq),jc=dq>=1?nJ:dq<=0?farC:mix(farC,nJ,dq);
   const oj=DY(l.jx,l.jz),ok=DY(l.kx,l.kz),of=DY(l.fx,l.fz),jX=PX(l.jx,l.jy,l.jz),eX=PX(l.ex,l.ey,l.jz),kX=PX(l.kx,l.ky,l.kz),fX=PX(l.fx,l.fy,l.fz);TM=null;
   if(l.front){lm(jX,l.jy+2,oj,eX,l.ey,oj,14*lw*bk,9.5*lw,up);lm(eX,l.ey,oj,kX,l.ky,ok,8.4*lw,5*lw,up);dk(kX,l.ky,ok,3*lw,jc);lm(kX,l.ky,ok,fX,l.fy,of,4.3*lw,3.9*lw,lo);dk(fX,l.fy,of,2.5*lw,lo);}
   else{lm(jX-cX,l.jy+3,oj,eX,l.ey,oj,19*lw*bk*SH.rump,11.5*lw,up);lm(eX,l.ey,oj,kX,l.ky,ok,9.6*lw,5.2*lw,up);dk(kX,l.ky,ok,3*lw,jc);lm(kX,l.ky,ok,fX,l.fy,of,4.6*lw,4*lw,lo);dk(fX,l.fy,of,2.6*lw,lo);}
@@ -515,7 +527,8 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const neckDraw=()=>{TM=null;
  if(SH.dewlap>.05&&!back){const dl=SH.dewlap,mxx=lerp(thx,bx,.55),myy=lerp(thy,byb,.55),dw=plain?1:Math.max(aX,.35)*(cN<0?-1:1);
   poly(c,[[thx-dw,gy(thy-2)],[thx+1.5*dw,gy(thy+1.4*dl)],[mxx+2.4*dl*dw,gy(myy+3.4*dl)],[bx+1.6*dl*dw,gy(byb+1.2*dl)],[bx-5*dw,gy(byb-2)],[SX+2*cX,gy(sy+2)+SO]],mix(FB,shade,.45));}
- limb(c,PX(sx+2.5*Tx,sy,0),Math.min(sy+2.5*Ty+.5,G-nw/2)+SO,HX-1.5*cH,Math.min(R.hcy+.5,G-hw/2)+HO,nw,hw,FB);lay(0);
+ limb(c,PX(sx+2.5*Tx,sy,0),Math.min(sy+2.5*Ty+.5,G-nw/2)+SO,HX-1.5*cH,Math.min(R.hcy+.5,G-hw/2)+HO,nw,hw,FB);
+ if(col.band&&!back){const q=.52,x=lerp(SX+3*cX,HX,q),y=lerp(sy+SO,HY,q),w=lerp(nw,hw,q);poly(c,[[x-1.5*cN,gy(y+w*.02)],[x+1*cN,gy(y+w*.04)],[x+2.2*cN,gy(y+w*.5)],[x-1.2*cN,gy(y+w*.5)]],col.band);}lay(0);
  };
  const tailDraw=()=>{
  // ---- Schwanz: lange Rute, hängt fast senkrecht bis unter das Sprunggelenk, am Ende die Quaste. Beim Wenden hängt er nach (eigener Winkel), im Galopp steht er hoch.
@@ -597,9 +610,9 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  if(FB!==base&&aX>.15){const sl=(i0,i1)=>top.slice(i0,i1+1).concat(bot.slice(Math.min(n,i0+1),Math.min(n,i1+1)+1).reverse());// unten eine Stufe weiter vorn: die Grenze läuft schräg wie die Schulterpoly(c,sl(5,7),mix(base,FB,.2));poly(c,sl(7,8),mix(base,FB,.45));poly(c,sl(8,9),mix(base,FB,.72));poly(c,sl(9,n),FB);
   if(strip)poly(c,top.slice(9,n).concat(top.slice(9,n).reverse().map(([x,y])=>[x-Nx*1.8,gy(y-Ny*1.8)])),mix(FB,light,.4));}
  // Fellmuster (gemerkt): Stromung als schräge dunkle Streifen
- {const P=patternOf(D);if(P.st.length){const cc=mix(shade,dark,.35);if(aX>.25)for(const [u,v0,v1,du,h] of P.st){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);
+ {const P=patternOf(D);if(P.st.length){const sca=P.kind==='scars',cc=sca?mix(base,light,.8):mix(shade,dark,.35);if(aX>.25)for(const [u,v0,v1,du,h] of P.st){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);
    seg(c,lerp(tx,bxx,v0)+du*L*v0,gy(lerp(ty,byy,v0)),lerp(tx,bxx,v1)+du*L*v1,gy(lerp(ty,byy,v1)),h>.8?1.5:.9,cc);}
-   TM=null;if(!back)for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}
+   TM=null;if(!back&&!sca)for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}
   // ST13 Flecken und Platten (nur wenn das Muster sie hat): Rumpf und Hals, in der Farbe spot
   if(P.sp&&aX>.25){const sc=col.spot||light,sc2=mix(sc,shade,.25);TM=null;for(const [u,v,r] of P.sp){let x,y;if(u>=0){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);x=lerp(tx,bxx,v);y=lerp(ty,byy,v);}
     else{if(back)continue;const q=-u;x=lerp(SX+4*cX,HX-3*cH,q);y=lerp(sy+SO,HY,q)+.2*nw;}

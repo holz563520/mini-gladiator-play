@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41313,
+ "typMax": 41333,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -53906,6 +53906,96 @@
    "datei": "obj/stier-camargue-ox-zug.json"
   },
   {
+   "id": "stier-cape-bull",
+   "version": 1,
+   "typ": 41324,
+   "kat": "tier",
+   "name": "Cape Buffalo",
+   "status": "skizze",
+   "datei": "obj/stier-cape-bull.json"
+  },
+  {
+   "id": "stier-cape-bull-gespann",
+   "version": 1,
+   "typ": 41328,
+   "kat": "karren",
+   "name": "Cape Buffalo Cart",
+   "status": "skizze",
+   "datei": "obj/stier-cape-bull-gespann.json"
+  },
+  {
+   "id": "stier-cape-bull-grasen",
+   "version": 1,
+   "typ": 41326,
+   "kat": "tier",
+   "name": "Cape Buffalo, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-cape-bull-grasen.json"
+  },
+  {
+   "id": "stier-cape-bull-liegen",
+   "version": 1,
+   "typ": 41325,
+   "kat": "tier",
+   "name": "Cape Buffalo, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-cape-bull-liegen.json"
+  },
+  {
+   "id": "stier-cape-bull-zug",
+   "version": 1,
+   "typ": 41327,
+   "kat": "tier",
+   "name": "Cape Buffalo in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-cape-bull-zug.json"
+  },
+  {
+   "id": "stier-cape-ox",
+   "version": 1,
+   "typ": 41329,
+   "kat": "tier",
+   "name": "Cape Buffalo Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-cape-ox.json"
+  },
+  {
+   "id": "stier-cape-ox-gespann",
+   "version": 1,
+   "typ": 41333,
+   "kat": "karren",
+   "name": "Cape Buffalo Ox Cart",
+   "status": "skizze",
+   "datei": "obj/stier-cape-ox-gespann.json"
+  },
+  {
+   "id": "stier-cape-ox-grasen",
+   "version": 1,
+   "typ": 41331,
+   "kat": "tier",
+   "name": "Cape Buffalo Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-cape-ox-grasen.json"
+  },
+  {
+   "id": "stier-cape-ox-liegen",
+   "version": 1,
+   "typ": 41330,
+   "kat": "tier",
+   "name": "Cape Buffalo Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-cape-ox-liegen.json"
+  },
+  {
+   "id": "stier-cape-ox-zug",
+   "version": 1,
+   "typ": 41332,
+   "kat": "tier",
+   "name": "Cape Buffalo Ox in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-cape-ox-zug.json"
+  },
+  {
    "id": "stier-highland-bull",
    "version": 1,
    "typ": 41149,
@@ -54273,6 +54363,96 @@
    "name": "Miniature Zebu Ox in Yoke",
    "status": "uebernommen",
    "datei": "obj/stier-minizebu-ox-zug.json"
+  },
+  {
+   "id": "stier-waterbuffalo-bull",
+   "version": 1,
+   "typ": 41314,
+   "kat": "tier",
+   "name": "Water Buffalo",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-bull.json"
+  },
+  {
+   "id": "stier-waterbuffalo-bull-gespann",
+   "version": 1,
+   "typ": 41318,
+   "kat": "karren",
+   "name": "Water Buffalo Cart",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-bull-gespann.json"
+  },
+  {
+   "id": "stier-waterbuffalo-bull-grasen",
+   "version": 1,
+   "typ": 41316,
+   "kat": "tier",
+   "name": "Water Buffalo, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-bull-grasen.json"
+  },
+  {
+   "id": "stier-waterbuffalo-bull-liegen",
+   "version": 1,
+   "typ": 41315,
+   "kat": "tier",
+   "name": "Water Buffalo, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-waterbuffalo-bull-liegen.json"
+  },
+  {
+   "id": "stier-waterbuffalo-bull-zug",
+   "version": 1,
+   "typ": 41317,
+   "kat": "tier",
+   "name": "Water Buffalo in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-bull-zug.json"
+  },
+  {
+   "id": "stier-waterbuffalo-ox",
+   "version": 1,
+   "typ": 41319,
+   "kat": "tier",
+   "name": "Water Buffalo Ox",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-ox.json"
+  },
+  {
+   "id": "stier-waterbuffalo-ox-gespann",
+   "version": 1,
+   "typ": 41323,
+   "kat": "karren",
+   "name": "Water Buffalo Ox Cart",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-ox-gespann.json"
+  },
+  {
+   "id": "stier-waterbuffalo-ox-grasen",
+   "version": 1,
+   "typ": 41321,
+   "kat": "tier",
+   "name": "Water Buffalo Ox, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-ox-grasen.json"
+  },
+  {
+   "id": "stier-waterbuffalo-ox-liegen",
+   "version": 1,
+   "typ": 41320,
+   "kat": "tier",
+   "name": "Water Buffalo Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-waterbuffalo-ox-liegen.json"
+  },
+  {
+   "id": "stier-waterbuffalo-ox-zug",
+   "version": 1,
+   "typ": 41322,
+   "kat": "tier",
+   "name": "Water Buffalo Ox in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-waterbuffalo-ox-zug.json"
   },
   {
    "id": "stier-yak-bull",
