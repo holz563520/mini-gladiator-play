@@ -444,7 +444,7 @@
   "arena.gebucht": "Fight booked for day {tag} at noon. The undertaker has been told, just in case.",
   "arena.sieg": "Victory. {g} gold for the purse, and the crowd goes home happy.", "arena.niederlage": "Defeat. {g} gold anyway; the crowd paid to watch, not to win.",
   "arena.letzt.sieg": "Last fight: {s} {l}, won, {g} gold.", "arena.letzt.niederlage": "Last fight: {s} {l}, lost, {g} gold.", "arena.letzt.ab": "Last fight: {s} {l}, called off. The crowd threw vegetables at nobody.",
-  "arena.nein.busy": "There is already a fight booked.", "arena.nein.nobody": "Nobody left to fight.", "arena.nein.no_arena": "The arena is still being raked.",
+  "arena.nein.busy": "There is already a fight booked.", "arena.nein.sb25": "The arena is still closed while its connection is dug. The fight moves to day {tag} at noon. The crowd prefers a gate to a ditch.", "arena.sb25.bau": "Closed while the connection is dug. Book now and the fight waits for the gates (up to {n} days).", "arena.sb25.zu": "The gates are shut. A fight booked now plays to empty stands.", "arena.sb25.verschoben": "Postponed {n}× until the gates open.", "arena.nein.nobody": "Nobody left to fight.", "arena.nein.no_arena": "The arena is still being raked.",
   "arena.fehler": "The arena would not open: {e}",
   "person.auf.12": "Laid up. He groans professionally and heals at the house's expense.",
   "person.gesund": "Health {h}%. Works at {v}% speed.", "person.ruht": "Badly hurt. No work until he can stand without help.",

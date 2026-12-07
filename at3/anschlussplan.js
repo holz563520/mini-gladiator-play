@@ -125,7 +125,7 @@ function bauen(z,w,nr,meld){if(AUS){meld(z,nr,'off');return}if(!z.bau)z.bau=BAU(
  if(p.bad){meld(z,nr,p.bad,{an:1});return}
  if(p.kosten>b.gold){meld(z,nr,'no_gold',{an:1,kosten:p.kosten});return}
  if(b.auf.length+p.stuecke>B.MAX_BAUSTELLEN){meld(z,nr,'too_many_sites',{an:1});return}
- var n=0,k_=0,fehler='',ar=z.gla&&z.gla.ar;
+ var n=0,k_=0,fehler='',ar=z.gla&&z.gla.ar,nr0=b.nr;      // SB25: nr0 = erste Baustelle dieses Anschlusses
  for(var h=0;p.haus&&h<p.haus.length&&!fehler;h++){var H=p.haus[h],hw={art:H.art,x:H.x,y:H.y};if(!H.frei)ARN().befehl(z,'arenaHaus',hw);else if(ar&&ar.anl&&!ATT().hausSetzen(z,ar.anl,H.art,H.x,H.y,1)&&H.art==='ein'){ar.ax=H.x;ar.ay=H.y}      // frei: Weg zum Netz kommt mit (Sammelpunkt wie arena.js sammel)
   var q=ar&&ar.anl&&ar.anl[H.art];      // SB7: Häuschen zuerst versetzen
   if(!q||q[0]!==H.x||q[1]!==H.y)fehler='house';else if(z.ges&&!p.auto)GES().merk(z,'arenaHaus',hw)}
@@ -133,6 +133,7 @@ function bauen(z,w,nr,meld){if(AUS){meld(z,nr,'off');return}if(!z.bau)z.bau=BAU(
  for(var i=0;i<p.teile.length&&!fehler;i++){var t=p.teile[i],tb=t.baum||[];for(var j=0;j<tb.length;j+=2)B.stumpf(z,tb[j],tb[j+1],1);if(tb.length){b.gold-=tb.length/2*RODEN;k_+=tb.length/2*RODEN}      // SB7: Bäume im Weg fällen (Holz verbrannt), dann bauen wie von Hand
   for(var j=0;j<t.st.length;j++){var r=t.st[j],x={x:r.x,y:r.y,w:r.w,h:r.h,art:t.art};if(t.art===WEG_ART)x.klasse=WEG_KL;if(p.auto)x.auto=1;
   var g0=b.gold,e=B.befehl(z,'bauWeg',x,-1);if(e){fehler=e;break}k_+=g0-b.gold;n+=r.w*r.h;if(z.ges)GES().merk(z,'bauWeg',x)}}
+ if(ar&&n&&b.nr>nr0&&(!w||w.ziel==null))ar.anb=[nr0,b.nr];      // SB25: arena.js rückt den Kampftermin weiter, solange diese Baustellen offen sind
  meld(z,nr,fehler?(n?'partial':fehler):'',{an:1,kosten:k_,felder:n,auto:p.auto,haus:p.haus?p.haus.length:0})}
 // ── Anfrage „anschluss“ aus dem Spiel (nur Weltkern, ändert nichts) ──
 function anfrage(z,d){var m;try{m=AUS?{aus:true}:plan(z)}catch(e){m={fehler:'error'}}

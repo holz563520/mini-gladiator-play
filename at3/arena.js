@@ -32,6 +32,13 @@ function badErh(z){var B=z&&z.kb&&z.kb.bauten;if(!B||!B.some(function(b){return 
 function VZM(){if(/[?&]n15e4c=0/.test(root.location&&root.location.search||''))return null;if(root.AT3VICEZELT)return root.AT3VICEZELT;if(typeof module!=='undefined'&&module.exports)return require('./vicezelt.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('vicezelt.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3VICEZELT||null}      // N15e4c: Vice Tent und Mutmacher
 function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}   // N12g2: Parkbericht
+// SB25 (Spielbarkeit 3): Ist die große Arena zum Ruf noch zu, weil ihr bestellter Anschluss (anschlussplan.js anBauen, Baustellen r.anb = [von, bis)) noch gebaut wird,
+// rückt der Termin einen Spieltag weiter (höchstens SB25_MAX mal, Vorschlag), statt vor leeren Rängen zu laufen. Ohne laufenden Anschluss bleibt alles wie bisher.
+// Kosten: einmal je Termin zum Ruf ein Blick in die offenen Baustellen. Notausschalter ?sb25=0 (kernstart.js reicht ihn an den Weltkern).
+var SB25=!(root.location&&/[?&]sb25=0/.test(root.location.search||'')),SB25_MAX=3;
+function anBau(z,r){var q=r&&r.anb,b=z.bau;if(!q||!b)return false;for(var i=0;i<b.auf.length;i++){var n=b.auf[i].nr;if(n>=q[0]&&n<q[1])return true}r.anb=null;return false}
+function sb25(z,a,r,t){if(!SB25||!r.gross||!r.anl||r.anl.offen||(t.vs|0)>=SB25_MAX||!anBau(z,r))return false;
+ t.tag++;t.vs=(t.vs|0)+1;melde(a,{tick:z.tick,arena:1,ok:0,grund:'sb25',tag:t.tag+1,n:SB25_MAX-t.vs});return true}
 var AN=!!(root.location&&!/[?&]ar1b=0/.test(root.location.search||'')),AN2=!(root.location&&/[?&]ar2=0/.test(root.location.search||''));      // AR2a: Zuschauer (besucher.js); Notausschalter ?ar2=0      // AR1c1: neue Spiele bekommen die große Arena; Notausschalter ?ar1b=0 (Node-Tests: klein, AR.gross(true))
 var STAND=1, STAND_G=2, ZUSCHAUER=40, TICKET=1, MAX_LEICHEN=64, MAX_GEF=60, TAG=12000, RUF=4500, KAMPF=6000, SPAET=1200, A_ARENA=11, BUCH=32, FERN_R=8, ORTE=8, MAX_IDS=64, MAX_GOLD=100000000, WX=64*9600;   // RUF/KAMPF: Ticks ab Tagesbeginn (Vorschlag)
 var ART=['','dorf','stadt','hafen','hafen'];
@@ -67,6 +74,7 @@ function schritt(z){var a=z.gla;if(!a)return;var r=a.ar||(a.ar=neu());platz(z,a,
  if(!(z.tick%20)&&r.leichen.length&&r.leichen[0].bis<=z.tick){r.leichen=r.leichen.filter(function(l){return l.bis>z.tick});a.zaehler++}      // G9d3: nach einem Spieltag weggeräumt
  var t=r.termin;if(!t||z.tick%20)return;
  var p=z.tick-t.tag*TAG;
+ if(t.zu<1&&p>=RUF&&sb25(z,a,r,t))return;      // SB25: Anschluss noch im Bau → Termin einen Tag später
  if(t.zu<1&&p>=RUF){t.zu=1;a.zaehler++}
  if(t.zu<2&&p>=KAMPF&&(r.da>=t.ids.length||p>=KAMPF+SPAET)){t.zu=2;a.zaehler++}      // fällig: ab Mittag, sobald alle an der Arena sind, spätestens SPAET danach
  if(t.zu>=1){var da=z.per?t.ids.filter(function(id){return !!PERS().finde(z.per,id)}):[];if(!da.length){r.termin=null;r.letzt={id:t.id,label:t.label,skulls:t.skulls,ort:t.ort,abgesagt:1,tag:tag(z)};a.zaehler++;return}
@@ -151,7 +159,7 @@ function folgen(z,a,r,t,w){var tote=[],P=PERS();
 
 // ── An das Spiel ──
 function kurz(z){var a=z.gla,r=a&&a.ar;if(!r)return null;var t=r.termin;
- return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,pb:PBR()?PBR().kurz(z):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length}:null}}
+ return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,pb:PBR()?PBR().kurz(z):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,sb25:r.gross&&r.anl&&anBau(z,r)&&!r.anl.offen?1:0,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length,vs:t.vs|0}:null}}
 function ortO(o){return{art:ART[o[1]],ortId:o[0],name:o[4],x:o[2],y:o[3]}}
 // B4: Lerntempo aus Training Yard und Armoury (Gebäudestufen von 1.0, ludusbauten.js), nur mit Park geladen
 function lernB4(z){if(!z.kb&&!z.prk)return null;if(!root.AT3LUDUSB){if(typeof module!=='undefined'&&module.exports)return require('./ludusbauten.js').lernen(z);
@@ -165,15 +173,16 @@ function abdruck(r,f){if(!r){f(-1);return}f(r.platz?1:0);f(r.ax);f(r.ay);f(r.n);
  f(Object.keys(r.buch.erledigt).length);f(r.leichen.length);r.leichen.forEach(function(l){f(l.id);f(l.x);f(l.y);f(l.bis)});f(r.gef.length);
  if(r.gross){f(STAND_G);ATT().abdruck(r.anl,f);if(r.bes)BES().abdruck(r.bes,f)}}      // AR2a: Zuschauer nur, wenn welche da sind      // AR1b: nur große Arena (alte Fingerabdrücke unverändert)
 function stand(r){if(r&&r.gross){var o=standK(r);o.format=STAND_G;o.gross=1;o.anl=ATT().stand(r.anl);if(r.bes)o.bes=BES().stand(r.bes);return o}return r?standK(r):null}
-function standK(r){return JSON.parse(JSON.stringify({format:STAND,ax:r.ax,ay:r.ay,platz:r.platz,versuche:r.versuche,fern:r.fern,n:r.n,termin:r.termin,buch:r.buch,auf:r.auf,letzt:r.letzt,da:r.da,leichen:r.leichen,gef:r.gef}))}
+function standK(r){return JSON.parse(JSON.stringify({format:STAND,ax:r.ax,ay:r.ay,platz:r.platz,versuche:r.versuche,fern:r.fern,n:r.n,termin:r.termin,buch:r.buch,auf:r.auf,letzt:r.letzt,da:r.da,leichen:r.leichen,gef:r.gef,anb:r.anb||undefined}))}      // SB25: anb = Baustellen des bestellten Anschlusses
 function ausStand(d){if(d==null)return null;if(typeof d!=='object'||(d.format!==STAND&&d.format!==STAND_G)||!ganz(d.ax,0,WX-1)||!ganz(d.ay,0,1e9)||!Array.isArray(d.fern)||!ganz(d.n,1,2147483647)||!d.buch||typeof d.buch.erledigt!=='object')return false;
  var t=d.termin;if(t!==null&&(!t||typeof t.id!=='string'||!ganz(t.tag,0,1e9)||!Array.isArray(t.ids)||!t.ids.every(function(i){return ganz(i,1,2147483647)})||!ganz(t.zu,0,2)||!t.offer||!Array.isArray(t.offer.enemy)||!t.offer.enemy.every(function(u){return u&&istG(u.g)})))return false;
  if(d.leichen!==undefined&&(!Array.isArray(d.leichen)||d.leichen.length>MAX_LEICHEN||!d.leichen.every(function(l){return !!l&&ganz(l.id,1,2147483647)&&ganz(l.x,0,WX-1)&&ganz(l.y,0,1e9)&&ganz(l.bis,0,1e12)&&typeof l.name==='string'})))return false;
  if(d.gef!==undefined&&(!Array.isArray(d.gef)||d.gef.length>MAX_GEF))return false;
  var an=null,bs=null;if(d.format===STAND_G){if(d.gross!==1)return false;if(d.anl!=null){an=ATT().ausStand(d.anl);if(!an)return false}if(!!d.platz!==!!(an&&an.x>=0))return false;
   if(d.bes!=null){if(!an)return false;bs=BES().ausStand(d.bes,an.typ);if(!bs)return false}}      // AR2a
- var r=JSON.parse(JSON.stringify(d));delete r.format;r.gross=d.format===STAND_G?1:0;r.anl=an;r.platz=!!r.platz;r.versuche=r.versuche|0;r.da=r.da|0;r.auf=r.auf||null;r.letzt=r.letzt||null;r.leichen=r.leichen||[];r.gef=r.gef||[];delete r.bes;if(bs)r.bes=bs;return r}      // G9d3: ältere Stände ohne Leichen/Gefallene
+ var r=JSON.parse(JSON.stringify(d));delete r.format;r.gross=d.format===STAND_G?1:0;r.anl=an;r.platz=!!r.platz;r.versuche=r.versuche|0;r.da=r.da|0;r.auf=r.auf||null;r.letzt=r.letzt||null;r.leichen=r.leichen||[];r.gef=r.gef||[];if(!(Array.isArray(r.anb)&&r.anb.length===2&&ganz(r.anb[0],0,1e12)&&ganz(r.anb[1],0,1e12)))delete r.anb;delete r.bes;if(bs)r.bes=bs;return r}      // G9d3: ältere Stände ohne Leichen/Gefallene
 
 var AR={STAND:STAND,STAND_G:STAND_G,gross:function(v){AN=!!v},zuschauerAn:function(v){AN2=!!v},bonus:bonus,ZUSCHAUER:ZUSCHAUER,TICKET:TICKET,zuschauer:zuschauer,TAG:TAG,RUF:RUF,KAMPF:KAMPF,SPAET:SPAET,A_ARENA:A_ARENA,ARTEN:ARTEN,neu:neu,schritt:schritt,befehl:befehl,ruft:ruft,kurz:kurz,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
+AR.sb25=function(v){if(v!=null)SB25=!!v;return SB25};AR.SB25_MAX=SB25_MAX;AR.anBau=anBau;      // SB25
 if(typeof module!=='undefined'&&module.exports)module.exports=AR;else root.AT3ARENA=AR;
 })(typeof self!=='undefined'?self:this);

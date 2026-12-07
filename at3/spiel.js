@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='639d42ab', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e1f4b0a0', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1161,7 +1161,7 @@ function arenaMeld(){var A=GLAD&&GLAD.arena,T=A&&A.termin,M=GLAD&&GLAD.meld,m=M&
  if(m&&m.arena&&m.tick!==arenaMeld.letzt){arenaMeld.letzt=m.tick;
   if(m.art==='umzug'){window.AT3SPIEL.gesMeld=m;gesWartet=!!m.warte;if(!m.warte)KARTE.rahmen(null);$('bauInfo').textContent=m.warte?t('ges.umzug.wartet.'+m.warte):m.ab?t(m.ok?'ges.umzug.ab':'ges.nichtsWartet'):m.ok?t('ges.umzug.ok'):attText(m.grund)}      // N12ga
   else if(m.art){KARTE.rahmen(null);window.AT3SPIEL.attMeld=m;$('bauInfo').textContent=m.ok?(m.haus?t('att.ok.'+m.haus)+' ':t('att.ok.arena')+' ')+(A&&A.anlage?attZustand(A.anlage):''):attText(m.grund);if(!m.ok&&m.art==='arenaSetzen')sb6Vor(m);if(m.ok&&m.haus&&A&&A.anlage)asvLaden().then(function(S){if(S)S.nachHaus(GLAD.arena.anlage)})}      // AR1c1      // N12gb
-  else if(!m.ok)$('weltInfo').textContent=t('arena.nein.'+m.grund)}
+  else if(!m.ok)$('weltInfo').textContent=t('arena.nein.'+m.grund,m)}      // SB25: {tag} beim Verschieben
  if(A&&A.gross&&!A.platz&&GLAD.platz&&!attHinweis){attHinweis=true;$('weltInfo').textContent=t('att.hinweis')}      // AR1c1: neues Spiel ohne Arena
  if(A&&A.platz&&attHinweis===true){attHinweis=2;if($('weltInfo').textContent===t('att.hinweis'))$('weltInfo').textContent=''}
  if(T&&T.zu===2&&!ARENA_OFFEN&&arenaAuto!==T.id){arenaAuto=T.id;arenaFrage()}      // G9d3: ansehen oder nur Ergebnis
@@ -1191,12 +1191,16 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
  if(T)h+='<br>'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+'<br><span class="leise">'+esc(t('arena.kaempfer',{n:T.ids.map(personName).join(', ')}))+'</span><br><span class="leise">'+
   esc(t('arena.zu'+T.zu+sb12Leer(A,T),{da:A.da|0,n:T.ids.length}))+'</span>'+(A.bes?'<br><span class="'+(A.bes.ohne?'schlecht':'leise')+'">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br>'+(T.zu===2?'<button class="knopf klein" data-arena="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf klein" data-arena="ergebnis">'+esc(t('arena.nurerg'))+'</button> ':'')+'<button class="knopf klein" data-arena="absage">'+esc(t('arena.absage'))+'</button>';
  else h+='<br><span class="leise">'+esc(A.letzt?arenaLetzt(A.letzt):t('arena.frei'))+'</span>'+(A.bes&&A.bes.ende&&arenaZuschauer(A.bes)?'<br><span class="leise">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br><button class="knopf klein" data-arena="wahl">'+esc(t('arena.planen'))+'</button>';
+ if(SB25_AN&&A.gross&&A.anlage&&(T?T.vs:!A.anlage.offen))h+='<br><span class="schlecht">'+esc(sb25Zeile(A,T))+'</span>';      // SB25: Hinweis beim Buchen, Verschiebung beim Termin
  if(A.gefallen)h+='<br><span class="leise">'+esc(t('arena.gefallen.zahl',{n:A.gefallen}))+'</span>';
  if(A.gross&&A.anlage&&!A.anlage.offen){asvLaden();if(ASV)h+=ASV.knopf(A.anlage)}      // N12gb: Anschluss vorschlagen
  if(A.gross)h+=lgKnopf();      // N14b1: The Crowd Ledger
  if(A.gross&&A.pb)h+=pbHtml(A.pb);      // N12g2: Parkbericht und Vorschlag des Baumeisters (bis N12f2c hier statt am Plantisch)
  e.innerHTML=h;if(ASV)ASV.binden(e);[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
  if(!still)sprich(t('arena.titel')+'. '+(T?t('arena.termin.kurz',{tag:T.tag+1}):t('arena.frei')))}
+// SB25 (Spielbarkeit 3): Arena zu beim Buchen → Hinweis (wartet auf den Anschluss im Bau oder leere Ränge); verschobener Termin zeigt, wie oft. Notausschalter ?sb25=0.
+var SB25_AN=!/[?&]sb25=0/.test(location.search);
+function sb25Zeile(A,T){return T?t('arena.sb25.verschoben',{n:T.vs}):A.sb25?t('arena.sb25.bau',{n:3}):t('arena.sb25.zu')}
 function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q.remove();arenaWeiter()}ARENA_OFFEN=true;$('weltInfo').textContent=t('arena.laedt');var D=null;
  function fin(){ARENA_OFFEN=false;if(window.AT3SPIEL.angetippt==='arena')arenaKarte(true)}
  Promise.all([anschluss(),KERN.glaDaten({arena:1})]).then(function(r){var KA=r[0];D=r[1];if(!D||(modus==='kampf'&&!D.termin))throw new Error('no data');
@@ -1206,7 +1210,7 @@ function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q
   if(modus==='wahl'&&erg&&erg.termin){var T=erg.termin,P={};D.kader.forEach(function(k){P[String(k.g.id)]=k.pid});
    var ids=(T.gids||[]).map(function(g){return P[g]}).filter(Boolean);if(!ids.length)return;
    KERN.befehl('arenaTermin',{ids:ids,offer:T.offer,auf:T.auf||null,seed:crypto.getRandomValues(new Uint32Array(1))[0]>>>0,label:String(T.label||'').slice(0,200),skulls:Math.min(5,Math.max(1,T.skulls|0)),ort:T.ort||null});
-   $('weltInfo').textContent=t('arena.gebucht',{tag:D.heute+2});sprich(t('arena.termin.kurz',{tag:D.heute+2}))}
+   var A25=GLAD&&GLAD.arena;$('weltInfo').textContent=t('arena.gebucht',{tag:D.heute+2})+(SB25_AN&&A25&&A25.gross&&A25.anlage&&!A25.anlage.offen?' '+sb25Zeile(A25,null):'');sprich(t('arena.termin.kurz',{tag:D.heute+2}))}      // SB25: Hinweis, wenn die Arena beim Buchen zu ist
   else if(modus==='kampf'&&erg&&erg.arena){
    arenaSenden(D,erg);var txt=t(erg.gewonnen?'arena.sieg':'arena.niederlage',{g:erg.praemie|0});$('weltInfo').textContent=txt;sprich(txt)}
   fin()},function(e){fin();var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Arena:',e);$('weltInfo').textContent=t('arena.fehler',{e:x})}})}
