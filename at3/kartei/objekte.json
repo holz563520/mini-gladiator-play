@@ -65640,6 +65640,654 @@
    "name": "Pagoda Ridge End E",
    "status": "uebernommen",
    "datei": "obj/bk-pagode-dach-ab-i-wm.json"
+  },
+  {
+   "id": "tempel-giebel-klein-beast",
+   "version": 1,
+   "typ": 39300,
+   "kat": "anlage",
+   "name": "Pediment Crown",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-beast.json"
+  },
+  {
+   "id": "tempel-giebel-klein-undying",
+   "version": 1,
+   "typ": 39301,
+   "kat": "anlage",
+   "name": "Pediment Flame",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-undying.json"
+  },
+  {
+   "id": "tempel-giebel-klein-golden",
+   "version": 1,
+   "typ": 39302,
+   "kat": "anlage",
+   "name": "Pediment Sun Eye",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-golden.json"
+  },
+  {
+   "id": "tempel-giebel-klein-long",
+   "version": 1,
+   "typ": 39303,
+   "kat": "anlage",
+   "name": "Pediment Table",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-long.json"
+  },
+  {
+   "id": "tempel-giebel-klein-sky",
+   "version": 1,
+   "typ": 39304,
+   "kat": "anlage",
+   "name": "Pediment Wind",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-sky.json"
+  },
+  {
+   "id": "tempel-giebel-klein-whispering",
+   "version": 1,
+   "typ": 39305,
+   "kat": "anlage",
+   "name": "Pediment Leaf",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-whispering.json"
+  },
+  {
+   "id": "tempel-giebel-klein-deep",
+   "version": 1,
+   "typ": 39306,
+   "kat": "anlage",
+   "name": "Pediment Mountain",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-deep.json"
+  },
+  {
+   "id": "tempel-giebel-klein-fever",
+   "version": 1,
+   "typ": 39307,
+   "kat": "anlage",
+   "name": "Pediment Vial",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-fever.json"
+  },
+  {
+   "id": "tempel-giebel-klein-frost",
+   "version": 1,
+   "typ": 39308,
+   "kat": "anlage",
+   "name": "Pediment Frost Star",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-frost.json"
+  },
+  {
+   "id": "tempel-banner-klein-beast",
+   "version": 1,
+   "typ": 39309,
+   "kat": "anlage",
+   "name": "Banner Crown",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-beast.json"
+  },
+  {
+   "id": "tempel-banner-klein-undying",
+   "version": 1,
+   "typ": 39310,
+   "kat": "anlage",
+   "name": "Banner Flame",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-undying.json"
+  },
+  {
+   "id": "tempel-banner-klein-golden",
+   "version": 1,
+   "typ": 39311,
+   "kat": "anlage",
+   "name": "Banner Sun Eye",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-golden.json"
+  },
+  {
+   "id": "tempel-banner-klein-long",
+   "version": 1,
+   "typ": 39312,
+   "kat": "anlage",
+   "name": "Banner Table",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-long.json"
+  },
+  {
+   "id": "tempel-banner-klein-sky",
+   "version": 1,
+   "typ": 39313,
+   "kat": "anlage",
+   "name": "Banner Wind",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-sky.json"
+  },
+  {
+   "id": "tempel-banner-klein-whispering",
+   "version": 1,
+   "typ": 39314,
+   "kat": "anlage",
+   "name": "Banner Leaf",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-whispering.json"
+  },
+  {
+   "id": "tempel-banner-klein-deep",
+   "version": 1,
+   "typ": 39315,
+   "kat": "anlage",
+   "name": "Banner Mountain",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-deep.json"
+  },
+  {
+   "id": "tempel-banner-klein-fever",
+   "version": 1,
+   "typ": 39316,
+   "kat": "anlage",
+   "name": "Banner Vial",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-fever.json"
+  },
+  {
+   "id": "tempel-banner-klein-frost",
+   "version": 1,
+   "typ": 39317,
+   "kat": "anlage",
+   "name": "Banner Frost Star",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-frost.json"
+  },
+  {
+   "id": "tempel-giebel-klein-beast-i",
+   "version": 1,
+   "typ": 39318,
+   "kat": "anlage",
+   "name": "Pediment Crown I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-beast-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-undying-i",
+   "version": 1,
+   "typ": 39319,
+   "kat": "anlage",
+   "name": "Pediment Flame I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-undying-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-golden-i",
+   "version": 1,
+   "typ": 39320,
+   "kat": "anlage",
+   "name": "Pediment Sun Eye I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-golden-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-long-i",
+   "version": 1,
+   "typ": 39321,
+   "kat": "anlage",
+   "name": "Pediment Table I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-long-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-sky-i",
+   "version": 1,
+   "typ": 39322,
+   "kat": "anlage",
+   "name": "Pediment Wind I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-sky-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-whispering-i",
+   "version": 1,
+   "typ": 39323,
+   "kat": "anlage",
+   "name": "Pediment Leaf I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-whispering-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-deep-i",
+   "version": 1,
+   "typ": 39324,
+   "kat": "anlage",
+   "name": "Pediment Mountain I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-deep-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-fever-i",
+   "version": 1,
+   "typ": 39325,
+   "kat": "anlage",
+   "name": "Pediment Vial I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-fever-i.json"
+  },
+  {
+   "id": "tempel-giebel-klein-frost-i",
+   "version": 1,
+   "typ": 39326,
+   "kat": "anlage",
+   "name": "Pediment Frost Star I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-klein-frost-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-beast-i",
+   "version": 1,
+   "typ": 39327,
+   "kat": "anlage",
+   "name": "Banner Crown I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-beast-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-undying-i",
+   "version": 1,
+   "typ": 39328,
+   "kat": "anlage",
+   "name": "Banner Flame I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-undying-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-golden-i",
+   "version": 1,
+   "typ": 39329,
+   "kat": "anlage",
+   "name": "Banner Sun Eye I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-golden-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-long-i",
+   "version": 1,
+   "typ": 39330,
+   "kat": "anlage",
+   "name": "Banner Table I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-long-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-sky-i",
+   "version": 1,
+   "typ": 39331,
+   "kat": "anlage",
+   "name": "Banner Wind I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-sky-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-whispering-i",
+   "version": 1,
+   "typ": 39332,
+   "kat": "anlage",
+   "name": "Banner Leaf I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-whispering-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-deep-i",
+   "version": 1,
+   "typ": 39333,
+   "kat": "anlage",
+   "name": "Banner Mountain I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-deep-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-fever-i",
+   "version": 1,
+   "typ": 39334,
+   "kat": "anlage",
+   "name": "Banner Vial I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-fever-i.json"
+  },
+  {
+   "id": "tempel-banner-klein-frost-i",
+   "version": 1,
+   "typ": 39335,
+   "kat": "anlage",
+   "name": "Banner Frost Star I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-klein-frost-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-beast",
+   "version": 1,
+   "typ": 39336,
+   "kat": "anlage",
+   "name": "Great Pediment Crown",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-beast.json"
+  },
+  {
+   "id": "tempel-giebel-gross-undying",
+   "version": 1,
+   "typ": 39337,
+   "kat": "anlage",
+   "name": "Great Pediment Flame",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-undying.json"
+  },
+  {
+   "id": "tempel-giebel-gross-golden",
+   "version": 1,
+   "typ": 39338,
+   "kat": "anlage",
+   "name": "Great Pediment Sun Eye",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-golden.json"
+  },
+  {
+   "id": "tempel-giebel-gross-long",
+   "version": 1,
+   "typ": 39339,
+   "kat": "anlage",
+   "name": "Great Pediment Table",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-long.json"
+  },
+  {
+   "id": "tempel-giebel-gross-sky",
+   "version": 1,
+   "typ": 39340,
+   "kat": "anlage",
+   "name": "Great Pediment Wind",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-sky.json"
+  },
+  {
+   "id": "tempel-giebel-gross-whispering",
+   "version": 1,
+   "typ": 39341,
+   "kat": "anlage",
+   "name": "Great Pediment Leaf",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-whispering.json"
+  },
+  {
+   "id": "tempel-giebel-gross-deep",
+   "version": 1,
+   "typ": 39342,
+   "kat": "anlage",
+   "name": "Great Pediment Mountain",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-deep.json"
+  },
+  {
+   "id": "tempel-giebel-gross-fever",
+   "version": 1,
+   "typ": 39343,
+   "kat": "anlage",
+   "name": "Great Pediment Vial",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-fever.json"
+  },
+  {
+   "id": "tempel-giebel-gross-frost",
+   "version": 1,
+   "typ": 39344,
+   "kat": "anlage",
+   "name": "Great Pediment Frost Star",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-frost.json"
+  },
+  {
+   "id": "tempel-banner-gross-beast",
+   "version": 1,
+   "typ": 39345,
+   "kat": "anlage",
+   "name": "Great Banner Crown",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-beast.json"
+  },
+  {
+   "id": "tempel-banner-gross-undying",
+   "version": 1,
+   "typ": 39346,
+   "kat": "anlage",
+   "name": "Great Banner Flame",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-undying.json"
+  },
+  {
+   "id": "tempel-banner-gross-golden",
+   "version": 1,
+   "typ": 39347,
+   "kat": "anlage",
+   "name": "Great Banner Sun Eye",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-golden.json"
+  },
+  {
+   "id": "tempel-banner-gross-long",
+   "version": 1,
+   "typ": 39348,
+   "kat": "anlage",
+   "name": "Great Banner Table",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-long.json"
+  },
+  {
+   "id": "tempel-banner-gross-sky",
+   "version": 1,
+   "typ": 39349,
+   "kat": "anlage",
+   "name": "Great Banner Wind",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-sky.json"
+  },
+  {
+   "id": "tempel-banner-gross-whispering",
+   "version": 1,
+   "typ": 39350,
+   "kat": "anlage",
+   "name": "Great Banner Leaf",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-whispering.json"
+  },
+  {
+   "id": "tempel-banner-gross-deep",
+   "version": 1,
+   "typ": 39351,
+   "kat": "anlage",
+   "name": "Great Banner Mountain",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-deep.json"
+  },
+  {
+   "id": "tempel-banner-gross-fever",
+   "version": 1,
+   "typ": 39352,
+   "kat": "anlage",
+   "name": "Great Banner Vial",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-fever.json"
+  },
+  {
+   "id": "tempel-banner-gross-frost",
+   "version": 1,
+   "typ": 39353,
+   "kat": "anlage",
+   "name": "Great Banner Frost Star",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-frost.json"
+  },
+  {
+   "id": "tempel-giebel-gross-beast-i",
+   "version": 1,
+   "typ": 39354,
+   "kat": "anlage",
+   "name": "Great Pediment Crown I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-beast-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-undying-i",
+   "version": 1,
+   "typ": 39355,
+   "kat": "anlage",
+   "name": "Great Pediment Flame I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-undying-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-golden-i",
+   "version": 1,
+   "typ": 39356,
+   "kat": "anlage",
+   "name": "Great Pediment Sun Eye I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-golden-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-long-i",
+   "version": 1,
+   "typ": 39357,
+   "kat": "anlage",
+   "name": "Great Pediment Table I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-long-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-sky-i",
+   "version": 1,
+   "typ": 39358,
+   "kat": "anlage",
+   "name": "Great Pediment Wind I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-sky-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-whispering-i",
+   "version": 1,
+   "typ": 39359,
+   "kat": "anlage",
+   "name": "Great Pediment Leaf I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-whispering-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-deep-i",
+   "version": 1,
+   "typ": 39360,
+   "kat": "anlage",
+   "name": "Great Pediment Mountain I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-deep-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-fever-i",
+   "version": 1,
+   "typ": 39361,
+   "kat": "anlage",
+   "name": "Great Pediment Vial I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-fever-i.json"
+  },
+  {
+   "id": "tempel-giebel-gross-frost-i",
+   "version": 1,
+   "typ": 39362,
+   "kat": "anlage",
+   "name": "Great Pediment Frost Star I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-giebel-gross-frost-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-beast-i",
+   "version": 1,
+   "typ": 39363,
+   "kat": "anlage",
+   "name": "Great Banner Crown I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-beast-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-undying-i",
+   "version": 1,
+   "typ": 39364,
+   "kat": "anlage",
+   "name": "Great Banner Flame I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-undying-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-golden-i",
+   "version": 1,
+   "typ": 39365,
+   "kat": "anlage",
+   "name": "Great Banner Sun Eye I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-golden-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-long-i",
+   "version": 1,
+   "typ": 39366,
+   "kat": "anlage",
+   "name": "Great Banner Table I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-long-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-sky-i",
+   "version": 1,
+   "typ": 39367,
+   "kat": "anlage",
+   "name": "Great Banner Wind I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-sky-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-whispering-i",
+   "version": 1,
+   "typ": 39368,
+   "kat": "anlage",
+   "name": "Great Banner Leaf I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-whispering-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-deep-i",
+   "version": 1,
+   "typ": 39369,
+   "kat": "anlage",
+   "name": "Great Banner Mountain I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-deep-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-fever-i",
+   "version": 1,
+   "typ": 39370,
+   "kat": "anlage",
+   "name": "Great Banner Vial I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-fever-i.json"
+  },
+  {
+   "id": "tempel-banner-gross-frost-i",
+   "version": 1,
+   "typ": 39371,
+   "kat": "anlage",
+   "name": "Great Banner Frost Star I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-banner-gross-frost-i.json"
   }
  ]
 }
