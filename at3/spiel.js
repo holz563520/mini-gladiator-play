@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ea64e244', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a2a88fbf', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -101,6 +101,10 @@ function showKarte(id){if(N12I2_AUS||!/^theater-(vorn|hinten)(-i)?$/.test(id)||!
  var html=$('karte').innerHTML,erst=true;
  (function neu(){if(window.AT3SPIEL.angetippt!==id)return;Promise.all([skript('theatershow.js','AT3THEATERSHOW'),SHOW_T||(SHOW_T=holeJson('sprache/theatershow-en.json'))]).then(function(r){return (window.AT3SPIEL.showFrage||KERN.leute)({frage:'show'}).then(function(d){
    if(window.AT3SPIEL.angetippt!==id)return;var z=d&&window.AT3THEATERSHOW.zeile(d.show,r[1]);if(!z)return;$('karte').innerHTML=html+'<br>'+z.html;window.AT3SPIEL.show=d.show;if(erst){erst=false;sprich(z.text)}setTimeout(neu,1000)})}).catch(function(e){SHOW_T=null;console.warn('Shows:',e)})})()}
+// ── N12i2b Figuren auf der Bühne (theaterbuehne.js: Karte und First Person), erst geladen, wenn ein Theater fertig ist. Notausschalter ?n12i2b=0 ──
+var TB_START=N12I2_AUS||/[?&]n12i2b=0/.test(location.search);
+function buehneStart(){if(TB_START||!KARTE)return;TB_START=true;skript('theaterbuehne.js','AT3THEATERBUEHNE').then(function(){window.AT3THEATERBUEHNE.start({kern:KERN,karte:KARTE,skript:skript,anschluss:anschluss,V:V})}).catch(function(e){TB_START=false;console.warn('Bühne:',e)})}
+window.AT3BUEHNESTART=buehneStart;      // nur für Tests
 // ── N12k1c Kampfgrube (kampfgrube-betrieb.js: Rechnung im Weltkern, Frage 'grube'; Kämpfe im Kampfkern G9): Sobald eine fertige Kampfgrube im Park steht, lässt das
 // Spiel jeden Kampf im Kampfkern rechnen und schickt das Ergebnis genau einmal mit grubeKampf in den Weltkern. Objektkarte „Fighting Pit“: Kampf, Phase, Zuschauer,
 // Wetten und der letzte Ausgang (einmal je Sekunde neu, solange sie offen ist). AT3SPIEL.grubeFrage nur für Tests. Notausschalter ?n12k1c=0. ──
@@ -913,6 +917,7 @@ function kbMaterial(q){if(q.stein==null)return '';var v=q.vorrat,s='<br>'+esc(t(
 var KB_BSB_AUS=/[?&]n12e2c=0/.test(location.search);      // N12e2c Baustellenbild (baustellenbild.js), Notausschalter ?n12e2c=0
 function beiKomplett(d){KB_M=d.meld||null;window.AT3SPIEL.komplett=KB_M;if(KB_M&&KB_M.bauten&&KB_M.bauten.some(function(b){return (b.id==='menagerie'||b.id==='beastrium')&&b.fertig}))tsStart();      // N12k3c2
  if(KB_M&&KB_M.bauten&&KB_M.bauten.some(function(b){return b.id==='racetrack'&&b.fertig}))rennStart();      // N12k2c1
+ if(KB_M&&KB_M.bauten&&KB_M.bauten.some(function(b){return b.id==='park-theatre'&&b.fertig}))buehneStart();      // N12i2b
  if(EV_O)EV_O.meld(KB_M);      // N12fb
 var m=KB_M&&KB_M.meld&&KB_M.meld[KB_M.meld.length-1];
  if(m&&m.tick!==beiKomplett.letzt){beiKomplett.letzt=m.tick;if(MPS.warte){KB_WARTE=false;mpsMeld(m);m={ok:1};}      /* N12e3 */if(KB_WARTE||window.AT3SPIEL.angetippt==='komplettbau'){KB_WARTE=false;if(!m.ok&&KBV.offen&&!KB_GAUS&&m.grund!=='no_gold'&&m.grund!=='already'&&m.grund!=='off')kbHolen(t('kb.neu',{g:m.grund}));else{if(m.ok)KBV.offen=false;$('weltInfo').textContent=m.ok?t('kb.gebaut'):t(m.grund==='no_gold'||m.grund==='already'||m.grund==='off'?'kb.nein.'+m.grund:'kb.nein.sonst',{g:m.grund})}}}

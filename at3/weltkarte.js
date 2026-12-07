@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='ea64e244', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='a2a88fbf', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -233,6 +233,7 @@ var t0=performance.now(),WG=0;
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=256}M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
   if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=512}M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
+  if(BUEHNE&&lod<STUFEN&&BUEHNE.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=2048}      // N12i2b: Figuren auf der Theaterbühne (theaterbuehne.js, nur Theater im Bild)
   if(WILD.length&&lod<STUFEN){var tw=performance.now();if(TWELT){if(TWELT.malen(TWAPI,CX,CY,Z,W,H)){weiter=true;WG|=1024}M.wildSichtbar=TWELT.mess.sicht}else wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
@@ -631,6 +632,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // gezeichnet; laufen welche im Bild, zeichnet ein eigener Zeitgeber nach. Antippen meldet den Hund (o.beiMeute). Notausschalter ?n10c2b=0 (spiel.js schickt nichts). ──
  var MEUTE=[], meT=0, ME_MS=50, MBILD=null;
  // N12k2c1 Hunderennen: rennhunde.js hängt sich mit rennhunde(f) ein und malt die Renner selbst (Bild der eigenen Meute, nur Hunde im Bild). Notausschalter ?n12k2c=0
+ var BUEHNE=null;      // N12i2b: theaterbuehne.js hängt sich mit buehne(f) ein (malen, fp), nutzt RHAPI. Notausschalter ?n12i2b=0
  var TSCH=null;      // N12k3c2: tierschau.js hängt sich mit tierschau(f) ein (malen, bei), nutzt RHAPI. Notausschalter ?n12k3c=0
  var RENNH=null, RHAPI={g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
  function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob)plan()}
@@ -822,6 +824,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
     L.push({art:'besucher',id:id,x:lg.x,y:lg.y,dir:e.dir|0,geht:lg.geht,typ:'besucher',btyp:e.typ,sitzt:lg.sitzt,hx:hx,hy:hy,dz:lg.dz||0,karte:{id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}})})}
   if(RENNH&&RENNH.fp)RENNH.fp(RHAPI).forEach(function(h){L.push({art:'rennhund',id:h.id,x:h.x,y:h.y,dir:0,geht:h.lauf,lauf:h.lauf,r:h.r,k:h.k,dz:2,typ:'rennhund',karte:{rennhund:h.id,spur:h.k+1}})});      // N12k2c2: Rennhunde in First Person
   if(TWELT)TWELT.fp(L,opt);      // T2: Wildtiere in First Person (Lage wie auf der Karte)
+  if(BUEHNE)L=L.concat(BUEHNE.fp(RHAPI));      // N12i2b: Bühnenfiguren und Obst in First Person
   FEST.forEach(function(e,i){if(e.anl)return;L.push({art:e.art,id:'f'+i+e.art,x:e.x+.5,y:e.y+.5,dir:0,geht:false,karte:e,typ:'fest'})});      // K0: feste Objekte (Markt, Arena, Medicus, Leiche) auch in First Person; AR1c1: große Anlage noch nicht (AR1c2)
   return L}
  function raumBei(X,Y){if(Y<0||Y>=WY)return 0;X=umX(X);var r=BAUM.get(stk(X,Y));return r?r[((Y&63)<<6)|(X&63)]:0}
@@ -1067,6 +1070,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherWunsch:function(L){FPFEHLT=(L||[]).filter(function(i){return !BFIG.has(i)});if(FPFEHLT.length)M.besFpWunsch=(M.besFpWunsch||0)+1;var t=performance.now();if(FPFEHLT.length&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}},      // AR2c2: First Person bestellt nach,besucherHat:function(i){return BFIG.has(i)},
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
+  buehne:function(f){BUEHNE=f||null;plan();return !!BUEHNE},      // N12i2b
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person
   wildBlatt:function(art,L){wildBlatt(art,L);return !!WBL[art]},wildArten:function(){return WART.slice()},      // L3b3
