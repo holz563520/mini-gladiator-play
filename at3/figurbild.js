@@ -21,11 +21,39 @@ var STAND=[
 ],TYPEN=60;
 function zufall(seed){var s=seed>>>0||1;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 // Besuchertypen wie 2.0 typenBauen: Gladiator aus 1.0 erzeugen, dann Stand, Größe, Gewicht, Alter und Kleiderfarbe setzen
-function besucher(M,seed){var r=zufall(seed),rnd=function(a,b){return a+r()*(b-a)},bag=[],aus=[];STAND.forEach(function(st){for(var i=0;i<st.n;i++)bag.push(st)});
+function besucher(M,seed,gs2){var r=zufall(seed),rnd=function(a,b){return a+r()*(b-a)},bag=[],aus=[];STAND.forEach(function(st){for(var i=0;i<st.n;i++)bag.push(st)});
  for(var i=0;i<TYPEN;i++){var st=bag[i%bag.length],g=M.makeGladiator(0);g.zuschauer=true;g.stand=st.en;g.height=Math.round(rnd(st.h[0],st.h[1]));g.weight=Math.round(rnd(st.w[0],st.w[1]));g.age=Math.round(rnd(16,70));
   kennung(M,g,'f1b-'+seed+'-'+i)
   g.appearance=Object.assign({},g.appearance||{skin:'#d9ac82',shade:'#9c7353',hair:'#443025',style:1,beard:0},{cloth:st.tuch[(r()*st.tuch.length)|0]});aus.push(g)}
+ if(gs2)gs2Typen(aus,seed);      // GS2: Talent und Haltung je Typ (danach, damit Größe, Gewicht, Alter und Kleid wie bisher aus demselben Zufall kommen)
  return aus}
+// ── GS2 Trottelig und edel auf der Karte (BEWEGUNG_FAHRPLAN.md, Thomas 07.12.2026). Jeder der 60 Besuchertypen bekommt ein Talent (1.0-Skala) nach seinem Stand und daraus die Haltung
+// nach der gemeinsamen Regel von gang.js (AT3GANG.haltung, hier nur benutzt). Mittel je Stand (Vorschlag Regel 11, wie GS1: Tagelöhner 48 … Edelmann 76, Tölpel darunter), Streuung rund ±10.
+// Danach kommt jede Haltung in jedem Stand mindestens einmal vor: fehlt eine, wird ein Typ aus der häufigsten Haltung seines Standes umgewidmet (Talent bzw. Alter passend verschoben,
+// z. B. der kluge Bauer mit Talent 85+). Einzige Ausnahme von der Regel: der „normale“ Edelmann, den gang.js nicht kennt (Titel noch da, Haltung schon verpfändet), Haltung fest 0.
+// Das Talent geht als g.potential ins Gesicht (1.0 faceTraits wie die Kandidatenkarte G9c2), sichtbar in den Nahblättern 2× und 4×. Keine neuen Typen, keine neuen Spalten:
+// Speicher der Blätter unverändert. Gleich auf jedem Gerät (nur ganze Zahlen aus der Kennung). Notausschalter: ?gs2=0 in der Adresse des Kampfkerns oder gs2:0 im Auftrag → wie BW1.
+var GS2_AUS=/[?&]gs2=0/.test(G.location&&G.location.search||''),GS2_MITTEL=[52,40,48,58,64,70,76],GS2_REIHE=[3,1,2,0];
+function gs2An(w){return !GS2_AUS&&(!w||w.gs2!==0&&w.gs2!==false)}
+// gang.js ist im Hauptkern geladen; im Kampfkern holt figurbild.js es beim ersten Bedarf nach (Node-Tests: require)
+function GANG(){if(G.AT3GANG)return G.AT3GANG;try{if(typeof importScripts==='function'){var v=((G.location&&G.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';importScripts('gang.js?v='+v)}
+ else if(typeof require==='function')G.AT3GANG=require('./gang.js')}catch(e){if(!GANG.warn){GANG.warn=1;console.warn('gang.js fehlt, Haltung wie BW1',e)}}return G.AT3GANG||null}
+function hash32(s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
+function standNr(g){for(var i=0;i<STAND.length;i++)if(STAND[i].en===g.stand)return i;return 3}
+function gs2Typen(aus,seed){var GA=GANG();if(!GA)return;var J=[];STAND.forEach(function(){J.push([])});
+ aus.forEach(function(g,i){var s=standNr(g),h=hash32('gs2-'+seed+'-'+i),u=(h&255)+(h>>>8&255)+(h>>>16&255)+(h>>>24);      // Summe von vier Bytes: fast eine Glocke, Mitte 510
+  var e={g:g,s:s,h:h,t:Math.max(1,Math.min(100,Math.round(GS2_MITTEL[s]+(u-510)*.068))),a:g.age|0,fest:-1};e.hal=gs2Regel(GA,e);J[s].push(e)});
+ J.forEach(function(L,s){GS2_REIHE.forEach(function(H){if(L.some(function(e){return e.hal===H}))return;
+  var n=[0,0,0,0];L.forEach(function(e){n[e.hal]++});var c=null;L.forEach(function(e){if(n[e.hal]>1&&(!c||n[e.hal]>n[c.hal]||n[e.hal]===n[c.hal]&&e.h<c.h))c=e});if(!c)return;
+  gs2Umwidmen(c,H,s);c.hal=c.fest>=0?c.fest:gs2Regel(GA,c)})});
+ J.forEach(function(L){L.forEach(function(e){e.g.age=e.a;e.g.talent=e.t;e.g.potential=e.t;e.g.gsH=e.hal})})}
+function gs2Regel(GA,e){return GA.haltung({stand:e.s,talent:e.t,alter:e.a,wuchs:e.g.height})|0}
+// Typ so verschieben, dass die Regel H ergibt: Alter unter die Krümmgrenze (bzw. darüber für gebeugt), Talent unter oder über die Schwelle des Standes
+function gs2Umwidmen(e,H,s){var x=e.h>>>12,jung=function(){if(e.a>=56)e.a=24+(e.h>>>8)%30};
+ if(H===2){e.a=(s===6?70:62)+(e.h>>>8)%7;return}jung();
+ if(H===3){var thr=s===6?58:s===1?70:s===0||s===2?56:45;e.t=Math.max(8,Math.min(e.t,thr-1-x%12));return}
+ if(H===1){e.t=s===6?Math.max(e.t,60+x%16):85+x%8;return}
+ if(s===6){e.t=60+x%12;e.fest=0}else e.t=s===1?70+x%12:s===0||s===2?56+x%24:45+x%35}
 // Musterblatt wiederholbar: 1.0 leitet das Aussehen aus der Kennung ab (data.js ensureIdentity); die laufende Nummer des Kerns würde es sonst je Auftrag ändern
 function kennung(M,g,id){g.id=id;delete g.appearance;try{M.ensureIdentity&&M.ensureIdentity(g)}catch(e){}}
 // Arbeitspose: Schlag von oben mit Axt (1.0 swingKind 'overhead'); die Axt kommt nur in die Zeichenkopie, nie in den Gladiator selbst
@@ -119,10 +147,13 @@ function posenliste(an,ohneArbeit){var L=[],ab=0;KPOSEN.forEach(function(p){if(o
 function wurf(s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)%100}
 // Haltung einer Figur. Besucher: Edelmann aufrecht (einer von zwölf ist trotzdem ein Trottel im Purpur), ab 60 gebeugt, einfache Stände meist trottelig, Händler und Bürger manchmal aufrecht.
 // Der Wurf kommt aus der Kennung (gleich bei jedem Start), bis GS1/GS2 echte Talente liefern. Gladiatoren und Arbeiter: ab 55 gebeugt, Talent unter 40 trottelig, Diszipliniert/Mutig mit Talent ab 70 aufrecht.
-function haltung(g){if(!g)return 0;var z=wurf(g.id||g.name||''),alt=g.age|0,st=g.zuschauer?g.stand:'';
+// GS2: Besuchertypen tragen ihre Haltung (g.gsH, aus dem Talent), Personen können sie vorgeben (g.figHaltung 0–3, nicht g.haltung: das ist bei Stadtleuten die politische Haltung; z. B. aus stadtfigur.js haltung); Stadtleute haben g.potential 0
+// (Kämpfe rechnen unverändert), dort zählt ihr Talent statt potential, sonst stünde jeder Bürger als Trottel auf der Karte.
+function haltung(g,ohneGs2){if(!g)return 0;var z=wurf(g.id||g.name||''),alt=g.age|0,st=g.zuschauer?g.stand:'';
+ if(!ohneGs2&&!GS2_AUS){if(g.gsH>=0&&g.gsH<=3)return g.gsH|0;if(g.figHaltung>=0&&g.figHaltung<=3)return g.figHaltung|0}
  if(g.zuschauer){if(st==='Noble')return z<8?3:1;if(alt>=60)return 2;if(EINFACH[st])return z<EINFACH[st]?3:0;if(st==='Merchant'||st==='Citizen')return z<35?1:0;return 0}
- var T=g.traits||[],p=Number.isFinite(g.potential)?g.potential:62;if(alt>=55)return 2;if(p<40)return 3;return p>=70&&(T.indexOf('Diszipliniert')>=0||T.indexOf('Mutig')>=0)?1:0}
-function haltungVon(w,e){var h=e.haltung!=null?e.haltung:w.haltung!=null?w.haltung:haltung(e.g);return h>=0&&h<=3?h|0:0}
+ var T=g.traits||[],p=!ohneGs2&&!GS2_AUS&&g.stadtperson&&Number.isFinite(g.talent)?g.talent:Number.isFinite(g.potential)?g.potential:62;if(alt>=55)return 2;if(p<40)return 3;return p>=70&&(T.indexOf('Diszipliniert')>=0||T.indexOf('Mutig')>=0)?1:0}
+function haltungVon(w,e){var h=e.haltung!=null?e.haltung:w.haltung!=null?w.haltung:haltung(e.g,!gs2An(w));return h>=0&&h<=3?h|0:0}
 // Anschlüsse von 1.0 nur für einen Aufruf setzen, danach genau wie vorher
 function mitHaltung(M,H,pose,f){var alt=[M.gait,M.fallFx,M.figureDecor],sitz=pose==='ausruhen',K={};
  M.gait={arms:function(R,a,w,roots,schild){var y=H.sch;roots.l.y+=y;roots.r.y+=y;
@@ -169,7 +200,7 @@ function maleVoll(M,c,g,dir,pose,f,H,m){H=H||NULLH;var grund=pose==='umschauen'|
  }finally{K.ende()}}
 // Auftrag {gs:[{pid, g}] oder btypen:[Typ 0–59], bseed (AR2b Zuschauer, pid = Typ), ohneArbeit, vh (AR2c1: dazu vorn/hinten, blaetter[i].vh {w,h,p64}), lasten:true|false, palette:'A'} → {fw,fh,ax,ay,posen,n,blaetter:[{pid,w,h,p64,dy(Int8, je Bild und Richtung),ms}],lasten:{w,h,p64}|null,ms}
 // AR2b/Z4b: Auftrag btypen → gs (pid = Typ); die 60 Typen werden einmal je Seed gebaut (für Karte und Nahblätter gemeinsam)
-function btypenGs(M,w){var T=karte.bt&&karte.bt.seed===(w.bseed>>>0)?karte.bt.g:null;if(!T){T=besucher(M,w.bseed>>>0);karte.bt={seed:w.bseed>>>0,g:T}}
+function btypenGs(M,w){var an=gs2An(w),T=karte.bt&&karte.bt.seed===(w.bseed>>>0)&&karte.bt.gs2===an?karte.bt.g:null;if(!T){T=besucher(M,w.bseed>>>0,an);karte.bt={seed:w.bseed>>>0,gs2:an,g:T}}      // GS2: eigene Typen je Schalter
  return w.btypen.filter(function(i){return i>=0&&i<TYPEN}).map(function(i){return{pid:i,g:w.nah?(T[i].nahG||(T[i].nahG=Object.assign({},T[i],{enemyGear:{},nahG:null}))):T[i]}})}
 function karte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error('OffscreenCanvas fehlt');if(!M.renderSimpleFigure)throw new Error('renderSimpleFigure fehlt (arena.js)');
  var t0=G.performance.now(),rng=M.s.rng,nah={},palName=w.palette||S64.PALETTE,pal=function(r,g,b){return S64.naechste(r,g,b,palName)},aus=[],L=null,an=bw1An(w),PL=posenliste(an,false),KN=PL.spalten,      // BW1: 16 statt 13 Spalten
@@ -221,7 +252,9 @@ function nahKarte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Er
  return {nah:true,stufe:stufe,fw:m.qw,fh:m.qh,ax:m.ax,ay:m.ay,posen:PL.map(function(p){return {id:p.id,ab:p.ab,n:p.n}}),n:KN,spalten:SP,palette:palName,blaetter:aus,lasten:L,ms:G.performance.now()-t0}}
 var FB={NW:NW,NH:NH,PW:PW,PH:PH,PAX:PAX,PAY:PAY,POSEN:POSEN,N:N,STAND:STAND,TYPEN:TYPEN,figuren:figuren,besucher:besucher,karte:karte,nahKarte:nahKarte,KPOSEN:KPOSEN,KN:KN,WAREN:WAREN,QW:QW,QH:QH,VH:VH,vornHinten:vornHinten,
  // BW1
- HALTUNG:HALTUNG.map(function(h){return h||NULLH}),haltung:haltung,posenliste:posenliste,EINFACH:EINFACH};
+ HALTUNG:HALTUNG.map(function(h){return h||NULLH}),haltung:haltung,posenliste:posenliste,EINFACH:EINFACH,
+ // GS2
+ GS2_MITTEL:GS2_MITTEL,gs2Typen:gs2Typen,gs2An:gs2An,standNr:standNr};
 // N12i1c1 (Thomas 01.12.2026): Sitzbilder (sitzbild.js) bauen auf derselben Figur auf: Innenteile nur lesend freigeben, hier nichts geändert
 FB.intern={NAX:NAX,NAY:NAY,REF:REF,FX:FX,FY:FY,akteur:akteur,nahAkteur:nahAkteur,nahMass:nahMass,kleinP64:kleinP64,kleinQ:kleinQ,btypenGs:btypenGs,vhBild:vhBild,vhStil:vhStil,VH_DUNKEL:VH_DUNKEL};
 if(typeof module!=='undefined'&&module.exports)module.exports=FB;else G.AT3Figurbild=FB;

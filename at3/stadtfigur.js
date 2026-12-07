@@ -9,11 +9,16 @@
 // gladiator() gibt es als g.talent weiter, KK.leutebild macht daraus das Gesicht (g.potential, 1.0 faceTraits: bis 65 trottelig, darüber wach und gerade) und das Abzeichen „T58“.
 // g.potential bleibt hier 0 und Gegner bei Angriffen (angriff.js) bekommen kein g.talent: Kämpfe rechnen unverändert. Sätze zu Talent und Stand (seit GS3a)
 // wie alle anderen in sprache/leute-en.json. Notausschalter ?gs1=0: Gesicht und Sätze wie N9c.
+// GS2 (07.12.2026): Haltung der Stadtleute für Karte, Profilbild (PB1) und Nahaufnahme: haltung(p) nach der gemeinsamen Regel AT3GANG.haltung (gang.js, nur benutzt) aus Stand, Talent,
+// Alter und Größe; figurStand(p) übersetzt den Stand 1–6 der Stadtleute in den Figurenstand 0–6 (Tagelöhner 2, Bauer 0, Handwerker 3, Händler 4, Bürger 5, Edelmann 6),
+// den Bauerntölpel erkennt man an Haltung 3. gladiator() bleibt unverändert (Angriffsgegner und Spielstand): wer die Figur zeichnen lässt, gibt g.figHaltung = haltung(p) mit.
+// Notausschalter ?gs2=0: haltung() gibt null, alles wie GS1.
 // Notausschalter ?n9c=0 (stadtansicht.js zeigt das Profil wie N9b, ohne Figur und Satz).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n9c=0/.test(root.location.search||''));
 var GS1=!/[?&]gs1=0/.test(root.location&&root.location.search||'');
+var GS2=!/[?&]gs2=0/.test(root.location&&root.location.search||''),FSTAND=[2,0,3,4,5,6];      // GS2: Stand 1–6 der Stadtleute → Figurenstand 0–6 (gang.js, figurbild.js STAND)
 var TEILE=['head','neck','chest','belly','ls','rs','lua','rua','lfa','rfa','lh','rh','lt','rt','lsh','rsh','lf','rf'];      // data.js parts
 var WERTE=['strength','stamina','condition','agility','dexterity','reflex','precision','block','balance','toughness','pain','will','aggression','tactics','teamwork','experience','morale'];
 // Kleidfarben je Stand 1–6 (aus den Besucherständen von 2.0, figurbild.js STAND: Tagelöhner, Bauer, Handwerker, Händler, Bürger, Edelmann)
@@ -67,11 +72,15 @@ function satz(p){var h=kenn(p),G=[],r=p.rolle,a=p.alter|0,ts=talentSatz(p,h);if(
  if(SAETZE[r])G.push(r);G.push('stand'+standVon(p));if(a>=55)G.push('alt');else if(a<20)G.push('jung');G.push('laster');
  var g=G[mix(h^0x5a7e)%G.length],i=g==='laster'?clamp(p.laster|0,0,SAETZE.laster-1):mix(h^0x7e57)%SAETZE[g];
  return{key:'figur.satz.'+g+'.'+i,gruppe:g,i:i}}
+// GS2: Haltung 0 normal · 1 aufrecht · 2 gebeugt · 3 trottelig, oder null (aus, ohne Talent oder ohne gang.js). Gleiche Person = gleiche Haltung auf jedem Gerät.
+function gang(){if(root.AT3GANG)return root.AT3GANG;if(typeof module!=='undefined'&&module.exports&&typeof require==='function')try{return require('./gang.js')}catch(e){}return null}
+function figurStand(p){return FSTAND[standVon(p)-1]}
+function haltung(p){if(!GS2)return null;var GA=gang(),T=talent(p);if(!GA||T==null)return null;return GA.haltung({stand:figurStand(p),talent:T,alter:p.alter|0,wuchs:masse(p).height})|0}
 // Profil wie ein Gladiator: Werte für die Anzeige (Texte macht stadtansicht.js)
-function profil(p){var m=masse(p);return{kennung:kennung(p),alter:p.alter|0,groesse:m.height,gewicht:m.weight,wuchs:m.wuchs,talent:talent(p),satz:satz(p)}}
+function profil(p){var m=masse(p),o={kennung:kennung(p),alter:p.alter|0,groesse:m.height,gewicht:m.weight,wuchs:m.wuchs,talent:talent(p),satz:satz(p)},h=haltung(p);if(h!=null)o.haltung=h;return o}
 // Alle Satzschlüssel (für Prüfer und Tests)
 function schluessel(){var L=[];Object.keys(SAETZE).forEach(function(g){for(var i=0;i<SAETZE[g];i++)L.push('figur.satz.'+g+'.'+i)});
  TSTUFE.forEach(function(b){for(var sg=0;sg<3;sg++)for(var i=0;i<TZAHL;i++)L.push('figur.satz.'+b+'.'+sg+'.'+i)});return L}
-var A={AUS:AUS,GS1:GS1,TALENT:TALENT,talentAus:talentAus,talent:talent,stufe:stufe,TUCH:TUCH,MUSKEL:MUSKEL,FETT:FETT,SAETZE:SAETZE,WUCHS:WUCHS,kenn:kenn,masse:masse,kennung:kennung,gladiator:gladiator,satz:satz,profil:profil,schluessel:schluessel};
+var A={AUS:AUS,GS1:GS1,GS2:GS2,FSTAND:FSTAND,figurStand:figurStand,haltung:haltung,TALENT:TALENT,talentAus:talentAus,talent:talent,stufe:stufe,TUCH:TUCH,MUSKEL:MUSKEL,FETT:FETT,SAETZE:SAETZE,WUCHS:WUCHS,kenn:kenn,masse:masse,kennung:kennung,gladiator:gladiator,satz:satz,profil:profil,schluessel:schluessel};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3STADTFIGUR=A;
 })(typeof self!=='undefined'?self:this);
