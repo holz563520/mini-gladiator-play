@@ -170,6 +170,14 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
  megantereon:{head:'sabre',L:42,leg:.88,bulk:1.08,chest:1.08,tuck:.7,wither:1.6,neck:12.8,headS:1.06,snout:.84,ear:.62,tail:.42,tailW:1.25,mane:0,maneBelly:0,legW:1.08,foreW:1.16,paw:1.18,tuft:0,hind:.95,pat:'spot',patN:24,patS:1.1,patRing:0,sabre:1.15,legL:[.08,.22,.45],leap:.9},
  dinofelis:{head:'sabre',L:44,leg:.86,bulk:1.1,chest:1.1,tuck:.7,wither:.8,neck:12.5,headS:1.12,snout:.84,ear:.66,tail:.95,tailW:1.25,mane:0,maneBelly:0,legW:1.12,foreW:1.12,paw:1.16,tuft:.3,pat:'rosette',patN:13,patS:1.2,sabre:.5,legL:[.06,.2,.5],leap:.95},
  populator:{head:'sabre',L:46,leg:.95,bulk:1.18,chest:1.16,tuck:.4,wither:3.2,neck:13.4,headS:1.16,snout:.88,ear:.58,tail:.2,tailW:1.6,mane:0,maneBelly:0,legW:1.18,foreW:1.28,paw:1.34,tuft:0,hind:.88,pat:'spot',patN:20,patS:1.4,patRing:0,sabre:1.85,legL:[.1,.24,.42],leap:.7},
+// Urzeit 1 (KA23, Regel 7: echtes Tier nach Skelettfunden). Amerikanischer Gepard (Miracinonyx): mit dem Puma verwandt, aber gebaut wie ein Gepard:
+// lange Beine, tiefe Brust, schmale Taille, kleiner Kopf mit kurzem, hoch gewölbtem Gesicht (Pumakopf), langer Schwanz; jagte im Sprint über offenes Land und
+// sprang weit, Fell vermutlich einfarbig gelbbraun wie beim Puma. Höhlenlöwe (Panthera spelaea): größer und höher als der heutige Löwe, langer Rumpf,
+// dickes, helles graugelbes Fell, nach den Höhlenmalereien ohne Mähne, nur ein kurzer Kragen, schwache Streifen (Malereien und Eisfunde). Ngandong-Tiger:
+// der größte Tiger, ein Drittel schwerer als der Sibirische, sehr lang, tief und massig, kurzes tropisches Fell ohne großen Backenbart.
+ americancheetah:{head:'puma',L:45,leg:1.16,bulk:.88,chest:1.1,tuck:1.6,wither:.7,neck:14.2,headS:.84,snout:.74,ear:.82,tail:1.32,tailW:1.05,mane:0,maneBelly:0,legW:.88,paw:.92,tuft:.45,hind:1.06,legL:[.1,.26,.45],leap:1.25},
+ cavelion:{L:47,leg:1.04,bulk:1.08,chest:1.08,tuck:1,wither:1.2,neck:14.8,headS:1.12,snout:1.04,ear:1,tail:1.02,tailW:1.12,mane:0,maneBelly:0,stub:.6,legW:1.08,paw:1.1,tuft:.7,pat:'stripe',patN:10,patW:.7,patL:.7},
+ ngandong:{head:'tiger',L:51,leg:1,bulk:1.15,chest:1.1,tuck:.45,wither:1.1,neck:14,headS:1.14,snout:.94,ear:.78,tail:1.12,tailW:1.15,mane:0,maneBelly:0,legW:1.14,paw:1.14,tuft:.55,pat:'stripe',patN:13,patW:1,patL:1,ruff:.35,legL:[.05,.18,.48]},
 // Luchs und Kleinkatzen (KA15, Regel 7: echtes Tier). Eurasischer Luchs: kurzer Rumpf auf langen Beinen, Hinterbeine länger (hind), riesige behaarte Pfoten
 // (Schneeschuhe), Stummelschwanz mit schwarzer Spitze (stubTip), Backenbart (ruff), hohe spitze Ohren (earP: Höhe der Spitzohren, die runden Löwenohren
 // werden klein) mit langen schwarzen Pinseln (earT); grau bis rötlich mit wechselnd vielen dunklen Flecken. Karakal: schlank und hochbeinig, einfarbig

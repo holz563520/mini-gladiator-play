@@ -176,6 +176,17 @@ K.COATS.bali=[
 K.COATS.javan=[
  {id:'dark',name:'Dark orange',w:6,base:'#b8642c',light:'#ece0cc',shade:'#904a1c',dark:'#4e260e',muzzle:'#f0e7da',nose:'#bc7e72',mane:'#ece0cc',maneDark:'#b8642c',eye:'#d4a82e',tuft:'#130c08',pat:'#150e09'},
  {id:'smoky',name:'Smoky orange',w:3,base:'#ad6430',light:'#e8dcc8',shade:'#88481e',dark:'#48240e',muzzle:'#ede3d4',nose:'#b47a6e',mane:'#e8dcc8',maneDark:'#ad6430',eye:'#cea22c',tuft:'#120b08',pat:'#140d09'}];
+// Fell der Urzeit 1 (KA23), passend zu den Nahaufnahmen (KATZE_NAH Sorten americancheetah, cavelion, ngandong). Amerikanischer Gepard einfarbig gelbbraun
+// wie der Puma (dunkle Schwanzspitze, kein Muster); Höhlenlöwe graugelb (etwas dunkler als die Tabelle der Nahaufnahme, sonst verschwindet er im Sand der Arena) mit schwachen Streifen (pat nur wenig dunkler als das Fell); Ngandong-Tiger orange.
+K.COATS.americancheetah=[
+ {id:'tawny',name:'Tawny',w:5,base:'#c49a60',light:'#ead9bc',shade:'#9c7440',dark:'#5e4424',muzzle:'#f3ebdc',nose:'#c08070',mane:'#ead9bc',maneDark:'#c49a60',eye:'#cfa840',tuft:'#2e2014'},
+ {id:'sand',name:'Prairie sand',w:3,base:'#c8a774',light:'#ece0c8',shade:'#a07e4e',dark:'#62482a',muzzle:'#f4eee2',nose:'#c48676',mane:'#ece0c8',maneDark:'#c8a774',eye:'#cca844',tuft:'#33261a'}];
+K.COATS.cavelion=[
+ {id:'pale',name:'Grey tawny',w:5,base:'#b09a74',light:'#e2d6c0',shade:'#8a7656',dark:'#544634',muzzle:'#f0e9dc',nose:'#5a4030',mane:'#a08a66',maneDark:'#85704e',eye:'#d0a634',tuft:'#2e2418',pat:'#94805e'},
+ {id:'steppe',name:'Steppe winter',w:3,base:'#bba886',light:'#e8decb',shade:'#968464',dark:'#5c4e3a',muzzle:'#f4eee4',nose:'#5e4434',mane:'#ab9776',maneDark:'#8e7a5a',eye:'#cca638',tuft:'#33281c',pat:'#a08e6e'}];
+K.COATS.ngandong=[
+ {id:'orange',name:'Orange',w:6,base:'#c27030',light:'#efe2ce',shade:'#9a5222',dark:'#562c10',muzzle:'#f3eadc',nose:'#c08474',mane:'#efe2ce',maneDark:'#c27030',eye:'#d6ae32',tuft:'#17100b',pat:'#1a110b'},
+ {id:'deep',name:'Deep orange',w:3,base:'#b8652a',light:'#ecdcc6',shade:'#904a1c',dark:'#4e260e',muzzle:'#f0e6d8',nose:'#b87a6e',mane:'#ecdcc6',maneDark:'#b8652a',eye:'#d0a42c',tuft:'#140d09',pat:'#160f0a'}];
 // ---------------------------------------------------------------- Leopard (Bauart C, KA10). Echtes Tier: großer, breiter, runder Kopf mit kurzer Schnauze,
 // kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbgrüne Augen, weiße Schnauze und Kehle, schwarze Lippenlinie; dichte kleine Vollflecken auf Stirn,
 // Scheitel, Schläfe und Backe, Reihen schwarzer Punkte an den Schnurrhaarwurzeln. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche langen Eckzähne,
