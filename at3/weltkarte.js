@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='1bc48ce2', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='6f5a8e03', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -711,7 +711,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(besucherMalen.aus===undefined)besucherMalen.aus=/[?&]sb22=0/.test(location.search);var sb=!besucherMalen.aus&&!window.AT3_SB22_AUS,warm=sb?3:1e9,kalt=false,FA=FAUST&&window.AT3FAUST,fau=!!FAUST&&(!FA||!!FA.hand||FA.platz()>0),pf=besDt>0?(t-besT)/besDt:1,SP=B?B.S.plaetze.length:0,W2=W/2,H2=H/2;if(pf>1)pf=1;if(pf<0)pf=0;
   // SB22 Regel 20: ein frisches Figurenblatt kostet beim ersten Zeichnen viel (Bild entsteht); höchstens 3 neue je Bild, der Rest steht so lange mit dem Ersatz da (Kartenblatt statt Nahblatt, sonst Platzhalter)
   function frisch(o){if(o.w1)return false;if(warm>0){warm--;o.w1=1;return false}kalt=true;return true}
-  BESU.forEach(function(e,id){var x,y,zp,sitzt=false,innen=false,re,st=e.st,lg=null;
+  // N12i1c2 Rückmeldung (07.12.2026): Theatergäste (Zustand 11–13) von hinten nach vorn (Regel 4) und nur der Teil über Mauer, Rang und Bühnenhaus (theatersicht.js). Notausschalter ?thsicht=0
+  var THV=thSicht(),thL=[],thLauf=false,thClip=false;if(THV)THV.bild();
+  function ein(e,id){var x,y,zp,sitzt=false,innen=false,re,st=e.st,lg=null;if(THV&&!thLauf&&(st===11||st===12||st===13)){thL.push(e,id);return}
    if(sb&&st!==11&&st!==12&&st!==13&&!((st===B_HINEIN||st===B_HINAUS||st===B_SITZT)&&B&&e.sitz>=0&&e.sitz<SP)){      // wie besLage, letzter Zweig
     var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*128)dx+=WX*256;x=(e.px0+dx*pf)/256;y=(e.py0+(e.py-e.py0)*pf)/256;var gw=pf<1&&(dx!==0||e.py!==e.py0);e.geht=gw;if(gw)geht=true;
     var fx=Math.floor(x),fy=Math.floor(y);re=(e.dir&3)===0||(e.dir&3)===2?0:1;x+=Math.round((cam.x-x)/WX)*WX;
@@ -720,6 +722,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    else{lg=besLage(e,id,t,B,hc);if(!lg){BESU_Q(e);return}x=lg.x;y=lg.y;zp=lg.zp;sitzt=lg.sitzt;innen=lg.innen;re=lg.re;if(lg.geht)geht=true;x+=Math.round((cam.x-x)/WX)*WX}
    var sx=((x-y)*32-CX)/Z+W2,sy=((x+y)*16-zp-CY)/Z+H2;e.sx=-1e9;var fb=null,gl=null;if(fau&&!sitzt){fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
    if(!innen&&AN){var cxw=AN.x+.5,cyw=AN.y+.5;cxw+=Math.round((x-cxw)/WX)*WX;if(x+y<cxw+cyw){var Bb=AN.B,u=(sx-AN.sx)*AN.Z/(Bb.w/2),v=(sy-(AN.sy-(Bb.ay-Bb.h/2)/AN.Z))*AN.Z/(Bb.h/2);if(u*u+v*v<=1){hinten++;return}}}      // hinter dem Ring
+   if(lg&&lg.th){if(!THV)thSicht(true);else{var thc=THV.verdeckt(x,y,lg.dz*32,sitzt);if(thc>0){if(thc>=THV.kopf(sitzt)){hinten++;return}g.save();g.beginPath();g.rect(0,0,W,Math.round(sy-thc/Z));g.clip();thClip=true}}}      // N12i1c2 Rückmeldung: verdeckt wie „hinter dem Ring“
    var lauf=!sitzt&&!(lg&&lg.steht)&&(innen||e.geht);
    if(GA&&!sitzt&&!fb){e.x=x;e.y=y;e.eng=innen;gl=GA.lage(e,id,t,lauf);sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}if(F&&frisch(F))F=null;
@@ -735,10 +738,16 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
     else{var dh=Math.max(1,Math.round(FK.h/Z));g.drawImage(F.c,fr*FK.w,re*FK.h,FK.w,FK.h,ox,Math.round(sy-FK.ay/Z),dw,dh)}return}
    var PB=PBILD&&PBILD[e.dir&3];
    if(PB&&!sitzt)g.drawImage(PB.c,Math.round(sx-PB.ax/Z),Math.round(sy-PB.ay/Z),Math.max(1,Math.round(PB.w/Z)),Math.max(1,Math.round(PB.h/Z)));
-   else{g.fillStyle=ERSATZ;var eh=sitzt?12:20;g.fillRect(Math.round(sx-3/Z),Math.round(sy-eh/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round(eh/Z)))}});
+   else{g.fillStyle=ERSATZ;var eh=sitzt?12:20;g.fillRect(Math.round(sx-3/Z),Math.round(sy-eh/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round(eh/Z)))}}
+  BESU.forEach(ein);
+  if(thL.length){var thO=[];for(var ti=0;ti<thL.length;ti+=2)thO.push(ti);thO.sort(function(p,q){var A=thL[p],B=thL[q];return(A.px+A.py)-(B.px+B.py)||(A.pr-B.pr)});thLauf=true;
+   for(var tj=0;tj<thO.length;tj++){ein(thL[thO[tj]],thL[thO[tj]+1]);if(thClip){g.restore();thClip=false}}}
   M.besucherSichtbar=n;M.besucherHinten=hinten;besGeht=geht||kalt;M.besKalt=kalt;besFehltL=fl;M.besFehlt=fl.length;besNahFehltL=nfl;besNahStufe=nS;M.besNahFehlt=nfl.length;
   if((fl.length||nfl.length)&&ruht&&o.beiBesFehlt&&t-besMeldT>250){besMeldT=t;setTimeout(o.beiBesFehlt,0)}}
  function BESU_Q(e){e.sx=-1e9}
+ // N12i1c2 Rückmeldung: theatersicht.js erst mit dem ersten Theatergast laden (laden=true), sonst nur nachsehen. Notausschalter ?thsicht=0
+ function thSicht(laden){var V=window.AT3THEATERSICHT;if(V||!laden||thSicht.l||/[?&]thsicht=0/.test(location.search))return V||null;thSicht.l=1;
+  var e=document.createElement('script');e.src='theatersicht.js'+location.search;document.head.appendChild(e);return null}
  // N12e0b Lasttest-Besucher (lastbesucher.js, nur ?nosave&lasttest): die Datei malt selbst über diesen Haken, mit den Blättern der 60 Besuchertypen (BFIG, FK) der Zuschauer.
  // N14b2 Faust des Lanista (faust.js hängt sich mit faust(f) ein): zeichnet über den Figuren, versteckt die gepackte Figur, nimmt Antippen zuerst. Notausschalter ?n14b2=0
  var FAUST=null, FAPI={g:g,blatt:function(art,id){if(art==='p'){var F=FIG.get(id);if(F)return{c:F.c,K:FK};var B=PBILD&&PBILD[0];return B?{c:B.c,w:B.w,h:B.h,ax:B.ax,ay:B.ay}:null}var e=BESU.get(id),G=e&&BFIG.get(e.typ);return G?{c:G.c,K:FK}:null},

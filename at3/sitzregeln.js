@@ -4,7 +4,8 @@
 // (1) Sitzpunkt = Oberkante der Bank der eigenen Reihe, Fußpunkt = Sitzpunkt + Fußversatz des Sitzbilds (sitzbild.js), die Füße stehen auf der Stufe davor bzw. hängen frei;
 // (2) Blick zur Mitte der Anlage (Arena: Sandmitte, Theater: Bühne), auf die vorhandene Bildrichtung gerundet (Karte rechts/links, First Person vorn/hinten/seitlich);
 // (3) höchstens ein Gast je Platz, die Figur ragt nicht in den Nachbarplatz; (4) Zeichenfolge von hinten nach vorn (Tiefe x + y), vordere Reihen verdecken die Füße der hinteren;
-// (5) nie abschneiden: verdeckt wird nur von echten Bildteilen per Sichtstrahl (wie N12i1b1), ein Sitzender ist ganz sichtbar oder ganz dahinter (einmal je Platz vorberechnet);
+// (5) nie abschneiden: verdeckt wird nur von echten Bildteilen per Sichtstrahl (wie N12i1b1), ein Sitzender ist ganz sichtbar oder ganz dahinter (einmal je Platz vorberechnet); im Theater seit der Rückmeldung zu N12i1c2 (07.12.2026) wie in RollerCoaster Tycoon nur der Teil über Mauer, Rang
+//     oder Bühnenhaus (theatersicht.js, je Platz vorberechnet in theater-sitze.js geo.sicht), der Rest liegt hinter der Kante;
 // (6) Sitzen, Aufstehen, Hinsetzen ohne Sprung: stehen → halb → sitzen, die Füße bleiben dabei auf demselben Punkt. Reine Rechnung, keine Zeichenarbeit; läuft auf jedem Kern.
 'use strict';
 (function(G){
