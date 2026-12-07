@@ -183,7 +183,7 @@ function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];re
   if(!a)a={hx:R[0],hy:R[1],x:x,y:y,weg:0};else{var dx=x-a.x,dy=y-a.y,l=Math.hypot(dx,dy);if(l>1e-4&&l<2){a.hx=dx/l;a.hy=dy/l;a.weg+=l}else if(!e.geht){a.hx=a.hx*.8+R[0]*.2;a.hy=a.hy*.8+R[1]*.2;var n=Math.hypot(a.hx,a.hy)||1;a.hx/=n;a.hy/=n}}
   a.x=x;a.y=y;neu[key]=a;var nah=(x-c.x)*(x-c.x)+(y-c.y)*(y-c.y)<r2;if(nah&&(e.geht||a.pose))geht=true;
   if(e.typ==='rennhund'){if(RB_AUS)continue;var nbh=rhBild(e,c,x,y);if(!nbh)continue;if(e.geht)geht=true;aus.push({art:'besucher',x:x,y:y,z:e.dz!=null&&w.anlT?(rbZ(w,x,y,e.dz)||F.hoehe(w,x,y)):F.hoehe(w,x,y),r:0,bew:true,hx:Math.cos(e.r),hy:Math.sin(e.r),nb:nbh,typ:'rennhund',karte:e.karte});continue}      // N12k2c2
-  if(e.typ==='buehne'){geht=geht||nah;var zh=w.anlT?thZ(w,x,y,{dz:e.dz,sitzt:true},F):null;aus.push({art:'besucher',x:x,y:y,z:zh!=null?zh-4/32:F.hoehe(w,x,y)+e.dz,r:0,bew:true,hx:e.hx,hy:e.hy,nb:e.nb(c)||ersatz2(),typ:'fest',karte:e.karte});continue}      // N12i2b: Theaterbühne (theaterbuehne.js)
+  if(e.typ==='buehne'){geht=geht||nah;var zh=w.anlT?thZ(w,x,y,{dz:e.dz,sitzt:true},F):null;aus.push({art:'besucher',x:x,y:y,z:zh!=null?zh-4/32:F.hoehe(w,x,y)+e.dz,r:0,bew:true,hx:e.hx,hy:e.hy,nb:e.nb(c)||ersatz2(),typ:'fest',karte:e.karte,rede:e.rede});continue}      // N12i2b: Theaterbühne (theaterbuehne.js); N12i2c1: rede = Sprechblase
   if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}var zb=(w.anlT&&thZ(w,x,y,e,F))||F.hoehe(w,x,y)+(e.dz||0);if(!BD_AUS&&e.sitzt&&bdBecken(e))zb+=BD_WASSER-(e.dz||0)-4/32;      // N12k4c2: Becken: Hüfte auf der Wasserfläche
   aus.push({art:'besucher',x:x,y:y,z:zb,r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
   if(e.typ==='tier'&&e.nb){aus.push({art:'tier',x:x,y:y,z:F.hoehe(w,x,y),r:0,bew:true,hx:a.hx,hy:a.hy,nb:e.nb,typ:'tier',karte:e.karte});continue}      // T2: Wildtier ohne Kartei-Bild (Ersatz als Farbnummern)
@@ -233,7 +233,7 @@ function bild(t){if(!P.an||document.hidden){P.lauf=false;return}
  if(P.neu){P.neu=false;var F=window.AT3_FP,W=window.AT3_FPW,s=S(),t0=performance.now(),r;
   for(var i=0;i<P.drossel;i++)r=W.zeichne(P.buf,P.w,P.cam,OPT,P.arten,s,F);
   var b=P.buf,d=P.d32,pp=P.P32;for(var k=0;k<b.length;k++)d[k]=pp[b[k]];P.ctx.putImageData(P.img,0,0);
-  P.letzt=r;P.zeiten.push(performance.now()-t0);if(P.zeiten.length>120)P.zeiten.shift()}
+  P.letzt=r;P.zeiten.push(performance.now()-t0);if(P.zeiten.length>120)P.zeiten.shift();if(window.AT3THEATERBUEHNE)window.AT3THEATERBUEHNE.fpBlasen(P.ctx.canvas,r.treffer)}      // N12i2c1: Sprechblasen
  var aktiv=bw||!!P.probe||P.stick||Object.keys(P.tasten).some(function(k){return P.tasten[k]})||Math.abs((c.z||0)-(vz||0))>1e-4;
  if(aktiv)requestAnimationFrame(bild);else P.lauf=false}
 function steuern(dt){var T=P.tasten,vor=0,seit=0,dreh=0,renn=T.shift;

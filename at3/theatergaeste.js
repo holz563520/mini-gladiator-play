@@ -8,6 +8,7 @@
 // Kerne: nur Weltkern (Regel 13). Kosten (Regel 14): Weg je Gast einmal beim Einlass (höchstens ~20 Punkte), je Takt fest je Gast im Theater; nichts wächst mit der Welt.
 // Reine Darstellung: kein Spielstand, kein Fingerabdruck, kein Gameplay (Plätze je Vorstellung bleiben parkbetrieb.js). Vorschläge (Regel 11): SITZ, Bühnenhöhe.
 // Notausschalter ?n12i1b=0 (Theatergäste verschwinden wie bisher im Gebäude). Wiederverwendet: Sitzplätze aus N12i1a, Laufen und Richtung wie parkgaeste.js.
+// N12i2c1: Takt je Stück über theatershow.js jetzt(); wer in der langen Show vom Betrieb entlassen wird, bleibt bis zur Pointe sitzen (nur Darstellung).
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, SITZ=1200, BUEHNE_Z=4, S_GEHT=11, S_SITZT=12;
@@ -41,7 +42,7 @@ function warte(z,v,t,rueck,beginn){if(t.pb>z.tick)return true;var G=GANG();if(!G
  t.q=L[j];t.pz=pz;t.pb=z.tick+P.dauer;return true}
 function wort(z,v,t,pz){var G=GANG();return G?G.wort(gemuet(z,v,t),pz,-1,t.ph===1?0:pz?0:t.ph===2?11:1)<<4:0}
 var ERST=3;
-function beginn(z,t){var S=TS();if(!S||S.aus())return null;var L=S.lauf(z.tick,t.a);return L.ph<S.EINLASS?S.EINLASS-L.ph:-1}
+function beginn(z,t){var S=TS();if(!S||S.aus())return null;var L=S.jetzt?S.jetzt(z,t.a):S.lauf(z.tick,t.a);return L.ph<S.EINLASS?S.EINLASS-L.ph:-1}      // N12i2c1: Länge je Stück
 function gemuet(z,v,t){var h=h100(z.seed>>>0,v.id,'gb')%100;
  if(t.ph===0){var b=beginn(z,t);return b!=null&&b>=0&&b<(t.len[t.len.length-1]-t.q)/t.sp+BW3_PUFFER?3:grund(z,v)}
  if(t.ph===1)return t.rk===1?2:t.rk===2?4:1;
@@ -66,7 +67,9 @@ function frei(v){var t=v.th;if(t&&BEL[t.a])BEL[t.a][t.s]=0}
 // Ein Takt. raus = vom Betrieb entlassen. Gibt true zurück, wenn der Gast wieder am Tor steht (parkgaeste.js setzt ihn ans Ausgangshäuschen).
 function schritt(z,v,raus){var t=v.th;if(!t)return true;var G=t.len[t.len.length-1];
  if(t.ph===0){if(BW3&&warte(z,v,t,0,beginn(z,t)))return false;t.q+=t.sp;if(t.q>=G){t.q=G;t.ph=1;var S=TS(),e=S?S.ende(z,t.a):null;t.bis=e!=null?e+h100(z.seed>>>0,v.id,'ts')%80:z.tick+SITZ+h100(z.seed>>>0,v.id,'ts')%200}}      // N12i2a
- else if(t.ph===1){if(BW3){var R=TS(),rk=R?R.reaktion(z,t.a):0;if(rk)t.rk=rk;if(raus&&!t.rk)t.raus=1}if(raus||z.tick>=t.bis)t.ph=2}
+ else if(t.ph===1){if(BW3){var R=TS(),rk=R?R.reaktion(z,t.a):0;if(rk)t.rk=rk;if(raus&&!t.rk&&!(R&&R.lang&&R.lang(z,t.a)))t.raus=1}
+  var bleibt=raus&&TS()&&TS().lang&&TS().lang(z,t.a);      // N12i2c1: im langen Stück bleibt sitzen, wer vom Betrieb entlassen wird, bis zur Pointe (nur Darstellung)
+  if((raus&&!bleibt)||z.tick>=t.bis)t.ph=2}
  else{if(BW3&&!raus&&warte(z,v,t,1,null))return false;t.q-=t.sp;if(t.q<=0){frei(v);v.th=null;return true}}
  if(raus&&t.ph===0){t.ph=2;t.raus=1;t.pb=0}return false}
 // Lage für die Meldung: [x, y in 1/256 Feld, Zustand, Richtung, Höhe in Kartenpunkten]

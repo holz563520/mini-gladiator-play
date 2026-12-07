@@ -1,0 +1,166 @@
+{
+ "_": "N12i2c1 Sprechblasen im Theater (theaterbuehne.js texte/text). Englisch (Regel 10), schwarzer Humor, nie rassistisch, Religionen erfunden. Platzhalter: {name} {ort} = Freiwilliger und Herkunft, {henker} {ausrufer} … voller Name, {henkerKurz} … kurz. Je Zeile mehrere Fassungen, je Vorstellung eine (fest aus der Nummer).",
+ "namen": {
+  "henker": "Master Grimbald Chopwell, Royal Shortener of Persons",
+  "ausrufer": "Bombastus Loudwind",
+  "knecht": "Mopp",
+  "verurteilter": "Petty Larcenus",
+  "koenig": "King Mortimer the Brief",
+  "rivale": "Lord Stabsworth",
+  "raecher": "Young Vendetto",
+  "dicker": "Bumbleton",
+  "duenner": "Twiggs"
+ },
+ "kurz": {
+  "henker": "Chopwell",
+  "ausrufer": "Loudwind",
+  "knecht": "Mopp",
+  "verurteilter": "Larcenus",
+  "koenig": "King Mortimer",
+  "rivale": "Stabsworth",
+  "raecher": "Vendetto",
+  "dicker": "Bumbleton",
+  "duenner": "Twiggs"
+ },
+ "gast": {
+  "vor": ["Barnaby", "Quintus", "Wendel", "Horace", "Fennick", "Ludo", "Crispin", "Osric", "Tibbald", "Mungo", "Ambrose", "Percival"],
+  "ort": ["Mudwick", "Lower Puddleby", "Grimsford", "Turnip Hollow", "Saltmarsh-on-Sea", "Little Gravelpit", "Upper Bogton", "Cabbage Cross"]
+ },
+ "zeilen": {
+  "ansage1": [
+   "Good people! Tonight's show needs one brave volunteer. The prize is fame. Lasting fame. Very lasting.",
+   "Friends, neighbours, debtors! The house is full, the axe is sharp and the dinner is late. Let us begin!",
+   "Welcome to the only theatre where the cast changes every night. Mostly in one direction."
+  ],
+  "ansage2": [
+   "Our next act requires a member of the audience. No experience needed. In fact, none will be gained.",
+   "Tonight one of you will be the star. The star always takes the last bow. The lowest one, too.",
+   "By decree of the magistrate, all volunteers are chosen at random. By decree of me, the magistrate is not."
+  ],
+  "ansage3": [
+   "And the lucky winner is... drumroll, please. No, the drummer quit. Drumroll by mouth, then.",
+   "Let us see whom the gods have chosen. The gods of the Holy Spoon are very fond of surprises.",
+   "I hold in my hand the name of tonight's winner. I also hold a knife, but that is for later."
+  ],
+  "ruf": [
+   "{name} of {ort}! Come on down! Yes, you, with the turnip in your lap!",
+   "Make way for {name} of {ort}! Step down, my friend, the stage is waiting, and so is everyone else.",
+   "{name} from {ort}, today is your lucky day! Please leave your valuables with your next of kin."
+  ],
+  "freude": [
+   "Me? Really me? Mother always said I would end up on a stage!",
+   "I never win anything! Not even arguments! Coming!",
+   "Is there a prize? There is a prize! Make way, I am famous now!"
+  ],
+  "oben": [
+   "Hello, {ort}! I can see my house from here. Well, I can see the tavern.",
+   "What a view! Do I get to keep the hat?",
+   "So, what did I win? A goat? Tell me it is a goat."
+  ],
+  "willkommen": [
+   "Give it up for {name}! Brave, bold and, as of tonight, fully paid up with the gods.",
+   "{name}, you are about to become a legend. Legends are mostly dead, but very famous.",
+   "A round of applause for {name}! Clap now, he may not hear it later."
+  ],
+  "henkerVor": [
+   "And now, the man you came for! The Axe of the Seven Hills: {henker}!",
+   "Please welcome our resident professional. Forty years in the trade, never a complaint: {henker}!",
+   "Ladies and gentlemen, the steadiest hands in the province: {henker}!"
+  ],
+  "henkerGruss": [
+   "Evening. Lovely neck you have there. Very... available.",
+   "Pleasure. Never mind the hood, it is for hygiene. Mine, not yours.",
+   "Charmed. I never forget a face. I just rarely see the rest of it twice."
+  ],
+  "naiv1": [
+   "An axe! Is it a magic act? Will you saw me in half?",
+   "Oh, a costume party! I should have worn my good tunic.",
+   "A pleasure, sir! And what do you do when you are not on stage?"
+  ],
+  "schritt1": [
+   "Step one: you kneel. Nice and low, chin forward, like praying to the Holy Spoon.",
+   "First, you kneel down here. Mind the bucket, it is for later.",
+   "Here is how it goes. You kneel, I lift, gravity does the paperwork."
+  ],
+  "naiv2": [
+   "Kneeling! Like a knight! Do I get knighted?",
+   "And then I stand up and take a bow?",
+   "Easy. I kneel every day. Mostly to the tax collector."
+  ],
+  "schritt2": [
+   "Step two: the axe goes up. Step three: the axe comes down. There is no step four.",
+   "Then {henkerKurz} does his little swing, the crowd goes wild, and you go... elsewhere.",
+   "After that, everything is very quick. The critics praise our pacing."
+  ],
+  "naiv3": [
+   "Wait. What happens to my head in step three?",
+   "No step four? Then who carries me home?",
+   "That sounds very fast. Can we do it slowly, so I can enjoy it?"
+  ],
+  "schritt3": [
+   "Like this. Whoosh! Clean, quick, hardly any screaming. Usually.",
+   "Practice swing. See? Lovely follow-through. The head lands about there.",
+   "Watch the wrist. Thirty years of practice. On melons, at first."
+  ],
+  "begreifen1": [
+   "Hang on. Hang on! This is an execution!",
+   "So the prize is... being dead?",
+   "I think I misunderstood the word volunteer."
+  ],
+  "bestaetigen": [
+   "Volunteer Execution, {name}. It was on the posters. In small letters. Very small.",
+   "Read your ticket, friend. Admission: one copper. Exit: one head.",
+   "Correct! And may I say, you are taking it remarkably well so far."
+  ],
+  "begreifen2": [
+   "I would like to un-volunteer, please. Is there a form?",
+   "No, no, no. I only came for the comedy. Is the comedy next?",
+   "Mother said never go on stage. I thought she meant the acting."
+  ],
+  "ausrede1": [
+   "I cannot die today! It is the feast of Saint Gristle! Very holy! Strictly no beheadings!",
+   "I have a note from my physician. It says I am allergic to axes.",
+   "My wife expects me for supper. She hates it when I am late. And headless."
+  ],
+  "konter1": [
+   "Saint Gristle was beheaded too. Twice. It is a whole thing.",
+   "Everyone is allergic to axes. That is rather the point.",
+   "Your wife bought the front row. She is waving."
+  ],
+  "ausrede2": [
+   "I am not even from here! I am from {ort}! Our laws say heads stay on!",
+   "I owe money to very dangerous people. Kill me and they will be furious.",
+   "I have a twin! Take him! He is much worse than me!"
+  ],
+  "konter2": [
+   "{ort}? Lovely place. Their executioner sends his regards.",
+   "Your creditors are in row three. They brought turnips.",
+   "We checked. Your twin is in row five, laughing hardest."
+  ],
+  "verhandeln": [
+   "What if you cut off just a bit? A finger? A small toe? A very modest ear?",
+   "Let us negotiate. Best of three? Rock, parchment, axe?",
+   "I will give you three goats and a cousin. A good cousin, barely used."
+  ],
+  "konter3": [
+   "No discounts. We have standards. And a schedule.",
+   "The axe does not haggle. I tried once. It took my thumb.",
+   "Tempting. But the audience paid for the whole head."
+  ],
+  "letzteFrage": [
+   "Any last words, {name}? Make them good, the clerk is writing them down.",
+   "Time is up! Any final remarks for the good people of {ort}?",
+   "The Temple of the Blunt Spoon offers a blessing for one copper. No? Last words, then."
+  ],
+  "letzteWorte": [
+   "Tell my goat... tell my goat I am sorry about the cabbages.",
+   "I want a refund!",
+   "I take it all back! Especially the turnip!"
+  ],
+  "bereit": [
+   "Hold still now. Think of something nice. Like soup.",
+   "On three. One... I lied, there is no three.",
+   "This will not hurt a bit. Afterwards."
+  ]
+ }
+}

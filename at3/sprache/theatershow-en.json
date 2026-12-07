@@ -1,7 +1,7 @@
 {
  "_": "N12i2a Shows im Theater (theatershow.js zeile). Englisch, schwarzer Humor, nichts Explizites.",
  "nr": "Theatre {n}:",
- "jetzt": "{stueck} · {phase} ({s} s) · {n} in the seats · reputation {ruf}",
+ "jetzt": "{stueck} · {phase} ({s}) · {n} in the seats · reputation {ruf}",
  "phase.0": "doors open",
  "phase.1": "on stage",
  "phase.2": "the verdict",
