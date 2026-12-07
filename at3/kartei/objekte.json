@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41947,
+ "typMax": 42005,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -66288,6 +66288,60 @@
    "name": "Great Banner Frost Star I",
    "status": "uebernommen",
    "datei": "obj/tempel-banner-gross-frost-i.json"
+  },
+  {
+   "id": "hauptstadt-velarian-vorn",
+   "version": 1,
+   "typ": 42000,
+   "kat": "anlage",
+   "name": "Palace of the Undefeated",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-velarian-vorn.json"
+  },
+  {
+   "id": "hauptstadt-velarian-hinten",
+   "version": 1,
+   "typ": 42001,
+   "kat": "anlage",
+   "name": "Palace of the Undefeated N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-velarian-hinten.json"
+  },
+  {
+   "id": "hauptstadt-velarian-vorn-i",
+   "version": 1,
+   "typ": 42002,
+   "kat": "anlage",
+   "name": "Palace of the Undefeated E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-velarian-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-velarian-hinten-i",
+   "version": 1,
+   "typ": 42003,
+   "kat": "anlage",
+   "name": "Palace of the Undefeated W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-velarian-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-velarian-banner-ohne",
+   "version": 1,
+   "typ": 42004,
+   "kat": "anlage",
+   "name": "Velarian Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-velarian-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-velarian-banner-ohne-i",
+   "version": 1,
+   "typ": 42005,
+   "kat": "anlage",
+   "name": "Velarian Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-velarian-banner-ohne-i.json"
   }
  ]
 }

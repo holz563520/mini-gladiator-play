@@ -40,7 +40,8 @@ function wahl(seed,A,k,D,ON,zs){var O=D.O,r=O.roh(seed,A,k,ON);if(zs){var c={},x
  var us=umschlag(A,k,r,b,D);if(us)opt.umschlag=us;
  var hm=handel(k,r,b,D,zs);if(hm)opt.handel=hm;   // N7f2: Handelsmenge → Zahl und Größe der Marktstände   // N7e3: Umschlag des Hafens (Seewege, Hafenbetriebe der Ortsbilanz) → Molen, Stege, Anleger im Plan
  var kk=D.KK&&r.kultur?D.KK.filter(function(c){return c.nr===r.kultur})[0]:null;
- if(kk&&kk.baustil)opt.stilKultur=kk.baustil;   // N6d1: stadtbild.js wendet den Baustil außerhalb seiner Heimat-Biome an (kulturStil), Notausschalter dort
+ if(kk&&kk.baustil)opt.stilKultur=kk.baustil;
+ if(kk&&r.g>=7)opt.kultur=kk.id;   // N6f1: Hauptstadt mit Wahrzeichen der Kultur (stadtbild.js HAUPTSTADT); nur Hauptstädte, sonst Plan unverändert   // N6d1: stadtbild.js wendet den Baustil außerhalb seiner Heimat-Biome an (kulturStil), Notausschalter dort
  return{opt:opt,roh:r,bilanz:b,name:r.name,stilKultur:kk?kk.baustil:null}}
 // N7e3 (Parallelbetrieb 29.11.2026, Empfehlung ohne Rückfrage, Zahlen sind Vorschläge (Regel 11)): Umschlag eines Hafens (Ortsart 3/4) aus den Seewegen
 // (Verbindungen Art 8 im Netz, einmal je Erde gezählt und an A gemerkt) und den Hafenbetrieben der Ortsbilanz (Harbour + Shipyard, Anzahl).
