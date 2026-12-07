@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 42055,
+ "typMax": 42355,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -66396,6 +66396,60 @@
    "name": "Thalassine Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-thalassine-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-haldmere-vorn",
+   "version": 1,
+   "typ": 42350,
+   "kat": "anlage",
+   "name": "Hall of the Barley Crown",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-haldmere-vorn.json"
+  },
+  {
+   "id": "hauptstadt-haldmere-hinten",
+   "version": 1,
+   "typ": 42351,
+   "kat": "anlage",
+   "name": "Hall of the Barley Crown N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-haldmere-hinten.json"
+  },
+  {
+   "id": "hauptstadt-haldmere-vorn-i",
+   "version": 1,
+   "typ": 42352,
+   "kat": "anlage",
+   "name": "Hall of the Barley Crown E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-haldmere-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-haldmere-hinten-i",
+   "version": 1,
+   "typ": 42353,
+   "kat": "anlage",
+   "name": "Hall of the Barley Crown W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-haldmere-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-haldmere-banner-ohne",
+   "version": 1,
+   "typ": 42354,
+   "kat": "anlage",
+   "name": "Haldmere Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-haldmere-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-haldmere-banner-ohne-i",
+   "version": 1,
+   "typ": 42355,
+   "kat": "anlage",
+   "name": "Haldmere Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-haldmere-banner-ohne-i.json"
   }
  ]
 }
