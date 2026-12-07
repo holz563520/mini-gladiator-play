@@ -8,7 +8,7 @@
 (function(G){
 var LK=G.AT3LK={an:false,
  KERN:['katze','katze-koepfe','katze-kampf','katze-beinzug'],                                   // Regeln: Kampfkern und Kampffenster
- BILD:['gladiator-boden','katze-sound','katze-boden','tier-shots','tier-kino','katze-nahkopf','katze-shots','katze-tod','loewe-shots'], // Bild und Ton: nur Kampffenster
+ BILD:['gladiator-boden','katze-sound','katze-boden','tier-shots','tier-kino','katze-nahkopf','katze-shots','katze-vorstellung','katze-tod','loewe-shots'], // Bild und Ton: nur Kampffenster
  // Eingemessen gegen den 1.0-Löwen, wie ihn AT3 bisher hatte (tests/loewe-l3b.cjs ausgleich). Vorschläge (Regel 11).
  MASS:{schaden:.64,haerte:.48,wuerge:.35,rudel:1.25,abriss:1.6,wehr:1,wehrTakt:.8,tod:.8}};
 var cl=function(v,a,b){return v<a?a:v>b?b:v;};
@@ -119,5 +119,30 @@ function bild(M,S,C,K,wir){
   // Band und Zeilen wie loewe-shots.js (passen samt „tap to skip“ ins Bild, erst „in the jaws“, ab dem Abriss „torn off“); eigene Katzenbilder haben ihren eigenen Zeichner
   if(!eigenArt&&!e.own&&!(T.CAT_OWN&&T.CAT_OWN.indexOf(kind)>=0)&&e.title){e.titleCut=e.title;e.titleHold=kind==='tear'||kind==='flay'?e.title.replace(/ torn off$/,' in the jaws'):e.title;if(kind==='flay')e.cutKey='off';}
   da[key]=1;zuletzt=bt.time;e.lion=true;e.battle=bt.id;LK.letzte=e;LK.bilder=(LK.bilder||0)+1;return true;};
+ vorstellung(M,S,T,L,wir);
+}
+
+// ---------- L3b1b Vorstellung (KA6c, dist/katze-vorstellung.js unverändert): einmal zu Kampfbeginn, nur der erste Löwe ----------
+// Beginnt im ersten Bild des Kampfs, bevor der erste Kampfschritt läuft (M.presentationStep kommt in arena.js vor M.fixedStep); solange sie läuft, hält loewe-shots.js
+// die Kampfzeit an (e.lion). Stellt der Moderator noch vor, wartet sie (dann steht der Kampf ebenfalls). Eigene Fläche genau über dem Feld (L.host) statt Kinobild:
+// das geteilte Bild meldet 1.0 einen Treffer, der Moderator würde dem Löwen eine Verletzung andichten. Nur Bild und Ton, kein Kampfwert.
+function vorstellung(M,S,T,L,wir){var war=null,V=LK.vor={el:null,e:null,n:0};if(!T.CAT_INTRO_LEN)return;
+ var aus=function(){return !!(M.injuryShots&&M.injuryShots.mode)&&M.injuryShots.mode()==='off';};
+ function lage(){var f=document.getElementById('arenaCanvas'),r=f&&f.getBoundingClientRect(),c=V.el.firstChild,s=V.el.style;if(!r||r.width<80||r.height<60)return false;
+  var q=cl(r.width/r.height,.8,1.9),w=Math.min(r.width,r.height*q),h=w/q,H=Math.round(660/q);   // sehr hohe oder breite Felder: Rand bleibt schwarz, Kopf und Schrift bleiben im Bild
+  s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px';c.style.width=w+'px';c.style.height=h+'px';if(c.height!==H)c.height=H;return true;}
+ function weg(){var el=V.el;V.el=V.e=null;L.host=null;if(!el)return;el.style.pointerEvents='none';el.style.opacity='0';setTimeout(function(){el.remove();},260);}   // Überblenden in den Kampf
+ function los(b){var a=b.actors.find(function(x){return x.katze&&x.lion&&!x.g.dead;});if(!a)return;
+  var el=V.el=document.createElement('div');el.id='lkVorstellung';el.style.cssText='position:fixed;z-index:30;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .24s';
+  el.innerHTML='<canvas width="660" height="420" style="display:block"></canvas>';document.body.appendChild(el);if(!lage()){weg();return;}
+  el.addEventListener('click',function(ev){ev.stopPropagation();T.skip();weg();});
+  var e=V.e=T.play({kind:'catIntro',cat:a,onEnd:weg});e.lion=true;e.battle=b.id;L.host=el.firstChild;V.n++;requestAnimationFrame(wache);}
+ // je Bild: Fläche bleibt auf dem Feld; Ende, sobald der Kampf weg ist oder die Nahaufnahmen auf „Off“ gestellt werden
+ function wache(){if(!V.el)return;var b=S.battle,v=document.getElementById('battleView');if(!b||b.id!==V.e.battle||b.result||v&&v.hidden||aus()||!lage()){T.skip();weg();return;}requestAnimationFrame(wache);}
+ var ps=M.presentationStep;M.presentationStep=function(){var b=wir();
+  if(b&&war!==b.id&&!b.paused&&!(M.modIntro&&M.modIntro())){war=b.id;
+   if(b.time<=b.startTime&&!b.result&&!b.finale&&!b.benchmark&&!M.benchmarkActive&&!T.catIntroOff&&L.ready()&&!aus())
+    try{los(b);}catch(err){console.warn('L3b1b',err);T.skip();weg();}}
+  return ps.apply(this,arguments);};
 }
 })(typeof globalThis!=='undefined'?globalThis:self);
