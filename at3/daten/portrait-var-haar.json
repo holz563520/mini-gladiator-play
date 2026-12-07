@@ -1,0 +1,552 @@
+{
+ "format": "pv-varianten-1",
+ "name": "haar",
+ "schritt": "PV13",
+ "hinweis": "Haar und Bart über 1.0 hinaus. Zeichner: portrait-var-haar.js. Stand, Anteil und Alter (wenn) gelten aus dieser Datei (PORTRAIT.json), Anteile sind Vorschläge (Regel 11). style/beard = 1.0-Frisur bzw. -Bart unter der Nahaufnahme. mini.hut \"zeichnung\" = eigene kleine Zeichnung im Minibild (in der .js), karte.hut = Haarfarbe der Kartenfigur bei Färbungen (AT3-64).",
+ "varianten": [
+  {
+   "id": "haar:kranz",
+   "feld": "haar",
+   "stand": [
+    "tageloehner",
+    "bauer",
+    "handwerker",
+    "haendler",
+    "buerger",
+    "herrscher"
+   ],
+   "anteil": 8,
+   "wenn": {
+    "alter": [
+     38,
+     99
+    ]
+   },
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Glatze mit Haarkranz",
+   "witz": "Oben hat das Haar gekündigt, unten hält der Kranz die Stellung. Drei Getreue bleiben auf dem Scheitel."
+  },
+  {
+   "id": "haar:tonsur",
+   "feld": "haar",
+   "stand": [
+    "bettler",
+    "bauer",
+    "handwerker",
+    "buerger"
+   ],
+   "anteil": 4,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Tonsur",
+   "witz": "Ein Gelübde oder eine Motte. Er sagt Gelübde."
+  },
+  {
+   "id": "haar:zopf",
+   "feld": "haar",
+   "stand": [
+    "sklave",
+    "bettler",
+    "tageloehner",
+    "bauer",
+    "haendler"
+   ],
+   "anteil": 6,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Langer Zopf mit roter Schleife",
+   "witz": "Die Schleife ist die einzige Farbe in seinem Leben, und die ist geliehen."
+  },
+  {
+   "id": "haar:knoten",
+   "feld": "haar",
+   "stand": [
+    "handwerker",
+    "haendler",
+    "buerger",
+    "edelmann"
+   ],
+   "anteil": 6,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Haarknoten mit Knochennadel",
+   "witz": "Die Nadel war früher ein Hühnerknochen. Das Huhn hat nicht zugestimmt."
+  },
+  {
+   "id": "haar:tolle",
+   "feld": "haar",
+   "stand": [
+    "haendler",
+    "buerger",
+    "edelmann"
+   ],
+   "anteil": 7,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Tolle",
+   "witz": "Hält mit Schweinefett. Riecht auch so, aber hoch."
+  },
+  {
+   "id": "haar:geheimratsecken",
+   "feld": "haar",
+   "stand": [
+    "tageloehner",
+    "bauer",
+    "handwerker",
+    "haendler",
+    "buerger",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 8,
+   "wenn": {
+    "alter": [
+     30,
+     99
+    ]
+   },
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Geheimratsecken",
+   "witz": "Die Stirn wächst mit der Verantwortung. Die Verantwortung wächst nicht."
+  },
+  {
+   "id": "haar:ueberkaemmt",
+   "feld": "haar",
+   "stand": [
+    "haendler",
+    "buerger",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 5,
+   "wenn": {
+    "alter": [
+     42,
+     99
+    ]
+   },
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Überkämmte Glatze",
+   "witz": "Drei Haare, ein Plan, kein Wind."
+  },
+  {
+   "id": "haar:henna",
+   "feld": "haar",
+   "stand": [
+    "bauer",
+    "haendler",
+    "buerger",
+    "edelmann"
+   ],
+   "anteil": 4,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": "#b8351f",
+    "akzent": null
+   },
+   "de": "Mit Henna gefärbt",
+   "witz": "Rot wie die Rechnung des Färbers."
+  },
+  {
+   "id": "haar:schwarz",
+   "feld": "haar",
+   "stand": [
+    "haendler",
+    "buerger",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 5,
+   "wenn": {
+    "alter": [
+     45,
+     99
+    ]
+   },
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": "#24201d",
+    "akzent": null
+   },
+   "de": "Schwarz gefärbt, graue Ansätze",
+   "witz": "Schwarz wie die Seele, grau wie die Wahrheit an den Ansätzen."
+  },
+  {
+   "id": "haar:blondiert",
+   "feld": "haar",
+   "stand": [
+    "tageloehner",
+    "bauer",
+    "bauerntoelpel",
+    "buerger"
+   ],
+   "anteil": 4,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": "#d8ac64",
+    "akzent": null
+   },
+   "de": "Blondiert, dunkler Scheitel",
+   "witz": "Mit Sonne aufgehellt und mit etwas, nach dem man besser nicht fragt."
+  },
+  {
+   "id": "haar:zopfkranz",
+   "feld": "haar",
+   "stand": [
+    "buerger",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 6,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Zopfkranz",
+   "witz": "Ein Kranz aus eigenem Haar. Billiger als Lorbeer, und er welkt erst mit dem Träger."
+  },
+  {
+   "id": "haar:schulterlang",
+   "feld": "haar",
+   "stand": [
+    "sklave",
+    "bettler",
+    "tageloehner",
+    "bauer",
+    "bauerntoelpel"
+   ],
+   "anteil": 8,
+   "style": 7,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Schulterlang, Mittelscheitel",
+   "witz": "Seit dem letzten Barbier gab es zwei Kriege und eine Seuche. Der Barbier hat die Seuche nicht überlebt."
+  },
+  {
+   "id": "haar:schnauz",
+   "feld": "bart",
+   "stand": [
+    "tageloehner",
+    "bauer",
+    "handwerker",
+    "haendler",
+    "buerger"
+   ],
+   "anteil": 7,
+   "wenn": {
+    "alter": [
+     25,
+     99
+    ]
+   },
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Walrossbart",
+   "witz": "Die Suppe bleibt dran und schmeckt später noch einmal."
+  },
+  {
+   "id": "haar:zwirbel",
+   "feld": "bart",
+   "stand": [
+    "haendler",
+    "buerger",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 6,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Gezwirbelter Schnurrbart",
+   "witz": "Gewachst mit Stolz und einem Rest Grabkerze."
+  },
+  {
+   "id": "haar:kinnzopf",
+   "feld": "bart",
+   "stand": [
+    "sklave",
+    "handwerker",
+    "haendler",
+    "herrscher"
+   ],
+   "anteil": 5,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Geflochtener Kinnbart mit Goldperle",
+   "witz": "Die Perle ist echt. Der Händler, der sie verkauft hat, war es nicht."
+  },
+  {
+   "id": "haar:backenbart",
+   "feld": "bart",
+   "stand": [
+    "handwerker",
+    "buerger",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 6,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Backenbart",
+   "witz": "Das Kinn ist rasiert, damit man sieht, wie entschlossen es ist."
+  },
+  {
+   "id": "haar:gegabelt",
+   "feld": "bart",
+   "stand": [
+    "bettler",
+    "bauer",
+    "handwerker",
+    "herrscher"
+   ],
+   "anteil": 5,
+   "wenn": {
+    "alter": [
+     30,
+     99
+    ]
+   },
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Gegabelter Vollbart",
+   "witz": "Zwei Spitzen, zwei Meinungen, beide falsch."
+  },
+  {
+   "id": "haar:anker",
+   "feld": "bart",
+   "stand": [
+    "haendler",
+    "buerger",
+    "edelmann"
+   ],
+   "anteil": 5,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Ankerbart",
+   "witz": "Hält ihn fest, wenn das Glück geht."
+  },
+  {
+   "id": "haar:halbrasiert",
+   "feld": "bart",
+   "stand": [
+    "bettler",
+    "tageloehner",
+    "bauer",
+    "bauerntoelpel",
+    "handwerker"
+   ],
+   "anteil": 4,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Halb rasiert",
+   "witz": "Der Barbier wurde mitten im Schnitt verhaftet. Der Schnitt blutet noch, der Barbier nicht mehr."
+  },
+  {
+   "id": "haar:hennabart",
+   "feld": "bart",
+   "stand": [
+    "haendler",
+    "edelmann",
+    "herrscher"
+   ],
+   "anteil": 4,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Mit Henna gefärbter Bart",
+   "witz": "Bart rot, Haar nicht. Beim Färben hat er nach der Hälfte aufgegeben."
+  },
+  {
+   "id": "haar:kinnstreifen",
+   "feld": "bart",
+   "stand": [
+    "handwerker",
+    "haendler",
+    "buerger"
+   ],
+   "anteil": 4,
+   "beard": 0,
+   "mini": {
+    "tuch": null,
+    "hut": "zeichnung",
+    "ton": null
+   },
+   "karte": {
+    "tuch": null,
+    "hut": null,
+    "akzent": null
+   },
+   "de": "Kinnstreifen",
+   "witz": "Ein Bart wie ein Versprechen: klein, ungeschickt platziert, nie eingelöst."
+  }
+ ]
+}
