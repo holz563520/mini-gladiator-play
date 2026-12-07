@@ -43,7 +43,7 @@ function ok(w){return w.vk!=null?G(w.vk,0,1):G(w.vt,0,M31)}
 function befehl(z,w,orte){if(AUS||!z.ek||!z.bau)return;var h=T(z.ek);if(w.vk!=null){h.vk=w.vk;z.ek.zaehler++;return}
  if(tagVon(z)<h.bis||z.bau.gold<KOSTEN||!orte.some(function(o){return o[0]===w.vt}))return;z.bau.gold-=KOSTEN;z.bau.zaehler++;h.vt=w.vt;h.bis=tagVon(z)+TAGE;z.ek.zaehler++}
 function meld(z,orte){if(AUS)return null;var h=z.ek.hk||neu(),t=tagVon(z),nm=function(k){for(var i=0;i<orte.length;i++)if(orte[i][0]===k)return orte[i][4];return''};
- return{vk:h.vk,vt:t<h.bis?h.vt:-1,name:nm(h.vt),rest:Math.max(0,h.bis-t),kosten:KOSTEN,tage:TAGE,kann:z.bau.gold>=KOSTEN?1:0,orte:orte.map(function(o){return[o[0],o[4]]}),v:h.v.map(function(f){return{name:nm(f.o),an:f.an,g:f.g,m:f.m.slice()}}),n:h.n,m:h.m,gold:h.gold}}
+ return{vk:h.vk,vt:t<h.bis?h.vt:-1,name:nm(h.vt),rest:Math.max(0,h.bis-t),kosten:KOSTEN,tage:TAGE,kann:z.bau&&z.bau.gold>=KOSTEN?1:0,orte:orte.map(function(o){return[o[0],o[4]]}),v:h.v.map(function(f){return{name:nm(f.o),an:f.an,g:f.g,m:f.m.slice()}}),n:h.n,m:h.m,gold:h.gold}}
 function stand(h){return h?[h.vk,h.vt,h.bis,h.n,h.m,h.gold].concat([h.v.map(function(f){return[f.o,f.an,f.g].concat(f.m)})]):undefined}
 function ausStand(d){if(!Array.isArray(d)||d.length!==7||!G(d[0],0,1)||!G(d[1],-1,M31)||!d.slice(2,6).every(function(v){return G(v,0,M31)})||!Array.isArray(d[6])||d[6].length>MAX_V||
   !d[6].every(function(f){return Array.isArray(f)&&f.length===3+NW&&f.every(function(v){return G(v,0,M31)})}))return null;

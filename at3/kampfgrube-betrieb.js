@@ -44,11 +44,14 @@ function abrechnen(e,r){var k=e.wb+e.wr;if(!e.zu)return[0,E_LEER];if(!r)return[0
 function schritt(z,t,P){if(AUS||!t)return;var kg=t.kg;
  for(var i=0;i<P.attr.length;i++){var a=P.attr[i];if(!ist(z,a))continue;if(!kg)kg=T(z);var e=eintrag(kg,a),L=lauf(z.tick,a);
   if(L.ph>=EINLASS&&e.nr!==L.nr){e.nr=L.nr;e.zu=Math.min(VOLL,e.w);e.w=Math.max(0,e.w-e.zu);e.art=art(z,a,L.nr);var W=wetten(z,a,L.nr,e.zu);e.wb=W[0];e.wr=W[1];if(e.r&&e.r.nr!==L.nr)e.r=null}      // Tür zu: Zuschauer und Wetten stehen fest
-  if(L.ph>=KAMPF_ENDE&&e.nr===L.nr&&!(e.l&&e.l.nr===L.nr)){var r=e.r&&e.r.nr===L.nr?e.r:null,A=abrechnen(e,r),g=A[0];
-   e.l={nr:L.nr,art:e.art,zu:e.zu,wb:e.wb,wr:e.wr,erg:A[1],g:g,s:r?r.s:-1,z:r?r.z:0,t:r?r.t:0,b:r?r.b:'',rn:r?r.rn:''};e.r=null;
-   if(A[1]===E_SIEG||A[1]===E_REMIS)kg.ges.kaempfe++;else if(A[1]===E_AB)kg.ges.ab++;else kg.ges.leer++;
-   if(r)kg.ges.tote+=r.t;if(A[1]!==E_LEER)kg.ges.wetten+=e.wb+e.wr;
-   if(g){kg.ges.gold+=g;t.heute.gold+=g;t.ges.gold+=g;t.offen=Math.min(MAX_GOLD,t.offen+g)}}}}
+  if(L.ph>=KAMPF_ENDE&&e.nr===L.nr&&!(e.l&&e.l.nr===L.nr)){var r=e.r&&e.r.nr===L.nr?e.r:null,g=buche(t,e,L.nr,r);
+   if(g)t.offen=Math.min(MAX_GOLD,t.offen+g)}}}
+// Abgerechneten Kampf eintragen und zählen; gibt das Gold für die Kasse zurück (N18b2: auch parkkampf.js für ruhende Parks)
+function buche(t,e,nr,r){var kg=t.kg,A=abrechnen(e,r),g=A[0];
+ e.l={nr:nr,art:e.art,zu:e.zu,wb:e.wb,wr:e.wr,erg:A[1],g:g,s:r?r.s:-1,z:r?r.z:0,t:r?r.t:0,b:r?r.b:'',rn:r?r.rn:''};e.r=null;
+ if(A[1]===E_SIEG||A[1]===E_REMIS)kg.ges.kaempfe++;else if(A[1]===E_AB)kg.ges.ab++;else kg.ges.leer++;
+ if(r)kg.ges.tote+=r.t;if(A[1]!==E_LEER)kg.ges.wetten+=e.wb+e.wr;
+ if(g){kg.ges.gold+=g;t.heute.gold+=g;t.ges.gold+=g}return g}
 // Tick, an dem der Auslass des laufenden (im Einlass: des kommenden) Kampfs beginnt; null = kein Betrieb (Notausschalter)
 function ende(z,a){if(AUS||!ist(z,a))return null;var L=lauf(z.tick,a);return z.tick+(L.ph<ENDE_ENDE?ENDE_ENDE-L.ph:PERIODE-L.ph+ENDE_ENDE)}
 // Jubel für kampfgrube-gaeste.js: 1 = Kampf läuft (Zuschauer drehen sich mit), 2 = Auszahlung, 0 sonst
@@ -56,10 +59,13 @@ function jubel(z,a){if(AUS)return 0;var L=lauf(z.tick,a),p=phase(L.ph);return p=
 // ── Befehl grubeKampf (Ergebnis aus dem Kampfkern über den Hauptkern) ──
 function txt(s){return typeof s==='string'&&s.length<=80&&!/[<>]/.test(s)}
 function G(v,a,c){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=c}
-var BEFEHLE={grubeKampf:function(w){return !!w&&G(w.a,0,255)&&G(w.nr,-M31,M31)&&G(w.s,-1,1)&&G(w.z,0,36000)&&G(w.t,0,20)&&txt(w.b)&&txt(w.rn)}};
+var BEFEHLE={grubeKampf:function(w){return !!w&&(w.p==null||G(w.p,0,7))&&G(w.a,0,255)&&G(w.nr,-M31,M31)&&G(w.s,-1,1)&&G(w.z,0,36000)&&G(w.t,0,20)&&txt(w.b)&&txt(w.rn)}};
 // Angenommen nur für den Kampf, den kurz() gerade nennt (laufend bis zum Ende der Kampfzeit, danach der nächste); doppelt = nichts
 function sollNr(z,a){var L=lauf(z.tick,a);return L.ph<KAMPF_ENDE?L.nr:L.nr+1}
-function befehl(z,art,w){if(AUS||art!=='grubeKampf'||!ist(z,w.a)||!z.pbt)return;var t=T(z),e=eintrag(t,w.a);
+function PKM(){if(root.AT3PARKKAMPF)return root.AT3PARKKAMPF;if(typeof module!=='undefined'&&module.exports)return require('./parkkampf.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('parkkampf.js'+((root.location&&root.location.search)||''))}catch(e){return null}}return root.AT3PARKKAMPF||null}
+function befehl(z,art,w){if(w.p!=null){if(z.prk&&PKM())PKM().befehl(z,w);return}      // N18b2: Kampf eines ruhenden Parks
+ if(AUS||art!=='grubeKampf'||!ist(z,w.a)||!z.pbt)return;var t=T(z),e=eintrag(t,w.a);
  if(w.nr!==sollNr(z,w.a)||(e.r&&e.r.nr===w.nr)||(e.l&&e.l.nr===w.nr))return;
  if(e.r&&!(e.l&&e.l.nr===e.r.nr)&&e.r.nr===lauf(z.tick,w.a).nr)return;e.r={nr:w.nr,s:w.s,z:w.z,t:w.t,b:w.b,rn:w.rn}}      // laufender Kampf noch nicht abgerechnet: sein Ergebnis bleibt
 // Meldung (über parkbetrieb.js kurz): höchstens 4 Gruben; kampf = was der Hauptkern rechnen soll
@@ -68,7 +74,7 @@ function kurz(z){var t=z.pbt&&z.pbt.kg;if(AUS||!z.kb)return null;var L=[];
    sn=sollNr(z,a),ka=art(z,a,sn);
   L.push({a:a,ph:ph,rest:Math.ceil(((ph===PH_EIN?EINLASS:ph===PH_WETTE?WETTE_ENDE:ph===PH_KAMPF?KAMPF_ENDE:ph===PH_ENDE?ENDE_ENDE:PERIODE)-R.ph)/SEK),
    art:ARTEN[jetzt?e.art:art(z,a,R.nr)].k,n:jetzt?e.zu:Math.min(VOLL,e.w),wb:jetzt?e.wb:0,wr:jetzt?e.wr:0,
-   kampf:(e.r&&e.r.nr===sn)||(e.l&&e.l.nr===sn)||(sn!==R.nr&&e.nr===R.nr&&!(e.l&&e.l.nr===R.nr))?null:{nr:sn,seed:seedVon(z,a,sn),art:ARTEN[ka].k,teams:{blau:ARTEN[ka].blau,rot:ARTEN[ka].rot}},
+   kampf:(e.r&&e.r.nr===sn)||(e.l&&e.l.nr===sn)||(sn!==R.nr&&e.nr===R.nr&&!(e.l&&e.l.nr===R.nr))?null:{pk:z.prk?z.prk.akt:0,nr:sn,seed:seedVon(z,a,sn),art:ARTEN[ka].k,teams:{blau:ARTEN[ka].blau,rot:ARTEN[ka].rot}},
    letzt:e.l&&!(e.l.nr===R.nr&&ph<PH_ENDE)?{art:ARTEN[e.l.art].k,zu:e.l.zu,wetten:e.l.wb+e.l.wr,erg:e.l.erg,g:e.l.g,s:e.l.s,z:e.l.z,t:e.l.t,b:e.l.b,rn:e.l.rn,jetzt:e.l.nr===R.nr}:null})});
  return{kg:L,ges:t?Object.assign({},t.ges):null}}
 // ── Spielstand (im Parkbetrieb; kaputt = verworfen, Gruben beginnen neu) ──
@@ -89,11 +95,11 @@ function abdruck(kg,f){if(!kg)return;f(-2131);GF.forEach(function(k){f(kg.ges[k]
 // o = {frage(): Promise der kurz()-Meldung, befehl(art, wert), anschluss(): Promise von AT3Kampf (kampfanschluss.js), v: Build}. Fragt alle 2 s, rechnet jeden Kampf genau einmal.
 var HK={an:false,offen:{},fertig:{},n:0,fehler:0,letzt:null};
 function namen(L){return L.map(function(e){return e.kaempfer.name}).join(' & ').slice(0,80).replace(/[<>]/g,'')}
-function rechne(o,a,k){var key=a+':'+k.nr;if(HK.offen[key]||HK.fertig[key])return;HK.offen[key]=1;
+function rechne(o,a,k){var key=(k.p!=null?'h'+k.p:'p'+(k.pk|0))+':'+a+':'+k.nr;if(HK.offen[key]||HK.fertig[key])return;HK.offen[key]=1;
  return o.anschluss().then(function(KA){return KA.erzeuge({seed:k.seed,teams:k.teams},'',o.v).then(function(TM){
   var au=KA.auftrag('kg-'+a+'-'+k.nr,k.seed,TM,'Fighting Pit');return KA.rechne(au,'',o.v).then(function(E){
    var tote=(E.einheiten||[]).filter(function(u){return u.tot}).length,s=E.sieger===0||E.sieger===1?E.sieger:-1;
-   var w={a:a,nr:k.nr,s:s,z:Math.max(0,Math.min(36000,Math.round(+E.zeit||0))),t:Math.min(20,tote),b:namen(TM.blau),rn:namen(TM.rot)};
+   var w={a:a,nr:k.nr,s:s,z:Math.max(0,Math.min(36000,Math.round(+E.zeit||0))),t:Math.min(20,tote),b:namen(TM.blau),rn:namen(TM.rot)};if(k.p!=null)w.p=k.p;      // N18b2: Park-Kennung
    HK.letzt={w:w,ms:E.rechenMs};HK.n++;HK.fertig[key]=1;delete HK.offen[key];return o.befehl('grubeKampf',w)})})})
  .catch(function(x){delete HK.offen[key];HK.fertig[key]=1;HK.fehler++;if(root.console)console.warn('Fighting Pit:',x)})}
 function hauptkern(o){if(HK.an||AUS)return HK;HK.an=true;
@@ -111,7 +117,7 @@ function zeile(d,T){if(!d||!d.kg||!d.kg.length||!T)return null;var H=[],S=[];
    H.push('<span class="leise">'+esc(z3)+'</span>');if(l.jetzt)S.push(z3)}});
  return{html:H.join('<br>'),text:S.join(' ')}}
 var KG={ID:ID,STAND:STAND,PERIODE:PERIODE,EINLASS:EINLASS,WETTE_ENDE:WETTE_ENDE,KAMPF_ENDE:KAMPF_ENDE,ENDE_ENDE:ENDE_ENDE,VOLL:VOLL,WETT_ANTEIL:WETT_ANTEIL,GEBUEHR:GEBUEHR,ARTEN:ARTEN,
- lauf:lauf,phase:phase,art:art,seedVon:seedVon,wetten:wetten,abrechnen:abrechnen,einlass:einlass,schritt:schritt,ende:ende,jubel:jubel,BEFEHLE:BEFEHLE,befehl:befehl,sollNr:sollNr,kurz:kurz,
+ lauf:lauf,phase:phase,art:art,seedVon:seedVon,wetten:wetten,abrechnen:abrechnen,einlass:einlass,schritt:schritt,buche:buche,rechne:rechne,ende:ende,jubel:jubel,BEFEHLE:BEFEHLE,befehl:befehl,sollNr:sollNr,kurz:kurz,
  stand:stand,ausStand:ausStand,abdruck:abdruck,hauptkern:hauptkern,HK:HK,zeile:zeile,an:function(x){AUS=!x},aus:function(){return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=KG;else root.AT3KAMPFGRUBEBETRIEB=KG;
 })(typeof self!=='undefined'?self:this);

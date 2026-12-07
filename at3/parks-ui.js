@@ -5,6 +5,7 @@
 // (spiel.js mpParks), zweites Antippen schaltet um (parkWechsel) und fährt hin. spiel.js fragt aktiv() für den Komplettbau-Auftrag des aktiven Parks.
 // Kontrollstufen gibt es im Spiel noch nicht (W 6.1): kontrolle(fn) / kontrolleOrt(fn) hängen sie später an, bis dahin 0. Zum Ausprobieren ?n18frei=1.
 // Kosten: nichts je Bild. Die Liste (höchstens 8 Einträge) holt eine Frage beim Weltkern, beim Start, nach Befehlen und beim Öffnen der Leiste (höchstens alle 2 s).
+// N18c1: ab zwei Parks Knopf „Move gold“ in „My Places“: von, nach, Betrag, Befehl parkGold. Notausschalter ?n18c1=0 (kein Knopf).
 // Notausschalter ?n18a=0 (spiel.js lädt die Datei dann nicht, der Weltkern lehnt die Befehle ab).
 (function(){'use strict';
 var TX={}, O=null, L=null, HOL=0, LAEUFT=false, KON=function(){return 0}, KONORT=function(){return 0}, FREI=/[?&]n18frei=1/.test(location.search), DLG=null, PLATZ=null, BUD=0, LETZT='';
@@ -19,7 +20,11 @@ function parkName(p){return p.name||(p.id===0?t('park.erster'):t('park.neu',{ort
 
 // ── Liste vom Weltkern ──
 function holen(dann){if(LAEUFT||!O.kern()||!O.kern().leute)return;LAEUFT=true;HOL=Date.now();
- O.kern().leute({frage:'parks'}).then(function(d){LAEUFT=false;var r=d&&d.parks;if(!r||r.aus)return;var s=JSON.stringify(r);L=r;if(s!==LETZT){LETZT=s;if(M()&&M().neu)M().neu();knopfNeu()}if(dann)dann(r)},function(){LAEUFT=false})}
+ O.kern().leute({frage:'parks'}).then(function(d){LAEUFT=false;var r=d&&d.parks;if(!r||r.aus)return;var s=JSON.stringify(r);L=r;if(r.n.length>1)kampfStart();if(s!==LETZT){LETZT=s;if(M()&&M().neu)M().neu();knopfNeu()}if(dann)dann(r)},function(){LAEUFT=false})}
+// N18b2: sobald es einen zweiten Park gibt, Kämpfe ruhender Gruben rechnen lassen (parkkampf.js: eine kleine Frage alle 2 s, höchstens ein Kampf zugleich). Notausschalter ?n18b2=0
+var KSTART=/[?&]n18b2=0|[?&]n18b=0|[?&]n12k1c=0/.test(location.search);
+function kampfStart(){if(KSTART||!O.skript||!O.anschluss)return;KSTART=true;Promise.all([O.skript('kampfgrube-betrieb.js','AT3KAMPFGRUBEBETRIEB'),O.skript('parkkampf.js','AT3PARKKAMPF')]).then(function(){
+  window.AT3PARKKAMPF.hauptkern({frage:function(){return O.kern().leute({frage:'parkkampf'}).then(function(d){return d&&d.kampf})},befehl:function(a,w){return O.kern().befehl(a,w)},anschluss:O.anschluss,v:O.v})},function(e){KSTART=false;console.warn('Parks:',e)})}
 function aktiv(){if(!L||L.n.length<2)return null;for(var i=0;i<L.n.length;i++)if(L.n[i].akt)return L.n[i];return null}
 // Einträge für „Arena Parks“ (nur wenn es mehr als einen gibt; sonst bleibt spiel.js beim bisherigen Eintrag)
 function parks(){if(Date.now()-HOL>2000)holen();if(!L||L.n.length<2)return null;
@@ -36,20 +41,35 @@ function frei(){var n=L?Math.max(1,L.n.length):1,max=L?L.max:8;if(n>=max)return 
 var KNOPF=null;
 function knopfNeu(){var box=document.querySelector('#mpLeiste .mp-knoepfe');if(!box)return;
  if(!KNOPF){KNOPF=document.createElement('button');KNOPF.id='prkNeu';KNOPF.className='knopf';KNOPF.textContent=t('knopf');KNOPF.onclick=oeffnen;var zu=box.querySelector('#mpZu');box.insertBefore(KNOPF,zu||null)}
- KNOPF.hidden=!frei()}
+ KNOPF.hidden=!frei();
+ if(!GAUS&&!GKNOPF){GKNOPF=document.createElement('button');GKNOPF.id='prkGold';GKNOPF.className='knopf';GKNOPF.textContent=t('gold.knopf');GKNOPF.onclick=goldAuf;box.insertBefore(GKNOPF,KNOPF)}
+ if(GKNOPF)GKNOPF.hidden=!L||L.n.length<2}
 
 // ── Dialog: Bauplatz = Kartenmitte ──
 var STIL='#prkDlg{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;justify-content:center;padding:0 6px max(6px,env(safe-area-inset-bottom));pointer-events:none}'+
  '#prkDlg[hidden]{display:none}#prkDlg .prk-box{width:min(520px,100%);max-height:70vh;overflow-y:auto;pointer-events:auto;padding:8px 12px}'+
  '#prkDlg h2{font-size:22px;margin:0 0 2px}#prkDlg p{margin:4px 0;font-size:17px}#prkDlg .prk-brief{font-style:italic}#prkDlg .prk-unter{font-size:15px;color:var(--tinte2)}'+
- '#prkDlg .prk-grund{color:var(--blut,#8a1c1c);font-weight:bold}#prkDlg .prk-bud{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#prkDlg .prk-bud .knopf{min-width:72px}'+
+ '#prkDlg .prk-grund{color:var(--blut,#8a1c1c);font-weight:bold}#prkDlg .prk-bud{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#prkDlg .prk-bud .knopf{min-width:72px}#prkDlg .prk-bud .knopf[aria-pressed=true]{background:var(--tinte,#2a1a10);color:var(--papier,#d8c49a)}'+
  '#prkDlg .prk-knoepfe{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:6px}#prkDlg .knopf{min-height:44px}';
 function mitte(){var k=K(),c=k&&k.kamera?k.kamera():null,W=window.AT3KARTE;if(!c||!W)return null;var x=c.x,y=c.y;
  if(c.globus){x=((c.globus.lon/(2*Math.PI))%1+1)%1*W.WX;y=(.5-c.globus.lat/Math.PI)*W.WY}return[Math.floor(x),Math.max(0,Math.min(W.WY-1,Math.floor(y)))]}
-function oeffnen(){if(M()&&M().zu)M().zu();if(!DLG){var st=document.createElement('style');st.textContent=STIL;document.head.appendChild(st);
-  DLG=document.createElement('div');DLG.id='prkDlg';DLG.setAttribute('role','dialog');DLG.setAttribute('aria-label',t('titel'));DLG.innerHTML='<div class="papier prk-box"></div>';document.body.appendChild(DLG)}
- DLG.hidden=false;pruefen()}
+function dlgDa(){if(M()&&M().zu)M().zu();if(!DLG){var st=document.createElement('style');st.textContent=STIL;document.head.appendChild(st);
+  DLG=document.createElement('div');DLG.id='prkDlg';DLG.setAttribute('role','dialog');DLG.setAttribute('aria-label',t('titel'));DLG.innerHTML='<div class="papier prk-box"></div>';document.body.appendChild(DLG)}}
+function oeffnen(){dlgDa();DLG.hidden=false;pruefen()}
 function zu(){if(DLG)DLG.hidden=true}
+// ── N18c1: Gold von Kasse zu Kasse ──
+var GAUS=/[?&]n18c1=0/.test(location.search), GKNOPF=null, GV=0, GN=1, GB=0, BETRAG=[100,1000,5000,20000];
+function goldAuf(){dlgDa();DLG.hidden=false;var a=aktiv();GV=a?a.id:0;GN=-1;GB=0;DLG.querySelector('.prk-box').innerHTML='<p>'+esc(t('gold.zaehlt'))+'</p>';LAEUFT=false;holen(function(){goldMalen('')})}
+function goldMalen(meld){var box=DLG.querySelector('.prk-box'),N=L.n,v=N[GV]||N[0];GV=v.id;if(GN===GV||!N[GN])GN=N[GV===0?1:0].id;
+ var B=BETRAG.filter(function(b){return b<v.gold});if(v.gold>0)B.push(v.gold);if(B.indexOf(GB)<0)GB=B[0]||0;
+ function reihe(k,id,ohne){return'<div class="prk-bud">'+N.filter(function(p){return p.id!==ohne}).map(function(p){return'<button class="knopf klein" data-'+k+'="'+p.id+'" aria-pressed="'+(p.id===id)+'">'+esc(parkName(p)+' · '+zahl(p.gold))+'</button>'}).join('')+'</div>'}
+ box.innerHTML='<h2>'+esc(t('gold.titel'))+'</h2><p class="prk-brief">'+esc(t('gold.brief'))+'</p>'+(meld?'<p>'+esc(meld)+'</p>':'')+'<p>'+esc(t('gold.von'))+'</p>'+reihe('v',GV,-1)+'<p>'+esc(t('gold.nach'))+'</p>'+reihe('n',GN,GV)+
+  (N[GN].rueck?'<p class="prk-unter">'+esc(t('gold.rueck',{gold:zahl(N[GN].rueck)}))+'</p>':'')+
+  (B.length?'<p>'+esc(t('gold.betrag'))+'</p><div class="prk-bud">'+B.map(function(b){return'<button class="knopf klein" data-g="'+b+'" aria-pressed="'+(b===GB)+'">'+esc(b===v.gold?t('gold.alles',{gold:zahl(b)}):zahl(b))+'</button>'}).join('')+'</div>':'<p class="prk-grund">'+esc(t('gold.leer'))+'</p>')+
+  '<div class="prk-knoepfe">'+(GB?'<button class="knopf" id="prkSchick">'+esc(t('gold.ja'))+'</button>':'')+'<button class="knopf" id="prkZu">'+esc(t('zu'))+'</button></div>';
+ [].forEach.call(box.querySelectorAll('[data-v],[data-n],[data-g]'),function(b){b.onclick=function(){if(b.dataset.v)GV=+b.dataset.v;else if(b.dataset.n)GN=+b.dataset.n;else GB=+b.dataset.g;goldMalen('')}});
+ box.querySelector('#prkZu').onclick=zu;if(GB)box.querySelector('#prkSchick').onclick=function(){this.disabled=true;var w={von:GV,nach:GN,gold:GB};O.kern().befehl('parkGold',w);
+  setTimeout(function(){LAEUFT=false;holen(function(r){goldMalen(r.meld==='moved'?t('gold.fertig',{gold:zahl(w.gold),name:parkName(r.n[w.nach])}):t('gold.knapp'))})},500)}}
 function pruefen(){var m=mitte(),box=DLG.querySelector('.prk-box');PLATZ=null;
  box.innerHTML='<h2>'+esc(t('titel'))+'</h2><p class="prk-brief">'+esc(t('brief'))+'</p><p>'+esc(t('pruefe'))+'</p>';
  if(!m){malen(null,null,{ok:false,grund:'no_world'});return}var k=K();
@@ -80,7 +100,7 @@ function gruenden(){var P=PLATZ;if(!P)return;var p0=O.park0();var w={x:P.x,y:P.y
 function starten(o){O=o;if(o.kontrolle)KON=o.kontrolle;
  return(o.json?o.json('sprache/parks-en.json').then(function(d){TX=d.texte||{}},function(){}):Promise.resolve()).then(function(){
   if(M())M().quelle(function(){knopfNeu();return[]});holen();window.AT3PARKSUI.bereit=true})}
-window.AT3PARKSUI={starten:starten,parks:parks,aktiv:aktiv,holen:holen,frei:frei,oeffnen:oeffnen,liste:function(){return L},kern:function(){return O&&O.kern()},      // kern: für Tests (Frage, Befehl, Gold)
+window.AT3PARKSUI={starten:starten,parks:parks,aktiv:aktiv,holen:holen,frei:frei,oeffnen:oeffnen,goldAuf:goldAuf,liste:function(){return L},kern:function(){return O&&O.kern()},      // kern: für Tests (Frage, Befehl, Gold)
  
  kontrolle:function(fn){if(typeof fn==='function')KON=fn},kontrolleOrt:function(fn){if(typeof fn==='function')KONORT=fn},bereit:false};
 })();

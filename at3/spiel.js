@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='bc1668aa', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='29b200a3', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -569,7 +569,7 @@ function mpPark0(){var g=GLAD,A=g&&g.arena;if(A&&A.platz&&A.x!=null)return[{id:'
 // N18a Zweiter Park (parks-ui.js, nach My Places geladen): Freigabe, Bauplatz, Umschalten; der Komplettbau-Auftrag folgt dem aktiven Park. Notausschalter ?n18a=0
 var PRK_AUS=/[?&]n18a=0/.test(location.search);
 function prkStarten(){if(PRK_AUS||window.AT3PARKSUI&&AT3PARKSUI.bereit)return;skript('parks-ui.js','AT3PARKSUI').then(function(){return AT3PARKSUI.starten({kern:function(){return KERN},karte:function(){return KARTE},json:holeJson,
- komplett:function(){return KB_M},glad:function(){return GLAD},ruhm:sb17Ruhm,gold:medGold,park0:function(){return mpPark0()[0]||null}})}).catch(function(e){console.warn('Parks:',e)})}
+ komplett:function(){return KB_M},glad:function(){return GLAD},ruhm:sb17Ruhm,gold:medGold,park0:function(){return mpPark0()[0]||null},skript:skript,anschluss:anschluss,v:V})}).catch(function(e){console.warn('Parks:',e)})}
 function mpStarten(st){MP_STAND=st||null;if(MP_AUS||MP_O)return;skript('meineorte.js','AT3MEINEORTE').then(function(){var M=window.AT3MEINEORTE;
  return M.starten({kopf:$('zoomRaus')&&$('zoomRaus').parentNode,karte:function(){return KARTE},parks:mpParks,stand:MP_STAND,json:holeJson,
   stadt:function(k,auf){if(KARTE&&KARTE.frage)KARTE.frage('stadt',{k:k}).then(function(a){if(a&&a.ort)stadtKarte(a.ort,null,null,auf)})}}).then(function(){MP_O=M;prkStarten()})}).catch(function(e){console.warn('My Places:',e)})}

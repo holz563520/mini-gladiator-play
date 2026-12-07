@@ -91,7 +91,7 @@ var EIN_ARTEN={einflussAnspruch:1};
 var HEB_ARTEN={hebel:1};
 // N18a Mehrere Arena-Parks: parks.js (nur Weltkern), erst mit dem Befehl parkGruenden. Ohne ihn bleibt z.prk leer und Spielstand und Fingerabdruck wie bisher.
 function PRK(){if(root.AT3PARKS)return root.AT3PARKS;if(typeof module!=='undefined'&&module.exports)return require('./parks.js');if(typeof root.importScripts==='function'){root.importScripts('parks.js'+(root.location&&root.location.search||''));return root.AT3PARKS}return null}
-var PRK_ARTEN={parkGruenden:1,parkWechsel:1};      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
+var PRK_ARTEN={parkGruenden:1,parkWechsel:1,parkGold:1};      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
 var BAU_ARTEN={bauBoden:1,bauEntfernen:1,bauWand:1,bauTuer:1,bauDach:1,bauHuelle:1,bauPause:1,bauAbbruch:1,bauWaende:1,bauTuerWechsel:1,bauWeg:1};   // G6a: bauWeg
 
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
