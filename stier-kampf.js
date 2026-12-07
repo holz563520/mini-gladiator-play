@@ -1238,6 +1238,7 @@ K.fleeP=fleeP;
 function startFlee(b,forced){b.fleeing=true;b.latF=1.7;// auf der Flucht schräg zum Tor (stärker quer als im Angriff, der fast gerade läuft)
  b.flees=(b.flees||0)+1;b.victim=null;state(b,'flee');b.phase=0;C.head(b.fig,'up');b.fleeForced=!!forced;
  log(b.g.name+' has had enough. It turns its back on the crowd and trots towards the gate, which is exactly what the crowd paid not to see.');}
+K.startFlee=startFlee;// ST4d: der Verlierer im Kampf Stier gegen Stier flieht (stier-stiere.js)
 function flee(b,dt,t){const fig=b.fig,G={x:GATE.x,y:BY[0]},X=xb(b);
  // erst an die Mauer neben dem Tor (seitlich nachlenken braucht Weg), dann an der Mauer entlang bis vor das Tor
  if(b.phase===0){b.fs??=b.x<G.x?-1:1;const sx=cl(G.x+b.fs*170,X[0],X[1]);drive(b,sx,G.y,b.energy>25&&Math.abs(sx-b.x)>150?'gallop':'trot',false);
