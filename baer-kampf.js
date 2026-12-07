@@ -71,7 +71,7 @@ const HOLD=['pin','tear','crush','flay','grapple','drag','bein','nape','toss','c
 const PART_MAX={kopf:30,hals:26,brust:44,bauch:40,vl:24,hl:24},PARTS=Object.keys(PART_MAX);K.PARTS=PARTS;
 K.PART_DE={kopf:'Kopf',hals:'Hals',brust:'Brust',bauch:'Flanke',vl:'Vorderpranke',hl:'Hinterlauf'};
 const PART_EN={kopf:'head',hals:'neck',brust:'chest',bauch:'flank',vl:'forepaw',hl:'hind leg'};
-function params(D){const s=D.stats,f=v=>v/50,wf=Math.pow(D.weight/250,.6),Br=B.breed(D.breed);
+function params(D){const s=D.stats,f=v=>v/50,Br=B.breed(D.breed),wf=Math.pow(D.weight/250,.6)*(K.OPT.bal===0?1:Br.bal||1);// B28: Ausgleich je Sorte (BAER.BAL, Vorschlag)
  const swipe=100*(.5+.5*f(s.pranke))*(.7+.3*f(s.kraft))*wf,bite=85*(.5+.5*f(s.biss))*(.8+.2*f(s.kraft))*wf;
  return {swipe,slam:swipe*1.5,bite,shake:bite*.4,ram:30*(.5+.5*f(s.kraft))*wf*wf,res:32*(.6+.4*f(s.zaeh))*wf,mass:D.weight*(.6+.4*f(s.kraft)),
   pace:cl(.7+.3*f(s.tempo),.6,1.25),stam:.7+.3*f(s.ausdauer),wild:cl(s.wild/100,0,1),mut:cl(s.mut/100,0,1),interrupt:26*(.7+.3*f(s.zaeh))*wf,
@@ -287,7 +287,8 @@ const PIN_AT=[['head',.16],['neck',.14],['chest',.15],['belly',.11],['ls',.04],[
 const CHAIN={lua:['lua','lfa','lh'],lfa:['lfa','lh'],lh:['lh'],rua:['rua','rfa','rh'],rfa:['rfa','rh'],rh:['rh'],ls:['lua','lfa','lh'],rs:['rua','rfa','rh'],
  lt:['lt','lsh','lf'],lsh:['lsh','lf'],lf:['lf'],rt:['rt','rsh','rf'],rsh:['rsh','rf'],rf:['rf']};
 const LIMB_MIN={lh:1,rh:1,lf:1,rf:1,lfa:2,rfa:2,lsh:2,rsh:2,lua:3,rua:3,lt:4,rt:4};// ab welcher Klasse (Gefahrenköpfe) welches Glied abreißt
-const TEAR_P=[0,.02,.04,.06,.09,.12];
+const TEAR_P=[0,.02,.04,.06,.09,B.B28_OFF?.12:.09];// B28 (Vorschlag): ☠5 von .12 auf .09, Ausgleichstest (BAER_SORTEN.md, „Einmessen (B28)“)
+const HEAD_K5=B.B28_OFF?1:.25;// B28 (Vorschlag): Kopfbiss bei ☠5 auf ein Viertel (Eisbär vorher in 32 % der tödlichen Siege, Ziel 5–10 %)
 const LIMB_EN={lh:'left hand',rh:'right hand',lfa:'left forearm',rfa:'right forearm',lua:'left arm',rua:'right arm',lf:'left foot',rf:'right foot',lsh:'left leg below the knee',rsh:'right leg below the knee',lt:'left leg',rt:'right leg'};
 // Welches Glied reißt bei einem Biss in diese Stelle ab (null = keins)? Das größte Glied, das die Klasse des Bären schafft.
 function limbFor(b,V,part){const L=CHAIN[part];if(!L)return null;for(const id of L)if(LIMB_MIN[id]<=b.P.skulls&&!V.g.body[id]?.missing)return id;return null;}
@@ -299,7 +300,7 @@ function helmOf(V){const h=human(V)?DG()?.armorMat?.(V,'head'):null;return h?{ar
 K.helm=helmOf;
 function headChance(b,V){if(b.P.skulls<3||b.bear.stats.biss<70||V.g.body.head?.missing)return 0;if((V.g.body.head?.hp??100)>40&&!V.down)return 0;
  const helm=helmOf(V);if(helm&&helm.art==='closed'&&b.P.skulls===3)return 0;// geschlossener Helm hält bei ☠3 stand
- return (b.P.bauart==='H'?.2:.15)*(helm?.5:1)*K.OPT.head;}
+ return (b.P.bauart==='H'?.2:.15)*(b.P.skulls>=5?HEAD_K5:1)*(helm?.5:1)*K.OPT.head;}
 // Skalpieren (B5b, Startwerte Thomas 27./28.11.2026): Bären ab ☠2, nur bei einem Treffer an Kopf oder Gesicht am Liegenden oder Gepackten (Lippenbär auch mit dem
 // Prankenhieb ins Gesicht am Stehenden). Bär 5 %, Lippenbär 10 % je solchem Treffer. Offener Helm halbiert, geschlossener verhindert es. Höchstens einmal je Opfer.
 function flayChance(b,V){if(!human(V)||V.flayed||V.g.faceFlayed||b.P.skulls<2||V.g.body.head?.missing)return 0;const helm=helmOf(V);if(helm?.art==='closed')return 0;

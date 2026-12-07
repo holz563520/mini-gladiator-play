@@ -264,12 +264,19 @@ const B27_OFF=typeof location!=='undefined'&&/[?&]baerB27=0/.test(location.searc
 if(!B27_OFF&&!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
  SHAPES_BY.deninger={...CAVE,lightBelly:0,szK:.97,L:43,leg:.97,bulk:1.06,hump:5.2,rump:-1.6,belly:.6,neck:11.5,headS:1.14,snout:.9,ear:.8,stop:1.1,claw:3.3,shag:1.25,legW:1.12,tail:.8};
  SHAPES_BY.agriotherium={...ARCTO,szK:.94,L:47,leg:1.2,bulk:1,hump:1.4,belly:-.2,neck:14,headS:1.28,snout:.7,ear:.72,stop:1.1,claw:3.4,shag:.25,legW:1.08,legMix:.55,tail:.9};}
-const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
- return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
+// B28 Einmessen (07.12.2026, Vorschlag, Regel 11): Klasse (☠) nach gemessener Kampfstärke, Ausgleichsfaktor je Sorte (wie DOG.BAL) nur für Ausreißer.
+// Maßstab: ein frischer Bär der Klasse ☠k schlägt k talentierte Gladiatoren (Stufe 2, Leder, Gladius) in etwa der Hälfte der Kämpfe
+// (Gladiator-Wert GE zwischen k−0,5 und k+0,5, Toleranz 0,15). Werte und Siegquoten: BAER_SORTEN.md, Abschnitt „Einmessen (B28)“. Notausschalter ?baerB28=0.
+const B28_OFF=typeof location!=='undefined'&&/[?&]baerB28=0/.test(location.search);
+const B28_SKULLS=B28_OFF?{}:{blacknewfoundland:2,cantabrian:2,marsican:2,pizzly:5,alaska:5};
+const B28_BAL=B28_OFF?{}:{grizzly:1.25,californiagrizzly:1.2};// Ausnahme Thomas (27.11.2026): Grizzlys auf Augenhöhe mit Eisbär und Kodiak
+const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls0,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);const skulls=B28_SKULLS[id]??skulls0;
+ return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,skulls0,bal:B28_BAL[id]??1,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
 const shapeOf=d=>{const B=breed((d?.bear||d)?.breed||d);return B._sh||(B._sh={...SHAPE0,...(B.shape||{})});};
 BAER.BREEDS=BREEDS;BAER.STATS=STATS;BAER.KAMPF=KAMPF;BAER.kampfOf=kampfOf;BAER.BAUART=BAUART;BAER.SHAPE0=SHAPE0;BAER.SHAPE_INFO=SHAPE_INFO;BAER.breed=breed;BAER.shapeOf=shapeOf;
-BAER.skullsOf=B=>(typeof B==='string'?breed(B):B).skulls;// bis zum Einmessen (B28) aus der Tabelle
+BAER.skullsOf=B=>(typeof B==='string'?breed(B):B).skulls;// seit B28 nach gemessener Kampfstärke (skulls0: Tabelle aus B0)
+BAER.BAL=B28_BAL;BAER.B28_SKULLS=B28_SKULLS;BAER.B28_OFF=B28_OFF;
 
 // ---------------------------------------------------------------- Fell und Köpfe (Sorten tragen sich in dist/baer-koepfe.js ein)
 BAER.COATS={_:[{id:'brown',name:'Brown',w:1,base:'#6b4a2e',light:'#8c6843',shade:'#4c3320',dark:'#2c1d12',muzzle:'#a78760',claw:'#d8c8a2'}]};
