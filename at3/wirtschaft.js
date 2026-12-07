@@ -144,11 +144,11 @@ function pruefen(d){
    if(b.g&&!I.geb[b.g])f('stufe',s.id,'Bedarf „'+b.g+'“ ist kein Gebäude');
    if(b.gruppe&&!gruppen[b.gruppe])f('stufe',s.id,'Warengruppe „'+b.gruppe+'“ unbekannt')})});
  });
- // Waren: Gruppe, hergestellt, Arena-Ende
+ // Waren: Gruppe, hergestellt, Arena-Ende (Drogen aus N15e1a: Anbau im Drogenfeld und Nachfrage über markt.js/stadtrechnung.js, nicht über Ketten; Prüferanpassung 07.12.2026)
  d.waren.waren.forEach(function(w){
   if(!gruppen[w.gruppe])f('ware',w.id,'Gruppe „'+w.gruppe+'“ unbekannt');
-  if(!w.fern&&!(I.made[w.id]||[]).length)f('herkunft',w.id,'wird nirgends hergestellt (und ist kein Fernhandel)');
-  if(!weg[w.id])f('arena',w.id,'kein Weg in die Arena: weder verkauft, verbraucht, verbaut noch von einer Stufe gebraucht, auch nicht über eine Verarbeitung');
+  if(!w.fern&&!w.droge&&!(I.made[w.id]||[]).length)f('herkunft',w.id,'wird nirgends hergestellt (und ist kein Fernhandel)');
+  if(!weg[w.id]&&!w.droge)f('arena',w.id,'kein Weg in die Arena: weder verkauft, verbraucht, verbaut noch von einer Stufe gebraucht, auch nicht über eine Verarbeitung');
   if(!w.arena)f('arena',w.id,'kein Arena-Ende eingetragen („Ends up at the arena as …“)');
  });
  // Eigenständigkeit: Sperrliste (Namen und Texte, die erkennbar aus anderen Spielen stammen)

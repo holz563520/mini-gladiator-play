@@ -234,10 +234,15 @@ KK.hblatt=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3
 // N9c (Rangordnung): Gesicht und ganze Figur der Stadtleute für ihr Profil. Gladiator aus stadtfigur.js gladiator (ohne Aussehen), Aussehen aus 1.0 ensureIdentity
 // über die feste Kennung (wie das Musterblatt F1a), Kleidfarbe je Stand; Gesicht mit arena.js renderPortrait (80 × 100, wie die Kandidatenkarte G9c2), Figur mit
 // renderSimpleFigure (einfache 1.0-Figur wie F1, 48 × 84, stehend). Verbraucht keinen Spielzufall. wunsch {gs:[g …]} (höchstens 4) → {bilder:[{gesicht, figur}|null …], ms}
+// GS1: g.talent (stadtfigur.js) wird hier zum Talent der Figur (g.potential), das Gesicht folgt damit derselben 1.0-Regel wie die Kandidatenkarte; unten links das
+// Talent-Abzeichen aus 1.0 (talent-tags.js, Farbe je Stufe). Ohne g.talent (?gs1=0) wie N9c.
+KK.TALENTFARBE=['#6f7774','#7d8580','#8f9a8f','#a3b58c','#88baa6','#7fb1d6','#dfb66d','#f0c46a','#c79cf0','#ff7a6a'];
+function talentMarke(c,T,M){var k=c.getContext('2d'),s='T'+T,f=KK.TALENTFARBE[Math.max(1,Math.min(10,M.barracks.tierOf(T).level))-1];k.save();k.setTransform(1,0,0,1,0,0);k.font='bold 12px monospace';k.textBaseline='middle';k.textAlign='left';
+ var b=Math.ceil(k.measureText(s).width)+6;k.globalAlpha=1;k.fillStyle='#14100c';k.fillRect(2,83,b,15);k.strokeStyle=f;k.lineWidth=1;k.strokeRect(2.5,83.5,b-1,14);k.fillStyle=f;k.fillText(s,5,91);k.restore();}
 KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[];
  try{(w&&w.gs||[]).slice(0,4).forEach(function(g0){if(!g0||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
-  try{var g=JSON.parse(JSON.stringify(g0)),tuch=g.tuch;delete g.tuch;delete g.appearance;M.ensureIdentity&&M.ensureIdentity(g);g.appearance=Object.assign({},g.appearance||{},tuch?{cloth:tuch}:{});
-   var c1=new G.OffscreenCanvas(80,100);M.renderPortrait(c1,g,{unarmored:true});
+  try{var g=JSON.parse(JSON.stringify(g0)),tuch=g.tuch,tal=g.talent;delete g.tuch;delete g.talent;if(tal!=null)g.potential=tal;delete g.appearance;M.ensureIdentity&&M.ensureIdentity(g);g.appearance=Object.assign({},g.appearance||{},tuch?{cloth:tuch}:{});
+   var c1=new G.OffscreenCanvas(80,100);M.renderPortrait(c1,g,{unarmored:true});if(tal!=null)talentMarke(c1,tal,M);
    var c2=new G.OffscreenCanvas(48,84),k=c2.getContext('2d');M.renderSimpleFigure(k,{g:g,team:0,ownCloth:true,x:24,y:78,z:0,a:0,energy:100,ammo:0,index:0,baseX:0,baseY:0,state:'idle',moveSpeed:0,phase:0});
    aus.push({gesicht:c1.transferToImageBitmap(),figur:c2.transferToImageBitmap(),haut:g.appearance.skin||'',tuch:g.appearance.cloth||''});}catch(e){aus.push(null);}});}
  finally{M.s.rng=rng;}

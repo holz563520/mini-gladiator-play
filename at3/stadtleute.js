@@ -8,14 +8,20 @@
 // Kerne: Rechnung im Weltkern (Nachricht „leute“ in weltkern.js, Antwort „leute“), eingebettet ohne eigenen Kern; Abhängigkeiten und Daten erst mit der ersten Anfrage.
 // Kosten: Aufbau einmal je angefragtem Ort (Gebäudeliste, höchstens einige Hundert Gebäude), höchstens MERK Orte gemerkt; eine Person wenige Mikrosekunden,
 // eine Seite 20 Personen. Nichts hängt von der Weltgröße oder der Zahl der Orte ab (Regel 14). Kontakte: z.leu im Spielstand (kern.js stand/ausStand), nicht im Fingerabdruck.
+// GS1 (07.12.2026): jede Person hat ein Talent p.talent (1.0-Skala potential 1–100), gewürfelt wie 1.0 bernoulliValue, aber aus dem Seed und mit Mittelwert je Stand (TALENT,
+// Vorschlag Regel 11): einfache Stände meist bis 65 (1.0: „Trottel“), hohe meist darüber, Ausnahmen selten. Besucher haben es über ihre Herkunftsperson (crowdledger.js).
+// Der Sklavenmarkt würfelt weiter 1:1 wie 1.0 und liest diese Werte nie. Reiner Zusatz, alle übrigen Angaben einer Person bleiben gleich. Notausschalter ?gs1=0: kein p.talent.
 // Notausschalter ?n9a=0: Anfrage antwortet „aus“, nichts wird geladen.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n9a=0/.test(root.location.search||''));
+var GS1=!/[?&]gs1=0/.test(root.location&&root.location.search||'');   // GS1 Talent je Stand
 var ERWERB=0.45, VORARB=10, SEITE=20, MERK=16, MAX_KONTAKT=100000;
 // Stand 1–6 (Wretches … Nobles) der Arbeiter je Hauptzweig/Unterzweig; Leiter einen Stand höher (höchstens 5), Verwaltungsleiter 5
 var STAND_ZWEIG={underworld:1,'economy/land':2,'economy/food':2,'economy/entertainment':2,'economy/crafts':3,'economy/trade':3,military:2,faith:3,administration:3};
 var GOLD=[[0,5],[2,30],[10,120],[50,600],[300,5000],[2000,50000]];   // je Stand 1–6
+// GS1: mittleres Talent je Stand 1–6 und Zahl der Würfe (Streuung rund ±10); dieselben Zahlen und dieselbe Rechnung in stadtfigur.js (Test at3-gs1 vergleicht)
+var TALENT=[48,52,58,64,70,76], TWURF=24;
 var ALTER={arbeiter:[14,60],vorarbeiter:[22,62],kopf:[25,70]};
 // Kontakt-Bits (für spätere Schritte): 1 angegriffen, 2 bestochen, 4 angeworben, 8 wichtig für die Geschichte
 var KONTAKT={angegriffen:1,bestochen:2,angeworben:4,geschichte:8};
@@ -32,6 +38,9 @@ function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.ex
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
 function ortSeed(seed,k){return mix((seed>>>0)^mix(Math.imul(k+1,0x9e3779b1)^0x5eed1e75))}
 function zz(s,n,k){return mix(s^mix(Math.imul(n,0x85ebca77)+Math.imul(k+1,0xc2b2ae3d)))}
+function talentAus(z,stand){var m=TALENT[Math.max(1,Math.min(6,stand|0))-1],g=Math.round(256*(m-1)/99),n=0,i,h;
+ for(i=0;i<TWURF;i+=4){h=z(40+i);n+=((h&255)<g)+((h>>>8&255)<g)+((h>>>16&255)<g)+((h>>>24)<g)}
+ return Math.max(1,Math.min(100,Math.round(1+99*n/TWURF)+z(39)%5-2))}
 function rund(g){var s=g<100?1:g<1000?5:g<10000?50:500;return Math.round(g/s)*s}
 function standVon(zweig){var u=zweig.split('/').slice(0,2).join('/'),h=zweig.split('/')[0];return STAND_ZWEIG[u]||STAND_ZWEIG[h]||2}
 
@@ -55,7 +64,7 @@ function gebVon(O,nr){var a=0,b=O.ab.length-1;while(a<b){var m=(a+b+1)>>1;if(O.a
 // Person Nummer nr (0 … n−1) oder null. M = Kontaktspeicher (z.leu, wahlweise)
 function person(O,nr,M){nr=nr|0;if(nr<0||nr>=O.n)return null;var p;
  if(nr===0){var c=O.chef;if(c){p={};for(var x in c)p[x]=c[x]}else p=gen(O,0,'chef',O.g>=5?5:4,ALTER.kopf);
-  p.nr=0;p.rolle='chef';p.geb=O.sitz;p.stand=O.g>=5?5:4;p.t='govern'}
+  p.nr=0;p.rolle='chef';p.geb=O.sitz;p.stand=O.g>=5?5:4;p.t='govern';if(GS1)p.talent=talentAus(function(q){return zz(O.ps,0,q)},p.stand)}
  else{var gi,r;if(nr<O.nf){gi=O.fG[nr];r=O.fR[nr]===1?'kopf':'vorarbeiter'}else{gi=gebVon(O,nr);r='arbeiter'}
   var g=O.geb[gi],st=standVon(g.zweig);if(r!=='arbeiter')st=g.zweig.indexOf('administration')===0&&r==='kopf'?5:Math.min(5,st+1);
   p=gen(O,nr,r,st,ALTER[r]);p.geb=gi;p.t=g.t}
@@ -63,7 +72,7 @@ function person(O,nr,M){nr=nr|0;if(nr<0||nr>=O.n)return null;var p;
 function gen(O,nr,rolle,stand,A){var s=O.ps,r=function(q){return zz(s,nr,q)},HE=H(),c=O.kultur;
  var lo=GOLD[stand-1][0],hi=GOLD[stand-1][1],f=(r(6)%1000)/1000,gold=rund(lo+(hi-lo)*f*f*(0.6+0.2*HE.GIER[c-1]));
  var sp=[-2,-1,-1,0,0,0,0,1,1,2][r(5)%10];
- return{nr:nr,rolle:rolle,kultur:c,vor:r(1)%8,fam:r(2)%6,alter:A[0]+r(3)%(A[1]-A[0]+1),zug:r(4)%HE.ZUEGE,laster:r(7)%HE.LASTER,arena:Math.max(1,Math.min(5,HE.ARENA[c-1]+sp)),gold:gold,stand:stand}}
+ var p={nr:nr,rolle:rolle,kultur:c,vor:r(1)%8,fam:r(2)%6,alter:A[0]+r(3)%(A[1]-A[0]+1),zug:r(4)%HE.ZUEGE,laster:r(7)%HE.LASTER,arena:Math.max(1,Math.min(5,HE.ARENA[c-1]+sp)),gold:gold,stand:stand};if(GS1)p.talent=talentAus(r,stand);return p}
 function name(p){return H().name(p)}
 // Gebäude gi mit Leiter, Vorarbeitern und Zahl der Arbeiter (ohne die Arbeiter selbst)
 function gebaeude(O,gi,M){var g=O.geb[gi];if(!g)return null;var V=[];for(var j=0;j<g.vor;j++)V.push(person(O,g.f0+j,M));
@@ -139,7 +148,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   else a.fehler='unbekannte Frage';
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 
-var P={AUS:AUS,ERWERB:ERWERB,VORARB:VORARB,SEITE:SEITE,MERK:MERK,GOLD:GOLD,ALTER:ALTER,STAND_ZWEIG:STAND_ZWEIG,KONTAKT:KONTAKT,
+var P={AUS:AUS,GS1:GS1,TALENT:TALENT,talentAus:talentAus,ERWERB:ERWERB,VORARB:VORARB,SEITE:SEITE,MERK:MERK,GOLD:GOLD,ALTER:ALTER,STAND_ZWEIG:STAND_ZWEIG,KONTAKT:KONTAKT,
  ortSeed:ortSeed,aufbau:aufbau,person:person,name:name,gebaeude:gebaeude,seite:seite,ueberblick:ueberblick,
  standVon:standVon,merke:merke,hole:hole,stand:stand,ausStand:ausStand,setzeDaten:setzeDaten,bereit:bereit,ortVon:ortVon,anfrage:anfrage,_cache:CACHE};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3LEUTE=P;
