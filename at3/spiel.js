@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='828ddef4', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='06294335', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -519,7 +519,10 @@ function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p|
  h+='</table>'+handelHtml(m.handel);
  if(m.waren&&m.waren.length){h+='<table><tr><th>'+esc(t('flur.ware'))+'</th><th>'+esc(t('markt.preis'))+'</th><th>'+esc(t('markt.an'))+'</th><th>'+esc(t('markt.be'))+'</th></tr>';
   m.waren.forEach(function(w){h+='<tr><td>'+esc(w.name)+'</td><td>'+flurZahl(w.preis)+'</td><td>'+(w.an>1e-9?flurZahl(w.an):'–')+'</td><td>'+(w.be>1e-9?flurZahl(w.be):'–')+'</td></tr>'});h+='</table>'}
- return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'}
+ return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'+ereHtml(m)}
+// B11d: laufendes Ereignis des Orts (ortsereignisse.js; Text früh geladen). Notausschalter ?b11=0
+if(!/[?&]b11=0/.test(location.search))setTimeout(function(){skript('ortsereignisse.js','AT3EREIGNIS').then(function(){window.AT3EREIGNIS.hole(holeJson)}).catch(function(){})},3000);
+function ereHtml(m){var s=m.er&&window.AT3EREIGNIS?window.AT3EREIGNIS.satz(m.er,t('ere.hier')):'';return s?'<p><b>'+esc(s)+'</b></p>':''}
 // N15c: Stände (Versorgung, Laune, Auf- und Abstieg), Elendsviertel und Vices des Orts aus der Stadtrechnung (stadtrechnung.js im Marktkern, Notausschalter ?n15c=0)
 function stadtHtml(S){if(!S||!S.staende||!S.staende.length)return '';var P=function(x){return Math.round(x*100)+' %'},el=S.elend||{},ab=0,
   h='<details class="flur markt"><summary>'+esc(t('stadtr.zeile',{l:Math.round(S.laune),a:Math.round(S.arbeit),el:el.n>0.5?t('stadtr.zeile.el',{n:Math.round(el.n)}):''}))+'</summary><table><tr><th>'+esc(t('stadtr.stand'))+'</th><th>'+esc(t('stadtr.leute'))+'</th><th>'+esc(t('stadtr.grund'))+'</th><th>'+esc(t('stadtr.zusatz'))+'</th><th>'+esc(t('stadtr.laune'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.zug'))+'</th></tr>';
@@ -731,7 +734,8 @@ function einkaufMarkt(E){if(!N12B2||!E||!KARTE)return;
  if(E.kauf&&E.kauf.length&&KARTE.einkaufKauf){var l=[],q=EKM.quit;E.kauf.forEach(function(k){if(k[0]>EKM.quit){l.push(k[1],k[2],k[3]);q=Math.max(q,k[0])}});
   if(l.length&&KARTE.einkaufKauf(l)){EKM.quit=q;KERN.befehl('einkaufMarkt',{quit:q})}else if(!l.length&&q>0)KERN.befehl('einkaufMarkt',{quit:q})}
  if(E.frage&&E.frage.length&&!EKM.lauf&&E.tag!==EKM.tag&&KARTE.einkaufPreise){var tg=Math.max(0,E.tag|0);EKM.tag=E.tag;EKM.lauf=1;
-  KARTE.einkaufPreise(E.frage,E.waren).then(function(a){EKM.lauf=0;if(!a||!a.preise||!a.preise.length)return;var l=[];
+  KARTE.einkaufPreise(E.frage,E.waren).then(function(a){EKM.lauf=0;if(!a||!a.preise||!a.preise.length)return;EKM.er=a.preise;      // B11d: Ereignisse der nächsten Orte
+var l=[];
    a.preise.forEach(function(x){l.push(x.zelle);[x.b,x.p,x.v,x.g].forEach(function(F){for(var j=0;j<6;j++)l.push(+F[j]||0)})});KERN.befehl('einkaufMarkt',{tag:tg,l:l.slice(0,25*3)})},function(){EKM.lauf=0})}}
 // B8 Buden mit Ware, Wettbude, Zulauf (budenbetrieb.js): Preisfrage, Zeilen in Goods, Karte einer Bude; erst geladen, wenn der Park Buden mit Vorrat meldet. Notausschalter ?b8=0
 function budenNeu(bu){skript('budenbetrieb.js','AT3BUDEN').then(function(B){B=window.AT3BUDEN;B.hole(holeJson);if(N12B2)B.frage(bu,KERN,KARTE)}).catch(function(){})}
@@ -766,6 +770,7 @@ function tierKarte(k){var name=t('tier.reh'),z=t('tier.zust.'+(k.zust|0)),info=O
 // N12b1: Zeilen des Verwalters (Einkauf in den nächsten Orten): Hinweis, Karawanen unterwegs mit Ware und Ankunft, letzte Ankunft, Summe.
 function einkaufHtml(E,NW){var h='<p class="leise"><b>'+esc(t('einkauf.titel'))+'</b> '+esc(t('einkauf.hin.'+(E.hin||'none'),{ort:E.ort||'?'}))+'</p>',i,w,TG=12000;
  if(E.markt)h+='<p class="leise">'+esc(t('einkauf.markt',{n:E.markt.n,ort:E.markt.name||'?',p:E.markt.p}))+'</p>';      // N12b2a: Marktpreise der nächsten Orte
+ if(EKM.er&&window.AT3EREIGNIS)window.AT3EREIGNIS.neues(EKM.er).forEach(function(s){h+='<p class="leise">'+esc(s)+'</p>'});      // B11d: Missernte, Seuche, Fest … in den nächsten Orten
  if(E.bau){var BL=[];for(w=0;w<NW;w++)if(E.bau[w]>0)BL.push(t('ware.'+w)+' '+E.bau[w]);if(BL.length)h+='<p class="leise">'+esc(t('einkauf.bau',{liste:BL.join(' · ')}))+'</p>'}      // N12b2c: Bedarf des Bauherrn
  function wann(an){return t('einkauf.wann',{tag:Math.floor(an/TG)+1,h:('0'+Math.floor((an%TG)*24/TG)).slice(-2)})}
  for(i=0;i<E.f.length&&i<4;i++){var f=E.f[i],L=[];for(w=0;w<NW;w++)if(f.m[w])L.push(t('ware.'+w)+' '+f.m[w]);h+='<p class="leise">'+esc(t('einkauf.fahrt',{ort:f.name||'?',liste:L.join(' · '),k:f.k,wann:wann(f.an)}))+(f.pf!=null&&f.pf!==100?' '+esc(t('einkauf.pf',{p:f.pf/100})):'')+'</p>'}

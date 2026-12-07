@@ -24,6 +24,7 @@
 // geruecht {k, a, g} · geruechte {k} · ziele {schl} · umleiten {schl, ziel} · umgeleitet {schl}; Zustand mit dem Marktstand (o.hb). Notausschalter ?n16c=0.
 // N15d2: Preisverlauf je Ort und Spieltag (preise.js, Ring der letzten 30 Tage, nur mit Händlern); Antwort „markt“ trägt verlauf, Schildart „preis:<Gruppe>“. ?n15d2=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
+// B11d: Ereignisse (ortsereignisse.js, daten/ortsereignisse.json) am Haken M.ere; Antworten „markt“ tragen er {id, wo, rest}. ?b11=0 aus.
 (function(){
 'use strict';
 var Q=self.location.search, eingebettet=!!self.AT3_MARKTKERN_EINGEBETTET;
@@ -42,6 +43,7 @@ var N15D1=N15B&&!/[?&]n15d1=0/.test(Q),HW=null,PXY=null;if(N15D1){try{if(!self.A
 var N15D2=N15B&&!/[?&]n15d2=0/.test(Q),PR=null,VL=null;if(N15D2){try{if(!self.AT3PREISE)importScripts('preise.js'+Q);PR=self.AT3PREISE}catch(x){PR=null}}   // N15d2: Preisverlauf und Preisschilder (preise.js)
 function pkt(k){if(!PXY||PXY.length!==2*n)PXY=new Float64Array(2*n).fill(NaN);if(PXY[2*k]!==PXY[2*k]){var z=A.orte[k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0);PXY[2*k]=p[0];PXY[2*k+1]=p[1]}return PXY}
 var N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, SCH=eingebettet?2:4;   // eingebettet im Bildkern kürzere Anteile
+var B11=!/[?&]b11=0/.test(Q);if(B11&&!self.AT3EREIGNIS)importScripts('ortsereignisse.js'+Q);var OE=B11?self.AT3EREIGNIS:null,OED=null,OEZ=null;   // B11d: Ereignisse in den Ortsbilanzen (ortsereignisse.js)
 var A=null, seed=0, gen=-1, MD=null, PD=null, laden=null, M=null, OO=null, n=0, ZIEL=0, cur=0, timer=0, fragen=[], ST={orte:0,flussMs:0,maxOrtMs:0,tagMs:0,maxSchMs:0,runden:0};
 var HD=null,H=null,RW=null,T=0,PH=0,ck=0,ANK=false;   // N15b1: Händlerzustand; T = nächster Spieltag, PH 0 vorbereiten, 1 Markttag, 2 Abfahrten
 function json(f){return fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
@@ -49,7 +51,9 @@ function daten(){if(laden)return laden;
  laden=Promise.all(['gebaeude','rezepte','kulturen','landwirtschaft','waren','stufen','markt'].concat(N15B?['handel']:[]).map(json)).then(function(r){
   PD=O.daten(r[0],r[1],r[2]);MD=MK.daten(r[6],r[4],LW.daten(r[3],r[0],r[4],r[1]),r[1],r[5]);if(N15B)HD=HA.daten(r[7],MD);
   if(SR)return Promise.all(['stadtrechnung','vices'].concat(VBM?['verbote']:[]).map(json)).then(function(q){SD=SR.daten(q[0],q[1],MD,r[1]);if(VBM&&q[2]){SD.VB=VBM.daten(q[2],SD.V);SD.VB.f=VBM}return MD},function(){SD=null;return MD});return MD},function(e){laden=null;throw e});
- if(HBM)laden=laden.then(function(md){return json('hebel-n16c').then(function(j){HB=HBM.daten(j,MD);return md},function(){HB=null;return md})});return laden}
+ if(HBM)laden=laden.then(function(md){return json('hebel-n16c').then(function(j){HB=HBM.daten(j,MD);return md},function(){HB=null;return md})});
+ if(OE)laden=laden.then(function(md){return json('ortsereignisse').then(function(j){OED=OE.daten(j,MD);return md},function(){OED=null;return md})});return laden}
+function ereNeu(){OEZ=null;if(!OE||!OED||!M)return;OEZ=OE.neu(OED,seed,A,n,M,function(k){var r=O.roh(seed,A,k,ON);return{g:r.g,leit:O.bilanz(seed,r,PD).leit.map(function(l){return l.id})}},G.GW);M.ere=function(k,t){return OE.wirkung(OEZ,k,t)}}   // B11d
 function stadtNeu(){S=null;if(!SR||!SD||!M)return;S=SR.neu(SD,n);M.nach=function(k){SR.bis(SD,S,M,k)}}   // N15c: Stadtrechnung hängt am Markttag (markt.bis)
 function antwort(m){if(eingebettet){if(self.AT3_MARKTKERN_ANTWORT)self.AT3_MARKTKERN_ANTWORT(m)}else self.postMessage(m)}
 // Ort vorbereiten: Ströme aus der Grundbilanz, Ortsdaten fürs Wachstum (Platz wie bildkern.js gpl)
@@ -158,11 +162,11 @@ function pwVon(k,W){return W.map(function(w){if(!S||!SD||!S.pw)return 0;for(var 
 function bnVon(k,W){return W.map(function(w){if(!S||!SD||!S.ban||!SD.VB)return 0;for(var v=0;v<SD.NV;v++)if(SD.V[v].ware===w)return S.ban[k*SD.NV+v]|0;return 0})}
 // B8: zahlungskräftige Einwohner aus der laufenden Ortsbilanz (mit Wachstum), die Ärmsten zählen halb; -1 ohne Stadtrechnung
 function ewVon(k){if(!S||!S.ini[k])return -1;var o=k*6,s=0;for(var i=0;i<6;i++)s+=Math.max(0,S.je[o+i]*(i?1:.5));return Math.round(s*M.f[k])}
-function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;I.pw=pwVon(k,f.waren);I.bn=bnVon(k,f.waren);I.ew=ewVon(k);L.push(I)});
+function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;I.pw=pwVon(k,f.waren);I.bn=bnVon(k,f.waren);I.ew=ewVon(k);if(OEZ){I.er=OE.info(OEZ,k,H?T:ZIEL);if(I.er)I.name=nameVon(k)}L.push(I)});
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
 function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);if(+l[i+2]<0){var vg=MD.wg[String(l[i+1])];if(vg!=null)MK.vorratDazu(M,k,vg,-l[i+2])}else ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
 function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
- I.art='markt';I.id=f.id;I.gen=g;if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;if(VL)I.verlauf=PR.verlauf(VL,MD,f.k);   // N15d2: Preiskurve
+ I.art='markt';I.id=f.id;I.gen=g;if(OEZ)I.er=OE.info(OEZ,f.k,M.tag[f.k]);if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;if(VL)I.verlauf=PR.verlauf(VL,MD,f.k);   // N15d2: Preiskurve
  if(H){var X=HA.info(HD,MD,H,f.k);I.gruppen.forEach(function(x){var e=X.gruppen[x.id];x.ein=e?e.ein:0;x.aus=e?e.aus:0});delete X.gruppen;I.handel=X}antwort(I)}
 // N15b1: Gleichschritt. Erst alle Orte vorbereiten (PH 0), dann je Spieltag T: Ankunft, Markttag aller Orte (PH 1), Abfahrten Ort für Ort (PH 2), Rückfahrten.
 // Fragen werden erst nach dem Vorbereiten beantwortet (sonst hinge das Ergebnis vom Zeitpunkt der Frage ab), möglichst nach dem Aufholen bis zum heutigen Tag;
@@ -227,7 +231,7 @@ function hebel(d){if(!HB||!M)return null;var k=d.k|0,R=null,gi=function(id){var 
  ST.hebel=(ST.hebel|0)+(R?1:0);return R}
 function nachricht(d){
  if(d.art==='welt'){if(d.gen===gen&&A&&(d.seed>>>0)===seed)return;gen=d.gen;seed=d.seed>>>0;PXY=null;A=d.ans||G.ansicht(d.buf.buffer);M=null;cur=0;ZK=null;
-  daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);if(HB)HBM.anM(HB,M);stadtNeu();OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
+  daten().then(function(){if(!A)return;n=Math.min(A.orte.length,A.kopf?A.kopf[0]:A.orte.length);M=MK.neu(MD,n);if(HB)HBM.anM(HB,M);stadtNeu();ereNeu();OO=new Array(n);cur=0;handelNeu();weiter()},function(){})}
  else if(d.art==='spieltag'){var t=Math.max(0,d.tag|0);if(t!==ZIEL){if(t<ZIEL&&M){M.hat.fill(0);if(H)handelNeu()}ZIEL=t;cur=0;weiter()}}   // zurück in der Zeit (Probe, älterer Stand): von Tag 0 neu
  else if(d.art==='frage'){fragen.push({id:d.id,k:d.k|0,t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}
  else if(d.art==='ladung'){fragen.push({id:d.id,k:-1,liste:Array.isArray(d.liste)||ArrayBuffer.isView(d.liste)?Array.prototype.slice.call(d.liste,0,7*64):[],t:performance.now()});if(M)weiter();else daten().then(weiter,function(){antwort({art:'markt',id:d.id,fehler:'daten'})})}   // N15b2a

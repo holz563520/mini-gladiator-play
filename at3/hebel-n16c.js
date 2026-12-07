@@ -81,7 +81,7 @@ function kopie(MK,MD,M,H,k){var G=M.NG,o=k*G,C=MK.neu(MD,1),fa=M.f[k]||1;
  C.tag[0]=M.tag[k];C.ep[0]=M.ep[k];C.f[0]=fa;C.hat[0]=1;
  if(H)for(var g=0;g<G;g++)C.an[g]=Math.max(0,C.an[g]+(H.ein[o+g]-H.aus[o+g])/fa);
  C.sab=[];var S=M.sab||[];for(var x=0;x<S.length;x+=MK.SL)if(S[x]===k)C.sab.push(0,S[x+1],S[x+2],S[x+3],S[x+4]);
- C.bed=M.bed?function(_,t){return M.bed(k,t)}:null;return C}
+ C.bed=M.bed?function(_,t){return M.bed(k,t)}:null;C.ere=M.ere?function(_,t){return M.ere(k,t)}:null;return C}      // B11d: ere
 function vorschau(HB,MK,MD,M,H,k,e,tage){if(!(k>=0&&k<M.n)||!M.hat[k]||!e)return null;tage=tage||HB.J.vorschauTage;var G=M.NG,o=k*G,B=kopie(MK,MD,M,H,k),C=kopie(MK,MD,M,H,k),t=C.tag[0],fa=C.f[0],
  an=function(g){return H?H.ein[o+g]:0},GS={},J=HB.J;
  if(e.art==='mode'){GS[e.g]=1;var b0=C.bed;C.bed=function(_,tt){var b=b0?b0(0,tt):null,r=new Float64Array(G);if(b)r.set(b);else r.fill(1);if(tt<t+J.mode.tage)r[e.g]*=1+J.mode.plus*(1-(tt-t)/J.mode.tage);return r}}

@@ -1,0 +1,8 @@
+{
+"drought":"Failed harvest around {ort}: the fields are dust, the prices are not. Another {t} day(s).",
+"murrain":"Cattle plague around {ort}: the cows are dropping faster than gladiators. Another {t} day(s).",
+"bumper":"Record harvest around {ort}: grain everywhere, even in the beds. Another {t} day(s).",
+"fever":"Fever in {ort}: half the town is in bed, the other half is drinking against it. Another {t} day(s).",
+"cavein":"Cave-in at {ort}: the diggings are closed, several diggers are still inside to make sure. Another {t} day(s).",
+"feast":"Feast in {ort}: nobody remembers the god, everybody remembers the wine. Another {t} day(s)."
+}

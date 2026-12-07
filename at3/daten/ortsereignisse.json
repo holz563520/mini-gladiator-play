@@ -1,0 +1,14 @@
+{
+ "format": "at3-ortsereignisse",
+ "hinweis": "B11 (07.12.2026): Ereignisse in den Ortsbilanzen (ortsereignisse.js). Alle Zahlen sind Vorschläge (Regel 11). epoche = Spieltage je Zeitabschnitt (wie ortswachstum.js EPOCHE); runde = Abschnitte je Runde, in der eine Gegend bzw. ein Ort höchstens ein Ereignis bekommt; ab = erster Abschnitt mit Ereignissen; gegend = Kantenlänge einer Gegend in Erdzellen. arten: wo gegend trifft alle passenden Orte einer Gegend, wo ort nur einen; los = Anteil am Würfeln; dauer in Abschnitten [von, bis]; an = Faktor auf das Angebot, be = Faktor auf den Bedarf je Warengruppe; nur = eine dieser Gruppen muss der Ort selbst erzeugen; leit = eins dieser Leitgebäude muss stehen; abG = kleinste Ortsgröße.",
+ "epoche": 10, "runde": 3, "ab": 2, "gegend": 25,
+ "chance": {"gegend": 25, "ort": 6},
+ "arten": [
+  {"id": "drought", "de": "Missernte", "wo": "gegend", "los": 35, "dauer": [1, 2], "an": {"crops": 0.5, "food": 0.75, "drink": 0.8}, "be": {}, "nur": ["crops"]},
+  {"id": "murrain", "de": "Viehseuche", "wo": "gegend", "los": 25, "dauer": [1, 2], "an": {"animals": 0.4, "food": 0.85}, "be": {}, "nur": ["animals"]},
+  {"id": "bumper", "de": "Rekordernte", "wo": "gegend", "los": 40, "dauer": [1, 1], "an": {"crops": 1.5, "food": 1.2, "drink": 1.2}, "be": {}, "nur": ["crops"]},
+  {"id": "fever", "de": "Seuche", "wo": "ort", "los": 30, "dauer": [1, 2], "an": {"raw": 0.7, "crops": 0.7, "animals": 0.7, "intermediate": 0.6, "food": 0.7, "drink": 0.7, "clothing": 0.6, "household": 0.6, "luxury": 0.5, "arms": 0.6}, "be": {"drink": 1.2, "luxury": 0.5}, "abG": 3},
+  {"id": "cavein", "de": "Grubenunglück", "wo": "ort", "los": 30, "dauer": [1, 2], "an": {"raw": 0.4, "intermediate": 0.7, "arms": 0.7}, "be": {}, "leit": ["iron-mine", "copper-mine", "tin-mine", "silver-mine", "quarry", "marble-quarry"]},
+  {"id": "feast", "de": "Fest", "wo": "ort", "los": 40, "dauer": [1, 1], "an": {}, "be": {"food": 1.4, "drink": 1.8, "luxury": 1.3}, "abG": 2}
+ ]
+}
