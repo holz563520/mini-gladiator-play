@@ -17,5 +17,7 @@
  "sperreProm": 80,
  "sperreTage": 30,
  "warenSperren": {"theocracy": ["vice"], "republic": [], "merchant-league": []},
- "mittelTage": 10
+ "mittelTage": 10,
+ "banden": {"prom": 12, "jeTag": 0.15, "maxProm": 120, "wild": 2.5, "system": {"empire": 0.4, "kingdom": 0.7, "principality": 1, "republic": 0.6, "merchant-league": 0.8, "theocracy": 0.6, "tribal-lands": 1.5, "robber-barony": 3}},
+ "bandenHinweis": "B13 (Neuausrichtung 7.4): Überfälle von Banden auf beladene NPC-Karawanen in ‰ je Fahrt = prom × Faktor des Reichs am Abfahrtsort (Streifen dicht = klein, wild = ohne Herrschaft) × (1 + jeTag × Reisetage), höchstens maxProm; nie auf Fahrten des Spielers (E15). Vorschläge (Regel 11)."
 }

@@ -15,7 +15,7 @@ var RST=15, RMAX=200, AN=7;
 function zuFeld(x,WX){x%=WX;return x<0?x+WX:x}
 function routen(H,MD,pkt,box,WX,max){max=Math.max(1,Math.min(400,max|0||RMAX));var S=new Map(),bx0=box[0],by0=box[1],bx1=box[2],by1=box[3],cx=(bx0+bx1)/2,n=H.n;
  H.an.forEach(function(L){for(var x=0;x<L.length;x+=AN){var m=L[x+2];if(!(m>0)||L[x+4]===-1)continue;var nach=L[x],von=L[x+6];if(von<0||nach<0||von>=n||nach>=n||von===nach)continue;
-  var key=von*n+nach,e=S.get(key);if(!e){e={von:von,nach:nach,m:0,z:0,g:new Float64Array(MD.NG),h:new Set()};S.set(key,e)}e.m+=m;e.z+=L[x+3]||0;e.g[L[x+1]]+=m;e.h.add(L[x+4]+':'+L[x+5])}});
+  var key=von*n+nach,e=S.get(key);if(!e){e={von:von,nach:nach,m:0,z:0,g:new Float64Array(MD.NG),h:new Set()};S.set(key,e)}e.m+=m;e.z+=L[x+3]>0?L[x+3]:0;e.g[L[x+1]]+=m;e.h.add(L[x+4]+':'+L[x+5])}});
  var R=[];S.forEach(function(e){var P=pkt(e.von),xv=P[2*e.von],yv=P[2*e.von+1],P2=pkt(e.nach),xn=P2[2*e.nach],yn=P2[2*e.nach+1];if(xv!==xv||xn!==xn)return;
   var dx=zuFeld(xn-xv+WX/2,WX)-WX/2;xv+=Math.round((cx-xv)/WX)*WX;var xa=Math.min(xv,xv+dx),xb=Math.max(xv,xv+dx),ya=Math.min(yv,yn),yb=Math.max(yv,yn);
   if(xb<bx0||xa>bx1||yb<by0||ya>by1)return;e.xv=xv;e.yv=yv;e.xn=xv+dx;e.yn=yn;R.push(e)});
@@ -26,7 +26,7 @@ function routen(H,MD,pkt,box,WX,max){max=Math.max(1,Math.min(400,max|0||RMAX));v
  return{l:A,n:R.length,gr:MD.GR.map(function(g){return g.id})}}
 // Händler einer Strecke: je Händler (Schlüssel und Abfahrt) Waren, Menge, Zoll und Ankunftstag; höchstens 12, die größten zuerst
 function route(H,MD,von,nach,T){var B=new Map();H.an.forEach(function(L,ad){for(var x=0;x<L.length;x+=AN){if(L[x]!==nach||L[x+6]!==von||!(L[x+2]>0)||L[x+4]===-1)continue;
-  var k=L[x+4]+':'+L[x+5],b=B.get(k);if(!b){b={an:ad,m:0,z:0,w:[]};B.set(k,b)}b.m+=L[x+2];b.z+=L[x+3]||0;b.w.push([MD.GR[L[x+1]].id,Math.round(L[x+2])])}});
+  var k=L[x+4]+':'+L[x+5],b=B.get(k);if(!b){b={an:ad,m:0,z:0,w:[]};B.set(k,b)}b.m+=L[x+2];b.z+=L[x+3]>0?L[x+3]:0;b.w.push([MD.GR[L[x+1]].id,Math.round(L[x+2])])}});
  var R=[];B.forEach(function(b){b.w.sort(function(a,c){return c[1]-a[1]});R.push({tage:Math.max(0,b.an-T),m:Math.round(b.m),zoll:Math.round(b.z*10)/10,waren:b.w})});
  R.sort(function(a,b){return b.m-a.m||a.tage-b.tage});return{n:R.length,h:R.slice(0,12)}}
 

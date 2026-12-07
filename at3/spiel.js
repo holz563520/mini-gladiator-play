@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='25a56d77', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='05a5aa62', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -253,7 +253,7 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
   ORT_HTML=L.join('<br>');infoZeigen();
   if(a.schl&&KARTE.ladung)KARTE.ladung(a.schl).then(function(l){if(ORT_LETZT!==tip||!l||!l.ladung)return;var e=l.ladung[0],z;
    if(e&&e.st===0&&e.waren.length)z=t('verkehr.ladung',{waren:e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', ')})+(e.zoll>0.05?' '+t('verkehr.zoll',{gold:flurZahl(e.zoll)}):'');
-   else z=t('zug.st.'+(!e?'unbekannt':e.st===2?'fehde':e.st===3?'kein':e.st===4?'beraubt':'leer'));window.AT3SPIEL.verkehr.ladung=e||null;
+   else z=t('zug.st.'+(!e?'unbekannt':e.st===2?'fehde':e.st===3?'kein':e.st===4?'beraubt':e.st===5?'bande':'leer'));window.AT3SPIEL.verkehr.ladung=e||null;
    var uk=ueKnopf(a,e,tip,L[0].replace(/<[^>]+>/g,''));ORT_HTML=L.slice(0,2).concat([esc(z)],L.slice(2),uk?[uk]:[]).join('<br>');UE_BASIS=ORT_HTML;infoZeigen()},function(){})},function(){})}
 // N10d2b: „Deal with it“ an einer beladenen Karawane im Verkehr → Überfall (handlungen-n10d2b.js, Ladung weg im Marktkern, Gold im Weltkern). Notausschalter ?n10d2b=0
 var UE_AUS=/[?&](n10d2b|n10d2)=0/.test(location.search), UE_BASIS='', UE_K=null;
@@ -500,7 +500,7 @@ function zugHtml(HO,L,tick){var TG=12000,rows=HO.kommen.concat(HO.gehen),h='<det
  rows.forEach(function(x,i){var e=L[i],kommt=i<HO.kommen.length,last;
   if(!e)last='<span class="leise">'+esc(t('zug.st.unbekannt'))+'</span>';
   else if(e.st===0&&e.waren.length){voll++;zg+=e.zoll;last=esc(e.waren.map(function(w){return w.name+' '+flurZahl(w.m)}).join(', '))}
-  else last='<span class="leise">'+esc(t('zug.st.'+(e.st===2?'fehde':e.st===3?'kein':e.st===4?'beraubt':'leer')))+'</span>';
+  else last='<span class="leise">'+esc(t('zug.st.'+(e.st===2?'fehde':e.st===3?'kein':e.st===4?'beraubt':e.st===5?'bande':'leer')))+'</span>';
   var wann=kommt?(x.an>=0?t('zug.an',{tag:Math.floor(x.an/TG)}):'–'):(x.ab>tick?t('zug.ab',{tag:Math.floor(x.ab/TG)}):t('zug.unterwegs'));
   h+='<tr><td>'+esc(t('zug.art.'+x.gi+(x.rueck?'r':'')))+'</td><td>'+esc(e?e.vonName+' → '+e.nachName:'?')+'</td><td>'+last+'</td><td>'+(e&&e.zoll>0.05?flurZahl(e.zoll):'–')+'</td><td>'+esc(wann)+'</td></tr>'});
  var mehr=HO.nKommen+HO.nGehen-rows.length;
@@ -523,6 +523,7 @@ function reiseHtml(o){if(!o.wegN&&!o.gastN&&!o.kommenN)return '<br><span class="
 function handelHtml(H){if(!H)return '';var h='<p class="leise">'+esc(t(H.zoll>=0.5?'handel.zoll':'handel.zoll0',{satz:Math.round(H.satz*100),binnen:Math.round(H.binnen*100),gold:flurZahl(H.zoll),herr:t('handel.sys.'+(H.sys||'none'))}));
  if(H.sperrWaren&&H.sperrWaren.length)h+=' '+esc(t('handel.verbot',{waren:H.sperrWaren.join(', ')}));
  if(H.gesperrt>0.05)h+=' '+esc(t('handel.fehde',{n:flurZahl(H.gesperrt)}));
+ if(H.bandeProm>0&&!/[?&]b13=0/.test(location.search))h+=' '+esc(t(H.bande>0.05?'handel.bande':'handel.bande0',{n:flurZahl(H.bande),p:Math.max(1,Math.round(H.bandeProm/10))}));   // B13: Banden auf den Straßen ab hier
  return h+'</p>'}
 function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p||(a.id<b.id?-1:1)});if(!G.length)return '';var KV=m.verlauf&&window.AT3PREISE?window.AT3PREISE:null;   // N15d2: Spalte Preiskurve
  var teuer=G.filter(function(x){return x.ampel==='dear'}).length,billig=G.filter(function(x){return x.ampel==='cheap'}).length,
