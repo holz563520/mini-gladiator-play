@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 42005,
+ "typMax": 42055,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -66342,6 +66342,60 @@
    "name": "Velarian Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-velarian-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-thalassine-vorn",
+   "version": 1,
+   "typ": 42050,
+   "kat": "anlage",
+   "name": "Exchange of the Tides",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-thalassine-vorn.json"
+  },
+  {
+   "id": "hauptstadt-thalassine-hinten",
+   "version": 1,
+   "typ": 42051,
+   "kat": "anlage",
+   "name": "Exchange of the Tides N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-thalassine-hinten.json"
+  },
+  {
+   "id": "hauptstadt-thalassine-vorn-i",
+   "version": 1,
+   "typ": 42052,
+   "kat": "anlage",
+   "name": "Exchange of the Tides E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-thalassine-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-thalassine-hinten-i",
+   "version": 1,
+   "typ": 42053,
+   "kat": "anlage",
+   "name": "Exchange of the Tides W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-thalassine-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-thalassine-banner-ohne",
+   "version": 1,
+   "typ": 42054,
+   "kat": "anlage",
+   "name": "Thalassine Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-thalassine-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-thalassine-banner-ohne-i",
+   "version": 1,
+   "typ": 42055,
+   "kat": "anlage",
+   "name": "Thalassine Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-thalassine-banner-ohne-i.json"
   }
  ]
 }
