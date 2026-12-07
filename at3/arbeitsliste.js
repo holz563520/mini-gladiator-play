@@ -62,7 +62,7 @@ function messKurz(S,B,o){var m=o.messung,g=S.budgetGruppe(B,o.kat,o.id),r={budge
 // Baukastenteile werden ohne Bauklasse notiert (bk-*-wand), jede Bauklasse nutzt dieselben.
 var LEERTEIL=null;
 // Lage-Varianten und Randteile (baukasten.js: wahl, rand), z. B. bk-lehm-dach-ab-j-c, -r, -ks, -k-a: nur wenn der Rest ein echtes Teil ist und die Kennung selbst keins.
-var LAGE=/^(bk-.+?)-(?:[rk]?[sn]|r?w[sn]|[rk]|[a-f])(?:-[a-f])?$/;   // N6d2: rws/rwn geschwungene Walmecke
+var LAGE=/^(bk-.+?)-(?:[rk]?[sn]|r?w[snm]|[rk]|[a-f])(?:-[a-f])?$/;   // N6d2: rws/rwn geschwungene Walmecke
 function echtesTeil(id){return id==='bk-feld'||!!TEIL_DE[id.replace(/^bk-[a-z]+-/,'')]}
 function lageVariante(id){var m=LAGE.exec(id);return!!(m&&echtesTeil(m[1])&&!echtesTeil(id))}
 // Größen eines Gebäudes: fest {w,h}, rund {d} oder in Stufen {stufen:[{w,h}]} (Friedhof, Rennbahn)

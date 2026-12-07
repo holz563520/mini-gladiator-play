@@ -143,7 +143,7 @@ function we0(P,w){return w.welt?'<br>Flussbrücken: keine (kein Fluss quert eine
 function echtInfo(P,w){var z=$('#sbEchtInfo');if(!w.echt||!E.echt||!E.welt){if(z&&!$('#sbEcht').checked)z.textContent='';return}var Wl=E.welt,x=E.echt.w,o=x.opt,L=Wl.OB.lage(Wl.WG,Wl.seed,Wl.A,E.echt.k,P),
   halb=Wl.AP.halb(x.roh.g),kom=function(v){return Math.round(v).toLocaleString('de-DE')},tor=function(t){return SEITE_DE[t.seite]+' ('+kom(t.x)+', '+kom(t.y)+')'};
  z.innerHTML='<b>'+esc(x.name)+'</b> · Ort '+E.echt.k+' von '+Wl.A.orte.length+' · '+kom(o.liste.einw)+' Einwohner · Biom '+esc(o.biom)+(o.fluss?' · Fluss '+(o.fluss==='ns'?'Nord–Süd':'Ost–West'):'')+(o.kueste?' · Küste im '+SEITE_DE[o.kueste]:'')+(o.huegel?' · Burgberg':'')+(o.religion?' · Religion '+esc(o.religion):'')+
-  (x.stilKultur?' · Baustil der Kultur '+esc(x.stilKultur)+' (kommt mit N6d, bis dahin nach Biom)':'')+' · Plan-Seed '+o.seed+
+  (x.stilKultur?' · Baustil der Kultur '+esc(x.stilKultur)+'':'')+' · Plan-Seed '+o.seed+
   '<br>In der Welt: Ecke ('+kom(L.x0)+', '+kom(L.y0)+'), '+L.W+' × '+L.W+' Felder, Mitte = Ortspunkt ('+kom(L.punkt[0])+', '+kom(L.punkt[1])+')'+
   ' · Mauertore: '+(L.tore.length?L.tore.map(tor).join(', '):'keine (offener Ort)')+' · Straßen am Bildrand: '+(L.ausgaenge.filter(function(a){return a.art==='strasse'}).map(tor).join(', ')||'keine')+
   (P.W/2>halb?'<br><span class="witz">Bild ist breiter als der Platz, den die Außenposten frei lassen: halbe Breite '+(P.W>>1)+' statt höchstens '+halb+' Felder.</span>':'')+

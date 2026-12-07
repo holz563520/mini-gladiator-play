@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41932,
+ "typMax": 41947,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -65499,7 +65499,7 @@
   },
   {
    "id": "tempel-klein-vorn-feldstein",
-   "version": 1,
+   "version": 2,
    "typ": 41925,
    "kat": "anlage",
    "name": "Barley Chapel",
@@ -65508,7 +65508,7 @@
   },
   {
    "id": "tempel-klein-hinten-feldstein",
-   "version": 1,
+   "version": 2,
    "typ": 41926,
    "kat": "anlage",
    "name": "Barley Chapel Rear",
@@ -65517,7 +65517,7 @@
   },
   {
    "id": "tempel-klein-vorn-feldstein-i",
-   "version": 1,
+   "version": 2,
    "typ": 41927,
    "kat": "anlage",
    "name": "Barley Chapel I",
@@ -65526,7 +65526,7 @@
   },
   {
    "id": "tempel-klein-hinten-feldstein-i",
-   "version": 1,
+   "version": 2,
    "typ": 41928,
    "kat": "anlage",
    "name": "Barley Chapel Rear I",
@@ -65535,7 +65535,7 @@
   },
   {
    "id": "tempel-gross-vorn-feldstein",
-   "version": 1,
+   "version": 2,
    "typ": 41929,
    "kat": "anlage",
    "name": "Great Hall of the Long Table",
@@ -65544,7 +65544,7 @@
   },
   {
    "id": "tempel-gross-hinten-feldstein",
-   "version": 1,
+   "version": 2,
    "typ": 41930,
    "kat": "anlage",
    "name": "Great Hall Rear",
@@ -65553,7 +65553,7 @@
   },
   {
    "id": "tempel-gross-vorn-feldstein-i",
-   "version": 1,
+   "version": 2,
    "typ": 41931,
    "kat": "anlage",
    "name": "Great Hall of the Long Table I",
@@ -65562,12 +65562,84 @@
   },
   {
    "id": "tempel-gross-hinten-feldstein-i",
-   "version": 1,
+   "version": 2,
    "typ": 41932,
    "kat": "anlage",
    "name": "Great Hall Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-feldstein-i.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-ws",
+   "version": 1,
+   "typ": 41940,
+   "kat": "dach",
+   "name": "Pagoda Hip N R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-ws.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-wn",
+   "version": 1,
+   "typ": 41941,
+   "kat": "dach",
+   "name": "Pagoda Hip N L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-wn.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-ws",
+   "version": 1,
+   "typ": 41942,
+   "kat": "dach",
+   "name": "Pagoda Hip S R",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-ws.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-wn",
+   "version": 1,
+   "typ": 41943,
+   "kat": "dach",
+   "name": "Pagoda Hip S L",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-wn.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-j-wm",
+   "version": 1,
+   "typ": 41944,
+   "kat": "dach",
+   "name": "Pagoda Ridge End N",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-j-wm.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-j-wm",
+   "version": 1,
+   "typ": 41945,
+   "kat": "dach",
+   "name": "Pagoda Ridge End S",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-j-wm.json"
+  },
+  {
+   "id": "bk-pagode-dach-auf-i-wm",
+   "version": 1,
+   "typ": 41946,
+   "kat": "dach",
+   "name": "Pagoda Ridge End W",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-auf-i-wm.json"
+  },
+  {
+   "id": "bk-pagode-dach-ab-i-wm",
+   "version": 1,
+   "typ": 41947,
+   "kat": "dach",
+   "name": "Pagoda Ridge End E",
+   "status": "uebernommen",
+   "datei": "obj/bk-pagode-dach-ab-i-wm.json"
   }
  ]
 }

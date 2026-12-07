@@ -265,7 +265,8 @@ function setzenAuftrag(L,hole,dachform,ohneWiese){
  // damit große Flächen nie aus derselben Platte bestehen. Ohne Varianten bleibt alles wie bisher; Kosten: ein Nachschlagen je Teil, einmal gemerkt.
  var giebelSchaedelGesetzt=false; // Makabres Einzelmotiv: höchstens einmal pro Gebäude.
  var vorh={},SLOT='0000aaabbbcccdef';   // 16 Plätze: 4× Grundfassung, 3× a, b, c (gewöhnlich), je 1× d, e, f (selten, auffällig)
- function wahl(id,i,j){if(id.indexOf('bk-')!==0)return id;var h=1,k;for(k=0;k<id.length;k++)h=(Math.imul(h,31)+id.charCodeAt(k))>>>0;
+ function wahl(id,i,j){if(id.indexOf('bk-')!==0)return id;var h=1+(L.saat|0),k;   // N6d6: L.saat je Haus, damit gleich große Häuser nicht dieselben Motive an derselben Stelle tragen (0 = wie bisher)
+  for(k=0;k<id.length;k++)h=(Math.imul(h,31)+id.charCodeAt(k))>>>0;
   h=(h^Math.imul(i|0,73856093)^Math.imul(j|0,19349663))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;var n=SLOT.charAt((h>>>16)%16);if(n==='0')return id;
   var einzel=id==='bk-lehm-giebel'&&n==='c';if(einzel&&giebelSchaedelGesetzt)return id;
   var v=id+'-'+n;if(vorh[v]===undefined)vorh[v]=!!hole(v);if(einzel&&vorh[v])giebelSchaedelGesetzt=true;return vorh[v]?v:id}
@@ -287,8 +288,10 @@ function setzenAuftrag(L,hole,dachform,ohneWiese){
   return R}
  // N6d4 (Thomas 07.12.2026): echte Gratplatte „-ws“/„-wn“ an den Ecken jedes Walmrings (fällt nach zwei Seiten), nur wenn der Satz sie hat; L.dachStufe = eigene Höhe je Ring
  // (Zelte 14 statt 8, −1 = alle Ringe eben). Andere Sätze bleiben bildgleich.
- function walmEcke(D,i,j){if(D.t.slice(-1)!=='j')return '';var id=teil(D.t),tief=function(x,y){return zelle(L,x,y)!=='b'||dachFeld(L,'walm',x,y).d<D.d};
-  return tief(i+1,j)?(vorhanden(id+'-ws')?'-ws':''):tief(i-1,j)?(vorhanden(id+'-wn')?'-wn':''):''}
+ // N6d6: „-wm“ für das Feld am Ende eines Firsts (beide Seiten fallen ab), sonst offene Dreiecke
+ function walmEcke(D,i,j){var jt=D.t.slice(-1)==='j',id=teil(D.t);if(D.t==='dach-flach')return '';var tief=function(x,y){return zelle(L,x,y)!=='b'||dachFeld(L,'walm',x,y).d<D.d};
+  var a=jt?tief(i+1,j):tief(i,j+1),b=jt?tief(i-1,j):tief(i,j-1);if(a&&b&&vorhanden(id+'-wm'))return '-wm';if(!jt)return '';
+  return a?(vorhanden(id+'-ws')?'-ws':''):b?(vorhanden(id+'-wn')?'-wn':''):''}
  function dazu(s,x,y,tief,m){if(s)stueck.push({sp:s,x:x,y:y,tief:tief,n:seq++,m:m|0})}
  var BODEN={g:'boden-gras',b:teil('boden'),o:teil('boden'),f:'bk-feld',r:teil('rang'),s:'boden-sand'};
  var um=function(c){return c==='b'||c==='r'||c==='s'},tuer={};L.tueren.forEach(function(e){tuer[e.join(',')]=1});
@@ -306,7 +309,7 @@ function setzenAuftrag(L,hole,dachform,ohneWiese){
      for(var g=1;g<NG;g++)kante(ii,jj,d[0],d[1],teil(rausch(ii*3+d[0]+7,jj*3+d[1]+7,90+g)<.8?'fenster':'wand-oben'),g*GH,vorn)})}}   // Obergeschosse: meist mit Fenster
    L.spina.forEach(function(e){kante(e[0],e[1],e[2],e[3],teil('wand'),0,false)});ph=2;rj=0}
   if(ph===2){if(form)for(;rj<L.h;rj++){if(nz++&&aus&&aus())return false;j=rj;for(i=0;i<L.w;i++){if(zelle(L,i,j)!=='b')continue;var D=dachFeld(L,form,i,j);
-    var rd=rand(D,i,j,form),rid=wahl(rd.id,i,j),ox=(i-j)*32,oy=(i+j)*16-(TR+D.d*DS),we=form==='walm'?walmEcke(D,i,j):'',bid=we?teil(D.t)+we:wahl(teil(D.t),i,j);if(we&&rd.id===teil(D.t))rid=bid;
+    var rd=rand(D,i,j,form),rid=wahl(rd.id,i,j),ox=(i-j)*32,oy=(i+j)*16-(TR+D.d*DS),we=form==='walm'?walmEcke(D,i,j):'',bid=we?teil(D.t)+we:wahl(teil(D.t),i,j);if(we&&(rd.id===teil(D.t)||rd.id.slice(-2)==='-k')){rd.id=teil(D.t);rd.x=rd.y=0;rid=bid}
     if(rd.id!==teil(D.t))dazu(sp(bid),ox,oy,i+j+1.5);   // darunter die Innenplatte, damit der Überhang keine Lücke lässt
     dazu(sp(rid),ox+rd.x,oy+rd.y,i+j+1.5);
     if(form!=='sattel')continue;
