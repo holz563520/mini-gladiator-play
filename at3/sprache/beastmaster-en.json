@@ -1,0 +1,120 @@
+{
+  "_info": "Texte der Beastmaster-Mission (AT3 Schritt T3c, beastmaster.js). Englisch, schwarzer Humor, nicht übertrieben. {ort} = Ort in der Nähe, {tier} = Tierart, {name} = Gladiator.",
+  "texte": {
+    "bm.knopf": "Beastmaster",
+    "bm.titel": "Varro Fang, Beastmaster",
+    "bm.gruss": "Real beasts, real teeth, real paperwork. I find them, you send someone delicious, we all learn something.",
+    "bm.platz": "Room in the beast show: {n} of {max} taken",
+    "bm.heute": "Today's hunt: {s} near {ort} · {a}",
+    "bm.wildnis": "the wilds",
+    "bm.regel": "One hunt a day. Only beasts with teeth worth a ticket: wolves, strays, lions. Small packs and leaders are spared while the trapper spares the stock. Beasts are caught, never bought.",
+    "bm.zurueck": "Back",
+    "bm.brett": "Back to the rumours",
+    "bm.fehler": "The beastmaster lost his notes. Try again.",
+    "bm.grund.no_kennels": "No kennels, no beastmaster. He refuses to keep a lion in a kitchen again.",
+    "bm.grund.used": "One hunt a day. The beastmaster is counting fingers.",
+    "bm.grund.full": "The beast show is full ({max}). Sell something before you catch something.",
+    "bm.grund.none": "Nothing with teeth nearby. Even the wolves moved somewhere with better prospects.",
+    "bm.grund.late": "The day is over. The rumour went cold.",
+    "bm.grund.job": "That beast is gone already.",
+    "bm.grund.changed": "Your people changed before the hunt. Start again.",
+    "bm.buch.rechnet": "The beastmaster is sketching the beast …",
+    "bm.buch.titel": "Beast book: {art}",
+    "bm.buch.art": "Fights like: {rolle} · fighting value {kw}",
+    "bm.w.biss": "Bite",
+    "bm.w.kraft": "Power",
+    "bm.w.tempo": "Speed",
+    "bm.w.ausdauer": "Stamina",
+    "bm.w.zaeh": "Toughness",
+    "bm.w.wild": "Ferocity",
+    "bm.w.mut": "Nerve",
+    "bm.lockvogel": "Bait",
+    "bm.lockvogel.info": "goes first, unarmed. The wounded and the weak make the best bait.",
+    "bm.niemand": "Nobody at home who could be bait.",
+    "bm.mann": "{name} ({hp} %)",
+    "bm.ruht": "resting",
+    "bm.kaempfer": "Fighters (up to {n})",
+    "bm.urteil.mit": "Fighters bring nets and clubs. Clubs knock out, nets hold. Blades make meat.",
+    "bm.urteil.ohne": "Bait alone? Bold. The beast will appreciate the gesture.",
+    "bm.los": "Go hunting",
+    "bm.laeuft": "Hunting …",
+    "bm.voll": "The beast show was full, so the beast walked home. With a story.",
+    "bm.bericht": "Hunt report: {s} · {art} near {ort}",
+    "bm.a.fang": "Caught",
+    "bm.a.tot": "Killed",
+    "bm.a.flucht": "Got away",
+    "bm.a.niederlage": "Beaten",
+    "bm.a.totmann": "Wiped out",
+    "bm.a.zeit": "Stalemate",
+    "bm.z.tot": "dead",
+    "bm.z.schwer": "badly hurt",
+    "bm.z.leicht": "scratched",
+    "bm.z.heil": "unhurt",
+    "bm.z.tier": "{art}: {z} · {t} s",
+    "bm.h.ko": "knocked out and caged",
+    "bm.h.unterworfen": "gave up and caged",
+    "bm.h.tot": "dead (the wild grows a new one)",
+    "bm.h.weg": "tore loose and ran",
+    "bm.h.frei": "still out there",
+    "bm.inschau": "To the kennels"
+  },
+  "geruechte": {
+    "wolf": [
+      "A wolf near {ort} has eaten three sheep and a tax collector. Only the sheep are missed.",
+      "Shepherds near {ort} swear a grey wolf follows them home and waits outside.",
+      "Something howls near {ort} every night. The priests say it is a wolf. The wolf agrees.",
+      "A wolf near {ort} has learned to open gates. The villagers would like it unlearned."
+    ],
+    "hund": [
+      "A stray near {ort} runs the market like a small, hairy magistrate.",
+      "Some mutt near {ort} has bitten a soldier, a priest and a horse. In that order.",
+      "A street dog near {ort} steals sausages and is never caught. Yet.",
+      "The children near {ort} feed a stray that has started to expect it. Firmly."
+    ],
+    "loewe": [
+      "A lion near {ort} sleeps in the shade and wakes up hungry. Mostly the second part.",
+      "Herdsmen near {ort} pay a lion in goats. The lion has raised its prices.",
+      "A lion near {ort} roared at a caravan. The caravan is now a rumour too.",
+      "There is a lion near {ort}. The locals call it 'Your Majesty' and walk quickly."
+    ]
+  },
+  "ausgang": {
+    "fang": [
+      "Varro throws the rope, the {tier} throws a tantrum. Rope wins.",
+      "The {tier} is tied, bagged and furious. Varro writes 'excellent attitude' in his book.",
+      "Cage, cart, kennels. The {tier} is yours now and has opinions about it."
+    ],
+    "ko": [
+      "The {tier} stays down but keeps breathing. Out cold, ready for show business.",
+      "The {tier} lies still. Varro checks: still warm. Box it before it remembers."
+    ],
+    "tot": [
+      "Varro looks at the body for a while. \"That one would have sold tickets.\" He keeps a tooth.",
+      "Too much blade, not enough sense. The {tier} is dead and the show is poorer."
+    ],
+    "flucht": [
+      "Without a net you cannot hold it. The {tier} twists free and is gone.",
+      "It goes limp, it plays dead, it runs. The oldest trick in the wild."
+    ],
+    "niederlage": [
+      "The {tier} wins and leaves at a trot. Varro applauds, quietly.",
+      "Your people limp home. The {tier} does not follow; it has seen enough."
+    ],
+    "totmann": [
+      "Nobody came back. Varro brings the sandals. He keeps the straps.",
+      "The {tier} had a good day. You did not."
+    ],
+    "zeit": [
+      "After three minutes both sides walk away, panting. Varro calls it a negotiation.",
+      "Nobody wins, everybody bleeds a little. The {tier} keeps its freedom and your dignity."
+    ],
+    "lockTot": [
+      "{name} went first and did not come back. Varro calls that textbook bait.",
+      "{name} kept the beast busy. Permanently."
+    ],
+    "lockLebt": [
+      "{name} survived being bait. Varro looks almost proud.",
+      "{name} ran faster than the beast. Nobody knew {name} could run."
+    ]
+  }
+}

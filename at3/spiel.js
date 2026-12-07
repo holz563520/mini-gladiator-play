@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='0c45f162', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='085505d8', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -426,7 +426,7 @@ function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
   Array.prototype.forEach.call(e.querySelectorAll('[data-zw]'),function(b){b.onclick=function(){var d=L[+b.getAttribute('data-zw')];if(!d)return;
    var t=(GLAD&&GLAD.hz?GLAD.hz.zug:[]).filter(function(x){return x.hunde.some(function(y){return y[0]===d.id})})[0];
    hundKarte({hund:{id:d.id,name:d.name,stufe:d.stufe|0,seed:d.seed>>>0},zu:t?t.zu:3,ziel:t?t.ziel.name:'',ort:t?t.ort:'',zw:[d.id,d.name,d.seed,d.stufe,d.hatz|0,d.biss|0]})}});
-  sprich(Z.tx('zw.titel'));fangKnopf();wfKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
+  sprich(Z.tx('zw.titel'));fangKnopf();wfKnopf();bmKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
 // B9: Futter der Tiere (tierfutter.js, Meldung des Einkaufs WAREN.ek.tf) als Zeile in der Zwingerkarte. Notausschalter ?b9=0
 function futterZeile(){var tf=WAREN&&WAREN.ek&&WAREN.ek.tf;if(!tf||/[?&]b9=0/.test(location.search))return;skript('tierfutter.js','AT3TIERFUTTER').then(function(){var zu=$('zwZu'),s=window.AT3TIERFUTTER.zeile(tf);if(window.AT3SPIEL.angetippt!=='kennels'||!zu||!s||$('zwFutter'))return;
  var p=document.createElement('span');p.className='leise';p.id='zwFutter';p.textContent=s;zu.parentNode.insertBefore(p,zu);zu.parentNode.insertBefore(document.createElement('br'),zu)},function(x){console.warn('Futter:',x)})}
@@ -447,6 +447,12 @@ function wfKnopf(){if(WF_AUS)return;skript('wildfang.js','AT3WILDFANG').then(fun
  var b=document.createElement('button');b.className='knopf klein';b.id='zwWf';b.textContent=window.AT3WILDFANG.tx('wf.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);
  b.onclick=function(){window.AT3WILDFANG.brett({el:$('karte'),kern:KERN,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},zurueck:zwingerKarte,
   angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Wildfang:',x)})}},function(x){console.warn('Wildfang:',x)})}
+// T3c: Beastmaster-Mission (beastmaster.js, Varro Fang): Knopf an der Zwingerkarte, Jagd auf echte Wölfe, Streuner und Löwen. Notausschalter ?t3c=0
+var BM_AUS=WF_AUS||/[?&]t3c=0/.test(location.search);
+function bmKnopf(){if(BM_AUS)return;skript('hundfang.js','AT3HUNDFANG').then(function(){return skript('beastmaster.js','AT3BEAST')}).then(function(){return window.AT3BEAST.laden(holeJson)}).then(function(){var zu=$('zwZu');if(window.AT3SPIEL.angetippt!=='kennels'||!zu||$('zwBm'))return;
+ var b=document.createElement('button');b.className='knopf klein';b.id='zwBm';b.textContent=window.AT3BEAST.tx('bm.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);
+ b.onclick=function(){window.AT3BEAST._ui.sel=-1;window.AT3BEAST.brett({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},zurueck:zwingerKarte,
+  angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Beastmaster:',x)})}},function(x){console.warn('Beastmaster:',x)})}
 function fangOeffnen(){window.AT3HUNDFANG._ui.sel=-1;window.AT3HUNDFANG.karren({el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},
  zwinger:zwListe,zurueck:zwingerKarte,angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Hundefang:',x)})}
 function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(function(t){return t.zu===1}))return;
