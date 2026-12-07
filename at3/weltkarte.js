@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='ee74ff89', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='4ad2d3a7', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -409,9 +409,10 @@ var t0=performance.now(),WG=0;
   var u0=Math.floor(Math.min.apply(null,uu)),u1=Math.ceil(Math.max.apply(null,uu)),v0=Math.max(0,Math.floor(Math.min.apply(null,vv))),v1=Math.min(WY-1,Math.ceil(Math.max.apply(null,vv)));
   var r={x0:umX(u0),w:u1-u0,y0:v0,y1:v1},key=r.x0+':'+r.w+':'+r.y0+':'+r.y1,t=performance.now();if(FOLGE&&t-vkLetzt<VK_NEU)key=vkKey;/* N13d2a: beim Folgen höchstens eine Frage je VK_NEU */if(key===vkKey&&t-vkLetzt<VK_NEU){if(!vkTimer&&VKL.length===0)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU);return}
   vkFrage=true;vkLetzt=t;var tq=t;o.verkehrFrage(r).then(function(a){vkFrage=false;if(!VERKEHR||!a)return;vkKey=key;vkDaten(a,performance.now());M.verkehrAntwortMs=performance.now()-tq;plan()},function(){vkFrage=false})}
- function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false;
+ function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false,GA=nah?gang():null;
   for(var i=0;i<VKL.length;i++){var e=VKL[i],d=Math.min(dt,e.rest),x=e.x0+e.vx*d,y=e.y0+e.vy*d;if(d<e.rest&&(e.vx||e.vy))geht=true;e.x=x;e.y=y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
    var h=nah?hoeheBei(umX(Math.floor(x)),Math.floor(y)):0;if(h==null)h=cam.z;if(nah&&(brAn()||e.ob)){ebeneF(e,umX(Math.floor(e.x)),Math.floor(e.y));if(e.ob)h=figH(e,x,y,h)}var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sx<-64||sy<-64||sx>W+64||sy>H+64)continue;
+   if(GA){e.ga=((e.m>>>27)&15)-1;if(e.ga<0&&e.m&4)e.ga=9;var gl=GA.lage(e,0x60000000+e.platz,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    e.sx=sx;e.sy=sy;n++;var p=e.m&3,sold=e.m&4;
    if(FOLGE&&e.platz===FOLGE.platz&&e.kenn===FOLGE.kenn){var rk=vkRing();g.drawImage(rk,Math.round(sx-rk.width/2),Math.round(sy-rk.height/2))}   // N13d2a: Rahmen unter der verfolgten Reise
    if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]),FB=N13D2B?vkBlatt(e.m):null;
@@ -488,6 +489,12 @@ var t0=performance.now(),WG=0;
  function brk(){var B=window.AT3BRFP;if(!B||!brAn()||!B.an())return null;if(!BRK){BRK=B.kartei();var ks=new Set();BRD.forEach(function(a,k){ks.add(k)});BRS.forEach(function(a,k){ks.add(k)});ks.forEach(function(k){BRK.setze(k,bruMisch(k))})}return BRK}
  function sbruDa(L){if(!N11B5B||!L)return;L.forEach(function(e){if(e[1])BRS.set(e[0],e[1]);else BRS.delete(e[0]);if(BRK)BRK.setze(e[0],bruMisch(e[0]))});M.bruStadt=BRS.size;if(BRS.size)brfpLaden()}
  function brfpLaden(){if(brfpL||window.AT3BRFP)return;brfpL=true;var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='brueckefp.js'+v;document.head.appendChild(s)}
+ // BW0 Gangbaukasten (07.12.2026): gang.js rechnet je gezeichneter Figur Spur, weiche Kurven, Schlingern, Schritttakt und Pausenbild (Anleitung dort). Lädt, sobald die erste Figur gezeichnet
+ // wird; bis dahin und mit ?bw0=0 alles wie vorher. Das „Gangwort“ (gang.js wort) kommt vom Weltkern: Personen Feld 12, Gäste Feld 7 ab Bit 4, Reisende Merkmal Bits 27–30 (nur Gangart + 1).
+ var BW0=!/[?&]bw0=0/.test(location.search), gangL=false;
+ function gang(){if(!BW0||window.AT3_BW0_AUS)return null;if(window.AT3GANG)return window.AT3GANG;if(!gangL){gangL=true;setTimeout(function(){var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='gang.js'+v;s.onload=function(){plan()};document.head.appendChild(s)},0)}return null}
+ function gangWort(e,w){if(e.gw===w)return false;e.gw=w;e.gm=w&7;e.pz=(w>>3)&7;e.ga=((w>>6)&15)-1;e.tat=(w>>10)&15;return true}
+ function gangBild(K,L,c){var a=K[L.spalte];return a==null||(a+L.takt+1)*K.w>c.width?K.stehen:a+L.takt}      // fehlt die Spalte (BW1) im Blatt: stehen
  function ebene(e,px,py){ebeneF(e,Math.floor(px/256),Math.floor(py/256))}
  function ebeneF(e,fx,fy){if(e.bx===fx&&e.by===fy)return;var K=brk();
   e.ob=K?window.AT3BRFP.ebeneFeld(K,function(X,Y){return hoeheBei(umX(X),Y)},e.bx==null?fx:e.bx,e.by==null?fy:e.by,e.ob|0,fx,fy):0;e.bx=fx;e.by=fy}
@@ -499,7 +506,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   for(var i=0;i<n;i++){var o2=1+i*13,id=a[o2],e=PER.get(id),px=a[o2+1],py=a[o2+2];      // G8: 13 Zahlen je Person
    if(e){var L=perLage(e,t);e.px0=L[0]*256;e.py0=L[1]*256}else{e={px0:px,py0:py};neuB=true}
    if(e.px!==px||e.py!==py||e.dir!==a[o2+3])neuB=true;
-   e.px=px;e.py=py;if(brAn()||e.ob)ebene(e,px,py);e.dir=a[o2+3];e.zust=a[o2+4];e.auf=a[o2+5]&15;e.darf=a[o2+5]>>4;e.grund=a[o2+6];e.last=a[o2+7];e.f0=a[o2+8];e.f1=a[o2+9];e.fa=a[o2+10];e.fb=a[o2+11];neuM.set(id,e)}
+   e.px=px;e.py=py;if(brAn()||e.ob)ebene(e,px,py);e.dir=a[o2+3];e.zust=a[o2+4];e.auf=a[o2+5]&15;e.darf=a[o2+5]>>4;e.grund=a[o2+6];e.last=a[o2+7];e.f0=a[o2+8];e.f1=a[o2+9];e.fa=a[o2+10];e.fb=a[o2+11];if(gangWort(e,a[o2+12]))neuB=true;neuM.set(id,e)}
   if(neuM.size!==PER.size)neuB=true;PER=neuM;perT=t;M.personen=n;if(neuB&&cam.lod<STUFEN&&!glob)plan()}
  function perBilder(objekte){var ob=objekte&&objekte['figur-arbeiter'];PBILD=null;if(!ob||!ob.bild)return;PBILD=[];
   for(var r=0;r<4;r++){var b=S.richtungsBild(ob,r)||ob.bild,c=S.zuCanvas(b,S.PALETTE);PBILD.push({c:c,p:punktBild(c),w:b.w,h:b.h,ax:b.ax,ay:b.ay})}}
@@ -534,17 +541,19 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   (r.blaetter||[]).forEach(function(b){var c=f1Canvas(b.w,b.h,b.p64,rgb);FIG.set(b.pid,{c:c,p:punktBild(c),dy:b.dy,gv:b.gv})});
   if(r.lasten){var c=f1Canvas(r.lasten.w,r.lasten.h,r.lasten.p64,rgb);FLAST={c:c,p:punktBild(c)}}M.figurenMs=(M.figurenMs||0)+performance.now()-t;M.figuren=FIG.size;plan()}
  function figurVergessen(da){FIG.forEach(function(v,id){if(!da[id])FIG.delete(id)});FN.forEach(function(v,id){if(!da[id])FN.delete(id)});FN4.forEach(function(v,id){if(!da[id])FN4.delete(id)});M.figuren=FIG.size}
- function personenMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS;
+ function personenMalen(CX,CY,Z,W,H){var GA=gang(),gl=null,t=performance.now(),n=0,geht=false,nah=cam.nah&&!F1CAUS,fehlt=0,ruht=t-zoomZeit>RUHE_MS;
   PER.forEach(function(e,id){var L=perLage(e,t),x=L[0],y=L[1];x+=Math.round((cam.x-x)/WX)*WX;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)h=cam.z;if(e.ob)h=figH(e,x,y,h);   // N11b4b
-   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;if(FAUST){var fz=FAUST.ort('p',id,sx,sy);if(fz===0)return;if(fz){sx=fz[0];sy=fz[1]}}var rm=Z<.5?2:1;if(sx<-32*rm||sy<-32*rm||sx>W+32*rm||sy>H+50*rm)return;n++;if(L[2])geht=true;e.sx=sx;e.sy=sy;      // N14b2: in der Faust / gerade abgesetzt
+   var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;e.sx=-1e9;gl=null;var fz=null;if(FAUST){fz=FAUST.ort('p',id,sx,sy);if(fz===0)return;if(fz){sx=fz[0];sy=fz[1]}}var rm=Z<.5?2:1;if(sx<-32*rm||sy<-32*rm||sx>W+32*rm||sy>H+50*rm)return;n++;
+   if(GA&&!fz){e.x=L[0];e.y=L[1];gl=GA.lage(e,0x20000000+id,t,L[2]);sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
+   if(L[2])geht=true;e.sx=sx;e.sy=sy;      // N14b2: in der Faust / gerade abgesetzt
    var Q=null,QK=FNK,QL=FNLAST,qs=1,vier=nah&&cam.nah===2&&!Z4AUS;if(nah){if(vier){Q=FN4.get(id);if(Q){QK=FN4K;QL=FN4LAST}else{Q=FN.get(id);qs=2}}else Q=FN.get(id)}   // Z4a: 4× eigenes Blatt, sonst 2×-Blatt doppelt
    var QW=!F1CAUS&&cam.lod===0&&ruht?(vier?FN4.get(id):nah?Q:FN.get(id)):null;if(!F1CAUS&&cam.lod===0&&ruht&&(!QW||(GV[id]!=null&&QW.gv!==GV[id])))fehlt++;
    if(Q){var vq=verdeckt(x,y,Math.round(QK.ay*qs*Z));e.verdeckt=vq;var rq=(e.dir&3)===0||(e.dir&3)===2?0:1,aq=e.zust===3&&(e.auf===3||(e.auf>=5&&e.auf!==11&&e.auf!==12)),
-     fq=L[2]?QK.gehen+(Math.floor(t/110)%8):aq?QK.arbeiten+(Math.floor(t/170)%4):QK.stehen;if(aq)geht=true;var qx=Math.round(sx-QK.ax*qs),qy=Math.round(sy-QK.ay*qs);
+     fq=gl&&(L[2]||!aq)?gangBild(QK,gl,Q.c):L[2]?QK.gehen+(Math.floor(t/110)%8):aq?QK.arbeiten+(Math.floor(t/170)%4):QK.stehen;if(aq)geht=true;var qx=Math.round(sx-QK.ax*qs),qy=Math.round(sy-QK.ay*qs);
      g.drawImage(vq?Q.p:Q.c,fq*QK.w,rq*QK.h,QK.w,QK.h,qx,qy,QK.w*qs,QK.h*qs);
      var wq=(e.last&15)-1;if(wq>=0&&!aq&&QL){var kq=Q.dy?Q.dy[rq*QK.n+fq]|0:0;g.drawImage(vq?QL.p:QL.c,wq*QK.w,rq*QK.h,QK.w,QK.h,qx,qy+kq*qs,QK.w*qs,QK.h*qs)}return}
    var F=FIG.get(id);if(F){var vd=verdeckt(x,y,FK.ay);e.verdeckt=vd;var re=(e.dir&3)===0||(e.dir&3)===2?0:1,ar=e.zust===3&&(e.auf===3||(e.auf>=5&&e.auf!==11&&e.auf!==12)),
-     fr=L[2]?FK.gehen+(Math.floor(t/110)%8):ar?FK.arbeiten+(Math.floor(t/170)%4):FK.stehen;if(ar)geht=true;
+     fr=gl&&(L[2]||!ar)?gangBild(FK,gl,F.c):L[2]?FK.gehen+(Math.floor(t/110)%8):ar?FK.arbeiten+(Math.floor(t/170)%4):FK.stehen;if(ar)geht=true;
      var dw=Math.max(1,Math.round(FK.w/Z)),dh=Math.max(1,Math.round(FK.h/Z)),ox=Math.round(sx-FK.ax/Z),oy=Math.round(sy-FK.ay/Z);
      g.drawImage(vd?F.p:F.c,fr*FK.w,re*FK.h,FK.w,FK.h,ox,oy,dw,dh);
      var wa=(e.last&15)-1;if(wa>=0&&!ar&&FLAST){var kd=F.dy?F.dy[re*FK.n+fr]|0:0;g.drawImage(vd?FLAST.p:FLAST.c,wa*FK.w,re*FK.h,FK.w,FK.h,ox,Math.round(oy+kd/Z),dw,dh)}return}
@@ -648,7 +657,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function besucher(d){if(tot||AR2B_AUS)return;var t=performance.now(),a=d.buf,n=a[0]|0,neuM=new Map(),neuB=false;if(besT){var dt=t-besT;if(dt>5&&dt<400)besDt=besDt*.7+dt*.3}
   for(var i=0;i<n;i++){var o2=1+i*9,id=a[o2],e=BESU.get(id),px=a[o2+1],py=a[o2+2],st=a[o2+3],pr=a[o2+6];
    if(e&&e.st===st){var L=perLage(e,t,besT,besDt);e.px0=L[0]*256;e.py0=L[1]*256;e.pr0=e.pr0+(e.pr-e.pr0)*Math.min(1,Math.max(0,(t-besT)/besDt))}else{e={px0:px,py0:py,pr0:pr};neuB=true}
-   if(e.px!==px||e.py!==py||e.pr!==pr)neuB=true;e.px=px;e.py=py;e.st=st;e.typ=a[o2+4];e.sitz=a[o2+5];e.pr=pr;e.dir=a[o2+7];e.sp=a[o2+8];neuM.set(id,e)}
+   if(e.px!==px||e.py!==py||e.pr!==pr)neuB=true;e.px=px;e.py=py;e.st=st;e.typ=a[o2+4];e.sitz=a[o2+5];e.pr=pr;e.dir=a[o2+7]&15;if(gangWort(e,a[o2+7]>>4))neuB=true;e.sp=a[o2+8];neuM.set(id,e)}
   if(neuM.size!==BESU.size)neuB=true;BESU=neuM;besT=t;M.besucher=n;if(neuB&&cam.lod<STUFEN&&!glob)plan()}
  // Arena für die Innenwege: {x,y (linke obere Ecke), w,h, ein,aus ([x,y,seite] oder null)} und die Sitzdaten (arena-sitze.js)
  function besucherArena(A,SZ){BINFO=A&&SZ&&A.x>=0?{x:A.x,y:A.y,cx:A.x+A.w/2,cy:A.y+A.h/2,ein:A.tor&&A.ein?A.tor[0]:A.ein,aus:A.tor&&A.aus?A.tor[1]:A.aus,S:SZ}:null}      // N12cb: im Tormodus beginnt der Innenweg am Tor
@@ -675,7 +684,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
      x=p[0];y=p[1];zp=hh*8+(hc*8+p[3]-hh*8)*p[2];var sd=((p2[0]-p2[1])-(p[0]-p[1]));re=sd>=0?0:1;gh=true}}
    else{var L=perLage(e,t,besT,besDt);x=L[0];y=L[1];gh=!!L[2];e.geht=L[2];var hb=hoeheBei(umX(Math.floor(x)),Math.floor(y));zp=(hb==null?cam.z:hb)*8;re=(e.dir&3)===0||(e.dir&3)===2?0:1}
    return{x:x,y:y,zp:zp,sitzt:sitzt,innen:innen,re:re,geht:gh}}
- function besucherMalen(CX,CY,Z,W,H){var t=performance.now(),n=0,hinten=0,geht=false,fehlt={},fl=[],B=BINFO,AN=null,ruht=t-zoomZeit>RUHE_MS,
+ function besucherMalen(CX,CY,Z,W,H){var GA=gang(),t=performance.now(),n=0,hinten=0,geht=false,fehlt={},fl=[],B=BINFO,AN=null,ruht=t-zoomZeit>RUHE_MS,
    nS=cam.nah&&cam.lod===0&&!Z4B_AUS?(cam.nah===2&&!Z4AUS?4:2):0,nf={},nfl=[];      // Z4b: Nahstufe der Zuschauer
   for(var fi=0;fi<FSICHT.length;fi++){var fe=FSICHT[fi];if(fe.anl&&fe.B)AN=fe}      // N12e0c: nur die gezeichneten festen Bilder (gleiche Reihenfolge)
   var hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;
@@ -691,14 +700,16 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
     if(!fau){var qx=((x-y)*32-CX)/Z+W2;if(qx<-32||qx>W+32){e.sx=-1e9;return}}
     var hb=hoeheBei(umX(fx),fy);zp=(hb==null?cam.z:hb)*8}
    else{lg=besLage(e,id,t,B,hc);if(!lg){BESU_Q(e);return}x=lg.x;y=lg.y;zp=lg.zp;sitzt=lg.sitzt;innen=lg.innen;re=lg.re;if(lg.geht)geht=true;x+=Math.round((cam.x-x)/WX)*WX}
-   var sx=((x-y)*32-CX)/Z+W2,sy=((x+y)*16-zp-CY)/Z+H2;e.sx=-1e9;if(fau&&!sitzt){var fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
+   var sx=((x-y)*32-CX)/Z+W2,sy=((x+y)*16-zp-CY)/Z+H2;e.sx=-1e9;var fb=null,gl=null;if(fau&&!sitzt){fb=FAUST.ort('b',id,sx,sy);if(fb===0)return;if(fb){sx=fb[0];sy=fb[1]}}if(sx<-32||sy<-32||sx>W+32||sy>H+48)return;      // N14b2
    if(!innen&&AN){var cxw=AN.x+.5,cyw=AN.y+.5;cxw+=Math.round((x-cxw)/WX)*WX;if(x+y<cxw+cyw){var Bb=AN.B,u=(sx-AN.sx)*AN.Z/(Bb.w/2),v=(sy-(AN.sy-(Bb.ay-Bb.h/2)/AN.Z))*AN.Z/(Bb.h/2);if(u*u+v*v<=1){hinten++;return}}}      // hinter dem Ring
+   var lauf=!sitzt&&!(lg&&lg.steht)&&(innen||e.geht);
+   if(GA&&!sitzt&&!fb){e.x=x;e.y=y;e.eng=innen;gl=GA.lage(e,id,t,lauf);sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    n++;e.sx=sx;e.sy=sy;e.sitzt=sitzt;var F=BFIG.get(e.typ);if(!F&&!fehlt[e.typ]){fehlt[e.typ]=1;fl.push(e.typ)}if(F&&frisch(F))F=null;
-   var lauf=!sitzt&&!(lg&&lg.steht)&&(innen||e.geht),fr=lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
+   var fr=gl&&F?gangBild(FK,gl,F.c):lauf?FK.gehen+((Math.floor(t/110)+id)%8):FK.stehen;
    var SZ=e.sp===-11||e.sp===-21?null:window.AT3SITZSPIEL;if(SZ){var zs=SZ.zustand(id,sitzt,t,sx,sy,re);if(zs&&SZ.karte(g,e.typ,zs,nS,Z))return}      // N12i1c2: ganze Sitzbilder (sitzspiel.js), sonst wie bisher      // N12k4c1: im Becken (Rolle -11) Oberkörper über dem Wasser statt Sitzbild; N12k4c2: Kämpfer im Becken (-21) ebenso
    if(nS){BSEEN.set(e.typ,t);var Mp=BN[nS],Q=Mp.get(e.typ),QK=BNK[nS],qs=1;if(!Q&&nS===4){Q=BN[2].get(e.typ);QK=BNK[2];qs=2}if(Q&&frisch(Q))Q=null;
     if(!Mp.has(e.typ)&&F&&ruht&&!nf[e.typ]&&Mp.size+nfl.length<BNHART[nS]){nf[e.typ]=1;nfl.push(e.typ)}      // erst Kartenblatt, dann Nahblatt
-    if(Q){var qf=lauf?QK.gehen+((Math.floor(t/110)+id)%8):QK.stehen,qx=Math.round(sx-QK.ax*qs);
+    if(Q){var qf=gl?gangBild(QK,gl,Q.c):lauf?QK.gehen+((Math.floor(t/110)+id)%8):QK.stehen,qx=Math.round(sx-QK.ax*qs);
      if(sitzt){var qk=QK.ay-Math.round(7/Z/qs);g.drawImage(Q.c,qf*QK.w,re*QK.h,QK.w,qk,qx,Math.round(sy-qk*qs),QK.w*qs,qk*qs)}      // Oberkörper über der Bank (wie unten)
      else g.drawImage(Q.c,qf*QK.w,re*QK.h,QK.w,QK.h,qx,Math.round(sy-QK.ay*qs),QK.w*qs,QK.h*qs);return}}
    if(F){var dw=Math.max(1,Math.round(FK.w/Z)),ox=Math.round(sx-FK.ax/Z);
