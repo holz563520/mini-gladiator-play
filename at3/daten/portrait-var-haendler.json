@@ -1,0 +1,47 @@
+{
+ "format": 1,
+ "datei": "portrait-var-haendler.js",
+ "hinweis": "Varianten für Händler (BEWEGUNG_FAHRPLAN.md, Schritt PV7, 07.12.2026). Gezeichnet in portrait-var-haendler.js, angemeldet über PORTRAIT.variante (PV0). anteil = Prozent, mit denen die Variante statt der PB0-Wahl genommen wird (Vorschlag, Regel 11; Summe je Feld höchstens 60). Farben nur aus AT3-64, null = wie bisher. mini.hut = Form aus KAPPE in portraitbild.js. Bei feld farbe ist tuch die neue Kleidfarbe.",
+ "stand": ["haendler"],
+ "varianten": [
+  {"kurz": "turban-weiss", "feld": "kopf", "anteil": 14, "de": "Weißer Wickelturban", "witz": "Weiß, damit jeder den Staub der Reise sieht. Der Staub steht mit auf der Rechnung.",
+   "mini": {"tuch": null, "hut": "wollmuetze", "ton": null}, "karte": {"tuch": null, "hut": "#f6ecd0", "akzent": null}},
+  {"kurz": "turban-indigo", "feld": "kopf", "anteil": 12, "de": "Indigoturban mit Stein und Feder", "witz": "Der Stein ist echt. Echtes Glas. Die Feder war mal ein Huhn, das nicht zahlen konnte.",
+   "mini": {"tuch": null, "hut": "wollmuetze", "ton": null}, "karte": {"tuch": null, "hut": "#224a63", "akzent": "#c3a347"}},
+  {"kurz": "turban-safran", "feld": "kopf", "anteil": 10, "de": "Hoher Safranturban mit Tuchende", "witz": "Färbt bei Regen ab. Der Händler nennt das „Gratisprobe“.",
+   "mini": {"tuch": null, "hut": "kopftuch", "ton": null}, "karte": {"tuch": null, "hut": "#c8963e", "akzent": null}},
+  {"kurz": "quastenkappe", "feld": "kopf", "anteil": 10, "de": "Rote Kappe mit Quaste", "witz": "Die Quaste zeigt immer zur Kasse.",
+   "mini": {"tuch": null, "hut": "filzkappe", "ton": null}, "karte": {"tuch": null, "hut": "#8c1a10", "akzent": "#0e0c0b"}},
+  {"kurz": "breitkrempe", "feld": "kopf", "anteil": 8, "de": "Breitkrempiger Reisehut mit Münze am Band", "witz": "Die Münze am Hutband ist sein Notgroschen. Gestohlen wurde sie schon dreimal, zurückgekauft auch.",
+   "mini": {"tuch": null, "hut": "reisehut", "ton": null}, "karte": {"tuch": null, "hut": "#5f3d23", "akzent": "#c3a347"}},
+
+  {"kurz": "reisemantel", "feld": "kleidung", "anteil": 18, "de": "Reisemantel mit Kapuze und Tragriemen", "witz": "Hat schon drei Wüsten und zwei Räuberbanden überlebt. Die Räuber nicht.",
+   "mini": {"tuch": "#69421c", "hut": null, "ton": null}, "karte": {"tuch": "#69421c", "hut": null, "akzent": "#482a10"}},
+  {"kurz": "kaftan-streif", "feld": "kleidung", "anteil": 16, "de": "Gestreifter Kaftan mit Schärpe", "witz": "Die Streifen machen schlank. Den Geldbeutel nicht.",
+   "mini": {"tuch": null, "hut": null, "ton": null}, "karte": {"tuch": null, "hut": null, "akzent": "#d8c499"}},
+  {"kurz": "pelzweste", "feld": "kleidung", "anteil": 10, "de": "Lederweste mit Pelzkragen", "witz": "Der Pelz ist von einem Konkurrenten. Also von dessen Mantel.",
+   "mini": {"tuch": "#482a10", "hut": null, "ton": null}, "karte": {"tuch": "#482a10", "hut": null, "akzent": "#d8c499"}},
+
+  {"kurz": "muenzbeutel", "feld": "schmuck", "anteil": 15, "de": "Prall gefüllter Münzbeutel am Gürtel", "witz": "Klimpert beim Gehen. Taschendiebe nennen das Einladung.",
+   "mini": {"tuch": null, "hut": null, "ton": null}, "karte": {"tuch": null, "hut": null, "akzent": "#8c602e"}},
+  {"kurz": "waage", "feld": "schmuck", "anteil": 15, "de": "Handwaage aus Messing", "witz": "Die Waage stimmt. Für ihn.",
+   "mini": {"tuch": null, "hut": null, "ton": null}, "karte": {"tuch": null, "hut": null, "akzent": "#c8963e"}},
+  {"kurz": "schuldbuch", "feld": "schmuck", "anteil": 10, "de": "Schuldbuch mit Siegel unter dem Arm", "witz": "Ein Drittel der Stadt steht darin. Ein Drittel davon ist schon tot, zahlt aber weiter über die Erben.",
+   "mini": {"tuch": null, "hut": null, "ton": null}, "karte": {"tuch": null, "hut": null, "akzent": "#5d0b07"}},
+
+  {"kurz": "marktstand", "feld": "hintergrund", "anteil": 18, "de": "Marktstand mit gestreifter Markise", "witz": "Preise gelten nur für Fremde. Für Einheimische gibt es Sonderpreise. Höhere.",
+   "mini": {"tuch": null, "hut": null, "ton": "#b8351f"}, "karte": {"tuch": null, "hut": null, "akzent": null}},
+  {"kurz": "lagerhaus", "feld": "hintergrund", "anteil": 15, "de": "Lagerhaus mit Säcken, Fässern und Kisten", "witz": "Was in der Kiste mit dem Kreuz ist, weiß nur der Zoll. Und der wurde bezahlt.",
+   "mini": {"tuch": null, "hut": null, "ton": "#5f3d23"}, "karte": {"tuch": null, "hut": null, "akzent": null}},
+  {"kurz": "kontor", "feld": "hintergrund", "anteil": 10, "wenn": {"alter": [35, 99]}, "de": "Kontor mit Schriftrollen und Rechenbrett", "witz": "Jede Rolle eine Forderung. Die Fenster sind vergittert, damit die Schuldner nicht hineinspringen.",
+   "mini": {"tuch": null, "hut": null, "ton": "#8a7349"}, "karte": {"tuch": null, "hut": null, "akzent": null}},
+
+  {"kurz": "tuch-indigo", "feld": "farbe", "anteil": 10, "tuch": "#224a63", "de": "Kleid in Indigo", "witz": "Indigo aus fernen Ländern. Gefärbt im Hinterhof.",
+   "mini": {"tuch": "#224a63", "hut": null, "ton": null}, "karte": {"tuch": "#224a63", "hut": null, "akzent": null}},
+  {"kurz": "tuch-safran", "feld": "farbe", "anteil": 10, "tuch": "#c8963e", "de": "Kleid in Safrangelb", "witz": "Safran ist teurer als Gold. Darum ist das hier Zwiebelschale.",
+   "mini": {"tuch": "#c8963e", "hut": null, "ton": null}, "karte": {"tuch": "#c8963e", "hut": null, "akzent": null}},
+
+  {"kurz": "siegelwachs", "feld": "spuren", "anteil": 12, "de": "Rote Siegelwachsflecken auf dem Kleid", "witz": "Er siegelt jeden Vertrag selbst. Manche auch zweimal, für den Fall, dass der Partner nicht lesen kann.",
+   "mini": {"tuch": null, "hut": null, "ton": null}, "karte": {"tuch": null, "hut": null, "akzent": null}}
+ ]
+}
