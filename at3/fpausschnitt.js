@@ -152,6 +152,7 @@ function fpk(o){if(o.FPK)return o.FPK;var W=o.W,P=o.P,WW=W*W,dach=new Uint8Array
  for(k=0;k<WW;k++){var z=o.Z[k];if(z===5||z===8)zu[k]=1}                      // Wasser, Fels des Plans (255 = hier malt die Welt)
  (P.bauten||[]).forEach(function(b){if(!(b.w>0&&b.h>0))return;var bi=b.rund?b.i-1:b.i,bj=b.rund?b.j-1:b.j,bw=b.w|0,bh=b.h|0,tu=b.tuer,mau=b.rolle==='mauer';
   for(y=bj;y<bj+bh;y++)for(x=bi;x<bi+bw;x++){if(x<0||y<0||x>=W||y>=W)continue;k=y*W+x;
+   if(b.rolle==='ruine'){var rz=(x-bi)===0||(y-bj)===0;hoch[k]=rz?2+((x*7+y*5)&3):0;zu[k]=1;dach[k]=0;kan[k]=0;continue}   // N6e4: Mauerreste ohne Dach an zwei Seiten, innen Schutt
    if(mau){hoch[k]=5;zu[k]=1;dach[k]=0;kan[k]=0;continue}
    dach[k]=1;zu[k]=0;var r=0;if(y===bj)r|=1;if(x===bi)r|=2;if(y===bj+bh-1)r|=4;if(x===bi+bw-1)r|=8;kan[k]|=r}   // Seiten: 1 Nord, 2 West, 4 Süd, 8 Ost
   if(tu&&!mau&&tu[0]>=0&&tu[1]>=0&&tu[0]<W&&tu[1]<W){k=tu[1]*W+tu[0];if(dach[k]){var s=tu[3]<0?0:tu[2]<0?1:tu[3]>0?2:3;kan[k]|=16<<s}}});   // Tür wie ortssperre.js seiteVon

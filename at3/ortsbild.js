@@ -31,6 +31,7 @@ function marktGruppen(b,D){if(!D.WG||!D.DD||!D.DD.kand||!b||!b.leit)return null;
 // Ohne zs Byte für Byte wie vorher. Außenposten (posten) nehmen immer die Wahl ohne zs (Grundgröße).
 function wahl(seed,A,k,D,ON,zs){var O=D.O,r=O.roh(seed,A,k,ON);if(zs){var c={},x;for(x in r)c[x]=r[x];c.g0=r.g;c.g=zs.g;r=c}var b=O.bilanz(seed,r,D.DD,zs?zs.einw:undefined),biom=biomVon(r.zonen,D.DD.zon,false);
  var opt={liste:D.SL.ausBilanz(b,biom,seed,D.SLD),biom:biom,seed:planSeed(seed,r.zelle)};
+ if(zs){var e0=O.grundEinw(seed,r.zelle,r.g0);if(e0>zs.einw)opt.verlust=Math.round((1-zs.einw/e0)*1000)/1000}   // N6e4: unter dem Grundstand → Ruinen im Plan (stadtbild.js vorort)
  var fa=O.flussAchse(seed,A,k);if(fa)opt.fluss=fa;
  if(r.kueste){var ks=O.kuesteSeite(seed,A,k);if(ks)opt.kueste=ks}
  if(O.huegel(seed,A,k))opt.huegel=true;

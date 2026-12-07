@@ -61473,6 +61473,222 @@
    "name": "Great Stair Temple Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-stufe-i.json"
+  },
+  {
+   "id": "ort-teil-suburbs-west",
+   "version": 1,
+   "typ": 39079,
+   "kat": "anlage",
+   "name": "Suburbs W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-west.json"
+  },
+  {
+   "id": "ort-teil-suburbs-nord",
+   "version": 1,
+   "typ": 39080,
+   "kat": "anlage",
+   "name": "Suburbs N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-nord.json"
+  },
+  {
+   "id": "ort-teil-suburbs-ost",
+   "version": 1,
+   "typ": 39081,
+   "kat": "anlage",
+   "name": "Suburbs E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-ost.json"
+  },
+  {
+   "id": "ort-teil-suburbs-a-west",
+   "version": 1,
+   "typ": 39082,
+   "kat": "anlage",
+   "name": "Suburbs A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-a-west.json"
+  },
+  {
+   "id": "ort-teil-suburbs-a-nord",
+   "version": 1,
+   "typ": 39083,
+   "kat": "anlage",
+   "name": "Suburbs A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-a-nord.json"
+  },
+  {
+   "id": "ort-teil-suburbs-a-ost",
+   "version": 1,
+   "typ": 39084,
+   "kat": "anlage",
+   "name": "Suburbs A E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-a-ost.json"
+  },
+  {
+   "id": "ort-teil-suburbs-b-west",
+   "version": 1,
+   "typ": 39085,
+   "kat": "anlage",
+   "name": "Suburbs B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-b-west.json"
+  },
+  {
+   "id": "ort-teil-suburbs-b-nord",
+   "version": 1,
+   "typ": 39086,
+   "kat": "anlage",
+   "name": "Suburbs B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-b-nord.json"
+  },
+  {
+   "id": "ort-teil-suburbs-b-ost",
+   "version": 1,
+   "typ": 39087,
+   "kat": "anlage",
+   "name": "Suburbs B E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-b-ost.json"
+  },
+  {
+   "id": "ort-teil-suburbs-c-west",
+   "version": 1,
+   "typ": 39088,
+   "kat": "anlage",
+   "name": "Suburbs C W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-c-west.json"
+  },
+  {
+   "id": "ort-teil-suburbs-c-nord",
+   "version": 1,
+   "typ": 39089,
+   "kat": "anlage",
+   "name": "Suburbs C N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-c-nord.json"
+  },
+  {
+   "id": "ort-teil-suburbs-c-ost",
+   "version": 1,
+   "typ": 39090,
+   "kat": "anlage",
+   "name": "Suburbs C E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-suburbs-c-ost.json"
+  },
+  {
+   "id": "ort-teil-ruins-west",
+   "version": 1,
+   "typ": 39091,
+   "kat": "anlage",
+   "name": "Ruins W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-west.json"
+  },
+  {
+   "id": "ort-teil-ruins-nord",
+   "version": 1,
+   "typ": 39092,
+   "kat": "anlage",
+   "name": "Ruins N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-nord.json"
+  },
+  {
+   "id": "ort-teil-ruins-ost",
+   "version": 1,
+   "typ": 39093,
+   "kat": "anlage",
+   "name": "Ruins E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-ost.json"
+  },
+  {
+   "id": "ort-teil-ruins-a-west",
+   "version": 1,
+   "typ": 39094,
+   "kat": "anlage",
+   "name": "Ruins A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-a-west.json"
+  },
+  {
+   "id": "ort-teil-ruins-a-nord",
+   "version": 1,
+   "typ": 39095,
+   "kat": "anlage",
+   "name": "Ruins A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-a-nord.json"
+  },
+  {
+   "id": "ort-teil-ruins-a-ost",
+   "version": 1,
+   "typ": 39096,
+   "kat": "anlage",
+   "name": "Ruins A E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-a-ost.json"
+  },
+  {
+   "id": "ort-teil-ruins-b-west",
+   "version": 1,
+   "typ": 39097,
+   "kat": "anlage",
+   "name": "Ruins B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-b-west.json"
+  },
+  {
+   "id": "ort-teil-ruins-b-nord",
+   "version": 1,
+   "typ": 39098,
+   "kat": "anlage",
+   "name": "Ruins B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-b-nord.json"
+  },
+  {
+   "id": "ort-teil-ruins-b-ost",
+   "version": 1,
+   "typ": 39099,
+   "kat": "anlage",
+   "name": "Ruins B E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-b-ost.json"
+  },
+  {
+   "id": "ort-teil-ruins-c-west",
+   "version": 1,
+   "typ": 39100,
+   "kat": "anlage",
+   "name": "Ruins C W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-c-west.json"
+  },
+  {
+   "id": "ort-teil-ruins-c-nord",
+   "version": 1,
+   "typ": 39101,
+   "kat": "anlage",
+   "name": "Ruins C N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-c-nord.json"
+  },
+  {
+   "id": "ort-teil-ruins-c-ost",
+   "version": 1,
+   "typ": 39102,
+   "kat": "anlage",
+   "name": "Ruins C E",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-ruins-c-ost.json"
   }
  ]
 }

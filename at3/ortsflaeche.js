@@ -90,7 +90,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
   o.ww=!!P.weltwasser;o.sk=P.senke||null;for(i=0;i<W*W;i++){var ch=P.zellen.charAt(i),c=CODES.indexOf(ch);o.Z[i]=o.ww&&WELT_C[ch]?255:c<0?0:c}   // N7a5a2: Weltwasser, Weltufer, Brücke, Steg → hier malt die Welt
   o.bru=null;if(N11B5&&P.flussbr&&P.flussbr.st&&P.flussbr.st.length){var FS=P.flussbr.st;o.bru=[];for(var t=0;t+4<FS.length;t+=5){if(FS[t+2]&512)o.Z[FS[t+1]*W+FS[t]]=255;   // N11b5a: unter der Flussbrücke malt die Welt den Fluss
     var X=o.x0+FS[t];X=((X%WX)+WX)%WX;o.bru.push(X,o.y0+FS[t+1],FS[t+2],o.s0+FS[t+3],o.s0+FS[t+4])}}   // Stücke in Weltfeldern und Weltstufen (bruebild.js)
-  P.bauten.forEach(function(b){if(!(b.w>0&&b.h>0))return;var e={i:b.i,j:b.j,w:b.w,h:b.h,m:b.rolle==='mauer'},fi=b.i+b.w-1,fj=b.j+b.h-1,key=(fi>>3)*4096+(fj>>3);   // Fach nach dem vordersten Feld (8 × 8)
+  P.bauten.forEach(function(b){if(!(b.w>0&&b.h>0))return;var e={i:b.i,j:b.j,w:b.w,h:b.h,m:b.rolle==='mauer'||b.rolle==='ruine'},fi=b.i+b.w-1,fj=b.j+b.h-1,key=(fi>>3)*4096+(fj>>3);   // Fach nach dem vordersten Feld (8 × 8)
    o.bauten.push(e);var f=o.fach.get(key);if(!f)o.fach.set(key,f=[]);f.push(e)});
   o.WB=weltBoden(o);   // N7a5e1: Weltboden auf freier Wiese
   var OSx=OSm();o.WN=OSx&&o.WB&&OSx.weltNatur?OSx.weltNatur(P,o.WB):null;   // N7a5e2: dort wächst die Natur der Welt, die Plan-Natur fällt weg
@@ -255,7 +255,7 @@ function neu(G,BB){var WX=BB.WX,orte=new Map(),gefragt=new Set(),F=null,FB=null,
     if(e.k===1){sp=SBx.malbild(KL.hole(e.id));if(!sp){o.wartet=true;continue}if(lod)sp=klein(sp,lod);x=(e.X-dx)>>lod;y=(e.Y-dy)>>lod}
     else{var key=hausKey(o,q),c=lod===0?HB.get(key):lod===1?k2(key):k4(LETZT=lod,'h'+key);
      if(c){if(!lod){HB.delete(key);HB.set(key,c)}sp=c.sp;x=(c.X-dx)>>lod;y=(c.Y-dy)>>lod}
-     else{var b=e.b,li=e.fi-e.fw+1-i0,lj=e.fj-e.fh+1-j0;sp=klotz(e.fw,e.fh,(b.rolle==='mauer'?20:28)>>lod,lod,b.rolle==='mauer');x=(li-lj)*hw;y=(li+lj)*hh-o.s0*st;
+     else{var b=e.b,li=e.fi-e.fw+1-i0,lj=e.fj-e.fh+1-j0;sp=klotz(e.fw,e.fh,(b.rolle==='mauer'||b.rolle==='ruine'?20:28)>>lod,lod,b.rolle==='mauer'||b.rolle==='ruine');x=(li-lj)*hw;y=(li+lj)*hh-o.s0*st;
       if(!lod){if(!INQ.has(key)){INQ.add(key);AUF.push({k:o.k,q:q,key:key,E:E,fi:e.fi,fj:e.fj})}else if(HN.has(key))voll(key)}
       else if(lod===1){if(!INQ2.has(key)){INQ2.add(key);AUF2.push({k:o.k,q:q,key:key,E:E,fi:e.fi,fj:e.fj})}}
       else{var id=lod+'h'+key;if(!INQ4.has(id)){INQ4.add(id);AUF4.push({k:o.k,q:q,key:key,E:E,fi:e.fi,fj:e.fj,L:lod})}}}}   // N7a3b
