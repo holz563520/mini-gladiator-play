@@ -10,6 +10,7 @@
 // Merkmal: Bits 0–1 Art (0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane), Bit 2 Soldaten, Bits 3–5 Grund bzw. Truppenauftrag, Bit 6 Rückreise, Bits 8–14 Stärke (Soldaten),
 // Bits 16–22 Banner (N13d2a): Reichsfarbe der Heimat + 1 (Farbnummer Palette A, herrschaften.js), nur bei Karawanen und Truppen, 0 = kein Banner; Bit 23 Vasall.
 // Bit 27 (N10b2b2): eigener Trupp aus angriffzug.js (Platz −1−Nummer, keine Auskunft über info, das Spiel zeigt ihn selbst).
+// Bits 27–30 (BW5, nur Reisen mit Platz ≥ 0): Gangart + 1 aus gang.js (0 = die Karte wählt). Nur Darstellung: Lage, Tempo und Ankunft bleiben aus reisen.lage.
 // Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
 // N12b2b: Einkaufskarawanen des Parks (Bit 7 von info, einkauf.js) fahren über das Ortsnetz hinaus bis zum Park (letzte Meile); sie werden nicht über das Raster,
 // sondern je Frage einzeln geprüft (höchstens einkauf.MAX_F), Merkmal wie Versorgung (Grund 1), Auskunft mit einkauf:true und ohne heim (kein Ziel für Angriffe).
@@ -58,7 +59,28 @@ function merkmal(g,i,z){var inf=g.info[i],m=inf&3,w=g.wer[i];
  else if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1,heim:-1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8);if(z&&!BAN_AUS)m|=banner(z,d.heim);if(z)m|=truppeBits(z,d.heim)}
  else if(inf&32){var e=RG()?RG().dekod(w):{grund:0,rueck:false,heim:-1};m|=(e.grund<<3)|(e.rueck?64:0);if(z&&!BAN_AUS&&(inf&3)===3)m|=banner(z,e.heim)}
  else m|=7<<3;   // Probe ohne Grund
- return m}
+ return m|gangBits(z,inf,w)}
+// ── Gangart (BW5, BEWEGUNG_FAHRPLAN.md): wie die Reise auf der Karte geht. Wahl mit gang.js gangWahl, nur ganze Zahlen, gleich auf jedem Gerät, kein Spielstand.
+// Empfehlung ohne Rückfrage (Vorschläge, Regel 11): Soldaten marschieren (soldaten.js gangart), Händler, Karawanen und Versorgung gehen gleichmäßig, Pilger schlendern
+// (langsamer Takt, schauen viel umher), Boten eilen, Gesandte (Politik ab einem Herrschaftssitz) und Steuerzüge stolzieren, auf dem Heimweg vom Markt torkelt jeder vierte
+// Dorfbewohner, von der Arena jeder siebte; die übrigen Dorfleute gehen nach ihrem Talent (aus dem Los), die einfacheren schlurfen. Tempo und Pausen bleiben unecht:
+// die Reisezeit der Weltrechnung ändert sich nicht, darum auch kein Stehenbleiben unterwegs. Notausschalter ?bw5=0 (Bits bleiben 0, Karte wie nach BW0).
+var GANG_AUS=typeof self!=='undefined'&&self.location&&/[?&]bw5=0/.test(self.location.search||''), GANG_L=false, RAUSCH={3:15,6:25};   // Heimweg: Prozent berauscht je Grund
+function GW(){if(root.AT3GANG)return root.AT3GANG;if(typeof module!=='undefined'&&module.exports){try{return require('./gang.js')}catch(x){return null}}
+ if(!GANG_L&&typeof root.importScripts==='function'){GANG_L=true;try{root.importScripts('gang.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3GANG||null}
+function sitz(z,k){var R=RG();if(!z||!z.wg||!z.wg.ans||!R||!R.weltFuer||k<0)return false;try{var w=R.weltFuer(z.wg.seed>>>0,z.wg.ans);return k<w.nO&&w.sitzU[k]>=0}catch(x){return false}}
+// Einmal vorgerechnet (gang.js gangWahl), danach je Reise nur Nachschlagen: 0 gehen, 1 Soldat, 2 Pilger, 3 Adel, 4 Bote, 5 berauscht, 6+ Dorfleute nach Talent 35 … 74
+var GT=null;
+function gangTafel(A){if(GT)return GT;var T=[A.gangWahl({}),SO()&&SO().gangart?SO().gangart(0,A):A.gangWahl({rolle:'soldat'}),A.gangWahl({rolle:'pilger'}),A.gangWahl({rolle:'adel'}),A.gangWahl({rolle:'bote'}),A.gangWahl({rausch:1})];
+ for(var q=0;q<40;q++)T.push(A.gangWahl({stand:0,talent:35+q}));for(q=0;q<T.length;q++)T[q]=T[q]>=0&&T[q]<15?(T[q]+1)<<27:0;return GT=T}
+function gangBits(z,inf,w){if(GANG_AUS)return 0;var T=GT;if(!T){var A=GW();if(!A||!A.gangWahl)return 0;T=gangTafel(A)}
+ if(inf&EK_BIT)return T[0];if(inf&64)return T[1];if(!(inf&32))return 0;
+ var gi=(w>>>15)&7,los=w>>>19,rueck=w&(1<<18);      // wie reisegruende.js dekod (Grund, Los, Rückreise), ohne Objekt
+ if(rueck&&RAUSCH[gi]&&los%100<RAUSCH[gi])return T[5];      // der Markt hatte Wein, die Arena hatte Gründe
+ if(gi===4)return T[2];if(gi===2)return T[3];      // Steuerzug: niemand geht so aufrecht wie einer, der fremdes Geld trägt
+ if(gi===5)return sitz(z,w&0x7fff)?T[3]:T[4];
+ if(gi===6)return T[6+((los>>>7)%40)];
+ return T[0]}
 var BAN_AUS=typeof self!=='undefined'&&self.location&&/[?&]n13d2=0/.test(self.location.search||'');   // Notausschalter: keine Banner
 // ── Truppenart der Heimat (N13d2b): je Ort einmal gerechnet und gemerkt (wie das Banner), Bits 24–26 ──
 var TR_NAME=['legion','levy','company','temple-guard','warband','gang'], TRB=new Map(), TRB_WG=null;

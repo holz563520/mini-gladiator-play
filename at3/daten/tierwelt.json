@@ -1,0 +1,21 @@
+{
+ "fassung": 1,
+ "info": "AT3 T2 Tiere in der Welt: Verhalten im Sichtbereich (tierwelt.js). Alle Zahlen sind Vorschläge (Regel 11). Tempo in Feldern je Sekunde bei Tempo 1×, Weiten in Feldern, Zeiten in Sekunden Spielzeit. flieht: Arten, vor denen das Tier wegläuft ('mensch' = Personen, Spieler in First Person, eigene Hunde). jagt: Beute (Jagd nur als Bild, das Erlegen kommt mit T3/T6). anteil: Gewicht der Ruhebeschäftigungen grasen, wandern, stehen, liegen. bild: Kartei-Objekte (Stand mit Schrittposen, -grasen, -liegen wie ST6); fehlt eins, zeichnet die Karte ein Ersatzbild mit derselben Pose.",
+ "arten": {
+  "reh":         {"gehen": 0.8, "rennen": 5.0, "radius": 6,  "flucht": 6,   "flieht": ["mensch","wolf","hund","baer","loewe"], "jagt": [], "anteil": [5,3,2,1], "bild": {"stand": "tier-reh"}},
+  "wildschwein": {"gehen": 0.6, "rennen": 3.5, "radius": 6,  "flucht": 4,   "flieht": ["mensch","baer","loewe"], "jagt": [], "anteil": [6,3,1,2], "bild": {}},
+  "hase":        {"gehen": 0.5, "rennen": 6.0, "radius": 4,  "flucht": 4,   "flieht": ["mensch","wolf","hund","baer","loewe"], "jagt": [], "anteil": [6,2,2,1], "bild": {}},
+  "wolf":        {"gehen": 1.0, "rennen": 5.5, "radius": 10, "flucht": 5,   "flieht": ["mensch","baer","loewe"], "jagt": ["reh","hase"], "jagdWeite": 10, "jagdDauer": 14, "jagdLust": 3, "anteil": [0,4,2,4], "bild": {}},
+  "baer":        {"gehen": 0.6, "rennen": 3.5, "radius": 8,  "flucht": 0,   "flieht": [], "jagt": [], "anteil": [3,4,1,3], "bild": {}},
+  "hund":        {"gehen": 0.9, "rennen": 5.0, "radius": 8,  "flucht": 2.5, "flieht": ["mensch","wolf","baer","loewe"], "jagt": ["hase"], "jagdWeite": 8, "jagdDauer": 10, "jagdLust": 2, "anteil": [0,5,3,3], "bild": {}},
+  "loewe":       {"gehen": 0.7, "rennen": 6.0, "radius": 10, "flucht": 3,   "flieht": ["mensch"], "jagt": ["hase","wildschwein","reh"], "jagdWeite": 12, "jagdDauer": 12, "jagdLust": 2, "anteil": [0,3,2,6], "bild": {}}
+ },
+ "probe": {
+  "info": "Nur für die Tierprobe (?nosave&tierprobe=N): Arten ohne Wildvorkommen, um die Weltgrafik aus ST6 mit Gehen, Grasen und Liegen zu zeigen.",
+  "arten": {
+   "rind":  {"gehen": 0.5, "rennen": 3.0, "radius": 6, "flucht": 2, "flieht": ["mensch","wolf","baer","loewe"], "jagt": [], "anteil": [6,2,2,3], "herde": [4,8], "leittier": true, "bild": {"stand": "stier-lidia-bull", "grasen": "stier-lidia-bull-grasen", "liegen": "stier-lidia-bull-liegen"}},
+   "zebu":  {"gehen": 0.5, "rennen": 2.8, "radius": 6, "flucht": 2, "flieht": ["mensch","wolf","baer","loewe"], "jagt": [], "anteil": [6,2,2,3], "herde": [3,6], "leittier": true, "bild": {"stand": "stier-brahman-ox", "grasen": "stier-brahman-ox-grasen", "liegen": "stier-brahman-ox-liegen"}}
+  }
+ },
+ "grenzen": {"aktiv": 512, "merk": 4096, "schritt": 5, "schritteMax": 48, "rand": 8}
+}

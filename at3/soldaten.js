@@ -92,6 +92,10 @@ function leute(O,ai,los,n){var C=O._so||(O._so={}),key=ai===3?'r':'m',L=C[key];
  if(ai===3){for(var j=0;j<n&&L.arb.length;j++)R.push(L.arb[(h+j*7919)%L.arb.length]);return dedup(R)}
  if(L.kopf.length)R.push(L.kopf[h%L.kopf.length]);else if(O.n>1)R.push(1);
  var a0=L.arb.length?mix(h)%L.arb.length:0;for(j=0;j<n-1&&j<L.arb.length;j++)R.push(L.arb[(a0+j)%L.arb.length]);return dedup(R)}
+// ── BW5 (BEWEGUNG_FAHRPLAN.md): Gangart der Einheit für die Karte (gang.js, nur Darstellung, Lage und Reisezeit bleiben aus reisen.lage). Alle marschieren im Gleichschritt:
+// Streifen, Ablösung (auch die Abgelösten auf dem Heimweg: müde, aber Befehl ist Befehl), Begleitschutz und Rekruten (die lernen es unterwegs, der Feldwebel brüllt den Takt).
+// Gleicher Takt je Gruppe und kein Schlingern liefert gang.js „marschieren“; die Gruppe ist eine Reise, ihre Leute ziehen in einer Spur. A = AT3GANG (fehlt: 9).
+function gangart(w0,A){return A&&A.gangWahl?A.gangWahl({rolle:'soldat'}):9}
 function dedup(R){var S=new Set(),o=[];R.forEach(function(x){if(!S.has(x)){S.add(x);o.push(x)}});return o}
 // Abwesende Soldaten des Orts O in die Map M (Nummer → Zustand mit grund 'soldier.<art>') eintragen; Reisende aus N13b gehen vor
 function abwesend(z,O,M){var g=z.rei;if(!g||!g.so)return M;for(var i=0;i<g.hoch;i++){if(!(g.info[i]&BIT)||(g.wer[i]&0x7fff)!==O.k)continue;var e=zustand(z,i);if(!e)continue;
@@ -117,7 +121,7 @@ function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!
 function abdruck(so,f){f(0x736f);f(so.seit);f(so.bis);f(so.n);f(so.aus|0);for(var q=0;q<4;q++)f(so.zahl[q])}
 
 var SO={ARTEN:ARTEN,BIT:BIT,MAX_S:MAX_S,GARN:GARN,STREIFE:STREIFE,RELIEF:RELIEF,ESKORTE:ESKORTE,RECRUIT:RECRUIT,TRUPPE:TRUPPE,RUEST:RUEST,wer:wer,dekod:dekod,
- schritt:schritt,begleit:begleit,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,aktiv:aktiv,zustand:zustand,einheit:einheit,leute:leute,abwesend:abwesend,
+ schritt:schritt,begleit:begleit,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,aktiv:aktiv,gangart:gangart,zustand:zustand,einheit:einheit,leute:leute,abwesend:abwesend,
  zahlen:zahlen,schutz:schutz,zaehler:zaehler,stand:stand,ausStand:ausStand,abdruck:abdruck,garnison:function(z,k){return garnison(welt(z),k)},truppeVon:function(z,k){return truppe(welt(z),k)}};   // N13d2b: Truppenart für die Figuren im Verkehr
 if(typeof module!=='undefined'&&module.exports)module.exports=SO;else root.AT3SOLDATEN=SO;
 })(typeof self!=='undefined'?self:this);

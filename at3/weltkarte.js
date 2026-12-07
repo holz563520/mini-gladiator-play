@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='3095f7bf', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='f26383d9', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -98,6 +98,7 @@ function starten(o){
   if(d.art==='wsErde'){gen=d.gen;seed=d.seed;BRS.clear();BRK=null;bekannt.clear();bilderWeg();fehlt.clear();offen.clear();blickK=-1;M.stuecke=0;
    if(okern)okern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N7a2a: eigene Kopie der Erde für den Ortskern
    if(mkern)mkern.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf.slice()});   // N15a: eigene Kopie für den Marktkern
+   if(!TW_AUS){var twe={gen:gen,seed:seed,buf:d.buf.slice()};if(TWELT)TWELT.welt(twe);else TW_ERDE=twe}   // T2: eigene Kopie der Erde für den Tierkern
    bk.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf},[d.buf.buffer]);if(o.strassenRang)strRang(o.strassenRang());   // N15d3: bekannte Abweichungen gleich mit
    if(spTag>0)bk.postMessage({art:'spieltag',tag:spTag});   // N7c2: Spieltag nach neuer Welt wieder melden
    if(hatKam)blick();else if(o.waehlen){if(o.beiErde)o.beiErde()}else bk.postMessage({art:'start'});plan()}
@@ -232,7 +233,7 @@ var t0=performance.now(),WG=0;
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=256}M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
   if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=512}M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
-  if(WILD.length&&lod<STUFEN){var tw=performance.now();wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
+  if(WILD.length&&lod<STUFEN){var tw=performance.now();if(TWELT){if(TWELT.malen(TWAPI,CX,CY,Z,W,H)){weiter=true;WG|=1024}M.wildSichtbar=TWELT.mess.sicht}else wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
   if(ERAND&&lod<STUFEN){var te=performance.now();einflussMalen(CX,CY,Z,W,H);M.einflussMs=performance.now()-te}      // N17b: Rand des Einflussbereichs beim Bauen
@@ -588,10 +589,20 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // tier-reh (Richtung aus der Kennung, wie G8), alle anderen mit einem Ersatzbild je Art (einmal vorgezeichnete Fläche in Artgröße aus Palettenfarben), bis T4
  // die Bilder bringt. Gezeichnet wird nur, was im Bild ist; Antippen meldet Kennung und Art (o.beiWild). Notausschalter ?t1b=0. ──
  var WILD=[], WART=[], WERS={}, WILD_AUS=/[?&]t1[ab]=0/.test(location.search||'');
+ // T2 Tiere in der Welt (tierwelt-karte.js mit eigenem Tierkern, 07.12.2026): beim ersten Wildtier geladen, bewegt und zeichnet die Tiere im Sichtbereich
+ // (grasen, wandern, fliehen, jagen, Rudel folgt Leittier), auch in First Person. Bis zum Laden und ohne Tierkern stehen sie still wie in T1b. Notausschalter ?t2=0. ──
+ var TWELT=null, TW_LADE=false, TW_ERDE=null, TW_AUS=WILD_AUS||/[?&]t2=0/.test(location.search||''), TWAPI=null;
+ function twLaden(){if(TW_AUS||TW_LADE||tot)return;TW_LADE=true;
+  TWAPI={g:g,cv:cv,WX:WX,umX:umX,S:S,BASIS:BASIS,V:V,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},verdeckt:function(x,y,a){return verdeckt(x,y,a)},
+   punkt:function(c){return punktBild(c)},plan:function(){plan()},objekte:function(){return FOBJ||NOBJ||{}},blatt:function(art){return WBL[art]||null},
+   stoerer:function(){var t=performance.now(),tk=plTick(),L=[];PER.forEach(function(e){var p=perLage(e,t);L.push({x:p[0],y:p[1],a:-1})});MEUTE.forEach(function(m){var q=meLage(m.t,tk);L.push({x:q[0],y:q[1],a:-1})});return L}};
+  var s2=document.createElement('script');s2.src=BASIS+'tierwelt-karte.js?v='+V;s2.onerror=function(){};
+  s2.onload=function(){if(tot||!window.AT3TIERWELT)return;window.AT3TIERWELT.start(TWAPI).then(function(T){if(tot)return;TWELT=T;if(TW_ERDE){T.welt(TW_ERDE);TW_ERDE=null}T.wild(WILD,WART);plan()},function(e){console.warn('Tierwelt:',e)})};
+  document.head.appendChild(s2)}
  var WGR={reh:[13,10,'#9a6a3c'],wildschwein:[14,10,'#4a3a2c'],hase:[9,7,'#b8a282'],wolf:[14,10,'#8d8a84'],baer:[19,15,'#5a3c24'],hund:[12,9,'#9a7a54'],meute:[12,9,'#6a4a2c'],loewe:[22,13,'#b08a50']};   // Breite, Höhe, Grundfarbe (Vorschlag)
  function wild(d){if(tot||WILD_AUS)return;var a=d.buf,n=a[0]|0,L=new Array(n);if(d.arten)WART=d.arten;
   for(var i=0;i<n;i++){var o2=1+i*6,id=a[o2],h=(id%65521)*2654435761>>>0;L[i]={id:id,x:a[o2+1]+.5+((h&7)-3.5)*.09,y:a[o2+2]+.5+(((h>>3)&7)-3.5)*.09,art:a[o2+3]|0,hp:a[o2+4],leit:a[o2+5]===1,dir:(h>>6)&3,sx:-1e9,sy:0}}
-  L.sort(function(p,q){return(p.x+p.y)-(q.x+q.y)});WILD=L;M.wild=n;M.wildMs=d.ms||0;if(cam.lod<STUFEN&&!glob)plan()}
+  L.sort(function(p,q){return(p.x+p.y)-(q.x+q.y)});WILD=L;M.wild=n;M.wildMs=d.ms||0;if(TWELT)TWELT.wild(WILD,WART);else if(n)twLaden();if(cam.lod<STUFEN&&!glob)plan()}
  function wildErsatz(id){if(WERS[id])return WERS[id];var g0=WGR[id]||[10,8,'#6e6258'],P=S.PALETTEN[S.PALETTE].farben,want=[parseInt(g0[2].slice(1,3),16),parseInt(g0[2].slice(3,5),16),parseInt(g0[2].slice(5,7),16)],bi=0,bd=1e9;
   for(var i=0;i<P.length;i++){var c=S.farbe(P[i]),dd=(c[0]-want[0])*(c[0]-want[0])+(c[1]-want[1])*(c[1]-want[1])+(c[2]-want[2])*(c[2]-want[2]);if(dd<bd){bd=dd;bi=i}}
   var hell=S.farbe(P[bi]),dunk=S.farbe(P[S.dunkler(bi)]),w=g0[0],h=g0[1],cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;var q=cv2.getContext('2d');
@@ -613,7 +624,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    var B=wildBild(e),vd=verdeckt(x,y,B.ay);g.drawImage(vd?B.p:B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)))}
   M.wildSichtbar=n}
  function wildBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;
-  for(var i=0;i<WILD.length;i++){var e=WILD[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-6*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={id:e.id,art:WART[e.art],x:Math.floor(e.x),y:Math.floor(e.y)}}}return best}
+  for(var i=0;i<WILD.length;i++){var e=WILD[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-6*f/(zf())-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={id:e.id,art:WART[e.art],x:Math.floor(e.wx!=null?e.wx:e.x),y:Math.floor(e.wy!=null?e.wy:e.y)}}}return best}
  // ── N10c2b1 Meute der Hatz (hatzzug.js, 29.11.2026): meute(L) bekommt die laufenden Hatzen (Start = Ludus, Ziel = Ort, Zeiten). Die Lage jedes Hunds rechnet die Karte
  // aus der Weltuhr (plTick, wie die Arbeiter der Außenposten), querfeldein in gerader Linie, die Meute leicht gefächert; am Ziel stehen sie, bis der Kampf gebucht ist.
  // Bild: Ersatzbild der Art „hund“ (wie die Wildhunde, T1b) dunkler und mit rotem Halsband (eigene Hunde), bis T4 die Tierbilder bringt. Nur Hunde im Bild werden
@@ -802,7 +813,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(!best)FEST.forEach(function(e){if(!e.anl||!e.B||e.sx==null||e.sx<-1e8)return;var B=e.B,u=(px-e.sx)*e.Z/(B.w/2),v=(py-(e.sy-(B.ay-B.h/2)/e.Z))*e.Z/(B.h/2);if(u*u+v*v<=1)best=e});      // AR1c1: große Anlage überall im Bild antippbar (Ellipse), Kleines davor zuerst
   return best}
  // FP3: Lage aller Arbeiter und Karren jetzt (gleitend wie auf der Karte) für die First-Person-Ansicht; Karte = Infos wie beim Antippen. Nur Rechnen, kein Bild.
- function bewegte(){var t=performance.now(),L=[];
+ function bewegte(opt){var t=performance.now(),L=[];
   PER.forEach(function(e,id){var p=perLage(e,t);L.push({art:'figur-arbeiter',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],ob:e.ob|0,karte:{id:id,zust:e.zust,auf:e.auf,darf:e.darf,grund:e.grund,last:e.last,f0:e.f0,f1:e.f1,fa:e.fa,fb:e.fb},typ:'person'})});
   TIER.forEach(function(e,id){var p=tierLage(e,t);L.push({art:'tier-reh',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],karte:{id:id,zust:e.zust},typ:'tier'})});      // G8
   KAR.forEach(function(e,id){var p=karLage(e,t);L.push({art:'karren-ochse',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],ob:e.ob|0,karte:{id:id,zust:e.zust,grund:e.grund,warte:e.warte||0},typ:'karren'})});
@@ -810,6 +821,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg)return;var hx=lg.th?lg.hx:0,hy=lg.th?lg.hy:0;if(lg.sitzt&&B&&!lg.th){hx=B.cx-lg.x;hy=B.cy-lg.y;var l=Math.hypot(hx,hy)||1;hx/=l;hy/=l}
     L.push({art:'besucher',id:id,x:lg.x,y:lg.y,dir:e.dir|0,geht:lg.geht,typ:'besucher',btyp:e.typ,sitzt:lg.sitzt,hx:hx,hy:hy,dz:lg.dz||0,karte:{id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}})})}
   if(RENNH&&RENNH.fp)RENNH.fp(RHAPI).forEach(function(h){L.push({art:'rennhund',id:h.id,x:h.x,y:h.y,dir:0,geht:h.lauf,lauf:h.lauf,r:h.r,k:h.k,dz:2,typ:'rennhund',karte:{rennhund:h.id,spur:h.k+1}})});      // N12k2c2: Rennhunde in First Person
+  if(TWELT)TWELT.fp(L,opt);      // T2: Wildtiere in First Person (Lage wie auf der Karte)
   FEST.forEach(function(e,i){if(e.anl)return;L.push({art:e.art,id:'f'+i+e.art,x:e.x+.5,y:e.y+.5,dir:0,geht:false,karte:e,typ:'fest'})});      // K0: feste Objekte (Markt, Arena, Medicus, Leiche) auch in First Person; AR1c1: große Anlage noch nicht (AR1c2)
   return L}
  function raumBei(X,Y){if(Y<0||Y>=WY)return 0;X=umX(X);var r=BAUM.get(stk(X,Y));return r?r[((Y&63)<<6)|(X&63)]:0}
@@ -1066,7 +1078,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   festRaster:function(an){FR_AUS=!an;FRAS=null;plan();return!FR_AUS},      // N12e0c: Raster der festen Bilder an/aus (Messung)
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},
   besucherBild:function(t){var F=BFIG.get(t);return F?{w:F.w,h:F.h,p64:F.p64,vh:F.vh,fw:FK.w,fh:FK.h,ax:FK.ax,ay:FK.ay,vhN:FK.vhN||0,gehen:FK.gehen|0,stehen:FK.stehen|0}:null},      // AR2c1: für First Person (AR2c2)
-  besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,fest:festSetzen,
+  besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,tierwelt:function(){return TWELT},fest:festSetzen,
   geist:function(d){geistSetzen(d)},geistInfo:function(){return geist?{wege:geist.wege.length/3,bauten:geist.bauten.map(function(e){return e.art}),ok:geist.ok,hand:geist.hand,sicht:M.geistSicht|0,bilder:M.geistBilder|0}:null},      // N12fa
   festListe:function(){return FEST.map(function(e){return{art:e.art,x:e.x,y:e.y,r:e.r,anl:e.anl,sx:e.sx,sy:e.sy,bild:!!FBILD[e.art+':'+(e.r|0)]}})},
   meute:meute,meuteListe:function(){var tk=plTick(),L=[];MEUTE.forEach(function(m){var p=meLage(m.t,tk);m.h.forEach(function(e){L.push({id:e.d.id,name:e.d.name,q:m.t.q,zu:m.t.zu,x:p[0],y:p[1],geht:p[2],sx:e.sx,sy:e.sy})})});return L},      // N10c2b1

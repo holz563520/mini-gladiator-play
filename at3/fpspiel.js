@@ -175,7 +175,7 @@ function stadtTipp(X,d){var w=P.w,c=P.cam;if(!w||!w.orte||!w.orte.length||!c||!P
 // Pose der Arbeiter nach gelaufener Strecke. Gibt zurück, ob sich in Sichtweite etwas bewegt (dann weiterzeichnen).
 var RICHT=[[1,0],[0,1],[0,-1],[-1,0]];   // Kartenrichtung 0 = +x, 1 = +y, 2 = −y, 3 = −x (karren.js richtung)
 function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];return false}
- var L=K.bewegte(),F=window.AT3_FPW,aus=[],neu={},c=P.cam,r2=(OPT.sicht+2)*(OPT.sicht+2),geht=false;
+ var L=K.bewegte({fp:{x:P.cam.x+w.ox,y:P.cam.y+w.oy,r:OPT.sicht+2}}),F=window.AT3_FPW,aus=[],neu={},c=P.cam,r2=(OPT.sicht+2)*(OPT.sicht+2),geht=false;
  for(var i=0;i<L.length;i++){var e=L[i],x=e.x-w.ox,y=e.y-w.oy;if(x<-WX/2)x+=WX;else if(x>WX/2)x-=WX;if(x<0||y<0||x>=N||y>=N)continue;
   if(e.typ==='fest'&&w.anlT&&(TH_BILD.indexOf(e.art)>=0||(!BD_AUS&&/^(arena-bath|massage)-(vorn|hinten)(-i)?$/.test(e.art)&&w.anlT.some(function(A){return A.id===e.art}))||(!RB_AUS&&RB_BILD.indexOf(e.art)>=0&&w.anlT.some(function(A){return A.id===e.art}))))continue;      // N12k2c2: Rennbahn ebenso      // N12k4c2: Bad und Massage ebenso      // N12i1b2: das Theater steht als Höhenfeld da, nicht noch einmal als Kartenbild
   if(e.typ==='fest'&&P.arten&&!P.arten[e.art]&&P.o.objekte&&P.o.objekte[e.art])P.arten[e.art]=P.o.objekte[e.art];      // N12f2c2b: später geladene feste Objekte (Baumeister)
@@ -185,6 +185,8 @@ function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];re
   if(e.typ==='rennhund'){if(RB_AUS)continue;var nbh=rhBild(e,c,x,y);if(!nbh)continue;if(e.geht)geht=true;aus.push({art:'besucher',x:x,y:y,z:e.dz!=null&&w.anlT?(rbZ(w,x,y,e.dz)||F.hoehe(w,x,y)):F.hoehe(w,x,y),r:0,bew:true,hx:Math.cos(e.r),hy:Math.sin(e.r),nb:nbh,typ:'rennhund',karte:e.karte});continue}      // N12k2c2
   if(e.typ==='besucher'){if(e.sitzt){a.hx=e.hx;a.hy=e.hy}var zb=(w.anlT&&thZ(w,x,y,e,F))||F.hoehe(w,x,y)+(e.dz||0);if(!BD_AUS&&e.sitzt&&bdBecken(e))zb+=BD_WASSER-(e.dz||0)-4/32;      // N12k4c2: Becken: Hüfte auf der Wasserfläche
   aus.push({art:'besucher',x:x,y:y,z:zb,r:0,bew:true,hx:a.hx,hy:a.hy,nb:besBild(e,a,x,y,c),typ:'besucher',karte:e.karte});continue}      // AR2c2
+  if(e.typ==='tier'&&e.nb){aus.push({art:'tier',x:x,y:y,z:F.hoehe(w,x,y),r:0,bew:true,hx:a.hx,hy:a.hy,nb:e.nb,typ:'tier',karte:e.karte});continue}      // T2: Wildtier ohne Kartei-Bild (Ersatz als Farbnummern)
+  if(e.typ==='tier'&&P.arten&&!P.arten[e.art]&&P.o.objekte&&P.o.objekte[e.art])P.arten[e.art]=P.o.objekte[e.art];      // T2: Wildtiere mit Kartei-Bild (Reh, ST6-Stiere)
   var pose=(e.typ==='person'||e.typ==='tier')&&e.geht?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0;if(nah&&pose!==a.pose)geht=true;a.pose=pose;
   var zf=F.hoehe(w,x,y),BQ=e.ob&&w.bru&&window.AT3BRFP;if(BQ)zf=BQ.hoehe(w.bru,function(u,v){return F.hoehe(w,u,v)},x,y,1);   // N11b4b: Figuren auf dem Deck (Ebene von der Karte)
   aus.push({art:e.art,x:x,y:y,z:zf,r:0,bew:true,hx:a.hx,hy:a.hy,pose:pose,typ:e.typ,karte:e.karte})}
