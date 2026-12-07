@@ -9,7 +9,7 @@
 // Liste: Int32Array [n, je Reise JE Zahlen: Platz, Kennung, x, y (Feld), vx, vy (tausendstel Feld je Tick), Rest (Ticks bis zum nächsten Ort), Merkmal, Ankunft].
 // Merkmal: Bits 0–1 Art (0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane), Bit 2 Soldaten, Bits 3–5 Grund bzw. Truppenauftrag, Bit 6 Rückreise, Bits 8–14 Stärke (Soldaten),
 // Bits 16–22 Banner (N13d2a): Reichsfarbe der Heimat + 1 (Farbnummer Palette A, herrschaften.js), nur bei Karawanen und Truppen, 0 = kein Banner; Bit 23 Vasall.
-// Bit 27 (N10b2b2): eigener Trupp aus angriffzug.js (Platz −1−Nummer, keine Auskunft über info, das Spiel zeigt ihn selbst).
+// Bit 15 (B12): auf einem Seeweg unterwegs (Schiff). Bit 27 (N10b2b2): eigener Trupp aus angriffzug.js (Platz −1−Nummer, keine Auskunft über info, das Spiel zeigt ihn selbst).
 // Bits 27–30 (BW5, nur Reisen mit Platz ≥ 0): Gangart + 1 aus gang.js (0 = die Karte wählt). Nur Darstellung: Lage, Tempo und Ankunft bleiben aus reisen.lage.
 // Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
 // N12b2b: Einkaufskarawanen des Parks (Bit 7 von info, einkauf.js) fahren über das Ortsnetz hinaus bis zum Park (letzte Meile); sie werden nicht über das Raster,
@@ -86,6 +86,11 @@ var BAN_AUS=typeof self!=='undefined'&&self.location&&/[?&]n13d2=0/.test(self.lo
 var TR_NAME=['legion','levy','company','temple-guard','warband','gang'], TRB=new Map(), TRB_WG=null;
 function truppeBits(z,k){var so=SO();if(!so||!so.truppeVon||k<0||!z.wg)return 0;if(TRB_WG!==z.wg){TRB.clear();TRB_WG=z.wg}var b=TRB.get(k);if(b!==undefined)return b;
  var n=0;try{n=TR_NAME.indexOf(so.truppeVon(z,k))+1}catch(x){n=0}b=n>0?n<<24:0;if(TRB.size>20000)TRB.clear();TRB.set(k,b);return b}
+// ── B12 Schiffe: liegt die gerade befahrene Verbindung (lage von → nach) nur als Seeweg im Netz (Kante Art 8), trägt das Merkmal Bit 15 (weltkarte.js malt ein Schiff,
+// schiff.js); gibt es zwischen beiden Orten auch eine Landverbindung, bleibt es Land. Kosten: Nachbarn eines Orts durchsehen (wenige), nur für Reisen im Bild.
+var SEE_BIT=1<<15;
+function aufSee(L){if(!L||L.von===L.nach||L.meile)return false;var N=RS().netz();if(!N||!N.ab)return false;var see=false;
+ for(var j=N.ab[L.von];j<N.ab[L.von+1];j++)if(N.zu[j]===L.nach){if(N.kanten[N.ka[j]*4+3]&8)see=true;else return false}return see}
 // ── Frage: Reisen unterwegs im Rechteck x0 … x0+w (über die Naht), y0 … y1, zum Tick t ──
 // N10b2b2: eigene Trupps (angriffzug.js verkehr, Platz negativ, Merkmal Bit 27) ans Ende der Liste; auch ohne Reisen
 function eigene(z,x0,w,y0,t,out,y1){var AZ=root.AT3ANGRIFFZUG;if(!AZ||!AZ.verkehr||!z.gla)return 0;var E=AZ.verkehr(z,x0,w,y0,y1,t);for(var j=0;j<E.length;j++)out.push(E[j]);return E.length/JE}
@@ -100,12 +105,12 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
    for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if((g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;   // N12b2b: Einkaufskarawanen unten einzeln
     var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
     var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
-    out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
+    out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
  var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
  for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!(g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
   var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
   var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
-  out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z),g.an[i]);n++}
+  out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);n++}
  n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
  out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
 
@@ -115,7 +120,7 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  var inf=g.info[i],e=null,C={},L=S.lage(z,i,z.tick);
  if(inf&64&&SO())e=SO().einheit(z,i);else if(inf&32&&RG())e=RG().zustand(z,i);
  var r=g.ro[i],von=g.pool[g.rOff[r]],nach=g.pool[g.rOff[r]+g.rN[r]-1];
- var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS};
+ var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS,schiff:aufSee(L)};   // B12: an Bord eines Schiffs
  if(inf&EK_BIT){a.einkauf=true;a.grund='supply';a.gi=1;a.heimName=a.vonName;a.nachName=PARK;a.rueck=false}   // N12b2b: Karawane des Verwalters, unterwegs zum Park
  else if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
  else if(inf&32&&e){a.grund=e.grund;a.gi=e.gi;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.los=e.los;a.rueck=e.zu==='heim';
@@ -124,6 +129,6 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  if(a.heim!=null&&(a.soldaten||a.p===3)&&!BAN_AUS){var bn=banner(z,a.heim);if(bn)a.banner=((bn>>16)&127)-1}   // N13d2a: Reichsfarbe fürs Banner
  return a}
 
-var VK={banner:banner,truppeBits:truppeBits,TR_NAME:TR_NAME,ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal};
+var VK={aufSee:aufSee,SEE_BIT:SEE_BIT,banner:banner,truppeBits:truppeBits,TR_NAME:TR_NAME,ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal};
 if(typeof module!=='undefined'&&module.exports)module.exports=VK;else root.AT3VERKEHR=VK;
 })(typeof self!=='undefined'?self:this);

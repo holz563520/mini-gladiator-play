@@ -221,11 +221,11 @@ function hangBoden(L,px,w,h,xc,yb,lN,lE,lW,lS,hw,hh,st,d2,pal){var yN=yb-lN*st,y
    if(c!==255)px[t*w+x]=pal[c]}}}
 
 // Kurzauskunft je Kartenstück für den Hauptkern: kleinste und größte Stufe je Block 8 × 8 Felder (für „was ist im Bild“) und ein Höhenraster 9 × 9 (Kamerahöhe).
-function kunde(p){var H=sicht(p).H,mm=new Int16Array(128),hg=new Int16Array(81),bx,by,x,y;
+function kunde(p){var H=sicht(p).H,Bi=sicht(p).B,mm=new Int16Array(128),hg=new Int16Array(162),bx,by,x,y;   // B12: hg[81 …161] = Meer (Biom 0/1) an denselben 9 × 9 Punkten (Schiffe nur über Wasser)
  for(by=0;by<8;by++)for(bx=0;bx<8;bx++){var mn=32767,mx=0;
   for(y=by*8;y<=by*8+8;y++)for(x=bx*8;x<=bx*8+8;x++){var v=stufe(H[((y>63?63:y)<<6)|(x>63?63:x)]);if(v<mn)mn=v;if(v>mx)mx=v}
   mm[(by*8+bx)*2]=mn;mm[(by*8+bx)*2+1]=mx}
- for(y=0;y<9;y++)for(x=0;x<9;x++)hg[y*9+x]=stufe(H[((y*8>63?63:y*8)<<6)|(x*8>63?63:x*8)]);
+ for(y=0;y<9;y++)for(x=0;x<9;x++){var q9=((y*8>63?63:y*8)<<6)|(x*8>63?63:x*8);hg[y*9+x]=stufe(H[q9]);hg[81+y*9+x]=Bi[q9]<2?1:0}
  return{mm:mm,hg:hg}}
 
 // Welches Feld liegt unter einem Bildpunkt? PX,PY = Bildpunkte der Zoomstufe 0 ab Weltursprung (x−y)·32, (x+y)·16 − Stufe·8. Vorderstes Feld gewinnt.

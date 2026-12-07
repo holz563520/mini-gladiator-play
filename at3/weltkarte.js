@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='4537933a', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='acfdfec2', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -411,13 +411,15 @@ var t0=performance.now(),WG=0;
   var u0=Math.floor(Math.min.apply(null,uu)),u1=Math.ceil(Math.max.apply(null,uu)),v0=Math.max(0,Math.floor(Math.min.apply(null,vv))),v1=Math.min(WY-1,Math.ceil(Math.max.apply(null,vv)));
   var r={x0:umX(u0),w:u1-u0,y0:v0,y1:v1},key=r.x0+':'+r.w+':'+r.y0+':'+r.y1,t=performance.now();if(FOLGE&&t-vkLetzt<VK_NEU)key=vkKey;/* N13d2a: beim Folgen höchstens eine Frage je VK_NEU */if(key===vkKey&&t-vkLetzt<VK_NEU){if(!vkTimer&&VKL.length===0)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU);return}
   vkFrage=true;vkLetzt=t;var tq=t;o.verkehrFrage(r).then(function(a){vkFrage=false;if(!VERKEHR||!a)return;vkKey=key;vkDaten(a,performance.now());M.verkehrAntwortMs=performance.now()-tq;plan()},function(){vkFrage=false})}
- function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false,GA=nah?gang():null;
+ function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}M.verkehrSchiffe=0;var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false,GA=nah?gang():null;
   for(var i=0;i<VKL.length;i++){var e=VKL[i],d=Math.min(dt,e.rest),x=e.x0+e.vx*d,y=e.y0+e.vy*d;if(d<e.rest&&(e.vx||e.vy))geht=true;e.x=x;e.y=y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
    var h=nah?hoeheBei(umX(Math.floor(x)),Math.floor(y)):0;if(h==null)h=cam.z;if(nah&&(brAn()||e.ob)){ebeneF(e,umX(Math.floor(e.x)),Math.floor(e.y));if(e.ob)h=figH(e,x,y,h)}var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sx<-64||sy<-64||sx>W+64||sy>H+64)continue;
-   if(GA){e.ga=((e.m>>>27)&15)-1;if(e.ga<0&&e.m&4)e.ga=9;var gl=GA.lage(e,0x60000000+e.platz,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
+   var SCH=nah&&(e.m&32768)&&meerBei(umX(Math.floor(e.x)),Math.floor(e.y))?schiff():null;   // B12: Schiff nur über dem Meer (Biom aus dem Bildkern, bodenbild.js kunde); der Seeweg läuft als Gerade von Hafen zu Hafen, über Land geht die Figur wie bisher
+   if(GA&&!SCH){e.ga=((e.m>>>27)&15)-1;if(e.ga<0&&e.m&4)e.ga=9;var gl=GA.lage(e,0x60000000+e.platz,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    e.sx=sx;e.sy=sy;n++;var p=e.m&3,sold=e.m&4;
    if(FOLGE&&e.platz===FOLGE.platz&&e.kenn===FOLGE.kenn){var rk=vkRing();g.drawImage(rk,Math.round(sx-rk.width/2),Math.round(sy-rk.height/2))}   // N13d2a: Rahmen unter der verfolgten Reise
-   if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]),FB=N13D2B?vkBlatt(e.m):null;
+   if(SCH){var sd=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,SB=SCH.bild(sd,schiffFarbe);M.verkehrSchiffe=(M.verkehrSchiffe|0)+1;if(SB)vkFigur(SB,sx,sy,Z);var bs=N13D2?vkBanner(e.m,false):null;if(bs&&SB)g.drawImage(bs,Math.round(sx),Math.round(sy-(SB.ay-2)/Z-bs.height))}   // B12: Schiff mit Banner am Mast
+   else if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]),FB=N13D2B?vkBlatt(e.m):null;
     if(FB){var art=sold?0:p===3?2:p===1?1:0,nn=sold?Math.max(1,Math.min(VK_GR_MAX,(e.m>>8)&127)):1;if(nG>=VK_GR_BILD)nn=1;var GL=vkGruppe(dir,art,art?3:nn),KB=KBILD&&KBILD[dir];
      for(var q=0;q<GL.length;q++){var gp=GL[q];if(art===0&&gp.k>=nn)continue;if(art===1&&gp.k>1)continue;if(gp.k)nG++;var gx=sx+gp.sx/Z,gy=sy+gp.sy/Z;
       if(gp.t){if(KB)vkFigur(KB,gx,gy,Z)}else{var V=FB[(e.kenn+gp.k)&(FB.length-1)];vkFigur(V[dir],gx,gy,Z)}}
@@ -493,6 +495,11 @@ var t0=performance.now(),WG=0;
  function brfpLaden(){if(brfpL||window.AT3BRFP)return;brfpL=true;var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='brueckefp.js'+v;document.head.appendChild(s)}
  // BW0 Gangbaukasten (07.12.2026): gang.js rechnet je gezeichneter Figur Spur, weiche Kurven, Schlingern, Schritttakt und Pausenbild (Anleitung dort). Lädt, sobald die erste Figur gezeichnet
  // wird; bis dahin und mit ?bw0=0 alles wie vorher. Das „Gangwort“ (gang.js wort) kommt vom Weltkern: Personen Feld 12, Gäste Feld 7 ab Bit 4, Reisende Merkmal Bits 27–30 (nur Gangart + 1).
+ // B12 Schiffe (Hafen und See): Reisen auf einem Seeweg (Merkmal Bit 15 aus verkehr.js) zeigt die Nahstufe als Schiff (schiff.js, lädt beim ersten Schiff im Bild). ?b12=0: wie vorher.
+ var B12=!/[?&]b12=0/.test(location.search), schiffL=false;
+ function schiff(){if(!B12)return null;if(window.AT3SCHIFF)return window.AT3SCHIFF;if(!schiffL){schiffL=true;setTimeout(function(){var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='schiff.js'+v;s.onload=function(){plan()};document.head.appendChild(s)},0)}return null}
+ function meerBei(x,y){var p=bekannt.get((x>>6)*8192+(y>>6));if(!p||!p.hg||p.hg.length<162)return false;var i=Math.min(8,Math.round((x&63)/8)),j=Math.min(8,Math.round((y&63)/8));return p.hg[81+j*9+i]===1}
+ function schiffFarbe(r,gg,b){var P=S.PALETTEN[S.PALETTE].farben;return P[S.naechste(r,gg,b,S.PALETTE)]}
  var BW0=!/[?&]bw0=0/.test(location.search), gangL=false;
  function gang(){if(!BW0||window.AT3_BW0_AUS)return null;if(window.AT3GANG)return window.AT3GANG;if(!gangL){gangL=true;setTimeout(function(){var s=document.createElement('script'),q=document.querySelector('script[src*="weltkarte.js"]'),v=q&&q.src.indexOf('?')>=0?q.src.slice(q.src.indexOf('?')):'';s.src='gang.js'+v;s.onload=function(){plan()};document.head.appendChild(s)},0)}return null}
  function gangWort(e,w){if(e.gw===w)return false;e.gw=w;e.gm=w&7;e.pz=(w>>3)&7;e.ga=((w>>6)&15)-1;e.tat=(w>>10)&15;return true}
@@ -1064,6 +1071,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   handelswege:function(m){HWEG=m||null;HWAPI=HWEG?{g:g,cam:cam,WX:WX,M:M,plan:plan,tag:function(){return spTagM},frage:function(q){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;q.id=id;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt(q))delete mkF[id],ok(null)})}}:null;plan();return HWAPI},handelswegeGeht:N15A,   // N15d1
   maerkte:function(an,texte){if(!N7F3||!N15A)an=false;MAERKTE=!!an;if(texte)STEXT=texte;if(!MAERKTE)SRECHT.length=0;plan();return MAERKTE},maerkteAn:function(){return MAERKTE},maerkteGeht:N7F3&&N15A,schildListe:function(){var L=[];for(var j=0;j<SRECHT.length;j+=5){var e=SCHILD.get(SRECHT[j+4]);L.push({k:SRECHT[j+4],x:(SRECHT[j]+SRECHT[j+2])/2,y:(SRECHT[j+1]+SRECHT[j+3])/2,id:e&&e.id,ampel:e&&e.amp,ban:e?e.ban|0:0})}return L},   // N7f3
   verkehr:function(an){if(!N13D||!o.verkehrFrage)an=false;VERKEHR=!!an;if(!VERKEHR){VKL=[];vkKey='';FOLGE=null;M.folge=null}plan();return VERKEHR},verkehrAn:function(){return VERKEHR},folgen:folgen,folgeAn:function(){return FOLGE?{platz:FOLGE.platz,kenn:FOLGE.kenn}:null},folgenGeht:N13D2,verkehrGeht:N13D,VK_BIS:VK_BIS,   // N13d1
+  meerBei:function(x,y){return meerBei(umX(Math.floor(x)),Math.floor(y))},   // B12: liegt das Feld im Meer (nur bekannte Stücke)
   verkehrListe:function(){return VKL.map(function(e){return{platz:e.platz,kenn:e.kenn,x:e.x,y:e.y,m:e.m,sx:e.sx,sy:e.sy}})},
   strRang:strRang,   // N15d3
   handelEchte:function(b){if(N15A&&!tot&&b&&b.length&&!/[?&]n15b2c=0/.test(location.search))zumMarkt({art:'echt',buf:b})},   // N15b2c: echte Ankunft und Rast der Händler an den Marktkern
