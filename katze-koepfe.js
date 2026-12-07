@@ -165,6 +165,17 @@ K.COATS.indochinese=[
 K.COATS.caspian=[
  {id:'rust',name:'Rusty ochre',w:6,base:'#c88a48',light:'#eee2cc',shade:'#a0682e',dark:'#5e3a18',muzzle:'#f4ece0',nose:'#c98c7e',mane:'#eee2cc',maneDark:'#c88a48',eye:'#d2a83a',tuft:'#2a1a0e',pat:'#3e2614'},
  {id:'winter',name:'Winter coat',w:4,base:'#d09a5c',light:'#f3e9d8',shade:'#a87642',dark:'#664422',muzzle:'#f7f1e6',nose:'#cc9284',mane:'#f3e9d8',maneDark:'#d09a5c',eye:'#d4ab3e',tuft:'#2e1e10',pat:'#45301a'}];
+// Fell der Tiger 2 (KA19), passend zu den Nahaufnahmen (KATZE_NAH Sorten sumatran, bali, javan): alle drei dunkler als der Bengaltiger, der Bali-Tiger
+// am dunkelsten.
+K.COATS.sumatran=[
+ {id:'dark',name:'Dark orange',w:6,base:'#ba642a',light:'#efe2cf',shade:'#924a1a',dark:'#50260e',muzzle:'#f2e9dc',nose:'#c08074',mane:'#efe2cf',maneDark:'#ba642a',eye:'#d6ac30',tuft:'#130c08',pat:'#150e09'},
+ {id:'rust',name:'Rust red',w:3,base:'#b05a26',light:'#ecddc8',shade:'#88421a',dark:'#4a220c',muzzle:'#efe5d6',nose:'#b87a6e',mane:'#ecddc8',maneDark:'#b05a26',eye:'#d0a42c',tuft:'#110b07',pat:'#130c08'}];
+K.COATS.bali=[
+ {id:'deep',name:'Deep orange',w:6,base:'#b5602a',light:'#ecdcc6',shade:'#8e4618',dark:'#4e240c',muzzle:'#f0e6d8',nose:'#b87a6e',mane:'#ecdcc6',maneDark:'#b5602a',eye:'#d3a62e',tuft:'#120c08',pat:'#140d09'},
+ {id:'umber',name:'Umber',w:3,base:'#a95824',light:'#e8d6be',shade:'#844016',dark:'#48200a',muzzle:'#ede1d0',nose:'#b07468',mane:'#e8d6be',maneDark:'#a95824',eye:'#cc9e2a',tuft:'#100a07',pat:'#120b08'}];
+K.COATS.javan=[
+ {id:'dark',name:'Dark orange',w:6,base:'#b8642c',light:'#ece0cc',shade:'#904a1c',dark:'#4e260e',muzzle:'#f0e7da',nose:'#bc7e72',mane:'#ece0cc',maneDark:'#b8642c',eye:'#d4a82e',tuft:'#130c08',pat:'#150e09'},
+ {id:'smoky',name:'Smoky orange',w:3,base:'#ad6430',light:'#e8dcc8',shade:'#88481e',dark:'#48240e',muzzle:'#ede3d4',nose:'#b47a6e',mane:'#e8dcc8',maneDark:'#ad6430',eye:'#cea22c',tuft:'#120b08',pat:'#140d09'}];
 // ---------------------------------------------------------------- Leopard (Bauart C, KA10). Echtes Tier: großer, breiter, runder Kopf mit kurzer Schnauze,
 // kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbgrüne Augen, weiße Schnauze und Kehle, schwarze Lippenlinie; dichte kleine Vollflecken auf Stirn,
 // Scheitel, Schläfe und Backe, Reihen schwarzer Punkte an den Schnurrhaarwurzeln. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche langen Eckzähne,

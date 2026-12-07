@@ -112,6 +112,13 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
  southchina:{head:'tiger',L:45,leg:.96,bulk:.97,chest:1,tuck:.85,wither:.85,neck:12.8,headS:.97,snout:.98,ear:.86,tail:1.2,tailW:1,mane:0,maneBelly:0,legW:1.02,paw:1.01,tuft:.5,pat:'stripe',patN:9,patW:1.45,patL:.8,ruff:.75,legL:[.04,.16,.45]},
  indochinese:{head:'tiger',L:45,leg:.95,bulk:.99,chest:1.01,tuck:.75,wither:.85,neck:12.8,headS:1,snout:.9,ear:.84,tail:1.18,tailW:1.02,mane:0,maneBelly:0,legW:1.04,paw:1.03,tuft:.5,pat:'stripe',patN:18,patW:.78,patL:.78,ruff:.85,legL:[.04,.16,.45]},
  caspian:{head:'tiger',L:49,leg:.98,bulk:1.13,chest:1.08,tuck:.45,wither:1,neck:13.6,headS:1.08,snout:.92,ear:.78,tail:1.12,tailW:1.3,mane:0,maneBelly:0,legW:1.1,paw:1.1,tuft:.55,pat:'stripe',patN:17,patW:.62,patL:.92,ruff:1.65,legL:[.05,.18,.48]},
+// Tiger 2 (KA19, Regel 7: echtes Tier). Sumatra-Tiger: der kleinste lebende Tiger, kompakter Dschungeltiger, dunkelstes Orange, sehr viele schmale, eng
+// stehende Streifen (oft doppelt, bis tief auf die Beine), der größte Backenbart aller Tiger (beim Kater fast eine Halsmähne). Bali-Tiger (ausgestorben): der
+// kleinste Tiger überhaupt, zierlich und leicht, tief dunkelorange, wenige kurze Streifen, kleiner Backenbart. Java-Tiger (ausgestorben): klein bis
+// mittelgroß und schlank, lange schmale Schnauze, dunkles Fell mit den meisten, längsten und dünnsten Streifen aller Tiger. Kopf: der bedrohliche Tigerkopf.
+ sumatran:{head:'tiger',L:43,leg:.93,bulk:.96,chest:.99,tuck:.8,wither:.8,neck:12.4,headS:.96,snout:.88,ear:.86,tail:1.16,tailW:1,mane:0,maneBelly:0,legW:1.01,paw:1.01,tuft:.5,pat:'stripe',patN:21,patW:.74,patL:1.05,ruff:1.6,legL:[.04,.16,.45]},
+ bali:{head:'tiger',L:41,leg:.92,bulk:.92,chest:.97,tuck:.92,wither:.75,neck:12.1,headS:.93,snout:.88,ear:.88,tail:1.16,tailW:.96,mane:0,maneBelly:0,legW:.97,paw:.97,tuft:.5,pat:'stripe',patN:10,patW:.95,patL:.78,ruff:.8,legL:[.04,.16,.45]},
+ javan:{head:'tiger',L:44,leg:.95,bulk:.96,chest:.99,tuck:.85,wither:.8,neck:12.6,headS:.96,snout:1.02,ear:.84,tail:1.18,tailW:1,mane:0,maneBelly:0,legW:1.01,paw:1.01,tuft:.5,pat:'stripe',patN:24,patW:.58,patL:1.18,ruff:1.05,legL:[.04,.16,.45]},
 // Leopard (KA10, Regel 7: echtes Tier): langgestreckter, sehr muskulöser Rumpf auf kurzen, kräftigen Beinen, tief am Boden, kaum Widerrist, schwerer Nacken,
 // großer breiter Kopf mit kurzer Schnauze und kleinen runden Ohren, sehr langer Schwanz mit weißer Unterseite an der Spitze; Rosetten je Tier (pat 'rosette',
 // patN Zahl, patS Größe). Schwarzer Panther: dieselbe Gestalt (ein schwarzer Leopard), etwas schlanker, Muster scheint nur dunkel durch.
