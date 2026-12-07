@@ -192,12 +192,48 @@ var FELDER=['id','x','y','nx','ny','sub','len','zust','t','i','ab','job','versuc
 function abdruck(g,f){f(g.nr);f(g.p.length);for(var i=0;i<g.p.length;i++){var c=g.p[i];for(var j=0;j<FELDER.length;j++)f(c[FELDER[j]]);f(c.pf?c.pf.length:0);if(c.pf){f(pruef(c.pf));f(pruef(c.tp))}}}
 // Je Person 13 Zahlen: Nummer, Lage x und y in 1/256 Feld, Richtung, Zustand, Aufgabe (+ Rollen × 16), Grund, Last (0 nichts, sonst Ware + 1 und Menge × 16), Fähigkeit Tragen, Bauen,
 // G8: Fähigkeiten Fällen, Sägen, Kochen, Jagen (je 7 Bit), Wasser (+ hungrig/durstig × 128), frei
+// ── BW4 Gang der Arbeiter und Gladiatoren (BEWEGUNG_FAHRPLAN.md): Feld 12 der Meldung = Gangwort (gang.js wort: Gemüt, Pause, Gangart, Tätigkeit). ──
+// Reine Anzeige: gerechnet nur hier in meld aus dem, was ohnehin da ist (Lage, Aufgabe, Gesundheit, Hunger, 1.0-Charakterzüge, letzter Kampf), kein neues Feld,
+// nichts im Spielstand, nichts im Fingerabdruck, kein Einfluss auf Tempo oder Zuteilung. Arbeitswege bleiben so schnell wie bisher; der Gang ist nur, wie es aussieht.
+// Pausen (stehen, umschauen, ausruhen, staunen) zeigt die Karte nur, wenn die Person laut Weltkern ohnehin steht und nichts zu tun hat: frei, wartend, ruhend,
+// an der Arena wartend. Auf dem Weg zum Essen schlendert sie (Freizeit), bleibt aber nicht stehen, sonst käme die Suppe zu spät und die Bilanz wäre eine andere.
+// Empfehlung ohne Rückfrage, Zahlen Vorschläge (Regel 11): humpeln unter 60 Gesundheit, Sieg macht am Kampftag und am Tag danach stolz, Feige eilen und schauen
+// sich im Stehen fast immer um, Berserker stapfen, Aggressive und Blutrünstige stapfen grantig, Egoisten stolzieren, Gelassene setzen sich in der Freizeit lieber hin,
+// Talent unter 40 schlurft (wie die trottelige Haltung aus BW1). Ohne gang.js oder mit ?bw4=0 bleibt Feld 12 = 0 (alles wie vorher). Kosten: fest je Person.
+var BW4_AUS=typeof root!=='undefined'&&root.location&&/[?&]bw4=0/.test(root.location.search||''), BW4_HUMPEL=60, BW4_TAKT=120, BW4_TAG=12000;
+var GA_N=null;
+function GA(){if(BW4_AUS||P.BW4_AUS)return null;if(root.AT3GANG)return root.AT3GANG;if(GA_N!==null)return GA_N;GA_N=false;
+ try{if(typeof module!=='undefined'&&module.exports)GA_N=require('./gang.js');else if(typeof root.importScripts==='function'){root.importScripts('gang.js'+(root.location&&root.location.search||''));GA_N=root.AT3GANG||false}}catch(e){GA_N=false}
+ return GA_N}
+function zug(g,n){var T=g&&g.traits;return !!T&&T.indexOf(n)>=0}
+// Gesiegt und noch nicht drüber hinweg? Am Kampftag und am Tag danach (arena.js letzt, kampfanschluss.js zustand.kampf). Wer tot ist, stolziert nicht mehr.
+function siegStolz(z,r){var L=z.gla&&z.gla.ar&&z.gla.ar.letzt,k=r&&r.zustand;return !!(L&&k&&!k.tot&&L.gewonnen&&!L.abgesagt&&k.kampf===L.id&&Math.floor(z.tick/BW4_TAG)-L.tag<=1)}
+function gangWort(z,c,G){var r=z.gla&&z.gla.per[c.id],g=r&&r.g,hp=gesund(z,c.id),ruht=!!(r&&r.ruht),essen=c.auf===10&&z.ket,frei=c.zust===Z_FREI||c.zust===Z_WARTET,
+  steht=c.zust!==Z_GEHT&&c.zust!==Z_SUCHT,talent=g&&typeof g.potential==='number'?g.potential:60,alter=g&&g.age?g.age:30,feige=zug(g,'Feige'),gm=0,rolle='',ga,pz=0,tat=0;
+ // Gemüt: Bett und leerer Magen schlagen alles, dann der Sieg, dann der Charakter
+ if(ruht||c.hu)gm=6;else if(siegStolz(z,r)){gm=1;rolle='adel'}else if(zug(g,'Berserker'))gm=5;else if(zug(g,'Aggressiv')||zug(g,'Blutrünstig'))gm=4;
+ else if(feige)gm=3;else if(zug(g,'Egoistisch'))rolle='adel';else if(essen)gm=1;
+ ga=G.gangWahl({stand:3,talent:talent,alter:alter,hp:hp<BW4_HUMPEL?0:hp,gm:gm,rolle:rolle});
+ if(ga===0&&talent<40)ga=5;if(ga===0&&essen)ga=1;      // schlurfen bzw. auf dem Weg zum Essen schlendern (Freizeit)
+ // Pause nur im Stand ohne Arbeit; abwechselnd nach Hash (gleich auf jedem Kern), je BW4_TAKT Ticks ein neuer Abschnitt, versetzt je Person
+ if(steht&&c.auf===A_RUHEN){pz=3;tat=5}
+ else if(c.auf===A_FORT)tat=14;
+ else if(steht&&c.zust===Z_WARTET&&!c.grund&&c.t>z.tick){pz=4;tat=4}      // gerade aus der Faust des Lanista gefallen: staunen
+ else if(steht&&(frei||c.auf===A_ARENA&&c.zust===Z_ARBEITET)){var ab=Math.floor((z.tick+c.id*37)/BW4_TAKT),sd=z.wg?z.wg.seed>>>0:0;
+  for(var k=0;k<3&&!pz;k++)pz=G.pauseWahl(sd,c.id,ab*3+k,gm,3).pz;if(!pz)pz=1;      // bis zu drei Würfe je Abschnitt: wer nichts zu tun hat, tut wenigstens so
+  if(pz===4&&c.auf!==A_ARENA)pz=2;      // staunen gibt es in der Freizeit nur über die Faust; vor der Arena darf man den Sand bestaunen
+  if(c.auf===A_ARENA&&pz===3)pz=2;      // vor dem Kampf setzt sich keiner, der Sand ist schon warm genug
+  if(feige&&pz!==3)pz=2;else if(zug(g,'Gelassen')&&pz===1&&(ab&1))pz=3;
+  tat=c.zust===Z_WARTET&&c.grund?12:pz===3?5:pz===2?3:pz===4?4:0}
+ else if(c.zust===Z_GEHT){tat=traegt(c)?10:c.auf===A_RUHEN?11:essen?7:c.auf===A_FORT?14:c.auf===A_ARENA?1:c.auf>=1?1:2}
+ else if(c.zust===Z_ARBEITET)tat=9;
+ return G.wort(gm,pz,ga,tat)}
 var MELD=13;
-function meld(z){var g=z.per,n=g.p.length,a=new Int32Array(1+n*MELD),Wn=W();a[0]=n;
+function meld(z){var g=z.per,n=g.p.length,a=new Int32Array(1+n*MELD),Wn=W(),GW=GA();a[0]=n;
  for(var i=0;i<n;i++){var c=g.p[i],o=1+i*MELD,px=c.x*256+128,py=c.y*256+128,last=0;
   if(c.nx>=0&&c.len){var f=Math.floor(c.sub*256/c.len);if(f>256)f=256;px+=dx1(c.x,c.nx)*f;py+=(c.ny-c.y)*f;if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256}
   if(z.war){var v=Wn.hole(z.war,Wn.T_PERSON,c.id);if(v)for(var w=0;w<Wn.NW;w++)if(v.p[w])last=w+1+v.p[w]*16}
-  a[o]=c.id;a[o+1]=px;a[o+2]=py;a[o+3]=c.dir;a[o+4]=c.zust;a[o+5]=(c.auf===A_BAUEN&&c.site>=ERDE_NR?A_ERDE_MELD:c.auf)|(c.darf<<4);a[o+6]=c.grund;a[o+7]=last;a[o+8]=c.f0;a[o+9]=c.f1;a[o+10]=c.f2|(c.f3<<7)|(c.f4<<14)|(c.f5<<21);a[o+11]=c.f6|(c.hu<<7);a[o+12]=0}
+  a[o]=c.id;a[o+1]=px;a[o+2]=py;a[o+3]=c.dir;a[o+4]=c.zust;a[o+5]=(c.auf===A_BAUEN&&c.site>=ERDE_NR?A_ERDE_MELD:c.auf)|(c.darf<<4);a[o+6]=c.grund;a[o+7]=last;a[o+8]=c.f0;a[o+9]=c.f1;a[o+10]=c.f2|(c.f3<<7)|(c.f4<<14)|(c.f5<<21);a[o+11]=c.f6|(c.hu<<7);a[o+12]=GW?gangWort(z,c,GW):0}      // BW4
  return a}
 function stand(g,z){var lauf=[];for(var i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art==='pweg'&&z.wg&&o.gen===z.wg.gen){var c=finde(g,o.pid);if(c&&c.job===o.nr)lauf.push([o.nr,o.pid,o.faellig,o.ab])}}
  return{format:STAND,nr:g.nr,p:g.p.map(function(c){var a=FELDER.map(function(f){return c[f]});a.push(c.pf?Array.from(c.pf):null,c.tp?Array.from(c.tp):null);return a}),lauf:lauf}}
@@ -228,6 +264,6 @@ function ausStand(d,z){var i,j;
 
 var P={N_START:N_START,MELD:MELD,JE_TICK:JE_TICK,FRIST:FRIST,WIEDER:WIEDER,NAH:NAH,LEERLAUF:LEERLAUF,ZUST:ZUST,Z_FREI:Z_FREI,Z_SUCHT:Z_SUCHT,Z_GEHT:Z_GEHT,Z_ARBEITET:Z_ARBEITET,Z_WARTET:Z_WARTET,
  A_HOLEN:A_HOLEN,A_BRINGEN:A_BRINGEN,A_BAUEN:A_BAUEN,A_RUECK:A_RUECK,start:start,rolle:rolle,schritt:schritt,uebernehmen:uebernehmen,abdruck:abdruck,meld:meld,stand:stand,ausStand:ausStand,
- A_RUHEN:A_RUHEN,TEMPO_MIN:TEMPO_MIN,langsam:langsam,gesund:gesund,weg:weg,amBau:amBau,hatBauer:hatBauer,inReichweite:inReichweite,gebaut:gebaut,finde:finde,los:los,geh:geh,zurueck:zurueck,gangbar:gangbar,dazu:dazu,MAX_P:MAX_P,ALLE:ALLE,faust:faust,FAUST_R:FAUST_R};      // N14b2
+ A_RUHEN:A_RUHEN,TEMPO_MIN:TEMPO_MIN,langsam:langsam,gesund:gesund,weg:weg,amBau:amBau,hatBauer:hatBauer,inReichweite:inReichweite,gebaut:gebaut,finde:finde,los:los,geh:geh,zurueck:zurueck,gangbar:gangbar,dazu:dazu,MAX_P:MAX_P,ALLE:ALLE,faust:faust,FAUST_R:FAUST_R,BW4_AUS:false,gangWort:function(z,c){var G=GA();return G?gangWort(z,c,G):0}};      // N14b2; BW4
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3PERS=P;
 })(typeof self!=='undefined'?self:this);

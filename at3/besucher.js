@@ -24,6 +24,12 @@
 // der Kämpfer (arena.js RUF, 75 s vor dem Kampf) reichte nie. Darum beginnen die Zuschauer je nach Schlangenlänge früher: Vorlauf = Anreise V_WEG + Schlange
 // (1 Feld/s) + Einlass soll × V_TAKT + Gang zum Platz V_DRIN + Spielraum V_PUFFER, mindestens wie bisher (KAMPF − RUF), höchstens V_MAX vor dem Kampf; nur bei offener
 // Arena (sonst wie bisher zum Ruf). Kein Spielstand (Beginn b.t0 wie bisher), Schlangenlänge einmal je Änderung der Anlage. Notausschalter ?sb12=0.
+// BW3 (07.12.2026, BEWEGUNG_FAHRPLAN.md): Gemüt aus dem Zustand (unterwegs ruhig oder froh, knapp dran ungeduldig, in der Schlange ungeduldig, abgewiesen wütend, umgekehrt
+// grantig; nach dem Kampf begeistert oder froh, grantig nach Absage oder vor leeren Rängen) und echte Pausen mit gang.js pauseWahl: auf dem Hinweg nur, wenn bis zum Kampf
+// genug Zeit bleibt (Restweg doppelt gerechnet, Schlange, Gang zum Platz, Puffer), auf dem Heimweg immer, außer ein neuer Termin wartet schon. Heimweg im echten Tempo der
+// Gangart (Hinweg 1 Feld/s wie bisher, damit SB12 stimmt). Pausen nur an jedem BW3_JEDES. Feld, heim nur auf den ersten BW3_NAH Feldern (sonst stünden die Ränge für den
+// nächsten Kampf zu lange halb voll mit Trödlern). Sitzen bleibt wie es ist. Kein neues Spielstandsfeld: die Pause steht in v.t (Ende) und v.t0 (Feld + 1, Bits 12–14
+// Pausenart), die unterwegs bisher frei waren. Meldung Feld 7 = Richtung | Gangwort << 4 (gang.js wort). Notausschalter ?bw3=0 (alles wie vorher).
 (function(root){
 'use strict';
 function AR(){return root.AT3ARENA||(typeof module!=='undefined'&&module.exports?require('./arena.js'):null)}
@@ -43,6 +49,10 @@ var ST=64, WX=ST*9600, WY=ST*4800, M31=2147483647, STAND=1, MELD=9, TYPEN=60;
 var ZUSCHAUER=40, TICKET=1, SPAWN=400, EIN=5, ABSTAND=128, SCHRITT_Q=13, WEIT=30, ORTE_MAX=3, GEHEN=400, MAX_V=2048, MAX_PF=4096;
 var V_WEG=1200, V_DRIN=300, V_PUFFER=400, V_TAKT=10, V_MAX=5400;      // SB12: Vorschläge (Regel 11), Ticks
 var SB12=!(root.location&&/[?&]sb12=0/.test(root.location.search||''));
+var BW3=!(root.location&&/[?&]bw3=0/.test(root.location.search||''));
+var BW3_RUHE=40, BW3_PUFFER=200, BW3_JEDES=3, BW3_NAH=12;      // BW3 Vorschläge (Regel 11): Restweg in Ticks je Feld (doppelt so lang wie 1 Feld/s), Puffer zusätzlich zu Schlange, V_DRIN und V_PUFFER
+function GANG(){if(root.AT3GANG)return root.AT3GANG;if(typeof module!=='undefined'&&module.exports)return require('./gang.js');
+ if(typeof importScripts==='function'){try{importScripts('gang.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3GANG||null}return null}
 var LEN_O=256000, LEN_D=362039, VF=128;      // wie personen.js: Tempo 100 = 1 Feld/s
 var B_HIN=1, B_SCHLANGE=2, B_HINEIN=3, B_SITZT=4, B_HINAUS=5, B_HEIM=6, B_KEHRT=7, B_RAUS=8, ZUST=['','arrives','queues','enters','seated','leaves','home','turns','backs'];
 var DX=[0,-1,0,1], DY=[-1,0,1,0];
@@ -104,9 +114,9 @@ function kehren(b,v){var p=v.pi>=0?b.P[v.pi]:null;if(!p){v.st=0;return}var n=p.p
  if(v.st!==B_HIN){v.i=n-1;v.x=p.pf[n*2-2];v.y=p.pf[n*2-1];v.nx=-1;v.sub=0}else if(v.nx>=0){v.i++;v.x=v.nx;v.y=v.ny;v.nx=-1;v.sub=0}
  v.st=B_KEHRT;v.rv=1}
 // Ein Schritt auf einem Weg (vorwärts oder rückwärts). true = am Ziel.
-function laufen(v,p){var n=p.pf.length>>1;
+function laufen(v,p,tempo){var n=p.pf.length>>1;
  if(v.nx<0){var j=v.rv?v.i-1:v.i+1;if(j<0||j>=n)return true;var X=p.pf[j*2],Y=p.pf[j*2+1],dx=dx1(v.x,X),dy=Y-v.y;v.nx=X;v.ny=Y;v.len=dx&&dy?LEN_D:LEN_O;v.sub=0;v.dir=richtung(dx,dy)}
- var k=v.rv?v.i-1:v.i+1;v.sub+=(p.tp[k]||1)*VF;
+ var k=v.rv?v.i-1:v.i+1;v.sub+=tempo&&tempo!==100?Math.floor((p.tp[k]||1)*VF*tempo/100):(p.tp[k]||1)*VF;
  if(v.sub>=v.len){v.x=v.nx;v.y=v.ny;v.nx=-1;v.ny=-1;v.sub=0;v.i+=v.rv?-1:1}return false}
 // Gehzeit drinnen (Häuschen ↔ Platz): 2 s Treppe, dazu Länge grob (Achtel-Näherung) × 1,25 für Umgang und Rang, 1 Feld/s
 function dauer(b,s,h){var P=SITZE().plaetze[s],hx=rel(h[0],b.ax)*16+8,hy=(h[1]-b.ay)*16+8,dx=Math.abs(P[0]-hx),dy=Math.abs(P[1]-hy),d=Math.max(dx,dy)+(Math.min(dx,dy)>>1);return 40+Math.floor(d*25/16)}
@@ -115,6 +125,41 @@ function platz(b,v){var S=SITZE().plaetze,ad=adel(v.typ),n=0,m=0,i;
  var nur=m>0,x=bis(b,nur?m:n);for(i=0;i<S.length;i++)if(!b.sitz[i]&&(!nur||!!S[i][5]===ad)){if(!x)return i;x--}return -1}
 function frei(b){var n=0;for(var i=0;i<b.sitz.length;i++)if(!b.sitz[i])n++;return n}
 function finde(b,id){for(var i=0;i<b.v.length;i++)if(b.v[i].id===id)return b.v[i];return null}
+
+// ── BW3: Gemüt, Pausen und Gangart der Zuschauer (gang.js, nur ganze Zahlen, gleich auf jedem Gerät) ──
+function kampf(r,b){var t=r.termin,A=AR();return t&&A&&t.id===b.id&&!b.ende?t.tag*A.TAG+A.KAMPF:-1}
+// Zeit, die ein Zuschauer auf dem Hinweg noch braucht, bis er sitzt: Restweg doppelt, die Schlange vor ihm, der Gang zum Platz, Puffer
+function rest(b,v){var p=b.P[v.pi],n=p?p.pf.length>>1:0;return Math.max(0,n-1-v.i)*BW3_RUHE+b.Q.length*V_TAKT+V_DRIN+V_PUFFER+BW3_PUFFER}
+function heimFrei(r,b){var t=r.termin;return !(t&&t.id!==b.id)}      // wartet schon der nächste Termin, trödelt niemand (er bräuchte die Ränge)
+function gemuet(z,r,b,v){var G=GANG(),st=v.st,h=G?G.streu(b.t0,v.id,31)%100:50,L=r.letzt;
+ if(st===B_SCHLANGE)return 3;
+ if(st===B_RAUS)return 5;      // bis vorn angestanden, und dann ist kein Platz frei
+ if(st===B_KEHRT)return h<30?5:4;
+ if(st===B_HIN){var K=kampf(r,b);return K>=0&&K-z.tick<rest(b,v)?3:h<35?1:0}
+ if(st===B_HINEIN||st===B_SITZT)return 1;
+ if(L&&L.id===b.id&&L.abgesagt)return 4;      // Absage: den Weg umsonst gemacht
+ var voll=b.sitz.length?Math.floor(b.tk*100/b.sitz.length):0;
+ if(voll<20)return h<70?4:0;      // vor leeren Rängen stirbt es sich einsam, und zuschauen macht auch keinen Spaß
+ if(h<4)return 7;if(h<12)return 6;      // der Wein war billiger als das Ticket · ein langer Tag auf harten Bänken
+ return h<(voll>=50?62:30)?2:1}
+// Gangart wie die Karte sie wählt (gang.js gangVon: Talent aus der Kennung, sonst gleiche Wahl), damit Tempo und Bild zusammenpassen
+function gaVon(z,r,b,v){var G=GANG(),gm=gemuet(z,r,b,v),h=G.streu(v.id,77,0),g=G.gangWahl({stand:G.STAND_TYP[v.typ%20],talent:h%100,alter:30,hp:100,gm:gm});
+ return g===0&&!gm&&(h>>>10)%100<45?1:g}
+function tempoVon(z,r,b,v){var G=GANG();return G?G.GANG[gaVon(z,r,b,v)].tempo:100}
+// Pause am Feld v.i (Hinweg heim=0, Heimweg heim=1). true = steht. Je Feld einmal entschieden (v.t0 = Feld + 1 | Pausenart << 12, v.t = Ende der Pause).
+function halt(z,r,b,v,heim){if(v.nx>=0)return false;var G=GANG();if(!G)return false;if(heim&&!heimFrei(r,b))return false;
+ if((v.t0&4095)===v.i+1)return v.t>z.tick;
+ v.t0=v.i+1;if(!heim&&b.ende||v.i%BW3_JEDES||heim&&v.i>=BW3_NAH)return false;      // nur jedes BW3_JEDES. Feld, heim nur nahe der Arena (dort wird geschaut und geredet, danach will man heim)
+ var P=G.pauseWahl(b.t0,v.id,v.i+(heim?4096:0),gemuet(z,r,b,v),G.STAND_TYP[v.typ%20]);if(!P.pz)return false;
+ if(!heim){var K=kampf(r,b);if(K<0||K-z.tick<rest(b,v)+P.dauer)return false}      // nur, wenn bis zum Kampf genug Zeit bleibt
+ v.t0|=P.pz<<12;v.t=z.tick+P.dauer;return true}
+function steht(z,r,b,v){return v.nx<0&&(v.t0&4095)===v.i+1&&v.t>z.tick&&(v.st===B_HIN||v.st===B_HEIM&&heimFrei(r,b))}
+// Gangwort für die Karte (gang.js wort): Gemüt, Pause, Gangart (nur auf dem Heimweg echt), Tätigkeit
+function wortVon(z,r,b,v){var G=GANG();if(!G||!r)return 0;var st=v.st,gm=gemuet(z,r,b,v),pz=0,ga=-1,tat=0;
+ if(st===B_SCHLANGE){pz=5;tat=6}
+ else if(st===B_RAUS||st===B_KEHRT)tat=11;
+ else if(st===B_HIN||st===B_HEIM){if(steht(z,r,b,v))pz=(v.t0>>12)&7;if(st===B_HEIM){tat=pz?0:11;if(heimFrei(r,b))ga=gaVon(z,r,b,v)}}
+ return G.wort(gm,pz,ga,tat)}
 
 // ── Ende (Ergebnis, Absage): alle gehen. Gibt die Zahl derer zurück, die drin sind (sitzen oder zum Platz gehen). ──
 function ende(z,r){var b=r.bes;if(!b)return 0;var n=0;b.ende=1;b.soll=b.n;
@@ -144,7 +189,7 @@ function schritt(z,a,r){var t=r.termin,b=r.bes,anl=r.anl;if(anl)TYP=anl.typ;
    if(s<0){v.st=B_RAUS}else{b.sitz[s]=1;v.sitz=s;v.st=B_HINEIN;v.t0=z.tick;v.t=z.tick+dauer(b,s,tuer(anl,0));b.tk++;if(z.bau){z.bau.gold+=TICKET;z.bau.zaehler++}}}}
  var weg2=false;
  for(i=0;i<b.v.length;i++){v=b.v[i];
-  if(v.st===B_HIN){if(laufen(v,b.P[v.pi])){if(b.ende||!b.K)kehren(b,v);else anstellen(b,v)}}
+  if(v.st===B_HIN){if(!(BW3&&halt(z,r,b,v,0))&&laufen(v,b.P[v.pi])){if(b.ende||!b.K)kehren(b,v);else anstellen(b,v)}}
   else if(v.st===B_KEHRT){if(laufen(v,b.P[v.pi]))v.st=0}
   else if(v.st===B_RAUS){if(v.q<qm)v.q=Math.min(qm,v.q+SCHRITT_Q);else kehren(b,v)}
   else if(v.st===B_HINEIN){if(z.tick>=v.t)v.st=B_SITZT}
@@ -152,8 +197,8 @@ function schritt(z,a,r){var t=r.termin,b=r.bes,anl=r.anl;if(anl)TYP=anl.typ;
   else if(v.st===B_HINAUS){if(z.tick>=v.t){if(!anl.aus){v.st=0;continue}var sp=b.sp[v.sp];
     var tu=tuer(anl,1);      // N12cb: im Tormodus vom Tor über den Weg zum Ausgangshäuschen, dann heim
     if(b.W[v.sp]<0){var w=weg(z,anl.aus[0],anl.aus[1],sp[0],sp[1]);if(w&&tu!==anl.aus)w=verbinden(weg(z,tu[0],tu[1],anl.aus[0],anl.aus[1]),w);if(w){b.P.push(w);b.W[v.sp]=b.P.length-1}else b.W[v.sp]=M31}
-    if(b.W[v.sp]===M31){v.st=0;continue}v.st=B_HEIM;v.pi=b.W[v.sp];v.i=0;v.rv=0;v.x=tu[0];v.y=tu[1];v.nx=-1;v.sub=0;v.sitz=-1}}
-  else if(v.st===B_HEIM){if(laufen(v,b.P[v.pi]))v.st=0}
+    if(b.W[v.sp]===M31){v.st=0;continue}v.st=B_HEIM;v.pi=b.W[v.sp];v.i=0;v.rv=0;v.x=tu[0];v.y=tu[1];v.nx=-1;v.sub=0;v.sitz=-1;if(BW3){v.t0=0;v.t=0}}}
+  else if(v.st===B_HEIM){if(BW3?!halt(z,r,b,v,1)&&laufen(v,b.P[v.pi],heimFrei(r,b)?tempoVon(z,r,b,v):100):laufen(v,b.P[v.pi]))v.st=0}
   if(!v.st)weg2=true}
  if(weg2)b.v=b.v.filter(function(v){return v.st!==0});
  if(!(z.tick%20)){var k=kurzK(b);if(k!==b.zk){b.zk=k;a.zaehler++}}}
@@ -177,7 +222,7 @@ function meld(z){var r=z.gla&&z.gla.ar,b=r&&r.bes;if(!b)return new Int32Array(1)
   else if(v.st===B_SITZT&&v.sitz>=0){px=(b.ax*16+S[v.sitz][0])*16;py=(b.ay*16+S[v.sitz][1])*16;pr=256}
   else if(v.nx>=0&&v.len){var f=Math.floor(v.sub*256/v.len);if(f>256)f=256;px+=dx1(v.x,v.nx)*f;py+=(v.ny-v.y)*f}
   if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256;
-  A[o]=v.id;A[o+1]=px;A[o+2]=py;A[o+3]=v.st;A[o+4]=v.typ;A[o+5]=v.sitz;A[o+6]=pr;A[o+7]=dir;A[o+8]=v.sp}
+  A[o]=v.id;A[o+1]=px;A[o+2]=py;A[o+3]=v.st;A[o+4]=v.typ;A[o+5]=v.sitz;A[o+6]=pr;A[o+7]=BW3?dir|wortVon(z,r,b,v)<<4:dir;A[o+8]=v.sp}
  return A}
 
 // ── Fingerabdruck und Spielstand ──
@@ -210,6 +255,6 @@ function ausStand(d,typ){if(d==null)return null;TYP=typ||'sandgrube';var S=SITZE
 
 var BES={STAND:STAND,MELD:MELD,ZUST:ZUST,ZUSCHAUER:ZUSCHAUER,TICKET:TICKET,SPAWN:SPAWN,EIN:EIN,GEHEN:GEHEN,WEIT:WEIT,B_HIN:B_HIN,B_SCHLANGE:B_SCHLANGE,B_HINEIN:B_HINEIN,B_SITZT:B_SITZT,
  B_HINAUS:B_HINAUS,B_HEIM:B_HEIM,B_KEHRT:B_KEHRT,B_RAUS:B_RAUS,adel:adel,weg:weg,schritt:schritt,wechsel:wechsel,ende:ende,zaehlen:zaehlen,kurz:kurz,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand,
- vorlauf:vorlauf,sb12An:function(v){if(v!=null)SB12=!!v;return SB12}};
+ vorlauf:vorlauf,gemuet:gemuet,bw3An:function(v){if(v!=null)BW3=!!v;return BW3},sb12An:function(v){if(v!=null)SB12=!!v;return SB12}};
 if(typeof module!=='undefined'&&module.exports)module.exports=BES;else root.AT3BES=BES;
 })(typeof self!=='undefined'?self:this);

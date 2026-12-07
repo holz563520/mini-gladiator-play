@@ -23,6 +23,31 @@ function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.leng
 function richtung(dx,dy){return Math.abs(dx)>=Math.abs(dy)?(dx>0?0:3):(dy>0?1:2)}
 function adel(typ){return typ%20>=17}
 function ist(b){return !AUS&&!!b&&b.id==='park-theatre'}
+// ── BW3 (07.12.2026, BEWEGUNG_FAHRPLAN.md): Gemüt und Pausen drinnen (gang.js, reine Darstellung wie diese Datei). Pause an Wegpunkten ab ERST (Orchestra, davor unter dem Dach), auf dem Hinweg nur, wenn bis
+// zum Beginn genug Zeit bleibt (Restweg, Pause, BW3_PUFFER), dann ohne Hinsetzen; auf dem Rückweg nach der Vorstellung umschauen, staunen, auch kurz verschnaufen.
+// Gemüt: unterwegs froh oder ruhig (oder das Gemüt des Parkgasts v.gm, falls parkgaeste.js eins führt), knapp dran ungeduldig, danach nach dem Erlebten. Meldung:
+// Richtung | Gangwort << 4 (gang.js wort, weltkarte.js liest es wie bei den Zuschauern). Notausschalter ?bw3=0 (alles wie vorher).
+var BW3=!(root.location&&/[?&]bw3=0/.test(root.location.search||'')), BW3_PUFFER=40;
+function GANG(){if(root.AT3GANG)return root.AT3GANG;if(typeof module!=='undefined'&&module.exports)return require('./gang.js');
+ if(typeof importScripts==='function'){try{importScripts('gang.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3GANG||null}return null}
+function typ60(v){return(v.typ*3+v.id%3)%60}      // wie parkgaeste.js meld
+function grund(z,v){return typeof v.gm==='number'?v.gm&7:h100(z.seed>>>0,v.id,'gm')%100<35?1:0}
+// true = steht (Pause). rueck: Rückweg. beginn: Ticks bis zum Beginn (−1 = läuft schon, null = unbekannt, dann ohne Eile)
+function warte(z,v,t,rueck,beginn){if(t.pb>z.tick)return true;var G=GANG();if(!G)return false;var L=t.len,n=L.length,j,gm;
+ if(!rueck){j=Math.max(t.j|0,ERST);while(j<n-1&&L[j]<=t.q)j++;t.j=j;if(j>=n-1||t.q+t.sp<L[j])return false;t.j=j+1}
+ else{j=t.j2==null?n-2:t.j2;while(j>=ERST&&L[j]>=t.q)j--;t.j2=j;if(j<ERST||t.q-t.sp>L[j])return false;t.j2=j-1}
+ gm=gemuet(z,v,t);var P=G.pauseWahl(z.seed>>>0,v.id,((v.k|0)&1023)*128+j+(rueck?64:0),gm,G.STAND_TYP[typ60(v)%20]),pz=P.pz;if(!pz)return false;
+ if(!rueck){if(pz===3)pz=2;if(beginn!=null&&(beginn<0||beginn<(L[n-1]-L[j])/t.sp+P.dauer+BW3_PUFFER))return false}
+ t.q=L[j];t.pz=pz;t.pb=z.tick+P.dauer;return true}
+function wort(z,v,t,pz){var G=GANG();return G?G.wort(gemuet(z,v,t),pz,-1,t.ph===1?0:pz?0:t.ph===2?11:1)<<4:0}
+var ERST=3;
+function beginn(z,t){var S=TS();if(!S||S.aus())return null;var L=S.lauf(z.tick,t.a);return L.ph<S.EINLASS?S.EINLASS-L.ph:-1}
+function gemuet(z,v,t){var h=h100(z.seed>>>0,v.id,'gb')%100;
+ if(t.ph===0){var b=beginn(z,t);return b!=null&&b>=0&&b<(t.len[t.len.length-1]-t.q)/t.sp+BW3_PUFFER?3:grund(z,v)}
+ if(t.ph===1)return t.rk===1?2:t.rk===2?4:1;
+ if(t.raus)return 4;if(t.rk===2)return h<40?5:4;      // faules Obst geworfen, und trotzdem schlechte Laune
+ if(t.rk===1)return h<70?2:1;return grund(z,v)||1}
+
 function lageVon(b){var S=SITZE();return S?S[BILD[b.dreh&3]]:null}
 // Platz wählen: Adel zuerst Ehrenstufen, sonst Volksreihen; ab einer festen Stelle der Reihe nach den ersten freien
 function platz(z,v,a,L){var P=L.plaetze,n=P.length,B=BEL[a]||(BEL[a]=new Uint8Array(n)),ad=adel(v.typ)?1:0,s0=h100(z.seed>>>0,v.id,'th'+v.k)%n,i,j;
@@ -40,13 +65,14 @@ function start(z,v,b,a){if(!ist(b))return false;var L=lageVon(b);if(!L)return fa
 function frei(v){var t=v.th;if(t&&BEL[t.a])BEL[t.a][t.s]=0}
 // Ein Takt. raus = vom Betrieb entlassen. Gibt true zurück, wenn der Gast wieder am Tor steht (parkgaeste.js setzt ihn ans Ausgangshäuschen).
 function schritt(z,v,raus){var t=v.th;if(!t)return true;var G=t.len[t.len.length-1];
- if(t.ph===0){t.q+=t.sp;if(t.q>=G){t.q=G;t.ph=1;var S=TS(),e=S?S.ende(z,t.a):null;t.bis=e!=null?e+h100(z.seed>>>0,v.id,'ts')%80:z.tick+SITZ+h100(z.seed>>>0,v.id,'ts')%200}}      // N12i2a
- else if(t.ph===1){if(raus||z.tick>=t.bis)t.ph=2}
- else{t.q-=t.sp;if(t.q<=0){frei(v);v.th=null;return true}}
- if(raus&&t.ph===0)t.ph=2;return false}
+ if(t.ph===0){if(BW3&&warte(z,v,t,0,beginn(z,t)))return false;t.q+=t.sp;if(t.q>=G){t.q=G;t.ph=1;var S=TS(),e=S?S.ende(z,t.a):null;t.bis=e!=null?e+h100(z.seed>>>0,v.id,'ts')%80:z.tick+SITZ+h100(z.seed>>>0,v.id,'ts')%200}}      // N12i2a
+ else if(t.ph===1){if(BW3){var R=TS(),rk=R?R.reaktion(z,t.a):0;if(rk)t.rk=rk;if(raus&&!t.rk)t.raus=1}if(raus||z.tick>=t.bis)t.ph=2}
+ else{if(BW3&&!raus&&warte(z,v,t,1,null))return false;t.q-=t.sp;if(t.q<=0){frei(v);v.th=null;return true}}
+ if(raus&&t.ph===0){t.ph=2;t.raus=1;t.pb=0}return false}
 // Lage für die Meldung: [x, y in 1/256 Feld, Zustand, Richtung, Höhe in Kartenpunkten]
 function lage(z,v){var t=v.th,P=punkt(t),a=P.a,b=P.b,x=P.x,y=P.y,h=P.h,st=S_GEHT,dir;
  if(t.ph===1){var S=TS();dir=richtung(t.buehne[0]-x,t.buehne[1]-y);if(S&&S.reaktion(z,t.a)===1&&(h100(z.seed>>>0,v.id,'ap')&3))st=S_GEHT;else{st=S_SITZT;h-=4}}      // N12i2a: Applaus = aufstehen (drei von vier)else{dir=t.ph===2?richtung(a[0]-b[0],a[1]-b[1]):richtung(b[0]-a[0],b[1]-a[1])}
+ if(BW3)dir|=wort(z,v,t,t.ph!==1&&t.pb>z.tick?t.pz|0:0);
  var px=Math.round((t.x0*16+x)*16),py=Math.round((t.y0*16+y)*16);if(px>=WX*256)px-=WX*256;return[px,py,st,dir,Math.max(0,Math.round(h))]}
 // Im Bühnenhaus (Tor → Bühnenhaus → Bühne → Orchestra) unter dem Dach: nicht zeigen, wie in RollerCoaster Tycoon drinnen. Dazu verdeckt das Bühnenhaus (Quader aus
 // tools/at3-theater.py SCAENA: quer 0,5 … 11,5, tief 6,9 … 8,85 Felder, Dach bis 106 Kartenpunkte, mit Überstand etwas größer) auf der Karte die Plätze dahinter (Lagen vorn und vorn-i):
@@ -61,6 +87,6 @@ function punkt(t){var W=t.W,len=t.len,i=1;while(i<len.length-1&&len[i]<t.q)i++;v
  return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:a[2]+(b[2]-a[2])*f,a:a,b:b}}
 function sicht(v){var t=v.th;if(!t||(t.ph!==1&&t.q<t.len[3]))return false;var p=punkt(t);return !verdeckt(t.d,p.x,p.y,t.ph===1?p.h-4:p.h)}
 function zaehlen(){var c={belegt:0};for(var a in BEL)for(var i=0;i<BEL[a].length;i++)c.belegt+=BEL[a][i];return c}
-var TG={sicht:sicht,verdeckt:verdeckt,S_GEHT:S_GEHT,S_SITZT:S_SITZT,SITZ:SITZ,BILD:BILD,ist:ist,start:start,schritt:schritt,lage:lage,frei:frei,weg:weg,zaehlen:zaehlen,neu:function(){BEL={}},an:function(x){AUS=!x}};
+var TG={sicht:sicht,verdeckt:verdeckt,S_GEHT:S_GEHT,S_SITZT:S_SITZT,SITZ:SITZ,BILD:BILD,ist:ist,start:start,schritt:schritt,lage:lage,frei:frei,weg:weg,zaehlen:zaehlen,gemuet:gemuet,neu:function(){BEL={}},an:function(x){AUS=!x},bw3An:function(x){if(x!=null)BW3=!!x;return BW3}};
 if(typeof module!=='undefined'&&module.exports)module.exports=TG;else root.AT3THEATERGAESTE=TG;
 })(typeof self!=='undefined'?self:this);
