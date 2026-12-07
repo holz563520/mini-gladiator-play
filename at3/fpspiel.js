@@ -196,6 +196,7 @@ function bewegte(){var w=P.w,K=P.o.karte;if(!w||!K||!K.bewegte){if(w)w.bew=[];re
 // sonst die Seitenansicht aus dem Kartenblatt (Reihe 0 schaut nach rechts, 1 nach links; Gehen 8 Bilder, Stehen; Sitzende nur Oberkörper wie auf der Karte).
 // Die Bilder liegen schon als Farbnummern vor: Ausschnitt einmal je Typ und Bild gemerkt, nichts Neues je Bild. Fehlt das Blatt: Ersatzbild, Typ wird nachbestellt.
 var VB=new Map(),BFEHLT={},bwT=0,bwN=0,ERS=null;
+var BW7_AUS=/[?&]bw[07]=0/.test(location.search);      // BW7: First Person zeigt die Pausen (umschauen, ausruhen) wie die Karte; ?bw7=0 bzw. ?bw0=0 wie vorher
 function besNr(typ,B,art,i){var c=VB.get(typ);if(!c||c.B.p64!==B.p64){c={B:B};VB.set(typ,c)}var k=art+i;if(c[k])return c[k];
  var w=B.fw,h=B.fh,hh=h,ay=B.ay,src,sw,x0,y0;if(art==='v'||art==='w'){src=B.vh.p64;sw=B.vh.w;x0=i*w;y0=0;if(art==='w'){hh=B.ay-7;ay=hh}}else{src=B.p64;sw=B.w;x0=(i&15)*w;y0=(i>>4)*h;if(art==='k'){hh=B.ay-7;ay=hh}}
  var px=new Uint8Array(w*hh);for(var y=0;y<hh;y++)for(var x=0;x<w;x++)px[y*w+x]=src[(y0+y)*sw+x0+x];return c[k]={w:w,h:hh,ax:B.ax,ay:ay,px:px,k:k}}
@@ -204,8 +205,10 @@ function besBild(e,a,x,y,c){var K=P.o.karte,B=K.besucherBild?K.besucherBild(e.bt
  var dx=c.x-x,dy=c.y-y,d=Math.hypot(dx,dy)||1,zu=(a.hx*dx+a.hy*dy)/d,re=-a.hx*Math.sin(c.a)+a.hy*Math.cos(c.a),l=Math.hypot(zu,re)||1,lauf=e.geht&&!e.sitzt;
  if(!BD_AUS&&e.sitzt&&bdBecken(e)){if(B.vh&&Math.abs(zu)/l>.7071)return besNr(e.btyp,B,'w',zu<0?4:0);return besNr(e.btyp,B,'k',(re>=0?0:1)*16+B.stehen)}      // N12k4c2: im Becken Oberkörper ohne Beine, auch von vorn und hinten
  var SZ=e.sitzt&&window.AT3SITZSPIEL;if(SZ){var zr=re>=0?0:1,zs=SZ.zustand(e.id,true,performance.now(),0,0,zr),nz=SZ.fp(e.btyp,Math.abs(zu)/l>.7071?(zu<0?'hinten':'vorn'):'seite',zr,zs&&zs.halb);if(nz)return nz}      // N12i1c2: ganze Sitzbilder
+ if(!lauf&&!e.sitzt&&!BW7_AUS&&e.pz===3&&B.ausruhen!=null&&(B.ausruhen+1)*B.fw<=B.w)return besNr(e.btyp,B,'s',(re>=0?0:1)*16+B.ausruhen);      // BW7: Ausruhen (hockt) aus jeder Blickrichtung, das Vorn-/Hinten-Bild hat keine Hocke
  if(B.vh&&Math.abs(zu)/l>.7071)return besNr(e.btyp,B,'v',(zu<0?4:0)+(e.sitzt?3:lauf?FOLGE[Math.floor(a.weg/SCHRITT)&3]:0));
  var row=re>=0?0:1;if(e.sitzt)return besNr(e.btyp,B,'k',row*16+B.stehen);
+ if(!lauf&&!BW7_AUS&&e.pz===2){var sp=B.umschauen;if(sp!=null&&(sp+1)*B.fw<=B.w)return besNr(e.btyp,B,'s',row*16+sp+(Math.floor((performance.now()+((e.id|0)&1023))/900)&1))}      // BW7: Umschauen wie auf der Karte (gang.js lage: Kopf im Wechsel links/rechts alle 0,9 s), von der Seite
  return besNr(e.btyp,B,'s',row*16+(lauf?B.gehen+((Math.floor(a.weg*2/SCHRITT)+(e.id|0))%8):B.stehen))}
 // fehlende Blätter höchstens alle 0,3 s an die Karte melden (die bestellt beim Kampfkern wie für die Karte)
 function besWunsch(){var L=Object.keys(BFEHLT).map(Number),t=performance.now();BFEHLT={};if(!L.length&&!bwN)return;if(L.length&&t-bwT<300)return;bwT=t;bwN=L.length;

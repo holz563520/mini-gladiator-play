@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='085505d8', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e4dd2acb', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1064,7 +1064,8 @@ function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.
  if(P&&ku)name=P.name({kultur:ku,vor:h%8,fam:(h>>>3)%6});else{var N=t('person.namen').split('|');name=N[h%N.length]}
  var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return tsBes(k,bdBes(k,smBes(k,tfBes(k,{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1}))));      // N12k3c2: Pfleger und Gaffer der Tierschau      // N12k5c: Rolle in der Halle      // SB1b: Parkgast (parkgaeste.js)      // N12k4c1: Bad und Massage
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
-function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);$('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span><br><span class="leise">'+esc(I.zust)+'</span>'+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);      // N14b2
+function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);var zz=I.gast&&!/[?&]bw7=0/.test(location.search)&&window.AT3GEREDE&&!AT3GEREDE.TAUS&&I.zust===t('bes.gast.zust.'+(k.st===1?1:2))?'':I.zust;      // BW7: die feste Parkgast-Zeile („Strolling the park.“) entfällt, wenn „Doing now“ (BW6) darunter steht
+ $('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span>'+(zz?'<br><span class="leise">'+esc(zz)+'</span>':'')+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);      // N14b2
  window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});var nk=nahBes(k,I,R);if((!R||R.s||!redeGeht())&&!(nk&&R&&R.s))sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);      // GS3b: mit Nahaufnahme spricht die Person ihren Satz selbst
  if(R&&!R.s)redeLaden().then(function(ok){if(ok&&window.AT3SPIEL.angetippt==='besucher:'+k.id)besucherKarte(k)})}      // N14a: beim ersten Antippen Sätze nachladen
 // ── N14b1 The Crowd Ledger (crowdledger.js, Texte sprache/ledger-en.json, beides erst beim ersten Öffnen bzw. Antippen geladen): Liste aller Besucher mit Person aus

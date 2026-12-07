@@ -27,7 +27,8 @@ function ist(b){return !AUS&&!!b&&b.id===ID}
 // Gemüt: unterwegs froh oder ruhig (oder das Gemüt des Parkgasts v.gm, falls parkgaeste.js eins führt), knapp dran ungeduldig, danach nach dem Erlebten. Meldung:
 // Richtung | Gangwort << 4 (gang.js wort, weltkarte.js liest es wie bei den Zuschauern). Notausschalter ?bw3=0 (alles wie vorher).
 var BW3=!(root.location&&/[?&]bw3=0/.test(root.location.search||'')), BW3_PUFFER=40;
-function GANG(){if(root.AT3GANG)return root.AT3GANG;if(typeof module!=='undefined'&&module.exports)return require('./gang.js');
+function GANG(){if(!BW3)return null;if(root.AT3GANG)return root.AT3GANG;      // BW7: mit ?bw3=0 (oder ?bw0=0) kein gang.js
+if(typeof module!=='undefined'&&module.exports)return require('./gang.js');
  if(typeof importScripts==='function'){try{importScripts('gang.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3GANG||null}return null}
 function typ60(v){return(v.typ*3+v.id%3)%60}      // wie parkgaeste.js meld
 function grund(z,v){return typeof v.gm==='number'?v.gm&7:h100(z.seed>>>0,v.id,'gm')%100<35?1:0}

@@ -51,7 +51,8 @@ var V_WEG=1200, V_DRIN=300, V_PUFFER=400, V_TAKT=10, V_MAX=5400;      // SB12: V
 var SB12=!(root.location&&/[?&]sb12=0/.test(root.location.search||''));
 var BW3=!(root.location&&/[?&]bw3=0/.test(root.location.search||''));
 var BW3_RUHE=40, BW3_PUFFER=200, BW3_JEDES=3, BW3_NAH=12;      // BW3 Vorschläge (Regel 11): Restweg in Ticks je Feld (doppelt so lang wie 1 Feld/s), Puffer zusätzlich zu Schlange, V_DRIN und V_PUFFER
-function GANG(){if(root.AT3GANG)return root.AT3GANG;if(typeof module!=='undefined'&&module.exports)return require('./gang.js');
+function GANG(){if(!BW3)return null;if(root.AT3GANG)return root.AT3GANG;      // BW7: mit ?bw3=0 (oder ?bw0=0) kein gang.js
+if(typeof module!=='undefined'&&module.exports)return require('./gang.js');
  if(typeof importScripts==='function'){try{importScripts('gang.js'+((root.location&&root.location.search)||''))}catch(e){return null}return root.AT3GANG||null}return null}
 var LEN_O=256000, LEN_D=362039, VF=128;      // wie personen.js: Tempo 100 = 1 Feld/s
 var B_HIN=1, B_SCHLANGE=2, B_HINEIN=3, B_SITZT=4, B_HINAUS=5, B_HEIM=6, B_KEHRT=7, B_RAUS=8, ZUST=['','arrives','queues','enters','seated','leaves','home','turns','backs'];

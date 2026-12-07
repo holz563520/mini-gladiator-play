@@ -36,7 +36,8 @@ function besucher(M,seed,gs2){var r=zufall(seed),rnd=function(a,b){return a+r()*
 var GS2_AUS=/[?&]gs2=0/.test(G.location&&G.location.search||''),GS2_MITTEL=[52,40,48,58,64,70,76],GS2_REIHE=[3,1,2,0];
 function gs2An(w){return !GS2_AUS&&(!w||w.gs2!==0&&w.gs2!==false)}
 // gang.js ist im Hauptkern geladen; im Kampfkern holt figurbild.js es beim ersten Bedarf nach (Node-Tests: require)
-function GANG(){if(G.AT3GANG)return G.AT3GANG;try{if(typeof importScripts==='function'){var v=((G.location&&G.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';importScripts('gang.js?v='+v)}
+function GANG(){if(G.AT3GANG)return G.AT3GANG;if(/[?&]bw0=0/.test(G.location&&G.location.search||''))return null;      // BW7: ?bw0=0 lädt gang.js nirgends
+try{if(typeof importScripts==='function'){var v=((G.location&&G.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';importScripts('gang.js?v='+v)}
  else if(typeof require==='function')G.AT3GANG=require('./gang.js')}catch(e){if(!GANG.warn){GANG.warn=1;console.warn('gang.js fehlt, Haltung wie BW1',e)}}return G.AT3GANG||null}
 function hash32(s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function standNr(g){for(var i=0;i<STAND.length;i++)if(STAND[i].en===g.stand)return i;return 3}

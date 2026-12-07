@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='085505d8', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='e4dd2acb', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -830,7 +830,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   KAR.forEach(function(e,id){var p=karLage(e,t);L.push({art:'karren-ochse',id:id,x:p[0],y:p[1],dir:e.dir,geht:p[2],ob:e.ob|0,karte:{id:id,zust:e.zust,grund:e.grund,warte:e.warte||0},typ:'karren'})});
   if(!AR2B_AUS&&!AR2C2_AUS&&BESU.size){var B=BINFO,hc=B?hoeheBei(umX(Math.floor(B.cx)),Math.floor(B.cy)):null;if(hc==null)hc=cam.z;      // AR2c2: Zuschauer (Lage wie auf der Karte), Sitzende schauen zur Mitte
    BESU.forEach(function(e,id){var lg=besLage(e,id,t,B,hc);if(!lg)return;var hx=lg.th?lg.hx:0,hy=lg.th?lg.hy:0;if(lg.sitzt&&B&&!lg.th){hx=B.cx-lg.x;hy=B.cy-lg.y;var l=Math.hypot(hx,hy)||1;hx/=l;hy/=l}
-    L.push({art:'besucher',id:id,x:lg.x,y:lg.y,dir:e.dir|0,geht:lg.geht,typ:'besucher',btyp:e.typ,sitzt:lg.sitzt,hx:hx,hy:hy,dz:lg.dz||0,karte:{id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}})})}
+    L.push({art:'besucher',id:id,x:lg.x,y:lg.y,dir:e.dir|0,geht:lg.geht,typ:'besucher',btyp:e.typ,sitzt:lg.sitzt,hx:hx,hy:hy,dz:lg.dz||0,pz:e.pz|0,karte:{id:id,typ:e.typ,st:e.st,sp:e.sp,sitz:e.sitz}})})}
   if(RENNH&&RENNH.fp)RENNH.fp(RHAPI).forEach(function(h){L.push({art:'rennhund',id:h.id,x:h.x,y:h.y,dir:0,geht:h.lauf,lauf:h.lauf,r:h.r,k:h.k,dz:2,typ:'rennhund',karte:{rennhund:h.id,spur:h.k+1}})});      // N12k2c2: Rennhunde in First Person
   if(TWELT)TWELT.fp(L,opt);      // T2: Wildtiere in First Person (Lage wie auf der Karte)
   if(BUEHNE)L=L.concat(BUEHNE.fp(RHAPI));      // N12i2b: Bühnenfiguren und Obst in First Person
@@ -1093,7 +1093,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   wer:function(cx,cy){if(WZ_AKTIV()||glob||cam.lod>=STUFEN)return null;var p=personBei(cx,cy);if(p)return{art:'p',k:p};var b=besucherBei(cx,cy);if(b){var e=BESU.get(b.id);b.sitzt=!!(e&&e.sitzt);return{art:'b',k:b}}return null},      // N14b2: wer liegt unter dem Finger
   festRaster:function(an){FR_AUS=!an;FRAS=null;plan();return!FR_AUS},      // N12e0c: Raster der festen Bilder an/aus (Messung)
   besucherNahTest:function(s){var L=[];BN[s===4?4:2].forEach(function(v,typ){L.push({typ:typ,c:v.c})});return L},
-  besucherBild:function(t){var F=BFIG.get(t);return F?{w:F.w,h:F.h,p64:F.p64,vh:F.vh,fw:FK.w,fh:FK.h,ax:FK.ax,ay:FK.ay,vhN:FK.vhN||0,gehen:FK.gehen|0,stehen:FK.stehen|0}:null},      // AR2c1: für First Person (AR2c2)
+  besucherBild:function(t){var F=BFIG.get(t);return F?{w:F.w,h:F.h,p64:F.p64,vh:F.vh,fw:FK.w,fh:FK.h,ax:FK.ax,ay:FK.ay,vhN:FK.vhN||0,gehen:FK.gehen|0,stehen:FK.stehen|0,umschauen:FK.umschauen,ausruhen:FK.ausruhen}:null},      // BW7: Pausenspalten (BW1) auch für First Person
+       // AR2c1: für First Person (AR2c2)
   besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,tierwelt:function(){return TWELT},fest:festSetzen,
   geist:function(d){geistSetzen(d)},geistInfo:function(){return geist?{wege:geist.wege.length/3,bauten:geist.bauten.map(function(e){return e.art}),ok:geist.ok,hand:geist.hand,sicht:M.geistSicht|0,bilder:M.geistBilder|0}:null},      // N12fa
   festListe:function(){return FEST.map(function(e){return{art:e.art,x:e.x,y:e.y,r:e.r,anl:e.anl,sx:e.sx,sy:e.sy,bild:!!FBILD[e.art+':'+(e.r|0)]}})},

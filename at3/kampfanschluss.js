@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'');}catch(e){return '';}}   // L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2)=0/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
 // ---------- Kämpfer und Herkunft ----------
