@@ -36,6 +36,10 @@ function TFU(z){var T=root.AT3TIERFUTTER;if(T)return T.hatTiere(z)?T:null;if(/[?
  return T&&T.hatTiere(z)?T:null}
 function PBB(){return root.AT3PARKBETRIEB||(typeof module!=='undefined'&&module.exports?require('./parkbetrieb.js'):null)}   // B8: Ware der Buden (budenbetrieb.js über parkbetrieb.js)
 function BUD(){return /[?&]b8=0/.test(root.location&&root.location.search||'')?null:root.AT3BUDEN||(typeof module!=='undefined'&&module.exports?require('./budenbetrieb.js'):null)}
+// B10: Überschuss verkaufen und Handelsvertrag (handelskontor.js), Notausschalter ?b10=0
+function HK(){if(/[?&]b10=0/.test(root.location&&root.location.search||''))return null;if(root.AT3KONTOR)return root.AT3KONTOR;if(typeof module!=='undefined'&&module.exports)return require('./handelskontor.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('handelskontor.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3KONTOR||null}
+function kaufMelden(z,zelle,w,m){var e=z.ek;e.kq.push([e.knr++,zelle,MARKT[w],m]);if(e.kq.length>MAX_KQ)e.kq.shift()}      // B10: Menge negativ = Ware kommt auf den Markt
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 var TAG=12000, STAND=3, NW=6, M31=2147483647, WX=614400;
 // Vorschläge (Regel 11)
@@ -75,13 +79,13 @@ function hinweis(e,h){if(e.hin!==h){e.hin=h;e.zaehler++}}
 // N12b2a: Orte mit frischen Preisen (nach Abstand) und der Kauf in einem Ort: so viel, wie Platz, Ladung, Kasse und (mit Preisen) der halbe Gruppenvorrat
 // hergeben; zuerst die knappste Ware (kleinster Anteil am Soll). Preis je Einheit = Grundpreis × Marktfaktor, ohne Preise PREIS. Gold ganz (aufgerundet).
 function frisch(z){var e=z.ek,L=[];if(AUS2)return L;orte(z).forEach(function(o){var p=e.pr[o[0]];if(p&&p.tag>=e.tag-PR_ALT)L.push({o:o,pr:p})});return L}
-function kaufPlan(B,M,cap,kasse,d,pr,S){S=S||SOLL;var R=[],w;for(w=0;w<NW;w++)if(M[w])R.push(w);R.sort(function(a,c){return B[a]*S[c]-B[c]*S[a]||a-c});
+function kaufPlan(B,M,cap,kasse,d,pr,S,fr){S=S||SOLL;fr=fr||fracht;var R=[],w;for(w=0;w<NW;w++)if(M[w])R.push(w);R.sort(function(a,c){return B[a]*S[c]-B[c]*S[a]||a-c});
  var K=nul(),n=0,preis=0,leer=false,used={},pg=0;
  for(var q=0;q<R.length;q++){w=R[q];var m=Math.min(M[w],cap-n),u=PREIS[w];
   if(pr){if(pr.g[w]<0||!(pr.b[w]>0)){leer=true;continue}u=pr.b[w]*pr.p[w];var g=pr.g[w],rest=Math.floor(pr.v[w]*ANTEIL/100)-(used[g]||0),mv=Math.floor(Math.max(0,rest)/RUNDEN)*RUNDEN;if(mv<m){m=mv;leer=true}}
-  while(m>0&&Math.ceil(preis+m*u)+fracht(n+m,d)>kasse)m-=RUNDEN;
+  while(m>0&&Math.ceil(preis+m*u)+fr(n+m,d)>kasse)m-=RUNDEN;
   if(m<=0)continue;K[w]=m;n+=m;preis+=m*u;pg+=m*(pr?pr.p[w]:1);if(pr)used[pr.g[w]]=(used[pr.g[w]]||0)+m}
- return{K:K,n:n,d:d,pr:pr,leer:leer,kosten:n?Math.ceil(preis)+fracht(n,d):0,pf:n?Math.round(pg*100/n):100}}
+ return{K:K,n:n,d:d,pr:pr,leer:leer,kosten:n?Math.ceil(preis)+fr(n,d):0,pf:n?Math.round(pg*100/n):100}}
 // Einmal je Spieltag: Bedarf, Ort, Preis, Gold, Karawane.
 function planen(z){var e=z.ek,b=z.bau,L=lagerListe(z),w;
  if(!L.length)return hinweis(e,'no_store');
@@ -95,7 +99,7 @@ function planen(z){var e=z.ek,b=z.bau,L=lagerListe(z),w;
  var O=orte(z);if(!O.length)return hinweis(e,'no_town');
  var kasse=b.gold-RUECKLAGE,P=frisch(z),best=null,leer=false;
  if(!P.length){var o0=O[0];best=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,o0[2],o0[3]),null,S);best.o=o0}
- else{var C=P.map(function(x){var c=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,x.o[2],x.o[3]),x.pr,S);c.o=x.o;if(c.leer)leer=true;return c}),bn=0;
+ else{var C=P.map(function(x){var h=HK(),c=kaufPlan(B,M,cap,kasse,weit(z.war.sx,z.war.sy,x.o[2],x.o[3]),h?h.preise(z,x.o[0],x.pr):x.pr,S,h?function(n,d){return h.fracht(z,x.o[0],fracht(n,d))}:null);c.o=x.o;c.pr=x.pr;if(c.leer)leer=true;return c}),bn=0;
   C.forEach(function(c){if(c.n>bn)bn=c.n});
   C.forEach(function(c){if(!c.n||c.n*2<bn)return;if(!best||c.kosten*best.n<best.kosten*c.n)best=c})}   // gleich teuer: der nähere (Liste nach Abstand)
  if(!best||!best.n)return hinweis(e,leer&&kasse>=RUNDEN*2?'sold_out':'no_gold');
@@ -127,26 +131,29 @@ function abladen(z,f){var e=z.ek,W=WAR(),L=lagerListe(z),w,j,sum=0;
   if(m>0){var x=L.length?L[0].x:z.war.sx,y=L.length?L[0].y:z.war.sy;W.stapelNeu(z,x,y,w,m)}}
  e.n++;e.log.push([z.tick,f.o,sum]);if(e.log.length>MAX_LOG)e.log.shift();hinweis(e,'arrived');e.zaehler++}
 function schritt(z){var e=z.ek;if(!e||AUS||!z.war||!z.bau)return;
+ if(e.hk&&HK())HK().ankommen(z);      // B10: verkaufter Überschuss kommt am Markt an
  for(var i=e.f.length-1;i>=0;i--)if(!folgen(z,e.f[i])&&e.f[i].an<=z.tick){var f=e.f[i];e.f.splice(i,1);abladen(z,f)}
  var d=Math.floor(z.tick/TAG);if(d!==e.tag){e.tag=d;var TF=TFU(z);if(TF)TF.fressen(z,e);else if(e.tf){e.tf.b=0;e.tf.g=0;e.tf.hu=0}      // B9: Tiere fressen vor dem Einkauf
- planen(z);var BB=badB(z);if(BB){var bk=BB.einkauf(z);if(bk>0){e.gold+=bk;e.zaehler++}}      // N12k4c1: Badwaren
+ planen(z);if(HK()&&!HK().aus())HK().verkaufen(z,bauBedarf(z),TF?TF.soll(z):0,lagerListe(z),frisch(z));      // B10
+ var BB=badB(z);if(BB){var bk=BB.einkauf(z);if(bk>0){e.gold+=bk;e.zaehler++}}      // N12k4c1: Badwaren
  if(z.pbt&&z.kb&&PBB()&&PBB().budenTag){var wk=PBB().budenTag(z);if(wk>0){e.gold+=wk;e.zaehler++}}}}      // B8: Ware der Buden
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function Z(v){return typeof v==='number'&&isFinite(v)&&v>=-1&&v<=1e9}
-var ARTEN={einkauf:function(w){return !!w&&G(w.an,0,1)},
+var ARTEN={einkauf:function(w){return !!w&&(w.vk!=null||w.vt!=null?!!HK()&&HK().ok(w):G(w.an,0,1))},      // B10: vk, vt
  einkaufMarkt:function(w){if(!w)return false;if(w.bu)return !!BUD()&&BUD().ok(w);      /* B8 */if(w.quit!=null)return G(w.quit,0,M31);return G(w.tag,0,M31)&&Array.isArray(w.l)&&w.l.length%PR_N===0&&w.l.length<=PR_N*ORTE&&w.l.every(Z)}};
 function befehl(z,w,art){if(AUS||!z.war)return;
  if(art==='einkaufMarkt'&&w.bu){if(BUD())BUD().befehl(z,w);return}      // B8
  if(art==='einkaufMarkt'){var e=z.ek;if(!e||AUS2)return;if(w.quit!=null){e.quit=Math.max(e.quit,w.quit);while(e.kq.length&&e.kq[0][0]<=e.quit)e.kq.shift();return}
   var L=w.l;for(var i=0;i+PR_N<=L.length;i+=PR_N){var zl=L[i],o=ortVon(z,zl);if(!o)continue;var x={tag:w.tag,b:[],p:[],v:[],g:[]};
    for(var j=0;j<NW;j++){x.b.push(L[i+1+j]);x.p.push(L[i+1+NW+j]);x.v.push(L[i+1+2*NW+j]);x.g.push(L[i+1+3*NW+j])}e.pr[zl]=x}return}
+ if(w.vk!=null||w.vt!=null){if(z.ek&&HK())HK().befehl(z,w,orte(z));return}      // B10
  if(w.an){if(!z.ek)z.ek=neu()}else z.ek=null}
-function abdruck(e,f){var w;f(e.tag);f(e.nr);f(e.gold);f(e.n);f(e.zaehler);for(w=0;w<NW;w++)f(e.gek[w]);if(e.tf)f(-909),f(e.tf.fr),f(e.tf.fe),f(e.tf.hu),f(e.tf.b),f(e.tf.g);f(e.f.length);
+function abdruck(e,f){var w;f(e.tag);f(e.nr);f(e.gold);f(e.n);f(e.zaehler);for(w=0;w<NW;w++)f(e.gek[w]);if(e.tf)f(-909),f(e.tf.fr),f(e.tf.fe),f(e.tf.hu),f(e.tf.b),f(e.tf.g);if(e.hk&&HK())HK().abdruck(e.hk,f);f(e.f.length);
  e.f.forEach(function(x){f(x.nr);f(x.o);f(x.ab);f(x.an);f(x.k);for(w=0;w<NW;w++)f(x.m[w]);if(x.ri>=0){f(x.ri);f(x.rk);f(x.ep)}});f(e.log.length);e.log.forEach(function(l){f(l[0]);f(l[1]);f(l[2])})}
 function stand(e){return{format:STAND,tag:e.tag,nr:e.nr,gold:e.gold,n:e.n,hin:e.hin,zaehler:e.zaehler,gek:e.gek.slice(),log:e.log.map(function(l){return l.slice()}),
  f:e.f.map(function(x){return[x.nr,x.o,x.ab,x.an,x.k].concat(x.m,[x.pf,x.ri,x.rk,x.ep])}),
- pr:Object.keys(e.pr).map(function(k){var p=e.pr[k];return[+k,p.tag].concat(p.b,p.p,p.v,p.g)}),tf:e.tf?[e.tf.fr,e.tf.fe,e.tf.hu,e.tf.b,e.tf.g]:undefined}}      // B9: Futter
-var HIN={'':1,no_store:1,busy:1,stocked:1,no_room:1,no_town:1,no_gold:1,ordered:1,arrived:1};
+ pr:Object.keys(e.pr).map(function(k){var p=e.pr[k];return[+k,p.tag].concat(p.b,p.p,p.v,p.g)}),hk:e.hk&&HK()?HK().stand(e.hk):undefined,tf:e.tf?[e.tf.fr,e.tf.fe,e.tf.hu,e.tf.b,e.tf.g]:undefined}}      // B9: Futter
+var HIN={'':1,no_store:1,busy:1,stocked:1,no_room:1,no_town:1,no_gold:1,ordered:1,arrived:1,sold_out:1};      // B10: sold_out fehlte, ein Stand mit leergekauften Märkten verlor beim Laden den Verwalter
 function ausStand(d){if(!d||(d.format!==STAND&&d.format!==2&&d.format!==1)||!G(d.tag,-1,M31)||!G(d.nr,1,M31)||!G(d.gold,0,M31)||!G(d.n,0,M31)||!G(d.zaehler,0,4294967295)||!HIN[d.hin]||
   !Array.isArray(d.gek)||d.gek.length!==NW||!Array.isArray(d.f)||d.f.length>MAX_F||!Array.isArray(d.log)||d.log.length>MAX_LOG)return null;
  var e=neu(),i,w;e.tag=d.tag;e.nr=d.nr;e.gold=d.gold;e.n=d.n;e.hin=d.hin;e.zaehler=d.zaehler;
@@ -159,6 +166,7 @@ function ausStand(d){if(!d||(d.format!==STAND&&d.format!==2&&d.format!==1)||!G(d
  if(d.pr!=null){if(!Array.isArray(d.pr)||d.pr.length>ORTE*4)return null;for(i=0;i<d.pr.length;i++){var r_=d.pr[i];if(!Array.isArray(r_)||r_.length!==2+4*NW||!G(r_[0],0,M31)||!G(r_[1],-M31,M31)||!r_.slice(2).every(Z))return null;
   e.pr[r_[0]]={tag:r_[1],b:r_.slice(2,2+NW),p:r_.slice(2+NW,2+2*NW),v:r_.slice(2+2*NW,2+3*NW),g:r_.slice(2+3*NW)}}}
  if(d.tf!=null){var tf=d.tf;if(!Array.isArray(tf)||tf.length!==5||!tf.every(function(v){return G(v,0,M31)}))return null;e.tf={fr:tf[0],fe:tf[1],hu:tf[2],b:tf[3],g:tf[4]}}      // B9
+ if(d.hk!=null&&HK()){var hk=HK().ausStand(d.hk);if(!hk)return null;e.hk=hk}      // B10
  return e}
 // Nachricht an den Hauptkern (mit der Warenmeldung): Hinweis, Fahrten mit Ortsname und Restzeit, letzte Ankünfte, Summen.
 function meld(z){var e=z.ek;if(!e)return null;function nm(o){var r=ortVon(z,o);return r?r[4]:''}
@@ -166,12 +174,12 @@ function meld(z){var e=z.ek;if(!e)return null;function nm(o){var r=ortVon(z,o);r
   f:e.f.map(function(x){return{name:nm(x.o),an:x.an,rest:Math.max(0,x.an-z.tick),k:x.k,m:x.m.slice(),pf:x.pf,reise:x.ri>=0}}),
   tag:e.tag,waren:MARKT,frage:AUS2?[]:orte(z).filter(function(o){var p=e.pr[o[0]];return !p||p.tag<e.tag}).map(function(o){return o[0]}),
   bau:e.bh===undefined?(e.bh=bauBedarf(z)):e.bh,      // N12b2c: Bedarf des Bauherrn (beim Laden einmal gerechnet)
-  kauf:e.kq.map(function(q){return q.slice()}),markt:markt(z),tf:TFU(z)?TFU(z).meld(z,e):null,bu:z.pbt&&z.pbt.bu&&BUD()?BUD().meld(z):null,      // B9: Futter der Tiere
+  kauf:e.kq.map(function(q){return q.slice()}),markt:markt(z),tf:TFU(z)?TFU(z).meld(z,e):null,bu:z.pbt&&z.pbt.bu&&BUD()?BUD().meld(z):null,hk:HK()?HK().meld(z,orte(z)):null,      // B9: Futter der Tiere
   log:e.log.map(function(l){return{tick:l[0],name:nm(l[1]),m:l[2]}})}}
 // Kurzbericht für die Anzeige: Zahl der Orte mit frischen Preisen, günstigster (Mittel der Faktoren der gebrauchten Waren Bretter, Stein, Wasser, Mahlzeiten)
 function markt(z){var P=frisch(z);if(!P.length)return null;var b=null,bp=0;P.forEach(function(x){var s=0,c=0;for(var w=0;w<4;w++)if(x.pr.g[w]>=0){s+=x.pr.p[w];c++}
   var p=c?s/c:1;if(!b||p<bp){b=x;bp=p}});return{n:P.length,name:b.o[4],p:Math.round(bp*100)/100}}
-var EK={MARKT:MARKT,PR_ALT:PR_ALT,ANTEIL:ANTEIL,PR_N:PR_N,TAG:TAG,SOLL:SOLL,SCHWELLE:SCHWELLE,KARAWANE:KARAWANE,PREIS:PREIS,FRACHT:FRACHT,RUECKLAGE:RUECKLAGE,UMKREIS:UMKREIS,ORTE:ORTE,UMWEG:UMWEG,TEMPO:TEMPO,LADEN:LADEN,
+var EK={weit:weit,kaufMelden:kaufMelden,MARKT:MARKT,PR_ALT:PR_ALT,ANTEIL:ANTEIL,PR_N:PR_N,TAG:TAG,SOLL:SOLL,SCHWELLE:SCHWELLE,KARAWANE:KARAWANE,PREIS:PREIS,FRACHT:FRACHT,RUECKLAGE:RUECKLAGE,UMKREIS:UMKREIS,ORTE:ORTE,UMWEG:UMWEG,TEMPO:TEMPO,LADEN:LADEN,
  MAX_F:MAX_F,EK_BIT:EK_BIT,bauBedarf:bauBedarf,sollVon:sollVon,aus4:function(a){AUS4=!!a},ziel:ziel,letzteMeile:letzteMeile,reisen:reisen,ARTEN:ARTEN,neu:neu,befehl:befehl,schritt:schritt,planen:planen,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,fahrzeit:fahrzeit,fracht:fracht,
  get AUS(){return AUS},aus:function(a){AUS=!!a}};
 if(typeof module!=='undefined'&&module.exports)module.exports=EK;else root.AT3EINKAUF=EK;

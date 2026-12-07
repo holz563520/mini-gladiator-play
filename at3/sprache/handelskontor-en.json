@@ -1,0 +1,12 @@
+{
+"titel":"Trade:",
+"vk.1":"The steward sells what nobody will ever use.",
+"vk.0":"The steward keeps everything. He has started naming the boards.",
+"vkKnopf.1":"Stop selling surplus",
+"vkKnopf.0":"Sell surplus",
+"fahrt":"Caravan to {ort}: {liste}, for {g} gold, sold {wann}",
+"summe":"Sold so far: {m} goods in {n} caravans for {g} gold.",
+"vertrag":"Trade contract with {ort}: never above the usual price, half the freight, {t} day(s) left. Signed in wine.",
+"angebot":"Trade contract ({k} gold, {t} days): never above the usual price and half the freight. With whom?",
+"arm":"A trade contract costs {k} gold. The merchants have seen your treasury and are still laughing."
+}

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='31c068c0', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='cc201777', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -737,7 +737,8 @@ function einkaufMarkt(E){if(!N12B2||!E||!KARTE)return;
 function budenNeu(bu){skript('budenbetrieb.js','AT3BUDEN').then(function(B){B=window.AT3BUDEN;B.hole(holeJson);if(N12B2)B.frage(bu,KERN,KARTE)}).catch(function(){})}
 function budenKarte(e){var bu=WAREN&&WAREN.ek&&WAREN.ek.bu,i=e.info;if(!bu||!window.AT3BUDEN||!i||!i.kb||i.haus||i.baustelle!=null)return false;var kb=window.AT3SPIEL.komplett,A=[];
  if(kb&&kb.bauten)kb.bauten.forEach(function(b,n){if(b.id===i.id)A.push(n)});var r=window.AT3BUDEN.karte(bu,i.id,A);if(!r)return false;window.AT3SPIEL.angetippt='bude:'+i.id;$('karte').innerHTML=r.html;sprich(r.text);return true}
-function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);if(WAREN&&WAREN.ek&&WAREN.ek.bu)budenNeu(WAREN.ek.bu);if(WAREN&&WAREN.apo&&window.AT3APOUI)window.AT3APOUI.neu(WAREN.apo,KERN,KARTE);      // N15e3a: Apotheke
+function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);if(WAREN&&WAREN.ek&&WAREN.ek.bu)budenNeu(WAREN.ek.bu);if(WAREN&&WAREN.ek&&WAREN.ek.hk&&!window.AT3KONTOR)skript('handelskontor.js','AT3KONTOR').then(function(){window.AT3KONTOR.hole(holeJson)}).catch(function(){});      // B10
+ if(WAREN&&WAREN.apo&&window.AT3APOUI)window.AT3APOUI.neu(WAREN.apo,KERN,KARTE);      // N15e3a: Apotheke
  window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen();plZeigen()}
 // B0 Parkleiste (parkleiste.js): Gold, Mahlzeiten und Wasser in Tagen, Ruhm, Arbeitsstätten; Antippen öffnet die Warenliste. Notausschalter ?b0=0
 var PL=null;function plZeigen(j){if(!PL&&window.AT3PARKLEISTE&&$('parkLeiste'))PL=window.AT3PARKLEISTE.neu({el:$('parkLeiste'),t:t,esc:esc,
@@ -784,10 +785,11 @@ function warenZeigen(){var W=WAREN,e=$('warenLeiste');if(!W||!W.an){e.textConten
    for(var bit=1;bit<=128;bit*=2)if(KT.hin&bit)h+='<p class="karte">'+esc(t('ketten.hin.'+bit))+'</p>'}}
  if(W.ek)h+=einkaufHtml(W.ek,NW);      // N12b1: Verwalter und Karawanen
  if(W.ek&&W.ek.bu&&window.AT3BUDEN)h+=window.AT3BUDEN.zeile(W.ek.bu);      // B8
+ if(W.ek&&W.ek.hk&&window.AT3KONTOR)h+=window.AT3KONTOR.zeile(W.ek.hk,function(w){return t('ware.'+w)},function(an){return t('einkauf.wann',{tag:Math.floor(an/12000)+1,h:('0'+Math.floor((an%12000)*24/12000)).slice(-2)})});      // B10: Überschuss und Handelsvertrag
  if(window.AT3RUESTUI)h+=window.AT3RUESTUI.zeile();      // B6
  if(W.apo&&window.AT3APOUI)h+=window.AT3APOUI.zeile(W.apo);      // N15e3a: Apotheke
  for(i=0;i<W.block.length&&i<6;i++){var b=W.block[i];h+='<p class="karte"><a href="#" data-geh="'+b[2]+','+b[3]+'">'+esc(t('waren.baustelle',{n:b[0]}))+'</a> '+esc(t('waren.block.'+b[1]))+'</p>'}
- e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-geh]'),function(a){a.onclick=function(ev){ev.preventDefault();var q=a.dataset.geh.split(',');KARTE.geh(+q[0]+.5,+q[1]+.5,0)}});if(window.AT3APOUI)window.AT3APOUI.binden();if(window.AT3RUESTUI)window.AT3RUESTUI.binden()}
+ e.innerHTML=h;[].forEach.call(e.querySelectorAll('[data-geh]'),function(a){a.onclick=function(ev){ev.preventDefault();var q=a.dataset.geh.split(',');KARTE.geh(+q[0]+.5,+q[1]+.5,0)}});if(window.AT3APOUI)window.AT3APOUI.binden();if(window.AT3RUESTUI)window.AT3RUESTUI.binden();if(window.AT3KONTOR)window.AT3KONTOR.binden(e,KERN)}
 // Arbeiter antippen: Name, Aufgabe, Last, Fähigkeiten; zwei Schalter für die Rollen (Eingreifen von Hand, sonst Automatik)
 // G8: Fähigkeiten f2–f6 und hungrig/durstig kommen gepackt (fa, fb) aus dem Weltkern
 function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(k.zust===4?'w':k.zust===0?0:k.auf)),fa=k.fa|0,fb=k.fb|0,hu=fb>>7,last=k.last?t('person.last',{m:k.last>>4,w:t('ware.'+((k.last&15)-1))}):'';

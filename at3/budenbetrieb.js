@@ -42,12 +42,13 @@ function bedarf(z,P,gaeste){var D=nul(NW),B=z.kb.bauten;function reihe(L,rest){L
  reihe(P.bud.essen,Math.ceil(gaeste*P_ESSEN/100));reihe(P.bud.trinken,Math.ceil(gaeste*P_TRINKEN/100));
  REIHE.forEach(function(id){if(BUDE[id]!=null)reihe(P.mehr.filter(function(a){return B[a].id===id}),Math.ceil(gaeste*MEHR[id].p/100))});return D}
 // Günstigster Ort für m Einheiten der Gruppe g: [Faktor, Zelle oder -1]
-function markt(t,tag,g,m){var b=null,da=false;Object.keys(t.pr).forEach(function(k){var x=t.pr[k];if(x.tag<tag-PR_ALT)return;da=true;if(!(x.p[g]>0)||x.v[g]*ANTEIL<m*100)return;if(!b||x.p[g]<b[0])b=[x.p[g],+k]});
+function markt(z,t,tag,g,m){var b=null,da=false,HK=root.AT3KONTOR||(typeof module!=='undefined'&&module.exports?require('./handelskontor.js'):null);Object.keys(t.pr).forEach(function(k){var x=t.pr[k];if(x.tag<tag-PR_ALT)return;da=true;if(!(x.p[g]>0)||x.v[g]*ANTEIL<m*100)return;var p=HK&&HK.vertrag(z,+k)?Math.min(1,x.p[g]):x.p[g];if(!b||p<b[0])b=[p,+k]});      // B10: Handelsvertrag
+
  return b||[da?FERN:1,-1]}
 // Einkauf: einmal je Spieltag (einkauf.js) und wenn eine Bude dazukommt (schritt). Gibt die Kosten zurück und zieht sie selbst ab.
 function einkauf(z,P,gaeste){if(!aktiv(z))return 0;var t=T(z),D=bedarf(z,P,gaeste),M=nul(NW),tag=tagVon(z),kosten=0,arm=0,fern=0,w;
  for(w=0;w<NW;w++){var W=WARE[w];if(!D[w]||t.vor[w]>=D[w])continue;var m=Math.ceil((D[w]*VORRAT/100-t.vor[w])/W[3]);if(m<=0)continue;
-  var o=markt(t,tag,W[1],m),je=W[2]*o[0],kann=Math.floor((z.bau.gold-kosten)/je);if(kann<m){m=Math.max(0,kann);arm=1}if(!m)continue;
+  var o=markt(z,t,tag,W[1],m),je=W[2]*o[0],kann=Math.floor((z.bau.gold-kosten)/je);if(kann<m){m=Math.max(0,kann);arm=1}if(!m)continue;
   kosten+=Math.ceil(m*je);if(kosten>z.bau.gold){kosten-=Math.ceil(m*je);arm=1;continue}
   if(o[1]>=0){t.pr[o[1]].v[W[1]]=Math.max(0,t.pr[o[1]].v[W[1]]-m);t.kq.push([t.knr++,o[1],w,m]);if(t.kq.length>MAX_KQ)t.kq.shift()}else if(o[0]>1)fern=1;
   M[w]=m;t.vor[w]+=m*W[3]}

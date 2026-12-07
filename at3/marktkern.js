@@ -160,7 +160,7 @@ function bnVon(k,W){return W.map(function(w){if(!S||!SD||!S.ban||!SD.VB)return 0
 function ewVon(k){if(!S||!S.ini[k])return -1;var o=k*6,s=0;for(var i=0;i<6;i++)s+=Math.max(0,S.je[o+i]*(i?1:.5));return Math.round(s*M.f[k])}
 function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z);if(k<0)return;if(!H)vor(k);else if(!M.hat[k])return;var I=MK.ekInfo(MD,M,k,f.waren);I.zelle=z;I.k=k;I.pw=pwVon(k,f.waren);I.bn=bnVon(k,f.waren);I.ew=ewVon(k);L.push(I)});
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
-function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
+function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);if(+l[i+2]<0){var vg=MD.wg[String(l[i+1])];if(vg!=null)MK.vorratDazu(M,k,vg,-l[i+2])}else ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
 function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
  I.art='markt';I.id=f.id;I.gen=g;if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;if(VL)I.verlauf=PR.verlauf(VL,MD,f.k);   // N15d2: Preiskurve
  if(H){var X=HA.info(HD,MD,H,f.k);I.gruppen.forEach(function(x){var e=X.gruppen[x.id];x.ein=e?e.ein:0;x.aus=e?e.aus:0});delete X.gruppen;I.handel=X}antwort(I)}
