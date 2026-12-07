@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='5e26dabc', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='2addf121', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1589,6 +1589,7 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
 window.AT3SPIEL={lwWild:function(d){lwWild(d)},      // L3b3: nur für Tests (eingespielte Wildtiere)
+ lf:{anschluss:function(){return anschluss()},V:V},      // L3b4: Kampfkern für die Käfigbilder gefangener Löwen (loewe-kaefig.js)
  zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:kenn})},zwinger:function(){zwingerKarte()},reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  masterVorschlag:function(){return mpkVorschlag()},masterHolen:function(){mpkHolen()},      // N12d2c1: Anschlussstelle nächste Stufe für N12f/N12e3, Prüfhaken

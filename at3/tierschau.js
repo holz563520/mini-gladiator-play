@@ -189,6 +189,11 @@ function kFragen(){if(KFRAGT||!KO||!KO.kern||!KO.kern.leute)return;KFRAGT=true;K
 function kTakt(){if(AUS_C)return;var j=Date.now();if(KSICHT||KKARTE?j-KLETZT>=2000:j-KLETZT>=6000)kFragen()}
 // Lage jedes Tiers dieses Baus zur Weltuhr tk: [{c, t, p (tierLage), e (Bau)}]
 function tiereVon(e,tk){var L=lage(e.bau,e.dreh),R=[];if(!L)return R;L.kaefige.forEach(function(c){var t=e.p[c.id];if(!t)return;R.push({c:c,t:t,p:tierLage(c,t,tk,fenster(L,e.p,e.a,tk,c.id)),e:e,L:L})});return R}
+// L3b4 (LOEWE_FAHRPLAN.md): gefangene Löwen (heute die einzige gefangene Katze, wildfang.js) mit eigenem echten Bild aus loewe-kaefig.js (beim ersten Löwen
+// nachgeladen), bis dahin das Ersatzbild. Notausschalter ?l3b4=0
+var LWK_AUS=/[?&]l3b4=0/.test((root.location&&root.location.search)||''),LWK_LADE=false;
+function lwkBild(A,t,links){if(LWK_AUS||t.art!=='katze')return null;if(root.AT3LOEWEKAEFIG)return root.AT3LOEWEKAEFIG.kaefigBild(A,t,links);if(LWK_LADE||!root.document)return null;LWK_LADE=true;
+ var s=document.createElement('script');s.src='loewe-kaefig.js'+(root.location.search||'');s.onload=function(){if(KLA)KLA.plan()};document.head.appendChild(s);return null}
 // Zeichnen (weltkarte.js ruft je Bild): true = ein Tier im Bild geht (weiter zeichnen)
 function malen(A,CX,CY,Z,W,H){KLA=A;KTIERE=[];KSICHT=false;if(AUS_C||!KD||!KD.L)return false;var cam=A.cam(),tk=A.tick(),g=A.g,geht=false,t=performance.now();
  for(var a=0;a<KD.L.length;a++){var e=KD.L[a],L=lage(e.bau,e.dreh);if(!L)continue;var mx=e.x+L.w/2,my=e.y+L.h/2;mx+=Math.round((cam.x-mx)/A.WX)*A.WX;
@@ -197,7 +202,7 @@ function malen(A,CX,CY,Z,W,H){KLA=A;KTIERE=[];KSICHT=false;if(AUS_C||!KD||!KD.L)
   tiereVon(e,tk).forEach(function(q){var p=q.p,X=e.x+p.x/16,Y=e.y+p.y/16;X+=Math.round((cam.x-X)/A.WX)*A.WX;
    var schlaf=p.act==='sleep'||p.act==='rest'||p.act==='lie'||p.act==='sphinx',hops=p.act==='bars'||p.act==='rear'||p.act==='charge'||p.act==='swipe';
    var sx=((X-Y)*32-CX)/Z+W/2,sy=((X+Y)*16-h*8-CY)/Z+H/2-((p.geht&&((Math.floor(t/110)+q.c.id.length)&1))||(hops&&((Math.floor(t/260))&1))||(p.act==='eat'&&((Math.floor(t/400))&1))?1:0);
-   if(sx<-40||sx>W+40||sy<-40||sy>H+48)return;if(p.geht||hops)geht=true;var B=kBild(A,q.t.art,(p.dx-p.dy)<0),bw=Math.max(1,Math.round(B.w/Z)),bh=Math.max(1,Math.round(B.h*(schlaf?.7:1)/Z));
+   if(sx<-40||sx>W+40||sy<-40||sy>H+48)return;if(p.geht||hops)geht=true;var B=lwkBild(A,q.t,(p.dx-p.dy)<0)||kBild(A,q.t.art,(p.dx-p.dy)<0),bw=Math.max(1,Math.round(B.w/Z)),bh=Math.max(1,Math.round(B.h*(schlaf?.7:1)/Z));
    g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-bh+1/Z),bw,bh);KTIERE.push({sx:sx,sy:sy,q:q})})}
  return geht}
 function bei(A,cx,cy){var cv=A.cv,r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;

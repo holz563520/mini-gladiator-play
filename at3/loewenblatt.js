@@ -6,8 +6,8 @@
 'use strict';
 (function(G){
 var F=3.5,CMPX=8.2,SORTE='masai',SEED=0x4c4f45;      // F: Vergrößerung beim Malen; CMPX: Zentimeter je Bildpunkt auf der Karte (Reh der Kartei: 70 cm Schulterhöhe ≈ 9 Punkte)
-function katze(weib){var K=G.KATZE,D=K.create(SORTE,SEED+(weib?1:0)),A=D.appearance;
- if(weib){A.mane=.01;D.height=Math.round(D.height*.88);D.length=Math.round(D.length*.9);D.sex='Female';}else A.mane=1.1;      // Löwin ohne Mähne, etwas kleiner
+function katze(weib,eigen){var K=G.KATZE,D=K.create(SORTE,eigen!=null?(eigen>>>0):SEED+(weib?1:0)),A=D.appearance;
+ if(weib){A.mane=.01;D.height=Math.round(D.height*.88);D.length=Math.round(D.length*.9);D.sex='Female';}else A.mane=eigen!=null?.8+((eigen>>>0)%41)/100:1.1;      // Löwin ohne Mähne, etwas kleiner; L3b4: Mähne je Löwe .8–1.2
  return D;}
 function bild(D,face,pal,nah){var K=G.KATZE,a=K.actor(D,'stand'),sz=K.szOf(D,K.shapeOf(D)),k=F/CMPX*K.CM,RW=Math.ceil(150*sz*k/F)*F+20,RH=Math.ceil(80*sz*k/F)*F+12,
   c=new G.OffscreenCanvas(RW,RH),g=c.getContext('2d'),qw=Math.ceil(RW/F),qh=Math.ceil(RH/F),q=new G.OffscreenCanvas(qw,qh),kq=q.getContext('2d',{willReadFrequently:true}),FX=RW/2,FY=RH-6;
@@ -19,10 +19,11 @@ function bild(D,face,pal,nah){var K=G.KATZE,a=K.actor(D,'stand'),sz=K.szOf(D,K.s
  if(x1<0)return null;var w=x1-x0+1,h=y1-y0+1,p64=new Uint8Array(w*h);
  for(y=0;y<h;y++)for(x=0;x<w;x++)p64[y*w+x]=m[(y0+y)*qw+x0+x];
  return{w:w,h:h,ax:Math.round(FX/F)-x0,ay:Math.min(h-1,Math.round(FY/F)-y0),p64:p64}}
-// wunsch {palette} → {bilder:[4 Bilder], sorte, ms}
+// wunsch {palette} → {bilder:[4 Bilder], sorte, ms}. L3b4 (gefangene Löwen, loewe-fang.js): wunsch {seed, weib} → nur dieser eine Löwe, 2 Bilder (rechts, links),
+// Fell und Mähne aus seinem Seed (KATZE.create), gleicher Seed = gleiches Bild.
 function blatt(S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error('OffscreenCanvas fehlt');if(!G.KATZE||!G.KATZE.draw)throw new Error('KATZE.draw fehlt');
  var t0=G.performance.now(),palName=(w&&w.palette)||S64.PALETTE,pal=function(r,g,b){return S64.naechste(r,g,b,palName)},nah={},aus=[];
- [0,1].forEach(function(weib){var D=katze(weib);[1,-1].forEach(function(face){var b=bild(D,face,pal,nah);if(!b)throw new Error('leer');aus.push(b)})});
+ (w&&w.seed!=null?[w.weib?1:0]:[0,1]).forEach(function(weib){var D=katze(weib,w&&w.seed!=null?w.seed:null);[1,-1].forEach(function(face){var b=bild(D,face,pal,nah);if(!b)throw new Error('leer');aus.push(b)})});
  return{bilder:aus,sorte:SORTE,ms:Math.round(G.performance.now()-t0)}}
 G.AT3Loewenblatt={blatt:blatt,SORTE:SORTE,CMPX:CMPX};
 })(typeof self!=='undefined'?self:globalThis);
