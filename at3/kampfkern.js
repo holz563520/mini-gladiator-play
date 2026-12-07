@@ -248,8 +248,10 @@ function talentMarke(c,T,M){var k=c.getContext('2d'),s='T'+T,f=KK.TALENTFARBE[Ma
 function leuteFigur(g0,M){var g=JSON.parse(JSON.stringify(g0)),tuch=g.tuch,tal=g.talent;delete g.tuch;delete g.talent;if(tal!=null)g.potential=tal;delete g.appearance;M.ensureIdentity&&M.ensureIdentity(g);g.appearance=Object.assign({},g.appearance||{},tuch?{cloth:tuch}:{});return {g:g,tal:tal};}
 KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[];
  try{(w&&w.gs||[]).slice(0,4).forEach(function(g0){if(!g0||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
-  try{var f0=leuteFigur(g0,M),g=f0.g,tal=f0.tal;
-   var c1=new G.OffscreenCanvas(80,100);M.renderPortrait(c1,g,{unarmored:true});if(tal!=null)talentMarke(c1,tal,M);
+  try{var f0=leuteFigur(g0,M),g=f0.g,tal=f0.tal,pb=null;
+   // PB1: einfache Fassung im Minibild (portraitbild.js): Kleidfarbe nach Stand, Hintergrundton, Kopfbedeckung grob; ?pb1=0 bzw. ohne Katalog wie vorher
+   if(!G.AT3PORTRAIT&&imWorker)try{importScripts('portraitbild.js?v='+v)}catch(e){}if(G.AT3PORTRAIT)try{pb=G.AT3PORTRAIT.miniVorher(g,w)}catch(e){pb=null}
+   var c1=new G.OffscreenCanvas(80,100);M.renderPortrait(c1,g,{unarmored:true});if(pb)try{G.AT3PORTRAIT.miniNachher(c1,pb)}catch(e){}if(tal!=null)talentMarke(c1,tal,M);
    var c2=new G.OffscreenCanvas(48,84),k=c2.getContext('2d');M.renderSimpleFigure(k,{g:g,team:0,ownCloth:true,x:24,y:78,z:0,a:0,energy:100,ammo:0,index:0,baseX:0,baseY:0,state:'idle',moveSpeed:0,phase:0});
    aus.push({gesicht:c1.transferToImageBitmap(),figur:c2.transferToImageBitmap(),haut:g.appearance.skin||'',tuch:g.appearance.cloth||''});}catch(e){aus.push(null);}});}
  finally{M.s.rng=rng;}

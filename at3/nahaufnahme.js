@@ -40,8 +40,13 @@ function hemd(farbe,haut,schatten){var c=/^#[0-9a-f]{6}$/i.test(farbe||'')?farbe
 function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}
  if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
  // Zeit ab 5 s: der langsame Zug ins Bild aus 1.0 ist dann fertig, zoom so, dass ein Bildpunkt genau 2 × 2 groß ist
- mitLeinwand(function(){FS.paint(k,W,H,{g:g,mood:w.mood||'calm',yaw:+w.yaw||0,talk:+w.talk||0,clear:true,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),under:hemd(g.appearance.cloth,g.appearance.skin,g.appearance.shade)},t+5)});
- k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore();
+ // PB1: Ausstattung nach Stand und Beruf (portraitbild.js, erst hier geladen); ohne sie (?pb1=0, Katalog fehlt) schlichtes Hemd und dunkler Hintergrund wie GS3a
+ if(!root.AT3PORTRAIT&&typeof root.importScripts==='function')try{root.importScripts('portraitbild.js?v='+(((root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''))}catch(e){}
+ var P=null;try{P=root.AT3PORTRAIT&&root.AT3PORTRAIT.nahOpt(g,w,M)}catch(e){P=null}
+ mitLeinwand(function(){FS.paint(k,W,H,{g:P?P.g:g,mood:w.mood||'calm',yaw:+w.yaw||0,talk:+w.talk||0,clear:true,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),
+  under:P?P.under:hemd(g.appearance.cloth,g.appearance.skin,g.appearance.shade),onHead:P?P.onHead:undefined,sink:P?P.sink:0,tilt:P?P.tilt:0},t+5)});
+ if(P)P.nach(k,W,H);
+ else{k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore()}
  return CV.transferToImageBitmap()}
 if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male};return}
 
