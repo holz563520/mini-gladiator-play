@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='29b200a3', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='615b70c9', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -1085,6 +1085,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   wildBlatt:function(art,L){wildBlatt(art,L);return !!WBL[art]},wildArten:function(){return WART.slice()},      // L3b3
   rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
+  tun:(window.AT3KARTE.tun=function(art,id){var e=null,i;if(art==='person')e=PER.get(id);else if(art==='besucher')e=BESU.get(id);else{for(i=0;i<VKL.length;i++)if(VKL[i].platz===id){e=VKL[i];break}
+   if(!e)return null;var g=((e.m>>>27)&15)-1;if(e.platz<0)g=-1;return{gm:0,pz:0,tat:0,ga:g<0&&e.m&4?9:g,sold:!!(e.m&4),geht:vkTempo>0&&!!(e.vx||e.vy)&&(performance.now()-vkT)*.02*vkTempo<e.rest}}
+   return e?{gm:e.gm|0,pz:e.pz|0,ga:e.ga==null?-1:e.ga,tat:e.tat|0,st:e.st,geht:e.px!==e.px0||e.py!==e.py0}:null}),      // BW6: was die angetippte Figur gerade tut (gerede.js „Doing now“), nur lesen
   punktBei:function(cx,cy){if(glob||cam.lod>=STUFEN)return null;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,h=cam.z,p,i;      // N12k5c: Punkt der Welt (Felder, Kommazahl) unter dem Finger, mit Höhe (Grab antippen)
    for(i=0;i<2;i++){var PY=PY0+(h-cam.z)*8;p=[(PX/32+PY/16)/2,(PY/16-PX/32)/2];var hb=hoeheBei(umX(Math.floor(p[0])),Math.floor(p[1]));if(hb==null)break;h=hb}return{x:umX(p[0]),y:p[1]}},
   wer:function(cx,cy){if(WZ_AKTIV()||glob||cam.lod>=STUFEN)return null;var p=personBei(cx,cy);if(p)return{art:'p',k:p};var b=besucherBei(cx,cy);if(b){var e=BESU.get(b.id);b.sitzt=!!(e&&e.sitzt);return{art:'b',k:b}}return null},      // N14b2: wer liegt unter dem Finger

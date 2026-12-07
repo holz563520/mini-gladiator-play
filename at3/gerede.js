@@ -15,7 +15,7 @@
 'use strict';
 var D=null, L=null, recent=new Map();
 var AUS=!!(root.location&&/[?&]n14a=0/.test(root.location.search||''));
-function laden(json){if(D)return Promise.resolve(true);if(L)return L;return L=json('sprache/gerede-en.json').then(function(d){D=d;return true},function(x){L=null;throw x})}
+function laden(json){if(json&&!JS){JS=json;tunStart()}if(D)return Promise.resolve(true);if(L)return L;return L=json('sprache/gerede-en.json').then(function(d){D=d;return true},function(x){L=null;throw x})}
 function setze(d){D=d}      // Tests
 function gruppe(n){var g=D&&D.saetze&&D.saetze[n];return Array.isArray(g)?g:[]}
 function alle(k){var out=[],rng=k.rng||Math.random,glad=(k.glad||[]).filter(function(n){return n&&n!==k.ich});if(!D)return out;
@@ -94,7 +94,59 @@ function nahText(text,still){var S=NK.S,N=root.AT3NAH;text=norm(text);if(!NK.o||
  S.P=N.plan(text);S.n=-1;if(S.bilder){N.sag();}else if(S.satz){S.satz.firstChild.textContent='';S.satz.lastChild.textContent=text}
  if(!still&&NK.o.sprich){NK.gesagt=text;NK.o.sprich(text);if(S.bilder)stimmeAbwarten(S)}return true}
 function nahZustand(){var N=root.AT3NAH,z=N&&NK.key?N.zustand():null;return{key:NK.key,text:NK.text,offen:!!(NK.el&&!NK.el.hidden),nah:z,stimme:!!stimmeLage()}}
+// ── BW6 (07.12.2026): Zeile „Doing now“ auf jeder Antipp-Karte (Parkgast, Zuschauer, Arbeiter, Gladiator, Reisender, Soldat, eigener Trupp): Tätigkeit, Ziel, Gang, Gemüt.
+// Quelle ist das Gangwort der Meldung (BW0–BW5), gelesen über AT3KARTE.tun(art, id) (weltkarte.js, eine Stelle). Texte aus sprache/gang-en.json (erst beim ersten Antippen),
+// Satz je Figur fest aus der Kennung, er wechselt nur, wenn die Figur etwas anderes tut. Die Zeile steht unter der Karte (#tunZeile), damit das Neuschreiben der Karte sie
+// nicht löscht, und folgt der Figur alle 400 ms, solange die Karte offen ist (geht die Figur aus dem Meldefenster, bleibt der letzte Satz). Nur Hauptkern, nur Anzeige,
+// kein Spielstand. Kosten: ein Vergleich je 400 ms ohne Karte, mit Karte ein Nachschlagen und höchstens ein neuer Text. Notausschalter ?bw6=0.
+//   tunText(k) → Text · tunTat(k) → Tätigkeitscode · setzeGang(json) (Tests) · tunZustand()
+//   k: {art:'gast'|'zuschauer'|'person'|'reise'|'soldat'|'trupp', id, gm, pz, ga, tat, st, geht, ort (Heimatort), ziel (Reiseziel), rueck}
+var TAUS=!!(root.location&&/[?&]bw6=0/.test(root.location.search||'')), GJ=null, JS=null, TUN={el:null,key:'',txt:'',uhr:0,L:null};
+var TATN=['stehen','gehen','schlendern','umschauen','staunen','ausruhen','anstehen','essen','trinken','arbeiten','tragen','heimgehen','verirrt','flieht','marschiert','reist','sitzt'];      // wie gang.js TAT, 16 = sitzt (nur hier)
+var GA_GM={2:3,3:6,6:5,8:7,10:2};      // Reisende melden kein Gemüt: aus der Gangart (eilen ungeduldig, trotten müde, stapfen wütend, torkeln berauscht, hüpfen begeistert)
+function setzeGang(d){GJ=d}
+function gross(s){return s?s.charAt(0).toUpperCase()+s.slice(1):''}
+function tunTat(k){var pz=k.pz|0;
+ if(k.art==='soldat'||k.art==='trupp')return 14;
+ if(k.art==='reise')return k.rueck?11:15;
+ if(k.tat)return k.tat|0;
+ if(k.art==='zuschauer'&&k.st===4)return 16;
+ if(pz===1)return 0;if(pz===2)return 3;if(pz===3)return 5;if(pz===4)return 4;if(pz===5)return 6;
+ if(k.art==='zuschauer'){if(k.st===2)return 6;if(k.st>=6)return 11}
+ return k.geht?(k.ga===1?2:k.ga===9?14:1):0}
+function tunZiel(k,c){var Z=GJ||{};if(k.art==='reise'||k.art==='soldat')return k.ziel||null;
+ if(k.art==='zuschauer'){if(k.st===1||k.st===2||c===6)return Z['ziel.arena'];if(k.st===3)return Z['ziel.sitz'];if(k.st===5)return Z['ziel.raus'];if(k.st>=6)return k.ort||Z['ziel.heim']}
+ if(c===11)return k.ort||null;return null}
+// Satz aus einer Liste: erste Zeile schlicht, sonst eine der übrigen fest aus der Kennung (Zeilen mit unbekanntem Platzhalter fallen weg)
+function tunWahl(L,id,salz,fuell){if(!Array.isArray(L)||!L.length)return'';var ok=[],i,t;for(i=1;i<L.length;i++){t=fuell(L[i]);if(t)ok.push(t)}
+ return ok.length?ok[mixH(((id|0)^Math.imul(salz+1,0x9E3779B1))>>>0)%ok.length]:fuell(L[0])||''}
+function tunText(k){if(!GJ)return'';var c=tunTat(k),ziel=tunZiel(k,c),gm=k.gm|0,ga=k.ga==null?-1:k.ga|0,id=k.id|0;
+ if(!gm&&(k.art==='reise'||k.art==='soldat'||k.art==='trupp')&&GA_GM[ga]!=null)gm=GA_GM[ga];
+ var fuell=function(t){if(t.indexOf('{ziel}')>=0){if(!ziel)return null;t=t.split('{ziel}').join(ziel)}if(t.indexOf('{grund}')>=0||t.indexOf('{arbeit}')>=0)return null;return t};
+ var s=tunWahl(GJ['tat.'+TATN[c]]||GJ['tat.stehen'],id,c,fuell);
+ if(k.geht&&GJ['ga.'+ga]&&!(ga===9)&&!(ga===8&&gm===7)){var g=tunWahl(GJ['ga.'+ga],id,40+ga,function(t){return t});if(g)s+=' '+gross(g)+'.'}
+ var m=tunWahl(GJ['gm.'+gm],id,30+gm,function(t){return t});if(m)s+=' '+(GJ.gemuet||'Mood')+': '+m+'.';
+ return s}
+function tunLaden(){if(TUN.L||!JS)return;TUN.L=Promise.resolve(JS('sprache/gang-en.json')).then(function(d){GJ=d;tunTakt()},function(){TUN.L=null})}
+function tunWeg(){TUN.key='';TUN.txt='';if(TUN.el)TUN.el.hidden=true}
+function tunZeig(key,ziel,txt){var el=TUN.el,vor=document.getElementById(ziel);if(!vor||!txt){tunWeg();return}
+ if(!el||!el.isConnected){el=TUN.el=document.createElement('p');el.id='tunZeile';el.className='karte';el.innerHTML='<b></b> <span></span>'}
+ if(el.previousSibling!==vor)vor.parentNode.insertBefore(el,vor.nextSibling);
+ el.firstChild.textContent=(GJ.titel||'Doing now')+':';if(TUN.txt!==txt)el.lastChild.textContent=txt;TUN.key=key;TUN.txt=txt;el.hidden=false}
+function tunTakt(){if(document.hidden)return;var S=root.AT3SPIEL,key=S&&S.angetippt,m=typeof key==='string'?/^(besucher|person|verkehr|trupp):(-?\d+)$/.exec(key):null,K=root.AT3KARTE;
+ if(!m||!K||typeof K.tun!=='function'){if(TUN.key)tunWeg();return}
+ if(!GJ){tunLaden();return}
+ var art=m[1],id=+m[2],f=K.tun(art==='trupp'?'verkehr':art,id),k,a;
+ if(!f){if(TUN.key!==key)tunWeg();return}      // aus dem Meldefenster gelaufen: letzte Zeile bleibt stehen
+ if(art==='besucher'){a=S.besucherKarte;k={art:id>=0x40000000?'gast':'zuschauer',ort:a&&a.id===id?a.ort:''}}
+ else if(art==='verkehr'){a=S.verkehr;k={art:a&&a.soldaten||f.sold?'soldat':'reise',rueck:!!(a&&a.rueck),ziel:a?(a.rueck?a.heimName||a.vonName:a.nachName):null}}
+ else k={art:art};
+ k.id=id;k.gm=f.gm;k.pz=f.pz;k.ga=f.ga;k.tat=f.tat;k.st=f.st;k.geht=f.geht;
+ tunZeig(key,art==='verkehr'||art==='trupp'?'weltInfo':'karte',tunText(k))}
+function tunStart(){if(TAUS||typeof document==='undefined'||TUN.uhr)return;TUN.uhr=setInterval(tunTakt,400)}
+function tunZustand(){return{key:TUN.key,text:TUN.txt,offen:!!(TUN.el&&!TUN.el.hidden),geladen:!!GJ,aus:TAUS}}
 var G={laden:laden,setze:setze,alle:alle,satz:satz,knopf:knopf,get aus(){return AUS},get bereit(){return!!D},
- NAUS:NAUS,STADT:STADT,nahPerson:nahPerson,nahZeige:nahZeige,nahText:nahText,nahZu:nahZu,nahZustand:nahZustand};
+ NAUS:NAUS,STADT:STADT,nahPerson:nahPerson,nahZeige:nahZeige,nahText:nahText,nahZu:nahZu,nahZustand:nahZustand,
+ TAUS:TAUS,tunText:tunText,tunTat:tunTat,setzeGang:setzeGang,tunZustand:tunZustand,tunTakt:function(){if(typeof document!=='undefined')tunTakt()}};      // BW6
 if(typeof module!=='undefined'&&module.exports)module.exports=G;else root.AT3GEREDE=G;
 })(typeof self!=='undefined'?self:this);
