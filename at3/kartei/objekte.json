@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 40035,
+ "typMax": 40055,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -22190,6 +22190,96 @@
    "datei": "obj/steg-rampe-w.json"
   },
   {
+   "id": "stier-brahman-bull",
+   "version": 1,
+   "typ": 40046,
+   "kat": "tier",
+   "name": "Brahman",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-bull.json"
+  },
+  {
+   "id": "stier-brahman-bull-gespann",
+   "version": 1,
+   "typ": 40050,
+   "kat": "karren",
+   "name": "Brahman Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-bull-gespann.json"
+  },
+  {
+   "id": "stier-brahman-bull-grasen",
+   "version": 1,
+   "typ": 40048,
+   "kat": "tier",
+   "name": "Brahman, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-bull-grasen.json"
+  },
+  {
+   "id": "stier-brahman-bull-liegen",
+   "version": 1,
+   "typ": 40047,
+   "kat": "tier",
+   "name": "Brahman, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-bull-liegen.json"
+  },
+  {
+   "id": "stier-brahman-bull-zug",
+   "version": 1,
+   "typ": 40049,
+   "kat": "tier",
+   "name": "Brahman in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-bull-zug.json"
+  },
+  {
+   "id": "stier-brahman-ox",
+   "version": 1,
+   "typ": 40051,
+   "kat": "tier",
+   "name": "Brahman Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-ox.json"
+  },
+  {
+   "id": "stier-brahman-ox-gespann",
+   "version": 1,
+   "typ": 40055,
+   "kat": "karren",
+   "name": "Brahman Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-ox-gespann.json"
+  },
+  {
+   "id": "stier-brahman-ox-grasen",
+   "version": 1,
+   "typ": 40053,
+   "kat": "tier",
+   "name": "Brahman Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-ox-grasen.json"
+  },
+  {
+   "id": "stier-brahman-ox-liegen",
+   "version": 1,
+   "typ": 40052,
+   "kat": "tier",
+   "name": "Brahman Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-ox-liegen.json"
+  },
+  {
+   "id": "stier-brahman-ox-zug",
+   "version": 1,
+   "typ": 40054,
+   "kat": "tier",
+   "name": "Brahman Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-brahman-ox-zug.json"
+  },
+  {
    "id": "stier-camargue-bull",
    "version": 1,
    "typ": 40016,
@@ -22281,7 +22371,7 @@
   },
   {
    "id": "stier-kangayam-bull",
-   "version": 1,
+   "version": 2,
    "typ": 40026,
    "kat": "tier",
    "name": "Kangayam Bull",
@@ -22290,7 +22380,7 @@
   },
   {
    "id": "stier-kangayam-bull-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40030,
    "kat": "karren",
    "name": "Kangayam Bull Cart",
@@ -22299,7 +22389,7 @@
   },
   {
    "id": "stier-kangayam-bull-grasen",
-   "version": 1,
+   "version": 2,
    "typ": 40028,
    "kat": "tier",
    "name": "Kangayam Bull, Grazing",
@@ -22308,7 +22398,7 @@
   },
   {
    "id": "stier-kangayam-bull-liegen",
-   "version": 1,
+   "version": 2,
    "typ": 40027,
    "kat": "tier",
    "name": "Kangayam Bull, Lying",
@@ -22317,7 +22407,7 @@
   },
   {
    "id": "stier-kangayam-bull-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40029,
    "kat": "tier",
    "name": "Kangayam Bull in Yoke",
@@ -22326,7 +22416,7 @@
   },
   {
    "id": "stier-kangayam-ox",
-   "version": 1,
+   "version": 2,
    "typ": 40031,
    "kat": "tier",
    "name": "Kangayam Bull Ox",
@@ -22335,7 +22425,7 @@
   },
   {
    "id": "stier-kangayam-ox-gespann",
-   "version": 1,
+   "version": 2,
    "typ": 40035,
    "kat": "karren",
    "name": "Kangayam Bull Ox Cart",
@@ -22344,7 +22434,7 @@
   },
   {
    "id": "stier-kangayam-ox-grasen",
-   "version": 1,
+   "version": 2,
    "typ": 40033,
    "kat": "tier",
    "name": "Kangayam Bull Ox, Grazing",
@@ -22353,7 +22443,7 @@
   },
   {
    "id": "stier-kangayam-ox-liegen",
-   "version": 1,
+   "version": 2,
    "typ": 40032,
    "kat": "tier",
    "name": "Kangayam Bull Ox, Lying",
@@ -22362,7 +22452,7 @@
   },
   {
    "id": "stier-kangayam-ox-zug",
-   "version": 1,
+   "version": 2,
    "typ": 40034,
    "kat": "tier",
    "name": "Kangayam Bull Ox in Yoke",
@@ -22467,6 +22557,96 @@
    "name": "Spanish Fighting Bull Ox in Yoke",
    "status": "uebernommen",
    "datei": "obj/stier-lidia-ox-zug.json"
+  },
+  {
+   "id": "stier-minizebu-bull",
+   "version": 1,
+   "typ": 40036,
+   "kat": "tier",
+   "name": "Miniature Zebu",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-bull.json"
+  },
+  {
+   "id": "stier-minizebu-bull-gespann",
+   "version": 1,
+   "typ": 40040,
+   "kat": "karren",
+   "name": "Miniature Zebu Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-bull-gespann.json"
+  },
+  {
+   "id": "stier-minizebu-bull-grasen",
+   "version": 1,
+   "typ": 40038,
+   "kat": "tier",
+   "name": "Miniature Zebu, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-bull-grasen.json"
+  },
+  {
+   "id": "stier-minizebu-bull-liegen",
+   "version": 1,
+   "typ": 40037,
+   "kat": "tier",
+   "name": "Miniature Zebu, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-bull-liegen.json"
+  },
+  {
+   "id": "stier-minizebu-bull-zug",
+   "version": 1,
+   "typ": 40039,
+   "kat": "tier",
+   "name": "Miniature Zebu in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-bull-zug.json"
+  },
+  {
+   "id": "stier-minizebu-ox",
+   "version": 1,
+   "typ": 40041,
+   "kat": "tier",
+   "name": "Miniature Zebu Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-ox.json"
+  },
+  {
+   "id": "stier-minizebu-ox-gespann",
+   "version": 1,
+   "typ": 40045,
+   "kat": "karren",
+   "name": "Miniature Zebu Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-ox-gespann.json"
+  },
+  {
+   "id": "stier-minizebu-ox-grasen",
+   "version": 1,
+   "typ": 40043,
+   "kat": "tier",
+   "name": "Miniature Zebu Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-ox-grasen.json"
+  },
+  {
+   "id": "stier-minizebu-ox-liegen",
+   "version": 1,
+   "typ": 40042,
+   "kat": "tier",
+   "name": "Miniature Zebu Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-ox-liegen.json"
+  },
+  {
+   "id": "stier-minizebu-ox-zug",
+   "version": 1,
+   "typ": 40044,
+   "kat": "tier",
+   "name": "Miniature Zebu Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-minizebu-ox-zug.json"
   },
   {
    "id": "tempel-banner-gross-ohne",

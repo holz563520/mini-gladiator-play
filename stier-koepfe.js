@@ -75,7 +75,8 @@ const steppeSide=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(co
  e=SH.ear,tip=7+9*SH.face,th=3.7*SH.hornThick,line=col.nose,ea=.5*f.ear+op.drop,ns=1+.7*f.nost,mz=op.mz,ring=col.ring||mix(hb,dark,.5);
  const X=(s,ax)=>(ff,u,l)=>ax+o.hornX(s)(ff,u,l),Y=(s,ay)=>(ff,u,l)=>ay+o.hornY(s)(ff,u,l);
  // fernes Ohr und fernes Horn
- poly(c,rot([[-1.6,-5.4],[-7.6*e,-6.8],[-8.6*e,-5.2],[-5.4*e,-3.9],[-1.6,-3.8]],-1.6,-4.6,ea),mix(shade,dark,.5));
+ if(op.hang)poly(c,[[-2,-4.6],[-3.6-2*e,-4.2],[-4-2*e,-3+5*e*op.hang],[-2.6,-3.2+5.6*e*op.hang]],mix(shade,dark,.5));// ST14 fernes Hängeohr
+ else poly(c,rot([[-1.6,-5.4],[-7.6*e,-6.8],[-8.6*e,-5.2],[-5.4*e,-3.9],[-1.6,-3.8]],-1.6,-4.6,ea),mix(shade,dark,.5));
  horn(c,o.hornS?o.hornS(-1):o.horn,X(-1,-.6),Y(-1,-6.4-op.poll),th,mix(col.horn,shade,.38),mix(col.hornTip,shade,.2));
  // Schädel mit erhobenem Genick, langer gerader Nasenrücken, schmales Maul, flache Ganasche
  disk(c,0,0,6.2,hb);disk(c,1.3,1.6,5.1,hb);disk(c,-.9,-5.6-op.poll*.6,2.4,hb);
@@ -93,14 +94,21 @@ const steppeSide=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(co
  seg(c,2.8,-5.2+.4*f.white,6.4,-4.9-.3*f.white,.55,mix(hb,shade,.55));
  // nahes Horn am erhobenen Genick, darunter das nahe Ohr
  disk(c,-1.8,-5.6-op.poll,th*.6,mix(col.horn,shade,.3));horn(c,o.hornS?o.hornS(1):o.horn,X(1,-1.8),Y(1,-5.6-op.poll),th,col.horn,col.hornTip);
+ if(op.hang){const Le=9*e*op.hang,ew=3.2*e,sw=.12*f.ear;// ST14 Hängeohr: lang, hängt seitlich am Kopf herab, die Spitze etwas nach vorn
+  poly(c,rot([[-1.4,-4.4],[-1.6-ew,-4.6],[-2.6-ew,-3.6+Le*.55],[-1.6-ew*.6,-3.4+Le],[-.4,-3.6+Le*.92],[.2,-3.4+Le*.45],[-.2,-3.2]],-1.4,-4.2,sw),mix(hb,light,.22));
+  poly(c,rot([[-1.2-ew*.7,-3.6],[-1.8-ew*.8,-3.4+Le*.55],[-1.2-ew*.5,-3.6+Le*.85],[-.6,-3.4+Le*.5]],-1.4,-4.2,sw),mix(shade,'#7a6a5c',.35));
+  seg(c,-.2,-3.4+Le*.45,-.4,-3.6+Le*.9,.5,mix(hb,shade,.6));return;}
  poly(c,rot([[-2.4,-4.2],[-9.6*e,-4],[-10.6*e,-2.4],[-7*e,-1],[-2.6,-1.7]],-2.5,-3,ea),mix(hb,light,.25));
  poly(c,rot([[-4,-3.5],[-9.2*e,-3.2],[-7.2*e,-1.9],[-4,-2.4]],-2.5,-3,ea),mix(shade,'#7a6a5c',.35));};
 const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),
  e=SH.ear,th=3.7*SH.hornThick,ea=1.6*f.ear+2.6*op.drop,ns=1+.6*f.nost,w=op.w,ring=col.ring||mix(hb,col.dark,.5);
  const d=-(o.pitch||0),yc=o.yc||0,q=o.q===undefined?1:o.q,cd=Math.cos(d),sd=Math.sin(d),F=SH.face*Math.max(.5,Math.min(1.12,1-.55*d)),y=v=>v>0?v*F:v,hy=-9.2-op.poll;
  for(const s of [-1,1]){// Ohren, dann Hörner (hinter dem Schädel); die Hörner stehen oben am erhobenen Genick
-  poly(c,[[s*6.2*w,-5.8],[s*(7.6*w+5.6*e),-6.4-ea],[s*(7.6*w+6.8*e),-4.8-ea],[s*(7.6*w+3.6*e),-2.9-.4*ea],[s*6.6*w,-3]],mix(hb,light,.18));
-  poly(c,[[s*7.6*w,-5],[s*(7.6*w+5*e),-5.5-ea],[s*(7.6*w+3.6*e),-3.8-.5*ea],[s*7.6*w,-3.8]],mix(shade,'#7a6a5c',.3));
+  if(op.hang){const Le=9*e*op.hang,x0=7.2*w;// ST14 Hängeohren von vorn: hängen außen am Kopf herab, Innenseite dunkler
+   poly(c,[[s*(x0-.6),-6],[s*(x0+3*e),-5.8],[s*(x0+4.2*e),-4.6+Le*.6],[s*(x0+3*e),-4.4+Le],[s*(x0+.6),-4.6+Le*.9],[s*(x0-.4),-3.4]],mix(hb,light,.18));
+   poly(c,[[s*(x0+.6),-4.8],[s*(x0+1.8*e),-4.4+Le*.55],[s*(x0+1.4*e),-4.6+Le*.85],[s*(x0+.4),-4.4+Le*.6]],mix(shade,'#7a6a5c',.3));}
+  else{poly(c,[[s*6.2*w,-5.8],[s*(7.6*w+5.6*e),-6.4-ea],[s*(7.6*w+6.8*e),-4.8-ea],[s*(7.6*w+3.6*e),-2.9-.4*ea],[s*6.6*w,-3]],mix(hb,light,.18));
+  poly(c,[[s*7.6*w,-5],[s*(7.6*w+5*e),-5.5-ea],[s*(7.6*w+3.6*e),-3.8-.5*ea],[s*7.6*w,-3.8]],mix(shade,'#7a6a5c',.3));}
   horn(c,o.hornS?o.hornS(s):o.horn,(ff,u,l)=>s*q*(5+l)+yc*ff,(ff,u,l)=>hy-u*cd+ff*sd,th,col.horn,col.hornTip);}
  // Schädel: schmaler und länger als beim Kampfstier, das Genick als flacher Bogen zwischen den Hörnern
  poly(c,[[-6*w,-9.4-op.poll*.6],[0,-10.2-op.poll],[6*w,-9.4-op.poll*.6],[8.2*w,-3.6],[7*w,y(2)],[5.2*w,y(7.5)],[4.8*w,y(12.4)],[3.3*w,y(14.2)],[-3.3*w,y(14.2)],[-4.8*w,y(12.4)],[-5.2*w,y(7.5)],[-7*w,y(2)],[-8.2*w,-3.6]],hb);
@@ -124,7 +132,11 @@ OPS.kangayam={smoke:.85,ring:.3,poll:1.1,drop:-.05,mz:3.7,w:.86};
 // ST13 Langhorn (Vorschlag): Watusi mit langem, schmalem Gesicht und breitem Genick für die armdicken Hörner; Texas-Langhorn mit langem, knochigem Gesicht
 OPS.watusi={smoke:.25,ring:.25,poll:1.2,drop:.05,mz:3.5,w:.9,root:.38};
 OPS.longhorn={smoke:0,ring:0,poll:.8,drop:.08,mz:3.6,w:.86};
+// ST14 Zebu (Vorschlag): lange Hängeohren (hang), Brahman mit langem Gesicht und rauchigem Stierkopf, Zwergzebu mit kurzem rundem Gesicht
+OPS.brahman={smoke:.55,ring:.25,poll:1,drop:0,mz:3.6,w:.86,hang:1,root:.4};
+OPS.minizebu={smoke:.3,ring:0,poll:.7,drop:0,mz:3.4,w:.94,hang:.7,root:.45};
 for(const id in OPS){S.HEADS[id]=steppeSide(OPS[id]);S.HEADS_FRONT[id]=steppeFront(OPS[id]);}
+S.HEAD_OPS=OPS;// ST14: Kopfwerte je Rasse zum Nachsehen (Test, Editor)
 
 // Fell: Chianina porzellanweiß mit schwarzer Haut (Flotzmaul, Augenrand, Quaste, Klauen); die Stiere sind an Hals und Schulter etwas grauer
 S.COATS.chianina=[
@@ -158,4 +170,14 @@ S.COATS.longhorn=[
  {id:'whitespeck',name:'White, Red-Speckled',w:2,pattern:'spots',base:'#e3dacb',light:'#f2ece1',shade:'#bdb2a1',dark:'#8c8172',spot:'#8a3e24',muzzle:'#a68a78',nose:'#2a1d17',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#6a3420',hoof:'#211813'},
  {id:'blackpied',name:'Black and White',w:2,pattern:'patches',base:'#26211e',light:'#48403a',shade:'#191614',dark:'#0d0b0a',spot:'#e8e1d4',muzzle:'#3a332e',nose:'#0c0a09',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#100d0b',hoof:'#171310'},
  {id:'dun',name:'Dun',w:2,base:'#b0895a',light:'#cba87a',shade:'#8a6a43',dark:'#4f3c26',muzzle:'#3c2f24',nose:'#140f0b',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#3a2a1c',hoof:'#211813'}];
+// ST14 Brahman: hellgrau, beim Stier Nacken, Buckel und Vorderhand dunkelgrau; selten rot; schwarze Haut, kurze dunkle Hörner
+S.COATS.brahman=[
+ {id:'grey',name:'Light Grey',w:6,base:'#c4c1ba',light:'#dedbd4',shade:'#9b9892',dark:'#6c6a66',fore:'#5e5c59',ring:'#3a3836',muzzle:'#2a2827',nose:'#0d0c0b',horn:'#4a423a',hornTip:'#1a1612',eye:'#1a120c',tuft:'#1a1918',hoof:'#1c1916'},
+ {id:'red',name:'Red',w:2,base:'#9a4a2c',light:'#bb6c4c',shade:'#70331e',dark:'#3a1a0f',fore:'#5e2a18',ring:'#3a221a',muzzle:'#3a2a24',nose:'#120c0a',horn:'#4a423a',hornTip:'#1a1612',eye:'#1a120c',tuft:'#2a160e',hoof:'#1f1713'}];
+// ST14 Zwergzebu: grau, rot, schwarz oder gescheckt (Tier-Zufall)
+S.COATS.minizebu=[
+ {id:'grey',name:'Grey',w:3,base:'#9d9a94',light:'#bcb9b3',shade:'#77746f',dark:'#4c4a47',fore:'#55524f',muzzle:'#2a2827',nose:'#0d0c0b',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#1a1918',hoof:'#1c1916'},
+ {id:'red',name:'Red',w:3,base:'#8c4428',light:'#ae6646',shade:'#65301b',dark:'#33170d',muzzle:'#3a2a24',nose:'#120c0a',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#2a160e',hoof:'#1f1713'},
+ {id:'black',name:'Black',w:2,base:'#2a2624',light:'#4a4440',shade:'#1c1918',dark:'#0e0c0b',muzzle:'#383230',nose:'#0b0909',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#0f0d0c',hoof:'#151210'},
+ {id:'pied',name:'Pied',w:2,pattern:'patches',base:'#8c4428',light:'#ae6646',shade:'#65301b',dark:'#33170d',spot:'#e6dfd2',muzzle:'#3a2a24',nose:'#120c0a',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#2a160e',hoof:'#1f1713'}];
 })();

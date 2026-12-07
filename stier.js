@@ -102,7 +102,14 @@ const SHAPES_BY={lidia:{},
   hornLen:38,hornThick:2.6,hornFwd:.05,hornUp:.9,hornOut:.75,hornLyr:.35},
  // Texas-Langhorn: mager und knochig, hoher Widerrist, langes Gesicht; Hörner fast waagerecht zur Seite, die Spitzen drehen sich nach oben
  longhorn:{head:'longhorn',L:45,leg:1.04,bulk:.86,chest:.92,rump:.9,wither:2.6,crest:.7,neck:13.5,neckW:.9,headS:1.04,face:1.18,dewlap:.7,ear:.95,tail:1.08,legW:.98,hoof:1,
-  hornLen:36,hornThick:1.25,hornFwd:.15,hornUp:.4,hornOut:1,hornTwist:.9}};
+  hornLen:36,hornThick:1.25,hornFwd:.15,hornUp:.4,hornOut:1,hornTwist:.9},
+ // ST14 Zebu (Bauart D): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // Brahman: großer Buckel, sehr lange Wamme, lange Hängeohren, langes Gesicht; kurze dicke Hörner nach oben und hinten
+ brahman:{head:'brahman',L:45,leg:1.04,bulk:.98,chest:1,rump:.95,wither:.6,crest:.25,hump:1.7,neck:13,neckW:.96,headS:1.04,face:1.12,dewlap:2.3,ear:1.5,tail:1.15,legW:1,hoof:1,
+  hornLen:11,hornThick:1.6,hornFwd:-.4,hornUp:1,hornOut:-.35},
+ // Zwergzebu: hüfthoch, kurze Beine, runder Buckel, Wamme, kleine Hängeohren, kurze Stummelhörner
+ minizebu:{head:'minizebu',L:40,leg:.9,bulk:1,chest:1,rump:.95,wither:.5,crest:.4,hump:1.3,neck:12,neckW:.95,headS:1.02,face:.96,dewlap:1.3,ear:1.15,tail:1.05,legW:1.02,hoof:.95,
+  hornLen:5.6,hornThick:1.1,hornFwd:.35,hornUp:1,hornOut:-.5}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
@@ -491,7 +498,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
   el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,FB);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,FB);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,FB);
   el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(FB,light,.5));}
- if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(FB,light,FB===base?.4:.12));// ST12: Buckel in der Farbe der Vorderhand
+ if(SH.hump>.05){const hx0=PX(sx-L*.08,sy,0),hy0=sy-(9.8+2.2*SH.chest)*bk+SO;el(hx0,hy0-2.4*SH.hump,(6.4+2.8*SH.hump)*wN,1.6+2.9*SH.hump,mix(FB,shade,.25));el(hx0+.6*cX,hy0-2.9*SH.hump,(4.8+2*SH.hump)*wN,1.2+2.3*SH.hump,mix(FB,light,FB===base?.4:.14));}// ST12/ST14: Buckel in der Farbe der Vorderhand, sitzt fest auf dem Widerrist (Schattenrand, Licht oben)
  };
  const headDraw=()=>{
  // ---- Kopf (Zeichner je Rasse): fernes Horn und Ohr zeichnet der Kopfzeichner zuerst
