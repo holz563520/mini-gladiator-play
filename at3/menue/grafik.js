@@ -15,6 +15,8 @@ AT3ED.menue('grafik',function(el,c){
   '<div id="gFigInhalt"></div>'+
   '<p><button class="knopf" id="gGang">Gangarten (BW0)<small>alle Gangarten laufend · Gemüt und Pause umschaltbar · Vorher-Nachher</small></button></p>'+
   '<div id="gGangInhalt"></div>'+
+  '<p><button class="knopf" id="gHalt">Haltungen (BW1)<small>aufrecht · gebeugt · trottelig · Umschauen · Ausruhen · je Stand · Vorher-Nachher</small></button></p>'+
+  '<div id="gHaltInhalt"></div>'+
   '<p><button class="knopf" id="gBau">Gebäudebaukasten (W2a2)<small>Gebäude aus Teilen · 9 Grundformen × 3 Bauklassen · Karte und First Person · Kultur-Schalter</small></button></p>'+
   '<div id="gBauInhalt"></div>'+
   '<p><button class="knopf" id="gListe">Grafik-Arbeitsliste (W2a3)<small>jedes Bild zum Abarbeiten · Stand · Wichtigkeit · Zeichenhinweis · Nächstes Objekt · Export</small></button></p>'+
@@ -27,6 +29,9 @@ AT3ED.menue('grafik',function(el,c){
  el.querySelector('#gGang').onclick=function(){var z=el.querySelector('#gGangInhalt');z.innerHTML='<p class="leise">Die Leute lernen laufen. Einige zum letzten Mal …</p>';
   AT3ED.lade('grafik','at3-64.js').then(function(){return AT3ED.lade('grafik','kampfanschluss.js')}).then(function(){return AT3ED.lade('grafik','gang.js')}).then(function(){return AT3ED.lade('grafik','menue/gangarten.js')})
    .then(function(){return AT3_GANGARTEN.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Gestolpert: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
+ el.querySelector('#gHalt').onclick=function(){var z=el.querySelector('#gHaltInhalt');z.innerHTML='<p class="leise">Alle mal gerade hinstellen …</p>';      // BW1
+  AT3ED.lade('grafik','at3-64.js').then(function(){return AT3ED.lade('grafik','kampfanschluss.js')}).then(function(){return AT3ED.lade('grafik','menue/haltungen.js')})
+   .then(function(){return AT3_HALTUNGEN.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Haltung verloren: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
  el.querySelector('#gBau').onclick=function(){var z=el.querySelector('#gBauInhalt');z.innerHTML='<p class="leise">Ziegel werden gebrannt …</p>';
   AT3ED.lade('grafik','menue/baukasten.js').then(function(){return AT3_BAUKASTEN_MENUE.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Baukasten eingestürzt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
  el.querySelector('#gListe').onclick=function(){var z=el.querySelector('#gListeInhalt');z.innerHTML='<p class="leise">Die Liste wird aufgerollt …</p>';
