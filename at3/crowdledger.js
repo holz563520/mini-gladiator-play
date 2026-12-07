@@ -11,6 +11,7 @@
 //    vom Ort zum Park; Antippen eines Orts zeigt seine Berufe, „Visit“ öffnet seine Stadtkarte mit „The Pecking Order“ (spiel.js stadt). gast(o,k) für die Infokarte.
 // Kerne: Rechnung nur im Weltkern und nur auf Anfrage (Regel 13). Kosten (Regel 14): je Anfrage fest je anwesendem Gast (höchstens 1024 + 2048), Personen nur für eine
 // Seite bzw. einen Ort, Orte über den Ortsspeicher von stadtleute.js; die Fernliste einmal je Parkplatz. Nichts wächst mit der Welt. Notausschalter ?n14b=0.
+// GS3c: in der Liste „Visitors“ je Person ein Minibild (nur die gezeigte Seite, gemerkt, in Schritten), Antippen öffnet sie mit Nahaufnahme. ?gs3c=0 bzw. ?gs3=0 aus.
 // Wiederverwendet: Personen, Ortsspeicher, Namen aus stadtleute.js/herrscher.js (N9), Herrschaften (N4c), Orte und Umkreis (gladiatoren.js orteUm), Berufe aus
 // daten/gebaeude.json („beruf“), Herkunftsregel der Zuschauer (besucher.js AR2b). Zahlen sind Vorschläge (Regel 11).
 (function(root){
@@ -129,16 +130,27 @@ function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL
  var vor=O.nach||document.getElementById('feld');if(vor&&vor.parentNode)vor.parentNode.insertBefore(EL,vor.nextSibling);else document.body.appendChild(EL);
  EL.addEventListener('click',function(ev){var b=ev.target.closest('[data-g]');if(!b)return;var g=b.dataset.g,v=b.dataset.v;
   if(g==='zu')return zu();if(g==='reiter'){LAGE.reiter=v;LAGE.seite=0;LAGE.ort=null;return zeigen()}if(g==='seite'){LAGE.seite=+v;return zeigen()}
-  if(g==='ort'){LAGE.ort=+v;return zeigen()}if(g==='zurueck'){LAGE.ort=null;return zeigen()}
+  if(g==='ort'){LAGE.ort=+v;return zeigen()}if(g==='person'){var pr=(LAGE._g||[])[+v];if(pr&&pr.p&&pr.k>=0)personZeigen(pr);return}if(g==='zurueck'){LAGE.ort=null;return zeigen()}
   if(g==='besuch'&&O.stadt){var k=+v;if(k>=0){zu();O.stadt(k)}}});return EL}
 function zu(){if(EL)EL.hidden=true;NR++}
 function inhalt(h){document.getElementById('ledgerInhalt').innerHTML=h}
 function reiter(){var R=['leute','orte','herren'];document.getElementById('ledgerReiter').innerHTML=R.map(function(r){return'<button class="knopf klein" data-g="reiter" data-v="'+r+'" aria-pressed="'+(LAGE.reiter===r)+'">'+e_(tx('ledger.reiter.'+r))+'</button>'}).join('')}
 function blaettern(a){if(a.seiten<=1)return'';return'<div class="seiten"><button class="knopf klein" data-g="seite" data-v="'+(a.seite-1)+'"'+(a.seite?'':' disabled')+'>‹</button><span>'+e_(tx('ledger.seite',{s:a.seite+1,n:a.seiten}))+'</span><button class="knopf klein" data-g="seite" data-v="'+(a.seite+1)+'"'+(a.seite+1<a.seiten?'':' disabled')+'>›</button></div>'}
-function leute(a){var h='<p class="leise">'+e_(tx('ledger.zahl',{n:zahl(a.zahl)}))+'</p>';if(!a.gaeste.length)return h+'<p class="witz">'+e_(tx('ledger.leer'))+'</p>';
- a.gaeste.forEach(function(r){var kk=karte(r)||{name:'?',zeile:'',mehr:''};h+='<div class="reihe"><b>'+e_(kk.name)+'</b> · '+e_(kk.beruf||'')+' · '+e_(kk.stand||'')+
-  '<small>'+e_(tx('ledger.von',{ort:r.ort||'?',herr:r.herr?pname(r.herr):tx('ledger.niemand')}))+(r.fern?' '+e_(tx('ledger.fern')):'')+'</small><small>'+e_(kk.mehr)+'</small></div>'});
+function leute(a){var h='<p class="leise">'+e_(tx('ledger.zahl',{n:zahl(a.zahl)}))+'</p>';LAGE._g=a.gaeste;if(!a.gaeste.length)return h+'<p class="witz">'+e_(tx('ledger.leer'))+'</p>';
+ a.gaeste.forEach(function(r,i){var kk=karte(r)||{name:'?',zeile:'',mehr:''},mb=!MAUS&&r.p&&r.k>=0,
+   t='<b>'+e_(kk.name)+'</b> · '+e_(kk.beruf||'')+' · '+e_(kk.stand||'')+'<small>'+e_(tx('ledger.von',{ort:r.ort||'?',herr:r.herr?pname(r.herr):tx('ledger.niemand')}))+(r.fern?' '+e_(tx('ledger.fern')):'')+'</small><small>'+e_(kk.mehr)+'</small>';
+  h+=mb?'<button class="knopf reihe mitbild" data-g="person" data-v="'+i+'"><canvas class="mini" width="80" height="100" data-gm="'+i+'" aria-hidden="true"></canvas><span>'+t+'</span></button>':'<div class="reihe">'+t+'</div>'});   // GS3c
  return h+blaettern(a)}
+// GS3c: Minibilder der gezeigten Seite und Antippen → Profil mit Nahaufnahme in „The Pecking Order“ (stadtansicht.js minibilder/werkzeug/oeffnen, erst bei Bedarf geladen)
+var MAUS=AUS||!!(root.location&&/[?&]gs3c?=0/.test(root.location.search||'')), SAL=null;
+var SV=(function(){try{var m=/[?&]v=([^&]+)/.exec(root.document&&root.document.currentScript&&root.document.currentScript.src||'');return m?m[1]:''}catch(x){return ''}})();
+function sa(){if(root.AT3STADTANSICHT)return Promise.resolve(root.AT3STADTANSICHT);return SAL||(SAL=new Promise(function(ok,no){var s=document.createElement('script');s.src='stadtansicht.js'+(SV?'?v='+SV:'');
+ s.onload=function(){ok(root.AT3STADTANSICHT)};s.onerror=function(){SAL=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)}))}
+function sao(){return{kern:O.kern,t:O.t,esc:O.esc,json:O.json,P:O.P,H:O.H,zahl:O.zahl,nach:O.nach,kette:[],herr:'',punkt:null}}
+function minis(nr){var G=LAGE._g||[],cv=document.querySelectorAll('#ledgerInhalt canvas.mini[data-gm]');if(MAUS||!cv.length)return;
+ sa().then(function(SA){return SA.werkzeug(sao()).then(function(o){if(nr!==NR||!SA.miniAn(o))return;var L=[];cv.forEach(function(c){var r=G[+c.dataset.gm];if(r&&r.p)L.push({cv:c,p:r.p,name:pname(r.p)})});
+  return SA.minibilder(o,L,function(){return nr===NR&&EL&&!EL.hidden}).then(function(m){if(root.AT3SPIEL&&root.AT3SPIEL.ledger&&nr===NR)root.AT3SPIEL.ledger.mini=m})})}).catch(function(x){console.warn('Minibilder:',x)})}
+function personZeigen(r){return sa().then(function(SA){return SA.werkzeug(sao()).then(function(o){o.k=r.k;o.ort=r.ort||'?';o.herr=r.herr?pname(r.herr):'';o.person=r.p;return SA.oeffnen(o)})}).catch(function(x){console.warn('Pecking Order:',x)})}
 function karteZeichnen(a){var c=document.getElementById('ledgerKarte');if(!c||!a.orte.length)return;var x=c.getContext('2d'),W=c.width,H=c.height,px=a.park[0],py=a.park[1],WX=64*9600,m=1,i;
  function dx(o){var d=o.x-px;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;return d}
  a.orte.forEach(function(o){m=Math.max(m,Math.abs(dx(o)),Math.abs(o.y-py)*2)});var s=(Math.min(W,H*2)/2-10)/m,cx=W/2,cy=H/2,max=a.orte[0].n||1;
@@ -162,7 +174,7 @@ function zeigen(){var nr=++NR;reiter();inhalt('<p class="leise">'+e_(tx('ledger.
  if(LAGE.ort!=null)q=frage({teil:'ort',zelle:LAGE.ort}).then(function(a){return ortDetail(a.ort)});
  else if(r==='leute')q=frage({teil:'liste',seite:LAGE.seite}).then(function(a){if(LAGE.seite>=a.seiten&&a.seiten){LAGE.seite=a.seiten-1}return leute(a)});
  else q=frage({teil:'orte'}).then(function(a){return r==='herren'?herren(a):(LAGE._a=a,orte(a))});
- return q.then(function(h){if(nr!==NR)return;inhalt(h);if(r==='orte'&&LAGE.ort==null&&LAGE._a)karteZeichnen(LAGE._a);if(root.AT3SPIEL)root.AT3SPIEL.ledger={reiter:r,ort:LAGE.ort,seite:LAGE.seite}},
+ return q.then(function(h){if(nr!==NR)return;inhalt(h);if(r==='leute'&&LAGE.ort==null)minis(nr);if(r==='orte'&&LAGE.ort==null&&LAGE._a)karteZeichnen(LAGE._a);if(root.AT3SPIEL)root.AT3SPIEL.ledger={reiter:r,ort:LAGE.ort,seite:LAGE.seite}},
   function(x){if(nr!==NR)return;inhalt('<p class="leise">'+e_(String(x&&x.message)==='kein Park'?tx('ledger.keinPark'):tx('ledger.fehler'))+'</p>')})}
 // o = {kern, t, esc, json, P, H, zahl, nach, stadt(k), sprich}
 function oeffnen(o,reiterWahl){if(AUS)return Promise.resolve(false);O=o;return texte(o).then(function(){rahmen();EL.hidden=false;document.getElementById('ledgerTitel').textContent=tx('ledger.titel');
