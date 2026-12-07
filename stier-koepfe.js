@@ -113,7 +113,7 @@ const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(c
   if(f.blink)seg(c,ex-1.2,-3,ex+1.2,-3,.6,mix(hb,shade,.6));
   else{if(f.white>.25)rr(c,ex-1.4+s*.5,-4,2.8,2.2,'#e9e1cc');rr(c,ex-1.1-s*.5*f.white,-3.7,2.1,1.6,col.eye);rr(c,ex-.4+s*.5,-3.6,.6,.6,'#d6c9aa');}
   seg(c,s*4.4*w,-5,s*8.2*w,-4.6-.4*f.white,.55,mix(hb,shade,.5));
-  disk(c,s*q*5,hy,th*.6,mix(col.horn,shade,.3));}
+  disk(c,s*q*5,hy,th*(op.root||.6),mix(col.horn,shade,.3));}// ST13 root: Größe des Hornansatzes von vorn (ohne Angabe wie ST11)
  rr(c,-3.2*w,hy+.6,6.4*w,1.3,mix(hb,light,.4));};// Licht auf dem Genick
 // Werte je Rasse (Vorschlag): Chianina mit schmalem schwarzem Augenrand, Maremmana mit dunklem Stierkopf, Steppenrind mit breiten rauchigen Augenringen
 const OPS={chianina:{smoke:0,ring:.35,poll:.9,drop:.12,mz:3.6,w:.92},maremmana:{smoke:.7,ring:.5,poll:1.3,drop:.18,mz:3.8,w:.98},hungrey:{smoke:.55,ring:.95,poll:1.2,drop:.1,mz:3.6,w:.94}};
@@ -121,6 +121,9 @@ const OPS={chianina:{smoke:0,ring:.35,poll:.9,drop:.12,mz:3.6,w:.92},maremmana:{
 // Kangayam mit langem Zebugesicht, kleinen waagerechten Ohren, dunklem Stierkopf (smoke) und schmalem dunklem Augenrand
 OPS.camargue={smoke:0,ring:0,poll:1.5,drop:0,mz:3.3,w:.88};
 OPS.kangayam={smoke:.85,ring:.3,poll:1.1,drop:-.05,mz:3.7,w:.86};
+// ST13 Langhorn (Vorschlag): Watusi mit langem, schmalem Gesicht und breitem Genick für die armdicken Hörner; Texas-Langhorn mit langem, knochigem Gesicht
+OPS.watusi={smoke:.25,ring:.25,poll:1.2,drop:.05,mz:3.5,w:.9,root:.38};
+OPS.longhorn={smoke:0,ring:0,poll:.8,drop:.08,mz:3.6,w:.86};
 for(const id in OPS){S.HEADS[id]=steppeSide(OPS[id]);S.HEADS_FRONT[id]=steppeFront(OPS[id]);}
 
 // Fell: Chianina porzellanweiß mit schwarzer Haut (Flotzmaul, Augenrand, Quaste, Klauen); die Stiere sind an Hals und Schulter etwas grauer
@@ -144,4 +147,15 @@ S.COATS.camargue=[
 S.COATS.kangayam=[
  {id:'mayilai',name:'Grey',w:5,base:'#b2afa8',light:'#d0cdc6',shade:'#8a8781',dark:'#5e5c58',fore:'#3a3836',ring:'#2c2a28',muzzle:'#1f1d1c',nose:'#0b0a09',horn:'#3c3530',hornTip:'#161210',eye:'#1a120c',tuft:'#141312',hoof:'#1a1714'},
  {id:'velai',name:'Grey-White',w:3,base:'#cdcac3',light:'#e6e3dc',shade:'#a29f98',dark:'#75726d',fore:'#4a4845',ring:'#2c2a28',muzzle:'#1f1d1c',nose:'#0b0a09',horn:'#423a33',hornTip:'#161210',eye:'#1a120c',tuft:'#141312',hoof:'#1a1714'}];
+// ST13 Ankole-Watusi: tief rotbraun, je Tier oft weiß gesprenkelt oder mit weißen Platten; Hörner hell mit dunkler Spitze
+S.COATS.watusi=[
+ {id:'nyamuzi',name:'Deep Red',w:4,base:'#6e2f1f',light:'#93503a',shade:'#4c1f15',dark:'#26100a',fore:'#5a2418',muzzle:'#2e1f1a',nose:'#0e0a08',horn:'#e3d6b6',hornTip:'#3a2a1e',eye:'#1a110b',tuft:'#1c100b',hoof:'#1a1310'},
+ {id:'enkondo',name:'Red, White-Speckled',w:3,pattern:'spots',base:'#6e2f1f',light:'#93503a',shade:'#4c1f15',dark:'#26100a',spot:'#e8e0d2',muzzle:'#2e1f1a',nose:'#0e0a08',horn:'#e3d6b6',hornTip:'#3a2a1e',eye:'#1a110b',tuft:'#1c100b',hoof:'#1a1310'},
+ {id:'ebihogo',name:'Red and White',w:2,pattern:'patches',base:'#7a3523',light:'#9c583f',shade:'#552418',dark:'#2a120b',spot:'#ece5d8',muzzle:'#2e1f1a',nose:'#0e0a08',horn:'#e3d6b6',hornTip:'#3a2a1e',eye:'#1a110b',tuft:'#1c100b',hoof:'#1a1310'}];
+// ST13 Texas-Langhorn: gescheckt und gesprenkelt in Rot, Weiß, Schwarz und Falb, kein Tier wie das andere (Lage der Platten aus dem Zufall des Tiers)
+S.COATS.longhorn=[
+ {id:'redpied',name:'Red and White',w:4,pattern:'patches',base:'#8a3e24',light:'#ad6142',shade:'#612a18',dark:'#2c140b',spot:'#ebe3d4',muzzle:'#7a5646',nose:'#2a1d17',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#2a1a12',hoof:'#211813'},
+ {id:'whitespeck',name:'White, Red-Speckled',w:2,pattern:'spots',base:'#e3dacb',light:'#f2ece1',shade:'#bdb2a1',dark:'#8c8172',spot:'#8a3e24',muzzle:'#a68a78',nose:'#2a1d17',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#6a3420',hoof:'#211813'},
+ {id:'blackpied',name:'Black and White',w:2,pattern:'patches',base:'#26211e',light:'#48403a',shade:'#191614',dark:'#0d0b0a',spot:'#e8e1d4',muzzle:'#3a332e',nose:'#0c0a09',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#100d0b',hoof:'#171310'},
+ {id:'dun',name:'Dun',w:2,base:'#b0895a',light:'#cba87a',shade:'#8a6a43',dark:'#4f3c26',muzzle:'#3c2f24',nose:'#140f0b',horn:'#e6dcc0',hornTip:'#5a4636',eye:'#1a110b',tuft:'#3a2a1c',hoof:'#211813'}];
 })();

@@ -95,7 +95,14 @@ const SHAPES_BY={lidia:{},
  // Kangayam: Zebu mit festem Buckel über dem Widerrist, kurzer Wamme, langem Gesicht, kleinen waagerechten Ohren, langem Schwanz;
  // dicke Hörner steil nach oben und hinten, die Spitzen neigen sich zueinander
  kangayam:{head:'kangayam',L:44,leg:1.06,bulk:.94,chest:.95,rump:.92,wither:.6,crest:.3,hump:1.1,neck:13.5,neckW:.94,headS:1.02,face:1.14,dewlap:.9,ear:.72,tail:1.18,legW:.98,hoof:.98,
-  hornLen:22,hornThick:1.5,hornFwd:-.35,hornUp:1,hornOut:-.55}};
+  hornLen:22,hornThick:1.5,hornFwd:-.35,hornUp:1,hornOut:-.55},
+ // ST13 Langhorn (Bauart C): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // Ankole-Watusi: schmaler Leib, kleiner Halsbuckel, langes Gesicht; die dicksten Hörner aller Rinder, armdick am Ansatz, als weite Leier nach oben
+ watusi:{head:'watusi',L:44,leg:1.08,bulk:.86,chest:.9,rump:.9,wither:1.4,crest:.55,hump:.4,neck:13.5,neckW:.88,headS:1.04,face:1.16,dewlap:.8,ear:.85,tail:1.12,legW:.96,hoof:.96,
+  hornLen:38,hornThick:2.6,hornFwd:.05,hornUp:.9,hornOut:.75,hornLyr:.35},
+ // Texas-Langhorn: mager und knochig, hoher Widerrist, langes Gesicht; Hörner fast waagerecht zur Seite, die Spitzen drehen sich nach oben
+ longhorn:{head:'longhorn',L:45,leg:1.04,bulk:.86,chest:.92,rump:.9,wither:2.6,crest:.7,neck:13.5,neckW:.9,headS:1.04,face:1.18,dewlap:.7,ear:.95,tail:1.08,legW:.98,hoof:1,
+  hornLen:36,hornThick:1.25,hornFwd:.15,hornUp:.4,hornOut:1,hornTwist:.9}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
@@ -121,7 +128,7 @@ const COLKEYS=['base','light','shade','dark','muzzle','nose','horn','hornTip','e
 STIER.COLKEYS=COLKEYS;
 // ST11 Zusatzfarben (freiwillig, nur wenn das Fell sie nennt): fore dunkle Vorderhand des Stiers (Hals, Nacken, Schultern, Vorderbeine; der Ochse bleibt einfarbig),
 // ring dunkle Haut um die Augen (Kopfzeichner)
-const COLX=['fore','ring'];STIER.COLX=COLX;
+const COLX=['fore','ring','spot'];STIER.COLX=COLX;// ST13: spot Farbe der Flecken und Platten (Fellmuster spots, patches)
 STIER.COATS={_:[{id:'black',name:'Black',w:1,base:'#2b2622',light:'#4a4138',shade:'#1d1916',dark:'#110e0c',muzzle:'#3d3631',nose:'#0c0a09',horn:'#e6dcc2',hornTip:'#1a1512',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#15110e'}]};
 STIER.HEADS={};STIER.HEADS_FRONT={};
 const NAMES=['Minos','Ferdinand','Widowmaker','Buttercup','Islero','Nero','Daisy','Sulla','Old Grudge','Tiny','Granizo','Brutus','Sweetheart','Murciélago','Crassus','Gentle','Anvil','Cicero','Midnight','Princess','Tarquin','Bonesetter','Clover','Vulcan','Patience','Hannibal','Dust','Regret','Maximus','Mercy'];
@@ -193,11 +200,13 @@ STIER.prim={rr,poly,disk,seg,limb,hrand};
 // Achsen im Stand: f nach vorn, u nach oben, l zur Seite (nach außen). Der Ansatz geht zur Seite und leicht nach oben, die Spitze zeigt in die Richtung der Gestalt.
 // Ergebnis: Punkte [f,u,l,Anteil 0–1]. Wird je Gestalt einmal gerechnet und gemerkt.
 const HN=9,HORNS=new Map();
-function hornCurve(SH,ind=1){const ly=SH.hornLyr||0,key=SH.hornLen+'|'+SH.hornFwd+'|'+SH.hornUp+'|'+SH.hornOut+'|'+ind+(ly?'|'+ly:'');let P=HORNS.get(key);if(P)return P;
+function hornCurve(SH,ind=1){const ly=SH.hornLyr||0,tw=SH.hornTwist||0,key=SH.hornLen+'|'+SH.hornFwd+'|'+SH.hornUp+'|'+SH.hornOut+'|'+ind+(ly?'|'+ly:'')+(tw?'|t'+tw:'');let P=HORNS.get(key);if(P)return P;
  const len=SH.hornLen*ind,st=len/(HN-1);let f=0,u=0,l=0;P=[[0,0,0,0]];
  for(let i=1;i<HN;i++){const s=Math.pow((i-.5)/(HN-1),.8);let df=lerp(0,SH.hornFwd,s),du=lerp(.22,SH.hornUp,s),dl=lerp(1,SH.hornOut,s);
   // ST11 Leier (hornLyr, nur wenn gesetzt): in der Mitte steigt das Horn steil und neigt sich einwärts, die Spitze schwingt wieder nach außen und leicht zurück
-  if(ly){dl+=ly*(1.4*Math.pow(cl((s-.68)/.32,0,1),1.4)-.75*Math.sin(Math.PI*cl((s-.22)/.5,0,1)));df-=ly*.35*Math.pow(cl((s-.6)/.4,0,1),2);}const n=Math.hypot(df,du,dl)||1;f+=df/n*st;u+=du/n*st;l+=dl/n*st;P.push([f,u,l,i/(HN-1)]);}
+  if(ly){dl+=ly*(1.4*Math.pow(cl((s-.68)/.32,0,1),1.4)-.75*Math.sin(Math.PI*cl((s-.22)/.5,0,1)));df-=ly*.35*Math.pow(cl((s-.6)/.4,0,1),2);}
+  // ST13 aufgedrehte Spitze (hornTwist, nur wenn gesetzt): das letzte Drittel dreht nach oben und etwas zurück (Texas-Langhorn)
+  if(tw){const q=Math.pow(cl((s-.62)/.38,0,1),1.5);du+=tw*1.7*q;df-=tw*.45*q;}const n=Math.hypot(df,du,dl)||1;f+=df/n*st;u+=du/n*st;l+=dl/n*st;P.push([f,u,l,i/(HN-1)]);}
  if(HORNS.size>200)HORNS.clear();HORNS.set(key,P);return P;}
 STIER.hornCurve=hornCurve;
 // Spannweite von Spitze zu Spitze in cm (für Steckbrief und Test): zweimal der seitliche Weg plus der Abstand der Ansätze
@@ -219,6 +228,11 @@ STIER.hornCut=hornCut;
 const PATTERN=new WeakMap();
 function patternOf(D){let P=PATTERN.get(D);if(P&&P.kind===D.appearance.pattern)return P;P={kind:D.appearance.pattern,st:[]};
  if(P.kind==='brindle'){const s=D.appearance.scarSeed%9973;for(let i=0;i<22;i++){const u=(i+.2+.6*hrand(i*3.1+s))/22,v0=.06+.45*hrand(i*5.7+s);P.st.push([u,v0,Math.min(.95,v0+.16+.3*hrand(i*7.9+s)),(.5-hrand(i*2.3+s))*.08,hrand(i*9.1+s)]);}}
+ // ST13 Flecken (spots: viele kleine) und Platten (patches: wenige große) in der Farbe spot, Lage und Größe aus dem Zufall des Tiers.
+ // u: Lage entlang des Rumpfs, v: von Rücken zu Bauch, r: Halbmesser; dazu ein paar am Hals (u<0: Lage am Hals)
+ if(P.kind==='spots'||P.kind==='patches'){const s=D.appearance.scarSeed%9973,big=P.kind==='patches',n=big?5+Math.floor(3*hrand(s)):16;P.sp=[];
+  for(let i=0;i<n;i++)P.sp.push([.06+.88*hrand(i*3.7+s),.28+.44*hrand(i*6.1+s),big?3.2+3.4*hrand(i*8.3+s):.9+1.3*hrand(i*8.3+s)]);
+  for(let i=0;i<(big?2:4);i++)P.sp.push([-(.2+.6*hrand(i*4.9+s+7)),.5,big?2.4+1.6*hrand(i*2.9+s):.8+.8*hrand(i*2.9+s)]);}
  PATTERN.set(D,P);return P;}
 STIER.patternOf=patternOf;
 
@@ -527,7 +541,11 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  // Fellmuster (gemerkt): Stromung als schräge dunkle Streifen
  {const P=patternOf(D);if(P.st.length){const cc=mix(shade,dark,.35);if(aX>.25)for(const [u,v0,v1,du,h] of P.st){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);
    seg(c,lerp(tx,bxx,v0)+du*L*v0,gy(lerp(ty,byy,v0)),lerp(tx,bxx,v1)+du*L*v1,gy(lerp(ty,byy,v1)),h>.8?1.5:.9,cc);}
-   TM=null;if(!back)for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}}
+   TM=null;if(!back)for(let i=0;i<5;i++){const q=(i+.5)/5,x=lerp(SX+4*cX,HX-3*cH,q),y=lerp(sy+SO,HY,q);seg(c,x,gy(y-nw*.22*lerp(1,.6,q)),x+1.2*cN,gy(y+nw*.24*lerp(1,.6,q)),.9,cc);}}
+  // ST13 Flecken und Platten (nur wenn das Muster sie hat): Rumpf und Hals, in der Farbe spot
+  if(P.sp&&aX>.25){const sc=col.spot||light,sc2=mix(sc,shade,.25);TM=null;for(const [u,v,r] of P.sp){let x,y;if(u>=0){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);x=lerp(tx,bxx,v);y=lerp(ty,byy,v);}
+    else{if(back)continue;const q=-u;x=lerp(SX+4*cX,HX-3*cH,q);y=lerp(sy+SO,HY,q)+.2*nw;}
+    const rx=r*bk*Math.max(.45,aX);disk(c,x+.25*rx,gy(y)+.3*r,rx*.92,sc2);disk(c,x,gy(y),rx,sc);if(r>2.5)disk(c,x+.6*rx,gy(y)-.4*r,rx*.7,sc);}}}
  for(const l of LS)if(dep(l)>=0)drawLeg(l);lay(0);
  // Schulter- und Hüftlicht (Muskel) auf der Seite zum Betrachter, danach der Nackenkamm
  if(!back){const zn=cD<0?-8:8,cl2=mix(FB,light,.24);blob(sx-3.5,sy+2,4.4*bk,7*bk,cl2,zn);if(aX<.75)blob(sx-3.5,sy+2,4.4*bk*(1-aX),7*bk,cl2,-zn);if(aX>.3)blob(hx+1.5,hy+3,4*bk*SH.rump,5.6*bk*SH.rump,mix(base,light,.2),zn);}
