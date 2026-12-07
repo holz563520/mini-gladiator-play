@@ -22,6 +22,7 @@ AT3ED.menue('kampf',function(el){
    ['gang-editor.html','Gang-Editor','Gangarten mit echten Figuren'],
    ['sturz-editor.html','Sturz-Editor','Stürze und Umfallen'],
    ['todes-editor.html','Todes-Editor','Wie gestorben wird, im echten Arenakampf'],
+   ['at3/buehne-probe.html','Bühnen-Probe (Theater)','Vorstellungen im Theater des Parks hintereinander, jede Wiederholung in anderer Fassung: Hinrichtung mit fliegendem Kopf, Tragödie, Komödie, Blut und faules Obst (N12i2b)'],
    ['netz-editor.html','Wurfnetz-Editor','Netzwerfer gegen Mensch, Hund oder Löwe']]},
   {titel:'Tiere',seiten:[
    ['stier-editor.html','Stiere und Ochsen (Testdatei)','20 Rassen als Stier und Ochse: Körper, Hörner, Kampf- und Zugwerte, Bewegung, Stall und Pferch, Laute, Messung'],

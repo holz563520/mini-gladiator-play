@@ -1,7 +1,10 @@
 // WAS DIE DATEI TUT: Figuren auf der Bühne des Theaters (AT3 Schritt N12i2b, Hauptkern): Während der Vorstellungen aus theatershow.js (N12i2a) spielen echte 1.0-Figuren
 // (Gladiatorenoptik, Regel 22) das Stück: The Execution (Ausrufer, Henker, Verurteilter), Volunteer Execution (Freiwilliger kommt aus der Orchestra herauf), Tragedy with Real
 // Knives (drei Schauspieler mit Dolchen), Comedy (zwei Komödianten, eine Keule). Danach Verbeugung beim Applaus oder Ducken und Flucht vor faulem Obst; wer liegen bleibt, wird
-// von Bühnenknechten hinausgezogen. Nichts Explizites: kein neues Blut, niemand verliert etwas außer der Haltung.
+// von Bühnenknechten hinausgezogen. Seit der Rückmeldung von Thomas (07.12.2026, „immer anders, ultra brutal, schwarzer Humor“): Jede Wiederholung eines Stücks
+// spielt eine andere Fassung (fassung: Nummer der Vorstellung % 3), Blut aus wenigen vorgezeichneten Bildern (Tropfen im Flug, Spritzer, Lache, Schleifspur),
+// Enthauptung mit fliegendem Kopf (aus dem Blatt der Figur geschnitten) bei den Hinrichtungen; je Fassung rollt der Kopf in die Orchestra, bleibt liegen oder wird
+// ins Publikum getreten. Komödie: in jeder dritten Fassung ist die Keule zu viel. Tragödie: in zwei von drei Fassungen stirbt auch der Rächer. Notausschalter Blut ?blut=0.
 // Bilder: Blätter vom Kampfkern wie die Gladiatoren (figurbild.js über KA.kfiguren und KA.knah, unverändert), Grundhaltung und Posen aus BW1 (aufrecht, gebeugt, trottelig;
 // umschauen, ausruhen = knien und verbeugen), Liegen = das Standbild um 90° gedreht. Obst: drei kleine vorgezeichnete Früchte und ihre Flecken.
 // Lage: reine Rechnung aus Weltuhr, Stück und Nummer der Vorstellung (szene), kein Spielstand, kein Fingerabdruck, keine Wirkung. Stück und Reaktion kommen aus der Frage
@@ -14,7 +17,7 @@
 var AUS=/[?&](n12i2b|n12i2)=0/.test(root.location&&root.location.search||'');
 var BZ=14, OZ=2, CA=6, CB=5.6, VORN=5.75, TUER=6.88;      // Bühne und Orchestra in Kartenpunkten, Mitte des Halbrunds, Bühnenrand und Türschwelle (tools/at3-theater.py STAGE, SCAENA)
 var T_SHOW=18, T_REAKT=23, T_ENDE=28;      // Sekunden ab Vorhang auf (theatershow.js EINLASS, SHOW_ENDE, REAKT_ENDE, PERIODE)
-var OBST_MAX=14, FLUG=.9;
+var OBST_MAX=14, FLUG=.9, BLUT_AUS=/[?&]blut=0/.test(root.location&&root.location.search||'');
 // ── Besetzung: h Haltung aus BW1 (1 aufrecht, 2 gebeugt, 3 trottelig), Waffe, Kleid; v = Zahl der Gesichter (Verurteilte und Freiwillige kommen nie zweimal hintereinander) ──
 var ROLLEN={
  henker:{h:1,v:1,gr:198,kg:118,alter:44,tuch:'#2b2422',waffe:'axe',helm:1,bart:5},
@@ -70,22 +73,54 @@ function schluss(F,erg,i){var S=F.s,l=S[S.length-1],a=l[1],b=l[2],L=[];
 // Bühnenknecht je Liegendem: kommt aus der Tür, geht hin, zieht ihn rückwärts hinaus
 function knecht(F,i){var l=F.s[F.s.length-1],d=tuer(l[1]),z=T_REAKT+1.2+i*.3,v=l[1]>d?-.45:.45;return{r:'knecht',s:[[0,d,TUER,'x',0],[T_REAKT-.4+i*.3,d,TUER,'s',0],[z-.2,l[1]+v,l[2],'s',-v*9],[z,l[1]+v,l[2],'s',-v*9],[z+1.8,d+v*.2,TUER,'x',0]]}}
 var BUCH={};
-function buch(st,erg){var k=st+erg;if(BUCH[k])return BUCH[k];var S=STUECK[st];if(!S)return[];var L=S.map(function(F,i){return{r:F.r,s:F.s.concat(schluss(F,erg,i))}}),n=0;S.forEach(function(F){if(F.tot)L.push(knecht(F,n++))});return BUCH[k]=L}
+// Fassung je Vorstellung: wiederholt sich ein Stück (alle 4 Vorstellungen), ist die Fassung eine andere
+function fassung(nr){return(((nr|0)%3)+3)%3}
+// Wer wie stirbt (art kopf = Enthauptung, stich, keule), je Stück und Fassung
+var TOD={execution:{verurteilter:'kopf'},volunteer:{freiwilliger:'kopf'},tragedy:{koenig:'stich',rivale:'stich',raecher:'stich'},comedy:{dicker:'keule'}};
+function stirbt(st,F,va){if(st==='comedy')return F.r==='dicker'&&va===0;if(st==='tragedy'&&F.r==='raecher')return va>0;return !!F.tot}
+function buch(st,erg,va){va=va|0;var k=st+erg+':'+va;if(BUCH[k])return BUCH[k];var S=STUECK[st];if(!S)return[];
+ var S2=S.map(function(F){if(!stirbt(st,F,va)||F.tot)return F;var i=0;while(i<F.s.length&&F.s[i][3]!=='l')i++;return{r:F.r,tot:1,s:F.s.slice(0,i+1)}});      // die Keule war zu viel / der Rächer steht nicht mehr auf
+ var L=S2.map(function(F,i){var Z={r:F.r,s:F.s.concat(schluss(F,erg,i))};if(F.tot){var j=0;while(j<F.s.length&&F.s[j][3]!=='l')j++;var q=F.s[j]||F.s[F.s.length-1];
+   Z.tod={t:q[0],a:q[1],b:q[2],art:TOD[st]&&TOD[st][F.r]||'stich',blick:q[4]}}return Z}),n=0;S2.forEach(function(F){if(F.tot)L.push(knecht(F,n++))});return BUCH[k]=L}
 function hoehe(b){return b>=CB?BZ:b<=CB-.5?OZ:OZ+(BZ-OZ)*(b-CB+.5)/.5}
 // Alle Figuren zur Sekunde t: [{r, v, a, b, z, pose, f, da, db, geht}]; nr = Nummer der Vorstellung (Gesicht), erg = Reaktion (0 noch unbekannt)
-function szene(st,t,erg,nr){var aus=[];if(!(t>=0&&t<T_ENDE))return aus;buch(st,t>=T_SHOW?erg|0:0).forEach(function(F,n){var S=F.s,i=0;while(i<S.length-1&&S[i+1][0]<=t)i++;var p=S[i],q=S[i+1],pose=p[3],a=p[1],b=p[2],da=p[4]>0?1:p[4]<0?-1:0,db=da?0:-1,geht=false,f=0,hop=0,zeit=t-p[0];if(pose==='x')return;
+function szene(st,t,erg,nr){var aus=[];if(!(t>=0&&t<T_ENDE))return aus;buch(st,t>=T_SHOW?erg|0:0,fassung(nr)).forEach(function(F,n){var S=F.s,i=0;while(i<S.length-1&&S[i+1][0]<=t)i++;var p=S[i],q=S[i+1],pose=p[3],a=p[1],b=p[2],da=p[4]>0?1:p[4]<0?-1:0,db=da?0:-1,geht=false,f=0,hop=0,zeit=t-p[0];if(pose==='x')return;
   if(q&&(q[1]!==a||q[2]!==b)){var g=(t-p[0])/(q[0]-p[0]),dx=q[1]-a,dy=q[2]-b,weg=Math.hypot(dx,dy);a+=dx*g;b+=dy*g;
    if(pose!=='l'&&pose!=='s!'){geht=true;da=dx/weg;db=dy/weg;f=Math.floor(g*weg/.11)&7;pose='g';if(F.r==='knecht'&&t>T_REAKT+1.1&&q[3]==='x'){da=-da;db=-db}}}      // der Knecht zieht rückwärts
   if(pose==='s!')pose='s';if(pose==='u')f=zeit%1.8<.6?0:zeit%1.8<.9?-1:zeit%1.8<1.5?1:-1;if(pose==='w')f=Math.min(3,Math.floor(zeit/.15));if(pose==='j'){hop=Math.abs(Math.sin(zeit*9))*5;pose='s'}
   if(pose==='u'&&f<0){pose='s';f=0}
   if(pose==='l'&&zeit<.22&&i&&S[i-1][3]!=='l'&&t<T_SHOW){pose='h'}      // erst in die Knie, dann flach
-  aus.push({r:F.r,v:ROLLEN[F.r].v>1?((nr%ROLLEN[F.r].v)+ROLLEN[F.r].v)%ROLLEN[F.r].v:0,n:n,a:a,b:b,z:hoehe(b)+hop,pose:pose,f:f,da:da,db:db,geht:geht||hop>0})});return aus}
+  var kl=!BLUT_AUS&&F.tod&&F.tod.art==='kopf'&&t>=F.tod.t&&pose==='l';      // ohne Kopf
+  aus.push({kl:kl?1:0,r:F.r,v:ROLLEN[F.r].v>1?((nr%ROLLEN[F.r].v)+ROLLEN[F.r].v)%ROLLEN[F.r].v:0,n:n,a:a,b:b,z:hoehe(b)+hop,pose:pose,f:f,da:da,db:db,geht:geht||hop>0})});return aus}
 // ── Faules Obst: Sorte, Abwurf auf den Rängen, Ziel auf der Bühne, fest aus der Nummer der Vorstellung ──
 function zz(nr,i,q){var h=Math.imul((nr+1)|0,0x9e3779b1)^Math.imul(i+1,0x85ebca77)^Math.imul(q+1,0x51ed27);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return((h^h>>>15)>>>0)/4294967296}
 function obst(t,erg,nr,n){var L=[];if(erg!==2||t<T_SHOW+1||t>=T_ENDE-1.5)return L;var m=Math.min(OBST_MAX,3+(n>>2));
  for(var i=0;i<m;i++){var ab=T_SHOW+1+i*.2+zz(nr,i,0)*.15;if(t<ab)continue;var g=(t-ab)/FLUG,wi=(.15+zz(nr,i,1)*.7)*Math.PI,r=2.8+zz(nr,i,2)*2.2,za=3.6+zz(nr,i,3)*3.4,zb=5.72+zz(nr,i,4)*.75,s=i%3;
   if(g>=1){L.push({i:i,s:s,fleck:1,a:za,b:zb,z:BZ});continue}
   var a0=CA+Math.cos(wi)*r,b0=CB-Math.sin(wi)*r,z0=34+(r-2.6)/.215*6;L.push({i:i,s:s,fleck:0,a:a0+(za-a0)*g,b:b0+(zb-b0)*g,z:z0+(BZ-z0)*g+4*38*g*(1-g)})}
+ return L}
+// ── Blut (Rückmeldung Thomas 07.12.2026): je Toter Spritzer im Flug, die liegen bleiben, eine wachsende Lache, beim Hinausziehen eine Schleifspur; bei der Enthauptung
+// fliegt der Kopf (Fassung 0 rollt er über den Bühnenrand in die Orchestra, 1 bleibt er liegen, 2 tritt ihn der Henker ins Publikum, das ihn behält). Fest aus Nummer der Vorstellung.
+// Rückgabe [{g: tropfen|fleck|lache|schmier|kopf, a, b, z, s (Bildnummer), dreh (Kopf 0–3), r, v (Kopf: Rolle und Gesicht), boden (liegt flach)}]
+function wo(S,t){var i=0;while(i<S.length-1&&S[i+1][0]<=t)i++;var p=S[i],q=S[i+1];if(p[3]==='x')return null;if(q&&(q[1]!==p[1]||q[2]!==p[2])){var g=(t-p[0])/(q[0]-p[0]);return[p[1]+(q[1]-p[1])*g,p[2]+(q[2]-p[2])*g]}return[p[1],p[2]]}
+var TREFFER={execution:[['verurteilter',9.15]],comedy:[['dicker',5],['dicker',9]],tragedy:[['koenig',8.95],['rivale',6.35]]};      // Streiftreffer vor dem Ende: Probeschlag, Keule, Dolch
+function blut(st,t,erg,nr){var L=[];if(BLUT_AUS||!(t>=0&&t<T_ENDE))return L;var va=fassung(nr),B0=buch(st,t>=T_SHOW?erg|0:0,va);
+ (TREFFER[st]||[]).forEach(function(T,h){var F=B0.filter(function(x){return x.r===T[0]})[0],dt=t-T[1];if(!F||dt<0)return;var P=wo(F.s,T[1]);if(!P)return;
+  for(var j=0;j<6;j++){var u=(dt-j*.04)/.4;if(u<0)continue;var w=zz(nr,h*9+j,15)*Math.PI*2,r=.15+zz(nr,h*9+j,16)*.5,za=P[0]+Math.cos(w)*r,zb=Math.min(TUER-.1,P[1]+Math.sin(w)*r*.55),z0=hoehe(P[1])+16;
+   if(u>=1)L.push({g:'fleck',a:za,b:zb,z:hoehe(zb),s:(j+h)%3,boden:1});else L.push({g:'tropfen',a:P[0]+(za-P[0])*u,b:P[1]+(zb-P[1])*u,z:z0+(hoehe(zb)-z0)*u+12*4*u*(1-u),s:0})}});
+ B0.forEach(function(F,n){var D=F.tod;if(!D||t<D.t-.05)return;var dt=t-D.t,kopf=D.art==='kopf',m=(kopf?18:10)+Math.floor(zz(nr,n,5)*10);
+  for(var j=0;j<m;j++){var ab=j*.035,u=(dt-ab)/.45;if(u<0)continue;var w=zz(nr,n*40+j,6)*Math.PI*2,r=.2+zz(nr,n*40+j,7)*(kopf?1.5:1),za=D.a+Math.cos(w)*r,zb=Math.min(TUER-.1,D.b+Math.sin(w)*r*.55),
+    z0=hoehe(D.b)+(kopf?12:8);if(u>=1){L.push({g:'fleck',a:za,b:zb,z:hoehe(zb),s:j%3,boden:1});continue}
+   L.push({g:'tropfen',a:D.a+(za-D.a)*u,b:D.b+(zb-D.b)*u,z:z0+(hoehe(zb)-z0)*u+(14+zz(nr,n*40+j,8)*22)*4*u*(1-u),s:0})}
+  if(dt>.2){var gr=dt<1.2?0:dt<3?1:(kopf||zz(nr,n,9)>.4?2:1);L.push({g:'lache',a:D.a,b:D.b,z:hoehe(D.b),s:gr,boden:1})}
+  var P=wo(F.s,t);if(P&&Math.hypot(P[0]-D.a,P[1]-D.b)>.2){var d=Math.hypot(P[0]-D.a,P[1]-D.b),k=Math.floor(d/.22);for(var i=1;i<=k;i++){var f=i/(k+1);L.push({g:'schmier',a:D.a+(P[0]-D.a)*f,b:D.b+(P[1]-D.b)*f,z:hoehe(D.b+(P[1]-D.b)*f),s:i%2,boden:1})}}
+  if(kopf){var v=ROLLEN[F.r].v>1?((nr%ROLLEN[F.r].v)+ROLLEN[F.r].v)%ROLLEN[F.r].v:0,sd=zz(nr,n,10)<.5?-1:1,ka=D.a+sd*(.45+zz(nr,n,11)*.5),kb=Math.min(6.6,D.b+(zz(nr,n,12)-.5)*.35),K={g:'kopf',r:F.r,v:v};
+   var u2=Math.min(1,dt/.55);if(u2<1){K.a=D.a+(ka-D.a)*u2;K.b=D.b+(kb-D.b)*u2;K.z=hoehe(D.b)+12+(hoehe(kb)-hoehe(D.b)-12)*u2+22*4*u2*(1-u2);K.dreh=Math.floor(dt/.12)&3;L.push(K);return}
+   K.a=ka;K.b=kb;K.z=hoehe(kb);K.dreh=sd>0?1:3;
+   if(va===0&&dt>1.6){var u3=Math.min(1,(dt-1.6)/1.4),b3=kb+(4.9-kb)*u3;K.a=ka+(CA-ka)*.15*u3;K.b=b3;K.z=hoehe(b3);K.dreh=Math.floor(u3*7)&3}      // rollt über den Bühnenrand in die Orchestra
+   else if(va===2&&t>T_SHOW-3){var u4=(t-(T_SHOW-3))/1.1,wi=(.25+zz(nr,n,13)*.5)*Math.PI,rr=3+zz(nr,n,14)*2.3,ta=CA+Math.cos(wi)*rr,tb=CB-Math.sin(wi)*rr,tz=34+(rr-2.6)/.215*6;
+    if(u4>=2)return;if(u4>=1){K.a=ta;K.b=tb;K.z=tz;K.dreh=0}else{K.a=ka+(ta-ka)*u4;K.b=kb+(tb-kb)*u4;K.z=hoehe(kb)+(tz-hoehe(kb))*u4+60*4*u4*(1-u4);K.dreh=Math.floor(u4*9)&3}}      // ins Publikum getreten; nach einer Sekunde hat es jemand eingesteckt
+   L.push(K)}});
  return L}
 // ── Lage im Bild: Bauplan (quer a, tief b, Tor bei b = 9) → Felder der Lage (wie theatergaeste.js feldLokal) ──
 function lokal(d,a,b){return d===0?[a,b]:d===1?[b,a]:d===2?[a,9-b]:[9-b,a]}
@@ -120,40 +155,60 @@ function raeumen(){[[2,12],[4,6],[1,24]].forEach(function(q){var L=[];BL.forEach
 function spalte(P,e){return e.pose==='g'?P.gehen+e.f:e.pose==='w'?P.arbeiten+e.f:e.pose==='u'&&P.umschauen!=null?P.umschauen+e.f:e.pose==='h'&&P.ausruhen!=null?P.ausruhen:P.stehen}
 function ausschnitt(B,M,sp,re){var px=new Uint8Array(M.w*M.h);for(var y=0;y<M.h;y++)for(var x=0;x<M.w;x++)px[y*M.w+x]=B.p64[(re*M.h+y)*B.w+sp*M.w+x];return px}
 // Liegend: Standbild um 90° auf den Rücken gedreht, Anker = Mitte der Unterkante
-function liegt(B,M,re){if(B.lie[re])return B.lie[re];var q=ausschnitt(B,M,M.P.stehen,re),w=M.h,h=M.w,px=new Uint8Array(w*h).fill(255),u=0;
- for(var y=0;y<M.h;y++)for(var x=0;x<M.w;x++){var n=q[y*M.w+x];if(n===255)continue;var X=re?M.h-1-y:y,Y=re?x:M.w-1-x;px[Y*w+X]=n;if(Y>u)u=Y}      // Reihe 0 (Blick rechts) fällt mit dem Kopf nach links
- return B.lie[re]={w:w,h:h,ax:w>>1,ay:u,px:px,c:leinwand(w,h,px)}}
+function liegt(B,M,re,kl){var lk=re+(kl?'k':'');if(B.lie[lk])return B.lie[lk];var q=ausschnitt(B,M,M.P.stehen,re),w=M.h,h=M.w,px=new Uint8Array(w*h).fill(255),u=0,KQ=kl?kopfMass(B,M,re):null,rot=kl?blutBilder().N.d:0;
+ for(var y=0;y<M.h;y++)for(var x=0;x<M.w;x++){var n=q[y*M.w+x];if(n===255)continue;if(KQ){if(y<=KQ.top+KQ.hr)continue;if(y===KQ.top+KQ.hr+1)n=rot}var X=re?M.h-1-y:y,Y=re?x:M.w-1-x;px[Y*w+X]=n;if(Y>u)u=Y}      // Reihe 0 (Blick rechts) fällt mit dem Kopf nach links
+ return B.lie[lk]={w:w,h:h,ax:w>>1,ay:u,px:px,c:leinwand(w,h,px)}}
 // ── Obstbilder: Apfel, Kohlkopf, Feige, je mit Fleck (kleine Zeichnung, ein Zeichen = ein Bildpunkt) ──
 var OB={a:'#b8332a',A:'#e0654a',b:'#5f7f35',B:'#9db85a',c:'#4a2c52',C:'#7d5288',k:'#4a3018',m:'#d9c37a'};
 var OZEICH=[[['..k..','.aAa.','aAaaa','aaaaa','.aaa.'],['..a.m...','.aAaaa.a','a.aamaa.','..aa.a..']],[['.bBb.','bBBbb','BbBBb','bBbbb','.bbb.'],['..B.b...','bBbbBb.b','.bBmbbB.','b..bb...']],[['.k..','.cC.','cCcc','cccc','.cc.'],['...c....','.cCmcc.c','c.cccmc.','...cc...']]];
 function fruechte(){if(FR)return FR;var S=root.AT3_64,N={};Object.keys(OB).forEach(function(k){var h=OB[k];N[k]=S.naechste(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),S.PALETTE)});
  return FR=OZEICH.map(function(P,s){return P.map(function(Z,f){var w=Z[0].length,h=Z.length,px=new Uint8Array(w*h).fill(255);Z.forEach(function(z,y){for(var x=0;x<w;x++)if(N[z[x]]!=null)px[y*w+x]=N[z[x]]});return{w:w,h:h,ax:w>>1,ay:f?h>>1:h-1,px:px,k:'thobst'+s+f,c:leinwand(w,h,px)}})})}
+// ── Blutbilder (vorgezeichnet, AT3-Palette): Tropfen, 3 Spritzer, 2 Schleifspuren, 3 Lachen mit ausgefranstem Rand (fest gewürfelt), dunkel innen, hell am Glanzpunkt ──
+var BF={d:'#4a0c0c',m:'#7e1714',h:'#b02a22',l:'#d0483a'},BB=null;
+var BZEICH={tropfen:[['h','m']],fleck:[['.m.','mdm'],['m.m','.dm'],['dm.','.mh']],schmier:[['mmd.','.mmm'],['.dmm','mm..']]};
+function lacheZ(w,h,sd){var Z=[];for(var y=0;y<h;y++){var z='';for(var x=0;x<w;x++){var dx=(x-(w-1)/2)/(w/2),dy=(y-(h-1)/2)/(h/2),r=dx*dx+dy*dy,q=zz(sd,x,y);
+  z+=r<.35?(x===((w/3)|0)&&y===((h/3)|0)?'l':'d'):r<.75+q*.3?(q<.2?'h':'m'):r<1.15&&q>.55?'m':'.'}Z.push(z)}return Z}
+function blutBilder(){if(BB)return BB;var S=root.AT3_64,N={};Object.keys(BF).forEach(function(k){var h=BF[k];N[k]=S.naechste(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),S.PALETTE)});
+ var Z=Object.assign({lache:[lacheZ(7,3,1),lacheZ(12,5,2),lacheZ(17,7,3)]},BZEICH);BB={};
+ Object.keys(Z).forEach(function(g){BB[g]=Z[g].map(function(P,s){var w=P[0].length,h=P.length,px=new Uint8Array(w*h).fill(255);P.forEach(function(z,y){for(var x=0;x<w;x++)if(N[z[x]]!=null)px[y*w+x]=N[z[x]]});
+  return{w:w,h:h,ax:w>>1,ay:g==='tropfen'?h-1:h>>1,px:px,k:'throt'+g+s,c:leinwand(w,h,px)}})});BB.N=N;return BB}
+// Kopf aus dem Standbild geschnitten (oberste ~17 % der Figur, Halsschnitt rot), in vier Drehungen; ohne Kopf: dieselben Zeilen fehlen im liegenden Bild
+function kopfMass(B,M,re){var k='km'+re;if(B[k])return B[k];var q=ausschnitt(B,M,M.P.stehen,re),top=M.h;for(var y=0;y<M.h&&top===M.h;y++)for(var x=0;x<M.w;x++)if(q[y*M.w+x]!==255){top=y;break}
+ return B[k]={q:q,top:top,hr:Math.max(2,Math.round((M.ay-top)*.17))}}
+function kopf(B,M,re,dr){var K=B.kopf||(B.kopf={}),k=re+':'+dr;if(K[k])return K[k];var Q=kopfMass(B,M,re),x0=M.w,x1=-1,blut=blutBilder().N.m;
+ for(var y=Q.top;y<=Q.top+Q.hr;y++)for(var x=0;x<M.w;x++)if(Q.q[y*M.w+x]!==255){if(x<x0)x0=x;if(x>x1)x1=x}
+ var w=Math.max(1,x1-x0+1),h=Q.hr+1,px=new Uint8Array(w*h).fill(255);for(y=0;y<h;y++)for(x=0;x<w;x++){var n=Q.q[(Q.top+y)*M.w+x0+x];if(n!==255)px[y*w+x]=y===h-1?blut:n}
+ for(var i=0;i<dr;i++){var p2=new Uint8Array(w*h);for(y=0;y<h;y++)for(x=0;x<w;x++)p2[x*h+(h-1-y)]=px[y*w+x];px=p2;var t=w;w=h;h=t}      // je 90° im Uhrzeigersinn
+ return K[k]={w:w,h:h,ax:w>>1,ay:h-1,px:px,k:'thkopf'+re+dr,c:leinwand(w,h,px)}}
 // Karte (weltkarte.js je Bild): true = auf einer Bühne im Bild bewegt sich etwas
 function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];if(AUS||!D||!TS())return false;var t0=performance.now(),cam=A.cam(),tk=A.tick(),g=A.g,geht=false,nS=cam.nah&&cam.lod===0?(cam.nah===2?4:2):1;
  bauten().forEach(function(T){var m=lokal(T.d,CA,CB),X=T.x+m[0],Y=T.y+m[1];X+=Math.round((cam.x-X)/A.WX)*A.WX;var bx=((X-Y)*32-CX)/Z+W/2,by=((X+Y)*16-cam.z*8-CY)/Z+H/2,rr=260/Z;if(bx<-rr||bx>W+rr||by<-rr||by>H+rr)return;      // Bühne nicht im Bild: nichts rechnen
   sichtT=Date.now();var S=stand(T,tk);if(!S)return;geht=true;var hb=A.hoeheBei(A.umX(Math.floor(T.x+(T.b.w>>1))),Math.floor(T.y+(T.b.h>>1)));if(hb==null)hb=cam.z;
   var ux=T.b.w&1?0:.5,uy=T.b.h&1?0:.5;      // das Ganzbild steht auf der Mitte seines Ankerfelds: bei gerader Breite ½ Feld weiter (wie rennhunde.js)
   function ort(e){var l=lokal(T.d,e.a,e.b),x=T.x+l[0]+ux,y=T.y+l[1]+uy;x+=Math.round((cam.x-x)/A.WX)*A.WX;return[((x-y)*32-CX)/Z+W/2,((x+y)*16-hb*8-e.z-CY)/Z+H/2,x+y]}
-  var L=obst(S.t,S.erg,S.nr,S.n).map(function(e){e.ob=1;return e}).concat(szene(S.st,S.t,S.erg,S.nr));
-  L.forEach(function(e){e.o=ort(e);e.q=e.ob?(e.fleck?-1e6:e.o[2]+2):e.pose==='l'?e.o[2]-5:e.o[2]});L.sort(function(p,q){return p.q-q.q});
+  var L=obst(S.t,S.erg,S.nr,S.n).map(function(e){e.ob=1;return e}).concat(blut(S.st,S.t,S.erg,S.nr).map(function(e){e.bl=1;return e}),szene(S.st,S.t,S.erg,S.nr));
+  L.forEach(function(e){e.o=ort(e);e.q=e.bl?(e.boden?-2e6+(e.g==='lache'?0:e.g==='schmier'?1e5:2e5)+e.o[2]:e.o[2]+1):e.ob?(e.fleck?-1e6:e.o[2]+2):e.pose==='l'?e.o[2]-5:e.o[2]});L.sort(function(p,q){return p.q-q.q});
   L.forEach(function(e){if(verdeckt(T.d,e.a,e.b,e.z))return;var sx=e.o[0],sy=e.o[1];if(sx<-60||sx>W+60||sy<-60||sy>H+90)return;
+   if(e.bl&&e.g!=='kopf'){var I2=blutBilder()[e.g][e.s];g.drawImage(I2.c,Math.round(sx-I2.ax/Z),Math.round(sy-I2.ay/Z),Math.max(1,Math.round(I2.w/Z)),Math.max(1,Math.round(I2.h/Z)));LISTE.push({blut:e.g,sx:sx,sy:sy});return}
+   if(e.bl){var KB=blatt(e.r,e.v,1),Kh=KB&&MASS[1]?kopf(KB,MASS[1],0,e.dreh|0):null;LISTE.push({kopf:e.r,sx:sx,sy:sy});if(Kh)g.drawImage(Kh.c,Math.round(sx-Kh.ax/Z),Math.round(sy-Kh.ay/Z),Math.max(1,Math.round(Kh.w/Z)),Math.max(1,Math.round(Kh.h/Z)));return}
    if(e.ob){var F=fruechte()[e.s][e.fleck];g.drawImage(F.c,Math.round(sx-F.ax/Z),Math.round(sy-F.ay/Z),Math.max(1,Math.round(F.w/Z)),Math.max(1,Math.round(F.h/Z)));LISTE.push({obst:e.s,fleck:e.fleck,sx:sx,sy:sy});return}
    var h=dreh(T.d,e.da,e.db),re=h[0]-h[1]>=0?0:1,B1=blatt(e.r,e.v,1),s=1,B=B1;if(nS>1&&B1){var Q=blatt(e.r,e.v,nS);if(Q){B=Q;s=nS}else if(nS===4&&(Q=BL.get(e.r+':'+e.v+':2'))){B=Q;s=2}}
    LISTE.push({r:e.r,v:e.v,pose:e.pose,sx:sx,sy:sy,a:e.a,b:e.b,s:B?s:0});
    if(!B){g.fillStyle='#3e3934';g.fillRect(Math.round(sx-3/Z),Math.round(sy-(e.pose==='l'?5:20)/Z),Math.max(2,Math.round(6/Z)),Math.max(2,Math.round((e.pose==='l'?5:20)/Z)));return}
    var M=MASS[s],k=s===1?1/Z:1/(Z*s);      // Nahblatt: ein Blattpunkt = ein Bildpunkt bei 2× bzw. 4×
-   if(e.pose==='l'){var I=liegt(B,M,re);g.drawImage(I.c,Math.round(sx-I.ax*k),Math.round(sy-(I.ay-2*s)*k),Math.max(1,Math.round(I.w*k)),Math.max(1,Math.round(I.h*k)));return}
+   if(e.pose==='l'){var I=liegt(B,M,re,e.kl);g.drawImage(I.c,Math.round(sx-I.ax*k),Math.round(sy-(I.ay-2*s)*k),Math.max(1,Math.round(I.w*k)),Math.max(1,Math.round(I.h*k)));return}
    g.drawImage(B.c,spalte(M.P,e)*M.w,re*M.h,M.w,M.h,Math.round(sx-M.ax*k),Math.round(sy-M.ay*k),Math.max(1,Math.round(M.w*k)),Math.max(1,Math.round(M.h*k)))})});
  bestellen();mess.ms=performance.now()-t0;if(mess.ms>mess.max)mess.max=mess.ms;return geht}
 // First Person (weltkarte.js bewegte → fpspiel.js): je Figur und Frucht Ort, Höhe in Feldern über dem Grund und nb(Kamera, x, y) = Bild in Farbnummern
 function fp(A){LA=A;var aus=[];if(AUS||!D||!TS())return aus;var tk=A.tick();bauten().forEach(function(T){sichtT=Date.now();var S=stand(T,tk);if(!S)return;var K={art:['theater-vorn','theater-vorn-i','theater-hinten','theater-hinten-i'][T.d],info:{kb:1,id:'park-theatre'}};
   szene(S.st,S.t,S.erg,S.nr).forEach(function(e){var l=lokal(T.d,e.a,e.b),h=dreh(T.d,e.da,e.db);aus.push({art:'besucher',typ:'buehne',id:T.a+':'+e.n,x:T.x+l[0],y:T.y+l[1],dir:0,geht:true,dz:e.z/32,hx:h[0],hy:h[1],karte:K,nb:function(c){return fpBild(e,h,c)}})});
+  blut(S.st,S.t,S.erg,S.nr).forEach(function(e,i){var l=lokal(T.d,e.a,e.b);aus.push({art:'besucher',typ:'buehne',id:T.a+':b'+i,x:T.x+l[0],y:T.y+l[1],dir:0,geht:!e.boden,dz:e.z/32,hx:1,hy:0,karte:K,nb:function(){if(e.g!=='kopf')return blutBilder()[e.g][e.s];var KB=blatt(e.r,e.v,1);return KB&&MASS[1]?kopf(KB,MASS[1],0,e.dreh|0):null}})});
   obst(S.t,S.erg,S.nr,S.n).forEach(function(e){var l=lokal(T.d,e.a,e.b);aus.push({art:'besucher',typ:'buehne',id:T.a+':o'+e.i,x:T.x+l[0],y:T.y+l[1],dir:0,geht:true,dz:e.z/32,hx:1,hy:0,karte:K,nb:function(){return fruechte()[e.s][e.fleck]}})})});bestellen();return aus}
 function fpBild(e,h,c){var B=blatt(e.r,e.v,1),M=MASS[1];if(!B||!M)return null;var re=-h[0]*Math.sin(c.a)+h[1]*Math.cos(c.a)>=0?0:1,sp=e.pose==='l'?-1:spalte(M.P,e),k=re+':'+sp;if(B.fp[k])return B.fp[k];
- if(sp<0){var I=liegt(B,M,re);return B.fp[k]={w:I.w,h:I.h,ax:I.ax,ay:I.ay,px:I.px,k:'thb'+e.r+e.v+k}}
+ if(sp<0){var I=liegt(B,M,re,e.kl);k+=e.kl?'k':'';return B.fp[k]||(B.fp[k]={w:I.w,h:I.h,ax:I.ax,ay:I.ay,px:I.px,k:'thb'+e.r+e.v+k})}
  return B.fp[k]={w:M.w,h:M.h,ax:M.ax,ay:M.ay,px:ausschnitt(B,M,sp,re),k:'thb'+e.r+e.v+k}}
 function start(o){if(AUS||O)return;O=o;if(o.karte&&o.karte.buehne)o.karte.buehne({malen:malen,fp:fp});setInterval(takt,1000);takt()}
-var API={start:start,szene:szene,obst:obst,verdeckt:verdeckt,lokal:lokal,figur:figur,stand:stand,buch:buch,ROLLEN:ROLLEN,STUECK:STUECK,T_SHOW:T_SHOW,T_REAKT:T_REAKT,T_ENDE:T_ENDE,OBST_MAX:OBST_MAX,TUER:TUER,
+var API={start:start,szene:szene,obst:obst,blut:blut,fassung:fassung,verdeckt:verdeckt,lokal:lokal,figur:figur,stand:stand,buch:buch,ROLLEN:ROLLEN,STUECK:STUECK,T_SHOW:T_SHOW,T_REAKT:T_REAKT,T_ENDE:T_ENDE,OBST_MAX:OBST_MAX,TUER:TUER,
  aus:function(){return AUS},zustand:function(){return{d:D,liste:LISTE,blaetter:Array.from(BL.keys()),wunsch:Object.keys(WUNSCH),fehler:fehler,mess:mess}}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3THEATERBUEHNE=API;
 })(typeof self!=='undefined'?self:this);

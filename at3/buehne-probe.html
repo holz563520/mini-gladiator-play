@@ -1,0 +1,44 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bühnen-Probe AT3</title>
+<!-- WAS DIE DATEI TUT: Bühnen-Probe (Master-Editor → Kampf, Rückmeldung Thomas 07.12.2026 zu N12i2b): Vorstellungen im Theater des Parks hintereinander ansehen, jede in einer anderen
+Fassung (theaterbuehne.js, Figuren und Blätter wie im Spiel vom Kampfkern). Das Theater (Lage „hinten“, Bild aus der Kartei) steht allein, ohne Welt und ohne Spielstand. -->
+<style>body{margin:0;padding:12px;background:#17110c;color:#e8d9b5;font:15px/1.4 'Courier New',monospace}main{max-width:1280px;margin:auto}h1{font-size:21px;margin:0 0 4px;color:#e0b565}
+p{margin:4px 0 8px}#leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}select,button{font:inherit;background:#2a1d14;color:#e8d9b5;border:2px solid #6b5537;padding:7px 10px;min-height:40px}
+button{font-weight:bold;cursor:pointer}canvas{display:block;width:100%;image-rendering:pixelated;background:#a8946a;border:2px solid #6b5537}#zeile{min-height:44px;margin:6px 0;color:#f2dfb3}#info{color:#9c8a68;font-size:13px}</style></head><body><main>
+<h1>Bühnen-Probe</h1><p>Das Theater des Parks spielt Vorstellung um Vorstellung. Jede Wiederholung eines Stücks läuft in einer anderen Fassung.</p>
+<div id="leiste"><label>Stück <select id="st"><option value="">reihum<option value="execution">The Execution<option value="volunteer">Volunteer Execution<option value="tragedy">Tragedy with Real Knives<option value="comedy">Comedy</select></label>
+<label>Reaktion <select id="erg"><option value="0">gewürfelt<option value="1">Applaus<option value="2">faules Obst</select></label>
+<label>Zoom <select id="zoom"><option value="2">2×<option value="4" selected>4×</select></label>
+<label>Tempo <select id="tempo"><option value="1">1×<option value="2" selected>2×<option value="4">4×</select></label>
+<button id="pause">Pause</button><button id="naechste">Nächste Vorstellung</button></div>
+<div id="zeile"></div><canvas id="cv" width="1280" height="720"></canvas><div id="info"></div>
+</main>
+<script src="at3-64.js?v=2e77ceb9"></script><script src="theatershow.js?v=2e77ceb9"></script><script src="theaterbuehne.js?v=2e77ceb9"></script><script src="kampfanschluss.js?v=2e77ceb9"></script>
+<script>
+(function(){'use strict';
+var S=window.AT3_64,TS=window.AT3THEATERSHOW,TB=window.AT3THEATERBUEHNE,KA=window.AT3Kampf,$=function(i){return document.getElementById(i)};
+var NAME={execution:'The Execution',volunteer:'Volunteer Execution',tragedy:'Tragedy with Real Knives',comedy:'Comedy'};
+// Schwarzer Humor je Stück und Fassung (fassung = Nummer der Vorstellung % 3)
+var WITZ={execution:['Der Kopf rollt über den Bühnenrand in die Orchestra. Erste Reihe: Spritzschutz im Eintritt inbegriffen.','Der Kopf bleibt liegen. Der Bühnenknecht hat nur zwei Hände, und beide sind am Rest.','Der Henker tritt den Kopf ins Publikum. Wer ihn fängt, darf ihn behalten. Jemand fängt ihn.'],
+ volunteer:['Der Freiwillige wollte nur sehen, wie es von oben aussieht. Jetzt sieht er die Orchestra.','Der Kopf bleibt auf der Bühne. Die nächsten Freiwilligen melden sich zögerlicher.','Der Kopf geht ins Publikum zurück, woher er kam.'],
+ tragedy:['König und Rivale sterben. Der Rächer verbeugt sich mit fremdem Blut an den Händen.','Alle tot. Das Publikum ruft nach Zugabe, die Darsteller nicht mehr.','Alle tot. Der Haken macht heute Überstunden.'],
+ comedy:['Die Keule war zu viel. Gelacht wird bis zum Abtransport.','Nur Nasenbluten. Die Witze tun mehr weh.','Nur Nasenbluten. Der Dicke steht wieder auf, zum Bedauern der Kritik.']};
+var W=1280,H=720,Z=.25,cam={x:6.4,y:2.5,z:0,nah:2,lod:0},BILD=null,HOOK=null,NR=0,TICK=0,ST='execution',ERG=1,pause=false,tempo=2,letzt=0,SEED=Math.floor(Math.random()*1000);
+var g=$('cv').getContext('2d');g.imageSmoothingEnabled=false;
+window.AT3SPIEL={komplett:{x0:0,y0:0,bauten:[{id:'park-theatre',fertig:1,dreh:2,x:0,y:0,w:12,h:9}]},showFrage:function(){return Promise.resolve({show:{th:[{a:0,st:ST,n:40,erg:TS.lauf(TICK,0).ph>=TS.SHOW_ENDE?ERG:0,nr:NR}]}})}};
+function wuerfel(n){var h=Math.imul(n+SEED*7919,0x9e3779b1);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);return((h^h>>>13)>>>0)/4294967296}
+function neu(nr){NR=nr;var s=$('st').value;ST=s||TS.STUECKE[nr%4];var e=+$('erg').value;ERG=e||(wuerfel(nr)<.55?1:2);TICK=nr*1800+TS.EINLASS-10;
+ $('zeile').textContent='Vorstellung '+nr+' · '+NAME[ST]+' · Fassung '+(TB.fassung(nr)+1)+' von 3 · '+(ERG===1?'Applaus':'faules Obst')+'\n'+WITZ[ST][TB.fassung(nr)]}
+var A={g:g,WX:614400,umX:function(x){return x},hoeheBei:function(){return 0},cam:function(){return cam},tick:function(){return TICK},plan:function(){}};
+function bild(){var CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16-cam.z*8;g.fillStyle='#a8946a';g.fillRect(0,0,W,H);
+ if(BILD){var sx=((6.5-4.5)*32-CX)/Z+W/2,sy=((6.5+4.5)*16-CY)/Z+H/2;g.drawImage(BILD.c,Math.round(sx-BILD.ax/Z),Math.round(sy-BILD.ay/Z),BILD.w/Z,BILD.h/Z)}
+ if(HOOK)HOOK.malen(A,CX,CY,Z,W,H)}
+function schleife(t){var dt=letzt?Math.min(100,t-letzt):0;letzt=t;if(!pause){TICK+=dt/50*tempo;if(TICK>=NR*1800+TS.PERIODE)neu(NR+1)}bild();
+ var z=TB.zustand(),L=TS.lauf(TICK,0);$('info').textContent='Sekunde '+((L.ph-TS.EINLASS)/20).toFixed(1)+' · Figuren '+z.liste.filter(function(e){return e.r}).length+' · Blut '+z.liste.filter(function(e){return e.blut||e.kopf}).length+' · Blätter '+z.blaetter.length+' · Zeichnen '+z.mess.ms.toFixed(2)+' ms';
+ requestAnimationFrame(schleife)}
+$('pause').onclick=function(){pause=!pause;this.textContent=pause?'Weiter':'Pause'};$('naechste').onclick=function(){neu(NR+1)};$('tempo').onchange=function(){tempo=+this.value};$('zoom').onchange=function(){var z=+this.value;Z=z===4?.25:.5;cam.nah=z===4?2:1;cam.y=z===4?2.5:3.9};
+$('st').onchange=$('erg').onchange=function(){neu(NR+1)};tempo=+$('tempo').value;
+window.PROBE={neu:neu,zustand:function(){return{nr:NR,st:ST,erg:ERG,tick:TICK,bild:!!BILD,b:TB.zustand()}},springe:function(sek){TICK=NR*1800+TS.EINLASS+sek*20},pause:function(p){pause=p}};
+fetch('kartei/obj/theater-hinten.json?v=2e77ceb9').then(function(r){return r.json()}).then(function(o){BILD={c:S.zuCanvas(o.bild,S.PALETTE),w:o.bild.w,h:o.bild.h,ax:o.bild.ax,ay:o.bild.ay}});
+TB.start({karte:{buehne:function(f){HOOK=f}},kern:{leute:function(){return AT3SPIEL.showFrage()}},skript:function(){return Promise.resolve()},anschluss:function(){return Promise.resolve(KA)},V:'2e77ceb9'});
+neu(SEED*3);requestAnimationFrame(schleife)})();
+</script></body></html>
