@@ -87,9 +87,17 @@ const SHAPES_BY={lidia:{},
   hornLen:33,hornThick:1.55,hornFwd:.4,hornUp:.95,hornOut:.02},
  // Ungarisches Steppenrind: hochbeinig und trocken, sehr lange, weit ausladende Hörner, die sich zur Leier aufschwingen
  hungrey:{head:'hungrey',L:46,leg:1.13,bulk:.95,chest:1,rump:.94,wither:2.2,crest:.9,neck:14,neckW:.95,headS:1.04,face:1.16,dewlap:1.2,ear:1,tail:1.08,legW:1.04,hoof:1.02,
-  hornLen:31,hornThick:1.12,hornFwd:.05,hornUp:.85,hornOut:.42,hornLyr:.5}};
+  hornLen:31,hornThick:1.12,hornFwd:.05,hornUp:.85,hornOut:.42,hornLyr:.5},
+ // ST12 Kampfrind 2 (Bauart A): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // Camargue-Stier: klein, hochbeinig, schmal und trocken, kurzer Rumpf; helle Hörner als Leier steil nach oben
+ camargue:{head:'camargue',L:39,leg:1.1,bulk:.86,chest:.86,rump:.92,wither:1.6,crest:.72,neck:13,neckW:.86,headS:1.02,face:1.02,dewlap:.45,ear:.9,tail:1.06,legW:.95,hoof:.94,
+  hornLen:18,hornThick:1.02,hornFwd:.1,hornUp:1,hornOut:0,hornLyr:.6},
+ // Kangayam: Zebu mit festem Buckel über dem Widerrist, kurzer Wamme, langem Gesicht, kleinen waagerechten Ohren, langem Schwanz;
+ // dicke Hörner steil nach oben und hinten, die Spitzen neigen sich zueinander
+ kangayam:{head:'kangayam',L:44,leg:1.06,bulk:.94,chest:.95,rump:.92,wither:.6,crest:.3,hump:1.1,neck:13.5,neckW:.94,headS:1.02,face:1.14,dewlap:.9,ear:.72,tail:1.18,legW:.98,hoof:.98,
+  hornLen:22,hornThick:1.5,hornFwd:-.35,hornUp:1,hornOut:-.55}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
-const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN};
+const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
 const OX_SHAPE_BY={maremmana:{hornFwd:.05,hornUp:1,hornOut:.3,hornLyr:.85,hornThick:1.25}};
 const werteOf=(w,form,wild)=>{if(form!=='ox')return {...w};const v={...w};for(const k in OX)v[k]=cl(v[k]+(k==='folg'&&wild?OX_WILD_FOLG:OX[k]),1,100);return v;};
@@ -469,7 +477,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
   el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,FB);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,FB);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,FB);
   el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(FB,light,.5));}
- if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(base,light,.4));
+ if(SH.hump>.05)el(PX(sx-L*.08,sy,0),sy-(9.8+2.2*SH.chest)*bk-3.2*SH.hump+SO,(6+2.4*SH.hump)*wN,2+2.6*SH.hump,mix(FB,light,FB===base?.4:.12));// ST12: Buckel in der Farbe der Vorderhand
  };
  const headDraw=()=>{
  // ---- Kopf (Zeichner je Rasse): fernes Horn und Ohr zeichnet der Kopfzeichner zuerst
@@ -547,6 +555,7 @@ STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||
   const w=(13.5+3*SH.chest)*bk*SH.neckW;el(0,9,w,13*bk,mix(col.shade,col.dark,.35));el(0,3,w*.82,11*bk,mix(B0,col.shade,.6));
   if(SH.crest>.05)el(0,-8.5-2*SH.crest,(8+3.5*SH.crest)*bk,(5+4.5*SH.crest)*bk,mix(B0,col.shade,.35));
   if(SH.crest>.05)el(0,-10.5-3.4*SH.crest,(5+2.5*SH.crest)*bk,(1.6+1.6*SH.crest)*bk,mix(B0,col.light,.45));
+  if(SH.hump>.05){el(0,-9.5-3*SH.hump,(7+2.6*SH.hump)*bk,(3.4+3.4*SH.hump)*bk,mix(B0,col.shade,.3));el(0,-11.5-4.4*SH.hump,(4.5+1.6*SH.hump)*bk,(1.2+1.2*SH.hump)*bk,mix(B0,col.light,.4));}// ST12 Buckel hinter dem Kopf
   if(SH.dewlap>.05)poly(c,[[-2.2,12],[2.2,12],[1.6*SH.dewlap,17+3*SH.dewlap],[-1.6*SH.dewlap,17+3*SH.dewlap]],mix(B0,col.shade,.2));}
  TM=[hs,0,0,hs,0,0];TS=hs;const P=hornCurve(SH,D.appearance.horn||1);
  (STIER.HEADS_FRONT[SH.head]||headFrontPlain)(c,D,SH,col,{prim:STIER.prim,horn:P,bull});TM=null;TS=1;c.restore();};

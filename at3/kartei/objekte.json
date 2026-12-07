@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 40015,
+ "typMax": 40035,
  "objekte": [
   {
    "id": "arena-amphitheater",
@@ -22188,6 +22188,186 @@
    "name": "Jetty Ramp",
    "status": "skizze",
    "datei": "obj/steg-rampe-w.json"
+  },
+  {
+   "id": "stier-camargue-bull",
+   "version": 1,
+   "typ": 40016,
+   "kat": "tier",
+   "name": "Camargue Bull",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-bull.json"
+  },
+  {
+   "id": "stier-camargue-bull-gespann",
+   "version": 1,
+   "typ": 40020,
+   "kat": "karren",
+   "name": "Camargue Bull Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-bull-gespann.json"
+  },
+  {
+   "id": "stier-camargue-bull-grasen",
+   "version": 1,
+   "typ": 40018,
+   "kat": "tier",
+   "name": "Camargue Bull, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-bull-grasen.json"
+  },
+  {
+   "id": "stier-camargue-bull-liegen",
+   "version": 1,
+   "typ": 40017,
+   "kat": "tier",
+   "name": "Camargue Bull, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-bull-liegen.json"
+  },
+  {
+   "id": "stier-camargue-bull-zug",
+   "version": 1,
+   "typ": 40019,
+   "kat": "tier",
+   "name": "Camargue Bull in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-bull-zug.json"
+  },
+  {
+   "id": "stier-camargue-ox",
+   "version": 1,
+   "typ": 40021,
+   "kat": "tier",
+   "name": "Camargue Bull Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-ox.json"
+  },
+  {
+   "id": "stier-camargue-ox-gespann",
+   "version": 1,
+   "typ": 40025,
+   "kat": "karren",
+   "name": "Camargue Bull Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-ox-gespann.json"
+  },
+  {
+   "id": "stier-camargue-ox-grasen",
+   "version": 1,
+   "typ": 40023,
+   "kat": "tier",
+   "name": "Camargue Bull Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-ox-grasen.json"
+  },
+  {
+   "id": "stier-camargue-ox-liegen",
+   "version": 1,
+   "typ": 40022,
+   "kat": "tier",
+   "name": "Camargue Bull Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-ox-liegen.json"
+  },
+  {
+   "id": "stier-camargue-ox-zug",
+   "version": 1,
+   "typ": 40024,
+   "kat": "tier",
+   "name": "Camargue Bull Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-camargue-ox-zug.json"
+  },
+  {
+   "id": "stier-kangayam-bull",
+   "version": 1,
+   "typ": 40026,
+   "kat": "tier",
+   "name": "Kangayam Bull",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-bull.json"
+  },
+  {
+   "id": "stier-kangayam-bull-gespann",
+   "version": 1,
+   "typ": 40030,
+   "kat": "karren",
+   "name": "Kangayam Bull Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-bull-gespann.json"
+  },
+  {
+   "id": "stier-kangayam-bull-grasen",
+   "version": 1,
+   "typ": 40028,
+   "kat": "tier",
+   "name": "Kangayam Bull, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-bull-grasen.json"
+  },
+  {
+   "id": "stier-kangayam-bull-liegen",
+   "version": 1,
+   "typ": 40027,
+   "kat": "tier",
+   "name": "Kangayam Bull, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-bull-liegen.json"
+  },
+  {
+   "id": "stier-kangayam-bull-zug",
+   "version": 1,
+   "typ": 40029,
+   "kat": "tier",
+   "name": "Kangayam Bull in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-bull-zug.json"
+  },
+  {
+   "id": "stier-kangayam-ox",
+   "version": 1,
+   "typ": 40031,
+   "kat": "tier",
+   "name": "Kangayam Bull Ox",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-ox.json"
+  },
+  {
+   "id": "stier-kangayam-ox-gespann",
+   "version": 1,
+   "typ": 40035,
+   "kat": "karren",
+   "name": "Kangayam Bull Ox Cart",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-ox-gespann.json"
+  },
+  {
+   "id": "stier-kangayam-ox-grasen",
+   "version": 1,
+   "typ": 40033,
+   "kat": "tier",
+   "name": "Kangayam Bull Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-ox-grasen.json"
+  },
+  {
+   "id": "stier-kangayam-ox-liegen",
+   "version": 1,
+   "typ": 40032,
+   "kat": "tier",
+   "name": "Kangayam Bull Ox, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-ox-liegen.json"
+  },
+  {
+   "id": "stier-kangayam-ox-zug",
+   "version": 1,
+   "typ": 40034,
+   "kat": "tier",
+   "name": "Kangayam Bull Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-kangayam-ox-zug.json"
   },
   {
    "id": "stier-karren",

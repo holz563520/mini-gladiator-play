@@ -117,6 +117,10 @@ const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(c
  rr(c,-3.2*w,hy+.6,6.4*w,1.3,mix(hb,light,.4));};// Licht auf dem Genick
 // Werte je Rasse (Vorschlag): Chianina mit schmalem schwarzem Augenrand, Maremmana mit dunklem Stierkopf, Steppenrind mit breiten rauchigen Augenringen
 const OPS={chianina:{smoke:0,ring:.35,poll:.9,drop:.12,mz:3.6,w:.92},maremmana:{smoke:.7,ring:.5,poll:1.3,drop:.18,mz:3.8,w:.98},hungrey:{smoke:.55,ring:.95,poll:1.2,drop:.1,mz:3.6,w:.94}};
+// ST12 Kampfrind 2 (Vorschlag): Camargue mit kurzem, feinem Kopf, hohem Genick für die steil stehenden Leierhörner, ganz schwarz ohne Augenring;
+// Kangayam mit langem Zebugesicht, kleinen waagerechten Ohren, dunklem Stierkopf (smoke) und schmalem dunklem Augenrand
+OPS.camargue={smoke:0,ring:0,poll:1.5,drop:0,mz:3.3,w:.88};
+OPS.kangayam={smoke:.85,ring:.3,poll:1.1,drop:-.05,mz:3.7,w:.86};
 for(const id in OPS){S.HEADS[id]=steppeSide(OPS[id]);S.HEADS_FRONT[id]=steppeFront(OPS[id]);}
 
 // Fell: Chianina porzellanweiß mit schwarzer Haut (Flotzmaul, Augenrand, Quaste, Klauen); die Stiere sind an Hals und Schulter etwas grauer
@@ -132,4 +136,12 @@ S.COATS.maremmana=[
 S.COATS.hungrey=[
  {id:'ezust',name:'Silver Grey',w:5,base:'#c2bfb7',light:'#dfdcd4',shade:'#99968f',dark:'#6c6964',fore:'#6a6864',ring:'#2e2b29',muzzle:'#24211f',nose:'#0d0b0a',horn:'#e3d9c0',hornTip:'#16120f',eye:'#1a120c',tuft:'#1f1c1a',hoof:'#1e1a17'},
  {id:'hamu',name:'Ash Grey',w:2,base:'#aeaba3',light:'#ccc9c1',shade:'#85827c',dark:'#5c5955',fore:'#5a5855',ring:'#2a2725',muzzle:'#211e1c',nose:'#0c0b0a',horn:'#e0d5ba',hornTip:'#16120f',eye:'#1a120c',tuft:'#1c1a18',hoof:'#1c1815'}];
+// ST12 Camargue: tiefschwarz, kurz und glänzend (Lichter kühl), selten sehr dunkles Braun; Hörner hell mit dunkler Spitze
+S.COATS.camargue=[
+ {id:'negre',name:'Black',w:8,base:'#221f1e',light:'#45423f',shade:'#171514',dark:'#0c0b0a',muzzle:'#2c2827',nose:'#0a0909',horn:'#e4dac0',hornTip:'#1a1512',eye:'#1a110b',tuft:'#0d0c0b',hoof:'#13110f'},
+ {id:'brun',name:'Black-Brown',w:1,base:'#2f2420',light:'#54433a',shade:'#201814',dark:'#100c0a',muzzle:'#2e2724',nose:'#0b0908',horn:'#e2d6b9',hornTip:'#1a1512',eye:'#1a110b',tuft:'#100c0a',hoof:'#15110e'}];
+// ST12 Kangayam: Stier grau mit fast schwarzem Kopf, Nacken, Buckel und Vorderhand, der Ochse hell grauweiß; schwarze Haut an Maul, Augen und Quaste
+S.COATS.kangayam=[
+ {id:'mayilai',name:'Grey',w:5,base:'#b2afa8',light:'#d0cdc6',shade:'#8a8781',dark:'#5e5c58',fore:'#3a3836',ring:'#2c2a28',muzzle:'#1f1d1c',nose:'#0b0a09',horn:'#3c3530',hornTip:'#161210',eye:'#1a120c',tuft:'#141312',hoof:'#1a1714'},
+ {id:'velai',name:'Grey-White',w:3,base:'#cdcac3',light:'#e6e3dc',shade:'#a29f98',dark:'#75726d',fore:'#4a4845',ring:'#2c2a28',muzzle:'#1f1d1c',nose:'#0b0a09',horn:'#423a33',hornTip:'#161210',eye:'#1a120c',tuft:'#141312',hoof:'#1a1714'}];
 })();
