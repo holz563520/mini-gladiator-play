@@ -41,9 +41,9 @@ function personZeilen(S,tag){if(!S)return zeileH('p.vice',t('p.clean'+(1+((tag|0
 function fuellen(id,p,SU){var el=root.document&&document.getElementById(id);if(!el)return;var S=person(p,SU);
  if(!SU&&!p.sucht){el.innerHTML=zeileH('p.vice',t('p.unbekannt'));return}
  el.innerHTML=personZeilen(S,SU?SU.tag:null);if(root.AT3SPIEL)root.AT3SPIEL.suchtProfil={k:p.k,nr:p.nr,sucht:S}}
-// Eigene Gladiatoren und Arbeiter: bis N15e4 niemand süchtig (gl.sucht vorbereitet)
+// Eigene Gladiatoren und Arbeiter: nur, wer vom Spieler einen Mutmacher bekam (gl.sucht aus vicezelt.js, N15e4c)
 function gladHtml(gl){if(AUS||!O||!TX)return '';var S=gl&&gl.sucht&&gl.sucht.ware?gl.sucht:null;
- return '<br><span class="'+(S?'schlecht':'leise')+'">'+e(S?t('g.hooked',{v:S.name,s:t('p.st.'+staerkeKey(S.staerke||50))}):t('g.clean'))+'</span>'}
+ return '<br><span class="'+(S?'schlecht':'leise')+'">'+e(S?t('g.hooked',{v:S.name,s:t('p.st.'+staerkeKey(S.staerke||50),{n:S.staerke||50})})+(S.entzug?' '+t('p.entzug')+': '+t('p.entzug.ja'):''):t('g.clean'))+'</span>'}
 
 // kleiner Verlauf als Balken (8 Wochen, älteste links), Farbe aus dem Text (Rattenpergament)
 function verlaufSvg(L){if(!L)return '<span class="leise">'+e(t('s.keinVerlauf'))+'</span>';var mx=1;L.forEach(function(x){if(x!=null&&x>mx)mx=x});

@@ -31,6 +31,7 @@ var GRUPPE={'stall-porridge':'essen','stall-fish':'essen','stall-sausage':'essen
  'stall-beer':'trinken','stall-wine':'trinken','stall-water':'trinken','public-latrine':'latrine'};
 // N15e3b: Buden ohne Bedarfsgruppe, die der Plantisch trotzdem als Einzelbau anbietet (Apotheke, apothekebude.js); Notausschalter ?n15e3b=0
 var BUDE_X=root.location&&/[?&]n15e3b=0/.test(root.location.search||'')?{}:{'apothecary-stall':1};
+if(!(root.location&&/[?&](n15e4c|n15e3b?)=0/.test(root.location.search||'')))BUDE_X['vice-tent']=1;      // N15e4c: Vice Tent (vicezelt-ui.js), ?n15e4c=0
 // B4: Ludus-Betriebsgebäude mit einer Tür am Weg (ludusbauten.js): eins je Park, größerer Rahmen RAHMEN_L, weil 8 × 9 Felder neben dem Ring selten frei sind; Notausschalter ?b4=0
 var LUDUS=root.location&&/[?&]b4=0/.test(root.location.search||'')?{}:{'training-yard':1,'infirmary':1,'waffenkammer':1,'cells':1},RAHMEN_L=144,ZUWEG_T=24;
 // Liegt neben den Parkwegen kein Platz frei, führt ein kurzer Zuweg (Kiesweg, Nebenweg, höchstens ZUWEG_T Felder, 1 Gold je Feld) vom nächsten Parkweg zur Tür (w.wege wie bei den Attraktionen).

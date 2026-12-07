@@ -10,6 +10,7 @@
 // Spielstand z.apo (kern.js), Fingerabdruck. Kosten fest je Spieltag (Orte ≤ 3, Rezepturen ≤ 6), nie mit der Welt (Regel 14). Alle Zahlen sind Vorschläge (Regel 11).
 // N15e4a: Verkaufsart je Rezeptur (Gratisproben, billig im Elendsviertel), Stammkunden je Ort und Droge, Druck an den Marktkern (Befehl apoArt, Notausschalter ?n15e4=0).
 // N15e3b: erst mit gebauter Bude „apothecary-stall“ im Park (bude), Parkgäste kaufen an der Theke (theke, aus parkbetrieb.js). Notausschalter ?n15e3b=0 (wie N15e3a ab Wirtschaft).
+// N15e4c: Vice Tent (vicezelt.js) verkauft dieselben Rezepturen an Parkgäste; Zähler vz im Spielstand, Meldung vice. Notausschalter ?n15e4c=0.
 // Notausschalter ?n15e3=0 (keine Apotheke, kein Gold, alles wie vorher). Wiederverwendet: Orte, Preisfrage und Spielstand-Muster aus einkauf.js, Zufall FNV-1a.
 (function(root){
 'use strict';
@@ -30,6 +31,8 @@ var BUDE_AUS=!!(root.location&&/[?&]n15e3b=0/.test(root.location.search||'')), T
 var AUS=!!(root.location&&/[?&]n15e3=0/.test(root.location.search||'')), FREI=!!(root.location&&/[?&]apoFrei=1/.test(root.location.search||''));
 // N16d: Drogenhebel (drogenhebel.js), Notausschalter ?n16d=0
 function DHM(){if(root.AT3DROGENHEBEL)return root.AT3DROGENHEBEL;if(typeof module!=='undefined'&&module.exports)return require('./drogenhebel.js');if(typeof root.importScripts==='function'&&!/[?&]n16d=0/.test(root.location&&root.location.search||'')){try{root.importScripts('drogenhebel.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3DROGENHEBEL||null}
+function VZM(){if(/[?&]n15e4c=0/.test(root.location&&root.location.search||''))return null;if(root.AT3VICEZELT)return root.AT3VICEZELT;if(typeof module!=='undefined'&&module.exports)return require('./vicezelt.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('vicezelt.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3VICEZELT||null}      // N15e4c: Vice Tent und Mutmacher
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function h32(){var h=2166136261;for(var i=0;i<arguments.length;i++){var v=arguments[i]>>>0;for(var j=0;j<4;j++){h^=(v>>>(j*8))&255;h=Math.imul(h,16777619)}}return h>>>0}
 function neu(){return{format:STAND,tag:-1,nr:1,rez:[],hz:{},bann:{},vd:{},pr:{},gold:0,n:0,zaehler:0,log:[],orte:null,ku:{},ko:0,tn:0,tg:0}}   // ku, ko: N15e4a Stammkunden je Ort, Kosten der Proben · tn, tg: N15e3b Theke im Park
@@ -111,11 +114,11 @@ function befehl(z,art,w){if(AUS||!z.war)return;var a=z.apo||(z.apo=neu());
   var r={id:a.nr++,n:n,d:w.d,t:w.t,seit:Math.max(0,a.tag),an:1,m:0,g:0,mt:0,a:0};a.rez.push(r);log(a,[r.seit,3,r.id,0,0]);if(a.tag<0)a.tag=Math.floor(z.tick/TAG);z.war.zaehler++}}
 function abdruck(a,f){f(a.tn|0);f(a.tg|0);f(a.tag);f(a.nr);f(a.gold);f(a.n);f(a.rez.length);a.rez.forEach(function(r){f(r.id);f(r.d);f(r.t);f(r.an);f(r.m);f(r.g);f(r.n.length);if(r.a)f(r.a)});
  Object.keys(a.hz).sort().forEach(function(k){f(Math.round(a.hz[k]*10))});Object.keys(a.bann).forEach(function(k){f(+k);f(a.bann[k].length)});
- if(a.ku)Object.keys(a.ku).sort().forEach(function(k){f(+k);a.ku[k].forEach(function(x){f(Math.round(x*100))})});if(a.ko)f(a.ko);if(a.dh&&DHM())DHM().abdruck(a,f)}   // N15e4a, N16d
+ if(a.ku)Object.keys(a.ku).sort().forEach(function(k){f(+k);a.ku[k].forEach(function(x){f(Math.round(x*100))})});if(a.ko)f(a.ko);if(a.dh&&DHM())DHM().abdruck(a,f);if(a.vz){f(a.vz[0]);f(a.vz[1]);f(Math.round(a.vz[2]*1000))}}   // N15e4a, N16d
 function stand(a){return{format:STAND,tn:a.tn|0,tg:a.tg|0,tag:a.tag,nr:a.nr,gold:a.gold,n:a.n,zaehler:a.zaehler,abgelehnt:a.abgelehnt||'',
  rez:a.rez.map(function(r){var x=[r.id,r.n,r.d,r.t,r.seit,r.an,r.m,r.g,r.mt];if(r.a)x.push(r.a);return x}),ku:JSON.parse(JSON.stringify(a.ku||{})),ko:a.ko|0,hz:Object.assign({},a.hz),
  bann:JSON.parse(JSON.stringify(a.bann)),vd:JSON.parse(JSON.stringify(a.vd)),log:a.log.map(function(l){return l.slice()}),
- pr:Object.keys(a.pr).map(function(k){var p=a.pr[k];return[+k,p.tag].concat(p.p,p.pw,p.bn)}),dh:a.dh&&DHM()?DHM().stand(a):undefined}}   // dh: N16d
+ pr:Object.keys(a.pr).map(function(k){var p=a.pr[k];return[+k,p.tag].concat(p.p,p.pw,p.bn)}),dh:a.dh&&DHM()?DHM().stand(a):undefined,vz:a.vz?a.vz.slice():undefined}}   // dh: N16d · vz: N15e4c Vice Tent
 function ausStand(d){if(!d||d.format!==STAND||!G(d.tag,-1,M31)||!G(d.nr,1,M31)||!G(d.gold,0,M31)||!G(d.n,0,M31*64)||!G(d.zaehler,0,4294967295)||
   !Array.isArray(d.rez)||d.rez.length>MAX_ALLE||!Array.isArray(d.log)||d.log.length>MAX_LOG||!d.hz||!d.bann||!d.vd)return null;
  var a=neu(),i;a.tag=d.tag;a.nr=d.nr;a.gold=d.gold;a.n=d.n;a.zaehler=d.zaehler;a.abgelehnt=typeof d.abgelehnt==='string'?d.abgelehnt.slice(0,12):'';if(d.tn!=null){if(!G(d.tn,0,M31)||!G(d.tg,0,M31))return null;a.tn=d.tn;a.tg=d.tg}      // N15e3b, alte Stände ohne Theke laden
@@ -130,13 +133,14 @@ function ausStand(d){if(!d||d.format!==STAND||!G(d.tag,-1,M31)||!G(d.nr,1,M31)||
  if(d.pr!=null){if(!Array.isArray(d.pr)||d.pr.length>ORTE*4)return null;for(i=0;i<d.pr.length;i++){var p=d.pr[i];if(!Array.isArray(p)||p.length!==PR_N+1||!p.every(Zahl))return null;
   a.pr[p[0]]={tag:p[1],p:p.slice(2,6),pw:p.slice(6,10),bn:p.slice(10,14)}}}
  if(d.dh!=null&&DHM()){var X=DHM().ausStand(d.dh);if(X)a.dh=X}   // N16d: kaputte Hebel werden verworfen, die Apotheke lädt
+ if(d.vz!=null&&Array.isArray(d.vz)&&d.vz.length===3&&d.vz.every(function(x){return typeof x==='number'&&isFinite(x)&&x>=0&&x<=M31})&&G(d.vz[0],0,M31)&&G(d.vz[1],0,M31))a.vz=d.vz.slice();   // N15e4c: alte Stände ohne Zelt laden
  return a}
 // N15e4a: Druck für den Marktkern [zelle, droge, Stammkunden aus Proben, aus dem Elendsviertel] je Ort und Droge mit Kunden
 function druck(a){var L=[];if(!N15E4||!a.ku)return L;Object.keys(a.ku).forEach(function(k){var K=a.ku[k];for(var d=0;d<4;d++)if(K[d]||K[4+d])L.push(+k,d,Math.round(K[d]*10)/10,Math.round(K[4+d]*10)/10)});return L}
 // Meldung an den Hauptkern (mit der Warenmeldung): Rezepturen, Orte mit Verdacht und Bann, Gold, Preisfrage
-function meld(z){if(AUS)return null;var a=z.apo,O=z.war?orte(z):[],DHX=N15E4?DHM():null,seed=z.wg&&z.wg.seed>>>0||0,bu=bude(z);if(!a)return{an:1,leer:1,bude:bu,tn:0,tg:0,orte:O.map(function(o){return{zelle:o[0],art:o[1],name:o[4]}}),
+function meld(z){if(AUS)return null;var a=z.apo,O=z.war?orte(z):[],DHX=N15E4?DHM():null,seed=z.wg&&z.wg.seed>>>0||0,bu=bude(z);if(!a)return{an:1,vice:VZM()?VZM().meld(z):null,leer:1,bude:bu,tn:0,tg:0,orte:O.map(function(o){return{zelle:o[0],art:o[1],name:o[4]}}),
  frage:[],waren:DROGEN,drogen:DNAME,traeger:TNAME,rez:[],log:[],gold:0,n:0,tag:-1,e4:N15E4?1:0,druck:[]};
- return{an:1,bude:bu,tn:a.tn|0,tg:a.tg|0,tag:a.tag,gold:a.gold,n:a.n,abgelehnt:a.abgelehnt||'',zaehler:a.zaehler,drogen:DNAME,traeger:TNAME,waren:DROGEN,
+ return{an:1,vice:VZM()?VZM().meld(z):null,bude:bu,tn:a.tn|0,tg:a.tg|0,tag:a.tag,gold:a.gold,n:a.n,abgelehnt:a.abgelehnt||'',zaehler:a.zaehler,drogen:DNAME,traeger:TNAME,waren:DROGEN,
   rez:a.rez.map(function(r){return{id:r.id,name:r.n,d:r.d,t:r.t,seit:r.seit,an:r.an,m:r.m,g:r.g,mt:r.mt,a:r.a|0}}),e4:N15E4?1:0,ko:a.ko|0,druck:druck(a),
   dh:DHX?1:0,kip:DHX?DHX.kipListe(a,a.tag):[],hebelNein:a.hebelNein||'',kasse:z.bau?z.bau.gold|0:0,   // N16d
   orte:O.map(function(o){var zl=o[0],p=a.pr[zl];var K=a.ku&&a.ku[zl];return{zelle:zl,art:o[1],name:o[4],bann:(a.bann[zl]||[]).slice(),pw:p?p.pw.slice():null,elend:o[1]>=ELEND_AB?1:0,ku:K?[0,1,2,3].map(function(d){return Math.round(kuSumme(K,d))}):null,
@@ -144,7 +148,7 @@ function meld(z){if(AUS)return null;var a=z.apo,O=z.war?orte(z):[],DHX=N15E4?DHM
   frage:O.filter(function(o){var p=a.pr[o[0]];return !p||p.tag<a.tag}).map(function(o){return o[0]}),
   log:a.log.map(function(l){var o=ortVon(z,l[3]),r=a.rez.find(function(x){return x.id===l[2]});return{tag:l[0],art:l[1],rez:r?r.n:'',ort:o?o[4]:'',w:l[4],d:l[1]===7||l[1]===8||l[1]===13?DNAME[l[4]&3]:l[1]===11?DNAME[(l[4]>>2)&3]:''}})}}   // d: N16d
 var API={STAND:STAND,DROGEN:DROGEN,DNAME:DNAME,TRAEGER:TRAEGER,TNAME:TNAME,SCHWELLE:SCHWELLE,MAX_REZ:MAX_REZ,NAME_MAX:NAME_MAX,PR_N:PR_N,ARTEN:ARTEN,
- N15E4:N15E4,KAP:KAP,ELEND_AB:ELEND_AB,druck:druck,neu:neu,bude:bude,theke:theke,THEKE_P:THEKE_P,pruefeName:pruefeName,norm:norm,schritt:schritt,befehl:befehl,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,preisVon:preisVon,
+ N15E4:N15E4,KAP:KAP,ELEND_AB:ELEND_AB,druck:druck,orte:orte,neu:neu,bude:bude,theke:theke,THEKE_P:THEKE_P,pruefeName:pruefeName,norm:norm,schritt:schritt,befehl:befehl,abdruck:abdruck,stand:stand,ausStand:ausStand,meld:meld,preisVon:preisVon,
  aus:function(v){if(v!=null)AUS=!!v;return AUS},budeAus:function(v){if(v!=null)BUDE_AUS=!!v;return BUDE_AUS},frei:function(){return FREI},e4:function(v){if(v!=null)N15E4=!!v;return N15E4}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3APOTHEKE=API;
 })(typeof self!=='undefined'?self:this);

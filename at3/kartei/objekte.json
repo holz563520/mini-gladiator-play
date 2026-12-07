@@ -57837,6 +57837,42 @@
    "name": "Cells W",
    "status": "uebernommen",
    "datei": "obj/ludus-cells-west.json"
+  },
+  {
+   "id": "vicezelt-sued",
+   "version": 1,
+   "typ": 39200,
+   "kat": "anlage",
+   "name": "Vice Tent S",
+   "status": "uebernommen",
+   "datei": "obj/vicezelt-sued.json"
+  },
+  {
+   "id": "vicezelt-ost",
+   "version": 1,
+   "typ": 39201,
+   "kat": "anlage",
+   "name": "Vice Tent E",
+   "status": "uebernommen",
+   "datei": "obj/vicezelt-ost.json"
+  },
+  {
+   "id": "vicezelt-nord",
+   "version": 1,
+   "typ": 39202,
+   "kat": "anlage",
+   "name": "Vice Tent N",
+   "status": "uebernommen",
+   "datei": "obj/vicezelt-nord.json"
+  },
+  {
+   "id": "vicezelt-west",
+   "version": 1,
+   "typ": 39203,
+   "kat": "anlage",
+   "name": "Vice Tent W",
+   "status": "uebernommen",
+   "datei": "obj/vicezelt-west.json"
   }
  ]
 }

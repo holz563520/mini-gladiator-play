@@ -29,6 +29,8 @@ function BES(){return root.AT3BES||(typeof module!=='undefined'&&module.exports?
 // N12k4c2: Arena Baths im Park → Gladiatoren nach dem Kampf ins Bad (bad-betrieb.js erholen); nur geladen, wenn ein fertiges Bad steht
 function badErh(z){var B=z&&z.kb&&z.kb.bauten;if(!B||!B.some(function(b){return b&&b.fertig&&b.id==='arena-bath'}))return null;if(root.AT3BADBETRIEB)return root.AT3BADBETRIEB;
  if(typeof module!=='undefined'&&module.exports)return require('./bad-betrieb.js');if(typeof root.importScripts==='function'){try{root.importScripts('bad-betrieb.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3BADBETRIEB||null}
+function VZM(){if(/[?&]n15e4c=0/.test(root.location&&root.location.search||''))return null;if(root.AT3VICEZELT)return root.AT3VICEZELT;if(typeof module!=='undefined'&&module.exports)return require('./vicezelt.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('vicezelt.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3VICEZELT||null}      // N15e4c: Vice Tent und Mutmacher
 function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}   // N12g2: Parkbericht
 var AN=!!(root.location&&!/[?&]ar1b=0/.test(root.location.search||'')),AN2=!(root.location&&/[?&]ar2=0/.test(root.location.search||''));      // AR2a: Zuschauer (besucher.js); Notausschalter ?ar2=0      // AR1c1: neue Spiele bekommen die große Arena; Notausschalter ?ar1b=0 (Node-Tests: klein, AR.gross(true))
 var STAND=1, STAND_G=2, ZUSCHAUER=40, TICKET=1, MAX_LEICHEN=64, MAX_GEF=60, TAG=12000, RUF=4500, KAMPF=6000, SPAET=1200, A_ARENA=11, BUCH=32, FERN_R=8, ORTE=8, MAX_IDS=64, MAX_GOLD=100000000, WX=64*9600;   // RUF/KAMPF: Ticks ab Tagesbeginn (Vorschlag)
@@ -97,10 +99,10 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   if(w.auf)r.auf=JSON.parse(JSON.stringify(w.auf));
   r.da=0;melde(a,{tick:z.tick,arena:1,ok:1,id:r.termin.id,tag:r.termin.tag});return}
  if(art==='arenaSetzen'||art==='arenaHaus'){grosse(z,a,r,art,w);return}
- if(art==='arenaAbsage'){if(!t||t.id!==w.id)return;frei(z,t.ids);if(r.bes)BES().ende(z,r);r.termin=null;r.letzt={id:t.id,label:t.label,skulls:t.skulls,ort:t.ort,abgesagt:1,tag:d};a.zaehler++;return}
+ if(art==='arenaAbsage'){if(!t||t.id!==w.id)return;if(VZM())VZM().ende(z,t);frei(z,t.ids);if(r.bes)BES().ende(z,r);r.termin=null;r.letzt={id:t.id,label:t.label,skulls:t.skulls,ort:t.ort,abgesagt:1,tag:d};a.zaehler++;return}
  if(art==='arenaErgebnis'){if(!t||t.id!==w.id)return;
   var k={};t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
-  var erg={auftrag:t.id,sieger:w.gewonnen,zeit:0,einheiten:w.einheiten.map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,
+  var erg={auftrag:t.id,sieger:w.gewonnen,zeit:0,einheiten:w.einheiten.map(function(e){return{key:e.key,g:VZM()&&k[e.key]?VZM().zurueck(z,k[e.key],e.g):e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,
    verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:typeof e.ursache==='string'?e.ursache:''}})};
   if(!KA().zurueckschreiben(r.buch,{id:t.id},erg,k))return;
   var ks=Object.keys(r.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete r.buch.erledigt[x]});
@@ -108,7 +110,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   if(r.gross&&AN2){var B=r.bes&&r.bes.id===t.id?r.bes:null;zu=B?BES().ende(z,r):0;bo=bonus(zu,w.spekt,w.ruhm);ohne=!B||B.ohne?1:0;tk=B?B.tk:0}      // AR2a: Tickets schon beim Einlass gezahlt, dazu der Bonus
   if(!z.bau)z.bau=BAU().neu();z.bau.gold+=w.praemie+(bo>=0?bo:tk);z.bau.zaehler++;
   if(w.auf)r.auf=JSON.parse(JSON.stringify(w.auf));
-  frei(z,t.ids);var tote=folgen(z,a,r,t,w);var BDE=badErh(z);if(BDE)BDE.erholen(z,t.ids);      // N12k4c2: Überlebende ins Bad (bad-betrieb.js)
+  frei(z,t.ids);var tote=folgen(z,a,r,t,w);var BDE=badErh(z);if(BDE)BDE.erholen(z,t.ids);if(VZM())VZM().ende(z,t);      // N15e4c: Entzug nach dem Mutmacher      // N12k4c2: Überlebende ins Bad (bad-betrieb.js)
   r.termin=null;r.letzt={id:t.id,label:t.label,skulls:t.skulls,ort:t.ort,gewonnen:w.gewonnen,praemie:w.praemie,zuschauer:zu,tickets:tk,tote:tote,angesehen:w.angesehen===0?0:1,tag:d};if(bo>=0){r.letzt.bonus=bo;r.letzt.ohne=ohne}melde(a,{tick:z.tick,arena:1,ok:1,ende:t.id});return}}
 // ── AR1b: große Arena setzen und Häuschen ──
 function grosse(z,a,r,art,w){var m={tick:z.tick,arena:1,art:art};
@@ -156,7 +158,7 @@ function lernB4(z){if(!z.kb&&!z.prk)return null;if(!root.AT3LUDUSB){if(typeof mo
   if(typeof root.importScripts==='function'){try{root.importScripts('ludusbauten.js'+(root.location&&root.location.search||''))}catch(e){}}}return root.AT3LUDUSB?root.AT3LUDUSB.lernen(z):null}
 // Volle Daten fürs Kampffenster (nur auf Nachfrage): Kader (alle lebenden Gladiatoren mit 1.0-Daten), gespeicherte Aufstellung, Orte nah/fern, Termin mit Angebot
 function daten(z){var a=z.gla,r=a&&a.ar;if(!r||!z.per)return null;var P=PERS(),K=[];
- for(var i=0;i<z.per.p.length;i++){var id=z.per.p[i].id,p=a.per[id];if(!p||!p.g||(p.zustand&&p.zustand.tot)||p.g.dead)continue;K.push({pid:id,g:p.g,her:p.her,geb:p.geb})}
+ for(var i=0;i<z.per.p.length;i++){var id=z.per.p[i].id,p=a.per[id];if(!p||!p.g||(p.zustand&&p.zustand.tot)||p.g.dead)continue;K.push({pid:id,g:VZM()?VZM().kampfG(z,p):p.g,her:p.her,geb:p.geb})}
  return JSON.parse(JSON.stringify({kader:K,auf:r.auf,orte:{nah:a.orte.map(ortO),fern:r.fern.map(ortO)},termin:r.termin,lern:lernB4(z),heute:tag(z),gold:z.bau?z.bau.gold:BAU().START_GOLD}))}
 
 function abdruck(r,f){if(!r){f(-1);return}f(r.platz?1:0);f(r.ax);f(r.ay);f(r.n);f(r.da);f(r.fern.length);var t=r.termin;f(t?t.tag:-1);f(t?t.zu:-1);f(t?t.ids.length:0);if(t)t.ids.forEach(f);
