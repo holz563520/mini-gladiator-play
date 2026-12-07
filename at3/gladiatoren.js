@@ -88,13 +88,15 @@ function bhSperren(z,a){if(BH_AUS||!a.bh||a.bhs||z.tick%20)return;var B=BAU(),G=
  for(var j=0;j<BH_H;j++)for(var i=0;i<BH_W;i++){var X=um(a.bh[0]+i),Y=a.bh[1]+j,b=B.anlageBoden(z,X,Y,C,r);if(b==='too_far')return;
   if(typeof b==='string'||(z.ges&&G&&G.geschuetzt(z,X,Y)))continue;L.push(X,Y)}
  if(L.length)B.anlageSchreiben(z,L,B.A_ANLAGE,r);a.bhs=1;a.zaehler++}
+// N17b-Fix (07.12.2026): Die Bauhütte ist das Startgebäude und sucht ihren Platz ohne Einflussprüfung (anlageBoden frei=true), sonst fand sie neben einem Ort
+// (Ortsfläche bremst den Einfluss, z. B. ?nosave Seed 1 am ersten Dorf) nie Platz und der Park blieb ohne Plantisch. Ihre Felder geben danach selbst Einfluss.
 function bhPlatz(z,a){if(a.bh||a.bhv>=10||!a.platz||z.tick%20)return;var P=PERS(),r=a.ar||{},f=null,C=new Map(),warte=0;if(!P)return;
  function frei(x0,y0){for(var j=0;j<=BH_H;j++)for(var i=0;i<BH_W;i++){if(j===BH_H&&i!==2)continue;var X=um(x0+i),Y=y0+j;
    if((X===a.mx&&Y===a.my)||(a.md&&X===a.md[0]&&Y===a.md[1])||(r.ax!=null&&X===r.ax&&Y===r.ay))return false;
    if(j<BH_H&&!BH_AUS&&bhEigen(z,X,Y))continue;
-   if(j<BH_H&&!BH_AUS&&!N12H_AUS){var g=BAU().anlageBoden(z,X,Y,C,0);if(g==='too_far')warte=1;if(typeof g==='string'||g[1]-g[0]>1)return false;continue}      // N12h: Bäume unter der Hütte rodet bhSperren, darum zählt hier nur der Boden (Wald, Regenwald, Mangroven fanden sonst nie Platz)
+   if(j<BH_H&&!BH_AUS&&!N12H_AUS){var g=BAU().anlageBoden(z,X,Y,C,0,0,true);if(g==='too_far')warte=1;if(typeof g==='string'||g[1]-g[0]>1)return false;continue}      // N12h: Bäume unter der Hütte rodet bhSperren, darum zählt hier nur der Boden (Wald, Regenwald, Mangroven fanden sonst nie Platz)
    if(!P.gangbar(z,X,Y))return false;
-   if(j<BH_H&&!BH_AUS&&typeof BAU().anlageBoden(z,X,Y,C,0)==='string')return false}return true}
+   if(j<BH_H&&!BH_AUS&&typeof BAU().anlageBoden(z,X,Y,C,0,0,true)==='string')return false}return true}
  for(var q=0;q<=8&&!f;q++)for(var dy=-q;dy<=q&&!f;dy++)for(var dx=-q;dx<=q;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==q)continue;
   var X0=um(a.sx+6+dx),Y0=a.sy-3+dy;if(frei(X0,Y0)){f=[X0,Y0];break}}
  if(!f&&warte&&!N12H_AUS)return;a.bhv=(a.bhv|0)+1;if(f){a.bh=f;a.bhs=0;a.zaehler++}}      // N12h: Gelände noch nicht geladen (too_far) zählt nicht als Versuch

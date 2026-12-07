@@ -6,14 +6,16 @@
 // diese Stücke und ihre Nachbarn neu gerechnet; Ergebnis je Stück gemerkt (nicht im Spielstand, nicht im Fingerabdruck). Kosten je Prüfung: ein Map-Zugriff.
 // Riesenwelt (Regel 14): Kosten hängen nur von gebauten Stücken und nahen Orten ab, nie von der Weltgröße.
 // Ansprüche (Kauf, Pfand, Vertrag, Geschenk, Statthalterschaft, Erbe) kommen mit ihren Schritten (P3, N18a); hier nur Befehl einflussAnspruch und Spielstand (z.einf).
-// Zahlen sind Vorschläge (Regel 11): R_ART, WEG_R, START_R, START_P, ANSPR_P, ORT_P, ORT_RAND. Ohne Startplatz (kein z.war/z.gla) gilt keine Grenze (wie vorher).
+// Startkern (Fix 07.12.2026): ±START_KERN Zellen um Startplatz und jeden gepachteten Park zählen mit ORT_P+1, also immer als eigener Grund, auch wenn der Start in
+// oder an einem Ort liegt (vorher fand dort weder die Bauhütte noch die First Loop Platz, z. B. ?nosave Seed 1 am ersten Dorf). Außerhalb bremsen Orte wie bisher.
+// Zahlen sind Vorschläge (Regel 11): R_ART, WEG_R, START_R, START_P, START_KERN, ANSPR_P, ORT_P, ORT_RAND. Ohne Startplatz (kein z.war/z.gla) gilt keine Grenze (wie vorher).
 // Notausschalter ?n17b=0: keine Prüfung, kein Rand. Wiederverwendet: Ortspunkt (weltgen.js), Größe (orte.js), Planfläche (aussenposten.js halb) wie ortsflaeche.js imOrt.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n17b=0/.test(root.location.search||''));
 var ST=64, Z=8, ZS=8, WX=64*9600, WY=64*4800, ZWX=WX/Z;
 var R_ART=[0,3,3,4,3,5,6,2];          // Umkreis in Zellen je Gebäudeart (bau.js ART_NAME): Lager, Werkstatt, Unterkunft, Küche, Jägerhütte, Anlage (Arena), Häuschen
-var WEG_R=1, START_R=48, START_P=8, ANSPR_P=32, ORT_P=16, ORT_RAND=4, MAX_ANSPR=64, MAX_RES=4096, MAX_STK=128;
+var WEG_R=1, START_R=48, START_P=8, START_KERN=6, ANSPR_P=32, ORT_P=16, ORT_RAND=4, MAX_ANSPR=64, MAX_RES=4096, MAX_STK=128;
 var ANSPR_ART=['kauf','pfand','vertrag','geschenk','statthalter','erbe'];
 var B_OK=1, B_EIGEN=2, B_FREMD=4;
 function um(X){return X<0?X+WX:X>=WX?X-WX:X}
@@ -50,7 +52,7 @@ function zst(z){var S=z._einS;var B=z.bau,sk=plaetze(z),key=sk.join(';'),ev=z.ei
  else if(B&&!B.ein)B.ein=new Set();
  return S}
 // Ansprüche als Zellrechtecke [x0,y0,x1,y1,P] (Zellen, x unverpackt), Start zuerst
-function claims(P,ans){var L=[];P.forEach(function(sk){var cx=Math.floor(sk[0]/Z),cy=Math.floor(sk[1]/Z);L.push([cx-START_R,cy-START_R,cx+START_R,cy+START_R,START_P])});
+function claims(P,ans){var L=[];P.forEach(function(sk){var cx=Math.floor(sk[0]/Z),cy=Math.floor(sk[1]/Z);L.push([cx-START_R,cy-START_R,cx+START_R,cy+START_R,START_P]);L.push([cx-START_KERN,cy-START_KERN,cx+START_KERN,cy+START_KERN,ORT_P+1])});      // Startkern: der eigene Parkgrund zählt immer, auch im Ort
  (ans||[]).forEach(function(q){L.push([Math.floor(q[0]/Z),Math.floor(q[1]/Z),Math.floor((q[0]+q[2]-1)/Z),Math.floor((q[1]+q[3]-1)/Z),ANSPR_P])});return L}
 // Summe eines Stücks: je Zelle größter Umkreis (Gebäude R_ART, Weg WEG_R), −1 = nichts Eigenes
 function summe(S,B,k){var s=B.st.get(k);if(!s){S.sum.delete(k);return}var a=new Int8Array(64).fill(-1),n=0;
@@ -105,7 +107,7 @@ function anfrage(z,d){var m={art:'einflussRand',id:d.id};try{if(d.v!=null&&z._ei
  var T=[];if(m.eigen)T.push(m.eigen.buffer);if(m.fremd)T.push(m.fremd.buffer);root.postMessage(m,T)}
 function messung(z){var S=z._einS;return S?{stuecke:S.sum.size,ergebnisse:S.res.size,neu:S.neu,ms:S.ms,randMs:S.randMs|0,v:S.v}:null}
 
-var API={AUS:AUS,R_ART:R_ART,WEG_R:WEG_R,START_R:START_R,START_P:START_P,ANSPR_P:ANSPR_P,ORT_P:ORT_P,ORT_RAND:ORT_RAND,ANSPR_ART:ANSPR_ART,B_OK:B_OK,B_EIGEN:B_EIGEN,B_FREMD:B_FREMD,Z:Z,
+var API={AUS:AUS,R_ART:R_ART,WEG_R:WEG_R,START_R:START_R,START_P:START_P,START_KERN:START_KERN,ANSPR_P:ANSPR_P,ORT_P:ORT_P,ORT_RAND:ORT_RAND,ANSPR_ART:ANSPR_ART,B_OK:B_OK,B_EIGEN:B_EIGEN,B_FREMD:B_FREMD,Z:Z,
  ARTEN:ARTEN,befehl:befehl,abdruck:abdruck,stand:stand,ausStand:ausStand,aktiv:aktiv,verbot:verbot,zelle:zelle,rand:rand,anfrage:anfrage,messung:messung,an:function(v){if(v!=null)AUS=!v;return !AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3EINFLUSSBAU=API;
 })(typeof self!=='undefined'?self:this);
