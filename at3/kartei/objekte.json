@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41597,
+ "typMax": 41932,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -63471,6 +63471,2103 @@
    "name": "Great Tent Temple Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-zelt-i.json"
+  },
+  {
+   "id": "bk-kuppel-wand",
+   "version": 1,
+   "typ": 41700,
+   "kat": "wand",
+   "name": "Whitewash Arcade",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand.json"
+  },
+  {
+   "id": "bk-kuppel-wand-a",
+   "version": 1,
+   "typ": 41701,
+   "kat": "wand",
+   "name": "Whitewash Arcade Cracked",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-a.json"
+  },
+  {
+   "id": "bk-kuppel-wand-b",
+   "version": 1,
+   "typ": 41702,
+   "kat": "wand",
+   "name": "Whitewash Wall Blossom",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-b.json"
+  },
+  {
+   "id": "bk-kuppel-wand-c",
+   "version": 1,
+   "typ": 41703,
+   "kat": "wand",
+   "name": "Whitewash Arcade Laundry",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-c.json"
+  },
+  {
+   "id": "bk-kuppel-wand-d",
+   "version": 1,
+   "typ": 41704,
+   "kat": "wand",
+   "name": "Whitewash Tide Ledger",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-d.json"
+  },
+  {
+   "id": "bk-kuppel-wand-e",
+   "version": 1,
+   "typ": 41705,
+   "kat": "wand",
+   "name": "Whitewash Wall Net",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-e.json"
+  },
+  {
+   "id": "bk-kuppel-wand-f",
+   "version": 1,
+   "typ": 41706,
+   "kat": "wand",
+   "name": "Whitewash Wall For Sale",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-f.json"
+  },
+  {
+   "id": "bk-kuppel-tuer",
+   "version": 1,
+   "typ": 41707,
+   "kat": "wand",
+   "name": "Whitewash Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer.json"
+  },
+  {
+   "id": "bk-kuppel-tuer-a",
+   "version": 1,
+   "typ": 41708,
+   "kat": "wand",
+   "name": "Whitewash Door Ajar",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer-a.json"
+  },
+  {
+   "id": "bk-kuppel-tuer-b",
+   "version": 1,
+   "typ": 41709,
+   "kat": "wand",
+   "name": "Whitewash Door Blossom",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer-b.json"
+  },
+  {
+   "id": "bk-kuppel-tuer-c",
+   "version": 1,
+   "typ": 41710,
+   "kat": "wand",
+   "name": "Whitewash Door Cracked",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer-c.json"
+  },
+  {
+   "id": "bk-kuppel-tuer-d",
+   "version": 1,
+   "typ": 41711,
+   "kat": "wand",
+   "name": "Whitewash Door Debt Board",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer-d.json"
+  },
+  {
+   "id": "bk-kuppel-tuer-e",
+   "version": 1,
+   "typ": 41712,
+   "kat": "wand",
+   "name": "Whitewash Door Laundry",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer-e.json"
+  },
+  {
+   "id": "bk-kuppel-tuer-f",
+   "version": 1,
+   "typ": 41713,
+   "kat": "wand",
+   "name": "Whitewash Door Boarded",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-tuer-f.json"
+  },
+  {
+   "id": "bk-kuppel-fenster",
+   "version": 1,
+   "typ": 41714,
+   "kat": "wand",
+   "name": "Whitewash Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster.json"
+  },
+  {
+   "id": "bk-kuppel-fenster-a",
+   "version": 1,
+   "typ": 41715,
+   "kat": "wand",
+   "name": "Whitewash Window Shut",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster-a.json"
+  },
+  {
+   "id": "bk-kuppel-fenster-b",
+   "version": 1,
+   "typ": 41716,
+   "kat": "wand",
+   "name": "Whitewash Window Cracked",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster-b.json"
+  },
+  {
+   "id": "bk-kuppel-fenster-c",
+   "version": 1,
+   "typ": 41717,
+   "kat": "wand",
+   "name": "Whitewash Window Blossom",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster-c.json"
+  },
+  {
+   "id": "bk-kuppel-fenster-d",
+   "version": 1,
+   "typ": 41718,
+   "kat": "wand",
+   "name": "Whitewash Window Laundry",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster-d.json"
+  },
+  {
+   "id": "bk-kuppel-fenster-e",
+   "version": 1,
+   "typ": 41719,
+   "kat": "wand",
+   "name": "Whitewash Window Net",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster-e.json"
+  },
+  {
+   "id": "bk-kuppel-fenster-f",
+   "version": 1,
+   "typ": 41720,
+   "kat": "wand",
+   "name": "Whitewash Window Herbs",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-fenster-f.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben",
+   "version": 1,
+   "typ": 41721,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben-a",
+   "version": 1,
+   "typ": 41722,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall Cracked",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben-a.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben-b",
+   "version": 1,
+   "typ": 41723,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall Blossom",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben-b.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben-c",
+   "version": 1,
+   "typ": 41724,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall Laundry",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben-c.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben-d",
+   "version": 1,
+   "typ": 41725,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall Niche",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben-d.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben-e",
+   "version": 1,
+   "typ": 41726,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall Net",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben-e.json"
+  },
+  {
+   "id": "bk-kuppel-wand-oben-f",
+   "version": 1,
+   "typ": 41727,
+   "kat": "wand",
+   "name": "Whitewash Upper Wall Ledger",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-wand-oben-f.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach",
+   "version": 1,
+   "typ": 41728,
+   "kat": "dach",
+   "name": "Great Dome",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach-a",
+   "version": 1,
+   "typ": 41729,
+   "kat": "dach",
+   "name": "Great Dome A",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach-b",
+   "version": 1,
+   "typ": 41730,
+   "kat": "dach",
+   "name": "Great Dome B",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach-c",
+   "version": 1,
+   "typ": 41731,
+   "kat": "dach",
+   "name": "Great Dome C",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach-c.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach-d",
+   "version": 1,
+   "typ": 41732,
+   "kat": "dach",
+   "name": "Great Dome D",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach-d.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach-e",
+   "version": 1,
+   "typ": 41733,
+   "kat": "dach",
+   "name": "Great Dome E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach-e.json"
+  },
+  {
+   "id": "bk-kuppel-dach-flach-f",
+   "version": 1,
+   "typ": 41734,
+   "kat": "dach",
+   "name": "Great Dome F",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-flach-f.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j",
+   "version": 1,
+   "typ": 41735,
+   "kat": "dach",
+   "name": "Roof Terrace N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-a",
+   "version": 1,
+   "typ": 41736,
+   "kat": "dach",
+   "name": "Roof Terrace Weeds N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-b",
+   "version": 1,
+   "typ": 41737,
+   "kat": "dach",
+   "name": "Roof Dome N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-c",
+   "version": 1,
+   "typ": 41738,
+   "kat": "dach",
+   "name": "Roof Low Dome N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-d",
+   "version": 1,
+   "typ": 41739,
+   "kat": "dach",
+   "name": "Roof Terrace Bedding N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-e",
+   "version": 1,
+   "typ": 41740,
+   "kat": "dach",
+   "name": "Roof Terrace Fish Rack N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-f",
+   "version": 1,
+   "typ": 41741,
+   "kat": "dach",
+   "name": "Roof Chimney N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j",
+   "version": 1,
+   "typ": 41742,
+   "kat": "dach",
+   "name": "Roof Terrace S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-a",
+   "version": 1,
+   "typ": 41743,
+   "kat": "dach",
+   "name": "Roof Terrace Weeds S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-b",
+   "version": 1,
+   "typ": 41744,
+   "kat": "dach",
+   "name": "Roof Dome S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-c",
+   "version": 1,
+   "typ": 41745,
+   "kat": "dach",
+   "name": "Roof Low Dome S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-d",
+   "version": 1,
+   "typ": 41746,
+   "kat": "dach",
+   "name": "Roof Terrace Bedding S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-e",
+   "version": 1,
+   "typ": 41747,
+   "kat": "dach",
+   "name": "Roof Terrace Fish Rack S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-f",
+   "version": 1,
+   "typ": 41748,
+   "kat": "dach",
+   "name": "Roof Chimney S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i",
+   "version": 1,
+   "typ": 41749,
+   "kat": "dach",
+   "name": "Roof Terrace W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-a",
+   "version": 1,
+   "typ": 41750,
+   "kat": "dach",
+   "name": "Roof Terrace Weeds W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-b",
+   "version": 1,
+   "typ": 41751,
+   "kat": "dach",
+   "name": "Roof Dome W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-c",
+   "version": 1,
+   "typ": 41752,
+   "kat": "dach",
+   "name": "Roof Low Dome W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-d",
+   "version": 1,
+   "typ": 41753,
+   "kat": "dach",
+   "name": "Roof Terrace Bedding W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-e",
+   "version": 1,
+   "typ": 41754,
+   "kat": "dach",
+   "name": "Roof Terrace Fish Rack W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-f",
+   "version": 1,
+   "typ": 41755,
+   "kat": "dach",
+   "name": "Roof Chimney W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i",
+   "version": 1,
+   "typ": 41756,
+   "kat": "dach",
+   "name": "Roof Terrace E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-a",
+   "version": 1,
+   "typ": 41757,
+   "kat": "dach",
+   "name": "Roof Terrace Weeds E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-b",
+   "version": 1,
+   "typ": 41758,
+   "kat": "dach",
+   "name": "Roof Dome E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-c",
+   "version": 1,
+   "typ": 41759,
+   "kat": "dach",
+   "name": "Roof Low Dome E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-d",
+   "version": 1,
+   "typ": 41760,
+   "kat": "dach",
+   "name": "Roof Terrace Bedding E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-e",
+   "version": 1,
+   "typ": 41761,
+   "kat": "dach",
+   "name": "Roof Terrace Fish Rack E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-f",
+   "version": 1,
+   "typ": 41762,
+   "kat": "dach",
+   "name": "Roof Chimney E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-r",
+   "version": 1,
+   "typ": 41763,
+   "kat": "dach",
+   "name": "Parapet N",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-r-a",
+   "version": 1,
+   "typ": 41764,
+   "kat": "dach",
+   "name": "Parapet N Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-r-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-r-b",
+   "version": 1,
+   "typ": 41765,
+   "kat": "dach",
+   "name": "Parapet N Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-r-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-rws",
+   "version": 1,
+   "typ": 41766,
+   "kat": "dach",
+   "name": "Parapet N R",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-rws.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-rws-a",
+   "version": 1,
+   "typ": 41767,
+   "kat": "dach",
+   "name": "Parapet N R Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-rws-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-rws-b",
+   "version": 1,
+   "typ": 41768,
+   "kat": "dach",
+   "name": "Parapet N R Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-rws-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-rwn",
+   "version": 1,
+   "typ": 41769,
+   "kat": "dach",
+   "name": "Parapet N L",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-rwn.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-rwn-a",
+   "version": 1,
+   "typ": 41770,
+   "kat": "dach",
+   "name": "Parapet N L Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-rwn-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-j-rwn-b",
+   "version": 1,
+   "typ": 41771,
+   "kat": "dach",
+   "name": "Parapet N L Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-j-rwn-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-r",
+   "version": 1,
+   "typ": 41772,
+   "kat": "dach",
+   "name": "Parapet S",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-r-a",
+   "version": 1,
+   "typ": 41773,
+   "kat": "dach",
+   "name": "Parapet S Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-r-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-r-b",
+   "version": 1,
+   "typ": 41774,
+   "kat": "dach",
+   "name": "Parapet S Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-r-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-rws",
+   "version": 1,
+   "typ": 41775,
+   "kat": "dach",
+   "name": "Parapet S R",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-rws.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-rws-a",
+   "version": 1,
+   "typ": 41776,
+   "kat": "dach",
+   "name": "Parapet S R Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-rws-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-rws-b",
+   "version": 1,
+   "typ": 41777,
+   "kat": "dach",
+   "name": "Parapet S R Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-rws-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-rwn",
+   "version": 1,
+   "typ": 41778,
+   "kat": "dach",
+   "name": "Parapet S L",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-rwn.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-rwn-a",
+   "version": 1,
+   "typ": 41779,
+   "kat": "dach",
+   "name": "Parapet S L Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-rwn-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-j-rwn-b",
+   "version": 1,
+   "typ": 41780,
+   "kat": "dach",
+   "name": "Parapet S L Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-j-rwn-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-r",
+   "version": 1,
+   "typ": 41781,
+   "kat": "dach",
+   "name": "Parapet W",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-r-a",
+   "version": 1,
+   "typ": 41782,
+   "kat": "dach",
+   "name": "Parapet W Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-r-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-auf-i-r-b",
+   "version": 1,
+   "typ": 41783,
+   "kat": "dach",
+   "name": "Parapet W Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-auf-i-r-b.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-r",
+   "version": 1,
+   "typ": 41784,
+   "kat": "dach",
+   "name": "Parapet E",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-r-a",
+   "version": 1,
+   "typ": 41785,
+   "kat": "dach",
+   "name": "Parapet E Crumbled",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-r-a.json"
+  },
+  {
+   "id": "bk-kuppel-dach-ab-i-r-b",
+   "version": 1,
+   "typ": 41786,
+   "kat": "dach",
+   "name": "Parapet E Pots",
+   "status": "uebernommen",
+   "datei": "obj/bk-kuppel-dach-ab-i-r-b.json"
+  },
+  {
+   "id": "bk-kuppel-boden",
+   "version": 1,
+   "typ": 41787,
+   "kat": "boden",
+   "name": "Whitewash House Floor",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden.json"
+  },
+  {
+   "id": "bk-kuppel-boden-a",
+   "version": 1,
+   "typ": 41788,
+   "kat": "boden",
+   "name": "Whitewash House Floor Sandy",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden-a.json"
+  },
+  {
+   "id": "bk-kuppel-boden-b",
+   "version": 1,
+   "typ": 41789,
+   "kat": "boden",
+   "name": "Whitewash House Floor Cracked",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden-b.json"
+  },
+  {
+   "id": "bk-kuppel-boden-c",
+   "version": 1,
+   "typ": 41790,
+   "kat": "boden",
+   "name": "Whitewash House Floor Wet",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden-c.json"
+  },
+  {
+   "id": "bk-kuppel-boden-d",
+   "version": 1,
+   "typ": 41791,
+   "kat": "boden",
+   "name": "Whitewash House Floor Compass",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden-d.json"
+  },
+  {
+   "id": "bk-kuppel-boden-e",
+   "version": 1,
+   "typ": 41792,
+   "kat": "boden",
+   "name": "Whitewash House Floor Coins",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden-e.json"
+  },
+  {
+   "id": "bk-kuppel-boden-f",
+   "version": 1,
+   "typ": 41793,
+   "kat": "boden",
+   "name": "Whitewash House Floor Hatch",
+   "status": "skizze",
+   "datei": "obj/bk-kuppel-boden-f.json"
+  },
+  {
+   "id": "bk-feldstein-wand",
+   "version": 1,
+   "typ": 41794,
+   "kat": "wand",
+   "name": "Fieldstone Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand.json"
+  },
+  {
+   "id": "bk-feldstein-wand-a",
+   "version": 1,
+   "typ": 41795,
+   "kat": "wand",
+   "name": "Fieldstone Wall Mossy",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-a.json"
+  },
+  {
+   "id": "bk-feldstein-wand-b",
+   "version": 1,
+   "typ": 41796,
+   "kat": "wand",
+   "name": "Fieldstone Wall Scythe",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-b.json"
+  },
+  {
+   "id": "bk-feldstein-wand-c",
+   "version": 1,
+   "typ": 41797,
+   "kat": "wand",
+   "name": "Fieldstone Wall Hops",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-c.json"
+  },
+  {
+   "id": "bk-feldstein-wand-d",
+   "version": 1,
+   "typ": 41798,
+   "kat": "wand",
+   "name": "Fieldstone Wall Barley Crown",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-d.json"
+  },
+  {
+   "id": "bk-feldstein-wand-e",
+   "version": 1,
+   "typ": 41799,
+   "kat": "wand",
+   "name": "Fieldstone List of Kings",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-e.json"
+  },
+  {
+   "id": "bk-feldstein-wand-f",
+   "version": 1,
+   "typ": 41800,
+   "kat": "wand",
+   "name": "Fieldstone Wall Breach",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-f.json"
+  },
+  {
+   "id": "bk-feldstein-tuer",
+   "version": 1,
+   "typ": 41801,
+   "kat": "wand",
+   "name": "Fieldstone Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer.json"
+  },
+  {
+   "id": "bk-feldstein-tuer-a",
+   "version": 1,
+   "typ": 41802,
+   "kat": "wand",
+   "name": "Fieldstone Half Door",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer-a.json"
+  },
+  {
+   "id": "bk-feldstein-tuer-b",
+   "version": 1,
+   "typ": 41803,
+   "kat": "wand",
+   "name": "Fieldstone Door Horseshoe",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer-b.json"
+  },
+  {
+   "id": "bk-feldstein-tuer-c",
+   "version": 1,
+   "typ": 41804,
+   "kat": "wand",
+   "name": "Fieldstone Door Hops",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer-c.json"
+  },
+  {
+   "id": "bk-feldstein-tuer-d",
+   "version": 1,
+   "typ": 41805,
+   "kat": "wand",
+   "name": "Fieldstone Door Wreath",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer-d.json"
+  },
+  {
+   "id": "bk-feldstein-tuer-e",
+   "version": 1,
+   "typ": 41806,
+   "kat": "wand",
+   "name": "Fieldstone Half Door Mossy",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer-e.json"
+  },
+  {
+   "id": "bk-feldstein-tuer-f",
+   "version": 1,
+   "typ": 41807,
+   "kat": "wand",
+   "name": "Fieldstone Door Nailed",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-tuer-f.json"
+  },
+  {
+   "id": "bk-feldstein-fenster",
+   "version": 1,
+   "typ": 41808,
+   "kat": "wand",
+   "name": "Fieldstone Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster.json"
+  },
+  {
+   "id": "bk-feldstein-fenster-a",
+   "version": 1,
+   "typ": 41809,
+   "kat": "wand",
+   "name": "Fieldstone Window Shut",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster-a.json"
+  },
+  {
+   "id": "bk-feldstein-fenster-b",
+   "version": 1,
+   "typ": 41810,
+   "kat": "wand",
+   "name": "Fieldstone Window Mossy",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster-b.json"
+  },
+  {
+   "id": "bk-feldstein-fenster-c",
+   "version": 1,
+   "typ": 41811,
+   "kat": "wand",
+   "name": "Fieldstone Window Hops",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster-c.json"
+  },
+  {
+   "id": "bk-feldstein-fenster-d",
+   "version": 1,
+   "typ": 41812,
+   "kat": "wand",
+   "name": "Fieldstone Window Box",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster-d.json"
+  },
+  {
+   "id": "bk-feldstein-fenster-e",
+   "version": 1,
+   "typ": 41813,
+   "kat": "wand",
+   "name": "Fieldstone Window Scythe",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster-e.json"
+  },
+  {
+   "id": "bk-feldstein-fenster-f",
+   "version": 1,
+   "typ": 41814,
+   "kat": "wand",
+   "name": "Fieldstone Window Wreath",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-fenster-f.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben",
+   "version": 1,
+   "typ": 41815,
+   "kat": "wand",
+   "name": "Fieldstone Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben-a",
+   "version": 1,
+   "typ": 41816,
+   "kat": "wand",
+   "name": "Fieldstone Upper Wall Mossy",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben-a.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben-b",
+   "version": 1,
+   "typ": 41817,
+   "kat": "wand",
+   "name": "Fieldstone Upper Wall Hops",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben-b.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben-c",
+   "version": 1,
+   "typ": 41818,
+   "kat": "wand",
+   "name": "Fieldstone Upper Wall Cracked",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben-c.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben-d",
+   "version": 1,
+   "typ": 41819,
+   "kat": "wand",
+   "name": "Fieldstone Upper Wall Crown",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben-d.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben-e",
+   "version": 1,
+   "typ": 41820,
+   "kat": "wand",
+   "name": "Fieldstone Grain Hatch",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben-e.json"
+  },
+  {
+   "id": "bk-feldstein-wand-oben-f",
+   "version": 1,
+   "typ": 41821,
+   "kat": "wand",
+   "name": "Fieldstone Upper Wall Breach",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-wand-oben-f.json"
+  },
+  {
+   "id": "bk-feldstein-giebel",
+   "version": 1,
+   "typ": 41822,
+   "kat": "wand",
+   "name": "Fieldstone Gable",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-a",
+   "version": 1,
+   "typ": 41823,
+   "kat": "wand",
+   "name": "Fieldstone Gable A",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-a.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-b",
+   "version": 1,
+   "typ": 41824,
+   "kat": "wand",
+   "name": "Fieldstone Gable B",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-b.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-c",
+   "version": 1,
+   "typ": 41825,
+   "kat": "wand",
+   "name": "Fieldstone Gable C",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-c.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-d",
+   "version": 1,
+   "typ": 41826,
+   "kat": "wand",
+   "name": "Fieldstone Gable D",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-d.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-e",
+   "version": 1,
+   "typ": 41827,
+   "kat": "wand",
+   "name": "Fieldstone Gable E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-e.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-f",
+   "version": 1,
+   "typ": 41828,
+   "kat": "wand",
+   "name": "Fieldstone Gable F",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-f.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf",
+   "version": 1,
+   "typ": 41829,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf-a",
+   "version": 1,
+   "typ": 41830,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising A",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf-a.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf-b",
+   "version": 1,
+   "typ": 41831,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising B",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf-b.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf-c",
+   "version": 1,
+   "typ": 41832,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising C",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf-c.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf-d",
+   "version": 1,
+   "typ": 41833,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising D",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf-d.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf-e",
+   "version": 1,
+   "typ": 41834,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf-e.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-auf-f",
+   "version": 1,
+   "typ": 41835,
+   "kat": "wand",
+   "name": "Fieldstone Gable Rising F",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-auf-f.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab",
+   "version": 1,
+   "typ": 41836,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab-a",
+   "version": 1,
+   "typ": 41837,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling A",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab-a.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab-b",
+   "version": 1,
+   "typ": 41838,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling B",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab-b.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab-c",
+   "version": 1,
+   "typ": 41839,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling C",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab-c.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab-d",
+   "version": 1,
+   "typ": 41840,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling D",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab-d.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab-e",
+   "version": 1,
+   "typ": 41841,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab-e.json"
+  },
+  {
+   "id": "bk-feldstein-giebel-ab-f",
+   "version": 1,
+   "typ": 41842,
+   "kat": "wand",
+   "name": "Fieldstone Gable Falling F",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-giebel-ab-f.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach",
+   "version": 1,
+   "typ": 41843,
+   "kat": "dach",
+   "name": "Shingle Ridge",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach-a",
+   "version": 1,
+   "typ": 41844,
+   "kat": "dach",
+   "name": "Shingle Ridge A",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach-a.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach-b",
+   "version": 1,
+   "typ": 41845,
+   "kat": "dach",
+   "name": "Shingle Ridge B",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach-b.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach-c",
+   "version": 1,
+   "typ": 41846,
+   "kat": "dach",
+   "name": "Shingle Ridge C",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach-c.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach-d",
+   "version": 1,
+   "typ": 41847,
+   "kat": "dach",
+   "name": "Shingle Ridge D",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach-d.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach-e",
+   "version": 1,
+   "typ": 41848,
+   "kat": "dach",
+   "name": "Shingle Ridge E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach-e.json"
+  },
+  {
+   "id": "bk-feldstein-dach-flach-f",
+   "version": 1,
+   "typ": 41849,
+   "kat": "dach",
+   "name": "Shingle Ridge F",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-flach-f.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j",
+   "version": 1,
+   "typ": 41850,
+   "kat": "dach",
+   "name": "Thatch N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-a",
+   "version": 1,
+   "typ": 41851,
+   "kat": "dach",
+   "name": "Thatch Moss N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-a.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-b",
+   "version": 1,
+   "typ": 41852,
+   "kat": "dach",
+   "name": "Thatch Fresh N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-b.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-c",
+   "version": 1,
+   "typ": 41853,
+   "kat": "dach",
+   "name": "Thatch Weathered N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-c.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-d",
+   "version": 1,
+   "typ": 41854,
+   "kat": "dach",
+   "name": "Thatch Hole N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-d.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-e",
+   "version": 1,
+   "typ": 41855,
+   "kat": "dach",
+   "name": "Thatch Nest N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-e.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-f",
+   "version": 1,
+   "typ": 41856,
+   "kat": "dach",
+   "name": "Thatch Pitchfork N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-f.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j",
+   "version": 1,
+   "typ": 41857,
+   "kat": "dach",
+   "name": "Thatch S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-a",
+   "version": 1,
+   "typ": 41858,
+   "kat": "dach",
+   "name": "Thatch Moss S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-a.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-b",
+   "version": 1,
+   "typ": 41859,
+   "kat": "dach",
+   "name": "Thatch Fresh S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-b.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-c",
+   "version": 1,
+   "typ": 41860,
+   "kat": "dach",
+   "name": "Thatch Weathered S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-c.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-d",
+   "version": 1,
+   "typ": 41861,
+   "kat": "dach",
+   "name": "Thatch Hole S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-d.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-e",
+   "version": 1,
+   "typ": 41862,
+   "kat": "dach",
+   "name": "Thatch Nest S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-e.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-f",
+   "version": 1,
+   "typ": 41863,
+   "kat": "dach",
+   "name": "Thatch Pitchfork S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-f.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i",
+   "version": 1,
+   "typ": 41864,
+   "kat": "dach",
+   "name": "Thatch W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-a",
+   "version": 1,
+   "typ": 41865,
+   "kat": "dach",
+   "name": "Thatch Moss W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-a.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-b",
+   "version": 1,
+   "typ": 41866,
+   "kat": "dach",
+   "name": "Thatch Fresh W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-b.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-c",
+   "version": 1,
+   "typ": 41867,
+   "kat": "dach",
+   "name": "Thatch Weathered W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-c.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-d",
+   "version": 1,
+   "typ": 41868,
+   "kat": "dach",
+   "name": "Thatch Hole W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-d.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-e",
+   "version": 1,
+   "typ": 41869,
+   "kat": "dach",
+   "name": "Thatch Nest W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-e.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-f",
+   "version": 1,
+   "typ": 41870,
+   "kat": "dach",
+   "name": "Thatch Pitchfork W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-f.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i",
+   "version": 1,
+   "typ": 41871,
+   "kat": "dach",
+   "name": "Thatch E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-a",
+   "version": 1,
+   "typ": 41872,
+   "kat": "dach",
+   "name": "Thatch Moss E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-a.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-b",
+   "version": 1,
+   "typ": 41873,
+   "kat": "dach",
+   "name": "Thatch Fresh E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-b.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-c",
+   "version": 1,
+   "typ": 41874,
+   "kat": "dach",
+   "name": "Thatch Weathered E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-c.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-d",
+   "version": 1,
+   "typ": 41875,
+   "kat": "dach",
+   "name": "Thatch Hole E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-d.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-e",
+   "version": 1,
+   "typ": 41876,
+   "kat": "dach",
+   "name": "Thatch Nest E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-e.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-f",
+   "version": 1,
+   "typ": 41877,
+   "kat": "dach",
+   "name": "Thatch Pitchfork E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-f.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-r",
+   "version": 1,
+   "typ": 41878,
+   "kat": "dach",
+   "name": "Thatch Eave N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-r.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-k",
+   "version": 1,
+   "typ": 41879,
+   "kat": "dach",
+   "name": "Thatch Ridge N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-k.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-s",
+   "version": 1,
+   "typ": 41880,
+   "kat": "dach",
+   "name": "Thatch Verge R N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-s.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-n",
+   "version": 1,
+   "typ": 41881,
+   "kat": "dach",
+   "name": "Thatch Verge L N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-n.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-rs",
+   "version": 1,
+   "typ": 41882,
+   "kat": "dach",
+   "name": "Thatch Eave Verge R N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-rs.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-rn",
+   "version": 1,
+   "typ": 41883,
+   "kat": "dach",
+   "name": "Thatch Eave Verge L N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-rn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-ks",
+   "version": 1,
+   "typ": 41884,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge R N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-ks.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-j-kn",
+   "version": 1,
+   "typ": 41885,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge L N",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-j-kn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-r",
+   "version": 1,
+   "typ": 41886,
+   "kat": "dach",
+   "name": "Thatch Eave S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-r.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-k",
+   "version": 1,
+   "typ": 41887,
+   "kat": "dach",
+   "name": "Thatch Ridge S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-k.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-s",
+   "version": 1,
+   "typ": 41888,
+   "kat": "dach",
+   "name": "Thatch Verge R S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-s.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-n",
+   "version": 1,
+   "typ": 41889,
+   "kat": "dach",
+   "name": "Thatch Verge L S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-n.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-rs",
+   "version": 1,
+   "typ": 41890,
+   "kat": "dach",
+   "name": "Thatch Eave Verge R S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-rs.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-rn",
+   "version": 1,
+   "typ": 41891,
+   "kat": "dach",
+   "name": "Thatch Eave Verge L S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-rn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-ks",
+   "version": 1,
+   "typ": 41892,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge R S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-ks.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-j-kn",
+   "version": 1,
+   "typ": 41893,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge L S",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-j-kn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-r",
+   "version": 1,
+   "typ": 41894,
+   "kat": "dach",
+   "name": "Thatch Eave W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-r.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-k",
+   "version": 1,
+   "typ": 41895,
+   "kat": "dach",
+   "name": "Thatch Ridge W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-k.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-s",
+   "version": 1,
+   "typ": 41896,
+   "kat": "dach",
+   "name": "Thatch Verge R W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-s.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-n",
+   "version": 1,
+   "typ": 41897,
+   "kat": "dach",
+   "name": "Thatch Verge L W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-n.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-rs",
+   "version": 1,
+   "typ": 41898,
+   "kat": "dach",
+   "name": "Thatch Eave Verge R W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-rs.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-rn",
+   "version": 1,
+   "typ": 41899,
+   "kat": "dach",
+   "name": "Thatch Eave Verge L W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-rn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-ks",
+   "version": 1,
+   "typ": 41900,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge R W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-ks.json"
+  },
+  {
+   "id": "bk-feldstein-dach-auf-i-kn",
+   "version": 1,
+   "typ": 41901,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge L W",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-auf-i-kn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-r",
+   "version": 1,
+   "typ": 41902,
+   "kat": "dach",
+   "name": "Thatch Eave E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-r.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-k",
+   "version": 1,
+   "typ": 41903,
+   "kat": "dach",
+   "name": "Thatch Ridge E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-k.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-s",
+   "version": 1,
+   "typ": 41904,
+   "kat": "dach",
+   "name": "Thatch Verge R E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-s.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-n",
+   "version": 1,
+   "typ": 41905,
+   "kat": "dach",
+   "name": "Thatch Verge L E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-n.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-rs",
+   "version": 1,
+   "typ": 41906,
+   "kat": "dach",
+   "name": "Thatch Eave Verge R E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-rs.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-rn",
+   "version": 1,
+   "typ": 41907,
+   "kat": "dach",
+   "name": "Thatch Eave Verge L E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-rn.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-ks",
+   "version": 1,
+   "typ": 41908,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge R E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-ks.json"
+  },
+  {
+   "id": "bk-feldstein-dach-ab-i-kn",
+   "version": 1,
+   "typ": 41909,
+   "kat": "dach",
+   "name": "Thatch Ridge Verge L E",
+   "status": "uebernommen",
+   "datei": "obj/bk-feldstein-dach-ab-i-kn.json"
+  },
+  {
+   "id": "bk-feldstein-boden",
+   "version": 1,
+   "typ": 41910,
+   "kat": "boden",
+   "name": "Fieldstone House Floor",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden.json"
+  },
+  {
+   "id": "bk-feldstein-boden-a",
+   "version": 1,
+   "typ": 41911,
+   "kat": "boden",
+   "name": "Fieldstone House Floor Straw",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden-a.json"
+  },
+  {
+   "id": "bk-feldstein-boden-b",
+   "version": 1,
+   "typ": 41912,
+   "kat": "boden",
+   "name": "Fieldstone House Floor Cobbled",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden-b.json"
+  },
+  {
+   "id": "bk-feldstein-boden-c",
+   "version": 1,
+   "typ": 41913,
+   "kat": "boden",
+   "name": "Fieldstone House Floor Damp",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden-c.json"
+  },
+  {
+   "id": "bk-feldstein-boden-d",
+   "version": 1,
+   "typ": 41914,
+   "kat": "boden",
+   "name": "Fieldstone House Cellar Hatch",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden-d.json"
+  },
+  {
+   "id": "bk-feldstein-boden-e",
+   "version": 1,
+   "typ": 41915,
+   "kat": "boden",
+   "name": "Fieldstone House Floor Grain",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden-e.json"
+  },
+  {
+   "id": "bk-feldstein-boden-f",
+   "version": 1,
+   "typ": 41916,
+   "kat": "boden",
+   "name": "Fieldstone House Floor Stain",
+   "status": "skizze",
+   "datei": "obj/bk-feldstein-boden-f.json"
+  },
+  {
+   "id": "tempel-klein-vorn-kuppel",
+   "version": 1,
+   "typ": 41917,
+   "kat": "anlage",
+   "name": "Domed Harbour Shrine",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-kuppel.json"
+  },
+  {
+   "id": "tempel-klein-hinten-kuppel",
+   "version": 1,
+   "typ": 41918,
+   "kat": "anlage",
+   "name": "Domed Harbour Shrine Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-kuppel.json"
+  },
+  {
+   "id": "tempel-klein-vorn-kuppel-i",
+   "version": 1,
+   "typ": 41919,
+   "kat": "anlage",
+   "name": "Domed Harbour Shrine I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-kuppel-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-kuppel-i",
+   "version": 1,
+   "typ": 41920,
+   "kat": "anlage",
+   "name": "Domed Harbour Shrine Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-kuppel-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-kuppel",
+   "version": 1,
+   "typ": 41921,
+   "kat": "anlage",
+   "name": "Great Domed Temple",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-kuppel.json"
+  },
+  {
+   "id": "tempel-gross-hinten-kuppel",
+   "version": 1,
+   "typ": 41922,
+   "kat": "anlage",
+   "name": "Great Domed Temple Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-kuppel.json"
+  },
+  {
+   "id": "tempel-gross-vorn-kuppel-i",
+   "version": 1,
+   "typ": 41923,
+   "kat": "anlage",
+   "name": "Great Domed Temple I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-kuppel-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-kuppel-i",
+   "version": 1,
+   "typ": 41924,
+   "kat": "anlage",
+   "name": "Great Domed Temple Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-kuppel-i.json"
+  },
+  {
+   "id": "tempel-klein-vorn-feldstein",
+   "version": 1,
+   "typ": 41925,
+   "kat": "anlage",
+   "name": "Barley Chapel",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-feldstein.json"
+  },
+  {
+   "id": "tempel-klein-hinten-feldstein",
+   "version": 1,
+   "typ": 41926,
+   "kat": "anlage",
+   "name": "Barley Chapel Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-feldstein.json"
+  },
+  {
+   "id": "tempel-klein-vorn-feldstein-i",
+   "version": 1,
+   "typ": 41927,
+   "kat": "anlage",
+   "name": "Barley Chapel I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-vorn-feldstein-i.json"
+  },
+  {
+   "id": "tempel-klein-hinten-feldstein-i",
+   "version": 1,
+   "typ": 41928,
+   "kat": "anlage",
+   "name": "Barley Chapel Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-klein-hinten-feldstein-i.json"
+  },
+  {
+   "id": "tempel-gross-vorn-feldstein",
+   "version": 1,
+   "typ": 41929,
+   "kat": "anlage",
+   "name": "Great Hall of the Long Table",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-feldstein.json"
+  },
+  {
+   "id": "tempel-gross-hinten-feldstein",
+   "version": 1,
+   "typ": 41930,
+   "kat": "anlage",
+   "name": "Great Hall Rear",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-feldstein.json"
+  },
+  {
+   "id": "tempel-gross-vorn-feldstein-i",
+   "version": 1,
+   "typ": 41931,
+   "kat": "anlage",
+   "name": "Great Hall of the Long Table I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-vorn-feldstein-i.json"
+  },
+  {
+   "id": "tempel-gross-hinten-feldstein-i",
+   "version": 1,
+   "typ": 41932,
+   "kat": "anlage",
+   "name": "Great Hall Rear I",
+   "status": "uebernommen",
+   "datei": "obj/tempel-gross-hinten-feldstein-i.json"
   }
  ]
 }

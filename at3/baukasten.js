@@ -255,7 +255,7 @@ function dachFeld(L,form,i,j){if(form==='flach')return{d:0,t:'dach-flach'};
 // L: Grundform (bilde/drehe), hole(id) → Speicherbild oder null, dachform: 'sattel'|'walm'|'flach' (leer = wie die Grundform), ohneWiese: Wiesenfelder weglassen
 // (für First Person, das Gebäude steht dort auf der eigenen Wiese). Ergebnis: {w,h,ax,ay,px,teile,fehlt}
 function setzenAuftrag(L,hole,dachform,ohneWiese){
- var K=klasse(L.klasse),NG=L.offen||!L.dach?1:Math.max(1,Math.min(GMAX,L.geschosse|0||1)),TR=TRAUFE+(NG-1)*GH,DS=L.dachStufe||STEP;hole=massHoler(hole,K.id);
+ var K=klasse(L.klasse),NG=L.offen||!L.dach?1:Math.max(1,Math.min(GMAX,L.geschosse|0||1)),TR=TRAUFE+(NG-1)*GH,DS=L.dachStufe>0?L.dachStufe:L.dachStufe<0?0:STEP;hole=massHoler(hole,K.id);
  var gemerkt={},fehlt={},stueck=[],bod=[],seq=0,i,j,form=L.dach?(dachform||L.dach):null;
  function sp(id,gesp,r){var key=id+(gesp?'|m':'')+(r?'|'+r:'');if(gemerkt[key]!==undefined)return gemerkt[key];var o=hole(id),b=null;
   if(o){var m=MALMERK&&MALMERK.get(o),k2=(gesp?'m':'')+(r|0);if(!m&&MALMERK){m={};MALMERK.set(o,m)}b=m&&m[k2];                     // Malbild je Teil nur einmal umrechnen
@@ -286,7 +286,7 @@ function setzenAuftrag(L,hole,dachform,ohneWiese){
    break}}
   return R}
  // N6d4 (Thomas 07.12.2026): echte Gratplatte „-ws“/„-wn“ an den Ecken jedes Walmrings (fällt nach zwei Seiten), nur wenn der Satz sie hat; L.dachStufe = eigene Höhe je Ring
- // (Zelte 14 statt 8). Andere Sätze bleiben bildgleich.
+ // (Zelte 14 statt 8, −1 = alle Ringe eben). Andere Sätze bleiben bildgleich.
  function walmEcke(D,i,j){if(D.t.slice(-1)!=='j')return '';var id=teil(D.t),tief=function(x,y){return zelle(L,x,y)!=='b'||dachFeld(L,'walm',x,y).d<D.d};
   return tief(i+1,j)?(vorhanden(id+'-ws')?'-ws':''):tief(i-1,j)?(vorhanden(id+'-wn')?'-wn':''):''}
  function dazu(s,x,y,tief,m){if(s)stueck.push({sp:s,x:x,y:y,tief:tief,n:seq++,m:m|0})}
