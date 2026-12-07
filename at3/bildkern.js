@@ -102,10 +102,12 @@ var ORTMS=[];
 // N7a2b1: echte Böden der Orte in 1× (Thomas 24.11.2026): stadtbild.js samt Teilen erst beim ersten Ort laden (eingebettet sind sie vom Ortskern schon da),
 // Kartei-Bilder nur, wenn ein Bodenbild sie braucht (karteilader.js, höchstens 4 MB); fertig geladen → „ortNeu“ für die wartenden Orte. Notausschalter ?n7a2b=0.
 var N7A2B=!/[?&]n7a2b=0/.test(self.location.search),N7A2B2=!/[?&]n7a2b2=0/.test(self.location.search),N7A2B3=!/[?&]n7a2b3=0/.test(self.location.search),N7A3=!/[?&]n7a3=0/.test(self.location.search),N7A3B=!/[?&]n7a3b=0/.test(self.location.search),N7A5A3D=!/[?&]n7a5a3d=0/.test(self.location.search),KL=null,KLL=false,KLN=false;
+// SB24 (07.12.2026): kleine Liste der vorhandenen Baukastenteile (kartei/bk-liste.json, rund 27 KB, gepackt 1–2 KB) einmal je Bildkern; fehlende bk-Teile ruft der Kartei-Lader nie ab. Notausschalter ?sb24=0.
+var SB24=!/[?&]sb24=0/.test(self.location.search),BKL=null;function bkListe(){if(!SB24)return null;if(!BKL)BKL=fetch('kartei/bk-liste.json'+self.location.search).then(function(r){return r.ok?r.json():null}).then(function(j){return self.AT3KARTEILADER.liste(j)},function(){return null});return BKL}
 function echteBoeden(){if(!N7A2B||KL===false||!OFL)return;if(KL)return;var Q=self.location.search;
  try{if(!self.AT3_STADTBILD)importScripts('at3-64.js'+Q,'baubild.js'+Q,'baukasten.js'+Q,'stadtliste.js'+Q,'landwirtschaft.js'+Q,'begehbar.js'+Q,'stadtbild.js'+Q);
   if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);
-  KL=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})});OFL.bilder(self.AT3_STADTBILD,KL,{haeuser:N7A2B2,abschnitte:N7A2B3,halb:N7A3,viertel:N7A3B,viertelSpeicher:N7A5A3D?0:524288})}   // N7a5a3d: 0 = Standard 6 MB, ?n7a5a3d=0 = 0,5 MB wie vorher
+  KL=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},0,{liste:bkListe()});OFL.bilder(self.AT3_STADTBILD,KL,{haeuser:N7A2B2,abschnitte:N7A2B3,halb:N7A3,viertel:N7A3B,viertelSpeicher:N7A5A3D?0:524288})}   // N7a5a3d: 0 = Standard 6 MB, ?n7a5a3d=0 = 0,5 MB wie vorher
  catch(x){KL=false}}
 function nachladen(){if(!KL||!KL.wuensche())return;if(KLL){KLN=true;return}KLL=true;var g=gen;
  KL.laden().then(function(){KLL=false;if(g===gen&&OFL){var L=OFL.wartende(),k=KL.stand();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,kartei:k.anzahl,karteiB:k.bytes,eMs:OFL.elementeMs()})}
@@ -301,7 +303,7 @@ function rastStueck(cx,cy){var p=hole(cx,cy);if(p)return p;var k=um(cx)*8192+cy;
 function rastAn(){var J=A&&A._n5d;if(!N7E1||!BB.rast||!J||!J.fertig||J.seed!==seed){if(RP){RP=null;BB.rast(null)}return}if(RP&&RP.A===A&&RP.J===J)return;
  var Q=self.location.search;try{if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q);
   if(!self.AT3STRASSEN)importScripts('strassen.js'+Q);if(N7D2B&&!self.AT3FAEHRE)importScripts('faehre.js'+Q)}catch(x){N7E1=false;return}
- if(!RPK)RPK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576);RPS.clear();
+ if(!RPK)RPK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576,{liste:bkListe()});RPS.clear();
  RP=self.AT3RAST.neu({G:G,A:A,J:J,HALT:self.AT3STRASSEN.HALT,seed:seed,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,kartei:RPK.hole,ZEICHEN:self.AT3_64.ZEICHEN,faehre:N7D2B?self.AT3FAEHRE:null});BB.rast(RP)}
 function rastLaden(){if(!RP||!RPK||!RPK.wuensche())return;if(RPL){RPN=true;return}RPL=true;var g=gen;
  RPK.laden().then(function(){RPL=false;if(g===gen&&RP){var L=RP.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}if(RPN){RPN=false;rastLaden()}})}

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2d2017d1', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='98420279', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -421,7 +421,10 @@ function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
   Array.prototype.forEach.call(e.querySelectorAll('[data-zw]'),function(b){b.onclick=function(){var d=L[+b.getAttribute('data-zw')];if(!d)return;
    var t=(GLAD&&GLAD.hz?GLAD.hz.zug:[]).filter(function(x){return x.hunde.some(function(y){return y[0]===d.id})})[0];
    hundKarte({hund:{id:d.id,name:d.name,stufe:d.stufe|0,seed:d.seed>>>0},zu:t?t.zu:3,ziel:t?t.ziel.name:'',ort:t?t.ort:'',zw:[d.id,d.name,d.seed,d.stufe,d.hatz|0,d.biss|0]})}});
-  sprich(Z.tx('zw.titel'));fangKnopf()},function(err){console.warn('Kennels:',err)})}
+  sprich(Z.tx('zw.titel'));fangKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
+// B9: Futter der Tiere (tierfutter.js, Meldung des Einkaufs WAREN.ek.tf) als Zeile in der Zwingerkarte. Notausschalter ?b9=0
+function futterZeile(){var tf=WAREN&&WAREN.ek&&WAREN.ek.tf;if(!tf||/[?&]b9=0/.test(location.search))return;skript('tierfutter.js','AT3TIERFUTTER').then(function(){var zu=$('zwZu'),s=window.AT3TIERFUTTER.zeile(tf);if(window.AT3SPIEL.angetippt!=='kennels'||!zu||!s||$('zwFutter'))return;
+ var p=document.createElement('span');p.className='leise';p.id='zwFutter';p.textContent=s;zu.parentNode.insertBefore(p,zu);zu.parentNode.insertBefore(document.createElement('br'),zu)},function(x){console.warn('Futter:',x)})}
 // N10c2b2c: Hunde fangen (hundfang.js, Septimus Rabies aus 1.0): Knopf an der Zwingerkarte öffnet den Karren. Notausschalter ?n10c2b2c=0
 var FANG_AUS=ZW_AUS||/[?&]n10c2b2c=0/.test(location.search);
 function zwListe(){var DW=window.AT3DWI,H=DW&&DW._ui.H;return H&&H.hunde&&H.hunde.spiel?DW.zwinger(GLAD&&GLAD.zw,H.hunde.spiel,GLAD&&GLAD.wseed||WSEED):[]}
