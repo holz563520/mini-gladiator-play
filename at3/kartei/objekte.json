@@ -58053,6 +58053,348 @@
    "name": "Vice Tent W",
    "status": "uebernommen",
    "datei": "obj/vicezelt-west.json"
+  },
+  {
+   "id": "ort-teil-watermill-sued",
+   "version": 1,
+   "typ": 39030,
+   "kat": "anlage",
+   "name": "Watermill S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-sued.json"
+  },
+  {
+   "id": "ort-teil-watermill-west",
+   "version": 1,
+   "typ": 39031,
+   "kat": "anlage",
+   "name": "Watermill W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-west.json"
+  },
+  {
+   "id": "ort-teil-watermill-nord",
+   "version": 1,
+   "typ": 39032,
+   "kat": "anlage",
+   "name": "Watermill N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-nord.json"
+  },
+  {
+   "id": "ort-teil-watermill-a-sued",
+   "version": 1,
+   "typ": 39033,
+   "kat": "anlage",
+   "name": "Watermill A S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-a-sued.json"
+  },
+  {
+   "id": "ort-teil-watermill-a-west",
+   "version": 1,
+   "typ": 39034,
+   "kat": "anlage",
+   "name": "Watermill A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-a-west.json"
+  },
+  {
+   "id": "ort-teil-watermill-a-nord",
+   "version": 1,
+   "typ": 39035,
+   "kat": "anlage",
+   "name": "Watermill A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-a-nord.json"
+  },
+  {
+   "id": "ort-teil-watermill-b-sued",
+   "version": 1,
+   "typ": 39036,
+   "kat": "anlage",
+   "name": "Watermill B S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-b-sued.json"
+  },
+  {
+   "id": "ort-teil-watermill-b-west",
+   "version": 1,
+   "typ": 39037,
+   "kat": "anlage",
+   "name": "Watermill B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-b-west.json"
+  },
+  {
+   "id": "ort-teil-watermill-b-nord",
+   "version": 1,
+   "typ": 39038,
+   "kat": "anlage",
+   "name": "Watermill B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-b-nord.json"
+  },
+  {
+   "id": "ort-teil-watermill-c-sued",
+   "version": 1,
+   "typ": 39039,
+   "kat": "anlage",
+   "name": "Watermill C S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-c-sued.json"
+  },
+  {
+   "id": "ort-teil-watermill-c-west",
+   "version": 1,
+   "typ": 39040,
+   "kat": "anlage",
+   "name": "Watermill C W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-c-west.json"
+  },
+  {
+   "id": "ort-teil-watermill-c-nord",
+   "version": 1,
+   "typ": 39041,
+   "kat": "anlage",
+   "name": "Watermill C N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-watermill-c-nord.json"
+  },
+  {
+   "id": "ort-teil-shipyard-sued",
+   "version": 1,
+   "typ": 39042,
+   "kat": "anlage",
+   "name": "Shipyard S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-sued.json"
+  },
+  {
+   "id": "ort-teil-shipyard-west",
+   "version": 1,
+   "typ": 39043,
+   "kat": "anlage",
+   "name": "Shipyard W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-west.json"
+  },
+  {
+   "id": "ort-teil-shipyard-nord",
+   "version": 1,
+   "typ": 39044,
+   "kat": "anlage",
+   "name": "Shipyard N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-nord.json"
+  },
+  {
+   "id": "ort-teil-shipyard-a-sued",
+   "version": 1,
+   "typ": 39045,
+   "kat": "anlage",
+   "name": "Shipyard A S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-a-sued.json"
+  },
+  {
+   "id": "ort-teil-shipyard-a-west",
+   "version": 1,
+   "typ": 39046,
+   "kat": "anlage",
+   "name": "Shipyard A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-a-west.json"
+  },
+  {
+   "id": "ort-teil-shipyard-a-nord",
+   "version": 1,
+   "typ": 39047,
+   "kat": "anlage",
+   "name": "Shipyard A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-a-nord.json"
+  },
+  {
+   "id": "ort-teil-shipyard-b-sued",
+   "version": 1,
+   "typ": 39048,
+   "kat": "anlage",
+   "name": "Shipyard B S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-b-sued.json"
+  },
+  {
+   "id": "ort-teil-shipyard-b-west",
+   "version": 1,
+   "typ": 39049,
+   "kat": "anlage",
+   "name": "Shipyard B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-b-west.json"
+  },
+  {
+   "id": "ort-teil-shipyard-b-nord",
+   "version": 1,
+   "typ": 39050,
+   "kat": "anlage",
+   "name": "Shipyard B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-b-nord.json"
+  },
+  {
+   "id": "ort-teil-shipyard-c-sued",
+   "version": 1,
+   "typ": 39051,
+   "kat": "anlage",
+   "name": "Shipyard C S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-c-sued.json"
+  },
+  {
+   "id": "ort-teil-shipyard-c-west",
+   "version": 1,
+   "typ": 39052,
+   "kat": "anlage",
+   "name": "Shipyard C W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-c-west.json"
+  },
+  {
+   "id": "ort-teil-shipyard-c-nord",
+   "version": 1,
+   "typ": 39053,
+   "kat": "anlage",
+   "name": "Shipyard C N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-shipyard-c-nord.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-sued",
+   "version": 1,
+   "typ": 39054,
+   "kat": "anlage",
+   "name": "Smelter Stacks S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-sued.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-west",
+   "version": 1,
+   "typ": 39055,
+   "kat": "anlage",
+   "name": "Smelter Stacks W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-west.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-nord",
+   "version": 1,
+   "typ": 39056,
+   "kat": "anlage",
+   "name": "Smelter Stacks N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-nord.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-a-sued",
+   "version": 1,
+   "typ": 39057,
+   "kat": "anlage",
+   "name": "Smelter Stacks A S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-a-sued.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-a-west",
+   "version": 1,
+   "typ": 39058,
+   "kat": "anlage",
+   "name": "Smelter Stacks A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-a-west.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-a-nord",
+   "version": 1,
+   "typ": 39059,
+   "kat": "anlage",
+   "name": "Smelter Stacks A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-a-nord.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-b-sued",
+   "version": 1,
+   "typ": 39060,
+   "kat": "anlage",
+   "name": "Smelter Stacks B S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-b-sued.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-b-west",
+   "version": 1,
+   "typ": 39061,
+   "kat": "anlage",
+   "name": "Smelter Stacks B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-b-west.json"
+  },
+  {
+   "id": "ort-teil-mine-chimney-b-nord",
+   "version": 1,
+   "typ": 39062,
+   "kat": "anlage",
+   "name": "Smelter Stacks B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-mine-chimney-b-nord.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-quer",
+   "version": 2,
+   "typ": 39063,
+   "kat": "anlage",
+   "name": "Aqueduct NS",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-quer.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-a-quer",
+   "version": 2,
+   "typ": 39064,
+   "kat": "anlage",
+   "name": "Aqueduct A NS",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-a-quer.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-b-quer",
+   "version": 2,
+   "typ": 39065,
+   "kat": "anlage",
+   "name": "Aqueduct B NS",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-b-quer.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-c-quer",
+   "version": 2,
+   "typ": 39066,
+   "kat": "anlage",
+   "name": "Aqueduct C NS",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-c-quer.json"
+  },
+  {
+   "id": "ort-teil-aqueduct-d-quer",
+   "version": 2,
+   "typ": 39067,
+   "kat": "anlage",
+   "name": "Aqueduct D NS",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-aqueduct-d-quer.json"
   }
  ]
 }
