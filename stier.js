@@ -109,11 +109,21 @@ const SHAPES_BY={lidia:{},
   hornLen:11,hornThick:1.6,hornFwd:-.4,hornUp:1,hornOut:-.35},
  // Zwergzebu: hüfthoch, kurze Beine, runder Buckel, Wamme, kleine Hängeohren, kurze Stummelhörner
  minizebu:{head:'minizebu',L:40,leg:.9,bulk:1,chest:1,rump:.95,wither:.5,crest:.4,hump:1.3,neck:12,neckW:.95,headS:1.02,face:.96,dewlap:1.3,ear:1.15,tail:1.05,legW:1.02,hoof:.95,
-  hornLen:5.6,hornThick:1.1,hornFwd:.35,hornUp:1,hornOut:-.5}};
+  hornLen:5.6,hornThick:1.1,hornFwd:.35,hornUp:1,hornOut:-.5},
+ // ST15 Bergrind (Bauart E): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // Neue Gestaltwerte, nur wirksam wenn gesetzt: shag Länge des Zottelfells (Einheiten), shagFrom ab welcher Stelle des Rumpfs (0 Hüfte … 1 Schulter), shagNeck Haarlänge an Hals und Vorbrust,
+ // shd Schulterbuckel (gehört zur Schulterhöhe), shdW seine Breite, low tiefer getragener Kopf, tailHair Pferdeschweif statt Quaste.
+ // Schottisches Hochlandrind: kurzbeinig, breit, Zottelfell bis unter den Bauch, Stirnfransen über den Augen; Stierhörner waagerecht nach vorn
+ highland:{head:'highland',L:42,leg:.9,bulk:1.06,chest:1.08,rump:1.02,wither:1.4,crest:.8,neck:12.5,neckW:1.05,headS:1.08,face:.9,dewlap:.3,ear:1,tail:1.05,legW:1.12,hoof:1.06,
+  hornLen:27.5,hornThick:1.35,hornFwd:.6,hornUp:.3,hornOut:.4,shag:8,shagFrom:-.12,shagNeck:6},
+ // Yak: hoher Schulterbuckel, tief getragener Kopf, Bauchfransen bis fast zum Boden, Pferdeschweif; Hörner erst zur Seite, dann nach vorn und oben
+ yak:{head:'yak',L:45,leg:.94,bulk:1.04,chest:1.05,rump:.94,wither:0,crest:.3,neck:13,neckW:1,headS:1.06,face:1,dewlap:0,ear:.75,tail:.95,legW:1.06,hoof:1.05,
+  hornLen:23.5,hornThick:1.15,hornFwd:.4,hornUp:1,hornOut:0,shag:21,shagFrom:-.14,shagNeck:11,shd:5,shdW:.24,low:.22,tailHair:1}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
-const OX_SHAPE_BY={maremmana:{hornFwd:.05,hornUp:1,hornOut:.3,hornLyr:.85,hornThick:1.25}};
+const OX_SHAPE_BY={maremmana:{hornFwd:.05,hornUp:1,hornOut:.3,hornLyr:.85,hornThick:1.25},
+ highland:{hornFwd:.05,hornUp:.95,hornOut:.25,hornLyr:.45,hornThick:1.15}};// ST15: Hochlandrind-Stier waagerecht nach vorn, Ochse weit und aufgeschwungen
 const werteOf=(w,form,wild)=>{if(form!=='ox')return {...w};const v={...w};for(const k in OX)v[k]=cl(v[k]+(k==='folg'&&wild?OX_WILD_FOLG:OX[k]),1,100);return v;};
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,horn0,span0,k,z,step,extinct,wild,desc,descOx])=>{const werte={};STATS.forEach(([s],i)=>werte[s]=k[i]);ZSTATS.forEach(([s],i)=>werte[s]=z[i]);
  const ox=werteOf(werte,'ox',!!wild),r1=x=>Math.round(x*10)/10;
@@ -135,7 +145,8 @@ const COLKEYS=['base','light','shade','dark','muzzle','nose','horn','hornTip','e
 STIER.COLKEYS=COLKEYS;
 // ST11 Zusatzfarben (freiwillig, nur wenn das Fell sie nennt): fore dunkle Vorderhand des Stiers (Hals, Nacken, Schultern, Vorderbeine; der Ochse bleibt einfarbig),
 // ring dunkle Haut um die Augen (Kopfzeichner)
-const COLX=['fore','ring','spot'];STIER.COLX=COLX;// ST13: spot Farbe der Flecken und Platten (Fellmuster spots, patches)
+const COLX=['fore','ring','spot','mring'];STIER.COLX=COLX;// ST15: mring heller Maulring
+// ST13: spot Farbe der Flecken und Platten (Fellmuster spots, patches)
 STIER.COATS={_:[{id:'black',name:'Black',w:1,base:'#2b2622',light:'#4a4138',shade:'#1d1916',dark:'#110e0c',muzzle:'#3d3631',nose:'#0c0a09',horn:'#e6dcc2',hornTip:'#1a1512',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#15110e'}]};
 STIER.HEADS={};STIER.HEADS_FRONT={};
 const NAMES=['Minos','Ferdinand','Widowmaker','Buttercup','Islero','Nero','Daisy','Sulla','Old Grudge','Tiny','Granizo','Brutus','Sweetheart','Murciélago','Crassus','Gentle','Anvil','Cicero','Midnight','Princess','Tarquin','Bonesetter','Clover','Vulcan','Patience','Hannibal','Dust','Regret','Maximus','Mercy'];
@@ -169,7 +180,7 @@ function kw(D){const B=breed(D.breed),W=sollOf(B,D.form),soll=kampfOf(W);return 
 function zw(D){const B=breed(D.breed);return Math.max(1,Math.round(zugOf(D.stats)*Math.pow(D.weight/B.kg0,.25)));}
 // Zeichenmaß: Die Höhe des Widerrists im Stand (in Einheiten, aus der Gestalt) entspricht der Schulterhöhe des Tiers.
 const smooth=u=>u*u*(3-2*u);
-const standH=SH=>30*SH.leg+9+(9.8+2.2*SH.chest)*SH.bulk+SH.wither;
+const standH=SH=>30*SH.leg+9+(9.8+2.2*SH.chest)*SH.bulk+SH.wither+(SH.shd||0);
 const szOf=(D,SH)=>D.height/(CM*standH(SH));
 Object.assign(STIER,{create,sizeOf,talent,talentZug,kw,zw,szOf,standH});
 // Bühnenfigur: ein Rind mit Haltung (wird vom Editor und später von Kampf, Zug und Stall benutzt)
@@ -202,6 +213,28 @@ function limb(c,x,y,xx,yy,w1,w2,col){if(TM){const a=txf(x,y),b=tyf(x,y),d=txf(xx
 function ik(jx,jy,fx,fy,a,b,dir){let dx=fx-jx,dy=fy-jy,dd=Math.hypot(dx,dy);const mx=a+b-.05;if(dd>mx){fx=jx+dx/dd*mx;fy=jy+dy/dd*mx;dx=fx-jx;dy=fy-jy;dd=mx;}dd=Math.max(dd,Math.abs(a-b)+.1);
  const th=Math.atan2(dy,dx),al=Math.acos(cl((a*a+dd*dd-b*b)/(2*a*dd),-1,1)),an=th+dir*al;return {kx:jx+Math.cos(an)*a,ky:jy+Math.sin(an)*a,fx,fy};}
 STIER.prim={rr,poly,disk,seg,limb,hrand};
+// ST15 Haarsaum: Strähnen hängen von der Linie B (Punkte [x,y]) herab, ungleich lang, jede mit eigener Spitze. dx,dy Richtung und Länge, sw(i) Schwingen der Spitze, ym tiefster erlaubter Punkt.
+// Die Längen kommen aus dem Zufall des Tiers (seed) und bleiben je Strähne fest.
+function fringe(c,B,dx,dy,col,seed,sw,ym=1e9){const n=B.length-1,P=B.slice();for(let i=n;i>0;i--){const a=B[i],b=B[i-1],q=.68+.5*hrand(i*5.3+seed),k=.25*hrand(i*2.9+seed),s=sw?sw(i):0;
+  P.push([a[0]+dx*.35+s*.3,Math.min(a[1]+dy*.66,ym)],[lerp(a[0],b[0],.5+k)+dx*q+s,Math.min(lerp(a[1],b[1],.5)+dy*q,ym)]);}poly(c,P,col);}
+STIER.fringe=fringe;
+// Langer Saum am Rumpf (viele Strähnen, jedes Bild neu): n Strähnen hängen senkrecht von der Linie LX/LY (n+1 Punkte) herab. Spaltenweise als Höhenlinie gezeichnet, ohne Zwischenfelder:
+// je Spalte ein Streifen von der Ansatzlinie bis zur Strähnenspitze. am, gm, wh: Schwingen im Stand, im Gang, Wehen nach hinten (in Einheiten); w1, w2 Phasen.
+const HR=new Float64Array(256);for(let i=0;i<256;i++)HR[i]=hrand(i*1.73+.4);
+const LX=new Float64Array(64),LY=new Float64Array(64),TX=new Float64Array(140),TY=new Float64Array(140),UX=new Float64Array(140),UY=new Float64Array(140),VX=new Float64Array(512),VY=new Float64Array(512);
+function saum(c,n,len,col,seed,am,gm,wh,w1,w2,ym){const g=GS,sd=seed|0;let a=0,b=0;const fl=TM&&TM[0]*(LX[n]-LX[0])<0||!TM&&LX[n]<LX[0];
+ for(let q=0;q<=n;q++){const i=fl?n-q:q,x=LX[i],y=LY[i];if(TM){TX[a]=txf(x,y);TY[a++]=tyf(x,y);}else{TX[a]=x;TY[a++]=y;}
+  const sw=am*Math.sin(w1+i*.55)+gm*Math.sin(w2-i*.42)-wh;let bx=x+sw*.6,by=Math.min(y+len*.62,ym);UX[b]=TM?txf(bx,by):bx;UY[b++]=TM?tyf(bx,by):by;
+  if(q<n){const k=fl?i-1:i,h=HR[(k*7+sd)&255],h2=HR[(k*13+sd+91)&255],x2=LX[k+1],y2=LY[k+1];bx=lerp(LX[k],x2,.3+.4*h2)+sw;by=Math.min(lerp(LY[k],y2,.5)+len*(.7+.45*h),ym);UX[b]=TM?txf(bx,by):bx;UY[b++]=TM?tyf(bx,by):by;}}
+ for(let i=1;i<b;i++)if(UX[i]<UX[i-1]+.01)UX[i]=UX[i-1]+.01;
+ const r0=Math.round(Math.min(TX[0],UX[0])/g),r1=Math.round(Math.max(TX[a-1],UX[b-1])/g);let i=0,j=0,lt=0,lb=0,m=0;c.fillStyle=col;c.beginPath();
+ // außerhalb der einen Linie schließt die schräge Kante vom Ansatz zur ersten oder letzten Strähne den Saum
+ const eg=(x,k,m)=>{const dx=UX[m]-TX[k];return Math.abs(dx)<.01?TY[k]:lerp(TY[k],UY[m],cl((x-TX[k])/dx,0,1))};
+ for(let r=r0;r<=r1;r++){let yt=0,yb=0;if(r<r1){const x=(r+.5)*g;while(i<a-2&&TX[i+1]<x)i++;while(j<b-2&&UX[j+1]<x)j++;
+   yt=x<TX[0]?eg(x,0,0):x>TX[a-1]?eg(x,a-1,b-1):lerp(TY[i],TY[i+1],cl((x-TX[i])/(TX[i+1]-TX[i]||1),0,1));yb=x<UX[0]?eg(x,0,0):x>UX[b-1]?eg(x,a-1,b-1):lerp(UY[j],UY[j+1],cl((x-UX[j])/(UX[j+1]-UX[j]),0,1));yt=Math.round(yt/g);yb=Math.round(yb/g);}
+  // ein einziger Treppen-Umriss statt vieler Rechtecke (füllt ein Mehrfaches schneller): oben entlang zeichnen, unten merken
+  if(yb<yt)yb=yt;if(r===r0)c.moveTo(r*g,yt*g);else if(r===r1||yt!==lt||yb!==lb){if(r===r1||yt!==lt)c.lineTo(r*g,lt*g);if(r<r1&&yt!==lt)c.lineTo(r*g,yt*g);if(m>500)break;VX[m]=r;VY[m++]=lb;}lt=yt;lb=yb;}
+ for(let k=m-1;k>=0;k--){c.lineTo(VX[k]*g,VY[k]*g);c.lineTo((k?VX[k-1]:r0)*g,VY[k]*g);}c.closePath();c.fill();}
 
 // ---------------------------------------------------------------- Hörner als räumliche Kurve (dieselbe Kurve für Seitenansicht und Vorderansicht, Regel 10)
 // Achsen im Stand: f nach vorn, u nach oben, l zur Seite (nach außen). Der Ansatz geht zur Seite und leicht nach oben, die Spitze zeigt in die Richtung der Gestalt.
@@ -256,7 +289,7 @@ function poseRaw(mode,SH,ox){const lf=SH.leg,L=SH.L,H0=30*lf+9,bk=SH.bulk;
  // Kniefall: Vorderfußwurzeln am Boden, Klauen nach hinten untergeschlagen, Hinterbeine stehen, die Kruppe ist der höchste Punkt
  if(mode==='kneel'){const hy=-(H0-2.5),sy=-(12*lf+7),p=Math.asin(cl((hy-sy)/L,-.6,.6)),hx=-L/2+1.5,sx=hx+L*Math.cos(p);
   return {hx,hy,p,hfx:hx-2,hfy:-FET,ffx:sx-6.5,ffy:-2.3,ne:ox?.52:.62,he:-.62,sag:0,ta:1.5,tc:.3};}
- const hx=-L/2;return {hx,hy:-H0,p:0,hfx:hx-2.5,hfy:-FET,ffx:hx+L-2,ffy:-FET,ne:ox?.3:.5,he:ox?-.84:-.72,sag:0,ta:1.5,tc:.12};}
+ const hx=-L/2;return {hx,hy:-H0,p:0,hfx:hx-2.5,hfy:-FET,ffx:hx+L-2,ffy:-FET,ne:(ox?.3:.5)-(SH.low||0),he:ox?-.84:-.72,sag:0,ta:1.5,tc:.12};}
 const KEYS=['hx','hy','p','hfx','hfy','ffx','ffy','ffx2','ffy2','ne','he','sag','ta','tc'];
 function poseSet(mode,SH,ox){const P=poseRaw(mode,SH,ox);if(P.ffx2===undefined){P.ffx2=P.ffx;P.ffy2=P.ffy;}for(const k of KEYS)if(P[k]===undefined)P[k]=0;return P;}
 const ease=u=>u*u*u*(u*(u*6-15)+10);
@@ -486,20 +519,37 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  };
  const tailDraw=()=>{
  // ---- Schwanz: lange Rute, hängt fast senkrecht bis unter das Sprunggelenk, am Ende die Quaste. Beim Wenden hängt er nach (eigener Winkel), im Galopp steht er hoch.
- {const n=9,len=4.3*SH.tail,w0=3.4*bk,sway=Math.sin(t*.8+R.ph)*.05+Math.sin(t*2.1+R.ph*2)*.02,up=[],dn=[],cT=plain?1:Math.cos(R.thT),x0=hx-Tx*8.6*bk*SH.rump+Nx*6.4*bk,y0=hy-Ty*8.6*bk*SH.rump+Ny*6.4*bk,X0=PX(x0,y0,0),o0=DY(x0,0);let x=x0,y=y0;TM=null;
+ {const n=9,len=4.3*SH.tail,w0=3.4*bk,sway=Math.sin(t*.8+R.ph)*.05+Math.sin(t*2.1+R.ph*2)*.02,up=[],dn=[],cT=plain?1:Math.cos(R.thT),x0=hx-Tx*8.6*bk*SH.rump+Nx*6.4*bk,y0=hy-Ty*8.6*bk*SH.rump+Ny*6.4*bk,X0=PX(x0,y0,0),o0=DY(x0,0);let x=x0,y=y0;TM=null;const TP=[];
   const Q=xx=>X0+(xx-x0)*cT;
   for(let i=0;i<=n;i++){const u=i/n,an=R.ta+R.tc*Math.pow(u,1.3)+sway*u*u,w=lerp(w0,1.3,Math.pow(u,.5))/2,ca=Math.cos(an),sa=Math.sin(an);
-   if(i){x+=ca*len;y=Math.min(y+sa*len,-1.2);}up.push([Q(x+sa*w),gy(y-ca*w)+o0]);dn.push([Q(x-sa*w),gy(y+ca*w)+o0]);}
+   if(i){x+=ca*len;y=Math.min(y+sa*len,-1.2);}up.push([Q(x+sa*w),gy(y-ca*w)+o0]);dn.push([Q(x-sa*w),gy(y+ca*w)+o0]);if(SH.tailHair)TP.push([Q(x),Math.min(y,-4)+o0]);}
   poly(c,up.concat(dn.reverse()),mix(base,shade,.4));disk(c,Q(x0+1),Math.min(y0+1,G-w0*.7)+o0,w0*.7,base);
-  const an=R.ta+R.tc,ca=Math.cos(an),sa=Math.sin(an);limb(c,Q(x),Math.min(y,G-1.3)+o0,Q(x+ca*6.5*SH.tail),Math.min(y+sa*6.5*SH.tail,G-2.2)+o0,2.6,4.4,col.tuft);disk(c,Q(x+ca*7.5*SH.tail),Math.min(y+sa*7.5*SH.tail,G-1.5)+o0,1.5,col.tuft);}
+  const an=R.ta+R.tc,ca=Math.cos(an),sa=Math.sin(an);limb(c,Q(x),Math.min(y,G-1.3)+o0,Q(x+ca*6.5*SH.tail),Math.min(y+sa*6.5*SH.tail,G-2.2)+o0,2.6,4.4,col.tuft);disk(c,Q(x+ca*7.5*SH.tail),Math.min(y+sa*7.5*SH.tail,G-1.5)+o0,1.5,col.tuft);
+  if(SH.tailHair){const hw=[2.6,3.4,4.6,5.8,6.6,7,7,6.4,5.4,4.4];for(let i=1;i<TP.length;i++)limb(c,TP[i-1][0],TP[i-1][1],TP[i][0],TP[i][1],hw[i-1],hw[i],i%3===1?mix(col.tuft,light,.16):col.tuft);const e=TP[TP.length-1];fringe(c,[[e[0]-3,e[1]],[e[0]-1,e[1]+.5],[e[0]+1,e[1]+.5],[e[0]+3,e[1]]],ca*5,Math.max(2,sa*5),col.tuft,seed,null,G);}}
  };
  const crestDraw=()=>{
  TM=null;const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([x+Math.cos(an)*rx,gy(y+Math.sin(an)*ry)]);}poly(c,pts,cc);},wN=Math.abs(cN)+(1-Math.abs(cN))*.8,NBY=R.nby+DY(R.nbx,0);
+ if(SH.shd){const ry=3+.75*SH.shd,yT=sy-(9.8+2.2*SH.chest)*bk-SH.shd+SO;el(PX(sx-L*.1,sy,0),yT+ry,(9+SH.shd*.9)*wN,ry,FB);el(PX(sx+3,sy,0),yT+ry*1.5,(8.4+.5*SH.shd)*wN,ry*1.1,FB);el(PX(sx-L*.12,sy,0),yT+1.6,(5+.5*SH.shd)*wN,1.5,mix(FB,light,.45));}// ST15 Schulterbuckel
  if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
   el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,FB);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,FB);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,FB);
   el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(FB,light,.5));}
  if(SH.hump>.05){const hx0=PX(sx-L*.08,sy,0),hy0=sy-(9.8+2.2*SH.chest)*bk+SO;el(hx0,hy0-2.4*SH.hump,(6.4+2.8*SH.hump)*wN,1.6+2.9*SH.hump,mix(FB,shade,.25));el(hx0+.6*cX,hy0-2.9*SH.hump,(4.8+2*SH.hump)*wN,1.2+2.3*SH.hump,mix(FB,light,FB===base?.4:.14));}// ST12/ST14: Buckel in der Farbe der Vorderhand, sitzt fest auf dem Widerrist (Schattenrand, Licht oben)
  };
+ // ---- ST15 Zottelfell (nur wenn shag gesetzt): Strähnen hängen von der Flanke herab, schwingen im Stand sacht, im Gang mit jedem Tritt, und wehen im Lauf nach hinten
+ const WC=FB;const vq=cl((a.v||0)/380,0,1),w1=t*1.25+R.ph,w2=2*TAU*(a.cyc||0),hem=(m,len,l0,cc,sd,d,ym)=>saum(c,m,l0,cc,seed+sd,len*.05*d,R.g*len*.16*d,vq*len*.45*d,w1,w2,ym),AT=[0,0];
+ const shagDraw=(z,near)=>{const len=SH.shag,f0=SH.shagFrom??-.1,f1=SH.shagTo??1.14,m=Math.max(6,Math.round(20*(f1-f0)/1.26)),ym=G-1.2,ll=len*(1-.45*C.sag);
+  const at=(u,v)=>{const q=cl(u,0,1),f=q*n,i=Math.min(n-1,Math.floor(f)),w=f-i,y0=lerp(top[i][1],top[i+1][1],w);AT[0]=lerp(top[i][0],top[i+1][0],w)+(u-q)*L;AT[1]=Math.min(lerp(y0,lerp(bot[i][1],bot[i+1][1],w),v),ym);};
+  if(aX>.2){const row=(v,vr,du,k)=>{for(let i=0;i<=m;i++){at(lerp(f0,f1,i/m)+du,v+vr*HR[(i*k+seed)&255]);LX[i]=AT[0];LY[i]=AT[1];}};
+   lay(z);row(.7,.1,0,3);hem(m,len,ll+4,near?mix(WC,shade,.42):mix(shade,dark,.5),3,1,ym);
+   if(near){row(.42,.12,.015,5);hem(m,len*.6,ll*.55+4,mix(WC,shade,.16),11,1,ym);
+    for(let i=1;i<m;i+=3){const h=HR[(i*11+seed)&255];at(lerp(f0,f1,(i+.3)/m),.3+.42*h);seg(c,AT[0],AT[1],AT[0]-.8+len*.03*Math.sin(w1+i),Math.min(AT[1]+3+3.4*h,ym),.8,h>.5?mix(WC,light,.55):mix(WC,shade,.5));}}}
+  // von vorn und von hinten: Saum quer über Brust oder Keulen
+  TM=null;if(near&&sX*sX>.12&&(!back||f0<.2)){const bx0=back?hx-7:sx+7,bw=(9.5+2*SH.chest)*bk,yb=back?hy+5*bk:sy+6*bk;for(let i=0;i<=9;i++){const zz=lerp(-bw,bw,i/9);LX[i]=PX(bx0,yb,zz);LY[i]=Math.min(yb-1.5*Math.cos(zz/bw*1.5),ym)+DY(bx0,zz);}
+   hem(9,len*.5,ll+3,mix(back?base:WC,shade,.36),5,1,ym);}
+  lay(0);};
+ const neckHair=()=>{const ln=SH.shagNeck,N=8,e=cN<0?-1:1;TM=null;const row=(k,dx)=>{for(let i=0;i<=N;i++){const q=i/N;LX[i]=lerp(SX+4*cX,HX0,q)+dx;LY[i]=gy(lerp(sy+SO,HY0,q)+lerp(nw,hw,q)*k);}},HX0=HX-cH,HY0=HY;
+  row(.22,0);hem(N,ln,ln+5,mix(WC,shade,.4),17,e,G-1);row(-.2,-e);hem(N,ln*.6,ln*.6+4,mix(WC,shade,.12),23,e,G-1);
+  for(let i=0;i<N;i+=3){const h=HR[(i*9+seed)&255];seg(c,LX[i],LY[i]-1,LX[i]-.6*e,LY[i]+3+2*h,.8,mix(WC,light,.5));}};
  const headDraw=()=>{
  // ---- Kopf (Zeichner je Rasse): fernes Horn und Ohr zeichnet der Kopfzeichner zuerst
  {const hyc=Math.min(HY,G-7*hs),co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs,P=hornCurve(SH,D.appearance.horn||1),o={t,breathe:R.breathe,prim:STIER.prim,horn:P,bull,f:R.face};
@@ -524,9 +574,10 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  // ---- Rumpf: gerade Rückenlinie vom Hüftgelenk zur Schulter, tiefer Brustkorb, Widerrist, aufgezogene Flanke
  const top=[],bot=[],n=12,br=R.breathe*.25;
  for(let i=0;i<=n;i++){const u=i/n,x=hx+L*Tx*u,y=hy+L*Ty*u,su=smooth(u);
-  const rt=(9.8+2.2*su*SH.chest)*bk+SH.wither*Math.exp(-Math.pow((u-.88)/.14,2))+5.5*SH.hump*Math.exp(-Math.pow((u-.92)/.13,2))-.7*Math.sin(Math.PI*cl((u-.2)/.5,0,1));
+  const rt=(9.8+2.2*su*SH.chest)*bk+SH.wither*Math.exp(-Math.pow((u-.88)/.14,2))+5.5*SH.hump*Math.exp(-Math.pow((u-.92)/.13,2))-.7*Math.sin(Math.PI*cl((u-.2)/.5,0,1))+(SH.shd?SH.shd*Math.exp(-Math.pow((u-.9)/(SH.shdW||.2),2)):0);
   const rb=(9.8+5*su*SH.chest-1.5*Math.sin(Math.PI*cl(u/.55,0,1))*(1-C.sag)+C.sag*1.2*Math.sin(Math.PI*u)+br*Math.sin(Math.PI*u))*bk;
   top.push([x+Nx*rt,gy(y+Ny*rt)]);bot.push([x-Nx*rb,gy(y-Ny*rb)]);}
+ if(SH.shag&&!SH.shagNear)shagDraw(cD<0?9:-9,false);
  const rH=8.7*bk*SH.rump,rS=(9.6+2.5*SH.chest)*bk,strip=aX>.5;lay(0);
  blob(hx-2*SH.rump,hy+1,rH,9.2*bk*SH.rump,base);blob(sx,sy,rS,rS,FB);
  if(!plain){// von vorn: Becken, Bauch und Brustkorb als runde Massen mit Breite; die Brust des Stiers ist breit und tief, dahinter wölbt sich der Bauch
@@ -556,6 +607,8 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  for(const l of LS)if(dep(l)>=0)drawLeg(l);lay(0);
  // Schulter- und Hüftlicht (Muskel) auf der Seite zum Betrachter, danach der Nackenkamm
  if(!back){const zn=cD<0?-8:8,cl2=mix(FB,light,.24);blob(sx-3.5,sy+2,4.4*bk,7*bk,cl2,zn);if(aX<.75)blob(sx-3.5,sy+2,4.4*bk*(1-aX),7*bk,cl2,-zn);if(aX>.3)blob(hx+1.5,hy+3,4*bk*SH.rump,5.6*bk*SH.rump,mix(base,light,.2),zn);}
+ if(SH.shag)shagDraw(back?(cD<0?9:-9):(cD<0?-9:9),true);
+ if(SH.shagNeck&&!back)neckHair();
  // ---- Nackenkamm (Stier): der Nackenmuskel steht als hoher Wulst über Hals und Widerrist
  if(!back)crestDraw();
  if(!back)headDraw();else tailDraw();
@@ -581,6 +634,8 @@ STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||
   if(SH.crest>.05)el(0,-8.5-2*SH.crest,(8+3.5*SH.crest)*bk,(5+4.5*SH.crest)*bk,mix(B0,col.shade,.35));
   if(SH.crest>.05)el(0,-10.5-3.4*SH.crest,(5+2.5*SH.crest)*bk,(1.6+1.6*SH.crest)*bk,mix(B0,col.light,.45));
   if(SH.hump>.05){el(0,-9.5-3*SH.hump,(7+2.6*SH.hump)*bk,(3.4+3.4*SH.hump)*bk,mix(B0,col.shade,.3));el(0,-11.5-4.4*SH.hump,(4.5+1.6*SH.hump)*bk,(1.2+1.2*SH.hump)*bk,mix(B0,col.light,.4));}// ST12 Buckel hinter dem Kopf
+  if(SH.shd)el(0,-8-.9*SH.shd,(10+.8*SH.shd)*bk,6+.9*SH.shd,mix(B0,col.shade,.32));el(0,-11.5-1.6*SH.shd,(6+.6*SH.shd)*bk,1.6,mix(B0,col.light,.3));// ST15 Schulterbuckel hinter dem Kopf
+  if(SH.shagNeck){const B=[];for(let i=0;i<=10;i++){const q=i/10*2-1;B.push([q*w*.95,9+6*Math.sqrt(Math.max(0,1-q*q))]);}fringe(c,B,0,SH.shagNeck+4,mix(B0,col.shade,.5),D.seed%1000);}// ST15 Haar an der Brust
   if(SH.dewlap>.05)poly(c,[[-2.2,12],[2.2,12],[1.6*SH.dewlap,17+3*SH.dewlap],[-1.6*SH.dewlap,17+3*SH.dewlap]],mix(B0,col.shade,.2));}
  TM=[hs,0,0,hs,0,0];TS=hs;const P=hornCurve(SH,D.appearance.horn||1);
  (STIER.HEADS_FRONT[SH.head]||headFrontPlain)(c,D,SH,col,{prim:STIER.prim,horn:P,bull});TM=null;TS=1;c.restore();};

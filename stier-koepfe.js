@@ -135,7 +135,22 @@ OPS.longhorn={smoke:0,ring:0,poll:.8,drop:.08,mz:3.6,w:.86};
 // ST14 Zebu (Vorschlag): lange Hängeohren (hang), Brahman mit langem Gesicht und rauchigem Stierkopf, Zwergzebu mit kurzem rundem Gesicht
 OPS.brahman={smoke:.55,ring:.25,poll:1,drop:0,mz:3.6,w:.86,hang:1,root:.4};
 OPS.minizebu={smoke:.3,ring:0,poll:.7,drop:0,mz:3.4,w:.94,hang:.7,root:.45};
-for(const id in OPS){S.HEADS[id]=steppeSide(OPS[id]);S.HEADS_FRONT[id]=steppeFront(OPS[id]);}
+// ST15 Bergrind (Vorschlag): frg Stirnfransen (Länge), earHair Haar an den Ohren; heller Maulring über die Fellfarbe mring
+OPS.highland={smoke:0,ring:0,poll:1,drop:.1,mz:3.5,w:1.06,frg:15,frgW:8.8,earHair:5,root:.5};
+OPS.yak={smoke:0,ring:0,poll:.9,drop:.25,mz:3.2,w:1.02,frg:4.5,earHair:2.5,root:.5};
+// ST15 Zusätze über dem Grundkopf, nur für Rassen mit diesen Werten: Maulring, Ohrhaar, Stirnfransen (fallen mit der Schwerkraft über das Gesicht, schwingen sacht)
+const extraSide=op=>(c,D,SH,col,o)=>{const tip=7+9*SH.face,mz=op.mz,e=SH.ear,sd=D.seed%1000,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,sw=i=>.35*Math.sin((o.t||0)*1.4+i*.7);
+ if(col.mring)poly(c,[[tip-mz-1.7,-3.9],[tip-mz+.2,-3.3],[tip-mz-.5,-.4],[tip-mz-.3,2.7],[tip-mz-1.9,3.4],[tip-mz-2.3,0]],col.mring);
+ if(op.earHair)S.fringe(c,[[-9.6*e,-3.6],[-7.4*e,-2.4],[-5*e,-1.8],[-3,-1.8]],-.5*op.earHair,op.earHair,mix(hb,col.shade,.2),sd,sw);
+ if(op.frg){const L=op.frg,y0=-7-op.poll;S.fringe(c,[[-3.4,y0+1.6],[-2,y0],[0,y0-.4],[2,y0+.4],[3.6,y0+1],[4.8,y0+1.9]],L*.62,L*.56,mix(hb,col.shade,.5),sd+4,sw);
+  S.fringe(c,[[-2.6,y0+.6],[-.6,y0-.6],[1.4,y0-.2],[3.4,y0+.7]],L*.54,L*.4,mix(hb,col.light,.5),sd+9,sw);}};
+const extraFront=op=>(c,D,SH,col,o)=>{const d=-(o.pitch||0),F=SH.face*Math.max(.5,Math.min(1.12,1-.55*d)),y=v=>v>0?v*F:v,w=op.w,e=SH.ear,sd=D.seed%1000,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base;
+ if(col.mring)poly(c,[[-5.2*w,y(6.4)],[5.2*w,y(6.4)],[5*w,y(8.3)],[-5*w,y(8.3)]],col.mring);
+ if(op.earHair)for(const s of [-1,1])S.fringe(c,[[s*7*w,-3.4],[s*(7.6*w+2.4*e),-3.2],[s*(7.6*w+4.6*e),-3.8],[s*(7.6*w+6.4*e),-4.8]],s*.6,op.earHair,mix(hb,col.shade,.2),sd+(s>0?3:0));
+ if(op.frg){const L=op.frg,hy=-9.6-op.poll;const ln=(k,n,q)=>Array.from({length:n+1},(_,i)=>{const x=(i/n*2-1);return [x*k*w,hy+q+1.6*x*x]});
+  S.fringe(c,ln(op.frgW||6.4,10,.2),0,L*.84,mix(hb,col.shade,.5),sd+4);S.fringe(c,ln((op.frgW||6.4)*.76,7,-.4),0,L*.64,mix(hb,col.light,.5),sd+9);}};
+for(const id in OPS){const op=OPS[id],xs=op.frg||op.earHair||op.beard||op.boss||op.mr;S.HEADS[id]=steppeSide(op);S.HEADS_FRONT[id]=steppeFront(op);
+ if(xs){const a=S.HEADS[id],b=S.HEADS_FRONT[id],a2=extraSide(op),b2=extraFront(op);S.HEADS[id]=(...q)=>{a(...q);a2(...q);};S.HEADS_FRONT[id]=(...q)=>{b(...q);b2(...q);};}}
 S.HEAD_OPS=OPS;// ST14: Kopfwerte je Rasse zum Nachsehen (Test, Editor)
 
 // Fell: Chianina porzellanweiß mit schwarzer Haut (Flotzmaul, Augenrand, Quaste, Klauen); die Stiere sind an Hals und Schulter etwas grauer
@@ -180,4 +195,15 @@ S.COATS.minizebu=[
  {id:'red',name:'Red',w:3,base:'#8c4428',light:'#ae6646',shade:'#65301b',dark:'#33170d',muzzle:'#3a2a24',nose:'#120c0a',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#2a160e',hoof:'#1f1713'},
  {id:'black',name:'Black',w:2,base:'#2a2624',light:'#4a4440',shade:'#1c1918',dark:'#0e0c0b',muzzle:'#383230',nose:'#0b0909',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#0f0d0c',hoof:'#151210'},
  {id:'pied',name:'Pied',w:2,pattern:'patches',base:'#8c4428',light:'#ae6646',shade:'#65301b',dark:'#33170d',spot:'#e6dfd2',muzzle:'#3a2a24',nose:'#120c0a',horn:'#3e3732',hornTip:'#171310',eye:'#1a120c',tuft:'#2a160e',hoof:'#1f1713'}];
+// ST15 Hochlandrind: rotes Zottelfell, im Tier-Zufall selten schwarz, gelb oder graubraun; helle Hörner mit dunkler Spitze, rosiges bis braunes Maul
+S.COATS.highland=[
+ {id:'red',name:'Red',w:6,base:'#a4552a',light:'#cb7f47',shade:'#743818',dark:'#40200f',muzzle:'#a87a66',nose:'#3a221a',horn:'#e4d9bd',hornTip:'#4a382a',eye:'#1a110b',tuft:'#8a4420',hoof:'#2a1f18'},
+ {id:'yellow',name:'Yellow',w:2,base:'#c69a5c',light:'#e2bf86',shade:'#97713e',dark:'#5a4122',muzzle:'#a87a66',nose:'#3a221a',horn:'#e4d9bd',hornTip:'#4a382a',eye:'#1a110b',tuft:'#b08448',hoof:'#2a1f18'},
+ {id:'black',name:'Black',w:1,base:'#2e2824',light:'#53493f',shade:'#1e1a17',dark:'#100d0c',muzzle:'#3a322e',nose:'#0d0b0a',horn:'#e0d4b6',hornTip:'#3a2d22',eye:'#1a110b',tuft:'#1c1815',hoof:'#171310'},
+ {id:'dun',name:'Dun',w:1,base:'#8c7a66',light:'#b09d86',shade:'#655746',dark:'#3a3127',muzzle:'#5c4c42',nose:'#1c1512',horn:'#e0d4b6',hornTip:'#3a2d22',eye:'#1a110b',tuft:'#75654f',hoof:'#211a15'}];
+// ST15 Yak: schwarzbraun mit hellem Maulring, selten braun oder schwarz mit weißen Platten; graue Hörner mit dunkler Spitze
+S.COATS.yak=[
+ {id:'blackbrown',name:'Black-Brown',w:6,base:'#402817',light:'#694a30',shade:'#29190d',dark:'#150d08',mring:'#b7a896',muzzle:'#6d6259',nose:'#15100d',horn:'#a39a88',hornTip:'#2a2520',eye:'#1a110b',tuft:'#22140a',hoof:'#171310'},
+ {id:'brown',name:'Brown',w:2,base:'#5e4230',light:'#886549',shade:'#402b1e',dark:'#21150e',mring:'#bfae98',muzzle:'#6d6259',nose:'#15100d',horn:'#a39a88',hornTip:'#2a2520',eye:'#1a110b',tuft:'#38261b',hoof:'#1a1410'},
+ {id:'pied',name:'Black and White',w:1,pattern:'patches',base:'#332a25',light:'#5a4c42',shade:'#231c18',dark:'#120e0c',spot:'#ddd5c7',mring:'#c4b8a8',muzzle:'#7a6e64',nose:'#15100d',horn:'#a39a88',hornTip:'#2a2520',eye:'#1a110b',tuft:'#d6cdbe',hoof:'#171310'}];
 })();

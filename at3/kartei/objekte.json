@@ -53906,6 +53906,96 @@
    "datei": "obj/stier-camargue-ox-zug.json"
   },
   {
+   "id": "stier-highland-bull",
+   "version": 1,
+   "typ": 41149,
+   "kat": "tier",
+   "name": "Highland",
+   "status": "skizze",
+   "datei": "obj/stier-highland-bull.json"
+  },
+  {
+   "id": "stier-highland-bull-gespann",
+   "version": 1,
+   "typ": 41153,
+   "kat": "karren",
+   "name": "Highland Cart",
+   "status": "skizze",
+   "datei": "obj/stier-highland-bull-gespann.json"
+  },
+  {
+   "id": "stier-highland-bull-grasen",
+   "version": 1,
+   "typ": 41151,
+   "kat": "tier",
+   "name": "Highland, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-highland-bull-grasen.json"
+  },
+  {
+   "id": "stier-highland-bull-liegen",
+   "version": 1,
+   "typ": 41150,
+   "kat": "tier",
+   "name": "Highland, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-highland-bull-liegen.json"
+  },
+  {
+   "id": "stier-highland-bull-zug",
+   "version": 1,
+   "typ": 41152,
+   "kat": "tier",
+   "name": "Highland in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-highland-bull-zug.json"
+  },
+  {
+   "id": "stier-highland-ox",
+   "version": 1,
+   "typ": 41154,
+   "kat": "tier",
+   "name": "Highland Ox",
+   "status": "skizze",
+   "datei": "obj/stier-highland-ox.json"
+  },
+  {
+   "id": "stier-highland-ox-gespann",
+   "version": 1,
+   "typ": 41158,
+   "kat": "karren",
+   "name": "Highland Ox Cart",
+   "status": "skizze",
+   "datei": "obj/stier-highland-ox-gespann.json"
+  },
+  {
+   "id": "stier-highland-ox-grasen",
+   "version": 1,
+   "typ": 41156,
+   "kat": "tier",
+   "name": "Highland Ox, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-highland-ox-grasen.json"
+  },
+  {
+   "id": "stier-highland-ox-liegen",
+   "version": 1,
+   "typ": 41155,
+   "kat": "tier",
+   "name": "Highland Ox, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-highland-ox-liegen.json"
+  },
+  {
+   "id": "stier-highland-ox-zug",
+   "version": 1,
+   "typ": 41157,
+   "kat": "tier",
+   "name": "Highland Ox in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-highland-ox-zug.json"
+  },
+  {
    "id": "stier-kangayam-bull",
    "version": 2,
    "typ": 40026,
@@ -54183,6 +54273,96 @@
    "name": "Miniature Zebu Ox in Yoke",
    "status": "uebernommen",
    "datei": "obj/stier-minizebu-ox-zug.json"
+  },
+  {
+   "id": "stier-yak-bull",
+   "version": 2,
+   "typ": 41139,
+   "kat": "tier",
+   "name": "Yak",
+   "status": "skizze",
+   "datei": "obj/stier-yak-bull.json"
+  },
+  {
+   "id": "stier-yak-bull-gespann",
+   "version": 2,
+   "typ": 41143,
+   "kat": "karren",
+   "name": "Yak Cart",
+   "status": "skizze",
+   "datei": "obj/stier-yak-bull-gespann.json"
+  },
+  {
+   "id": "stier-yak-bull-grasen",
+   "version": 2,
+   "typ": 41141,
+   "kat": "tier",
+   "name": "Yak, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-yak-bull-grasen.json"
+  },
+  {
+   "id": "stier-yak-bull-liegen",
+   "version": 2,
+   "typ": 41140,
+   "kat": "tier",
+   "name": "Yak, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-yak-bull-liegen.json"
+  },
+  {
+   "id": "stier-yak-bull-zug",
+   "version": 2,
+   "typ": 41142,
+   "kat": "tier",
+   "name": "Yak in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-yak-bull-zug.json"
+  },
+  {
+   "id": "stier-yak-ox",
+   "version": 2,
+   "typ": 41144,
+   "kat": "tier",
+   "name": "Yak Ox",
+   "status": "skizze",
+   "datei": "obj/stier-yak-ox.json"
+  },
+  {
+   "id": "stier-yak-ox-gespann",
+   "version": 2,
+   "typ": 41148,
+   "kat": "karren",
+   "name": "Yak Ox Cart",
+   "status": "skizze",
+   "datei": "obj/stier-yak-ox-gespann.json"
+  },
+  {
+   "id": "stier-yak-ox-grasen",
+   "version": 2,
+   "typ": 41146,
+   "kat": "tier",
+   "name": "Yak Ox, Grazing",
+   "status": "uebernommen",
+   "datei": "obj/stier-yak-ox-grasen.json"
+  },
+  {
+   "id": "stier-yak-ox-liegen",
+   "version": 2,
+   "typ": 41145,
+   "kat": "tier",
+   "name": "Yak Ox, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-yak-ox-liegen.json"
+  },
+  {
+   "id": "stier-yak-ox-zug",
+   "version": 2,
+   "typ": 41147,
+   "kat": "tier",
+   "name": "Yak Ox in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-yak-ox-zug.json"
   },
   {
    "id": "sumpf-beet",
