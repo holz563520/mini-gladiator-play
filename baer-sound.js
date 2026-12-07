@@ -64,7 +64,7 @@ const PACK_BAUART={
 // Einzelne Sorten mit eigener Note (weitere trägt Phase C ein)
 B.SOUND_BY=Object.assign(B.SOUND_BY||{},{
  kodiak:{fs:.86,roarLen:1.9,roarVol:1.1,huffN:4},alaska:{fs:.9,roarLen:1.6,roarVol:1.05},floridacave:{fs:.9,roarLen:1.4,roarFry:.85,roarVol:1},/* B25: Kodiak sehr tief, lang, laut; Alaska tief und lang; Florida-Kurzschnauzenbär tief und rau */grizzly:{roarFry:.85,roarVol:1.1,roarLen:1.6},mexicangrizzly:{fs:1.02,roarFry:.82},californiagrizzly:{fs:.94,roarFry:.85,roarLen:1.7,roarVol:1.1},pizzly:{hiss:.4,fs:.96},kermode:{roarVol:.55},
- sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.12,roarF:[130,200,110],roarVol:.7,huffN:3},etruscan:{fs:1.02,roarLen:1.2},smallcave:{fs:.94,roarFry:.82,roarLen:1.3},/* B26: Auvergne hell, leise, viel Schnaufen; Etrusker mittel; Kleiner Höhlenbär tief und rau */
+ sloth:{huffN:4},slothlanka:{huffN:4},shortfaced:{roarF:[90,150,70],roarLen:1.7,fs:.86},arctotherium:{fs:.78},auvergne:{fs:1.12,roarF:[130,200,110],roarVol:.7,huffN:3},etruscan:{fs:1.02,roarLen:1.2},smallcave:{fs:.94,roarFry:.82,roarLen:1.3},/* B26: Auvergne hell, leise, viel Schnaufen; Etrusker mittel; Kleiner Höhlenbär tief und rau */deninger:{fs:.86,roarLen:1.8},agriotherium:{fs:.84,roarFry:1,roarVol:1.3,hiss:.4},/* B27: Deninger tief und lang wie der Höhlenbär, Agriotherium rau, laut, fauchend */
  marsican:{roarVol:.7,huffN:3},cantabrian:{fs:1.04},pyrenean:{roarLen:1.35},
  carpathian:{fs:.96,roarLen:1.6},caucasian:{roarFry:.8},atlas:{roarVol:1.1,roarFry:.82},
  gobi:{fs:1.08,roarVol:.75,huffN:4},isabelline:{roarLen:1.3,fs:1.02},syrian:{roarFry:.76,fs:1.03},

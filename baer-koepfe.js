@@ -885,4 +885,14 @@ BAER.COATS.shortfaced=[
 BAER.COATS.arctotherium=[
  {id:'dark',name:'Dark Brown',w:5,base:'#4c3626',light:'#6c503a',shade:'#35251a',dark:'#1b120c',muzzle:'#7e6448',bib:'#c8b08a',claw:'#c8b896'},
  {id:'black',name:'Blackish Brown',w:2,base:'#3a2a20',light:'#594232',shade:'#281d16',dark:'#130d09',muzzle:'#6e5640',bib:'#bca47e',claw:'#c2b292'}];
+// B27 Urzeit 3: Deninger-Bär dunkelbraun (Kopf BAER.HEADS.cave, flachere Stirn über stop), kein heller Bauch; Agriotherium kurz und
+// sandbraun mit dunklen Beinen (leg), helle Schnauze, kein Brillenring (Kopf BAER.HEADS.arcto)
+BAER.COATS.deninger=[
+ {id:'dark',name:'Dark Brown',w:5,base:'#4e3624',light:'#6c4f37',shade:'#372618',dark:'#1d130b',muzzle:'#7e6449',claw:'#cbbb98'},
+ {id:'umber',name:'Umber',w:3,base:'#5d412b',light:'#7e5d40',shade:'#422e1e',dark:'#23170e',muzzle:'#8c7052',claw:'#d0c09c'},
+ {id:'black',name:'Blackish Brown',w:2,base:'#3c2b1f',light:'#574132',shade:'#2a1e15',dark:'#140e09',muzzle:'#6f5843',claw:'#c4b494'}];
+BAER.COATS.agriotherium=[
+ {id:'sand',name:'Sandy Brown',w:5,base:'#9a7a56',light:'#b89874',shade:'#765c3e',dark:'#3e2e1e',muzzle:'#c2a884',leg:'#4a3624',claw:'#cfc0a2'},
+ {id:'tawny',name:'Tawny',w:3,base:'#a5794a',light:'#c29a6c',shade:'#7e5a34',dark:'#42301b',muzzle:'#c8aa80',leg:'#523a22',claw:'#d2c2a2'},
+ {id:'dun',name:'Dun Grey',w:2,base:'#857563',light:'#a39480',shade:'#655848',dark:'#342d24',muzzle:'#b0a28c',leg:'#43392e',claw:'#c8baa0'}];
 })();

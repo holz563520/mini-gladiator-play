@@ -255,6 +255,15 @@ if(!B26_OFF&&!B25_OFF&&!B24_OFF&&!B23_OFF&&!B22_OFF&&!B21_OFF&&!B20_OFF&&!B19_OF
  SHAPES_BY.auvergne={...MOON,ruff:.3,vW:.5,chin:0,L:35,leg:1.08,bulk:.82,hump:.1,belly:0,neck:11.5,headS:1,snout:.86,ear:1.3,stop:.5,claw:2.8,shag:.35,legW:.86,tail:.55};
  SHAPES_BY.etruscan={L:41,leg:1.04,bulk:.94,hump:1.6,belly:.3,neck:12,headS:1.04,snout:.96,ear:1.15,stop:.85,claw:3.2,shag:.8,legW:.96,tail:.75};
  SHAPES_BY.smallcave={...CAVE,szK:1.01,L:40,leg:.86,bulk:1.06,hump:5.4,rump:-2.2,belly:.8,headS:1.15,snout:.82,ear:.8,stop:2.1,claw:3.2,shag:1.4,legW:1.12};}
+// B27 Urzeit 3 (Bauart I). Deninger-Bär (Ursus deningeri, Vorfahr des Höhlenbären): Kopf des Höhlenbären, aber Stirn noch flacher (stop),
+// längere Beine, kleinerer Buckel, Rücken fällt weniger ab, etwas kürzere Zotteln, dunkelbraun ohne hellen Bauch (lightBelly 0).
+// Agriotherium (Bärenhund-Bär aus Afrika und Eurasien): Kopf des Kurznasenbären (kurzer, hoher Schädel, tiefes Kinn = gewaltige Kiefer),
+// hundeartig langer Rumpf, relativ lange Beine, kaum Buckel, kurzes Fell, sandbraun mit dunklen Beinen (leg, legMix), keine Brille.
+// Nur vorhandene Gestaltwerte, vorhandene Sorten unverändert. szK: Schulterhöhe nach Tabelle (gemessen).
+const B27_OFF=typeof location!=='undefined'&&/[?&]baerB27=0/.test(location.search);// Notausschalter ?baerB27=0 (mit ?baerB15=0 usw. ebenfalls aus)
+if(!B27_OFF&&!B15_OFF&&!B14_OFF&&!B13_OFF&&!B12_OFF&&!B11_OFF&&!B10_OFF&&!B9_OFF){
+ SHAPES_BY.deninger={...CAVE,lightBelly:0,szK:.97,L:43,leg:.97,bulk:1.06,hump:5.2,rump:-1.6,belly:.6,neck:11.5,headS:1.14,snout:.9,ear:.8,stop:1.1,claw:3.3,shag:1.25,legW:1.12,tail:.8};
+ SHAPES_BY.agriotherium={...ARCTO,szK:.94,L:47,leg:1.2,bulk:1,hump:1.4,belly:-.2,neck:14,headS:1.28,snout:.7,ear:.72,stop:1.1,claw:3.4,shag:.25,legW:1.08,legMix:.55,tail:.9};}
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,up0,skulls,w,step,desc])=>{const werte={};STATS.forEach(([k],i)=>werte[k]=w[i]);
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,up0,skulls,werte,step,desc,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,soll:Math.round(kampfOf(werte)*10)/10};});
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id==='brown');
