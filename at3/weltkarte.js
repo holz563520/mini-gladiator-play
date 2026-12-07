@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='e8c24e95', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ebc9cdf0', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -588,7 +588,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // tier-reh (Richtung aus der Kennung, wie G8), alle anderen mit einem Ersatzbild je Art (einmal vorgezeichnete Fläche in Artgröße aus Palettenfarben), bis T4
  // die Bilder bringt. Gezeichnet wird nur, was im Bild ist; Antippen meldet Kennung und Art (o.beiWild). Notausschalter ?t1b=0. ──
  var WILD=[], WART=[], WERS={}, WILD_AUS=/[?&]t1[ab]=0/.test(location.search||'');
- var WGR={reh:[13,10,'#9a6a3c'],wildschwein:[14,10,'#4a3a2c'],hase:[9,7,'#b8a282'],wolf:[14,10,'#8d8a84'],baer:[19,15,'#5a3c24'],hund:[12,9,'#9a7a54'],meute:[12,9,'#6a4a2c']};   // Breite, Höhe, Grundfarbe (Vorschlag)
+ var WGR={reh:[13,10,'#9a6a3c'],wildschwein:[14,10,'#4a3a2c'],hase:[9,7,'#b8a282'],wolf:[14,10,'#8d8a84'],baer:[19,15,'#5a3c24'],hund:[12,9,'#9a7a54'],meute:[12,9,'#6a4a2c'],loewe:[22,13,'#b08a50']};   // Breite, Höhe, Grundfarbe (Vorschlag)
  function wild(d){if(tot||WILD_AUS)return;var a=d.buf,n=a[0]|0,L=new Array(n);if(d.arten)WART=d.arten;
   for(var i=0;i<n;i++){var o2=1+i*6,id=a[o2],h=(id%65521)*2654435761>>>0;L[i]={id:id,x:a[o2+1]+.5+((h&7)-3.5)*.09,y:a[o2+2]+.5+(((h>>3)&7)-3.5)*.09,art:a[o2+3]|0,hp:a[o2+4],leit:a[o2+5]===1,dir:(h>>6)&3,sx:-1e9,sy:0}}
   L.sort(function(p,q){return(p.x+p.y)-(q.x+q.y)});WILD=L;M.wild=n;M.wildMs=d.ms||0;if(cam.lod<STUFEN&&!glob)plan()}
@@ -601,7 +601,12 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   q.fillStyle='rgb('+hell.join(',')+')';q.beginPath();q.ellipse(w/2,h/2-1,w/2-2,h/2-2,0,0,7);q.fill();
   var im=q.getImageData(0,0,w,h),D2=im.data;for(var k=3;k<D2.length;k+=4)D2[k]=D2[k]<128?0:255;q.putImageData(im,0,0);   // harte Kanten (keine Zwischenfarben)
   WERS[id]={c:cv2,p:punktBild(cv2),w:w,h:h,ax:w/2,ay:h-1,ersatz:true};return WERS[id]}
- function wildBild(e){var id=WART[e.art];return id==='reh'&&TBILD?TBILD[e.dir]:wildErsatz(id)}
+ // L3b3: vorgezeichnete Blätter je Art von außen (wildBlatt, Farbnummern AT3-64; Löwe: 0/1 Leittier rechts/links, 2/3 übrige rechts/links), bis dahin das Ersatzbild
+ var WBL={};function wildBlatt(art,L){if(!L||!L.length){delete WBL[art];return}var pal=S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)});
+  WBL[art]=L.map(function(B){var c=document.createElement('canvas');c.width=B.w;c.height=B.h;var q=c.getContext('2d'),im=q.createImageData(B.w,B.h),d=im.data;
+   for(var i=0;i<B.p64.length;i++){var n=B.p64[i];if(n===255||!pal[n])continue;d[i*4]=pal[n][0];d[i*4+1]=pal[n][1];d[i*4+2]=pal[n][2];d[i*4+3]=255}q.putImageData(im,0,0);
+   return{c:c,p:punktBild(c),w:B.w,h:B.h,ax:B.ax,ay:B.ay}});if(cam.lod<STUFEN&&!glob)plan()}
+ function wildBild(e){var id=WART[e.art],V=WBL[id];if(V)return V[(e.leit||V.length<3?0:2)+(e.dir&1)]||V[0];return id==='reh'&&TBILD?TBILD[e.dir]:wildErsatz(id)}
  function wildMalen(CX,CY,Z,W,H){var n=0;for(var i=0;i<WILD.length;i++){var e=WILD[i],x=e.x,y=e.y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
    var sx0=((x-y)*32-CX)/Z+W/2;if(sx0<-40||sx0>W+40)continue;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)continue;
    var sx=sx0,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sy<-40||sy>H+48)continue;n++;e.sx=sx;e.sy=sy;
@@ -1052,6 +1057,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person
+  wildBlatt:function(art,L){wildBlatt(art,L);return !!WBL[art]},wildArten:function(){return WART.slice()},      // L3b3
   rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
   punktBei:function(cx,cy){if(glob||cam.lod>=STUFEN)return null;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY0=(cam.x+cam.y)*16+((cy-r.top)*f-cv.height/2)*Z,h=cam.z,p,i;      // N12k5c: Punkt der Welt (Felder, Kommazahl) unter dem Finger, mit Höhe (Grab antippen)

@@ -73,6 +73,7 @@ KA.knah=function(wunsch,basis,v){return frage('knah','wunsch',wunsch,basis,v);};
 KA.ksitz=function(wunsch,basis,v){return frage('ksitz','wunsch',wunsch,basis,v);};      // N12i1c2: Sitzbilder (sitzbild.js) fürs Spiel
 // N9c: Gesicht und Figur der Stadtleute (kampfkern.js KK.leutebild). wunsch {gs:[g …]} → {bilder:[{gesicht, figur}|null …]}
 KA.hblatt=function(wunsch,basis,v){return frage('hblatt','wunsch',wunsch,basis,v);};      // N12k2c2: Rennhundblätter (hundblatt.js)
+KA.lblatt=function(wunsch,basis,v){return frage('lblatt','wunsch',wunsch,basis,v);};      // L3b3: Bild der Wildlöwen (loewenblatt.js)
 KA.leutebild=function(wunsch,basis,v){return frage('leutebild','wunsch',wunsch,basis,v);};
 // GS3a: ein Bild der sprechenden Nahaufnahme (kampfkern.js KK.nahbild, nahaufnahme.js)
 KA.nahbild=function(wunsch,basis,v){return frage('nahbild','wunsch',wunsch,basis,v);};

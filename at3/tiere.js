@@ -3,6 +3,7 @@
 // in einer Warteschlange (keine Dauerprüfung), Profildaten eines Tiers mit Herkunft. Reine Rechnung ohne Bildschirm, nur ganze Zahlen: gleicher Seed = gleiche Tiere.
 // Entstehen: je Art eigener Zufallsstrom aus (Seed, Kartenstück, Art), erwartete Gruppen = dichte × Anteil passender Felder; Lage = zufälliges passendes Feld
 // (höchstens 12 Versuche), Tiere der Gruppe bis 2 Felder darum. Neue Arten hinten in tiere.json ändern die vorhandenen Tiere nicht.
+// L3b3: harem (Löwe) = das Leittier ist männlich, alle übrigen der Gruppe weiblich (Zufall wird gleich verbraucht).
 // Kennung eines Tiers: ((Kartenstück × 16 + Gruppe) × 32 + Glied) × 64 + Art, Kartenstück = cy × 9.600 + cx (bis 1,5 · 10¹², sicher als Zahl).
 // Zustand z.tie = {a: Map(Kartenstück → [[lok, art, wie, bis, hp], …] nach lok), h: Ereignis-Haufen nach (bis, Kartenstück, lok), n, nach, heil, meld}.
 // wie: 1 erlegt, 2 gefangen (Platz wächst nach `nachwachsen` Spieltagen nach), 3 verletzt (hp 1–99, heilt nach `heilen` Spieltagen). Ein erlegtes Tier bleibt weg,
@@ -43,7 +44,7 @@ function daten(j){if(!j||!Array.isArray(j.arten)||!j.arten.length||j.arten.lengt
   var ras=s.quelle&&Array.isArray(s.quelle.rassen)?s.quelle.rassen.slice():null;
   nach[s.id]=i;A.push({nr:i,id:s.id,name:s.name,info:s.info||'',gruppe:s.gruppe||'',mask:mask,biome:s.biome.slice(),dichte:s.dichte,herde:s.herde.slice(),
    werte:w,beute:beute,lebend:s.lebend,nachwachsen:s.nachwachsen,heilen:s.heilen,alter:s.alter.slice(),leben:s.leben,gefahr:s.gefahr|0,
-   leit:!!s.leittier,mensch:!!s.nahMensch,rassen:ras,quelle:s.quelle||null})}
+   leit:!!s.leittier,harem:!!s.harem,mensch:!!s.nahMensch,rassen:ras,quelle:s.quelle||null})}
  return{fassung:j.fassung|0,arten:A,nach:nach}}
 function D(){if(!DAT)DAT=daten(lade());return DAT}
 function setzeDaten(j){DAT=daten(j);return DAT}
@@ -68,7 +69,7 @@ function entstehen(seed,cx,cy,p){var d=D(),G=[],hist=new Int32Array(32),mensch=f
    if(lage<0)continue;var gx=lage&63,gy=lage>>6,z=zw(r,s.herde),L=[];
    for(var m=0;m<z;m++){var x=gx,y=gy;
     if(m){x=gx+zz(r)%(2*STREU+1)-STREU;y=gy+zz(r)%(2*STREU+1)-STREU;x=x<0?0:x>63?63:x;y=y<0?0:y>63?63:y;if(!(s.mask&(1<<p[FF*2+(y<<6|x)]))){x=gx;y=gy}}
-    var t={m:m,x:cx*ST+x,y:cy*ST+y,weib:zz(r)&1,alter:zw(r,s.alter),w:s.werte.map(function(b){return zw(r,b)})};
+    var t={m:m,x:cx*ST+x,y:cy*ST+y,weib:s.harem?(zz(r),m?1:0):zz(r)&1,alter:zw(r,s.alter),w:s.werte.map(function(b){return zw(r,b)})};
     if(s.rassen)t.rasse=s.rassen[zz(r)%s.rassen.length];L.push(t)}
    G.push({g:G.length,a:k,x:cx*ST+gx,y:cy*ST+gy,biom:p[FF*2+lage],t:L})}}
  return G}

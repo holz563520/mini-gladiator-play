@@ -232,6 +232,10 @@ KK.ksitz=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3-
 KK.hblatt=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3-64.js?v='+v);if(!G.AT3Hundblatt)importScripts('hundblatt.js?v='+v);}
  return G.AT3Hundblatt.karte(KK,G.AT3_64,w||{});};
 
+// L3b3 (LOEWE_FAHRPLAN.md): Bild der Wildlöwen (Massai-Löwe der neuen Katze, Löwe und Löwin, rechts und links, AT3-64, loewenblatt.js). wunsch {palette}
+KK.lblatt=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3-64.js?v='+v);if(!G.KATZE)importScripts('../katze.js?v='+v);if(!G.KATZE.COATS||!G.KATZE.COATS.ocelot)importScripts('../katze-koepfe.js?v='+v);
+ if(!G.AT3Loewenblatt)importScripts('loewenblatt.js?v='+v);}return G.AT3Loewenblatt.blatt(G.AT3_64,w||{});};
+
 // N9c (Rangordnung): Gesicht und ganze Figur der Stadtleute für ihr Profil. Gladiator aus stadtfigur.js gladiator (ohne Aussehen), Aussehen aus 1.0 ensureIdentity
 // über die feste Kennung (wie das Musterblatt F1a), Kleidfarbe je Stand; Gesicht mit arena.js renderPortrait (80 × 100, wie die Kandidatenkarte G9c2), Figur mit
 // renderSimpleFigure (einfache 1.0-Figur wie F1, 48 × 84, stehend). Verbraucht keinen Spielzufall. wunsch {gs:[g …]} (höchstens 4) → {bilder:[{gesicht, figur}|null …], ms}
@@ -264,6 +268,8 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // N12i1c1
   if(d.art==='hblatt'){try{var r=KK.hblatt(d.wunsch),tr=[];r.blaetter.forEach(function(x){if(x.p64)tr.push(x.p64.buffer)});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // N12k2c2
+  if(d.art==='lblatt'){try{var rl=KK.lblatt(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rl},rl.bilder.map(function(x){return x.p64.buffer}));}
+   catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // L3b3
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}

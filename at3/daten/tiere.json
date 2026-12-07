@@ -55,6 +55,15 @@
       "beute": {"meat": 4, "hides": 1}, "lebend": 10,
       "nachwachsen": 6, "heilen": 3, "alter": [1, 9], "leben": 12, "gefahr": 1,
       "quelle": {"datei": "hund.js", "rassen": ["alaunt", "molosser", "presa", "dogo", "fila", "boerboel", "owtscharka", "dogge", "tosa"], "kampf": "dog"}
+    },
+    {
+      "id": "loewe", "name": "Lion", "gruppe": "gefaehrlich",
+      "info": "A pride of lions: one maned gentleman who sleeps twenty hours a day and several lionesses who do the actual work. Tonight the work is you.",
+      "biome": [14], "dichte": 200, "herde": [2, 6], "leittier": true, "harem": true,
+      "werte": {"kraft": [72, 86], "tempo": [62, 74], "ausdauer": [46, 58], "wild": [66, 80], "gehorsam": [0, 5]},
+      "beute": {"meat": 20, "furs": 1, "bones": 2}, "lebend": 80,
+      "nachwachsen": 45, "heilen": 5, "alter": [2, 14], "leben": 15, "gefahr": 4,
+      "quelle": {"datei": "katze.js", "sorte": "masai", "kampf": "lion"}
     }
   ]
 }
