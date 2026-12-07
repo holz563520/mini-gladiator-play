@@ -24,6 +24,7 @@ function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?
 function KAR(){return root.AT3KARREN||(typeof module!=='undefined'&&module.exports?require('./karren.js'):null)}
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
+function FJ(){var h=root.AT3FPJAGD||(typeof module!=='undefined'&&module.exports?require('./fpjagd.js'):null);return h&&!h.AUS?h:null}      // T3d: Jagd in First Person
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function APO(){if(root.AT3APOTHEKE)return root.AT3APOTHEKE;if(typeof module!=='undefined'&&module.exports)return require('./apotheke.js');if(typeof root.importScripts==='function'&&!/[?&]n15e3=0/.test(root.location&&root.location.search||'')){try{root.importScripts('apotheke.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3APOTHEKE||null}   // N15e3a: Apotheke
 function EK(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b1: Einkauf des Verwalters
@@ -173,11 +174,13 @@ var ARTEN={
  fangErgebnis:function(w){return GLA().ARTEN.fangErgebnis(w)},      // N10c2b2c
  hundVerkauf:function(w){return !!GLA().ARTEN.hundVerkauf&&GLA().ARTEN.hundVerkauf(w)},      // N10c2b2b
  wfFalle:function(w){return !!GLA().ARTEN.wfFalle&&GLA().ARTEN.wfFalle(w)},wfAuto:function(w){return !!GLA().ARTEN.wfAuto&&GLA().ARTEN.wfAuto(w)},wfVerkauf:function(w){return !!GLA().ARTEN.wfVerkauf&&GLA().ARTEN.wfVerkauf(w)},      // T3a: Wildfang
+ fpJagd:function(w){return !!FJ()&&FJ().ARTEN.fpJagd(w)},      // T3d: Jagd in First Person
  hatz:function(w){return GLA().ARTEN.hatz(w)},hatzErgebnis:function(w){return GLA().ARTEN.hatzErgebnis(w)},      // N10c2b1
  angriff:function(w){return GLA().ARTEN.angriff(w)},angriffErgebnis:function(w){return GLA().ARTEN.angriffErgebnis(w)},      // N10b2
  arenaTermin:function(w){return GLA().ARTEN.arenaTermin(w)},arenaSetzen:function(w){return GLA().ARTEN.arenaSetzen(w)},arenaHaus:function(w){return GLA().ARTEN.arenaHaus(w)},arenaAbsage:function(w){return GLA().ARTEN.arenaAbsage(w)},arenaErgebnis:function(w){return GLA().ARTEN.arenaErgebnis(w)},glaBehandle:function(w){return GLA().ARTEN.glaBehandle(w)},glaMut:function(w){return GLA().ARTEN.glaMut(w)},glaHeil:function(w){return GLA().ARTEN.glaHeil(w)}};      // G9d2, G9d3      // G9c1
 function befehl(z,art,w){
  if(art==='wirtschaft'){if(z.war)return;z.war=neu(w.x,w.y);var P=PERS();if(P)P.start(z,w.x,w.y);return}
+ if(art==='fpJagd'){if(FJ())FJ().befehl(z,art,w);return}      // T3d: auch ohne Park (Beute dann ohne Lager)
  if(!z.war)return;
  if(art==='ketten'){var Kt=KET();if(Kt&&!z.ket)Kt.start(z);return}
  if(art==='einkauf'||art==='einkaufMarkt'){if(EK())EK().befehl(z,w,art);return}      // N12b1, N12b2a

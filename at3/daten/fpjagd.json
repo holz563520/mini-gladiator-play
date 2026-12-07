@@ -1,0 +1,13 @@
+{
+  "_info": "Jagd in First Person (AT3 Schritt T3d, fpjagd.js). Alle Zahlen sind Vorschläge (Regel 11). Weiten in Feldern (1 Feld = 3 m), Zeiten in Sekunden. Trefferchance in %: basis - weite × proFeld - (geht ? geht : 0) - (rennt ? rennt : 0) + (schleichen ? schleichen : 0) + groesse[art], begrenzt auf [min, max]. Speer: Wucht zwischen wucht[0] und wucht[1], beim Schleichen auf ein ruhiges Tier plus ruhig; Wirkung = Wucht / zaeh[art]; Lebenskraft (hp 100, verletzt weniger) darunter = erlegt (tierWeg 1, Beute wie wildfang.js), sonst verletzt (tierWunde). Netz: nur Arten mit Käfig (wildfang.json kaefig) und mit Zwinger, Chance wie oben mit netz-Werten, minus (kraft - 50) / kraftTeiler, plus (100 - hp) / wundTeiler; Treffer = lebend gefangen (tierWeg 2, einsperren in den Zwinger). schleichTempo = Faktor auf das Lauftempo beim Schleichen (Rennen aus). zielWinkel = halbe Breite des Fadenkreuzes in Bogenmaß, dazu atan(groesseZiel / Abstand).",
+  "fassung": 1,
+  "speer": {"weite": 14, "abklingen": 1.2, "basis": 92, "proFeld": 4, "geht": 10, "rennt": 30, "schleichen": 15, "min": 5, "max": 95, "wucht": [45, 100], "ruhig": 25},
+  "netz": {"weite": 6, "abklingen": 2.0, "basis": 80, "proFeld": 6, "geht": 10, "rennt": 35, "schleichen": 10, "min": 5, "max": 90, "kraftTeiler": 2, "wundTeiler": 2},
+  "groesse": {"hase": -20, "reh": 0, "wildschwein": 0, "wolf": -5, "hund": -5, "baer": 10, "loewe": 5},
+  "zaeh": {"hase": 0.3, "reh": 0.6, "wildschwein": 1.0, "hund": 0.7, "wolf": 1.0, "loewe": 1.3, "baer": 1.6},
+  "schleichTempo": 0.45,
+  "zielWinkel": 0.05,
+  "groesseZiel": 0.6,
+  "sperre": 5,
+  "takt": 200
+}

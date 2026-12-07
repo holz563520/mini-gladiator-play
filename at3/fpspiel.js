@@ -239,7 +239,8 @@ function bild(t){if(!P.an||document.hidden){P.lauf=false;return}
 function steuern(dt){var T=P.tasten,vor=0,seit=0,dreh=0,renn=T.shift;
  if(T.w||T.arrowup)vor+=1;if(T.s||T.arrowdown)vor-=1;if(T.a)seit-=1;if(T.d)seit+=1;if(T.q||T.arrowleft)dreh-=1;if(T.e||T.arrowright)dreh+=1;
  if(P.stick){var dx=P.stick.dx/40,dy=-P.stick.dy/40,l=Math.hypot(dx,dy);if(l>.15){var q=Math.min(1,l);vor+=dy/l*q;seit+=dx/l*q;if(l>1.6)renn=true}}
- if(P.probe)dreh+=P.probe.dreh;P.cam.a+=dreh*DREH*dt;var v=TEMPO*(renn?RENNEN:1);window.AT3_FPW.bewegen(P.w,P.cam,vor*v,seit*v*.8,dt,AUGE)}
+ if(P.probe)dreh+=P.probe.dreh;P.cam.a+=dreh*DREH*dt;var v=TEMPO*(renn&&!P.schleich?RENNEN:1)*(P.schleich||1);      // T3d: Schleichen (fpjagd.js setzt P.schleich, Rennen aus)
+window.AT3_FPW.bewegen(P.w,P.cam,vor*v,seit*v*.8,dt,AUGE)}
 // Weiter als NACHLADEN Felder von der Mitte: nächsten Ausschnitt um den Gladiator holen; bis er da ist, läuft man im alten weiter
 function nachladen(){if(P.holt||!P.w)return;var c=P.cam,am=anlMitte(P.w.ox+c.x,P.w.oy+c.y);
  if(am&&P.anlNie===am.ox+','+am.oy)am=null;      // am Weltrand lässt sich der Ausschnitt nicht mittig legen: dort wie bisher

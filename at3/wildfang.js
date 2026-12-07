@@ -83,6 +83,11 @@ function aufloesen(z,a,W,tag){var T=TI(),A=arten();if(!T||!W.fallen.length){W.fa
    if(g){gold(z).gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1;W.gold+=g;m.gold=g}}
   log(a,W,m)});
  W.fallen=[]}
+// T3d: lebend gefangenes Tier einsperren (auch von außen, z. B. Jagd in First Person fpjagd.js): e = {id (Tierkennung), wa (Artnummer), w (Werte)}.
+// Nur Arten mit Käfig und solange Plätze frei sind; gibt den neuen Eintrag zurück oder null. Das Tier muss vorher über tiere.js (tierWeg 2) aus der Welt sein.
+function einsperren(z,e){var a=z.gla;if(AUS||!a||!a.platz||!e)return null;var W=F(a),A=arten(),s=A[e.wa],ka=s&&kaefigArt(s);if(!ka||frei(W)<=0)return null;
+ var id=+e.id||0,sd=mix(id%4294967296^Math.floor(id/4294967296)^0x51f)||1,T=TI(),P=T&&T.teile(id),x={id:('w'+W.nr++).slice(0,40),art:ka,wa:e.wa,name:name(sd),seed:sd,stufe:stufe({w:e.w||[]}),gefangen:1,tag:tagVon(z),her:P?[P.cx,P.cy]:[0,0]};
+ W.tiere.push(x);if(!z.tsc||z.tsc.tiere!==W.tiere)z.tsc={tiere:W.tiere};a.zaehler++;return x}
 // Verwalter: Fallen für heute (leere Käfige zuerst: wertvollstes fangbares Tier, dann Jagdwild mit dem meisten Bestand), nur mit Rücklage
 function automatik(z,a,W){if(!W.auto||!z.ek||W.fallen.length)return;      // nur mit eingeschaltetem Verwalter (einkauf.js, z.ek)
 var A=arten(),B=bestand(z,a,true),d=D(),K=[],J=[];
@@ -164,6 +169,6 @@ function malen(o){var e=o.el,esc=o.esc,D0=UI.D,h='<b>'+esc(tx('wf.titel'))+'</b>
  e.querySelector('#wfZu').onclick=function(){UI.arm='';o.zurueck()}}
 
 var WF={AUS:AUS,ARTEN:ARTEN,neu:neu,schritt:schritt,befehl:befehl,abdruck:abdruck,stand:stand,ausStand:ausStand,kurz:kurz,daten:daten,bestand:bestand,gebiet:gebiet,chance:chance,stufe:stufe,
- preis:preis,setzeDaten:setzeDaten,D:D,laden:laden,tx:tx,brett:brett,zeile:zeile,_ui:UI,_cache:C,MAX_FALLEN:MAX_FALLEN};
+ preis:preis,einsperren:einsperren,setzeDaten:setzeDaten,D:D,laden:laden,tx:tx,brett:brett,zeile:zeile,_ui:UI,_cache:C,MAX_FALLEN:MAX_FALLEN};
 if(typeof module!=='undefined'&&module.exports)module.exports=WF;else root.AT3WILDFANG=WF;
 })(typeof self!=='undefined'?self:this);

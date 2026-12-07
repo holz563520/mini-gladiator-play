@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2addf121', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0c45f162', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1571,13 +1571,18 @@ var fpLaedt=null, fpAn=false, fpBusy=false, fpWahl=false;
 function fpLaden(){if(fpLaedt)return fpLaedt;fpLaedt=['fp.js','brueckefp.js','fpwelt.js','fpspiel.js'].reduce(function(p,d){return p.then(function(){return new Promise(function(ok,no){
   var s=document.createElement('script');s.src=d+'?v='+V;s.onload=ok;s.onerror=function(){fpLaedt=null;no(new Error(d))};document.head.appendChild(s)})})},Promise.resolve());return fpLaedt}
 function fpUmschalten(){if(fpBusy||!KARTE)return;var k=$('fpKnopf');
- if(fpAn){var p=window.AT3FP.aus();fpAn=false;$('fpRahmen').hidden=true;$('weltCv').hidden=false;$('zoomRein').disabled=$('zoomRaus').disabled=false;
+ if(fpAn){fjAus();var p=window.AT3FP.aus();fpAn=false;$('fpRahmen').hidden=true;$('weltCv').hidden=false;$('zoomRein').disabled=$('zoomRaus').disabled=false;
   k.textContent=t('fp.knopf');k.setAttribute('aria-pressed','false');if(p)KARTE.geh(p.x,p.y);$('weltInfo').textContent=t('welt.tippen');return}
  fpBusy=true;k.disabled=true;$('weltInfo').textContent=t('fp.laedt');
  fpLaden().then(function(){return window.AT3FP.an({karte:KARTE,objekte:geladen.objekte,cv:$('fpCv'),rahmen:$('fpRahmen'),stick:$('fpStick'),beiObjekt:fpObjekt,beiBewegt:fpBewegt,beiStadt:stadtKarte,json:holeJson,anlage:function(){var AR=GLAD&&GLAD.arena;return AR&&AR.gross&&AR.anlage&&AR.anlage.x>=0?AR.anlage:null}})})
- .then(function(){fpAn=true;$('weltCv').hidden=true;$('fpRahmen').hidden=false;try{$('fpRahmen').scrollIntoView({block:'nearest'})}catch(x){}$('zoomRein').disabled=$('zoomRaus').disabled=true;k.textContent=t('fp.zurueck');k.setAttribute('aria-pressed','true');$('weltInfo').textContent=t('fp.tippen')})
+ .then(function(){fpAn=true;$('weltCv').hidden=true;$('fpRahmen').hidden=false;try{$('fpRahmen').scrollIntoView({block:'nearest'})}catch(x){}$('zoomRein').disabled=$('zoomRaus').disabled=true;k.textContent=t('fp.zurueck');k.setAttribute('aria-pressed','true');$('weltInfo').textContent=t('fp.tippen');fjAn()})
  .catch(function(e){var m=e&&e.message;$('weltInfo').textContent=m==='globe'?t('fp.globus'):m==='no ground'?t('fp.keinBoden'):t('fp.fehler',{e:m})})
  .then(function(){fpBusy=false;k.disabled=fpWahl})}
+// T3d: Jagd in First Person (fpjagd.js): Fadenkreuz, Speer, Netz, Schleichen über dem FP-Bild. Notausschalter ?t3d=0
+var FJ_AUS=/[?&](t3d|t2)=0/.test(location.search);
+function fjAn(){if(FJ_AUS)return;skript('fpjagd.js','AT3FPJAGD').then(function(){if(!fpAn)return;return window.AT3FPJAGD.an({fp:window.AT3FP,kern:KERN,tierwelt:function(){return KARTE&&KARTE.tierwelt?KARTE.tierwelt():null},
+  glad:function(){return GLAD},rahmen:$('fpRahmen'),json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})}).catch(function(e){console.warn('FP hunt:',e)})}
+function fjAus(){if(window.AT3FPJAGD)window.AT3FPJAGD.aus()}
 // FP3: Arbeiter oder Karren in First Person angetippt: dieselbe Karte wie auf der Karte (mit Schaltern unten), oben kurz ohne Schalter mit Entfernung
 function fpBewegt(typ,k,m){if(typ==='besucher')besucherKarte(k);else if(typ==='person')personKarte(k);else if(typ==='tier')tierKarte(k);else if(typ==='fest')festKarte(k);else karrenKarte(k);var c=$('karte').cloneNode(true);c.querySelectorAll('button').forEach(function(b){b.remove()});
  $('weltInfo').innerHTML=c.innerHTML.replace(/(<br>\s*)+$/,'')+' <span class="leise">· '+esc(t('fp.entfernt',{m:Math.round(m)}))+'</span>'}

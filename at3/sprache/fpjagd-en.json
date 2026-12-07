@@ -1,0 +1,30 @@
+{
+  "_info": "Texte der Jagd in First Person (AT3 Schritt T3d, fpjagd.js). Englisch, schwarzer Humor, nicht übertrieben.",
+  "texte": {
+    "fj.speer": "Spear",
+    "fj.netz": "Net",
+    "fj.schleich.an": "Stalking",
+    "fj.schleich.aus": "Stalk",
+    "fj.kein": "Nothing in your sights but scenery.",
+    "fj.ziel": "{art} · {m} m · {zust} · spear {s} % · net {n}",
+    "fj.ziel.kn": "–",
+    "fj.ziel.np": "{n} %",
+    "fj.z.ruhe": "unaware",
+    "fj.z.geht": "wandering",
+    "fj.z.rennt": "running",
+    "fj.z.wund": "wounded",
+    "fj.weit": "Too far for the {waffe}. Get closer, quietly.",
+    "fj.wand": "A wall is in the way. The wall wins.",
+    "fj.warte": "Still fetching the last {waffe}.",
+    "fj.daneben": "Missed. The {art} looks at you the way your mother did.",
+    "fj.erlegt": "{art} down. {fleisch} meat to the stores, {gold} gold for hide and bones.",
+    "fj.erlegtOhne": "{art} down. With no stores to carry it to, the crows send their thanks.",
+    "fj.wund": "Hit! The {art} is wounded and leaves in a hurry, taking your spear's reputation with it.",
+    "fj.gefangen": "Netted! The {art} goes to the kennels. It already hates the décor.",
+    "fj.entwischt": "The {art} shrugged off the net. Nets are only a suggestion to some.",
+    "fj.keinKaefig": "No cage for a {art}. Spear it or admire it.",
+    "fj.keinZwinger": "No kennels to keep it in. Build the kennels first.",
+    "fj.voll": "The kennels are full. Sell something first.",
+    "fj.regel": "Hunt in first person: aim with the circle, stalk to steady your hand. Beasts are caught or killed, never bought."
+  }
+}
