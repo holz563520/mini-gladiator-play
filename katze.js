@@ -178,6 +178,13 @@ const SHAPES_BY={barbary:{leg:.95,bulk:1.06,chest:1.08,headS:1.1,mane:1.2,maneBe
  americancheetah:{head:'puma',L:45,leg:1.16,bulk:.88,chest:1.1,tuck:1.6,wither:.7,neck:14.2,headS:.84,snout:.74,ear:.82,tail:1.32,tailW:1.05,mane:0,maneBelly:0,legW:.88,paw:.92,tuft:.45,hind:1.06,legL:[.1,.26,.45],leap:1.25},
  cavelion:{L:47,leg:1.04,bulk:1.08,chest:1.08,tuck:1,wither:1.2,neck:14.8,headS:1.12,snout:1.04,ear:1,tail:1.02,tailW:1.12,mane:0,maneBelly:0,stub:.6,legW:1.08,paw:1.1,tuft:.7,pat:'stripe',patN:10,patW:.7,patL:.7},
  ngandong:{head:'tiger',L:51,leg:1,bulk:1.15,chest:1.1,tuck:.45,wither:1.1,neck:14,headS:1.14,snout:.94,ear:.78,tail:1.12,tailW:1.15,mane:0,maneBelly:0,legW:1.14,paw:1.14,tuft:.55,pat:'stripe',patN:13,patW:1,patL:1,ruff:.35,legL:[.05,.18,.48]},
+// Urzeit 2 und Mischlinge (KA24, Regel 7: echtes Tier). Amerikanischer Löwe (Panthera atrox, ausgestorben): ein Viertel größer als der heutige Löwe,
+// sehr lange Beine, langer Rumpf, längere Schnauze, kurzes rötlich gelbbraunes Fell, wohl nur ein kurzer Kragen statt Mähne. Tigon (Tigervater, Löwenmutter):
+// kleiner als beide Eltern, Tigerkopf mit Backenbart, gelbbraunes Löwenfell mit schwachen braunen Tigerstreifen, keine Mähne. Liger (Löwenvater, Tigermutter):
+// die größte Katze überhaupt, länger und schwerer als beide Eltern, Löwenkopf mit kleiner Mähne, sandgelb mit blassen Streifen an Flanke und Beinen.
+ americanlion:{L:52,leg:1.12,bulk:1.06,chest:1.08,tuck:1.15,wither:1.3,neck:15.2,headS:1.14,snout:1.08,ear:.96,tail:1.04,tailW:1.05,mane:0,maneBelly:0,stub:.8,legW:1.08,paw:1.12,tuft:.8},
+ tigon:{head:'tiger',L:45,leg:.98,bulk:1,chest:1.02,tuck:.9,wither:1,neck:13.6,headS:1.04,snout:.95,ear:.9,tail:1.1,tailW:1.02,mane:0,maneBelly:0,legW:1.04,paw:1.04,tuft:.7,pat:'stripe',patN:12,patW:.85,patL:.8,ruff:1.15,legL:[.04,.16,.45]},
+ liger:{L:54,leg:1.02,bulk:1.14,chest:1.12,tuck:.8,wither:1.2,neck:15,headS:1.2,snout:1.02,ear:.95,tail:1.06,tailW:1.1,mane:.72,maneBelly:0,legW:1.14,paw:1.16,tuft:.75,pat:'stripe',patN:9,patW:.8,patL:.7},
 // Luchs und Kleinkatzen (KA15, Regel 7: echtes Tier). Eurasischer Luchs: kurzer Rumpf auf langen Beinen, Hinterbeine länger (hind), riesige behaarte Pfoten
 // (Schneeschuhe), Stummelschwanz mit schwarzer Spitze (stubTip), Backenbart (ruff), hohe spitze Ohren (earP: Höhe der Spitzohren, die runden Löwenohren
 // werden klein) mit langen schwarzen Pinseln (earT); grau bis rötlich mit wechselnd vielen dunklen Flecken. Karakal: schlank und hochbeinig, einfarbig

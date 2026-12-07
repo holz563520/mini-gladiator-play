@@ -187,6 +187,17 @@ K.COATS.cavelion=[
 K.COATS.ngandong=[
  {id:'orange',name:'Orange',w:6,base:'#c27030',light:'#efe2ce',shade:'#9a5222',dark:'#562c10',muzzle:'#f3eadc',nose:'#c08474',mane:'#efe2ce',maneDark:'#c27030',eye:'#d6ae32',tuft:'#17100b',pat:'#1a110b'},
  {id:'deep',name:'Deep orange',w:3,base:'#b8652a',light:'#ecdcc6',shade:'#904a1c',dark:'#4e260e',muzzle:'#f0e6d8',nose:'#b87a6e',mane:'#ecdcc6',maneDark:'#b8652a',eye:'#d0a42c',tuft:'#140d09',pat:'#160f0a'}];
+// Fell der Urzeit 2 und Mischlinge (KA24), passend zu den Nahaufnahmen (KATZE_NAH Sorten americanlion, tigon, liger). Amerikanischer Löwe rötlich
+// gelbbraun ohne Muster; Tigon gelbbraun mit braunen Streifen; Liger sandgelb mit blassen Streifen (pat wenig dunkler als das Fell), etwas kräftiger als die Tabelle der Nahaufnahme (sonst verschwindet er im Sand der Arena).
+K.COATS.americanlion=[
+ {id:'tawny',name:'Reddish tawny',w:5,base:'#b9935e',light:'#e0cda8',shade:'#946f40',dark:'#5a4222',muzzle:'#f0e6d2',nose:'#4a3226',mane:'#a07c4a',maneDark:'#7a5c36',eye:'#cf9a2e',tuft:'#2e2218'},
+ {id:'dun',name:'Prairie dun',w:3,base:'#bf9c6a',light:'#e4d4b4',shade:'#98784a',dark:'#5e4828',muzzle:'#f2e9d8',nose:'#4e3628',mane:'#a6845a',maneDark:'#80623e',eye:'#cc9c34',tuft:'#30241a'}];
+K.COATS.tigon=[
+ {id:'tawny',name:'Tawny orange',w:5,base:'#c98a48',light:'#f0e2c6',shade:'#a0672c',dark:'#5e3a18',muzzle:'#f3eadb',nose:'#c08676',mane:'#f0e2c6',maneDark:'#c98a48',eye:'#cfa43a',tuft:'#2a1a0e',pat:'#4a2a16'},
+ {id:'golden',name:'Golden',w:3,base:'#cf9854',light:'#f2e6ce',shade:'#a87434',dark:'#62401e',muzzle:'#f5ede0',nose:'#c48a7a',mane:'#f2e6ce',maneDark:'#cf9854',eye:'#d2a83e',tuft:'#2e1e10',pat:'#56341c'}];
+K.COATS.liger=[
+ {id:'sand',name:'Sandy gold',w:5,base:'#c09456',light:'#efe4cc',shade:'#9a743c',dark:'#5c4424',muzzle:'#f4ecdc',nose:'#4e3628',mane:'#b08c58',maneDark:'#94723e',eye:'#cfa43a',tuft:'#30241a',pat:'#9c7642'},
+ {id:'pale',name:'Pale gold',w:3,base:'#c8a068',light:'#f2e9d6',shade:'#a2804a',dark:'#624c2c',muzzle:'#f6f0e4',nose:'#52382a',mane:'#b89662',maneDark:'#9a7a4a',eye:'#cca63e',tuft:'#33281c',pat:'#a6824e'}];
 // ---------------------------------------------------------------- Leopard (Bauart C, KA10). Echtes Tier: großer, breiter, runder Kopf mit kurzer Schnauze,
 // kleine runde Ohren mit schwarzer Rückseite und weißem Fleck, gelbgrüne Augen, weiße Schnauze und Kehle, schwarze Lippenlinie; dichte kleine Vollflecken auf Stirn,
 // Scheitel, Schläfe und Backe, Reihen schwarzer Punkte an den Schnurrhaarwurzeln. Grundform und Mimik vom Löwenkopf (gleicher Kiefer, gleiche langen Eckzähne,
