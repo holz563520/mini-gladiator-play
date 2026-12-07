@@ -23,6 +23,12 @@ var v='';if(imWorker){G.window=G;v=(G.location.search.match(/[?&]v=([^&]*)/)||[]
 // G9b: Erzeugung der Laborkämpfer braucht zusätzlich arena-challenges.js aus 1.0 (Bausteine der Herausforderungen: Gladiator mit Ausrüstung nach
 // Stufe, Löwe nach Stärke, Kampfwert). Erst bei der ersten Erzeugung geladen; ändert an der Kampfrechnung nichts. In Node lädt der Test die Datei vorher.
 KK.ZUSATZ='arena-challenges';
+// L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, kommt er als neue Katze (loewe-katze.js, Regeln aus katze-kampf.js). Erst beim ersten Löwenkampf geladen; Notausschalter ?l3b=0.
+// In Node lädt der Test über KK.ladeLoewe.
+KK.l3b=!/[?&]l3b?=0/.test(G.location&&G.location.search||'');
+function loewe(listen){if(!KK.l3b||!listen.some(function(l){return (l||[]).some(function(u){return u&&u.kind==='lion';});}))return;
+ if(!G.AT3LK){if(KK.ladeLoewe)KK.ladeLoewe();else if(imWorker){importScripts('loewe-katze.js?v='+v);G.AT3LK.KERN.forEach(function(n){importScripts('../'+n+'.js?v='+v);});}else return;}
+ if(!G.AT3LK.start())throw new Error('loewe-katze.js: Katzendateien fehlen');}
 function zusatz(){if(!G.Challenges&&imWorker)importScripts('../'+KK.ZUSATZ+'.js?v='+v);if(!G.Challenges)throw new Error('arena-challenges.js fehlt');}
 
 function vorbereiten(){
@@ -37,6 +43,7 @@ function vorbereiten(){
 KK.rechne=function(auftrag){
  vorbereiten();
  var M=G.MG,AN=G.AN,t0=(G.performance||Date).now();
+ loewe([auftrag.spec.blue,auftrag.spec.red]);
  M.s.rng=auftrag.seed>>>0;
  l3Null();
  // G9b: Hunde und Löwen würfeln in 1.0 mit Math.random (Menschen mit MG.s.rng). Damit gleicher Seed auch bei Tieren denselben Kampf ergibt,
@@ -138,7 +145,7 @@ function zusatzArena(){if(imWorker){if(!G.ARENA_CALIBRATION)importScripts('../ar
 function l3Null(){var BZ=G.Beasts;if(BZ){if(BZ.stats)BZ.stats={tears:0,snaps:0,rolls:0};if(BZ.skStats)BZ.skStats={flays:0,snaps:0,blocked:0,starts:0};}}
 KK.l3Null=l3Null;
 KK.arena=function(w){
- vorbereiten();zusatzArena();l3Null();
+ vorbereiten();zusatzArena();loewe([w.offer&&w.offer.enemy]);l3Null();
  var M=G.MG,S=M.s,A=G.Aufstellung,AN=G.AN,altZufall=Math.random,z=(w.seed>>>0)^0x9e3779b9,altRoster=S.roster,altBau=S.buildings;S.buildings=KK.lernBau(altBau,w.lern);
  var st=JSON.parse(JSON.stringify(w.auf||{}));['lineup','vows','fallen','log'].forEach(function(k){if(!Array.isArray(st[k]))st[k]=[];});if(typeof st.fame!=='number')st.fame=0;if(st.hero===undefined)st.hero=null;
  S.roster=(w.kader||[]).map(function(g){g=JSON.parse(JSON.stringify(g));g.enemy=false;return g;});S.day=(w.heute|0)+1;S.rng=(w.seed>>>0)||1;S.battle=null;

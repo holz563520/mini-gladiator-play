@@ -108,6 +108,10 @@
 },
 "code": [
 [
+"recover:'Sammelt sich'",
+"recover:'Sammelt sich',approach:'Closes in',threat:'Threatens',feint:'Mock charge',pounce:'Pounces',flurry:'Paw flurry',box:'Rears up and boxes',grab:'Claws him closer',bite:'Bites',pin:'Has him by the throat',nape:'Has him by the neck',rake:'Rakes with its hind feet',tear:'Tears off a limb',scalp:'Takes the face',legdrag:'Drags him by the leg',dodge:'Dodges',regroup:'Comes round again',backoff:'Backs off',whirl:'Spins round',wrestle:'Wrestles upright',downed:'Knocked over',cpin:'Holds its rival down',join:'Pulls at the legs',flee:'Has had enough',gone:'Has left the argument'"
+],
+[
 "'Flieht'+(to?' vor'+to:'')",
 "'Flees'+(to?' from'+to:'')"
 ],
