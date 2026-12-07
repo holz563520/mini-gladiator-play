@@ -59826,6 +59826,87 @@
    "name": "Great Pagoda Rear I",
    "status": "uebernommen",
    "datei": "obj/tempel-gross-hinten-pagode-i.json"
+  },
+  {
+   "id": "ort-teil-arena-sued",
+   "version": 2,
+   "typ": 39070,
+   "kat": "anlage",
+   "name": "Arena S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-sued.json"
+  },
+  {
+   "id": "ort-teil-arena-west",
+   "version": 2,
+   "typ": 39071,
+   "kat": "anlage",
+   "name": "Arena W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-west.json"
+  },
+  {
+   "id": "ort-teil-arena-nord",
+   "version": 2,
+   "typ": 39072,
+   "kat": "anlage",
+   "name": "Arena N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-nord.json"
+  },
+  {
+   "id": "ort-teil-arena-a-sued",
+   "version": 2,
+   "typ": 39073,
+   "kat": "anlage",
+   "name": "Arena A S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-a-sued.json"
+  },
+  {
+   "id": "ort-teil-arena-a-west",
+   "version": 2,
+   "typ": 39074,
+   "kat": "anlage",
+   "name": "Arena A W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-a-west.json"
+  },
+  {
+   "id": "ort-teil-arena-a-nord",
+   "version": 2,
+   "typ": 39075,
+   "kat": "anlage",
+   "name": "Arena A N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-a-nord.json"
+  },
+  {
+   "id": "ort-teil-arena-b-sued",
+   "version": 2,
+   "typ": 39076,
+   "kat": "anlage",
+   "name": "Arena B S",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-b-sued.json"
+  },
+  {
+   "id": "ort-teil-arena-b-west",
+   "version": 2,
+   "typ": 39077,
+   "kat": "anlage",
+   "name": "Arena B W",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-b-west.json"
+  },
+  {
+   "id": "ort-teil-arena-b-nord",
+   "version": 2,
+   "typ": 39078,
+   "kat": "anlage",
+   "name": "Arena B N",
+   "status": "uebernommen",
+   "datei": "obj/ort-teil-arena-b-nord.json"
   }
  ]
 }

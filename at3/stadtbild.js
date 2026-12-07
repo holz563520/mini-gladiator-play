@@ -1420,6 +1420,7 @@ var ZUSATZ2_GANZ=true,ZUSATZ2_BIOME={mediterranean:1,grassland:1,broadleaf:1,con
  ZUSATZ2={mill:{bild:'ort-teil-watermill',vars:Z2_SELTEN,hoch:60,bed:'fluss',bach:{O:'S',S:'W',W:'N',N:'O'},seiten:{O:['',4,3,1],S:['-sued',3,4,1],W:['-west',4,3,1],N:['-nord',3,4,1]}},
  shipyard:{bild:'ort-teil-shipyard',vars:Z2_SELTEN,hoch:30,bed:'ufer',geh:'qywu',seiten:{O:['',5,4,1],S:['-sued',4,5,1],W:['-west',5,4,1],N:['-nord',4,5,1]}},
  smelter:{bild:'ort-teil-mine-chimney',vars:['','-a','-b'],hoch:140,seiten:{O:['',3,2,0],S:['-sued',2,3,1],W:['-west',3,2,1],N:['-nord',2,3,0]}},
+ 'town-arena':{bild:'ort-teil-arena',vars:['','','-b','-b','-a'],hoch:60,alle:1,seiten:{O:['',10,9,4],S:['-sued',9,10,4],W:['-west',10,9,4],N:['-nord',9,10,4]}},   // N6e3 fremde Arena der Stadt, alle Biome
  aqueduct:{bild:'ort-teil-aqueduct',vars:['','','-a','-a','-b','-b','-c','-d'],hoch:90,pflaster:1,seiten:{S:['',6,1,2],N:['',6,1,2],O:['-quer',1,6,2],W:['-quer',1,6,2]}}};
 // Nächstes Wasser (Zeichen aus zs) höchstens r Felder um das Rechteck von b: Richtung 'O'|'S'|'W'|'N' oder null
 function z2Wasser(P,b,zs,r){var W=P.W,C=P.zellen,best=null;for(var y=b.j-r;y<b.j+b.h+r;y++)for(var x=b.i-r;x<b.i+b.w+r;x++){if(x<0||y<0||x>=W||y>=W||zs.indexOf(C.charAt(y*W+x))<0)continue;
@@ -1427,7 +1428,7 @@ function z2Wasser(P,b,zs,r){var W=P.W,C=P.zellen,best=null;for(var y=b.j-r;y<b.j
   if(!best||d<best.d)best={d:d,r:dx>=dy?(x<b.i?'W':'O'):(y<b.j?'N':'S')}}return best&&best.r}
 function zusatz2Fest(P,opt){var st={};P.zusatz2=st;var B=BIO(P);if(!ZUSATZ2_GANZ||opt.zusatz2Ganz===false||!B)return;var Z=null;
  P.bauten.forEach(function(b){var D=ZUSATZ2[b.id];if(!D)return;var q=st[b.id]||(st[b.id]={n:0,fest:0,fehl:0,ohne:0});q.n++;
-  if(D.pflaster?!B.pflaster:!(B.pflaster||ZUSATZ2_BIOME[P.biom])){q.ohne++;return}
+  if(!D.alle&&(D.pflaster?!B.pflaster:!(B.pflaster||ZUSATZ2_BIOME[P.biom]))){q.ohne++;return}
   var wr=D.bed==='fluss'?z2Wasser(P,b,'w',4):D.bed==='ufer'?z2Wasser(P,b,'qywnuv',2):'-';if(!wr){q.ohne++;return}
   var kand=[];Object.keys(D.seiten).forEach(function(r){var S=D.seiten[r];kand.push({w:S[1],h:S[2],t:S[3],s:[Z2_RICHT[r]],geh:D.geh,straf:D.bach&&D.bach[r]!==wr?6:0})});
   if(!Z)Z=P.zellen.split('');if(!festLage(P,Z,b,kand)){q.fehl++;return}
