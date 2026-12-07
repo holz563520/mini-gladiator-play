@@ -5,13 +5,14 @@
 // Die Kartenstücke dafür rechnet der Kern selbst aus Seed und Erde (weltgen.js, wie der Bildkern), nur die, in denen aktive Tiere laufen, höchstens 64 gemerkt.
 // Kosten (Regel 14): nur Sichtbares, nichts hängt an der Weltgröße. Spielzustand ändert sich hier nie (nichts gespeichert, Weltkern unberührt, Regel 13).
 // Fällt der Kern aus oder fehlt Worker, stehen die Tiere wie in T1b still. Notausschalter ?t2=0 (wird gar nicht erst gestartet).
-importScripts('weltgen.js'+self.location.search,'tiere.js'+self.location.search,'tierwelt.js'+self.location.search);
+importScripts('weltgen.js'+self.location.search,'tierkatalog.js'+self.location.search,'tiere.js'+self.location.search,'tierwelt.js'+self.location.search);
 var G=self.AT3WG, TI=self.AT3TIERE, TW=self.AT3TW;
 var ST=64, FF=ST*ST, SX=9600, SY=4800, WX=SX*ST, WY=SY*ST, MAXST=64;
 var A=null, seed=0, gen=-1, ST_C=new Map(), P=null, S=null, MASKE=[], MENSCH=[], stUs=0, stN=0;
 var LAND=0;[2,3,4,5,6,7,13,14,15,16,17].forEach(function(b){LAND|=1<<b});
 function json(u){var x=new XMLHttpRequest();x.open('GET',u+self.location.search,false);x.send();if(x.status!==200&&x.status!==0)throw new Error(u+' '+x.status);return JSON.parse(x.responseText)}
-function vorbereiten(){if(P)return;var tw=json('daten/tierwelt.json'),D=TI.D(),ids=D.arten.map(function(s){return s.id}),pro=Object.keys((tw.probe&&tw.probe.arten)||{});
+function vorbereiten(){if(P)return;var tw=json('daten/tierwelt.json');if(self.AT3TIERKAT)try{tw=self.AT3TIERKAT.mischeWelt(tw)}catch(x){}   // T4: Katalogarten
+ var D=TI.D(),ids=D.arten.map(function(s){return s.id}),pro=Object.keys((tw.probe&&tw.probe.arten)||{});
  MASKE=D.arten.map(function(s){return s.mask});MENSCH=D.arten.map(function(s){return s.mensch});
  pro.forEach(function(){MASKE.push(LAND);MENSCH.push(false)});P=TW.daten(tw,ids.concat(pro));S=TW.neu(P)}
 function stueck(cx,cy){var k=cx*8192+cy,b=ST_C.get(k);if(b){ST_C.delete(k);ST_C.set(k,b);return b}if(!A)return null;var t=performance.now();

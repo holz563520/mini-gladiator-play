@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='351bb3a0', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='e6ce0f75', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -1083,6 +1083,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person
   wildBlatt:function(art,L){wildBlatt(art,L);return !!WBL[art]},wildArten:function(){return WART.slice()},      // L3b3
+  wildBlattBild:function(art){return WBL[art]||null},      // T4: abgelegtes Blatt lesen (Tests, Abnahmebild)
   rennhunde:function(f){if(/[?&]n12k2c=0/.test(location.search))f=null;RENNH=f||null;plan();return !!RENNH},      // N12k2c1
   faust:function(f){if(/[?&]n14b2=0/.test(location.search))f=null;FAUST=f||null;plan();return !!FAUST},      // N14b2
   tun:(window.AT3KARTE.tun=function(art,id){var e=null,i;if(art==='person')e=PER.get(id);else if(art==='besucher')e=BESU.get(id);else{for(i=0;i<VKL.length;i++)if(VKL[i].platz===id){e=VKL[i];break}

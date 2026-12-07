@@ -99,7 +99,7 @@ function fp(L,opt){if(opt&&opt.fp){FPP={x:opt.fp.x,y:opt.fp.y,r:opt.fp.r||28};fp
 
 // ── Tierprobe (nur ?nosave&tierprobe=N): N gedachte Tiere in Herden um den Blick, 20 s, danach Messwerte ──
 var PR=null;
-function probe(n){var c=O.cam(),A=WART.concat(PRO),k=0,g=0,R=[];PR={n:n,mal:[],t0:performance.now(),fertig:false};
+function probe(n){var c=O.cam(),A=WART.concat(PRO).filter(function(x){return x.charAt(0)!=='_'}),k=0,g=0,R=[];PR={n:n,mal:[],t0:performance.now(),fertig:false};
  while(R.length<n){var ai=k%A.length,art=A[ai],q=(TWJ.arten[art]||TWJ.probe.arten[art]||{}),hd=q.herde||[2,5],z=hd[0]+(g*7)%(hd[1]-hd[0]+1),wi=g*2.399,ri=6+(g%9)*3,
    gx=Math.floor(c.x+Math.cos(wi)*ri),gy=Math.floor(c.y+Math.sin(wi)*ri),leit=!!q.leittier||art==='wolf'||art==='hund'||art==='wildschwein';
   for(var m=0;m<z&&R.length<n;m++){var id=(((46080000+g)*16)*32+m)*64+artNr(art);R.push({id:id,x:gx+.5+(m%3)-1,y:gy+.5+Math.floor(m/3)%3-1,art:artNr(art),hp:100,leit:leit&&m===0,dir:m&3,sx:-1e9,sy:0})}
@@ -110,7 +110,11 @@ function probe(n){var c=O.cam(),A=WART.concat(PRO),k=0,g=0,R=[];PR={n:n,mal:[],t
   if(root.AT3SPIEL)root.AT3SPIEL.tierprobe=PR.ergebnis;var el=document.getElementById('weltInfo');
   if(el)el.textContent='Beast probe: '+n+' beasts, '+M.aktiv+' awake, '+M.sicht+' in view · draw p95 '+(p95==null?'–':p95.toFixed(2))+' ms · beast core '+(M.us/1000).toFixed(2)+' ms per beat. They did not notice being measured.'},20000)}
 
-function start(o){O=o;var u=O.BASIS+'daten/tierwelt.json?v='+O.V;return fetch(u).then(function(r){return r.json()}).then(function(j){TWJ=j;PRO=Object.keys((j.probe&&j.probe.arten)||{});
+// T4: Tierkatalog (tierkatalog.js) mischt seine Arten in tierwelt.json, wie im Tierkern; ohne ihn (oder ?t4=0) wie vorher
+function katalog(){if(/[?&]t4=0/.test(location.search))return Promise.resolve(null);return new Promise(function(ok){if(root.AT3TIERKAT)return ok(root.AT3TIERKAT);var s=document.createElement('script');
+ s.src=O.BASIS+'tierkatalog.js?v='+O.V;s.onload=function(){ok(root.AT3TIERKAT||null)};s.onerror=function(){ok(null)};document.head.appendChild(s)}).then(function(K){if(!K)return null;
+ return fetch(O.BASIS+'daten/tierkatalog.json?v='+O.V).then(function(r){return r.json()}).then(function(k){K.setzeKatalog(k);return K})}).catch(function(){return null})}
+function start(o){O=o;var u=O.BASIS+'daten/tierwelt.json?v='+O.V;return Promise.all([fetch(u).then(function(r){return r.json()}),katalog()]).then(function(x){var j=x[0];if(x[1])try{j=x[1].mischeWelt(j)}catch(e){console.warn('T4',e)}TWJ=j;PRO=Object.keys((j.probe&&j.probe.arten)||{});
   var m=/[?&]nosave\b/.test(location.search)&&/[?&]tierprobe(?:=(\d+))?/.exec(location.search);if(m)setTimeout(function(){probe(Math.min(4096,+(m[1]||400)))},1500);return TW})}
 var TW={start:start,welt:welt,wild:wild,malen:malen,fp:fp,mess:M,lagen:function(){return LG},probe:function(n){probe(n)},bild:function(art,pose,dir){return bild(null,art,pose,dir,0)},liste:function(){return LISTE}};
 root.AT3TIERWELT=TW;

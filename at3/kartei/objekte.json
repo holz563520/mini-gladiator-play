@@ -53731,7 +53731,7 @@
    "typ": 41344,
    "kat": "tier",
    "name": "American Bison",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-bull.json"
   },
   {
@@ -53749,7 +53749,7 @@
    "typ": 41346,
    "kat": "tier",
    "name": "American Bison, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-bison-bull-grasen.json"
   },
   {
@@ -54460,7 +54460,7 @@
    "typ": 41314,
    "kat": "tier",
    "name": "Water Buffalo",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-bull.json"
   },
   {
@@ -54478,7 +54478,7 @@
    "typ": 41316,
    "kat": "tier",
    "name": "Water Buffalo, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-waterbuffalo-bull-grasen.json"
   },
   {
@@ -54550,7 +54550,7 @@
    "typ": 41334,
    "kat": "tier",
    "name": "European Bison",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-bull.json"
   },
   {
@@ -54568,7 +54568,7 @@
    "typ": 41336,
    "kat": "tier",
    "name": "European Bison, Grazing",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-bull-grasen.json"
   },
   {
@@ -54577,7 +54577,7 @@
    "typ": 41335,
    "kat": "tier",
    "name": "European Bison, Lying",
-   "status": "skizze",
+   "status": "uebernommen",
    "datei": "obj/stier-wisent-bull-liegen.json"
   },
   {

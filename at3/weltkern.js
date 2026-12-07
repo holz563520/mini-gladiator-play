@@ -7,6 +7,7 @@
 // in kleinen Scheiben. Zahlenfelder werden übergeben statt kopiert und wiederverwendet. Warteschlangen sind begrenzt.
 'use strict';
 importScripts('kern.js'+self.location.search);
+importScripts('tierkatalog.js'+self.location.search);   // T4: Tierkatalog mischt sich in tiere.js, sobald es geladen wird (lädt selbst nichts vorher)
 var K=self.AT3KERN, KOPF=16, SICHT=256, MAXNACH=3, SCHEIBE=30;
 var z=K.neu(1), V=K.verteiler(), helfer=[], puffer=[], sichtbar=true, laeuft=false, modus='halt', timer=null, letzt=0, schuld=0;
 var verloren=0, gesamt=0, wartet=false, selbst=0, fremd=0, ueber=false, lauf=null, neuesBild=true;

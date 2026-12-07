@@ -62,7 +62,8 @@ function befehl(z,art,w){if(AUS||art!=='fpJagd')return;var T=TI(),m={id:w.id,wie
 // ── 2) Hauptkern ──
 var UI={T:null,L:null,o:null,el:null,tm:0,ziel:null,bis:{speer:0,netz:0},weg:new Map(),TJ:null,schleich:false,ms:[]};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
-function laden(json){if(UI.L)return UI.L;return UI.L=Promise.all([json('daten/fpjagd.json'),json('sprache/fpjagd-en.json'),json('daten/tiere.json'),json('daten/wildfang.json')]).then(function(r){setzeDaten(r[0]);UI.T=r[1].texte;UI.TJ=r[2];UI.WFD=r[3];return true},function(x){UI.L=null;throw x})}
+function laden(json){if(UI.L)return UI.L;var t4=/[?&]t4=0/.test((root.location&&root.location.search)||'')?Promise.resolve(null):json('daten/tierkatalog.json').catch(function(){return null});      // T4: Katalogarten (Name, Kraft, Beute)
+ return UI.L=Promise.all([json('daten/fpjagd.json'),json('sprache/fpjagd-en.json'),json('daten/tiere.json'),json('daten/wildfang.json'),t4]).then(function(r){setzeDaten(r[0]);UI.T=r[1].texte;UI.TJ=r[4]?{arten:r[2].arten.concat(r[4].arten)}:r[2];UI.WFD=r[3];return true},function(x){UI.L=null;throw x})}
 // Daten des Wildfangs (Käfige, Plätze, Gold je Beute): im Weltkern aus wildfang.js, im Hauptkern einmal geladen
 function wfD(){if(UI.WFD)return UI.WFD;var w=WF();return w&&w.D?w.D():null}
 function artDaten(art){var L=UI.TJ&&UI.TJ.arten||[];for(var i=0;i<L.length;i++)if(L[i].id===art)return L[i];return null}
