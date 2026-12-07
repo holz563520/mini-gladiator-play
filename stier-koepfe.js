@@ -111,7 +111,8 @@ const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=headBase(op,col,o),lig
    poly(c,[[s*(x0+.6),-4.8],[s*(x0+1.8*e),-4.4+Le*.55],[s*(x0+1.4*e),-4.6+Le*.85],[s*(x0+.4),-4.4+Le*.6]],mix(shade,'#7a6a5c',.3));}
   else{poly(c,[[s*6.2*w,-5.8],[s*(7.6*w+5.6*e),-6.4-ea],[s*(7.6*w+6.8*e),-4.8-ea],[s*(7.6*w+3.6*e),-2.9-.4*ea],[s*6.6*w,-3]],mix(hb,light,.18));
   poly(c,[[s*7.6*w,-5],[s*(7.6*w+5*e),-5.5-ea],[s*(7.6*w+3.6*e),-3.8-.5*ea],[s*7.6*w,-3.8]],mix(shade,'#7a6a5c',.3));}
-  horn(c,o.hornS?o.hornS(s):o.horn,(ff,u,l)=>s*q*(5+l)+yc*ff,(ff,u,l)=>hy-u*cd+ff*sd,th,col.horn,col.hornTip);}
+  horn(c,o.hornS?o.hornS(s):o.horn,(ff,u,l)=>s*q*(5+l)+yc*ff+(SH.hornWide?.5*yc*(u*cd-ff*sd):0),(ff,u,l)=>hy-u*cd+ff*sd,th,col.horn,col.hornTip);}
+ // ST18 hornWide: die schräge Verschiebung des Gesichts beim seitlichen Blick gilt nicht für hohe Riesenhörner (sonst springen die Spitzen beim Wechsel der Kopfansicht)
  // Schädel: schmaler und länger als beim Kampfstier, das Genick als flacher Bogen zwischen den Hörnern
  poly(c,[[-6*w,-9.4-op.poll*.6],[0,-10.2-op.poll],[6*w,-9.4-op.poll*.6],[8.2*w,-3.6],[7*w,y(2)],[5.2*w,y(7.5)],[4.8*w,y(12.4)],[3.3*w,y(14.2)],[-3.3*w,y(14.2)],[-4.8*w,y(12.4)],[-5.2*w,y(7.5)],[-7*w,y(2)],[-8.2*w,-3.6]],hb);
  poly(c,[[-2.4*w,-6],[2.4*w,-6],[2.7*w,y(7.4)],[-2.7*w,y(7.4)]],mix(hb,light,.34));// Nasenrücken
@@ -147,6 +148,10 @@ OPS.cape={smoke:0,ring:.2,poll:.6,drop:0,mz:4.2,w:1.08,hang:.62,earHair2:2.4,bos
 OPS.wisent={smoke:.8,ring:0,poll:.6,drop:.2,mz:3.4,w:1,mop:.7,beard:6,root:.55};
 OPS.bison={smoke:1,ring:0,poll:.8,drop:.3,mz:3.6,w:1.12,mop:1.25,beard:11,root:.5};
 OPS.gaur={smoke:0,ring:0,poll:1.5,drop:.1,mz:3.8,w:.98,root:.55,mr:1};
+// ST18 Urzeit (Vorschlag): Auerochse mit langem schmalem Schädel und hellem Maulring, Riesenbison mit kürzerem Schopf und Bart, Pelorovis mit langem Gesicht und kleinem Hornschild
+OPS.aurochs={smoke:0,ring:0,poll:1.2,drop:0,mz:3.7,w:.92,frg:4,root:.5};
+OPS.latifrons={smoke:.9,ring:0,poll:.9,drop:.3,mz:3.7,w:1.08,mop:.8,beard:6,root:.5};
+OPS.pelorovis={smoke:0,ring:.2,poll:.7,drop:0,mz:4.2,w:1,hang:.55,earHair2:2,boss:.8,root:.55};
 // ST15 Zusätze über dem Grundkopf, nur für Rassen mit diesen Werten: Maulring, Ohrhaar, Stirnfransen (fallen mit der Schwerkraft über das Gesicht, schwingen sacht)
 // ST16 Hornschild: die Hornansätze verwachsen über der Stirn, rau mit Rillen, oben hell; in der Mitte bleibt eine Naht
 const bossSide=(c,op,col)=>{const b=op.boss,h=col.horn,y=-5.6-op.poll,lo=mix(h,'#000000',.35),hi=mix(h,'#ffffff',.2);
@@ -261,4 +266,16 @@ S.COATS.bison=[
 S.COATS.gaur=[
  {id:'black',name:'Black-Brown',w:5,base:'#33241a',light:'#5f4632',shade:'#21160f',dark:'#110b07',sock:'#d8ccb4',brow:'#a08c70',muzzle:'#5a4e44',nose:'#120d0a',horn:'#cdb974',hornTip:'#17130f',eye:'#1a110b',tuft:'#170f0a',hoof:'#1c1613'},
  {id:'brown',name:'Dark Brown',w:2,base:'#452e1e',light:'#745438',shade:'#2e1d12',dark:'#180e08',sock:'#d2c4a8',brow:'#a89274',muzzle:'#5a4e44',nose:'#120d0a',horn:'#cdb974',hornTip:'#17130f',eye:'#1a110b',tuft:'#1d120b',hoof:'#1c1613'}];
+// ST18 Auerochse: schwarz mit hellem Aalstrich und hellem Maulring, selten schwarzbraun; helle Hörner mit dunkler Spitze
+S.COATS.aurochs=[
+ {id:'black',name:'Black',w:6,base:'#272120',light:'#4c423b',shade:'#1a1615',dark:'#0d0b0a',stripe:'#a08a68',mring:'#c9bda8',muzzle:'#2c2624',nose:'#0a0908',horn:'#e2d6b8',hornTip:'#1a1511',eye:'#1a0e08',tuft:'#100d0c',hoof:'#151210'},
+ {id:'blackbrown',name:'Black-Brown',w:2,base:'#3a2a20',light:'#624a38',shade:'#271b14',dark:'#140d09',stripe:'#b0926a',mring:'#c9bda8',muzzle:'#2e2723',nose:'#0b0908',horn:'#e2d6b8',hornTip:'#1a1511',eye:'#1a0e08',tuft:'#19110c',hoof:'#171310'}];
+// ST18 Riesenbison: dunkelbraun, Vorderhand dunkler, graue Hörner mit schwarzer Spitze
+S.COATS.latifrons=[
+ {id:'brown',name:'Dark Brown',w:5,base:'#54371f',light:'#7c593a',shade:'#3a2413',dark:'#1c1008',wool:'#341f11',muzzle:'#2c2420',nose:'#0c0908',horn:'#8a7d68',hornTip:'#1a1612',eye:'#1a110b',tuft:'#1c110a',hoof:'#171310'},
+ {id:'tawny',name:'Tawny',w:2,base:'#7a5734',light:'#a37d54',shade:'#573b21',dark:'#28180c',wool:'#422a18',muzzle:'#2c2420',nose:'#0c0908',horn:'#8a7d68',hornTip:'#1a1612',eye:'#1a110b',tuft:'#22150c',hoof:'#171310'}];
+// ST18 Pelorovis: schwarzbraun, fast nackt; riesige graubraune Hörner mit dunkler Spitze
+S.COATS.pelorovis=[
+ {id:'blackbrown',name:'Black-Brown',w:5,base:'#392c24',light:'#624f41',shade:'#271d17',dark:'#140e0b',muzzle:'#2a231f',nose:'#0c0a08',horn:'#7a6d5a',hornTip:'#1f1a16',eye:'#1a0e08',tuft:'#17110d',hoof:'#181411'},
+ {id:'scarred',name:'Grey-Brown, Scarred',w:2,pattern:'scars',base:'#4a3f36',light:'#776759',shade:'#342b24',dark:'#1b1511',muzzle:'#2e2723',nose:'#0c0a08',horn:'#7a6d5a',hornTip:'#1f1a16',eye:'#1a0e08',tuft:'#1d1612',hoof:'#181411'}];
 })();

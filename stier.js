@@ -137,7 +137,18 @@ const SHAPES_BY={lidia:{},
   hornLen:14,hornThick:1.2,hornFwd:.1,hornUp:1,hornOut:.15,shag:9,shagFrom:.64,shagNeck:9,shd:13.5,shdW:.36,low:.62},
  // Gaur: größtes lebendes Wildrind, hoher Muskelkamm vom Widerrist bis zur Rückenmitte, tiefe Brust, glatt glänzend, weiße Strümpfe; Hörner zur Seite, dann nach oben und innen
  gaur:{head:'gaur',L:47,leg:1.06,bulk:1.12,chest:1.2,rump:.98,wither:0,crest:.3,neck:13,neckW:1.08,headS:1.1,face:1.08,dewlap:.9,ear:1,tail:.92,legW:1.08,hoof:1.04,
-  hornLen:25.5,hornThick:1.7,hornFwd:.15,hornUp:1.05,hornOut:-.22,shd:8,shdW:.4,shdC:.72,low:.12}};
+  hornLen:25.5,hornThick:1.7,hornFwd:.15,hornUp:1.05,hornOut:-.22,shd:8,shdW:.4,shdC:.72,low:.12},
+ // ST18 Urzeit (Bauart H): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md.
+ // hornWide (nur wenn gesetzt): Riesenhörner laufen beim Wenden ohne Sprung von der Seitenansicht des Kopfs in die Vorderansicht über
+ // Auerochse: Bauart Kampfstier, viel größer und hochbeinig, Schulterhöhe fast gleich der Rumpflänge, langer schmaler Schädel; dicke Hörner erst zur Seite, dann weit nach vorn und innen
+ aurochs:{head:'aurochs',L:43,leg:1.18,bulk:.98,chest:1.02,rump:.98,wither:3,crest:1.1,neck:14,neckW:1.02,headS:1.1,face:1.2,dewlap:.5,ear:.85,tail:1.12,legW:1.06,hoof:1.04,
+  hornLen:26.5,hornThick:1.6,hornFwd:1,hornUp:.5,hornOut:.08,hornWide:1},
+ // Riesenbison: wie ein Bison, viel größer, sehr hoher Buckel, riesiger Schädel, kürzere Mähne; Hörner lang zur Seite und leicht nach oben
+ latifrons:{head:'latifrons',L:45,leg:1.04,bulk:1.04,chest:1.3,rump:.9,wither:0,crest:.2,neck:12.5,neckW:1.18,headS:1.26,face:.98,dewlap:0,ear:.6,tail:.62,legW:1.08,hoof:1.04,
+  hornLen:31.5,hornThick:1.75,hornFwd:.12,hornUp:.75,hornOut:.75,hornWide:1,shag:6,shagFrom:.66,shagNeck:6,shd:14,shdW:.36,low:.5},
+ // Pelorovis: Bauart Kaffernbüffel, größer und hochbeiniger, langes Gesicht; zwei riesige Bogenhörner zur Seite und nach unten, dann auf, zusammen ein Halbkreis
+ pelorovis:{head:'pelorovis',L:45,leg:1.12,bulk:1.06,chest:1.12,rump:.98,wither:3,crest:.75,neck:13.5,neckW:1.08,headS:1.12,face:1.22,dewlap:.3,ear:1.1,tail:1,legW:1.1,hoof:1.1,
+  hornLen:46.5,hornThick:2.2,hornFwd:-.45,hornUp:1.15,hornOut:.35,hornDip:1.1,hornWide:1}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
@@ -164,7 +175,7 @@ const COLKEYS=['base','light','shade','dark','muzzle','nose','horn','hornTip','e
 STIER.COLKEYS=COLKEYS;
 // ST11 Zusatzfarben (freiwillig, nur wenn das Fell sie nennt): fore dunkle Vorderhand des Stiers (Hals, Nacken, Schultern, Vorderbeine; der Ochse bleibt einfarbig),
 // ring dunkle Haut um die Augen (Kopfzeichner)
-const COLX=['fore','ring','spot','mring','sock','band','wool','brow'];STIER.COLX=COLX;// ST15: mring heller Maulring · ST16: sock Strümpfe, band heller Kehlstreif · ST17: wool Wolle an Kopf, Hals und Vorderhand, brow helle Stirn
+const COLX=['fore','ring','spot','mring','sock','band','wool','brow','stripe'];STIER.COLX=COLX;// ST15: mring heller Maulring · ST16: sock Strümpfe, band heller Kehlstreif · ST17: wool Wolle an Kopf, Hals und Vorderhand, brow helle Stirn · ST18: stripe heller Aalstrich
 // ST13: spot Farbe der Flecken und Platten (Fellmuster spots, patches)
 STIER.COATS={_:[{id:'black',name:'Black',w:1,base:'#2b2622',light:'#4a4138',shade:'#1d1916',dark:'#110e0c',muzzle:'#3d3631',nose:'#0c0a09',horn:'#e6dcc2',hornTip:'#1a1512',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#15110e'}]};
 STIER.HEADS={};STIER.HEADS_FRONT={};
@@ -582,7 +593,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
   if(aH>=.5){const sg=cH<0?-1:1,c2=aH*aH,q=sH,tip=7+9*SH.face*(plain?1:.4+.6*aH);TM=[sg*co,-si,sg*si,co,HX,hyc];
    // Hornpunkt (f nach vorn, u nach oben, l zur Seite) im Stand → Rahmen des Kopfes (dreht sich mit dem Kopf). Genau von der Seite wird der Weg zur Seite wie bei leicht schräger Sicht
    // nach vorn gelegt (das nahe Horn zeigt sich als Sichel, das ferne steht kürzer dahinter); dreht der Kopf zum Betrachter, wandert das nahe Horn nach hinten und das ferne nach vorn, bis beide seitlich stehen.
-   const A=(s,f,l)=>aH*f+(c2*(s>0?.62:-.12)-s*q)*l-s*q*4.6,B=(s,u,l)=>-u+c2*(s>0?.24:-.14)*l;
+   const cw=SH.hornWide?cl((c2-.25)/.75,0,1):c2,A=(s,f,l)=>aH*f+(cw*(s>0?.62:-.12)-s*q)*l-s*q*4.6,B=(s,u,l)=>-u+cw*(s>0?.24:-.14)*l;
    o.hornX=s=>(f,u,l)=>HC*A(s,f,l)-HS*B(s,u,l);o.hornY=s=>(f,u,l)=>HS*A(s,f,l)+HC*B(s,u,l);
    (STIER.HEADS[SH.head]||headPlain)(c,D,plain?SH:{...SH,face:SH.face*(.4+.6*aH)},col,o);mzx=txf(tip,0);mzy=tyf(tip,0);}
   else{// Kopf von vorn: yc schiebt das Gesicht zur Seite, in die der Kopf schaut (das Maul liegt weiter vorn als die Stirn), die Hörner bekommen ihre Tiefe aus derselben Kurve
@@ -617,6 +628,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  if(strip){poly(c,top.slice(1,n).concat(top.slice(1,n).reverse().map(([x,y])=>[x-Nx*2.2,gy(y-Ny*2.2)])),mix(base,light,.5));
   poly(c,bot.slice(1,n).map(([x,y])=>[x+Nx*2.4,gy(y+Ny*2.4)]).concat(bot.slice(1,n).reverse()),mix(base,shade,.6));}
  else{blob((hx+sx)/2,(hy+sy)/2-9.5*bk,5,2,mix(base,light,.42),0,2);blob(sx+2,sy+rS*.62,rS*.5,rS*.42,mix(base,shade,.5),0,1.5);}// von vorn: Licht auf dem Rücken, Schatten zwischen den Vorderbeinen
+ if(col.stripe&&aX>.15)poly(c,top.slice(0,n+1).concat(top.slice(0,n+1).reverse().map(([x,y])=>[x-Nx*1.3,gy(y-Ny*1.3)])),col.stripe);// ST18 Aalstrich
  // ST11 dunkle Vorderhand (nur Stier mit fore): Schulter und Brust dunkel, nach hinten verlaufend, oben ein schmales Licht
  if(FB!==base&&aX>.15){const sl=(i0,i1)=>top.slice(i0,i1+1).concat(bot.slice(Math.min(n,i0+1),Math.min(n,i1+1)+1).reverse());// unten eine Stufe weiter vorn: die Grenze läuft schräg wie die Schulterpoly(c,sl(5,7),mix(base,FB,.2));poly(c,sl(7,8),mix(base,FB,.45));poly(c,sl(8,9),mix(base,FB,.72));poly(c,sl(9,n),FB);
   if(strip)poly(c,top.slice(9,n).concat(top.slice(9,n).reverse().map(([x,y])=>[x-Nx*1.8,gy(y-Ny*1.8)])),mix(FB,light,.4));}
