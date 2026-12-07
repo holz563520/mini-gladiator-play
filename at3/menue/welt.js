@@ -12,6 +12,7 @@ AT3ED.menue('welt',function(el){
    ' Park <select id="wLastK"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option></select></p>')+
   '<p><button class="knopf" id="wErfindungen">Erfindungen<small>Was der Baumeister-Erfinder freischaltet · Voraussetzung, Probelauf, Reihenfolge · Prüfer (N12f3)</small></button></p>'+
   '<p><button class="knopf" id="wBaumeister">Baumeister-Erfinder<small>Figur, Vorstellung, Sprüche je Anlass und Stimme · Datenprüfer (N12f2a)</small></button></p>'+
+  '<p><button class="knopf" id="wApotheker">Apotheker<small>Lucretius Mendax: Figur, Vorstellung, Sprüche je Anlass · Spracheditor · Datenprüfer (N15f)</small></button></p>'+
   '<ul><li>Geländeprobe <span class="leise">(G4)</span></li><li>Bauvorschau, Raumhülle, Kollision <span class="leise">(G5)</span></li></ul>'+
   '<div id="wInhalt"></div>';
  el.querySelector('#wAnsicht').onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Die Erde wird geknetet … der Ton ist noch feucht.</p>';
@@ -40,4 +41,7 @@ AT3ED.menue('welt',function(el){
  // N12f2a: Baumeister-Erfinder (baumeister.js, Daten und Texte erst beim Antippen)
  el.querySelector('#wBaumeister').onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Baumeister sucht seine Pläne … der Erfinder hat sie als Fidibus benutzt.</p>';
   AT3ED.lade('welt','menue/baumeister.js').then(function(){return AT3_BAUMEISTER_MENUE.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Baumeister verlegt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
+ // N15f: Apotheker (apotheker.js mit baumeister.js, Daten und Texte erst beim Antippen)
+ var wa=el.querySelector('#wApotheker');if(wa)wa.onclick=function(){var z=el.querySelector('#wInhalt');z.innerHTML='<p class="leise">Der Apotheker sucht seine Etiketten … die meisten sind abgekratzt.</p>';
+  AT3ED.lade('welt','menue/apotheker.js').then(function(){return AT3_APOTHEKER_MENUE.aufbauen(z)}).catch(function(e){z.innerHTML='<p class="witz">Apotheker verlegt: '+String(e.message).replace(/</g,'&lt;')+'</p>'})};
 });

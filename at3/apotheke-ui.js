@@ -13,7 +13,8 @@ function t(k,w){var s=TX&&TX[k]!=null?TX[k]:k;if(w)for(var n in w)s=s.split('{'+
 function $(id){return root.document.getElementById(id)}
 if(!AUS&&root.fetch)root.fetch('sprache/apotheke-en.json'+v).then(function(r){return r.json()}).then(function(j){TX=j;if(A)liste()},function(){});
 // Warenmeldung kommt (spiel.js beiWaren): merken, Preisfrage stellen, offenes Fenster auffrischen
-function neu(apo,kern,karte){if(AUS||!apo)return;A=apo;K=kern;KA=karte;markt();druck();var f=$('apoFenster');if(f&&!f.hidden)liste()}
+function neu(apo,kern,karte){if(AUS||!apo)return;A=apo;K=kern;KA=karte;markt();druck();if(root.AT3APKUI)root.AT3APKUI.meld(apo);      // N15f: Apotheker kommentiert
+ var f=$('apoFenster');if(f&&!f.hidden)liste()}
 function markt(){if(!A||!A.frage||!A.frage.length||MT.lauf||A.tag===MT.tag||!KA||!KA.einkaufPreise||!K)return;var tg=Math.max(0,A.tag|0);MT.tag=A.tag;MT.lauf=1;
  KA.einkaufPreise(A.frage,A.waren).then(function(a){MT.lauf=0;if(!a||!a.preise||!a.preise.length)return;var l=[];
   a.preise.forEach(function(x){l.push(x.zelle);for(var j=0;j<4;j++)l.push(+x.p[j]||0);for(j=0;j<4;j++)l.push(x.pw?+x.pw[j]||0:0);for(j=0;j<4;j++)l.push(x.bn?+x.bn[j]||0:0)});
@@ -31,7 +32,7 @@ function zeile(apo){if(AUS||!apo)return'';var n=(apo.rez||[]).filter(function(r)
 function binden(){var b=$('apoAuf');if(b)b.onclick=function(){oeffnen(true)}}
 // Zustand für die Namensprüfung im Hauptkern (wie im Weltkern)
 function zustand(){var a={rez:[],bann:{}};if(!A)return a;a.rez=(A.rez||[]).map(function(r){return{n:r.name,an:r.an}});(A.orte||[]).forEach(function(o){a.bann[o.zelle]=o.bann||[]});return a}
-function oeffnen(an){var f=$('apoFenster');if(!f)return;if(an&&A&&A.bude!=null&&A.bude<2)an=false;f.hidden=!an;if(!an)return;if(!f.dataset.gebaut){bauen(f);f.dataset.gebaut=1}liste()}
+function oeffnen(an){var f=$('apoFenster');if(!f)return;if(an&&A&&A.bude!=null&&A.bude<2)an=false;f.hidden=!an;if(!an)return;if(!f.dataset.gebaut){bauen(f);f.dataset.gebaut=1}liste();if(root.AT3APKUI)root.AT3APKUI.fenster(f,A)}      // N15f: Apotheker redet im Fenster
 function bauen(f){var D=(A&&A.drogen)||['Opium','Hashish','Henbane','Mandrake'],T=(A&&A.traeger)||['Wine','Honey','Olive Oil'];
  f.innerHTML='<div class="karte"><button class="knopf klein" id="apoZu" style="float:right">'+esc(t('schliessen'))+'</button><b>'+esc(t('titel'))+'</b>'+
   '<div><canvas id="apoBild" width="1" height="1" style="image-rendering:pixelated;float:left;margin:4px 8px 4px 0"></canvas><p class="leise">'+esc(t('intro'))+(A&&A.e4?' '+esc(t('artInfo')):'')+'</p></div>'+

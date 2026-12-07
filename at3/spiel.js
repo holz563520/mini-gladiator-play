@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='7849723d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='153f33f9', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -205,11 +205,12 @@ function platzWaehlen(){platzP=window.AT3SPIELSTAND.start({t:t,imAntippen:functi
   if(w.platz)$('unter').textContent=t('spiel.platz',{n:w.name,s:w.seed,d:t('dichte.'+['thin','medium','dense'][w.dichte])})+(w.wieder?' '+t('spiel.wieder'):'');return w});return platzP}
 function kernStarten(){$('uhrInfo').textContent=t('uhr.wartet');uhrLage='wartet';platzP.then(kernLos)}
 function kernLos(w){WSEED=w.seed>>>0;PT_STAND=w.daten&&w.daten.spiel&&w.daten.spiel.bm||null;      // N12f2c: Plantisch-Zustand
+ if(window.AT3APKUI)window.AT3APKUI.ausStand(w.daten&&w.daten.spiel&&w.daten.spiel.apk||null,WSEED);      // N15f: Apotheker-Zustand
 
  var s=document.createElement('script'),s2=document.createElement('script'),da=0;s.src='kernstart.js?v='+V;s2.src='weltkarte.js?v='+V;s.onerror=function(){kernAusfall('kernstart.js')};s2.onerror=function(){kernAusfall('weltkarte.js')};
  s.onload=s2.onload=function(){if(++da<2)return;KERN=window.AT3KERNE.starten({seed:w.seed,stand:w.daten&&w.daten.kern,ortsPort:true,beiBild:uhrZeigen,beiAusfall:kernAusfall,beiHebel:beiHebel,beiWs:function(d){if(KARTE)KARTE.beiWs(d)},beiBau:beiBau,beiBru:function(d){if(BRW)BRW.beiBru(d)},beiGel:beiGel,beiWeg:beiWeg,beiKarren:function(d){if(KARTE)KARTE.karren(d)},beiStrassenRang:beiStrassenRang,beiHandelEchte:function(d){if(KARTE&&KARTE.handelEchte)KARTE.handelEchte(d.buf)},beiPersonen:function(d){if(KARTE)KARTE.personen(d)},beiTiere:function(d){if(KARTE)KARTE.tiere(d)},beiWild:function(d){if(KARTE&&KARTE.wild)KARTE.wild(d)},beiBesucher:function(d){if(KARTE&&KARTE.besucher)KARTE.besucher(d)},beiWaren:beiWaren,beiGladiatoren:beiGladiatoren,beiKomplett:beiKomplett,beiLupanar:beiLupanar,
   beiBereit:function(){[].forEach.call(uhrKnoepfe(),function(k){k.disabled=false;k.onclick=function(){KERN.befehl('tempo',+k.dataset.tempo)}});
-   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,mp:mpStand(),bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
+   SPIELSTAND=window.AT3SPIELSTAND.anschliessen(w,KERN,function(){return{stimme:stimmeGewuenscht,kam:KARTE?KARTE.kam():null,start:START,mp:mpStand(),bm:window.AT3PLANTISCH&&PT_O?window.AT3PLANTISCH.stand():PT_STAND,apk:window.AT3APKUI?window.AT3APKUI.stand():undefined}},speicherAnzeige);SPIELSTAND.zusatz=function(){return KARTE&&KARTE.marktSichern?KARTE.marktSichern():null};if(w.platz&&!w.daten)SPIELSTAND.speichern();   // N15b2c2: Marktstand mitspeichern
    karteStarten(w);if(w.daten)w.daten.markt=null;   // N15b2c2: an die Karte übergeben, hier nicht weiter festhalten
    window.AT3SPIEL_KERN=true}})};
  document.head.appendChild(s);document.head.appendChild(s2)}
@@ -810,7 +811,8 @@ function ruhmHalle(){var n=Date.now();if(RUHM.l||n-RUHM.t<15000||!KERN||!KERN.le
 function sb17Ruhm(){if(SB17_AUS)return 0;ruhmHalle();return Math.min(150,Math.max(0,RUHM.s)+Math.max(0,RUHM.h|0))}
 function sb17Huette(){if(SB17_AUS)return 1;var p=KB_M&&KB_M.bauten&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0;return Math.max(1,Math.min(3,p))}
 function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH.fest(GLAD.bauhuette):[]}
-function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST))}      // N10e2b: LUP_FEST
+function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST,apkFest()))}      // N10e2b: LUP_FEST      // N15f: Apotheker neben der Bude
+function apkFest(){return window.AT3APKUI&&KB_M?window.AT3APKUI.fest(KB_M,{S:S,V:V,kampf:anschluss,objekte:function(){return geladen.objekte},karte:function(){return KARTE},sprich:sprich,festNeu:function(){festAlle(FEST_BASIS)}}):[]}      // N15f
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
   angetippt:function(a){window.AT3SPIEL.angetippt=a;if(a==='plantisch')sb8Weg()},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},briefZeile:b5Zeile,
@@ -1279,6 +1281,7 @@ function medBehandle(pid,tier){if(MED.warte)return;MED.warte=1;medicusKarte(true
 function viceAuf(){skript('vicezelt-ui.js','AT3VICE').then(function(){window.AT3VICE.oeffnen({waren:function(){return WAREN},glad:function(){return GLAD},befehl:function(a,w){KERN.befehl(a,w)}})},function(x){console.warn('vicezelt-ui.js:',x)})}      // N15e4c
 function festKarte(e){if(!/[?&](n15e4c|n15e3b?)=0/.test(location.search)&&e.info&&e.info.kb&&e.info.id==='vice-tent'&&!e.info.haus&&e.info.baustelle==null){viceAuf();return true}      // N15e4c: Vice Tent → eigenes Fenster
  if(e.info&&e.info.kb&&!e.info.haus&&e.info.baustelle==null&&window.AT3LUDUSB&&AT3LUDUSB.karte(e.info,{el:$('karte'),esc:esc,glad:GLAD,name:OBJTXT[e.art+'.name']?OBJTXT[e.art+'.name'].replace(/ [ENW]$/,''):e.info.id,medicus:function(){medicusKarte()},markt:function(i){MK.rev=null;MK.i=i;marktKarte()}})){window.AT3SPIEL.angetippt='ludusbau';return true}      // B4: Training Yard, Infirmary, Armoury, Cells
+if(e.art==='apotheker-figur'&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15f: Apotheker antippen → Rezepturfenster
 if(!/[?&]n15e3b?=0/.test(location.search)&&e.info&&e.info.kb&&e.info.id==='apothecary-stall'&&!e.info.haus&&e.info.baustelle==null&&window.AT3APOUI){window.AT3APOUI.oeffnen(true);return true}      // N15e3b: Apotheke im Park → Rezepturfenster
 if(!N12K3C_AUS&&e.info&&e.info.kb&&(e.info.id==='menagerie'||e.info.id==='beastrium')&&!e.info.haus){objektKarte(e.art);return true}      // N12k3c2: Tierschau des Parks (auch First Person)
 if(e.info&&e.info.lp){objektKarte(e.art);return true}if(!N12K4C_AUS&&e.info&&e.info.kb&&(e.info.id==='arena-bath'||e.info.id==='massage')&&!e.info.haus){objektKarte(e.art);return true}if(!N12K6_AUS&&e.info&&e.info.kb&&e.info.id==='slave-market'&&!e.info.haus){marktKarte();return true}if(!N12I2_AUS&&e.info&&e.info.kb&&e.info.id==='park-theatre'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K2C_AUS&&e.info&&e.info.kb&&e.info.id==='racetrack'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K1C_AUS&&e.info&&e.info.kb&&e.info.id==='fighting-pit'&&!e.info.haus){objektKarte(e.art);return true}if(!N12K5C_AUS&&e.info&&e.info.kb&&e.info.id==='hall-of-dead'&&!e.info.haus){objektKarte(e.art);return true}      // N12k5c      // N12k2c1, N12k1c      // N12i2a: Theater des Parks → Objektkarte mit Show      // N12k6: Sklavenmarkt des Parks = Marktfenster aus G9c1 · N12k4c1: Bad und Massage mit eigener Objektkarte

@@ -1,0 +1,115 @@
+{
+ "format": "at3-text",
+ "sprache": "en",
+ "quelle": "N15f (07.12.2026): Apotheker im Arena-Park. Sprüche und Namen sind Vorschläge (Regel 11). Stoffe abstrakt, keine Wirkung, keine Mengen.",
+ "texte": {
+  "apk.name": "Lucretius Mendax",
+  "apk.titel": "Apothecary. Doctor of nothing in particular.",
+  "apk.alt.1": "Old Mendax",
+  "apk.alt.2": "The Tonic Man",
+  "apk.info": "Runs the apothecary stall in your park. Mixes things into other things and gives them comforting names. Has outlived most of his regulars.",
+  "apk.stimme.apothecary": "Apothecary",
+  "apk.stimme.narrator": "Narrator",
+  "apk.weiter": "Go on",
+  "apk.intro.1": "A thin man in a stained green robe sniffs your stall, then you, and seems equally disappointed.",
+  "apk.intro.2": "Lucretius Mendax. Apothecary. My diplomas burned in a fire. So did the examining board, as it happens.",
+  "apk.intro.3": "The trade is simple. One forbidden thing, one harmless thing, and a name your grandmother would trust.",
+  "apk.intro.4": "Opium is a crime. Opium in honey, called Widow's Calm, is medicine. The law reads labels. It never reads bottles.",
+  "apk.intro.5": "He taps a row of jars. Some of the labels have been scraped off so often they are mostly scratches.",
+  "apk.intro.6": "When a magistrate bans a name, we change the name. When he bans the new name, we change it again. He gets tired first. They always do.",
+  "apk.intro.7": "I sell at the counter here, my runners sell in the nearest towns. Free samples are not charity. They are an investment in returning faces.",
+  "apk.intro.8": "He smiles. It is the smile of a man who has never once tasted his own product."
+ },
+ "sprueche": {
+  "gruss.apothecary": [
+   "Ah, the proprietor. Healthy as ever, I see. Pity. Good for you, bad for business.",
+   "Come in. Touch nothing. The green jar especially.",
+   "Business is steady. Customers are less steady, but that is rather the point.",
+   "Back again? People always come back. That is the whole model.",
+   "I would offer you a tonic, but I like you too much. Moderately much."
+  ],
+  "warten.apothecary": [
+   "I counted my regulars this morning. Then I counted them again. One fewer. Natural causes, I am sure.",
+   "Quiet day. I relabelled the poison. Twice. It sells better as Grandmother's Evening.",
+   "If you are going to stand there, at least look ill. It reassures the customers.",
+   "Somewhere a magistrate is writing a ban. Somewhere I am writing a new label. It is almost romantic."
+  ],
+  "leer.apothecary": [
+   "Empty shelves. A shop without a recipe is just a man in a robe. Give me a name and something to hide in it.",
+   "Nothing brewing. I have started talking to the mortar. It is a good listener. Very ground."
+  ],
+  "rezept.apothecary": [
+   "{recipe}. {drug} in {carrier}. It sounds like a lullaby. That is the idea.",
+   "{recipe}, bottled. If anyone asks, it is for coughs. Everyone has a cough eventually.",
+   "A fine name, {recipe}. Nobody bans what they would give their mother.",
+   "{drug}, softened with {carrier}, and a label in a kindly hand. The law has never met a kindly hand it did not trust."
+  ],
+  "absetzen.apothecary": [
+   "{recipe} retired. Like a racehorse. Or a witness.",
+   "Off the shelf with {recipe}. We will speak of it no more. Neither will the customers, mostly.",
+   "{recipe} is gone. Its regulars will look for it. Then they will look for us."
+  ],
+  "abgelehnt.apothecary": [
+   "That name will not do. It sounds like what it is. The trick is to sound like what it is not.",
+   "No, no. A label must lie gently. Yours shouts.",
+   "Rejected. Even I have standards. Small, flexible ones, but standards."
+  ],
+  "bann.apothecary": [
+   "{town} has banned {recipe}. Splendid. They have noticed us. Now we become someone else.",
+   "{recipe} is outlawed in {town}. I shall miss the name. Not the mixture, that stays.",
+   "A ban in {town}. The magistrate there reads labels. Let us write him a new one.",
+   "They banned {recipe} in {town}. The same mixture under a new name will smell faintly familiar there. Faintly."
+  ],
+  "verkauf.apothecary": [
+   "The runners brought back {gold} gold. And one fewer runner. He tasted the merchandise.",
+   "{gold} gold from the towns. Health is priceless, so we charge what we like.",
+   "{gold} gold. People pay well to feel nothing in particular."
+  ],
+  "theke.apothecary": [
+   "{n} doses sold at the counter today. Your visitors cheer louder now. Some of them at walls.",
+   "{n} doses over the counter. The arena crowd is a loyal crowd. Medically loyal.",
+   "{n} sold here in the park. I give them a spoon and a smile. They give me the rest."
+  ],
+  "proben.apothecary": [
+   "{gold} gold of free samples handed out. The first one is always free. The second one has a price. The tenth one has a mortgage.",
+   "Samples gone, {gold} gold worth. Generosity is the cruellest marketing.",
+   "Free samples again. {gold} gold of kindness. Kindness is very habit forming."
+  ],
+  "gekippt.apothecary": [
+   "{town} has lifted the {drug} ban. Law is a door. Gold is the hinge.",
+   "{drug} is legal again in {town}. Someone bought a new roof. We bought the law underneath it."
+  ],
+  "rivale.apothecary": [
+   "The rival in {town} has closed. Honest poisoning, they said. I always found that phrase redundant.",
+   "Competition in {town} removed. I sent flowers. Out of habit I put something in the water."
+  ],
+  "droge.0.apothecary": [
+   "Opium. The aristocrat of the shelf. Expensive, patient, and very good at keeping customers.",
+   "Opium. Magistrates fear it, grandmothers swear by it. We sell to both."
+  ],
+  "droge.1.apothecary": [
+   "Hashish. Cheap, cheerful, and nobody can remember where they bought it. Ideal.",
+   "Hashish. The customers are slow to complain. Slow to do anything, really."
+  ],
+  "droge.2.apothecary": [
+   "Henbane. A weed from the ditch with ambitions. Handle it like a relative you owe money.",
+   "Henbane. Grows by graveyards. I find that reassuring. Saves on delivery."
+  ],
+  "droge.3.apothecary": [
+   "Mandrake. It screams when you pull it up, they say. So do the customers when we run out.",
+   "Mandrake. Old, rare, and full of folklore. Folklore sells. Ask any priest."
+  ],
+  "traeger.0.apothecary": [
+   "Wine. Everyone trusts wine. That is its whole tragedy.",
+   "In wine it is a drink, not a drug. The difference is purely legal and entirely profitable."
+  ],
+  "traeger.1.apothecary": [
+   "Honey. Nothing sweet was ever banned. A gentle disguise, slow to arouse suspicion.",
+   "Honey. Children like it. Magistrates like it. Nobody looks twice at honey."
+  ],
+  "traeger.2.apothecary": [
+   "Olive oil. Rubbed on, not swallowed, officially. Officially is my favourite word.",
+   "Oil. It sells, but the town notices. Oil leaves stains. So does curiosity."
+  ]
+ }
+}

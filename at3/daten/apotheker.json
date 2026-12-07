@@ -1,0 +1,58 @@
+{
+ "format": "at3-apotheker",
+ "version": 1,
+ "quelle": "N15f (07.12.2026, E34; Fahrplan Phase N). Der Apotheker als echte Figur in Gladiatorenoptik (Regel 22), wie der Baumeister (N12f2a) und Schmied/Beastmaster in 1.0 (Regel 17). Eine Stimme und der Erzähler. Alle Namen, Farben, Stimmwerte und Abstände sind Vorschläge (Regel 11). Texte englisch in sprache/apotheker-en.json; Stoffe abstrakt, Wirkung nie beschrieben.",
+ "vorschlag": true,
+ "figur": {
+  "id": "at3-apotheker",
+  "name": "apk.name",
+  "titel": "apk.titel",
+  "alternativen": ["apk.alt.1", "apk.alt.2"],
+  "alter": 63,
+  "groesse": 171,
+  "gewicht": 58,
+  "muskel": 20,
+  "fett": 12,
+  "aussehen": { "skin": "#c9a58c", "shade": "#97735f", "hair": "#8f8b80", "style": 9, "beard": 5, "cloth": "#5b6538", "voice": 0.82 },
+  "beschreibung": "apk.info"
+ },
+ "stimmen": {
+  "apothecary": { "name": "apk.stimme.apothecary", "tonhoehe": 0.86, "tempo": 0.88 }
+ },
+ "anlaesse": {
+  "gruss":      { "stimmen": ["apothecary"], "text": "Fenster geöffnet, nichts Neues" },
+  "warten":     { "stimmen": ["apothecary"], "text": "Fenster geöffnet, Leerlauf, höchstens alle abstand Sekunden", "abstand": 45 },
+  "leer":       { "stimmen": ["apothecary"], "text": "Fenster geöffnet, keine aktive Rezeptur" },
+  "rezept":     { "stimmen": ["apothecary"], "text": "Neue Rezeptur gebraut ({recipe}, {drug}, {carrier})" },
+  "absetzen":   { "stimmen": ["apothecary"], "text": "Rezeptur abgesetzt ({recipe})" },
+  "abgelehnt":  { "stimmen": ["apothecary"], "text": "Name der Rezeptur abgelehnt (Namensprüfung)" },
+  "bann":       { "stimmen": ["apothecary"], "text": "Ein Ort bannt den Namen einer Rezeptur ({recipe}, {town}), Katz und Maus" },
+  "verkauf":    { "stimmen": ["apothecary"], "text": "Läufer haben verkauft ({gold})" },
+  "theke":      { "stimmen": ["apothecary"], "text": "Thekenverkauf im Park ({n})" },
+  "proben":     { "stimmen": ["apothecary"], "text": "Gratisproben verteilt ({gold})" },
+  "gekippt":    { "stimmen": ["apothecary"], "text": "Bann per Bestechung gekippt ({town}, {drug})" },
+  "rivale":     { "stimmen": ["apothecary"], "text": "Konkurrenz angeschwärzt und geschlossen ({town})" },
+  "droge.0":    { "stimmen": ["apothecary"], "text": "Stellt Opium vor (Auswahl im Fenster)" },
+  "droge.1":    { "stimmen": ["apothecary"], "text": "Stellt Hashish vor" },
+  "droge.2":    { "stimmen": ["apothecary"], "text": "Stellt Henbane vor" },
+  "droge.3":    { "stimmen": ["apothecary"], "text": "Stellt Mandrake vor" },
+  "traeger.0":  { "stimmen": ["apothecary"], "text": "Stellt den Träger Wine vor" },
+  "traeger.1":  { "stimmen": ["apothecary"], "text": "Stellt den Träger Honey vor" },
+  "traeger.2":  { "stimmen": ["apothecary"], "text": "Stellt den Träger Olive Oil vor" }
+ },
+ "vorrang": ["bann", "abgelehnt", "rivale", "gekippt", "rezept", "absetzen", "proben", "theke", "verkauf"],
+ "platzhalter": ["{name}", "{recipe}", "{drug}", "{carrier}", "{town}", "{gold}", "{n}"],
+ "vorstellung": [
+  { "wer": "narrator",   "text": "apk.intro.1" },
+  { "wer": "apothecary", "text": "apk.intro.2" },
+  { "wer": "apothecary", "text": "apk.intro.3" },
+  { "wer": "apothecary", "text": "apk.intro.4" },
+  { "wer": "narrator",   "text": "apk.intro.5" },
+  { "wer": "apothecary", "text": "apk.intro.6" },
+  { "wer": "apothecary", "text": "apk.intro.7" },
+  { "wer": "narrator",   "text": "apk.intro.8" }
+ ],
+ "vorstellung_ms": 1800,
+ "figur_neben_bude": "seitlich der Theke am Weg (gebaeuderegeln.js plan: seitlich[0]), Vorschlag",
+ "grenzen": { "zeichen": 150 }
+}
