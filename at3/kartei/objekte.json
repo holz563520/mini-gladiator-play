@@ -66450,6 +66450,60 @@
    "name": "Haldmere Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-haldmere-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-sophron-vorn",
+   "version": 1,
+   "typ": 42100,
+   "kat": "anlage",
+   "name": "Grand Academy of Sophron",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sophron-vorn.json"
+  },
+  {
+   "id": "hauptstadt-sophron-hinten",
+   "version": 1,
+   "typ": 42101,
+   "kat": "anlage",
+   "name": "Grand Academy of Sophron N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sophron-hinten.json"
+  },
+  {
+   "id": "hauptstadt-sophron-vorn-i",
+   "version": 1,
+   "typ": 42102,
+   "kat": "anlage",
+   "name": "Grand Academy of Sophron E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sophron-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-sophron-hinten-i",
+   "version": 1,
+   "typ": 42103,
+   "kat": "anlage",
+   "name": "Grand Academy of Sophron W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sophron-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-sophron-banner-ohne",
+   "version": 1,
+   "typ": 42104,
+   "kat": "anlage",
+   "name": "Sophron Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sophron-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-sophron-banner-ohne-i",
+   "version": 1,
+   "typ": 42105,
+   "kat": "anlage",
+   "name": "Sophron Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sophron-banner-ohne-i.json"
   }
  ]
 }

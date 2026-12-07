@@ -1384,6 +1384,7 @@ var KOENIGSPALAST={s:15,hoch:150};
 var HAUPTSTADT_AN=true,HAUPTSTADT={velarian:{bild:'hauptstadt-velarian'},
  thalassine:{bild:'hauptstadt-thalassine'}};   // N6f2
 HAUPTSTADT.haldmere={bild:'hauptstadt-haldmere'};   // N6f8 Barley Crown of Haldmere
+HAUPTSTADT.sophron={bild:'hauptstadt-sophron'};   // N6f3 Academies of Sophron
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;
