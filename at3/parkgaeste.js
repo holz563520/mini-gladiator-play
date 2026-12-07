@@ -17,6 +17,14 @@ var B_HIN=1, B_SCHLANGE=2;      // Zustände wie besucher.js (gehen bzw. stehen;
 var GEH=0, ANSTEHEN=1, IM_HAUS=2, STEHT=3, GEHT_HEIM=4, IM_THEATER=5;      // N12i1b: im Theater sichtbar (theatergaeste.js)
 var D_ESSEN=1, D_TRINKEN=2, D_LATRINE=4, D_ATTR=8;
 var AUS=!!(root.location&&/[?&]sb1b=0/.test(root.location.search||''));
+// BW2 (BEWEGUNG_FAHRPLAN.md): Gemüt, Gangart mit echtem Tempo, Pausen (stehen, umschauen, ausruhen, staunen, warten), kleine Umwege. Nur Darstellung des Parkbetriebs wie der Rest
+// dieser Datei: z.pbt wird nur gelesen, nichts gespeichert. Gemüt nach den Regeln von crowdledger.js (Murren → grantig/wütend, Schlange → ungeduldig, Vorstellung gesehen → froh),
+// dazu müde gegen Ende, berauscht nach Beer Tent oder Vice Tent, kurz begeistert nach der Vorstellung. Gangwort in Feld 7 der Meldung (dir | wort << 4, gang.js wort).
+// Zahlen Vorschläge (Regel 11). Notausschalter ?bw2=0 (aus auch mit ?bw0=0, ohne Gangbaukasten keine Gangarten).
+var BW2AUS=!!(root.location&&/[?&]bw[02]=0/.test(root.location.search||''));
+var PAUSE=6, ABSCHNITT=6, MUEDE_AB=70, MUEDE_P=45, BEGEISTERT_P=25, BEGEISTERT_T=600, RAUSCH_P=30, RAUSCH_VON=1200, RAUSCH_BIS=2400, VICE_P=60, UMWEG_P=12, UMWEG_TORKEL=35, RAND=64;
+var GGM=null;function GG(){if(GGM)return GGM;if(root.AT3GANG)return GGM=root.AT3GANG;if(typeof module!=='undefined'&&module.exports)return GGM=require('./gang.js');try{importScripts('gang.js'+((root.location&&root.location.search)||''))}catch(e){return null}return GGM=root.AT3GANG||null}
+function bw2(){return !BW2AUS&&!!GG()}
 var DX=[1,0,-1,0], DY=[0,1,0,-1];
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 // N12i1b: Theatergäste gehen sichtbar zu ihrem Platz (theatergaeste.js, nur Weltkern). hinein() statt IM_HAUS; Notausschalter ?n12i1b=0
@@ -45,7 +53,7 @@ function dx1(a,b){var d=b-a;return d>1?d-WX:d<-1?d+WX:d}
 function richtung(dx,dy){return dx>0?0:dx<0?3:dy>0?1:2}
 function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}      // wie parkbetrieb.js
 function key(X,Y){return Y*WX+X}
-function neu(){return{sig:'',n:0,FX:null,FY:null,Q:null,NB:null,M:null,poi:[],dist:[],tor:-1,attr:{},bude:{},bummel:[],fig:new Map(),tick:-1,gi:null,giT:-1,ms:0}}
+function neu(){return{sig:'',n:0,FX:null,FY:null,Q:null,NB:null,M:null,poi:[],dist:[],tor:-1,attr:{},bude:{},bummel:[],fig:new Map(),tick:-1,gi:null,giT:-1,ms:0,nah:null}}
 var S=neu();
 
 // ── Wegnetz des Parks: fertige Wegfelder des Komplettbaus ohne Dienstweg (Klasse 3); Queue Path (Belag 5) gesondert ──
@@ -73,7 +81,9 @@ function ziele(z){var k=z.kb,B=BAU(),P=PBT().park(z),i,j;S.poi=[];S.dist=[];S.at
   lin.reverse();S.attr[a]={ein:poi(e),aus:poi(o),lin:lin}});
  ['essen','trinken','latrine'].forEach(function(g){P.bud[g].forEach(function(a){var b=k.bauten[a];var f=neben(um(k.x0+b.x),k.y0+b.y,b.w,b.h,false);if(f>=0)S.bude[g].push(poi(f))})});
  var frei=[];for(i=0;i<S.n;i++)if(!S.Q[i])frei.push(i);
- for(j=0;j<BUMMEL&&frei.length;j++)S.bummel.push(poi(frei[h100(z.seed>>>0,j,'pg')%frei.length]))}
+ for(j=0;j<BUMMEL&&frei.length;j++)S.bummel.push(poi(frei[h100(z.seed>>>0,j,'pg')%frei.length]));
+ // BW2: Wegfelder bis 2 Felder um eine Attraktion: wer dort pausiert, staunt (einmal je Parkstand, Kosten nach Gebäudefläche)
+ S.nah=new Uint8Array(S.n);P.attr.forEach(function(a){var b=k.bauten[a];if(!b)return;for(var yy=b.y-2;yy<b.y+b.h+2;yy++)for(var xx=b.x-2;xx<b.x+b.w+2;xx++){var q=S.M.get(key(um(k.x0+xx),k.y0+yy));if(q!=null&&!S.Q[q])S.nah[q]=1}})}
 // Abstandskarte zu einem Ziel (Breitensuche über die Parkwege ohne Queue Path), erst wenn ein Gast sie braucht, höchstens eine neue je Takt
 var neuDiesenTakt=0;
 function dist(p){var D=S.dist[p];if(D)return D;if(neuDiesenTakt>0)return null;neuDiesenTakt++;
@@ -88,7 +98,21 @@ function pruefen(z){var sig=signatur(z);if(sig===S.sig)return;var alt=S.FX?{FX:S
 function gaeste(z){var t=z.pbt,M=new Map(),V=7;if(t)for(var i=0;i<t.v.length;i+=V)M.set(t.v[i],i);return M}
 function neuFigur(z,t,o){var id=t.v[o],alt=z.tick-t.v[o+1]>40,s=h100(z.seed>>>0,id,'pf');
  var f=alt&&S.bummel.length?S.poi[S.bummel[s%S.bummel.length]]:S.poi[S.tor];
- return{id:id,typ:t.v[o+4],f:f,n:-1,t:z.tick,tp:16+s%9,ziel:-1,mode:GEH,bis:0,erl:0,k:0,a:-1,dir:1,rot:(s>>>8)&3}}
+ var v={id:id,typ:t.v[o+4],f:f,n:-1,t:z.tick,tp:16+s%9,ziel:-1,mode:GEH,bis:0,erl:0,k:0,a:-1,dir:1,rot:(s>>>8)&3,
+  gm:0,pz:0,ga:-1,tat:0,tq:16+s%9,w:0,ab:0,uw:0,rz:0,bg:0,bd:0,sd:3,tl:60,hs:0};
+ var G=GG();if(G){var kn=KENNUNG+(id&0x3fffffff),h=G.streu(kn,77,0);v.sd=G.STAND_TYP[((v.typ*3+id%3)%60)%20];v.tl=h%100;v.hs=(h>>>10)%100}      // Stand und Talent wie die Karte (gang.js gangVon), damit Tempo und Bild zusammenpassen
+ return v}
+// ── BW2: Gemüt (0–7 wie gang.js) aus den Merkbits des Betriebs, Gangart und Tempo; nur ganze Zahlen, gleich auf jedem Gerät ──
+function murren(f){var n=0;f=(f>>8)&255;while(f){n+=f&1;f>>=1}return n}      // wie crowdledger.js bits
+function gemuet(z,v,t,o){if(o==null)return v.gm;var f=t.v[o+3],m=murren(f),seed=z.seed>>>0,ab=t.v[o+1],p=(z.tick-ab)*100/Math.max(1,t.v[o+2]-ab);
+ if(m>=2)return 5;if(m===1)return 4;
+ if(v.rz>z.tick||((f&64)&&h100(seed,v.id,'vz')%100<VICE_P))return 7;      // Vice Tent (parkbetrieb F_VZ): was dort verkauft wird, steht nicht auf dem Schild
+ if(t.v[o+5]>=0)return 3;
+ if(v.bg>z.tick)return 2;
+ if(p>=MUEDE_AB&&h100(seed,v.id,'mu')%100<MUEDE_P)return 6;
+ return(f&16)?1:0}
+function gangart(v){var G=GG(),g=G.gangWahl({stand:v.sd,talent:v.tl,alter:30,hp:100,gm:v.gm,rausch:v.gm===7});return g===0&&!v.gm&&v.hs<45?1:g}      // ruhige Gäste schlendern teils (wie die Karte)
+function tempo(v){var G=GG();v.ga=gangart(v);v.tq=Math.max(8,Math.round(v.tp*100/G.GANG[v.ga].tempo))}
 function wahl(z,v,t,o){var seed=z.seed>>>0,g3=t.v[o+3],a=t.v[o+5],ab=t.v[o+1],p=(z.tick-ab)*100/Math.max(1,t.v[o+2]-ab),Pb=PBT();
  if(a>=0&&S.attr[a]){v.a=a;return S.attr[a].ein}
  if(!(v.erl&D_ATTR)&&(g3&16)&&v.a>=0&&S.attr[v.a])return S.attr[v.a].ein;      // Vorstellung lief, bevor er ankam: trotzdem hinein
@@ -101,21 +125,36 @@ function ankommen(z,v,t,o){var f=v.f;
  for(var k in S.attr){var A=S.attr[k];if(S.poi[A.ein]!==f)continue;
   if(a>=0&&+k===a){v.mode=ANSTEHEN;v.a=a;return}
   if((t.v[o+3]&16)&&!(v.erl&D_ATTR)&&v.a===+k){v.erl|=D_ATTR;hinein(z,v);return}}
- ['essen','trinken','latrine'].forEach(function(gr,i){if(v.mode!==GEH)return;var bit=[D_ESSEN,D_TRINKEN,D_LATRINE][i];if(!(v.erl&bit)&&S.bude[gr].some(function(p){return S.poi[p]===f})){v.erl|=bit;v.mode=STEHT;v.bis=z.tick+STEH}});
- if(v.mode===GEH){v.ziel=-1;v.k++;if(S.bummel.indexOf(S.poi.indexOf(f))>=0){v.mode=STEHT;v.bis=z.tick+40+h100(z.seed>>>0,v.id,'s'+v.k)%160}}}      // am Schlenderpunkt kurz stehen
+ ['essen','trinken','latrine'].forEach(function(gr,i){if(v.mode!==GEH)return;var bit=[D_ESSEN,D_TRINKEN,D_LATRINE][i];if(!(v.erl&bit)&&S.bude[gr].some(function(p){return S.poi[p]===f})){v.erl|=bit;v.mode=STEHT;v.bis=z.tick+STEH;
+   v.pz=5;v.bd=[7,8,6][i];if(i===1&&bw2()&&h100(z.seed>>>0,v.id,'rz')%100<RAUSCH_P)v.rz=z.tick+STEH+RAUSCH_VON+h100(z.seed>>>0,v.id,'rd')%(RAUSCH_BIS-RAUSCH_VON)}});      // BW2: warten an der Theke (essen, trinken, Latrine: anstehen), Bier wirkt nach
+ if(v.mode===GEH){v.ziel=-1;v.k++;if(S.bummel.indexOf(S.poi.indexOf(f))>=0){v.mode=STEHT;v.bis=z.tick+40+h100(z.seed>>>0,v.id,'s'+v.k)%160;v.bd=0;v.pz=v.gm===6?3:S.nah&&S.nah[f]?4:2}}}      // am Schlenderpunkt kurz stehen · BW2: umschauen, Müde setzen sich, an der Attraktion staunen
+function ausDerVorstellung(z,v){if(bw2()&&h100(z.seed>>>0,v.id,'bg')%100<BEGEISTERT_P)v.bg=z.tick+BEGEISTERT_T}      // BW2: einer von vieren kommt begeistert heraus. Der Rest hat Blut gesehen und will jetzt Grütze
 function takt(z,v,t,o){
- if(v.mode===IM_THEATER){if(!DM(v)||DM(v).schritt(z,v,o==null)){v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1}else return}      // N12i1b: zurück am Tor = Ausgangshäuschen
- if(o==null&&v.mode!==GEHT_HEIM){v.mode=GEHT_HEIM;v.ziel=S.tor}      // vom Betrieb entlassen: zum Eingang und weg
+ if(v.mode===IM_THEATER){if(!DM(v)||DM(v).schritt(z,v,o==null)){v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1;ausDerVorstellung(z,v)}else return}      // N12i1b: zurück am Tor = Ausgangshäuschen
+ if(o==null&&v.mode!==GEHT_HEIM){v.mode=GEHT_HEIM;v.ziel=S.tor;v.pz=0;v.bd=0}      // vom Betrieb entlassen: zum Eingang und weg
  if(v.mode===ANSTEHEN){var a=t.v[o+5];if(a>=0)return;if(t.v[o+3]&16&&!(v.erl&D_ATTR)){v.erl|=D_ATTR;hinein(z,v);return}v.mode=GEH;v.ziel=-1;v.f=S.poi[S.attr[v.a]?S.attr[v.a].ein:S.tor]}
- if(v.mode===IM_HAUS){if(z.tick<v.bis)return;v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1}
- if(v.mode===STEHT){if(z.tick<v.bis)return;v.mode=GEH;v.ziel=-1}
+ if(v.mode===IM_HAUS){if(z.tick<v.bis)return;v.mode=GEH;v.f=S.poi[S.attr[v.a]?S.attr[v.a].aus:S.tor];v.n=-1;v.ziel=-1;v.a=-1;ausDerVorstellung(z,v)}
+ if(v.mode===STEHT){if(z.tick<v.bis)return;v.mode=GEH;v.ziel=-1;v.pz=0;v.bd=0}
+ if(v.mode===PAUSE){if(z.tick<v.bis&&!ruft(v,t,o))return;v.mode=GEH;v.pz=0}      // BW2: Pause vorbei, oder die Schlange ruft (dann sofort weiter, niemand verpasst etwas)
  if(v.mode===GEH&&o!=null&&!(z.tick%SEK)){var a2=t.v[o+5];if(a2>=0&&S.attr[a2]&&v.ziel!==S.attr[a2].ein){v.ziel=S.attr[a2].ein;v.a=a2}}      // umlenken, sobald er ansteht
- if(v.n>=0){if(z.tick-v.t<v.tp)return;v.f=v.n;v.n=-1;v.t=z.tick}
+ var neuF=false;if(v.n>=0){if(z.tick-v.t<v.tq)return;v.f=v.n;v.n=-1;v.t=z.tick;neuF=true}
  if(v.ziel<0)v.ziel=wahl(z,v,t,o);if(v.ziel<0)return;
  var D=dist(v.ziel);if(!D)return;if(D[v.f]<0){v.f=S.poi[v.ziel]}      // nicht erreichbar (abgeschnitten): hingestellt
  if(v.f===S.poi[v.ziel]){ankommen(z,v,t,o);return}
- for(var k=0;k<4;k++){var d=(k+v.rot)&3,nb=S.NB[v.f*4+d];if(nb>=0&&D[nb]>=0&&D[nb]===D[v.f]-1){v.n=nb;v.t=z.tick;v.dir=richtung(dx1(S.FX[v.f],S.FX[nb]),S.FY[nb]-S.FY[v.f]);return}}
+ var B2=bw2();if(B2){v.gm=gemuet(z,v,t,o);tempo(v);if(neuF&&pause(z,v,t,o))return}else v.tq=v.tp
+ for(var k=0;k<4;k++){var d=(k+v.rot)&3,nb=S.NB[v.f*4+d];if(nb>=0&&D[nb]>=0&&D[nb]===D[v.f]-1){if(B2)nb=umweg(z,v,D,nb);v.n=nb;v.t=z.tick;v.dir=richtung(dx1(S.FX[v.f],S.FX[nb]),S.FY[nb]-S.FY[v.f]);return}}
  v.f=S.poi[v.ziel]}
+// BW2: ruft ihn etwas? (Schlange seiner Attraktion, Vorstellung lief und er war noch nicht drin, oder er ist entlassen.) Dann keine Pause
+function ruft(v,t,o){return o==null||t.v[o+5]>=0||((t.v[o+3]&16)&&!(v.erl&D_ATTR)&&v.a>=0&&!!S.attr[v.a])}
+// BW2: Pause je Wegabschnitt (ABSCHNITT Felder) über gang.js pauseWahl. Neben einer Attraktion wird aus Stehen und Umschauen Staunen; Staunen fern jeder Attraktion wird Umschauen
+function pause(z,v,t,o){if(v.mode!==GEH||++v.w<ABSCHNITT)return false;v.w=0;v.ab++;v.uw=0;if(ruft(v,t,o))return false;
+ var r=GG().pauseWahl(z.seed>>>0,v.id,v.ab,v.gm,v.sd),p=r.pz;if(!p)return false;var nah=S.nah&&S.nah[v.f];
+ if(nah&&(p===1||p===2))p=4;else if(!nah&&p===4)p=2;v.mode=PAUSE;v.pz=p;v.bis=z.tick+r.dauer;return true}
+// BW2: kleiner Umweg beim Schlendern, Schlurfen und Torkeln: höchstens einer je Abschnitt, erst seitlich (gleich weit), sonst ein Feld zurück; nur über Parkwege ohne Queue Path
+function umweg(z,v,D,nb){var ga=v.ga;if(v.uw||!(ga===1||ga===5||ga===8)||D[v.f]<4)return nb;v.uw=1;
+ if(h100(z.seed>>>0,v.id,'uw'+v.ab)%100>=(ga===8?UMWEG_TORKEL:UMWEG_P))return nb;var sei=-1,zur=-1;
+ for(var d=0;d<4;d++){var q=S.NB[v.f*4+d];if(q<0||D[q]<0||S.Q[q])continue;if(D[q]===D[v.f]&&sei<0)sei=q;else if(D[q]===D[v.f]+1&&zur<0)zur=q}
+ return sei>=0?sei:zur>=0?zur:nb}
 function schritt(z){if(AUS||!z||!z.kb||!z.kb.stufe||!z.pbt||!PBT()||!BAU()||!z.bau){if(S.fig.size)S.fig.clear();return}
  if(S.tick===z.tick)return;var t0=Date.now();pruefen(z);if(!S.n){S.fig.clear();return}
  var spring=S.tick<0||z.tick<S.tick||z.tick-S.tick>200;S.tick=z.tick;neuDiesenTakt=0;
@@ -131,19 +170,26 @@ function lage(z,v){if(v.mode===IM_THEATER&&v.th)return DM(v).lage(z,v);      // 
  if(v.mode===ANSTEHEN&&S.attr[v.a]){var A=S.attr[v.a],Q=z.pbt.q[v.a]||[],qi=Q.indexOf(v.id),L=A.lin;
   if(qi>=0&&L.length&&(qi>>1)<L.length){var c=L[qi>>1],nx=(qi>>1)+1<L.length?L[(qi>>1)+1]:c;px=S.FX[c]*256+128+(qi&1)*dx1(S.FX[c],S.FX[nx])*128;py=S.FY[c]*256+128+(qi&1)*(S.FY[nx]-S.FY[c])*128;
    var pv=(qi>>1)>0?L[(qi>>1)-1]:c;if(pv!==c)dir=richtung(dx1(S.FX[c],S.FX[pv]),S.FY[pv]-S.FY[c])}}
- else if(v.n>=0){var f=Math.min(256,Math.floor((z.tick-v.t)*256/v.tp));px+=dx1(X,S.FX[v.n])*f;py+=(S.FY[v.n]-Y)*f;st=B_HIN}
+ else if(v.n>=0){var f=Math.min(256,Math.floor((z.tick-v.t)*256/(v.tq||v.tp)));px+=dx1(X,S.FX[v.n])*f;py+=(S.FY[v.n]-Y)*f;st=B_HIN}
+ else if(v.mode===PAUSE&&v.pz===3){for(var d=0;d<4;d++){var dd=(d+v.rot)&3;if(S.NB[v.f*4+dd]<0){px+=DX[dd]*RAND;py+=DY[dd]*RAND;break}}}      // BW2: wer ausruht, setzt sich an den Wegrand (Seite ohne Weg), nicht mitten in den Strom
  if(px<0)px+=WX*256;else if(px>=WX*256)px-=WX*256;return[px,py,st,dir]}
 function meld(z,A){var n0=A&&A.length?A[0]|0:0,PR=(!AUS&&hatHalle(z)&&TFG()?TFG().priester(z):[]).concat(AUS?[]:smHaendler(z)).filter(function(p){return imFenster(z,p.x>>8,p.y>>8)});if(!AUS&&hatBad(z)&&BDG())PR=PR.concat(BDG().personal(z).filter(function(p){return imFenster(z,p.x>>8,p.y>>8)}));if(!AUS&&hatTierschau(z)&&TSG())PR=PR.concat(TSG().pfleger(z).filter(function(p){return imFenster(z,p.x>>8,p.y>>8)}));if(AUS||(!S.fig.size&&!PR.length))return A;var L=[];      // N12k5c: PR = Priester · N12k6: und Händler des Sklavenmarkts      // N12k4c1: dazu das Personal von Bad und Massage      // N12k3c2: und die Tierpfleger
  S.fig.forEach(function(v){if(v.mode===IM_HAUS||v.f<0)return;if(v.mode===IM_THEATER&&!(v.th&&DM(v).sicht(v)))return;if(!imFenster(z,S.FX[v.f],S.FY[v.f]))return;L.push(v)});
  if(!L.length&&!PR.length)return A;var R=new Int32Array(1+(n0+L.length+PR.length)*MELD);if(n0)R.set(A.subarray(1,1+n0*MELD),1);R[0]=n0+L.length+PR.length;
- for(var i=0;i<L.length;i++){var v=L[i],o=1+(n0+i)*MELD,p=lage(z,v);R[o]=KENNUNG+(v.id&0x3fffffff);R[o+1]=p[0];R[o+2]=p[1];R[o+3]=p[2];R[o+4]=(v.typ*3+v.id%3)%60;R[o+5]=-1;R[o+6]=p[4]|0;R[o+7]=p[3];R[o+8]=p[5]!=null?p[5]:-1}      // N12k5c: Feld 8 = Rolle in der Halle
+ var W2=bw2();
+ for(var i=0;i<L.length;i++){var v=L[i],o=1+(n0+i)*MELD,p=lage(z,v);R[o]=KENNUNG+(v.id&0x3fffffff);R[o+1]=p[0];R[o+2]=p[1];R[o+3]=p[2];R[o+4]=(v.typ*3+v.id%3)%60;R[o+5]=-1;R[o+6]=p[4]|0;R[o+7]=p[3]|(W2?wortVon(v)<<4:0);R[o+8]=p[5]!=null?p[5]:-1}      // N12k5c: Feld 8 = Rolle in der Halle
  for(var j=0;j<PR.length;j++){var q=PR[j],o2=1+(n0+L.length+j)*MELD;R[o2]=q.id;R[o2+1]=q.x;R[o2+2]=q.y;R[o2+3]=q.st;R[o2+4]=q.typ;R[o2+5]=-1;R[o2+6]=q.hoehe|0;R[o2+7]=q.dir;R[o2+8]=q.sp}
  return R}
-function zaehlen(){var c={alle:S.fig.size,gehen:0,schlange:0,drin:0,stehen:0,heim:0};S.fig.forEach(function(v){if(v.mode===ANSTEHEN)c.schlange++;else if(v.mode===IM_HAUS)c.drin++;else if(v.mode===IM_THEATER&&v.th&&v.th.tf){c.halle=(c.halle|0)+1;if(v.th.ph===1)c.stehenHalle=(c.stehenHalle|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.bd){c.bad=(c.bad|0)+1;if(v.th.ph===1)c.sitzenBad=(c.sitzenBad|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.ts){c.tierschau=(c.tierschau|0)+1;if(v.th.ph===1)c.stehenTierschau=(c.stehenTierschau|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.kg){c.grube=(c.grube|0)+1;if(v.th.ph===1)c.stehenGrube=(c.stehenGrube|0)+1}else if(v.mode===IM_THEATER){c.theater=(c.theater|0)+1;if(v.th&&v.th.ph===1)c.sitzen=(c.sitzen|0)+1}else if(v.mode===STEHT)c.stehen++;else if(v.mode===GEHT_HEIM)c.heim++;else c.gehen++});return c}
+// BW2: Gangwort je Gast (gang.js wort: Gemüt, Pause, Gangart, Tätigkeit; 0 bei Gästen in Theater und Co., die melden ihre Lage selbst)
+function wortVon(v){var G=GG(),m=v.mode;if(m===IM_THEATER||m===IM_HAUS)return 0;
+ if(m===ANSTEHEN)return G.wort(v.gm===4||v.gm===5?v.gm:3,5,v.ga,6);      // in der Schlange ist jeder ungeduldig, außer er war vorher schon sauer
+ if(m===STEHT||m===PAUSE)return G.wort(v.gm,v.pz,v.ga,v.bd);
+ return G.wort(v.gm,0,v.ga,m===GEHT_HEIM?11:0)}
+function zaehlen(){var c={alle:S.fig.size,gehen:0,schlange:0,drin:0,stehen:0,heim:0};S.fig.forEach(function(v){if(v.mode===ANSTEHEN)c.schlange++;else if(v.mode===IM_HAUS)c.drin++;else if(v.mode===IM_THEATER&&v.th&&v.th.tf){c.halle=(c.halle|0)+1;if(v.th.ph===1)c.stehenHalle=(c.stehenHalle|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.bd){c.bad=(c.bad|0)+1;if(v.th.ph===1)c.sitzenBad=(c.sitzenBad|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.ts){c.tierschau=(c.tierschau|0)+1;if(v.th.ph===1)c.stehenTierschau=(c.stehenTierschau|0)+1}else if(v.mode===IM_THEATER&&v.th&&v.th.kg){c.grube=(c.grube|0)+1;if(v.th.ph===1)c.stehenGrube=(c.stehenGrube|0)+1}else if(v.mode===IM_THEATER){c.theater=(c.theater|0)+1;if(v.th&&v.th.ph===1)c.sitzen=(c.sitzen|0)+1}else if(v.mode===STEHT)c.stehen++;else if(v.mode===PAUSE){c.pause=(c.pause|0)+1;c['pz'+v.pz]=(c['pz'+v.pz]|0)+1}else if(v.mode===GEHT_HEIM)c.heim++;else c.gehen++});return c}
 function figur(id){return S.fig.get(id)||null}
 function lageFeld(v){return v&&v.f>=0?[S.FX[v.f],S.FY[v.f]]:null}
 var PG={KENNUNG:KENNUNG,MELD:MELD,schritt:schritt,meld:meld,zaehlen:zaehlen,figur:figur,lageFeld:lageFeld,ist:function(id){return id>=KENNUNG},
  netz:function(){return{n:S.n,tor:S.tor>=0?S.poi[S.tor]:-1,attr:S.attr,bude:S.bude,bummel:S.bummel.length,ms:S.ms}},feld:function(i){return[S.FX[i],S.FY[i],S.Q[i]]},
- neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu();if(root.AT3KAMPFGRUBEGAESTE)root.AT3KAMPFGRUBEGAESTE.neu();if(root.AT3TOTENHALLEGAESTE)root.AT3TOTENHALLEGAESTE.neu();if(root.AT3SKLAVENMARKTGAESTE)root.AT3SKLAVENMARKTGAESTE.neu();if(root.AT3BADGAESTE)root.AT3BADGAESTE.neu();var TS=TSM||root.AT3TIERSCHAU;if(TS)TS.gaeste.neu()},an:function(x){AUS=!x}};
+ neu:function(){S=neu();var T=root.AT3THEATERGAESTE;if(T)T.neu();if(root.AT3RENNBAHNGAESTE)root.AT3RENNBAHNGAESTE.neu();if(root.AT3KAMPFGRUBEGAESTE)root.AT3KAMPFGRUBEGAESTE.neu();if(root.AT3TOTENHALLEGAESTE)root.AT3TOTENHALLEGAESTE.neu();if(root.AT3SKLAVENMARKTGAESTE)root.AT3SKLAVENMARKTGAESTE.neu();if(root.AT3BADGAESTE)root.AT3BADGAESTE.neu();var TS=TSM||root.AT3TIERSCHAU;if(TS)TS.gaeste.neu()},an:function(x){AUS=!x},bw2:function(x){BW2AUS=!x},PAUSE:PAUSE};      // BW2: bw2(false) wie ?bw2=0 (für Tests)
 if(typeof module!=='undefined'&&module.exports)module.exports=PG;else root.AT3PARKGAESTE=PG;
 })(typeof self!=='undefined'?self:this);
