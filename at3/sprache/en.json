@@ -439,7 +439,7 @@
   "person.auf.11": "Off to the arena. He walks like a man who has read the program.",
   "arena.titel": "Arena", "arena.zu": "The arena is still being raked.", "arena.frei": "No fight booked. The sand is waiting, and it is patient.",
   "arena.planen": "Plan a fight", "arena.betreten": "Enter the arena", "arena.absage": "Call it off", "arena.laedt": "The arena opens its gates …",
-  "arena.termin": "Day {tag}, noon: {s} {l}", "arena.termin.kurz": "Fight booked for day {tag} at noon.", "arena.kaempfer": "Fighting: {n}",
+  "arena.termin": "Day {tag}, noon: {s} {l}", "arena.termin.kurz": "Fight booked for day {tag} at noon.", "arena.kaempfer": "Fighting: {n}", "arena.loewe": "Against {n}, {e} · fighting value {k}",
   "arena.zu0": "They work until mid-morning, then walk over.", "arena.zu1": "They are on their way. {da} of {n} at the gate.", "arena.zu2": "The crowd is seated. {da} of {n} at the gate.", "arena.zu2.leer": "The stands are empty. {da} of {n} at the gate.",
   "arena.gebucht": "Fight booked for day {tag} at noon. The undertaker has been told, just in case.",
   "arena.sieg": "Victory. {g} gold for the purse, and the crowd goes home happy.", "arena.niederlage": "Defeat. {g} gold anyway; the crowd paid to watch, not to win.",

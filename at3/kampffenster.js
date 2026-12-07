@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='153f33f9';
+var BUILD='e8c24e95';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -85,9 +85,12 @@ var BUILD='153f33f9';
  window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;loewe(d.auftrag).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
- async function loewe(a){const q=location.search;if(!a||a.modus==='wahl'||/[?&]l3b?=0/.test(q))return;const L=a.modus==='kampf'?(a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]:[...((a.spec||{}).blue||[]),...((a.spec||{}).red||[])];
+ const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
+ // L3b2: Löwen als Gegner in der Arena (loewe-arena.js): Angebote bei der Auswahl, Kopfbild (neue Katze) bei Auswahl und Termin; ?l3b2=0 keine Löwenangebote
+ async function loeweArena(a){const q=location.search,mitL=((a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]).some(u=>u&&u.kind==='lion'),an=a.modus==='wahl'&&!/[?&]l3b2=0/.test(q);
+  try{await hole('loewe-arena');if(an||mitL){await hole('loewe-katze');for(const n of ['katze','katze-koepfe','katze-mini'])await hole('../'+n);}window.AT3LA.start({angebote:an});}catch(e){console.warn('L3b2',e);}}
+ async function loewe(a){const q=location.search;if(a&&a.modus)await loeweArena(a);if(!a||a.modus==='wahl'||/[?&]l3b?=0/.test(q))return;const L=a.modus==='kampf'?(a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]:[...((a.spec||{}).blue||[]),...((a.spec||{}).red||[])];
   if(!L.some(u=>u&&u.kind==='lion'))return;
-  const hole=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);});
   try{await hole('loewe-katze');const K=window.AT3LK,da={'tier-shots':'TIER_SHOTS','loewe-shots':'LOEWE_SHOTS'};for(const n of [...K.KERN,...K.BILD])if(!window[da[n]])await hole('../'+n);if(!K.start())throw Error('loewe-katze');window.Beasts.nahLoad=Promise.resolve();}catch(e){console.warn('L3b1',e);}}
 
  // ---------- Kampf genau wie arena-ui.js fight() (Kampfansicht des Spiels) ----------

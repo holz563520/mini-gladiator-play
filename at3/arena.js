@@ -158,8 +158,10 @@ function folgen(z,a,r,t,w){var tote=[],P=PERS();
  return tote}
 
 // ── An das Spiel ──
+// L3b2 (LOEWE_FAHRPLAN.md): gebuchte Löwen für die Arenakarte (Name, Beiname, Kampfwert, Kennung fürs Kopfbild); ohne Löwen null
+function loewen(t){var L=[];t.offer.enemy.forEach(function(u){if(u&&u.kind==='lion'&&u.L)L.push({id:String(u.L.id||'').slice(0,40),n:String(u.L.name||'?').slice(0,40),e:String(u.L.epithet||'').slice(0,60),k:+u.at3kw|0})});return L.length?L:null}
 function kurz(z){var a=z.gla,r=a&&a.ar;if(!r)return null;var t=r.termin;
- return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,pb:PBR()?PBR().kurz(z):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,sb25:r.gross&&r.anl&&anBau(z,r)&&!r.anl.offen?1:0,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length,vs:t.vs|0}:null}}
+ return{platz:r.platz,x:r.ax,y:r.ay,gross:r.gross|0,anlage:r.anl?ATT().kurz(r.anl):null,pb:PBR()?PBR().kurz(z):null,bes:r.gross&&r.bes?BES().kurz(r,z):null,letzt:r.letzt,da:r.da,leichen:r.leichen.map(function(l){return{id:l.id,x:l.x,y:l.y,name:l.name,ursache:l.ursache,her:l.her}}),gefallen:r.gef.length,sb25:r.gross&&r.anl&&anBau(z,r)&&!r.anl.offen?1:0,termin:t?{id:t.id,tag:t.tag,ruf:t.tag*TAG+RUF,kampf:t.tag*TAG+KAMPF,ids:t.ids.slice(),label:t.label,skulls:t.skulls,ort:t.ort,zu:t.zu,n:t.offer.enemy.length,vs:t.vs|0,lw:loewen(t)}:null}}
 function ortO(o){return{art:ART[o[1]],ortId:o[0],name:o[4],x:o[2],y:o[3]}}
 // B4: Lerntempo aus Training Yard und Armoury (Gebäudestufen von 1.0, ludusbauten.js), nur mit Park geladen
 function lernB4(z){if(!z.kb&&!z.prk)return null;if(!root.AT3LUDUSB){if(typeof module!=='undefined'&&module.exports)return require('./ludusbauten.js').lernen(z);

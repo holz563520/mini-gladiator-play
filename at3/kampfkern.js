@@ -139,7 +139,8 @@ function karten(w,M,B){
 KK.ZUSATZ_ARENA=['arena-calibration','arena-challenges','aufstellung-core','outside-leader'];
 function zusatzArena(){if(imWorker){if(!G.ARENA_CALIBRATION)importScripts('../arena-calibration.js?v='+v);zusatz();if(!G.Aufstellung)importScripts('../aufstellung-core.js?v='+v);
   if(!(G.MG&&G.MG.outsideLeader))importScripts('../outside-leader.js?v='+v);}
- if(!G.Aufstellung)throw new Error('aufstellung-core.js fehlt');}
+ if(!G.Aufstellung)throw new Error('aufstellung-core.js fehlt');
+ if(!G.AT3LA){if(KK.ladeLA)KK.ladeLA();else if(imWorker)importScripts('loewe-arena.js?v='+v);}if(G.AT3LA)G.AT3LA.start();}      // L3b2: Kampfwert gebuchter Löwen (A.kw, A.tracker)
 // L3: arena-beasts.js mischt seine Zähler in den eigenen Zufall des Abreißens (L1) und Gesichtabziehens (L4a); je Kampf auf null, sonst wäre ein gleicher
 // Auftrag mit Löwen nach einem anderen Kampf anders (Gleichheitsprobe, „nur Ergebnis“)
 function l3Null(){var BZ=G.Beasts;if(BZ){if(BZ.stats)BZ.stats={tears:0,snaps:0,rolls:0};if(BZ.skStats)BZ.skStats={flays:0,snaps:0,blocked:0,starts:0};}}

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='153f33f9', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e8c24e95', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1189,11 +1189,20 @@ function pbHtml(P){pbText();if(!PBT)return'';var T=PBT,L=[],h,i;
  var V=P.vor.slice(-2).reverse();for(i=0;i<V.length;i++){var v=V[i],X=T.vorschlag[v.idee];if(!X)continue;
   h+='<br><span>'+esc(pbFuell(T.bauhuette,{name:T.name}))+' '+esc(pbFuell(X[v.stimme]||X.builder,{n:v.n,bes:v.bes}))+'</span>'}
  if(V.length)h+='<br><span class="leise">'+esc(T.spaeter)+'</span>';return h}
+// L3b2 (LOEWE_FAHRPLAN.md): gebuchte Löwen mit Kopfbild (neue Katze, gleiches Fell wie im Kampf); Bilddateien erst, wenn ein Löwe gebucht ist
+var LWA=null,LWDA={'loewe-katze':function(){return window.AT3LK},'../katze':function(){return window.KATZE},'../katze-koepfe':function(){return window.KATZE&&KATZE.COATS&&KATZE.COATS.ocelot},
+ '../katze-mini':function(){return window.KATZE&&KATZE.mini},'loewe-arena':function(){return window.AT3LA}};
+function lwLaden(){return LWA||(LWA=Object.keys(LWDA).reduce(function(p,n){return p.then(function(){return new Promise(function(ok,no){if(LWDA[n]())return ok();
+ var s=document.createElement('script');s.src=n+'.js?v='+V;s.onload=ok;s.onerror=function(){LWA=null;no(new Error(n))};document.head.appendChild(s)})})},Promise.resolve()))}
+function lwHtml(T){if(!T.lw)return'';return T.lw.map(function(l){return'<br><span class="lw-zeile"><canvas data-lw="'+esc(l.id)+'" data-lwn="'+esc(l.n)+'" width="40" height="40" style="vertical-align:middle;margin-right:6px;background:#1b1712"></canvas>'+
+ esc(t('arena.loewe',{n:l.n,e:l.e,k:l.k}))+'</span>'}).join('')}
+function lwMalen(e){var C=e.querySelectorAll('canvas[data-lw]');if(!C.length)return;lwLaden().then(function(){[].forEach.call(C,function(c){var k=window.AT3LA&&AT3LA.kopf({id:c.dataset.lw,name:c.dataset.lwn},40,40);
+ if(k)c.getContext('2d').drawImage(k,0,0)})},function(x){console.warn('L3b2',x)})}
 function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['arena-sand.info']||'',T=A&&A.termin,h;window.AT3SPIEL.angetippt='arena';
  if(!A||!A.platz){e.textContent=t('arena.zu');return}
  if(A.gross&&A.anlage)info=OBJTXT[A.anlage.id+'.info']||info;
  h='<b>'+esc(t('arena.titel'))+'</b>'+(info&&!still?'<br><span class="leise">'+esc(info)+'</span>':'')+(A.gross&&A.anlage?'<br><span class="'+(A.anlage.offen?'leise':'schlecht')+'">'+esc(attZustand(A.anlage))+'</span>':'');      // AR1c1: offen/zu
- if(T)h+='<br>'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+'<br><span class="leise">'+esc(t('arena.kaempfer',{n:T.ids.map(personName).join(', ')}))+'</span><br><span class="leise">'+
+ if(T)h+='<br>'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+lwHtml(T)+'<br><span class="leise">'+esc(t('arena.kaempfer',{n:T.ids.map(personName).join(', ')}))+'</span><br><span class="leise">'+
   esc(t('arena.zu'+T.zu+sb12Leer(A,T),{da:A.da|0,n:T.ids.length}))+'</span>'+(A.bes?'<br><span class="'+(A.bes.ohne?'schlecht':'leise')+'">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br>'+(T.zu===2?'<button class="knopf klein" data-arena="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf klein" data-arena="ergebnis">'+esc(t('arena.nurerg'))+'</button> ':'')+'<button class="knopf klein" data-arena="absage">'+esc(t('arena.absage'))+'</button>';
  else h+='<br><span class="leise">'+esc(A.letzt?arenaLetzt(A.letzt):t('arena.frei'))+'</span>'+(A.bes&&A.bes.ende&&arenaZuschauer(A.bes)?'<br><span class="leise">'+esc(arenaZuschauer(A.bes))+'</span>':'')+'<br><button class="knopf klein" data-arena="wahl">'+esc(t('arena.planen'))+'</button>';
  if(SB25_AN&&A.gross&&A.anlage&&(T?T.vs:!A.anlage.offen))h+='<br><span class="schlecht">'+esc(sb25Zeile(A,T))+'</span>';      // SB25: Hinweis beim Buchen, Verschiebung beim Termin
@@ -1201,7 +1210,7 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
  if(A.gross&&A.anlage&&!A.anlage.offen){asvLaden();if(ASV)h+=ASV.knopf(A.anlage)}      // N12gb: Anschluss vorschlagen
  if(A.gross)h+=lgKnopf();      // N14b1: The Crowd Ledger
  if(A.gross&&A.pb)h+=pbHtml(A.pb);      // N12g2: Parkbericht und Vorschlag des Baumeisters (bis N12f2c hier statt am Plantisch)
- e.innerHTML=h;if(ASV)ASV.binden(e);[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
+ e.innerHTML=h;lwMalen(e);if(ASV)ASV.binden(e);[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
  if(!still)sprich(t('arena.titel')+'. '+(T?t('arena.termin.kurz',{tag:T.tag+1}):t('arena.frei')))}
 // SB25 (Spielbarkeit 3): Arena zu beim Buchen → Hinweis (wartet auf den Anschluss im Bau oder leere Ränge); verschobener Termin zeigt, wie oft. Notausschalter ?sb25=0.
 var SB25_AN=!/[?&]sb25=0/.test(location.search);
