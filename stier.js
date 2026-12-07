@@ -126,7 +126,18 @@ const SHAPES_BY={lidia:{},
   hornLen:34,hornThick:1.75,hornFwd:-1,hornUp:.42,hornOut:-.05,low:.18,nose:.3},
  // Kaffernbüffel: massige Vorhand, kurzer dicker Hals, Kopf tief; Hornschild über der Stirn, die Hörner fallen nach unten und haken nach oben und innen
  cape:{head:'cape',L:44,leg:.98,bulk:1.1,chest:1.14,rump:.98,wither:3,crest:.75,neck:12.5,neckW:1.1,headS:1.16,face:1,dewlap:.35,ear:1.25,tail:.98,legW:1.16,hoof:1.14,
-  hornLen:27.5,hornThick:1.75,hornFwd:-.75,hornUp:1.3,hornOut:-.1,hornDip:1.5,low:.1}};
+  hornLen:27.5,hornThick:1.75,hornFwd:-.75,hornUp:1.3,hornOut:-.1,hornDip:1.5,low:.1},
+ // ST17 Wildrind (Bauart G): Werte als Vorschlag, gemessen an Schulterhöhe, Hornlänge und Spannweite aus STIER_SORTEN.md. Wolle an der Vorderhand über die Fellfarbe wool (Stier und Ochse);
+ // shdC Lage des Schulterbuckels am Rumpf (ohne Angabe 0,9), beim Gaur ein langer Muskelkamm bis zur Rückenmitte
+ // Wisent: hochbeinig, flacherer Buckel, Kopf höher getragen, Kehlbart und kurze Mähne, kurze Hörner nach oben und innen
+ wisent:{head:'wisent',L:43,leg:1.1,bulk:.98,chest:1.1,rump:.88,wither:0,crest:.2,neck:12.5,neckW:1.05,headS:1.12,face:.96,dewlap:0,ear:.7,tail:.8,legW:1.02,hoof:1.02,
+  hornLen:14.5,hornThick:1.15,hornFwd:.15,hornUp:1.1,hornOut:0,shag:4,shagFrom:.68,shagNeck:6,shd:9,shdW:.34,low:.3},
+ // Bison: riesiger, tief hängender Kopf, sehr hoher Buckel, schwarze Wollmähne an Kopf, Bart und Vorderbeinen, schmale glatte Hinterhand
+ bison:{head:'bison',L:44,leg:.96,bulk:1.02,chest:1.3,rump:.84,wither:0,crest:.2,neck:11.5,neckW:1.22,headS:1.3,face:.9,dewlap:0,ear:.6,tail:.62,legW:1.04,hoof:1.02,
+  hornLen:14,hornThick:1.2,hornFwd:.1,hornUp:1,hornOut:.15,shag:9,shagFrom:.64,shagNeck:9,shd:13.5,shdW:.36,low:.62},
+ // Gaur: größtes lebendes Wildrind, hoher Muskelkamm vom Widerrist bis zur Rückenmitte, tiefe Brust, glatt glänzend, weiße Strümpfe; Hörner zur Seite, dann nach oben und innen
+ gaur:{head:'gaur',L:47,leg:1.06,bulk:1.12,chest:1.2,rump:.98,wither:0,crest:.3,neck:13,neckW:1.08,headS:1.1,face:1.08,dewlap:.9,ear:1,tail:.92,legW:1.08,hoof:1.04,
+  hornLen:25.5,hornThick:1.7,hornFwd:.15,hornUp:1.05,hornOut:-.22,shd:8,shdW:.4,shdC:.72,low:.12}};
 // Ochse: dieselbe Rasse, schmaler Hals, kaum Nackenkamm, etwas schmalerer Rumpf, längere Hörner (die Größe +5 % kommt über die Schulterhöhe)
 const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HORN,hump:.7};// ST12: der Buckel des Ochsen ist kleiner (ohne Buckel bleibt 0)
 // Rassen, bei denen der Ochse eine andere Hornform hat (STIER_SORTEN.md Punkt 7): Maremmana-Stier Halbmond, Ochse hohe Leier. Gilt nach OX_SHAPE.
@@ -153,7 +164,7 @@ const COLKEYS=['base','light','shade','dark','muzzle','nose','horn','hornTip','e
 STIER.COLKEYS=COLKEYS;
 // ST11 Zusatzfarben (freiwillig, nur wenn das Fell sie nennt): fore dunkle Vorderhand des Stiers (Hals, Nacken, Schultern, Vorderbeine; der Ochse bleibt einfarbig),
 // ring dunkle Haut um die Augen (Kopfzeichner)
-const COLX=['fore','ring','spot','mring','sock','band'];STIER.COLX=COLX;// ST15: mring heller Maulring · ST16: sock Strümpfe, band heller Kehlstreif
+const COLX=['fore','ring','spot','mring','sock','band','wool','brow'];STIER.COLX=COLX;// ST15: mring heller Maulring · ST16: sock Strümpfe, band heller Kehlstreif · ST17: wool Wolle an Kopf, Hals und Vorderhand, brow helle Stirn
 // ST13: spot Farbe der Flecken und Platten (Fellmuster spots, patches)
 STIER.COATS={_:[{id:'black',name:'Black',w:1,base:'#2b2622',light:'#4a4138',shade:'#1d1916',dark:'#110e0c',muzzle:'#3d3631',nose:'#0c0a09',horn:'#e6dcc2',hornTip:'#1a1512',eye:'#1c110b',tuft:'#0f0c0a',hoof:'#15110e'}]};
 STIER.HEADS={};STIER.HEADS_FRONT={};
@@ -498,7 +509,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  const sn=Math.sin(R.th),cs=Math.cos(R.th),plain=!back&&sn<.002&&Math.abs(R.lean)<.002,cX=plain?1:cs,sX=plain?0:sn,cD=plain?(cs<0?-1:1):cs,lam=plain?0:R.lean,aX=Math.abs(cX);if(plain&&cs<0)face=-face;
  const base=col.base,light=col.light,shade=col.shade,dark=col.dark,farC=mix(shade,dark,.6),nearC=mix(base,light,.3),nearLo=mix(base,light,.42),jcN=mix(base,light,.55);
  // ST11: dunkle Vorderhand des Stiers (Fell mit fore); ohne fore ist FB genau base und alles bleibt bildgleich
- const FB=bull&&col.fore?mix(base,col.fore,.85):base,FN=FB===base?nearC:mix(FB,light,.24),FL=FB===base?nearLo:mix(FB,light,.34),FJ=FB===base?jcN:mix(FB,light,.42);
+ const FB=col.wool?col.wool:bull&&col.fore?mix(base,col.fore,.85):base,FN=FB===base?nearC:mix(FB,light,.24),FL=FB===base?nearLo:mix(FB,light,.34),FJ=FB===base?jcN:mix(FB,light,.42);
  const PX=(x,y,z)=>x*cX-(z-lam*y)*sX,DY=(x,z)=>dkk*(x*sX+z*cD);
  const lay=z=>{if(plain){TM=null;return;}LT[0]=cX;LT[1]=dkk*sX;LT[2]=lam*sX;LT[4]=-z*sX;LT[5]=dkk*z*cD;TM=LT;};
  c.save();c.translate(px,py);c.scale(k,k);
@@ -542,7 +553,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  };
  const crestDraw=()=>{
  TM=null;const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<16;i++){const an=i/16*TAU;pts.push([x+Math.cos(an)*rx,gy(y+Math.sin(an)*ry)]);}poly(c,pts,cc);},wN=Math.abs(cN)+(1-Math.abs(cN))*.8,NBY=R.nby+DY(R.nbx,0);
- if(SH.shd){const ry=3+.75*SH.shd,yT=sy-(9.8+2.2*SH.chest)*bk-SH.shd+SO;el(PX(sx-L*.1,sy,0),yT+ry,(9+SH.shd*.9)*wN,ry,FB);el(PX(sx+3,sy,0),yT+ry*1.5,(8.4+.5*SH.shd)*wN,ry*1.1,FB);el(PX(sx-L*.12,sy,0),yT+1.6,(5+.5*SH.shd)*wN,1.5,mix(FB,light,.45));}// ST15 Schulterbuckel
+ if(SH.shd){const ry=3+.75*SH.shd,yT=sy-(9.8+2.2*SH.chest)*bk-SH.shd+SO;if(col.wool)el(PX(sx-L*.03,sy,0),yT+ry,(8+SH.shd*.48)*wN,ry,FB);else el(PX(sx-L*(1-(SH.shdC||.9)),sy,0),yT+ry,(9+SH.shd*.9)*wN,ry,FB);el(PX(sx+3,sy,0),yT+ry*1.5,(8.4+.5*SH.shd)*wN,ry*1.1,FB);if(col.wool)el(PX(sx-L*.03,sy,0),yT+2.4,(4+.18*SH.shd)*wN,1.2,mix(FB,light,.3));else el(PX(sx-L*(1.02-(SH.shdC||.9)),sy,0),yT+1.6,(5+.5*SH.shd)*wN,1.5,mix(FB,light,.45));}// ST15 Schulterbuckel
  if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
   el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,FB);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,FB);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,FB);
   el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(FB,light,.5));}
@@ -587,7 +598,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  // ---- Rumpf: gerade Rückenlinie vom Hüftgelenk zur Schulter, tiefer Brustkorb, Widerrist, aufgezogene Flanke
  const top=[],bot=[],n=12,br=R.breathe*.25;
  for(let i=0;i<=n;i++){const u=i/n,x=hx+L*Tx*u,y=hy+L*Ty*u,su=smooth(u);
-  const rt=(9.8+2.2*su*SH.chest)*bk+SH.wither*Math.exp(-Math.pow((u-.88)/.14,2))+5.5*SH.hump*Math.exp(-Math.pow((u-.92)/.13,2))-.7*Math.sin(Math.PI*cl((u-.2)/.5,0,1))+(SH.shd?SH.shd*Math.exp(-Math.pow((u-.9)/(SH.shdW||.2),2)):0);
+  const rt=(9.8+2.2*su*SH.chest)*bk+SH.wither*Math.exp(-Math.pow((u-.88)/.14,2))+5.5*SH.hump*Math.exp(-Math.pow((u-.92)/.13,2))-.7*Math.sin(Math.PI*cl((u-.2)/.5,0,1))+(SH.shd?SH.shd*Math.exp(-Math.pow((u-(SH.shdC||.9))/(SH.shdW||.2),2)):0);
   const rb=(9.8+5*su*SH.chest-1.5*Math.sin(Math.PI*cl(u/.55,0,1))*(1-C.sag)+C.sag*1.2*Math.sin(Math.PI*u)+br*Math.sin(Math.PI*u))*bk;
   top.push([x+Nx*rt,gy(y+Ny*rt)]);bot.push([x-Nx*rb,gy(y-Ny*rb)]);}
  if(SH.shag&&!SH.shagNear)shagDraw(cD<0?9:-9,false);
@@ -609,6 +620,11 @@ function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors
  // ST11 dunkle Vorderhand (nur Stier mit fore): Schulter und Brust dunkel, nach hinten verlaufend, oben ein schmales Licht
  if(FB!==base&&aX>.15){const sl=(i0,i1)=>top.slice(i0,i1+1).concat(bot.slice(Math.min(n,i0+1),Math.min(n,i1+1)+1).reverse());// unten eine Stufe weiter vorn: die Grenze läuft schräg wie die Schulterpoly(c,sl(5,7),mix(base,FB,.2));poly(c,sl(7,8),mix(base,FB,.45));poly(c,sl(8,9),mix(base,FB,.72));poly(c,sl(9,n),FB);
   if(strip)poly(c,top.slice(9,n).concat(top.slice(9,n).reverse().map(([x,y])=>[x-Nx*1.8,gy(y-Ny*1.8)])),mix(FB,light,.4));}
+ // ST17 Wolle der Vorderhand (nur mit wool): Schulter und Brust bis zur Rumpfmitte, die Grenze läuft schräg und ausgefranst, dahinter glattes Fell
+ if(col.wool&&!plain)for(const sd of [-1,1])blob(sx,sy+.4,rS*1.02,rS,FB,sd*4.6*bk);
+ if(col.wool&&aX>.15){const w0=[[7,.45],[8,1]];for(const [i0,q] of w0)poly(c,top.slice(i0,n+1).concat(bot.slice(i0+1,n+1).reverse()),mix(base,FB,q));
+  for(let i=0;i<7;i++){const q=(i+.5)/7,xa=lerp(top[8][0],bot[9][0],q),ya=lerp(top[8][1],bot[9][1],q);seg(c,xa+1,ya-1,xa-2.2-2*hrand(i*3.7+seed),ya+1.4,1.2,FB);}
+  if(strip)poly(c,top.slice(8,n).concat(top.slice(8,n).reverse().map(([x,y])=>[x-Nx*1.6,gy(y-Ny*1.6)])),mix(FB,light,.35));}
  // Fellmuster (gemerkt): Stromung als schräge dunkle Streifen
  {const P=patternOf(D);if(P.st.length){const sca=P.kind==='scars',cc=sca?mix(base,light,.8):mix(shade,dark,.35);if(aX>.25)for(const [u,v0,v1,du,h] of P.st){const f=u*n,i=Math.min(n-1,Math.floor(f)),q=f-i,tx=lerp(top[i][0],top[i+1][0],q),ty=lerp(top[i][1],top[i+1][1],q),bxx=lerp(bot[i][0],bot[i+1][0],q),byy=lerp(bot[i][1],bot[i+1][1],q);
    seg(c,lerp(tx,bxx,v0)+du*L*v0,gy(lerp(ty,byy,v0)),lerp(tx,bxx,v1)+du*L*v1,gy(lerp(ty,byy,v1)),h>.8?1.5:.9,cc);}
@@ -642,7 +658,7 @@ STIER.view=(a,t)=>{const SH=a.SH||shapeOf(a.cat),R=rig(a,t,SH),s=Math.sin(R.th),
 STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||shapeOf(D),sz=szOf(D,SH),hs=SH.headS,bk=SH.bulk,bull=D.form!=='ox';
  c.save();c.translate(px,py);c.scale(k*sz,k*sz);GS=(opt.px||STIER.PX)/sz;TM=null;TS=1;
  const el=(x,y,rx,ry,cc)=>{const pts=[];for(let i=0;i<18;i++){const an=i/18*TAU;pts.push([x+Math.cos(an)*rx,y+Math.sin(an)*ry]);}poly(c,pts,cc);};
- if(!opt.headOnly){const B0=bull&&col.fore?mix(col.base,col.fore,.85):col.base;// ST11 dunkle Vorderhand
+ if(!opt.headOnly){const B0=col.wool?col.wool:bull&&col.fore?mix(col.base,col.fore,.85):col.base;// ST11 dunkle Vorderhand
   const w=(13.5+3*SH.chest)*bk*SH.neckW;el(0,9,w,13*bk,mix(col.shade,col.dark,.35));el(0,3,w*.82,11*bk,mix(B0,col.shade,.6));
   if(SH.crest>.05)el(0,-8.5-2*SH.crest,(8+3.5*SH.crest)*bk,(5+4.5*SH.crest)*bk,mix(B0,col.shade,.35));
   if(SH.crest>.05)el(0,-10.5-3.4*SH.crest,(5+2.5*SH.crest)*bk,(1.6+1.6*SH.crest)*bk,mix(B0,col.light,.45));

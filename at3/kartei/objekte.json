@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 41333,
+ "typMax": 41353,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -53726,6 +53726,96 @@
    "datei": "obj/steppe-weizen-j-c.json"
   },
   {
+   "id": "stier-bison-bull",
+   "version": 2,
+   "typ": 41344,
+   "kat": "tier",
+   "name": "American Bison",
+   "status": "skizze",
+   "datei": "obj/stier-bison-bull.json"
+  },
+  {
+   "id": "stier-bison-bull-gespann",
+   "version": 2,
+   "typ": 41348,
+   "kat": "karren",
+   "name": "American Bison Cart",
+   "status": "skizze",
+   "datei": "obj/stier-bison-bull-gespann.json"
+  },
+  {
+   "id": "stier-bison-bull-grasen",
+   "version": 2,
+   "typ": 41346,
+   "kat": "tier",
+   "name": "American Bison, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-bison-bull-grasen.json"
+  },
+  {
+   "id": "stier-bison-bull-liegen",
+   "version": 2,
+   "typ": 41345,
+   "kat": "tier",
+   "name": "American Bison, Lying",
+   "status": "uebernommen",
+   "datei": "obj/stier-bison-bull-liegen.json"
+  },
+  {
+   "id": "stier-bison-bull-zug",
+   "version": 2,
+   "typ": 41347,
+   "kat": "tier",
+   "name": "American Bison in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-bison-bull-zug.json"
+  },
+  {
+   "id": "stier-bison-ox",
+   "version": 2,
+   "typ": 41349,
+   "kat": "tier",
+   "name": "American Bison Ox",
+   "status": "skizze",
+   "datei": "obj/stier-bison-ox.json"
+  },
+  {
+   "id": "stier-bison-ox-gespann",
+   "version": 2,
+   "typ": 41353,
+   "kat": "karren",
+   "name": "American Bison Ox Cart",
+   "status": "skizze",
+   "datei": "obj/stier-bison-ox-gespann.json"
+  },
+  {
+   "id": "stier-bison-ox-grasen",
+   "version": 2,
+   "typ": 41351,
+   "kat": "tier",
+   "name": "American Bison Ox, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-bison-ox-grasen.json"
+  },
+  {
+   "id": "stier-bison-ox-liegen",
+   "version": 2,
+   "typ": 41350,
+   "kat": "tier",
+   "name": "American Bison Ox, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-bison-ox-liegen.json"
+  },
+  {
+   "id": "stier-bison-ox-zug",
+   "version": 2,
+   "typ": 41352,
+   "kat": "tier",
+   "name": "American Bison Ox in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-bison-ox-zug.json"
+  },
+  {
    "id": "stier-brahman-bull",
    "version": 1,
    "typ": 40046,
@@ -54453,6 +54543,96 @@
    "name": "Water Buffalo Ox in Yoke",
    "status": "skizze",
    "datei": "obj/stier-waterbuffalo-ox-zug.json"
+  },
+  {
+   "id": "stier-wisent-bull",
+   "version": 2,
+   "typ": 41334,
+   "kat": "tier",
+   "name": "European Bison",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-bull.json"
+  },
+  {
+   "id": "stier-wisent-bull-gespann",
+   "version": 2,
+   "typ": 41338,
+   "kat": "karren",
+   "name": "European Bison Cart",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-bull-gespann.json"
+  },
+  {
+   "id": "stier-wisent-bull-grasen",
+   "version": 2,
+   "typ": 41336,
+   "kat": "tier",
+   "name": "European Bison, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-bull-grasen.json"
+  },
+  {
+   "id": "stier-wisent-bull-liegen",
+   "version": 2,
+   "typ": 41335,
+   "kat": "tier",
+   "name": "European Bison, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-bull-liegen.json"
+  },
+  {
+   "id": "stier-wisent-bull-zug",
+   "version": 2,
+   "typ": 41337,
+   "kat": "tier",
+   "name": "European Bison in Yoke",
+   "status": "uebernommen",
+   "datei": "obj/stier-wisent-bull-zug.json"
+  },
+  {
+   "id": "stier-wisent-ox",
+   "version": 2,
+   "typ": 41339,
+   "kat": "tier",
+   "name": "European Bison Ox",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-ox.json"
+  },
+  {
+   "id": "stier-wisent-ox-gespann",
+   "version": 2,
+   "typ": 41343,
+   "kat": "karren",
+   "name": "European Bison Ox Cart",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-ox-gespann.json"
+  },
+  {
+   "id": "stier-wisent-ox-grasen",
+   "version": 2,
+   "typ": 41341,
+   "kat": "tier",
+   "name": "European Bison Ox, Grazing",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-ox-grasen.json"
+  },
+  {
+   "id": "stier-wisent-ox-liegen",
+   "version": 2,
+   "typ": 41340,
+   "kat": "tier",
+   "name": "European Bison Ox, Lying",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-ox-liegen.json"
+  },
+  {
+   "id": "stier-wisent-ox-zug",
+   "version": 2,
+   "typ": 41342,
+   "kat": "tier",
+   "name": "European Bison Ox in Yoke",
+   "status": "skizze",
+   "datei": "obj/stier-wisent-ox-zug.json"
   },
   {
    "id": "stier-yak-bull",

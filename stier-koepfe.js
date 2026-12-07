@@ -71,7 +71,9 @@ S.COATS.lidia=[
 // Gemeinsamer Kopf der hochbeinigen Steppen- und Zugrinder: langes, gerades Gesicht, flache Stirn ohne Locken, das Genick zwischen den Hornansätzen leicht erhoben,
 // dunkle Haut an Flotzmaul und Augen. Je Rasse andere Werte (op): smoke dunkelt den Kopf des Stiers zur Farbe fore ab, ring Breite des dunklen Augenrings,
 // poll Höhe des Genicks, drop Ohren hängen leicht, mz Länge des Flotzmauls, w Breite des Gesichts von vorn.
-const steppeSide=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),dark=col.dark,
+// Grundfarbe des Kopfs: Wolle (ST17, Stier und Ochse) oder dunkle Vorderhand des Stiers (ST11)
+const headBase=(op,col,o)=>col.wool?mix(col.base,col.wool,op.smoke):o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base;
+const steppeSide=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=headBase(op,col,o),light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),dark=col.dark,
  e=SH.ear,tip=7+9*SH.face,th=3.7*SH.hornThick,line=col.nose,ea=.5*f.ear+op.drop,ns=1+.7*f.nost,mz=op.mz,ring=col.ring||mix(hb,dark,.5);
  const X=(s,ax)=>(ff,u,l)=>ax+o.hornX(s)(ff,u,l),Y=(s,ay)=>(ff,u,l)=>ay+o.hornY(s)(ff,u,l);
  // fernes Ohr und fernes Horn
@@ -100,7 +102,7 @@ const steppeSide=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(co
   seg(c,-.2,-3.4+Le*.45,-.4,-3.6+Le*.9,.5,mix(hb,shade,.6));return;}
  poly(c,rot([[-2.4,-4.2],[-9.6*e,-4],[-10.6*e,-2.4],[-7*e,-1],[-2.6,-1.7]],-2.5,-3,ea),mix(hb,light,.25));
  poly(c,rot([[-4,-3.5],[-9.2*e,-3.2],[-7.2*e,-1.9],[-4,-2.4]],-2.5,-3,ea),mix(shade,'#7a6a5c',.35));};
-const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),
+const steppeFront=op=>(c,D,SH,col,o)=>{const f=o.f||F0,hb=headBase(op,col,o),light=mix(hb,col.light,.55),shade=mix(hb,col.shade,.8),
  e=SH.ear,th=3.7*SH.hornThick,ea=1.6*f.ear+2.6*op.drop,ns=1+.6*f.nost,w=op.w,ring=col.ring||mix(hb,col.dark,.5);
  const d=-(o.pitch||0),yc=o.yc||0,q=o.q===undefined?1:o.q,cd=Math.cos(d),sd=Math.sin(d),F=SH.face*Math.max(.5,Math.min(1.12,1-.55*d)),y=v=>v>0?v*F:v,hy=-9.2-op.poll;
  for(const s of [-1,1]){// Ohren, dann Hörner (hinter dem Schädel); die Hörner stehen oben am erhobenen Genick
@@ -141,6 +143,10 @@ OPS.yak={smoke:0,ring:0,poll:.9,drop:.25,mz:3.2,w:1.02,frg:4.5,earHair:2.5,root:
 // ST16 Büffel (Vorschlag): boss Hornschild über der Stirn (Größe), Hörner breiter am Ansatz; Wasserbüffel mit langem, flachem Gesicht, Kaffernbüffel mit ausgefransten Hängeohren
 OPS.waterbuffalo={smoke:0,ring:.2,poll:.5,drop:.3,mz:4,w:.98,earHair:1.6,root:.62};
 OPS.cape={smoke:0,ring:.2,poll:.6,drop:0,mz:4.2,w:1.08,hang:.62,earHair2:2.4,boss:1,root:.6};
+// ST17 Wildrind (Vorschlag): mop Wollschopf auf der Stirn (Größe, verdeckt die Hornansätze), beard Kinnbart (Länge); Gaur mit heller Stirn (Fellfarbe brow)
+OPS.wisent={smoke:.8,ring:0,poll:.6,drop:.2,mz:3.4,w:1,mop:.7,beard:6,root:.55};
+OPS.bison={smoke:1,ring:0,poll:.8,drop:.3,mz:3.6,w:1.12,mop:1.25,beard:11,root:.5};
+OPS.gaur={smoke:0,ring:0,poll:1.5,drop:.1,mz:3.8,w:.98,root:.55,mr:1};
 // ST15 Zusätze über dem Grundkopf, nur für Rassen mit diesen Werten: Maulring, Ohrhaar, Stirnfransen (fallen mit der Schwerkraft über das Gesicht, schwingen sacht)
 // ST16 Hornschild: die Hornansätze verwachsen über der Stirn, rau mit Rillen, oben hell; in der Mitte bleibt eine Naht
 const bossSide=(c,op,col)=>{const b=op.boss,h=col.horn,y=-5.6-op.poll,lo=mix(h,'#000000',.35),hi=mix(h,'#ffffff',.2);
@@ -150,17 +156,30 @@ const bossFront=(c,op,col,o,y)=>{const b=op.boss,h=col.horn,q=o.q===undefined?1:
  for(const s of [-1,1]){poly(c,[[s*.3,t-1.6*b],[s*3.6*q,t-3.6*b],[s*7.4*q,t-2.4*b],[s*8.6*q,t+.6],[s*7*q,t+3*b],[s*3.4*q,t+4.4*b],[s*.3,t+3.2*b]],h);
   poly(c,[[s*1,t-1.6*b],[s*3.6*q,t-3.5*b],[s*7.2*q,t-2.3*b],[s*6*q,t-1.2],[s*3.4*q,t-1.7*b],[s*1.2,t-.4]],hi);seg(c,s*2.4*q,t+.6,s*2.2*q,t+3.2*b,.5,lo);seg(c,s*4.8*q,t+.2,s*4.6*q,t+3*b,.5,lo);}
  rr(c,-.35,t-1,.7,4.4*b,lo);};
-const extraSide=op=>(c,D,SH,col,o)=>{const tip=7+9*SH.face,mz=op.mz,e=SH.ear,sd=D.seed%1000,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base,sw=i=>.35*Math.sin((o.t||0)*1.4+i*.7);
+// ST17 Wollschopf, Bart und helle Stirn, Seite und vorn (der Bart fällt mit der Schwerkraft schräg aus dem Kopfrahmen)
+const wildSide=(c,op,col,hb,SH,sd,sw)=>{const tip=7+9*SH.face,y=-6.4-op.poll,m=op.mop||0,wl=mix(hb,col.dark,.35),hi=mix(hb,col.light,.1);
+ if(col.brow)poly(c,[[-2.6,y-.4],[1,y-.5],[4,-6.2],[7.4,-5.4],[6.6,-4.7],[3,-5.3],[-1,-5.6]],col.brow);
+ if(op.beard){const b=op.beard;S.fringe(c,[[-2,4.6],[1,5.4],[4,5],[7,4],[tip-5,3.2]],b*.66,b*.7,wl,sd+31,sw);S.fringe(c,[[0,3.6],[3,3.8],[6,3]],b*.42,b*.44,mix(hb,col.light,.1),sd+37,sw);}
+ if(m){for(const [x,yy,r] of [[-3,1,2.6],[-1.4,-1.2,3],[1.4,-1.6,3],[4,-.2,2.6],[5.4,1.6,1.9],[1.6,.8,2.8]])disk(c,x*(.75+.25*m),y+yy*m+.6,r*m,wl);for(const [x,yy,r] of [[-1.6,-2,1.3],[1.6,-2.4,1.4],[4.2,-.9,1.1],[.4,0,1]])disk(c,x*(.75+.25*m),y+yy*m+.6,r*m,hi);
+  S.fringe(c,[[1,y+1],[3.4,y+1.2],[5.4,y+2],[6.4,y+2.8]],2.6*m,2.2*m,wl,sd+41,sw);}};
+const wildFront=(c,op,col,hb,w,y,sd)=>{const m=op.mop||0,t=-8.8-op.poll,wl=mix(hb,col.dark,.35),hi=mix(hb,col.light,.1);
+ if(col.brow)poly(c,[[-5*w,t],[5*w,t],[4.4*w,-5],[2.2*w,-3.4],[-2.2*w,-3.4],[-4.4*w,-5]],col.brow);
+ if(op.beard)S.fringe(c,[[-4.4*w,y(12)],[-2.6*w,y(13.8)],[-.8*w,y(14.1)],[.8*w,y(14.1)],[2.6*w,y(13.8)],[4.4*w,y(12)]],0,op.beard,wl,sd+31);
+ if(m){for(let i=0;i<7;i++){const x=(i/6*2-1);disk(c,x*6.2*w,t+1.6*x*x+.4,(2.6+.5*S.prim.hrand(i*4.1+sd))*m,wl);}for(let i=0;i<5;i++){const x=(i/4*2-1);disk(c,x*4.2*w,t-1+1.4*x*x,1.2*m,hi);}
+  S.fringe(c,[[-5.6*w,t+1.6],[-3.4*w,t+2],[-1.2*w,t+2.2],[1.2*w,t+2.2],[3.4*w,t+2],[5.6*w,t+1.6]],0,4.4*m,wl,sd+41);}};
+const extraSide=op=>(c,D,SH,col,o)=>{const tip=7+9*SH.face,mz=op.mz,e=SH.ear,sd=D.seed%1000,hb=headBase(op,col,o),sw=i=>.35*Math.sin((o.t||0)*1.4+i*.7);
  if(col.mring)poly(c,[[tip-mz-1.7,-3.9],[tip-mz+.2,-3.3],[tip-mz-.5,-.4],[tip-mz-.3,2.7],[tip-mz-1.9,3.4],[tip-mz-2.3,0]],col.mring);
  if(op.earHair)S.fringe(c,[[-9.6*e,-3.6],[-7.4*e,-2.4],[-5*e,-1.8],[-3,-1.8]],-.5*op.earHair,op.earHair,mix(hb,col.shade,.2),sd,sw);
  if(op.earHair2){const Le=9*e*op.hang;S.fringe(c,[[-2.2-3*e,-4+Le*.6],[-1.6-2*e,-3.6+Le*.95],[-.5,-3.8+Le*.9]],-.3,op.earHair2,mix(hb,col.shade,.5),sd);}
+ if(op.mop||op.beard||col.brow)wildSide(c,op,col,hb,SH,sd,sw);
  if(op.boss)bossSide(c,op,col);
  if(op.frg){const L=op.frg,y0=-7-op.poll;S.fringe(c,[[-3.4,y0+1.6],[-2,y0],[0,y0-.4],[2,y0+.4],[3.6,y0+1],[4.8,y0+1.9]],L*.62,L*.56,mix(hb,col.shade,.5),sd+4,sw);
   S.fringe(c,[[-2.6,y0+.6],[-.6,y0-.6],[1.4,y0-.2],[3.4,y0+.7]],L*.54,L*.4,mix(hb,col.light,.5),sd+9,sw);}};
-const extraFront=op=>(c,D,SH,col,o)=>{const d=-(o.pitch||0),F=SH.face*Math.max(.5,Math.min(1.12,1-.55*d)),y=v=>v>0?v*F:v,w=op.w,e=SH.ear,sd=D.seed%1000,hb=o.bull&&col.fore?mix(col.base,col.fore,op.smoke):col.base;
+const extraFront=op=>(c,D,SH,col,o)=>{const d=-(o.pitch||0),F=SH.face*Math.max(.5,Math.min(1.12,1-.55*d)),y=v=>v>0?v*F:v,w=op.w,e=SH.ear,sd=D.seed%1000,hb=headBase(op,col,o);
  if(col.mring)poly(c,[[-5.2*w,y(6.4)],[5.2*w,y(6.4)],[5*w,y(8.3)],[-5*w,y(8.3)]],col.mring);
  if(op.earHair)for(const s of [-1,1])S.fringe(c,[[s*7*w,-3.4],[s*(7.6*w+2.4*e),-3.2],[s*(7.6*w+4.6*e),-3.8],[s*(7.6*w+6.4*e),-4.8]],s*.6,op.earHair,mix(hb,col.shade,.2),sd+(s>0?3:0));
  if(op.earHair2)for(const s of [-1,1]){const Le=9*e*op.hang,x0=7.2*w;S.fringe(c,[[s*(x0+.6),-4.8+Le*.85],[s*(x0+2*e),-4.6+Le*.95],[s*(x0+3.8*e),-4.8+Le*.75]],0,op.earHair2,mix(hb,col.shade,.5),sd+(s>0?3:0));}
+ if(op.mop||op.beard||col.brow)wildFront(c,op,col,hb,w,y,sd);
  if(op.boss)bossFront(c,op,col,o,y);
  if(op.frg){const L=op.frg,hy=-9.6-op.poll;const ln=(k,n,q)=>Array.from({length:n+1},(_,i)=>{const x=(i/n*2-1);return [x*k*w,hy+q+1.6*x*x]});
   S.fringe(c,ln(op.frgW||6.4,10,.2),0,L*.84,mix(hb,col.shade,.5),sd+4);S.fringe(c,ln((op.frgW||6.4)*.76,7,-.4),0,L*.64,mix(hb,col.light,.5),sd+9);}};
@@ -230,4 +249,16 @@ S.COATS.cape=[
  {id:'scarred',name:'Black, Scarred',w:4,pattern:'scars',base:'#2e2a27',light:'#544d46',shade:'#1f1c1a',dark:'#100e0d',muzzle:'#26221f',nose:'#0a0908',horn:'#5f574c',hornTip:'#1e1a16',eye:'#1a0e08',tuft:'#12100e',hoof:'#171412'},
  {id:'black',name:'Black',w:3,base:'#272321',light:'#4a433d',shade:'#1a1716',dark:'#0d0c0b',muzzle:'#221e1c',nose:'#0a0908',horn:'#565046',hornTip:'#1b1714',eye:'#1a0e08',tuft:'#100e0c',hoof:'#151210'},
  {id:'rust',name:'Black-Brown',w:1,base:'#3a2c24',light:'#61493b',shade:'#281d17',dark:'#140e0b',muzzle:'#28211d',nose:'#0b0908',horn:'#5f574c',hornTip:'#1e1a16',eye:'#1a0e08',tuft:'#17110d',hoof:'#171412'}];
+// ST17 Wisent: dunkelbraun, Vorderhand und Bart dunkler; heller Maulring
+S.COATS.wisent=[
+ {id:'brown',name:'Dark Brown',w:5,base:'#5f3f26',light:'#86603f',shade:'#432a17',dark:'#24140a',wool:'#4a2e1a',mring:'#8a7058',muzzle:'#3a3029',nose:'#0f0b09',horn:'#3c342c',hornTip:'#171310',eye:'#1a110b',tuft:'#24150c',hoof:'#1a1512'},
+ {id:'umber',name:'Umber',w:2,base:'#6d4a2c',light:'#967049',shade:'#4d321c',dark:'#2a190c',wool:'#553620',mring:'#947a60',muzzle:'#3a3029',nose:'#0f0b09',horn:'#3c342c',hornTip:'#171310',eye:'#1a110b',tuft:'#2a190e',hoof:'#1a1512'}];
+// ST17 Bison: Rumpf braun, im Sommer hell ausgeblichen; fast schwarze Wolle an Kopf, Bart, Hals, Buckel und Vorderbeinen
+S.COATS.bison=[
+ {id:'brown',name:'Dark Brown',w:4,base:'#63432a',light:'#8c6745',shade:'#452c19',dark:'#1f1209',wool:'#352013',muzzle:'#2c2420',nose:'#0c0908',horn:'#37302a',hornTip:'#15110e',eye:'#1a110b',tuft:'#1c110a',hoof:'#171310'},
+ {id:'bleached',name:'Sun-Bleached',w:3,base:'#8c6843',light:'#b59066',shade:'#65482c',dark:'#2c1b0e',wool:'#3e2717',muzzle:'#2c2420',nose:'#0c0908',horn:'#37302a',hornTip:'#15110e',eye:'#1a110b',tuft:'#22150c',hoof:'#171310'}];
+// ST17 Gaur: schwarzbraun glänzend, weiße Strümpfe an allen vier Beinen, helle Stirn; gelbe Hörner mit schwarzer Spitze
+S.COATS.gaur=[
+ {id:'black',name:'Black-Brown',w:5,base:'#33241a',light:'#5f4632',shade:'#21160f',dark:'#110b07',sock:'#d8ccb4',brow:'#a08c70',muzzle:'#5a4e44',nose:'#120d0a',horn:'#cdb974',hornTip:'#17130f',eye:'#1a110b',tuft:'#170f0a',hoof:'#1c1613'},
+ {id:'brown',name:'Dark Brown',w:2,base:'#452e1e',light:'#745438',shade:'#2e1d12',dark:'#180e08',sock:'#d2c4a8',brow:'#a89274',muzzle:'#5a4e44',nose:'#120d0a',horn:'#cdb974',hornTip:'#17130f',eye:'#1a110b',tuft:'#1d120b',hoof:'#1c1613'}];
 })();
