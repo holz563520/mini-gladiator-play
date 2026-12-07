@@ -6,6 +6,8 @@
 // 'kopf' (Kopfbild, bewegt und neigt sich mit dem Kopf; Z.ky(y) rechnet Kopfmaße aus face-shots.js head() in Bildpunkte um) oder 'vorn' (über allem, z. B. die Hand).
 // Z.r(x,y,w,h,farbe) malt einen Pixelblock, Z.x0 = Mitte (folgt der Kopfdrehung), Z.aus = Ausstattung, Z.f(art,id) = Farben des Bauteils, Z.zz(n) = feste Zufallszahl 0–1,
 // Z.hand = {x,y} der Faust (vorn rechts, gezeichnet von PB1; Ding darüber oder daneben malen). Fehler in einem Paket stören das Bild nicht.
+// Güte wie das 1.0-Gesicht: Pakete zeichnen mit Z.form(y0,y1,f,farbe,o) (Umriss, Licht links, Schatten rechts, Übergangsmuster), Z.kasten, Z.linie, Z.toene, Z.faust.
+// Jede Ebene wird je Person und Kopfstellung einmal vorgezeichnet und dann nur hingelegt (Z.t = 0, nichts bewegt sich darin; höchstens 30 Ebenen gemerkt).
 // Wer ist wer: g.pb = {stand (Katalog-Id) oder standNr 1–6, rolle, zweig, gebaeude, wert, system, besucher, haltung}, gesetzt vom Aufrufer (AT3PORTRAIT.wunsch).
 // Fehlt g.pb, wird der Stand aus der Kleidfarbe der Stadtleute (stadtfigur.js TUCH) gelesen; Beruf und Bauer gibt es dann nicht.
 // Fest je Person (Kennung g.id), kein Spielzufall, nichts gespeichert, keine Wirkung auf Werte oder Kämpfe. Zahlen und Anteile sind Vorschläge (Regel 11).
@@ -13,7 +15,7 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]pb1=0/.test(root.location.search||''));
-var D=null, PAKETE=false, BERUF={}, TEIL={}, MERK=new Map(), MERKMAX=8;
+var EBENE=null, D=null, PAKETE=false, BERUF={}, TEIL={}, MERK=new Map(), MERKMAX=8;
 
 // ── Katalog ──
 function katalog(d){if(d)D=d;if(D)return D;
@@ -23,8 +25,8 @@ function katalog(d){if(d)D=d;if(D)return D;
 // Pakete PB2a–e (Dateien aus dem Katalog); fehlt eins noch, bleibt der Beruf ohne Merkmal
 function pakete(){if(PAKETE||!D)return;PAKETE=true;var v=(root.location&&(root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||'';
  (D.pakete||[]).forEach(function(p){try{if(typeof root.importScripts==='function')root.importScripts(p.datei+'?v='+v);else if(typeof require==='function')require(require('path').join(__dirname,p.datei))}catch(e){}})}
-function beruf(id,fn){if(typeof fn==='function')BERUF[id]=fn;MERK.clear()}
-function teil(art,id,fn){if(typeof fn==='function')TEIL[art+':'+id]=fn;MERK.clear()}
+function beruf(id,fn){if(typeof fn==='function')BERUF[id]=fn;MERK.clear();if(EBENE)EBENE.clear()}
+function teil(art,id,fn){if(typeof fn==='function')TEIL[art+':'+id]=fn;MERK.clear();if(EBENE)EBENE.clear()}
 function nach(L,id){for(var i=0;i<(L||[]).length;i++)if(L[i].id===id)return L[i];return null}
 function farben(art,id){var b=D&&nach(D.bauteile[art],id);return b&&b.farben||[]}
 
@@ -61,7 +63,7 @@ function ausstattung(g){if(!katalog())return null;var id=String(g.id||''),m=MERK
   b.spuren.forEach(function(s){var st=s.st+(R&&R.spuren|0);if(st>0)A.spuren.push({art:s.art,wo:s.wo,st:st})})}
  var K=farben('kleidung',A.kleidung),T=g.appearance&&g.appearance.cloth;
  // Kleidfarbe: einfache Kleider in der Standfarbe der Person, besondere in ihren Katalogfarben
- A.tuch=/^(kittel|kittel-eng|tunika|tunika-kurz)$/.test(A.kleidung)&&/^#[0-9a-f]{6}$/i.test(T||'')?T:K[Math.floor(zz(h,8)*K.length)]||T||'#8a8370';
+ A.tuch=/^(kittel|kittel-eng|tunika|tunika-kurz|mantel)$/.test(A.kleidung)&&/^#[0-9a-f]{6}$/i.test(T||'')?T:K[Math.floor(zz(h,8)*K.length)]||T||'#8a8370';
  A.ton=(farben('hintergrund',A.hintergrund)[1])||'#40352b';
  if(MERK.size>=MERKMAX)MERK.delete(MERK.keys().next().value);MERK.set(id,A);return A}
 // Figur mit gepflegtem Haar und Bart (Kopie; 1.0-Frisuren und -Bärte)
@@ -101,71 +103,110 @@ function hintergrund(A,cv){var q=cv.getContext('2d'),f=farben('hintergrund',A.hi
  // dunkler Rand, damit das Gesicht vorn steht (statt des alten Verlaufs)
  var vg=q.createRadialGradient(74,44,18,80,52,104);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,6,4,.62)');q.fillStyle=vg;q.fillRect(0,0,160,104);return cv}
 
+// ── Zeichenwerkzeug (Güte wie das 1.0-Gesicht): Umriss, Licht von links oben, Grund, Schatten, Übergänge im Schachbrettmuster ──
+// toene(c) → {o Umriss, d Schatten, m Grund, l Licht, h Glanz}; form(r, y0, y1, f, T, o): f(y) → [xl, xr] oder [xl, xr, [lochL, lochR]] oder null;
+// Umriss oben überall dort, wo eine Zeile über die vorige hinausragt, an den Enden jeder Zeile und am Loch, o.unten = Umriss unten, o.lo/o.hi = Lichtgrenzen 0–1
+function toene(c){c=hex(c,'#8a8370');return{o:mix(c,'#140c08',.6),d:mix(c,'#1c1410',.3),m:c,l:mix(c,'#fff4dc',.2),h:mix(c,'#fffaf0',.45)}}
+function zeile(r,y,xl,xr,T,lo,hi,loch){xl=Math.round(xl);xr=Math.round(xr);var w=xr-xl;if(w<1)return;if(w<3){r(xl,y,w,1,T.o);return}
+ var a=xl+Math.round(w*lo),b=xl+Math.round(w*hi),L0=loch?Math.round(loch[0]):1e9,L1=loch?Math.round(loch[1]):-1e9;
+ function seg(x0,x1,c){if(x1<=x0)return;if(x1<=L0||x0>=L1){r(x0,y,x1-x0,1,c);return}if(x0<L0)r(x0,y,L0-x0,1,c);if(x1>L1)r(L1,y,x1-L1,1,c)}
+ seg(xl,a,T.l);seg(a,b,T.m);seg(b,xr,T.d);if(y%2){seg(a,a+1,T.l);seg(b-1,b,T.m)}else{seg(a-1,a,T.m);seg(b,b+1,T.m)}
+ r(xl,y,1,1,T.o);r(xr-1,y,1,1,T.o);if(loch&&L1>L0){r(L0-1,y,1,1,T.o);r(L1,y,1,1,T.o)}}
+function form(r,y0,y1,f,T,o){o=o||{};var p=null,y,s;for(y=y0;y<=y1;y++){s=f(y);if(!s){p=null;continue}var xl=Math.round(s[0]),xr=Math.round(s[1]);if(xr-xl<1){p=null;continue}
+  zeile(r,y,xl,xr,T,o.lo!=null?o.lo:.24,o.hi!=null?o.hi:.7,s[2]);
+  if(!p)r(xl,y,xr-xl,1,T.o);else{if(xl<p[0])r(xl,y,p[0]-xl,1,T.o);if(xr>p[1])r(p[1],y,xr-p[1],1,T.o)}
+  if(!p&&o.glanz)r(xl+Math.round((xr-xl)*.18),y+1,Math.max(1,Math.round((xr-xl)*.22)),1,T.h);p=[xl,xr]}
+ if(o.unten&&p)r(p[0],y1,p[1]-p[0],1,T.o)}
+// Kästchen mit Umriss (für Dinge, Schnallen, Steine)
+function kasten(r,x,y,w,h,T){r(x-1,y-1,w+2,h+2,T.o);r(x,y,w,h,T.m);r(x,y,w,1,T.l);r(x,y,1,h,T.l);r(x+w-1,y+1,1,h-1,T.d);r(x+1,y+h-1,w-1,1,T.d)}
+// Linie aus Bildpunkten (Falten, Stiele, Ketten)
+function linie(r,x0,y0,x1,y1,c,d){var n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1),i;d=d||1;for(i=0;i<=n;i++)r(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,d,d,c)}
+
 // ── Rumpf: Kleidung und Tracht (Rumpfbild, 160 × 104, Schultern ab Zeile 80) ──
-function kleid(Z){var A=Z.aus,r=Z.r,sx=Z.x0,f=farben('kleidung',A.kleidung),c=A.tuch,hell=mix(c,'#ffffff',.16),dkl=mix(c,'#000000',.28),saum=mix(c,'#1a120c',.5),y,hw,io,x,k=A.kleidung;
+function schulter(y){return Math.min(84,31+(y-80)*4.4)}
+function kragen(y,tief){var u=(y-80)/(17+tief);return u<1?21*Math.sqrt(1-u*u):0}
+function falten(r,sx,T,n,y0,tief,aussen){for(var i=0;i<n;i++){var bx=sx-42+i*84/(n-1),dir=bx<sx?-1:1;for(var y=y0;y<104;y++){var x=bx+dir*(y-y0)*.35+Math.sin(y*.45+i)*1.2;if(Math.abs(x-sx)<kragen(y,tief||0)+3||aussen&&Math.abs(x-sx)<Math.max(15,(schulter(y)+3)*aussen)+2)continue;r(x,y,1,1,T.d);if(y%3)r(x+1,y,1,1,T.l)}}}
+function kleid(Z){var A=Z.aus,r=Z.r,sx=Z.x0,f=farben('kleidung',A.kleidung),k=A.kleidung,T=toene(A.tuch),y,x,i;
  if(k==='lendentuch')return;   // nackter Oberkörper, das Lendentuch ist unter dem Bildrand
- var tief=k==='toga'||k==='toga-streif'?6:k==='kittel-eng'?-4:0;
- for(y=80;y<104;y++){hw=Math.min(84,Math.ceil(31+(y-80)*4.4));var u=(y-80)/(17+tief);io=u<1?Math.round(21*Math.sqrt(1-u*u)):0;
-  r(sx-hw,y,hw-io,1,c);r(sx+io,y,hw-io,1,c);r(sx-hw,y,Math.min(hw-io,Math.round(hw*.28)),1,hell);x=Math.max(io,Math.round(hw*.5));if(hw>x)r(sx+x,y,hw-x,1,dkl);
-  if(io&&k!=='lumpen'){var b=k==='tunika'||k==='tunika-kurz'||k==='seide'?3:2;r(sx-io-1,y,b,1,k==='tunika'||k==='seide'?hex(f[1],saum):saum);r(sx+io-b+1,y,b,1,k==='tunika'||k==='seide'?hex(f[1],saum):saum)}}
- [[-46,93,11],[-31,97,7],[27,96,8],[44,92,12]].forEach(function(p){r(sx+p[0],p[1],1,p[2],dkl)});
- if(k==='lumpen'){for(var i=0;i<14;i++){var px=sx-50+Z.zz(i)*100,py=88+Z.zz(i+20)*14;r(px,py,2+Z.zz(i+40)*3,2,Z.haut);r(px,py-1,3,1,saum)}for(x=-40;x<40;x+=4)r(sx+x,80+Z.zz(x+90)*3,2,2,dkl)}
- if(k==='sackkittel'){for(y=84;y<104;y+=2)for(x=-60;x<60;x+=4)r(sx+x+(y%4),y,1,1,mix(c,'#000000',.18));r(sx-14,82,28,2,hex(farben('schmuck','schnur')[0],'#482a10'))}
- if(k==='kittel'||k==='kittel-eng'){r(sx-1,96,2,8,saum);for(y=97;y<104;y+=3){r(sx-3,y,2,1,'#d8c499');r(sx+2,y,2,1,'#d8c499')}}
- if(k==='mantel'||k==='purpurmantel'){var m0=hex(f[k==='mantel'?0:0],'#122f43'),m1=hex(f[1],m0);for(y=80;y<104;y++){hw=Math.min(84,Math.ceil(33+(y-80)*4.6));var w=Math.round(hw*.62);r(sx-hw,y,w-12,1,m0);r(sx+hw-w+12,y,w-12,1,m1)}
-  if(k==='purpurmantel'){for(x=-62;x<=62;x+=2)if(Math.abs(x)>20)r(sx+x,81+Math.abs(x)*.12,2,4,'#d2cbbe');for(x=-56;x<=56;x+=9)if(Math.abs(x)>22)r(sx+x,83+Math.abs(x)*.12,1,2,'#0e0c0b')}
-  else{r(sx+30,86,6,6,hex(f[2],'#c8963e'));r(sx+31,87,4,4,mix(hex(f[2],'#c8963e'),'#ffffff',.3))}}
- if(k==='toga'||k==='toga-streif'){for(i=0;i<5;i++)for(y=80;y<104;y++)r(sx-30+i*9+(y-80)*1.4,y,1,1,mix(c,'#000000',.2));
-  if(k==='toga-streif'){var st=hex(f[1],'#5e2250');for(y=80;y<104;y++)r(sx-44+(y-80)*1.4,y,4,1,st)}}
- if(k==='seide'){for(y=84;y<104;y+=5)r(sx-40+(y%3)*6,y,30,1,mix(c,'#ffffff',.28));r(sx-8,92,16,1,hex(f[2],'#c3a347'))}}
-function tracht(Z){var A=Z.aus,r=Z.r,sx=Z.x0,k=A.tracht,f=farben('tracht',k),a=hex(f[0],'#69421c'),b=hex(f[1],a),c=hex(f[2],b),y,x,i;
+ var tief=k==='toga'||k==='toga-streif'?6:k==='kittel-eng'?-5:0;
+ for(y=80;y<104;y++){var ih=kragen(y,tief);if(!ih)break;r(sx-ih,y,ih*2,1,Z.haut);r(sx+4,y,Math.max(1,ih-4),1,Z.schatten)}   // Brust im Ausschnitt statt 1.0-Rumpf
+ form(r,80,103,function(y){var hw=schulter(y),io=kragen(y,tief);return[sx-hw,sx+hw,io?[sx-io,sx+io]:null]},T,{lo:.2,hi:.66});
+ // Kragen: Saum mit Licht oben und Schatten im Ausschnitt
+ var Sm=toene(k==='tunika'||k==='tunika-kurz'||k==='seide'?hex(f[1],T.d):T.d);
+ for(y=80;y<80+17+tief;y++){var io=kragen(y,tief);if(!io)break;var w=k==='tunika'||k==='seide'?3:2;r(sx-io-w,y,w,1,Sm.m);r(sx+io,y,w,1,Sm.d);if(y%2===0){r(sx-io-w,y,1,1,Sm.l)}}
+ if(k!=='toga'&&k!=='toga-streif')falten(r,sx,T,4,90,tief);
+ if(k==='lumpen'){for(i=0;i<6;i++){var px=Math.round(sx-46+Z.zz(i)*92),py=Math.round(89+Z.zz(i+20)*11),pw=3+Math.round(Z.zz(i+40)*4);r(px-1,py-1,pw+2,4,T.o);r(px,py,pw,2,Z.schatten);r(px+1,py,pw-2,1,Z.haut)}
+  var Pt=toene(hex(f[2],'#5f3d23'));kasten(r,sx+22,92,8,7,Pt);for(i=0;i<4;i++)r(sx+22+i*2,91,1,1,'#d8c499');for(x=-30;x<30;x+=3)r(sx+x,80+Math.round(Z.zz(x+90)*2),2,2,T.o)}   // Flicken mit großen Stichen
+ if(k==='sackkittel'){for(y=84;y<104;y+=2)for(x=-60;x<60;x+=4)r(sx+x+(y%4?2:0),y,1,1,T.d);var St=toene('#69421c');for(x=-15;x<15;x++)r(sx+x,81+Math.round(x*x*.012),1,2,x%3?St.m:St.l)}
+ if(k==='kittel'||k==='kittel-eng'){r(sx-1,94,2,10,T.o);for(y=95;y<104;y+=3){r(sx-3,y,2,1,'#d8c499');r(sx+2,y+1,2,1,'#b49c6c')}}
+ if(k==='mantel'||k==='purpurmantel'){var M0=toene(hex(f[0],'#122f43'));for(var s=-1;s<=1;s+=2)form(r,79,103,function(y){var hw=schulter(y)+3,inn=Math.max(12,hw*.42);return s<0?[sx-hw,sx-inn]:[sx+inn,sx+hw]},M0,{lo:.3,hi:.75});
+  falten(r,sx,M0,6,92,0,.42);
+  if(k==='purpurmantel'){for(s=-1;s<=1;s+=2)for(x=16;x<=70;x+=1){var yy=Math.max(79,79+Math.ceil((x-34)/4.6));if(yy>99)break;r(sx+s*x,yy,1,4,(x+yy)%2?'#f6ecd0':'#d2cbbe');r(sx+s*x,yy+4,1,1,'#8c8478');if(x%7===0)r(sx+s*x,yy+1,1,2,'#0e0c0b')}}   // Hermelin, aus Ratte
+  else{var Fb=toene(hex(f[2],'#c8963e'));kasten(r,sx+29,85,7,6,Fb);r(sx+31,87,3,2,Fb.h)}}
+ if(k==='toga'||k==='toga-streif'){var Tg=toene(A.tuch);form(r,80,103,function(y){var x0=sx-48+(y-80)*1.5;return[x0,x0+30+(y-80)*.6]},Tg,{lo:.15,hi:.6});
+  for(i=0;i<4;i++)for(y=81+i*5;y<104;y++){x=sx-44+i*7+(y-80)*1.5;r(x,y,1,1,Tg.d);r(x+1,y,1,1,Tg.l)}
+  if(k==='toga-streif'){var Ss=toene(hex(f[1],'#5e2250'));for(y=80;y<104;y++){x=sx-18+(y-80)*2.1;r(x,y,4,1,Ss.m);r(x,y,1,1,Ss.l);r(x+3,y,1,1,Ss.d)}}}
+ if(k==='seide'){for(y=84;y<104;y+=4)for(x=-56;x<-8;x+=1)if(Math.sin(x*.22+y)>.55)r(sx+x+(y-80)*.4,y,1,1,T.h);var Go=toene(hex(f[2],'#c3a347'));for(y=80;y<97;y++){var j=kragen(y,0);if(j){r(sx-j-4,y,1,1,Go.m);r(sx+j+3,y,1,1,Go.d)}}}}
+function tracht(Z){var A=Z.aus,r=Z.r,sx=Z.x0,k=A.tracht,f=farben('tracht',k),a=hex(f[0],'#69421c'),b=hex(f[1],a),c=hex(f[2],b),Ta=toene(a),Tb=toene(b),Tc=toene(c),y,x,i,s;
  switch(k){
-  case 'schuerze':case 'lederschuerze':for(y=90;y<104;y++)r(sx-20,y,40,1,y%2&&k==='lederschuerze'?b:a);r(sx-20,90,40,1,b);r(sx-21,82,3,9,a);r(sx+18,82,3,9,a);
-   if(k==='lederschuerze')for(y=92;y<104;y+=3){r(sx-18,y,1,1,c);r(sx+17,y,1,1,c)}break;
-  case 'schulterpolster':for(var s=-1;s<=1;s+=2){r(sx+s*52-12,82,24,9,a);r(sx+s*52-12,82,24,2,b);for(x=-9;x<10;x+=6)r(sx+s*52+x,85,1,5,mix(a,'#000000',.3))}break;
-  case 'seilrolle':for(i=0;i<3;i++){var ex=sx-52,ey=86,ra=14-i*3,rb=8-i*2;for(var u=0;u<64;u++){var an=u/64*6.283;r(ex+Math.cos(an)*ra,ey+Math.sin(an)*rb,2,2,(u+i)%5?b:a)}}r(ex-2,ey+rb,3,104-ey-rb,a);break;
-  case 'kiepe':r(sx-62,66,26,16,a);r(sx+36,66,26,16,a);for(x=-62;x<-36;x+=4)r(sx+x,67,2,14,b);for(x=36;x<62;x+=4)r(sx+x,67,2,14,b);r(sx-28,80,5,24,a);r(sx+23,80,5,24,a);break;
-  case 'fell':for(x=-66;x<=66;x+=2){var top=80+Math.abs(x)*.08,lg=9+Math.round(Z.zz(x+200)*5);r(sx+x,top,2,lg,Z.zz(x+300)<.5?a:b);if(Z.zz(x+400)<.2)r(sx+x,top+lg,1,2,c)}break;
-  case 'lederpanzer':for(y=84;y<104;y++)r(sx-34-(y-84)*.6,y,68+(y-84)*1.2,1,y%5===0?b:a);r(sx-2,84,4,20,b);for(y=88;y<104;y+=5){r(sx-26,y,2,2,c);r(sx+24,y,2,2,c)}r(sx-46,80,10,6,b);r(sx+36,80,10,6,b);break;
-  case 'kettenhemd':for(y=82;y<104;y++){hw=Math.min(80,Math.ceil(32+(y-80)*4.3));for(x=-hw;x<hw;x+=2)r(sx+x+(y%2),y,1,1,(x+y)%4?a:b)}break;
-  case 'schaerpe':for(y=80;y<104;y++)r(sx-50+(y-80)*3.6,y,9,1,a);r(sx+30,98,7,6,b);break;
-  case 'priesterrock':for(y=82;y<104;y++){var hw=Math.min(84,Math.ceil(31+(y-80)*4.4));r(sx-hw,y,hw*2,1,a)}r(sx-18,82,6,22,b);r(sx+12,82,6,22,b);for(y=86;y<104;y+=6){r(sx-17,y,4,1,'#c3a347');r(sx+13,y,4,1,'#c3a347')}break;
-  case 'kostuem':for(y=82;y<104;y++){hw=Math.min(84,Math.ceil(31+(y-80)*4.4));r(sx-hw,y,hw,1,a);r(sx,y,hw,1,b)}for(i=0;i<5;i++){x=sx-30+i*15;r(x,92,3,3,c);r(x+1,91,1,5,c)}break;
-  case 'umhang-dunkel':for(y=78;y<104;y++){var hw2=Math.min(86,Math.ceil(34+(y-78)*4.2));r(sx-hw2,y,hw2-16,1,a);r(sx+16,y,hw2-16,1,b)}break;
-  case 'livree':for(y=86;y<104;y+=4)r(sx-2,y,3,2,b);for(y=82;y<104;y++){r(sx-6,y,1,1,b);r(sx+5,y,1,1,b)}r(sx-50,82,14,2,b);r(sx+36,82,14,2,b);break;
+  case 'schuerze':case 'lederschuerze':form(r,89,103,function(y){var w=19+(y-89)*.5;return[sx-w,sx+w]},Ta,{lo:.2,hi:.7});for(s=-1;s<=1;s+=2)linie(r,sx+s*18,89,sx+s*26,80,Ta.o,2);
+   for(s=-1;s<=1;s+=2)linie(r,sx+s*17,89,sx+s*25,81,Ta.m,1);
+   if(k==='lederschuerze'){for(y=92;y<104;y+=3){r(sx-17,y,1,1,Tc.l);r(sx+16,y,1,1,Tc.l)}kasten(r,sx-5,95,10,6,Ta)}else{for(y=92;y<104;y+=4)r(sx-14+(y%8),y,8,1,Ta.d)}break;
+  case 'schulterpolster':for(s=-1;s<=1;s+=2)form(r,81,92,function(y){var w=13-Math.max(0,(y-88))*1.5;return[sx+s*52-w,sx+s*52+w]},Ta,{glanz:1,unten:1});for(s=-1;s<=1;s+=2)for(x=-8;x<9;x+=5)r(sx+s*52+x,85,1,5,Ta.d);break;
+  case 'seilrolle':for(i=0;i<3;i++){var ex=sx-52,ey=87,ra=15-i*4,rb=9-i*2;for(var u=0;u<90;u++){var an=u/90*6.283,px=ex+Math.cos(an)*ra,py=ey+Math.sin(an)*rb;r(px,py+1,2,2,Ta.o);r(px,py,2,2,(u+i*7)%6<3?Tb.m:Tb.l)}}linie(r,sx-52,96,sx-48,104,Tb.d,2);break;
+  case 'kiepe':for(s=-1;s<=1;s+=2){form(r,64,82,function(y){return[sx+s*50-13,sx+s*50+13]},Ta,{lo:.3,hi:.7});for(y=66;y<82;y+=3)for(x=-11;x<12;x+=4)r(sx+s*50+x+(y%2?2:0),y,2,1,Tb.l);r(sx+s*50-13,64,26,1,Tb.o)}
+   for(s=-1;s<=1;s+=2)form(r,80,103,function(y){return[sx+s*25-3,sx+s*25+3]},Ta);break;
+  case 'fell':for(x=-68;x<=68;x+=2){var top=79+Math.abs(x)*.07,lg=8+Math.round(Z.zz(x+200)*6),cc=Z.zz(x+300)<.5?Ta:Tb;r(sx+x,top,2,lg+1,cc.o);r(sx+x,top,2,lg,cc.m);r(sx+x,top,1,lg-2,cc.l);if(Z.zz(x+400)<.25)r(sx+x+1,top+lg,1,2,Tc.m)}break;
+  case 'lederpanzer':form(r,83,103,function(y){var w=33+(y-83)*.9;return[sx-w,sx+w,y<92?[sx-9+(y-83)*.4,sx+9-(y-83)*.4]:null]},Ta,{lo:.22,hi:.68});r(sx-1,92,2,12,Ta.o);
+   for(y=88;y<104;y+=5){kasten(r,sx-27,y,2,2,Tc);kasten(r,sx+25,y,2,2,Tc)}for(s=-1;s<=1;s+=2)form(r,79,86,function(y){return[sx+s*42-7,sx+s*42+7]},Tb,{glanz:1,unten:1});break;
+  case 'kettenhemd':for(y=82;y<104;y++){var hw=schulter(y)-2,io=kragen(y,0);for(x=-hw;x<hw;x+=2){if(Math.abs(x)<io)continue;var t=x/hw;r(sx+x+(y%2),y,1,1,t<-.5?Tb.l:t>.4?Ta.d:(x+y)%4?Ta.m:Tb.m);if((x+y)%6===0)r(sx+x+(y%2),y,1,1,Tb.h)}}break;
+  case 'schaerpe':form(r,80,103,function(y){var x0=sx-50+(y-80)*3.4;return[x0,x0+10]},Ta,{lo:.25,hi:.7});kasten(r,sx+26,94,8,7,Tb);r(sx+28,96,4,3,Tb.h);break;
+  case 'priesterrock':form(r,81,103,function(y){var hw=schulter(y),io=kragen(y,0);return[sx-hw,sx+hw,io?[sx-io,sx+io]:null]},Ta,{lo:.2,hi:.66});falten(r,sx,Ta,4,90);
+   for(s=-1;s<=1;s+=2)form(r,82,103,function(y){return[sx+s*16-3,sx+s*16+4]},Tb);for(y=86;y<104;y+=6){r(sx-17,y,4,1,'#c3a347');r(sx+14,y,4,1,'#c3a347')}break;
+  case 'kostuem':form(r,81,103,function(y){var hw=schulter(y),io=kragen(y,0);return[sx-hw,sx,io?[sx-io,sx+io]:null]},Ta);form(r,81,103,function(y){var hw=schulter(y),io=kragen(y,0);return[sx,sx+hw,io?[sx-io,sx+io]:null]},Tb);
+   for(i=0;i<5;i++){x=sx-30+i*15;for(var d=0;d<4;d++){r(x-d,92+d,d*2+1,1,Tc.m);r(x-d,99-d,d*2+1,1,Tc.d)}r(x,92,1,1,Tc.h)}break;   // Rauten; die Schellen sind gestohlen
+  case 'umhang-dunkel':for(s=-1;s<=1;s+=2)form(r,77,103,function(y){var hw=schulter(y)+4,inn=Math.max(15,hw*.32);return s<0?[sx-hw,sx-inn]:[sx+inn,sx+hw]},s<0?Ta:Tb,{lo:.3,hi:.75});falten(r,sx,Ta,6,86,0,.32);break;
+  case 'livree':form(r,83,103,function(y){var w=30+(y-83)*.8;return[sx-w,sx+w,[sx-7,sx+7]]},Ta,{lo:.22,hi:.68});for(y=86;y<104;y+=4){kasten(r,sx-10,y,2,2,Tb);kasten(r,sx+8,y,2,2,Tb)}
+   for(s=-1;s<=1;s+=2)form(r,80,84,function(y){return[sx+s*44-8,sx+s*44+8]},Tb,{unten:1});break;
  }}
-// ── Kopf: Kopfbedeckung, Ohrring, Halseisen, Halstuch (Kopfmaße wie face-shots.js head: Schädel oben −5, Augen 27, Mund 51, Ohren ±32) ──
-function kopfteil(Z){var A=Z.aus,r=function(x,y,w,h,c){Z.r(Z.x0+x,Z.ky(y),w,h,c)},k=A.kopf,f=farben('kopf',k),a=hex(f[0],'#5c5650'),b=hex(f[1],a),c=hex(f[2],b),x,y,i;
- function kuppel(y0,y1,hw,ca,cb){for(y=y0;y<=y1;y++){var u=(y1-y)/(y1-y0+1),w=Math.round(hw*Math.sqrt(1-u*u));r(-w,y,w*2,1,ca);r(-w,y,Math.max(1,Math.round(w*.4)),1,cb)}}
+// ── Kopf: Kopfbedeckung, Ohrring, Halseisen, Halstuch (Kopfmaße wie face-shots.js head: Schädel oben −5, Haaransatz um 8, Augen 27, Mund 51, Ohren ±32) ──
+function kopfteil(Z){var A=Z.aus,X=Z.x0,R=function(x,y,w,h,c){Z.r(X+x,Z.ky(y),w,h,c)},k=A.kopf,f=farben('kopf',k),Ta=toene(hex(f[0],'#5c5650')),Tb=toene(hex(f[1],f[0]||'#5c5650')),Tc=toene(hex(f[2],f[1]||f[0]||'#5c5650')),x,y,i,s;
+ function F(y0,y1,fn,T,o){form(R,y0,y1,fn,T,o)}
+ function kuppel(y0,y1,hw,T,o){F(y0,y1,function(y){var u=(y1-y)/(y1-y0+1),w=hw*Math.sqrt(Math.max(0,1-u*u));return[-w,w]},T,o||{glanz:1})}
+ function schlag(y,hw){for(x=-hw;x<hw;x++){R(x,y,1,1,Z.schatten);if((x+y)%2)R(x,y+1,1,1,Z.schatten)}}   // Schatten der Kopfbedeckung auf der Stirn
  switch(k){
-  case 'lappen':kuppel(-11,6,29,a,b);r(26,4,6,6,a);r(30,9,3,8,b);break;
-  case 'kapuze':for(y=-13;y<64;y++){var w=y<8?Math.round(36*Math.sqrt(Math.max(0,1-((8-y)/22)*((8-y)/22)))):36-(y>40?(y-40)*.3:0),inn=y<2?0:y<10?Math.round((y-2)*3.2):27;r(-w,y,w-inn,1,a);r(inn,y,w-inn,1,b)}break;
-  case 'strohhut':kuppel(-16,1,21,b,c);for(x=-44;x<44;x+=2){if(x>24&&x<32)continue;var e=Z.zz(x+500)<.3?1:0;r(x,1,2,4+e,x%4?b:a);if(e)r(x,6,1,1,c)}r(-21,-1,42,2,a);break;   // abgebissen
-  case 'filzkappe':kuppel(-12,6,28,a,b);r(-29,5,58,2,mix(a,'#000000',.3));break;
-  case 'wollmuetze':kuppel(-15,5,28,a,b);for(x=-28;x<28;x+=3)r(x,2,1,5,mix(a,'#000000',.25));r(-2,-19,4,5,b);break;
-  case 'kopftuch':kuppel(-12,8,30,a,b);for(y=8;y<34;y++){r(-31,y,5,1,a);r(26,y,5,1,b)}r(-28,8,56,2,mix(a,'#000000',.2));break;
-  case 'stirnband':r(-28,7,56,4,a);r(-28,7,56,1,b);r(-34,8,6,3,a);r(-37,11,3,8,a);r(-33,11,2,6,b);break;
-  case 'reisehut':kuppel(-11,0,20,b,c);for(x=-42;x<42;x+=1)r(x,0+Math.round(Math.abs(x)*.04),1,4,Math.abs(x)>38?a:b);r(-20,-1,40,1,a);r(16,4,1,14,a);break;
-  case 'lederkappe':kuppel(-9,8,28,a,b);r(-1,-9,2,17,mix(a,'#000000',.35));r(-28,8,56,1,mix(a,'#000000',.35));break;
-  case 'kranz-blumen':for(x=-27;x<=27;x+=3){var yy=6+Math.round(Math.abs(x)*.08);r(x,yy,3,3,a);if(Math.abs(x)%9===0){r(x,yy-1,3,3,b);r(x+1,yy,1,1,c)}}break;
-  case 'lorbeer':for(x=-28;x<=28;x+=4){var ly=5+Math.round(Math.abs(x)*.1);r(x,ly,3,2,x%8?a:b);r(x+1,ly-2,2,2,b)}r(-1,7,2,2,c);break;
-  case 'stirnreif':r(-27,9,54,2,a);r(-27,9,54,1,b);r(-2,7,4,4,'#3c6b85');r(-1,8,1,1,'#ffffff');break;
-  case 'krone':r(-25,3,50,6,a);r(-25,3,50,1,b);for(x=-24;x<=20;x+=11){r(x,-6,4,9,a);r(x+1,-8,2,2,b)}r(-12,5,3,3,c);r(9,5,3,3,c);r(-2,4,4,4,'#3c6b85');break;
-  case 'priesterbinde':r(-28,5,56,5,a);r(-28,9,56,1,mix(a,'#000000',.2));r(-31,8,4,30,b);r(-33,12,3,26,b);break;
-  case 'peruecke':for(y=-13;y<40;y++){var pw=y<6?Math.round(35*Math.sqrt(Math.max(0,1-((6-y)/20)*((6-y)/20)))):35-Math.max(0,y-30);var pi=y<4?0:y<12?Math.round((y-4)*3.2):26;
-    if(pw>pi){r(-pw,y,pw-pi,1,a);r(pi,y,pw-pi,1,a)}}
-   for(y=-11;y<38;y+=4)for(x=-33;x<=33;x+=5){var ox=x+(y/4%2)*2;if(y>3&&Math.abs(ox)<27||y<6&&Math.abs(ox)>35*Math.sqrt(Math.max(0,1-((6-y)/20)*((6-y)/20)))-2)continue;r(ox-1,y,3,2,b);r(ox,y,1,1,mix(b,'#ffffff',.35));r(ox-1,y+2,3,1,mix(a,'#000000',.25))}break;   // gepudert, vom Vorgänger geerbt
+  case 'lappen':schlag(11,24);kuppel(-12,10,30,Ta);for(x=-26;x<26;x+=6)R(x,0+Math.round(Math.abs(x)*.1),1,9,Ta.d);F(6,13,function(y){return[26,33-Math.abs(y-9)]},Tb);F(12,24,function(y){return[28+(y-12)*.2,32+(y-12)*.3]},Tb);break;
+  case 'kapuze':F(-15,72,function(y){var aw=y<6?37*Math.sqrt(Math.max(0,1-((6-y)/22)*((6-y)/22))):37+(y>45?(y-45)*.5:0),iw=y<4?0:y<12?(y-4)*3.3:y<58?27:Math.max(0,27-(y-58)*2);return[-aw,aw,iw>1?[-iw,iw]:null]},Ta,{lo:.2,hi:.62});
+   for(y=6;y<58;y++){R(-28,y,1,1,Ta.o);R(27,y,1,1,Ta.o)}break;
+  case 'strohhut':schlag(11,25);kuppel(-16,8,21,Tb);F(6,8,function(y){return[-21,21]},Tc);
+   F(7,12,function(y){var w=45-Math.abs(y-9)*3;return[-w,w,y>=10?[26,26+(y-9)*2.5]:null]},Ta,{lo:.25,hi:.75});for(x=-44;x<44;x+=2){if(x>22&&x<36)continue;if(Z.zz(x+500)<.45)R(x,12+(x%4?0:1),1,1+Math.round(Z.zz(x+600)*2),Ta.d)}
+   break;   // eine Ziege hat abgebissen
+  case 'filzkappe':schlag(11,25);kuppel(-11,9,29,Ta);F(7,10,function(y){return[-30,30]},Tb,{unten:1});break;
+  case 'wollmuetze':schlag(12,25);kuppel(-16,8,29,Ta);for(x=-26;x<27;x+=3)R(x,-6+Math.round(Math.abs(x)*.12),1,14-Math.round(Math.abs(x)*.12),Ta.d);F(6,11,function(y){return[-30,30]},Ta,{unten:1});
+   for(x=-28;x<29;x+=2)R(x,8,1,2,Ta.l);kasten(R,-3,-21,6,5,Tb);break;   // Bommel
+  case 'kopftuch':schlag(12,24);kuppel(-13,10,31,Ta);for(s=-1;s<=1;s+=2)F(8,36,function(y){var w=8-Math.max(0,y-26)*.5;return s<0?[-32,-32+w]:[32-w,32]},s<0?Ta:Tb);for(x=-30;x<31;x++)R(x,9+((x+30)%5===0?1:0),1,1,Ta.d);for(x=-20;x<21;x+=8)linie(R,x,-8+Math.abs(x)*.2,x*1.15,8,Ta.d,1);kasten(R,27,30,5,5,Tb);break;
+  case 'stirnband':F(8,12,function(y){return[-30,30]},Ta,{unten:1});R(-30,9,60,1,Ta.l);F(9,22,function(y){return[-36+(y-9)*.15,-31+(y-9)*.1]},Ta);F(10,19,function(y){return[-33+(y-10)*.5,-29+(y-10)*.5]},Tb);break;
+  case 'reisehut':schlag(11,26);kuppel(-11,6,20,Tb);F(5,7,function(y){return[-20,20]},Ta);F(5,10,function(y){var w=43-Math.abs(y-7)*4;return[-w,w+2]},Ta,{lo:.25,hi:.72});linie(R,18,10,22,30,Tc.d,1);break;   // Kinnband
+  case 'lederkappe':schlag(11,25);kuppel(-10,10,29,Ta);for(y=-9;y<10;y++)R(-1+Math.round((y+9)*.05),y,1,1,Ta.o);F(8,10,function(y){return[-30,30]},Ta,{unten:1});for(x=-26;x<27;x+=4)R(x,9,1,1,Tb.l);break;
+  case 'kranz-blumen':for(x=-29;x<=29;x+=2){var yy=7+Math.round(Math.abs(x)*.1);R(x,yy,2,3,Ta.o);R(x,yy,2,2,x%4?Ta.m:Ta.l)}for(x=-25;x<=25;x+=8){var fy=6+Math.round(Math.abs(x)*.1),Tf=x%16?Tb:Tc;kasten(R,x-1,fy-1,3,3,Tf);R(x,fy,1,1,'#fff6d8')}break;
+  case 'lorbeer':for(s=-1;s<=1;s+=2)for(i=0;i<8;i++){var lx=s*(4+i*3.4),ly=5+i*1.1;R(lx-(s<0?3:0),ly-1,4,3,Ta.o);R(lx-(s<0?2:0),ly-1,3,2,i%2?Ta.m:Tb.l);R(lx-(s<0?3:-1),ly+2,3,2,Ta.o);R(lx-(s<0?2:-1),ly+2,2,1,Tb.m)}kasten(R,-1,6,2,2,Tc);break;
+  case 'stirnreif':F(9,11,function(y){return[-29,29]},Ta,{unten:1});R(-27,9,54,1,Tb.h);kasten(R,-2,7,4,4,toene('#3c6b85'));R(-1,8,1,1,'#ffffff');break;
+  case 'krone':for(x=-24;x<=20;x+=11)F(-7,4,function(y){var w=y<-4?1:2.5;return[x+2-w,x+2+w]},Ta);F(3,10,function(y){return[-27,27]},Ta,{unten:1,glanz:1});
+   for(x=-24;x<=20;x+=11)kasten(R,x+1,-9,2,2,Tb);kasten(R,-14,5,3,3,Tc);kasten(R,11,5,3,3,Tc);kasten(R,-2,4,4,4,toene('#3c6b85'));R(-1,5,1,1,'#ffffff');break;   // erbt man, verliert man selten freiwillig
+  case 'priesterbinde':F(6,11,function(y){return[-30,30]},Ta,{unten:1});for(s=0;s<2;s++)F(10,42-s*5,function(y){return[-34+s*3,-30+s*3]},Tb);R(-28,8,56,1,Tb.m);break;
+  case 'peruecke':F(-14,40,function(y){var aw=y<6?36*Math.sqrt(Math.max(0,1-((6-y)/21)*((6-y)/21))):36-Math.max(0,y-30)*1.2,iw=y<4?0:y<12?(y-4)*3.2:26;return iw>=aw?null:[-aw,aw,iw>1?[-iw,iw]:null]},Ta,{lo:.25,hi:.7});
+   for(y=-11;y<38;y+=4)for(x=-32;x<=32;x+=5){var ox=x+(y/4%2)*2,ww=y<6?36*Math.sqrt(Math.max(0,1-((6-y)/21)*((6-y)/21)))-3:33;if(y>3&&Math.abs(ox)<28||Math.abs(ox)>ww)continue;R(ox-1,y+2,3,1,Ta.d);R(ox-1,y,3,2,Tb.m);R(ox-1,y,1,1,Tb.h)}break;   // gepudert, vom Vorgänger geerbt
  }
  if(TEIL['kopf:'+k])fremd(TEIL['kopf:'+k],Z);
  // Haarpflege, die 1.0 nicht kennt: Strubbel (Büschel über der Frisur), geölt (Glanzstreifen), verfilzt (Knoten)
- var hc=hex(Z.g&&Z.g.appearance&&Z.g.appearance.hair,'#443025');
- if(k==='keine'&&A.haar==='strubbel')for(x=-22;x<=22;x+=5){var sl=3+Math.round(Z.zz(x+700)*4);r(x,-6-sl+Math.abs(x)*.12,2,sl,hc);r(x+(x<0?-1:1),-7-sl+Math.abs(x)*.12,1,2,hc)}
- if(k==='keine'&&(A.haar==='geoelt'||A.haar==='locken'&&A.stand==='edelmann'))for(i=0;i<4;i++)r(-14+i*7,-3+(i%2),4,1,mix(hc,'#ffffff',.45));
- if(A.haar==='verfilzt')for(i=0;i<6;i++)r(i%2?-31:28,30+i*7,4,3,mix(hc,'#000000',.3));
- var s=A.schmuck;
- if(s==='ohrring'){r(-33,44,1,4,'#c3a347');r(-35,48,4,3,'#c3a347');r(-34,49,2,1,'#e8cc70')}
- if(s==='halseisen'){for(x=-16;x<16;x++)r(x,70+Math.round(x*x*.006),1,6,x%5?'#3e3934':'#7f7870');r(-3,76,6,5,'#3e3934');r(-1,77,2,3,'#7f7870')}
- if(A.tracht==='halstuch'){var hf=farben('tracht','halstuch'),h0=hex(hf[0],'#5d0b07');for(y=74;y<90;y++){var hw=Math.max(1,Math.round(17-(y-74)*1.05));r(-hw,y,hw*2,1,h0)}r(-3,74,6,4,hex(hf[1],'#d8c499'))}}
+ var Th=toene(hex(Z.g&&Z.g.appearance&&Z.g.appearance.hair,'#443025'));
+ if(k==='keine'&&A.haar==='strubbel')for(x=-22;x<=22;x+=5){var sl=3+Math.round(Z.zz(x+700)*4),sy=-6-sl+Math.round(Math.abs(x)*.12);R(x-1,sy,4,sl+1,Th.o);R(x,sy+1,2,sl,Th.m);R(x,sy+1,1,sl-1,Th.l)}
+ if(k==='keine'&&(A.haar==='geoelt'||A.haar==='locken'&&A.stand==='edelmann'))for(i=0;i<5;i++)R(-16+i*7,-4+(i%2),4,1,Th.h);
+ if(A.haar==='verfilzt')for(i=0;i<10;i++){var vx=(i%2?-31:26)+Math.round(Z.zz(i+800)*4),vy=24+i*5;linie(R,vx,vy,vx+(i%3)-1,vy+7,Th.o,1);R(vx+1,vy+1,1,4,Th.d)}
+ var sm=A.schmuck;
+ if(sm==='ohrring'){var Go=toene('#c3a347');R(-33,44,1,3,Go.d);for(var a=0;a<12;a++){var ang=a/12*6.283;R(-33+Math.round(Math.cos(ang)*2.5),50+Math.round(Math.sin(ang)*2.5),1,1,a<4?Go.h:a<8?Go.m:Go.d)}}
+ if(sm==='halseisen'){var Ei=toene('#5c5650');F(69,75,function(y){return[-17,17]},Ei,{unten:1,glanz:1});for(x=-14;x<15;x+=7)kasten(R,x,71,2,2,toene('#3e3934'));kasten(R,-3,76,6,4,Ei);R(-1,77,2,2,'#1a1614')}   // Schloss ohne Schlüsselloch
+ if(A.tracht==='halstuch'){var Hf=farben('tracht','halstuch'),Th2=toene(hex(Hf[0],'#5d0b07'));F(72,90,function(y){var hw=Math.max(1,18-(y-72)*1.05);return[-hw,hw]},Th2,{lo:.2,hi:.65});for(i=0;i<3;i++)linie(R,-10+i*8,74,-4+i*4,86,Th2.d,1);kasten(R,-3,73,6,4,toene(hex(Hf[1],'#d8c499')))}}
 
 // ── Spuren (gesicht, haar, kleid, haende) ──
 var SPUR={russ:'schmier',blut:'spritz','blut-mensch':'spritz',tinte:'punkt',farbe:'spritz',purpur:'punkt',staub:'staub',schlamm:'schmier',erde:'schmier',kot:'schmier',fett:'glanz',
@@ -188,35 +229,48 @@ function spuren(Z,wo){var A=Z.aus;A.spuren.forEach(function(s,j){if(s.wo!==wo||T
  else if(wo==='haende'&&Z.hand){for(i=0;i<n;i++)Z.r(Z.hand.x+1+z(i)*16,Z.hand.y+1+z(i+30)*13,art==='schmier'?3:1,1,i%2?a:b)}})}
 
 // ── Vorn: Schmuck auf der Brust, Hände mit Dingen ──
-function faust(Z,x,y){var r=Z.r,s=Z.haut,d=Z.schatten,l=Z.licht,i;for(i=y+14;i<104;i++){var ax=x+3+(i-y-14)*.25;r(ax,i,13,1,s);r(ax,i,3,1,l);r(ax+10,i,3,1,d)}
- r(x,y,19,16,s);r(x,y,19,3,l);r(x+15,y,4,16,d);for(i=0;i<4;i++)r(x+1+i*4.5,y+3,1,10,d);r(x-3,y+6,4,5,s)}
+// Faust wie im 1.0-Gesicht: Ärmel in der Kleidfarbe, vier Finger mit Knöcheln, Daumen vorn, Umriss
+function faust(Z,x,y){var r=Z.r,S=toene(Z.haut),K=toene(Z.aus.kleidung==='lendentuch'?Z.haut:Z.aus.tuch),i;S.d=Z.schatten;S.o=mix(Z.schatten,'#140c08',.55);
+ form(r,y+13,104,function(yy){var u=(yy-y-13)*.22;return[x+2+u,x+17+u]},K,{lo:.25,hi:.7});r(x+2,y+13,15,2,K.o);
+ form(r,y,y+14,function(yy){var c=yy===y?2:yy===y+1?1:0;return[x+c,x+19-c]},S,{lo:.2,hi:.72,unten:1});
+ for(i=0;i<4;i++){var fx=x+1+i*4.5;r(fx+3,y+1,1,9,S.o);r(fx,y+1,3,2,S.h);r(fx,y+8,3,1,S.d)}
+ form(r,y+7,y+12,function(yy){return[x-3,x+8-(yy-y-7)*.4]},S,{lo:.3,hi:.8,unten:1});r(x-2,y+8,3,1,S.h)}
+function sk(c){return toene(c)}
 var HAND={
- weihrauchfass:function(Z,f,x,y){var r=Z.r,t=Z.t;r(x+8,y-24,1,24,f[1]);r(x+12,y-24,1,24,f[1]);r(x+4,y-34,14,10,f[0]);r(x+4,y-34,14,2,mix(f[0],'#ffffff',.3));r(x+9,y-37,4,3,f[0]);
-  for(var i=0;i<3;i++)r(x+10+Math.round(Math.sin(t*2+i)*2),y-42-i*4-Math.round((t*6)%4),1,1,'#d2cbbe')},
- weintraube:function(Z,f,x,y){var r=Z.r;r(x+8,y-6,1,6,f[1]);r(x+4,y-8,8,3,f[1]);for(var i=0;i<9;i++)r(x+3+(i%3)*3+(i>5?1:0),y-18+Math.floor(i/3)*3,3,3,i%2?f[0]:mix(f[0],'#ffffff',.2))},
- wachstafel:function(Z,f,x,y){var r=Z.r;r(x-24,y-4,26,18,f[0]);r(x-22,y-2,22,14,f[1]);for(var i=0;i<4;i++)r(x-20,y+i*3,12+((i*7)%7),1,mix(f[1],'#000000',.35));r(x+16,y-14,1,14,'#a69f95')},
- mistgabel:function(Z,f,x,y){var r=Z.r;r(x+8,y-62,3,104-y+62,f[1]);r(x,y-64,20,2,f[0]);for(var i=0;i<4;i++)r(x+i*6,y-78,1,14,f[0]);r(x+19,y-78,1,6,f[0]);r(x+20,y-80,2,2,f[0])},   // eine verbogen
- fisch:function(Z,f,x,y){var r=Z.r;r(x+4,y-7,10,5,f[0]);r(x+4,y-7,10,1,f[1]);r(x+13,y-9,3,9,f[0]);r(x+5,y-6,1,1,'#0e0c0b')},
- raeucherpfeife:function(Z,f,x,y){var r=Z.r;for(var i=0;i<14;i++)r(x-i*1.6,y-2-i*.9+i*i*.04,2,2,f[0]);r(x-26,y-12,5,5,f[0]);r(x-25,y-15,1,2,f[1]);r(x-23,y-18,1,2,f[1])},
- kerbstock:function(Z,f,x,y){var r=Z.r;r(x+7,y-40,4,40,f[0]);for(var i=0;i<7;i++)r(x+7,y-36+i*5,2,1,f[1])},
- schluesselbund:function(Z,f,x,y){var r=Z.r;r(x+5,y+12,8,8,f[0]);r(x+7,y+14,4,4,Z.haut);for(var i=0;i<4;i++){r(x+3+i*4,y+20,1,8,i%2?f[0]:f[1]);r(x+3+i*4,y+26,3,2,i%2?f[0]:f[1])}}};
+ weihrauchfass:function(Z,f,x,y){var r=Z.r,t=Z.t,A=sk(f[0]),K=sk(f[1]);linie(r,x+7,y,x+9,y-22,K.d,1);linie(r,x+13,y,x+12,y-22,K.m,1);
+  form(r,y-34,y-22,function(yy){var w=yy<y-30?4+(yy-y+34):8-Math.max(0,yy-y+26)*.6;return[x+10-w,x+11+w]},A,{glanz:1,unten:1});kasten(r,x+9,y-38,3,3,A);
+  for(var i=0;i<4;i++){var ry=y-42-i*4-Math.round((t*6)%4);r(x+10+Math.round(Math.sin(t*2+i)*2),ry,2,1,i%2?'#d2cbbe':'#a69f95')}},
+ weintraube:function(Z,f,x,y){var r=Z.r,B=sk(f[0]),G=sk(f[1]);linie(r,x+9,y,x+10,y-7,G.d,1);form(r,y-10,y-7,function(){return[x+4,x+12]},G,{unten:1});
+  for(var i=0;i<10;i++){var bx=x+3+(i%3)*3+(i>5?1:0)+(i>8?1:0),by=y-21+Math.floor(i/3)*3;r(bx-1,by-1,5,5,B.o);r(bx,by,3,3,B.m);r(bx,by,1,1,B.h);r(bx+2,by+2,1,1,B.d)}},
+ wachstafel:function(Z,f,x,y){var r=Z.r,H=sk(f[0]),W=sk(f[1]);kasten(r,x-25,y-5,27,19,H);kasten(r,x-22,y-2,21,13,W);for(var i=0;i<4;i++)linie(r,x-20,y+i*3,x-20+9+((i*5)%7),y+i*3+(i%2),W.o,1);
+  linie(r,x+16,y-16,x+15,y,sk('#a69f95').o,2);linie(r,x+16,y-16,x+15,y,'#d2cbbe',1)},
+ mistgabel:function(Z,f,x,y){var r=Z.r,E=sk(f[0]),H=sk(f[1]);r(x+7,y-62,5,104-y+62,H.o);r(x+8,y-62,2,104-y+62,H.l);r(x+10,y-62,1,104-y+62,H.d);
+  form(r,y-66,y-63,function(){return[x-1,x+21]},E,{unten:1});for(var i=0;i<4;i++){var tx=x+i*6;r(tx-1,y-80,3,14,E.o);r(tx,y-80,1,14,i===3?E.d:E.l)}r(x+20,y-82,3,3,E.o);r(x+21,y-81,1,1,E.l)},   // eine Zinke verbogen
+ fisch:function(Z,f,x,y){var r=Z.r,F=sk(f[0]),B=sk(f[1]);form(r,y-10,y-2,function(yy){var w=5.5-Math.abs(yy-y+6)*1.1;return[x+9-w-2,x+9+w]},F,{glanz:1,unten:1});
+  form(r,y-12,y,function(yy){var w=2-Math.abs(yy-y+6)*.3;return[x+15,x+15+Math.max(1,3-w)]},F);r(x+5,y-7,1,1,'#0e0c0b');r(x+7,y-5,1,3,B.d);for(var i=0;i<3;i++)r(x+8+i*2,y-8+(i%2),1,1,B.h)},
+ raeucherpfeife:function(Z,f,x,y){var r=Z.r,H=sk(f[0]);for(var i=0;i<15;i++){var px=x-i*1.6,py=y-1-i*.9+i*i*.045;r(px,py,3,3,H.o);r(px,py,2,1,H.l)}kasten(r,x-28,y-13,6,6,H);r(x-27,y-12,4,1,'#e8723a');
+  for(i=0;i<3;i++)r(x-26+Math.round(Math.sin(Z.t*1.7+i)*1.5),y-17-i*3,1+(i%2),1,'#a69f95')},
+ kerbstock:function(Z,f,x,y){var r=Z.r,H=sk(f[0]);r(x+6,y-41,6,42,H.o);r(x+7,y-40,2,40,H.l);r(x+9,y-40,2,40,H.d);for(var i=0;i<8;i++)r(x+7,y-37+i*4,3,1,sk(f[1]).o)},   // jede Kerbe ein Faulpelz
+ schluesselbund:function(Z,f,x,y){var r=Z.r,E=sk(f[0]),M=sk(f[1]);for(var a=0;a<16;a++){var an=a/16*6.283;r(x+9+Math.round(Math.cos(an)*4),y+17+Math.round(Math.sin(an)*4),1,1,a<6?E.h:E.m)}
+  for(var i=0;i<4;i++){var T=i%2?E:M,kx=x+3+i*4;r(kx-1,y+20,3,9,T.o);r(kx,y+20,1,8,T.l);r(kx,y+26,3,2,T.m);r(kx+1,y+27,2,1,T.d)}}};
 // Lage der Faust je Ding (zum Mund geführt oder stolz gezeigt); Pakete können HANDLAGE[id] = [dx, y] ergänzen
 var HANDLAGE={weintraube:[22,60],raeucherpfeife:[20,66],fisch:[28,72]};
-function vorn(Z){var A=Z.aus,r=Z.r,sx=Z.x0,s=A.schmuck,f=farben('schmuck',s),a=hex(f[0],'#c3a347'),b=hex(f[1],a),c=hex(f[2],b),x;
- function kette(lo,col,dick){for(x=-17;x<=17;x++)r(sx+x,80+Math.round((1-(x*x)/289)*lo),dick,dick>1?1:1,x%3?col:mix(col,'#ffffff',.3))}
- if(s==='schnur'){kette(8,a,1);r(sx-1,89,2,4,b)}
- if(s==='holzamulett'){kette(8,'#482a10',1);r(sx-3,88,6,7,a);r(sx-2,89,4,5,b)}
- if(s==='kette-silber'||s==='kette-gold'){kette(9,a,2);kette(11,b,1);if(s==='kette-gold'){r(sx-3,91,6,6,c);r(sx-2,92,4,4,a)}}
- if(s==='amtskette'){for(x=-22;x<=22;x+=4)r(sx+x,81+Math.round((1-(x*x)/484)*12),4,3,x%8?a:b);r(sx-5,93,10,10,a);r(sx-3,95,6,6,b);r(sx-1,97,2,2,'#8c1a10')}
- if(s==='brosche'){r(sx-30,88,7,7,a);r(sx-29,89,5,5,b);r(sx-27,91,1,1,'#ffffff')}
- if(s==='fibel'){r(sx+34,84,8,6,a);r(sx+35,85,6,4,b);r(sx+33,87,10,1,a)}
- if(s==='geldbeutel'){for(var y=80;y<104;y++)r(sx+40-(y-80)*2.6,y,3,1,'#482a10');r(sx+36,94,12,10,a);r(sx+38,94,8,2,b)}
+function vorn(Z){var A=Z.aus,r=Z.r,sx=Z.x0,s=A.schmuck,f=farben('schmuck',s),Ta=toene(hex(f[0],'#c3a347')),Tb=toene(hex(f[1],f[0]||'#c3a347')),Tc=toene(hex(f[2],f[1]||f[0]||'#c3a347')),x,y;
+ // Kette: Glieder abwechselnd hell und dunkel, Umriss darunter
+ function kette(lo,T,w){for(x=-18;x<=18;x++){var yy=80+Math.round((1-(x*x)/324)*lo);r(sx+x,yy+1,1,w,T.o);r(sx+x,yy,1,w,x%2?T.l:T.d);if(x%4===0)r(sx+x,yy,1,1,T.h)}}
+ if(s==='schnur'){kette(8,toene('#482a10'),1);kasten(r,sx-1,88,2,4,toene('#f6ecd0'))}   // Zahn, Herkunft unklar
+ if(s==='holzamulett'){kette(8,toene('#482a10'),1);kasten(r,sx-3,88,6,7,Ta);r(sx-1,90,2,3,Tb.d)}
+ if(s==='kette-silber'||s==='kette-gold'){kette(9,Ta,1);kette(12,Tb,1);if(s==='kette-gold'){kasten(r,sx-3,92,6,6,Tc);r(sx-2,93,2,2,Tc.h)}}
+ if(s==='amtskette'){for(x=-24;x<=24;x+=4){y=81+Math.round((1-(x*x)/576)*12);kasten(r,sx+x-1,y,3,3,x%8?Ta:Tb)}kasten(r,sx-5,93,10,10,Ta);kasten(r,sx-3,95,6,6,Tb);r(sx-1,97,2,2,'#8c1a10');r(sx-4,94,2,1,Ta.h)}
+ if(s==='brosche'){kasten(r,sx-31,88,7,7,Ta);kasten(r,sx-29,90,3,3,Tb);r(sx-29,90,1,1,'#ffffff')}
+ if(s==='fibel'){kasten(r,sx+33,85,9,6,Ta);linie(r,sx+31,88,sx+44,86,Ta.o,1);r(sx+35,86,3,2,Ta.h)}
+ if(s==='geldbeutel'){var Le=toene('#482a10');for(y=80;y<104;y++){r(sx+40-(y-80)*2.6,y,3,1,Le.o);r(sx+41-(y-80)*2.6,y,1,1,Le.l)}form(r,93,103,function(yy){var w=6+Math.min(2,(yy-93)*.6);return[sx+42-w,sx+42+w]},Ta,{glanz:1});linie(r,sx+37,95,sx+47,95,Ta.o,1);kasten(r,sx+41,98,2,2,Tb)}
  // Hände: rechts das Ding des Berufs, links das Zeichen des Vorarbeiters bzw. Leiters; ein Ring zeigt sich an der Hand vor der Brust
  var hand=A.hand!=='keine'&&A.hand,zu=A.zusatz!=='keiner'&&A.zusatz,ring=s==='ring',HL=HANDLAGE[hand]||[30,84];
  if(hand||ring&&!zu){var hx=hand?sx+HL[0]:sx-14,hy=hand?HL[1]:88;faust(Z,hx,hy);Z.hand={x:hx,y:hy};
-  if(ring){r(hx+5,hy+8,4,2,a);r(hx+6,hy+7,2,1,b)}
+  if(ring){kasten(r,hx+5,hy+8,4,2,Ta);r(hx+6,hy+7,2,1,Tb.h)}
   if(hand){var hf=farben('hand',hand);if(HAND[hand])HAND[hand](Z,[hex(hf[0],'#69421c'),hex(hf[1],'#a69f95')],hx,hy);else if(TEIL['hand:'+hand])fremd(TEIL['hand:'+hand],Z)}}
- if(zu){var zx=sx-50,zy=86,zf=farben('zusatz',zu);faust(Z,zx,zy);if(!Z.hand)Z.hand={x:zx,y:zy};HAND[zu](Z,[hex(zf[0],'#8c602e'),hex(zf[1],'#482a10')],zx,zy);if(ring&&hand){r(zx+5,zy+8,4,2,a)}}}
+ if(zu){var zx=sx-50,zy=86,zf=farben('zusatz',zu);faust(Z,zx,zy);if(!Z.hand)Z.hand={x:zx,y:zy};HAND[zu](Z,[hex(zf[0],'#8c602e'),hex(zf[1],'#482a10')],zx,zy);if(ring&&hand){kasten(r,zx+5,zy+8,4,2,Ta)}}}
 
 // Paketzeichner sicher rufen
 function fremd(fn,Z,x){try{fn(Z,x)}catch(e){Z.fehler=(Z.fehler||0)+1}}
@@ -224,20 +278,26 @@ function fremd(fn,Z,x){try{fn(Z,x)}catch(e){Z.fehler=(Z.fehler||0)+1}}
 // ── Anschluss an die Nahaufnahme ──
 // opt(g, w) → Zusätze für M.faceShot.paint: {g (mit Frisur), under, onHead, sink, tilt, nach(k) malt Hintergrund und Vordergrund ins fertige Bild 320 × 208}
 // hemd = bisheriges Hemd aus nahaufnahme.js (für Spuren auf der Kleidung wird darüber gezeichnet)
-var HG=new Map();
+var HG=new Map(),EBENEMAX=30;EBENE=new Map();
 function aktiv(w){return !AUS&&!(w&&w.pb1===0)&&!!katalog()}
 function nahOpt(g,w,M){if(!aktiv(w))return null;pakete();var A=ausstattung(g);if(!A)return null;var ap=g.appearance||{},t=+w.t||0,yaw=+w.yaw||0,
  haut=hex(ap.skin,'#c19169'),schatten=hex(ap.shade,'#875e43'),licht=mix(haut,'#fff2dc',.22),hl=HALTUNG[A.haltung]||HALTUNG.normal,B=BERUF[A.beruf];
- function Zv(q,T,ebene,x0){var Z={ebene:ebene,q:q,r:T.r,x0:x0,fx:x0+Math.round(yaw*5),t:t,yaw:yaw,aus:A,haut:haut,schatten:schatten,licht:licht,f:farben,zz:function(n){return zz(A.h,1000+n)},
-   ky:function(y){return 10+y},g:g,M:M};return Z}
- var rumpfZ=null;
+ function Zv(q,T,ebene,x0){var Z={ebene:ebene,q:q,r:T.r,x0:x0,fx:x0+Math.round(yaw*5),t:0,yaw:yaw,aus:A,haut:haut,schatten:schatten,licht:licht,f:farben,zz:function(n){return zz(A.h,1000+n)},
+   ky:function(y){return 10+y},g:g,M:M};
+   Z.toene=toene;Z.form=function(y0,y1,fn,T,o){form(Z.r,y0,y1,fn,typeof T==='string'?toene(T):T,o)};Z.kasten=function(x,y,w,h,T){kasten(Z.r,x,y,w,h,typeof T==='string'?toene(T):T)};Z.linie=function(x0,y0,x1,y1,c,d){linie(Z.r,x0,y0,x1,y1,c,d)};Z.faust=function(x,y){faust(Z,x,y)};return Z}
+ // Jede Ebene wird je Person und Kopfstellung einmal vorgezeichnet (ruhendes Bild, die Drehung kennt nur 3 Stellungen) und danach nur noch hingelegt
+ function vor(key,h,dy,fn){var c=EBENE.get(key);if(c){EBENE.delete(key);EBENE.set(key,c);return c}c=new root.OffscreenCanvas(160,h);var q=c.getContext('2d');q.imageSmoothingEnabled=false;q.translate(0,dy);
+  fn(q,{r:function(x,y,w,hh,col){q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(hh)))}});
+  if(EBENE.size>=EBENEMAX)EBENE.delete(EBENE.keys().next().value);EBENE.set(key,c);return c}
  return {aus:A,g:frisur(g,A),sink:hl[0],tilt:hl[1],
-  under:function(q,T,tt,yw){var Z=Zv(q,T,'rumpf',80+Math.round(yw*3));kleid(Z);tracht(Z);if(TEIL['tracht:'+A.tracht])fremd(TEIL['tracht:'+A.tracht],Z);spuren(Z,'kleid');if(B)fremd(B,Z);rumpfZ=Z},
-  onHead:function(q,T,tt,yw){var Z=Zv(q,T,'kopf',80+Math.round(yw*4));kopfteil(Z);spuren(Z,'gesicht');spuren(Z,'haar');if(B)fremd(B,Z)},
+  under:function(q,T,tt,yw){var x0=80+Math.round(yw*3),c=vor(A.id+'|r|'+x0,104,0,function(q2,T2){var Z=Zv(q2,T2,'rumpf',x0);kleid(Z);tracht(Z);if(TEIL['tracht:'+A.tracht])fremd(TEIL['tracht:'+A.tracht],Z);spuren(Z,'kleid');if(B)fremd(B,Z)});
+   q.save();q.setTransform(1,0,0,1,0,0);q.drawImage(c,0,0);q.restore()},
+  onHead:function(q,T,tt,yw){var x0=80+Math.round(yw*4),fx=x0+Math.round(yw*5),c=vor(A.id+'|k|'+x0+'|'+fx,144,20,function(q2,T2){var Z=Zv(q2,T2,'kopf',x0);Z.fx=fx;kopfteil(Z);spuren(Z,'gesicht');spuren(Z,'haar');if(B)fremd(B,Z)});
+   q.drawImage(c,0,-20)},
   nach:function(k,W,H){var cv=HG.get(A.id);if(!cv){cv=hintergrund(A,new root.OffscreenCanvas(160,104));if(HG.size>=MERKMAX)HG.delete(HG.keys().next().value);HG.set(A.id,cv)}
    k.save();k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.globalCompositeOperation='destination-over';k.drawImage(cv,0,0,W,H);k.restore();
-   k.save();k.setTransform(W/160,0,0,H/104,0,0);var T={r:function(x,y,w,h,c){k.fillStyle=c;k.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}},
-    Z=Zv(k,T,'vorn',80+Math.round(yaw*3));vorn(Z);spuren(Z,'haende');if(B)fremd(B,Z);k.restore()}}}
+   var x0=80+Math.round(yaw*3),c=vor(A.id+'|v|'+x0,104,0,function(q2,T2){var Z=Zv(q2,T2,'vorn',x0);vorn(Z);spuren(Z,'haende');if(B)fremd(B,Z)});
+   k.save();k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.drawImage(c,0,0,W,H);k.restore()}}}
 
 // ── Minibild 80 × 100 (einfach): Kleidfarbe, Kopfbedeckung, Hintergrundton ──
 // vorher(g) setzt die Kleidfarbe; nachher(c) färbt den 1.0-Hintergrund (#202d2f) um und setzt die Kopfbedeckung grob auf den Scheitel
@@ -259,7 +319,7 @@ function wunsch(p,z){z=z||{};var o={standNr:p&&p.stand|0,rolle:p&&p.rolle||''};f
 
 var A={AUS:AUS,katalog:katalog,beruf:beruf,teil:teil,ausstattung:ausstattung,standVon:function(q){katalog();return standVon(q)},berufVon:function(q){katalog();return berufVon(q)},
  HANDLAGE:HANDLAGE,frisur:frisur,nahOpt:nahOpt,miniVorher:miniVorher,miniNachher:miniNachher,wunsch:wunsch,HAND:HAND,HAAR:HAAR,BART:BART,HALTUNG:HALTUNG,
- _zeichner:{hintergrund:hintergrund,kleid:kleid,tracht:tracht,kopfteil:kopfteil,spuren:spuren,vorn:vorn},
+ _zeichner:{toene:toene,form:form,kasten:kasten,faust:faust,hintergrund:hintergrund,kleid:kleid,tracht:tracht,kopfteil:kopfteil,spuren:spuren,vorn:vorn},
  angemeldet:function(){return{berufe:Object.keys(BERUF),teile:Object.keys(TEIL)}}};
 root.PORTRAIT=A;root.AT3PORTRAIT=A;
 if(typeof module!=='undefined'&&module.exports)module.exports=A;
