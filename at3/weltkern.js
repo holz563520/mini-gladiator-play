@@ -52,6 +52,11 @@ var besGesendet=false, BES_AUS=/[?&]ar2b=0/.test(self.location.search);
 // SB1b: Parkgäste (parkgaeste.js) laufen je Takt und hängen sich an die Zuschauer-Meldung (nur im Fenster um den Blick). Notausschalter ?sb1b=0 (auch ?ar2b=0)
 var PG_AUS=/[?&]sb1b=0/.test(self.location.search);
 function pgAnhaengen(a){if(PG_AUS||BES_AUS||!z||!z.pbt||!z.kb||!self.AT3PARKBETRIEB)return a;if(!self.AT3PARKGAESTE)importScripts('parkgaeste.js'+self.location.search);self.AT3PARKGAESTE.schritt(z);var r=self.AT3PARKGAESTE.meld(z,a||new Int32Array(1));return r&&r[0]?r:a}
+// SB23: parkgaeste.js lenkt gehende Gäste nur auf einem Sekundentick (tick % 20) zur Attraktion, an der sie im Parkbetrieb anstehen. Der Takt rechnet mehrere Ticks am Stück
+// und rief die Gäste nur danach auf; lief er gleichmäßig schief (z. B. 2 Ticks je Takt auf ungeraden Ticks), traf er diese Sekunde nie, die Gäste bummelten nur (Wüste, Spielbarkeit 3).
+// Darum zusätzlich genau auf jedem Sekundentick (ein Aufruf je Spielsekunde, schritt() rechnet einen Tick nie doppelt). Notausschalter ?sb23=0
+var SB23_AUS=/[?&]sb23=0/.test(self.location.search);
+function pgSekunde(){if(SB23_AUS||z.tick%20||PG_AUS||BES_AUS||!z.pbt||!z.kb||!self.AT3PARKBETRIEB||!self.AT3PARKGAESTE)return;self.AT3PARKGAESTE.schritt(z)}
 function besSenden(){var b=!BES_AUS&&z.gla&&z.gla.ar&&z.gla.ar.bes,a=b&&b.v.length&&self.AT3BES?self.AT3BES.meld(z):null;a=pgAnhaengen(a);if(!a&&!besGesendet)return;if(!a)a=new Int32Array(1);besGesendet=a[0]>0;
  self.postMessage({art:'besucher',tick:z.tick,tempo:z.tempo,buf:a},[a.buffer])}
 // G9c1: Gladiatoren und Sklavenmarkt (gladiatoren.js meld) nur bei einer Änderung oder einem neuen Spieltag; volle 1.0-Daten nur auf Nachfrage (glaDaten)
@@ -142,7 +147,7 @@ function statistik(us){letzteUs=us;ring[ringN++&255]=us;if(ringN%20)return;var n
 function einTick(){anw();version();if(!bereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
- statistik((performance.now()-t)*1000);gesamt++;neuesBild=true;verteilen();return true}
+ statistik((performance.now()-t)*1000);gesamt++;neuesBild=true;pgSekunde();verteilen();return true}
 
 function senden(){if(!neuesBild||!puffer.length)return;neuesBild=false;var b=puffer.pop(),n=Math.min(z.last,SICHT),e=z.e;
  b[0]=z.tick;b[1]=z.tempo;b[2]=letzteUs;b[3]=z.last;b[4]=helfer.length;b[5]=verloren;b[6]=wartet?1:0;b[7]=z.version;b[8]=n;b[9]=z.offen.length;
