@@ -10,7 +10,7 @@
 var MAHL=3, WASSER=2, WILD=15;
 
 // Werte aus Gold, Warenmeldung (waren.js meld) und Ruhm. Tage ganzzahlig abgerundet; ohne Leute null (nichts zu essen nötig).
-function werte(gold,W,ruhm){var r={gold:gold==null?null:gold|0,ruhm:ruhm==null?null:Math.max(0,Math.round(ruhm)),leute:0,mahl:null,wasser:null,fehlt:0,still:0,arbeit:0,n:0};
+function werte(gold,W,ruhm,rang){var r={gold:gold==null?null:gold|0,ruhm:ruhm==null?null:Math.max(0,Math.round(ruhm)),rang:rang?String(rang):'',leute:0,mahl:null,wasser:null,fehlt:0,still:0,arbeit:0,n:0};
  if(!W||!W.an||!W.start)return r;var K=W.ket,da=W.summe&&W.summe[0]||[];
  r.leute=K&&K.pers?K.pers.length:0;
  if(r.leute>0){r.mahl=Math.floor((da[MAHL]|0)/r.leute);r.wasser=Math.floor((da[WASSER]|0)/(2*r.leute))}
@@ -27,7 +27,7 @@ function html(r,t,esc){if(r.gold==null&&!r.leute)return '';var L=[];
  if(r.leute){var kl=function(n){return n!=null&&n<1?' class="schlecht"':''};
   L.push('<span'+kl(r.mahl)+'>'+esc(t('b0.mahl',{d:tage(r.mahl,t)}))+'</span>');
   L.push('<span'+kl(r.wasser)+'>'+esc(t('b0.wasser',{d:tage(r.wasser,t)}))+'</span>')}
- if(r.ruhm!=null)L.push(esc(t('b0.ruhm',{r:r.ruhm})));
+ if(r.ruhm!=null)L.push(esc(t('b0.ruhm',{r:r.ruhm})+(r.rang?' ('+r.rang+')':'')));      // B5: Ruf der Schule
  if(r.n){if(r.fehlt)L.push('<span class="schlecht">'+esc(t('b0.fehlt',{n:r.fehlt}))+'</span>');else if(r.arbeit)L.push(esc(t('b0.arbeit',{n:r.arbeit,m:r.n})));else L.push(esc(t('b0.still')))}
  return L.join(' · ')}
 
@@ -35,7 +35,7 @@ function html(r,t,esc){if(r.gold==null&&!r.leute)return '';var L=[];
 function neu(o){var el=o.el,letzt=0,aus=!!(root.location&&/[?&]b0=0/.test(root.location.search||''));
  if(aus||!el)return{zeigen:function(){},aus:true};
  el.onclick=function(){if(o.auf)o.auf()};el.style.cursor='pointer';el.title=o.t('b0.tipp');
- function zeigen(jetzt){var n=Date.now();if(!jetzt&&n-letzt<1000)return;letzt=n;var q=o.quelle(),h=html(werte(q.gold,q.waren,q.ruhm),o.t,o.esc);
+ function zeigen(jetzt){var n=Date.now();if(!jetzt&&n-letzt<1000)return;letzt=n;var q=o.quelle(),h=html(werte(q.gold,q.waren,q.ruhm,q.rang),o.t,o.esc);
   el.hidden=!h;if(el._h!==h){el._h=h;el.innerHTML=h}}
  return{zeigen:zeigen,aus:false}}
 

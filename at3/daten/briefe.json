@@ -1,0 +1,33 @@
+{
+ "format": "at3-briefe",
+ "version": 1,
+ "hinweis": "B5 (07.12.2026, AT3_GEBAEUDE.md Abschnitt 2 nach AT3_NEUAUSRICHTUNG.md): Ruf der Schule in fünf Rängen (die alten Gebäudestufen S0–S4, jetzt nur noch über den Ruhm wie am Plantisch, SB17) und Briefe bei Neuem. Freigeschaltet wird weiter über Parkstufe, Bauhütte und Ruhm der Erfindungen (erfindungen.json), der Rang gibt nur den Namen und den Brief. Briefe kommen, wenn der Rang steigt und wenn am Plantisch ein Vorschlag zum ersten Mal auftaucht (Erfindung, Parkstufe, Einzelbau, Parkbericht). Texte englisch, schwarzer Humor (Regeln 10, 15). Alle Zahlen sind Vorschläge (Regel 11).",
+ "raenge": [
+  {"stufe": 0, "ab": 0, "name": "Camp in the Dirt", "satz": ""},
+  {"stufe": 1, "ab": 10, "name": "Small Ludus", "von": "The Guild of Tanners", "satz": "The guild of tanners would like a word. Several words, actually, and a standing order for whatever is left over."},
+  {"stufe": 2, "ab": 25, "name": "Known Ludus", "von": "The Collegium of Lanistae", "satz": "Mothers in three towns now use your name to make children finish their porridge."},
+  {"stufe": 3, "ab": 60, "name": "Feared Ludus", "von": "A Rival School", "satz": "We have sent flowers to congratulate you. Do not smell the white ones."},
+  {"stufe": 4, "ab": 120, "name": "City Power", "von": "The Office of the Magistrate", "satz": "The magistrates have begun agreeing with you before you speak. Please keep it that way."}
+ ],
+ "arten": {
+  "erfindung": {"von": "The Inventor", "satz": "slipped a note under the door: {n} could be done. Trial run at the Plan Table."},
+  "stufe": {"von": "The Builder", "satz": "left a drawing on the Plan Table: {n}. He says it will hold. He said that last time, too."},
+  "bau": {"von": "The Builder", "satz": "pinned a new plan to the Plan Table: {n}."},
+  "bericht": {"von": "The Crowd", "satz": "has written, in several hands and one in blood: {n}. Details at the Plan Table."}
+ },
+ "texte": {
+  "rang.titel": "Letter from {von}",
+  "rang.neu": "Your school is now known as a {rang}.",
+  "rang.reich": "Within reach now: {n}.",
+  "brief.titel": "Letter from {von}",
+  "briefe": "Letters",
+  "briefe.keine": "No letters. Nobody writes to a camp in the dirt.",
+  "ruf": "Standing: {rang} (fame {r}).",
+  "ruf.naechst": "Next: {rang} at fame {ab}.",
+  "zeile": "✉ {titel}: {text}",
+  "zeile.mehr": "✉ {n} new letters, the latest from {von}.",
+  "lesen": "Read at the Plan Table",
+  "tag": "Day {d}"
+ },
+ "grenzen": {"briefe_max": 12, "je_pruefung": 3, "pruef_ms": 3000}
+}

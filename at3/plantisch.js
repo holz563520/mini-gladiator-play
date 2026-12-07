@@ -11,6 +11,7 @@
 // Kerne: nur Hauptkern, nur beim Antippen und einmal beim Laden (Figur im Kampfkern); nichts je Bild, nichts wächst mit der Welt. Notausschalter ?n12f2c=0.
 (function(root){
 'use strict';
+var BR=null,BRD=null,BRZ=null,B5_AUS=!!(root.location&&/[?&]b5=0/.test(root.location.search||''));      // B5: Briefe bei Neuem (briefe.js)
 var D=null,T=null,BD=null,BT=null,B=null,O=null,Z=null,E=null,EF=null,ST={sp:{},ab:{},erf:{l:null,f:[]}},QUELLE=null,MASTER=null,FIG=false,ZEICHEN_OK=false,lauf=null,T0=Date.now();
 var ARTEN={'drafting-shed':1,'baumeister-figur':1,'bm-zeichen':1};
 function t(k,w){var s=(T&&T.texte[k])||(BT&&BT.texte&&BT.texte[k])||k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
@@ -87,7 +88,7 @@ function tisch(sp,meldung){var el=O.el,L=liste(),h='<b>'+esc(t('pt.titel'))+'</b
  h+='<p><b>'+esc(t('pt.vorschlaege'))+'</b></p>';if(!L.length)h+='<p class="leise">'+esc(t('pt.keine'))+'</p>';
  L.forEach(function(v,i){h+='<p class="karte"><b>'+esc(v.name)+'</b><br>'+esc(v.grund)+'<br><span class="leise">'+esc(v.kosten?t(v.art==='erfindung'?'pt.erf.kosten':'pt.kosten',{c:v.kosten}):t('pt.kosten0'))+'</span>'+
   '<br><button class="knopf klein" data-pt="zeigen" data-i="'+i+'">'+esc(t(v.knopf||'pt.zeigen'))+'</button> <button class="knopf klein" data-pt="spaeter" data-i="'+i+'">'+esc(t('pt.spaeter'))+'</button> <button class="knopf klein" data-pt="ablehnen" data-i="'+i+'">'+esc(t('pt.ablehnen'))+'</button></p>'});
- h+=parkHtml();h+=erfHtml();
+ h+=parkHtml();h+=erfHtml();if(BR&&BRZ){h+=BR.html(BRZ,BRD,zahl(O.ruhm,0),esc);if(BRZ.u){BRZ.u=0;if(O.briefZeile)O.briefZeile('')}}      // B5
  h+='<p><b>'+esc(t('pt.master'))+'</b></p>';var m=null;if(MASTER){try{m=MASTER()}catch(e){console.warn('Plan Table:',e)}}
  h+=m!=null?String(m):'<p class="leise">'+D.stufen.map(function(k){return esc(t(k))}).join('<br>')+'</p>';
  h+='<button class="knopf klein" id="ptNochmal">'+esc(t('pt.nochmal'))+'</button> <button class="knopf klein" id="ptZu">'+esc(t('pt.zu'))+'</button>';
@@ -100,19 +101,25 @@ function aktion(a,v){if(!v)return;var sp=null,msg='';
  sp=spruch('abgelehnt');msg=t('pt.abgelehnt.ok')}
  O.speichern();tisch(sp,msg);sage(sp);if(O.festNeu)O.festNeu()}
 // Spielstand (über spiel.js in den Spielstand): Baumeister-Zustand, Später, Abgelehnt, Erfindungen
-function stand(){return Z?{bm:B.stand(Z),sp:Object.assign({},ST.sp),ab:Object.assign({},ST.ab),erf:{l:ST.erf.l?{id:ST.erf.l.id,bis:ST.erf.l.bis}:null,f:ST.erf.f.slice()}}:null}
+function stand(){return Z?{br:BR&&BRZ?BR.stand(BRZ):undefined,bm:B.stand(Z),sp:Object.assign({},ST.sp),ab:Object.assign({},ST.ab),erf:{l:ST.erf.l?{id:ST.erf.l.id,bis:ST.erf.l.bis}:null,f:ST.erf.f.slice()}}:null}
 function erfAus(e){var o={l:null,f:[]},ok=function(id){return typeof id==='string'&&/^[a-z0-9-]{1,60}$/.test(id)};if(!e||typeof e!=='object')return o;
  if(Array.isArray(e.f))e.f.forEach(function(id){if(ok(id)&&o.f.indexOf(id)<0)o.f.push(id)});
  if(e.l&&ok(e.l.id)&&typeof e.l.bis==='number'&&isFinite(e.l.bis))o.l={id:e.l.id,bis:e.l.bis|0};return o}
 function laden(o){O=o;return Promise.all([o.skript('baumeister.js','AT3BAUMEISTER'),o.json('daten/baumeister.json'),o.json('sprache/baumeister-en.json'),o.json('daten/plantisch.json'),o.json('sprache/plantisch-en.json'),
-  o.skript('erfindungen.js','AT3ERFINDUNGEN').then(function(){return o.json('daten/erfindungen.json')}).catch(function(e){console.warn('Inventions:',e);return null})])
+  o.skript('erfindungen.js','AT3ERFINDUNGEN').then(function(){return o.json('daten/erfindungen.json')}).catch(function(e){console.warn('Inventions:',e);return null}),
+  B5_AUS?null:o.skript('briefe.js','AT3BRIEFE').then(function(){return o.json('daten/briefe.json')}).catch(function(e){console.warn('Letters:',e);return null})])
  .then(function(x){B=root.AT3BAUMEISTER;BD=x[1];BT=x[2];D=x[3];T=x[4];E=x[5];EF=E?root.AT3ERFINDUNGEN||null:null;if(!EF)E=null;var s=o.stand||{};Z=B.ausStand(s.bm,o.seed>>>0);Z.warten=-1e9;
-  ST={sp:s.sp&&typeof s.sp==='object'?Object.assign({},s.sp):{},ab:s.ab&&typeof s.ab==='object'?Object.assign({},s.ab):{},erf:erfAus(s.erf)};huette();return API})}
+  ST={sp:s.sp&&typeof s.sp==='object'?Object.assign({},s.sp):{},ab:s.ab&&typeof s.ab==='object'?Object.assign({},s.ab):{},erf:erfAus(s.erf)};
+  BRD=x[6]||null;BR=BRD?root.AT3BRIEFE||null:null;BRZ=BR?BR.ausStand(s.br,BRD):null;huette();return API})}
+// B5: Briefe bei Neuem prüfen (spiel.js höchstens alle 3 s): Rang nach Ruhm, neue Vorschläge (ungefiltert durch Später, Abgelehnt ist schon bekannt). Gibt die Briefzeile zurück.
+function briefe(){if(!BR||!BRZ||!Z)return'';var L=[];try{L=(QUELLE?QUELLE()||[]:[]).concat(erfVorschlag())}catch(e){console.warn('Letters:',e)}
+ var n=BR.pruefen(BRZ,{ruhm:zahl(O.ruhm,0),liste:L,tag:heute()},BRD,E);if(n.length)O.speichern();return BR.zeile(BRZ,BRD)}
 // Bild der Hütte: kam es beim Laden der Kartei nicht an (z. B. zu viele Dateien auf einmal), einzeln nachholen; nur übernommen und geprüft (ladbar)
 function huette(){if(O.objekte['drafting-shed']||!O.ladbar)return;O.json('kartei/obj/drafting-shed.json').then(function(o){var f=O.ladbar(o);if(f.length){console.warn('Drafting Shed:',f);return}
  if(!O.objekte['drafting-shed']){O.objekte['drafting-shed']=o;if(O.karte&&O.karte.festNeu)O.karte.festNeu('drafting-shed')}}).catch(function(e){console.warn('Drafting Shed:',e)})}
 var API={ARTEN:ARTEN,laden:laden,fest:fest,oeffnen:function(){oeffnen(false)},stand:stand,wartet:wartet,liste:liste,sag:sag,
- probeMeld:probeMeld,      // N12f2c2b: Meldung des Weltkerns zum Probelauf
+ probeMeld:probeMeld,briefe:briefe,      // B5
+ rang:function(){return BR&&BRD?BR.rang(zahl(O.ruhm,0),BRD):null},      // N12f2c2b: Meldung des Weltkerns zum Probelauf
  erfunden:function(){return ST.erf.f.slice()},probe:function(){return ST.erf.l?{id:ST.erf.l.id,bis:ST.erf.l.bis}:null},      // N12fb: erfundene Gebäude als Bauvorschlag
  quelle:function(fn){QUELLE=typeof fn==='function'?fn:null;if(O&&O.festNeu)O.festNeu()},      // spiel.js: Komplettbau und Masterplan-Stufen
  masterplan:function(fn){MASTER=typeof fn==='function'?fn:null}};      // N12d2c1: Masterplan-Ansicht

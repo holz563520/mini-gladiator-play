@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='843bba90', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='9c4e21c4', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -729,7 +729,11 @@ function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek
  window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen();plZeigen()}
 // B0 Parkleiste (parkleiste.js): Gold, Mahlzeiten und Wasser in Tagen, Ruhm, Arbeitsstätten; Antippen öffnet die Warenliste. Notausschalter ?b0=0
 var PL=null;function plZeigen(j){if(!PL&&window.AT3PARKLEISTE&&$('parkLeiste'))PL=window.AT3PARKLEISTE.neu({el:$('parkLeiste'),t:t,esc:esc,
- quelle:function(){return{gold:bauStand.gold,waren:WAREN,ruhm:sb17Ruhm()}},auf:function(){var k=$('warenKnopf');if($('warenLeiste').hidden&&!k.disabled)k.click()}});if(PL)PL.zeigen(j)}
+ quelle:function(){var r=PT_O&&PT_O.rang?PT_O.rang():null;return{gold:bauStand.gold,waren:WAREN,ruhm:sb17Ruhm(),rang:r&&r.name}},auf:function(){var k=$('warenKnopf');if($('warenLeiste').hidden&&!k.disabled)k.click()}});if(PL)PL.zeigen(j);b5Pruefen()}
+// B5 Briefe bei Neuem (briefe.js über plantisch.js): höchstens alle 3 s prüfen, ungelesene als Zeile unter der Parkleiste, Antippen öffnet den Plantisch. Notausschalter ?b5=0
+var B5={t:0,el:null};function b5Zeile(s){var p=$('parkLeiste');if(!p)return;if(!B5.el){if(!s)return;B5.el=document.createElement('p');B5.el.id='briefZeile';B5.el.className='leise';B5.el.style.cursor='pointer';
+ B5.el.onclick=function(){if(PT_O){PT_O.oeffnen();try{$('karte').scrollIntoView({block:'nearest'})}catch(x){}}};p.parentNode.insertBefore(B5.el,p.nextSibling)}B5.el.hidden=!s;if(B5.el.textContent!==s)B5.el.textContent=s}
+function b5Pruefen(){var n=Date.now();if(!PT_O||!PT_O.briefe||n-B5.t<3000)return;B5.t=n;b5Zeile(PT_O.briefe())}
 function warenAnschliessen(){var k=$('warenKnopf');k.textContent=t('waren.knopf');k.onclick=function(){var an=!!$('warenLeiste').hidden;$('warenLeiste').hidden=!an;k.setAttribute('aria-pressed',an?'true':'false');if(an){warenZeigen();try{$('warenLeiste').scrollIntoView({block:'nearest'})}catch(x){}}}}
 // G8: Warenliste aus den Zahlen ab Stelle o (nw Waren), Nullen von Stamm und Fleisch weggelassen
 function warenListe(a,o,nw){var L=[];for(var w=0;w<nw;w++){var v=a[o+w];if(v||w<4)L.push(t('ware.'+w)+' '+v)}return L.join(' · ')}
@@ -806,7 +810,7 @@ function ptFest(){return !PT_AUS&&PT_O&&GLAD&&GLAD.bauhuette?window.AT3PLANTISCH
 function festAlle(L){FEST_BASIS=L||[];if(KARTE)KARTE.fest(FEST_BASIS.concat(ptFest(),LP_FEST,KB_FEST,LUP_FEST))}      // N10e2b: LUP_FEST
 function ptLaden(){if(PT_AUS)return Promise.reject(new Error('aus'));return PT_L||(PT_L=skript('plantisch.js','AT3PLANTISCH').then(function(){return window.AT3PLANTISCH.laden({V:V,S:S,seed:WSEED,stand:PT_STAND,
   skript:skript,json:holeJson,esc:esc,sprich:sprich,el:$('karte'),karte:KARTE,get objekte(){return geladen.objekte},ladbar:function(o){var e=(kartei&&kartei.objekte||[]).filter(function(x){return x.id===o.id})[0];return e&&e.status==='uebernommen'?S.ladbar(o,B):['in der Kartei nicht übernommen']},kampf:anschluss,glad:function(){return GLAD},
-  angetippt:function(a){window.AT3SPIEL.angetippt=a;if(a==='plantisch')sb8Weg()},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},
+  angetippt:function(a){window.AT3SPIEL.angetippt=a;if(a==='plantisch')sb8Weg()},speichern:function(){},festNeu:function(){festAlle(FEST_BASIS)},briefZeile:b5Zeile,
   parkstufe:function(){return KB_M&&KB_M.bauten.length&&KB_M.bauten.every(function(b){return b.fertig})?KB_M.stufe|0:0},huettenstufe:sb17Huette,ruhm:sb17Ruhm,baustelle:kbBaustelle,befehl:function(a,w){KERN.befehl(a,w)}})})      // N12f2c2a; N12f2c2b: befehl für den Probelauf (bmProbe)
   .then(function(P){PT_O=P;P.quelle(ptQuelle);evLaden();if(!MPK_AUS)P.masterplan(mpkAnsicht);festAlle(FEST_BASIS);return P},function(e){PT_L=null;throw e}))}
 // N12e1 Automatischer Komplettbau nach Zustimmung, Stufe 1 „First Loop“ (komplettbau.js im Weltkern). Am Plantisch steht der Vorschlag; „Show me“ holt den Plan
