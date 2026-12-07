@@ -1,0 +1,21 @@
+{
+  "_info": "Wildfang am Zwinger (AT3 Schritt T3a, Regel 24: Tiere nur fangen und verkaufen, nie kaufen). Alle Zahlen sind Vorschläge (Regel 11). falle = Gold je Falle und Tag (Netz, Seil, Köder). chance = Grundchance in % je Tiergruppe aus tiere.json; davon ab: (tempo - 50) / tempoTeiler und (wild - 50) / wildTeiler, begrenzt auf [min, max]. schon = so viele Tiere einer Art müssen im Gebiet leben, sonst bleibt die Falle zu (Bestandsschonung); das Leittier wird bei Schonung nie gefangen. kaefig = Käfigart der Tierschau (tierschau.js ARTEN) je Tierart; Arten ohne Käfig sterben in der Falle und werden Beute. lebendGold = Gold je Punkt „lebend“ beim Verkauf. beuteGold = Gold je Stück der Beute, die der Park nicht lagert (Fleisch geht als Stapel ins Lager). reserve = so viel Gold lässt der Verwalter immer liegen. maxGefangen = Plätze für gefangene Wildtiere. stufe: Stufe 0–6 = (kraft + wild) × 6 / 200.",
+  "fassung": 1,
+  "falle": 8,
+  "chance": {"jagdwild": 55, "nahMensch": 50, "gefaehrlich": 35},
+  "tempoTeiler": 4,
+  "wildTeiler": 5,
+  "min": 10,
+  "max": 80,
+  "schon": 3,
+  "kaefig": {"wolf": "hund", "hund": "hund", "loewe": "katze", "baer": "baer"},
+  "lebendGold": 5,
+  "beuteGold": {"hides": 1, "furs": 2, "bones": 1, "tallow": 4},
+  "reserve": 60,
+  "autoFallen": 2,
+  "maxGefangen": 12,
+  "namen": {
+    "vorn": ["Old", "Mad", "Lady", "Sir", "Little", "Grim", "Lucky", "Saint", "Mangy", "Proud", "Silent", "Greedy"],
+    "hinten": ["Bitey", "Tax Return", "Gravy", "Patience", "Ledger", "Plague", "Biscuit", "Verdict", "Mercy", "Widow", "Pudding", "Senator", "Teeth", "Regret", "Dowry", "Sermon"]
+  }
+}
