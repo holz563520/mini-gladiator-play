@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='c50d1f62', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='7849723d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -443,7 +443,7 @@ function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(fun
   info:function(s){$('weltInfo').textContent=s},CTX:window.AT3DWI.CTX};window.AT3ANGRIFFZUG.melden(GLAD,ANG_O)},function(e){console.warn('Angriff:',e)})}
 function leuteOeffnen(o){(LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
- .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;if(!VBUI_AUS&&KARTE&&KARTE.markt)o.verbote=function(k,el,still,herr){return verboteUi().then(function(U){return U?U.stadt(el,KARTE.markt(k),still,herr):false})};   /* N15e2b */o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
+ .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;if(!VBUI_AUS&&KARTE&&KARTE.markt)o.verbote=function(k,el,still,herr){return verboteUi().then(function(U){return U?U.stadt(el,KARTE.markt(k),still,herr):false})};   /* N15e2b */o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};o.nah=function(){return skript('nahaufnahme.js','AT3NAH').then(function(){return window.AT3NAH})};o.nahBild=function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})};   /* GS3a */return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
  // N9a2: „Show home“: Karte zum Ort (nah), dann beim Bildkern nach Haus q fragen, bis der Stadtplan da ist; hinschauen und das Haus mit einer Raute hervorheben
 var HEIM_NR=0;
 function heimZeigen(k,w,punkt){if(!KARTE||!w||(w.art!=='haus'&&w.art!=='bau'))return Promise.resolve(false);var fr=w.art==='bau'?'bau':'haus';   // N9c2: auch der frühere Arbeitsplatz (Frage bau)

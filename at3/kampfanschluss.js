@@ -74,6 +74,8 @@ KA.ksitz=function(wunsch,basis,v){return frage('ksitz','wunsch',wunsch,basis,v);
 // N9c: Gesicht und Figur der Stadtleute (kampfkern.js KK.leutebild). wunsch {gs:[g …]} → {bilder:[{gesicht, figur}|null …]}
 KA.hblatt=function(wunsch,basis,v){return frage('hblatt','wunsch',wunsch,basis,v);};      // N12k2c2: Rennhundblätter (hundblatt.js)
 KA.leutebild=function(wunsch,basis,v){return frage('leutebild','wunsch',wunsch,basis,v);};
+// GS3a: ein Bild der sprechenden Nahaufnahme (kampfkern.js KK.nahbild, nahaufnahme.js)
+KA.nahbild=function(wunsch,basis,v){return frage('nahbild','wunsch',wunsch,basis,v);};
 // G9b: Fingerabdruck eines Ergebnisses für die Gleichheitsprobe (Sieger, Zeit, je Kämpfer Zustand, Verletzungen und Daten nach dem Kampf)
 KA.abdruck=function(e){var s=JSON.stringify([e.sieger,e.zeit,e.einheiten.map(function(u){return [u.key,u.tot,u.unten,u.leben,u.kills,u.verletzungen,u.ursache,u.g];})]),h=0x811c9dc5;
  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return ('0000000'+(h>>>0).toString(16)).slice(-8);};

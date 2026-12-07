@@ -8,6 +8,8 @@
 // geöffnet über das Profil oder direkt beim Antippen eines Wohnhauses im Stadtbild (o.haus vom Bildkern). Notausschalter ?n9a2=0 (kein Wohnort, keine Hausansicht).
 // N9c: Profil mit Gesicht und Figur aus 1.0 (Kampfkern KK.leutebild, Bild je Person gemerkt, höchstens 32), Werte wie beim Gladiator und Satz mit schwarzem Humor
 // (stadtfigur.js). Notausschalter ?n9c=0: Profil wie N9b.
+// GS3a: statt Porträt und kleiner Figur steht im Profil die sprechende Nahaufnahme aus 1.0 (nahaufnahme.js, gezeichnet im Kampfkern KK.nahbild, erst beim Antippen
+// geladen, Schluss beim Verlassen des Profils), Talent als eigene Zeile neben „Station“. Notausschalter ?gs3=0: Profil wie GS1 (Porträt mit Abzeichen und Figur).
 // N10a2: Knopf „Deal with it“ an Ort, Gruppe (Unterzweig), Gebäude und Person (dealwithit.js, über o.dwi aus spiel.js), Ortsbilanz im Kopf, Ruf und Haltung im Profil.
 // N9d: Herrschaften über mehrere Orte (reichsleute.js im Weltkern, Frage reich/ortreich): Ansicht „reich“ eine Ebene höher mit Herrscher, Hof (eigene Verwaltung),
 // Ästen zu Vasallen und Unter-Einheiten und den Orten der Einheit; „Answers to“ antippbar. Vom Kaiser bis zum Arbeiter durchklickbar: Orte öffnen die Stadtansicht,
@@ -15,7 +17,7 @@
 // Kosten: hängen nur vom angetippten Ort ab (Überblick einmal je Öffnen, Seiten bei Bedarf), nie von der Weltgröße. Notausschalter ?n9b=0: kein Knopf, nichts geladen.
 (function(root){
 'use strict';
-var AUS=!!(root.location&&/[?&]n9b=0/.test(root.location.search||'')),WAUS=!!(root.location&&/[?&]n9a2=0/.test(root.location.search||'')),RAUS=!!(root.location&&/[?&]n9d=0/.test(root.location.search||''));
+var AUS=!!(root.location&&/[?&]n9b=0/.test(root.location.search||'')),WAUS=!!(root.location&&/[?&]n9a2=0/.test(root.location.search||'')),RAUS=!!(root.location&&/[?&]n9d=0/.test(root.location.search||'')),NAUS=!!(root.location&&/[?&]gs3=0/.test(root.location.search||''));
 var SEITE=20, HAUPT=['administration','economy','military','faith','underworld','street'];
 var STRASSE=['street/beggars','street/animals'];   // vorbereitet: noch keine Bewohner (laufende Figuren später)
 
@@ -50,6 +52,7 @@ function stil(){if(document.getElementById('leuteStil'))return;var s=document.cr
   '#leute .pfad span{color:var(--tinte2)}#leute .antw{background:var(--papier2);color:var(--tinte);padding:4px 8px;margin:4px 0}#leute .reihe{display:block;width:100%;text-align:left;margin:4px 0;font-size:18px}'+
   '#leute .profil{display:flex;gap:10px;align-items:flex-start;margin:6px 0}#leute .profil .bilder{display:flex;gap:6px;align-items:flex-end}#leute .profil canvas{image-rendering:pixelated;border:2px solid var(--tinte2)}'+
   '#leute #leuteFigur{width:72px;height:126px;background:var(--papier2)}#leute #leuteGesicht{width:80px;height:100px}#leute table{border-collapse:collapse;font-size:16px}#leute th{text-align:left;font-weight:normal;color:var(--tinte2);padding:1px 8px 1px 0}'+
+  '#leute .profil.nahp{flex-wrap:wrap}#leute .nahl{flex:1 1 280px;max-width:480px}#leute .nah{display:block;width:100%;padding:0;border:0;background:#15110e;cursor:pointer}#leute .nah canvas{display:block;width:100%;height:auto;box-sizing:border-box}#leute .nahp .werte{flex:1 1 200px}#leute .satz .kommt{opacity:.4}'+
   '#leute .antw.rk button{font:inherit;background:none;border:0;color:var(--blut);text-decoration:underline;padding:4px 2px;min-height:36px;cursor:pointer}#leute .werte2{margin:4px 0}#leute .satz{font-style:italic;margin:8px 0}'+
   '#leute .dwi{border:2px solid var(--blut);padding:4px 8px;margin:6px 0;background:var(--papier2)}#leute .dwi ul{margin:4px 0 4px 18px;padding:0}'+
   '#leute .reihe small{display:block;font-size:15px;color:var(--tinte2)}#leute .seiten{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}#leute h3{font-family:var(--schrift);font-weight:normal;color:var(--blut);margin:8px 0 2px;font-size:20px}';
@@ -58,7 +61,7 @@ function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL
  EL.innerHTML='<div class="kopf"><h2 id="leuteTitel"></h2><span><button class="knopf klein" id="leuteZurueck"></button> <button class="knopf klein" id="leuteZu"></button></span></div><div class="pfad" id="leutePfad"></div><div id="leuteDwi" class="dwi" hidden></div><div id="leuteInhalt"></div>';
  var vor=O.nach||document.getElementById('feld');if(vor&&vor.parentNode)vor.parentNode.insertBefore(EL,vor.nextSibling);else document.body.appendChild(EL);
  EL.addEventListener('click',function(ev){var b=ev.target.closest('[data-l]');if(!b)return;var a=b.dataset.l,v=b.dataset.v;
-  if(a==='zu')return zu();if(a==='zurueck'){if(STAPEL.length>1){STAPEL.pop();zeigen()}return}
+  if(a==='zu')return zu();if(a==='sprich'){if(root.AT3NAH)root.AT3NAH.sag();return}if(a==='zurueck'){if(STAPEL.length>1){STAPEL.pop();zeigen()}return}
   if(a==='pfad'){STAPEL.length=(+v)+1;return zeigen()}
   if(a==='reich')return geh({art:'reich',u:+v,s:0,sv:0});if(a==='rseite'){STAPEL[STAPEL.length-1].s=+v;return zeigen()}if(a==='rseitev'){STAPEL[STAPEL.length-1].sv=+v;return zeigen()}   // N9d
   if(a==='rort'){var ro=RORT[+v];if(ro)ortWechsel(ro).then(function(ja){if(ja)geh({art:'stadt'})},fehler);return}
@@ -75,10 +78,11 @@ function ctx(){return{k:O.k,ort:O.ort,kette:O.kette,herr:O.herr,punkt:O.punkt}}
 function reichArt(x){return x.art==='reich'||x.art==='person'&&x.p&&x.p.reich!=null}
 function geh(x){if(!reichArt(x)){if(!x.c)x.c=ctx();if(x.art!=='haus')x.lab=pfadText(x)}STAPEL.push(x);zeigen()}
 // anderen Ort laden (aus der Herrschaft angetippt oder beim Zurückspringen): o = {k, ort, kette, herr, punkt}
-function ortWechsel(c){var I=document.getElementById('leuteInhalt');if(I)I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';
+function ortWechsel(c){nahZu();var I=document.getElementById('leuteInhalt');if(I)I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';
  var alt={k:O.k,ort:O.ort,kette:O.kette,herr:O.herr,punkt:O.punkt};O.k=c.k;O.ort=c.ort;O.kette=c.kette;O.herr=c.herr;O.punkt=c.punkt;
  return frage({frage:'ort',mitKopf:true}).then(function(a){if(O.k!==c.k)return false;ORT=a.ort;nummern(ORT);Z=zweige(ORT);GEB={};return true},function(x){O.k=alt.k;O.ort=alt.ort;O.kette=alt.kette;O.herr=alt.herr;O.punkt=alt.punkt;throw x})}
-function zu(){if(EL)EL.hidden=true;dwiZu();STAPEL=[];if(root.AT3SPIEL)root.AT3SPIEL.leute=null}
+function nahZu(){if(root.AT3NAH)root.AT3NAH.stopp()}   // GS3a
+function zu(){if(EL)EL.hidden=true;nahZu();dwiZu();STAPEL=[];if(root.AT3SPIEL)root.AT3SPIEL.leute=null}
 function kopfAntwort(){var k=O.kette||[];if(!k.length&&!O.herr)return t('leute.niemand');var L=[];if(O.herr)L.push(O.herr);if(k.length&&O.H)L.push(O.H.ketteText(k,O.t));return t('leute.antwortet',{kette:L.join(', ')})}
 function antw(L){if(!L.length&&!RAUS&&O.kette&&O.kette.length)return ketteHtml(O.herr?[O.herr]:[],O.kette,0);return '<p class="antw">'+e(L.length?t('leute.antwortet',{kette:L.join(' › ')}):kopfAntwort())+'</p>'}
 // N9d: „Answers to“ mit antippbaren Herrschaften (vor = Texte davor, K = Kette als info, ab = erste gezeigte Einheit)
@@ -95,7 +99,7 @@ function personReihe(p,ueber){var i=PERS.length;PERS.push({p:p,ueber:ueber});ret
 function blaettern(S){if(S.n<2)return '';return '<div class="seiten"><button class="knopf klein" data-l="seite" data-v="'+(S.s-1)+'"'+(S.s?'':' disabled')+'>'+e(t('leute.vor'))+'</button><span>'+
  e(t('leute.seite',{s:S.s+1,n:S.n}))+'</span><button class="knopf klein" data-l="seite" data-v="'+(S.s+1)+'"'+(S.s<S.n-1?'':' disabled')+'>'+e(t('leute.nach'))+'</button></div>'}
 function chefName(){return name(ORT.chef)}
-function zeigen(){var x=STAPEL[STAPEL.length-1];
+function zeigen(){var x=STAPEL[STAPEL.length-1];nahZu();
  if(x.c&&ORT&&x.c.k!==ORT.k){var nr0=++FERTIG;return ortWechsel(x.c).then(function(ja){if(ja&&nr0===FERTIG)zeigen()},fehler)}   // N9d: Eintrag aus einem anderen Ort
  var nr=++FERTIG;PERS=[];WOHN=[];DZ=[];RORT=[];
  document.getElementById('leuteTitel').textContent=x.art==='reich'||reichArt(x)?t('herrschaft.titel',{name:x.art==='reich'&&RC.get(x.u)?hName(RC.get(x.u).einheit):x.p&&x.p.reichName||''}):t('leute.titel',{ort:O.ort});
@@ -125,7 +129,7 @@ function zeigen(){var x=STAPEL[STAPEL.length-1];
    if(!gb.arbeiter){h+='<p class="leise">'+e(t('leute.keineArbeiter'))+'</p>';I.innerHTML=h;return}
    return seiteHolen(x.nr,S.s).then(function(L){if(nr!==FERTIG)return;h+='<h3>'+e(t('leute.arbeiter'))+'</h3>'+blaettern(S);
     L.forEach(function(p,i){var v=vorgesetzter(gb,S.s*SEITE+i);h+=personReihe(p,v===gb.kopf?[kn,ch]:[name(v),kn,ch])});h+=blaettern(S);I.innerHTML=h})},fehler)}
- else if(x.art==='person'&&O.F&&!O.F.AUS){I.innerHTML=profilHtml(x.p,x.ueber,nr);return profilBild(x.p,nr)}
+ else if(x.art==='person'&&O.F&&!O.F.AUS){I.innerHTML=profilHtml(x.p,x.ueber,nr);return NAUS||!O.nah?profilBild(x.p,nr):profilNah(x.p,nr)}
  else if(x.art==='person'){var p=x.p;h+=antw(x.ueber.length?x.ueber:[]);h+='<p><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'</p><p>'+e(zeile(p))+'<br>'+e(mehr(p))+'</p>';
   h+=(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p);h+='<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise">'+e(t('leute.portrait'))+'</p>'}
  else if(x.art==='haus'){I.innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';var fr={frage:'haus',hid:x.id,seite:x.s|0};if(x.M!=null){fr.m=x.m;fr.M=x.M}else fr.q=x.q;
@@ -167,15 +171,20 @@ function wohnZeile(p){var w=p.wohn;if(!w||WAUS)return '';if(w.art==='strasse')re
   (O.zeigeHeim?' <button class="knopf klein" data-l="heim" data-v="'+i+'">'+e(t('wohn.zeige'))+'</button>':'')+'</p>'}
 // ── N9c Figuren und Profile: Gesicht und ganze Figur aus 1.0 (Kampfkern, KK.leutebild), Profil wie ein Gladiator, Satz mit schwarzem Humor (stadtfigur.js) ──
 var BILD=new Map(), BMAX=32;
-function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),z=function(k,v){return '<tr><th>'+e(t('figur.'+k))+'</th><td>'+e(v)+'</td></tr>'};
+function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),N=!NAUS&&!!O.nah,satz='<p class="satz">'+e((!N&&P.satz.gruppe==='talent'?'Talent '+P.talent+' ('+F.stufe(P.talent)+'). ':'')+t(P.satz.key))+'</p>',bt='<p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>',z=function(k,v){return '<tr><th>'+e(t('figur.'+k))+'</th><td>'+e(v)+'</td></tr>'};
  if(root.AT3SPIEL)root.AT3SPIEL.leute.profil={kennung:P.kennung,satz:P.satz.key,bild:false};
- var h=antw(ueber.length?ueber:[])+'<div class="profil"><div class="bilder"><canvas id="leuteGesicht" width="80" height="100" aria-label="'+e(t('figur.gesicht'))+'"></canvas>'+
-  '<canvas id="leuteFigur" width="48" height="84" aria-label="'+e(t('figur.ganz'))+'"></canvas></div><div class="werte"><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'<table>'+
+ var h=antw(ueber.length?ueber:[])+(N?'<div class="profil nahp"><div class="nahl"><button type="button" class="nah" data-l="sprich" aria-label="'+e(t('figur.nah'))+'"><canvas id="leuteNah" width="320" height="208"></canvas></button>'+satz+bt+'</div>':'<div class="profil"><div class="bilder"><canvas id="leuteGesicht" width="80" height="100" aria-label="'+e(t('figur.gesicht'))+'"></canvas>'+
+  '<canvas id="leuteFigur" width="48" height="84" aria-label="'+e(t('figur.ganz'))+'"></canvas></div>')+'<div class="werte"><b>'+e(name(p))+'</b><br>'+e(rolle(p))+'<table>'+
   z('alter',t('figur.jahre',{n:p.alter|0}))+z('groesse',t('figur.cm',{n:P.groesse}))+z('gewicht',t('figur.kg',{n:P.gewicht}))+z('wuchs',t('figur.wuchs.'+P.wuchs))+
-  z('stand',t('leute.stand.'+p.stand))+z('herkunft',p.reich!=null?p.sitzName||'–':O.ort)+'</table></div></div><table class="werte2">'+
+  z('stand',t('leute.stand.'+p.stand))+(N&&P.talent!=null?z('talent',t('figur.talentWert',{n:P.talent,stufe:F.stufe(P.talent)})):'')+z('herkunft',p.reich!=null?p.sitzName||'–':O.ort)+'</table></div></div><table class="werte2">'+
   z('zug',O.t('person.zug.'+p.zug))+z('laster',O.t('person.laster.'+p.laster))+z('gold',t('figur.goldWert',{n:O.zahl(p.gold)}))+z('arena',O.t('person.arena.'+p.arena))+'</table>'+
-  '<p class="satz">'+e(t(P.satz.key))+'</p>'+(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p><p class="leise" id="leuteBildText">'+e(t('figur.laedt'))+'</p>';
+  (N?'':satz)+(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p>'+(N?'':bt);
  return h}
+// GS3a: Nahaufnahme starten. Bis das erste Bild da ist (Kampfkern lädt), steht ein Schattenriss und der Satz ist schon lesbar.
+function profilNah(p,nr){var P=O.F.profil(p),g=O.F.gladiator(p,name(p)),o=O,tx=function(k){var el=document.getElementById('leuteBildText');if(el)el.textContent=t(k)},pr=root.AT3SPIEL&&root.AT3SPIEL.leute.profil;
+ return o.nah().then(function(N){if(nr!==FERTIG)return;N.zeige({cv:document.getElementById('leuteNah'),satz:document.querySelector('#leuteInhalt .satz'),text:t(P.satz.key),g:g,p:p,bild:o.nahBild,
+   fertig:function(S){tx(S.m.stumm?'figur.stumm':'figur.nochmal');if(pr){pr.bild=true;pr.ms=Math.round(S.ersteMs);pr.kernMs=S.kernMs}},
+   fehler:function(x){tx('figur.fehlt');console.warn('Nahaufnahme:',x)}})}).catch(function(x){if(nr===FERTIG)tx('figur.fehlt');console.warn('Nahaufnahme:',x)})}
 function malen(b){var g=document.getElementById('leuteGesicht'),f=document.getElementById('leuteFigur');if(!g||!f)return;
  var x=g.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b&&b.gesicht)x.drawImage(b.gesicht,0,0);
  var y=f.getContext('2d');y.clearRect(0,0,48,84);if(b&&b.figur)y.drawImage(b.figur,0,0)}

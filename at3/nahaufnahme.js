@@ -1,0 +1,76 @@
+// WAS DIE DATEI TUT: Sprechende Nahaufnahme (AT3 Schritt GS3a): tippt man eine Person an, kommt die große Nahaufnahme aus 1.0 (Kopf und Schultern, face-shots.js
+// M.faceShot.paint, unverändert; Vorbild Steckbrief outside-show.js faceLoop). Sie blinzelt, dreht leicht den Kopf, die Mimik folgt Laune und Charakter, und beim
+// Sprechen bewegt sich der Mund (Parameter talk) mit dem erscheinenden Satz; ist der Satz fertig, geht er zu. Antippen = noch einmal sprechen (sag()).
+// Zwei Teile in einer Datei (wie crowdledger.js):
+//  · Kampfkern (Hintergrund): AT3NAHKERN.male(M,g,w) malt ein Bild 320 × 208 (Pixelbild 160 × 104, genau 2×). face-shots.js wird erst beim ersten Bild geladen und danach
+//    wieder aus M genommen, damit Kämpfe und andere 1.0-Teile im Kern genau wie vorher rechnen. Dazu schlichtes Hemd in der Kleidfarbe und dunkler Hintergrund.
+//  · Hauptkern: zeige(o) startet, stopp() beendet. Immer nur eine Nahaufnahme; ein Bild unterwegs zur Zeit, beim Sprechen höchstens 12, sonst 9 je Sekunde, auf langsamen
+//    Geräten seltener (Kern höchstens zur Hälfte ausgelastet). Pause, wenn sie nicht zu sehen ist. Der Hauptkern legt nur das fertige Bild hin.
+// Nichts gespeichert, kein Spielzufall, kein Gameplay. Zahlen sind Vorschläge (Regel 11). Notausschalter ?gs3=0 (Profil wie GS1).
+(function(root){
+'use strict';
+var AUS=!!(root.location&&/[?&]gs3=0/.test(root.location.search||''));
+var W=320, H=208, TAKT_SPRICHT=80, TAKT=110, ZEICHEN=52, PAUSE={'.':300,'!':300,'?':300,':':220,';':200,',':140}, VORLAUF=450;
+
+// ── reine Rechnung (auch in Node prüfbar) ──
+// Mimik je Charakterzug (en.json person.zug.0–15): kurzer Ausdruck zwischendurch, sonst „calm“, denn nur dort zeigt 1.0 den Mund nach Talent (schlaff oder fest)
+var ZUG=['confident','nervous','determined','determined','calm','confident','determined','confident','grin','grin','calm','determined','confident','nervous','confident','calm'];
+// Laune: Haltung zum Spieler aus „Deal with it“ (−100 bis 100); Tote liegen still und sagen nichts
+function mimik(p){var d=p&&p.dwi||{};if(d.tot!=null)return{fest:'out',stumm:true};if(d.weg&&d.weg[1]!==2)return{fest:'scared'};
+ var h=d.hal;return{akzent:h!=null&&h<=-40?'determined':h!=null&&h>=40?'grin':ZUG[p&&p.zug|0]||'calm',oft:h!=null&&Math.abs(h)>=40}}
+function stimmung(m,t){if(m.fest)return m.fest;return t%7>(m.oft?3:4.8)?m.akzent:'calm'}
+// Zeitplan eines Satzes: Ende jedes Zeichens in ms, nach Satzzeichen eine Pause
+function plan(s){var L=[],t=0,i;for(i=0;i<s.length;i++){t+=ZEICHEN;L.push(t);t+=PAUSE[s[i]]||0}return{s:s,L:L,ende:L.length?L[L.length-1]:0}}
+function stelle(P,t){if(t<=0)return 0;var a=0,b=P.L.length;while(a<b){var m=a+b>>1;if(P.L[m]<=t)a=m+1;else b=m}return a}      // Zahl der fertigen Zeichen
+// Mundöffnung 0–1 zur Zeit t: Selbstlaute weit, Lippenlaute zu, Pausen und Ende zu
+var LAUT={a:1,o:.85,e:.6,i:.45,u:.55,y:.45,m:0,b:0,p:0,f:.12,v:.12,w:.3};
+function mund(P,t){if(t<0||t>=P.ende)return 0;var i=stelle(P,t),c=(P.s[i]||'').toLowerCase();if(t<P.L[i]-ZEICHEN)return 0;return/[a-z]/.test(c)?(LAUT[c]!=null?LAUT[c]:.28):0}
+
+// ── Kampfkern ──
+var FS=null, CV=null;
+function mix(a,b,k){function p(s){return[1,3,5].map(function(i){return parseInt(s.slice(i,i+2),16)})}var x=p(a),y=p(b);return'#'+x.map(function(v,i){return Math.max(0,Math.min(255,Math.round(v+(y[i]-v)*k))).toString(16).padStart(2,'0')}).join('')}
+// face-shots.js holt seine Zwischenbilder über document.createElement('canvas'); im Kern ist das document nur eine Attrappe (arena-headless.js): solange gemalt wird, echte OffscreenCanvas
+function mitLeinwand(f){var D=root.document,a=D.createElement;D.createElement=function(n){return n==='canvas'?new root.OffscreenCanvas(1,1):a.apply(D,arguments)};try{return f()}finally{D.createElement=a}}
+function hemd(farbe,haut,schatten){var c=/^#[0-9a-f]{6}$/i.test(farbe||'')?farbe:'#8a8370',hell=mix(c,'#ffffff',.16),dkl=mix(c,'#000000',.28),saum=mix(c,'#1a120c',.5);
+ return function(q,T,t,yaw){var sx=80+Math.round(yaw*3),y,x;q.clearRect(0,0,160,80);      // Ende des 1.0-Schultergurts über der Schulter (der Hals gehört zum Kopf und kommt danach)
+  for(y=80;y<104;y++){var hw=Math.min(84,Math.ceil(31+(y-80)*4.4)),u=(y-80)/17,io=u<1?Math.round(21*Math.sqrt(1-u*u)):0;
+   if(io){T.r(sx-io,y,io*2,1,haut||'#c19169');T.r(sx+4,y,io-4>0?io-4:1,1,schatten||'#875e43')}T.r(sx-hw,y,hw-io,1,c);T.r(sx+io,y,hw-io,1,c);T.r(sx-hw,y,Math.min(hw-io,Math.round(hw*.28)),1,hell);x=Math.max(io,Math.round(hw*.5));if(hw>x)T.r(sx+x,y,hw-x,1,dkl);
+   if(io){var v=(y-79)/17,ni=v<1?Math.round(21*Math.sqrt(1-v*v)):0,b=Math.max(2,io-ni+1);T.r(sx-io-1,y,b,1,saum);T.r(sx+io-b+1,y,b,1,saum)}}
+  [[-46,93,11],[-31,97,7],[27,96,8],[44,92,12],[-9,99,5]].forEach(function(f){T.r(sx+f[0],f[1],1,f[2],dkl)})}}
+function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}
+ if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
+ // Zeit ab 5 s: der langsame Zug ins Bild aus 1.0 ist dann fertig, zoom so, dass ein Bildpunkt genau 2 × 2 groß ist
+ mitLeinwand(function(){FS.paint(k,W,H,{g:g,mood:w.mood||'calm',yaw:+w.yaw||0,talk:+w.talk||0,clear:true,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),under:hemd(g.appearance.cloth,g.appearance.skin,g.appearance.shade)},t+5)});
+ k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore();
+ return CV.transferToImageBitmap()}
+if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male};return}
+
+// ── Hauptkern ──
+var AKT=null;
+function jetzt(){return root.performance.now()}
+function ersatz(cv){var x=cv.getContext('2d');x.fillStyle='#15110e';x.fillRect(0,0,W,H);x.fillStyle='#2a231d';x.beginPath();x.ellipse(W/2,86,54,66,0,0,7);x.fill();x.fillRect(W/2-28,130,56,50);x.beginPath();x.ellipse(W/2,H+14,140,52,0,0,7);x.fill()}
+function text(S,n){if(!S.satz||n===S.n)return;S.n=n;S.satz.firstChild.textContent=S.P.s.slice(0,n);S.satz.lastChild.textContent=S.P.s.slice(n)}
+function ruhe(S){S.spricht=false;S.talk=0;text(S,S.P.s.length)}
+function stopp(){var S=AKT;if(!S)return;AKT=null;clearTimeout(S.uhr);if(S.io)S.io.disconnect();ruhe(S)}
+// noch einmal sprechen (Antippen); false, wenn keine Nahaufnahme da ist oder die Person nicht mehr spricht
+function sag(){var S=AKT;if(!S||!S.bilder||S.m.stumm)return false;S.spricht=true;S.ab=S.t;text(S,0);return true}
+function weiter(S,ms){S.uhr=setTimeout(function(){lauf(S)},ms)}
+function lauf(S){if(S!==AKT)return;if(!S.cv.isConnected)return stopp();var n=jetzt();if(root.document.hidden||!S.sicht){S.z=n;return weiter(S,300)}
+ S.t+=Math.min(300,n-S.z);S.z=n;      // eigene Uhr: steht bei Pause und wenn der Kern beschäftigt ist, Mund und Text bleiben zusammen
+ if(S.spricht){var ts=S.t-S.ab;if(ts>=S.P.ende)ruhe(S);else{S.talk=mund(S.P,ts);text(S,stelle(S.P,ts))}}
+ var s=S.t/1000,w={id:S.g.id,t:s,talk:S.talk,mood:stimmung(S.m,s),yaw:S.m.fest==='out'?0:Math.sin(s*.5+S.ph)*.3};if(!S.kennt)w.g=S.g;
+ S.bild(w).then(function(r){if(S!==AKT){if(r&&r.bild)r.bild.close();return}if(r&&r.fehlt&&!w.g){S.kennt=false;return weiter(S,0)}if(!r||!r.bild)throw new Error('kein Bild');
+   S.kennt=true;S.cv.getContext('2d').drawImage(r.bild,0,0);r.bild.close();S.bilder++;S.kernMs=r.ms;var d=jetzt()-n;
+   if(S.bilder===1){S.ersteMs=jetzt()-S.start;S.z=jetzt();if(!S.m.stumm){S.spricht=true;S.ab=S.t+VORLAUF;text(S,0)}if(S.fertig)S.fertig(S)}
+   weiter(S,Math.max((S.spricht?TAKT_SPRICHT:TAKT)-d,d,4))})
+  .catch(function(x){if(S!==AKT)return;stopp();if(S.fehler)S.fehler(x)})}
+// o = {cv (Leinwand 320 × 208), satz (Element für den Satz), text, g (stadtfigur gladiator), p (Person), bild(w) → Promise {bild, ms}, fertig(S), fehler(x)}
+function zeige(o){stopp();var i,h=0,S={cv:o.cv,satz:o.satz,P:plan(o.text||''),g:o.g,m:mimik(o.p),bild:o.bild,fertig:o.fertig,fehler:o.fehler,t:0,z:jetzt(),start:jetzt(),ab:0,n:-1,talk:0,bilder:0,spricht:false,sicht:true,kennt:false};
+ for(i=0;i<S.g.id.length;i++)h=h*31+S.g.id.charCodeAt(i)>>>0;S.ph=h%628/100;
+ ersatz(S.cv);if(S.satz){S.satz.innerHTML='<span></span><span class="kommt"></span>';text(S,S.P.s.length)}
+ if(root.IntersectionObserver){S.io=new root.IntersectionObserver(function(e){S.sicht=e[e.length-1].isIntersecting});S.io.observe(S.cv)}
+ AKT=S;lauf(S);return S}
+function zustand(){var S=AKT;return S?{id:S.g.id,bilder:S.bilder,spricht:S.spricht,talk:S.talk,kernMs:S.kernMs,ersteMs:S.ersteMs,n:S.n,laenge:S.P.s.length,t:S.t}:null}
+var A={AUS:AUS,W:W,H:H,ZUG:ZUG,mimik:mimik,stimmung:stimmung,plan:plan,stelle:stelle,mund:mund,zeige:zeige,stopp:stopp,sag:sag,zustand:zustand};
+if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3NAH=A;
+})(typeof self!=='undefined'?self:this);
