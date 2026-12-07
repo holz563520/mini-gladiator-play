@@ -210,11 +210,13 @@ const RS=2,RW=FW*RS,RH=FH*RS,MXF=40,MYF=-4,MCX=MXF/RS+FW/RS/2,SHOULDER=(MYF+FH)/
 const RAMAT={chest:{x:61,y:66},ls:{x:74,y:56},rs:{x:46,y:56},belly:{x:61,y:81},lt:{x:67,y:108},rt:{x:55,y:108}},SHIELD_AT={x:62,y:68};
 const PART_RAM={chest:'chest',ls:'left shoulder',rs:'right shoulder',belly:'belly',lt:'left thigh',rt:'right thigh'};
 const armorMat=g=>{try{for(const i of M.armorItems(g)||[]){const d=M.definition?.(i);if(d?.parts?.includes('chest')){const lk=M.itemLook(i)||{},mat=['leather','medium'].includes(i.material)?i.material:'metal';return {mat,col:mat==='metal'?(lk.metal||'#9aa3a8'):(lk.leather||'#7b5a38'),edge:lk.edge||lk.trim||'#c9d2d6'};}}}catch{}return null;};
+// ST7e1: Rüstungsteil an der getroffenen Stelle (Schulter, Arm, Bein …) für Delle, Kratzer und Riss
+function markOf(g,part){const NR=window.NAH_RUESTUNG;if(!NR||NR.off)return null;const t=NR.at(NR.kit(g),part);return t?{mat:t.mat==='medium'?'leather':t.mat}:null;}
 function ramMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.create(C.FIRST,1);
  const sh=o.shield||null,sItem=sh?(()=>{try{return M.usableShield?.(V)||M.gear?.(g,'shield')||V?.g?.equipment?.shield;}catch{return null;}})():null,sDef=sItem?.def||(sh?'roundshield':null);
  const part=RAMAT[o.part]?o.part:'chest',e={kind:'ram',g,team:V?.team??1,victim:V,bull:b,D,part,shield:sh,sItem,sDef,kill:!!o.kill,cave:!!o.cave,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
   t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb:b?.fig?.hornBr||b?.hornBr||null,beast:{name:b?.g?.name||D.name||'The bull'}};
- e.A=sh?{...SHIELD_AT}:{...RAMAT[part]};e.len=sh?RAM.lenShield:RAM.lenHit;
+ e.A=sh?{...SHIELD_AT}:{...RAMAT[part]};e.len=sh?RAM.lenShield:RAM.lenHit;e.mark=markOf(g,part);
  {const c=document.createElement('canvas');try{M.renderPortrait(c,g,{unarmored:true});e.portrait=c;}catch{}}
  // Kopf des Stiers: ein Bild je Nahaufnahme (tief gesenkt, Augenweiß sichtbar); Stirn = vorderster Punkt der Stirnlinie
  const N=window.STIER_NAH;if(N&&!N.off){try{e.head=N.sprite(D,{pc:N.pcOf(D,PXCM),pitch:RAM.pitch,yaw:RAM.yaw,white:1,hornBr:e.hb||null});e.brow=e.head.at(4,-5.6,0);/* Stirn zwischen den Hörnern */}catch{e.head=null;}}
@@ -256,7 +258,7 @@ const P1=c=>(x,y,col)=>{c.fillStyle=col;c.fillRect(x|0,y|0,1,1);};
 function ramMarks(o,e,S){if(S.a<0)return;const B=BR(o),A=e.A,k=ease(cl(S.a/.12));if(A.y>FH-2)return;
  if(e.shield){const L=shieldLook(e),p=P1(o);for(let i=0;i<7;i++){const an=-2.6+i*.75+hsh(e.seed+i)*.4,len=(10+hsh(e.seed+i*3)*18)*k;let x=A.x*RS,y=A.y*RS;for(let j=0;j<len;j++){x+=Math.cos(an+Math.sin(j*.35+i)*.3);y+=Math.sin(an+Math.sin(j*.35+i)*.3);p(x,y,L.dark);}}
   B(A.x-6,A.y-3,12*k,5,L.dark);B(A.x-5,A.y-2.5,10*k,.5,L.edge);return;}
- const ar=e.armor;if(ar?.mat==='metal'){B(A.x-8,A.y-4,16*k,7,'#3c4144');B(A.x-7,A.y-4,14*k,.5,'#d5dde0');B(A.x-6,A.y+3,12*k,.5,'#2a2e30');for(let i=0;i<5;i++){const x=A.x-10+i*5+hsh(e.seed+i)*2;B(x,A.y-6+hsh(e.seed+i*5)*3,.5,4,'#2a2e30');}}
+const ar=e.mark||e.armor;if(ar?.mat==='metal'){B(A.x-8,A.y-4,16*k,7,'#3c4144');B(A.x-7,A.y-4,14*k,.5,'#d5dde0');B(A.x-6,A.y+3,12*k,.5,'#2a2e30');for(let i=0;i<5;i++){const x=A.x-10+i*5+hsh(e.seed+i)*2;B(x,A.y-6+hsh(e.seed+i*5)*3,.5,4,'#2a2e30');}}
  else if(ar){B(A.x-8,A.y-3,16*k,6,'#2c1d12');for(let i=0;i<6;i++)B(A.x-9+i*3.4,A.y-4+hsh(e.seed+i)*8,2,.5,'#c9a878');}
  else{B(A.x-9,A.y-4,18*k,8,'#8a3a3a');B(A.x-7,A.y-3,14*k,6,'#a34a44');if(e.cave||e.kill){B(A.x-6,A.y-1,12*k,3,'#5a1a1a');for(let i=0;i<6;i++){const sx=i<3?-1:1,y=A.y-5+(i%3)*5;B(A.x+sx*(9+i%3),y,sx*6*k,.5,'#5a1a1a');}}}}
 // Schild vor dem Mann (in seiner Ebene, Rasterpunkte): Form nach Art (Buckel klein und rund … Turmschild groß und eckig), Farben aus dem Gegenstand des Spiels
@@ -274,15 +276,20 @@ function manBody(o,e,ext,yEnd=RH+8){const A=e.g?.appearance||{},skin=A.skin||'#c
  const cloth='#665748',belt='#3a2a22',T=ar?{base:ar.col,lit:mixHex(ar.col,'#ffffff',ar.mat==='metal'?.35:.15),shd:mixHex(ar.col,'#000000',.35),line:mixHex(ar.col,'#000000',.6)}:{base:skin,lit,shd,line};
  // Schulterbreite aus der untersten Zeile des Gesichtsbilds (ext: linker und rechter Rand), Arme beginnen unter den Schulterenden
  const L0=ext?ext[0]:cx-70,R0=ext?ext[1]:cx+70,half=(R0-L0)/2,mid=(L0+R0)/2;
+ // ST7e1 alle Rüstungsteile aus dem Gegenstand (dist/nah-ruestung.js): Armschienen als Manica auf den Armen, Schulterpanzer, Gürtel und Schurz, Schild und Waffe
+ const NR=window.NAH_RUESTUNG,KIT=NR&&!NR.off?NR.kit(e.g):null;
  // ST7a2b Arme rund: Schultermuskel als Kappe, Bizeps wölbt sich, Ellbogen schmaler, Unterarm wölbt sich unter dem Ellbogen und wird zum Handgelenk schmal,
  // Faust unten rund; Mitte hängt leicht nach außen, Unterarm etwas nach innen (Mitte und halbe Breite des Arms in Zeile dy)
  const hw0=Math.max(9,half*.17),arm=(sd,dy)=>{const top=sd<0?L0:R0,c0=top-sd*(hw0+.5);
   if(dy<58){const k=dy/58,cap=dy<18?3.8*Math.cos(dy/18*1.57):0,bic=Math.sin(Math.PI*cl((dy-8)/46))*.16;return [c0+sd*2*k,hw0*(.9+bic-.12*cl((dy-50)/8))+cap];}
   const k=(dy-58)/50,fore=Math.sin(Math.PI*cl((dy-56)/34))*.14,wr=cl((dy-84)/14)*.2,fist=dy>100?.12-(dy>105?(1-Math.sqrt(Math.max(0,1-((dy-105)/8)**2)))*.7:0):0;
   return [c0+sd*2-sd*7*k,hw0*(.78+fore-wr+fist)];};
+ const hwB=half*.8-74*.12-1;
+ if(KIT){if(!e.noArms){const [fx]=arm(-1,104);NR.weapon(p,[fx,y0+104],-Math.PI/2-.62,KIT);}// Waffe in seiner rechten Faust (Bildseite links), Spitze schräg nach oben außen gegen den Stier; die Faust malt darüber
+  NR.skirt(p,mid,hwB,y0+82,Math.max(4,(e.hem||yEnd-y0)-82),KIT,e.seed||0);NR.belt(p,mid,hwB+1,y0+74,KIT,e.seed||0,8);}
  for(let y=y0;y<yEnd;y++){const dy=y-y0;
   const hw=dy<74?half*.8-dy*.12:half*.8-74*.12-1,bl=dy>=74&&dy<82,lo=dy>=82;if(e.hem&&dy>=e.hem){/* ST7b: unter dem Saum malt stier-shots die Beine */}else 
-  for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw;let c;
+  if(!(KIT&&(bl||lo)))for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const u=(x-mid)/hw;let c;
    if(bl)c=Math.abs(u)<.08&&dy>75&&dy<81?'#b89a5a':u<-.6?mixHex(belt,'#ffffff',.12):belt;
    else if(lo)c=Math.abs(u)>.92?mixHex(cloth,'#000000',.4):u>.3||(x-mid)%17===0?mixHex(cloth,'#000000',.22):u<-.5?mixHex(cloth,'#ffffff',.1):cloth;
    else{c=Math.abs(u)>.94?T.line:u<-.55?T.lit:u>.45?T.shd:T.base;if(dy<6)c=T.shd;// Schattenfuge unter den Schultern des Gesichtsbilds
@@ -300,7 +307,10 @@ function manBody(o,e,ext,yEnd=RH+8){const A=e.g?.appearance||{},skin=A.skin||'#c
     if(dy>56&&dy<60&&u>-.35&&u<.6)ti=Math.min(ti,dy===58?1:2);// Ellbogenfalte
     if(dy>62&&dy<88&&Math.abs(u-(.18+.004*(dy-62)))<.07)ti=Math.min(ti,2);// Furche am Unterarm
     if(fist&&dy<109&&(dy-101)%3===0&&Math.abs(u)<.7)ti=Math.min(ti,1);// Fingerrillen
-    p(x,y,TON[cl(ti,0,5)]);}}}}
+    const AP=KIT?.arm[sd<0?0:1];if(AP&&dy<=100){p(x,y,dy>=96?(Math.abs(u)>.88?NR.ramp(AP)[0]:AP.trim):NR.px(AP,ti,u,dy,x,y));continue;}
+    p(x,y,TON[cl(ti,0,5)]);}}}
+ if(KIT&&!e.noArms){for(const sd of [-1,1]){const [ax,aw]=arm(sd,6);NR.pauldron(p,ax,y0-5,aw*1.28,sd,KIT.sh[sd<0?0:1]);}
+  if(!e.shield){const [fx]=arm(1,104);NR.shield(p,[fx+4,y0+112],KIT,.34);}}}
 let gMan=null,gFace=null,gR=null;
 function paintRam(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=ramState(e),a=S.a;
  if(!gMan){gMan=document.createElement('canvas');gMan.width=RW;gMan.height=RH;gFace=document.createElement('canvas');gFace.width=FW;gFace.height=FH;gR=document.createElement('canvas');gR.width=RW;gR.height=RH;}
@@ -361,7 +371,7 @@ function impMake(o){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.cre
  const e={kind:'impale',g,team:V?.team??1,victim:V,bull:b,D,spot,sp,back,lead,side,toss:o.toss==='fling'?'fling':'toss',below:!!o.below,kill:!!o.kill,ok:o.ok!==false,armor:armorMat(g),preview:!!o.preview,onEnd:o.onEnd||null,
   t:0,parts:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb,hem:112,beast:{name:b?.g?.name||D.name||'The bull'}};
  e.wArm=['chest','belly','back'].includes(spot)?e.armor:null;// an der Wunde zählt die Rüstung nur am Rumpf (Oberschenkel und Leiste sind frei)
- e.A={x:MCX+side*sp.dx,y:sp.y};e.T=impTimes(e);e.len=e.T.end;
+ e.A={x:MCX+side*sp.dx,y:sp.y};e.T=impTimes(e);e.len=e.T.end;e.mark=spot==='thigh'?markOf(g,side>0?'lt':'rt'):null;// ST7e1: Beinschiene reißt am Oberschenkel (die Arena zählt dort keine Rüstung)
  {const c=document.createElement('canvas');try{M.renderPortrait(c,g,{unarmored:true});e.portrait=c;}catch{}}
  const N=window.STIER_NAH;if(N&&!N.off){try{e.opts=impOpts(D,lead,back,hb);e.H=hornLine(D,lead,hb);
   // Tiefe im Körper: lange spitze Hörner tiefer; hält die Rüstung, nur die Spitze (Kopfeinheiten)
@@ -417,7 +427,7 @@ function impStep(e,dt){const was=e.t;e.t+=dt;const S=impState(e),T2=e.T,A=e.A,s=
  for(let i=e.parts.length-1;i>=0;i--){const p=e.parts[i];p.vy+=(p.dust?20:170)*dt;if(p.dust)p.vx*=1-2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0||p.y>FH+40||p.x<-4||p.x>FW+4)e.parts.splice(i,1);}
  e.shake=Math.max(0,e.shake-dt*12);e.flash=Math.max(0,e.flash-dt*4);return e.t<e.len;}
 // Wunde auf dem Mann (in seiner Ebene, geht mit ihm): ohne Rüstung Loch und Blutbahn nach unten; Leder reißt; Metall reißt oder (hält) Kratzer mit Delle
-function impMarks(o,e,S){if(e.t<e.T.t1||e.back)return;const B=BR(o),A=e.A,k=ease(cl((e.t-e.T.t1)/.12)),ar=e.wArm,run=cl((e.t-e.T.t1)/1.6);
+function impMarks(o,e,S){if(e.t<e.T.t1||e.back)return;const B=BR(o),A=e.A,k=ease(cl((e.t-e.T.t1)/.12)),ar=e.mark||e.wArm,run=cl((e.t-e.T.t1)/1.6);
  if(ar&&!e.ok){if(ar.mat==='metal'){B(A.x-7,A.y-2,14*k,4,'#3c4144');B(A.x-6,A.y-2,12*k,.5,'#e8eef0');}else{B(A.x-6,A.y-2,12*k,4,'#2c1d12');}return;}
  if(ar){const lip=ar.mat==='metal'?'#d5dde0':'#c9a878',dk=ar.mat==='metal'?'#2a2e30':'#1c120b';B(A.x-5,A.y-4,10*k,8,dk);for(let i=0;i<7;i++){const an=i/7*6.28,r=4.5+hsh(e.seed+i)*2.5;B(A.x+Math.cos(an)*r,A.y+Math.sin(an)*r*.8,1,1,lip);}}
  B(A.x-3,A.y-3,6*k,6,'#5a0e0a');B(A.x-2,A.y-2,4*k,4,'#2a0605');
@@ -425,9 +435,11 @@ function impMarks(o,e,S){if(e.t<e.T.t1||e.back)return;const B=BR(o),A=e.A,k=ease
 // Beine unter dem Saum (Rasterpunkte), rund schattiert wie die Arme, Saum ausgefranst
 function impLegs(o,e,ext){const A=e.g?.appearance||{},skin=A.skin||'#c19169',shd=A.shade||'#875e43',lit=mixHex(skin,'#fff2dc',.2),line=mixHex(shd,'#1a0f0a',.55),cx=MXF+FW/2,y0=MYF+FH-2+e.hem,p=P1(o);
  const L0=ext?ext[0]:cx-70,R0=ext?ext[1]:cx+70,half=(R0-L0)/2,mid=(L0+R0)/2,TON=[line,shd,mixHex(skin,shd,.5),skin,mixHex(lit,skin,.5),lit],BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
- for(let y=y0;y<y0+150;y++){const dy=y-y0;for(const sd of [-1,1]){const c0=mid+sd*half*.3,w=half*.27*(1-.25*cl(dy/120))+(dy>118&&dy<132?2:0);
-   for(let x=Math.round(c0-w);x<=Math.round(c0+w);x++){const u=(x-c0)/w,n=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.62*u+.78*n),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);if(Math.abs(u)>.88)ti=0;if(dy<5)ti=Math.min(ti,1);p(x,y,TON[cl(ti,0,5)]);}}}
- const cloth='#665748',hw=half*.8-74*.12-1;for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const l=2+Math.round(hsh(e.seed+x*.37|0)*5);for(let j=0;j<l;j++)p(x,y0+j,j===l-1?mixHex(cloth,'#000000',.45):(x-mid)%17===0?mixHex(cloth,'#000000',.22):cloth);}}
+ const NR=window.NAH_RUESTUNG,KIT=NR&&!NR.off?NR.kit(e.g):null;// ST7e1 Beinschienen: Oberschenkelschutz, Kniebuckel, Schiene am Schienbein
+ for(let y=y0;y<y0+150;y++){const dy=y-y0;for(const sd of [-1,1]){const c0=mid+sd*half*.3,w=half*.27*(1-.25*cl(dy/120))+(dy>118&&dy<132?2:0),LP=KIT?.leg[sd<0?0:1];
+   for(let x=Math.round(c0-w);x<=Math.round(c0+w);x++){const u=(x-c0)/w,n=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.62*u+.78*n),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);if(Math.abs(u)>.88)ti=0;if(dy<5)ti=Math.min(ti,1);
+    if(LP&&dy>=10){const kn=dy>116&&dy<134,R=NR.ramp(LP);p(x,y,kn?(ti===0||Math.abs(dy-125)>8.5?R[0]:R[cl(ti+(Math.hypot(u*7,dy-125)<4?1:0),1,5)]):dy===10||dy===11?LP.trim:NR.px(LP,ti,u,dy,x,y));continue;}p(x,y,TON[cl(ti,0,5)]);}}}
+ const cloth=KIT?.skirt.col||'#665748',hw=half*.8-74*.12-1;for(let x=Math.round(mid-hw);x<=Math.round(mid+hw);x++){const l=2+Math.round(hsh(e.seed+x*.37|0)*5);for(let j=0;j<l;j++)p(x,y0+j,j===l-1?mixHex(cloth,'#000000',.45):(x-mid)%17===0?mixHex(cloth,'#000000',.22):cloth);}}
 let gM2=null,gR2=null;
 function paintImpale(cv,e){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,tt=e.t,S=impState(e),s=e.side,MH=RH+170,cam=Math.round((e.sp.cam-S.camUp)*RS);
  if(!gM2){gM2=document.createElement('canvas');gM2.width=RW;gM2.height=MH;gR2=document.createElement('canvas');gR2.width=RW;gR2.height=RH;}if(!gFace){gFace=document.createElement('canvas');gFace.width=FW;gFace.height=FH;}
@@ -461,7 +473,7 @@ const KINDS={stamp:{step:stampStep,paint:paintStamp},ram:{step:ramStep,paint:pai
 const baseMake2=T.make;T.make=function(o){const K2=KINDS[o?.kind];return K2?.make?K2.make(o):baseMake2.apply(this,arguments);};
 // ST7c: weitere Arten am Stier (dist/stier-shots-nah.js) melden sich hier an und benutzen dieselben Bausteine (Mann, Kopf, Horn, Blut, Einblendung)
 T.stierKind=(name,def)=>{KINDS[name]=def;T.STIER_KINDS=Object.keys(KINDS);};
-T.STIER_LIB={FW,FH,RS,RW,RH,MXF,MYF,MCX,PXCM,MOUTH,SPI,cl,ease,rnd,hsh,lerp,mixHex,BR,P1,blood,once,vign,finish,armorMat,manBody,impLegs,hornLine,hornBack,impSprite,impHead,impOpts};
+T.STIER_LIB={markOf,FW,FH,RS,RW,RH,MXF,MYF,MCX,PXCM,MOUTH,SPI,cl,ease,rnd,hsh,lerp,mixHex,BR,P1,blood,once,vign,finish,armorMat,manBody,impLegs,hornLine,hornBack,impSprite,impHead,impOpts};
 const baseStepEntry=T.stepEntry;T.stepEntry=function(e,dt){const K2=KINDS[e?.kind];return K2?K2.step(e,dt):baseStepEntry.apply(this,arguments);};
 const baseStep=T.step;T.step=function(dt){if(!T.cur&&T.q.length)T.cur=T.q.shift();const e=T.cur,K2=KINDS[e?.kind];if(!K2)return baseStep.apply(this,arguments);
  if(K2.step(e,dt))return true;T.cur=null;T.active=T.q.length>0;try{e.onEnd?.(e);}catch{}return T.active;};

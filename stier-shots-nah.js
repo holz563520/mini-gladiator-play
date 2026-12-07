@@ -36,7 +36,9 @@ function base(o,kind){const V=o.victim,g=V?.g||o.g,b=o.bull,D=b?.stier||o.D||C.c
  const e={kind,g,team:V?.team??1,victim:V,bull:b,D,part,lead,side:s,kill:!!o.kill,ok:o.ok!==false,fall:!!o.fall,out:['fight','drag','lie'].includes(o.out)?o.out:'drag',armor:armorMat(g),
   preview:!!o.preview,onEnd:o.onEnd||null,t:0,parts:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,hb,hem:112,noArms:true,hands:[null,null],bloodHands:0,cam:CAM[part]||0,
   beast:{name:b?.g?.name||D.name||'The bull'}};
- e.wArm=['belly','chest'].includes(part)?e.armor:null;if(!e.wArm)e.ok=true;
+ // ST7e1: Rüstungsteil an der Stelle aus dem Gegenstand (Schulterpanzer, Armschiene, Beinschiene, Brustpanzer); ohne Teil dort zählt keine Rüstung
+ const NR=window.NAH_RUESTUNG;e.kit=NR&&!NR.off?NR.kit(g):null;e.drop=[null,null];
+ e.wArm=e.kit?L.markOf(g,part):['belly','chest'].includes(part)?e.armor:null;if(!e.wArm)e.ok=true;
  const p=PT[part];e.A={x:MCX+p[0],y:p[1]};
  {const c=mk(1,1);try{M.renderPortrait(c,g,{unarmored:true});e.portrait=c;}catch{}}
  return e;}
@@ -53,19 +55,32 @@ const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function tone(e){if(e.ton)return e.ton;const A=e.g?.appearance||{},hx=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null,skin=hx(A.skin)||'#c19169',shd=hx(A.shade)||'#875e43',lit=mixHex(skin,'#fff2dc',.2),line=mixHex(shd,'#1a0f0a',.55);
  return e.ton={T:[line,shd,mixHex(skin,shd,.5),skin,mixHex(lit,skin,.5),lit].map(u32),B:['#3d0806','#5a0e0a','#7d150e','#8d2219','#a3231d','#b8352a'].map(u32)};}
 // ein Glied: Kapsel von A nach B (Radius r0 … r1), Licht von links oben wie ein Zylinder, Stufen mit Raster, Kante dunkel
-function limb(e,A,B,r0,r1,bl){const TN=tone(e),vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy||1,Ln=Math.sqrt(L2),nx=-vy/Ln,ny=vx/Ln,R=Math.max(r0,r1)+1;
+const U32=new Map(),uc=h=>{let v=U32.get(h);if(v===undefined){v=u32(h);U32.set(h,v);}return v;};
+// ST7e1: pc Rüstungsteil über dem Glied (Armschiene als Manica), s0 Rasterpunkte vom Ansatz der Schulter (Schienen laufen über den Ellbogen weiter), cuff Manschette am Ende
+function limb(e,A,B,r0,r1,bl,pc=null,s0=0,cuff=false){const TN=tone(e),NR=window.NAH_RUESTUNG,vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy||1,Ln=Math.sqrt(L2),nx=-vy/Ln,ny=vx/Ln,R=Math.max(r0,r1)+1;
  const x0=Math.max(0,Math.floor(Math.min(A[0],B[0])-R)),x1=Math.min(RW-1,Math.ceil(Math.max(A[0],B[0])+R)),y0=Math.max(0,Math.floor(Math.min(A[1],B[1])-R)),y1=Math.min(MH-1,Math.ceil(Math.max(A[1],B[1])+R));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=cl(((x-A[0])*vx+(y-A[1])*vy)/L2),cx=A[0]+vx*t,cy=A[1]+vy*t,r=r0+(r1-r0)*t,du=(x-cx)*nx+(y-cy)*ny,dd=Math.hypot(x-cx,y-cy);if(dd>r)continue;
   const u=du/r,nz=Math.sqrt(Math.max(0,1-u*u)),lv=.5+.5*(-.6*u*nx-.32*u*ny+.74*nz),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);if(Math.abs(u)>.88||dd>r-.6)ti=0;
+  if(pc){aU[y*RW+x]=bl&&t>.7&&hsh(e.seed+x*7.1+y*3.3)<bl*(t-.6)*1.4?TN.B[cl(ti,0,5)]:uc(cuff&&t>.9?(ti===0?NR.ramp(pc)[0]:pc.trim):NR.px(pc,ti,u,s0+t*Ln,x,y));continue;}
   aU[y*RW+x]=(bl&&t>.55&&hsh(e.seed+x*7.1+y*3.3)<bl*(t-.45)*1.6?TN.B:TN.T)[cl(ti,0,5)];}}
 function fist(e,H,r,dir,bl){const TN=tone(e);for(let y=Math.max(0,Math.floor(H[1]-r-1));y<=Math.min(MH-1,H[1]+r+1);y++)for(let x=Math.max(0,Math.floor(H[0]-r-1));x<=Math.min(RW-1,H[0]+r+1);x++){
   const dx=(x-H[0])/r,dy=(y-H[1])/r,q=dx*dx+dy*dy;if(q>1)continue;const nz=Math.sqrt(1-q),lv=.5+.5*(-.6*dx-.32*dy+.74*nz),di=(BY[(y&3)*4+(x&3)]+.5)/16-.5;let ti=Math.round(lv*5.2-.4+di*.9);
   if(q>.8)ti=0;const rill=Math.abs(((x-H[0])*dir[1]-(y-H[1])*dir[0])%3)<.6&&((x-H[0])*dir[0]+(y-H[1])*dir[1])>r*.15;if(rill)ti=Math.min(ti,1);// Fingerrillen quer zur Hand
   aU[y*RW+x]=(bl&&hsh(e.seed+x*5.3+y*9.7)<bl*.8?TN.B:TN.T)[cl(ti,0,5)];}}
+// ST7e1: Waffe in der rechten Faust (i 0, Klinge in Richtung des Unterarms), Schild an der linken (i 1, malt paintArms nach den Schulterpanzern). Geht die Hand an die
+// Wunde (Mischung über 0,5), lässt er los: Waffe bzw. Schild fallen aus dem Bild (Fall mit Schwere, Waffe dreht sich).
+function gear(e,i,F,ang,hold){const NR=window.NAH_RUESTUNG,put=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<RW&&y<MH)aU[y*RW+x]=uc(c);};
+ if(hold>.5&&!e.drop[i])e.drop[i]={t:e.t,H:[...F],ang,vx:(i?1:-1)*20,sh:i===1};
+ const D=e.drop[i];if(i===1){e.fist1=D?null:F;return;}
+ if(!D){NR.weapon(put,F,-Math.PI/2-.5+hold*.4,e.kit);return;}/* Spitze schräg nach oben außen (bereit), nicht längs des Unterarms */const dt=e.t-D.t,y=D.H[1]+1000*dt*dt;if(y<MH+120)NR.weapon(put,[D.H[0]+D.vx*dt,y],D.ang+dt*4*(D.vx>0?1:-1),e.kit);}
 // beide Arme malen: hands[i] = Ziel der Hand (Rasterpunkte) oder null (hängt); k[i] Mischung zur Ruhestellung
 function paintArms(mq,e,hands,k){const Sh=shoulders(e),hw=Sh.hw;aU.fill(0);let any=0;
- for(let i=0;i<2;i++){const sd=i?1:-1,S=Sh.S[i],R=Sh.rest[i],H0=hands[i]||R,kk=hands[i]?k[i]:0,Ht=[lerp(R[0],H0[0],kk),lerp(R[1],H0[1],kk)],[E,H]=ik(S,Ht,sd,Sh.mid),bl=e.bloodHands*(hands[i]?kk:0);
-  limb(e,S,E,hw*.98,hw*.78,0);limb(e,E,H,hw*.8,hw*.58,bl);const dx=H[0]-E[0],dy=H[1]-E[1],dl=Math.hypot(dx,dy)||1;fist(e,[H[0]+dx/dl*hw*.45,H[1]+dy/dl*hw*.45],hw*.72,[dx/dl,dy/dl],bl);any=1;}
+ for(let i=0;i<2;i++){const sd=i?1:-1,S=Sh.S[i],R=i===0&&e.kit?.weapon?[Sh.rest[0][0]-4,Sh.rest[0][1]-34]:Sh.rest[i]/* ST7e1: mit Waffe hält er die rechte Faust bereit vor der Hüfte */,H0=hands[i]||R,kk=hands[i]?k[i]:0,Ht=[lerp(R[0],H0[0],kk),lerp(R[1],H0[1],kk)],[E,H]=ik(S,Ht,sd,Sh.mid),bl=e.bloodHands*(hands[i]?kk:0);
+  const AP=e.kit?.arm[i]||null;limb(e,S,E,hw*.98,hw*.78,0,AP,0);limb(e,E,H,hw*.8,hw*.58,bl,AP,UA,true);const dx=H[0]-E[0],dy=H[1]-E[1],dl=Math.hypot(dx,dy)||1,F=[H[0]+dx/dl*hw*.45,H[1]+dy/dl*hw*.45];
+  if(e.kit)gear(e,i,F,Math.atan2(dy,dx),kk*(hands[i]?1:0));fist(e,F,hw*.72,[dx/dl,dy/dl],bl);any=1;}
+ if(e.kit){const put=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<RW&&y<MH)aU[y*RW+x]=uc(c);},NR=window.NAH_RUESTUNG;
+  for(let i=0;i<2;i++){NR.pauldron(put,Sh.S[i][0],Sh.S[i][1]-14,hw*1.28,i?1:-1,e.kit.sh[i]);const D=e.drop[i];if(D&&D.sh){const dt=e.t-D.t,y=D.H[1]+1000*dt*dt;if(y<MH+80)NR.shield(put,[D.H[0]+D.vx*dt,y],e.kit,.34);}}
+  if(!e.drop[1]&&!e.noShield){const F=e.fist1;if(F)NR.shield(put,[F[0]+4,F[1]+8],e.kit,.34);}any=1;}
  if(!any)return;const ac=gA.getContext('2d');ac.putImageData(aIm,0,0);mq.drawImage(gA,0,0);}
 
 // ---------------------------------------------------------------- Malen (gemeinsam): Mann auf eigener Ebene, Kopf oder Hinterhand des Stiers davor und dahinter
