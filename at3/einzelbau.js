@@ -72,8 +72,10 @@ function suchen(z,d,D){var k=z.kb;if(!k||!k.stufe)return{grund:'no_park'};var g=
  return{bau:w,pruef:pr,gold:z.bau?z.bau.gold:BAU().START_GOLD,X:X,Y:Y,name:g.name,hand:hand?1:0}}
 
 // ── Gegen die aktuelle Welt prüfen (ändert nichts): Fläche (Boden, Hang, Geschütztes, Leute: komplettbau.js), Vorfelder auf normalem Weg, Rahmen des Komplettbaus ──
+// Spielbarkeit 4: Grenze wächst über Grand Circuit wie in komplettbau.js (N12d2b3), bis Stufe 4 unverändert 32; sonst ab Stufe 6 (36 Bauten) jeder Einzelbau park_full
+function maxBauten(k){return MAX_BAUTEN*Math.max(1,(k.stufe|0)-3)}
 function pruefen(z,w){var k=z.kb;if(!k||!k.stufe)return{ok:false,grund:'no_park'};if(!G(w.x,0,MAX_REL)||!G(w.y,0,MAX_REL)||w.x+w.w>MAX_REL||w.y+w.h>MAX_REL)return{ok:false,grund:'too_far'};
- if(k.bauten.length>=MAX_BAUTEN)return{ok:false,grund:'park_full'};var B=BAU(),C=new Map(),i,ZW=w.wege||[],neu=new Set(),an=!ZW.length;
+ if(k.bauten.length>=maxBauten(k))return{ok:false,grund:'park_full'};var B=BAU(),C=new Map(),i,ZW=w.wege||[],neu=new Set(),an=!ZW.length;
  for(i=0;i<ZW.length;i+=3){var zx=um(k.x0+ZW[i]),zy=k.y0+ZW[i+1];if(B.wegTyp(z,zx,zy,C)||B.wegAt(z,zx,zy))return{ok:false,grund:'occupied',x:zx,y:zy};neu.add(zy*WX+zx);      // B4: Zuweg zur Tür
   if(!an)an=[[1,0],[-1,0],[0,1],[0,-1]].some(function(q){var t0=B.wegTyp(z,um(zx+q[0]),zy+q[1],C);return !!t0&&t0!==5})}
  if(!an)return{ok:false,grund:'door_blocked'};
@@ -170,7 +172,7 @@ function suchenAttr(z,d,D,g){var k=z.kb,B=BAU();if(d.id==='racetrack'&&root.loca
  if(pr2.ok&&!best)pr2={ok:false,grund:nimmt.e.fehler&&nimmt.e.fehler.length?nimmt.e.fehler[0].grund:'no_fit'};
  return{bau:w,pruef:pr2,gold:z.bau?z.bau.gold:B.START_GOLD,X:X,Y:Y,name:g.name,hand:hand?1:0,attr:1,kandidaten:K.length+nZ}}
 // Gegen die aktuelle Welt prüfen: Häuschen an fertigem Parkweg (Anker), Wege und Gebäude frei (komplettbau.js pruefen: Boden, Hang, Geschütztes, Leute, Preis)
-function pruefenAttr(z,w){var k=z.kb,B=BAU(),i;if(!k||!k.stufe)return{ok:false,grund:'no_park'};if(k.bauten.length>=MAX_BAUTEN)return{ok:false,grund:'park_full'};
+function pruefenAttr(z,w){var k=z.kb,B=BAU(),i;if(!k||!k.stufe)return{ok:false,grund:'no_park'};if(k.bauten.length>=maxBauten(k))return{ok:false,grund:'park_full'};
  if(k.bauten.some(function(b){return b.id===w.id}))return{ok:false,grund:'already'};
  if(w.x+w.w>MAX_REL||w.y+w.h>MAX_REL)return{ok:false,grund:'too_far'};
  var NETZ=new Set();for(i=0;i+1<k.wege.length;i+=2)NETZ.add(k.wege[i+1]*WX+k.wege[i]);
