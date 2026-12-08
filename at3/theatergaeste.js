@@ -9,12 +9,14 @@
 // Reine Darstellung: kein Spielstand, kein Fingerabdruck, kein Gameplay (Plätze je Vorstellung bleiben parkbetrieb.js). Vorschläge (Regel 11): SITZ, Bühnenhöhe.
 // Notausschalter ?n12i1b=0 (Theatergäste verschwinden wie bisher im Gebäude). Wiederverwendet: Sitzplätze aus N12i1a, Laufen und Richtung wie parkgaeste.js.
 // N12i2c1: Takt je Stück über theatershow.js jetzt(); wer in der langen Show vom Betrieb entlassen wird, bleibt bis zur Pointe sitzen (nur Darstellung).
+// N12i2c2: Platz → Gast je Theater (gaeste), der von theatershow.js gewählte Freiwillige (v.th.fw = Tick, ab dem er auf der Bühne steht) ist auf seinem Platz nicht mehr zu sehen.
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, SITZ=1200, BUEHNE_Z=4, S_GEHT=11, S_SITZT=12;
 var BILD=['theater-vorn','theater-vorn-i','theater-hinten','theater-hinten-i'];
 var AUS=!!(root.location&&/[?&]n12i1b=0/.test(root.location.search||''));
 var BEL={};      // je Attraktion (Index in z.kb.bauten): Uint8Array der belegten Plätze
+var SV={}, NOW=0;      // N12i2c2: je Attraktion Platz → Gast (für den Freiwilligen der Volunteer Execution, theatershow.js wahl), NOW = Weltuhr des letzten Takts
 function SITZE(){if(root.AT3SITZE_THEATER)return root.AT3SITZE_THEATER;if(typeof module!=='undefined'&&module.exports)return require('./theater-sitze.js');
  if(typeof importScripts==='function'){importScripts('theater-sitze.js'+((root.location&&root.location.search)||''));return root.AT3SITZE_THEATER}return null}
 // N12i2a: Shows (theatershow.js): sitzen bis zum Auslass der Vorstellung, beim Applaus aufstehen. Ohne Shows (?n12i2=0) wie bisher SITZ
@@ -63,10 +65,12 @@ function weg(L,s){var P=L.plaetze[s],R=L.reihen,Hh=L.hoehe,re=P[3],W=[[L.tor[0],
  W.push([P[0],P[1],P[4]]);var len=[0];for(var j=1;j<W.length;j++)len.push(len[j-1]+Math.hypot(W[j][0]-W[j-1][0],W[j][1]-W[j-1][1]));return{W:W,len:len}}
 // Einlass: true = Gast geht ins Theater (sonst wie bisher im Gebäude verschwinden)
 function start(z,v,b,a){if(!ist(b))return false;var L=lageVon(b);if(!L)return false;var s=platz(z,v,a,L);if(s<0)return false;var w=weg(L,s),k=z.kb;
- v.th={a:a,s:s,d:b.dreh&3,x0:um(k.x0+b.x),y0:k.y0+b.y,W:w.W,len:w.len,q:0,ph:0,bis:0,sp:16/Math.max(8,v.tp||20),dir:2,buehne:[L.buehne[0],L.buehne[1]]};return true}
-function frei(v){var t=v.th;if(t&&BEL[t.a])BEL[t.a][t.s]=0}
+ v.th={a:a,s:s,d:b.dreh&3,x0:um(k.x0+b.x),y0:k.y0+b.y,W:w.W,len:w.len,q:0,ph:0,bis:0,sp:16/Math.max(8,v.tp||20),dir:2,buehne:[L.buehne[0],L.buehne[1]]};(SV[a]||(SV[a]=[]))[s]=v;return true}
+function frei(v){var t=v.th;if(t&&BEL[t.a])BEL[t.a][t.s]=0;if(t&&SV[t.a]&&SV[t.a][t.s]===v)SV[t.a][t.s]=null}
+// N12i2c2: Gäste einer Attraktion, die schon sitzen (ph 1), sonst alle drinnen auf dem Hinweg; je Eintrag [Platz, Gast]
+function gaeste(a){var L=SV[a],S=[],H=[];if(L)for(var i=0;i<L.length;i++){var v=L[i];if(!v||!v.th||v.th.a!==a||v.th.ph===2)continue;(v.th.ph===1?S:H).push([i,v])}return S.length?S:H}
 // Ein Takt. raus = vom Betrieb entlassen. Gibt true zurück, wenn der Gast wieder am Tor steht (parkgaeste.js setzt ihn ans Ausgangshäuschen).
-function schritt(z,v,raus){var t=v.th;if(!t)return true;var G=t.len[t.len.length-1];
+function schritt(z,v,raus){NOW=z.tick;var t=v.th;if(!t)return true;var G=t.len[t.len.length-1];
  if(t.ph===0){if(BW3&&warte(z,v,t,0,beginn(z,t)))return false;t.q+=t.sp;if(t.q>=G){t.q=G;t.ph=1;var S=TS(),e=S?S.ende(z,t.a):null;t.bis=e!=null?e+h100(z.seed>>>0,v.id,'ts')%80:z.tick+SITZ+h100(z.seed>>>0,v.id,'ts')%200}}      // N12i2a
  else if(t.ph===1){if(BW3){var R=TS(),rk=R?R.reaktion(z,t.a):0;if(rk)t.rk=rk;if(raus&&!t.rk&&!(R&&R.lang&&R.lang(z,t.a)))t.raus=1}
   var bleibt=raus&&TS()&&TS().lang&&TS().lang(z,t.a);      // N12i2c1: im langen Stück bleibt sitzen, wer vom Betrieb entlassen wird, bis zur Pointe (nur Darstellung)
@@ -89,8 +93,9 @@ function kiste(d){if(HUELLE[d])return HUELLE[d];var A=feldLokal(d,HAUS.a0,HAUS.b
 function verdeckt(d,lx,ly,h){var X=lx/16,Y=ly/16,K=kiste(d),a=Math.max(0,K.x0-X,K.y0-Y,-h/32),b=Math.min(K.x1-X,K.y1-Y,(HAUS.z-h)/32);return a<=b}
 function punkt(t){var W=t.W,len=t.len,i=1;while(i<len.length-1&&len[i]<t.q)i++;var a=W[i-1],b=W[i],f=len[i]>len[i-1]?(t.q-len[i-1])/(len[i]-len[i-1]):1;f=Math.max(0,Math.min(1,f));
  return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:a[2]+(b[2]-a[2])*f,a:a,b:b}}
-function sicht(v){var t=v.th;if(!t||(t.ph!==1&&t.q<t.len[3]))return false;var p=punkt(t);return !verdeckt(t.d,p.x,p.y,t.ph===1?p.h-4:p.h)}
+function sicht(v){var t=v.th;if(!t||(t.ph!==1&&t.q<t.len[3]))return false;if(t.fw!=null&&NOW>=t.fw)return false;      // N12i2c2: der Freiwillige ist auf der Bühne (theaterbuehne.js zeigt ihn), bis er das Theater verlässt
+var p=punkt(t);return !verdeckt(t.d,p.x,p.y,t.ph===1?p.h-4:p.h)}
 function zaehlen(){var c={belegt:0};for(var a in BEL)for(var i=0;i<BEL[a].length;i++)c.belegt+=BEL[a][i];return c}
-var TG={sicht:sicht,verdeckt:verdeckt,S_GEHT:S_GEHT,S_SITZT:S_SITZT,SITZ:SITZ,BILD:BILD,ist:ist,start:start,schritt:schritt,lage:lage,frei:frei,weg:weg,zaehlen:zaehlen,gemuet:gemuet,neu:function(){BEL={}},an:function(x){AUS=!x},bw3An:function(x){if(x!=null)BW3=!!x;return BW3}};
+var TG={sicht:sicht,verdeckt:verdeckt,S_GEHT:S_GEHT,S_SITZT:S_SITZT,SITZ:SITZ,BILD:BILD,ist:ist,start:start,schritt:schritt,lage:lage,frei:frei,weg:weg,zaehlen:zaehlen,gemuet:gemuet,gaeste:gaeste,uhr:function(t){NOW=t},neu:function(){BEL={};SV={}},an:function(x){AUS=!x},bw3An:function(x){if(x!=null)BW3=!!x;return BW3}};
 if(typeof module!=='undefined'&&module.exports)module.exports=TG;else root.AT3THEATERGAESTE=TG;
 })(typeof self!=='undefined'?self:this);

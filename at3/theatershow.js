@@ -12,6 +12,7 @@
 // Notausschalter ?n12i2=0 (keine Shows, Gäste sitzen wie in N12i1b, keine Wirkung). Wiederverwendet: Vorstellungstakt, Kasse und Zufall aus parkbetrieb.js.
 // N12i2c1 (Rückmeldung Thomas 07.12.2026): Länge der Show je Stück (LANG, Volunteer Execution 228 s, Vorstellung 300 s), lauf(tick, a, Versatz), beginn(nr), jetzt(z, a);
 // wer während der langen Show eingelassen wird, zählt zu ihr (bis VOLL), lang() für theatergaeste.js. Spielstand unverändert, alte Stände laden.
+// N12i2c2: wahl() sucht den Freiwilligen unter den echten Gästen der Vorstellung, kurz() meldet ihn (Kennung, Besuchertyp, Weg vom Platz zur Orchestra) und den Seed.
 (function(root){
 'use strict';
 var STAND=1, SEK=20, M31=2147483647, MAX_GOLD=100000000;
@@ -25,6 +26,14 @@ LANG.forEach(function(x,s){ZYK+=dauer(s)});      // 11.400 Ticks = 570 s
 var STUECKE=['execution','volunteer','tragedy','comedy'], GRUND=[70,60,55,45];      // Grundwert der Stücke (Komödie: die Witze sind älter als die Bühne)
 var RUF0=50, RUF_PLUS=2, RUF_MINUS=3, HUT=2, PUTZ=4, VOLL=60, STREU=25;
 var PH_EIN=0, PH_SHOW=1, PH_REAKT=2, PH_AUS=3;
+// N12i2c2: Der Freiwillige der Volunteer Execution ist ein echter Gast der Vorstellung. Gewählt beim Vorhang (sonst, solange noch niemand sitzt, jede Sekunde neu) unter den
+// Sitzenden des Theaters (theatergaeste.js gaeste), fest aus Seed, Theater und Vorstellung; ab FW_AUF Sekunden nach dem Vorhang steht er nicht mehr auf seinem Platz, sondern
+// auf der Bühne (theaterbuehne.js). Nur Darstellung: nicht im Spielstand, nicht im Fingerabdruck, der Gast bleibt Parkgast (Kasse, Laune, Zahl der Gäste unverändert).
+var FW_AUF=18, FW={}, KENNUNG=0x40000000;
+function TGA(){if(root.AT3THEATERGAESTE)return root.AT3THEATERGAESTE;if(typeof module!=='undefined'&&module.exports){try{return require('./theatergaeste.js')}catch(e){return null}}return null}
+function wahl(z,a,L){if(L.st!==1||L.ph<EINLASS||L.ph>=EINLASS+FW_AUF*20)return;var f=FW[a];if(f&&f.nr===L.nr&&f.z===z&&f.v.th&&f.v.th.a===a)return;var G=TGA(),S=G&&G.gaeste?G.gaeste(a):[];if(!S.length)return;      // neue Welt oder Spielstand: neu wählen
+ var q=S[h32(z.seed>>>0,a,'fw'+L.nr)%S.length],v=q[1],t=v.th,W=t.W.slice(3).reverse().map(function(p){return[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10,Math.round(p[2]*10)/10]});
+ t.fw=z.tick-L.ph+EINLASS+FW_AUF*20;FW[a]={z:z,v:v,nr:L.nr,kenn:KENNUNG+(v.id&0x3fffffff),typ:(v.typ*3+v.id%3)%60,s:q[0],d:t.d,W:W}}
 var AUS=!!(root.location&&/[?&]n12i2=0/.test(root.location.search||''));
 function h32(seed,a,s){var h=2166136261,i,t=seed+':'+a+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function ist(z,a){var k=z&&z.kb,b=k&&k.bauten[a];return !AUS&&!!b&&b.id==='park-theatre'}
@@ -55,7 +64,8 @@ function schritt(z,t,P){if(AUS||!t)return;var th=t.th;
   if(L.ph>=L.se&&e[2]===L.nr&&e[8]!==L.nr){e[8]=L.nr;var b=bewerten(z,a,L.nr,e[4],e[3],e[0]),g=0;e[5]=b.erg;e[7]=b.laune;th.ges.shows++;
    if(b.erg===1){g=Math.ceil(e[3]/HUT);e[0]=Math.min(100,e[0]+RUF_PLUS);th.ges.applaus++;th.ges.hut+=g;t.heute.gold+=g;t.ges.gold+=g;t.offen=Math.min(MAX_GOLD,t.offen+g)}
    else if(b.erg===2){var c=Math.ceil(e[3]/PUTZ),bau=z.bau;g=bau?-Math.min(bau.gold,c):0;if(bau&&g){bau.gold+=g;bau.zaehler++}e[0]=Math.max(0,e[0]-RUF_MINUS);th.ges.obst++;th.ges.putz-=g}
-   else th.ges.leer++;e[6]=g}}}
+   else th.ges.leer++;e[6]=g}
+  wahl(z,a,L)}}
 // Für theatergaeste.js: 1 = Applaus (aufstehen), 2 = faules Obst, 0 = keine Reaktion jetzt
 function reaktion(z,a){var t=z.pbt&&z.pbt.th,e=t&&t.v[a];if(AUS||!e)return 0;var L=jetzt(z,a);if(phase(L)!==PH_REAKT||e[8]!==L.nr)return 0;return e[5]===3?0:e[5]}
 // Tick, an dem der Auslass der laufenden (im Einlass: der kommenden) Vorstellung beginnt; null = keine Shows (Notausschalter)
@@ -66,8 +76,9 @@ function lang(z,a){if(AUS||!ist(z,a))return false;var L=jetzt(z,a);return LANG[L
 function kurz(z){var t=z.pbt&&z.pbt.th;if(AUS||!z.kb)return null;var L=[];
  z.kb.bauten.forEach(function(b,a){if(L.length>=4||!b.fertig||!ist(z,a))return;var e=t&&t.v[a]||[RUF0,0,-1,0,0,0,0,0,-1],o=versatz(z,a),R=lauf(z.tick,a,o),ph=phase(R),jetzt=e[2]===R.nr&&ph>PH_EIN;
   L.push({a:a,o:o,nr:R.nr,ph:ph,rest:Math.ceil(((ph===PH_EIN?EINLASS:ph===PH_SHOW?R.se:ph===PH_REAKT?R.re:R.pe)-R.ph)/SEK),st:STUECKE[jetzt?e[4]:stueck(z,a,R.nr)],
-   n:jetzt?e[3]:Math.min(VOLL,e[1]),ruf:e[0],erg:ph>=PH_REAKT&&jetzt?e[5]:0,letzt:e[8]>=0&&!(e[8]===R.nr&&ph<=PH_SHOW)?{st:STUECKE[e[4]],n:e[3],erg:e[5],gold:e[6],laune:e[7]}:null})});
- return{th:L,ges:t?Object.assign({},t.ges):null}}
+   n:jetzt?e[3]:Math.min(VOLL,e[1]),ruf:e[0],erg:ph>=PH_REAKT&&jetzt?e[5]:0,fw:FW[a]&&FW[a].nr===R.nr?{kenn:FW[a].kenn,typ:FW[a].typ,s:FW[a].s,d:FW[a].d,W:FW[a].W}:null,      // N12i2c2
+letzt:e[8]>=0&&!(e[8]===R.nr&&ph<=PH_SHOW)?{st:STUECKE[e[4]],n:e[3],erg:e[5],gold:e[6],laune:e[7]}:null})});
+ return{th:L,ges:t?Object.assign({},t.ges):null,seed:z.seed>>>0}}      // N12i2c2: seed für die Blätter der Besuchertypen (figurbild.js bseed)
 // ── Spielstand (im Parkbetrieb; kaputt = verworfen, Theater beginnt neu) ──
 function G(v,a,c){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=c}
 function stand(th){if(!th)return null;var v=[];Object.keys(th.v).forEach(function(a){v.push([+a].concat(th.v[a]))});var g=th.ges;return{format:STAND,v:v,ges:[g.shows,g.applaus,g.obst,g.leer,g.hut,g.putz]}}
@@ -84,7 +95,7 @@ function zeile(d,T){if(!d||!d.th||!d.th.length||!T)return null;var H=[],S=[];
   H.push('<b>'+esc(z1)+'</b>'+(z2?'<br><span class="leise">'+esc(z2)+'</span>':''));S.push(z1+(z2?' '+z2:''));
   if(x.letzt&&!x.erg){var l=x.letzt,z3=fuell(T['letzt.'+l.erg],{stueck:T['stueck.'+l.st]||l.st,n:l.n,gold:Math.abs(l.gold),laune:l.laune});if(z3)H.push('<span class="leise">'+esc(z3)+'</span>')}});
  return{html:H.join('<br>'),text:S.join(' ')}}
-var TS={LANG:LANG,ZYK:ZYK,REAKT:REAKT,AUSL:AUSL,dauer:dauer,versatz:versatz,jetzt:jetzt,beginn:beginn,lang:lang,STAND:STAND,PERIODE:PERIODE,EINLASS:EINLASS,SHOW_ENDE:SHOW_ENDE,REAKT_ENDE:REAKT_ENDE,STUECKE:STUECKE,RUF0:RUF0,HUT:HUT,PUTZ:PUTZ,VOLL:VOLL,
+var TS={FW_AUF:FW_AUF,wahl:wahl,freiwilliger:function(a){return FW[a]||null},LANG:LANG,ZYK:ZYK,REAKT:REAKT,AUSL:AUSL,dauer:dauer,versatz:versatz,jetzt:jetzt,beginn:beginn,lang:lang,STAND:STAND,PERIODE:PERIODE,EINLASS:EINLASS,SHOW_ENDE:SHOW_ENDE,REAKT_ENDE:REAKT_ENDE,STUECKE:STUECKE,RUF0:RUF0,HUT:HUT,PUTZ:PUTZ,VOLL:VOLL,
  lauf:lauf,phase:phase,stueck:stueck,bewerten:bewerten,einlass:einlass,schritt:schritt,reaktion:reaktion,ende:ende,kurz:kurz,stand:stand,ausStand:ausStand,abdruck:abdruck,zeile:zeile,
  an:function(x){AUS=!x},aus:function(){return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=TS;else root.AT3THEATERSHOW=TS;
