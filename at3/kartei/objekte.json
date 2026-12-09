@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 42405,
+ "typMax": 42555,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -69402,6 +69402,60 @@
    "name": "Brennock Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-brennock-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-vostrel-vorn",
+   "version": 1,
+   "typ": 42550,
+   "kat": "anlage",
+   "name": "Syndicate Counting Lodge",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-vostrel-vorn.json"
+  },
+  {
+   "id": "hauptstadt-vostrel-hinten",
+   "version": 1,
+   "typ": 42551,
+   "kat": "anlage",
+   "name": "Syndicate Counting Lodge N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-vostrel-hinten.json"
+  },
+  {
+   "id": "hauptstadt-vostrel-vorn-i",
+   "version": 1,
+   "typ": 42552,
+   "kat": "anlage",
+   "name": "Syndicate Counting Lodge E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-vostrel-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-vostrel-hinten-i",
+   "version": 1,
+   "typ": 42553,
+   "kat": "anlage",
+   "name": "Syndicate Counting Lodge W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-vostrel-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-vostrel-banner-ohne",
+   "version": 1,
+   "typ": 42554,
+   "kat": "anlage",
+   "name": "Vostrel Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-vostrel-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-vostrel-banner-ohne-i",
+   "version": 1,
+   "typ": 42555,
+   "kat": "anlage",
+   "name": "Vostrel Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-vostrel-banner-ohne-i.json"
   }
  ]
 }
