@@ -260,6 +260,10 @@ var WEHR_SATZ=true;function wehrSatz(P,opt){var w=BIO(P).wehr;return WEHR_SATZ&&
 // Regenwald und Zelte wieder Stein) bzw. opt.wehrFuss:false (ohne Erdwall); opt.wehrSatz:false schaltet wie bisher alle Sätze ab.
 var WEHR_HOLZ=true,WEHR_FUSS={holz:1,flecht:1},WEHR_FUSS_IDS=['mauer-kante-','turm-kante-','mauer-halb-wand','mauer-zw-wand-'];
 if(WEHR_HOLZ){['broadleaf','conifer','grassland'].forEach(function(b){BIOME[b].wehr='holz'});['swamp','mangrove','rainforest'].forEach(function(b){BIOME[b].wehr='flecht'});STILE.tents.wehr='flecht'}
+// N6e6c (Thomas 07.12.2026): Mauersätze der eigenen Stile, tools/at3-n6e6c.py: pagode (rote Ziegel, glasierte Kappe), kuppel (weißer Putz, blauer Sockel als -fuss),
+// feldstein (runde Feldsteine), erdbau (Stampflehm auf Bruchsteinsockel als -fuss; Gebirge = Heimat von style-12), sode (Grassoden, Tundra).
+// Notausschalter: WEHR_EIGEN = false (diese Stile, Gebirge und Tundra wieder Stein).
+var WEHR_EIGEN=true;if(WEHR_EIGEN){STILE.pagoda.wehr='pagode';STILE.fieldstone.wehr='feldstein';STILE['style-10'].wehr='kuppel';BIOME.mountain.wehr='erdbau';BIOME.tundra.wehr='sode';WEHR_FUSS.kuppel=1;WEHR_FUSS.erdbau=1}
 function wehrFussIds(){return WEHR_IDS.filter(function(i){return WEHR_FUSS_IDS.some(function(f){return i.indexOf(f)===0})}).map(function(i){return i+'-fuss'})}
 function stilDinge(P){var S=P.stil&&STILE[P.stil];if(!S||!S.von)return;var hs=BIO(P).satz;if(hs)P.bauten.forEach(function(b){if(b.rolle==='hof'&&!b.hv&&!b.satz)b.satz=hs});if(!S.satz)return;if(S.gmax)P.bauten.forEach(function(b){if(b.satz&&b.g>S.gmax)b.g=S.gmax});if(S.lager)P.dinge.forEach(function(d){if(d.id==='lager-platz')d.id=S.lager})}
 var KULTUR_STIL=true,STIL_KEYS=['satz','satzKlassen','satzJe','ganz','wehr'],STIL_FORM=['klasse','dach','wand','dachR'],STIL_B={};

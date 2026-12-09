@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 43341,
+ "typMax": 44179,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -72804,6 +72804,7026 @@
    "name": "Ilvar Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-ilvar-banner-ohne-i.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-kante-i",
+   "version": 2,
+   "typ": 43400,
+   "kat": "einrichtung",
+   "name": "Brick Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-kante-i.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-kante-j",
+   "version": 2,
+   "typ": 43401,
+   "kat": "einrichtung",
+   "name": "Brick Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-kante-j.json"
+  },
+  {
+   "id": "wehr-pagode-turm-kante-i",
+   "version": 2,
+   "typ": 43402,
+   "kat": "einrichtung",
+   "name": "Brick Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-kante-i.json"
+  },
+  {
+   "id": "wehr-pagode-turm-kante-j",
+   "version": 2,
+   "typ": 43403,
+   "kat": "einrichtung",
+   "name": "Brick Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-kante-j.json"
+  },
+  {
+   "id": "wehr-pagode-turm-scharte-i",
+   "version": 2,
+   "typ": 43404,
+   "kat": "einrichtung",
+   "name": "Brick Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-scharte-i.json"
+  },
+  {
+   "id": "wehr-pagode-turm-scharte-j",
+   "version": 2,
+   "typ": 43405,
+   "kat": "einrichtung",
+   "name": "Brick Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-scharte-j.json"
+  },
+  {
+   "id": "wehr-pagode-tor-sturz-i",
+   "version": 2,
+   "typ": 43406,
+   "kat": "einrichtung",
+   "name": "Brick Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-tor-sturz-i.json"
+  },
+  {
+   "id": "wehr-pagode-tor-sturz-j",
+   "version": 2,
+   "typ": 43407,
+   "kat": "einrichtung",
+   "name": "Brick Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-tor-sturz-j.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-gang",
+   "version": 1,
+   "typ": 43408,
+   "kat": "boden",
+   "name": "Brick Wall Walk",
+   "status": "skizze",
+   "datei": "obj/wehr-pagode-mauer-gang.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-n",
+   "version": 2,
+   "typ": 43409,
+   "kat": "einrichtung",
+   "name": "Brick Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-n.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-s",
+   "version": 2,
+   "typ": 43410,
+   "kat": "einrichtung",
+   "name": "Brick Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-s.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-o",
+   "version": 2,
+   "typ": 43411,
+   "kat": "einrichtung",
+   "name": "Brick Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-o.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-w",
+   "version": 2,
+   "typ": 43412,
+   "kat": "einrichtung",
+   "name": "Brick Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-w.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-rampe-s",
+   "version": 2,
+   "typ": 43413,
+   "kat": "einrichtung",
+   "name": "Brick Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-rampe-s.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-rampe-n",
+   "version": 2,
+   "typ": 43414,
+   "kat": "einrichtung",
+   "name": "Brick Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-rampe-n.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-rampe-o",
+   "version": 2,
+   "typ": 43415,
+   "kat": "einrichtung",
+   "name": "Brick Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-rampe-o.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-rampe-w",
+   "version": 2,
+   "typ": 43416,
+   "kat": "einrichtung",
+   "name": "Brick Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-rampe-w.json"
+  },
+  {
+   "id": "wehr-pagode-turm-tuer-i",
+   "version": 2,
+   "typ": 43417,
+   "kat": "einrichtung",
+   "name": "Brick Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-tuer-i.json"
+  },
+  {
+   "id": "wehr-pagode-turm-tuer-j",
+   "version": 2,
+   "typ": 43418,
+   "kat": "einrichtung",
+   "name": "Brick Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-tuer-j.json"
+  },
+  {
+   "id": "wehr-pagode-turm-eingang-i",
+   "version": 2,
+   "typ": 43419,
+   "kat": "einrichtung",
+   "name": "Brick Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-eingang-i.json"
+  },
+  {
+   "id": "wehr-pagode-turm-eingang-j",
+   "version": 2,
+   "typ": 43420,
+   "kat": "einrichtung",
+   "name": "Brick Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-turm-eingang-j.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-n-a",
+   "version": 2,
+   "typ": 43421,
+   "kat": "einrichtung",
+   "name": "Brick Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-n-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-s-a",
+   "version": 2,
+   "typ": 43422,
+   "kat": "einrichtung",
+   "name": "Brick Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-s-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-o-a",
+   "version": 2,
+   "typ": 43423,
+   "kat": "einrichtung",
+   "name": "Brick Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-w-a",
+   "version": 2,
+   "typ": 43424,
+   "kat": "einrichtung",
+   "name": "Brick Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-w-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-n-b",
+   "version": 2,
+   "typ": 43425,
+   "kat": "einrichtung",
+   "name": "Brick Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-n-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-s-b",
+   "version": 2,
+   "typ": 43426,
+   "kat": "einrichtung",
+   "name": "Brick Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-s-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-o-b",
+   "version": 2,
+   "typ": 43427,
+   "kat": "einrichtung",
+   "name": "Brick Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-o-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zinne-w-b",
+   "version": 2,
+   "typ": 43428,
+   "kat": "einrichtung",
+   "name": "Brick Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zinne-w-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-ob",
+   "version": 1,
+   "typ": 43429,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown Half N",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-ob.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-re",
+   "version": 1,
+   "typ": 43430,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown Half E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-re.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-un",
+   "version": 1,
+   "typ": 43431,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown Half S",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-un.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-li",
+   "version": 1,
+   "typ": 43432,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown Half W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-li.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-zinne-ob",
+   "version": 2,
+   "typ": 43433,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-zinne-ob.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-zinne-ob-a",
+   "version": 2,
+   "typ": 43434,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-zinne-ob-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-zinne-ob-b",
+   "version": 2,
+   "typ": 43435,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-zinne-ob-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-zinne-re",
+   "version": 2,
+   "typ": 43436,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Battlements E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-zinne-re.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-zinne-un",
+   "version": 2,
+   "typ": 43437,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Battlements Back",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-zinne-un.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-zinne-li",
+   "version": 2,
+   "typ": 43438,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Battlements W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-zinne-li.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-wand",
+   "version": 2,
+   "typ": 43439,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-wand.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-wand-a",
+   "version": 2,
+   "typ": 43440,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-wand-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-wand-b",
+   "version": 2,
+   "typ": 43441,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-wand-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-wand-c",
+   "version": 2,
+   "typ": 43442,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall C",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-wand-c.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-halb-wand-d",
+   "version": 2,
+   "typ": 43443,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall D",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-halb-wand-d.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-a",
+   "version": 1,
+   "typ": 43444,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-a",
+   "version": 2,
+   "typ": 43445,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-a",
+   "version": 2,
+   "typ": 43446,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-a-a",
+   "version": 2,
+   "typ": 43447,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-a-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-a-a",
+   "version": 2,
+   "typ": 43448,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-a-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-a-b",
+   "version": 2,
+   "typ": 43449,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Flat 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-a-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-b",
+   "version": 1,
+   "typ": 43450,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-b",
+   "version": 2,
+   "typ": 43451,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-b",
+   "version": 2,
+   "typ": 43452,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-b-a",
+   "version": 2,
+   "typ": 43453,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-b-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-b-a",
+   "version": 2,
+   "typ": 43454,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-b-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-b-b",
+   "version": 2,
+   "typ": 43455,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Flat 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-b-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-c",
+   "version": 1,
+   "typ": 43456,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-c.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-c",
+   "version": 2,
+   "typ": 43457,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-c.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-c",
+   "version": 2,
+   "typ": 43458,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-c.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-c-a",
+   "version": 2,
+   "typ": 43459,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-c-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-c-a",
+   "version": 2,
+   "typ": 43460,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-c-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-c-b",
+   "version": 2,
+   "typ": 43461,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Steep 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-c-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-d",
+   "version": 1,
+   "typ": 43462,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-d.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-d",
+   "version": 2,
+   "typ": 43463,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-d.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-d",
+   "version": 2,
+   "typ": 43464,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-d.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-d-a",
+   "version": 2,
+   "typ": 43465,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-d-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-d-a",
+   "version": 2,
+   "typ": 43466,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-d-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-d-b",
+   "version": 2,
+   "typ": 43467,
+   "kat": "einrichtung",
+   "name": "Brick Battlements N Steep 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-d-b.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-e",
+   "version": 1,
+   "typ": 43468,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-e.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-e",
+   "version": 2,
+   "typ": 43469,
+   "kat": "einrichtung",
+   "name": "Brick Battlements E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-e.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-e",
+   "version": 2,
+   "typ": 43470,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-e.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-e-a",
+   "version": 2,
+   "typ": 43471,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-e-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-e-a",
+   "version": 2,
+   "typ": 43472,
+   "kat": "einrichtung",
+   "name": "Brick Battlements E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-e-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-f",
+   "version": 1,
+   "typ": 43473,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-f.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-f",
+   "version": 2,
+   "typ": 43474,
+   "kat": "einrichtung",
+   "name": "Brick Battlements E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-f.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-f",
+   "version": 2,
+   "typ": 43475,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-f.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-f-a",
+   "version": 2,
+   "typ": 43476,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-f-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-f-a",
+   "version": 2,
+   "typ": 43477,
+   "kat": "einrichtung",
+   "name": "Brick Battlements E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-f-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-g",
+   "version": 1,
+   "typ": 43478,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-g.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-g",
+   "version": 2,
+   "typ": 43479,
+   "kat": "einrichtung",
+   "name": "Brick Battlements E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-g.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-h",
+   "version": 1,
+   "typ": 43480,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-h.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-h",
+   "version": 2,
+   "typ": 43481,
+   "kat": "einrichtung",
+   "name": "Brick Battlements E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-h.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-i",
+   "version": 1,
+   "typ": 43482,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-i.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-i",
+   "version": 2,
+   "typ": 43483,
+   "kat": "einrichtung",
+   "name": "Brick Battlements S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-i.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-j",
+   "version": 1,
+   "typ": 43484,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-j.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-j",
+   "version": 2,
+   "typ": 43485,
+   "kat": "einrichtung",
+   "name": "Brick Battlements S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-j.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-k",
+   "version": 1,
+   "typ": 43486,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-k.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-k",
+   "version": 2,
+   "typ": 43487,
+   "kat": "einrichtung",
+   "name": "Brick Battlements S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-k.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-l",
+   "version": 1,
+   "typ": 43488,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-l.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-l",
+   "version": 2,
+   "typ": 43489,
+   "kat": "einrichtung",
+   "name": "Brick Battlements S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-l.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-m",
+   "version": 1,
+   "typ": 43490,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-m.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-m",
+   "version": 2,
+   "typ": 43491,
+   "kat": "einrichtung",
+   "name": "Brick Battlements W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-m.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-n",
+   "version": 1,
+   "typ": 43492,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-n.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-n",
+   "version": 2,
+   "typ": 43493,
+   "kat": "einrichtung",
+   "name": "Brick Battlements W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-n.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-o",
+   "version": 1,
+   "typ": 43494,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-o.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-o",
+   "version": 2,
+   "typ": 43495,
+   "kat": "einrichtung",
+   "name": "Brick Battlements W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-o.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-o",
+   "version": 2,
+   "typ": 43496,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-o.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-o-a",
+   "version": 2,
+   "typ": 43497,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-o-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-o-a",
+   "version": 2,
+   "typ": 43498,
+   "kat": "einrichtung",
+   "name": "Brick Battlements W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-p",
+   "version": 1,
+   "typ": 43499,
+   "kat": "einrichtung",
+   "name": "Brick Wall Crown W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-p.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-p",
+   "version": 2,
+   "typ": 43500,
+   "kat": "einrichtung",
+   "name": "Brick Battlements W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-p.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-p",
+   "version": 2,
+   "typ": 43501,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-p.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-wand-p-a",
+   "version": 2,
+   "typ": 43502,
+   "kat": "einrichtung",
+   "name": "Brick Slanted Wall W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-wand-p-a.json"
+  },
+  {
+   "id": "wehr-pagode-mauer-zw-zinne-p-a",
+   "version": 2,
+   "typ": 43503,
+   "kat": "einrichtung",
+   "name": "Brick Battlements W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-mauer-zw-zinne-p-a.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-i-0u",
+   "version": 2,
+   "typ": 43504,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-i-0u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-i-0o",
+   "version": 2,
+   "typ": 43505,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-i-0o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-i-1u",
+   "version": 2,
+   "typ": 43506,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-i-1u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-i-1o",
+   "version": 2,
+   "typ": 43507,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-i-1o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-i-2u",
+   "version": 2,
+   "typ": 43508,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-i-2u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-i-2o",
+   "version": 2,
+   "typ": 43509,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-i-2o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-j-0u",
+   "version": 2,
+   "typ": 43510,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-j-0u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-j-0o",
+   "version": 2,
+   "typ": 43511,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-j-0o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-j-1u",
+   "version": 2,
+   "typ": 43512,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-j-1u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-j-1o",
+   "version": 2,
+   "typ": 43513,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-j-1o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-j-2u",
+   "version": 2,
+   "typ": 43514,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-j-2u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-aussen-j-2o",
+   "version": 2,
+   "typ": 43515,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Front J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-aussen-j-2o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-i-0u",
+   "version": 2,
+   "typ": 43516,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-i-0u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-i-0o",
+   "version": 2,
+   "typ": 43517,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-i-0o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-i-1u",
+   "version": 2,
+   "typ": 43518,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-i-1u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-i-1o",
+   "version": 2,
+   "typ": 43519,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-i-1o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-i-2u",
+   "version": 2,
+   "typ": 43520,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-i-2u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-i-2o",
+   "version": 2,
+   "typ": 43521,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-i-2o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-j-0u",
+   "version": 2,
+   "typ": 43522,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-j-0u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-j-0o",
+   "version": 2,
+   "typ": 43523,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-j-0o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-j-1u",
+   "version": 2,
+   "typ": 43524,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-j-1u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-j-1o",
+   "version": 2,
+   "typ": 43525,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-j-1o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-j-2u",
+   "version": 2,
+   "typ": 43526,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-j-2u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-innen-j-2o",
+   "version": 2,
+   "typ": 43527,
+   "kat": "einrichtung",
+   "name": "Brick Gatehouse Back J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-innen-j-2o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-spiesse-i",
+   "version": 2,
+   "typ": 43528,
+   "kat": "einrichtung",
+   "name": "Brick Pots on Spikes I",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-spiesse-i.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-spiesse-i-a",
+   "version": 2,
+   "typ": 43529,
+   "kat": "einrichtung",
+   "name": "Brick Pots on Spikes I A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-spiesse-i-a.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-i-0",
+   "version": 2,
+   "typ": 43530,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis I 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-i-0.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-i-0u",
+   "version": 2,
+   "typ": 43531,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-i-0u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-i-1",
+   "version": 2,
+   "typ": 43532,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis I 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-i-1.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-i-1u",
+   "version": 2,
+   "typ": 43533,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-i-1u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-i-1o",
+   "version": 2,
+   "typ": 43534,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-i-1o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-i-2",
+   "version": 2,
+   "typ": 43535,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis I 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-i-2.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-i-2u",
+   "version": 2,
+   "typ": 43536,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-i-2u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-spiesse-j",
+   "version": 2,
+   "typ": 43537,
+   "kat": "einrichtung",
+   "name": "Brick Pots on Spikes J",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-spiesse-j.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-spiesse-j-a",
+   "version": 2,
+   "typ": 43538,
+   "kat": "einrichtung",
+   "name": "Brick Pots on Spikes J A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-spiesse-j-a.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-j-0",
+   "version": 2,
+   "typ": 43539,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis J 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-j-0.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-j-0u",
+   "version": 2,
+   "typ": 43540,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-j-0u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-j-1",
+   "version": 2,
+   "typ": 43541,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis J 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-j-1.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-j-1u",
+   "version": 2,
+   "typ": 43542,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-j-1u.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-j-1o",
+   "version": 2,
+   "typ": 43543,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-j-1o.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-j-2",
+   "version": 2,
+   "typ": 43544,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis J 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-j-2.json"
+  },
+  {
+   "id": "wehr-pagode-torhaus-gitter-zu-j-2u",
+   "version": 2,
+   "typ": 43545,
+   "kat": "einrichtung",
+   "name": "Brick Portcullis Shut J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-pagode-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-kante-i",
+   "version": 2,
+   "typ": 43546,
+   "kat": "einrichtung",
+   "name": "White Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-kante-i.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-kante-i-fuss",
+   "version": 2,
+   "typ": 43547,
+   "kat": "einrichtung",
+   "name": "White Town Wall Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-kante-i-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-kante-j",
+   "version": 2,
+   "typ": 43548,
+   "kat": "einrichtung",
+   "name": "White Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-kante-j.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-kante-j-fuss",
+   "version": 2,
+   "typ": 43549,
+   "kat": "einrichtung",
+   "name": "White Town Wall Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-kante-j-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-kante-i",
+   "version": 2,
+   "typ": 43550,
+   "kat": "einrichtung",
+   "name": "White Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-kante-i.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-kante-i-fuss",
+   "version": 2,
+   "typ": 43551,
+   "kat": "einrichtung",
+   "name": "White Wall Tower Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-kante-i-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-kante-j",
+   "version": 2,
+   "typ": 43552,
+   "kat": "einrichtung",
+   "name": "White Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-kante-j.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-kante-j-fuss",
+   "version": 2,
+   "typ": 43553,
+   "kat": "einrichtung",
+   "name": "White Wall Tower Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-kante-j-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-scharte-i",
+   "version": 2,
+   "typ": 43554,
+   "kat": "einrichtung",
+   "name": "White Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-scharte-i.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-scharte-j",
+   "version": 2,
+   "typ": 43555,
+   "kat": "einrichtung",
+   "name": "White Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-scharte-j.json"
+  },
+  {
+   "id": "wehr-kuppel-tor-sturz-i",
+   "version": 2,
+   "typ": 43556,
+   "kat": "einrichtung",
+   "name": "White Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-tor-sturz-i.json"
+  },
+  {
+   "id": "wehr-kuppel-tor-sturz-j",
+   "version": 2,
+   "typ": 43557,
+   "kat": "einrichtung",
+   "name": "White Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-tor-sturz-j.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-gang",
+   "version": 1,
+   "typ": 43558,
+   "kat": "boden",
+   "name": "White Wall Walk",
+   "status": "skizze",
+   "datei": "obj/wehr-kuppel-mauer-gang.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-n",
+   "version": 2,
+   "typ": 43559,
+   "kat": "einrichtung",
+   "name": "White Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-n.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-s",
+   "version": 2,
+   "typ": 43560,
+   "kat": "einrichtung",
+   "name": "White Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-s.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-o",
+   "version": 2,
+   "typ": 43561,
+   "kat": "einrichtung",
+   "name": "White Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-o.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-w",
+   "version": 2,
+   "typ": 43562,
+   "kat": "einrichtung",
+   "name": "White Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-w.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-rampe-s",
+   "version": 2,
+   "typ": 43563,
+   "kat": "einrichtung",
+   "name": "White Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-rampe-s.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-rampe-n",
+   "version": 2,
+   "typ": 43564,
+   "kat": "einrichtung",
+   "name": "White Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-rampe-n.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-rampe-o",
+   "version": 2,
+   "typ": 43565,
+   "kat": "einrichtung",
+   "name": "White Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-rampe-o.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-rampe-w",
+   "version": 2,
+   "typ": 43566,
+   "kat": "einrichtung",
+   "name": "White Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-rampe-w.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-tuer-i",
+   "version": 2,
+   "typ": 43567,
+   "kat": "einrichtung",
+   "name": "White Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-tuer-i.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-tuer-j",
+   "version": 2,
+   "typ": 43568,
+   "kat": "einrichtung",
+   "name": "White Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-tuer-j.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-eingang-i",
+   "version": 2,
+   "typ": 43569,
+   "kat": "einrichtung",
+   "name": "White Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-eingang-i.json"
+  },
+  {
+   "id": "wehr-kuppel-turm-eingang-j",
+   "version": 2,
+   "typ": 43570,
+   "kat": "einrichtung",
+   "name": "White Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-turm-eingang-j.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-n-a",
+   "version": 2,
+   "typ": 43571,
+   "kat": "einrichtung",
+   "name": "White Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-n-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-s-a",
+   "version": 2,
+   "typ": 43572,
+   "kat": "einrichtung",
+   "name": "White Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-s-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-o-a",
+   "version": 2,
+   "typ": 43573,
+   "kat": "einrichtung",
+   "name": "White Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-w-a",
+   "version": 2,
+   "typ": 43574,
+   "kat": "einrichtung",
+   "name": "White Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-w-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-n-b",
+   "version": 2,
+   "typ": 43575,
+   "kat": "einrichtung",
+   "name": "White Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-n-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-s-b",
+   "version": 2,
+   "typ": 43576,
+   "kat": "einrichtung",
+   "name": "White Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-s-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-o-b",
+   "version": 2,
+   "typ": 43577,
+   "kat": "einrichtung",
+   "name": "White Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-o-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zinne-w-b",
+   "version": 2,
+   "typ": 43578,
+   "kat": "einrichtung",
+   "name": "White Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zinne-w-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-ob",
+   "version": 1,
+   "typ": 43579,
+   "kat": "einrichtung",
+   "name": "White Wall Crown Half N",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-ob.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-re",
+   "version": 1,
+   "typ": 43580,
+   "kat": "einrichtung",
+   "name": "White Wall Crown Half E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-re.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-un",
+   "version": 1,
+   "typ": 43581,
+   "kat": "einrichtung",
+   "name": "White Wall Crown Half S",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-un.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-li",
+   "version": 1,
+   "typ": 43582,
+   "kat": "einrichtung",
+   "name": "White Wall Crown Half W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-li.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-zinne-ob",
+   "version": 2,
+   "typ": 43583,
+   "kat": "einrichtung",
+   "name": "White Slanted Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-zinne-ob.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-zinne-ob-a",
+   "version": 2,
+   "typ": 43584,
+   "kat": "einrichtung",
+   "name": "White Slanted Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-zinne-ob-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-zinne-ob-b",
+   "version": 2,
+   "typ": 43585,
+   "kat": "einrichtung",
+   "name": "White Slanted Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-zinne-ob-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-zinne-re",
+   "version": 2,
+   "typ": 43586,
+   "kat": "einrichtung",
+   "name": "White Slanted Battlements E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-zinne-re.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-zinne-un",
+   "version": 2,
+   "typ": 43587,
+   "kat": "einrichtung",
+   "name": "White Slanted Battlements Back",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-zinne-un.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-zinne-li",
+   "version": 2,
+   "typ": 43588,
+   "kat": "einrichtung",
+   "name": "White Slanted Battlements W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-zinne-li.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand",
+   "version": 2,
+   "typ": 43589,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-fuss",
+   "version": 2,
+   "typ": 43590,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-a",
+   "version": 2,
+   "typ": 43591,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-a-fuss",
+   "version": 2,
+   "typ": 43592,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-b",
+   "version": 2,
+   "typ": 43593,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-b-fuss",
+   "version": 2,
+   "typ": 43594,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall B Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-b-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-c",
+   "version": 2,
+   "typ": 43595,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall C",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-c.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-c-fuss",
+   "version": 2,
+   "typ": 43596,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall C Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-c-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-d",
+   "version": 2,
+   "typ": 43597,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall D",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-d.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-halb-wand-d-fuss",
+   "version": 2,
+   "typ": 43598,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall D Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-halb-wand-d-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-a",
+   "version": 1,
+   "typ": 43599,
+   "kat": "einrichtung",
+   "name": "White Wall Crown N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-a",
+   "version": 2,
+   "typ": 43600,
+   "kat": "einrichtung",
+   "name": "White Battlements N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-a",
+   "version": 2,
+   "typ": 43601,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-a-fuss",
+   "version": 2,
+   "typ": 43602,
+   "kat": "einrichtung",
+   "name": "White Slant N Flat 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-a-a",
+   "version": 2,
+   "typ": 43603,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-a-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-a-a-fuss",
+   "version": 2,
+   "typ": 43604,
+   "kat": "einrichtung",
+   "name": "White Slant N Flat 3/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-a-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-a-a",
+   "version": 2,
+   "typ": 43605,
+   "kat": "einrichtung",
+   "name": "White Battlements N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-a-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-a-b",
+   "version": 2,
+   "typ": 43606,
+   "kat": "einrichtung",
+   "name": "White Battlements N Flat 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-a-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-b",
+   "version": 1,
+   "typ": 43607,
+   "kat": "einrichtung",
+   "name": "White Wall Crown N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-b",
+   "version": 2,
+   "typ": 43608,
+   "kat": "einrichtung",
+   "name": "White Battlements N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-b",
+   "version": 2,
+   "typ": 43609,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-b-fuss",
+   "version": 2,
+   "typ": 43610,
+   "kat": "einrichtung",
+   "name": "White Slant N Flat 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-b-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-b-a",
+   "version": 2,
+   "typ": 43611,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-b-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-b-a-fuss",
+   "version": 2,
+   "typ": 43612,
+   "kat": "einrichtung",
+   "name": "White Slant N Flat 1/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-b-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-b-a",
+   "version": 2,
+   "typ": 43613,
+   "kat": "einrichtung",
+   "name": "White Battlements N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-b-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-b-b",
+   "version": 2,
+   "typ": 43614,
+   "kat": "einrichtung",
+   "name": "White Battlements N Flat 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-b-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-c",
+   "version": 1,
+   "typ": 43615,
+   "kat": "einrichtung",
+   "name": "White Wall Crown N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-c.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-c",
+   "version": 2,
+   "typ": 43616,
+   "kat": "einrichtung",
+   "name": "White Battlements N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-c.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-c",
+   "version": 2,
+   "typ": 43617,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-c.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-c-fuss",
+   "version": 2,
+   "typ": 43618,
+   "kat": "einrichtung",
+   "name": "White Slant N Steep 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-c-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-c-a",
+   "version": 2,
+   "typ": 43619,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-c-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-c-a-fuss",
+   "version": 2,
+   "typ": 43620,
+   "kat": "einrichtung",
+   "name": "White Slant N Steep 3/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-c-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-c-a",
+   "version": 2,
+   "typ": 43621,
+   "kat": "einrichtung",
+   "name": "White Battlements N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-c-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-c-b",
+   "version": 2,
+   "typ": 43622,
+   "kat": "einrichtung",
+   "name": "White Battlements N Steep 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-c-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-d",
+   "version": 1,
+   "typ": 43623,
+   "kat": "einrichtung",
+   "name": "White Wall Crown N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-d.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-d",
+   "version": 2,
+   "typ": 43624,
+   "kat": "einrichtung",
+   "name": "White Battlements N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-d.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-d",
+   "version": 2,
+   "typ": 43625,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-d.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-d-fuss",
+   "version": 2,
+   "typ": 43626,
+   "kat": "einrichtung",
+   "name": "White Slant N Steep 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-d-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-d-a",
+   "version": 2,
+   "typ": 43627,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-d-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-d-a-fuss",
+   "version": 2,
+   "typ": 43628,
+   "kat": "einrichtung",
+   "name": "White Slant N Steep 1/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-d-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-d-a",
+   "version": 2,
+   "typ": 43629,
+   "kat": "einrichtung",
+   "name": "White Battlements N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-d-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-d-b",
+   "version": 2,
+   "typ": 43630,
+   "kat": "einrichtung",
+   "name": "White Battlements N Steep 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-d-b.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-e",
+   "version": 1,
+   "typ": 43631,
+   "kat": "einrichtung",
+   "name": "White Wall Crown E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-e.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-e",
+   "version": 2,
+   "typ": 43632,
+   "kat": "einrichtung",
+   "name": "White Battlements E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-e.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-e",
+   "version": 2,
+   "typ": 43633,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-e.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-e-fuss",
+   "version": 2,
+   "typ": 43634,
+   "kat": "einrichtung",
+   "name": "White Slant E Flat 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-e-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-e-a",
+   "version": 2,
+   "typ": 43635,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-e-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-e-a-fuss",
+   "version": 2,
+   "typ": 43636,
+   "kat": "einrichtung",
+   "name": "White Slant E Flat 3/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-e-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-e-a",
+   "version": 2,
+   "typ": 43637,
+   "kat": "einrichtung",
+   "name": "White Battlements E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-e-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-f",
+   "version": 1,
+   "typ": 43638,
+   "kat": "einrichtung",
+   "name": "White Wall Crown E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-f.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-f",
+   "version": 2,
+   "typ": 43639,
+   "kat": "einrichtung",
+   "name": "White Battlements E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-f.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-f",
+   "version": 2,
+   "typ": 43640,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-f.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-f-fuss",
+   "version": 2,
+   "typ": 43641,
+   "kat": "einrichtung",
+   "name": "White Slant E Flat 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-f-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-f-a",
+   "version": 2,
+   "typ": 43642,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-f-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-f-a-fuss",
+   "version": 2,
+   "typ": 43643,
+   "kat": "einrichtung",
+   "name": "White Slant E Flat 1/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-f-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-f-a",
+   "version": 2,
+   "typ": 43644,
+   "kat": "einrichtung",
+   "name": "White Battlements E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-f-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-g",
+   "version": 1,
+   "typ": 43645,
+   "kat": "einrichtung",
+   "name": "White Wall Crown E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-g.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-g",
+   "version": 2,
+   "typ": 43646,
+   "kat": "einrichtung",
+   "name": "White Battlements E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-g.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-h",
+   "version": 1,
+   "typ": 43647,
+   "kat": "einrichtung",
+   "name": "White Wall Crown E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-h.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-h",
+   "version": 2,
+   "typ": 43648,
+   "kat": "einrichtung",
+   "name": "White Battlements E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-h.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-i",
+   "version": 1,
+   "typ": 43649,
+   "kat": "einrichtung",
+   "name": "White Wall Crown S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-i.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-i",
+   "version": 2,
+   "typ": 43650,
+   "kat": "einrichtung",
+   "name": "White Battlements S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-i.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-j",
+   "version": 1,
+   "typ": 43651,
+   "kat": "einrichtung",
+   "name": "White Wall Crown S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-j.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-j",
+   "version": 2,
+   "typ": 43652,
+   "kat": "einrichtung",
+   "name": "White Battlements S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-j.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-k",
+   "version": 1,
+   "typ": 43653,
+   "kat": "einrichtung",
+   "name": "White Wall Crown S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-k.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-k",
+   "version": 2,
+   "typ": 43654,
+   "kat": "einrichtung",
+   "name": "White Battlements S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-k.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-l",
+   "version": 1,
+   "typ": 43655,
+   "kat": "einrichtung",
+   "name": "White Wall Crown S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-l.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-l",
+   "version": 2,
+   "typ": 43656,
+   "kat": "einrichtung",
+   "name": "White Battlements S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-l.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-m",
+   "version": 1,
+   "typ": 43657,
+   "kat": "einrichtung",
+   "name": "White Wall Crown W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-m.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-m",
+   "version": 2,
+   "typ": 43658,
+   "kat": "einrichtung",
+   "name": "White Battlements W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-m.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-n",
+   "version": 1,
+   "typ": 43659,
+   "kat": "einrichtung",
+   "name": "White Wall Crown W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-n.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-n",
+   "version": 2,
+   "typ": 43660,
+   "kat": "einrichtung",
+   "name": "White Battlements W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-n.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-o",
+   "version": 1,
+   "typ": 43661,
+   "kat": "einrichtung",
+   "name": "White Wall Crown W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-o.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-o",
+   "version": 2,
+   "typ": 43662,
+   "kat": "einrichtung",
+   "name": "White Battlements W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-o.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-o",
+   "version": 2,
+   "typ": 43663,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-o.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-o-fuss",
+   "version": 2,
+   "typ": 43664,
+   "kat": "einrichtung",
+   "name": "White Slant W Steep 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-o-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-o-a",
+   "version": 2,
+   "typ": 43665,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-o-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-o-a-fuss",
+   "version": 2,
+   "typ": 43666,
+   "kat": "einrichtung",
+   "name": "White Slant W Steep 3/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-o-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-o-a",
+   "version": 2,
+   "typ": 43667,
+   "kat": "einrichtung",
+   "name": "White Battlements W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-p",
+   "version": 1,
+   "typ": 43668,
+   "kat": "einrichtung",
+   "name": "White Wall Crown W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-p.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-p",
+   "version": 2,
+   "typ": 43669,
+   "kat": "einrichtung",
+   "name": "White Battlements W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-p.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-p",
+   "version": 2,
+   "typ": 43670,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-p.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-p-fuss",
+   "version": 2,
+   "typ": 43671,
+   "kat": "einrichtung",
+   "name": "White Slant W Steep 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-p-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-p-a",
+   "version": 2,
+   "typ": 43672,
+   "kat": "einrichtung",
+   "name": "White Slanted Wall W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-p-a.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-wand-p-a-fuss",
+   "version": 2,
+   "typ": 43673,
+   "kat": "einrichtung",
+   "name": "White Slant W Steep 1/4 A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-wand-p-a-fuss.json"
+  },
+  {
+   "id": "wehr-kuppel-mauer-zw-zinne-p-a",
+   "version": 2,
+   "typ": 43674,
+   "kat": "einrichtung",
+   "name": "White Battlements W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-mauer-zw-zinne-p-a.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-i-0u",
+   "version": 2,
+   "typ": 43675,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-i-0u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-i-0o",
+   "version": 2,
+   "typ": 43676,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-i-0o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-i-1u",
+   "version": 2,
+   "typ": 43677,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-i-1u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-i-1o",
+   "version": 2,
+   "typ": 43678,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-i-1o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-i-2u",
+   "version": 2,
+   "typ": 43679,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-i-2u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-i-2o",
+   "version": 2,
+   "typ": 43680,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-i-2o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-j-0u",
+   "version": 2,
+   "typ": 43681,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-j-0u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-j-0o",
+   "version": 2,
+   "typ": 43682,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-j-0o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-j-1u",
+   "version": 2,
+   "typ": 43683,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-j-1u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-j-1o",
+   "version": 2,
+   "typ": 43684,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-j-1o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-j-2u",
+   "version": 2,
+   "typ": 43685,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-j-2u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-aussen-j-2o",
+   "version": 2,
+   "typ": 43686,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Front J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-aussen-j-2o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-i-0u",
+   "version": 2,
+   "typ": 43687,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-i-0u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-i-0o",
+   "version": 2,
+   "typ": 43688,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-i-0o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-i-1u",
+   "version": 2,
+   "typ": 43689,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-i-1u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-i-1o",
+   "version": 2,
+   "typ": 43690,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-i-1o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-i-2u",
+   "version": 2,
+   "typ": 43691,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-i-2u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-i-2o",
+   "version": 2,
+   "typ": 43692,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-i-2o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-j-0u",
+   "version": 2,
+   "typ": 43693,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-j-0u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-j-0o",
+   "version": 2,
+   "typ": 43694,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-j-0o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-j-1u",
+   "version": 2,
+   "typ": 43695,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-j-1u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-j-1o",
+   "version": 2,
+   "typ": 43696,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-j-1o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-j-2u",
+   "version": 2,
+   "typ": 43697,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-j-2u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-innen-j-2o",
+   "version": 2,
+   "typ": 43698,
+   "kat": "einrichtung",
+   "name": "White Gatehouse Back J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-innen-j-2o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-spiesse-i",
+   "version": 2,
+   "typ": 43699,
+   "kat": "einrichtung",
+   "name": "White Pots on Spikes I",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-spiesse-i.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-spiesse-i-a",
+   "version": 2,
+   "typ": 43700,
+   "kat": "einrichtung",
+   "name": "White Pots on Spikes I A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-spiesse-i-a.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-i-0",
+   "version": 2,
+   "typ": 43701,
+   "kat": "einrichtung",
+   "name": "White Portcullis I 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-i-0.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-i-0u",
+   "version": 2,
+   "typ": 43702,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-i-0u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-i-1",
+   "version": 2,
+   "typ": 43703,
+   "kat": "einrichtung",
+   "name": "White Portcullis I 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-i-1.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-i-1u",
+   "version": 2,
+   "typ": 43704,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-i-1u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-i-1o",
+   "version": 2,
+   "typ": 43705,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-i-1o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-i-2",
+   "version": 2,
+   "typ": 43706,
+   "kat": "einrichtung",
+   "name": "White Portcullis I 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-i-2.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-i-2u",
+   "version": 2,
+   "typ": 43707,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-i-2u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-spiesse-j",
+   "version": 2,
+   "typ": 43708,
+   "kat": "einrichtung",
+   "name": "White Pots on Spikes J",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-spiesse-j.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-spiesse-j-a",
+   "version": 2,
+   "typ": 43709,
+   "kat": "einrichtung",
+   "name": "White Pots on Spikes J A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-spiesse-j-a.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-j-0",
+   "version": 2,
+   "typ": 43710,
+   "kat": "einrichtung",
+   "name": "White Portcullis J 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-j-0.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-j-0u",
+   "version": 2,
+   "typ": 43711,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-j-0u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-j-1",
+   "version": 2,
+   "typ": 43712,
+   "kat": "einrichtung",
+   "name": "White Portcullis J 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-j-1.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-j-1u",
+   "version": 2,
+   "typ": 43713,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-j-1u.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-j-1o",
+   "version": 2,
+   "typ": 43714,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-j-1o.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-j-2",
+   "version": 2,
+   "typ": 43715,
+   "kat": "einrichtung",
+   "name": "White Portcullis J 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-j-2.json"
+  },
+  {
+   "id": "wehr-kuppel-torhaus-gitter-zu-j-2u",
+   "version": 2,
+   "typ": 43716,
+   "kat": "einrichtung",
+   "name": "White Portcullis Shut J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-kuppel-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-kante-i",
+   "version": 2,
+   "typ": 43717,
+   "kat": "einrichtung",
+   "name": "Fieldstone Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-kante-i.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-kante-j",
+   "version": 2,
+   "typ": 43718,
+   "kat": "einrichtung",
+   "name": "Fieldstone Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-kante-j.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-kante-i",
+   "version": 2,
+   "typ": 43719,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-kante-i.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-kante-j",
+   "version": 2,
+   "typ": 43720,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-kante-j.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-scharte-i",
+   "version": 2,
+   "typ": 43721,
+   "kat": "einrichtung",
+   "name": "Fieldstone Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-scharte-i.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-scharte-j",
+   "version": 2,
+   "typ": 43722,
+   "kat": "einrichtung",
+   "name": "Fieldstone Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-scharte-j.json"
+  },
+  {
+   "id": "wehr-feldstein-tor-sturz-i",
+   "version": 2,
+   "typ": 43723,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-tor-sturz-i.json"
+  },
+  {
+   "id": "wehr-feldstein-tor-sturz-j",
+   "version": 2,
+   "typ": 43724,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-tor-sturz-j.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-gang",
+   "version": 2,
+   "typ": 43725,
+   "kat": "boden",
+   "name": "Fieldstone Wall Walk",
+   "status": "skizze",
+   "datei": "obj/wehr-feldstein-mauer-gang.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-n",
+   "version": 2,
+   "typ": 43726,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-n.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-s",
+   "version": 2,
+   "typ": 43727,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-s.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-o",
+   "version": 2,
+   "typ": 43728,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-o.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-w",
+   "version": 2,
+   "typ": 43729,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-w.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-rampe-s",
+   "version": 2,
+   "typ": 43730,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-rampe-s.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-rampe-n",
+   "version": 2,
+   "typ": 43731,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-rampe-n.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-rampe-o",
+   "version": 2,
+   "typ": 43732,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-rampe-o.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-rampe-w",
+   "version": 2,
+   "typ": 43733,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-rampe-w.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-tuer-i",
+   "version": 2,
+   "typ": 43734,
+   "kat": "einrichtung",
+   "name": "Fieldstone Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-tuer-i.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-tuer-j",
+   "version": 2,
+   "typ": 43735,
+   "kat": "einrichtung",
+   "name": "Fieldstone Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-tuer-j.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-eingang-i",
+   "version": 2,
+   "typ": 43736,
+   "kat": "einrichtung",
+   "name": "Fieldstone Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-eingang-i.json"
+  },
+  {
+   "id": "wehr-feldstein-turm-eingang-j",
+   "version": 2,
+   "typ": 43737,
+   "kat": "einrichtung",
+   "name": "Fieldstone Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-turm-eingang-j.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-n-a",
+   "version": 2,
+   "typ": 43738,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-n-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-s-a",
+   "version": 2,
+   "typ": 43739,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-s-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-o-a",
+   "version": 2,
+   "typ": 43740,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-w-a",
+   "version": 2,
+   "typ": 43741,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-w-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-n-b",
+   "version": 2,
+   "typ": 43742,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-n-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-s-b",
+   "version": 2,
+   "typ": 43743,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-s-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-o-b",
+   "version": 2,
+   "typ": 43744,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-o-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zinne-w-b",
+   "version": 2,
+   "typ": 43745,
+   "kat": "einrichtung",
+   "name": "Fieldstone Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zinne-w-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-ob",
+   "version": 2,
+   "typ": 43746,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown Half N",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-ob.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-re",
+   "version": 2,
+   "typ": 43747,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown Half E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-re.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-un",
+   "version": 2,
+   "typ": 43748,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown Half S",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-un.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-li",
+   "version": 2,
+   "typ": 43749,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown Half W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-li.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-zinne-ob",
+   "version": 2,
+   "typ": 43750,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-zinne-ob.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-zinne-ob-a",
+   "version": 2,
+   "typ": 43751,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-zinne-ob-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-zinne-ob-b",
+   "version": 2,
+   "typ": 43752,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-zinne-ob-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-zinne-re",
+   "version": 2,
+   "typ": 43753,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Battlements E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-zinne-re.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-zinne-un",
+   "version": 2,
+   "typ": 43754,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Merlons Back",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-zinne-un.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-zinne-li",
+   "version": 2,
+   "typ": 43755,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Battlements W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-zinne-li.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-wand",
+   "version": 2,
+   "typ": 43756,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-wand.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-wand-a",
+   "version": 2,
+   "typ": 43757,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Wall A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-wand-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-wand-b",
+   "version": 2,
+   "typ": 43758,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Wall B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-wand-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-wand-c",
+   "version": 2,
+   "typ": 43759,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Wall C",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-wand-c.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-halb-wand-d",
+   "version": 2,
+   "typ": 43760,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slanted Wall D",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-halb-wand-d.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-a",
+   "version": 2,
+   "typ": 43761,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-a",
+   "version": 2,
+   "typ": 43762,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-a",
+   "version": 2,
+   "typ": 43763,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-a-a",
+   "version": 2,
+   "typ": 43764,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-a-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-a-a",
+   "version": 2,
+   "typ": 43765,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-a-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-a-b",
+   "version": 2,
+   "typ": 43766,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Flat 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-a-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-b",
+   "version": 2,
+   "typ": 43767,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-b",
+   "version": 2,
+   "typ": 43768,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-b",
+   "version": 2,
+   "typ": 43769,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-b-a",
+   "version": 2,
+   "typ": 43770,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-b-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-b-a",
+   "version": 2,
+   "typ": 43771,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-b-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-b-b",
+   "version": 2,
+   "typ": 43772,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Flat 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-b-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-c",
+   "version": 2,
+   "typ": 43773,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-c.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-c",
+   "version": 2,
+   "typ": 43774,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-c.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-c",
+   "version": 2,
+   "typ": 43775,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-c.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-c-a",
+   "version": 2,
+   "typ": 43776,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-c-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-c-a",
+   "version": 2,
+   "typ": 43777,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-c-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-c-b",
+   "version": 2,
+   "typ": 43778,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Steep 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-c-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-d",
+   "version": 2,
+   "typ": 43779,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-d.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-d",
+   "version": 2,
+   "typ": 43780,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-d.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-d",
+   "version": 2,
+   "typ": 43781,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-d.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-d-a",
+   "version": 2,
+   "typ": 43782,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-d-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-d-a",
+   "version": 2,
+   "typ": 43783,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-d-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-d-b",
+   "version": 2,
+   "typ": 43784,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons N Steep 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-d-b.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-e",
+   "version": 2,
+   "typ": 43785,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-e.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-e",
+   "version": 2,
+   "typ": 43786,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-e.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-e",
+   "version": 2,
+   "typ": 43787,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-e.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-e-a",
+   "version": 2,
+   "typ": 43788,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-e-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-e-a",
+   "version": 2,
+   "typ": 43789,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-e-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-f",
+   "version": 2,
+   "typ": 43790,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-f.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-f",
+   "version": 2,
+   "typ": 43791,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-f.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-f",
+   "version": 2,
+   "typ": 43792,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-f.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-f-a",
+   "version": 2,
+   "typ": 43793,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-f-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-f-a",
+   "version": 2,
+   "typ": 43794,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-f-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-g",
+   "version": 2,
+   "typ": 43795,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-g.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-g",
+   "version": 2,
+   "typ": 43796,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-g.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-h",
+   "version": 2,
+   "typ": 43797,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-h.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-h",
+   "version": 2,
+   "typ": 43798,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-h.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-i",
+   "version": 2,
+   "typ": 43799,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-i.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-i",
+   "version": 2,
+   "typ": 43800,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-i.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-j",
+   "version": 2,
+   "typ": 43801,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-j.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-j",
+   "version": 2,
+   "typ": 43802,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-j.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-k",
+   "version": 2,
+   "typ": 43803,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-k.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-k",
+   "version": 2,
+   "typ": 43804,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-k.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-l",
+   "version": 2,
+   "typ": 43805,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-l.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-l",
+   "version": 2,
+   "typ": 43806,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-l.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-m",
+   "version": 2,
+   "typ": 43807,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-m.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-m",
+   "version": 2,
+   "typ": 43808,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-m.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-n",
+   "version": 2,
+   "typ": 43809,
+   "kat": "einrichtung",
+   "name": "Fieldstone Wall Crown W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-n.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-n",
+   "version": 2,
+   "typ": 43810,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-n.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-o",
+   "version": 2,
+   "typ": 43811,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-o.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-o",
+   "version": 2,
+   "typ": 43812,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-o.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-o",
+   "version": 2,
+   "typ": 43813,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-o.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-o-a",
+   "version": 2,
+   "typ": 43814,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-o-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-o-a",
+   "version": 2,
+   "typ": 43815,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-p",
+   "version": 2,
+   "typ": 43816,
+   "kat": "einrichtung",
+   "name": "Stone Wall Crown W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-p.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-p",
+   "version": 2,
+   "typ": 43817,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-p.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-p",
+   "version": 2,
+   "typ": 43818,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-p.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-wand-p-a",
+   "version": 2,
+   "typ": 43819,
+   "kat": "einrichtung",
+   "name": "Fieldstone Slant W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-wand-p-a.json"
+  },
+  {
+   "id": "wehr-feldstein-mauer-zw-zinne-p-a",
+   "version": 2,
+   "typ": 43820,
+   "kat": "einrichtung",
+   "name": "Fieldstone Merlons W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-mauer-zw-zinne-p-a.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-i-0u",
+   "version": 2,
+   "typ": 43821,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-i-0u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-i-0o",
+   "version": 2,
+   "typ": 43822,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-i-0o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-i-1u",
+   "version": 2,
+   "typ": 43823,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-i-1u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-i-1o",
+   "version": 2,
+   "typ": 43824,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-i-1o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-i-2u",
+   "version": 2,
+   "typ": 43825,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-i-2u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-i-2o",
+   "version": 2,
+   "typ": 43826,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-i-2o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-j-0u",
+   "version": 2,
+   "typ": 43827,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-j-0u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-j-0o",
+   "version": 2,
+   "typ": 43828,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-j-0o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-j-1u",
+   "version": 2,
+   "typ": 43829,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-j-1u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-j-1o",
+   "version": 2,
+   "typ": 43830,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-j-1o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-j-2u",
+   "version": 2,
+   "typ": 43831,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-j-2u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-aussen-j-2o",
+   "version": 2,
+   "typ": 43832,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Front J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-aussen-j-2o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-i-0u",
+   "version": 2,
+   "typ": 43833,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-i-0u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-i-0o",
+   "version": 2,
+   "typ": 43834,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-i-0o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-i-1u",
+   "version": 2,
+   "typ": 43835,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-i-1u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-i-1o",
+   "version": 2,
+   "typ": 43836,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-i-1o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-i-2u",
+   "version": 2,
+   "typ": 43837,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-i-2u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-i-2o",
+   "version": 2,
+   "typ": 43838,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-i-2o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-j-0u",
+   "version": 2,
+   "typ": 43839,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-j-0u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-j-0o",
+   "version": 2,
+   "typ": 43840,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-j-0o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-j-1u",
+   "version": 2,
+   "typ": 43841,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-j-1u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-j-1o",
+   "version": 2,
+   "typ": 43842,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-j-1o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-j-2u",
+   "version": 2,
+   "typ": 43843,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-j-2u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-innen-j-2o",
+   "version": 2,
+   "typ": 43844,
+   "kat": "einrichtung",
+   "name": "Fieldstone Gate Back J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-innen-j-2o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-spiesse-i",
+   "version": 2,
+   "typ": 43845,
+   "kat": "einrichtung",
+   "name": "Fieldstone Pots on Spikes I",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-spiesse-i.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-spiesse-i-a",
+   "version": 2,
+   "typ": 43846,
+   "kat": "einrichtung",
+   "name": "Fieldstone Pots on Spikes I A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-spiesse-i-a.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-i-0",
+   "version": 2,
+   "typ": 43847,
+   "kat": "einrichtung",
+   "name": "Fieldstone Portcullis I 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-i-0.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-i-0u",
+   "version": 2,
+   "typ": 43848,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-i-0u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-i-1",
+   "version": 2,
+   "typ": 43849,
+   "kat": "einrichtung",
+   "name": "Fieldstone Portcullis I 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-i-1.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-i-1u",
+   "version": 2,
+   "typ": 43850,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-i-1u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-i-1o",
+   "version": 2,
+   "typ": 43851,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-i-1o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-i-2",
+   "version": 2,
+   "typ": 43852,
+   "kat": "einrichtung",
+   "name": "Fieldstone Portcullis I 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-i-2.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-i-2u",
+   "version": 2,
+   "typ": 43853,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-i-2u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-spiesse-j",
+   "version": 2,
+   "typ": 43854,
+   "kat": "einrichtung",
+   "name": "Fieldstone Pots on Spikes J",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-spiesse-j.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-spiesse-j-a",
+   "version": 2,
+   "typ": 43855,
+   "kat": "einrichtung",
+   "name": "Fieldstone Pots on Spikes J A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-spiesse-j-a.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-j-0",
+   "version": 2,
+   "typ": 43856,
+   "kat": "einrichtung",
+   "name": "Fieldstone Portcullis J 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-j-0.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-j-0u",
+   "version": 2,
+   "typ": 43857,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-j-0u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-j-1",
+   "version": 2,
+   "typ": 43858,
+   "kat": "einrichtung",
+   "name": "Fieldstone Portcullis J 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-j-1.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-j-1u",
+   "version": 2,
+   "typ": 43859,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-j-1u.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-j-1o",
+   "version": 2,
+   "typ": 43860,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-j-1o.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-j-2",
+   "version": 2,
+   "typ": 43861,
+   "kat": "einrichtung",
+   "name": "Fieldstone Portcullis J 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-j-2.json"
+  },
+  {
+   "id": "wehr-feldstein-torhaus-gitter-zu-j-2u",
+   "version": 2,
+   "typ": 43862,
+   "kat": "einrichtung",
+   "name": "Stone Portcullis Shut J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-feldstein-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-kante-i",
+   "version": 2,
+   "typ": 43863,
+   "kat": "einrichtung",
+   "name": "Earthen Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-kante-i.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-kante-i-fuss",
+   "version": 2,
+   "typ": 43864,
+   "kat": "einrichtung",
+   "name": "Earthen Town Wall Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-kante-i-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-kante-j",
+   "version": 2,
+   "typ": 43865,
+   "kat": "einrichtung",
+   "name": "Earthen Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-kante-j.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-kante-j-fuss",
+   "version": 2,
+   "typ": 43866,
+   "kat": "einrichtung",
+   "name": "Earthen Town Wall Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-kante-j-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-kante-i",
+   "version": 2,
+   "typ": 43867,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-kante-i.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-kante-i-fuss",
+   "version": 2,
+   "typ": 43868,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Tower Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-kante-i-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-kante-j",
+   "version": 2,
+   "typ": 43869,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-kante-j.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-kante-j-fuss",
+   "version": 2,
+   "typ": 43870,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Tower Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-kante-j-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-scharte-i",
+   "version": 2,
+   "typ": 43871,
+   "kat": "einrichtung",
+   "name": "Earthen Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-scharte-i.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-scharte-j",
+   "version": 2,
+   "typ": 43872,
+   "kat": "einrichtung",
+   "name": "Earthen Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-scharte-j.json"
+  },
+  {
+   "id": "wehr-erdbau-tor-sturz-i",
+   "version": 2,
+   "typ": 43873,
+   "kat": "einrichtung",
+   "name": "Earthen Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-tor-sturz-i.json"
+  },
+  {
+   "id": "wehr-erdbau-tor-sturz-j",
+   "version": 2,
+   "typ": 43874,
+   "kat": "einrichtung",
+   "name": "Earthen Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-tor-sturz-j.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-gang",
+   "version": 1,
+   "typ": 43875,
+   "kat": "boden",
+   "name": "Earthen Wall Walk",
+   "status": "skizze",
+   "datei": "obj/wehr-erdbau-mauer-gang.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-n",
+   "version": 2,
+   "typ": 43876,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-n.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-s",
+   "version": 2,
+   "typ": 43877,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-s.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-o",
+   "version": 2,
+   "typ": 43878,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-o.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-w",
+   "version": 2,
+   "typ": 43879,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-w.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-rampe-s",
+   "version": 1,
+   "typ": 43880,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-rampe-s.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-rampe-n",
+   "version": 1,
+   "typ": 43881,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-rampe-n.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-rampe-o",
+   "version": 1,
+   "typ": 43882,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-rampe-o.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-rampe-w",
+   "version": 1,
+   "typ": 43883,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-rampe-w.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-tuer-i",
+   "version": 2,
+   "typ": 43884,
+   "kat": "einrichtung",
+   "name": "Earthen Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-tuer-i.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-tuer-j",
+   "version": 2,
+   "typ": 43885,
+   "kat": "einrichtung",
+   "name": "Earthen Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-tuer-j.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-eingang-i",
+   "version": 2,
+   "typ": 43886,
+   "kat": "einrichtung",
+   "name": "Earthen Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-eingang-i.json"
+  },
+  {
+   "id": "wehr-erdbau-turm-eingang-j",
+   "version": 2,
+   "typ": 43887,
+   "kat": "einrichtung",
+   "name": "Earthen Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-turm-eingang-j.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-n-a",
+   "version": 2,
+   "typ": 43888,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-n-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-s-a",
+   "version": 2,
+   "typ": 43889,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-s-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-o-a",
+   "version": 2,
+   "typ": 43890,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-w-a",
+   "version": 2,
+   "typ": 43891,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-w-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-n-b",
+   "version": 2,
+   "typ": 43892,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-n-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-s-b",
+   "version": 2,
+   "typ": 43893,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-s-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-o-b",
+   "version": 2,
+   "typ": 43894,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-o-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zinne-w-b",
+   "version": 2,
+   "typ": 43895,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zinne-w-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-ob",
+   "version": 1,
+   "typ": 43896,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown Half N",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-ob.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-re",
+   "version": 1,
+   "typ": 43897,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown Half E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-re.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-un",
+   "version": 1,
+   "typ": 43898,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown Half S",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-un.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-li",
+   "version": 1,
+   "typ": 43899,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown Half W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-li.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-zinne-ob",
+   "version": 2,
+   "typ": 43900,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-zinne-ob.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-zinne-ob-a",
+   "version": 2,
+   "typ": 43901,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-zinne-ob-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-zinne-ob-b",
+   "version": 2,
+   "typ": 43902,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-zinne-ob-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-zinne-re",
+   "version": 2,
+   "typ": 43903,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Battlements E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-zinne-re.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-zinne-un",
+   "version": 2,
+   "typ": 43904,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Battlements Back",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-zinne-un.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-zinne-li",
+   "version": 2,
+   "typ": 43905,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Battlements W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-zinne-li.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand",
+   "version": 2,
+   "typ": 43906,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-fuss",
+   "version": 2,
+   "typ": 43907,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-a",
+   "version": 2,
+   "typ": 43908,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-a-fuss",
+   "version": 2,
+   "typ": 43909,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall A Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-b",
+   "version": 2,
+   "typ": 43910,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-b-fuss",
+   "version": 2,
+   "typ": 43911,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall B Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-b-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-c",
+   "version": 2,
+   "typ": 43912,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall C",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-c.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-c-fuss",
+   "version": 2,
+   "typ": 43913,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall C Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-c-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-d",
+   "version": 2,
+   "typ": 43914,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall D",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-d.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-halb-wand-d-fuss",
+   "version": 2,
+   "typ": 43915,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall D Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-halb-wand-d-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-a",
+   "version": 1,
+   "typ": 43916,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-a",
+   "version": 2,
+   "typ": 43917,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-a",
+   "version": 2,
+   "typ": 43918,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-a-fuss",
+   "version": 2,
+   "typ": 43919,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Flat 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-a-a",
+   "version": 2,
+   "typ": 43920,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-a-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-a-a-fuss",
+   "version": 2,
+   "typ": 43921,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Flat 3/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-a-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-a-a",
+   "version": 2,
+   "typ": 43922,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-a-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-a-b",
+   "version": 2,
+   "typ": 43923,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Flat 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-a-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-b",
+   "version": 1,
+   "typ": 43924,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-b",
+   "version": 2,
+   "typ": 43925,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-b",
+   "version": 2,
+   "typ": 43926,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-b-fuss",
+   "version": 2,
+   "typ": 43927,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Flat 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-b-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-b-a",
+   "version": 2,
+   "typ": 43928,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-b-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-b-a-fuss",
+   "version": 2,
+   "typ": 43929,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Flat 1/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-b-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-b-a",
+   "version": 2,
+   "typ": 43930,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-b-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-b-b",
+   "version": 2,
+   "typ": 43931,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Flat 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-b-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-c",
+   "version": 1,
+   "typ": 43932,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-c.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-c",
+   "version": 2,
+   "typ": 43933,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-c.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-c",
+   "version": 2,
+   "typ": 43934,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-c.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-c-fuss",
+   "version": 2,
+   "typ": 43935,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Steep 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-c-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-c-a",
+   "version": 2,
+   "typ": 43936,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-c-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-c-a-fuss",
+   "version": 2,
+   "typ": 43937,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Steep 3/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-c-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-c-a",
+   "version": 2,
+   "typ": 43938,
+   "kat": "einrichtung",
+   "name": "Earthen Merlons N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-c-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-c-b",
+   "version": 2,
+   "typ": 43939,
+   "kat": "einrichtung",
+   "name": "Earthen Merlons N Steep 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-c-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-d",
+   "version": 1,
+   "typ": 43940,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-d.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-d",
+   "version": 2,
+   "typ": 43941,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-d.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-d",
+   "version": 2,
+   "typ": 43942,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-d.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-d-fuss",
+   "version": 2,
+   "typ": 43943,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Steep 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-d-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-d-a",
+   "version": 2,
+   "typ": 43944,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-d-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-d-a-fuss",
+   "version": 2,
+   "typ": 43945,
+   "kat": "einrichtung",
+   "name": "Earthen Slant N Steep 1/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-d-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-d-a",
+   "version": 2,
+   "typ": 43946,
+   "kat": "einrichtung",
+   "name": "Earthen Merlons N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-d-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-d-b",
+   "version": 2,
+   "typ": 43947,
+   "kat": "einrichtung",
+   "name": "Earthen Merlons N Steep 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-d-b.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-e",
+   "version": 1,
+   "typ": 43948,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-e.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-e",
+   "version": 2,
+   "typ": 43949,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-e.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-e",
+   "version": 2,
+   "typ": 43950,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-e.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-e-fuss",
+   "version": 2,
+   "typ": 43951,
+   "kat": "einrichtung",
+   "name": "Earthen Slant E Flat 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-e-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-e-a",
+   "version": 2,
+   "typ": 43952,
+   "kat": "einrichtung",
+   "name": "Earthen Slant E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-e-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-e-a-fuss",
+   "version": 2,
+   "typ": 43953,
+   "kat": "einrichtung",
+   "name": "Earthen Slant E Flat 3/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-e-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-e-a",
+   "version": 2,
+   "typ": 43954,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-e-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-f",
+   "version": 1,
+   "typ": 43955,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-f.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-f",
+   "version": 2,
+   "typ": 43956,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-f.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-f",
+   "version": 2,
+   "typ": 43957,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-f.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-f-fuss",
+   "version": 2,
+   "typ": 43958,
+   "kat": "einrichtung",
+   "name": "Earthen Slant E Flat 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-f-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-f-a",
+   "version": 2,
+   "typ": 43959,
+   "kat": "einrichtung",
+   "name": "Earthen Slant E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-f-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-f-a-fuss",
+   "version": 2,
+   "typ": 43960,
+   "kat": "einrichtung",
+   "name": "Earthen Slant E Flat 1/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-f-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-f-a",
+   "version": 2,
+   "typ": 43961,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-f-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-g",
+   "version": 1,
+   "typ": 43962,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-g.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-g",
+   "version": 2,
+   "typ": 43963,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-g.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-h",
+   "version": 1,
+   "typ": 43964,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-h.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-h",
+   "version": 2,
+   "typ": 43965,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-h.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-i",
+   "version": 1,
+   "typ": 43966,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-i.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-i",
+   "version": 2,
+   "typ": 43967,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-i.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-j",
+   "version": 1,
+   "typ": 43968,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-j.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-j",
+   "version": 2,
+   "typ": 43969,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-j.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-k",
+   "version": 1,
+   "typ": 43970,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-k.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-k",
+   "version": 2,
+   "typ": 43971,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-k.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-l",
+   "version": 1,
+   "typ": 43972,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-l.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-l",
+   "version": 2,
+   "typ": 43973,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-l.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-m",
+   "version": 1,
+   "typ": 43974,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-m.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-m",
+   "version": 2,
+   "typ": 43975,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-m.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-n",
+   "version": 1,
+   "typ": 43976,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-n.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-n",
+   "version": 2,
+   "typ": 43977,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-n.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-o",
+   "version": 1,
+   "typ": 43978,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-o.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-o",
+   "version": 2,
+   "typ": 43979,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-o.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-o",
+   "version": 2,
+   "typ": 43980,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-o.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-o-fuss",
+   "version": 2,
+   "typ": 43981,
+   "kat": "einrichtung",
+   "name": "Earthen Slant W Steep 3/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-o-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-o-a",
+   "version": 2,
+   "typ": 43982,
+   "kat": "einrichtung",
+   "name": "Earthen Slant W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-o-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-o-a-fuss",
+   "version": 2,
+   "typ": 43983,
+   "kat": "einrichtung",
+   "name": "Earthen Slant W Steep 3/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-o-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-o-a",
+   "version": 2,
+   "typ": 43984,
+   "kat": "einrichtung",
+   "name": "Earthen Merlons W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-p",
+   "version": 1,
+   "typ": 43985,
+   "kat": "einrichtung",
+   "name": "Earthen Wall Crown W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-p.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-p",
+   "version": 2,
+   "typ": 43986,
+   "kat": "einrichtung",
+   "name": "Earthen Battlements W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-p.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-p",
+   "version": 2,
+   "typ": 43987,
+   "kat": "einrichtung",
+   "name": "Earthen Slanted Wall W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-p.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-p-fuss",
+   "version": 2,
+   "typ": 43988,
+   "kat": "einrichtung",
+   "name": "Earthen Slant W Steep 1/4 Plinth",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-p-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-p-a",
+   "version": 2,
+   "typ": 43989,
+   "kat": "einrichtung",
+   "name": "Earthen Slant W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-p-a.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-wand-p-a-fuss",
+   "version": 2,
+   "typ": 43990,
+   "kat": "einrichtung",
+   "name": "Earthen Slant W Steep 1/4 A Base",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-wand-p-a-fuss.json"
+  },
+  {
+   "id": "wehr-erdbau-mauer-zw-zinne-p-a",
+   "version": 2,
+   "typ": 43991,
+   "kat": "einrichtung",
+   "name": "Earthen Merlons W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-mauer-zw-zinne-p-a.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-i-0u",
+   "version": 2,
+   "typ": 43992,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-i-0u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-i-0o",
+   "version": 2,
+   "typ": 43993,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-i-0o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-i-1u",
+   "version": 2,
+   "typ": 43994,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-i-1u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-i-1o",
+   "version": 2,
+   "typ": 43995,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-i-1o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-i-2u",
+   "version": 2,
+   "typ": 43996,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-i-2u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-i-2o",
+   "version": 2,
+   "typ": 43997,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-i-2o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-j-0u",
+   "version": 2,
+   "typ": 43998,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-j-0u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-j-0o",
+   "version": 2,
+   "typ": 43999,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-j-0o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-j-1u",
+   "version": 2,
+   "typ": 44000,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-j-1u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-j-1o",
+   "version": 2,
+   "typ": 44001,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-j-1o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-j-2u",
+   "version": 2,
+   "typ": 44002,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-j-2u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-aussen-j-2o",
+   "version": 2,
+   "typ": 44003,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Front J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-aussen-j-2o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-i-0u",
+   "version": 2,
+   "typ": 44004,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-i-0u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-i-0o",
+   "version": 2,
+   "typ": 44005,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-i-0o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-i-1u",
+   "version": 2,
+   "typ": 44006,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-i-1u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-i-1o",
+   "version": 2,
+   "typ": 44007,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-i-1o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-i-2u",
+   "version": 2,
+   "typ": 44008,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-i-2u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-i-2o",
+   "version": 2,
+   "typ": 44009,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-i-2o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-j-0u",
+   "version": 2,
+   "typ": 44010,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-j-0u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-j-0o",
+   "version": 2,
+   "typ": 44011,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-j-0o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-j-1u",
+   "version": 2,
+   "typ": 44012,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-j-1u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-j-1o",
+   "version": 2,
+   "typ": 44013,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-j-1o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-j-2u",
+   "version": 2,
+   "typ": 44014,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-j-2u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-innen-j-2o",
+   "version": 2,
+   "typ": 44015,
+   "kat": "einrichtung",
+   "name": "Earthen Gatehouse Back J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-innen-j-2o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-spiesse-i",
+   "version": 2,
+   "typ": 44016,
+   "kat": "einrichtung",
+   "name": "Earthen Pots on Spikes I",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-spiesse-i.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-spiesse-i-a",
+   "version": 2,
+   "typ": 44017,
+   "kat": "einrichtung",
+   "name": "Earthen Pots on Spikes I A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-spiesse-i-a.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-i-0",
+   "version": 2,
+   "typ": 44018,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis I 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-i-0.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-i-0u",
+   "version": 2,
+   "typ": 44019,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-i-0u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-i-1",
+   "version": 2,
+   "typ": 44020,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis I 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-i-1.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-i-1u",
+   "version": 2,
+   "typ": 44021,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-i-1u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-i-1o",
+   "version": 2,
+   "typ": 44022,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-i-1o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-i-2",
+   "version": 2,
+   "typ": 44023,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis I 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-i-2.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-i-2u",
+   "version": 2,
+   "typ": 44024,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-i-2u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-spiesse-j",
+   "version": 2,
+   "typ": 44025,
+   "kat": "einrichtung",
+   "name": "Earthen Pots on Spikes J",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-spiesse-j.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-spiesse-j-a",
+   "version": 2,
+   "typ": 44026,
+   "kat": "einrichtung",
+   "name": "Earthen Pots on Spikes J A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-spiesse-j-a.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-j-0",
+   "version": 2,
+   "typ": 44027,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis J 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-j-0.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-j-0u",
+   "version": 2,
+   "typ": 44028,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-j-0u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-j-1",
+   "version": 2,
+   "typ": 44029,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis J 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-j-1.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-j-1u",
+   "version": 2,
+   "typ": 44030,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-j-1u.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-j-1o",
+   "version": 2,
+   "typ": 44031,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-j-1o.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-j-2",
+   "version": 2,
+   "typ": 44032,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis J 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-j-2.json"
+  },
+  {
+   "id": "wehr-erdbau-torhaus-gitter-zu-j-2u",
+   "version": 2,
+   "typ": 44033,
+   "kat": "einrichtung",
+   "name": "Earthen Portcullis Shut J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-erdbau-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "wehr-sode-mauer-kante-i",
+   "version": 2,
+   "typ": 44034,
+   "kat": "einrichtung",
+   "name": "Turf Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-kante-i.json"
+  },
+  {
+   "id": "wehr-sode-mauer-kante-j",
+   "version": 2,
+   "typ": 44035,
+   "kat": "einrichtung",
+   "name": "Turf Town Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-kante-j.json"
+  },
+  {
+   "id": "wehr-sode-turm-kante-i",
+   "version": 2,
+   "typ": 44036,
+   "kat": "einrichtung",
+   "name": "Turf Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-kante-i.json"
+  },
+  {
+   "id": "wehr-sode-turm-kante-j",
+   "version": 2,
+   "typ": 44037,
+   "kat": "einrichtung",
+   "name": "Turf Wall Tower",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-kante-j.json"
+  },
+  {
+   "id": "wehr-sode-turm-scharte-i",
+   "version": 2,
+   "typ": 44038,
+   "kat": "einrichtung",
+   "name": "Turf Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-scharte-i.json"
+  },
+  {
+   "id": "wehr-sode-turm-scharte-j",
+   "version": 2,
+   "typ": 44039,
+   "kat": "einrichtung",
+   "name": "Turf Arrow Slit",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-scharte-j.json"
+  },
+  {
+   "id": "wehr-sode-tor-sturz-i",
+   "version": 2,
+   "typ": 44040,
+   "kat": "einrichtung",
+   "name": "Turf Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-tor-sturz-i.json"
+  },
+  {
+   "id": "wehr-sode-tor-sturz-j",
+   "version": 2,
+   "typ": 44041,
+   "kat": "einrichtung",
+   "name": "Turf Gate Arch",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-tor-sturz-j.json"
+  },
+  {
+   "id": "wehr-sode-mauer-gang",
+   "version": 2,
+   "typ": 44042,
+   "kat": "boden",
+   "name": "Turf Wall Walk",
+   "status": "skizze",
+   "datei": "obj/wehr-sode-mauer-gang.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-n",
+   "version": 2,
+   "typ": 44043,
+   "kat": "einrichtung",
+   "name": "Turf Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-n.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-s",
+   "version": 2,
+   "typ": 44044,
+   "kat": "einrichtung",
+   "name": "Turf Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-s.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-o",
+   "version": 2,
+   "typ": 44045,
+   "kat": "einrichtung",
+   "name": "Turf Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-o.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-w",
+   "version": 2,
+   "typ": 44046,
+   "kat": "einrichtung",
+   "name": "Turf Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-w.json"
+  },
+  {
+   "id": "wehr-sode-mauer-rampe-s",
+   "version": 1,
+   "typ": 44047,
+   "kat": "einrichtung",
+   "name": "Turf Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-rampe-s.json"
+  },
+  {
+   "id": "wehr-sode-mauer-rampe-n",
+   "version": 1,
+   "typ": 44048,
+   "kat": "einrichtung",
+   "name": "Turf Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-rampe-n.json"
+  },
+  {
+   "id": "wehr-sode-mauer-rampe-o",
+   "version": 1,
+   "typ": 44049,
+   "kat": "einrichtung",
+   "name": "Turf Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-rampe-o.json"
+  },
+  {
+   "id": "wehr-sode-mauer-rampe-w",
+   "version": 1,
+   "typ": 44050,
+   "kat": "einrichtung",
+   "name": "Turf Wall Ramp",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-rampe-w.json"
+  },
+  {
+   "id": "wehr-sode-turm-tuer-i",
+   "version": 2,
+   "typ": 44051,
+   "kat": "einrichtung",
+   "name": "Turf Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-tuer-i.json"
+  },
+  {
+   "id": "wehr-sode-turm-tuer-j",
+   "version": 2,
+   "typ": 44052,
+   "kat": "einrichtung",
+   "name": "Turf Tower Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-tuer-j.json"
+  },
+  {
+   "id": "wehr-sode-turm-eingang-i",
+   "version": 2,
+   "typ": 44053,
+   "kat": "einrichtung",
+   "name": "Turf Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-eingang-i.json"
+  },
+  {
+   "id": "wehr-sode-turm-eingang-j",
+   "version": 2,
+   "typ": 44054,
+   "kat": "einrichtung",
+   "name": "Turf Tower Guard Door",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-turm-eingang-j.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-n-a",
+   "version": 2,
+   "typ": 44055,
+   "kat": "einrichtung",
+   "name": "Turf Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-n-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-s-a",
+   "version": 2,
+   "typ": 44056,
+   "kat": "einrichtung",
+   "name": "Turf Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-s-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-o-a",
+   "version": 2,
+   "typ": 44057,
+   "kat": "einrichtung",
+   "name": "Turf Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-w-a",
+   "version": 2,
+   "typ": 44058,
+   "kat": "einrichtung",
+   "name": "Turf Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-w-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-n-b",
+   "version": 2,
+   "typ": 44059,
+   "kat": "einrichtung",
+   "name": "Turf Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-n-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-s-b",
+   "version": 2,
+   "typ": 44060,
+   "kat": "einrichtung",
+   "name": "Turf Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-s-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-o-b",
+   "version": 2,
+   "typ": 44061,
+   "kat": "einrichtung",
+   "name": "Turf Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-o-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zinne-w-b",
+   "version": 2,
+   "typ": 44062,
+   "kat": "einrichtung",
+   "name": "Turf Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zinne-w-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-ob",
+   "version": 2,
+   "typ": 44063,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown Half N",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-ob.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-re",
+   "version": 2,
+   "typ": 44064,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown Half E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-re.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-un",
+   "version": 2,
+   "typ": 44065,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown Half S",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-un.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-li",
+   "version": 2,
+   "typ": 44066,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown Half W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-li.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-zinne-ob",
+   "version": 2,
+   "typ": 44067,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Battlements",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-zinne-ob.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-zinne-ob-a",
+   "version": 2,
+   "typ": 44068,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Battlements A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-zinne-ob-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-zinne-ob-b",
+   "version": 2,
+   "typ": 44069,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Battlements B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-zinne-ob-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-zinne-re",
+   "version": 2,
+   "typ": 44070,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Battlements E",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-zinne-re.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-zinne-un",
+   "version": 2,
+   "typ": 44071,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Battlements Back",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-zinne-un.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-zinne-li",
+   "version": 2,
+   "typ": 44072,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Battlements W",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-zinne-li.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-wand",
+   "version": 2,
+   "typ": 44073,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-wand.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-wand-a",
+   "version": 2,
+   "typ": 44074,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-wand-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-wand-b",
+   "version": 2,
+   "typ": 44075,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-wand-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-wand-c",
+   "version": 2,
+   "typ": 44076,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall C",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-wand-c.json"
+  },
+  {
+   "id": "wehr-sode-mauer-halb-wand-d",
+   "version": 2,
+   "typ": 44077,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall D",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-halb-wand-d.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-a",
+   "version": 2,
+   "typ": 44078,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-a",
+   "version": 2,
+   "typ": 44079,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-a",
+   "version": 2,
+   "typ": 44080,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-a-a",
+   "version": 2,
+   "typ": 44081,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-a-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-a-a",
+   "version": 2,
+   "typ": 44082,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-a-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-a-b",
+   "version": 2,
+   "typ": 44083,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Flat 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-a-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-b",
+   "version": 2,
+   "typ": 44084,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-b",
+   "version": 2,
+   "typ": 44085,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-b",
+   "version": 2,
+   "typ": 44086,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-b-a",
+   "version": 2,
+   "typ": 44087,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-b-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-b-a",
+   "version": 2,
+   "typ": 44088,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-b-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-b-b",
+   "version": 2,
+   "typ": 44089,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Flat 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-b-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-c",
+   "version": 2,
+   "typ": 44090,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-c.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-c",
+   "version": 2,
+   "typ": 44091,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-c.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-c",
+   "version": 2,
+   "typ": 44092,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-c.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-c-a",
+   "version": 2,
+   "typ": 44093,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-c-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-c-a",
+   "version": 2,
+   "typ": 44094,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-c-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-c-b",
+   "version": 2,
+   "typ": 44095,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Steep 3/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-c-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-d",
+   "version": 2,
+   "typ": 44096,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-d.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-d",
+   "version": 2,
+   "typ": 44097,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-d.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-d",
+   "version": 2,
+   "typ": 44098,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-d.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-d-a",
+   "version": 2,
+   "typ": 44099,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-d-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-d-a",
+   "version": 2,
+   "typ": 44100,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-d-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-d-b",
+   "version": 2,
+   "typ": 44101,
+   "kat": "einrichtung",
+   "name": "Turf Battlements N Steep 1/4 B",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-d-b.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-e",
+   "version": 2,
+   "typ": 44102,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-e.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-e",
+   "version": 2,
+   "typ": 44103,
+   "kat": "einrichtung",
+   "name": "Turf Battlements E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-e.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-e",
+   "version": 2,
+   "typ": 44104,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall E Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-e.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-e-a",
+   "version": 2,
+   "typ": 44105,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-e-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-e-a",
+   "version": 2,
+   "typ": 44106,
+   "kat": "einrichtung",
+   "name": "Turf Battlements E Flat 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-e-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-f",
+   "version": 2,
+   "typ": 44107,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-f.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-f",
+   "version": 2,
+   "typ": 44108,
+   "kat": "einrichtung",
+   "name": "Turf Battlements E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-f.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-f",
+   "version": 2,
+   "typ": 44109,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall E Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-f.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-f-a",
+   "version": 2,
+   "typ": 44110,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-f-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-f-a",
+   "version": 2,
+   "typ": 44111,
+   "kat": "einrichtung",
+   "name": "Turf Battlements E Flat 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-f-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-g",
+   "version": 2,
+   "typ": 44112,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-g.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-g",
+   "version": 2,
+   "typ": 44113,
+   "kat": "einrichtung",
+   "name": "Turf Battlements E Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-g.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-h",
+   "version": 2,
+   "typ": 44114,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-h.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-h",
+   "version": 2,
+   "typ": 44115,
+   "kat": "einrichtung",
+   "name": "Turf Battlements E Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-h.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-i",
+   "version": 2,
+   "typ": 44116,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-i.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-i",
+   "version": 2,
+   "typ": 44117,
+   "kat": "einrichtung",
+   "name": "Turf Battlements S Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-i.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-j",
+   "version": 2,
+   "typ": 44118,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-j.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-j",
+   "version": 2,
+   "typ": 44119,
+   "kat": "einrichtung",
+   "name": "Turf Battlements S Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-j.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-k",
+   "version": 2,
+   "typ": 44120,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-k.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-k",
+   "version": 2,
+   "typ": 44121,
+   "kat": "einrichtung",
+   "name": "Turf Battlements S Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-k.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-l",
+   "version": 2,
+   "typ": 44122,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-l.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-l",
+   "version": 2,
+   "typ": 44123,
+   "kat": "einrichtung",
+   "name": "Turf Battlements S Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-l.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-m",
+   "version": 2,
+   "typ": 44124,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-m.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-m",
+   "version": 2,
+   "typ": 44125,
+   "kat": "einrichtung",
+   "name": "Turf Battlements W Flat 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-m.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-n",
+   "version": 2,
+   "typ": 44126,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-n.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-n",
+   "version": 2,
+   "typ": 44127,
+   "kat": "einrichtung",
+   "name": "Turf Battlements W Flat 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-n.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-o",
+   "version": 2,
+   "typ": 44128,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-o.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-o",
+   "version": 2,
+   "typ": 44129,
+   "kat": "einrichtung",
+   "name": "Turf Battlements W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-o.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-o",
+   "version": 2,
+   "typ": 44130,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall W Steep 3/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-o.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-o-a",
+   "version": 2,
+   "typ": 44131,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-o-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-o-a",
+   "version": 2,
+   "typ": 44132,
+   "kat": "einrichtung",
+   "name": "Turf Battlements W Steep 3/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-o-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-p",
+   "version": 2,
+   "typ": 44133,
+   "kat": "einrichtung",
+   "name": "Turf Wall Crown W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-p.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-p",
+   "version": 2,
+   "typ": 44134,
+   "kat": "einrichtung",
+   "name": "Turf Battlements W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-p.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-p",
+   "version": 2,
+   "typ": 44135,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall W Steep 1/4",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-p.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-wand-p-a",
+   "version": 2,
+   "typ": 44136,
+   "kat": "einrichtung",
+   "name": "Turf Slanted Wall W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-wand-p-a.json"
+  },
+  {
+   "id": "wehr-sode-mauer-zw-zinne-p-a",
+   "version": 2,
+   "typ": 44137,
+   "kat": "einrichtung",
+   "name": "Turf Battlements W Steep 1/4 A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-mauer-zw-zinne-p-a.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-i-0u",
+   "version": 2,
+   "typ": 44138,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-i-0u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-i-0o",
+   "version": 2,
+   "typ": 44139,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-i-0o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-i-1u",
+   "version": 2,
+   "typ": 44140,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-i-1u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-i-1o",
+   "version": 2,
+   "typ": 44141,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-i-1o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-i-2u",
+   "version": 2,
+   "typ": 44142,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-i-2u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-i-2o",
+   "version": 2,
+   "typ": 44143,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-i-2o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-j-0u",
+   "version": 2,
+   "typ": 44144,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-j-0u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-j-0o",
+   "version": 2,
+   "typ": 44145,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-j-0o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-j-1u",
+   "version": 2,
+   "typ": 44146,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-j-1u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-j-1o",
+   "version": 2,
+   "typ": 44147,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-j-1o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-j-2u",
+   "version": 2,
+   "typ": 44148,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-j-2u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-aussen-j-2o",
+   "version": 2,
+   "typ": 44149,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Front J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-aussen-j-2o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-i-0u",
+   "version": 2,
+   "typ": 44150,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-i-0u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-i-0o",
+   "version": 2,
+   "typ": 44151,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back I 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-i-0o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-i-1u",
+   "version": 2,
+   "typ": 44152,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-i-1u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-i-1o",
+   "version": 2,
+   "typ": 44153,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-i-1o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-i-2u",
+   "version": 2,
+   "typ": 44154,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-i-2u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-i-2o",
+   "version": 2,
+   "typ": 44155,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back I 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-i-2o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-j-0u",
+   "version": 2,
+   "typ": 44156,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-j-0u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-j-0o",
+   "version": 2,
+   "typ": 44157,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back J 0 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-j-0o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-j-1u",
+   "version": 2,
+   "typ": 44158,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-j-1u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-j-1o",
+   "version": 2,
+   "typ": 44159,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-j-1o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-j-2u",
+   "version": 2,
+   "typ": 44160,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-j-2u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-innen-j-2o",
+   "version": 2,
+   "typ": 44161,
+   "kat": "einrichtung",
+   "name": "Turf Gatehouse Back J 2 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-innen-j-2o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-spiesse-i",
+   "version": 2,
+   "typ": 44162,
+   "kat": "einrichtung",
+   "name": "Turf Pots on Spikes I",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-spiesse-i.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-spiesse-i-a",
+   "version": 2,
+   "typ": 44163,
+   "kat": "einrichtung",
+   "name": "Turf Pots on Spikes I A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-spiesse-i-a.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-i-0",
+   "version": 2,
+   "typ": 44164,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis I 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-i-0.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-i-0u",
+   "version": 2,
+   "typ": 44165,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut I 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-i-0u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-i-1",
+   "version": 2,
+   "typ": 44166,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis I 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-i-1.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-i-1u",
+   "version": 2,
+   "typ": 44167,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut I 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-i-1u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-i-1o",
+   "version": 2,
+   "typ": 44168,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut I 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-i-1o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-i-2",
+   "version": 2,
+   "typ": 44169,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis I 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-i-2.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-i-2u",
+   "version": 2,
+   "typ": 44170,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut I 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-i-2u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-spiesse-j",
+   "version": 2,
+   "typ": 44171,
+   "kat": "einrichtung",
+   "name": "Turf Pots on Spikes J",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-spiesse-j.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-spiesse-j-a",
+   "version": 2,
+   "typ": 44172,
+   "kat": "einrichtung",
+   "name": "Turf Pots on Spikes J A",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-spiesse-j-a.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-j-0",
+   "version": 2,
+   "typ": 44173,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis J 0",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-j-0.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-j-0u",
+   "version": 2,
+   "typ": 44174,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut J 0 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-j-0u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-j-1",
+   "version": 2,
+   "typ": 44175,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis J 1",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-j-1.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-j-1u",
+   "version": 2,
+   "typ": 44176,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut J 1 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-j-1u.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-j-1o",
+   "version": 2,
+   "typ": 44177,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut J 1 Top",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-j-1o.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-j-2",
+   "version": 2,
+   "typ": 44178,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis J 2",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-j-2.json"
+  },
+  {
+   "id": "wehr-sode-torhaus-gitter-zu-j-2u",
+   "version": 2,
+   "typ": 44179,
+   "kat": "einrichtung",
+   "name": "Turf Portcullis Shut J 2 Low",
+   "status": "uebernommen",
+   "datei": "obj/wehr-sode-torhaus-gitter-zu-j-2u.json"
   }
  ]
 }
