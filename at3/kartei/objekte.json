@@ -69186,6 +69186,60 @@
    "name": "Nehet Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-nehet-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-zerreth-vorn",
+   "version": 1,
+   "typ": 42150,
+   "kat": "anlage",
+   "name": "Great Toll of Zerreth",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-zerreth-vorn.json"
+  },
+  {
+   "id": "hauptstadt-zerreth-hinten",
+   "version": 1,
+   "typ": 42151,
+   "kat": "anlage",
+   "name": "Great Toll of Zerreth N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-zerreth-hinten.json"
+  },
+  {
+   "id": "hauptstadt-zerreth-vorn-i",
+   "version": 1,
+   "typ": 42152,
+   "kat": "anlage",
+   "name": "Great Toll of Zerreth E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-zerreth-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-zerreth-hinten-i",
+   "version": 1,
+   "typ": 42153,
+   "kat": "anlage",
+   "name": "Great Toll of Zerreth W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-zerreth-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-zerreth-banner-ohne",
+   "version": 1,
+   "typ": 42154,
+   "kat": "anlage",
+   "name": "Zerreth Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-zerreth-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-zerreth-banner-ohne-i",
+   "version": 1,
+   "typ": 42155,
+   "kat": "anlage",
+   "name": "Zerreth Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-zerreth-banner-ohne-i.json"
   }
  ]
 }
