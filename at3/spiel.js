@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='061a1e80', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='4631cb2f', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -78,7 +78,7 @@ function karteZeigen(e){var cv=$('boden'),r=cv.getBoundingClientRect(),x=(e.clie
 function objektKarte(id,ersatz){var k=$('karte'),name=OBJTXT[id+'.name']||id,info=OBJTXT[id+'.info']||'';
  k.innerHTML=ersatz?'<b>'+esc(t('spiel.ersatzName'))+': '+esc(name)+'</b><br>'+esc(t('spiel.ersatzInfo')):'<b>'+esc(name)+'</b><br>'+esc(info);
  window.AT3SPIEL.angetippt=id;
- if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);showKarte(id);rennKarte(id);tsKarte(id);grubeKarte(id);halleKarte(id);badKarte(id)}      // N12i2a, N12k2c1, N12k1c, N12k5c
+ if(ersatz){sprich(t('spiel.ersatzName')+': '+name+'.'+(ersatzGesagt?'':' '+t('spiel.ersatzInfo')));ersatzGesagt=true}else sprich(name+'. '+info);fwKarte(id);showKarte(id);rennKarte(id);tsKarte(id);grubeKarte(id);halleKarte(id);badKarte(id)}      // N12i2a, N12k2c1, N12k1c, N12k5c
 // ── N12k2c1 Hunderennen (rennen.js im Weltkern, Frage 'rennen'; rennhunde.js hier: Hunde auf der Karte, Rennhundkarte, Objektkarte des Dog Track). Erst geladen,
 // wenn eine Rennbahn im Komplettbau steht. AT3SPIEL.rennFrage nur für Tests. Notausschalter ?n12k2c=0 ──
 var N12K2C_AUS=/[?&]n12k2c=0/.test(location.search), RH_START=false;
@@ -478,6 +478,18 @@ var TU_AUS=/[?&]n18c4=0|[?&]n18a=0/.test(location.search), TU_O=null, TU_L=null;
 function tuLaden(){if(TU_AUS)return Promise.reject(new Error('aus'));return TU_L||(TU_L=skript('parkturnier-ui.js','AT3PARKTURNIERUI').then(function(){return window.AT3PARKTURNIERUI.laden(holeJson)}).catch(function(e){TU_L=null;throw e}))}
 function tuMeld(){var U=GLAD&&GLAD.tu;if(TU_AUS||!U||U.aus||!(U.t||U.letzt||window.AT3PARKTURNIERUI))return;      // N18c4
  tuLaden().then(function(){TU_O=TU_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}};window.AT3PARKTURNIERUI.melden(GLAD,TU_O)},function(e){console.warn('Park tournament:',e)})}
+// B19 Teil C: Freiwillige aus dem Publikum (freiwillige-ui.js, Texte sprache/freiwillige-en.json): Fenster „Liquid Courage“ (Knopf in den Karten von Beer Tent/Wine Stall,
+// Fighting Pit, Theater und Arena), Zeile in der Gästekarte. Erst geladen, wenn die Meldung fw liefert (GLAD.fw oder Parkbericht/Parkbetrieb). Notausschalter ?b19=0
+var FW_AUS=/[?&]b19=0/.test(location.search), FW_L=null;
+function fwDaten(){var pb=GLAD&&GLAD.arena&&GLAD.arena.pb;return FW_AUS||!GLAD?null:GLAD.fw||pb&&(pb.fw||pb.betrieb&&pb.betrieb.fw)||null}
+function fwLaden(){if(FW_AUS)return Promise.reject(new Error('aus'));return FW_L||(FW_L=skript('freiwillige-ui.js','AT3FREIWILLIGEUI').then(function(){return window.AT3FREIWILLIGEUI.laden(holeJson)}).catch(function(e){FW_L=null;throw e}))}
+function fwMeld(){var d=fwDaten();if(d)fwLaden().then(function(U){U.neu(d)},function(e){console.warn('Liquid Courage:',e)})}
+function fwKnopf(){return !fwDaten()?'':'<br><button type="button" class="knopf klein" id="fwKnopf">'+esc(window.AT3FREIWILLIGEUI?window.AT3FREIWILLIGEUI.knopf():'Liquid Courage')+'</button>'}
+function fwKarte(id){if(/^(stall-(beer|wine)|fighting-pit(-ost|-nord|-west)?|theater-(vorn|hinten)(-i)?)$/.test(id)&&fwDaten())$('karte').insertAdjacentHTML('beforeend',fwKnopf())}
+function fwBesucher(k){if(FW_AUS||!fwDaten()||k.id<0x40000000||!KERN||!KERN.leute)return;var d=fwDaten(),gid=k.id&0x3fffffff,g=d.gs&&d.gs[gid];      // Gast (Nummer im Parkbetrieb): aus der Meldung (gs) oder Frage 'fw' an den Weltkern
+ Promise.all([fwLaden(),g?{gast:{ang:g[0],pegel:g[1],wartet:g[2]}}:KERN.leute({frage:'fw',gid:gid})]).then(function(r){var z=r[1]&&r[1].gast&&r[0].gastZeile(r[1].gast),e=$('besZeile');
+  if(z&&e&&window.AT3SPIEL.angetippt==='besucher:'+k.id&&!$('fwZeile'))e.insertAdjacentHTML('afterend','<br><span class="leise" id="fwZeile">'+esc(z)+'</span>')},function(){})}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='fwKnopf')fwLaden().then(function(U){return U.oeffnen({befehl:function(a,w){KERN.befehl(a,w)},daten:fwDaten,json:holeJson,nach:$('feld'),sprich:sprich})}).catch(function(x){console.warn('Liquid Courage:',x)})});
 function leuteOeffnen(o){if(!FA_AUS&&GLAD&&GLAD.fa&&!GLAD.fa.aus)o.fa={laden:faLaden,befehl:function(w){return KERN.befehl('fremdKampf',w)}};      // N18c5
  (LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
@@ -781,7 +793,7 @@ var l=[];
 // B8 Buden mit Ware, Wettbude, Zulauf (budenbetrieb.js): Preisfrage, Zeilen in Goods, Karte einer Bude; erst geladen, wenn der Park Buden mit Vorrat meldet. Notausschalter ?b8=0
 function budenNeu(bu){skript('budenbetrieb.js','AT3BUDEN').then(function(B){B=window.AT3BUDEN;B.hole(holeJson);if(N12B2)B.frage(bu,KERN,KARTE)}).catch(function(){})}
 function budenKarte(e){var bu=WAREN&&WAREN.ek&&WAREN.ek.bu,i=e.info;if(!bu||!window.AT3BUDEN||!i||!i.kb||i.haus||i.baustelle!=null)return false;var kb=window.AT3SPIEL.komplett,A=[];
- if(kb&&kb.bauten)kb.bauten.forEach(function(b,n){if(b.id===i.id)A.push(n)});var r=window.AT3BUDEN.karte(bu,i.id,A);if(!r)return false;window.AT3SPIEL.angetippt='bude:'+i.id;$('karte').innerHTML=r.html;sprich(r.text);return true}
+ if(kb&&kb.bauten)kb.bauten.forEach(function(b,n){if(b.id===i.id)A.push(n)});var r=window.AT3BUDEN.karte(bu,i.id,A);if(!r)return false;window.AT3SPIEL.angetippt='bude:'+i.id;$('karte').innerHTML=r.html;fwKarte(i.id);sprich(r.text);return true}      // B19: Liquid Courage
 function beiWaren(d){WAREN=d.meld||null;if(WAREN&&WAREN.ek)einkaufMarkt(WAREN.ek);if(WAREN&&WAREN.ek&&WAREN.ek.bu)budenNeu(WAREN.ek.bu);if(WAREN&&WAREN.ek&&WAREN.ek.hk&&!window.AT3KONTOR)skript('handelskontor.js','AT3KONTOR').then(function(){window.AT3KONTOR.hole(holeJson)}).catch(function(){});      // B10
  if(WAREN&&WAREN.apo&&window.AT3APOUI)window.AT3APOUI.neu(WAREN.apo,KERN,KARTE);      // N15e3a: Apotheke
  window.AT3SPIEL.waren=WAREN;var k=$('warenKnopf');k.disabled=!(WAREN&&WAREN.an);if(k.disabled)$('warenLeiste').hidden=true;if(!$('warenLeiste').hidden)warenZeigen();plZeigen()}
@@ -1034,7 +1046,7 @@ function sb8Hinweis(){if(SB8.an||PT_AUS||KB_AUS||!GLAD||!GLAD.bauhuette||!GLAD.p
  $('sb8Knopf').onclick=function(){if(KARTE)KARTE.geh(x,y,0);ptOeffnen()}}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
- angMeld();hzMeld();faMeld();tuMeld();      // N18c4      // N18c5      // N10c2b1      // N10b2
+ angMeld();hzMeld();faMeld();tuMeld();fwMeld();      // B19      // N18c4      // N18c5      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});if(GLAD&&GLAD.bauhuette)sb8Pruef();      // N12f2c: Bauhütte steht → Plantisch laden
@@ -1094,7 +1106,7 @@ function besucherInfo(k){var B=GLAD&&GLAD.arena&&GLAD.arena.bes,her=B&&B.her&&B.
  var st=t('bes.stand.'+BES_STAND[k.typ%20]);if(k.id>=0x40000000)return tsBes(k,bdBes(k,smBes(k,tfBes(k,{name:name,stand:st,ort:'',zeile:t('bes.gast.zeile',{stand:st}),zust:t('bes.gast.zust.'+(k.st===1?1:2)),gast:1}))));      // N12k3c2: Pfleger und Gaffer der Tierschau      // N12k5c: Rolle in der Halle      // SB1b: Parkgast (parkgaeste.js)      // N12k4c1: Bad und Massage
  return{name:name,stand:st,ort:her[1],zeile:her[1]?t('bes.zeile',{stand:st,ort:her[1]}):t('bes.zeileOhne',{stand:st}),zust:t('bes.zust.'+k.st)}}
 function besucherKarte(k){var I=besucherInfo(k),R=redeBes(k,I),rs=redeHtml(R);var zz=I.gast&&!/[?&]bw7=0/.test(location.search)&&window.AT3GEREDE&&!AT3GEREDE.TAUS&&I.zust===t('bes.gast.zust.'+(k.st===1?1:2))?'':I.zust;      // BW7: die feste Parkgast-Zeile („Strolling the park.“) entfällt, wenn „Doing now“ (BW6) darunter steht
- $('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span>'+(zz?'<br><span class="leise">'+esc(zz)+'</span>':'')+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);      // N14b2
+ $('karte').innerHTML='<b id="besName">'+esc(I.name)+'</b><br><span id="besZeile">'+esc(I.zeile)+'</span>'+(zz?'<br><span class="leise">'+esc(zz)+'</span>':'')+(rs?'<br>'+rs:'')+lgKnopf()+faustKnopf('b',k);lgBesucher(k);fwBesucher(k);      // B19      // N14b2
  window.AT3SPIEL.angetippt='besucher:'+k.id;window.AT3SPIEL.besucherKarte=Object.assign({},k,I,{rede:R?R.s:''});var nk=nahBes(k,I,R);if((!R||R.s||!redeGeht())&&!(nk&&R&&R.s))sprich(R&&R.s?I.name+'. '+R.s:I.name+'. '+I.zeile+'. '+I.zust);      // GS3b: mit Nahaufnahme spricht die Person ihren Satz selbst
  if(R&&!R.s)redeLaden().then(function(ok){if(ok&&window.AT3SPIEL.angetippt==='besucher:'+k.id)besucherKarte(k)})}      // N14a: beim ersten Antippen Sätze nachladen
 // ── N14b1 The Crowd Ledger (crowdledger.js, Texte sprache/ledger-en.json, beides erst beim ersten Öffnen bzw. Antippen geladen): Liste aller Besucher mit Person aus
@@ -1311,7 +1323,7 @@ function arenaKarte(still){var A=GLAD&&GLAD.arena,e=$('karte'),info=OBJTXT['aren
  if(SB25_AN&&A.gross&&A.anlage&&(T?T.vs:!A.anlage.offen))h+='<br><span class="schlecht">'+esc(sb25Zeile(A,T))+'</span>';      // SB25: Hinweis beim Buchen, Verschiebung beim Termin
  if(A.gefallen)h+='<br><span class="leise">'+esc(t('arena.gefallen.zahl',{n:A.gefallen}))+'</span>';
  if(A.gross&&A.anlage&&!A.anlage.offen){asvLaden();if(ASV)h+=ASV.knopf(A.anlage)}      // N12gb: Anschluss vorschlagen
- if(A.gross)h+=lgKnopf();      // N14b1: The Crowd Ledger
+ if(A.gross)h+=lgKnopf()+fwKnopf();      // N14b1: The Crowd Ledger      // B19: Liquid Courage
  if(A.gross&&A.pb)h+=pbHtml(A.pb);      // N12g2: Parkbericht und Vorschlag des Baumeisters (bis N12f2c hier statt am Plantisch)
  e.innerHTML=h;lwMalen(e);if(ASV)ASV.binden(e);[].forEach.call(e.querySelectorAll('[data-arena]'),function(b){b.disabled=ARENA_OFFEN;b.onclick=function(){var w=b.dataset.arena;if(w==='absage'){KERN.befehl('arenaAbsage',{id:T.id});return}if(w==='ergebnis'){arenaNurErgebnis();return}arenaFenster(w)}});
  if(!still)sprich(t('arena.titel')+'. '+(T?t('arena.termin.kurz',{tag:T.tag+1}):t('arena.frei')))}

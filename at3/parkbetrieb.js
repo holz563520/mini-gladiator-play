@@ -57,6 +57,10 @@ function VZM(){if(/[?&]n15e4c=0/.test(root.location&&root.location.search||''))r
  if(typeof root.importScripts==='function'){try{root.importScripts('vicezelt.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3VICEZELT||null}      // N15e4c: Vice Tent und Mutmacher
 function BUD(){if(/[?&]b8=0/.test(root.location&&root.location.search||''))return null;if(root.AT3BUDEN)return root.AT3BUDEN;if(typeof module!=='undefined'&&module.exports)return require('./budenbetrieb.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('budenbetrieb.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3BUDEN||null}      // B8: Buden mit Ware, Wettbude, Zulauf
+// B19 Teil A: Freiwillige (freiwillige.js, erst geladen, wenn Kampfgrube oder Theater und Beer Tent oder Wine Stall im Park stehen). Notausschalter ?b19=0
+function FWV(){if(/[?&]b19=0/.test(root.location&&root.location.search||''))return null;if(root.AT3FREIWILLIGE)return root.AT3FREIWILLIGE;if(typeof module!=='undefined'&&module.exports)return require('./freiwillige.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('freiwillige.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3FREIWILLIGE||null}
+function fwBereit(z,P){var B=z.kb.bauten;return P.attr.some(function(a){return B[a].id==='fighting-pit'||B[a].id==='park-theatre'})&&P.bud.trinken.some(function(a){return B[a].id==='stall-beer'||B[a].id==='stall-wine'})}
 function GR(id){var E=EBU();return E&&E.GRUPPE?E.GRUPPE[id]||null:null}
 function h100(seed,id,s){var h=2166136261,i,t=seed+':'+id+':'+s;for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function nulZ(){return{gaeste:0,eintritt:0,attr:0,essen:0,trinken:0,latrine:0,gold:0}}
@@ -101,7 +105,7 @@ function schritt(z){if(AUS||z.tick%SEK||!z.kb||!z.kb.stufe)return;var t=z.pbt;
   if(g[5]>=0&&P.attr.indexOf(g[5])<0)g[5]=-1;      // Attraktion weg (versetzt, abgerissen)
   if(g[5]>=0&&z.tick-g[6]>=Q_WARTE)murr(z,t,g,Q_);
   if(!(g[3]&F_HU)&&p>=40){g[3]|=F_HU;if(h100(seed,g[0],'h')%100<P_HUNGER){var be=bude(t,P.bud.essen,z);if(be>=0)kasse(t,'essen',ESSEN_PREIS);else if(be===-1)murr(z,t,g,HU)}}
-  if(!(g[3]&F_DU)&&p>=55){g[3]|=F_DU;if(h100(seed,g[0],'u')%100<P_DURST){var bt=bude(t,P.bud.trinken,z);if(bt>=0)kasse(t,'trinken',TRINKEN_PREIS);else if(bt===-1)murr(z,t,g,DU)}}
+  if(!(g[3]&F_DU)&&p>=55){g[3]|=F_DU;if(h100(seed,g[0],'u')%100<P_DURST){var bt=bude(t,P.bud.trinken,z);if(bt>=0){kasse(t,'trinken',TRINKEN_PREIS);if(t.fw&&FWV())FWV().trinkt(z,g[0],bt)}else if(bt===-1)murr(z,t,g,DU)}}
   if(!(g[3]&F_LA)&&p>=75){g[3]|=F_LA;if(h100(seed,g[0],'l')%100<P_LATRINE){if(bude(t,P.bud.latrine)>=0)kasse(t,'latrine',LATRINE_PREIS);else murr(z,t,g,LA)}}
   if(BX&&P.mehr.length&&!(g[3]&F_X)&&p>=70){g[3]|=F_X;var xa=BX.wahl(z,P,g[0]);if(xa>=0&&(t.kd[xa]|0)<KUNDEN_TAG){t.kd[xa]=(t.kd[xa]|0)+1;var px=BX.mehr(z,xa,g[0]);if(px>0){t.heute.gold+=px;t.ges.gold+=px;t.offen+=px}}}      // B8: Andenken, Wahrsagerin, Quacksalber, Wettbude
   if(P.apo.length&&!(g[3]&F_AP)&&p>=65){g[3]|=F_AP;var AP=APO();if(AP&&z.apo&&h100(seed,g[0],'m')%100<AP.THEKE_P&&bude(t,P.apo)>=0){var pa=AP.theke(z,g[0]);if(pa>0){t.heute.gold+=pa;t.ges.gold+=pa;t.offen+=pa}}}      // N15e3b: Medizin an der Theke
@@ -114,6 +118,7 @@ function schritt(z){if(AUS||z.tick%SEK||!z.kb||!z.kb.stufe)return;var t=z.pbt;
  if((t.th||P.attr.some(function(a){return istTh(z,a)}))&&THS())THS().schritt(z,t,P);      // N12i2a: Shows im Theater
  if((t.rn||P.attr.some(function(a){return istRb(z,a)}))&&RNN())RNN().schritt(z,t,P);      // N12k2c1: Hunderennen
  if((t.kg||P.attr.some(function(a){return istKg(z,a)}))&&KGB())KGB().schritt(z,t,P);      // N12k1c: Kämpfe in der Kampfgrube
+ if((t.fw||fwBereit(z,P))&&FWV())FWV().schritt(z,P);      // B19: Anwerber an Beer Tent und Wine Stall
  // Kasse sammeln, Meldung bündeln
  if(z.tick-t.zl>=ZAHLTAKT){t.zl=z.tick;if(t.offen){if(!z.bau&&root.AT3BAU)z.bau=root.AT3BAU.neu();if(z.bau){z.bau.gold=Math.min(MAX_GOLD,z.bau.gold+t.offen);z.bau.zaehler++}t.offen=0}
   t.zaehler++;if(z.gla)z.gla.zaehler++}}
@@ -121,15 +126,15 @@ function suche(t,id){for(var i=0;i<t.v.length;i+=V)if(t.v[i]===id)return i;retur
 
 // ── An das Spiel (über parkbericht.js kurz → Arena-Meldung → Plantisch) ──
 function kurz(z){var t=z&&z.pbt;if(AUS||!t)return null;var P=park(z),Q=0;Object.keys(t.q).forEach(function(k){Q+=t.q[k].length});
- return{offen:P.fertig>0?1:0,ziel:ziel(z,P),da:t.v.length/V,schlange:Q,heute:Object.assign({},t.heute),gestern:t.gestern?Object.assign({tag:t.gestern.tag},t.gestern.z):null,ges:Object.assign({},t.ges),
-  preise:{eintritt:EINTRITT,attr:ATTR_PREIS,essen:ESSEN_PREIS,trinken:TRINKEN_PREIS,latrine:LATRINE_PREIS},show:t.th&&THS()?THS().kurz(z):null,grube:t.kg&&KGB()?KGB().kurz(z):null}}      // N12i2a: show, N12k1c: grube
+ var r={offen:P.fertig>0?1:0,ziel:ziel(z,P),da:t.v.length/V,schlange:Q,heute:Object.assign({},t.heute),gestern:t.gestern?Object.assign({tag:t.gestern.tag},t.gestern.z):null,ges:Object.assign({},t.ges),
+  preise:{eintritt:EINTRITT,attr:ATTR_PREIS,essen:ESSEN_PREIS,trinken:TRINKEN_PREIS,latrine:LATRINE_PREIS},show:t.th&&THS()?THS().kurz(z):null,grube:t.kg&&KGB()?KGB().kurz(z):null};if(t.fw&&FWV())r.fw=FWV().kurz(z);return r}      // B19: fw      // N12i2a: show, N12k1c: grube
 
 // ── Spielstand (streng geprüft; kaputt = verworfen, das Spiel lädt trotzdem) ──
 var FELDER=['gaeste','eintritt','attr','essen','trinken','latrine','gold'];
 function zArr(s){return FELDER.map(function(f){return s[f]})}
 function arrZ(a){var s=nulZ();FELDER.forEach(function(f,i){s[f]=a[i]});return s}
 function stand(t){if(!t)return null;var q=[];Object.keys(t.q).forEach(function(k){if(t.q[k].length)q.push([+k].concat(t.q[k]))});var kd=[];Object.keys(t.kd).forEach(function(k){kd.push(+k,t.kd[k])});
- return{format:STAND,n:t.n,acc:t.acc,tag:t.tag,v:t.v.slice(),q:q,kd:kd,heute:zArr(t.heute),gestern:t.gestern?[t.gestern.tag].concat(zArr(t.gestern.z)):null,ges:zArr(t.ges),offen:t.offen,zl:t.zl,th:t.th&&THS()?THS().stand(t.th):undefined,rn:t.rn&&RNN()?RNN().stand(t.rn):undefined,kg:t.kg&&KGB()?KGB().stand(t.kg):undefined,tf:t.tf&&TFB()?TFB().stand(t.tf):undefined,bd:t.bd&&BDB()?BDB().stand(t.bd):undefined,bu:t.bu&&BUD()?BUD().stand(t.bu):undefined}}      // B8: bu      // N12k4c1: bd      // N12k5c: tf      // N12k1c: kg      // N12k2c1: rn      // N12i2a: th
+ return{format:STAND,n:t.n,acc:t.acc,tag:t.tag,v:t.v.slice(),q:q,kd:kd,heute:zArr(t.heute),gestern:t.gestern?[t.gestern.tag].concat(zArr(t.gestern.z)):null,ges:zArr(t.ges),offen:t.offen,zl:t.zl,th:t.th&&THS()?THS().stand(t.th):undefined,rn:t.rn&&RNN()?RNN().stand(t.rn):undefined,kg:t.kg&&KGB()?KGB().stand(t.kg):undefined,tf:t.tf&&TFB()?TFB().stand(t.tf):undefined,bd:t.bd&&BDB()?BDB().stand(t.bd):undefined,bu:t.bu&&BUD()?BUD().stand(t.bu):undefined,fw:t.fw&&FWV()?FWV().stand(t.fw):undefined}}      // B19: fw      // B8: bu      // N12k4c1: bd      // N12k5c: tf      // N12k1c: kg      // N12k2c1: rn      // N12i2a: th
 function G(v,a,c){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=c}
 function Lz(a,n){return Array.isArray(a)&&a.length===n&&a.every(function(v){return G(v,0,M31)})}
 function ausStand(d){if(!d||d.format!==STAND||!G(d.n,1,M31)||!G(d.acc,0,M31)||!G(d.tag,-1,M31)||!G(d.offen,0,MAX_GOLD)||!G(d.zl,0,M31))return null;
@@ -138,8 +143,8 @@ function ausStand(d){if(!d||d.format!==STAND||!G(d.n,1,M31)||!G(d.acc,0,M31)||!G
  if(!Array.isArray(d.q)||d.q.length>255||!d.q.every(function(e){return Array.isArray(e)&&e.length>=2&&e.length<=FASST+1&&e.every(function(v,i){return i?G(v,1,M31):G(v,0,255)})}))return null;
  if(!Array.isArray(d.kd)||d.kd.length%2||d.kd.length>512||!d.kd.every(function(v){return G(v,0,M31)}))return null;
  var t=neu(),i;t.n=d.n;t.acc=d.acc;t.tag=d.tag;t.v=d.v.slice();t.offen=d.offen;t.zl=d.zl;t.heute=arrZ(d.heute);t.ges=arrZ(d.ges);
- t.gestern=d.gestern?{tag:d.gestern[0],z:arrZ(d.gestern.slice(1))}:null;d.q.forEach(function(e){t.q[e[0]]=e.slice(1)});for(i=0;i<d.kd.length;i+=2)t.kd[d.kd[i]]=d.kd[i+1];if(d.th&&THS())t.th=THS().ausStand(d.th)||undefined;if(d.rn&&RNN())t.rn=RNN().ausStand(d.rn)||undefined;if(d.kg&&KGB())t.kg=KGB().ausStand(d.kg)||undefined;if(d.tf&&TFB())t.tf=TFB().ausStand(d.tf)||undefined;if(d.bd&&BDB())t.bd=BDB().ausStand(d.bd)||undefined;if(d.bu&&BUD())t.bu=BUD().ausStand(d.bu)||undefined;return t}      // B8      // N12k4c1      // N12k5c      // N12i2a: kaputte Shows beginnen neu
-function abdruck(t,f){f(-2101);f(t.n);f(t.acc);f(t.tag);f(t.offen);f(t.ges.gold);f(t.ges.gaeste);for(var i=0;i<t.v.length;i++)f(t.v[i]);if(t.th&&THS())THS().abdruck(t.th,f);if(t.rn&&RNN())RNN().abdruck(t.rn,f);if(t.kg&&KGB())KGB().abdruck(t.kg,f);if(t.tf&&TFB())TFB().abdruck(t.tf,f);if(t.bd&&BDB())BDB().abdruck(t.bd,f);if(t.bu&&BUD())BUD().abdruck(t.bu,f)}      // B8      // N12k4c1      // N12k5c      // N12i2a, N12k1c
+ t.gestern=d.gestern?{tag:d.gestern[0],z:arrZ(d.gestern.slice(1))}:null;d.q.forEach(function(e){t.q[e[0]]=e.slice(1)});for(i=0;i<d.kd.length;i+=2)t.kd[d.kd[i]]=d.kd[i+1];if(d.th&&THS())t.th=THS().ausStand(d.th)||undefined;if(d.rn&&RNN())t.rn=RNN().ausStand(d.rn)||undefined;if(d.kg&&KGB())t.kg=KGB().ausStand(d.kg)||undefined;if(d.tf&&TFB())t.tf=TFB().ausStand(d.tf)||undefined;if(d.bd&&BDB())t.bd=BDB().ausStand(d.bd)||undefined;if(d.bu&&BUD())t.bu=BUD().ausStand(d.bu)||undefined;if(d.fw&&FWV())t.fw=FWV().ausStand(d.fw)||undefined;return t}      // B19      // B8      // N12k4c1      // N12k5c      // N12i2a: kaputte Shows beginnen neu
+function abdruck(t,f){f(-2101);f(t.n);f(t.acc);f(t.tag);f(t.offen);f(t.ges.gold);f(t.ges.gaeste);for(var i=0;i<t.v.length;i++)f(t.v[i]);if(t.th&&THS())THS().abdruck(t.th,f);if(t.rn&&RNN())RNN().abdruck(t.rn,f);if(t.kg&&KGB())KGB().abdruck(t.kg,f);if(t.tf&&TFB())TFB().abdruck(t.tf,f);if(t.bd&&BDB())BDB().abdruck(t.bd,f);if(t.bu&&BUD())BUD().abdruck(t.bu,f);if(t.fw&&FWV())FWV().abdruck(t.fw,f)}      // B19      // B8      // N12k4c1      // N12k5c      // N12i2a, N12k1c
 
 // B8: Buden einmal je Spieltag versorgen (einkauf.js), Gewinn der Wettkasse in die Parkkasse. Gibt die Kosten der Ware zurück
 function budenTag(z){var BX=BUD(),t=z.pbt,P;if(AUS||!BX||!BX.aktiv(z)||!z.kb.stufe)return 0;P=park(z);if(t.bu){var g=BX.wettkasse(t.bu);if(g){t.heute.gold+=g;t.ges.gold+=g;t.offen+=g}}

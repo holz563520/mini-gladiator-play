@@ -25,5 +25,6 @@
  "erg.3": "Nobody came. The actors bowed to the empty benches anyway.",
  "letzt.1": "Last show, {stueck}: applause from {n}, {gold} gold in the hat, mood {laune}.",
  "letzt.2": "Last show, {stueck}: rotten fruit from {n}, {gold} gold to scrub the stage, mood {laune}.",
- "letzt.3": "Last show, {stueck}: played to an empty house. The actors were relieved."
+ "letzt.3": "Last show, {stueck}: played to an empty house. The actors were relieved.",
+ "fw": "Tonight's volunteer: {name} of {ort}. Signed up between his fourth and fifth beer."
 }

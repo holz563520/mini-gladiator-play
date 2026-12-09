@@ -334,6 +334,22 @@
    "Breathe in. That will do.",
    "Thank you, {name}. You have been a wonderful audience.",
    "Do not worry. I have never missed. Not completely."
+  ],
+  "holzbeil": [
+   "Huh. Props gave me the wooden one again.",
+   "Wooden axe. Union rules for volunteers.",
+   "Oak. Very dramatic. Not very sharp.",
+   "He fainted. From a stick. Professionals, these people.",
+   "Blunt as the reviews. He'll live.",
+   "Rehearsal axe! Somebody owes me a real one."
+  ],
+  "freibier": [
+   "Our hero, {name}! Free beer for the fainting champion!",
+   "He lives! Put him back in the seats, with a beer!",
+   "Give {name} a pint. He earned it lying down.",
+   "Applause for {name}, pride of {ort}! Carry him gently.",
+   "Free beer, {name}! Same time next week?",
+   "{ort} will hear of this. Briefly."
   ]
  }
 }

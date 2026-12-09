@@ -15,6 +15,8 @@
 // N12i2c1: Länge je Stück (SHOW_S wie theatershow.js), Volunteer Execution als lange Nummer aus einem Ablauf (ABLAUF, langBuch) mit Sprechzeilen (rede) aus
 // sprache/theaterbuehne-en.json, feste satirische Namen; Sprechblasen im Rattenpergament auf Karte, First Person (fpBlasen, eigene Leinwand) und in der Bühnen-Probe,
 // je Zeile einmal vorgezeichnet und gemerkt (höchstens 40), nur über Sprechenden, die zu sehen sind. Notausschalter Blasen ?blasen=0.
+// B19 Teil B: Ist der Freiwillige angeworben und überlebt er (theatershow.js meldet fw.ueb), endet die Volunteer Execution anders: das Beil ist aus Holz, er fällt in Ohnmacht,
+// das Publikum lacht, er torkelt mit Freibier ab (Zeilen holzbeil, freibier). Bei echtem Tod und ohne angeworbenen Freiwilligen alles wie N12i2c2.
 (function(root){
 'use strict';
 var AUS=/[?&](n12i2b|n12i2)=0/.test(root.location&&root.location.search||'');
@@ -73,6 +75,8 @@ var TUEREN=[3,6];
 function tuer(a){return Math.abs(a-TUEREN[0])<Math.abs(a-TUEREN[1])?TUEREN[0]:TUEREN[1]}
 // Stationen nach der Show: erg 1 Applaus (zwei Verbeugungen), 2 Obst (ducken, weg), sonst ratlos stehen; Auslass: alle ab, Liegende werden gezogen. ab = Abstand zum Ausgang, damit niemand ineinander läuft
 function schluss(F,erg,i,st){var T_SHOW=tS(st),T_REAKT=tR(st),S=F.s,l=S[S.length-1],a=l[1],b=l[2],L=[];
+ if(F.ohn){var dd=tuer(a);return[[T_SHOW,a,b,'l',l[4]],[T_SHOW+2.4,a,b,'h',0],[T_SHOW+3.2,a,b,'s',0],[T_SHOW+3.4,a,b,'j',0],[T_REAKT-.4,a,b,'s',0],
+  [T_REAKT+.6,a+(dd-a)*.35,b-.3,'s',0],[T_REAKT+1.6,a+(dd-a)*.7,b+.15,'s',0],[T_REAKT+2.8,dd,TUER,'s',0],[T_REAKT+3.2,dd,TUER,'x',0]]}      // B19: wacht auf, hüpft vor Freude, torkelt im Zickzack ab
  if(F.tot){var d=tuer(a),z=T_REAKT+1.2+i*.3;return[[T_SHOW,a,b,'l',l[4]],[z,a,b,'l',l[4]],[z+1.8,d,TUER,'x',0]]}
  var lag=l[3]==='l',t=tuer(a),x=i*.35;
  if(erg===1)L=[[T_SHOW+.2,a,b,lag?'h':'s',0],[T_SHOW+1.2+x/2,a,b,'h',0],[T_SHOW+2.1+x/2,a,b,'s',0],[T_SHOW+3.2+x/2,a,b,'h',0],[T_SHOW+4.1+x/2,a,b,'s',0],[T_REAKT+x,a,b,'s',0],[T_REAKT+2+x,t,TUER,'x',0]];
@@ -90,7 +94,7 @@ function stirbt(st,F,va){if(st==='comedy')return F.r==='dicker'&&va===0;if(st===
 function buch(st,erg,va,nr,a){va=va|0;var G=ABLAUF[st]?gastInfo(a,nr|0):null,k=st+erg+':'+va+(ABLAUF[st]?':'+(nr|0)+(G?':'+G.sig:''):'');if(BUCH[k])return BUCH[k];var LB=ABLAUF[st]?langBuch(st,nr|0,G):null,S=LB?LB.F:STUECK[st];if(!S)return[];      // N12i2c2: Buch erst bauen, wenn nicht gemerkt; je echtem Gast eigenes Buch
  if(LB&&++BUCH_N>24){BUCH={};BUCH_N=0}      // lange Stücke: je Vorstellung ein Buch, höchstens 24 gemerkt
  var S2=S.map(function(F){if(!stirbt(st,F,va)||F.tot)return F;var i=0;while(i<F.s.length&&F.s[i][3]!=='l')i++;return{r:F.r,v:F.v,tot:1,s:F.s.slice(0,i+1)}});      // die Keule war zu viel / der Rächer steht nicht mehr auf
- var L=S2.map(function(F,i){var Z={r:F.r,v:F.v,s:F.s.concat(schluss(F,erg,i,st))};if(F.tot){var j=0;while(j<F.s.length&&F.s[j][3]!=='l')j++;var q=F.s[j]||F.s[F.s.length-1];
+ var L=S2.map(function(F,i){var Z={r:F.r,v:F.v,s:F.s.concat(schluss(F,erg,i,st))};if(F.ohn)Z.ohn=1;if(F.tot){var j=0;while(j<F.s.length&&F.s[j][3]!=='l')j++;var q=F.s[j]||F.s[F.s.length-1];
    Z.tod={t:q[0],a:q[1],b:q[2],art:TOD[st]&&TOD[st][F.r]||'stich',blick:q[4]}}return Z}),n=0;S2.forEach(function(F){if(F.tot)L.push(knecht(F,n++,st))});L.rede=LB?LB.R:[];return BUCH[k]=L}
 function hoehe(b){return b>=CB?BZ:b<=CB-.5?OZ:OZ+(BZ-OZ)*(b-CB+.5)/.5}
 // Alle Figuren zur Sekunde t: [{r, v, a, b, z, pose, f, da, db, geht}]; nr = Nummer der Vorstellung (Gesicht), erg = Reaktion (0 noch unbekannt)
@@ -130,6 +134,7 @@ var ABLAUF={volunteer:{rollen:['ausrufer','freiwilliger','henker'],tot:'freiwill
 function texte(J){TX=J||null;BUCH={};BUCH_N=0;BLASEN.clear()}
 function zeilen(k){return TX&&TX.zeilen&&TX.zeilen[k]||null}
 function sek(txt){return Math.max(2.4,Math.min(7,1.4+.06*txt.length))}      // Lesezeit einer Zeile
+function sekK(k,nr){var Z=zeilen(k);return Z?Math.min(3.2,sek(Z[wahl(k,nr,0)])):3}      // B19: Schlusszeilen höchstens 3,2 s (die Show endet 8 s nach dem Schlag)
 function hs(s){var h=7;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h%9973}
 // c-te Zeile aus dem Topf k in Vorstellung nr: je Vorstellung eine feste Reihenfolge des Topfs, darum ohne Wiederholung
 function wahl(k,nr,c){var Z=zeilen(k),n=Z?Z.length:3,q=hs(k),I=[];for(var i=0;i<n;i++)I.push(i);I.sort(function(x,y){return zz(nr,x,q)-zz(nr,y,q)||x-y});return I[(c|0)%n]}
@@ -164,7 +169,8 @@ function langBau(st,nr,pause,G,SCH){var A=ABLAUF[st],R=[],W={},T0=tS(st)-SCHLUSS
  var f=T0,H=W.henker,V=W[A.tot],X=W.ausrufer;if(t>f-.5)f=t+.5;
  stelle(H,f,'s',-1);H.a=V.a+.7;H.b=V.b+.05;stelle(H,f+1.6,'s',-1);stelle(H,f+2.2,'w',-1);stelle(H,f+2.8,'s',-1);stelle(V,f+2.6,'l',V.da||-1);
  stelle(X,f+2.6,'u',0);stelle(X,f+3.6,'s',0);stelle(H,f+4.4,'s',0);stelle(H,f+5.2,'h',0);stelle(H,f+6.2,'s',0);
- var F=A.rollen.map(function(r){var x={r:r,s:W[r].s};if(r===A.tot)x.tot=1;if(r==='freiwilliger'&&G&&G.typ!=null)x.v=100+G.typ;return x});return{F:F,R:R,ende:f,t:tl,z:zz2}}
+ var ueb=!!(G&&G.ueb);if(ueb){R.push([f+2.8,f+2.8+sekK('holzbeil',nr),H.n,'holzbeil',wahl('holzbeil',nr,0)]);R.push([f+4.6,f+4.6+sekK('freibier',nr),X.n,'freibier',wahl('freibier',nr,0)])}      // B19: Holzbeil, Ohnmacht, Freibier
+ var F=A.rollen.map(function(r){var x={r:r,s:W[r].s};if(r===A.tot){if(ueb)x.ohn=1;else x.tot=1}if(r==='freiwilliger'&&G&&G.typ!=null)x.v=100+G.typ;return x});return{F:F,R:R,ende:f,t:tl,z:zz2}}
 // Sprechzeilen zur Sekunde t: [{n Figur (−1 = Publikum), r Rolle, k Zeile, i Fassung, t0, t1}]; nach der Show spricht niemand mehr
 function rede(st,t,erg,nr,a){if(!ABLAUF[st]||!(t>=0&&t<tS(st)))return[];var B=buch(st,0,fassung(nr),nr,a),R=B.rede||[],L=[];
  for(var j=0;j<R.length;j++){var q=R[j];if(t>=q[0]&&t<q[1])L.push({n:q[2],r:q[2]<0?'publikum':ABLAUF[st].rollen[q[2]],k:q[3],i:q[4],t0:q[0],t1:q[1]})}return L}
@@ -251,7 +257,7 @@ var SEED=null, GAST_VERSATZ=0;
 function zurueck(d,X,Y){return d===0?[X,Y]:d===1?[Y,X]:d===2?[X,9-Y]:[Y,9-X]}
 function gastAuf(a,nr,fw){var key=a+':'+nr,alt=GI[key];if(alt&&alt.kenn===fw.kenn)return;var T=bauten().filter(function(x){return x.a===a})[0],d=fw.d!=null?fw.d:T?T.d:0;
  var ux=T&&GAST_VERSATZ&&!(T.b.w&1)?.5:0,uy=T&&GAST_VERSATZ&&!(T.b.h&1)?.5:0,P=(fw.W||[]).map(function(p){var q=zurueck(d,p[0]/16-ux,p[1]/16-uy);return[q[0],q[1],p[2]]});if(P.length)P[P.length-1][2]=OZ;
- GI[key]={kenn:fw.kenn,typ:SEED!=null&&fw.typ!=null?fw.typ:null,pfad:P.length>1?P:null,sig:fw.kenn+'/'+(fw.s|0)};var K=Object.keys(GI);if(K.length>8)delete GI[K[0]];
+ GI[key]={kenn:fw.kenn,typ:SEED!=null&&fw.typ!=null?fw.typ:null,pfad:P.length>1?P:null,sig:fw.kenn+'/'+(fw.s|0)+(fw.ueb?'/u':''),ueb:fw.ueb?1:0};      // B19: ueb = überlebt (Holzbeil)var K=Object.keys(GI);if(K.length>8)delete GI[K[0]];
  if(fw.name){GAST[key]={name:fw.name,ort:fw.ort||gast(a,nr).ort};return}
  if(!O||!O.kern||!O.kern.leute)return;if(!GNAME[fw.kenn]){GNAME[fw.kenn]=Promise.all([O.skript?O.skript('herrscher.js','AT3HERRSCHER').catch(function(){return null}):null,O.kern.leute({frage:'ledger',teil:'gast',kenn:fw.kenn})]).then(function(r){
    var g=r[1]&&r[1].gast,H=root.AT3HERRSCHER;return g&&g.p&&H&&H.name?{name:H.name(g.p),ort:g.ort||''}:null}).catch(function(){return null});var GK=Object.keys(GNAME);if(GK.length>16)delete GNAME[GK[0]]}

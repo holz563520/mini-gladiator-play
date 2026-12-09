@@ -77,7 +77,7 @@ function kauf(id){return KAUF.get(id)||null}
 
 // ── Zulauf aus den Orten ──
 function orte(z){var O=z.gla&&z.gla.orte;return O&&O.length?O.slice(0,ORTE):[]}
-function zulauf(z){return aktiv(z)&&z.pbt.bu?z.pbt.bu.zul:100}
+function zulauf(z){var b=aktiv(z)&&z.pbt.bu?z.pbt.bu.zul:100,F=aktiv(z)&&z.pbt.fw?(root.AT3FREIWILLIGE||(typeof module!=='undefined'&&module.exports?require('./freiwillige.js'):null)):null;return F?Math.round(b*F.zulaufPark(z)/100):b}      // B19: Ruf aus den Auftritten der Freiwilligen je Herkunftsort (90–110 %)
 function zulRechnen(z,t){var O=orte(z),s=0,da=0;O.forEach(function(o,i){var x=t.pr[o[0]];if(x&&x.ew>=0){da++;s+=x.ew*(ORTE-i)/ORTE}});if(!da)return;
  t.ew=Math.round(s);t.zul=Math.max(ZUL_MIN,Math.min(ZUL_MAX,Math.round(100+ZUL_JE*Math.log(Math.max(1,s)/ZUL_REF)/Math.LN2)))}
 
