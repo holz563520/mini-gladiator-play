@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ab88f0bd', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='752bad67', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1243,8 +1243,11 @@ function sb6Vor(m){var e=$('bauInfo'),c=window.AT3SPIEL.attBefehl;if(!e)return;
  b.onclick=function(){if(ANL_WZ[BAUW])attTipp({x:m.vor[0],y:m.vor[1]})};e.appendChild(b);window.AT3SPIEL.sb6=m.vor}
 function attText(g){var k='att.grund.'+g;return TXT[k]!=null?t(k):grundText(g)}
 function attZustand(A){return A.offen?t('att.offen',{n:A.schlange}):t('att.zu.'+A.grund)}
-function arenaPause(){arenaTempo=KERN.zustand.tempo;if(arenaTempo)KERN.befehl('tempo',0)}
-function arenaWeiter(){if(arenaTempo)KERN.befehl('tempo',arenaTempo);arenaTempo=0}
+// N18c5-Uhr (09.12.2026): Anhalten gezählt. Fragen und Kampffenster (Heimarena, fremde Arena, Angriff) können sich überlappen;
+// ohne Zählung merkte sich das zweite Anhalten Tempo 0, und die Weltuhr blieb danach für immer stehen. Notausschalter ?uhrzaehl=0.
+var arenaHalt=0,UHR_ZAEHL=!/[?&]uhrzaehl=0/.test(location.search);
+function arenaPause(){if(UHR_ZAEHL&&arenaHalt++>0)return;arenaTempo=KERN.zustand.tempo;if(arenaTempo)KERN.befehl('tempo',0)}
+function arenaWeiter(){if(UHR_ZAEHL){if(arenaHalt<=0)return;if(--arenaHalt>0)return}if(arenaTempo)KERN.befehl('tempo',arenaTempo);arenaTempo=0}
 function arenaMeld(){var A=GLAD&&GLAD.arena,T=A&&A.termin,M=GLAD&&GLAD.meld,m=M&&M[M.length-1];
  if(m&&m.arena&&m.tick!==arenaMeld.letzt){arenaMeld.letzt=m.tick;
   if(m.art==='umzug'){window.AT3SPIEL.gesMeld=m;gesWartet=!!m.warte;if(!m.warte)KARTE.rahmen(null);$('bauInfo').textContent=m.warte?t('ges.umzug.wartet.'+m.warte):m.ab?t(m.ok?'ges.umzug.ab':'ges.nichtsWartet'):m.ok?t('ges.umzug.ok'):attText(m.grund)}      // N12ga
