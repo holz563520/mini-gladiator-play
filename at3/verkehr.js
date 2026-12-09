@@ -22,6 +22,7 @@ function RG(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.ex
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b2b: Einkaufskarawanen des Parks
 function PRR(){return root.AT3PARKREISE||(typeof module!=='undefined'&&module.exports?require('./parkreise.js'):null)}   // N18c2a: Gladiatoren zwischen den Parks
+function PRF(){return root.AT3PARKFRACHT||(typeof module!=='undefined'&&module.exports?require('./parkfracht.js'):null)}   // N18c3: Tiere und Waren zwischen den Parks
 var EK_BIT=128, PARK='your arena';   // N12b2b: Ziel in der Auskunft (Spiel nur Englisch; Name des Parks gibt es noch nicht)
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}
 var WX=614400, ZELLE=4096, ZX=WX/ZELLE, JE=9;
@@ -124,6 +125,7 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS,schiff:aufSee(L)};   // B12: an Bord eines Schiffs
  if(inf&EK_BIT){a.einkauf=true;a.grund='supply';a.gi=1;a.heimName=a.vonName;a.nachName=PARK;a.rueck=false}   // N12b2b: Karawane des Verwalters, unterwegs zum Park
  else if(!(inf&0xF0)&&PRR()&&(e=PRR().verkehr(z,i,kenn))){a.gladiatoren=true;a.grund='arena';a.gi=3;a.heimName=e.vonName||PARK;a.vonName=a.heimName;a.nachName=e.nachName||PARK;a.namen=e.namen;a.an=e.ankunft;a.rueck=false}   // N18c2a: eigene Gladiatoren zwischen den Parks (parkreise.js)
+ else if(!(inf&0xF0)&&PRF()&&(e=PRF().verkehr(z,i,kenn))){a.fracht=true;a.grund='arena';a.gi=3;a.heimName=e.vonName||PARK;a.vonName=a.heimName;a.nachName=e.nachName||PARK;a.t=e.t;a.w=e.w;a.an=e.ankunft;a.rueck=false}   // N18c3: eigene Tiere und Waren zwischen den Parks (parkfracht.js)
  else if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
  else if(inf&32&&e){a.grund=e.grund;a.gi=e.gi;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.los=e.los;a.rueck=e.zu==='heim';
   if(e.gi<=1)a.schl=[e.heim,e.gi,e.los,a.rueck?1:0,e.ab,e.von,e.nach]}   // Händler: Schlüssel für die Ladung (marktkern ladung, N15b2a)

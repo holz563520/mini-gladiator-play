@@ -106,6 +106,7 @@ function ausStand(d,n){if(d==null)return undefined;if(!d||d.format!==STAND||!G(d
  return R}
 
 var PR={STAND:STAND,MAXZ:MAXZ,MAXT:MAXT,UMWEG:UMWEG,KEEP:KEEP,ARTEN:ARTEN,befehl:befehl,schritt:schritt,kurz:kurz,bei:bei,verkehr:verkehr,abdruck:abdruck,stand:stand,ausStand:ausStand,frei0:frei0,meile:meile,
+ knoten:knoten,lebt:lebt,      // N18c3: auch für die Frachtzüge (parkfracht.js)
  aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=PR;else root.AT3PARKREISE=PR;
 })(typeof self!=='undefined'?self:this);

@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='d5fa2dab', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='0ba818c7', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -244,6 +244,7 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
   if(a.soldaten){L.push('<b>'+esc(t('verkehr.sold',{n:a.n,truppe:t('sold.truppe.'+a.truppe),art:t('sold.art.'+a.art),heim:a.heimName}))+'</b>');
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('sold.witz.'+a.art))+'</span>')}
   else if(a.gladiatoren){L.push('<b>'+esc(t('verkehr.glad',{n:(a.namen||[]).length}))+'</b>');L.push(esc(t('verkehr.gladhin',{von:a.vonName,nach:a.nachName}))+' '+esc(wann));L.push('<span class="leise">'+esc((a.namen||[]).join(', '))+'</span>')}      // N18c2a: eigene Gladiatoren zwischen den Parks
+  else if(a.fracht){L.push('<b>'+esc(t('verkehr.fracht',{t:a.t|0,w:a.w|0}))+'</b>');L.push(esc(t('verkehr.frachthin',{von:a.vonName,nach:a.nachName}))+' '+esc(wann))}      // N18c3: eigene Tiere und Waren zwischen den Parks
   else if(a.probe){L.push('<b>'+esc(t('verkehr.p.'+a.p))+'</b>');L.push(esc(t('verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('verkehr.probe'))+'</span>')}
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:a.schiff&&!/[?&]b12=0/.test(location.search)?t('schiff.wer.'+(a.p===3?'h':'p')):t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');   // B12: auf See Händler bzw. Fahrgast
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
