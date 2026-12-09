@@ -72696,6 +72696,60 @@
    "name": "Tamarel Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-tamarel-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-sarrow-vorn",
+   "version": 1,
+   "typ": 42650,
+   "kat": "anlage",
+   "name": "Thornfence Royal Kraal",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sarrow-vorn.json"
+  },
+  {
+   "id": "hauptstadt-sarrow-hinten",
+   "version": 1,
+   "typ": 42651,
+   "kat": "anlage",
+   "name": "Thornfence Royal Kraal N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sarrow-hinten.json"
+  },
+  {
+   "id": "hauptstadt-sarrow-vorn-i",
+   "version": 1,
+   "typ": 42652,
+   "kat": "anlage",
+   "name": "Thornfence Royal Kraal E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sarrow-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-sarrow-hinten-i",
+   "version": 1,
+   "typ": 42653,
+   "kat": "anlage",
+   "name": "Thornfence Royal Kraal W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sarrow-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-sarrow-banner-ohne",
+   "version": 1,
+   "typ": 42654,
+   "kat": "anlage",
+   "name": "Sarrow Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sarrow-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-sarrow-banner-ohne-i",
+   "version": 1,
+   "typ": 42655,
+   "kat": "anlage",
+   "name": "Sarrow Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-sarrow-banner-ohne-i.json"
   }
  ]
 }

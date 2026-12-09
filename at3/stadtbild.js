@@ -1404,6 +1404,7 @@ HAUPTSTADT.vostrel={bild:'hauptstadt-vostrel'};   // N6f12 Fur Syndicate of Vost
 HAUPTSTADT.skarn={bild:'hauptstadt-skarn'};   // N6f11 Pinewall Holds of Skarn
 HAUPTSTADT.wendel={bild:'hauptstadt-wendel'};   // N6f10 Oakbound Duchies of Wendel
 HAUPTSTADT.tamarel={bild:'hauptstadt-tamarel'};   // N6f15 Herdlords of Tamarel
+HAUPTSTADT.sarrow={bild:'hauptstadt-sarrow'};   // N6f14 Thornfence Kingdoms of Sarrow
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;
