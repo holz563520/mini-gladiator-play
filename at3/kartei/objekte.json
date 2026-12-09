@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 42355,
+ "typMax": 42405,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -69348,6 +69348,60 @@
    "name": "Ammerash Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-ammerash-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-brennock-vorn",
+   "version": 1,
+   "typ": 42400,
+   "kat": "anlage",
+   "name": "Great Moot of Brennock",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-brennock-vorn.json"
+  },
+  {
+   "id": "hauptstadt-brennock-hinten",
+   "version": 1,
+   "typ": 42401,
+   "kat": "anlage",
+   "name": "Great Moot of Brennock N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-brennock-hinten.json"
+  },
+  {
+   "id": "hauptstadt-brennock-vorn-i",
+   "version": 1,
+   "typ": 42402,
+   "kat": "anlage",
+   "name": "Great Moot of Brennock E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-brennock-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-brennock-hinten-i",
+   "version": 1,
+   "typ": 42403,
+   "kat": "anlage",
+   "name": "Great Moot of Brennock W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-brennock-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-brennock-banner-ohne",
+   "version": 1,
+   "typ": 42404,
+   "kat": "anlage",
+   "name": "Brennock Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-brennock-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-brennock-banner-ohne-i",
+   "version": 1,
+   "typ": 42405,
+   "kat": "anlage",
+   "name": "Brennock Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-brennock-banner-ohne-i.json"
   }
  ]
 }
