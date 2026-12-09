@@ -177,6 +177,7 @@ var ARTEN={
       // T3a: Wildfang
  fpJagd:function(w){return !!FJ()&&FJ().ARTEN.fpJagd(w)},      // T3d: Jagd in First Person
  hatz:function(w){return GLA().ARTEN.hatz(w)},hatzErgebnis:function(w){return GLA().ARTEN.hatzErgebnis(w)},      // N10c2b1
+ fremdKampf:function(w){return GLA().ARTEN.fremdKampf(w)},fremdErgebnis:function(w){return GLA().ARTEN.fremdErgebnis(w)},      // N18c5a
  angriff:function(w){return GLA().ARTEN.angriff(w)},angriffErgebnis:function(w){return GLA().ARTEN.angriffErgebnis(w)},      // N10b2
  arenaTermin:function(w){return GLA().ARTEN.arenaTermin(w)},arenaSetzen:function(w){return GLA().ARTEN.arenaSetzen(w)},arenaHaus:function(w){return GLA().ARTEN.arenaHaus(w)},arenaAbsage:function(w){return GLA().ARTEN.arenaAbsage(w)},arenaErgebnis:function(w){return GLA().ARTEN.arenaErgebnis(w)},glaBehandle:function(w){return GLA().ARTEN.glaBehandle(w)},glaMut:function(w){return GLA().ARTEN.glaMut(w)},glaHeil:function(w){return GLA().ARTEN.glaHeil(w)}};      // G9d2, G9d3      // G9c1
 function befehl(z,art,w){
@@ -186,7 +187,7 @@ function befehl(z,art,w){
  if(art==='ketten'){var Kt=KET();if(Kt&&!z.ket)Kt.start(z);return}
  if(art==='einkauf'||art==='einkaufMarkt'){if(EK())EK().befehl(z,w,art);return}      // N12b1, N12b2a
  if(art==='apoRezept'||art==='apoWeg'||art==='apoMarkt'||art==='apoArt'||art==='apoHebel'){if(APO())APO().befehl(z,art,w);return}      // N15e3a
- if(art==='gladiatoren'||art==='fangErgebnis'||art==='hundVerkauf'||art==='glaLot'||art==='glaKauf'||art==='glaRekrut'||art==='bmProbe'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'||art==='glaMut'||art==='angriff'||art==='angriffErgebnis'||art==='hatz'||art==='hatzErgebnis'||art==='ruestStufe'||art==='ruestMarkt'||art==='wfFalle'||art==='wfAuto'||art==='wfVerkauf'||art==='bmErgebnis'){GLA().befehl(z,art,w);return}      // T3a: wf*      // G9c1: Gladiatoren und Sklavenmarkt
+ if(art==='gladiatoren'||art==='fangErgebnis'||art==='hundVerkauf'||art==='glaLot'||art==='glaKauf'||art==='glaRekrut'||art==='bmProbe'||art==='arenaTermin'||art==='arenaAbsage'||art==='arenaErgebnis'||art==='arenaSetzen'||art==='arenaHaus'||art==='glaHeil'||art==='glaBehandle'||art==='glaMut'||art==='angriff'||art==='angriffErgebnis'||art==='fremdKampf'||art==='fremdErgebnis'||art==='hatz'||art==='hatzErgebnis'||art==='ruestStufe'||art==='ruestMarkt'||art==='wfFalle'||art==='wfAuto'||art==='wfVerkauf'||art==='bmErgebnis'){GLA().befehl(z,art,w);return}      // T3a: wf*      // G9c1: Gladiatoren und Sklavenmarkt
  if(art==='personRolle'){var P2=PERS();if(P2)P2.rolle(z,w.id,w.darf);return}
  if(art==='faust'){var P3=PERS();if(P3&&P3.faust)P3.faust(z,w.id,w.x,w.y);return}      // N14b2
  var g=z.war,v=hole(g,T_LAGER,w.von),n=hole(g,T_LAGER,w.nach);if(!v||!n)return;

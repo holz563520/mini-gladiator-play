@@ -43,13 +43,14 @@ var ARTEN={
 function neu(){return{n:1,zug:[],buch:{erledigt:{}},letzt:null}}
 function melde(a,m){if(!a.meld)a.meld=[];m.ang=1;a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
 function imZug(a,id){var A=a.ang;return !!A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0})}
-function weg(z,id){var a=z.gla;return !!a&&imZug(a,id)}
+function FAZ(){return root.AT3FREMDARENA||(typeof module!=='undefined'&&module.exports?require('./fremdarena.js'):null)}      // N18c5a: auch wer zur fremden Arena reist, ist fort
+function weg(z,id){var a=z.gla;return !!a&&(imZug(a,id)||!!(a.fa&&FAZ()&&FAZ().weg(z,id)))}
 function imTermin(a,id){var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
 function los(z,ids){var P=PERS(),g=z.per;if(!g)return;ids.forEach(function(id){var c=P.finde(g,id);if(c&&c.auf===A_FORT)P.los(g,c)})}
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a.ang=neu()),P=PERS();
  if(art==='angriff'){
   if(A.zug.length>=MAXZ){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w.q});return}
-  var ids=[];w.ids.forEach(function(id){var r=a.per[id],c=z.per&&P.finde(z.per,id);if(r&&c&&!(r.zustand&&r.zustand.tot)&&!r.ruht&&ids.indexOf(id)<0&&!imZug(a,id)&&!imTermin(a,id))ids.push(id)});
+  var ids=[];w.ids.forEach(function(id){var r=a.per[id],c=z.per&&P.finde(z.per,id);if(r&&c&&!(r.zustand&&r.zustand.tot)&&!r.ruht&&ids.indexOf(id)<0&&!weg(z,id)&&!imTermin(a,id))ids.push(id)});
   if(ids.length!==w.ids.length){melde(a,{tick:z.tick,ok:0,grund:'nobody',q:w.q});return}
   var R=reise([a.sx,a.sy],[w.x,w.y]);if(R.tage!==w.tage){melde(a,{tick:z.tick,ok:0,grund:'weg',q:w.q});return}       // Hauptkern hat mit derselben Rechnung den Preis gemacht
   if(!z.bau&&BAU())z.bau=BAU().neu();      // wie Befehl dwi: Kasse mit Startgold
@@ -161,8 +162,8 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
   var s=tx(erg.sieger===0?'ang.sieg':erg.sieger===1?'ang.niederlage':'ang.offen',{ort:D.zug.ort,name:D.zug.ziel.name,n:B.w.gtot});o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){console.warn('Angriff:',e);o.info(tx('ang.fehler',{e:x}))}return null})}
 // Frage bei der Ankunft (wie die Arena: ansehen oder nur Ergebnis); einmal je Trupp, solange sie offen ist, steht die Weltuhr
-function melden(G,o){var Z=G&&G.ang&&G.ang.zug||[],t=null;Z.forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage'))return;   // nie zwei Fragen (Weltuhr)
- laden(o.json).then(function(){if(UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage'))return;o.pause();var d=document.createElement('div');d.id='angriffFrage';d.className='arena-frage';UI.frage=t.q;
+function melden(G,o){var Z=G&&G.ang&&G.ang.zug||[],t=null;Z.forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage')||document.getElementById('fremdFrage'))return;   // nie zwei Fragen (Weltuhr)
+ laden(o.json).then(function(){if(UI.laeuft||document.getElementById('angriffFrage')||document.getElementById('arenaFrage')||document.getElementById('fremdFrage'))return;o.pause();var d=document.createElement('div');d.id='angriffFrage';d.className='arena-frage';UI.frage=t.q;
   d.innerHTML='<div class="arena-frage-box"><b>'+o.esc(tx('ang.frage',{ort:t.ort}))+'</b><br><span class="leise">'+o.esc(tx('ang.frage.leise',{name:t.ziel.name,n:t.ids.length}))+'</span><br>'+
    '<button class="knopf" data-wahl="kampf">'+o.esc(tx('ang.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+o.esc(tx('ang.nurerg'))+'</button></div>';
   document.body.appendChild(d);if(o.sprich)o.sprich(tx('ang.frage',{ort:t.ort}));

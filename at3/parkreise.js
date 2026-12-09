@@ -35,6 +35,7 @@ function imZug(R,id){for(var k=0;k<R.zug.length;k++)if(R.zug[k].L.some(function(
 function frei0(z,id){var a=z.gla,P=PERS(),r=a&&a.per[id],c=z.per&&P.finde(z.per,id);if(!r||!c||!r.g||r.g.dead||(r.zustand&&r.zustand.tot)||r.ruht)return false;
  if(c.auf===A_ARENA||c.auf===A_FORT)return false;var T=a.ar&&a.ar.termin;if(T&&T.ids.indexOf(id)>=0)return false;
  var A=a.ang;if(A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0}))return false;
+ if(a.fa&&root.AT3FREMDARENA&&root.AT3FREMDARENA.weg(z,id))return false;      // N18c5a: unterwegs zur fremden Arena
  return true}
 function melden(z,m){gr(z).meld=m}
 

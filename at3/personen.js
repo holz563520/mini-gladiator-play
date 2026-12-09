@@ -247,7 +247,7 @@ function ausStand(d,z){var i,j;
   f2:[0,100],f3:[0,100],f4:[0,100],f5:[0,100],f6:[0,100],e2:[0,M31],e3:[0,M31],e4:[0,M31],e5:[0,M31],e6:[0,M31],n0:[0,M31],n1:[0,M31],n2:[0,M31],n3:[0,M31],n4:[0,M31],n5:[0,M31],n6:[0,M31],
   kx:[-1,WX-1],ky:[-1,WY-1],kr:[0,4294967295],kt:[0,M31],em:[0,M31],ew:[0,M31],et:[0,M31],hu:[0,3]};
  for(i=0;i<d.p.length;i++){var a=d.p[i];if(!Array.isArray(a)||a.length!==N+2)return null;var c=person(1,0,0);
-  for(j=0;j<N;j++){var gr=GR[FELDER[j]];if(!G(a[j],gr[0],gr[1]))return null;c[FELDER[j]]=a[j]}
+  for(j=0;j<N;j++){var gr=GR[FELDER[j]];if(!G(a[j],gr[0],gr[1])&&!(FELDER[j]==='auf'&&a[j]===A_FORT))return null;c[FELDER[j]]=a[j]}      // N18c5a-Fix: Fortgegangene (A_FORT: Angriff, fremde Arena) laden wieder
   if(d.format===1){if(c.auf>4)return null;c.darf|=ALLE&~3}
   var pf=a[N],tp=a[N+1];
   if(pf===null){if(tp!==null||c.zust===Z_GEHT)return null;c.pf=null;c.tp=null}
