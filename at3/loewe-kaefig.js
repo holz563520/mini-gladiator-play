@@ -26,6 +26,8 @@ function holen(){if(HOLT||!WARTE.length||FEHL>3)return;HOLT=true;var q=WARTE.shi
    return{c:c,w:X.w,h:X.h,ax:X.ax,ay:X.ay}})};HOLT=false;if(q.A.plan)q.A.plan();holen()},
   function(e){FEHL++;delete BILD[q.k];HOLT=false;console.warn('L3b4 Löwenbild:',e);setTimeout(holen,2000)})}
 function zustand(){var R={};for(var k in BILD)if(BILD[k].fertig&&BILD[k].b[0])R[BILD[k].id]={w:BILD[k].b[0].w,h:BILD[k].b[0].h,ms:BILD[k].ms};return{bilder:R,warte:WARTE.length,fehl:FEHL}}
-var API={AUS:AUS,istLoewe:istLoewe,weib:weib,kaefigBild:kaefigBild,zustand:zustand};
+// L3b: Artname auf der Tierkarte (tierschau.js): Löwe „Lion“ (Mähnenlöwe, Leittier), Löwin „Lioness“, sonst null (dann wie bisher „Cat“). Spiel nur Englisch
+function artName(t){if(AUS||!istLoewe(t))return null;return weib(t)?'Lioness':'Lion'}
+var API={AUS:AUS,istLoewe:istLoewe,weib:weib,kaefigBild:kaefigBild,zustand:zustand,artName:artName};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3LOEWEKAEFIG=API;
 })(typeof self!=='undefined'?self:this);

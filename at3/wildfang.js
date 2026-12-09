@@ -79,6 +79,7 @@ function aufloesen(z,a,W,tag){var T=TI(),A=arten();if(!T||!W.fallen.length){W.fa
   if(!T.aendern(z,t.id,ka?2:1,0)){m.grund='gone';log(a,W,m);return}
   W.n++;m.ok=1;m.c=c;
   if(ka){var sd=mix(t.id%4294967296^Math.floor(t.id/4294967296)^0x51f)||1,P=T.teile(t.id),e={id:('w'+W.nr++).slice(0,40),art:ka,wa:art,name:name(sd),seed:sd,stufe:stufe(t),gefangen:1,tag:tag,her:[P.cx,P.cy]};
+   if(t.leit)e.leit=1;                                                         // L3b: Leittier vermerken (Löwe mit Mähne in der Tierschau, loewe-kaefig.js)
    W.tiere.push(e);m.lebend=1;m.name=e.name;m.id=e.id}
   else{var g=0;s.beute.forEach(function(q){var b=q[0],n=q[1]|0;if(b==='meat'){if(Wn&&z.war){Wn.stapelNeu(z,tor[0],tor[1],Wn.FLEISCH,n);m.fleisch=n}}else g+=n*((D().beuteGold[b])|0)});
    if(g){gold(z).gold+=g;z.bau.zaehler=(z.bau.zaehler|0)+1;W.gold+=g;m.gold=g}}

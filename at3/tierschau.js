@@ -34,7 +34,8 @@ function gefangene(z){var L=[];if(AUS||!z)return L;
  var zw=z.dwi&&Array.isArray(z.dwi.zw)?z.dwi.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,quelle:'zwinger'})});
  var ts=z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:[];
- ts.forEach(function(t){if(istTier(t)&&t.gefangen===1&&!(t.joch>0&&!/[?&]t6b=0/.test(loc)))L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang',kb:Array.isArray(t.kb)?[t.kb[0]|0,t.kb[1]|0]:null})});      // T6a: Kampfbilanz
+ ts.forEach(function(t){if(istTier(t)&&t.gefangen===1&&!(t.joch>0&&!/[?&]t6b=0/.test(loc))){L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang',kb:Array.isArray(t.kb)?[t.kb[0]|0,t.kb[1]|0]:null});      // T6a: Kampfbilanz
+  if(t.leit===1)L[L.length-1].leit=1}});                                       // L3b: Leittier (wildfang.js) weitergeben, Mähnenlöwe in loewe-kaefig.js
  return L}
 // Belegung: je Käfig höchstens ein Tier; jedes Tier in den kleinsten freien Käfig, der seine Art nimmt (gleiche Klasse zuerst), in fester Reihenfolge
 // (Tiere nach Kennung). Ein Tier steht in höchstens einem Bau: vergeben = Kennungen, die schon woanders stehen. Ergebnis {käfig: tier}, Rest in „ohne“.
@@ -152,7 +153,7 @@ var GAESTE={ist:istBau,start:gStart,schritt:gSchritt,lage:gLage,sicht:function(v
  zaehlen:function(a){return{drin:DRIN[a]|0,besuche:BESUCHE[a]|0}},neu:function(){DRIN={};BESUCHE={};SEEN=new Map();BC={t:-1,z:null,R:null}},an:function(x){AUS_C=!x}};
 // Kurzfassung für Karte und Objektkarte (Frage „tierschau“ an den Weltkern)
 function kurz(z){if(AUS_C||!z)return null;var k=z.kb,PB=root.AT3PARKBETRIEB,T=gefangene(z),L=alleBelegt(z).map(function(e){var p={};
-  for(var cid in e.bel){var t=e.bel[cid];p[cid]={id:t.id,art:t.art,name:t.name,seed:t.seed,stufe:t.stufe};if(t.kb)p[cid].kb=t.kb}
+  for(var cid in e.bel){var t=e.bel[cid];p[cid]={id:t.id,art:t.art,name:t.name,seed:t.seed,stufe:t.stufe};if(t.kb)p[cid].kb=t.kb;if(t.leit)p[cid].leit=1}    // L3b: Leittier mitgeben
   return{a:e.a,bau:e.b.id,x:um(k.x0+e.b.x),y:k.y0+e.b.y,dreh:e.b.dreh&3,p:p,kaefige:e.L.kaefige.length,drin:DRIN[e.a]|0,besuche:BESUCHE[e.a]|0,pfleger:pflegerLage(e.L,e.bel,e.a,z.tick).was}});
  return{tick:z.tick,L:L,gefangen:T.length,preis:PB&&PB.ATTR_PREIS!=null?PB.ATTR_PREIS:1}}
 // ── Karte (Hauptkern): Tiere zeichnen, Tier antippen, Objektkarte von Menagerie und Beastrium. spiel.js lädt diese Datei, sobald ein Bau fertig ist, und ruft
@@ -194,6 +195,8 @@ function tiereVon(e,tk){var L=lage(e.bau,e.dreh),R=[];if(!L)return R;L.kaefige.f
 var LWK_AUS=/[?&]l3b4=0/.test((root.location&&root.location.search)||''),LWK_LADE=false;
 function lwkBild(A,t,links){if(LWK_AUS||t.art!=='katze')return null;if(root.AT3LOEWEKAEFIG)return root.AT3LOEWEKAEFIG.kaefigBild(A,t,links);if(LWK_LADE||!root.document)return null;LWK_LADE=true;
  var s=document.createElement('script');s.src='loewe-kaefig.js'+(root.location.search||'');s.onload=function(){if(KLA)KLA.plan()};document.head.appendChild(s);return null}
+// L3b: Artname für Tierkarte und Bauliste: gefangener Löwe „Lion“/„Lioness“ aus loewe-kaefig.js (geladen, sobald ein Löwe im Bild war), sonst wie bisher
+function artText(t){var n=!LWK_AUS&&t.art==='katze'&&root.AT3LOEWEKAEFIG&&root.AT3LOEWEKAEFIG.artName?root.AT3LOEWEKAEFIG.artName(t):null;return n||tx('art.'+t.art)}
 // Zeichnen (weltkarte.js ruft je Bild): true = ein Tier im Bild geht (weiter zeichnen)
 function malen(A,CX,CY,Z,W,H){KLA=A;KTIERE=[];KSICHT=false;if(AUS_C||!KD||!KD.L)return false;var cam=A.cam(),tk=A.tick(),g=A.g,geht=false,t=performance.now();
  for(var a=0;a<KD.L.length;a++){var e=KD.L[a],L=lage(e.bau,e.dreh);if(!L)continue;var mx=e.x+L.w/2,my=e.y+L.h/2;mx+=Math.round((cam.x-mx)/A.WX)*A.WX;
@@ -207,12 +210,13 @@ function malen(A,CX,CY,Z,W,H){KLA=A;KTIERE=[];KSICHT=false;if(AUS_C||!KD||!KD.L)
  return geht}
 function bei(A,cx,cy){var cv=A.cv,r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;
  KTIERE.forEach(function(e){var dx=e.sx-px,dy=e.sy-6*f/A.zf()-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}});return best?{t:best.q.t,c:best.q.c.id,e:best.q.e,act:best.q.p.act}:null}
-function tierKarte(h){if(!KO)return false;var t=h.t,E=KO.esc,id='tierschau:'+t.id;KO.angetippt(id);var art=tx('art.'+t.art),was=tx('a.'+h.act);
+// L3b: Artname über artText (Löwe/Löwin statt „Cat“), hier und in zeile
+function tierKarte(h){if(!KO)return false;var t=h.t,E=KO.esc,id='tierschau:'+t.id;KO.angetippt(id);var art=artText(t),was=tx('a.'+h.act);
  KO.el().innerHTML='<b>'+E(t.name||art)+'</b><br>'+E(tx('k.art',{art:art,kaefig:h.c,stufe:t.stufe}))+'<br>'+(t.kb?E(tx('k.kb',{s:t.kb[0],n:t.kb[1]}))+'<br>':'')+E(was.charAt(0).toUpperCase()+was.slice(1))+'.<br><span class="leise">'+E(tx('k.fang',{preis:KD?KD.preis:1}))+'</span>';
  KO.sprich((t.name||art)+'. '+was+'.');root.AT3SPIEL.tierschauTier={id:t.id,art:t.art,kaefig:h.c,act:h.act};return true}
 function zeile(D,bau){var e=D&&D.L&&D.L.filter(function(x){return x.bau===bau})[0];if(!e)return null;var n=Object.keys(e.p).length,s=[],L=lage(e.bau,e.dreh);
  s.push(tx('b.visitors',{n:e.drin,b:e.besuche,preis:D.preis}));s.push(tx('b.pfleger.'+e.pfleger));
- if(!n)s.push(tx('b.leer'));else{s.push(tx('b.tiere',{n:n,k:e.kaefige}));(L?L.kaefige:[]).forEach(function(c){var t=e.p[c.id];if(t)s.push('· '+tx('b.zeile',{name:t.name||tx('art.'+t.art),art:tx('art.'+t.art),kaefig:c.id}))})}
+ if(!n)s.push(tx('b.leer'));else{s.push(tx('b.tiere',{n:n,k:e.kaefige}));(L?L.kaefige:[]).forEach(function(c){var t=e.p[c.id];if(t)s.push('· '+tx('b.zeile',{name:t.name||artText(t),art:artText(t),kaefig:c.id}))})}
  s.push(tx('b.gefangen',{n:D.gefangen}));return{e:e,html:s.map(function(x){return KO?KO.esc(x):x}).join('<br>'),text:s.slice(0,3).join(' ')}}
 // Objektkarte (Bild menagerie-* / beastrium-*): einmal je Sekunde neu, solange sie offen ist
 function karte(id,html){var m=/^(menagerie|beastrium)-(vorn|hinten)(-i)?$/.exec(id||'');if(AUS_C||!m||!KO)return;KKARTE=id;var erst=true;

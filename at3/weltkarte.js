@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='752bad67', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='a1ea0865', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -624,7 +624,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var WBL={};function wildBlatt(art,L){if(!L||!L.length){delete WBL[art];return}var pal=S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)});
   WBL[art]=L.map(function(B){var c=document.createElement('canvas');c.width=B.w;c.height=B.h;var q=c.getContext('2d'),im=q.createImageData(B.w,B.h),d=im.data;
    for(var i=0;i<B.p64.length;i++){var n=B.p64[i];if(n===255||!pal[n])continue;d[i*4]=pal[n][0];d[i*4+1]=pal[n][1];d[i*4+2]=pal[n][2];d[i*4+3]=255}q.putImageData(im,0,0);
-   return{c:c,p:punktBild(c),w:B.w,h:B.h,ax:B.ax,ay:B.ay}});if(cam.lod<STUFEN&&!glob)plan()}
+   return{c:c,p:punktBild(c),w:B.w,h:B.h,ax:B.ax,ay:B.ay,p64:B.p64}});if(cam.lod<STUFEN&&!glob)plan()}      // L3b: p64 bleibt für das First-Person-Bild (tierwelt-karte.js fpBlatt)
  function wildBild(e){var id=WART[e.art],V=WBL[id];if(V)return V[(e.leit||V.length<3?0:2)+(e.dir&1)]||V[0];return id==='reh'&&TBILD?TBILD[e.dir]:wildErsatz(id)}
  function wildMalen(CX,CY,Z,W,H){var n=0;for(var i=0;i<WILD.length;i++){var e=WILD[i],x=e.x,y=e.y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
    var sx0=((x-y)*32-CX)/Z+W/2;if(sx0<-40||sx0>W+40)continue;var h=hoeheBei(umX(Math.floor(x)),Math.floor(y));if(h==null)continue;

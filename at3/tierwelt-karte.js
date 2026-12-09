@@ -48,6 +48,13 @@ function blatt(t,art,pose,links){var V=O.blatt&&O.blatt(art);if(!V||!V.length)re
  if(pose!==4)return b;var k=art+(t&&t.leit?'L':'u')+(links?'l':'r');if(FLACH[k]&&FLACH[k].q===b)return FLACH[k].b;var h=Math.max(1,Math.round(b.h*.7)),c=document.createElement('canvas');c.width=b.w;c.height=h;var q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(b.c,0,0,b.w,h);
  FLACH[k]={q:b,b:{c:c,p:O.punkt(c),w:b.w,h:h,ax:b.ax,ay:h-1}};return FLACH[k].b}
 var FLACH={};
+// L3b: dasselbe Blatt als Farbnummern für First Person (1:1 wie Kartei-Bilder, Maßstab Reh), Liegen 0,7 flacher; je Art/Leittier/Richtung/Pose einmal gebaut und gemerkt
+var FPB={};
+function fpBlatt(t,art,pose,links){var V=O.blatt&&O.blatt(art);if(!V||!V.length)return null;var b=V[(t&&t.leit||V.length<3?0:2)+(links?1:0)]||V[0];if(!b||!b.p64)return null;
+ var fl=pose===4,k=art+(t&&t.leit?'L':'u')+(links?'l':'r')+(fl?'4':'0');if(FPB[k]&&FPB[k].q===b)return FPB[k].nb;
+ var t0=performance.now(),w=b.w,h=fl?Math.max(1,Math.round(b.h*.7)):b.h,px=new Uint8Array(w*h);
+ for(var y=0;y<h;y++){var sy=fl?Math.min(b.h-1,Math.floor((y+.5)*b.h/h)):y;for(var x=0;x<w;x++){var v=b.p64[sy*w+x];px[y*w+x]=v==null||v>=64?255:v}}
+ var nb={w:w,h:h,ax:b.ax,ay:fl?h-1:b.ay,px:px,k:'twb'+k,blatt:true};FPB[k]={q:b,nb:nb};M.fpBlatt=(M.fpBlatt|0)+1;M.fpBlattMs=(M.fpBlattMs||0)+performance.now()-t0;return nb}
 function bild(t,art,pose,dir,weg){var B=bilder(art),links=dir===1||dir===3;
  if(!B){var bl=blatt(t,art,pose,links);if(bl)return bl;var e=ersatz(art,pose===3||pose===4?pose:0,links);return e}
  if((pose===1||pose===2)&&B.schritt){var f=FOLGE[Math.floor(weg/SCHRITT_W)&3];if(f)return B.schritt[f-1][dir]}
@@ -94,7 +101,8 @@ function fp(L,opt){if(opt&&opt.fp){FPP={x:opt.fp.x,y:opt.fp.y,r:opt.fp.r||28};fp
  for(var i=0;i<LISTE.length;i++){var e=LISTE[i],g=LG.get(e.id),x=e.x,y=e.y,dir=e.dir||0,pose=0,mv=false;if(g){var q=lage(g,t);x=q[0];y=q[1];dir=g.dir;pose=g.pose;mv=q[3]}
   if(FPP&&(Math.abs(x-FPP.x)>FPP.r+4||Math.abs(y-FPP.y)>FPP.r+4))continue;var art=artId(e.art),B=bilder(art),ob=B?(pose===3&&B.grasen?B.ids.grasen:pose===4&&B.liegen?B.ids.liegen:B.ids.stand):null;
   var k={wild:e.id,art:art};if(ob)L.push({art:ob,id:'w'+e.id,x:x,y:y,dir:dir,geht:mv,typ:'tier',karte:k});
-  else L.push({art:'tier',id:'w'+e.id,x:x,y:y,dir:dir,geht:mv,typ:'tier',nb:ersatzNr(art,pose===3||pose===4?pose:0,dir===1||dir===3),karte:k})}
+  else{var lk=dir===1||dir===3,nb=fpBlatt(e,art,pose,lk);e.fpErsatz=!nb;      // L3b: vorgezeichnetes Blatt (Löwe, T4-Arten) vor dem Ersatzbild
+   L.push({art:'tier',id:'w'+e.id,x:x,y:y,dir:dir,geht:mv,typ:'tier',nb:nb||ersatzNr(art,pose===3||pose===4?pose:0,lk),karte:k})}}
  return L}
 
 // ── Tierprobe (nur ?nosave&tierprobe=N): N gedachte Tiere in Herden um den Blick, 20 s, danach Messwerte ──
