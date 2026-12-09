@@ -15,7 +15,7 @@ button{font-weight:bold;cursor:pointer}canvas{display:block;width:100%;image-ren
 <button id="pause">Pause</button><button id="vor">+30 s</button><button id="naechste">Nächste Vorstellung</button></div>
 <div id="zeile"></div><canvas id="cv" width="1280" height="720"></canvas><div id="info"></div>
 </main>
-<script src="at3-64.js?v=5a6ff109"></script><script src="theatershow.js?v=5a6ff109"></script><script src="theater-sitze.js?v=5a6ff109"></script><script src="theatergaeste.js?v=5a6ff109"></script><script src="herrscher.js?v=5a6ff109"></script><script src="theaterbuehne.js?v=5a6ff109"></script><script src="kampfanschluss.js?v=5a6ff109"></script>
+<script src="at3-64.js?v=061a1e80"></script><script src="theatershow.js?v=061a1e80"></script><script src="theater-sitze.js?v=061a1e80"></script><script src="theatergaeste.js?v=061a1e80"></script><script src="herrscher.js?v=061a1e80"></script><script src="theaterbuehne.js?v=061a1e80"></script><script src="kampfanschluss.js?v=061a1e80"></script>
 <script>
 (function(){'use strict';
 var S=window.AT3_64,TS=window.AT3THEATERSHOW,TB=window.AT3THEATERBUEHNE,KA=window.AT3Kampf,$=function(i){return document.getElementById(i)};
@@ -51,7 +51,7 @@ function schleife(t){var dt=letzt?Math.min(100,t-letzt):0;letzt=t;if(!pause){TIC
 $('pause').onclick=function(){pause=!pause;this.textContent=pause?'Weiter':'Pause'};$('naechste').onclick=function(){neu(NR+1)};$('tempo').onchange=function(){tempo=+this.value};$('zoom').onchange=function(){var z=+this.value;Z=1/z;cam.nah=z===4?2:z===2?1:0;cam.y=z===4?2.5:z===2?3.9:5};$('vor').onclick=function(){TICK+=600};
 $('st').onchange=$('erg').onchange=function(){neu(NR+1)};tempo=+$('tempo').value;
 window.PROBE={folge:function(f){FOLGE=!!f},fw:function(){return FW},neu:neu,zustand:function(){return{nr:NR,st:ST,erg:ERG,tick:TICK,bild:!!BILD,b:TB.zustand()}},springe:function(sek){TICK=TS.beginn(NR,0,O)+TS.EINLASS+sek*20},zoom:function(z){$('zoom').value=String(z);$('zoom').onchange()},pause:function(p){pause=p}};
-fetch('kartei/obj/theater-hinten.json?v=5a6ff109').then(function(r){return r.json()}).then(function(o){BILD={c:S.zuCanvas(o.bild,S.PALETTE),w:o.bild.w,h:o.bild.h,ax:o.bild.ax,ay:o.bild.ay}});
-TB.start({karte:{buehne:function(f){HOOK=f}},kern:{leute:function(){return AT3SPIEL.showFrage()}},skript:function(){return Promise.resolve()},anschluss:function(){return Promise.resolve(KA)},V:'5a6ff109'});
+fetch('kartei/obj/theater-hinten.json?v=061a1e80').then(function(r){return r.json()}).then(function(o){BILD={c:S.zuCanvas(o.bild,S.PALETTE),w:o.bild.w,h:o.bild.h,ax:o.bild.ax,ay:o.bild.ay}});
+TB.start({karte:{buehne:function(f){HOOK=f}},kern:{leute:function(){return AT3SPIEL.showFrage()}},skript:function(){return Promise.resolve()},anschluss:function(){return Promise.resolve(KA)},V:'061a1e80'});
 neu(SEED*3);requestAnimationFrame(schleife)})();
 </script></body></html>
