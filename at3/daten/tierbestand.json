@@ -1,0 +1,17 @@
+{
+ "format": "at3-tierbestand",
+ "hinweis": "T6d (09.12.2026): ferne Tierbestände je Region und Gruppe (tierbestand.js) und Tierereignisse. Alle Zahlen sind Vorschläge (Regel 11). gegend = Kantenlänge einer Region in Erdzellen (muss gleich ortsereignisse.json gegend sein); epoche = Spieltage je Zeitabschnitt (wie ortsereignisse.json); min = kleinster Faktor (Bestände werden geschont); deckel = höchstens so viele Regionen gemerkt. gruppen: aus = Gruppen aus tiere.json/tierkatalog.json, arten = feste Artenliste; stufen = Grenzen in Tieren je Landkartenstück für die Stufen 1–4 (0 none, 1 few, 2 some, 3 plenty, 4 teeming); schwank = Faktor je Epoche [von, bis]; folgt/folgtAnteil = Anteil, der dem Faktor der anderen Gruppe in der Vorepoche folgt (Raubtiere folgen dem Wild). rudel: Rudel überfallen beladene NPC-Karawanen (nie Spielerfahrten), ‰ je Fahrt = prom × (Stufe der Gruppe − ab + 1) × (1 + jeTag × Reisetage), höchstens max. chance: ‰-Wurf in % je Runde für Tierereignisse einer Gegend bzw. eines Orts, nur wenn kein anderes Ereignis läuft. ereignisse wie ortsereignisse.json arten, dazu tier = {g: Gruppe, ab: kleinste Stufe}; je Stufe über ab steigt die Chance (ab: 25 %, ab+1: 50 %, …).",
+ "gegend": 25, "epoche": 10, "min": 0.25, "deckel": 4096,
+ "gruppen": [
+  {"id": "game", "aus": ["jagdwild"], "stufen": [2, 6, 12, 18], "schwank": [0.6, 1.4]},
+  {"id": "predators", "aus": ["gefaehrlich"], "stufen": [0.3, 0.9, 1.8, 2.8], "schwank": [0.7, 1.3], "folgt": "game", "folgtAnteil": 0.5},
+  {"id": "bears", "arten": ["baer", "schwarzbaer", "grizzly", "kuestenbaer", "gobibaer", "tundrabaer", "kragenbaer", "eisbaer", "malaienbaer", "lippenbaer", "geisterbaer"], "stufen": [0.05, 0.15, 0.3, 0.5], "schwank": [0.7, 1.3], "folgt": "game", "folgtAnteil": 0.3}
+ ],
+ "rudel": {"gruppe": "predators", "ab": 2, "prom": 3, "jeTag": 0.15, "max": 25},
+ "chance": {"gegend": 20, "ort": 5},
+ "ereignisse": [
+  {"id": "wolves", "de": "Wölfe in den Herden", "wo": "gegend", "los": 40, "dauer": [1, 2], "an": {"animals": 0.6, "food": 0.9}, "be": {}, "nur": ["animals"], "tier": {"g": "predators", "ab": 2}},
+  {"id": "bearraid", "de": "Bär plündert die Vorräte", "wo": "ort", "los": 50, "dauer": [1, 1], "an": {"food": 0.7, "crops": 0.8}, "be": {}, "tier": {"g": "bears", "ab": 1}},
+  {"id": "gameseason", "de": "Gute Wildsaison", "wo": "gegend", "los": 40, "dauer": [1, 1], "an": {"animals": 1.3, "food": 1.15, "raw": 1.1}, "be": {}, "tier": {"g": "game", "ab": 3}}
+ ]
+}

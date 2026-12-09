@@ -25,6 +25,7 @@
 // N15d2: Preisverlauf je Ort und Spieltag (preise.js, Ring der letzten 30 Tage, nur mit Händlern); Antwort „markt“ trägt verlauf, Schildart „preis:<Gruppe>“. ?n15d2=0 aus.
 // N15b2c: Nachricht echt {buf} (flach [Heimatort, Grund, Los, Ziel, Ankunft, Abfahrt der Rückreise]* aus dem Weltkern) verlegt Rückfahrten und Ladung (handel.echt).
 // B11d: Ereignisse (ortsereignisse.js, daten/ortsereignisse.json) am Haken M.ere; Antworten „markt“ tragen er {id, wo, rest}. ?b11=0 aus.
+// T6d: ferne Tierbestände (tierbestand.js): Tierereignisse in den Ortsbilanzen, Rudel an NPC-Karawanen (H.rudel), Antworten „markt“ tragen tb [Stufe je Gruppe]. ?t6d=0 aus.
 (function(){
 'use strict';
 var Q=self.location.search, eingebettet=!!self.AT3_MARKTKERN_EINGEBETTET;
@@ -44,6 +45,7 @@ var N15D2=N15B&&!/[?&]n15d2=0/.test(Q),PR=null,VL=null;if(N15D2){try{if(!self.AT
 function pkt(k){if(!PXY||PXY.length!==2*n)PXY=new Float64Array(2*n).fill(NaN);if(PXY[2*k]!==PXY[2*k]){var z=A.orte[k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0);PXY[2*k]=p[0];PXY[2*k+1]=p[1]}return PXY}
 var N7C2=!/[?&]n7c2=0/.test(Q)&&!!WA&&!WA.AUS, SCH=eingebettet?2:4;   // eingebettet im Bildkern kürzere Anteile
 var B11=!/[?&]b11=0/.test(Q);if(B11&&!self.AT3EREIGNIS)importScripts('ortsereignisse.js'+Q);var OE=B11?self.AT3EREIGNIS:null,OED=null,OEZ=null;   // B11d: Ereignisse in den Ortsbilanzen (ortsereignisse.js)
+var T6D=!/[?&]t6d=0/.test(Q);if(T6D&&!self.AT3TIERBESTAND){try{importScripts('tierbestand.js'+Q)}catch(x){T6D=false}}var TB=T6D?self.AT3TIERBESTAND||null:null,TBJ=null,TBD=null,TBZ=null;   // T6d: ferne Tierbestände
 var A=null, seed=0, gen=-1, MD=null, PD=null, laden=null, M=null, OO=null, n=0, ZIEL=0, cur=0, timer=0, fragen=[], ST={orte:0,flussMs:0,maxOrtMs:0,tagMs:0,maxSchMs:0,runden:0};
 var HD=null,H=null,RW=null,T=0,PH=0,ck=0,ANK=false;   // N15b1: Händlerzustand; T = nächster Spieltag, PH 0 vorbereiten, 1 Markttag, 2 Abfahrten
 function json(f){return fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
@@ -52,8 +54,9 @@ function daten(){if(laden)return laden;
   PD=O.daten(r[0],r[1],r[2]);MD=MK.daten(r[6],r[4],LW.daten(r[3],r[0],r[4],r[1]),r[1],r[5]);if(N15B)HD=HA.daten(r[7],MD);
   if(SR)return Promise.all(['stadtrechnung','vices'].concat(VBM?['verbote']:[]).map(json)).then(function(q){SD=SR.daten(q[0],q[1],MD,r[1]);if(VBM&&q[2]){SD.VB=VBM.daten(q[2],SD.V);SD.VB.f=VBM}return MD},function(){SD=null;return MD});return MD},function(e){laden=null;throw e});
  if(HBM)laden=laden.then(function(md){return json('hebel-n16c').then(function(j){HB=HBM.daten(j,MD);return md},function(){HB=null;return md})});
- if(OE)laden=laden.then(function(md){return json('ortsereignisse').then(function(j){OED=OE.daten(j,MD);return md},function(){OED=null;return md})});return laden}
-function ereNeu(){OEZ=null;if(!OE||!OED||!M)return;OEZ=OE.neu(OED,seed,A,n,M,function(k){var r=O.roh(seed,A,k,ON);return{g:r.g,leit:O.bilanz(seed,r,PD).leit.map(function(l){return l.id})}},G.GW);M.ere=function(k,t){return OE.wirkung(OEZ,k,t)}}   // B11d
+ if(TB)laden=laden.then(function(md){return Promise.all(['tierbestand','tiere','tierkatalog'].map(json)).then(function(q){TBJ=q[0];TBD=TB.daten(q[0],TB.arten(q[1],q[2],/[?&]t4=0/.test(Q)));return md},function(){TBJ=TBD=null;return md})});   // T6d
+ if(OE)laden=laden.then(function(md){return json('ortsereignisse').then(function(j){OED=OE.daten(j,MD,TBJ);return md},function(){OED=null;return md})});return laden}
+function ereNeu(){OEZ=null;TBZ=TBD&&A&&A.bio?TB.neu(TBD,seed,A,G.GW):null;if(!OE||!OED||!M)return;OEZ=OE.neu(OED,seed,A,n,M,function(k){var r=O.roh(seed,A,k,ON);return{g:r.g,leit:O.bilanz(seed,r,PD).leit.map(function(l){return l.id})}},G.GW);M.ere=function(k,t){return OE.wirkung(OEZ,k,t)};if(TBZ)TB.anOE(TBZ,OEZ)}   // B11d, T6d
 function stadtNeu(){S=null;if(!SR||!SD||!M)return;S=SR.neu(SD,n);M.nach=function(k){SR.bis(SD,S,M,k)}}   // N15c: Stadtrechnung hängt am Markttag (markt.bis)
 function antwort(m){if(eingebettet){if(self.AT3_MARKTKERN_ANTWORT)self.AT3_MARKTKERN_ANTWORT(m)}else self.postMessage(m)}
 // Ort vorbereiten: Ströme aus der Grundbilanz, Ortsdaten fürs Wachstum (Platz wie bildkern.js gpl)
@@ -166,7 +169,7 @@ function antwortEinkauf(f,g){var L=[];f.zellen.forEach(function(z){var k=kVon(z)
  antwort({art:'markt',id:f.id,gen:g,tag:H?T:ZIEL,preise:L})}
 function kaufen(l){if(!M||!Array.isArray(l))return;for(var i=0;i+2<l.length;i+=3){var k=kVon(l[i]|0);if(k<0)continue;if(!H)vor(k);if(+l[i+2]<0){var vg=MD.wg[String(l[i+1])];if(vg!=null)MK.vorratDazu(M,k,vg,-l[i+2])}else ST.ekKauf=(ST.ekKauf||0)+MK.ekKauf(MD,M,k,String(l[i+1]),+l[i+2])}}
 function antwortMarkt(f,g){if(f.ek)return antwortEinkauf(f,g);if(f.liste)return antwortLadung(f,g);if(f.schild)return antwortSchilder(f,g);var I=MK.info(MD,M,f.k),r=O.roh(seed,A,f.k,ON),fl=MK.fluss(MD,LW,O.bilanz(seed,r,PD));
- I.art='markt';I.id=f.id;I.gen=g;if(OEZ)I.er=OE.info(OEZ,f.k,M.tag[f.k]);if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;if(VL)I.verlauf=PR.verlauf(VL,MD,f.k);   // N15d2: Preiskurve
+ I.art='markt';I.id=f.id;I.gen=g;if(OEZ)I.er=OE.info(OEZ,f.k,M.tag[f.k]);if(TBZ)I.tb=TB.info(TBZ,f.k,M.tag[f.k]);if(S)I.stadt=SR.info(SD,S,M,f.k);I.waren=MK.details(MD,M,f.k,fl).slice(0,12);I.stufe=fl.stufe;if(VL)I.verlauf=PR.verlauf(VL,MD,f.k);   // N15d2: Preiskurve
  if(H){var X=HA.info(HD,MD,H,f.k);I.gruppen.forEach(function(x){var e=X.gruppen[x.id];x.ein=e?e.ein:0;x.aus=e?e.aus:0});delete X.gruppen;I.handel=X}antwort(I)}
 // N15b1: Gleichschritt. Erst alle Orte vorbereiten (PH 0), dann je Spieltag T: Ankunft, Markttag aller Orte (PH 1), Abfahrten Ort für Ort (PH 2), Rückfahrten.
 // Fragen werden erst nach dem Vorbereiten beantwortet (sonst hinge das Ergebnis vom Zeitpunkt der Frage ab), möglichst nach dem Aufholen bis zum heutigen Tag;
@@ -218,7 +221,7 @@ function lauf(){timer=0;if(!M)return;var t0=performance.now(),g=gen;if(H)return 
  if(cur<n||fragen.length)weiter();else ST.runden++}
 // N15b1: Netz (wie im Weltkern) und Händlerzustand für die Welt; ohne Orte-Netz in der Erde bleibt es beim Ablauf ohne Händler
 function handelNeu(){H=null;T=0;PH=0;ck=0;ANK=false;if(!N15B||!HD||!A||!A.kopf)return;
- try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n);if(HB)HBM.anH(HB,H)}catch(x){H=null}VL=H&&PR?PR.verlaufNeu(n,MD.NG):null}   // N15d2: Verlauf neu mit dem Händlerzustand
+ try{RS.netzSetzen(SU.netzBauen(seed,A,gen),RS.netzKey({seed:seed,gen:gen,dichte:-7}));RW=RG.weltFuer(seed,A);H=HA.neu(HD,MD,seed,A,n);if(TBZ)H.rudel=function(k,key,abT,tage){return TB.rudelTrifft(TBZ,k,key,abT,tage)};if(HB)HBM.anH(HB,H)}catch(x){H=null}VL=H&&PR?PR.verlaufNeu(n,MD.NG):null}   // N15d2: Verlauf neu mit dem Händlerzustand
 // N16c: Hebel des Spielers (hebel-n16c.js). Gruppen kommen als Kennung (food, drink …), Orte als Nummer k, Reisen als Schlüssel wie bei ladung
 function hebel(d){if(!HB||!M)return null;var k=d.k|0,R=null,gi=function(id){var q=MD.gi[id];return q==null?-1:q},s=Array.isArray(d.schl)?d.schl.map(Number):null,h=d.h;
  if(h==='vorschau'){if(k>=0&&k<n){if(!H)vor(k);var e=d.e&&typeof d.e==='object'?Object.assign({},d.e,{g:d.e.g==null||d.e.g===-1?-1:gi(d.e.g)}):null;R=HBM.vorschau(HB,MK,MD,M,H,k,e,Math.min(60,d.tage|0))}}

@@ -28,6 +28,7 @@ var PERIODE=2400, START=1240, LAUF_ENDE=1840, SIEG_ENDE=1960;      // 120 s: Ein
 var DIST=250, SPUREN=6, MIN_FELD=2, EINSATZ=1, MARGE=15, VOLL=200, Q_MIN=11, Q_MAX=990, BOXEN_VOR=200;      // Strecke in m (1.0 „Dorfrennen“), Quote in Zehnteln
 var PH_EIN=0, PH_LAUF=1, PH_SIEG=2, PH_AUS=3;
 var AUS=!!(root.location&&/[?&]n12k2c=0/.test(root.location.search||''));
+var T6B=!(root.location&&/[?&]t6b=0/.test(root.location.search||''));      // T6b: gefangene Wölfe und Streuner laufen mit
 var ERSATZ_FELD=4, ERSATZ_AUS=!!(root.location&&/[?&]sb16=0/.test(root.location.search||''));      // SB16, Vorschlag (Regel 11)
 var KOETER=['Scab','Mange Pie','Old Limp','Tripe Breath','Wobbles','Sir Itchalot','Cart-Dodger','Three-Legs Larry','Gutter Prince','Flea Cathedral','Bonebreath',"Nobody's Rex"];
 // Texte für SB16 (rennen-en.json darf in diesem Schritt nicht angefasst werden; steht dort ein gleichnamiger Text, gilt der)
@@ -70,10 +71,24 @@ var RW=function(s){return .72*s.tempo+.28*s.ausdauer};      // 1.0 API.RW
 // ── Feld: gefangene Hunde aus dem Zwinger (z.dwi.zw: [Kennung, Name, Seed, Stufe, Hatzen, Bisse]), nicht mit der Meute unterwegs ──
 function werte(seed,stufe){var kw=33+14*cl(+stufe||0,0,6),h=h32(seed>>>0,'rw','hr');
  return{tempo:cl(Math.round(kw*(.8+.4*((h&1023)/1023))),10,99),ausdauer:cl(Math.round(kw*(.8+.4*(((h>>>10)&1023)/1023))),10,99)}}
-function feld(z){if(AUS||!z||!z.dwi||!Array.isArray(z.dwi.zw))return[];var weg={},hz=z.gla&&z.gla.hz;
+function feld(z){if(AUS||!z)return[];if(!z.dwi||!Array.isArray(z.dwi.zw)){var L0=[];if(T6B)wilde(z,L0);return L0}var weg={},hz=z.gla&&z.gla.hz;      // T6b: Wölfe auch ohne Zwingerliste
  if(hz&&Array.isArray(hz.zug))hz.zug.forEach(function(t){(t.hunde||[]).forEach(function(e){weg[e[0]]=1})});
  var L=[];z.dwi.zw.forEach(function(e){if(L.length>=SPUREN||!Array.isArray(e)||typeof e[0]!=='string'||!e[0]||weg[e[0]])return;var st=Math.round(cl(+e[3]||0,0,6)*10)/10,w=werte(e[2]>>>0,st);
-  L.push({id:e[0].slice(0,40),name:String(e[1]||'?').slice(0,40),stufe:st,seed:e[2]>>>0,tempo:w.tempo,ausdauer:w.ausdauer})});return L}
+  L.push({id:e[0].slice(0,40),name:String(e[1]||'?').slice(0,40),stufe:st,seed:e[2]>>>0,tempo:w.tempo,ausdauer:w.ausdauer})});if(T6B)wilde(z,L);return L}
+// T6b: gefangene Hundeartige aus der Tierschau (z.gla.wf.tiere bzw. z.tsc.tiere, Käfig hund: Wolf, Streuner, Buschwolf, Tundrawolf, Hochlandwolf) laufen nach den
+// Zwingerhunden mit. Kennung „tw:<Artnummer>:<Tierkennung>“, damit der Spielstand Werte und Rasse wiederfindet; Rennwerte Tempo und Ausdauer fest aus dem Seed in der
+// Spanne der Art (tiere.json/tierkatalog.json, gleicher Maßstab 0–100 wie die Hunde aus 1.0), Rasse fürs Bild aus der Art (hund.js wie wildblatt.js). Ohne solche
+// Tiere bleibt das Feld wie bisher. Notausschalter ?t6b=0. Empfehlung ohne Rückfrage, Vorschlag (Regel 11).
+function TIx(){if(root.AT3TIERE)return root.AT3TIERE;if(typeof module!=='undefined'&&module.exports)return require('./tiere.js');
+ if(typeof root.importScripts==='function'){try{root.importScripts('tiere.js'+(root.location&&root.location.search||''))}catch(e){return null}}return root.AT3TIERE||null}
+function wildWerte(wa,seed){var T=TIx(),A=T&&T.D?T.D().arten:null,s=A&&A[wa];if(!s||!s.quelle||s.quelle.datei!=='hund.js')return null;var W=s.werte||[],h=h32(seed>>>0,'tw',wa),q=s.quelle;
+ function r(k,x){var v=W[k==='tempo'?1:2]||[40,60];return v[0]+x%(v[1]-v[0]+1)}
+ return{tempo:cl(r('tempo',h&1023),10,99),ausdauer:cl(r('ausdauer',(h>>>10)&1023),10,99),rasse:String(q.rasse||(q.rassen&&q.rassen.length?q.rassen[(h>>>20)%q.rassen.length]:'wolf'))}}
+function wildId(id){var m=/^tw:(\d+):/.exec(id);return m?+m[1]:-1}
+function wilde(z,L){var w=z.gla&&z.gla.wf,ts=w&&Array.isArray(w.tiere)?w.tiere:z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null;if(!ts)return;
+ ts.forEach(function(t){if(L.length>=SPUREN||!t||t.art!=='hund'||t.gefangen!==1||typeof t.id!=='string'||!t.id)return;var v=wildWerte(t.wa|0,t.seed>>>0);if(!v)return;
+  L.push({id:('tw:'+(t.wa|0)+':'+t.id).slice(0,40),name:String(t.name||'?').slice(0,40),stufe:cl(t.stufe|0,0,6),seed:t.seed>>>0,tempo:v.tempo,ausdauer:v.ausdauer,rasse:v.rasse})})}
+function laeufer(id,name,stufe,seed){var wa=wildId(id),v=wa>=0?wildWerte(wa,seed):null,w=v||werte(seed,stufe),o={id:id,name:name,stufe:stufe,seed:seed,tempo:w.tempo,ausdauer:w.ausdauer};if(v)o.rasse=v.rasse;return o}
 // Quoten in Zehnteln wie 1.0 odds(): Siegchance aus PROBEN festen Proberennen (Seeds 1 … PROBEN), Haus behält MARGE %. Je Feld einmal gerechnet (~15 ms), dann gemerkt.
 var QC=new Map(), PROBEN=24;
 function quoten(F){if(!F.length)return[];var key=F.map(function(d){return d.id+':'+d.tempo+':'+d.ausdauer}).join('|');if(QC.has(key))return QC.get(key).slice();
@@ -136,7 +151,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.v)||d.v.length>25
   G(e[7],-1,SPUREN-1)&&Array.isArray(e[8])&&e[8].length<=SPUREN&&e[8].every(function(x){return G(x,1,SPUREN)})&&G(e[9],0,M31)&&G(e[10],0,MAX_GOLD)&&G(e[11],0,MAX_GOLD)&&G(e[12],-MAX_GOLD,MAX_GOLD)&&G(e[13],-M31,M31)&&
   Array.isArray(e[14])&&e[14].length<=32&&e[14].every(function(x){return Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&x[0].length<=40&&G(x[1],0,M31)})});
  if(!ok)return null;var th=neu();
- d.v.forEach(function(e){var f=e[4].map(function(h){var w=werte(h[3],h[2]/10);return{id:h[0],name:h[1],stufe:h[2]/10,seed:h[3],tempo:w.tempo,ausdauer:w.ausdauer}}),s={};e[14].forEach(function(x){s[x[0]]=x[1]});
+ d.v.forEach(function(e){var f=e[4].map(function(h){return laeufer(h[0],h[1],h[2]/10,h[3])}),s={};e[14].forEach(function(x){s[x[0]]=x[1]});      // T6b: laeufer = Wildtiere mit Werten und Rasse ihrer Art
   th.v[e[0]]={w:e[1],nr:e[2],n:e[3],f:f,q:e[5].slice(),s:e[6].slice(),sg:e[7],pl:e[8].slice(),zt:e[9],ein:e[10],aus:e[11],g:e[12],nrA:e[13],sieg:s}});
  GES.forEach(function(k,i){th.ges[k]=d.ges[i]});return th}
 function abdruck(th,f){if(!th)return;f(-2122);GES.forEach(function(k){f(th.ges[k])});Object.keys(th.v).forEach(function(a){var e=th.v[a];f(+a);f(e.w);f(e.nr);f(e.n);f(e.sg);f(e.ein);f(e.aus);f(e.g);f(e.nrA);f(e.f.length)})}
@@ -161,6 +176,7 @@ function zeile(d,T){if(!d||!d.rn||!d.rn.length||!T)return null;var H=[],S=[];
 var RN={STAND:STAND,PERIODE:PERIODE,START:START,LAUF_ENDE:LAUF_ENDE,SIEG_ENDE:SIEG_ENDE,DIST:DIST,FPS:FPS,SPUREN:SPUREN,MIN_FELD:MIN_FELD,EINSATZ:EINSATZ,MARGE:MARGE,VOLL:VOLL,BOXEN_VOR:BOXEN_VOR,
  PH_EIN:PH_EIN,PH_LAUF:PH_LAUF,PH_SIEG:PH_SIEG,PH_AUS:PH_AUS,lauf:lauf,phase:phase,phaseJetzt:phaseJetzt,werte:werte,feld:feld,quoten:quoten,rennen:rennen,simulate:simulate,RW:RW,
  ERSATZ_FELD:ERSATZ_FELD,koeter:koeter,mitErsatz:mitErsatz,ersatzText:function(d){return fuell(TX16.ersatzHund,{name:d&&d.name||'?'})},ersatzAn:function(x){ERSATZ_AUS=!x},
+ wildWerte:wildWerte,t6b:function(x){if(x!=null)T6B=!!x;return T6B},
  einlass:einlass,schritt:schritt,ende:ende,kurz:kurz,stand:stand,ausStand:ausStand,abdruck:abdruck,zeile:zeile,an:function(x){AUS=!x},aus:function(){return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RN;else root.AT3RENNEN=RN;
 })(typeof self!=='undefined'?self:this);

@@ -34,7 +34,7 @@ function gefangene(z){var L=[];if(AUS||!z)return L;
  var zw=z.dwi&&Array.isArray(z.dwi.zw)?z.dwi.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,quelle:'zwinger'})});
  var ts=z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:[];
- ts.forEach(function(t){if(istTier(t)&&t.gefangen===1)L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang'})});
+ ts.forEach(function(t){if(istTier(t)&&t.gefangen===1&&!(t.joch>0&&!/[?&]t6b=0/.test(loc)))L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang',kb:Array.isArray(t.kb)?[t.kb[0]|0,t.kb[1]|0]:null})});      // T6a: Kampfbilanz
  return L}
 // Belegung: je Käfig höchstens ein Tier; jedes Tier in den kleinsten freien Käfig, der seine Art nimmt (gleiche Klasse zuerst), in fester Reihenfolge
 // (Tiere nach Kennung). Ein Tier steht in höchstens einem Bau: vergeben = Kennungen, die schon woanders stehen. Ergebnis {käfig: tier}, Rest in „ohne“.
@@ -152,13 +152,13 @@ var GAESTE={ist:istBau,start:gStart,schritt:gSchritt,lage:gLage,sicht:function(v
  zaehlen:function(a){return{drin:DRIN[a]|0,besuche:BESUCHE[a]|0}},neu:function(){DRIN={};BESUCHE={};SEEN=new Map();BC={t:-1,z:null,R:null}},an:function(x){AUS_C=!x}};
 // Kurzfassung für Karte und Objektkarte (Frage „tierschau“ an den Weltkern)
 function kurz(z){if(AUS_C||!z)return null;var k=z.kb,PB=root.AT3PARKBETRIEB,T=gefangene(z),L=alleBelegt(z).map(function(e){var p={};
-  for(var cid in e.bel){var t=e.bel[cid];p[cid]={id:t.id,art:t.art,name:t.name,seed:t.seed,stufe:t.stufe}}
+  for(var cid in e.bel){var t=e.bel[cid];p[cid]={id:t.id,art:t.art,name:t.name,seed:t.seed,stufe:t.stufe};if(t.kb)p[cid].kb=t.kb}
   return{a:e.a,bau:e.b.id,x:um(k.x0+e.b.x),y:k.y0+e.b.y,dreh:e.b.dreh&3,p:p,kaefige:e.L.kaefige.length,drin:DRIN[e.a]|0,besuche:BESUCHE[e.a]|0,pfleger:pflegerLage(e.L,e.bel,e.a,z.tick).was}});
  return{tick:z.tick,L:L,gefangen:T.length,preis:PB&&PB.ATTR_PREIS!=null?PB.ATTR_PREIS:1}}
 // ── Karte (Hauptkern): Tiere zeichnen, Tier antippen, Objektkarte von Menagerie und Beastrium. spiel.js lädt diese Datei, sobald ein Bau fertig ist, und ruft
 // start(o); weltkarte.js ruft malen/bei über den Haken tierschau(f). Bilder: je Art ein einmal vorgezeichnetes Ersatzbild aus der Palette (wie weltkarte.js
 // wildErsatz, bis T4 die Tierbilder bringt), je Blickrichtung gespiegelt. Frage an den Weltkern alle 2 s, solange ein Bau im Bild oder seine Karte offen ist, sonst alle 6 s.
-var TX={'k.titel':'{name}','k.art':'{art} · cage {kaefig} · level {stufe}','k.fang':'Caught, never bought. Stared at for {preis} gold a head.',
+var TX={'k.titel':'{name}','k.kb':'Pit record: {s} won, {n} lost.','k.art':'{art} · cage {kaefig} · level {stufe}','k.fang':'Caught, never bought. Stared at for {preis} gold a head.',
  'b.visitors':'Gawkers inside: {n} · visits: {b} · admission {preis} gold','b.tiere':'Beasts: {n} of {k} cages','b.leer':'All cages empty. The sign says: “Beasts arriving soon. Probably.”',
  'b.pfleger.rest':'Keeper: picking his teeth by the hut.','b.pfleger.fetch':'Keeper: fetching the slop.','b.pfleger.round':'Keeper: on his round.','b.pfleger.feed':'Keeper: feeding. Fingers still complete.',
  'b.zeile':'{name} ({art}, cage {kaefig})','b.gefangen':'Beasts caught by your people: {n}. Only caught, never bought.',
@@ -208,7 +208,7 @@ function malen(A,CX,CY,Z,W,H){KLA=A;KTIERE=[];KSICHT=false;if(AUS_C||!KD||!KD.L)
 function bei(A,cx,cy){var cv=A.cv,r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=22*f*f*22;
  KTIERE.forEach(function(e){var dx=e.sx-px,dy=e.sy-6*f/A.zf()-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}});return best?{t:best.q.t,c:best.q.c.id,e:best.q.e,act:best.q.p.act}:null}
 function tierKarte(h){if(!KO)return false;var t=h.t,E=KO.esc,id='tierschau:'+t.id;KO.angetippt(id);var art=tx('art.'+t.art),was=tx('a.'+h.act);
- KO.el().innerHTML='<b>'+E(t.name||art)+'</b><br>'+E(tx('k.art',{art:art,kaefig:h.c,stufe:t.stufe}))+'<br>'+E(was.charAt(0).toUpperCase()+was.slice(1))+'.<br><span class="leise">'+E(tx('k.fang',{preis:KD?KD.preis:1}))+'</span>';
+ KO.el().innerHTML='<b>'+E(t.name||art)+'</b><br>'+E(tx('k.art',{art:art,kaefig:h.c,stufe:t.stufe}))+'<br>'+(t.kb?E(tx('k.kb',{s:t.kb[0],n:t.kb[1]}))+'<br>':'')+E(was.charAt(0).toUpperCase()+was.slice(1))+'.<br><span class="leise">'+E(tx('k.fang',{preis:KD?KD.preis:1}))+'</span>';
  KO.sprich((t.name||art)+'. '+was+'.');root.AT3SPIEL.tierschauTier={id:t.id,art:t.art,kaefig:h.c,act:h.act};return true}
 function zeile(D,bau){var e=D&&D.L&&D.L.filter(function(x){return x.bau===bau})[0];if(!e)return null;var n=Object.keys(e.p).length,s=[],L=lage(e.bau,e.dreh);
  s.push(tx('b.visitors',{n:e.drin,b:e.besuche,preis:D.preis}));s.push(tx('b.pfleger.'+e.pfleger));

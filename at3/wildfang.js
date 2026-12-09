@@ -59,7 +59,8 @@ function bestand(z,a,rechnen){var T=TI(),R={},fehlt=0;if(!T||!z.wg)return{a:R,fe
  gebiet(a).forEach(function(c){var p=stueck(z,c[0],c[1],rechnen);if(!p){fehlt++;return}
   T.lebend(z,seed,c[0],c[1],p).forEach(function(g){var s=A[g.a];g.t.forEach(function(t){(R[g.a]||(R[g.a]=[])).push({id:T.kennung(c[0],c[1],g.g,t.m,g.a),leit:!!(s.leit&&t.m===0),w:t.w,hp:t.hp==null?100:t.hp})})})});
  for(var k in R)R[k].sort(function(x,y){return x.id-y.id});return{a:R,fehlt:fehlt}}
-function kaefigArt(s){return D().kaefig[s.id]||''}
+var T6B=!(root.location&&/[?&]t6b=0/.test(root.location.search||''));      // T6b: Wildrinder und Wölfe aus T4/T5 lebend (daten kaefigT6b), Notausschalter ?t6b=0
+function kaefigArt(s){var d=D();return d.kaefig[s.id]||(T6B&&d.kaefigT6b&&d.kaefigT6b[s.id])||''}
 function chance(s,t){var d=D(),c=(d.chance[s.gruppe]==null?40:d.chance[s.gruppe])-Math.floor(((t.w[1]|0)-50)/d.tempoTeiler)-Math.floor(((t.w[3]|0)-50)/d.wildTeiler);
  return c<d.min?d.min:c>d.max?d.max:c}
 function stufe(t){var v=Math.floor(((t.w[0]|0)+(t.w[3]|0))*6/200);return v<0?0:v>6?6:v}

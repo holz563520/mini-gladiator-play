@@ -1,0 +1,15 @@
+{
+  "_info": "Zugtiere (AT3 Schritt T6b, Regel 24: nur gefangene Rinder, nie gekauft). Alle Zahlen sind Vorschläge (Regel 11). Zuschlag in % auf das Tempo eines Karrens mit eingespanntem Rind = basis + (kraft - kraftAb) / kraftTeiler + (ausdauer - ausdauerAb) / ausdauerTeiler - (wild - wildAb) / wildTeiler (je abgerundet), begrenzt auf [min, max]. Die Werte des Rinds kommen fest aus seinem Seed in der Spanne seiner Art (tiere.json/tierkatalog.json). pruef = alle so viele Ticks teilt die Automatik (Regel 18) freie Rinder den Karren zu (20 Ticks = 1 s). Arbeit eines Karrens = Felder seines Wegs + fracht, wenn er Ware fährt.",
+  "fassung": 1,
+  "basis": 10,
+  "kraftAb": 60,
+  "kraftTeiler": 4,
+  "ausdauerAb": 60,
+  "ausdauerTeiler": 8,
+  "wildAb": 60,
+  "wildTeiler": 10,
+  "min": 5,
+  "max": 25,
+  "pruef": 200,
+  "fracht": 64
+}

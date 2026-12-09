@@ -1,0 +1,16 @@
+{
+ "_": "T6a Tierkämpfe und Tierhatz (kampfgrube-betrieb.js zeile, tierkampf.js). Wird von spiel.js zu sprache/kampfgrube-en.json gelegt. Englisch, schwarzer Humor, nichts Explizites. {a}/{b} = Tiernamen, {name} = eigenes Tier.",
+ "art.beast": "Beast Bout",
+ "art.venatio": "Venatio",
+ "info.beast": "Teeth against teeth. The crowd bets on whichever one looks hungrier.",
+ "info.venatio": "A drifter with a spear against one of your beasts. The beast was not consulted.",
+ "wer.beast": "{a} against a wild one from the hills.",
+ "wer.beast.2": "{a} against {b}. Both yours, only one walks back to the cage.",
+ "wer.venatio": "{a} faces the hunters.",
+ "erg.1.beast": "{sieger} was still standing after {z} s. {wetten} bets, {g} gold for the house.",
+ "erg.1.venatio": "{sieger} had the last word after {z} s. {wetten} bets, {g} gold for the house.",
+ "erg.2.beast": "Both beasts lost interest. All {wetten} bets returned.",
+ "erg.2.venatio": "Hunters and beast agreed to a draw. All {wetten} bets returned.",
+ "tier.1": "{name} limps back to the cage and sits out a few days.",
+ "tier.2": "{name} did not leave the pit. The kennel boy took the meat."
+}

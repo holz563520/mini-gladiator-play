@@ -9,7 +9,7 @@
 // Nur Lesen, für die sprechende Nahaufnahme auf den Antipp-Karten (gerede.js); keine Wirkung auf Ton oder Rechnung.
 (function(){
 'use strict';
-var V='0ba818c7', ERZAEHLER='erzaehler';
+var V='f5cb8fd5', ERZAEHLER='erzaehler';
 var worker=null, tot=false, seq=0, wartet={}, ctx=null, quelle=null, an=false, wunsch=0;
 var cache=[], CACHE_N=12, CACHE_B=6*1048576;
 var Z={geladen:false, ladeMs:null, saetze:0, gesprochen:0, ausCache:0, rechenMs:null, dauerS:null, letzter:'', akzent:'us', fehler:null, spricht:false, hintergrund:true};

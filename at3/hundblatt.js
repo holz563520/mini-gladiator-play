@@ -27,7 +27,8 @@ function blatt(D,S64,pal,nah){var c=new G.OffscreenCanvas(RW,RH),k=c.getContext(
 // wunsch {hunde:[{id, seed, stufe}] (höchstens 6), palette} → {blaetter:[{id, …blatt}|{id, fehler}], decke:[Farbnummern], ms}
 function karte(KK,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error('OffscreenCanvas fehlt');if(!G.DOG||!G.DOG.draw)throw new Error('DOG.draw fehlt (1.0)');
  var t0=G.performance.now(),palName=w.palette||S64.PALETTE,pal=function(r,g,b){return S64.naechste(r,g,b,palName)},nah={},aus=[];
- (w.hunde||[]).slice(0,6).forEach(function(h){try{var T=KK.erzeuge({seed:h.seed>>>0,teams:{blau:{art:'dog',n:1,stufe:+h.stufe||0},rot:{art:'human',n:1,stufe:0}}}),
+ (w.hunde||[]).slice(0,6).forEach(function(h){try{if(h.rasse&&G.DOG.create){var Dw=G.DOG.create(String(h.rasse),h.seed>>>0),bw=Dw&&blatt(Dw,S64,pal,nah);if(!bw)throw new Error('leer');bw.id=String(h.id);aus.push(bw);return}      // T6b: gefangener Wolf (Rasse wie wildblatt.js)
+   var T=KK.erzeuge({seed:h.seed>>>0,teams:{blau:{art:'dog',n:1,stufe:+h.stufe||0},rot:{art:'human',n:1,stufe:0}}}),
    D=T&&T.blau&&T.blau[0]&&T.blau[0].kaempfer&&T.blau[0].kaempfer.g;if(!D)throw new Error('kein Hund');var b=blatt(D,S64,pal,nah);if(!b)throw new Error('leer');b.id=String(h.id);aus.push(b)}
   catch(e){aus.push({id:String(h.id),fehler:String(e&&e.message||e)})}});
  var decke=JACKET.map(function(x){return pal(parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16))});

@@ -29,6 +29,7 @@ function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.expor
 function BG(){return root.AT3BEGEH||(typeof module!=='undefined'&&module.exports?require('./begehbar.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function WAR(){return root.AT3WAREN||(typeof module!=='undefined'&&module.exports?require('./waren.js'):null)}
+function ZT(){return root.AT3ZUGTIER||(typeof module!=='undefined'&&module.exports?require('./zugtier.js'):null)}   // T6b: Zugtiere (nur nachschlagen)
 var ST=64, SX=9600, SY=4800, WX=ST*SX, WY=ST*SY, STAND=2, STAND3=3;   // G7: Form 3 (nur wenn die Wirtschaft läuft) = dazu Fracht und Ziel-Lager je Karren; Form 1 und 2 werden weiter gelesen
 var MAX_K=64, JE_TICK=2, FRIST=20, PRUEF=20, HALT_LADE=60, HALT_STR=20, WIEDER=200, MAX_VERSUCH=4, WARTE_GRUND=60, ALT=100;   // Vorschlagswerte (Ticks: 20 = 1 s); ALT = Vorrang nach 5 s (Thomas)
 var LEN_O=256000, LEN_D=362039, VF=128;      // Feldlänge gerade/schräg in 1/1000 von 1/256 Feld; je Tick Tempo × 128 → Tempo 100 = 1 Feld/s
@@ -248,7 +249,8 @@ function bewegen(z,g,c){
    if(d&&!ausweichen(z,g,c,X,Y,d)&&c.warte>=WARTE_GRUND&&breit(z,c)&&breit(z,d)&&!veraltet(z,d))tausch(g,c,d);   // vorbeifahren
    return}
   g.bel.set(k,c.id);los(c,X,Y)}
- c.sub+=c.tp[c.i+1]*VF;
+ var v=c.tp[c.i+1]*VF,zp=ZT()?ZT().zuschlag(z,c.id):0;      // T6b: echtes Rind im Joch = Zuschlag (zugtier.js); nicht beim Tauschen (Feld zeigt dann auf den anderen), damit beide im selben Takt ankommen
+ if(zp>0&&g.bel.get(fk(c.x,c.y))===c.id)v+=Math.floor(v*zp/100);c.sub+=v;
  if(c.sub>=c.len){if(g.bel.get(fk(c.x,c.y))===c.id)g.bel.delete(fk(c.x,c.y));gib(g,c,fk(c.x,c.y));c.x=c.nx;c.y=c.ny;c.nx=-1;c.ny=-1;c.sub=0;c.i++;if(TP())TP().tritt(z,c.x,c.y,TP().KARREN)}}   // N12a: Verkehr zählt
 
 // Wegauftrag: Fenster um das jetzige Feld, Ziel Straße (Anschluss) oder Ladestelle (naher Weg), Tempo je Feld zurück

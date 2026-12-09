@@ -118,13 +118,13 @@ function fahrt(HD,MD,M,H,RS,d,gi,von,nach,los,rueck,l13){var st=H.st,a=HD.a;st.f
   var zg=MD.GR[g].basis*M.p[j]*m*w.z;if(M.r16&&M.r16.length&&R16())zg-=R16().mautZahl(M,nach,MD.GR[g].basis*M.p[j]*m);   // N16b: Maut des Spielers geht nicht an den Herrscher
   (L2||(L2=liste(H.an,ad))).push(nach,g,m,zg,key,abT,von);st.menge+=m;st.wert+=MD.GR[g].basis*M.p[i]*m;st.unterwegs+=m}
  if(ws)st.warenSperre++;if(!n){st.leer++;H.leer[von]+=a;return}st.beladen++;if(!rueck&&!ec)H.anx.set(k2,[ad,L2.length-n*AN,n]);
- if(HD.bd&&bandeTrifft(HD,H,von,key,abT,du.t/TAG))bandeRaubt(MD,M,H,L2,n,von,a)}
+ if(HD.bd&&bandeTrifft(HD,H,von,key,abT,du.t/TAG))bandeRaubt(MD,M,H,L2,n,von,a);else if(H.rudel&&H.rudel(von,key,abT,du.t/TAG))bandeRaubt(MD,M,H,L2,n,von,a,1)}   // T6d: Rudel (tierbestand.js, nur NPC-Händler wie B13)
 // B13: Chance einer Bande in ‰ für eine Fahrt ab Ort von (Reich am Abfahrtsort, Reisetage), Wurf aus Seed, Schlüssel und Abfahrt
 function bandeProm(HD,H,von,tage){var B=HD.bd;if(!B)return 0;herr(H,von);var s=sys(H,H.top[von]),f=s>=0?B.sys[s]:B.wild,p=B.prom*f*(1+B.tag*Math.max(0,tage));return p>B.max?B.max:p}
 function bandeTrifft(HD,H,von,key,abT,tage){var p=bandeProm(HD,H,von,tage);return p>0&&zz(H.seed^0xb13b,key>>>0,abT>>>0)%1000<p}
 // Die letzten n Ladungen (gerade geladen) gehen verloren: am Ziel kommt nichts an, unterwegs entsprechend weniger, kein Zoll
-function bandeRaubt(MD,M,H,L,n,von,a){var G=H.G,w=0;for(var x=L.length-n*AN;x<L.length;x+=AN){var g=L[x+1],m=L[x+2],j=L[x]*G+g;if(!(m>0))continue;w+=MD.GR[g].basis*M.p[von*G+g]*m;
- H.unter[j]-=m;if(H.unter[j]<1e-9)H.unter[j]=0;H.st.unterwegs-=m;L[x+2]=0;L[x+3]=-1}H.st.bande++;H.st.bandeWert+=w;H.bande[von]+=a}
+function bandeRaubt(MD,M,H,L,n,von,a,ru){var G=H.G,w=0;for(var x=L.length-n*AN;x<L.length;x+=AN){var g=L[x+1],m=L[x+2],j=L[x]*G+g;if(!(m>0))continue;w+=MD.GR[g].basis*M.p[von*G+g]*m;
+ H.unter[j]-=m;if(H.unter[j]<1e-9)H.unter[j]=0;H.st.unterwegs-=m;L[x+2]=0;L[x+3]=-1}if(ru){H.st.rudel=(H.st.rudel|0)+1;H.st.rudelWert=(H.st.rudelWert||0)+w;return}H.st.bande++;H.st.bandeWert+=w;H.bande[von]+=a}
 
 // N15b2c: Echte Ankunft und Rast aus dem Weltkern. Der Weltkern meldet je Ankunft einer Handels- oder Versorgungs-Hinreise (reisegruende.ankunft) flach
 // [Heimatort, Grund, Los (13 Bit), Ziel, Ankunft in Ticks, Abfahrt der Rückreise in Ticks]*. Ist die Fahrt im Marktkern schon geplant, wird die Rückfahrt auf den

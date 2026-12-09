@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='0ba818c7', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f5cb8fd5', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -110,7 +110,7 @@ window.AT3BUEHNESTART=buehneStart;      // nur für Tests
 // Wetten und der letzte Ausgang (einmal je Sekunde neu, solange sie offen ist). AT3SPIEL.grubeFrage nur für Tests. Notausschalter ?n12k1c=0. ──
 var N12K1C_AUS=/[?&]n12k1c=0/.test(location.search), KG_T=null;
 function kgDa(){var k=window.AT3SPIEL&&window.AT3SPIEL.komplett;return !!(k&&k.bauten&&k.bauten.some(function(b){return b.id==='fighting-pit'&&b.fertig}))}
-function kgLaden(){return Promise.all([skript('kampfgrube-betrieb.js','AT3KAMPFGRUBEBETRIEB'),KG_T||(KG_T=holeJson('sprache/kampfgrube-en.json'))]).catch(function(e){KG_T=null;throw e})}
+function kgLaden(){return Promise.all([skript('kampfgrube-betrieb.js','AT3KAMPFGRUBEBETRIEB'),KG_T||(KG_T=Promise.all([holeJson('sprache/kampfgrube-en.json'),holeJson('sprache/tierkampf-en.json').catch(function(){return{}})]).then(function(r){return Object.assign({},r[0],r[1])}))]      /* T6a: Texte der Tierkämpfe dazu */).catch(function(e){KG_T=null;throw e})}
 setInterval(function(){if(N12K1C_AUS||!KERN||!KERN.leute||!kgDa()||window.AT3KAMPFGRUBEBETRIEB&&window.AT3KAMPFGRUBEBETRIEB.HK.an)return;
  kgLaden().then(function(){window.AT3KAMPFGRUBEBETRIEB.hauptkern({frage:function(){return kgDa()?KERN.leute({frage:'grube'}):null},befehl:function(a,w){return KERN.befehl(a,w)},anschluss:anschluss,v:V})},function(e){console.warn('Fighting Pit:',e)})},3000);
 function grubeKarte(id){if(N12K1C_AUS||!/^fighting-pit(-ost|-nord|-west)?$/.test(id)||!KERN||!KERN.leute||!kgDa())return;var html=$('karte').innerHTML,erst=true;
@@ -429,7 +429,7 @@ function zwingerKarte(){var e=$('karte');window.AT3SPIEL.angetippt='kennels';
   Array.prototype.forEach.call(e.querySelectorAll('[data-zw]'),function(b){b.onclick=function(){var d=L[+b.getAttribute('data-zw')];if(!d)return;
    var t=(GLAD&&GLAD.hz?GLAD.hz.zug:[]).filter(function(x){return x.hunde.some(function(y){return y[0]===d.id})})[0];
    hundKarte({hund:{id:d.id,name:d.name,stufe:d.stufe|0,seed:d.seed>>>0},zu:t?t.zu:3,ziel:t?t.ziel.name:'',ort:t?t.ort:'',zw:[d.id,d.name,d.seed,d.stufe,d.hatz|0,d.biss|0]})}});
-  sprich(Z.tx('zw.titel'));fangKnopf();wfKnopf();bmKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
+  sprich(Z.tx('zw.titel'));fangKnopf();wfKnopf();thKnopf();bmKnopf();futterZeile()},function(err){console.warn('Kennels:',err)})}
 // B9: Futter der Tiere (tierfutter.js, Meldung des Einkaufs WAREN.ek.tf) als Zeile in der Zwingerkarte. Notausschalter ?b9=0
 function futterZeile(){var tf=WAREN&&WAREN.ek&&WAREN.ek.tf;if(!tf||/[?&]b9=0/.test(location.search))return;skript('tierfutter.js','AT3TIERFUTTER').then(function(){var zu=$('zwZu'),s=window.AT3TIERFUTTER.zeile(tf);if(window.AT3SPIEL.angetippt!=='kennels'||!zu||!s||$('zwFutter'))return;
  var p=document.createElement('span');p.className='leise';p.id='zwFutter';p.textContent=s;zu.parentNode.insertBefore(p,zu);zu.parentNode.insertBefore(document.createElement('br'),zu)},function(x){console.warn('Futter:',x)})}
@@ -451,6 +451,12 @@ function wfKnopf(){if(WF_AUS)return;skript('wildfang.js','AT3WILDFANG').then(fun
  b.onclick=function(){window.AT3WILDFANG.brett({el:$('karte'),kern:KERN,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},zurueck:zwingerKarte,
   angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Wildfang:',x)})}},function(x){console.warn('Wildfang:',x)})}
 // T3c: Beastmaster-Mission (beastmaster.js, Varro Fang): Knopf an der Zwingerkarte, Jagd auf echte Wölfe, Streuner und Löwen. Notausschalter ?t3c=0
+// T6c: Tiere an Orte verkaufen oder schenken (tierhandel.js, Makler Gnaeus Muzzle): Knopf an der Zwingerkarte. Notausschalter ?t6c=0
+var TH_AUS=WF_AUS||/[?&]t6c=0/.test(location.search);
+function thKnopf(){if(TH_AUS||!KERN.leute)return;skript('tierhandel.js','AT3TIERHANDEL').then(function(){return window.AT3TIERHANDEL.laden(holeJson)}).then(function(){var zu=$('zwZu');if(window.AT3SPIEL.angetippt!=='kennels'||!zu||$('zwTh'))return;
+ var b=document.createElement('button');b.className='knopf klein';b.id='zwTh';b.textContent=window.AT3TIERHANDEL.tx('th.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);
+ b.onclick=function(){window.AT3TIERHANDEL.fenster({el:$('karte'),kern:KERN,esc:esc,json:holeJson,sprich:sprich,info:function(s){$('weltInfo').textContent=s},zurueck:zwingerKarte,
+  angetippt:function(t){if(t!==undefined)window.AT3SPIEL.angetippt=t;return window.AT3SPIEL.angetippt}}).catch(function(x){console.warn('Tierhandel:',x)})}},function(x){console.warn('Tierhandel:',x)})}
 var BM_AUS=WF_AUS||/[?&]t3c=0/.test(location.search);
 function bmKnopf(){if(BM_AUS)return;skript('hundfang.js','AT3HUNDFANG').then(function(){return skript('beastmaster.js','AT3BEAST')}).then(function(){return window.AT3BEAST.laden(holeJson)}).then(function(){var zu=$('zwZu');if(window.AT3SPIEL.angetippt!=='kennels'||!zu||$('zwBm'))return;
  var b=document.createElement('button');b.className='knopf klein';b.id='zwBm';b.textContent=window.AT3BEAST.tx('bm.knopf');zu.parentNode.insertBefore(b,zu);zu.parentNode.insertBefore(document.createElement('br'),zu);
@@ -538,7 +544,10 @@ function marktHtml(m){var G=m.gruppen.slice().sort(function(a,b){return b.p-a.p|
  return h+'<span class="leise">'+esc(t(teuer>billig?'markt.witz.teuer':'markt.witz.billig'))+'</span></details>'+ereHtml(m)}
 // B11d: laufendes Ereignis des Orts (ortsereignisse.js; Text früh geladen). Notausschalter ?b11=0
 if(!/[?&]b11=0/.test(location.search))setTimeout(function(){skript('ortsereignisse.js','AT3EREIGNIS').then(function(){window.AT3EREIGNIS.hole(holeJson)}).catch(function(){})},3000);
-function ereHtml(m){var s=m.er&&window.AT3EREIGNIS?window.AT3EREIGNIS.satz(m.er,t('ere.hier')):'';return s?'<p><b>'+esc(s)+'</b></p>':''}
+function ereHtml(m){var s=m.er&&window.AT3EREIGNIS?window.AT3EREIGNIS.satz(m.er,t('ere.hier')):'';return(s?'<p><b>'+esc(s)+'</b></p>':'')+tbHtml(m)}
+// T6d: ferne Tierbestände um den Ort (tierbestand.js, Stufen aus dem Marktkern). Notausschalter ?t6d=0
+if(!/[?&]t6d=0/.test(location.search))setTimeout(function(){skript('tierbestand.js','AT3TIERBESTAND').then(function(){window.AT3TIERBESTAND.hole(holeJson)}).catch(function(){})},3000);
+function tbHtml(m){var s=m.tb&&window.AT3TIERBESTAND?window.AT3TIERBESTAND.zeile(m.tb):'';return s?'<p class="leise">'+esc(s)+'</p>':''}
 // N15c: Stände (Versorgung, Laune, Auf- und Abstieg), Elendsviertel und Vices des Orts aus der Stadtrechnung (stadtrechnung.js im Marktkern, Notausschalter ?n15c=0)
 function stadtHtml(S){if(!S||!S.staende||!S.staende.length)return '';var P=function(x){return Math.round(x*100)+' %'},el=S.elend||{},ab=0,
   h='<details class="flur markt"><summary>'+esc(t('stadtr.zeile',{l:Math.round(S.laune),a:Math.round(S.arbeit),el:el.n>0.5?t('stadtr.zeile.el',{n:Math.round(el.n)}):''}))+'</summary><table><tr><th>'+esc(t('stadtr.stand'))+'</th><th>'+esc(t('stadtr.leute'))+'</th><th>'+esc(t('stadtr.grund'))+'</th><th>'+esc(t('stadtr.zusatz'))+'</th><th>'+esc(t('stadtr.laune'))+'</th><th>'+esc(t('stadtr.abh'))+'</th><th>'+esc(t('stadtr.zug'))+'</th></tr>';
@@ -659,7 +668,11 @@ function fpprobe(){var P=window.AT3SPIEL.fpprobe={fertig:false,stufen:null};$('w
 function karrenKarte(k){var z=t('karren.zust.'+k.zust),g=k.grund&&TXT['karren.grund.'+k.grund]!=null?t('karren.grund.'+k.grund):'',s=Math.floor((k.warte||0)/20),name=t('karren.name',{n:k.id});
  var fr=null;if(WAREN)WAREN.karren.forEach(function(e){if(e[0]===k.id)fr=e});if(WAREN&&WAREN.an)z=fr?t('karren.fracht',{m:fr[2],w:t('ware.'+fr[1])}):k.zust===2?t('karren.leer'):z;      // G7: Ladung statt „leer, aber stolz“
  $('karte').innerHTML='<b>'+esc(name)+'</b><br>'+esc(z)+(g?'<br>'+esc(g):'')+(s>=3?'<br>'+esc(t('karren.warte',{s:s})):'');window.AT3SPIEL.angetippt='karren:'+k.id;window.AT3SPIEL.karrenKarte=k;
- sprich(name+'. '+(g||z))}
+ sprich(name+'. '+(g||z));zugKarte(k)}
+// T6b: Rind im Joch (zugtier.js im Weltkern, Frage 'zugtier'); die Datei wird erst geholt, wenn der Park gefangene Rinder hat. Notausschalter ?t6b=0
+function zugKarte(k){if(/[?&]t6b=0/.test(location.search)||!KERN||!KERN.leute)return;var mein='karren:'+k.id;
+ KERN.leute({frage:'zugtier',kid:k.id}).then(function(d){if(!d||!d.zug||window.AT3SPIEL.angetippt!==mein)return;
+  return skript('zugtier.js','AT3ZUGTIER').then(function(){return window.AT3ZUGTIER.karte(k,{el:function(){return $('karte')},kern:KERN,esc:esc,json:holeJson,angetippt:function(){return window.AT3SPIEL.angetippt}})})}).catch(function(e){console.warn('Zugtier:',e)})}
 // G6c2 Karrenprobe (nur mit ?nosave&karrenprobe): sucht nahe beim Kartenort ein Feld der Weltstraße oder des Ortsplatzes, baut davon weg eine 1 Feld breite Gasse (Kiesweg), dahinter
 // einen Platz 2 Felder tief und 4 Lager mit Tor zum Platz; alle Karren müssen durch die Gasse (Gegenverkehr, Tore, Ausweichen). Tempo 3×.
 function karrenprobe(){var k=KARTE.kam();if(!k)return;var LN=6,NL=4,U=[[0,-1],[1,0],[0,1],[-1,0]],SEITE={'0,-1':0,'-1,0':1,'0,1':2,'1,0':3},P=window.AT3SPIEL.karrenprobe={fertig:false,teile:0,gruende:{},strassen:0};

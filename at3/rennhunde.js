@@ -23,7 +23,7 @@ function fragen(){if(fragt||!O.kern||!O.kern.leute)return;fragt=true;letzt=Date.
  laden().then(function(){return(root.AT3SPIEL.rennFrage||O.kern.leute)({frage:'rennen'})}).then(function(d){fragt=false;D=d&&d.rennen||null;blaetter();if(LA)LA.plan()},function(e){fragt=false;console.warn('Rennen:',e)})}
 function takt(){if(AUS)return;var B=bahnen();if(!B.length){D=null;HUNDE=[];return}var j=Date.now();if(sicht||karteId?j-letzt>=1000:j-letzt>=5000)fragen()}
 // N12k2c2: Blätter der Hunde im Feld beim Kampfkern bestellen (höchstens 6 auf einmal, je Hund einmal; Fehler nicht wiederholen)
-function blaetter(){if(!ECHT||!D||!D.rn||!O.anschluss)return;var L=[];D.rn.forEach(function(x){(x.f||[]).forEach(function(d){if(L.length<6&&!BL.has(d.id)&&!BLW[d.id]&&!BLF[d.id]&&!L.some(function(e){return e.id===d.id}))L.push({id:d.id,seed:d.seed>>>0,stufe:d.stufe})})});
+function blaetter(){if(!ECHT||!D||!D.rn||!O.anschluss)return;var L=[];D.rn.forEach(function(x){(x.f||[]).forEach(function(d){if(L.length<6&&!BL.has(d.id)&&!BLW[d.id]&&!BLF[d.id]&&!L.some(function(e){return e.id===d.id}))L.push(d.rasse?{id:d.id,seed:d.seed>>>0,stufe:d.stufe,rasse:d.rasse}:{id:d.id,seed:d.seed>>>0,stufe:d.stufe})})});      // T6b: Wölfe mit ihrer Rasse aus hund.js
  if(!L.length)return;if(BL.size>40)BL.clear();L.forEach(function(e){BLW[e.id]=1});
  O.anschluss().then(function(KA){return KA.hblatt({hunde:L},'',O.V)}).then(function(R){(R&&R.blaetter||[]).forEach(function(b){delete BLW[b.id];if(!b.p64){BLF[b.id]=1;return}b.decke=R.decke;BL.set(b.id,{B:b,c:null})});
   L.forEach(function(e){if(BLW[e.id]){delete BLW[e.id];BLF[e.id]=1}});if(LA)LA.plan()},function(e){L.forEach(function(x){delete BLW[x.id];BLF[x.id]=1});console.warn('Rennhundblatt:',e)})}

@@ -4,7 +4,7 @@
 // Alle Zahlen kommen fertig aus der Gladiatorenmeldung (rue), hier wird nur geschrieben, und nur wenn das Fenster offen ist. Texte sprache/ausruestung-en.json. ?b6=0 aus.
 (function(root){
 'use strict';
-var qs=root.location&&root.location.search||'',AUS=/[?&]b6=0/.test(qs),OHNE_MARKT=/[?&]n12b2=0/.test(qs),v='?v=0ba818c7';
+var qs=root.location&&root.location.search||'',AUS=/[?&]b6=0/.test(qs),OHNE_MARKT=/[?&]n12b2=0/.test(qs),v='?v=f5cb8fd5';
 var TX=null,R=null,K=null,KA=null,MT={tag:-2,lauf:0,quit:0},N=8;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function t(k,w){var s=TX&&TX[k]!=null?TX[k]:k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}

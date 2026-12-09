@@ -1,0 +1,6 @@
+{
+"zeile": "Wildlife nearby: {l}.",
+"gruppen": ["game", "predators", "bears"],
+"namen": {"game": "game", "predators": "predators", "bears": "bears"},
+"stufen": ["no {g}", "few {g}", "some {g}", "plenty of {g}", "{g} everywhere"]
+}

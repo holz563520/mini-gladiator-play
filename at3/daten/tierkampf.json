@@ -1,0 +1,11 @@
+{
+  "_info": "Tierkämpfe und Tierhatz in der Kampfgrube (AT3 Schritt T6a, tierkampf.js). Alle Zahlen sind Vorschläge (Regel 11). zyklus = Länge des Reihums in Kämpfen je Grube; an Platz bout kommt ein Beast Bout (Tier gegen Tier), an Platz hunt eine Venatio (Tierhatz: Wanderkämpfer gegen eigenes Tier), sonst die bisherigen drei Kampfarten. Nur wenn der Park ein kampffähiges gefangenes Tier hat. paar = % der Beast Bouts mit zwei eigenen Tieren (wenn mindestens zwei kampffähig sind), sonst eigenes Tier gegen ein Wandertier gleicher Art und Stufe. jaeger = Wanderkämpfer je Venatio nach Kampfart des Tiers (gleiche Stufe wie das Tier). wundTage = so viele Spieltage kämpft ein schwer verletztes Tier nicht. kampfart = Kampfmodell des Kampfkerns je Tierart (z.tsc.tiere art); Bären und Stiere fehlen, weil der Kampfkern sie nicht kann.",
+  "fassung": 1,
+  "zyklus": 10,
+  "bout": 3,
+  "hunt": 8,
+  "paar": 35,
+  "jaeger": {"dog": 1, "lion": 2},
+  "wundTage": 2,
+  "kampfart": {"hund": "dog", "katze": "lion"}
+}

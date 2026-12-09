@@ -1,0 +1,13 @@
+{
+  "_info": "Texte für Zugtiere (T6b, zugtier.js). Spiel nur Englisch.",
+  "texte": {
+    "zt.zieht": "Pulled by {name}, {art} (+{p}% pace).",
+    "zt.hand": "Yoked on your orders.",
+    "zt.auto": "The stablemaster picked the beefiest beast for the busiest cart.",
+    "zt.ab": "Unyoke",
+    "zt.leer": "No beast in the yoke. The carter pulls it himself and mutters about unions.",
+    "zt.an": "Yoke {name} ({art}, +{p}%)",
+    "zt.nein": "{name} stays in the stall on your orders.",
+    "zt.regel": "Only caught cattle pull. Beasts are caught, never bought."
+  }
+}

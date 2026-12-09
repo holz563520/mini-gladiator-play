@@ -4,5 +4,8 @@
 "bumper":"Record harvest around {ort}: grain everywhere, even in the beds. Another {t} day(s).",
 "fever":"Fever in {ort}: half the town is in bed, the other half is drinking against it. Another {t} day(s).",
 "cavein":"Cave-in at {ort}: the diggings are closed, several diggers are still inside to make sure. Another {t} day(s).",
-"feast":"Feast in {ort}: nobody remembers the god, everybody remembers the wine. Another {t} day(s)."
+"feast":"Feast in {ort}: nobody remembers the god, everybody remembers the wine. Another {t} day(s).",
+"wolves":"Wolves among the herds around {ort}: or lions, or whatever eats cows in these parts. The herdsmen count fewer every morning. Another {t} day(s).",
+"bearraid":"A bear raided the stores of {ort}: it ate the honey, the hams and the guard's lunch. The guard is fine, the lunch is not. Another {t} day(s).",
+"gameseason":"A good season for game around {ort}: the woods are full, the hunters are smug and venison is cheaper than bread. Another {t} day(s)."
 }

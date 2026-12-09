@@ -9,6 +9,8 @@
   "max": 80,
   "schon": 3,
   "kaefig": {"wolf": "hund", "hund": "hund", "loewe": "katze", "baer": "baer"},
+  "_kaefigT6b": "T6b (Zugtiere und Rennen): Wildrinder kommen lebend in den Stall (Käfig stier der Tierschau) und können ins Joch, die Wölfe aus T4/T5 in den Hundekäfig und auf die Rennbahn. Gilt nicht mit ?t6b=0.",
+  "kaefigT6b": {"wisent": "stier", "bison": "stier", "wasserbueffel": "stier", "camargue": "stier", "yak": "stier", "kaffernbueffel": "stier", "apenninwolf": "hund", "polarwolf": "hund", "hochlandwolf": "hund"},
   "lebendGold": 5,
   "beuteGold": {"hides": 1, "furs": 2, "bones": 1, "tallow": 4},
   "reserve": 60,
