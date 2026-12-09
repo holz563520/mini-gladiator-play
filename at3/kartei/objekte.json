@@ -72750,6 +72750,60 @@
    "name": "Sarrow Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-sarrow-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-ilvar-vorn",
+   "version": 1,
+   "typ": 42600,
+   "kat": "anlage",
+   "name": "Senate of the Thaw",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ilvar-vorn.json"
+  },
+  {
+   "id": "hauptstadt-ilvar-hinten",
+   "version": 1,
+   "typ": 42601,
+   "kat": "anlage",
+   "name": "Senate of the Thaw N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ilvar-hinten.json"
+  },
+  {
+   "id": "hauptstadt-ilvar-vorn-i",
+   "version": 1,
+   "typ": 42602,
+   "kat": "anlage",
+   "name": "Senate of the Thaw E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ilvar-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-ilvar-hinten-i",
+   "version": 1,
+   "typ": 42603,
+   "kat": "anlage",
+   "name": "Senate of the Thaw W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ilvar-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-ilvar-banner-ohne",
+   "version": 1,
+   "typ": 42604,
+   "kat": "anlage",
+   "name": "Ilvar Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ilvar-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-ilvar-banner-ohne-i",
+   "version": 1,
+   "typ": 42605,
+   "kat": "anlage",
+   "name": "Ilvar Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ilvar-banner-ohne-i.json"
   }
  ]
 }
