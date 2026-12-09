@@ -96,7 +96,7 @@ function PRK(){if(root.AT3PARKS)return root.AT3PARKS;if(typeof module!=='undefin
 // T6c Tiere als Handelsware und Geschenk: tierhandel.js (nur Weltkern), erst mit dem ersten Befehl. Ohne ihn bleibt z.thd leer und der Fingerabdruck wie bisher.
 function THD(){if(root.AT3TIERHANDEL)return root.AT3TIERHANDEL;if(typeof module!=='undefined'&&module.exports)return require('./tierhandel.js');if(typeof root.importScripts==='function'){try{root.importScripts('tierhandel.js'+(root.location&&root.location.search||''))}catch(e){return null}return root.AT3TIERHANDEL}return null}
 var THD_ARTEN={tierVerkauf:1,tierGeschenk:1,thAuto:1};
-var PRK_ARTEN={parkGruenden:1,parkWechsel:1,parkGold:1,parkReise:1,parkFracht:1};      // N18c3: parkFracht      // N18c2a: parkReise      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
+var PRK_ARTEN={parkGruenden:1,parkWechsel:1,parkGold:1,parkReise:1,parkFracht:1,parkTurnier:1,parkTurnierKampf:1,parkGast:1};      // N18c4: parkTurnier, parkTurnierKampf, parkGast      // N18c3: parkFracht      // N18c2a: parkReise      // N10e3b: lupBuch (Folgen von Einladen und Druck aus dem Buch)
 var BAU_ARTEN={bauBoden:1,bauEntfernen:1,bauWand:1,bauTuer:1,bauDach:1,bauHuelle:1,bauPause:1,bauAbbruch:1,bauWaende:1,bauTuerWechsel:1,bauWeg:1};   // G6a: bauWeg
 
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}

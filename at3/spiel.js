@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='6256ba88', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='5a6ff109', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -473,6 +473,11 @@ function faLaden(){if(FA_AUS)return Promise.reject(new Error('aus'));return FA_L
 function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
  skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(faLaden).then(function(){FA_O=FA_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},ruhm:function(n){if(!SB17_AUS)RUHM.s+=n}};FA_O.wseed=GLAD&&GLAD.wseed>>>0;window.AT3FREMDARENAUI.melden(GLAD,FA_O)},function(e){console.warn('Away fixture:',e)})}
+// N18c4: Turniere zwischen den eigenen Parks (parkturnier-ui.js): Frage bei fälligem Turnierkampf, Folgekämpfe ohne Frage, Satz am Ende. Notausschalter ?n18c4=0
+var TU_AUS=/[?&]n18c4=0|[?&]n18a=0/.test(location.search), TU_O=null, TU_L=null;      // N18c4
+function tuLaden(){if(TU_AUS)return Promise.reject(new Error('aus'));return TU_L||(TU_L=skript('parkturnier-ui.js','AT3PARKTURNIERUI').then(function(){return window.AT3PARKTURNIERUI.laden(holeJson)}).catch(function(e){TU_L=null;throw e}))}
+function tuMeld(){var U=GLAD&&GLAD.tu;if(TU_AUS||!U||U.aus||!(U.t||U.letzt||window.AT3PARKTURNIERUI))return;      // N18c4
+ tuLaden().then(function(){TU_O=TU_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}};window.AT3PARKTURNIERUI.melden(GLAD,TU_O)},function(e){console.warn('Park tournament:',e)})}
 function leuteOeffnen(o){if(!FA_AUS&&GLAD&&GLAD.fa&&!GLAD.fa.aus)o.fa={laden:faLaden,befehl:function(w){return KERN.befehl('fremdKampf',w)}};      // N18c5
  (LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
@@ -1029,7 +1034,7 @@ function sb8Hinweis(){if(SB8.an||PT_AUS||KB_AUS||!GLAD||!GLAD.bauhuette||!GLAD.p
  $('sb8Knopf').onclick=function(){if(KARTE)KARTE.geh(x,y,0);ptOeffnen()}}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
- angMeld();hzMeld();faMeld();      // N18c5      // N10c2b1      // N10b2
+ angMeld();hzMeld();faMeld();tuMeld();      // N18c4      // N18c5      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS)ptLaden().catch(function(e){console.warn('Plan Table:',e)});if(GLAD&&GLAD.bauhuette)sb8Pruef();      // N12f2c: Bauhütte steht → Plantisch laden
@@ -1335,7 +1340,7 @@ function arenaSenden(D,erg){ruhmAuf(erg&&erg.auf);      // SB17
   einheiten:erg.einheiten.map(function(u){return{key:u.key,g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache}})})}
 // SB12: „The crowd is seated“ nur, wenn wirklich jemand sitzt (große Arena mit echten Zuschauern); Notausschalter ?sb12=0
 function sb12Leer(A,T){return T&&T.zu===2&&A&&A.bes&&!(A.bes.sitzen>0)&&!/[?&]sb12=0/.test(location.search)?'.leer':''}
-function arenaFrage(){var A=GLAD&&GLAD.arena,T=A&&A.termin;if(!T||ARENA_OFFEN||$('arenaFrage')||$('fremdFrage'))return;arenaPause();      // N18c5: nie zwei Fragen (fremdFrage)
+function arenaFrage(){var A=GLAD&&GLAD.arena,T=A&&A.termin;if(!T||ARENA_OFFEN||$('arenaFrage')||$('fremdFrage')||$('turnierFrage'))return;arenaPause();      // N18c5: nie zwei Fragen (fremdFrage)      // N18c4: turnierFrage
  var d=document.createElement('div');d.id='arenaFrage';d.className='arena-frage';
  var fq=t('arena.frage'+sb12Leer(A,T));d.innerHTML='<div class="arena-frage-box"><b>'+esc(fq)+'</b><br><span class="leise">'+esc(t('arena.termin',{tag:T.tag+1,s:'☠'.repeat(T.skulls),l:T.label}))+'</span><br><span class="leise">'+esc(t('arena.frage.leise'))+'</span><br>'+
   '<button class="knopf" data-wahl="kampf">'+esc(t('arena.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+esc(t('arena.nurerg'))+'</button></div>';

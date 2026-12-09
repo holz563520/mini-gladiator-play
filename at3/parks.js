@@ -17,6 +17,7 @@
 // nie mehr als da ist, keine Gebühr. Feste Kosten (zwei Einträge), nichts je Tick, kein neues Feld im Spielstand. Notausschalter ?n18c1=0.
 // N18c2a Gladiatoren reisen zwischen den Parks: parkreise.js (Befehl parkReise, Zustand z.prk.gr, je Sekunde ein Blick auf die Züge). Notausschalter ?n18c2=0.
 // N18c3 Tiere und Waren reisen zwischen den Parks: parkfracht.js (Befehl parkFracht, Zustand z.prk.fr, je Sekunde ein Blick auf die Frachtzüge). Notausschalter ?n18c3=0.
+// N18c4 Turniere und Gastspiele zwischen den Parks: parkturnier.js (Befehle parkTurnier, parkTurnierKampf, parkGast, Zustand z.prk.tu; kasse bucht in die Kasse eines Parks). Notausschalter ?n18c4=0.
 (function(root){
 'use strict';
 var ST=64, WX=ST*9600, WY=ST*4800, TAG=12000, STAND=1, MAX=8, MAX_GOLD=1e9, M31=2147483647;
@@ -34,6 +35,7 @@ function APO(){if(root.location&&/[?&]n15e3b?=0/.test(root.location.search||''))
 function PK(){return lade('AT3PARKKAMPF','parkkampf.js')}      // N18b2
 function PR(){return lade('AT3PARKREISE','parkreise.js')}      // N18c2a
 function FR(){return lade('AT3PARKFRACHT','parkfracht.js')}      // N18c3
+function TU(){return lade('AT3PARKTURNIER','parkturnier.js')}      // N18c4
 var GAUS=!!(root.location&&/[?&]n18c1=0/.test(root.location.search||''));      // N18c1
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function um(X){X%=WX;return X<0?X+WX:X}
@@ -74,7 +76,8 @@ var ARTEN={
  parkGold:function(w){return!!w&&typeof w==='object'&&G(w.von,0,MAX-1)&&G(w.nach,0,MAX-1)&&w.von!==w.nach&&G(w.gold,1,MAX_GOLD)},      // N18c1
  parkWechsel:function(w){return!!w&&typeof w==='object'&&G(w.id,0,MAX-1)},
  parkReise:function(w){var R=PR();return!!R&&R.ARTEN.parkReise(w)},      // N18c2a
- parkFracht:function(w){var R=FR();return!!R&&R.ARTEN.parkFracht(w)}};      // N18c3
+ parkFracht:function(w){var R=FR();return!!R&&R.ARTEN.parkFracht(w)},      // N18c3
+ parkTurnier:function(w){var T=TU();return!!T&&T.ARTEN.parkTurnier(w)},parkTurnierKampf:function(w){var T=TU();return!!T&&T.ARTEN.parkTurnierKampf(w)},parkGast:function(w){var T=TU();return!!T&&T.ARTEN.parkGast(w)}};      // N18c4
 function melden(z,text){(z.prk||{}).meld=text}
 function goldSchieben(z,w){var P=z.prk;if(GAUS||!P||w.von>=P.n.length||w.nach>=P.n.length)return;var a=P.n[w.von],b=P.n[w.nach],aa=w.von===P.akt,ba=w.nach===P.akt;
  abrechnen(z,a,aa);abrechnen(z,b,ba);var ga=aa?z.bau.gold:a.gold,gb=ba?z.bau.gold:b.gold;if(ga<w.gold||gb+w.gold>MAX_GOLD){melden(z,'no_gold');return}
@@ -82,6 +85,7 @@ function goldSchieben(z,w){var P=z.prk;if(GAUS||!P||w.von>=P.n.length||w.nach>=P
 function befehl(z,art,w){if(AUS)return;if(art==='parkGold'){goldSchieben(z,w);return}      // N18c1
  if(art==='parkReise'){if(PR())PR().befehl(z,art,w);return}      // N18c2a
  if(art==='parkFracht'){if(FR())FR().befehl(z,art,w);return}      // N18c3
+ if(art==='parkTurnier'||art==='parkTurnierKampf'||art==='parkGast'){if(TU())TU().befehl(z,art,w);return}      // N18c4
 
  if(art==='parkGruenden'){var p=pruefen(z,w.x,w.y);if(!p.ok){if(z.prk)melden(z,p.grund);return}
   var kosten=p.handgeld+w.budget;if(z.bau.gold<kosten){if(z.prk)melden(z,'no_gold');return}
@@ -98,7 +102,7 @@ function wechseln(z,id){var P=z.prk,a=P.n[P.akt],b=P.n[id];abrechnen(z,a,true);
  if(HAUS){a.hz=z.tick;a.acc=0;a.af=[0,0,0,0,0,0];if(a.pbt){a.pbt.v=[];a.pbt.q={}}}      // N18b: ab jetzt im Hintergrund, Gäste gehen still
  z.kb=b.kb;z.pbt=b.pbt;z.pb=b.pb;z.bau.gold=b.gold;b.kb=b.pbt=b.pb=null;b.gold=0;P.akt=id;abrechnen(z,b,true)}
 // Je Tick: am Anfang jedes Spieltags den aktiven Park abrechnen (ein Park, nie alle)
-function schritt(z){if(AUS||!z.prk||!z.bau)return;if(z.tick%TAG===0)abrechnen(z,z.prk.n[z.prk.akt],true);if(HAUS&&z.tick%SEK===0){hinten(z);if(PK())PK().schritt(z)}if(z.prk.gr&&PR())PR().schritt(z);if(z.prk.fr&&FR())FR().schritt(z)}      // N18c3: Frachtzüge      // N18c2a: Züge der Gladiatoren      // N18b2: Kämpfe ruhender Gruben
+function schritt(z){if(AUS||!z.prk||!z.bau)return;if(z.tick%TAG===0)abrechnen(z,z.prk.n[z.prk.akt],true);if(HAUS&&z.tick%SEK===0){hinten(z);if(PK())PK().schritt(z)}if(z.prk.gr&&PR())PR().schritt(z);if(z.prk.fr&&FR())FR().schritt(z);if(z.prk.tu&&TU())TU().schritt(z)}      // N18c4: Turnier und Gastspiele      // N18c3: Frachtzüge      // N18c2a: Züge der Gladiatoren      // N18b2: Kämpfe ruhender Gruben
 
 // ── N18b: ein ruhender Park je Sekunde, reihum ──
 function hinten(z){var P=z.prk,N=P.n.length;if(N<2)return;var i=((P.rr|0)+1)%N;if(i===P.akt)i=(i+1)%N;P.rr=i;
@@ -123,18 +127,22 @@ function zahl(z,rec,dt){var PB=PBT();if(!PB||!z.kb||!z.kb.stufe)return;var P=PB.
  if(P.apo.length&&z.apo){var AP=APO();if(AP){var m=theke(P.apo,anteil(5,AP.THEKE_P));for(var j=0;j<m;j++){var pa=AP.theke(z,id0+j);if(pa>0)gold+=pa}}}      // Medizin wie im aktiven Park
  t.heute.gold+=gold;t.ges.gold+=gold;z.bau.gold=Math.min(MAX_GOLD,z.bau.gold+gold);t.zaehler++}
 
+// N18c4: Gold in die Kasse eines Parks (angesehen: z.bau.gold, ruhend: Eintrag), gedeckelt; liefert das gebuchte Gold
+function kasse(z,i,gold){var P=z.prk,p=P&&P.n[i];if(!p||!z.bau||!(gold>0))return 0;var g=i===P.akt?z.bau.gold:p.gold,neu=Math.min(MAX_GOLD,g+Math.floor(gold)),d=neu-g;
+ if(i===P.akt)z.bau.gold=neu;else p.gold=neu;z.bau.zaehler=(z.bau.zaehler|0)+1;return d}
+
 // ── Frage aus dem Hauptkern: Liste (und Prüfung eines Platzes) ──
 function kurz(z,d){if(AUS)return{aus:true};if(TESTGOLD&&z.bau&&!z.prkTest){z.prkTest=1;z.bau.gold+=1e6}var R={akt:0,max:MAX,handgeld:handgeld(z),budgets:BUDGETS.slice(),pacht:[PACHT_TEUER,PACHT_BILLIG],lohn:LOHN,tag:tag(z),tick:z.tick,n:[],meld:z.prk?z.prk.meld||'':'',gold:z.bau?z.bau.gold:0};
  if(z.prk){R.akt=z.prk.akt;z.prk.n.forEach(function(p){var a=p.id===z.prk.akt,v=vorschau(z,p,a),k=a?z.kb:p.kb;
   R.n.push({id:p.id,name:p.name,x:p.x,y:p.y,ort:p.ort,kon:p.kon,pacht:p.pacht,lohn:p.lohn,vn:p.vn,gold:v.gold,rueck:v.rueck,stufe:k?k.stufe|0:0,akt:a})})}
- if(d&&d.x!=null)R.pruef=pruefen(z,d.x|0,d.y|0);if(z.prk&&PR())R.gr=PR().kurz(z);if(z.prk&&FR())R.fr=FR().kurz(z);return R}      // N18c3: Frachtzüge, Fracht der Parks, freie Tiere, Hunde, Waren      // N18c2a: Züge, Bewohner, freie Gladiatoren
+ if(d&&d.x!=null)R.pruef=pruefen(z,d.x|0,d.y|0);if(z.prk&&PR())R.gr=PR().kurz(z);if(z.prk&&FR())R.fr=FR().kurz(z);if(z.prk&&TU())R.tu=TU().kurz(z);return R}      // N18c4      // N18c3: Frachtzüge, Fracht der Parks, freie Tiere, Hunde, Waren      // N18c2a: Züge, Bewohner, freie Gladiatoren
 
 // ── Fingerabdruck (nur wenn es mehrere Parks gibt; sonst wie bisher) ──
-function abdruck(z,f){var P=z.prk;f(P.akt);f(P.n.length);f(P.rr|0);if(P.hk&&PK())PK().abdruck(P.hk,f);if(P.gr&&PR())PR().abdruck(P.gr,f);if(P.fr&&FR())FR().abdruck(P.fr,f);P.n.forEach(function(p){f(p.id);f(p.x);f(p.y);f(p.pacht);f(p.lohn);f(p.tag);f(p.gold|0);f(p.rueck|0);f(p.hz|0);f(p.acc|0);if(p.af)p.af.forEach(f);
+function abdruck(z,f){var P=z.prk;f(P.akt);f(P.n.length);f(P.rr|0);if(P.hk&&PK())PK().abdruck(P.hk,f);if(P.gr&&PR())PR().abdruck(P.gr,f);if(P.fr&&FR())FR().abdruck(P.fr,f);if(P.tu&&TU())TU().abdruck(P.tu,f);P.n.forEach(function(p){f(p.id);f(p.x);f(p.y);f(p.pacht);f(p.lohn);f(p.tag);f(p.gold|0);f(p.rueck|0);f(p.hz|0);f(p.acc|0);if(p.af)p.af.forEach(f);
  if(p.kb&&KB())KB().abdruck(p.kb,f);if(p.pbt&&PBT())PBT().abdruck(p.pbt,f)})}
 
 // ── Spielstand ──
-function stand(z){var P=z.prk;return{format:STAND,akt:P.akt,rr:P.rr|0,hk:P.hk&&PK()?PK().stand(P.hk):undefined,gr:P.gr&&PR()?PR().stand(P.gr):undefined,fr:P.fr&&FR()?FR().stand(P.fr):undefined,n:P.n.map(function(p){return{id:p.id,name:p.name,x:p.x,y:p.y,ort:p.ort,kon:p.kon,pacht:p.pacht,lohn:p.lohn,vn:p.vn,
+function stand(z){var P=z.prk;return{format:STAND,akt:P.akt,rr:P.rr|0,hk:P.hk&&PK()?PK().stand(P.hk):undefined,gr:P.gr&&PR()?PR().stand(P.gr):undefined,fr:P.fr&&FR()?FR().stand(P.fr):undefined,tu:P.tu&&TU()?TU().stand(P.tu):undefined,n:P.n.map(function(p){return{id:p.id,name:p.name,x:p.x,y:p.y,ort:p.ort,kon:p.kon,pacht:p.pacht,lohn:p.lohn,vn:p.vn,
  tag:p.tag,gold:p.gold,rueck:p.rueck,gegr:p.gegr,hz:p.hz,acc:p.acc,af:p.af,kb:p.kb&&KB()?KB().stand(p.kb):null,pbt:p.pbt&&PBT()?PBT().stand(p.pbt):null,pb:p.pb&&PBR()?PBR().stand(p.pb):null}})}}
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.n)||d.n.length<2||d.n.length>MAX||!G(d.akt,0,d.n.length-1))return null;
  var n=[];for(var i=0;i<d.n.length;i++){var p=d.n[i];
@@ -148,10 +156,12 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.n)||d.n.length<2|
  if(d.rr!=null&&!G(d.rr,0,MAX-1))return null;var hk=PK()?PK().ausStand(d.hk,n.length):undefined;if(hk===null)return null;
  var gr=PR()?PR().ausStand(d.gr,n.length):undefined;if(gr===null)return null;      // N18c2a: gr fehlt in älteren Ständen
  var fr=FR()?FR().ausStand(d.fr,n.length):undefined;if(fr===null)return null;      // N18c3: fr fehlt in älteren Ständen
- var R={akt:d.akt,rr:d.rr|0,n:n,meld:''};if(hk)R.hk=hk;if(gr)R.gr=gr;if(fr)R.fr=fr;return R}      // N18b2: hk fehlt in älteren Ständen
+ var tu=TU()?TU().ausStand(d.tu,n.length):undefined;if(tu===null)return null;      // N18c4: tu fehlt in älteren Ständen
+ var R={akt:d.akt,rr:d.rr|0,n:n,meld:''};if(hk)R.hk=hk;if(gr)R.gr=gr;if(fr)R.fr=fr;if(tu)R.tu=tu;return R}      // N18b2: hk fehlt in älteren Ständen
 
 var PRK={ARTEN:ARTEN,befehl:befehl,schritt:schritt,kurz:kurz,pruefen:pruefen,abdruck:abdruck,stand:stand,ausStand:ausStand,
  MAX:MAX,TAG:TAG,HANDGELD:HANDGELD,PACHT_BILLIG:PACHT_BILLIG,PACHT_TEUER:PACHT_TEUER,LOHN:LOHN,ABSTAND:ABSTAND,BUDGETS:BUDGETS,VERWALTER:VERWALTER,
+ kasse:kasse,      // N18c4
  aus:function(v){if(v!=null)AUS=!!v;return AUS},hinter:function(v){if(v!=null)HAUS=!!v;return HAUS},hinten:hinten,SEK:SEK};
 if(typeof module!=='undefined'&&module.exports)module.exports=PRK;else root.AT3PARKS=PRK;
 })(typeof self!=='undefined'?self:this);

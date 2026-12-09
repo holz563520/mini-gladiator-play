@@ -9,6 +9,7 @@
 // N18c2a: ab zwei Parks Knopf „Send gladiators“: aus welchem Park, wer (bis zu 8), wohin, Befehl parkReise; Züge unterwegs mit Ankunft. Notausschalter ?n18c2=0 (kein Knopf).
 // N18c3: ab zwei Parks Knopf „Send animals & goods“: aus welchem Park, gefangene Tiere und Hunde (zusammen bis maxt), sechs Waren in Stufen (zusammen bis maxw),
 // wohin, Befehl parkFracht; Karren unterwegs mit Ankunft, Parkzeile zeigt Tiere und Waren vor Ort. Notausschalter ?n18c3=0 (kein Knopf).
+// N18c4: ab zwei Parks Knöpfe „Hold a tournament“ und „Send on tour“ aus parkturnier-ui.js (lädt nach, nutzt den Dialog hier über PT). Notausschalter ?n18c4=0.
 // Notausschalter ?n18a=0 (spiel.js lädt die Datei dann nicht, der Weltkern lehnt die Befehle ab).
 (function(){'use strict';
 var TX={}, O=null, L=null, HOL=0, LAEUFT=false, KON=function(){return 0}, KONORT=function(){return 0}, FREI=/[?&]n18frei=1/.test(location.search), DLG=null, PLATZ=null, BUD=0, LETZT='';
@@ -52,7 +53,13 @@ function knopfNeu(){var box=document.querySelector('#mpLeiste .mp-knoepfe');if(!
  if(!RAUS&&!RKNOPF){RKNOPF=document.createElement('button');RKNOPF.id='prkReise';RKNOPF.className='knopf';RKNOPF.textContent=t('reise.knopf');RKNOPF.onclick=reiseAuf;box.insertBefore(RKNOPF,GKNOPF||KNOPF)}
  if(RKNOPF)RKNOPF.hidden=!L||L.n.length<2||!L.gr||!!L.gr.aus;
  if(!FAUS&&!FKNOPF){FKNOPF=document.createElement('button');FKNOPF.id='prkFracht';FKNOPF.className='knopf';FKNOPF.textContent=t('fracht.knopf');FKNOPF.onclick=frachtAuf;box.insertBefore(FKNOPF,RKNOPF||GKNOPF||KNOPF)}      // N18c3
- if(FKNOPF)FKNOPF.hidden=!L||L.n.length<2||!L.fr||!!L.fr.aus}
+ if(FKNOPF)FKNOPF.hidden=!L||L.n.length<2||!L.fr||!!L.fr.aus;
+ ptKnoepfe(box)}
+// N18c4: Turniere und Gastspiele zwischen den Parks (parkturnier-ui.js, erst geladen, wenn es zwei Parks und das Kurzbild tu gibt; Dialog #prkDlg mitbenutzt). Notausschalter ?n18c4=0
+var PTAUS=/[?&]n18c4=0|[?&]n18a=0/.test(location.search), PTLAD=false, PT={box:function(){dlgDa();DLG.hidden=false;return DLG.querySelector('.prk-box')},zu:function(){zu()},holen:function(f){LAEUFT=false;holen(f)},
+ liste:function(){return L},parkName:parkName,kern:function(){return O.kern()},json:function(f){return O.json(f)},glad:function(){return O.glad()}};
+function ptKnoepfe(box){if(PTAUS)return;var U=window.AT3PARKTURNIERUI;if(U)return U.knoepfe(box,L,PT);
+ if(!PTLAD&&O.skript&&O.json&&L&&L.n.length>1&&L.tu&&!L.tu.aus){PTLAD=true;O.skript('parkturnier-ui.js','AT3PARKTURNIERUI').then(function(){knopfNeu()},function(e){PTLAD=false;console.warn('Parks:',e)})}}
 
 // ── Dialog: Bauplatz = Kartenmitte ──
 var STIL='#prkDlg{position:fixed;left:0;right:0;bottom:0;z-index:46;display:flex;justify-content:center;padding:0 6px max(6px,env(safe-area-inset-bottom));pointer-events:none}'+

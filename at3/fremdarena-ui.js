@@ -70,7 +70,7 @@ function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=tr
   var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM);
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:x}))}return null})}
-function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
+function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
 // Frage bei der Ankunft; einmal je Zug, solange sie offen ist, steht die Weltuhr
 function melden(G,o){if(!an(G))return;var t=null;(G.fa.zug||[]).forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||frageOffen())return;
  laden(o.json).then(function(){if(UI.laeuft||frageOffen()||UI.fertig[t.q])return;o.pause();var doc=root.document,d=doc.createElement('div'),es=o.esc;d.id='fremdFrage';d.className='arena-frage';

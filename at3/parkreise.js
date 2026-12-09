@@ -20,6 +20,7 @@ var AUS=!!(root.location&&/[?&](n18c2|n18a)=0/.test(root.location.search||''));
 function lade(g,f){if(root[g])return root[g];if(typeof module!=='undefined'&&module.exports)return require('./'+f);if(typeof root.importScripts==='function'){try{root.importScripts(f+((root.location&&root.location.search)||''))}catch(e){return null}return root[g]}return null}
 function PERS(){return lade('AT3PERS','personen.js')}
 function GLA(){return lade('AT3GLAD','gladiatoren.js')}
+function TU(){return lade('AT3PARKTURNIER','parkturnier.js')}      // N18c4
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}      // nur, wenn die Reisen schon laufen
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function ab(a,b){var d=Math.abs(a-b);return d>WX/2?WX-d:d}
@@ -36,6 +37,7 @@ function frei0(z,id){var a=z.gla,P=PERS(),r=a&&a.per[id],c=z.per&&P.finde(z.per,
  if(c.auf===A_ARENA||c.auf===A_FORT)return false;var T=a.ar&&a.ar.termin;if(T&&T.ids.indexOf(id)>=0)return false;
  var A=a.ang;if(A&&A.zug.some(function(t){return t.ids.indexOf(id)>=0}))return false;
  if(a.fa&&root.AT3FREMDARENA&&root.AT3FREMDARENA.weg(z,id))return false;      // N18c5a: unterwegs zur fremden Arena
+ if(z.prk&&z.prk.tu&&TU()&&TU().weg(z,id))return false;      // N18c4: im Turnier oder auf Gastspiel
  return true}
 function melden(z,m){gr(z).meld=m}
 
@@ -78,7 +80,8 @@ function ankommen(z,t){var R=gr(z);
  R.letzt={von:t.von,nach:t.nach,n:t.L.length,tick:z.tick};melden(z,'arrived')}
 
 // ── Frage (parks.js kurz): Züge und Bewohner, nur Namen und Gesundheit ──
-function kurzE(e){var g=e.r&&e.r.g||{};return{id:e.id,name:String(g.name||'?').slice(0,60),hp:e.r&&e.r.hp!=null?e.r.hp:100,ruht:e.r&&e.r.ruht|0}}
+function kurzE(e){var g=e.r&&e.r.g||{},s=g.stats||{},w=0;for(var k in s)if(typeof s[k]==='number'&&isFinite(s[k]))w+=s[k];      // N18c4: Summe der Werte, damit die Oberfläche den Stärksten vorauswählt
+ return{id:e.id,name:String(g.name||'?').slice(0,60),hp:e.r&&e.r.hp!=null?e.r.hp:100,ruht:e.r&&e.r.ruht|0,werte:{sum:Math.round(w)}}}
 function kurz(z){var R=z.prk&&z.prk.gr;if(AUS)return{aus:true};var r={maxt:MAXT,maxz:MAXZ,zug:[],bei:{},meld:R?R.meld:'',letzt:R&&R.letzt||null,frei:[]};
  if(z.gla&&z.per){var P=PERS();for(var i=0;i<z.per.p.length;i++){var id=z.per.p[i].id;if(frei0(z,id))r.frei.push(id)}}
  if(!R)return r;R.zug.forEach(function(t){r.zug.push({nr:t.nr,von:t.von,nach:t.nach,ab:t.ab,an:t.an,ri:t.ri,L:t.L.map(kurzE)})});
@@ -87,8 +90,9 @@ function kurz(z){var R=z.prk&&z.prk.gr;if(AUS)return{aus:true};var r={maxt:MAXT,
 function bei(z,i){var R=z.prk&&z.prk.gr;return R&&R.bei[i]?R.bei[i]:[]}
 function pName(p){return !p?'':p.name||(p.id===0?'your first arena':'the arena of '+(p.ort||'nowhere'))}      // wie parks-ui.js parkName
 // verkehr.js info: ist Platz i mit Kennung kenn ein Gladiatorenzug? Dann Auskunft
-function verkehr(z,i,kenn){var R=z.prk&&z.prk.gr;if(AUS||!R)return null;for(var k=0;k<R.zug.length;k++){var t=R.zug[k];if(t.ri===i&&t.rk===kenn&&lebt(z,t)){
-  var a=park(z,t.von),b=park(z,t.nach);return{von:t.von,nach:t.nach,vonName:pName(a),nachName:pName(b),ankunft:t.an,namen:t.L.map(function(e){return kurzE(e).name})}}}return null}
+function verkehr(z,i,kenn){var R=z.prk&&z.prk.gr;if(AUS||!z.prk)return null;if(!R)return z.prk.tu&&TU()?TU().verkehr(z,i,kenn):null;      // N18c4
+ for(var k=0;k<R.zug.length;k++){var t=R.zug[k];if(t.ri===i&&t.rk===kenn&&lebt(z,t)){
+  var a=park(z,t.von),b=park(z,t.nach);return{von:t.von,nach:t.nach,vonName:pName(a),nachName:pName(b),ankunft:t.an,namen:t.L.map(function(e){return kurzE(e).name})}}}return z.prk.tu&&TU()?TU().verkehr(z,i,kenn):null}      // N18c4: Turnier- und Gastspielreisen
 
 // ── Fingerabdruck und Spielstand ──
 function abdruck(R,f){if(!R)return;f(-1832);f(R.nr);f(R.zug.length);R.zug.forEach(function(t){f(t.nr);f(t.von);f(t.nach);f(t.ab);f(t.an);f(t.ri);f(t.m2);f(t.L.length);t.L.forEach(function(e){f(e.id);f(e.r&&e.r.gv|0)})});
@@ -107,7 +111,8 @@ function ausStand(d,n){if(d==null)return undefined;if(!d||d.format!==STAND||!G(d
  return R}
 
 var PR={STAND:STAND,MAXZ:MAXZ,MAXT:MAXT,UMWEG:UMWEG,KEEP:KEEP,ARTEN:ARTEN,befehl:befehl,schritt:schritt,kurz:kurz,bei:bei,verkehr:verkehr,abdruck:abdruck,stand:stand,ausStand:ausStand,frei0:frei0,meile:meile,
- knoten:knoten,lebt:lebt,      // N18c3: auch für die Frachtzüge (parkfracht.js)
+ knoten:knoten,lebt:lebt,plan:plan,      // N18c4: plan für Turnier und Gastspiel (parkturnier.js)
+      // N18c3: auch für die Frachtzüge (parkfracht.js)
  aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=PR;else root.AT3PARKREISE=PR;
 })(typeof self!=='undefined'?self:this);
