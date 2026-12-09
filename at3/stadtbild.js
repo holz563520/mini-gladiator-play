@@ -1391,6 +1391,7 @@ HAUPTSTADT.haldmere={bild:'hauptstadt-haldmere'};   // N6f8 Barley Crown of Hald
 HAUPTSTADT.sophron={bild:'hauptstadt-sophron'};   // N6f3 Academies of Sophron
 HAUPTSTADT.nehet={bild:'hauptstadt-nehet'};   // N6f6 River Crowns of Nehet
 HAUPTSTADT.zerreth={bild:'hauptstadt-zerreth'};   // N6f4 Caravan Compact of Zerreth
+HAUPTSTADT.ulmor={bild:'hauptstadt-ulmor'};   // N6f7 Banner Princes of Ulmor
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;

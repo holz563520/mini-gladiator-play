@@ -69240,6 +69240,60 @@
    "name": "Zerreth Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-zerreth-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-ulmor-vorn",
+   "version": 1,
+   "typ": 42300,
+   "kat": "anlage",
+   "name": "Moot of a Hundred Banners",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ulmor-vorn.json"
+  },
+  {
+   "id": "hauptstadt-ulmor-hinten",
+   "version": 1,
+   "typ": 42301,
+   "kat": "anlage",
+   "name": "Moot of a Hundred Banners N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ulmor-hinten.json"
+  },
+  {
+   "id": "hauptstadt-ulmor-vorn-i",
+   "version": 1,
+   "typ": 42302,
+   "kat": "anlage",
+   "name": "Moot of a Hundred Banners E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ulmor-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-ulmor-hinten-i",
+   "version": 1,
+   "typ": 42303,
+   "kat": "anlage",
+   "name": "Moot of a Hundred Banners W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ulmor-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-ulmor-banner-ohne",
+   "version": 1,
+   "typ": 42304,
+   "kat": "anlage",
+   "name": "Ulmor Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ulmor-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-ulmor-banner-ohne-i",
+   "version": 1,
+   "typ": 42305,
+   "kat": "anlage",
+   "name": "Ulmor Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ulmor-banner-ohne-i.json"
   }
  ]
 }
