@@ -69132,6 +69132,60 @@
    "name": "Clay Portcullis Shut J 2 Low",
    "status": "uebernommen",
    "datei": "obj/wehr-rotlehm-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "hauptstadt-nehet-vorn",
+   "version": 1,
+   "typ": 42250,
+   "kat": "anlage",
+   "name": "Stair of the River Crown",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-nehet-vorn.json"
+  },
+  {
+   "id": "hauptstadt-nehet-hinten",
+   "version": 1,
+   "typ": 42251,
+   "kat": "anlage",
+   "name": "Stair of the River Crown N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-nehet-hinten.json"
+  },
+  {
+   "id": "hauptstadt-nehet-vorn-i",
+   "version": 1,
+   "typ": 42252,
+   "kat": "anlage",
+   "name": "Stair of the River Crown E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-nehet-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-nehet-hinten-i",
+   "version": 1,
+   "typ": 42253,
+   "kat": "anlage",
+   "name": "Stair of the River Crown W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-nehet-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-nehet-banner-ohne",
+   "version": 1,
+   "typ": 42254,
+   "kat": "anlage",
+   "name": "Nehet Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-nehet-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-nehet-banner-ohne-i",
+   "version": 1,
+   "typ": 42255,
+   "kat": "anlage",
+   "name": "Nehet Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-nehet-banner-ohne-i.json"
   }
  ]
 }
