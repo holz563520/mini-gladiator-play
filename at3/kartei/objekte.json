@@ -72642,6 +72642,60 @@
    "name": "Wattle Portcullis Shut J 2 Low",
    "status": "uebernommen",
    "datei": "obj/wehr-flecht-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "hauptstadt-tamarel-vorn",
+   "version": 1,
+   "typ": 42700,
+   "kat": "anlage",
+   "name": "Court of a Thousand Horns",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-tamarel-vorn.json"
+  },
+  {
+   "id": "hauptstadt-tamarel-hinten",
+   "version": 1,
+   "typ": 42701,
+   "kat": "anlage",
+   "name": "Court of a Thousand Horns N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-tamarel-hinten.json"
+  },
+  {
+   "id": "hauptstadt-tamarel-vorn-i",
+   "version": 1,
+   "typ": 42702,
+   "kat": "anlage",
+   "name": "Court of a Thousand Horns E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-tamarel-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-tamarel-hinten-i",
+   "version": 1,
+   "typ": 42703,
+   "kat": "anlage",
+   "name": "Court of a Thousand Horns W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-tamarel-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-tamarel-banner-ohne",
+   "version": 1,
+   "typ": 42704,
+   "kat": "anlage",
+   "name": "Tamarel Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-tamarel-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-tamarel-banner-ohne-i",
+   "version": 1,
+   "typ": 42705,
+   "kat": "anlage",
+   "name": "Tamarel Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-tamarel-banner-ohne-i.json"
   }
  ]
 }
