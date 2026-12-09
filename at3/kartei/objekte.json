@@ -69456,6 +69456,60 @@
    "name": "Vostrel Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-vostrel-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-skarn-vorn",
+   "version": 1,
+   "typ": 42500,
+   "kat": "anlage",
+   "name": "Hall of the Long Winter",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-skarn-vorn.json"
+  },
+  {
+   "id": "hauptstadt-skarn-hinten",
+   "version": 1,
+   "typ": 42501,
+   "kat": "anlage",
+   "name": "Hall of the Long Winter N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-skarn-hinten.json"
+  },
+  {
+   "id": "hauptstadt-skarn-vorn-i",
+   "version": 1,
+   "typ": 42502,
+   "kat": "anlage",
+   "name": "Hall of the Long Winter E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-skarn-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-skarn-hinten-i",
+   "version": 1,
+   "typ": 42503,
+   "kat": "anlage",
+   "name": "Hall of the Long Winter W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-skarn-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-skarn-banner-ohne",
+   "version": 1,
+   "typ": 42504,
+   "kat": "anlage",
+   "name": "Skarn Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-skarn-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-skarn-banner-ohne-i",
+   "version": 1,
+   "typ": 42505,
+   "kat": "anlage",
+   "name": "Skarn Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-skarn-banner-ohne-i.json"
   }
  ]
 }
