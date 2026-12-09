@@ -69294,6 +69294,60 @@
    "name": "Ulmor Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-ulmor-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-ammerash-vorn",
+   "version": 1,
+   "typ": 42200,
+   "kat": "anlage",
+   "name": "Sanctum of the Metered Spring",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ammerash-vorn.json"
+  },
+  {
+   "id": "hauptstadt-ammerash-hinten",
+   "version": 1,
+   "typ": 42201,
+   "kat": "anlage",
+   "name": "Sanctum of the Metered Spring N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ammerash-hinten.json"
+  },
+  {
+   "id": "hauptstadt-ammerash-vorn-i",
+   "version": 1,
+   "typ": 42202,
+   "kat": "anlage",
+   "name": "Sanctum of the Metered Spring E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ammerash-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-ammerash-hinten-i",
+   "version": 1,
+   "typ": 42203,
+   "kat": "anlage",
+   "name": "Sanctum of the Metered Spring W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ammerash-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-ammerash-banner-ohne",
+   "version": 1,
+   "typ": 42204,
+   "kat": "anlage",
+   "name": "Ammerash Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ammerash-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-ammerash-banner-ohne-i",
+   "version": 1,
+   "typ": 42205,
+   "kat": "anlage",
+   "name": "Ammerash Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-ammerash-banner-ohne-i.json"
   }
  ]
 }
