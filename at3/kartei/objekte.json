@@ -69510,6 +69510,60 @@
    "name": "Skarn Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-skarn-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-wendel-vorn",
+   "version": 1,
+   "typ": 42450,
+   "kat": "anlage",
+   "name": "Court of Grandmother Oak",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-wendel-vorn.json"
+  },
+  {
+   "id": "hauptstadt-wendel-hinten",
+   "version": 1,
+   "typ": 42451,
+   "kat": "anlage",
+   "name": "Court of Grandmother Oak N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-wendel-hinten.json"
+  },
+  {
+   "id": "hauptstadt-wendel-vorn-i",
+   "version": 1,
+   "typ": 42452,
+   "kat": "anlage",
+   "name": "Court of Grandmother Oak E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-wendel-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-wendel-hinten-i",
+   "version": 1,
+   "typ": 42453,
+   "kat": "anlage",
+   "name": "Court of Grandmother Oak W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-wendel-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-wendel-banner-ohne",
+   "version": 1,
+   "typ": 42454,
+   "kat": "anlage",
+   "name": "Wendel Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-wendel-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-wendel-banner-ohne-i",
+   "version": 1,
+   "typ": 42455,
+   "kat": "anlage",
+   "name": "Wendel Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-wendel-banner-ohne-i.json"
   }
  ]
 }

@@ -1396,6 +1396,7 @@ HAUPTSTADT.ammerash={bild:'hauptstadt-ammerash'};   // N6f5 Oasis Hierarchy of A
 HAUPTSTADT.brennock={bild:'hauptstadt-brennock'};   // N6f9 Cattle Moots of Brennock
 HAUPTSTADT.vostrel={bild:'hauptstadt-vostrel'};   // N6f12 Fur Syndicate of Vostrel
 HAUPTSTADT.skarn={bild:'hauptstadt-skarn'};   // N6f11 Pinewall Holds of Skarn
+HAUPTSTADT.wendel={bild:'hauptstadt-wendel'};   // N6f10 Oakbound Duchies of Wendel
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;
