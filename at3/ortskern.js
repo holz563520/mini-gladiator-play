@@ -180,10 +180,21 @@ function nachricht(d){
   for(var s0=0;s0<schlange.length;s0++)if(schlange[s0].s&&schlange[s0].id===d.id)return;
   var n0=0;while(n0<schlange.length&&schlange[n0].s)n0++;schlange.splice(n0,0,{s:true,id:d.id,cx0:d.cx0,cy0:d.cy0,gen:d.gen,ep:d.ep|0});weiter()}   // vor Posten und Ortspläne: die Welt wartet darauf
  else if(d.art==='portWelt'){portW=d.port;if(portW)portW.onmessage=function(e){nachricht(e.data)}}
- else if(d.art==='plan'||d.art==='posten'){if(d.gen!==gen)return;var q=d.art==='posten'?-d.k-1:d.k;for(var i=0;i<schlange.length;i++)if(schlange[i].k===q&&!schlange[i].mini){if(q>=0){schlange[i].ep=d.ep|0;schlange[i].pruef=!!d.pruef&&schlange[i].pruef!==false;schlange[i].sig=d.sig}return}if(q<0)schlange.unshift({k:q,gen:d.gen});else{var n1=0;while(n1<schlange.length&&!schlange[n1].mini)n1++;schlange.splice(n1,0,{k:q,gen:d.gen,ep:d.ep|0,pruef:!!d.pruef,sig:d.sig})}weiter()}   // N7c2: Epoche, Prüfauftrag (gleich → kurze Antwort)   // N7a2c: Posten (winzig) vor die Ortspläne
+ else if(d.art==='plan'||d.art==='posten'){if(d.gen!==gen)return;if(d.art==='plan')EPK.set(d.k,d.ep|0);   // LW6: Epoche je Ort merken
+ var q=d.art==='posten'?-d.k-1:d.k;for(var i=0;i<schlange.length;i++)if(schlange[i].k===q&&!schlange[i].mini){if(q>=0){schlange[i].ep=d.ep|0;schlange[i].pruef=!!d.pruef&&schlange[i].pruef!==false;schlange[i].sig=d.sig}return}if(q<0)schlange.unshift({k:q,gen:d.gen});else{var n1=0;while(n1<schlange.length&&!schlange[n1].mini)n1++;schlange.splice(n1,0,{k:q,gen:d.gen,ep:d.ep|0,pruef:!!d.pruef,sig:d.sig})}weiter()}   // N7c2: Epoche, Prüfauftrag (gleich → kurze Antwort)   // N7a2c: Posten (winzig) vor die Ortspläne
  else if(d.art==='mini'){if(d.gen!==gen||!N7A3C1)return;for(var i2=0;i2<schlange.length;i2++)if(schlange[i2].mini&&schlange[i2].k===d.k)return;schlange.push({k:d.k,gen:d.gen,mini:true,ep:d.ep|0});weiter()}   // N7a3c1: ganz hinten
  else if(d.art==='vergiss'){var s=new Set(d.liste||[]);schlange=schlange.filter(function(a){return a.mini||!s.has(a.k)})}
- else if(d.art==='port'){port=d.port;port.onmessage=function(e){nachricht(e.data)}}}
+ else if(d.art==='port'){port=d.port;port.onmessage=function(e){nachricht(e.data)}}
+ else if(d.art==='stadtwege')stadtwege(d)}   // LW6: Stadtplan, Sperrkarte und Ziele für die Stadtbewohner (Hauptkern, stadtleben.js)
+// LW6 (10.12.2026): Anfrage „stadtwege“ des Hauptkerns (nur mit eigenem Ortskern): Sperrkarte (ortssperre.js maske, dieselbe gemerkte Karte wie für die Wegsuche) und Ziele
+// (stadtwege.js ziele) des Plans, den auch der Bildkern zeigt (Epoche aus der letzten Plan-Anfrage des Bildkerns für diesen Ort). Einmal je Ort und Stand. Notausschalter ?lw6=0.
+var EPK=new Map(),LW6=!/[?&]lw6=0/.test(Q);
+function stadtwege(d){if(!LW6||eingebettet)return;var k=d.k|0;if(!A||(d.gen!=null&&d.gen!==gen)){self.postMessage({art:'stadtwege',id:d.id,k:k,fehler:'welt'});return}
+ Promise.all([daten(),kol()]).then(function(r){var m;try{var ep=EPK.has(k)?EPK.get(k):(d.ep|0),zs=zstand(k,ep),t=performance.now(),q=planRoh(k,ep);
+   var e=karte(k,function(){return{x0:q.L.x0,y0:q.L.y0,W:q.r.P.W,m:OS.maske(q.r.P,r[1],q.w.opt,q.L.x0,q.L.y0),h0:q.h0,R:q.H.R,RS:q.H.RS,ww:q.r.P.weltwasser?1:0,sk:q.r.P.senke||null,an:q.an||null,sig:zs?zs.sig:null}},zs?k+'|'+zs.sig:k);
+   if(!self.AT3STADTWEGE)importScripts('stadtwege.js'+Q);var Z=self.AT3STADTWEGE.ziele(q.r.P,e.m);
+   m={art:'stadtwege',id:d.id,k:k,gen:gen,sig:zs?zs.sig:null,x0:e.x0,y0:e.y0,W:e.W,m:e.m.slice(),Z:Z,name:q.w.name,ms:performance.now()-t}}
+  catch(x){m={art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)}}self.postMessage(m,m.m?[m.m.buffer]:[])},function(x){self.postMessage({art:'stadtwege',id:d.id,k:k,fehler:String(x&&x.message||x)})})}
 self.AT3ORTSKERN={nachricht:nachricht,planRoh:planRoh,planen:planen,miniPlanen:miniPlanen,postenPlanen:postenPlanen,postenOpt:postenOpt,PK:PK,daten:daten,sperre:sperre,kol:kol,stand:function(){return{karten:SP.size,bytes:SPB,ms:SPST.ms,maxMs:SPST.maxMs,gebaut:SPST.karten,anfragen:SPST.anfragen,masken:MST.n,maskeMs:MST.ms,maskeMaxMs:MST.maxMs,maskeStuecke:MST.stuecke,maskeBytes:MST.bytes,anschluss:AST.n,anschlussMs:AST.ms,anschlussMaxMs:AST.maxMs,anschlussFehler:AST.fehler,postenMasken:PMST.n,postenMaskeMs:PMST.ms,postenMaskeMaxMs:PMST.maxMs,postenSuchen:PMST.suchen,postenStuecke:PMST.stuecke,hang:HST.n,hangMs:HST.ms,hangMaxMs:HST.maxMs,hangGewachsen:HST.gewachsen,hangFels:HST.fels,hangMaxR:HST.maxR,rast:N7E2B?{plaetze:RST.plaetze,ms:RST.ms,maxMs:RST.maxMs,netzMs:RST.netzMs,netzSchritte:RST.netzSchritte,netz:!!(RPJ&&RPJ.fertig)}:null}},rastPlaetze:rastPlaetze,RK:RK,hangR:hangR,RMAX:RMAX};
 if(!eingebettet)self.onmessage=function(e){nachricht(e.data)};
 })();

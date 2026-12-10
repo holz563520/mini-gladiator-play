@@ -11,6 +11,7 @@
 // GS1 (07.12.2026): jede Person hat ein Talent p.talent (1.0-Skala potential 1–100), gewürfelt wie 1.0 bernoulliValue, aber aus dem Seed und mit Mittelwert je Stand (TALENT,
 // Vorschlag Regel 11): einfache Stände meist bis 65 (1.0: „Trottel“), hohe meist darüber, Ausnahmen selten. Besucher haben es über ihre Herkunftsperson (crowdledger.js).
 // Der Sklavenmarkt würfelt weiter 1:1 wie 1.0 und liest diese Werte nie. Reiner Zusatz, alle übrigen Angaben einer Person bleiben gleich. Notausschalter ?gs1=0: kein p.talent.
+// LW6 (10.12.2026): Frage 'leben' (alle Bewohner eines Orts für einen Spieltag, stadtleben.js paket). LW4 (10.12.2026): Fragen 'tag' und 'tagplan' (Tagesablauf aus tagesablauf.js, erst mit der ersten Frage geladen; Notausschalter ?lw4=0).
 // Notausschalter ?n9a=0: Anfrage antwortet „aus“, nichts wird geladen.
 (function(root){
 'use strict';
@@ -33,6 +34,8 @@ function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.expo
 function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}   // N10a2
 function RLM(){if(root.AT3REICHSLEUTE)return root.AT3REICHSLEUTE.AUS?null:root.AT3REICHSLEUTE;if(typeof module!=='undefined'&&module.exports){var m=require('./reichsleute.js');return m.AUS?null:m}
  if(typeof root.importScripts==='function'){try{root.importScripts('reichsleute.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3REICHSLEUTE&&!root.AT3REICHSLEUTE.AUS?root.AT3REICHSLEUTE:null}return null}   // N9d
+function SLBM(){if(root.AT3STADTLEBEN)return root.AT3STADTLEBEN;if(typeof module!=='undefined'&&module.exports)return require('./stadtleben.js');if(typeof root.importScripts==='function'){try{root.importScripts('stadtleben.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3STADTLEBEN||null}return null}   // LW6
+function TAM(){if(root.AT3TAGESABLAUF)return root.AT3TAGESABLAUF;if(typeof module!=='undefined'&&module.exports)return require('./tagesablauf.js');if(typeof root.importScripts==='function'){try{root.importScripts('tagesablauf.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3TAGESABLAUF||null}return null}   // LW4
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 // 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
@@ -145,6 +148,14 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
    var s1=Math.max(0,d.seite|0),L1=[];for(var q1=s1*SEITE;q1<nrs.length&&q1<s1*SEITE+SEITE;q1++)L1.push(an(person(O,nrs[q1],M)));
    a.haus={id:d.hid,qs:qs,n:art.n,je:art.je,stand:art.stand,zahl:nrs.length,seite:s1,seiten:Math.max(1,Math.ceil(nrs.length/SEITE)),leute:L1}}
   else if(d.frage==='herkunft'){if(!HKM||HKM.AUS){a.fehler='aus';return a}a.her=HKM.weltkern(z,O,P,WO,d,root.AT3WG)}   // N9c2: früheres Wohnhaus, Arbeitsplatz, Geschichte
+  // LW4: Tagesablauf (tagesablauf.js): 'tag' = wo ist Person nr (oder Gast d.gast) zum Tick d.tick (sonst Weltuhr), 'tagplan' = ganzer Tag
+  else if(d.frage==='tag'||d.frage==='tagplan'){var TA=TAM();if(!TA||TA.AUS){a.fehler='aus';return a}return TA.bereit().then(function(TD){var tk=d.tick!=null?+d.tick:(z.tick|0),tg=Math.floor(tk/TA.TAG);
+    if(d.gast!=null){var e=(RG?RG.gaeste(z,O.k):[])[d.gast|0];if(!e){a.fehler='kein Gast';return a}a.tag=d.frage==='tag'?TA.gastort(TD,O,e,tk):TA.gastTag(TD,O,e,tg)}
+    else{var p=sa(person(O,d.nr|0,M));if(!p){a.fehler='keine Person';return a}var c={L:P,WO:WO,p:p,wohn:p.wohn||null};a.person=p;a.tag=d.frage==='tag'?TA.tagesort(TD,O,d.nr|0,tk,c):TA.tag(TD,O,d.nr|0,tg,c)}
+    a.ms=Date.now()-t;return a})}
+  // LW6: alle Bewohner des Orts für einen Spieltag auf einmal (Tagespläne kompakt, Stand, Haltung, Gang, wer verreist ist), stadtleben.js paket; Notausschalter ?lw6=0
+  else if(d.frage==='leben'){var TA6=TAM(),SLB=SLBM();if(!TA6||TA6.AUS||!SLB||SLB.AUS){a.fehler='aus';return a}return TA6.bereit().then(function(TD){a.leben=SLB.paket({TA:TA6,TD:TD,O:O,L:P,WO:WO,tag:d.tag|0,von:d.von|0,bis:d.bis==null?null:d.bis|0,wer:function(nr){return an(person(O,nr,M))}});a.ms=Date.now()-t;return a})}
+  else if(d.frage==='lebenWeg'){var SLW=SLBM();if(!SLW||SLW.AUS){a.fehler='aus';return a}a.fehlt=SLW.abwesend(O,AB)}      // LW6: nur wer gerade verreist ist
   else a.fehler='unbekannte Frage';
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 

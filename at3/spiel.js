@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='0cac68b6', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='5995752d', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -93,6 +93,12 @@ function tsKarte(id){if(!N12K3C_AUS&&window.AT3TIERSCHAU&&window.AT3TIERSCHAU.ka
 function tsBes(k,I){return !N12K3C_AUS&&k&&(k.sp===-5||k.sp===-15)&&window.AT3TIERSCHAU?window.AT3TIERSCHAU.besucher(k,I,t('person.namen').split('|')):I}
 function tsStart(){if(N12K3C_AUS||TS_START||!KARTE)return;TS_START=true;skript('tierschau-plaetze.js','AT3TIERSCHAU_PLAETZE').then(function(){return skript('tierschau.js','AT3TIERSCHAU')}).then(function(){window.AT3TIERSCHAU.start({kern:KERN,karte:KARTE,esc:esc,sprich:sprich,
   el:function(){return $('karte')},angetippt:function(x){if(x!==undefined)window.AT3SPIEL.angetippt=x;return window.AT3SPIEL.angetippt},info:function(){if(fpAn)$('weltInfo').innerHTML=$('karte').innerHTML}})}).catch(function(e){TS_START=false;console.warn('Tierschau:',e)})}
+// ── LW6 Stadtbewohner beim Hineinzoomen (stadtleben.js, LEBEN_FAHRPLAN.md): Figuren im Ausschnitt nach Tagesablauf und Gassen, Antippen öffnet das Profil (stadtansicht.js). ?lw6=0 aus ──
+var LW6_AUS=/[?&]lw6=0/.test(location.search), LW6_START=false;
+function lwStart(){if(LW6_AUS||LW6_START||!KARTE||!KARTE.stadtleben||!KERN||!KERN.leute)return;LW6_START=true;skript('stadtleben.js','AT3STADTLEBEN').then(function(){window.AT3STADTLEBEN.start({karte:KARTE,V:V,anschluss:anschluss,seed:function(){return WSEED},
+  leben:function(k,tag,von,bis){return KERN.leute({frage:'leben',k:k,tag:tag,von:von,bis:bis})},lebenWeg:function(k){return KERN.leute({frage:'lebenWeg',k:k})},
+  person:function(k,nr){return KERN.leute({frage:'person',k:k,nr:nr}).then(function(a){return a&&a.person||null})},
+  oeffnen:function(e){window.AT3SPIEL.angetippt='stadt:'+e.k+':'+e.nr;leuteOeffnen({k:e.k,ort:e.name,kette:[],person:{nr:e.nr}})}})}).catch(function(e){LW6_START=false;console.warn('Stadtleben:',e)})}
 window.AT3TSSTART=tsStart;      // nur für Tests      // nur für Tests (Bahn im Hauptkern fertig gesetzt)
 // ── N12i2a Shows im Theater (theatershow.js, Rechnung im Weltkern, Frage 'show'): Objektkarte „Theatre“ zeigt Stück, Ablauf, Ruf und die letzte Reaktion,
 // solange sie offen ist (einmal je Sekunde neu). Nur Theater des Parks (Bilder theater-*). AT3SPIEL.showFrage nur für Tests. Notausschalter ?n12i2=0. ──
@@ -661,6 +667,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
  if(!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.gr))KERN.befehl('reiseGruende',{an:1});      // N13b: wer reist warum (echte Reisen zwischen allen Orten)
  if(!/[?&]n13c=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.so))KERN.befehl('soldaten',{an:1});      // N13c: Streifen, Ablösungen, Begleitschutz, Rekruten
  if(!SR_AUS&&!/[?&]n13b=0/.test(location.search)&&!(w.daten&&w.daten.kern&&w.daten.kern.rei&&w.daten.kern.rei.sr))KERN.befehl('strassenRang',{an:1});      // N15d3: Straßenrang nach Verkehr
+ lwStart();      // LW6: Stadtbewohner
  KERN.wsAn(true,true);if(KERN.wildAn)KERN.wildAn(true);var warte=setInterval(function(){if(KARTE.mess.fertig||KARTE.mess.bereit){clearInterval(warte);$('weltInfo').textContent=t('welt.tippen');window.AT3SPIEL_KARTE=true;setTimeout(ursLaden,0);      // SB19: „bereit“ = sichtbares Bild vollständig, laufende Gäste halten nicht mehr auf (weltkarte.js, ?sb19=0); Rest im nächsten Schritt
  
   var bp=/[?&]nosave\b/.test(location.search)&&/[?&]bauprobe(?:=(\d+))?/.exec(location.search);if(bp)bauprobe(Math.min(200,+(bp[1]||50)));

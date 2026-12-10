@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='0cac68b6', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='5995752d', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -83,6 +83,7 @@ function starten(o){
   // N7a2a: Ortskern (ortskern.js) = eigener Hintergrundkern für die Ortspläne, spricht über einen MessageChannel direkt mit dem Bildkern.
   // Fehlt er (kein Worker, Fehler), plant der Bildkern eingebettet in seinen Pausen (Regel 13). Notausschalter ?n7a2=0 (dann keine Ortsflächen), ?n7a2k=0 nur ohne eigenen Ortskern (Probe für Regel 13).
   if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
+    okern.addEventListener('message',function(e){if(SLEB&&e.data&&e.data.art==='stadtwege')SLEB.vomOrtskern(e.data)});      // LW6: Stadtplan für die Stadtbewohner (stadtleben.js)
     okern.postMessage({art:'port',port:mc.port1},[mc.port1]);bk.postMessage({art:'ortskern',port:mc.port2},[mc.port2]);
     // N7a4a2: zweiter Kanal vom Ortskern zum Weltkern (Sperrkarten für die Wegsuche)
     if(kern&&kern.ortskern){var mw=new MessageChannel();okern.postMessage({art:'portWelt',port:mw.port1},[mw.port1]);kern.ortskern(mw.port2)}
@@ -138,7 +139,7 @@ function starten(o){
     if((dx<n||dx+f[2]>WX)&&f[1]<b.y0+n&&f[1]+f[2]>b.y0){altB.add(key);schWeg(key);break}}});plan()}
   else if(d.art==='wegNeu'){if(d.gen!==gen)return;M.belag={ms:d.ms,karteMs:d.karteMs,kreuzMs:d.kreuzMs,schritte:d.schritte};bilder.forEach(function(b,key){if(b.lod<STUFEN)altB.add(key);else if(d.fern){altB.add(key);schWeg(key)}});if(d.fern){gimgKey='';gsch=null;gsKey=''}plan()}   // N7d1: Straßenbeläge da → nahe Bilder neu holen (altes bleibt stehen); N7d4: Fernstufen und Globus nach Rang auch
   else if(d.art==='wegTeil')wegTeil(d);   // N15d3
-  else if(d.art==='ortNeu'){if(d.baustelle)M.baustelle=(M.baustelle|0)+1;   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
+  else if(d.art==='ortNeu'){if(d.baustelle)M.baustelle=(M.baustelle|0)+1;if(d.k!=null){if(SLEB)SLEB.ortNeu(d);else{SLON.push({k:d.k,name:d.name,stuecke:d.stuecke});if(SLON.length>32)SLON.shift()}}      // LW6: neuer Stadtplan → stadtleben.js   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
    if(d.sbru)sbruDa(d.sbru);if(d.fpNeu&&window.AT3FP&&window.AT3FP.zustand().an)window.AT3FP.bauNeu();var S=new Set(d.stuecke||[]);   // N7b3: Stadtplan im First-Person-Ausschnitt angekommenS.forEach(function(k){stV.set(k,++BV)});   // N7a2a: Ortsfläche eingeebnet (oder Park gewinnt): Bilder dieser Stücke neu holen
    bilder.forEach(function(b,key){if(b.lod<STUFEN&&S.has(stk(b.x0,b.y0)))altB.add(key)});if(d.karteiB!=null){M.kartei=d.kartei;M.karteiB=d.karteiB;M.ortEMs=d.eMs}if(d.posten!=null){M.posten=d.posten;M.postenListen=d.postenListen;M.postenMs=d.postenMs}if(d.hausB!=null){M.haeuser=d.haeuser;M.hausB=d.hausB;M.hausMs=d.hausMs;M.listeMs=d.listeMs;M.hausPausen=d.hausPausen;M.listen=d.listen;M.halbN=d.halbN;M.halbB=d.halbB;M.halbMs=d.halbMs;M.fernN=d.fernN;M.fernB=d.fernB;M.fernMs=d.fernMs}if(d.name){M.orte=(M.orte||0)+1;M.ortMs=d.ms;if(d.ms>(M.ortMaxMs||0))M.ortMaxMs=d.ms;if(d.ersatz)M.ortErsatz=(M.ortErsatz||0)+1}plan()}
   else if(d.art==='postenLeben'){if(d.gen!==gen)return;postenLeben(d)}   // N8b: Wege der Postenarbeiter im Fenster
@@ -233,7 +234,8 @@ var t0=performance.now(),WG=0;
   if(MEUTE.length&&lod<STUFEN){var tm=performance.now();meuteMalen(CX,CY,Z,W,H);M.meuteMs=performance.now()-tm}      // N10c2b1: Meute der Hatz
   if(RENNH&&lod<STUFEN){var tr=performance.now();if(RENNH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=256}M.rennhundeMs=performance.now()-tr}      // N12k2c1: Hunderennen (rennhunde.js)
   if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=512}M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
-  if(BUEHNE&&lod<STUFEN&&BUEHNE.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=2048}      // N12i2b: Figuren auf der Theaterbühne (theaterbuehne.js, nur Theater im Bild)
+  if(BUEHNE&&lod<STUFEN&&BUEHNE.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=2048}
+  if(SLEB&&lod<STUFEN){var tsl=performance.now();if(SLEB.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=4096}M.stadtlebenMs=performance.now()-tsl;if(M.stadtlebenMs>(M.maxStadtlebenMs||0))M.maxStadtlebenMs=M.stadtlebenMs}      // LW6: Stadtbewohner (stadtleben.js)      // N12i2b: Figuren auf der Theaterbühne (theaterbuehne.js, nur Theater im Bild)
   if(WILD.length&&lod<STUFEN){var tw=performance.now();if(TWELT){if(TWELT.malen(TWAPI,CX,CY,Z,W,H)){weiter=true;WG|=1024}M.wildSichtbar=TWELT.mess.sicht}else wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
@@ -640,8 +642,9 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var MEUTE=[], meT=0, ME_MS=50, MBILD=null;
  // N12k2c1 Hunderennen: rennhunde.js hängt sich mit rennhunde(f) ein und malt die Renner selbst (Bild der eigenen Meute, nur Hunde im Bild). Notausschalter ?n12k2c=0
  var BUEHNE=null;      // N12i2b: theaterbuehne.js hängt sich mit buehne(f) ein (malen, fp), nutzt RHAPI. Notausschalter ?n12i2b=0
+ var SLEB=null, SLON=[];      // LW6: stadtleben.js hängt sich mit stadtleben(f) ein (malen, bei, ortNeu, vomOrtskern), nutzt RHAPI (dazu ortskern, gen); SLON: Stadtpläne vor dem Einhängen. Notausschalter ?lw6=0
  var TSCH=null;      // N12k3c2: tierschau.js hängt sich mit tierschau(f) ein (malen, bei), nutzt RHAPI. Notausschalter ?n12k3c=0
- var RENNH=null, RHAPI={g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
+ var RENNH=null, RHAPI={ortskern:function(m){if(!okern)return false;okern.postMessage(m);return true},gen:function(){return gen},g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
  function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob)plan()}
  function meLage(t,tk){var HL=window.AT3HATZZUG;if(HL&&HL.lage){var q=HL.lage(t,tk);return[q[0],q[1],!!q[2]]}var x0=t.x0+.5,y0=t.y0+.5,x1=t.x+.5,y1=t.y+.5,f,d=x1-x0;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;
   if(t.zu===0)f=(tk-t.ab)/Math.max(1,t.an-t.ab);else if(t.zu===1)f=1;else f=1-(tk-(t.heim-t.t))/Math.max(1,t.t);f=Math.max(0,Math.min(1,f));
@@ -1028,6 +1031,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
   if(o.beiBesucher&&!WZ_AKTIV()){var bb=besucherBei(cx,cy);if(bb&&o.beiBesucher(bb)!==false)return}      // AR2b: Zuschauer
+  if(SLEB&&!WZ_AKTIV()&&SLEB.bei(RHAPI,cx,cy))return;      // LW6: Stadtbewohner → Profil
   if(o.beiKarren&&!WZ_AKTIV()){var kk=karrenBei(cx,cy);if(kk&&o.beiKarren(kk)!==false)return}
   if(o.beiTier&&!WZ_AKTIV()){var tt=tierBei(cx,cy);if(tt&&o.beiTier(tt)!==false)return}      // G8
   if(o.beiMeute&&!WZ_AKTIV()){var mh=meuteBei(cx,cy);if(mh&&o.beiMeute(mh)!==false)return}
@@ -1088,6 +1092,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
   buehne:function(f){BUEHNE=f||null;plan();return !!BUEHNE},      // N12i2b
+  stadtleben:function(f){SLEB=f||null;if(SLEB)SLON.splice(0).forEach(function(d){SLEB.ortNeu(d)});plan();return !!SLEB},      // LW6
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person
   wildBlatt:function(art,L){wildBlatt(art,L);return !!WBL[art]},wildArten:function(){return WART.slice()},      // L3b3

@@ -215,6 +215,7 @@ function karte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error
  try{if(w.btypen)w.gs=btypenGs(M,w);      // AR2b: Zuschauer = die 60 Besuchertypen (einmal je Seed gebaut)
   (w.gs||[]).forEach(function(e){var t=G.performance.now(),g=e.g,W=PW*KN,H=PH*2,p64=new Uint8Array(W*H).fill(255),dy=new Int8Array(KN*2),axt=null,hal=an?haltungVon(w,e):0;
    if(!g.appearance)try{M.ensureIdentity&&M.ensureIdentity(g)}catch(x){}
+   if(w.tuch&&g.stadtperson&&g.tuch&&g.appearance)g.appearance=Object.assign({},g.appearance,{cloth:g.tuch});      // LW6: Stadtbewohner in der Kleidfarbe ihres Stands (wie das Profil, kampfkern.js leuteFigur), nur mit w.tuch
    var pv=pvKarte(g,w);if(pv)g=pv.g;      // PV0
    for(var dir=0;dir<2;dir++)PL.forEach(function(p){if(w.ohneArbeit&&p.id==='arbeiten')return;for(var f=0;f<p.n;f++){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NW,NH);var ga=g;if(p.id==='arbeiten'){if(!axt)axt=mitAxt(M,g);ga=axt}      // AR2b: ohneArbeit (Zuschauer arbeiten nicht, Bilder bleiben leer)
     try{if(hal||p.id==='umschauen'||p.id==='ausruhen')maleEinfach(M,c,ga,dir,p.id,f,HALTUNG[hal]);else M.renderSimpleFigure(c,akteur(ga,dir,p.id,f))}catch(x){if(!karte.warn){karte.warn=1;console.warn('einfache Figur',x)}}
@@ -249,6 +250,7 @@ function nahKarte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Er
   var SP=w.ohneArbeit&&!an?KPOSEN[2].ab:KN;      // Z4b: ohne Arbeit nur Gehen und Stehen im Blatt (9 statt 13 Spalten, spart Speicher); BW1: dazu Umschauen und Ausruhen gleich dahinter (12 statt 16), Lage steht in posen
   (w.gs||[]).forEach(function(e){var t=G.performance.now(),g=e.g,W=m.qw*SP,H=m.qh*2,p64=new Uint8Array(W*H).fill(255),dy=new Int8Array(KN*2),axt=null,hal=an?haltungVon(w,e):0;
    if(!g.appearance)try{M.ensureIdentity&&M.ensureIdentity(g)}catch(x){}
+   if(w.tuch&&g.stadtperson&&g.tuch&&g.appearance)g.appearance=Object.assign({},g.appearance,{cloth:g.tuch});      // LW6: Stadtbewohner in der Kleidfarbe ihres Stands (wie das Profil, kampfkern.js leuteFigur), nur mit w.tuch
    var pv=pvKarte(g,w);if(pv)g=pv.g;      // PV0: Kleid und Hut (Akzent nur auf der kleinen Karte)
    for(var dir=0;dir<2;dir++)PL.forEach(function(p){if(w.ohneArbeit&&p.id==='arbeiten')return;for(var f=0;f<p.n;f++){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,m.rw,m.rh);c.setTransform(SC,0,0,SC,0,0);var ga=g;if(p.id==='arbeiten'){if(!axt)axt=mitAxt(M,g);ga=axt}
     try{if(hal||p.id==='umschauen'||p.id==='ausruhen')maleVoll(M,c,ga,dir,p.id,f,HALTUNG[hal],m);else M.renderLudusActors(c,[nahAkteur(ga,dir,p.id,f)])}catch(x){if(!nahKarte.warn){nahKarte.warn=1;console.warn('volle Figur',x)}}
