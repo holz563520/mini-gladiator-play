@@ -11,7 +11,7 @@
 // GS1 (07.12.2026): jede Person hat ein Talent p.talent (1.0-Skala potential 1–100), gewürfelt wie 1.0 bernoulliValue, aber aus dem Seed und mit Mittelwert je Stand (TALENT,
 // Vorschlag Regel 11): einfache Stände meist bis 65 (1.0: „Trottel“), hohe meist darüber, Ausnahmen selten. Besucher haben es über ihre Herkunftsperson (crowdledger.js).
 // Der Sklavenmarkt würfelt weiter 1:1 wie 1.0 und liest diese Werte nie. Reiner Zusatz, alle übrigen Angaben einer Person bleiben gleich. Notausschalter ?gs1=0: kein p.talent.
-// LW6 (10.12.2026): Frage 'leben' (alle Bewohner eines Orts für einen Spieltag, stadtleben.js paket). LW4 (10.12.2026): Fragen 'tag' und 'tagplan' (Tagesablauf aus tagesablauf.js, erst mit der ersten Frage geladen; Notausschalter ?lw4=0).
+// LW7 (10.12.2026): 'lebenWeg' bringt dazu Abreisende, Heimkehrer und Gäste (stadtleben.js tor). LW6 (10.12.2026): Frage 'leben' (alle Bewohner eines Orts für einen Spieltag, stadtleben.js paket). LW4 (10.12.2026): Fragen 'tag' und 'tagplan' (Tagesablauf aus tagesablauf.js, erst mit der ersten Frage geladen; Notausschalter ?lw4=0).
 // Notausschalter ?n9a=0: Anfrage antwortet „aus“, nichts wird geladen.
 (function(root){
 'use strict';
@@ -155,7 +155,9 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
     a.ms=Date.now()-t;return a})}
   // LW6: alle Bewohner des Orts für einen Spieltag auf einmal (Tagespläne kompakt, Stand, Haltung, Gang, wer verreist ist), stadtleben.js paket; Notausschalter ?lw6=0
   else if(d.frage==='leben'){var TA6=TAM(),SLB=SLBM();if(!TA6||TA6.AUS||!SLB||SLB.AUS){a.fehler='aus';return a}return TA6.bereit().then(function(TD){a.leben=SLB.paket({TA:TA6,TD:TD,O:O,L:P,WO:WO,tag:d.tag|0,von:d.von|0,bis:d.bis==null?null:d.bis|0,wer:function(nr){return an(person(O,nr,M))}});a.ms=Date.now()-t;return a})}
-  else if(d.frage==='lebenWeg'){var SLW=SLBM();if(!SLW||SLW.AUS){a.fehler='aus';return a}a.fehlt=SLW.abwesend(O,AB)}      // LW6: nur wer gerade verreist ist
+  else if(d.frage==='lebenWeg'){var SLW=SLBM();if(!SLW||SLW.AUS){a.fehler='aus';return a}a.fehlt=SLW.abwesend(O,AB);      // LW6: nur wer gerade verreist ist
+   var TA7=!SLW.AUS7&&RG?TAM():null;if(TA7&&!TA7.AUS)return TA7.bereit().then(function(TD){      // LW7: wer abreist, heimkommt, zu Gast ist oder gleich ankommt (stadtleben.js tor)
+    a.tor=SLW.tor({z:z,O:O,AB:AB,RG:RG,RS:root.AT3REISEN||null,TA:TA7,TD:TD,ortVon:function(h){return ortVon(w.seed>>>0,w.gen,w.ans,h,D)},person:function(HO,nr){return person(HO,nr,M)}});a.ms=Date.now()-t;return a})}
   else a.fehler='unbekannte Frage';
   a.ms=Date.now()-t;return a},function(e){a.fehler=String(e&&e.message||e);return a})}
 
