@@ -350,6 +350,642 @@
    "Applause for {name}, pride of {ort}! Carry him gently.",
    "Free beer, {name}! Same time next week?",
    "{ort} will hear of this. Briefly."
+  ],
+  "exAnsage": [
+   "Good evening, citizens! Tonight: justice! Live, on stage, and only slightly rehearsed!",
+   "Welcome to The Execution! No refunds, no encores, and absolutely no second heads.",
+   "Friends, taxpayers, witnesses! The law has spoken, the axe is sharp, the snacks are overpriced!",
+   "Ladies and gentlemen, tonight the Crown proudly presents its favourite play: consequences!",
+   "Welcome, good people! Please remain seated. The front rows may wish to remain splashproof.",
+   "Good evening! The management reminds you: anything that lands in your lap is yours to keep."
+  ],
+  "exHerein": [
+   "Bring out the accused! The terror of the market, the scourge of the pantry: {verurteilter}!",
+   "And here he is, the criminal mastermind himself! A warm welcome for {verurteilter}!",
+   "Guards, the prisoner! Gently, now. We want him in one piece. For a few more minutes.",
+   "Our star needs no introduction, which is lucky, as he will not need it long: {verurteilter}!",
+   "Please welcome a man with a past, a present and a very short future: {verurteilter}!",
+   "Step forward, {verurteilter}! Do not be shy. Shyness never saved anybody's neck."
+  ],
+  "exProtest": [
+   "I am innocent! Mostly innocent! Innocent in all the ways that matter!",
+   "This is an outrage! I demand a lawyer! A cheap one is fine! A used one!",
+   "I want whoever is in charge! Not him. Not him either. Is anybody here NOT holding an axe?",
+   "There has been a mistake! I am a different {verurteilterKurz}! The honest one!",
+   "Objection! I object! I object to everything, starting with the axe!",
+   "A fair trial? I slept through the whole thing! Nobody woke me! How is that fair?",
+   "Can we talk about this? Over dinner? Over several years of dinners?",
+   "I know my rights! I have at least one right! Somebody tell me which one it is!"
+  ],
+  "exBuh": [
+   "BOOO! Off with his head! Then off with the rest of him!",
+   "Chop! Chop! Chop! Chop! We paid good coppers for chopping!",
+   "Get on with it! Some of us have cabbages to guard at home!",
+   "BOOOO! Thief! Rotten egg! Somebody throw a rotten egg at him!",
+   "Shorter! Make him shorter! Make him a whole head shorter!",
+   "We want the axe! We want the axe! We want the AXE!",
+   "My cousin's cabbage! You owe my cousin a cabbage, {verurteilterKurz}!",
+   "Hang him! No, chop him! No, both! Whatever is quicker, we are hungry!"
+  ],
+  "exAnklage": [
+   "The charges! Theft of a cabbage. A large cabbage. A cabbage of royal standing.",
+   "Further charged with yawning during the royal anthem. Loudly. With all his teeth showing.",
+   "Further charged with owing the executioner four coppers. Never, ever owe the executioner.",
+   "Accused of stealing a goose, then the farmer's boots, then the farmer's excuse.",
+   "Charged with insulting the Holy Spoon by eating soup with a fork. In public. On a feast day.",
+   "Accused of selling a bucket of water to a drowning man. Without a receipt.",
+   "Further charged with resisting arrest, resisting trial and resisting bath day.",
+   "And the gravest charge: borrowing a ladder from the city guard. They want the ladder back."
+  ],
+  "exPlaedoyer": [
+   "I appeal! To the higher court! Is there a higher court? Is it far away? Good, let us go!",
+   "In my defence, the cabbage looked at me first. It was practically begging to be taken.",
+   "I was framed! By a cabbage! A cabbage with very powerful friends at court!",
+   "Your honours, good people, I was only borrowing it. For ever. That is still borrowing!",
+   "I request a retrial! Or a delay! Or a light snack while you think it over!",
+   "Everyone yawns during the anthem! It has forty verses! The ninth verse is about grain!"
+  ],
+  "exLachen": [
+   "HA HA HA! Do it again, {verurteilterKurz}! Make the face again!",
+   "HAHAHA! Best show in town, and the actor does not even get paid!",
+   "Ha ha! He thinks he has a choice! Look at him thinking!",
+   "HO HO HO! Somebody write that down for his gravestone!",
+   "Hahaha! Ten coppers says he wets himself before the end!",
+   "HA HA! Mother, look! The thief is doing comedy now!",
+   "HAHAHA! Funnier than the jester! The last jester is still on the gate!",
+   "Ha ha ha! Worth every copper! Even the copper I stole for the ticket!"
+  ],
+  "exHenkerVor": [
+   "And now, the man who makes it all happen! {henker}!",
+   "Thirty years, never missed twice! {henker}!",
+   "Our artist of the evening! He paints in one colour only! {henker}!",
+   "A big hand for the Crown's finest! Mind your own hands near him! {henkerKurz}!",
+   "Hold on to your necks, everyone! It is {henker}!",
+   "Here he comes, the last face many people ever see! Smile for them, {henkerKurz}!"
+  ],
+  "exHenkerGruss": [
+   "Evening, all. Evening, {verurteilterKurz}. Lovely neck you have. Long. Very generous.",
+   "Good evening. Do not mind me. I am only here to take a little off the top.",
+   "Hello, {verurteilterKurz}. We met before. You stole my lunch. I remember every lunch.",
+   "Evening. Please do not clap. My axe gets jealous when I get the applause.",
+   "Good crowd tonight. Last time I played this stage it rained. Rained red, mostly.",
+   "Evening, {verurteilterKurz}. Do not worry. I am a professional. I have the paperwork and the bucket."
+  ],
+  "exNacken": [
+   "Why does he keep looking at my neck like that? Stop measuring me with your eyes!",
+   "Is that a tape measure? Why do you need a tape measure? I am not buying a coat!",
+   "Your axe has a name? Of course it has a name. Of course it is Gertrude.",
+   "Could you at least pretend to be sad? A little sad? Just for the audience?",
+   "He is whistling. Why is he whistling? Nobody whistles at a nice event!",
+   "Please stop stroking the blade. It is very unsettling. Everybody is unsettled.",
+   "Wait, did you just yawn? You yawned! And they are killing ME for yawning!",
+   "You missed a spot when you cleaned it. There. The red bit. That is not encouraging!"
+  ],
+  "exFach": [
+   "Neck like yours: two and a half spans, soft bones. One swing. Two if I sneeze.",
+   "I oil the blade every morning. Linseed. Never olive. Olive makes the heads slide funny.",
+   "People ask why I sharpen before every show. Out of respect. And because blunt is messy.",
+   "Thick necks are the worst. Blacksmiths. Like chopping an oak. You are more of a twig.",
+   "This axe is ninety years old. New handle, new blade, same axe. You get the opposite deal.",
+   "Chin out, shoulders down, ears back. The ears are important. Ears get in the way.",
+   "My grandfather used a sword. Swords are for show-offs. An axe is honest. Heavy, but honest.",
+   "Fun fact: the head stays awake a few seconds. Wave at it. It likes a friendly face."
+  ],
+  "exGnade": [
+   "People of the town! I beg you for mercy! Show of hands, who wants me to live? Anyone?",
+   "Good people, look at this face! Is this the face of a cabbage thief? Do not answer that!",
+   "Mercy! I have a mother! She hates me, but I have one! Spare me for her sake!",
+   "Friends! Spare me and I return the cabbage! Most of it! The part I did not eat!",
+   "I ask the crowd for a pardon! You decide! You are good people! Mostly! Some of you!",
+   "Have mercy! I will never steal again! I will never yawn again! I will barely breathe!"
+  ],
+  "exAbstimmung": [
+   "The prisoner asks the crowd for mercy! Cheer to spare him, boo for the axe! Vote now!",
+   "An appeal to the people! How democratic. Let us hear it: life or axe?",
+   "Shall we pardon him? Shout if yes! ...I said shout if yes. ...Nobody? Lovely.",
+   "The people decide! As always, the people decide exactly what the Crown decided last week!",
+   "Let us count the votes. One for mercy, the rest for the axe. And the one was his mother.",
+   "A pardon, then? Who here wants a refund instead? Exactly. The people have spoken!"
+  ],
+  "exMahl": [
+   "And another thing! My last meal was a boiled turnip! Raw! How do you boil a turnip raw?",
+   "I asked for roast goose as my last meal. I got goose water. Water that once knew a goose.",
+   "My last meal had a hair in it! A long hair! I want to see the cook before I die!",
+   "The last meal is meant to be a feast! I got half a sausage and a bill for the sausage!",
+   "They gave me cake with a file in it. Then they took the file. Then they took the cake.",
+   "I did not even get dessert! A man should die with dessert in him! It is basic dignity!",
+   "Soup! For my last meal! Where is it supposed to go after tonight? Think, people!",
+   "My cell was wet, my bread was green, and the priest of the Holy Spoon tried to sell me a spoon!"
+  ],
+  "exWerbung": [
+   "Tonight's last meal was sponsored by Grubb's Pies: food so good, you could die for it!",
+   "A word from our sponsors! Fresh fruit at the stand by the gate. Perfect for throwing!",
+   "Tonight's executioner is brought to you by Edgemaster Whetstones. Sharp is kind!",
+   "Mother Muckle's Sawdust! It soaks up absolutely anything! Ask for it by name!",
+   "This break is brought to you by the Bucket Guild. Buckets: when a basket just will not do.",
+   "Rotten tomatoes, three for a copper, stall on your left! Aim for the head while it is attached!",
+   "Feeling faint? Try Bitterroot Tonic! Recommended by nine out of ten undertakers!",
+   "Coffins by Plankton and Sons! One size fits most! Shorter models available tonight only!"
+  ],
+  "exArt": [
+   "Can we skip the axe? What about exile? Exile is nice. Very nice this time of year.",
+   "How about a fine? A large fine? I pay a copper a week for the next four hundred years!",
+   "Could you do it with a feather? A very long, very slow feather? I am ticklish, it might work!",
+   "What about death by old age? I am willing to wait. Right here. I can wait very patiently.",
+   "Could it be poison? A nice poison? In a cake? I would eat the cake. I would eat it slowly.",
+   "Let me fight a bear instead! A small bear! A sleepy old bear with no teeth!",
+   "Can you do it while I sleep? Wake me when it is over. Actually, do not wake me.",
+   "Could you just chop a little? An ear? Two ears? I always wanted to try life without ears!"
+  ],
+  "exArtKonter": [
+   "Hanging takes too long and the crowd gets bored. Bored crowds throw things. The axe it is.",
+   "I am an executioner, not a barber. I do not take a little off. I take it all off.",
+   "The bear is booked. He has a show at the arena tonight. Bigger crowd. Better pay.",
+   "Poison is for kings and in-laws. You are neither. You get the axe, like decent folk.",
+   "I tried a feather once. Took three weeks. The man died of boredom. So did I, nearly.",
+   "The paperwork says axe. If I change it, I fill in a form. I hate the form more than you.",
+   "Old age? You have aged ten years since you got up here. That will have to do.",
+   "Exile is for nobles. Thieves get the axe. Nobles get the axe too, but with a cushion."
+  ],
+  "exFlucht": [
+   "Look! Up there! The Holy Spoon has appeared in the sky! ...Bye!",
+   "Is that a goat on the roof? A flying goat! Everyone look! ...SEE YOU NEVER!",
+   "Oh no, I left the stove on! Back in five minutes! Do not start without me!",
+   "Excuse me, I need the privy. Urgently. Very urgently. Out of the way!",
+   "Fire! FIRE! There is a fire in the... somewhere! Run! Mostly me! I will run!",
+   "Wait, I see my lawyer in the crowd! Lawyer! Coming, lawyer! Hold my place!"
+  ],
+  "exFang": [
+   "Got you. Back up we go, shall we? Mind the step. Mind the next step even more.",
+   "You run like a cabbage rolls. Come along. The audience paid for the full show.",
+   "There we are. Nobody escapes from {henkerKurz}. Many tried. Some of them in pieces.",
+   "Run again and I start at the feet. Work my way up. Slowly. Come along now.",
+   "Third one this month. They always go left. Why always left? Up you go.",
+   "Easy, {verurteilterKurz}. Save your legs. Not that you will be needing them."
+  ],
+  "exLetzteFrage": [
+   "Time is up, {verurteilterKurz}! Any last words? Short ones, please. Like you, in a moment.",
+   "The axe is ready, the crowd is ready! {verurteilterKurz}, have you any last words?",
+   "And now the traditional last words! Make them count, {verurteilterKurz}. There is no sequel.",
+   "Kneel, please, {verurteilterKurz}. Final words? The scribe is listening. He charges per word.",
+   "Final words, {verurteilterKurz}! Something quotable, please. We sell them on mugs.",
+   "That is all the time we have! {verurteilterKurz}, the floor is yours. Soon the rest of you too."
+  ],
+  "exLetzteWorte": [
+   "Fine. But let it be known: it was a terrible cabbage. Soggy. I did you all a favour.",
+   "My last words are... wait, I had them written down. Somebody stole the paper. Ha. Fair.",
+   "Tell my mother... no, do not tell her. She will only say she told me so.",
+   "I forgive you all. Except you, {henkerKurz}. And you in the third row. You know what you did.",
+   "My last words: I still owe the executioner four coppers. Ha! Now he never gets them!",
+   "I leave all my worldly goods to the crowd! It is one spoon. Fight for it."
+  ],
+  "exBereit": [
+   "Chin forward. Hold very still. If you move, we do it twice, and nobody likes the second one.",
+   "Right. Deep breath. Not too deep. You will not be needing the rest of it.",
+   "Head down, please. Like praying to the Holy Spoon, but more committed.",
+   "Here we go. Think happy thoughts. Quickly. You have about four seconds of thoughts left.",
+   "Nothing personal, {verurteilterKurz}. Well. A little personal. That was my lunch.",
+   "Ready when you are. Actually, ready when I am. You do not get a say."
+  ],
+  "exTrommel": [
+   "Drumroll, please! Silence on the benches!",
+   "And now, the moment you all paid for!",
+   "Children on shoulders, please! Good view!",
+   "Hold your breath! He will hold his forever!",
+   "Quiet, please! The artist is at work!",
+   "Front rows, umbrellas up!"
+  ],
+  "exProbe": [
+   "Just a warm-up. That one was free.",
+   "Oops. Practice swing. Next one counts.",
+   "Hold still! I nearly got your ear.",
+   "That was the rehearsal. Now the show.",
+   "Missed on purpose. Builds the tension.",
+   "Sorry. Sneezed. Where were we?"
+  ],
+  "exRollt": [
+   "Front row, kindly return the head!",
+   "Into the orchestra! And it scores!",
+   "Somebody tell the drummer. Too late.",
+   "Heads up, orchestra! Literally!",
+   "Lovely roll! Straight past the flutes!",
+   "No touching the head, it is evidence!"
+  ],
+  "exLiegt": [
+   "Clean. One swing. You all saw that?",
+   "There. Shorter. As ordered.",
+   "Stays put. That is craftsmanship.",
+   "Not a wobble. Lovely. Next!",
+   "Someone fetch the bucket. The nice one.",
+   "See? Not one drop on my boots."
+  ],
+  "exTritt": [
+   "Catch! Souvenir for the cheap seats!",
+   "Keep it! No refunds, no returns!",
+   "Heads for the third row! Lucky you!",
+   "Free gift with every ticket!",
+   "Who wanted a closer look? There!",
+   "Mind your soup, madam! Incoming!"
+  ],
+  "trProlog": [
+   "Hark! Two houses, both alike in dignity, one with a mortgage. Tonight: one crown and far too many knives.",
+   "I am {raecherKurz}, son of a murdered father. Which father? The play is long, you will be told.",
+   "Gentle folk, the knives tonight are real. The props budget was spent on the crown. Lovely, isn't it?",
+   "This tale is sad and bloody, and the second row will want to lean back. Further. Thank you.",
+   "Our story ends in tears and puddles. The mop is included in the ticket price.",
+   "By the Holy Spoon I swear: before this night is through, someone will be avenged. Probably by me.",
+   "Pray silence for the tragedy! Anyone who coughs will be written into the last act. As a corpse."
+  ],
+  "trAbgang": [
+   "And now I leave, as all good avengers do, to sulk behind the door until the final scene.",
+   "I go! My entrance comes later, with a knife and terrible timing. Union rules.",
+   "Farewell! I return in the last act. My understudy sits in the front row, eating nuts and hoping.",
+   "Exit, pursued by destiny. And by the stage manager, about my wages.",
+   "I go to brood in the wings. If you hear sharpening back there, that is me rehearsing.",
+   "Remember my face! It may be the last time you see it attached to anything."
+  ],
+  "trKrone": [
+   "Behold this crown! Heavy is the head that wears it. Also the neck. My neck doctor was beheaded.",
+   "O crown, O golden doughnut of power! For thee I poisoned three uncles and one very confused cousin.",
+   "To reign, or not to reign? To reign. Next question. And who keeps moving the throne?",
+   "I am {koenig}! My reign is mighty, my enemies are many, and my name, alas, is a warning.",
+   "Is this a dagger I see before me? It is. It is mine. I count them every night. There are always fewer.",
+   "O cruel fate! O cruel kingdom! O cruel shoes! Why must a monarch suffer in such pointy shoes?",
+   "The Holy Spoon chose me to rule! It stirred the pot of fate, and up I floated like a royal crouton.",
+   "Now is the winter of our discontent. Also spring. Also summer. The kingdom is very discontent."
+  ],
+  "trBeiseite": [
+   "Aside: soon the crown shall be mine. I have already had it measured. And the king. For a box.",
+   "Psst, audience! Do not tell him. I am the villain. The moustache should have given it away.",
+   "Aside: how I loathe him. His laugh, his face, his habit of not being dead yet.",
+   "Between us, good people: tonight I strike. Not now. Last scene. The union fixes the knife breaks.",
+   "Aside: I smile and smile and am a villain. My dentist says I smile too much for a villain.",
+   "Hush, you in the front row! Yes, you, the understudy. Stop looking so hopeful.",
+   "Aside: my plan is perfect. Step one: flatter. Step two: stab. Step three: redecorate.",
+   "Aside: one more speech from him and I will not need a knife. He will bore himself to death."
+  ],
+  "trTreue": [
+   "My liege! My loyalty is as true as steel. Real steel. Which, I am told, we are using tonight.",
+   "By the Holy Spoon I swear: I serve thee with my heart, my sword and my left kidney, if required.",
+   "Your Majesty, I love you like a brother. Well. Like a younger brother loves a brother with a crown.",
+   "I would die for you, sire! Not tonight, obviously. Tonight is booked.",
+   "Sire, I have never once plotted against you. Twice, yes. Once, never.",
+   "My king, I am your humble servant, your loyal shield and your very patient heir. Not heir. Servant.",
+   "Behold, my liege: my faith is spotless! Unlike my gloves. Please do not look at my gloves."
+  ],
+  "trZweifel": [
+   "Thou art loyal, {rivaleKurz}? Then why does thy shadow carry a knife?",
+   "Sweet words, {rivaleKurz}. The last man who spoke so sweetly now decorates the castle gate.",
+   "I trust thee as I trust my food taster. He died on Tuesday. And on Wednesday, the new one.",
+   "Loyal? Then kiss the Holy Spoon. No, the other end. The end I have not licked.",
+   "My astrologer warned me of a lord with a moustache. I had him executed. The astrologer.",
+   "Fine words! I shall have them carved on thy tombstone. Just to save time later.",
+   "Thy loyalty moves me, {rivaleKurz}. Mostly towards the dungeon."
+  ],
+  "trGiftAngebot": [
+   "A toast, my liege! Wine from the finest cellar. It is a little green. That is the vintage.",
+   "Sire, a cup of wine for your thirst! Do not mind the smell. It was a bold year.",
+   "Drink, my king! I poured it myself, with my gloves on. For hygiene.",
+   "Your Majesty must be parched from all that speaking. Here. Bottoms up. All the way up.",
+   "To your health, my liege! Your long, long health. Drink it all at once, it works better that way.",
+   "A gift from the southern vineyards, sire! The grapes grew on an old graveyard. Rich soil."
+  ],
+  "trGiftAntwort": [
+   "Thou first, {rivaleKurz}. No, after thee. I insist. I am the king, I insist professionally.",
+   "Why does the cup hiss, {rivaleKurz}? Wine should not hiss. Wine should not have opinions.",
+   "Ah, my favourite! Wait. Why is the dog looking at me like that? Why is the dog lying down?",
+   "I shall give it to my food taster. Oh, I forgot. I gave the last cup to my last food taster.",
+   "This cup smells of almonds and regret, {rivaleKurz}. Mostly regret.",
+   "Pour it on the flowers, then. Ah. The flowers have left the stage."
+  ],
+  "trGiftAusrede": [
+   "Me? Drink? Alas, my physician forbids me wine. And bread. And anything I have touched.",
+   "Poison? Sire! That is merely a herbal note. The herb is hemlock. It is very traditional.",
+   "I would, my liege, but the Holy Spoon forbids me to drink before the last act.",
+   "That was not poison, sire, it was a test. You passed. Mostly. How are your fingers?",
+   "Ha ha! A jest, my king! A jest! Now give it back, the prop master counts the cups.",
+   "I have taken a vow of thirst, sire. Since about four seconds ago."
+  ],
+  "trEcht": [
+   "Sire, a word out of character: has anyone checked the knives? Mine just shaved off my eyebrow.",
+   "Pardon, my liege, but the prop master saved money again. These are not stage knives. These are knives.",
+   "I asked the union. Real knives are allowed if we get danger money. We get one extra turnip.",
+   "My liege, my understudy is in the front row taking notes. On my neck.",
+   "Before we go on, sire: the blood tonight will be real. Front row, please roll up your sleeves.",
+   "I tested my knife on the scenery. The scenery is now two sceneries."
+  ],
+  "trEchtKonter": [
+   "Stay in character, {rivaleKurz}! A king does not discuss props. A king discusses heads.",
+   "Real knives build real tension, says the director. The director is watching from very far away.",
+   "Fear not! If thou diest, thy understudy gets thy role. And thy shoes. He has measured them.",
+   "The union also said this crown is real gold. It is a painted turnip. So who knows.",
+   "Silence, varlet! The poster said real tragedy. These people paid for real tragedy.",
+   "I signed the waiver, {rivaleKurz}. Didst thou read the waiver? There is a drawing on the back. Of thee."
+  ],
+  "trBrief": [
+   "What is this letter, {rivaleKurz}? 'Kill the king, buy milk.' In thy hand! And we have milk!",
+   "Treason! My spies found thy plans, {rivaleKurz}. Thou drew the crown on thine own head. Badly.",
+   "The ravens have spoken, {rivaleKurz}! Well, one did. Then it choked on thy letter.",
+   "I know everything, {rivaleKurz}! The poison, the plot, the knife in thy boot. And in the other boot.",
+   "A traitor in my court! I can tell by thy eyebrows. And by the sign on thy back that says traitor.",
+   "Thou hast betrayed me, {rivaleKurz}! The cook told me, before thou baked him into a pie. Which I ate."
+  ],
+  "trEntlarvt": [
+   "Yes! It was I! Long have I schemed, long have I waited, long have I rehearsed this bit in the mirror!",
+   "Very well, the mask falls! Underneath is another mask. Underneath that, a very angry man.",
+   "Thy crown, thy throne, thy horrible curtains! I want them all! Especially the curtains, to burn them.",
+   "Aye, a traitor I am! Thy dog is not thy dog, thy cook is not thy cook, and thy wine was not wine.",
+   "Ha! Found out at last! Now there is nothing left between us but honesty. And knives.",
+   "Thou art a tyrant, {koenigKurz}! Thy taxes are high, thy jokes are worse, and thy reign ends tonight!"
+  ],
+  "trZiehen": [
+   "Then draw! And may the Holy Spoon have mercy, because the prop master certainly did not.",
+   "Steel! Real steel! Front row, this is where you regret the front row.",
+   "Have at thee! I shall carve thee like a Sunday roast. A small, bony, royal Sunday roast.",
+   "My blade thirsts for blood! It has been thirsty since the prop master stopped buying wooden ones.",
+   "Prepare to die! For real! Read the poster, it said for real!",
+   "On guard! Understudy, warm up. One of us is about to need you.",
+   "This knife was my grandfather's. He died of it. It runs in the family."
+  ],
+  "trZwischenruf": [
+   "Long live the king! For about ten more minutes!",
+   "Stab him already! Some of us milk goats in the morning!",
+   "Two coppers on the moustache, friends!",
+   "Louder! The cheap seats want to hear the death rattle!",
+   "Is the blood included, or is that extra?",
+   "Understudy! Understudy! Understudy!",
+   "Booo! Villain! Boo! Do it again, though!"
+  ],
+  "trSchluchzen": [
+   "Sob! He is so lonely up there with all that gold!",
+   "Oh, the pathos! Pass me a hanky. Or a sleeve. Any sleeve.",
+   "My wife is crying! She never cried at our wedding!",
+   "Beautiful! Just beautiful! Kill him before he ruins it!",
+   "Haaah. Such sadness. Pass the roasted nuts, please.",
+   "I have not wept like this since the bread tax!"
+  ],
+  "trLachen": [
+   "HA! He nearly drank it! Do it again!",
+   "Hahaha! Poison! Classic! My uncle went like that, hahaha!",
+   "Hohoho! The dog! Did you see the dog?",
+   "Haha! Swap the cups, Your Majesty! Swap them!",
+   "Hehehe. Wine never goes green in my house. Mostly.",
+   "Ahaha! Same thing happened at my cousin's wedding!"
+  ],
+  "trRaunen": [
+   "Ooooh! Those are real! Children, cover your eyes. Not you, Grandma.",
+   "Gasp! Those are not wooden! Front row, duck!",
+   "Ooooh, shiny! Somebody fetch the mop and a priest of the Spoon!",
+   "Real knives! Finally, theatre worth the copper!",
+   "Aaah! Front row, put your lunch away! Or hold it up as a shield!",
+   "Ohhh! Now it's a tragedy! Best seat I ever bought!"
+  ],
+  "trFinaleDuell": [
+   "Have at thee, thou crowned turnip!",
+   "Die, varlet! Die properly this time!",
+   "Taste my steel! It tastes of steel!",
+   "For the crown! And for danger money!",
+   "Thrust! Parry! Ow! Not acting, ow!",
+   "Hold still, I am trying to stab thee!",
+   "That one was real! They are all real!"
+  ],
+  "trFinaleTriumph": [
+   "Ha! Long live me! Forever, at least!",
+   "Victory! Somebody fetch a mop!",
+   "The traitor is dead! Nobody else move!",
+   "I live! The Holy Spoon loves me!",
+   "Understudy, you are on! Bring a box!",
+   "Who dares stab the king now? Nobody? Good."
+  ],
+  "trFinaleSieg": [
+   "Father, avenged! And I survived? Huh!",
+   "Avenged! And I still have all my bits!",
+   "Vengeance! Mum, I'm on stage! Alive!",
+   "Done! The tragedy has a happy ending!",
+   "I live! Somebody check the script!",
+   "Avenged at last! Now, who pays for this?"
+  ],
+  "trFinaleWunde": [
+   "Avenged! Wait. Why is my knife in me?",
+   "Victory! Hm. Is that my blood? It is.",
+   "Father, avenged! Oh. Oh no. Me too.",
+   "Revenge is sweet. And sharp. Ow. Very.",
+   "Avenged! Understudy, my shoes are yours.",
+   "I win! Tell the union I... ugh."
+  ],
+  "coBegruessung": [
+   "Good evening, Arena! I'm {dicker}! Twice the man you paid for, at the same price!",
+   "Thank you, thank you! Sit down, there's no fruit left to throw yet. Give it five minutes.",
+   "Welcome! I'm {dicker}, your entertainment tonight. And your shade, if you sit in the front row.",
+   "Hello, hello! They said this stage holds three men. Tonight it holds me. And {duenner}, if he breathes in.",
+   "Good people! Lock your doors, hide your pies, {dicker} is in town!",
+   "Evening, all! The fire exits are behind me. Good luck getting past.",
+   "Greetings! My physician said I should get out more. So here I am. Most of me."
+  ],
+  "coVorstellung": [
+   "Sorry I'm late! The wind took me to the wrong theatre. I'm {duenner}, the thin end of the act.",
+   "Hello! I'm {duenner}! Don't clap too hard, the draft knocks me over.",
+   "Evening! I'm {duenner}. My mother fed me once. I still talk about it.",
+   "I'm {duenner}! I'd wave, but last time I did, a pigeon tried to land on my arm.",
+   "Here I am! {duenner}, the only man in town you can read a scroll through.",
+   "Good evening! {duenner}, comic genius and part-time coat rack."
+  ],
+  "coWitz": [
+   "Why did the gladiator cross the arena? He didn't. The lion was faster. Thank you, I'm here all week.",
+   "My grandfather died in the arena. A lion got him. Well, most of him. The rest got a pension.",
+   "What's the difference between a tax collector and a lion? You can bribe the lion with meat.",
+   "A priest of the Holy Spoon walks into a tavern. Ouch, he says. It was a very low beam.",
+   "How many gladiators does it take to light a torch? Four. One lights it, three get buried with honours.",
+   "I told the executioner a joke. He didn't laugh. Well, he cut me off before the end.",
+   "Knock knock! Who's there? The tax man. The tax man who? Oh, you'll find out. Everyone finds out.",
+   "My wife said I should do something with my life. So I fought a bear. She said: something less permanent."
+  ],
+  "coWitzDuenn": [
+   "The king raised taxes again. Now even my shadow pays rent. It's the only thing in town thinner than me.",
+   "Why don't executioners ever get lost? They always know the shortest way. Through the neck.",
+   "What do you call a gladiator with no sword? Lunch. What do you call one with a sword? Slightly later lunch.",
+   "The priests of the Holy Spoon say the end is near. I asked how near. They said: front row.",
+   "I asked the tax collector what I owe. He said: everything, plus a little extra for asking.",
+   "My uncle was a famous executioner. Got the job through connections. Cut a few corners, too.",
+   "What's a lion's favourite dish? Gladiator, lightly armoured, with the bones on the side.",
+   "My physician gave me three months to live. I said I can't pay. So he gave me six more."
+  ],
+  "coReaktion": [
+   "That joke is so old, my grandfather heard it before he was born.",
+   "Lovely. Somebody fetch a priest, that joke needs its last rites.",
+   "That one was carved into the first stone of this theatre. Right next to the word: why.",
+   "Ha! Ha. Ha... no. No, I won't. I've got some dignity left. Not much, but some.",
+   "Brilliant! The fruit sellers outside just bought a second cart.",
+   "Wonderful. I'll have that one carved on your tombstone. It deserves to be buried.",
+   "The oldest joke in the arena. The lions told it before they ate the last comedians.",
+   "Applause, please! He needs it. He also needs a new writer."
+  ],
+  "coStoehnen": [
+   "Ohhhh no. My grandmother told that one!",
+   "Booo! I heard that one at my naming day!",
+   "Ugh! That joke is older than the stage!",
+   "Groan! Somebody fetch the fruit seller!",
+   "Noooo! Not that one! Not that one AGAIN!",
+   "Booooo! My dead uncle told it better!",
+   "Ohhh! Somebody hand me a tomato, quick!",
+   "Boo! That one was old when the king was young!"
+  ],
+  "coLachen": [
+   "HA HA HA! Do it again, you big lump!",
+   "Bwa ha ha! Look at him go! Look at him!",
+   "HAH! Worth every copper! Well, half of them!",
+   "Hee hee hee! My ribs! Oh, my poor ribs!",
+   "Ho ho! Better than the lions last week!",
+   "HAHAHA! Somebody hold my turnip, quick!",
+   "Ha ha! Fall over again! Again! AGAIN!",
+   "HA! I'm not even sorry that I laughed!"
+  ],
+  "coZwischenruf": [
+   "Get off the stage, you big pudding!",
+   "Oi, skinny! Eat something! Eat HIM!",
+   "My mule is funnier, and my mule is dead!",
+   "Bring on the lions! At least they bite!",
+   "I paid two coppers! I want one of them back!",
+   "Where's the executioner? Somebody here needs him!",
+   "Boo! The fruit sellers paid you, didn't they?"
+  ],
+  "coZwiKonter": [
+   "Thank you, sir! Lovely to see you out of the stocks for once!",
+   "A heckler! How nice. The executioner is in the back, he's always looking for volunteers.",
+   "Sir, your mule just called. He wants his face back.",
+   "Madam, I'd answer, but the arena has rules about feeding the animals.",
+   "Remember that face, folks. The tax man certainly will. I've already told him where you sit.",
+   "Say that again, sir, louder! The lions downstairs haven't had dinner yet."
+  ],
+  "coKeuleFrage": [
+   "{duennerKurz}, that club of yours. Is it a real club? Asking for my head.",
+   "Tell me honestly, {duennerKurz}. The club. Real wood, or theatre wood?",
+   "Is that a real club, {duennerKurz}? My insurance only covers the fake ones.",
+   "{duennerKurz}, about the club. It's a prop, isn't it? Please say prop.",
+   "The club, {duennerKurz}. Is it real? My last partner never asked. Nobody has seen him since.",
+   "Before I forget, {duennerKurz}: the club. Is it a real one? My mother wants to know."
+  ],
+  "coKeuleAntwort": [
+   "Of course it's not real! Well. The wood is real. And the nails. But the club is pretend.",
+   "Define real. It's real wood and it's really heavy, but I'm only pretending. So, pretend club.",
+   "It's a theatre club! Completely harmless! The last owner died of old age! Mostly!",
+   "Relax, it's made of soft wood. Soft wood from a very hard tree.",
+   "It's a prop! Props can't hurt you! Ask the actor who had it before me. If you can find him.",
+   "Real? It's exactly as real as your diet, {dickerKurz}."
+  ],
+  "coDick": [
+   "{dickerKurz} is so big, when he sits down in the arena, it counts as a full house.",
+   "When {dickerKurz} jumps into the sea, the fish file a complaint with the king.",
+   "{dickerKurz} went to the arena to fight a lion. The lion took one look and ordered a salad.",
+   "{dickerKurz} never steps on the scales. The scales step out of his way.",
+   "The tax man doesn't count {dickerKurz} as one person. He charges him by the acre.",
+   "{dickerKurz} has his own weather up there. Mostly gravy, with a chance of pie.",
+   "When {dickerKurz} wears a white toga, the ships out at sea think it's a sail."
+  ],
+  "coDuenn": [
+   "{duennerKurz} is so thin, the executioner would have to use a needle.",
+   "{duennerKurz} is so thin, he hides behind his own club when the rent is due.",
+   "When {duennerKurz} drinks red wine, he looks like a thermometer.",
+   "{duennerKurz} once lost a fight to a draft. On points, but still. He lost.",
+   "{duennerKurz} is so skinny, the lions use him as a toothpick after dinner.",
+   "Last winter {duennerKurz} turned sideways and the tax collector marked him as absent.",
+   "{duennerKurz} wanted to be a gladiator. They gave him a shield. He lives in it now."
+  ],
+  "coSlapAn": [
+   "And now, the famous falling-over bit! Practised for twenty years! Watch closely!",
+   "Ladies and gentlemen, the pratfall! The floor has been warned. The floor is not happy.",
+   "For my next trick, I shall fall over. Hold on to your children. And your wine.",
+   "Now the bit you paid for: the big man falls down! The physicians are standing by!",
+   "Behold: the Dying Swan! Well. The Dying Goose. The Slightly Overfed Goose.",
+   "Now I slip on an invisible banana peel! Very dangerous. Twelve comedians lost so far."
+  ],
+  "coSlapAu": [
+   "Ow. That was my knee. Everyone, that was my knee. Laugh, please, it's all it has left.",
+   "I'm fine! I'm fine! That crack was the floor. Mostly the floor.",
+   "The floor moved! Someone moved the floor! I want a word with the carpenter!",
+   "Did it land? The joke, I mean. I know I landed. The whole city knows I landed.",
+   "Don't worry, folks, I bounce. Well, I used to bounce. These days I mostly echo.",
+   "That fall was for the Holy Spoon. May she catch me next time. She owes me."
+  ],
+  "coGladiator": [
+   "Did I tell you I'm training to be a gladiator? Watch this! Have at you, you fat lion!",
+   "The arena called! They need a hero! Or bait! Either way, en garde, {dickerKurz}!",
+   "My arena moves! The Lion! The Bear! The Thin Man Who Runs At You Screaming!",
+   "Gladiator time! You be the bull, {dickerKurz}. Easy role. You already have the build.",
+   "The Holy Spoon came to me in a dream and said: chase the big one! Who am I to argue?",
+   "A gladiator never retreats! But you might want to, {dickerKurz}. CHAAARGE!"
+  ],
+  "coKeuleHolen": [
+   "Hold that thought, I'll get my club. Every great joke needs a proper ending.",
+   "Wait, wait! The big finish needs a prop. Back in a moment. Don't eat anything.",
+   "Time for the grand finale! Nobody move, I'll go and fetch the club!",
+   "Hang on. One second. I left something heavy backstage. And it isn't lunch.",
+   "Stay right there, {dickerKurz}! I've got just the thing for the ending.",
+   "Folks, keep him busy for me. I'm off to fetch the big punchline. It's made of oak."
+  ],
+  "coObst": [
+   "While we wait: the fruit sellers outside are doing very well tonight. Please, no melons. Melons hurt.",
+   "Lovely crowd. I see a lot of tomatoes out there. And some people. Mostly tomatoes.",
+   "Just us now, folks. If anyone wants to throw a cabbage, now's the time. I'm hungry.",
+   "The fruit seller at the gate says I'm his best customer. Wrong end of the business, mind you.",
+   "Somebody tell the apple man he's sold out again. And tell him I want my cut.",
+   "Don't throw the plums, please! I'll only eat them, and then where's your revenge?"
+  ],
+  "coLetzterWitz": [
+   "Alright, one last joke! Why did the comedian turn his back on the club? He... hold on.",
+   "One last joke! A big man and a thin man walk onto a stage. Only one walks off. Wait, I know this one.",
+   "Final joke! What's the difference between a joke and a club? A joke lands soft. Usually.",
+   "One more! How do you know when a comedy is over? When... {duennerKurz}, why are you smiling?",
+   "Last one, I promise! What's brown and sticky? A stick. And what's brown and heavy? Oh. Oh no.",
+   "One last joke before we go! Knock knock. Who's there? {duennerKurz}, put that down."
+  ],
+  "coAusholen": [
+   "Hold still, {dickerKurz}! This is the punchline!",
+   "Here comes the ending! Everybody duck! Not you, {dickerKurz}.",
+   "And now, for the big finish! Brace yourself, partner!",
+   "Knock knock! It's me! With the club!",
+   "This one's for all the old jokes! Hold still!",
+   "Smile for the crowd, {dickerKurz}! Here comes the club!"
+  ],
+  "coAu": [
+   "OW! That was a real club!",
+   "{duennerKurz}! That one was real!",
+   "OUCH! That's not in the script!",
+   "My head! You said it was a prop!",
+   "Ow! Who rehearsed THAT?",
+   "{duennerKurz}! The club is REAL!"
+  ],
+  "coJagdRuf": [
+   "Come back! The joke isn't finished!",
+   "Hold still! One more for the crowd!",
+   "Don't run! You'll only make it funnier!",
+   "Stand still, it's slapstick!",
+   "Come here! The crowd wants an encore!",
+   "Back here, you big pudding!"
+  ],
+  "coKante": [
+   "Careful! Mind the edge!",
+   "Not that way! The orchestra!",
+   "Watch out for the... oh.",
+   "Stop! The stage ends there!",
+   "Left! Your other left!",
+   "Look out! The edge!"
+  ],
+  "coTot": [
+   "{dicker}? ...{dicker}?",
+   "{dickerKurz}? Stop pretending. ...{dickerKurz}?",
+   "That's the bit where you get up, partner.",
+   "Ha ha! He's acting! ...Isn't he?",
+   "{dickerKurz}? The crowd's waiting. ...Partner?",
+   "A physician in the house? Or a priest?"
+  ],
+  "coLebt": [
+   "I'm fine! I'm fine! Mostly fine!",
+   "Ta-daaa! Nobody panic, I bounce!",
+   "Still alive! Sorry, fruit sellers!",
+   "I meant to do that! All of it!",
+   "I landed on a tax collector. Soft!",
+   "Ha! The Holy Spoon caught me!"
   ]
  }
 }

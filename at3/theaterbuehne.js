@@ -17,14 +17,22 @@
 // je Zeile einmal vorgezeichnet und gemerkt (höchstens 40), nur über Sprechenden, die zu sehen sind. Notausschalter Blasen ?blasen=0.
 // B19 Teil B: Ist der Freiwillige angeworben und überlebt er (theatershow.js meldet fw.ueb), endet die Volunteer Execution anders: das Beil ist aus Holz, er fällt in Ohnmacht,
 // das Publikum lacht, er torkelt mit Freibier ab (Zeilen holzbeil, freibier). Bei echtem Tod und ohne angeworbenen Freiwilligen alles wie N12i2c2.
+// N12i2c3: Auch The Execution, Tragedy und Comedy sind lange Nummern (228 s) mit Dialog aus ABLAUF (gleiche Form wie Volunteer, dazu kurz und finale). Der Dialog reicht bis
+// 1,5 s vor dem Finale; das Finale ist das alte 18-s-Regiebuch STUECK ab Sekunde kurz, um V = tS − 18 verschoben (Tod, Kopf, Streiftreffer mit). Wer nach dem Dialog woanders
+// steht, geht hin; wer im Finale noch nicht da ist, geht zur nächsten Tür ab. finale = Sprechzeilen während des Finales. Ohne Ablauf oder Texte spielt das kurze Buch am Ende
+// der 228 s (Rückfallebene). Pausen ohne fest-Schritt ab dem ersten Schritt von mitte. Notausschalter ?n12i2c3=0: die drei Stücke wieder 18 s ohne Dialog (c3(an) für Tests).
 (function(root){
 'use strict';
 var AUS=/[?&](n12i2b|n12i2)=0/.test(root.location&&root.location.search||'');
 var BZ=14, OZ=2, CA=6, CB=5.6, VORN=5.75, TUER=6.88;      // Bühne und Orchestra in Kartenpunkten, Mitte des Halbrunds, Bühnenrand und Türschwelle (tools/at3-theater.py STAGE, SCAENA)
 var T_SHOW=18, T_REAKT=23, T_ENDE=28;      // Sekunden ab Vorhang auf (theatershow.js EINLASS, SHOW_ENDE, REAKT_ENDE, PERIODE) für die kurzen Stücke
 // N12i2c1: Länge der Show je Stück wie theatershow.js LANG (Volunteer Execution 228 s), Reaktion und Auslass je 5 s danach
-var SHOW_S={execution:18,volunteer:228,tragedy:18,comedy:18};
+var SHOW_S={execution:228,volunteer:228,tragedy:228,comedy:228}, C3=true;      // N12i2c3: alle Stücke lang (vorher 18/228/18/18)
 function tS(st){return SHOW_S[st]||T_SHOW}
+function vS(st){return tS(st)-T_SHOW}      // N12i2c3: Verschiebung des kurzen Regiebuchs ans Ende der langen Show
+// N12i2c3: Notausschalter ?n12i2c3=0 und c3(an) (Tests): execution, tragedy, comedy wieder 18 s ohne Dialog (wie theatershow.js c3)
+function c3(an){C3=!!an;['execution','tragedy','comedy'].forEach(function(x){SHOW_S[x]=C3?228:T_SHOW});BUCH={};BUCH_N=0;return C3}
+c3(!/[?&]n12i2c3=0/.test(root.location&&root.location.search||''));
 function tR(st){return tS(st)+5}
 function tE(st){return tS(st)+10}
 var BLASEN_AUS=/[?&]blasen=0/.test(root.location&&root.location.search||'');      // N12i2c1: Notausschalter Sprechblasen
@@ -86,12 +94,14 @@ function schluss(F,erg,i,st){var T_SHOW=tS(st),T_REAKT=tR(st),S=F.s,l=S[S.length
 // Bühnenknecht je Liegendem: kommt aus der Tür, geht hin, zieht ihn rückwärts hinaus
 function knecht(F,i,st){var T_REAKT=tR(st),l=F.s[F.s.length-1],d=tuer(l[1]),z=T_REAKT+1.2+i*.3,v=l[1]>d?-.45:.45;return{r:'knecht',s:[[0,d,TUER,'x',0],[T_REAKT-.4+i*.3,d,TUER,'s',0],[z-.2,l[1]+v,l[2],'s',-v*9],[z,l[1]+v,l[2],'s',-v*9],[z+1.8,d+v*.2,TUER,'x',0]]}}
 var BUCH={},BUCH_N=0;
+// N12i2c3 Rückfallebene: ohne Ablauf oder Texte spielt das kurze Regiebuch am Ende der langen Show (um V verschoben, vorher leere Bühne)
+function kurzSpaet(st){var S=STUECK[st],V=vS(st);if(!S||!V)return S;return S.map(function(F){var Z={r:F.r,s:[[0,F.s[0][1],F.s[0][2],'x',0]].concat(F.s.map(function(e){var x=e.slice();x[0]+=V;return x}))};if(F.tot)Z.tot=1;return Z})}
 // Fassung je Vorstellung: wiederholt sich ein Stück (alle 4 Vorstellungen), ist die Fassung eine andere
 function fassung(nr){return(((nr|0)%3)+3)%3}
 // Wer wie stirbt (art kopf = Enthauptung, stich, keule), je Stück und Fassung
 var TOD={execution:{verurteilter:'kopf'},volunteer:{freiwilliger:'kopf'},tragedy:{koenig:'stich',rivale:'stich',raecher:'stich'},comedy:{dicker:'keule'}};
 function stirbt(st,F,va){if(st==='comedy')return F.r==='dicker'&&va===0;if(st==='tragedy'&&F.r==='raecher')return va>0;return !!F.tot}
-function buch(st,erg,va,nr,a){va=va|0;var G=ABLAUF[st]?gastInfo(a,nr|0):null,k=st+erg+':'+va+(ABLAUF[st]?':'+(nr|0)+(G?':'+G.sig:''):'');if(BUCH[k])return BUCH[k];var LB=ABLAUF[st]?langBuch(st,nr|0,G):null,S=LB?LB.F:STUECK[st];if(!S)return[];      // N12i2c2: Buch erst bauen, wenn nicht gemerkt; je echtem Gast eigenes Buch
+function buch(st,erg,va,nr,a){va=va|0;var A=ablauf(st),G=A&&st==='volunteer'?gastInfo(a,nr|0):null,k=st+erg+':'+va+(A?':'+(nr|0)+(G?':'+G.sig:''):'');if(BUCH[k])return BUCH[k];var LB=A?langBuch(st,nr|0,G,va):null,S=LB?LB.F:kurzSpaet(st);if(!S)return[];      // N12i2c3: Ablauf nur, wenn nutzbar (ablauf), sonst kurzes Buch am Ende      // N12i2c2: Buch erst bauen, wenn nicht gemerkt; je echtem Gast eigenes Buch
  if(LB&&++BUCH_N>24){BUCH={};BUCH_N=0}      // lange Stücke: je Vorstellung ein Buch, höchstens 24 gemerkt
  var S2=S.map(function(F){if(!stirbt(st,F,va)||F.tot)return F;var i=0;while(i<F.s.length&&F.s[i][3]!=='l')i++;return{r:F.r,v:F.v,tot:1,s:F.s.slice(0,i+1)}});      // die Keule war zu viel / der Rächer steht nicht mehr auf
  var L=S2.map(function(F,i){var Z={r:F.r,v:F.v,s:F.s.concat(schluss(F,erg,i,st))};if(F.ohn)Z.ohn=1;if(F.tot){var j=0;while(j<F.s.length&&F.s[j][3]!=='l')j++;var q=F.s[j]||F.s[F.s.length-1];
@@ -131,6 +141,60 @@ var ABLAUF={volunteer:{rollen:['ausrufer','freiwilliger','henker'],tot:'freiwill
   [['freiwilliger','flucht',{pose:'u'}],['freiwilliger',null,{zu:[4.0,5.0],lauf:1}],['publikum','lachen'],['henker',null,{zu:[4.6,5.1]}],['henker','fang'],
    ['freiwilliger',null,{zu:[4.7,6.0],mit:'henker'}],['ausrufer','fangKonter'],['henker',null,{zu:[6.4,6.35]}]]],
  ende:[['ausrufer','letzteFrage'],['freiwilliger',null,{zu:[5.1,6.1]}],['freiwilliger','letzteWorte',{pose:'h'}],['henker','bereit']]}};
+// N12i2c3: Abläufe der übrigen Stücke, Form wie Volunteer, dazu kurz (Sekunde im kurzen Regiebuch STUECK, ab der das Finale gespielt wird) und finale (Sprechzeilen im Finale,
+// [sek im kurzen Buch, rolle, zeile, {va:[Fassungen]}]). rollen = genau die Rollen aus STUECK. Zwischen den Markern steht je Stück ein Drehbuch (vorerst Platzhalter).
+// N12i2c3 ABLAUF execution ANFANG
+ABLAUF.execution={rollen:['ausrufer','verurteilter','henker'],kurz:5,start:{ausrufer:[6,TUER],verurteilter:[6,TUER],henker:[3,TUER]},
+ vor:[['ausrufer',null,{auf:1,zu:[4.1,5.95]}],['ausrufer','exAnsage'],['ausrufer','exHerein']],
+ mitte:[['verurteilter',null,{auf:1,zu:[5.1,6.1]}],['verurteilter','exProtest'],['publikum','exBuh'],['ausrufer','exAnklage'],
+  ['ausrufer','exAnklage',{opt:1}],['verurteilter','exPlaedoyer'],['publikum','exLachen'],
+  ['henker',null,{auf:1,zu:[6.4,6.35]}],['ausrufer','exHenkerVor'],['henker','exHenkerGruss'],['verurteilter','exNacken',{pose:'s'}],
+  ['henker','exFach']],
+ bloecke:[
+  [['verurteilter','exGnade'],['ausrufer','exAbstimmung'],['publikum','exBuh']],
+  [['verurteilter','exMahl'],['ausrufer','exWerbung']],
+  [['verurteilter','exArt'],['henker','exArtKonter'],['verurteilter','exArt'],['henker','exArtKonter',{opt:1}]],
+  [['verurteilter','exFlucht'],['verurteilter',null,{zu:[4.0,5.0],lauf:1}],['publikum','exLachen'],['henker',null,{zu:[4.6,5.1]}],['henker','exFang'],
+   ['verurteilter',null,{zu:[5.1,6.1],mit:'henker'}],['publikum','exLachen',{opt:1}],['henker',null,{zu:[6.4,6.35]}]]],
+ ende:[['ausrufer','exLetzteFrage'],['verurteilter','exLetzteWorte',{pose:'h'}],['publikum','exBuh',{opt:1}],
+  ['henker',null,{zu:[5.8,6.15]}],['henker','exBereit']],
+ finale:[[6.6,'ausrufer','exTrommel'],[9.9,'henker','exProbe'],[13.3,'ausrufer','exRollt',{va:[0]}],[13.3,'henker','exLiegt',{va:[1]}],[13.3,'henker','exTritt',{va:[2]}]]};
+// N12i2c3 ABLAUF execution ENDE
+// N12i2c3 ABLAUF tragedy ANFANG
+ABLAUF.tragedy={rollen:['koenig','rivale','raecher'],kurz:3.6,start:{koenig:[3,TUER],rivale:[6,TUER],raecher:[6,TUER]},
+ vor:[['raecher',null,{auf:1,zu:[5.6,5.9]}],['raecher','trProlog'],['raecher','trProlog'],['raecher','trAbgang'],['raecher',null,{zu:[6,6.75],ab:1}]],
+ mitte:[['koenig',null,{auf:1,zu:[4.1,6.1]}],['koenig','trKrone'],['publikum','trZwischenruf',{opt:1}],['rivale',null,{auf:1,zu:[5.4,6.1]}],
+  ['rivale','trBeiseite'],['rivale','trTreue'],['koenig','trZweifel'],['koenig','trKrone']],
+ bloecke:[
+  [['rivale','trGiftAngebot'],['koenig','trGiftAntwort'],['rivale','trGiftAusrede'],['publikum','trLachen'],['koenig','trGiftAntwort',{opt:1}]],
+  [['koenig',null,{zu:[4.5,5.9]}],['koenig','trKrone'],['rivale','trBeiseite'],['koenig','trKrone'],['publikum','trSchluchzen'],['koenig',null,{zu:[4.1,6.1]}]],
+  [['rivale','trEcht'],['koenig','trEchtKonter'],['publikum','trZwischenruf']],
+  [['rivale',null,{zu:[4.75,5.95]}],['rivale','trTreue',{pose:'h'}],['koenig','trZweifel'],['rivale',null,{zu:[5.4,6.1]}],['rivale','trBeiseite',{opt:1}]]],
+ ende:[['koenig','trBrief'],['rivale','trEntlarvt'],['koenig','trZiehen',{pose:'w'}],['publikum','trRaunen'],['rivale','trZiehen',{pose:'w'}]],
+ finale:[[3.7,'rivale','trFinaleDuell'],[7.0,'koenig','trFinaleDuell'],[10.3,'koenig','trFinaleTriumph'],
+  [13.6,'raecher','trFinaleSieg',{va:[0]}],[13.6,'raecher','trFinaleWunde',{va:[1,2]}]]};
+// N12i2c3 ABLAUF tragedy ENDE
+// N12i2c3 ABLAUF comedy ANFANG
+ABLAUF.comedy={rollen:['dicker','duenner'],kurz:4.4,start:{dicker:[3,TUER],duenner:[6,TUER]},
+ vor:[['dicker',null,{auf:1,zu:[4.6,6.0]}],['dicker','coBegruessung'],['duenner',null,{auf:1,zu:[5.4,6.1]}],['duenner','coVorstellung']],
+ mitte:[['dicker','coWitz'],['publikum','coStoehnen'],['duenner','coReaktion'],['dicker','coKeuleFrage'],['duenner','coKeuleAntwort'],
+  ['dicker','coWitz'],['publikum','coStoehnen',{opt:1}]],
+ bloecke:[
+  [['duenner','coDick'],['publikum','coLachen'],['dicker','coDuenn'],['duenner','coDick',{opt:1}],['dicker','coDuenn',{opt:1}]],
+  [['duenner','coWitzDuenn'],['publikum','coStoehnen'],['dicker','coReaktion'],['duenner','coWitzDuenn',{opt:1}]],
+  [['dicker','coSlapAn'],['dicker',null,{zu:[4.1,5.95]}],['dicker','coSlapAu',{pose:'h'}],['publikum','coLachen'],['duenner','coReaktion'],['dicker',null,{zu:[4.6,6.0]}]],
+  [['publikum','coZwischenruf'],['duenner','coZwiKonter'],['publikum','coLachen',{opt:1}]],
+  [['duenner','coGladiator',{pose:'j'}],['dicker',null,{zu:[4.3,5.0],lauf:1}],['duenner',null,{zu:[5.0,5.1],lauf:1}],['publikum','coLachen'],
+   ['dicker',null,{zu:[4.6,6.0],lauf:1}],['duenner',null,{zu:[5.4,6.1],lauf:1}],['dicker','coReaktion']]],
+ ende:[['duenner','coKeuleHolen'],['duenner',null,{zu:[6.0,6.45]}],['dicker','coObst'],['duenner',null,{zu:[5.4,6.1]}],
+  ['dicker','coKeuleFrage'],['duenner','coKeuleAntwort'],['dicker','coLetzterWitz'],['duenner','coAusholen',{pose:'w'}]],
+ finale:[[5.1,'dicker','coAu'],[9.3,'duenner','coJagdRuf'],[12.7,'duenner','coKante',{va:[1,2]}],[14.2,'duenner','coTot',{va:[0]}],[16.1,'dicker','coLebt',{va:[1,2]}]]};
+// N12i2c3 ABLAUF comedy ENDE
+// N12i2c3: Ablauf eines Stücks, wenn er gespielt wird (Volunteer immer; die anderen nur mit kurz, Texten und ohne ?n12i2c3=0), sonst null (kurzes Buch)
+function ablauf(st){var A=ABLAUF[st];if(!A)return null;if(st==='volunteer')return A;return C3&&A.kurz!=null&&TX&&TX.zeilen?A:null}
+// Bis wann der Dialog reichen soll (T0) und wann das Finale beginnt (Volunteer: Hinrichtung, Rückfall: Anfang des verschobenen kurzen Buchs)
+function dialogEnde(st){var A=ABLAUF[st];return A&&A.kurz!=null?A.kurz+vS(st)-1.5:tS(st)-SCHLUSS}
+function finaleBeginn(st){var A=ablauf(st);return !A?vS(st):A.kurz!=null?A.kurz+vS(st):tS(st)-SCHLUSS}
 function texte(J){TX=J||null;BUCH={};BUCH_N=0;BLASEN.clear()}
 function zeilen(k){return TX&&TX.zeilen&&TX.zeilen[k]||null}
 function sek(txt){return Math.max(2.4,Math.min(7,1.4+.06*txt.length))}      // Lesezeit einer Zeile
@@ -143,20 +207,22 @@ function schritte(st,nr,weg){var A=ABLAUF[st],B=A.bloecke.map(function(b,i){retu
  var L=A.vor.concat(A.mitte);B.forEach(function(b){L=L.concat(b[1])});L=L.concat(A.ende);
  if(weg)for(var i=L.length-1;i>=0&&weg>0;i--)if(L[i][2]&&L[i][2].opt){L.splice(i,1);weg--}return L}
 // Erst ohne Pausen bauen (Dauer von Zeilen und Wegen), dann den Rest bis zur Hinrichtung gleichmäßig als Pausen nach den Zeilen ab AUF verteilen
-function langBuch(st,nr,G){var A=ABLAUF[st],T0=tS(st)-SCHLUSS,nopt=0;A.mitte.concat.apply(A.mitte,A.bloecke).concat(A.ende).forEach(function(q){if(q[2]&&q[2].opt)nopt++});
- for(var weg=0;weg<=nopt;weg++){var S=schritte(st,nr,weg),B0=langBau(st,nr,0,G,S);if(B0.t+.3*B0.z<=T0-.6||weg===nopt)return langBau(st,nr,Math.max(.3,Math.min(6,(T0-.6-B0.t)/Math.max(1,B0.z))),G,S)}}
-function langBau(st,nr,pause,G,SCH){var A=ABLAUF[st],R=[],W={},T0=tS(st)-SCHLUSS,t=0,zz2=0,nach=false,C={};
+function langBuch(st,nr,G,va){var A=ABLAUF[st],T0=dialogEnde(st),nopt=0;A.mitte.concat.apply(A.mitte,A.bloecke).concat(A.ende).forEach(function(q){if(q[2]&&q[2].opt)nopt++});
+ for(var weg=0;weg<=nopt;weg++){var S=schritte(st,nr,weg),B0=langBau(st,nr,0,G,S,va,1);if(B0.t+.3*B0.z<=T0-.6||weg===nopt)return langBau(st,nr,Math.max(.3,Math.min(6,(T0-.6-B0.t)/Math.max(1,B0.z))),G,S,va)}}
+function langBau(st,nr,pause,G,SCH,va,probe){var A=ABLAUF[st],R=[],W={},T0=dialogEnde(st),t=0,zz2=0,nach=false,C={},ohneFest=!SCH.some(function(q){return q[2]&&q[2].fest});      // N12i2c3: probe = nur Dauer messen
  A.rollen.forEach(function(r,n){var p=r==='freiwilliger'&&G&&G.pfad?G.pfad[0]:A.start[r];W[r]={n:n,a:p[0],b:p[1],z:p.length>2?p[2]:null,da:0,s:[],h:0};W[r].s.push(ort5(W[r],0,'x',0))});
  function ort5(w,tt,pose,blick){var e=[tt,w.a,w.b,pose,blick];if(w.z!=null)e.push(w.z);return e}
  function stelle(w,tt,pose,blick){var S=w.s,l=S[S.length-1];if(l[0]===tt&&l[1]===w.a&&l[2]===w.b&&l[5]===(w.z==null?undefined:w.z)){l[3]=pose;l[4]=blick}else S.push(ort5(w,tt,pose,blick))}
  function grund(w){return w.h?'h':'s'}
  function blickZu(w,r){var o=W[r];return o.a>w.a+.05?1:o.a<w.a-.05?-1:w.da||0}
- function geh(w,a,b,z,v){var d=Math.hypot(a-w.a,b-w.b),dt=Math.max(v>TEMPO?.4:.25,d/v);stelle(w,t,'s',w.da);w.a=a;w.b=b;w.z=z;stelle(w,t+dt,'s',w.da);t+=dt}
+ function geh(w,a,b,z,v){w.h=0;var d=Math.hypot(a-w.a,b-w.b),dt=Math.max(v>TEMPO?.4:.25,d/v);stelle(w,t,'s',w.da);w.a=a;w.b=b;w.z=z;stelle(w,t+dt,'s',w.da);t+=dt}
  SCH.forEach(function(q){var o=q[2]||{},w=W[q[0]];
   if(o.fest){t=Math.max(t,AUF);nach=true}
+  if(ohneFest&&!nach&&A.mitte.indexOf(q)>=0)nach=true;      // N12i2c3: ohne fest-Schritt Pausen ab dem ersten Schritt von mitte
   if(w&&o.auf){stelle(w,t,o.pose||'s',0);w.da=0;t+=.6}
   if(w&&o.pfad&&G&&G.pfad){for(var i=1;i<G.pfad.length;i++){var p=G.pfad[i];geh(w,p[0],p[1],p.length>2?p[2]:null,TEMPO)}w.z=null}
   if(w&&o.zu&&!o.mit)geh(w,o.zu[0],o.zu[1],null,o.lauf?TEMPO*2.2:TEMPO);
+  if(w&&o.ab){stelle(w,t,'x',0);w.da=0}      // N12i2c3: geht ab (Vendetto nach dem Prolog), erscheint erst wieder im Finale
   if(w&&o.mit){var x=W[o.mit],xa=o.zu[0]+.6,xb=o.zu[1]+.05,d=Math.max(Math.hypot(o.zu[0]-w.a,o.zu[1]-w.b),Math.hypot(xa-x.a,xb-x.b)),dt=Math.max(.5,d/TEMPO);
    stelle(w,t,'s!',-1);stelle(x,t,'s',-1);w.a=o.zu[0];w.b=o.zu[1];x.a=xa;x.b=xb;stelle(w,t+dt,'s',1);stelle(x,t+dt,'s',-1);w.da=1;x.da=-1;t+=dt}
   if(!q[1])return;var c=C[q[1]]|0;C[q[1]]=c+1;var Z=zeilen(q[1]),i=wahl(q[1],nr,c),d2=Z?sek(Z[i]):4.5,pose=o.pose||'u';
@@ -165,15 +231,35 @@ function langBau(st,nr,pause,G,SCH){var A=ABLAUF[st],R=[],W={},T0=tS(st)-SCHLUSS
   stelle(w,t,pose,pose==='w'?w.da||-1:0);A.rollen.forEach(function(r){var x=W[r];if(x===w||x.s[x.s.length-1][3]==='x')return;var b=blickZu(x,q[0]);if(b!==x.da){x.da=b;stelle(x,t,grund(x),b)}});
   R.push([t,t+d2,w.n,q[1],i]);t+=d2;stelle(w,t,grund(w),w.da);if(nach){t+=pause;zz2++}});
  var tl=t;
+ if(A.kurz!=null)return probe?{t:tl,z:zz2}:finale(st,nr,va,A,W,R,tl,zz2,C);      // N12i2c3: Finale aus dem kurzen Regiebuch
  // Hinrichtung wie N12i2b-R (Volunteer): der Henker tritt heran, holt aus, der Kopf fällt, Verbeugung des Henkers vor dem Publikum
  var f=T0,H=W.henker,V=W[A.tot],X=W.ausrufer;if(t>f-.5)f=t+.5;
  stelle(H,f,'s',-1);H.a=V.a+.7;H.b=V.b+.05;stelle(H,f+1.6,'s',-1);stelle(H,f+2.2,'w',-1);stelle(H,f+2.8,'s',-1);stelle(V,f+2.6,'l',V.da||-1);
  stelle(X,f+2.6,'u',0);stelle(X,f+3.6,'s',0);stelle(H,f+4.4,'s',0);stelle(H,f+5.2,'h',0);stelle(H,f+6.2,'s',0);
  var ueb=!!(G&&G.ueb);if(ueb){R.push([f+2.8,f+2.8+sekK('holzbeil',nr),H.n,'holzbeil',wahl('holzbeil',nr,0)]);R.push([f+4.6,f+4.6+sekK('freibier',nr),X.n,'freibier',wahl('freibier',nr,0)])}      // B19: Holzbeil, Ohnmacht, Freibier
  var F=A.rollen.map(function(r){var x={r:r,s:W[r].s};if(r===A.tot){if(ueb)x.ohn=1;else x.tot=1}if(r==='freiwilliger'&&G&&G.typ!=null)x.v=100+G.typ;return x});return{F:F,R:R,ende:f,t:tl,z:zz2}}
+// N12i2c3: Finale der langen Stücke = kurzes Regiebuch STUECK ab Sekunde E = kurz, um V verschoben (Beginn f = E + V). Je Rolle: Stationen des Dialogs bis zum Aufbruch,
+// Gang (TEMPO) vom Ort nach dem Dialog zum Ort im kurzen Buch bei E (Ankunft genau bei f; ist die Rolle dann nicht da, zur nächsten Tür und weg; kam sie nie, bleibt sie weg),
+// dann die Stationen des kurzen Buchs nach E. Sprechzeilen über f hinaus werden bei f abgeschnitten; finale [[sek (kurzes Buch), rolle, zeile, {va}]] höchstens 3,2 s, bis tS.
+function lage(S,t){var i=0;while(i<S.length-1&&S[i+1][0]<=t)i++;var p=S[i],q=S[i+1];if(p[3]==='x')return[p[1],p[2],'x',0];if(q&&(q[1]!==p[1]||q[2]!==p[2])){var g=(t-p[0])/(q[0]-p[0]);return[p[1]+(q[1]-p[1])*g,p[2]+(q[2]-p[2])*g,p[3],p[4]]}return[p[1],p[2],p[3],p[4]]}
+function finale(st,nr,va,A,W,R,tl,zz2,C){var E=A.kurz,V=vS(st),f=E+V,ende=tS(st),K=STUECK[st]||[],O=A.rollen.slice(),F;
+ K.forEach(function(k){if(O.indexOf(k.r)<0)O.push(k.r)});
+ R=R.filter(function(q){return q[0]<f-.05}).map(function(q){return q[1]>f?[q[0],f,q[2],q[3],q[4]]:q});
+ F=O.map(function(r){var k=K.filter(function(x){return x.r===r})[0],w=W[r],S=w?w.s.slice():[[0,k.s[0][1],k.s[0][2],'x',0]],z=k?lage(k.s,E):null,P=wo(S,f),ziel,d,dt,cut,P1;
+  if(z&&z[2]==='x')z=null;
+  if(P){ziel=z||[tuer(P[0]),TUER,'x',0];d=Math.hypot(ziel[0]-P[0],ziel[1]-P[1]);dt=d>.01?Math.max(.25,d/TEMPO):0;cut=f-dt;P1=wo(S,cut)||P;
+   S=S.filter(function(e){return e[0]<cut});if(dt)S.push([cut,P1[0],P1[1],'s',ziel[0]>P1[0]?1:-1]);S.push([f,ziel[0],ziel[1],ziel[2],ziel[3]])}
+  else if(z){var dr=tuer(z[0]);d=Math.hypot(z[0]-dr,z[1]-TUER);dt=d>.01?Math.max(.25,d/TEMPO):0;cut=f-dt;S=S.filter(function(e){return e[0]<cut});
+   if(dt){S.push([cut,dr,TUER,'x',0]);S.push([cut,dr,TUER,'s',z[0]>dr?1:-1])}S.push([f,z[0],z[1],z[2],z[3]])}
+  if(!S.length)S.push([0,k?k.s[0][1]:CA,k?k.s[0][2]:TUER,'x',0]);
+  if(k)k.s.forEach(function(e){if(e[0]>E){var x=e.slice();x[0]+=V;S.push(x)}});
+  var Z={r:r,s:S};if(k&&k.tot)Z.tot=1;return Z});
+ (A.finale||[]).forEach(function(q){var o=q[3]||{},t0=q[0]+V,n=q[1]==='publikum'?-1:O.indexOf(q[1]);if(t0>=ende||(o.va&&o.va.indexOf(va)<0)||n<-1)return;
+  var c=C[q[2]]|0;C[q[2]]=c+1;var Z=zeilen(q[2]),i=wahl(q[2],nr,c),d2=Z?Math.min(3.2,sek(Z[i])):3;R.push([t0,Math.min(ende,t0+d2),n,q[2],i])});
+ return{F:F,R:R,ende:f,t:tl,z:zz2}}
 // Sprechzeilen zur Sekunde t: [{n Figur (−1 = Publikum), r Rolle, k Zeile, i Fassung, t0, t1}]; nach der Show spricht niemand mehr
-function rede(st,t,erg,nr,a){if(!ABLAUF[st]||!(t>=0&&t<tS(st)))return[];var B=buch(st,0,fassung(nr),nr,a),R=B.rede||[],L=[];
- for(var j=0;j<R.length;j++){var q=R[j];if(t>=q[0]&&t<q[1])L.push({n:q[2],r:q[2]<0?'publikum':ABLAUF[st].rollen[q[2]],k:q[3],i:q[4],t0:q[0],t1:q[1]})}return L}
+function rede(st,t,erg,nr,a){if(!ablauf(st)||!(t>=0&&t<tS(st)))return[];var B=buch(st,0,fassung(nr),nr,a),R=B.rede||[],L=[];
+ for(var j=0;j<R.length;j++){var q=R[j];if(t>=q[0]&&t<q[1])L.push({n:q[2],r:q[2]<0?'publikum':B[q[2]].r,k:q[3],i:q[4],t0:q[0],t1:q[1]})}return L}
 // N12i2c2: Publikum lacht oder jubelt: Blase über den Rängen (Mitte des Halbrunds, PUB_B tief, PUB_Z hoch), keine Figur
 var PUB_B=2.6, PUB_Z=36, LEER={w:1,h:1,ax:0,ay:0,px:new Uint8Array([255]),k:'thbpub'};
 function PUB(ort){var o=ort({a:CA,b:PUB_B,z:PUB_Z});return{o:o,top:o[1],sicht:1}}
@@ -222,7 +308,7 @@ function obst(t,erg,nr,n,st){var T_SHOW=tS(st),L=[];if(erg!==2||t<T_SHOW+1||t>=t
 function wo(S,t){var i=0;while(i<S.length-1&&S[i+1][0]<=t)i++;var p=S[i],q=S[i+1];if(p[3]==='x')return null;if(q&&(q[1]!==p[1]||q[2]!==p[2])){var g=(t-p[0])/(q[0]-p[0]);return[p[1]+(q[1]-p[1])*g,p[2]+(q[2]-p[2])*g]}return[p[1],p[2]]}
 var TREFFER={execution:[['verurteilter',9.15]],comedy:[['dicker',5],['dicker',9]],tragedy:[['koenig',8.95],['rivale',6.35]]};      // Streiftreffer vor dem Ende: Probeschlag, Keule, Dolch
 function blut(st,t,erg,nr,a){var L=[],T_SHOW=tS(st);if(BLUT_AUS||!(t>=0&&t<tE(st)))return L;var va=fassung(nr),B0=buch(st,t>=T_SHOW?erg|0:0,va,nr,a);
- (TREFFER[st]||[]).forEach(function(T,h){var F=B0.filter(function(x){return x.r===T[0]})[0],dt=t-T[1];if(!F||dt<0)return;var P=wo(F.s,T[1]);if(!P)return;
+ (TREFFER[st]||[]).forEach(function(T,h){var th=T[1]+vS(st),F=B0.filter(function(x){return x.r===T[0]})[0],dt=t-th;if(!F||dt<0)return;var P=wo(F.s,th);      // N12i2c3: um V verschobenif(!P)return;
   for(var j=0;j<6;j++){var u=(dt-j*.04)/.4;if(u<0)continue;var w=zz(nr,h*9+j,15)*Math.PI*2,r=.15+zz(nr,h*9+j,16)*.5,za=P[0]+Math.cos(w)*r,zb=Math.min(TUER-.1,P[1]+Math.sin(w)*r*.55),z0=hoehe(P[1])+16;
    if(u>=1)L.push({g:'fleck',a:za,b:zb,z:hoehe(zb),s:(j+h)%3,boden:1});else L.push({g:'tropfen',a:P[0]+(za-P[0])*u,b:P[1]+(zb-P[1])*u,z:z0+(hoehe(zb)-z0)*u+12*4*u*(1-u),s:0})}});
  B0.forEach(function(F,n){var D=F.tod;if(!D||t<D.t-.05)return;var dt=t-D.t,kopf=D.art==='kopf',m=(kopf?18:10)+Math.floor(zz(nr,n,5)*10);
@@ -352,7 +438,7 @@ function fpBlasen(cv,treffer){FPLISTE=[];var R=(treffer||[]).filter(function(t){
  var cw=cv.clientWidth,ch=cv.clientHeight,dp=Math.min(3,root.devicePixelRatio||1),W=Math.round(cw*dp),H=Math.round(ch*dp);FPL.style.left=cv.offsetLeft+'px';FPL.style.top=cv.offsetTop+'px';FPL.style.width=cw+'px';FPL.style.height=ch+'px';
  if(FPL.width!==W||FPL.height!==H){FPL.width=W;FPL.height=H}var g=FPL.getContext('2d');g.clearRect(0,0,W,H);if(!R.length||!cw)return;var fx=W/cv.width,fy=H/cv.height,px=Math.round(17*dp);
  R.sort(function(a,b){return b.d-a.d}).forEach(function(t){var B=blase(t.o.rede.T,px);if(!B)return;var r=blaseMalen(g,B,(t.x0+t.x1)/2*fx,t.y0*fy-2*dp,W,H);FPLISTE.push({blase:t.o.rede.k,text:t.o.rede.T.s,x:r.x/W,y:r.y/H,w:r.w/W,h:r.h/H})})}
-var API={gastAuf:gastAuf,GI:GI,AUF:AUF,schritte:schritte,wahl:wahl,PUB_B:PUB_B,seed:function(x){if(x!==undefined)SEED=x;return SEED},rede:rede,texte:texte,text:text,gast:gast,GAST:GAST,ABLAUF:ABLAUF,SHOW_S:SHOW_S,tS:tS,tE:tE,SCHLUSS:SCHLUSS,fpBlasen:fpBlasen,start:start,szene:szene,obst:obst,blut:blut,fassung:fassung,verdeckt:verdeckt,lokal:lokal,figur:figur,stand:stand,buch:buch,ROLLEN:ROLLEN,STUECK:STUECK,T_SHOW:T_SHOW,T_REAKT:T_REAKT,T_ENDE:T_ENDE,OBST_MAX:OBST_MAX,TUER:TUER,
+var API={gastAuf:gastAuf,GI:GI,AUF:AUF,schritte:schritte,wahl:wahl,PUB_B:PUB_B,seed:function(x){if(x!==undefined)SEED=x;return SEED},rede:rede,texte:texte,text:text,gast:gast,GAST:GAST,ABLAUF:ABLAUF,SHOW_S:SHOW_S,c3:c3,V:vS,ablauf:ablauf,dialogEnde:dialogEnde,finaleBeginn:finaleBeginn,kurzSpaet:kurzSpaet,tS:tS,tE:tE,SCHLUSS:SCHLUSS,fpBlasen:fpBlasen,start:start,szene:szene,obst:obst,blut:blut,fassung:fassung,verdeckt:verdeckt,lokal:lokal,figur:figur,stand:stand,buch:buch,ROLLEN:ROLLEN,STUECK:STUECK,T_SHOW:T_SHOW,T_REAKT:T_REAKT,T_ENDE:T_ENDE,OBST_MAX:OBST_MAX,TUER:TUER,
  aus:function(){return AUS},zustand:function(){return{fpListe:FPLISTE,blasen:BLASEN.size,messBlasen:MESS_B,texte:!!TX,d:D,liste:LISTE,blaetter:Array.from(BL.keys()),wunsch:Object.keys(WUNSCH),fehler:fehler,mess:mess}}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3THEATERBUEHNE=API;
 })(typeof self!=='undefined'?self:this);

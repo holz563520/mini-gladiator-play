@@ -16,6 +16,8 @@
 // B19 Teil B: Wartet ein angeworbener Freiwilliger (freiwillige.js, Angebot execution), nimmt die Volunteer Execution beim Vorhang ihn (Spielstand v[a][9] = {n Vorstellung,
 // t Tod 0/1, r Freiwilliger}); ob er stirbt, steht vorab fest: todErlaubt(z) und 1 von FW_TOD Vorstellungen (fester Zufall), sonst Holzbeil und Ohnmacht (theaterbuehne.js).
 // Ausgang genau einmal am Ende der Show (ausgang). Sitzt er im Theater, kommt er von seinem Platz, sonst vom Bühnenrand. Ohne Modul oder mit ?b19=0 alles wie vorher.
+// N12i2c3: Alle vier Stücke sind lange Nummern (LANG 4560 = 228 s, Vorstellung 300 s, Umlauf ZYK 24000 Ticks = 1200 s); „langes Stück“ heißt LANG[s] > KURZ (360).
+// Spielstand unverändert, alte Stände laden (Nummern laufen im neuen Takt weiter wie bei N12i2c1). Notausschalter ?n12i2c3=0: wieder [360,4560,360,360]; c3(an) für Tests.
 (function(root){
 'use strict';
 var STAND=1, SEK=20, M31=2147483647, MAX_GOLD=100000000;
@@ -23,9 +25,11 @@ var STAND=1, SEK=20, M31=2147483647, MAX_GOLD=100000000;
 var PERIODE=1800, EINLASS=1240, SHOW_ENDE=1600, REAKT_ENDE=1700;      // 90 s: Einlass 62 s (3 Einlässe), Show 18 s, Reaktion 5 s, Auslass 5 s (Standardstück)
 // N12i2c1 (Rückmeldung Thomas 07.12.2026, Vorschlag Regel 11): Länge der Show je Stück. Volunteer Execution 228 s (3:48), damit die Vorstellung 300 s = 10 Einlass-Takte
 // des Parkbetriebs dauert und die Einlässe weiter auf den Anfang jeder Vorstellung fallen. Reihenfolge reihum wie bisher (Versatz je Theater), ein Umlauf = 4 Vorstellungen.
-var LANG=[360,4560,360,360], REAKT=100, AUSL=100, ZYK=0;
+var LANG=[4560,4560,4560,4560], KURZ=360, REAKT=100, AUSL=100, ZYK=0, TS=null;      // N12i2c3: alle Stücke lang (vorher [360,4560,360,360])
 function dauer(s){return EINLASS+LANG[s]+REAKT+AUSL}
-LANG.forEach(function(x,s){ZYK+=dauer(s)});      // 11.400 Ticks = 570 s
+// N12i2c3: Notausschalter ?n12i2c3=0 und c3(an) (Tests): kurze Stücke wie in N12i2c1. ZYK 24.000 Ticks = 1200 s (alt 11.400)
+function c3(an){var k=[360,4560,360,360];for(var s=0;s<4;s++)LANG[s]=an?4560:k[s];ZYK=0;LANG.forEach(function(x,s){ZYK+=dauer(s)});if(TS)TS.ZYK=ZYK;return ZYK}
+c3(!(root.location&&/[?&]n12i2c3=0/.test(root.location.search||'')));
 var STUECKE=['execution','volunteer','tragedy','comedy'], GRUND=[70,60,55,45];      // Grundwert der Stücke (Komödie: die Witze sind älter als die Bühne)
 var RUF0=50, RUF_PLUS=2, RUF_MINUS=3, HUT=2, PUTZ=4, VOLL=60, STREU=25;
 var PH_EIN=0, PH_SHOW=1, PH_REAKT=2, PH_AUS=3;
@@ -72,7 +76,7 @@ function T(z){var t=z.pbt;if(!t)return null;return t.th||(t.th=neu())}
 function eintrag(t,a){return t.v[a]||(t.v[a]=[RUF0,0,-1,0,0,0,0,0,-1])}
 // Gäste einer Vorstellung (parkbetrieb.js beim Einlass); wer während Show und Reaktion kommt, zählt zur nächsten
 function einlass(z,a,n){if(!n||!ist(z,a))return;var t=T(z);if(!t)return;var e=eintrag(t,a),L=jetzt(z,a);
- if(LANG[L.st]>LANG[0]&&e[2]===L.nr&&L.ph>=EINLASS&&L.ph<L.se){var m=Math.min(n,VOLL-e[3]);e[3]+=m;n-=m;if(!n)return}      // N12i2c1: wer in die lange Show kommt, sieht den Rest und zählt zu ihr (bis VOLL)
+ if(LANG[L.st]>KURZ&&e[2]===L.nr&&L.ph>=EINLASS&&L.ph<L.se){var m=Math.min(n,VOLL-e[3]);e[3]+=m;n-=m;if(!n)return}      // N12i2c1: wer in die lange Show kommt, sieht den Rest und zählt zu ihr (bis VOLL)
  e[1]=Math.min(VOLL*2,e[1]+n)}
 // Ergebnis: Laune 0–100 aus Stück, Ruf, Füllung und festem Zufall; ≥ 50 Applaus (1), sonst faules Obst (2); leeres Haus 3
 function bewerten(z,a,nr,s,n,ruf){if(!n)return{erg:3,laune:0};var r=h32(z.seed>>>0,a,'r'+nr)%(2*STREU+1)-STREU,f=Math.round(Math.min(n,VOLL)*10/VOLL);      // volles Haus bis +10
@@ -91,12 +95,12 @@ function reaktion(z,a){var t=z.pbt&&z.pbt.th,e=t&&t.v[a];if(AUS||!e)return 0;var
 // Tick, an dem der Auslass der laufenden (im Einlass: der kommenden) Vorstellung beginnt; null = keine Shows (Notausschalter)
 function ende(z,a){if(AUS||!ist(z,a))return null;var L=jetzt(z,a);return z.tick+(L.ph<L.re?L.re-L.ph:L.pe-L.ph+EINLASS+LANG[(L.st+1)%4]+REAKT)}
 // N12i2c1: true, solange die Show eines langen Stücks läuft (theatergaeste.js: wer vom Betrieb entlassen wird, bleibt bis zur Pointe sitzen; reine Darstellung)
-function lang(z,a){if(AUS||!ist(z,a))return false;var L=jetzt(z,a);return LANG[L.st]>LANG[0]&&L.ph>=EINLASS&&L.ph<L.se}
+function lang(z,a){if(AUS||!ist(z,a))return false;var L=jetzt(z,a);return LANG[L.st]>KURZ&&L.ph>=EINLASS&&L.ph<L.se}
 // Meldung an den Hauptkern (über parkbetrieb.js kurz): höchstens 4 Theater
 function kurz(z){var t=z.pbt&&z.pbt.th;if(AUS||!z.kb)return null;var L=[];
  z.kb.bauten.forEach(function(b,a){if(L.length>=4||!b.fertig||!ist(z,a))return;var e=t&&t.v[a]||[RUF0,0,-1,0,0,0,0,0,-1],o=versatz(z,a),R=lauf(z.tick,a,o),ph=phase(R),jetzt=e[2]===R.nr&&ph>PH_EIN;
   L.push({a:a,o:o,nr:R.nr,ph:ph,rest:Math.ceil(((ph===PH_EIN?EINLASS:ph===PH_SHOW?R.se:ph===PH_REAKT?R.re:R.pe)-R.ph)/SEK),st:STUECKE[jetzt?e[4]:stueck(z,a,R.nr)],
-   n:jetzt?e[3]:Math.min(VOLL,e[1]),ruf:e[0],erg:ph>=PH_REAKT&&jetzt?e[5]:0,fw:FW[a]&&FW[a].nr===R.nr?fwMeld(FW[a]):null,      // N12i2c2 (B19: mit Name, Herkunft und ueb)
+   n:jetzt?e[3]:Math.min(VOLL,e[1]),ruf:e[0],erg:ph>=PH_REAKT&&jetzt?e[5]:0,fw:FW[a]&&FW[a].nr===R.nr&&FW[a].z===z&&R.st===1?fwMeld(FW[a]):null,      // N12i2c2 (B19: mit Name, Herkunft und ueb)
 letzt:e[8]>=0&&!(e[8]===R.nr&&ph<=PH_SHOW)?{st:STUECKE[e[4]],n:e[3],erg:e[5],gold:e[6],laune:e[7]}:null})});
  return{th:L,ges:t?Object.assign({},t.ges):null,seed:z.seed>>>0}}      // N12i2c2: seed für die Blätter der Besuchertypen (figurbild.js bseed)
 function fwMeld(f){var o={kenn:f.kenn,typ:f.typ,s:f.s,d:f.d,W:f.W};if(f.R){o.name=f.name;o.ort=f.ort;o.ueb=f.ueb}return o}
@@ -118,7 +122,7 @@ function zeile(d,T){if(!d||!d.th||!d.th.length||!T)return null;var H=[],S=[];
   H.push('<b>'+esc(z1)+'</b>'+(z2?'<br><span class="leise">'+esc(z2)+'</span>':''));S.push(z1+(z2?' '+z2:''));
   if(x.letzt&&!x.erg){var l=x.letzt,z3=fuell(T['letzt.'+l.erg],{stueck:T['stueck.'+l.st]||l.st,n:l.n,gold:Math.abs(l.gold),laune:l.laune});if(z3)H.push('<span class="leise">'+esc(z3)+'</span>')}});
  return{html:H.join('<br>'),text:S.join(' ')}}
-var TS={FW_TOD:FW_TOD,fwModul:FWM,fwNeu:function(){FWX=0},FW_AUF:FW_AUF,wahl:wahl,freiwilliger:function(a){return FW[a]||null},LANG:LANG,ZYK:ZYK,REAKT:REAKT,AUSL:AUSL,dauer:dauer,versatz:versatz,jetzt:jetzt,beginn:beginn,lang:lang,STAND:STAND,PERIODE:PERIODE,EINLASS:EINLASS,SHOW_ENDE:SHOW_ENDE,REAKT_ENDE:REAKT_ENDE,STUECKE:STUECKE,RUF0:RUF0,HUT:HUT,PUTZ:PUTZ,VOLL:VOLL,
+TS={FW_TOD:FW_TOD,fwModul:FWM,fwNeu:function(){FWX=0},FW_AUF:FW_AUF,wahl:wahl,freiwilliger:function(a){return FW[a]||null},LANG:LANG,KURZ:KURZ,c3:c3,ZYK:ZYK,REAKT:REAKT,AUSL:AUSL,dauer:dauer,versatz:versatz,jetzt:jetzt,beginn:beginn,lang:lang,STAND:STAND,PERIODE:PERIODE,EINLASS:EINLASS,SHOW_ENDE:SHOW_ENDE,REAKT_ENDE:REAKT_ENDE,STUECKE:STUECKE,RUF0:RUF0,HUT:HUT,PUTZ:PUTZ,VOLL:VOLL,
  lauf:lauf,phase:phase,stueck:stueck,bewerten:bewerten,einlass:einlass,schritt:schritt,reaktion:reaktion,ende:ende,kurz:kurz,stand:stand,ausStand:ausStand,abdruck:abdruck,zeile:zeile,
  an:function(x){AUS=!x},aus:function(){return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=TS;else root.AT3THEATERSHOW=TS;
