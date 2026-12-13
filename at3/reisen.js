@@ -18,6 +18,8 @@ function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.expo
 function SRm(){return root.AT3STRASSENRANG||(typeof module!=='undefined'&&module.exports?require('./strassenrang.js'):null)}   // N15d3: Straßenrang nach Verkehr (Zustand g.sr, nur mit Befehl strassenRang)
 function VK(){return root.AT3VERKEHR||(typeof module!=='undefined'&&module.exports?require('./verkehr.js'):null)}   // N13d1: Raster für den Verkehr im Sichtbereich (nur wenn verkehr.js geladen und g.vk gebaut)
 function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b2b: Einkaufskarawane des Parks (letzte Meile)
+var SL_L=false;function SL(){if(root.AT3STRASSENLINIE)return root.AT3STRASSENLINIE;if(typeof module!=='undefined'&&module.exports){try{return require('./strassenlinie.js')}catch(x){return null}}   // LW1a: Straßenlauf als Linie (nur Darstellung)
+ if(!SL_L&&typeof root.importScripts==='function'){SL_L=true;try{root.importScripts('strassenlinie.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3STRASSENLINIE||null}
 var EK_BIT=128;   // N12b2b: Merkmal der Einkaufskarawane in info (einkauf.js); ihre Reise endet nicht am letzten Ort, sondern am Park (letzte Meile, nicht im Ortsnetz)
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
 var STAND=1, WX=614400;
@@ -154,7 +156,8 @@ function uebernehmen(z,o,r){var g=z.rei;if(!g||o.ep!==g.ep)return;var M=new Map(
   if(rid===undefined){g.zahl.ohne++;var gi_=g.info[i]&32,so_=g.info[i]&64,v_=g.ro[i],n_=g.an[i],w_=g.wer[i],a_=g.ab[i];ende(z,i);if(gi_&&p!==0&&RG())RG().ohneRoute(z,v_,n_,p,w_,a_);if(so_&&SO()){if(p!==0)SO().ohneRoute(z,v_,n_,p,w_,a_);else if(z.rei.so)z.rei.so.n=Math.max(0,z.rei.so.n-1)}continue}geben(z,i,rid,g.ab[i])}}   // N13b: Karren ohne Fahrweg → zu Fuß
 
 // ── Lage aus der Zeit: Ort, an dem eine Reise zum Tick t ist, in Feldern (mit Naht), dazu Verbindung und Anteil. Null = frei oder ohne Route. ──
-function lage(z,i,t){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=stand_(g,i);if(s!==WARTET&&s!==UNTERWEGS)return null;
+// LW1a: fein (Ticks Vorschau, nur Darstellung, verkehr.js) = Lage auf dem echten Straßenlauf (strassenlinie.js) mit vx/vy als Sehne; ohne fein (Spielrechnung) die Gerade wie immer.
+function lage(z,i,t,fein){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=stand_(g,i);if(s!==WARTET&&s!==UNTERWEGS)return null;
  var r=g.ro[i],o=g.rOff[r],n=g.rN[r],p=art(g,i),P=NETZ.pkt;
  if(g.info[i]&EK_BIT){var zp=EKF()?EKF().ziel(z):null,dn=g.rDauer[r],dt0=t>g.ab[i]?t-g.ab[i]:0;   // N12b2b: letzte Meile vom Zielort bis zum Park
   if(zp&&(dt0>=dn||n<2)){var k0=g.pool[o+n-1],ax=P[k0*2],ay=P[k0*2+1],dm=Math.max(1,g.an[i]-g.ab[i]-dn),fm=Math.min(Math.max(0,dt0-dn),dm),mx=zp[0]-ax,my=zp[1]-ay;
@@ -163,7 +166,9 @@ function lage(z,i,t){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=
  if(n<2){var a0=g.pool[o];return{x:P[a0*2],y:P[a0*2+1],von:a0,nach:a0,teil:0,auf:false}}
  var dt=t>g.ab[i]?t-g.ab[i]:0,acc=0;
  for(var k=1;k<n;k++){var a=g.pool[o+k-1],b=g.pool[o+k],e=kante(a,b,p),d=e>=0?zeit(e,p):1;
-  if(dt<acc+d||k===n-1){var f=Math.min(dt-acc,d),dx=P[b*2]-P[a*2];if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
+  if(dt<acc+d||k===n-1){var f=Math.min(dt-acc,d),dx=P[b*2]-P[a*2];
+   if(fein&&e>=0){var SLm=SL(),Q=SLm?SLm.lage(z,e,a,f,d,fein):null;if(Q){if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;Q.von=a;Q.nach=b;Q.teil=Math.trunc(f*1000/d);Q.auf=t>g.ab[i]&&t<g.an[i];Q.d=d;Q.dx=dx;Q.dy=P[b*2+1]-P[a*2+1];return Q}}   // LW1a
+if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
    var x=P[a*2]+Math.trunc(dx*f/d);x=x<0?x+WX:x>=WX?x-WX:x;return{x:x,y:P[a*2+1]+Math.trunc((P[b*2+1]-P[a*2+1])*f/d),von:a,nach:b,teil:Math.trunc(f*1000/d),auf:t>g.ab[i]&&t<g.an[i],d:d,dx:dx,dy:P[b*2+1]-P[a*2+1]}}   // N13d1: d, dx, dy für die Bewegung auf der Karte
   acc+=d}
  return null}

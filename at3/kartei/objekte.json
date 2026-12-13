@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 44179,
+ "typMax": 44275,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -79824,6 +79824,798 @@
    "name": "Turf Portcullis Shut J 2 Low",
    "status": "uebernommen",
    "datei": "obj/wehr-sode-torhaus-gitter-zu-j-2u.json"
+  },
+  {
+   "id": "kai-stein",
+   "version": 1,
+   "typ": 44200,
+   "kat": "boden",
+   "name": "Granite Quay",
+   "status": "skizze",
+   "datei": "obj/kai-stein.json"
+  },
+  {
+   "id": "kai-stein-a",
+   "version": 1,
+   "typ": 44201,
+   "kat": "boden",
+   "name": "Granite Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-stein-a.json"
+  },
+  {
+   "id": "kai-stein-b",
+   "version": 1,
+   "typ": 44202,
+   "kat": "boden",
+   "name": "Granite Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-stein-b.json"
+  },
+  {
+   "id": "kai-stein-c",
+   "version": 1,
+   "typ": 44203,
+   "kat": "boden",
+   "name": "Granite Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-stein-c.json"
+  },
+  {
+   "id": "kai-lehm",
+   "version": 1,
+   "typ": 44204,
+   "kat": "boden",
+   "name": "Sandstone Quay",
+   "status": "skizze",
+   "datei": "obj/kai-lehm.json"
+  },
+  {
+   "id": "kai-lehm-a",
+   "version": 1,
+   "typ": 44205,
+   "kat": "boden",
+   "name": "Sandstone Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-lehm-a.json"
+  },
+  {
+   "id": "kai-lehm-b",
+   "version": 1,
+   "typ": 44206,
+   "kat": "boden",
+   "name": "Sandstone Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-lehm-b.json"
+  },
+  {
+   "id": "kai-lehm-c",
+   "version": 1,
+   "typ": 44207,
+   "kat": "boden",
+   "name": "Sandstone Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-lehm-c.json"
+  },
+  {
+   "id": "kai-rotlehm",
+   "version": 1,
+   "typ": 44208,
+   "kat": "boden",
+   "name": "Laterite Quay",
+   "status": "skizze",
+   "datei": "obj/kai-rotlehm.json"
+  },
+  {
+   "id": "kai-rotlehm-a",
+   "version": 1,
+   "typ": 44209,
+   "kat": "boden",
+   "name": "Laterite Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-rotlehm-a.json"
+  },
+  {
+   "id": "kai-rotlehm-b",
+   "version": 1,
+   "typ": 44210,
+   "kat": "boden",
+   "name": "Laterite Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-rotlehm-b.json"
+  },
+  {
+   "id": "kai-rotlehm-c",
+   "version": 1,
+   "typ": 44211,
+   "kat": "boden",
+   "name": "Laterite Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-rotlehm-c.json"
+  },
+  {
+   "id": "kai-pagode",
+   "version": 1,
+   "typ": 44212,
+   "kat": "boden",
+   "name": "Dressed Stone Quay",
+   "status": "skizze",
+   "datei": "obj/kai-pagode.json"
+  },
+  {
+   "id": "kai-pagode-a",
+   "version": 1,
+   "typ": 44213,
+   "kat": "boden",
+   "name": "Dressed Stone Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-pagode-a.json"
+  },
+  {
+   "id": "kai-pagode-b",
+   "version": 1,
+   "typ": 44214,
+   "kat": "boden",
+   "name": "Dressed Stone Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-pagode-b.json"
+  },
+  {
+   "id": "kai-pagode-c",
+   "version": 1,
+   "typ": 44215,
+   "kat": "boden",
+   "name": "Dressed Stone Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-pagode-c.json"
+  },
+  {
+   "id": "kai-kuppel",
+   "version": 1,
+   "typ": 44216,
+   "kat": "boden",
+   "name": "Limestone Quay",
+   "status": "skizze",
+   "datei": "obj/kai-kuppel.json"
+  },
+  {
+   "id": "kai-kuppel-a",
+   "version": 1,
+   "typ": 44217,
+   "kat": "boden",
+   "name": "Limestone Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-kuppel-a.json"
+  },
+  {
+   "id": "kai-kuppel-b",
+   "version": 1,
+   "typ": 44218,
+   "kat": "boden",
+   "name": "Limestone Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-kuppel-b.json"
+  },
+  {
+   "id": "kai-kuppel-c",
+   "version": 1,
+   "typ": 44219,
+   "kat": "boden",
+   "name": "Limestone Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-kuppel-c.json"
+  },
+  {
+   "id": "kai-erdbau",
+   "version": 1,
+   "typ": 44220,
+   "kat": "boden",
+   "name": "Slate Quay",
+   "status": "skizze",
+   "datei": "obj/kai-erdbau.json"
+  },
+  {
+   "id": "kai-erdbau-a",
+   "version": 1,
+   "typ": 44221,
+   "kat": "boden",
+   "name": "Slate Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-erdbau-a.json"
+  },
+  {
+   "id": "kai-erdbau-b",
+   "version": 1,
+   "typ": 44222,
+   "kat": "boden",
+   "name": "Slate Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-erdbau-b.json"
+  },
+  {
+   "id": "kai-erdbau-c",
+   "version": 1,
+   "typ": 44223,
+   "kat": "boden",
+   "name": "Slate Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-erdbau-c.json"
+  },
+  {
+   "id": "kai-feldstein",
+   "version": 1,
+   "typ": 44224,
+   "kat": "boden",
+   "name": "Fieldstone Quay",
+   "status": "skizze",
+   "datei": "obj/kai-feldstein.json"
+  },
+  {
+   "id": "kai-feldstein-a",
+   "version": 1,
+   "typ": 44225,
+   "kat": "boden",
+   "name": "Fieldstone Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-feldstein-a.json"
+  },
+  {
+   "id": "kai-feldstein-b",
+   "version": 1,
+   "typ": 44226,
+   "kat": "boden",
+   "name": "Fieldstone Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-feldstein-b.json"
+  },
+  {
+   "id": "kai-feldstein-c",
+   "version": 1,
+   "typ": 44227,
+   "kat": "boden",
+   "name": "Fieldstone Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-feldstein-c.json"
+  },
+  {
+   "id": "kai-holz",
+   "version": 1,
+   "typ": 44228,
+   "kat": "boden",
+   "name": "Timber Quay",
+   "status": "skizze",
+   "datei": "obj/kai-holz.json"
+  },
+  {
+   "id": "kai-holz-a",
+   "version": 1,
+   "typ": 44229,
+   "kat": "boden",
+   "name": "Timber Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-holz-a.json"
+  },
+  {
+   "id": "kai-holz-b",
+   "version": 1,
+   "typ": 44230,
+   "kat": "boden",
+   "name": "Timber Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-holz-b.json"
+  },
+  {
+   "id": "kai-holz-c",
+   "version": 1,
+   "typ": 44231,
+   "kat": "boden",
+   "name": "Timber Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-holz-c.json"
+  },
+  {
+   "id": "kai-flecht",
+   "version": 1,
+   "typ": 44232,
+   "kat": "boden",
+   "name": "Bamboo Quay",
+   "status": "skizze",
+   "datei": "obj/kai-flecht.json"
+  },
+  {
+   "id": "kai-flecht-a",
+   "version": 1,
+   "typ": 44233,
+   "kat": "boden",
+   "name": "Bamboo Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-flecht-a.json"
+  },
+  {
+   "id": "kai-flecht-b",
+   "version": 1,
+   "typ": 44234,
+   "kat": "boden",
+   "name": "Bamboo Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-flecht-b.json"
+  },
+  {
+   "id": "kai-flecht-c",
+   "version": 1,
+   "typ": 44235,
+   "kat": "boden",
+   "name": "Bamboo Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-flecht-c.json"
+  },
+  {
+   "id": "kai-sode",
+   "version": 1,
+   "typ": 44236,
+   "kat": "boden",
+   "name": "Driftwood Quay",
+   "status": "skizze",
+   "datei": "obj/kai-sode.json"
+  },
+  {
+   "id": "kai-sode-a",
+   "version": 1,
+   "typ": 44237,
+   "kat": "boden",
+   "name": "Driftwood Quay Ring",
+   "status": "skizze",
+   "datei": "obj/kai-sode-a.json"
+  },
+  {
+   "id": "kai-sode-b",
+   "version": 1,
+   "typ": 44238,
+   "kat": "boden",
+   "name": "Driftwood Quay Stain",
+   "status": "skizze",
+   "datei": "obj/kai-sode-b.json"
+  },
+  {
+   "id": "kai-sode-c",
+   "version": 1,
+   "typ": 44239,
+   "kat": "boden",
+   "name": "Driftwood Quay Patch",
+   "status": "skizze",
+   "datei": "obj/kai-sode-c.json"
+  },
+  {
+   "id": "steg-teer-deck-i",
+   "version": 1,
+   "typ": 44240,
+   "kat": "einrichtung",
+   "name": "Tarred Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-teer-deck-i.json"
+  },
+  {
+   "id": "steg-teer-deck-j",
+   "version": 1,
+   "typ": 44241,
+   "kat": "einrichtung",
+   "name": "Tarred Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-teer-deck-j.json"
+  },
+  {
+   "id": "steg-teer-rampe-n",
+   "version": 1,
+   "typ": 44242,
+   "kat": "einrichtung",
+   "name": "Tarred Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-teer-rampe-n.json"
+  },
+  {
+   "id": "steg-teer-rampe-o",
+   "version": 1,
+   "typ": 44243,
+   "kat": "einrichtung",
+   "name": "Tarred Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-teer-rampe-o.json"
+  },
+  {
+   "id": "steg-teer-rampe-s",
+   "version": 1,
+   "typ": 44244,
+   "kat": "einrichtung",
+   "name": "Tarred Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-teer-rampe-s.json"
+  },
+  {
+   "id": "steg-teer-rampe-w",
+   "version": 1,
+   "typ": 44245,
+   "kat": "einrichtung",
+   "name": "Tarred Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-teer-rampe-w.json"
+  },
+  {
+   "id": "steg-bambus-deck-i",
+   "version": 1,
+   "typ": 44246,
+   "kat": "einrichtung",
+   "name": "Bamboo Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-bambus-deck-i.json"
+  },
+  {
+   "id": "steg-bambus-deck-j",
+   "version": 1,
+   "typ": 44247,
+   "kat": "einrichtung",
+   "name": "Bamboo Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-bambus-deck-j.json"
+  },
+  {
+   "id": "steg-bambus-rampe-n",
+   "version": 1,
+   "typ": 44248,
+   "kat": "einrichtung",
+   "name": "Bamboo Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-bambus-rampe-n.json"
+  },
+  {
+   "id": "steg-bambus-rampe-o",
+   "version": 1,
+   "typ": 44249,
+   "kat": "einrichtung",
+   "name": "Bamboo Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-bambus-rampe-o.json"
+  },
+  {
+   "id": "steg-bambus-rampe-s",
+   "version": 1,
+   "typ": 44250,
+   "kat": "einrichtung",
+   "name": "Bamboo Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-bambus-rampe-s.json"
+  },
+  {
+   "id": "steg-bambus-rampe-w",
+   "version": 1,
+   "typ": 44251,
+   "kat": "einrichtung",
+   "name": "Bamboo Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-bambus-rampe-w.json"
+  },
+  {
+   "id": "steg-treib-deck-i",
+   "version": 1,
+   "typ": 44252,
+   "kat": "einrichtung",
+   "name": "Driftwood Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-treib-deck-i.json"
+  },
+  {
+   "id": "steg-treib-deck-j",
+   "version": 1,
+   "typ": 44253,
+   "kat": "einrichtung",
+   "name": "Driftwood Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-treib-deck-j.json"
+  },
+  {
+   "id": "steg-treib-rampe-n",
+   "version": 1,
+   "typ": 44254,
+   "kat": "einrichtung",
+   "name": "Driftwood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-treib-rampe-n.json"
+  },
+  {
+   "id": "steg-treib-rampe-o",
+   "version": 1,
+   "typ": 44255,
+   "kat": "einrichtung",
+   "name": "Driftwood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-treib-rampe-o.json"
+  },
+  {
+   "id": "steg-treib-rampe-s",
+   "version": 1,
+   "typ": 44256,
+   "kat": "einrichtung",
+   "name": "Driftwood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-treib-rampe-s.json"
+  },
+  {
+   "id": "steg-treib-rampe-w",
+   "version": 1,
+   "typ": 44257,
+   "kat": "einrichtung",
+   "name": "Driftwood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-treib-rampe-w.json"
+  },
+  {
+   "id": "steg-lack-deck-i",
+   "version": 1,
+   "typ": 44258,
+   "kat": "einrichtung",
+   "name": "Lacquered Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-lack-deck-i.json"
+  },
+  {
+   "id": "steg-lack-deck-j",
+   "version": 1,
+   "typ": 44259,
+   "kat": "einrichtung",
+   "name": "Lacquered Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-lack-deck-j.json"
+  },
+  {
+   "id": "steg-lack-rampe-n",
+   "version": 1,
+   "typ": 44260,
+   "kat": "einrichtung",
+   "name": "Lacquered Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-lack-rampe-n.json"
+  },
+  {
+   "id": "steg-lack-rampe-o",
+   "version": 1,
+   "typ": 44261,
+   "kat": "einrichtung",
+   "name": "Lacquered Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-lack-rampe-o.json"
+  },
+  {
+   "id": "steg-lack-rampe-s",
+   "version": 1,
+   "typ": 44262,
+   "kat": "einrichtung",
+   "name": "Lacquered Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-lack-rampe-s.json"
+  },
+  {
+   "id": "steg-lack-rampe-w",
+   "version": 1,
+   "typ": 44263,
+   "kat": "einrichtung",
+   "name": "Lacquered Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-lack-rampe-w.json"
+  },
+  {
+   "id": "steg-blau-deck-i",
+   "version": 1,
+   "typ": 44264,
+   "kat": "einrichtung",
+   "name": "Blue-Post Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-blau-deck-i.json"
+  },
+  {
+   "id": "steg-blau-deck-j",
+   "version": 1,
+   "typ": 44265,
+   "kat": "einrichtung",
+   "name": "Blue-Post Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-blau-deck-j.json"
+  },
+  {
+   "id": "steg-blau-rampe-n",
+   "version": 1,
+   "typ": 44266,
+   "kat": "einrichtung",
+   "name": "Blue-Post Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-blau-rampe-n.json"
+  },
+  {
+   "id": "steg-blau-rampe-o",
+   "version": 1,
+   "typ": 44267,
+   "kat": "einrichtung",
+   "name": "Blue-Post Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-blau-rampe-o.json"
+  },
+  {
+   "id": "steg-blau-rampe-s",
+   "version": 1,
+   "typ": 44268,
+   "kat": "einrichtung",
+   "name": "Blue-Post Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-blau-rampe-s.json"
+  },
+  {
+   "id": "steg-blau-rampe-w",
+   "version": 1,
+   "typ": 44269,
+   "kat": "einrichtung",
+   "name": "Blue-Post Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-blau-rampe-w.json"
+  },
+  {
+   "id": "steg-palme-deck-i",
+   "version": 1,
+   "typ": 44270,
+   "kat": "einrichtung",
+   "name": "Palm Wood Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-palme-deck-i.json"
+  },
+  {
+   "id": "steg-palme-deck-j",
+   "version": 1,
+   "typ": 44271,
+   "kat": "einrichtung",
+   "name": "Palm Wood Jetty",
+   "status": "uebernommen",
+   "datei": "obj/steg-palme-deck-j.json"
+  },
+  {
+   "id": "steg-palme-rampe-n",
+   "version": 1,
+   "typ": 44272,
+   "kat": "einrichtung",
+   "name": "Palm Wood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-palme-rampe-n.json"
+  },
+  {
+   "id": "steg-palme-rampe-o",
+   "version": 1,
+   "typ": 44273,
+   "kat": "einrichtung",
+   "name": "Palm Wood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-palme-rampe-o.json"
+  },
+  {
+   "id": "steg-palme-rampe-s",
+   "version": 1,
+   "typ": 44274,
+   "kat": "einrichtung",
+   "name": "Palm Wood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-palme-rampe-s.json"
+  },
+  {
+   "id": "steg-palme-rampe-w",
+   "version": 1,
+   "typ": 44275,
+   "kat": "einrichtung",
+   "name": "Palm Wood Jetty Ramp",
+   "status": "uebernommen",
+   "datei": "obj/steg-palme-rampe-w.json"
+  },
+  {
+   "id": "hauptstadt-hesk-vorn",
+   "version": 1,
+   "typ": 42950,
+   "kat": "anlage",
+   "name": "Cloudspire of the Last Step",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-hesk-vorn.json"
+  },
+  {
+   "id": "hauptstadt-hesk-hinten",
+   "version": 1,
+   "typ": 42951,
+   "kat": "anlage",
+   "name": "Cloudspire of the Last Step N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-hesk-hinten.json"
+  },
+  {
+   "id": "hauptstadt-hesk-vorn-i",
+   "version": 1,
+   "typ": 42952,
+   "kat": "anlage",
+   "name": "Cloudspire of the Last Step E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-hesk-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-hesk-hinten-i",
+   "version": 1,
+   "typ": 42953,
+   "kat": "anlage",
+   "name": "Cloudspire of the Last Step W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-hesk-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-hesk-banner-ohne",
+   "version": 1,
+   "typ": 42954,
+   "kat": "anlage",
+   "name": "Hesk Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-hesk-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-hesk-banner-ohne-i",
+   "version": 1,
+   "typ": 42955,
+   "kat": "anlage",
+   "name": "Hesk Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-hesk-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-durrak-vorn",
+   "version": 1,
+   "typ": 42900,
+   "kat": "anlage",
+   "name": "Hall of the Moved Mountain",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-durrak-vorn.json"
+  },
+  {
+   "id": "hauptstadt-durrak-hinten",
+   "version": 1,
+   "typ": 42901,
+   "kat": "anlage",
+   "name": "Hall of the Moved Mountain N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-durrak-hinten.json"
+  },
+  {
+   "id": "hauptstadt-durrak-vorn-i",
+   "version": 1,
+   "typ": 42902,
+   "kat": "anlage",
+   "name": "Hall of the Moved Mountain E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-durrak-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-durrak-hinten-i",
+   "version": 1,
+   "typ": 42903,
+   "kat": "anlage",
+   "name": "Hall of the Moved Mountain W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-durrak-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-durrak-banner-ohne",
+   "version": 1,
+   "typ": 42904,
+   "kat": "anlage",
+   "name": "Durrak Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-durrak-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-durrak-banner-ohne-i",
+   "version": 1,
+   "typ": 42905,
+   "kat": "anlage",
+   "name": "Durrak Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-durrak-banner-ohne-i.json"
   }
  ]
 }

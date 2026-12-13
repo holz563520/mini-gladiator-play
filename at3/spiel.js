@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='346a9c8f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='4edabaef', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -237,11 +237,12 @@ function einflussAnschliessen(){var rk=$('reicheKnopf');if(!rk||$('eiKnopf')||!K
 function reicheAnschliessen(){try{REICHE=localStorage.getItem('at3.reiche')!=='0'}catch(x){}var k=$('reicheKnopf');k.textContent=t('reich.knopf');k.setAttribute('aria-pressed',REICHE?'true':'false');
  if(!REICHE)KARTE.reiche(false);
  k.onclick=function(){REICHE=!REICHE;k.setAttribute('aria-pressed',REICHE?'true':'false');try{localStorage.setItem('at3.reiche',REICHE?'1':'0')}catch(x){}KARTE.reiche(REICHE)}}
-// N13d1: Knopf „Traffic“ (Grundstellung aus, gemerkt im Browser, in allen Kartenstufen bis ⅟512, nicht am Globus): Reisende, Karren, Karawanen und Soldaten im Ausschnitt.
+// N13d1: Knopf „Traffic“ (Grundstellung seit LW2a an, Notausschalter ?lw2a=0 = alte Grundstellung aus; gemerkt im Browser, in allen Kartenstufen bis ⅟512, nicht am Globus): Reisende, Karren, Karawanen und Soldaten im Ausschnitt.
 // Antippen fragt den Weltkern (verkehr.js info): wer, woher, wohin, warum, wann; Händler dazu mit ihrer Ladung (Marktkern, N15b2a).
 var VERKEHR=false;
 function verkehrAnschliessen(){var k=$('verkehrKnopf');if(!k)return;$('weltInfo').addEventListener('click',function(e){if(e.target&&e.target.id==='folgeKnopf')folgeUmschalten();else if(e.target&&e.target.id==='ueKnopf')ueOeffnen();else if(e.target&&e.target.closest&&window.AT3UEBERFALL){var b=e.target.closest('[data-ue]');if(b)window.AT3UEBERFALL.klick(b)}});if(!KARTE.verkehr||!KARTE.verkehrGeht||!KERN||!KERN.verkehr){k.hidden=true;k.dataset.aus='1';return}k.textContent=t('verkehr.knopf');
- try{VERKEHR=localStorage.getItem('at3.verkehr')==='1'}catch(x){}VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
+ VERKEHR=!/[?&]lw2a=0/.test(location.search);try{var vkG=localStorage.getItem('at3.verkehr');if(vkG==='1'||vkG==='0')VERKEHR=vkG==='1'}catch(x){}   // LW2a: ab Werk an, gemerkte Wahl gilt weiter
+ VERKEHR=KARTE.verkehr(VERKEHR);k.setAttribute('aria-pressed',VERKEHR?'true':'false');if(VERKEHR)figurenHolen();
  k.onclick=function(){VERKEHR=KARTE.verkehr(!VERKEHR);if(VERKEHR)figurenHolen();k.setAttribute('aria-pressed',VERKEHR?'true':'false');try{localStorage.setItem('at3.verkehr',VERKEHR?'1':'0')}catch(x){}}}
 function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // N10b2b2: eigener Trupp
  var tip={verkehr:v.platz};ORT_LETZT=tip;REICH_HTML=STR_HTML='';window.AT3SPIEL.angetippt='verkehr:'+v.platz;window.AT3SPIEL.verkehr=null;ORT_HTML='<span class="leise">'+esc(t('verkehr.laedt'))+'</span>';infoZeigen();

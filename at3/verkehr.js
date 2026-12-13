@@ -25,6 +25,12 @@ function PRR(){return root.AT3PARKREISE||(typeof module!=='undefined'&&module.ex
 function FAR(){return root.AT3FREMDARENA||(typeof module!=='undefined'&&module.exports?require('./fremdarena.js'):null)}   // N18c5a: eigene Gladiatoren zur fremden Arena
 function PRF(){return root.AT3PARKFRACHT||(typeof module!=='undefined'&&module.exports?require('./parkfracht.js'):null)}   // N18c3: Tiere und Waren zwischen den Parks
 var EK_BIT=128, PARK='your arena';   // N12b2b: Ziel in der Auskunft (Spiel nur Englisch; Name des Parks gibt es noch nicht)
+var SLV_L=false;function SLV(){if(root.AT3STRASSENLINIE)return root.AT3STRASSENLINIE;if(typeof module!=='undefined'&&module.exports){try{return require('./strassenlinie.js')}catch(x){return null}}   // LW1a: Straßenlauf als Linie
+ if(!SLV_L&&typeof root.importScripts==='function'){SLV_L=true;try{root.importScripts('strassenlinie.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3STRASSENLINIE||null}
+// LW1a: Vorschau für die Bewegung auf der Karte (Ticks = 1 s Spielzeit beim Tempo, die Karte fragt höchstens 1× je Sekunde neu); auf der Straße läuft die Figur höchstens
+// REST_FEIN Vorschauen weit ohne neue Antwort (danach steht sie, statt quer übers Feld weiterzulaufen). Vorschläge (Regel 11).
+var REST_FEIN=3;
+function vorschau(z){var tp=z&&z.tempo>0?z.tempo:1;return 20*Math.min(16,Math.max(1,tp))|0}
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}
 var WX=614400, ZELLE=4096, ZX=WX/ZELLE, JE=9;
 // Vorschläge (Regel 11): Arbeitsgrenzen je Frage
@@ -40,6 +46,8 @@ function routeZellen(g,r){var N=RS().netz(),P=N.pkt,o=g.rOff[r],n=g.rN[r],S=new 
  for(var k=0;k<n;k++){var a=g.pool[o+(k?k-1:0)],b=g.pool[o+k],ax=P[a*2],ay=P[a*2+1],dx=P[b*2]-ax,dy=P[b*2+1]-ay;if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
   var s=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(ZELLE/2)));
   for(var q=0;q<=s;q++){var x=ax+Math.trunc(dx*q/s),y=ay+Math.trunc(dy*q/s);x=((x%WX)+WX)%WX;if(y<0)y=0;S.add(zk((x/ZELLE)|0,(y/ZELLE)|0))}}
+ var v=g.vk,SLm=v&&v.A?SLV():null;if(SLm&&!SLm.AUS){var K=N.kanten;for(var k2=1;k2<n;k2++){var a2=g.pool[o+k2-1],b2=g.pool[o+k2];   // LW1a: Zellen des echten Laufs dazu (Gerade bleibt als Ersatz)
+  for(var j=N.ab[a2];j<N.ab[a2+1];j++)if(N.zu[j]===b2)SLm.zellenRaster(v.A,v.seed,N.ka[j],ZELLE,ZX,S)}}
  return Array.from(S)}
 function routeRein(g,r){var v=g.vk;if(!v||v.rz[r])return;var L=routeZellen(g,r);v.rz[r]=L;v.kopf[r]=-1;
  for(var i=0;i<L.length;i++){var s=v.zel.get(L[i]);if(!s)v.zel.set(L[i],s=new Set());s.add(r)}}
@@ -48,7 +56,8 @@ function routeRaus(g,r){var v=g.vk;if(!v||!v.rz[r])return;var L=v.rz[r];for(var 
 function rein(g,i){var v=g.vk;if(!v)return;platzWachsen(v,i+1);if(v.drin[i])return;var r=g.ro[i];if(!v.rz[r])routeRein(g,r);
  var h=v.kopf[r];v.nx[i]=h;v.pv[i]=-1;if(h>=0)v.pv[h]=i;v.kopf[r]=i;v.drin[i]=1}
 function raus(g,i){var v=g.vk;if(!v||i>=v.drin.length||!v.drin[i])return;var r=g.ro[i],a=v.pv[i],b=v.nx[i];if(a>=0)v.nx[a]=b;else v.kopf[r]=b;if(b>=0)v.pv[b]=a;v.drin[i]=0}
-function bauen(z){var g=z.rei,S=RS();g.vk=neu(g);for(var r=0;r<g.rKey.length;r++)if(g.rKey[r]>=0&&g.rN[r]>0)routeRein(g,r);
+function bauen(z){var g=z.rei,S=RS();g.vk=neu(g);if(z.wg&&z.wg.ans){g.vk.A=z.wg.ans;g.vk.seed=z.wg.seed>>>0}   // LW1a: Erde für den Straßenlauf
+ for(var r=0;r<g.rKey.length;r++)if(g.rKey[r]>=0&&g.rN[r]>0)routeRein(g,r);
  for(var i=0;i<g.hoch;i++){var s=S._stand(g,i);if(s===S.WARTET||s===S.UNTERWEGS)rein(g,i)}return g.vk}
 
 // ── Banner der Herrschaft (N13d2a): Reich der Heimat (unterste Einheit des Orts → ihr Reich, ein Vasall trägt sein eigenes Reich), Farbe wie auf der Reichskarte ──
@@ -98,7 +107,7 @@ function aufSee(L){if(!L||L.von===L.nach||L.meile)return false;var N=RS().netz()
 // N10b2b2: eigene Trupps (angriffzug.js verkehr, Platz negativ, Merkmal Bit 27) ans Ende der Liste; auch ohne Reisen
 function eigene(z,x0,w,y0,t,out,y1){var AZ=root.AT3ANGRIFFZUG;if(!AZ||!AZ.verkehr||!z.gla)return 0;var E=AZ.verkehr(z,x0,w,y0,y1,t);for(var j=0;j<E.length;j++)out.push(E[j]);return E.length/JE}
 function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[0];if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;o0[0]=eigene(z,x0,w,y0,t,o0,y1);return{n:o0[0],buf:Int32Array.from(o0),zellen:0,arbeit:0}}
- var v=g.vk||bauen(z);if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;
+ var v=g.vk||bauen(z),H=vorschau(z);if(w>WX)w=WX;x0=((Math.floor(x0)%WX)+WX)%WX;if(y0<0)y0=0;
  var cx0=(x0/ZELLE)|0,cxn=Math.floor((x0+w)/ZELLE)-cx0+1,cy0=(y0/ZELLE)|0,cy1=(Math.max(y0,y1)/ZELLE)|0;if(cxn>ZX)cxn=ZX;
  var nz=cxn*(cy1-cy0+1);if(nz>MAX_ZELLEN)return{n:0,buf:new Int32Array(1),zuGross:true,zellen:nz,arbeit:0};
  if(v.st.length<g.rKey.length){var a=new Int32Array(Math.max(g.rKey.length,v.st.length*2));a.set(v.st);v.st=a}
@@ -106,21 +115,22 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
  for(var cy=cy0;cy<=cy1&&!voll;cy++)for(var q=0;q<cxn&&!voll;q++){var R=v.zel.get(zk((cx0+q)%ZX,cy));if(!R)continue;
   R.forEach(function(r){if(voll||v.st[r]===s)return;v.st[r]=s;
    for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if((g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;   // N12b2b: Einkaufskarawanen unten einzeln
-    var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
-    var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
+    var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
+    var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
     out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
  var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
  for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!(g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
-  var L=S.lage(z,i,t);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
-  var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;
+  var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
+  var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
   out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);n++}
  n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
+ var SLm=SLV();if(SLm)SLm.arbeiten();   // LW1a: fehlende Straßenläufe im Zeitanteil nachrechnen (bis dahin die Gerade)
  out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
 
 // ── Auskunft beim Antippen: wer, woher, wohin, warum, wann ──
 function name(z,k,cache){if(cache[k])return cache[k];var O=root.AT3ORTE,ON=root.AT3ORTSNAMEN,n='?';try{if(O&&ON&&z.wg)n=O.roh(z.wg.seed,z.wg.ans,k,ON).name||'?'}catch(x){}return cache[k]=n}
 function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!==kenn)return null;var st=S._stand(g,i);if(st!==S.UNTERWEGS&&st!==S.WARTET)return null;
- var inf=g.info[i],e=null,C={},L=S.lage(z,i,z.tick);
+ var inf=g.info[i],e=null,C={},L=S.lage(z,i,z.tick,vorschau(z));   // LW1a: Lage wie auf der Karte
  if(inf&64&&SO())e=SO().einheit(z,i);else if(inf&32&&RG())e=RG().zustand(z,i);
  var r=g.ro[i],von=g.pool[g.rOff[r]],nach=g.pool[g.rOff[r]+g.rN[r]-1];
  var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS,schiff:aufSee(L)};   // B12: an Bord eines Schiffs
