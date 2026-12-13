@@ -17448,7 +17448,7 @@
   },
   {
    "id": "bk-sode-dach-flach",
-   "version": 1,
+   "version": 2,
    "typ": 1105,
    "kat": "dach",
    "name": "Sod Roof, Flat",
@@ -17457,7 +17457,7 @@
   },
   {
    "id": "bk-sode-dach-flach-a",
-   "version": 1,
+   "version": 2,
    "typ": 1106,
    "kat": "dach",
    "name": "Sod Roof, Flat A",
@@ -17466,7 +17466,7 @@
   },
   {
    "id": "bk-sode-dach-flach-b",
-   "version": 1,
+   "version": 2,
    "typ": 1107,
    "kat": "dach",
    "name": "Sod Roof, Flat B",
@@ -17475,7 +17475,7 @@
   },
   {
    "id": "bk-sode-dach-flach-c",
-   "version": 1,
+   "version": 2,
    "typ": 30009,
    "kat": "dach",
    "name": "Sod Roof, Flat C",
@@ -17484,7 +17484,7 @@
   },
   {
    "id": "bk-sode-dach-flach-d",
-   "version": 1,
+   "version": 2,
    "typ": 1108,
    "kat": "dach",
    "name": "Sod Roof, Flat D",
@@ -17493,7 +17493,7 @@
   },
   {
    "id": "bk-sode-dach-flach-e",
-   "version": 1,
+   "version": 2,
    "typ": 30010,
    "kat": "dach",
    "name": "Sod Roof, Flat E",
@@ -17502,7 +17502,7 @@
   },
   {
    "id": "bk-sode-dach-flach-f",
-   "version": 1,
+   "version": 2,
    "typ": 30011,
    "kat": "dach",
    "name": "Sod Roof, Flat F",
@@ -17781,7 +17781,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach",
-   "version": 1,
+   "version": 2,
    "typ": 30232,
    "kat": "dach",
    "name": "Sod Hall Roof",
@@ -17790,7 +17790,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach-a",
-   "version": 1,
+   "version": 2,
    "typ": 30233,
    "kat": "dach",
    "name": "Sod Hall Roof A",
@@ -17799,7 +17799,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach-b",
-   "version": 1,
+   "version": 2,
    "typ": 30234,
    "kat": "dach",
    "name": "Sod Hall Roof B",
@@ -17808,7 +17808,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach-c",
-   "version": 1,
+   "version": 2,
    "typ": 30235,
    "kat": "dach",
    "name": "Sod Hall Roof C",
@@ -17817,7 +17817,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach-d",
-   "version": 1,
+   "version": 2,
    "typ": 30236,
    "kat": "dach",
    "name": "Sod Hall Roof D",
@@ -17826,7 +17826,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach-e",
-   "version": 1,
+   "version": 2,
    "typ": 30237,
    "kat": "dach",
    "name": "Sod Hall Roof E",
@@ -17835,7 +17835,7 @@
   },
   {
    "id": "bk-sodehalle-dach-flach-f",
-   "version": 1,
+   "version": 2,
    "typ": 30238,
    "kat": "dach",
    "name": "Sod Hall Roof F",
@@ -80670,6 +80670,1302 @@
    "name": "Oloth Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-oloth-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-calloo-vorn",
+   "version": 1,
+   "typ": 42850,
+   "kat": "anlage",
+   "name": "The Lightening Wharf",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-calloo-vorn.json"
+  },
+  {
+   "id": "hauptstadt-calloo-hinten",
+   "version": 1,
+   "typ": 42851,
+   "kat": "anlage",
+   "name": "The Lightening Wharf N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-calloo-hinten.json"
+  },
+  {
+   "id": "hauptstadt-calloo-vorn-i",
+   "version": 1,
+   "typ": 42852,
+   "kat": "anlage",
+   "name": "The Lightening Wharf E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-calloo-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-calloo-hinten-i",
+   "version": 1,
+   "typ": 42853,
+   "kat": "anlage",
+   "name": "The Lightening Wharf W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-calloo-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-calloo-banner-ohne",
+   "version": 1,
+   "typ": 42854,
+   "kat": "anlage",
+   "name": "Calloo Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-calloo-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-calloo-banner-ohne-i",
+   "version": 1,
+   "typ": 42855,
+   "kat": "anlage",
+   "name": "Calloo Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-calloo-banner-ohne-i.json"
+  },
+  {
+   "id": "bk-sodehalle-wand-oben",
+   "version": 1,
+   "typ": 30500,
+   "kat": "wand",
+   "name": "Turf Hall Upper Wall",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-wand-oben.json"
+  },
+  {
+   "id": "bk-sodehalle-wand-oben-a",
+   "version": 1,
+   "typ": 30501,
+   "kat": "wand",
+   "name": "Turf Hall Upper Wall A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-wand-oben-a.json"
+  },
+  {
+   "id": "bk-sodehalle-wand-oben-b",
+   "version": 1,
+   "typ": 30502,
+   "kat": "wand",
+   "name": "Turf Hall Upper Wall B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-wand-oben-b.json"
+  },
+  {
+   "id": "bk-sodehalle-fenster",
+   "version": 1,
+   "typ": 30503,
+   "kat": "wand",
+   "name": "Turf Hall Window",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-fenster.json"
+  },
+  {
+   "id": "bk-sodehalle-fenster-a",
+   "version": 1,
+   "typ": 30504,
+   "kat": "wand",
+   "name": "Turf Hall Window A",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-fenster-a.json"
+  },
+  {
+   "id": "bk-sodehalle-fenster-b",
+   "version": 1,
+   "typ": 30505,
+   "kat": "wand",
+   "name": "Turf Hall Window B",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-fenster-b.json"
+  },
+  {
+   "id": "bk-sodehalle-fenster-c",
+   "version": 1,
+   "typ": 30506,
+   "kat": "wand",
+   "name": "Turf Hall Window C",
+   "status": "uebernommen",
+   "datei": "obj/bk-sodehalle-fenster-c.json"
+  },
+  {
+   "id": "tundra-feldweg",
+   "version": 1,
+   "typ": 30507,
+   "kat": "boden",
+   "name": "Peat Track",
+   "status": "skizze",
+   "datei": "obj/tundra-feldweg.json"
+  },
+  {
+   "id": "tundra-feldweg-a",
+   "version": 1,
+   "typ": 30508,
+   "kat": "boden",
+   "name": "Peat Track, Frozen Puddle",
+   "status": "skizze",
+   "datei": "obj/tundra-feldweg-a.json"
+  },
+  {
+   "id": "tundra-feldweg-b",
+   "version": 1,
+   "typ": 30509,
+   "kat": "boden",
+   "name": "Peat Track, Stony",
+   "status": "skizze",
+   "datei": "obj/tundra-feldweg-b.json"
+  },
+  {
+   "id": "tundra-feldweg-c",
+   "version": 1,
+   "typ": 30510,
+   "kat": "boden",
+   "name": "Peat Track, Red Rag",
+   "status": "skizze",
+   "datei": "obj/tundra-feldweg-c.json"
+  },
+  {
+   "id": "tundra-schlamm",
+   "version": 1,
+   "typ": 30511,
+   "kat": "boden",
+   "name": "Peat Mud",
+   "status": "skizze",
+   "datei": "obj/tundra-schlamm.json"
+  },
+  {
+   "id": "tundra-schlamm-a",
+   "version": 1,
+   "typ": 30512,
+   "kat": "boden",
+   "name": "Peat Mud, Iced Puddle",
+   "status": "skizze",
+   "datei": "obj/tundra-schlamm-a.json"
+  },
+  {
+   "id": "tundra-schlamm-b",
+   "version": 1,
+   "typ": 30513,
+   "kat": "boden",
+   "name": "Peat Mud, Slush",
+   "status": "skizze",
+   "datei": "obj/tundra-schlamm-b.json"
+  },
+  {
+   "id": "tundra-schlamm-c",
+   "version": 1,
+   "typ": 30514,
+   "kat": "boden",
+   "name": "Peat Mud, Tran Stain",
+   "status": "skizze",
+   "datei": "obj/tundra-schlamm-c.json"
+  },
+  {
+   "id": "tundra-schlamm-d",
+   "version": 1,
+   "typ": 30515,
+   "kat": "boden",
+   "name": "Peat Mud, Driftwood Boards",
+   "status": "skizze",
+   "datei": "obj/tundra-schlamm-d.json"
+  },
+  {
+   "id": "tundra-schlamm-e",
+   "version": 1,
+   "typ": 30516,
+   "kat": "boden",
+   "name": "Peat Mud, Hide Scraps",
+   "status": "skizze",
+   "datei": "obj/tundra-schlamm-e.json"
+  },
+  {
+   "id": "tundra-trampel",
+   "version": 1,
+   "typ": 30517,
+   "kat": "boden",
+   "name": "Trampled Moss",
+   "status": "skizze",
+   "datei": "obj/tundra-trampel.json"
+  },
+  {
+   "id": "tundra-trampel-a",
+   "version": 1,
+   "typ": 30518,
+   "kat": "boden",
+   "name": "Trampled Moss, Muddy",
+   "status": "skizze",
+   "datei": "obj/tundra-trampel-a.json"
+  },
+  {
+   "id": "tundra-trampel-b",
+   "version": 1,
+   "typ": 30519,
+   "kat": "boden",
+   "name": "Trampled Moss, Stony",
+   "status": "skizze",
+   "datei": "obj/tundra-trampel-b.json"
+  },
+  {
+   "id": "tundra-trampel-c",
+   "version": 1,
+   "typ": 30520,
+   "kat": "boden",
+   "name": "Trampled Moss, Frozen Steps",
+   "status": "skizze",
+   "datei": "obj/tundra-trampel-c.json"
+  },
+  {
+   "id": "tundra-trampel-d",
+   "version": 1,
+   "typ": 30521,
+   "kat": "boden",
+   "name": "Trampled Moss, Lost Mitten",
+   "status": "skizze",
+   "datei": "obj/tundra-trampel-d.json"
+  },
+  {
+   "id": "tundra-lager",
+   "version": 1,
+   "typ": 30522,
+   "kat": "einrichtung",
+   "name": "Peat Stack and Tran Casks",
+   "status": "uebernommen",
+   "datei": "obj/tundra-lager.json"
+  },
+  {
+   "id": "tundra-lager-a",
+   "version": 1,
+   "typ": 30523,
+   "kat": "einrichtung",
+   "name": "Driftwood Pile",
+   "status": "uebernommen",
+   "datei": "obj/tundra-lager-a.json"
+  },
+  {
+   "id": "tundra-lager-b",
+   "version": 1,
+   "typ": 30524,
+   "kat": "einrichtung",
+   "name": "Tran Casks",
+   "status": "uebernommen",
+   "datei": "obj/tundra-lager-b.json"
+  },
+  {
+   "id": "tundra-lager-c",
+   "version": 1,
+   "typ": 30525,
+   "kat": "einrichtung",
+   "name": "Peat and Hides, Red Rag",
+   "status": "uebernommen",
+   "datei": "obj/tundra-lager-c.json"
+  },
+  {
+   "id": "marktstand-tu-animals",
+   "version": 1,
+   "typ": 30526,
+   "kat": "einrichtung",
+   "name": "Hide Animal Goods Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x1-nord",
+   "version": 1,
+   "typ": 30527,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Double Stall N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x1-ost",
+   "version": 1,
+   "typ": 30528,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Double Stall E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x1-sued",
+   "version": 1,
+   "typ": 30529,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Double Stall S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x1-west",
+   "version": 1,
+   "typ": 30530,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Double Stall W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x2-nord",
+   "version": 1,
+   "typ": 30531,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x2-ost",
+   "version": 1,
+   "typ": 30532,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x2-sued",
+   "version": 1,
+   "typ": 30533,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-animals-2x2-west",
+   "version": 1,
+   "typ": 30534,
+   "kat": "anlage",
+   "name": "Hide Animal Goods Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-animals-a",
+   "version": 1,
+   "typ": 30535,
+   "kat": "einrichtung",
+   "name": "Hide Animal Goods Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-a.json"
+  },
+  {
+   "id": "marktstand-tu-animals-b",
+   "version": 1,
+   "typ": 30536,
+   "kat": "einrichtung",
+   "name": "Hide Animal Goods Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-b.json"
+  },
+  {
+   "id": "marktstand-tu-animals-c",
+   "version": 1,
+   "typ": 30537,
+   "kat": "einrichtung",
+   "name": "Hide Animal Goods Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-animals-c.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies",
+   "version": 1,
+   "typ": 30538,
+   "kat": "einrichtung",
+   "name": "Hide Arena Supply Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x1-nord",
+   "version": 1,
+   "typ": 30539,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Double Stall N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x1-ost",
+   "version": 1,
+   "typ": 30540,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Double Stall E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x1-sued",
+   "version": 1,
+   "typ": 30541,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Double Stall S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x1-west",
+   "version": 1,
+   "typ": 30542,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Double Stall W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x2-nord",
+   "version": 1,
+   "typ": 30543,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x2-ost",
+   "version": 1,
+   "typ": 30544,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x2-sued",
+   "version": 1,
+   "typ": 30545,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-2x2-west",
+   "version": 1,
+   "typ": 30546,
+   "kat": "anlage",
+   "name": "Hide Arena Supply Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-a",
+   "version": 1,
+   "typ": 30547,
+   "kat": "einrichtung",
+   "name": "Hide Arena Supply Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-a.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-b",
+   "version": 1,
+   "typ": 30548,
+   "kat": "einrichtung",
+   "name": "Hide Arena Supply Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-b.json"
+  },
+  {
+   "id": "marktstand-tu-arena-supplies-c",
+   "version": 1,
+   "typ": 30549,
+   "kat": "einrichtung",
+   "name": "Hide Arena Supply Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arena-supplies-c.json"
+  },
+  {
+   "id": "marktstand-tu-arms",
+   "version": 1,
+   "typ": 30550,
+   "kat": "einrichtung",
+   "name": "Hide Arms & Armour Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x1-nord",
+   "version": 1,
+   "typ": 30551,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Double Stall ",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x1-ost",
+   "version": 1,
+   "typ": 30552,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Double Stall ",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x1-sued",
+   "version": 1,
+   "typ": 30553,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Double Stall ",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x1-west",
+   "version": 1,
+   "typ": 30554,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Double Stall ",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x2-nord",
+   "version": 1,
+   "typ": 30555,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x2-ost",
+   "version": 1,
+   "typ": 30556,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x2-sued",
+   "version": 1,
+   "typ": 30557,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-arms-2x2-west",
+   "version": 1,
+   "typ": 30558,
+   "kat": "anlage",
+   "name": "Hide Arms & Armour Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-arms-a",
+   "version": 1,
+   "typ": 30559,
+   "kat": "einrichtung",
+   "name": "Hide Arms & Armour Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-a.json"
+  },
+  {
+   "id": "marktstand-tu-arms-b",
+   "version": 1,
+   "typ": 30560,
+   "kat": "einrichtung",
+   "name": "Hide Arms & Armour Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-b.json"
+  },
+  {
+   "id": "marktstand-tu-arms-c",
+   "version": 1,
+   "typ": 30561,
+   "kat": "einrichtung",
+   "name": "Hide Arms & Armour Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-arms-c.json"
+  },
+  {
+   "id": "marktstand-tu-clothing",
+   "version": 1,
+   "typ": 30562,
+   "kat": "einrichtung",
+   "name": "Hide Clothing Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x1-nord",
+   "version": 1,
+   "typ": 30563,
+   "kat": "anlage",
+   "name": "Hide Clothing Double Stall N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x1-ost",
+   "version": 1,
+   "typ": 30564,
+   "kat": "anlage",
+   "name": "Hide Clothing Double Stall E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x1-sued",
+   "version": 1,
+   "typ": 30565,
+   "kat": "anlage",
+   "name": "Hide Clothing Double Stall S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x1-west",
+   "version": 1,
+   "typ": 30566,
+   "kat": "anlage",
+   "name": "Hide Clothing Double Stall W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x2-nord",
+   "version": 1,
+   "typ": 30567,
+   "kat": "anlage",
+   "name": "Hide Clothing Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x2-ost",
+   "version": 1,
+   "typ": 30568,
+   "kat": "anlage",
+   "name": "Hide Clothing Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x2-sued",
+   "version": 1,
+   "typ": 30569,
+   "kat": "anlage",
+   "name": "Hide Clothing Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-2x2-west",
+   "version": 1,
+   "typ": 30570,
+   "kat": "anlage",
+   "name": "Hide Clothing Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-a",
+   "version": 1,
+   "typ": 30571,
+   "kat": "einrichtung",
+   "name": "Hide Clothing Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-a.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-b",
+   "version": 1,
+   "typ": 30572,
+   "kat": "einrichtung",
+   "name": "Hide Clothing Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-b.json"
+  },
+  {
+   "id": "marktstand-tu-clothing-c",
+   "version": 1,
+   "typ": 30573,
+   "kat": "einrichtung",
+   "name": "Hide Clothing Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-clothing-c.json"
+  },
+  {
+   "id": "marktstand-tu-crops",
+   "version": 1,
+   "typ": 30574,
+   "kat": "einrichtung",
+   "name": "Hide Crops Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x1-nord",
+   "version": 1,
+   "typ": 30575,
+   "kat": "anlage",
+   "name": "Hide Crops Double Stall N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x1-ost",
+   "version": 1,
+   "typ": 30576,
+   "kat": "anlage",
+   "name": "Hide Crops Double Stall E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x1-sued",
+   "version": 1,
+   "typ": 30577,
+   "kat": "anlage",
+   "name": "Hide Crops Double Stall S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x1-west",
+   "version": 1,
+   "typ": 30578,
+   "kat": "anlage",
+   "name": "Hide Crops Double Stall W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x2-nord",
+   "version": 1,
+   "typ": 30579,
+   "kat": "anlage",
+   "name": "Hide Crops Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x2-ost",
+   "version": 1,
+   "typ": 30580,
+   "kat": "anlage",
+   "name": "Hide Crops Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x2-sued",
+   "version": 1,
+   "typ": 30581,
+   "kat": "anlage",
+   "name": "Hide Crops Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-crops-2x2-west",
+   "version": 1,
+   "typ": 30582,
+   "kat": "anlage",
+   "name": "Hide Crops Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-crops-a",
+   "version": 1,
+   "typ": 30583,
+   "kat": "einrichtung",
+   "name": "Hide Crops Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-a.json"
+  },
+  {
+   "id": "marktstand-tu-crops-b",
+   "version": 1,
+   "typ": 30584,
+   "kat": "einrichtung",
+   "name": "Hide Crops Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-b.json"
+  },
+  {
+   "id": "marktstand-tu-crops-c",
+   "version": 1,
+   "typ": 30585,
+   "kat": "einrichtung",
+   "name": "Hide Crops Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-crops-c.json"
+  },
+  {
+   "id": "marktstand-tu-drink",
+   "version": 1,
+   "typ": 30586,
+   "kat": "einrichtung",
+   "name": "Hide Drink Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x1-nord",
+   "version": 1,
+   "typ": 30587,
+   "kat": "anlage",
+   "name": "Hide Drink Double Stall N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x1-ost",
+   "version": 1,
+   "typ": 30588,
+   "kat": "anlage",
+   "name": "Hide Drink Double Stall E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x1-sued",
+   "version": 1,
+   "typ": 30589,
+   "kat": "anlage",
+   "name": "Hide Drink Double Stall S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x1-west",
+   "version": 1,
+   "typ": 30590,
+   "kat": "anlage",
+   "name": "Hide Drink Double Stall W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x2-nord",
+   "version": 1,
+   "typ": 30591,
+   "kat": "anlage",
+   "name": "Hide Drink Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x2-ost",
+   "version": 1,
+   "typ": 30592,
+   "kat": "anlage",
+   "name": "Hide Drink Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x2-sued",
+   "version": 1,
+   "typ": 30593,
+   "kat": "anlage",
+   "name": "Hide Drink Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-drink-2x2-west",
+   "version": 1,
+   "typ": 30594,
+   "kat": "anlage",
+   "name": "Hide Drink Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-drink-a",
+   "version": 1,
+   "typ": 30595,
+   "kat": "einrichtung",
+   "name": "Hide Drink Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-a.json"
+  },
+  {
+   "id": "marktstand-tu-drink-b",
+   "version": 1,
+   "typ": 30596,
+   "kat": "einrichtung",
+   "name": "Hide Drink Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-b.json"
+  },
+  {
+   "id": "marktstand-tu-drink-c",
+   "version": 1,
+   "typ": 30597,
+   "kat": "einrichtung",
+   "name": "Hide Drink Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-drink-c.json"
+  },
+  {
+   "id": "marktstand-tu-exotic",
+   "version": 1,
+   "typ": 30598,
+   "kat": "einrichtung",
+   "name": "Hide Exotic Food Stall",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x1-nord",
+   "version": 1,
+   "typ": 30599,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Double Stall N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x1-nord.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x1-ost",
+   "version": 1,
+   "typ": 30600,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Double Stall E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x1-ost.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x1-sued",
+   "version": 1,
+   "typ": 30601,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Double Stall S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x1-sued.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x1-west",
+   "version": 1,
+   "typ": 30602,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Double Stall W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x1-west.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x2-nord",
+   "version": 1,
+   "typ": 30603,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Market Tent N",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x2-nord.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x2-ost",
+   "version": 1,
+   "typ": 30604,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Market Tent E",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x2-ost.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x2-sued",
+   "version": 1,
+   "typ": 30605,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Market Tent S",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x2-sued.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-2x2-west",
+   "version": 1,
+   "typ": 30606,
+   "kat": "anlage",
+   "name": "Hide Exotic Food Market Tent W",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-2x2-west.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-a",
+   "version": 1,
+   "typ": 30607,
+   "kat": "einrichtung",
+   "name": "Hide Exotic Food Stall B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-a.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-b",
+   "version": 1,
+   "typ": 30608,
+   "kat": "einrichtung",
+   "name": "Hide Exotic Food Stall C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-b.json"
+  },
+  {
+   "id": "marktstand-tu-exotic-c",
+   "version": 1,
+   "typ": 30609,
+   "kat": "einrichtung",
+   "name": "Hide Exotic Food Stall D",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-exotic-c.json"
+  },
+  {
+   "id": "marktstand-tu-food",
+   "version": 1,
+   "typ": 30610,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Food",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-food.json"
+  },
+  {
+   "id": "marktstand-tu-food-a",
+   "version": 1,
+   "typ": 30611,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Food A",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-food-a.json"
+  },
+  {
+   "id": "marktstand-tu-food-b",
+   "version": 1,
+   "typ": 30612,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Food B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-food-b.json"
+  },
+  {
+   "id": "marktstand-tu-food-c",
+   "version": 1,
+   "typ": 30613,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Food C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-food-c.json"
+  },
+  {
+   "id": "marktstand-tu-household",
+   "version": 1,
+   "typ": 30614,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Household",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-household.json"
+  },
+  {
+   "id": "marktstand-tu-household-a",
+   "version": 1,
+   "typ": 30615,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Household A",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-household-a.json"
+  },
+  {
+   "id": "marktstand-tu-household-b",
+   "version": 1,
+   "typ": 30616,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Household B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-household-b.json"
+  },
+  {
+   "id": "marktstand-tu-household-c",
+   "version": 1,
+   "typ": 30617,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Household C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-household-c.json"
+  },
+  {
+   "id": "marktstand-tu-intermediate",
+   "version": 1,
+   "typ": 30618,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Intermediate ",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-intermediate.json"
+  },
+  {
+   "id": "marktstand-tu-intermediate-a",
+   "version": 1,
+   "typ": 30619,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Materials A",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-intermediate-a.json"
+  },
+  {
+   "id": "marktstand-tu-intermediate-b",
+   "version": 1,
+   "typ": 30620,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Materials B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-intermediate-b.json"
+  },
+  {
+   "id": "marktstand-tu-intermediate-c",
+   "version": 1,
+   "typ": 30621,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Materials C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-intermediate-c.json"
+  },
+  {
+   "id": "marktstand-tu-luxury",
+   "version": 1,
+   "typ": 30622,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Luxury",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-luxury.json"
+  },
+  {
+   "id": "marktstand-tu-luxury-a",
+   "version": 1,
+   "typ": 30623,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Luxury A",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-luxury-a.json"
+  },
+  {
+   "id": "marktstand-tu-luxury-b",
+   "version": 1,
+   "typ": 30624,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Luxury B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-luxury-b.json"
+  },
+  {
+   "id": "marktstand-tu-luxury-c",
+   "version": 1,
+   "typ": 30625,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Luxury C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-luxury-c.json"
+  },
+  {
+   "id": "marktstand-tu-raw",
+   "version": 1,
+   "typ": 30626,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Raw Materials",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-raw.json"
+  },
+  {
+   "id": "marktstand-tu-raw-a",
+   "version": 1,
+   "typ": 30627,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Raw Materials",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-raw-a.json"
+  },
+  {
+   "id": "marktstand-tu-raw-b",
+   "version": 1,
+   "typ": 30628,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Raw Materials",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-raw-b.json"
+  },
+  {
+   "id": "marktstand-tu-raw-c",
+   "version": 1,
+   "typ": 30629,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Raw Materials",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-raw-c.json"
+  },
+  {
+   "id": "marktstand-tu-souvenirs",
+   "version": 1,
+   "typ": 30630,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Souvenirs",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-souvenirs.json"
+  },
+  {
+   "id": "marktstand-tu-souvenirs-a",
+   "version": 1,
+   "typ": 30631,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Souvenirs A",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-souvenirs-a.json"
+  },
+  {
+   "id": "marktstand-tu-souvenirs-b",
+   "version": 1,
+   "typ": 30632,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Souvenirs B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-souvenirs-b.json"
+  },
+  {
+   "id": "marktstand-tu-souvenirs-c",
+   "version": 1,
+   "typ": 30633,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Souvenirs C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-souvenirs-c.json"
+  },
+  {
+   "id": "marktstand-tu-vice",
+   "version": 1,
+   "typ": 30634,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Vice",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-vice.json"
+  },
+  {
+   "id": "marktstand-tu-vice-a",
+   "version": 1,
+   "typ": 30635,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Vice A",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-vice-a.json"
+  },
+  {
+   "id": "marktstand-tu-vice-b",
+   "version": 1,
+   "typ": 30636,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Vice B",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-vice-b.json"
+  },
+  {
+   "id": "marktstand-tu-vice-c",
+   "version": 1,
+   "typ": 30637,
+   "kat": "einrichtung",
+   "name": "Hide Market Stall: Vice C",
+   "status": "uebernommen",
+   "datei": "obj/marktstand-tu-vice-c.json"
   }
  ]
 }

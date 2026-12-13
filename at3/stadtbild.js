@@ -92,6 +92,11 @@ var BODEN_MM=(function(){var m='boden-macchia',l=[],z={'-a':[1,4,8,12,16,20,24,2
 // Feldsteinen), Marmorplätze platzM:'tundra-thing' (Thingsteine statt bk-marmor-boden); bodenVar wählt je Feld eine Variante nach Lage (wie grossWahl, ruhig häufig,
 // auffällig selten). satzJe marble:'sodehalle' (Leitgebäude und Grüfte als Sodenhallen), ganz:'tundra' (Tempel-Ganzbild tempel-…-tundra, fehlt es, das gemeinsame).
 // Notausschalter: die Angaben in der Tundra-Zeile entfernen (weg wieder 'boden-erde'). Andere Biome haben keine dieser Angaben und bleiben Byte für Byte gleich.
+// N6c11e (Tundra-Nacharbeit, Thomas 13.12.2026, Zweig claude/at3-n6c11e-tundra, tools/at3-biom-tundra-e.py): feldweg = Boden der Feldwege (Zelle h) statt boden-erde,
+// schlamm = Elendsboden (Zelle e, Erde unter Buden, Auflage Schlamm) statt boden-schlamm-*, beide mit Varianten aus bodenVar; elendSaum (Trampelgürtel) greift jetzt
+// auch mit bodenWahl; lager = Lagerplatz statt lager-platz, markt = Marktstände marktstand-<markt>-* (gedämpfte Häute statt bunter Markisen), hallenG = Geschosse der
+// Leitgebäude im Satz satzJe.marble (Sodenhallen 2 statt 1; biomDinge). Notausschalter: Angaben entfernen bzw. opt.feldweg / opt.schlammBiom / opt.elendSaum /
+// opt.lagerBiom / opt.marktBiom / opt.hallenG:false.
 // N6c9b (Regenwald, Thomas 01.12.2026, Zweig claude/at3-n6c9b-rainforest): dieselben Angaben in der Regenwald-Zeile: weg:'regen-gasse' (Lehmpfad mit Wurzeln und
 // Bambusrosten), platz:'regen-platz' (Rodungsplatz, selten Regenwasser-Zisterne), platzM:'regen-ritual' (Flusssteine), satzJe marble:'langhaus' (Leitgebäude als
 // Langhaus auf Stelzen, bk-langhaus-*), ganz:'regen' (Tempel-Ganzbild mit Ritualbaum). Notausschalter: Angaben in der Regenwald-Zeile entfernen (weg wieder 'boden-erde').
@@ -224,7 +229,7 @@ var BIOME={
   flurBild:{'chicken-coop':'mang-pferch'},zaun:'-pfahl',stadel:{kulturen:['chicken-coop'],ids:['mang-huehnerstall','mang-huehnerstall','mang-huehnerstall-a'],anteil:.6},
   zonen:{raster:7,grenzen:[.42,.6],rang:[12,7,4],arten:[{ruhig:[['mang-salzwiese',4],['mang-salzwiese-a',2],['mang-salzwiese-b',2]],selten:[['mang-salzwiese-c',1/160],['mang-salzwiese-d',1/220]]},
    {ruhig:[['mang-uebergang',3],['mang-uebergang-a',3]],selten:[]},{ruhig:[['mang-schlick',4],['mang-schlick-a',3],['mang-priel',2],['mang-priel-a',2]],selten:[['mang-schlick-b',1/110],['mang-schlick-c',1/160],['mang-schlick-d',1/220],['mang-priel-b',1/120]]}]}},
- tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',satzKlassen:['brick'],satzJe:{marble:'sodehalle'},ganz:'tundra',bilder:'tundra',posten:'tundra',felder:true,flurJe:'tundra',bodenWahl:'tundra',zaun:'-sode',boden:['tundra-moos','tundra-moos-a','tundra-moos-b','tundra-geroell','tundra-geroell-a','tundra-schnee','tundra-schnee-a','tundra-schneerand','tundra-schneerand-a','tundra-moosgeroell','tundra-moosgeroell-a'],weg:'tundra-gasse',platz:'tundra-platz',platzM:'tundra-thing',bodenVar:{'tundra-gasse':{selten:[['a',1/25],['d',1/60],['e',1/90],['f',1/70]],ruhig:[['',6],['b',1],['c',3]]},'tundra-platz':{selten:[['a',1/22],['d',1/100],['e',1/120],['f',1/150]],ruhig:[['',6],['b',1],['c',3]]},'tundra-thing':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]}},baeume:['tundra-zwergbirke','tundra-zwergbirke-a','tundra-zwergbirke','tundra-zwergbirke-a','tundra-zwergbirke-b','fels-block','fels-block','fels-block','fels-block','fels-block'],dichte:.04,feld:'tundra-rueben'},
+ tundra:{klasse:'clay-wood',dach:'flach',wand:ERDE,dachR:GRUEN,satz:'sode',satzKlassen:['brick'],satzJe:{marble:'sodehalle'},ganz:'tundra',bilder:'tundra',posten:'tundra',felder:true,flurJe:'tundra',bodenWahl:'tundra',zaun:'-sode',boden:['tundra-moos','tundra-moos-a','tundra-moos-b','tundra-geroell','tundra-geroell-a','tundra-schnee','tundra-schnee-a','tundra-schneerand','tundra-schneerand-a','tundra-moosgeroell','tundra-moosgeroell-a'],weg:'tundra-gasse',platz:'tundra-platz',platzM:'tundra-thing',bodenVar:{'tundra-gasse':{selten:[['a',1/25],['d',1/60],['e',1/90],['f',1/70]],ruhig:[['',6],['b',1],['c',3]]},'tundra-platz':{selten:[['a',1/22],['d',1/100],['e',1/120],['f',1/150]],ruhig:[['',6],['b',1],['c',3]]},'tundra-thing':{selten:[['b',1/30],['c',1/40]],ruhig:[['',4],['a',2],['d',3]]},'tundra-feldweg':{selten:[['a',1/30],['c',1/90]],ruhig:[['',5],['b',3]]},'tundra-schlamm':{selten:[['a',1/20],['b',1/16],['c',1/16],['e',1/10]],ruhig:[['',5],['d',1.5]]}},feldweg:'tundra-feldweg',schlamm:'tundra-schlamm',elendSaum:{id:'tundra-trampel',weit:3,anteil:[.9,.55,.2],var:[['',5],['a',3],['b',3],['c',1],['d',.15]]},lager:'tundra-lager',markt:'tu',hallenG:2,baeume:['tundra-zwergbirke','tundra-zwergbirke-a','tundra-zwergbirke','tundra-zwergbirke-a','tundra-zwergbirke-b','fels-block','fels-block','fels-block','fels-block','fels-block'],dichte:.04,feld:'tundra-rueben'},
  snow:{klasse:'marble',dach:'flach',posten:'schnee',boden:['boden-fels'],weg:'boden-fels',baeume:['fels-block'],dichte:.03,feld:'boden-fels',nurAussenposten:true}};
 // Baustile der Kulturen (daten/ortsbilder.json, zweite Achse): überschreiben Bauklasse, Dach und Farben; Boden und Pflanzen bleiben vom Biom.
 var STILE={
@@ -276,6 +281,13 @@ function marktId(P,opt){var B=BIO(P);if(!KAI_SATZ||opt&&(opt.marktSatz===false||
 function kaiIds(P){var L=[],k=kaiId(P),m=marktId(P),h=stegHolz(P);if(k)KAI_VAR.ruhig.forEach(function(r){L.push(k+(r[0]?'-'+r[0]:''))});if(m)MKT_BODEN_VAR.ruhig.forEach(function(r){L.push(m+(r[0]?'-'+r[0]:''))});
  if(h)['deck-i','deck-j','rampe-n','rampe-o','rampe-s','rampe-w'].forEach(function(t){L.push('steg-'+h+'-'+t)});return L}
 function wehrFussIds(){return WEHR_IDS.filter(function(i){return WEHR_FUSS_IDS.some(function(f){return i.indexOf(f)===0})}).map(function(i){return i+'-fuss'})}
+// N6c11e (Tundra, Thomas 13.12.2026): Lagerplatz (lager), Marktstände (markt) und Geschosse der Leitgebäude (hallenG, nur Bauten im Satz satzJe.marble des Bioms
+// selbst, nicht eines fremden Baustils) aus BIOME; nach stilDinge, ein Lauf über Dinge und Bauten, der Plan bleibt gleich.
+var HALLE_EIN={temple:1,aqueduct:1,theatre:1};   // bleiben eingeschossig (Ganzbild, Brücke, offene Bühne)
+function biomDinge(P,opt){var B=BIO(P),B0=BIOME[P.biom]||B;opt=opt||{};
+ if(B.lager&&opt.lagerBiom!==false)P.dinge.forEach(function(d){if(d.id==='lager-platz')d.id=B.lager});
+ if(B.markt&&opt.marktBiom!==false)P.dinge.forEach(function(d){if(d.id.indexOf('marktstand-')===0&&d.id.indexOf('marktstand-'+B.markt+'-')!==0)d.id='marktstand-'+B.markt+'-'+d.id.slice(11)});
+ var hs=B0.hallenG&&opt.hallenG!==false&&B0.satzJe&&B0.satzJe.marble;if(hs)P.bauten.forEach(function(b){if(b.satz===hs&&MARMOR[b.id]&&!HALLE_EIN[b.id]&&(b.g|0)<B0.hallenG&&Math.min(b.w,b.h)>=2&&(P.g|0)>=MAUER_AB)b.g=B0.hallenG})}
 function stilDinge(P){var S=P.stil&&STILE[P.stil];if(!S||!S.von)return;var hs=BIO(P).satz;if(hs)P.bauten.forEach(function(b){if(b.rolle==='hof'&&!b.hv&&!b.satz)b.satz=hs});if(!S.satz)return;if(S.gmax)P.bauten.forEach(function(b){if(b.satz&&b.g>S.gmax)b.g=S.gmax});if(S.lager)P.dinge.forEach(function(d){if(d.id==='lager-platz')d.id=S.lager})}
 var KULTUR_STIL=true,STIL_KEYS=['satz','satzKlassen','satzJe','ganz','wehr'],STIL_FORM=['klasse','dach','wand','dachR'],STIL_B={};
 function stilBiom(biom,stil){var S=stil&&STILE[stil],B=BIOME[biom];if(!S||!S.von||!B||!BIOME[S.von]||(S.von===biom&&!S.satz))return B;var k=biom+'|'+stil,M=STIL_B[k];if(M)return M;
@@ -1218,7 +1230,7 @@ function plan0(opt){
  if(P.flur&&P.flur.fehlt>0&&(opt.flurV|0)<3&&!flurGedeckelt)return plan0(Object.assign({},opt,{flurV:(opt.flurV|0)+1}));
  var anz=P.flur&&P.flur.natur&&P.flur.anschluss;if(anz&&anz.randNoetig&&!anz.randFrei){var P3=plan0(Object.assign({},opt,{flurNatur:false}));if(P3&&P3.flur){P3.flur.naturAus=2;return P3}}   // N7a5c: ohne Feldweg zum Bildrand, wo Weltstraßen andocken müssen: Flur wie vorher
  if(P.flur&&P.flur.fehlt>0&&opt.flurNatur!==false){var P2=plan0(Object.assign({},opt,{flurNatur:false,flurV:0}));if(P2&&P2.flur&&P2.flur.fehlt<P.flur.fehlt){P2.flur.naturAus=1;return P2}}   // N7a5c: reicht der Platz nicht, Flur wie vorher
- stilDinge(P);P.dinge.forEach(function(d){d.id=dingWahl(d.id,d.i,d.j)});
+ stilDinge(P);biomDinge(P,opt);P.dinge.forEach(function(d){d.id=dingWahl(d.id,d.i,d.j)});
  return P}
 // N6b3c1 Forum (Thomas 23.11.2026): begehbarer Marmorplatz mit Säulenhallen 2 tief an 3 Seiten (außen Läden, gesperrt; innen Säulengang, begehbar), die 4. Seite
 // offen zur Straße (am liebsten zur Hauptstraße), Rednerbühne 4 × 2 mittig vor der hinteren Halle, Reiterstandbild 2 × 2 auf der Achse mitten im freien Platz.
@@ -1424,6 +1436,7 @@ HAUPTSTADT.ilvar={bild:'hauptstadt-ilvar'};   // N6f13 Frostbitten Senate of Ilv
 HAUPTSTADT.hesk={bild:'hauptstadt-hesk'};   // N6f20 Cloudspire Cloisters of Hesk
 HAUPTSTADT.durrak={bild:'hauptstadt-durrak'};   // N6f19 Quarry Thanes of Durrak
 HAUPTSTADT.oloth={bild:'hauptstadt-oloth'};   // N6f16 Verdant Ziggurats of Oloth
+HAUPTSTADT.calloo={bild:'hauptstadt-calloo'};   // N6f18 Rootwalker Free Ports of Calloo
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;
@@ -2715,7 +2728,7 @@ function wehrNachbarn(P,i,j,e){var W=P.W,w=P.wehr,X=wehrIndex(P),k=j*W+i,r=[],H=
   if(e==='gang'&&X.fuss[k])r.push({i:X.fuss[k][0],j:X.fuss[k][1],e:'boden'})}
  return r}
 // Fassungen loser Dinge (Thomas 22.11.2026): Lagerplatz in 6 Fassungen, nach Lage gewürfelt. 16 Plätze: Grundbild 4×, ruhige a/b/c je 3×, schwarzhumorige d 2×, e 1×.
-var DING_VAR={'lager-platz':'0000aaabbbcccdde','lager-zelt':'000aaabbbcccddde'};
+var DING_VAR={'lager-platz':'0000aaabbbcccdde','lager-zelt':'000aaabbbcccddde','tundra-lager':'00000aaaabbbbc'};   // N6c11e tundra-lager
 function dingWahl(id,i,j){var v=DING_VAR[id];if(!v)return id;var c=v.charAt(Math.floor(rausch(i,j,hashT(id))*v.length));return c==='0'?id:id+'-'+c}
 var WOHN={townhouse:1,domus:1,villa:1,palazzo:1,tenement:1,cottage:1};
 // N6b2c3 (Thomas 22.11.2026): Stinktor (stinkendes Gewerbe, Elendsbuden als wilder Haufen an der Mauer) und Gräberstraße wie die Via Appia (Bestatter, Grabhäuschen
@@ -3557,6 +3570,7 @@ function elendSaumWahl(P,ES,i,j){var W=P.W;if(i<0||j<0||i>=W||j>=W)return null;v
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['laub-trampel'+v]=7});   // N6c2d Laubwald: Wiese (12) franst über den Trampelgürtel, der über den Schlamm
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['sumpf-trampel'+v]=7});   // N6c8d Sumpf: Gras (12) franst über den Trampelgürtel
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['regen-trampel'+v]=7});
+['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['tundra-trampel'+v]=7});['','-a','-b','-c'].forEach(function(v){SAUM_RANG['tundra-feldweg'+v]=4});['','-a','-b','-c','-d','-e'].forEach(function(v){SAUM_RANG['tundra-schlamm'+v]=4});   // N6c11e Tundra: Moos (12) franst über Trampel, Trampel über Schlamm und Feldweg
 ['','-a','-b','-c','-d'].forEach(function(v){SAUM_RANG['savanne-trampel'+v]=7});   // N6c5d1 Savanne: Gras (12) franst über den Trampelgürtel   // N6c9d Regenwald: Lichtungsgras (12) franst über den Trampelgürtel
 function budenBild(P,opt){var B=BIO(P);if(!elendAn(B)||(opt&&opt.budenbild===false))return;var s=P.seed>>>0;P.schlamm=true;
  P.bauten.forEach(function(b){if(b.rolle==='shack'&&b.tuer&&b.w<=3&&b.h<=3){b.bv=budeVariante(b.i,b.j,s,B.bilder&&(B.budeBilder||B.bilder));if(B.bilder)b.bk=B.budeBilder||B.bilder;if(opt&&opt.drogenbude===false)return;
@@ -3835,19 +3849,21 @@ function elemente(P,hole,opt){opt=opt||{};var SN=schneeAn(opt),hole0=hole;if(SN)
  var FJ=!!(B.feldJe&&opt.feldJe!==false),ZN=B.zonen&&opt.zonen!==false?B.zonen:null;   // N6c4c Gebirge: eigene Feldbilder, Naturboden in Zonen
  var BW=null;if(opt.bru&&P.flussbr){BW=new Uint8Array(W*W);for(var bt=0;bt+4<P.flussbr.st.length;bt+=5)if(P.flussbr.st[bt+2]&512)BW[P.flussbr.st[bt+1]*W+P.flussbr.st[bt]]=1}   // N11b5b: unter der hohen Brücke fließt der Fluss (wie die Karte)
  var KAI0=kaiId(P,opt),MKT0=marktId(P,opt),STH=stegHolz(P,opt);   // N6e6d1
+ var BFW=B.feldweg&&opt.feldweg!==false?B.feldweg:null,BSL=B.schlamm&&opt.schlammBiom!==false?B.schlamm:null,bvw=function(id,i,j){return BV&&BV[id]?bodenVarWahl(BV[id],id,i,j,P.seed|0):id};   // N6c11e Tundra
  var BUF=budeFelder(P),bodenId=function(i,j){var innen=i>=0&&j>=0&&i<W&&j<W,c=innen?P.zellen.charAt(j*W+i):'g';if(BW&&innen&&BW[j*W+i])return flussWahl(i,j,P.seed);if(c==='x'&&P.grube&&innen)return grubeId(P,i,j);   // N6b5b3 Müllgrube
-  if(BUF&&innen&&c==='g'&&BUF[j*W+i])c='e';if(c==='e'&&P.schlamm&&innen)return schlammWahl(i,j,P.seed>>>0);   // N6b5a Erde unter Buden, Schlammböden
+  if(BUF&&innen&&c==='g'&&BUF[j*W+i])c='e';if(c==='e'&&innen&&BSL)return bvw(BSL,i,j);if(c==='e'&&P.schlamm&&innen)return schlammWahl(i,j,P.seed>>>0);   // N6b5a Erde unter Buden, Schlammböden
   if(innen&&(c==='q'&&KAI0||c==='o'&&MKT0)){var kv=c==='q'?KAI0:MKT0,kw=bodenVarWahl(c==='q'?KAI_VAR:MKT_BODEN_VAR,kv,i,j,P.seed|0);if(hole(kw))return kw;if(hole(kv))return kv}   // N6e6d1 Kai und Markt je Bauweise
- if(PK&&innen){var pc=PK[j*W+i];if(pc){if(pc===2)return 'pflaster-basalt-a';if(pc===3)return 'pflaster-basalt-b';return pflasterWahl(pc===1?'basalt':pc===4?'gasse':pc===5?'platz':'marmor',i,j,P.seed|0)}}
+  if(PK&&innen){var pc=PK[j*W+i];if(pc){if(pc===2)return 'pflaster-basalt-a';if(pc===3)return 'pflaster-basalt-b';return pflasterWahl(pc===1?'basalt':pc===4?'gasse':pc===5?'platz':'marmor',i,j,P.seed|0)}}
   if(UL){if(innen&&(c==='f'||c==='p')){var uf=umlandFeld(P,UL,i,j);if(uf)return uf}if(c==='g'||c==='u'||c==='v')return umlandBoden(P,UL,c,i,j,BUF)}   // N6c7c Küste (N6c7d: BUF für den Trampelrand)
-  if(c==='g'){if(FB&&innen&&(P.dauer||B.hainJe||B.flurG)){var fh=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fh)return fh}if(ZN){if(B.elendSaum&&P.schlamm&&opt.elendSaum!==false){var es0=elendSaumWahl(P,B.elendSaum,i,j);if(es0)return es0}return zonenWahl(ZN,i,j,P.seed|0)}   /* N6c4d: Trampelgürtel auch mit Zonen (nur Gebirge hat zonen) */ if(B.bodenWahl&&BODEN_WAHL[B.bodenWahl]&&opt.bodenWahl!==false)return BODEN_WAHL[B.bodenWahl](i,j,P.seed|0);   // N6c11c
+  if(c==='g'){if(FB&&innen&&(P.dauer||B.hainJe||B.flurG)){var fh=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fh)return fh}if(ZN){if(B.elendSaum&&P.schlamm&&opt.elendSaum!==false){var es0=elendSaumWahl(P,B.elendSaum,i,j);if(es0)return es0}return zonenWahl(ZN,i,j,P.seed|0)}   /* N6c4d: Trampelgürtel auch mit Zonen (nur Gebirge hat zonen) */ if(B.bodenWahl&&BODEN_WAHL[B.bodenWahl]&&opt.bodenWahl!==false){if(B.elendSaum&&P.schlamm&&opt.elendSaum!==false){var es1=elendSaumWahl(P,B.elendSaum,i,j);if(es1)return es1}return BODEN_WAHL[B.bodenWahl](i,j,P.seed|0)}   // N6c11c (N6c11e: Trampelgürtel vor bodenWahl)
   if(B.elendSaum&&P.schlamm&&opt.elendSaum!==false){var es=elendSaumWahl(P,B.elendSaum,i,j);if(es)return es}   // N6c1d Grasland: zertrampelter Gürtel ums Elendsviertel
   if(B.oaseRand&&opt.oaseRand!==false&&opt.feldbild!==false){var orw=oaseRandWahl(P,B.oaseRand,i,j);if(orw)return orw}   // N6c3c Wüste: weicher Übergang Sand–Oase
   var l=B.boden;return l[Math.floor(rausch(i,j,P.seed+1)*l.length*(l.length>1?.75:1))%l.length]}
   if(FB&&innen&&(c==='f'||c==='p')){var fb=FJ?feldJeBild(P,B,i,j):feldBild(P,i,j);if(fb)return fb}   // N6b4c1 (Hainboden N6b4c2 oben bei 'g')
-  if(P.matsch&&innen&&P.matsch.charAt(j*W+i)==='1')return schlammWahl(i,j,P.seed>>>0);   // Auflage Schlamm
+  if(P.matsch&&innen&&P.matsch.charAt(j*W+i)==='1')return BSL?bvw(BSL,i,j):schlammWahl(i,j,P.seed>>>0);   // Auflage Schlamm
   if(GP&&innen){var gp=c==='o'||(c==='q'&&GP.q!==false)?GP.o:c==='m'?GP.m:null;if(gp)return grossWahl(gp,i,j,P.seed|0)}   // N6c4 Gebirge ab Marktflecken
   if(BV){if(c==='s'&&BV[B.weg])return bodenVarWahl(BV[B.weg],B.weg,i,j,P.seed|0);if(c==='o'&&BV[weg])return bodenVarWahl(BV[weg],weg,i,j,P.seed|0);if(c==='m'&&B.platzM)return BV[B.platzM]?bodenVarWahl(BV[B.platzM],B.platzM,i,j,P.seed|0):B.platzM}   // N6c11b Tundra
+  if(c==='h'&&BFW)return bvw(BFW,i,j);   // N6c11e Feldweg im Biom
   if(c==='s')return B.gasse&&opt.gasse!==false?grossWahl(B.gasse,i,j,P.seed|0):B.weg;if(c==='o')return weg;if(c==='f'||c==='k'){if(BV&&P.feld&&BV[P.feld]&&opt.bodenVar!==false)return bodenVarWahl(BV[P.feld],P.feld,i,j,P.seed|0);return P.feld||'bk-feld'}   /* N6c6d: Gartenvarianten (nur Biome mit bodenVar für ihr feld) */ if(c==='w')return flussWahl(i,j,P.seed);if(c==='q')return weg;if(c==='y')return flussWahl(i,j,P.seed);if(c==='u')return 'boden-sand';if(c==='n'||c==='r')return flussWahl(i,j,P.seed);if(c==='v')return 'boden-sand';return BODEN_ID[c]||'boden-gras'};   // N7a5a2 n, v, r: in der Welt malt der Ort dort nichts (ortsflaeche.js), nur im Editorbild
  // N6b4b3 Säume: Rang des eigenen Bodens, höherrangige Nachbarn gleicher Höhe (Burgberg-Felder nicht) hängen ihren Saum an (e.su = [[Nachbarbild, Kante, Variante], …])
  if(SN){var bod0=bodenId;bodenId=function(i,j){var id=bod0(i,j),c=i>=0&&j>=0&&i<W&&j<W?P.zellen.charAt(j*W+i):'g',w=schneeWahl(P,c,i,j);return w?id+'|s'+w:id}}   // Schnee-Auflage: Boden mit Schnee
