@@ -22,6 +22,7 @@ AT3ED.menue('kampf',function(el){
    ['block-editor.html','Block-Editor','Blocken und Paraden im echten 1-gegen-1-Kampf'],
    ['gang-editor.html','Gang-Editor','Gangarten mit echten Figuren'],
    ['koennen-editor.html','Könnensstufen-Editor','Hieb in 10 Könnensstufen mit Varianten und Abweichungen: alle Stufen im Vergleich, zwei groß, echter Kampf mit Nahaufnahmen im Gleichlauf (KS1)'],
+   ['koennen-messung.html','Könnensstufen-Messung','KS0: feste Kämpfe 10/20/50 je Seite, Feld, nah und mit Nahaufnahmen; Figurenzeit, Bildzeit, langsame Bilder, Speicher; auch fürs Handy (Ergebnis kopieren)'],
    ['sturz-editor.html','Sturz-Editor','Stürze und Umfallen'],
    ['todes-editor.html','Todes-Editor','Wie gestorben wird, im echten Arenakampf'],
    ['at3/buehne-probe.html','Bühnen-Probe (Theater)','Vorstellungen im Theater des Parks hintereinander, jede Wiederholung in anderer Fassung: Hinrichtung mit fliegendem Kopf, Tragödie, Komödie, Blut und faules Obst (N12i2b)'],
