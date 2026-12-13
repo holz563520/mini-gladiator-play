@@ -81966,6 +81966,60 @@
    "name": "Hide Market Stall: Vice C",
    "status": "uebernommen",
    "datei": "obj/marktstand-tu-vice-c.json"
+  },
+  {
+   "id": "hauptstadt-pellucar-vorn",
+   "version": 1,
+   "typ": 42800,
+   "kat": "anlage",
+   "name": "Hall of the Purple Ledger",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-pellucar-vorn.json"
+  },
+  {
+   "id": "hauptstadt-pellucar-hinten",
+   "version": 1,
+   "typ": 42801,
+   "kat": "anlage",
+   "name": "Hall of the Purple Ledger N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-pellucar-hinten.json"
+  },
+  {
+   "id": "hauptstadt-pellucar-vorn-i",
+   "version": 1,
+   "typ": 42802,
+   "kat": "anlage",
+   "name": "Hall of the Purple Ledger E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-pellucar-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-pellucar-hinten-i",
+   "version": 1,
+   "typ": 42803,
+   "kat": "anlage",
+   "name": "Hall of the Purple Ledger W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-pellucar-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-pellucar-banner-ohne",
+   "version": 1,
+   "typ": 42804,
+   "kat": "anlage",
+   "name": "Pellucar Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-pellucar-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-pellucar-banner-ohne-i",
+   "version": 1,
+   "typ": 42805,
+   "kat": "anlage",
+   "name": "Pellucar Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-pellucar-banner-ohne-i.json"
   }
  ]
 }

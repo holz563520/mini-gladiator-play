@@ -1437,6 +1437,7 @@ HAUPTSTADT.hesk={bild:'hauptstadt-hesk'};   // N6f20 Cloudspire Cloisters of Hes
 HAUPTSTADT.durrak={bild:'hauptstadt-durrak'};   // N6f19 Quarry Thanes of Durrak
 HAUPTSTADT.oloth={bild:'hauptstadt-oloth'};   // N6f16 Verdant Ziggurats of Oloth
 HAUPTSTADT.calloo={bild:'hauptstadt-calloo'};   // N6f18 Rootwalker Free Ports of Calloo
+HAUPTSTADT.pellucar={bild:'hauptstadt-pellucar'};   // N6f17 Dyewood Guilds of Pellucar
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;
