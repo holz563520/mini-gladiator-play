@@ -30,7 +30,7 @@ const DEF={
  skillMix:.5     // Stufe aus Hiebtechnik (moves.slash) und Waffenbeherrschung: Anteil Hiebtechnik
 };
 const P={...DEF};
-const SUB=['hoch','flach','tief'],DIR=['Vorhand','Rückhand','waagerecht'];
+const SUB=['hoch','flach','tief'],DIR=['Vorhand schräg von oben','Rückhand von unten','von oben nach vorn'];
 const NAMES=['','Tölpel','Grünschnabel','Rekrut','Lehrling','Kämpfer','Geübter','Veteran','Klinge','Meister','Legende'];
 const KS=M.skillMoves={P,DEF,SUB,DIR,NAMES,active:false,stats:{swings:0,own:0,up:0,down:0}};
 
@@ -63,27 +63,35 @@ KS.pose=(a,w,o,mainHand,offHand,weaponAngle)=>{
  const C=track(a);if(!C||!(isWind||isSwing))return null;
  const s=(C.lv-1)/9,b=1-s,lift=[6,0,-5][C.sub],shift=[-.18,0,.16][C.sub],offK=o.shield?.4:1;
  let mh={...mainHand},oh={...offHand},ang=weaponAngle;
+ // Bogen des bisherigen Hiebs je Richtung (wie arena.js): Vorhand von hinten oben nach vorn unten, Rückhand von unten
+ // nach oben zurück, waagerecht von vorn oben nach unten. sg = Laufrichtung des Bogens.
+ const v=a.attackVariant|0,sg=v===1?-1:1,arcOf=q=>v===1?1.2-q*3.2:v===2?-1.2+q*2.4:-2.1+q*3.2;
+ const ch=o.chest||{x:0,y:-50},onArc=(t,R)=>({x:ch.x+Math.cos(t)*24*R,y:ch.y+Math.sin(t)*22*R});
+ // Anfänger holen weiter gegen die Schlagrichtung aus, Könner nur wenig (Hand bleibt hinter dem Kopf, nicht davor)
+ const back=-sg*(.55*b-.08*s)+shift,startR=1+.16*b-.04*s;
  if(isWind){
-  // Ausholen: Anfänger zögern, holen weit und hoch aus und reißen dann; Könner holen kurz und ruhig aus
+  // Ausholen: von der Deckung an den Anfang des eigenen Bogens (so geht das Ausholen ohne Sprung in den Schlag über);
+  // Anfänger zögern und reißen dann, Könner gleichmäßig und ruhig
   const p=cl(o.wind,0,1),pw=b>s?Math.pow(p,1+.7*b):1-Math.pow(1-p,1+.6*s);
-  const base={x:14-pw*24,y:-48-pw*16},baseA=-1.1-pw*1.1;
-  mh.x=base.x+(mainHand.x-(14-p*24));mh.y=base.y+(mainHand.y-(-48-p*16));ang=baseA+(weaponAngle-(-1.1-p*1.1));
-  mh.x+=-(11*b-5*s)*pw;mh.y+=-(9*b+lift-4*s)*pw+Math.sin(pw*PI*3+C.ph)*2.6*b*pw;
-  ang+=(-.5*b+.18*s+shift*.6)*pw;
-  // freie Hand: Anfänger rudert mit, Könner hält sie vor der Brust
+  const g=o.guard,g0=g?{x:g.main.x,y:g.main.y}:{x:14,y:-48},ga=g?g.angle:-1.1;
+  const t0=arcOf(0)+back,T=onArc(t0,startR),tA=t0+.2-sg*.3*b;
+  // Weg nicht gerade, sondern leicht gewölbt (Hand hebt über die Schulter)
+  const bow=Math.sin(pw*PI)*(6+5*b);
+  mh.x=g0.x+(T.x-g0.x)*pw;mh.y=g0.y+(T.y-lift-g0.y)*pw-bow+Math.sin(pw*PI*3+C.ph)*2.4*b*pw*(1-pw);
+  ang=ga+Math.atan2(Math.sin(tA-ga),Math.cos(tA-ga))*pw;
+  // freie Hand: Anfänger rudert zur Gegenseite, Könner hält sie vor der Brust (Gegengewicht beim Ausholen)
   oh.x+=(-9*b*pw)*offK;oh.y+=(-7*b*pw)*offK;
   if(!o.shield){oh.x+=(8-oh.x)*.55*s;oh.y+=(-50-oh.y)*.55*s;}
  }else{
   const q=cl(o.swing,0,1),c=P.contact,f=cl((Math.abs(q-c)-P.exact)/P.fade,0,1),fs=f*f*(3-2*f),pre=q<c;
-  // Bogen: Anfänger weit und ausladend, Könner eng am Körper
-  const ch=o.chest||{x:0,y:-45},dx=mh.x-ch.x,dy=mh.y-ch.y,d=Math.max(1,Math.hypot(dx,dy)),rad=(7*b-3*s)*fs;
-  mh.x+=dx/d*rad;mh.y+=dy/d*rad+lift*.4*fs;
-  if(pre){ang+=(-.42*b+shift)*fs;}
-  else{
-   // Nachschwung: Anfänger schlagen durch und kippen nach, Könner fangen die Waffe ab und sind gleich wieder in Deckung
-   ang+=(.6*b-.2*s+shift*.5)*fs;mh.x+=10*b*fs;mh.y+=12*b*fs;
-   const g=o.guard;if(g){const k=.6*s*fs;mh.x+=(g.main.x-mh.x)*k;mh.y+=(g.main.y-mh.y)*k;ang+=Math.atan2(Math.sin(g.angle-ang),Math.cos(g.angle-ang))*k;}
-  }
+  const t=arcOf(q);
+  // vor dem Treffer: vom weiten Ausholpunkt in den Bogen; danach: Anfänger schlagen durch, Könner bremsen ab
+  const off=pre?back*fs:(sg*(.6*b-.25*s)+shift*.5)*fs,R=1+(pre?(startR-1):(.12*b-.06*s))*fs;
+  const H=onArc(t+off,R),H0=onArc(t,1);
+  mh.x+=H.x-H0.x;mh.y+=H.y-H0.y-lift*.5*fs*(pre?1:.3);
+  // Klinge: vor dem Treffer hängt sie bei Anfängern nach, danach schnellt sie über
+  ang+=off+(pre?-sg*.32*b:sg*.28*b)*fs;
+  if(!pre){mh.y+=8*b*fs;const g=o.guard;if(g){const k=.62*s*fs;mh.x+=(g.main.x-mh.x)*k;mh.y+=(g.main.y-mh.y)*k;ang+=Math.atan2(Math.sin(g.angle-ang),Math.cos(g.angle-ang))*k;}}
   oh.x+=(-10*b*fs)*offK;oh.y+=(pre?-4:7)*b*fs*offK;
   if(!o.shield){oh.x+=(8-oh.x)*.5*s*fs;oh.y+=(-50-oh.y)*.5*s*fs;}
  }
@@ -93,7 +101,7 @@ KS.pose=(a,w,o,mainHand,offHand,weaponAngle)=>{
 // ---------------------------------------------------------------- Rumpf (figureMotion): Anfänger werfen sich hinein
 KS.motion=(a,w,m)=>{
  if(!m.enabled||!KS.applies(a,w))return m;const C=track(a);if(!C||!((a.wind>0&&a.technique==='slash')||(a.swing>0&&a.swingKind==='slash')))return m;
- const s=(C.lv-1)/9,b=1-s,k=.72+.75*b;
+ const s=(C.lv-1)/9,b=1-s,k=.85+.6*b;
  let post=0;if(a.swing>0){const q=m.swing,c=P.contact;post=q>c?Math.sin(cl((q-c)/(1-c),0,1)*PI):0;}
  m.lean=m.lean*k+post*5*b;m.tilt=m.tilt*k+post*.05*b;m.head+=post*1.6*b-(a.wind>0?m.load*.8*b:0);
  return m;
