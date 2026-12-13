@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich): echte Figuren (sim.js + arena.js über
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich, KS3 Überkopfschlag): echte Figuren (sim.js + arena.js über
 // den Benchmark, isolierte Kopie, kein Speichern) mit eingeschaltetem koennen-stufen.js (M.skillMoves.active).
 // Vergleich: 10 gesteuerte Figuren (a.puppet.hold) hauen im Gleichtakt, je eine Stufe; oder zwei Stufen groß.
 // Echter Kampf: 1 gegen 1 mit der Spiel-KI, Stufe je Seite, Nahaufnahmen wie im Spiel, Gleichlauf-Prüfung.
@@ -41,10 +41,14 @@ for(const id of ['fL','fR'])$(id).addEventListener('input',()=>{$(id+'v').textCo
 $('again').onclick=()=>restart();
 
 // ---------------------------------------------------------------- Nahaufnahmen wie im Spiel, auf eigener Fläche
-const cuv=$('cuCv');let shotOn=false,shotT0=0,shotBT=0,lastImpact=null,syncRows=0;
+const cuv=$('cuCv');let shotOn=false,shotT0=0,shotBT=0,lastImpact=null,lastOther=null,syncRows=0;
 IS.config.host=()=>mode==='fight'?cuv:null;
 IS.config.onShot=(on,o)=>{shotOn=on;$('cuWrap').style.display=on?'':'none';if(!on||!S.battle)return;
  shotT0=performance.now();shotBT=S.battle.time;const L=lastImpact;
+ // spätere Aufnahme (Sturz, Tod, Blutverlust zeigt die verursachende Wunde noch einmal, injury-shots.js fresh:false): kein Trefferbild
+ if(o&&o.fresh===false||o?.fall||['collapse','death'].includes(o?.kind)){log(`<span class="leise">Folgebild (Sturz/Tod zeigt die Ursache)</span> (${o?.injury||o?.kind||''}) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}
+ // jüngster Treffer auf dieses Opfer kam von einer anderen Bewegung (z. B. Abstechen am Boden): nicht diesem Schlag zuordnen
+ const LO=lastOther;if(LO&&LO.v===o?.g&&(!L||L.v!==o?.g||LO.t>=L.t)){log(`<span class="leise">Nahaufnahme nach anderer Bewegung</span> (${LO.kind}, ${o?.injury||o?.kind||''}) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}
  if(!L||L.v!==o?.g){log(`<span class="warn">Nahaufnahme ohne eigenen Hieb davor</span> (${o?.injury||o?.kind||'?'}) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}
  if(L.used){log(`<span class="leise">Folgebild zum selben Treffer</span> (${o?.injury||o?.kind||''}) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}L.used=true;
  const dt=shotBT-L.t,ph=L.phase,off=L.weight;
@@ -52,15 +56,16 @@ IS.config.onShot=(on,o)=>{shotOn=on;$('cuWrap').style.display=on?'':'none';if(!o
   log(`<b>${L.side}</b> ${L.lvTxt} · Treffer ${L.t.toFixed(2)} s · Nahaufnahme ${shotBT.toFixed(2)} s <span class="${Math.abs(dt)<.05?'ok':'bad'}">(Δ ${dt.toFixed(2)} s)</span> · Phase im Treffer ${Math.round(ph*100)} % · Abweichung von bisher <span class="${off<.02?'ok':'bad'}">${Math.round(off*100)} %</span> · Kampf steht im Treffer <span class="${stood?'ok':'bad'}">${stood?'ja':'nein'}</span> · ${o.kind==='through'?'Durchstich (danach Durchstoß wie bisher gezeichnet) · ':''}${o.injury||o.kind||''}`);},140);};
 // Treffer in der Kampfrechnung: wer, wann, in welcher Phase der Hieb gezeichnet wird
 const R=M.combatResponses,origImpact=R.impact;
-R.impact=(a,b,d,p,w,part)=>{origImpact(a,b,d,p,w,part);const bt=S.battle;if(!bt||mode!=='fight'||!a||a.swingKind!==mv())return;
+R.impact=(a,b,d,p,w,part)=>{origImpact(a,b,d,p,w,part);const bt=S.battle;if(!bt||mode!=='fight'||!a)return;
+ if(a.swingKind!==mv()){lastOther={v:b?.g,t:bt.time,kind:a.swingKind||a.technique||'?'};return;}
  const raw=a.swing>0?cl(1-a.swing/(a.swingMax||.3),0,1):.55,ph=strikePhase(raw),f=cl((Math.abs(ph-KS.P.contact)-KS.P.exact)/KS.P.fade,0,1),C=KS.current(a);
  lastImpact={v:b.g,t:bt.time,phase:ph,weight:f*f*(3-2*f),side:a.team?'rechts':'links',lvTxt:C?KS.describe(C):'bisher'};};
 const logBox=$('log');function log(h){const d=document.createElement('div');d.className='row';d.innerHTML=h;logBox.prepend(d);syncRows++;while(logBox.children.length>16)logBox.lastChild.remove();}
 
 // ---------------------------------------------------------------- Aufbau
 let figs=[],foes=[];
-function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[mv()==='thrust'?'wThrust':'wSlash']=3;M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
-function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;$('cuWrap').style.display='none';
+function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead'}[mv()]||'wSlash']=3;M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
+function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;lastOther=null;$('cuWrap').style.display='none';
  for(const [id,m] of [['mAll','all'],['mTwo','two'],['mFight','fight']])$(id).classList.toggle('on',mode===m);
  $('pTwo').style.display=mode==='two'?'':'none';$('pFight').style.display=mode==='fight'?'':'none';
  $('modeNote').textContent=mode==='all'?`Oben Stufe 1–5, unten 6–10, alle gleiche Person, gleiche Waffe, gleicher Takt (${MOV().name}). Abweichungen zeigt die gelbe Zahl über dem Kopf.`:mode==='two'?`Zwei Stufen untereinander, gleiche Person, gleicher Takt. „bisher“ ist der ${MOV().name} ohne Könnensstufen.`:'1 gegen 1 mit der Spiel-KI. Nahaufnahmen erscheinen wie im Spiel; unten steht für jede, ob sie im Gleichlauf mit dem Treffer liegt.';
@@ -110,7 +115,7 @@ function labels(){const c=$('arenaCanvas'),V=M.arenaView;if(lab.width!==c.width|
 
 // ---------------------------------------------------------------- Anzeige
 function live(){const st=KS.stats,n=Math.max(1,st.swings),b=S.battle;
- let h=`<div class="row"><span>${mv()==='thrust'?'Stiche':'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
+ let h=`<div class="row"><span>${{thrust:'Stiche',overhead:'Überkopfschläge'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
  if(mode==='fight'&&b){const [p,q]=b.actors;h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
   $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())} <b>rechts</b>`;}
  else{$('hudL').textContent='';$('hudR').textContent='';}

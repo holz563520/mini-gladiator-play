@@ -46,9 +46,9 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
 </head>
 <body>
 <header>
-<small>ARENA THEORY · KAMPF-WERKSTATT · STAND 91588116</small>
+<small>ARENA THEORY · KAMPF-WERKSTATT · STAND 246f4cf4</small>
 <h1>KÖNNENSSTUFEN</h1>
-<p>Hieb (KS1) und Stich (KS2) in 10 Könnensstufen mit echten Figuren des Spiels. Hieb: Anfänger holen weit aus, zögern, schlagen durch und rudern mit der freien Hand; Veteranen holen kurz aus, bleiben eng am Körper und sind sofort wieder in Deckung. Stich: Anfänger ziehen weit und hoch zurück, die Spitze zittert, sie fallen dem Stoß hinterher und bleiben gestreckt; Könner laden kurz an der Hüfte, die Spitze bleibt auf der Linie, und der Stoß ist sofort wieder eingezogen. Je Stufe drei Ausführungen zu den drei Richtungen; jede Richtung holt an ihrem eigenen Anfang aus. Meist zeigt jeder seine eigene Stufe, ab und zu eine darüber, ganz selten eine darunter. Nur Grafik: Zeiten, Treffer und Schaden bleiben wie im Spiel; im Trefferaugenblick ist die Haltung genau die bisherige, so bleiben Treffer und Nahaufnahmen im Gleichlauf.</p>
+<p>Hieb (KS1), Stich (KS2) und Überkopfschlag (KS3) in 10 Könnensstufen mit echten Figuren des Spiels. Hieb: Anfänger holen weit aus, zögern, schlagen durch und rudern mit der freien Hand; Veteranen holen kurz aus, bleiben eng am Körper und sind sofort wieder in Deckung. Stich: Anfänger ziehen weit und hoch zurück, die Spitze zittert, sie fallen dem Stoß hinterher und bleiben gestreckt; Könner laden kurz an der Hüfte, die Spitze bleibt auf der Linie, und der Stoß ist sofort wieder eingezogen. Überkopfschlag: Anfänger holen weit über den Kopf aus, die Klinge fällt tief in den Rücken, sie schlagen bis zum Boden durch und kippen nach; Könner laden kurz über dem Kopf und fangen auf Bauchhöhe ab. Je Stufe drei Ausführungen zu den drei Richtungen; jede Richtung holt an ihrem eigenen Anfang aus. Meist zeigt jeder seine eigene Stufe, ab und zu eine darüber, ganz selten eine darunter. Nur Grafik: Zeiten, Treffer und Schaden bleiben wie im Spiel; im Trefferaugenblick ist die Haltung genau die bisherige, so bleiben Treffer und Nahaufnahmen im Gleichlauf.</p>
 </header>
 <main>
 <div class="top">
@@ -72,7 +72,7 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
  <div>
   <div class="panel">
    <h3>Bewegung</h3>
-   <label>Bewegung <select id="move"><option value="slash">Hieb (KS1)</option><option value="thrust">Stich (KS2)</option></select></label>
+   <label>Bewegung <select id="move"><option value="slash">Hieb (KS1)</option><option value="thrust">Stich (KS2)</option><option value="overhead">Überkopfschlag (KS3)</option></select></label>
    <label>Waffe <select id="w"></select></label>
    <label>Richtung <select id="dir"></select></label>
    <label>Ausführung <select id="sub"></select></label>
@@ -117,33 +117,41 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
 <tr><td>8–10</td><td>kurz an der Hüfte, Spitze bleibt auf der Linie</td><td>gerade und schnell, Schulter geht mit</td><td>sofort eingezogen, zurück in Deckung</td><td>vor der Brust, Rumpf aufrecht</td></tr>
 </table>
 <p class="note">Ausführungen beim Stich: <b>gerade</b> (Hand auf Höhe der Stoßlinie), <b>von unten</b> (Hand an der Hüfte, die Spitze steigt ins Ziel), <b>von oben</b> (Hand neben der Schulter, die Spitze fällt ins Ziel). Richtungen wie bisher: mittig, hoch, tief. Speer und Dreizack stechen mit Stufen, hauen aber weiter wie bisher.</p>
-<p class="note">Stufe im Spiel (später): je 10 Punkte aus Hieb- bzw. Stichtechnik und Waffenbeherrschung eine Stufe (Vorschlag). Abweichen je Hieb oder Stich: 78 % eigene Stufe, 15 % eine höher, 4 % zwei höher, 3 % eine tiefer (Vorschlag). Darstellungszufall fest aus Kämpfer und Schlagnummer, nie der Kampfzufall.</p>
+<h2>Was die Stufen beim Überkopfschlag zeigen</h2>
+<table class="tbl">
+<tr><th>Stufe</th><th>Ausholen</th><th>Schlag</th><th>Nachschwung</th><th>freie Hand, Rumpf</th></tr>
+<tr><td>1–3</td><td>weit und hoch, Klinge fällt tief in den Rücken, zögert oben, dann gerissen</td><td>Klinge kommt spät nach (lockeres Handgelenk)</td><td>schlägt bis Richtung Boden durch, bleibt unten</td><td>freie Hand fliegt nach oben weg, biegt sich beim Ausholen zurück und kippt nach vorn nach</td></tr>
+<tr><td>4–7</td><td>mittel</td><td>wie bisher</td><td>fängt halb ab</td><td>halb vor der Brust</td></tr>
+<tr><td>8–10</td><td>kurz über dem Kopf, Klinge bleibt im Blick</td><td>Hand und Klinge zusammen aus der Schulter</td><td>fängt auf Bauchhöhe ab, sofort zurück in Deckung</td><td>vor der Brust, Rumpf aufrecht</td></tr>
+</table>
+<p class="note">Richtungen beim Überkopfschlag (bisher gab es nur einen Bogen): <b>senkrecht</b> (Hand auf dem Scheitel, Klinge schräg nach hinten), <b>vor der Stirn</b> (Hand vor der Stirn, Klinge steht steil, kurz gehackt, fängt höher ab), <b>aus dem Nacken</b> (Hand hinter dem Nacken, Klinge hängt den Rücken hinab, größter Bogen). Ausführungen: <b>hoch</b>, <b>knapp</b>, <b>tief durchgezogen</b>. Speer und Dreizack schlagen weiter wie bisher.</p>
+<p class="note">Stufe im Spiel (später): je 10 Punkte aus Hieb-, Stich- bzw. Überkopftechnik und Waffenbeherrschung eine Stufe (Vorschlag). Abweichen je Hieb oder Stich: 78 % eigene Stufe, 15 % eine höher, 4 % zwei höher, 3 % eine tiefer (Vorschlag). Darstellungszufall fest aus Kämpfer und Schlagnummer, nie der Kampfzufall.</p>
 </main>
-<script src="data.js?v=91588116"></script>
-<script src="household.js?v=91588116"></script>
-<script src="management.js?v=91588116"></script>
-<script src="scout.js?v=91588116"></script>
-<script src="sim.js?v=91588116"></script>
-<script src="benchmark.js?v=91588116"></script>
-<script src="school.js?v=91588116"></script>
-<script src="weapon-art.js?v=91588116"></script>
-<script src="schild-art.js?v=91588116"></script>
-<script src="arena.js?v=91588116"></script>
-<script src="block-contact.js?v=91588116"></script>
-<script src="hit-contact.js?v=91588116"></script>
-<script src="reach-ai.js?v=91588116"></script>
-<script src="face-shots.js?v=91588116"></script>
-<script src="injury-shots.js?v=91588116"></script>
-<script src="schaedelbruch.js?v=91588116"></script>
-<script src="todes-fx.js?v=91588116"></script>
-<script src="kampfsound.js?v=91588116"></script>
-<script src="audio.js?v=91588116"></script>
-<script src="sprechsound.js?v=91588116"></script>
-<script src="stimme.js?v=91588116"></script>
-<script src="schreie.js?v=91588116"></script>
-<script src="durchstich-fx.js?v=91588116"></script>
-<script src="gangarten.js?v=91588116"></script>
-<script src="koennen-stufen.js?v=91588116"></script>
-<script src="koennen-editor.js?v=91588116"></script>
+<script src="data.js?v=246f4cf4"></script>
+<script src="household.js?v=246f4cf4"></script>
+<script src="management.js?v=246f4cf4"></script>
+<script src="scout.js?v=246f4cf4"></script>
+<script src="sim.js?v=246f4cf4"></script>
+<script src="benchmark.js?v=246f4cf4"></script>
+<script src="school.js?v=246f4cf4"></script>
+<script src="weapon-art.js?v=246f4cf4"></script>
+<script src="schild-art.js?v=246f4cf4"></script>
+<script src="arena.js?v=246f4cf4"></script>
+<script src="block-contact.js?v=246f4cf4"></script>
+<script src="hit-contact.js?v=246f4cf4"></script>
+<script src="reach-ai.js?v=246f4cf4"></script>
+<script src="face-shots.js?v=246f4cf4"></script>
+<script src="injury-shots.js?v=246f4cf4"></script>
+<script src="schaedelbruch.js?v=246f4cf4"></script>
+<script src="todes-fx.js?v=246f4cf4"></script>
+<script src="kampfsound.js?v=246f4cf4"></script>
+<script src="audio.js?v=246f4cf4"></script>
+<script src="sprechsound.js?v=246f4cf4"></script>
+<script src="stimme.js?v=246f4cf4"></script>
+<script src="schreie.js?v=246f4cf4"></script>
+<script src="durchstich-fx.js?v=246f4cf4"></script>
+<script src="gangarten.js?v=246f4cf4"></script>
+<script src="koennen-stufen.js?v=246f4cf4"></script>
+<script src="koennen-editor.js?v=246f4cf4"></script>
 </body>
 </html>

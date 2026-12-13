@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb) und KS2 (Stich) aus KOENNEN_FAHRPLAN.md
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag) aus KOENNEN_FAHRPLAN.md
 // Hieb (slash) und Stich (thrust) sehen je nach Können anders aus: 10 Stufen von ungelenk (Stufe 1) bis kontrolliert
 // (Stufe 10), je Stufe 3 Ausführungen zu den 3 vorhandenen Richtungen (Hieb: hoch/flach/tief zu Vorhand, Rückhand,
 // von oben; Stich: gerade/von unten/von oben zu mittig, hoch, tief).
@@ -34,7 +34,8 @@ const P={...DEF};
 const SUB=['hoch','flach','tief'],DIR=['Vorhand schräg von oben','Rückhand von unten','von oben nach vorn'];
 const NAMES=['','Tölpel','Grünschnabel','Rekrut','Lehrling','Kämpfer','Geübter','Veteran','Klinge','Meister','Legende'];
 // Bewegungen mit Stufen (KS1 Hieb, KS2 Stich). spear: auch Speer und Dreizack (beim Stich ihre Hauptbewegung).
-const MOVES={slash:{name:'Hieb',SUB,DIR,spear:false},thrust:{name:'Stich',SUB:['gerade','von unten','von oben'],DIR:['mittig','hoch','tief'],spear:true}};
+const MOVES={slash:{name:'Hieb',SUB,DIR,spear:false},thrust:{name:'Stich',SUB:['gerade','von unten','von oben'],DIR:['mittig','hoch','tief'],spear:true},
+ overhead:{name:'Überkopfschlag',SUB:['hoch','knapp','tief durchgezogen'],DIR:['senkrecht','vor der Stirn','aus dem Nacken'],spear:false}};
 const KS=M.skillMoves={P,DEF,SUB,DIR,NAMES,MOVES,active:false,stats:{swings:0,own:0,up:0,down:0}};
 
 // ---------------------------------------------------------------- Stufe aus dem Können
@@ -67,6 +68,7 @@ KS.pose=(a,w,o,mainHand,offHand,weaponAngle)=>{
  const kind=kindOf(a);if(!kind){if(a._ks)a._ks.prev='';return null;}if(!KS.applies(a,w,kind))return null;
  const C=track(a);if(!C)return null;
  if(kind==='thrust')return poseThrust(a,w,o,C,mainHand,offHand,weaponAngle,a.wind>0);
+ if(kind==='overhead')return poseOverhead(a,w,o,C,mainHand,offHand,weaponAngle,a.wind>0);
  const isWind=a.wind>0&&a.technique==='slash',isSwing=!isWind&&a.swing>0&&a.swingKind==='slash';
  if(!(isWind||isSwing))return null;
  const s=(C.lv-1)/9,b=1-s,lift=[6,0,-5][C.sub],shift=[-.18,0,.16][C.sub],offK=o.shield?.4:1;
@@ -168,6 +170,91 @@ function poseThrust(a,w,o,C,mainHand,offHand,aim,isWind){
  return {main:mh,off:oh,angle:ang,level:C.lv};
 }
 
+
+// ---------------------------------------------------------------- Überkopfschlag (KS3)
+// Bisheriger Überkopfschlag (arena.js): Ausholen hebt die Hand von (4|−62) auf (−1|−75), Klinge −1,7 → −2,05 (steil
+// nach hinten oben); Schwung: Hand (4 + sin(Phase·π)·24 | −75 + Phase·49), Klinge −1,7 + Phase·2,6 (im Treffer Hand
+// ≈ (26,6|−45), Klinge waagerecht nach vorn). Richtung (attackVariant) zeichnet der bisherige Schlag nicht; hier
+// bekommt jede Richtung ihren eigenen Ladepunkt und Nachschwung, im Treffer (±exact) bleibt alles genau bisher.
+// Richtungen: senkrecht (Hand auf dem Scheitel, Klinge schräg nach hinten), vor der Stirn (Hand vor der Stirn, Klinge
+// steht steil, kurz gehackt, fängt höher ab), aus dem Nacken (Hand hinter dem Nacken, Klinge hängt den Rücken hinab,
+// größter Bogen, Nachschwung am tiefsten). Ausführungen: hoch (höher geladen), knapp (kurz, Klinge weniger weit hinten),
+// tief durchgezogen (Nachschwung bis fast zum Boden).
+// Anfänger: holen weit und hoch aus, die Klinge fällt tief in den Rücken, zögern oben und reißen dann, schlagen bis
+// zum Boden durch, fallen mit dem Oberkörper nach, freie Hand rudert nach oben weg. Könner: kurz über dem Kopf geladen,
+// Klinge bleibt im Blick, gerader Schlag aus der Schulter, fangen auf Bauchhöhe ab, sofort zurück in Deckung.
+// Winkel ungefaltet (−π…): von vorn oben über „oben“ nach „hinten“ wird der Winkel kleiner, nie über vorn-unten.
+const unwrapUp=(x,ref)=>{while(x-ref>PI)x-=2*PI;while(ref-x>PI)x+=2*PI;return x;};
+function overheadChamber(a,C,ch){const s=(C.lv-1)/9,b=1-s,v=(a.attackVariant|0)%3,u=C.sub;
+ // Könner-Ladepunkt und Zuschlag für Anfänger je Richtung. Der Arm reicht nur 27 Einheiten um die Schulter (arena.js
+ // limitArm, Schulter ≈ (9|−49)): die Hand kommt nicht über den Kopf, nur auf den Scheitel bzw. hinter den Nacken.
+ const D=[{x:5,y:-75,a:-2.3,bx:0,by:0,ba:-.55},{x:13,y:-73,a:-1.85,bx:-3,by:-1,ba:-.5},{x:-11,y:-61,a:-3.75,bx:-1,by:3,ba:-.3}][v];
+ const U=[{x:0,y:-1,a:-.1},[{x:4,y:1,a:.6},{x:3,y:2,a:.3},{x:1,y:1,a:.35}][v],{x:0,y:0,a:0}][u];
+ // relativ zur Brust (sie wandert beim Zurücklehnen mit, Kopf und Schulter ebenso)
+ const cx=ch?.x||0,cy=(ch?.y??-50)+50;
+ return {x:cx+D.x+D.bx*b+U.x,y:cy+D.y+D.by*b+U.y,a:D.a+D.ba*b+U.a,s,b,v,u};}
+function reach(h,ch){const rx=(ch?.x||0)+9,ry=(ch?.y??-50)+1,dx=h.x-rx,dy=h.y-ry,d=Math.hypot(dx,dy);if(d>27){h.x=rx+dx/d*27;h.y=ry+dy/d*27;}}
+function clearHeadOH(h,ang,ch,torso){const hx=(ch?.x||0)+1,hy=-65,r=11,cx=ch?.x||0,cy=ch?.y??-50;
+ // Rumpf (nur Ausholen und Zuschlagen): liegt die Hand vor dem Rücken, darf die Klinge nicht quer durch die Brust zeigen;
+ // hängt sie hinter dem Rücken (Hand hinter dem Nacken), ist das gewollt
+ const inT=torso&&h.x>cx-6,hits=A=>{for(let t=4;t<=38;t+=3){const x=h.x+Math.cos(A)*t,y=h.y+Math.sin(A)*t,X=x-hx,Y=y-hy;if(X*X+Y*Y<r*r)return true;if(inT&&Math.cos(A)<-.2&&t>=8&&x>cx-9&&x<cx+9&&y>cy-10&&y<cy+18)return true;}return false;};
+ // Klinge zum Himmel hin vom Kopf wegdrehen (zeigt sie nach hinten: Winkel größer, nach vorn: kleiner), reicht das
+ // nicht, die Hand ein Stück anheben/nach vorn
+ const sg=Math.cos(ang)<0?1:-1;let n=0;while(hits(ang)&&n<44&&(sg>0?ang<-1.5:ang>-1.64)){ang+=sg*.05;n++;}n=Math.max(n,44);while(hits(ang)&&n<70){h.y-=.7;h.x+=.4;n++;}return ang;}
+function poseOverhead(a,w,o,C,mainHand,offHand,baseAng,isWind){
+ const K=overheadChamber(a,C,o.chest),s=K.s,b=K.b,offK=o.shield?.4:1;let mh={...mainHand},oh={...offHand},ang=baseAng;
+ const g=o.guard,g0=g?{x:g.main.x,y:g.main.y}:{x:14,y:-48},ga=g?g.angle:-.8;
+ if(isWind){
+  // Laden: aus der Deckung im Bogen über die Schulter an den Ladepunkt; Anfänger zögern und reißen hoch, Könner ruhig
+  const p=cl(o.wind,0,1),pw=b>s?Math.pow(p,1+.7*b):1-Math.pow(1-p,1+.25*s);
+  // Weg als Bogen: vor der Stirn hoch, über den Kopf nach hinten (nie durchs Gesicht); die Armlänge rundet ihn
+  // aus dem Nacken: erst auf den Scheitel, dann hinter den Nacken hinab
+  const ch=o.chest||{x:0,y:-50},nk=K.v===2,Cx=ch.x+(nk?15:22)+4*b,Cy=ch.y-(nk?30:34)-4*b,T=nk?{x:ch.x+3,y:ch.y-25}:K,u=nk?cl(pw/.55,0,1):pw,u1=1-u;
+  mh.x=u1*u1*g0.x+2*u1*u*Cx+u*u*T.x;mh.y=u1*u1*g0.y+2*u1*u*Cy+u*u*T.y;
+  const v2=nk?smooth((pw-.55)/.45):0;
+  // hinter den Nacken: im Bogen über den Hinterkopf (Kontrollpunkt hinten oben), die Klinge kippt dabei mit
+  if(nk){const Q={x:ch.x-9,y:ch.y-27},z=v2,z1=1-z;mh.x=z1*z1*mh.x+2*z1*z*Q.x+z*z*K.x;mh.y=z1*z1*mh.y+2*z1*z*Q.y+z*z*K.y;}
+  mh.y+=Math.sin(pw*PI*3+C.ph)*2*b*pw*(1-pw);
+  // Klinge erst steil nach oben (Hand steigt vor dem Gesicht), erst über dem Kopf kippt sie nach hinten
+  const A0=unwrapUp(ga,-1),A1=K.a,Up=-1.62,pu=smooth(pw/.55),pb=nk?smooth((pw-.4)/.6)*.35+v2*.65:smooth((pw-.45)/.55);
+  ang=A0+(Math.min(Up,A0)-A0)*pu+(A1-Math.min(Up,A0))*pb+Math.sin(p*PI*4+C.ph)*.18*b*pw*(1-pw);
+  // freie Hand: Anfänger reißt sie nach oben vorn weg (Gegengewicht), Könner hält sie vor der Brust
+  oh.x+=(6*b*pw)*offK;oh.y+=(-14*b*pw)*offK;
+  if(!o.shield){oh.x+=(8-oh.x)*.55*s;oh.y+=(-50-oh.y)*.55*s;}
+ }else{
+  const q=cl(o.swing,0,1),c=P.contact,f=cl((Math.abs(q-c)-P.exact)/P.fade,0,1),fs=f*f*(3-2*f),pre=q<c;
+  if(pre){
+   // Zuschlagen: vom Ladepunkt in die bisherige Bahn, im Treffer genau bisher; Anfänger hängen erst oben, dann reißen
+   // sie; Könner führen Hand und Klinge gleichmäßig
+   const xq=Math.pow(cl(q/(c-P.exact),0,1),.8+(K.v===2?.25:.6)*b),w2=(1-xq)*(1-xq);
+   // Hand und Klinge gemeinsam vom Ladepunkt in die bisherige Bahn (hängt die Hand noch oben, bleibt auch die Klinge
+   // hinten); bei Anfängern hängt die Klinge etwas nach (lockeres Handgelenk)
+   if(K.v===2){
+    // aus dem Nacken: hinten am Kopf hoch, über den Scheitel nach vorn, die Klinge dreht von „hängt den Rücken hinab“
+    // über „waagerecht nach hinten“ in die bisherige Bahn (Bogen, nie quer durchs Gesicht)
+    const ch=o.chest||{x:0,y:-50},t=1-w2,t1=w2,B=(p0,p1,p2,p3)=>t1*t1*t1*p0+3*t1*t1*t*p1+3*t1*t*t*p2+t*t*t*p3;
+    mh.x=B(K.x,ch.x-10,ch.x+4,mh.x);mh.y=B(K.y,ch.y-30,ch.y-34,mh.y);ang=B(K.a,-3.55,-2.6,ang)-.3*b*Math.sin(w2*PI);
+   }else{
+    mh.x=K.x*w2+mh.x*(1-w2)-Math.sin(w2*PI)*3*b;mh.y=K.y*w2+mh.y*(1-w2)-Math.sin(w2*PI)*3;
+    ang=K.a*w2+ang*(1-w2)-.3*b*Math.sin(w2*PI);}
+   oh.x+=(6*b)*w2*offK;oh.y+=(-14*b)*w2*offK;
+  }else{
+   // Nachschwung nach echter Zeit: Anfänger schlagen tief durch (Klinge Richtung Boden) und bleiben unten, Könner fangen
+   // auf Bauchhöhe ab und ziehen sofort in die Deckung; schräg zieht quer vor den Körper; zum Schluss alle in Deckung
+   const r=rawOf(a,q),fin=smooth((r-.57)/.17),e=fin*(1-smooth((r-.8)/.2));
+   const deep=(K.u===2?1:K.u===1?-.6:0)+(K.v===2?.5:K.v===1?-.5:0);
+   mh.x+=(5*b+3*deep)*e;mh.y+=(13*b-8*s+10*deep*(.6+.4*b))*e;
+   ang+=(.55*b-.45*s+.4*deep)*e;
+   if(g){const k=Math.max(.9*s*fin*smooth((r-.6)/.2),smooth((r-.84)/.16));mh.x+=(g.main.x-mh.x)*k;mh.y+=(g.main.y-mh.y)*k;ang+=adiff(g.angle,ang)*k;}
+   oh.x+=(-10*b*e)*offK;oh.y+=(8*b*e)*offK;
+  }
+  if(!o.shield){oh.x+=(8-oh.x)*.5*s*fs;oh.y+=(-50-oh.y)*.5*s*fs;}
+ }
+ // Armlänge wie arena.js (im Treffer ohnehin innerhalb), dann Klinge am Kopf vorbei (im Treffer weit vor dem Kopf)
+ reach(mh,o.chest);ang=clearHeadOH(mh,ang,o.chest,isWind||o.swing<P.contact-P.exact);
+ return {main:mh,off:oh,angle:ang,level:C.lv};
+}
+
 // ---------------------------------------------------------------- Rumpf (figureMotion): Anfänger werfen sich hinein
 KS.motion=(a,w,m)=>{
  const kind=kindOf(a);if(!m.enabled||!kind||!KS.applies(a,w,kind))return m;const C=track(a);if(!C)return m;
@@ -180,6 +267,14 @@ KS.motion=(a,w,m)=>{
    post=q>c?smooth((r-.58)/.12)*(1-smooth((r-.78)/.22)):0;pre=q<c?fs*Math.sin(cl(q/c,0,1)*PI*.5):0;}
   const k=1+((.8+.5*b)-1)*fs;
   m.lean=m.lean*k-(a.wind>0?m.load*3*b:0)+post*7*b+pre*2*s;m.tilt=m.tilt*k+post*.06*b;m.head+=post*2*b-(a.wind>0?m.load*b:0);
+  return m;}
+ if(kind==='overhead'){
+  // Überkopf: Anfänger biegen sich beim Ausholen weit zurück und fallen nach dem Schlag mit dem Oberkörper nach vorn;
+  // Könner laden aus aufrechtem Stand und bringen die Schulter mit; im Treffer (±exact) genau bisher
+  let post=0,pre=0,fs=1;if(a.swing>0){const q=m.swing,c=P.contact,f=cl((Math.abs(q-c)-P.exact)/P.fade,0,1),r=rawOf(a,q);fs=f*f*(3-2*f);
+   post=q>c?smooth((r-.58)/.12)*(1-smooth((r-.8)/.2)):0;pre=q<c?fs*(1-cl(q/c,0,1)):0;}
+  const k=1+((.85+.5*b)-1)*fs;
+  m.lean=m.lean*k-(a.wind>0?m.load*(6*b+1.2):0)-pre*5*b+post*(9*b+1.5);m.tilt=m.tilt*k-(a.wind>0?m.load*.05*b:0)+post*.07*b;m.head+=post*2.5*b-(a.wind>0?m.load*2*b:0);
   return m;}
  const k=.85+.6*b;
  let post=0;if(a.swing>0){const q=m.swing,c=P.contact;post=q>c?Math.sin(cl((q-c)/(1-c),0,1)*PI):0;}
