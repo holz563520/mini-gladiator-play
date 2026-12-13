@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Könnensstufen-Editor · Arena Theory</title>
+<script>try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};Storage.prototype.getItem=function(){return null;};}catch(e){}</script>
+<style>
+@font-face{font-family:'Courier Prime';src:url(fonts/courier-prime-400.woff) format('woff');font-weight:400}
+@font-face{font-family:'Courier Prime';src:url(fonts/courier-prime-700.woff) format('woff');font-weight:700}
+:root{--line:#394b4d;--gold:#dfb66d;--cream:#eae4cd;--muted:#97aaa8;--panel:#1d282b;--panel2:#162023}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2a1d14,#120c09 60%);color:var(--cream);font-family:'Courier Prime',ui-monospace,monospace;min-height:100vh}
+header{padding:14px 16px 4px;text-align:center}
+header small{display:block;letter-spacing:4px;color:var(--muted);font-size:11px}
+header h1{margin:4px 0 0;font-size:24px;letter-spacing:6px;color:var(--gold);text-shadow:3px 3px 0 #000}
+header p{margin:6px auto 0;max-width:860px;font-size:13px;color:var(--muted);line-height:1.45}
+main{max-width:1240px;margin:0 auto;padding:6px 12px 40px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
+@media (max-width:940px){.top{grid-template-columns:1fr}}
+.stage{position:relative;border:3px solid #6b5230;box-shadow:6px 6px 0 #000a;background:#0d0a07}
+#arenaCanvas{display:block;width:100%;height:auto;aspect-ratio:850/520;image-rendering:pixelated}
+#labels{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#hud{position:absolute;left:8px;top:6px;right:8px;display:flex;justify-content:space-between;font-size:12px;text-shadow:1px 1px 0 #000;pointer-events:none;gap:8px}
+#hud b{color:var(--gold);font-weight:400}
+.panel{background:#1d282bdd;border:2px solid var(--line);box-shadow:3px 3px 0 #0008;padding:10px 12px;margin-bottom:10px}
+.panel h3{margin:0 0 8px;font-size:12px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin:5px 0;color:var(--muted)}
+select,input[type=range]{font:inherit;font-size:12px;color:var(--cream);background:var(--panel2);border:1px solid var(--line);padding:3px 4px;width:160px}
+input[type=range]{width:120px}
+input[type=checkbox]{accent-color:#dfb66d}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+button{font:inherit;font-size:12px;color:var(--cream);background:var(--panel);border:2px solid var(--line);padding:6px 10px;box-shadow:3px 3px 0 #0008;cursor:pointer}
+button.main,button.on{border-color:var(--gold);color:var(--gold)}
+button.on{background:#2b2418}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin:4px 4px 8px}
+.live{font-size:12px;line-height:1.6}
+.live .row{display:flex;justify-content:space-between;border-bottom:1px dashed #394b4d;gap:8px}
+.leise{color:var(--muted)}.ok{color:#9fd08a}.bad{color:#e0634f}.warn{color:#e6a45c}
+#log .row{font-size:12px;line-height:1.5;border-bottom:1px dashed #26353a;padding:2px 0}
+h2{font-size:13px;letter-spacing:3px;color:var(--gold);margin:22px 4px 6px;text-transform:uppercase}
+table.tbl{border-collapse:collapse;font-size:12px;width:100%}
+.tbl th,.tbl td{border:1px solid #26353a;padding:4px 6px;text-align:left}
+.tbl th{color:var(--muted);font-weight:400;background:#141d1f}
+</style>
+</head>
+<body>
+<header>
+<small>ARENA THEORY · KAMPF-WERKSTATT · STAND a160547d</small>
+<h1>KÖNNENSSTUFEN</h1>
+<p>Der Hieb in 10 Könnensstufen mit echten Figuren des Spiels: Anfänger holen weit aus, zögern, schlagen durch und rudern mit der freien Hand; Veteranen holen kurz aus, bleiben eng am Körper und sind sofort wieder in Deckung. Je Stufe drei Ausführungen zu den drei Richtungen. Meist zeigt jeder seine eigene Stufe, ab und zu eine darüber, ganz selten eine darunter. Nur Grafik: Zeiten, Treffer und Schaden bleiben wie im Spiel, im Trefferaugenblick ist die Haltung genau die bisherige.</p>
+</header>
+<main>
+<div class="top">
+ <div>
+  <div id="battleView" class="stage">
+   <canvas id="arenaCanvas" width="850" height="520"></canvas>
+   <canvas id="labels" width="850" height="520"></canvas>
+   <div id="hud"><span id="hudL"></span><span id="hudR"></span></div>
+  </div>
+  <div class="stage" id="cuWrap" style="display:none;margin-top:6px"><canvas id="cuCv" width="880" height="420" style="display:block;width:100%;height:auto;aspect-ratio:880/420;image-rendering:pixelated"></canvas></div>
+  <div class="btns">
+   <button class="main on" id="mAll">Alle 10 Stufen</button>
+   <button class="main" id="mTwo">Zwei Stufen groß</button>
+   <button class="main" id="mFight">Echter Kampf mit Nahaufnahmen</button>
+   <button id="pause">⏸ Pause</button>
+   <label style="margin:0">Standbild <select id="freeze" style="width:130px"><option value="off">aus (läuft)</option><option value="wind">Ausholen</option><option value="early">vor dem Treffer</option><option value="hit">Treffer</option><option value="follow">Nachschwung</option></select></label>
+   <label style="margin:0 0 0 6px">Tempo <select id="speed" style="width:80px"><option value="0.15">0,15×</option><option value="0.3">0,3×</option><option value="0.5" selected>0,5×</option><option value="1">1×</option></select></label>
+  </div>
+  <p class="note" id="modeNote"></p>
+ </div>
+ <div>
+  <div class="panel">
+   <h3>Hieb</h3>
+   <label>Waffe <select id="w"></select></label>
+   <label>Richtung <select id="dir"><option value="cycle">wechselnd</option><option value="0">Vorhand</option><option value="1">Rückhand</option><option value="2">waagerecht</option></select></label>
+   <label>Ausführung <select id="sub"><option value="auto">gewürfelt je Hieb</option><option value="0">hoch</option><option value="1">flach</option><option value="2">tief</option></select></label>
+   <label>Ab und zu von der Stufe abweichen <input type="checkbox" id="dev" checked></label>
+   <label>Gegner als Ziel <input type="checkbox" id="foe" checked></label>
+  </div>
+  <div class="panel" id="pTwo" style="display:none">
+   <h3>Zwei Stufen</h3>
+   <label>Oben <select id="lvA"></select></label>
+   <label>Unten <select id="lvB"></select></label>
+  </div>
+  <div class="panel" id="pFight" style="display:none">
+   <h3>Echter Kampf</h3>
+   <label>Stufe links <input type="range" id="fL" min="1" max="10" value="2"><span id="fLv" class="val">2</span></label>
+   <label>Stufe rechts <input type="range" id="fR" min="1" max="10" value="9"><span id="fRv" class="val">9</span></label>
+   <label>Waffe rechts <select id="w1"></select></label>
+   <label>Nahaufnahmen <select id="cuStage"><option value="all">alle Verletzungen</option><option value="standard">Standard (wie im Spiel)</option></select></label>
+   <label>Nur Hiebe <input type="checkbox" id="onlySlash" checked></label>
+   <div class="btns"><button id="again">Neuer Kampf</button></div>
+  </div>
+  <div class="panel">
+   <h3>Zählung</h3>
+   <div class="live" id="live"></div>
+  </div>
+ </div>
+</div>
+<h2>Gleichlauf mit den Nahaufnahmen</h2>
+<p class="note">Je Nahaufnahme im echten Kampf: Treffer in der Kampfrechnung, Beginn der Nahaufnahme, gezeigte Stufe und Bewegungsphase des Hiebs im Treffer (bisher und jetzt genau 61 %), Abstand der gezeichneten Waffe zum Treffpunkt.</p>
+<div class="panel"><div id="log"></div></div>
+<h2>Was die Stufen zeigen</h2>
+<table class="tbl">
+<tr><th>Stufe</th><th>Ausholen</th><th>Schlag</th><th>Nachschwung</th><th>freie Hand, Rumpf</th></tr>
+<tr><td>1–3</td><td>weit, hoch, zögernd, dann gerissen</td><td>weiter Bogen, Klinge hängt nach</td><td>schlägt durch, kippt nach</td><td>rudert mit, wirft sich hinein</td></tr>
+<tr><td>4–7</td><td>mittel</td><td>wie bisher</td><td>fängt halb ab</td><td>halb vor der Brust</td></tr>
+<tr><td>8–10</td><td>kurz und ruhig</td><td>eng am Körper</td><td>sofort zurück in Deckung</td><td>vor der Brust, Rumpf ruhig</td></tr>
+</table>
+<p class="note">Stufe im Spiel (später): je 10 Punkte aus Hiebtechnik und Waffenbeherrschung eine Stufe (Vorschlag). Abweichen je Hieb: 78 % eigene Stufe, 15 % eine höher, 4 % zwei höher, 3 % eine tiefer (Vorschlag). Darstellungszufall fest aus Kämpfer und Hiebnummer, nie der Kampfzufall.</p>
+</main>
+<script src="data.js?v=a160547d"></script>
+<script src="household.js?v=a160547d"></script>
+<script src="management.js?v=a160547d"></script>
+<script src="scout.js?v=a160547d"></script>
+<script src="sim.js?v=a160547d"></script>
+<script src="benchmark.js?v=a160547d"></script>
+<script src="school.js?v=a160547d"></script>
+<script src="weapon-art.js?v=a160547d"></script>
+<script src="schild-art.js?v=a160547d"></script>
+<script src="arena.js?v=a160547d"></script>
+<script src="block-contact.js?v=a160547d"></script>
+<script src="hit-contact.js?v=a160547d"></script>
+<script src="reach-ai.js?v=a160547d"></script>
+<script src="face-shots.js?v=a160547d"></script>
+<script src="injury-shots.js?v=a160547d"></script>
+<script src="schaedelbruch.js?v=a160547d"></script>
+<script src="todes-fx.js?v=a160547d"></script>
+<script src="kampfsound.js?v=a160547d"></script>
+<script src="audio.js?v=a160547d"></script>
+<script src="sprechsound.js?v=a160547d"></script>
+<script src="stimme.js?v=a160547d"></script>
+<script src="schreie.js?v=a160547d"></script>
+<script src="durchstich-fx.js?v=a160547d"></script>
+<script src="gangarten.js?v=a160547d"></script>
+<script src="koennen-stufen.js?v=a160547d"></script>
+<script src="koennen-editor.js?v=a160547d"></script>
+</body>
+</html>

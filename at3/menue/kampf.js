@@ -1,6 +1,7 @@
 // WAS DIE DATEI TUT: Menü „Kampf“ des AT3-Master-Editors (wird erst beim Öffnen geladen). M8: vorhandene Kampf-Editoren und -Labore aus 1.0, unverändert verlinkt.
 // G9d1: Knopf „Probekampf ansehen“ lädt kampfanschluss.js und menue/kampfprobe.js erst beim Antippen; der Kampf läuft im Kampffenster (kampffenster.html, 1.0 abgeschottet).
 // B3a (Bären): Gruppe „Tiere“ verlinkt Bären-Kampf-Editor und Bären-Editor (eigene Seiten, wie die alten Labore).
+// KS1 (Könnensstufen): Könnensstufen-Editor in der Gruppe „Bewegung und Treffer“.
 // KA1 (Katzen): Katzen-Editor in derselben Gruppe.
 // KA3a (Katzen): Katzen-Kampf-Editor in derselben Gruppe.
 // ST1 (Stiere und Ochsen): Stier-Editor in derselben Gruppe.
@@ -20,6 +21,7 @@ AT3ED.menue('kampf',function(el){
   {titel:'Bewegung und Treffer',seiten:[
    ['block-editor.html','Block-Editor','Blocken und Paraden im echten 1-gegen-1-Kampf'],
    ['gang-editor.html','Gang-Editor','Gangarten mit echten Figuren'],
+   ['koennen-editor.html','Könnensstufen-Editor','Hieb in 10 Könnensstufen mit Varianten und Abweichungen: alle Stufen im Vergleich, zwei groß, echter Kampf mit Nahaufnahmen im Gleichlauf (KS1)'],
    ['sturz-editor.html','Sturz-Editor','Stürze und Umfallen'],
    ['todes-editor.html','Todes-Editor','Wie gestorben wird, im echten Arenakampf'],
    ['at3/buehne-probe.html','Bühnen-Probe (Theater)','Vorstellungen im Theater des Parks hintereinander, jede Wiederholung in anderer Fassung: Hinrichtung mit fliegendem Kopf, Tragödie, Komödie, Blut und faules Obst (N12i2b)'],
