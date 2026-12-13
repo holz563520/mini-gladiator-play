@@ -1423,6 +1423,7 @@ HAUPTSTADT.sarrow={bild:'hauptstadt-sarrow'};   // N6f14 Thornfence Kingdoms of 
 HAUPTSTADT.ilvar={bild:'hauptstadt-ilvar'};   // N6f13 Frostbitten Senate of Ilvar
 HAUPTSTADT.hesk={bild:'hauptstadt-hesk'};   // N6f20 Cloudspire Cloisters of Hesk
 HAUPTSTADT.durrak={bild:'hauptstadt-durrak'};   // N6f19 Quarry Thanes of Durrak
+HAUPTSTADT.oloth={bild:'hauptstadt-oloth'};   // N6f16 Verdant Ziggurats of Oloth
 function hauptstadtVon(opt){var k=opt&&opt.kultur;return HAUPTSTADT_AN&&opt.hauptstadt!==false&&k&&HAUPTSTADT[k]?k:''}
 function koenigspalastFest(P,opt){var st={n:0,fest:0,fehl:0};P.koenigspalast=st;var B=BIO(P),hk=hauptstadtVon(opt);if(!B||(!B.pflaster&&!hk))return;
  var kp=P.bauten.filter(function(b){return b.id==='royal-palace'});if(!kp.length)return;var Z=P.zellen.split(''),S=KOENIGSPALAST.s;

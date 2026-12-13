@@ -80616,6 +80616,60 @@
    "name": "Durrak Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-durrak-banner-ohne-i.json"
+  },
+  {
+   "id": "hauptstadt-oloth-vorn",
+   "version": 1,
+   "typ": 42750,
+   "kat": "anlage",
+   "name": "Ziggurat of the Carried Flame",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-oloth-vorn.json"
+  },
+  {
+   "id": "hauptstadt-oloth-hinten",
+   "version": 1,
+   "typ": 42751,
+   "kat": "anlage",
+   "name": "Ziggurat of the Carried Flame N",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-oloth-hinten.json"
+  },
+  {
+   "id": "hauptstadt-oloth-vorn-i",
+   "version": 1,
+   "typ": 42752,
+   "kat": "anlage",
+   "name": "Ziggurat of the Carried Flame E",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-oloth-vorn-i.json"
+  },
+  {
+   "id": "hauptstadt-oloth-hinten-i",
+   "version": 1,
+   "typ": 42753,
+   "kat": "anlage",
+   "name": "Ziggurat of the Carried Flame W",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-oloth-hinten-i.json"
+  },
+  {
+   "id": "hauptstadt-oloth-banner-ohne",
+   "version": 1,
+   "typ": 42754,
+   "kat": "anlage",
+   "name": "Oloth Banner Blank",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-oloth-banner-ohne.json"
+  },
+  {
+   "id": "hauptstadt-oloth-banner-ohne-i",
+   "version": 1,
+   "typ": 42755,
+   "kat": "anlage",
+   "name": "Oloth Banner Blank I",
+   "status": "uebernommen",
+   "datei": "obj/hauptstadt-oloth-banner-ohne-i.json"
   }
  ]
 }
