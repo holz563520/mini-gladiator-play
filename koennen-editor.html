@@ -46,9 +46,9 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
 </head>
 <body>
 <header>
-<small>ARENA THEORY · KAMPF-WERKSTATT · STAND 2c5284ae</small>
+<small>ARENA THEORY · KAMPF-WERKSTATT · STAND 91588116</small>
 <h1>KÖNNENSSTUFEN</h1>
-<p>Der Hieb in 10 Könnensstufen mit echten Figuren des Spiels: Anfänger holen weit aus, zögern, schlagen durch und rudern mit der freien Hand; Veteranen holen kurz aus, bleiben eng am Körper und sind sofort wieder in Deckung. Je Stufe drei Ausführungen zu den drei Richtungen; jede Richtung holt an ihrem eigenen Bogenanfang aus (Rückhand unten, von oben hoch über dem Kopf). Meist zeigt jeder seine eigene Stufe, ab und zu eine darüber, ganz selten eine darunter. Nur Grafik: Zeiten, Treffer und Schaden bleiben wie im Spiel, im Trefferaugenblick ist die Haltung genau die bisherige.</p>
+<p>Hieb (KS1) und Stich (KS2) in 10 Könnensstufen mit echten Figuren des Spiels. Hieb: Anfänger holen weit aus, zögern, schlagen durch und rudern mit der freien Hand; Veteranen holen kurz aus, bleiben eng am Körper und sind sofort wieder in Deckung. Stich: Anfänger ziehen weit und hoch zurück, die Spitze zittert, sie fallen dem Stoß hinterher und bleiben gestreckt; Könner laden kurz an der Hüfte, die Spitze bleibt auf der Linie, und der Stoß ist sofort wieder eingezogen. Je Stufe drei Ausführungen zu den drei Richtungen; jede Richtung holt an ihrem eigenen Anfang aus. Meist zeigt jeder seine eigene Stufe, ab und zu eine darüber, ganz selten eine darunter. Nur Grafik: Zeiten, Treffer und Schaden bleiben wie im Spiel; im Trefferaugenblick ist die Haltung genau die bisherige, so bleiben Treffer und Nahaufnahmen im Gleichlauf.</p>
 </header>
 <main>
 <div class="top">
@@ -71,10 +71,11 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
  </div>
  <div>
   <div class="panel">
-   <h3>Hieb</h3>
+   <h3>Bewegung</h3>
+   <label>Bewegung <select id="move"><option value="slash">Hieb (KS1)</option><option value="thrust">Stich (KS2)</option></select></label>
    <label>Waffe <select id="w"></select></label>
-   <label>Richtung <select id="dir"><option value="cycle">wechselnd</option><option value="0">Vorhand schräg von oben</option><option value="1">Rückhand von unten</option><option value="2">von oben nach vorn</option></select></label>
-   <label>Ausführung <select id="sub"><option value="auto">gewürfelt je Hieb</option><option value="0">hoch</option><option value="1">flach</option><option value="2">tief</option></select></label>
+   <label>Richtung <select id="dir"></select></label>
+   <label>Ausführung <select id="sub"></select></label>
    <label>Ab und zu von der Stufe abweichen <input type="checkbox" id="dev" checked></label>
    <label>Gegner als Ziel <input type="checkbox" id="foe" checked></label>
   </div>
@@ -89,7 +90,7 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
    <label>Stufe rechts <input type="range" id="fR" min="1" max="10" value="9"><span id="fRv" class="val">9</span></label>
    <label>Waffe rechts <select id="w1"></select></label>
    <label>Nahaufnahmen <select id="cuStage"><option value="all">alle Verletzungen</option><option value="standard">Standard (wie im Spiel)</option></select></label>
-   <label>Nur Hiebe <input type="checkbox" id="onlySlash" checked></label>
+   <label>Nur diese Bewegung <input type="checkbox" id="onlySlash" checked></label>
    <div class="btns"><button id="again">Neuer Kampf</button></div>
   </div>
   <div class="panel">
@@ -101,40 +102,48 @@ table.tbl{border-collapse:collapse;font-size:12px;width:100%}
 <h2>Gleichlauf mit den Nahaufnahmen</h2>
 <p class="note">Je Nahaufnahme im echten Kampf: Treffer in der Kampfrechnung, Beginn der Nahaufnahme, gezeigte Stufe und Bewegungsphase des Hiebs im Treffer (bisher und jetzt genau 61 %), Abstand der gezeichneten Waffe zum Treffpunkt.</p>
 <div class="panel"><div id="log"></div></div>
-<h2>Was die Stufen zeigen</h2>
+<h2>Was die Stufen beim Hieb zeigen</h2>
 <table class="tbl">
-<tr><th>Stufe</th><th>Ausholen</th><th>Schlag</th><th>Nachschwung</th><th>freie Hand, Rumpf</th></tr>
+<tr><th>Hieb · Stufe</th><th>Ausholen</th><th>Schlag</th><th>Nachschwung</th><th>freie Hand, Rumpf</th></tr>
 <tr><td>1–3</td><td>weit, hoch, zögernd, dann gerissen</td><td>weiter Bogen, Klinge hängt nach</td><td>schlägt durch, kippt nach</td><td>rudert mit, wirft sich hinein</td></tr>
 <tr><td>4–7</td><td>mittel</td><td>wie bisher</td><td>fängt halb ab</td><td>halb vor der Brust</td></tr>
 <tr><td>8–10</td><td>kurz und ruhig</td><td>eng am Körper</td><td>sofort zurück in Deckung</td><td>vor der Brust, Rumpf ruhig</td></tr>
 </table>
-<p class="note">Stufe im Spiel (später): je 10 Punkte aus Hiebtechnik und Waffenbeherrschung eine Stufe (Vorschlag). Abweichen je Hieb: 78 % eigene Stufe, 15 % eine höher, 4 % zwei höher, 3 % eine tiefer (Vorschlag). Darstellungszufall fest aus Kämpfer und Hiebnummer, nie der Kampfzufall.</p>
+<h2>Was die Stufen beim Stich zeigen</h2>
+<table class="tbl">
+<tr><th>Stufe</th><th>Laden</th><th>Zustoßen</th><th>Nachstoß</th><th>freie Hand, Rumpf</th></tr>
+<tr><td>1–3</td><td>weit und hoch zurück, Ellbogen hoch, Spitze kippt nach oben und zittert, zögernd, dann gerissen</td><td>Spitze findet erst spät die Linie</td><td>bleibt lang gestreckt, Spitze sackt ab, zieht spät zurück</td><td>freie Hand zielt mit und rudert dann nach hinten, lehnt sich beim Laden zurück und fällt dem Stoß hinterher</td></tr>
+<tr><td>4–7</td><td>mittel</td><td>wie bisher</td><td>zieht halb zurück</td><td>halb vor der Brust</td></tr>
+<tr><td>8–10</td><td>kurz an der Hüfte, Spitze bleibt auf der Linie</td><td>gerade und schnell, Schulter geht mit</td><td>sofort eingezogen, zurück in Deckung</td><td>vor der Brust, Rumpf aufrecht</td></tr>
+</table>
+<p class="note">Ausführungen beim Stich: <b>gerade</b> (Hand auf Höhe der Stoßlinie), <b>von unten</b> (Hand an der Hüfte, die Spitze steigt ins Ziel), <b>von oben</b> (Hand neben der Schulter, die Spitze fällt ins Ziel). Richtungen wie bisher: mittig, hoch, tief. Speer und Dreizack stechen mit Stufen, hauen aber weiter wie bisher.</p>
+<p class="note">Stufe im Spiel (später): je 10 Punkte aus Hieb- bzw. Stichtechnik und Waffenbeherrschung eine Stufe (Vorschlag). Abweichen je Hieb oder Stich: 78 % eigene Stufe, 15 % eine höher, 4 % zwei höher, 3 % eine tiefer (Vorschlag). Darstellungszufall fest aus Kämpfer und Schlagnummer, nie der Kampfzufall.</p>
 </main>
-<script src="data.js?v=2c5284ae"></script>
-<script src="household.js?v=2c5284ae"></script>
-<script src="management.js?v=2c5284ae"></script>
-<script src="scout.js?v=2c5284ae"></script>
-<script src="sim.js?v=2c5284ae"></script>
-<script src="benchmark.js?v=2c5284ae"></script>
-<script src="school.js?v=2c5284ae"></script>
-<script src="weapon-art.js?v=2c5284ae"></script>
-<script src="schild-art.js?v=2c5284ae"></script>
-<script src="arena.js?v=2c5284ae"></script>
-<script src="block-contact.js?v=2c5284ae"></script>
-<script src="hit-contact.js?v=2c5284ae"></script>
-<script src="reach-ai.js?v=2c5284ae"></script>
-<script src="face-shots.js?v=2c5284ae"></script>
-<script src="injury-shots.js?v=2c5284ae"></script>
-<script src="schaedelbruch.js?v=2c5284ae"></script>
-<script src="todes-fx.js?v=2c5284ae"></script>
-<script src="kampfsound.js?v=2c5284ae"></script>
-<script src="audio.js?v=2c5284ae"></script>
-<script src="sprechsound.js?v=2c5284ae"></script>
-<script src="stimme.js?v=2c5284ae"></script>
-<script src="schreie.js?v=2c5284ae"></script>
-<script src="durchstich-fx.js?v=2c5284ae"></script>
-<script src="gangarten.js?v=2c5284ae"></script>
-<script src="koennen-stufen.js?v=2c5284ae"></script>
-<script src="koennen-editor.js?v=2c5284ae"></script>
+<script src="data.js?v=91588116"></script>
+<script src="household.js?v=91588116"></script>
+<script src="management.js?v=91588116"></script>
+<script src="scout.js?v=91588116"></script>
+<script src="sim.js?v=91588116"></script>
+<script src="benchmark.js?v=91588116"></script>
+<script src="school.js?v=91588116"></script>
+<script src="weapon-art.js?v=91588116"></script>
+<script src="schild-art.js?v=91588116"></script>
+<script src="arena.js?v=91588116"></script>
+<script src="block-contact.js?v=91588116"></script>
+<script src="hit-contact.js?v=91588116"></script>
+<script src="reach-ai.js?v=91588116"></script>
+<script src="face-shots.js?v=91588116"></script>
+<script src="injury-shots.js?v=91588116"></script>
+<script src="schaedelbruch.js?v=91588116"></script>
+<script src="todes-fx.js?v=91588116"></script>
+<script src="kampfsound.js?v=91588116"></script>
+<script src="audio.js?v=91588116"></script>
+<script src="sprechsound.js?v=91588116"></script>
+<script src="stimme.js?v=91588116"></script>
+<script src="schreie.js?v=91588116"></script>
+<script src="durchstich-fx.js?v=91588116"></script>
+<script src="gangarten.js?v=91588116"></script>
+<script src="koennen-stufen.js?v=91588116"></script>
+<script src="koennen-editor.js?v=91588116"></script>
 </body>
 </html>

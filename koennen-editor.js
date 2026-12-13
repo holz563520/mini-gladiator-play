@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritt KS1): echte Figuren (sim.js + arena.js über
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich): echte Figuren (sim.js + arena.js über
 // den Benchmark, isolierte Kopie, kein Speichern) mit eingeschaltetem koennen-stufen.js (M.skillMoves.active).
 // Vergleich: 10 gesteuerte Figuren (a.puppet.hold) hauen im Gleichtakt, je eine Stufe; oder zwei Stufen groß.
 // Echter Kampf: 1 gegen 1 mit der Spiel-KI, Stufe je Seite, Nahaufnahmen wie im Spiel, Gleichlauf-Prüfung.
@@ -8,14 +8,25 @@
 (()=>{
 const M=window.MG,S=M.s,KS=M.skillMoves,IS=M.injuryShots,$=id=>document.getElementById(id),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 KS.active=true;M.benchmarkTimeLimit=1e9;
-const MELEE=M.weaponDefs.filter(w=>!w.ammo&&w.id!=='net'&&![1,5].includes(w.sprite)),WD=Object.fromEntries(M.weaponDefs.map(w=>[w.id,w]));
+const MELEE_ALL=M.weaponDefs.filter(w=>!w.ammo&&w.id!=='net'),WD=Object.fromEntries(M.weaponDefs.map(w=>[w.id,w]));
+// gewählte Bewegung (Hieb/Stich); beim Stich auch Speer und Dreizack
+const mv=()=>$('move').value,MOV=()=>KS.MOVES[mv()],meleeFor=k=>MELEE_ALL.filter(w=>KS.MOVES[k].spear||![1,5].includes(w.sprite));
+let MELEE=meleeFor('slash');
+// Testhilfe für den Bildbogen (tools/ks-bildbogen.cjs): feste Zeit im Takt (Sekunden ab Beginn des Ausholens)
+window.KSE={at:null};
 const T0={...M.T};
 function strikePhase(t){t=cl(t,0,1);if(t<=0)return 0;if(t>=1)return 1;const u=t**1.7,v=(.93735*(1-t))**1.7;return u/(u+v);}
 function unlock(){try{M.audioEngine?.start?.();}catch{}}addEventListener('pointerdown',unlock,{once:true});
 
 // ---------------------------------------------------------------- Bedienung
 const fill=(sel,list)=>{sel.innerHTML=list.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');};
-fill($('w'),MELEE);fill($('w1'),MELEE);$('w').value=MELEE.some(w=>w.id==='gladius')?'gladius':MELEE[0].id;$('w1').value=$('w').value;
+function fillMove(){const k=mv(),keep=$('w').value,keep1=$('w1').value;MELEE=meleeFor(k);fill($('w'),MELEE);fill($('w1'),MELEE);
+ $('w').value=MELEE.some(w=>w.id===keep)?keep:MELEE.some(w=>w.id==='gladius')?'gladius':MELEE[0].id;$('w1').value=MELEE.some(w=>w.id===keep1)?keep1:$('w').value;
+ const d=$('dir').value,u=$('sub').value,M0=KS.MOVES[k];
+ $('dir').innerHTML='<option value="cycle">wechselnd</option>'+M0.DIR.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+ $('sub').innerHTML=`<option value="auto">gewürfelt je ${M0.name}</option>`+M0.SUB.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+ $('dir').value=[...$('dir').options].some(o=>o.value===d)?d:'cycle';$('sub').value=[...$('sub').options].some(o=>o.value===u)?u:'auto';}
+fillMove();$('move').addEventListener('change',()=>{fillMove();restart();});
 const lvOpts='<option value="0">bisher (ohne Stufen)</option>'+[1,2,3,4,5,6,7,8,9,10].map(i=>`<option value="${i}">Stufe ${i} · ${KS.NAMES[i]}</option>`).join('');
 $('lvA').innerHTML=lvOpts;$('lvB').innerHTML=lvOpts;$('lvA').value='1';$('lvB').value='10';
 let mode='all',paused=false,freeze=false,clock=0,last=performance.now();
@@ -35,25 +46,24 @@ IS.config.host=()=>mode==='fight'?cuv:null;
 IS.config.onShot=(on,o)=>{shotOn=on;$('cuWrap').style.display=on?'':'none';if(!on||!S.battle)return;
  shotT0=performance.now();shotBT=S.battle.time;const L=lastImpact;
  if(!L||L.v!==o?.g){log(`<span class="warn">Nahaufnahme ohne eigenen Hieb davor</span> (${o?.injury||o?.kind||'?'}) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}
- if(o?.kind==='through'){log(`<span class="leise">Durchstich/Abstechen</span> · eigene Aufnahme im Takt des Durchstoßens, kein Hieb (Stufen gelten nur für Hiebe) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}
  if(L.used){log(`<span class="leise">Folgebild zum selben Treffer</span> (${o?.injury||o?.kind||''}) · Kampfzeit ${shotBT.toFixed(2)} s`);return;}L.used=true;
  const dt=shotBT-L.t,ph=L.phase,off=L.weight;
  setTimeout(()=>{const b=S.battle;const stood=b&&Math.abs(b.time-shotBT)<.02;
-  log(`<b>${L.side}</b> ${L.lvTxt} · Treffer ${L.t.toFixed(2)} s · Nahaufnahme ${shotBT.toFixed(2)} s <span class="${Math.abs(dt)<.05?'ok':'bad'}">(Δ ${dt.toFixed(2)} s)</span> · Phase im Treffer ${Math.round(ph*100)} % · Abweichung von bisher <span class="${off<.02?'ok':'bad'}">${Math.round(off*100)} %</span> · Kampf steht im Treffer <span class="${stood?'ok':'bad'}">${stood?'ja':'nein'}</span> · ${o.injury||o.kind||''}`);},140);};
+  log(`<b>${L.side}</b> ${L.lvTxt} · Treffer ${L.t.toFixed(2)} s · Nahaufnahme ${shotBT.toFixed(2)} s <span class="${Math.abs(dt)<.05?'ok':'bad'}">(Δ ${dt.toFixed(2)} s)</span> · Phase im Treffer ${Math.round(ph*100)} % · Abweichung von bisher <span class="${off<.02?'ok':'bad'}">${Math.round(off*100)} %</span> · Kampf steht im Treffer <span class="${stood?'ok':'bad'}">${stood?'ja':'nein'}</span> · ${o.kind==='through'?'Durchstich (danach Durchstoß wie bisher gezeichnet) · ':''}${o.injury||o.kind||''}`);},140);};
 // Treffer in der Kampfrechnung: wer, wann, in welcher Phase der Hieb gezeichnet wird
 const R=M.combatResponses,origImpact=R.impact;
-R.impact=(a,b,d,p,w,part)=>{origImpact(a,b,d,p,w,part);const bt=S.battle;if(!bt||mode!=='fight'||!a||a.swingKind!=='slash')return;
+R.impact=(a,b,d,p,w,part)=>{origImpact(a,b,d,p,w,part);const bt=S.battle;if(!bt||mode!=='fight'||!a||a.swingKind!==mv())return;
  const raw=a.swing>0?cl(1-a.swing/(a.swingMax||.3),0,1):.55,ph=strikePhase(raw),f=cl((Math.abs(ph-KS.P.contact)-KS.P.exact)/KS.P.fade,0,1),C=KS.current(a);
  lastImpact={v:b.g,t:bt.time,phase:ph,weight:f*f*(3-2*f),side:a.team?'rechts':'links',lvTxt:C?KS.describe(C):'bisher'};};
 const logBox=$('log');function log(h){const d=document.createElement('div');d.className='row';d.innerHTML=h;logBox.prepend(d);syncRows++;while(logBox.children.length>16)logBox.lastChild.remove();}
 
 // ---------------------------------------------------------------- Aufbau
 let figs=[],foes=[];
-function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T.wSlash=3;M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
+function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[mv()==='thrust'?'wThrust':'wSlash']=3;M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
 function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;$('cuWrap').style.display='none';
  for(const [id,m] of [['mAll','all'],['mTwo','two'],['mFight','fight']])$(id).classList.toggle('on',mode===m);
  $('pTwo').style.display=mode==='two'?'':'none';$('pFight').style.display=mode==='fight'?'':'none';
- $('modeNote').textContent=mode==='all'?'Oben Stufe 1–5, unten 6–10, alle gleiche Person, gleiche Waffe, gleicher Takt. Abweichungen zeigt die gelbe Zahl über dem Kopf.':mode==='two'?'Zwei Stufen untereinander, gleiche Person, gleicher Takt. „bisher“ ist der Hieb ohne Könnensstufen.':'1 gegen 1 mit der Spiel-KI. Nahaufnahmen erscheinen wie im Spiel; unten steht für jede, ob sie im Gleichlauf mit dem Treffer liegt.';
+ $('modeNote').textContent=mode==='all'?`Oben Stufe 1–5, unten 6–10, alle gleiche Person, gleiche Waffe, gleicher Takt (${MOV().name}). Abweichungen zeigt die gelbe Zahl über dem Kopf.`:mode==='two'?`Zwei Stufen untereinander, gleiche Person, gleicher Takt. „bisher“ ist der ${MOV().name} ohne Könnensstufen.`:'1 gegen 1 mit der Spiel-KI. Nahaufnahmen erscheinen wie im Spiel; unten steht für jede, ob sie im Gleichlauf mit dem Treffer liegt.';
  const n=mode==='all'?10:mode==='two'?2:1,wid=$('w').value;
  IS.setStage?.(mode==='fight'?$('cuStage').value:'standard');S.options.closeups='all';
  const cfg={count:1,count0:n,count1:n,role0:'Soldat',role1:'Soldat',weapon0:wid,weapon1:mode==='fight'?$('w1').value:'gladius',shield0:'none',shield1:'none',armor0:'leather',armor1:'leather',quality0:2,quality1:2,seed:mode==='fight'?Math.floor(Math.random()*1e6):4242};
@@ -78,14 +88,14 @@ function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset(
 // ---------------------------------------------------------------- Takt der Vorführung (alle gleichzeitig)
 const REST=.5,REC=.45;
 function drive(dt){const b=S.battle;if(!b||mode==='fight')return;const a0=figs[0];if(!a0)return;
- const w=M.weapon(a0),T=M.meleeTiming?M.meleeTiming(a0.g,w,'slash'):{wind:.3,swing:.3},per=REST+T.wind+T.swing+REC;
+ const k=mv(),w=M.weapon(a0),T=M.meleeTiming?M.meleeTiming(a0.g,w,k):{wind:.3,swing:.3},per=REST+T.wind+T.swing+REC;
  if(!paused&&!freeze)clock+=dt*(+$('speed').value||.5);
- let tc=clock%per;const loop=Math.floor(clock/per);if(freeze)tc={wind:REST+T.wind*.97,early:REST+T.wind+T.swing*.3,hit:REST+T.wind+T.swing*.55,follow:REST+T.wind+T.swing*.85}[$('freeze').value]??tc;
+ let tc=clock%per;const loop=Math.floor(clock/per);if(freeze)tc={wind:REST+T.wind*.97,early:REST+T.wind+T.swing*.3,hit:REST+T.wind+T.swing*.55,follow:REST+T.wind+T.swing*.85}[$('freeze').value]??tc;if(window.KSE.at!=null)tc=REST+window.KSE.at;
  const dsel=$('dir').value,dir=dsel==='cycle'?loop%3:+dsel,ssel=$('sub').value;
  figs.forEach((a,i)=>{const f=foes[i];a._ksSub=ssel==='auto'?null:+ssel;
   if(tc<REST||tc>=REST+T.wind+T.swing){a.wind=0;a.swing=0;a.state='idle';a.guardTime=0;}
-  else if(tc<REST+T.wind){a.technique='slash';a.windMax=T.wind;a.wind=Math.max(1e-4,T.wind-(tc-REST));a.swing=0;a.state='attack';a.attackVariant=dir;}
-  else{a.wind=0;a.swingMax=T.swing;a.swing=Math.max(1e-4,T.swing-(tc-REST-T.wind));a.swingKind='slash';a.technique='slash';a.attackVariant=dir;a.state='attack';}
+  else if(tc<REST+T.wind){a.technique=k;a.windMax=T.wind;a.wind=Math.max(1e-4,T.wind-(tc-REST));a.swing=0;a.state='attack';a.attackVariant=dir;}
+  else{a.wind=0;a.swingMax=T.swing;a.swing=Math.max(1e-4,T.swing-(tc-REST-T.wind));a.swingKind=k;a.technique=k;a.attackVariant=dir;a.state='attack';}
   a.contactPoint=$('foe').checked&&a.swing>0&&f?M.contactAnchor(f,'chest'):null;a.pendingStrike=null;a.hit=0;});}
 
 // ---------------------------------------------------------------- Beschriftung über den Köpfen
@@ -94,15 +104,15 @@ function labels(){const c=$('arenaCanvas'),V=M.arenaView;if(lab.width!==c.width|
  const b=S.battle;if(!b||!V)return;const fs=Math.max(11,Math.round(lab.width/64));lx.font=`700 ${fs}px "Courier Prime",monospace`;lx.textAlign='center';
  const list=mode==='fight'?b.actors:figs;
  for(const a of list){if(!a||a.g.dead)continue;const sx=(a.x-V.cx)*V.scale+V.width/2,sy=(a.y-V.cy)*V.scale+V.height/2-(a.g.height||180)/180*1.14*84*V.scale-6;
-  const C=KS.current(a),busy=a.wind>0||a.swing>0,own=a._ksOff?'bisher':'Stufe '+KS.levelOf(a);
+  const C=KS.current(a),busy=a.wind>0||a.swing>0,own=a._ksOff?'bisher':'Stufe '+KS.levelOf(a,mv());
   lx.fillStyle='#000a';lx.fillText(own,sx+1,sy+1);lx.fillStyle=a._ksOff?'#97aaa8':'#dfb66d';lx.fillText(own,sx,sy);
-  if(busy&&C&&!a._ksOff){const t=(C.dev?(C.dev>0?'▲ ':'▼ ')+C.lv+' · ':'')+KS.SUB[C.sub];lx.font=`400 ${Math.round(fs*.85)}px "Courier Prime",monospace`;lx.fillStyle=C.dev?'#f0d060':'#97aaa8';lx.fillText(t,sx,sy-fs);lx.font=`700 ${fs}px "Courier Prime",monospace`;}}}
+  if(busy&&C&&!a._ksOff){const t=(C.dev?(C.dev>0?'▲ ':'▼ ')+C.lv+' · ':'')+(KS.MOVES[C.kind]||KS.MOVES.slash).SUB[C.sub];lx.font=`400 ${Math.round(fs*.85)}px "Courier Prime",monospace`;lx.fillStyle=C.dev?'#f0d060':'#97aaa8';lx.fillText(t,sx,sy-fs);lx.font=`700 ${fs}px "Courier Prime",monospace`;}}}
 
 // ---------------------------------------------------------------- Anzeige
 function live(){const st=KS.stats,n=Math.max(1,st.swings),b=S.battle;
- let h=`<div class="row"><span>Hiebe</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
+ let h=`<div class="row"><span>${mv()==='thrust'?'Stiche':'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
  if(mode==='fight'&&b){const [p,q]=b.actors;h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
-  $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p)} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q)} <b>rechts</b>`;}
+  $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())} <b>rechts</b>`;}
  else{$('hudL').textContent='';$('hudR').textContent='';}
  $('live').innerHTML=h;}
 
