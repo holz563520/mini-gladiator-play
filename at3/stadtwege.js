@@ -109,11 +109,14 @@ function aufnehmen(S,r){if(!S||!r||r.id!==S.key)return false;if(r.comp)S.comp=r.
 function allesHier(S){auftraege(S).forEach(function(a){aufnehmen(S,rechnen(a))});return S}
 
 // Weg von Ziel a nach Ziel b: Liste der Felder (Zellnummern) und Kosten, oder Ersatz (gerade Linie)
-function pfad(S,a,b){if(a<0||b<0)return null;var key=a*65536+b,P=S.pfade.get(key);if(P)return P;
+function pfad(S,a,b){if(a<0||b<0)return null;var key=a*65536+b,P=S.pfade.get(key);if(P){if(S.pfade.size>3072){S.pfade.delete(key);S.pfade.set(key,P)}return P}      // LW8: Treffer nach hinten (zuletzt benutzt), wenn der Speicher voll wird
  if(a===b)P={z:[S.Z.c[a]],cum:[0],C:0,echt:true};
  else if(S.K[b])P=laufen(S,S.Z.c[a],b,false);else if(S.K[a])P=laufen(S,S.Z.c[b],a,true);
  if(!P)P=gerade(S,S.Z.c[a],S.Z.c[b]);
- if(S.pfade.size>4096)S.pfade.clear();S.pfade.set(key,P);return P}
+ if(S.pfade.size>4096)alteRaus(S.pfade,1024);S.pfade.set(key,P);return P}
+// LW8: statt alles zu leeren die am längsten nicht benutzten heraus (größte Stadt der dichtesten Welt hat mehr als 4.096 Wege im Tag; ganz leeren ließ alle Gehenden im nächsten Bild
+// neu laufen; nur die ältesten ohne Auffrischen traf immer dieselben ersten Bewohner jeder Auswahlrunde, gedrosselt bis 80 ms in einem Bild)
+function alteRaus(Mp,n){var it=Mp.keys();while(n-->0){var k=it.next();if(k.done)break;Mp.delete(k.value)}}
 function laufen(S,start,z,umkehren){var K=S.K[z],W=S.W,idx=S.idx,ziel=S.Z.c[z],u=idx[start],v=idx[ziel];if(u<0||v<0)return null;if(S.comp&&S.comp[u]!==S.comp[v])return null;
  var Z=[start],k=start,lim=S.n+1;while(k!==ziel&&lim-->0){var a=idx[k];var d=(K[a>>2]>>((a&3)*2))&3,i=k%W;
   var x=i+DS[d][0],y=(k-i)/W+DS[d][1];if(x<0||y<0||x>=W||y>=W)return null;k=y*W+x;if(idx[k]<0)return null;Z.push(k)}

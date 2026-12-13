@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='c2cf3d41', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='e1f710da', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -395,8 +395,13 @@ var t0=performance.now(),WG=0;
  // Truppenart (figur-truppe-<art>-a/b, Merkmal Bits 24–26), Rekruten das der Dorfleute; Gladiatorenoptik aus 1.0 (tools/at3-n13d2b-figuren-holen.cjs), je Blatt zwei Leute
  // gegen Wiederholung. Gruppen in den Nahstufen: Truppen zeigen so viele Figuren wie Mann, höchstens VK_GR_MAX, in Zweierreihen hinter dem Anführer; Karawanen den Karren
  // mit zwei Leuten, Karren einen Fuhrmann. Lage der Gruppe je Blickrichtung einmal vorgerechnet und nach Tiefe sortiert (hinten zuerst), Bilder je Blatt einmal gebaut.
+ // LW8: VK_GR_BILD aus den Obergrenzen des Master-Editors (localStorage at3.lw8.obergrenzen, verkehrPc/verkehrHandy, Handy = grober Zeiger und kleiner Schirm wie stadtleben.js),
+ // sonst 1200; im offenen Spiel sofort (Ereignis 'storage'). Notausschalter ?lw8=0.
+ function lw8Verkehr(){var n=1200;if(/[?&]lw8=0\b/.test(location.search||''))return n;try{var g=JSON.parse(localStorage.getItem('at3.lw8.obergrenzen')||'null'),h=!!(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900),
+  v=g?+(h?g.verkehrHandy:g.verkehrPc):NaN;if(isFinite(v))n=Math.max(0,Math.min(4000,Math.round(v)))}catch(e){}M.vkGrenze=n;return n}
+ try{addEventListener('storage',function(e){if(e.key==='at3.lw8.obergrenzen'){VK_GR_BILD=lw8Verkehr();plan()}})}catch(e){}
  // Höchstens VK_GR_BILD Zusatzfiguren je Bild (darüber nur die Anführer). Zahlen Vorschläge (Regel 11). Notausschalter ?n13d2b=0 (Arbeiterfigur und Einzelbild wie N13d2a).
- var N13D2B=N13D&&!/[?&]n13d2b=0/.test(location.search||''), VK_GR_MAX=6, VK_GR_BILD=1200, VK_GR_D=.38, VK_GR_Q=.26, FIGB=null, VGR={}, FIG_NEU=false;
+ var N13D2B=N13D&&!/[?&]n13d2b=0/.test(location.search||''), VK_GR_MAX=6, VK_GR_BILD=lw8Verkehr(), VK_GR_D=.38, VK_GR_Q=.26, FIGB=null, VGR={}, FIG_NEU=false;
  var VK_GRUND=['trade','supply','tax','arena','faith','politics','village'], VK_TRUPPE=['legion','levy','company','temple-guard','warband','gang'];
  function figBilder(objekte){FIGB=null;if(!N13D2B||!objekte)return;var F={},n=0;
   VK_GRUND.map(function(g){return'reise-'+g}).concat(VK_TRUPPE.map(function(g){return'truppe-'+g})).forEach(function(b){F[b]=['a','b'].map(function(v){var ob=objekte['figur-'+b+'-'+v];if(!ob||!ob.bild)return null;n++;

@@ -199,11 +199,13 @@ function tunTakt(){var vor=document.getElementById('leutePfad'),feld=document.ge
  if(el.previousSibling!==vor)vor.parentNode.insertBefore(el,vor.nextSibling);if(el.lastChild.textContent!==txt)el.lastChild.textContent=txt;el.hidden=false}
 function tunZu(){ANZ=null;if(TUN.el)TUN.el.hidden=true}
 // Anschluss im Spiel (spiel.js nvStart). o = {karte (AT3KARTE), umland(d) → Promise Antwort des Weltkerns, anschluss() → Promise KA, seed() → Zahl, V, oeffnen({k, name, nr})}
-function start(o){if(AUS||O)return false;O=o;HANDY=handy();CAP=HANDY?CAP_HANDY:CAP_PC;S64=root.AT3_64||null;if(o.karte&&o.karte.nahverkehr)o.karte.nahverkehr({malen:malen,bei:bei});
+// LW8: Obergrenze aus dem Master-Editor (localStorage at3.lw8.obergrenzen umlandPc/umlandHandy, Regler in „Tagesablauf“), sofort im offenen Spiel (Ereignis 'storage'); ?lw8=0 nur Grundzahl
+function grenze(){var c=HANDY?CAP_HANDY:CAP_PC;if(/[?&]lw8=0\b/.test(Q))return c;try{var g=JSON.parse(root.localStorage.getItem('at3.lw8.obergrenzen')||'null'),v=g?+(HANDY?g.umlandHandy:g.umlandPc):NaN;if(isFinite(v))c=Math.max(0,Math.min(2000,Math.round(v)))}catch(x){}return c}
+function start(o){if(AUS||O)return false;O=o;HANDY=handy();CAP=grenze();try{root.addEventListener('storage',function(e){if(e.key==='at3.lw8.obergrenzen'){CAP=grenze();SEL=null;if(LA&&LA.plan)LA.plan()}})}catch(x){}S64=root.AT3_64||null;if(o.karte&&o.karte.nahverkehr)o.karte.nahverkehr({malen:malen,bei:bei});
  if(typeof document!=='undefined')document.addEventListener('click',function(e){var x=e.target;if(ANZ&&x&&x.closest&&x.closest('#leutePfad,#leuteZurueck,#leuteZu,#leuteInhalt'))tunZu()},true);return true}
 function zustand(){var o={};for(var k in M)o[k]=M[k];o.aus=AUS;o.handy=HANDY;o.capGrund=CAP;o.pakete=ORTE.size;o.vis=VIS.map(function(v){var e=ORTE.get(v.k);return{k:v.k,n:e&&e.pk?e.pk.n:-1}});return o}
 
 var NV={AUS:AUS,TEMPO:TEMPO,R_UM:R_UM,HALB:HALB,ART:ART,CAP_PC:CAP_PC,CAP_HANDY:CAP_HANDY,LODF:LODF,orte:orte,paket:paket,torP:torP,zusammen:zusammen,TEIL:TEIL,lage:lage,dauer:dauer,punkt:punkt,torS:torS,auswahl:auswahl,
- start:start,malen:malen,bei:bei,tunText:tunText,tunZu:tunZu,zustand:zustand,liste:function(){return LISTE.slice()},_orte:ORTE,_vis:function(v){if(v)VIS=v;return VIS},_setzeO:function(o){O=o}};
+ start:start,malen:malen,bei:bei,tunText:tunText,tunZu:tunZu,zustand:zustand,liste:function(){return LISTE.slice()},_orte:ORTE,_vis:function(v){if(v)VIS=v;return VIS},_setzeO:function(o){O=o},_cap:function(){return CAP}};
 if(typeof module!=='undefined'&&module.exports)module.exports=NV;else root.AT3NAHVERKEHR=NV;
 })(typeof self!=='undefined'?self:this);

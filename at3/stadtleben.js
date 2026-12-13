@@ -96,7 +96,16 @@ var M={orte:0,aktiv:0,personen:0,kandidaten:0,gezeigt:0,drinnen:0,ms:0,maxMs:0,s
  blaetterTyp:0,blaetterEigen:0,auftraege:0,ohneOrtskern:false,cap:0};
 function handy(){try{return !!(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)&&Math.min(root.screen.width,root.screen.height)<900}catch(x){return false}}
 var HANDY=false, CAP=CAP_PC, INDMAX=IND_PC;
-function grenzen(){HANDY=handy();CAP=HANDY?CAP_HANDY:CAP_PC;INDMAX=HANDY?IND_HANDY:IND_PC}
+// LW8: Obergrenzen aus dem Master-Editor (Menü „Tagesablauf“, „Obergrenzen der Figuren (LW8)“), gemerkt in localStorage at3.lw8.obergrenzen = {stadtPc, stadtHandy, umlandPc,
+// umlandHandy (nahverkehr.js), verkehrPc, verkehrHandy (weltkarte.js)}; fehlt ein Wert, gilt die Grundzahl. Gilt beim nächsten Öffnen eines Orts und sofort in jedem offenen Spiel (Ereignis 'storage'). Notausschalter ?lw8=0 (nur Grundzahlen).
+var LW8_KEY='at3.lw8.obergrenzen', LW8_AUS=/[?&]lw8=0\b/.test(Q), LW8_GRUND={stadtPc:CAP_PC,stadtHandy:CAP_HANDY,umlandPc:400,umlandHandy:150,verkehrPc:1200,verkehrHandy:1200}, LW8_SPANNE={stadt:[0,3000],umland:[0,2000],verkehr:[0,4000]};
+function lw8Art(k){return k.replace(/(Pc|Handy)$/,'')}
+function obergrenzen(){var o={},g=null,k;if(!LW8_AUS)try{g=JSON.parse(root.localStorage.getItem(LW8_KEY)||'null')}catch(x){}
+ for(k in LW8_GRUND){var v=g&&g[k]!=null?+g[k]:NaN,sp=LW8_SPANNE[lw8Art(k)];o[k]=isFinite(v)?Math.max(sp[0],Math.min(sp[1],Math.round(v))):LW8_GRUND[k]}return o}
+function obergrenzenSetzen(o){var a=obergrenzen(),k;for(k in LW8_GRUND)if(o&&o[k]!=null)a[k]=+o[k];try{if(o===null)root.localStorage.removeItem(LW8_KEY);else root.localStorage.setItem(LW8_KEY,JSON.stringify(a))}catch(x){}
+ grenzen();return obergrenzen()}
+function grenzen(){HANDY=handy();var g=obergrenzen();CAP=HANDY?g.stadtHandy:g.stadtPc;INDMAX=HANDY?IND_HANDY:IND_PC;AKT.forEach(function(t){t.sel=null})}
+try{root.addEventListener&&root.addEventListener('storage',function(e){if(e.key===LW8_KEY&&O)grenzen()})}catch(x){}
 function skript(src,glob){return new Promise(function(ok,no){if(root[glob])return ok(root[glob]);var s=document.createElement('script');s.src=src+(O&&O.V?'?v='+O.V:Q);s.onload=function(){ok(root[glob])};s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
 var LIBS=null;
 function libs(){if(LIBS)return LIBS;LIBS=Promise.all([skript('stadtwege.js','AT3STADTWEGE'),skript('gang.js','AT3GANG').catch(function(){return null}),skript('stadtfigur.js','AT3STADTFIGUR').catch(function(){return null})])
@@ -127,16 +136,29 @@ function bereit(t,A,tag){if(!t.plan){if(!t.fragt&&(!t.fehler||Date.now()-t.fZeit
 // Paket in Teilen zu TEIL Bewohnern holen (der Weltkern rechnet je Teil nur kurz), dann zusammensetzen
 function holen(t,tag){var L=[],tq=jetzt();M.paketAnfragen++;
  (function weiter(von){O.leben(t.k,tag,von,von+TEIL).then(function(a){if(!a||!a.leben){t.pfragt=false;t.pZeit=Date.now();t.pFehler=a&&a.fehler||'leer';return}var x=a.leben;L.push(x);M.paketTeilMs=Math.max(M.paketTeilMs|0,a.ms|0);
-   if(x.bis<x.N){weiter(x.bis);return}var alt=t.pk,P=zusammen(L);t.pk=vorbereiten(P,t);t.pfragt=false;t.pZeit=Date.now();M.paketMs=jetzt()-tq;M.paketBytes=P.seg.byteLength+P.off.byteLength*2+P.n*4+P.sL.byteLength;
+   zusammenTeil(L,x);if(x.bis<x.N){weiter(x.bis);return}var alt=t.pk,P=zusammenEnde(L);t.pk=vorbereiten(P,t);t.pfragt=false;t.pZeit=Date.now();M.paketMs=jetzt()-tq;M.paketBytes=P.seg.byteLength+P.off.byteLength*2+P.n*4+P.sL.byteLength;
    if(!alt||alt.n!==P.n)t.sel=null;if(LA)LA.plan()},function(){t.pfragt=false;t.pZeit=Date.now()})})(0)}
-function zusammen(L){if(L.length===1&&L[0].von===0)return L[0];var A0=L[0],N=A0.N,orte=[],OI=new Map(),nseg=0,nsl=0;L.forEach(function(x){nseg+=x.seg.length;nsl+=x.sL.length});
+// LW8: je Teil gleich beim Eintreffen umrechnen (zusammenTeil, je Teil rund 1 ms), am Ende nur noch kopieren (zusammenEnde, set()); vorher alles am Ende: größte Stadt der
+// dichtesten Welt 22 ms ungedrosselt in einem Stück. zusammen(L) (Tests, Editor) = beides nacheinander, gleiches Ergebnis. Notausschalter ?lw8=0: alter Weg am Ende.
+function zusammenTeil(L,x){if(LW8_AUS)return;var Z=L.z||(L.z={orte:[],OI:new Map(),seg:[],sL:[],ps:0,pl:0,off:new Int32Array(x.N+1),sOff:new Int32Array(x.N+1),fehlt:new Uint8Array(x.N),st:new Uint8Array(x.N),ha:new Uint8Array(x.N),ga:new Uint8Array(x.N)});
+ var R=x.orte.map(function(o){var k=JSON.stringify(o),i=Z.OI.get(k);if(i==null){i=Z.orte.length;Z.OI.set(k,i);Z.orte.push(o)}return i}),ps=Z.ps,pl=Z.pl,q,i;
+ for(q=0;q<x.n;q++){Z.off[x.von+q]=ps/6+x.off[q];Z.sOff[x.von+q]=pl+x.sOff[q]}
+ var seg=new Int32Array(x.seg.length),sL=new Int32Array(x.sL.length);
+ for(i=0;i<x.seg.length;i+=6){seg[i]=x.seg[i];seg[i+1]=x.seg[i+1];seg[i+2]=x.seg[i+2];seg[i+3]=x.seg[i+3];seg[i+4]=x.seg[i+4]>=0?R[x.seg[i+4]]:-1;seg[i+5]=x.seg[i+5]>=0?R[x.seg[i+5]]:-1}
+ for(i=0;i<x.sL.length;i++)sL[i]=x.sL[i]>=0?R[x.sL[i]]:-1;Z.seg.push(seg);Z.sL.push(sL);Z.ps+=seg.length;Z.pl+=sL.length;Z.fehlt.set(x.fehlt,x.von);Z.st.set(x.st,x.von);Z.ha.set(x.ha,x.von);Z.ga.set(x.ga,x.von)}
+function zusammenEnde(L){if(LW8_AUS||!L.z||L.length===1&&L[0].von===0)return zusammen0(L);var Z=L.z,A0=L[0],N=A0.N,seg=new Int32Array(Z.ps),sL=new Int32Array(Z.pl),p=0;
+ Z.seg.forEach(function(a){seg.set(a,p);p+=a.length});p=0;Z.sL.forEach(function(a){sL.set(a,p);p+=a.length});Z.off[N]=Z.ps/6;Z.sOff[N]=Z.pl;L.z=null;
+ return{k:A0.k,n:N,von:0,bis:N,N:N,name:A0.name,tag:A0.tag,geb:A0.geb,hz:A0.hz,orte:Z.orte,tun:A0.tun,en:A0.en,seg:seg,off:Z.off,fehlt:Z.fehlt,st:Z.st,ha:Z.ha,ga:Z.ga,sOff:Z.sOff,sL:sL,takt:A0.takt,zs:A0.zs}}
+function zusammen(L){if(LW8_AUS||L.length===1&&L[0].von===0)return zusammen0(L);var K=L.slice();L.forEach(function(x){zusammenTeil(K,x)});return zusammenEnde(K)}
+function zusammen0(L){if(L.length===1&&L[0].von===0)return L[0];var A0=L[0],N=A0.N,orte=[],OI=new Map(),nseg=0,nsl=0;L.forEach(function(x){nseg+=x.seg.length;nsl+=x.sL.length});
  var seg=new Int32Array(nseg),off=new Int32Array(N+1),sL=new Int32Array(nsl),sOff=new Int32Array(N+1),fehlt=new Uint8Array(N),st=new Uint8Array(N),ha=new Uint8Array(N),ga=new Uint8Array(N),ps=0,pl=0;
  L.forEach(function(x){var R=x.orte.map(function(o){var k=JSON.stringify(o),i=OI.get(k);if(i==null){i=orte.length;OI.set(k,i);orte.push(o)}return i});
   for(var q=0;q<x.n;q++){off[x.von+q]=ps/6+x.off[q];sOff[x.von+q]=pl+x.sOff[q]}
   for(var i=0;i<x.seg.length;i+=6){seg[ps+i]=x.seg[i];seg[ps+i+1]=x.seg[i+1];seg[ps+i+2]=x.seg[i+2];seg[ps+i+3]=x.seg[i+3];seg[ps+i+4]=x.seg[i+4]>=0?R[x.seg[i+4]]:-1;seg[ps+i+5]=x.seg[i+5]>=0?R[x.seg[i+5]]:-1}
   for(i=0;i<x.sL.length;i++)sL[pl+i]=x.sL[i]>=0?R[x.sL[i]]:-1;ps+=x.seg.length;pl+=x.sL.length;fehlt.set(x.fehlt,x.von);st.set(x.st,x.von);ha.set(x.ha,x.von);ga.set(x.ga,x.von)});
  off[N]=ps/6;sOff[N]=pl;return{k:A0.k,n:N,von:0,bis:N,N:N,name:A0.name,tag:A0.tag,geb:A0.geb,hz:A0.hz,orte:orte,tun:A0.tun,en:A0.en,seg:seg,off:off,fehlt:fehlt,st:st,ha:ha,ga:ga,sOff:sOff,sL:sL,takt:A0.takt,zs:A0.zs}}
-function vorbereiten(P,t){P.Ostub={geb:P.geb,k:P.k};P.c={O:P.Ostub,hausZahl:P.hz,nr:0,vorher:null};P.h=new Uint32Array(P.n);for(var i=0;i<P.n;i++)P.h[i]=mix((P.k+1)*0x9e3779b1^mix(i+0x51ed));
+function vorbereiten(P,t){var alt=t&&t.pk;   // LW8: gleiche Gebäude wie im alten Paket (neuer Spieltag) → alter Stub, Umleitungen (umleiten, gedrosselt 25 ms) und Zielspeicher bleiben
+ P.Ostub=!LW8_AUS&&alt&&alt.k===P.k&&alt.Ostub&&alt.geb&&P.geb&&alt.geb.length===P.geb.length&&JSON.stringify(alt.geb)===JSON.stringify(P.geb)?alt.Ostub:{geb:P.geb,k:P.k};P.c={O:P.Ostub,hausZahl:P.hz,nr:0,vorher:null};P.h=new Uint32Array(P.n);for(var i=0;i<P.n;i++)P.h[i]=mix((P.k+1)*0x9e3779b1^mix(i+0x51ed));
  P.streu=new Map();return P}
 // Karten im eigenen Helferkern (Pakete nacheinander), ohne Worker auf dem Hauptkern in Zeitscheiben
 function helfer(){if(HK)return HK;try{var w=new Worker('helfer.js'+Q),ch=new MessageChannel();w.postMessage({art:'port',port:ch.port2},[ch.port2]);HK={w:w,p:ch.port1,ok:null};ch.port1.onmessage=function(e){var f=HK&&HK.ok;if(HK)HK.ok=null;if(f)f(e.data.wert)}}
@@ -157,7 +179,7 @@ function ortZ(P,nr,o,m){return o.art==='streife'?{art:'streife',geb:-1,ziel:stre
 // nr < P.n: Bewohner; ab P.n: Gäste (LW7, t.G). Verreiste (fehlt) nur auf dem Weg Haus → Tor vor der Abfahrt bzw. Tor → Haus nach der Ankunft (LW7)
 function lage(t,nr,m){var P=t.pk;if(nr>=P.n)return t.G&&!AUS7?gastLage(t,nr-P.n,m):null;if(P.fehlt[nr])return t.tw&&!AUS7?reiseLage(t,nr,m):null;return lageP(t,P,nr,m)}
 function lageP(t,P,nr,m){var i=segBei(P,nr,m*10);if(i<0)return null;var s=P.seg,o=i*6,c=P.c;c.nr=P.gast?null:nr;if(P.gast)c.heim=P.hk[nr];
- c.vorher=function(mm){var j=segBei(P,nr,mm*10);if(j<0)return null;var oo=P.orte[s[j*6+4]];return{ort:ortZ(P,nr,oo,mm)}};
+ c._P=P;c._n=nr;if(!c._vh)c._vh=function(mm){var P2=c._P,n2=c._n,j=segBei(P2,n2,mm*10);if(j<0)return null;var oo=P2.orte[P2.seg[j*6+4]];return{ort:ortZ(P2,n2,oo,mm)}};c.vorher=c._vh;   // LW8: eine Funktion je Paket statt je Aufruf (weniger Müll, seltener Speicherbereinigung)
  var r={art:s[o+2]?'weg':'da',ab:s[o]/10,bis:s[o+1]/10,min:m,ort:P.orte[s[o+4]],von:s[o+5]>=0?P.orte[s[o+5]]:null,tun:s[o+3],seg:i};
  if(r.ort.art==='streife')r.ort=ortZ(P,nr,r.ort,m);      // wie tagesablauf.js lageIn: Streife zeigt ihr Ziel zur Minute m
  var L=SW.lage(t.S,r,c);if(!L)return null;L.tun=r.tun;
@@ -221,9 +243,9 @@ function streu(t,z,h){var P=t.pk,L=P.streu.get(z);if(!L){var S=t.S,W=S.W,c=S.Z.c
 function auswahl(t,A,R,m,lod,budget,bild){var P=t.pk,sel=t.sel;if(!sel||sel.done&&jetzt()-sel.t>=SEL_MS||sel.R!==R.key){
   var neu={i:0,kand:[],t:jetzt(),R:R.key,done:false,liste:sel&&sel.liste||[],ms:0};t.sel=sel=neu}
  if(sel.done)return;var sv,t0=jetzt(),x0=t.plan.x0,y0=t.plan.y0,ux0=R.u0-x0,ux1=R.u1-x0,vy0=R.v0-y0,vy1=R.v1-y0;
- var NZ=zahl(t);while(sel.i<NZ){var nr=sel.i++,L=lage(t,nr,m);if(L&&!L.innen&&L.x>=ux0&&L.x<=ux1&&L.y>=vy0&&L.y<=vy1&&(!bild||(L.art!=='weg'&&L.ziel!=null?(sv=streu(t,L.ziel,hashI(t,nr)),bild(L.x+sv[0],L.y+sv[1])):bild(L.x,L.y))))sel.kand.push(nr);if((sel.i&31)===0&&jetzt()-t0>budget)break}
+ var NZ=zahl(t),_tb=t0;if(!M.spitzen)M.spitzen=[];while(sel.i<NZ){var nr=sel.i++,L=lage(t,nr,m);if(L&&!L.innen&&L.x>=ux0&&L.x<=ux1&&L.y>=vy0&&L.y<=vy1&&(!bild||(L.art!=='weg'&&L.ziel!=null?(sv=streu(t,L.ziel,hashI(t,nr)),bild(L.x+sv[0],L.y+sv[1])):bild(L.x,L.y))))sel.kand.push(nr);if((sel.i&7)===0){var _j=jetzt();if(_j-_tb>8&&M.spitzen.length<12)M.spitzen.push([Math.round(_j-_tb),sel.i-8,NZ,t.pk.n]);_tb=_j;if(_j-t0>budget)break}}      // LW8: alle 8 statt 32 (ein Weg, der zum ersten Mal gelaufen wird, kostet gedrosselt bis 16 ms)
  sel.ms+=jetzt()-t0;if(sel.i<NZ)return;
- var cap=Math.max(0,Math.round(CAP*LODF[Math.min(3,lod)]/Math.max(1,AKT.length)));M.cap=cap;M.kandidaten=sel.kand.length;
+ var cap=Math.max(0,Math.round(CAP*LODF[Math.min(3,lod)]/Math.max(1,AKT.length)));M.cap=cap;cap=Math.round(cap*RAND_F);M.kandidaten=M.kandidatenRand=sel.kand.length;
  if(sel.kand.length>cap){sel.kand.sort(function(a,b){return hashI(t,a)-hashI(t,b)});sel.kand.length=cap}      // fest je Person: dieselben bleiben im Bild, kein Flackern
  sel.liste=sel.kand;sel.done=true;M.selRunde=sel.ms;if(sel.ms>M.selMaxRunde)M.selMaxRunde=sel.ms}
 
@@ -247,9 +269,16 @@ function eigenBestellen(){if(INDWART||!INDW.size||!O||!O.anschluss||!O.person||!
 function raeumen(){if(IND.size<=INDMAX*2)return;var L=[];IND.forEach(function(B,k){L.push([B.zu,k])});L.sort(function(a,b){return a[0]-b[0]});while(L.length>INDMAX*2)IND.delete(L.shift()[1])}
 
 // ── Malen: A = {g, cam(), tick(), hoeheBei(x,y), umX, WX, zf(), plan(), ortskern(m), gen(), cv} wie weltkarte.js RHAPI ──
-function rechteck(A,CX,CY,Z,W,H){var hb=W/2*Z,hh=H/2*Z,R=6,uu=[],vv=[];[[CX-hb,CY-hh],[CX+hb,CY-hh],[CX-hb,CY+hh+64],[CX+hb,CY+hh+64]].forEach(function(p){uu.push((p[0]/32+p[1]/16)/2);vv.push((p[1]/16-p[0]/32)/2)});
- var r={u0:Math.min.apply(null,uu)-R,u1:Math.max.apply(null,uu)+R,v0:Math.min.apply(null,vv)-R,v1:Math.max.apply(null,vv)+R};r.key=Math.round(r.u0/4)+':'+Math.round(r.v0/4)+':'+Math.round((r.u1-r.u0)/4);return r}
+// LW8: Auswahl über einen Rand von einem Viertel Bild hinaus (RAND_BILD) und Schlüssel auf 16 Felder gerundet: beim Verschieben läuft die Runde zu Ende, statt in jedem Bild neu
+// anzufangen (vorher fing sie bei jedem Feld neu an, beim Wischen kam nie eine Figur dazu). Gemalt wird weiter nur, was im Bild steht. ?lw8=0: wie vorher.
+// Schlüsselraster ein Viertel des Bilds (mindestens 4 Felder); die Grenze gilt für das Bild, in der Auswahl darum × (1 + 2·RAND_BILD)² (die Ränder), gemalt höchstens die Grenze.
+var RAND_BILD=LW8_AUS?0:.25, RAND_F=(1+2*RAND_BILD)*(1+2*RAND_BILD);
+function rechteck(A,CX,CY,Z,W,H){var hb=W/2*Z*(1+2*RAND_BILD),hh=H/2*Z*(1+2*RAND_BILD),R=6,uu=[],vv=[];[[CX-hb,CY-hh],[CX+hb,CY-hh],[CX-hb,CY+hh+64],[CX+hb,CY+hh+64]].forEach(function(p){uu.push((p[0]/32+p[1]/16)/2);vv.push((p[1]/16-p[0]/32)/2)});
+ var r={u0:Math.min.apply(null,uu)-R,u1:Math.max.apply(null,uu)+R,v0:Math.min.apply(null,vv)-R,v1:Math.max.apply(null,vv)+R};var KF=4;if(RAND_BILD){KF=Math.max(4,Math.round((r.u1-r.u0)*RAND_BILD/(1+2*RAND_BILD)));r.u0=Math.floor(r.u0/KF)*KF;r.v0=Math.floor(r.v0/KF)*KF;r.u1=Math.ceil(r.u1/KF)*KF;r.v1=Math.ceil(r.v1/KF)*KF}
+ r.key=Math.round(r.u0/KF)+':'+Math.round(r.v0/KF)+':'+Math.round((r.u1-r.u0)/KF);return r}
 function wrapU(A,u,x){if(!A.WX)return u;return u+Math.round((x-u)/A.WX)*A.WX}
+// LW8: größte Zeit je Teil des Malens (Auswahl, Lage der Gewählten, Figuren malen) für die Abschlussmessung; zurücksetzen mit messNeu()
+function tm(k,v){if(!(M[k]>=v))M[k]=v}
 function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||cam.lod>=4){M.gezeigt=0;M.aktiv=0;return false}
  var t0=jetzt(),g=A.g,tk=A.tick(),tag=Math.floor(tk/12000),m=(tk-tag*12000)*1440/12000;M.minute=Math.round(m);M.tag=tag;var R=rechteck(A,CX,CY,Z,W,H),geht=false,n=0,drin=0,sz=0;
  // aktive Orte: Kartenstücke berühren den Ausschnitt; die nächsten AKTIV zur Bildmitte
@@ -258,14 +287,15 @@ function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||cam.lod>=4){
  var budget=SLICE_MS/Math.max(1,AKT.length),gt=jetzt();
  AKT.forEach(function(t){if(!bereit(t,A,tag))return;var P=t.pk;M.personen=P.n;t.tagNow=tag;if(t.tor&&!t.tor.leer&&(!t.G||t.G.pk!==P))gastVorb(t);var x0=wrapU(A,t.plan.x0,mu),y0=t.plan.y0,Rt={u0:R.u0+(t.plan.x0-x0),u1:R.u1+(t.plan.x0-x0),v0:R.v0,v1:R.v1,key:R.key};
   var h=A.hoeheBei(A.umX?A.umX(Math.floor(t.plan.x0+t.plan.W/2)):Math.floor(t.plan.x0+t.plan.W/2),Math.floor(t.plan.y0+t.plan.W/2));if(h==null)h=cam.z;
-  auswahl(t,A,Rt,m,cam.lod,budget,function(x,y){var X=x0+x,Y=y0+y,sx=((X-Y)*32-CX)/Z+W/2,sy=((X+Y)*16-h*8-CY)/Z+H/2;return sx>-48&&sy>-64&&sx<W+48&&sy<H+96});var sel=t.sel;if(!sel)return;if(!sel.done)geht=true;
+  var _t1=jetzt();auswahl(t,A,Rt,m,cam.lod,budget,function(x,y){var X=x0+x,Y=y0+y,sx=((X-Y)*32-CX)/Z+W/2,sy=((X+Y)*16-h*8-CY)/Z+H/2;return sx>-48-W*RAND_BILD&&sy>-64-H*RAND_BILD&&sx<W+48+W*RAND_BILD&&sy<H+96+H*RAND_BILD});var _t2=jetzt();tm('teilAuswahl',_t2-_t1);var sel=t.sel;if(!sel)return;if(!sel.done)geht=true;
   var D=[];sel.liste.forEach(function(nr){var Lg=lage(t,nr,m);if(!Lg)return;if(Lg.innen){drin++;return}var x=Lg.x,y=Lg.y,dir=null,gehe=Lg.art==='weg';
    if(gehe){var L2=lage(t,nr,m+.3);if(L2){var dx=L2.x-x,dy=L2.y-y;if(dx||dy)dir=dx-dy}geht=true}
    else if(Lg.ziel!=null){var sv=streu(t,Lg.ziel,hashI(t,nr));x+=sv[0];y+=sv[1]}
    var X=x0+x,Y=y0+y;D.push({nr:nr,X:X,Y:Y,q:X+Y,g:gehe,d:dir,tun:Lg.tun})});
-  D.sort(function(a,b){return a.q-b.q});
+  D.sort(function(a,b){return a.q-b.q});var _t3=jetzt();tm('teilLage',_t3-_t2);
   var GAx=GA,tt=jetzt(),indN=0,nah=cam.lod===0,mx=W/2,my=H/2,nahL=nah?[]:null;
-  for(var i=0;i<D.length;i++){var e=D[i],sx=((e.X-e.Y)*32-CX)/Z+W/2,sy=((e.X+e.Y)*16-h*8-CY)/Z+H/2;if(sx<-56||sy<-72||sx>W+56||sy>H+104)continue;
+  var capBild=RAND_BILD?Math.max(0,Math.round(CAP*LODF[Math.min(3,cam.lod)]/Math.max(1,AKT.length))):1e9,nT=0;
+  for(var i=0;i<D.length;i++){var e=D[i],sx=((e.X-e.Y)*32-CX)/Z+W/2,sy=((e.X+e.Y)*16-h*8-CY)/Z+H/2;if(sx<-56||sy<-72||sx>W+56||sy>H+104)continue;if(++nT>capBild)continue;
    var tn=e.tun>=0?P.tun[e.tun]:'',pz=POSE[tn],ex={x:e.X,y:e.Y,pz:typeof pz==='number'?pz:0,ga:gaI(t,e.nr),tat:0},id=(0x5a000000^((t.k&0x3fff)<<15)^e.nr)|0,gl=null;
    if(GAx){gl=GAx.lage(ex,id,tt,e.g);sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}
    var hi=hashI(t,e.nr),re=e.d==null?((hi>>>3)&1):e.d>=0?0:1,ty=TYP_von(t,e.nr),B=null,eig=false,wer=werI(t,e.nr);
@@ -277,6 +307,7 @@ function malen(A,CX,CY,Z,W,H){LA=A;LISTE=[];var cam=A.cam();if(AUS||cam.lod>=4){
    else if(gl){col=gl.spalte==='gehen'?Pm.gehen+gl.takt:gl.spalte==='umschauen'&&Pm.umschauen!=null?Pm.umschauen+(gl.takt&1):gl.spalte==='ausruhen'&&Pm.ausruhen!=null?Pm.ausruhen:Pm.stehen}
    else if(e.g)col=Pm.gehen+(Math.floor(tt/110)+e.nr&7);
    var k=1/Z;g.drawImage(B.c,col*MASS.w,re*MASS.h,MASS.w,MASS.h,Math.round(sx-MASS.ax*k),Math.round(sy-MASS.ay*k),Math.max(1,Math.round(MASS.w*k)),Math.max(1,Math.round(MASS.h*k)))}
+  tm('teilMalen',jetzt()-_t3);if(RAND_BILD&&sel.done)M.kandidaten=nT      // LW8: im Bild (nicht im Rand)
   if(nahL&&nahL.length){nahL.sort(function(a,b){return a[0]-b[0]});for(var j=0;j<nahL.length&&j<INDMAX;j++)eigenBlatt(nahL[j][1],nahL[j][2])}});
  M.gezeigt=n;M.drinnen=drin;bestellen();eigenBestellen();helferZu();
  M.ms=jetzt()-t0;if(M.ms>M.maxMs)M.maxMs=M.ms;return geht||WART||INDWART||HKlauf||AKT.some(function(t){return !t.pk||!t.S||t.S.fertig<t.S.offen||t.sel&&!t.sel.done})}
@@ -313,9 +344,9 @@ function probeOrt(p){var t={k:p.k,name:p.name||'',bx0:p.x0,by0:p.y0,bx1:p.x0+p.W
 function setzeO(o){O=o;grenzen();typen();return libs()}
 function zustand(){var o={};for(var k in M)o[k]=M[k];if(fern()){o.gezeigt=0;o.aktiv=0}o.aus=AUS;o.handy=HANDY;o.capGrund=CAP;o.indMax=INDMAX;o.helfer=!!HK;o.jobs=HKjobs.length;o.orteListe=Array.from(ORTE.values()).map(function(t){return{k:t.k,name:t.name,bx0:t.bx0,by0:t.by0,bx1:t.bx1,by1:t.by1,plan:!!t.plan,karten:t.S?t.S.fertig+'/'+t.S.offen:'',paket:t.pk?t.pk.n:0,fehler:t.fehler||t.pFehler||null}});return o}
 
-var SL={AUS:AUS,AUS7:AUS7,TOR_NEU:TOR_NEU,TOR_H:TOR_H,GAST_MAX:GAST_MAX,tor:tor,torNeu:torNeu,torZiel:torZiel,wo:wo,tunTextA:tunTextA,zahl:zahl,werI:werI,umleiten:umleiten,abwesend:abwesend,TEIL:TEIL,zusammen:zusammen,CAP_PC:CAP_PC,CAP_HANDY:CAP_HANDY,LODF:LODF,SEL_MS:SEL_MS,SLICE_MS:SLICE_MS,POSE:POSE,paket:paket,start:start,malen:malen,bei:bei,ortNeu:ortNeu,vomOrtskern:vomOrtskern,
+var SL={AUS:AUS,AUS7:AUS7,TOR_NEU:TOR_NEU,TOR_H:TOR_H,GAST_MAX:GAST_MAX,tor:tor,torNeu:torNeu,torZiel:torZiel,wo:wo,tunTextA:tunTextA,zahl:zahl,werI:werI,umleiten:umleiten,abwesend:abwesend,TEIL:TEIL,zusammen:zusammen,zusammenTeil:zusammenTeil,zusammenEnde:zusammenEnde,CAP_PC:CAP_PC,CAP_HANDY:CAP_HANDY,LODF:LODF,SEL_MS:SEL_MS,SLICE_MS:SLICE_MS,POSE:POSE,paket:paket,start:start,malen:malen,bei:bei,ortNeu:ortNeu,vomOrtskern:vomOrtskern,
  lage:lage,segBei:segBei,tunText:tunText,typen:typen,probeOrt:probeOrt,setzeO:setzeO,zustand:zustand,liste:function(){return fern()?[]:LISTE.slice()},tunZu:tunZu,
  _libs:function(sw,ga,s64){SW=sw;GA=ga||null;S64=s64||null;LIBS=Promise.resolve(true)},
- grenzenSetzen:function(o){if(o.cap)CAP=o.cap;if(o.ind!=null)INDMAX=o.ind},_orte:ORTE};
+ messNeu:function(){M.maxMs=0;M.teilAuswahl=0;M.teilLage=0;M.teilMalen=0;M.selMaxRunde=0},grenzenSetzen:function(o){if(o.cap!=null)CAP=o.cap;if(o.ind!=null)INDMAX=o.ind;AKT.forEach(function(t){t.sel=null})},obergrenzen:obergrenzen,obergrenzenSetzen:obergrenzenSetzen,LW8_KEY:LW8_KEY,LW8_GRUND:LW8_GRUND,LW8_SPANNE:LW8_SPANNE,lw8Art:lw8Art,LW8_AUS:LW8_AUS,_orte:ORTE};
 if(typeof module!=='undefined'&&module.exports)module.exports=SL;else root.AT3STADTLEBEN=SL;
 })(typeof self!=='undefined'?self:this);

@@ -32,7 +32,9 @@ AT3ED.menue('tagesablauf',function(el){
   '<h3>Figuren im Ort (LW6)</h3><p class="leise">Die Bewohner als echte 1.0-Figuren, wie im Spiel beim Hineinzoomen: dieselbe Datei (stadtleben.js), dieselbe Auswahl und Obergrenze, dieselben Blätter vom Kampfkern. Boden hier nur als Rauten aus der Sperrkarte. Erst „Stadtplan und Wege aufbauen“. Figur antippen zeigt, was sie gerade tut.</p>'+
   '<p><button class="knopf" id="lwStart">Figuren zeigen</button> <label><input type="checkbox" id="lwLauf" checked> Uhr läuft (Spieltempo 1×)</label> Zoom <select id="lwZoom"><option value="0">1×</option><option value="1">½</option><option value="2">¼</option><option value="3">⅛</option><option value="4">⅟16 (keine)</option></select> '+
   'Obergrenze <select id="lwCap"><option value="800">PC 800</option><option value="300">Handy 300</option></select> <button class="knopf klein" id="lwL">◀</button><button class="knopf klein" id="lwO">▲</button><button class="knopf klein" id="lwU">▼</button><button class="knopf klein" id="lwR">▶</button> <span id="lwInfo" class="leise"></span></p>'+
-  '<canvas id="lwCv" width="960" height="560" style="border:1px solid #6b5536;display:none;max-width:100%;image-rendering:pixelated"></canvas><p id="lwWer"></p></div>';
+  '<canvas id="lwCv" width="960" height="560" style="border:1px solid #6b5536;display:none;max-width:100%;image-rendering:pixelated"></canvas><p id="lwWer"></p></div>'+
+  '<h3>Obergrenzen der Figuren (LW8)</h3><p class="leise">Wie viele Figuren das Spiel höchstens auf einmal zeigt, getrennt für Handy (grober Zeiger, kleiner Schirm) und PC. Stadtbewohner = Figuren im Ort beim Hineinzoomen (LW6, weiter draußen weniger: ½ 50 %, ¼ 25 %, ⅛ 12 %); Umland = Leute auf kurzen Wegen rund um die Orte (LW2b, ebenso abgestuft); Verkehr = Zusatzfiguren der Gruppen, Karawanen und Truppen je Bild (darüber nur die Anführer). Gemerkt in diesem Browser, gilt sofort in jedem offenen Spiel auf diesem Gerät (auch ohne geladene Welt einstellbar). Messwerte der Abschlussmessung stehen in LEBEN_FAHRPLAN.md (LW8).</p>'+
+  '<div id="lw8Regler"></div><p><button class="knopf klein" id="lw8Grund">Grundwerte</button> <span id="lw8Info" class="leise"></span></p>';
  function laden(){var seed=+$('taSeed').value>>>0;$('taWeltInfo').textContent=W&&W.seed===seed?'':'Die Welt wird erschaffen … ein paar Sekunden, die Götter tippen langsam.';
   setTimeout(function(){welt(seed).then(function(){ort(+$('taOrt').value|0)}).catch(function(e){$('taWeltInfo').innerHTML='<span class="witz">Eingestürzt: '+esc(e.message)+'</span>'})},30)}
  function welt(seed){if(W&&W.seed===seed)return Promise.resolve(W);
@@ -164,6 +166,17 @@ AT3ED.menue('tagesablauf',function(el){
   var t=performance.now(),weiter=SLV.malen(LWAPI,CX,CY,Z,Wc,Hc),ms=performance.now()-t,st=SLV.zustand();window.__lw6Z=st;window.__lw6Z.bildMs=ms;
   $('lwInfo').textContent=uhr(lwMin())+' · '+st.gezeigt+' Figuren gezeigt (Obergrenze '+st.cap+', '+st.kandidaten+' draußen im Ausschnitt, '+st.drinnen+' drinnen ausgelassen) · malen '+ms.toFixed(1)+' ms (größtes '+st.maxMs.toFixed(1)+') · Auswahlrunde '+st.selRunde.toFixed(1)+' ms in Zeitanteilen zu '+SLV.SLICE_MS+' ms · Blätter: '+st.blaetterTyp+' Typen, '+st.blaetterEigen+' eigene';
   if(weiter||$('lwLauf').checked)lwPlan()}
+ // ── LW8: Regler für die Obergrenzen (stadtleben.js obergrenzen/obergrenzenSetzen, localStorage at3.lw8.obergrenzen; weltkarte.js liest denselben Schlüssel) ──
+ var LW8N={stadtPc:'Stadtbewohner PC',stadtHandy:'Stadtbewohner Handy',umlandPc:'Umland PC',umlandHandy:'Umland Handy',verkehrPc:'Verkehr PC',verkehrHandy:'Verkehr Handy'},LW8S={stadt:50,umland:50,verkehr:100};
+ function lw8Zeigen(){var g=SLV.obergrenzen(),G=SLV.LW8_GRUND,h='';for(var k in LW8N){var a=SLV.lw8Art(k),sp=SLV.LW8_SPANNE[a];
+   h+='<p><label style="display:inline-block;width:12em">'+LW8N[k]+'</label><input type="range" data-lw8="'+k+'" min="'+sp[0]+'" max="'+sp[1]+'" step="'+LW8S[a]+'" value="'+g[k]+'" style="width:45%;vertical-align:middle"> <b id="lw8_'+k+'">'+g[k]+'</b> <span class="leise">(Grund '+G[k]+')</span></p>'}
+  $('lw8Regler').innerHTML=h;$('lwCap').innerHTML='<option value="'+g.stadtPc+'">PC '+g.stadtPc+'</option><option value="'+g.stadtHandy+'">Handy '+g.stadtHandy+'</option>';
+  $('lw8Info').innerHTML=SLV.LW8_AUS?'<span class="witz">?lw8=0: es gelten nur die Grundwerte.</span>':'';
+  [].forEach.call(el.querySelectorAll('[data-lw8]'),function(r){r.oninput=function(){$('lw8_'+r.dataset.lw8).textContent=r.value};
+   r.onchange=function(){var o={};o[r.dataset.lw8]=+r.value;SLV.obergrenzenSetzen(o);lw8Zeigen();lw8Probe();$('lw8Info').textContent='Gemerkt. Die Gladiatoren zählen nach.'}})}
+ function lw8Probe(){if(LWT){SLV.grenzenSetzen({cap:+$('lwCap').value});LWT.sel=null;lwPlan()}}
+ E('stadtleben.js').then(function(){SLV=window.AT3STADTLEBEN;lw8Zeigen()}).catch(function(){$('lw8Info').textContent='stadtleben.js fehlt.'});
+ $('lw8Grund').onclick=function(){if(!SLV)return;SLV.obergrenzenSetzen(null);lw8Zeigen();lw8Probe();$('lw8Info').textContent='Grundwerte wieder da.'};
  $('lwStart').onclick=lwStart;$('lwZoom').onchange=function(){if(LWCAM){LWCAM.lod=+$('lwZoom').value;lwPlan()}};$('lwCap').onchange=function(){if(SLV){SLV.grenzenSetzen({cap:+$('lwCap').value});if(LWT)LWT.sel=null;lwPlan()}};
  [['lwL',-1,1],['lwR',1,-1],['lwO',-1,-1],['lwU',1,1]].forEach(function(q){$(q[0]).onclick=function(){if(!LWCAM)return;var d=12<<LWCAM.lod;LWCAM.x+=q[1]*d;LWCAM.y+=q[2]*d;lwPlan()}});
  $('lwCv').onclick=function(e){if(SLV&&LWAPI&&!SLV.bei(LWAPI,e.clientX,e.clientY))$('lwWer').textContent='Da steht niemand. Oder er ist schon wieder drin.'};
