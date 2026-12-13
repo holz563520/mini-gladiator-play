@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich, KS3 Überkopfschlag): echte Figuren (sim.js + arena.js über
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich, KS3 Überkopfschlag, KS4 Wirbel): echte Figuren (sim.js + arena.js über
 // den Benchmark, isolierte Kopie, kein Speichern) mit eingeschaltetem koennen-stufen.js (M.skillMoves.active).
 // Vergleich: 10 gesteuerte Figuren (a.puppet.hold) hauen im Gleichtakt, je eine Stufe; oder zwei Stufen groß.
 // Echter Kampf: 1 gegen 1 mit der Spiel-KI, Stufe je Seite, Nahaufnahmen wie im Spiel, Gleichlauf-Prüfung.
@@ -64,7 +64,7 @@ const logBox=$('log');function log(h){const d=document.createElement('div');d.cl
 
 // ---------------------------------------------------------------- Aufbau
 let figs=[],foes=[];
-function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead'}[mv()]||'wSlash']=3;M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
+function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead',spin:'wSpin'}[mv()]||'wSlash']=3;if(mv()==='spin')M.T.lowEnergyTech=0;/* Wirbel: auch erschöpft weiter wirbeln (sonst nur Hieb/Stich), nur im Editor */M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
 function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;lastOther=null;$('cuWrap').style.display='none';
  for(const [id,m] of [['mAll','all'],['mTwo','two'],['mFight','fight']])$(id).classList.toggle('on',mode===m);
  $('pTwo').style.display=mode==='two'?'':'none';$('pFight').style.display=mode==='fight'?'':'none';
@@ -92,7 +92,10 @@ function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset(
 
 // ---------------------------------------------------------------- Takt der Vorführung (alle gleichzeitig)
 const REST=.5,REC=.45;
-function drive(dt){const b=S.battle;if(!b||mode==='fight')return;const a0=figs[0];if(!a0)return;
+function drive(dt){const b=S.battle;
+ // Wirbel im echten Kampf (nur diese Bewegung): das Spiel streicht ihn unter 20 Kraft; hier bleibt die Kraft bei mindestens 25, sonst gäbe es kaum Wirbel-Treffer zu prüfen (nur im Editor)
+ if(b&&mode==='fight'&&mv()==='spin'&&$('onlySlash').checked){for(const a of b.actors)if(!a.g.dead)a.energy=Math.max(a.energy??100,25);}
+ if(!b||mode==='fight')return;const a0=figs[0];if(!a0)return;
  const k=mv(),w=M.weapon(a0),T=M.meleeTiming?M.meleeTiming(a0.g,w,k):{wind:.3,swing:.3},per=REST+T.wind+T.swing+REC;
  if(!paused&&!freeze)clock+=dt*(+$('speed').value||.5);
  let tc=clock%per;const loop=Math.floor(clock/per);if(freeze)tc={wind:REST+T.wind*.97,early:REST+T.wind+T.swing*.3,hit:REST+T.wind+T.swing*.55,follow:REST+T.wind+T.swing*.85}[$('freeze').value]??tc;if(window.KSE.at!=null)tc=REST+window.KSE.at;
@@ -115,7 +118,7 @@ function labels(){const c=$('arenaCanvas'),V=M.arenaView;if(lab.width!==c.width|
 
 // ---------------------------------------------------------------- Anzeige
 function live(){const st=KS.stats,n=Math.max(1,st.swings),b=S.battle;
- let h=`<div class="row"><span>${{thrust:'Stiche',overhead:'Überkopfschläge'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
+ let h=`<div class="row"><span>${{thrust:'Stiche',overhead:'Überkopfschläge',spin:'Wirbel'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
  if(mode==='fight'&&b){const [p,q]=b.actors;h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
   $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())} <b>rechts</b>`;}
  else{$('hudL').textContent='';$('hudR').textContent='';}
