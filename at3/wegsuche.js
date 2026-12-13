@@ -24,6 +24,8 @@
 'use strict';
 function BG(){return root.AT3BEGEH||(typeof module!=='undefined'&&module.exports?require('./begehbar.js'):null)}
 function OSm(){return root.AT3ORTSSPERRE||(typeof module!=='undefined'&&module.exports?require('./ortssperre.js'):null)}
+function ORm(){return root.AT3ORTE||(typeof module!=='undefined'&&module.exports?require('./orte.js'):null)}   // LW3a: Ortsgrößen für hw
+var LW3A=!(root.location&&/[?&]lw3a=0/.test(root.location.search||''));
 function WG(){return root.AT3WG||(typeof module!=='undefined'&&module.exports?require('./weltgen.js'):null)}
 function BRm(){return root.AT3BRU||(typeof module!=='undefined'&&module.exports?require('./bruecke.js'):null)}
 var ST=64, F=ST*ST, SX=9600, SY=4800, WX=ST*SX, WY=ST*SY, FEN=5, HALB=2, FS=FEN*ST, NN=FS*FS, TERR=F*4, BAUB=F*9, KOPF=8;
@@ -65,7 +67,12 @@ function paket(cx0,cy0,holeT,holeB,ans,z){var G=WG(),tab=new Int32Array(FEN*FEN*
 var NETZ=null;
 function netzBauen(seed,ans,gen){var G=WG(),nO=ans.kopf?ans.kopf[0]:0,nK=ans.kopf?ans.kopf[1]:0,pkt=new Int32Array(nO*2),i;
  for(i=0;i<nO;i++){var c=ans.orte[i]&0xFFFFFF,p=G.ortPunkt(seed,ans,c%G.GW,(c/G.GW)|0);pkt[i*2]=umX(p[0]);pkt[i*2+1]=p[1]}
- return{gen:gen,nO:nO,nK:nK,pkt:pkt,kanten:new Uint16Array(ans.kanten.subarray(0,nK*4))}}
+ return{gen:gen,nO:nO,nK:nK,pkt:pkt,kanten:new Uint16Array(ans.kanten.subarray(0,nK*4)),hw:hwBauen(seed,ans,nK)}}
+// LW3a: je Landverbindung 1 = Highway oder Imperial Road nach strassen.js (kleinerer Ort ab G4 oder größerer ab G5; jede Imperial Road erfüllt das), sonst 0.
+// Karawanen dürfen darauf fahren, auch wenn W1b dort nur einen Pfad angelegt hat (reisen.js kosten). Gleicher Seed = gleiche Liste in Welt-, Markt- und Helferkern.
+function hwBauen(seed,ans,nK){var O=ORm();if(!LW3A||!O||!O.groesse||!ans.orte)return null;var K=ans.kanten,nO=ans.orte.length,g=new Uint8Array(nO),hw=new Uint8Array(nK),k;
+ try{for(k=0;k<nO;k++)g[k]=O.groesse(seed>>>0,ans,k)}catch(x){return null}
+ for(k=0;k<nK;k++){if(K[k*4+3]&8)continue;var a=g[K[k*4]],b=g[K[k*4+1]];if(Math.min(a,b)>=4||Math.max(a,b)>=5)hw[k]=1}return hw}
 function netzSetzen(n){var nO=n.nO,nK=n.nK,K=n.kanten,ab=new Int32Array(nO+1),zu=new Int32Array(nK*2),ka=new Int32Array(nK*2),i;
  for(i=0;i<nK;i++){ab[K[i*4]+1]++;ab[K[i*4+1]+1]++}for(i=0;i<nO;i++)ab[i+1]+=ab[i];var p=ab.slice(0,nO);
  for(i=0;i<nK;i++){var a=K[i*4],b=K[i*4+1];zu[p[a]]=b;ka[p[a]++]=i;zu[p[b]]=a;ka[p[b]++]=i}

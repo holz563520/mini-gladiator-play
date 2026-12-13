@@ -19,7 +19,7 @@
 (function(root){
 'use strict';
 var Q=root.location&&root.location.search||'';
-var AUS=/[?&]lw6=0/.test(Q), AUS7=AUS||/[?&]lw7=0/.test(Q);
+var AUS=/[?&]lw6=0/.test(Q), AUS7=AUS||/[?&]lw7=0/.test(Q), AUS1B=AUS7||/[?&]lw1[ab]=0/.test(Q);   // LW1b: Tore an die Weltkarte (mit LW7)
 var NEU_MAX=40, TOR_NEU=15000, TOR_H=6000, GAST_MAX=600, WX7=614400, TEMPO7=100, WEG_MIN=2;   // LW7: Abruf, Vorschau Ankünfte (Ticks), höchstens Gäste, Weltbreite wie reisen.js, Kosten je Spielminute wie stadtwege.js
 var CAP_PC=800, CAP_HANDY=300, LODF=[1,.5,.25,.12], SEL_MS=300, SLICE_MS=2, IND_PC=48, IND_HANDY=24, IND_JOB=8, TYP_JOB=8, AKTIV=2, TEIL=500, PAKET_NEU=45000, HELFER_ZU=60000;
 var STN=[5,3,2,3,2,2,3];      // Besuchertypen je Stand wie figurbild.js STAND (Bauer, Bauerntölpel, Tagelöhner, Handwerker, Händler, Bürger, Edelmann), 60 Typen
@@ -119,7 +119,7 @@ function bereit(t,A,tag){if(!t.plan){if(!t.fragt&&(!t.fehler||Date.now()-t.fZeit
  if(t.alt&&!t.fragt&&A.ortskern&&A.ortskern({art:'stadtwege',id:++FID,k:t.k,gen:A.gen?A.gen():null}))t.fragt=true;
  if(!SW){libs();return false}
  if(!t.pk||t.pk.tag!==tag){if(!t.pfragt&&O&&O.leben){t.pfragt=true;holen(t,tag)}if(!t.pk)return false}
- else if(!t.wfragt&&O&&O.lebenWeg&&(Date.now()-t.pZeit>(AUS7?PAKET_NEU:TOR_NEU)||torFaellig(t,A,tag))){t.wfragt=true;O.lebenWeg(t.k).then(function(a){t.wfragt=false;t.pZeit=Date.now();var f=a&&a.fehlt;if(f&&t.pk&&f.length===t.pk.n)t.pk.fehlt=f;
+ else if(!t.wfragt&&O&&O.lebenWeg&&(Date.now()-t.pZeit>(AUS7?PAKET_NEU:TOR_NEU)||torFaellig(t,A,tag))){t.wfragt=true;O.lebenWeg(t.k,toreWelt(t)).then(function(a){t.wfragt=false;t.pZeit=Date.now();var f=a&&a.fehlt;if(f&&t.pk&&f.length===t.pk.n)t.pk.fehlt=f;
    if(!AUS7)torNeu(t,a&&a.tor)},function(){t.wfragt=false;t.pZeit=Date.now()})}
  if(!t.S||t.S.key!==t.plan.key){t.S=SW.ortAus(t.plan.key,t.plan.W,t.plan.M,t.plan.Z,t.pk.Ostub);if(!t.S)return false;karten(t.S)}
  if(!t.S.gz||t.S.gz.O!==t.pk.Ostub){t.S.gz=null;M.umgeleitet=umleiten(t.S,t.pk.Ostub)}
@@ -170,6 +170,9 @@ var TXT={raus:'Leaving town',heim:'Coming home',an:'Arriving',ab:'Leaving town'}
 function minAbs(t,m){return(t.tagNow!=null?t.tagNow:t.pk.tag)*1440+m}
 function tickMin(x){return x*1440/12000}
 function torFaellig(t,A,tag){if(AUS7)return false;var T=t.tor;if(!T||T.tag!==tag)return true;if(T.mehr&&Date.now()-t.pZeit>1000)return true;return T.neu>=0&&A&&A.tick&&A.tick()>T.neu}
+// LW1b: Tore dieses Plans für die Weltkarte (strassenlinie.js tore): [x0, y0, W, i, j …] in der Reihenfolge von gruppen.tor, damit die Reisenden am selben Tor beginnen
+function toreWelt(t){if(AUS1B||!t.S||!t.plan)return null;var S=t.S,L=S.Z.gruppen.tor;if(!L||!L.length)return null;var o=[t.plan.x0,t.plan.y0,S.W];
+ for(var i=0;i<L.length;i++){var c=S.Z.c[L[i]];o.push(c%S.W,(c-c%S.W)/S.W)}return o}
 // Tor in Richtung (dx, dy) vom Plan aus: das Tor, das am weitesten in diese Richtung liegt; ohne Richtung fest je Person
 function torZiel(t,dx,dy,h){var S=t.S,L=S&&S.Z.gruppen.tor;if(!L||!L.length)return -1;if(!dx&&!dy)return L[h%L.length];var W=S.W,b=-1,bw=-1e18;
  for(var i=0;i<L.length;i++){var c=S.Z.c[L[i]],x=c%W-W/2,y=(c-c%W)/W-W/2,v=x*dx+y*dy;if(v>bw){bw=v;b=L[i]}}return b}

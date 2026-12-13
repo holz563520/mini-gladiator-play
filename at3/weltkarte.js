@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='d54f341e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='c2cf3d41', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -90,7 +90,7 @@ function starten(o){
     okern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{okern.terminate()}catch(x){}okern=null;if(bk)bk.postMessage({art:'ortskernWeg'});if(kern&&kern.ortskernWeg)kern.ortskernWeg()}}catch(e){okern=null}}}
   if(!okern&&kern&&kern.ortskern)kern.ortskern(null);   // N7a4a2: kein eigener Ortskern → Weltkern rechnet die Sperrkarten eingebettet
   // N15a: Marktkern (marktkern.js) = eigener Hintergrundkern für Markt und Preis je Ort; fehlt er, rechnet der Bildkern ihn eingebettet (Regel 13). ?n15a=0 aus, ?n15ak=0 nur eingebettet.
-  if(N15A&&!/[?&]n15ak=0/.test(location.search)){try{mkern=new Worker(BASIS+'marktkern.js?v='+V+(/[?&]n7c2=0/.test(location.search)?'&n7c2=0':'')+(/[?&]n15b=0/.test(location.search)?'&n15b=0':'')+(/[?&]b3=0/.test(location.search)?'&b3=0':'')+(/[?&]b6=0/.test(location.search)?'&b6=0':'')+(/[?&]b7=0/.test(location.search)?'&b7=0':'')+(/[?&]b11=0/.test(location.search)?'&b11=0':'')+(/[?&]b13=0/.test(location.search)?'&b13=0':'')+(/[?&]t6d=0/.test(location.search)?'&t6d=0':'')+(/[?&]t4=0/.test(location.search)?'&t4=0':'')+(/[?&]n15b2c=0/.test(location.search)?'&n15b2c=0':'')+(/[?&]n15b2c2=0/.test(location.search)?'&n15b2c2=0':'')+(/[?&]n15c=0/.test(location.search)?'&n15c=0':'')+(/[?&]n15e1=0/.test(location.search)?'&n15e1=0':''));mkern.onmessage=function(e){mkAntwort(e.data)};
+  if(N15A&&!/[?&]n15ak=0/.test(location.search)){try{mkern=new Worker(BASIS+'marktkern.js?v='+V+(/[?&]lw3a=0/.test(location.search)?'&lw3a=0':'')+(/[?&]n7c2=0/.test(location.search)?'&n7c2=0':'')+(/[?&]n15b=0/.test(location.search)?'&n15b=0':'')+(/[?&]b3=0/.test(location.search)?'&b3=0':'')+(/[?&]b6=0/.test(location.search)?'&b6=0':'')+(/[?&]b7=0/.test(location.search)?'&b7=0':'')+(/[?&]b11=0/.test(location.search)?'&b11=0':'')+(/[?&]b13=0/.test(location.search)?'&b13=0':'')+(/[?&]t6d=0/.test(location.search)?'&t6d=0':'')+(/[?&]t4=0/.test(location.search)?'&t4=0':'')+(/[?&]n15b2c=0/.test(location.search)?'&n15b2c=0':'')+(/[?&]n15b2c2=0/.test(location.search)?'&n15b2c2=0':'')+(/[?&]n15c=0/.test(location.search)?'&n15c=0':'')+(/[?&]n15e1=0/.test(location.search)?'&n15e1=0':''));mkern.onmessage=function(e){mkAntwort(e.data)};
     mkern.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();try{mkern.terminate()}catch(x){}mkern=null;mkT=-1;mkTag(spTagM)}}catch(e){mkern=null}}
   if(N15A&&o.marktStand)zumMarkt({art:'laden',stand:o.marktStand});o.marktStand=null;   // N15b2c2: Marktstand aus dem Spielstand (eingesetzt, sobald alle Orte vorbereitet sind)
 
@@ -236,6 +236,7 @@ var t0=performance.now(),WG=0;
   if(TSCH&&lod<STUFEN){var tt2=performance.now();if(TSCH.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=512}M.tierschauMs=performance.now()-tt2}      // N12k3c2: Tiere in Menagerie und Beastrium (tierschau.js, nur Bauten im Bild)
   if(BUEHNE&&lod<STUFEN&&BUEHNE.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=2048}
   if(SLEB&&lod<STUFEN){var tsl=performance.now();if(SLEB.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=4096}M.stadtlebenMs=performance.now()-tsl;if(M.stadtlebenMs>(M.maxStadtlebenMs||0))M.maxStadtlebenMs=M.stadtlebenMs}      // LW6: Stadtbewohner (stadtleben.js)      // N12i2b: Figuren auf der Theaterbühne (theaterbuehne.js, nur Theater im Bild)
+  if(NAHV&&VERKEHR&&lod<STUFEN){var tnv=performance.now();if(NAHV.malen(RHAPI,CX,CY,Z,W,H)){weiter=true;WG|=8192}M.nahverkehrMs=performance.now()-tnv;if(M.nahverkehrMs>(M.maxNahverkehrMs||0))M.maxNahverkehrMs=M.nahverkehrMs}      // LW2b: Nahverkehr rund um die Orte (nahverkehr.js)
   if(WILD.length&&lod<STUFEN){var tw=performance.now();if(TWELT){if(TWELT.malen(TWAPI,CX,CY,Z,W,H)){weiter=true;WG|=1024}M.wildSichtbar=TWELT.mess.sicht}else wildMalen(CX,CY,Z,W,H);M.wildMalMs=performance.now()-tw;if(M.wildMalMs>(M.maxWildMalMs||0))M.maxWildMalMs=M.wildMalMs}      // T1b: Wildtiere (stehen still)
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
@@ -369,7 +370,7 @@ var t0=performance.now(),WG=0;
   var w=document.createElement('canvas');w.width=7;w.height=9;var q=w.getContext('2d');q.fillStyle=rand;q.fillRect(0,0,1,9);q.fillStyle=farb[4];q.fillRect(1,0,6,4);q.fillStyle=rand;q.fillRect(1,4,6,1);VWIMPEL=w;return VPKT}
  function vkDaten(a,t){var b=a.buf,n=b[0]|0,L=new Array(n),k,alt=null;if(brAn()&&VKL.length){alt=new Map();VKL.forEach(function(e){if(e.bx!=null)alt.set(e.platz+':'+e.kenn,e)})}   // N11b5b: oben/unten der Reisenden über die neue Antwort mitnehmen
   for(var i=0;i<n;i++){k=1+i*9;L[i]={platz:b[k],kenn:b[k+1],x0:b[k+2]+.5,y0:b[k+3]+.5,vx:b[k+4]/1000,vy:b[k+5]/1000,rest:b[k+6],m:b[k+7],an:b[k+8],sx:-1e9,sy:0,x:0,y:0};if(alt){var q=alt.get(L[i].platz+':'+L[i].kenn);if(q){L[i].ob=q.ob;L[i].bx=q.bx;L[i].by=q.by}}}
-  L.sort(function(p,q){return(p.x0+p.y0)-(q.x0+q.y0)});VKL=L;vkT=t;vkTempo=a.tempo||0;M.verkehr=n;M.verkehrZellen=a.zellen;M.verkehrArbeit=a.arbeit;M.verkehrVoll=!!a.voll;M.verkehrZuGross=!!a.zuGross;M.verkehrFragen=(M.verkehrFragen|0)+1;
+  L.sort(function(p,q){return(p.x0+p.y0)-(q.x0+q.y0)});vkZugPaar(L);VKL=L;vkT=t;vkTempo=a.tempo||0;M.verkehr=n;M.verkehrZellen=a.zellen;M.verkehrArbeit=a.arbeit;M.verkehrVoll=!!a.voll;M.verkehrZuGross=!!a.zuGross;M.verkehrFragen=(M.verkehrFragen|0)+1;
   if(FOLGE){var da=false;for(var j=0;j<n;j++)if(L[j].platz===FOLGE.platz&&L[j].kenn===FOLGE.kenn){da=true;break}if(da)FOLGE.fehlt=0;else if(!FOLGE.fehlt++&&o.beiFolge)o.beiFolge({platz:FOLGE.platz,kenn:FOLGE.kenn,fehlt:true})}}
  // ── N13d2a Banner und Verfolgen (29.11.2026): Karawanen und Truppen tragen das Banner ihrer Herrschaft (Reichsfarbe der Heimat aus dem Weltkern, Merkmal Bits 16–23,
  // Farbe wie auf der Reichskarte, Vasall mit hellem Saum). Truppen: Schwalbenschwanz an der Stange, Karawanen: Rechteckfahne mit Fransen. Je Farbe und Größe einmal
@@ -408,27 +409,64 @@ var t0=performance.now(),WG=0;
   else{L.push({t:1,k:0,x:0,y:0});L.push({t:0,k:1,x:qx*VK_GR_Q*1.6-ux*.12,y:qy*VK_GR_Q*1.6-uy*.12});if(art===2)L.push({t:0,k:2,x:-ux*VK_GR_D*1.6,y:-uy*VK_GR_D*1.6})}
   L.forEach(function(p){p.sx=(p.x-p.y)*32;p.sy=(p.x+p.y)*16});L.sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});return VGR[key]=L}
  function vkFigur(B,sx,sy,Z){g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)))}
+ // ── LW3b Karawane als Zug (13.12.2026): Nahstufen: Händler vorn (Blatt des Grunds), dahinter so viele Ochsenkarren (karren-ochse, die vorhandenen Ochsen, Regel 22)
+ // wie das Merkmal sagt (Bits 8–10 aus verkehr.js, nach Größe der Heimat, 0 = 2), neben jedem Ochsen ein Fuhrmann; der Zug liegt entlang der Fahrtrichtung (seit LW1a
+ // der Straße), Höhe je Teil aus dem Boden, nach Tiefe sortiert. Der Begleitschutz (N13c, gleiche Route, Abfahrt und Art, also gleiche Lage) wird je Antwort einmal
+ // zugeordnet und hinter dem Zug gezeigt (Steuerzug: knapp dahinter). Banner beim Händler, ohne Reichsfarbe eine Kaufmannsfahne. Fernstufen: eigener Punkt (drei Wagen
+ // in einer Reihe) mit Fransenfahne auf allen Stufen mit Verkehr. Alles je Größe einmal vorgezeichnet, je Zug nur Rechnen. Zusatzfiguren zählen bei VK_GR_BILD mit.
+ // Zahlen sind Vorschläge (Regel 11). Notausschalter ?lw3b=0 (Karren mit zwei Leuten wie N13d2b, Begleitschutz auf dem Zug).
+ var LW3B=N13D&&!/[?&]lw3b=0/.test(location.search||''), ZUG_KOPF=1, ZUG_ABST=.95, ZUG_FUHR=.55, ZUG_SEITE=.42, ZUG_LUECKE=.35, VKAR=null, VZFAHNE=new Map(), VZRICHT=new Map();
+ function vkZugN(m){return((m>>8)&7)||2}
+ function vkIstZug(m){return LW3B&&(m&3)===3&&!(m&4)}
+ function vkZugPaar(L){if(!LW3B)return;var Q=new Map(),i,e,z;
+  for(i=0;i<L.length;i++){e=L[i];if(!(e.m&4)){var k=e.x0+':'+e.y0+':'+e.vx+':'+e.vy;if(!Q.has(k))Q.set(k,e)}}
+  for(i=0;i<L.length;i++){e=L[i];if(!(e.m&4)||((e.m>>3)&7)!==2)continue;z=Q.get(e.x0+':'+e.y0+':'+e.vx+':'+e.vy);if(z)e.hinter=vkIstZug(z.m)?ZUG_KOPF+vkZugN(z.m)*ZUG_ABST+ZUG_LUECKE:.7}
+  M.zugBegleit=0;for(i=0;i<L.length;i++)if(L[i].hinter)M.zugBegleit++}
+ function vkZugRicht(e){var v=Math.hypot(e.vx,e.vy),k=e.platz+':'+e.kenn;if(v>0){var r=[e.vx/v,e.vy/v];if(VZRICHT.size>4000)VZRICHT.clear();VZRICHT.set(k,r);return r}return VZRICHT.get(k)||[1,0]}
+ // Zug malen: (sx,sy) Händler mit Gang, (wx,wy) ohne Gang für die Karren, (x,y,h) Lage und Höhe des Händlers. Rückgabe: Bild des Händlers (für die Höhe des Banners)
+ function vkZug(e,sx,sy,wx,wy,x,y,h,Z,FB){var n=vkZugN(e.m),r=vkZugRicht(e),ux=r[0],uy=r[1],qx=-uy,qy=ux,dir=Math.abs(ux)>=Math.abs(uy)?(ux>0?0:3):(uy>0?1:2),KB=KBILD&&KBILD[dir],T=[{t:0,k:0,ox:0,oy:0}],hl=hoeheBei(umX(Math.floor(x)),Math.floor(y));
+  if(qx+qy<0){qx=-qx;qy=-qy}if(hl==null)hl=h;   // Fuhrleute auf der Seite zum Betrachter; Höhe der Teile gegen den Boden unter dem Händler (nicht das Brückendeck)
+
+  for(var k=0;k<n;k++){var b=ZUG_KOPF+k*ZUG_ABST,f=b-ZUG_FUHR;T.push({t:1,k:k,ox:-ux*b,oy:-uy*b});T.push({t:0,k:k+1,ox:-ux*f+qx*ZUG_SEITE,oy:-uy*f+qy*ZUG_SEITE})}
+  T.sort(function(a,c){return(a.ox+a.oy)-(c.ox+c.oy)});
+  for(var i=0;i<T.length;i++){var p=T[i],dx=(p.ox-p.oy)*32/Z,dy=(p.ox+p.oy)*16/Z;if(p.ox||p.oy){var h2=hoeheBei(umX(Math.floor(x+p.ox)),Math.floor(y+p.oy));if(h2!=null)dy-=(h2-hl)*8/Z}
+   if(p.t){if(KB)vkFigur(KB,wx+dx,wy+dy,Z)}else{var V=FB[(e.kenn+p.k)&(FB.length-1)];vkFigur(V[dir],sx+dx,sy+dy,Z)}}
+  M.zugSichtbar=(M.zugSichtbar|0)+1;return FB[e.kenn&(FB.length-1)][dir]}
+ // Fransenfahne der Karawane: mit Reichsfarbe groß wie N13d2a, klein mit Fransen; ohne Reichsfarbe Ocker (Kaufmannsfahne)
+ function vkZugFahne(m,klein){var c=(m>>16)&127,v=m&(1<<23)?1:0,key=c*4+v*2+(klein?1:0),b=VZFAHNE.get(key);if(b)return b;
+  if(c&&!klein){b=vkBanner(m,false);if(b)VZFAHNE.set(key,b);return b}
+  var P=S.PALETTEN.A.farben,f=function(r,gg,bb){return P[S.naechste(r,gg,bb,'A')]},rand=f(36,20,10),F=c?P[c-1]:f(176,128,52),saum=v?f(226,210,170):f(150,120,60);
+  b=document.createElement('canvas');var q=b.getContext('2d'),k;
+  if(klein){b.width=8;b.height=10;q.fillStyle=rand;q.fillRect(0,0,1,10);q.fillStyle=F;q.fillRect(1,0,7,4);q.fillStyle=saum;q.fillRect(1,0,7,1);q.fillStyle=rand;for(k=0;k<7;k+=2)q.fillRect(1+k,4,1,2)}
+  else{b.width=10;b.height=14;q.fillStyle=rand;q.fillRect(0,0,1,14);q.fillRect(0,0,2,1);q.fillStyle=F;q.fillRect(1,1,7,6);q.fillStyle=saum;q.fillRect(1,1,7,1);q.fillStyle=rand;for(k=0;k<7;k+=2)q.fillRect(1+k,7,1,1)}
+  VZFAHNE.set(key,b);return b}
+ // Punkt der Karawane in den Fernstufen: drei Wagen in einer Reihe, vorn heller (Händler), je Größe einmal gebaut (Palettenfarben)
+ function vkKarPunkt(i){if(!VKAR){var P=S.PALETTEN[S.PALETTE].farben,f=function(r,gg,b){return P[S.naechste(r,gg,b,S.PALETTE)]},rand=f(36,20,10),fa=f(168,120,40),hell=f(214,178,104);
+  VKAR=[3,2].map(function(s2){var c=document.createElement('canvas');c.width=3*(s2+1)+1;c.height=s2+2;var q=c.getContext('2d');q.fillStyle=rand;q.fillRect(0,0,c.width,c.height);for(var k=0;k<3;k++){q.fillStyle=k?fa:hell;q.fillRect(1+k*(s2+1),1,s2,s2)}return c})}return VKAR[i]}
  function verkehrFrage(CX,CY,hb,hh,ruht){if(vkFrage||!ruht||!o.verkehrFrage)return;var R=512,PX0=CX-hb-R,PX1=CX+hb+R,PY0=CY-hh-R,PY1=CY+hh+R*4,uu=[],vv=[];   // Rand: eine Figur am Bildrand, Berge heben das Bild
   [[PX0,PY0],[PX1,PY0],[PX0,PY1],[PX1,PY1]].forEach(function(p){uu.push((p[0]/32+p[1]/16)/2);vv.push((p[1]/16-p[0]/32)/2)});
   var u0=Math.floor(Math.min.apply(null,uu)),u1=Math.ceil(Math.max.apply(null,uu)),v0=Math.max(0,Math.floor(Math.min.apply(null,vv))),v1=Math.min(WY-1,Math.ceil(Math.max.apply(null,vv)));
   var r={x0:umX(u0),w:u1-u0,y0:v0,y1:v1},key=r.x0+':'+r.w+':'+r.y0+':'+r.y1,t=performance.now();if(FOLGE&&t-vkLetzt<VK_NEU)key=vkKey;/* N13d2a: beim Folgen höchstens eine Frage je VK_NEU */if(key===vkKey&&t-vkLetzt<VK_NEU){if(!vkTimer&&VKL.length===0)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU);return}
   vkFrage=true;vkLetzt=t;var tq=t;o.verkehrFrage(r).then(function(a){vkFrage=false;if(!VERKEHR||!a)return;vkKey=key;vkDaten(a,performance.now());M.verkehrAntwortMs=performance.now()-tq;plan()},function(){vkFrage=false})}
- function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}M.verkehrSchiffe=0;var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false,GA=nah?gang():null;
-  for(var i=0;i<VKL.length;i++){var e=VKL[i],d=Math.min(dt,e.rest),x=e.x0+e.vx*d,y=e.y0+e.vy*d;if(d<e.rest&&(e.vx||e.vy))geht=true;e.x=x;e.y=y;x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;
+ function verkehrMalen(CX,CY,Z,W,H,lod){if(FIG_NEU){FIG_NEU=false;figBilder(FOBJ)}M.verkehrSchiffe=0;M.zugSichtbar=0;var t=performance.now(),dt=(t-vkT)*.02*vkTempo,nah=lod<STUFEN,n=0,nG=0,PK=vkPunkte()[lod<=6?0:1],geht=false,GA=nah?gang():null;
+  for(var i=0;i<VKL.length;i++){var e=VKL[i],d=Math.min(dt,e.rest),x=e.x0+e.vx*d,y=e.y0+e.vy*d;if(d<e.rest&&(e.vx||e.vy))geht=true;e.x=x;e.y=y;if(e.hinter){var ur=vkZugRicht(e);x-=ur[0]*e.hinter;y-=ur[1]*e.hinter}x+=Math.round((cam.x-x)/WX)*WX;e.sx=-1e9;   // LW3b: Begleitschutz hinter dem Zug
+   
    var h=nah?hoeheBei(umX(Math.floor(x)),Math.floor(y)):0;if(h==null)h=cam.z;if(nah&&(brAn()||e.ob)){ebeneF(e,umX(Math.floor(e.x)),Math.floor(e.y));if(e.ob)h=figH(e,x,y,h)}var sx=((x-y)*32-CX)/Z+W/2,sy=((x+y)*16-h*8-CY)/Z+H/2;if(sx<-64||sy<-64||sx>W+64||sy>H+64)continue;
    var SCH=nah&&(e.m&32768)&&meerBei(umX(Math.floor(e.x)),Math.floor(e.y))?schiff():null;   // B12: Schiff nur über dem Meer (Biom aus dem Bildkern, bodenbild.js kunde); der Seeweg läuft als Gerade von Hafen zu Hafen, über Land geht die Figur wie bisher
-   if(GA&&!SCH){e.ga=((e.m>>>27)&15)-1;if(e.ga<0&&e.m&4)e.ga=9;var gl=GA.lage(e,0x60000000+e.platz,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
+   var sx0=sx,sy0=sy;if(GA&&!SCH){e.ga=((e.m>>>27)&15)-1;if(e.ga<0&&e.m&4)e.ga=9;var gl=GA.lage(e,0x60000000+e.platz,t,vkTempo>0&&d<e.rest&&!!(e.vx||e.vy));sx+=((gl.ox-gl.oy)*32+gl.schl)/Z;sy+=((gl.ox+gl.oy)*16-gl.bob)/Z;if(gl.gleitet)geht=true}      // BW0
    e.sx=sx;e.sy=sy;n++;var p=e.m&3,sold=e.m&4;
    if(FOLGE&&e.platz===FOLGE.platz&&e.kenn===FOLGE.kenn){var rk=vkRing();g.drawImage(rk,Math.round(sx-rk.width/2),Math.round(sy-rk.height/2))}   // N13d2a: Rahmen unter der verfolgten Reise
    if(SCH){var sd=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,SB=SCH.bild(sd,schiffFarbe);M.verkehrSchiffe=(M.verkehrSchiffe|0)+1;if(SB)vkFigur(SB,sx,sy,Z);var bs=N13D2?vkBanner(e.m,false):null;if(bs&&SB)g.drawImage(bs,Math.round(sx),Math.round(sy-(SB.ay-2)/Z-bs.height))}   // B12: Schiff mit Banner am Mast
    else if(nah){var dir=e.vx>0?0:e.vx<0?3:e.vy>0?1:2,B=(p===1||p===3)&&!sold?(KBILD&&KBILD[dir]):(PBILD&&PBILD[dir]),FB=N13D2B?vkBlatt(e.m):null;
-    if(FB){var art=sold?0:p===3?2:p===1?1:0,nn=sold?Math.max(1,Math.min(VK_GR_MAX,(e.m>>8)&127)):1;if(nG>=VK_GR_BILD)nn=1;var GL=vkGruppe(dir,art,art?3:nn),KB=KBILD&&KBILD[dir];
+    if(FB&&vkIstZug(e.m)&&KBILD&&nG<VK_GR_BILD){B=vkZug(e,sx,sy,sx0,sy0,x,y,h,Z,FB);nG+=2*vkZugN(e.m)}   // LW3b
+    else if(FB){var art=sold?0:p===3?2:p===1?1:0,nn=sold?Math.max(1,Math.min(VK_GR_MAX,(e.m>>8)&127)):1;if(nG>=VK_GR_BILD)nn=1;var GL=vkGruppe(dir,art,art?3:nn),KB=KBILD&&KBILD[dir];
      for(var q=0;q<GL.length;q++){var gp=GL[q];if(art===0&&gp.k>=nn)continue;if(art===1&&gp.k>1)continue;if(gp.k)nG++;var gx=sx+gp.sx/Z,gy=sy+gp.sy/Z;
       if(gp.t){if(KB)vkFigur(KB,gx,gy,Z)}else{var V=FB[(e.kenn+gp.k)&(FB.length-1)];vkFigur(V[dir],gx,gy,Z)}}
      if(art&&KB)B=KB;else B=FB[e.kenn&(FB.length-1)][dir]}
     else if(B)g.drawImage(B.c,Math.round(sx-B.ax/Z),Math.round(sy-B.ay/Z),Math.max(1,Math.round(B.w/Z)),Math.max(1,Math.round(B.h/Z)));else{var c0=PK[sold?4:p];g.drawImage(c0,Math.round(sx-c0.width/2),Math.round(sy-c0.height/2))}
-    var bn=N13D2?vkBanner(e.m,false):null;if(bn)g.drawImage(bn,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-bn.height));else if(sold&&VWIMPEL)g.drawImage(VWIMPEL,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-VWIMPEL.height))}
-   else{var c=PK[sold?4:p];g.drawImage(c,Math.round(sx-c.width/2),Math.round(sy-c.height/2));var bf=N13D2&&lod<=VK_BANNER_BIS?vkBanner(e.m,true):null;if(bf)g.drawImage(bf,Math.round(sx),Math.round(sy-c.height/2-bf.height))}}
+    var bn=N13D2?(vkIstZug(e.m)?vkZugFahne(e.m,false):vkBanner(e.m,false)):null;if(bn)g.drawImage(bn,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-bn.height));else if(sold&&VWIMPEL)g.drawImage(VWIMPEL,Math.round(sx),Math.round(sy-(B?B.ay/Z:6)-VWIMPEL.height))}
+   else{var zg=vkIstZug(e.m),c=zg?vkKarPunkt(lod<=6?0:1):PK[sold?4:p];g.drawImage(c,Math.round(sx-c.width/2),Math.round(sy-c.height/2));var bf=N13D2&&zg?vkZugFahne(e.m,true):N13D2&&lod<=VK_BANNER_BIS?vkBanner(e.m,true):null;   // LW3b: eigener Punkt mit Fransenfahne
+   if(bf)g.drawImage(bf,Math.round(sx),Math.round(sy-c.height/2-bf.height))}}
   M.verkehrSichtbar=n;M.verkehrGruppe=nG;if(geht&&vkTempo>0&&!vkTimer)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_MS);
   if(!vkTimer&&VERKEHR)vkTimer=setTimeout(function(){vkTimer=0;plan()},VK_NEU)}   // neue Antwort holen, auch wenn nichts fährt
  function verkehrBei(cx,cy){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),px=(cx-r.left)*f,py=(cy-r.top)*f,best=null,bd=(16*f)*(16*f),nah=cam.lod<STUFEN;
@@ -642,6 +680,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var MEUTE=[], meT=0, ME_MS=50, MBILD=null;
  // N12k2c1 Hunderennen: rennhunde.js hängt sich mit rennhunde(f) ein und malt die Renner selbst (Bild der eigenen Meute, nur Hunde im Bild). Notausschalter ?n12k2c=0
  var BUEHNE=null;      // N12i2b: theaterbuehne.js hängt sich mit buehne(f) ein (malen, fp), nutzt RHAPI. Notausschalter ?n12i2b=0
+ var NAHV=null;      // LW2b: nahverkehr.js hängt sich mit nahverkehr(f) ein (malen, bei), nutzt RHAPI; nur mit „Traffic“ an. Notausschalter ?lw2b=0
  var SLEB=null, SLON=[];      // LW6: stadtleben.js hängt sich mit stadtleben(f) ein (malen, bei, ortNeu, vomOrtskern), nutzt RHAPI (dazu ortskern, gen); SLON: Stadtpläne vor dem Einhängen. Notausschalter ?lw6=0
  var TSCH=null;      // N12k3c2: tierschau.js hängt sich mit tierschau(f) ein (malen, bei), nutzt RHAPI. Notausschalter ?n12k3c=0
  var RENNH=null, RHAPI={ortskern:function(m){if(!okern)return false;okern.postMessage(m);return true},gen:function(){return gen},g:g,WX:WX,umX:umX,cv:cv,hoeheBei:function(x,y){return hoeheBei(x,y)},cam:function(){return cam},tick:function(){return plTick()},bild:function(){return meuteBild()},pal:function(){return S.PALETTEN[S.PALETTE].farben.map(function(f){return S.farbe(f)})},verdeckt:function(x,y,a){return verdeckt(x,y,a)},zf:function(){return zf()},plan:function(){plan()}};
@@ -1032,6 +1071,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
   if(o.beiBesucher&&!WZ_AKTIV()){var bb=besucherBei(cx,cy);if(bb&&o.beiBesucher(bb)!==false)return}      // AR2b: Zuschauer
   if(SLEB&&!WZ_AKTIV()&&SLEB.bei(RHAPI,cx,cy))return;      // LW6: Stadtbewohner → Profil
+  if(NAHV&&VERKEHR&&!WZ_AKTIV()&&NAHV.bei(RHAPI,cx,cy))return;      // LW2b: Leute im Umland → Profil
   if(o.beiKarren&&!WZ_AKTIV()){var kk=karrenBei(cx,cy);if(kk&&o.beiKarren(kk)!==false)return}
   if(o.beiTier&&!WZ_AKTIV()){var tt=tierBei(cx,cy);if(tt&&o.beiTier(tt)!==false)return}      // G8
   if(o.beiMeute&&!WZ_AKTIV()){var mh=meuteBei(cx,cy);if(mh&&o.beiMeute(mh)!==false)return}
@@ -1092,6 +1132,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   besucherNahFehlt:function(){return besNahFehltL.length?{stufe:besNahStufe,typen:besNahFehltL.slice()}:null},besucherNahBlaetter:besucherNahBlaetter,      // Z4b
   lastMaler:function(fn){LASTMAL=fn||null;plan()},      // N12e0b
   buehne:function(f){BUEHNE=f||null;plan();return !!BUEHNE},      // N12i2b
+  nahverkehr:function(f){if(/[?&]lw2b=0/.test(location.search))f=null;NAHV=f||null;plan();return !!NAHV},      // LW2b
   stadtleben:function(f){SLEB=f||null;if(SLEB)SLON.splice(0).forEach(function(d){SLEB.ortNeu(d)});plan();return !!SLEB},      // LW6
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person

@@ -12,6 +12,7 @@
 // Vorschlag Regel 11): einfache Stände meist bis 65 (1.0: „Trottel“), hohe meist darüber, Ausnahmen selten. Besucher haben es über ihre Herkunftsperson (crowdledger.js).
 // Der Sklavenmarkt würfelt weiter 1:1 wie 1.0 und liest diese Werte nie. Reiner Zusatz, alle übrigen Angaben einer Person bleiben gleich. Notausschalter ?gs1=0: kein p.talent.
 // LW7 (10.12.2026): 'lebenWeg' bringt dazu Abreisende, Heimkehrer und Gäste (stadtleben.js tor). LW6 (10.12.2026): Frage 'leben' (alle Bewohner eines Orts für einen Spieltag, stadtleben.js paket). LW4 (10.12.2026): Fragen 'tag' und 'tagplan' (Tagesablauf aus tagesablauf.js, erst mit der ersten Frage geladen; Notausschalter ?lw4=0).
+// LW2b (13.12.2026): Fragen 'umlandOrte' und 'umland' (Nahverkehr rund um die Orte, nahverkehr.js; Notausschalter ?lw2b=0).
 // Notausschalter ?n9a=0: Anfrage antwortet „aus“, nichts wird geladen.
 (function(root){
 'use strict';
@@ -35,6 +36,7 @@ function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&
 function RLM(){if(root.AT3REICHSLEUTE)return root.AT3REICHSLEUTE.AUS?null:root.AT3REICHSLEUTE;if(typeof module!=='undefined'&&module.exports){var m=require('./reichsleute.js');return m.AUS?null:m}
  if(typeof root.importScripts==='function'){try{root.importScripts('reichsleute.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3REICHSLEUTE&&!root.AT3REICHSLEUTE.AUS?root.AT3REICHSLEUTE:null}return null}   // N9d
 function SLBM(){if(root.AT3STADTLEBEN)return root.AT3STADTLEBEN;if(typeof module!=='undefined'&&module.exports)return require('./stadtleben.js');if(typeof root.importScripts==='function'){try{root.importScripts('stadtleben.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3STADTLEBEN||null}return null}   // LW6
+function NVM(){if(root.AT3NAHVERKEHR)return root.AT3NAHVERKEHR;if(typeof module!=='undefined'&&module.exports)return require('./nahverkehr.js');if(typeof root.importScripts==='function'){try{root.importScripts('nahverkehr.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3NAHVERKEHR||null}return null}   // LW2b
 function TAM(){if(root.AT3TAGESABLAUF)return root.AT3TAGESABLAUF;if(typeof module!=='undefined'&&module.exports)return require('./tagesablauf.js');if(typeof root.importScripts==='function'){try{root.importScripts('tagesablauf.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3TAGESABLAUF||null}return null}   // LW4
 function HR(){return root.AT3HERRSCHAFT||(typeof module!=='undefined'&&module.exports?require('./herrschaften.js'):null)}
 // 32-Bit-Mischung wie herrscher.js (gleiche Zahl auf jedem Gerät)
@@ -120,6 +122,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
  return bereit().then(function(D){var t=Date.now(),w=z.wg,HKM=d.frage==='herkunft'?HKW():null;if(HKM&&!HKM.AUS){d.k=HKM.kVon(w.ans,d.zelle|0);a.k=d.k}   // N9c2: Herkunft eines Gladiators (Erdzelle → Ort)
   // N9d: Herrschaft über mehrere Orte (reichsleute.js): Herrscher, Hof, Äste zu Vasallen und Orten
   if(d.frage==='reich'||d.frage==='ortreich'){var RL=RLM();if(!RL){a.fehler='aus';return a}var r=RL.reich(w.seed>>>0,w.ans,d,D.ON);if(r.fehler)a.fehler=r.fehler;else a.reich=r;a.ms=Date.now()-t;return a}
+  if(d.frage==='umlandOrte'){var NVO=NVM();if(!NVO||NVO.AUS){a.fehler='aus';return a}a.orte=NVO.orte(z,d);a.ms=Date.now()-t;return a}   // LW2b: Orte, deren Umland den Ausschnitt berührt (nahverkehr.js)
   var O=ortVon(w.seed>>>0,w.gen,w.ans,d.k|0,D),M=z.leu||null;
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
@@ -155,7 +158,9 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
     a.ms=Date.now()-t;return a})}
   // LW6: alle Bewohner des Orts für einen Spieltag auf einmal (Tagespläne kompakt, Stand, Haltung, Gang, wer verreist ist), stadtleben.js paket; Notausschalter ?lw6=0
   else if(d.frage==='leben'){var TA6=TAM(),SLB=SLBM();if(!TA6||TA6.AUS||!SLB||SLB.AUS){a.fehler='aus';return a}return TA6.bereit().then(function(TD){a.leben=SLB.paket({TA:TA6,TD:TD,O:O,L:P,WO:WO,tag:d.tag|0,von:d.von|0,bis:d.bis==null?null:d.bis|0,wer:function(nr){return an(person(O,nr,M))}});a.ms=Date.now()-t;return a})}
-  else if(d.frage==='lebenWeg'){var SLW=SLBM();if(!SLW||SLW.AUS){a.fehler='aus';return a}a.fehlt=SLW.abwesend(O,AB);      // LW6: nur wer gerade verreist ist
+  else if(d.frage==='umland'){var TA2=TAM(),NV2=NVM();if(!TA2||TA2.AUS||!NV2||NV2.AUS){a.fehler='aus';return a}return TA2.bereit().then(function(TD){a.umland=NV2.paket({z:z,TA:TA2,TD:TD,O:O,L:P,WO:WO,tag:d.tag|0,von:d.von|0,bis:d.bis==null?null:d.bis|0,eilig:!!d.eilig,wer:function(nr){return an(person(O,nr,M))}});a.ms=Date.now()-t;return a})}   // LW2b: Nahverkehr eines Orts für einen Spieltag (nahverkehr.js paket), ?lw2b=0 aus
+  else if(d.frage==='lebenWeg'){var SLI1=root.AT3STRASSENLINIE;if(SLI1&&SLI1.tore){if(d.tore)SLI1.tore(d.k|0,d.tore);a.lw1b=SLI1.toreZahl(d.k|0)}var SLW=SLBM();      // LW1b: Tore der offenen Stadt für die Reisenden auf der Karte
+   if(!SLW||SLW.AUS){a.fehler='aus';return a}a.fehlt=SLW.abwesend(O,AB);      // LW6: nur wer gerade verreist ist
    var TA7=!SLW.AUS7&&RG?TAM():null;if(TA7&&!TA7.AUS)return TA7.bereit().then(function(TD){      // LW7: wer abreist, heimkommt, zu Gast ist oder gleich ankommt (stadtleben.js tor)
     a.tor=SLW.tor({z:z,O:O,AB:AB,RG:RG,RS:root.AT3REISEN||null,TA:TA7,TD:TD,ortVon:function(h){return ortVon(w.seed>>>0,w.gen,w.ans,h,D)},person:function(HO,nr){return person(HO,nr,M)}});a.ms=Date.now()-t;return a})}
   else a.fehler='unbekannte Frage';

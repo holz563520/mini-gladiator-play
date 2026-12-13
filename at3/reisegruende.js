@@ -6,6 +6,9 @@
 // Händler tragen noch keine Ware und richten sich noch nicht nach dem Preis: das kommt mit N15b (Händler gleichen aus). Soldaten kommen mit N13c, Figuren mit N13d.
 // Alle Zahlen sind Vorschläge (Regel 11): Häufigkeit je Ortsgröße, Aufenthalt, Abstände für Steuern und Boten, Feiertage, Wallfahrtsorte, Obergrenze.
 // Kerne: nur Weltkern (Befehl reiseGruende, Schritt in reisen.schritt), Routen wie alle Reisen in den Helferkernen, nichts auf dem Hauptkern (Regel 13).
+// LW3a (13.12.2026): mehr Karawanen. Nahhandel häufiger, dazu Fernhandel der großen Städte (ab G5) zu Städten ab G5 in 2–8 Schritten, gesucht
+// über Landwege für Karawanen; Karawanen fahren jetzt auch auf Pfaden mit Rang Highway/Imperial Road (wegsuche.js hw, reisen.js kosten); beides mal Handelsfreude der Herrschaft (niedriger Zoll aus handel.json = mehr Handel).
+// Gleiche Formel für Weltkern (ort) und Marktkern (fahrten), Fernhandel ist Grund 0 (Handel, trägt Ware). Notausschalter ?lw3a=0 (wie vorher).
 // Kosten: je Tick nur die Orte des Zeitfensters (Weltorte / 12.000 Ticks), Nachbarn je Ort einmal gesucht und gemerkt (Breitensuche bis 5 Schritte); Anfragen zählen
 // die Reisen einmal durch. Nichts wächst mit der Weltfläche (Regel 14). Nur ganze Zahlen. Notausschalter ?n13b=0 (Weltkern lehnt reiseGruende ab, Spiel sendet ihn nicht).
 (function(root){
@@ -13,11 +16,12 @@
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Begleitschutz
 function OR(){return root.AT3ORTE||(typeof module!=='undefined'&&module.exports?require('./orte.js'):null)}
+var LW3A=!(root.location&&/[?&]lw3a=0/.test(root.location.search||''));   // LW3a: Notausschalter
 var TAG=12000, MAX_N=120000, MAX_ORTE=32768, GRUND_BIT=32, RUECK=1<<18;
 var GRUENDE=['trade','supply','tax','arena','faith','politics','village'];
 // Vorschläge (Regel 11). p: 0 zu Fuß, 1 Karren, 2 Reiter, 3 Karawane. rast: Aufenthalt am Ziel in Ticks [von, bis). je: Reisen je Ort und Tag in Promille nach Größe 0–7.
 var GR=[
- {p:3,rast:[3000,12000],je:[0,0,0,0,1500,3000,6000,10000]},   // Handel: Händler der Marktflecken und Städte zu einer Stadt bis 3 Schritte weit (Preis und Ware mit N15b)
+ {p:3,rast:[3000,12000],je:LW3A?[0,0,0,0,2500,5000,9000,14000]:[0,0,0,0,1500,3000,6000,10000]},   // Handel (LW3a: vorher 1,5/3/6/10 je Tag): Händler der Marktflecken und Städte zu einer Stadt bis 3 Schritte weit (Preis und Ware mit N15b)
  {p:1,rast:[1500,4000], je:[0,0,1000,2000,0,0,0,0]},          // Versorgung: Weiler und Dörfer liefern zur nächsten Stadt
  {p:2,rast:[2000,6000], alle:30},                              // Steuern: alle 30 Tage je Ort zum Sitz seiner Herrschaft, jeder Sitz zum Sitz seines Oberherrn
  {p:0,rast:[4000,8000], je:[0,0,500,1000,2000,3000,4000,6000]},// Arena: Besucher zur nächsten großen Stadt (G5+) bis 4 Schritte, je weiter, desto seltener
@@ -25,6 +29,15 @@ var GR=[
  {p:2,rast:[1500,4000], alle:10},                              // Politik: Sitz → Sitz des Oberherrn täglich, jeder Ort alle 10 Tage ein Bote zum eigenen Sitz
  {p:0,rast:[1500,6000], je:[0,0,2000,1500,0,0,0,0]}           // Dorfleben: Bauern zum Markt der nächsten Stadt, Verwandtenbesuch im Nachbarort
 ];
+// LW2c (13.12.2026): Abfahrten nach Tageszeit. Gewicht je Spielstunde (0–23 Uhr, 1 Stunde = 500 Ticks): morgens gehäuft, nachts niemand. Reisedauer und Spielstandform
+// bleiben gleich, nur die Uhrzeit der Abfahrt (Hinreise im nächsten Spieltag ab dem Anlegen, Rückreise am Tag, an dem die Rast endet, frühestens nach der kürzesten Rast).
+// Zahlen sind Vorschläge (Regel 11). Notausschalter ?lw2c=0 (gleichmäßig über den Tag wie vorher).
+var LW2C=!(root.location&&/[?&]lw2c=0/.test(root.location.search||''));
+var ABFAHRT=[0,0,0,0,1,4,8,10,9,7,5,4,3,3,3,3,2,2,1,1,1,0,0,0],AB_SUM=0,AB_STD=TAG/24;ABFAHRT.forEach(function(w){AB_SUM+=w});
+// Uhrzeit (Tick im Tag) aus dem Los h nach den Stundengewichten
+function tagzeit(h){var x=h%AB_SUM,s=0;while(x>=ABFAHRT[s]){x-=ABFAHRT[s];s++}return s*AB_STD+(mix(h^0x2c2c)%AB_STD)}
+// Abfahrt einer Hinreise, angelegt zum Tick t: vorher t+(h%TAG) gleichmäßig, jetzt die nächste gewählte Uhrzeit ab t (innerhalb eines Tages)
+function abfahrt(t,h){if(!LW2C)return t+(h%TAG);var u=tagzeit(mix(h^0x1c2a));return t+((u-(t%TAG)+TAG)%TAG)}
 var HL_MAX=6*50000, STADT_G=4, ARENA_G=5, SCHREIN=32, HOPS_HANDEL=3, HOPS_ARENA=4, HOPS_PILGER=5;
 // Zweig der Person je Grund (stadtleute.js); null oder nichts Passendes: irgendwer aus dem Ort
 var ZWEIG=['economy/trade','economy/land','administration',null,'faith','administration','economy/land'];
@@ -56,15 +69,29 @@ function nah(w,k,art){var p=k*4+art,v=w.nah[p];if(v!==-2)return v;var r=null;
  else if(art===1)r=suche(w,k,HOPS_ARENA,function(o){return gr_(w,o)>=ARENA_G});
  else r=suche(w,k,HOPS_PILGER,function(o){return schrein(w,o)});
  v=r?r[0]*8+r[1]:-1;w.nah[p]=v;return v}
+// LW3a: Fernhandel (Vorschläge, Regel 11): Fahrten je Ort und Tag in ‰ nach Größe, Ziel ab G5, Schritte [von, bis], gesucht über Landverbindungen, auf denen Karawanen fahren (kein Pfad, außer Highway/Imperial Road)
+var FERN={je:[0,0,0,0,0,1000,2500,5000],ziel:5,von:2,bis:8};
+// LW3a: Handelsfreude in % je Herrschaftssystem (Reihenfolge wie herrschaften.js): niedriger Zoll (handel.json) = mehr Handel; Tempelstaat und Stammesland handeln wenig
+var FREUDE=[120,100,100,140,200,70,70,50];
+function freude(w,k){if(!LW3A)return 100;var hs=w.A.hs;if(!hs||!hs.ort)return 100;var u=hs.ort[k];if(!u)return 100;var s=(hs.tab[(u-1)*4+2]&255)>>2;return FREUDE[s]||100}
+// LW3a: Fernziele je Ort einmal gesucht und gemerkt (Breitensuche über Landverbindungen für Karawanen, Treffer ab G5 und ab FERN.von Schritten)
+function fern(w,k){var C=w.fern||(w.fern=new Map()),L=C.get(k);if(L)return L;var N=w.N,K=N.kanten,s=++w.stamp,st=w.st,hop=w.hop,q=w.q,a=0,b=0;L=[];st[k]=s;hop[k]=0;q[b++]=k;
+ while(a<b){var u=q[a++];if(hop[u]>=FERN.bis)continue;for(var j=N.ab[u];j<N.ab[u+1];j++){var v=N.zu[j];var e=N.ka[j],art=K[e*4+3];if(v>=w.nO||st[v]===s||(art&8)||((art&3)===1&&!(N.hw&&N.hw[e])))continue;
+   st[v]=s;hop[v]=hop[u]+1;if(hop[v]>=FERN.von&&gr_(w,v)>=FERN.ziel)L.push(v);q[b++]=v}}
+ C.set(k,L);return L}
+// Handelsfahrten (Grund 0) eines Orts: f(Ziel, Los) in fester Reihenfolge, für ort() und fahrten() gleich. h = Grundlos des Tags für Grund 0
+function handel(w,k,g,h,f){var fr=freude(w,k),n=anzahl(Math.floor(GR[0].je[g]*fr/100),h),j,L;
+ if(n){L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(L.length)for(j=0;j<n;j++){var hj=mix(h+j);f(L[hj%L.length],mix(hj^0x55))}}
+ if(!LW3A||!FERN.je[g])return;var h2=mix(h^0xfe4d);n=anzahl(Math.floor(FERN.je[g]*fr/100),h2);if(!n)return;L=fern(w,k);if(!L.length)return;
+ for(j=0;j<n;j++){var hf=mix(h2+j);f(L[hf%L.length],mix(hf^0x77))}}
 function anzahl(q,h){return((q/1000)|0)+((h%1000)<q%1000?1:0)}
 
 // ── Reisen eines Orts für den Tag d (Aufruf zur Zeit t) ──
 function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0,L;
  function los(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;if(z.rei.n>=MAX_N)return;
-  var i=RS().anlegen(z,k,ziel,GR[gi].p,t+(h%TAG),wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++;if(z.rei.so&&SO())SO().begleit(z,k,ziel,gi,GR[gi].p,t+(h%TAG),h)}}   // N13c: Begleitschutz für Steuerzüge und reiche Karawanen
+  var ab=abfahrt(t,h),i=RS().anlegen(z,k,ziel,GR[gi].p,ab,wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++;if(z.rei.so&&SO())SO().begleit(z,k,ziel,gi,GR[gi].p,ab,h)}}   // LW2c: Abfahrt nach Tageszeit (Begleitschutz mit)   // N13c: Begleitschutz für Steuerzüge und reiche Karawanen
  for(var gi=0;gi<GR.length;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),j,n,v;
-  if(gi===0){n=anzahl(R.je[g],h);if(!n)continue;L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(!L.length)continue;
-   for(j=0;j<n;j++){var hj=mix(h+j);los(gi,L[hj%L.length],mix(hj^0x55))}}
+  if(gi===0)handel(w,k,g,h,function(ziel,hh){los(0,ziel,hh)});   // LW3a: Nah- und Fernhandel
   else if(gi===1){n=anzahl(R.je[g],h);if(!n)continue;v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)los(gi,v>>3,mix(h+j))}
   else if(gi===2){if(d%R.alle!==zz(w.seed,k,0x7a8)%R.alle)continue;los(gi,sitzVon(w,k),h);los(gi,oberSitz(w,k),mix(h^0x11))}
   else if(gi===3){if(g>=ARENA_G)continue;v=nah(w,k,1);if(v<0)continue;n=anzahl(Math.floor(R.je[g]/Math.max(1,v&7)),h);for(j=0;j<n;j++)los(gi,v>>3,mix(h+j))}
@@ -79,9 +106,9 @@ function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0
 function weltFuer(seed,A){return welt({wg:{ans:A,seed:seed>>>0}})}
 function fahrten(w,k,d,out){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),m=0;out.length=0;
  function f(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;out.push(gi,ziel,h);m++}
- for(var gi=0;gi<2;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),n=anzahl(R.je[g],h),j;if(!n)continue;
-  if(gi===0){var L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(!L.length)continue;for(j=0;j<n;j++){var hj=mix(h+j);f(0,L[hj%L.length],mix(hj^0x55))}}
-  else{var v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)f(1,v>>3,mix(h+j))}}
+ for(var gi=0;gi<2;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),n,j;
+  if(gi===0){handel(w,k,g,h,function(ziel,hh){f(0,ziel,hh)});continue}   // LW3a: Nah- und Fernhandel wie in ort()
+  n=anzahl(R.je[g],h);if(!n)continue;var v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)f(1,v>>3,mix(h+j))}
  return m}
 // Je Tick (aus reisen.schritt, vor den Ereignissen): Orte des Zeitfensters für die Ticks seit dem letzten Aufruf
 function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWeltkern(z))return;var w=welt(z),nO=w.nO;
@@ -90,6 +117,7 @@ function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWelt
  gr.bis=z.tick}
 // Nach der Ankunft (aus reisen.ankunft): Hinreise → Aufenthalt, dann Rückreise heim; Rückreise → wieder daheim
 function ankunft(z,ziel,w0,p,h){var d=dekod(w0);if(d.rueck)return;var R=GR[d.grund]||GR[0],r=R.rast[0]+(mix(h)%(R.rast[1]-R.rast[0]));
+ if(LW2C){var e=z.tick+r,u=Math.floor(e/TAG)*TAG+tagzeit(mix(h^0x2c2d));if(u<z.tick+R.rast[0])u+=TAG;r=u-z.tick}   // LW2c: Rückreise zur Abfahrtszeit am Tag, an dem die Rast endet
  var hl=z.rei.hl;if(hl&&d.grund<=1&&hl.length<HL_MAX)hl.push(d.heim,d.grund,d.los,ziel,z.tick,z.tick+r);   // N15b2c: echte Ankunft und Rast an den Marktkern (weltkern.js sendet, nicht im Spielstand)
  var i=RS().anlegen(z,ziel,d.heim,p,z.tick+r,w0|RUECK,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
 // Keine Route für Karren oder Karawane (nur Pfade): dieselbe Person geht zu Fuß (Packesel, Kiepe), Abfahrt wie geplant
@@ -136,7 +164,7 @@ function zaehler(z){var g=z.rei,o={an:!!(g&&g.gr),zahl:g&&g.gr?g.gr.zahl:0,je:{}
 function stand(gr){return gr?[gr.seit,gr.bis,gr.zahl]:null}
 function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!==3||!G(a[0],0,2147483647)||!G(a[1],-1,2147483647)||!G(a[2],0,4294967295))return null;return{seit:a[0],bis:a[1],zahl:a[2]}}
 
-var RG={weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
+var RG={LW2C:LW2C,ABFAHRT:ABFAHRT,tagzeit:tagzeit,abfahrt:abfahrt,weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
  zustand:zustand,person:person,handelOrt:handelOrt,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RG;else root.AT3REISEGRUND=RG;
 })(typeof self!=='undefined'?self:this);

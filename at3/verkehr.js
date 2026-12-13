@@ -11,6 +11,7 @@
 // Bits 16–22 Banner (N13d2a): Reichsfarbe der Heimat + 1 (Farbnummer Palette A, herrschaften.js), nur bei Karawanen und Truppen, 0 = kein Banner; Bit 23 Vasall.
 // Bit 15 (B12): auf einem Seeweg unterwegs (Schiff). Bit 27 (N10b2b2): eigener Trupp aus angriffzug.js (Platz −1−Nummer, keine Auskunft über info, das Spiel zeigt ihn selbst).
 // Bits 27–30 (BW5, nur Reisen mit Platz ≥ 0): Gangart + 1 aus gang.js (0 = die Karte wählt). Nur Darstellung: Lage, Tempo und Ankunft bleiben aus reisen.lage.
+// Bits 8–10 bei Karawanen (LW3b, Art 3 ohne Soldaten): Zahl der Wagen des Zugs (1–7, 0 = nicht gesetzt), nur Darstellung.
 // Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
 // N12b2b: Einkaufskarawanen des Parks (Bit 7 von info, einkauf.js) fahren über das Ortsnetz hinaus bis zum Park (letzte Meile); sie werden nicht über das Raster,
 // sondern je Frage einzeln geprüft (höchstens einkauf.MAX_F), Merkmal wie Versorgung (Grund 1), Auskunft mit einkauf:true und ohne heim (kein Ziel für Angriffe).
@@ -65,11 +66,20 @@ var BAN=new Map(), BAN_HS=null;
 function banner(z,k){var A=z.wg&&z.wg.ans,hs=A&&A.hs,H=HR();if(!hs||!hs.ort||!H||k<0||k>=hs.ort.length||!hs.ort[k])return 0;if(BAN_HS!==hs){BAN.clear();BAN_HS=hs}
  var b=BAN.get(k);if(b!==undefined)return b;var r=H.reich(hs,hs.ort[k]-1),c=r<0?-1:H.farbe(hs,r);b=c<0?0:((c+1)<<16)|(hs.tab[r*4+3]&256?1<<23:0);if(BAN.size>20000)BAN.clear();BAN.set(k,b);return b}
 
+// ── LW3b Karawane als Zug (13.12.2026): Zahl der Wagen, nur Darstellung (Merkmal Bits 8–10, sonst nur bei Soldaten belegt; 0 = die Karte nimmt 2).
+// Die echte Ladung kennt nur der Marktkern (handel.js), darum nach der Größe des Heimatorts (G4 2, G5 3, G6 4, G7 5 Wagen) und jede zweite Fahrt (Los) einer mehr.
+// Je Ort einmal gerechnet und gemerkt (wie das Banner); Zustand und Fingerabdruck bleiben unberührt. Zahlen sind Vorschläge (Regel 11). Notausschalter ?lw3b=0 (Bits 0).
+var ZUG_AUS=typeof self!=='undefined'&&self.location&&/[?&]lw3b=0/.test(self.location.search||''), ZUG_G=[2,2,2,2,2,3,4,5], ZUG=new Map(), ZUG_W=null;
+function zugWagen(z,heim,los){var g=-1,R=RG();
+ if(heim>=0&&R&&R.weltFuer&&R.groesse&&z&&z.wg&&z.wg.ans){try{var w=R.weltFuer(z.wg.seed>>>0,z.wg.ans);if(ZUG_W!==w){ZUG.clear();ZUG_W=w}g=ZUG.get(heim);if(g===undefined){g=heim<w.nO?R.groesse(w,heim):-1;ZUG.set(heim,g)}}catch(x){g=-1}}
+ var n=g>=0?ZUG_G[Math.min(7,g)]:2;return Math.min(7,n+((los>>>3)&1))}
+function zugBits(z,heim,los){return ZUG_AUS?0:zugWagen(z,heim,los|0)<<8}
+
 // ── Merkmal einer Reise ──
 function merkmal(g,i,z){var inf=g.info[i],m=inf&3,w=g.wer[i];
- if(inf&EK_BIT)m|=1<<3;   // N12b2b: Einkaufskarawane wie Versorgung
+ if(inf&EK_BIT){m|=1<<3;if((inf&3)===3)m|=zugBits(z,-1,0)}   // N12b2b: Einkaufskarawane wie Versorgung; LW3b: Zug mit Grundzahl Wagen
  else if(inf&64){var d=SO()?SO().dekod(w):{art:0,rueck:false,n:1,heim:-1};m|=4|(d.art<<3)|(d.rueck?64:0)|(d.n<<8);if(z&&!BAN_AUS)m|=banner(z,d.heim);if(z)m|=truppeBits(z,d.heim)}
- else if(inf&32){var e=RG()?RG().dekod(w):{grund:0,rueck:false,heim:-1};m|=(e.grund<<3)|(e.rueck?64:0);if(z&&!BAN_AUS&&(inf&3)===3)m|=banner(z,e.heim)}
+ else if(inf&32){var e=RG()?RG().dekod(w):{grund:0,rueck:false,heim:-1};m|=(e.grund<<3)|(e.rueck?64:0);if(z&&!BAN_AUS&&(inf&3)===3)m|=banner(z,e.heim);if((inf&3)===3)m|=zugBits(z,e.heim,e.los)}   // LW3b: Wagen des Zugs
  else m|=7<<3;   // Probe ohne Grund
  return m|gangBits(z,inf,w)}
 // ── Gangart (BW5, BEWEGUNG_FAHRPLAN.md): wie die Reise auf der Karte geht. Wahl mit gang.js gangWahl, nur ganze Zahlen, gleich auf jedem Gerät, kein Spielstand.
@@ -145,6 +155,6 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  if(a.heim!=null&&(a.soldaten||a.p===3)&&!BAN_AUS){var bn=banner(z,a.heim);if(bn)a.banner=((bn>>16)&127)-1}   // N13d2a: Reichsfarbe fürs Banner
  return a}
 
-var VK={aufSee:aufSee,SEE_BIT:SEE_BIT,banner:banner,truppeBits:truppeBits,TR_NAME:TR_NAME,ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal};
+var VK={aufSee:aufSee,SEE_BIT:SEE_BIT,banner:banner,truppeBits:truppeBits,TR_NAME:TR_NAME,ZELLE:ZELLE,JE:JE,MAX_ZELLEN:MAX_ZELLEN,MAX_ARBEIT:MAX_ARBEIT,MAX_AUS:MAX_AUS,bauen:bauen,rein:rein,raus:raus,routeRein:routeRein,routeRaus:routeRaus,frage:frage,info:info,merkmal:merkmal,zugWagen:zugWagen};
 if(typeof module!=='undefined'&&module.exports)module.exports=VK;else root.AT3VERKEHR=VK;
 })(typeof self!=='undefined'?self:this);

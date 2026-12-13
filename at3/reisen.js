@@ -44,13 +44,13 @@ function netzKey(w){return(mix(w.seed>>>0)^Math.imul((w.gen|0)+1,0x9e3779b1)^Mat
 function netzSetzen(n,key){var nO=n.nO,nK=n.nK,K=n.kanten,ab=new Int32Array(nO+1),zu=new Int32Array(nK*2),ka=new Int32Array(nK*2),i;
  for(i=0;i<nK;i++){ab[K[i*4]+1]++;ab[K[i*4+1]+1]++}for(i=0;i<nO;i++)ab[i+1]+=ab[i];var p=ab.slice(0,nO);
  for(i=0;i<nK;i++){var a=K[i*4],b=K[i*4+1];zu[p[a]]=b;ka[p[a]++]=i;zu[p[b]]=a;ka[p[b]++]=i}
- NETZ={key:key,nO:nO,pkt:n.pkt,kanten:K,ab:ab,zu:zu,ka:ka,roh:n,g:new Int32Array(nO),vor:new Int32Array(nO),st:new Int32Array(nO),fe:new Int32Array(nO),stamp:0}}
+ NETZ={key:key,nO:nO,pkt:n.pkt,kanten:K,ab:ab,zu:zu,ka:ka,roh:n,hw:n.hw||null,g:new Int32Array(nO),vor:new Int32Array(nO),st:new Int32Array(nO),fe:new Int32Array(nO),stamp:0}}
 function netzHat(key){return !!NETZ&&NETZ.key===key}
 function netzWeltkern(z){var w=z.wg;if(!w||!w.ans||!w.ans.kopf)return false;var k=netzKey(w);if(netzHat(k))return true;
  netzSetzen(SU().netzBauen(w.seed,w.ans,w.gen),k);return true}
 function netzRoh(){return NETZ?{key:NETZ.key,roh:NETZ.roh}:null}
-// Kosten einer Verbindung in Feldern (Pfad × 1,05 wie wegsuche.js), Seeweg = 8; Karren (p 1, 3) nie auf Pfaden
-function kosten(e,p){var K=NETZ.kanten,art=K[e*4+3],l=K[e*4+2]*LEN;if((p===1||p===3)&&!(art&8)&&(art&3)===1)return -1;return(art&3)===1&&!(art&8)?((l*105/100)|0):l}
+// Kosten einer Verbindung in Feldern (Pfad × 1,05 wie wegsuche.js), Seeweg = 8; Karren (p 1, 3) nie auf Pfaden, Karawanen (p 3) seit LW3a doch auf Pfaden mit Rang Highway/Imperial Road (hw)
+function kosten(e,p){var K=NETZ.kanten,art=K[e*4+3],l=K[e*4+2]*LEN;if((p===1||p===3)&&!(art&8)&&(art&3)===1&&!(p===3&&NETZ.hw&&NETZ.hw[e]))return -1;return(art&3)===1&&!(art&8)?((l*105/100)|0):l}
 function kante(a,b,p){var n=NETZ,best=-1,bk=2147483647;for(var j=n.ab[a];j<n.ab[a+1];j++)if(n.zu[j]===b){var k=kosten(n.ka[j],p);if(k>=0&&k<bk){bk=k;best=n.ka[j]}}return best}
 // Fahrzeit einer Verbindung in Ticks bei Tempo p (ganze Zahlen, aufgerundet, mindestens 1)
 function zeit(e,p){var l=NETZ.kanten[e*4+2]*LEN,t=TEMPO[p]*((NETZ.kanten[e*4+3]&8)?SEE:1);return Math.max(1,((l*10+t-1)/t)|0)}
@@ -155,21 +155,69 @@ function uebernehmen(z,o,r){var g=z.rei;if(!g||o.ep!==g.ep)return;var M=new Map(
   if(rid===undefined){var L=ok?M.get(key):null;if(L&&L[0]===g.ro[i]&&L[L.length-1]===g.an[i])rid=routeNeu(g,key,L,p)}
   if(rid===undefined){g.zahl.ohne++;var gi_=g.info[i]&32,so_=g.info[i]&64,v_=g.ro[i],n_=g.an[i],w_=g.wer[i],a_=g.ab[i];ende(z,i);if(gi_&&p!==0&&RG())RG().ohneRoute(z,v_,n_,p,w_,a_);if(so_&&SO()){if(p!==0)SO().ohneRoute(z,v_,n_,p,w_,a_);else if(z.rei.so)z.rei.so.n=Math.max(0,z.rei.so.n-1)}continue}geben(z,i,rid,g.ab[i])}}   // N13b: Karren ohne Fahrweg → zu Fuß
 
+// ── LW2c (13.12.2026): Nachtrast, nur Darstellung (lage mit fein). Liegt eine ganze Nacht (21–5 Uhr) zwischen Abfahrt und Ankunft, rastet die Reise dort statt
+// weiterzulaufen: in der Herberge eines Orts auf der Route oder in Herberge/Karawanserei an einer Kreuzung (Knoten der Kreuzungszelle auf der Straßenlinie, nicht auf
+// Pfaden), sonst im Lager am Straßenrand (sichtbar, steht). Ankunft und Abfahrt bleiben gleich: am Tag geht es entsprechend schneller (höchstens R_TEMPO-mal, sonst wird
+// die Nacht durchgereist), auf See wird nie gerastet. Rastplatz in der Nähe der gleichmäßigen Lage (höchstens R_FANG Ticks Reiseweg, höchstens R_FANGT des Tagesstücks).
+// Spielrechnung (ohne fein: angriffzug.js, reiseInfo), Spielstand und Fingerabdruck unberührt. Plan je Reise gemerkt (höchstens R_MAX), Kreuzungen je Linie.
+// Empfehlungen ohne Rückfrage, Zahlen sind Vorschläge (Regel 11). Notausschalter ?lw2c=0.
+var LW2C=!(root.location&&/[?&]lw2c=0/.test(root.location.search||''));
+var R_TAG=12000,R_NACHT=10500,R_NLEN=4000,R_TEMPO=1.5,R_FANG=1500,R_FANGT=0.3,R_MAX=4096;   // Nacht 21 Uhr + 4000 Ticks (8 Stunden)
+var RPL=new Map(),RKR=typeof WeakMap!=='undefined'?new WeakMap():null,WG_L=false;
+function WGr(){if(root.AT3WG)return root.AT3WG;if(typeof module!=='undefined'&&module.exports){try{return require('./weltgen.js')}catch(x){return null}}
+ if(!WG_L&&typeof root.importScripts==='function'){WG_L=true;try{root.importScripts('weltgen.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3WG||null}
+// Kreuzungen auf der Linie l der Kante e: Anteile der Länge (in Richtung der Linie)
+function rastKreuz(z,e,l){if(RKR&&RKR.has(l))return RKR.get(l);var A=z.wg.ans,SLm=SL(),G=WGr(),R=[],GWz=600;
+ var P=SLm&&SLm.zellen?SLm.zellen(A,z.wg.seed,e):null;
+ if(P&&G&&G.wegLinienFein)for(var j=1;j<P.length-1;j++){var c=P[j],w=A.weg[c]&15;if((w&1)+(w>>1&1)+(w>>2&1)+(w>>3&1)<3||(A.ort[c]&15))continue;
+  var F=G.wegLinienFein(z.wg.seed,A,c%GWz,(c/GWz)|0,8);if(!F.length)continue;var f0=F[0],kx=f0.x[f0.x.length-1],ky=f0.y[f0.y.length-1],best=-1,bd=1e18;   // Lauf endet am Knoten
+  for(var u=0;u<l.x.length;u++){var dx=(((l.x[u]-kx)%WX)+WX+WX/2)%WX-WX/2,dy=l.y[u]-ky,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=u}}
+  if(best>=0&&bd<=4096)R.push(l.s[best]/l.len)}
+ if(RKR)RKR.set(l,R);return R}
+// Plan einer Reise: null (keine Rast) oder Knoten [[Tick, Reiseweg in Ticks, Art]]; Art 1 Herberge im Ort, 2 an der Kreuzung, 3 Lager am Straßenrand
+function rastPlan(z,g,i){var ab=g.ab[i],an=g.an[i],D=an-ab,r=g.ro[i];if(D<R_NLEN+2)return null;
+ var key=g.kenn[i],c=RPL.get(key);if(c&&c.ab===ab&&c.an===an&&c.r===r&&c.nk===NETZ.key)return c.p;
+ var N0=[],d,p=null,voll=true;for(d=Math.floor(ab/R_TAG)-1;d<=Math.floor(an/R_TAG);d++){var ns=d*R_TAG+R_NACHT;if(ns>ab&&ns+R_NLEN<an)N0.push(ns)}
+ if(N0.length){var o=g.rOff[r],n=g.rN[r],pa=art(g,i),acc=[0],see=[],E=[],K=[],k,q,u,SLm=SL(),A=z.wg&&z.wg.ans;
+  for(k=1;k<n;k++){var e=kante(g.pool[o+k-1],g.pool[o+k],pa);E.push(e);see.push(e<0||!!(NETZ.kanten[e*4+3]&8));acc.push(acc[k-1]+(e>=0?zeit(e,pa):1))}
+  for(k=1;k<n-1;k++)K.push(acc[k],1);   // Orte unterwegs: Herberge
+  for(k=0;k<E.length&&A;k++){var e2=E[k],ka=e2>=0?NETZ.kanten[e2*4+3]:0;if(see[k]||(ka&3)===1)continue;   // Pfade: nur Wegweiser, keine Herberge
+   var l=SLm?SLm.linie(A,z.wg.seed,e2):null;if(!l){voll=false;continue}var X=rastKreuz(z,e2,l),rk=NETZ.kanten[e2*4]!==g.pool[o+k];
+   for(u=0;u<X.length;u++)K.push(acc[k]+Math.round((rk?1-X[u]:X[u])*(acc[k+1]-acc[k])),2)}
+  var W=N0.slice();
+  while(W.length){var sel=[],AT=D;for(q=0;q<W.length;q++)if((AT-R_NLEN)*R_TEMPO>=D){sel.push(W[q]);AT-=R_NLEN}if(!sel.length)break;
+   var S=[];for(q=0;q<sel.length;q++)S.push(Math.round(((sel[q]-ab)-q*R_NLEN)*D/AT));
+   var nass=-1;for(q=0;q<S.length&&nass<0;q++){for(k=1;k<acc.length-1&&S[q]>=acc[k];k++);if(see[k-1])nass=q}
+   if(nass>=0){W.splice(W.indexOf(sel[nass]),1);continue}   // Nacht auf See: das Schiff fährt weiter
+   var KN=[[ab,0,0]],prev=0;
+   for(q=0;q<S.length;q++){var s=S[q],nx=q+1<S.length?S[q+1]:D,fang=Math.min(R_FANG,R_FANGT*Math.min(s-prev,nx-s)),bc=-1,bk=3,bd=fang+1;
+    for(u=0;u<K.length;u+=2){var cc=K[u],dd=Math.abs(cc-s);if(cc<=prev||cc>=D)continue;if(dd<bd||(dd===bd&&K[u+1]<bk)){bd=dd;bc=cc;bk=K[u+1]}}
+    if(bc>=0)s=bc;else bk=3;KN.push([sel[q],s,bk],[sel[q]+R_NLEN,s,0]);prev=s}
+   KN.push([an,D,0]);p=KN;break}}
+ if(voll){if(RPL.size>=R_MAX)RPL.clear();RPL.set(key,{ab:ab,an:an,r:r,nk:NETZ.key,p:p})}return p}
+// Reiseweg (Ticks der gleichmäßigen Fahrt) zum Tick t nach dem Plan; k = Rastart, solange gerastet wird (0 = unterwegs)
+function rastDt(P,t){if(t<=P[0][0])return{dt:0,k:0};for(var j=1;j<P.length;j++){var b=P[j];if(t<b[0]){var a=P[j-1];
+   return{dt:a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]),k:a[2]}}}var L=P[P.length-1];return{dt:L[1],k:0}}
+
 // ── Lage aus der Zeit: Ort, an dem eine Reise zum Tick t ist, in Feldern (mit Naht), dazu Verbindung und Anteil. Null = frei oder ohne Route. ──
 // LW1a: fein (Ticks Vorschau, nur Darstellung, verkehr.js) = Lage auf dem echten Straßenlauf (strassenlinie.js) mit vx/vy als Sehne; ohne fein (Spielrechnung) die Gerade wie immer.
+// LW1b: mit fein beginnt und endet die Reise am Stadttor (erste und letzte Kante der Route, Durchreise durch die Ortsmitte), letzte Meile der Einkaufskarawanen über die Straße.
 function lage(z,i,t,fein){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=stand_(g,i);if(s!==WARTET&&s!==UNTERWEGS)return null;
  var r=g.ro[i],o=g.rOff[r],n=g.rN[r],p=art(g,i),P=NETZ.pkt;
  if(g.info[i]&EK_BIT){var zp=EKF()?EKF().ziel(z):null,dn=g.rDauer[r],dt0=t>g.ab[i]?t-g.ab[i]:0;   // N12b2b: letzte Meile vom Zielort bis zum Park
   if(zp&&(dt0>=dn||n<2)){var k0=g.pool[o+n-1],ax=P[k0*2],ay=P[k0*2+1],dm=Math.max(1,g.an[i]-g.ab[i]-dn),fm=Math.min(Math.max(0,dt0-dn),dm),mx=zp[0]-ax,my=zp[1]-ay;
    if(mx>WX/2)mx-=WX;else if(mx<-WX/2)mx+=WX;var xm=ax+Math.trunc(mx*fm/dm);xm=xm<0?xm+WX:xm>=WX?xm-WX:xm;
+   if(fein){var SLe=SL(),Qm=SLe&&SLe.meile?SLe.meile(z,k0,zp,fm,dm,fein,n<2):null;if(Qm){Qm.von=k0;Qm.nach=k0;Qm.teil=Math.trunc(fm*1000/dm);Qm.auf=t>g.ab[i]&&t<g.an[i];Qm.d=dm;Qm.dx=mx;Qm.dy=my;Qm.meile=true;return Qm}}   // LW1b: über die Straße zum Park
    return{x:xm,y:ay+Math.trunc(my*fm/dm),von:k0,nach:k0,teil:Math.trunc(fm*1000/dm),auf:t>g.ab[i]&&t<g.an[i],d:dm,dx:mx,dy:my,meile:true}}}
  if(n<2){var a0=g.pool[o];return{x:P[a0*2],y:P[a0*2+1],von:a0,nach:a0,teil:0,auf:false}}
- var dt=t>g.ab[i]?t-g.ab[i]:0,acc=0;
+ var dt=t>g.ab[i]?t-g.ab[i]:0,acc=0,RU=0,HF=fein;
+ if(fein&&LW2C&&n>1){var RP=rastPlan(z,g,i);if(RP){var m0=rastDt(RP,t);if(m0.k===1||m0.k===2)return null;RU=m0.k;dt=m0.dt;HF=Math.max(1,rastDt(RP,t+fein).dt-dt)}}   // LW2c: Nachtrast (drinnen = nicht auf der Karte)
  for(var k=1;k<n;k++){var a=g.pool[o+k-1],b=g.pool[o+k],e=kante(a,b,p),d=e>=0?zeit(e,p):1;
   if(dt<acc+d||k===n-1){var f=Math.min(dt-acc,d),dx=P[b*2]-P[a*2];
-   if(fein&&e>=0){var SLm=SL(),Q=SLm?SLm.lage(z,e,a,f,d,fein):null;if(Q){if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;Q.von=a;Q.nach=b;Q.teil=Math.trunc(f*1000/d);Q.auf=t>g.ab[i]&&t<g.an[i];Q.d=d;Q.dx=dx;Q.dy=P[b*2+1]-P[a*2+1];return Q}}   // LW1a
+   if(fein&&e>=0){var SLm=SL(),Q=SLm?SLm.lage(z,e,a,f,d,HF,(k===1?1:0)|(k===n-1&&!(g.info[i]&EK_BIT)?2:0)):null;if(Q){if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;Q.von=a;Q.nach=b;Q.teil=Math.trunc(f*1000/d);Q.auf=t>g.ab[i]&&t<g.an[i];Q.d=d;Q.dx=dx;Q.dy=P[b*2+1]-P[a*2+1];
+     if(RU){Q.vx=0;Q.vy=0;Q.rast=RU}else if(HF!==fein){Q.vx=Math.trunc(Q.vx*HF/fein);Q.vy=Math.trunc(Q.vy*HF/fein)}return Q}}   // LW1a; LW1b: Tor an Anfang und Ende der Route; LW2c: Lager steht, am Tag Tempo nach dem Plan
 if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
-   var x=P[a*2]+Math.trunc(dx*f/d);x=x<0?x+WX:x>=WX?x-WX:x;return{x:x,y:P[a*2+1]+Math.trunc((P[b*2+1]-P[a*2+1])*f/d),von:a,nach:b,teil:Math.trunc(f*1000/d),auf:t>g.ab[i]&&t<g.an[i],d:d,dx:dx,dy:P[b*2+1]-P[a*2+1]}}   // N13d1: d, dx, dy für die Bewegung auf der Karte
+   var x=P[a*2]+Math.trunc(dx*f/d);x=x<0?x+WX:x>=WX?x-WX:x;return{x:x,y:P[a*2+1]+Math.trunc((P[b*2+1]-P[a*2+1])*f/d),von:a,nach:b,teil:Math.trunc(f*1000/d),auf:t>g.ab[i]&&t<g.an[i],d:RU?0:d,dx:dx,dy:P[b*2+1]-P[a*2+1],rast:RU}}   // N13d1; LW2c: Lager ohne Linie steht (ohne d keine Bewegung): d, dx, dy für die Bewegung auf der Karte
   acc+=d}
  return null}
 function zielOrt(g,i){var r=g.ro[i];return g.pool[g.rOff[r]+g.rN[r]-1]}
@@ -284,6 +332,6 @@ function ausStand(d,z){var M=2147483647,i,OK=null;if(d&&d.format===2){d=v2zuV1(d
 
 var RS={ARTEN:ARTEN,STAND:STAND,TEMPO:TEMPO,SEE:SEE,LEN:LEN,FRIST:FRIST,JE_TICK:JE_TICK,JE_AUFTRAG:JE_AUFTRAG,MAX_REISEN:MAX_REISEN,FREI:FREI,ROUTE:ROUTE,WARTET:WARTET,UNTERWEGS:UNTERWEGS,
  neu:neu,befehl:befehl,vorab:vorab,schritt:schritt,uebernehmen:uebernehmen,rechnen:rechnen,anlegen:anlegen,lage:lage,zielOrt:zielOrt,abdruck:abdruck,stand:stand,ausStand:ausStand,
- zaehler:zaehler,bytes:bytes,stand1:stand1,v2zuV1:v2zuV1,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_};
+ zaehler:zaehler,bytes:bytes,stand1:stand1,v2zuV1:v2zuV1,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_,LW2C:LW2C,R_TEMPO:R_TEMPO,R_FANGT:R_FANGT,rastPlan:function(z,i){return z.rei&&NETZ?rastPlan(z,z.rei,i):null},rastDt:rastDt};
 if(typeof module!=='undefined'&&module.exports)module.exports=RS;else root.AT3REISEN=RS;
 })(typeof self!=='undefined'?self:this);
