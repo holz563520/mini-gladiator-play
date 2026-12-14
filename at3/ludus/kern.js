@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Spielfeld 4.0 (SPIELFELD_FAHRPLAN.md, Schritt SF0): Grundgerüst self.L4 im Hauptkern. Feste Schnittstelle für SF1–SF9: Orte, vorgezeichnete Bilder,
-// Bewegtes, Figuren, Gehkarte, Wegnetz, Fokus/Anker/Abgang, Ereignis „ludus4:tap“, Zeitanteile L4.mess. Nur mit ?ludus4=1 geladen (spiel.js), sonst bleibt AT3 wie heute.
+// Bewegtes, Figuren, Gehkarte, Wegnetz, Fokus/Anker/Abgang, Ereignis „ludus4:tap“, Zeitanteile L4.mess. Seit SF9 Startansicht von AT3 (spiel.js lädt es immer), mit ?ludus4=0 bleibt AT3 wie vorher.
 // · Welt 1600 × 1600 Weltpunkte, Ursprung oben links. Maßstab L4.MASS = 52: so hoch ist eine 1.0-Figur auf dem 1.0-Spielfeld (Faktor 0,6) vom Fuß bis zum Scheitel,
 //   gemessen am 14.12.2026 mit tools/sf-ueberlappung.cjs mass (Mittelwert über 80 zufällige Gladiatoren 165–195 cm, Spanne 47–61; der Fahrplan hatte rund 70 geschätzt).
 // · Zeichnen (Regel 5, 13): Boden in Kacheln 512 × 512 (ein Bildpunkt je Weltpunkt), einmal vorgezeichnet in Streifen zu 64 Zeilen, höchstens 4 ms Vorzeichnen je Bild,
@@ -10,7 +10,7 @@
 //   vorderer Teil (Vordach, Säulen, Dachkante) 'sortiert' mit fy = vordere Fußlinie; 'vorn' nur für Dinge, vor denen niemand stehen kann (Südmauer, Torbogen).
 // · Sperrflächen: L4.ort mit Platzhalter sperrt die Grundfläche plus halbe Figurenbreite an den Seiten (RAND), damit nichts seitlich in ein Haus ragt.
 // · Werkzeuge: L4._render (Ausschnitt in eine beliebige Leinwand, auch nur bestimmte Kennungen), L4._allesVorzeichnen, L4._ordnung (tools/sf-ueberlappung.cjs, sf-messung.cjs).
-// Notausschalter: ohne ?ludus4=1 wird die Datei nicht geladen. Messanzeige mit ?sf=mess.
+// Notausschalter: mit ?ludus4=0 wird die Datei nicht geladen. Messanzeige mit ?sf=mess.
 (function(root){
 'use strict';
 var W=1600,H=1600,KACHEL=512,STREIFEN=64,ZELLE=8,GW=W/ZELLE,GH=H/ZELLE,MASS=52,RAND=16,ARBEIT_MS=4,FIG_FPS=30;
