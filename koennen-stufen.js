@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag), KS4 (Wirbel), KS5 (Blocken mit der Waffe) aus KOENNEN_FAHRPLAN.md
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag), KS4 (Wirbel), KS5 (Blocken mit der Waffe), KS7 (Ausweichen) aus KOENNEN_FAHRPLAN.md
 // Hieb (slash) und Stich (thrust) sehen je nach Können anders aus: 10 Stufen von ungelenk (Stufe 1) bis kontrolliert
 // (Stufe 10), je Stufe 3 Ausführungen zu den 3 vorhandenen Richtungen (Hieb: hoch/flach/tief zu Vorhand, Rückhand,
 // von oben; Stich: gerade/von unten/von oben zu mittig, hoch, tief).
@@ -39,12 +39,13 @@ const NAMES=['','Tölpel','Grünschnabel','Rekrut','Lehrling','Kämpfer','Geübt
 const MOVES={slash:{name:'Hieb',SUB,DIR,spear:false},thrust:{name:'Stich',SUB:['gerade','von unten','von oben'],DIR:['mittig','hoch','tief'],spear:true},
  overhead:{name:'Überkopfschlag',SUB:['hoch','knapp','tief durchgezogen'],DIR:['senkrecht','vor der Stirn','aus dem Nacken'],spear:false},
  block:{name:'Blocken mit der Waffe',SUB:['fest','abgleiten','entgegen'],DIR:['hoch','mittig','tief'],spear:true,block:true},
- spin:{name:'Wirbel',SUB:['weit','eng','tief'],DIR:['über den Kopf','waagerecht','von unten'],spear:false}};
+ spin:{name:'Wirbel',SUB:['weit','eng','tief'],DIR:['über den Kopf','waagerecht','von unten'],spear:false},
+ dodge:{name:'Ausweichen',SUB:['weit','knapp','lauernd'],DIR:['abducken','wegdrehen','Satz zur Seite'],spear:true,evade:true}};
 const KS=M.skillMoves={P,DEF,SUB,DIR,NAMES,MOVES,active:false,stats:{swings:0,own:0,up:0,down:0}};
 
 // ---------------------------------------------------------------- Stufe aus dem Können
 // Hiebtechnik und Waffenbeherrschung laufen im Spiel etwa 0–100; je 10 Punkte eine Stufe (Vorschlag).
-KS.skillOf=(a,kind)=>{const g=a.g,w=M.weapon?M.weapon(a):null;const mv=kind==='block'?(g?.stats?.block||0):g?.moves?.[kind||'slash']||0,ma=w&&M.mastery?M.mastery(g,w.id):0;return mv*P.skillMix+ma*(1-P.skillMix);};
+KS.skillOf=(a,kind)=>{const g=a.g,w=M.weapon?M.weapon(a):null;const mv=kind==='block'?(g?.stats?.block||0):kind==='dodge'?(g?.moves?.dodge||0):g?.moves?.[kind||'slash']||0,ma=kind==='dodge'?(g?.stats?.agility||0):w&&M.mastery?M.mastery(g,w.id):0;return mv*P.skillMix+ma*(1-P.skillMix);};
 KS.levelOf=(a,kind)=>a._ksLevel!=null?cl(Math.round(a._ksLevel),1,10):cl(1+Math.floor(KS.skillOf(a,kind||a._ks?.cur?.kind||'slash')/10),1,10);
 KS.applies=(a,w,kind)=>KS.active&&!a._ksOff&&!w.ammo&&(MOVES[kind||'slash']?.spear||![1,5].includes(w.sprite))&&!a.rex&&!a.lion&&!a.hahn&&!a.pierceContact;
 // welche Bewegung mit Stufen gerade läuft (Ausholen: a.technique, Schwung: a.swingKind), sonst ''
@@ -69,7 +70,7 @@ KS.current=a=>a._ks?.cur||null;
 // mainHand/offHand/weaponAngle kommen fertig aus arena.js (bisheriger Hieb); hier wird nur abgewichen.
 // o = {wind, swing, chest, guard:{main,angle}, shield}
 KS.pose=(a,w,o,mainHand,offHand,weaponAngle)=>{
- const kind=kindOf(a);if(!kind){if(a._ks)a._ks.prev='';return null;}if(!KS.applies(a,w,kind))return null;
+ const kind=kindOf(a);if(!kind){if(a._ks)a._ks.prev='';const E=evState(a,w);return E?poseEvade(a,w,o,E,mainHand,offHand,weaponAngle):null;}if(!KS.applies(a,w,kind))return null;
  const C=track(a);if(!C)return null;
  if(kind==='thrust')return poseThrust(a,w,o,C,mainHand,offHand,weaponAngle,a.wind>0);
  if(kind==='overhead')return poseOverhead(a,w,o,C,mainHand,offHand,weaponAngle,a.wind>0);
@@ -358,7 +359,7 @@ function motionSpin(a,m,C){
 
 // ---------------------------------------------------------------- Rumpf (figureMotion): Anfänger werfen sich hinein
 KS.motion=(a,w,m)=>{
- const kind=kindOf(a);if(m.enabled&&!kind&&a._ksB?.live)return motionBlock(a,w,m);if(!m.enabled||!kind||!KS.applies(a,w,kind))return m;const C=track(a);if(!C)return m;
+ const kind=kindOf(a);if(m.enabled){const E=evState(a,w);if(E&&!kind)return motionEvade(a,m,E);if(E&&E.tau>0)m=motionEvade(a,m,E);}/* Ausweichen (KS7); Nachlauf auch unter einem neuen Schlag */if(m.enabled&&!kind&&a._ksB?.live)return motionBlock(a,w,m);if(!m.enabled||!kind||!KS.applies(a,w,kind))return m;const C=track(a);if(!C)return m;
  const s=(C.lv-1)/9,b=1-s;
  if(kind==='thrust'){
   // Stich: Anfänger lehnen sich beim Laden weit zurück und fallen danach mit dem Oberkörper hinterher; Könner bringen
@@ -484,7 +485,86 @@ function motionBlock(a,w,m){const K=a._ksB,L=K.live,t=M.s?.battle?.time;if(!L||t
  const f=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:P.bFade),0,1),wf=f*f*(3-2*f);if(wf<=0)return m;
  const r=blockCurve(K.cur,L.o,t);m.lean+=r.lean*wf;m.head+=r.head*wf;m.tilt+=r.lean*.012*wf;return m;}
 
+// ---------------------------------------------------------------- Ausweichen (KS7)
+// Bisher (sim.js, arena.js): Satz quer zum Angreifer in 0,22 s (T.dodgeTime), der Rumpf springt um 5 zurück, die Füße
+// heben ab (vorderer 6, hinterer 2,5) und setzen wieder auf, die Arme bleiben in der Deckung. Ort, Dauer, Erfolg und
+// Kampfzufall bleiben (nur Grafik); hier je Stufe Körper, Beine und Arme. Richtungen (nach dem Schlag, der kommt):
+// abducken (Hieb, Wirbel: unter dem Schlag weg), wegdrehen (Stich: Oberkörper aus der Stoßlinie), Satz zur Seite
+// (Überkopfschlag: aus der Bahn springen). Ausführungen: weit, knapp, lauernd (Spitze bleibt auf dem Gegner).
+// Anfänger: reagieren spät und reißen dann, zu tief und zu weit, Kopf weg, freier Arm über den Kopf oder rudernd,
+// Waffe weg vom Gegner, landen schwer und fangen sich erst danach (Nachlauf nach echter Kampfzeit). Könner: sofort,
+// gerade so weit wie nötig, Kopf und Spitze bleiben beim Gegner, landen in der Deckung.
+// Treffer bleibt genau: trifft der Schlag doch (a.taken ändert sich während des Ausweichens), gilt ab diesem Bild genau
+// die bisherige Haltung (so sitzt der Treffpunkt wie bisher, die Nahaufnahme zeigt dasselbe), ohne Nachlauf.
+const EVTECH={slash:0,spin:0,thrust:1,overhead:2};
+const evNow=a=>a._ksClock??M.s?.battle?.time??0;
+const evTail=C=>{const b=1-(C.lv-1)/9;return .07+.3*b+(C.sub===0?.06:0);};
+function evDir(a,C){if(a._ksDir!=null)return a._ksDir|0;const B=M.s?.battle;let best=null,bd=1e9;
+ for(const t of B?.actors||[]){if(t===a||t.team===a.team||t.target!==a.id||!(t.wind>0||t.swing>0))continue;const d=Math.hypot(t.x-a.x,t.y-a.y);if(d<bd){bd=d;best=t;}}
+ const k=best?EVTECH[best.wind>0?best.technique:best.swingKind]:undefined;return k!=null?k:Math.floor(hash(C.n*131+7)*3);}
+// Zustand je Bild (Haltung, Rumpf und Beine fragen im selben Bild; einmal gerechnet)
+function evState(a,w){if(!KS.applies(a,w,'dodge')||a.g?.dead||a.down||a.fallTimer>0||a.kneeTimer>0||a.jumpTimer>0){if(a._ksE){a._ksE.tEnd=null;a._ksE.st=null;a._ksE.key=null;}return null;}
+ if(!a._ksE&&!(a.dodgeTimer>0))return null;// Merker erst beim ersten Ausweichen
+ const t=evNow(a),dT=a.dodgeTimer>0?a.dodgeTimer:0,K=a._ksE||(a._ksE={n:0,dn:null,pd:0,cur:null,tEnd:null,taken:0,hit:false,key:null,st:null});
+ const key=t+'|'+dT;if(K.key===key)return K.st;K.key=key;
+ const DT=a._ksDodgeTime||M.T?.dodgeTime||.22;
+ if(dT>0){
+  if(!K.cur||a.dodges!==K.dn||dT>K.pd+1e-6){K.dn=a.dodges;K.n++;K.cur=pick(a,K.n+200000,'dodge');K.cur.dir=evDir(a,K.cur);K.taken=a.taken||0;K.hit=false;K.tEnd=null;}
+  if((a.taken||0)!==K.taken)K.hit=true;K.pd=dT;
+  return K.st=K.hit?null:{C:K.cur,p:cl(1-dT/DT,0,1),tau:0,t,dT};}
+ if(K.pd>0){K.pd=0;if(!K.hit&&K.cur)K.tEnd=t;}
+ if(K.tEnd!=null&&K.cur){const tau=t-K.tEnd;if(tau>=0&&tau<evTail(K.cur))return K.st={C:K.cur,p:1,tau,t,dT:0};K.tEnd=null;}
+ return K.st=null;}
+KS.evState=evState;
+// Werte je Stufe, Richtung, Ausführung zur Zeit (p: Anteil des Ausweichens, tau: Zeit danach)
+function evCurve(C,p,tau,t){const s=(C.lv-1)/9,b=1-s,u=C.sub,d=C.dir|0,A=[1.25,.7,.95][u];
+ const lag=.12*b,pk=(u===1?.36:.48)+.14*b,rest=(u===1?.36:.58)*b;
+ const x=cl((p-lag)/Math.max(.05,(pk-lag)),0,1),rise=b>s?1-Math.pow(1-x,1.4+.6*b):smooth(x),fall=smooth((p-pk)/(1-pk));
+ const TL=evTail(C),fade=tau>0?1-smooth(tau/TL):1;
+ let E=tau>0?rest*fade:rise*(1-(1-rest)*fall);
+ // Satz zur Seite: Flug (F) und Landen (L); Anfänger springen hoch und landen schwer, Könner flach und weich
+ const F=tau>0?0:Math.sin(PI*smooth((p-lag)/(.9-lag))),L0=smooth((p-.58)/.34),L=tau>0?(1-s)*fade:L0*(1-s*smooth((p-.86)/.14));
+ const wb=Math.sin(t*21+C.ph)*b,r={E,F,L,lift:0,lean:0,tilt:0,head:0,feet:{l:{x:0,y:0,toe:0},r:{x:0,y:0,toe:0}}},fl=r.feet.r,rl=r.feet.l;
+ const step=tau>0?0:Math.sin(PI*x);// Fuß hebt beim Setzen kurz ab
+ if(d===0){const Al=Math.min(A,1.1);r.lift=(14-3*b)*Al*E;r.lean=(3+5*b)*Al*E;r.tilt=(.02+.07*b)*Al*E;r.head=(1.5+3*b)*E;// Könner: in die Knie, Rücken gerade, Blick vorn; Anfänger: knickt in der Hüfte ein, Kopf weg
+  fl.x=(1+2*b)*A*E;fl.y=-(1.5+2.5*b)*step;fl.toe=-.2*step;rl.x=-(1+2.5*b)*A*E;rl.toe=.15*b*E;}
+ else if(d===1){r.lift=(2+2*b)*E;r.lean=-(4+8*b)*A*E;r.tilt=-(.16-.05*b)*A*E;r.head=-1.5*b*E;// Könner: ganzer Körper gerade nach hinten aus der Stoßlinie; Anfänger: biegt sich im Kreuz zurück
+  rl.x=-(3+5*b)*A*E;rl.y=-(1+3*b)*step;rl.toe=-.15*step;fl.x=-(1+2*b)*A*E;fl.toe=-.28*b*E;}
+ else{const lf=-(2.5+2*b)*A*F;/* Flugzeit nur 0,22 s: flacher Satz, Höhe vor allem aus dem Anziehen der Beine */r.lift=lf+(3+5*b)*Math.min(A,1.1)*L;r.lean=-(1+2*b)*A*F+(1+5*b)*A*L;r.tilt=-.03*b*F+.07*b*L;r.head=2*b*L;
+  fl.y=lf-(3+1.5*b)*F;rl.y=lf-(2.5+2*b)*F;fl.x=(1+4*b)*F+3*b*L;rl.x=-(1+5*b)*F-3*b*L;fl.toe=-.3*F;rl.toe=-.2*F;
+  r.E=Math.max(E,F*.9,L);}
+ r.lean+=wb*2*r.E;r.wb=wb;return r;}
+KS.evCurve=evCurve;
+// Beine und Höhe des Körpers (Haken in arena.js): Abweichung zu den bisherigen Füßen, Körper tiefer/höher
+KS.evade=(a,w)=>{const S=evState(a,w);if(!S)return null;const r=evCurve(S.C,S.p,S.tau,S.t),f={l:{...r.feet.l},r:{...r.feet.r}};
+ if(S.dT>0){// bisherige Füße (arena.js) herausrechnen
+  const pb=cl(1-S.dT/.24,0,1),air=Math.sin(pb*PI),lead=(a.side||1)>0?'r':'l';
+  for(const k of ['l','r']){const mine=k===lead;f[k].x-=mine?-air*7:air*5;f[k].y-=-air*(mine?6:2.5);f[k].toe-=-.3*air*(mine?1:.5);}}
+ return {lift:r.lift,feet:f,level:S.C.lv};};
+// Rumpf: bisheriger Sprung des Rumpfs (−5) wird durch den eigenen Verlauf ersetzt
+function motionEvade(a,m,S){const r=evCurve(S.C,S.p,S.tau,S.t);m.lean+=(S.dT>0?5:0)+r.lean;m.tilt+=r.tilt;m.head+=r.head;return m;}
+// Arme: Ziellagen für Anfänger (b) und Könner (s) je Richtung, gewichtet mit dem Verlauf
+function poseEvade(a,w,o,S,mainHand,offHand,weaponAngle){const C=S.C,s=(C.lv-1)/9,b=1-s,u=C.sub,d=C.dir|0,r=evCurve(C,S.p,S.tau,S.t);
+ const ch=o.chest||{x:0,y:-50},g0=mainHand,ga=weaponAngle,o0=offHand,AIM=-.3,W=Math.min(1,r.E),sh=o.shield;
+ let Tb,Tm,aB,aM,Ob,Om;
+ if(d===0){Tb={x:ch.x+3,y:ch.y+12};aB=.9;Tm={x:g0.x,y:g0.y};aM=ga+adiff(AIM,ga)*.4;Ob={x:ch.x+4,y:ch.y-21};Om={x:ch.x+8,y:ch.y};}
+ else if(d===1){Tb={x:g0.x+7,y:g0.y-9};aB=-1.3;Tm={x:g0.x-3,y:g0.y+1};aM=AIM;Ob={x:ch.x+13,y:ch.y-3};Om={x:ch.x-11,y:ch.y+12};}
+ else{Tb={x:g0.x+4,y:g0.y-10};aB=-.95;Tm={x:g0.x,y:g0.y+2};aM=ga+adiff(AIM,ga)*.5;Ob={x:ch.x-13,y:ch.y-15};Om={x:ch.x+7,y:ch.y+1};}
+ if(u===2){aM=AIM;Om={x:ch.x+8,y:ch.y-2};}// lauernd: Spitze auf dem Gegner, freie Hand in der Deckung
+ const T={x:Tb.x+(Tm.x-Tb.x)*s,y:Tb.y+(Tm.y-Tb.y)*s},aT=aB+adiff(aM,aB)*s,O={x:Ob.x+(Om.x-Ob.x)*s,y:Ob.y+(Om.y-Ob.y)*s};
+ const mh={x:g0.x+(T.x-g0.x)*W,y:g0.y+(T.y-g0.y)*W};let ang=ga+adiff(aT,ga)*W+Math.sin(S.t*37+C.ph)*.2*b*W;
+ if(u===2)ang+=adiff(AIM,ang)*.5*W*b;// auch Anfänger versuchen es (halb)
+ const ok=sh?.7:1,oh={x:o0.x+(O.x-o0.x)*W*ok,y:o0.y+(O.y-o0.y)*W*ok+r.wb*2*W};
+ reach(mh,ch);{const rx=ch.x-9,ry=ch.y+1,dx=oh.x-rx,dy=oh.y-ry,dd=Math.hypot(dx,dy);if(dd>27){oh.x=rx+dx/dd*27;oh.y=ry+dy/dd*27;}}
+ // Spitze nie in den Boden (Boden im Bild der Figur bei −Senkung): Klinge zur Waagerechten drehen, sonst Hand heben
+ {const gy=-(Math.max(0,r.lift)+1)-3,BL=34;if(mh.y+Math.sin(ang)*BL>gy){const m=cl((gy-mh.y)/BL,-1,1),lim=Math.asin(m),c=Math.cos(ang);ang=Math.atan2(Math.sin(ang),c);if(c>=0)ang=Math.min(ang,lim);else ang=ang>0?Math.max(ang,PI-lim):ang;if(mh.y+Math.sin(ang)*BL>gy+.01)mh.y=gy-Math.sin(ang)*BL;}}
+ // Klinge nie durch den Kopf (Kopf um Brust + (1, −16), mit dem eigenen Nicken): zur Deckung hin drehen, sonst Hand vor
+ const hx=ch.x+1,hy=ch.y-16+r.head,hit=A=>{for(let q=4;q<=38;q+=2){const X=mh.x+Math.cos(A)*q-hx,Y=mh.y+Math.sin(A)*q-hy;if(X*X+Y*Y<121)return true;}return false;};
+ if(hit(ang)){const D=adiff(ga,ang),n=Math.ceil(Math.abs(D)/.05);for(let i=1;i<=n&&hit(ang);i++)ang+=Math.sign(D)*Math.min(.05,Math.abs(D)-(i-1)*.05);for(let i=0;i<24&&hit(ang);i++)mh.x+=.6;}
+ return {main:mh,off:oh,angle:ang,level:C.lv,evade:true};}
+
 // ---------------------------------------------------------------- für den Editor
 KS.reset=()=>{KS.stats={swings:0,own:0,up:0,down:0};};
+KS.currentEvade=a=>{const K=a._ksE;return K&&K.st?K.cur:null;};
 KS.describe=C=>C?`Stufe ${C.lv}${C.dev?` (eigene ${C.base}, ${C.dev>0?'+':''}${C.dev})`:''} · ${(MOVES[C.kind]||MOVES.slash).SUB[C.sub]}`:'';
 })();

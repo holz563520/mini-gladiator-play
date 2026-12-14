@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich, KS3 Überkopfschlag, KS4 Wirbel, KS5 Blocken mit der Waffe): echte Figuren (sim.js + arena.js über
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN-EDITOR (koennen-editor.html, Schritte KS1 Hieb, KS2 Stich, KS3 Überkopfschlag, KS4 Wirbel, KS5 Blocken mit der Waffe, KS7 Ausweichen): echte Figuren (sim.js + arena.js über
 // den Benchmark, isolierte Kopie, kein Speichern) mit eingeschaltetem koennen-stufen.js (M.skillMoves.active).
 // Vergleich: 10 gesteuerte Figuren (a.puppet.hold) hauen im Gleichtakt, je eine Stufe; oder zwei Stufen groß.
 // Echter Kampf: 1 gegen 1 mit der Spiel-KI, Stufe je Seite, Nahaufnahmen wie im Spiel, Gleichlauf-Prüfung.
@@ -57,8 +57,9 @@ IS.config.onShot=(on,o)=>{shotOn=on;$('cuWrap').style.display=on?'':'none';if(!o
 // Treffer in der Kampfrechnung: wer, wann, in welcher Phase der Hieb gezeichnet wird
 const R=M.combatResponses,origImpact=R.impact;
 R.impact=(a,b,d,p,w,part)=>{origImpact(a,b,d,p,w,part);const bt=S.battle;if(!bt||mode!=='fight'||!a)return;
- if(mv()==='block'?!KS.MOVES[a.swingKind]:a.swingKind!==mv()){lastOther={v:b?.g,t:bt.time,kind:a.swingKind||a.technique||'?'};return;}
- const raw=a.swing>0?cl(1-a.swing/(a.swingMax||.3),0,1):.55,ph=strikePhase(raw),f=cl((Math.abs(ph-KS.P.contact)-KS.P.exact)/KS.P.fade,0,1),C=KS.current(a);
+ if(mv()==='block'||mv()==='dodge'?!KS.MOVES[a.swingKind]:a.swingKind!==mv()){lastOther={v:b?.g,t:bt.time,kind:a.swingKind||a.technique||'?'};return;}
+ if(mv()==='dodge'&&b&&b.dodgeTimer>0){const bt0=bt.time,v=b;requestAnimationFrame(()=>requestAnimationFrame(()=>{const K=v._ksE;log(`<b>Treffer im Ausweichen ${v.team?'rechts':'links'}</b> ${K?.cur?KS.describe(K.cur)+' · '+KS.MOVES.dodge.DIR[K.cur.dir|0]:''} · Kampfzeit ${bt0.toFixed(2)} s · Bild ab dem Treffer wie bisher <span class="${K&&K.hit&&!K.st?'ok':'bad'}">${K&&K.hit&&!K.st?'ja':'nein'}</span>`);}));}
+  const raw=a.swing>0?cl(1-a.swing/(a.swingMax||.3),0,1):.55,ph=strikePhase(raw),f=cl((Math.abs(ph-KS.P.contact)-KS.P.exact)/KS.P.fade,0,1),C=KS.current(a);
  lastImpact={v:b.g,t:bt.time,phase:ph,weight:f*f*(3-2*f),side:a.team?'rechts':'links',lvTxt:C?KS.describe(C):'bisher'};};
 // Blocken (KS5) im echten Kampf: Bild im Kontakt muss das bisherige sein (Angriffswaffe endet genau an der Deckung)
 if(BC){const prevEv=BC.onEvent;BC.onEvent=ev=>{try{prevEv?.(ev);}catch{}if(mode!=='fight'||mv()!=='block'||ev.kind!=='block')return;const d=ev.def,bt=S.battle?.time;
@@ -70,7 +71,7 @@ const logBox=$('log');function log(h){const d=document.createElement('div');d.cl
 
 // ---------------------------------------------------------------- Aufbau
 let figs=[],foes=[];
-function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead',spin:'wSpin'}[mv()]||'wSlash']=3;if(mv()==='spin')M.T.lowEnergyTech=0;if(mv()==='block'){/* Blocken: alle Schläge, aber öfter geblockt (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.blockStat=T0.blockStat*4;M.T.blockParry=T0.blockParry*1.6;}/* Wirbel: auch erschöpft weiter wirbeln (sonst nur Hieb/Stich), nur im Editor */M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
+function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead',spin:'wSpin'}[mv()]||'wSlash']=3;if(mv()==='spin')M.T.lowEnergyTech=0;if(mv()==='block'){/* Blocken: alle Schläge, aber öfter geblockt (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.blockStat=T0.blockStat*4;M.T.blockParry=T0.blockParry*1.6;}if(mv()==='dodge'){/* Ausweichen: alle Schläge, aber öfter ausgewichen (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.dodgeRate=T0.dodgeRate*5;M.T.dodgeCD=T0.dodgeCD*.4;M.T.dodgeEnergyReq=5;M.T.blockRate=0;}/* Wirbel: auch erschöpft weiter wirbeln (sonst nur Hieb/Stich), nur im Editor */M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
 function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;lastOther=null;$('cuWrap').style.display='none';
  for(const [id,m] of [['mAll','all'],['mTwo','two'],['mFight','fight']])$(id).classList.toggle('on',mode===m);
  $('pTwo').style.display=mode==='two'?'':'none';$('pFight').style.display=mode==='fight'?'':'none';
@@ -86,12 +87,12 @@ function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset(
   M.battleCamera=(bb,width,height,W,H)=>{const z=4.6,x=(p.x+q.x)/2,y=(p.y+q.y)/2-12;return {zoom:z,x:cl(x,W/(z*2),W-W/(z*2)),y:cl(y,H/(z*2),H-H/(z*2))};};M.focus?.(p.id);return;}
  // Vergleich: gleiche Person für alle (nur die Stufe unterscheidet sich)
  const g0=JSON.parse(JSON.stringify(figs[0].g)),blk=mv()==='block',reach=cl((WD[wid].range||50)*.9,52,72)+(blk?10:0);/* Blocken: Gegner etwas weiter weg, damit sich die Figuren nicht verdecken */
- const cols=mode==='all'?5:1,dx=mode==='all'?reach+(blk?70:48):0,dy=mode==='all'?135:96,x0=F.cx-(cols-1)*dx/2-reach/2,y0=F.cy-dy/2+20;
+ const cols=mode==='all'?5:1,dx=mode==='all'?reach+(blk||mv()==='dodge'?70:48):0,dy=mode==='all'?135:96,x0=F.cx-(cols-1)*dx/2-reach/2,y0=F.cy-dy/2+20;
  figs.forEach((a,i)=>{if(i)a.g=Object.assign(JSON.parse(JSON.stringify(g0)),{id:(g0.id||'g')+'-'+i});const c=i%cols,r=Math.floor(i/cols);
   a.x=x0+c*dx;a.y=y0+r*dy;a.a=0;a.puppet={hold:true};a.gaitOff=true;a.state='idle';a.cool=9;a.moveSpeed=0;
   const lv=mode==='all'?i+1:+$(i?'lvB':'lvA').value;a._ksOff=lv===0;a._ksLevel=lv||1;
-  const f=foes[i];f.x=a.x+reach;f.y=a.y;f.a=Math.PI;f.puppet={hold:true};f.gaitOff=true;f.state='idle';f.cool=9;f.moveSpeed=0;f._ksOff=true;
-  if(!$('foe').checked&&mv()!=='block'){f.x=-400-i*40;f.y=-400;}});
+  const f=foes[i];f.x=a.x+reach+(mv()==='dodge'?26:0);f.y=a.y;f.a=Math.PI;f.puppet={hold:true};f.gaitOff=true;f.state='idle';f.cool=9;f.moveSpeed=0;f._ksOff=true;
+  if(!$('foe').checked&&mv()!=='block'&&mv()!=='dodge'){f.x=-400-i*40;f.y=-400;}});
  const xs=figs.flatMap(a=>[a.x,a.x+reach]),ys=figs.map(a=>a.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2-30;
  M.battleCamera=(bb,width,height,W,H)=>{const spanX=Math.max(...xs)-Math.min(...xs)+110,spanY=Math.max(...ys)-Math.min(...ys)+(mode==='two'?140:170),z=cl(Math.min(W/spanX,H/spanY)*.95,1,8);return {zoom:z,x:cl(cx,W/(z*2),W-W/(z*2)),y:cl(cy,H/(z*2),H-H/(z*2))};};
  M.focus?.(null);}
@@ -99,7 +100,7 @@ function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset(
 // ---------------------------------------------------------------- Takt der Vorführung (alle gleichzeitig)
 const REST=.5,REC=.45;
 const BTECH=[['overhead',0],['slash',0],['slash',1]],BPART=['head','chest','lt'];
-function drive(dt){const b=S.battle;if(b&&mode!=='fight'&&mv()==='block')return driveBlock(dt);
+function drive(dt){const b=S.battle;if(b&&mode!=='fight'&&mv()==='block')return driveBlock(dt);if(b&&mode!=='fight'&&mv()==='dodge')return driveDodge(dt);
  // Wirbel im echten Kampf (nur diese Bewegung): das Spiel streicht ihn unter 20 Kraft; hier bleibt die Kraft bei mindestens 25, sonst gäbe es kaum Wirbel-Treffer zu prüfen (nur im Editor)
  if(b&&mode==='fight'&&mv()==='spin'&&$('onlySlash').checked){for(const a of b.actors)if(!a.g.dead)a.energy=Math.max(a.energy??100,25);}
  if(!b||mode==='fight')return;const a0=figs[0];if(!a0)return;
@@ -129,6 +130,25 @@ function driveBlock(dt){const b=S.battle,a0=figs[0],f0=foes[0];if(!a0||!f0)retur
   else{f.wind=0;f.swingMax=T.swing;f.swing=Math.max(1e-4,T.swing-el);f.swingKind=tk;f.technique=tk;f.state='attack';}
   f.contactPoint=M.contactAnchor(a,BPART[dir]);
   if(el>=0)BC.demo(f,a,{n:loop*16+dir,t0:bt-el,tc:bt-el+T.swing*.55,done:el>=T.swing*.55,tech:tk});else BC.demo(f,a,null);});}
+// Ausweichen (KS7): die Gegner (bisherige Bewegung) schlagen im Takt, die Figuren mit Stufen weichen aus, die Mitte des
+// Ausweichens liegt im Treffaugenblick des Schlags (die Klinge geht dort vorbei). Richtung = welcher Schlag kommt:
+// abducken (Hieb auf den Kopf), wegdrehen (Stich auf die Brust), Satz zur Seite (Überkopfschlag auf den Kopf).
+// Seitlicher Weg des Satzes (im Spiel quer zum Gegner, also in die Tiefe) bleibt hier weg, damit die Reihen stehen bleiben.
+const DTECH=[['slash',0,'head'],['thrust',0,'chest'],['overhead',0,'head']],DPOST=.45;
+function dodgeT(dir){const f0=foes[0],[tk]=DTECH[dir];const T=M.meleeTiming?M.meleeTiming(f0.g,M.weapon(f0),tk):{wind:.3,swing:.3},DT=M.T.dodgeTime||.22;return {T,DT,ds:T.wind+T.swing*.55-.5*DT};}
+function driveDodge(dt){const b=S.battle,a0=figs[0],f0=foes[0];if(!a0||!f0)return;
+ const dsel=$('dir').value,{T,DT,ds}=dodgeT(dsel==='cycle'?0:+dsel),per=REST+Math.max(T.wind+T.swing,ds+DT+DPOST)+REC;
+ if(!paused&&!freeze)clock+=dt*(+$('speed').value||.5);
+ let tc=clock%per;let loop=Math.floor(clock/per);if(freeze)tc=REST+{wind:ds+DT*.15,early:ds+DT*.35,hit:ds+DT*.5,follow:ds+DT+.1}[$('freeze').value]??tc;if(window.KSE.at!=null){tc=REST+window.KSE.at;loop=0;}
+ const dir=dsel==='cycle'?loop%3:+dsel,[tk,tv,part]=DTECH[dir],ssel=$('sub').value,el=tc-REST-T.wind,dsT=REST+ds;
+ figs.forEach((a,i)=>{const f=foes[i];a._ksSub=ssel==='auto'?null:+ssel;a._ksDir=dir;a._ksDodgeTime=DT;a._ksClock=tc;a.wind=0;a.swing=0;a.technique='slash';a.pendingStrike=null;a.hit=0;a.contactPoint=null;a.guardTime=0;a.block=false;
+  a.dodges=loop+1;a.side=loop%2?-1:1;if(tc>=dsT&&tc<dsT+DT){a.dodgeTimer=Math.max(1e-4,DT-(tc-dsT));a.state='dodge';}else{a.dodgeTimer=0;a.state='idle';}
+  if(!f)return;f.attackVariant=tv;f.pendingStrike=null;f.hit=0;
+  if(tc<REST||tc>=REST+T.wind+T.swing){f.wind=0;f.swing=0;f.state='idle';}
+  else if(tc<REST+T.wind){f.technique=tk;f.windMax=T.wind;f.wind=Math.max(1e-4,T.wind-(tc-REST));f.swing=0;f.state='attack';}
+  else{f.wind=0;f.swingMax=T.swing;f.swing=Math.max(1e-4,T.swing-el);f.swingKind=tk;f.technique=tk;f.state='attack';}
+  f.contactPoint=f.swing>0?M.contactAnchor(a,part):null;});}
+window.KSE.dodgeTiming=()=>{const {T,DT,ds}=dodgeT(+($('dir').value==='cycle'?0:$('dir').value));return [ds,DT,T.wind,T.swing];};
 window.KSE.blockTiming=()=>{const f0=foes[0],[tk]=BTECH[+($('dir').value==='cycle'?0:$('dir').value)];const T=M.meleeTiming(f0.g,M.weapon(f0),tk);return [T.wind,T.swing];};
 
 // ---------------------------------------------------------------- Beschriftung über den Köpfen
@@ -137,13 +157,13 @@ function labels(){const c=$('arenaCanvas'),V=M.arenaView;if(lab.width!==c.width|
  const b=S.battle;if(!b||!V)return;const fs=Math.max(11,Math.round(lab.width/64));lx.font=`700 ${fs}px "Courier Prime",monospace`;lx.textAlign='center';
  const list=mode==='fight'?b.actors:figs;
  for(const a of list){if(!a||a.g.dead)continue;const sx=(a.x-V.cx)*V.scale+V.width/2,sy=(a.y-V.cy)*V.scale+V.height/2-(a.g.height||180)/180*1.14*84*V.scale-6;
-  const blk=mv()==='block',C=blk?a._ksB?.live&&a._ksB.cur:KS.current(a),busy=blk?!!C:a.wind>0||a.swing>0,own=a._ksOff?'bisher':'Stufe '+KS.levelOf(a,mv());
+  const blk=mv()==='block',dod=mv()==='dodge',C=blk?a._ksB?.live&&a._ksB.cur:dod?KS.currentEvade(a):KS.current(a),busy=blk||dod?!!C:a.wind>0||a.swing>0,own=a._ksOff?'bisher':'Stufe '+KS.levelOf(a,mv());
   lx.fillStyle='#000a';lx.fillText(own,sx+1,sy+1);lx.fillStyle=a._ksOff?'#97aaa8':'#dfb66d';lx.fillText(own,sx,sy);
-  if(busy&&C&&!a._ksOff){const t=(C.dev?(C.dev>0?'▲ ':'▼ ')+C.lv+' · ':'')+(KS.MOVES[C.kind]||KS.MOVES.slash).SUB[C.sub]+(blk?' · '+KS.MOVES.block.DIR[C.dir|0]:'');lx.font=`400 ${Math.round(fs*.85)}px "Courier Prime",monospace`;lx.fillStyle=C.dev?'#f0d060':'#97aaa8';lx.fillText(t,sx,sy-fs);lx.font=`700 ${fs}px "Courier Prime",monospace`;}}}
+  if(busy&&C&&!a._ksOff){const t=(C.dev?(C.dev>0?'▲ ':'▼ ')+C.lv+' · ':'')+(KS.MOVES[C.kind]||KS.MOVES.slash).SUB[C.sub]+(blk?' · '+KS.MOVES.block.DIR[C.dir|0]:dod?' · '+KS.MOVES.dodge.DIR[C.dir|0]:'');lx.font=`400 ${Math.round(fs*.85)}px "Courier Prime",monospace`;lx.fillStyle=C.dev?'#f0d060':'#97aaa8';lx.fillText(t,sx,sy-fs);lx.font=`700 ${fs}px "Courier Prime",monospace`;}}}
 
 // ---------------------------------------------------------------- Anzeige
 function live(){const st=KS.stats,n=Math.max(1,st.swings),b=S.battle;
- let h=`<div class="row"><span>${{thrust:'Stiche',overhead:'Überkopfschläge',spin:'Wirbel',block:'Bewegungen'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
+ let h=`<div class="row"><span>${{thrust:'Stiche',overhead:'Überkopfschläge',spin:'Wirbel',block:'Bewegungen',dodge:'Bewegungen'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
  if(mode==='fight'&&b){const [p,q]=b.actors;h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
   $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())} <b>rechts</b>`;}
  else{$('hudL').textContent='';$('hudR').textContent='';}
