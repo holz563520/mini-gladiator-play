@@ -42,8 +42,26 @@ $('speed').onchange=()=>{S.options.speed=+$('speed').value;};
 for(const id of ['w','lvA','lvB','foe'])$(id).addEventListener('change',()=>restart());
 for(const id of ['w1','cuStage','onlySlash'])$(id).addEventListener('change',()=>{if(mode==='fight')restart();});
 $('dev').onchange=()=>{KS.P.deviate=$('dev').checked?1:0;};
-for(const id of ['fL','fR'])$(id).addEventListener('input',()=>{$(id+'v').textContent=$(id).value;const b=S.battle;if(mode==='fight'&&b){for(const a of b.actors)a._ksLevel=+$(a.team?'fR':'fL').value;}});
+for(const id of ['fL','fR'])$(id).addEventListener('input',()=>{$(id+'v').textContent=$(id).value;const b=S.battle;if(mode==='fight'&&b){if(!$('fromStats').checked)for(const a of b.actors)a._ksLevel=+$(a.team?'fR':'fL').value;}});
 $('again').onclick=()=>restart();
+// ---------------------------------------------------------------- Probekampf: Soldaten mit eigenen Werten (Wunsch Thomas 14.12.2026)
+// Je Seite eine Vorlage oder eigene Zahlen (0–100); gelten für alle Soldaten der Seite, nur in dieser isolierten Kopie.
+// „Technik“ = alle Angriffe/Bewegungen (g.moves), „Waffe“ = alle Waffenbeherrschungen (g.mastery). Kampfregeln wie im Spiel.
+const STATS=[['strength','Stärke'],['stamina','Ausdauer'],['agility','Gewandtheit'],['reflex','Reflexe'],['precision','Präzision'],['block','Blocken'],['balance','Gleichgewicht'],['toughness','Zähigkeit'],['experience','Erfahrung'],['moves','Technik'],['mastery','Waffe']];
+const PRESETS=[['avg','Durchschnitt',50],['t1','Tölpel',8],['rek','Rekrut',25],['kae','Kämpfer',50],['vet','Veteran',75],['mei','Meister',95],['rnd','zufällig',null],['own','eigene',null]];
+const VAL={L:{},R:{}},PRE={L:'avg',R:'avg'},WINS={L:0,R:0,draw:0};
+function fillPreset(sd){const P=PRESETS.find(x=>x[0]===PRE[sd]);if(!P||P[0]==='own')return;for(const [k] of STATS)VAL[sd][k]=P[0]==='rnd'?Math.round(10+Math.random()*85):P[2];}
+fillPreset('L');fillPreset('R');
+function drawWerte(){const t=$('werte');const opt=sd=>`<select data-pre="${sd}">${PRESETS.map(([id,n])=>`<option value="${id}"${PRE[sd]===id?' selected':''}>${n}</option>`).join('')}</select>`;
+ t.innerHTML=`<tr><th></th><th>links</th><th>rechts</th></tr><tr><td>Vorlage</td><td>${opt('L')}</td><td>${opt('R')}</td></tr>`+STATS.map(([k,n])=>`<tr><td>${n}</td>${['L','R'].map(sd=>`<td><input type="number" class="num" min="0" max="100" data-sd="${sd}" data-k="${k}" value="${VAL[sd][k]}"></td>`).join('')}</tr>`).join('');
+ t.querySelectorAll('select').forEach(s=>s.onchange=()=>{PRE[s.dataset.pre]=s.value;fillPreset(s.dataset.pre);drawWerte();WINS.L=WINS.R=WINS.draw=0;if(mode==='fight')restart();});
+ t.querySelectorAll('input').forEach(i=>i.onchange=()=>{VAL[i.dataset.sd][i.dataset.k]=cl(Math.round(+i.value||0),0,100);i.value=VAL[i.dataset.sd][i.dataset.k];PRE[i.dataset.sd]='own';drawWerte();WINS.L=WINS.R=WINS.draw=0;if(mode==='fight')restart();});}
+drawWerte();
+for(const id of ['nL','nR'])$(id).addEventListener('change',()=>{$(id).value=cl(Math.round(+$(id).value||1),1,5);WINS.L=WINS.R=WINS.draw=0;if(mode==='fight')restart();});
+$('fromStats').addEventListener('change',()=>{const on=$('fromStats').checked;$('fL').disabled=$('fR').disabled=on;const b=S.battle;if(mode==='fight'&&b)for(const a of b.actors){if(on)delete a._ksLevel;else a._ksLevel=+$(a.team?'fR':'fL').value;}});
+// Werte auf einen Soldaten legen und ihn neu aufstellen (Ausdauer, Tempo usw. werden beim Aufstellen aus den Werten berechnet)
+function withStats(a,sd){const g=a.g,V=VAL[sd];for(const [k] of STATS){if(k==='moves'){for(const m of Object.keys(g.moves||{}))g.moves[m]=V.moves;}else if(k==='mastery'){for(const m of Object.keys(g.mastery||{}))g.mastery[m]=V.mastery;}else g.stats[k]=V[k];}
+ const n=M.createCombatActor(g,a.team,a.team?foes.indexOf(a):figs.indexOf(a));n.id=a.id;n.cool=a.cool;return n;}
 
 // ---------------------------------------------------------------- Nahaufnahmen wie im Spiel, auf eigener Fläche
 const cuv=$('cuCv');let shotOn=false,shotT0=0,shotBT=0,lastImpact=null,lastOther=null,syncRows=0;
@@ -81,16 +99,21 @@ function params(){Object.assign(M.T,T0);{const pe=PE();if(pe?.params){pe.params(
 function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;lastOther=null;$('cuWrap').style.display='none';
  for(const [id,m] of [['mAll','all'],['mTwo','two'],['mFight','fight']])$(id).classList.toggle('on',mode===m);
  $('pTwo').style.display=mode==='two'?'':'none';$('pFight').style.display=mode==='fight'?'':'none';
- $('modeNote').textContent=mode==='all'?`Oben Stufe 1–5, unten 6–10, alle gleiche Person, gleiche Waffe, gleicher Takt (${MOV().name}). Abweichungen zeigt die gelbe Zahl über dem Kopf.`:mode==='two'?`Zwei Stufen untereinander, gleiche Person, gleicher Takt. „bisher“ ist der ${MOV().name} ohne Könnensstufen.`:'1 gegen 1 mit der Spiel-KI. Nahaufnahmen erscheinen wie im Spiel; unten steht für jede, ob sie im Gleichlauf mit dem Treffer liegt.';
- const n=mode==='all'?10:mode==='two'?2:1,wid=$('w').value;
+ $('modeNote').textContent=mode==='all'?`Oben Stufe 1–5, unten 6–10, alle gleiche Person, gleiche Waffe, gleicher Takt (${MOV().name}). Abweichungen zeigt die gelbe Zahl über dem Kopf.`:mode==='two'?`Zwei Stufen untereinander, gleiche Person, gleicher Takt. „bisher“ ist der ${MOV().name} ohne Könnensstufen.`:'Soldaten mit der Spiel-KI gegeneinander (Anzahl und Werte je Seite rechts einstellbar). Nahaufnahmen erscheinen wie im Spiel; unten steht für jede, ob sie im Gleichlauf mit dem Treffer liegt.';
+ const n=mode==='all'?10:mode==='two'?2:1,wid=$('w').value,nF=[+$('nL').value||1,+$('nR').value||1];
  IS.setStage?.(mode==='fight'?$('cuStage').value:'standard');S.options.closeups='all';
- const cfg={count:1,count0:n,count1:n,role0:'Soldat',role1:'Soldat',weapon0:wid,weapon1:mode==='fight'?$('w1').value:'gladius',shield0:isSh()?$('sh').value:'none',shield1:isSh()&&mode==='fight'?$('sh').value:'none',armor0:'leather',armor1:'leather',quality0:2,quality1:2,seed:mode==='fight'?Math.floor(Math.random()*1e6):4242};
+ const cfg={count:1,count0:mode==='fight'?nF[0]:n,count1:mode==='fight'?nF[1]:n,role0:'Soldat',role1:'Soldat',weapon0:wid,weapon1:mode==='fight'?$('w1').value:'gladius',shield0:isSh()?$('sh').value:'none',shield1:isSh()&&mode==='fight'?$('sh').value:'none',armor0:'leather',armor1:'leather',quality0:2,quality1:2,seed:mode==='fight'?Math.floor(Math.random()*1e6):4242};
  const err=M.startBenchmark(cfg);if(err){$('live').textContent='Fehler: '+err;return;}
  const b=S.battle;M.benchmarkFinale=false;b.paused=false;paused=false;$('pause').textContent='⏸ Pause';S.options.speed=+$('speed').value;
  const F=M.roundField?.()?M.fieldGeom():{cx:M.arenaSize().width/2,cy:M.arenaSize().height/2,rx:M.arenaSize().width*.42,ry:M.arenaSize().height*.36};
  figs=b.actors.filter(a=>a.team===0);foes=b.actors.filter(a=>a.team===1);
- if(mode==='fight'){const [p]=figs,[q]=foes;p.x=F.cx-60;q.x=F.cx+60;p.y=q.y=F.cy;p.a=0;q.a=Math.PI;p._ksLevel=+$('fL').value;q._ksLevel=+$('fR').value;{const pe=PE();if(pe?.setup)try{pe.setup({figs,foes,mode,F});}catch(e){console.error(e);}}
-  M.battleCamera=(bb,width,height,W,H)=>{const z=4.6,x=(p.x+q.x)/2,y=(p.y+q.y)/2-12;return {zoom:z,x:cl(x,W/(z*2),W-W/(z*2)),y:cl(y,H/(z*2),H-H/(z*2))};};M.focus?.(p.id);return;}
+ if(mode==='fight'){
+  // Werte je Seite, dann in zwei Reihen gegenüber aufstellen
+  for(const [list,sd] of [[figs,'L'],[foes,'R']])list.forEach((a,i)=>{const n2=withStats(a,sd);b.actors[b.actors.indexOf(a)]=n2;list[i]=n2;});
+  const fs=$('fromStats').checked;
+  for(const [list,dir] of [[figs,-1],[foes,1]])list.forEach((a,i)=>{a.x=F.cx+dir*60+dir*(i%2)*26;a.y=F.cy+(i-(list.length-1)/2)*34;a.a=dir<0?0:Math.PI;if(fs)delete a._ksLevel;else a._ksLevel=+$(dir<0?'fL':'fR').value;});
+  const [p,q]=[figs[0],foes[0]];{const pe=PE();if(pe?.setup)try{pe.setup({figs,foes,mode,F});}catch(e){console.error(e);}}
+  M.battleCamera=(bb,width,height,W,H)=>{const L=b.actors.filter(a=>!a.g.dead),A=L.length?L:b.actors,xs=A.map(a=>a.x),ys=A.map(a=>a.y),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2-12,z=cl(Math.min(W/(Math.max(...xs)-Math.min(...xs)+150),H/(Math.max(...ys)-Math.min(...ys)+150)),1.5,4.6);return {zoom:z,x:cl(x,W/(z*2),W-W/(z*2)),y:cl(y,H/(z*2),H-H/(z*2))};};M.focus?.(figs.length+foes.length>2?null:p.id);return;}
  // Vergleich: gleiche Person für alle (nur die Stufe unterscheidet sich)
  const g0=JSON.parse(JSON.stringify(figs[0].g)),blk=isBlk(),reach=cl((WD[wid].range||50)*.9,52,72)+(blk?10:0);/* Blocken: Gegner etwas weiter weg, damit sich die Figuren nicht verdecken */
  const PL=PE()?.layout||{},cols=mode==='all'?5:1,dx=mode==='all'?reach+(PL.dx??(blk||mv()==='dodge'?70:48)):0,dy=mode==='all'?135:96,x0=F.cx-(cols-1)*dx/2-reach/2,y0=F.cy-dy/2+20;
@@ -171,15 +194,16 @@ function labels(){const c=$('arenaCanvas'),V=M.arenaView;if(lab.width!==c.width|
 // ---------------------------------------------------------------- Anzeige
 function live(){const st=KS.stats,n=Math.max(1,st.swings),b=S.battle;
  let h=`<div class="row"><span>${PE()?.count||{thrust:'Stiche',overhead:'Überkopfschläge',spin:'Wirbel',block:'Bewegungen',shield:'Bewegungen',dodge:'Bewegungen'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
- if(mode==='fight'&&b){const [p,q]=b.actors;h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
-  $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())} <b>rechts</b>`;}
+ if(mode==='fight'&&b){const p=figs[0]||b.actors[0],q=foes[0]||b.actors[1];h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
+  const nm=sd=>PRESETS.find(x=>x[0]===PRE[sd])?.[1]||'';h+=`<div class="row"><span>Siege links (${nm('L')}) · rechts (${nm('R')})</span><b>${WINS.L} : ${WINS.R}${WINS.draw?' · '+WINS.draw+' offen':''}</b></div>`;const cnt=t=>b.actors.filter(a=>a.team===t).length,liv=t=>b.actors.filter(a=>a.team===t&&!a.g.dead).length;
+  $('hudL').innerHTML=`<b>links</b> ${cnt(0)>1?liv(0)+'/'+cnt(0)+' · ':''}Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''} · ${nm('L')}`;$('hudR').innerHTML=`${nm('R')} · ${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())}${cnt(1)>1?' · '+liv(1)+'/'+cnt(1):''} <b>rechts</b>`;}
  else{$('hudL').textContent='';$('hudR').textContent='';}
  $('live').innerHTML=h;}
 
 function tick(){const t=performance.now(),dt=Math.min(.1,(t-last)/1000);last=t;const b=S.battle;
  if(mode!=='fight'&&b){S.options.speed=+$('speed').value;}
  drive(dt);
- if(mode==='fight'&&b&&!b.ended&&(b.result||b.finale||b.actors.some(a=>a.g.dead))){b.ended=true;setTimeout(()=>{if(mode==='fight'&&S.battle===b)restart();},shotOn?4500:2200);}
+ const up=t=>b?b.actors.filter(a=>a.team===t&&!a.g.dead&&!a.surrendered).length:0;if(mode==='fight'&&b&&!b.ended&&(b.result||b.finale||!up(0)||!up(1))){b.ended=true;{const l=up(0),r=up(1);if(l&&!r)WINS.L++;else if(r&&!l)WINS.R++;else WINS.draw++;}setTimeout(()=>{if(mode==='fight'&&S.battle===b)restart();},shotOn?4500:2200);}
  labels();live();requestAnimationFrame(tick);}
 restart();requestAnimationFrame(tick);
 })();
