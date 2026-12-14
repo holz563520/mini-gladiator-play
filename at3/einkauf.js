@@ -1,4 +1,6 @@
 // WAS DIE DATEI TUT: Einkauf des Parks auf den Märkten der nächsten Orte (AT3 Schritt N12b1, Neuausrichtung 3.3 „Waren“, E26 kein eigenes Dorf).
+// LB3 (LUDUSBAU_FAHRPLAN.md): Für den Ludus gibt es keinen Einkauf. Das Lagerhaus des Ludus (lagerhaus.js, Spielstand z.lag) füllen nur Überfälle; diese Datei
+// beliefert ausschließlich die Lager eines (alten) Parks (z.war) und fasst z.lag nie an. Der Park-Bau selbst wird mit LB4 stillgelegt.
 // Der Verwalter des Parks schaut einmal je Spieltag in die Lager: Was unter die Hälfte des Sollbestands fällt (Bretter, Stein, Wasser, Mahlzeiten; Stämme und
 // Fleisch kommen nur aus den Ketten), kauft er bis zum Soll im nächsten Ort (gladiatoren.js orteUm, Umkreis 6 Erdzellen) und bezahlt aus der Parkkasse (bau.js
 // gold, Rücklage bleibt). Eine Karawane bringt die Ware über die Straße: Fahrzeit aus der Luftlinie mal Umweg und Karawanentempo wie reisen.js, bei der Ankunft

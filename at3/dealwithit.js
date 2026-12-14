@@ -172,6 +172,7 @@ var CTXK={ketten:CTX.ketten,kampf:true};function ctx(){return AZ()?CTXK:CTX}
 function folgenText(F,W,tag){var P={};W.personen.forEach(function(p){P[p.id]=p});var R=[];
  F.forEach(function(f){var p=P[f.ziel],n=p?p.name:'';
   if(f.tx&&p)R.push(tx(f.tx,{name:n,tage:(f.bis|0)-tag,d:plus(f.wert|0)}));   // N10d1: Folge bringt ihren Text mit
+  else if(f.art==='lager'&&f.text)R.push(f.text);   // LB3: ins Lagerhaus statt zum Hehler
   else if(f.art==='gold'&&f.beute&&f.wert>0&&UI.T&&UI.T['dwi.f.erloes'])R.push(tx('dwi.f.erloes',{n:f.wert}));   // N10d3a: Erlös
   else if(f.art==='gold'&&f.wert&&f.beute&&UI.T&&UI.T['dwi.f.hehler'])R.push(tx('dwi.f.hehler',{n:Math.abs(f.wert)}));   // N10d2b2: Hehlergold ist eine Einnahme
   else if(f.art==='gold'&&f.wert)R.push(tx('dwi.f.gold',{n:Math.abs(f.wert)}));
@@ -187,6 +188,7 @@ var ZU={el:null,v:null,stufe:'menue',h:'',a:'',erg:null,q:''};
 function zeigen(el,v){ZU.el=el;ZU.v=v;ZU.stufe='menue';ZU.mehr=false;ZU.h='';ZU.a='';ZU.erg=null;el.hidden=false;malen();
  if(!el._dwi){el._dwi=1;el.addEventListener('click',klick)}}
 function zu(){if(ZU.el){ZU.el.hidden=true;ZU.el.innerHTML=''}ZU.v=null;if(root.AT3SPIEL)root.AT3SPIEL.dwi=null}
+function LG(){var G=root.AT3LAGER;return G&&!G.AUS&&G.bereit&&G.bereit()?G:null}   // LB3: Lagerhaus (lagerhaus.js), nur wenn geladen
 function knopf(a,v,text,klein,aus){var e=ZU.v.esc;return '<button class="knopf reihe" data-d="'+a+'" data-v="'+e(v)+'"'+(aus?' disabled':'')+'>'+e(text)+(klein?'<small>'+e(klein)+'</small>':'')+'</button>'}
 function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=root.AT3HANDLUNG.ziel(W,z),h='<h3>'+e(tx('dwi.titel',{name:r.name||v.ortName}))+'</h3>';
  h+='<p class="leise">'+e(tx('dwi.gold',{n:W.spieler.gold}))+'</p>';var stat={ziel:z.art+':'+z.id,stufe:ZU.stufe,gold:W.spieler.gold};
@@ -205,7 +207,7 @@ function malen(){var v=ZU.v,e=v.esc,el=ZU.el,H=UI.H,K=UI.K,W=welt(v),z=v.ziel,r=
   h+=knopf('weiter','',Z.tx('ang.weiter',{n:ZU.tr.length}),'',!ZU.tr.length)}
  else if(ZU.stufe==='vor'){var ang=ZU.h==='angreifen'&&AZ();if(ang)W=AZ().welt(DW,v);var auf={handlung:ZU.h,ziel:z,art:ZU.a,trupp:ang?ZU.tr.slice():undefined},V=HD.vorschau(H,K,W,ctx(),auf);stat.ok=V.ok;stat.preis=V.preis;
   if(ang){stat.tage=W.reiseTage;if(V.ok)V.satz+=' '+AZ().tx('ang.vor')}
-  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde'){h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(HZ()&&v.hatz&&v.punkt&&W.zwinger&&ludus())h+='<p class="leise">'+e(HZ().tx('hz.vor',{h:HZ().stunden(HZ().dauer(v.ORT&&v.ORT.dwi&&(v.ORT.dwi.zwTor||v.ORT.dwi.heim),v.punkt))}))+'</p>'}if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=knopf('los','',tx('dwi.los'),'',false)}}
+  h+='<p class="satz">'+e(V.satz)+'</p>';if(V.ok&&ZU.h==='hunde'){h+='<p class="leise">'+e(meuteText(W,auf))+'</p>';if(HZ()&&v.hatz&&v.punkt&&W.zwinger&&ludus())h+='<p class="leise">'+e(HZ().tx('hz.vor',{h:HZ().stunden(HZ().dauer(v.ORT&&v.ORT.dwi&&(v.ORT.dwi.zwTor||v.ORT.dwi.heim),v.punkt))}))+'</p>'}if(V.ok){h+='<ul>'+folgenText(V.folgen,W,W.tag).map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>';h+=(LG()&&LG().losKnopf(ZU.h,auf,e))||knopf('los','',tx('dwi.los'),'',false)}}   // LB3: Außenposten Haul it home / Fence it (lagerhaus.js)
  else if(ZU.stufe==='fertig'){var R=ZU.erg;stat.ok=R.ok;stat.q=ZU.q;stat.kern=R.kern;h+='<p class="satz">'+e(R.satz)+'</p>';
   if(R.hz){h+=R.ok&&R.kern!==0?'<p>'+e(HZ()?HZ().tx(R.kern===1?'hz.los':'hz.unterwegs',{h:R.h}):'')+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10c2b1: Meute läuft
   else if(R.ang){h+=R.ok&&R.kern!==0?'<p>'+e(AZ().tx(R.kern===1?'ang.los':'ang.unterwegs',{tage:R.tage}))+'</p>':R.ok?'<p>'+e(tx('dwi.abgelehnt'))+'</p>':''}   // N10b2: Trupp unterwegs
@@ -219,12 +221,12 @@ function klick(ev){var b=ev.target.closest('[data-d]');if(!b||!ZU.v)return;var a
  if(a==='weiter'){ZU.stufe='vor';return malen()}
  if(a==='mehr'){ZU.mehr=!ZU.mehr;return malen()}
  if(a==='a'){ZU.a=v;ZU.stufe='vor';return malen()}
- if(a==='los')return los()}
-function los(){if(ZU.h==='angreifen'&&AZ())return angLos();var v=ZU.v,H=UI.H,K=UI.K,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;
+ if(a==='los'){ZU.wahl=v||'';return los()}}
+function los(){if(ZU.h==='angreifen'&&AZ())return angLos();var v=ZU.v,H=UI.H,K=UI.K,W=welt(v),auf={handlung:ZU.h,ziel:v.ziel,art:ZU.a},q='d'+Date.now().toString(36)+(Math.random()*1e4|0);auf.id=q;auf.wahl=ZU.wahl||'';ZU.wahl='';
  if(ZU.h==='hunde')return hatz(v,W,auf,q);weiter(v,W,auf,q,null)}
 function weiter(v,W,auf,q,kampf){var H=UI.H,K=UI.K,HD=root.AT3HANDLUNG;
  var R=HD.ausfuehren(H,UI.N||{},K,W,CTX,auf);if(!R.ok){ZU.erg={ok:false,satz:R.satz};ZU.stufe='fertig';return malen()}
- var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);if(kampf)w.zw=zwNach(W,kampf);ZU.q=q;if(DW.vorBefehl)DW.vorBefehl(v,R,W,auf,w);   // N10d2b2: Hehlergold am Außenposten, Marktfolgen (sabotagefolgen.js)
+ var w=befehlAus(W,R.welt,auf,v.k,R.preis,q);if(kampf)w.zw=zwNach(W,kampf);ZU.q=q;if(DW.vorBefehl)DW.vorBefehl(v,R,W,auf,w);if(LG())LG().vorBefehl(v,R,W,auf,w);   // LB3: Beute als Waren ins Lager statt Hehlergold   // N10d2b2: Hehlergold am Außenposten, Marktfolgen (sabotagefolgen.js)
  if(auf.handlung==='entfuehren'){var bt=0;R.folgen.forEach(function(f){if(f.art==='gold'&&f.beute&&f.wert>0)bt+=f.wert|0});if(bt)w.bt=bt}   // N10d3a: Erlös vom Auktionsblock oder Lösegeld
  ZU.erg={ok:true,satz:R.satz,text:(kampf&&root.AT3HUNDEHATZ?root.AT3HUNDEHATZ.bericht(H,kampf):[]).concat(folgenText(R.folgen,W,W.tag)),kern:-1};ZU.stufe='fertig';
  v.befehl(w);malen();

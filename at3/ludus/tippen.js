@@ -57,11 +57,13 @@ function S(){return root.AT3SPIEL||null}
 function brueke(){var s=S();return s&&s.ludus4||null}
 function el(id){return D&&D.getElementById(id)}
 function haendler(){var N=root.L4NPC;if(!N||!N.personen)return null;var L=N.personen();for(var i=0;i<L.length;i++){var p=L[i];if(p&&p.spec&&p.spec.rolle==='haendler'&&p.fig&&p.fig.tippen)return p}return null}
+function lager(){var G=root.AT3LAGER;return G&&!G.AUS&&G.bereit&&G.bereit()?G:null}   // LB3 (lagerhaus.js)
 function warenDa(){var k=el('warenKnopf');return !!(k&&!k.disabled)}
 var OEFFNE={
  kauf:function(){var p=haendler();if(p)return{knopf:'kauf',tun:function(){p.fig.tippen(p.fig)}};var B=brueke();return B&&B.markt?{knopf:'kauf',tun:function(){B.markt();zeigeAT3('karte')}}:null},   // Händler im Feld: Kandidatenkarte von npc.js an Ort und Stelle
  heilung:function(){var B=brueke();return B&&B.medicus?{knopf:'heilung',tun:function(){B.medicus();zeigeAT3('karte')}}:null},
- waren:function(){return warenDa()?{knopf:'waren',tun:waren}:null},
+ waren:function(){var G=lager();if(G)return{knopf:'lager',text:G.t('knopf.lager'),tun:function(){G.zeige('lager')}};return warenDa()?{knopf:'waren',tun:waren}:null},   // LB3: Lagerhaus aus Überfällen
+ verkauf:function(){var G=lager();return G?{knopf:'verkauf',text:G.t('knopf.verkauf'),tun:function(){G.zeige('stand')}}:null},   // LB3: Marktstand verkauft aus dem Lager
  ausruestung:function(){return warenDa()?{knopf:'ausruestung',tun:waren}:null},
  waffenkammer:function(){return warenDa()?{knopf:'waffenkammer',tun:waren}:null},
  welt:function(){return el('welt')?{knopf:'welt',klasse:'l4welt'}:null},
@@ -95,7 +97,7 @@ function karte(id,unten){var e=kartEl(),o=L4.ortVon(id);if(!e||!o||!TX)return fa
  if(unten)h+='<p class="leise">'+ESC(T.unten||tx('untenZu','The way down is still boarded up.'))+'</p>';
  else if(z&&z.liste)h+=listeHtml();
  else{var zeile=z?T.offen:(o.oeffne&&tx('zu.'+o.oeffne))||T.bald;if(zeile)h+='<p class="leise">'+ESC(zeile)+'</p>'}   // offen: Ansicht da; sonst Grund oder Spruch
- var kn='';if(z&&z.knopf){AKTIV.a=z;kn+='<button class="knopf klein '+(z.klasse||'')+'"'+(z.klasse?'':' data-sf8="a"')+'>'+ESC(tx('knopf.'+z.knopf))+'</button> '}
+ var kn='';if(z&&z.knopf){AKTIV.a=z;kn+='<button class="knopf klein '+(z.klasse||'')+'"'+(z.klasse?'':' data-sf8="a"')+'>'+ESC(z.text||tx('knopf.'+z.knopf))+'</button> '}
  if(o.unten&&!unten)kn+='<button class="knopf klein l4unten">'+ESC(tx('knopf.unten'))+'</button>';
  if(kn)h+='<p>'+kn+'</p>';
  e.innerHTML=h;e.hidden=false;e.dataset.id=id;return true}

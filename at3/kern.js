@@ -72,6 +72,9 @@ function ZUG(){return root.AT3ZUGTIER||(typeof module!=='undefined'&&module.expo
 var ZUG_ARTEN={zugtier:1};
 function DWI(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){root.importScripts('dealwithit.js'+(root.location&&root.location.search||''));return root.AT3DWI}return null}   // N10a2: Deal with it (Folgen im Spielstand)
 var DWI_ARTEN={dwi:1};
+// LB3 Lagerhaus aus Überfällen (LUDUSBAU_FAHRPLAN.md): lagerhaus.js, erst mit dem ersten Befehl lagerEin. Ohne ihn bleibt z.lag leer und der Stand wie bisher.
+function LAG(){if(root.AT3LAGER)return root.AT3LAGER;if(typeof module!=='undefined'&&module.exports)return require('./lagerhaus.js');if(typeof root.importScripts==='function'){root.importScripts('lagerhaus.js'+(root.location&&root.location.search||''));return root.AT3LAGER}return null}
+var LAG_ARTEN={lagerEin:1,lagerVerkauf:1};
 // N12ga Manuelle Gestaltung: gestaltung.js (nur Weltkern), erst mit dem Befehl gestAn. Ohne ihn bleibt z.ges leer und der Fingerabdruck wie bisher.
 function GES(){if(root.AT3GEST)return root.AT3GEST;if(typeof module!=='undefined'&&module.exports)return require('./gestaltung.js');if(typeof root.importScripts==='function'){root.importScripts('gestaltung.js'+(root.location&&root.location.search||''));return root.AT3GEST}return null}
 var GES_ARTEN={gestAn:1,gestFrei:1,gestSchutz:1,anlageUmzug:1,anBauen:1,kbUmzug:1};      // N12gb: anBauen (anschlussplan.js über gestaltung.js); N12gbbb: kbUmzug (kbversetzen.js)
@@ -124,7 +127,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.gel=null;                          // Geländemodus (N11a1), entsteht erst mit dem ersten Befehl gelAendern
  z.bru=null;                          // Brücken (N11b2), entstehen erst mit dem ersten Befehl bruStueck
  z.rei=null;                          // Reisen (N13a), entstehen erst mit dem Befehl reiseProbe
- z.dwi=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.einf=null;          // N16a: Wirtschaftshebel erst mit hebel. N10e2b: Lupanar erst mit lupSetzen. N12e1: Komplettbau erst mit kbBauen. N12ga: Gestaltung erst mit gestAn. N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
+ z.dwi=null;z.lag=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.einf=null;          // N16a: Wirtschaftshebel erst mit hebel. N10e2b: Lupanar erst mit lupSetzen. N12e1: Komplettbau erst mit kbBauen. N12ga: Gestaltung erst mit gestAn. N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
  z.pb=null;                           // N12g2: Parkbericht (nur Bericht, nicht im Fingerabdruck)
  z.prk=null;                          // N18a: mehrere Parks, erst mit parkGruenden
  z.thd=null;                          // T6c: Tierhandel, erst mit dem ersten Befehl tierVerkauf/tierGeschenk/thAuto
@@ -146,7 +149,7 @@ var ARTEN={
  neu:function(w){return typeof w==='number'&&w>=0&&w<=4294967295&&w===Math.floor(w)}
 };
 function befehl(z,b){
- var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(GEL_ARTEN[b.art]&&GELM()&&GELM().ARTEN[b.art])||(BRU_ARTEN[b.art]&&BRU()&&BRU().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art])||(REI_ARTEN[b.art]&&REI()&&REI().ARTEN[b.art])||(TIE_ARTEN[b.art]&&TIE()&&TIE().ARTEN[b.art])||(ZUG_ARTEN[b.art]&&ZUG()&&ZUG().ARTEN[b.art])||(DWI_ARTEN[b.art]&&DWI()&&DWI().ARTEN[b.art])||(GES_ARTEN[b.art]&&GES()&&GES().ARTEN[b.art])||(KB_ARTEN[b.art]&&KB()&&KB().ARTEN[b.art])||(LUP_ARTEN[b.art]&&LUPP()&&LUPP().ARTEN[b.art])||(HEB_ARTEN[b.art]&&HEB()&&HEB().ARTEN[b.art])||(EIN_ARTEN[b.art]&&EIN()&&EIN().ARTEN[b.art])||(PRK_ARTEN[b.art]&&PRK()&&PRK().ARTEN[b.art])||(KG_ARTEN[b.art]&&KGB()&&KGB().BEFEHLE[b.art])||(FW_ARTEN[b.art]&&FWB()&&FWB().BEFEHLE[b.art])||(THD_ARTEN[b.art]&&THD()&&THD().ARTEN[b.art]));
+ var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(GEL_ARTEN[b.art]&&GELM()&&GELM().ARTEN[b.art])||(BRU_ARTEN[b.art]&&BRU()&&BRU().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art])||(REI_ARTEN[b.art]&&REI()&&REI().ARTEN[b.art])||(TIE_ARTEN[b.art]&&TIE()&&TIE().ARTEN[b.art])||(ZUG_ARTEN[b.art]&&ZUG()&&ZUG().ARTEN[b.art])||(DWI_ARTEN[b.art]&&DWI()&&DWI().ARTEN[b.art])||(LAG_ARTEN[b.art]&&LAG()&&LAG().ARTEN[b.art])||(GES_ARTEN[b.art]&&GES()&&GES().ARTEN[b.art])||(KB_ARTEN[b.art]&&KB()&&KB().ARTEN[b.art])||(LUP_ARTEN[b.art]&&LUPP()&&LUPP().ARTEN[b.art])||(HEB_ARTEN[b.art]&&HEB()&&HEB().ARTEN[b.art])||(EIN_ARTEN[b.art]&&EIN()&&EIN().ARTEN[b.art])||(PRK_ARTEN[b.art]&&PRK()&&PRK().ARTEN[b.art])||(KG_ARTEN[b.art]&&KGB()&&KGB().BEFEHLE[b.art])||(FW_ARTEN[b.art]&&FWB()&&FWB().BEFEHLE[b.art])||(THD_ARTEN[b.art]&&THD()&&THD().ARTEN[b.art]));
  if(!pruef)return'unbekannter Befehl';
  if(!pruef(b.wert))return'ungültiger Wert';
  if(!(b.nr===(b.nr|0)&&b.nr>=0))return'keine Laufnummer';
@@ -160,7 +163,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -179,6 +182,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(TIE_ARTEN[b.art])TIE().befehl(z,b.art,b.wert);      // T1a
   else if(ZUG_ARTEN[b.art]){if(ZUG())ZUG().befehl(z,b.art,b.wert)}      // T6b
   else if(DWI_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();DWI().befehl(z,b.art,b.wert,LEU())}      // N10a2: Deal with it
+  else if(LAG_ARTEN[b.art])LAG().befehl(z,b.art,b.wert);      // LB3: Lagerhaus (nach dwi in Reihenfolge der Laufnummer)
   else RW().befehl(z,b.art,b.wert);
   z.angewandt++}
  return jetzt.length}
@@ -268,7 +272,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined}}
@@ -281,7 +285,7 @@ function ausStand(d,version){
  if(!U32(d.seed)||!ganzZ(d.tick,0,MAXT)||!ARTEN.tempo(d.tempo)||!ARTEN.last(d.last)||!ganzZ(d.auftragNr,0,MAXT)||!ganzZ(d.angewandt,0,MAXT))return{fehler:'Kopfwerte'};
  if(!liste(d.zufall,STROEME.length,function(v){return U32(v)&&v>0})||!liste(d.fern,FERN,I32)||!liste(d.e,d.last*5,I32))return{fehler:'Zahlenfelder'};
  if(!liste(d.offen,-1,function(o){return Array.isArray(o)&&o.length===5&&ganzZ(o[0],0,d.auftragNr-1)&&ganzZ(o[1],0,FERN-1)&&ganzZ(o[2],0,MAXT)&&I32(o[3])&&ganzZ(o[4],0,MAXT)})||d.offen.length>MAX_SCHLANGE)return{fehler:'offene Aufträge'};
- if(!liste(d.warte,-1,function(b){return Array.isArray(b)&&b.length===4&&((ARTEN[b[2]]&&ARTEN[b[2]](b[3]))||(BAU_ARTEN[b[2]]&&BAU()&&BAU().ARTEN[b[2]](b[3]))||(GEL_ARTEN[b[2]]&&GELM()&&GELM().ARTEN[b[2]](b[3]))||(BRU_ARTEN[b[2]]&&BRU()&&BRU().ARTEN[b[2]](b[3]))||(WEG_ARTEN[b[2]]&&WEG()&&WEG().ARTEN[b[2]](b[3]))||(WAR_ARTEN[b[2]]&&WAR()&&WAR().ARTEN[b[2]](b[3]))||(REI_ARTEN[b[2]]&&REI()&&REI().ARTEN[b[2]](b[3]))||(TIE_ARTEN[b[2]]&&TIE()&&TIE().ARTEN[b[2]](b[3]))||(ZUG_ARTEN[b[2]]&&ZUG()&&ZUG().ARTEN[b[2]](b[3]))||(DWI_ARTEN[b[2]]&&DWI()&&DWI().ARTEN[b[2]](b[3]))||(GES_ARTEN[b[2]]&&GES()&&GES().ARTEN[b[2]](b[3]))||(KB_ARTEN[b[2]]&&KB()&&KB().ARTEN[b[2]](b[3]))||(LUP_ARTEN[b[2]]&&LUPP()&&LUPP().ARTEN[b[2]](b[3]))||(HEB_ARTEN[b[2]]&&HEB()&&HEB().ARTEN[b[2]](b[3]))||(EIN_ARTEN[b[2]]&&EIN()&&EIN().ARTEN[b[2]](b[3]))||(PRK_ARTEN[b[2]]&&PRK()&&PRK().ARTEN[b[2]](b[3]))||(THD_ARTEN[b[2]]&&THD()&&THD().ARTEN[b[2]](b[3]))||(FW_ARTEN[b[2]]&&FWB()&&FWB().BEFEHLE[b[2]](b[3])))&&ganzZ(b[0],0,MAXT)&&ganzZ(b[1],0,MAXT)})||d.warte.length>MAX_WARTE)return{fehler:'wartende Befehle'};
+ if(!liste(d.warte,-1,function(b){return Array.isArray(b)&&b.length===4&&((ARTEN[b[2]]&&ARTEN[b[2]](b[3]))||(BAU_ARTEN[b[2]]&&BAU()&&BAU().ARTEN[b[2]](b[3]))||(GEL_ARTEN[b[2]]&&GELM()&&GELM().ARTEN[b[2]](b[3]))||(BRU_ARTEN[b[2]]&&BRU()&&BRU().ARTEN[b[2]](b[3]))||(WEG_ARTEN[b[2]]&&WEG()&&WEG().ARTEN[b[2]](b[3]))||(WAR_ARTEN[b[2]]&&WAR()&&WAR().ARTEN[b[2]](b[3]))||(REI_ARTEN[b[2]]&&REI()&&REI().ARTEN[b[2]](b[3]))||(TIE_ARTEN[b[2]]&&TIE()&&TIE().ARTEN[b[2]](b[3]))||(ZUG_ARTEN[b[2]]&&ZUG()&&ZUG().ARTEN[b[2]](b[3]))||(DWI_ARTEN[b[2]]&&DWI()&&DWI().ARTEN[b[2]](b[3]))||(LAG_ARTEN[b[2]]&&LAG()&&LAG().ARTEN[b[2]](b[3]))||(GES_ARTEN[b[2]]&&GES()&&GES().ARTEN[b[2]](b[3]))||(KB_ARTEN[b[2]]&&KB()&&KB().ARTEN[b[2]](b[3]))||(LUP_ARTEN[b[2]]&&LUPP()&&LUPP().ARTEN[b[2]](b[3]))||(HEB_ARTEN[b[2]]&&HEB()&&HEB().ARTEN[b[2]](b[3]))||(EIN_ARTEN[b[2]]&&EIN()&&EIN().ARTEN[b[2]](b[3]))||(PRK_ARTEN[b[2]]&&PRK()&&PRK().ARTEN[b[2]](b[3]))||(THD_ARTEN[b[2]]&&THD()&&THD().ARTEN[b[2]](b[3]))||(FW_ARTEN[b[2]]&&FWB()&&FWB().BEFEHLE[b[2]](b[3])))&&ganzZ(b[0],0,MAXT)&&ganzZ(b[1],0,MAXT)})||d.warte.length>MAX_WARTE)return{fehler:'wartende Befehle'};
  var z=neu(d.seed,version);
  z.tick=d.tick;z.tempo=d.tempo;z.last=d.last;z.auftragNr=d.auftragNr;z.angewandt=d.angewandt;
  z.zufall=Uint32Array.from(d.zufall);z.fern=Int32Array.from(d.fern);z.e=Int32Array.from(d.e);
@@ -307,6 +311,7 @@ function ausStand(d,version){
  if(d.prk){z.prk=d.bau&&PRK()?PRK().ausStand(d.prk):null;if(!z.prk)return{fehler:'Parks'}}      // N18a
  if(d.lup){z.lup=d.bau&&LUPP()?LUPP().ausStand(d.lup):null;if(!z.lup)return{fehler:'Lupanar'}}      // N10e2b
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2
+ if(d.lag){z.lag=LAG()?LAG().ausStand(d.lag):null}      // LB3: kaputtes Lager fällt allein weg, der Stand lädt trotzdem
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});
   return{nr:o[0],region:o[1],faellig:o[2],ein:o[3],runden:o[4]}});

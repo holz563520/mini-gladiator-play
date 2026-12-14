@@ -3,6 +3,7 @@
 // Ausführen: zuerst der Marktkern (raub: Ladung dieser Fahrt weg, sie fehlt am Zielort im Vorrat, gespeichert mit dem Marktstand N15b2c2), dann der Weltkern (Befehl dwi:
 // Preis ab, Hehlergold bt dazu, Handel des Heimatorts auf Zeit). Spielerschutz (E15): anonym, keine Toten, kein Ereignis mit dem Spieler. Zahlen Vorschläge (Regel 11).
 // N10d2b2: Karawanenführer (der Reisende, echte Person seines Heimatorts) verliert Ruf (Befehl dwi per), wenn o.fuehrer ihn liefert.
+// LB3 (LUDUSBAU_FAHRPLAN.md): mit Lagerhaus (lagerhaus.js) zwei Knöpfe, Haul it home (Ladung als Waren ins Lager, kein Hehlergold) oder Fence it (wie bisher).
 // Kosten: nur beim Antippen einer Reise, nichts je Tick. Notausschalter ?n10d2b=0 (kein Knopf, nichts geladen); ohne ?n10d2=0-Freigabe bleibt der Überfall „kommt“.
 (function(root){
 'use strict';
@@ -44,19 +45,22 @@ function malen(){var o=Z.o;if(!o)return;var e=o.esc,a=o.a,HD=root.AT3HANDLUNG,W=
    V.folgen.forEach(function(f){if(f.art==='ortsbilanz')R.push(T('ue.handel',{heim:a.heimName,d:plus(f.wert|0),tage:(f.bis|0)-W.tag}))});
    V.folgen.forEach(function(f){if(f.art==='ruf'&&W.personen[0]&&f.ziel===W.personen[0].id)R.push(T('ue.ruf',{name:W.personen[0].name,d:plus(f.wert|0)}))});   // N10d2b2
    R.push(T(k.wachen?'ue.wachen':'ue.keine',{n:k.wachen}));
-   h+='<ul>'+R.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul><button class="knopf reihe" data-ue="los">'+e(T('dwi.los'))+'</button>'}}
+   h+='<ul>'+R.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'+(lager()&&lager().knoepfe(e)||'<button class="knopf reihe" data-ue="los">'+e(T('dwi.los'))+'</button>')}}   // LB3: Haul it home / Fence it (lagerhaus.js)
  else if(Z.stufe==='laeuft')h+='<p class="leise">'+e(T('ue.laedt'))+'</p>';
- else{st.ok=Z.erg.ok;st.bt=Z.erg.bt;h+='<p class="satz">'+e(Z.erg.satz)+'</p>';if(Z.erg.text)h+='<ul>'+Z.erg.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
+ else{st.ok=Z.erg.ok;st.bt=Z.erg.bt;if(Z.erg.lager)st.lager=Z.erg.lager;h+='<p class="satz">'+e(Z.erg.satz)+'</p>';if(Z.erg.text)h+='<ul>'+Z.erg.text.map(function(s){return '<li>'+e(s)+'</li>'}).join('')+'</ul>'}
  h+='<div class="seiten"><span></span><button class="knopf klein" data-ue="zu">'+e(T('dwi.zu'))+'</button></div></div>';
  o.zeige(h);if(root.AT3SPIEL)root.AT3SPIEL.ueberfall=st}
-function klick(b){var d=b&&b.dataset&&b.dataset.ue;if(!d||!Z.o)return false;if(d==='zu')zu();else if(d==='los'&&Z.stufe==='vor')los();return true}
+function klick(b){var d=b&&b.dataset&&b.dataset.ue;if(!d||!Z.o)return false;if(d==='zu')zu();else if(d==='los'&&Z.stufe==='vor')los(false);else if(d==='haul'&&Z.stufe==='vor'&&lager())los(true);return true}
+function lager(){var G=root.AT3LAGER;return G&&!G.AUS&&G.bereit()?G:null}   // LB3: Lagerhaus da (Ludus geladen, ?lb3=0 nicht gesetzt)
 // Ausführen: Vorschau noch einmal prüfen, Marktkern raubt (Ladung weg), danach bucht der Weltkern Preis und Hehlergold
-function los(){var o=Z.o,a=o.a,HD=root.AT3HANDLUNG,W=welt(a,o.e,o.gold(),o.wer,Z.F),A=auf(a),R=HD.ausfuehren(UI.H,{},UI.K,W,root.AT3DWI.CTX,A),q='u'+Date.now().toString(36);
+function los(haul){var o=Z.o,a=o.a,HD=root.AT3HANDLUNG,W=welt(a,o.e,o.gold(),o.wer,Z.F),A=auf(a),R=HD.ausfuehren(UI.H,{},UI.K,W,root.AT3DWI.CTX,A),q='u'+Date.now().toString(36);
  if(!R.ok){Z.erg={ok:false,satz:R.satz};Z.stufe='fertig';return malen()}
  Z.stufe='laeuft';malen();
  Promise.resolve(o.raub(a.schl)).then(function(x){if(Z.o!==o)return;
   if(!x||!x.raub){Z.erg={ok:false,satz:T('ue.zuspaet')};Z.stufe='fertig';return malen()}
-  var bt=beute(x.raub.wert),w=befehl(a,R,bt,q,W);o.befehl(w);
+  var bt=beute(x.raub.wert),G=haul?lager():null,w=befehl(a,R,G?0:bt,q,W);o.befehl(w);
+  if(G){var LL=G.verteilen(x.raub.waren.map(function(l){return{id:l.id,name:l.name,m:l.m,w:l.wert}}),bt);G.einlagern(q,LL);   // LB3: nach dwi, Weltkern bucht in Reihenfolge
+   Z.erg={ok:true,bt:0,lager:LL.length,q:q,satz:T('ue.fertig'),text:[T('dwi.f.gold',{n:w.preis}),G.t('lager.fertig',{ladung:G.lotsText(LL),g:bt}),T('ue.fehlt',{nach:a.nachName})]};Z.stufe='fertig';return malen()}
   var lad=x.raub.waren.map(function(l){return Math.max(1,Math.round(l.m))+' '+l.name}).join(', ');
   Z.erg={ok:true,bt:bt,q:q,satz:T('ue.fertig'),text:[T('dwi.f.gold',{n:w.preis}),T('ue.hehler',{n:bt}),T('ue.ladung',{ladung:lad,wert:Math.round(x.raub.wert),nach:a.nachName}),T('ue.fehlt',{nach:a.nachName})]};
   Z.stufe='fertig';malen()},function(){if(Z.o!==o)return;Z.erg={ok:false,satz:T('ue.zuspaet')};Z.stufe='fertig';malen()})}
