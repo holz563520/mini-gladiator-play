@@ -292,14 +292,46 @@ function seitenHoehe(y){var a=MA.y1-D-100,b=MA.y1-D;return y<a?HN:y>=b?HS:Math.r
     if((wy%7)!==0&&hash(wy*1.7+(seite==='o'?9:0))>.88)R(g,(hash(wy)*D)|0,r,5,1,shade(MOERTEL,1.1));vor=r}
    var zx=seite==='w'?0:D-8;for(var zy=a;zy<b;zy+=20){var zr=zy-seitenHoehe(zy)-top;zinne(g,zx,zr-ZH,8,6,ZH,1)}
    if(b>=MA.y1-D-2)quader(g,0,b-HS-top,D,HS,idx+90,.92,true)}})})(y0+i*st,Math.min(y1,y0+(i+1)*st),s[0],s[1],i)}});
-// Südmauer links und rechts vom Torbau: Außenseite zum Betrachter, Zinnen vorn
-[['links',MA.x0,TORB.x0],['rechts',TORB.x1,MA.x1]].forEach(function(s,si){var x0=s[1],w=s[2]-s[1],top=MA.y1-D-HS-ZH,fy=MA.y1;
- L4.bild({id:'sf1-mauer-sued-'+s[0],x:x0,y:top,w:w,h:fy-top,fy:fy,ebene:'sortiert',fuss:{x:x0,y:MA.y1-D,w:w,h:D},male:function(g){var oy=ZH;
+// Südmauer links und rechts vom Torbau: Außenseite zum Betrachter, Zinnen vorn.
+// SF9 (Wunsch Thomas 14.12.2026): Vor dem Sklavenmarkt ist die Südmauer eingestürzt (Ruine RU, nur 0,5 Figuren hoch, Bruchkanten zu beiden Seiten),
+// damit Händler, Kandidaten und Gekaufte im Gang zwischen Podest und Mauer ganz sichtbar sind. Fußlinien-Regel unverändert: Die Mauer liegt weiter über allem,
+// was nördlich davon steht, ist dort aber niedriger als jede Fußlinie im Gang (gesperrt ab RU.sperre). Notausschalter ?sf9=0 (volle Mauer wie SF1).
+var RU=(function(){var aus=/[?&]sf9=0(&|$)/.test((root.location&&root.location.search)||'');
+ return aus?null:{a:100,b:640,ub:30,h:Math.round(MASS*.5),sperre:MA.y1-D-Math.round(MASS*.5)-1}})();
+function suedHoehe(x){if(!RU)return HS;var u=RU.ub,d=HS-RU.h;
+ if(x<RU.a-u||x>=RU.b+u)return HS;
+ if(x<RU.a){var k=Math.floor((RU.a-x)/(u/3));return RU.h+Math.round(d*[.22,.5,.78][Math.min(2,k)])}   // Bruchkante West: drei Stufen
+ if(x>=RU.b){var k2=Math.floor((x-RU.b)/(u/3));return RU.h+Math.round(d*[.25,.55,.8][Math.min(2,k2)])}   // Bruchkante Ost
+ for(var i=0;i<RU.luecken.length;i++){var l=RU.luecken[i];if(x>=l[0]&&x<l[0]+l[1])return RU.h-l[2]}   // ausgebrochene Steine in der Krone
+ return RU.h}
+if(RU){RU.luecken=[];for(var li=0,lx=RU.a+18;lx<RU.b-30;li++){lx+=26+Math.round(hash(li*3.3+5)*58);RU.luecken.push([lx,9+Math.round(hash(li*1.7)*10),hash(li*4.1)>.5?7:5])}}
+[['links',MA.x0,TORB.x0],['rechts',TORB.x1,MA.x1]].forEach(function(s,si){var x0=s[1],w=s[2]-s[1],top=MA.y1-D-HS-ZH,fy=MA.y1,ruine=si===0&&RU;
+ L4.bild({id:'sf1-mauer-sued-'+s[0],x:x0,y:top,w:w,h:fy-top,fy:fy,ebene:'sortiert',fuss:{x:x0,y:MA.y1-D,w:w,h:D},male:function(g0){var oy=ZH,g=g0,voll=null;
+  if(ruine){voll=root.document.createElement('canvas');voll.width=w;voll.height=fy-top;g=voll.getContext('2d')}
   quader(g,0,oy,w,D,23+si,1.1,true);quader(g,0,oy+D,w,HS,29+si,1);
-  for(var zx=si?6:4;zx<w-10;zx+=22)zinne(g,zx,oy+D-ZH-6,12,6,ZH,1);
   for(var i=0;i<5;i++)efeu(g,30+hash(i*5.7+si)*(w-60),oy+D+2,18+hash(i+si)*26,i*7+si*50);
   for(var j=0;j<8;j++){var rx=hash(j*4.1+si)*w;R(g,rx,oy+D+HS-6-hash(j)*6,2,6+hash(j)*6,'#4f6a2c');R(g,rx+3,oy+D+HS-4,1,4,'#6f8b44')}   // Unkraut am Fuß
-  R(g,0,oy+D+HS-2,w,2,'#5a5040')}})});
+  R(g,0,oy+D+HS-2,w,2,'#5a5040');
+  if(!ruine){for(var zx=si?6:4;zx<w-10;zx+=22)zinne(g,zx,oy+D-ZH-6,12,6,ZH,1);return}
+  // Ruine: je Spalte das volle Mauerbild um (HS − Höhe) nach unten versetzt (Krone + oberer Teil der Stirn), Zinnen nur auf voller Höhe
+  for(var x=0;x<w;x++){var hh=suedHoehe(x0+x),d=HS-hh;g0.drawImage(voll,x,0,1,oy+D+hh,x,d,1,oy+D+hh)}
+  for(var zx2=4;zx2<w-10;zx2+=22){var ok=true;for(var q=zx2;q<zx2+12;q++)if(suedHoehe(x0+q)<HS)ok=false;if(ok)zinne(g0,zx2,oy+D-ZH-6,12,6,ZH,1)}
+  var ry=function(x){return oy+HS-suedHoehe(x0+x)};   // Bildzeile der Ruinenkrone an Spalte x
+  // Bruchkanten: dunkle Fugen und abgebrochene Quaderstümpfe an den Stufen
+  for(var x2=1;x2<w;x2++){var a=ry(x2-1),b=ry(x2);if(a===b)continue;var hx=a<b?x2-1:x2,o=Math.min(a,b),dh=Math.abs(a-b);   // Stirnfläche der höheren Seite über der niedrigeren Krone
+   R(g0,a<b?hx-1:hx,o,2,dh,'#a49a7c');R(g0,a<b?hx:hx+1,o,1,dh,'#8a8068');R(g0,a<b?x2:x2-1,o+dh,1,2,'#6a6150')}
+  // Schutt auf der Krone und am Fuß außen, Unkraut in den Ritzen, ein Brettflicken mit Schild (schwarzer Humor, Regel 10)
+  for(var k=0;k<46;k++){var sx=RU.a-x0-20+hash(k*7.3)*(RU.b-RU.a+40),c=STEIN[(hash(k*2.1)*STEIN.length)|0],sw=3+(hash(k*1.9)*6|0),sh=2+(hash(k*3.3)*3|0),cy=ry(sx|0)+2+hash(k*5.5)*(D-6);
+   R(g0,sx,cy,sw,sh,shade(c,.95));R(g0,sx,cy,sw,1,shade(c,1.15));R(g0,sx,cy+sh,sw,1,'#6a6150')}
+  for(var k2=0;k2<26;k2++){var ux=RU.a-x0+hash(k2*4.9)*(RU.b-RU.a);R(g0,ux,ry(ux|0)+D-3-(hash(k2)*4|0),1,3+(hash(k2)*4|0),k2%3?'#4f6a2c':'#6f8b44')}
+  // Notreparatur: drei schief angenagelte Bretter über einem Loch in der Stirn, daneben Schild und Kreide
+  var px=Math.round((RU.a+RU.b)/2-x0+60),py=ry(px)+D;R(g0,px+4,py+5,40,12,'#3a3328');
+  [[0,4,50,0],[2,10,46,1],[-2,16,52,-1]].forEach(function(b3,bi){var bx=px+b3[0],by=py+b3[1];for(var q=0;q<b3[2];q++){var yy=by+Math.round(b3[3]*q/b3[2]*2);R(g0,bx+q,yy,1,5,bi===1?'#7a5a36':'#6d4c32');if(q%9===3)R(g0,bx+q,yy+1,1,1,'#5c4029')}
+   R(g0,bx,by,b3[2],1,'#9a7a50');R(g0,bx+2,by+2,1,1,'#2a2a2a');R(g0,bx+b3[2]-3,by+2+b3[3],1,1,'#2a2a2a')});
+  brett(g0,px+90,py+4,72,12,'Repairs Pending',7);
+  R(g0,px+60,py+18,60,9,'#d6ccae');g0.font='bold 7px "AT3 Text",monospace';g0.textAlign='center';g0.textBaseline='top';g0.fillStyle='#3a3328';g0.fillText('since Lanista #3',px+90,py+19,58)}})});
+// Gang hinter der Ruine: nur bis knapp vor die Ruinenkrone begehbar, sonst verdeckte sie die Füße
+if(RU)GK.setze({x:RU.a-RU.ub-8,y:RU.sperre,w:RU.b-RU.a+2*RU.ub+16,h:MA.y1-D-RU.sperre},2);
 
 // ── Tor zur Welt ──
 L4.bild({id:'sf1-tor',ort:'gate',x:TORB.x0-8,y:TORB.y0-130-ZH-4,w:TORB.x1-TORB.x0+16,h:TORB.y1-(TORB.y0-130-ZH-4)+4,fy:TORB.y1,ebene:'sortiert',
@@ -362,5 +394,5 @@ L4.bild({id:'sf1-tafel',x:TAFEL.x-30,y:TAFEL.y-70,w:60,h:74,fy:TAFEL.y,ebene:'so
 ZYPRESSEN.forEach(function(z,zi){var s=z[2];L4.bild({id:'sf1-zypresse-'+zi,x:z[0]-24,y:z[1]-Math.ceil(110*s),w:48,h:Math.ceil(110*s)+6,fy:z[1],ebene:'sortiert',fuss:{x:z[0]-8,y:z[1]-6,w:16,h:6},
  male:function(g){cypress(g,24,Math.ceil(110*s),s,z[3],true)}})});
 
-root.L4BODEN={male:BODEN.male,dekoMalen:dekoMalen,dekoListe:DEKO,wege:WEGE,seg:SEG,knoten:KNOTEN,kanten:kanten,deko:DEKO.length,baum:BAUM,baenke:BAENKE,tafel:TAFEL,zypressen:ZYPRESSEN,tor:TORB,hoehen:{nord:HN,sued:HS,tor:130},wegAbstand:wegAbstand};
+root.L4BODEN={ruine:RU,suedHoehe:suedHoehe,male:BODEN.male,dekoMalen:dekoMalen,dekoListe:DEKO,wege:WEGE,seg:SEG,knoten:KNOTEN,kanten:kanten,deko:DEKO.length,baum:BAUM,baenke:BAENKE,tafel:TAFEL,zypressen:ZYPRESSEN,tor:TORB,hoehen:{nord:HN,sued:HS,tor:130},wegAbstand:wegAbstand};
 })(typeof self!=='undefined'?self:this);

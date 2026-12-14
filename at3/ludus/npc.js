@@ -155,8 +155,11 @@ function einzug(G){var lot=(G.lot||[]).slice(0,LOT);M.modus='einzug';M.tag=G.tag
  M.kand.forEach(function(p,j){p.nach=j?M.kand[j-1]:HAENDLER;p.abstand=34*(j+1)});
  HAENDLER.x=DRAUSSEN.x;HAENDLER.fy=DRAUSSEN.y;zeige(HAENDLER,true);M.kand.forEach(function(p){p.x=DRAUSSEN.x;p.fy=DRAUSSEN.y;p.lift=0;zeige(p,false)});
  M.cue=0;handelLaden();brauche(HAENDLER);M.kand.forEach(brauche)}
-function auszug(){M.modus='auszug';M.d=0;blase(HAENDLER,null);M.kand=M.kand.filter(function(p){if(!p.an&&!p.weg){zeige(p,false);return false}return true});M.pfadH=pfad([{x:Math.round(HAENDLER.x),y:Math.round(HAENDLER.fy)}].concat(HWEG.slice().reverse(),RUECK));
- M.kand.forEach(function(p,j){if(p.weg)return;p.kette=null;p.d=-60-34*j;p.pf=pfad([{x:p.x,y:p.fy},DECK,OBEN].concat(RUECK))})}
+// SF9: Abzug mitten im Einzug (neuer Spieltag, während der Zug noch unterwegs ist) geht den eigenen Weg zurück, statt schräg durch die Mauer zum Markt zu laufen
+function zurueck(pf,d,von){var pts=[von];for(var i=pf.pt.length-1;i>=0;i--)if(pf.l[i]<d)pts.push(pf.pt[i]);return pts}
+function auszug(){var imZug=M.modus==='einzug';M.modus='auszug';var hd=M.d;M.d=0;blase(HAENDLER,null);M.kand=M.kand.filter(function(p){if(!p.an&&!p.weg){zeige(p,false);return false}return true});
+ var hv={x:Math.round(HAENDLER.x),y:Math.round(HAENDLER.fy)};M.pfadH=pfad(imZug?zurueck(M.pfadH,hd,hv):[hv].concat(HWEG.slice().reverse(),RUECK));
+ M.kand.forEach(function(p,j){if(p.weg)return;p.kette=null;var pv={x:Math.round(p.x),y:Math.round(p.fy)};p.pf=pfad(imZug&&p.d<p.pf.len?zurueck(p.pf,p.d,pv):[pv,DECK,OBEN].concat(RUECK));p.d=-60-34*j})}
 function gekauft(p){p.weg=true;p.kette=null;p.d=0;p.raus=pfad([{x:p.x,y:p.fy},DECK,OBEN,FUSS,{x:560,y:1284}].concat(weg({x:590,y:1262},'barracks')));M.raus.push(p);blase(HAENDLER,wahl(TX.haendler.sold),5)}
 function haendlerSchritt(dt){var G=glad(),lot=G&&G.lot&&G.lot.length?G.lot.slice(0,LOT):null,n=lot?lot.filter(Boolean).length:0;
  if(M.modus==='weg'){if(lot&&n&&!M.gesehen[G.tag])einzug(G);return}

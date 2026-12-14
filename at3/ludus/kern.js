@@ -101,8 +101,9 @@ function streifenMalen(k,s){if(!k.c)k.c=leinwand(KACHEL,KACHEL);var g=k.c.getCon
 function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;b.male(g);b.img=c}
 function aufgabe(a){if(a.art==='k')streifenMalen(a.k,a.s);else if(!a.b.img)bildBacken(a.b)}
 function aufgabeSichtbar(a,v){var x,y,w,h;if(a.art==='k'){x=a.k.x;y=a.k.y+a.s*STREIFEN;w=KACHEL;h=STREIFEN}else{x=a.b.x;y=a.b.y;w=a.b.w;h=a.b.h}return !(x>v[2]||x+w<v[0]||y>v[3]||y+h<v[1])}
+// SF9: zählt nur Häppchen im Bildausschnitt; liegt das fertige Häppchen außer Sicht, braucht das Bild kein Neumalen (vorher: ganzes Bild nach jedem Häppchen)
 function arbeiten(ms,v){if(!schlange.length)return 0;var t0=jetzt(),n=0;
- while(schlange.length&&jetzt()-t0<ms){var w=0;if(v)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}aufgabe(schlange.splice(w,1)[0]);n++}
+ while(schlange.length&&jetzt()-t0<ms){var w=-1;if(v)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}var a=schlange.splice(w<0?0:w,1)[0];aufgabe(a);if(!v||w>=0)n++}
  return n}
 L4._allesVorzeichnen=function(){while(schlange.length)aufgabe(schlange.shift())};
 L4._offen=function(){return schlange.length};
