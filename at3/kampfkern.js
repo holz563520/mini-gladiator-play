@@ -264,6 +264,29 @@ KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
    aus.push({gesicht:c1.transferToImageBitmap(),figur:c2.transferToImageBitmap(),haut:g.appearance.skin||'',tuch:g.appearance.cloth||''});}catch(e){aus.push(null);}});}
  finally{M.s.rng=rng;}
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};
+// SF5 (SPIELFELD_FAHRPLAN.md): Bildstreifen der eigenen Gladiatoren für Spielfeld 4.0 (ludus/leute.js) mit dem Zeichner des 1.0-Spielfelds (renderLudusActors, Faktor 0,6,
+// Ausrüstung sichtbar). Je Gladiator ein Bild: Spalten gehen 0–7, stehen 8, sitzen 9 (aus „stehen“: Oberschenkel zum Betrachter gestaucht wie sitzbild.js), umschauen 10–11,
+// trainieren 12–15; Zeile 0 nach rechts, Zeile 1 nach links; Fußpunkt (AX, AY) je Zelle. wunsch {gs:[{id, g}] (höchstens 4)} → {bilder:[{id, bild, cw, ch, ax, ay, n}|null …], ms}.
+// Verbraucht keinen Spielzufall. Notausschalter ?sf5=0 (leute.js fragt dann nicht).
+var LB={CW:68,CH:92,AX:34,AY:86,N:16};KK.LUDUSBILD=LB;
+KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI;
+ try{(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
+  try{var g=JSON.parse(JSON.stringify(e.g)),c=new G.OffscreenCanvas(LB.CW*LB.N,LB.CH*2),k=c.getContext('2d'),e2=.6*Math.max(140,Math.min(215,g.height||180))/180,
+    base={g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'l4-'+e.id,cool:0},sitzH=0;
+   var zelle=function(col,dir,x){k.save();k.beginPath();k.rect(col*LB.CW,dir*LB.CH,LB.CW,LB.CH);k.clip();k.translate(col*LB.CW+LB.AX,dir*LB.CH+LB.AY);
+    try{M.renderLudusActors(k,[Object.assign({},base,{x:0,y:0,a:dir?P:0,state:'idle',moveSpeed:0,phase:0},x)]);}catch(err){}k.restore();};
+   for(var d=0;d<2;d++){for(var f=0;f<8;f++)zelle(f,d,{state:'move',moveSpeed:40,phase:f/8*2*P});zelle(8,d,{});
+    zelle(10,d,{phase:1.3,a:d?P-1:1});zelle(11,d,{phase:2.6,a:d?P+.35:-.35});
+    // trainieren mit der eigenen Waffe aus Holz wie der Übungshof von 1.0 (practice-yard.js trainingWood); wer keine hat, bekommt ein Holzschwert (nur im Bild)
+    var gw=JSON.parse(JSON.stringify(g)),ew=gw.enemyGear||(gw.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),wf=M.gear(g,'weapon');
+    ew.weapon=Object.assign({},wf||{id:'l4-holz',kind:'weapon',def:'gladius',q:0,durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0}},{blood:0,trainingWood:true});
+    [{state:'guard'},{state:'attack',swingKind:'slash',swing:.15},{state:'attack',swingKind:'slash',swing:.45},{state:'attack',swingKind:'slash',swing:.8}].forEach(function(x,i){x.g=gw;x.closeCombat=true;zelle(12+i,d,x);});
+    // sitzen: Hüfte 26, Knie 13 Einheiten über dem Fuß (wie sitzbild.js); Oberkörper sinkt, Oberschenkel auf 30 % gestaucht, Unterschenkel bleiben
+    var sx=8*LB.CW,sy=d*LB.CH,dx=9*LB.CW,hy=Math.round(LB.AY-26*e2),ky=Math.round(LB.AY-13*e2),T=ky-hy,q=Math.max(1,Math.round(T*.3)),ab=T-q;sitzH=LB.AY-(hy+ab);
+    k.drawImage(c,sx,sy,LB.CW,hy,dx,sy+ab,LB.CW,hy);k.drawImage(c,sx,sy+hy,LB.CW,T,dx,sy+hy+ab,LB.CW,q);k.drawImage(c,sx,sy+ky,LB.CW,LB.CH-ky,dx,sy+ky,LB.CW,LB.CH-ky);}
+   aus.push({id:e.id,bild:c.transferToImageBitmap(),cw:LB.CW,ch:LB.CH,ax:LB.AX,ay:LB.AY,n:LB.N,sitz:sitzH});}catch(err){aus.push(null);}});}
+ finally{M.s.rng=rng;}
+ return {bilder:aus,ms:(G.performance||Date).now()-t0};};
 // GS3a: ein Bild der sprechenden Nahaufnahme (nahaufnahme.js, 1.0 face-shots.js, beides erst beim ersten Bild geladen). wunsch {id, g (nur beim ersten Mal), t, talk, mood, yaw}
 // → {bild, ms} oder {fehlt:true}, wenn der Kern die Person (noch) nicht kennt. Merkt die letzten 4 Personen, verbraucht keinen Spielzufall.
 var NAHG=new Map();
@@ -288,7 +311,7 @@ if(imWorker){
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
-  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:null;if(!f)return;
+  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
  var res=[];try{res=G.performance.getEntriesByType('resource');}catch(e){}
