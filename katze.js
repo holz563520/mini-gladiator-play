@@ -20,6 +20,10 @@ KATZE.WUCHT=1;try{if(new URLSearchParams(location.search).get('katzeWirbel')==='
 // Sprint und Muskeln (KA3f1, Rückmeldung Thomas 30.11.2026 „brutal echt“): Galopp als echter Löwensprint (weiter, schneller, Wirbelsäule bündelt und streckt sich stärker,
 // Kopf tief und ruhig, Schwanz steuert), Schulter- und Schenkelmuskeln arbeiten sichtbar. Notausschalter KATZE.SPRINT=0 bzw. Adresse ?katzeSprint=0; umschalten mit KATZE.setSprint(on).
 KATZE.SPRINT=1;try{if(new URLSearchParams(location.search).get('katzeSprint')==='0')KATZE.SPRINT=0;}catch{}
+// KA26a: Fellmuster am Rumpf auch beim Wenden von vorn (Streifen, Flecken). Notausschalter KATZE.FRONTPAT=0 bzw. Adresse ?katzeVornMuster=0.
+KATZE.FRONTPAT=1;try{if(new URLSearchParams(location.search).get('katzeVornMuster')==='0')KATZE.FRONTPAT=0;}catch{}
+// KA26a: fernes Hinterknie im Liegen unter der Rückenlinie halten. Notausschalter KATZE.LIEKNEE=0 bzw. Adresse ?katzeKnie=0.
+KATZE.LIEKNEE=1;try{if(new URLSearchParams(location.search).get('katzeKnie')==='0')KATZE.LIEKNEE=0;}catch{}
 
 // ---------------------------------------------------------------- Zufall (wie dist/hund.js und dist/baer.js)
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -587,7 +591,9 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    const dx=Math.cos(l.ang),dy=-Math.sin(l.ang),flat=1-Math.abs(dy);// steht die Pfote, zeigt der Mittelfuß nach unten und die Zehen nach vorn
    const fw=SH.foreW||1;if(flat<.5){const bx=l.fx+dx*4.2,by=Math.min(l.fy+dy*4.2,-2.2*pw*lw);limb(c,l.fx,l.fy,bx,by,6*lw,5.2*lw*pw,lo);paw(bx-1.2,by,0,pc,toe,undefined,fw);}
    else paw(l.fx,l.fy+.4,l.ang,pc,toe,l.near?R.face.claws:0,fw);}
-  else{limb(c,l.jx,Math.min(l.jy,-9.6*lw*bk),l.kx,l.ky,19*lw*bk,10.8*lw,up);limb(c,l.kx,l.ky,l.fx,l.fy,9.8*lw,5.6*lw,lo);
+  else{// KA26a: liegt die Katze, sticht das Knie des fernen Hinterbeins bei hochbeinigen Sorten (Puma, Gepard, Luchs …) nicht mehr über dem Rücken heraus
+   let ky=l.ky;if(KATZE.LIEKNEE&&!Y&&!l.near&&R.lie>.3)ky=Math.max(ky,hy-8.3*bk+5.4*lw-.5);
+   limb(c,l.jx,Math.min(l.jy,-9.6*lw*bk),l.kx,ky,19*lw*bk,10.8*lw,up);limb(c,l.kx,ky,l.fx,l.fy,9.8*lw,5.6*lw,lo);
    limb(c,l.fx,l.fy,l.tx,Math.min(l.ty,-2.4*lw),5.4*lw,4.8*lw,lo);paw(l.tx-.6,l.ty,l.pa||0,pc,toe);}
   if(dq>.5&&(l.front?R.mf:R.mh)>.05){const m=l.front?R.mf:R.mh,f0=l.front?.12:.1,f1=l.front?.55:.62,w=(l.front?13:17.5)*lw*bk;// KA3f1: Muskel spannt sich (heller, dicker), dunkle Furche dahinter
    limb(c,lerp(l.jx,l.kx,f0),lerp(l.jy,l.ky,f0),lerp(l.jx,l.kx,f1),lerp(l.jy,l.ky,f1),w*(1+.14*m),w*.7*(1+.1*m),mix(up,light,.28*m));
@@ -665,7 +671,18 @@ function drawCat(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,
    for(const o of RS.ros){const [x,y]=P(o.u,o.d);fillR(x,y,o,.7);}for(const o of RS.hip){const [x,y]=HP(o);fillR(x,y,o,.66);}spots(c,mid);
    for(const o of RS.ros){const [x,y]=P(o.u,o.d);ring(x,y,o);if(o.dots)dots(x,y,o);}for(const o of RS.hip){const [x,y]=HP(o);ring(x,y,o);if(o.dots)dots(x,y,o);}
    for(const o of RS.solid){const [x,y]=P(o.u,o.d);spot(x,y,o.r);}for(const o of RS.sho){const [x,y]=SP2(o);spot(x,y,o.r);}spots(c,pcol);}}
- else if(sb>.02)blob(sx,sy+rS*.55,rS*.5,light,-3*bk*cb);// von vorn: helle Brust zwischen den Vorderbeinen
+ else if(sb>.02){blob(sx,sy+rS*.55,rS*.5,light,-3*bk*cb);// von vorn: helle Brust zwischen den Vorderbeinen
+  // KA26a: Fellmuster auch von vorn (vorher verschwanden Streifen und Flecken am Rumpf mitten im Wenden). Fest je Katze (hrand mit seed),
+  // Streifen laufen senkrecht um die runden Massen, Flecken verstreut; Becken nur, wo es neben dem Brustkorb zu sehen ist (nichts sticht durch).
+  if((PS||RS)&&KATZE.FRONTPAT){const tm=TM;TM=null;const CX=bc*sx,ins=(x,y)=>Math.hypot(x-CX,y-sy)<rS*1.04,lt=sy+rS*.05;
+   const mass=(x,y,r,z,k0,hip)=>{const X=bc*x+bs*z,N=PS?Math.round(5+3*bk):Math.round(14+6*bk);
+    for(let i=0;i<N;i++){const h=hrand(i*5.7+k0+seed),h2=hrand(i*3.1+k0*1.7+seed),u=(i+.5)/N*2-1+(h-.5)*.25,uu=cl(u,-.95,.95);
+     if(PS){const px=X+uu*r,ty=y-r*Math.sqrt(1-uu*uu)*.97,l=r*(.55+.5*h2),w=(1+.6*h)*(1-.35*Math.abs(uu)),sl=uu*1.4,by=ty+l;
+      if(hip&&ins(px,ty+l*.3))continue;if(Math.abs(uu)<.38&&by>lt)continue;// helle Brust bleibt frei
+      poly(c,[[px-w,gy(ty)],[px+w,gy(ty)],[px+sl+w*.3,gy(by)],[px+sl-w*.3,gy(by)]],pcol);}
+     else{const row=i%3,an=row<2?Math.PI*(1.1+.8*((i*.618+h*.15)%1)):h*TAU,rr=r*(row===0?.78:row===1?.5:.3+.5*h2),qx=X+Math.cos(an)*rr,qy=y+Math.sin(an)*rr;if(hip&&ins(qx,qy))continue;if(Math.abs(qx-X)<r*.42&&qy>lt)continue;
+      spot(qx,qy,(.75+.6*hrand(i*7.9+k0+seed))*cl(bk,.75,1.15));}}};
+   mass(hx,hy,rH,0,11,true);mass(sx,sy,rS,0,23,false);if(RS)spots(c,pcol);TM=tm;}}
  for(const l of LS)if(Y?dep(l)>=0:l.near)drawLeg(l);lay(0);
  // ---- Mähne: zottelige Büschel an Schulter, Brust, Hals und ums Gesicht; fest je Katze, flimmert nicht.
  // Beim Wenden rücken die Büschel mit Rumpf (bc), Hals (mc) und Kopf (fc) zusammen: von vorn steht die Mähne als Kranz ums Gesicht.
