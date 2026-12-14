@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='48e2ea9f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d30427a3', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1087,6 +1087,8 @@ var BESL=null, BESW=false, AR2B_AUS=/[?&]ar2b=0/.test(location.search);
 // AR2c1: die Blätter kommen gleich mit den Bildern von vorn und hinten (für First Person, figurbild.js vornHinten). Notausschalter ?ar2c=0
 var AR2C_AUS=/[?&]ar2c=0/.test(location.search);
 function skript(src,glob){return new Promise(function(ok,no){if(window[glob])return ok();var s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
+// SF0 Spielfeld 4.0 (SPIELFELD_FAHRPLAN.md): nur mit ?ludus4=1 werden ludus/kern.js und ludus/orte.js geladen; das Feld steht vor der Weltkarte, das Tor zur Welt führt zu ihr. Ohne Schalter bleibt AT3 wie heute.
+function ludus4Laden(){if(!/[?&]ludus4=1\b/.test(location.search))return;skript('ludus/kern.js','L4').then(function(){return skript('ludus/orte.js','L4ORTE')}).then(function(){window.L4.start({vor:$('welt'),fokus:'courtyard',oeffneWelt:function(){$('welt').scrollIntoView({block:'start',behavior:'smooth'})}})}).catch(function(e){console.warn('Spielfeld 4.0:',e)})}
 // AR4: Sitzplätze je Art der Anlage (Great Amphitheatre: arena-sitze-amphitheater.js, erst geladen, wenn dort Zuschauer sind)
 function besArenaPflegen(){if(AR2B_AUS||!KARTE||!KARTE.besucherArena)return;var A=GLAD&&GLAD.arena,B=A&&A.gross&&A.anlage&&A.bes;if(!B){if(besArenaPflegen.an){besArenaPflegen.an=false;KARTE.besucherArena(null)}return}
  var amphi=A.anlage.typ==='amphitheater'||A.anlage.typ==='amphiviertel',gl=amphi?'AT3SITZE_AMPHI':'AT3SITZE',rechteck=A.anlage.typ==='sandviertel'||A.anlage.typ==='amphiviertel';      // N12j2
@@ -1683,7 +1685,7 @@ Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJso
  $('zaehler').textContent=t('spiel.objekte',{n:Object.keys(geladen.objekte).length})+' · '+t('spiel.ersatz',{n:zaehlErsatz()})+' · '+t('spiel.abgelehnt',{n:geladen.abgelehnt.filter(function(a){return !/nicht übernommen/.test(a.gruende[0])}).length});
  return new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})})})
 .then(function(){mess.erstesBildMs=performance.now();dateienZaehlen();$('status').textContent=t('spiel.bereit');window.AT3SPIEL_BEREIT=true;
- $('boden').addEventListener('pointerup',karteZeigen);if(!$('mess').hidden)messZeigen();kernStarten();
+ $('boden').addEventListener('pointerup',karteZeigen);if(!$('mess').hidden)messZeigen();kernStarten();ludus4Laden();
  return bilderMessen()})
 .then(function(){var nach=speicherBild(),n=0,k;for(k in nach)if(SPEICHER_VOR[k]!==nach[k])n++;for(k in SPEICHER_VOR)if(!(k in nach))n++;mess.geschrieben=n;
  dateienZaehlen();mess.fertig=true;if(!$('mess').hidden)messZeigen();kernAbdruckHolen();window.AT3SPIEL_GEMESSEN=true})

@@ -1,0 +1,264 @@
+// WAS DIE DATEI TUT: Spielfeld 4.0 (SPIELFELD_FAHRPLAN.md, Schritt SF0): Grundgerüst self.L4 im Hauptkern. Feste Schnittstelle für SF1–SF9: Orte, vorgezeichnete Bilder,
+// Bewegtes, Figuren, Gehkarte, Wegnetz, Fokus/Anker/Abgang, Ereignis „ludus4:tap“, Zeitanteile L4.mess. Nur mit ?ludus4=1 geladen (spiel.js), sonst bleibt AT3 wie heute.
+// · Welt 1600 × 1600 Weltpunkte, Ursprung oben links. Maßstab L4.MASS = 52: so hoch ist eine 1.0-Figur auf dem 1.0-Spielfeld (Faktor 0,6) vom Fuß bis zum Scheitel,
+//   gemessen am 14.12.2026 mit tools/sf-ueberlappung.cjs mass (Mittelwert über 80 zufällige Gladiatoren 165–195 cm, Spanne 47–61; der Fahrplan hatte rund 70 geschätzt).
+// · Zeichnen (Regel 5, 13): Boden in Kacheln 512 × 512 (ein Bildpunkt je Weltpunkt), einmal vorgezeichnet in Streifen zu 64 Zeilen, höchstens 4 ms Vorzeichnen je Bild,
+//   Sichtbares zuerst, bis dahin Ersatzfarbe statt Lücke. Je Bild nur drawImage der sichtbaren Teile, Lagen auf ganze Gerätepunkte gerundet, keine Objekte je Bild,
+//   keine Schatten/Filter/Verläufe, kein Auslesen von Pixeln. Zoomen und Verschieben zeichnen nichts neu. Verborgene Seite oder Feld außer Sicht = Stillstand.
+// · Ebenen (Regel 6): 'boden' (in die Kacheln gebacken), 'hinten' (unter allem), 'sortiert' (Bilder, Figuren und sortiertes Leben nach der Fußlinie fy),
+//   'vorn' (immer über allen Figuren), danach Leben mit ebene 'oben' (Rauch, Vögel, Funken über Dächern). Gebäude: hinterer Teil 'sortiert' mit fy = Fuß der Rückwand,
+//   vorderer Teil (Vordach, Säulen, Dachkante) 'sortiert' mit fy = vordere Fußlinie; 'vorn' nur für Dinge, vor denen niemand stehen kann (Südmauer, Torbogen).
+// · Sperrflächen: L4.ort mit Platzhalter sperrt die Grundfläche plus halbe Figurenbreite an den Seiten (RAND), damit nichts seitlich in ein Haus ragt.
+// · Werkzeuge: L4._render (Ausschnitt in eine beliebige Leinwand, auch nur bestimmte Kennungen), L4._allesVorzeichnen, L4._ordnung (tools/sf-ueberlappung.cjs, sf-messung.cjs).
+// Notausschalter: ohne ?ludus4=1 wird die Datei nicht geladen. Messanzeige mit ?sf=mess.
+(function(root){
+'use strict';
+var W=1600,H=1600,KACHEL=512,STREIFEN=64,ZELLE=8,GW=W/ZELLE,GH=H/ZELLE,MASS=52,RAND=16,ARBEIT_MS=4,FIG_FPS=30;
+var KX=Math.ceil(W/KACHEL),KY=Math.ceil(H/KACHEL),AUSSEN='#5f6b3a',ERSATZ='#7a8546';
+var jetzt=root.performance&&root.performance.now?function(){return root.performance.now()}:function(){return Date.now()};
+var L4=root.L4={W:W,H:H,MASS:MASS,KACHEL:KACHEL,ZELLE:ZELLE,RAND:RAND};
+
+// ── Bestand ──
+var ortEcht={},orte=[],ortMap={},bilder=[],bildMap={},lebenL=[],figuren=[],idMap={},maler=[],bodenBilder=[];
+var hintenL=[],sortL=[],vornL=[],obenL=[];
+var kacheln=[];for(var ki=0;ki<KX*KY;ki++)kacheln.push({i:ki,x:(ki%KX)*KACHEL,y:Math.floor(ki/KX)*KACHEL,c:null,fertig:0,offen:0});
+var schlange=[];          // Vorzeichnen: {art:'k',k,s} Kachelstreifen oder {art:'b',b} Bild
+var gk=new Uint8Array(GW*GH);
+var netz={knoten:[],map:{},nach:{}};
+
+function leinwand(w,h){var c=root.document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c}
+L4._leinwand=leinwand;
+function flach(p){if(!p)return null;if(typeof p[0]==='number')return p.slice();var o=[];for(var i=0;i<p.length;i++)o.push(p[i][0]!=null?p[i][0]:p[i].x,p[i][1]!=null?p[i][1]:p[i].y);return o}
+function drin(p,x,y){var c=false;for(var i=0,j=p.length-2;i<p.length;j=i,i+=2){var xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function box(p){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(var i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
+function rectPoly(r){return[r.x,r.y,r.x+r.w,r.y,r.x+r.w,r.y+r.h,r.x,r.y+r.h]}
+
+// ── Gehkarte: Raster 8 × 8, 0 frei, 1 Weg (bevorzugt), 2 gesperrt ──
+L4.gehkarte={zelle:ZELLE,b:GW,h:GH,d:gk,
+ wert:function(x,y){var cx=Math.floor(x/ZELLE),cy=Math.floor(y/ZELLE);return cx<0||cy<0||cx>=GW||cy>=GH?2:gk[cy*GW+cx]},
+ setze:function(f,v){var p=Array.isArray(f)?flach(f):rectPoly(f),b=box(p),n=0;
+  for(var cy=Math.max(0,Math.floor(b.y/ZELLE));cy<=Math.min(GH-1,Math.floor((b.y+b.h)/ZELLE));cy++)for(var cx=Math.max(0,Math.floor(b.x/ZELLE));cx<=Math.min(GW-1,Math.floor((b.x+b.w)/ZELLE));cx++)
+   if(drin(p,cx*ZELLE+ZELLE/2,cy*ZELLE+ZELLE/2)){gk[cy*GW+cx]=v;n++}return n},
+ leeren:function(){gk.fill(0)}};
+
+// ── Orte ──
+L4.ort=function(o){if(!o||!o.id)throw new Error('L4.ort: id fehlt');
+ if(o.rect&&!o.poly)o.poly=rectPoly(o.rect);o.poly=flach(o.poly);var b=o.box=box(o.poly);
+ if(!o.rect)o.rect=b;if(!o.tuer)o.tuer={x:Math.round(o.rect.x+o.rect.w/2),y:o.rect.y+o.rect.h+6};if(!o.anker)o.anker={x:Math.round(b.x+b.w/2),y:b.y};
+ if(ortMap[o.id])orte.splice(orte.indexOf(ortMap[o.id]),1);ortMap[o.id]=o;orte.push(o);
+ orte.sort(function(a,c){return (c.flach?0:1)-(a.flach?0:1)||(c.rect.y+c.rect.h)-(a.rect.y+a.rect.h)});   // Antippen: Vorderstes zuerst, Flächen zuletzt
+ if(!o.flach&&o.platzhalter!==false&&!ortEcht[o.id])platzhalter(o);
+ neu();return o};
+L4.orte=function(){return orte};
+L4.ortVon=function(id){return ortMap[id]||null};
+
+// Platzhalter (bis SF2/SF3 echte Gebäude melden): Block mit Vorderwand und Dach, Tür, Namensbrett. Höhe o.h in Figurenhöhen (Regel 9).
+function platzhalter(o){var r=o.rect,px=Math.round((o.h||2.4)*MASS),fy=r.y+r.h,tief=Math.max(16,Math.min(r.h-px,r.h)),fl=Math.max(0,r.h-px);
+ o.fuss={x:r.x,y:fy-tief,w:r.w,h:tief};
+ var sp=o.sperre===false?null:{x:r.x-RAND,y:fy-tief-ZELLE,w:r.w+2*RAND,h:tief+ZELLE+4};   // bis 4 Punkte vor die Fußlinie: niemand steht knapp hinter der Vorderkante seitlich am Haus
+ if(sp){L4.gehkarte.setze(sp,2);
+  if(o.durchgang){var dw=Math.round(MASS*1.4);L4.gehkarte.setze({x:o.tuer.x-dw/2,y:fy-tief-ZELLE-8,w:dw,h:tief+ZELLE+16},0)}}
+ L4.bild({id:'ph-'+o.id,x:r.x,y:r.y,w:r.w,h:r.h,fy:fy,ebene:'sortiert',platzhalter:true,fuss:o.fuss,sperre:sp,male:function(g){phMalen(g,o,px,fl)}})}
+function phMalen(g,o,px,fl){var r=o.rect,w=r.w,h=r.h,f=o.farbe||['#b9a27a','#9c4a32','#6e5a3e'];
+ if(fl>0){g.fillStyle=f[1];g.fillRect(0,0,w,fl);g.fillStyle='rgba(0,0,0,.18)';for(var y=4;y<fl;y+=7)g.fillRect(0,y,w,2);
+  g.fillStyle='#5b2a1c';for(var x=0;x<w;x+=9)g.fillRect(x,fl-3+(x/9&1)*2,7,3)}   // ausgefranste Traufe (Regel 23)
+ g.fillStyle=f[0];g.fillRect(0,fl,w,h-fl);g.fillStyle='rgba(0,0,0,.12)';for(var yy=fl+6;yy<h;yy+=11)g.fillRect(0,yy,w,1);
+ g.fillStyle=f[2];g.fillRect(0,h-3,w,3);g.fillRect(0,fl,2,h-fl);g.fillRect(w-2,fl,2,h-fl);
+ if(!o.offen){var tb=Math.round(MASS*.8),th=Math.min(h-fl-2,Math.round(MASS*1.4)),tx=Math.round(o.tuer.x-r.x-tb/2);g.fillStyle='#3a2616';g.fillRect(tx,h-th,tb,th);g.fillStyle='#24160c';g.fillRect(tx+3,h-th+3,tb-6,th-3)}
+ var nm=o.name||o.id,bw=Math.min(w-8,Math.max(60,nm.length*8+14)),by=Math.max(2,fl+4),bx=Math.round((w-bw)/2);
+ g.fillStyle='#5a3a1e';g.fillRect(bx,by,bw,18);g.fillStyle='#8a6338';g.fillRect(bx+2,by+2,bw-4,14);
+ g.fillStyle='#f3e2b8';g.font='12px "AT3 Text",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,Math.round(w/2),by+10,bw-6)}
+
+// ── Bilder ──
+L4.bild=function(b){if(!b||!b.id)throw new Error('L4.bild: id fehlt');
+ if(b.img){if(b.w==null)b.w=b.img.width;if(b.h==null)b.h=b.img.height}
+ if(b.fy==null)b.fy=b.y+b.h;b.ebene=b.ebene||'sortiert';b._a='b';
+ L4.entferne(b.id);if(b.ort&&!/^ph-/.test(b.id)){ortEcht[b.ort]=1;var ph=bildMap['ph-'+b.ort];if(ph){if(ph.sperre)L4.gehkarte.setze(ph.sperre,0);L4.entferne(ph.id)}}   // echtes Gebäude ersetzt den Platzhalter samt Sperrfläche (danach eigene Sperrflächen setzen)
+ idMap[b.id]=b;bildMap[b.id]=b;bilder.push(b);
+ if(b.ebene==='boden'){bodenBilder.push(b);kachelnNeu(b)}
+ else{(b.ebene==='hinten'?hintenL:b.ebene==='vorn'?vornL:sortL).push(b);if(!b.img&&b.male)schlange.push({art:'b',b:b})}
+ neu();return b};
+L4.leben=function(l){if(!l||!l.id||!l.rect)throw new Error('L4.leben: id und rect nötig');L4.entferne(l.id);l._a='l';l.fps=l.fps||10;l.ebene=l.ebene||'oben';
+ if(l.ebene==='sortiert'&&l.fy==null)l.fy=l.rect.y+l.rect.h;idMap[l.id]=l;lebenL.push(l);(l.ebene==='sortiert'?sortL:obenL).push(l);neu();return l};
+L4.figur=function(f){if(!f||!f.id)throw new Error('L4.figur: id fehlt');L4.entferne(f.id);f._a='f';if(f.fy==null)f.fy=f.y;idMap[f.id]=f;figuren.push(f);sortL.push(f);neu();return f};
+L4.entferne=function(id){var o=idMap[id];if(!o)return false;delete idMap[id];
+ [bilder,lebenL,figuren,hintenL,sortL,vornL,obenL,bodenBilder].forEach(function(a){var i=a.indexOf(o);if(i>=0)a.splice(i,1)});
+ for(var i=schlange.length-1;i>=0;i--)if(schlange[i].b===o)schlange.splice(i,1);
+ if(o._a==='b'){delete bildMap[id];if(o.ebene==='boden')kachelnNeu(o)}
+ for(var m=maler.length-1;m>=0;m--)if(maler[m].id===id){maler.splice(m,1);kachelnNeu(null)}
+ neu();return true};
+
+// ── Boden: Maler (SF1) und gebackene Bilder ──
+L4.bodenMaler=function(m){if(!m||!m.id||!m.male)throw new Error('L4.bodenMaler: id und male nötig');L4.entferne(m.id);m.z=m.z||0;idMap[m.id]=m;m._a='m';maler.push(m);maler.sort(function(a,b){return a.z-b.z});kachelnNeu(null);return m};
+function kachelnNeu(b){for(var i=0;i<kacheln.length;i++){var k=kacheln[i];if(b&&(b.x>=k.x+KACHEL||b.x+b.w<=k.x||b.y>=k.y+KACHEL||b.y+b.h<=k.y))continue;
+  for(var s=schlange.length-1;s>=0;s--)if(schlange[s].k===k)schlange.splice(s,1);k.fertig=0;for(var st=0;st<KACHEL/STREIFEN;st++)schlange.push({art:'k',k:k,s:st})}neu()}
+function streifenMalen(k,s){if(!k.c)k.c=leinwand(KACHEL,KACHEL);var g=k.c.getContext('2d'),y0=k.y+s*STREIFEN;
+ g.save();g.beginPath();g.rect(0,s*STREIFEN,KACHEL,STREIFEN);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
+ g.fillStyle=ERSATZ;g.fillRect(k.x,y0,KACHEL,STREIFEN);
+ for(var i=0;i<maler.length;i++){g.save();maler[i].male(g,k.x,y0,KACHEL,STREIFEN);g.restore()}
+ for(var j=0;j<bodenBilder.length;j++){var b=bodenBilder[j];if(b.y>=y0+STREIFEN||b.y+b.h<=y0||b.x>=k.x+KACHEL||b.x+b.w<=k.x)continue;if(!b.img&&b.male)bildBacken(b);if(b.img)g.drawImage(b.img,b.x,b.y)}
+ g.restore();k.fertig|=1<<s}
+function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;b.male(g);b.img=c}
+function aufgabe(a){if(a.art==='k')streifenMalen(a.k,a.s);else if(!a.b.img)bildBacken(a.b)}
+function aufgabeSichtbar(a,v){var x,y,w,h;if(a.art==='k'){x=a.k.x;y=a.k.y+a.s*STREIFEN;w=KACHEL;h=STREIFEN}else{x=a.b.x;y=a.b.y;w=a.b.w;h=a.b.h}return !(x>v[2]||x+w<v[0]||y>v[3]||y+h<v[1])}
+function arbeiten(ms,v){if(!schlange.length)return 0;var t0=jetzt(),n=0;
+ while(schlange.length&&jetzt()-t0<ms){var w=0;if(v)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}aufgabe(schlange.splice(w,1)[0]);n++}
+ return n}
+L4._allesVorzeichnen=function(){while(schlange.length)aufgabe(schlange.shift())};
+L4._offen=function(){return schlange.length};
+
+// ── Wegnetz: kleines Knotennetz, Suche nur darauf (SF1 ersetzt das vorläufige Netz aus orte.js) ──
+L4.wegnetz=function(n){netz={knoten:[],map:{},nach:{}};(n.knoten||[]).forEach(function(k){var o={id:k.id,x:k.x,y:k.y};netz.knoten.push(o);netz.map[k.id]=o;netz.nach[k.id]=[]});
+ (n.kanten||[]).forEach(function(e){var a=netz.map[e[0]],b=netz.map[e[1]];if(!a||!b)return;var d=Math.hypot(a.x-b.x,a.y-b.y)*(e[2]||1);netz.nach[a.id].push([b.id,d]);netz.nach[b.id].push([a.id,d])});return netz};
+L4.netz=function(){return netz};
+function punkt(p){if(typeof p==='string'){var o=ortMap[p]||netz.map[p];if(!o)return null;return o.tuer?{x:o.tuer.x,y:o.tuer.y}:{x:o.x,y:o.y}}return p&&p.x!=null?{x:p.x,y:p.y}:null}
+function naechster(p){var best=null,bd=1e18;for(var i=0;i<netz.knoten.length;i++){var k=netz.knoten[i],d=(k.x-p.x)*(k.x-p.x)+(k.y-p.y)*(k.y-p.y);if(d<bd){bd=d;best=k}}return best}
+L4.weg=function(von,nach){var a=punkt(von),b=punkt(nach);if(!a||!b)return null;var ka=naechster(a),kb=naechster(b);if(!ka||!kb)return[a,b];
+ var g={},f={},vor={},offen=[ka.id],zu={};g[ka.id]=0;f[ka.id]=Math.hypot(ka.x-kb.x,ka.y-kb.y);
+ while(offen.length){var bi=0;for(var i=1;i<offen.length;i++)if(f[offen[i]]<f[offen[bi]])bi=i;var c=offen.splice(bi,1)[0];if(c===kb.id)break;zu[c]=1;
+  var nb=netz.nach[c];for(var j=0;j<nb.length;j++){var n=nb[j][0];if(zu[n])continue;var gn=g[c]+nb[j][1];if(g[n]==null||gn<g[n]){g[n]=gn;vor[n]=c;var kn=netz.map[n];f[n]=gn+Math.hypot(kn.x-kb.x,kn.y-kb.y);if(offen.indexOf(n)<0)offen.push(n)}}}
+ if(g[kb.id]==null)return null;var p=[],c2=kb.id;while(c2){var k2=netz.map[c2];p.unshift({x:k2.x,y:k2.y});c2=vor[c2]}p.unshift(a);p.push(b);return p};
+
+// ── Kamera, Leinwand, Eingabe ──
+var cv=null,g0=null,rahmen=null,kartEl=null,messEl=null,opt={},cam={x:W/2,y:H/2,z:1},cw=0,ch=0,dpr=1,gestartet=false,sichtbar=true,raf=0,uhr=0,dreck=true,letzt=0,zmin=.2,zmax=3;
+var M={flaeche:0,boden:0,bilder:0,leben:0,figuren:0,arbeit:0,gesamt:0,max:0,bilderZahl:0,n:0,figurenZahl:0,lebenZahl:0};
+var RING=120,ring={flaeche:new Float32Array(RING),boden:new Float32Array(RING),bilder:new Float32Array(RING),leben:new Float32Array(RING),figuren:new Float32Array(RING),arbeit:new Float32Array(RING),gesamt:new Float32Array(RING)},ri=0,rn=0;
+L4.mess=M;
+function grenzen(){if(!cw)return;zmin=Math.min(cw/W,ch/H)*.95;cam.z=Math.max(zmin,Math.min(zmax,cam.z));var vw=cw/cam.z,vh=ch/cam.z;
+ cam.x=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,cam.x));cam.y=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,cam.y))}
+function neu(){dreck=true;planen()}
+L4.neuZeichnen=neu;
+function laeuft(){return gestartet&&sichtbar&&!(root.document&&root.document.hidden)}
+function planen(){if(!raf&&laeuft()&&root.requestAnimationFrame)raf=root.requestAnimationFrame(bild)}
+function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();dpr=Math.min(2,root.devicePixelRatio||1);cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));
+ var bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}grenzen();neu()}
+L4.kamera=function(c){if(c){if(c.x!=null)cam.x=c.x;if(c.y!=null)cam.y=c.y;if(c.z!=null)cam.z=c.z;grenzen();neu()}return{x:cam.x,y:cam.y,z:cam.z,zmin:zmin,zmax:zmax,cw:cw,ch:ch,dpr:dpr}};
+L4.welt=function(sx,sy){return{x:cam.x+(sx-cw/2)/cam.z,y:cam.y+(sy-ch/2)/cam.z}};
+function zoomUm(z,sx,sy){var p=L4.welt(sx,sy);cam.z=Math.max(zmin,Math.min(zmax,z));cam.x=p.x-(sx-cw/2)/cam.z;cam.y=p.y-(sy-ch/2)/cam.z;grenzen();neu()}
+L4.zoom=function(f){zoomUm(cam.z*f,cw/2,ch/2)};
+L4.fokus=function(z,zoom){var p=typeof z==='string'?(ortMap[z]?{x:ortMap[z].box.x+ortMap[z].box.w/2,y:ortMap[z].box.y+ortMap[z].box.h/2}:null):z;if(!p)return false;
+ cam.x=p.x;cam.y=p.y;if(zoom)cam.z=zoom;grenzen();neu();return true};
+L4.anker=function(id){var o=ortMap[id];return o?{x:o.anker.x,y:o.anker.y}:null};
+L4.unten=function(id){var o=ortMap[id];if(!o||!o.unten)return false;var e=ereignis('ludus4:unten',id);if(!e.defaultPrevented)karte(id,true);return true};
+function ereignis(n,id){var e;try{e=new root.CustomEvent(n,{detail:{id:id},cancelable:true})}catch(x){e={type:n,detail:{id:id},defaultPrevented:false}}if(root.dispatchEvent)root.dispatchEvent(e);return e}
+
+// Antippen: erst Figuren (vorderste zuerst), dann Orte (vorderste zuerst, Flächen zuletzt)
+L4.treffer=function(x,y){var best=null;for(var i=0;i<figuren.length;i++){var f=figuren[i];if(!f.tippen)continue;var bw=f.bw||MASS*.3,bh=f.bh||MASS*1.1;
+  if(x>=f.x-bw&&x<=f.x+bw&&y>=f.fy-bh&&y<=f.fy+4&&(!best||f.fy>best.fy))best=f}
+ if(best)return{figur:best};for(var j=0;j<orte.length;j++)if(drin(orte[j].poly,x,y))return{ort:orte[j]};return null};
+function tippen(sx,sy){var p=L4.welt(sx,sy),t=L4.treffer(p.x,p.y);if(!t){karteZu();return null}
+ if(t.figur){t.figur.tippen(t.figur);return t.figur.id}var id=t.ort.id,e=ereignis('ludus4:tap',id);if(!e.defaultPrevented)karte(id);return id}
+L4.tippe=tippen;
+
+var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function karte(id,unten){var o=ortMap[id];if(!o||!kartEl)return;var h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(o.name)+'</b>'+(o.sub?'<br><span class="leise">'+ESC(o.sub)+'</span>':'')+
+  (o.sign?'<p class="l4schild">“'+ESC(o.sign)+'”</p>':'')+(o.tafel?'<p class="l4tafel">'+ESC(o.tafel)+'</p>':'')+
+  (unten?'<p class="leise">The way down is still boarded up. Someone will dig, eventually.</p>':o.unten?'<p><button class="knopf klein l4unten">Go down</button></p>':'')+
+  (o.oeffne==='welt'&&opt.oeffneWelt?'<p><button class="knopf klein l4welt">To the world map</button></p>':'');
+ kartEl.innerHTML=h;kartEl.hidden=false;kartEl.dataset.id=id}
+function karteZu(){if(kartEl&&!kartEl.hidden){kartEl.hidden=true;kartEl.dataset.id=''}}
+L4.karte=karte;L4.karteZu=karteZu;
+
+function eingabe(){var zg={},n=0,st=null,pinch=null;
+ function lokal(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+ cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}var p=lokal(e);zg[e.pointerId]=p;n++;
+  if(n===1)st={x:p[0],y:p[1],t:jetzt(),cx:cam.x,cy:cam.y,weit:0};
+  else if(n===2){var a=[],k;for(k in zg)a.push(zg[k]);var mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2;pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,z:cam.z,p:L4.welt(mx,my)};if(st)st.weit=99}});
+ cv.addEventListener('pointermove',function(e){if(!zg[e.pointerId])return;var p=lokal(e);zg[e.pointerId]=p;
+  if(n===1&&st){var dx=p[0]-st.x,dy=p[1]-st.y;st.weit=Math.max(st.weit,Math.hypot(dx,dy));if(st.weit>6){cam.x=st.cx-dx/cam.z;cam.y=st.cy-dy/cam.z;grenzen();neu()}}
+  else if(n===2&&pinch){var a=[],k;for(k in zg)a.push(zg[k]);var mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2,d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+   cam.z=Math.max(zmin,Math.min(zmax,pinch.z*d/pinch.d));cam.x=pinch.p.x-(mx-cw/2)/cam.z;cam.y=pinch.p.y-(my-ch/2)/cam.z;grenzen();neu()}});
+ function hoch(e){if(!zg[e.pointerId])return;var p=zg[e.pointerId];delete zg[e.pointerId];n=Math.max(0,n-1);
+  if(n===0&&st&&st.weit<=6&&jetzt()-st.t<600&&e.type==='pointerup')tippen(p[0],p[1]);
+  if(n<2)pinch=null;if(n===1){var k;for(k in zg){st={x:zg[k][0],y:zg[k][1],t:0,cx:cam.x,cy:cam.y,weit:99}}}if(n===0)st=null}
+ cv.addEventListener('pointerup',hoch);cv.addEventListener('pointercancel',hoch);
+ cv.addEventListener('wheel',function(e){e.preventDefault();var p=lokal(e);zoomUm(cam.z*Math.exp(-e.deltaY*.0015),p[0],p[1])},{passive:false})}
+
+// ── Zeichnen ──
+function sortieren(a){for(var i=1;i<a.length;i++){var o=a[i],j=i-1;while(j>=0&&a[j].fy>o.fy){a[j+1]=a[j];j--}a[j+1]=o}}   // fast sortiert: Einfügen, keine Objekte
+var V=[0,0,0,0];
+function render(g,c,bw,bh,d,t,m,nur,ohneBoden,kl,kn){var s=c.z*d,ox=Math.round(bw/2-c.x*s),oy=Math.round(bh/2-c.y*s),i,o,t0,t1,z=0,an=0;
+ V[0]=-ox/s;V[1]=-oy/s;V[2]=(bw-ox)/s;V[3]=(bh-oy)/s;
+ g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
+ if(kn){var bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;g.save();g.beginPath();   // nur geänderte Flächen: alle Ebenen in derselben Folge, aber nur dort gerastert
+  for(i=0;i<kn;i++){var q=i*4;g.rect(kl[q],kl[q+1],kl[q+2]-kl[q],kl[q+3]-kl[q+1]);bx0=Math.min(bx0,kl[q]);by0=Math.min(by0,kl[q+1]);bx1=Math.max(bx1,kl[q+2]);by1=Math.max(by1,kl[q+3])}
+  g.clip();V[0]=(bx0-ox)/s;V[1]=(by0-oy)/s;V[2]=(bx1-ox)/s;V[3]=(by1-oy)/s}
+ t0=jetzt();
+ if(!ohneBoden){g.fillStyle=AUSSEN;g.fillRect(0,0,bw,bh);
+  for(i=0;i<kacheln.length;i++){var k=kacheln[i];if(k.x>V[2]||k.x+KACHEL<V[0]||k.y>V[3]||k.y+KACHEL<V[1])continue;
+   var x0=Math.round(ox+k.x*s),y0=Math.round(oy+k.y*s),x1=Math.round(ox+(k.x+KACHEL)*s),y1=Math.round(oy+(k.y+KACHEL)*s),voll=(1<<(KACHEL/STREIFEN))-1;
+   if(k.fertig===voll)g.drawImage(k.c,x0,y0,x1-x0,y1-y0);
+   else for(var st=0;st<KACHEL/STREIFEN;st++){var sy0=Math.round(oy+(k.y+st*STREIFEN)*s),sy1=Math.round(oy+(k.y+(st+1)*STREIFEN)*s);
+    if(k.fertig&(1<<st))g.drawImage(k.c,0,st*STREIFEN,KACHEL,STREIFEN,x0,sy0,x1-x0,sy1-sy0);else{g.fillStyle=ERSATZ;g.fillRect(x0,sy0,x1-x0,sy1-sy0)}}}}
+ t1=jetzt();if(m)m.b=t1-t0;
+ var tb=0,tf=0,tl=0;
+ for(i=0;i<hintenL.length;i++){o=hintenL[i];if((!nur||nur.has(o.id))&&bildZ(g,o,s,ox,oy))z++}
+ sortieren(sortL);var t2=jetzt();tb+=t2-t1;
+ for(i=0;i<sortL.length;i++){o=sortL[i];if(nur&&!nur.has(o.id))continue;var ta=jetzt();
+  if(o._a==='b'){if(bildZ(g,o,s,ox,oy))z++;tb+=jetzt()-ta}else if(o._a==='f'){if(figZ(g,o,s,ox,oy,t))an++;tf+=jetzt()-ta}else{if(lebZ(g,o,s,ox,oy,t))an++;tl+=jetzt()-ta}}
+ var t3=jetzt();for(i=0;i<vornL.length;i++){o=vornL[i];if((!nur||nur.has(o.id))&&bildZ(g,o,s,ox,oy))z++}var t4=jetzt();tb+=t4-t3;
+ for(i=0;i<obenL.length;i++){o=obenL[i];if((!nur||nur.has(o.id))&&lebZ(g,o,s,ox,oy,t))an++}tl+=jetzt()-t4;
+ g.setTransform(1,0,0,1,0,0);if(kn)g.restore();
+ if(m){m.bi=tb;m.f=tf;m.l=tl;m.z=z;m.an=an}return an}
+function bildZ(g,b,s,ox,oy){if(b.x>V[2]||b.x+b.w<V[0]||b.y>V[3]||b.y+b.h<V[1])return false;
+ var x0=Math.round(ox+b.x*s),y0=Math.round(oy+b.y*s),x1=Math.round(ox+(b.x+b.w)*s),y1=Math.round(oy+(b.y+b.h)*s);
+ if(b.img)g.drawImage(b.img,x0,y0,x1-x0,y1-y0);else if(b.fuss){g.fillStyle='rgba(90,70,40,.55)';var fx0=Math.round(ox+b.fuss.x*s),fy0=Math.round(oy+b.fuss.y*s);g.fillRect(fx0,fy0,Math.round(ox+(b.fuss.x+b.fuss.w)*s)-fx0,Math.round(oy+(b.fuss.y+b.fuss.h)*s)-fy0)}   // Ersatzbild bis vorgezeichnet
+ return true}
+function figZ(g,f,s,ox,oy,t){var bw=f.bw||MASS*.6,bh=f.bh||MASS*1.5;if(f.x+bw<V[0]||f.x-bw>V[2]||f.fy-bh>V[3]||f.fy+10<V[1])return false;
+ g.setTransform(s,0,0,s,ox,oy);f.male(g,t);g.setTransform(1,0,0,1,0,0);return true}
+function lebZ(g,l,s,ox,oy,t){var r=l.rect;if(r.x>V[2]||r.x+r.w<V[0]||r.y>V[3]||r.y+r.h<V[1])return false;
+ g.setTransform(s,0,0,s,ox,oy);l.male(g,Math.floor(t*l.fps)/l.fps);g.setTransform(1,0,0,1,0,0);return true}
+
+// Für Werkzeuge: Ausschnitt in eine eigene Leinwand, optional nur bestimmte Kennungen, ohne Boden.
+L4._render=function(g,o){var c=o.cam||cam;return render(g,{x:c.x,y:c.y,z:c.z},o.bw||g.canvas.width,o.bh||g.canvas.height,o.dpr||1,o.t||0,null,o.nur?new Set(o.nur):null,!!o.ohneBoden)};
+L4._ordnung=function(){sortieren(sortL);return{hinten:hintenL.map(function(o){return o.id}),sortiert:sortL.map(function(o){return o.id}),vorn:vornL.map(function(o){return o.id}),oben:obenL.map(function(o){return o.id})}};
+L4.bilder=function(){return bilder};L4.figuren=function(){return figuren};L4.lebendes=function(){return lebenL};
+L4.speicher=function(){var b=0;kacheln.forEach(function(k){if(k.c)b+=KACHEL*KACHEL*4});bilder.forEach(function(o){if(o.img)b+=(o.img.width||o.w)*(o.img.height||o.h)*4});return b};   // Bytes aller vorgezeichneten Bilder (Regel 5: höchstens 48 MB)
+
+var mi={b:0,bi:0,f:0,l:0,z:0,an:0};
+// Geänderte Flächen (Gerätepunkte): Bewegt sich nur Bewegtes, wird nur um Figuren (alte und neue Lage) und um Leben mit neuem Einzelbild neu gemalt.
+// Vertrag: eine Figur malt nur in ihrem Kasten (x ± bw, fy − bh … fy + 10), ein Leben nur in seinem rect. Ganz neu: Zoomen, Verschieben, Vorzeichnen, neue Dinge.
+var KMAX=160,altK=new Float64Array(KMAX*4),neuK=new Float64Array(KMAX*4),alleK=new Float64Array(KMAX*8),altN=0;
+function kasten(a,n,x0,y0,x1,y1,bw,bh){if(n>=KMAX||x1<0||y1<0||x0>bw||y0>bh)return n;var q=n*4;a[q]=Math.max(0,Math.floor(x0)-2);a[q+1]=Math.max(0,Math.floor(y0)-2);a[q+2]=Math.min(bw,Math.ceil(x1)+2);a[q+3]=Math.min(bh,Math.ceil(y1)+2);return n+1}
+function sammeln(t,voll){var bw=cv.width,bh=cv.height,s=cam.z*dpr,ox=Math.round(bw/2-cam.x*s),oy=Math.round(bh/2-cam.y*s),n=0,i;
+ for(i=0;i<figuren.length;i++){var f=figuren[i],fw=f.bw||MASS*.6,fh=f.bh||MASS*1.5;n=kasten(neuK,n,ox+(f.x-fw)*s,oy+(f.fy-fh)*s,ox+(f.x+fw)*s,oy+(f.fy+10)*s,bw,bh)}
+ for(i=0;i<lebenL.length;i++){var l=lebenL[i],fi=Math.floor(t*l.fps);if(!voll&&l._fi===fi)continue;l._fi=fi;var r=l.rect;n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}
+ return n}
+function bild(ts){raf=0;if(!laeuft())return;var an=figuren.length+lebenL.length>0;
+ if(!dreck&&!schlange.length){if(!an)return;if(ts-letzt<1000/(FIG_FPS+1)){planen();return}}
+ letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
+ var na=arbeiten(ARBEIT_MS,vw),t1=jetzt();if(na)dreck=true;
+ var voll=dreck,nn=sammeln(t,voll),kn=0,fl=1,sichtAn;
+ if(!voll){var a=0,i;for(i=0;i<altN*4;i++)alleK[i]=altK[i];for(i=0;i<nn*4;i++)alleK[altN*4+i]=neuK[i];kn=altN+nn;
+  for(i=0;i<kn;i++)a+=(alleK[i*4+2]-alleK[i*4])*(alleK[i*4+3]-alleK[i*4+1]);fl=a/(cv.width*cv.height);if(fl>.5||kn>=KMAX){voll=true;fl=1}}
+ if(voll||kn){sichtAn=render(g0,cam,cv.width,cv.height,dpr,t,mi,null,false,voll?null:alleK,voll?0:kn)}
+ else{sichtAn=0;mi.b=mi.bi=mi.f=mi.l=0}
+ for(var k=0;k<nn*4;k++)altK[k]=neuK[k];altN=nn;
+ var t2=jetzt();dreck=false;mi.fl=voll?1:fl;messen(mi,t1-t0,t2-t1);
+ if(schlange.length||sichtAn||nn)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}}
+function messen(m,arb,ges){ring.flaeche[ri]=m.fl;ring.boden[ri]=m.b;ring.bilder[ri]=m.bi;ring.leben[ri]=m.l;ring.figuren[ri]=m.f;ring.arbeit[ri]=arb;ring.gesamt[ri]=ges;ri=(ri+1)%RING;rn=Math.min(RING,rn+1);
+ var k;for(k in ring){var a=ring[k],s=0;for(var i=0;i<rn;i++)s+=a[i];M[k]=s/rn}M.max=Math.max(M.max,ges);M.n++;M.bilderZahl=m.z;M.figurenZahl=figuren.length;M.lebenZahl=lebenL.length;M.letzt=ges}
+L4.messNeu=function(){rn=0;ri=0;M.max=0;M.n=0};
+function messAnzeige(){if(!messEl)return;messEl.hidden=false;setInterval(function(){if(!laeuft())return;
+ messEl.textContent='frame '+M.gesamt.toFixed(2)+' ms (max '+M.max.toFixed(1)+') · ground '+M.boden.toFixed(2)+' · images '+M.bilder.toFixed(2)+' ('+M.bilderZahl+') · life '+M.leben.toFixed(2)+' · figures '+M.figuren.toFixed(2)+' · redrawn '+Math.round(M.flaeche*100)+'% · prebake '+M.arbeit.toFixed(2)+' · '+(L4.speicher()/1048576).toFixed(1)+' MB'},500)}
+
+// ── Start: Abschnitt vor opts.vor (sonst ans Ende von main), CSS aus demselben Ordner ──
+var SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+L4.start=function(o){if(gestartet)return L4;opt=o||{};var d=root.document,basis=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
+ if(!d.getElementById('l4Css')){var l=d.createElement('link');l.id='l4Css';l.rel='stylesheet';l.href=basis+'ludus.css'+(v?'?v='+v:'');d.head.appendChild(l)}
+ var sec=d.createElement('section');sec.className='papier';sec.id='ludus4';
+ sec.innerHTML='<div class="kopf"><h2>'+ESC(opt.titel||'Your Ludus')+'</h2><span class="uhrKnoepfe"><button class="knopf klein" id="l4Raus" aria-label="Zoom out">−</button><button class="knopf klein" id="l4Rein" aria-label="Zoom in">+</button></span></div>'+
+  '<div class="l4rahmen"><canvas id="l4Cv" class="pixel" aria-label="Your ludus"></canvas><div class="l4karte karte" hidden></div><div class="l4mess" hidden></div></div>';
+ if(opt.vor&&opt.vor.parentNode)opt.vor.parentNode.insertBefore(sec,opt.vor);else(d.querySelector('main')||d.body).appendChild(sec);
+ rahmen=sec;cv=sec.querySelector('#l4Cv');g0=cv.getContext('2d',{alpha:false});kartEl=sec.querySelector('.l4karte');messEl=sec.querySelector('.l4mess');
+ sec.querySelector('#l4Raus').onclick=function(){L4.zoom(1/1.4)};sec.querySelector('#l4Rein').onclick=function(){L4.zoom(1.4)};
+ kartEl.addEventListener('click',function(e){var b=e.target;if(b.classList.contains('l4zu'))karteZu();else if(b.classList.contains('l4welt')&&opt.oeffneWelt){karteZu();opt.oeffneWelt()}else if(b.classList.contains('l4unten'))L4.unten(kartEl.dataset.id)});
+ eingabe();
+ if(root.ResizeObserver)new root.ResizeObserver(groesse).observe(cv);else root.addEventListener('resize',groesse);
+ if(root.IntersectionObserver)new root.IntersectionObserver(function(es){sichtbar=es[es.length-1].isIntersecting;if(sichtbar)neu()}).observe(cv);
+ d.addEventListener('visibilitychange',function(){if(!d.hidden)neu()});
+ gestartet=true;groesse();cam.z=opt.zoom||Math.max(zmin,Math.min(zmax,.55));if(opt.fokus)L4.fokus(opt.fokus);else{grenzen()}
+ if(/[?&]sf=mess\b/.test(root.location&&root.location.search||''))messAnzeige();
+ neu();return L4};
+L4.laeuft=laeuft;
+})(typeof self!=='undefined'?self:this);
