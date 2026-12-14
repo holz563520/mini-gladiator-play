@@ -8,7 +8,7 @@
 //   Rauch, Vogelschwarm: ebene 'oben' (über allen Dächern). Hühner und Hund sind echte Figuren (L4.figur), nach der Fußlinie sortiert, nur auf freien Feldern der Gehkarte.
 // · Vorzeichnen erst, wenn Boden und Häuser fertig sind (L4._offen), höchstens 2 ms je Bild; bis dahin bleibt das ruhige Gebäudebild stehen (kein Loch).
 // · Tiere: eigener kleiner Takt (requestAnimationFrame) nur solange das Feld läuft (L4.laeuft); außerhalb des Bildausschnitts nur alle 0,5 s.
-// · Für andere Schritte: self.L4LEBEN.glut(0…1) macht die Esse heller (SF4, Blasebalg); der Hund folgt Figuren mit gladiator:true oder art:'gladiator' (SF5).
+// · Für andere Schritte: self.L4LEBEN.glut(0…1) macht die Esse heller (SF4, Blasebalg); der Hund folgt Figuren mit gladiator:true, art:'gladiator' oder der Kennung sf5-… (SF5).
 // Notausschalter: ?sf7=0.
 (function(root){
 'use strict';
@@ -245,7 +245,7 @@ function huhnTakt(t,dt){t.ph+=dt;
 var BETT={x:962,y:1112};(function(){if(!hundFrei(BETT.x,BETT.y)){var o=L4.ortVon('warehouse');if(o){BETT.x=o.tuer.x;BETT.y=o.tuer.y+10}}})();
 var hund={art:'hund',x:BETT.x,y:BETT.y,zu:'schlafen',rest:8+zufall()*20,blick:1,ph:0,k:9,ziel:null,weg:null,neu:0,folge:0};
 hund.f=figur('sf7-hund',hund.x,hund.y,HUND,HAX,HAY,23,25,hund);E.tiere.push(hund);E.hund=hund;
-function gladiatoren(){var a=L4.figuren(),o=[];for(var i=0;i<a.length;i++){var f=a[i];if(f.gladiator===true||f.art==='gladiator')o.push(f)}return o}
+function gladiatoren(){var a=L4.figuren(),o=[];for(var i=0;i<a.length;i++){var f=a[i];if((f.gladiator===true||f.art==='gladiator'||/^sf5-/.test(f.id))&&f.x>0)o.push(f)/* SF5: Gladiatorfiguren heißen sf5-…, ausgeblendete parken weit draußen */}return o}
 function wegZu(t,x,y){if(linieFrei(t.x,t.y,x,y,t.art==='hund'?HL:0)){t.weg=[{x:x,y:y}];return true}var w=L4.weg({x:Math.round(t.x),y:Math.round(t.y)},{x:x,y:y});if(!w){t.weg=null;return false}t.weg=w.slice(1);return true}
 function gehen(t,v,dt){if(!t.weg||!t.weg.length)return true;var p=t.weg[0],dx=p.x-t.x,dy=p.y-t.y,d=Math.hypot(dx,dy),s=Math.min(d,v*dt);
  if(d>.1){t.x+=dx/d*s;t.y+=dy/d*s;if(Math.abs(dx)>.3)t.blick=dx>0?1:-1}
@@ -256,7 +256,7 @@ function hundTakt(t,dt){t.ph+=dt;var gang=0;
   t.zu='aufstehen';t.rest=1.2;t.ziel=c;}
  else if(t.zu==='aufstehen'){t.rest-=dt;t.k=4;if(t.rest<=0){if(t.ziel){t.zu='folgen';t.folge=8+zufall()*10;t.neu=0}else{var w=L4.netz().knoten,n=w[(zufall()*w.length)|0];
    if(n&&Math.hypot(n.x-BETT.x,n.y-BETT.y)<320&&wegZu(t,n.x,n.y))t.zu='bummeln';else{t.zu='schlafen';t.rest=20+zufall()*30}}}}
- else if(t.zu==='folgen'){var z=t.ziel;t.folge-=dt;t.neu-=dt;if(!z||L4.figuren().indexOf(z)<0||t.folge<=0){t.zu='schnueffeln';t.rest=3;t.ziel=null}
+ else if(t.zu==='folgen'){var z=t.ziel;t.folge-=dt;t.neu-=dt;if(!z||z.x<0||L4.figuren().indexOf(z)<0||t.folge<=0){t.zu='schnueffeln';t.rest=3;t.ziel=null}
   else{if(t.neu<=0){t.neu=.5;var fx=z.x-(t.zlx!=null&&z.x<t.zlx?-1:1)*27,fy=z.fy-4;t.zlx=z.x;if(!hundFrei(fx,fy)){fx=z.x;fy=z.fy+6}if(!hundFrei(fx,fy)){t.weg=null;fx=t.x;fy=t.y}if(Math.hypot(fx-t.x,fy-t.y)>8)wegZu(t,fx,fy);else t.weg=null}
    if(t.weg&&t.weg.length){gehen(t,58,dt);gang=1}else{t.k=5+((t.ph*3|0)&1);if(z.x!==t.x)t.blick=z.x>t.x?1:-1}}}
  else if(t.zu==='bummeln'){if(gehen(t,34,dt)){t.zu=zufall()<.3?'pinkeln':'schnueffeln';t.rest=t.zu==='pinkeln'?2.8:3}else gang=1}
