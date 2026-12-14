@@ -566,6 +566,8 @@ KS.shieldPose=(a,w,o)=>{
  {const fl=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:.15),0,1),wl=Math.min(wf,fl*fl*(3-2*fl));a._ksSh={t,tilt:r.tilt*wl,sq:1+(r.sq-1)*wl};}
  if(near)Object.assign(K.c,{dT,dev:Math.hypot(res.off.x-B.off.x,res.off.y-B.off.y)+Math.hypot(res.main.x-B.main.x,res.main.y-B.main.y),da:Math.abs(adiff(res.angle,B.angle))+Math.abs(a._ksSh.tilt)+Math.abs(1-a._ksSh.sq),tc:o.tc});return res;
 };
+// Schildblock läuft (arena.js: Schild und Schildarm hinter Rumpf und Kopf, solange der Schild vor der Brust ist)
+KS.shieldBack=a=>{const L=a._ksB?.live,t=M.s?.battle?.time;return !!(L&&L.sh&&t!=null&&t>=L.t0&&t<=L.tc+.6&&!(t>L.tc&&(!L.done||L.broken)));};
 // Schildlage für arena.js (paintShield): nur im selben Augenblick, sonst gerade
 KS.shieldLook=a=>{const L=a._ksSh,t=M.s?.battle?.time;return L&&t!=null&&L.t===t?L:null;};
 
