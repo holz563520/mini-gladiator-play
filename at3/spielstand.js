@@ -18,7 +18,7 @@ var DB='arena-theory-3', ABL='plaetze', SCHEMA=3;   // Schema 2 seit W1c (runde 
 // (andere Biome, Orte, Straßen): nicht laden, nur löschen, eigene Meldung. WELT steigt, wenn derselbe Seed wieder eine andere Welt ergibt.
 var WELT=2;
 var PLAETZE=[1,2,3], ABSTAND=10000, ROEM=['I','II','III'], DICHTEN=['thin','medium','dense'];
-var V='bab99679', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var V='07f06d5c', T=function(k,w){return k}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 // ── Prüfsumme (FNV-1a über den gespeicherten Text) ──
 function pruefsumme(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -124,9 +124,13 @@ function start(opt){T=opt.t||T;
 // SF4 (Spielfeld 4.0): Lage der beweglichen Schmiedeteile als eigenes Feld spiel.l4s (Text klein, {v:1,t:{id:[x,fy]}}). Fehlt es (alte Stände), gilt die Grundaufstellung.
 var L4S=null;
 function ludusTeile(v){if(v!==undefined)L4S=v||null;return L4S}
+// SL0 (SPIELFELD2_FAHRPLAN.md): Räume der Karten unter Tage als eigenes Feld spiel.l4u = {<karte>: [[typ, x, y, dreh], …]}. Fehlt es oder eine Karte, gilt deren Grundaufstellung.
+var L4U_ST=null;
+function untenLage(id,v){if(id==null)return L4U_ST;if(v===undefined)return L4U_ST&&L4U_ST[id]||null;var o={},k;for(k in L4U_ST||{})o[k]=L4U_ST[k];if(v)o[id]=v;else delete o[id];L4U_ST=Object.keys(o).length?o:null;return v||null}
 function anschliessen(a,kern,extra0,anzeigen){
  L4S=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4s||null;try{window.dispatchEvent(new Event('at3:ludusteile'))}catch(e){}
- var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;return e};
+ L4U_ST=a&&a.daten&&a.daten.spiel&&a.daten.spiel.l4u||null;try{window.dispatchEvent(new Event('at3:l4u'))}catch(e){}   // SL0
+ var extra=function(){var e=extra0();if(L4S)e.l4s=L4S;if(L4U_ST)e.l4u=L4U_ST;return e};
  var S={platz:a.platz,mal:0,ms:0,kernMs:0,bytes:0,fehler:'',zuletzt:0,tick:-1,laeuft:null,ganz:true,speichern:speichern};
  if(!a.platz){anzeigen(T(a.ohne?'speicher.ohne':'speicher.test'),!!a.ohne);return S}
  var gesichertTick=-1, extraAlt='', versuch=Date.now();
@@ -149,5 +153,5 @@ function anschliessen(a,kern,extra0,anzeigen){
  S.beenden=function(){return(noetig()||!S.mal?speichern():Promise.resolve()).then(function(){if(S.fehler)return false;location.href=location.pathname;return true})};
  return S}
 
-window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};
+window.AT3SPIELSTAND={start:start,ludusTeile:ludusTeile,untenLage:untenLage,anschliessen:anschliessen,laden:laden,schreiben:schreiben,loeschen:loeschen,koepfe:koepfe,belegte:belegte,seedAus:seedAus,pruefsumme:pruefsumme,SCHEMA:SCHEMA,WELT:WELT,DB:DB};
 })();

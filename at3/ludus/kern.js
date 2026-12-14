@@ -11,12 +11,17 @@
 // · Sperrflächen: L4.ort mit Platzhalter sperrt die Grundfläche plus halbe Figurenbreite an den Seiten (RAND), damit nichts seitlich in ein Haus ragt.
 // · Werkzeuge: L4._render (Ausschnitt in eine beliebige Leinwand, auch nur bestimmte Kennungen), L4._allesVorzeichnen, L4._ordnung (tools/sf-ueberlappung.cjs, sf-messung.cjs).
 // Notausschalter: mit ?ludus4=0 wird die Datei nicht geladen. Messanzeige mit ?sf=mess.
+// · SL0 (SPIELFELD2_FAHRPLAN.md): Fabrik L4.neu({w, h, ev, karte, farben, streifen}) liefert eine weitere Instanz mit derselben Schnittstelle und Zeichenschleife (Karten unter Tage,
+//   ludus/unten/kern.js). L4 selbst ist unverändert die erste Instanz. Neu je Instanz: start({el}) baut nur Rahmen und Leinwand in el, ruhe(true|false) = Stillstand
+//   (wie verborgene Seite), ende() hält an und gibt alle selbst vorgezeichneten Bilder frei, _cv() die Leinwand; Ereignisse heißen <ev>:tap / <ev>:unten mit {id, karte}.
 (function(root){
 'use strict';
-var W=1600,H=1600,KACHEL=512,STREIFEN=64,ZELLE=8,GW=W/ZELLE,GH=H/ZELLE,MASS=52,RAND=16,ARBEIT_MS=4,FIG_FPS=30;
-var KX=Math.ceil(W/KACHEL),KY=Math.ceil(H/KACHEL),AUSSEN='#5f6b3a',ERSATZ='#7a8546';
+var SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+function machen(o0){o0=o0||{};
+var W=o0.w||1600,H=o0.h||1600,EV=o0.ev||'ludus4',KACHEL=512,STREIFEN=o0.streifen||64,ZELLE=8,MASS=52,RAND=16,ARBEIT_MS=4,FIG_FPS=30;
+var GW=Math.ceil(W/ZELLE),GH=Math.ceil(H/ZELLE),KX=Math.ceil(W/KACHEL),KY=Math.ceil(H/KACHEL),AUSSEN=o0.farben&&o0.farben[0]||'#5f6b3a',ERSATZ=o0.farben&&o0.farben[1]||'#7a8546';
 var jetzt=root.performance&&root.performance.now?function(){return root.performance.now()}:function(){return Date.now()};
-var L4=root.L4={W:W,H:H,MASS:MASS,KACHEL:KACHEL,ZELLE:ZELLE,RAND:RAND};
+var L4={W:W,H:H,MASS:MASS,KACHEL:KACHEL,ZELLE:ZELLE,RAND:RAND};
 
 // ── Bestand ──
 var ortEcht={},orte=[],ortMap={},bilder=[],bildMap={},lebenL=[],figuren=[],idMap={},maler=[],bodenBilder=[];
@@ -98,7 +103,7 @@ function streifenMalen(k,s){if(!k.c)k.c=leinwand(KACHEL,KACHEL);var g=k.c.getCon
  for(var i=0;i<maler.length;i++){g.save();maler[i].male(g,k.x,y0,KACHEL,STREIFEN);g.restore()}
  for(var j=0;j<bodenBilder.length;j++){var b=bodenBilder[j];if(b.y>=y0+STREIFEN||b.y+b.h<=y0||b.x>=k.x+KACHEL||b.x+b.w<=k.x)continue;if(!b.img&&b.male)bildBacken(b);if(b.img)g.drawImage(b.img,b.x,b.y)}
  g.restore();k.fertig|=1<<s}
-function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;b.male(g);b.img=c}
+function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;b.male(g);b.img=c;b._eigen=1}
 function aufgabe(a){if(a.art==='k')streifenMalen(a.k,a.s);else if(!a.b.img)bildBacken(a.b)}
 function aufgabeSichtbar(a,v){var x,y,w,h;if(a.art==='k'){x=a.k.x;y=a.k.y+a.s*STREIFEN;w=KACHEL;h=STREIFEN}else{x=a.b.x;y=a.b.y;w=a.b.w;h=a.b.h}return !(x>v[2]||x+w<v[0]||y>v[3]||y+h<v[1])}
 // SF9: zählt nur Häppchen im Bildausschnitt; liegt das fertige Häppchen außer Sicht, braucht das Bild kein Neumalen (vorher: ganzes Bild nach jedem Häppchen)
@@ -121,7 +126,7 @@ L4.weg=function(von,nach){var a=punkt(von),b=punkt(nach);if(!a||!b)return null;v
  if(g[kb.id]==null)return null;var p=[],c2=kb.id;while(c2){var k2=netz.map[c2];p.unshift({x:k2.x,y:k2.y});c2=vor[c2]}p.unshift(a);p.push(b);return p};
 
 // ── Kamera, Leinwand, Eingabe ──
-var cv=null,g0=null,rahmen=null,kartEl=null,messEl=null,opt={},cam={x:W/2,y:H/2,z:1},cw=0,ch=0,dpr=1,gestartet=false,sichtbar=true,raf=0,uhr=0,dreck=true,letzt=0,zmin=.2,zmax=3;
+var cv=null,g0=null,rahmen=null,kartEl=null,messEl=null,opt={},cam={x:W/2,y:H/2,z:1},cw=0,ch=0,dpr=1,gestartet=false,sichtbar=true,ruhend=false,beob=[],messUhr=0,raf=0,uhr=0,dreck=true,letzt=0,zmin=.2,zmax=3;
 var M={flaeche:0,boden:0,bilder:0,leben:0,figuren:0,arbeit:0,gesamt:0,max:0,bilderZahl:0,n:0,figurenZahl:0,lebenZahl:0};
 var RING=120,ring={flaeche:new Float32Array(RING),boden:new Float32Array(RING),bilder:new Float32Array(RING),leben:new Float32Array(RING),figuren:new Float32Array(RING),arbeit:new Float32Array(RING),gesamt:new Float32Array(RING)},ri=0,rn=0;
 L4.mess=M;
@@ -129,7 +134,7 @@ function grenzen(){if(!cw)return;zmin=Math.min(cw/W,ch/H)*.95;cam.z=Math.max(zmi
  cam.x=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,cam.x));cam.y=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,cam.y))}
 function neu(){dreck=true;planen()}
 L4.neuZeichnen=neu;
-function laeuft(){return gestartet&&sichtbar&&!(root.document&&root.document.hidden)}
+function laeuft(){return gestartet&&sichtbar&&!ruhend&&!(root.document&&root.document.hidden)}
 function planen(){if(!raf&&laeuft()&&root.requestAnimationFrame)raf=root.requestAnimationFrame(bild)}
 function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();dpr=Math.min(2,root.devicePixelRatio||1);cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));
  var bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}grenzen();neu()}
@@ -141,7 +146,7 @@ L4.fokus=function(z,zoom){var p=typeof z==='string'?(ortMap[z]?{x:ortMap[z].box.
  cam.x=p.x;cam.y=p.y;if(zoom)cam.z=zoom;grenzen();neu();return true};
 L4.anker=function(id){var o=ortMap[id];return o?{x:o.anker.x,y:o.anker.y}:null};
 L4.unten=function(id){var o=ortMap[id];if(!o||!o.unten)return false;var e=ereignis('ludus4:unten',id);if(!e.defaultPrevented)karte(id,true);return true};
-function ereignis(n,id){var e;try{e=new root.CustomEvent(n,{detail:{id:id},cancelable:true})}catch(x){e={type:n,detail:{id:id},defaultPrevented:false}}if(root.dispatchEvent)root.dispatchEvent(e);return e}
+function ereignis(n,id){var e,dt={id:id};if(o0.karte)dt.karte=o0.karte;n=EV+n.slice(n.indexOf(':'));try{e=new root.CustomEvent(n,{detail:dt,cancelable:true})}catch(x){e={type:n,detail:dt,defaultPrevented:false}}if(root.dispatchEvent)root.dispatchEvent(e);return e}
 
 // Antippen: erst Figuren (vorderste zuerst), dann Orte (vorderste zuerst, Flächen zuletzt)
 L4.treffer=function(x,y){var best=null;for(var i=0;i<figuren.length;i++){var f=figuren[i];if(!f.tippen)continue;var bw=f.bw||MASS*.3,bh=f.bh||MASS*1.1;
@@ -240,26 +245,38 @@ function bild(ts){raf=0;if(!laeuft())return;var an=figuren.length+lebenL.length>
 function messen(m,arb,ges){ring.flaeche[ri]=m.fl;ring.boden[ri]=m.b;ring.bilder[ri]=m.bi;ring.leben[ri]=m.l;ring.figuren[ri]=m.f;ring.arbeit[ri]=arb;ring.gesamt[ri]=ges;ri=(ri+1)%RING;rn=Math.min(RING,rn+1);
  var k;for(k in ring){var a=ring[k],s=0;for(var i=0;i<rn;i++)s+=a[i];M[k]=s/rn}M.max=Math.max(M.max,ges);M.n++;M.bilderZahl=m.z;M.figurenZahl=figuren.length;M.lebenZahl=lebenL.length;M.letzt=ges}
 L4.messNeu=function(){rn=0;ri=0;M.max=0;M.n=0};
-function messAnzeige(){if(!messEl)return;messEl.hidden=false;setInterval(function(){if(!laeuft())return;
+function messAnzeige(){if(!messEl)return;messEl.hidden=false;messUhr=setInterval(function(){if(!laeuft())return;
  messEl.textContent='frame '+M.gesamt.toFixed(2)+' ms (max '+M.max.toFixed(1)+') · ground '+M.boden.toFixed(2)+' · images '+M.bilder.toFixed(2)+' ('+M.bilderZahl+') · life '+M.leben.toFixed(2)+' · figures '+M.figuren.toFixed(2)+' · redrawn '+Math.round(M.flaeche*100)+'% · prebake '+M.arbeit.toFixed(2)+' · '+(L4.speicher()/1048576).toFixed(1)+' MB'},500)}
 
-// ── Start: Abschnitt vor opts.vor (sonst ans Ende von main), CSS aus demselben Ordner ──
-var SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+// ── Start: Abschnitt vor opts.vor (sonst ans Ende von main), CSS aus demselben Ordner; mit opts.el (SL0) nur Rahmen und Leinwand darin ──
 L4.start=function(o){if(gestartet)return L4;opt=o||{};var d=root.document,basis=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
  if(!d.getElementById('l4Css')){var l=d.createElement('link');l.id='l4Css';l.rel='stylesheet';l.href=basis+'ludus.css'+(v?'?v='+v:'');d.head.appendChild(l)}
- var sec=d.createElement('section');sec.className='papier';sec.id='ludus4';
+ var sec;if(opt.el){sec=d.createElement('div');sec.className='l4rahmen '+(opt.klasse||'');sec.innerHTML='<canvas class="pixel l4cv" aria-label="'+ESC(opt.titel||'Map')+'"></canvas><div class="l4karte karte" hidden></div><div class="l4mess" hidden></div>';opt.el.appendChild(sec)}else{
+ sec=d.createElement('section');sec.className='papier';sec.id='ludus4';
  sec.innerHTML='<div class="kopf"><h2>'+ESC(opt.titel||'Your Ludus')+'</h2><span class="uhrKnoepfe"><button class="knopf klein" id="l4Raus" aria-label="Zoom out">−</button><button class="knopf klein" id="l4Rein" aria-label="Zoom in">+</button></span></div>'+
   '<div class="l4rahmen"><canvas id="l4Cv" class="pixel" aria-label="Your ludus"></canvas><div class="l4karte karte" hidden></div><div class="l4mess" hidden></div></div>';
  if(opt.vor&&opt.vor.parentNode)opt.vor.parentNode.insertBefore(sec,opt.vor);else(d.querySelector('main')||d.body).appendChild(sec);
- rahmen=sec;cv=sec.querySelector('#l4Cv');g0=cv.getContext('2d',{alpha:false});kartEl=sec.querySelector('.l4karte');messEl=sec.querySelector('.l4mess');
- sec.querySelector('#l4Raus').onclick=function(){L4.zoom(1/1.4)};sec.querySelector('#l4Rein').onclick=function(){L4.zoom(1.4)};
+ sec.querySelector('#l4Raus').onclick=function(){L4.zoom(1/1.4)};sec.querySelector('#l4Rein').onclick=function(){L4.zoom(1.4)}}
+ rahmen=sec;cv=sec.querySelector('canvas');g0=cv.getContext('2d',{alpha:false});kartEl=sec.querySelector('.l4karte');messEl=sec.querySelector('.l4mess');
  kartEl.addEventListener('click',function(e){var b=e.target;if(b.classList.contains('l4zu'))karteZu();else if(b.classList.contains('l4welt')&&opt.oeffneWelt){karteZu();opt.oeffneWelt()}else if(b.classList.contains('l4unten'))L4.unten(kartEl.dataset.id)});
  eingabe();
- if(root.ResizeObserver)new root.ResizeObserver(groesse).observe(cv);else root.addEventListener('resize',groesse);
- if(root.IntersectionObserver)new root.IntersectionObserver(function(es){sichtbar=es[es.length-1].isIntersecting;if(sichtbar)neu()}).observe(cv);
- d.addEventListener('visibilitychange',function(){if(!d.hidden)neu()});
+ if(root.ResizeObserver){var ro=new root.ResizeObserver(groesse);ro.observe(cv);beob.push(ro)}else root.addEventListener('resize',groesse);
+ if(root.IntersectionObserver){var io=new root.IntersectionObserver(function(es){sichtbar=es[es.length-1].isIntersecting;if(sichtbar)neu()});io.observe(cv);beob.push(io)}
+ d.addEventListener('visibilitychange',sichtWechsel);
  gestartet=true;groesse();cam.z=opt.zoom||Math.max(zmin,Math.min(zmax,.55));if(opt.fokus)L4.fokus(opt.fokus);else{grenzen()}
  if(/[?&]sf=mess\b/.test(root.location&&root.location.search||''))messAnzeige();
  neu();return L4};
+function sichtWechsel(){if(!root.document.hidden)neu()}
 L4.laeuft=laeuft;
+// SL0: Stillstand (wie verborgene Seite: nichts gerechnet, nichts gezeichnet; Teile mit eigener Schleife fragen L4.laeuft), Ende mit Freigabe, Leinwand für Eingaben
+L4.ruhe=function(an){ruhend=!!an;if(!ruhend)neu();return ruhend};
+L4._cv=function(){return cv};
+L4.ende=function(){gestartet=false;if(raf&&root.cancelAnimationFrame)root.cancelAnimationFrame(raf);raf=0;clearTimeout(uhr);clearInterval(messUhr);
+ beob.forEach(function(b){b.disconnect()});beob=[];if(root.document)root.document.removeEventListener('visibilitychange',sichtWechsel);
+ kacheln.forEach(function(k){if(k.c){k.c.width=k.c.height=0;k.c=null}k.fertig=0});
+ bilder.forEach(function(b){if(b._eigen&&b.img){b.img.width=b.img.height=0;b.img=null}});schlange.length=0;
+ if(cv){cv.width=cv.height=0}if(rahmen&&rahmen.parentNode&&opt.el)rahmen.parentNode.removeChild(rahmen);cv=g0=rahmen=kartEl=messEl=null;return true};
+return L4}
+var L4=root.L4=machen({});
+L4.neu=function(o){return machen(o||{})};   // SL0: weitere Instanz (Karten unter Tage); L4 bleibt die erste
 })(typeof self!=='undefined'?self:this);

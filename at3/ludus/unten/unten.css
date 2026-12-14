@@ -1,0 +1,10 @@
+/* WAS DIE DATEI TUT: Spielfeld 4.0, Karten unter Tage (SPIELFELD2_FAHRPLAN.md, SL0): Deckblatt über dem Spielfeld, Kopfzeile mit Up und Zoom, Abblende 0,3 s. Farben aus spiel.css (Rattenpergament). */
+#ludus4 .l4u{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--nacht);border:3px solid var(--rand);z-index:3}
+#ludus4 .l4u-kopf{display:flex;align-items:center;gap:6px;padding:4px 6px;background:var(--papier);border-bottom:3px solid var(--rand);min-height:40px}
+#ludus4 .l4u-titel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinte)}
+#ludus4 .l4u-schild{color:var(--tinte2)}
+#ludus4 .l4u-feld{position:relative;flex:1;min-height:0}
+#ludus4 .l4u-rahmen{position:absolute;inset:0;margin:0}
+#ludus4 .l4u-rahmen .l4cv{display:block;width:100%;height:100%;background:#0b0908;touch-action:none;cursor:grab;image-rendering:pixelated}
+#ludus4 .l4u-blende{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .15s linear;z-index:4}
+#ludus4 .l4u-blende.an{opacity:1;pointer-events:auto}

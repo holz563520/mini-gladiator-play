@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='bab99679', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='07f06d5c', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1088,7 +1088,43 @@ var BESL=null, BESW=false, AR2B_AUS=/[?&]ar2b=0/.test(location.search);
 var AR2C_AUS=/[?&]ar2c=0/.test(location.search);
 function skript(src,glob){return new Promise(function(ok,no){if(window[glob])return ok();var s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
 // SF0 Spielfeld 4.0 (SPIELFELD_FAHRPLAN.md), seit SF9 (Freigabe Thomas 14.12.2026) die Startansicht von AT3: ohne Schalter werden ludus/kern.js und ludus/orte.js geladen, danach (SF2) die Teile boden, haeuser-ost, haeuser-west (SF5: plan, leute), soweit vorhanden (fehlt einer, wird er übersprungen); das Feld steht vor der Weltkarte, das Tor zur Welt führt zu ihr. Mit ?ludus4=0 bleibt AT3 wie vorher (ohne Spielfeld).
-function ludus4Laden(){if(/[?&]ludus4=0\b/.test(location.search))return;skript('ludus/kern.js','L4').then(function(){return skript('ludus/orte.js','L4ORTE')}).then(function(){return['boden','haeuser-ost','haeuser-west','plan','gespraeche','leute','schmiede','npc','leben','tippen'].reduce(function(p,n){return p.then(function(){return skript('ludus/'+n+'.js','L4_'+n).catch(function(){})})},Promise.resolve())}).then(function(){window.L4.start({vor:$('welt'),fokus:'courtyard',oeffneWelt:function(){$('welt').scrollIntoView({block:'start',behavior:'smooth'})}})}).catch(function(e){console.warn('Spielfeld 4.0:',e)})}
+function ludus4Laden(){if(/[?&]ludus4=0\b/.test(location.search))return;skript('ludus/kern.js','L4').then(function(){return skript('ludus/orte.js','L4ORTE')}).then(function(){return['boden','haeuser-ost','haeuser-west','plan','gespraeche','leute','schmiede','npc','leben','missionen','tippen','bogner-laden'].reduce(function(p,n){return p.then(function(){return skript('ludus/'+n+'.js','L4_'+n).catch(function(){})})},Promise.resolve())}).then(function(){window.L4.start({vor:$('welt'),fokus:'courtyard',oeffneWelt:function(){$('welt').scrollIntoView({block:'start',behavior:'smooth'})}})}).then(function(){if(!/[?&]sl0=0\b/.test(location.search))return skript('ludus/unten/kern.js','L4U').then(function(){return skript('ludus/unten/bausteine.js','L4UBAU')})}).catch(function(e){console.warn('Spielfeld 4.0:',e)})}   // SL0: Karten unter Tage (ludus/unten/), Notausschalter ?sl0=0
+// SL2 Missionstafel am Tor (ludus/missionen.js, SPIELFELD2_FAHRPLAN.md): Go öffnet nur vorhandene Abläufe: Weltkarte, nächstes passendes Ziel zur Heimat (Park), dann
+// „Deal with it“ an Karawane (Traffic an) oder Außenposten, Stadtansicht (Haus, Besuch, fremde Arena ab Größe 5), Hundefang-Karren, Fallen, Beastmaster. Keine neuen Regeln. ?sl2=0 aus
+var SL2_AUS=/[?&]sl2=0\b/.test(location.search);
+function l4Lage(){var G=GLAD,per=G&&G.per||{},n=0,weg={},w=0,id;for(id in per)if(per[id])n++;
+ [G&&G.ang,G&&G.fa].forEach(function(A){(A&&A.zug||[]).forEach(function(z){(z.ids||[]).forEach(function(i){if(per[i]&&!weg[i]){weg[i]=1;w++}})})});
+ var fa=G&&G.fa&&!G.fa.aus?{zug:(G.fa.zug||[]).length,max:G.fa.maxz|0}:null;
+ return{karte:!!(KARTE&&KERN&&!SL2_AUS),glad:n,frei:Math.max(0,n-w),weg:w,hunde:G&&G.zw?G.zw.length:null,fa:fa,
+  aus:{'raid-caravan':ZIEL_AUS||!(KARTE&&KARTE.verkehrListe&&KARTE.verkehrGeht),'raid-outpost':ZIEL_AUS,'raid-house':DWI_AUS||LEUTE_AUS,'catch-dogs':FANG_AUS,'set-traps':WF_AUS,'hunt-beasts':BM_AUS,
+   'foreign-arena':FA_AUS||LEUTE_AUS||!fa,'visit-town':LEUTE_AUS}}}
+function l4Orte(h,lod,gmin){var R=8192;return KARTE.frage('namen',{lod:lod,x0:h.x-R,x1:h.x+R,y0:Math.max(0,h.y-R),y1:h.y+R}).then(function(a){var L=(a&&a.namen||[]).filter(function(e){return e[3]>=gmin});
+ L.sort(function(p,q){return Math.hypot(p[1]-h.x,p[2]-h.y)-Math.hypot(q[1]-h.x,q[2]-h.y)});return L})}
+function l4Stadt(k){return KARTE.frage('stadt',{k:k}).then(function(a){return a&&a.ort||null})}
+function l4Mission(art){var L=l4Lage(),M=window.AT3SPIEL,info=function(s){$('weltInfo').textContent=s},T=function(k){var X=window.L4MISSION&&window.L4MISSION.texte();return X&&X.unterwegs&&X.unterwegs[k]||k},
+  ende=function(r){r.art=art;M.mission=r;if(r.ok){if($('weltInfo').textContent===T('sucht'))info(T('los'))}else if(r.warum&&T(r.warum)!==r.warum)info(T(r.warum));return r};
+ if(!L.karte||L.aus[art])return Promise.resolve(ende({ok:false,warum:L.karte?'aus':'karte'}));
+ var h=mpParks()[0]||null;M.mission={art:art,phase:'sucht'};info(T('sucht'));try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}if(h)KARTE.zeigeAuf(h.x,h.y);
+ var zwArg=function(){return{el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:info,zwinger:zwListe,zurueck:zwingerKarte,angetippt:function(t){if(t!==undefined)M.angetippt=t;return M.angetippt}}},
+  zeigeKarte=function(){try{$('karte').scrollIntoView({block:'nearest'})}catch(x){}};
+ var p;
+ if(art==='catch-dogs')p=DWI_O.laden().then(function(){return skript('hundfang.js','AT3HUNDFANG')}).then(function(){return window.AT3HUNDFANG.laden(holeJson)}).then(function(){fangOeffnen();zeigeKarte();return{ok:true}});
+ else if(art==='set-traps')p=DWI_O.laden().then(function(){return skript('wildfang.js','AT3WILDFANG')}).then(function(){return window.AT3WILDFANG.laden(holeJson)}).then(function(){window.AT3WILDFANG.brett(zwArg());zeigeKarte();return{ok:true}});
+ else if(art==='hunt-beasts')p=DWI_O.laden().then(function(){return skript('hundfang.js','AT3HUNDFANG')}).then(function(){return skript('beastmaster.js','AT3BEAST')}).then(function(){return window.AT3BEAST.laden(holeJson)}).then(function(){window.AT3BEAST._ui.sel=-1;window.AT3BEAST.brett(zwArg());zeigeKarte();return{ok:true}});
+ else if(!h)p=Promise.resolve({ok:false,warum:'keineStadt'});
+ else if(art==='raid-caravan'){var k=$('verkehrKnopf');if(!VERKEHR&&k&&!k.hidden&&!k.dataset.aus)k.click();
+  p=new Promise(function(ok){var n=0;(function such(){var V2=KARTE.verkehrListe();if(!V2.length&&++n<16)return setTimeout(such,250);
+   V2.sort(function(a,b){return Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)});V2=V2.slice(0,8);var i=0;
+   (function pruef(){if(i>=V2.length)return ok({ok:false,warum:'keineKarawane'});var v=V2[i++];KERN.verkehrInfo(v.platz,v.kenn).then(function(a){
+    if(!a||a.p!==3||a.soldaten||a.probe||a.heim==null)return pruef();if(a.x!=null)KARTE.zeigeAuf(a.x,a.y);verkehrKarte(v);
+    skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){window.AT3ANGRIFFZIEL.oeffneKarawane(zielO(),a)});ok({ok:true,ziel:{platz:v.platz,heim:a.heim}})},pruef)})()})()})}
+ else if(art==='raid-outpost')p=Promise.all([l4Orte(h,4,2),ortLaden()]).then(function(x){var L2=x[0].slice(0,6),OD=x[1],i=0;return new Promise(function(ok){(function pruef(){if(i>=L2.length)return ok({ok:false,warum:'keinPosten'});
+   l4Stadt(L2[i++][0]).then(function(r){var O=window.AT3ORTE,AP=window.AT3POSTEN;if(!r||!O||!AP||AP.AUS||!r.umg)return pruef();var b0=O.bilanz(WSEED,r.g0!=null&&r.g0!==r.g?Object.assign({},r,{g:r.g0}):r,OD),
+    PO=AP.posten(WSEED,b0,r.umg,OD,r.punkt,r.fremd);if(!PO||!PO.length)return pruef();var onm=b0.roh&&b0.roh.name||'';if(r.punkt)KARTE.zeigeAuf(r.punkt[0],r.punkt[1]);info(O.voll(b0,t));
+    skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){window.AT3ANGRIFFZIEL.oeffnePosten(zielO(),{k:r.k,ort:onm,liste:PO,namen:PO.map(function(q){return AP.name(q,onm,t)})})});ok({ok:true,ziel:{k:r.k,posten:PO.length}})},pruef)})()})});
+ else p=l4Orte(h,art==='foreign-arena'?6:4,art==='foreign-arena'?5:2).then(function(L2){if(!L2.length)return{ok:false,warum:art==='foreign-arena'?'keineArena':'keineStadt'};
+   return l4Stadt(L2[0][0]).then(function(r){if(!r)return{ok:false,warum:'keineStadt'};if(r.punkt)KARTE.zeigeAuf(r.punkt[0],r.punkt[1]);stadtKarte(r,null,null,true);return{ok:true,ziel:{k:r.k,g:r.g}}})});
+ return p.then(ende,function(e){console.warn('Mission:',e);return ende({ok:false,warum:String(e&&e.message||e)})})}
 // AR4: Sitzplätze je Art der Anlage (Great Amphitheatre: arena-sitze-amphitheater.js, erst geladen, wenn dort Zuschauer sind)
 function besArenaPflegen(){if(AR2B_AUS||!KARTE||!KARTE.besucherArena)return;var A=GLAD&&GLAD.arena,B=A&&A.gross&&A.anlage&&A.bes;if(!B){if(besArenaPflegen.an){besArenaPflegen.an=false;KARTE.besucherArena(null)}return}
  var amphi=A.anlage.typ==='amphitheater'||A.anlage.typ==='amphiviertel',gl=amphi?'AT3SITZE_AMPHI':'AT3SITZE',rechteck=A.anlage.typ==='sandviertel'||A.anlage.typ==='amphiviertel';      // N12j2
@@ -1673,7 +1709,8 @@ window.AT3SPIEL={lwWild:function(d){lwWild(d)},t4Wild:function(d){t4Wild(d)},t4:
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  masterVorschlag:function(){return mpkVorschlag()},masterHolen:function(){mpkHolen()},      // N12d2c1: Anschlussstelle nächste Stufe für N12f/N12e3, Prüfhaken
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
- ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()}},      // SF8: Spielfeld 4.0 öffnet Sklavenmarkt und Medicus (ludus/tippen.js)
+ ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()},mission:function(a){return l4Mission(a)},missionLage:function(){return l4Lage()}},      // SL2: Missionstafel am Tor (ludus/missionen.js)
+      // SF8: Spielfeld 4.0 öffnet Sklavenmarkt und Medicus (ludus/tippen.js)
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};
 
 Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJson('kartei/objekte.json'),holeJson('kartei/budgets.json'),holeJson('spiel-budgets.json')])

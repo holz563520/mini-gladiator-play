@@ -1,0 +1,39 @@
+{
+ "_info": "SL2 Missionstafel am Tor (SPIELFELD2_FAHRPLAN.md): alle Texte der Tafel, englisch, Vorschläge (Regel 11). Platzhalter in geschweiften Klammern.",
+ "ort": {"name": "Mission Board", "sub": "Work for the expendable", "sign": "Opportunities! Survival Not Included."},
+ "kopf": "Mission Board",
+ "kreide": "Chalk underneath: “Back by supper (mostly).”",
+ "gruppen": {"raids": "Raids", "beasts": "Beasts", "arenas": "Arenas & Towns"},
+ "arten": {
+  "raid-caravan": {"name": "Rob a Caravan", "text": "Merchants carry goods. Briefly. Turns on Traffic and points you at the nearest caravan."},
+  "raid-outpost": {"name": "Raid an Outpost", "text": "Farms, mines and lonely huts near home. Lonely is the point."},
+  "raid-house": {"name": "Break into a House", "text": "Every town has doors. Opens the nearest town: pick a house or a person, then Deal with it."},
+  "catch-dogs": {"name": "Catch Stray Dogs", "text": "Septimus Rabies rents you the cart. The bites are free."},
+  "set-traps": {"name": "Set Traps", "text": "Mamercus Snare’s traps. Whatever steps in is yours, legally speaking."},
+  "hunt-beasts": {"name": "Hunt Beasts", "text": "Varro Fang leads the hunt: wolves, strays, lions. Bring spare gladiators."},
+  "foreign-arena": {"name": "Away Fixture", "text": "Fight in someone else’s arena (towns of size 5 and up). Their sand, your blood."},
+  "visit-town": {"name": "Visit a Town", "text": "See who rules, who works and who might be worth kidnapping. Looking is free."}
+ },
+ "go": "Go",
+ "zu": "Close",
+ "ja": "Possible.",
+ "jaGlad": "Possible. {frei} of {n} gladiators at home.",
+ "jaHunde": "Possible. Kennel: {n} dogs.",
+ "jaFa": "Possible. Away fixtures on the road: {n} of {max}.",
+ "warum": {
+  "karte": "The world map is still being painted. The world can wait. Barely.",
+  "aus": "Closed by order of somebody important (switched off).",
+  "keineGlad": "No gladiators. Try buying some. Or patience.",
+  "alleWeg": "No free gladiators. All {n} are already out there. Try patience.",
+  "faVoll": "{n} away fixtures already on the road. The roads are full of your debts."
+ },
+ "unterwegs": {
+  "sucht": "Looking for something to ruin…",
+  "los": "Off you go. Mind the gods.",
+  "keineKarawane": "No caravan on the roads near home. Merchants can smell you. Pan the map with Traffic on, or try later.",
+  "keinPosten": "No outpost near home. Somebody got there first. Probably you.",
+  "keineStadt": "No town nearby. Lucky them.",
+  "keineArena": "No town with an arena (size 5 or more) near home. Fame will have to travel.",
+  "fehler": "Something broke on the way out: {e}"
+ }
+}
