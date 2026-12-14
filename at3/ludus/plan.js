@@ -10,6 +10,7 @@
 // Tagesablauf (Vorschlag, Regel 11): schlafen ~22–6 Uhr (Kaserne oder Ludus, fest je Gladiator), morgens Hof, vormittags und nachmittags Training
 // (Keller oder Sparren auf dem Hof) und dem Schmied zuschauen, mittags Bänke und Gespräche, abends reden, sitzen, schlendern. Schwer Verletzte (ruht) liegen beim Medicus,
 // Angeschlagene (hp < 70) gehen morgens und nachmittags zuerst zum Medicus, unter 50 trainieren sie nicht.
+// Gespräche (SF5 Nachtrag): alle() gibt Gesprächspaaren gp, gs, gk und wo mit (siehe gespraeche() unten), leute.js wählt damit aus gespraeche.js.
 // Kerne: reine Rechnung; läuft heute im Hauptkern (leute.js, nur bei neuem Abschnitt), kann unverändert im Weltkern laufen. Notausschalter ?sf5=0 (leute.js fragt nicht).
 (function(root){
 'use strict';
@@ -47,18 +48,30 @@ function lage(seed,id,z,uhr){z=z||{};seed|=0;id|=0;uhr=Math.max(0,Math.floor(zah
  return{ziel:ziel,tat:tat,ga:ga,pz:pz,gm:gm,bis:bis,slot:slot,drinnen:!!DRINNEN[tat]}}
 
 // Alle zusammen: Paare und Plätze verteilen (gleich auf jedem Gerät: Reihenfolge nach Streuzahl, nicht nach Liste)
-function alle(seed,liste,uhr){var aus={},slot=Math.floor(Math.max(0,uhr|0)/SLOT),i,j;
- var L=(liste||[]).map(function(e){return{id:e.id|0,l:lage(seed,e.id,e.z,uhr),h:streu(seed,e.id|0,slot*3+11)}}).sort(function(a,b){return a.h-b.h||a.id-b.id});
+function alle(seed,liste,uhr){var aus={},slot=Math.floor(Math.max(0,uhr|0)/SLOT),i,j,belegt={bank:[],olive:[],schmied:[]};
+ var L=(liste||[]).map(function(e){return{id:e.id|0,z:e.z||{},l:lage(seed,e.id,e.z,uhr),h:streu(seed,e.id|0,slot*3+11)}}).sort(function(a,b){return a.h-b.h||a.id-b.id});
  function rot(n,q){return n?streu(seed,slot,q)%n:0}
  ['sparren','reden'].forEach(function(t){var W=L.filter(function(e){return e.l.tat===t}),P=PLAETZE[t],o=rot(P.length,t==='reden'?5:6);
   for(i=0;i+1<W.length&&i/2<P.length;i+=2){var p=P[(o+i/2)%P.length];W[i].l.platz=p[0].slice();W[i].l.seite=0;W[i+1].l.platz=p[1].slice();W[i+1].l.seite=1;
    W[i].l.partner=W[i+1].id;W[i+1].l.partner=W[i].id;W[i].l.paar=W[i+1].l.paar=t+':'+((o+i/2)%P.length)}
   for(;i<W.length;i++){W[i].l.tat=t==='sparren'?'schmied':'sitzen';W[i].l.ziel=null}});
  ['schmied','sitzen','olive'].forEach(function(t){var W=L.filter(function(e){return e.l.tat===t&&!e.l.platz}),P=PLAETZE[t==='sitzen'?'bank':t],o=rot(P.length,t.length);
-  for(i=0;i<W.length;i++){if(i<P.length){var p=P[(o+i)%P.length];W[i].l.platz=p.slice();
+  for(i=0;i<W.length;i++){if(i<P.length){var p=P[(o+i)%P.length];W[i].l.platz=p.slice();belegt[t==='sitzen'?'bank':t][(o+i)%P.length]=W[i];
     W[i].l.seite=t==='schmied'?(p[0]<PLAETZE.schmiedX?0:1):t==='olive'?(p[0]<905?0:1):streu(seed,W[i].id,slot)&1}
    else{W[i].l.tat='schlendern';W[i].l.ziel='schlendern'}}});
+ gespraeche(L,belegt,Math.max(0,uhr|0)%TAG);
  for(j=0;j<L.length;j++)aus[L[j].id]=L[j].l;return aus}
+// Gesprächspaare (SF5 Nachtrag Gespräche): Sparren und Reden als Paar, dazu Nachbarn auf derselben Bank, am Olivenbaum und beim Schmied.
+// Je Paar gp (Partner), gs (0 = fängt an, 1 = antwortet), gk (Kennung des Paars) und wo (Topf in gespraeche.js): sparren bleibt sparren,
+// sonst verletzt (einer unter 70 Gesundheit), sonst nacht (ab 19:30), sonst die Lage (bank, olive, schmied) oder 'alle' beim Reden.
+var NACHBAR={bank:[[0,1],[2,3],[4,5]],olive:[[0,2],[1,3]],schmied:[[0,1],[1,2]]},SPAET=1170;
+function gespraeche(L,belegt,min){var i,e;function hp(e){return zahl(e.z.hp,100)}
+ function paar(a,b,grund){var wo=grund;if(grund!=='sparren'){if(hp(a)<70||hp(b)<70)wo='verletzt';else if(min>=SPAET)wo='nacht'}
+  var k='g'+Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);a.l.gp=b.id;a.l.gs=0;b.l.gp=a.id;b.l.gs=1;a.l.gk=b.l.gk=k;a.l.wo=b.l.wo=wo}
+ var ix={};for(i=0;i<L.length;i++)ix[L[i].id]=L[i];
+ for(i=0;i<L.length;i++){e=L[i];if(e.l.partner&&e.l.seite===0&&ix[e.l.partner])paar(e,ix[e.l.partner],e.l.tat==='sparren'?'sparren':'alle')}
+ for(var t in NACHBAR)NACHBAR[t].forEach(function(n){var a=belegt[t][n[0]],b=belegt[t][n[1]];if(!a||!b||a.l.gp||b.l.gp)return;
+  if(t==='bank'){a.l.seite=0;b.l.seite=1}paar(a,b,t)})}
 
 var A={lage:lage,alle:alle,PLAETZE:PLAETZE,SLOT:SLOT,TAG:TAG,streu:streu,uhrVonTick:function(tick){return Math.floor((tick||0)*TAG/12000)}};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.L4PLAN=A;

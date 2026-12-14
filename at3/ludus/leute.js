@@ -8,7 +8,8 @@
 // · Wie: Wege über das Wegnetz (L4.weg), Ecken abgerundet, unnötige erste/letzte Knoten weggelassen, wenn die Abkürzung frei ist; jede Figur hat ihre eigene Spur im Weg
 //   und schlingert leicht (Welle aus Kennung und Weg), weicht Entgegenkommenden und Stehenden seitlich aus; Gangart, Tempo, Wippen und Pausen (stehen, umschauen, staunen)
 //   aus gang.js (BW0). Tempo wie die 1.0-Figuren (nur Darstellung), die Spielzeit läuft wie in AT3. Paare beim Reden: englische Sprüche mit schwarzem Humor in Sprechblasen
-//   (vier vorgezeichnete Blasen als L4.leben 'oben', 4 Bilder je Sekunde, Bild nur beim Start eines Spruchs gezeichnet).
+//   (vorgezeichnete Blasen als L4.leben 'oben', 4 Bilder je Sekunde, Bild nur beim Start eines Spruchs gezeichnet).
+//   SF5 Nachtrag Gespräche (14.12.2026): 150 Gespräche aus gespraeche.js, je nach Lage (Sparren, Bank, Olivenbaum, Schmied, verletzt, nachts) aus plan.js, 6 Blasen.
 // · Antippen: Namenskarte mit Name, Zustand und dem, was er gerade tut.
 // · Kosten (Regel 5, 13): je Bild je Figur ein drawImage aus dem Streifen, Lage auf ganze Punkte; Rechnen nur Zahlen, keine Objekte je Bild (Wege nur bei neuem Ziel).
 //   Eigene Schleife nur, solange das Feld läuft; versteckte Seite = Stillstand, danach springen alle an ihr Ziel.
@@ -25,7 +26,8 @@ var HIER={schlafen:'is asleep. Allegedly.',medicus:'is with the Medicus. Pray fo
  reden:'is chatting. Morale is a rumour.',schlendern:'is strolling about, as if he had somewhere to be.'};
 var HIN={schlafen:'is heading to bed.',medicus:'is on his way to the Medicus.',keller:'is heading down to the cellar.',sparren:'is off to spar.',schmied:'is going to watch the smith.',
  sitzen:'is looking for a bench.',olive:'is drifting towards the olive tree.',reden:'is off to gossip.',schlendern:'is strolling about, as if he had somewhere to be.'};
-// Gespräche (eigene Texte, schwarzer Humor wie village-life.js in 1.0, englisch)
+// Gespräche: aus gespraeche.js (self.L4GESPRAECHE, 150 Stück, Auswahl nach Lage über das Feld wo aus plan.js), sonst diese alten 22 als Rückfall
+// (eigene Texte, schwarzer Humor wie village-life.js in 1.0, englisch)
 var SPRUCH=[['The Medicus says I’ll live.','He told the last three that too.'],['Who gets your bunk if you die?','Already sold it. Twice.'],
  ['The sign says “Rooms available”.','Always. Wonder why.'],['I’m saving up to buy my freedom.','On no wages? Bold strategy.'],
  ['They gave me a wooden sword.','Lucky. I got the splinters.'],['The gravedigger smiled at me.','He measures us while we sleep.'],
@@ -128,7 +130,8 @@ function laden(q){if(laedt)return;var fehlt=[];F.forEach(function(f,n){var e=q.p
 
 // ── Gespräche (Paare beim Reden) und Sprechblasen ──
 var gespr=new Map(),BL=[];
-function blasenAnlegen(){for(var i=0;i<4;i++)(function(i){var B={i:i,c:L4._leinwand(320,64),rect:{x:0,y:0,w:10,h:10},start:-1,ende:-1};BL.push(B);
+var NBL=6;
+function blasenAnlegen(){for(var i=0;i<NBL;i++)(function(i){var B={i:i,c:L4._leinwand(320,96),rect:{x:0,y:0,w:10,h:10},start:-1,ende:-1};BL.push(B);
  L4.leben({id:'sf5-blase-'+i,rect:B.rect,fps:4,ebene:'oben',male:function(g,tq){if(tq>=B.start&&tq<B.ende)g.drawImage(B.c,0,0,B.w2,B.h2,B.rect.x,B.rect.y,B.rect.w,B.rect.h)}})})(i)}
 function blase(f,text,t,dauer){var B=null;for(var i=0;i<BL.length;i++)if(BL[i].ende<=t-.6){B=BL[i];break}if(!B)return false;
  var g=B.c.getContext('2d'),S=2;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,B.c.width,B.c.height);g.font=(9*S)+'px "AT3 Text",monospace';
@@ -139,12 +142,26 @@ function blase(f,text,t,dauer){var B=null;for(var i=0;i<BL.length;i++)if(BL[i].e
  var tx=Math.round(bw/2)*S;g.fillStyle='#3a2616';g.fillRect(tx-3*S,bh*S-S,6*S,2*S);g.fillRect(tx-2*S,bh*S+S,4*S,2*S);g.fillRect(tx-S,bh*S+3*S,2*S,2*S);g.fillStyle='#f3e2b8';g.fillRect(tx-2*S,bh*S-2*S,4*S,2*S);g.fillRect(tx-S,bh*S,2*S,2*S);
  g.fillStyle='#2a1a10';g.textBaseline='top';g.textAlign='left';for(k=0;k<zl.length;k++)g.fillText(zl[k],5*S,(4+k*10)*S);
  var x=Math.round(f.x-bw/2),y=Math.round(f.fy-MASS-12-bh);B.rect.x=Math.max(2,Math.min(L4.W-bw-2,x));B.rect.y=Math.max(2,y);B.rect.w=bw;B.rect.h=bh+5;
+ // nicht über eine sichtbare Blase legen: so lange über die überschnittene schieben, bis frei (höchstens 6 Versuche, Blasen nah beieinander stapeln sich)
+ for(var v=0;v<6;v++){var hit=null;for(k=0;k<BL.length;k++){var O=BL[k];if(O===B||O.ende<=t)continue;var r=O.rect;
+   if(B.rect.x<r.x+r.w+2&&B.rect.x+B.rect.w+2>r.x&&B.rect.y<r.y+r.h+1&&B.rect.y+B.rect.h+1>r.y){hit=r;break}}
+  if(!hit)break;B.rect.y=hit.y-B.rect.h-1}
+ if(B.rect.y<2)B.rect.y=2;
  B.start=Math.ceil(t*4)/4;B.ende=B.start+Math.round(dauer*4)/4;return true}
+// Wer redet: Paare mit gp/gs aus plan.js (Sparren, Reden, Nachbarn auf Bank, am Olivenbaum, beim Schmied), beide angekommen. Je Paar abwechselnd ein Gespräch
+// aus dem Topf seiner Lage (wo) und eins aus 'alle'; je Topf ein Zähler für das ganze Feld, die Reihenfolge rechnet gespraeche.js aus Seed, Topf und Zähler.
+// So sagen auch zwei Paare nebeneinander nie dasselbe, und keins kommt doppelt, bevor alle des Topfs dran waren. Zeilen im Wechsel, Dauer nach Länge.
+var zaehl={},ALT=null;
+function topfGS(){if(root.L4GESPRAECHE)return root.L4GESPRAECHE;if(!ALT){var A=SPRUCH.map(function(z){return{wo:'alle',t:'alt',z:z}});ALT={LISTE:A,topf:function(w){return w==='alle'?A.map(function(x,i){return i}):[]},
+ nimm:function(seed,w,k){return A[(streu(seed,7,Math.floor(k/A.length))+k)%A.length]}}}return ALT}
+function naechstes(seed,G){var GS=topfGS(),w=G.wo&&G.wo!=='alle'&&!(G.k&1)&&GS.topf(G.wo).length?G.wo:'alle',c=zaehl[w]|0;zaehl[w]=c+1;G.k++;G.pool=w;return GS.nimm(seed,w,c)}
+function dauer(s){return Math.min(4.6,Math.max(2.6,1.8+s.length*.06))}
 function reden(t,seed){stempel++;
- for(var i=0;i<FA.length;i++){var f=FA[i],l=f.l;if(!l||l.tat!=='reden'||!l.paar||l.seite!==0||f.mode!=='da')continue;var p=F.get(l.partner);if(!p||p.mode!=='da'||!p.l||p.l.paar!==l.paar)continue;
-  var k=l.gk||(l.gk=l.paar+':'+f.id),G=gespr.get(k);if(!G){G={a:f,b:p,next:t+1+(streu(seed,f.id,l.slot)%30)/10,z:0,nr:streu(seed,f.id,l.slot*7)%SPRUCH.length,n:0};gespr.set(k,G)}
-  G.st=stempel;if(t<G.next)continue;var s=SPRUCH[G.nr];if(!blase(G.z?G.b:G.a,s[G.z],t,3.4)){G.next=t+.5;continue}
-  if(G.z===0){G.z=1;G.next=t+3.6}else{G.z=0;G.n++;G.nr=streu(seed,f.id,l.slot*7+G.n)%SPRUCH.length;G.next=t+8+(streu(seed,f.id,G.n)%80)/10}}
+ for(var i=0;i<FA.length;i++){var f=FA[i],l=f.l;if(!l||!l.gp||l.gs!==0||f.mode!=='da')continue;var p=F.get(l.gp);if(!p||p.mode!=='da'||!p.l||p.l.gp!==f.id)continue;
+  var k=l.gk+':'+(l.wo||''),G=gespr.get(k);if(!G){G={a:f,b:p,wo:l.wo||'alle',next:t+1+(streu(seed,f.id,l.slot)%30)/10,z:0,g:null,k:0,n:0};gespr.set(k,G)}
+  G.st=stempel;if(t<G.next)continue;if(!G.g){G.g=naechstes(seed,G);G.z=0}var s=G.g.z[G.z];if(!blase(G.z&1?G.b:G.a,s,t,dauer(s))){G.next=t+.5;continue}
+  G.letzt={t:t,text:s,wer:(G.z&1?G.b:G.a).id,pool:G.pool};
+  if(G.z+1<G.g.z.length){G.z++;G.next=t+dauer(s)+.2}else{G.n++;G.g=null;G.next=t+dauer(s)+7+(streu(seed,f.id,G.n)%80)/10}}
  if(gespr.size)gespr.forEach(function(G,k){if(G.st!==stempel)gespr.delete(k)})}
 
 // ── Bewegung je Bild ──
@@ -184,7 +201,7 @@ function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)
  if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var neu=q.per!==quelleAlt?abgleichen(q):false;quelleAlt=q.per;var slot=Math.floor(q.uhr/45);
   if(neu||slot!==slotAlt||lang){slotAlt=slot;var R=root.L4PLAN.alle(seed,liste,q.uhr);
    F.forEach(function(f,n){var l=R[n];if(!l)return;var key=l.tat+'|'+(l.ziel||'')+'|'+(l.platz?l.platz.join(','):'')+'|'+(l.paar||'');
-    if(key!==f.planKey||f.mode==='neu'||lang){var schlendernWeiter=!lang&&f.l&&f.l.tat==='schlendern'&&l.tat==='schlendern'&&f.mode==='weg';f.planKey=key;if(schlendernWeiter){f.l=l;return}ziehe(f,l,seed,lang||f.mode==='neu')}else f.l.slot=l.slot})}
+    if(key!==f.planKey||f.mode==='neu'||lang){var schlendernWeiter=!lang&&f.l&&f.l.tat==='schlendern'&&l.tat==='schlendern'&&f.mode==='weg';f.planKey=key;if(schlendernWeiter){f.l=l;return}ziehe(f,l,seed,lang||f.mode==='neu')}else{f.l.slot=l.slot;f.l.gp=l.gp;f.l.gs=l.gs;f.l.gk=l.gk;f.l.wo=l.wo;if(l.seite!=null&&l.seite!==f.l.seite){f.l.seite=l.seite;if(f.mode==='da')ausrichten(f)}}})}
   if(L4.laeuft())laden(q)}
  if(!FA.length){M.update=0;return}
  ausweichen(dt);var n=0;for(var i=0;i<FA.length;i++){var f=FA[i];if(!f.sicht)continue;schritt(f,dt,t,seed);f.fig.x=Math.round(f.x);f.fig.y=f.fig.fy=Math.round(f.fy)-(f.vor|0);n++}
@@ -208,5 +225,6 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
   weg:f.px?f.px.map(function(x,i){return[Math.round(x),Math.round(f.py[i])]}):null})});return a},
  karte:function(id){var f=F.get(id);if(f)karte(f)},
  bild:function(id){var f=F.get(id);return f?f.b:null},
+ gespraeche:function(){var a=[];gespr.forEach(function(G,k){a.push({paar:k,a:G.a.id,b:G.b.id,wo:G.wo,pool:G.pool,zeile:G.z,n:G.n,letzt:G.letzt||null})});return{paare:a,zaehl:JSON.parse(JSON.stringify(zaehl)),quelle:root.L4GESPRAECHE?'gespraeche.js':'alt'}},
  blasen:function(){return BL.map(function(B){return{x:B.rect.x,y:B.rect.y,w:B.rect.w,h:B.rect.h,start:B.start,ende:B.ende}})}};
 })(typeof self!=='undefined'?self:this);
