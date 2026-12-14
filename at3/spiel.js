@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2e5dece1', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ddff813e', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1088,7 +1088,7 @@ var BESL=null, BESW=false, AR2B_AUS=/[?&]ar2b=0/.test(location.search);
 var AR2C_AUS=/[?&]ar2c=0/.test(location.search);
 function skript(src,glob){return new Promise(function(ok,no){if(window[glob])return ok();var s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=function(){no(new Error(src))};document.head.appendChild(s)})}
 // SF0 Spielfeld 4.0 (SPIELFELD_FAHRPLAN.md): nur mit ?ludus4=1 werden ludus/kern.js und ludus/orte.js geladen, danach (SF2) die Teile boden, haeuser-ost, haeuser-west (SF5: plan, leute), soweit vorhanden (fehlt einer, wird er übersprungen); das Feld steht vor der Weltkarte, das Tor zur Welt führt zu ihr. Ohne Schalter bleibt AT3 wie heute.
-function ludus4Laden(){if(!/[?&]ludus4=1\b/.test(location.search))return;skript('ludus/kern.js','L4').then(function(){return skript('ludus/orte.js','L4ORTE')}).then(function(){return['boden','haeuser-ost','haeuser-west','plan','gespraeche','leute','schmiede','npc','leben'].reduce(function(p,n){return p.then(function(){return skript('ludus/'+n+'.js','L4_'+n).catch(function(){})})},Promise.resolve())}).then(function(){window.L4.start({vor:$('welt'),fokus:'courtyard',oeffneWelt:function(){$('welt').scrollIntoView({block:'start',behavior:'smooth'})}})}).catch(function(e){console.warn('Spielfeld 4.0:',e)})}
+function ludus4Laden(){if(!/[?&]ludus4=1\b/.test(location.search))return;skript('ludus/kern.js','L4').then(function(){return skript('ludus/orte.js','L4ORTE')}).then(function(){return['boden','haeuser-ost','haeuser-west','plan','gespraeche','leute','schmiede','npc','leben','tippen'].reduce(function(p,n){return p.then(function(){return skript('ludus/'+n+'.js','L4_'+n).catch(function(){})})},Promise.resolve())}).then(function(){window.L4.start({vor:$('welt'),fokus:'courtyard',oeffneWelt:function(){$('welt').scrollIntoView({block:'start',behavior:'smooth'})}})}).catch(function(e){console.warn('Spielfeld 4.0:',e)})}
 // AR4: Sitzplätze je Art der Anlage (Great Amphitheatre: arena-sitze-amphitheater.js, erst geladen, wenn dort Zuschauer sind)
 function besArenaPflegen(){if(AR2B_AUS||!KARTE||!KARTE.besucherArena)return;var A=GLAD&&GLAD.arena,B=A&&A.gross&&A.anlage&&A.bes;if(!B){if(besArenaPflegen.an){besArenaPflegen.an=false;KARTE.besucherArena(null)}return}
  var amphi=A.anlage.typ==='amphitheater'||A.anlage.typ==='amphiviertel',gl=amphi?'AT3SITZE_AMPHI':'AT3SITZE',rechteck=A.anlage.typ==='sandviertel'||A.anlage.typ==='amphiviertel';      // N12j2
@@ -1673,6 +1673,7 @@ window.AT3SPIEL={lwWild:function(d){lwWild(d)},t4Wild:function(d){t4Wild(d)},t4:
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  masterVorschlag:function(){return mpkVorschlag()},masterHolen:function(){mpkHolen()},      // N12d2c1: Anschlussstelle nächste Stufe für N12f/N12e3, Prüfhaken
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
+ ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()}},      // SF8: Spielfeld 4.0 öffnet Sklavenmarkt und Medicus (ludus/tippen.js)
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};
 
 Promise.all([holeJson('sprache/en.json'),holeJson('kartei/text-en.json'),holeJson('kartei/objekte.json'),holeJson('kartei/budgets.json'),holeJson('spiel-budgets.json')])

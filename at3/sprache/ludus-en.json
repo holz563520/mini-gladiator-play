@@ -1,0 +1,46 @@
+{
+ "_info": "Spielfeld 4.0, SF8 (SPIELFELD_FAHRPLAN.md): englische Texte für das Antippen im eigenen Ludus (at3/ludus/tippen.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0.",
+ "knopf": {
+  "unten": "Go down",
+  "welt": "To the world map",
+  "kauf": "Inspect today’s merchandise",
+  "heilung": "See the Medicus",
+  "waren": "Count the goods",
+  "ausruestung": "Weapons & armour",
+  "waffenkammer": "Open the armoury",
+  "haehne": "Look at the roosters"
+ },
+ "untenZu": "The way down is still boarded up. Someone will dig, eventually.",
+ "gesperrt": "Not now. Someone is explaining something important. Probably.",
+ "zu": {
+  "waren": "The goods ledger is still blank. Nothing to steal yet.",
+  "kauf": "The merchant has not arrived. Probably haggling over a corpse.",
+  "heilung": "The Medicus is out. Bring your own bandages."
+ },
+ "gladiatoren": {
+  "kopf": "{n} gladiators. For now.",
+  "kopf1": "One gladiator. Lonely, but cheap to feed.",
+  "leer": "Nobody lives here. The slave market opens every day.",
+  "hp": "{p}%",
+  "liegt": "bedridden",
+  "tippen": "Tap a name to find them."
+ },
+ "orte": {
+  "hall-of-dead": {"bald": "The priest keeps the register of the fallen. He is busy adding to it.", "unten": "The crypt is not dug yet. The dead are patient. It is their only virtue."},
+  "forge": {"bald": "The smith works on what the goods ledger lists. Shouting at him does not help, but it is free."},
+  "armoury": {"unten": "The vault is still being bricked up. The weapons will be safer than you."},
+  "bowyer": {"bald": "Orontes is still sorting arrows by sharpness. The shop opens later. Duck anyway."},
+  "beastrium": {"bald": "The cages are being re-wired. The last keeper found a gap. Briefly.", "unten": "The cage tunnels are flooded. Something down there is swimming."},
+  "training-cellar": {"bald": "Training is decided by the daily plan. The cellar just collects the sweat.", "unten": "The stairs are slippery. That is part of the training."},
+  "ludus": {"bald": "Rooms available. They always are."},
+  "barracks": {"unten": "The bunk cellar is boarded up. Nobody asked the rats."},
+  "medicus": {"offen": "He is in. Bring coin and a strong stomach."},
+  "courtyard": {"bald": "Benches, an old olive tree and a notice board nobody reads. Loiter freely."},
+  "troop-yard": {"bald": "Squads march from the world map. The table here is for losing them on paper first."},
+  "slave-market": {"offen": "Fresh stock every day. Freshness not guaranteed.", "bald": "No merchant today. The podium waits, like everything here."},
+  "warehouse": {"bald": "Inventory: everything but hope."},
+  "market-stall": {"bald": "The stall sells what the fallen no longer need. Business opens with the market rules."},
+  "gate": {"bald": "Missions start out there. So do most funerals."},
+  "chicken-woman": {"bald": "She is somewhere on the paths. Follow the clucking."}
+ }
+}
