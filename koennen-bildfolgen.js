@@ -26,6 +26,19 @@
 // Nur Grafik, kein Kampfzufall, keine Spielstand-Daten. Im Spiel NICHT geladen (Einschalten erst KS15). Haken: eine Zeile
 // „KS13“ in arena.js (drawBattleActor); ohne diese Datei oder mit on=false wirkungslos.
 // Schnittstelle: M.skillFrames.on, .P (Stellgrößen), .stats(), .reset(), .mark (Bildfolgen-Figuren markieren, nur Prüfung).
+//
+// KS13b (14.12.2026): RUHIGE HALTUNGEN ALS SCHLEIFEN. Stehen (kampfbereit), Gehen, Kampfschritt, Seitschritt, Rückwärts (KS12,
+// koennen/kampfschritt.js) je Gladiator als kurze Bildfolge seiner Stufe, die immer wieder abgespielt wird. Voraussetzung (geprüft,
+// tools/ks13b-gleich.cjs): dieselbe Haltung sieht nur dann zweimal gleich aus, wenn keine Uhr mitspielt; darum schaltet diese Datei
+// in kampfschritt.js die Schleifenuhr ein (KS.step.P.loop): im Gehen bestimmt die Schritt-Phase (aus dem gelaufenen Weg) das Bild,
+// eine Schleife = zwei Doppelschritte (P.NC Bilder je Doppelschritt); im Stehen eine Schleife von ganzen Atemzügen (rund 3 s,
+// P.standFps Bilder je s). Füße rutschen nicht: im Gehen wird ein Bild an der Stelle gezeigt, an der der Körper in der Mitte seines
+// Bildes stand (Weg je Phase wird je Kämpfer gemessen), so bleibt der stehende Fuß genau am Boden; der Körper rückt dafür in kleinen
+// Schritten (Doppelschritt / P.NC) vor. Bilder werden aus einer flachen Kopie in der Mitte ihres Platzes gezeichnet (wie warmFigure).
+// Schlüssel: Gangart, Stufe, Ausführung, Zustand, Vorder-/Rückansicht, Erschöpfung (Viertel), Tempo (6-%-Stufen), dazu das Aussehen
+// (sigOf). Bisheriger Zeichner bleibt bei: Übergängen (Einblenden, Stufenwechsel, Gelenk-Glättung), gemischten Gangarten, Laufen,
+// Nachtrippeln, allem aus blocked() außer Gehen (Wunden erst KS14). Gilt auch über 60 Kämpfer (dort zeichnet arena.js sonst alles
+// direkt). Ersetzt für diese Figuren den Figuren-Zwischenspeicher (15–60 Hz) von arena.js. Grundeinstellung: Schleifen an, Schläge aus.
 // =====================================================================================================
 (()=>{
 const M=window.MG;if(!M||M.skillFrames)return;
@@ -46,7 +59,15 @@ const P={
  reuse:1.5,            // neu ablegen nur, wenn ein Bild voraussichtlich wiederkommt: mindestens so viele Bilder je Platz
                        // in diesem Schlag (Bildtakt) oder die Folge kam schon in einem früheren Schlag vor; sonst direkt
  rescale:.03,
- perStrike:1           // Bilder nur innerhalb desselben Schlags wiederverwenden (Befund KS13: derselbe Schlag sieht von Mal zu Mal anders aus)
+ perStrike:1,          // Bilder nur innerhalb desselben Schlags wiederverwenden (Befund KS13: derselbe Schlag sieht von Mal zu Mal anders aus)
+ strikes:0,            // Schlag-Bildfolgen (KS13); aus (Befund KS13: kein Gewinn)
+ // KS13b Schleifen
+ loops:1,              // ruhige Haltungen als Schleifen
+ NC:16,                // Bilder je Doppelschritt (eine Schleife im Gehen = 2 Doppelschritte)
+ standFps:12,          // Bilder je Sekunde im Stehen
+ vStep:.06,            // Tempo-Stufen für den Schlüssel (6 %)
+ pure:.98,             // Gangart muss so rein sein (sonst gemischt: bisheriger Zeichner)
+ loopNew:PHONE?3:6     // Neuanlagen von Schleifenbildern je Bild (alle Kämpfer zusammen)
 };
 const KINDS=new Set(['slash','thrust','overhead','spin']);
 // Bewegungsphase wie arena.js (strikePhase)
@@ -96,30 +117,39 @@ function cropOf(c,s,B,tipDx,tipDy){const k=B.k;let x0=-58*k,x1=58*k,y0=-112*k,y1
  if(tipDx!=null){x0=Math.min(x0,tipDx-14);x1=Math.max(x1,tipDx+14);y0=Math.min(y0,tipDy-14);y1=Math.max(y1,tipDy+14);}
  const X0=cl(Math.floor(B.AX+x0*s),0,B.W),X1=cl(Math.ceil(B.AX+x1*s),0,B.W),Y0=cl(Math.floor(B.AY+y0*s),0,B.H),Y1=cl(Math.ceil(B.AY+y1*s),0,B.H);
  return {X0,Y0,w:Math.max(1,X1-X0),h:Math.max(1,Y1-Y0)};}
-function capture(a,c,s,face,paint){const B=boxOf(c,s);
+function capture(a,c,s,face,paint,tight){const B=boxOf(c,s);
  if(!scratch)scratch=new OffscreenCanvas(B.W,B.H);if(scratch.width<B.W||scratch.height<B.H){scratch.width=Math.max(scratch.width,B.W);scratch.height=Math.max(scratch.height,B.H);}
  const q=scratch.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,scratch.width,scratch.height);q.imageSmoothingEnabled=false;
  q.setTransform(s,0,0,s,B.AX-s*c.x,B.AY-s*c.y);
  paint(q,c);
  const tip=c.weaponTipX!==undefined&&c.weaponTipY!==undefined&&Number.isFinite(c.weaponTipX)?[c.weaponTipX-c.x,c.weaponTipY-c.y]:null;
- const C=cropOf(c,s,B,tip?.[0],tip?.[1]);if(!room(C.w*C.h))return null;
+ const C=cropOf(c,s,B,tip?.[0],tip?.[1]);if(tight)shrink(q,C);if(!room(C.w*C.h))return null;
  if(!crop)crop=new OffscreenCanvas(C.w,C.h);else{crop.width=C.w;crop.height=C.h;}
  const r=crop.getContext('2d');r.imageSmoothingEnabled=false;r.clearRect(0,0,C.w,C.h);r.drawImage(scratch,C.X0,C.Y0,C.w,C.h,0,0,C.w,C.h);
  const bmp=crop.transferToImageBitmap();pixels+=C.w*C.h;peak=Math.max(peak,pixels);
- return {bmp,w:C.w,h:C.h,ax:B.AX-C.X0,ay:B.AY-C.Y0,s,face,tip,contact:c.contactPoint,reach:c.reach,belt:c.belt};}
+ // Füße (Prüfung Fußrutschen): wo der Zeichner sie in diesem Bild hingesetzt hat, relativ zum Körper
+ let feet=null;if(tight&&M.gait?.anchor){const l=M.gait.anchor(c,'lf'),r=M.gait.anchor(c,'rf');if(l&&r)feet={l:[l.x-c.x,l.y-c.y],r:[r.x-c.x,r.y-c.y]};}
+ return {bmp,w:C.w,h:C.h,ax:B.AX-C.X0,ay:B.AY-C.Y0,s,face,tip,contact:c.contactPoint,reach:c.reach,belt:c.belt,feet};}
+
+// enger Zuschnitt auf die gezeichneten Bildpunkte (Schleifenbilder bleiben lange liegen)
+function shrink(q,C){if(C.w<2||C.h<2)return;const d=q.getImageData(C.X0,C.Y0,C.w,C.h).data,W=C.w;let x0=W,x1=-1,y0=C.h,y1=-1;
+ for(let y=0;y<C.h;y++){let r=y*W*4+3;for(let x=0;x<W;x++,r+=4)if(d[r]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}}
+ if(x1<0){C.w=C.h=1;return;}C.X0+=x0;C.Y0+=y0;C.w=x1-x0+1;C.h=y1-y0+1;}
 
 // ---------------------------------------------------------------- Zeichnen (aus drawBattleActor, Zeile KS13 in arena.js)
 function draw(a,ctx,time,paint){
- F.paint=paint;const KS=M.skillMoves,b=S.battle;if(!F.on||!KS?.active||!b||!OC||typeof document==='undefined')return false;
+ F.paint=paint;const KS=M.skillMoves,b=S.battle;a._sfNow=time;if(KS?.step)KS.step.P.loop=F.on&&P.loops&&KS.active?1:0;
+ if(!F.on||!KS?.active||!b||!OC||typeof document==='undefined')return false;
  if(b!==battle){reset();battle=b;}
- if(frameT!==time){frameT=time;frameNew=0;prepDone=false;const now=pn();const g=(now-frameWall)/1000;if(g>0&&g<.5)frameGap+=(g-frameGap)*.2;frameWall=now;}
+ if(frameT!==time){frameT=time;frameNew=0;loopNew=0;prepDone=false;const now=pn();const g=(now-frameWall)/1000;if(g>0&&g<.5)frameGap+=(g-frameGap)*.2;frameWall=now;}
+ track(a);
  const kind=KS.kindOf(a);
  // eigener Schlagzähler (wie track in koennen-stufen.js); zwischen zwei Schlägen auch den Merker von KS.pose zurücksetzen
  // (sonst bliebe ein Schlag ohne Ausholen unerkannt, wenn ruhige Bilder nur kopiert werden)
  const T=a._sfT||(a._sfT={prev:'',n:0});
- if(!(a.wind>0)&&!(a.swing>0)){T.prev='';if(a._ks)a._ks.prev='';return false;}
+ if(!(a.wind>0)&&!(a.swing>0)){T.prev='';if(a._ks)a._ks.prev='';return P.loops?loopDraw(a,ctx,time,paint):false;}
  const ph=a.wind>0?'w':'s',fresh=ph==='w'&&T.prev!=='w'||ph==='s'&&T.prev==='';if(fresh)T.n++;T.prev=ph;
- if(!KINDS.has(kind))return false;
+ if(!P.strikes||!KINDS.has(kind))return false;
  if(b.cinematic||b.verdictCamera||ctx.globalAlpha!==1)return why('kamera');
  const m=ctx.getTransform?.(),s=m?.a;if(!m||m.b||m.c||!(s>0)||Math.abs(m.d-s)>1e-9)return why('kamera');
  const w=M.weapon(a);if(!w||w.ammo)return why('Fernwaffe');
@@ -162,6 +192,70 @@ function put(a,ctx,f,s,face){const X=Math.round(a.x*s)/s,Y=Math.round(a.y*s)/s;
  if(f.face===face)ctx.drawImage(f.bmp,X-f.ax/s,Y-f.ay/s,f.w/s,f.h/s);
  else{ctx.save();ctx.translate(X,0);ctx.scale(-1,1);ctx.drawImage(f.bmp,-f.ax/s,Y-f.ay/s,f.w/s,f.h/s);ctx.restore();}
  if(F.mark){ctx.save();ctx.fillStyle=f.face===face?'#2fd46a':'#2fa7d4';ctx.fillRect(X-2/s,Y+4/s,4/s,4/s);ctx.restore();}}
+
+// ---------------------------------------------------------------- KS13b Schleifen der ruhigen Haltungen
+let loopNew=0;
+const LS={copies:0,paints:0,near:0,direct:0,tCopy:0,tPaint:0,why:{}};const lwhy=k=>{LS.why[k]=(LS.why[k]||0)+1;return false;};
+// Weg je Schritt-Phase messen (im Spiel 0,16 je Einheit, mit gangarten.js je Gangart anders): dφ/dWeg und Richtung, geglättet
+function track(a){const m=a._sfMv||(a._sfMv={x:a.x,y:a.y,p:a.phase||0,r:0,ux:0,uy:0});const dx=a.x-m.x,dy=a.y-m.y,d=Math.hypot(dx,dy),dp=(a.phase||0)-m.p;
+ if(d>.02&&dp>1e-4&&dp<2){const r=dp/d;m.r=m.r?m.r+(r-m.r)*.3:r;m.ux=dx/d;m.uy=dy/d;}else if(d>8||dp<0||dp>=2)m.r=0;m.x=a.x;m.y=a.y;m.p=a.phase||0;}
+// ruhig genug? (wie blocked(), Gehen erlaubt)
+function calm(a){const g=a.g;if(g.dead||a.down||a.fallTimer>0||a.kneeTimer>0)return 'liegt';if(a.hit>0||a.hitFlash>0||a.blockFlash>0)return 'getroffen';
+ if(a.rex||a.lion||a.hahn||a.dog||a.bodyView||a.lift||a.lieWarp||a.splitPiece||g.bisected||a.grabbedBy||a.rearFinish||a.pierceContact||a.draggedBy)return 'sonder';
+ if(M.fallFx?.busy?.(a))return 'sturz';
+ if((M.woundCare?.(a)?.count||0)>0||M.legImpairment?.(g,'l')||M.legImpairment?.(g,'r')||a.dressings&&Object.keys(a.dressings).length)return 'wunde';
+ if(a.stagger>0||a.daze>.05)return 'taumelt';return '';}
+// Gelenk-Glättung von arena.js (a._sm) holt gerade einen Sprung auf: dann bisheriger Zeichner
+function smoothing(a){const S2=a._sm;if(!S2||!S2.c)return false;const now=S2.now;for(const k in S2.c){const c=S2.c[k];if((c.o||c.ox||c.oy)&&(now-c.t0)/.034<=7)return true;}return false;}
+const wrapD=(x,p)=>((x%p)+p*1.5)%p-p/2;
+function loopDraw(a,ctx,time,paint){const KS=M.skillMoves,SP=KS.step,b=S.battle;if(!SP)return false;
+ // billige Prüfungen zuerst (die meisten Kämpfer schlagen, laufen, blocken: dann sofort der bisherige Weg)
+ if(!SP.P.loop||a.moveSpeed>1.5&&a.gaitW&&!a.gaitOff&&((a.gaitW.jog||0)+(a.gaitW.sprint||0))>.02)return lwhy('läuft');
+ const w=M.weapon(a);if(!w)return lwhy('ohne Waffe');
+ const St=SP.sState(a,w);if(!St)return lwhy('andere Bewegung');
+ if(St.k<.999||St.Cp&&St.u<1)return lwhy('Übergang');
+ if(St.run>.02||St.mv&&St.best<P.pure)return lwhy('gemischt');
+ if(b.cinematic||b.verdictCamera||ctx.globalAlpha!==1)return lwhy('kamera');
+ const m=ctx.getTransform?.(),s=m?.a;if(!m||m.b||m.c||!(s>0)||Math.abs(m.d-s)>1e-9)return lwhy('kamera');
+ const x=calm(a);if(x)return lwhy(x);if(b.leaders?.includes(a.id))return lwhy('Anführer');
+ if(smoothing(a))return lwhy('Glättung');
+ const L=St.L;if(!L)return false;SP.look(St,a,w);if(L.shuf)return lwhy('Nachtrippeln');
+ const C=St.C,f=SP.fatOf(a),fq=Math.round(f*4),v=St.mv?(a.gaitSpeed??a.moveSpeed??0):0,vb=St.mv?Math.round(Math.log(Math.max(1,v))/Math.log(1+P.vStep)):0;
+ const N=L.mv?2*P.NC:Math.max(8,Math.round(L.Tl*P.standFps)),i=Math.min(N-1,Math.floor(L.th/(Math.PI*2)*N));
+ const t0=pn();let e=actors.get(a.id);const sg=sigOf(a);
+ if(!e){e={sig:sg,s,seqs:new Map()};actors.set(a.id,e);}else if(e.sig!==sg||Math.abs(s/e.s-1)>P.rescale){freeActor(e);e.sig=sg;e.s=s;}
+ const back=Math.sin(a.a||0)<-.42,face=Math.cos(a.a||0)>=0?1:-1;
+ const key='L|'+L.mode+'|'+C.lv+'|'+C.sub+'|'+a.state+'|'+(back?'b':'f')+'|'+fq+'.'+L.sq+'|'+vb+'|'+(a.gaitForward??'')+'|'+(a.gaitDepth??'');
+ let seq=e.seqs.get(key);if(!seq||seq.dead){seq={key,lv:C.lv,frames:[],n:0,actor:a.id,loop:true,N};e.seqs.set(key,seq);}
+ lru.delete(seq);lru.set(seq,1);
+ // Mitte des Platzes: Winkel in der Schleife, daraus Phase bzw. Uhr der Kopie
+ let thi=(i+.5)/N*Math.PI*2,dth=wrapD(L.th-thi,Math.PI*2);
+ let f0=seq.frames[i];
+ if(!f0&&loopNew>=P.loopNew){// Neuanlagen voll: nächstes vorhandenes Bild (höchstens 2 Plätze daneben), sonst direkt mit der Schleifenuhr
+  for(const d of [1,-1,2,-2]){const j=(i+d+N)%N;if(seq.frames[j]){f0=seq.frames[j];LS.near++;i=j;thi=(j+.5)/N*Math.PI*2;dth=wrapD(L.th-thi,Math.PI*2);break;}}
+  if(!f0){const tau=(L.th/(Math.PI*2))*L.Tl,n0=a._sfNow;a._sfTime=tau;a._sfNow=tau;try{paint(ctx,a);}finally{a._sfTime=undefined;a._sfNow=n0;}LS.direct++;lwhy('Neuanlagen voll');return true;}}
+ if(!f0){
+  const c=loopCopy(a,St,L,dth,v,vb);let fr=null;try{fr=capture(a,c,s,face,paint,true);}catch(err){F.lastError=err;}
+  if(!fr)return lwhy('Speicher voll');seq.frames[i]=fr;loopNew++;LS.paints++;LS.tPaint+=pn()-t0;f0=fr;}
+ else LS.copies++;
+ // Lage: im Gehen dort, wo der Körper in der Mitte des Bildes stand (stehender Fuß bleibt am Boden)
+ let ox=0,oy=0;const mv=a._sfMv;if(L.mv&&mv?.r>0){const dph=dth*2,dd=dph/mv.r;if(Math.abs(dd)<12){ox=-mv.ux*dd;oy=-mv.uy*dd;}}
+ const mir=f0.face!==face;if(f0.tip){a.weaponTipX=a.x+ox+(mir?-f0.tip[0]:f0.tip[0]);a.weaponTipY=a.y+oy+f0.tip[1];}a.reach=f0.reach;a.belt=f0.belt;a.contactPoint=null;
+ if(F.verify)checkLoop(a,St,L,dth,v,vb,f0,s,face,paint,key,i,ox,oy);
+ putAt(ctx,f0,s,face,a.x+ox,a.y+oy);LS.tCopy+=pn()-t0;a._sfLoopAt={x:a.x+ox,y:a.y+oy,key,i,feet:f0.feet&&{l:[a.x+ox+(mir?-f0.feet.l[0]:f0.feet.l[0]),a.y+oy+f0.feet.l[1]],r:[a.x+ox+(mir?-f0.feet.r[0]:f0.feet.r[0]),a.y+oy+f0.feet.r[1]]}};return true;}
+// flache Kopie in der Mitte des Platzes (Tempo der Tempo-Stufe, ohne Glättung, ohne Nachtrippeln)
+function loopCopy(a,St,L,dth,v,vb){const c={...a};for(const k in a){const x=a[k];if(k.charCodeAt(0)===95&&x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype)c[k]={...x};}
+ delete c._sm;c.weaponTipX=undefined;c.weaponTipY=undefined;c.contactPoint=null;c._sfLoopFrame=1;
+ // feste Figurenuhr des Bildes (arena.js zeichnet damit Atmen, Blinzeln usw.; Zeile KS13 in arena.js): Stelle in der Schleife
+ const tau=((L.th-dth)/(Math.PI*2))*L.Tl;c._sfNow=c._sfTime=tau;/* innerhalb einer Schleife (0 … Tl): arena.js atmet mit der genauen Anstrengung, ein großer Versatz machte kleine Unterschiede zu zufälligen Atemlagen */c.animationClock=undefined;
+ if(L.mv){c.phase=(a.phase||0)-dth*2;if(v>0){const vq=Math.pow(1+P.vStep,vb),k=vq/v;if(a.gaitSpeed!=null)c.gaitSpeed=a.gaitSpeed*k;c.moveSpeed=(a.moveSpeed||0)*k;if(a.gaitStride!=null)c.gaitStride=a.gaitStride*k;}}
+ if(c._ksSchritt)c._ksSchritt.key=null;return c;}
+function putAt(ctx,f,s,face,x,y){const X=Math.round(x*s)/s,Y=Math.round(y*s)/s;
+ if(f.face===face)ctx.drawImage(f.bmp,X-f.ax/s,Y-f.ay/s,f.w/s,f.h/s);
+ else{ctx.save();ctx.translate(X,0);ctx.scale(-1,1);ctx.drawImage(f.bmp,-f.ax/s,Y-f.ay/s,f.w/s,f.h/s);ctx.restore();}
+ if(F.mark){ctx.save();ctx.fillStyle=f.face===face?'#e0c23a':'#d47a2f';ctx.fillRect(X-2/s,Y+4/s,4/s,4/s);ctx.restore();}}
+// Prüfung: Bild aus der Schleife gegen den bisherigen Zeichner, mit dem jetzigen Zustand des Kämpfers in die Mitte des Platzes gesetzt
+function checkLoop(a,St,L,dth,v,vb,f,s,face,paint,key,i,ox,oy){const c=loopCopy(a,St,L,dth,v,vb);c.x=a.x+ox;c.y=a.y+oy;check(c,f,s,face,paint,key,i);}
 
 // ---------------------------------------------------------------- Prüfung (nur Werkzeuge/Tests, F.verify): Bild aus der Folge gegen den bisherigen
 // Zeichner im selben Augenblick (gleicher Zustand des Kämpfers). Zählt abweichende Bildpunkte, merkt die stärksten Fälle als Bild.
@@ -207,22 +301,26 @@ hook();
 // ---------------------------------------------------------------- Könnensstufen-Editor: eigenes kleines Feld (nur wenn die Seite es hat)
 function panel(){if(typeof document==='undefined')return;const live=document.getElementById('live');if(!live||document.getElementById('sfPanel'))return;
  const box=document.createElement('div');box.className='panel';box.id='sfPanel';
- box.innerHTML='<h3>Fertige Bildfolgen (KS13)</h3><label>Bildfolgen benutzen <input type="checkbox" id="sfOn"></label><label>aus Bildfolgen markieren <input type="checkbox" id="sfMark"></label><div class="live" id="sfLive"></div><div class="note">Grün = Bild aus der Folge, blau = gespiegelt. Schläge mit Stufen (Hieb, Stich, Überkopf, Wirbel); um den Treffer, nach Treffern und Blocks, beim Gehen, mit Wunden zeichnet der bisherige Zeichner.</div>';
+ box.innerHTML='<h3>Fertige Bildfolgen (KS13, KS13b)</h3><label>Bildfolgen benutzen <input type="checkbox" id="sfOn"></label><label>ruhige Haltungen als Schleifen (KS13b) <input type="checkbox" id="sfLoops"></label><label>Schläge (KS13, Prüfstand) <input type="checkbox" id="sfStrikes"></label><label>aus Bildfolgen markieren <input type="checkbox" id="sfMark"></label><div class="live" id="sfLive"></div><div class="note">Gelb = Bild aus einer Schleife (orange gespiegelt), grün/blau = Schlag-Bildfolge. Schleifen: Stehen, Gehen, Kampfschritt, Seitschritt, Rückwärts (KS12) je Stufe, Takt aus der Schritt-Phase; bei Übergängen, gemischten Gangarten, Laufen, Wunden, Treffern, Nachtrippeln zeichnet der bisherige Zeichner.</div>';
  const host=live.closest('.panel');host.parentNode.insertBefore(box,host.nextSibling);
- const on=document.getElementById('sfOn'),mk=document.getElementById('sfMark');on.checked=F.on;mk.checked=F.mark;
+ const on=document.getElementById('sfOn'),lp=document.getElementById('sfLoops'),sk=document.getElementById('sfStrikes'),mk=document.getElementById('sfMark');on.checked=F.on;lp.checked=!!P.loops;sk.checked=!!P.strikes;mk.checked=F.mark;
  on.onchange=()=>{F.on=on.checked;reset();F.resetStats();};mk.onchange=()=>{F.mark=mk.checked;};
- setInterval(()=>{const x=F.stats();document.getElementById('sfLive').textContent=F.on?`${x.frames} Bilder in ${x.seqs} Folgen (${x.actors} Kämpfer) · ${x.mb} von ${x.limitMb} MB · aus Folgen ${x.copies}, neu ${x.paints}, vorbereitet ${x.prepared} · Anteil ${Math.round(x.hitRate*100)} %`:'aus (bisheriger Zeichner)';},500);}
+ lp.onchange=()=>{P.loops=lp.checked?1:0;F.on=F.on;reset();F.resetStats();};sk.onchange=()=>{P.strikes=sk.checked?1:0;reset();F.resetStats();};
+ setInterval(()=>{const x=F.stats(),l=x.loops;document.getElementById('sfLive').textContent=F.on?`${x.frames} Bilder in ${x.seqs} Folgen (${x.actors} Kämpfer) · ${x.mb} von ${x.limitMb} MB · Schleifen: aus Schleifen ${l.copies}, neu ${l.paints}, Nachbarbild ${l.near}, direkt ${l.direct} · Anteil ${Math.round(l.hitRate*100)} %`+(P.strikes?` · Schläge: aus Folgen ${x.copies}, neu ${x.paints}`:''):'aus (bisheriger Zeichner)';},500);}
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',panel);else panel();}
 
 const F=M.skillFrames={P,on:false,mark:false,draw,reset,hook,strikePhase,
  stats:()=>({on:F.on,actors:actors.size,seqs:lru.size,frames:[...lru.keys()].reduce((n,q)=>n+q.frames.filter(Boolean).length,0),pixels,mb:+(pixels*4/1048576).toFixed(1),peakMb:+(peak*4/1048576).toFixed(1),limitMb:P.limitMB,
+  loops:{copies:LS.copies,paints:LS.paints,near:LS.near,direct:LS.direct,msCopy:+LS.tCopy.toFixed(1),msPaint:+LS.tPaint.toFixed(1),hitRate:LS.copies+LS.paints?+(LS.copies/(LS.copies+LS.paints)).toFixed(3):0,why:{...LS.why},seqs:[...lru.keys()].filter(q=>q.loop).length},
   copies:st.copies,paints:st.paints,prepared:st.prepared,direct:st.direct,mirrored:st.mirrored,evicted:st.evicted,skipsNew:st.skipsNew,
   hitRate:st.copies+st.paints?+(st.copies/(st.copies+st.paints)).toFixed(3):0,msCopy:+st.tCopy.toFixed(1),msPaint:+st.tPaint.toFixed(1),msPrep:+st.tPrep.toFixed(1),why:{...st.why},ext:{...extSrc}}),
  verify:false,verifyStats:()=>({tipMean:V.tip.length?+(V.tip.reduce((x,y)=>x+y,0)/V.tip.length).toFixed(2):0,tip95:V.tip.length?+[...V.tip].sort((x,y)=>x-y)[Math.floor(V.tip.length*.95)].toFixed(2):0,tipMax:V.tip.length?+Math.max(...V.tip).toFixed(2):0,n:V.n,mean:V.n?+(V.sum/V.n).toFixed(4):0,max:+V.max.toFixed(4),hist:[...V.hist],worst:V.worst.map(w=>({r:+w.r.toFixed(3),td:+(w.td||0).toFixed(1),key:w.key,i:w.i,face:w.face}))}),
  verifyImages:async()=>{const out=[];for(const w of V.worst){const b=await w.D.convertToBlob();out.push({r:w.r,key:w.key,i:w.i,face:w.face,url:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);})});}return out;},
  verifyReset(){V.n=V.sum=V.max=0;V.worst=[];V.tip=[];V.hist=[0,0,0,0,0];},
- resetStats(){for(const k of ['copies','paints','direct','prepared','evicted','skipsNew','mirrored','tCopy','tPaint','tPrep'])st[k]=0;st.why={};peak=pixels;},
+ resetStats(){for(const k of ['copies','paints','direct','prepared','evicted','skipsNew','mirrored','tCopy','tPaint','tPrep'])st[k]=0;st.why={};LS.copies=LS.paints=LS.near=LS.direct=LS.tCopy=LS.tPaint=0;LS.why={};peak=pixels;},
  // nur für Tests: Folgen eines Kämpfers
  seqsOf:id=>{const e=actors.get(id);return e?[...e.seqs.values()].map(q=>({key:q.key,lv:q.lv,frames:q.frames.map(f=>f?{w:f.w,h:f.h,face:f.face}:null)})):[];},
- frameOf:(id,key,i)=>actors.get(id)?.seqs.get(key)?.frames[i]||null};
+ frameOf:(id,key,i)=>actors.get(id)?.seqs.get(key)?.frames[i]||null,loopStats:()=>({...LS,why:{...LS.why}}),_loopCopy:loopCopy};
+// an/aus schaltet auch die Schleifenuhr in kampfschritt.js (sonst bliebe sie nach dem Ausschalten an)
+{let on=false;Object.defineProperty(F,'on',{get:()=>on,set:v=>{on=!!v;const SP=M.skillMoves?.step;if(SP)SP.P.loop=on&&P.loops&&M.skillMoves.active?1:0;},enumerable:true});}
 })();

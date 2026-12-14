@@ -18,11 +18,17 @@
 // Höhe des schwingenden Fußes, feste Versätze der Füße, die Fußneigung (Ferse hebt sich, Spitze bleibt) und den Körper.
 // Treffer bleibt genau: im Ausholen blendet alles bis 40 % aus, im Schlag, Block, Ausweichen, Tritt, Schildstoß, Sturz,
 // Taumeln usw. ist nichts aktiv; danach weich wieder ein (0,35 s).
+// KS13b (Schleifenuhr, nur mit P.loop, gesetzt von koennen-bildfolgen.js): damit dieselbe ruhige Haltung immer gleich aussieht
+// und als kurze Bildfolgen-Schleife wiederverwendet werden kann, ersetzt die Schritt-Phase die Uhr: im Gehen läuft alles, was
+// sonst nach der Uhr schwingt (Atmen, Zittern, Stolpern), im Takt von zwei Doppelschritten (Frequenzen auf ganze Vielfache
+// gerundet), im Stehen in einer festen Schleife von rund 3 s (ganze Atemzüge). Dasselbe gilt für das Atmen, Wiegen und Zittern
+// aus arena.js (figureMotion nach Uhr): es wird hier gegen die Schleifenuhr getauscht (Erschöpfung in Vierteln). Das nervöse
+// Nachtrippeln bleibt nach der echten Uhr (nicht wiederholt) und wird nie in eine Schleife gelegt. Ohne P.loop wie bisher.
 // =====================================================================================================
 (()=>{const M=window.MG,KS=M?.skillMoves;if(!KS?.plug)return;const {cl,hash,pick,PI,adiff}=KS.lib;
 const TAU=PI*2,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x);},mix=(x,y,k)=>x+(y-x)*k;
 // Vorschläge (Regel 11): weiches Einblenden nach anderen Bewegungen (s), Ausblenden im Ausholen (Anteil), Stufenwechsel (s)
-const P={fadeIn:.35,windOut:.4,blend:.35};
+const P={fadeIn:.35,windOut:.4,blend:.35,loop:0,standT:3.2};
 const DIRN=['Stehen (kampfbereit)','Gehen','Kampfschritt vor','Seitschritt / Umkreisen','Rückwärts'],SUBN=['geduckt','aufrecht','federnd'];
 const MODES=['stand','walk','guard','side','back'];
 const OK=new Set(['idle','guard','move','circle','flank','retreat']);
@@ -45,7 +51,7 @@ function sState(a,w){
  const K=a._ksSchritt||(a._ksSchritt={n:0,cur:null,prev:null,tSw:-1e9,dom:-1,busyT:-1e9,key:null,st:null});
  const now=nowOf(a);
  if(!KS.applies(a,w,'step')||a.g?.dead||busy(a)){K.busyT=now;K.key=null;return K.st=null;}
- const key=now+'|'+(a.moveSpeed||0)+'|'+(a.phase||0)+'|'+(a.wind||0)+'|'+a._ksSub+'|'+a._ksLevel+'|'+a.state;
+ const key=now+'|'+(a.moveSpeed||0)+'|'+(a.phase||0)+'|'+(a.wind||0)+'|'+a._ksSub+'|'+a._ksLevel+'|'+a.state+'|'+P.loop+'|'+(a._sfNow??'');
  if(K.key===key)return K.st;K.key=key;
  const {W,mv,run}=weights(a);let dom=0,best=-1;MODES.forEach((m,i)=>{if(W[m]>best+.1){best=W[m];dom=i;}});
  if(K.dom!==dom&&(best>.55||!K.cur)||!K.cur||a._ksSub!=null&&K.cur&&a._ksSub!==K.cur.sub||a._ksLevel!=null&&K.cur&&KS.levelOf(a,'step')!==K.cur.base){
@@ -53,13 +59,26 @@ function sState(a,w){
  let k=sm((now-K.busyT)/P.fadeIn);
  if(a.wind>0){const wm=a.windMax||.3,el=cl(wm-a.wind,0,wm);k=sm((now-el-K.busyT)/P.fadeIn)*(1-sm(el/(wm*P.windOut)));}
  const u=K.prev?sm((now-K.tSw)/P.blend):1;
- return K.st={C:K.cur,Cp:K.prev,u,W,mv,run,k,now,ph:a.phase||0};}
+ const St={C:K.cur,Cp:K.prev,u,W,mv,run,k,now,ph:a.phase||0,dom:K.dom,best};St.L=loopOf(a,St);return K.st=St;}
+// ---------------------------------------------------------------- KS13b Schleifenuhr (nur P.loop)
+// th: Winkel in der Schleife (0 … 2π), Tl: Länge der Schleife in s (zum Runden der Frequenzen), ph: fester Versatz je Kämpfer
+// (statt des Zufalls je Wahl), shuf: Nachtrippeln läuft gerade (dann keine Schleife)
+const fatOf=a=>cl(Math.max((a.g?.fatigue||0)/100,1-(a.energy??100)/55),0,1);
+// Atemtakt von arena.js (breathing: 2,5 + Anstrengung · 6,5 rad/s), Anstrengung in 1/32; Schleife = ganze Atemzüge, damit die
+// Schleifenbilder im Stehen genau zur Figurenuhr passen (die Figurenuhr läuft dort weiter, Bild = Uhr modulo Schleifenlänge)
+function strainOf(a){const g=a.g;if(!g)return 0;const hurt=cl((100-(M.health?.(g)??100))/65,0,1),tired=cl(Math.max((g.fatigue||0)/100,1-(a.energy??100)/(65+(g.stats?.stamina||0)*1.15)),0,1);return Math.max(hurt,tired,(100-(g.blood??100))/85);}
+function loopOf(a,St){if(!P.loop)return null;const s=(St.C.lv-1)/9,ph=hash(((a.seed??a.index??0)*2654435761+977)|0)*TAU,sq=Math.round(cl(strainOf(a),0,1)*32),Tb=TAU/(2.5+sq/32*6.5);
+ if(St.mv){// eine Schleife = zwei Doppelschritte; die Figurenuhr der Schleifenbilder läuft in ganzen Atemzügen mit (leicht schneller oder langsamer atmen beim Gehen)
+  const m=MODES[St.dom]||'walk',Tn=2/cadOf(m==='stand'?'walk':m),Tl=Math.max(1,Math.round(Tn/Tb))*Tb,q=4*PI,th=(((St.ph%q)+q)%q)/2;return {th,Tl,ph,sq,mv:true,mode:m};}
+ const Tl=Math.max(1,Math.round(Math.max(P.standT,TAU/mix(5.8,2.4,s))/Tb))*Tb,clk=a._sfNow??St.now,th=TAU*((((clk/Tl)%1)+1)%1);return {th,Tl,ph,sq,mv:false,mode:'stand'};}
+// Winkel einer Schwingung mit Kreisfrequenz w (rad/s): mit Schleifenuhr ganzzahlig viele Schwingungen je Schleife
+const angL=(St,w)=>{const L=St.L;return L?Math.max(1,Math.round(w*L.Tl/TAU))*L.th:w*St.now;};
 
 // ---------------------------------------------------------------- Verlauf je Stufe, Gangart, Ausführung
 // Rückgabe je Einheit (wird mit k gewichtet): Körper (lift, lean, tilt, head, breath), Füße {x,y,toe}, Arme als Ziel
 // relativ zur Brust (mT/oT, mit Zugkraft mk/ok, unabhängig von der bisherigen Armhaltung) und Waffenwinkel an/ak.
 function lookOne(C,St,a,w){
- const s=(C.lv-1)/9,b=1-s,u=C.sub,lo=u===0?1:0,up=u===1?1+1.2*s:0,spr=u===2?1:0,now=St.now,ph=C.ph,W=St.W;
+ const s=(C.lv-1)/9,b=1-s,u=C.sub,lo=u===0?1:0,up=u===1?1+1.2*s:0,spr=u===2?1:0,now=St.now,L=St.L,ph=L?L.ph:C.ph,W=St.W;
  const R={lift:0,lean:0,tilt:0,head:0,breath:0,fl:{x:0,y:0,toe:0},fr:{x:0,y:0,toe:0},mT:{x:0,y:0},mk:0,oT:{x:0,y:0},ok:0,an:0,ak:0,jit:0};
  const add=(o,k)=>{for(const q of ['lift','lean','tilt','head','breath','mk','ok','ak','jit'])R[q]+=(o[q]||0)*k;
   for(const f of ['fl','fr'])for(const q of ['x','y','toe'])R[f][q]+=(o[f]?.[q]||0)*k;
@@ -70,13 +89,13 @@ function lookOne(C,St,a,w){
  // Hände (relativ zur Brust): Könner Waffenhand vor dem Bauch, freie Faust/Schild vorn; Anfänger Hand an der Hüfte, Schild sackt
  const MH={x:mix(7,14,s),y:mix(19,8,s)},OH=shield?{x:mix(5,15,s),y:mix(15,4,s)}:{x:mix(-5,10,s),y:mix(22,3,s)};
  // Atmen: Anfänger schnell und schwer (Schultern heben sich mit), Könner ruhig und tief
- const brR=mix(5.8,2.4,s),br=Math.sin(now*brR+ph);
+ const brR=mix(5.8,2.4,s),br=Math.sin(angL(St,brR)+ph);
  const arms=(dx,dy,ox,oy,mk=.8,ok=.75)=>({mT:{x:MH.x+dx,y:MH.y+dy},mk,oT:{x:OH.x+ox,y:OH.y+oy},ok,an:AN,ak:mix(.95,.8,s)});
  if(W.stand>0){// ---------- Stehen, kampfbereit
-  const sway=Math.sin(now*1.15+ph)*b,bz=Math.sin(now*TAU*mix(2.1,1.5,s)+ph*1.3);
+  const sway=Math.sin(angL(St,1.15)+ph)*b,bz=Math.sin(angL(St,TAU*mix(2.1,1.5,s))+ph*1.3);
   // nervöses Nachtrippeln der Anfänger: alle paar Sekunden hebt sich der vordere oder hintere Fuß kurz und setzt neu auf
-  const cyc=now*mix(.45,.18,s)+ph*.37,tc=((cyc%1)+1)%1,side=((Math.floor(cyc)%2)+2)%2,shuf=tc<.16&&b>.25?Math.sin(PI*tc/.16)*b:0;
-  const lift=mix(-1.6,3.8,s)+2.4*lo-1.4*up*(.4+.6*s)+spr*((.9+.6*s)*(.5+.5*bz)+1.2*b*Math.max(0,Math.sin(now*9.3+ph)))-.8*shuf;
+  const cyc=now*mix(.45,.18,s)+ph*.37,tc=((cyc%1)+1)%1,side=((Math.floor(cyc)%2)+2)%2,shuf=tc<.16&&b>.25&&!a._sfLoopFrame?Math.sin(PI*tc/.16)*b:0;if(L&&shuf>0)L.shuf=1;
+  const lift=mix(-1.6,3.8,s)+2.4*lo-1.4*up*(.4+.6*s)+spr*((.9+.6*s)*(.5+.5*bz)+1.2*b*Math.max(0,Math.sin(angL(St,9.3)+ph)))-.8*shuf;
   add({lift,lean:mix(-3.6,3,s)+1.8*lo-1.4*up+1.6*sway,tilt:.035*sway,head:1.5*b+.8*b*br,breath:1.3*b*br,
    fr:{x:-4*b+2*s+1.4*lo-.8*up+(side===0?1.8*shuf:0),y:side===0?-3*shuf:0,toe:spr*(.2*s+.05)+(side===0?-.18*shuf:0)},
    fl:{x:3.6*b-2*s-1.4*lo+.8*up+(side===1?-1.8*shuf:0),y:side===1?-2.6*shuf:0,toe:spr*(.2*s+.05)},
@@ -102,7 +121,7 @@ function lookOne(C,St,a,w){
   mode('side',{lift:mix(-1,4.5,s)+2*lo-1.2*up+bob(3)+spr*.8*sinP,lean:mix(-1.6,2.6,s)+1.4*lo-1*up,tilt:.04*b*Math.sin(St.ph),head:.7*b*(1+c2),breath:1*b*br,
    fr,fl,...arms(0,2.2*b*sinP,0,2*b*sinP),jit:.1*b});}
  if(W.back>0){// Rückwärts: Anfänger lehnen zurück und stolpern ab und zu (Schritt setzt zu spät auf, Arme fliegen); Könner bleiben vorgelehnt
-  const fr01=(((St.ph%PI)+PI)%PI)/PI,trip=hash(((a.seed|0)*131+step*7919+C.n*31)|0)<.45*b?Math.sin(PI*fr01)*b:0;
+  const fr01=(((St.ph%PI)+PI)%PI)/PI,trip=(L?((step%4)+4)%4===Math.floor(hash(((a.seed|0)*131+17)|0)*4)&&hash(((a.seed|0)*977+5)|0)<.9*b:hash(((a.seed|0)*131+step*7919+C.n*31)|0)<.45*b)?Math.sin(PI*fr01)*b:0;/* Schleife (KS13b): höchstens ein Stolpern je Schleife (zwei Doppelschritte) */
   mode('back',{lift:mix(-.8,3.8,s)+2*lo-1.2*up+bob(2.2)+2*trip+spr*.7*sinP,lean:mix(-4,2.6,s)+1.4*lo-1*up-3*trip,tilt:-.05*trip,head:.6*b*(1+c2)-1*trip,breath:1*b*br,
    fr:foot(pr,1,.5),fl:foot(pl,1,.5),...arms(-3*trip,2*b*sinP-6*trip,-5*trip,-9*trip),jit:.1*b});}
  return R;}
@@ -113,11 +132,21 @@ function look(St,a,w){const R=soft(lookOne(St.C,St,a,w),St.mv);if(!St.Cp||St.u>=
  for(const q of ['lift','lean','tilt','head','breath','mk','ok','an','ak','jit'])O[q]=m(Q[q],R[q]);
  for(const f of ['fl','fr'])for(const q of ['x','y','toe'])O[f][q]=m(Q[f][q],R[f][q]);for(const f of ['mT','oT'])for(const q of ['x','y'])O[f][q]=m(Q[f][q],R[f][q]);return O;}
 
+// ---------------------------------------------------------------- KS13b: Uhr-Anteile aus arena.js (figureMotion) gegen die Schleifenuhr tauschen
+// Gleiche Formeln wie figureMotion in arena.js (Wiegen im Stehen, Kopf und Atmen nach Erschöpfung, Zittern der Hand); die Uhr
+// dort ist a.animationClock ?? Figurenuhr (a._sfNow, gesetzt von koennen-bildfolgen.js je Bild). Erschöpfung in Vierteln.
+// Mit k gewichtet: blendet mit dem Kampfschritt aus (Ausholen) und ein, also ohne Sprung.
+function swapClock(a,m,St,k){const clock=a.animationClock??a._sfNow;if(clock==null)return;const f=fatOf(a),q=Math.round(f*4)/4,sd=a.seed??a.index??0;
+ if(!(a.moveSpeed>5))m.lean+=k*(Math.sin(angL(St,3.2)+sd)*.55*(1-q)-Math.sin(clock*3.2+sd)*.55*(1-f));
+ m.head+=k*(Math.sin(angL(St,4+q*3)+sd)*q*.6-Math.sin(clock*(4+f*3)+sd)*f*.6);
+ m.breath+=k*(Math.sin(angL(St,3+q*4)+sd)*(.25+q*.7)-Math.sin(clock*(3+f*4)+sd)*(.25+f*.7));
+ m.hand+=k*(Math.sin(angL(St,37)+sd*1.7)*q*.55-Math.sin(clock*37+sd*1.7)*f*.55);}
+
 // ---------------------------------------------------------------- Arme
 function poseStep(a,w,o,St,mainHand,offHand,weaponAngle){const L=look(St,a,w),k=St.k;if(k<1e-4)return null;
  const ch=o.chest||{x:0,y:-50},lh=w.hand==='l',mk=cl(L.mk,0,1)*k,ok=cl(L.ok,0,1)*k;
  const mh={x:mix(mainHand.x,ch.x+L.mT.x,mk),y:mix(mainHand.y,ch.y+L.mT.y,mk)},oh={x:mix(offHand.x,ch.x+L.oT.x,ok),y:mix(offHand.y,ch.y+L.oT.y,ok)};
- let ang=weaponAngle+adiff(L.an,weaponAngle)*cl(L.ak,0,1)*k+(Math.sin(St.now*8.3+St.C.ph)*.7+Math.sin(St.now*13.1+St.C.ph*2)*.3)*L.jit*k;
+ let ang=weaponAngle+adiff(L.an,weaponAngle)*cl(L.ak,0,1)*k+(Math.sin(angL(St,8.3)+(St.L?St.L.ph:St.C.ph))*.7+Math.sin(angL(St,13.1)+(St.L?St.L.ph:St.C.ph)*2)*.3)*L.jit*k;
  // Armlänge (Schultern wie arena.js), Spitze nie in den Boden, Klinge nie durch den Kopf
  const arm=(h,rx,ry)=>{const dx=h.x-rx,dy=h.y-ry,dd=Math.hypot(dx,dy);if(dd>27){h.x=rx+dx/dd*27;h.y=ry+dy/dd*27;}};
  arm(mh,ch.x+(lh?-9:9),ch.y+1);arm(oh,ch.x+(lh?9:-9),ch.y+1);
@@ -151,7 +180,7 @@ KS.plug('step',{
  // Stufe aus Gleichgewicht und Kampferfahrung, halb und halb (Empfehlung ohne Rückfrage; Fußarbeit hat keine eigene Technik)
  skill:a=>(a.g?.stats?.balance||0)*.5+(a.g?.stats?.experience||0)*.5,
  pose:(a,w,o,mh,oh,ang)=>{const St=sState(a,w);return St?poseStep(a,w,o,St,mh,oh,ang):null;},
- motion:(a,w,m)=>{const St=sState(a,w);if(!St||St.k<1e-4)return m;const L=look(St,a,w),k=St.k;m.lean+=L.lean*k;m.tilt+=L.tilt*k;m.head+=L.head*k;
+ motion:(a,w,m)=>{const St=sState(a,w);if(!St||St.k<1e-4)return m;const k=St.k;if(St.L&&m.enabled)swapClock(a,m,St,k);const L=look(St,a,w);m.lean+=L.lean*k;m.tilt+=L.tilt*k;m.head+=L.head*k;
   // Atmen: Könner beruhigen das bisherige Atmen, Anfänger atmen schwer dazu
   m.breath=m.breath*(1-.5*((St.C.lv-1)/9)*k)+L.breath*k;return m;},
  body:(a,w)=>{const St=sState(a,w);if(!St||St.k<1e-4)return null;const L=look(St,a,w),k=St.k,f=o=>({x:o.x*k,y:o.y*k,toe:o.toe*k});return {lift:L.lift*k,feet:{l:f(L.fl),r:f(L.fr)},level:St.C.lv,step:true};},
@@ -169,5 +198,5 @@ KS.plug('step',{
    o.log(`<span class="leise">Treffer ${a.team?'rechts':'links'}</span> ${H.txt} · Kampfzeit ${o.t.toFixed(2)} s · Schritt-Anteil beim Schlagenden <span class="${k<1e-6?'ok':'bad'}">${Math.round(k*100)} %</span>`);}}
 });
 // für Tests
-KS.step={sState,look,lookOne,weights,stepPose,walkAt,cadOf,speedOf,busy,P,DIRN,SUBN,MODES};
+KS.step={sState,look,lookOne,weights,stepPose,walkAt,cadOf,speedOf,busy,P,DIRN,SUBN,MODES,loopOf,fatOf,strainOf,angL};
 })();
