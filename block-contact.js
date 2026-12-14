@@ -13,6 +13,13 @@
 //   Kampfsound-Editor einstellbar). Keine Spielstand-Daten; Spielwürfel nur, wenn aktiv.
 // · Könnensstufen (KS5/KS6, nur Könnensstufen-Editor): Waffenblock und Schildblock fragen M.skillMoves.blockPose bzw.
 //   shieldPose nach Weg und Lösen je Stufe (im Kontakt unverändert); BC.demo stellt dort Blocks ohne Spielwürfel nach.
+// · KS6b (Thomas 14.12.2026, im Spiel bei jedem Schildblock, nur Grafik): Der Schild steht dort, wo arena.js ihn zeichnet
+//   (Armlänge 27 um die hintere Schulter, Trefferstelle Holz/Rand/Buckel). Die Klinge des Angreifers endet genau an dessen
+//   Rand: gesucht wird je Bild eine Lage (Hand höchstens auf Armlänge, Klinge möglichst so geneigt wie der Schlag), bei der
+//   nichts durch Schild, Rumpf oder Kopf des Verteidigers oder durchs eigene Gesicht läuft; bei kurzem Abstand Hand zurück
+//   oder Klinge steiler. Verglichen wird in der Zeichenfläche (beide Figuren genau so, wie sie gezeichnet werden). arena.js
+//   ruft BC.pose dafür auch beim schlagenden Angreifer auf (BC.ownsStrike), das Zielen auf den Körper (Gangarten) entfällt
+//   dann. Funken sitzen am Kontaktpunkt. Zeiten, Würfel, Treffer, Schaden unverändert (kein M.rng, kein Math.random).
 // =====================================================================================================
 (()=>{
 const M=window.MG;if(!M||M.blockContact)return;
@@ -109,7 +116,7 @@ function onBlock(a,b,w){
  if(outcome==='broken'&&!BC.rules.broken)outcome='clean';
  if(outcome==='bindable')outcome=BC.rules.bind&&canBind(a,b)&&M.rng()<BC.bindChance?'bind':'clean';
  res.outcome=outcome;pl.res=res;BC.stats.blocks++;
- const G=pl.G||mid(a,b);
+ const G=pl.K||pl.S||pl.G||mid(a,b);/* KS6b: Funken dort, wo die Klinge den gezeichneten Schild trifft */
  // Klang und Bild
  sound(res.snd,res.pitch,1);if(res.extra)sound(res.extra,1,.7);
  burst(G.x,G.y,res,a,b);
@@ -164,6 +171,65 @@ BC.step=(a,dt)=>{
  if(B.a===a.id){B.t+=dt;if(B.t>=B.dur)endBind(B);}
  return true;};
 
+// ---------------------------------------------------------------- KS6b: Klinge endet am gezeichneten Schildrand
+// Schildmaße wie gezeichnet (schild-art.js, sonst die bisherige Zeichnung in arena.js), in Figurmaß
+function shieldGeo(id){const R=['buckler','smallshield','roundshield'].includes(id),s=M.shieldArt?.on?.()&&M.shieldArt.size?.(id);
+ if(s)return{round:R,hw:s.hw,hh:s.hh};const z=id==='tower'?1.3:id==='buckler'?.65:id==='smallshield'?.82:1;return R?{round:true,hw:12*z,hh:12*z}:{round:false,hw:9*z,hh:14*z};}
+// Brust aus den Schultern (arena.js: Schultern = Brust ± 9, 1 tiefer; Kopf 16 über der Brust), Kopf mit Helm r 9, Rumpf bis zum Gürtel
+const chestOf=c=>{const S=c.shoulders;return S?{x:(S.l.x+S.r.x)/2,y:(S.l.y+S.r.y)/2-1}:{x:0,y:-50};};
+const headOf=ch=>({x:ch.x+1,y:ch.y-15,r:10.5})/* mit Helm */,bodyOf=ch=>[{x0:ch.x-13,x1:ch.x+13,y0:ch.y-8,y1:ch.y+3},{x0:ch.x-9,x1:ch.x+10,y0:ch.y+3,y1:-24}]/* Schulterstücke, Rumpf */;
+const aimCache=new Map();
+const mtx=Mx=>{/* Schlüssel auf ein halbes Bildpunkt genau: kleine Wackler rechnen nicht neu */const I=Mx.inverse();return{toW:L=>{const p=Mx.transformPoint(new DOMPoint(L.x,L.y));return{x:p.x,y:p.y};},toL:P=>{const p=I.transformPoint(new DOMPoint(P.x,P.y));return{x:p.x,y:p.y};},sx:Math.hypot(Mx.a,Mx.b)*Math.sign(Mx.a),sy:Math.hypot(Mx.c,Mx.d),k:[Mx.a,Mx.b,Mx.c,Mx.d].map(v=>Math.round(v*20)).join()+','+Math.round(Mx.e*2)+','+Math.round(Mx.f*2)};};
+// Lage der Figur genau so, wie arena.js sie gerade zeichnet (Zeichenfläche: Rückstoß, Wiegen, Ausfallschritt, Kippen sind darin);
+// beide Figuren in derselben Zeichenfläche verglichen. Sonst: zuletzt gezeichnete Lage (gangarten.js, a._aK), sonst Maßstab und Wippen.
+function scrOf(c){if(typeof DOMMatrix!=='function'||!c.ctx?.getTransform)return null;try{const f=mtx(c.ctx.getTransform());f.cv=c.ctx.canvas;return f;}catch{return null;}}
+function wldOf(a,c,toL,toW){const K=a._aK,tw=a._tipW;
+ if(typeof DOMMatrix==='function'&&K&&tw&&Math.abs(now()-tw.t)<.25&&Math.sign(K.a)===Math.sign(c.sx)){try{return mtx(new DOMMatrix().translate(a.x,a.y).multiply(K));}catch{}}
+ return{toW,toL,sx:c.sx,sy:c.sy,k:''};}
+function shieldAim(a,st,c,root,tipL,toL0,toW0,nat){const Fw=wldOf(a,c,toL0,toW0),Fs=scrOf(c),f=st.Sf,sp=Fs&&f?.s&&f.s.cv===Fs.cv?'s':'w',Fr=sp==='s'?Fs:Fw,fd=f?f[sp]:null,toL=Fr.toL;
+ const sid=st.sid,G=shieldGeo(sid),fsx=fd?fd.sx:Fr.sx,fsy=fd?fd.sy:Fr.sy,Cw=fd?fd.S:toW0(toL0(st.G)),ax=Math.abs(Fr.sx),ay=Fr.sy;
+ const Cin=fd?Cw:Fw.toW(toL0(st.G));const ch=chestOf(c),key=[sp,Math.round(ch.x*2),Math.round(ch.y*2),f?Math.round(f.ch.x*2)+','+Math.round(f.ch.y*2)+fd.k:0,Math.round(Cin.x*2),Math.round(Cin.y*2),Math.round(root.x*2),Math.round(root.y*2),Math.round(nat*10),Fr.k,sid,tipL].join();
+ const old=aimCache.get(a.id);if(old&&old.key===key){st.K=old.K;return old.v;}
+ const pv=old&&old.st===st&&now()-old.t<.12?old.v:null;/* Lage vom vorigen Bild: nicht zwischen zwei Lösungen springen */
+ const C=fd?toL(Cw):toL0(st.G),ex=G.hw*Math.abs(fsx)/ax,ey=G.hh*fsy/ay;
+ // Rand-Abstand (Figurmaß des Angreifers): <0 im Schild
+ const sd=P=>{const dx=(P.x-C.x)/ex,dy=(P.y-C.y)/ey;return G.round?(Math.hypot(dx,dy)-1)*Math.min(ex,ey):Math.max((Math.abs(dx)-1)*ex,(Math.abs(dy)-1)*ey);};
+ // Kopf und Rumpf des Verteidigers im Figurmaß des Angreifers
+ const D=fd?(L=>toL(fd.toW(L))):null;
+ let hd=null,bx=[];if(D){const HH=headOf(f.ch),h=D(HH);hd={x:h.x,y:h.y,r:HH.r*Math.abs(fd.sx)/ax};for(const BB of bodyOf(f.ch)){const p=D({x:BB.x0,y:BB.y0}),q=D({x:BB.x1,y:BB.y1});bx.push({x0:Math.min(p.x,q.x),x1:Math.max(p.x,q.x),y0:Math.min(p.y,q.y),y1:Math.max(p.y,q.y)});}}
+ const inBody=(P,m=0)=>!!hd&&(Math.hypot(P.x-hd.x,P.y-hd.y)<hd.r+m||bx.some(b=>P.x>b.x0-m&&P.x<b.x1+m&&P.y>b.y0-m&&P.y<b.y1+m));
+ const OWN=headOf(ch);// eigener Kopf (auch die Hand nicht ins Gesicht)
+ // Randpunkt in Schlagrichtung (vom Schultergelenk auf die Schildmitte): bevorzugtes Ziel
+ let ddx=C.x-root.x,ddy=C.y-root.y;const dd=Math.hypot(ddx,ddy)||1;ddx/=dd;ddy/=dd;
+ let s0=0,s1=dd;for(let i=0;i<22;i++){const m=(s0+s1)/2;if(sd({x:root.x+ddx*m,y:root.y+ddy*m})>0)s0=m;else s1=m;}
+ const P0={x:root.x+ddx*s0,y:root.y+ddy*s0};
+ const HT=(()=>{const r=cl(s0-tipL,0,26);return{x:root.x+ddx*r,y:root.y+ddy*r};})();
+ let best=null;const N=20,NA=26;
+ for(let pass=0;pass<2&&!best;pass++)for(let i=0;i<N;i++){const ph=i/N*TAU;let P;
+  if(G.round)P={x:C.x+Math.cos(ph)*ex,y:C.y+Math.sin(ph)*ey};else{const u=i/N*4,sx2=u<1?-1+2*u:u<2?1:u<3?1-2*(u-2):-1,sy2=u<1?-1:u<2?-1+2*(u-1):u<3?1:1-2*(u-3);P={x:C.x+sx2*ex,y:C.y+sy2*ey};}
+  const pBody=inBody(P,1.5)?1:0;
+  const far=(P.x-C.x)*(root.x-C.x)+(P.y-C.y)*(root.y-C.y)<0?40:0;/* Rand auf der Seite des Angreifers, nicht hinten herum */
+  for(let j=0;j<NA;j++){const th=-Math.PI+j/NA*TAU,ux=Math.cos(th),uy=Math.sin(th),H={x:P.x-ux*tipL,y:P.y-uy*tipL},r=Math.hypot(H.x-root.x,H.y-root.y);
+   let cost=pBody*1000+far+Math.hypot(P.x-P0.x,P.y-P0.y)*1.2+Math.hypot(H.x-HT.x,H.y-HT.y)*.8;
+   {const da=Math.abs(Math.atan2(Math.sin(th-nat),Math.cos(th-nat)));cost+=da*14;}
+   if(pv)cost+=Math.hypot(H.x-pv.H.x,H.y-pv.H.y)*1.5+Math.abs(Math.atan2(Math.sin(th-pv.aim),Math.cos(th-pv.aim)))*10;/* Klinge möglichst so geneigt wie der Schlag selbst (von oben bleibt von oben) */
+   if(H.y<ch.y-8)cost+=(ch.y-8-H.y)*3;/* Hand möglichst nicht über Schulterhöhe */if(Math.hypot(H.x-OWN.x,H.y-OWN.y)<OWN.r+5)cost+=120;/* Hand nicht vors eigene Gesicht */
+   if(r>26)continue;/* arena.js kürzt den Arm auf 27, dann säße die Spitze woanders */if(r<5)cost+=(5-r)*25;if(H.x<root.x)cost+=(root.x-H.x)*1.2+Math.max(0,root.x-18-H.x)*20;/* Hand zurücknehmen geht, aber nicht weit hinter die Schulter */if(H.y<-92||H.y>-16)cost+=60;if(ux<-.15)continue;/* nie nach hinten (sonst zeigt sie aufs eigene Gesicht) */
+   if(cost>=(best?best.cost:1e9))continue;
+   let bad=0;for(let k=0;k<=12;k++){const s=k/12,Q={x:H.x+ux*tipL*s,y:H.y+uy*tipL*s};if(s<.9&&sd(Q)<-1)bad+=1;/* durch den Schild (meist von einem Körper verdeckt) */if(hd&&Math.hypot(Q.x-hd.x,Q.y-hd.y)<hd.r)bad+=8;else if(inBody(Q,.5))bad+=4;/* über Kopf/Rumpf des Verteidigers */if(Math.hypot(Q.x-OWN.x,Q.y-OWN.y)<OWN.r)bad+=6;/* durchs eigene Gesicht */}
+   {const T={x:P.x,y:P.y};if(T.x>ch.x-13&&T.x<ch.x+13&&T.y>ch.y-8&&T.y<-26)bad+=2;}/* Spitze nicht auf dem eigenen Körper (sähe aus wie gegen sich selbst) */
+   if(bad&&!pass)continue;/* zuerst nur saubere Lagen: nichts durch Schild, Körper, Gesicht */cost+=bad*60;if(!best||cost<best.cost)best={cost,H,ux,uy,P};}}
+ if(!best){/* nichts erreichbar: zu weit (Hand auf Armlänge, Spitze endet vor dem Rand) oder Schild hinter der eigenen Schulter (Klinge steil vor dem Körper nach vorn unten) */
+  if(ddx>.2){const r=Math.min(26,Math.max(0,s0-tipL));best={H:{x:root.x+ddx*r,y:root.y+ddy*r},ux:ddx,uy:ddy,P:P0,cost:1e6};}
+  else{const H={x:root.x+8,y:root.y+10},u={x:.42,y:.91};best={H,ux:u.x,uy:u.y,P:{x:H.x+u.x*tipL,y:H.y+u.y*tipL},cost:1e6};}}
+ const H=best.H,aim=Math.atan2(best.uy,best.ux),rr=Math.hypot(H.x-root.x,H.y-root.y)||1;
+ // Abprallen: Spitze dreht von der Schildmitte weg
+ const tx=best.P.x-C.x,ty=best.P.y-C.y,away=(best.ux*ty-best.uy*tx)>0?-1:1;
+ // Prüfung einer Lage (Hand, Winkel): Klinge im Schild vor der Spitze, über Rumpf/Kopf des Verteidigers, durchs eigene Gesicht
+ const bad=(Hh,an)=>{const ux=Math.cos(an),uy=Math.sin(an);let n=0;for(let k=0;k<=12;k++){const s=k/12,Q={x:Hh.x+ux*tipL*s,y:Hh.y+uy*tipL*s};if(sd(Q)<-1.5&&s<.92)n+=2;if(inBody(Q))n++;if(Math.hypot(Q.x-OWN.x,Q.y-OWN.y)<OWN.r)n++;}return n;};
+ const v={H,aim,ux:(H.x-root.x)/rr,uy:(H.y-root.y)/rr,away,P:best.P,cost:best.cost,bad};
+ st.K=Fw.toW(best.P);aimCache.set(a.id,{key,v,K:st.K,st,t:now()});if(aimCache.size>64)aimCache.clear();return v;}
+
 // ---------------------------------------------------------------- 5. Pose (arena.js drawGladiator, vor limitArm)
 let lastBattle=null;
 BC.pose=(a,main,off,angle,c)=>{
@@ -206,7 +272,10 @@ BC.pose=(a,main,off,angle,c)=>{
      const Cc={...C};if(pl.done&&t>pl.tc){const k=Math.sin(cl((t-pl.tc)/.16,0,1)*Math.PI);C.x-=k*3;}
      out={main,off:{x:lerp(off.x,C.x,g),y:lerp(off.y,C.y,g)},angle};
      /* Könnensstufen KS6 (nur Könnensstufen-Editor, koennen-stufen.js): Weg, Schildlage, Waffenhand je Stufe; im Kontakt genau wie hier */
-     const KSm=M.skillMoves;if(KSm?.active&&KSm.shieldPose){const o2=KSm.shieldPose(a,w,{pl,GL,Ct:Cc,base:out,main,off,angle,t,t0:pl.t0,tc:pl.tc,delay,tip:tipL,done:pl.done,res:pl.res,dL:{x:dx*fs,y:dy},root:c.shoulders?.l||{x:-4,y:-56},mroot:root,busy:a.wind>0||a.swing>0,sid:pl.sid});if(o2)out=o2;}}
+     const KSm=M.skillMoves;if(KSm?.active&&KSm.shieldPose){const o2=KSm.shieldPose(a,w,{pl,GL,Ct:Cc,base:out,main,off,angle,t,t0:pl.t0,tc:pl.tc,delay,tip:tipL,done:pl.done,res:pl.res,dL:{x:dx*fs,y:dy},root:c.shoulders?.l||{x:-4,y:-56},mroot:root,busy:a.wind>0||a.swing>0,sid:pl.sid});if(o2)out=o2;}
+     /* KS6b (Thomas 14.12.): der Schild steht dort, wo arena.js ihn zeichnet (Armlänge 27 um die hintere Schulter) – diese Lage merken, die Klinge des Angreifers endet an ihrem Rand */
+     {const sl=c.shoulders?.l||{x:-4,y:-56},o=out.off,ex=o.x-sl.x,ey=o.y-sl.y,ed=Math.hypot(ex,ey);if(ed>27)out={...out,off:{x:sl.x+ex/ed*27,y:sl.y+ey/ed*27}};
+      const Fw=wldOf(a,c,toL,toW),Fs=scrOf(c);pl.S=Fw.toW(out.off);pl.Sg=g;pl.Sf={ch:chestOf(c),w:{...Fw,S:pl.S},s:Fs?{...Fs,S:Fs.toW(out.off)}:null};}}
     else{let n={x:-dy,y:dx};if(n.y>0)n={x:-n.x,y:-n.y};let nL={x:n.x*fs,y:n.y};const nl=Math.hypot(nL.x,nL.y)||1;nL={x:nL.x/nl,y:nL.y/nl};
      const u=POLES.has(w.id)?.35:BLADES.has(w.id)?.55:.5;pl.u=u;
      let H={x:GL.x-nL.x*u*tipL,y:GL.y-nL.y*u*tipL};const d=Math.hypot(H.x-root.x,H.y-root.y);
@@ -219,13 +288,20 @@ BC.pose=(a,main,off,angle,c)=>{
  // Angreifer: Schlag endet an der Deckung statt am Körper
  const st=strikes.get(a.id);
  if(!out&&st&&st.will&&st.G&&t>=st.t0&&t<=st.tc+.5){
-  const GL=toL(st.G),dx=GL.x-root.x,dy=GL.y-root.y,d=Math.max(1,Math.hypot(dx,dy)),reach=Math.min(26,Math.max(0,d-tipL)),HT={x:root.x+dx/d*reach,y:root.y+dy/d*reach};
   let k;if(t<st.tc){const raw=a.swing>0?cl(1-a.swing/(a.swingMax||.3),0,1):0,ph=M.strikePhase?M.strikePhase(raw):raw;k=a.swing>0?cl(1-Math.abs(ph-.55)/.28,0,1):0;if(ph>.55)k=1;}
   else{const tau=t-st.tc;k=st.done?(tau<.32?1:1-sm((tau-.32)/.18)):1-sm(tau/.1);}
-  if(k>0){let H={...HT},aim=Math.atan2(GL.y-H.y,GL.x-H.x);
+  if(k>0){let tg;
+   if(st.shield){/* KS6b (Thomas 14.12.): Spitze genau am Rand des gezeichneten Schilds, Klinge nicht durch Schild, Rumpf oder Kopf (Hand zurück oder Klinge steiler) */tg=shieldAim(a,st,c,root,tipL,toL,toW,angle);}
+   else{const GL=toL(st.G),dx=GL.x-root.x,dy=GL.y-root.y,d=Math.max(1,Math.hypot(dx,dy)),reach=Math.min(26,Math.max(0,d-tipL));tg={H:{x:root.x+dx/d*reach,y:root.y+dy/d*reach},aim:0,ux:dx/d,uy:dy/d};tg.aim=Math.atan2(GL.y-tg.H.y,GL.x-tg.H.x);}
+   let H={...tg.H},aim=tg.aim;const ux=tg.ux,uy=tg.uy;
    if(st.done&&t>st.tc){const tau=t-st.tc,o=st.res?.outcome,rec=o==='broken'?0:o==='glance'?.6:1,kk=sm(tau/.12)*rec;
-    H={x:H.x-dx/d*10*kk,y:H.y-dy/d*10*kk-3*kk};aim-=(o==='glance'?-.5:.45)*kk;
-    if(o==='broken'){const kb=sm(tau/.18);H={x:HT.x+dx/d*6*kb,y:HT.y+dy/d*6*kb};}}
+    if(st.shield){/* KS6b: Abprallen von der Schildkante weg (zurück, hoch oder nur gedreht); liefe die Klinge dabei durch Schild oder Körper, die nächste Möglichkeit */
+     const dr=(o==='glance'?.5:.45)*kk,H0=H,Hs=[{x:H0.x-ux*10*kk,y:H0.y-uy*10*kk-3*kk},{x:H0.x-ux*4*kk,y:H0.y-8*kk},{x:H0.x-ux*4*kk,y:H0.y+6*kk},H0];let bH=Hs[0],bA=aim,bn=1e9;
+     for(const h of Hs){for(const r of [dr*tg.away,-dr*tg.away,0]){const n=tg.bad(h,aim-r);if(n<bn){bn=n;bH=h;bA=aim-r;}if(!n)break;}if(!bn)break;}H=bH;aim=bA;}
+    else{H={x:H.x-ux*10*kk,y:H.y-uy*10*kk-3*kk};aim-=(o==='glance'?-.5:.45)*kk;}
+    if(o==='broken'){const kb=sm(tau/.18);H={x:tg.H.x+ux*6*kb,y:tg.H.y+uy*6*kb};}}
+   if(st.shield){a._aimK=0;/* das genaue Zielen auf den Körper (Gangarten, arena.js) gilt beim Schildblock nicht */
+}
    out={main:{x:lerp(main.x,H.x,k),y:lerp(main.y,H.y,k)},off,angle:lerpA(angle,aim,k)};}}
  // gezeichnete Waffenlage merken (für Richtung der Deckung des Gegners)
  const fm=out?out.main:main,fa=out?out.angle:angle;drawn.set(a.id,{hand:toW(fm),dir:{x:Math.cos(fa)*fs,y:Math.sin(fa)},t});
@@ -262,5 +338,7 @@ BC.reset=()=>{flicks.clear();deflects.length=0;plans.clear();strikes.clear();bin
 BC.demo=(a,b,o)=>{if(!o){if(plans.get(b.id)?.demo)plans.delete(b.id);if(strikes.get(a.id)?.demo)strikes.delete(a.id);return;}
  let pl=plans.get(b.id);if(!pl||!pl.demo||pl.att!==a.id||pl.n!==o.n){const sh=o.shield?M.usableShield(b):null,useSh=!!sh&&!M.weapon(b).twoHand;pl={att:a.id,def:b.id,will:true,chance:1,tech:o.tech||'slash',shield:useSh,sid:useSh?sh.def:null,spot:o.spot||'wood',res:null,done:false,G:null,demo:true,n:o.n};plans.set(b.id,pl);strikes.set(a.id,pl);}
  pl.t0=o.t0;pl.tc=o.tc;if(!o.done){pl.done=false;pl.res=null;}else if(!pl.done){pl.done=true;const r=classify(M.weapon(a).id,pl.tech,M.weapon(b).id,pl.sid,b.g.stats.block||0,pl.spot);r.outcome=o.outcome||'clean';pl.res=r;}return pl;};
+// KS6b (arena.js): dieser Angreifer schlägt gerade auf einen geplanten Schildblock – seine Klinge endet am Schild statt am Körper
+BC.ownsStrike=a=>{if(!BC.active)return false;const st=strikes.get(a.id),t=now();if(!st||!st.will||!st.shield||t<st.t0||t>st.tc+.5)return false;/* traf der Schlag doch (kein Block im Treffer), gilt das Zielen auf die Wunde */return !(t>=st.tc&&!st.done);};
 BC.state=()=>({plans:plans.size,binds:binds.size/2});
 })();
