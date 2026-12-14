@@ -14,6 +14,9 @@ const mv=()=>$('move').value,MOV=()=>KS.MOVES[mv()],meleeFor=k=>MELEE_ALL.filter
 // Blocken mit Waffe (KS5) oder Schild (KS6): gleicher Ablauf im Editor, nur mit Schild
 const isBlk=()=>mv()==='block'||mv()==='shield',isSh=()=>mv()==='shield';
 let MELEE=meleeFor('slash');
+// Bewegungs-Dateien (dist/koennen/*.js, KS.plug): tragen sich selbst in die Auswahl ein; PE() = Eintrag der gewählten Bewegung
+const PE=()=>{const p=KS.plugins?.[mv()];return p?.editor?{...p.editor,id:p.id,name:p.name}:null;};
+for(const p of Object.values(KS.plugins||{})){if(![...$('move').options].some(o=>o.value===p.id)){const o=document.createElement('option');o.value=p.id;o.textContent=p.editor?.label||p.name;$('move').appendChild(o);}}
 // Testhilfe für den Bildbogen (tools/ks-bildbogen.cjs): feste Zeit im Takt (Sekunden ab Beginn des Ausholens)
 window.KSE={at:null};
 const T0={...M.T};
@@ -59,6 +62,7 @@ IS.config.onShot=(on,o)=>{shotOn=on;$('cuWrap').style.display=on?'':'none';if(!o
 // Treffer in der Kampfrechnung: wer, wann, in welcher Phase der Hieb gezeichnet wird
 const R=M.combatResponses,origImpact=R.impact;
 R.impact=(a,b,d,p,w,part)=>{origImpact(a,b,d,p,w,part);const bt=S.battle;if(!bt||mode!=='fight'||!a)return;
+ {const pe=PE();if(pe?.onImpact){try{pe.onImpact(a,b,{t:bt.time,log,part,p});}catch(e){console.error(e);}return;}}
  if(isBlk()||mv()==='dodge'?!KS.MOVES[a.swingKind]:a.swingKind!==mv()){lastOther={v:b?.g,t:bt.time,kind:a.swingKind||a.technique||'?'};return;}
  if(mv()==='dodge'&&b&&b.dodgeTimer>0){const bt0=bt.time,v=b;requestAnimationFrame(()=>requestAnimationFrame(()=>{const K=v._ksE;log(`<b>Treffer im Ausweichen ${v.team?'rechts':'links'}</b> ${K?.cur?KS.describe(K.cur)+' · '+KS.MOVES.dodge.DIR[K.cur.dir|0]:''} · Kampfzeit ${bt0.toFixed(2)} s · Bild ab dem Treffer wie bisher <span class="${K&&K.hit&&!K.st?'ok':'bad'}">${K&&K.hit&&!K.st?'ja':'nein'}</span>`);}));}
   const raw=a.swing>0?cl(1-a.swing/(a.swingMax||.3),0,1):.55,ph=strikePhase(raw),f=cl((Math.abs(ph-KS.P.contact)-KS.P.exact)/KS.P.fade,0,1),C=KS.current(a);
@@ -73,7 +77,7 @@ const logBox=$('log');function log(h){const d=document.createElement('div');d.cl
 
 // ---------------------------------------------------------------- Aufbau
 let figs=[],foes=[];
-function params(){Object.assign(M.T,T0);if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead',spin:'wSpin'}[mv()]||'wSlash']=3;if(mv()==='spin')M.T.lowEnergyTech=0;if(isBlk()){/* Blocken: alle Schläge, aber öfter geblockt (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.blockStat=T0.blockStat*4;M.T.blockParry=T0.blockParry*1.6;}if(mv()==='dodge'){/* Ausweichen: alle Schläge, aber öfter ausgewichen (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.dodgeRate=T0.dodgeRate*5;M.T.dodgeCD=T0.dodgeCD*.4;M.T.dodgeEnergyReq=5;M.T.blockRate=0;}/* Wirbel: auch erschöpft weiter wirbeln (sonst nur Hieb/Stich), nur im Editor */M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
+function params(){Object.assign(M.T,T0);{const pe=PE();if(pe?.params){pe.params(M.T,{mode,only:$('onlySlash').checked});return;}}if(mode==='fight'&&$('onlySlash').checked){for(const k of ['wSlash','wThrust','wOverhead','wSpin'])M.T[k]=0;M.T[{thrust:'wThrust',overhead:'wOverhead',spin:'wSpin'}[mv()]||'wSlash']=3;if(mv()==='spin')M.T.lowEnergyTech=0;if(isBlk()){/* Blocken: alle Schläge, aber öfter geblockt (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.blockStat=T0.blockStat*4;M.T.blockParry=T0.blockParry*1.6;}if(mv()==='dodge'){/* Ausweichen: alle Schläge, aber öfter ausgewichen (nur im Editor) */M.T.wSlash=2;M.T.wOverhead=1;M.T.wThrust=1;M.T.dodgeRate=T0.dodgeRate*5;M.T.dodgeCD=T0.dodgeCD*.4;M.T.dodgeEnergyReq=5;M.T.blockRate=0;}/* Wirbel: auch erschöpft weiter wirbeln (sonst nur Hieb/Stich), nur im Editor */M.T.shieldChooseRange=0;M.T.wKickNear=0;M.T.kickChooseRange=0;M.T.sandRate=0;M.T.sandMelee=0;}}
 function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset();params();clock=0;lastImpact=null;lastOther=null;$('cuWrap').style.display='none';
  for(const [id,m] of [['mAll','all'],['mTwo','two'],['mFight','fight']])$(id).classList.toggle('on',mode===m);
  $('pTwo').style.display=mode==='two'?'':'none';$('pFight').style.display=mode==='fight'?'':'none';
@@ -85,16 +89,17 @@ function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset(
  const b=S.battle;M.benchmarkFinale=false;b.paused=false;paused=false;$('pause').textContent='⏸ Pause';S.options.speed=+$('speed').value;
  const F=M.roundField?.()?M.fieldGeom():{cx:M.arenaSize().width/2,cy:M.arenaSize().height/2,rx:M.arenaSize().width*.42,ry:M.arenaSize().height*.36};
  figs=b.actors.filter(a=>a.team===0);foes=b.actors.filter(a=>a.team===1);
- if(mode==='fight'){const [p]=figs,[q]=foes;p.x=F.cx-60;q.x=F.cx+60;p.y=q.y=F.cy;p.a=0;q.a=Math.PI;p._ksLevel=+$('fL').value;q._ksLevel=+$('fR').value;
+ if(mode==='fight'){const [p]=figs,[q]=foes;p.x=F.cx-60;q.x=F.cx+60;p.y=q.y=F.cy;p.a=0;q.a=Math.PI;p._ksLevel=+$('fL').value;q._ksLevel=+$('fR').value;{const pe=PE();if(pe?.setup)try{pe.setup({figs,foes,mode,F});}catch(e){console.error(e);}}
   M.battleCamera=(bb,width,height,W,H)=>{const z=4.6,x=(p.x+q.x)/2,y=(p.y+q.y)/2-12;return {zoom:z,x:cl(x,W/(z*2),W-W/(z*2)),y:cl(y,H/(z*2),H-H/(z*2))};};M.focus?.(p.id);return;}
  // Vergleich: gleiche Person für alle (nur die Stufe unterscheidet sich)
  const g0=JSON.parse(JSON.stringify(figs[0].g)),blk=isBlk(),reach=cl((WD[wid].range||50)*.9,52,72)+(blk?10:0);/* Blocken: Gegner etwas weiter weg, damit sich die Figuren nicht verdecken */
- const cols=mode==='all'?5:1,dx=mode==='all'?reach+(blk||mv()==='dodge'?70:48):0,dy=mode==='all'?135:96,x0=F.cx-(cols-1)*dx/2-reach/2,y0=F.cy-dy/2+20;
+ const PL=PE()?.layout||{},cols=mode==='all'?5:1,dx=mode==='all'?reach+(PL.dx??(blk||mv()==='dodge'?70:48)):0,dy=mode==='all'?135:96,x0=F.cx-(cols-1)*dx/2-reach/2,y0=F.cy-dy/2+20;
  figs.forEach((a,i)=>{if(i)a.g=Object.assign(JSON.parse(JSON.stringify(g0)),{id:(g0.id||'g')+'-'+i});const c=i%cols,r=Math.floor(i/cols);
   a.x=x0+c*dx;a.y=y0+r*dy;a.a=0;a.puppet={hold:true};a.gaitOff=true;a.state='idle';a.cool=9;a.moveSpeed=0;
   const lv=mode==='all'?i+1:+$(i?'lvB':'lvA').value;a._ksOff=lv===0;a._ksLevel=lv||1;
-  const f=foes[i];f.x=a.x+reach+(mv()==='dodge'?26:0);f.y=a.y;f.a=Math.PI;f.puppet={hold:true};f.gaitOff=true;f.state='idle';f.cool=9;f.moveSpeed=0;f._ksOff=true;
-  if(!$('foe').checked&&!isBlk()&&mv()!=='dodge'){f.x=-400-i*40;f.y=-400;}});
+  const f=foes[i];f.x=a.x+reach+(PL.foe??(mv()==='dodge'?26:0));f.y=a.y;f.a=Math.PI;f.puppet={hold:true};f.gaitOff=true;f.state='idle';f.cool=9;f.moveSpeed=0;f._ksOff=true;
+  if(!$('foe').checked&&!isBlk()&&mv()!=='dodge'&&!PL.keepFoe){f.x=-400-i*40;f.y=-400;}});
+ {const pe=PE();if(pe?.setup)try{pe.setup({figs,foes,mode,F});}catch(e){console.error(e);}}
  const xs=figs.flatMap(a=>[a.x,a.x+reach]),ys=figs.map(a=>a.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2-30;
  M.battleCamera=(bb,width,height,W,H)=>{const spanX=Math.max(...xs)-Math.min(...xs)+110,spanY=Math.max(...ys)-Math.min(...ys)+(mode==='two'?140:170),z=cl(Math.min(W/spanX,H/spanY)*.95,1,8);return {zoom:z,x:cl(cx,W/(z*2),W-W/(z*2)),y:cl(cy,H/(z*2),H-H/(z*2))};};
  M.focus?.(null);}
@@ -102,7 +107,7 @@ function restart(){if(S.battle){try{M.endBenchmark(-1,'Test');}catch{}}KS.reset(
 // ---------------------------------------------------------------- Takt der Vorführung (alle gleichzeitig)
 const REST=.5,REC=.45;
 const BTECH=[['overhead',0],['slash',0],['slash',1]],BPART=['head','chest','lt'];
-function drive(dt){const b=S.battle;if(b&&mode!=='fight'&&isBlk())return driveBlock(dt);if(b&&mode!=='fight'&&mv()==='dodge')return driveDodge(dt);
+function drive(dt){const b=S.battle;{const pe=PE();if(pe?.drive){if(!paused&&(!freeze||mode==='fight'))clock+=dt*(+$('speed').value||.5);try{pe.drive({dt,clock,mode,figs,foes,battle:b,freeze:freeze?$('freeze').value:null,dir:$('dir').value,sub:$('sub').value,at:window.KSE.at,foe:$('foe').checked,REST,REC});}catch(e){console.error(e);}return;}}if(b&&mode!=='fight'&&isBlk())return driveBlock(dt);if(b&&mode!=='fight'&&mv()==='dodge')return driveDodge(dt);
  // Wirbel im echten Kampf (nur diese Bewegung): das Spiel streicht ihn unter 20 Kraft; hier bleibt die Kraft bei mindestens 25, sonst gäbe es kaum Wirbel-Treffer zu prüfen (nur im Editor)
  if(b&&mode==='fight'&&mv()==='spin'&&$('onlySlash').checked){for(const a of b.actors)if(!a.g.dead)a.energy=Math.max(a.energy??100,25);}
  if(!b||mode==='fight')return;const a0=figs[0];if(!a0)return;
@@ -159,13 +164,13 @@ function labels(){const c=$('arenaCanvas'),V=M.arenaView;if(lab.width!==c.width|
  const b=S.battle;if(!b||!V)return;const fs=Math.max(11,Math.round(lab.width/64));lx.font=`700 ${fs}px "Courier Prime",monospace`;lx.textAlign='center';
  const list=mode==='fight'?b.actors:figs;
  for(const a of list){if(!a||a.g.dead)continue;const sx=(a.x-V.cx)*V.scale+V.width/2,sy=(a.y-V.cy)*V.scale+V.height/2-(a.g.height||180)/180*1.14*84*V.scale-6;
-  const blk=isBlk(),dod=mv()==='dodge',C=blk?a._ksB?.live&&a._ksB.cur:dod?KS.currentEvade(a):KS.current(a),busy=blk||dod?!!C:a.wind>0||a.swing>0,own=a._ksOff?'bisher':'Stufe '+KS.levelOf(a,mv());
+  const pe=PE(),blk=isBlk(),dod=mv()==='dodge',C=pe?.current?pe.current(a):blk?a._ksB?.live&&a._ksB.cur:dod?KS.currentEvade(a):KS.current(a),busy=pe?.current||blk||dod?!!C:a.wind>0||a.swing>0,own=a._ksOff?'bisher':'Stufe '+KS.levelOf(a,mv());
   lx.fillStyle='#000a';lx.fillText(own,sx+1,sy+1);lx.fillStyle=a._ksOff?'#97aaa8':'#dfb66d';lx.fillText(own,sx,sy);
-  if(busy&&C&&!a._ksOff){const t=(C.dev?(C.dev>0?'▲ ':'▼ ')+C.lv+' · ':'')+(KS.MOVES[C.kind]||KS.MOVES.slash).SUB[C.sub]+(blk?' · '+MOV().DIR[C.dir|0]:dod?' · '+KS.MOVES.dodge.DIR[C.dir|0]:'');lx.font=`400 ${Math.round(fs*.85)}px "Courier Prime",monospace`;lx.fillStyle=C.dev?'#f0d060':'#97aaa8';lx.fillText(t,sx,sy-fs);lx.font=`700 ${fs}px "Courier Prime",monospace`;}}}
+  if(busy&&C&&!a._ksOff){const t=(C.dev?(C.dev>0?'▲ ':'▼ ')+C.lv+' · ':'')+(KS.MOVES[C.kind]||KS.MOVES.slash).SUB[C.sub]+(pe?(MOV().DIR.length>1?' · '+MOV().DIR[C.dir|0]:''):blk?' · '+MOV().DIR[C.dir|0]:dod?' · '+KS.MOVES.dodge.DIR[C.dir|0]:'');lx.font=`400 ${Math.round(fs*.85)}px "Courier Prime",monospace`;lx.fillStyle=C.dev?'#f0d060':'#97aaa8';lx.fillText(t,sx,sy-fs);lx.font=`700 ${fs}px "Courier Prime",monospace`;}}}
 
 // ---------------------------------------------------------------- Anzeige
 function live(){const st=KS.stats,n=Math.max(1,st.swings),b=S.battle;
- let h=`<div class="row"><span>${{thrust:'Stiche',overhead:'Überkopfschläge',spin:'Wirbel',block:'Bewegungen',shield:'Bewegungen',dodge:'Bewegungen'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
+ let h=`<div class="row"><span>${PE()?.count||{thrust:'Stiche',overhead:'Überkopfschläge',spin:'Wirbel',block:'Bewegungen',shield:'Bewegungen',dodge:'Bewegungen'}[mv()]||'Hiebe'} (alle Bewegungen)</span><b>${st.swings}</b></div><div class="row"><span>eigene Stufe</span><b>${st.own} (${Math.round(st.own/n*100)} %)</b></div><div class="row"><span>darüber</span><b>${st.up} (${Math.round(st.up/n*100)} %)</b></div><div class="row"><span>darunter</span><b>${st.down} (${Math.round(st.down/n*100)} %)</b></div>`;
  if(mode==='fight'&&b){const [p,q]=b.actors;h+=`<div class="row"><span>Kampfzeit</span><b>${b.time.toFixed(1)} s</b></div><div class="row"><span>Nahaufnahmen geprüft</span><b>${syncRows}</b></div>`;
   $('hudL').innerHTML=`<b>links</b> Stufe ${KS.levelOf(p,mv())} · ${WD[M.weapon(p).id]?.name||''}`;$('hudR').innerHTML=`${WD[M.weapon(q).id]?.name||''} · Stufe ${KS.levelOf(q,mv())} <b>rechts</b>`;}
  else{$('hudL').textContent='';$('hudR').textContent='';}

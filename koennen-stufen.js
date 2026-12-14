@@ -647,6 +647,32 @@ function poseEvade(a,w,o,S,mainHand,offHand,weaponAngle){const C=S.C,s=(C.lv-1)/
  if(hit(ang)){const D=adiff(ga,ang),n=Math.ceil(Math.abs(D)/.05);for(let i=1;i<=n&&hit(ang);i++)ang+=Math.sign(D)*Math.min(.05,Math.abs(D)-(i-1)*.05);for(let i=0;i<24&&hit(ang);i++)mh.x+=.6;}
  return {main:mh,off:oh,angle:ang,level:C.lv,evade:true};}
 
+// ---------------------------------------------------------------- Bewegungs-Dateien (Wunsch Thomas 14.12.2026: parallel bauen)
+// Ab KS8 bekommt jede Bewegung eine EIGENE Datei in dist/koennen/ (aufstehen.js, tritt.js, schildstoss.js, abstechen.js,
+// kampfschritt.js …), die sich hier mit KS.plug('<id>',{…}) einträgt. Dann ändert ein Bewegungs-Chat nur seine eigene
+// Datei und seinen eigenen Test; diese Datei, arena.js und der Editor bleiben unberührt. Alle Haken gehen über die
+// vorhandenen Stellen in arena.js (Arme: KS.pose, Rumpf: KS.motion, Höhe und Füße: KS.evade) und den Editor (def.editor).
+// Eintrag (alles außer name freiwillig):
+//  name, SUB:[3 Ausführungen], DIR:[Richtungen], spear:true (auch Speer/Dreizack),
+//  skill(a) → 0–100 (Können dieser Bewegung; ohne: Mittel aus Kraft/Gewandtheit… siehe skillOf),
+//  pose(a,w,o,mainHand,offHand,angle) → {main,off,angle}|null   (Arme, o wie bei KS.pose)
+//  motion(a,w,m) → m                                            (Rumpf: lean, tilt, head, …)
+//  body(a,w) → {lift,feet:{l,r}}|null                           (Körperhöhe und Füße)
+//  editor:{label, count, layout:{dx,foe}, params(T), drive(ctx), current(a)}  (Könnensstufen-Editor, siehe koennen-editor.js)
+// Hilfen für die Dateien: KS.lib = {cl, hash, pick, PI, adiff}. pick(a,n,kind) wählt je Ausführung Stufe/Abweichung/Variante
+// wie beim Hieb (eigener Darstellungszufall, nie Kampfzufall); jede Datei führt ihren eigenen Zähler n am Kämpfer (a._ks<Name>).
+KS.plugins={};
+KS.lib={cl,hash,pick,PI,adiff:(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y))};
+KS.plug=(id,def)=>{if(!id||!def)return;KS.plugins[id]={id,...def};MOVES[id]={name:def.name||id,SUB:def.SUB||SUB,DIR:def.DIR||['—'],spear:!!def.spear,plugin:true};};
+const plugList=()=>Object.values(KS.plugins);
+{const poseB=KS.pose;KS.pose=(a,w,o,mh,oh,ang)=>{const r=poseB(a,w,o,mh,oh,ang);if(r)return r;
+  for(const p of plugList()){if(!p.pose||!KS.applies(a,w,p.id))continue;try{const q=p.pose(a,w,o,mh,oh,ang);if(q)return q;}catch(e){KS.lastError=e;}}return null;};}
+{const motB=KS.motion;KS.motion=(a,w,m)=>{m=motB(a,w,m);if(!m.enabled)return m;
+  for(const p of plugList()){if(!p.motion||!KS.applies(a,w,p.id))continue;try{m=p.motion(a,w,m)||m;}catch(e){KS.lastError=e;}}return m;};}
+{const evB=KS.evade;KS.evade=(a,w)=>{const r=evB?evB(a,w):null;if(r)return r;
+  for(const p of plugList()){if(!p.body||!KS.applies(a,w,p.id))continue;try{const q=p.body(a,w);if(q)return q;}catch(e){KS.lastError=e;}}return null;};}
+{const skB=KS.skillOf;KS.skillOf=(a,kind)=>{const p=KS.plugins[kind];if(p?.skill){try{return +p.skill(a)||0;}catch{return 0;}}return skB(a,kind);};}
+
 // ---------------------------------------------------------------- für den Editor
 KS.reset=()=>{KS.stats={swings:0,own:0,up:0,down:0};};
 KS.currentEvade=a=>{const K=a._ksE;return K&&K.st?K.cur:null;};
