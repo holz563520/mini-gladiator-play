@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag), KS4 (Wirbel), KS5 (Blocken mit der Waffe), KS7 (Ausweichen) aus KOENNEN_FAHRPLAN.md
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag), KS4 (Wirbel), KS5 (Blocken mit der Waffe), KS6 (Blocken mit dem Schild), KS7 (Ausweichen) aus KOENNEN_FAHRPLAN.md
 // Hieb (slash) und Stich (thrust) sehen je nach Können anders aus: 10 Stufen von ungelenk (Stufe 1) bis kontrolliert
 // (Stufe 10), je Stufe 3 Ausführungen zu den 3 vorhandenen Richtungen (Hieb: hoch/flach/tief zu Vorhand, Rückhand,
 // von oben; Stich: gerade/von unten/von oben zu mittig, hoch, tief).
@@ -39,13 +39,14 @@ const NAMES=['','Tölpel','Grünschnabel','Rekrut','Lehrling','Kämpfer','Geübt
 const MOVES={slash:{name:'Hieb',SUB,DIR,spear:false},thrust:{name:'Stich',SUB:['gerade','von unten','von oben'],DIR:['mittig','hoch','tief'],spear:true},
  overhead:{name:'Überkopfschlag',SUB:['hoch','knapp','tief durchgezogen'],DIR:['senkrecht','vor der Stirn','aus dem Nacken'],spear:false},
  block:{name:'Blocken mit der Waffe',SUB:['fest','abgleiten','entgegen'],DIR:['hoch','mittig','tief'],spear:true,block:true},
+ shield:{name:'Blocken mit dem Schild',SUB:['fest','schräg ablenken','entgegen'],DIR:['hoch','mittig','tief'],spear:true,block:true,shield:true},
  spin:{name:'Wirbel',SUB:['weit','eng','tief'],DIR:['über den Kopf','waagerecht','von unten'],spear:false},
  dodge:{name:'Ausweichen',SUB:['weit','knapp','lauernd'],DIR:['abducken','wegdrehen','Satz zur Seite'],spear:true,evade:true}};
 const KS=M.skillMoves={P,DEF,SUB,DIR,NAMES,MOVES,active:false,stats:{swings:0,own:0,up:0,down:0}};
 
 // ---------------------------------------------------------------- Stufe aus dem Können
 // Hiebtechnik und Waffenbeherrschung laufen im Spiel etwa 0–100; je 10 Punkte eine Stufe (Vorschlag).
-KS.skillOf=(a,kind)=>{const g=a.g,w=M.weapon?M.weapon(a):null;const mv=kind==='block'?(g?.stats?.block||0):kind==='dodge'?(g?.moves?.dodge||0):g?.moves?.[kind||'slash']||0,ma=kind==='dodge'?(g?.stats?.agility||0):w&&M.mastery?M.mastery(g,w.id):0;return mv*P.skillMix+ma*(1-P.skillMix);};
+KS.skillOf=(a,kind)=>{const g=a.g,w=M.weapon?M.weapon(a):null;const mv=kind==='block'||kind==='shield'?(g?.stats?.block||0):kind==='dodge'?(g?.moves?.dodge||0):g?.moves?.[kind||'slash']||0,ma=kind==='dodge'?(g?.stats?.agility||0):kind==='shield'?(g?.stats?.balance||0):w&&M.mastery?M.mastery(g,w.id):0;return mv*P.skillMix+ma*(1-P.skillMix);};
 KS.levelOf=(a,kind)=>a._ksLevel!=null?cl(Math.round(a._ksLevel),1,10):cl(1+Math.floor(KS.skillOf(a,kind||a._ks?.cur?.kind||'slash')/10),1,10);
 KS.applies=(a,w,kind)=>KS.active&&!a._ksOff&&!w.ammo&&(MOVES[kind||'slash']?.spear||![1,5].includes(w.sprite))&&!a.rex&&!a.lion&&!a.hahn&&!a.pierceContact;
 // welche Bewegung mit Stufen gerade läuft (Ausholen: a.technique, Schwung: a.swingKind), sonst ''
@@ -394,8 +395,8 @@ KS.motion=(a,w,m)=>{
 // Klinge gleich quer, kleiner Gegendruck, danach sofort Spitze zum Gegner (Ansatz zum Gegenstoß), schnell zurück.
 // Richtungen (aus der Höhe der Deckung): hoch (Kopf), mittig (Rumpf), tief (Beine). Ausführungen: fest (gegenhalten),
 // abgleiten (Spitze hängt, der Schlag rutscht ab), entgegen (der Schlag wird vorn abgefangen, danach weggedrückt).
-function blockCur(a,o){const K=a._ksB||(a._ksB={pl:null,n:0,cur:null,live:null});
- if(K.pl!==o.pl){K.pl=o.pl;K.n++;K.c={dT:9,dev:0,da:0,pl:o.pl,first:o.t};K.hist=(K.hist||[]).slice(-5);K.hist.push(K.c);K.cur=pick(a,K.n+100000,'block');K.cur.n=K.n;}
+function blockCur(a,o,kind='block'){const K=a._ksB||(a._ksB={pl:null,n:0,cur:null,live:null});
+ if(K.pl!==o.pl){K.pl=o.pl;K.n++;K.c={dT:9,dev:0,da:0,pl:o.pl,first:o.t};K.hist=(K.hist||[]).slice(-5);K.hist.push(K.c);K.cur=pick(a,K.n+100000,kind);K.cur.n=K.n;}
  const y=(o.GL||o.H).y,dir=y<-55?0:y>-36?2:1;K.cur.dir=dir;return K.cur;}
 const unit=v=>{const l=Math.hypot(v.x,v.y)||1;return {x:v.x/l,y:v.y/l};};
 // Klinge drehen (Anteil k); low: nie über oben (sonst streicht die Klinge vor dem Gesicht vorbei), sondern unten herum
@@ -471,19 +472,102 @@ KS.blockPose=(a,w,o)=>{
  {const sd=Math.sin(ang);if(sd>.15)mh.y-=7*smooth((sd-.15)/.85);}
  let oh={x:o.off.x+r.ox,y:o.off.y+r.oy};if(r.cx){oh.x+=(8-oh.x)*.5*r.cx;oh.y+=(-50-oh.y)*.5*r.cx;}
  const B=o.base,res={main:{x:B.main.x+(mh.x-B.main.x)*wf,y:B.main.y+(mh.y-B.main.y)*wf},off:{x:B.off.x+(oh.x-B.off.x)*wf,y:B.off.y+(oh.y-B.off.y)*wf},angle:B.angle+adiff(ang,B.angle)*wf,level:C.lv};
- {// Klinge nie durch den Kopf: je näher am Kopf, desto mehr wird die Klinge vom Kopf weggeschoben (stetig, ohne Sprung); streift schon die bisherige Lage den Kopf, nicht dagegen arbeiten
-  const kb=cl((headDist(B.main,B.angle)-8.5)/1.5,0,1);for(let i=0;i<6;i++){const q=kb*cl(wf*3,0,1)*cl((13-headDist(res.main,res.angle))/3,0,1);if(q<=0)break;
-  // vom Kopf weg: nächster Punkt der Klinge zum Kopf, Hand und Drehung schieben ihn nach außen
-  let bd=1e9,bx=0,by=0,bt=0;for(let d=4;d<=38;d+=2){const x=res.main.x+Math.cos(res.angle)*d-1,y=res.main.y+Math.sin(res.angle)*d+65,q2=x*x+y*y;if(q2<bd){bd=q2;bx=x;by=y;bt=d;}}
-  const L=Math.sqrt(bd)||1,nx=bx/L,ny=by/L,sg=Math.sign(-Math.sin(res.angle)*nx+Math.cos(res.angle)*ny)||1;
-  res.main.x+=nx*1.5*q;res.main.y+=ny*1.5*q;res.angle+=sg*Math.min(.12,1.5/bt)*q;}}
+ headAway(res,B,wf);
  if(o.root){const R0=o.root,dx=res.main.x-R0.x,dy=res.main.y-R0.y,d=Math.hypot(dx,dy),Rm=Math.max(26.5,Math.hypot(B.main.x-R0.x,B.main.y-R0.y));if(d>Rm){res.main.x=R0.x+dx*Rm/d;res.main.y=R0.y+dy*Rm/d;}}// Armlänge
  if(near)Object.assign(K.c,{dT,dev:Math.hypot(res.main.x-B.main.x,res.main.y-B.main.y),da:Math.abs(adiff(res.angle,B.angle)),tc:o.tc});return res;
 };
-function motionBlock(a,w,m){const K=a._ksB,L=K.live,t=M.s?.battle?.time;if(!L||t==null||!KS.applies(a,w,'block'))return m;
+// Klinge nie durch den Kopf: je näher am Kopf, desto mehr wird die Klinge vom Kopf weggeschoben (stetig, ohne Sprung); streift schon die bisherige Lage den Kopf, nicht dagegen arbeiten
+function headAway(res,B,wf){
+ const kb=cl((headDist(B.main,B.angle)-8.5)/1.5,0,1);for(let i=0;i<6;i++){const q=kb*cl(wf*3,0,1)*cl((13-headDist(res.main,res.angle))/3,0,1);if(q<=0)break;
+ // vom Kopf weg: nächster Punkt der Klinge zum Kopf, Hand und Drehung schieben ihn nach außen
+ let bd=1e9,bx=0,by=0,bt=0;for(let d=4;d<=38;d+=2){const x=res.main.x+Math.cos(res.angle)*d-1,y=res.main.y+Math.sin(res.angle)*d+65,q2=x*x+y*y;if(q2<bd){bd=q2;bx=x;by=y;bt=d;}}
+ const L=Math.sqrt(bd)||1,nx=bx/L,ny=by/L,sg=Math.sign(-Math.sin(res.angle)*nx+Math.cos(res.angle)*ny)||1;
+ res.main.x+=nx*1.5*q;res.main.y+=ny*1.5*q;res.angle+=sg*Math.min(.12,1.5/bt)*q;}}
+function motionBlock(a,w,m){const K=a._ksB,L=K.live,t=M.s?.battle?.time;if(!L||t==null||!KS.applies(a,w,L.sh?'shield':'block'))return m;
  const dT=t-L.tc;if(t<L.t0||dT>.6){K.live=null;return m;}if(dT>0&&(!L.done||L.broken))return m;
  const f=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:P.bFade),0,1),wf=f*f*(3-2*f);if(wf<=0)return m;
- const r=blockCurve(K.cur,L.o,t);m.lean+=r.lean*wf;m.head+=r.head*wf;m.tilt+=r.lean*.012*wf;return m;}
+ const r=(L.sh?shieldCurve:blockCurve)(K.cur,L.o,t);m.lean+=r.lean*wf;m.head+=r.head*wf;m.tilt+=r.lean*.012*wf;return m;}
+
+// ---------------------------------------------------------------- Blocken mit dem Schild (KS6)
+// Bisher (block-contact.js): Die Schildhand gleitet in gerader Linie von der Deckung vor die Schlagbahn (Punkt C, je nach
+// Trefferstelle Buckel, Holz oder Rand), hält dort 0,3 s mit kleinem Rückstoß (3 nach hinten) und kehrt in 0,22 s zurück;
+// der Schild steht dabei immer gerade, die Waffenhand bleibt, wo sie ist. Hier je Stufe Weg, Schildlage (Kippen, schräg
+// gedreht), Waffenhand und Rumpf; im Kontakt (±bExact) genau bisher (Schild gerade, Hand am bisherigen Punkt), damit die
+// Angriffswaffe weiter genau am Schild endet.
+// Anfänger: spät, ducken sich hinter den Schild (Kopf runter, Oberkörper zurück), Schild zuerst zu hoch zum Gesicht, oberer
+// Rand kippt nach hinten; der Schlag drückt den Schild in den Körper, er wackelt, die Waffenhand fliegt nach hinten oben
+// (Gleichgewicht), lösen spät. Könner: früh und knapp, kommen dem Schlag entgegen, kaum Nachgeben, danach Schild leicht
+// vor und Waffe sofort zum Gegenstoß (Hand an der Hüfte, Spitze zum Gegner), schnell zurück.
+// Richtungen (aus der Höhe der Deckung): hoch, mittig, tief. Ausführungen: fest (gegenhalten), schräg ablenken (Schild
+// gedreht, die Klinge rutscht seitlich ab), entgegen (Schild stößt dem Schlag entgegen und drückt nach).
+// Schildlage: KS.shieldLook(a) gibt Kippen (rad, + = oberer Rand zum Gegner) und Stauchung (schräg gedreht, 1 = flach)
+// für arena.js (paintShield) zurück, nur im selben Kampfaugenblick.
+const SHR={buckler:7,smallshield:9,roundshield:11,scutum:13,tower:15};
+function shieldCurve(C,o,t){const s=(C.lv-1)/9,b=1-s,u=C.sub,dT=t-o.tc,dA=unit(o.dL),toA={x:-dA.x,y:-dA.y},dir=C.dir|0;
+ const r={G:1,dx:0,dy:0,tilt:0,sq:1,mx:0,my:0,ma:0,rk:0,lean:0,head:0,R:0};
+ // Schlag von oben (dA.y>0): ablenken kippt den oberen Rand zum Gegner, die Klinge rutscht nach unten ab; von unten umgekehrt
+ const sg=dA.y>.15?1:dA.y<-.15?-1:(dir===2?-1:1);
+ if(dT<=0){
+  // ab dem Augenblick, in dem die bisherige Deckung losgeht (Reaktionszeit aus block-contact.js), sonst springt der Anfang
+  const t1=o.t0+(o.delay||0),span=Math.max(.05,o.tc-t1),p=cl((t-t1)/span,0,1),st=.16*b,ar=.9+.1*b,x=cl((p-st)/Math.max(.05,ar-st),0,1);
+  // Anfänger spät, dann hastig (langsamer Anfang), Könner früh und weich ankommend; beide ohne Ruck am Ende (die Zeit bis zum Kontakt ist kurz)
+  const G=b>=s?Math.pow(smooth(x),1+.9*b):1-Math.pow(1-smooth(x),1+.25*s);r.G=G;
+  const bow=Math.sin(G*PI),late=G*(1-G)*4;
+  // Anfänger: Schild zuerst zum Körper und zu hoch vors Gesicht (bei „tief“ besonders falsch), Könner kommt von vorn
+  r.dx=-5*b*bow+3*s*bow;r.dy=-(dir===2?7:dir===1?5:2)*b*bow+toA.y*2*s*bow;
+  r.dx+=Math.sin(t*43+C.ph)*1.1*b*late;r.dy+=Math.sin(t*37+C.ph)*.8*b*late;
+  // oberer Rand kippt beim Anfänger nach hinten (er schaut über den Rand), Könner stellt ihn dem Schlag schon entgegen
+  r.tilt=-.3*b*bow+sg*.12*s*bow+Math.sin(t*39+C.ph)*.07*b*late;
+  if(u===1){const k1=smooth(G/.6);r.tilt+=sg*.2*k1;r.sq=1-.26*k1;}// schräg ablenken: Schild schon im Anlauf gedreht (zum Kontakt hin blendet die Stufe ohnehin aus)
+  if(u===2){r.dx-=(4-1.5*b)*bow;r.dy+=1.5*s*bow;}// entgegen: Schild erst zurückgenommen, stößt dann vor
+  // Waffenhand: Anfänger lässt die Waffe sinken und nimmt sie zurück, Könner hält sie bereit
+  r.mx=-3*b*G;r.my=4*b*G;r.ma=.5*b*G;
+  r.lean=(-3*b+1.2*s)*G;r.head=(2.6*b-.4*s)*G;
+  return r;}
+ const tau=dT,relS=.3-.11*s,relD=.22-.04*s,R=smooth((tau-relS)/relD);r.R=R;
+ // Schlag drückt: Anfänger weit zurück und hinunter, Schild wackelt; Könner gibt kaum nach und federt zurück
+ const Pk=smooth(tau/.07)*(b+s*.3*(1-smooth((tau-.08)/.1))),wob=Math.sin(t*38+C.ph)*b*Pk;
+ r.dx=-(1+6*b)*Pk+toA.x*0;r.dy=(1+3*b)*Pk;r.tilt=-(.08+.26*b)*Pk+wob*.07;r.dx+=wob*1.2;
+ if(u===1){const Sl=smooth(tau/.18)*(1-.5*b);r.tilt+=sg*(.3+.12*s)*Sl;r.sq=1-.3*Sl;r.dx+=dA.x*2.5*Sl;r.dy+=dA.y*2.5*Sl;}// schräg ablenken: Schild dreht, die Klinge rutscht in Schlagrichtung weiter
+ if(u===2){const E=Math.sin(cl(tau/.24,0,1)*PI);r.dx+=(2.5+5*s)*E;r.dy+=toA.y*2*E-1.5*s*E;r.tilt+=.14*s*E;}// entgegen: Schild drückt nach (oberer Rand voran)
+ // Könner: danach sofort zum Gegenstoß (Schild leicht vor, Waffe an der Hüfte, Spitze zum Gegner)
+ const Rk=s*Math.sin(cl((tau-.04)/.3,0,1)*PI);r.rk=Rk;r.dx+=2*Rk;
+ // Anfänger: die Deckung der Waffenhand bricht zusammen (Hand sackt zurück und hinunter, Spitze fällt nach vorn unten)
+ r.mx=-3*b-3*b*Pk;r.my=4*b+3*b*Pk;r.ma=.5*b+.5*b*Pk;
+ r.lean=(-(2+4*b)*b*Pk+2*Rk)*(1-R);r.head=(2.8*b*Pk-.4*s)*(1-R);r.tilt*=1-R;r.sq=1+(r.sq-1)*(1-R);// beim Lösen wieder gerade
+ return r;}
+KS.shieldCurve=shieldCurve;
+const RIP={x:4,y:-38,a:-.12};// Gegenstoß-Lage der Waffenhand: an der Hüfte, Klinge fast waagerecht zum Gegner
+// o: {pl,GL,Ct (Schildpunkt im Kontakt, ohne Rückstoß),base,main,off,angle,t,t0,tc,delay (Reaktion bisher),tip (Länge bis zur Spitze),done,res,dL,root (Schildschulter),mroot,busy,sid}
+KS.shieldPose=(a,w,o)=>{
+ if(!KS.applies(a,w,'shield'))return null;const C=blockCur(a,o,'shield'),K=a._ksB,t=o.t,dT=t-o.tc;
+ K.live={t0:o.t0,tc:o.tc,done:o.done,broken:o.res?.outcome==='broken',o,sh:true};a._ksSh=null;
+ if(dT>0&&(!o.done||o.res?.outcome==='broken'))return null;// kein Kontakt oder Deckung durchschlagen: wie bisher
+ // erst spät gezeichnet (Verteidiger war mitten im eigenen Schlag): weich einblenden; in der Vorführung (Editor springt im Takt) nicht
+ const f=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:P.bFade),0,1),wf=f*f*(3-2*f)*(K.c.first>o.t0+(o.delay||0)+.02&&!o.pl?.demo?smooth((t-K.c.first)/.1):1);K.wf=wf;
+ const near=o.done&&Math.abs(dT)<Math.abs(K.c.dT);if(wf<=0){if(near)Object.assign(K.c,{dT,dev:0,da:0,tc:o.tc});return null;}
+ const r=shieldCurve(C,o,t),o0=o.off,Ct=o.Ct,B=o.base;
+ // Schildhand: Weg aus der Deckung zum Schildpunkt plus Abweichung, nach dem Halten zurück in die Deckung
+ let oh={x:o0.x+(Ct.x-o0.x)*r.G+r.dx,y:o0.y+(Ct.y-o0.y)*r.G+r.dy};
+ if(r.R>0){oh.x+=(o0.x-oh.x)*r.R;oh.y+=(o0.y-oh.y)*r.R;}
+ // Schild nie in den Boden (unterer Rand über den Füßen)
+ const rad=(SHR[o.sid]||10)*(o.sid==='tower'?1.35:1.05),floor=Math.max(B.off.y,-rad-3);if(oh.y>floor)oh.y=floor;
+ // Waffenhand (nur wenn der Verteidiger nicht selbst schlägt)
+ let mh={x:o.main.x,y:o.main.y},ang=o.angle;
+ if(!o.busy){const k=1-r.R;mh.x+=r.mx*k;mh.y+=r.my*k;ang+=r.ma*k;
+  if(r.rk>0){const q=r.rk*k;mh.x+=(RIP.x-mh.x)*q;mh.y+=(RIP.y-mh.y)*q;ang+=adiff(RIP.a,ang)*q;}
+  // Spitze nie in den Boden: Klinge zur Waagerechten drehen
+  {const BL=Math.max(34,o.tip||0),gy=-4;if(mh.y+Math.sin(ang)*BL>gy){const lim=Math.asin(cl((gy-mh.y)/BL,-1,1)),c=Math.cos(ang);ang=Math.atan2(Math.sin(ang),c);ang=c>=0?Math.min(ang,lim):Math.max(ang,PI-lim);}}}
+ const res={main:{x:B.main.x+(mh.x-B.main.x)*wf,y:B.main.y+(mh.y-B.main.y)*wf},off:{x:B.off.x+(oh.x-B.off.x)*wf,y:B.off.y+(oh.y-B.off.y)*wf},angle:B.angle+adiff(ang,B.angle)*wf,level:C.lv};
+ headAway(res,B,wf);
+ if(o.mroot){const R0=o.mroot,dx=res.main.x-R0.x,dy=res.main.y-R0.y,d=Math.hypot(dx,dy),Rm=Math.max(26.5,Math.hypot(B.main.x-R0.x,B.main.y-R0.y));if(d>Rm){res.main.x=R0.x+dx*Rm/d;res.main.y=R0.y+dy*Rm/d;}}
+ if(o.root){const R0=o.root,dx=res.off.x-R0.x,dy=res.off.y-R0.y,d=Math.hypot(dx,dy),Rm=Math.max(26.5,Math.hypot(B.off.x-R0.x,B.off.y-R0.y));if(d>Rm){res.off.x=R0.x+dx*Rm/d;res.off.y=R0.y+dy*Rm/d;}}
+ // Schildlage: vor dem Kontakt länger ausblenden (Kippen und Drehen sollen nicht in wenigen Bildern zurückspringen)
+ {const fl=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:.15),0,1),wl=Math.min(wf,fl*fl*(3-2*fl));a._ksSh={t,tilt:r.tilt*wl,sq:1+(r.sq-1)*wl};}
+ if(near)Object.assign(K.c,{dT,dev:Math.hypot(res.off.x-B.off.x,res.off.y-B.off.y)+Math.hypot(res.main.x-B.main.x,res.main.y-B.main.y),da:Math.abs(adiff(res.angle,B.angle))+Math.abs(a._ksSh.tilt)+Math.abs(1-a._ksSh.sq),tc:o.tc});return res;
+};
+// Schildlage für arena.js (paintShield): nur im selben Augenblick, sonst gerade
+KS.shieldLook=a=>{const L=a._ksSh,t=M.s?.battle?.time;return L&&t!=null&&L.t===t?L:null;};
 
 // ---------------------------------------------------------------- Ausweichen (KS7)
 // Bisher (sim.js, arena.js): Satz quer zum Angreifer in 0,22 s (T.dodgeTime), der Rumpf springt um 5 zurück, die Füße

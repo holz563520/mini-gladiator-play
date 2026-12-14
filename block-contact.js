@@ -11,8 +11,8 @@
 //   Combo-Abbruch, Kraftprobe Klinge an Klinge (der Stärkere drückt weg), Deckung durchschlagen (Taumeln).
 // · Eigene Funken (fester Puffer) und eigene Klangvorlagen in kampfsound.js (Kategorie Waffen, im
 //   Kampfsound-Editor einstellbar). Keine Spielstand-Daten; Spielwürfel nur, wenn aktiv.
-// · Könnensstufen (KS5, nur Könnensstufen-Editor): der Waffenblock fragt M.skillMoves.blockPose nach Weg und Lösen je Stufe
-//   (im Kontakt unverändert); BC.demo stellt dort Blocks ohne Spielwürfel nach.
+// · Könnensstufen (KS5/KS6, nur Könnensstufen-Editor): Waffenblock und Schildblock fragen M.skillMoves.blockPose bzw.
+//   shieldPose nach Weg und Lösen je Stufe (im Kontakt unverändert); BC.demo stellt dort Blocks ohne Spielwürfel nach.
 // =====================================================================================================
 (()=>{
 const M=window.MG;if(!M||M.blockContact)return;
@@ -203,8 +203,10 @@ BC.pose=(a,main,off,angle,c)=>{
    if(g>0){
     if(pl.shield){let C={x:GL.x,y:GL.y};const R0=SH_R[pl.sid]||10,perp={x:-dy*fs,y:dx};
      if(pl.spot==='rim')C={x:C.x+perp.x*R0*.85,y:C.y+perp.y*R0*.85};else if(pl.spot==='wood')C={x:C.x+perp.x*R0*.45,y:C.y+perp.y*R0*.45};
-     if(pl.done&&t>pl.tc){const k=Math.sin(cl((t-pl.tc)/.16,0,1)*Math.PI);C.x-=k*3;}
-     out={main,off:{x:lerp(off.x,C.x,g),y:lerp(off.y,C.y,g)},angle};}
+     const Cc={...C};if(pl.done&&t>pl.tc){const k=Math.sin(cl((t-pl.tc)/.16,0,1)*Math.PI);C.x-=k*3;}
+     out={main,off:{x:lerp(off.x,C.x,g),y:lerp(off.y,C.y,g)},angle};
+     /* Könnensstufen KS6 (nur Könnensstufen-Editor, koennen-stufen.js): Weg, Schildlage, Waffenhand je Stufe; im Kontakt genau wie hier */
+     const KSm=M.skillMoves;if(KSm?.active&&KSm.shieldPose){const o2=KSm.shieldPose(a,w,{pl,GL,Ct:Cc,base:out,main,off,angle,t,t0:pl.t0,tc:pl.tc,delay,tip:tipL,done:pl.done,res:pl.res,dL:{x:dx*fs,y:dy},root:c.shoulders?.l||{x:-4,y:-56},mroot:root,busy:a.wind>0||a.swing>0,sid:pl.sid});if(o2)out=o2;}}
     else{let n={x:-dy,y:dx};if(n.y>0)n={x:-n.x,y:-n.y};let nL={x:n.x*fs,y:n.y};const nl=Math.hypot(nL.x,nL.y)||1;nL={x:nL.x/nl,y:nL.y/nl};
      const u=POLES.has(w.id)?.35:BLADES.has(w.id)?.55:.5;pl.u=u;
      let H={x:GL.x-nL.x*u*tipL,y:GL.y-nL.y*u*tipL};const d=Math.hypot(H.x-root.x,H.y-root.y);
@@ -256,9 +258,9 @@ BC.draw=(ctx)=>{if(!BC.active)return;const t=now();let dt=lastDraw==null?0:cl(t-
  if(labels.length){ctx.save();ctx.font='bold 11px "Courier Prime",monospace';ctx.textAlign='center';for(let i=labels.length-1;i>=0;i--){const L=labels[i];L.life-=dt;if(L.life<=0){labels.splice(i,1);continue;}ctx.globalAlpha=cl(L.life*3,0,1);ctx.fillStyle='#000';ctx.fillText(L.t,L.x+1,L.y-(.6-L.life)*14+1);ctx.fillStyle=L.c;ctx.fillText(L.t,L.x,L.y-(.6-L.life)*14);}ctx.restore();}};
 // Aufräumen zwischen Kämpfen
 BC.reset=()=>{flicks.clear();deflects.length=0;plans.clear();strikes.clear();binds.clear();drawn.clear();flags.clear();P.l.fill(0);flashes.length=0;labels.length=0;lastDraw=null;};
-// Vorführung im Könnensstufen-Editor (KS5): Block ohne Spielwürfel, Zeiten aus dem Takt des Editors; ohne o: weg
+// Vorführung im Könnensstufen-Editor (KS5, KS6 mit o.shield): Block ohne Spielwürfel, Zeiten aus dem Takt des Editors; ohne o: weg
 BC.demo=(a,b,o)=>{if(!o){if(plans.get(b.id)?.demo)plans.delete(b.id);if(strikes.get(a.id)?.demo)strikes.delete(a.id);return;}
- let pl=plans.get(b.id);if(!pl||!pl.demo||pl.att!==a.id||pl.n!==o.n){pl={att:a.id,def:b.id,will:true,chance:1,tech:o.tech||'slash',shield:false,sid:null,spot:'wood',res:null,done:false,G:null,demo:true,n:o.n};plans.set(b.id,pl);strikes.set(a.id,pl);}
- pl.t0=o.t0;pl.tc=o.tc;if(!o.done){pl.done=false;pl.res=null;}else if(!pl.done){pl.done=true;const r=classify(M.weapon(a).id,pl.tech,M.weapon(b).id,null,b.g.stats.block||0,'wood');r.outcome=o.outcome||'clean';pl.res=r;}return pl;};
+ let pl=plans.get(b.id);if(!pl||!pl.demo||pl.att!==a.id||pl.n!==o.n){const sh=o.shield?M.usableShield(b):null,useSh=!!sh&&!M.weapon(b).twoHand;pl={att:a.id,def:b.id,will:true,chance:1,tech:o.tech||'slash',shield:useSh,sid:useSh?sh.def:null,spot:o.spot||'wood',res:null,done:false,G:null,demo:true,n:o.n};plans.set(b.id,pl);strikes.set(a.id,pl);}
+ pl.t0=o.t0;pl.tc=o.tc;if(!o.done){pl.done=false;pl.res=null;}else if(!pl.done){pl.done=true;const r=classify(M.weapon(a).id,pl.tech,M.weapon(b).id,pl.sid,b.g.stats.block||0,pl.spot);r.outcome=o.outcome||'clean';pl.res=r;}return pl;};
 BC.state=()=>({plans:plans.size,binds:binds.size/2});
 })();
