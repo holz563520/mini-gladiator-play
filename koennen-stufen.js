@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================================
-// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag), KS4 (Wirbel) aus KOENNEN_FAHRPLAN.md
+// WAS DIE DATEI TUT: KÖNNENSSTUFEN (koennen-stufen.js) · M.skillMoves · Schritte KS1 (Hieb), KS2 (Stich), KS3 (Überkopfschlag), KS4 (Wirbel), KS5 (Blocken mit der Waffe) aus KOENNEN_FAHRPLAN.md
 // Hieb (slash) und Stich (thrust) sehen je nach Können anders aus: 10 Stufen von ungelenk (Stufe 1) bis kontrolliert
 // (Stufe 10), je Stufe 3 Ausführungen zu den 3 vorhandenen Richtungen (Hieb: hoch/flach/tief zu Vorhand, Rückhand,
 // von oben; Stich: gerade/von unten/von oben zu mittig, hoch, tief).
@@ -28,7 +28,8 @@ const DEF={
  contact:.611,   // Bewegungsphase des Treffers (strikePhase(.55), wie arena.js)
  exact:.05,      // so weit um den Treffer ist die Haltung genau die bisherige (Rechenschritt des Treffers schwankt)
  fade:.3,        // so weit vor/nach dem Treffer ist die Abweichung ganz eingeblendet
- spinFade:.1,    // Wirbel: kürzer (vorher läuft der bisherige Bogen mit der Hand durchs Gesicht)
+ spinFade:.1,
+ bExact:.012,bFade:.08,bFadePost:.1, // Blocken (KS5): genau wie bisher ±12 ms um den Kontakt, ganz eingeblendet 80 ms davor, 100 ms danach    // Wirbel: kürzer (vorher läuft der bisherige Bogen mit der Hand durchs Gesicht)
  skillMix:.5     // Stufe aus Hiebtechnik (moves.slash) und Waffenbeherrschung: Anteil Hiebtechnik
 };
 const P={...DEF};
@@ -37,12 +38,13 @@ const NAMES=['','Tölpel','Grünschnabel','Rekrut','Lehrling','Kämpfer','Geübt
 // Bewegungen mit Stufen (KS1 Hieb, KS2 Stich). spear: auch Speer und Dreizack (beim Stich ihre Hauptbewegung).
 const MOVES={slash:{name:'Hieb',SUB,DIR,spear:false},thrust:{name:'Stich',SUB:['gerade','von unten','von oben'],DIR:['mittig','hoch','tief'],spear:true},
  overhead:{name:'Überkopfschlag',SUB:['hoch','knapp','tief durchgezogen'],DIR:['senkrecht','vor der Stirn','aus dem Nacken'],spear:false},
+ block:{name:'Blocken mit der Waffe',SUB:['fest','abgleiten','entgegen'],DIR:['hoch','mittig','tief'],spear:true,block:true},
  spin:{name:'Wirbel',SUB:['weit','eng','tief'],DIR:['über den Kopf','waagerecht','von unten'],spear:false}};
 const KS=M.skillMoves={P,DEF,SUB,DIR,NAMES,MOVES,active:false,stats:{swings:0,own:0,up:0,down:0}};
 
 // ---------------------------------------------------------------- Stufe aus dem Können
 // Hiebtechnik und Waffenbeherrschung laufen im Spiel etwa 0–100; je 10 Punkte eine Stufe (Vorschlag).
-KS.skillOf=(a,kind)=>{const g=a.g,w=M.weapon?M.weapon(a):null;const mv=g?.moves?.[kind||'slash']||0,ma=w&&M.mastery?M.mastery(g,w.id):0;return mv*P.skillMix+ma*(1-P.skillMix);};
+KS.skillOf=(a,kind)=>{const g=a.g,w=M.weapon?M.weapon(a):null;const mv=kind==='block'?(g?.stats?.block||0):g?.moves?.[kind||'slash']||0,ma=w&&M.mastery?M.mastery(g,w.id):0;return mv*P.skillMix+ma*(1-P.skillMix);};
 KS.levelOf=(a,kind)=>a._ksLevel!=null?cl(Math.round(a._ksLevel),1,10):cl(1+Math.floor(KS.skillOf(a,kind||a._ks?.cur?.kind||'slash')/10),1,10);
 KS.applies=(a,w,kind)=>KS.active&&!a._ksOff&&!w.ammo&&(MOVES[kind||'slash']?.spear||![1,5].includes(w.sprite))&&!a.rex&&!a.lion&&!a.hahn&&!a.pierceContact;
 // welche Bewegung mit Stufen gerade läuft (Ausholen: a.technique, Schwung: a.swingKind), sonst ''
@@ -356,7 +358,7 @@ function motionSpin(a,m,C){
 
 // ---------------------------------------------------------------- Rumpf (figureMotion): Anfänger werfen sich hinein
 KS.motion=(a,w,m)=>{
- const kind=kindOf(a);if(!m.enabled||!kind||!KS.applies(a,w,kind))return m;const C=track(a);if(!C)return m;
+ const kind=kindOf(a);if(m.enabled&&!kind&&a._ksB?.live)return motionBlock(a,w,m);if(!m.enabled||!kind||!KS.applies(a,w,kind))return m;const C=track(a);if(!C)return m;
  const s=(C.lv-1)/9,b=1-s;
  if(kind==='thrust'){
   // Stich: Anfänger lehnen sich beim Laden weit zurück und fallen danach mit dem Oberkörper hinterher; Könner bringen
@@ -381,6 +383,106 @@ KS.motion=(a,w,m)=>{
  m.lean=m.lean*k+post*5*b;m.tilt=m.tilt*k+post*.05*b;m.head+=post*1.6*b-(a.wind>0?m.load*.8*b:0);
  return m;
 };
+
+// ---------------------------------------------------------------- Blocken mit der Waffe (KS5)
+// Bisher (block-contact.js): Die Hand gleitet in gerader Linie von der Deckung zum Blockpunkt H (Klinge quer zur
+// Schlagbahn), hält dort 0,3 s mit kleinem Rückstoß und kehrt in 0,22 s zurück. Hier: Weg dorthin und Lösen danach
+// je Stufe; im Kontakt (±bExact) genau bisher, damit die Angriffswaffe weiter genau an der Deckung endet.
+// Anfänger: reagieren spät, zucken zuerst zum Körper, reißen die Klinge in letzter Not hoch (Spitze hängt nach,
+// zittert), werden vom Schlag weit zurückgedrückt, die freie Hand fliegt hoch, lösen spät. Könner: früh und knapp,
+// Klinge gleich quer, kleiner Gegendruck, danach sofort Spitze zum Gegner (Ansatz zum Gegenstoß), schnell zurück.
+// Richtungen (aus der Höhe der Deckung): hoch (Kopf), mittig (Rumpf), tief (Beine). Ausführungen: fest (gegenhalten),
+// abgleiten (Spitze hängt, der Schlag rutscht ab), entgegen (der Schlag wird vorn abgefangen, danach weggedrückt).
+function blockCur(a,o){const K=a._ksB||(a._ksB={pl:null,n:0,cur:null,live:null});
+ if(K.pl!==o.pl){K.pl=o.pl;K.n++;K.c={dT:9,dev:0,da:0,pl:o.pl,first:o.t};K.hist=(K.hist||[]).slice(-5);K.hist.push(K.c);K.cur=pick(a,K.n+100000,'block');K.cur.n=K.n;}
+ const y=(o.GL||o.H).y,dir=y<-55?0:y>-36?2:1;K.cur.dir=dir;return K.cur;}
+const unit=v=>{const l=Math.hypot(v.x,v.y)||1;return {x:v.x/l,y:v.y/l};};
+// Klinge drehen (Anteil k); low: nie über oben (sonst streicht die Klinge vor dem Gesicht vorbei), sondern unten herum
+function rotTo(ang,to,k,low){let d=adiff(to,ang);if(low){const u=adiff(-PI/2,ang);if(Math.sign(u)===Math.sign(d)&&Math.abs(u)<Math.abs(d))d-=Math.sign(d)*2*PI;}return ang+d*k;}
+// Klinge nie durch den Kopf (Kreis um (1, −65), wie oben): Spitze nach vorn wegdrehen, reicht das nicht, Hand nach vorn
+function headHit(h,A,r2=156){for(let d=4;d<=38;d+=2){const x=h.x+Math.cos(A)*d-1,y=h.y+Math.sin(A)*d+65;if(x*x+y*y<r2)return true;}return false;}
+function headDist(h,A){let m=1e9;for(let d=4;d<=38;d+=2){const x=h.x+Math.cos(A)*d-1,y=h.y+Math.sin(A)*d+65;m=Math.min(m,x*x+y*y);}return Math.sqrt(m);}
+function blockHeadFree(h,ang,to){const hit=A=>headHit(h,A);
+ // zur bisherigen Lage hin drehen (die ist frei), so bleibt es zwischen beiden und springt nicht
+ const D=adiff(to,ang),sg=Math.sign(D)||1,N=Math.ceil(Math.abs(D)/.05);let n=0;while(hit(ang)&&n<N){ang+=sg*Math.min(.05,Math.abs(D)-n*.05);n++;}let m=0;while(hit(ang)&&m<24){h.x+=.6;m++;}return ang;}
+const HANG=1.0,RIPOSTE=-.3;// Ziellagen der Klinge im Bild der Figur (nach vorn = +x): hängend vorn unten, Spitze zum Gegner
+// Werte des Blocks zur Zeit t (Hand, Klinge, freie Hand als Abweichung, Rumpf), ohne Überblenden
+function blockCurve(C,o,t){const s=(C.lv-1)/9,b=1-s,u=C.sub,dT=t-o.tc,dA=unit(o.dL),toA={x:-dA.x,y:-dA.y};
+ // Drehsinn, in dem der Schlag die Klinge mitnimmt
+ // steht die Klinge aufrecht, kippt sie nicht nach hinten (Spitze käme ins Gesicht): dann nur Hand zurück
+ const rs=(Math.sign((-Math.sin(o.ga))*dA.x+Math.cos(o.ga)*dA.y)||1)*cl(1-(-Math.sin(o.ga)-.45)*2.2,0,1);
+ const r={G:1,Ga:1,dx:0,dy:0,da:0,ox:0,oy:0,lean:0,head:0,R:0};
+ if(dT<=0){
+  // große Drehung der Klinge (tiefe Deckung): Anfänger kaum später, sonst müsste die Klinge am Ende in einem Bild herumspringen
+  const sw=cl((Math.abs(adiff(o.ga,o.angle))-1)/1.4,0,1),bl=b*(1-.75*sw);
+  const span=Math.max(.05,o.tc-o.t0),p=cl((t-o.t0)/span,0,1),st=.22*bl,ar=.7+.3*bl,x=cl((p-st)/Math.max(.05,ar-st),0,1);
+  // Anfänger spät und ruckartig, Könner früh und weich ankommend
+  const G=b>=s?1-Math.pow(1-Math.pow(x,1+1.2*bl),1+.4*s):1-Math.pow(1-smooth(x),1+.8*s);r.G=G;
+  r.Ga=b>=s?Math.pow(G,1+.6*bl):1-Math.pow(1-G,1.5+s);// Klinge: Anfänger hängt nach, Könner gleich quer
+  // große Drehung über oben (tiefe Deckung, Klinge endet nach hinten): die Klinge folgt der bisherigen Drehung (in der
+  // Zeit bis zum Kontakt geht sie nicht anders herum, ohne zu springen), die Stufe zeigt sich an Hand, Arm und Rumpf
+  r.sweep=sw;
+  const bow=Math.sin(G*PI);
+  // Anfänger zuckt zuerst zum Körper (Hand nah an die Brust), Könner holt nach vorn dem Schlag entgegen
+  // hohe Deckung: Klinge steht vor dem Gesicht, die Hand weicht dort nicht zum Körper aus (Spitze käme in den Kopf)
+  const hi=cl((-(o.GL?o.GL.y:-47)-50)/8,0,1);
+  r.dx=(-7*bl*bow*(1-.8*hi)+3*s*bow*toA.x+4*sw*bow);r.dy=(4*b*bow+3*s*bow*toA.y);// große Drehung: Hand vor dem Körper lassen, damit die Spitze vor dem Gesicht vorbeigeht
+  const late=G*(1-G)*4;r.da=Math.sin(t*41+C.ph)*.14*b*late;r.dx+=Math.sin(t*47+C.ph)*1.2*b*late;
+  if(u===1){r.hang=.26*G*(1-.75*sw);r.dy-=2*G;}// abgleiten: Spitze hängt schon vorher nach vorn unten, Hand etwas höher
+  if(u===2){r.dx-=toA.x*(5+3*b)*G*(1-hi);r.dy-=toA.y*(5+3*b)*G*(1-hi)-5*hi*G;}// entgegen: Hand etwas zurückgenommen (hoch: tiefer), stößt im Kontakt nach vorn
+  // freie Hand: Anfänger reißt sie hoch und zur Seite (Schreck), Könner hält sie ruhig vor der Brust
+  r.ox=-10*b*G;r.oy=-9*b*G;r.cx=s*G;
+  r.lean=(-3.5*b+1*s)*G;r.head=-1.6*b*G;
+  return r;}
+ const tau=dT,relS=.32-.16*s,relD=.24-.08*s,R=smooth((tau-relS)/relD);r.R=R;r.G=1;r.Ga=1;
+ // Schlag drückt: Anfänger weit zurück und bleibt dort, Könner gibt kaum nach und federt zurück
+ const Pk=smooth(tau/.08)*(b+s*.35*(1-smooth((tau-.08)/.1)));
+ // aufrechte Klinge: Hand eher nach unten als zum Körper gedrückt (sonst steht die Klinge vor dem Gesicht)
+ const upr=cl((-Math.sin(o.ga)-.5)/.4,0,1);
+ r.dx=-toA.x*(1.5+5.5*b)*Pk*(1-.9*upr);r.dy=-toA.y*(1.5+5.5*b)*Pk+(3+3*upr)*b*Pk;r.da=rs*(.12+.4*b)*Pk;
+ r.dx+=Math.sin(t*39+C.ph)*1.4*b*Pk;r.da+=Math.sin(t*33+C.ph)*.08*b*Pk;
+ if(u===1){const Sl=smooth(tau/.16);r.hang=(.3+.12*b)*Sl;r.dx+=toA.x*2*Sl;r.dy-=4*Sl;}// abgleiten: Spitze kippt nach vorn unten, Hand hebt, der Schlag rutscht an der Klinge ab
+ if(u===2){const E=Math.sin(cl(tau/.22,0,1)*PI);r.dx+=toA.x*(3+4*s)*E;r.dy+=toA.y*(3+4*s)*E-2*E;}// entgegen: nach dem Kontakt weggedrückt
+ // Könner: Spitze sofort zum Gegner (Ansatz zum Gegenstoß)
+ const Rk=s*Math.sin(cl((tau-.05)/.26,0,1)*PI)*(u===2?1:.6);r.rk=Rk;r.dx+=toA.x*4*Rk;r.dy+=toA.y*2*Rk;
+ r.ox=-12*b*Pk;r.oy=-11*b*Pk;r.cx=s;
+ r.lean=(-(2.5+4*b)*Pk*b+1.8*Rk)*(1-R);r.head=-1.8*b*Pk*(1-R);
+ return r;}
+KS.blockCurve=blockCurve;
+KS.blockPose=(a,w,o)=>{
+ if(!KS.applies(a,w,'block'))return null;const C=blockCur(a,o),K=a._ksB,t=o.t,dT=t-o.tc;
+ K.live={t0:o.t0,tc:o.tc,done:o.done,broken:o.res?.outcome==='broken',o};
+ if(dT>0&&(!o.done||o.res?.outcome==='broken'))return null;// kein Kontakt oder Deckung durchschlagen: wie bisher
+ // erst spät gezeichnet (Verteidiger war mitten im eigenen Schlag): weich einblenden statt springen
+ const f=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:P.bFade),0,1),wf=f*f*(3-2*f)*(K.c.first>o.t0+.02?smooth((t-K.c.first)/.1):1);K.wf=wf;
+ const near=o.done&&Math.abs(dT)<Math.abs(K.c.dT);if(wf<=0){if(near)Object.assign(K.c,{dT,dev:0,da:0,tc:o.tc});return null;}
+ const r=blockCurve(C,o,t),g0=o.main,a0=o.angle;
+ // Haltung in der Deckung (H, Klinge quer) plus Abweichung, Weg aus der Deckung dorthin
+ let H={x:o.H.x+r.dx,y:o.H.y+r.dy},A=o.ga+r.da;
+ const low=o.H.y>-30&&Math.cos(o.ga)<-.3;/* tiefe Deckung mit Klinge nach hinten: unten herum statt am Gesicht vorbei */
+ if(r.R>0){H={x:H.x+(g0.x-H.x)*r.R,y:H.y+(g0.y-H.y)*r.R};const D=rotTo(o.ga,a0,1,low)-o.ga;let d=adiff(a0,A);if(Math.abs(D)>PI/2&&Math.sign(d)!==Math.sign(D))d+=2*PI*Math.sign(D);A=A+d*r.R;}
+ let mh={x:g0.x+(H.x-g0.x)*r.G,y:g0.y+(H.y-g0.y)*r.G},ang=a0+adiff(A,a0)*r.Ga;
+ if(r.sweep){ang+=adiff(o.base.angle,ang)*r.sweep;/* solange die Klinge am Kopf vorbeidreht, auch die Hand wie bisher */const z=r.sweep*smooth(1-Math.abs(adiff(ang,-1.95))/.9);mh.x+=(o.base.main.x-mh.x)*z;mh.y+=(o.base.main.y-mh.y)*z;}
+ // Drehweg fest aus der Blocklage (nicht aus der laufenden Lage, sonst springt der kürzere Weg um)
+ if(r.hang)ang+=(rotTo(o.ga,HANG,1,low)-o.ga)*r.hang*(1-r.R);
+ if(r.rk)ang+=(rotTo(o.ga,RIPOSTE,1,low)-o.ga)*r.rk*(low?.35:.55)*(1-r.R);// tief: Spitze nur halb herum (vorn unten)
+ // zeigt die Spitze nach unten, hebt die Hand (Spitze bleibt über dem Boden)
+ {const sd=Math.sin(ang);if(sd>.15)mh.y-=7*smooth((sd-.15)/.85);}
+ let oh={x:o.off.x+r.ox,y:o.off.y+r.oy};if(r.cx){oh.x+=(8-oh.x)*.5*r.cx;oh.y+=(-50-oh.y)*.5*r.cx;}
+ const B=o.base,res={main:{x:B.main.x+(mh.x-B.main.x)*wf,y:B.main.y+(mh.y-B.main.y)*wf},off:{x:B.off.x+(oh.x-B.off.x)*wf,y:B.off.y+(oh.y-B.off.y)*wf},angle:B.angle+adiff(ang,B.angle)*wf,level:C.lv};
+ {// Klinge nie durch den Kopf: je näher am Kopf, desto mehr wird die Klinge vom Kopf weggeschoben (stetig, ohne Sprung); streift schon die bisherige Lage den Kopf, nicht dagegen arbeiten
+  const kb=cl((headDist(B.main,B.angle)-8.5)/1.5,0,1);for(let i=0;i<6;i++){const q=kb*cl(wf*3,0,1)*cl((13-headDist(res.main,res.angle))/3,0,1);if(q<=0)break;
+  // vom Kopf weg: nächster Punkt der Klinge zum Kopf, Hand und Drehung schieben ihn nach außen
+  let bd=1e9,bx=0,by=0,bt=0;for(let d=4;d<=38;d+=2){const x=res.main.x+Math.cos(res.angle)*d-1,y=res.main.y+Math.sin(res.angle)*d+65,q2=x*x+y*y;if(q2<bd){bd=q2;bx=x;by=y;bt=d;}}
+  const L=Math.sqrt(bd)||1,nx=bx/L,ny=by/L,sg=Math.sign(-Math.sin(res.angle)*nx+Math.cos(res.angle)*ny)||1;
+  res.main.x+=nx*1.5*q;res.main.y+=ny*1.5*q;res.angle+=sg*Math.min(.12,1.5/bt)*q;}}
+ if(o.root){const R0=o.root,dx=res.main.x-R0.x,dy=res.main.y-R0.y,d=Math.hypot(dx,dy),Rm=Math.max(26.5,Math.hypot(B.main.x-R0.x,B.main.y-R0.y));if(d>Rm){res.main.x=R0.x+dx*Rm/d;res.main.y=R0.y+dy*Rm/d;}}// Armlänge
+ if(near)Object.assign(K.c,{dT,dev:Math.hypot(res.main.x-B.main.x,res.main.y-B.main.y),da:Math.abs(adiff(res.angle,B.angle)),tc:o.tc});return res;
+};
+function motionBlock(a,w,m){const K=a._ksB,L=K.live,t=M.s?.battle?.time;if(!L||t==null||!KS.applies(a,w,'block'))return m;
+ const dT=t-L.tc;if(t<L.t0||dT>.6){K.live=null;return m;}if(dT>0&&(!L.done||L.broken))return m;
+ const f=cl((Math.abs(dT)-P.bExact)/(dT>0?P.bFadePost:P.bFade),0,1),wf=f*f*(3-2*f);if(wf<=0)return m;
+ const r=blockCurve(K.cur,L.o,t);m.lean+=r.lean*wf;m.head+=r.head*wf;m.tilt+=r.lean*.012*wf;return m;}
 
 // ---------------------------------------------------------------- für den Editor
 KS.reset=()=>{KS.stats={swings:0,own:0,up:0,down:0};};

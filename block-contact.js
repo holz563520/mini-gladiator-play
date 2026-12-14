@@ -11,6 +11,8 @@
 //   Combo-Abbruch, Kraftprobe Klinge an Klinge (der Stärkere drückt weg), Deckung durchschlagen (Taumeln).
 // · Eigene Funken (fester Puffer) und eigene Klangvorlagen in kampfsound.js (Kategorie Waffen, im
 //   Kampfsound-Editor einstellbar). Keine Spielstand-Daten; Spielwürfel nur, wenn aktiv.
+// · Könnensstufen (KS5, nur Könnensstufen-Editor): der Waffenblock fragt M.skillMoves.blockPose nach Weg und Lösen je Stufe
+//   (im Kontakt unverändert); BC.demo stellt dort Blocks ohne Spielwürfel nach.
 // =====================================================================================================
 (()=>{
 const M=window.MG;if(!M||M.blockContact)return;
@@ -207,9 +209,11 @@ BC.pose=(a,main,off,angle,c)=>{
      const u=POLES.has(w.id)?.35:BLADES.has(w.id)?.55:.5;pl.u=u;
      let H={x:GL.x-nL.x*u*tipL,y:GL.y-nL.y*u*tipL};const d=Math.hypot(H.x-root.x,H.y-root.y);
      if(d>25){H={x:root.x+(H.x-root.x)*25/d,y:root.y+(H.y-root.y)*25/d};}
-     let ga=Math.atan2(GL.y-H.y,GL.x-H.x);
+     let ga=Math.atan2(GL.y-H.y,GL.x-H.x);const Hc={...H},gc=ga;
      if(pl.done&&t>pl.tc){const k=Math.sin(cl((t-pl.tc)/.16,0,1)*Math.PI);H={x:H.x-k*3,y:H.y+k*1.5};ga-=k*.12*(pl.res?.heavy?2:1);}
-     out={main:{x:lerp(main.x,H.x,g),y:lerp(main.y,H.y,g)},off,angle:lerpA(angle,ga,g)};}}}}}
+     out={main:{x:lerp(main.x,H.x,g),y:lerp(main.y,H.y,g)},off,angle:lerpA(angle,ga,g)};
+     /* Könnensstufen KS5 (nur Könnensstufen-Editor, koennen-stufen.js): Weg in die Deckung und danach je Stufe; im Kontakt genau wie hier */
+     const KSm=M.skillMoves;if(KSm?.active&&KSm.blockPose){const dL={x:dx*fs,y:dy},o2=KSm.blockPose(a,w,{pl,GL,base:out,main,off,angle,H:Hc,ga:gc,t,t0:pl.t0,tc:pl.tc,done:pl.done,res:pl.res,dL,root});if(o2)out=o2;}}}}}}
  // Angreifer: Schlag endet an der Deckung statt am Körper
  const st=strikes.get(a.id);
  if(!out&&st&&st.will&&st.G&&t>=st.t0&&t<=st.tc+.5){
@@ -252,5 +256,9 @@ BC.draw=(ctx)=>{if(!BC.active)return;const t=now();let dt=lastDraw==null?0:cl(t-
  if(labels.length){ctx.save();ctx.font='bold 11px "Courier Prime",monospace';ctx.textAlign='center';for(let i=labels.length-1;i>=0;i--){const L=labels[i];L.life-=dt;if(L.life<=0){labels.splice(i,1);continue;}ctx.globalAlpha=cl(L.life*3,0,1);ctx.fillStyle='#000';ctx.fillText(L.t,L.x+1,L.y-(.6-L.life)*14+1);ctx.fillStyle=L.c;ctx.fillText(L.t,L.x,L.y-(.6-L.life)*14);}ctx.restore();}};
 // Aufräumen zwischen Kämpfen
 BC.reset=()=>{flicks.clear();deflects.length=0;plans.clear();strikes.clear();binds.clear();drawn.clear();flags.clear();P.l.fill(0);flashes.length=0;labels.length=0;lastDraw=null;};
+// Vorführung im Könnensstufen-Editor (KS5): Block ohne Spielwürfel, Zeiten aus dem Takt des Editors; ohne o: weg
+BC.demo=(a,b,o)=>{if(!o){if(plans.get(b.id)?.demo)plans.delete(b.id);if(strikes.get(a.id)?.demo)strikes.delete(a.id);return;}
+ let pl=plans.get(b.id);if(!pl||!pl.demo||pl.att!==a.id||pl.n!==o.n){pl={att:a.id,def:b.id,will:true,chance:1,tech:o.tech||'slash',shield:false,sid:null,spot:'wood',res:null,done:false,G:null,demo:true,n:o.n};plans.set(b.id,pl);strikes.set(a.id,pl);}
+ pl.t0=o.t0;pl.tc=o.tc;if(!o.done){pl.done=false;pl.res=null;}else if(!pl.done){pl.done=true;const r=classify(M.weapon(a).id,pl.tech,M.weapon(b).id,null,b.g.stats.block||0,'wood');r.outcome=o.outcome||'clean';pl.res=r;}return pl;};
 BC.state=()=>({plans:plans.size,binds:binds.size/2});
 })();
