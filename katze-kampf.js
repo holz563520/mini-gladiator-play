@@ -65,6 +65,13 @@ K.OPT.kehle=1;try{if(new URLSearchParams(location.search).get('katzeKehle')==='0
 // Blickrichtung beim Halten: +1 nach rechts. hp = Kopf des Opfers, gp = Kehle; ohne Schalter wie bisher von der Seite, auf der sie steht.
 function holdFace(b,gp,hp){if(!K.OPT.kehle||!hp||Math.abs(hp.x-gp.x)<1)return b.x<=gp.x?1:-1;return hp.x>gp.x?-1:1;}K.holdFace=holdFace;
 try{const q=new URLSearchParams(location.search);if(q.get('katzeSprung')==='0')K.OPT.sprung=0;if(q.get('katzeMaehne')==='0')K.OPT.maehne=0;if(q.get('katzeReakt')==='0')K.OPT.reakt=0;if(q.get('katzeAbriss')==='0')K.OPT.tear=0;if(q.get('katzeNah')==='0')K.OPT.nah=0;if(q.get('katzeSkalp')==='0')K.OPT.skalp=0;if(q.get('katzeRingen')==='0')K.OPT.ringen=0;if(q.get('katzeRudel')==='0')K.OPT.rudel=0;if(q.get('katzeHunde')==='0')K.OPT.hunde=0;if(q.get('katzeBaer')==='0')K.OPT.baer=0;if(q.get('katzeFlink')==='0')K.OPT.flink=0;if(q.get('katzeWirbel')==='0')K.OPT.wirbel=0;}catch{}
+// KA26c Schlussprüfung Kampf (15.12.2026, Empfehlung ohne Rückfrage): (1) Blut und Flecken eines Treffers am liegenden Menschen kommen aus der
+// getroffenen Stelle (Kehle, Nacken), nicht von seinem Standpunkt an den Füßen; (2) nach dem Ansprung auf einen Hund liegt der Hund unter der Brust der
+// Katze (vorher stand sie hinter oder neben ihm); (3) ein Bär richtet sich nur gegen Katzen auf, die mindestens K.RING_MIN seines Gewichts haben, kleine
+// schlägt er (Rotluchs, Ozelot, Serval … rangen sonst aufgerichtet mit einem Braunbären, ohne seine Pranken zu erreichen); (4) Wegzerren nur, wenn die
+// Katze mindestens K.DRAG_MIN des Gewichts des Menschen hat (ein Rotluchs zerrt keinen Gladiator weg). Schalter K.OPT.ka26c, Adresse ?katzeKA26c=0.
+K.OPT.ka26c=1;K.RING_MIN=.18;K.DRAG_MIN=.45;try{if(new URLSearchParams(location.search).get('katzeKA26c')==='0')K.OPT.ka26c=0;}catch{}
+const canDrag=(b,T)=>!K.OPT.ka26c||!human(T)||b.P.mass>=(T.g.weight||80)*K.DRAG_MIN;K.canDrag=canDrag;
 // Flink (Rückmeldung Thomas 30.11.2026): sprintet früher und schneller heran, weicht bei jedem Treffer zurück, zerrt ein Opfer am Boden sofort von den anderen weg,
 // lauert kürzer, springt schneller. Schalter K.OPT.flink (zusammen mit KATZE.FLINK in dist/katze.js), Adresse ?katzeFlink=0.
 
@@ -225,7 +232,8 @@ function hurtHuman(b,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead,sk=sk
  const rg=Math.max(70,dist(b,t)+20);
  const ef={...M.effective(b),damage:dmg,range:rg,attackKey:'cat-'+kind,partId,w:{id:'cat-'+kind,name:NAME[kind==='choke'?'pin':kind==='ram'?'pounce':kind]||'Mauling',damage:dmg,range:rg,weight:kind==='ram'?12:kind==='swipe'?7:4,pen:.3,crit:1.2,bladed:false,ammo:0,block:0}};
  if(K.OPT.wirbel)wirbelEf(ef,b,kind);
- M.hit(b,t,false,ef);const landed=t.taken>old;
+ let ldx=0;if(K.OPT.ka26c&&fallen(t)&&!t.g.dead){try{const pt=M.contactAnchor(t,partId||'chest');if(Number.isFinite(pt?.x)){ldx=pt.x-t.x;t.x+=ldx;ef.range=Math.max(ef.range,dist(b,t)+20);ef.w.range=ef.range;}}catch{ldx=0;}}// KA26c: Blut aus der Wunde, nicht von den Füßen
+ try{M.hit(b,t,false,ef);}finally{t.x-=ldx;}const landed=t.taken>old;
  if(landed&&sk){b.skullBites=(b.skullBites||0)+1;const p=t.g.body.head;if(p)p.bleed=(p.bleed||0)+.8;log(b.g.name+' drives its fangs '+(helmOf(t)?'through the helmet and ':'')+'into '+t.g.name+"'s skull.");}
  if(landed){b.hits++;if(K.OPT.wirbel&&kind==='swipe'&&!t.g.dead&&!fallen(t)){t.kx=(t.kx||0)+(t.x>=b.x?1:-1)*12;b.whack=S.battle.time;}/* Tatzenwirbel: jeder Hieb lässt ihn taumeln, das Tier setzt nach */if(kind==='bite'||kind==='choke'||kind==='nape')b.fig.mouthBlood=Math.min(1,(b.fig.mouthBlood||0)+.2);const p=t.g.body[partId];if(p&&kind!=='ram')p.bleed=(p.bleed||0)+(.6+dmg*.025)*f;
   try{const pt=M.contactAnchor(t,partId||'chest');spray(b,pt.x,pt.y+8,Math.max(4,t.y-pt.y),8+dmg*.35,b.a);}catch{}
@@ -591,7 +599,7 @@ function whirlEnd(b){const D=DG();
 // Meute: jeder weitere hängende Hund kostet Mut (der Mut der Sorte bremst)
 function packMorale(b,dt){if(!K.OPT.hunde||!S.battle.hasDogs)return;const n=hangers(b).length;if(n>=2)b.morale=Math.max(0,b.morale-dt*(n-1)*3*(1.3-b.P.mut));}
 // Landung auf einem Hund: drückt ihn zu Boden, die Katze setzt sofort nach
-function dogLanding(b,T){b.landed++;const D=DG();if(T.mode==='grip')D.release(T);T.down=true;D.state(T,'down',rnd(1,1.6));b.grudge=T.id;b.cool=0;log(b.g.name+' lands on '+T.g.name+' and flattens it into the sand.');}
+function dogLanding(b,T){b.landed++;const D=DG();if(T.mode==='grip')D.release(T);T.down=true;D.state(T,'down',rnd(1,1.6));if(K.OPT.ka26c){const f=C.facing(b.fig),dd=Math.cos(T.a||0)>=0?1:-1,hl=38*Math.cbrt((T.dog?.weight||60)/75),mx=mouthWorld(b).x+f*3;T.x=cl(mx-dd*hl,BX[0],BX[1]);T.y=cl(Math.min(T.y,b.y-5),BY[0],BY[1]);b.onDog=T.id;b.onDogUntil=S.battle.time+1.6;}/* KA26c: der Hund liegt unter ihr, sein Hals unter ihrem Maul */b.grudge=T.id;b.cool=0;log(b.g.name+' lands on '+T.g.name+' and flattens it into the sand.');}
 // Hundezeilen (Deutsch in hund.js) im Kampfbericht englisch; Unbekanntes fällt weg
 const PDOG={kopf:'head',hals:'throat',brust:'chest',bauch:'flank',vl:'foreleg',hl:'hind leg'};
 function gripLine(b,m){const L=b.actors,d=L.find(a=>a.dog&&a.g.name===m[1]),v=L.find(a=>a.g.name===m[2]);let part='';
@@ -622,7 +630,7 @@ function lionize(b,on){for(const a of b.actors)if(a.katze){if(on){a._ln=a.lion;a
 function bstate(x,mode,dur=0){x.mode=mode;x.clock=0;x.duration=dur;x.struck=false;x.ticks=0;x.aimPt=null;x.leap=null;x.rush=false;}// wie state() in baer-kampf.js
 const RING_OK=['approach','back','threat','swipe','bite','slam','recoil','dodge'];
 function canRing(W,c){return !!(K.OPT.baer&&K.OPT.ringen&&W?.bear&&c?.katze&&!W.g.dead&&!c.g.dead&&!W.fled&&!c.fled&&RING_OK.includes(W.mode)&&!W.leap&&!W.fig.turn&&(W.fig.v||0)<70&&
- ['approach','threat','stalk','feint','recoil','dodge','swipe','bite','flurry'].includes(c.mode)&&!c.fig.jump&&!c.fig.turn&&!c.inClinch&&!(K.OPT.flink&&((c.fig.v||0)>60||c.mode==='recoil'))&&Math.abs(c.y-W.y)<34&&Math.abs(c.x-W.x)<reachOf(c)+70*W.P.sz);}
+ ['approach','threat','stalk','feint','recoil','dodge','swipe','bite','flurry'].includes(c.mode)&&!c.fig.jump&&!c.fig.turn&&!c.inClinch&&!(K.OPT.flink&&((c.fig.v||0)>60||c.mode==='recoil'))&&Math.abs(c.y-W.y)<34&&Math.abs(c.x-W.x)<reachOf(c)+70*W.P.sz&&(!K.OPT.ka26c||c.P.mass>=W.P.mass*K.RING_MIN));}
 function startRing(W,c,byCat){releaseVictim(c);if(c.fig.mode!=='stand')C.pose(c.fig,'stand');state(c,'wrestle',rnd(2.6,4.2));c.partner=W.id;c.inClinch=true;c.targetId=W.id;
  bstate(W,'kring',99);W.kring=c.id;W.victim=null;W.ringT=0;W.upT=0;W.fig.rate=2.6;/* Grundtempo des Bären (nach dem Umwurf war es schneller) */BB().go(W.fig,null);c.brings++;c.energy-=6;W.energy-=4;
  log(byCat?c.g.name+' rears up into '+W.g.name+'. The bear accepts the invitation and rises to meet it.':W.g.name+' rises on its hind legs and gathers '+c.g.name+' in. Neither of them came to hug.');}
@@ -695,6 +703,7 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
  if(V&&V.g.dead&&(HOLD.includes(b.mode)||CHOLD.includes(b.mode))){log(b.g.name+' holds on a little longer, to be sure. '+V.g.name+' has stopped arguing.');releaseVictim(b);state(b,'approach');b.cool=.9;V=null;}
  if((b.morale<=0||rivalDone(b,t))&&b.mode!=='flee'&&b.mode!=='gone'&&b.mode!=='downed'&&!fig.jump){b.inClinch=false;releaseVictim(b);state(b,'flee',7);log(b.g.name+' has had enough and runs. Nobody asks for a refund to its face.');}
  if(K.OPT.reakt&&b.team===0&&(K.force==='dodge'||K.force==='recoil')){b[K.force+'Next']=true;K.force=null;}
+ if(b.onDog){const Dg=act(b.onDog);if(!Dg||Dg.mode!=='down'||t>b.onDogUntil)b.onDog=null;else if(Dg.y>b.y-3)Dg.y=b.y-3;}// KA26c: der umgeworfene Hund bleibt unter ihr (hinter ihr gezeichnet)
  const m=b.mode;
  if(m==='flee'){if(fig.mode==='side'||fig.mode==='crouch')C.pose(fig,'stand');const d=head(b,b.x<520?BX[0]:BX[1],b.y,'gallop',true);if(b.clock>b.duration||d<16){b.fled=true;b.surrendered=true;state(b,'gone',99);}animate(b,dt,t);return;}
  if(m==='gone'){halt(b);animate(b,dt,t);return;}
@@ -823,7 +832,8 @@ function stepCat(b,dt){const bt=S.battle,fig=b.fig,P=b.P,t=bt.time;b.clock+=dt;b
     else{const H=K.OPT.flink?foes(b).filter(a=>a!==T&&!fallen(a)&&!a.down&&dist(a,b)<380):helpers(b,T),f=C.facing(fig),hx=H.length?H.reduce((n,a)=>n+a.x,0)/H.length:null,room=Math.abs(cl(b.x-f*120,BX[0],BX[1])-b.x)>50;
     if(T.g.dead){}
     else if(b.wantNext==='rake'||b.clock>1.2&&b.energy>20&&Math.random()<dt*.5*P.rakeP){b.wantNext=null;b.hold=m;state(b,'rake',1.5);b.rakes++;aimHold(b,T);}
-    else if((room||K.OPT.flink&&H.length)&&(b.wantNext==='drag'||H.length&&(K.OPT.flink?b.clock>.25&&b.dragged<4&&Math.random()<dt*8:(hx-b.x)*f>0&&b.clock>.5&&b.dragged<2&&Math.random()<dt*3))){b.wantNext=null;const cy=H.length?H.reduce((n,a)=>n+a.y,0)/H.length:b.y,fl=K.OPT.flink;
+    else if(b.wantNext==='drag'&&!canDrag(b,T)){b.wantNext=null;log(b.g.name+' braces and pulls. '+T.g.name+' is twice its weight and stays where he is. It settles for his throat.');}
+    else if(canDrag(b,T)&&(room||K.OPT.flink&&H.length)&&(b.wantNext==='drag'||H.length&&(K.OPT.flink?b.clock>.25&&b.dragged<4&&Math.random()<dt*8:(hx-b.x)*f>0&&b.clock>.5&&b.dragged<2&&Math.random()<dt*3))){b.wantNext=null;const cy=H.length?H.reduce((n,a)=>n+a.y,0)/H.length:b.y,fl=K.OPT.flink;
      // flink: stehen die anderen hinter ihr oder ist hinten die Wand, zerrt sie das Opfer schräg zur Seite weg (immer rückwärts, das Opfer vor sich)
      const hinten=fl&&H.length&&(hx-b.x)*f<0,bx=(fl?(hinten||!room?50:170):120),sy=(b.y>=cy?1:-1),ty=cl(b.y+sy*(fl?(hinten||!room?150:70):40),BY[0],BY[1]);
      b.hold=m;b.dragTo={x:cl(b.x-f*bx,BX[0],BX[1]),y:fl&&Math.abs(ty-b.y)<30&&!room?cl(b.y-sy*150,BY[0],BY[1]):ty};b.dragOff=T.x-b.x;b.dragDy=T.y-b.y;state(b,'drag',K.OPT.flink?3.4:2.8);b.aimPt=aimPoint(b,T,'neck');b.tickAt=null;b.dragged++;b.dragLen=0;
