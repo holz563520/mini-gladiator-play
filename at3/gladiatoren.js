@@ -244,7 +244,7 @@ function rekrut(z,a,w){var O=z.dwi&&z.dwi.o&&z.dwi.o[String(w.k)],e=O&&O.weg&&O.
 function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=0;i<g.p.length;i++)da[g.p[i].id]=1;for(var id in a.per)if(!da[id])delete a.per[id]}
 
 // ── An das Spiel: kleine Übersicht (keine vollen 1.0-Daten), nur bei einer Änderung (zaehler) ──
-function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
+function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{ks:r.ks,tb:r.tb,      /* UG2b: Klasse und Schwächen vom Tagesanfang, Trainingsbefehl (kellerplan.js person) */name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
  klasse:g.role||'Soldat',talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
 function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
  return{wf:WF()?WF().kurz(z):null,zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],ludus:ludMeld(z),      /* LB7a */medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,zwinger:a.zg&&!ZG_AUS?{x:a.zg[0],y:a.zg[1],tor:zgTor(a)}:null,zw:z.dwi&&z.dwi.zw?z.dwi.zw.map(function(e){return e.slice()}):null,wseed:z.wg?z.wg.seed>>>0:0,ang:ANG()?ANG().kurz(z):null,fa:FA()?FA().kurz(z):null,tu:z.prk&&TU()?TU().kurz(z):null,      /* N18c4 */hz:HZ()?HZ().kurz(z):null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,

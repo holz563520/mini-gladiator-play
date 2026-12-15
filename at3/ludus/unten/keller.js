@@ -302,8 +302,8 @@ function musterLeute(K,off){var l=U.leute('keller').filter(function(e){return e.
 // UG3a: wer gerade unten ist (Tagesplan aus der laufenden Uhr, oben steht die Schleife still) und wo er übt
 var WER={},SCHICHT={slot:-1,t:-99,da:false},SCHICHT_S=30;
 function imKeller(){var LL=root.L4LEUTE,P=root.L4PLAN,q=LL&&LL.quelle?LL.quelle():null;if(!q||!P)return null;var L=[],id;for(id in q.per)L.push({id:+id,z:q.per[id]});
- return{seed:q.seed,slot:Math.floor(q.uhr/P.SLOT),leute:function(){var R=P.alle(q.seed,L,q.uhr);return L.filter(function(e){return R[e.id]&&R[e.id].tat==='keller'}).map(function(e){var z=e.z;
-  return{id:e.id,name:z.name||('Gladiator '+e.id),klasse:z.klasse,hp:z.hp,befehl:z.tb||null,schwach:z.schwach,waffe:z.waffe||null,bild:LL.bild(e.id)}})}}}
+ return{seed:q.seed,slot:Math.floor(q.uhr/P.SLOT),leute:function(){var R=P.alle(q.seed,L,q.uhr);return L.filter(function(e){return R[e.id]&&R[e.id].tat==='keller'}).map(function(e){var z=e.z,K=root.L4KPLAN,p=K&&K.person&&z.ks?K.person(e.id,z,Math.floor(q.uhr/P.TAG)):z;      // UG2b: Klasse, Schwächen und Waffe vom Tagesanfang, dieselben wie beim Lernen
+  return{id:e.id,name:z.name||('Gladiator '+e.id),klasse:p.klasse,hp:z.hp,befehl:z.tb||null,schwach:p.schwach,waffe:p.waffe||null,bild:LL.bild(e.id)}})}}}
 // Wer laut L4KPLAN in eine noch gesperrte Halle gehört, übt an einer offenen: Fernkämpfer zuerst an der Schießbahn, Angeschlagene schauen zu, die übrigen in die Grube und an die Puppen
 function umsetzen(V,L,slot){var O={},voll={},heim=[],rest=[];IDS.forEach(function(id){O[id]=[];voll[id]={}});
  function hin(e,b,p,x){voll[b][p]=1;O[b].push(Object.assign({},e,{bereich:b,platz:p,partner:null,seite:null},x))}
@@ -339,7 +339,8 @@ var UEBT=null;
 // UG3b: Verteilung auf die offenen Hallen. Platz und Bereich aus L4KPLAN.verteile (dieselbe Rechnung wie das Lernen). Wessen Halle noch abgesperrt ist, füllt Haupuppe (ein Platz im
 // Musterstück) und freie Schießbahnen auf, der Rest wartet an der Treppe. Ohne kellerplan.js wie in UG1. Für Werkzeuge: L4KELLER.wer(id) → {klasse, hp, waffe}, L4KELLER.abschnitt.
 function verteilt(l){var A=root.L4KELLER,P=root.L4KPLAN,S=root.AT3SPIEL,G=S&&S.glad,per=G&&G.per||{},V={},aus={dummies:[],rest:[]},belegt={},PL=root.L4PLAN;
- if(P&&l.length&&!l[0].extra)try{V=P.verteile(U.seed!=null?U.seed:G?G.wseed|0:0,A.abschnitt!=null?A.abschnitt:Math.floor((PL&&S?PL.uhrVonTick(S.tick!=null?S.tick:(G&&G.heute|0)*12000):0)/45),l.map(function(w){var z=A.wer?A.wer(w.id):per[w.id]||{};w.klasse=z.klasse;return{id:w.id,klasse:z.klasse,hp:z.hp,waffe:z.waffe}}))}catch(e){V={}}
+ var ab=A.abschnitt!=null?A.abschnitt:Math.floor((PL&&S?PL.uhrVonTick(S.tick!=null?S.tick:(G&&G.heute|0)*12000):0)/45);
+ if(P&&l.length&&!l[0].extra)try{V=P.verteile(U.seed!=null?U.seed:G?G.wseed|0:0,ab,l.map(function(w){var z=A.wer?A.wer(w.id):per[w.id]||{};w.klasse=z.klasse;if(!A.wer&&P.person&&per[w.id])return P.person(w.id,per[w.id],Math.floor(ab/32));      /* UG2b: Klasse und Schwächen vom Tagesanfang, wie beim Lernen */return{id:w.id,klasse:z.klasse,hp:z.hp,waffe:z.waffe}}))}catch(e){V={}}
  l.forEach(function(w){var v=V[w.id];if(v&&v.bereich==='range'&&DEF.range){w.platz=v.platz;belegt[v.platz]=1;(aus.range=aus.range||[]).push(w)}else if(v&&v.bereich==='dummies'&&!aus.dummies.length)aus.dummies.push(w);else aus.rest.push(w)});
  if(!aus.dummies.length&&aus.rest.length)aus.dummies.push(aus.rest.shift());
  if(DEF.range)[1,4,0,3,5,2].forEach(function(p){if(!belegt[p]&&aus.rest.length){var w=aus.rest.shift();w.platz=p;(aus.range=aus.range||[]).push(w)}});

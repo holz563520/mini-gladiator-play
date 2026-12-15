@@ -13,6 +13,11 @@
 // Reihenfolge: Befehle zuerst, dann Auto. Ist ein Bereich voll: der andere Schwerpunkt, das übrige Programm der Klasse, sonst ein anderer Bereich, zuletzt Bänke, Zuschauer, Warteplatz.
 // Paare sind immer vollständig: Wer allein bleibt, tut sich mit einem anderen Alleinigen aus seinem Programm zusammen, sonst geht er an die Haupuppen; ein Befehl holt sich
 // einen automatisch Eingeteilten als Partner. Sind höchstens 5 unten, wird aus einer Schildreihe unter 4 Mann ein Kampf in der Grube (Regel 4: nicht tot wirken).
+// · UG2b: gesperrt = Bereiche, die es noch nicht gibt (zu). verteile() schickt niemanden dorthin, er übt an einem offenen Bereich seiner Klasse oder an den Haupuppen.
+//   Wer einen Bereich baut, nimmt ihn aus ZU (UG4a: strength, wall, fists; UG4b: course, beam). sperren([…]) nur für Tests.
+// · UG2b: merke(r, tag) hält am Tagesanfang Klasse, Schwächen und Fernwaffe am Gladiator fest (r.ks = [[tag, klasse, schwach1, schwach2, waffe], derselbe Eintrag vom Vortag]), die Übersicht
+//   im Hauptkern (AT3SPIEL.glad.per[id].ks) hat dasselbe Feld. person(id, r, tag) macht daraus den Eintrag für verteile(), tag() und schwerpunkte(): so stimmen Bild und Rechnung überein.
+//   tag(…, {bahnen:{}}) zählt dort mit, wie viele Abschnitte jemand auf einer Bogen- oder Armbrustbahn stand: {id:{bow, crossbow}}.
 // Kosten: einmal je Abschnitt, rund 0,1 ms für 44 Leute. Notausschalter ?ug0=0 bzw. ?ug=0 gilt für die Bildstreifen (leute.js); diese Datei zeichnet und ändert nichts.
 (function(root){
 'use strict';
@@ -31,6 +36,7 @@ var BEREICHE={
  beam:{x:17,y:26,w:8,h:6,plaetze:4,kampf:4,paare:true,name:'Dignity Beam'},
  fists:{x:26,y:26,w:10,h:6,plaetze:6,kampf:6,paare:true,name:'Knuckle Room'},
  benches:{x:37,y:26,w:8,h:6,plaetze:16,name:'The Recovery Wing'}},
+ ZU={strength:1,wall:1,course:1,beam:1,fists:1},      // noch nicht gebaut (Stand UG2b); UG4a und UG4b nehmen ihre heraus
  TREPPE={x:1,y:4,w:8,h:6},KARTE={w:46,h:33},ALLE=Object.keys(BEREICHE);
 // Anteile in Prozent (Vielfache von 5, Summe 100), wie oft ein Bereich der erste Schwerpunkt des Tages ist
 var PROGRAMM={
@@ -89,7 +95,7 @@ function verteile(seed,abschnitt,leute){seed|=0;abschnitt=Math.max(0,abschnitt|0
  ALLE.forEach(function(b){B[b]=[]});
  function hin(e,b){B[b].push(e);e.b=b}
  function weg(e){var l=B[e.b],i=l.indexOf(e);if(i>=0)l.splice(i,1);e.b=null}
- function platz(b){return nimmt(b)-B[b].length}
+ function platz(b){return ZU[b]?0:nimmt(b)-B[b].length}
  var zu=[];      // Zuschauer der Grube, erst wenn sonst alles voll ist
  for(i=0;i<L.length;i++){var e=L[i],W=e.W=wuensche(e,seed,tag,abschnitt);for(var j=0;j<W.length;j++)if(platz(W[j])>0){hin(e,W[j]);break}if(!e.b)zu.push(e)}
  // Wenige unten: eine Schildreihe aus zwei oder drei Mann ist keine, sie gehen in die Grube
@@ -124,13 +130,20 @@ function verteile(seed,abschnitt,leute){seed|=0;abschnitt=Math.max(0,abschnitt|0
  zu.forEach(function(e,i){if(i<BEREICHE.pit.plaetze-BEREICHE.pit.kampf)setze(e,'pit',BEREICHE.pit.kampf+i,{zuschauer:true});else setze(e,'benches',-1)});      // mehr als 100 Leute: -1 = kein Platz, steht an der Treppe
  return aus}
 
-function tagesliste(seed,tag,leute,o){var P=PLAN(),aus={};if(!P)return aus;var hof=!(o&&o.hof===false),L=(leute||[]).map(function(p){return{id:p.id|0,z:p.z||{},p:p}});
+// Tagesanfang festhalten (Weltkern, einmal je Tag): Klassenwechsel und Gelerntes wirken erst am nächsten Tag auf die Einteilung. → true, wenn neu
+function merke(r,tag){var g=r&&r.g;if(!g||r.ks&&r.ks[0]&&r.ks[0][0]===tag)return false;var k=PROGRAMM[g.role]?g.role:'Soldat',S=schwach(g).filter(function(b){return PROGRAMM[k][b]}),w=g.enemyGear&&g.enemyGear.weapon;
+ w=w&&(w.def==='bow'||w.def==='crossbow')?w.def:'';var a=r.ks&&r.ks[0];r.ks=[[tag,k,S[0],S[1],w]];if(a&&a[0]===tag-1)r.ks.push(a);return true}
+function person(id,r,tag){var L=Array.isArray(r.ks)?r.ks:[],e=null;L.forEach(function(x){if(Array.isArray(x)&&x[0]===tag)e=x});
+ return{id:id|0,klasse:e?e[1]:r.klasse||r.g&&r.g.role||'Soldat',schwach:e?[e[2],e[3]]:[],waffe:e?e[4]:'',befehl:r.tb||null,hp:r.hp==null?100:r.hp}}
+function sperren(l){for(var b in ZU)delete ZU[b];(l||[]).forEach(function(b){ZU[b]=1})}
+
+function tagesliste(seed,tag,leute,o){var BA=o&&o.bahnen;var P=PLAN(),aus={};if(!P)return aus;var hof=!(o&&o.hof===false),L=(leute||[]).map(function(p){return{id:p.id|0,z:p.z||{},p:p}});
  function plus(id,b){var r=aus[id]||(aus[id]={});r[b]=(r[b]|0)+1}
  for(var s=0;s<SLOTS;s++){var R=P.alle(seed|0,L,(tag*SLOTS+s)*SLOT),u=[];
   L.forEach(function(e){var l=R[e.id];if(!l)return;if(l.tat==='keller')u.push(e.p.hp==null&&e.z.hp!=null?Object.assign({},e.p,{hp:e.z.hp}):e.p);else if(l.tat==='sparren'&&hof)plus(e.id,'pit')});
-  if(u.length){var V=verteile(seed,tag*SLOTS+s,u);for(var id in V)plus(id,V[id].zuschauer?'benches':V[id].bereich)}}
+  if(u.length){var V=verteile(seed,tag*SLOTS+s,u);for(var id in V){plus(id,V[id].zuschauer?'benches':V[id].bereich);if(BA&&V[id].bereich==='range'){var ba=BA[id]||(BA[id]={bow:0,crossbow:0});if(V[id].platz<BEREICHE.range.bogen)ba.bow++;else if(V[id].platz<BEREICHE.range.bahnen)ba.crossbow++}}}}
  return aus}
 
-var A={verteile:verteile,tag:tagesliste,schwach:schwach,schwerpunkte:schwerpunkte,befehlFuer:befehlFuer,uebung:uebung,PROGRAMM:PROGRAMM,WIRKUNG:WIRKUNG,FERN:FERN,BEREICHE:BEREICHE,TREPPE:TREPPE,KARTE:KARTE,SLOTS:SLOTS};
+var A={verteile:verteile,tag:tagesliste,schwach:schwach,schwerpunkte:schwerpunkte,befehlFuer:befehlFuer,uebung:uebung,merke:merke,person:person,ZU:ZU,sperren:sperren,PROGRAMM:PROGRAMM,WIRKUNG:WIRKUNG,FERN:FERN,BEREICHE:BEREICHE,TREPPE:TREPPE,KARTE:KARTE,SLOTS:SLOTS};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.L4KPLAN=A;
 })(typeof self!=='undefined'?self:this);

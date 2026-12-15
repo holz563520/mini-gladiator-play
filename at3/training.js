@@ -20,11 +20,21 @@
 // also bleibt nie etwas übrig. Verletzte Teile (unter 90, Bruch, innere Verletzung, Blutung) bleiben verschont und heilen ungestört. Nie Blut, Bruch, Verlust oder Tod, Ausrüstung bleibt heil.
 // Eingetragen wird nach dem Lernen; der nächste Übungskampf beginnt nach der nächsten Heilung, das Gelernte ist darum dasselbe wie ohne. Beim Zusatzkampf (nur) zählt es nur für den, der auch lernt.
 // Am Gladiator: bl = verlorene Gesundheit des letzten Trainings (optional). Für den Bericht: letzter(z).blau → [[pid, verlust]]. Notausschalter ?ug2a=0 (oder ?ug=0).
+// UG2b Trainingseffekt nach Aktivität: Die Übungskämpfe (und bei Bogenträgern die Schießübung) bestimmen weiter, wie viel jemand am Tag lernt, die besuchten Bereiche (ludus/kellerplan.js tag,
+// dieselbe Verteilung wie unten im Bild) bestimmen, was. Getrennt für Grundwerte, Manöver und Körper: jeder Abschnitt zählt gleich viel; Grube = wie der Kampf; sonst WIRK.ziel (75 %) auf die
+// Werte des Bereichs, der Rest wie der Kampf. Hat ein Bereich in einer Gruppe keine Werte (Kraftkammer: keine Manöver), bleibt sein Anteil dort wie der Kampf. Nahe an der Obergrenze lernt man
+// langsamer (1.0-Kurve hoch .65); was im Bereich nicht mehr geht, verteilt sich wie der Kampf, die Tagesmenge bleibt also gleich. Bänke zählen nicht mit, wer nur sitzt, lernt fast nichts.
+// Waffenführung zählt extra: aus dem Kampf wie bisher, dazu Haupuppen (eigene Nahkampfwaffe, Grube halb so viel) und Schießbahn (eigener Bogen: echte Schießübung LB1b mal Anteil der Abschnitte,
+// sonst eigene Wurfwaffe oder Leihwaffe der Bahn). Für den Bericht: letzter(z).bereiche → {pid:{bereich:abschnitte}}, letzter(z).befehl → [pid] auf Befehl. Am Gladiator: ks (kellerplan.js merke).
+// Notausschalter ?ug2b=0 (oder ?ug=0): alles wie LB1a/LB1b.
 (function(root){
 'use strict';
-var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),BAUS=/[?&](ug|ug2a)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
+var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),BAUS=/[?&](ug|ug2a)=0\b/.test(Q),WAUS=/[?&](ug|ug2b)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
 var UEB={faktor:.5,sek:60,budget:2000,pause:3000,alle:100};
 var BLAU={frei:20,je:8,max:8,mehr:1,grenze:75,teil:8,ab:90};      // Vorschläge (Regel 11): bis 20 Treffer 1 Punkt, je 8 weitere ein Punkt mehr, der Verlierer einen dazu
+var WIRK={ziel:.75,bank:.1,nah:1.7,fern:{bow:1.7,crossbow:1.1,net:1.7,javelin:1.7,throwaxe:1.7}};      // Vorschläge (Regel 11): Waffenführung je ganzem Tag im Bereich, gemessen an LB1b
+function KPLAN(){if(root.L4KPLAN)return root.L4KPLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/kellerplan.js');
+ if(PLAN()&&typeof root.importScripts==='function'){try{root.importScripts('ludus/kellerplan.js'+Q)}catch(e){if(root.console)root.console.warn('Training areas:',e)}}return root.L4KPLAN||null}
 function PLAN(){if(root.L4PLAN)return root.L4PLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/plan.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('ludus/plan.js'+Q)}catch(e){}}return root.L4PLAN||null}
 function tag(z){return Math.floor(z.tick/TAG)}
@@ -108,29 +118,72 @@ function eintragen(p,L,caps,liste){var g=p.g,da=false;if(!g.caps&&caps)g.caps=JS
  for(var pfad in L){var x=L[pfad],i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v=wert(g,gr,k),plus=x[1]-x[0];
   if(typeof v!=='number'||v!==v||!(plus>0)||(gr==='body'&&g.body[k.split('.')[0]].missing))continue;var neu=Math.min(x[2],v+plus);if(!(neu>v))continue;
   setze(g,gr,k,neu);da=true;liste[pfad]=[liste[pfad]?liste[pfad][0]:v,neu]}return da}
-function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[];if(!a)return null;var tn={};(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
+function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[],O=WAUS?null:R.orte;if(!a)return null;var tn={},roh={},sx={};(R.leute||[]).forEach(function(p){tn[p]=1});(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
  function da(pid){var p=a.per[pid];return p&&p.g&&!p.g.dead?p:null}
  R.erg.forEach(function(e){kaempfe.push({a:e.a,b:e.b,nur:e.nur|0,sieger:e.sieger|0,punkte:e.punkte|0,zeit:+e.zeit||0});
   if(!BAUS){var F=flecken(e);for(var q in F)fl[q]=Math.min(BLAU.max,(fl[q]|0)+F[q])}
-  for(var pid in e.lern){var p=da(pid);if(p)eintragen(p,e.lern[pid],e.caps&&e.caps[pid],je[pid]||(je[pid]={}))}});
- (R.schiess||[]).forEach(function(e){tn[e.pid]=1;var p=da(e.pid),l={};if(!p)return;eintragen(p,e.lern,e.caps,l);
+  for(var pid in e.lern){var p=da(pid);if(p&&O&&O.b[pid]){roh[pid]=e;continue}if(p)eintragen(p,e.lern[pid],e.caps&&e.caps[pid],je[pid]||(je[pid]={}))}});
+ (R.schiess||[]).forEach(function(e){tn[e.pid]=1;var p=da(e.pid),l={};if(!p)return;if(O&&O.b[e.pid]){sx[e.pid]=e;if(O.b[e.pid].range)sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:{}});return}eintragen(p,e.lern,e.caps,l);
   sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:l});var t=je[e.pid]||(je[e.pid]={});for(var k in l)t[k]=[t[k]?t[k][0]:l[k][0],l[k][1]]});
+ if(O)for(var pi in O.b){var pp=da(pi),x=roh[pi],y=sx[pi];if(!pp)continue;var cp=x&&x.caps&&x.caps[pi]||y&&y.caps;if(!pp.g.caps&&cp)pp.g.caps=JSON.parse(JSON.stringify(cp));
+  var N=Object.assign({},verteilen(pp.g,zusammen(x&&x.lern[pi],y&&y.lern),O.b[pi]));fuehrung(pp.g,N,O.b[pi],O.ba[pi],y);eintragen(pp,N,null,je[pi]||(je[pi]={}));
+  sch.forEach(function(s){var q='weapons:'+s.waffe;if(s.pid===+pi&&je[pi][q])s.lern[q]=je[pi][q].slice()})}
  for(var id in je){var L=Object.keys(je[id]).map(function(k){return[k].concat(je[id][k])});if(L.length){lern[id]=L;a.per[id].gv=(a.per[id].gv|0)+1}}
  for(id in tn){var q=a.per[id];if(!q)continue;q.trt=td;delete q.bl;if(fl[id]&&da(id)){var gv=q.hp,n=blau(q,fl[id]);if(n){q.bl=n;bl.push([+id,n])}if((n||q.hp!==gv)&&!lern[id])q.gv=(q.gv|0)+1}}a.zaehler++;
- var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},blau:bl,ms:Math.round(R.ms||0)};if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
+ var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},blau:bl,ms:Math.round(R.ms||0)};if(O){o.bereiche=O.b;o.befehl=O.bf}if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
+
+// ---------- UG2b Trainingseffekt nach Aktivität ----------
+// Wo waren die Trainierenden am Spieltag d? → {b:{pid:{bereich:abschnitte}}, ba:{pid:{bow, crossbow}}, bf:[pid auf Befehl]} (dieselbe Liste wie wer())
+function bereiche(z,d,L){var K=KPLAN(),a=z.gla,P=[],id;if(!K)return null;for(id in a.per){var r=a.per[id];if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot))continue;var p=K.person(+id,r,d);p.z=zustand(r);P.push(p)}
+ var ba={},T=K.tag(seedVon(z),d,P,{bahnen:ba}),o={b:{},ba:{},bf:[]};L.forEach(function(i){if(!T[i])return;o.b[i]=T[i];if(ba[i])o.ba[i]=ba[i];
+  var bf=K.befehlFuer(a.per[i].tb,(d+1)*K.SLOTS-1);if(bf&&bf.some(function(b){return T[i][b]}))o.bf.push(i)});return o}
+function grenzwert(g,gr,k){var C=g.caps;if(!C)return 0;if(gr==='body'){var t=k.split('.');return(C.body&&C.body[t[0]]||{})[t[1]]||0}return(C[gr]||{})[k]||0}
+// Zuwachs für die Mühe m ab Wert v mit Obergrenze c: 1.0-Kurve ((c−v)/c)^.65 über den Tag gerechnet, erreicht c höchstens
+function zuwachs(v,c,m){if(!(c>0)||!(v<c)||!(m>0))return 0;var x=Math.min(1,(c-v)/c),y=Math.pow(x,.35)-.35*m/c;return c*(x-(y>0?Math.pow(y,1/.35):0))}
+// Alle Werte einer Gruppe, die dieser Gladiator lernen kann
+function gruppe(g,gr){var L=[],t,k;if(!g.caps)return L;function dazu(k){var v=wert(g,gr,k),c=grenzwert(g,gr,k);if(typeof v==='number'&&v===v&&c>0)L.push(k)}
+ if(gr==='body'){for(t in g.body)if(!g.body[t].missing)for(k in g.caps.body&&g.caps.body[t]||{})dazu(t+'.'+k)}else for(k in g.caps[gr]||{})if(k!=='morale')dazu(k);return L}
+function ziele(W,gr){if(gr!=='body')return W[gr]||[];var R=[];if(W.koerper)W.koerper[0].forEach(function(t){W.koerper[1].forEach(function(k){R.push(t+'.'+k)})});return R}
+// L = Gelerntes aus Kampf und Schießen {pfad:[vorher, nachher, obergrenze]} → dieselbe Menge, verteilt nach den Abschnitten B; Waffen aus dem Kampf bleiben, wie sie sind
+function verteilen(g,L,B){var K=KPLAN(),W=K.WIRKUNG,n=0,b,aus={},pf;for(b in B)if(W[b]&&!W[b].wenig)n+=B[b];
+ if(n&&B.pit===n)return L;      // nur Grube: genau wie der Übungskampf
+ if(n)for(pf in L)if(pf.indexOf('weapons:')===0)aus[pf]=L[pf];
+ ['stats','moves','body'].forEach(function(gr){var M={},S=0,A=gruppe(g,gr),H={},C={},r=0,plus={},frei=0,k,vor=gr.length+1;      // H = heutiger Wert, C = Obergrenze
+  A.forEach(function(k){var c=C[k]=grenzwert(g,gr,k),v=H[k]=wert(g,gr,k);if(v<c)r+=Math.pow((c-v)/c,.65)});r=A.length?r/A.length:0;
+  for(pf in L){if(pf.indexOf(gr+':'))continue;k=pf.slice(vor);var m=L[pf][1]-L[pf][0];if(C[k]&&m>0){M[k]=m;S+=m}}if(!(S>0)||!(r>0))return;
+  var Z={},weg=0;function ziel(b,menge){var T=ziele(W[b],gr).filter(function(k){return C[k]});if(!T.length)return;weg+=menge;T.forEach(function(k){Z[k]=(Z[k]||0)+menge/T.length})}
+  if(n)for(b in B){if(W[b]&&!W[b].wenig&&!W[b].alles)ziel(b,S*WIRK.ziel*B[b]/n)}else ziel('benches',S*WIRK.bank);
+  for(k in Z){plus[k]=zuwachs(H[k],C[k],Z[k]/r);frei+=plus[k]}
+  if(frei>weg){for(k in plus)plus[k]*=weg/frei;frei=weg}      // nie mehr als die Tagesmenge
+  var rest=n?S-frei:0;for(var i=0;i<12&&rest>1e-9;i++){var w=0,gab=0;for(k in M)if(C[k]-H[k]-(plus[k]||0)>1e-9)w+=M[k];if(!(w>0))break;
+   for(k in M){var platz=C[k]-H[k]-(plus[k]||0);if(!(platz>1e-9))continue;var d=Math.min(platz,rest*M[k]/w);plus[k]=(plus[k]||0)+d;gab+=d}rest-=gab}
+  for(k in plus)if(plus[k]>0)aus[gr+':'+k]=[H[k],H[k]+plus[k],C[k]]});return aus}
+// Waffenführung an Puppen, in der Grube und auf der Schießbahn, kommt zu L dazu. sch = Ergebnis der echten Schießübung mit der eigenen Waffe (oder null)
+function fuehrung(g,L,B,ba,sch){var K=KPLAN(),W=K.WIRKUNG,n=0,b,E=g.enemyGear||{},nah=null,fern=null;for(b in B)if(W[b]&&!W[b].wenig)n+=B[b];if(!n||!g.mastery)return;
+ [E.weapon,E.secondary].forEach(function(w){if(!w||!w.def)return;if(K.FERN.indexOf(w.def)>=0)fern=fern||w.def;else nah=nah||w.def});
+ function dazu(w,m,fest){var v=wert(g,'weapons',w),c=grenzwert(g,'weapons',w),pf='weapons:'+w;if(typeof v!=='number'||!(c>0)||!(m>0))return;var schon=L[pf]?L[pf][1]-L[pf][0]:0,p=fest?m:zuwachs(Math.min(c,v+schon),c,m),neu=Math.min(c,v+schon+p);if(neu>v)L[pf]=[v,neu,c]}
+ if(nah)dazu(nah,WIRK.nah*((B.dummies|0)+(W.pit.waffeTeil||0)*(B.pit|0))/n);
+ var r=(B.range|0)/n;if(!r)return;var e=sch&&sch.lern&&sch.lern['weapons:'+sch.waffe];
+ if(fern){if(e&&sch.waffe===fern)dazu(fern,(e[1]-e[0])*r,true);else dazu(fern,WIRK.fern[fern]*r)}
+ else{var bow=ba?ba.bow|0:0,arm=ba?ba.crossbow|0:0;if(bow+arm){dazu('bow',WIRK.fern.bow*r*bow/(bow+arm));dazu('crossbow',WIRK.fern.crossbow*r*arm/(bow+arm))}}}
+// Kampf und Schießen eines Gladiators zusammenlegen (ohne die Waffenführung aus der Schießübung, die zählt nach Abschnitten)
+function zusammen(L,S){var o={},k;for(k in L)o[k]=L[k];for(k in S||{})if(k.indexOf('weapons:'))o[k]=o[k]?[o[k][0],o[k][1]+S[k][1]-S[k][0],o[k][2]]:S[k];return o}
 
 // Je UEB.alle Ticks: fertiges Ergebnis eintragen, sonst prüfen, ob der Vortag noch trainiert werden muss.
 function schritt(z){if(AUS)return;var a=z.gla;if(!a||!a.platz)return;var T=z.trn||(z.trn={tag:-1,lauf:0,fertig:null,erg:null});
  if(T.fertig){var f=T.fertig;T.fertig=null;T.erg=anwenden(z,f.td,f.r)}
- if(T.lauf)return;var d=tag(z);if(d<1||a.hl<d)return;var td=d-1;if(T.tag>=td)return;T.tag=td;
- var L=wer(z,td),B=SAUS||eigen&&!eigenS?[]:L.filter(function(id){return bogen(a.per[id].g)});if(L.length<2&&!B.length){T.erg={tag:td,kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};return}
+ var d=tag(z);if(!WAUS){var K=KPLAN(),neu=false;if(K)for(var i in a.per)if(a.per[i]&&K.merke(a.per[i],d))neu=true;if(neu)a.zaehler++}
+ if(T.lauf)return;if(d<1||a.hl<d)return;var td=d-1;if(T.tag>=td)return;T.tag=td;
+ var L=wer(z,td),B=SAUS||eigen&&!eigenS?[]:L.filter(function(id){return bogen(a.per[id].g)});var O=WAUS||!L.length?null:bereiche(z,td,L);
+ if(L.length<2&&!B.length){T.erg=O?anwenden(z,td,{paare:[],erg:[],orte:O,leute:L}):{tag:td,kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};return}
  var gs=L.map(function(id){var p=a.per[id];return{pid:id,gv:p.gv|0,g:p.g}});
  var wunsch=JSON.parse(JSON.stringify({seed:(seedVon(z)^Math.imul(td+1,0x85ebca6b))>>>0,faktor:UEB.faktor,sek:UEB.sek,budget:UEB.budget,gs:gs,schuetzen:B}));T.lauf=1;
- rechnen(wunsch).then(function(r){T.lauf=0;T.fertig={td:td,r:r}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};
+ rechnen(wunsch).then(function(r){T.lauf=0;r.orte=O;r.leute=O?L:null;T.fertig={td:td,r:r}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};
   if(root.console)root.console.warn('Training:',e)})}
 
 var API={UEB:UEB,BLAU:BLAU,flecken:flecken,blau:blau,gesund:gesund,blauAus:function(v){if(v!=null)BAUS=!!v;return BAUS},AUS:AUS,schritt:schritt,wer:wer,anwenden:anwenden,rechnen:rechnen,letzter:function(z){return z&&z.trn?z.trn.erg:null},
- laeuft:function(z){return !!(z&&z.trn&&(z.trn.lauf||z.trn.fertig))},rechner:function(fn,fs){eigen=fn||null;eigenS=fs||null},bogen:bogen,schiessen:schiessen,schiessAus:function(v){if(v!=null)SAUS=!!v;return SAUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+ laeuft:function(z){return !!(z&&z.trn&&(z.trn.lauf||z.trn.fertig))},rechner:function(fn,fs){eigen=fn||null;eigenS=fs||null},bogen:bogen,schiessen:schiessen,schiessAus:function(v){if(v!=null)SAUS=!!v;return SAUS},aus:function(v){if(v!=null)AUS=!!v;return AUS},
+ WIRK:WIRK,bereiche:bereiche,verteilen:verteilen,fuehrung:fuehrung,zuwachs:zuwachs,wirkAus:function(v){if(v!=null)WAUS=!!v;return WAUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3TRAINING=API;
 // Als eigener Kern gestartet (Worker 'training.js'): Kampfkern dazuladen, seine Aufträge bleiben, dazu 'schiessen'
 if(typeof root.importScripts==='function'&&/\/training\.js$/.test(root.location&&root.location.pathname||'')){root.importScripts('kampfkern.js'+Q);var kern=root.onmessage;
