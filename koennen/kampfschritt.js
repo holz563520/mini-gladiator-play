@@ -24,6 +24,8 @@
 // gerundet), im Stehen in einer festen Schleife von rund 3 s (ganze Atemzüge). Dasselbe gilt für das Atmen, Wiegen und Zittern
 // aus arena.js (figureMotion nach Uhr): es wird hier gegen die Schleifenuhr getauscht (Erschöpfung in Vierteln). Das nervöse
 // Nachtrippeln bleibt nach der echten Uhr (nicht wiederholt) und wird nie in eine Schleife gelegt. Ohne P.loop wie bisher.
+// KS13c: Laufen, Sprinten und gemischte Gangarten: Schleifenlänge aus dem Takt der gemischten Gangart (cadW, wie gangarten.js),
+// damit Atmen und Zittern beim Laufen im richtigen Tempo bleiben (bisher Takt der vorherrschenden Gangart mit Stufen).
 // =====================================================================================================
 (()=>{const M=window.MG,KS=M?.skillMoves;if(!KS?.plug)return;const {cl,hash,pick,PI,adiff}=KS.lib;
 const TAU=PI*2,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x);},mix=(x,y,k)=>x+(y-x)*k;
@@ -37,11 +39,11 @@ const nowOf=a=>a._ksClock??M.s?.battle?.time??0;
 function stepPose(phase,pace=0,run=0){const cycle=((phase%TAU)+TAU)%TAU/TAU,support=.72-cl(pace,0,1)*.08-cl(run,0,1)*.24,planted=cycle<support;
  const u=planted?cycle/support:(cycle-support)/(1-support);return {lift:planted?0:4*u*(1-u),planted,u,landing:planted&&u<.16?4*(u/.16)*(1-u/.16):0};}
 // andere Bewegung läuft (dann nichts tun; Ausholen gesondert: blendet aus)
-function busy(a){return a.swing>0||a.kickTimer>0||a.postKickPose>0||a.shieldBashTimer>0||a.dodgeTimer>0||a.jumpTimer>0||a.fallTimer>0||a.down||a.kneeTimer>0||a.stagger>0||a.block||a.guardTime>0||a.netTimer>0||a.warCry>0||a.sandKick>0||a.riseHold>0||a.wipeTimer>0||a.mercyTimer>0||a.grabbedBy||a.rearFinish||a.finishPush||a.stowed||a.lift||a.lieWarp||a.draggedBy||!(a.wind>0)&&!OK.has(a.state);}
+function busy(a){return a.swing>0||a.kickTimer>0||a.postKickPose>0||a.shieldBashTimer>0||a.dodgeTimer>0||a.jumpTimer>0||a.fallTimer>0||a.down||a.kneeTimer>0||a.stagger>0||a.block||a.guardTime>0||a.netTimer>0||a.warCry>0||a.sandKick>0||a.riseHold>0||a.wipeTimer>0||a.mercyTimer>0||a.grabbedBy||a.rearFinish||a.finishPush||a.stowed||a.lift||a.lieWarp||a.draggedBy||!(a.wind>0)&&!OK.has(a.state)&&!(P.loop&&a.state==='charge');}/* KS13c: Ansturm (wie Sprinten gezeichnet) nur mit Schleifenuhr; die Datei trägt dort nichts bei (reines Laufen), nur die Schleifenuhr */
 // Anteile der Gangarten (im Spiel gemischt wie gangarten.js; ohne Modul aus dem Zustand)
 function weights(a){const W={stand:0,walk:0,guard:0,side:0,back:0};const mv=a.moveSpeed>1.5;
  if(!mv){W.stand=1;return {W,mv,run:0};}
- const G=a.gaitW;let run=0;
+ const G=a.state==='charge'?{sprint:1}:a.gaitW;let run=0;
  if(G&&!a.gaitOff&&M.gait?.active){run=cl((G.jog||0)+(G.sprint||0),0,1);W.walk=(G.walk||0)+(G.stand||0);W.guard=G.guard||0;W.side=G.side||0;W.back=G.back||0;}
  else{const st=a.state;if(st==='retreat'||(a.gaitForward??1)<-.3)W.back=1;else if(st==='circle'||st==='flank')W.side=1;else W.walk=1;}
  const s=W.walk+W.guard+W.side+W.back||1;for(const k of MODES)W[k]=W[k]/s*(1-run);return {W,mv,run};}
@@ -69,7 +71,7 @@ const fatOf=a=>cl(Math.max((a.g?.fatigue||0)/100,1-(a.energy??100)/55),0,1);
 function strainOf(a){const g=a.g;if(!g)return 0;const hurt=cl((100-(M.health?.(g)??100))/65,0,1),tired=cl(Math.max((g.fatigue||0)/100,1-(a.energy??100)/(65+(g.stats?.stamina||0)*1.15)),0,1);return Math.max(hurt,tired,(100-(g.blood??100))/85);}
 function loopOf(a,St){if(!P.loop)return null;const s=(St.C.lv-1)/9,ph=hash(((a.seed??a.index??0)*2654435761+977)|0)*TAU,sq=Math.round(cl(strainOf(a),0,1)*32),Tb=TAU/(2.5+sq/32*6.5);
  if(St.mv){// eine Schleife = zwei Doppelschritte; die Figurenuhr der Schleifenbilder läuft in ganzen Atemzügen mit (leicht schneller oder langsamer atmen beim Gehen)
-  const m=MODES[St.dom]||'walk',Tn=2/cadOf(m==='stand'?'walk':m),Tl=Math.max(1,Math.round(Tn/Tb))*Tb,q=4*PI,th=(((St.ph%q)+q)%q)/2;return {th,Tl,ph,sq,mv:true,mode:m};}
+  const m=MODES[St.dom]||'walk',Tn=2/cadW(a,m==='stand'?'walk':m),Tl=Math.max(1,Math.round(Tn/Tb))*Tb,q=4*PI,th=(((St.ph%q)+q)%q)/2;return {th,Tl,ph,sq,mv:true,mode:m};}
  const Tl=Math.max(1,Math.round(Math.max(P.standT,TAU/mix(5.8,2.4,s))/Tb))*Tb,clk=a._sfNow??St.now,th=TAU*((((clk/Tl)%1)+1)%1);return {th,Tl,ph,sq,mv:false,mode:'stand'};}
 // Winkel einer Schwingung mit Kreisfrequenz w (rad/s): mit Schleifenuhr ganzzahlig viele Schwingungen je Schleife
 const angL=(St,w)=>{const L=St.L;return L?Math.max(1,Math.round(w*L.Tl/TAU))*L.th:w*St.now;};
@@ -159,6 +161,10 @@ function poseStep(a,w,o,St,mainHand,offHand,weaponAngle){const L=look(St,a,w),k=
 // Die Figuren schreiten auf der Stelle (Laufband): Takt, Schrittlänge und Tempo wie im Spiel (gangarten.js), der Kampf
 // ist dafür angehalten, damit die Kampfrechnung Tempo und Phase nicht überschreibt.
 const SPEED={stand:0,walk:'walk',guard:'guard',side:'side',back:'back'},CAD={walk:'cWalk',guard:'cGuard',side:'cSide',back:'cBack'},PER=5;
+// KS13c: Takt der gemischten Gangart wie gangarten.js (G.stride: Anteile mal Takt, Stehen zählt wie Gehen); mit Laufen und Sprinten.
+// Ohne Gangarten-Anteile der Takt der vorherrschenden Gangart (wie KS13b). Bei reinen Gangarten genau wie bisher.
+function cadW(a,m){const W=a.state==='charge'?{sprint:1}:a.gaitW;if(!W||a.gaitOff||!M.gait?.active)return cadOf(m);const G=M.gait.P||{},C={stand:G.cWalk,walk:G.cWalk,guard:G.cGuard,jog:G.cJog,sprint:G.cSprint,side:G.cSide,back:G.cBack};
+ let c=0,s=0;for(const k in C){const w=W[k]||0;if(w>0&&C[k]){c+=w*C[k];s+=w;}}return s>.01?c/s:cadOf(m);}
 function cadOf(m){const G=M.gait?.P||{};return G[CAD[m]]||{walk:.95,guard:1.1,side:1.25,back:1.15}[m];}
 function speedOf(a,m){const G=M.gait?.P||{},base=a.gaitBase||80;return base*(G[SPEED[m]]||{walk:.42,guard:.58,side:.5,back:.62}[m]);}
 function walkAt(a,dir,t){const m=MODES[dir],W={stand:0,walk:0,guard:0,jog:0,sprint:0,side:0,back:0};W[m]=1;
@@ -198,5 +204,5 @@ KS.plug('step',{
    o.log(`<span class="leise">Treffer ${a.team?'rechts':'links'}</span> ${H.txt} · Kampfzeit ${o.t.toFixed(2)} s · Schritt-Anteil beim Schlagenden <span class="${k<1e-6?'ok':'bad'}">${Math.round(k*100)} %</span>`);}}
 });
 // für Tests
-KS.step={sState,look,lookOne,weights,stepPose,walkAt,cadOf,speedOf,busy,P,DIRN,SUBN,MODES,loopOf,fatOf,strainOf,angL};
+KS.step={sState,look,lookOne,weights,stepPose,walkAt,cadOf,cadW,speedOf,busy,P,DIRN,SUBN,MODES,loopOf,fatOf,strainOf,angL};
 })();
