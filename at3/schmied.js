@@ -1,0 +1,110 @@
+// WAS DIE DATEI TUT: Der Schmied des Ludus rechnet wie in 1.0 (AT3 Schritt WS2, WAFFEN_FAHRPLAN.md): Können je Sorte mit Obergrenze, zehn Stücke am Tag, zehn Tage Auslage,
+// Anfangsbestand, Arbeitsqualität −10 bis +10 %, Kauf, Ablehnen, Reparatur, Verfeinern, Rezepte aus Beute. Spielstand z.smi, Stücke nach der Schnittstelle im Fahrplan.
+// Aus 1.0 übernommen (Zahlen unverändert): forge.js DAILY, SHELF, quality, progress, forgeOne, stockUp, dailyWork, offerPrice, refineCost, enemyItem (10 %), encounter (30 %);
+// data.js smithPotential, makeItem, itemPrice (über waffen.js preis), repairCost; bogner.js noSmithBows (Bögen und Armbrüste nur bei Orontes).
+// Anders als 1.0 (Fahrplan): kein Einstellen und keine Gebühr, er steht schon da (Grom Ironeye, ludus/grom.js). Aus Beute lernt er Güte für Güte, nie zwei Stufen auf einmal.
+// Verfeinern nur Geschmiedetes. Volle Waffenkammer: kein Kauf (sonst ginge das neue Stück gleich wieder für 42 % weg).
+// Zufall: nur aus Welt-Seed, Tag und Stücknummer, kein Spielzufall, kein Math.random. Gauß-Gewichte als ganzzahlige Tabelle, nur mit Grundrechenarten gerechnet (jedes Gerät gleich).
+// Kerne: nur Weltkern. Kosten: ein Vergleich je Spielstunde, Arbeit einmal je Spieltag, höchstens 100 Stücke in der Auslage. Notausschalter ?ws2=0, ?ws=0 (ruht, Stand bleibt).
+(function(root){
+'use strict';
+function mod(g,f){return root[g]||(typeof module!=='undefined'&&module.exports?require('./'+f):null)}
+function WAF(){var w=mod('AT3WAFFEN','waffen.js');return w&&!w.AUS?w:null}
+function BAU(){return mod('AT3BAU','bau.js')}
+var AUS=!!(root.location&&/[?&](ws[02]?=0|park=1)\b/.test(root.location.search||''));
+var STAND=1,TAG=12000,M31=2147483647,DAILY=10,SHELF=10,MAX_AUS=400,NAME='Grom Ironeye';
+var MAT=['leather','medium','metal'];
+var SORTEN=['dagger','short','gladius','long','axe','doubleaxe','club','mace','hammer','spear','trident','halberd','greatsword','javelin','throwaxe','net'].map(function(d){return 'weapon/'+d})
+ .concat(['helm','chestplate','leftarm','rightarm','leftleg','rightleg','leftshoulder','rightshoulder'].map(function(d){return 'armor/'+d}),['buckler','smallshield','roundshield','scutum','tower'].map(function(d){return 'shield/'+d}));
+// Alle Rezepte, Kennung wie 1.0 recipeId: Art/Sorte/Güte, bei Rüstung dazu das Material
+var REZ=Object.create(null);SORTEN.forEach(function(k){var t=k.split('/');for(var q=0;q<7;q++)(t[0]==='armor'?MAT:['']).forEach(function(m){REZ[k+'/'+q+(m?'/'+m:'')]={kind:t[0],def:t[1],q:q,m:m,sorte:k}})});
+
+function kopie(x){return JSON.parse(JSON.stringify(x))}
+function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
+function Z(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b}
+function tagVon(z){return Math.floor(z.tick/TAG)}
+function sorte(s){return s.kind+'/'+s.def}
+function rezId(s,q){return sorte(s)+'/'+q+(s.kind==='armor'?'/'+(s.material||'metal'):'')}
+
+// ── Zufall: eigener Strom je Stück aus Welt-Seed, Tag und Nummer ──
+function strom(z,tag,n){var h=0x811c9dc5;[(z.wg?z.wg.seed:z.seed)|0,tag|0,n|0,0x5d1ed].forEach(function(v){h=Math.imul(h^v,0x01000193);h=Math.imul(h^h>>>15,0x85ebca6b);h^=h>>>13});
+ return function(){h=h+0x6D2B79F5|0;var t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 1.0 sample: fester Wurf je Stück
+function wurf(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return(h>>>0)/4294967296}
+
+// ── 1.0 quality: 21 Ergebnisse (−10 … +10 %), Gewicht 0,012 + Gauß um −9 + 18·Können/100, Breite 3. Je Können (halbe Punkte) eine Zeile ganzer Zahlen ──
+function hochMinus(x){var y=x/64,s=1,t=1;for(var i=1;i<12;i++){t*=-y/i;s+=t}for(i=0;i<6;i++)s*=s;return s}      // e^−x nur mit Grundrechenarten
+var ZEILE=[];
+function zeile(k){if(ZEILE[k])return ZEILE[k];var L=[],S=0;for(var n=0;n<21;n++){var d=(100*(n-1)-9*k)/300,w=Math.round((.012+hochMinus(d*d/2))*1e9);L.push(w);S+=w}return ZEILE[k]={L:L,S:S}}
+// Arbeitsqualität in ganzen Prozent, u = Wurf 0 bis unter 1
+function guete(koennen,u){var T=zeile(Math.max(0,Math.min(200,Math.round(koennen*2)))),r=u*T.S;for(var n=0;n<21;n++){r-=T.L[n];if(r<=0)return n-10}return 10}
+
+// ── Preise (1.0 offerPrice, repairCost, refineCost) ──
+function grundpreis(s){return mod('AT3WAFFEN','waffen.js').preis(s)}
+function preis(s){return Math.max(1,Math.round(grundpreis(s)*.9*(1+(s.forgeQuality||0))))}
+function repPreis(s){return Math.max(0,Math.ceil((s.maxDurability-s.durability)*(.3+s.q*.6)*.25))}
+function verfeinernPreis(s){return Math.round(30+grundpreis(s)*.04)}
+
+// ── Arbeit ──
+function neu(z){var m={name:NAME,koennen:{},rezepte:[],verfeinern:[],auslage:[],tag:-1,gemacht:0,nr:1,z:0},r=strom(z,-1,0);
+ SORTEN.forEach(function(k){var n=0;for(var i=0;i<24;i++)if(r()<.58)n++;m.koennen[k]=[0,Math.round(20+80*n/24)]});      // 1.0 smithPotential
+ for(var id in REZ)if(REZ[id].q===0)m.rezepte.push(id);return m}
+function schmieden(z,m,gruppe,tag,n,ueben){var L=m.rezepte.filter(function(id){return(REZ[id].kind==='weapon')===(gruppe==='weapon')});if(!L.length)return false;
+ var r=strom(z,tag,n),R=REZ[L[Math.floor(r()*L.length)]],K=m.koennen[R.sorte],h=100+R.q*10;
+ var s={id:'f'+m.nr++,kind:R.kind,def:R.def,q:R.q,durability:h,maxDurability:h,up:{sharp:0,durable:0,balance:0,penetration:0},forgeQuality:guete(K[0],r())/100,src:'forge',maker:m.name,forgedDay:tag};if(R.m)s.material=R.m;
+ m.auslage.push({stueck:s,preis:preis(s),bis:tag+SHELF});
+ if(ueben){K[0]=Math.max(K[0],Math.min(K[1],K[0]<50?Math.min(50,K[0]+1):K[0]+.5));m.gemacht++}return true}      // 1.0 progress
+function zehn(z,m,tag,ueben){for(var n=0;n<DAILY;n++)if(!schmieden(z,m,n%2?'armor':'weapon',tag,n,ueben))schmieden(z,m,n%2?'weapon':'armor',tag,n,ueben)}
+// Tagesware: was zehn Tage lag, schmilzt er ein, dann zehn neue Stücke. Je Spieltag genau einmal.
+function tag(z){var m=z.smi,d=tagVon(z);if(!m||m.tag===d)return false;m.auslage=m.auslage.filter(function(o){return o.bis>d});m.tag=d;zehn(z,m,d,true);m.z++;return true}
+// Einmal je Spielstunde (kern.js). Beim ersten Mal liegt schon die Ware der neun Vortage da; sie übt ihn nicht (1.0 stockUp).
+function schritt(z){if(AUS||!WAF()||!z.wk||!z.gla||!z.gla.platz)return;if(!z.smi){var m=z.smi=neu(z),d=tagVon(z);for(var b=SHELF-1;b>=1;b--)zehn(z,m,d-b,false)}tag(z)}
+
+// ── Rezepte aus Beute ──
+function kennt(z,kind,def,q,material){return !!z.smi&&z.smi.rezepte.indexOf(rezId({kind:kind,def:def,material:material},q))>=0}
+// Ein erbeutetes Stück ansehen: die nächste fehlende Güte bis zu seiner eigenen. Dazu wie in 1.0 selten das Verfeinerungsrezept der Sorte. Rückgabe: neue Rezepte.
+function lerne(z,s){var m=z.smi,neuR=[];if(AUS||!m||!s||SORTEN.indexOf(sorte(s))<0||!G(s.q,0,6))return neuR;
+ for(var q=0;q<=s.q;q++){var id=rezId(s,q);if(!REZ[id])break;if(m.rezepte.indexOf(id)<0){m.rezepte.push(id);neuR.push(id);break}}
+ var k=sorte(s);if(s.def!=='net'&&m.verfeinern.indexOf(k)<0&&(s.refinement||wurf(s.id+'refine')<.1)&&wurf(s.id+'refinement')<.3)m.verfeinern.push(k);
+ m.z++;return neuR}
+
+// ── Befehle ──
+function okId(w){return !!w&&typeof w.id==='string'&&w.id.length>0&&w.id.length<=60}
+var ARTEN={schmiedKauf:okId,schmiedNein:okId,schmiedRep:okId,schmiedVerfeinern:okId};
+// Trägt es jemand, muss er da sein. waffen.js gib sagt das: bekommt einer, was er schon trägt, ändert sich nichts, nur die Sperre (unterwegs, kurz vor dem Kampf) wird geprüft.
+function traeger(z,id){var T=z.wk.trag;for(var p in T)for(var k in T[p])if(T[p][k]===id)return +p;return 0}
+// Änderung an einem Stück der Waffenkammer, gleich auch an der Abschrift am Mann
+function aendern(z,s,pid,feld,wert){s[feld]=wert;var p=pid&&z.gla.per[pid];if(!p)return;mod('AT3RUEST','ausruestung.js').stuecke(p.g).forEach(function(i){if(i.id===s.id)i[feld]=kopie(wert)});p.gv=(p.gv|0)+1;z.gla.zaehler++}
+var QNR=0;      // Quittung z.smi.q = {n, art, id, ok, grund, gold}, nicht im Spielstand
+function ausfuehren(z,m,W,art,id){var i,o,s,pid,g;function zahle(k){if(z.bau.gold<k)return false;z.bau.gold-=k;z.bau.zaehler++;return true}
+ if(art==='schmiedKauf'||art==='schmiedNein'){for(i=0;i<m.auslage.length&&m.auslage[i].stueck.id!==id;)i++;o=m.auslage[i];if(!o)return 'gone';
+  if(art==='schmiedKauf'){if(z.wk.teile.length>=W.MAX)return 'full';if(!zahle(o.preis))return 'no_gold';W.rein(z,o.stueck)}
+  m.auslage.splice(i,1);return ''}
+ s=W.stueck(z,id);if(!s)return 'gone';pid=traeger(z,id);g=pid?W.gib(z,pid,id):'';if(g==='away'||g==='nobody')return 'away';
+ if(art==='schmiedRep'){if(!(s.durability<s.maxDurability))return 'intact';if(!zahle(repPreis(s)))return 'no_gold';aendern(z,s,pid,'durability',s.maxDurability);return ''}
+ if(s.src!=='forge')return 'not_forged';if(s.refinement)return 'refined';if(m.verfeinern.indexOf(sorte(s))<0)return 'no_recipe';if(!zahle(verfeinernPreis(s)))return 'no_gold';
+ aendern(z,s,pid,'refinement',{recipe:sorte(s),bonus:.1,day:tagVon(z)});return ''}
+function befehl(z,art,w){var m=z.smi,W=WAF();if(AUS||!W||!m||!z.wk||!z.gla)return;if(!z.bau)z.bau=BAU().neu();var vor=z.bau.gold,e=ausfuehren(z,m,W,art,w.id);
+ m.q={n:++QNR,art:art,id:w.id,ok:e?0:1,grund:e,gold:vor-z.bau.gold};m.z++}
+
+// ── An das Spiel: kurze Meldung bei Änderung, der ganze Laden nur auf Nachfrage ──
+function meld(z){var m=z.smi;if(AUS||!WAF()||!m)return null;return{z:m.z,name:m.name,tag:m.tag,n:m.auslage.length,gemacht:m.gemacht,rezepte:m.rezepte.length,q:m.q||null}}
+function daten(z){var r=meld(z),m=z.smi;if(!r)return null;r.koennen=m.koennen;r.rezepte=m.rezepte;r.verfeinern=m.verfeinern;r.auslage=m.auslage;r.gold=z.bau?z.bau.gold:BAU().START_GOLD;return kopie(r)}
+
+// ── Fingerabdruck und Spielstand ──
+function abdruck(m,f){function t(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}f(-5502);f(m.tag);f(m.nr);f(m.gemacht);SORTEN.forEach(function(k){f(m.koennen[k][0]*2);f(m.koennen[k][1]*2)});
+ f(m.rezepte.length);m.rezepte.forEach(t);f(m.verfeinern.length);m.verfeinern.forEach(t);f(m.auslage.length);m.auslage.forEach(function(o){t(o.stueck.id+sorte(o.stueck));f(o.stueck.q);f(Math.round(o.stueck.forgeQuality*100));f(o.preis);f(o.bis)})}
+function stand(m){return kopie({format:STAND,name:m.name,koennen:m.koennen,rezepte:m.rezepte,verfeinern:m.verfeinern,auslage:m.auslage,tag:m.tag,gemacht:m.gemacht,nr:m.nr})}
+// Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein unlesbarer Abschnitt beginnt neu
+function okS(s){return !!s&&typeof s==='object'&&okId(s)&&SORTEN.indexOf(sorte(s))>=0&&G(s.q,0,6)&&Z(s.forgeQuality,-.1,.1)&&Z(s.maxDurability,1,1000)&&Z(s.durability,0,s.maxDurability)&&!!s.up&&(s.kind!=='armor'||MAT.indexOf(s.material)>=0)}
+function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.auslage)||d.auslage.length>MAX_AUS||!Array.isArray(d.rezepte)||!G(d.tag,-1,M31)||!G(d.nr,1,M31))return null;
+ var m={name:NAME,koennen:{},rezepte:[],verfeinern:[],auslage:[],tag:d.tag,gemacht:G(d.gemacht,0,M31)?d.gemacht:0,nr:d.nr,z:0},da=Object.create(null);
+ SORTEN.forEach(function(k){var v=d.koennen&&d.koennen[k];m.koennen[k]=Array.isArray(v)&&Z(v[0],0,100)&&Z(v[1],0,100)?[v[0],v[1]]:[0,66]});      // 66 = Mittel der Obergrenze
+ d.rezepte.forEach(function(id){if(typeof id==='string'&&REZ[id]&&m.rezepte.indexOf(id)<0)m.rezepte.push(id)});
+ (Array.isArray(d.verfeinern)?d.verfeinern:[]).forEach(function(k){if(SORTEN.indexOf(k)>=0&&m.verfeinern.indexOf(k)<0)m.verfeinern.push(k)});
+ d.auslage.forEach(function(o){if(o&&okS(o.stueck)&&G(o.preis,1,M31)&&G(o.bis,-M31,M31)&&!da[o.stueck.id]){da[o.stueck.id]=1;m.auslage.push({stueck:kopie(o.stueck),preis:o.preis,bis:o.bis})}});return m}
+
+var S={NAME:NAME,DAILY:DAILY,SHELF:SHELF,SORTEN:SORTEN,ARTEN:ARTEN,guete:guete,preis:preis,repPreis:repPreis,verfeinernPreis:verfeinernPreis,tag:tag,schritt:schritt,kennt:kennt,lerne:lerne,befehl:befehl,meld:meld,daten:daten,
+ abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v}};
+if(typeof module!=='undefined'&&module.exports)module.exports=S;else root.AT3SCHMIED=S;
+})(typeof self!=='undefined'?self:this);

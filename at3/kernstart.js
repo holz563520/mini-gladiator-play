@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='55ddfac9', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='d5be723f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -30,6 +30,7 @@ function starten(opt){opt=opt||{};
   // G5b: Bauvorschau (bau.js pruefen im Weltkern, ändert nichts): {ok, grund, kosten, felder, …}
   glaDaten:function(wo){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'glaDaten',id:id,wo:wo})})},      // G9c1
   lagerDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'lagerDaten',id:id})})},      // LB3
+  schmiedDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'schmiedDaten',id:id})})},      // WS2
   berichtDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'berichtDaten',id:id})})},      // LB2
   wildAn:function(an){if(welt)welt.postMessage({art:'wildAn',an:!!an})},      // T1b: Wildtiere im Sichtbereich an die Karte (nur bei Änderung)
   tierProfil:function(id){return new Promise(function(ok){if(!welt)return ok(null);var q=++frage;wartend[q]=function(d){ok(d.profil)};welt.postMessage({art:'tierProfil',id:q,tier:id})})},      // T1b: Tierprofil
@@ -80,6 +81,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='lupanar'){if(opt.beiLupanar)try{opt.beiLupanar(d)}catch(x){}}   // N10e2b: Lupanar, nur bei Änderung
    else if(d.art==='komplettbau'){if(opt.beiKomplett)try{opt.beiKomplett(d)}catch(x){}}   // N12e1: Komplettbau, nur bei Änderung
    else if(d.art==='gladiatoren'){if(opt.beiGladiatoren)try{opt.beiGladiatoren(d)}catch(x){}}   // G9c1: Gladiatoren und Sklavenmarkt, nur bei Änderung
+   else if(d.art==='schmied'){Z.schmied=d.meld;try{window.dispatchEvent(new CustomEvent('at3:schmied',{detail:d.meld}))}catch(x){}}   // WS2: Schmied, nur bei Änderung (zustand.schmied)
    else if(d.art==='tagesbericht'){try{window.dispatchEvent(new CustomEvent('at3:tagesbericht',{detail:d.bericht}))}catch(x){}}   // LB2: Tagesbericht (ludus/bericht.js), einmal je Spieltag
    else if(d.art==='strassenRang'){if(opt.beiStrassenRang)try{opt.beiStrassenRang(d)}catch(x){}}   // N15d3: geänderte Straßenränge (an die Karte)
    else if(d.art==='handelEchte'){if(opt.beiHandelEchte)try{opt.beiHandelEchte(d)}catch(x){}}   // N15b2c: echte Ankünfte der Händler (an den Marktkern)
@@ -92,7 +94,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}

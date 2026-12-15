@@ -61,7 +61,9 @@ function pgSekunde(){if(SB23_AUS||z.tick%20||PG_AUS||BES_AUS||!z.pbt||!z.kb||!se
 function besSenden(){var b=!BES_AUS&&z.gla&&z.gla.ar&&z.gla.ar.bes,a=b&&b.v.length&&self.AT3BES?self.AT3BES.meld(z):null;a=pgAnhaengen(a);if(!a&&!besGesendet)return;if(!a)a=new Int32Array(1);besGesendet=a[0]>0;
  self.postMessage({art:'besucher',tick:z.tick,tempo:z.tempo,buf:a},[a.buffer])}
 // G9c1: Gladiatoren und Sklavenmarkt (gladiatoren.js meld) nur bei einer Änderung oder einem neuen Spieltag; volle 1.0-Daten nur auf Nachfrage (glaDaten)
-var glaLetzt='';function glaSenden(){var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+// WS2: Schmied (schmied.js), kurze Meldung nur bei einer Änderung; der ganze Laden auf Nachfrage (schmiedDaten)
+var smiLetzt='';function smiSenden(){var S=self.AT3SCHMIED,m=z.smi&&S?S.meld(z):null,k=m?m.z+':'+m.tag+':'+m.gemacht:'';if(k===smiLetzt)return;smiLetzt=k;self.postMessage({art:'schmied',meld:m})}
+var glaLetzt='';function glaSenden(){smiSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  self.postMessage({art:'gladiatoren',meld:self.AT3GLAD.meld(z)})}
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
@@ -280,6 +282,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
  else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
  else if(d.art==='lagerDaten'){var lgd=null;try{if(!self.AT3LAGER)importScripts('lagerhaus.js'+self.location.search);lgd=z?self.AT3LAGER.daten(z):null}catch(x){lgd=null}self.postMessage({art:'lagerDaten',id:d.id,daten:lgd})}      // LB3: Lagerhaus und Marktstand (lagerhaus.js), nur auf Nachfrage
+ else if(d.art==='schmiedDaten')self.postMessage({art:'schmiedDaten',id:d.id,daten:z&&z.smi&&self.AT3SCHMIED?self.AT3SCHMIED.daten(z):null});      // WS2: Auslage, Können, Rezepte
  else if(d.art==='berichtDaten'){var tbd=null;try{tbd=z&&!TBR_AUS?berichtLaden().daten(z):null}catch(x){tbd=null}self.postMessage({art:'berichtDaten',id:d.id,daten:tbd})}      // LB2: Anschlagtafel, nur auf Nachfrage
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
  else if(d.art==='strasseInfo'){var sri=z&&z.rei&&z.rei.sr&&self.AT3STRASSENRANG;self.postMessage({art:'strasseInfo',id:d.id,info:sri?sri.info(z,d.k|0):null})}   // N15d3: Verkehr einer Straße beim Antippen
