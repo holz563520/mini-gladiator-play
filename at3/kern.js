@@ -25,10 +25,12 @@ var FERN=64, JE_TICK=4, FRIST=4;      // Probe-Fernregionen, Aufträge je Tick, 
 var MAX_SCHLANGE=64;                  // Verteiler: höchstens so viele wartende Aufträge
 
 // Riesenwelt-Teil: im Hintergrundkern vorher mit importScripts geladen (weltkern.js, helfer.js), in Node bei Bedarf nachgeladen.
-function RW(){return root.AT3RW||(typeof module!=='undefined'&&module.exports?require('./riesenwelt.js'):null)}
+function RW(){if(root.AT3RW)return root.AT3RW;if(typeof module!=='undefined'&&module.exports)return require('./riesenwelt.js');return nachladen(['riesenwelt.js'])?root.AT3RW:null}
+// Im Hintergrundkern selbst laden (wie weltkern.js rwLaden/wsLaden): beim Laden eines Spielstands prüft ausStand wartende Befehle, bevor weltkern.js diese Dateien holt.
+function nachladen(L){if(typeof root.importScripts!=='function')return false;var q=root.location&&root.location.search||'';root.importScripts.apply(root,L.map(function(f){return f+q}));return true}
 var RW_ARTEN={nationen:1,anteil:1,welt:1,reise:1};
 // Weltgenerator-Teil (W1a): gleiches Muster. weltstrom.js = Befehle, Vergabe, Übernahme (nur Weltkern); weltgen.js = Rechnung (Helferkerne).
-function WS(){return root.AT3WS||(typeof module!=='undefined'&&module.exports?require('./weltstrom.js'):null)}
+function WS(){if(root.AT3WS)return root.AT3WS;if(typeof module!=='undefined'&&module.exports)return require('./weltstrom.js');return nachladen(['weltgen.js','weltstrom.js'])?root.AT3WS:null}
 function WG(){return root.AT3WG||(typeof module!=='undefined'&&module.exports?require('./weltgen.js'):null)}
 var WS_ARTEN={weltseed:1,weltdichte:1,blick:1}, WG_AUFTRAG={erde:1,gelaende:1};
 // Bauen (G5a): gleiches Muster. bau.js = Gebäudefelder, Räume, Wände, Baustellen, Gold (nur Weltkern). Ohne Bau-Befehl bleibt z.bau leer und der Fingerabdruck wie bisher.
@@ -150,13 +152,22 @@ var ARTEN={
  last:function(w){return w===(w|0)&&w>=0&&w<=MAX_LAST},
  neu:function(w){return typeof w==='number'&&w>=0&&w<=4294967295&&w===Math.floor(w)}
 };
-function befehl(z,b){
- var pruef=b&&(ARTEN[b.art]||(RW_ARTEN[b.art]&&RW()&&RW().ARTEN[b.art])||(WS_ARTEN[b.art]&&WS()&&WS().ARTEN[b.art])||(BAU_ARTEN[b.art]&&BAU()&&BAU().ARTEN[b.art])||(GEL_ARTEN[b.art]&&GELM()&&GELM().ARTEN[b.art])||(BRU_ARTEN[b.art]&&BRU()&&BRU().ARTEN[b.art])||(WEG_ARTEN[b.art]&&WEG()&&WEG().ARTEN[b.art])||(WAR_ARTEN[b.art]&&WAR()&&WAR().ARTEN[b.art])||(REI_ARTEN[b.art]&&REI()&&REI().ARTEN[b.art])||(TIE_ARTEN[b.art]&&TIE()&&TIE().ARTEN[b.art])||(ZUG_ARTEN[b.art]&&ZUG()&&ZUG().ARTEN[b.art])||(DWI_ARTEN[b.art]&&DWI()&&DWI().ARTEN[b.art])||(LAG_ARTEN[b.art]&&LAG()&&LAG().ARTEN[b.art])||(GES_ARTEN[b.art]&&GES()&&GES().ARTEN[b.art])||(KB_ARTEN[b.art]&&KB()&&KB().ARTEN[b.art])||(LUP_ARTEN[b.art]&&LUPP()&&LUPP().ARTEN[b.art])||(HEB_ARTEN[b.art]&&HEB()&&HEB().ARTEN[b.art])||(EIN_ARTEN[b.art]&&EIN()&&EIN().ARTEN[b.art])||(PRK_ARTEN[b.art]&&PRK()&&PRK().ARTEN[b.art])||(KG_ARTEN[b.art]&&KGB()&&KGB().BEFEHLE[b.art])||(FW_ARTEN[b.art]&&FWB()&&FWB().BEFEHLE[b.art])||(THD_ARTEN[b.art]&&THD()&&THD().ARTEN[b.art]));
- if(!pruef)return'unbekannter Befehl';
- if(!pruef(b.wert))return'ungültiger Wert';
- if(!(b.nr===(b.nr|0)&&b.nr>=0))return'keine Laufnummer';
+// Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
+// Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
+var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD]];
+function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
+function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
+ for(var i=0;i<BEFEHLSARTEN.length;i++){var L=BEFEHLSARTEN[i];if(eigen(L[0],art)){var m=L[1](),A=m&&m[L[2]||'ARTEN'];return A&&A[art]||null}}return null}
+function befehlFehler(nr,tick,art,wert){var p=pruefer(art);
+ if(!p)return'unbekannter Befehl';
+ if(!p(wert))return'ungültiger Wert';
+ if(!ganzBis(nr,MAX_TICK))return'keine Laufnummer';
+ return ganzBis(tick,MAX_TICK)?null:'ungültiger Tick'}
+function befehl(z,b){if(!b)return'unbekannter Befehl';
+ var t=b.tick==null?z.tick:b.tick,f=befehlFehler(b.nr,t,b.art,b.wert);if(f)return f;
  if(z.warte.length>=MAX_WARTE)return'zu viele wartende Befehle';
- var t=b.tick==null?z.tick:b.tick;if(!(t===Math.floor(t)&&t>=0))return'ungültiger Tick';
  z.warte.push({nr:b.nr,tick:t<z.tick?z.tick:t,art:b.art,wert:b.wert});return null}
 function anwenden(z){if(!z.warte.length)return 0;
  var jetzt=[],rest=[],i;for(i=0;i<z.warte.length;i++)(z.warte[i].tick<=z.tick?jetzt:rest).push(z.warte[i]);
@@ -287,7 +298,7 @@ function ausStand(d,version){
  if(!U32(d.seed)||!ganzZ(d.tick,0,MAXT)||!ARTEN.tempo(d.tempo)||!ARTEN.last(d.last)||!ganzZ(d.auftragNr,0,MAXT)||!ganzZ(d.angewandt,0,MAXT))return{fehler:'Kopfwerte'};
  if(!liste(d.zufall,STROEME.length,function(v){return U32(v)&&v>0})||!liste(d.fern,FERN,I32)||!liste(d.e,d.last*5,I32))return{fehler:'Zahlenfelder'};
  if(!liste(d.offen,-1,function(o){return Array.isArray(o)&&o.length===5&&ganzZ(o[0],0,d.auftragNr-1)&&ganzZ(o[1],0,FERN-1)&&ganzZ(o[2],0,MAXT)&&I32(o[3])&&ganzZ(o[4],0,MAXT)})||d.offen.length>MAX_SCHLANGE)return{fehler:'offene Aufträge'};
- if(!liste(d.warte,-1,function(b){return Array.isArray(b)&&b.length===4&&((ARTEN[b[2]]&&ARTEN[b[2]](b[3]))||(BAU_ARTEN[b[2]]&&BAU()&&BAU().ARTEN[b[2]](b[3]))||(GEL_ARTEN[b[2]]&&GELM()&&GELM().ARTEN[b[2]](b[3]))||(BRU_ARTEN[b[2]]&&BRU()&&BRU().ARTEN[b[2]](b[3]))||(WEG_ARTEN[b[2]]&&WEG()&&WEG().ARTEN[b[2]](b[3]))||(WAR_ARTEN[b[2]]&&WAR()&&WAR().ARTEN[b[2]](b[3]))||(REI_ARTEN[b[2]]&&REI()&&REI().ARTEN[b[2]](b[3]))||(TIE_ARTEN[b[2]]&&TIE()&&TIE().ARTEN[b[2]](b[3]))||(ZUG_ARTEN[b[2]]&&ZUG()&&ZUG().ARTEN[b[2]](b[3]))||(DWI_ARTEN[b[2]]&&DWI()&&DWI().ARTEN[b[2]](b[3]))||(LAG_ARTEN[b[2]]&&LAG()&&LAG().ARTEN[b[2]](b[3]))||(GES_ARTEN[b[2]]&&GES()&&GES().ARTEN[b[2]](b[3]))||(KB_ARTEN[b[2]]&&KB()&&KB().ARTEN[b[2]](b[3]))||(LUP_ARTEN[b[2]]&&LUPP()&&LUPP().ARTEN[b[2]](b[3]))||(HEB_ARTEN[b[2]]&&HEB()&&HEB().ARTEN[b[2]](b[3]))||(EIN_ARTEN[b[2]]&&EIN()&&EIN().ARTEN[b[2]](b[3]))||(PRK_ARTEN[b[2]]&&PRK()&&PRK().ARTEN[b[2]](b[3]))||(THD_ARTEN[b[2]]&&THD()&&THD().ARTEN[b[2]](b[3]))||(FW_ARTEN[b[2]]&&FWB()&&FWB().BEFEHLE[b[2]](b[3])))&&ganzZ(b[0],0,MAXT)&&ganzZ(b[1],0,MAXT)})||d.warte.length>MAX_WARTE)return{fehler:'wartende Befehle'};
+ if(!liste(d.warte,-1,function(b){return Array.isArray(b)&&b.length===4&&!befehlFehler(b[0],b[1],b[2],b[3])})||d.warte.length>MAX_WARTE)return{fehler:'wartende Befehle'};
  var z=neu(d.seed,version);
  z.tick=d.tick;z.tempo=d.tempo;z.last=d.last;z.auftragNr=d.auftragNr;z.angewandt=d.angewandt;
  z.zufall=Uint32Array.from(d.zufall);z.fern=Int32Array.from(d.fern);z.e=Int32Array.from(d.e);
