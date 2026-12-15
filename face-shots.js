@@ -66,7 +66,8 @@ function head(q,T,C,o,yaw,t,mood){
  const r=T.r,dx=Math.round(yaw*4),cx=80+dx,cy=10,m=MOODS[mood]||MOODS.calm;
  let seed=2166136261;for(const c of String(o.g?.appearance?.faceSeed??C.faceSeed??o.g?.id??C.identity??'portrait'))seed=Math.imul(seed^c.charCodeAt(0),16777619);seed>>>=0;
  /* Besondere Gladiatoren (4.11.): Sumo rundes, breites Gesicht mit Doppelkinn, Riese langes, schweres Gesicht, Kleinwuchs breit und kurz */const STW={sumo:[1.55,.95],giant:[1.18,1.2],dwarf:[1.28,.84]}[o.g?.stature]||[1,1],sx=(.96+(seed%9)*.01)*STW[0],sy=(.98+((seed>>>5)%5)*.01)*STW[1],pale=Math.max(m.pale||0,o.pale||0),sk=mix(C.skin,'#c9c4b0',pale*.6),sh=mix(C.shade,'#8a8778',pale*.6);
- const st=C.style,beard=C.beard;let feature=false;
+ /* SK3b: abgezogenes Gesicht (skalp.js); Bart geht mit dem Hautlappen ab */const FL=o.g&&M.skalpShot?.state?.(o.g,o)||null;
+ const st=C.style,beard=FL?0:C.beard;let feature=false;
  /* Gesichtszüge aus M.faceTraits (Talent prägt sie); SK = schiefer Kiefer, wirkt nur zwischen Wange und Kinn */
  const F=(o.g&&M.faceTraits?.(o.g))||M.faceTraits?.neutral||{iris:'#6d7960',gap:0,size:1,uneven:0,lid:0,brow:1,nose:1,mouth:'line',lipOff:0,chin:1,jaw:0,ears:1},SK=y=>F.jaw?F.jaw*(y<38?0:y<58?(y-38)/20:y<74?(74-y)/16:0):0;
  const X=x=>cx+x*sx+(feature?yaw*5:0),Y=y=>cy+y*sy;
@@ -195,6 +196,7 @@ function head(q,T,C,o,yaw,t,mood){
  /* Schnurrbart über der Oberlippe (4 Schnurrbart, 5 Spitzbart, 6 Backenbart, 7 Langbart) */
  if(beard>=4){const tk2=cl(+o.talk||0)>.06||['roar','grin','teeth','open','scream'].includes(mouth)?-1:0;poly([[-13,51],[-8,47],[-3,46],[0,47],[3,46],[8,47],[13,51],[15,55],[11,52],[5,50+tk2],[0,50+tk2],[-5,50+tk2],[-11,52],[-15,55]],P.hairDark);poly([[-10,49],[-4,47],[0,48],[4,47],[10,49],[5,49],[0,49],[-5,49]],P.hair);R(-6,48,3,1,P.hairLight);R(3,48,3,1,P.hairMid);}
  feature=false;
+ /* SK3b: Gesicht abgezogen, im Heilen, Narbe oder Maske über die fertigen Züge; Haar und Helm danach bleiben darüber */if(FL){try{M.skalpShot.paint({q,R,poly,P,F,o,t,yaw,m,mood,eyeY,sx,sy,cx,cy,SK,X,Y,dx,feat:v=>{feature=v;}},FL);}catch(e){}feature=false;}
  // Six real game hairstyles, each built on the same anatomical head.
  if(st===0){poly([[-27,13],[-24,17],[-23,27],[-26,30]],P.hair);poly([[24,13],[27,17],[26,29],[23,26]],P.hairDark);poly([[-17,5],[-7,1],[8,1],[15,5],[12,8],[-10,8]],P.light);}
  else if(st===2){
@@ -223,10 +225,10 @@ function head(q,T,C,o,yaw,t,mood){
  else if(st===11){poly([[-29,24],[-29,9],[-23,-1],[-10,-7],[9,-7],[23,0],[29,10],[28,24],[23,19],[21,11],[14,8],[5,9],[-6,7],[-18,12],[-24,22]],P.hairDark);poly([[-25,10],[-19,2],[-7,-3],[8,-3],[19,2],[22,8],[12,5],[2,6],[-8,5],[-19,11]],P.hair);for(let i=0;i<8;i++)R(-18+i*5,1+(i%3),3,1,P.hairMid);
   for(const sd of [-1,1]){const x0=sd*29;for(let k=0;k<7;k++){const y=24+k*7;poly([[x0-4,y],[x0+3,y],[x0+4,y+4],[x0,y+8],[x0-5,y+4]],k%2?P.hairDark:P.hair);R(x0-2,y+1,2,2,P.hairLight);}R(x0-3,74,7,3,'#6b4a2a');R(x0-2,77,5,4,P.hair);}}
  // Small skin highlights, a lower eyelid crease and subtle age lines.
- R(-19,16,8,1,P.warm);R(-12,14,14,1,P.light);R(4,16,8,1,P.half);
- R(-24,30,2,1,P.shadow);R(22,30,2,1,P.deep);R(-19,38,3,1,P.light);
+ if(!FL){R(-19,16,8,1,P.warm);R(-12,14,14,1,P.light);R(4,16,8,1,P.half);
+ R(-24,30,2,1,P.shadow);R(22,30,2,1,P.deep);R(-19,38,3,1,P.light);}
  feature=true;
- if(o.scar){for(let i=0;i<13;i++)R(-19+i*.55,32+i,1,1,mix(P.skin,'#edc4ad',.50));}
+ if(o.scar&&!FL){for(let i=0;i<13;i++)R(-19+i*.55,32+i,1,1,mix(P.skin,'#edc4ad',.50));}
  if(o.box){/* Boxschäden (Faustkampf): Veilchen, geschwollene Wange/Lippe/Nase, Platzwunde. o.box = {eyeL,eyeR,cheek,nose,lip,cut,blood} jeweils 0–1,5 */const B=o.box,k=v=>Math.min(1,v||0);
   for(const [x0,v] of [[-22,B.eyeL],[9,B.eyeR]]){if(v>.12){const w=12,a=Math.min(.85,v*.7);q.globalAlpha=a*.7;R(x0-3,eyeY-3,w+6,12,'#5b2b5e');q.globalAlpha=a;R(x0-1,eyeY-2,w+2,9,v>.8?'#3a1d4a':'#6b3563');q.globalAlpha=a*.6;R(x0,eyeY+8,w,3,'#8a4a4a');q.globalAlpha=1;
    if(v>.7){R(x0,eyeY-1,w,1+Math.round(k(v)*3),P.skin);R(x0+1,eyeY-1,w-2,1,P.shadow);}}}
