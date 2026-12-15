@@ -39,6 +39,15 @@
 // (sigOf). Bisheriger Zeichner bleibt bei: Übergängen (Einblenden, Stufenwechsel, Gelenk-Glättung), gemischten Gangarten, Laufen,
 // Nachtrippeln, allem aus blocked() außer Gehen (Wunden erst KS14). Gilt auch über 60 Kämpfer (dort zeichnet arena.js sonst alles
 // direkt). Ersetzt für diese Figuren den Figuren-Zwischenspeicher (15–60 Hz) von arena.js. Grundeinstellung: Schleifen an, Schläge aus.
+//
+// KS14 (15.12.2026): WUNDEN, BLUT, HUMPELN. Verletzte bleiben in den Schleifen (bisher immer direkt). Das Schleifenbild ist die Figur
+// OHNE Male (Grundbild, arena.js figureSurface mit a._sfNoMarks); Schnitte, Stiche, Prellungen, Brüche, Blutspuren, Blutstropfen,
+// Verbände, Narben und Pfeile liegen als WUNDEN-EBENE darüber: je Schleifenplatz ein kleines Bild aus genau den Bildpunkten, die der
+// bisherige Zeichner mit Malen anders zeichnet als ohne. Darum liegt jede Wunde genau so drunter und drüber wie bisher (auf dem Rumpf,
+// unter Schild, zugewandtem Arm, Waffe und Faust; wo etwas davor liegt, fehlt sie in der Ebene). Neue Wunde: nur die Ebene wird neu
+// gemacht, die Grundbilder bleiben. Humpeln, Wundgriff (Hand auf der Wunde), Brüche an Armen/Beinen, innere Verletzung verändern die
+// Haltung selbst: sie stehen im Schlüssel des Grundbilds (eigene Schleifen, keine Ebene). Bisheriger Zeichner bleibt bei Blutverlust
+// unter 45 (Schwanken nach der Uhr) und wenn die Neuanlagen je Bild voll sind. Schalter P.wounds (aus = wie KS13c: Verletzte direkt).
 // =====================================================================================================
 (()=>{
 const M=window.MG;if(!M||M.skillFrames)return;
@@ -73,7 +82,10 @@ const P={
  wq:8,                 // Gangart-Anteile in Stufen von 1/8 (gemischte Gangarten)
  rq:8,                 // Kampfnähe (gaitC, Armhaltung im Gehen) in Achteln; Anlauf (gaitRush) nur ganz (0 oder 1), dazwischen direkt
  hy:.8,                // Rückhalt: Stufe wechselt erst bei 0,8 Stufen Abstand (statt 0,5), gegen Flackern am Rand
- hold:.15              // eine Stufe (Mischung, Tempo, Anlauf) muss so lange (s Kampfzeit) halten, sonst bisheriger Zeichner (lohnt nicht)
+ hold:.15,             // eine Stufe (Mischung, Tempo, Anlauf) muss so lange (s Kampfzeit) halten, sonst bisheriger Zeichner (lohnt nicht)
+ // KS14 Wunden, Blut, Humpeln
+ wounds:1,             // Verletzte in Schleifen: Grundbild ohne Male + Wunden-Ebene (aus: Verletzte direkt, wie KS13c)
+ ovPad:26              // Rand (Figurenmaß) um das Grundbild, in dem die Wunden-Ebene gesucht wird (Pfeile bis 19, Tropfen bis 15 unter der Wunde)
 };
 const KINDS=new Set(['slash','thrust','overhead','spin']);
 // Bewegungsphase wie arena.js (strikePhase)
@@ -85,7 +97,8 @@ const actors=new Map(),lru=new Map();
 let battle=null,pixels=0,peak=0,frameT=null,frameNew=0,prepDone=false,lastPaintMs=0,frameWall=0,frameGap=1/60;
 const st={copies:0,paints:0,direct:0,prepared:0,evicted:0,skipsNew:0,mirrored:0,tCopy:0,tPaint:0,tPrep:0,why:{}};
 const why=k=>{st.why[k]=(st.why[k]||0)+1;st.direct++;return false;};
-function freeSeq(seq){for(const f of seq.frames)if(f){pixels-=f.w*f.h;f.bmp.close?.();}seq.frames.length=0;lru.delete(seq);}
+function freeSeq(seq){for(const f of seq.frames)if(f){pixels-=f.w*f.h;f.bmp.close?.();}seq.frames.length=0;freeOv(seq);lru.delete(seq);}
+function freeOv(seq){const O=seq.ov;if(!O)return;for(const f of O.frames)if(f&&f.bmp){pixels-=f.w*f.h;f.bmp.close?.();}seq.ov=null;}
 function freeActor(e){for(const q of e.seqs.values())freeSeq(q);e.seqs.clear();}
 function reset(){for(const e of actors.values())freeActor(e);actors.clear();lru.clear();pixels=0;}
 const limitPx=()=>P.limitMB*1048576/4;
@@ -202,7 +215,7 @@ function put(a,ctx,f,s,face){const X=Math.round(a.x*s)/s,Y=Math.round(a.y*s)/s;
 
 // ---------------------------------------------------------------- KS13b Schleifen der ruhigen Haltungen
 let loopNew=0;
-const LS={calls:0,copies:0,paints:0,near:0,direct:0,tCopy:0,tPaint:0,why:{}};const lwhy=k=>{LS.why[k]=(LS.why[k]||0)+1;return false;};
+const LS={calls:0,copies:0,paints:0,near:0,direct:0,tCopy:0,tPaint:0,ovPaints:0,ovCopies:0,tOv:0,why:{}};const lwhy=k=>{LS.why[k]=(LS.why[k]||0)+1;return false;};
 // Weg je Schritt-Phase messen (im Spiel 0,16 je Einheit, mit gangarten.js je Gangart anders): dφ/dWeg und Richtung, geglättet
 function track(a){const m=a._sfMv||(a._sfMv={x:a.x,y:a.y,p:a.phase||0,r:0,ux:0,uy:0});const dx=a.x-m.x,dy=a.y-m.y,d=Math.hypot(dx,dy),dp=(a.phase||0)-m.p;
  if(d>.02&&dp>1e-4&&dp<2){const r=dp/d;m.r=m.r?m.r+(r-m.r)*.3:r;m.ux=dx/d;m.uy=dy/d;}else if(d>8||dp<0||dp>=2)m.r=0;m.x=a.x;m.y=a.y;m.p=a.phase||0;}
@@ -210,8 +223,21 @@ function track(a){const m=a._sfMv||(a._sfMv={x:a.x,y:a.y,p:a.phase||0,r:0,ux:0,u
 function calm(a){const g=a.g;if(g.dead||a.down||a.fallTimer>0||a.kneeTimer>0)return 'liegt';if(a.hit>0||a.hitFlash>0||a.blockFlash>0)return 'getroffen';
  if(a.rex||a.lion||a.hahn||a.dog||a.bodyView||a.lift||a.lieWarp||a.splitPiece||g.bisected||a.grabbedBy||a.rearFinish||a.pierceContact||a.draggedBy)return 'sonder';
  if(M.fallFx?.busy?.(a))return 'sturz';
- if((M.woundCare?.(a)?.count||0)>0||M.legImpairment?.(g,'l')||M.legImpairment?.(g,'r')||a.dressings&&Object.keys(a.dressings).length)return 'wunde';
+ if(P.wounds){/* KS14: Verletzte bleiben in Schleifen; Blutverlust unter 45 lässt arena.js nach der Uhr schwanken */if(!g.dead&&(g.blood??100)<45)return 'blutleer';}
+ else if((M.woundCare?.(a)?.count||0)>0||M.legImpairment?.(g,'l')||M.legImpairment?.(g,'r')||a.dressings&&Object.keys(a.dressings).length)return 'wunde';
  if(a.stagger>0||a.daze>.05)return 'taumelt';return '';}
+// KS14: was an Verletzungen die HALTUNG ändert (Schlüssel des Grundbilds): Wundgriff, Humpeln, Beinkraft, Brüche an Armen und Beinen,
+// innere Verletzung am Bauch, verkohlt, Kehle durchtrennt (arena.js drawGladiatorBody, gangarten.js)
+const LEGS=['lt','lsh','lf','rt','rsh','rf'],FRAC=['lt','lsh','rt','rsh','lua','lfa','ls','rua','rfa','rs'];
+function poseSig(a){const g=a.g,b=g.body,c=M.woundCare?.(a)||{};let s=(c.count>0?1:0)+''+(c.critical?1:0)+(c.holding?(c.hand||'')+(c.part||''):'')+'|'+(M.legImpairment?.(g,'l')||0)+','+(M.legImpairment?.(g,'r')||0)+'|'+(M.limb?M.limb(g,['lt','lsh','lf'])+','+M.limb(g,['rt','rsh','rf']):'')+'|';
+ for(const id of FRAC)if(b[id]?.fracture)s+=id;if(b.belly?.internal)s+='i';if(a.charred)s+='c';if(a.throatCut)s+='t';return s;}
+// KS14: Kennung der Male (Wunden-Ebene), genau aus den Werten, mit denen arena.js figureSurface (und die einfache Figur) sie zeichnet
+function markSig(a){const g=a.g,HC=M.hitContact,scars=g.scars,emb=a.embedded;let s='';
+ for(const id in g.body){const p=g.body[id];if(p.missing)continue;const bl=p.bleed||0,dr=a.dressings?.[id],st=a.bloodMarks?.[id],wd=p.hp<90&&p.wounds?.length,hc=HC?.markSig?HC.markSig(a,id):'',sc=scars?.length&&scars.some(x=>x.part===id),ar=emb?.length&&emb.some(v=>v.part===id),r=p.hp/(p.max||100),lv=bl>0?(r<.5?3:2):r<.6?2:r<.85?1:0;
+  if(!dr&&!st&&!wd&&!p.fracture&&!bl&&!p.internal&&!sc&&!ar&&!hc&&!lv)continue;
+  s+=id+':'+(dr?1:0)+'.'+(st||0)+'.'+(wd?String(p.wounds[0]?.type||p.injury||'')+(p.hp<40?'!':''):'')+'.'+(p.fracture?(p.fracture.crushed?'c':'')+(p.fracture.severe?'s':'')+(p.hp<35?'l':'')+'f':'')+'.'+(bl>0?Math.min(6,2+Math.ceil(bl*.3))+'d'+(p.deepStabs||0):'')+'.'+(p.internal?'i':'')+'.'+(sc?'n':'')+'.'+hc+'.'+lv;
+  if(ar)for(const v of emb)if(v.part===id)s+='>'+(v.offset||0)+'/'+(v.angle||0);s+=';';}
+ if(s){const c=M.woundCare?.(a);if(c?.holding)s+='h'+c.part;/* gehaltene Wunde blutet langsamer (Tropfen) */}return s;}
 // Gelenk-Glättung von arena.js (a._sm) holt gerade einen Sprung auf: dann bisheriger Zeichner
 function smoothing(a){const S2=a._sm;if(!S2||!S2.c)return false;const now=S2.now;for(const k in S2.c){const c=S2.c[k];if((c.o||c.ox||c.oy)&&(now-c.t0)/.034<=7)return true;}return false;}
 const wrapD=(x,p)=>((x%p)+p*1.5)%p-p/2;
@@ -242,7 +268,7 @@ function loopDraw(a,ctx,time,paint){const KS=M.skillMoves,SP=KS.step,b=S.battle;
  const t0=pn();let e=actors.get(a.id);const sg=sigOf(a);
  if(!e){e={sig:sg,s,seqs:new Map()};actors.set(a.id,e);}else if(e.sig!==sg||Math.abs(s/e.s-1)>P.rescale){freeActor(e);e.sig=sg;e.s=s;}
  const back=Math.sin(a.a||0)<-.42,face=Math.cos(a.a||0)>=0?1:-1;
- const key='L|'+(G?'':L.mode)+'|'+C.lv+'|'+C.sub+'|'+a.state+'|'+(back?'b':'f')+'|'+fq+'.'+L.sq+'|'+gk+(G?'':'|'+(a.gaitForward??'')+'|'+(a.gaitDepth??''));
+ const key='L|'+(G?'':L.mode)+'|'+C.lv+'|'+C.sub+'|'+a.state+'|'+(back?'b':'f')+'|'+fq+'.'+L.sq+'|'+gk+(G?'':'|'+(a.gaitForward??'')+'|'+(a.gaitDepth??''))+(P.wounds?'|'+poseSig(a):'');
  let seq=e.seqs.get(key);if(!seq||seq.dead){seq={key,lv:C.lv,frames:[],n:0,actor:a.id,loop:true,N};e.seqs.set(key,seq);}
  lru.delete(seq);lru.set(seq,1);
  // Mitte des Platzes: Winkel in der Schleife, daraus Phase bzw. Uhr der Kopie
@@ -255,11 +281,16 @@ function loopDraw(a,ctx,time,paint){const KS=M.skillMoves,SP=KS.step,b=S.battle;
   const c=loopCopy(a,St,L,dth,v,vb,G);let fr=null;try{fr=capture(a,c,s,face,paint,true);}catch(err){F.lastError=err;}
   if(!fr)return lwhy('Speicher voll');seq.frames[i]=fr;loopNew++;LS.paints++;LS.tPaint+=pn()-t0;f0=fr;}
  else LS.copies++;
+ // KS14 Wunden-Ebene: je Platz ein kleines Bild der Male (nur die Bildpunkte, die der Zeichner mit Malen anders zeichnet); neue Wunde = neue Ebene
+ let ov=null;if(P.wounds){const ms=markSig(a);if(ms){if(seq.ov&&seq.ov.ms!==ms)freeOv(seq);const O=seq.ov||(seq.ov={ms,frames:[]});ov=O.frames[i];
+  if(!ov){if(loopNew>=P.loopNew){const tau=(L.th/(Math.PI*2))*L.Tl,n0=a._sfNow;a._sfTime=tau;a._sfNow=tau;try{paint(ctx,a);}finally{a._sfTime=undefined;a._sfNow=n0;}LS.direct++;lwhy('Ebene: Neuanlagen voll');return true;}
+   const t1=pn();try{ov=overlay(a,St,L,dth,v,vb,G,f0,s,paint);}catch(err){F.lastError=err;ov=null;}if(!ov)return lwhy('Speicher voll');O.frames[i]=ov;loopNew++;LS.ovPaints++;LS.tOv+=pn()-t1;}
+  else LS.ovCopies++;if(ov.empty)ov=null;}}
  // Lage: im Gehen dort, wo der Körper in der Mitte des Bildes stand (stehender Fuß bleibt am Boden)
  let ox=0,oy=0;const mv=a._sfMv;if(L.mv&&mv?.r>0){const dph=dth*2,dd=dph/mv.r;if(Math.abs(dd)<12){ox=-mv.ux*dd;oy=-mv.uy*dd;}}
  const mir=f0.face!==face;if(f0.tip){a.weaponTipX=a.x+ox+(mir?-f0.tip[0]:f0.tip[0]);a.weaponTipY=a.y+oy+f0.tip[1];}a.reach=f0.reach;a.belt=f0.belt;a.contactPoint=null;
- if(F.verify)checkLoop(a,St,L,dth,v,vb,f0,s,face,paint,key,i,ox,oy,G);
- putAt(ctx,f0,s,face,a.x+ox,a.y+oy);LS.tCopy+=pn()-t0;a._sfLoopAt={x:a.x+ox,y:a.y+oy,key,i,feet:f0.feet&&{l:[a.x+ox+(mir?-f0.feet.l[0]:f0.feet.l[0]),a.y+oy+f0.feet.l[1]],r:[a.x+ox+(mir?-f0.feet.r[0]:f0.feet.r[0]),a.y+oy+f0.feet.r[1]]}};return true;}
+ if(F.verify){curOv=ov;try{checkLoop(a,St,L,dth,v,vb,f0,s,face,paint,key,i,ox,oy,G);}finally{curOv=null;}}
+ putAt(ctx,f0,s,face,a.x+ox,a.y+oy);if(ov)putAt(ctx,ov,s,face,a.x+ox,a.y+oy,true);LS.tCopy+=pn()-t0;a._sfLoopAt={x:a.x+ox,y:a.y+oy,key,i,feet:f0.feet&&{l:[a.x+ox+(mir?-f0.feet.l[0]:f0.feet.l[0]),a.y+oy+f0.feet.l[1]],r:[a.x+ox+(mir?-f0.feet.r[0]:f0.feet.r[0]),a.y+oy+f0.feet.r[1]]}};return true;}
 // flache Kopie in der Mitte des Platzes (Tempo der Tempo-Stufe, ohne Glättung, ohne Nachtrippeln)
 // KS13c: Gangart-Mischung in Stufen (Anteile auf 1/P.wq, Summe genau 1), Anlauf und Kampfnähe in Vierteln
 const GM=['stand','walk','guard','jog','sprint','side','back'];
@@ -273,7 +304,7 @@ function stageOf(a,H){const W=a.state==='charge'?{sprint:1}:a.gaitW;/* Ansturm: 
  const fw=a.gaitForward==null?null:H.fw=hy(H.fw,cl(a.gaitForward,-1,1),1/n),dp=a.gaitDepth==null?null:H.dp=hy(H.dp,cl(a.gaitDepth,-1,1),1/n);
  return {key:q.join('')+'.'+Math.round(ru*rq)+'.'+Math.round(cq*rq)+'.'+(fw==null?'':Math.round(fw*n))+'.'+(dp==null?'':Math.round(dp*n)),W:Q,rush:ru,C:cq,fw,dp};}
 function loopCopy(a,St,L,dth,v,vb,G){const c={...a};for(const k in a){const x=a[k];if(k.charCodeAt(0)===95&&x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype)c[k]={...x};}
- delete c._sm;c.weaponTipX=undefined;c.weaponTipY=undefined;c.contactPoint=null;c._sfLoopFrame=1;
+ delete c._sm;c.weaponTipX=undefined;c.weaponTipY=undefined;c.contactPoint=null;c._sfLoopFrame=1;c._sfNoMarks=P.wounds?1:0;/* KS14: Grundbild ohne Male */
  // feste Figurenuhr des Bildes (arena.js zeichnet damit Atmen, Blinzeln usw.; Zeile KS13 in arena.js): Stelle in der Schleife
  let Tl=L.Tl;c.animationClock=undefined;
  if(L.mv){c.phase=(a.phase||0)-dth*2;if(v>0){const vq=Math.pow(1+P.vStep,vb),k=vq/v;if(a.gaitSpeed!=null)c.gaitSpeed=a.gaitSpeed*k;c.moveSpeed=(a.moveSpeed||0)*k;if(a.gaitStride!=null)c.gaitStride=a.gaitStride*k;}
@@ -281,12 +312,28 @@ function loopCopy(a,St,L,dth,v,vb,G){const c={...a};for(const k in a){const x=a[
   if(G?.W){c.gaitW={...G.W};c.gaitRush=G.rush;c.gaitC=G.C;if(G.fw!=null)c.gaitForward=G.fw;if(G.dp!=null)c.gaitDepth=G.dp;const SP=M.skillMoves.step,Lc=SP.loopOf?.(c,{...St,ph:c.phase});if(Lc)Tl=Lc.Tl;}}
  const tau=((L.th-dth)/(Math.PI*2))*Tl;c._sfNow=c._sfTime=tau;/* innerhalb einer Schleife (0 … Tl): arena.js atmet mit der genauen Anstrengung, ein großer Versatz machte kleine Unterschiede zu zufälligen Atemlagen */
  if(c._ksSchritt){c._ksSchritt.key=null;if(G?.W&&(G.W.jog||0)+(G.W.sprint||0)>=.999){c._ksSchritt.busyT=-1e9;c._ksSchritt.prev=null;}}return c;}
-function putAt(ctx,f,s,face,x,y){const X=Math.round(x*s)/s,Y=Math.round(y*s)/s;
+function putAt(ctx,f,s,face,x,y,layer){const X=Math.round(x*s)/s,Y=Math.round(y*s)/s;
  if(f.face===face)ctx.drawImage(f.bmp,X-f.ax/s,Y-f.ay/s,f.w/s,f.h/s);
  else{ctx.save();ctx.translate(X,0);ctx.scale(-1,1);ctx.drawImage(f.bmp,-f.ax/s,Y-f.ay/s,f.w/s,f.h/s);ctx.restore();}
- if(F.mark){ctx.save();ctx.fillStyle=f.face===face?'#e0c23a':'#d47a2f';ctx.fillRect(X-2/s,Y+4/s,4/s,4/s);ctx.restore();}}
+ if(F.mark&&!layer){ctx.save();ctx.fillStyle=f.face===face?'#e0c23a':'#d47a2f';ctx.fillRect(X-2/s,Y+4/s,4/s,4/s);ctx.restore();}
+ if(F.mark&&layer){ctx.save();ctx.fillStyle='#d42f2f';ctx.fillRect(X+3/s,Y+4/s,4/s,4/s);ctx.restore();}}
 // Prüfung: Bild aus der Schleife gegen den bisherigen Zeichner, mit dem jetzigen Zustand des Kämpfers in die Mitte des Platzes gesetzt
-function checkLoop(a,St,L,dth,v,vb,f,s,face,paint,key,i,ox,oy,G){const c=loopCopy(a,St,L,dth,v,vb,G);c.x=a.x+ox;c.y=a.y+oy;check(c,f,s,face,paint,key,i);}
+function checkLoop(a,St,L,dth,v,vb,f,s,face,paint,key,i,ox,oy,G){const c=loopCopy(a,St,L,dth,v,vb,G);c._sfNoMarks=0;/* KS14: gegen den Zeichner MIT Malen */c.x=a.x+ox;c.y=a.y+oy;check(c,f,s,face,paint,key,i);}
+// KS14 Wunden-Ebene eines Platzes: Kopie mit Malen zeichnen (Blickrichtung wie das Grundbild), mit dem Grundbild vergleichen, nur abweichende
+// Bildpunkte behalten (so liegt jede Wunde genau so drunter und drüber wie beim bisherigen Zeichner), eng zuschneiden
+let scratch2=null,curOv=null;
+function overlay(a,St,L,dth,v,vb,G,f0,s,paint){const c=loopCopy(a,St,L,dth,v,vb,G);c._sfNoMarks=0;if((Math.cos(c.a||0)>=0?1:-1)!==f0.face)c.a=Math.PI-(c.a||0);/* gespiegelt wie das Grundbild */
+ const B=boxOf(c,s);if(!scratch)scratch=new OffscreenCanvas(B.W,B.H);if(scratch.width<B.W||scratch.height<B.H){scratch.width=Math.max(scratch.width,B.W);scratch.height=Math.max(scratch.height,B.H);}
+ const q=scratch.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,scratch.width,scratch.height);q.imageSmoothingEnabled=false;q.setTransform(s,0,0,s,B.AX-s*c.x,B.AY-s*c.y);paint(q,c);q.setTransform(1,0,0,1,0,0);
+ const m=Math.ceil(P.ovPad*s*Math.max(1,(c.g.height||180)/180)),bx=B.AX-f0.ax,by=B.AY-f0.ay,X0=Math.max(0,bx-m),Y0=Math.max(0,by-m),X1=Math.min(B.W,bx+f0.w+m),Y1=Math.min(B.H,by+f0.h+m),W=X1-X0,H=Y1-Y0;if(W<1||H<1)return {empty:true};
+ if(!scratch2)scratch2=new OffscreenCanvas(W,H);if(scratch2.width<W||scratch2.height<H){scratch2.width=Math.max(scratch2.width,W);scratch2.height=Math.max(scratch2.height,H);}
+ const r=scratch2.getContext('2d',{willReadFrequently:true});r.setTransform(1,0,0,1,0,0);r.clearRect(0,0,W,H);r.imageSmoothingEnabled=false;r.drawImage(f0.bmp,bx-X0,by-Y0);
+ const A=q.getImageData(X0,Y0,W,H),d=A.data,e=r.getImageData(0,0,W,H).data;let x0=W,x1=-1,y0=H,y1=-1;
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){if(d[k]===e[k]&&d[k+1]===e[k+1]&&d[k+2]===e[k+2]&&d[k+3]===e[k+3]){d[k+3]=0;continue;}if(!d[k+3]&&!e[k+3])continue;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}
+ if(x1<0)return {empty:true,w:0,h:0};const w=x1-x0+1,h=y1-y0+1;if(!room(w*h))return null;
+ r.clearRect(0,0,scratch2.width,scratch2.height);r.putImageData(A,-x0,-y0,x0,y0,w,h);if(!crop)crop=new OffscreenCanvas(w,h);else{crop.width=w;crop.height=h;}
+ const cc=crop.getContext('2d');cc.clearRect(0,0,w,h);cc.drawImage(scratch2,0,0,w,h,0,0,w,h);const bmp=crop.transferToImageBitmap();pixels+=w*h;peak=Math.max(peak,pixels);
+ return {bmp,w,h,ax:B.AX-(X0+x0),ay:B.AY-(Y0+y0),s,face:f0.face,layer:true};}
 
 // ---------------------------------------------------------------- Prüfung (nur Werkzeuge/Tests, F.verify): Bild aus der Folge gegen den bisherigen
 // Zeichner im selben Augenblick (gleicher Zustand des Kämpfers). Zählt abweichende Bildpunkte, merkt die stärksten Fälle als Bild.
@@ -296,7 +343,7 @@ const V={n:0,sum:0,max:0,worst:[],hist:[0,0,0,0,0],tip:[]};
 function check(a,f,s,face,paint,key,i){const c=a,B=boxOf(a,s);const W=B.W,H=B.H;
  const A=new OffscreenCanvas(W,H),qa=A.getContext('2d');qa.imageSmoothingEnabled=false;qa.setTransform(s,0,0,s,B.AX-s*a.x,B.AY-s*a.y);paint(qa,c);
  const Bc=new OffscreenCanvas(W,H),qb=Bc.getContext('2d');qb.imageSmoothingEnabled=false;
- if(f.face===face)qb.drawImage(f.bmp,B.AX-f.ax,B.AY-f.ay);else{qb.translate(B.AX,0);qb.scale(-1,1);qb.drawImage(f.bmp,-f.ax,B.AY-f.ay);qb.setTransform(1,0,0,1,0,0);}
+ for(const g of curOv?[f,curOv]:[f]){if(g.face===face)qb.drawImage(g.bmp,B.AX-g.ax,B.AY-g.ay);else{qb.translate(B.AX,0);qb.scale(-1,1);qb.drawImage(g.bmp,-g.ax,B.AY-g.ay);qb.setTransform(1,0,0,1,0,0);}}/* KS14: Grundbild + Wunden-Ebene */
  const da=qa.getImageData(0,0,W,H).data,db=qb.getImageData(0,0,W,H).data;let n=0,cov=0;
  for(let k=3;k<da.length;k+=4){const x=da[k]>40,y=db[k]>40;if(x||y)cov++;if(x!==y||x&&Math.abs(da[k-3]-db[k-3])+Math.abs(da[k-2]-db[k-2])+Math.abs(da[k-1]-db[k-1])>60)n++;}
  const r=cov?n/cov:0;let td=0;if(f.tip&&a.weaponTipX!==undefined){const mir=f.face!==face;td=Math.hypot(a.weaponTipX-a.x-(mir?-f.tip[0]:f.tip[0]),a.weaponTipY-a.y-f.tip[1]);}V.tip.push(td);V.n++;V.sum+=r;V.max=Math.max(V.max,r);V.hist[r<.05?0:r<.1?1:r<.2?2:r<.35?3:4]++;
@@ -332,26 +379,26 @@ hook();
 // ---------------------------------------------------------------- Könnensstufen-Editor: eigenes kleines Feld (nur wenn die Seite es hat)
 function panel(){if(typeof document==='undefined')return;const live=document.getElementById('live');if(!live||document.getElementById('sfPanel'))return;
  const box=document.createElement('div');box.className='panel';box.id='sfPanel';
- box.innerHTML='<h3>Fertige Bildfolgen (KS13, KS13b)</h3><label>Bildfolgen benutzen <input type="checkbox" id="sfOn"></label><label>ruhige Haltungen als Schleifen (KS13b) <input type="checkbox" id="sfLoops"></label><label>Schläge (KS13, Prüfstand) <input type="checkbox" id="sfStrikes"></label><label>aus Bildfolgen markieren <input type="checkbox" id="sfMark"></label><div class="live" id="sfLive"></div><div class="note">Gelb = Bild aus einer Schleife (orange gespiegelt), grün/blau = Schlag-Bildfolge. Schleifen: Stehen, Gehen, Kampfschritt, Seitschritt, Rückwärts (KS12) je Stufe, Takt aus der Schritt-Phase; bei Übergängen, gemischten Gangarten, Laufen, Wunden, Treffern, Nachtrippeln zeichnet der bisherige Zeichner.</div>';
+ box.innerHTML='<h3>Fertige Bildfolgen (KS13, KS13b, KS14)</h3><label>Bildfolgen benutzen <input type="checkbox" id="sfOn"></label><label>ruhige Haltungen als Schleifen (KS13b) <input type="checkbox" id="sfLoops"></label><label>Schläge (KS13, Prüfstand) <input type="checkbox" id="sfStrikes"></label><label>aus Bildfolgen markieren <input type="checkbox" id="sfMark"></label><div class="live" id="sfLive"></div><div class="note">Gelb = Bild aus einer Schleife (orange gespiegelt), rot daneben = mit Wunden-Ebene (KS14), grün/blau = Schlag-Bildfolge. Schleifen: Stehen, Gehen, Kampfschritt, Seitschritt, Rückwärts (KS12) je Stufe, Takt aus der Schritt-Phase; bei Übergängen, Treffern, Nachtrippeln, Blutverlust unter 45 zeichnet der bisherige Zeichner; Wunden und Blut liegen als Ebene über dem Grundbild, Humpeln hat eigene Schleifen (KS14).</div>';
  const host=live.closest('.panel');host.parentNode.insertBefore(box,host.nextSibling);
  const on=document.getElementById('sfOn'),lp=document.getElementById('sfLoops'),sk=document.getElementById('sfStrikes'),mk=document.getElementById('sfMark');on.checked=F.on;lp.checked=!!P.loops;sk.checked=!!P.strikes;mk.checked=F.mark;
  on.onchange=()=>{F.on=on.checked;reset();F.resetStats();};mk.onchange=()=>{F.mark=mk.checked;};
  lp.onchange=()=>{P.loops=lp.checked?1:0;F.on=F.on;reset();F.resetStats();};sk.onchange=()=>{P.strikes=sk.checked?1:0;reset();F.resetStats();};
- setInterval(()=>{const x=F.stats(),l=x.loops;document.getElementById('sfLive').textContent=F.on?`${x.frames} Bilder in ${x.seqs} Folgen (${x.actors} Kämpfer) · ${x.mb} von ${x.limitMb} MB · Schleifen: aus Schleifen ${l.copies}, neu ${l.paints}, Nachbarbild ${l.near}, direkt ${l.direct} · Anteil ${Math.round(l.hitRate*100)} %`+(P.strikes?` · Schläge: aus Folgen ${x.copies}, neu ${x.paints}`:''):'aus (bisheriger Zeichner)';},500);}
+ setInterval(()=>{const x=F.stats(),l=x.loops;document.getElementById('sfLive').textContent=F.on?`${x.frames} Bilder in ${x.seqs} Folgen (${x.actors} Kämpfer) · ${x.mb} von ${x.limitMb} MB · Schleifen: aus Schleifen ${l.copies}, neu ${l.paints}, Nachbarbild ${l.near}, direkt ${l.direct} · Anteil ${Math.round(l.hitRate*100)} %`+(l.ovPaints||l.ovCopies?` · Wunden-Ebene (KS14): neu ${l.ovPaints}, kopiert ${l.ovCopies}`:'')+(P.strikes?` · Schläge: aus Folgen ${x.copies}, neu ${x.paints}`:''):'aus (bisheriger Zeichner)';},500);}
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',panel);else panel();}
 
 const F=M.skillFrames={P,on:false,mark:false,draw,reset,hook,strikePhase,
  stats:()=>({on:F.on,actors:actors.size,seqs:lru.size,frames:[...lru.keys()].reduce((n,q)=>n+q.frames.filter(Boolean).length,0),pixels,mb:+(pixels*4/1048576).toFixed(1),peakMb:+(peak*4/1048576).toFixed(1),limitMb:P.limitMB,
-  loops:{calls:LS.calls,share:LS.calls?+((LS.copies+LS.paints)/LS.calls).toFixed(3):0,copies:LS.copies,paints:LS.paints,near:LS.near,direct:LS.direct,msCopy:+LS.tCopy.toFixed(1),msPaint:+LS.tPaint.toFixed(1),hitRate:LS.copies+LS.paints?+(LS.copies/(LS.copies+LS.paints)).toFixed(3):0,why:{...LS.why},seqs:[...lru.keys()].filter(q=>q.loop).length},
+  loops:{calls:LS.calls,share:LS.calls?+((LS.copies+LS.paints)/LS.calls).toFixed(3):0,copies:LS.copies,paints:LS.paints,near:LS.near,direct:LS.direct,ovPaints:LS.ovPaints,ovCopies:LS.ovCopies,msOv:+LS.tOv.toFixed(1),msCopy:+LS.tCopy.toFixed(1),msPaint:+LS.tPaint.toFixed(1),hitRate:LS.copies+LS.paints?+(LS.copies/(LS.copies+LS.paints)).toFixed(3):0,why:{...LS.why},seqs:[...lru.keys()].filter(q=>q.loop).length},
   copies:st.copies,paints:st.paints,prepared:st.prepared,direct:st.direct,mirrored:st.mirrored,evicted:st.evicted,skipsNew:st.skipsNew,
   hitRate:st.copies+st.paints?+(st.copies/(st.copies+st.paints)).toFixed(3):0,msCopy:+st.tCopy.toFixed(1),msPaint:+st.tPaint.toFixed(1),msPrep:+st.tPrep.toFixed(1),why:{...st.why},ext:{...extSrc}}),
  verify:false,verifyStats:()=>({tipMean:V.tip.length?+(V.tip.reduce((x,y)=>x+y,0)/V.tip.length).toFixed(2):0,tip95:V.tip.length?+[...V.tip].sort((x,y)=>x-y)[Math.floor(V.tip.length*.95)].toFixed(2):0,tipMax:V.tip.length?+Math.max(...V.tip).toFixed(2):0,n:V.n,mean:V.n?+(V.sum/V.n).toFixed(4):0,max:+V.max.toFixed(4),hist:[...V.hist],worst:V.worst.map(w=>({r:+w.r.toFixed(3),td:+(w.td||0).toFixed(1),key:w.key,i:w.i,face:w.face}))}),
  verifyImages:async()=>{const out=[];for(const w of V.worst){const b=await w.D.convertToBlob();out.push({r:w.r,key:w.key,i:w.i,face:w.face,url:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);})});}return out;},
  verifyReset(){V.n=V.sum=V.max=0;V.worst=[];V.tip=[];V.hist=[0,0,0,0,0];},
- resetStats(){for(const k of ['copies','paints','direct','prepared','evicted','skipsNew','mirrored','tCopy','tPaint','tPrep'])st[k]=0;st.why={};LS.calls=LS.copies=LS.paints=LS.near=LS.direct=LS.tCopy=LS.tPaint=0;LS.why={};peak=pixels;},
+ resetStats(){for(const k of ['copies','paints','direct','prepared','evicted','skipsNew','mirrored','tCopy','tPaint','tPrep'])st[k]=0;st.why={};LS.calls=LS.copies=LS.paints=LS.near=LS.direct=LS.tCopy=LS.tPaint=LS.ovPaints=LS.ovCopies=LS.tOv=0;LS.why={};peak=pixels;},
  // nur für Tests: Folgen eines Kämpfers
  seqsOf:id=>{const e=actors.get(id);return e?[...e.seqs.values()].map(q=>({key:q.key,lv:q.lv,frames:q.frames.map(f=>f?{w:f.w,h:f.h,face:f.face}:null)})):[];},
- frameOf:(id,key,i)=>actors.get(id)?.seqs.get(key)?.frames[i]||null,loopStats:()=>({...LS,why:{...LS.why}}),_loopCopy:loopCopy,_stageOf:stageOf};
+ frameOf:(id,key,i)=>actors.get(id)?.seqs.get(key)?.frames[i]||null,ovOf:(id,key,i)=>actors.get(id)?.seqs.get(key)?.ov?.frames[i]||null,_markSig:a=>markSig(a),_poseSig:a=>poseSig(a),loopStats:()=>({...LS,why:{...LS.why}}),_loopCopy:loopCopy,_stageOf:stageOf};
 // an/aus schaltet auch die Schleifenuhr in kampfschritt.js (sonst bliebe sie nach dem Ausschalten an)
 {let on=false;Object.defineProperty(F,'on',{get:()=>on,set:v=>{on=!!v;const SP=M.skillMoves?.step;if(SP)SP.P.loop=on&&P.loops&&M.skillMoves.active?1:0;},enumerable:true});}
 })();

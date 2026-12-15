@@ -100,6 +100,7 @@ function markWound(a,b,w,part,dmg,cls){if(!b?.g)return;const bid=S.battle?.id;le
 // Wundbilder gelten nur im laufenden Kampf; danach zeigt der Körper wieder die normale Wunddarstellung
 const live=g=>{const L=marks.get(g);return L&&L.bid===S.battle?.id?L:null;};
 HC.hasMarks=(a,id)=>HC.active&&!!live(a.g)?.[id]?.length;
+/* KS14 (koennen-bildfolgen.js, Wunden-Ebene): Kennung der Wundbilder eines Körperteils, nur lesen */HC.markSig=(a,id)=>{if(!HC.active)return '';const l=live(a.g)?.[id];return l?.length?l.length+'.'+l[l.length-1].ang.toFixed(4)+(l[l.length-1].mat||''):'';};
 function px(ctx,x,y,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),1,1);}
 function lineMark(ctx,cx,cy,ang,len,cols){const c=Math.cos(ang),s=Math.sin(ang);for(let i=-len/2;i<=len/2;i+=1){const x=cx+c*i,y=cy+s*i;for(let k=0;k<cols.length;k++)if(cols[k])px(ctx,x-s*(k-((cols.length-1)/2)),y+c*(k-((cols.length-1)/2)),cols[k]);}}
 // Leistung: jedes Wundbild wird einmal in ein kleines Bild gemalt und danach nur noch kopiert
