@@ -86,14 +86,16 @@ function zeige(modus){var e=kartEl(),K=kern();if(!e||!K||!K.lagerDaten||AUS)retu
 function malen(d){var e=kartEl();if(!e)return;var st=MODUS==='stand',h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(t(st?'stand.titel':'lager.titel'))+'</b>';
  if(!d||!d.an)h+='<p class="leise">'+ESC(t('aus'))+'</p>';
  else{h+='<p class="leise">'+ESC(t('gold',{n:d.gold}))+'</p>';if(MELD)h+='<p class="satz">'+ESC(MELD)+'</p>';
-  if(!d.waren.length)h+='<p class="leise">'+ESC(t(st?'stand.leer':'lager.leer'))+'</p>';
+  var KD=st?root.AT3KUNDEN:null;      // WK5: zweiter Abschnitt Arms (ludus/kunden.js)
+  if(!d.waren.length){if(!KD||!KD.hatWare())h+='<p class="leise">'+ESC(t(st?'stand.leer':'lager.leer'))+'</p>'}
   else{h+='<div class="lb3liste">';d.waren.forEach(function(w){var p=Math.round(w.stueck*10)/10;
     h+='<div class="lb3w"><span>'+ESC(w.m+' × '+w.name)+'</span><span class="leise">'+ESC(t('preis',{p:p,g:w.g}))+'</span>';
     if(st){var eins=Math.round(w.stueck),alle=w.g;h+='<span>';if(w.m>1&&eins>=1)h+='<button class="knopf klein" data-lag="'+ESC(w.id)+'" data-n="1"'+(WARTE?' disabled':'')+'>'+ESC(t('stand.eins',{g:eins}))+'</button> ';
      h+='<button class="knopf klein" data-lag="'+ESC(w.id)+'" data-n="'+w.m+'"'+(WARTE?' disabled':'')+'>'+ESC(t('stand.alle',{g:alle}))+'</button></span>'}
     h+='</div>'});h+='</div>'}
+  if(KD)h+=KD.platz();
   if(!st)h+='<p class="leise">'+ESC(t('lager.fuss'))+'</p>'}
- e.innerHTML=h;e.hidden=false;e.dataset.id=st?'market-stall':'warehouse';if(root.AT3SPIEL)root.AT3SPIEL.lager={modus:MODUS,waren:d&&d.waren?d.waren.length:0,gold:d?d.gold:0}}
+ e.innerHTML=h;e.hidden=false;e.dataset.id=st?'market-stall':'warehouse';if(KD)KD.gezeichnet();if(root.AT3SPIEL)root.AT3SPIEL.lager={modus:MODUS,waren:d&&d.waren?d.waren.length:0,gold:d?d.gold:0}}
 function klickAn(e){if(KLICK)return;KLICK=true;e.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-lag]'):null;if(!b||b.disabled||WARTE)return;
  var K=kern();if(!K)return;var id=b.dataset.lag,n=+b.dataset.n|0;WARTE=K.befehl('lagerVerkauf',{id:id,n:n});stat.verkauf++;MELD=t('stand.verkauft');
  setTimeout(function(){WARTE=null;if(kartEl()&&kartEl().dataset.id==='market-stall')K.lagerDaten().then(malen,function(){malen(null)})},400)})}

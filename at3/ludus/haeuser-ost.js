@@ -365,13 +365,15 @@ var ROT='#a84c32',ROT2='#b85a36',BRAUN='#8a5a3a';
   // Tisch 0,5 hoch mit Keil, Ware
   var ty=FY-TT;R(g,X+10,ty,W-20,4,'#9a7a50');R(g,X+10,ty,W-20,1,'#c0a070');R(g,X+12,ty+4,W-24,TT-10,'#6a4c30');R(g,X+14,ty+4,4,TT-4,'#4a3424');R(g,X+W-18,ty+4,4,TT-6,'#4a3424');
   R(g,X+W-22,FY-3,10,3,'#c0a070');R(g,X+W-20,FY-5,6,2,'#c0a070');   // Keil
+  fass(g,X-24,FY+1);kiste(g,X+W+10,FY,m(.42),m(.35),'#9a7a50');fass(g,X+W+22,FY-m(.35)+1);
+  schild(g,X+W/2,FY-D-BH+2,o.name.toUpperCase(),{px:12,farbe:'#5a3a22'});schild(g,X+W/2,FY-D-BH+22,o.sign,{px:6,farbe:'#4a3020',schief:.03})}});
+ // WK5: Kram auf dem Tisch als eigenes Bild; liegt echte Ware aus der Waffenkammer da, nimmt ludus/kunden.js es weg und legt sie stattdessen hin
+ teil('sf3-market-stall-deko','market-stall',{x:X+20,y:FY-TT-26,w:W-40,h:30,fy:FY+1,fuss:{x:X+20,y:FY-D-8,w:W-40,h:D+8},male:function(g){var ty=FY-TT;
   linie(g,X+30,ty-2,X+62,ty-6,'#b8c0bc',2);R(g,X+26,ty-4,6,3,'#6a4a2e');zettel(g,X+40,ty-16,['Barely used'],{px:5});
   oval(g,X+100,ty-6,9,6,'#8a949a');zettel(g,X+90,ty-22,['Barely used'],{px:5});
   R(g,X+140,ty-5,14,4,'#6a4a2e');R(g,X+158,ty-5,14,4,'#6a4a2e');zettel(g,X+144,ty-18,['Sandals, pair','(one owner)'],{px:5});
   disc(g,X+210,ty-8,8,'#8a5a3a');disc(g,X+210,ty-8,5,'#c9a640');zettel(g,X+222,ty-14,['Shield, 1 hole'],{px:5});
-  R(g,X+260,ty-6,30,2,'#3a3430');zettel(g,X+262,ty-16,['Chain, used'],{px:5});
-  fass(g,X-24,FY+1);kiste(g,X+W+10,FY,m(.42),m(.35),'#9a7a50');fass(g,X+W+22,FY-m(.35)+1);
-  schild(g,X+W/2,FY-D-BH+2,o.name.toUpperCase(),{px:12,farbe:'#5a3a22'});schild(g,X+W/2,FY-D-BH+22,o.sign,{px:6,farbe:'#4a3020',schief:.03})}});
+  R(g,X+260,ty-6,30,2,'#3a3430');zettel(g,X+262,ty-16,['Chain, used'],{px:5});}});
  sperre({x:X-24-RAND,y:FY-D-12,w:W+48+2*RAND,h:D+16})})();
 
 // Mauerränder wieder sperren: das Entfernen der Platzhalter hat ihre Sperrflächen (die teils auf der Ostmauer lagen) freigegeben.

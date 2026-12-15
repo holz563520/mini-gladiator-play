@@ -67,6 +67,16 @@
  "teil.kauf": "New faces",
  "teil.beute": "Spoils",
  "teil.waren": "Into the warehouse",
+ "teil.stand": "Market stall",
+ "stand": [
+  "Stall: {n} pieces sold, {g} gold. Nobody asked about the stains.",
+  "Stall: {n} pieces sold, {g} gold. All sales final, as were the previous owners.",
+  "Stall: {n} pieces sold, {g} gold. One customer asked for a warranty. We laughed together."
+ ],
+ "stand1": [
+  "Stall: one piece sold, {g} gold. He did not want a receipt.",
+  "Stall: one piece sold, {g} gold. It will be back, with a different owner."
+ ],
  "tot": "{n}. Finally excused from training.",
  "lern.nichts": "Nobody learned anything. Consistency is also a skill.",
  "lern.offen": "The trainer lost his notes. Nobody was brave enough to ask.",
