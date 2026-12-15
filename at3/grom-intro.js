@@ -9,7 +9,7 @@
 // · Leistung: Ränge und Schlachtfeld einmal vorgezeichnet, je Bild nur Ausschnitte, Bär und höchstens zwei Figuren. Auf langsamen Geräten sinkt die Auflösung von selbst.
 // Nachricht an die Seite: {gi:1, art:'bereit'|'ende'|'fehler'}. Nur für Tests: ?gitest=1 (Uhr von Hand, GI.stelle(sek)).
 (()=>{
-const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'b0555d42',TEST=/[?&]gitest=1/.test(location.search);
+const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||'1176e01b',TEST=/[?&]gitest=1/.test(location.search);
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({gi:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 // ---------- Texte (Spielinhalt, englisch) ----------
@@ -38,7 +38,7 @@ let AC=null,eigen=true,ton=true,ORT=null,menge=null;const LOG=[],merk=(art,...a)
 addEventListener('pointerdown',()=>{AC?.resume?.().catch?.(()=>{});});
 const KLANG=['ooh1','ooh2','crowd','cheer1','hurt02','hurt07','hitBlunt','boneCrack','skullCrack','sever','hitStab','tr_hammer','fall','rise','sand','step','dying','effort','bruell06','bk_holz','bk_schildSchwer','bk_durch','swingHeavy','tr_klinge','bk_klinge','tr_metallStumpf'];
 function tonAn(){if(AC||TEST)return;const A=window.AudioContext||window.webkitAudioContext;try{AC=eltern&&eltern.L4GROM&&eltern.L4GROM.filmLaeuft()?.ton||null;}catch(e){AC=null;}eigen=!AC;if(!AC&&!A)return;try{AC=AC||new A();ORT=AC.createGain();ORT.gain.value=.55;const k=AC.createDynamicsCompressor();ORT.connect(k);k.connect(AC.destination);AC.resume?.().catch?.(()=>{});}catch(e){AC=null;}}
-const spiel=(k,vol=1,ab=0,pitch=1)=>{merk('klang',k,vol,ab,pitch);if(AC&&ton&&AC.state==='running')try{window.KampfSound.play(AC,ORT,k,{vol,at:AC.currentTime+ab,pitch});}catch(e){}};
+const spiel=(k,vol=1,ab=0,pitch=1)=>{merk('klang',k,vol,ab,pitch);if(AC&&ton&&AC.state==='running')try{window.KampfSound.play(AC,ORT,k,{vol,at:AC.currentTime+ab,pitch,sync:true,max:1});}catch(e){}};
 const baer=(k,vol=1)=>{merk('baer',k,vol);if(AC&&ton&&AC.state==='running')try{BAER.audio.playFor(k,DB,vol);}catch(e){}};
 function rausch(d,A=AC){const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),x=b.getChannelData(0);let l=0;for(let i=0;i<x.length;i++){l=(l+.03*(Math.random()*2-1))/1.02;x[i]=l*3+(Math.random()*2-1)*.12;}return b;}
 // Murmeln der Ränge; verstummt beim Hieb
@@ -380,7 +380,7 @@ const GI=window.GI={LOG,klangIn:{zischen:zischenIn,klirr:klirrIn,rausch},SZENEN:
  if(aus)return;besetzen();AUGE.L=BAER_NAH.look(DB);messen();await luft();RAENGE=[raengeMalen(false),raengeMalen(true)];balken((n+2)/alle);await luft();
  const S=Math.min(4,Math.max(1.5,Math.min(W/235,H/190)),Math.sqrt(3.2e6/(BREIT*TIEF)));FELD={S,c:feldMalen(S)};balken((n+4)/alle);await luft();if(aus)return;
  try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
- if(AC&&!TEST){try{BAER.audio.useContext(AC);}catch(e){}for(const k of KLANG){try{window.KampfSound.buffer(AC,k);}catch(e){}await luft();if(aus)return;}
+ if(AC&&!TEST){try{BAER.audio.useContext(AC);}catch(e){}for(const k of KLANG){try{/* beim Laden fertig rechnen, eine Fassung je Klang: in der Szene wird nichts mehr gerechnet */window.KampfSound.buffer(AC,k,{sync:true,max:1});}catch(e){}await luft();if(aus)return;}
   try{await skript('stimme.js');const S2=window.AT3STIMME;if(ton)S2.ein(AC);const erste=S2.rechne(SATZ.feld).catch(()=>{});(async()=>{await erste;for(const k in SATZ){if(aus)return;try{await S2.rechne(SATZ[k]);}catch(e){return;}}})();await Promise.race([erste,new Promise(o=>setTimeout(o,3500))]);}catch(e){console.warn('Grom intro voice:',e);}}
  if(aus)return;GI.ladeMs=performance.now()-a;GI.bereit=true;balken(1);$('giLaden').style.opacity=0;setTimeout(()=>{if(GI.bereit)$('giLaden').hidden=true;$('giLaden').style.display='none';},420);melde('bereit');
  if(!TEST)requestAnimationFrame(z=>{letzt=z;lauf(z);});})().catch(fehler);

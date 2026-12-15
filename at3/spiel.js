@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='b0555d42', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='1176e01b', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1724,7 +1724,8 @@ function texteSetzen(){document.title=t('spiel.titel');$('titel').textContent=t(
  $('weltTitel').textContent=t('welt.titel');$('bodenTitel').textContent=t('spiel.boden');$('bodenInfo').textContent=t('spiel.bodenInfo');$('karte').textContent=t('spiel.tippen');
  $('messTitel').textContent=t('mess.titel');$('messZu').textContent=t('mess.schliessen');$('messKopie').textContent=t('mess.kopieren');$('messAuf').textContent=t('mess.oeffnen');$('stimmeKnopf').textContent=t('stimme.aus');$('fpKnopf').textContent=t('fp.knopf');
  $('status').textContent=t('spiel.laedt');uhrKnoepfe()[0].textContent=t('uhr.pause');$('uhrZeit').textContent=t('uhr.zeit',{t:'–'})}
-window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,uhrHalt:function(an){if(KERN&&KERN.zustand)an?arenaPause():arenaWeiter()},      // Groms Rückblende (ludus/grom.js): Weltuhr steht wie beim Ansehen eines Kampfs
+window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,uhrHalt:function(an){if(!KERN||!KERN.zustand)return;if(an)arenaPause();else{arenaWeiter();setTimeout(function(){if(SPIELSTAND&&SPIELSTAND.platz&&KERN.zustand.tempo)SPIELSTAND.speichern()},400)}},      // danach gleich sichern: ein Stand aus der Pause lüde sonst mit stehender Uhr
+       // Groms Rückblende (ludus/grom.js): Weltuhr steht wie beim Ansehen eines Kampfs
  lb4:function(){return{an:LB4,park:hatPark()}},lb5:function(){return{an:LB5,wahl:lb5Wahl}},lwWild:function(d){lwWild(d)},t4Wild:function(d){t4Wild(d)},t4:function(){return{blaetter:T4B,fertig:T4L,gefragt:Object.keys(T4F)}},      // L3b3: nur für Tests (eingespielte Wildtiere)
  lf:{anschluss:function(){return anschluss()},V:V},      // L3b4: Kampfkern für die Käfigbilder gefangener Löwen (loewe-kaefig.js)
  zeigeReise:function(platz,kenn){verkehrKarte({platz:platz,kenn:kenn})},zwinger:function(){zwingerKarte()},reiseOrt:function(k){return KERN&&KERN.reiseOrt?KERN.reiseOrt(k):Promise.resolve(null)},medicus:function(){return{key:MED.key,liste:MED.liste,warte:MED.warte}},zeigePerson:function(k){personKarte(k)},besucherInfo:besucherInfo,ladeSitze:function(){return Promise.all([skript('arena-sitze.js','AT3SITZE'),skript('herrscher.js','AT3HERRSCHER')])},      // AR2b: Prüfhaken
