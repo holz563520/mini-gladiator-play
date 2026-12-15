@@ -131,7 +131,7 @@ function flayStep(l,t,dt){const F=l.flay,D=BZ.SKALP.dauer,face=l.gripFace||1;F.t
  if(!F.done&&k>=BZ.SKALP.at){F.done=true;if(!t.flayed&&!BZ.nahFlay(l,t,()=>flayCut(l,t,face)))flayCut(l,t,face);}
  if(k>=1){l.flay=null;l.faceClock=0;if(BZ.fx)BZ.sound?.('snarl');}}
 // Das Gesicht kommt ab (ohne Nahaufnahme sofort, mit Nahaufnahme in ihrem Augenblick, gleiche Kampfzeit): Folgen über den Kopf wie eine schwere Kopfwunde.
-function flayCut(l,t,face){if(t.flayed||t.g.dead||t.g.body.head?.missing)return false;const h=t.g.body.head,b=S.battle;t.flayed={t:b?.time||0,by:l.g.name};l.flays=(l.flays||0)+1;BZ.skStats.flays++;
+function flayCut(l,t,face){if(t.flayed||t.g.dead||t.g.body.head?.missing)return false;const h=t.g.body.head,b=S.battle;t.flayed={t:b?.time||0,by:l.g.name};/* SK3a: bleibend (skalp.js, nur mit Schalter ?skalp3=1) */M.skalp?.mark?.(t.g,l.g.name,'lion');l.flays=(l.flays||0)+1;BZ.skStats.flays++;
  const dmg=Math.min(10,Math.max(0,h.hp-12))*(l.P.bite/54);h.hp-=dmg;h.pain=Math.min(100,(h.pain||0)+45);h.bleed=(h.bleed||0)+3;h.grade=M.injuryGrade(h);t.g.blood=Math.max(0,t.g.blood-4);t.taken+=dmg;l.damage+=dmg;M.recordDamage?.(l,'flay',dmg);
  t.bloodMarks=t.bloodMarks||{};t.bloodMarks.head=1;let p={x:t.x,y:t.y};try{p=M.contactAnchor({...t,down:true},'head');}catch{}blood(p.x,p.y+10,12);
  if(b){(b.loeweFlaps=b.loeweFlaps||[]).push({x:p.x+face*8,y:p.y+14,skin:t.g.skin||t.g.look?.skin||'#c99a74'});}
@@ -144,7 +144,7 @@ function drawFace(ctx,V){const g=V.g,sc=(g.height||180)/180*1.14,wide=cl(.85+(g.
  for(let j=0;j<FACE.length;j++)for(let i=0;i<11;i++){const k=FACE[j][i];if(!k||k==='.')continue;ctx.fillStyle=FACE_C[k];ctx.fillRect(-4+i,-71+j,1.04,1.04);}
  ctx.fillStyle='#8d1c13';const n=Math.min(3,1+Math.floor(age*2));for(let i=0;i<n;i++)ctx.fillRect(-2+i*3,-56,1,Math.min(5,1+age*2+i)|0);ctx.restore();}
 function drawFlap(ctx,f){const W=[2,5,7,7,6,3];for(let j=0;j<W.length;j++){ctx.fillStyle=j%3===1?'#a0281e':f.skin;ctx.fillRect(Math.round(f.x-3),Math.round(f.y+j*.5),W[j],1);}ctx.fillStyle='#5a0d08';ctx.fillRect(Math.round(f.x-2),Math.round(f.y+1),1,1);ctx.fillRect(Math.round(f.x),Math.round(f.y+1),1,1);}
-{const aa=M.afterActor;M.afterActor=function(ctx,a){aa?.apply(this,arguments);if(a?.flayed&&a.g&&!a.g.body?.head?.missing)try{drawFace(ctx,a);}catch{}};
+{const aa=M.afterActor;M.afterActor=function(ctx,a){aa?.apply(this,arguments);if(a?.flayed&&a.g&&!a.g.body?.head?.missing&&!(M.skalp?.on&&a.g.faceFlayed))try{drawFace(ctx,a);}catch{}};
  const ul=M.battleUnderlay;M.battleUnderlay=function(ctx,b){ul?.apply(this,arguments);if(b?.loeweFlaps)for(const f of b.loeweFlaps)try{drawFlap(ctx,f);}catch{}};}
 
 // ---------- Ein Schritt der Löwen-KI (aus lion.js, mit Gegnern beider Seiten) ----------
