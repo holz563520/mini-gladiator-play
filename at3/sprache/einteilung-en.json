@@ -1,0 +1,71 @@
+{
+ "_info": "UG5b Selbst einteilen (UNTERGRUND_FAHRPLAN.md, at3/ludus/einteilung.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0. Namen der Bereiche wie in unten-keller-en.json.",
+ "training": "Training:",
+ "auto": "Auto ({k})",
+ "auto0": "Auto",
+ "aendern": "Edit",
+ "lassen": "Never mind",
+ "geben": "Give the order",
+ "fertig": "Done",
+ "zuteilen": "Assign someone",
+ "wer": "Who goes here? Tap again to let him off.",
+ "abwechseln": "All places are spoken for, so they take turns.",
+ "voll": "(full, they take turns)",
+ "zu": "(closed for cleaning)",
+ "verletzt": "health {n}",
+ "ab": "Starts with the next shift.",
+ "wahl": {"auto": "Auto: what suits his class", "mein": "My orders, pick up to two:"},
+ "befohlen": {"0": "Nobody is here on your orders.", "n": "On your orders: {n} of {m} places.", "mehr": "On your orders: {n} men for {m} places. They take turns."},
+ "klassen": {"Soldat": {"name": "Soldier"}, "Fernkämpfer": {"name": "Marksman"}, "Assassine": {"name": "Assassin"}},
+ "programm": {
+  "Soldat": "Mostly pit and shields, some lifting, dummies and fists.",
+  "Fernkämpfer": "Mostly shooting, some running, dummies and mud.",
+  "Assassine": "Mostly dummies and running, some mud, pit and throwing."
+ },
+ "ort": {"dummies": "The Quiet Opponents", "range": "The Long Regret", "strength": "Heavy Things", "pit": "The Splinter Pit", "wall": "The Wall", "course": "The Shortcut", "beam": "Dignity Beam", "fists": "Knuckle Room", "benches": "The Recovery Wing"},
+ "bringt": {
+  "dummies": "Strikes, precision, his own weapon",
+  "range": "Bow, crossbow, aim, strength",
+  "strength": "Strength, toughness",
+  "pit": "A bit of everything",
+  "wall": "Shield, teamwork, tactics",
+  "course": "Stamina, condition, agility",
+  "beam": "Balance, agility, reflexes",
+  "fists": "Pain, toughness, will",
+  "benches": "Next to nothing. Sitting."
+ },
+ "danke": ["He will hate this. Good.", "He nodded. It looked like a shrug with manners.", "The Drillmaster smiled. Nobody liked that.", "He asked why. That was his first mistake today."],
+ "dankeAuto": ["He may do what suits him again. He cried a little.", "Back to habit. Habit has killed better men."],
+ "entlassen": ["Let off. He left before you finished the sentence.", "Released. He forgot his sandals.", "He is free to go. The place already smells better."],
+ "spruch": {
+  "auto": ["He knows what he is doing. Let him believe that.", "Leave it to his class. It has buried worse."],
+  "leer": "Pick something. He is already pretending to be busy.",
+  "passt": ["He will hate this. Good.", "Sensible. The Medicus is disappointed.", "He was going there anyway. Now it is your fault."],
+  "benches": "Training: none. Morale: suspicious."
+ },
+ "fremd": {
+  "Soldat": {
+   "range": "A soldier with a bow. Everyone else, lie down.",
+   "course": "A soldier in a hurry. Usually that means retreat.",
+   "beam": "A soldier on a beam. The mud has been informed."
+  },
+  "Fernkämpfer": {
+   "pit": "A marksman in the pit. He keeps asking how far back he may stand.",
+   "wall": "A marksman in the shield wall. Bold. Briefly.",
+   "strength": "A marksman lifting stones. The stone is not worried.",
+   "fists": "A marksman with bare fists. He needs those fingers."
+  },
+  "Assassine": {
+   "wall": "An assassin in the shield wall. The man in front is sweating.",
+   "strength": "An assassin lifting stones. Quietly. It is unsettling.",
+   "fists": "An assassin in a fair fight. He had to have it explained."
+  }
+ },
+ "wartet": {"hp": "He is too battered to train. The order waits. It has time.", "ruht": "He is with the Medicus. The order waits for whatever comes back."},
+ "nein": {
+  "gone": "He is no longer available. For anything.",
+  "off": "Training orders are suspended today. Blame the guild.",
+  "closed": "Closed for cleaning. It won’t help.",
+  "zeit": "No answer from below. If the game is paused, let it run and try again."
+ }
+}

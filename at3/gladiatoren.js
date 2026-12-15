@@ -19,6 +19,8 @@
 // UG5a Klassenwahl (UNTERGRUND_FAHRPLAN.md): Befehl glaKlasse {pid, klasse:'Soldat'|'Fernkämpfer'|'Assassine'} wie 1.0 setClass (scout.js): nur g.role ändert sich, unpassende
 // Ausrüstung geht in die Waffenkammer (ausruestung.js ablegen), neue gibt der Verwalter zur nächsten Spielstunde aus. Quittung a.klq {n, id, klasse, ok, grund, ab} nur im Speicher,
 // in der Meldung als kl; nicht in a.meld, weil Marktkarte und Tagesbericht dort Käufe lesen. Notausschalter ?ug5a=0 oder ?ug=0.
+// UG5b Selbst einteilen: Befehl glaTraining {pid, bereiche:[0 bis 2 Kennungen aus kellerplan.js]}, leer = Auto. Setzt das Feld tb (kellerplan.js befehl), gilt ab dem nächsten
+// Abschnitt (45 Spielminuten). Quittung a.trq {n, id, bereiche, ok, grund} wie oben, in der Meldung tr. Wunden, Reisen und Kämpfe halten den Befehl nicht auf, er wartet. ?ug5b=0.
 // Kerne: nur Weltkern; Kosten je Tick ein Vergleich, alles andere nur bei einem Befehl oder einmal je Spieltag. Hängt nicht von der Weltgröße ab.
 (function(root){
 'use strict';
@@ -164,6 +166,14 @@ function klasse(z,a,w){var p=a.per[w.pid],T=a.ar&&a.ar.termin,n=0,grund='';
  if(!grund){p.g.role=w.klasse;p.gv=(p.gv|0)+1}
  a.klq={n:((a.klq&&a.klq.n)|0)+1,id:w.pid,klasse:w.klasse,ok:grund?0:1,grund:grund,ab:grund?0:n};a.zaehler++}
 
+function KPL(){if(!root.L4KPLAN&&typeof module!=='undefined'&&module.exports)return require('./ludus/kellerplan.js');if(!root.L4KPLAN&&typeof root.importScripts==='function'){try{root.importScripts('ludus/kellerplan.js'+(root.location&&root.location.search||''))}catch(e){}}return root.L4KPLAN||null}
+var TR_AUS=/[?&](ug5b|ug)=0\b/.test(root.location&&root.location.search||''),TR_B=['dummies','range','strength','pit','wall','course','beam','fists','benches'],TR_SLOT=TAG*45/1440;      // UG5b
+function trainiere(z,a,w){var p=a.per[w.pid],K=KPL(),grund='';
+ if(TR_AUS||!K)grund='off';else if(!p||!p.g||p.g.dead)grund='gone';else if(w.bereiche.some(function(b){return K.ZU[b]}))grund='closed';
+ if(!grund){var tb=K.befehl(p.tb,w.bereiche,Math.floor(z.tick/TR_SLOT));if(tb)p.tb=tb;else delete p.tb}
+ a.trq={n:((a.trq&&a.trq.n)|0)+1,id:w.pid,bereiche:w.bereiche.slice(),ok:grund?0:1,grund:grund};a.zaehler++}
+function tbDruck(t,f){for(;t;t=t.v){f(-5200);f(t.ab|0);(t.b||[]).forEach(function(b){f(TR_B.indexOf(b)+1)})}}
+
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
 var ARTEN={
  gladiatoren:function(w){return !!w&&w.an===1},
@@ -182,6 +192,7 @@ var ARTEN={
  wfFalle:function(w){return !!WF()&&WF().ARTEN.wfFalle(w)},wfAuto:function(w){return !!WF()&&WF().ARTEN.wfAuto(w)},wfVerkauf:function(w){return !!WF()&&WF().ARTEN.wfVerkauf(w)},bmErgebnis:function(w){return !!BMS()&&BMS().ARTEN.bmErgebnis(w)},      // T3c
       // T3a
  glaKlasse:function(w){return !!w&&w.pid===Math.floor(w.pid)&&w.pid>=1&&KLASSEN.indexOf(w.klasse)>=0},      // UG5a
+ glaTraining:function(w){return !!w&&w.pid===Math.floor(w.pid)&&w.pid>=1&&Array.isArray(w.bereiche)&&w.bereiche.length<=2&&w.bereiche.every(function(b,i){return TR_B.indexOf(b)>=0&&w.bereiche.indexOf(b)===i})},      // UG5b
  ruestStufe:function(w){return !!RUE()&&RUE().ARTEN.ruestStufe(w)},ruestMarkt:function(w){return !!RUE()&&RUE().ARTEN.ruestMarkt(w)},      // B6
  waffeGib:function(w){return !!WAF()&&WAF().ARTEN.waffeGib(w)},waffeNimm:function(w){return !!WAF()&&WAF().ARTEN.waffeNimm(w)},waffeFest:function(w){return !!WAF()&&WAF().ARTEN.waffeFest(w)},      // WS0
  glaMut:function(w){return !!VZM()&&VZM().ARTEN.glaMut(w)},      // N15e4c: Mutmacher
@@ -219,6 +230,7 @@ function befehl(z,art,w){
   z.bau.gold-=w.kosten;z.bau.zaehler++;p.g=JSON.parse(JSON.stringify(w.g));p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;
   melde(a,{tick:z.tick,med:1,ok:1,id:w.pid,name:p.g.name,tier:w.tier,kosten:w.kosten});return}
  if(art==='glaKlasse'){klasse(z,a,w);return}      // UG5a
+ if(art==='glaTraining'){trainiere(z,a,w);return}      // UG5b
  if(art==='glaMut'){if(VZM())VZM().befehl(z,art,w);return}      // N15e4c
  if(art==='glaRekrut'){rekrut(z,a,w);return}      // N10d3b
  if(art==='glaKauf'){var zi=w.i-LOT,ze=zi>=0&&a.zl?a.zl[zi]:null,k=zi>=0?ze&&ze.r:a.lot[w.i];      // B4: ab LOT die Zellen
@@ -244,11 +256,11 @@ function rekrut(z,a,w){var O=z.dwi&&z.dwi.o&&z.dwi.o[String(w.k)],e=O&&O.weg&&O.
 function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=0;i<g.p.length;i++)da[g.p[i].id]=1;for(var id in a.per)if(!da[id])delete a.per[id]}
 
 // ── An das Spiel: kleine Übersicht (keine vollen 1.0-Daten), nur bei einer Änderung (zaehler) ──
-function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{ks:r.ks,tb:r.tb,      /* UG2b: Klasse und Schwächen vom Tagesanfang, Trainingsbefehl (kellerplan.js person) */name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
+function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{ks:r.ks,tb:TR_AUS?undefined:r.tb,      /* UG2b: Klasse und Schwächen vom Tagesanfang, Trainingsbefehl (kellerplan.js person) */name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
  klasse:g.role||'Soldat',talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
 function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
  return{wf:WF()?WF().kurz(z):null,zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],ludus:ludMeld(z),      /* LB7a */medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,zwinger:a.zg&&!ZG_AUS?{x:a.zg[0],y:a.zg[1],tor:zgTor(a)}:null,zw:z.dwi&&z.dwi.zw?z.dwi.zw.map(function(e){return e.slice()}):null,wseed:z.wg?z.wg.seed>>>0:0,ang:ANG()?ANG().kurz(z):null,fa:FA()?FA().kurz(z):null,tu:z.prk&&TU()?TU().kurz(z):null,      /* N18c4 */hz:HZ()?HZ().kurz(z):null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
-  lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),kl:a.klq||null,orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null,wk:z.wk&&WAF()?WAF().meld(z):null}}
+  lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),kl:a.klq||null,tr:a.trq||null,orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null,wk:z.wk&&WAF()?WAF().meld(z):null}}
 // Volle 1.0-Daten einer Person oder eines Kandidaten (G9c2 Karte, G9d Kampf); nur auf Nachfrage
 function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.waffen)return z.wk&&WAF()&&!WAF().AUS?WAF().liste(z):null;      /* WS0 */if(wo.angriff)return ANG()?ANG().daten(z,String(wo.angriff)):null;if(wo.fremd)return FA()?FA().daten(z,String(wo.fremd)):null;if(wo.turnier)return TU()?TU().daten(z,String(wo.turnier)):null;      /* N18c4 */if(wo.hatz)return HZ()?HZ().daten(z,String(wo.hatz)):null;if(wo.fang)return HF()?HF().daten(z):null;if(wo.wf)return WF()?WF().daten(z):null;if(wo.bm)return BMS()?BMS().daten(z):null;      // T3c
       // T3a
@@ -259,7 +271,7 @@ function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.waffen)return z.wk&&WAF
  var r=wo.person!=null?a.per[wo.person]:a.tag===tag(z)?(wo.i>=LOT?(a.zl&&a.zl[wo.i-LOT]||{}).r:a.lot[wo.i]):null;return r?JSON.parse(JSON.stringify(r)):null}
 
 function abdruck(a,f){f(a.platz?1:0);f(a.mx);f(a.my);f(a.tag);f(a.frage);f(a.verkauft);f(a.orte.length);
- var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0);var kl=KLASSEN.indexOf(r.g&&r.g.role);if(kl>0)f(-5100-kl);if(r.vz&&VZM())VZM().abdruck(r,f)});f(a.hl)
+ var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0);var kl=KLASSEN.indexOf(r.g&&r.g.role);if(kl>0)f(-5100-kl);if(r.tb)tbDruck(r.tb,f);if(r.vz&&VZM())VZM().abdruck(r,f)});f(a.hl)
  a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});if(a.zl&&a.zl.length)a.zl.forEach(function(e){f(e?e.bis:-1);f(e&&e.r.her?e.r.her.ortId:-1)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1]);if(a.bhs)f(1)}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.lud)a.lud.forEach(f);if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.fa&&FA())FA().abdruck(a.fa,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f);if(a.fang&&HF())HF().abdruck(a.fang,f);if(a.wf&&WF())WF().abdruck(a.wf,f);if(a.bst&&BMS())BMS().abdruck(a.bst,f);      // T3a
 if(a.rue&&RUE())RUE().abdruck(a.rue,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
 function stand(a){var r={format:STAND,zaehler:a.zaehler,mx:a.mx,my:a.my,orte:a.orte.map(function(o){return o.slice()}),tag:a.tag,frage:a.frage,lot:a.lot.slice(),per:Object.assign({},a.per),verkauft:a.verkauft,

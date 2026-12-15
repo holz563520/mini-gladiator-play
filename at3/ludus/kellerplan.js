@@ -18,6 +18,9 @@
 // · UG2b: merke(r, tag) hält am Tagesanfang Klasse, Schwächen und Fernwaffe am Gladiator fest (r.ks = [[tag, klasse, schwach1, schwach2, waffe], derselbe Eintrag vom Vortag]), die Übersicht
 //   im Hauptkern (AT3SPIEL.glad.per[id].ks) hat dasselbe Feld. person(id, r, tag) macht daraus den Eintrag für verteile(), tag() und schwerpunkte(): so stimmen Bild und Rechnung überein.
 //   tag(…, {bahnen:{}}) zählt dort mit, wie viele Abschnitte jemand auf einer Bogen- oder Armbrustbahn stand: {id:{bow, crossbow}}.
+// · UG5b: befehl(tb, bereiche, abschnitt) → neues Feld tb nach einem Befehl des Spielers (gilt ab dem nächsten Abschnitt; v = was davor galt, selbst wieder ein tb, damit auch mehrere
+//   Befehle an einem Tag genau so gerechnet werden, wie man sie unten gesehen hat) oder null = Auto ohne Vorgeschichte. stutzen(tb, abschnitt) wirft weg, was davor lag (merke() einmal je Tag).
+//   tag(…, {befehl:{}}) trägt ein, wer wirklich auf Befehl geübt hat. Mit ?ug5b=0 oder ?ug=0 zählen gespeicherte Befehle nicht (person), sie bleiben im Spielstand.
 // Kosten: einmal je Abschnitt, rund 0,1 ms für 44 Leute. Notausschalter ?ug0=0 bzw. ?ug=0 gilt für die Bildstreifen (leute.js); diese Datei zeichnet und ändert nichts.
 (function(root){
 'use strict';
@@ -62,7 +65,13 @@ function uebung(b,platz){return b==='range'?(platz>=BEREICHE.range.bahnen?null:p
 function programm(k){return PROGRAMM[k]||PROGRAMM.Soldat}
 function gueltig(l){if(!Array.isArray(l))return null;var o=[];for(var i=0;i<l.length&&o.length<2;i++)if(BEREICHE[l[i]]&&o.indexOf(l[i])<0)o.push(l[i]);return o.length?o:null}
 // Befehl, der in diesem Abschnitt gilt (tb merkt sich, seit wann, und den Befehl davor)
-function befehlFuer(tb,abschnitt){if(!tb)return null;if(Array.isArray(tb))return gueltig(tb);return gueltig(tb.ab!=null&&abschnitt<tb.ab?tb.v:tb.b)}
+function befehlFuer(tb,abschnitt){for(var i=0;i<99;i++){if(!tb)return null;if(Array.isArray(tb))return gueltig(tb);if(tb.ab==null||abschnitt>=tb.ab)return gueltig(tb.b);tb=tb.v}return null}
+// UG5b: Befehl geben, aufheben, alte Vorgeschichte wegwerfen
+var B_AUS=/[?&](ug5b|ug)=0\b/.test(root.location&&root.location.search||'');
+function stutzen(tb,ab){if(!tb)return null;if(Array.isArray(tb))tb={b:tb,ab:0,v:null};if(tb.ab==null||tb.ab<=ab)return gueltig(tb.b)?{b:gueltig(tb.b),ab:tb.ab|0,v:null}:null;
+ return{b:gueltig(tb.b),ab:tb.ab,v:stutzen(tb.v,ab)}}
+function befehl(tb,bereiche,abschnitt){var alt=stutzen(tb,(Math.floor(abschnitt/SLOTS)-1)*SLOTS),ab=(abschnitt|0)+1;while(alt&&alt.ab>=ab)alt=alt.v;
+ var b=gueltig(bereiche);return b||alt?{b:b,ab:ab,v:alt}:null}
 
 function schwach(g){g=g||{};var m={};function mittel(b){var W=WIRKUNG[b],s=0,n=0,k;function dazu(o,l){if(o)l.forEach(function(x){if(typeof o[x]==='number'&&o[x]===o[x]){s+=o[x];n++}})}
   if(W.alles){for(k in g.stats||{})if(k!=='morale'&&k!=='experience')dazu(g.stats,[k]);dazu(g.moves,Object.keys(g.moves||{}))}else{dazu(g.stats,W.stats);dazu(g.moves,W.moves)}return n?s/n:50}
@@ -132,18 +141,19 @@ function verteile(seed,abschnitt,leute){seed|=0;abschnitt=Math.max(0,abschnitt|0
 
 // Tagesanfang festhalten (Weltkern, einmal je Tag): Klassenwechsel und Gelerntes wirken erst am nächsten Tag auf die Einteilung. → true, wenn neu
 function merke(r,tag){var g=r&&r.g;if(!g||r.ks&&r.ks[0]&&r.ks[0][0]===tag)return false;var k=PROGRAMM[g.role]?g.role:'Soldat',S=schwach(g).filter(function(b){return PROGRAMM[k][b]}),w=g.enemyGear&&g.enemyGear.weapon;
- w=w&&(w.def==='bow'||w.def==='crossbow')?w.def:'';var a=r.ks&&r.ks[0];r.ks=[[tag,k,S[0],S[1],w]];if(a&&a[0]===tag-1)r.ks.push(a);return true}
+ w=w&&(w.def==='bow'||w.def==='crossbow')?w.def:'';var a=r.ks&&r.ks[0];r.ks=[[tag,k,S[0],S[1],w]];if(a&&a[0]===tag-1)r.ks.push(a);
+ if(r.tb){var tb=stutzen(r.tb,(tag-1)*SLOTS);if(tb)r.tb=tb;else delete r.tb}return true}      // UG5b: gestern wird noch gerechnet, älteres nicht mehr
 function person(id,r,tag){var L=Array.isArray(r.ks)?r.ks:[],e=null;L.forEach(function(x){if(Array.isArray(x)&&x[0]===tag)e=x});
- return{id:id|0,klasse:e?e[1]:r.klasse||r.g&&r.g.role||'Soldat',schwach:e?[e[2],e[3]]:[],waffe:e?e[4]:'',befehl:r.tb||null,hp:r.hp==null?100:r.hp}}
+ return{id:id|0,klasse:e?e[1]:r.klasse||r.g&&r.g.role||'Soldat',schwach:e?[e[2],e[3]]:[],waffe:e?e[4]:'',befehl:B_AUS?null:r.tb||null,hp:r.hp==null?100:r.hp}}
 function sperren(l){for(var b in ZU)delete ZU[b];(l||[]).forEach(function(b){ZU[b]=1})}
 
-function tagesliste(seed,tag,leute,o){var BA=o&&o.bahnen;var P=PLAN(),aus={};if(!P)return aus;var hof=!(o&&o.hof===false),L=(leute||[]).map(function(p){return{id:p.id|0,z:p.z||{},p:p}});
+function tagesliste(seed,tag,leute,o){var BA=o&&o.bahnen,BF=o&&o.befehl;var P=PLAN(),aus={};if(!P)return aus;var hof=!(o&&o.hof===false),L=(leute||[]).map(function(p){return{id:p.id|0,z:p.z||{},p:p}});
  function plus(id,b){var r=aus[id]||(aus[id]={});r[b]=(r[b]|0)+1}
  for(var s=0;s<SLOTS;s++){var R=P.alle(seed|0,L,(tag*SLOTS+s)*SLOT),u=[];
   L.forEach(function(e){var l=R[e.id];if(!l)return;if(l.tat==='keller')u.push(e.p.hp==null&&e.z.hp!=null?Object.assign({},e.p,{hp:e.z.hp}):e.p);else if(l.tat==='sparren'&&hof)plus(e.id,'pit')});
-  if(u.length){var V=verteile(seed,tag*SLOTS+s,u);for(var id in V){plus(id,V[id].zuschauer?'benches':V[id].bereich);if(BA&&V[id].bereich==='range'){var ba=BA[id]||(BA[id]={bow:0,crossbow:0});if(V[id].platz<BEREICHE.range.bogen)ba.bow++;else if(V[id].platz<BEREICHE.range.bahnen)ba.crossbow++}}}}
+  if(u.length){var V=verteile(seed,tag*SLOTS+s,u);for(var id in V){if(BF&&V[id].befehl)BF[id]=1;plus(id,V[id].zuschauer?'benches':V[id].bereich);if(BA&&V[id].bereich==='range'){var ba=BA[id]||(BA[id]={bow:0,crossbow:0});if(V[id].platz<BEREICHE.range.bogen)ba.bow++;else if(V[id].platz<BEREICHE.range.bahnen)ba.crossbow++}}}}
  return aus}
 
-var A={verteile:verteile,tag:tagesliste,schwach:schwach,schwerpunkte:schwerpunkte,befehlFuer:befehlFuer,uebung:uebung,merke:merke,person:person,ZU:ZU,sperren:sperren,PROGRAMM:PROGRAMM,WIRKUNG:WIRKUNG,FERN:FERN,BEREICHE:BEREICHE,TREPPE:TREPPE,KARTE:KARTE,SLOTS:SLOTS};
+var A={verteile:verteile,tag:tagesliste,schwach:schwach,schwerpunkte:schwerpunkte,befehlFuer:befehlFuer,befehl:befehl,stutzen:stutzen,uebung:uebung,merke:merke,person:person,ZU:ZU,sperren:sperren,PROGRAMM:PROGRAMM,WIRKUNG:WIRKUNG,FERN:FERN,BEREICHE:BEREICHE,TREPPE:TREPPE,KARTE:KARTE,SLOTS:SLOTS};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.L4KPLAN=A;
 })(typeof self!=='undefined'?self:this);

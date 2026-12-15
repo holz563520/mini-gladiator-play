@@ -23,7 +23,7 @@ function css(){if(D.getElementById('ug5aCss'))return;var e=D.createElement('styl
   '#ludus4 .klwa[aria-pressed=true]{background:var(--knopf-an);cursor:default;opacity:1}#ludus4 .klwa small{display:block;font-size:16px;color:var(--tinte2)}#ludus4 .klwa small.klwr{color:var(--tinte)}';D.head.appendChild(e)}
 
 // Zeile an die Karte hängen; kommt sie zu spät (andere Karte offen), passiert nichts
-function zeile(id,karte){if(!person(id)||!person(id).klasse)return;texte().then(function(){if(!karte||karte.hidden||!root.L4LEUTE||root.L4LEUTE.mess.karte!==id||karte.dataset.id!==''||karte.querySelector('.klw')||!karte.querySelector('p'))return;
+function zeile(id,karte){if(!person(id)||!person(id).klasse)return;return texte().then(function(){if(!karte||karte.hidden||!root.L4LEUTE||root.L4LEUTE.mess.karte!==id||karte.dataset.id!==''||karte.querySelector('.klw')||!karte.querySelector('p'))return;
   css();var e=D.createElement('div');e.className='klw';e.dataset.pid=id;karte.appendChild(e);zu(e,id)},function(x){if(root.console)console.warn('UG5a texts:',x)})}
 // Aufgeklappt verschwindet der Tätigkeitssatz der Karte (nur diese Absätze; die nächste Karte schreibt ihre eigenen)
 function saetze(e,weg){var k=e.parentNode;if(k)[].forEach.call(k.children,function(x){if(x.tagName==='P')x.hidden=weg})}

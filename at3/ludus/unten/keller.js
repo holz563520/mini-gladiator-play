@@ -348,6 +348,7 @@ function verteilt(l){var A=root.L4KELLER,P=root.L4KPLAN,S=root.AT3SPIEL,G=S&&S.g
 function sichtbar(K,r){var a=K.welt(0,0),c=K.kamera(),b=K.welt(c.cw,c.ch);return r.x<b.x&&r.x+r.w>a.x&&r.y-WAND<b.y&&r.y+r.h>a.y}
 if(root.addEventListener)root.addEventListener('ludus4u:tap',function(e){var d=e.detail||{};if(d.karte!=='keller')return;var K=U.instanz(),o=K&&K.ortVon(d.id);if(o&&/^ug-/.test(d.id)&&DEF[d.id.slice(3)]){var w=SCHICHT.da?(WER[d.id.slice(3)]||[]).filter(function(e){return !e.zuschauer}).map(function(e){return e.name}):UEBT?[UEBT]:[];
   o.tafel=w.length?T('uebt').replace('{n}',w.slice(0,6).join(', ')+(w.length>6?' +'+(w.length-6):'')):T(d.id==='ug-dummies'?'leer':'leer.sonst')}
+ if(o&&/^ug-/.test(d.id)&&DEF[d.id.slice(3)]&&root.L4TIPPEN&&root.L4TIPPEN.einteilung)root.L4TIPPEN.einteilung().then(function(W){if(W)W.bereich(d.id.slice(3),D.querySelector('#ludus4 .l4u .l4karte'),d.id)}).catch(function(x){if(root.console)console.warn('UG5b:',x)});      // UG5b: Assign someone
  if(d.id==='ug-puppe')treffer({bereich:'dummies',platz:0,staerke:.35,richtung:1})});   // antippen: sie wackelt, sagt aber nichts
 function karteAn(){var st=rect('stairs');U.karte({id:'keller',ort:'training-cellar',name:T('karte'),sign:T('spruch'),w:KW,h:KH,zoom:.95,fokus:{x:345,y:190},
  treppe:{rect:{x:96,y:st.y-80,w:64,h:92},tuer:{x:128,y:st.y+22},anker:{x:128,y:st.y-96},text:T('treppe')},

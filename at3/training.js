@@ -135,8 +135,7 @@ function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[
 // ---------- UG2b Trainingseffekt nach Aktivität ----------
 // Wo waren die Trainierenden am Spieltag d? → {b:{pid:{bereich:abschnitte}}, ba:{pid:{bow, crossbow}}, bf:[pid auf Befehl]} (dieselbe Liste wie wer())
 function bereiche(z,d,L){var K=KPLAN(),a=z.gla,P=[],id;if(!K)return null;for(id in a.per){var r=a.per[id];if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot))continue;var p=K.person(+id,r,d);p.z=zustand(r);P.push(p)}
- var ba={},T=K.tag(seedVon(z),d,P,{bahnen:ba}),o={b:{},ba:{},bf:[]};L.forEach(function(i){if(!T[i])return;o.b[i]=T[i];if(ba[i])o.ba[i]=ba[i];
-  var bf=K.befehlFuer(a.per[i].tb,(d+1)*K.SLOTS-1);if(bf&&bf.some(function(b){return T[i][b]}))o.bf.push(i)});return o}
+ var ba={},be={},T=K.tag(seedVon(z),d,P,{bahnen:ba,befehl:be}),o={b:{},ba:{},bf:[]};L.forEach(function(i){if(!T[i])return;o.b[i]=T[i];if(ba[i])o.ba[i]=ba[i];if(be[i])o.bf.push(i)});return o}      // UG5b: nur wer wirklich auf Befehl dort stand
 function grenzwert(g,gr,k){var C=g.caps;if(!C)return 0;if(gr==='body'){var t=k.split('.');return(C.body&&C.body[t[0]]||{})[t[1]]||0}return(C[gr]||{})[k]||0}
 // Zuwachs für die Mühe m ab Wert v mit Obergrenze c: 1.0-Kurve ((c−v)/c)^.65 über den Tag gerechnet, erreicht c höchstens
 function zuwachs(v,c,m){if(!(c>0)||!(v<c)||!(m>0))return 0;var x=Math.min(1,(c-v)/c),y=Math.pow(x,.35)-.35*m/c;return c*(x-(y>0?Math.pow(y,1/.35):0))}
