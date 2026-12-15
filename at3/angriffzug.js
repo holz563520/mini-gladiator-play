@@ -65,7 +65,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a
   var k={};t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
   var erg={auftrag:t.q,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
-  if(!KA().zurueckschreiben(A.buch,{id:t.q},erg,k))return;
+  if(!KA().zurueckschreiben(A.buch,{id:t.q,ch:{w:w.einheiten,tag:tagVon(z.tick),kampf:'Raid on '+t.ort,skulls:0,sieg:w.sieger===0}},erg,k))return;
   var ks=Object.keys(A.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete A.buch.erledigt[x]});
   var wb=WAF()?WAF().ausErgebnis(z,t.ids,w,{ort:t.ort}):null;      // WS4: Kills, Träger und Kämpfe je Stück, vor dem Streichen der Toten
   var tote=[],r=a.ar;t.ids.slice().forEach(function(id){var p=a.per[id];if(!p||!p.g)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;
@@ -152,7 +152,7 @@ function ergebnisBefehl(H,K,W,D,erg,CTX){var HD=root.AT3HANDLUNG,DW=root.AT3DWI,
   R.folgen.forEach(function(f){if(f.art==='tod'&&P[f.ziel])tot.push([P[f.ziel].nr,nach[f.ziel]!=null?nach[f.ziel]:-1])})}
  var meine={};Z.ids.forEach(function(id){meine[id]=1});
  return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),wk:{kills:KA().kills(erg)},
-  einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:String(u.toeter||'').slice(0,80)}})},
+  einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:String(u.toeter||'').slice(0,80),taten:u.taten}})},
   satz:R.ok?R.satz:'',ok:R.ok}}
 // Kampf eines fälligen Trupps: o = {kern, anschluss(), json, V, pause, weiter, info(text), sprich(text), CTX}
 function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,H=null,K=null;

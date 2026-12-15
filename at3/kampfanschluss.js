@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2)=0/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|th2)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
 // ---------- Kämpfer und Herkunft ----------
@@ -130,13 +130,18 @@ KA.killsOk=function(wk){if(wk==null)return true;if(typeof wk!=='object'||Array.i
 // buch: {erledigt:{auftragId:…}} – liegt später im Spielstand. kaempfer: {id: Kämpfer}. Gibt true zurück, wenn geschrieben wurde.
 // Übernommen werden die kompletten Kämpferdaten so, wie 1.0 sie nach dem Kampf hinterlässt (Körper, Blut, Erschöpfung, Narben, Tod,
 // Lernfortschritt im Kampf, Siege, Ruhm, Kampfgeschichte). Herkunft, Geburtsort, Name und Kennung des AT3-Kämpfers bleiben unberührt.
+// TH2: auftrag.ch = {w: Einheiten aus dem Befehl mit taten, tag, kampf, skulls, sieg (0|1 oder Funktion der Kennung)} schreibt die Kampfchronik an den Gladiator (kampfchronik.js), ebenfalls genau einmal.
+function CHR(){if(G.AT3CHRONIK)return G.AT3CHRONIK;if(typeof module!=='undefined'&&module.exports)return require('./kampfchronik.js');
+ if(typeof G.importScripts==='function'){try{G.importScripts('kampfchronik.js'+(G.location&&G.location.search||''));}catch(e){}}return G.AT3CHRONIK||null;}
 KA.zurueckschreiben=function(buch,auftrag,ergebnis,kaempfer){
  if(!buch||!auftrag||!ergebnis)throw new Error('Zurückschreiben braucht Buch, Auftrag und Ergebnis');
  if(ergebnis.auftrag!==auftrag.id)throw new Error('Ergebnis gehört zu einem anderen Auftrag');
  buch.erledigt=buch.erledigt||{};
  if(buch.erledigt[auftrag.id])return false;
- ergebnis.einheiten.forEach(function(e){var k=kaempfer[e.key];if(!k||!e.g)return;
+ var o=auftrag.ch,C=o?CHR():null,T={};if(C)(o.w||[]).forEach(function(e){T[e.key]=e.taten;});
+ ergebnis.einheiten.forEach(function(e){var k=kaempfer[e.key];if(!k||!e.g)return;var alt=k.g;
   k.g=JSON.parse(JSON.stringify(e.g));
+  if(C)C.buchen(k.g,alt,T[e.key],{tag:o.tag,kampf:o.kampf,skulls:o.skulls,id:auftrag.id,sieg:typeof o.sieg==='function'?o.sieg(e.key):o.sieg});
   k.zustand={tot:e.tot,unten:e.unten,leben:e.leben,verletzt:e.verletzt,schwer:e.schwer,verletzungen:e.verletzungen,ursache:e.ursache||'',kampf:auftrag.id};});
  buch.erledigt[auftrag.id]={sieger:ergebnis.sieger,zeit:ergebnis.zeit};
  return true;};

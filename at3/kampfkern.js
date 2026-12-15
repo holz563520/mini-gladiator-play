@@ -38,6 +38,7 @@ function vorbereiten(){
  // Die Kopie, die AN.headlessRun baut, abgreifen, um die Kämpferdaten nach dem Kampf zurückzugeben (1.0 bleibt unverändert, nur umhüllt)
  var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var b=bau.apply(this,arguments);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;return b;};
  if(!G.AT3TOETER&&imWorker)importScripts('kampftoeter.js?v='+v);if(G.AT3TOETER)G.AT3TOETER.an(M);      // WS4: Töter und Waffe je Totem (in Node lädt der Test die Datei vorher)
+ if(!G.AT3CHRONIK&&imWorker)importScripts('kampfchronik.js?v='+v);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);      // TH2: Taten je Kämpfer (nach WS4)
  KK.bereit=true;}
 
 // Auftrag aus kampfanschluss.js → Ergebnis {auftrag, sieger:0 blau|1 rot|-1 keiner, zeit, zeitAus, haengt, rechenMs, einheiten:[…]}
@@ -62,7 +63,7 @@ KK.rechne=function(auftrag){
   rechenMs:Math.round(((G.performance||Date).now()-t0)*10)/10,
   einheiten:o.units.map(function(u){return {key:u.key,art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
    verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null};})};
- if(G.AT3TOETER&&kb)G.AT3TOETER.eintragen(M,kb,erg.einheiten);return erg;};
+ if(G.AT3TOETER&&kb)G.AT3TOETER.eintragen(M,kb,erg.einheiten);if(G.AT3CHRONIK&&kb)G.AT3CHRONIK.eintragen(M,kb,erg.einheiten);return erg;};
 
 // ---------- G9b: Laborkämpfer erzeugen (Kampf-Labor im Master-Editor) ----------
 // wunsch: {seed, teams:{blau:{art:'human'|'dog'|'lion', n:1–10, stufe:0–6}, rot:{…}}}. Stufe heißt bei allen Arten: so stark wie ein Mensch dieser
@@ -176,9 +177,10 @@ KK.arena=function(w){
    if(u.dead||(g&&g.dead)){st.fallen.push({name:u.name,kw:(kwBefore[u.key]||{}).kw||0,role:(kwBefore[u.key]||{}).role||'',day:S.day||1,cause:u.cause});if(st.hero===u.key)st.hero=null;}});
   st.lineup=st.lineup.filter(function(x){return GG(x.id)&&!GG(x.id).dead;});st.log.push({day:S.day||1,label:o.label,skulls:o.skulls,won:r.won,gold:r.gold});if(st.log.length>60)st.log.shift();
   var ersetze=function(x){if(!x)return null;var t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+w.id)):t);};
-  return {auftrag:w.id,arena:1,praemie:Math.max(0,Math.round(+r.gold||0)),gewonnen:r.won?1:0,auf:st,angesehen:false,spekt:+r.spect||0,ruhmMul:+r.fameMul||1,
+  var erg={auftrag:w.id,arena:1,praemie:Math.max(0,Math.round(+r.gold||0)),gewonnen:r.won?1:0,auf:st,angesehen:false,spekt:+r.spect||0,ruhmMul:+r.fameMul||1,
    sieger:out.winner,zeit:out.time,einheiten:out.units.map(function(u){return {key:String(u.key),art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',g:u.team===0?ersetze(GV(u.key)):null};})};
+  if(G.AT3CHRONIK)G.AT3CHRONIK.eintragen(M,b,erg.einheiten);return erg;      // TH2
  }finally{Math.random=altZufall;S.battle=null;S.roster=altRoster;S.buildings=altBau;}};
 // B4: Gebäudestufen von 1.0 (+3 % Lerntempo je Stufe, data.js) für Training Yard und Armoury; ohne lern unverändert
 KK.lernBau=function(alt,lern){var b={};for(var k in alt)b[k]=alt[k];if(lern)['training','strength','endurance','weapons','archery'].forEach(function(k){if(lern[k])b[k]=Math.max(b[k]|0,1);});return b;};

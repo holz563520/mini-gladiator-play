@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='70d71372';
+var BUILD='0e684d1d';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -82,7 +82,7 @@ var BUILD='70d71372';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus?0:hole('kampftoeter').catch(e=>console.warn('WS4',e))]).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
@@ -105,7 +105,7 @@ var BUILD='70d71372';
    S.battle=null;try{M.ui.click('nav:home');}catch(e){console.warn(e);}
    try{window.HahnArena?.resetScene?.();}catch(e){}
    M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;for(const p of [...(M.fx||[]),...(M.shots||[])])p.active=false;
-   window.AT3TOETER?.an(M);      // WS4: Töter und Waffe je Totem
+   window.AT3TOETER?.an(M);window.AT3CHRONIK?.an(M);      // WS4: Töter und Waffe je Totem · TH2: Taten je Kämpfer
    spec.league=0;const b=AN.build(spec);b.league=0;S.battle=b;bid=b.id;kampf=b;
    AN.listeners.push(o=>{if(S.battle===b||b.id===bid)aus=o;});
    document.getElementById('kfBoot')?.remove();t0=performance.now();
@@ -127,6 +127,7 @@ var BUILD='70d71372';
   try{
    if(!A||!UI)throw Error('Aufstellung aus 1.0 fehlt');
    const l=document.createElement('link');l.rel='stylesheet';l.href='../aufstellung.css?v='+V;document.head.appendChild(l);document.body.classList.add('at3-arena');
+   if(modus==='kampf'){window.AT3TOETER?.an(M);window.AT3CHRONIK?.an(M);}      // TH2: auch in der eigenen Arena
    S.roster=(a.kader||[]).map(k=>{k.g.enemy=false;return k.g;});
    vorKampf=new Map(S.roster.map(g=>[String(g.id),g]));      // K0: 1.0 nimmt Tote nach dem Kampf aus dem Kader; ihre Daten (dead) kommen von hier
    S.aufstellung=JSON.parse(JSON.stringify((modus==='kampf'?a.termin&&a.termin.auf:a.auf)||{}));
@@ -137,7 +138,7 @@ var BUILD='70d71372';
    const C=window.ArenaCareer;C.settle=g=>{praemie=Math.max(0,Math.round(+g||0));};C.record=w=>{gewonnen=w?1:0;};
    // G9d3: Bewertung des Kampfs (A.judge: Spektakel, Ruhmfaktor) für die Tickets abgreifen; 1.0 bleibt unverändert, nur umhüllt
    const tr0=A.tracker;A.tracker=function(){const T=tr0.apply(this,arguments),d0=T.done;T.done=function(){const r=d0.apply(this,arguments);if(modus==='kampf')bewertung=r;return r;};return T;};
-   const b0=AN.build;AN.build=function(){const b=b0.apply(this,arguments);if(modus==='kampf'&&!arenaBid){arenaBid=b.id;gestartet=true;t0=performance.now();
+   const b0=AN.build;AN.build=function(){const b=b0.apply(this,arguments);if(modus==='kampf'&&!arenaBid){arenaBid=b.id;kampf=b;gestartet=true;t0=performance.now();
      AN.listeners.push(o=>{aus=o;setTimeout(zurueckKnopf,1800);});document.getElementById('kfHinweis')?.remove();melde({art:'laeuft'});}return b;};
    document.getElementById('kfBoot')?.remove();
    UI.open();
@@ -159,9 +160,11 @@ var BUILD='70d71372';
  function sendeArena(){if(gesendet||!aus)return;gesendet=true;const k=document.getElementById('kfZurueck');if(k){k.disabled=true;k.textContent='…';}
   const S=window.MG.s,ersetze=x=>{if(!x)return null;const t=JSON.stringify(x);return JSON.parse(arenaBid?t.split(JSON.stringify(arenaBid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
   const G=id=>S.roster.find(g=>String(g.id)===String(id))||(vorKampf&&vorKampf.get(String(id)))||null;      // K0: Tote aus dem gemerkten Kader
-  melde({art:'ergebnis',ergebnis:{auftrag:auftrag.id,arena:1,praemie,gewonnen,spekt:bewertung?+bewertung.spect||1:1,ruhmMul:bewertung?+bewertung.fameMul||1:1,auf:JSON.parse(JSON.stringify(S.aufstellung||{})),angesehen:true,dauerMs:Math.round(performance.now()-t0),
+  const erg={auftrag:auftrag.id,arena:1,praemie,gewonnen,spekt:bewertung?+bewertung.spect||1:1,ruhmMul:bewertung?+bewertung.fameMul||1:1,auf:JSON.parse(JSON.stringify(S.aufstellung||{})),angesehen:true,dauerMs:Math.round(performance.now()-t0),
    sieger:aus.winner,zeit:aus.time,einheiten:aus.units.map(u=>({key:String(u.key),art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
-    verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',g:u.team===0?ersetze(G(u.key)):null}))}});}
+    verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',g:u.team===0?ersetze(G(u.key)):null}))};
+  if(window.AT3CHRONIK&&kampf)window.AT3CHRONIK.eintragen(window.MG,kampf,erg.einheiten);      // TH2
+  melde({art:'ergebnis',ergebnis:erg});}
  function zurueckKnopf(){if(document.getElementById('kfZurueck'))return;const k=document.createElement('button');k.id='kfZurueck';k.type='button';
   k.innerHTML='Back to the world ▸<small>Survivors carry their lessons home. The rest carry nothing.</small>';k.onclick=sende;document.body.appendChild(k);}
 
@@ -176,5 +179,6 @@ var BUILD='70d71372';
    einheiten:o.units.map(u=>({key:u.key,art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null}))};
   if(window.AT3TOETER&&kampf)window.AT3TOETER.eintragen(window.MG,kampf,erg.einheiten);
+  if(window.AT3CHRONIK&&kampf)window.AT3CHRONIK.eintragen(window.MG,kampf,erg.einheiten);      // TH2
   melde({art:'ergebnis',ergebnis:erg});}
 })();

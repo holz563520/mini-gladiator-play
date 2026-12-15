@@ -112,7 +112,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   var k={};t.ids.forEach(function(id){var p=a.per[id];if(p&&p.g&&p.g.id!=null)k[String(p.g.id)]=p});
   var erg={auftrag:t.id,sieger:w.gewonnen,zeit:0,einheiten:w.einheiten.map(function(e){return{key:e.key,g:VZM()&&k[e.key]?VZM().zurueck(z,k[e.key],e.g):e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,
    verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:typeof e.ursache==='string'?e.ursache:''}})};
-  if(!KA().zurueckschreiben(r.buch,{id:t.id},erg,k))return;
+  if(!KA().zurueckschreiben(r.buch,{id:t.id,ch:{w:w.einheiten,tag:d,kampf:t.label,skulls:t.skulls,sieg:w.gewonnen===1}},erg,k))return;
   var ks=Object.keys(r.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete r.buch.erledigt[x]});
   var zu=zuschauer(t.skulls,w.spekt,w.ruhm),tk=zu*TICKET,bo=-1,ohne=0;
   if(r.gross&&AN2){var B=r.bes&&r.bes.id===t.id?r.bes:null;zu=B?BES().ende(z,r):0;bo=bonus(zu,w.spekt,w.ruhm);ohne=!B||B.ohne?1:0;tk=B?B.tk:0}      // AR2a: Tickets schon beim Einlass gezahlt, dazu der Bonus
