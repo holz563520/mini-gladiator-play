@@ -308,8 +308,8 @@ KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
 // trainieren 12–15; Zeile 0 nach rechts, Zeile 1 nach links; Fußpunkt (AX, AY) je Zelle. wunsch {gs:[{id, g}] (höchstens 4)} → {bilder:[{id, bild, cw, ch, ax, ay, n}|null …], ms}.
 // Verbraucht keinen Spielzufall. Notausschalter ?sf5=0 (leute.js fragt dann nicht).
 var LB={CW:68,CH:92,AX:34,AY:86,N:16};KK.LUDUSBILD=LB;
-KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI;
- try{(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
+KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,sn=M.shieldNearOff,sm=M.skillMoves;
+ try{M.shieldNearOff=true;M.skillMoves=HINTEN;(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
   try{var g=JSON.parse(JSON.stringify(e.g)),c=new G.OffscreenCanvas(LB.CW*LB.N,LB.CH*2),k=c.getContext('2d'),e2=.6*Math.max(140,Math.min(215,g.height||180))/180,
     base={g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'l4-'+e.id,cool:0},sitzH=0;
    var zelle=function(col,dir,x){k.save();k.beginPath();k.rect(col*LB.CW,dir*LB.CH,LB.CW,LB.CH);k.clip();k.translate(col*LB.CW+LB.AX,dir*LB.CH+LB.AY);
@@ -325,7 +325,7 @@ KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
     k.drawImage(c,sx,sy,LB.CW,hy,dx,sy+ab,LB.CW,hy);k.drawImage(c,sx,sy+hy,LB.CW,T,dx,sy+hy+ab,LB.CW,q);k.drawImage(c,sx,sy+ky,LB.CW,LB.CH-ky,dx,sy+ky,LB.CW,LB.CH-ky);}
    if(w.schmal||w.nur==='sparren'){var sp=w.nur==='sparren',zs=zuschnitt(c,sp?4:12,2,LB.CW,LB.CH,LB.AX,LB.AY,!!w.halb,sp?12:0);zs.id=e.id;zs.sitz=sitzH;aus.push(zs);return;}      // UG0
    aus.push({id:e.id,bild:c.transferToImageBitmap(),cw:LB.CW,ch:LB.CH,ax:LB.AX,ay:LB.AY,n:LB.N,sitz:sitzH});}catch(err){aus.push(null);}});}
- finally{M.s.rng=rng;}
+ finally{M.s.rng=rng;M.shieldNearOff=sn;M.skillMoves=sm;}
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};
 // UG0 (UNTERGRUND_FAHRPLAN.md): sparsame Bildstreifen. Grundstreifen: wunsch.schmal → nur Spalten 0–11 (gehen, stehen, sitzen, umschauen), auf den wirklich bemalten
 // Kasten zugeschnitten, wunsch.halb → halbe Größe. Sparren (Spalten 12–15) ist dann der eigene Streifen 'sparren', geladen nur, solange gesparrt wird.
@@ -350,6 +350,9 @@ var UEB=KK.UEBUNGEN={
  klettern:{treffer:6,dauer:[140,110,90,90,100,130,140,110,90,90,100,130]},
  balancieren:{treffer:6,dauer:[140,130,130,120,140,60,150,100,110,120,120,140]},
  boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]}};
+// Schild am abgewandten Arm (Rückmeldung Thomas 15.12.2026): in allen Übungsstreifen und in den Grundstreifen (ludusbild) liegt der Rumpf vor dem Schild, wie schon bei KS6. Dafür gilt für die Dauer des Auftrags die
+// Reihenfolge ohne KS-Schild (M.shieldNearOff) über den vorhandenen Anschluss M.skillMoves; die Schildhand rückt so weit vor, dass man ihn vor der Brust noch gut sieht. 1.0 bleibt unverändert
+var HINTEN={active:true,motion:function(a,w,r){return r},pose:function(a,w,o,m,off,an){if(!o.shield||a.shieldBashTimer>0||a.swingKind==='spin')return null;return {main:m,off:{x:Math.max(off.x,o.chest.x+12),y:o.chest.y+9},angle:an}}};
 var ZC={W:176,H:164,AX:78,AY:132},ART={};
 // Beide malen ihre Waffenbilder einmal auf document.createElement('canvas'); im Kern steht dort nur eine Attrappe, darum bekommen sie genau für ihr Zeichnen eine OffscreenCanvas
 function mitBild(A){if(!A)return null;var o=Object.assign({},A);['draw','sprite','dripPoint'].forEach(function(n){if(A[n])o[n]=function(){var d=G.document,ce=d&&d.createElement;if(!imWorker||!d)return A[n].apply(A,arguments);
@@ -435,9 +438,10 @@ function attacke(M,e,halb){var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,P=M
  var z=zuschnitt(c,n,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,halb);c.width=c.height=1;
  return Object.assign(z,{id:e.id,uebung:e.uebung,dir:d,treffer:tr[0].i,treffern:tr,folge:S.map(function(s){return s[0]}),dauer:S.map(function(s){return s[1]}),vor:S.map(function(s){return s[2]}),wurf:wurf,zug:zug,ruhe:ruhe,stand:stand,kann:kann,
   combo:Math.round(g.moves&&g.moves.combo||0),waffe:W.id})}
-KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,alt={sm:M.skillMoves,fd:M.figureDecor,wa:M.weaponArt,sa:M.shieldArt};
+KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,alt={sm:M.skillMoves,fd:M.figureDecor,wa:M.weaponArt,sa:M.shieldArt,sn:M.shieldNearOff};
  try{var A=holzart(M);(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
   try{var u=e.uebung;if(u==='sparren'){M.weaponArt=alt.wa;M.shieldArt=alt.sa;var r=KK.ludusbild({gs:[{id:e.id,g:e.g}],nur:'sparren'}).bilder[0];if(r){r.uebung=u;r.dir=0}aus.push(r);return}
+   if(u!=='sparren'){M.shieldNearOff=true;M.skillMoves=HINTEN}
    if(/^(att|combo):/.test(u)){M.weaponArt=A.w;M.shieldArt=A.s;aus.push(attacke(M,e,!!w.halb));return}      // UG3c
    var U=UEB[u];if(!U){aus.push(null);return}M.weaponArt=A.w;M.shieldArt=A.s;
    var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,ge=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),eig=M.gear(g,'weapon'),sch=M.gear(g,'shield'),id=+e.id||0,T=HALT[u],f=0,senk=0;
@@ -459,8 +463,8 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
    for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
    var z=zuschnitt(c,12,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,!!w.halb);z.id=e.id;z.uebung=u;z.dir=d;z.treffer=U.treffer;z.dauer=U.dauer;aus.push(z);}
   catch(err){aus.push(null);KK.uebFehler=String(err&&err.stack||err)}
-  finally{M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}
- finally{M.s.rng=rng;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}
+  finally{M.shieldNearOff=alt.sn;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}
+ finally{M.s.rng=rng;M.shieldNearOff=alt.sn;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}
  return {bilder:aus,ms:(G.performance||Date).now()-t0,fehler:KK.uebFehler||''};};
 // NF5 (SPIELFELD2_FAHRPLAN.md): der Lanista aus 1.0 für Spielfeld 4.0 (ludus/npc.js). Ruft die unveränderten 1.0-Funktionen aus ludus.js auf: randomOwner würfelt sein Aussehen, ownerFigure
 // macht die Figur daraus, gezeichnet wie auf dem 1.0-Spielfeld (renderLudusActors mit lanista:true: Toga, Maßstab 0,7 statt 0,6). Rechter Arm ab und Mantel wie in 1.0 nach dem Intro (intro.js keeper).

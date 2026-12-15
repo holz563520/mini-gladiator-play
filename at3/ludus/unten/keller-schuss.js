@@ -185,7 +185,7 @@ function spitze(b,armbrust){var c=D.createElement('canvas'),g=c.getContext('2d',
 function wohin(s){var q=zuf(),t=s.gut;if(q<t)return'ziel';q=(q-t)/(1-t);return q<.36?'fang':q<.6?'boden':q<.75?'wand':'decke'}
 
 function schuetze(K,w,platz){var p=PLATZ[platz],arm=platz>3,f=U.figur({id:'ug3b-schuetze-'+platz,name:w.name,bild:w.bild,x:p[0],fy:p[1],tippen:function(){U.hinweis(s.frei?T('tipp.sammelt').replace('{n}',w.name):!s.n?T('tipp.neu').replace('{n}',w.name):T('tipp.schuetze').replace('{n}',w.name).replace('{a}',s.tr).replace('{b}',s.n).replace('{c}',s.de))}});
- var s={w:w,f:f,platz:platz,heim:p,z:'warten',t:.3+zuf()*2.5,bi:0,bz:0,tempo:.86+hs(w.id,platz,401)*.34,gut:(w.klasse==='Fernkämpfer'?.6:.4)+hs(w.id,3,402)*.14,n:0,tr:0,de:0,st:null,sp:null,weg:0,frei:false};
+ f.pid=w.id;var s={w:w,f:f,platz:platz,heim:p,z:'warten',t:.3+zuf()*2.5,bi:0,bz:0,tempo:.86+hs(w.id,platz,401)*.34,gut:(w.klasse==='Fernkämpfer'?.6:.4)+hs(w.id,3,402)*.14,n:0,tr:0,de:0,st:null,sp:null,weg:0,frei:false};
  f.bw=64;f.bh=92;f.zustand=s;var gerade=f.male;f.male=function(g){if(!f.links){gerade(g);return}g.save();g.translate(2*f.x,0);g.scale(-1,1);gerade(g);g.restore()};   // weggedreht: gespiegelt, die Waffe bleibt in der Hand
  s.haelt=function(links,col){if(!s.st){s.grund(8,links?1:0);return}f.b=s.st;f.row=0;f.col=col==null?11:col;f.links=!!links};
  s.grund=function(col,row){var L=root.L4LEUTE,b=L&&L.bild?L.bild(w.id)||w.bild:w.bild;f.b=b&&b.bild?b:null;f.col=col;f.row=row||0};
@@ -210,7 +210,7 @@ function wartender(K,w,platz){var p=PLATZ[platz]||PLATZ[7],f=U.figur({id:'ug3b-w
  s.takt=function(){if(s.frei)return;var h=Math.floor(S.uhr/2.3+platz*.63);s.grund(hs(w.id,h,411)<.35?(h&1?10:11):8)};return s}
 
 // ── Pfeile einsammeln ──
-function sammelnStart(){var w=S.leute.filter(function(s){return s.wartet});if(!w.length)w=S.leute.filter(function(s){return s.z!=='schuss'}).sort(function(a,b){return a.tr/(a.n||1)-b.tr/(b.n||1)});if(!w.length)return;var s=w[zuf()*(w[0].wartet?w.length:1)|0];
+function sammelnStart(){var w=S.leute.filter(function(s){return s.wartet&&!s.kommt});if(!w.length)w=S.leute.filter(function(s){return s.z!=='schuss'&&!s.kommt&&!s.geht}).sort(function(a,b){return a.tr/(a.n||1)-b.tr/(b.n||1)});if(!w.length)return;var s=w[zuf()*(w[0].wartet?w.length:1)|0];
  S.pause=true;S.samm={s:s,z:'ruf',t:1.1,halt:[],buendel:0,knapp:zuf()<.45,k:0};S.sag=0;sagen(s,'halt',2);s.grund(8)}
 function wegPlan(){var a=[];S.ziele.forEach(function(z){if(z.pf.length||z.lage!=='steht')a.push({x:z.x-21,y:z.fy+1,ziel:z})});S.boden.forEach(function(b,i){if(b.some(function(p){return p.x>=FANG-4}))a.push({x:FANG-20,y:bahnY(i)+1,bahn:i,fang:true});if(b.some(function(p){return p.x<FANG-4})){var m=b.filter(function(p){return p.x<FANG-4});a.push({x:m[0].x-8,y:bahnY(i)+3,bahn:i})}});
  // Rundgang: hin durch die oberen drei Bahnen, zurück durch die unteren
@@ -220,7 +220,7 @@ function nimm(h){var n=0;if(h.ziel){n=h.ziel.pf.length;h.ziel.pf=[];h.ziel.wach=
 function sammelnTakt(dt){var q=S.samm,s=q.s,f=s.f,h;
  if(q.z==='ruf'){q.t-=dt;if(q.t<=0&&!fliegt()){S.leute.forEach(function(x){if(x!==s&&x.z==='schuss'&&!x.frech)x.z='schaut',x.t=.3});q.halt=wegPlan();s.frei=true;f.xf=f.x;f.yf=f.fy;q.z='geht'}return}
  if(q.z==='geht'){h=q.halt[q.k];if(!h){q.z='fass';return}
-  if(q.knapp&&q.k>=1&&f.x>r.x+300){var m=S.leute.filter(function(x){return !x.wartet&&x!==s&&x.platz<4&&x.st&&x.z!=='schuss'&&Math.abs(x.heim[1]-f.fy)<60})[0];if(m){q.knapp=false;var re=f.row?-1:1;m.frech=[f.x-16*re,f.fy+1];m.z='schuss';m.bi=4;m.bz=0;q.z='starr';q.t=2.1;s.grund(8,1);return}}
+  if(q.knapp&&q.k>=1&&f.x>r.x+300){var m=S.leute.filter(function(x){return !x.wartet&&!x.kommt&&!x.geht&&x!==s&&x.platz<4&&x.st&&x.z!=='schuss'&&Math.abs(x.heim[1]-f.fy)<60})[0];if(m){q.knapp=false;var re=f.row?-1:1;m.frech=[f.x-16*re,f.fy+1];m.z='schuss';m.bi=4;m.bz=0;q.z='starr';q.t=2.1;s.grund(8,1);return}}
   if(geh(s,h.x,h.y,104,dt)){q.z='zieht';q.t=h.ziel&&h.ziel.lage==='liegt'?.9:.42;q.weg=false;s.grund(9,0)}return}
  if(q.z==='starr'){q.t-=dt;s.grund(q.t>1.2?8:q.t>.6?11:10,1);if(q.t<1.35&&!q.ruf){q.ruf=true;S.sag=0;sagen(s,'knapp',2.4)}if(q.t<=0)q.z='geht';return}
  if(q.z==='zieht'){q.t-=dt;s.grund(9,0);if(!q.weg&&q.t<.25){q.weg=true;q.buendel+=nimm(q.halt[q.k])}if(q.t<=0){q.k++;q.z='geht'}return}
@@ -231,6 +231,13 @@ function buendelAn(K){S.bund={x:-99,y:-99,w:0,h:0};S.bul=K.leben({id:'ug3b-buend
 
 function leute(K,l){var besetzt={};l.forEach(function(w){if(w.platz>=0&&w.platz<8&&!besetzt[w.platz])besetzt[w.platz]=w});l.forEach(function(w){if(besetzt[w.platz]===w)return;for(var i=0;i<8;i++){var k=[1,4,0,3,5,2,6,7][i];if(!besetzt[k]){besetzt[k]=w;return}}});
  S.leute=Object.keys(besetzt).map(function(k){return +k<6?schuetze(K,besetzt[k],+k):wartender(K,besetzt[k],+k)})}
+// UG3a: Schichtwechsel (keller.js verteilen): wer bleibt, schießt weiter; die anderen gehen durch den Gang links hinaus, die Neuen kommen dort herein
+var TUER=[r.x+14,r.y+145];
+function wechsel(K,l,o){if(!S)return;if(S.samm){S.samm.s.frei=false;S.samm=null;S.pause=false;S.ruhe=S.uhr+4}var neu=[],da={};l.forEach(function(w){if(w.platz>=0&&w.platz<8)da[w.platz]=w});
+ S.leute.forEach(function(s){var w=da[s.platz];if(w&&w.id===s.w.id&&!s.geht){delete da[s.platz];s.kommt=s.kommt||Math.abs(s.f.x-s.heim[0])>2;neu.push(s);return}if(!s.geht&&root.L4LEUTE&&root.L4LEUTE.uebungFrei)root.L4LEUTE.uebungFrei(s.w.id);K.entferne(s.f.id);
+  if(o.sofort||s.geht)return;var g=U.figur({id:'ug3b-geht-'+s.platz,name:s.w.name,bild:s.w.bild,x:s.f.x,fy:s.f.fy});g.xf=g.x;g.yf=g.fy;var z={w:s.w,f:g,platz:-1-s.platz,heim:s.heim,geht:true,weg:0,n:0,tr:0};z.grund=function(c,q){var L=root.L4LEUTE,b=L&&L.bild(s.w.id);g.b=b&&b.bild?b:null;g.col=c;g.row=q||0};z.takt=function(dt){if(geh(z,TUER[0],TUER[1],92,dt))z.fort=true};neu.push(z)});
+ Object.keys(da).forEach(function(k){var s=+k<6?schuetze(K,da[k],+k):wartender(K,da[k],+k);if(!o.sofort){s.kommt=true;s.f.x=s.f.xf=TUER[0];s.f.y=s.f.fy=s.f.yf=TUER[1];s.spaet=zuf()*2.5}neu.push(s)});S.leute=neu}
+function ankunft(s,dt){if(s.kommt===true){if(s.f.xf==null){s.f.xf=s.f.x;s.f.yf=s.f.fy}if(s.spaet>0){s.spaet-=dt;return}s.f.links=false;if(geh(s,s.heim[0],s.heim[1],92,dt)){s.kommt=false;s.z='warten';s.t=.4}}else s.takt(dt)}
 function male(K){S=neuS();S.K=K;zn=7;GROB=false;PF=pfeilBild();S.tafel=deko(K);S.ziele=ZIEL.map(function(z,i){return zielBauen(K,i)});
  S.wl=K.leben({id:'ug3b-wandpfeile',rect:{x:r.x+170,y:r.y-134,w:r.w-172,h:134},fps:.2,ebene:'sortiert',fy:r.y+.8,male:function(g){S.wand.forEach(function(p){pfeil(g,steck(p.art),p.x,p.y,p.a)})}});
  for(var i=0;i<6;i++)(function(i){S.bl.push(K.leben({id:'ug3b-pfeile-'+i,rect:{x:r.x+150,y:bahnY(i)-52,w:r.w-148,h:68},fps:.2,ebene:'sortiert',fy:bahnY(i)+.6,male:function(g){var b=S.boden[i];for(var k=0;k<b.length;k++){var p=b[k];if(p.liegt){R(g,Math.round(p.x)-24,Math.round(p.y)+2,22,1,'rgba(0,0,0,.3)');pfeil(g,p.art,p.x,p.y,p.a)}else{if(p.x<FANG-4)R(g,Math.round(p.x)-9,Math.round(p.y),11,2,'rgba(0,0,0,.3)');pfeil(g,steck(p.art),p.x,p.y,p.a)}}}}))})(i);
@@ -238,17 +245,17 @@ function male(K){S=neuS();S.K=K;zn=7;GROB=false;PF=pfeilBild();S.tafel=deko(K);S
  // Ein paar Pfeile stecken schon: die Bahn ist nie frisch aufgeräumt
  S.ziele.forEach(function(z,i){for(var k=0;k<2+(i&1);k++){var p=z.punkt();p.a=.04+zuf()*.12;p.art=i>3?4:k&1;p.t=-9;z.pf.push(p)}});
  for(i=0;i<7;i++){var b=i%6;S.boden[b].push(i<3?{x:FANG+1,y:bahnY(b)-25-zuf()*16,a:.08,art:i&1}:{x:von(r.x+200,r.x+340),y:bahnY(b)+von(-4,4),a:.5+zuf()*.3,art:b>3?4:i&1})}}
-function takt(dt){if(!S)return;S.uhr+=dt;var i;GROB=S.K.kamera().z<.55;for(i=0;i<S.ziele.length;i++)S.ziele[i].takt(dt);for(i=0;i<S.leute.length;i++)S.leute[i].takt(dt);for(i=0;i<S.flug.length;i++){S.flug[i].l.fps=GROB?10:30;flugTakt(S.flug[i],dt)}
+function takt(dt){if(!S)return;S.uhr+=dt;var i;GROB=S.K.kamera().z<.55;for(i=0;i<S.ziele.length;i++)S.ziele[i].takt(dt);for(i=0;i<S.leute.length;i++){ankunft(S.leute[i],dt);if(S.leute[i].fort){S.K.entferne(S.leute[i].f.id);S.leute.splice(i--,1)}}for(i=0;i<S.flug.length;i++){S.flug[i].l.fps=GROB?10:30;flugTakt(S.flug[i],dt)}
  var gefallen=S.ziele.some(function(z){return z.lage==='liegt'});S.liegt=gefallen?S.liegt+dt:0;
  if(S.samm)sammelnTakt(dt);else if(S.leute.length&&S.uhr>S.ruhe&&(steckend()-S.wand.length>=SAMMELN||S.liegt>9))sammelnStart();
  var q=S.samm,u=S.bund;if(q&&q.buendel){u.x=q.s.f.x-34;u.y=q.s.f.fy-52;u.w=68;u.h=50;S.bul.fy=q.s.f.fy+.3}else if(u.w){u.x=u.y=-99;u.w=u.h=0}}
 
 if(root.addEventListener)root.addEventListener('ludus4u:tap',function(e){var d=e.detail||{};if(d.karte!=='keller'||!S)return;var K=U.instanz(),o=K&&K.ortVon(d.id),m;
- if(d.id==='ug-range'&&o){var n=S.leute.map(function(s){return s.w.name});o.tafel=n.length?T('uebt').replace('{n}',n.join(', ')):T('leer')}
+ if(d.id==='ug-range'&&o){var n=S.leute.filter(function(s){return !s.geht}).map(function(s){return s.w.name});o.tafel=n.length?T('uebt').replace('{n}',n.join(', ')):T('leer')}
  else if(m=/^ug3b-ziel-(\d)$/.exec(d.id)){var z=S.ziele[+m[1]];z.wach=3;if(z.typ==='sack'){z.a=7;z.t0=z.zeit}else if(z.typ==='holz'){z.a=2;z.t0=z.zeit}else if(z.typ==='eisen'){z.von=z.dreh%6.2832;z.dz=0;z.dreht=true}else if(z.lage==='steht'){z.fz=.2;z.wi=1}}});
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(){S=null;PF=null});
 
 root.L4KSCHUSS={PLATZ:PLATZ,ZIEL:ZIEL,MAX:MAX,DECKE:DECKE,SAMMELN:SAMMELN,bahnY:bahnY,stand:function(){return S},steckend:function(){return S?steckend():0},fliegt:function(){return S?fliegt():0},sammeln:function(){if(S&&!S.samm)sammelnStart()},
  bereit:(root.fetch?root.fetch(BASIS+'../../sprache/unten-keller-schuss-en.json'+(V?'?v='+V:'')).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()}).then(function(j){TX=j;
-  KE.bereich({id:'range',plaetze:PLATZ,uebung:'bogen',geraete:[],male:function(K){male(K);this.geraete=S.ziele.map(function(z){return{treffer:function(st){var p=z.punkt();p.a=.05;p.art=0;z.hit(p,st)}}})},leute:leute,takt:takt})}):Promise.reject(new Error('fetch'))).catch(function(e){if(root.console)console.warn('UG3b texts:',e)})};
+  KE.bereich({id:'range',plaetze:PLATZ,uebung:'bogen',geraete:[],male:function(K){male(K);this.geraete=S.ziele.map(function(z){return{treffer:function(st){var p=z.punkt();p.a=.05;p.art=0;z.hit(p,st)}}})},leute:leute,wechsel:wechsel,takt:takt})}):Promise.reject(new Error('fetch'))).catch(function(e){if(root.console)console.warn('UG3b texts:',e)})};
 })(typeof self!=='undefined'?self:this);

@@ -18,6 +18,7 @@
  "ort.puppe": {"name": "Gaius the Dummy", "sub": "Employee of the month. Every month. The medal is real, the pulse is not."},
  "uebt": "Practising here: {n}.",
  "leer": "Nobody is practising. The dummy considers this a victory.",
+ "leer.sonst": "Nobody is practising. Enjoy the quiet, it was expensive.",
  "strich": ["DUMMIES", "GLADIATORS", "Heads don’t count."],
  "koepfe": "SPARE HEADS",
  "figur.uebt": "is fighting a sack of straw. It is close.",
