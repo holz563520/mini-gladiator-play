@@ -20,6 +20,8 @@ const TAU=Math.PI*2,CM=180/81,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const STIER={};window.STIER=STIER;STIER.CM=CM;
 // Sprint (Rückmeldung Thomas 30.11.2026): explosiver Antritt (die Hinterhand schiebt sichtbar), kraftvoller Galopp mit mehr Wippen, Nicken und Hufhub;
 // dazu ein Rückwärtsgang (a.back) für das Zurückweichen im Kampf. Höchsttempo bleibt. Notausschalter STIER.SPRINT=0 bzw. Adresse ?stierSprint=0.
+// ST20a Schlussprüfung (15.12.2026): Zebubuckel als Hügel aus dem Widerrist statt aufgesetzter Scheibe mit hellem Rand. Notausschalter ?stierST20=0.
+let HUMP20=1;try{if(new URLSearchParams(location.search).get('stierST20')==='0')HUMP20=0;}catch{}
 STIER.SPRINT=1;try{if(new URLSearchParams(location.search).get('stierSprint')==='0')STIER.SPRINT=0;}catch{}
 
 // ---------------------------------------------------------------- Zufall (wie dist/hund.js, dist/baer.js, dist/katze.js)
@@ -588,7 +590,7 @@ function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(
  if(SH.crest>.05){const cr=SH.crest*bk*.85,ux=Math.cos(R.ne)*cN,m1=.34,m2=.66,ax=lerp(NBX,HX,m1),ay=lerp(NBY,HY,m1),bxx=lerp(NBX,HX,m2),byy=lerp(NBY,HY,m2);
   el(NBX-2*cX,NBY-nw*.36-2.2*cr,(7.4+2*cr)*wN,3+4.2*cr,FB);el(ax,ay-nw*.33-3.4*cr,(7.6+1.5*cr)*wN,3+4.6*cr,FB);el(bxx,byy-hw*.5-2.6*cr,(5.6+cr)*wN,2.4+3.2*cr,FB);
   el(ax-cN+ux,ay-nw*.33-4.6*cr,(5.2+cr)*wN,1.3+1.9*cr,mix(FB,light,.5));}
- if(SH.hump>.05){const hx0=PX(sx-L*.08,sy,0),hy0=sy-(9.8+2.2*SH.chest)*bk+SO;el(hx0,hy0-2.4*SH.hump,(6.4+2.8*SH.hump)*wN,1.6+2.9*SH.hump,mix(FB,shade,.25));el(hx0+.6*cX,hy0-2.9*SH.hump,(4.8+2*SH.hump)*wN,1.2+2.3*SH.hump,mix(FB,light,FB===base?.4:.14));}// ST12/ST14: Buckel in der Farbe der Vorderhand, sitzt fest auf dem Widerrist (Schattenrand, Licht oben)
+ if(SH.hump>.05){const hx0=PX(sx-L*.08,sy,0),hy0=sy-(9.8+2.2*SH.chest)*bk+SO,h=SH.hump;if(HUMP20){el(hx0+1.4*cX,hy0-2.6*h,(4.4+1.9*h)*wN,1.8+3*h,FB);el(hx0-2.6*cX,hy0-1.5*h,(5.4+2.3*h)*wN,1.3+2*h,FB);el(hx0-6.4*cX,hy0-.5*h,(4.6+1.4*h)*wN,1+.9*h,FB);el(hx0+1.1*cX,hy0-4.1*h-.5,(2.8+1.2*h)*wN,.7+.9*h,mix(FB,light,FB===base?.16:.07));}else{el(hx0,hy0-2.4*SH.hump,(6.4+2.8*SH.hump)*wN,1.6+2.9*SH.hump,mix(FB,shade,.25));el(hx0+.6*cX,hy0-2.9*SH.hump,(4.8+2*SH.hump)*wN,1.2+2.3*SH.hump,mix(FB,light,FB===base?.4:.14));}}// ST12/ST14: Buckel in der Farbe der Vorderhand, sitzt fest auf dem Widerrist (Schattenrand, Licht oben)
  };
  // ---- ST15 Zottelfell (nur wenn shag gesetzt): Strähnen hängen von der Flanke herab, schwingen im Stand sacht, im Gang mit jedem Tritt, und wehen im Lauf nach hinten
  const WC=FB;const vq=cl((a.v||0)/380,0,1),w1=t*1.25+R.ph,w2=2*TAU*(a.cyc||0),hem=(m,len,l0,cc,sd,d,ym)=>saum(c,m,l0,cc,seed+sd,len*.05*d,R.g*len*.16*d,vq*len*.45*d,w1,w2,ym),AT=[0,0];
@@ -694,7 +696,7 @@ STIER.drawFront=(c,D,px,py,k,opt={})=>{const col=D.appearance.colors,SH=opt.SH||
   const w=(13.5+3*SH.chest)*bk*SH.neckW;el(0,9,w,13*bk,mix(col.shade,col.dark,.35));el(0,3,w*.82,11*bk,mix(B0,col.shade,.6));
   if(SH.crest>.05)el(0,-8.5-2*SH.crest,(8+3.5*SH.crest)*bk,(5+4.5*SH.crest)*bk,mix(B0,col.shade,.35));
   if(SH.crest>.05)el(0,-10.5-3.4*SH.crest,(5+2.5*SH.crest)*bk,(1.6+1.6*SH.crest)*bk,mix(B0,col.light,.45));
-  if(SH.hump>.05){el(0,-9.5-3*SH.hump,(7+2.6*SH.hump)*bk,(3.4+3.4*SH.hump)*bk,mix(B0,col.shade,.3));el(0,-11.5-4.4*SH.hump,(4.5+1.6*SH.hump)*bk,(1.2+1.2*SH.hump)*bk,mix(B0,col.light,.4));}// ST12 Buckel hinter dem Kopf
+  if(SH.hump>.05){el(0,-9.5-3*SH.hump,(7+2.6*SH.hump)*bk,(3.4+3.4*SH.hump)*bk,mix(B0,col.shade,HUMP20?.12:.3));el(0,-11.5-4.4*SH.hump,(4.5+1.6*SH.hump)*bk,(1.2+1.2*SH.hump)*bk,mix(B0,col.light,HUMP20?.14:.4));}// ST12 Buckel hinter dem Kopf
   if(SH.shd)el(0,-8-.9*SH.shd,(10+.8*SH.shd)*bk,6+.9*SH.shd,mix(B0,col.shade,.32));el(0,-11.5-1.6*SH.shd,(6+.6*SH.shd)*bk,1.6,mix(B0,col.light,.3));// ST15 Schulterbuckel hinter dem Kopf
   if(SH.shagNeck){const B=[];for(let i=0;i<=10;i++){const q=i/10*2-1;B.push([q*w*.95,9+6*Math.sqrt(Math.max(0,1-q*q))]);}fringe(c,B,0,SH.shagNeck+4,mix(B0,col.shade,.5),D.seed%1000);}// ST15 Haar an der Brust
   if(SH.dewlap>.05)poly(c,[[-2.2,12],[2.2,12],[1.6*SH.dewlap,17+3*SH.dewlap],[-1.6*SH.dewlap,17+3*SH.dewlap]],mix(B0,col.shade,.2));}

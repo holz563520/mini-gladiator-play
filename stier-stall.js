@@ -18,6 +18,8 @@ const S=window.STIER;if(!S)return;
 const TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x);},rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,f)=>a+(b-a)*f;
 const Z={pens:[],t:0,last:0,visible:true,auto:true,sound:true,noBars:false,sv:0};S.stall=Z;
 // Abteile: Stand im Stall (ohne Balken, für das Ochsenpaar), Stand hinter Balken (für den Stier), Pferch im Freien
+// ST20a Schlussprüfung (15.12.2026): Abteil beschneidet seine Rinder, Wälzen bleibt über dem Boden. Notausschalter ?stierST20=0.
+let ST20=1;try{if(new URLSearchParams(location.search).get('stierST20')==='0')ST20=0;}catch{}
 const KINDS={stand:{de:'Stand im Stall',en:'Stall'},box:{de:'Stand hinter Balken',en:'Bull stall'},pen:{de:'Pferch',en:'Pen'}};Z.KINDS=KINDS;
 // Verhaltensweisen: Bedienung Deutsch, Spiel Englisch; Dauer [von, bis] in Sekunden (ohne den Weg dorthin)
 const ACTS={chew:{de:'steht und käut wieder',en:'stands chewing the cud',d:[8,13]},
@@ -236,10 +238,13 @@ function layout(p,cw){if(p.geo&&p.geo.cw===cw)return p.geo;const len=Math.max(..
 Z.draw=function(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=Z.t;c.imageSmoothingEnabled=false;c.drawImage(scene(W,H),0,0);
  const cw=W/3,fy=Math.round(H*.86);
  for(let i=0;i<3;i++){const p=Z.pens[i],cx=(i+.5)*cw;if(!p)continue;const G=p.geo,k=G.k,X=w=>Math.round(cx+w*k),pen=p.kind==='pen';
+  // ST20a: alles im eigenen Abteil zeichnen; Riesenhörner und Köpfe ragen nicht mehr über die Trennwand ins Nachbarabteil
+  const cl0=Math.round(i*cw)+6;if(ST20){c.save();c.beginPath();c.rect(cl0,0,Math.round((i+1)*cw)-6-cl0,H);c.clip();}
   gate(c,X(G.gate),fy,k,cl(1-(t-p.shake)*2,0,1),pen);hay(c,X(G.hay),fy,k,p.hay,p.seed);
   for(let j=p.cows.length-1;j>=0;j--){const an=p.cows[j],a=an.a,kk=k*(j?.94:1),px=Math.round(cx+(a.ox||0)*an.o.sz*kk),py=fy-(j?12:0);c.save();
    if(an.roll>.01){// Wälzen: Rollen um die Längsachse, im Bild ein Stauchen der Höhe; über die Mitte auf dem Rücken (Haltung Liegen kopfüber)
     let s=Math.cos(Math.PI*an.roll);if(Math.abs(s)<.3)s=s<0?-.3:.3;const off=an.o.hgt*.7*an.o.sz*kk;c.fillStyle='#1c140c50';c.beginPath();c.ellipse(px,py+1,40*an.o.sz*kk,4*kk,0,0,TAU);c.fill();
+    if(ST20&&s<0){c.beginPath();c.rect(0,0,W,py+1);c.clip();}// ST20a: auf dem Rücken stechen Hörner und Läufe nicht durch den Boden
     c.translate(px,py-(s<0?-s*off:0));c.scale(1,s);S.draw(c,a,0,0,kk,1,{time:t,noShadow:true});}
    else S.draw(c,a,px,py,kk,1,{time:t});c.restore();
    // Zunge beim Belecken, Bissen beim Wiederkäuen (nur in Seitenansicht, dort ist das Skelett ohne Drehung)
@@ -252,6 +257,7 @@ Z.draw=function(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=Z.t;c.i
    c.fillRect(Math.round(bx+Math.cos(w)*f.r*u),Math.round(by+f.y*u+Math.sin(w*1.7)*4*u),1,1);}
   for(const b of p.bits){c.fillStyle=b.c;c.fillRect(X(b.x),Math.round(fy+b.y*k),b.hair?1:3,b.hair?3:1);}
   for(const d of p.dust){const age=t-d.t0,al=cl(1-age/d.life,0,1)*.55;c.fillStyle=`rgba(196,170,120,${al.toFixed(3)})`;const r=d.r*(1+age*1.4)*k;c.beginPath();c.arc(X(d.x),Math.round(fy+d.y*k),r,0,TAU);c.fill();}
+  if(ST20)c.restore();
   const L=p.cows.map(ct=>ct.D.name).join(' & '),A=p.cows.map(ct=>ct.z.act?ACTS[ct.z.act].de:'wartet');p.label=[L,A.join(' · ')];}
  c.drawImage(front(W,H,Z.noBars),0,0);
  for(let i=0;i<3;i++){const p=Z.pens[i],cx=(i+.5)*cw;c.textAlign='center';if(!p){c.fillStyle='#b8a67e';c.font='12px system-ui';c.fillText('leer',cx,H/2);continue;}
