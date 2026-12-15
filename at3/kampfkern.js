@@ -339,6 +339,36 @@ function zuschnitt(c,cols,rows,cw,ch,ax,ay,halb,von){von=von||0;var d=c.getConte
  var k=halb?2:1,t=new G.OffscreenCanvas(w/k*cols,h/k*rows),g=t.getContext('2d');g.imageSmoothingEnabled=!!halb;g.imageSmoothingQuality='high';
  for(y=0;y<rows;y++)for(x=0;x<cols;x++){var sw=Math.min(w,cw-x0),sh=Math.min(h,ch-y0);g.drawImage(c,(von+x)*cw+x0,y*ch+y0,sw,sh,x*w/k,y*h/k,sw/k,sh/k)}
  return {bild:t.transferToImageBitmap(),cw:w/k,ch:h/k,ax:(ax-x0)/k,ay:(ay-y0)/k,n:cols,k:k,bytes:t.width*t.height*4}}
+// TH1 (TOTENHALLE_FAHRPLAN.md): Geister der Halle der Toten. Dieselbe 1.0-Figur wie ludusbild (stehend, mit Ausrüstung und fehlenden Körperteilen), einmal fertig eingefärbt:
+// art 'geist' = blau und durchscheinend, Umriss leuchtet, Füße lösen sich in Schwaden auf (3 Spalten = 3 Schwadenbilder), 'stein' = Statue (1 Spalte), 'echt' = unverändert (1 Spalte).
+// wunsch {gs:[{id, art, g | look | saat, zeug}] (höchstens 12)}: g = ganze 1.0-Daten; look = Momentaufnahme beim Tod wie hall.js ({appearance,height,weight,muscle,fat,missing,gear});
+// saat = erfundener Toter aus einer Zahl, zeug = [Waffe, Schild, [Rüstungsteile]]; nichts davon = grauer Geist ohne Gesicht. → {bilder:[{id, bild, cw, ch, ax, ay, n, bytes}|null …], ms}
+// Verbraucht keinen Spielzufall. Blick nach rechts, gespiegelt wird beim Zeichnen. Notausschalter ?th1=0 (die Halle fragt dann nicht).
+KK.geisterbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],sn=M.shieldNearOff,sm=M.skillMoves,W=LB.CW,H=LB.CH,AX=LB.AX,AY=LB.AY;
+ function stueck(k,d){return d?{id:'th-'+d,kind:k,def:d,q:1,material:'metal',durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0}:null}
+ function person(e){if(e.g)return JSON.parse(JSON.stringify(e.g));M.s.rng=((e.saat==null?1:e.saat)>>>0)||1;var L=e.look,g,C=G.crypto,ku='th-'+(((e.saat==null?1:e.saat)>>>0)||1);      // gleiche Saat = gleicher Toter: 1.0 leitet das Aussehen aus der Zufallskennung ab
+  if(C&&C.randomUUID)Object.defineProperty(C,'randomUUID',{value:function(){return ku},configurable:true});try{g=M.makeGladiator(0)}finally{if(C&&Object.prototype.hasOwnProperty.call(C,'randomUUID'))delete C.randomUUID}g.scars=[];
+  if(L){Object.assign(g.appearance,JSON.parse(JSON.stringify(L.appearance||{})));['height','weight','muscle','fat'].forEach(function(k){if(L[k]!=null)g[k]=L[k]});(L.missing||[]).forEach(function(k){if(g.body&&g.body[k])g.body[k].missing=true})}
+  else if(e.saat==null)Object.assign(g.appearance,{skin:'#9a8a78',shade:'#7d6f60',hair:'#3b3a35',cloth:'#5c5a52'});
+  var ge=L&&L.gear||{},z=e.zeug,ar={};if(z)(z[2]||[]).forEach(function(d){ar[d]=stueck('armor',d)});
+  g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.enemyGear={weapon:z?stueck('weapon',z[0]):ge.weapon||null,secondary:null,shield:z?stueck('shield',z[1]):ge.shield||null,armor:z?ar:ge.armor||{}};return g}
+ function farbe(l,r){var i=0;while(i<r.length-2&&l>r[i+1][0])i++;var a=r[i],b=r[i+1],u=Math.max(0,Math.min(1,(l-a[0])/(b[0]-a[0])));return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u]}
+ var BLAU=[[0,20,34,66],[70,58,100,160],[140,126,180,232],[235,232,247,255]],STEIN=[[0,40,39,36],[80,92,90,82],[160,150,147,134],[240,205,201,186]];
+ try{M.shieldNearOff=true;M.skillMoves=HINTEN;(w&&w.gs||[]).slice(0,12).forEach(function(e){if(!e||typeof G.OffscreenCanvas!=='function'){aus.push(null);return}
+  try{var g=person(e),c=new G.OffscreenCanvas(W,H),k=c.getContext('2d',{willReadFrequently:true}),art=e.art||'geist',n=art==='geist'?3:1,ohne=art!=='geist'&&art!=='stein'&&e.saat==null&&!e.g&&!e.look;
+   k.save();k.translate(AX,AY);M.renderLudusActors(k,[{g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'th-'+e.id,cool:0,x:0,y:0,a:0,state:'idle',moveSpeed:0,phase:0}]);k.restore();
+   var q=k.getImageData(0,0,W,H),d=q.data,t=new G.OffscreenCanvas(W*n,H),z=t.getContext('2d',{willReadFrequently:true}),o=z.createImageData(W*n,H),a=o.data,x,y,i,j,f,v;
+   if(art==='echt'&&!ohne)z.drawImage(c,0,0);
+   else{for(f=0;f<n;f++)for(y=0;y<H;y++)for(x=0;x<W;x++){var sx=x,h=AY-y,al=1;      // h = Höhe über dem Fuß
+     if(art==='geist'){if(h<-1)continue;if(h<20){var u=(20-h)/20;sx=x+Math.round(Math.sin(y*.55+f*2.09)*2.6*u);al=Math.pow(Math.max(0,h+1)/21,.8);v=((x*7+y*13+f*5)*2654435761>>>0)/4294967296;if(v<u*.62)continue}}
+     if(sx<0||sx>=W)continue;i=(y*W+sx)*4;j=(y*W*n+f*W+x)*4;
+     if(d[i+3]<60){if(art==='geist'&&h>6){var rand=(sx>0&&d[i-1]>150)||(sx<W-1&&d[i+7]>150)||(y>0&&d[i-W*4+3]>150)||(y<H-1&&d[i+W*4+3]>150);if(rand){a[j]=196;a[j+1]=228;a[j+2]=255;a[j+3]=Math.round(92*al)}}continue}
+     var l=d[i]*.3+d[i+1]*.59+d[i+2]*.11,r=farbe(l,art==='stein'?STEIN:BLAU),m=art==='stein'?.04:.14;
+     a[j]=r[0]*(1-m)+d[i]*m;a[j+1]=r[1]*(1-m)+d[i+1]*m;a[j+2]=r[2]*(1-m)+d[i+2]*m;a[j+3]=art==='stein'?d[i+3]:Math.round(196*al)}
+    z.putImageData(o,0,0)}
+   var b=zuschnitt(t,n,1,W,H,AX,AY,false,0);b.id=e.id;b.name=g.name;aus.push(b)}catch(err){aus.push(null);w.fehler=String(err&&err.message||err)}})}
+ finally{M.s.rng=rng;M.shieldNearOff=sn;M.skillMoves=sm}
+ return {bilder:aus,ms:(G.performance||Date).now()-t0,fehler:w&&w.fehler||''}};
 // Übungsstreifen für das Trainingsgelände: wunsch {gs:[{id, g, uebung, dir}] (höchstens 4)} → {bilder:[{id, uebung, dir, bild, cw, ch, ax, ay, k, n, treffer, dauer:[ms je Bild]}|null …], ms}.
 // uebung: hauen, bogen, armbrust, heben, druecken, klettern, balancieren, boxen (je 12 Bilder, eine Richtung: dir 0 rechts, 1 links) und sparren (4 Bilder, beide Richtungen in
 // zwei Zeilen). treffer = Nummer des Bilds, in dem der Schlag sitzt, der Schuss fliegt oder der Stein aufsetzt. Gezeichnet mit der 1.0-Figur (renderLudusActors); Hände, Füße
@@ -522,7 +552,7 @@ if(imWorker){
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
-  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:null;if(!f)return;
+  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
  var res=[];try{res=G.performance.getEntriesByType('resource');}catch(e){}
