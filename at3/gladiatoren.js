@@ -16,6 +16,9 @@
 // K0 Medicus (Thomas 18.11.2026: „Medicus als Gebäude“, Stufen und Kosten wie 1.0, keine Automatik): fester Platz md (erstes begehbares Feld ab 3 Felder
 // westlich des Startplatzes, nicht auf Marktstand oder Arena). Befehl glaBehandle {pid, gv, tier 1–3, kosten, g, hp, ruht}: Das Spiel lässt den Kampfkern
 // die Behandlung wie 1.0 rechnen (KK.behandle: unverändertes treat() aus data.js, Kosten medicalCost) und schickt das Ergebnis; hier nur Gold, Datenstand, Übernahme.
+// UG5a Klassenwahl (UNTERGRUND_FAHRPLAN.md): Befehl glaKlasse {pid, klasse:'Soldat'|'Fernkämpfer'|'Assassine'} wie 1.0 setClass (scout.js): nur g.role ändert sich, unpassende
+// Ausrüstung geht in die Waffenkammer (ausruestung.js ablegen), neue gibt der Verwalter zur nächsten Spielstunde aus. Quittung a.klq {n, id, klasse, ok, grund, ab} nur im Speicher,
+// in der Meldung als kl; nicht in a.meld, weil Marktkarte und Tagesbericht dort Käufe lesen. Notausschalter ?ug5a=0 oder ?ug=0.
 // Kerne: nur Weltkern; Kosten je Tick ein Vergleich, alles andere nur bei einem Befehl oder einmal je Spieltag. Hängt nicht von der Weltgröße ab.
 (function(root){
 'use strict';
@@ -149,6 +152,17 @@ function ohne(z){var g=z.per,L=[];if(!g)return L;for(var i=0;i<g.p.length;i++)if
 function heil(z){var a=z.gla;if(!a||!a.platz||a.hl<0)return null;var d=tag(z);if(a.hl>=d)return null;var r={tag:d,tage:Math.min(HEIL_MAX,d-a.hl)},L=LB(z);if(L&&L.heilung(z))r.spital=1;return r}      // B4: Infirmary
 function braucht(z){var a=z.gla;if(!a||!a.platz)return null;var d=tag(z),n=ohne(z).length;if(a.tag===d&&!n)return null;return{tag:d,lot:a.tag===d?0:LOT,start:n}}
 
+var KLASSEN=['Soldat','Fernkämpfer','Assassine'],KL_AUS=/[?&](ug5a|ug)=0\b/.test(root.location&&root.location.search||''),KL_MORGEN=1200,KL_VOR=600;      // UG5a; Fristen wie ausruestung.js MORGEN, VOR_KAMPF
+// Gesperrt, solange Kampf oder Heilung mit einer Kopie rechnen: ihr Ergebnis würde die neue Klasse überschreiben oder verfallen
+function klasse(z,a,w){var p=a.per[w.pid],T=a.ar&&a.ar.termin,n=0,grund='';
+ if(KL_AUS)grund='off';else if(!p||!p.g||p.g.dead)grund='gone';else if((p.g.role||'Soldat')===w.klasse)grund='same';
+ else if((ANG()&&ANG().weg(z,w.pid))||(FA()&&FA().weg(z,w.pid))||(z.prk&&z.prk.tu&&TU()&&TU().weg(z,w.pid)))grund='away';
+ else if(T&&T.ids.indexOf(w.pid)>=0&&z.tick>=T.tag*TAG+TAG/2-KL_VOR)grund='fight';
+ else if(a.hl>=0&&a.hl<tag(z)&&z.tick%TAG<KL_MORGEN)grund='medicus';
+ else if((n=p.g.enemyGear?RUE()?RUE().ablegen(z,a,w.pid,w.klasse):-1:0)<0)grund='no_armoury';
+ if(!grund){p.g.role=w.klasse;p.gv=(p.gv|0)+1}
+ a.klq={n:((a.klq&&a.klq.n)|0)+1,id:w.pid,klasse:w.klasse,ok:grund?0:1,grund:grund,ab:grund?0:n};a.zaehler++}
+
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
 var ARTEN={
  gladiatoren:function(w){return !!w&&w.an===1},
@@ -166,6 +180,7 @@ var ARTEN={
  hundVerkauf:function(w){return !!HF()&&!!HF().ARTEN.hundVerkauf&&HF().ARTEN.hundVerkauf(w)},      // N10c2b2b: Rabies kauft Hunde an
  wfFalle:function(w){return !!WF()&&WF().ARTEN.wfFalle(w)},wfAuto:function(w){return !!WF()&&WF().ARTEN.wfAuto(w)},wfVerkauf:function(w){return !!WF()&&WF().ARTEN.wfVerkauf(w)},bmErgebnis:function(w){return !!BMS()&&BMS().ARTEN.bmErgebnis(w)},      // T3c
       // T3a
+ glaKlasse:function(w){return !!w&&w.pid===Math.floor(w.pid)&&w.pid>=1&&KLASSEN.indexOf(w.klasse)>=0},      // UG5a
  ruestStufe:function(w){return !!RUE()&&RUE().ARTEN.ruestStufe(w)},ruestMarkt:function(w){return !!RUE()&&RUE().ARTEN.ruestMarkt(w)},      // B6
  glaMut:function(w){return !!VZM()&&VZM().ARTEN.glaMut(w)},      // N15e4c: Mutmacher
  hatz:function(w){return !!HZ()&&HZ().ARTEN.hatz(w)},hatzErgebnis:function(w){return !!HZ()&&HZ().ARTEN.hatzErgebnis(w)},      // N10c2b1
@@ -200,6 +215,7 @@ function befehl(z,art,w){
   if(!z.bau)z.bau=BAU().neu();if(z.bau.gold<w.kosten){melde(a,{tick:z.tick,med:1,ok:0,grund:'no_gold',id:w.pid,kosten:w.kosten});return}
   z.bau.gold-=w.kosten;z.bau.zaehler++;p.g=JSON.parse(JSON.stringify(w.g));p.hp=w.hp;p.ruht=w.ruht;p.gv=w.gv+1;
   melde(a,{tick:z.tick,med:1,ok:1,id:w.pid,name:p.g.name,tier:w.tier,kosten:w.kosten});return}
+ if(art==='glaKlasse'){klasse(z,a,w);return}      // UG5a
  if(art==='glaMut'){if(VZM())VZM().befehl(z,art,w);return}      // N15e4c
  if(art==='glaRekrut'){rekrut(z,a,w);return}      // N10d3b
  if(art==='glaKauf'){var zi=w.i-LOT,ze=zi>=0&&a.zl?a.zl[zi]:null,k=zi>=0?ze&&ze.r:a.lot[w.i];      // B4: ab LOT die Zellen
@@ -226,10 +242,10 @@ function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=
 
 // ── An das Spiel: kleine Übersicht (keine vollen 1.0-Daten), nur bei einer Änderung (zaehler) ──
 function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
- talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
+ klasse:g.role||'Soldat',talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
 function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
  return{wf:WF()?WF().kurz(z):null,zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],ludus:ludMeld(z),      /* LB7a */medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,zwinger:a.zg&&!ZG_AUS?{x:a.zg[0],y:a.zg[1],tor:zgTor(a)}:null,zw:z.dwi&&z.dwi.zw?z.dwi.zw.map(function(e){return e.slice()}):null,wseed:z.wg?z.wg.seed>>>0:0,ang:ANG()?ANG().kurz(z):null,fa:FA()?FA().kurz(z):null,tu:z.prk&&TU()?TU().kurz(z):null,      /* N18c4 */hz:HZ()?HZ().kurz(z):null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
-  lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null}}
+  lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),kl:a.klq||null,orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null}}
 // Volle 1.0-Daten einer Person oder eines Kandidaten (G9c2 Karte, G9d Kampf); nur auf Nachfrage
 function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.angriff)return ANG()?ANG().daten(z,String(wo.angriff)):null;if(wo.fremd)return FA()?FA().daten(z,String(wo.fremd)):null;if(wo.turnier)return TU()?TU().daten(z,String(wo.turnier)):null;      /* N18c4 */if(wo.hatz)return HZ()?HZ().daten(z,String(wo.hatz)):null;if(wo.fang)return HF()?HF().daten(z):null;if(wo.wf)return WF()?WF().daten(z):null;if(wo.bm)return BMS()?BMS().daten(z):null;      // T3c
       // T3a
@@ -240,7 +256,7 @@ function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.angriff)return ANG()?AN
  var r=wo.person!=null?a.per[wo.person]:a.tag===tag(z)?(wo.i>=LOT?(a.zl&&a.zl[wo.i-LOT]||{}).r:a.lot[wo.i]):null;return r?JSON.parse(JSON.stringify(r)):null}
 
 function abdruck(a,f){f(a.platz?1:0);f(a.mx);f(a.my);f(a.tag);f(a.frage);f(a.verkauft);f(a.orte.length);
- var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0);if(r.vz&&VZM())VZM().abdruck(r,f)});f(a.hl)
+ var ids=Object.keys(a.per).map(Number).sort(function(x,y){return x-y});f(ids.length);ids.forEach(function(id){f(id);var r=a.per[id];f(r.her?r.her.ortId:-1);f(r.geb?r.geb.ortId:-1);f(r.gv|0);f(r.hp==null?100:r.hp);f(r.ruht|0);var kl=KLASSEN.indexOf(r.g&&r.g.role);if(kl>0)f(-5100-kl);if(r.vz&&VZM())VZM().abdruck(r,f)});f(a.hl)
  a.lot.forEach(function(r){f(r?(r.her?r.her.ortId:-1)+1:0)});if(a.zl&&a.zl.length)a.zl.forEach(function(e){f(e?e.bis:-1);f(e&&e.r.her?e.r.her.ortId:-1)});AR().abdruck(a.ar,f);if(a.md){f(a.md[0]);f(a.md[1])}if(a.bh){f(a.bh[0]);f(a.bh[1]);if(a.bhs)f(1)}if(a.zg){f(a.zg[0]);f(a.zg[1])}if(a.lud)a.lud.forEach(f);if(a.ang&&ANG())ANG().abdruck(a.ang,f);if(a.fa&&FA())FA().abdruck(a.fa,f);if(a.hz&&HZ())HZ().abdruck(a.hz,f);if(a.fang&&HF())HF().abdruck(a.fang,f);if(a.wf&&WF())WF().abdruck(a.wf,f);if(a.bst&&BMS())BMS().abdruck(a.bst,f);      // T3a
 if(a.rue&&RUE())RUE().abdruck(a.rue,f)}      // N10b2: nur mit Angriff      // K0: Medicus; N12f2c: Bauhütte
 function stand(a){var r={format:STAND,zaehler:a.zaehler,mx:a.mx,my:a.my,orte:a.orte.map(function(o){return o.slice()}),tag:a.tag,frage:a.frage,lot:a.lot.slice(),per:Object.assign({},a.per),verkauft:a.verkauft,
@@ -260,7 +276,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.orte)||!Array.isA
   zg:Array.isArray(d.zg)&&d.zg.length===2&&d.zg.every(function(v){return v===Math.floor(v)&&v>=0})?d.zg.slice():null,zgv:0,
   lud:Array.isArray(d.lud)&&d.lud.length===5&&d.lud.every(function(v){return v===Math.floor(v)&&v>=0&&v<2147483647})&&d.lud[0]<WX&&d.lud[1]<307200&&d.lud[3]<2?d.lud.slice():null}}      // LB7a: ohne lud = Lage wird einmal gesucht      // N10c2b2a: ohne zg = Zwinger entsteht von selbst      // N12f2c: ohne bh = Bauhütte entsteht von selbst      // K0: ohne md = Medicus entsteht von selbst      // G9d3: ohne hl = ab dem nächsten Tag
 
-var GL={ludLage:ludLage,ludTor:ludTor,LB7:LB7,MED_MAX:MED_MAX,STAND:STAND,HEIL_MAX:HEIL_MAX,heil:heil,PREIS:PREIS,LOT:LOT,ORTE:ORTE,GLEICH:GLEICH,ARTEN:ARTEN,start:start,schritt:schritt,befehl:befehl,braucht:braucht,meld:meld,daten:daten,
+var GL={KLASSEN:KLASSEN,ludLage:ludLage,ludTor:ludTor,LB7:LB7,MED_MAX:MED_MAX,STAND:STAND,HEIL_MAX:HEIL_MAX,heil:heil,PREIS:PREIS,LOT:LOT,ORTE:ORTE,GLEICH:GLEICH,ARTEN:ARTEN,start:start,schritt:schritt,befehl:befehl,braucht:braucht,meld:meld,daten:daten,
  abdruck:abdruck,stand:stand,rekrut:rekrut,ausStand:ausStand,orteUm:orteUm,istG:istG,MAX_G:MAX_G,zgTor:zgTor,ZG_W:ZG_W,ZG_H:ZG_H,BH_RAUM:BH_RAUM,bhRaum:bhRaum,aus:function(v){if(v!=null)BH_AUS=!!v;return BH_AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=GL;else root.AT3GLAD=GL;
 })(typeof self!=='undefined'?self:this);

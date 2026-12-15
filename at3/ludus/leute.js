@@ -244,7 +244,8 @@ function ausweichen(dt){var A=SA,i;A.length=0;for(i=0;i<FA.length;i++)if(FA[i].s
 function tun(f){var l=f.l;if(!l)return 'is around.';return (f.mode==='weg'?HIN:HIER)[l.tat]||'is around.'}
 function karte(f){var el=D.querySelector('#ludus4 .l4karte');if(!el)return;var z=f.z||{},hp=z.hp==null?100:z.hp,vn=String(f.name).split(' ')[0];
  el.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+esc(f.name)+'</b><br><span class="leise">'+(z.alter?'Age '+(z.alter|0)+' · ':'')+'Health '+Math.round(hp)+'%'+(z.ruht?' · bedridden':'')+'</span>'+
-  '<p>'+esc(vn)+' '+esc(tun(f))+'</p>';el.hidden=false;el.dataset.id='';M.karte=f.id}
+  '<p>'+esc(vn)+' '+esc(tun(f))+'</p>';el.hidden=false;el.dataset.id='';M.karte=f.id;
+ if(root.dispatchEvent)root.dispatchEvent(new CustomEvent('ludus4:gladiator',{detail:{id:f.id,karte:el}}))}   // UG5a: andere Schritte hängen Zeilen an (tippen.js)
 
 // ── Schleife ──
 function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)),lang=t-tLetzt>5;tLetzt=t;uhrT=t;var seed=SEEDV;

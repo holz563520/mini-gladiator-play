@@ -1,0 +1,44 @@
+{
+ "_info": "UG5a Klassenwahl auf der Gladiatorkarte (UNTERGRUND_FAHRPLAN.md, at3/klassenwahl.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0.",
+ "klasse": "Class:",
+ "aendern": "Change",
+ "lassen": "Leave him be",
+ "frage": "What should {n} die as?",
+ "hinweis": "He keeps his skills, scars and opinions. Unsuitable gear goes to the armoury.",
+ "wert": "Now {a}, could reach {b}",
+ "beste": "suits him best",
+ "ab": "{n} things went to the armoury.",
+ "ab1": "One thing went to the armoury.",
+ "klassen": {
+  "Soldat": {
+   "name": "Soldier",
+   "text": "Stands in front and gets hit first. Any melee weapon, shield, metal armour.",
+   "danke": ["He moves to the front. Somebody has to be first.", "He salutes. It is the last time he looks this clean.", "He asked for a bigger shield. He got a smaller widow’s fund."]
+  },
+  "Fernkämpfer": {
+   "name": "Marksman",
+   "text": "Keeps his distance from danger and from friends. Bow or crossbow, leather, no shield.",
+   "danke": ["He closes one eye. The wrong one, but he closes it.", "He always preferred to kill people he can’t smell.", "Everyone else has started walking behind him."]
+  },
+  "Assassine": {
+   "name": "Assassin",
+   "text": "Comes from behind, leaves the same way. Gladius, reinforced armour.",
+   "danke": ["He nods and is gone. So is your purse.", "He practises on the cook. The soup is quiet today.", "Honour was holding him back anyway."]
+  }
+ },
+ "neu": {
+  "Soldat": "The steward hands him what is in the armoury within the hour.",
+  "Fernkämpfer": "The steward hands him a bow within the hour, if the armoury has one. Orontes sells them.",
+  "Assassine": "The steward hands him what is in the armoury within the hour."
+ },
+ "nein": {
+  "same": "He already is one. He was hoping you’d noticed.",
+  "gone": "He is no longer available. For anything.",
+  "off": "Classes are fixed today. Blame the guild.",
+  "away": "He is on the road. Shout all you like.",
+  "fight": "His fight is about to start. Dying in a new job is bad luck.",
+  "medicus": "The Medicus is on his morning round. Ask again once the screaming stops.",
+  "no_armoury": "There is no steward in the armoury yet to take his gear. He won’t just drop it. He has seen who lives here.",
+  "zeit": "No answer from the yard. If the game is paused, let it run and try again."
+ }
+}

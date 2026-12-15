@@ -71,6 +71,20 @@ function ausgeben(z,a,r){var id,neuG=false,T=a.ar&&a.ar.termin,sperr=T&&z.tick>=
  while(r.ka.length>KAMMER){var s=r.ka.pop(),v=verkaufswert(s);z.bau.gold+=v;z.bau.zaehler++;r.erl+=v;neuG=true}
  if(neuG)a.zaehler++}
 function tragend(g){var L=[];for(var w=0;w<NW;w++){var h=hat(g,w);if(h&&h.def===TEILE[w][0][2]&&!istBog(h))L.push([w,h.q])}return L}
+// UG5a Klassenwechsel (UNTERGRUND_FAHRPLAN.md): Tragregeln wie 1.0 data.js (allowedRanged, allowedMelee, allowedShield, allowedArmor; die Wurfwaffenhand prüft 1.0 nur bei Fernwaffen).
+var FERN=['bow','crossbow','javelin','throwaxe','net'],DARF_FERN={'Fernkämpfer':['bow','crossbow'],Soldat:['net'],Assassine:['javelin','throwaxe']},DARF_NAH={'Fernkämpfer':['dagger'],Assassine:['short','gladius','axe']};
+function passt(R,platz,i){if(!i)return true;if(platz==='weapon')return FERN.indexOf(i.def)<0||(DARF_FERN[R]||[]).indexOf(i.def)>=0;if(platz==='secondary')return !DARF_NAH[R]||DARF_NAH[R].indexOf(i.def)>=0;
+ if(platz==='shield')return R!=='Fernkämpfer';return !MAT[R]||(i.material||'leather')===MAT[R]}
+// Nimmt ab, was zur Klasse R nicht passt, und legt es in die Waffenkammer (Bogner-Stücke in ihren Vorrat). Gibt die Zahl der Waren zurück, -1 = kein Platz dafür (dann ändert
+// sich nichts). Beinschienen zählen als ein Paar wie beim Anlegen. Die Merklisten für Tote werden gleich nachgeführt, sonst käme beim Tod etwas doppelt zurück.
+function ablegen(z,a,id,R){var g=a.per[id].g,e=g.enemyGear,r=a.rue,weg=[],L=[],w,t;if(!e)return 0;
+ ['weapon','secondary','shield'].forEach(function(p){if(!passt(R,p,e[p]))weg.push([e,p])});for(t in e.armor||{})if(!passt(R,t,e.armor[t]))weg.push([e.armor,t]);
+ if(!weg.length)return 0;if(AUS||!r)return -1;
+ for(var n=0;n<weg.length;n++){var i=weg[n][0][weg[n][1]];if(istBog(i)){L.push(i);continue}
+  for(w=0;w<NW;w++)if(TEILE[w].some(function(x){return x[0]===weg[n][1]&&x[2]===i.def}))break;if(w===NW||!G(i.q,0,2))return -1;
+  if(!L.some(function(k){return k[0]===w}))L.push([w,i.q,zustand(i)])}
+ weg.forEach(function(x){if(x[0]===e)e[x[1]]=null;else delete x[0][x[1]]});L.forEach(function(k){if(Array.isArray(k))einlagern(r,k);else bogZurueck(r,k)});
+ r.per[id]=tragend(g);if(r.bo)bogMerk(a,r);return L.length}
 // Bedarf je Ware: [fehlt, verbesserbar]; gibt die Einkaufsliste in der Reihenfolge der Wichtigkeit zurück (erst Waffen für alle, dann Schild, Helm …)
 function bedarf(z,a,r,q){var L=[],frei=r.ka.map(function(k){return k.slice()}).concat((r.bo||[]).map(function(k){return[7,k[1],k[3]]})),P=leute(z,a);r.f.forEach(function(f){f.l.forEach(function(k){frei.push(k.slice())})});
  P.forEach(function(l){satz(l.p.g).forEach(function(w,rang){var h=hat(l.p.g,w);if(h&&h.q>=q)return;
@@ -169,7 +183,7 @@ function ausStand(d){if(!d||d.format!==STAND||!G(d.s,0,3)||!G(d.tag,-1,M31)||!G(
  if(Array.isArray(d.kq)&&G(d.knr,1,M31)){r.knr=d.knr;r.kq=d.kq.slice(-MAX_KQ).filter(function(q){return Array.isArray(q)&&q.length===4})}
  bogStand(d,r);
  return r}
-var RU={WAREN:WAREN,PREIS:PREIS,GP:GP,PR_N:PR_N,NW:NW,ANTEIL:ANTEIL,KAMMER:KAMMER,ARTEN:ARTEN,neu:neu,schritt:schritt,BOG:BOG,BOG_MAX:BOG_MAX,bogKauf:bogKauf,bogAus:bogAus,bogMerk:bogMerk,istBog:istBog,befehl:befehl,satz:satz,hat:hat,stuecke:stuecke,bedarf:bedarf,planen:planen,kurz:kurz,ohne:ohne,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand,
+var RU={WAREN:WAREN,PREIS:PREIS,GP:GP,PR_N:PR_N,NW:NW,ANTEIL:ANTEIL,KAMMER:KAMMER,ARTEN:ARTEN,neu:neu,schritt:schritt,BOG:BOG,BOG_MAX:BOG_MAX,bogKauf:bogKauf,bogAus:bogAus,bogMerk:bogMerk,istBog:istBog,befehl:befehl,satz:satz,hat:hat,passt:passt,ablegen:ablegen,stuecke:stuecke,bedarf:bedarf,planen:planen,kurz:kurz,ohne:ohne,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand,
  get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RU;else root.AT3RUEST=RU;
 })(typeof self!=='undefined'?self:this);

@@ -142,7 +142,13 @@ if(D&&D.head&&!D.getElementById('sf8Css')){var st=D.createElement('style');st.id
  st.textContent='#ludus4 .sf8liste{max-height:34vh;overflow:auto;margin:4px 0}#ludus4 .sf8gl{display:flex;justify-content:space-between;gap:8px;width:100%;font:inherit;text-align:left;background:none;border:0;border-bottom:1px dotted var(--rand);color:var(--tinte);padding:6px 2px;min-height:36px;cursor:pointer}#ludus4 .sf8gl:hover{background:var(--papier2)}';
  D.head.appendChild(st)}
 
-if(root.addEventListener){root.addEventListener('ludus4:tap',beiTap);root.addEventListener('ludus4:unten',beiUnten)}
+// ── UG5a (UNTERGRUND_FAHRPLAN.md): Klassenwahl auf der Gladiatorkarte (../klassenwahl.js, erst beim ersten Antippen eines Gladiators geladen). Notausschalter ?ug5a=0, ?ug=0 ──
+var KLW=null,KLW_AUS=/[?&](ug5a|ug)=0\b/.test(root.location&&root.location.search||'');
+function klassenwahl(){if(root.AT3KLASSE)return Promise.resolve(root.AT3KLASSE);return KLW||(KLW=new Promise(function(ok,no){var s=D.createElement('script'),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1];
+ s.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'../klassenwahl.js'+(v?'?v='+v:'');s.onload=function(){ok(root.AT3KLASSE)};s.onerror=function(){KLW=null;s.remove();no(new Error('klassenwahl.js'))};D.head.appendChild(s)}))}
+function beiGladiator(e){var d=e.detail;if(KLW_AUS||!d||!S()||!S().glad)return;klassenwahl().then(function(W){if(W)W.zeile(d.id,d.karte)}).catch(function(x){if(root.console)console.warn('UG5a:',x)})}
+
+if(root.addEventListener){root.addEventListener('ludus4:gladiator',beiGladiator);root.addEventListener('ludus4:tap',beiTap);root.addEventListener('ludus4:unten',beiUnten)}
 laden();
 root.L4TIPPEN={TUTORIALS:TUTORIALS,texte:function(j){if(j)TX=j;return TX},teileVon:teileVon,leuchten:leuchten,karte:karte,oeffner:oeffner,gladiatoren:gladiatoren,
  blasen:function(){var a=[];for(var k in BLASEN)a.push({wo:k,rect:BLASEN[k].rect,text:BLASEN[k].text});return a},glanz:function(){return GLANZ.slice()},stat:stat};
