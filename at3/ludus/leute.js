@@ -19,6 +19,9 @@
 //   Für das Trainingsgelände: L4LEUTE.uebung(id, uebung, dir) → Übungsstreifen {bild, cw, ch, ax, ay, k, n, treffer, dauer} oder null, solange er lädt oder GR.uebung erreicht ist
 //   (bei jedem Takt fragen, wer 20 s nicht fragt, wird freigegeben); uebungFrei(id); nahe([ids]) = wer unten der Bildmitte am nächsten ist (etwa 2× je Sekunde melden, oben steht
 //   die eigene Schleife dann still); male(g, b, col, row, x, y) zeichnet jeden Streifen im richtigen Maßstab; speicher(). Notausschalter ?ug0=0 (oder ?ug=0): Streifen wie vorher.
+// UG7: L4LEUTE.glocke = die Drillglocke im Trainingsgelände (geläutet wird in unten/keller-tafel.js): laeuten() ruft alle mit Gesundheit ab 50 in den Trainingskeller, für einen Abschnitt
+//   (45 Spielminuten, mindestens 90 echte Sekunden, sonst käme bei normalem Tempo kaum jemand an), aus() schickt sie zurück; nr() = laufende Nummer des Rufs oder 0, slot() = Abschnitt des Läutens,
+//   ruft(z) = gilt der Ruf für diesen Zustand. Nur Anzeige: plan.js und das Lernen im Weltkern bleiben unverändert, nichts wird gespeichert.
 // Notausschalter ?sf5=0. Für Werkzeuge: L4LEUTE.probe({n, seed, hp(i), g(g, i) ändert die Figur}) (würfelt n 1.0-Gladiatoren im Kampfkern, Uhr aus der Echtzeit oder L4LEUTE.uhr(fn)), L4LEUTE.liste(), L4LEUTE.mess.
 (function(root){
 'use strict';
@@ -252,8 +255,8 @@ function karte(f){var el=D.querySelector('#ludus4 .l4karte');if(!el)return;var z
 
 // ── Schleife ──
 function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)),lang=t-tLetzt>5;tLetzt=t;uhrT=t;var seed=SEEDV;
- if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var neu=q.per!==quelleAlt?abgleichen(q):false;quelleAlt=q.per;var slot=Math.floor(q.uhr/45);
-  if(neu||slot!==slotAlt||lang){slotAlt=slot;var R=root.L4PLAN.alle(seed,liste,q.uhr);
+ if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var neu=q.per!==quelleAlt?abgleichen(q):false;quelleAlt=q.per;var slot=Math.floor(q.uhr/45),ruf=rufNr();
+  if(neu||slot!==slotAlt||ruf!==rufAlt||lang){slotAlt=slot;rufAlt=ruf;var R=root.L4PLAN.alle(seed,liste,q.uhr);if(ruf)rufen(R);
    F.forEach(function(f,n){var l=R[n];if(!l)return;var key=l.tat+'|'+(l.ziel||'')+'|'+(l.platz?l.platz.join(','):'')+'|'+(l.paar||'');
     if(key!==f.planKey||f.mode==='neu'||lang){var schlendernWeiter=!lang&&f.l&&f.l.tat==='schlendern'&&l.tat==='schlendern'&&f.mode==='weg';f.planKey=key;if(schlendernWeiter){f.l=l;return}ziehe(f,l,seed,lang||f.mode==='neu')}else{f.l.slot=l.slot;f.l.gp=l.gp;f.l.gs=l.gs;f.l.gk=l.gk;f.l.wo=l.wo;if(l.seite!=null&&l.seite!==f.l.seite){f.l.seite=l.seite;if(f.mode==='da')ausrichten(f)}}})}
   if(UG0)sparrer();if(L4.laeuft())laden(q)}
@@ -265,6 +268,14 @@ function wecken(){if(raf)return;if(!root.L4PLAN||!L4.laeuft||!L4.laeuft()){setTi
 function start(){bereit=true;ERSATZ=ersatz();blasenAnlegen();tLetzt=-1e9;
  if(!root.AT3GANG&&!D.getElementById('l4Gang')){var s=D.createElement('script');s.id='l4Gang';s.src=BASIS+'../gang.js'+(V?'?v='+V:'');D.head.appendChild(s)}}
 setTimeout(wecken,0);
+
+// ── Drillglocke (UG7) ──
+var RUF={nr:0,an:false,uhr:0,t:0,seed:0},RUF_DAUER=45,RUF_MIN=90000,rufAlt=0;
+function rufNr(){if(!RUF.an)return 0;var q=quelle(),um=q?q.uhr-RUF.uhr:-1;if(!q||(q.seed|0)!==RUF.seed||um<0||um>=RUF_DAUER&&jetzt()-RUF.t>=GLOCKE.MIN)RUF.an=false;return RUF.an?RUF.nr:0}
+function ruft(z){return !(z&&(z.ruht||z.hp!=null&&z.hp<50))}
+var GLOCKE={DAUER:RUF_DAUER,MIN:RUF_MIN,nr:rufNr,ruft:ruft,slot:function(){return Math.floor(RUF.uhr/45)},aus:function(){RUF.an=false},
+ laeuten:function(){var q=quelle(),n=0,id;if(!q||rufNr())return 0;for(id in q.per)if(ruft(q.per[id]))n++;if(n){RUF.nr++;RUF.an=true;RUF.uhr=q.uhr;RUF.t=jetzt();RUF.seed=q.seed|0}return n}};
+function rufen(R){for(var i=0;i<liste.length;i++){var l=R[liste[i].id];if(l&&l.tat!=='keller'&&ruft(liste[i].z))R[liste[i].id]={tat:'keller',ziel:'training-cellar',drinnen:true,ga:l.ga,pz:l.pz,gm:l.gm,bis:l.bis,slot:l.slot,ruf:true}}}
 
 // ── Für Werkzeuge und Tests ──
 root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
@@ -278,7 +289,7 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  liste:function(){var a=[];F.forEach(function(f){a.push({id:f.id,name:f.name,x:Math.round(f.x),fy:Math.round(f.fy),xf:f.x,fyf:f.fy,mode:f.mode,sicht:f.sicht,tat:f.l&&f.l.tat,platz:f.l&&f.l.platz,col:f.col,row:f.row,bild:!!f.b,lift:f.lift,figId:f.fig.id,
   weg:f.px?f.px.map(function(x,i){return[Math.round(x),Math.round(f.py[i])]}):null})});return a},
  karte:function(id){var f=F.get(id);if(f)karte(f)},
- bild:function(id){var f=F.get(id);return f?f.b:null},quelle:quelle,      // quelle: UG3a (unten läuft die Uhr weiter, während diese Schleife steht)
+ bild:function(id){var f=F.get(id);return f?f.b:null},quelle:quelle,glocke:GLOCKE,      // quelle: UG3a (unten läuft die Uhr weiter, während diese Schleife steht)
  uebung:uebung,uebungFrei:uebungFrei,male:malen,speicher:speicher,GRENZE:GR,ug0:UG0,
  nahe:function(ids){var ix={},q=quelle();(ids||[]).forEach(function(id,i){ix[id]=i});NAH={ix:ix,t:jetzt()};if(q&&UG0)laden(q)},
  gespraeche:function(){var a=[];gespr.forEach(function(G,k){a.push({paar:k,a:G.a.id,b:G.b.id,wo:G.wo,pool:G.pool,zeile:G.z,n:G.n,letzt:G.letzt||null})});return{paare:a,zaehl:JSON.parse(JSON.stringify(zaehl)),quelle:root.L4GESPRAECHE?'gespraeche.js':'alt'}},
