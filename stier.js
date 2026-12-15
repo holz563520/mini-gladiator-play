@@ -40,7 +40,9 @@ const kampfOf=wmean(KAMPF),zugOf=wmean(ZUG);
 const SKULLS=[45,61,70,80],YOKES=[62,70,76,82];
 const skullsOf=soll=>1+SKULLS.filter(x=>soll>=x).length,yokesOf=soll=>1+YOKES.filter(x=>soll>=x).length;
 // Vom Stier zum Ochsen: feste Verschiebung. Wildrinder und Urzeitrinder (wild) bekommen nur +10 Folgsamkeit.
-const OX={wild:-25,mut:-15,horn:-5,tempo:-5,folg:30,ausdauer:10,zug:5},OX_WILD_FOLG=10,OX_SIZE=1.05,OX_HORN=1.15;
+// ST19 (15.12.2026, Vorschlag): Ochse mit weniger Kraft (−15) und Zugkraft −5 statt +5, damit der Stier mehr anreißt und der Ochse über die Folgsamkeit und Ausdauer gewinnt.
+const ST19_OFF=(()=>{try{return new URLSearchParams(location.search).get('stierST19')==='0';}catch{return false;}})();STIER.ST19_OFF=ST19_OFF;
+const OX=ST19_OFF?{wild:-25,mut:-15,horn:-5,tempo:-5,folg:30,ausdauer:10,zug:5}:{wild:-25,mut:-15,horn:-5,tempo:-5,folg:30,ausdauer:10,zug:-5,kraft:-15},OX_WILD_FOLG=10,OX_SIZE=1.05,OX_HORN=1.15;
 
 // ---------------------------------------------------------------- Rassen (aus STIER_SORTEN.md, Reihenfolge wie dort)
 // [Kennung, englischer Name, Bauart, kg, Schulterhöhe cm, Hornlänge cm, Spannweite cm, acht Kampfwerte K H R T A Z W M, vier Zugwerte Zk F S N,
@@ -155,10 +157,22 @@ const OX_SHAPE={crest:.28,neckW:.84,bulk:.96,chest:.96,dewlap:1.15,hornLen:OX_HO
 const OX_SHAPE_BY={maremmana:{hornFwd:.05,hornUp:1,hornOut:.3,hornLyr:.85,hornThick:1.25},
  highland:{hornFwd:.05,hornUp:.95,hornOut:.25,hornLyr:.45,hornThick:1.15}};// ST15: Hochlandrind-Stier waagerecht nach vorn, Ochse weit und aufgeschwungen
 const werteOf=(w,form,wild)=>{if(form!=='ox')return {...w};const v={...w};for(const k in OX)v[k]=cl(v[k]+(k==='folg'&&wild?OX_WILD_FOLG:OX[k]),1,100);return v;};
+// ST19 Einmessen (15.12.2026, Vorschlag nach Regel 11, Empfehlung ohne Rückfrage, Muster Bär B28 und Katze KA25). Zielstufe: ein frischer Stier der Klasse ☠k
+// schlägt k talentierte Gladiatoren (Stufe 2, Leder, Gladius) in etwa der Hälfte der Kämpfe (Gladiatorwert GE zwischen k−0,5 und k+0,5, Unentschieden halb).
+// Der Ochse kämpft mit Ausgleich OX_BAL (rund einen Kopf schwächer, wie im Fahrplan). Joche nach gemessener Tagesstrecke des Ochsenpaars auf der Teststrecke
+// (voller Karren 1000 kg, Feldweg, 3 % Steigung, 8 h; Grenzen 10/14/18/22 km), yokesBull ebenso für das Stierpaar. Tabelle: STIER_SORTEN.md, „Einmessen (ST19)“.
+// Die Tabellenklassen bleiben als skulls0/yokes0 erhalten. Notausschalter ?stierST19=0.
+const ST19_SKULLS=ST19_OFF?{}:{camargue:2,kangayam:2,lidia:3,hungrey:2,maremmana:2,chianina:3,watusi:2,longhorn:2,minizebu:1,brahman:2,yak:2,highland:2,waterbuffalo:2,cape:3,wisent:2,bison:3,gaur:4,aurochs:4,latifrons:5,pelorovis:5};
+const ST19_SKULLS_OX=ST19_OFF?{}:{camargue:2,kangayam:2,lidia:2,hungrey:2,maremmana:2,chianina:2,watusi:2,longhorn:2,minizebu:1,brahman:2,yak:2,highland:2,waterbuffalo:2,cape:2,wisent:2,bison:2,gaur:2,aurochs:3,latifrons:4,pelorovis:3};
+const ST19_YOKES=ST19_OFF?{}:{camargue:1,kangayam:3,lidia:1,hungrey:4,maremmana:4,chianina:5,watusi:2,longhorn:3,minizebu:1,brahman:4,yak:2,highland:3,waterbuffalo:5,cape:1,wisent:1,bison:1,gaur:1,aurochs:2,latifrons:1,pelorovis:1};
+const ST19_YOKES_BULL=ST19_OFF?{}:{camargue:1,kangayam:1,lidia:1,hungrey:3,maremmana:3,chianina:3,watusi:1,longhorn:2,minizebu:1,brahman:2,yak:1,highland:2,waterbuffalo:3,cape:1,wisent:1,bison:1,gaur:1,aurochs:1,latifrons:1,pelorovis:1};
+const ST19_BAL=ST19_OFF?{}:{};// Ausgleich je Rasse: kein Ausreißer innerhalb der Klassen, Haken bleibt für Thomas
+STIER.OX_BAL=ST19_OFF?1:.8;STIER.BAL=ST19_BAL;
 const BREEDS=ROH.map(([id,name,bauart,kg0,cm0,horn0,span0,k,z,step,extinct,wild,desc,descOx])=>{const werte={};STATS.forEach(([s],i)=>werte[s]=k[i]);ZSTATS.forEach(([s],i)=>werte[s]=z[i]);
  const ox=werteOf(werte,'ox',!!wild),r1=x=>Math.round(x*10)/10;
  return {id,name,bauart,group:BAUART[bauart],kg0,cm0,horn0,span0,werte,werteOx:ox,step,extinct:!!extinct,wild:!!wild,desc,descOx,built:!!SHAPES_BY[id],shape:SHAPES_BY[id]||null,
-  soll:r1(kampfOf(werte)),zugSoll:r1(zugOf(werte)),sollOx:r1(kampfOf(ox)),zugSollOx:r1(zugOf(ox)),skulls:skullsOf(kampfOf(werte)),skullsOx:skullsOf(kampfOf(ox)),yokes:yokesOf(zugOf(ox)),yokesBull:yokesOf(zugOf(werte))};});
+  soll:r1(kampfOf(werte)),zugSoll:r1(zugOf(werte)),sollOx:r1(kampfOf(ox)),zugSollOx:r1(zugOf(ox)),skulls0:skullsOf(kampfOf(werte)),skullsOx0:skullsOf(kampfOf(ox)),yokes0:yokesOf(zugOf(ox)),yokesBull0:yokesOf(zugOf(werte)),bal:ST19_BAL[id]??1,
+  skulls:ST19_SKULLS[id]??skullsOf(kampfOf(werte)),skullsOx:ST19_SKULLS_OX[id]??skullsOf(kampfOf(ox)),yokes:ST19_YOKES[id]??yokesOf(zugOf(ox)),yokesBull:ST19_YOKES_BULL[id]??yokesOf(zugOf(werte))};});
 const FIRST='lidia';
 const breed=id=>BREEDS.find(b=>b.id===id)||BREEDS.find(b=>b.id===FIRST);
 const formOf=d=>(d&&(d.cat||d).form)==='ox'?'ox':'bull';

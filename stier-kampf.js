@@ -71,11 +71,11 @@ const NAME=Object.fromEntries(K.ATTACKS.map(a=>[a[0],a[1]]));
 const PART_MAX={kopf:34,hals:34,brust:46,bauch:44,vl:26,hl:26},PARTS=Object.keys(PART_MAX);K.PARTS=PARTS;
 K.PART_DE={kopf:'Kopf',hals:'Nacken',brust:'Brust',bauch:'Flanke',vl:'Vorderlauf',hl:'Hinterlauf'};
 const PART_EN={kopf:'head',hals:'neck',brust:'chest',bauch:'flank',vl:'foreleg',hl:'hind leg'};
-function params(D){const s=D.stats,f=v=>v/50,wf=Math.pow(D.weight/550,.6),SH=C.shapeOf(D),sz=C.szOf(D,SH);
+function params(D){const s=D.stats,f=v=>v/50,wf=Math.pow(D.weight/550,.6)*(K.OPT.bal===0?1:(C.breed(D.breed).bal||1)*(D.form==='ox'?C.OX_BAL??1:1))/* ST19: Ausgleich je Rasse (STIER.BAL) und für den Ochsen (STIER.OX_BAL), Vorschlag */,SH=C.shapeOf(D),sz=C.szOf(D,SH);
  return {ram:300*(.5+.5*f(s.ramm))*(.6+.4*f(s.kraft))*wf,gore:190*(.5+.5*f(s.horn))*(.7+.3*f(s.kraft))*wf,hoof:30*(.6+.4*f(s.kraft))*wf,
   res:44*(.6+.4*f(s.zaeh))*wf,mass:D.weight*(.6+.4*f(s.kraft)),stam:cl(.55+.45*f(s.ausdauer),.4,1.5),wild:cl(s.wild/100,0,1),mut:cl(s.mut/100,0,1),
   // jeder Anlauf kostet viel Kraft (Fahrplan: „ein Rind kämpft in kurzen, heftigen Anläufen und wird schnell müde“)
-  runCost:cl(30/(.55+.45*f(s.ausdauer)),18,45),interrupt:20*(.7+.3*f(s.zaeh))*wf,sz,SH,hs:Math.sqrt(cl(D.weight/500,.4,2.4)),pc:C.paceOf(D),skulls:C.skullsOf(D.soll||40)};}
+  runCost:cl(30/(.55+.45*f(s.ausdauer)),18,45),interrupt:20*(.7+.3*f(s.zaeh))*wf,sz,SH,hs:Math.sqrt(cl(D.weight/500,.4,2.4)),pc:C.paceOf(D),skulls:C.skullsOf(D.soll||40)/* Tabellenklasse; die Anzeige nimmt seit ST19 die gemessene (B.skulls) */};}
 K.params=params;
 // Reichweite des Kopfs aus dem Skelett (einmal je Tier): Stirn im Stand, mit gesenktem Kopf und ganz unten (Horn am Boden)
 function frontOf(R,SH){const he=R.he,hs=SH.headS;return [R.hcx+Math.cos(he)*5*hs,R.hcy-Math.sin(he)*5*hs];}

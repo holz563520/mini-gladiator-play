@@ -27,6 +27,7 @@ ZE.bauen=function(box){const gebaut=S.BREEDS.filter(b=>b.built);box.innerHTML=''
  const bo=el('select',{id:'zgBoden'});for(const [k,B] of Object.entries(Z.BODEN))bo.append(el('option',{value:k},B.de));r1.append(el('label',{},'Boden '),bo);
  r1.append(el('label',{},'Steigung <input type="range" id="zgHang" min="0" max="15" step="1" value="0"> <span id="zgHangT"></span>'));
  const ra=el('select',{id:'zgRaffer'});[[1,'Echtzeit'],[60,'1 s = 1 min'],[600,'1 s = 10 min']].forEach(([v,t])=>ra.append(el('option',{value:v,selected:v===60},t)));r1.append(el('label',{},'Zeitraffer für Ermüdung und Bocken '),ra);
+ if(Z.ST19&&Z.TEST){const tb=el('button',{id:'zgTest'},'Teststrecke (ST19): 1000 kg, Feldweg, 3 %');tb.onclick=()=>{$('zgLast').value=Z.TEST.ladung;$('zgBoden').value=Z.TEST.boden;$('zgHang').value=Z.TEST.steigung;setzeAlle();};r1.append(tb);}// ST19: Joche gelten für diese Strecke
  box.append(r1);
  const r2=el('div',{className:'reihe'}),K=(t,f)=>{const b=el('button',{},t);b.onclick=f;r2.append(b);return b;};
  K('Los',()=>ZE.bahnen.forEach(Z.los));K('Halt',()=>ZE.bahnen.forEach(Z.halt));

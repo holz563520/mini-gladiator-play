@@ -111,7 +111,12 @@ Z.BODEN={strasse:{de:'Straße',en:'Road',crr:.03},feldweg:{de:'Feldweg',en:'Trac
 Z.CART_KG=220;// leerer Karren
 const st=(D,k)=>(D.stats&&D.stats[k])||50;
 // Dauerzug eines Tiers in Newton: um 11–16 % des Körpergewichts (echte Ochsen ziehen auf Dauer etwa ein Siebtel), kurz beim Anziehen bis zum 3,5-Fachen (gut ein Drittel des Körpergewichts)
-Z.kraftOf=D=>D.weight*G*(.08+.08*st(D,'zug')/100);
+Z.kraftOf=D=>Z.ST19?D.weight*G*(.05+.07*st(D,'zug')/100+.04*st(D,'kraft')/100):D.weight*G*(.08+.08*st(D,'zug')/100);
+// ST19 (15.12.2026, Vorschlag, Empfehlung ohne Rückfrage): eingemessene Zugrechnung. Dauerzug auch aus der Kraft (der Ochse hat weniger Muskeln),
+// Anziehkraft aus der Wildheit (der Stier reißt eine schwerere Last an), Tempo fällt mit der Auslastung, jedes Bocken kostet rund eine Viertelstunde.
+// Teststrecke: Paar, voller Karren 1000 kg, Feldweg mit 3 % Steigung, Arbeitstag 8 h (STIER_SORTEN.md, „Einmessen (ST19)“). Notausschalter ?stierST19=0.
+Z.ST19=1;try{if(new URLSearchParams(location.search).get('stierST19')==='0')Z.ST19=0;}catch{}
+Z.TEST={ladung:1000,boden:'feldweg',steigung:3};Z.BOCK_H=1/4;
 // Gehtempo ohne Last (km/h): Ochsen gehen 3–4 km/h
 Z.gehOf=D=>2.8+1.4*st(D,'tempo')/100;
 // Ein Paar zieht mehr als zwei einzelne Tiere, wenn beide ähnlich stark sind, sonst bremst das schwächere
@@ -121,14 +126,15 @@ Z.rechne=(Ds,o={})=>{const B=Z.BODEN[o.boden]||Z.BODEN.strasse,s=(o.steigung||0)
  const mitt=k=>Ds.reduce((a,D)=>a+st(D,k),0)/n,tritt=Math.min(...Ds.map(D=>st(D,'tritt'))),folg=Math.min(...Ds.map(D=>st(D,'folg'))),aus=mitt('ausdauer'),genug=mitt('genug');
  const crr=Z.BODEN.strasse.crr+(B.crr-Z.BODEN.strasse.crr)*(1-.4*tritt/100),hang=s*(1-.25*tritt/100);
  const kg=Ds.reduce((a,D)=>a+D.weight,0),R=last*G*(crr+s)+kg*G*hang;
- const F=n>1?Z.paarKraft(Z.kraftOf(Ds[0]),Z.kraftOf(Ds[1])):Z.kraftOf(Ds[0]),Fmax=F*3.5,v0=Math.min(...Ds.map(Z.gehOf)),e=R/F;
- const zuSchwer=R>Fmax;let kmh=zuSchwer?0:Math.max(.6,Math.min(v0,v0/Math.max(e,1e-3)*.9));kmh*=1-.35*cl(o.muede||0,0,1);
+ const F=n>1?Z.paarKraft(Z.kraftOf(Ds[0]),Z.kraftOf(Ds[1])):Z.kraftOf(Ds[0]),wildM=Ds.reduce((a,D)=>a+st(D,'wild'),0)/n,Fmax=F*(Z.ST19?2.5+2*wildM/100:3.5),v0=Math.min(...Ds.map(Z.gehOf)),e=R/F;
+ const zuSchwer=R>Fmax;let kmh=zuSchwer?0:Z.ST19?Math.max(.6,v0*Math.min(1,1.1/(1+.6*e*e))):Math.max(.6,Math.min(v0,v0/Math.max(e,1e-3)*.9));kmh*=1-.35*cl(o.muede||0,0,1);
  const rate=(.06+.22*e*e)*(1.3-.6*aus/100),Tw=1/rate,Tr=.8/(.8+.4*aus/100);// Stunden bis zur Rast, Stunden Rast
- const bock=6*Math.pow(1-folg/100,1.5)*(1+.5*Math.min(e,2));// Bocken je Stunde
- const frei=Tw>=8?1:Tw/(Tw+Tr),rastH=Tw>=8?0:8*(1-frei),kmTag=zuSchwer?0:Math.max(0,kmh*8*frei-bock*8*kmh/40);
+ const bock=(Z.ST19?8:6)*Math.pow(1-folg/100,1.5)*(1+.5*Math.min(e,2));// Bocken je Stunde
+ const frei=Tw>=8?1:Tw/(Tw+Tr),rastH=Tw>=8?0:8*(1-frei),bockH=Z.ST19?8*frei*bock*Z.BOCK_H/(1+bock*Z.BOCK_H):0;// ST19: Stunden, die das Bocken am Tag kostet
+ const kmTag=zuSchwer?0:Z.ST19?Math.max(0,kmh*(8*frei-bockH)):Math.max(0,kmh*8*frei-bock*8*kmh/40);
  const heu=Ds.reduce((a,D)=>a+D.weight*.02*(1+.4*Math.min(e,1.5))*(1.3-.6*st(D,'genug')/100),0);
  return {R:Math.round(R),F:Math.round(F),Fmax:Math.round(Fmax),e:+e.toFixed(2),kmh:+kmh.toFixed(2),v0:+v0.toFixed(2),zuSchwer,rate:+rate.toFixed(3),Tw:+Tw.toFixed(2),Tr:+Tr.toFixed(2),
-  rastH:+rastH.toFixed(1),bock:+bock.toFixed(2),kmTag:+kmTag.toFixed(1),heu:+heu.toFixed(1),folg,tritt,aus,genug,crr:+crr.toFixed(3)};};
+  rastH:+rastH.toFixed(1),bock:+bock.toFixed(2),bockH:+bockH.toFixed(1),kmTag:+kmTag.toFixed(1),heu:+heu.toFixed(1),folg,tritt,aus,genug,crr:+crr.toFixed(3)};};
 
 // ---------------------------------------------------------------- Zugbewegung: ein Gespann (einzeln oder Paar) mit Karren auf einer geraden Strecke
 // Zustände: steht · anziehen (Hals tief, Hinterhand schiebt, erst die Kette straff, dann ein Ruck am Karren) · zieht · bockt (stur, zurück, Kopf) · rast · zuSchwer

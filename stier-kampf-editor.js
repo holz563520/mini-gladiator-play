@@ -19,7 +19,7 @@ const BAUART_DE={A:'Kampfrind',B:'Zugrind',C:'Langhorn',D:'Zebu',E:'Bergrind',F:
 for(let i=1;i<=3;i++)$('zahlA').insertAdjacentHTML('beforeend',`<option value="${i}"${i===1?' selected':''}>${i}</option>`);
 for(let i=1;i<=6;i++)$('zahlB').insertAdjacentHTML('beforeend',`<option value="${i}"${i===2?' selected':''}>${i}</option>`);
 {let grp='';for(const b of C.BREEDS){if(b.bauart!==grp){grp=b.bauart;$('sorteA').insertAdjacentHTML('beforeend',`<optgroup label="${esc(BAUART_DE[grp]||grp)}"></optgroup>`);}
-  $('sorteA').lastElementChild.insertAdjacentHTML('beforeend',`<option value="${b.id}"${b.id===C.FIRST?' selected':''}>${'☠'.repeat(C.skullsOf(b.soll))} ${esc(b.name)} · ${b.kg0} kg${b.built?'':' *'}</option>`);}}
+  $('sorteA').lastElementChild.insertAdjacentHTML('beforeend',`<option value="${b.id}"${b.id===C.FIRST?' selected':''}>${'☠'.repeat(b.skulls)} ${esc(b.name)} · ${b.kg0} kg${b.built?'':' *'}</option>`);}}
 $('sorteB').innerHTML=$('sorteA').innerHTML;// ST4d: Seite B aus Rindern, gleiche Liste
 for(const d of (window.DOG?.BREEDS||[]))$('rasseB').insertAdjacentHTML('beforeend',`<option value="${d.id}"${d.id==='mastiff'?' selected':''}>${esc(d.name||d.id)}${d.kg0?' · '+d.kg0+' kg':''}</option>`);// ST4a
 for(const d of (window.KATZE?.BREEDS||[]))$('rasseKatze').insertAdjacentHTML('beforeend',`<option value="${d.id}"${d.id==='masai'?' selected':''}>${esc(d.name||d.id)}${d.kg0?' · '+d.kg0+' kg':''}</option>`);// ST4c
