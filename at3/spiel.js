@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='1512836e', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e6c88649', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -372,14 +372,14 @@ function hrLaden(){return HRL||(HRL=Promise.all([['herrschaften.js','AT3HERRSCHA
 // N7b2 (27.11.2026): einfache Stadtkarte beim Antippen eines Orts (Fernstufen, Globus, Ortsfläche in der Kartenansicht): Name, Größe mit Einwohnern, Vorsteher
 // und Herr (Herrscher der Herrschaft, zu der der Ort gehört; herrscher.js aus Seed und Nummer). Rechnung beim Antippen im Hauptkern, wenige Mikrosekunden.
 var STADT_LETZT=null;
-function stadtKarte(r,haus,hafen,auf){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
+function stadtKarte(r,haus,hafen,auf,zus){if(!r)return;STADT_LETZT=r;var tip=r;Promise.all([ortLaden(),hrLaden().catch(function(){return null})]).then(function(x){if(tip!==STADT_LETZT)return;
  var D=x[0],O=window.AT3ORTE,P=window.AT3HERRSCHER,b=O.bilanz(WSEED,r,D,r.einwZ),name=O.voll(b,t),gr=O.groesseName(r.g,t),e=r.kette&&r.kette[0],vor=null,herr=null;
  if(P&&!P.AUS&&e){vor=P.vorsteher(WSEED,r.k,r.art||1,e);herr=P.herrscher(WSEED,e)}
  var vw=vor?P.titelName(vor,t):'',hw=herr?P.titelName(herr,t):'',witz=t('stadt.witz.'+r.g);
  window.AT3SPIEL.stadtKarte={k:r.k,name:name,g:r.g,groesse:gr,einwohner:b.einwohner,vorsteher:vw,herr:hw};window.AT3SPIEL.angetippt='stadt:'+r.k;
  $('karte').innerHTML='<b>'+esc(name)+'</b><br>'+esc(t('stadt.zeile',{groesse:gr,leute:O.zahl(b.einwohner)}))+'<br>'+esc(vw?t('stadt.vorsteher',{wer:vw}):t('stadt.keinVorsteher'))+
   '<br>'+esc(hw?t('stadt.herr',{wer:hw}):t('stadt.niemand'))+'<br><span class="leise">'+esc(witz)+'</span>'+(LEUTE_AUS||!KERN||!KERN.leute?'':'<br><button class="knopf klein" id="leuteKnopf">'+esc(t('leute.knopf'))+'</button>');
- if($('leuteKnopf'))$('leuteKnopf').onclick=function(){leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt})};
+ if($('leuteKnopf'))$('leuteKnopf').onclick=function(){var zu=zus||{};zus=null;leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,person:zu.person||null,reich:zu.reich})};      // AP5: zus = gleich die Person oder Herrschaft zeigen
  if(haus&&$('leuteKnopf')){KARTE.hausMarke(haus);leuteOeffnen({k:r.k,ort:name,kette:r.kette||[],herr:hw,punkt:r.punkt,haus:haus})}   // N9a2: Wohnhaus angetippt → seine Bewohner
  if(MP_O)MP_O.stadtKarte($('karte'),{k:r.k,name:name,punkt:r.punkt});if(auf&&$('leuteKnopf'))$('leuteKnopf').click();   // N19: „Remember“ und Öffnen aus My Places
  sprich(name+'. '+gr+'. '+(hw?t('stadt.herr',{wer:hw})+'. ':'')+witz);if(hafen)hafenZeile(hafen,name)},function(){})}
@@ -483,7 +483,14 @@ function angMeld(){if(ANG_AUS||DWI_AUS||!GLAD||!GLAD.ang||!GLAD.ang.zug.some(fun
 // N18c5 Teil B: Antreten in fremden Arenen (fremdarena-ui.js, Weltkern fremdarena.js): Knopf in der Stadtansicht (o.fa), Frage bei der Ankunft, Ruhm +3 nach Sieg. Notausschalter ?n18c5=0
 var FA_AUS=/[?&]n18c5=0/.test(location.search), FA_O=null, FA_L=null;
 function faLaden(){if(FA_AUS)return Promise.reject(new Error('aus'));return FA_L||(FA_L=skript('fremdarena.js','AT3FREMDARENA').then(function(){return skript('fremdarena-ui.js','AT3FREMDARENAUI')}).then(function(){return window.AT3FREMDARENAUI.laden(holeJson)}).catch(function(e){FA_L=null;throw e}))}
-function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
+// AP5: Arenaliste und Arenakarte (arenakarte.js, ARENAPARK_FAHRPLAN.md): ein Fenster für Missionstafel, Arena-Park auf der Weltkarte und Town Arena; gerechnet im Bildkern (Frage „arena“). Notausschalter ?ap=0, ?ap5=0
+var AK_AUS=/[?&]ap5?=0(&|$)/.test(location.search), AK_O=null;
+function akO(){return AK_O||(AK_O={json:holeJson,esc:esc,nach:$('feld'),glad:function(){return GLAD},heim:function(){return mpParks()[0]||null},fa:faLaden,faAn:!FA_AUS,sprich:sprich,befehl:function(w){return KERN.befehl('fremdKampf',w)},
+ frage:function(d){return KARTE.frage('arena',d).then(function(a){if(!a||a.fehlt)throw new Error('no map');if(a.fehler)throw new Error(a.fehler);window.AT3SPIEL.arenenUs=a.us;return a.arena})},
+ zeige:function(a){var l=a.lage;for(var i=0;i<24;i++){var c=KARTE.kamera();if(!c.globus&&c.lod<=1)break;KARTE.zoom(-1)}KARTE.zeigeAuf(l?l.x+l.w/2:a.punkt[0],l?l.y+l.h/2:a.punkt[1]);$('weltInfo').textContent=a.name;try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}},
+ stadt:function(k,zus){return l4Stadt(k).then(function(r){if(r)stadtKarte(r,null,null,true,zus)})}})}
+function arenaOeffnen(k){if(AK_AUS||!KARTE)return Promise.resolve(false);return skript('arenakarte.js','AT3ARENAKARTE').then(function(){return k==null?window.AT3ARENAKARTE.liste(akO()):window.AT3ARENAKARTE.oeffnen(akO(),k)}).catch(function(e){console.warn('Arenas:',e);return false})}
+function faMeld(){if(FA_AUS||!GLAD||!GLAD.fa||GLAD.fa.aus)return;if(window.AT3FREMDARENAUI)window.AT3FREMDARENAUI.neu();if(window.AT3ARENAKARTE)window.AT3ARENAKARTE.neu();if(!(GLAD.fa.zug||[]).some(function(t){return t.zu===1}))return;
  skript('stadtfigur.js','AT3STADTFIGUR').then(function(){return skript('herrscher.js','AT3HERRSCHER')}).then(faLaden).then(function(){FA_O=FA_O||{kern:KERN,anschluss:anschluss,json:holeJson,V:V,pause:arenaPause,weiter:arenaWeiter,esc:esc,sprich:sprich,
   info:function(s){$('weltInfo').textContent=s},ruhm:function(n){if(!SB17_AUS)RUHM.s+=n}};FA_O.wseed=GLAD&&GLAD.wseed>>>0;window.AT3FREMDARENAUI.melden(GLAD,FA_O)},function(e){console.warn('Away fixture:',e)})}
 // N18c4: Turniere zwischen den eigenen Parks (parkturnier-ui.js): Frage bei fälligem Turnierkampf, Folgekämpfe ohne Frage, Satz am Ende. Notausschalter ?n18c4=0
@@ -504,6 +511,7 @@ function fwBesucher(k){if(FW_AUS||!fwDaten()||k.id<0x40000000||!KERN||!KERN.leut
   if(z&&e&&window.AT3SPIEL.angetippt==='besucher:'+k.id&&!$('fwZeile'))e.insertAdjacentHTML('afterend','<br><span class="leise" id="fwZeile">'+esc(z)+'</span>')},function(){})}
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='fwKnopf')fwLaden().then(function(U){return U.oeffnen({befehl:function(a,w){KERN.befehl(a,w)},daten:fwDaten,json:holeJson,nach:$('feld'),sprich:sprich})}).catch(function(x){console.warn('Liquid Courage:',x)})});
 function leuteOeffnen(o){if(!FA_AUS&&GLAD&&GLAD.fa&&!GLAD.fa.aus)o.fa={laden:faLaden,befehl:function(w){return KERN.befehl('fremdKampf',w)}};      // N18c5
+ if(!AK_AUS&&!/[?&]ap0=0/.test(location.search))o.arena=arenaOeffnen;      // AP5
  (LEUTE_L||(LEUTE_L=new Promise(function(ok,no){if(window.AT3STADTANSICHT)return ok();var s=document.createElement('script');s.src='stadtansicht.js?v='+V;s.onload=ok;s.onerror=function(){LEUTE_L=null;no(new Error('stadtansicht.js'))};document.head.appendChild(s)})))
  .then(function(){return /[?&]n9c=0/.test(location.search)?null:skript('stadtfigur.js','AT3STADTFIGUR').catch(function(e){console.warn('Stadtfiguren:',e)})})      // N9c: Figuren und Profile
  .then(function(){o.kern=KERN;o.t=t;o.esc=esc;o.seed=WSEED;o.zahl=function(n){return window.AT3ORTE?window.AT3ORTE.zahl(n):String(n)};o.json=holeJson;o.P=window.AT3HERRSCHER;o.H=window.AT3HERRSCHAFT;o.nach=$('feld');o.zeigeHeim=heimZeigen;o.F=window.AT3STADTFIGUR;if(!DWI_AUS)o.dwi=DWI_O;if(!VBUI_AUS&&KARTE&&KARTE.markt)o.verbote=function(k,el,still,herr){return verboteUi().then(function(U){return U?U.stadt(el,KARTE.markt(k),still,herr):false})};   /* N15e2b */o.bild=function(gs){return anschluss().then(function(KA){return KA.leutebild({gs:gs},'',V)})};o.nah=function(){return skript('nahaufnahme.js','AT3NAH').then(function(){return window.AT3NAH})};o.nahBild=function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})};   /* GS3a */return window.AT3STADTANSICHT.oeffnen(o)},function(e){console.warn('Stadtansicht:',e)})}
@@ -671,7 +679,8 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
   beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
-  beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},beiLudus:function(){var L=mpLudus();if(!L||BAUW||fpAn)return false;window.AT3SPIEL.angetippt='ludus';L.oeffne();return true},      // LB6: Ludusbild antippen → Spielfeld      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
+  beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},beiArena:function(a){if(AK_AUS||BAUW||fpAn)return false;window.AT3SPIEL.angetippt='arena:'+a.k;window.AT3SPIEL.arena=a;$('karte').textContent='';arenaOeffnen(a.k);return true},      // AP5: Arena-Park antippen → Arenakarte
+  beiLudus:function(){var L=mpLudus();if(!L||BAUW||fpAn)return false;window.AT3SPIEL.angetippt='ludus';L.oeffne();return true},      // LB6: Ludusbild antippen → Spielfeld      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
   beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(BAUW==='versetzen')gesTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else if(BAUW==='lupanar')lupTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
@@ -1117,7 +1126,8 @@ function l4Stadt(k){return KARTE.frage('stadt',{k:k}).then(function(a){return a&
 function l4Mission(art){var L=l4Lage(),M=window.AT3SPIEL,info=function(s){$('weltInfo').textContent=s},T=function(k){var X=window.L4MISSION&&window.L4MISSION.texte();return X&&X.unterwegs&&X.unterwegs[k]||k},
   ende=function(r){r.art=art;M.mission=r;if(r.ok){if($('weltInfo').textContent===T('sucht'))info(T('los'))}else if(r.warum&&T(r.warum)!==r.warum)info(T(r.warum));return r};
  if(!L.karte||L.aus[art])return Promise.resolve(ende({ok:false,warum:L.karte?'aus':'karte'}));
- var h=mpParks()[0]||null;M.mission={art:art,phase:'sucht'};info(T('sucht'));try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}if(h)KARTE.zeigeAuf(h.x,h.y);
+ var h=mpParks()[0]||null;M.mission={art:art,phase:'sucht'};info(T('sucht'));if(art!=='foreign-arena'||AK_AUS){try{$('welt').scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}if(h)KARTE.zeigeAuf(h.x,h.y)}      // AP5: die Arenaliste braucht die Karte nicht
+
  var zwArg=function(){return{el:$('karte'),kern:KERN,anschluss:anschluss,V:V,esc:esc,json:holeJson,sprich:sprich,info:info,zwinger:zwListe,zurueck:zwingerKarte,angetippt:function(t){if(t!==undefined)M.angetippt=t;return M.angetippt}}},
   zeigeKarte=function(){try{$('karte').scrollIntoView({block:'nearest'})}catch(x){}};
  var p;
@@ -1125,6 +1135,7 @@ function l4Mission(art){var L=l4Lage(),M=window.AT3SPIEL,info=function(s){$('wel
  else if(art==='set-traps')p=DWI_O.laden().then(function(){return skript('wildfang.js','AT3WILDFANG')}).then(function(){return window.AT3WILDFANG.laden(holeJson)}).then(function(){window.AT3WILDFANG.brett(zwArg());zeigeKarte();return{ok:true}});
  else if(art==='hunt-beasts')p=DWI_O.laden().then(function(){return skript('hundfang.js','AT3HUNDFANG')}).then(function(){return skript('beastmaster.js','AT3BEAST')}).then(function(){return window.AT3BEAST.laden(holeJson)}).then(function(){window.AT3BEAST._ui.sel=-1;window.AT3BEAST.brett(zwArg());zeigeKarte();return{ok:true}});
  else if(!h)p=Promise.resolve({ok:false,warum:'keineStadt'});
+ else if(art==='foreign-arena'&&!AK_AUS)p=arenaOeffnen(null).then(function(ja){var L3=ja&&M.arenen&&M.arenen.daten&&M.arenen.daten.L||[],g5=L3.filter(function(x){return x.klasse>1})[0]||L3[0];return g5?{ok:true,ziel:{liste:true,k:g5.k}}:{ok:false,warum:'keineArena'}});      // AP5: Arenaliste
  else if(art==='raid-caravan'){var k=$('verkehrKnopf');if(!VERKEHR&&k&&!k.hidden&&!k.dataset.aus)k.click();
   p=new Promise(function(ok){var n=0;(function such(){var V2=KARTE.verkehrListe();if(!V2.length&&++n<16)return setTimeout(such,250);
    V2.sort(function(a,b){return Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)});V2=V2.slice(0,8);var i=0;

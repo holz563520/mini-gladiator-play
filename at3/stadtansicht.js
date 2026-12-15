@@ -73,7 +73,7 @@ function rahmen(){if(EL)return EL;stil();EL=document.createElement('section');EL
   if(a==='seite'){STAPEL[STAPEL.length-1].s=+v;return zeigen()}
   if(a==='person'){var q=PERS[+v];if(q)geh({art:'person',p:q.p,ueber:q.ueber})}
   if(a==='dwi'){var dz=DZ[+v];if(dz)dwiOeffnen(dz)}   // N10a2
-  if(a==='fa')return faOeffnen();   // N18c5
+  if(a==='fa')return akAn()?akOeffnen():faOeffnen();   // N18c5, AP5
   if(a==='haus'){var w=WOHN[+v];if(w)geh({art:'haus',id:w.id,q:w.q,s:0})}   // N9a2
   if(a==='heim'){var w2=WOHN[+v];if(w2&&O.zeigeHeim){b.disabled=true;b.textContent=t('wohn.suche');O.zeigeHeim(O.k,w2,O.punkt).then(function(ja){b.disabled=false;b.textContent=t(ja?'wohn.zeige':'wohn.fehlt')})}}});
  return EL}
@@ -243,9 +243,12 @@ function dwiKnopf(z){var i=DZ.length;DZ.push(z);return '<p><button class="knopf 
 function dwiPerson(p){if(!DWB||!p||p.reich!=null||p.k!=null&&p.k!==ORT.k||p.reise&&p.reise.heim!=null&&p.reise.heim!==ORT.k)return '';var s=root.AT3DWI.personZeile(p,ORT.dwi?ORT.dwi.tag:0);
  return (s?'<p>'+e(s)+'</p>':'')+dwiKnopf({art:'person',id:'p'+p.nr,p:p})}
 // ── N18c5 Antreten in fremden Arenen (fremdarena-ui.js, über o.fa aus spiel.js): Zeilen und Knopf im Kopf der Stadt und im Gebäude Town Arena, Fenster „Away Fixture“ ──
+// AP5: Städte ab Grundgröße 4 haben einen Arena-Park, der Knopf führt auf dieselbe Arenakarte wie Missionstafel und Weltkarte (o.arena aus spiel.js); ohne sie (?ap5=0, gewachsener Ort ohne Park) bleibt das Fenster „Away Fixture“
+function akAn(){return !!(O&&O.arena&&ORT&&(ORT.g|0)>=4)}
+function akOeffnen(){var k=ORT.k;return O.arena(k).then(function(ja){if(!ja&&ORT&&ORT.k===k&&faUI()){if(root.AT3ARENAKARTE)root.AT3ARENAKARTE.zu();faOeffnen()}})}
 function faUI(){var U=root.AT3FREMDARENAUI,G=root.AT3SPIEL&&root.AT3SPIEL.glad;return O&&O.fa&&O.punkt&&U&&U.an(G)&&U.hatArena(ORT)?U:null}
 function faKnopf(U){return '<p><button class="knopf klein" data-l="fa">'+e(U.tx('fa.knopf'))+'</button></p>'}
-function faKopf(){var U=faUI();if(!U)return '';var h='';U.zeilen(root.AT3SPIEL.glad,ORT.k).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});return h+faKnopf(U)}
+function faKopf(){var U=faUI();if(!U)return akAn()?'<p><button class="knopf klein" data-l="fa">'+e(t('leute.arena'))+'</button></p>':'';var h='';U.zeilen(root.AT3SPIEL.glad,ORT.k).forEach(function(s){h+='<p class="leise">'+e(s)+'</p>'});return h+faKnopf(U)}
 function faOeffnen(){var U=faUI();if(!U)return;var el=document.getElementById('leuteFa');if(!el){el=document.createElement('div');el.id='leuteFa';el.className='dwi fa';var d=document.getElementById('leuteDwi');d.parentNode.insertBefore(el,d.nextSibling)}
  U.zeigen(el,{k:ORT.k,ort:O.ort,gr:ORT.g,punkt:O.punkt,heim:ORT.dwi&&ORT.dwi.heim||null,glad:function(){return root.AT3SPIEL&&root.AT3SPIEL.glad},befehl:O.fa.befehl,esc:e})}
 function dwiZu(){if(DWB&&root.AT3DWI)root.AT3DWI.zu()}
@@ -270,6 +273,7 @@ function oeffnen(o){if(AUS)return Promise.resolve(false);O=o;dwiZu();if(o.bild&&
   document.getElementById('leutePfad').innerHTML='';document.getElementById('leuteInhalt').innerHTML='<p class="leise">'+e(t('leute.laedt'))+'</p>';
   if(EL.scrollIntoView)try{EL.scrollIntoView({block:'nearest'})}catch(x){}
   var tip=o;return frage({frage:'ort',mitKopf:true}).then(function(a){if(O!==tip)return false;ORT=a.ort;nummern(ORT);Z=zweige(ORT);GEB={};STAPEL=[{art:'stadt',c:ctx()}];if(o.haus&&!WAUS)STAPEL.push({art:'haus',id:o.haus.id,m:o.haus.m,M:o.haus.M,s:0,c:ctx()});
+   if(o.reich!=null&&!RAUS)STAPEL.push({art:'reich',u:o.reich|0,s:0,sv:0});   // AP5: Besitzer einer Arena
    if(o.person)return personDazu(o.person).then(function(){if(O===tip)zeigen();return O===tip});zeigen();return true},
    function(x){if(O===tip){if(String(x&&x.message)==='aus')document.getElementById('leuteInhalt').innerHTML='<p class="leise">'+e(t('leute.aus'))+'</p>';else fehler(x)}return false})})}
 function personDazu(p0){return frage({frage:'person',nr:p0.nr|0}).then(function(b){return b.person||p0},function(){return p0}).then(function(p){

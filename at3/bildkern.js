@@ -337,6 +337,10 @@ function arLaden(){if(!AR||!ARK||!ARK.wuensche())return;if(ARL){ARN=true;return}
 function arInfo(l){if(!ARTX)ARTX=Promise.all([namenTexte(),fetch('sprache/arenapark-en.json'+self.location.search).then(function(r){return r.json()}).then(function(j){return j.texte},function(){ARTX=null;return{}})]);
  return ARTX.then(function(T){var a=self.AT3ARENAPARK.von({seed:seed,A:A},l.k),b=a.besitzer,H=self.AT3HERRSCHER,t=function(k,w){var s=T[0]&&T[0][k];if(s==null)return k;for(var x in w||{})s=s.split('{'+x+'}').join(w[x]);return s};
   return{k:l.k,name:a.name,klasse:a.klasse,klassenName:T[1]['ap.klasse.'+a.klasse]||'',besitzer:b&&b.person&&H&&T[0]?H.titelName(b.person,t):'',eigenart:a.eigenart?T[1]['ap.eigen.'+a.eigenart]||'':'',stil:a.stil,x:l.x,y:l.y,w:l.w,h:l.h,tor:l.tor}})}
+// AP5: Rechenteil der Arenaliste und Arenakarte (arenakarte.js, erst bei der ersten Frage geladen); hier, weil Erde, Ortsnetz und Lage der Arenen schon da sind
+function arenaFrage(d,m,t){new Promise(function(ok){if(!self.AT3ARENAKARTE)importScripts('arenakarte.js'+self.location.search);
+  ok(self.AT3ARENAKARTE.antwort({seed:seed,A:A,G:G,lage:AR?AR.lage:null,texte:namenTexte,json:function(u){return fetch(u+self.location.search).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json()})}},d))})
+ .then(function(a){m.arena=a},function(x){m.fehler=String(x&&x.message||x)}).then(function(){m.us=(performance.now()-t)*1000;self.postMessage(m)})}
 // Startplatz: zu nah an einer Arena? (Format wie OFL.imOrt; hinaus() schiebt von der Stadt weg)
 function arAbstand(x,y){if(!AR)return null;var L=AR.um(x-30,y-30,60,0);if(!L.length)return null;var l=L[0],z=A.orte[l.k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),cx=l.x+(l.w>>1),cy=l.y+(l.h>>1),hb=(Math.max(l.w,l.h)>>1)+32,ex=cx-p[0],ey=cy-p[1];
  if(ex>BB.WX/2)ex-=BB.WX;else if(ex<-BB.WX/2)ex+=BB.WX;return Math.abs(ex)>=Math.abs(ey)?{k:l.k,x:cx,y:cy,halb:hb,dx:ex<0?-hb:hb,dy:0}:{k:l.k,x:cx,y:cy,halb:hb,dx:0,dy:ey<0?-hb:hb}}
@@ -409,6 +413,7 @@ function dunkelste(p){var b=0,bl=1e9;for(var i=0;i<p.length;i++){var c=p[i],l=(c
 function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.fehlt=true;self.postMessage(m);return}var t=performance.now();
  if(d.frage==='fp'){fp(d,m,t);return}
  if(d.frage==='namen'){namen(d,m,t);return}
+ if(d.frage==='arena'){arenaFrage(d,m,t);return}   // AP5: Arenaliste, Arenakarte, Kader (arenakarte.js)
  if(d.frage==='haus'){var oh=OFL&&woL()?OFL.orte.get(d.k|0):null;m.da=!!(oh&&oh.P);m.haus=oh?WO.hausWo(oh,d.hid,d.q|0,d.n|0,BB.WX):null;self.postMessage(m);return}   // N9a2: wo liegt Haus q (Show home)
  if(d.frage==='bau'){var ob=OFL&&hkL()?OFL.orte.get(d.k|0):null;m.da=!!(ob&&ob.P);m.haus=ob?HK.bauWo(ob,d.hid,d.q|0,d.n|0,BB.WX):null;m.ohne=m.da&&!m.haus;self.postMessage(m);return}   // N9c2: wo liegt der frühere Arbeitsplatz
  if(d.frage==='stadt'){m.ort=d.k!=null?stadtInfo(d.k|0):stadtSuche(d);m.us=(performance.now()-t)*1000;self.postMessage(m);return}      // N7b2: Ort unter dem Finger (Fernstufen, Globus)      // N7a3c2: Ortsnamen im Ausschnitt
