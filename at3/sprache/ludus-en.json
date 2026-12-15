@@ -27,7 +27,7 @@
  },
  "orte": {
   "hall-of-dead": {"bald": "The priest keeps the register of the fallen. He is busy adding to it.", "unten": "The crypt is not dug yet. The dead are patient. It is their only virtue."},
-  "forge": {"bald": "The smith works on what the goods ledger lists. Shouting at him does not help, but it is free."},
+  "forge": {"bald": "Grom works on what the goods ledger lists. Shouting at him does not help, but it is free."},
   "armoury": {"unten": "The vault is still being bricked up. The weapons will be safer than you."},
   "bowyer": {"bald": "Orontes is still sorting arrows by sharpness. The shop opens later. Duck anyway."},
   "beastrium": {"bald": "The cages are being re-wired. The last keeper found a gap. Briefly.", "unten": "The cage tunnels are flooded. Something down there is swimming."},

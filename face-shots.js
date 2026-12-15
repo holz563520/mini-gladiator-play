@@ -63,6 +63,7 @@ function torso(q,T,C,o,yaw){/* Besondere Gladiatoren (4.11.): breitere Schultern
   T.r(x0-22*far,92,44*far,2,p.trim);T.r(x0-2,84,4,4,p.stud||p.edge);if(it.material==='leather')for(let x=-16;x<=16;x+=5)T.r(x0+x*far,97,2,1,p.edge);else T.r(x0-20*far,96,40*far,1,mix(base,'#000000',.35));}}
 // ---------- Kopf: eigene Fläche, damit er als Ganzes sinken und kippen kann ----------
 function head(q,T,C,o,yaw,t,mood){
+ /* Fester Hauptschmied Grom Ironeye (grom.js): Besonderheiten nur bei appearance.mark==='grom' */const GR=M.grom?.is(o.g)?M.grom:null;if(GR)yaw=GR.yaw(yaw);
  const r=T.r,dx=Math.round(yaw*4),cx=80+dx,cy=10,m=MOODS[mood]||MOODS.calm;
  let seed=2166136261;for(const c of String(o.g?.appearance?.faceSeed??C.faceSeed??o.g?.id??C.identity??'portrait'))seed=Math.imul(seed^c.charCodeAt(0),16777619);seed>>>=0;
  /* Besondere Gladiatoren (4.11.): Sumo rundes, breites Gesicht mit Doppelkinn, Riese langes, schweres Gesicht, Kleinwuchs breit und kurz */const STW={sumo:[1.55,.95],giant:[1.18,1.2],dwarf:[1.28,.84]}[o.g?.stature]||[1,1],sx=(.96+(seed%9)*.01)*STW[0],sy=(.98+((seed>>>5)%5)*.01)*STW[1],pale=Math.max(m.pale||0,o.pale||0),sk=mix(C.skin,'#c9c4b0',pale*.6),sh=mix(C.shade,'#8a8778',pale*.6);
@@ -70,7 +71,7 @@ function head(q,T,C,o,yaw,t,mood){
  const st=C.style,beard=FL?0:C.beard;let feature=false;
  /* Gesichtszüge aus M.faceTraits (Talent prägt sie); SK = schiefer Kiefer, wirkt nur zwischen Wange und Kinn */
  const F=(o.g&&M.faceTraits?.(o.g))||M.faceTraits?.neutral||{iris:'#6d7960',gap:0,size:1,uneven:0,lid:0,brow:1,nose:1,mouth:'line',lipOff:0,chin:1,jaw:0,ears:1},SK=y=>F.jaw?F.jaw*(y<38?0:y<58?(y-38)/20:y<74?(74-y)/16:0):0;
- const X=x=>cx+x*sx+(feature?yaw*5:0),Y=y=>cy+y*sy;
+ const X=x=>cx+x*sx+(feature?yaw*5:0),Y=y=>cy+y*sy,GS=GR&&!FL?{cx,cy,sx,sy,yaw}:null,bOn=()=>{if(GS){q.save();GR.beardClip(q,GS);}},bOff=()=>{if(GS)q.restore();};
 
  const P={outline:mix(sh,'#281b1b',.58),deep:mix(sh,'#3b2523',.40),shadow:mix(sh,'#794c3d',.20),half:mix(sk,sh,.38),skin:sk,warm:mix(sk,'#c98964',.25),light:mix(sk,'#f6d2a0',.30),bright:mix(sk,'#ffe0b2',.47),red:mix(sk,'#ad6054',.35),hair:C.hair,hairDark:mix(C.hair,'#100f13',.53),hairMid:mix(C.hair,'#927255',.23),hairLight:mix(C.hair,'#b79769',.36)};
  // Scanline polygons: actual pixel art, with no blurred edges or raster-image assets.
@@ -87,6 +88,7 @@ function head(q,T,C,o,yaw,t,mood){
  if(st===10){poly([[-27,12],[-31,18],[-31,44],[-26,48],[-24,30]],P.hairDark);poly([[25,12],[30,18],[30,44],[25,47],[24,30]],P.hairDark);}
  if(st===3||st===4){poly([[-24,5],[-33,17],[-32,73],[-23,77],[-21,40]],P.hair);poly([[22,7],[32,18],[31,74],[23,72],[22,37]],P.hairDark);for(const x of [-30,-26,26,29])R(x,31,1,36,x<0?P.hairMid:P.hair);}
  // Ears, helix and concha remain attached to the head silhouette.
+ if(GS){q.save();GR.earClip(q,GS);}
  for(const sd of [-1,1]){if(F.ears!==2&&F.oneEar!==sd)continue;const x=sd*32;R(x-4,22,8,21,P.deep);R(x-3,23,6,18,sd<0?P.warm:P.half);R(x-2,25,3,3,P.light);R(x-1,28,2,9,P.shadow);}
  if(F.ears===0)for(const sd of [-1,1]){const x=sd*28;R(x-3,25,6,16,P.deep);R(x-3,26,5,12,sd<0?P.warm:P.half);}
  else for(const sd of [-1,1]){const x=sd*28;R(x-3,25,6,16,P.deep);R(x-3,26,5,12,sd<0?P.warm:P.half);R(x-2,27,3,2,P.light);R(x-1,30,2,7,P.shadow);R(x-2,36,2,3,P.red);}
@@ -105,6 +107,7 @@ function head(q,T,C,o,yaw,t,mood){
  poly([[10,33],[18,32],[20,34],[12,36]],P.warm);
  poly([[-18,42],[-8,45],[-9,52],[-19,50],[-23,44]],P.shadow);
  poly([[12,41],[21,39],[20,49],[11,55],[7,49]],P.shadow);
+ if(GS)q.restore();
  feature=true;
  // Brow ridge, bridge and anatomical eye sockets.
  poly([[-23,23],[-17,20],[-8,21],[-4,25],[-7,30],[-19,30],[-24,27]],P.half);
@@ -131,7 +134,7 @@ function head(q,T,C,o,yaw,t,mood){
  if(['determined','roar','pain'].includes(mood)){R(-5,21,1,4,P.shadow);R(4,21,1,4,P.shadow);}
  // Nose has a continuous light-facing ridge, a side plane, tip and nostrils.
  /* Gebrochene Nase (8.11., Boxen): bleibt für immer schief. bend −1,6…1,6 = Richtung und Stärke; unterhalb des Höckers knickt die Nase zur Seite ab, am Nasenrücken ein Höcker */
- const GN=o.g?.nose,ntype=o.noseType||GN?.type||'schief',ndir=o.noseDir||GN?.dir||Math.sign(GN?.bend||1)||1,nk=o.noseK??GN?.k??Math.abs(GN?.bend||0),nb=ndir*nk;
+ const GN=GR?GR.nose:o.g?.nose,ntype=o.noseType||GN?.type||'schief',ndir=o.noseDir||GN?.dir||Math.sign(GN?.bend||1)||1,nk=o.noseK??GN?.k??Math.abs(GN?.bend||0),nb=ndir*nk;
  /* schief: unterhalb der Wurzel zur Seite · zickzack: oben zur einen, Spitze zur anderen Seite · hoecker: gerade, Höcker mitten auf dem Rücken */
  const NX=(x,y)=>x+Math.round(ntype==='zickzack'?ndir*nk*(y<35?(Math.max(0,y-26))*.55:5-(y-35)*.95):ntype==='hoecker'?0:nb*Math.max(0,y-30)*.8),NP=pts=>pts.map(([x,y])=>[NX(x,y),y]);
  poly(NP([[-3,26],[1,25],[3,36],[7,41],[5,44],[-5,44],[-7,41],[-3,37]]),P.half);
@@ -160,7 +163,7 @@ function head(q,T,C,o,yaw,t,mood){
  if(F.doubleChin){poly([[-15,62],[15,62],[13,71],[-13,71]],P.half);R(-13,66,26,1,P.shadow);R(-11,71,22,1,P.deep);R(-8,63,14,1,P.light);}
  if(F.pimples)for(let i=0;i<6;i++){const px=(i%2?1:-1)*(6+((i*29)%15)),py=14+((i*41)%30);R(px,py,2,2,'#b8504a');R(px,py,1,1,'#f0b0a0');}
  if(F.cheek){R(-23,33,10,1,P.bright);R(14,34,9,1,P.light);R(-22,39,9,1,P.shadow);R(13,40,8,1,P.deep);}
- if(beard===2){
+ bOn();if(beard===2){
   poly([[-25,35],[-21,39],[-19,46],[-13,49],[-7,47],[-2,49],[5,48],[12,46],[18,44],[24,36],[23,50],[17,59],[7,65],[-6,65],[-17,60],[-24,52]],P.hairDark);
   poly([[-24,39],[-20,46],[-15,52],[-8,56],[-5,63],[-15,59],[-22,52]],P.hair);
   poly([[-17,51],[-8,55],[7,55],[15,51],[14,57],[6,62],[-5,62]],P.hair);poly([[-18,52],[-10,56],[-6,60],[-14,57]],P.hairMid);
@@ -172,30 +175,30 @@ function head(q,T,C,o,yaw,t,mood){
   poly([[-23,41],[-18,49],[-12,54],[-6,58],[-4,72],[-2,82],[-10,75],[-17,64],[-22,52]],P.hair);poly([[2,58],[10,54],[17,49],[20,54],[15,66],[9,76],[3,80],[4,68]],P.hair);
   for(const [x,y,len]of [[-18,56,8],[-13,62,10],[-8,64,12],[-3,66,14],[3,64,12],[8,62,10],[13,58,8],[17,52,7]])R(x,y,1,len,x<0?P.hairMid:P.hairLight);}
  if(beard===5){poly([[-7,55],[8,55],[7,63],[3,70],[0,74],[-3,70],[-6,63]],P.hairDark);poly([[-5,56],[0,58],[1,68],[0,72],[-3,66]],P.hair);R(-1,62,1,6,P.hairMid);}
- feature=true;
+ bOff();feature=true;
  const my=51,mouth=m.mouth==='line'?(F.mouth==='slack'?'slack':F.mouth==='firm'?'firm':'line'):m.mouth,LO=F.lipOff||0;
- if(beard===2||beard===3)poly([[-8,47],[-3,46],[0,48],[3,46],[8,47],[11,50],[4,50],[0,49],[-5,50],[-11,51]],P.hair);
+ bOn();if(beard===2||beard===3)poly([[-8,47],[-3,46],[0,48],[3,46],[8,47],[11,50],[4,50],[0,49],[-5,50],[-11,51]],P.hair);bOff();
  function lips(){if(LO){q.save();q.translate(LO*sx,0);}poly([[-9,my],[-4,my-1],[0,my],[4,my-1],[9,my],[6,my+2],[-6,my+2]],P.deep);R(-6,my+1,12,1,mix(P.red,'#5b3230',.43));R(-4,my+2,9,1,P.red);R(-2,my+2,5,1,mix(P.red,P.light,.27));if(LO)q.restore();}
  // Sprechen (o.talk 0–1, aus der Sprechstimme): Mund öffnet sich je nach Laut, Oberzähne, dunkle Mundhöhle, Zunge
  const tk=cl(+o.talk||0);
  if(tk>.06){const wide=Math.round(6+tk*3),top=my-1,bot=top+Math.max(2,Math.round(1+tk*8));poly([[-wide+2,top],[wide-2,top],[wide,top+1],[wide-2,bot],[-wide+2,bot],[-wide,top+1]],'#32191a');if(bot-top>3){R(-wide+3,top,wide*2-6,1,'#ddd0ac');R(-wide+4,bot-1,wide*2-8,1,'#854943');}R(-wide+2,bot+1,wide*2-4,1,P.red);R(-wide+1,top-1,wide*2-2,1,P.deep);}
- else if(mouth==='line'||mouth==='firm'||mouth==='slack'){lips();if(o.g?.teeth?.gold?.length&&mouth!=='firm'){R(-2,my+1,2,1,'#e0b02a');R(-2,my+1,1,1,'#fff2a0');}if(mouth==='firm'){R(-9,my,18,1,P.deep);R(-10,my+1,2,1,P.shadow);}if(mouth==='slack'){const op=F.q<-.6?3:2;R(-5+LO,my+1,10,op,P.deep);R(-3+LO,my+op,6,1,'#7a3c38');if(F.overbite){R(-2+LO,my+1,2,op,'#ddd0ac');R(1+LO,my+1,2,op-1,'#cfc09d');}}}
+ else if(mouth==='line'||mouth==='firm'||mouth==='slack'){lips();if(!GR&&o.g?.teeth?.gold?.length&&mouth!=='firm'){R(-2,my+1,2,1,'#e0b02a');R(-2,my+1,1,1,'#fff2a0');}if(mouth==='firm'){R(-9,my,18,1,P.deep);R(-10,my+1,2,1,P.shadow);}if(mouth==='slack'){const op=F.q<-.6?3:2;R(-5+LO,my+1,10,op,P.deep);R(-3+LO,my+op,6,1,'#7a3c38');if(F.overbite){R(-2+LO,my+1,2,op,'#ddd0ac');R(1+LO,my+1,2,op-1,'#cfc09d');}}}
  else if(mouth==='smirk'){for(let x=-9;x<=9;x++){const y=my-Math.max(0,Math.round(x*.25));R(x,y,1,1,P.deep);if(x>-7&&x<7)R(x,y+1,1,1,P.red);}R(10,my-2,1,3,P.shadow);}
  else if(mouth==='wobble'){for(let x=-8;x<=8;x++){const y=my+Math.round(Math.sin(x*.5+t*7)*.65);R(x,y,1,1,P.deep);R(x,y+1,1,1,P.red);}}
  else{const roar=mouth==='roar',grin=mouth==='grin',teeth=mouth==='teeth',wide=roar?12:grin?12:teeth?10:6,top=roar?47:50,bot=roar?62:grin?57:teeth?56:60;
   poly([[-wide+3,top-1],[wide-3,top-1],[wide,top+2],[wide-2,bot-1],[wide-5,bot],[-wide+4,bot],[-wide+1,bot-2],[-wide,top+2]],'#32191a');
-  R(-wide+3,top,wide*2-6,2,'#ddd0ac');if(grin||teeth||roar){for(let x=-wide+6;x<wide-3;x+=4)R(x,top,1,2,'#9e8c72');}{const TT=o.g?.teeth;if(TT&&(TT.missing?.length||TT.gold?.length)){const w=wide*2-6;for(let i=0;i<8;i++){const c=TT.missing?.includes(i)?'#1a0c0c':TT.gold?.includes(i)?'#e0b02a':null;if(!c)continue;const x0=-wide+3+Math.floor(i*w/8),x1=-wide+3+Math.floor((i+1)*w/8);R(x0,top,Math.max(1,x1-x0),2,c);if(c!=='#1a0c0c')R(x0,top,1,1,'#fff2a0');}}}
-  if(teeth)R(-wide+2,bot-2,wide*2-4,1,'#d0bc99');else{R(-wide+4,bot-3,wide*2-8,2,'#854943');R(-wide+5,bot-3,wide*2-10,1,'#ac635a');}
+  R(-wide+3,top,wide*2-6,2,'#ddd0ac');if(grin||teeth||roar){for(let x=-wide+6;x<wide-3;x+=4)R(x,top,1,2,'#9e8c72');}{const TT=GR?GR.teeth:o.g?.teeth;if(TT&&(TT.missing?.length||TT.gold?.length)){const w=wide*2-6;for(let i=0;i<8;i++){const c=TT.missing?.includes(i)?'#1a0c0c':TT.gold?.includes(i)?'#e0b02a':null;if(!c)continue;const x0=-wide+3+Math.floor(i*w/8),x1=-wide+3+Math.floor((i+1)*w/8);R(x0,top,Math.max(1,x1-x0),2,c);if(c!=='#1a0c0c')R(x0,top,1,1,'#fff2a0');}}}
+  if(teeth)R(-wide+2,bot-2,wide*2-4,1,GR?'#c8921f':'#d0bc99');else{R(-wide+4,bot-3,wide*2-8,2,'#854943');R(-wide+5,bot-3,wide*2-10,1,'#ac635a');}
   R(-wide+3,bot+1,wide*2-6,1,P.red);R(-wide-1,top+2,1,3,P.shadow);R(wide,top+2,1,3,P.deep);
  }
  /* Hängelippe, Zungenspitze, Hasenzähne bei geschlossenem oder schlaffem Mund */
  if(tk<=.06&&['line','firm','slack','smirk','wobble'].includes(mouth)){if(F.droopLip){R(-5+LO,my+2,10,2,P.red);R(-4+LO,my+4,8,1,P.deep);R(-3+LO,my+2,5,1,mix(P.red,P.light,.3));}if(F.tongue&&mouth==='slack')R(-1+LO,my+2,4,2,'#c45a5a');if(F.toothGap&&mouth==='slack')R(LO,my+1,1,2,'#1a0c0c');if(F.fang){R(3+LO,my+1,2,4,'#e6dcbc');R(3+LO,my+5,2,1,P.deep);}if(F.drool){const dl=3+Math.round(2*(.5+.5*Math.sin(t*1.7)));R(7+LO,my+1,1,dl,'#d8e8e6');R(7+LO,my+1+dl,2,2,'#c4dcda');}if(F.buck){R(-3+LO,my+1,3,3,'#e6dcbc');R(0+LO,my+1,3,3,'#d6c8a4');R(0+LO,my+1,1,3,'#9e8c72');R(-3+LO,my+4,6,1,P.deep);}}
  if(F.wart){const [wx,wy]=F.wart;R(wx,wy,3,3,mix(P.shadow,'#5a3a2a',.35));R(wx,wy,1,1,P.light);R(wx+1,wy-1,1,1,P.hairDark);}
- if(beard===2){for(const [x,y,len]of [[-23,43,3],[-21,48,3],[-18,52,4],[-14,55,3],[-11,59,2],[-6,63,2],[0,63,2],[6,63,2],[12,57,3],[17,50,3],[20,45,3]])R(x,y,1,len,x<0?P.hairMid:P.hair);}
+ bOn();if(beard===2){for(const [x,y,len]of [[-23,43,3],[-21,48,3],[-18,52,4],[-14,55,3],[-11,59,2],[-6,63,2],[0,63,2],[6,63,2],[12,57,3],[17,50,3],[20,45,3]])R(x,y,1,len,x<0?P.hairMid:P.hair);}
  if(beard===3){R(-4,60,1,3,P.hairMid);R(3,61,1,3,P.hair);}
  /* Schnurrbart über der Oberlippe (4 Schnurrbart, 5 Spitzbart, 6 Backenbart, 7 Langbart) */
  if(beard>=4){const tk2=cl(+o.talk||0)>.06||['roar','grin','teeth','open','scream'].includes(mouth)?-1:0;poly([[-13,51],[-8,47],[-3,46],[0,47],[3,46],[8,47],[13,51],[15,55],[11,52],[5,50+tk2],[0,50+tk2],[-5,50+tk2],[-11,52],[-15,55]],P.hairDark);poly([[-10,49],[-4,47],[0,48],[4,47],[10,49],[5,49],[0,49],[-5,49]],P.hair);R(-6,48,3,1,P.hairLight);R(3,48,3,1,P.hairMid);}
- feature=false;
+ bOff();feature=false;
  /* SK3b: Gesicht abgezogen, im Heilen, Narbe oder Maske über die fertigen Züge; Haar und Helm danach bleiben darüber */if(FL){try{M.skalpShot.paint({q,R,poly,P,F,o,t,yaw,m,mood,eyeY,sx,sy,cx,cy,SK,X,Y,dx,feat:v=>{feature=v;}},FL);}catch(e){}feature=false;}
  // Six real game hairstyles, each built on the same anatomical head.
  if(st===0){poly([[-27,13],[-24,17],[-23,27],[-26,30]],P.hair);poly([[24,13],[27,17],[26,29],[23,26]],P.hairDark);poly([[-17,5],[-7,1],[8,1],[15,5],[12,8],[-10,8]],P.light);}
@@ -228,7 +231,7 @@ function head(q,T,C,o,yaw,t,mood){
  if(!FL){R(-19,16,8,1,P.warm);R(-12,14,14,1,P.light);R(4,16,8,1,P.half);
  R(-24,30,2,1,P.shadow);R(22,30,2,1,P.deep);R(-19,38,3,1,P.light);}
  feature=true;
- if(o.scar&&!FL){for(let i=0;i<13;i++)R(-19+i*.55,32+i,1,1,mix(P.skin,'#edc4ad',.50));}
+ if(o.scar&&!FL&&!GR){for(let i=0;i<13;i++)R(-19+i*.55,32+i,1,1,mix(P.skin,'#edc4ad',.50));}
  if(o.box){/* Boxschäden (Faustkampf): Veilchen, geschwollene Wange/Lippe/Nase, Platzwunde. o.box = {eyeL,eyeR,cheek,nose,lip,cut,blood} jeweils 0–1,5 */const B=o.box,k=v=>Math.min(1,v||0);
   for(const [x0,v] of [[-22,B.eyeL],[9,B.eyeR]]){if(v>.12){const w=12,a=Math.min(.85,v*.7);q.globalAlpha=a*.7;R(x0-3,eyeY-3,w+6,12,'#5b2b5e');q.globalAlpha=a;R(x0-1,eyeY-2,w+2,9,v>.8?'#3a1d4a':'#6b3563');q.globalAlpha=a*.6;R(x0,eyeY+8,w,3,'#8a4a4a');q.globalAlpha=1;
    if(v>.7){R(x0,eyeY-1,w,1+Math.round(k(v)*3),P.skin);R(x0+1,eyeY-1,w-2,1,P.shadow);}}}
@@ -247,6 +250,7 @@ function head(q,T,C,o,yaw,t,mood){
 
 
  feature=false;
+ if(GS)GR.head(q,GS,mouth,tk);
  const helm=o.armor?.helm;
  if(helm){
   const p=M.itemLook(helm),quality=cl(Math.round(helm.q||0),0,6),soft=helm.material==='leather',hybrid=helm.material==='medium';
@@ -317,7 +321,7 @@ function paint(g,w,h,o,t){if(g?.canvas&&o?.g&&!o._sprech){recs.set(g.canvas,{ctx
  const bq=B.a.getContext('2d');bq.imageSmoothingEnabled=false;bq.setTransform(1,0,0,1,0,0);bq.clearRect(0,0,FW,FH+40);const BT=tools(bq);
  /* black: schwarzer Hintergrund (Nahaufnahmen im Kampf – passt auch, wenn er liegt oder unterwegs ist) */if(o.black&&!o.clear)BT.r(0,0,FW,FH+40,'#000');else if(o.ground)sand(bq,BT,opt,t);else if(!o.clear)backdrop(bq,BT,opt,yaw,t);
  // Figur auf eigener Fläche, damit sie am Boden als Ganzes liegen kann
- const q=B.c.getContext('2d');q.imageSmoothingEnabled=false;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH+40);const T=tools(q);torso(q,T,C,opt,yaw);/* under: Zeichnung hinter dem Kopf (Hals, Stumpf …), Rumpfkoordinaten */try{o.under?.(q,T,t,yaw);}catch(e){}
+ const q=B.c.getContext('2d');q.imageSmoothingEnabled=false;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,FW,FH+40);const T=tools(q);torso(q,T,C,opt,yaw);if(M.grom?.is(o.g)&&!armor.chestplate)M.grom.neck(T,yaw);/* under: Zeichnung hinter dem Kopf (Hals, Stumpf …), Rumpfkoordinaten */try{o.under?.(q,T,t,yaw);}catch(e){}
  const hq=B.b.getContext('2d');hq.imageSmoothingEnabled=false;hq.setTransform(1,0,0,1,0,0);hq.clearRect(0,0,FW,FH+40);if(armor.helm){hq.translate(80,43);hq.scale(.78,.78);hq.translate(-80,0);}else hq.translate(0,20);head(hq,tools(hq),C,opt,yaw,t,mood);/* onHead: Wunden am Kopf in Kopfkoordinaten – bewegen und neigen sich mit dem Kopf */try{o.onHead?.(hq,tools(hq),t,yaw);}catch(e){}hq.setTransform(1,0,0,1,0,0);
  const bob=Math.round(Math.sin(t*1.6)*.6)+(m.tremble?Math.round(Math.sin(t*38)*.8):0);q.save();q.translate(80,70+(o.sink||0)+bob);q.rotate(o.tilt||0);/* noHead: Kopf weglassen (Tier-Nahaufnahme „Kopf zerdrückt“, Kopf fliegt dort in Stücken) */if(!o.noHead)q.drawImage(B.b,-80,-90);q.restore();
  if(o.fist||o.trophy){const pump=Math.round(Math.sin(t*7)*3),arm=(x0,x1,y1)=>{for(let y=y1;y<FH;y++){const u=(y-y1)/(FH-y1),x=x1+(x0-x1)*u;T.r(x-7,y,14,1,C.skin);T.r(x-7,y,3,1,C.light);T.r(x+4,y,3,1,C.shade);}};

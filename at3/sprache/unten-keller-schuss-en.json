@@ -1,0 +1,28 @@
+{
+ "leih": "RETURN BOTH HALVES",
+ "helm": "SIZE: WAS M",
+ "aushang": ["WANTED: ARROW BOY", "Third one this week.", "Must be short."],
+ "duck": "STAIRS. DUCK.",
+ "tafel": ["TARGET", "CEILING", "HATS"],
+ "ziel": [
+  ["Straw Disc No. 1", "The middle is untouched. It is the safest place in the whole hall."],
+  ["The Swinging Sack", "It dodges. It is a sack of sand and it dodges."],
+  ["A Very Used Shield", "The previous owner says it is fine. The previous owner is the stain."],
+  ["Straw Disc No. 4", "Falls over only when nobody is looking. Nobody believes the marksmen."],
+  ["Iron Henry", "Takes a bolt, spins twice, keeps smiling. Management material."],
+  ["Straw Disc No. 6", "The rings were repainted around the hits. Accuracy has doubled."]
+ ],
+ "uebt": "Shooting here: {n}. Stand somewhere else.",
+ "leer": "Nobody is shooting. The targets are holding a small party.",
+ "tipp.neu": "{n} is still looking for the sharp end.",
+ "tipp.schuetze": "{n}: {b} shots, {a} in the target, {c} in the ceiling. The rest are with the gods.",
+ "tipp.sammelt": "{n} is collecting arrows. He has asked everyone to stop. Twice.",
+ "tipp.wartet": "{n} is waiting for his turn. Behind the line. He has seen the chalk outline.",
+ "halt": ["HOLD! I’m going in!", "Nobody shoots! Nobody!", "Bows down! I have a family!", "Hold! I can see you, Lefty!"],
+ "knapp": ["I SAID HOLD!", "That was my good foot!", "Who taught you to count to hold?", "I felt the feathers!"],
+ "fertig": ["All back. Mostly straight.", "Forty arrows. Both ears.", "Carry on. I’ve aged."],
+ "decke": ["The ceiling moved.", "I was aiming at the rat.", "Warning shot.", "The gods had it coming.", "It’ll come down. Eventually."],
+ "boden": ["Killed the floor.", "It was low on purpose.", "Earthworm. Big one."],
+ "trifft": ["Did you SEE that?", "Exactly where I aimed. Roughly.", "Luck is a skill.", "Somebody write that down!"],
+ "umgefallen": ["It was standing a moment ago!", "I looked away ONCE.", "Dead. I win.", "Did anyone see that? No?"]
+}

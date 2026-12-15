@@ -14,6 +14,8 @@
 // · Leistung (Regel 5, 13): Teile und alle Bewegungsbilder einmal vorgezeichnet, je Bild nur drawImage. Leben ruhen (Bildrate fast 0), solange niemand arbeitet.
 //   Eigene Rechnung nur in einem kleinen Takt (Lage der zwei Leute), außer Sicht alle 0,5 s.
 // Schnittstelle für Werkzeuge und spätere Schritte: L4.schmiede (teile, lage, setze, gueltig, plaetze, stand, laden, grund, glut, leute, zufall).
+// · Grom (15.12.2026): der Schmied ist Grom Ironeye (dist/grom.js, Bogen grom-schmied.png, Werkzeug tools/at3-grom-bogen.cjs). Nach links hat er eigene Zeilen, weil Eisenauge, Narben und
+//   Ohrstumpf beim Spiegeln auf die falsche Seite kämen. Antippen: ludus/grom.js. Notausschalter ?grom=0 (vorheriger Schmied, nicht antippbar).
 // Notausschalter: ?sf4=0 (dann bleibt der Schmiedehof leer). Test: ?sf4zufall=N stellt die Teile zufällig (Seed N) auf freie Plätze.
 (function(root){
 'use strict';
@@ -174,6 +176,7 @@ function effekteLage(){var a=T.amboss,s=T.schleifstein,f=T.loeschfass,r;
 var CW=72,CH=84,AX=24,AY=70;                                         // Aufbau von schmiede-leute.png (tools/sf4-schmiedeleute.cjs)
 var ZEILE={schmied:{stand:0,walk:1,heat:2,hammer:3,quench:4,grind:5,rack:6},lehrling:{stand:7,walk:8,bench:9}};
 var NBILD={stand:1,walk:8,heat:2,hammer:8,quench:8,grind:2,rack:2,bench:8},PER={stand:1,walk:2*Math.PI/5,heat:1.6,hammer:1.2,quench:Math.PI,grind:1,rack:1.2,bench:2*Math.PI/5};
+var GROM=!/[?&]grom=0\b/.test(Q),GBOGEN=null,GLINKS=7,GZEILE={stand:0,walk:1,heat:2,hammer:3,quench:4,grind:5,rack:6},gromHalt=false,GAPI={tippen:null,halt:function(an){gromHalt=!!an}};
 var BOGEN=null,TEMPO=34,SCHRITT=TEMPO*PER.walk;                     // 1.0-Gang: 34 Weltpunkte je Sekunde
 // Arbeitsplan wie die 1.0-Schmiede (forge-ui.js masterJobs/helperJobs): [Ort, Haltung, Sekunden]; Schleifstein nur jede zweite Runde
 var PLAN={schmied:[['esse','heat',4],['amboss','hammer',7],['loeschfass','quench',3],['schleifstein','grind',5,2],['werkzeugwand','rack',2],['werkbank2','stand',3]],
@@ -181,6 +184,7 @@ var PLAN={schmied:[['esse','heat',4],['amboss','hammer',7],['loeschfass','quench
 var LEUTE=[],halt=false;   // halt: Werkzeuge frieren alles ein (Vergleich Teilneuzeichnen = Vollbild)
 function leute(){[['schmied',HEIZ.x,HEIZ.y],['lehrling',T.blasebalg.cx-24,T.blasebalg.fy+4]].forEach(function(e,n){
  var p={id:'sf4-'+e[0],wer:e[0],x:e[1],y:e[2],fy:e[2],bw:CW-AX,bh:AY+2,dir:1,job:n?1:0,runde:0,jt:0,weg:null,lauf:0,haltung:'stand',male:function(g,tt){figurMalen(g,this,tt)}};
+ if(!n&&GROM){p.tw=15;p.th=62;p.tippen=function(){if(GAPI.tippen)GAPI.tippen()}}
  LEUTE.push(p);L4.figur(p);jobStart(p)})}
 function ziel(p){var j=PLAN[p.wer][p.job];if(j[0]==='esse')return HEIZ;var t=T[j[0]];return platz(t,t.cx,t.fy)}
 function werk(id){if(halt)return false;for(var i=0;i<LEUTE.length;i++){var p=LEUTE[i];if(!p.weg&&p.haltung!=='stand'&&!greif&&PLAN[p.wer][p.job][0]===id)return true}return false}
@@ -202,7 +206,8 @@ function route(xa,ya,xb,yb){var s=[Math.floor(xa/Z),Math.floor(ya/Z)],e=[Math.fl
  return glatt}
 function sicht(a,b,ei){var n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4);for(var i=1;i<n;i++){var x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n,cx=Math.floor(x/Z),cy=Math.floor(y/Z);
  if(!inGitter(cx,cy)||(!frei(belegt,cx,cy)&&zi(cx,cy)!==ei))return false}return true}
-function schritt(p,dt){if(greif&&p.weg==null&&PLAN[p.wer][p.job][0]===greif.t.id){p.haltung='stand';return}   // sein Teil hängt gerade in der Luft: warten
+function schritt(p,dt){if(gromHalt&&p.wer==='schmied'){p.haltung='stand';return}      // spricht mit dem Spieler
+ if(greif&&p.weg==null&&PLAN[p.wer][p.job][0]===greif.t.id){p.haltung='stand';return}   // sein Teil hängt gerade in der Luft: warten
  if(p.weg){var z=p.weg[0],dx=z.x-p.x,dy=z.y-p.fy,d=Math.hypot(dx,dy),st=Math.min(d,dt*TEMPO);
   if(d<.5){p.x=z.x;p.fy=z.y;p.weg.shift();if(!p.weg.length){p.weg=null;var zz=ziel(p);p.dir=zz.dir||1;p.haltung=PLAN[p.wer][p.job][1]}}
   else{p.x+=dx/d*st;p.fy+=dy/d*st;p.lauf+=st;if(Math.abs(dx)>.3)p.dir=dx>0?1:-1;p.haltung='walk'}
@@ -212,9 +217,11 @@ function figurMalen(g,p,tt){var x=Math.round(p.x),fy=Math.round(p.fy);
  if(!BOGEN){R(g,x-5,fy-m(.95),10,m(.95),'#5b4a3a');R(g,x-4,fy-m(1),8,7,'#b88a64');return}   // Ersatzbild bis der Bogen geladen ist
  var an=p.haltung,z=ZEILE[p.wer][an];if(z==null){an='stand';z=ZEILE[p.wer].stand}
  var n=NBILD[an],i=an==='walk'?Math.floor(p.lauf/SCHRITT*n)%n:n>1?Math.floor((tt%PER[an])/PER[an]*n)%n:0;
+ if(GBOGEN&&p.wer==='schmied'){var gz=(GZEILE[an]+(p.dir<0?GLINKS:0))*CH;if(p.dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(GBOGEN,i*CW,gz,CW,CH,-AX,fy-AY,CW,CH);g.restore()}else g.drawImage(GBOGEN,i*CW,gz,CW,CH,x-AX,fy-AY,CW,CH);return}
  if(p.dir<0){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(BOGEN,i*CW,z*CH,CW,CH,-AX,fy-AY,CW,CH);g.restore()}
  else g.drawImage(BOGEN,i*CW,z*CH,CW,CH,x-AX,fy-AY,CW,CH)}
 function bogenLaden(){var src=(root.document&&root.document.currentScript&&root.document.currentScript.src)||SKRIPT;if(!src||!root.Image)return;
+ var v=(src.match(/[?&]v=([^&#]+)/)||[])[1];if(GROM){var gm=new root.Image();gm.onload=function(){var c=leinwand(gm.width,gm.height);c.getContext('2d').drawImage(gm,0,0);GBOGEN=c;L4.neuZeichnen()};gm.src=src.replace(/[^/?#]*([?#].*)?$/,'')+'grom-schmied.png'+(v?'?v='+v:'')}
  var im=new root.Image();im.onload=function(){var c=leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);BOGEN=c;L4.neuZeichnen()};   // als Leinwand (Regel aus SF0: keine Image-Daten je Bild)
  im.src=src.replace(/[^/?#]*([?#].*)?$/,'')+'schmiede-leute.png'+((src.match(/[?&]v=([^&#]+)/)||[])[0]?'?v='+src.match(/[?&]v=([^&#]+)/)[1]:'')}
 var SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
@@ -284,7 +291,7 @@ var st0=L4.start;if(st0)L4.start=function(){var r=st0.apply(this,arguments);anbi
 if(root.document&&root.document.getElementById('l4Cv')){anbinden();takt()}
 
 L4.schmiede={teile:function(){return TEILE.map(function(t){return{id:t.id,name:t.name,cx:t.cx,fy:t.fy,w:t.w,h:t.h,d:t.d,platz:platz(t,t.cx,t.fy),sperre:sperre(t,t.cx,t.fy),fuss:fuss(t,t.cx,t.fy)}})},
- lage:lageJetzt,gueltig:gueltig,warum:function(){return WARUM},plaetze:plaetze,stand:stand,laden:laden,grund:grund,zufall:zufall,heiz:HEIZ,
+ lage:lageJetzt,gueltig:gueltig,warum:function(){return WARUM},plaetze:plaetze,stand:stand,laden:laden,grund:grund,zufall:zufall,heiz:HEIZ,grom:GROM?GAPI:null,gromBild:function(){return!!GBOGEN},
  setze:function(id,cx,fy){var t=T[id];if(!t||!gueltig(id,cx,fy))return false;setzeLage(t,cx,fy);gehkarteSetzen();neuPlanen();sichern();return true},
  glut:function(){return werk('blasebalg')?1:0},                     // für SF7 (Glut der Esse): 1, solange der Lehrling pumpt
  leute:function(){return LEUTE.map(function(p){return{id:p.id,x:p.x,fy:p.fy,haltung:p.haltung,ort:PLAN[p.wer][p.job][0],geht:!!p.weg}})},

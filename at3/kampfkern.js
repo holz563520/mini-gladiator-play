@@ -429,8 +429,11 @@ KK.lanista=function(w){var t0=(G.performance||Date).now(),F=KK.lanistaFigur(w.se
 // GS3a: ein Bild der sprechenden Nahaufnahme (nahaufnahme.js, 1.0 face-shots.js, beides erst beim ersten Bild geladen). wunsch {id, g (nur beim ersten Mal), t, talk, mood, yaw}
 // → {bild, ms} oder {fehlt:true}, wenn der Kern die Person (noch) nicht kennt. Merkt die letzten 4 Personen, verbraucht keinen Spielzufall.
 var NAHG=new Map();
+// Grom Ironeye (dist/grom.js, erst bei Bedarf geladen): fester Schmied, immer dieselbe Figur; verbraucht keinen Spielzufall (nahbild stellt MG.s.rng wieder her)
+function gromFigur(M){if(!M.grom&&imWorker)importScripts('../grom.js?v='+v);var g=M.makeGladiator(0);g.id='grom';g.name=M.grom.NAME;g.appearance=M.grom.look();g.height=M.grom.height;g.weight=M.grom.weight;g.scars=[];g.kills=0;
+ g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};return g;}
 KK.nahbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now();
- try{if(w.g){NAHG.delete(w.id);NAHG.set(w.id,leuteFigur(w.g,M).g);if(NAHG.size>4)NAHG.delete(NAHG.keys().next().value);}var g=NAHG.get(w.id);if(!g)return {fehlt:true};
+ try{if(w.g){NAHG.delete(w.id);NAHG.set(w.id,w.g.grom?gromFigur(M):leuteFigur(w.g,M).g);if(NAHG.size>4)NAHG.delete(NAHG.keys().next().value);}var g=NAHG.get(w.id);if(!g)return {fehlt:true};
   if(!G.AT3NAHKERN)importScripts('nahaufnahme.js?v='+v);
   return {bild:G.AT3NAHKERN.male(M,g,w,function(){importScripts('../face-shots.js?v='+v);}),ms:(G.performance||Date).now()-t0};}
  finally{M.s.rng=rng;}};

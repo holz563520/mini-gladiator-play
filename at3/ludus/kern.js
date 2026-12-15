@@ -149,7 +149,7 @@ L4.unten=function(id){var o=ortMap[id];if(!o||!o.unten)return false;var e=ereign
 function ereignis(n,id){var e,dt={id:id};if(o0.karte)dt.karte=o0.karte;n=EV+n.slice(n.indexOf(':'));try{e=new root.CustomEvent(n,{detail:dt,cancelable:true})}catch(x){e={type:n,detail:dt,defaultPrevented:false}}if(root.dispatchEvent)root.dispatchEvent(e);return e}
 
 // Antippen: erst Figuren (vorderste zuerst), dann Orte (vorderste zuerst, Flächen zuletzt)
-L4.treffer=function(x,y){var best=null;for(var i=0;i<figuren.length;i++){var f=figuren[i];if(!f.tippen)continue;var bw=f.bw||MASS*.3,bh=f.bh||MASS*1.1;
+L4.treffer=function(x,y){var best=null;for(var i=0;i<figuren.length;i++){var f=figuren[i];if(!f.tippen)continue;var bw=f.tw||f.bw||MASS*.3,bh=f.th||f.bh||MASS*1.1;      /* tw/th: kleinere Antippfläche als die Malfläche (Schmied mit langem Werkzeug) */
   if(x>=f.x-bw&&x<=f.x+bw&&y>=f.fy-bh&&y<=f.fy+4&&(!best||f.fy>best.fy))best=f}
  if(best)return{figur:best};for(var j=0;j<orte.length;j++)if(drin(orte[j].poly,x,y))return{ort:orte[j]};return null};
 function tippen(sx,sy){var p=L4.welt(sx,sy),t=L4.treffer(p.x,p.y);if(!t){karteZu();return null}

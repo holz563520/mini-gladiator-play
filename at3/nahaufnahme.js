@@ -39,6 +39,8 @@ function hemd(farbe,haut,schatten){var c=/^#[0-9a-f]{6}$/i.test(farbe||'')?farbe
   [[-46,93,11],[-31,97,7],[27,96,8],[44,92,12],[-9,99,5]].forEach(function(f){T.r(sx+f[0],f[1],1,f[2],dkl)})}}
 function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}
  if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
+ // Grom (dist/grom.js): freigegebenes Gesicht genau wie die Vorlage, mit nackten Schultern und Arenawand, ohne Hemd und Berufsausstattung
+ if(g.appearance&&g.appearance.mark==='grom'){mitLeinwand(function(){FS.paint(k,W,H,{g:g,mood:w.mood==='calm'||!w.mood?'determined':w.mood,yaw:.15+(+w.yaw||0),talk:+w.talk||0,scar:false,zoom:1/(1.12*1.07)},t+5)});return CV.transferToImageBitmap()}
  // Zeit ab 5 s: der langsame Zug ins Bild aus 1.0 ist dann fertig, zoom so, dass ein Bildpunkt genau 2 × 2 groß ist
  // PB1: Ausstattung nach Stand und Beruf (portraitbild.js, erst hier geladen); ohne sie (?pb1=0, Katalog fehlt) schlichtes Hemd und dunkler Hintergrund wie GS3a
  if(!root.AT3PORTRAIT&&typeof root.importScripts==='function')try{root.importScripts('portraitbild.js?v='+(((root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''))}catch(e){}
