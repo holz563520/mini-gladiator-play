@@ -1,0 +1,110 @@
+// WAS DIE DATEI TUT: Ordnung in der Waffenkammer (AT3 Schritt WK0, WAFFENKAMMER_FAHRPLAN.md): 28 Regale in sechs Räumen, Reihenfolge nach Stärke und anderen Sortierungen,
+// Filter, Seiten zu höchstens 60 Zeilen, Waffenbrief, die 12 Vitrinen und die Sammelauswahl fürs Ausmisten. Reine Auskunft über z.wk (waffen.js), ändert nichts.
+// Rente (z.wk.ruhe, Befehl waffeRuhe) liegt in waffen.js, weil die Automatik sie kennen muss. Anfrage im Spiel: glaDaten({kammer:{was:'uebersicht'|'seite'|'brief'|'auswahl', …}}).
+// „Stärke“ ist wert() aus waffen.js, nach dem die Automatik ausrüstet; Reihenfolge bei Gleichstand nach Kennung wie dort (vor()). Power: „Simple“ (q 1) in gutem Zustand = 100.
+// Kosten: eine Übersicht oder Seite geht einmal über alle Stücke (10.000: wenige ms in Node), Seiten liefern höchstens 60 Zeilen. Kein Zufall, nur Weltkern (Regel 13).
+// Zahlen sind Vorschläge (Regel 11): 8 an der Wand, 12 Vitrinen ab Stufe 1, Schätzpreis 45 % (Mitte von 35–55 %) mit Aufschlag für Geschichte, bis WK1 (AT3STAND.schaetze) da ist.
+// Notausschalter ?wk=0 oder ?wk0=0: keine Auskunft, Rente wirkt nicht (waffen.js).
+(function(root){
+'use strict';
+var W0=null,H0=null;      // einmal geholt: require je Stück kostet bei 10.000 Stücken zu viel
+function WAF(){return W0||(W0=root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null))}
+var S0=null;function STD(){var S=root.AT3STAND||S0;if(!S&&typeof module!=='undefined'&&module.exports&&!STD.n++){try{S=S0=require('./waffenstand.js')}catch(e){}}return S&&!S.AUS?S:null}STD.n=0;      // WK1, wenn da
+function GES(){return H0||(H0=root.AT3GESCHICHTE||(typeof module!=='undefined'&&module.exports?require('./waffengeschichte.js'):null))}
+var AUS=!!(root.location&&/[?&]wk0?=0\b/.test(root.location.search||''));
+var WAND=8,VITRINEN=12,SEITE=60,SCHAETZ=45,AUFSCHLAG=[1,1.2,1.6,2.5,4,8];
+
+// ── Räume und Regale (fest, Reihenfolge = Lageplan) ──
+var RAEUME=['blades','axes','polearms','bows','shields','armour'];
+var REGALE=[['dagger','blades',['dagger']],['short','blades',['short']],['gladius','blades',['gladius']],['long','blades',['long']],['greatsword','blades',['greatsword']],
+ ['axe','axes',['axe']],['doubleaxe','axes',['doubleaxe']],['throwaxe','axes',['throwaxe']],['club','axes',['club']],['mace','axes',['mace']],['hammer','axes',['hammer']],
+ ['spear','polearms',['spear']],['trident','polearms',['trident']],['halberd','polearms',['halberd']],['javelin','polearms',['javelin']],['net','polearms',['net']],
+ ['bow','bows',['bow']],['crossbow','bows',['crossbow']],
+ ['buckler','shields',['buckler']],['smallshield','shields',['smallshield']],['roundshield','shields',['roundshield']],['scutum','shields',['scutum']],['tower','shields',['tower']],
+ ['helm','armour',['helm']],['chestplate','armour',['chestplate']],['arms','armour',['leftarm','rightarm']],['legs','armour',['leftleg','rightleg']],['shoulders','armour',['leftshoulder','rightshoulder']]
+].map(function(r){return{id:r[0],raum:r[1],sorten:r[2]}});
+var VON={},NR={};REGALE.forEach(function(r,i){NR[r.id]=i;r.sorten.forEach(function(d){VON[d]=r.id})});
+function regalVon(s){return s&&VON[s.def]||''}
+
+// ── Werte je Stück ──
+function stufe(s){var H=GES();return H&&s.kind==='weapon'&&s.story?H.stufe(s.story.kills|0):0}
+function kills(s){return s.story?s.story.kills|0:0}
+function power(s){var W=WAF(),d=W.DEF[s.kind]&&W.DEF[s.kind][s.def];if(!d)return 0;return Math.round(W.wert(s)/((s.kind==='weapon'?10:d[0])*1000)*100)}
+// Was es am Stand ungefähr bringt: Schätzung des Marktstands (WK1, waffenstand.js schaetzung), ohne ihn dieselbe Rechnung hier
+function schaetze(s){var St=STD();if(St&&typeof St.schaetzung==='function')return St.schaetzung(s);var W=WAF();
+ return Math.round(W.preis(s)*W.zustand(s)*(1+(s.forgeQuality||0))*SCHAETZ/100*AUFSCHLAG[stufe(s)])}
+function vitrinenfaehig(s){return s.src==='boss'||(s.kind==='weapon'&&kills(s)>=WAF().STUFE1)}
+// Lage aller Stücke einmal je Aufruf: Träger, Vitrinen
+function lage(z){var W=WAF(),wk=z.wk,T=W.traeger(z),K=[],i,s;for(i=0;i<wk.teile.length;i++){s=wk.teile[i];if(vitrinenfaehig(s))K.push({s:s,i:i})}
+ K.sort(function(a,b){return kills(b.s)-kills(a.s)||(GES()?GES().rang(b.s)-GES().rang(a.s):0)||W.wert(b.s)-W.wert(a.s)||(a.s.id<b.s.id?-1:a.s.id>b.s.id?1:0)});
+ var V={},L=K.slice(0,VITRINEN).map(function(e){V[e.s.id]=1;return e.s});return{T:T,V:V,L:L}}
+// marke: f = festgehalten, r = in Rente, v = in der Vitrine, s = geschützt (Sammelknöpfe lassen es aus)
+function marke(z,s,lg){var W=WAF(),m='';if(z.wk.fest[s.id])m+='f';if(W.ruht(z,s.id))m+='r';if(lg.V[s.id])m+='v';if(lg.V[s.id]||W.geschuetzt(z,s))m+='s';return m}
+function kurz(z,s,lg){var t=lg.T[s.id],r={id:s.id,def:s.def,kind:s.kind,q:s.q,mat:s.kind==='armor'?s.material||'leather':'',power:power(s),zustand:Math.round(WAF().zustand(s)*100),
+ kills:kills(s),stufe:stufe(s),name:s.story&&s.story.name||'',src:s.src||'',pid:t?t[0]:0,marke:marke(z,s,lg)};if(s.lb!=null)r.lb=s.lb;return r}
+// Stärkste zuerst, bei Gleichstand die kleinere Kennung (wie die Automatik). Für schnelles Sortieren bekommt jede Kennung einmal ihren Rang (r), neu nur, wenn Stücke kommen oder gehen
+var RANG=typeof WeakMap==='function'?new WeakMap():null;
+function raenge(wk){var c=RANG&&RANG.get(wk),k=wk.nr+':'+wk.teile.length;if(c&&c.k===k)return c.m;var I=wk.teile.map(function(s){return s.id}).sort(),m=new Map();
+ for(var i=0;i<I.length;i++)m.set(I[i],i);if(RANG)RANG.set(wk,{k:k,m:m});return m}
+function vor(a,b){return b.w-a.w||(a.r!=null&&b.r!=null?a.r-b.r:a.s.id<b.s.id?-1:a.s.id>b.s.id?1:0)}
+
+// ── Übersicht: alles, was der Raum zum Zeichnen braucht ──
+// je Regal {id, raum, n, frei, getragen, wand:[kurz × 8]}; an der Wand hängen die stärksten Stücke in der Kammer, ohne Getragenes und ohne die in den Vitrinen
+function uebersicht(z){var W=WAF();if(!z.wk)return{regale:REGALE.map(function(r){return{id:r.id,raum:r.raum,n:0,frei:0,getragen:0,wand:[]}}),vitrinen:[],n:0,frei:0};
+ var lg=lage(z),R=REGALE.map(function(r){return{id:r.id,raum:r.raum,n:0,frei:0,getragen:0,b:[]}}),n=0,fr=0;
+ z.wk.teile.forEach(function(s){var k=NR[regalVon(s)];if(k==null)return;var r=R[k];r.n++;n++;if(lg.T[s.id]){r.getragen++;return}r.frei++;fr++;if(lg.V[s.id])return;
+  var e={s:s,w:W.wert(s)},B=r.b,i=B.length;if(i===WAND&&vor(e,B[i-1])>=0)return;while(i>0&&vor(e,B[i-1])<0)i--;B.splice(i,0,e);if(B.length>WAND)B.pop()});
+ return{regale:R.map(function(r){return{id:r.id,raum:r.raum,n:r.n,frei:r.frei,getragen:r.getragen,wand:r.b.map(function(e){return kurz(z,e.s,lg)})}}),
+  vitrinen:lg.L.map(function(s){return kurz(z,s,lg)}),n:n,frei:fr}}
+
+// ── Liste eines Regals ──
+var SORT={stark:1,kills:1,neu:1,zustand:1,preis:1},FILTER={alle:1,frei:1,getragen:1,beute:1};
+// Liefert die Stücke des Regals in Reihenfolge, als Liste von Stellen in wk.teile. Schlüssel liegen in festen Zahlenfeldern (kein Objekt je Stück), damit 10.000 schnell gehen.
+var BUF=null;
+function felder(n){if(!BUF||BUF.n<n){var m=Math.max(n,1024);BUF={n:m,k:new Float64Array(m),w:new Float64Array(m),r:new Int32Array(m)}}return BUF}
+function sortiert(z,regal,sort,filter,lg){var W=WAF(),wk=z.wk;if(!wk)return new Int32Array(0);var RG=raenge(wk),T=wk.teile,F=felder(T.length),K=F.k,Wn=F.w,R=F.r,L=[];
+ for(var i=0;i<T.length;i++){var s=T[i];if(regalVon(s)!==regal)continue;var t=!!lg.T[s.id];
+  if(filter==='frei'&&t||filter==='getragen'&&!t||filter==='beute'&&s.src!=='loot')continue;L.push(i);
+  if(sort==='neu')continue;Wn[i]=-W.wert(s);R[i]=RG.get(s.id);K[i]=sort==='kills'?-kills(s):sort==='zustand'?W.zustand(s):sort==='preis'?-schaetze(s):0}
+ var I=Int32Array.from(L);I.sort(sort==='neu'?function(a,b){return b-a}:function(a,b){return K[a]-K[b]||Wn[a]-Wn[b]||R[a]-R[b]});return I}
+// {regal, sort, filter, ab, n} → {regal, sort, filter, ab, gesamt, zeilen:[kurz]} mit höchstens 60 Zeilen
+function seite(z,w){w=w||{};var regal=NR[w.regal]!=null?w.regal:REGALE[0].id,sort=SORT[w.sort]?w.sort:'stark',filter=FILTER[w.filter]?w.filter:'alle',lg=z.wk?lage(z):null;
+ var E=lg?sortiert(z,regal,sort,filter,lg):[],ab=Math.max(0,Math.min(E.length,Math.floor(+w.ab)||0)),n=Math.max(1,Math.min(SEITE,Math.floor(+w.n)||SEITE)),Z=[];
+ for(var i=ab;i<Math.min(E.length,ab+n);i++)Z.push(kurz(z,z.wk.teile[E[i]],lg));return{regal:regal,sort:sort,filter:filter,ab:ab,gesamt:E.length,zeilen:Z}}
+
+// ── Waffenbrief ──
+function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return null;var lg=lage(z),r=kurz(z,s,lg),h=s.story||null,st=r.stufe,S=H&&H.STUFEN;
+ r.regal=regalVon(s);r.raum=REGALE[NR[r.regal]].raum;r.listenpreis=W.preis(s);r.schaetzung=schaetze(s);r.arbeit=s.forgeQuality||0;r.maker=s.maker||'';r.forgedDay=s.forgedDay!=null?s.forgedDay:null;
+ r.fest=z.wk.fest[s.id]||0;r.ruhe=W.ruht(z,s.id)?1:0;r.vitrine=lg.V[s.id]?1:0;
+ if(h){r.kaempfe=h.fights|0;r.siege=h.wins|0;r.vor=h.vor|0;r.seit=h.acquired|0;r.traeger=(h.owners||[]).map(function(o){return Object.assign({},o)});r.rang=H?H.rang(s):0;r.chronik=H?H.chronik(s):[]}
+ else{r.kaempfe=0;r.siege=0;r.vor=0;r.traeger=[];r.rang=0;r.chronik=[]}
+ if(S&&s.kind==='weapon'&&st<5)r.naechste={stufe:st+1,name:S[st+1].name,ab:S[st+1].ab,fehlt:S[st+1].ab-r.kills};
+ if(H&&s.kind==='weapon')r.boni=H.boni(s);return r}
+
+// ── Sammelauswahl fürs Ausmisten ──
+// {regal, art:'schwaecher'|'beste'|'beute', id, n} → Kennungen. Nie: Getragenes, Geschütztes (ab Stufe 1, Boss, festgehalten, in Rente), Vitrinen.
+// schwaecher: alles im Regal von id, was in „Strongest“ hinter id steht · beste: im Regal alles außer den n stärksten Stücken in der Kammer · beute: alle Beutestücke (im Regal oder überall)
+// Ist der Marktstand (WK1) da, rechnet er: dieselbe Regel für Vorschau und Befehl standHin. Sonst dieselbe Regel hier.
+var SAMMEL={schwaecher:1,beste:1,beute:1};
+function auswahlIds(z,w){var W=WAF(),St=STD();w=w||{};if(!z.wk||!SAMMEL[w.art])return[];if(w.regal!=null&&NR[w.regal]==null)return[];
+ if(St&&typeof St.auswahl==='function'){var q={art:w.art,regal:w.regal,id:w.id,n:w.art==='beste'?Math.max(0,Math.floor(+w.n)||0):w.n};return St.auswahl(z,q).ids.slice()}var lg=lage(z),art=w.art,regal=w.regal,s0=null;
+ if(art==='schwaecher'){s0=W.stueck(z,w.id);if(!s0)return[];regal=regalVon(s0)}
+ if(art!=='beute'&&NR[regal]==null)return[];if(art==='beute'&&regal!=null&&NR[regal]==null)return[];
+ function weg(s){return !lg.T[s.id]&&!lg.V[s.id]&&!W.geschuetzt(z,s)}
+ if(art==='beute'){var R=[];z.wk.teile.forEach(function(s){if(s.src==='loot'&&(regal==null||regalVon(s)===regal)&&weg(s))R.push(s.id)});return R}
+ var I=sortiert(z,regal,'stark','frei',lg),T=z.wk.teile,E=[],k=0,i;for(i=0;i<I.length;i++)E.push(T[I[i]]);
+ if(art==='schwaecher'){var e0={s:s0,w:W.wert(s0)};E=E.filter(function(s){return vor(e0,{s:s,w:W.wert(s)})<0})}
+ else if(art==='beste'){k=Math.max(0,Math.floor(+w.n)||0);E=E.slice(k)}else return[];
+ return E.filter(weg).map(function(s){return s.id})}
+function auswahl(z,w){var W=WAF(),I=auswahlIds(z,w),g=0;I.forEach(function(id){g+=schaetze(W.stueck(z,id))});return{ids:I,n:I.length,gold:g}}
+// Für den Marktstand (waffenstand.js kurz): ein Stück in der Kurzform, auch eines, das gerade am Stand liegt (dann ohne Träger)
+function kurzVon(s,wk){var z={wk:wk||{teile:[],trag:{},fest:{}}};return kurz(z,s,{T:wk?WAF().traeger(z):{},V:{}})}
+
+// ── An das Spiel (gladiatoren.js daten {kammer:{was,…}}) ──
+function daten(z,w){if(AUS||!z.wk)return null;w=w&&typeof w==='object'?w:{was:'uebersicht'};
+ if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);return uebersicht(z)}
+
+var A={REGALE:REGALE,RAEUME:RAEUME,WAND:WAND,VITRINEN:VITRINEN,SEITE:SEITE,AUFSCHLAG:AUFSCHLAG,regalVon:regalVon,power:power,schaetze:schaetze,uebersicht:uebersicht,seite:seite,brief:brief,
+ auswahl:auswahl,auswahlIds:auswahlIds,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};
+if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3KAMMER=A;
+})(typeof self!=='undefined'?self:this);

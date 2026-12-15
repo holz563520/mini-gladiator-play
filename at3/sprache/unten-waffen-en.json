@@ -1,0 +1,199 @@
+{
+ "karte": "The Vault of Edges",
+ "spruch": "Weapons Are Worth More Than Men. Dust Accordingly.",
+ "treppe": "Up to the people. They break more easily.",
+ "ort.stairs": {
+  "name": "The Stairs",
+  "sign": "Wipe Your Feet. Not Your Blade.",
+  "sub": "The cleanest floor in the ludus. Nobody bleeds down here, it stains."
+ },
+ "ort.blades": {
+  "name": "Blades",
+  "sign": "Pointy End Goes in the Other Man",
+  "sub": "Daggers to greatswords. Sorted by how well they work."
+ },
+ "ort.axes": {
+  "name": "Axes & Blunt",
+  "sign": "For When Talking Failed. Or Before.",
+  "sub": "Axes, clubs, maces, hammers. Honest tools for honest people."
+ },
+ "ort.polearms": {
+  "name": "Polearms & Nets",
+  "sign": "Courage, Extended",
+  "sub": "Spears, tridents, halberds, nets. Keep your distance, it is cheaper."
+ },
+ "ort.names": {
+  "name": "Hall of Names",
+  "sign": "They Have More Friends Dead Than You Have Alive",
+  "sub": "Weapons with a reputation. Better kept than any fighter."
+ },
+ "ort.bows": {
+  "name": "Bows",
+  "sign": "Cowardice, by the Pound",
+  "sub": "Bows and crossbows. The target has stopped complaining."
+ },
+ "ort.shields": {
+  "name": "Shields",
+  "sign": "Previous Owners Were Behind Them",
+  "sub": "Bucklers to tower shields. Dents included at no charge."
+ },
+ "ort.armour": {
+  "name": "Armour",
+  "sign": "Rinsed. Mostly.",
+  "sub": "Helmets, breastplates, greaves. Left and right share a peg."
+ },
+ "ort.outgoing": {
+  "name": "Outgoing",
+  "sign": "Barely Used. Once.",
+  "sub": "Tagged goods wait here for the hatch to the market stall."
+ },
+ "regale": {
+  "dagger": "Daggers",
+  "short": "Short Swords",
+  "gladius": "Gladius",
+  "long": "Long Swords",
+  "greatsword": "Greatswords",
+  "axe": "Axes",
+  "doubleaxe": "Double Axes",
+  "throwaxe": "Throwing Axes",
+  "club": "Clubs",
+  "mace": "Maces",
+  "hammer": "Hammers",
+  "spear": "Spears",
+  "trident": "Tridents",
+  "halberd": "Halberds",
+  "javelin": "Javelins",
+  "net": "Nets",
+  "bow": "Bows",
+  "crossbow": "Crossbows",
+  "buckler": "Bucklers",
+  "smallshield": "Small Shields",
+  "roundshield": "Round Shields",
+  "scutum": "Scuta",
+  "tower": "Tower Shields",
+  "helm": "Helmets",
+  "chestplate": "Breastplates",
+  "arms": "Vambraces",
+  "legs": "Greaves",
+  "shoulders": "Pauldrons"
+ },
+ "regal.sub": "{w} on the wall · {k} in the box · {t} out with fighters",
+ "regal.leer": "Nothing here. The hooks are getting lonely.",
+ "regal.muster": "Sample stock. Numerius is still counting the real one.",
+ "kiste": "in the box",
+ "draussen": "Out with",
+ "guete": [
+  "Improvised",
+  "Simple",
+  "Solid",
+  "Fine",
+  "Masterwork",
+  "Exquisite",
+  "Legendary"
+ ],
+ "zustand": [
+  "Sharp",
+  "Worn",
+  "Wrecked"
+ ],
+ "stufen": [
+  "",
+  "Blooded",
+  "Named",
+  "Feared",
+  "Dreaded",
+  "Legendary"
+ ],
+ "vitrine.sub": "{s} · {k} kills · Power {p}",
+ "vitrine.leer": {
+  "name": "Empty Case",
+  "sub": "Reserved for something that kills more than the food."
+ },
+ "vitrine.schild": "Dusted daily. Unlike the fighters.",
+ "vitrine.muster": "Sample piece. Your own legends move in with the next step.",
+ "muster": [
+  {
+   "name": "Widow's Comb",
+   "kills": 9,
+   "stufe": 3
+  },
+  {
+   "name": "",
+   "kills": 0,
+   "stufe": 0,
+   "src": "loot"
+  },
+  {
+   "name": "",
+   "kills": 2,
+   "stufe": 0
+  },
+  {
+   "name": "",
+   "kills": 0,
+   "stufe": 0,
+   "pid": "Probus"
+  },
+  {
+   "name": "",
+   "kills": 1,
+   "stufe": 0
+  },
+  {
+   "name": "",
+   "kills": 0,
+   "stufe": 0
+  },
+  {
+   "name": "",
+   "kills": 0,
+   "stufe": 0,
+   "src": "loot"
+  },
+  {
+   "name": "",
+   "kills": 0,
+   "stufe": 0
+  }
+ ],
+ "vitrine.stueck": {
+  "name": "Bad News",
+  "kills": 14
+ },
+ "pult": {
+  "name": "Keeper's Desk",
+  "sub": "Numerius counts swords, not men. Swords stay where you put them."
+ },
+ "pult.buch": [
+  "INVENTORY",
+  "swords ....",
+  "men ...... n/a"
+ ],
+ "klappe": {
+  "name": "Hatch to the Stall",
+  "sub": "Tagged goods go up here. Customers come down never."
+ },
+ "klappe.schild": [
+  "TO THE STALL",
+  "No returns. Especially of fingers."
+ ],
+ "scheibe": {
+  "name": "Target",
+  "sub": "Straw, sackcloth, and a face somebody drew on it. Not a nice face."
+ },
+ "kisten.zettel": [
+  "SOLD",
+  "AS SEEN"
+ ],
+ "tafel": [
+  "RULES OF THE VAULT",
+  "1 Blades point down.",
+  "2 Blood is wiped off.",
+  "3 Men are wiped off.",
+  "Signed, Numerius"
+ ],
+ "hinweis": [
+  "Look but don't touch.",
+  "Then touch, if you own it."
+ ]
+}

@@ -341,6 +341,39 @@ function zuschnitt(c,cols,rows,cw,ch,ax,ay,halb,von){von=von||0;var d=c.getConte
  var k=halb?2:1,t=new G.OffscreenCanvas(w/k*cols,h/k*rows),g=t.getContext('2d');g.imageSmoothingEnabled=!!halb;g.imageSmoothingQuality='high';
  for(y=0;y<rows;y++)for(x=0;x<cols;x++){var sw=Math.min(w,cw-x0),sh=Math.min(h,ch-y0);g.drawImage(c,(von+x)*cw+x0,y*ch+y0,sw,sh,x*w/k,y*h/k,sw/k,sh/k)}
  return {bild:t.transferToImageBitmap(),cw:w/k,ch:h/k,ax:(ax-x0)/k,ay:(ay-y0)/k,n:cols,k:k,bytes:t.width*t.height*4}}
+// WK2 (WAFFENKAMMER_FAHRPLAN.md): Waffenbilder für die Waffenkammer unter Tage. Dieselben Zeichner wie 1.0 renderGear (Form und Güte), aber ohne Hintergrund, im Maßstab
+// der Hand eines Gladiators auf dem Spielfeld (Faktor 0,6 wie renderLudusActors, × hoch), Waffen hängend (Spitze nach unten), Schilde nur von vorn. Darauf: Rost und Scharten
+// in drei Zustandsstufen (gut ab 60 %, abgenutzt ab 25 %, kaputt darunter), Blut ab AT3-Stufe 1. Gleiche Stücke nur einmal (Schlüssel Sorte, Güte, Material, Zustand, Stufe).
+// wunsch {stuecke:[kurz] (höchstens 400), hoch} → {bild (ein Bogen), teile:{schluessel:{x, y, w, h, ax, ay}}, n, ms, bytes}. ax, ay = Griff (Haken) im Bild. Kein Spielzufall.
+var WB_DREH=Math.PI/2+.35,WB={weapon:.6/1.25,shield:.6/1.65,armor:.6/1.65},WB_GRUND='#172327';
+function wbStufeZ(s){var z=s&&s.zustand!=null?s.zustand:1;return z>=.6?0:z>=.25?1:2}
+KK.waffenSchluessel=function(s){return [s.kind,s.def,s.q|0,s.mat||s.material||'metal',wbStufeZ(s),Math.min(5,s.stufe|0)].join('|')};
+KK.waffenbild=function(w){vorbereiten();var M=G.MG,t0=(G.performance||Date).now(),hoch=Math.max(.5,Math.min(3,+(w&&w.hoch)||1)),S=Math.round(160*hoch),teile={},liste=[],sa=M.shieldArt;
+ function hs(a,b){var x=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0;x=Math.imul(x^(x>>>13),1274126177);x^=x>>>16;return (x>>>0)/4294967296}
+ try{M.shieldArt={on:function(){return false}};(w&&w.stuecke||[]).slice(0,400).forEach(function(s){if(!s||typeof G.OffscreenCanvas!=='function')return;var key=KK.waffenSchluessel(s);if(teile[key])return;
+  var item={id:'wk-'+key,kind:s.kind,def:s.def,q:Math.max(0,Math.min(6,s.q|0)),material:s.mat||s.material||'metal',durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0};
+  var c=new G.OffscreenCanvas(S,S),k=c.getContext('2d',{willReadFrequently:true}),fr=k.fillRect,tr=k.translate,sc=k.scale,erst=0,zw=0;
+  k.fillRect=function(x,y,ww,hh){if(!x&&!y&&ww===120&&hh===76&&String(this.fillStyle).toLowerCase()===WB_GRUND)return;return fr.call(this,x,y,ww,hh)};
+  k.translate=function(x,y){if(!erst++){tr.call(this,S/2,S/2);if(s.kind==='weapon')k.rotate(WB_DREH);return}return tr.call(this,x,y)};
+  k.scale=function(a,b){if(!zw++)return sc.call(this,WB[s.kind]*hoch,WB[s.kind]*hoch);return sc.call(this,a,b)};
+  try{M.renderGear({width:0,height:0,getContext:function(){return k}},item)}catch(err){return}
+  k.fillRect=fr;k.translate=tr;k.scale=sc;k.setTransform(1,0,0,1,0,0);
+  // Griff (Haken): Hand der 1.0-Waffe bei (−8, 0), mitgedreht; Schild und Rüstung hängen oben in der Mitte
+  var q=k.getImageData(0,0,S,S),d=q.data,x0=S,y0=S,x1=-1,y1=-1,x,y,o,st=wbStufeZ(s),ks=Math.min(5,s.stufe|0),sd=key.length*131+key.charCodeAt(4)*7;
+  for(y=0;y<S;y++)for(x=0;x<S;x++){o=(y*S+x)*4;if(d[o+3]<40){d[o+3]=0;continue}d[o+3]=255;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   var r=d[o],gg=d[o+1],b=d[o+2],grau=Math.abs(r-gg)<26&&Math.abs(gg-b)<30&&r>70,z=hs(x*7+y*131,sd);
+   if(grau&&st>0&&z<(st===1?.22:.5)){var f=z<.08?[124,52,24]:z<.2?[150,78,38]:[112,86,64];d[o]=f[0];d[o+1]=f[1];d[o+2]=f[2]}       // Rost und Flecken
+   if(grau&&ks>0&&z>1-.05*ks-.02){d[o]=110+(z*60|0);d[o+1]=18;d[o+2]=14}}                                                              // Blut, das nicht mehr abgeht
+  if(x1<0)return;
+  if(st===2&&s.kind!=='armor')for(var n=0;n<3;n++){var sy=y0+Math.round((y1-y0)*(.45+n*.17)),sx;for(sx=x1;sx>x0&&d[(sy*S+sx)*4+3]===0;sx--);if(sx>x0){o=(sy*S+sx)*4;d[o+3]=0;if(sx-1>x0)d[o-1]=0}}   // Scharten an der Schneide
+  k.putImageData(q,0,0);
+  var RW=WB_DREH,ax=s.kind==='weapon'?Math.round(S/2-8*WB.weapon*hoch*Math.cos(RW)):Math.round((x0+x1)/2),ay=s.kind==='weapon'?Math.round(S/2-8*WB.weapon*hoch*Math.sin(RW)):y0;
+  liste.push({key:key,c:c,x0:x0,y0:y0,w:x1-x0+1,h:y1-y0+1,ax:ax-x0,ay:ay-y0})});}
+ finally{M.shieldArt=sa}
+ // ein Bogen, Reihen nach Höhe
+ liste.sort(function(a,b){return b.h-a.h});var BW=512,px=0,py=0,rh=0;liste.forEach(function(e){if(px+e.w+1>BW){px=0;py+=rh+1;rh=0}e.px=px;e.py=py;px+=e.w+1;rh=Math.max(rh,e.h)});
+ var H=Math.max(1,py+rh),bg=new G.OffscreenCanvas(BW,H),g=bg.getContext('2d');liste.forEach(function(e){g.drawImage(e.c,e.x0,e.y0,e.w,e.h,e.px,e.py,e.w,e.h);teile[e.key]={x:e.px,y:e.py,w:e.w,h:e.h,ax:e.ax,ay:e.ay}});
+ return {bild:bg.transferToImageBitmap(),teile:teile,n:liste.length,hoch:hoch,ms:(G.performance||Date).now()-t0,bytes:BW*H*4}};
 // TH1 (TOTENHALLE_FAHRPLAN.md): Geister der Halle der Toten. Dieselbe 1.0-Figur wie ludusbild (stehend, mit Ausrüstung und fehlenden Körperteilen), einmal fertig eingefärbt:
 // art 'geist' = blau und durchscheinend, Umriss leuchtet, Füße lösen sich in Schwaden auf (3 Spalten = 3 Schwadenbilder), 'stein' = Statue (1 Spalte), 'echt' = unverändert (1 Spalte).
 // wunsch {gs:[{id, art, g | look | saat, zeug}] (höchstens 12)}: g = ganze 1.0-Daten; look = Momentaufnahme beim Tod wie hall.js ({appearance,height,weight,muscle,fat,missing,gear});
@@ -554,7 +587,7 @@ if(imWorker){
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
-  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:null;if(!f)return;
+  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:d.art==='waffenbild'?function(){return KK.waffenbild(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
  var res=[];try{res=G.performance.getEntriesByType('resource');}catch(e){}

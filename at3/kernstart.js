@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='f093ec80', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='101d90c4', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -107,6 +107,6 @@ window.AT3KERNE={starten:starten,helferZahl:helferZahl,TICKS:20};
 // BW7: Notausschalter der lebendigen Figuren an den Weltkern (vorher kamen ?bw2…bw5=0 dort nicht an); ?bw0=0 schaltet alle Gang-Teile im Weltkern ab, dann lädt er gang.js nicht
 function BWAUS(){var q=location.search||'';if(/[?&]bw0=0/.test(q))return '&bw0=0&bw2=0&bw3=0&bw4=0&bw5=0';return (q.match(/[?&]bw[2-5]=0/g)||[]).join('').replace(/\?/g,'&')}
 // WS0: Notausschalter der Phase WS (?ws=0, ?ws0=0, ?ws3=0 …) an den Weltkern (waffen.js und die folgenden Schritte lesen dort self.location)
-function WSAUS(){return ((location.search||'').match(/[?&](ws|wk)[0-9]*=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}      // WK1: ?wk=0, ?wk1=0 … gleich mit
+function WSAUS(){return ((location.search||'').match(/[?&](ws|wk)[0-9]*=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&')}      // WK0, WK1: ?wk=0, ?wk0=0, ?wk1=0 … gleich mit
 // LW3b: Notausschalter der Phase LW (?lw1a=0, ?lw3b=0 …) auch an den Weltkern (verkehr.js, strassenlinie.js lesen dort self.location; vorher kamen sie nicht an)
 function LWAUS(){return ((location.search||'').match(/[?&]lw[0-9][a-z0-9]*=0/g)||[]).filter(function(x){return !/lw3a=/.test(x)}).join('').replace(/\?/g,'&')}
