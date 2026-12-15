@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 44276,
+ "typMax": 44280,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -82029,6 +82029,42 @@
    "name": "Your Ludus",
    "status": "uebernommen",
    "datei": "obj/ludus-welt.json"
+  },
+  {
+   "id": "arenapark-welt-1-stein",
+   "version": 1,
+   "typ": 44277,
+   "kat": "anlage",
+   "name": "Sand Pit (Stone)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-1-stein.json"
+  },
+  {
+   "id": "arenapark-welt-2-stein",
+   "version": 1,
+   "typ": 44278,
+   "kat": "anlage",
+   "name": "Bone Mill (Stone)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-2-stein.json"
+  },
+  {
+   "id": "arenapark-welt-3-stein",
+   "version": 1,
+   "typ": 44279,
+   "kat": "anlage",
+   "name": "Blood Ring (Stone)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-3-stein.json"
+  },
+  {
+   "id": "arenapark-welt-4-stein",
+   "version": 1,
+   "typ": 44280,
+   "kat": "anlage",
+   "name": "Great Amphitheatre (Stone)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-4-stein.json"
   }
  ]
 }
