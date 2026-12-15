@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='d5be723f';
+var BUILD='0a55fba4';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -68,7 +68,7 @@ var BUILD='d5be723f';
   s.onload=()=>{fertig++;balken();if(blob[n])URL.revokeObjectURL(blob[n]);if(i===DATEIEN.length-1)setTimeout(bereit,0);};s.onerror=()=>fehler(n+' konnte nicht geladen werden');document.body.appendChild(s);}));
 
  // ---------- Nach dem Laden: Ludus wie die Testversionen (aufstellung-ui.js, Testteil), dann „bereit“ ----------
- let auftrag=null,bid=null,spec=null,aus=null,gesendet=false,t0=0;
+ let auftrag=null,bid=null,spec=null,kampf=null,aus=null,gesendet=false,t0=0;
  function bereit(){
   const M=window.MG,S=M&&M.s;if(!M||!window.AN){fehler('1.0 nicht vollständig geladen');return;}
   S.started=true;S.schoolName=S.schoolName||'Ludus';S.lanista=S.lanista||{name:'Lanista',height:180,weight:85,veteran:true,appearance:{skin:'#d9ac82',shade:'#9c7353',hair:'#443025',style:1,beard:2,cloth:'#435e6a'}};
@@ -82,7 +82,7 @@ var BUILD='d5be723f';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;loewe(d.auftrag).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus?0:hole('kampftoeter').catch(e=>console.warn('WS4',e))]).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
@@ -105,7 +105,8 @@ var BUILD='d5be723f';
    S.battle=null;try{M.ui.click('nav:home');}catch(e){console.warn(e);}
    try{window.HahnArena?.resetScene?.();}catch(e){}
    M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;for(const p of [...(M.fx||[]),...(M.shots||[])])p.active=false;
-   spec.league=0;const b=AN.build(spec);b.league=0;S.battle=b;bid=b.id;
+   window.AT3TOETER?.an(M);      // WS4: Töter und Waffe je Totem
+   spec.league=0;const b=AN.build(spec);b.league=0;S.battle=b;bid=b.id;kampf=b;
    AN.listeners.push(o=>{if(S.battle===b||b.id===bid)aus=o;});
    document.getElementById('kfBoot')?.remove();t0=performance.now();
    M.ui.render();melde({art:'laeuft'});
@@ -174,5 +175,6 @@ var BUILD='d5be723f';
    dauerMs:Math.round(performance.now()-t0),
    einheiten:o.units.map(u=>({key:u.key,art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null}))};
+  if(window.AT3TOETER&&kampf)window.AT3TOETER.eintragen(window.MG,kampf,erg.einheiten);
   melde({art:'ergebnis',ergebnis:erg});}
 })();

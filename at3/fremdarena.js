@@ -18,7 +18,8 @@ var STAND=1, TAG=12000, WX=614400, A_ARENA=11, A_FORT=14, MAXZ=3, MAXT=3, KADER=
 function lade(g,f){if(root[g])return root[g];if(typeof module!=='undefined'&&module.exports)return require('./'+f);if(typeof root.importScripts==='function'){try{root.importScripts(f+((root.location&&root.location.search)||''))}catch(e){return null}return root[g]}return null}
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
-function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
+function KA(){return lade('AT3Kampf','kampfanschluss.js')}
+function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}      // WS4
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function PR(){return lade('AT3PARKREISE','parkreise.js')}
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}      // nur, wenn die Reisen schon laufen
@@ -69,7 +70,7 @@ function los(z,ids){var P=PERS(),g=z.per;if(!g)return;ids.forEach(function(id){v
 var ARTEN={
  fremdKampf:function(w){return !AUS&&!!w&&txt(w.q,40)&&!!w.q&&ganz(w.k,0,16777215)&&txt(w.ort,80)&&ganz(w.gr,5,7)&&ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&
   Array.isArray(w.ids)&&w.ids.length>=1&&w.ids.length<=MAXT&&w.ids.every(function(i,j){return ganz(i,1,M31)&&w.ids.indexOf(i)===j})&&ganz(w.seed,0,4294967295)},
- fremdErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&
+ fremdErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&KA().killsOk(w.wk)&&
   w.einheiten.every(function(e){return !!e&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&Array.isArray(w.gtot)&&w.gtot.length<=KADER&&w.gtot.every(function(v){return ganz(v,0,4095)})}};
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||(a.fa=neu()),P=PERS();
  if(art==='fremdKampf'){
@@ -85,6 +86,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||(a.
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
   if(!KA().zurueckschreiben(F.buch,{id:t2.q},erg,k))return;
   var ks=Object.keys(F.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete F.buch.erledigt[x]});
+  var wb=WAF()?WAF().ausErgebnis(z,t2.ids,w,{ort:t2.ort}):null;      // WS4: Kills, Träger und Kämpfe je Stück, vor dem Streichen der Toten
   var tote=[],r=a.ar;t2.ids.slice().forEach(function(id){var p=a.per[id];if(!p||!p.g)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;
    if(zs.tot||p.g.dead){var name=String(p.g.name||'?').slice(0,80);if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(name);
     if(r&&r.gef){r.gef.push({name:name,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z.tick),kampf:'Town Arena of '+t2.ort,skulls:0});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
@@ -96,7 +98,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||(a.
   if(w.sieger===0){F.ruf[s][0]++;geld=preis(t2.gr,t2.n0);if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold=(z.bau.gold|0)+geld;z.bau.zaehler=(z.bau.zaehler|0)+1}else geld=0;
    var au=r&&r.auf;if(au&&typeof au.fame==='number'&&isFinite(au.fame))au.fame+=RUHM_SIEG}
   else if(w.sieger===1)F.ruf[s][1]++;
-  t2.zu=2;t2.erg={sieger:w.sieger,tote:tote,gtot:gt.length,preis:geld};t2.heim=t2.ids.length?plan(z,a,t2,false):z.tick;
+  t2.zu=2;t2.erg={sieger:w.sieger,tote:tote,gtot:gt.length,preis:geld};if(wb)t2.erg.wk=wb;t2.heim=t2.ids.length?plan(z,a,t2,false):z.tick;
   melde(a,{tick:z.tick,ok:1,q:t2.q,ende:1,preis:geld})}}
 // alle 20 Ticks: Ankunft (Kampf fällig), Heimkehr (wieder an die Arbeit)
 function schritt(z){var a=z.gla,F=a&&a.fa;if(AUS||!F||!F.zug.length||z.tick%20)return;

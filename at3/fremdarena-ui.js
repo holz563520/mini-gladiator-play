@@ -19,6 +19,7 @@ function FA(){return root.AT3FREMDARENA||req('./fremdarena.js')}
 function SF(){return root.AT3STADTFIGUR||req('./stadtfigur.js')}
 function HR(){return root.AT3HERRSCHER||req('./herrscher.js')}
 function AZ(){return root.AT3ANGRIFFZUG||null}
+function KAN(){return root.AT3Kampf||req('./kampfanschluss.js')}
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
 var UI={T:null,L:null,laeuft:false,fertig:{},F:null,n:0,wartet:{},letztQ:''};
@@ -55,7 +56,8 @@ function teams(D,ws){var B=trupp(D.kader);return{blau:B.map(function(k){return{k
 // Ergebnis → Befehl fremdErgebnis: nur eigene Einheiten (Team 0), Kader-Nummern der gestorbenen Stadtgladiatoren
 function ergebnisBefehl(D,erg){var E=(erg&&erg.einheiten)||[],F=FA(),mx=(F&&F.MAXT)|0||3;
  return{q:D.zug.q,sieger:erg.sieger==null?-1:kl(erg.sieger|0,-1,2),
-  einheiten:E.filter(function(u){return u.team===0}).slice(0,mx).map(function(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):''}}),
+  einheiten:E.filter(function(u){return u.team===0}).slice(0,mx).map(function(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):'',toeter:String(u.toeter||'').slice(0,80)}}),
+  wk:{kills:KAN().kills({einheiten:E})},      // WS4
   gtot:E.filter(function(u){return u.team===1&&u.tot&&/^f:\d+$/.test(String(u.key))}).map(function(u){return +String(u.key).slice(2)})}}
 function satz(D,B){var Z=D.zug,n=D.kader.length,s=tx(B.sieger===0?'fa.sieg':B.sieger===1?'fa.niederlage':'fa.offen',{ort:Z.ort,gold:preis(Z.gr,n)}),nm={};
  D.kader.forEach(function(k){if(k.g)nm[String(k.g.id)]=k.g.name});var tote=B.einheiten.filter(function(u){return u.tot}).map(function(u){return nm[u.key]||'?'});

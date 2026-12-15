@@ -36,7 +36,8 @@ function vorbereiten(){
  var M=G.MG,S=M.s;S.started=true;S.lion={stage:'done',recruits:[],base:[]};S.medic={stage:'skip'};M.persist=function(){return true;};
  G.AN.headless=true;G.HahnArena.headless=true;G.Beasts.fx=false;
  // Die Kopie, die AN.headlessRun baut, abgreifen, um die Kämpferdaten nach dem Kampf zurückzugeben (1.0 bleibt unverändert, nur umhüllt)
- var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var b=bau.apply(this,arguments);KK.letzteKennung=b&&b.id;return b;};
+ var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var b=bau.apply(this,arguments);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;return b;};
+ if(!G.AT3TOETER&&imWorker)importScripts('kampftoeter.js?v='+v);if(G.AT3TOETER)G.AT3TOETER.an(M);      // WS4: Töter und Waffe je Totem (in Node lädt der Test die Datei vorher)
  KK.bereit=true;}
 
 // Auftrag aus kampfanschluss.js → Ergebnis {auftrag, sieger:0 blau|1 rot|-1 keiner, zeit, zeitAus, haengt, rechenMs, einheiten:[…]}
@@ -56,10 +57,12 @@ KK.rechne=function(auftrag){
  var bid=sp&&KK.letzteKennung,ersetze=function(x){if(!x)return null;var t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
  KK.letzteKennung=null;
  if(sp)[].concat(sp.blue,sp.red).forEach(function(u){nachher[u.key]=ersetze(u.g||u.D||u.L);});
- return {auftrag:auftrag.id,seed:auftrag.seed>>>0,sieger:o.winner,zeit:o.time,zeitAus:!!o.timeout,haengt:!!o.stuck,
+ var kb=KK.letzterKampf;KK.letzterKampf=null;
+ var erg={auftrag:auftrag.id,seed:auftrag.seed>>>0,sieger:o.winner,zeit:o.time,zeitAus:!!o.timeout,haengt:!!o.stuck,
   rechenMs:Math.round(((G.performance||Date).now()-t0)*10)/10,
   einheiten:o.units.map(function(u){return {key:u.key,art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
-   verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null};})};};
+   verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null};})};
+ if(G.AT3TOETER&&kb)G.AT3TOETER.eintragen(M,kb,erg.einheiten);return erg;};
 
 // ---------- G9b: Laborkämpfer erzeugen (Kampf-Labor im Master-Editor) ----------
 // wunsch: {seed, teams:{blau:{art:'human'|'dog'|'lion', n:1–10, stufe:0–6}, rot:{…}}}. Stufe heißt bei allen Arten: so stark wie ein Mensch dieser

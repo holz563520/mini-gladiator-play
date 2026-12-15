@@ -17,8 +17,9 @@ var AUS2=AUS||!!(root.location&&/[?&]n10b2b2=0/.test(root.location.search||''));
 var STAND=1, TAG=12000, WX=614400, A_FORT=14, MAXZ=3, MAXT=5, MAXSNAP=100000, BUCH=32, UMWEG=13, TEMPO=20, MIN_T=1200, MAX_GEF=60, FANG=6, TRUPPE=5, EIGEN=1<<27;   // Vorschläge (Regel 11): Straße 1,3 × Luftlinie, zu Fuß 20 (reisen.js), mindestens 1.200 Ticks (eine Spielstunde … zwei)
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
-function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
+function KA(){if(root.AT3Kampf)return root.AT3Kampf;if(typeof module!=='undefined'&&module.exports)return require('./kampfanschluss.js');if(typeof root.importScripts==='function'){try{root.importScripts('kampfanschluss.js'+(root.location&&root.location.search||''))}catch(x){return null}}return root.AT3Kampf||null}      // WS4: lädt selbst, weil schon die Prüfung eines wartenden Befehls beim Laden ihn braucht
 function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}
+function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}      // WS4; im Weltkern lädt ihn kern.js mit dem Spielstand
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
@@ -37,7 +38,7 @@ var ARTEN={
  angriff:function(w){return !AUS&&!!w&&ganz(w.k,0,1048575)&&txt(w.q,40)&&!!w.q&&!!w.ziel&&ZIELE.indexOf(w.ziel.art)>=0&&txt(w.ziel.id,60)&&txt(w.ziel.name||'',80)&&txt(w.ort,80)&&
   ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&Array.isArray(w.ids)&&w.ids.length>=1&&w.ids.length<=MAXT&&w.ids.every(function(i){return ganz(i,1,2147483647)})&&
   ganz(w.preis,0,1000000)&&ganz(w.tage,1,3650)&&ganz(w.seed,0,4294967295)&&txt(w.snap,MAXSNAP)},
- angriffErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&
+ angriffErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&KA().killsOk(w.wk)&&
   w.einheiten.every(function(e){return !!e&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&(w.dwi===null||(DWM()&&DWM().ARTEN.dwi(w.dwi)))&&
   Array.isArray(w.tot)&&w.tot.length<=12&&w.tot.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],0,4194303)&&ganz(e[1],-1,4194303)})&&ganz(w.gtot,0,64)}};
 function neu(){return{n:1,zug:[],buch:{erledigt:{}},letzt:null}}
@@ -66,13 +67,14 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
   if(!KA().zurueckschreiben(A.buch,{id:t.q},erg,k))return;
   var ks=Object.keys(A.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete A.buch.erledigt[x]});
+  var wb=WAF()?WAF().ausErgebnis(z,t.ids,w,{ort:t.ort}):null;      // WS4: Kills, Träger und Kämpfe je Stück, vor dem Streichen der Toten
   var tote=[],r=a.ar;t.ids.slice().forEach(function(id){var p=a.per[id];if(!p||!p.g)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;
    if(zs.tot||p.g.dead){var name=String(p.g.name||'?').slice(0,80);if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(name);
     if(r&&r.gef){r.gef.push({name:name,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z.tick),kampf:'Raid on '+t.ort,skulls:0});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
    var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
   t.ids=t.ids.filter(function(id){return !!a.per[id]});
   var D=DWM();if(D){if(w.dwi){var dw=JSON.parse(JSON.stringify(w.dwi));dw.k=t.k;dw.preis=0;D.befehl(z,'dwi',dw,null)}}   // Tote bucht der dwi-Befehl (N10c2: tot = Personennummern, Tote bleiben tot)
-  t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,tote:tote,gtot:w.gtot|0};
+  t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,tote:tote,gtot:w.gtot|0};if(wb)t.erg.wk=wb;
   melde(a,{tick:z.tick,ok:1,q:t.q,ende:1});return}}
 // ── N10b2b2: Karawane abfangen. id = 'k'+Platz+'.'+Kennung (angriffziel.js); Ziel ist die Lage der Reise zum Tick der Ankunft (reisen.js lage, nach der Ankunft
 // am Zielort stehend), einige Runden nachgerechnet, weil die Reisezeit von der Lage abhängt. Ohne Reise (schon fort, neu geladen) bleibt die angetippte Stelle.
@@ -149,8 +151,8 @@ function ergebnisBefehl(H,K,W,D,erg,CTX){var HD=root.AT3HANDLUNG,DW=root.AT3DWI,
   R.folgen.forEach(function(f){if(f.art==='nachfolger'&&f.alt&&f.wert&&P[f.wert])nach[f.alt]=P[f.wert].nr});
   R.folgen.forEach(function(f){if(f.art==='tod'&&P[f.ziel])tot.push([P[f.ziel].nr,nach[f.ziel]!=null?nach[f.ziel]:-1])})}
  var meine={};Z.ids.forEach(function(id){meine[id]=1});
- return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),
-  einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache}})},
+ return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),wk:{kills:KA().kills(erg)},
+  einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:String(u.toeter||'').slice(0,80)}})},
   satz:R.ok?R.satz:'',ok:R.ok}}
 // Kampf eines fälligen Trupps: o = {kern, anschluss(), json, V, pause, weiter, info(text), sprich(text), CTX}
 function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,H=null,K=null;

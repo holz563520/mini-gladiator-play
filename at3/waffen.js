@@ -7,13 +7,16 @@
 // Reparaturpreis (repairCost), Güteschritt 4^((q−1)/5) als feste Tabelle. Vorschläge (Regel 11): Grundbestand, Mitgebrachtes, Schwelle 2 %, Reihenfolge nach Talent.
 // Ablauf einmal je Spielstunde (ausruestung.js schritt): Tote, Abgleich (nur wo der Datensatz neu ist), Verteilung (nur wenn sich etwas geändert hat, sonst einmal je Tag).
 // Kerne: nur Weltkern (Regel 13), kein Zufall (Regel 4 des Fahrplans). Kosten hängen nur an den eigenen Leuten und höchstens MAX Stücken (Regel 14).
+// WS4: ausErgebnis bucht nach Missionen und fremden Arenen Träger, Kämpfe und Kills (Rechnung: waffengeschichte.js), Notausschalter ?ws4=0.
 // Notausschalter ?ws=0 und ?ws0=0 (alles wie B6, die Stücke bleiben im Spielstand liegen); ?park=1 (alte Parks) behält den Markteinkauf.
 (function(root){
 'use strict';
 function mod(g,f){return root[g]||(typeof module!=='undefined'&&module.exports?require('./'+f):null)}
 function RU(){return mod('AT3RUEST','ausruestung.js')}
+function GES(){if(!root.AT3GESCHICHTE&&typeof module!=='undefined'&&module.exports)return require('./waffengeschichte.js');if(!root.AT3GESCHICHTE&&typeof root.importScripts==='function'){try{root.importScripts('waffengeschichte.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3GESCHICHTE||null}      // WS1, erst beim ersten Kampf geladen
 function ANG(){var a=mod('AT3ANGRIFFZUG','angriffzug.js');return a&&!a.AUS?a:null}
 var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||''));
+var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));      // WS4: keine Kills, Träger, Kämpfe; Waffen Gefallener kommen immer zurück
 var STAND=1,TAG=12000,M31=2147483647,MAX=400,MAX_STAND=4096,MORGEN=1200,VOR_KAMPF=600;
 var ANKAUF=42,KAPUTT=60,TOT=50,STUFE1=3,SCHWELLE=1020;      // STUFE1: ab so vielen Kills hat eine Waffe Geschichte (Stufe „Blooded“ in waffengeschichte.js)
 // 1.0 weaponDefs [Schaden, –, Fernwaffe], shieldDefs [Schutz, Gewicht], armorDefs [Schutz, Gewicht]
@@ -96,6 +99,24 @@ function abgleich(z,pid,r,auf){var wk=z.wk,g=r&&r.g;if(!g||(SEHEN&&SEHEN.has(g)&
  if(g.enemyGear&&g.enemyGear.armor)for(var k in g.enemyGear.armor)if(!T[k]){delete g.enemyGear.armor[k];ge=true}
  return ge}
 
+// ── WS4: Ergebnis einer Mission oder fremden Arena (angriffzug.js, fremdarena.js; genau einmal je Kampfkennung, weil hinter KA.zurueckschreiben) ──
+// ids = Nummern der Kämpfer (stehen noch in z.gla.per), w = Befehl mit sieger, einheiten (key, tot, toeter) und wk.kills, o = {ort}. Jedes getragene Stück bekommt Träger und Kampf, die
+// Waffe dazu ihre Opfer; ein Kill zählt nur, wenn einer aus dem Trupp diese Waffe laut Liste trägt. Fällt der Träger, steht es in der Chronik; nach einer Niederlage (sieger 1) bleibt
+// seine Waffe beim Feind (Festlegung 9), Schild und Rüstung kommen wie bisher zurück. story.owner ist, wer das Stück zuletzt in einen Kampf trug (Nummer aus z.gla.per); wer es gerade
+// trägt, sagt liste(z). Ohne Feld wk (älterer Stand, altes Ergebnis) geschieht nichts. Rückgabe für Bericht und Anzeige: {kills, neu:[[Kennung, Stufe, Name]], weg:[Name oder Art]}
+function ausErgebnis(z,ids,w,o){var wk=z.wk,H=!AUS&&!AUS4&&wk&&w.wk?GES():null;if(!H||H.AUS)return null;
+ var R={kills:0,neu:[],weg:[]},K={},U={},belegt={},t=tag(z),seed=z.wg&&z.wg.seed>>>0||0;
+ (w.wk.kills||[]).forEach(function(k){(K[k.id]=K[k.id]||[]).push({name:k.opfer,art:k.art,ort:o.ort})});
+ w.einheiten.forEach(function(e){U[e.key]=e});wk.teile.forEach(function(s){if(s.story&&s.story.name)belegt[s.story.name]=1});
+ ids.forEach(function(pid){var r=z.gla.per[pid],T=wk.trag[pid],g=r&&r.g;if(!g||!T)return;ausKampf(z,pid,g);
+  var e=U[String(g.id)]||{},tot=!!(g.dead||r.zustand&&r.zustand.tot),durch=typeof e.toeter==='string'&&e.toeter!=='Unbekannt'?e.toeter.slice(0,80):'';
+  PLATZ.forEach(function(p){var s=T[p]&&idx(wk).get(T[p]);if(!s)return;var opfer=s.kind==='weapon'?K[s.id]||[]:[];
+   H.traeger(s,{id:+pid,name:String(g.name||'?').slice(0,80)},t);var n=H.kampf(s,{tag:t,sieg:w.sieger===0,opfer:opfer,seed:seed,belegt:belegt});
+   if(s.def!=='net')R.kills+=opfer.length;if(n&&n.zu>n.von)R.neu.push([s.id,n.zu,s.story.name||'']);if(n&&n.name)belegt[n.name]=1;
+   if(!tot)return;H.gefallen(s,{tag:t,durch:durch,ort:o.ort});if(w.sieger===1&&s.kind==='weapon'){R.weg.push(s.story.name||s.def);raus(z,s.id)}});
+  abgleich(z,pid,r,false)});
+ wk.neu=1;return R}
+
 // ── Übernahme: alter Spielstand (B6, SL3), neues Spiel, Rückkehr von ?ws=0 ──
 function ausWare(z,k,src){var wk=z.wk,a=z.gla;WARE[k[0]].forEach(function(t){var m=100+k[1]*10,s={kind:t[0],def:t[1],q:k[1],durability:Math.round(m*k[2]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0},src:src};
   if(t[0]==='armor'){s.material='metal';var offen=[],da={};for(var id in a.per){var g=a.per[id].g;if(g&&!g.dead&&!(wk.trag[id]&&wk.trag[id][t[1]]))offen.push(MAT[g.role]||'metal')}      // B6 merkte sich das Material nicht: nach dem, wer noch keins hat
@@ -169,7 +190,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  for(k in d.fest||{})if(da[k]&&G(d.fest[k],1,M31))wk.fest[k]=d.fest[k];
  wk.np=G(d.np,0,M31)?d.np:0;wk.h=G(d.h,-M31-1,M31)?d.h:0;wk.t=G(d.t,-1,M31)?d.t:-1;wk.neu=d.neu?1:0;wk.alt=d.alt?1:0;return wk}
 
-var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,verteilen:verteilen,ausKampf:ausKampf,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
- passt:passt,platzVon:platzVon,preis:preis,wert:wert,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v}};
+var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
+ passt:passt,platzVon:platzVon,preis:preis,wert:wert,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=W;else root.AT3WAFFEN=W;
 })(typeof self!=='undefined'?self:this);

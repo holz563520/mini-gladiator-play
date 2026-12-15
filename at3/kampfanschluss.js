@@ -116,6 +116,16 @@ KA.fenster=function(auftrag,opt){
   try{opt.pause&&opt.pause();}catch(e){}
   huelle.appendChild(rahmen);if(!auftrag.modus)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen};});};
 
+// ---------- WS4 (WAFFEN_FAHRPLAN.md): Feld wk im Kampfergebnis ----------
+// wk = {kills:[{id, opfer, art}]}: id = Waffe eines eigenen Kämpfers (Team 0), opfer = Name des toten Gegners, art wie im Kampf (human, dog, lion …). Töter und Waffe kommen
+// aus kampftoeter.js (Kennungen, nie Namen). WS3 legt seine Beute als wk.beute dazu. Gebucht wird im Weltkern (waffen.js ausErgebnis), genau einmal mit dem Buch.
+KA.MAX_KILLS=64;
+KA.kills=function(erg){var E={},L=[];erg.einheiten.forEach(function(u){E[u.key]=u;});
+ erg.einheiten.forEach(function(u){var t=u.tot&&u.team===1&&u.toeterKey?E[u.toeterKey]:null;if(t&&t.team===0&&u.toeterWaffe)L.push({id:String(u.toeterWaffe),opfer:String(u.name||'').slice(0,80),art:String(u.art||'human')});});
+ return L.slice(0,KA.MAX_KILLS);};
+KA.killsOk=function(wk){if(wk==null)return true;if(typeof wk!=='object'||Array.isArray(wk))return false;if(wk.kills==null)return true;var t=function(s,n){return typeof s==='string'&&s.length<=n;};
+ return Array.isArray(wk.kills)&&wk.kills.length<=KA.MAX_KILLS&&wk.kills.every(function(k){return !!k&&t(k.id,60)&&!!k.id&&t(k.opfer,80)&&t(k.art,20);});};
+
 // ---------- Zurückschreiben: genau einmal ----------
 // buch: {erledigt:{auftragId:…}} – liegt später im Spielstand. kaempfer: {id: Kämpfer}. Gibt true zurück, wenn geschrieben wurde.
 // Übernommen werden die kompletten Kämpferdaten so, wie 1.0 sie nach dem Kampf hinterlässt (Körper, Blut, Erschöpfung, Narben, Tod,
