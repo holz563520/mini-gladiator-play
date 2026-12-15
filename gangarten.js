@@ -509,8 +509,10 @@ G.arms=(R,a,w,roots,shield)=>{
  const nat={m:{x:R.main.x,y:R.main.y},o:{x:R.off.x,y:R.off.y},an:R.angle};
  const free=(p,n)=>{if(fist)p.m={x:n.m.x,y:n.m.y};if(!shield&&!two)p.o={x:n.o.x,y:n.o.y};return p;};
  // Deckung: Waffe vor der Brust, Spitze zum Gegner; Schild vorn; freie Hand als Faust vorn
- const guard=(ext=0)=>({m:fist?{x:r.x+14+ext,y:r.y+2+c2*.6}:{x:r.x+12+ext,y:r.y+(two?9:7)+c2*.7},o:shield?{x:l.x+24+ext*.6,y:l.y+3+c2*.5}:{x:l.x+19,y:l.y+5+c2*.5},an:poke?-.22:two?-.95:-1.05});
- const relaxed=free({m:{x:r.x+4+s*5,y:r.y+22},o:shield?{x:l.x+5-s*3,y:l.y+18}:nat.o,an:poke?.25:two?-.45:.55},nat);
+ /* KS-Schild (Thomas 14.12.2026): Schild in Ruhe, beim Gehen und in der Deckung nah vor dem Körper (Unterarm angewinkelt, Rand nah an Schulter und Hüfte)
+    statt auf fast gestrecktem Arm (bisher Deckung l.x+24, Gehen l.x+5/l.y+18 an der hinteren Hüfte); MG.shieldNearOff=true = bisher */const SN=!M.shieldNearOff;
+ const guard=(ext=0)=>({m:fist?{x:r.x+14+ext,y:r.y+2+c2*.6}:{x:r.x+12+ext,y:r.y+(two?9:7)+c2*.7},o:shield?(SN?{x:l.x+15+ext*.4,y:l.y+8+c2*.5}:{x:l.x+24+ext*.6,y:l.y+3+c2*.5}):{x:l.x+19,y:l.y+5+c2*.5},an:poke?-.22:two?-.95:-1.05});
+ const relaxed=free({m:{x:r.x+4+s*5,y:r.y+22},o:shield?(SN?{x:l.x+10-s*2,y:l.y+12}:{x:l.x+5-s*3,y:l.y+18}):nat.o,an:poke?.25:two?-.45:.55},nat);
  const jog=free({m:{x:r.x+5+s*4,y:r.y+16-Math.abs(s)},o:shield?{x:l.x+12-s*3,y:l.y+11}:nat.o,an:(poke?-.35:two?-.85:-.7)+s*.12},nat);
  const sprint=free({m:{x:r.x+4+s*6,y:r.y+15-s*4},o:shield?{x:l.x+9-s*4,y:l.y+11+s*1.5}:nat.o,an:(poke?-.3:two?-1:-.85)+s*.25},nat);
  const gd=guard(0),back=guard(3);

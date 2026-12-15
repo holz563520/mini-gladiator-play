@@ -89,7 +89,7 @@ function lookOne(C,St,a,w){
  // Waffe: Anfänger lassen die Spitze sinken, Könner halten sie auf der Linie zum Gegner (Brust/Kehle)
  const anB=poke?.38:two?.25:.45,anS=poke?-.12:two?-.7:-.45,AN=mix(anB,anS,s);
  // Hände (relativ zur Brust): Könner Waffenhand vor dem Bauch, freie Faust/Schild vorn; Anfänger Hand an der Hüfte, Schild sackt
- const MH={x:mix(7,14,s),y:mix(19,8,s)},OH=shield?{x:mix(5,15,s),y:mix(15,4,s)}:{x:mix(-5,10,s),y:mix(22,3,s)};
+ const MH={x:mix(7,14,s),y:mix(19,8,s)},OH=shield?(M.shieldNearOff?{x:mix(5,15,s),y:mix(15,4,s)}:{x:mix(3,7,s),y:mix(14,8,s)})/* KS-Schild (14.12.2026): Schild nah vor dem Körper, Könner Unterarm angewinkelt statt auf Armlänge (bisher 15/4), Anfänger sackt weiter */:{x:mix(-5,10,s),y:mix(22,3,s)};
  // Atmen: Anfänger schnell und schwer (Schultern heben sich mit), Könner ruhig und tief
  const brR=mix(5.8,2.4,s),br=Math.sin(angL(St,brR)+ph);
  const arms=(dx,dy,ox,oy,mk=.8,ok=.75)=>({mT:{x:MH.x+dx,y:MH.y+dy},mk,oT:{x:OH.x+ox,y:OH.y+oy},ok,an:AN,ak:mix(.95,.8,s)});

@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 44280,
+ "typMax": 44288,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -82065,6 +82065,78 @@
    "name": "Great Amphitheatre (Stone)",
    "status": "uebernommen",
    "datei": "obj/arenapark-welt-4-stein.json"
+  },
+  {
+   "id": "arenapark-welt-1-lehm",
+   "version": 1,
+   "typ": 44281,
+   "kat": "anlage",
+   "name": "Sand Pit (Mud)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-1-lehm.json"
+  },
+  {
+   "id": "arenapark-welt-2-lehm",
+   "version": 1,
+   "typ": 44282,
+   "kat": "anlage",
+   "name": "Bone Mill (Mud)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-2-lehm.json"
+  },
+  {
+   "id": "arenapark-welt-3-lehm",
+   "version": 1,
+   "typ": 44283,
+   "kat": "anlage",
+   "name": "Blood Ring (Mud)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-3-lehm.json"
+  },
+  {
+   "id": "arenapark-welt-4-lehm",
+   "version": 1,
+   "typ": 44284,
+   "kat": "anlage",
+   "name": "Great Amphitheatre (Mud)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-4-lehm.json"
+  },
+  {
+   "id": "arenapark-welt-1-holz",
+   "version": 1,
+   "typ": 44285,
+   "kat": "anlage",
+   "name": "Sand Pit (Timber)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-1-holz.json"
+  },
+  {
+   "id": "arenapark-welt-2-holz",
+   "version": 1,
+   "typ": 44286,
+   "kat": "anlage",
+   "name": "Bone Mill (Timber)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-2-holz.json"
+  },
+  {
+   "id": "arenapark-welt-3-holz",
+   "version": 1,
+   "typ": 44287,
+   "kat": "anlage",
+   "name": "Blood Ring (Timber)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-3-holz.json"
+  },
+  {
+   "id": "arenapark-welt-4-holz",
+   "version": 1,
+   "typ": 44288,
+   "kat": "anlage",
+   "name": "Great Amphitheatre (Timber)",
+   "status": "uebernommen",
+   "datei": "obj/arenapark-welt-4-holz.json"
   }
  ]
 }

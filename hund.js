@@ -715,7 +715,7 @@ function beginGrip(d,t,part){d.gkT=null;d.gkHit=null;d.victim=t.id;d.gripPart=pa
  if(isDog(t)){t.heldBy=d.id;if(!t.down)state(t,'held',99);log(d.g.name+' verbeißt sich '+{hals:'in die Kehle von ',kopf:'im Kopf von ',vl:'im Vorderlauf von ',hl:'im Hinterlauf von ',brust:'in der Brust von ',bauch:'in der Flanke von '}[part]+t.g.name+'!');}
  else{const lying=t.fallTimer>0||t.down;t.grabbedBy=d.id;if(lying){t.draggedBy=d.id;t.fallTimer=Math.max(2.3,t.fallTimer||0);t.fallDuration=Math.max(t.fallDuration||0,t.fallTimer);}
   t.wind=0;t.pendingStrike=null;log(d.g.name+' verbeißt sich in '+({rfa:'den Schwertarm',rua:'den Schwertarm',rh:'die Schwerthand',lfa:'den Schildarm',lua:'den Schildarm',lh:'die linke Hand',lt:'den Oberschenkel',rt:'den Oberschenkel',lsh:'das Bein',rsh:'das Bein',neck:'die Kehle',head:'das Gesicht',chest:'die Brust'}[part]||part)+' von '+nameOf(t)+'!');}}
-function release(d){const b=S.battle,t=b?.actors.find(a=>a.id===d.victim);if(t){if(isDog(t)){if(t.heldBy===d.id){t.heldBy=null;if(t.mode==='held'&&!t.g.dead)state(t,'evade',.4);}}else{if(t.grabbedBy===d.id)delete t.grabbedBy;if(t.draggedBy===d.id){delete t.draggedBy;if(!t.g.dead)t.fallTimer=Math.max(t.fallTimer||0,1.1);}t.kx=t.ky=0;}}d.victim=null;d.gripPart=null;d.gripTarget=null;}
+function release(d){const b=S.battle,t=b?.actors.find(a=>a.id===d.victim);if(t){if(isDog(t)){if(t.heldBy===d.id){t.heldBy=null;if(t.mode==='held'&&!t.g.dead)state(t,'evade',.4);}}else{if(t.grabbedBy===d.id)delete t.grabbedBy;if(t.draggedBy===d.id){delete t.draggedBy;if(!t.g.dead)t.fallTimer=Math.max(t.fallTimer||0,1.1);}t.kx=t.ky=0;}}d.victim=null;d.gripPart=null;d.gripTarget=null;d.flay=null;}
 function releaseAll(d){release(d);const b=S.battle;if(!b)return;for(const a of b.actors)if(isDog(a)&&a.victim===d.id){release(a);if(!a.g.dead)state(a,'backoff',.6);}d.heldBy=null;}
 // Kommt das Maul von hier aus an den Körperteil? (kein Springen an weit entfernte Punkte)
 function reachable(d,t,part){const an=anchorOf(t,part,S.battle?.time||0);if(!an)return false;const s=d.P.sz,dx=Math.abs(an.x-d.x)/s,dy=Math.abs(an.ground-d.y);return dx>=6&&dx<=46&&dy<=24*s;}
@@ -735,6 +735,41 @@ function holdOn(d,v,dt){const P=d.P,f=d.gripFace||1,an=anchorOf(v,d.gripPart,S.b
  {const back=clearance(d.x,d.y,f>0?Math.PI:0,120);if(back<70)pull*=Math.max(0,(back-20)/50);}// nicht in die Wand zerren
  v.x=cl(v.x-f*pull*dt,BX[0]+10,BX[1]-10);if(!isDog(v)){v.kx=v.ky=0;}d.moveSpeed=pull*.8;d.cyc=(d.cyc||0)-pull*dt/P.sz/cycLen(1)*.6;}
 DOG.holdOn=holdOn;
+/* ---------------------------------------------------------------- SK3d Gesicht abziehen (BAER_FAHRPLAN.md „Skalpieren“, Hunde der Gefahrenstufe ☠5)
+   Nur Rassen mit fünf Totenköpfen (Kampf-Soll ab 70: Wölfe, Owtscharka, Tosa, Molosser, Fila, Dogo, Presa, Boerboel). Hält ein solcher Hund einen
+   liegenden Menschen an der Kehle, ist jedes Schütteln ein Versuch: 1,5 % (offener Helm halbiert, geschlossener verhindert, Regel wie der Löwe in
+   arena-beasts.js). Dann rutscht das Maul von der Kehle ins Gesicht, der Hund verbeißt sich unter der Stirn, stemmt sich zurück und reißt mit einem Ruck
+   Haut und Fleisch von der Stirn bis zum Kinn ab (Ablauf 1,3 s, bei 62 % kommt das Gesicht ab). Höchstens einmal je Opfer, nicht tödlich: Folgen wie eine
+   schwere Kopfwunde (Schmerz, Blutung, etwas Schaden am Kopf). Das rohe Gesicht an der Figur und der Lappen im Sand kommen aus arena-beasts.js (a.flayed,
+   b.loeweFlaps, gleiche Zeichnung wie beim Löwen); bleibend über skalp.js (M.skalp.mark, nur mit ?skalp3=1). Eigener Zufall (verbraucht den Spielzufall
+   nicht): bis zum ersten Ansetzen läuft der Kampf wie ohne. Schalter: ?hundSkalp=1 an, ?hundSkalp=0 aus, ohne Angabe AUS (auch window.HUND_SKALP=true). */
+{let q=null;try{q=((typeof location!=='undefined'&&location.search)||'').match(/[?&]hundSkalp=([01])/)?.[1]||null;}catch{}DOG.skalp=q==='1'||q!=='0'&&!!window.HUND_SKALP;}
+DOG.SKALP={chance:.015,dauer:1.3,at:.62,skulls:5};DOG.skStats={snaps:0,blocked:0,starts:0,flays:0};
+function skHash(d,n){let h=2166136261;const t=String(d.id)+'|'+n+'|'+Math.round((S.battle?.time||0)*60);for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return (h>>>0)/4294967296;}
+DOG.flayBreed=D=>{const B=breed(D?.breed);return !!B&&DOG.skullsOf(B.soll)>=DOG.SKALP.skulls;};
+function skHelm(t){try{for(const i of M.armorItems?.(t.g)||[])if(i.def==='helm')return ['leather','medium'].includes(i.material)?'open':'closed';}catch{}return null;}
+DOG.flayChance=t=>{const h=skHelm(t);return h==='closed'?0:DOG.SKALP.chance*(h?.5:1);};DOG.helmArt=skHelm;
+function flayTry(d,v){if(!DOG.skalp||isDog(v)||d.flay||v.flayed||v.g.dead||v.g.body.head?.missing||!DOG.flayBreed(d.dog))return false;
+ if(!(d.gripPart==='neck'&&(v.fallTimer>0||v.down||v.draggedBy)))return false;DOG.skStats.snaps++;const c=DOG.flayChance(v);if(!c){DOG.skStats.blocked++;return false;}
+ if(skHash(d,DOG.skStats.snaps)>=c)return false;
+ d.flay={t:0,done:false,from:'neck'};d.gripPart='head';d.gripT=0;d.duration=Math.max(d.duration,d.clock+DOG.SKALP.dauer+.6);d.shaking=0;DOG.skStats.starts++;
+ log(d.g.name+' lässt die Kehle los und schnappt nach dem Gesicht von '+nameOf(v)+'.');return true;}
+// Ablauf: 0–35 % Maul rutscht hoch und schließt sich über Stirn und Augen (kurzes Nachfassen), 35–62 % Hund stemmt sich zurück, Kopf zieht, die Haut spannt,
+// bei 62 % der Ruck (Kopf schlägt seitlich), das Gesicht kommt ab, danach schüttelt er den Lappen und lässt los.
+function flayStep(d,v,dt){const F=d.flay,D=DOG.SKALP.dauer,f=d.gripFace||1;F.t+=dt;d.gripT=Math.min(d.gripT,.3);/* Maul wandert von der Kehle ins Gesicht: holdOn zieht nach, ohne den Griff zu verlieren */const k=F.t/D;d.velocity=0;d.energy-=dt*4;v.hit=Math.max(v.hit||0,.06);
+ const pull=k<.35?0:k<DOG.SKALP.at?(k-.35)/(DOG.SKALP.at-.35):1-cl((k-DOG.SKALP.at)/.38,0,1)*.6;
+ d.x=cl(d.x-f*pull*7*d.P.sz*Math.min(1,dt*10),BX[0],BX[1]);// stemmt sich zurück, holdOn hält das Maul am Gesicht
+ if(k<.35&&F.t>.18&&!F.nach){F.nach=true;d.shaking=.12;}// Nachfassen
+ if(!F.done&&k>=DOG.SKALP.at){F.done=true;d.shaking=.32;DOG.sound?.('shake',d);flayCut(d,v,f);}
+ if(k>=1){d.flay=null;d.shaking=.32;release(d);state(d,'backoff',.7);d.cool=.8;d.escapeAngle=M.angle(v,d);DOG.sound?.('growl',d);}}
+function flayCut(d,v,f){if(v.flayed||v.g.dead||v.g.body.head?.missing)return false;const h=v.g.body.head,b=S.battle;v.flayed={t:b?.time||0,by:d.g.name,dog:true};
+ M.skalp?.mark?.(v.g,d.g.name,'dog');d.flays=(d.flays||0)+1;DOG.skStats.flays++;
+ const dmg=Math.min(8,Math.max(0,h.hp-12))*cl((d.dog.weight||50)/60,.6,1.2);h.hp-=dmg;h.pain=Math.min(100,(h.pain||0)+45);h.bleed=(h.bleed||0)+3;h.grade=M.injuryGrade?.(h)??h.grade;
+ v.g.blood=Math.max(0,v.g.blood-4);v.taken=(v.taken||0)+dmg;d.damage=(d.damage||0)+dmg;M.recordDamage?.(d,'flay',dmg);d.mouthBlood=1;
+ v.bloodMarks=v.bloodMarks||{};v.bloodMarks.head=1;let p={x:v.x,y:v.y};try{p=M.contactAnchor({...v,down:true},'head');}catch{}for(let i=0;i<5;i++)stain(p.x+f*i*3,p.y+8+i,2+i%3);
+ if(b)(b.loeweFlaps=b.loeweFlaps||[]).push({x:p.x+f*10,y:p.y+14,skin:v.g.appearance?.skin||v.g.skin||'#c99a74'});// gleicher Lappen wie beim Löwen (arena-beasts.js zeichnet ihn)
+ if(DOG.fx)M.shake=Math.max(M.shake||0,6);log(d.g.name+' reißt '+nameOf(v)+' das Gesicht ab, von der Stirn bis zum Kinn. Die Augen schauen noch heraus.');return true;}
+DOG.flayTry=flayTry;
 /* Losreißen mit Bewegung (8.11.): am Boden tritt der Mensch den Hund weg (Bein anziehen, zustoßen; Hund jault, fliegt zurück, liegt kurz),
    stehend tritt er das gepackte Bein frei (Tritt-Bewegung) oder reißt den Arm ruckartig weg (Rückprall). Kleiner stumpfer Treffer am Hund. */
 function kickFree(v,d,how='ground',gA=0){const b=S.battle,part0=d.gripPart||'';release(d);
@@ -824,6 +859,8 @@ function step(d,dt){fitBounds();const b=S.battle;d.hit=Math.max(0,d.hit-dt);
  case 'grip':{const v=b.actors.find(a=>a.id===d.victim);if(!v||v.g.dead&&d.clock>1||v.surrendered){release(d);state(d,'backoff',.6);d.cool=.6;return;}
   d.velocity=0;d.energy-=dt*6;d.shakeT-=dt;d.gripT+=dt;
   if(!isDog(v)&&groundKickTick(d,v,dt))return;
+  if(d.flay){flayStep(d,v,dt);return;}/* SK3d */
+  if(d.shakeT<=0&&DOG.skalp&&flayTry(d,v)){d.shakeT=.45;return;}
   if(d.shakeT<=0){d.shakeT=.42+Math.random()*.3;d.shaking=.32;DOG.sound?.('shake',d);
    const throat=d.gripPart==='hals'||d.gripPart==='neck',vLying=isDog(v)?v.down:(v.fallTimer>0||v.down||v.draggedBy),dmg=P.shake*(throat&&vLying?1.6:1)*rnd(.75,1.25);
    if(isDog(v)){hitDog(d,v,'grip',d.gripPart,dmg*.5);if((d.gripPart==='vl'||d.gripPart==='hl')&&!v.down&&Math.random()<.22*(d.P.mass/v.P.mass)){v.down=true;state(v,'down',1.1);log(d.g.name+' reißt '+v.g.name+' von den Beinen.');}}
