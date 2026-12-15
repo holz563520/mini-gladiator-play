@@ -4,6 +4,7 @@
 // Kosten: nichts je Bild. Die Liste wird nur beim Öffnen und bei Änderung neu gebaut, aus wenigen Einträgen (Parks aus der Gladiatoren-Meldung, Gemerktes ≤ 50),
 // unabhängig von der Weltgröße. Läuft im Hauptkern; die einzige Frage an den Bildkern (Name des nächsten Orts beim Merken, Ort per Nummer) läuft dort.
 // Weitere Quellen (N18a mehrere Parks und „My Arenas“, eigene Außenposten, Kontrolle in Orten) hängen sich mit quelle(fn) an: fn() → [{a:'park'|'posten'|'ort',…}].
+// LB4 (LUDUSBAU_FAHRPLAN.md): der Ludus steht als erster Eintrag (o.ludus von spiel.js, null mit ?park=1), zweites Antippen zeigt das Spielfeld.
 // Notausschalter ?n19=0 (spiel.js lädt die Datei dann nicht).
 (function(){'use strict';
 var MAX=50, TX={}, O=null, MERK=[], QUELLEN=[], SEL='', OFFEN=false, knopf=null, leiste=null, info='';
@@ -35,15 +36,16 @@ var STIL='#mpKnopf[aria-pressed=true]{background:var(--knopf-an);box-shadow:inse
  '@media (max-width:700px){#mpLeiste .mp-box{max-height:44vh}#mpLeiste .mp-unter{display:none}}'+
  '@media (min-width:701px){#mpLeiste{justify-content:flex-start;padding-left:max(14px,env(safe-area-inset-left))}#mpLeiste .mp-box{width:380px}}';
 
-function zeichen(a){return a==='park'?'⚔':a==='posten'?'⌂':a==='ort'?'♜':'✚'}
-function id(e,i){return e.a==='park'?'park:'+(e.id||i):e.a==='ort'?'ort:'+e.k:e.a==='posten'?'posten:'+(e.id||i):'fleck:'+Math.round(e.x)+','+Math.round(e.y)}
+function zeichen(a){return a==='ludus'?'★':a==='park'?'⚔':a==='posten'?'⌂':a==='ort'?'♜':'✚'}
+function id(e,i){return e.a==='ludus'?'ludus':e.a==='park'?'park:'+(e.id||i):e.a==='ort'?'ort:'+e.k:e.a==='posten'?'posten:'+(e.id||i):'fleck:'+Math.round(e.x)+','+Math.round(e.y)}
 // Alle Einträge, nur beim Öffnen oder nach einer Änderung (keine Arbeit je Bild)
-function eintraege(){var G={park:[],posten:[],ort:[],merk:[]},orte={};
+function eintraege(){var G={ludus:[],park:[],posten:[],ort:[],merk:[]},orte={},lu=O.ludus?O.ludus():null;
+ if(lu)G.ludus.push({a:'ludus',x:lu.x,y:lu.y,name:t('ludus.name'),zeile:t('ludus.zeile'),nochmal:t('nochmal.ludus'),oeffne:lu.oeffne});
  (O.parks?O.parks():[]).forEach(function(p,i){G.park.push({a:'park',id:p.id||String(i),x:p.x,y:p.y,name:p.name||t('park.name'),zeile:p.zeile||(p.stand?t('park.'+p.stand):''),nochmal:p.nochmal||t('nochmal.park'),oeffne:p.oeffne})});
  QUELLEN.forEach(function(q){var L;try{L=q()||[]}catch(x){L=[]}L.forEach(function(e,i){if(!e||!isFinite(e.x)||!isFinite(e.y))return;var g=e.a==='park'?'park':e.a==='posten'?'posten':e.a==='ort'?'ort':null;if(!g)return;
   if(g==='ort')orte[e.k]=true;G[g].push({a:e.a,id:e.id,k:e.k,x:e.x,y:e.y,name:e.name,zeile:e.zeile||'',nochmal:t('nochmal.'+e.a)})})});
  MERK.forEach(function(e){if(e.a==='ort'&&orte[e.k])return;G.merk.push({a:e.a,k:e.k,x:e.x,y:e.y,name:e.name||(e.a==='ort'?'?':t('fleck.wild')),zeile:e.a==='ort'?t('ort.zeile'):t('fleck.zeile'),nochmal:t(e.a==='ort'?'nochmal.ort':'nochmal.fleck'),merk:true})});
- var R=[];['park','posten','ort','merk'].forEach(function(g){G[g].forEach(function(e,i){e.id=id(e,i);e.gruppe=g;R.push(e)})});return R}
+ var R=[];['ludus','park','posten','ort','merk'].forEach(function(g){G[g].forEach(function(e,i){e.id=id(e,i);e.gruppe=g;R.push(e)})});return R}
 var LISTE=[];
 function malen(){if(!leiste)return;LISTE=eintraege();var h='',g='',besitz=false;
  LISTE.forEach(function(e,i){if(e.gruppe!==g){g=e.gruppe;h+='<div class="mp-gruppe">'+esc(t('gruppe.'+g))+'</div>'}if(g==='posten'||g==='ort')besitz=true;var an=e.id===SEL;
@@ -56,7 +58,8 @@ function malen(){if(!leiste)return;LISTE=eintraege();var h='',g='',besitz=false;
 function tipp(e){var k=K();if(!e)return;if(!k){info=t('keinekarte');malen();return}
  if(SEL!==e.id){SEL=e.id;k.zeigeAuf(e.x,e.y);info=t('zentriert',{name:e.name});malen();return}
  SEL='';zu();
- if(e.a==='park'){if(e.oeffne)e.oeffne();k.geh(e.x,e.y,0)}      // N18a: weiterer Park wird beim Betreten der aktive (parks-ui.js)
+ if(e.a==='ludus'){if(e.oeffne)e.oeffne()}
+ else if(e.a==='park'){if(e.oeffne)e.oeffne();k.geh(e.x,e.y,0)}      // N18a: weiterer Park wird beim Betreten der aktive (parks-ui.js)
  else if(e.a==='ort'){k.geh(e.x,e.y,4);if(O.stadt)O.stadt(e.k,true)}
  else k.geh(e.x,e.y,1)}
 function vergessen(e){if(!e)return;for(var i=0;i<MERK.length;i++){var m=MERK[i];if(m.a===e.a&&(e.a==='ort'?m.k===e.k:m.x===e.x&&m.y===e.y)){MERK.splice(i,1);break}}

@@ -10,6 +10,7 @@
 // N18c3: ab zwei Parks Knopf „Send animals & goods“: aus welchem Park, gefangene Tiere und Hunde (zusammen bis maxt), sechs Waren in Stufen (zusammen bis maxw),
 // wohin, Befehl parkFracht; Karren unterwegs mit Ankunft, Parkzeile zeigt Tiere und Waren vor Ort. Notausschalter ?n18c3=0 (kein Knopf).
 // N18c4: ab zwei Parks Knöpfe „Hold a tournament“ und „Send on tour“ aus parkturnier-ui.js (lädt nach, nutzt den Dialog hier über PT). Notausschalter ?n18c4=0.
+// LB4 (LUDUSBAU_FAHRPLAN.md): Park-Bau stillgelegt (bauAus von spiel.js): kein „Lease a new site“; vorhandene Parks, Umschalten, Gold, Reisen und Fracht bleiben. ?park=1 wie vorher.
 // Notausschalter ?n18a=0 (spiel.js lädt die Datei dann nicht, der Weltkern lehnt die Befehle ab).
 (function(){'use strict';
 var TX={}, O=null, L=null, HOL=0, LAEUFT=false, KON=function(){return 0}, KONORT=function(){return 0}, FREI=/[?&]n18frei=1/.test(location.search), DLG=null, PLATZ=null, BUD=0, LETZT='';
@@ -42,7 +43,7 @@ function wechsel(id){var a=aktiv();if(a&&a.id===id)return;O.kern().befehl('parkW
 // ── Freigabe (Plan 3.1): erster Park voll ausgebaut, Ruhm, Kontrollstufe 2 ──
 function vollAusgebaut(){var a=aktiv();if(a&&a.id!==0)return false;var k=O.komplett(),g=O.glad(),A=g&&g.arena;
  return!!(k&&k.stufe>=VOLL&&k.bauten&&k.bauten.length&&k.bauten.every(function(b){return b.fertig})&&A&&A.gross)}
-function frei(){var n=L?Math.max(1,L.n.length):1,max=L?L.max:8;if(n>=max)return false;if(FREI)return true;
+function frei(){if(O&&O.bauAus)return false;var n=L?Math.max(1,L.n.length):1,max=L?L.max:8;if(n>=max)return false;if(FREI)return true;
  var voll=n>1||vollAusgebaut();return voll&&(O.ruhm()|0)>=Math.min(RUHM_MAX,RUHM0+RUHM_JE*(n-1))&&(KON()|0)>=2}
 var KNOPF=null;
 function knopfNeu(){var box=document.querySelector('#mpLeiste .mp-knoepfe');if(!box)return;
@@ -71,7 +72,7 @@ function mitte(){var k=K(),c=k&&k.kamera?k.kamera():null,W=window.AT3KARTE;if(!c
  if(c.globus){x=((c.globus.lon/(2*Math.PI))%1+1)%1*W.WX;y=(.5-c.globus.lat/Math.PI)*W.WY}return[Math.floor(x),Math.max(0,Math.min(W.WY-1,Math.floor(y)))]}
 function dlgDa(){if(M()&&M().zu)M().zu();if(!DLG){var st=document.createElement('style');st.textContent=STIL;document.head.appendChild(st);
   DLG=document.createElement('div');DLG.id='prkDlg';DLG.setAttribute('role','dialog');DLG.setAttribute('aria-label',t('titel'));DLG.innerHTML='<div class="papier prk-box"></div>';document.body.appendChild(DLG)}}
-function oeffnen(){dlgDa();DLG.hidden=false;pruefen()}
+function oeffnen(){if(O&&O.bauAus)return;dlgDa();DLG.hidden=false;pruefen()}
 function zu(){if(DLG)DLG.hidden=true}
 // ── N18c1: Gold von Kasse zu Kasse ──
 var GAUS=/[?&]n18c1=0/.test(location.search), GKNOPF=null, GV=0, GN=1, GB=0, BETRAG=[100,1000,5000,20000];

@@ -53,7 +53,8 @@ function holen(ox,oy){var o=P.o,sperr=[];for(var id in o.objekte){var k=o.objekt
 // N12f2c2b: Bauhütte (The Drafting Shed, 5 × 4, Tür Süd Mitte) als Haus im Ausschnitt (fpausschnitt.js huette). Dachfarbe = häufigste Farbe im oberen Drittel
 // des Kartei-Bilds (dort liegt das Dach), einmal gerechnet; bis das Bild da ist −1 (Ziegel). Notausschalter ?n12f2c2b=0 (oder ?n12f2c=0): keine Hütte in First Person.
 var HUE_AUS=/[?&](n12f2c2b|n12f2c)=0/.test(location.search),HDACH=null;
-function huette(){var g=!HUE_AUS&&window.AT3SPIEL&&window.AT3SPIEL.glad,b=g&&g.bauhuette;if(!b)return null;
+function huette(){var l4=window.AT3SPIEL&&window.AT3SPIEL.lb4&&window.AT3SPIEL.lb4();if(l4&&l4.an&&!l4.park)return null;      // LB4: ohne Park keine Bauhütte, wie auf der Karte
+ var g=!HUE_AUS&&window.AT3SPIEL&&window.AT3SPIEL.glad,b=g&&g.bauhuette;if(!b)return null;
  if(HDACH==null){var o=P.o.objekte&&P.o.objekte['drafting-shed'],bi=o&&o.bild;if(bi&&bi.z){var Z=S().ZEICHEN,n=new Uint32Array(64),m=0,hy=Math.max(1,(bi.h/3)|0);HDACH=-1;
    for(var y=0;y<hy;y++){var r=bi.z[y]||'';for(var x=0;x<r.length;x++){var c=Z.indexOf(r[x]);if(c>=0&&c<64)n[c]++}}for(var k=0;k<64;k++)if(n[k]>m){m=n[k];HDACH=k}}}
  return{x:b[0],y:b[1],w:5,h:4,tuer:2,dach:HDACH==null?-1:HDACH}}

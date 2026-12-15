@@ -9,6 +9,8 @@
 // Probelauf (Tage aus den Daten), danach gilt sie als erfunden (erfunden() für den Bauvorschlag mit N12fb). Sprüche für die Geistervorschau holt spiel.js mit sag().
 // Kein Drängeln: das Zeichen zählt nur wartende Vorschläge, „Later“ legt einen Tag beiseite, „Decline“ für immer, „warten“ höchstens alle 45 s (baumeister.json).
 // Kerne: nur Hauptkern, nur beim Antippen und einmal beim Laden (Figur im Kampfkern); nichts je Bild, nichts wächst mit der Welt. Notausschalter ?n12f2c=0.
+// LB4 (LUDUSBAU_FAHRPLAN.md): Park-Bau stillgelegt (o.ruht von spiel.js): Hütte und Baumeister eines alten Parks bleiben stehen, die Karte zeigt nur einen Spruch und
+// die Einnahmen des Parks; keine Vorschläge, Erfindungen, Briefe, kein Masterplan. Der gespeicherte Stand bleibt erhalten. ?park=1 zeigt alles wie vorher.
 (function(root){
 'use strict';
 var BR=null,BRD=null,BRZ=null,B5_AUS=!!(root.location&&/[?&]b5=0/.test(root.location.search||''));      // B5: Briefe bei Neuem (briefe.js)
@@ -35,7 +37,7 @@ function probeMeld(m){if(!m||!PW||m.id!==PW.id)return;PW=null;var e=erfE(m.id);i
 function probeStart(e){var p=e.probelauf||{};ST.erf.l={id:e.id,bis:heute()+Math.max(1,p.tage|0)};var sp=spruch('probelauf',{invention:e.name},{stimme:'inventor'});
  tisch(sp,t('pt.erf.laeuft',{n:e.name,d:ST.erf.l.bis})+(p.satz?' '+p.satz:''));sage(sp);if(O.festNeu)O.festNeu()}
 // Vorschläge: echte aus spiel.js (quelle) und die nächste Erfindung. Später/Abgelehnt herausfiltern.
-function liste(){var L=[];if(QUELLE){try{L=(QUELLE()||[]).slice()}catch(e){console.warn('Plan Table:',e);L=[]}}
+function liste(){if(O&&O.ruht)return[];var L=[];if(QUELLE){try{L=(QUELLE()||[]).slice()}catch(e){console.warn('Plan Table:',e);L=[]}}
  L=L.concat(erfVorschlag());var h=heute();return L.filter(function(v){return v&&!ST.ab[v.id]&&!(ST.sp[v.id]!=null&&h<ST.sp[v.id])})}
 function wartet(){return liste().length}
 // ── Bilder: Figur (Kartenblatt, Standbild, Reihe 0) und Zeichen als kleine AT3-64-Objekte; Zeichen aus wenigen Bildpunkten ──
@@ -66,7 +68,10 @@ function begruessung(L){var e=erfPruefen();if(e)return{sp:spruch('probelauf',{in
  var bs=O.baustelle&&O.baustelle();if(bs)return{sp:spruch('baustelle',{building:bs})};var v=L[0];
  if(v)return{sp:v.art==='erfindung'?spruch('erfindung',{invention:erfE(v.erf).name}):spruch('vorschlag',{building:v.name,cost:v.kosten?v.kosten+' gold':t('pt.kosten.offen')})};
  return{sp:spruch('warten',null,{zeit:Math.floor((Date.now()-T0)/1000)})||spruch('gruss')}}
-function oeffnen(nochmal){var el=O.el;if(lauf){clearTimeout(lauf);lauf=null}O.angetippt('plantisch');
+function ruheKarte(){var el=O.el,sp={wer:B.name(BD,BT),text:t('pt.ruht')};
+ el.innerHTML='<b>'+esc(sp.wer)+'</b><br><span class="leise">'+esc(t('pt.ruht.titel'))+'</span>'+zeile(sp)+parkHtml()+'<button class="knopf klein" id="ptZu">'+esc(t('pt.zu'))+'</button>';
+ el.querySelector('#ptZu').onclick=function(){O.angetippt(null);el.textContent=''};sage(sp)}
+function oeffnen(nochmal){var el=O.el;if(lauf){clearTimeout(lauf);lauf=null}O.angetippt('plantisch');if(O.ruht){ruheKarte();return}
  var V=B.vorstellung(Z,BD,BT,nochmal);if(V){O.speichern();var i=0,box;el.innerHTML='<b>'+esc(B.name(BD,BT))+'</b><br><span class="leise">'+esc(B.titel(BD,BT))+'</span><div id="ptIntro"></div><button class="knopf klein" id="ptWeiter">'+esc(t('pt.weiter'))+'</button>';
   box=el.querySelector('#ptIntro');el.querySelector('#ptWeiter').onclick=function(){if(lauf)clearTimeout(lauf);lauf=null;tisch(null)};
   (function weiter(){if(i>=V.length){lauf=setTimeout(function(){lauf=null;tisch(null)},D.vorstellung_ms);return}var v=V[i++];box.insertAdjacentHTML('beforeend','<p class="'+(v.wer==='narrator'?'leise':'karte')+'"><b>'+esc(v.label)+':</b> '+esc(v.text)+'</p>');
@@ -112,7 +117,7 @@ function laden(o){O=o;return Promise.all([o.skript('baumeister.js','AT3BAUMEISTE
   ST={sp:s.sp&&typeof s.sp==='object'?Object.assign({},s.sp):{},ab:s.ab&&typeof s.ab==='object'?Object.assign({},s.ab):{},erf:erfAus(s.erf)};
   BRD=x[6]||null;BR=BRD?root.AT3BRIEFE||null:null;BRZ=BR?BR.ausStand(s.br,BRD):null;huette();return API})}
 // B5: Briefe bei Neuem prüfen (spiel.js höchstens alle 3 s): Rang nach Ruhm, neue Vorschläge (ungefiltert durch Später, Abgelehnt ist schon bekannt). Gibt die Briefzeile zurück.
-function briefe(){if(!BR||!BRZ||!Z)return'';var L=[];try{L=(QUELLE?QUELLE()||[]:[]).concat(erfVorschlag())}catch(e){console.warn('Letters:',e)}
+function briefe(){if(O&&O.ruht||!BR||!BRZ||!Z)return'';var L=[];try{L=(QUELLE?QUELLE()||[]:[]).concat(erfVorschlag())}catch(e){console.warn('Letters:',e)}
  var n=BR.pruefen(BRZ,{ruhm:zahl(O.ruhm,0),liste:L,tag:heute()},BRD,E);if(n.length)O.speichern();return BR.zeile(BRZ,BRD)}
 // Bild der Hütte: kam es beim Laden der Kartei nicht an (z. B. zu viele Dateien auf einmal), einzeln nachholen; nur übernommen und geprüft (ladbar)
 function huette(){if(O.objekte['drafting-shed']||!O.ladbar)return;O.json('kartei/obj/drafting-shed.json').then(function(o){var f=O.ladbar(o);if(f.length){console.warn('Drafting Shed:',f);return}
