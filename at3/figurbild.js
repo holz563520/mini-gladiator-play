@@ -179,7 +179,7 @@ function mitHaltung(M,H,pose,f){var alt=[M.gait,M.fallFx,M.figureDecor],sitz=pos
 function zwischen(W,H){var z=zwischen.z||(zwischen.z={}),k=W+'x'+H;return z[k]||(z[k]=new G.OffscreenCanvas(W,H).getContext('2d',{willReadFrequently:true}))}
 function leeren(c,W,H){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H)}
 // Kopf aus einem zweiten Bild (Hinterkopf) oder gespiegelt einsetzen; K Kopfmitte und Maß in Bildpunkten, v Blickrichtung auf dem Bildschirm (−1/1)
-function kopfDrehen(c,q,K,spiegel,v,W,H){var x0=Math.round(K.x-9*K.b),y0=Math.max(0,Math.round(K.y-15*K.u)),w=Math.round(18*K.b),h=Math.round(K.y+10.5*K.u)-y0,z=zwischen(W,H+1),dx=Math.round(v*1.5*K.b);
+function kopfDrehen(c,q,K,spiegel,v,W,H){var x0=Math.round(K.x-9*K.b),y0=Math.max(0,Math.round(K.y-KOPFH*K.u)),w=Math.round(18*K.b),h=Math.round(K.y+10.5*K.u)-y0,z=zwischen(W,H+1),dx=Math.round(v*1.5*K.b);
  if(w<1||h<1)return;leeren(z,W,H+1);if(spiegel){z.setTransform(-1,0,0,1,2*x0+w,0);z.drawImage(q,x0,y0,w,h,x0,y0,w,h);z.setTransform(1,0,0,1,0,0)}else z.drawImage(q,x0,y0,w,h,x0,y0,w,h);
  c.setTransform(1,0,0,1,0,0);c.clearRect(x0,y0,w,h);c.imageSmoothingEnabled=false;c.drawImage(z.canvas,x0,y0,w,h,x0+dx,y0,w,h)}
 // Blick: Bild 0 = Kopf links, 1 = Kopf rechts (Sicht der Figur). Nach rechts unterwegs liegt links im Bild hinten; nach links unterwegs umgekehrt.
@@ -234,7 +234,8 @@ function karte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error
 // gerendert auf 112 × 144 (Maßstab 2), verkleinert auf 90 × 115 = 1,6 (ein Blatt-Bildpunkt = ein Bildschirmpunkt bei 4×). Stufe 2 bleibt Byte für Byte wie F1c.
 var FW=56,FH=72,FX=28,FY=62,NK=.8,QW=Math.round(FW*NK),QH=Math.round(FH*NK),QAX=Math.round(FX*NK),QAY=Math.round(FY*NK),LK=(PH/NH*2)/NK,REFN=16;
 function nahMass(stufe){var sc=stufe===4?2:1,k=NK*sc;return {sc:sc,k:k,rw:FW*sc,rh:FH*sc,qw:Math.round(FW*k),qh:Math.round(FH*k),ax:Math.round(FX*k),ay:Math.round(FY*k)}}
-function nahAkteur(g,dir,pose,f){var a={g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,x:FX,y:FY,a:dir?Math.PI:0,state:'idle',moveSpeed:0,phase:0};
+var NDX=0,NDY=0,KOPFH=15;      // NF2 (w.direkt): Fußpunkt auf ganze Bildpunkte, sonst 0; KOPFH: Höhe des gedrehten Kopfs (22 mit Haarkamm), sonst 15
+function nahAkteur(g,dir,pose,f){var a={g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,x:FX+NDX,y:FY+NDY,a:dir?Math.PI:0,state:'idle',moveSpeed:0,phase:0};
  if(pose==='gehen'){a.state='move';a.moveSpeed=40;a.phase=f/WALK*TAU}
  else if(pose==='arbeiten'){a.state='attack';a.swingKind='overhead';a.swingMax=.44;a.swing=.44*(1-f/4)+.01}
  return a}
@@ -245,6 +246,7 @@ function obenF(c,m){var d=c.getImageData(0,0,m.rw,m.rh).data;for(var y=0;y<m.rh;
 // Auftrag {gs:[{pid, g}] oder btypen:[Typ 0–59], bseed, ohneArbeit (Z4b Zuschauer), lasten:true|false, palette:'A', stufe:2|4} → {nah:true,stufe,fw,fh,ax,ay,posen,n,blaetter:[{pid,w,h,p64,dy}],lasten:{w,h,p64}|null,ms}
 function nahKarte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Error('OffscreenCanvas fehlt');if(!M.renderLudusActors)throw new Error('renderLudusActors fehlt (1.0)');
  var t0=G.performance.now(),rng=M.s.rng,nah={},palName=w.palette||S64.PALETTE,pal=function(r,g,b){return S64.naechste(r,g,b,palName)},aus=[],L=null,stufe=w.stufe===4?4:2,m=nahMass(stufe),SC=m.sc,an=bw1An(w),PL=posenliste(an,!!w.ohneArbeit),KN=PL.spalten,
+  direkt=w.direkt?(m.sc=SC=m.k,m.rw=m.qw,m.rh=m.qh,NDX=m.ax/m.k-FX,NDY=m.ay/m.k-FY,KOPFH=22,1):0,      // NF2 (Orontes): gleich in Endgröße zeichnen wie 1.0 drawActor, ohne Verkleinern; ohne w.direkt alles wie vorher
   c=new G.OffscreenCanvas(m.rw,m.rh).getContext('2d',{willReadFrequently:true}),k=new G.OffscreenCanvas(m.qw,m.qh).getContext('2d',{willReadFrequently:true});
  try{if(w.btypen){w.nah=true;w.gs=btypenGs(M,w)}      // Z4b: Zuschauer (Besuchertypen) ohne Waffen und Rüstung, ohne Arbeit (ohneArbeit), ohne Lasten
   var SP=w.ohneArbeit&&!an?KPOSEN[2].ab:KN;      // Z4b: ohne Arbeit nur Gehen und Stehen im Blatt (9 statt 13 Spalten, spart Speicher); BW1: dazu Umschauen und Ausruhen gleich dahinter (12 statt 16), Lage steht in posen
@@ -260,7 +262,7 @@ function nahKarte(M,S64,w){if(typeof G.OffscreenCanvas!=='function')throw new Er
   if(w.lasten){var LW=m.qw*WAREN.length,LH=m.qh*2,lp=new Uint8Array(LW*LH).fill(255);
    for(var dir=0;dir<2;dir++)WAREN.forEach(function(wa,i){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,m.rw,m.rh);c.setTransform(LK*SC,0,0,LK*SC,(FX-NAX*LK)*SC,(REFN-REF*LK)*SC);lastWare(c,wa,NAX,REF+9,dir);
     c.setTransform(1,0,0,1,0,0);kleinQ(k,c,pal,nah,LW,i*m.qw,dir*m.qh,lp,m)});
-   L={w:LW,h:LH,p64:lp,waren:WAREN}}}finally{M.s.rng=rng}
+   L={w:LW,h:LH,p64:lp,waren:WAREN}}}finally{M.s.rng=rng;NDX=NDY=0;KOPFH=15}
  return {nah:true,stufe:stufe,fw:m.qw,fh:m.qh,ax:m.ax,ay:m.ay,posen:PL.map(function(p){return {id:p.id,ab:p.ab,n:p.n}}),n:KN,spalten:SP,palette:palName,blaetter:aus,lasten:L,ms:G.performance.now()-t0}}
 var FB={NW:NW,NH:NH,PW:PW,PH:PH,PAX:PAX,PAY:PAY,POSEN:POSEN,N:N,STAND:STAND,TYPEN:TYPEN,figuren:figuren,besucher:besucher,karte:karte,nahKarte:nahKarte,KPOSEN:KPOSEN,KN:KN,WAREN:WAREN,QW:QW,QH:QH,VH:VH,vornHinten:vornHinten,
  // BW1

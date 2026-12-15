@@ -12,11 +12,14 @@
 //   über L4NPC.quelle(). Bis ein Bild da ist: nur Schatten (Ersatzbild statt Lücke).
 // Leistung (Regeln 5, 13): je Figur ein drawImage aus dem Streifen (dazu Schatten, beim Marsch Kettenglieder als kleines Bild), keine Objekte je Bild, Lagen auf ganze
 //   Weltpunkte gerundet, Rechnung je Bild nur Wegstücke; Sprechblase als einmal gemaltes Bild (L4.leben 'oben'). Verborgene Seite = Stillstand (L4.laeuft).
-// Notausschalter: ?sf6=0. Werkzeug: tools/sf6-npc.cjs.
+// · NF2 (Thomas 15.12.2026): Orontes sieht aus wie in 1.0 (bogner.js drawOro): seine eigenen 1.0-Werte statt eines fremden Gladiators als Vorlage, Köcher, Brustgurt,
+//   Kette aus Pfeilspitzen und Pfeil durch den Kopf einmal in den Bildstreifen gemalt; nach links das eigene linke 1.0-Bild (Zeile 1) statt der Spiegelung.
+// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf2-orontes.cjs.
 (function(root){
 'use strict';
 var L4=root.L4;if(!L4)return;
 var LOC=root.location&&root.location.search||'';if(/[?&]sf6=0\b/.test(LOC))return;
+var NF2=!/[?&]nf2=0\b/.test(LOC);
 var MASS=L4.MASS,W4=root.L4WEST||{},D=root.document,TAU=Math.PI*2;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance?root.performance.now():Date.now()};
@@ -66,7 +69,8 @@ function spalte(p){var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);
  g.drawImage(SCHATTEN,x-11,y-3,22,6);
  var B=p.bild;if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
-  if(p.dir){g.scale(-1,1);g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,x-ax,y-ay,w,h)}
+  if(p.dir&&B.links)g.drawImage(B.img,c*B.fw,B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
+  else if(p.dir){g.scale(-1,1);g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,x-ax,y-ay,w,h)}
  var k=p.kette;if(k){var x0=x+(p.dir?-7:7),y0=y-Math.round(MASS*.45),x1=k.x,y1=k.y,n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/4));
   for(var i=0;i<=n;i++){var u=i/n,sx=x0+(x1-x0)*u,sy=y0+(y1-y0)*u+Math.sin(u*Math.PI)*5;if(sy>fy+8)sy=fy+8;g.drawImage(GLIED,Math.round(sx)-1.5,Math.round(sy)-1.5,3,3)}}}
 
@@ -74,22 +78,24 @@ function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.rou
 var QUELLE=null,LAEUFT=0,SCHLANGE=[];
 function brauche(p){if(p.bild||p.frage)return;p.frage=1;SCHLANGE.push(p);weiterHolen()}
 function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQuelle();if(!q)return;var p=SCHLANGE.shift();LAEUFT=1;
- Promise.resolve().then(function(){return q(p.spec)}).then(function(b){if(b){if(p.spec.huhn)huhnKleid(b);p.bild=b;if(p.an)L4.neuZeichnen()}else p.frage=0},function(e){p.frage=0;if(!weiterHolen.warn){weiterHolen.warn=1;console.warn('SF6 Figur:',e)}})
+ Promise.resolve().then(function(){return q(p.spec)}).then(function(b){return b&&NF2&&p.spec.rolle==='orontes'?oroKleid(b):b}).then(function(b){if(b){if(p.spec.huhn)huhnKleid(b);p.bild=b;if(p.an)L4.neuZeichnen()}else p.frage=0},function(e){p.frage=0;if(!weiterHolen.warn){weiterHolen.warn=1;console.warn('SF6 Figur:',e)}})
  .then(function(){LAEUFT=0;setTimeout(weiterHolen,30)})}
 function spielQuelle(){var S=root.AT3SPIEL,A=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(!A||!S.kern||!root.AT3_64)return null;var VV=S.lf&&S.lf.V||V;return function(spec){
  return gVon(spec,S).then(function(g){return A().then(function(KA){var w={stufe:4,lasten:false,ohneArbeit:!spec.arbeit,palette:PAL()};
-   if(g)w.gs=[{pid:spec.id,g:g}];else{w.btypen=[spec.typ||13];w.bseed=0x4C34}
-   return KA.knah(w,'',VV)})}).then(function(r){return ausBlatt(r)})}}
+   if(NF2&&spec.rolle==='orontes'){w.palette=oroPal();w.direkt=1;w.gs=[{pid:spec.id,g:g,haltung:0}]}      // NF2: aufrecht wie 1.0 (sonst „gebeugt“ ab 55 Jahren)
+   else if(g)w.gs=[{pid:spec.id,g:g}];else{w.btypen=[spec.typ||13];w.bseed=0x4C34}
+   return KA.knah(w,'',VV)})}).then(function(r){return ausBlatt(r,NF2&&spec.rolle==='orontes')})}}
 // Palette: 64 Farben aus Palette A plus 6 × 6 × 5 Farbwürfel (244 Farben), damit die Figur fast so bunt bleibt wie in 1.0 (Spielfeld: volle Farben, nicht AT3-64)
 var PALC=null;function PAL(){if(PALC)return PALC;var f=(root.AT3_64.PALETTEN.A.farben||[]).slice(0,64),h=function(n){return('0'+n.toString(16)).slice(-2)};
  for(var r=0;r<6;r++)for(var gg=0;gg<6;gg++)for(var b=0;b<5;b++)f.push('#'+h(r*51)+h(gg*51)+h(Math.round(b*63.75)));PALC={name:'L4-244',farben:f};return PALC}
-function ausBlatt(r){var b=r&&r.blaetter&&r.blaetter[0];if(!b)return null;var pal=(r.palette&&r.palette.farben||PAL().farben).map(function(x){return[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)]});
- var w=b.w,h=r.fh,c=leinwand(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data;
+function ausBlatt(r,links){var b=r&&r.blaetter&&r.blaetter[0];if(!b)return null;var pal=(r.palette&&r.palette.farben||PAL().farben).map(function(x){return[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)]});
+ var w=b.w,h=links?b.h:r.fh,c=leinwand(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data;
  for(var i=0;i<w*h;i++){var n=b.p64[i];if(n===255||!pal[n])continue;var q=pal[n];d[i*4]=q[0];d[i*4+1]=q[1];d[i*4+2]=q[2];d[i*4+3]=255}
  g.putImageData(im,0,0);var col={};(r.posen||[]).forEach(function(p){col[p.id]=[p.ab,p.n]});
  return{img:c,fw:r.fw,fh:r.fh,ax:r.ax,ay:r.ay,sk:r.stufe===4?1.6:.8,col:col}}
 // Aussehen: Kandidaten echt aus dem Weltkern; NPCs wie 1.0 (trader.js figure, bogner.js oroG): ein Gladiator als Vorlage, Name, Maße und Aussehen ersetzt, ohne Ausrüstung
-function gVon(spec,S){var K=S.kern(),G=S.glad;if(!K||!K.glaDaten)return Promise.resolve(null);
+function gVon(spec,S){if(NF2&&spec.rolle==='orontes')return Promise.resolve(oroG());
+ var K=S.kern(),G=S.glad;if(!K||!K.glaDaten)return Promise.resolve(null);
  if(spec.i!=null)return K.glaDaten({i:spec.i}).then(function(r){return r&&r.g?r.g:null},function(){return null});
  var lot=G&&G.lot||[],i=lot.findIndex(Boolean),ids=G&&G.per?Object.keys(G.per):[];
  var holen=i>=0?K.glaDaten({i:i}).then(function(r){return r&&r.g}):ids.length?K.glaDaten({figur:[+ids[0]]}).then(function(a){return a&&a[0]&&a[0].g}):Promise.resolve(null);
@@ -103,6 +109,58 @@ function huhnKleid(B){var g=B.img.getContext('2d'),sk=B.sk,n=Math.round(B.img.wi
   g.fillStyle='#9a3b2c';g.fillRect(l-1,top-1,r-l+3,Math.round(5*sk));g.fillStyle='#b8523e';g.fillRect(l,top-1,r-l+1,Math.round(1.5*sk));g.fillRect(l-Math.round(2*sk),top+Math.round(3*sk),Math.round(3*sk),Math.round(4*sk));
   var fx=x0+B.ax,fy=B.ay,hw=Math.round(5*sk),y1=fy-Math.round(MASS*.48*sk),y2=fy-Math.round(MASS*.2*sk);g.fillStyle='#d8cfb4';g.fillRect(fx-hw+Math.round(sk),y1,2*hw,y2-y1);
   g.fillStyle='#b9ae90';g.fillRect(fx-hw+Math.round(sk),y1,2*hw,Math.round(sk));g.fillRect(fx-hw+Math.round(sk),y2-Math.round(sk),2*hw,Math.round(sk));g.fillStyle='#8a3328';g.fillRect(fx-hw+Math.round(2*sk),y1+Math.round(4*sk),Math.round(2*sk),Math.round(2*sk))}}
+
+// ── NF2: Orontes wie in 1.0. Werte, Maße und Farben aus bogner.js (oroG, drawOro, px, pixArrow, headArrow), dort unverändert, hier als Kopie ──
+// Nur die Werte, die der 1.0-Zeichner für sein Aussehen liest (id, Größe, Gewicht, Fett, Talent und Armkraft bestimmen Statur und Kleidung)
+function oroG(){var body={};'head neck chest belly ls rs lua rua lfa rfa lh rh lt rt lsh rsh lf rf'.split(' ').forEach(function(k){body[k]={hp:100,max:100,strength:20,agility:20,robust:20,protection:0,pain:0,bleed:0,grade:0,chronic:0,missing:false,injury:'',wounds:[]}});
+ var st={};'strength stamina condition agility dexterity reflex precision block balance toughness pain will aggression tactics teamwork experience morale'.split(' ').forEach(function(k){st[k]=20});
+ return{id:'bowyer',name:'Orontes Arrowhead',age:63,height:167,weight:60,arm:76,leg:93,fat:13,muscle:22,armStrength:60,potential:78,fatigue:0,blood:100,fame:0,traits:[],skills:{},mastery:{},moves:{},stats:st,body:body,scars:[],
+  equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:{}},appearance:{skin:'#c08a5c',shade:'#83553a',hair:'#d5d0ba',style:5,beard:2,cloth:'#6b2f73',voice:1}}}
+// Palette: Farbwürfel aus PAL, statt der 64 AT3-Farben die Farben seiner 1.0-Figur
+var OROP=null;function oroPal(){return OROP||(OROP={name:'L4-ORO',farben:('#c08a5c #6b2f73 #d5d0ba #29332d #83553a #51463a #6c5437 #4a3a28 #786344 #33372b #dcbd72 #352b27 #8a7048 #906040 #d5a77d #76497d #4d335b #f8e8c7 #936343 #d1a277 #544242 #e7c195 #ae7a51 '+
+ '#5b3167 #564046 #6d7960 #a69378').split(' ').concat(PAL().farben.slice(64))})}
+function px(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+function pixArrow(g,x0,y0,x1,y1,q,o){var L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/q)),ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,i,j,k,x,y,w;
+ for(i=0;i<=n;i++){x=x0+ux*i*q;y=y0+uy*i*q;px(g,x-q,y-q,q*3,q*3,'#22150c')}
+ for(i=0;i<=n;i++){x=x0+ux*i*q;y=y0+uy*i*q;px(g,x,y,q,q,'#cfae72');px(g,x,y+q*.5,q,q*.5,'#9a7a48')}
+ if(o.fletch){var F=6.5,vane=function(side,pass){for(var k=.5;k<=F;k+=.5){var h=Math.max(0,Math.min(3.1,(F-k)*.7+.35));for(var j=.5;j<=h+(pass?0:.7);j+=.5){var back=j*.6,x=x0+ux*(k+1.2-back)*q+nx*j*q*side,y=y0+uy*(k+1.2-back)*q+ny*j*q*side;
+    if(!pass)px(g,x-q*.3,y-q*.3,q*1.6,q*1.6,'#22150c');else px(g,x,y,q,q,side>0?(j>h-.8?'#e0604c':k<1.5?'#8a2a22':'#b8382e'):(j>h-.8?'#fffaf0':k<1.5?'#bdb39a':'#e8e0c8'))}}};
+  vane(1,0);vane(-1,0);vane(1,1);vane(-1,1);
+  for(k=0;k<=F+1.2;k+=.5)px(g,x0+ux*k*q,y0+uy*k*q,q,q,k<1.2?'#3a2414':'#cfae72');
+  px(g,x0-ux*q*.6-nx*q*.6,y0-uy*q*.6-ny*q*.6,q,q,'#22150c');px(g,x0-ux*q*.6+nx*q*.6,y0-uy*q*.6+ny*q*.6,q,q,'#22150c')}
+ if(o.tip)for(k=0;k<4;k++){w=(4-k)*.6;x=x1+ux*k*q;y=y1+uy*k*q;for(j=-Math.ceil(w);j<=Math.ceil(w);j++)px(g,x+nx*j*q*.7,y+ny*j*q*.7,q,q,Math.abs(j)>=Math.ceil(w)?'#1c1c20':k<2?'#6b7078':'#a2a8b0')}
+ o.crust.forEach(function(c){px(g,c[0]-q,c[1]-q,q*2,q*2,'#5a1410');px(g,c[0],c[1]+q,q,q*2,'#7a1a14')})}
+function headArrow(g,hx,hy,r,s,q){pixArrow(g,hx-s*(r+r*1.6),hy-r*.55,hx-s*(r*.82),hy-r*.32,q,{fletch:true,crust:[[hx-s*r*.86,hy-r*.34]]});
+ pixArrow(g,hx+s*(r*.84),hy-r*.22,hx+s*(r+r*.9),hy-r*.08,q,{tip:true,crust:[[hx+s*r*.86,hy-r*.22]]})}
+// Ein Teil von drawOro auf ein eigenes Bild in Zellengröße; K = Bildpunkte je Weltpunkt, s = Blick (1 rechts, −1 links)
+function oroTeil(B,teil,s){var c=leinwand(B.fw,B.fh),g=c.getContext('2d'),u=B.sk*.6,q=Math.max(1,Math.round(u)),P=function(fx,fy){return{x:B.ax+s*fx*u,y:B.ay+fy*u}},a,b,n,i,k,X,Y,f,p;
+ if(teil==='koecher'){a=P(-19,-44);b=P(-13,-78);n=Math.round(Math.hypot(b.x-a.x,b.y-a.y)/q);for(i=0;i<=n;i++){k=i/n;X=a.x+(b.x-a.x)*k;Y=a.y+(b.y-a.y)*k;px(g,X-2.6*q,Y-q,5.2*q,2*q,'#22150c');px(g,X-1.8*q,Y-q,3.6*q,2*q,i%4?'#7a4a2a':'#5b3a20')}
+  for(i=0;i<5;i++){f=P(-16.5+i*1.5,-81-(i%2)*2.5);px(g,f.x-q,f.y-2*q,q*2,q*4,i%2?'#e8e0c8':'#b8382e');px(g,f.x-q*.5,f.y+2*q,q,q*3,'#cfae72')}}
+ else if(teil==='gurt'){a=P(-8,-53);b=P(7,-31);n=Math.round(Math.hypot(b.x-a.x,b.y-a.y)/q);for(i=0;i<=n;i++){k=i/n;X=a.x+(b.x-a.x)*k;Y=a.y+(b.y-a.y)*k;px(g,X-q,Y-q,q*2.2,q*2.2,'#3a2414');px(g,X-q*.4,Y-q*.4,q*1.2,q*1.2,'#8a5e34')}
+  }
+ else if(teil==='kette'){for(i=-2;i<=2;i++){p=P(i*2.2,-52+Math.abs(i)*.6);px(g,p.x-q,p.y,q*2,q,'#22150c');px(g,p.x-q*.5,p.y+q,q,q*1.6,'#a2a8b0')}}
+ else{p=P(1.5,-75.5);headArrow(g,p.x,p.y,8.8*u,s,q)}
+ return c}
+// Einmal je Streifen: Köcher hinter die Figur, Gurt und Kette davor, zuletzt der Pfeil; je Blickrichtung eine Zeile. Danach malt malePerson wie bei jedem NPC ein Bild.
+// Gurt: beim Gehen schwingt der Arm vor der Brust vorbei, dort liegt der Arm über dem Gurt (1.0 malt den Gurt auch über den Arm). Pfeil: dreht sich beim Umschauen mit dem Kopf
+// (schaut das Gesicht zur anderen Seite, gilt der 1.0-Pfeil dieser Blickrichtung, mit dem Kopf um 1,5 Einheiten versetzt wie figurbild.js kopfDrehen).
+// In vier kleinen Schritten (Teile und Zeile je Blickrichtung), damit kein Bild hängt; bis dahin steht wie immer nur der Schatten.
+function oroKleid(B){var n=Math.round(B.img.width/B.fw),W=B.img.width,H=B.fh,zwei=B.img.height>=2*H,e=leinwand(W,H*2),eg=e.getContext('2d'),um=B.col.umschauen,ge=B.col.gehen,T=[],
+  schritte=[function(){teile(1)},function(){teile(-1)},function(){zeile(0)},function(){zeile(1)}];
+ function teile(s){T.push({k:oroTeil(B,'koecher',s),g:oroTeil(B,'gurt',s).getContext('2d').getImageData(0,0,B.fw,H).data,kt:oroTeil(B,'kette',s),p:oroTeil(B,'pfeil',s)})}
+ function zeile(z){var c=leinwand(W,H),g=c.getContext('2d',{willReadFrequently:true}),t=T[z].g,i,j,x,y,o;g.imageSmoothingEnabled=false;
+  for(i=0;i<n;i++){x=i*B.fw;g.drawImage(T[z].k,x,0);
+   if(z&&!zwei){g.save();g.translate(x+2*B.ax,0);g.scale(-1,1);g.drawImage(B.img,x,0,B.fw,H,0,0,B.fw,H);g.restore()}else g.drawImage(B.img,x,z*H,B.fw,H,x,0,B.fw,H)}
+  var im=g.getImageData(0,0,W,H),d=im.data,f=new Uint8ClampedArray(d),haut=function(q){return f[q]>=110&&f[q]-f[q+2]>=50&&f[q+1]<f[q]*.8},
+   nah=function(q,r){for(var v=-r;v<=r;v++)for(var h=-r;h<=r;h++)if(haut(q+(v*W+h)*4))return true;return false};
+  for(y=B.ay-1;y<H;y++)for(x=1;x<W-1;x++){o=(y*W+x)*4;if(d[o+3]&&!d[o-1]&&!d[o+7])d[o+3]=0}      // einzelne Punkte unter der Sohle (Rest vom 1.0-Schatten)
+  for(j=0;j<t.length;j+=4)if(t[j+3]){x=j/4%B.fw;y=(j/4-x)/B.fw;for(i=0;i<n;i++){o=(y*W+i*B.fw+x)*4;
+   if(i>=ge[0]&&i<ge[0]+ge[1]&&(haut(o)||nah(o,1)||f[o]+f[o+1]+f[o+2]<190&&nah(o,2)))continue;d[o]=t[j];d[o+1]=t[j+1];d[o+2]=t[j+2];d[o+3]=255}}
+  g.putImageData(im,0,0);
+  for(i=0;i<n;i++){var dreh=um&&i===um[0]+(z?0:1);g.drawImage(T[z].kt,i*B.fw,0);g.drawImage(T[dreh?1-z:z].p,i*B.fw+(dreh?Math.round((z?1:-1)*1.5*B.sk*.6):0),0)}
+  eg.drawImage(c,0,z*H)}
+ return schritte.reduce(function(v,f){return v.then(function(){return new Promise(function(ok,nein){setTimeout(function(){try{var t=jetzt();f();oroKleid.ms=Math.max(oroKleid.ms||0,jetzt()-t);ok()}catch(x){nein(x)}},0)})})},Promise.resolve())
+  .then(function(){return Object.assign({},B,{img:e,links:true})})}
 
 // ── Wege ──
 function pfad(pts){var p={pt:pts,l:[0],len:0};for(var i=1;i<pts.length;i++){p.len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);p.l.push(p.len)}return p}
@@ -301,5 +359,5 @@ root.L4NPC={TX:TX,personen:function(){return LISTE},wagen:function(){return WAGE
  specs:function(){return LISTE.map(function(p){return p.spec})},
  quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},
- demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
+ nf2:NF2,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
 })(typeof self!=='undefined'?self:this);
