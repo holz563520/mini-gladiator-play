@@ -1,0 +1,15 @@
+{
+ "hinweis": "Texte der Schwierigkeitsstufen (AT3 AP11, arenastufe.js): Name und ein Satz je Stufe 1–5. Vorschläge (Regel 11). Spiel nur Englisch. Angezeigt ab AP5 (Arenaliste und Arenakarte).",
+ "texte": {
+  "as.name.1": "Fresh Meat",
+  "as.name.2": "Local Talent",
+  "as.name.3": "Seasoned",
+  "as.name.4": "Feared",
+  "as.name.5": "Legends",
+  "as.satz.1": "Nobody here knows which end to hold. Bring yours while they are still learning.",
+  "as.satz.2": "They have won before. Mostly against chairs, but the chairs fought hard.",
+  "as.satz.3": "These men have been stabbed often enough to have opinions about it.",
+  "as.satz.4": "Their opponents get a discount at the undertaker. Ask for the family rate.",
+  "as.satz.5": "Songs are sung about them. The verses about the other fellow are always short."
+ }
+}
