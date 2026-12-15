@@ -10,6 +10,8 @@
  "hin.no_smith": "No smith nearby makes better gear than this.",
  "hin.commission": "Sold out everywhere. A village smith is making something sharp, at twice the price.",
  "hin.ordered": "Arms are ordered and on their way.",
+ "hin.ws": "The steward no longer shops for swords. What hangs here has already killed someone, usually its owner.",
+ "voll.ws": "{a} of {b} men wear a full set of gear.",
  "voll": "{a} of {b} men fully armed. Buy:",
  "stufe.0": "Nothing", "stufe.1": "Improvised", "stufe.2": "Simple", "stufe.3": "Solid",
  "guete.0": "improvised", "guete.1": "simple", "guete.2": "solid",

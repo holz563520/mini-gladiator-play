@@ -54,10 +54,11 @@ function APO(){if(root.AT3APOTHEKE)return root.AT3APOTHEKE;if(typeof module!=='u
 function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b1: Einkauf des Verwalters
 function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.exports?require('./parkbericht.js'):null)}   // N12g2: Parkbericht
 function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}   // N12a: Trampelpfade aus Verkehr
+function WAF(){if(root.AT3WAFFEN)return root.AT3WAFFEN;if(typeof module!=='undefined'&&module.exports)return require('./waffen.js');if(typeof root.importScripts==='function'){try{root.importScripts('waffen.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3WAFFEN||null}      // WS0: Waffenkammer mit einzelnen Stücken (z.wk), entsteht mit den Gladiatoren
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
-var WAR_ARTEN={ruestStufe:1,ruestMarkt:1,apoRezept:1,apoWeg:1,apoArt:1,apoHebel:1,apoMarkt:1,einkauf:1,einkaufMarkt:1,wirtschaft:1,lieferung:1,personRolle:1,faust:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,glaRekrut:1,bmProbe:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaKlasse:1,glaMut:1,glaBehandle:1,angriff:1,angriffErgebnis:1,fremdKampf:1,fremdErgebnis:1,hatz:1,hatzErgebnis:1,fangErgebnis:1,hundVerkauf:1,wfFalle:1,bmErgebnis:1,wfAuto:1,wfVerkauf:1,fpJagd:1};      // T3d: Jagd in First Person (fpjagd.js über waren.js)      // T3a: Wildfang (wildfang.js über gladiatoren.js)      // N10c2b2b: Hunde verkaufen (hundfang.js)      // N10c2b2c: Hunde fangen (hundfang.js über gladiatoren.js)      // N10c2b1: Meute läuft hin (hatzzug.js)      // N10b2: Angriff (angriffzug.js über gladiatoren.js)      // N18c5a: fremdKampf, fremdErgebnis (fremdarena.js über gladiatoren.js)      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
+var WAR_ARTEN={waffeGib:1,waffeNimm:1,waffeFest:1,ruestStufe:1,ruestMarkt:1,apoRezept:1,apoWeg:1,apoArt:1,apoHebel:1,apoMarkt:1,einkauf:1,einkaufMarkt:1,wirtschaft:1,lieferung:1,personRolle:1,faust:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,glaRekrut:1,bmProbe:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaKlasse:1,glaMut:1,glaBehandle:1,angriff:1,angriffErgebnis:1,fremdKampf:1,fremdErgebnis:1,hatz:1,hatzErgebnis:1,fangErgebnis:1,hundVerkauf:1,wfFalle:1,bmErgebnis:1,wfAuto:1,wfVerkauf:1,fpJagd:1};      // T3d: Jagd in First Person (fpjagd.js über waren.js)      // T3a: Wildfang (wildfang.js über gladiatoren.js)      // N10c2b2b: Hunde verkaufen (hundfang.js)      // N10c2b2c: Hunde fangen (hundfang.js über gladiatoren.js)      // N10c2b1: Meute läuft hin (hatzzug.js)      // N10b2: Angriff (angriffzug.js über gladiatoren.js)      // N18c5a: fremdKampf, fremdErgebnis (fremdarena.js über gladiatoren.js)      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
 // N11a1 Geländemodus: gelaendemodus.js (nur Weltkern), erst mit dem ersten Befehl gelAendern. Ohne ihn bleibt z.gel leer und der Fingerabdruck wie bisher.
 function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}
 var GEL_ARTEN={gelAendern:1,gelAbbruch:1};   // N11a3: Abbruch geplanter Erdarbeit
@@ -134,6 +135,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.einf=null;          // N16a: Wirtschaftshebel erst mit hebel. N10e2b: Lupanar erst mit lupSetzen. N12e1: Komplettbau erst mit kbBauen. N12ga: Gestaltung erst mit gestAn. N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
  z.pb=null;                           // N12g2: Parkbericht (nur Bericht, nicht im Fingerabdruck)
  z.prk=null;                          // N18a: mehrere Parks, erst mit parkGruenden
+ z.wk=null;                           // WS0: Waffenkammer, erst mit den Gladiatoren (ausruestung.js)
  z.thd=null;                          // T6c: Tierhandel, erst mit dem ersten Befehl tierVerkauf/tierGeschenk/thAuto
  z.pbt=null;                          // SB1a: Parkbetrieb (Gäste, Eintritt, Buden), entsteht mit dem ersten fertigen Gebäude des Komplettbaus
  z.apo=null;                          // N15e3a: Apotheke (Befehl apoRezept)
@@ -176,7 +178,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -273,6 +275,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.heb)HEB().abdruck(z.heb,f);      // N16a
  if(z.prk)PRK().abdruck(z,f);      // N18a
  if(z.einf)EIN().abdruck(z.einf,f);      // N17b
+ if(z.wk&&WAF())WAF().abdruck(z.wk,f);      // WS0
  if(z.thd)THD().abdruck(z.thd,f);      // T6c
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
 
@@ -288,7 +291,7 @@ function stand(z){var off=[],ganz=!z.rw,i;
  return{trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
-  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined}}
+  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined}}
 // Prüft streng (fremde oder kaputte Stände werden abgelehnt, nicht halb geladen). Gibt {z, auftraege} oder {fehler} zurück.
 function ausStand(d,version){
  function ganzZ(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -321,6 +324,7 @@ function ausStand(d,version){
  if(d.heb){z.heb=HEB()?HEB().ausStand(d.heb):null;if(!z.heb)return{fehler:'Hebel'}}      // N16a
  if(d.einf){z.einf=EIN()?EIN().ausStand(d.einf):null;if(!z.einf)return{fehler:'Einfluss'}}      // N17b
  if(d.thd){z.thd=THD()?THD().ausStand(d.thd):null;if(!z.thd)return{fehler:'Tierhandel'}}      // T6c
+ if(d.wk&&d.gla&&WAF())z.wk=WAF().ausStand(d.wk);      // WS0: kaputte Waffenkammer beginnt neu (Getragenes bleibt)
  if(d.prk){z.prk=d.bau&&PRK()?PRK().ausStand(d.prk):null;if(!z.prk)return{fehler:'Parks'}}      // N18a
  if(d.lup){z.lup=d.bau&&LUPP()?LUPP().ausStand(d.lup):null;if(!z.lup)return{fehler:'Lupanar'}}      // N10e2b
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2

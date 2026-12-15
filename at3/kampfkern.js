@@ -381,9 +381,64 @@ function geraet(P,u,f,art,haut,schatten,senk){var c=P.ctx,R=function(x,y,w,h,s){
   else{R(x-9,y-8,18,16,'#262724');R(x-11,y-5,22,11,'#262724');R(x-8,y-7,16,14,'#7c7a70');R(x-10,y-4,20,9,'#7c7a70');R(x-7,y-7,12,3,'#a5a294');R(x-9,y-4,5,3,'#97948a');R(x-8,y+4,16,3,'#56554d');R(x+6,y-3,4,7,'#63625a');R(x-2,y-3,1,5,'#494841');R(x-1,y+1,3,1,'#494841');R(x+3,y-1,1,3,'#494841')}
   if(unten&&f!==0&&f!==11){R(x-15,-senk-2,4,2,'#b9a98a');R(x+12,-senk-3,4,2,'#b9a98a');if(f===10){R(x-19,-senk-5,3,2,'#d0c3a6');R(x+17,-senk-6,3,2,'#d0c3a6');R(x-13,-senk-7,2,2,'#d0c3a6')}}
   faust(o);faust(m)}}
+// UG3c (UNTERGRUND_FAHRPLAN.md): alle Attacken aus 1.0 an der Haupuppe. uebung 'att:<Schlüssel aus M.moveNames>[:Anlauf in Weltpunkten]' oder 'combo:slash+thrust+…' (2 bis 4).
+// Bewegungen wie die Attackenvorschau (techniques.js: dieselben Figurenfelder, Abstände und Ziele), Zeiten aus M.meleeTiming; Ausholen × WUCHT_AUS, im Treffer kurz stehen bleiben.
+// Zusätzlich im Ergebnis: folge (Spalte je Schritt), dauer und vor je Schritt (vor = Weltpunkte zur Puppe hin), treffern [{i, art}], wurf/zug (Schritt: Sand fliegt, Klinge
+// kommt heraus), ruhe (Spalte zum Verschnaufen), stand (Abstand Fuß bis Puppenmitte), kann [[Attacke, Können]] = was er mit Waffe, Schild und Klasse in 1.0 darf, combo = Können.
+// WAFFEN der Sonderattacken wie SPECIALS in gangarten.js (der Kern lädt die Datei nicht, tests/at3-ug3c.cjs vergleicht beide).
+var STUMPF=['club','mace','hammer'],SPITZ=['spear','trident','javelin','dagger','gladius','short','rapier','long','greatsword','halberd'],WUCHT_AUS=1.4;
+var SONDER=KK.SONDER={heartStab:['spear','trident','javelin','dagger','gladius','short','rapier','long'],lungStab:SPITZ,organStab:SPITZ,gutting:['axe','doubleaxe','long','greatsword','gladius','short','halberd'],
+ ribBreaker:STUMPF,pelvisBreaker:['hammer','mace'],throatBlow:STUMPF,collarBreaker:STUMPF.concat('axe','doubleaxe'),neckBreaker:STUMPF};
+// Ziel an der Puppe: Höhe über seinem Fußpunkt (er steht 4 Punkte vor dem der Puppe), Abstand vor der Mitte (Weltpunkte)
+var ZIEL={slash:[41,4],overhead:[54,3],thrust:[38,9],spin:[40,4],charge:[53,3],pierce:[37,9],heartStab:[44,9],lungStab:[39,9],organStab:[29,9],gutting:[29,6],ribBreaker:[42,6],pelvisBreaker:[27,6],throatBlow:[54,5],collarBreaker:[51,9],neckBreaker:[56,3]};
+function uebWaffe(M,g){var ge=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),nah=[M.gear(g,'weapon'),M.gear(g,'secondary')].filter(function(i){return i&&!M.definition(i).ammo})[0],sch=M.gear(g,'shield');
+ g.equipment=g.equipment||{};ge.weapon=Object.assign({},nah||leih(g.role==='Fernkämpfer'?'dagger':'gladius'),{blood:0,trainingWood:true});ge.secondary=null;g.equipment.weapon=g.equipment.secondary=null;if(sch)ge.shield=Object.assign({},sch,{trainingWood:true})}
+KK.attacken=function(g0){vorbereiten();var M=G.MG,g=JSON.parse(JSON.stringify(g0));uebWaffe(M,g);return darf(M,g)};
+function darf(M,g){var a={g:g,ammo:0,closeCombat:true,energy:100},w=M.itemStats(g.enemyGear.weapon),b=M.limbState(g).canBurst,mo=g.moves||{},o=['slash','overhead','thrust'];
+ if(b)o.push('spin','kick','sand');if(M.usableShield(a)&&!w.twoHand)o.push('shieldBash');if(b&&g.role!=='Assassine'&&g.role!=='Fernkämpfer'&&!g.body.belly.internal)o.push('charge');
+ if(M.piercingAttack({technique:'thrust'},w))o.push('pierce');for(var k in SONDER)if(SONDER[k].indexOf(w.id)>=0)o.push(k);
+ return o.map(function(k){var v=mo[k];return[k,Math.round(v==null?(mo[M.SPECIAL_MOVES[k]]==null?20:mo[M.SPECIAL_MOVES[k]])*.5:v)]})}
+function attacke(M,e,halb){var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,P=Math.PI;uebWaffe(M,g);
+ var tl=e.uebung.split(':'),W=M.itemStats(g.enemyGear.weapon),kann=darf(M,g),geht=function(k){return kann.some(function(x){return x[0]===k})},sp=M.combatStepRate||1.12,ms=function(s){return Math.round(s*1000/sp)},
+  liste=(tl[0]==='combo'?tl[1].split('+').slice(0,4):[tl[1]]).map(function(k){return geht(k)?k:'slash'}),anl=tl[2]==null?40:Math.max(16,Math.min(60,+tl[2]||40)),
+  breit=Math.max(1,M.clamp(.85+g.weight/420,.98,1.18)*(g.statureWide||1)),stand=Math.round(M.clamp((W.range+15)*.75,42,90)*.6*breit+8),klinge=SPITZ.indexOf(W.id)>=0,Z=[],S=[],ix={},tr=[],wurf=-1,zug=-1,nah=Math.max(0,stand-Math.round(21*breit+8)),
+  base={g:g,team:0,ammo:0,energy:100,index:0,seed:0,baseX:0,baseY:0,x:0,y:0,a:d?P:0,down:false,fallSide:-1,id:'ug-'+e.id,cool:0,phase:0,moveSpeed:0,closeCombat:true,practice:true};
+ function zelle(p,vor,ziel,stich){var st=p.technique==='thrust'&&klinge&&(stich||p.swing===.45?2:11),k=JSON.stringify([p,ziel||st?[vor,ziel]:0]);if(ix[k]==null){ix[k]=Z.length;Z.push({p:p,vor:vor,ziel:ziel,stich:stich,schnitt:st||0})}return ix[k]}
+ function schritt(p,t,vor,ziel,stich){vor=Math.round(vor||0);S.push([zelle(p,vor,ziel,stich),Math.max(30,Math.round(t)),vor]);return S.length-1}
+ function deckung(t,vor){return schritt({state:'guard'},t,vor)}
+ // gehen oder rennen von a nach b: Schrittphase aus dem Weg, die Füße rutschen nicht
+ function geh(a,b,je,t,lauf){var n=Math.max(1,Math.ceil(Math.abs(b-a)/je)),v=lauf?150:60,st=M.walkStride(g,v);for(var i=1;i<=n;i++){var x=a+(b-a)*i/n;
+   schritt({state:lauf?'charge':'move',moveSpeed:v,gaitStride:st,gaitForward:b<a?-1:1,gaitDepth:0,phase:Math.round(x/.6*2*P/st*100)/100},t,x)}}
+ function hieb(k,nr,letzter){var te=M.SPECIAL_MOVES[k]||k,T=M.meleeTiming(g,W,te),erst=!nr,z=ZIEL[k],av=k==='slash'?nr%3:0,wi=ms(T.wind*WUCHT_AUS*(erst?1:.6)),sw=ms(T.swing*.55),dr=te==='spin',vo=te==='thrust'?6:0,
+   aus=function(q,t){schritt({state:'attack',technique:te,wind:+(1-q).toFixed(3),windMax:1,attackVariant:av},t,0)},zu=function(q,t,v){return schritt({state:'attack',swingKind:te,technique:te,swingMax:1,swing:+(1-q).toFixed(3),attackVariant:av},t,v,z)};
+  (erst?[[.35,.28],[.7,.28],[.97,.44]]:[[.5,.4],[.97,.6]]).forEach(function(q){aus(q[0],wi*q[1])});
+  var vorher=dr?[.14,.26,.36,.46]:vo?(erst?[.1,.24]:[.2]):erst?[.18,.3]:[.28];vorher.forEach(function(q,i){zu(q,sw/vorher.length,vo*(i+1)/(vorher.length+1))});
+  tr.push({i:zu(.55,letzter?150:105,vo),art:k});if(letzter){if(dr){zu(.74,80,0);zu(.9,90,0)}else if(vo){zu(.26,80,vo*.6);zu(.1,90,0)}else{zu(.42,80,0);zu(.3,90,0)}}}
+ deckung(110,0);
+ if(liste.length>1)liste.forEach(function(k,i){hieb(k,i,i===liste.length-1)});
+ else{var k=liste[0];
+  if(k==='kick'||k==='shieldBash'){var T=M.meleeTiming(g,W,k),kt=k==='kick',mx=kt?.48:.44,wi=ms(T.wind*WUCHT_AUS),st=ms(mx/6),pose=function(q){var o={state:kt?'kick':'shieldbash',technique:k};o[kt?'kickTimer':'shieldBashTimer']=+(mx*(1-q)).toFixed(4);return o};
+   if(nah>2)geh(0,nah,7,75);[[.5,.45],[.97,.55]].forEach(function(q){schritt({state:'attack',technique:k,wind:1-q[0],windMax:1},wi*q[1],nah)});
+   schritt(pose(.22),st,nah);schritt(pose(.36),st,nah);tr.push({i:schritt(pose(.5),140,nah),art:k});schritt(pose(.68),st,nah);schritt(pose(.84),st,nah);deckung(90,nah);if(nah>2)geh(nah,0,7,85)}
+  else if(k==='charge'){geh(0,-anl,8,105);deckung(190,-anl);geh(-anl,-4,9,75,true);[.18,.3].forEach(function(q,i){schritt({state:'attack',swingKind:'overhead',technique:'overhead',swingMax:1,swing:1-q},ms(.5*.13),i*3-1,ZIEL.charge)});
+   tr.push({i:schritt({state:'attack',swingKind:'overhead',technique:'overhead',swingMax:1,swing:.45},170,6,ZIEL.charge),art:k});schritt({state:'attack',swingKind:'overhead',technique:'overhead',swingMax:1,swing:.6},90,4,ZIEL.charge);deckung(120,4);geh(4,0,7,90)}
+  else if(k==='sand'){[.12,.28,.42].forEach(function(q){schritt({state:'sandkick',sandKick:+(.62*(1-q)).toFixed(4)},ms(.09),0)});wurf=schritt({state:'sandkick',sandKick:.31},ms(.12),0);schritt({state:'sandkick',sandKick:.62*.32},ms(.1),0);schritt({state:'sandkick',sandKick:.62*.14},ms(.1),0);tr.push({i:deckung(160,0),art:k})}
+  else if(k==='pierce'){var T2=M.meleeTiming(g,W,'thrust'),wa=ms(T2.wind*WUCHT_AUS),op=JSON.parse(JSON.stringify(g)),steck=function(q,t,v){return schritt({state:'piercing',technique:'thrust',pierceContact:{target:'puppe',part:'chest',left:+(.5*(1-q)).toFixed(3),len:.5}},t,v,null,op)};
+   [[.35,.28],[.7,.28],[.97,.44]].forEach(function(q){schritt({state:'attack',technique:'thrust',wind:+(1-q[0]).toFixed(3),windMax:1},wa*q[1],0)});schritt({state:'attack',swingKind:'thrust',technique:'thrust',swingMax:1,swing:.78},ms(T2.swing*.5),4,ZIEL.pierce);
+   tr.push({i:steck(.08,60,6),art:k});steck(.25,90,8);steck(.45,260,8);steck(.62,90,7);zug=steck(.78,80,4);steck(.95,110,1)}
+  else hieb(k,0,true)}
+ deckung(120,0);var ruhe=zelle({state:'idle'},0);
+ var n=Z.length,c=new G.OffscreenCanvas(ZC.W*n,ZC.H),x=c.getContext('2d',{willReadFrequently:true}),r=d?-1:1;
+ Z.forEach(function(q,i){x.save();x.beginPath();x.rect(i*ZC.W,0,ZC.W,ZC.H);x.clip();x.translate(i*ZC.W+(d?ZC.W-ZC.AX:ZC.AX),ZC.AY);var o=Object.assign({},base,q.p);
+  if(q.ziel)o.contactPoint={x:r*(stand-q.vor-q.ziel[1])/.6,y:-q.ziel[0]/.6};if(q.stich)o.previewVictim={g:q.stich,x:r*(stand-q.vor-ZIEL.pierce[1])/.6,y:0,a:d?0:P};
+  try{M.renderLudusActors(x,[o]);if(q.schnitt){var kx=stand-q.vor-q.schnitt;x.clearRect(d?-kx-90:kx,-100,90,90)}}finally{x.restore()}});      // was in der Puppe steckt, sieht man nicht
+ var z=zuschnitt(c,n,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,halb);c.width=c.height=1;
+ return Object.assign(z,{id:e.id,uebung:e.uebung,dir:d,treffer:tr[0].i,treffern:tr,folge:S.map(function(s){return s[0]}),dauer:S.map(function(s){return s[1]}),vor:S.map(function(s){return s[2]}),wurf:wurf,zug:zug,ruhe:ruhe,stand:stand,kann:kann,
+  combo:Math.round(g.moves&&g.moves.combo||0),waffe:W.id})}
 KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,alt={sm:M.skillMoves,fd:M.figureDecor,wa:M.weaponArt,sa:M.shieldArt};
  try{var A=holzart(M);(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
   try{var u=e.uebung;if(u==='sparren'){M.weaponArt=alt.wa;M.shieldArt=alt.sa;var r=KK.ludusbild({gs:[{id:e.id,g:e.g}],nur:'sparren'}).bilder[0];if(r){r.uebung=u;r.dir=0}aus.push(r);return}
+   if(/^(att|combo):/.test(u)){M.weaponArt=A.w;M.shieldArt=A.s;aus.push(attacke(M,e,!!w.halb));return}      // UG3c
    var U=UEB[u];if(!U){aus.push(null);return}M.weaponArt=A.w;M.shieldArt=A.s;
    var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,ge=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),eig=M.gear(g,'weapon'),sch=M.gear(g,'shield'),id=+e.id||0,T=HALT[u],f=0,senk=0;
    g.equipment=g.equipment||{};var leer=function(){ge.weapon=null;ge.secondary=null;if(g.equipment){g.equipment.weapon=null;g.equipment.secondary=null}},ohneSchild=function(){ge.shield=null;g.equipment.shield=null};

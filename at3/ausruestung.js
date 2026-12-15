@@ -79,7 +79,7 @@ function passt(R,platz,i){if(!i)return true;if(platz==='weapon')return FERN.inde
 // sich nichts). Beinschienen zählen als ein Paar wie beim Anlegen. Die Merklisten für Tote werden gleich nachgeführt, sonst käme beim Tod etwas doppelt zurück.
 function ablegen(z,a,id,R){var g=a.per[id].g,e=g.enemyGear,r=a.rue,weg=[],L=[],w,t;if(!e)return 0;
  ['weapon','secondary','shield'].forEach(function(p){if(!passt(R,p,e[p]))weg.push([e,p])});for(t in e.armor||{})if(!passt(R,t,e.armor[t]))weg.push([e.armor,t]);
- if(!weg.length)return 0;if(AUS||!r)return -1;
+ if(!weg.length)return 0;if(AUS||!r)return -1;if(wsAn()&&z.wk&&!z.wk.alt)return wsAn().klasse(z,id,R);      // WS0: als einzelne Stücke
  for(var n=0;n<weg.length;n++){var i=weg[n][0][weg[n][1]];if(istBog(i)){L.push(i);continue}
   for(w=0;w<NW;w++)if(TEILE[w].some(function(x){return x[0]===weg[n][1]&&x[2]===i.def}))break;if(w===NW||!G(i.q,0,2))return -1;
   if(!L.some(function(k){return k[0]===w}))L.push([w,i.q,zustand(i)])}
@@ -117,7 +117,15 @@ function planen(z,a,r){function hin(h){if(r.hin!==h){r.hin=h;a.zaehler++}}
  z.bau.gold-=b.k;z.bau.zaehler++;r.gold+=b.k;r.n+=b.l.length;
  if(b.fr){var m={};b.l.forEach(function(k){m[k[0]]=(m[k[0]]|0)+1});Object.keys(m).forEach(function(w){r.kq.push([r.knr++,b.o[0],WAREN[w],m[w]]);var p=r.pr[b.o[0]];for(var u=0;u<NW;u++)if(p.g[u]===p.g[w])p.v[u]=Math.max(0,p.v[u]-m[w])});while(r.kq.length>MAX_KQ)r.kq.shift()}
  r.f.push({o:b.o[0],an:z.tick+EK().fahrzeit(b.d)+(b.au?TAG:0),k:b.k,l:b.l});r.hin=b.au?'commission':'ordered';a.zaehler++}
-function schritt(z,a){if(AUS||!z.war||!z.bau||!EK())return;var r=a.rue;
+// WS0 (WAFFEN_FAHRPLAN.md): Jedes Stück liegt einzeln in waffen.js (z.wk). Dann kauft der Verwalter nicht mehr auf Märkten, die Kammer r.ka und Orontes' Vorrat r.bo bleiben leer;
+// schon bezahlte Ware kommt noch an, repariert wird wie bisher. r.per und r.bt laufen mit, damit ?ws=0 nahtlos weiterrechnet. Ohne Park und ohne Verwalter.
+function WAF(){if(!root.AT3WAFFEN&&typeof module!=='undefined'&&module.exports)return require('./waffen.js');if(!root.AT3WAFFEN&&typeof root.importScripts==='function'){try{root.importScripts('waffen.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3WAFFEN||null}
+function wsAn(){var W=WAF();return W&&!W.AUS?W:null}
+function wsSchritt(z,a,W){if(z.tick%STUNDE)return;var r=a.rue,id;if(!r){r=a.rue=neu();r.seit=z.tick;a.zaehler++}r.hin='ws';W.schritt(z,a,EK()?EK().RUECKLAGE:0);
+ for(var i=r.f.length-1;i>=0;i--)if(r.f[i].an<=z.tick){var f=r.f.splice(i,1)[0];f.l.forEach(function(k){W.ausWare(z,k,'old')});r.log.push([z.tick,f.o,f.l.length]);if(r.log.length>MAX_LOG)r.log.shift();a.zaehler++}
+ r.per={};for(id in a.per){var g=a.per[id]&&a.per[id].g;if(g&&g.enemyGear)r.per[id]=tragend(g)}bogMerk(a,r)}
+function schritt(z,a){if(AUS)return;var W=wsAn();if(W)return wsSchritt(z,a,W);if(z.wk){z.wk.alt=1;if(!z.ek||!a.ar||!a.ar.platz)return}
+ if(!z.war||!z.bau||!EK())return;var r=a.rue;
  if(!r){if(!z.ek||!a.ar||!a.ar.platz||z.tick%STUNDE)return;r=a.rue=neu();r.seit=z.tick;a.zaehler++}
  if(z.tick%STUNDE)return;
  for(var i=r.f.length-1;i>=0;i--)if(r.f[i].an<=z.tick){var f=r.f.splice(i,1)[0];f.l.forEach(function(k){einlagern(r,k)});r.log.push([z.tick,f.o,f.l.length]);if(r.log.length>MAX_LOG)r.log.shift();a.zaehler++}
@@ -137,10 +145,10 @@ function bogRein(r,k){(r.bo||(r.bo=[])).push(k);r.bo.sort(function(x,y){return y
 function bogZurueck(r,h){bogRein(r,[BOG.indexOf(h.def),h.q,h.lb,zustand(h),Math.round(((h.rolls&&h.rolls.damage)||1)*1000)])}
 function bogItem(r,k){var m=100+k[1]*10;return{id:'at3b'+r.nr++,kind:'weapon',def:BOG[k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0}}}
 // Kauf (nur Weltkern): Preis kommt aus bogner-laden.js, Wurf aus Befehlsnummer und Tick (kein Spielzufall). Rückgabe '' oder Grund; Quittung r.bq für die Ladenansicht.
-function bogKauf(z,a,w,p,roll,nr){var r=a&&a.rue;if(AUS)return 'b6=0';if(!r||!z.bau)return 'no_armoury';if(!r.bo)r.bo=[];
- var g=!(p>0)?'bad':r.bo.length>=BOG_MAX?'full':z.bau.gold<p?'no_gold':'';
+function bogKauf(z,a,w,p,roll,nr){var r=a&&a.rue,W=wsAn();if(AUS)return 'b6=0';if(!r||!z.bau)return 'no_armoury';if(!r.bo)r.bo=[];
+ var g=!(p>0)?'bad':(W?W.alteForm(z).bo:r.bo).length>=BOG_MAX?'full':z.bau.gold<p?'no_gold':'';
  r.bq={nr:nr,ok:g?0:1,grund:g,art:w.art,q:w.q,lb:w.lb,p:p,roll:roll};a.zaehler++;if(g)return g;
- z.bau.gold-=p;z.bau.zaehler++;bogRein(r,[BOG.indexOf(w.art),w.q,w.lb,100,roll]);return ''}
+ z.bau.gold-=p;z.bau.zaehler++;var k=[BOG.indexOf(w.art),w.q,w.lb,100,roll];if(W)W.ausBogen(z,k,'bowyer','Orontes Arrowhead',tag(z));else bogRein(r,k);return ''}
 function bogAus(z,a,r,sperr){var neuG=false,id;if(!r.bt)r.bt={};
  for(id in r.bt)if(!a.per[id]){var e=r.bt[id];bogRein(r,[e[0],e[1],e[2],ALT,e[3]]);delete r.bt[id];neuG=true}
  if(z.tick%TAG>=MORGEN&&r.bo.length)leute(z,a).forEach(function(l){if(sperr.indexOf(l.id)>=0||!r.bo.length)return;var g=l.p.g;if(satz(g)[0]!==7)return;
@@ -165,10 +173,10 @@ function befehl(z,a,art,w){var r=a.rue;if(AUS||!r)return;
 function kurz(g){if(AUS||!g||!g.enemyGear)return null;var L=[];for(var w=0;w<NW;w++){var h=hat(g,w);if(h&&h.def===TEILE[w][0][2])L.push([w,h.q,zustand(h)])}return L}
 // Kartenfiguren tragen bei der Arbeit keine Waffen: Gladiator ohne Ausrüstung (Figurenblätter bleiben, wie sie sind)
 function ohne(g){if(!g||!g.enemyGear)return g;var k=Object.assign({},g);delete k.enemyGear;return k}
-function meld(z,a){var r=a.rue;if(AUS||!r)return null;var d=tag(z),nm=function(o){var x=ortVon(z,r,o);return x?x[4]:''},V=0,N=0;
+function meld(z,a){var r=a.rue,W=wsAn(),F=W?W.alteForm(z):null;if(AUS||!r)return null;var d=tag(z),nm=function(o){var x=ortVon(z,r,o);return x?x[4]:''},V=0,N=0;
  for(var id in a.per){var g=a.per[id]&&a.per[id].g;if(!g||g.dead)continue;N++;if(satz(g).every(function(w){return hat(g,w)}))V++}
- return{s:r.s,hin:r.hin,voll:V,leute:N,tag:d,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,ka:r.ka.map(function(k){return k.slice()}),f:r.f.map(function(f){return{name:nm(f.o),an:f.an,k:f.k,n:f.l.length}}),
-  stadt:orte(z,r).some(function(o){return qMax(o)>0})?1:0,waren:WAREN,frage:r.s?orte(z,r).filter(function(o){var p=r.pr[o[0]];return !p||p.tag<d}).map(function(o){return o[0]}):[],kauf:r.kq.map(function(q){return q.slice()}),bo:r.bo?r.bo.map(function(k){return k.slice()}):[],bq:r.bq||null}}
+ return{s:r.s,hin:r.hin,voll:V,leute:N,tag:d,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,ws:W?1:0,ka:F?F.ka:r.ka.map(function(k){return k.slice()}),f:r.f.map(function(f){return{name:nm(f.o),an:f.an,k:f.k,n:f.l.length}}),
+  stadt:orte(z,r).some(function(o){return qMax(o)>0})?1:0,waren:WAREN,frage:r.s&&!W?orte(z,r).filter(function(o){var p=r.pr[o[0]];return !p||p.tag<d}).map(function(o){return o[0]}):[],kauf:r.kq.map(function(q){return q.slice()}),bo:F?F.bo:r.bo?r.bo.map(function(k){return k.slice()}):[],bq:r.bq||null}}
 
 function abdruck(r,f){f(r.s);f(r.tag);f(r.nr);f(r.gold);f(r.n);f(r.rep);f(r.erl);f(r.ka.length);r.ka.forEach(function(k){f(k[0]);f(k[1]);f(k[2])});f(r.f.length);r.f.forEach(function(x){f(x.o);f(x.an);f(x.k);f(x.l.length)});if(r.bo&&r.bo.length){f(r.bo.length);r.bo.forEach(function(k){k.forEach(f)})}}
 function stand(r){return JSON.parse(JSON.stringify({format:STAND,seit:r.seit,s:r.s,tag:r.tag,nr:r.nr,ka:r.ka,f:r.f,per:r.per,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,hin:r.hin,log:r.log,pr:r.pr,kq:r.kq,knr:r.knr,bo:r.bo&&r.bo.length?r.bo:undefined,bt:r.bt&&Object.keys(r.bt).length?r.bt:undefined}))}
@@ -183,7 +191,7 @@ function ausStand(d){if(!d||d.format!==STAND||!G(d.s,0,3)||!G(d.tag,-1,M31)||!G(
  if(Array.isArray(d.kq)&&G(d.knr,1,M31)){r.knr=d.knr;r.kq=d.kq.slice(-MAX_KQ).filter(function(q){return Array.isArray(q)&&q.length===4})}
  bogStand(d,r);
  return r}
-var RU={WAREN:WAREN,PREIS:PREIS,GP:GP,PR_N:PR_N,NW:NW,ANTEIL:ANTEIL,KAMMER:KAMMER,ARTEN:ARTEN,neu:neu,schritt:schritt,BOG:BOG,BOG_MAX:BOG_MAX,bogKauf:bogKauf,bogAus:bogAus,bogMerk:bogMerk,istBog:istBog,befehl:befehl,satz:satz,hat:hat,passt:passt,ablegen:ablegen,stuecke:stuecke,bedarf:bedarf,planen:planen,kurz:kurz,ohne:ohne,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand,
+var RU={WAREN:WAREN,PREIS:PREIS,GP:GP,PR_N:PR_N,NW:NW,ANTEIL:ANTEIL,KAMMER:KAMMER,ARTEN:ARTEN,neu:neu,schritt:schritt,BOG:BOG,BOG_MAX:BOG_MAX,bogKauf:bogKauf,bogAus:bogAus,bogMerk:bogMerk,istBog:istBog,befehl:befehl,satz:satz,hat:hat,passt:passt,ablegen:ablegen,stuecke:stuecke,leute:leute,bedarf:bedarf,planen:planen,kurz:kurz,ohne:ohne,meld:meld,abdruck:abdruck,stand:stand,ausStand:ausStand,
  get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RU;else root.AT3RUEST=RU;
 })(typeof self!=='undefined'?self:this);

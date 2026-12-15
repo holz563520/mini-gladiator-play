@@ -129,7 +129,7 @@ var ART={puppe:[.62,3,1.95,3.1],kopf:[.5,2,2.7,2.5],sack:[.5,2,.75,1.05],kette:[
 function pendel(a){if(PT[a])return PT[a];var p=ART[a]||ART.puppe,n=Math.ceil(4.2/p[3]*30)+p[1]+1,t=new Float32Array(n);for(var i=0;i<n;i++){if(i===0)t[i]=p[0];else if(i<=p[1])t[i]=1;else{var s=(i-p[1])/30;t[i]=Math.cos(s*p[2]*6.2832)*Math.exp(-s*p[3])}}t[n-1]=0;return PT[a]=t}
 function ausschlag(tab,seit){var i=seit*30,k=i|0;if(i<0||k>=tab.length-1)return 0;return tab[k]+(tab[k+1]-tab[k])*(i-k)}
 var TM=60,te={x:new Float32Array(TM),y:new Float32Array(TM),vx:new Float32Array(TM),vy:new Float32Array(TM),bo:new Float32Array(TM),le:new Float32Array(TM),art:new Uint8Array(TM),be:new Uint8Array(TM),s:new Uint8Array(TM)},tn=0;
-var TA={stroh:0,splitter:1,staub:2,spritzer:3};
+var TA={stroh:0,splitter:1,staub:2,spritzer:3,sand:4};
 var teile={MAX:TM,zahl:function(){return tn},
  wirf:function(o){var b=IDS.indexOf(o.bereich);for(var i=0;i<(o.n||1);i++){if(tn>=TM)return;var k=tn++,q=hs(k,(o.x*7+tn*13)|0,(zufall+=1)),z=hs(zufall,3,5),ri=o.richtung||0,st=o.staerke||1;
    te.x[k]=o.x+(q-.5)*8;te.y[k]=o.y+(z-.5)*10;te.bo[k]=o.boden+(hs(zufall,5,7)-.35)*16;te.art[k]=TA[o.art]|0;te.be[k]=b;te.s[k]=q*255;
@@ -143,6 +143,7 @@ function teilMalen(g,k,t){var x=Math.round(te.x[k]),y=Math.round(te.y[k]),a=te.a
  if(a===0){c=STROH[s&3];if(w===0)R(g,x-2,y,5+(s&1),1,c);else if(w===1){R(g,x-1,y-1,2,1,c);R(g,x+1,y,2,1,c)}else if(w===2)R(g,x,y-2,1,5,c);else{R(g,x-1,y+1,2,1,c);R(g,x+1,y,2,1,c)}}
  else if(a===1){c=s&1?'#c79a5c':'#8a6338';R(g,x,y,w&1?1:3,w&1?3:1,c)}
  else if(a===2){var r=te.le[k]>.4?3:te.le[k]>.2?4:5;R(g,x-r,y-1,2*r,2,'rgba(190,165,120,'+(te.le[k]>.4?.3:te.le[k]>.2?.2:.1)+')');R(g,x-r+2,y-2,2*r-4,4,'rgba(190,165,120,.14)')}
+ else if(a===4)R(g,x,y,2,s&4?1:2,s&1?'#d6bd88':s&2?'#bd9d67':'#e7cc97')
  else R(g,x,y,2+(s&1),2,s&2?'#553e26':'#2b1d11')}
 // je Bereich ein Kasten für Fliegendes ('oben') und einer für Liegendes (unter allen Figuren); leer = außerhalb der Karte, dann kostet es nichts
 function teileAn(K){Object.keys(DEF).forEach(function(id){var b=IDS.indexOf(id),r=rect(id);[0,1].forEach(function(lg){var q={x:-99,y:-99,w:0,h:0},l=K.leben({id:'ug1-teile-'+id+lg,rect:q,fps:lg?3:30,ebene:lg?'sortiert':'oben',fy:r.y+2,
@@ -150,7 +151,7 @@ function teileAn(K){Object.keys(DEF).forEach(function(id){var b=IDS.indexOf(id),
 var KAESTEN=[];
 function kaestenSetzen(){for(var i=0;i<KAESTEN.length;i++){var q=KAESTEN[i],x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(var k=0;k<tn;k++)if(te.be[k]===q[1]&&(liegt(k)?1:0)===q[2]){x0=Math.min(x0,te.x[k]);x1=Math.max(x1,te.x[k]);y0=Math.min(y0,te.y[k]);y1=Math.max(y1,te.y[k])}
   var r=q[0];if(x1<x0){r.x=r.y=-99;r.w=r.h=0}else{r.x=x0-7;r.y=y0-7;r.w=x1-x0+14;r.h=y1-y0+14}}}
-function treffer(o){var d=DEF[o.bereich],ge=d&&d.geraete[o.platz];if(ge&&ge.treffer)ge.treffer(o.staerke==null?1:o.staerke,o.richtung==null?1:o.richtung)}
+function treffer(o){var d=DEF[o.bereich],ge=d&&d.geraete[o.platz];if(ge&&ge.treffer)ge.treffer(o.staerke==null?1:o.staerke,o.richtung==null?1:o.richtung,o.art)}   // art: Attacke aus UG3c, darf fehlen
 // Zwölf Bilder mit Gewicht: lange ausholen, schnell treffen, stehen bleiben, zurück. l.tempo streut je Figur.
 var DAUER=[.1,.12,.12,.12,.15,.2,.045,.15,.09,.08,.1,.14];
 function schlag(l){l.bi=0;l.bz=0;l.col=0;l.an=true}
@@ -208,25 +209,27 @@ function kopfMalen(g,o){var J=['#c9a873','#b5925e','#977546','#73562f'],O='#3322
  R(g,8,18,2,1,'#1d120a');R(g,10,19,5,1,'#1d120a');R(g,15,18,1,1,'#1d120a');R(g,16,17,1,1,'#1d120a');[10,12,14].forEach(function(x){R(g,x,18,1,3,'#4a331c')});            // genähtes Lächeln
  R(g,6,15,2,1,'#a8604a');R(g,12,15,1,2,'#73562f')}
 function puppeAn(K){
- var n=N1-N0+1,roh=D.createElement('canvas'),st=U.leinwand(PW*n,PH),g=st.getContext('2d'),i,y;roh.width=PW;roh.height=PH;rumpfMalen(roh.getContext('2d'));g.imageSmoothingEnabled=false;
+ var DX0=DX,DY0=DY,n=N1-N0+1,roh=D.createElement('canvas'),st=U.leinwand(PW*n,PH),g=st.getContext('2d'),i,y;roh.width=PW;roh.height=PH;rumpfMalen(roh.getContext('2d'));g.imageSmoothingEnabled=false;
  for(i=0;i<n;i++)for(y=0;y<PH;y++){var h=PY-y,d=Math.round((N0+i)*biege(h)),s=h>30&&Math.abs(N0+i)>11?1:0;g.drawImage(roh,0,y,PW,1,i*PW+d,y+s,PW,1)}
  // Kopf: 16 Drehungen zum Rollen, 2 × 5 Neigungen auf dem Pfahl (richtig und verkehrt herum)
  var kr=D.createElement('canvas'),ko=U.leinwand(HK*26,HK),k=ko.getContext('2d');kr.width=kr.height=26;kopfMalen(kr.getContext('2d'));k.imageSmoothingEnabled=false;
  for(i=0;i<26;i++){k.save();k.translate(i*HK+13,13);k.rotate(i<16?i*Math.PI/8:(i-(i<21?18:23))*.13+(i<21?0:Math.PI));k.drawImage(kr,-13,-13);k.restore()}
  var fu=U.leinwand(56,22),f=fu.getContext('2d');R(f,4,15,50,5,'rgba(0,0,0,.3)');R(f,9,18,40,3,'rgba(0,0,0,.2)');R(f,7,9,42,6,'#33220f');R(f,8,10,40,4,'#6e4c2a');R(f,8,10,40,1,'#94693b');R(f,24,3,8,17,'#33220f');R(f,25,3,6,16,'#5c3e21');R(f,25,3,1,16,'#94693b');
  [[4,11,9,6],[14,13,8,6],[33,13,9,6],[42,11,9,5]].forEach(function(q,j){R(f,q[0],q[1],q[2],q[3],'#2c2520');R(f,q[0]+1,q[1],q[2]-2,q[3]-1,['#7a6a5a','#6e604f','#857463','#655848'][j]);R(f,q[0]+2,q[1],q[2]-5,1,'#9b8a76')});R(f,21,6,14,3,'#3a3a3e');R(f,21,6,14,1,'#77787f');   // Fußkreuz mit Steinen und Eisenring
- var P={a0:0,t0:-99,a1:0,t1:-99,kopf:'drauf',falsch:false,zeit:0,aus:0,ko:0,or:0,kx:DX,ky:DY-58,kvx:0,kvy:0,dreh:0,zahl:0,letzt:-99};
+ var P={a0:0,t0:-99,a1:0,t1:-99,kopf:'drauf',falsch:false,zeit:0,aus:0,ko:0,or:0,kx:DX,ky:DY-58,kvx:0,kvy:0,dreh:0,zahl:0,letzt:-99,dr:0,st:0,A:root.L4ATTACKEN?root.L4ATTACKEN.antwort():null};   // A, dr, st: UG3c (Antwort je Attacke, gedrückt, gestoßen)
  function amt(tab,v){return P.a0*ausschlag(tab,P.zeit-P.t0-v)+P.a1*.5*ausschlag(tab,P.zeit-P.t1-v)}
- P.treffer=function(s,ri){P.a1=P.a0*Math.max(0,1-(P.zeit-P.t0));P.t1=P.t0;P.a0=s*ri*17;P.t0=P.zeit;P.letzt=P.zeit;P.zahl++;P.rechne();
+ P.treffer=function(s,ri,art){if(art&&P.A){P.A.treffer(s,ri,art);if(art!=='zug'){P.zahl++;P.letzt=P.zeit}P.art=art;P.rechne();P.lage()}else{P.a1=P.a0*Math.max(0,1-(P.zeit-P.t0));P.t1=P.t0;P.a0=s*ri*17;P.t0=P.zeit;P.letzt=P.zeit;P.zahl++;P.rechne()}if(art==='sand')return;if(art==='zug')ri=-ri;
   teile.wirf({bereich:'dummies',art:'stroh',x:DX-6,y:DY-36,boden:DY+8,n:Math.round(4+s*5),richtung:ri,staerke:.6+s*.5});teile.wirf({bereich:'dummies',art:'staub',x:DX-9,y:DY-35,boden:DY,n:2,richtung:-ri});teile.wirf({bereich:'dummies',art:'splitter',x:DX-10,y:DY-34,boden:DY+10,n:s>.8?2:1,richtung:-ri,staerke:.6})};
- P.rechne=function(){P.aus=Math.max(N0,Math.min(N1,amt(pendel('puppe'),0)));P.ko=amt(pendel('kopf'),.05);P.or=amt(pendel('kette'),.03)};
+ P.rechne=function(){P.aus=Math.max(N0,Math.min(N1,amt(pendel('puppe'),0)));P.ko=amt(pendel('kopf'),.05);P.or=amt(pendel('kette'),.03);
+  if(P.A){P.aus=Math.max(N0,Math.min(N1,P.aus+P.A.kipp));P.ko+=P.A.kopf;P.or+=P.A.kopf*.7;P.dr=Math.round(P.A.druck);P.st=Math.round(P.A.stoss)}};
  P.abschlagen=function(){P.kopf='flug';P.kx=DX+P.aus;P.ky=DY-62;P.boden=DY+13;P.kvx=60;P.kvy=-120;P.dreh=P.falsch?8:0;teile.wirf({bereich:'dummies',art:'stroh',x:DX+4,y:DY-52,boden:DY+10,n:12,richtung:1,staerke:1.1})};
- P.takt=function(dt){P.zeit+=dt;P.rechne();
+ P.takt=function(dt){P.zeit+=dt;if(P.A)P.A.takt(dt);P.rechne();
   if(P.kopf==='flug'){P.kvy+=360*dt;P.kx+=P.kvx*dt;P.ky+=P.kvy*dt;P.dreh+=P.kvx*dt/4.6;if(P.ky>P.boden-9){P.ky=P.boden-9;if(P.kvy>60){P.kvy*=-.42;P.kvx*=.8;teile.wirf({bereich:'dummies',art:'staub',x:P.kx,y:P.boden-2,boden:P.boden,n:2})}else{P.kvy=0;P.kvx-=P.kvx*2.1*dt;if(P.kvx<5){P.kvx=0;P.kopf='liegt'}}}}
-  var q=KL.rect;if(P.kopf==='drauf'){var b=biege(58);P.kx=DX+P.aus*b+P.ko*.18;P.ky=DY-59+(Math.abs(P.aus)>11?1:0);KL.fy=DY+.3}else if(P.kopf!=='hand')KL.fy=P.boden;
+  P.lage()};
+ P.lage=function(){var q=KL.rect;if(P.kopf==='drauf'){var b=biege(58);P.kx=DX+P.st+P.aus*b+P.ko*.18;P.ky=DY-59+P.dr+(Math.abs(P.aus)>11?1:0);KL.fy=DY+.3}else if(P.kopf!=='hand')KL.fy=P.boden;
   q.x=Math.round(P.kx)-14;q.y=Math.round(P.ky)-14;q.w=28;q.h=28};
- K.leben({id:'ug1-puppe',rect:{x:DX-PX-14,y:DY-PY,w:PW+28,h:PH+8},fps:30,ebene:'sortiert',fy:DY,male:function(g){g.drawImage(fu,DX-28,DY-16);
-  var a=Math.round(P.aus),i=Math.max(0,Math.min(n-1,a-N0));g.drawImage(st,i*PW,0,PW,PH,DX-PX,DY-PY,PW,PH);
+ K.leben({id:'ug1-puppe',rect:{x:DX-PX-14,y:DY-PY,w:PW+28,h:PH+8},fps:30,ebene:'sortiert',fy:DY,male:function(g){var DX=DX0+P.st,DY=DY0;g.drawImage(fu,DX-28,DY-16);
+  var a=Math.round(P.aus),i=Math.max(0,Math.min(n-1,a-N0));g.drawImage(st,i*PW,0,PW,PH,DX-PX,DY-PY+P.dr,PW,PH-P.dr);DY+=P.dr;   // gedrückt: Fuß bleibt stehen
   var hx=DX-6+Math.round(a*biege(36)),s=Math.max(-4,Math.min(4,Math.round(P.or*.3)));   // Orden am Band und Seilenden schwingen nach
   R(g,hx-1,DY-44,2,3,'#8e2a1c');R(g,hx+1,DY-44,2,3,'#c8b48a');R(g,hx+(s>>1),DY-41,2,2,'#8e2a1c');R(g,hx-2+s,DY-39,5,5,'#7c5a14');R(g,hx-1+s,DY-40,3,7,'#7c5a14');R(g,hx-1+s,DY-39,3,5,'#e0b23c');R(g,hx-1+s,DY-38,1,2,'#fbe7a0');
   for(var e=0;e<2;e++){var ex=DX+(e?22:-22)+Math.round(a*biege(38));for(var u=0;u<9;u++)R(g,ex+Math.round(s*(e?.8:1)*u*u/50),DY-34+u,u>6?2:1,1,u&1?'#8d7443':'#c8ad74')}}});
@@ -245,7 +248,7 @@ function regalAn(K){var fy=rect('dummies').y,x=DX+96;K.bild({id:'ug1-regal',x:x,
   schrift(g,T('koepfe'),56,40,9,KREIDE,'center')}})}
 
 // Der Übende: schlagen, verschnaufen, dem Kopf nachlaufen
-function uebender(K,w,P,Z){var f=U.figur({id:'ug1-uebt',name:w.name,bild:w.bild,x:GX,fy:DY+1,tippen:function(){U.hinweis(w.name+' '+T(S.z==='schlagen'||S.z==='pause'?(w.extra?'figur.extra':'figur.uebt'):'figur.kopf'))}});f.bw=72;f.bh=100;
+function uebender(K,w,P,Z){var f=U.figur({id:'ug1-uebt',name:w.name,bild:w.bild,x:GX,fy:DY+1,tippen:function(){U.hinweis(w.name+' '+T(S.z==='schlagen'||S.z==='pause'||S.z==='attacke'?(w.extra?'figur.extra':'figur.uebt'):'figur.kopf'))}});f.bw=72;f.bh=100;
  var S={z:'pause',warte:.6,rest:3,bisKopf:5,nr:0,l:{tempo:1,streifen:{n:12,treffer:7}},st:null,b:null,ziel:null,weg:0};
  function bild(){var LL=root.L4LEUTE;if(!S.b)S.b=LL&&LL.bild?LL.bild(w.id)||w.bild:w.bild;if(!S.b||S.st)return;var b=S.b;
   if(!(b.n>=16)){b=LL&&LL.uebung?LL.uebung(w.id,'sparren'):null;if(!b)return;b=altesMass(b);LL.uebungFrei(w.id)}      // UG0: die Schlagbilder 12–15 sind ein eigener Streifen
@@ -254,7 +257,15 @@ function uebender(K,w,P,Z){var f=U.figur({id:'ug1-uebt',name:w.name,bild:w.bild,
  function geh(x,y,dann){S.z='geht';S.ziel=[x,y];S.dann=dann}
  function text(k){var a=T(k);if(Array.isArray(a))sage(S.z==='aufsetzen'?f.x-34:f.x,S.z==='aufsetzen'?DY-64:f.fy-MASS-12,a[hs(S.nr,k.length,171)*a.length|0],2.6)}
  f.zustand=S;
- f.takt=function(dt){bild();var l=S.l;
+ // UG3c: alle Attacken (keller-attacken.js). Der Kopf fällt nur beim letzten Treffer einer Attacke oder Combo ab, dann hört er auf und holt ihn
+ var A=root.L4ATTACKEN&&root.L4LEUTE&&root.L4LEUTE.uebung?root.L4ATTACKEN.neu({id:w.id,seed:U.seed|0,bereich:'dummies',platz:0,richtung:0,anlauf:40,ort:function(){return[f.x,f.fy]},
+  ab:function(h){S.nr++;S.bisKopf-=h.n;if(S.bisKopf>0||!h.kopf||P.kopf!=='drauf')return false;P.abschlagen();return true}}):null;
+ if(A){S.A=A;S.z='attacke';S.bisKopf=16}
+ function attacke(){if(!A.b){steh(8);return}
+  if(A.z!=='schlag'&&Math.abs(f.xf-DX+A.stand)>1){geh(DX-A.stand,DY+5,'attacke');return}      // Abstand passend zu seiner Waffe
+  if(A.z==='still'){if(P.kopf!=='drauf'){S.z='staunt';S.warte=1.5;Z.p++;Z.neu();steh(11);f.x=Math.round(f.xf);text('kopf.ab');return}A.weiter()}
+  f.b=A.b;f.row=0;f.col=A.col;f.x=Math.round(f.xf)+A.vor;f.bw=Math.max(A.b.ax,A.b.cw-A.b.ax)*(A.b.k||1);f.bh=A.b.ay*(A.b.k||1)+4}
+ f.takt=function(dt){if(A){if(!S.b)S.b=root.L4LEUTE.bild(w.id)||w.bild;A.takt(S.z==='attacke'?dt:0);if(S.z==='attacke'){attacke();return}f.bw=72;f.bh=100}else bild();var l=S.l;
   if(S.z==='schlagen'){if(S.st){f.b=S.st;f.row=0}var e=schlagfolge(l,dt);f.col=S.st?l.col:8;
    if(e==='treffer'){S.nr++;S.bisKopf--;S.staerke=.55+hs(S.nr,2,172)*.35;var ab=S.bisKopf<=0;treffer({bereich:'dummies',platz:0,staerke:ab?1:S.staerke,richtung:1});if(ab)P.abschlagen()}
    else if(e==='ende'){if(P.kopf!=='drauf'){S.z='staunt';S.warte=1.5;Z.p++;Z.neu();steh(11);text('kopf.ab')}else if(--S.rest>0){l.tempo=.92+hs(S.nr,4,173)*.22;schlag(l)}else{S.z='pause';S.warte=.5+hs(S.nr,5,174)*1.1}}return}
@@ -262,8 +273,8 @@ function uebender(K,w,P,Z){var f=U.figur({id:'ug1-uebt',name:w.name,bild:w.bild,
   if(S.z==='staunt'){S.warte-=dt;steh(S.warte>.7?11:10);if(S.warte<=0&&P.kopf==='liegt')geh(P.kx-11,P.boden+3,'buecken');return}
   if(S.z==='geht'){var dx=S.ziel[0]-f.xf,dy=S.ziel[1]-f.yf,d=Math.hypot(dx,dy),v=46*dt;if(d<=v){f.xf=S.ziel[0];f.yf=S.ziel[1];S.z=S.dann;S.warte=S.dann==='buecken'?.7:S.dann==='aufsetzen'?1.1:0}else{f.xf+=dx/d*v;f.yf+=dy/d*v;S.weg+=v;f.b=S.b;f.row=dx<0?1:0;f.col=Math.floor(S.weg/4.2)&7}lage();return}
   if(S.z==='buecken'){S.warte-=dt;steh(9,0);if(S.warte<.35&&P.kopf==='liegt'){P.kopf='hand';P.dreh=P.falsch?0:8}lage();if(S.warte<=0)geh(DX-13,DY+9,'aufsetzen');return}
-  if(S.z==='aufsetzen'){S.warte-=dt;steh(8,0);if(S.warte<.75&&P.kopf==='hand'){P.kopf='drauf';P.falsch=!P.falsch;P.a0=4;P.t0=P.zeit;text(P.falsch?'kopf.falsch':'kopf.richtig')}lage();if(S.warte<=0)geh(GX,DY+1,'zurueck');return}
-  if(S.z==='zurueck'){S.z='pause';S.warte=1.2;S.bisKopf=5+(hs(S.nr,7,176)*5|0);lage()}};
+  if(S.z==='aufsetzen'){S.warte-=dt;steh(8,0);if(S.warte<.75&&P.kopf==='hand'){P.kopf='drauf';P.falsch=!P.falsch;P.a0=4;P.t0=P.zeit;text(P.falsch?'kopf.falsch':'kopf.richtig')}lage();if(S.warte<=0)geh(A?DX-A.stand:GX,A?DY+5:DY+1,'zurueck');return}
+  if(S.z==='zurueck'){if(A){S.z='attacke';S.bisKopf=14+(hs(S.nr,7,176)*12|0);A.weiter();lage();return}S.z='pause';S.warte=1.2;S.bisKopf=5+(hs(S.nr,7,176)*5|0);lage()}};
  f.xf=GX;f.yf=DY+1;
  function lage(){f.x=Math.round(f.xf);f.y=f.fy=Math.round(f.yf);if(P.kopf==='hand'){var heb=S.z==='aufsetzen'?Math.min(1,(1.1-S.warte)/.35):S.z==='buecken'?-.5:0;P.kx=f.x+(f.row?-13:13);P.ky=f.fy-27-heb*28;P.KL.fy=f.fy+.4}}
  return f}

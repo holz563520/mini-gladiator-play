@@ -27,7 +27,7 @@ var SUCHE=root.location&&root.location.search||'';if(/[?&]sf5=0\b/.test(SUCHE))r
 var VOR=root.L4PLAN&&root.L4PLAN.PLAETZE.bankVor||14,MASS=L4.MASS,TEMPO=46,SCHRITT=4.2,BW=36,BH=96,SITZ=17,LB={CW:68,CH:92,AX:34,AY:86};
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance.now()};
-var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:31*MB,uebung:44,ruhe:20000};
+var UG0=!/[?&](ug|ug0)=0\b/.test(SUCHE),MB=1048576,GR={ganz:45*MB,grund:31*MB,uebung:44,frei:8,ruhe:20000};
 var HIER={schlafen:'is asleep. Allegedly.',medicus:'is with the Medicus. Pray for the Medicus.',keller:'is training in the cellar.',sparren:'is sparring in the yard.',
  schmied:'is watching the smith. Taking notes on what not to touch.',sitzen:'is sitting on a bench, saving his strength for something.',olive:'is loitering under the olive tree.',
  reden:'is chatting. Morale is a rumour.',schlendern:'is strolling about, as if he had somewhere to be.'};
@@ -120,7 +120,7 @@ function schluessel(e){return (e.gv|0)+'|'+JSON.stringify(e.rue||null)}
 function abgleichen(q){var neu=false,da={},id;
  for(id in q.per){var e=q.per[id],n=+id;da[n]=1;var f=F.get(n);if(!f){f=neueFigur(n,{name:e.name,z:e});F.set(n,f);neu=true}else{f.z=e;f.name=e.name||f.name}
   var c=cache.get(n);if(c&&c.key===schluessel(e)){if(f.b!==c.b){f.b=c.b;ausrichten(f)}}}
- F.forEach(function(f,n){if(!da[n]){L4.entferne(f.fig.id);F.delete(n);uebungFrei(n);var c=cache.get(n);if(c){zu(c.b.bild);c.b.bild=null;cache.delete(n)}neu=true}});
+ F.forEach(function(f,n){if(!da[n]){L4.entferne(f.fig.id);F.delete(n);uebungFrei(n);uebungFrei(n,1);uebungFrei(n,2);var c=cache.get(n);if(c){zu(c.b.bild);c.b.bild=null;cache.delete(n)}neu=true}});
  if(neu){liste=[];FA=[];F.forEach(function(f){liste.push({id:f.id,z:f.z});FA.push(f)})}else for(var i=0;i<liste.length;i++){var g=F.get(liste[i].id);if(g)liste[i].z=g.z}
  return neu}
 
@@ -159,17 +159,20 @@ function laden(q){if(laedt)return;var fehlt=[],halb=false;
 // ── Übungsstreifen (UG0): nur geladen, solange jemand übt ──
 var UE=new Map(),ueLaeuft=false,ueUhr=0;      // id → {u, dir, key, b, t (zuletzt gefragt), holt}
 function ueZahl(){var n=0;UE.forEach(function(e){if(e.u!=='sparren')n++});return n}
-function uebungFrei(id){var e=UE.get(id);if(!e)return;UE.delete(id);if(e.b){zu(e.b.bild);e.b.bild=null}}
-function uebung(id,u,dir){if(!UG0||!u)return null;id=+id;dir=u==='sparren'?0:dir?1:0;var e=UE.get(id),q=probeQ?probeQ.per:root.AT3SPIEL&&root.AT3SPIEL.glad&&root.AT3SPIEL.glad.per,per=q&&q[id],t=jetzt();if(!per)return null;
- if(!e||e.u!==u||e.dir!==dir){if(u!=='sparren'&&(!e||e.u==='sparren')&&ueZahl()>=GR.uebung){ueRaeumen(t);if(ueZahl()>=GR.uebung)return null}
-  uebungFrei(id);e={u:u,dir:dir,key:'',b:null,t:t,holt:0};UE.set(id,e)}
+function ueOffen(){var n=1;UE.forEach(function(e){if(!e.b&&e.u!=='sparren')n++});return n}      // bestellt, aber noch nicht da
+function uebungFrei(id,fach){if(fach)id=id+'/'+fach;var e=UE.get(id);if(!e)return;UE.delete(id);if(e.b){zu(e.b.bild);e.b.bild=null}}
+// UG3c: fach 1 und 2 = zwei eigene Streifen je Gladiator (einer läuft, der nächste lädt im Voraus). Der zweite kommt nur, solange Zahl und Speicher reichen, sonst false
+function uebung(id,u,dir,fach){if(!UG0||!u)return null;var pid=+id;id=fach?pid+'/'+fach:pid;dir=u==='sparren'?0:dir?1:0;var e=UE.get(id),q=probeQ?probeQ.per:root.AT3SPIEL&&root.AT3SPIEL.glad&&root.AT3SPIEL.glad.per,per=q&&q[pid],t=jetzt();if(!per)return null;
+ if(!e||e.u!==u||e.dir!==dir){if(fach&&UE.has(pid+'/'+(3-fach))&&(ueZahl()-(e?1:0)>=GR.uebung-GR.frei||speicher().summe+ueOffen()*.8*MB>GR.ganz-MB)){uebungFrei(id);return false}
+  if(u!=='sparren'&&(!e||e.u==='sparren')&&ueZahl()>=GR.uebung){ueRaeumen(t);if(ueZahl()>=GR.uebung)return null}
+  uebungFrei(id);e={pid:pid,u:u,dir:dir,key:'',b:null,t:t,holt:0};UE.set(id,e)}
  e.t=t;if(per!==e.per){e.per=per;e.soll=schluessel(per)}if(e.key!==e.soll&&!e.holt)ueAnstoss();return e.b}
 function ueAnstoss(){if(!ueLaeuft&&!ueUhr)ueUhr=setTimeout(ueHolen,0)}
 function ueRaeumen(t){UE.forEach(function(e,id){if(t-e.t>GR.ruhe)uebungFrei(id)})}
 function ueHolen(){ueUhr=0;if(ueLaeuft)return;ueRaeumen(jetzt());var L=[];UE.forEach(function(e,id){if(L.length<4&&e.key!==e.soll)L.push({id:id,e:e,soll:e.soll})});if(!L.length)return;
  ueLaeuft=true;L.forEach(function(x){x.e.holt=1});
  function fertig(warte){ueLaeuft=false;L.forEach(function(x){x.e.holt=0});if(warte)ueUhr=setTimeout(ueHolen,warte);else ueAnstoss()}
- daten(L.map(function(x){return x.id})).then(function(gs){var A=[];L.forEach(function(x){var g=gs.filter(function(y){return y&&y.id===x.id})[0];if(g)A.push({id:x.id,g:g.g,uebung:x.e.u,dir:x.e.dir})});
+ daten(L.map(function(x){return x.e.pid})).then(function(gs){var A=[];L.forEach(function(x){var g=gs.filter(function(y){return y&&y.id===x.e.pid})[0];if(g)A.push({id:x.id,g:g.g,uebung:x.e.u,dir:x.e.dir})});
   if(!A.length)throw new Error('no data');return frage('uebungsbild',{gs:A})}).then(function(r){M.ueMs=Math.round(r.ms||0);if(r.fehler)M.fehler=r.fehler;
    L.forEach(function(x){var b=(r.bilder||[]).filter(function(y){return y&&y.id===x.id})[0];if(!b){x.e.key=x.soll;return}if(UE.get(x.id)!==x.e){zu(b.bild);return}      // inzwischen freigegeben oder andere Übung
     var alt=x.e.b&&x.e.b.bild;if(x.e.b)Object.assign(x.e.b,b);else x.e.b=b;zu(alt);x.e.key=x.soll});fertig(0)},function(e){M.fehler=String(e&&e.message||e);fertig(4000)})}
