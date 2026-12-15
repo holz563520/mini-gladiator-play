@@ -11,6 +11,11 @@
 // gehört nicht zum Ort (begehbar.js fragt die Sperrkarte dort nicht).
 (function(root){
 'use strict';
+// LB7a (15.12.2026): der eigene Ludus (ludusplatz.js karte) hängt in derselben Liste. Dafür: Karten dürfen rechteckig sein (D = Tiefe, sonst W), Karten mit fest
+// gelten auch in Kartenstücken mit Gebautem (lupe().fest, lupe().hochF; begehbar.js), Klasse K_FREI = wie draußen, aber ohne Natur (Rand des Ludus wie im Bild),
+// Karten mit lud ebnen mit ludusplatz.js hoehe ein (dieselbe Rechnung wie der Bildkern). Ohne solche Karten alles wie vorher.
+var LP_=undefined;function LPm(){if(LP_===undefined){LP_=null;try{LP_=root.AT3LUDUSPLATZ||(typeof module!=='undefined'&&module.exports?require('./ludusplatz.js'):null);
+  if(!LP_&&typeof importScripts==='function'){importScripts('ludusplatz.js'+((root.location&&root.location.search)||''));LP_=root.AT3LUDUSPLATZ||null}}catch(e){}}return LP_}
 function SBm(){return root.AT3_STADTBILD||(typeof module!=='undefined'&&module.exports?require('./stadtbild.js'):null)}
 var WX=64*9600;
 // N7a5d (26.11.2026): natürlicher Rand der eingeebneten Fläche. Statt des quadratischen Rings (Abstand = größere Achse, Hang 1 Stufe je Feld ab der Planfläche)
@@ -46,6 +51,7 @@ function weltBodenP(P,x0,y0){if(!N7A5E2||x0==null||!P||!P.zellen)return null;var
 function weltNatur(P,WB){if(!N7A5E2||!WB)return null;var W=P.W,WN=new Uint8Array(WB),L=P.dinge||[];
  for(var n=0;n<L.length;n++){var d=L[n];if(naturDing(d.id)||d.i<0||d.j<0||d.i>=W||d.j>=W)continue;WN[d.j*W+d.i]=0}return WN}
 // Feldklassen: [zu Fuß, Karren] Tempo × 100 (wie begehbar.js: Gebäudeboden 85, Pflaster 110, Trampelpfad 95, Wiese/Sand 0,85)
+var K_FREI=14;   // LB7a
 var K_GESPERRT=0,K_GASSE=1,K_PLATZ=2,K_KAI=3,K_TOR=4,K_FELDWEG=5,K_STEG=6,K_HAUS=7,K_WIESE=8,K_FELD70=9,K_FELD55=10,K_FELD40=11,K_WALD=12,K_WELT=13;   // N7a5e2: K_WELT = Feld rechnet wie draußen (begehbar.js), sonst wie Wiese
 var TEMPO=[[0,0],[100,100],[110,100],[100,100],[100,100],[95,0],[100,0],[85,0],[85,0],[70,0],[55,0],[40,0],[75,0],[85,0],[0,0],[0,0]];
 var ZELLE={s:K_GASSE,o:K_PLATZ,m:K_PLATZ,q:K_KAI,h:K_FELDWEG,y:K_STEG,g:K_WIESE,u:K_WIESE,e:K_WIESE,p:K_WIESE,v:K_WIESE,r:K_GASSE};   // w Wasser, x Fels, n Weltwasser: gesperrt; N7a5a2 v Weltufer, r Holzbrücke
@@ -82,9 +88,12 @@ function maske(P,KOL,opt,x0,y0){var W=P.W,WW=W*W,M=new Uint8Array(WW),Z=P.zellen
 
 // Abfrage für begehbar.js über die Orte im Fenster: L = [{x0, y0, W, m}] (x0 Weltfeld der Bildecke, über die Naht). Ergebnis Byte am Weltfeld oder −1.
 function lupe(L){if(!L||!L.length)return null;
- var f=function(X,Y){for(var n=0;n<L.length;n++){var o=L[n],dx=X-o.x0;if(dx<0)dx+=WX;else if(dx>=WX)dx-=WX;var dy=Y-o.y0;
-  if(dx<o.W&&dy>=0&&dy<o.W)return o.m[dy*o.W+dx]}return -1};f.L=L;
- for(var n=0;n<L.length;n++)if(L[n].h0!=null){f.hoch=function(X,Y,h,b){return hoch(L,X,Y,h,b)};break}   // N7a4b1: nur mit Höhe und Hangring
+ var LF=L.filter(function(o){return o.fest}),LN=LF.length?LF.concat(L.filter(function(o){return !o.fest})):L;   // LB7a: feste Karten (Ludus) zuerst
+ function su(Q,X,Y){for(var n=0;n<Q.length;n++){var o=Q[n],dx=X-o.x0;if(dx<0)dx+=WX;else if(dx>=WX)dx-=WX;var dy=Y-o.y0;
+  if(dx<o.W&&dy>=0&&dy<(o.D||o.W))return o.m[dy*o.W+dx]}return -1}
+ var f=function(X,Y){return su(LN,X,Y)};f.L=L;
+ for(var n=0;n<L.length;n++)if(L[n].h0!=null||(L[n].lud&&L[n].P&&L[n].P.flach)){f.hoch=function(X,Y,h,b){return hoch(L,X,Y,h,b)};break}   // N7a4b1: nur mit Höhe und Hangring
+ if(LF.length){f.fest=function(X,Y){return su(LF,X,Y)};if(f.hoch&&LF.some(function(o){return o.lud&&o.P&&o.P.flach}))f.hochF=function(X,Y,h,b){return hoch(LF,X,Y,h,b)}}   // LB7a
  // N7a5b1: Weltweg im Hangring nach dem Anschluss (ortsanschluss.js, Karte.an): Wegart 0–5 oder −1 (Welt unverändert)
  var LA=L.filter(function(o){return o.an&&o.an.liste&&o.an.liste.length});
  if(LA.length)f.weg=function(X,Y){for(var n=0;n<LA.length;n++){var a=LA[n].an,dx=X-a.x0;if(dx<0)dx+=WX;else if(dx>=WX)dx-=WX;var dy=Y-a.y0;
@@ -93,7 +102,7 @@ function lupe(L){if(!L||!L.length)return null;
 // N7a4b1: eingeebnete Höhe (Rohwert wie weltgen, 64 = eine Stufe) am Weltfeld X, Y, rechnet genau wie ortsflaeche.js flachen(): auf der Fläche die Höhe des Ortspunkts,
 // im Hangring (Abstand d = 1 … R) höchstens d Stufen davon entfernt; Meer (Biom 0, 1), Fluss (10) und See (11) bleiben, wie sie sind. Mehrere Orte nacheinander.
 // N7a5a2: Karten mit ww (Ort mit Weltwasser) lassen Wasser in Ruhe, sk = Senke je Planfeld (Böschung zum tieferen Wasser), genau wie ortsflaeche.js flachen().
-function hoch(L,X,Y,h,b){for(var n=0;n<L.length;n++){var o=L[n];if(o.h0==null)continue;var R=o.R,N=o.W+2*R,i=X-(o.x0-R);i%=WX;if(i<0)i+=WX;var j=Y-(o.y0-R);
+function hoch(L,X,Y,h,b){for(var n=0;n<L.length;n++){var o=L[n];if(o.lud){var LP=LPm();if(LP&&o.P)h=LP.hoehe(o.P,X,Y,h,b);continue}if(o.h0==null)continue;var R=o.R,N=o.W+2*R,i=X-(o.x0-R);i%=WX;if(i<0)i+=WX;var j=Y-(o.y0-R);
   if(i>=N||j<0||j>=N)continue;var d=Math.max(i<R?R-i:i>=R+o.W?i-R-o.W+1:0,j<R?R-j:j>=R+o.W?j-R-o.W+1:0);
   if(d===0){if(!(o.ww&&(b<2||b===10||b===11))){h=o.sk?o.h0-(o.sk.charCodeAt((j-R)*o.W+i-R)-48)*64:o.h0;if(h<0)h=0}continue}if(b<2||b===10||b===11)continue;var e=randE(o.x0,o.y0,i,j,R,o.W,o.RS),hb=o.h0;if(o.sk&&N7A7){var pi=i-R,pj=j-R,W=o.W;pi=pi<0?0:pi>=W?W-1:pi;pj=pj<0?0:pj>=W?W-1:pj;hb-=(o.sk.charCodeAt(pj*W+pi)-48)*64;if(hb<0)hb=0}var lo=hb-e,hi=hb+e;h=h<lo?lo:h>hi?hi:h;if(h<0)h=0}   // N7a7: wie ortsflaeche.js flachen
  return h}
@@ -101,7 +110,7 @@ function hoch(L,X,Y,h,b){for(var n=0;n<L.length;n++){var o=L[n];if(o.h0==null)co
 function tempo(v,p){return TEMPO[v&15][p]}
 // Darf man von Feld a über Seite s ins Nachbarfeld b? (a, b = Byte oder −1 außerhalb)
 function kante(a,b,s){if(a>=0&&(a>>(4+s))&1)return false;if(b>=0&&(b>>(4+((s+2)&3)))&1)return false;return true}
-var OS={K_GESPERRT:K_GESPERRT,K_GASSE:K_GASSE,K_PLATZ:K_PLATZ,K_KAI:K_KAI,K_TOR:K_TOR,K_FELDWEG:K_FELDWEG,K_STEG:K_STEG,K_HAUS:K_HAUS,K_WIESE:K_WIESE,K_WALD:K_WALD,K_WELT:K_WELT,weltBodenP:weltBodenP,weltNatur:weltNatur,naturDing:naturDing,wbGrenze:wbGrenze,
+var OS={K_GESPERRT:K_GESPERRT,K_GASSE:K_GASSE,K_PLATZ:K_PLATZ,K_KAI:K_KAI,K_TOR:K_TOR,K_FELDWEG:K_FELDWEG,K_STEG:K_STEG,K_HAUS:K_HAUS,K_WIESE:K_WIESE,K_WALD:K_WALD,K_WELT:K_WELT,K_FREI:K_FREI,weltBodenP:weltBodenP,weltNatur:weltNatur,naturDing:naturDing,wbGrenze:wbGrenze,
  TEMPO:TEMPO,DS:DS,maske:maske,lupe:lupe,hoch:hoch,tempo:tempo,kante:kante,seiteVon:seiteVon,randE:randE};
 if(typeof module!=='undefined'&&module.exports)module.exports=OS;else root.AT3ORTSSPERRE=OS;
 })(typeof self!=='undefined'?self:this);

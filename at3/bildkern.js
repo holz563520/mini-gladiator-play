@@ -311,6 +311,7 @@ function rastLaden(){if(!RP||!RPK||!RPK.wuensche())return;if(RPL){RPN=true;retur
 // LB6 (15.12.2026): der eigene Ludus als ein großes vorgezeichnetes Bild am Startplatz (ludusplatz.js), eingebunden wie die Rastplätze: hängt sich in dieselbe
 // Liste des Bodenbilds (BB.rast bekommt Rastplätze und Ludus zusammen), eigener kleiner Kartei-Lader (1 MB), bis das Bild da ist, steht das Ersatzbild.
 // Die Karte schickt Startplatz und feste Objekte („ludus“), der Bildkern sucht die Lage, ebnet für die Ansicht ein (nur ohne alten Park) und meldet sie zurück.
+// LB7a: Mit fester Lage aus dem Weltkern (LUDW.fest) sucht der Bildkern nicht und wartet auf kein Kartenstück; später geladene Stücke ebnet ludFlach beim Eintreffen ein.
 // Notausschalter ?lb6=0 (und ?lb=0).
 var LB6=!/[?&](lb6?=0|lb=0)\b/.test(self.location.search),LUD=null,LUDW=null,LUDK=null,LUDL=false,LRP=null,LBR=BB.rast;
 if(LB6&&LBR)BB.rast=function(R){LRP=R||null;return ludKombi()};
@@ -318,7 +319,7 @@ function ludKombi(){var L=LUD&&LUD.lage()?LUD:null;if(!L||!LRP)return LBR(L||LRP
  return LBR({frei:function(X,Y){return L.frei(X,Y)&&LRP.frei(X,Y)},sammeln:function(x0,y0,n,lod,E,aus,ok){return LRP.sammeln(x0,y0,n,lod,E,aus,ok)+L.sammeln(x0,y0,n,lod,E,aus,ok)}})}
 function ludFlach(b,cx,cy){return LUD?LUD.flachen(b,cx,cy):false}
 function ludusAn(){if(!LB6||!LBR||!LUDW||LUDW.fertig||!A||!F||LUDW.gen!==gen)return;
- for(var cy=(LUDW.my-48)>>6;cy<=(LUDW.my+30)>>6;cy++)for(var cx=Math.floor((LUDW.mx-40)/64);cx<=Math.floor((LUDW.mx+40)/64);cx++)if(cy>=0&&cy<BB.SY&&!hole(cx,cy))return;   // erst, wenn die Kartenstücke um den Startplatz da sind (nichts eigens rechnen)
+ if(!LUDW.fest)for(var cy=(LUDW.my-48)>>6;cy<=(LUDW.my+30)>>6;cy++)for(var cx=Math.floor((LUDW.mx-40)/64);cx<=Math.floor((LUDW.mx+40)/64);cx++)if(cy>=0&&cy<BB.SY&&!hole(cx,cy))return;   // erst, wenn die Kartenstücke um den Startplatz da sind (nichts eigens rechnen)
  LUDW.fertig=true;var Q=self.location.search;
  if(!LUD){try{if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+Q);if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q)}catch(x){LB6=false;return}
   if(!LUDK)LUDK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576,{liste:bkListe()});

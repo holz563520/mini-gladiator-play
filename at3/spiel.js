@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='ac7a2ebe', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='cab423e1', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -631,7 +631,9 @@ var LB4=!/[?&](park=1|lb4?=0|ludus4=0)\b/.test(location.search);
 function hatPark(){var A=GLAD&&GLAD.arena,P=window.AT3PARKSUI&&AT3PARKSUI.liste&&AT3PARKSUI.liste();return!!(A&&A.platz||KB_M&&KB_M.stufe>=1||LUP_M&&LUP_M.stufe>=1||WAREN&&WAREN.lager&&WAREN.lager.length||P&&P.n&&P.n.length>1)}
 // LB6 Ludus auf der Weltkarte (ludusplatz.js im Bildkern, weltkarte.js ludus): großes vorgezeichnetes Bild am Startplatz, Antippen zeigt das Spielfeld. ?lb6=0 aus.
 var LB6=LB4&&!/[?&]lb6?=0\b/.test(location.search);
-function lb6Melden(){if(!LB6||!KARTE||!KARTE.ludus)return;var g=GLAD;KARTE.ludus(g&&g.platz&&g.markt?{x:g.markt[0],y:g.markt[1],flach:!hatPark()}:null)}
+// LB7a: Die Lage sucht und merkt der Weltkern (gladiatoren.js ludPlatz, Meldung GLAD.ludus); die Karte gibt sie fest an den Bildkern weiter. Bis sie da ist, kein Bild. ?lb7=0: wie LB6.
+var LB7=LB6&&!/[?&]lb7a?=0\b/.test(location.search);
+function lb6Melden(){if(!LB6||!KARTE||!KARTE.ludus)return;var g=GLAD,L=LB7&&g&&g.ludus;if(LB7){KARTE.ludus(L&&g.platz&&g.markt?{x:g.markt[0],y:g.markt[1],flach:!!L.flach,fest:[L.x,L.y,L.h]}:null);return}KARTE.ludus(g&&g.platz&&g.markt?{x:g.markt[0],y:g.markt[1],flach:!hatPark()}:null)}
 function mpLudus(){var h=mpPark0()[0];if(!LB4||!h)return null;var lp=LB6&&KARTE&&KARTE.ludusPlatz&&KARTE.ludusPlatz();if(lp)h={x:lp.x+lp.w/2,y:lp.y+lp.d/2};return{x:h.x,y:h.y,oeffne:function(){var e=$('ludus4');if(e)try{e.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){e.scrollIntoView()}}}}
 function mpLeiste(){var L=mpParks();if(!LB4)return L;if(!hatPark())return[];return L.length>1?L:L.map(function(p){return{id:p.id,x:p.x,y:p.y,stand:'still'}})}
 function mpParks(){if(window.AT3PARKSUI&&!PRK_AUS){var pk=AT3PARKSUI.parks();if(pk)return pk}return mpPark0()}      // N18a: mehrere Parks aus parks-ui.js

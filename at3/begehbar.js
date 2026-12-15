@@ -11,6 +11,8 @@
 // Pferchzäune; ohne holeB.ort alles wie vorher. Kartenstücke mit Gebautem des Spielers gehören nie zum Ort (Park gewinnt).
 // N12c2b2: Besucher (Wegsuche mit besucher) gehen nicht über den Dienstweg; Arbeiter und Karren schon (holeB.besucher, sonst wie vorher).
 // N7a4b1: Hang und Natur rechnen mit dem eingeebneten Gelände der Orte (holeB.ort.hoch), wie der Bildkern es zeigt.
+// LB7a (15.12.2026): Karten mit fest (der eigene Ludus, ludusplatz.js) gelten auch in Kartenstücken mit Gebautem (holeB.ort.fest, holeB.ort.hochF), Klasse 14
+// (K_FREI) rechnet wie draußen, aber ohne Natur (Rand des Ludus). Ohne solche Karten alles wie vorher.
 // G8: ein gefällter Baum (Stumpf, Feld-Merker Bit 3 aus bau.js) sperrt nicht mehr.
 // N12a (Thomas 18.11.2026, AT3_WIRTSCHAFT.md 3.5 Punkt 2, umgesetzt 28.11.2026): Karren fahren überall. Tempo für Karren (von Thomas angenommen): Steinstraße 1,15 ·
 // Pflaster 1,1 · Kiesweg 1,0 · Trampelpfad 0,8 · Wiese, Erde, Sand 0,6 · Wald ohne Bäume 0,45 · Sumpf 0,25 · Schnee 0,3 · Hang halbes Tempo. Vorschläge (Regel 11): Fels-Boden
@@ -45,12 +47,12 @@ var UF_=undefined;function UFB(){if(UF_===undefined)UF_=UFm();return UF_}
 function UFm(){if(root.AT3UFER)return root.AT3UFER;try{if(typeof module!=='undefined'&&module.exports)return require('./ufer.js');if(typeof importScripts==='function'){importScripts('ufer.js'+((root.location&&root.location.search)||''));return root.AT3UFER||null}}catch(e){}return null}
 function hoehe(hole,X,Y,holeB){if(Y>=WY)Y=WY-1;var p=hole(X>>6,Y>>6);if(!p)return -1;var s=sicht(p),q=((Y&63)<<6)|(X&63),u=UFB();return stufe(u?u.eck(hole,sicht,X,Y,false,holeB&&holeB.ort?function(x,y,h,b){return eben(holeB,x,y,h,b)}:null):eben(holeB,X,Y,s.H[q],s.B[q]))}
 // N7a4b1: Hangring und Ortsfläche eingeebnet wie im Bild (ortssperre.js hoch), außer in Kartenstücken mit Gebautem (Park gewinnt)
-function eben(holeB,X,Y,h,b){var o=holeB&&holeB.ort;return o&&o.hoch&&!holeB(X>>6,Y>>6)?o.hoch(X,Y,h,b):h}
+function eben(holeB,X,Y,h,b){var o=holeB&&holeB.ort;if(!o||!o.hoch)return h;return holeB(X>>6,Y>>6)?(o.hochF?o.hochF(X,Y,h,b):h):o.hoch(X,Y,h,b)}   // LB7a: hochF (Ludus) auch neben Gebautem
 
 // Tempo eines Felds. hole(cx,cy) → Kartenstück des Weltgenerators, holeB(cx,cy) → Bau-Puffer (bau.stueck) oder null. −1 = Kartenstück fehlt.
 function tempo(hole,holeB,seed,X,Y,p){if(Y<0||Y>=WY)return 0;X=um(X);
  var w=hole(X>>6,Y>>6);if(!w)return -1;var s=sicht(w),q=((Y&63)<<6)|(X&63),a=holeB?holeB(X>>6,Y>>6):null;
- var ob=holeB&&holeB.ort;if(ob&&!a){var ov=ob(X,Y);if(ov>=0&&(ov&15)!==13)return OSm().tempo(ov,p)}   // N7a5e2: Klasse 13 (K_WELT, Weltboden im Ort) rechnet wie draußen samt Natur   // N7a4a1: Sperrkarte der Orte (Park gewinnt: Stück mit Gebautem nicht)
+ var ob=holeB&&holeB.ort,ofr=false;if(ob&&(!a||ob.fest)){var ov=a?ob.fest(X,Y):ob(X,Y),oc=ov&15;if(ov>=0){if(oc===14)ofr=true;else if(oc!==13)return OSm().tempo(ov,p)}}   // LB7a: feste Karten auch neben Gebautem, 14 = ohne Natur   // N7a5e2: Klasse 13 (K_WELT, Weltboden im Ort) rechnet wie draußen samt Natur   // N7a4a1: Sperrkarte der Orte (Park gewinnt: Stück mit Gebautem nicht)
  var h0=hoehe(hole,X,Y,holeB),mn=h0,mx=h0;for(var k=1;k<4;k++){var h=hoehe(hole,um(X+(k&1)),Y+(k>>1),holeB);if(h<0)return -1;if(h<mn)mn=h;if(h>mx)mx=h}
  var steil=mx-mn,b=s.B[q],wv=s.W[q],t;
  if(ob&&!a&&ob.weg){var w2=ob.weg(X,Y);if(w2>=0)wv=w2}                                          // N7a5b1: Weltweg im Hangring an den Ausgang (wie im Bild)
@@ -59,7 +61,7 @@ function tempo(hole,holeB,seed,X,Y,p){if(Y<0||Y>=WY)return 0;X=um(X);
   if(g&&((g>>4)&3)===Z_FERTIG)t=holeB.besucher&&(g>>6)===3?0:GEBAUT[p][g&7];   // N12c2b2: Dienstweg (Klasse 3 in Bits 6–7) für Besucher gesperrt (holeB.besucher setzt die Wegsuche)
   else if(wv)t=WELT[p][wv];
   else{t=p===FUSS?BIOM[b]:ALT?0:BIOM_K[b];
-   if(t&&!(a&&(a[3*F+q]&(F_ROD|8)))){var n=NAT().art(seed,X,Y,b,0,steil);if(NAT().sperrt(n))t=0}}}   // natur.js: Bäume und Fels sperren (N2d: Tabelle dort)
+   if(t&&!ofr&&!(a&&(a[3*F+q]&(F_ROD|8)))){var n=NAT().art(seed,X,Y,b,0,steil);if(NAT().sperrt(n))t=0}}}   // natur.js: Bäume und Fels sperren (N2d: Tabelle dort)
  if(!t)return 0;
  if(steil>=2){if(p===KARREN)return 0;t=(t*70/100)|0}else if(steil===1)t=(t*(p===KARREN?(ALT?85:50):90)/100)|0;
  return t}

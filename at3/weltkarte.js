@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='ac7a2ebe', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='cab423e1', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -850,7 +850,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // oder der Gebäude darüber ruft o.beiLudus. Nichts je Bild außer dem Vergleich beim Antippen. ──
  var LUDQ=null, LUD=null, LUDS='';
  function ludusSenden(){if(!bk||gen<0||!LUDQ)return;var sp=[];FEST.forEach(function(e){var ob=FOBJ&&FOBJ[e.art],fl=ob&&ob.karte&&ob.karte.flaeche,w=fl?fl.w|0:1,h=fl?fl.h|0:1;if(e.art==='leiche')return;sp.push(e.anl?[e.x-(w>>1),e.y-(h>>1),w,h]:[e.x,e.y,w,h])});
-  var m={art:'ludus',gen:gen,mx:LUDQ.x|0,my:LUDQ.y|0,flach:!!LUDQ.flach,sperr:sp},k=JSON.stringify(m);if(k===LUDS)return;LUDS=k;bk.postMessage(m)}
+  var m={art:'ludus',gen:gen,mx:LUDQ.x|0,my:LUDQ.y|0,flach:!!LUDQ.flach,sperr:LUDQ.fest?[]:sp};if(LUDQ.fest)m.fest=LUDQ.fest;var k=JSON.stringify(m);if(k===LUDS)return;LUDS=k;bk.postMessage(m)}
  function ludusBei(cx,cy){if(!LUD||glob||cam.lod>=STUFEN)return false;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY=(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z;
   for(var hh=0;hh<=40;hh+=20){var py=PY+LUD.h*8+hh,u=(PX/32+py/16)/2,v=(py/16-PX/32)/2,i=u-LUD.x;i-=Math.round(i/WX)*WX;if(i>=0&&i<LUD.w&&v>=LUD.y&&v<LUD.y+LUD.d)return true}return false}
  var FGROSS=600000, FBAU={};

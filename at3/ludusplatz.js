@@ -9,11 +9,35 @@
 // Ersatzbild (Regel 20): bis das Kartei-Bild geladen ist, steht eine einfache Fläche mit Mauerband da (wartende() → Kartenstücke neu).
 // Kosten: einmal die Lage (rund 2.000 Felder lesen), einmal das Bild in Streifen je Stufe; je Bodenbild nur Nachschlagen. Nichts hängt an der Weltgröße.
 // Kerne: läuft im Bildkern (bildkern.js), nie auf dem Hauptkern (Regel 13). Notausschalter ?lb6=0 (Bildkern lädt die Datei dann nicht).
+// LB7a (15.12.2026): Eine Lage, eine Quelle. Der Weltkern sucht die Lage einmal (gladiatoren.js ludPlatz, dieselbe Suche setze()), merkt sie im Spielstand und
+// meldet sie; der Bildkern bekommt sie fest (setze mit d.fest = [x, y, h]) und sucht nicht mehr selbst. Aus der Lage folgen hier, an einer Stelle, für beide Kerne:
+// hoehe() (Einebnen, flachen() und die Wegsuche über ortssperre.js hoch rechnen damit dasselbe), karte() (Eintrag für die Sperrkarten der Wegsuche, a.orte wie
+// Orte und Rastplätze: Grundfläche gesperrt, Rand ringsum frei und ohne Natur wie im Bild, Torfeld immer begehbar), tor() (Feld vor dem Tor zur Welt),
+// innen() und fuerAuftrag() (Eintrag für einen Wegauftrag; wer auf der Grundfläche steht, bekommt sie offen und geht hinaus, niemand bleibt eingesperrt).
 // Wiederverwendet: Element-Format und Tiefe wie natur.js/rastplatz.js sammeln, Bild und Verkleinern (häufigste Farbe) aus rastplatz.js, Kartei-Lader (N7a2b1).
 (function(root){
 'use strict';
 var ST=64, LEER=255, ID='ludus-welt', W0=12, D0=10, SUCH=24, RAMPE=5, RAND=1, TORX=5;
 var NASS={0:1,1:1,2:1,10:1,11:1};
+// ── LB7a: reine Rechnung aus der Lage P = {x, y, w, d, h, flach} (Weltkern, Helfer, Bildkern) ──
+var WXF=64*9600, K_GESPERRT=0, K_TOR=4, K_FREI=14, KARTEN=new Map();   // Feldklassen wie ortssperre.js (K_FREI: wie draußen, aber ohne Natur)
+function lokF(x,x0){var d=x-x0;d=((d%WXF)+WXF)%WXF;if(d>WXF/2)d-=WXF;return d}
+// Eingeebnete Höhe (Rohwert, 64 = eine Stufe) am Feld X, Y: Grundfläche und Rand auf der Höhe des Ludus, danach Hang höchstens eine Stufe je Feld; Wasser im Hang bleibt
+function hoehe(P,X,Y,h,b){if(!P||!P.flach)return h;var i=lokF(X,P.x),j=Y-P.y,R=RAMPE+RAND;if(i<-R||j<-R||i>=P.w+R||j>=P.d+R)return h;
+ var e=Math.max(i<0?-i:i>=P.w?i-P.w+1:0,j<0?-j:j>=P.d?j-P.d+1:0)-RAND,hz=2048+(P.h<<6);if(e<=0)return hz;if(NASS[b])return h;var lo=hz-e*64,hi=hz+e*64;return h<lo?lo:h>hi?hi:h}
+function innen(P,X,Y){if(!P)return false;var i=lokF(X,P.x),j=Y-P.y;return i>=0&&j>=0&&i<P.w&&j<P.d}
+// Feld vor dem Tor zur Welt (Mitte der linken unteren Mauer, im Rand): Ziel und Start für alle, die zum Ludus wollen oder von dort kommen
+function tor(P){var x=(P.x+TORX)%WXF;return[x<0?x+WXF:x,P.y+P.d]}
+// Eintrag für die Sperrkarten der Wegsuche (Format wie ortssperre.js, dazu D = Tiefe, fest = gilt auch in Kartenstücken mit Gebautem, lud + P für die Höhe).
+// offen = Grundfläche begehbar (nur für Aufträge, die auf der Grundfläche starten).
+function karte(P,offen){var k=P.x+','+P.y+','+P.w+','+P.d+','+P.h+','+(P.flach?1:0)+','+(offen?1:0),e=KARTEN.get(k);if(e)return e;
+ var W=P.w+2*RAND,D=P.d+2*RAND,m=new Uint8Array(W*D).fill(K_FREI),x0=(P.x-RAND)%WXF;if(x0<0)x0+=WXF;
+ if(!offen)for(var j=0;j<P.d;j++)for(var i=0;i<P.w;i++)m[(j+RAND)*W+i+RAND]=K_GESPERRT;
+ m[(P.d+RAND)*W+TORX+RAND]=K_TOR;
+ e={k:2e12,x0:x0,y0:P.y-RAND,W:W,D:D,m:m,fest:1,lud:1,P:{x:P.x,y:P.y,w:P.w,d:P.d,h:P.h,flach:!!P.flach}};if(KARTEN.size>8)KARTEN.clear();KARTEN.set(k,e);return e}
+// Eintrag für einen Wegauftrag a (Fenster 5 × 5 Kartenstücke ab a.cx0, a.cy0), null, wenn das Fenster den Ludus samt Hang nicht berührt
+function fuerAuftrag(P,a){if(!P||!a||a.cx0==null)return null;var R=RAMPE+RAND,n=5*ST,dx=lokF(P.x-R,a.cx0*ST),y0=P.y-R-a.cy0*ST;
+ if(dx>=n||dx+P.w+2*R<=0||y0>=n||y0+P.d+2*R<=0)return null;return karte(P,innen(P,a.x0,a.y0))}
 // o: {WX, MEER, LS, sicht, stufe, stueck(cx,cy) → Kartenstück, bauFrei(X,Y) → false auf Gebautem (oder null), kartei(id) → Kartei-Objekt oder null,
 //     ZEICHEN, malbild, halb (rastplatz.js)}
 function neu(o){var WX=o.WX,P=null,BILD=null,ERS=null,WART=new Set(),ECHT=false,sig='',st={ms:0,kosten:0,dx:0,dy:0};
@@ -51,19 +75,18 @@ function neu(o){var WX=o.WX,P=null,BILD=null,ERS=null,WART=new Set(),ECHT=false,
  function stuecke(R){var S=new Set(),r=R||RAMPE+1;if(!P)return[];for(var y=(P.y-r)>>6;y<=(P.y+P.d+r)>>6;y++)for(var x=Math.floor((P.x-r)/64);x<=Math.floor((P.x+P.w+r)/64);x++)if(y>=0)S.add(um(x*64)/64*8192+y);var L=[];S.forEach(function(k){L.push(k)});return L}
  return{
   // Lage setzen (d: {mx, my, sperr: [[x, y, w, h]], flach}); gibt {x, y, w, d, h, stuecke} oder null, wenn sich nichts ändert
-  setze:function(d){var s=d.mx+','+d.my+','+(d.flach?1:0)+','+JSON.stringify(d.sperr||[]);if(s===sig)return null;sig=s;
-   var t0=typeof performance!=='undefined'?performance.now():0,alt=stuecke(),n=suche(d.mx|0,d.my|0,d.sperr,!!d.flach);n.flach=!!d.flach;
-   if(P&&P.x===n.x&&P.y===n.y&&P.flach===n.flach)return null;P=n;st.ms=(typeof performance!=='undefined'?performance.now():0)-t0;
+  setze:function(d){var s=d.fest?'f'+d.fest.join(',')+','+(d.flach?1:0):d.mx+','+d.my+','+(d.flach?1:0)+','+JSON.stringify(d.sperr||[]);if(s===sig)return null;sig=s;
+   var t0=typeof performance!=='undefined'?performance.now():0,alt=stuecke(),n=d.fest?{x:um(d.fest[0]|0),y:d.fest[1]|0,w:W0,d:D0,h:d.fest[2]|0}:suche(d.mx|0,d.my|0,d.sperr,!!d.flach);n.flach=!!d.flach;   // LB7a: d.fest = Lage aus dem Spielstand (Weltkern), keine Suche
+   if(P&&P.x===n.x&&P.y===n.y&&P.h===n.h&&P.flach===n.flach)return null;P=n;st.ms=(typeof performance!=='undefined'?performance.now():0)-t0;
    var L=stuecke();alt.forEach(function(k){if(L.indexOf(k)<0)L.push(k)});return{x:P.x,y:P.y,w:P.w,d:P.d,h:P.h,stuecke:L,bildW:(P.w+P.d)*32,hoch:96}},
   lage:function(){return P},stand:function(){return{ms:st.ms,kosten:st.kosten,dx:st.dx,dy:st.dy,echt:ECHT,lage:P}},
   // false auf der Grundfläche und einem Feld Rand (dort keine Natur)
   frei:function(X,Y){if(!P)return true;var i=lok(X,P.x),j=Y-P.y;return i<-RAND||j<-RAND||i>=P.w+RAND||j>=P.d+RAND},
   // Gelände für die Ansicht einebnen (frisch gerechnetes Kartenstück b); true, wenn sich etwas geändert hat
   flachen:function(b,cx,cy){if(!P||!P.flach)return false;var i0=lok(cx*ST,P.x),j0=cy*ST-P.y,R=RAMPE+RAND;if(i0>=P.w+R||i0+ST<=-R||j0>=P.d+R||j0+ST<=-R)return false;
-   var s=o.sicht(b),H=s.H,B=s.B,hz=o.MEER+(P.h<<o.LS),ja=false;
+   var s=o.sicht(b),H=s.H,B=s.B,ja=false,X0=cx*ST,Y0=cy*ST;
    for(var y=0;y<ST;y++){var j=j0+y;if(j<-R||j>=P.d+R)continue;for(var x=0;x<ST;x++){var i=i0+x;if(i<-R||i>=P.w+R)continue;
-     var e=Math.max(i<0?-i:i>=P.w?i-P.w+1:0,j<0?-j:j>=P.d?j-P.d+1:0)-RAND,q=(y<<6)|x,h=H[q],z;if(NASS[B[q]]&&e>0)continue;
-     if(e<=0)z=hz;else{var lo=hz-e*64,hi=hz+e*64;z=h<lo?lo:h>hi?hi:h}if(z!==h){H[q]=z;ja=true}}}
+     var q=(y<<6)|x,h=H[q],z=hoehe(P,X0+x,Y0+y,h,B[q]);if(z!==h){H[q]=z;ja=true}}}   // LB7a: dieselbe Rechnung wie die Wegsuche
    return ja},
   // Elemente in die Liste des Bodenbilds (Format wie natur.js sammeln): jeder Streifen gehört in das Bild seines vordersten Felds
   sammeln:function(x0,y0,n,lod,ECK,aus){if(!P||lod>3)return 0;var bi=lok(P.x,x0),bj=P.y-y0;if(bi>=n||bj>=n||bi+P.w<=0||bj+P.d<=0)return 0;
@@ -75,6 +98,6 @@ function neu(o){var WX=o.WX,P=null,BILD=null,ERS=null,WART=new Set(),ECHT=false,
   // Kartenstücke, deren Bild auf das Kartei-Bild wartet (einmal abholen)
   wartende:function(){var L=[];if(o.kartei(ID)||ECHT){WART.forEach(function(k){L.push(k)});WART.clear()}return L},
   stuecke:stuecke}}
-var R={neu:neu,ID:ID,W:W0,D:D0};
+var R={neu:neu,ID:ID,W:W0,D:D0,RAMPE:RAMPE,RAND:RAND,TORX:TORX,K_FREI:K_FREI,hoehe:hoehe,innen:innen,tor:tor,karte:karte,fuerAuftrag:fuerAuftrag};
 if(typeof module!=='undefined'&&module.exports)module.exports=R;else root.AT3LUDUSPLATZ=R;
 })(typeof self!=='undefined'?self:this);
