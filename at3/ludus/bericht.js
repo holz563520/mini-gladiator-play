@@ -8,6 +8,7 @@
 // UG2a: blaue Flecken aus AT3TRAINING.letzter(z).blau = [[pid, verlorene Gesundheit]] → optionales Feld v; Heilung, die nur die Flecken vom Vortag zurücknimmt (p.bl), steht nicht im Bericht.
 // UG2b: wo jeder geübt hat, aus AT3TRAINING.letzter(z).bereiche und .befehl → optionales Feld o = [[pid, 1 = auf Befehl, bereich, bereich …]], meiste Abschnitte zuerst.
 // WS3: Beute aus Überfällen, aus a.ang.beute (angriffzug.js) → optionales Feld a = [{ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}].
+// UG6: Panne des Tages (panne): aus Tag und Feld o ausgelost, wer und welche Szene; nichts gespeichert, gleicher Bericht = gleiche Panne. keller-szenen.js spielt dieselbe am selben Tag unten vor. ?ug6=0 aus.
 // Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
 // Kosten: nichts je Bild; im Weltkern alle 100 Ticks ein Durchgang über die eigenen Gladiatoren, wächst nicht mit der Welt. Es wird nur gelesen, nie etwas am Spiel geändert.
 // Notausschalter ?lb2=0 (oder ?lb=0): kein Bericht, Anschlagtafel nur Zierde wie vorher.
@@ -15,6 +16,7 @@
 'use strict';
 var AUS=!!(root.location&&/[?&](lb|lb2)=0\b/.test(root.location.search||''));
 var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64,MAXV=200,MAXB=8,ORTE=['dummies','range','strength','pit','wall','course','beam','fists','benches'];
+var PANNEN={dummies:['dreh','sorry','nickerchen'],range:['geladen','dienstag','blind'],strength:['regret','fuss','stuetze'],pit:['griff','doppelt','gruss','goldzahn'],wall:['duft','schildkroete'],course:['anlauf','kopfueber','sackritt'],beam:['angeln','ruhig'],fists:['mauer','selbst','tanz'],benches:['puppenschlaf','brei','wecken']};
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length>0&&s.length<=n}
 function kurz(s){return String(s||'?').slice(0,80)}
@@ -95,8 +97,14 @@ function flecken(R){var V=R.v||[],n=V.reduce(function(s,e){return s+e[1]},0);if(
 // UG2b: „· The Splinter Pit, Heavy Things (your orders)“, die ersten drei Gladiatoren bekommen dazu einen Spruch zu ihrem ersten Bereich
 function orte(e){return e?' <span class="leise">· '+ESC(e.slice(2).map(function(b){return t('ort.'+b)}).join(', ')+(e[1]?' '+t('ort.befehl'):''))+'</span>':''}
 function ortSpruch(R,e,i){return e&&i<3?'<p class="lb2z leise">'+ESC(t('spruch.'+e[2],null,(Math.imul(R.t+1,7)+e[0])>>>0))+'</p>':''}
+// UG6: wem heute das Peinlichste passiert ist. O = [[pid, Befehl, bereich …]], Reihenfolge egal. → {pid, bereich, szene} oder null
+function misch(a,b,c){var h=Math.imul(a+11,374761393)^Math.imul(b+7,668265263)^Math.imul(c+3,1274126177);h=Math.imul(h^h>>>13,1103515245);return(h^h>>>16)>>>0}
+function panne(t,O){if(AUS||root.location&&/[?&](ug|ug6)=0\b/.test(root.location.search||''))return null;var best=null,bh=0;(O||[]).forEach(function(e){if(!e||e.length<3)return;var h=misch(t,e[0],1);if(!best||h<bh||h===bh&&e[0]<best[0]){best=e;bh=h}});if(!best)return null;
+ var b=best.slice(2).sort(function(x,y){return ORTE.indexOf(x)-ORTE.indexOf(y)}),o=b[misch(t,best[0],2)%b.length],P=PANNEN[o];return P?{pid:best[0],bereich:o,szene:P[misch(t,best[0],3)%P.length]}:null}
+function pannenZeile(R){var p=panne(R.t,R.o);return p&&TX&&TX['panne.'+p.szene]?zeile(nm(R,p.pid)+' '+ESC(t('panne.'+p.szene))+' <span class="leise">· '+ESC(t('ort.'+p.bereich))+'</span>'):''}
 function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join(''));
+ h+=teil('panne',pannenZeile(R));      // UG6: gleich oben, sonst findet sie bei vielen Gladiatoren niemand
  var O={},da={};(R.o||[]).forEach(function(e){O[e[0]]=e});var l=R.l.map(function(e,i){var L=e[1];da[e[0]]=1;return '<div class="lb2g">'+nm(R,e[0])+orte(O[e[0]])+'<br>'+werte(L.slice(0,3))+(L.length>3?'<details><summary>'+ESC(t('mehr',{n:L.length-3}))+'</summary>'+werte(L.slice(3))+'</details>':'')+ortSpruch(R,O[e[0]],i)+'</div>'}).join('');
  l+=(R.o||[]).filter(function(e){return !da[e[0]]}).map(function(e){return '<div class="lb2g">'+nm(R,e[0])+orte(e)+'<br><span class="leise">'+ESC(t(e[2]==='benches'?'ort.bank':'ort.nichts'))+'</span></div>'}).join('');
  h+=teil('lern',l||zeile('<span class="leise">'+ESC(t(R.f===1?'lern.fehler':R.f===2?'lern.offen':'lern.nichts'))+'</span>'));
@@ -149,7 +157,7 @@ if(D&&L4&&!AUS){
    '#ludus4 .lb2n{font:inherit;background:none;border:0;border-bottom:1px solid var(--rand);padding:4px 0;margin:0;color:var(--tinte);cursor:pointer;text-align:left}#ludus4 .lb2a{display:block;width:100%;font:inherit;text-align:left;background:none;border:0;border-bottom:1px dotted var(--rand);color:var(--tinte);padding:6px 2px;min-height:40px;cursor:pointer}#ludus4 .lb2f{margin:4px 0 0}';
   D.head.appendChild(st)}}
 
-var API={AUS:AUS,TAG:TAG,MAXL:MAXL,schritt:schritt,stand:stand,ausStand:ausStand,daten:daten,lernListe:lernListe,html:html,satz:satz,lage:lage,wertName:wertName,
+var API={AUS:AUS,TAG:TAG,MAXL:MAXL,schritt:schritt,stand:stand,ausStand:ausStand,daten:daten,lernListe:lernListe,panne:panne,PANNEN:PANNEN,html:html,satz:satz,lage:lage,wertName:wertName,
  texte:function(j){if(j)TX=j;return TX},zeige:zeige,tafel:tafel,neuer:neuer,zu:zu,offen:offen,stat:stat};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3BERICHT=API;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

@@ -1,0 +1,237 @@
+{
+ "_info": "UG6 (UNTERGRUND_FAHRPLAN.md): Szenen und Drillmeister im Trainingsgelände (at3/ludus/unten/keller-szenen.js). Vorschläge (Regel 11). Ein Eintrag = ein Gespräch, die Stimmen mit | getrennt; leere Stelle = der sagt nichts.",
+ "tipp": [
+  "is busy making a fool of himself. Please hold.",
+  "has a moment. It is not his best.",
+  "will deny all of this tomorrow.",
+  "is the reason for the new house rule."
+ ],
+ "drill": {
+  "name": "The Drillmaster",
+  "sub": [
+   "Retired undefeated. He retired before the first fight.",
+   "Has trained four hundred men. Remembers the funerals.",
+   "Nobody knows his first name. Nobody has asked twice."
+  ]
+ },
+ "szenen": {
+  "dreh": [
+   "This one’s easy.|Dummy wins by decision.",
+   "Watch the footwork.|He watched the footwork.",
+   "It has no legs. What can it do?|That. It can do that."
+  ],
+  "sorry": [
+   "Sorry. I got carried away.|Don’t. She remembers everyone.",
+   "Nothing personal, big man.|He says that to everyone he hits.",
+   "How are the children?|It’s a dummy. They’re kindling."
+  ],
+  "nickerchen": [
+   "Five more minutes.|That’s the longest he’s held anyone.",
+   "I was testing its patience.|It won.",
+   "Who moved my pillow?|Your pillow outranks you."
+  ],
+  "geladen": [
+   "It’s loaded.|How do you kn—|Found out.",
+   "Don’t look in there.|In wh—|Ah. In there.",
+   "Is that the front?|Which end is the fr—|That was the front."
+  ],
+  "dienstag": [
+   "That one’s from Tuesday.|And that’s Wednesday.",
+   "Who shot that?|You did. Last week.",
+   "It’s raining again.|Bring a lid next time."
+  ],
+  "blind": [
+   "I don’t need to see.|He improves when he can’t see.",
+   "The gods will guide it.|Finally, someone competent.",
+   "Everybody calm?|Bandage all of them. Now."
+  ],
+  "regret": [
+   "Did anyone chain Regret?|We should name one Holiday.",
+   "I hear rumbling.|Every day, same Regret.",
+   "Why is it leaning?|My knees hate that stone."
+  ],
+  "fuss": [
+   "My favourite foot!|Which one is that?",
+   "Light as a feath— AAH!|Now he has a flat one.",
+   "It’s fine! It’s only toes!|He can count to eight now."
+  ],
+  "stuetze": [
+   "Spot me!|I see you.|...Thanks.",
+   "Help!|With what?|Forget it.",
+   "A little hand here?|Which hand?|Never mind. I live here."
+  ],
+  "griff": [
+   "Budget cuts.|Is that a spoon?",
+   "The important half is still here.|The scary half isn’t.",
+   "It’s a dagger now.|It’s a doorknob now."
+  ],
+  "doppelt": [
+   "A draw. A sad, sad draw.|Best of three?",
+   "Both dead. Next pair.|I died first!",
+   "Beautiful. Nobody learned anything.|I learned the floor."
+  ],
+  "gruss": [
+   "Let’s keep this civil.|Manners kill more than swords.",
+   "A bow to my opponent.|And that’s why we don’t bow.",
+   "Honour first.|Honour hurts."
+  ],
+  "goldzahn": [
+   "Nobody move. It’s the gold one.|Found it!|That’s mine. From March.",
+   "I dropped my savings.|Rich again!|He keeps his bank in his face.",
+   "Mind your feet! Tooth!|Still warm!|Rinse it at least."
+  ],
+  "welle": [
+   "For the sand!|We do this better than we fight.",
+   "All together now!|My knee didn’t come back down.",
+   "Show them we’re awake!|Wake Titus. He missed it."
+  ],
+  "niest": [
+   "Ah... aah...|TCHOO!|And that is how empires end.",
+   "Something tick— tickles...|HATCHOO!|Bless you. All six of you.",
+   "Don’t... anybody... move...|CHOO!|Beaten by a nose."
+  ],
+  "duft": [
+   "Who did that?|The shield did it.",
+   "Break formation! BREAK IT!|Beans. No regrets.",
+   "My eyes!|It’s called tactics."
+  ],
+  "schildkroete": [
+   "Tortoise formation!|It’s just you, Titus.|A small tortoise!",
+   "Nobody gets through this!|Nobody is trying.|Then it works!",
+   "I am a fortress!|The fortress has feet.|It’s dark in here."
+  ],
+  "anlauf": [
+   "A wall is only an opinion.|It has strong opinions.",
+   "The trick is speed.|That wasn’t the trick.",
+   "Stand back, I do this once.|I’m never doing that again."
+  ],
+  "kopfueber": [
+   "Everything’s fine. You’re all upside down.|He’s thinking. Give him time.",
+   "The blood helps me think.|Nothing to help.",
+   "It’s a bat technique.|Bats land better."
+  ],
+  "sackritt": [
+   "I’ve got him! I’ve got him!|Who’s got whom?",
+   "Make it stop!|Pay first, then ride.",
+   "He’s taking me somewhere!|Send a letter!"
+  ],
+  "hand": [
+   "I think it’s surrendering.|Is it spring yet?",
+   "Was someone still down there?|Porridge. Please.",
+   "Don’t wave back. It encourages them.|I win the hiding game!"
+  ],
+  "ruhig": [
+   "Nobody move.|Nobody is moving.|Nobody moved. Remarkable.",
+   "Don’t breathe.|You breathed!|Beaten by a breath.",
+   "Let’s just stand here.|Agreed.|Peace never lasts in here."
+  ],
+  "angeln": [
+   "They bite best before lunch.|A left one. Again.|Throw it back, it’s too small.",
+   "Shh. You’ll scare them.|It’s a beauty!|That’s my sandal.",
+   "Patience, that’s the secret.|Size forty-four!|He’s eating better than us."
+  ],
+  "mauer": [
+   "Hold still, you!|It didn’t even blink!|The wall has a better chin than you.",
+   "I’ll show that shadow!|It hit back!|That was YOUR shadow.",
+   "You looked at me funny.|It’s harder than it looks!|It looks like a wall."
+  ],
+  "selbst": [
+   "Too fast for you!|Never saw him coming.|First fair fight of his life.",
+   "Left, right, left—|Who won?|Both of him lost.",
+   "Guard up, chin d—|Good punch. Whose?|He knows all his own tricks."
+  ],
+  "tanz": [
+   "Are we still fighting?|Shh.|Do we bill this as training?",
+   "Let go of me.|You let go first.|Somebody get a flute.",
+   "My legs gave up.|So did mine. Don’t let go.|I’d pay to see this one."
+  ],
+  "puppenschlaf": [
+   "Finally, one that holds still.|Longest he’s ever stood.|Mmh... extra porridge...",
+   "He won’t mind.|He has better balance asleep.|Not now, mother.",
+   "Is this one taken?|Best partner you’ve ever had.|Zzz... ten gold... on me..."
+  ],
+  "brei": [
+   "They say it’s runny today.|It isn’t runny.|Good for the skin, though.",
+   "Is there anything in here?|There was.|He finally uses his head.",
+   "I’ll prove it’s solid.|It let go.|Proof delivered."
+  ],
+  "vormachen": [
+   "Watch. Learn. Weep.|And THAT is what you must not do.",
+   "Forty years of experience. Look.|It cheated. Write that down.",
+   "One strike. Perfect form.|Today’s lesson was humility. Dismissed."
+  ],
+  "wecken": [
+   "FIRE!|Where?|In your heart. Back to sleep.",
+   "INSPECTION!|I was praying!|You were drooling. Upwards.",
+   "LAST MAN UP CLEANS THE BUCKET!|I’m up! I’m up!|You’re also last."
+  ]
+ },
+ "drill.dummies": [
+  "Hit it like it owes you money!",
+  "The straw is breathing harder than you are.",
+  "I’ve seen that dummy dodge better.",
+  "Don’t hug it. Hit it."
+ ],
+ "drill.range": [
+  "The target is the round thing.",
+  "Aim at the door. We’ll see what happens.",
+  "If it comes back, don’t catch it.",
+  "I stand behind you because I’ve met you."
+ ],
+ "drill.strength": [
+  "Lift with your legs. You’re not using your head anyway.",
+  "It’s heavy because you’re weak. Next question.",
+  "My grandmother lifts that. With my grandfather on it.",
+  "Put it down gently. I said GENTLY."
+ ],
+ "drill.pit": [
+  "Parry! With the SWORD!",
+  "That was almost a fight.",
+  "Somebody will lose an eye. Sign here first.",
+  "Bleed on your own side!"
+ ],
+ "drill.wall": [
+  "Six men, one brain. Whose turn is it?",
+  "A wall does not giggle!",
+  "Closer! You’ll be buried closer than that!",
+  "The gap is where you were supposed to be."
+ ],
+ "drill.course": [
+  "I’ve seen puddles run faster.",
+  "The rope is not your girlfriend. Let go.",
+  "The finish is a rumour. Keep running.",
+  "Over it! Not through it!"
+ ],
+ "drill.beam": [
+  "Fall with dignity, at least.",
+  "The mud has had more victories than all of you.",
+  "Stop looking down. It’s looking up.",
+  "Arms out! You’re a bird! A fat one!"
+ ],
+ "drill.fists": [
+  "Use your hands! The other ends of your arms!",
+  "That’s not a block, that’s a face.",
+  "Keep your teeth together. And in.",
+  "Hit him! He’s your best friend, he’ll understand!"
+ ],
+ "drill.benches": [
+  "This is not a theatre.",
+  "You’re resting louder than the others train.",
+  "Whoever is healthy, limp better.",
+  "I count four wounds and nine excuses."
+ ],
+ "drill.alle": [
+  "I retired undefeated. I retired before the first fight.",
+  "I’m not angry. I’m tired of burying you.",
+  "You call that sweating?",
+  "In my day we were the dummies.",
+  "Less talking, more falling.",
+  "Pain is temporary. I am not."
+ ],
+ "drill.leer": [
+  "Nobody here. Best discipline in years.",
+  "Attention! ...Good. Very quiet. Very straight.",
+  "Empty. The only class that ever listened.",
+  "I shout, the walls shout back. Finally, spirit."
+ ]
+}

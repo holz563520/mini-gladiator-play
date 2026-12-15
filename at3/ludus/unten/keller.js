@@ -325,7 +325,7 @@ function umsetzen(V,L,slot){var O={},voll={},heim=[],rest=[];IDS.forEach(functio
   if(p>=0&&(d<0||O.pit.length<=O.dummies.length*1.3)){var g=heim.splice(gegner,1)[0];hin(e,'pit',2*p,{partner:g.id,seite:0});hin(g,'pit',2*p+1,{partner:e.id,seite:1})}
   else if(d>=0)hin(e,'dummies',d);else if((p=frei('pit',16,8,e))>=0){gast++;hin(e,'pit',p,{zuschauer:true})}else rest.push(e)}
  O.rest=rest;return O}
-function verteilen(K,off,sofort){var q=imKeller();if(!q)return;if(!sofort&&q.ruf===SCHICHT.ruf&&(q.slot===SCHICHT.slot||uhr-SCHICHT.t<SCHICHT_S))return;SCHICHT.slot=q.slot;SCHICHT.ruf=q.ruf;SCHICHT.t=uhr;SCHICHT.da=true;
+function verteilen(K,off,sofort){var q=imKeller();if(!q)return;if(!sofort&&q.ruf===SCHICHT.ruf&&(q.slot===SCHICHT.slot||uhr-SCHICHT.t<SCHICHT_S||root.L4KSZENEN&&root.L4KSZENEN.haelt()))return;      /* UG6: eine laufende Szene spielt erst zu Ende; die Glocke wartet nicht */SCHICHT.slot=q.slot;SCHICHT.ruf=q.ruf;SCHICHT.t=uhr;SCHICHT.da=true;
  var L=q.leute(),O=umsetzen(root.L4KPLAN.verteile(q.seed,q.slot,L),L,q.slot),alt=WER;WER=O;
  off.forEach(function(id){var d=DEF[id];if(sofort&&d.leute)d.leute(K,O[id],{sofort:true,alle:O});else if(d.wechsel)d.wechsel(K,O[id],{sofort:!sichtbar(K,rect(id)),alle:O,vorher:alt})});
  FIG.forEach(function(f){K.entferne(f.id)});FIG=wartende(K,O.rest)}

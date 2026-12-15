@@ -43,12 +43,14 @@ function rede(){var k=kartEl();if(!offen())return;var z=root.AT3NAH&&root.AT3NAH
   N.zeige({cv:cv,satz:p,text:text,g:{id:'grom',grom:true},p:{zug:2},fehler:function(x){if(root.console)console.warn('Grom:',x);if(offen())p.textContent='“'+text+'”'},
    bild:function(w){var St=S&&S.stimme&&S.stimme(),L=St&&St.lage&&St.lage();if(L&&L.text===text)w.talk=L.mund;return q(w)}})}).catch(function(x){if(root.console)console.warn('Grom:',x)})}
 // ── Rückblende ──
+// Der Film bringt sein eigenes Lied mit: läuft im Spiel gerade Musik (audio/video der Seite), schweigt sie so lange und läuft danach weiter
+function musikPause(){var L=[];try{L=Array.prototype.filter.call(D.querySelectorAll('audio,video'),function(m){return!m.paused&&!m.ended&&!m.muted})}catch(e){}L.forEach(function(m){try{m.pause()}catch(e){}});return function(){L.forEach(function(m){try{var p=m.play();if(p&&p.catch)p.catch(function(){})}catch(e){}})}}
 var FILM=null,FILMAUS=/[?&]gromintro=0\b/.test(root.location&&root.location.search||'');
 function gesehen(v){var S=root.AT3SPIELSTAND;return S&&S.rueckblende?S.rueckblende(v):true}      // Probeseite der Werkzeuge ohne Spielstand: nie von selbst
-function film(){if(FILM||FILMAUS)return Promise.resolve(false);return new Promise(function(ok){var h=D.createElement('div'),f=D.createElement('iframe'),vor=D.activeElement;
+function film(){if(FILM||FILMAUS)return Promise.resolve(false);return new Promise(function(ok){var h=D.createElement('div'),f=D.createElement('iframe'),vor=D.activeElement,musikWeiter=musikPause();
  h.id='gromFilm';h.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0b0706';f.title='Flashback: how Grom lost his eye';f.allow='autoplay';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
  f.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'../grom-intro.html?v='+encodeURIComponent(V);
- function ende(da){if(!FILM)return;FILM=null;root.removeEventListener('message',hoer);try{f.src='about:blank'}catch(e){}h.remove();try{if(ton)ton.close()}catch(e){}if(L4.ruhe)L4.ruhe(false);uhr(false);try{if(vor&&vor.focus)vor.focus({preventScroll:true})}catch(e){}ok(da)}
+ function ende(da){if(!FILM)return;FILM=null;root.removeEventListener('message',hoer);try{f.src='about:blank'}catch(e){}h.remove();try{if(ton)ton.close()}catch(e){}musikWeiter();if(L4.ruhe)L4.ruhe(false);uhr(false);try{if(vor&&vor.focus)vor.focus({preventScroll:true})}catch(e){}ok(da)}
  function hoer(e){var d=e.data;if(e.source!==f.contentWindow||!d||!d.gi)return;if(d.art==='bereit')gesehen(true);else if(d.art==='ende'){gesehen(true);ende(true)}}
  f.onload=function(){try{if(!f.contentWindow.GI){if(root.console)console.warn('Grom: grom-intro.html');ende(false)}else f.contentWindow.focus()}catch(e){ende(false)}};
  var AC=root.AudioContext||root.webkitAudioContext,ton=null;try{ton=AC?new AC():null;if(ton&&ton.state==='suspended')ton.resume()}catch(e){}      // direkt im Antippen, sonst bleibt das Handy stumm
