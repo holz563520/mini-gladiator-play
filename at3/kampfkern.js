@@ -323,9 +323,90 @@ KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
     // sitzen: Hüfte 26, Knie 13 Einheiten über dem Fuß (wie sitzbild.js); Oberkörper sinkt, Oberschenkel auf 30 % gestaucht, Unterschenkel bleiben
     var sx=8*LB.CW,sy=d*LB.CH,dx=9*LB.CW,hy=Math.round(LB.AY-26*e2),ky=Math.round(LB.AY-13*e2),T=ky-hy,q=Math.max(1,Math.round(T*.3)),ab=T-q;sitzH=LB.AY-(hy+ab);
     k.drawImage(c,sx,sy,LB.CW,hy,dx,sy+ab,LB.CW,hy);k.drawImage(c,sx,sy+hy,LB.CW,T,dx,sy+hy+ab,LB.CW,q);k.drawImage(c,sx,sy+ky,LB.CW,LB.CH-ky,dx,sy+ky,LB.CW,LB.CH-ky);}
+   if(w.schmal||w.nur==='sparren'){var sp=w.nur==='sparren',zs=zuschnitt(c,sp?4:12,2,LB.CW,LB.CH,LB.AX,LB.AY,!!w.halb,sp?12:0);zs.id=e.id;zs.sitz=sitzH;aus.push(zs);return;}      // UG0
    aus.push({id:e.id,bild:c.transferToImageBitmap(),cw:LB.CW,ch:LB.CH,ax:LB.AX,ay:LB.AY,n:LB.N,sitz:sitzH});}catch(err){aus.push(null);}});}
  finally{M.s.rng=rng;}
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};
+// UG0 (UNTERGRUND_FAHRPLAN.md): sparsame Bildstreifen. Grundstreifen: wunsch.schmal → nur Spalten 0–11 (gehen, stehen, sitzen, umschauen), auf den wirklich bemalten
+// Kasten zugeschnitten, wunsch.halb → halbe Größe. Sparren (Spalten 12–15) ist dann der eigene Streifen 'sparren', geladen nur, solange gesparrt wird.
+// Jeder Streifen trägt seinen Maßstab k: gezeichnet wird mit cw × k, ch × k, Fußpunkt ax × k, ay × k (1 = volle, 2 = halbe Größe). Maße immer gerade, damit halbieren genau aufgeht.
+function zuschnitt(c,cols,rows,cw,ch,ax,ay,halb,von){von=von||0;var d=c.getContext('2d').getImageData(von*cw,0,cols*cw,rows*ch).data,W=cols*cw,x0=cw,y0=ch,x1=0,y1=0,x,y,r,o;
+ for(y=0;y<rows*ch;y++)for(x=0,o=y*W*4+3;x<W;x++,o+=4)if(d[o]){r=x%cw;if(r<x0)x0=r;if(r>x1)x1=r;r=y%ch;if(r<y0)y0=r;if(r>y1)y1=r}
+ if(x1<x0){x0=ax-2;x1=ax+1;y0=ay-2;y1=ay+1}x0-=(ax-x0)&1;y0-=(ay-y0)&1;x0=Math.max(0,x0);y0=Math.max(0,y0);var w=x1-x0+1,h=y1-y0+1;w+=w&1;h+=h&1;
+ var k=halb?2:1,t=new G.OffscreenCanvas(w/k*cols,h/k*rows),g=t.getContext('2d');g.imageSmoothingEnabled=!!halb;g.imageSmoothingQuality='high';
+ for(y=0;y<rows;y++)for(x=0;x<cols;x++){var sw=Math.min(w,cw-x0),sh=Math.min(h,ch-y0);g.drawImage(c,(von+x)*cw+x0,y*ch+y0,sw,sh,x*w/k,y*h/k,sw/k,sh/k)}
+ return {bild:t.transferToImageBitmap(),cw:w/k,ch:h/k,ax:(ax-x0)/k,ay:(ay-y0)/k,n:cols,k:k,bytes:t.width*t.height*4}}
+// Übungsstreifen für das Trainingsgelände: wunsch {gs:[{id, g, uebung, dir}] (höchstens 4)} → {bilder:[{id, uebung, dir, bild, cw, ch, ax, ay, k, n, treffer, dauer:[ms je Bild]}|null …], ms}.
+// uebung: hauen, bogen, armbrust, heben, druecken, klettern, balancieren, boxen (je 12 Bilder, eine Richtung: dir 0 rechts, 1 links) und sparren (4 Bilder, beide Richtungen in
+// zwei Zeilen). treffer = Nummer des Bilds, in dem der Schlag sitzt, der Schuss fliegt oder der Stein aufsetzt. Gezeichnet mit der 1.0-Figur (renderLudusActors); Hände, Füße
+// und Rumpf über den vorhandenen Anschluss der Könnensstufen (M.skillMoves), Gerät in der Hand über M.figureDecor, beides nur für die Dauer des Auftrags gesetzt.
+// Holzwaffen und Holzschilde mit weapon-art.js/schild-art.js (erst beim ersten Auftrag geladen, danach wieder abgehängt, damit die übrigen Bilder gleich bleiben).
+var UEB=KK.UEBUNGEN={
+ hauen:{treffer:6,dauer:[130,90,90,110,150,45,110,90,60,80,90,140]},
+ bogen:{treffer:8,dauer:[170,140,110,110,120,160,220,260,60,90,130,190]},
+ armbrust:{treffer:9,dauer:[170,190,190,190,170,150,160,200,240,70,110,200]},
+ heben:{treffer:10,dauer:[180,150,130,130,170,120,90,230,190,130,120,320]},
+ druecken:{treffer:5,dauer:[140,120,110,110,90,140,160,130,110,110,120,130]},
+ klettern:{treffer:6,dauer:[140,110,90,90,100,130,140,110,90,90,100,130]},
+ balancieren:{treffer:6,dauer:[140,130,130,120,140,60,150,100,110,120,120,140]},
+ boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]}};
+var ZC={W:176,H:164,AX:78,AY:132},ART={};
+// Beide malen ihre Waffenbilder einmal auf document.createElement('canvas'); im Kern steht dort nur eine Attrappe, darum bekommen sie genau für ihr Zeichnen eine OffscreenCanvas
+function mitBild(A){if(!A)return null;var o=Object.assign({},A);['draw','sprite','dripPoint'].forEach(function(n){if(A[n])o[n]=function(){var d=G.document,ce=d&&d.createElement;if(!imWorker||!d)return A[n].apply(A,arguments);
+ d.createElement=function(x){return x==='canvas'?new G.OffscreenCanvas(1,1):ce.apply(d,arguments)};try{return A[n].apply(A,arguments)}finally{d.createElement=ce}}});return o}
+function holzart(M){if(!ART.w){var sw=M.weaponArt,ss=M.shieldArt;if(!sw&&imWorker)importScripts('../weapon-art.js?v='+v);if(!ss&&imWorker)importScripts('../schild-art.js?v='+v);ART.w=mitBild(M.weaponArt);ART.s=mitBild(M.shieldArt);M.weaponArt=sw;M.shieldArt=ss}return ART}
+function leih(def,kind){return {id:'ug-leih-'+def,kind:kind||'weapon',def:def,q:0,durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0,trainingWood:true}}
+// Haltung je Bild: [Körper tiefer, Vorlage, Hand rechts x, y, Hand links x, y, Fuß rechts x, y, Fuß links x, y, Neigung]; Figurenkoordinaten von 1.0 (Boden 0, Schulter −49, Blick nach +x)
+var HALT={
+ heben:[[15,11,18,-22,9,-22,4,0,-3,0,0],[15,9,18,-23,9,-23,4,0,-3,0,-.02],[9,6,17,-31,8,-31,4,0,-3,0,-.02],[4,2,16,-42,6,-42,4,0,-3,0,0],[2,-2,14,-52,3,-52,4,0,-3,0,-.03],[7,-1,13,-55,2,-55,5,0,-4,0,0],
+  [1,0,11,-70,0,-70,5,0,-4,0,0],[0,-1,11,-76,-2,-76,5,0,-4,0,-.02],[0,1,13,-76,0,-76,5,0,-4,0,.03],[4,4,16,-52,6,-52,4,0,-3,0,0],[14,11,18,-23,9,-23,4,0,-3,0,.02],[5,10,12,-31,6,-31,5,0,-4,0,.05]],
+ druecken:[[3,6,15,-44,22,-47,6,0,-9,0,.05],[4,8,16,-43,23,-47,6,0,-11,0,.08],[5,9,17,-43,23,-47,9,-3,-12,0,.1],[6,11,18,-42,24,-46,11,0,-13,0,.12],[6,10,17,-42,22,-46,11,0,-10,-3,.1],[8,15,22,-41,30,-45,11,0,-8,0,.17],
+  [8,14,22,-41,29,-45,11,0,-9,0,.16],[7,11,19,-42,26,-46,9,0,-11,0,.1],[5,7,16,-43,22,-47,7,-3,-11,0,.04],[4,4,14,-44,20,-48,3,0,-10,0,0],[4,3,14,-44,20,-48,4,0,-7,-3,-.02],[3,5,15,-44,21,-47,6,0,-8,0,.02]],
+ klettern:[[0,2,14,-76,14,-52,6,-7,4,-15,0],[0,2,14,-72,14,-56,6,-9,4,-12,.02],[0,1,14,-67,13,-63,6,-11,4,-9,.03],[0,1,14,-62,11,-70,6,-13,4,-7,.03],[0,1,14,-57,12,-76,6,-15,4,-6,.02],[0,2,14,-53,14,-77,6,-16,4,-6,0],
+  [0,2,14,-52,14,-76,6,-15,4,-7,0],[0,2,14,-56,14,-72,6,-12,4,-9,-.02],[0,1,13,-63,14,-67,6,-9,4,-11,-.03],[0,1,11,-70,14,-62,6,-7,4,-13,-.03],[0,1,12,-76,14,-57,6,-6,4,-15,-.02],[0,2,14,-77,14,-53,6,-6,4,-16,0]],
+ balancieren:[[2,0,15,-42,-4,-44,0,0,-1,0,0],[3,-2,14,-45,-5,-42,0,0,-1,0,-.08],[2,1,16,-40,-3,-45,0,0,-1,0,.07],[3,-1,14,-43,-5,-43,0,0,-1,0,-.04],[5,-5,7,-44,-12,-43,1,0,-3,0,-.07],[4,4,22,-46,3,-44,5,-3,-2,0,.04],
+  [4,9,30,-47,11,-45,9,0,-3,0,.09],[4,8,28,-46,9,-44,9,0,-3,0,.08],[2,2,20,-50,1,-40,8,-9,-2,0,-.1],[2,-3,16,-54,-4,-40,6,-12,-2,0,-.16],[3,2,16,-40,-3,-48,3,-4,-2,0,.1],[2,0,15,-42,-4,-44,0,0,-1,0,.03]],
+ boxen:[[3,1,17,-57,11,-54,7,0,-7,0,0],[5,0,15,-56,10,-55,7,0,-7,0,-.02],[3,5,33,-58,9,-55,9,0,-7,0,.04],[3,3,23,-57,10,-55,8,0,-7,0,.02],[3,0,16,-57,11,-54,7,0,-7,0,0],[6,-4,10,-52,14,-56,7,0,-8,0,-.06],
+  [7,-6,3,-48,16,-57,7,0,-9,0,-.09],[3,11,38,-60,6,-54,10,0,-6,-1,.1],[3,10,36,-59,6,-54,10,0,-6,-1,.09],[3,4,22,-56,10,-55,8,0,-7,0,.03],[10,4,16,-54,12,-52,7,0,-8,0,.05],[5,2,17,-57,11,-54,7,0,-7,0,.01]]};
+function kl(v,n){v|=0;return ((v%n)+n)%n}
+// Gerät in den Händen: Stein, Amphore oder Balkenstück (heben), Polsterstange (balancieren), Lederriemen (boxen); danach die Fäuste noch einmal darüber
+function geraet(P,u,f,art,haut,schatten,senk){var c=P.ctx,R=function(x,y,w,h,s){c.fillStyle=s;c.fillRect(Math.round(x),Math.round(y),w,h)},m=P.mainHand,o=P.offHand;
+ function faust(h){R(h.x-3,h.y-2,6,5,'#29332d');R(h.x-2,h.y-1,4,3,haut);R(h.x-2,h.y-1,3,1,'#e7c195')}
+ if(u==='boxen'){[o,m].forEach(function(h){R(h.x-4,h.y-3,8,7,'#2c1d12');R(h.x-3,h.y-2,6,5,'#7a4a28');R(h.x-3,h.y-2,6,1,'#a8703e');R(h.x-3,h.y,6,1,'#4d2d18');R(h.x+1,h.y-2,1,5,'#c79a5c')});return}
+ if(u==='balancieren'){var w=Math.atan2(m.y-o.y,m.x-o.x);c.save();c.translate((m.x+o.x)/2,(m.y+o.y)/2);c.rotate(w);R(-27,-2,56,4,'#2f2013');R(-27,-1,56,2,'#8a5f35');R(-27,-1,56,1,'#b48750');
+  [-33,23].forEach(function(x){R(x,-6,13,12,'#2f2617');R(x+1,-5,11,10,'#b9a472');R(x+1,-5,11,3,'#d8c795');R(x+1,3,11,2,'#8a7850');R(x+4,-5,1,10,'#6c5437');R(x+9,-5,1,10,'#6c5437');R(x+6,-1,2,3,'#7d3a2c')});c.restore();faust(o);faust(m);return}
+ if(u==='heben'){var am=f===11,x=am?19:(m.x+o.x)/2+1,y=am?-senk-8:(m.y+o.y)/2-2,unten=f<2||f===10||am;if(art===1&&unten)y-=4;
+  if(art===1){R(x-6,y-14,12,27,'#2f1b10');R(x-5,y-13,10,25,'#a85f35');R(x-8,y-8,16,14,'#2f1b10');R(x-7,y-7,14,12,'#b96d3d');R(x-6,y-6,3,9,'#d9935c');R(x+4,y-7,3,12,'#83431f');R(x-4,y-17,8,4,'#2f1b10');R(x-3,y-16,6,2,'#d9935c');R(x-3,y-12,6,2,'#d7bd7c');R(x-7,y,14,1,'#5e2c14');R(x+1,y-5,1,5,'#5e2c14');R(x+2,y-1,1,4,'#5e2c14')}
+  else if(art===2){R(x-19,y-6,38,12,'#24170d');R(x-18,y-5,36,10,'#6f4826');R(x-18,y-5,36,3,'#946539');R(x-18,y+3,36,2,'#4a2d16');R(x-19,y-5,4,10,'#b98b55');R(x-18,y-2,2,4,'#7c5530');R(x-9,y-6,2,12,'#59625c');R(x+8,y-6,2,12,'#59625c');R(x-3,y-1,7,1,'#4a2d16');R(x+12,y,4,1,'#4a2d16')}
+  else{R(x-9,y-8,18,16,'#262724');R(x-11,y-5,22,11,'#262724');R(x-8,y-7,16,14,'#7c7a70');R(x-10,y-4,20,9,'#7c7a70');R(x-7,y-7,12,3,'#a5a294');R(x-9,y-4,5,3,'#97948a');R(x-8,y+4,16,3,'#56554d');R(x+6,y-3,4,7,'#63625a');R(x-2,y-3,1,5,'#494841');R(x-1,y+1,3,1,'#494841');R(x+3,y-1,1,3,'#494841')}
+  if(unten&&f!==0&&f!==11){R(x-15,-senk-2,4,2,'#b9a98a');R(x+12,-senk-3,4,2,'#b9a98a');if(f===10){R(x-19,-senk-5,3,2,'#d0c3a6');R(x+17,-senk-6,3,2,'#d0c3a6');R(x-13,-senk-7,2,2,'#d0c3a6')}}
+  faust(o);faust(m)}}
+KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,alt={sm:M.skillMoves,fd:M.figureDecor,wa:M.weaponArt,sa:M.shieldArt};
+ try{var A=holzart(M);(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
+  try{var u=e.uebung;if(u==='sparren'){M.weaponArt=alt.wa;M.shieldArt=alt.sa;var r=KK.ludusbild({gs:[{id:e.id,g:e.g}],nur:'sparren'}).bilder[0];if(r){r.uebung=u;r.dir=0}aus.push(r);return}
+   var U=UEB[u];if(!U){aus.push(null);return}M.weaponArt=A.w;M.shieldArt=A.s;
+   var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,ge=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),eig=M.gear(g,'weapon'),sch=M.gear(g,'shield'),id=+e.id||0,T=HALT[u],f=0,senk=0;
+   g.equipment=g.equipment||{};var leer=function(){ge.weapon=null;ge.secondary=null;if(g.equipment){g.equipment.weapon=null;g.equipment.secondary=null}},ohneSchild=function(){ge.shield=null;g.equipment.shield=null};
+   var base={g:g,team:0,ammo:0,energy:100,index:0,seed:0,baseX:0,baseY:0,x:0,y:0,a:d?P:0,down:false,fallSide:-1,id:'ug-'+e.id,cool:0,phase:0,moveSpeed:0,closeCombat:true},bild;
+   if(u==='hauen'){var nah=eig&&!['bow','crossbow','net','javelin','throwaxe'].includes(eig.def)?eig:M.gear(g,'secondary');leer();ge.weapon=Object.assign({},nah&&M.weaponDefs.some(function(x){return x.id===nah.def})?nah:leih('gladius'),{blood:0,trainingWood:true});if(sch)ge.shield=Object.assign({},sch,{trainingWood:true});
+    var stich=['spear','trident','dagger'].includes(ge.weapon.def),art=stich?'thrust':kl(id,3)===2?'overhead':'slash',wi=[0,.3,.6,.9,.995],sw=[.3,.55,.6,.48,.36,.2];
+    bild=function(i){return i===0||i===11?{state:'guard',practice:true}:i<5?{state:'attack',practice:true,technique:art,wind:1-wi[i],windMax:1}:{state:'attack',practice:true,swingKind:art,swingMax:1,swing:1-sw[i-5]}}}
+   else if(u==='bogen'||u==='armbrust'){var bo=u==='bogen'?'bow':'crossbow';var eigen=eig&&eig.def===bo?eig:null;leer();ohneSchild();ge.weapon=eigen?Object.assign({},eigen,{blood:0}):leih(bo);g.role='Fernkämpfer';base.closeCombat=false;base.ammo=5;
+    if(bo==='bow'){var zug=[.02,.12,.35,.6,.82,.96,.999,.999];bild=function(i){return i<8?{state:'attack',technique:'shoot',wind:1-zug[i],windMax:1,fullDraw:true}:i<11?{state:'attack',swingKind:'shoot',swingMax:.3,swing:[.29,.2,.08][i-8],fullDraw:i<10}:{state:'idle'}}}
+    else bild=function(i){return i<6?{state:'reload',reloadDuration:1,reloadTimer:1-[.08,.2,.36,.54,.7,.9][i]}:i<9?{state:'guard',practice:false}:i<11?{state:'attack',swingKind:'shoot',swingMax:.3,swing:i===9?.27:.1}:{state:'attack',swingKind:'shoot',swingMax:.3,swing:.01}}}
+   else{leer();if(u==='druecken')ge.shield=Object.assign({},sch||leih(kl(id,2)?'roundshield':'scutum','shield'),{trainingWood:true});else ohneSchild();
+    var haut=g.appearance&&g.appearance.skin||'#b89066',sk=g.appearance&&g.appearance.shade||'#7a5a3a',art2=kl(id,3);
+    bild=function(i){f=i;senk=T[i][0];return {state:'guard',practice:true}};
+    M.skillMoves={active:true,motion:function(a,x,r){r.lean+=T[f][1];r.tilt+=T[f][10];return r},evade:function(){var t=T[f],fu=u==='boxen'||u==='druecken'?8:u==='balancieren'?7:9;return {lift:t[0],feet:{r:{x:t[6]-fu,y:t[7],toe:t[7]<-5?.25:0},l:{x:t[8]+fu,y:t[9],toe:t[9]<-5?.25:0}}}},
+     pose:function(){var t=T[f];return {main:{x:t[2],y:t[3]},off:{x:t[4],y:t[5]},angle:0}}};
+    M.figureDecor=function(a,p){if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
+   var c=new G.OffscreenCanvas(ZC.W*12,ZC.H),k=c.getContext('2d');
+   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
+   var z=zuschnitt(c,12,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,!!w.halb);z.id=e.id;z.uebung=u;z.dir=d;z.treffer=U.treffer;z.dauer=U.dauer;aus.push(z);}
+  catch(err){aus.push(null);KK.uebFehler=String(err&&err.stack||err)}
+  finally{M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}
+ finally{M.s.rng=rng;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}
+ return {bilder:aus,ms:(G.performance||Date).now()-t0,fehler:KK.uebFehler||''};};
 // GS3a: ein Bild der sprechenden Nahaufnahme (nahaufnahme.js, 1.0 face-shots.js, beides erst beim ersten Bild geladen). wunsch {id, g (nur beim ersten Mal), t, talk, mood, yaw}
 // → {bild, ms} oder {fehlt:true}, wenn der Kern die Person (noch) nicht kennt. Merkt die letzten 4 Personen, verbraucht keinen Spielzufall.
 var NAHG=new Map();
@@ -350,7 +431,7 @@ if(imWorker){
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
-  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:null;if(!f)return;
+  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
  var res=[];try{res=G.performance.getEntriesByType('resource');}catch(e){}

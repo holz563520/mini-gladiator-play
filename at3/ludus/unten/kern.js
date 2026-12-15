@@ -111,7 +111,7 @@ function ersatz(){if(ERS)return ERS;var c=L4U.leinwand(16,50),g=c.getContext('2d
  R(4,46,8,3,'rgba(0,0,0,.25)');R(5,30,2,16,'#7a5a3a');R(9,30,2,16,'#7a5a3a');R(4,14,8,17,'#6f8a86');R(4,28,8,3,'#4f625f');R(2,15,2,11,'#a07850');R(12,15,2,11,'#a07850');
  R(5,4,6,9,'#b58a5e');R(5,3,6,3,'#4a3424');R(6,8,1,1,'#2a1a10');R(9,8,1,1,'#2a1a10');ERS=c;return c}
 L4U.figur=function(o){if(!K)return null;var f={id:o.id,x:Math.round(o.x),y:Math.round(o.fy),fy:Math.round(o.fy),bw:36,bh:96,col:8,row:0,b:o.bild||null,name:o.name||'',aus:false,art:'gladiator',gladiator:true,
-  male:function(g){if(f.aus)return;var b=f.b;if(b)g.drawImage(b.bild,f.col*b.cw,f.row*b.ch,b.cw,b.ch,f.x-b.ax,f.fy-b.ay,b.cw,b.ch);else g.drawImage(ersatz(),f.x-8,f.fy-49)},
+  male:function(g){if(f.aus)return;var b=f.b,k=b&&b.k||1;if(b&&b.bild)g.drawImage(b.bild,f.col*b.cw,f.row*b.ch,b.cw,b.ch,f.x-b.ax*k,f.fy-b.ay*k,b.cw*k,b.ch*k);else g.drawImage(ersatz(),f.x-8,f.fy-49)},
   tippen:o.tippen||function(){if(f.name)L4U.hinweis(f.name+(o.text?' '+o.text:''))}};
  return K.figur(f)};
 

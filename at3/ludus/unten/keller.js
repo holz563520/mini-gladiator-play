@@ -159,6 +159,8 @@ function dauerVon(i,h){var k=i<h?Math.min(6,Math.round(i*6/Math.max(1,h-1))):7+i
 
 // ══════ Übungsstreifen ══════
 // Aus dem vorhandenen SF5-Streifen (12 Deckung, 13 Schlag, 14 ausgeholt): zwölf Bilder nach rechts mit Neigung, Ausfallschritt, Schwungspur und ganzer Klinge.
+// UG0: zugeschnittener Sparrenstreifen zurück in das alte Maß (Zellen 68 × 92, Fuß 34/86, Spalten 12–15), damit streifen() unverändert rechnet
+function altesMass(b){var c=D.createElement('canvas');c.width=68*16;c.height=92;var g=c.getContext('2d');for(var i=0;i<4;i++)g.drawImage(b.bild,i*b.cw,0,b.cw,b.ch,(12+i)*68+34-b.ax,86-b.ay,b.cw,b.ch);return{bild:c,cw:68,ch:92,ax:34,ay:86,n:16}}
 function streifen(b){var cw=118,ch=b.ch+12,ax=48,ay=b.ay+10,c=U.leinwand(cw*12,ch),g=c.getContext('2d'),W=b.cw,H=b.ch,t=D.createElement('canvas');t.width=W;t.height=H;var k=t.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
  var px=null;k.drawImage(b.bild,13*W,0,W,H,0,0,W,H);try{px=k.getImageData(0,0,W,H).data}catch(e){}
  // [Spalte, Schritt, Neigung am Kopf]
@@ -243,7 +245,9 @@ function regalAn(K){var fy=rect('dummies').y,x=DX+96;K.bild({id:'ug1-regal',x:x,
 // Der Übende: schlagen, verschnaufen, dem Kopf nachlaufen
 function uebender(K,w,P,Z){var f=U.figur({id:'ug1-uebt',name:w.name,bild:w.bild,x:GX,fy:DY+1,tippen:function(){U.hinweis(w.name+' '+T(S.z==='schlagen'||S.z==='pause'?(w.extra?'figur.extra':'figur.uebt'):'figur.kopf'))}});f.bw=72;f.bh=100;
  var S={z:'pause',warte:.6,rest:3,bisKopf:5,nr:0,l:{tempo:1,streifen:{n:12,treffer:7}},st:null,b:null,ziel:null,weg:0};
- function bild(){if(!S.b){S.b=root.L4LEUTE&&root.L4LEUTE.bild?root.L4LEUTE.bild(w.id)||w.bild:w.bild;if(S.b){S.st=streifen(S.b);S.l.streifen=S.st}}}
+ function bild(){var LL=root.L4LEUTE;if(!S.b)S.b=LL&&LL.bild?LL.bild(w.id)||w.bild:w.bild;if(!S.b||S.st)return;var b=S.b;
+  if(!(b.n>=16)){b=LL&&LL.uebung?LL.uebung(w.id,'sparren'):null;if(!b)return;b=altesMass(b);LL.uebungFrei(w.id)}      // UG0: die Schlagbilder 12–15 sind ein eigener Streifen
+  S.st=streifen(b);S.l.streifen=S.st}
  function steh(col,row){f.b=S.b;f.row=row||0;f.col=col==null?8:col}
  function geh(x,y,dann){S.z='geht';S.ziel=[x,y];S.dann=dann}
  function text(k){var a=T(k);if(Array.isArray(a))sage(S.z==='aufsetzen'?f.x-34:f.x,S.z==='aufsetzen'?DY-64:f.fy-MASS-12,a[hs(S.nr,k.length,171)*a.length|0],2.6)}
