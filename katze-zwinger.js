@@ -22,6 +22,9 @@ const ACTS={pace:{de:'läuft am Gitter auf und ab',en:'paces along the bars'},sp
  flehmen:{de:'wittert mit hochgezogener Lippe',en:'curls its lip at a smell',d:[4.8,4.8]},mark:{de:'markiert den Pfosten',en:'marks the post',d:[2.8,2.8]},
  roar:{de:'brüllt',en:'roars'},purr:{de:'schnurrt',en:'purrs',d:[5,8]},stare:{de:'fixiert den Wärter',en:'stares at the keeper',d:[3.5,5.5]}};
 Z.ACTS=ACTS;
+// KA26b (Schlussprüfung Käfig): Korrekturen nach dem Durchsehen aller Sorten; Notausschalter Z.ka26b=false oder ?katzeKaefig26b=0 (dann genau wie vorher)
+Z.MARKT={ta:1.7,tc:.1};// Schwanz beim Markieren (KA26b)
+Z.ka26b=true;try{if(new URLSearchParams(location.search).get('katzeKaefig26b')==='0')Z.ka26b=false;}catch{}
 // Brüllen können nur Löwe, Tiger, Leopard, Jaguar (dazu Höhlenlöwe, Amerikanischer Löwe, Ngandong-Tiger, Liger, Tigon); alle anderen schnurren (KATZEN_FAHRPLAN.md, Abschnitt Laute)
 const ROARS=new Set(['A','B','C','D','K']),ROARS_ID=new Set(['cavelion','americanlion','ngandong']);Z.roars=D=>ROARS.has(K.breed(D.breed).bauart)||ROARS_ID.has(D.breed);
 const voice=D=>Z.roars(D)?'roar':'purr';
@@ -47,6 +50,9 @@ Z.setCats=function(list){Z.cages=list.slice(0,3).map((x,i)=>{if(!x)return null;c
 
 // ---------------------------------------------------------------- Bewegen: hinlaufen, nötigenfalls erst wenden (echte Drehung aus KA2b), kurz rückwärts nachsetzen
 function moveTo(cat,gx,face){const a=cat.a,sz=cat.o.sz,x=(a.dist||0)*sz,f=K.facing(a),v=a.v||0;
+ // KA26b: soll die Katze am Ziel abgewandt stehen (Markieren) und ist das Ziel weit weg, läuft sie erst vorwärts hin und setzt nur das letzte Stück rückwärts
+ // (vorher kroch sie bis zu 20 s rückwärts durch den ganzen Käfig).
+ if(Z.ka26b&&face&&Math.sign(gx-x)!==face&&Math.abs(gx-x)>16*sz)face=Math.sign(gx-x);
  if(a.turn||a.turnWant){K.go(a,null);return false;}
  if(face&&face!==f){a.back=0;K.go(a,null);if(v<1&&!K.moving(a))K.turn(a);return false;}
  const dx=gx-x,hs=Math.sqrt(cl(a.cat.weight/200,.3,2)),stop=v*v/(2*(60+1.2*v)/hs*1.4)*sz;
@@ -123,7 +129,8 @@ function tick(c,cat,dt){const z=cat.z,a=cat.a,D=cat.D,G=geo(c),sz=cat.o.sz,t=Z.t
  case 'twitch':{if(settled){u();const e=sm(z.u/.5),p=Math.sin(z.u*TAU*.9);add(O,{ear:.5,blink:-1,lash:.3+.25*Math.max(0,p)**6},e);}if(z.u>=z.dur)done();break;}
  case 'flehmen':{if(a.mode==='stand'&&settled){u();const e=env(z.u,1.5,.4);add(O,{ne:-.55,he:-.45,ear:.2},e);if(z.u>1.3&&!z.n){z.n=1;K.express(a,'flehmen',t);}}if(z.u>=z.dur)done();break;}
  case 'mark':{// mit dem Hinterteil zum Pfosten, Schwanz senkrecht, spritzt nach hinten an den Pfosten
-  if(!z.arr){z.arr=moveTo(cat,G.post-(cat.o.hip+3)*sz,-1);break;}u();const e=env(z.u,z.dur,.45);add(O,{ta:1.8,tc:-1.6,hy:3,ear:-.2},e);
+  if(!z.arr){z.arr=moveTo(cat,G.post-(cat.o.hip+(Z.ka26b?12:3))*sz,-1);break;}/* KA26b: Hinterteil (nicht das Hüftgelenk) an den Pfosten, Schwanz bleibt im Käfig */u();const e=env(z.u,z.dur,.45);// KA26b: Schwanz steil hoch und zitternd wie beim echten Markieren (vorher schräg nach hinten, ragte in den Nachbarkäfig)
+  add(O,Z.ka26b?{ta:Z.MARKT.ta,tc:Z.MARKT.tc+.12*Math.sin(z.u*38),hy:3,ear:-.2}:{ta:1.8,tc:-1.6,hy:3,ear:-.2},e);
   if(z.u>.7&&z.u<1.4){const R=K.rig(a,t),hx=(a.dist||0)*sz-(R.hx-2)*sz,hy=-(-R.hy-4)*sz;for(let i=0;i<3;i++)c.spray.push({x:hx,y:hy,vx:rnd(60,110),vy:rnd(-30,10),life:.6});c.wet={t:Z.t,y:-hy};}
   if(z.u>=z.dur)done();break;}
  case 'roar':{if(a.mode==='stand'&&settled){u();const T=z.u-.3,i=Math.floor(T/4);if(T>0&&i<z.n&&i>=z.ev){z.ev=i+1;K.express(a,'roar',t);snd('roar',D);}
@@ -199,14 +206,16 @@ Z.draw=function(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=Z.t;c.i
   if(cage){const G=cage.geo,k=G.k,X=w=>Math.round(cx+w*k);
    wet(c,X(G.post),fy,k,cage);if(cage.ripple&&Z.t-cage.ripple<.2)ripple(c,X(G.bowl),fy,k);
    const M=cage.meat;if(M){const f=cl((Z.t-M.t0)/.8,0,1);if(f<1){const xx=lerpN(G.gate,M.x,f),yy=-(Math.sin(f*Math.PI)*50+(1-f)*30);meat(c,X(xx),fy+yy*k,k,1);}else meat(c,X(M.x),fy-1,k,M.left);}
+   if(Z.ka26b){c.save();c.beginPath();c.rect(x0,0,x1-x0,H);c.clip();}// KA26b: nichts von der Katze (Schwanz beim Markieren, Laufen am Rand) ragt über Mauer und Gitter in den Nachbarkäfig
    for(let j=cage.cats.length-1;j>=0;j--){const cat=cage.cats[j],a=cat.a,z=cat.z,kk=k*(j?.93:1),px=X((a.dist||0)*cat.o.sz),py=fy-(j?9:0);
     c.save();if(j)c.globalAlpha=.97;
     if(z.roll>0){// Rollen um die Längsachse: im Bild ist das ein Stauchen der Höhe (cos), auf dem Rücken die Haltung „Ducken“ gespiegelt
-     let s=Math.cos(Math.PI*z.roll);if(Math.abs(s)<.3)s=s<0?-.3:.3;const off=(s<0?47:24)*cat.o.sz*kk;c.fillStyle='#1c140c50';c.beginPath();c.ellipse(px,py+1,44*cat.o.sz*kk,4*kk,0,0,TAU);c.fill();
+     let s=Math.cos(Math.PI*z.roll);if(Math.abs(s)<.3)s=s<0?-.3:.3;const off=(s<0?(Z.ka26b?backH(cat):47*cat.o.sz):24*cat.o.sz)*kk;c.fillStyle='#1c140c50';c.beginPath();c.ellipse(px,py+1,44*cat.o.sz*kk,4*kk,0,0,TAU);c.fill();
      c.translate(px,py-off*(1-s)/2);c.scale(1,s);K.draw(c,a,0,0,kk,1,{time:t,noShadow:true});}
     else K.draw(c,a,px,py,kk,1,{time:t});
     c.restore();}
    for(const p of cage.spray){c.fillStyle='rgba(225,205,120,.85)';c.fillRect(X(p.x),Math.round(fy+p.y*k),2,2);}
+   if(Z.ka26b)c.restore();
    const L=cage.cats.map(ct=>ct.D.name).join(' & '),A=cage.cats.map(ct=>ct.z.act?ACTS[ct.z.act].de:'wartet');cage.label=[L,A.join(' · ')];}
   else{c.fillStyle='#6b5d45';c.font='12px system-ui';c.textAlign='center';c.fillText('leer',cx,(y0+fy)/2);}
 }
@@ -217,6 +226,13 @@ Z.draw=function(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=Z.t;c.i
  const gl=glow(H);for(const x of [cw,cw*2]){c.globalAlpha=cl(1+Math.sin(t*13+x)*.17,0,1);c.drawImage(gl,Math.round(x-150),0);}c.globalAlpha=1;
  c.fillStyle='rgba(255,230,180,.25)';for(let i=0;i<30;i++){const x=(i*97+t*8*(1+i%3))%W,y=(i*53+Math.sin(t*.5+i)*20)%(H*.8);c.fillRect(Math.round(x),Math.round(y),1,1);}};
 const lerpN=(a,b,f)=>a+(b-a)*f;
+// KA26b: Höhe des Rückens über den Pfoten in der Rückenlage, je Katze einmal gemessen (vorher fest 47 × Größe: schwere und hochbeinige Katzen wie Liger,
+// Amerikanischer Löwe, Smilodon populator sanken auf dem Rücken bis zu 13 Bildpunkte in den Boden ein)
+function backH(cat){if(cat.o.backH)return cat.o.backH;const D=cat.D,a=K.actor(D,'stand');a.SH=K.shapeOf(D.breed);a.over=BACK;K.rig(a,0);
+ const W=400,H=260,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');K.draw(c,a,W/2,H-20,1,1,{time:0,noShadow:true});
+ const d=c.getImageData(0,0,W,H).data;let top=H-20;for(let y=0;y<H;y++){let hit=false;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>0){hit=true;break;}if(hit){top=y;break;}}
+ return cat.o.backH=Math.max(10,H-20-top);}
+Z.backH=backH;
 // Einen Zeitschritt rechnen: Verhalten, dann KATZE.step; Spritzer fallen
 Z.step=function(dt){Z.t+=dt;for(const cage of Z.cages){if(!cage)continue;for(const cat of cage.cats){tick(cage,cat,dt);K.step(cat.a,dt,Z.t);if(cat.a.pose&&cat.a.pose.to)K.rig(cat.a,Z.t);// Haltungswechsel läuft im Skelett weiter, auch wenn gerade nicht gezeichnet wirdif(cat.z.act==='stare')cat.a.tl=0;
    const G=cage.geo;if(G){const a=cat.a,sz=cat.o.sz,x=(a.dist||0)*sz,lim=G.E-10;if(Math.abs(x)>lim)a.dist=Math.sign(x)*lim/sz;}}

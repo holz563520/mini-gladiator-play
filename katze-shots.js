@@ -21,6 +21,20 @@
 const T=window.TIER_SHOTS,C=window.KATZE;if(!T||!C)return;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 T.catOff=false;try{if(new URLSearchParams(location.search).get('katzeNah')==='0')T.catOff=true;}catch{}
+// KA26b: In den Prankenhieben von TIER_SHOTS (Brust, Bauch, Arm, Gesicht) schwingt die Pranke nach dem Treffer aus dem Bild; der Unterarm des Bildes ist nur
+// 30 cm lang, sein hinteres Ende erschien dabei als gerade abgeschnittener Stumpf mitten auf der Brust. Der Arm wird hier nach hinten verlängert (Fell gespiegelt
+// fortgesetzt, ohne Naht), so reicht er immer bis aus dem Bild zum Körper der Katze; nach dem Strich zieht die Katze die Pranke zurück (armZurueck). Nur Prankenhiebe (kind 'claw')
+// der Katzen, tier-shots.js bleibt unverändert. Notausschalter ?katzeNah26b=0.
+T.armLang=true;try{if(new URLSearchParams(location.search).get('katzeNah26b')==='0')T.armLang=false;}catch{}
+// Ausholen und Zurückziehen (Zeiten wie im Prankenhieb von tier-shots.js: Treffer 0,6 s, Strich 0,16 s, Pranke bis 0,5 s danach gezeichnet): tier-shots.js lässt
+// die Pranke nach dem Strich weiter nach links unten aus dem Bild fahren (95 Punkte); die Katze zieht sie stattdessen am Ende der Furchen den Arm entlang
+// zurück, nach rechts oben aus dem Bild (zum eigenen Körper). Rückgabe: wie weit das Bild der Pranke gegenüber der Spitze von tier-shots.js nach hinten rückt.
+const ez=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v);};
+function armZurueck(e){const a=(e.t||0)-.6-.16;if(a<=0)return 0;return Math.round(95*ez(a/.4)+175*ez((a-.04)/.3));}
+function armLang(S,pc){const E=Math.round(70*pc),R=Math.max(4,Math.round(12*pc)),o=S.cv,cv=document.createElement('canvas');cv.width=o.width+E;cv.height=o.height;
+ const q=cv.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(o,E,0);
+ for(let x=E,i=0;x>0;x-=R,i++){const w=Math.min(R,x);q.save();if(i%2===0){q.translate(x,0);q.scale(-1,1);q.drawImage(o,0,0,w,o.height,0,0,w,o.height);}else q.drawImage(o,R-w,0,w,o.height,x-w,0,w,o.height);q.restore();}
+ return {...S,cv,tip:{...S.tip,x:S.tip.x+E}};}
 const NAH=()=>{const N=window.KATZE_NAH;return N&&!N.off?N:null;};
 // KA16b: wie viele Säbel der Katze abgebrochen sind (nur Bauart I)
 T.sabreOff=false;try{if(new URLSearchParams(location.search).get('katzeSaebelNah')==='0')T.sabreOff=true;}catch{}
@@ -93,7 +107,7 @@ const baseMake=T.make;
 T.make=function(o){const e=baseMake.apply(this,arguments);if(!o?.beast?.cat)return e;
  try{catTexts(e,o);}catch{}
  // Pranke: die Bilder von TIER_SHOTS holen ihre Pranke aus e.paws (Schlüssel Bildpunkte je cm und blutig); hier liefert jeder Schlüssel die Katzenpranke
- const N=NAH(),L=o.beast.catLook;if(N&&L){const kg=o.beast.kg,sd=e.seed;e.paws=new Proxy({},{get(tg,k){if(typeof k!=='string')return tg[k];if(!(k in tg)){const pc=parseFloat(k);if(!(pc>0))return undefined;tg[k]=N.paw(L,kg,pc,k.endsWith('b'),sd);}return tg[k];}});}
+ const N=NAH(),L=o.beast.catLook;if(N&&L){const kg=o.beast.kg,sd=e.seed;e.paws=new Proxy({},{get(tg,k){if(typeof k!=='string')return tg[k];if(T.armLang&&e.kind==='claw'){const pc=parseFloat(k);if(!(pc>0))return undefined;const kk=k+'|lang';if(!(kk in tg))tg[kk]=armLang(N.paw(L,kg,pc,k.endsWith('b'),sd),pc);const S=tg[kk],D=armZurueck(e);return D?{...S,tip:{x:S.tip.x+D,y:S.tip.y}}:S;}if(!(k in tg)){const pc=parseFloat(k);if(!(pc>0))return undefined;tg[k]=N.paw(L,kg,pc,k.endsWith('b'),sd);}return tg[k];}});}
  return e;};
 T.CAT_KINDS=['claw','bite','pin','nape','tear','flay'];
 
@@ -404,7 +418,7 @@ const QUIP_KILL={sword:'one cut too many. The cat lies down and stops counting l
  trident:'three prongs, and the cat stops arguing.',axe:'the axe finds bone. Nine lives, spent at once.',halberd:'from a safe distance. The only safe distance.',blunt:'the skull gives. The cat lies down for a very long nap.',
  fist:'a punch kills a big cat. Nobody will believe it, least of all the cat.',arrow:'one arrow, the right spot. The cat walks two steps and lies down.',bolt:'the bolt goes deep. The cat goes down.',
  javelin:'it pins the heart. The cat sinks onto it.',throwaxe:'it sticks. So does the cat, to the sand.'};
-const QUIP_MANE='the blade tangles in the mane. Half of it never arrives.',QUIP_TAIL='the tail. The cat takes that very personally.';
+const QUIP_MANE='the blade tangles in the mane. Half of it never arrives.',QUIP_MANE_BLUNT='the mane soaks up half the blow. The other half still rings.',QUIP_TAIL='the tail. The cat takes that very personally.';
 
 // ---------------------------------------------------------------- Aufbau
 // Die Katze wie in TIER_SHOTS.cat: Körper in den Farben der Sorte; noch nicht gebaute Sorten haben die Gestalt des Löwen mit der Mähne ihrer Sorte
@@ -423,6 +437,8 @@ function portrait(b,V){let cv=PORT.get(b);if(cv&&cv.brk===(V.brk||0))return cv;c
 // Bildpunkte je cm: kleine Katzen näher (ein Luchs füllt das Bild wie ein Löwe, nur feiner)
 const zoomOf=(part,kg)=>ZOOM[part]*cl(Math.pow(200/Math.max(8,kg),.33),.95,2.1);
 const MANE_CUT=['sword','axe','halberd','throwaxe','dagger','blunt'];
+// KA26b: stumpfe Waffe an Kopf oder Hals eines Löwen mit Mähne hieß „Blade in the mane“ (Klinge); jetzt eigener Titel und Satz für den Schlag. Notausschalter ?katzeNah26b=0.
+let NAH26B=true;try{if(new URLSearchParams(location.search).get('katzeNah26b')==='0')NAH26B=false;}catch{}
 const baseMake=T.make;
 T.make=function(o){if(o.kind!=='catHurt')return baseMake.apply(this,arguments);
  const b=o.victim,h=o.attacker,part=PART_EN[o.part]?o.part:'brust',cls=CLS[o.cls]?o.cls:'sword',Cw=CLS[cls],V=catView(b),A=V.A,raw=o.dmg||2,dm=cl(raw,.5,4.5);// Gewebepunkte der Katze (ein Treffer eines Gladiators der Stufe 3 bringt meist 1,5–2,5)
@@ -432,9 +448,9 @@ T.make=function(o){if(o.kind!=='catHurt')return baseMake.apply(this,arguments);
  const e={kind:'catHurt',cls,part,g:b.g,team:b.team,beast:{name:b.g?.name||V.D.name||'The cat',kg:V.kg,cat:true},cat:b,V,A,col:V.col,face:front?1:-1,w0,mane,
   wItem:o.wItem&&M.weaponArt?.supports?.(o.wItem.def)?o.wItem:null,arm:armOf(h?.g),hname:h?.g?.name||'The gladiator',dmg:dm,raw,kill:!!o.kill,preview:!!o.preview,onEnd:o.onEnd||null,
   t:0,len:Cw.len+(o.kill?1.2:0),parts:[],drips:[],stains:[],shake:0,flash:0,ev:{},seed:(Math.random()*1e5)|0,pxcm:zoomOf(part,V.kg),heavy:dm>=2.5};
- const T0=TITLE[cls];e.title=o.kill?(cls==='fist'?'Punched to death':'Cat down'):mane?'Blade in the mane':(e.heavy?T0[1]:T0[0])+(T0[1]==='Cleaved '&&e.heavy?'to the bone':PART_EN[part]);
+ const T0=TITLE[cls];e.title=o.kill?(cls==='fist'?'Punched to death':'Cat down'):mane?(cls==='blunt'&&NAH26B?'Blow lost in the mane':'Blade in the mane'):(e.heavy?T0[1]:T0[0])+(T0[1]==='Cleaved '&&e.heavy?'to the bone':PART_EN[part]);
  e.line1=e.hname+' '+VERB[cls]+' '+e.beast.name+"'s "+PART_EN[part]+':';
- e.line3=o.kill?QUIP_KILL[cls]:mane?QUIP_MANE:part==='schwanz'?QUIP_TAIL:part==='kopf'&&(cls==='blunt'||cls==='fist')?'the skull rings. Cats keep a list. He is on it now.':QUIP[cls];
+ e.line3=o.kill?QUIP_KILL[cls]:mane?(cls==='blunt'&&NAH26B?QUIP_MANE_BLUNT:QUIP_MANE):part==='schwanz'?QUIP_TAIL:part==='kopf'&&(cls==='blunt'||cls==='fist')?'the skull rings. Cats keep a list. He is on it now.':QUIP[cls];
  try{e.portrait=portrait(b,V);}catch{e.portrait=null;}
  return e;};
 
