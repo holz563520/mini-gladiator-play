@@ -84,6 +84,8 @@ function KB(){if(root.AT3KOMPLETT)return root.AT3KOMPLETT;if(typeof module!=='un
 var KB_ARTEN={kbBauen:1,ebBauen:1,pbWeg:1};
 // N12k1c Kampfgrube: Ergebnis eines Kampfs aus dem Kampfkern (kampfgrube-betrieb.js, Spielstand im Parkbetrieb). Notausschalter ?n12k1c=0 (Befehl tut nichts)
 function KGB(){if(root.AT3KAMPFGRUBEBETRIEB)return root.AT3KAMPFGRUBEBETRIEB;if(typeof module!=='undefined'&&module.exports)return require('./kampfgrube-betrieb.js');if(typeof root.importScripts==='function'){root.importScripts('kampfgrube-betrieb.js'+(root.location&&root.location.search||''));return root.AT3KAMPFGRUBEBETRIEB}return null}
+// LB2 Tagesbericht (LUDUSBAU_FAHRPLAN.md): ludus/bericht.js, nur wenn ein Stand z.trb hat. Ohne ihn bleibt der Stand wie bisher.
+function TBR(){if(root.AT3BERICHT)return root.AT3BERICHT;if(typeof module!=='undefined'&&module.exports)return require('./ludus/bericht.js');if(typeof root.importScripts==='function'){root.importScripts('ludus/bericht.js'+(root.location&&root.location.search||''));return root.AT3BERICHT}return null}
 var KG_ARTEN={grubeKampf:1};      // N12fb: Einzelbau und Vorschlag ablehnen (einzelbau.js über komplettbau.js)
 // B19 Freiwillige: Befehl fw ({fw:1,q} Quote, {fw:1,ang,an} Angebot, {fw:1,bude,anw} Anwerber) an freiwillige.js (Spielstand im Parkbetrieb). Notausschalter ?b19=0 (Befehl tut nichts)
 function FWB(){if(root.AT3FREIWILLIGE)return root.AT3FREIWILLIGE;if(typeof module!=='undefined'&&module.exports)return require('./freiwillige.js');if(typeof root.importScripts==='function'){root.importScripts('freiwillige.js'+(root.location&&root.location.search||''));return root.AT3FREIWILLIGE}return null}
@@ -127,7 +129,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.gel=null;                          // Geländemodus (N11a1), entsteht erst mit dem ersten Befehl gelAendern
  z.bru=null;                          // Brücken (N11b2), entstehen erst mit dem ersten Befehl bruStueck
  z.rei=null;                          // Reisen (N13a), entstehen erst mit dem Befehl reiseProbe
- z.dwi=null;z.lag=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.einf=null;          // N16a: Wirtschaftshebel erst mit hebel. N10e2b: Lupanar erst mit lupSetzen. N12e1: Komplettbau erst mit kbBauen. N12ga: Gestaltung erst mit gestAn. N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
+ z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.einf=null;          // N16a: Wirtschaftshebel erst mit hebel. N10e2b: Lupanar erst mit lupSetzen. N12e1: Komplettbau erst mit kbBauen. N12ga: Gestaltung erst mit gestAn. N10a2: Deal with it, entsteht erst mit dem ersten Befehl dwi
  z.pb=null;                           // N12g2: Parkbericht (nur Bericht, nicht im Fingerabdruck)
  z.prk=null;                          // N18a: mehrere Parks, erst mit parkGruenden
  z.thd=null;                          // T6c: Tierhandel, erst mit dem ersten Befehl tierVerkauf/tierGeschenk/thAuto
@@ -163,7 +165,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -272,7 +274,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined}}
@@ -312,6 +314,7 @@ function ausStand(d,version){
  if(d.lup){z.lup=d.bau&&LUPP()?LUPP().ausStand(d.lup):null;if(!z.lup)return{fehler:'Lupanar'}}      // N10e2b
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2
  if(d.lag){z.lag=LAG()?LAG().ausStand(d.lag):null}      // LB3: kaputtes Lager fällt allein weg, der Stand lädt trotzdem
+ if(d.trb){z.trb=TBR()?TBR().ausStand(d.trb):null}      // LB2: kaputte Berichte fallen allein weg
  var auftraege=[];z.offen=d.offen.map(function(o){
   auftraege.push({nr:o[0],version:z.version,vorrang:0,art:'probe',region:o[1],ein:o[3],runden:o[4],faellig:o[2]});
   return{nr:o[0],region:o[1],faellig:o[2],ein:o[3],runden:o[4]}});

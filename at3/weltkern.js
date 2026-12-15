@@ -151,9 +151,15 @@ function bereit(){var L=K.faellig(z);for(var i=0;i<L.length;i++){if(V.hat(L[i]))
   if(helfer.length){if(a)V.auf(a);return false}if(a)selbstRechnen(a)}if(OW)OW.warte(false);return true}
 function statistik(us){letzteUs=us;ring[ringN++&255]=us;if(ringN%20)return;var n=Math.min(ringN,256),s=Array.prototype.slice.call(ring,0,n).sort(function(a,b){return a-b}),t=0;
  for(var i=0;i<n;i++)t+=s[i];p95Us=s[Math.min(n-1,Math.floor(n*.95))];mittelUs=t/n}
+// LB1a (LUDUSBAU_FAHRPLAN.md): Übungskämpfe im Trainingskeller (training.js, erst geladen, wenn ein Ludus steht; rechnet im eigenen Kampfkern). Notausschalter ?lb1a=0, ?lb=0
+var TRB_AUS=/[?&](lb|lb1a)=0\b/.test(self.location.search);function trbSchritt(){if(TRB_AUS||!z.gla||!z.gla.platz||z.tick%100)return;try{if(!self.AT3TRAINING)importScripts('training.js'+self.location.search);self.AT3TRAINING.schritt(z)}catch(e){TRB_AUS=true;console.warn('Training:',e)}}
+// LB2: Tagesbericht (ludus/bericht.js), alle 100 Ticks nach dem Training; fertiger Bericht geht einmal an das Spiel. Notausschalter ?lb2=0, ?lb=0
+var TBR_AUS=/[?&](lb|lb2)=0\b/.test(self.location.search);function berichtLaden(){if(!self.AT3BERICHT)importScripts('ludus/bericht.js'+self.location.search);return self.AT3BERICHT}
+function berichtSchritt(){if(TBR_AUS||!z.gla||!z.gla.platz||z.tick%100)return;try{var r=berichtLaden().schritt(z);if(r)self.postMessage({art:'tagesbericht',bericht:r})}catch(e){TBR_AUS=true;console.warn('Daily report:',e)}}
 function einTick(){anw();version();if(!bereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
+ trbSchritt();berichtSchritt();
  statistik((performance.now()-t)*1000);gesamt++;neuesBild=true;pgSekunde();verteilen();return true}
 
 function senden(){if(!neuesBild||!puffer.length)return;neuesBild=false;var b=puffer.pop(),n=Math.min(z.last,SICHT),e=z.e;
@@ -270,6 +276,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
  else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
  else if(d.art==='lagerDaten'){var lgd=null;try{if(!self.AT3LAGER)importScripts('lagerhaus.js'+self.location.search);lgd=z?self.AT3LAGER.daten(z):null}catch(x){lgd=null}self.postMessage({art:'lagerDaten',id:d.id,daten:lgd})}      // LB3: Lagerhaus und Marktstand (lagerhaus.js), nur auf Nachfrage
+ else if(d.art==='berichtDaten'){var tbd=null;try{tbd=z&&!TBR_AUS?berichtLaden().daten(z):null}catch(x){tbd=null}self.postMessage({art:'berichtDaten',id:d.id,daten:tbd})}      // LB2: Anschlagtafel, nur auf Nachfrage
  else if(d.art==='glaDaten'){self.postMessage({art:'glaDaten',id:d.id,daten:self.AT3GLAD&&z.gla?self.AT3GLAD.daten(z,d.wo||{}):null})}      // G9c1: volle 1.0-Daten (Karte G9c2, Kampf G9d)
  else if(d.art==='strasseInfo'){var sri=z&&z.rei&&z.rei.sr&&self.AT3STRASSENRANG;self.postMessage({art:'strasseInfo',id:d.id,info:sri?sri.info(z,d.k|0):null})}   // N15d3: Verkehr einer Straße beim Antippen
  else if(d.art==='reiseOrt'){var ro=z&&z.rei&&self.AT3REISEGRUND;self.postMessage({art:'reiseOrt',id:d.id,k:d.k,tick:z?z.tick:0,an:!!(ro&&z.rei.gr),zahlen:ro?self.AT3REISEGRUND.zahlen(z,d.k|0):null,handel:ro&&self.AT3REISEGRUND.handelOrt?self.AT3REISEGRUND.handelOrt(z,d.k|0,12):null,soldaten:z&&z.rei&&z.rei.so&&self.AT3SOLDATEN?self.AT3SOLDATEN.zahlen(z,d.k|0):null})}   // N13b: Reisende eines Orts (weg, zu Gast, im Kommen); N15b2a: Händler mit Schlüssel für die Ladung

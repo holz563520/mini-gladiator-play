@@ -1,0 +1,77 @@
+{
+ "_info": "LB2 (LUDUSBAU_FAHRPLAN.md): englische Texte für den Tagesbericht und die Anschlagtafel im Ludus (at3/ludus/bericht.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0. Wertnamen wie sprache/kampf-en/begriffe.json.",
+ "titel": "Daily report",
+ "tag": "Day {n}",
+ "weg": "Burn it",
+ "zurueck": "Older reports",
+ "mehr": "{n} more",
+ "nichtDa": "(not in the yard)",
+ "kopf.training": [
+  "Nobody died. Training is clearly too soft.",
+  "Everyone is still breathing. The undertaker sent a worried note.",
+  "All limbs accounted for. Please do not get used to it.",
+  "No funerals today. The flute player wants his deposit back.",
+  "They are getting better. At what, remains to be seen."
+ ],
+ "kopf.ruhe": [
+  "Nobody died. Nobody did anything else, either.",
+  "A quiet day. Even the rats were bored.",
+  "Nothing happened, and it happened all day."
+ ],
+ "kopf.bett": [
+  "Nobody died. Someone is still working on it, in bed.",
+  "All alive. Some of them only on paper.",
+  "No deaths. The Medicus asks you not to sound so surprised."
+ ],
+ "kopf.tote": [
+  "{namen}: no longer with us. The bunk is free.",
+  "Lost today: {namen}. The soup went further than usual.",
+  "{namen} left the ludus. Feet first."
+ ],
+ "kopf.leer": [
+  "No gladiators. Discipline has never been better.",
+  "The ludus is empty. The rats have elected a lanista."
+ ],
+ "teil.tote": "The fallen",
+ "teil.lern": "Lessons learned",
+ "teil.kampf": "Practice bouts",
+ "teil.schiessen": "Archery range",
+ "teil.medicus": "Medicus",
+ "teil.kauf": "New faces",
+ "teil.waren": "Into the warehouse",
+ "tot": "{n}. Finally excused from training.",
+ "lern.nichts": "Nobody learned anything. Consistency is also a skill.",
+ "lern.offen": "The trainer lost his notes. Nobody was brave enough to ask.",
+ "lern.fehler": "Training was called off. The trainer blames the sand.",
+ "kampf.sieg": "flattened",
+ "kampf.punkte": "outlasted",
+ "kampf.remis": "got nowhere with",
+ "schuss": "hit the dummy {m} times out of {n}.",
+ "schuss.null": "shot {n} times. The dummy is fine, thank you.",
+ "med": "was treated: {s}, {g} gold.",
+ "med.1": "Medicus",
+ "med.2": "Premium",
+ "med.3": "Special care",
+ "heil": "mended overnight: health {a}% → {b}%.",
+ "heil.nicht": "lies at {b}% health and complains.",
+ "heil.bett": "Still bedridden.",
+ "kauf.gekauft": "was bought. No refunds.",
+ "kauf.geholt": "joined, not entirely by choice.",
+ "ware": "{m} × {n}, worth {g} gold to a fence.",
+ "tafel.titel": "Notice Board",
+ "tafel.leer": "No reports yet. Come back when something has gone wrong.",
+ "werte": {
+  "stats:strength": "Strength", "stats:stamina": "Stamina", "stats:condition": "Conditioning", "stats:agility": "Agility", "stats:dexterity": "Dexterity", "stats:reflex": "Reflexes",
+  "stats:precision": "Precision", "stats:block": "Blocking", "stats:balance": "Balance", "stats:toughness": "Toughness", "stats:pain": "Pain tolerance", "stats:will": "Willpower",
+  "stats:aggression": "Aggression", "stats:tactics": "Tactics", "stats:teamwork": "Teamwork", "stats:experience": "Experience", "stats:morale": "Morale",
+  "moves:pierce": "Run-through", "moves:combo": "Combo", "moves:groundFinish": "Ground finish", "moves:shieldBash": "Shield bash", "moves:rearFinish": "Grab from behind", "moves:slash": "Slash",
+  "moves:overhead": "Overhead strike", "moves:kick": "Kick", "moves:rise": "Getting up", "moves:recover": "Staying upright after hits", "moves:dodge": "Dodging", "moves:charge": "Charge",
+  "moves:backstep": "Backstep", "moves:thrust": "Thrust", "moves:spin": "Spin strike", "moves:sand": "Sand kick", "moves:heartStab": "Heart stab", "moves:lungStab": "Lung stab",
+  "moves:organStab": "Liver-and-spleen stab", "moves:gutting": "Gutting", "moves:ribBreaker": "Rib breaker", "moves:pelvisBreaker": "Pelvis breaker", "moves:throatBlow": "Throat strike",
+  "moves:collarBreaker": "Collarbone breaker", "moves:neckBreaker": "Neck breaker",
+  "weapons:dagger": "Dagger", "weapons:short": "Short sword", "weapons:gladius": "Gladius", "weapons:long": "Longsword", "weapons:axe": "Axe", "weapons:doubleaxe": "Double axe", "weapons:club": "Club",
+  "weapons:mace": "Mace", "weapons:hammer": "Hammer", "weapons:spear": "Spear", "weapons:trident": "Trident", "weapons:halberd": "Halberd", "weapons:greatsword": "Greatsword",
+  "weapons:javelin": "Javelin", "weapons:throwaxe": "Throwing axe", "weapons:net": "Net", "weapons:bow": "Bow", "weapons:crossbow": "Crossbow",
+  "body:strength": "Body power (average)", "body:agility": "Body agility (average)", "body:robust": "Body hardiness (average)"
+ }
+}

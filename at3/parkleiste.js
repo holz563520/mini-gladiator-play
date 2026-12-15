@@ -5,6 +5,7 @@
 // Briefe zählt die Leiste nicht: in der Neuausrichtung sprechen Parkbericht und Plantisch (Fahrplan B0, als überholt vermerkt).
 // Kerne: nur Hauptkern, reine Anzeige aus Meldungen, die ohnehin kommen (waren, bau); höchstens einmal je Sekunde neu geschrieben, keine Zeichenarbeit.
 // Notausschalter ?b0=0 (keine Leiste, keine Zustandszeile). Reine Rechnung werte() auch in Node (tests/at3-b0.cjs).
+// LB0 (LUDUSBAU_FAHRPLAN.md, Thomas 15.12.2026): die Parkleiste ist vorerst aus (Ludus wie 1.0, kein Vorrat); ?lb=0 zeigt sie wie vorher.
 (function(root){
 'use strict';
 var MAHL=3, WASSER=2, WILD=15;
@@ -32,13 +33,14 @@ function html(r,t,esc){if(r.gold==null&&!r.leute)return '';var L=[];
  return L.join(' · ')}
 
 // Anschluss im Spiel: el = <p id="parkLeiste">, quelle() liefert {gold, waren, ruhm}, auf() öffnet die Warenliste
-function neu(o){var el=o.el,letzt=0,aus=!!(root.location&&/[?&]b0=0/.test(root.location.search||''));
- if(aus||!el)return{zeigen:function(){},aus:true};
+function lb0(){return !(root.location&&/[?&]lb=0/.test(root.location.search||''))}
+function neu(o){var el=o.el,letzt=0,aus=!!(root.location&&/[?&]b0=0/.test(root.location.search||''))||lb0();
+ if(aus||!el){if(el)el.hidden=true;return{zeigen:function(){},aus:true}}
  el.onclick=function(){if(o.auf)o.auf()};el.style.cursor='pointer';el.title=o.t('b0.tipp');
  function zeigen(jetzt){var n=Date.now();if(!jetzt&&n-letzt<1000)return;letzt=n;var q=o.quelle(),h=html(werte(q.gold,q.waren,q.ruhm,q.rang),o.t,o.esc);
   el.hidden=!h;if(el._h!==h){el._h=h;el.innerHTML=h}}
  return{zeigen:zeigen,aus:false}}
 
-var API={werte:werte,status:status,html:html,neu:neu,WILD:WILD};
+var API={werte:werte,status:status,html:html,neu:neu,lb0:lb0,WILD:WILD};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3PARKLEISTE=API;
 })(typeof self!=='undefined'?self:this);

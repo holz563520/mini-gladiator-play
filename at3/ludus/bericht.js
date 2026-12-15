@@ -1,0 +1,137 @@
+// WAS DIE DATEI TUT: Tagesbericht des Ludus (LUDUSBAU_FAHRPLAN.md, Schritt LB2). Nach jedem Tageswechsel erscheint auf dem Spielfeld eine Karte (Rattenpergament, englisch,
+// schwarzer Humor): je Gladiator Gelerntes (vorher → nachher), Übungskämpfe mit Sieger, Schießen, Medicus und Heilung über Nacht, Käufe, neue Waren, Gefallene.
+// Name antippen = Figur im Feld zeigen. Die letzten 7 Berichte hängen an der Anschlagtafel auf dem Hofplatz (Ort 'notice-board' über dem Bild sf1-tafel, ohne Platzhalter).
+// Weltkern-Teil (schritt, alle 100 Ticks aus weltkern.js): sammelt am Tag nur aus vorhandenen Meldungen (a.meld: Kauf, Medicus, Rekrut) und wer verschwunden ist (gefallen).
+// Nach dem Tageswechsel wartet der Bericht, bis die Heilung übernommen (a.hl) und das Training eingetragen ist (AT3TRAINING.letzter, LB1a), spätestens bis zum nächsten
+// Tageswechsel. Dann kommt er in den Spielstand z.trb = {h: heute, p: wartet, L: [höchstens 7 Berichte]} (optional, alte Stände ohne trb laden unverändert).
+// Schießübung (LB1b): liest AT3TRAINING.letzter(z).schiessen = [{pid, schuesse, treffer}], wenn es da ist; Gelerntes daraus steht wie beim Kampf in lern.
+// Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
+// Kosten: nichts je Bild; im Weltkern alle 100 Ticks ein Durchgang über die eigenen Gladiatoren, wächst nicht mit der Welt. Es wird nur gelesen, nie etwas am Spiel geändert.
+// Notausschalter ?lb2=0 (oder ?lb=0): kein Bericht, Anschlagtafel nur Zierde wie vorher.
+(function(root){
+'use strict';
+var AUS=!!(root.location&&/[?&](lb|lb2)=0\b/.test(root.location.search||''));
+var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64;
+function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
+function txt(s,n){return typeof s==='string'&&s.length>0&&s.length<=n}
+function kurz(s){return String(s||'?').slice(0,80)}
+
+// ── Weltkern und Node ──
+function heute(d,a){var h={t:d,ab:0,r:{},hp:{},b:[],m:[],x:[],N:{}};if(a)merke(h,a);return h}
+function merke(h,a){h.r={};h.hp={};for(var id in a.per){var p=a.per[id];if(!p||!p.g||p.g.dead)continue;h.r[id]=kurz(p.g.name);h.hp[id]=p.hp==null?100:Math.round(p.hp)}}
+// Ereignisse seit der letzten Prüfung: Meldungen mit Tick in [h.ab, bis), danach wer fehlt. Alle Wege, auf denen ein Gladiator die Liste verlässt, sind Todesfälle (arena, fremdarena, angriffzug, beastmaster, hundfang).
+function sammle(z,a,h,bis){(a.meld||[]).forEach(function(m){if(!m||!m.ok||!(m.tick>=h.ab&&m.tick<bis)||m.id==null||!a.per[m.id]&&!h.r[m.id])return;
+  if(m.med){if(h.m.length<MAXE){h.m.push([m.id|0,m.tier|0,m.kosten|0]);h.N[m.id]=kurz(m.name)}return}
+  if(m.rk){if(h.b.length<MAXE){h.b.push([m.id|0,1]);h.N[m.id]=kurz(m.name)}return}
+  if(m.arena||m.bm||m.ende||!m.name||!ganz(m.id,1,1e9)||Object.keys(m).some(function(k){return['tick','ok','id','name'].indexOf(k)<0}))return;   // Kauf: genau {tick, ok, id, name}
+  if(h.b.length<MAXE){h.b.push([m.id,0]);h.N[m.id]=kurz(m.name)}});
+ for(var id in h.r)if(!a.per[id]&&h.x.length<MAXE)h.x.push(h.r[id]);
+ merke(h,a);h.ab=bis}
+function training(){return root.AT3TRAINING||null}
+function z10(v){return Math.round(v*10)}
+// Gelerntes eines Gladiators: Körperteile je Eigenschaft zum Mittel zusammengefasst ([pfad, vorher×10, nachher×10, Teile]), sonst Wert für Wert; nur was sich sichtbar bewegt hat
+function lernListe(L){var B={},R=[];(L||[]).forEach(function(e){var pf=String(e[0]),v=+e[1],n=+e[2];if(!(n>v))return;
+  if(pf.indexOf('body:')===0){var k=pf.slice(pf.lastIndexOf('.')+1),b=B[k]||(B[k]=[0,0,0]);b[0]+=v;b[1]+=n;b[2]++}else if(z10(n)>z10(v)&&pf.length<=40)R.push([pf,z10(v),z10(n)])});
+ for(var k in B){var b=B[k],v=z10(b[0]/b[2]),n=z10(b[1]/b[2]);if(n>v)R.push(['body:'+k.slice(0,30),v,n,b[2]])}
+ R.sort(function(x,y){return(y[2]-y[1])-(x[2]-x[1])||(x[0]<y[0]?-1:1)});return R.slice(0,MAXW)}
+function waren(z,t){var L=z.lag&&z.lag.log||[],M={},R=[];L.forEach(function(e){if(e[0]!==t||e[1]!=='ein')return;var x=M[e[2]];if(!x){x=M[e[2]]=[String(e[5]||e[2]).slice(0,40),0,0];R.push(x)}x[1]+=e[3]|0;x[2]+=e[4]|0});return R.slice(0,MAXE)}
+function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[],h:p.h||[],m:p.m,b:p.b,w:waren(z,p.t),x:p.x,f:0};
+ function name(id){if(R.N[id])return;var q=a.per[id];R.N[id]=q&&q.g?kurz(q.g.name):p.N[id]||p.r[id]||'?'}
+ if(E){R.f=E.fehler?1:0;
+  (E.kaempfe||[]).slice(0,MAXK).forEach(function(k){R.k.push([k.a|0,k.b|0,k.nur?1:0,k.sieger|0,k.punkte?1:0]);name(k.a);name(k.b)});
+  Object.keys(E.lern||{}).slice(0,MAXP).forEach(function(id){var L=lernListe(E.lern[id]);if(L.length){R.l.push([+id,L]);name(id)}});
+  (Array.isArray(E.schiessen)?E.schiessen:[]).slice(0,MAXP).forEach(function(s){var n=s&&s.schuesse|0;if(s&&s.pid&&n>0){R.s.push([s.pid|0,n,Math.max(0,Math.min(n,s.treffer|0))]);name(s.pid)}})}
+ else R.f=2;
+ var summe=function(e){return e[1].reduce(function(s,x){return s+x[2]-x[1]},0)};R.l.sort(function(x,y){return summe(y)-summe(x)||x[0]-y[0]});
+ R.h.concat(R.m,R.b).forEach(function(e){name(e[0])});return R}
+// einmal je 100 Ticks; gibt den fertigen Bericht zurück oder null
+function schritt(z){if(AUS||!z)return null;var a=z.gla;if(!a||!a.platz)return null;var d=Math.floor(z.tick/TAG),T=z.trb||(z.trb={h:null,p:null,L:[]}),neu=null;
+ if(!T.h){T.h=heute(d,a);T.h.ab=z.tick;return null}
+ if(T.h.t<d){sammle(z,a,T.h,(T.h.t+1)*TAG);if(T.p)neu=fertig(z,a,T,null);T.p=T.h;T.p.h=null;T.h=heute(d,a);T.h.ab=d*TAG}
+ sammle(z,a,T.h,z.tick);
+ if(T.p){var p=T.p;if(!p.h&&a.hl>=d){p.h=[];for(var id in p.hp){var q=a.per[id];if(!q||p.h.length>=MAXP)continue;var n=q.hp==null?100:Math.round(q.hp);if(n>p.hp[id]||q.ruht)p.h.push([+id,p.hp[id],Math.max(n,0),q.ruht?1:0])}}
+  if(p.h){var G=training(),E=G&&G.letzter?G.letzter(z):null,aus=!G||(G.aus&&G.aus());if(aus)neu=fertig(z,a,T,{});else if(E&&E.tag>=p.t&&!(G.laeuft&&G.laeuft(z)))neu=fertig(z,a,T,E.tag===p.t?E:null)}}
+ return neu}
+function fertig(z,a,T,E){var R=baue(z,a,T.p,E);T.p=null;T.L.push(R);if(T.L.length>MAXL)T.L.splice(0,T.L.length-MAXL);return R}
+function kopie(x){return JSON.parse(JSON.stringify(x))}
+function stand(T){return kopie({v:1,h:T.h,p:T.p,L:T.L})}
+// kaputte Teile fallen allein weg, der Spielstand lädt trotzdem
+function zahlen(L,n,max){return Array.isArray(L)&&L.length<=max&&L.every(function(e){return Array.isArray(e)&&e.length===n&&e.every(function(v){return ganz(v,-1e9,1e9)})})}
+function namen(N){return !!N&&typeof N==='object'&&!Array.isArray(N)&&Object.keys(N).every(function(k){return /^\d+$/.test(k)&&txt(N[k],80)})}
+function worte(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(s){return txt(s,80)})}
+function gutTag(h){return !!h&&ganz(h.t,0,1e9)&&ganz(h.ab,0,1e13)&&namen(h.r)&&namen(h.N)&&!!h.hp&&typeof h.hp==='object'&&Object.keys(h.hp).every(function(k){return /^\d+$/.test(k)&&ganz(h.hp[k],-1e4,1e4)})&&zahlen(h.b,2,MAXE)&&zahlen(h.m,3,MAXE)&&worte(h.x)&&(h.h==null||zahlen(h.h,4,MAXP))}
+function gutBericht(R){return !!R&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&worte(R.x)&&ganz(R.f,0,2)&&
+ Array.isArray(R.w)&&R.w.length<=MAXE&&R.w.every(function(e){return Array.isArray(e)&&e.length===3&&txt(e[0],40)&&ganz(e[1],0,1e9)&&ganz(e[2],0,1e9)})&&
+ Array.isArray(R.l)&&R.l.length<=MAXP&&R.l.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],1,1e9)&&Array.isArray(e[1])&&e[1].length<=MAXW&&e[1].every(function(x){return Array.isArray(x)&&(x.length===3||x.length===4)&&txt(x[0],40)&&ganz(x[1],-1e6,1e6)&&ganz(x[2],-1e6,1e6)&&(x.length===3||ganz(x[3],1,99))})})}
+function ausStand(d){if(!d||typeof d!=='object'||d.v!==1)return null;return{h:gutTag(d.h)?kopie(d.h):null,p:gutTag(d.p)?kopie(d.p):null,L:Array.isArray(d.L)?kopie(d.L.filter(gutBericht).slice(-MAXL)):[]}}
+function daten(z){return{an:!AUS,L:z&&z.trb?kopie(z.trb.L):[]}}
+
+// ── Hauptkern: Karte und Anschlagtafel ──
+var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];
+var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';
+var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function t(k,w,i){var s=TX&&TX[k]!=null?TX[k]:k;if(Array.isArray(s))s=s[(i|0)%s.length];s=String(s);return w?s.replace(/\{(\w+)\}/g,function(m,n){return w[n]!=null?w[n]:m}):s}
+function wertName(pf){var s=TX&&TX.werte&&TX.werte[pf];if(s)return s;s=pf.slice(pf.indexOf(':')+1).replace(/([A-Z])/g,' $1').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}
+function zahl(v){return(v/10).toFixed(1).replace(/\.0$/,'')}
+function lage(R){return R.x.length?'tote':!R.n?'leer':R.l.length||R.k.length||R.s.length?(R.h.some(function(e){return e[3]})?'bett':'training'):'ruhe'}
+function satz(R){return t('kopf.'+lage(R),{n:R.x.length,namen:R.x.join(', ')},Math.imul(R.t+1,7)>>>0)}
+function nm(R,id){return '<button class="lb2n" data-lb2-id="'+(id|0)+'">'+ESC(R.N[id]||'?')+'</button>'}
+function teil(k,inhalt){return inhalt?'<h4>'+ESC(t('teil.'+k))+'</h4>'+inhalt:''}
+function zeile(h){return '<p class="lb2z">'+h+'</p>'}
+function werte(L){return L.map(function(x){return '<span class="lb2w">'+ESC(wertName(x[0]))+' '+zahl(x[1])+' → <b>'+zahl(x[2])+'</b></span>'}).join(' ')}
+function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
+ h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join(''));
+ var l=R.l.map(function(e){var L=e[1];return '<div class="lb2g">'+nm(R,e[0])+'<br>'+werte(L.slice(0,3))+(L.length>3?'<details><summary>'+ESC(t('mehr',{n:L.length-3}))+'</summary>'+werte(L.slice(3))+'</details>':'')+'</div>'}).join('');
+ h+=teil('lern',l||zeile('<span class="leise">'+ESC(t(R.f===1?'lern.fehler':R.f===2?'lern.offen':'lern.nichts'))+'</span>'));
+ h+=teil('kampf',R.k.map(function(k){var s=k[3],v=s===k[0]?k[1]:k[0];return zeile(s?nm(R,s)+' '+ESC(t(k[4]?'kampf.punkte':'kampf.sieg'))+' '+nm(R,v):nm(R,k[0])+' '+ESC(t('kampf.remis'))+' '+nm(R,k[1]))}).join(''));
+ h+=teil('schiessen',R.s.map(function(s){return zeile(nm(R,s[0])+' '+ESC(t(s[2]?'schuss':'schuss.null',{n:s[1],m:s[2]})))}).join(''));
+ h+=teil('medicus',R.m.map(function(m){return zeile(nm(R,m[0])+' '+ESC(t('med',{s:t('med.'+m[1]),g:m[2]})))}).join('')+R.h.map(function(e){return zeile(nm(R,e[0])+' '+ESC(t(e[2]>e[1]?'heil':'heil.nicht',{a:e[1],b:e[2]}))+(e[3]?' '+ESC(t('heil.bett')):''))}).join(''));
+ h+=teil('kauf',R.b.map(function(b){return zeile(nm(R,b[0])+' '+ESC(t(b[1]?'kauf.geholt':'kauf.gekauft')))}).join(''));
+ h+=teil('waren',R.w.map(function(w){return zeile(ESC(t('ware',{m:w[1],n:w[0],g:w[2]})))}).join(''));
+ return h}
+function el(){if(!D)return null;var e=D.querySelector('#ludus4 .lb2karte');if(e)return e;var r=D.querySelector('#ludus4 .l4rahmen');if(!r)return null;
+ e=D.createElement('div');e.className='lb2karte karte';e.hidden=true;e.setAttribute('role','dialog');e.setAttribute('aria-label',t('titel'));r.appendChild(e);e.addEventListener('click',klick);
+ var cv=r.querySelector('canvas'),p=null;if(cv){cv.addEventListener('pointerdown',function(v){p=e.hidden?null:[v.clientX,v.clientY]});cv.addEventListener('pointerup',function(v){if(p&&!e.hidden&&Math.abs(v.clientX-p[0])+Math.abs(v.clientY-p[1])<10)zu();p=null})}   // daneben tippen = weg
+ return e}
+function zu(){var e=D&&D.querySelector('#ludus4 .lb2karte');if(e)e.hidden=true}
+function offen(){var e=D&&D.querySelector('#ludus4 .lb2karte');return !!e&&!e.hidden}
+function huelle(titel,inhalt,fuss){var e=el();if(!e)return false;var a=D.querySelector('#ludus4 .l4rahmen > .l4karte');if(a&&!a.hidden&&L4&&L4.karteZu)L4.karteZu();
+ e.innerHTML='<button class="l4zu" data-lb2="zu" aria-label="Close">×</button><b>'+ESC(titel)+'</b><div class="lb2t">'+inhalt+'</div><p class="lb2f">'+fuss+'</p>';e.hidden=false;e.querySelector('.lb2t').scrollTop=0;return true}
+function zeige(R,vonTafel){if(!TX||!R)return false;var t0=root.performance?root.performance.now():0;
+ var ok=huelle(t('tag',{n:R.t+1}),html(R),(vonTafel?'<button class="knopf klein" data-lb2="tafel">'+ESC(t('zurueck'))+'</button> ':'')+'<button class="knopf klein" data-lb2="zu">'+ESC(t('weg'))+'</button>');
+ if(ok){stat.karten++;if(t0)stat.baueMs=root.performance.now()-t0}return ok}
+function liste(d){ALLE=d&&d.L||[];var h=ALLE.length?ALLE.slice().reverse().map(function(R){return '<button class="lb2a" data-lb2-tag="'+R.t+'"><b>'+ESC(t('tag',{n:R.t+1}))+'</b><br><span class="leise">'+ESC(satz(R))+'</span></button>'}).join(''):'<p class="leise">'+ESC(t('tafel.leer'))+'</p>';
+ return huelle(t('tafel.titel'),h,'<button class="knopf klein" data-lb2="zu">'+ESC(t('weg'))+'</button>')}
+function kern(){var s=root.AT3SPIEL;return s&&s.kern?s.kern():null}
+function tafel(){var K=kern();if(AUS||!TX||!K||!K.berichtDaten)return Promise.resolve(false);stat.tafel++;return K.berichtDaten().then(liste,function(){return liste(null)})}
+function figur(id){var N=root.L4LEUTE,f=N&&N.liste?N.liste().filter(function(x){return +x.id===+id})[0]:null;if(!f)return false;zu();L4.fokus({x:f.x,y:f.fy-(L4.MASS||52)/2});if(N.karte)N.karte(f.id);return true}
+function klick(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-lb2],[data-lb2-id],[data-lb2-tag]'):null;if(!b)return;var d=b.dataset;
+ if(d.lb2==='zu')zu();else if(d.lb2==='tafel')tafel();
+ else if(d.lb2Tag!=null)zeige(ALLE.filter(function(R){return R.t===+d.lb2Tag})[0],true);
+ else if(d.lb2Id!=null&&!figur(d.lb2Id)&&!b.dataset.weg){b.dataset.weg=1;b.insertAdjacentHTML('afterend',' <span class="leise">'+ESC(t('nichtDa'))+'</span>')}}
+// Neuer Bericht: warten, solange der Spieler im Ludus eine andere Karte offen hat oder unter Tage ist; kommt ein neuerer, gilt der
+function unten(){var U=root.L4U;try{return !!(U&&U.offen&&U.offen())}catch(e){return false}}
+function neuer(R){if(AUS||!R)return;WARTE=R;versuche()}
+function versuche(){clearTimeout(UHR);if(!WARTE)return;var a=D.querySelector('#ludus4 .l4rahmen > .l4karte');
+ if(!TX||!a||!a.hidden||unten()||offen()&&D.querySelector('#ludus4 .lb2karte [data-lb2-tag]')){UHR=setTimeout(versuche,700);return}
+ var R=WARTE;WARTE=null;zeige(R,false)}
+
+if(D&&L4&&!AUS){
+ if(root.fetch&&SKRIPT){var basis=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
+  root.fetch(basis+'../sprache/bericht-en.json'+(v?'?v='+v:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j}).catch(function(e){if(root.console)console.warn('LB2 texts:',e)})}
+ var TF=root.L4BODEN&&root.L4BODEN.tafel;
+ if(TF)L4.ort({id:'notice-board',name:'Notice Board',sub:'Daily reports',sign:'Read It and Weep',oeffne:null,platzhalter:false,rect:{x:TF.x-30,y:TF.y-70,w:60,h:70},anker:{x:TF.x,y:TF.y-72},tuer:{x:TF.x,y:TF.y+14}});
+ root.addEventListener('ludus4:tap',function(e){if(!e.detail||e.detail.id!=='notice-board'||!TX||!kern())return;if(e.preventDefault)e.preventDefault();tafel()});   // auch wenn tippen.js (früher geladen) schon seine Namenskarte zeigt: die Liste ersetzt sie
+ root.addEventListener('at3:tagesbericht',function(e){neuer(e.detail)});
+ if(D.head&&!D.getElementById('lb2Css')){var st=D.createElement('style');st.id='lb2Css';
+  st.textContent='#ludus4 .lb2karte{position:absolute;z-index:3;left:8px;right:8px;bottom:8px;max-width:460px;max-height:calc(100% - 60px);box-sizing:border-box;margin:0;display:flex;flex-direction:column;background:var(--papier);border:3px solid var(--rand);box-shadow:inset 0 0 0 3px var(--papier2),0 3px 0 var(--nacht);padding:8px 10px}'+
+   '#ludus4 .lb2karte[hidden]{display:none}#ludus4 .lb2karte>b{padding-right:40px;color:var(--blut)}#ludus4 .lb2karte .l4zu{position:absolute;right:4px;top:4px;font:inherit;font-size:24px;line-height:1;background:none;border:0;color:var(--tinte);min-width:36px;min-height:36px;cursor:pointer}'+
+   '#ludus4 .lb2t{flex:1 1 auto;min-height:0;overflow:auto;margin:4px 0;padding-right:4px;line-height:1.2}#ludus4 .lb2s{margin:2px 0 6px;font-style:italic}#ludus4 .lb2t h4{margin:8px 0 2px;font:inherit;color:var(--blut);border-bottom:1px dotted var(--rand)}'+
+   '#ludus4 .lb2z{margin:2px 0}#ludus4 .lb2g{padding:3px 0;border-bottom:1px dotted var(--papier2)}#ludus4 .lb2w{display:inline-block;margin-right:10px}#ludus4 .lb2t summary{cursor:pointer;min-height:28px;color:var(--tinte2)}'+
+   '#ludus4 .lb2n{font:inherit;background:none;border:0;border-bottom:1px solid var(--rand);padding:4px 0;margin:0;color:var(--tinte);cursor:pointer;text-align:left}#ludus4 .lb2a{display:block;width:100%;font:inherit;text-align:left;background:none;border:0;border-bottom:1px dotted var(--rand);color:var(--tinte);padding:6px 2px;min-height:40px;cursor:pointer}#ludus4 .lb2f{margin:4px 0 0}';
+  D.head.appendChild(st)}}
+
+var API={AUS:AUS,TAG:TAG,MAXL:MAXL,schritt:schritt,stand:stand,ausStand:ausStand,daten:daten,lernListe:lernListe,html:html,satz:satz,lage:lage,wertName:wertName,
+ texte:function(j){if(j)TX=j;return TX},zeige:zeige,tafel:tafel,neuer:neuer,zu:zu,offen:offen,stat:stat};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3BERICHT=API;
+})(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

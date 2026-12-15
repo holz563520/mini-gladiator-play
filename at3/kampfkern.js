@@ -180,6 +180,45 @@ KK.arena=function(w){
 // B4: Gebäudestufen von 1.0 (+3 % Lerntempo je Stufe, data.js) für Training Yard und Armoury; ohne lern unverändert
 KK.lernBau=function(alt,lern){var b={};for(var k in alt)b[k]=alt[k];if(lern)['training','strength','endurance','weapons','archery'].forEach(function(k){if(lern[k])b[k]=Math.max(b[k]|0,1);});return b;};
 
+// ---------- LB1a (LUDUSBAU_FAHRPLAN.md): Übungskämpfe im Trainingskeller ----------
+// Echte 1.0-Kämpfe ohne Bildschirm, je zwei Trainierende, auf isolierten Kopien (AN.build + M.fixedStep wie AN.headlessRun). Übernommen wird nur das Gelernte:
+// a.learning aus learn() im Kampf, dazu das 1.0-Rundum-Training nach dem Kampf (M.applyLearningBonus), mal faktor (Vorschlag 0,5), bis zur Obergrenze (caps).
+// Verletzungen, Blut, Erschöpfung, Ausrüstung, Ruhm und Moral der Kopien verfallen, niemand stirbt. Paare nach 1.0-Kampfwert (barracks.info), Stärkste zuerst;
+// bei ungerader Zahl kämpft der Letzte noch einmal gegen seinen Vordermann, nur er lernt daraus. Spielzufall (MG.s.rng, Math.random) wird danach zurückgesetzt.
+// wunsch {seed, faktor, budget (ms), gs:[{pid, g}], paare (aus dem ersten Aufruf), ab} → {paare:[[pidA, pidB, nurA]], kw:{pid}, ab (nächstes Paar), erg:[…], ms}
+// erg je Paar: {a, b, nur, sieger (pid oder 0), zeit, haengt, lern:{pid:{pfad:[vorher, nachher, obergrenze]}}, caps:{pid: caps, nur wenn dem Original fehlend}}
+KK.uebung=function(w){
+ vorbereiten();var M=G.MG,S=M.s,AN=G.AN,now=function(){return (G.performance||Date).now();},t0=now(),alt={rng:S.rng,battle:S.battle},altZufall=Math.random;
+ var gs=(w&&w.gs)||[],nach={},kw={},f=Math.max(0,Math.min(1,w.faktor==null?.5:+w.faktor)),budget=Math.max(0,w.budget==null?2000:+w.budget),sek=Math.max(5,Math.min(G.AN.TMAX,w.sek==null?KK.UEB_SEK:+w.sek)),erg=[];
+ gs.forEach(function(e){if(e&&e.g)nach[e.pid]=e.g;});
+ try{
+  var paare=w.paare;if(!paare){var L=gs.filter(function(e){return e&&e.g&&!e.g.dead;}).map(function(e){var k=0;try{k=+M.barracks.info(e.g).kw||0;}catch(x){}kw[e.pid]=Math.round(k*10)/10;return {pid:e.pid,kw:k};});
+   L.sort(function(a,b){return b.kw-a.kw||a.pid-b.pid;});paare=[];for(var i=0;i+1<L.length;i+=2)paare.push([L[i].pid,L[i+1].pid,0]);if(L.length>1&&L.length%2)paare.push([L[L.length-1].pid,L[L.length-2].pid,1]);}
+  var ab=Math.max(0,w.ab|0);
+  for(;ab<paare.length;ab++){if(erg.length&&now()-t0>budget)break;erg.push(uebKampf(paare[ab],nach,f,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,AN,sek));}
+  return {paare:paare,kw:kw,ab:ab,erg:erg,ms:Math.round((now()-t0)*10)/10};}
+ finally{Math.random=altZufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];KK.letzteSpec=null;KK.letzteKennung=null;}};
+KK.UEB_SEK=60;
+function uebKampf(p,nach,f,seed,M,S,AN,sek){
+ var ga=nach[p[0]],gb=nach[p[1]],r={a:p[0],b:p[1],nur:p[2]|0,sieger:0,punkte:0,zeit:0,lern:{},caps:{}};if(!ga||!gb)return r;
+ var kop=function(g){g=JSON.parse(JSON.stringify(g));g.enemy=false;return g;},z=seed^0x9e3779b9;
+ S.rng=seed||1;Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ l3Null();M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;
+ var b=AN.build({blue:[{kind:'human',key:'a',g:kop(ga),row:'front'}],red:[{kind:'human',key:'b',g:kop(gb),row:'front'}],title:'Training',small:true});KK.letzteSpec=null;KK.letzteKennung=null;
+ S.battle=b;var out=null,hoer=function(o){out=o;};AN.listeners.push(hoer);
+ var dt=1/60,limit=Math.ceil(sek/dt),n=0;while(S.battle&&!out&&n<limit){M.fixedStep(dt);n++;}
+ if(!out){out=AN.outcome(b,-1);r.ende=1;}var hi=AN.listeners.indexOf(hoer);if(hi>=0)AN.listeners.splice(hi,1);S.battle=null;
+ var hp=function(t){var u=out.units.filter(function(u){return u.team===t;})[0];return u&&!u.dead&&!u.down?+u.health||0:-1;};
+ r.sieger=out.winner===0?p[0]:out.winner===1?p[1]:hp(0)>hp(1)+.5?p[0]:hp(1)>hp(0)+.5?p[1]:0;r.punkte=out.winner!==0&&out.winner!==1?1:0;r.zeit=out.time;
+ b.actors.forEach(function(a){var pid=a.unitKey==='a'?p[0]:a.unitKey==='b'?p[1]:null;if(pid==null||(r.nur&&pid!==p[0]))return;
+  try{M.applyLearningBonus(a);}catch(x){}
+  var orig=nach[pid],L=a.learning||{},cp=a.g.caps||{},o={},da=false;if(!orig)return;
+  for(var pfad in L){var m=+L[pfad];if(!(m>0)||pfad==='stats:morale')continue;var i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v,c;
+   try{v=M.learningValue(orig,gr,k);c=gr==='body'?(cp.body&&cp.body[k.split('.')[0]]||{})[k.split('.')[1]]:(cp[gr]||{})[k];}catch(x){continue;}
+   if(!Number.isFinite(v)||!(c>0))continue;var neu=Math.min(c,v+f*m);if(neu>v){o[pfad]=[v,neu,c];da=true;}}
+  if(da)r.lern[pid]=o;if(!orig.caps&&a.g.caps)r.caps[pid]=JSON.parse(JSON.stringify(a.g.caps));});
+ return r;}
+
 // ---------- G9d3: tägliche Heilung wie 1.0 (Thomas 17.11.2026: „Heilen wie 1.0“) ----------
 // Ruft den unveränderten Tageswechsel aus data.js (KK.tagRoh, siehe KK.lade) für die übergebenen Gladiatoren auf. Was der Tageswechsel sonst noch anfasst
 // (Markt, Sponsor, Verkäufe, Haushalt), ist für diese Dauer abgeschaltet und wird danach zurückgesetzt. Spital (hospital 1) nur mit fertiger Infirmary (w.spital, B4), keine Behandlung.
@@ -311,7 +350,7 @@ if(imWorker){
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
-  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:null;if(!f)return;
+  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
  var res=[];try{res=G.performance.getEntriesByType('resource');}catch(e){}
