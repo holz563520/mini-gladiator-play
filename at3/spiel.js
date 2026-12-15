@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='c4d84de8', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='ac7a2ebe', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -629,7 +629,10 @@ function mpStand(){return MP_O?MP_O.stand():MP_STAND}
 // wenn einer steht. Wie vorher: ?park=1, ?lb4=0, ?lb=0 oder ohne Spielfeld (?ludus4=0). Nur Schalter im Hauptkern, nichts je Bild.
 var LB4=!/[?&](park=1|lb4?=0|ludus4=0)\b/.test(location.search);
 function hatPark(){var A=GLAD&&GLAD.arena,P=window.AT3PARKSUI&&AT3PARKSUI.liste&&AT3PARKSUI.liste();return!!(A&&A.platz||KB_M&&KB_M.stufe>=1||LUP_M&&LUP_M.stufe>=1||WAREN&&WAREN.lager&&WAREN.lager.length||P&&P.n&&P.n.length>1)}
-function mpLudus(){var h=mpPark0()[0];if(!LB4||!h)return null;return{x:h.x,y:h.y,oeffne:function(){var e=$('ludus4');if(e)try{e.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){e.scrollIntoView()}}}}
+// LB6 Ludus auf der Weltkarte (ludusplatz.js im Bildkern, weltkarte.js ludus): großes vorgezeichnetes Bild am Startplatz, Antippen zeigt das Spielfeld. ?lb6=0 aus.
+var LB6=LB4&&!/[?&]lb6?=0\b/.test(location.search);
+function lb6Melden(){if(!LB6||!KARTE||!KARTE.ludus)return;var g=GLAD;KARTE.ludus(g&&g.platz&&g.markt?{x:g.markt[0],y:g.markt[1],flach:!hatPark()}:null)}
+function mpLudus(){var h=mpPark0()[0];if(!LB4||!h)return null;var lp=LB6&&KARTE&&KARTE.ludusPlatz&&KARTE.ludusPlatz();if(lp)h={x:lp.x+lp.w/2,y:lp.y+lp.d/2};return{x:h.x,y:h.y,oeffne:function(){var e=$('ludus4');if(e)try{e.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){e.scrollIntoView()}}}}
 function mpLeiste(){var L=mpParks();if(!LB4)return L;if(!hatPark())return[];return L.length>1?L:L.map(function(p){return{id:p.id,x:p.x,y:p.y,stand:'still'}})}
 function mpParks(){if(window.AT3PARKSUI&&!PRK_AUS){var pk=AT3PARKSUI.parks();if(pk)return pk}return mpPark0()}      // N18a: mehrere Parks aus parks-ui.js
 function mpPark0(){var g=GLAD,A=g&&g.arena;if(A&&A.platz&&A.x!=null)return[{id:'0',x:A.x+.5,y:A.y+.5,stand:'arena'}];if(g&&g.platz&&g.markt)return[{id:'0',x:g.markt[0]+.5,y:g.markt[1]+.5,stand:'markt'}];
@@ -665,7 +668,7 @@ function karteStarten(w){sb5Layout();ruhmStand(w.daten&&w.daten.kern);      // S
   beiBesucher:function(k){if(BAUW&&!fpAn)return false;besucherKarte(k);return true},      // AR2b: Zuschauer antippen
   beiBesFehlt:function(){besucherPflegen()},
   beiPostenLeben:function(){postenLebenLaden()},beiPostenFehlt:function(){postenPflegen()},      // N8b: Arbeiter der Außenposten
-  beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
+  beiFest:function(e){if(BAUW&&!fpAn)return false;return festKarte(e)},beiLudus:function(){var L=mpLudus();if(!L||BAUW||fpAn)return false;window.AT3SPIEL.angetippt='ludus';L.oeffne();return true},      // LB6: Ludusbild antippen → Spielfeld      // G9d3: Leiche      // G9c1: Marktstand antippen, G9d2: Arena
   beiFeld:function(f){window.AT3SPIEL.feld=f;if(BAUW&&BAUWZ[BAUW].form==='tipp'&&!fpAn){if(BAUW==='bruecke'){if(BRW)BRW.tipp(f)}else if(BAUW==='pfadFuss'||BAUW==='pfadKarren')pfadTipp(f);else if(BAUW==='versetzen')gesTipp(f);else if(ATT_WZ[BAUW])attTipp(f);else if(BAUW==='lupanar')lupTipp(f);else bauTipp(f);return}if(f&&f.bau){bauFeld(f);return}if(f&&f.obj){objektKarte(f.obj.id,f.obj.ersatz);if(f.obj.rast)haltZeile(f.obj);if(f.hafen)hafenZeile(f.hafen);if(f.bio==null)return}else if(f&&f.stadt)stadtKarte(f.stadt,f.haus,f.hafen);else if(f)window.AT3SPIEL.angetippt=null;      // N7b2: Feld in einem Ort → Stadtkarte
    $('weltInfo').textContent=f&&f.bio!=null?t('welt.feld',{b:t('welt.bio.'+f.bio),w:f.bweg?', '+t('welt.bweg.'+f.bweg[0])+(f.bweg[1]<3?' ('+t('bau.zustand.'+f.bweg[1])+')':''):f.weg?', '+t('welt.weg.'+f.weg):'',h:f.hoehe,x:f.x,y:f.y}):t('welt.leer')}});
  if(mess.objekteMs)KARTE.natur(geladen.objekte);      // G4b: Naturbilder an den Bildkern (sonst, sobald die Objekte geladen sind)
@@ -1069,7 +1072,7 @@ function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console
 function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
  angMeld();hzMeld();faMeld();tuMeld();fwMeld();      // B19      // N18c4      // N18c5      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
-  .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
+  .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);lb6Melden();      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
  if(GLAD&&GLAD.bauhuette&&!PT_O&&!PT_L&&!PT_AUS&&(!LB4||hatPark()))ptLaden().catch(function(e){console.warn('Plan Table:',e)});if(GLAD&&GLAD.bauhuette)sb8Pruef();      // N12f2c: Bauhütte steht → Plantisch laden
  // G9d3 Heilung wie 1.0: neuer Spieltag → alle Lebenden im Kampfkern heilen (KA.heile, Tageswechsel aus data.js), Ergebnis mit glaHeil zurück. Einmal je Spieltag.
  var h=GLAD&&GLAD.heil;if(h&&heilWarte!==h.tag){heilWarte=h.tag;

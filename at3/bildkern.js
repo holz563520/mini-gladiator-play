@@ -67,11 +67,12 @@ function gelAuf(b,k){var a=GEL.size?GEL.get(k):null;if(a&&self.AT3GELM)self.AT3G
 function beiGel(d){if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.location.search);
  if(d.leer){GEL.forEach(function(a,k){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}});GEL.clear()}
  (d.stuecke||[]).forEach(function(e){var k=e[0],b=st.get(k);if(!e[1]){GEL.delete(k);return}GEL.set(k,e[1]);
-  if(b){self.AT3GELM.ausPack(e[1],b);if(OFL)OFL.flachen(b,(k/8192)|0,k%8192);b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
+  if(b){self.AT3GELM.ausPack(e[1],b);if(OFL)OFL.flachen(b,(k/8192)|0,k%8192);ludFlach(b,(k/8192)|0,k%8192);b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
  weiter()}
 function bauFrei(X,Y){return BAUB.frei(holeBau,X,Y)}
 // N7a2a: Natur frei = nicht gebaut und nicht in einer Ortsfläche
-function natFrei(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
+function natFrei0(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
+function natFrei(){var f=natFrei0(),L=typeof LUD!=='undefined'&&LUD&&LUD.lage()?LUD:null;return!L?f:f?function(X,Y){return L.frei(X,Y)&&f(X,Y)}:L.frei}   // LB6: auf dem Ludus keine Natur (Antippen, First Person)
 function bauHat(k){var a=BAU.get(k);if(!a)return false;for(var i=0;i<4096;i++)if(a[i])return true;return false}
 function ofl(){if(!N7A2||OFL===false)return null;if(OFL)return OFL;try{if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);importScripts('ortsflaeche.js'+self.location.search,'ortsbaustelle.js'+self.location.search,'orte.js'+self.location.search,'aussenposten.js'+self.location.search);
   OFL=self.AT3ORTSFLAECHE.neu(G,BB);OFL.postenAn(N7A2C);if(OFL.zeitGroesse)OFL.zeitGroesse(function(k){return EP&&GRT?GRT[k]:0});   // N7c2
@@ -257,7 +258,7 @@ function BA(offen){return BBILD?{M:BAUB,hole:holeBau,BILD:BBILD,offen:offen&&off
 // Nächstes fehlendes Stück im Fenster rechnen, dann dem Hauptkern die Kurzauskunft schicken. Immer nur eins je Durchlauf (Bildanfragen kommen dazwischen dran).
 function arbeit(){laeuft=false;if(!A||kx<0)return;
  for(var i=0;i<ORDNUNG.length;i++){var cx=um(kx+ORDNUNG[i][0]),cy=ky+ORDNUNG[i][1];if(cy<0||cy>=SY)continue;var k=cx*8192+cy;if(st.has(k))continue;
-  var t=performance.now(),b=G.ausschnitt(A,cx,cy,lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:cx,cy:cy,daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,cx,cy);st.set(k,b);stUs+=(performance.now()-t)*1000;stN++;
+  var t=performance.now(),b=G.ausschnitt(A,cx,cy,lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:cx,cy:cy,daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,cx,cy);ludFlach(b,cx,cy);st.set(k,b);stUs+=(performance.now()-t)*1000;stN++;
   var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:cx,cy:cy,mm:q.mm,hg:q.hg,stUs:stUs/stN},[q.mm.buffer,q.hg.buffer]);weiter();return}}
 function weiter(){if(!laeuft){laeuft=true;setTimeout(arbeit,0)}}
 // N7d1 (28.11.2026): Straßenbeläge je Rang und Biom. Das Straßennetz (strassen.js, N5d) entsteht nach jeder neuen Welt in Zeitanteilen (BEL_MS), daraus einmal die
@@ -307,6 +308,26 @@ function rastAn(){var J=A&&A._n5d;if(!N7E1||!BB.rast||!J||!J.fertig||J.seed!==se
  RP=self.AT3RAST.neu({G:G,A:A,J:J,HALT:self.AT3STRASSEN.HALT,seed:seed,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,kartei:RPK.hole,ZEICHEN:self.AT3_64.ZEICHEN,faehre:N7D2B?self.AT3FAEHRE:null});BB.rast(RP)}
 function rastLaden(){if(!RP||!RPK||!RPK.wuensche())return;if(RPL){RPN=true;return}RPL=true;var g=gen;
  RPK.laden().then(function(){RPL=false;if(g===gen&&RP){var L=RP.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}if(RPN){RPN=false;rastLaden()}})}
+// LB6 (15.12.2026): der eigene Ludus als ein großes vorgezeichnetes Bild am Startplatz (ludusplatz.js), eingebunden wie die Rastplätze: hängt sich in dieselbe
+// Liste des Bodenbilds (BB.rast bekommt Rastplätze und Ludus zusammen), eigener kleiner Kartei-Lader (1 MB), bis das Bild da ist, steht das Ersatzbild.
+// Die Karte schickt Startplatz und feste Objekte („ludus“), der Bildkern sucht die Lage, ebnet für die Ansicht ein (nur ohne alten Park) und meldet sie zurück.
+// Notausschalter ?lb6=0 (und ?lb=0).
+var LB6=!/[?&](lb6?=0|lb=0)\b/.test(self.location.search),LUD=null,LUDW=null,LUDK=null,LUDL=false,LRP=null,LBR=BB.rast;
+if(LB6&&LBR)BB.rast=function(R){LRP=R||null;return ludKombi()};
+function ludKombi(){var L=LUD&&LUD.lage()?LUD:null;if(!L||!LRP)return LBR(L||LRP);
+ return LBR({frei:function(X,Y){return L.frei(X,Y)&&LRP.frei(X,Y)},sammeln:function(x0,y0,n,lod,E,aus,ok){return LRP.sammeln(x0,y0,n,lod,E,aus,ok)+L.sammeln(x0,y0,n,lod,E,aus,ok)}})}
+function ludFlach(b,cx,cy){return LUD?LUD.flachen(b,cx,cy):false}
+function ludusAn(){if(!LB6||!LBR||!LUDW||LUDW.fertig||!A||!F||LUDW.gen!==gen)return;
+ for(var cy=(LUDW.my-48)>>6;cy<=(LUDW.my+30)>>6;cy++)for(var cx=Math.floor((LUDW.mx-40)/64);cx<=Math.floor((LUDW.mx+40)/64);cx++)if(cy>=0&&cy<BB.SY&&!hole(cx,cy))return;   // erst, wenn die Kartenstücke um den Startplatz da sind (nichts eigens rechnen)
+ LUDW.fertig=true;var Q=self.location.search;
+ if(!LUD){try{if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+Q);if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q)}catch(x){LB6=false;return}
+  if(!LUDK)LUDK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576,{liste:bkListe()});
+  LUD=self.AT3LUDUSPLATZ.neu({WX:BB.WX,MEER:BB.MEER,LS:BB.LS,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,bauFrei:function(X,Y){return!BAU.size||bauFrei(X,Y)},kartei:LUDK.hole,ZEICHEN:self.AT3_64.ZEICHEN,malbild:self.AT3RAST.malbild,halb:self.AT3RAST.halb})}
+ var r=LUD.setze(LUDW);if(!r)return;RPS.clear();ludKombi();
+ r.stuecke.forEach(function(k){var b=st.get(k);if(b&&LUD.flachen(b,(k/8192)|0,k%8192)){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
+ self.postMessage({art:'ludus',gen:gen,x:r.x,y:r.y,w:r.w,d:r.d,h:r.h,stand:LUD.stand()});self.postMessage({art:'ortNeu',gen:gen,stuecke:r.stuecke,rast:true});ludusLaden()}
+function ludusLaden(){if(!LUD||!LUDK||LUDL)return;if(!LUD.stand().echt)LUDK.hole(self.AT3LUDUSPLATZ.ID);if(!LUDK.wuensche())return;LUDL=true;var g=gen;
+ LUDK.laden().then(function(){LUDL=false;if(g===gen&&LUD){var L=LUD.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}})}
 // N7h1 Weltansicht schärfer (27.11.2026): Wunschliste der scharfen Fernbilder vom Hauptkern (nur wenn der Blick ruht, Bildmitte zuerst). Immer nur ein Auftrag
 // in Arbeit, je Durchlauf höchstens SCH_MS Rechenzeit, dazwischen kommen grobe Bilder und Kartenstücke dran. Eine neue Liste verwirft alles, was nicht mehr
 // darauf steht (auch den laufenden Auftrag). Fertige Bilder gehen als „scharf“ an den Hauptkern, der sie merkt und einblendet. Notausschalter ?n7h=0 (Hauptkern).
@@ -405,7 +426,7 @@ function fp(d,m,t){if(!FPA){importScripts('brueckefp.js'+self.location.search,'f
  var L=FPA.stuecke(BB,d.ox,d.oy),mx=L[0][0]+((L[L.length-1][0]-L[0][0]+SX)%SX>>1),my=(L[0][1]+L[L.length-1][1])>>1,neu=0;kx=um(mx);ky=my;
  st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});
  ortsBedarf();
- L.forEach(function(c){var k=um(c[0])*8192+c[1];if(st.has(k))return;var b=G.ausschnitt(A,c[0],c[1],lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:c[0],cy:c[1],daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,um(c[0]),c[1]);st.set(k,b);neu++});
+ L.forEach(function(c){var k=um(c[0])*8192+c[1];if(st.has(k))return;var b=G.ausschnitt(A,c[0],c[1],lager.pop()||new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:c[0],cy:c[1],daten:b});b._s=null;gelAuf(b,k);if(OFL)OFL.flachen(b,um(c[0]),c[1]);ludFlach(b,um(c[0]),c[1]);st.set(k,b);neu++});
  var sp=new Uint8Array(NAT.ARTEN.length);(d.sperr||[]).forEach(function(id){var i=NAT.ARTEN.indexOf(id);if(i>=0)sp[i]=1});
  var RA=rastFp(d.ox,d.oy),nf=natFrei();if(RA){var nf0=nf;nf=function(X,Y){return RP.frei(X,Y)&&(!nf0||nf0(X,Y))}}   // N7e2c: auf dem Platz keine Natur (wie im Bodenbild)
  var w=FPA.bauen(BB,NAT,hole,seed,d.ox,d.oy,sp,F,nf,BAU.size?{hole:holeBau,BODEN:BAUB.BODEN,PUNKT:BAUB.PUNKT,DACHF:dachF()}:null,anl(d.anl),kuli(),RA,BRU.size||bruStadt()?holeBruAlle:null,hbFp(d.bh));thFp(w,d.th);m.welt=w;FPL={ox:w.ox,oy:w.oy};if(w.kulisse)w.orte=fpOrte(w);m.arten=w.artenX?NAT.ARTEN.concat(w.artenX):NAT.ARTEN;m.neu=neu;m.us=(performance.now()-t)*1000;self.postMessage(m,FPA.puffer(w));weiter()}
@@ -440,7 +461,7 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
- else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';   // N8b
+ else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';if(LB6&&LBR){LUD=null;LUDW=null;ludKombi()}   // N8b
 A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
@@ -452,9 +473,9 @@ A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=nul
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
      var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});weiter()}}}           // G5b: Bau-Kartenstücke (dünn)
  else if(d.art==='strRang'){if(d.gen===gen)srMeldung(d)}   // N15d3
- else if(d.art==='bild'){rastAn();var t=performance.now();if(d.lod>=BB.STUFEN&&d.lod<=FB.MINI_BIS&&A&&F)miniAn();if(d.lod>=BB.STUFEN&&A&&F)groeAn();var r=d.gen!==gen||!F?null:d.lod>=BB.STUFEN?(A?FB.kachel(G,A,seed,d.x0,d.y0,d.lod,F,d.lod>=FB.U_AB?ueb():null,reiche()):null):BB.bild(hole,d.x0,d.y0,d.lod,F,NBILD?{N:NAT,seed:seed,BILD:NBILD}:null,BA(d.offen),OFL?OFL.fuerBild(d.x0,d.y0,BB.TEIL<<d.lod,d.lod,F):null),m={art:'bild',gen:d.gen,nv:d.nv,key:d.key,x0:d.x0,y0:d.y0,lod:d.lod};
+ else if(d.art==='bild'){rastAn();ludusAn();var t=performance.now();if(d.lod>=BB.STUFEN&&d.lod<=FB.MINI_BIS&&A&&F)miniAn();if(d.lod>=BB.STUFEN&&A&&F)groeAn();var r=d.gen!==gen||!F?null:d.lod>=BB.STUFEN?(A?FB.kachel(G,A,seed,d.x0,d.y0,d.lod,F,d.lod>=FB.U_AB?ueb():null,reiche()):null):BB.bild(hole,d.x0,d.y0,d.lod,F,NBILD?{N:NAT,seed:seed,BILD:NBILD}:null,BA(d.offen),OFL?OFL.fuerBild(d.x0,d.y0,BB.TEIL<<d.lod,d.lod,F):null),m={art:'bild',gen:d.gen,nv:d.nv,key:d.key,x0:d.x0,y0:d.y0,lod:d.lod};
   if(!r){m.fehlt=true;self.postMessage(m);return}
-  m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.rast=r.rast||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();rastLaden();
+  m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.rast=r.rast||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();rastLaden();ludusLaden();
   if(BMP)createImageBitmap(new ImageData(new Uint8ClampedArray(r.px.buffer),r.w,r.h)).then(function(b){m.bmp=b;self.postMessage(m,[b])},function(){BMP=false;m.buf=r.px;self.postMessage(m,[r.px.buffer])});
   else{m.buf=r.px;self.postMessage(m,[r.px.buffer])}}
  else if(d.art==='feld'){var fd=BB.feld(hole,d.px,d.py),ob=NBILD&&A?NAT.treffer(hole,d.px,d.py,seed,NBILD,BB.sicht,fd&&fd.xu,fd&&fd.y,natFrei()):null;
@@ -467,6 +488,7 @@ A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=nul
   if(N7E1&&fd&&fd.x!=null&&!fd.bau){rastAn();if(RP){var rt=RP.treffer(d.px,d.py,fd.xu,fd.y);if(rt&&(!ob||ob.tief==null&&rt.tief>=ob.x+ob.y))ob=rt}}   // N7e1: Rastplatz vor der Natur?
   if(fd&&ob)fd.obj=ob;else if(ob)fd={obj:ob};
   self.postMessage({art:'feld',id:d.id,feld:fd})}
+ else if(d.art==='ludus'){if(d.gen===gen){LUDW=d;ludusAn()}}   // LB6: Startplatz und feste Objekte für das Ludusbild
  else if(d.art==='spieltag')spieltag(d.tag);   // N7c2
  else if(d.art==='scharf')scharfListe(d);   // N7h1
  else if(d.art==='gscharf')gscharf(d);   // N7h3

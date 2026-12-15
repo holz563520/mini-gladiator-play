@@ -2,7 +2,7 @@
  "format": "at3-kartei",
  "version": 1,
  "palette": "A",
- "typMax": 44275,
+ "typMax": 44276,
  "objekte": [
   {
    "id": "apotheke-nord",
@@ -82020,6 +82020,15 @@
    "name": "Pellucar Banner Blank I",
    "status": "uebernommen",
    "datei": "obj/hauptstadt-pellucar-banner-ohne-i.json"
+  },
+  {
+   "id": "ludus-welt",
+   "version": 2,
+   "typ": 44276,
+   "kat": "anlage",
+   "name": "Your Ludus",
+   "status": "uebernommen",
+   "datei": "obj/ludus-welt.json"
   }
  ]
 }

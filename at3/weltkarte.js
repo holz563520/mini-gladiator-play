@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='c4d84de8', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='ac7a2ebe', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -102,6 +102,7 @@ function starten(o){
    if(!TW_AUS){var twe={gen:gen,seed:seed,buf:d.buf.slice()};if(TWELT)TWELT.welt(twe);else TW_ERDE=twe}   // T2: eigene Kopie der Erde für den Tierkern
    bk.postMessage({art:'welt',gen:gen,seed:seed,buf:d.buf},[d.buf.buffer]);if(o.strassenRang)strRang(o.strassenRang());   // N15d3: bekannte Abweichungen gleich mit
    if(spTag>0)bk.postMessage({art:'spieltag',tag:spTag});   // N7c2: Spieltag nach neuer Welt wieder melden
+   LUD=null;LUDS='';ludusSenden();   // LB6
    if(hatKam)blick();else if(o.waehlen){if(o.beiErde)o.beiErde()}else bk.postMessage({art:'start'});plan()}
   else if(d.art==='wsStueck')kern.wsZurueck(d.buf)}
  // N4c1: Knopf „Realms“: Bildkern umschalten, Fernbilder und Globus verwerfen (unterwegs mit alter NV fliegen weg), Nahbilder bleiben
@@ -142,6 +143,7 @@ function starten(o){
   else if(d.art==='ortNeu'){if(d.baustelle)M.baustelle=(M.baustelle|0)+1;if(d.k!=null){if(SLEB)SLEB.ortNeu(d);else{SLON.push({k:d.k,name:d.name,stuecke:d.stuecke});if(SLON.length>32)SLON.shift()}}      // LW6: neuer Stadtplan → stadtleben.js   // N7c3: Bauschritt eines Orts (Messfeld, Tests)
    if(d.sbru)sbruDa(d.sbru);if(d.fpNeu&&window.AT3FP&&window.AT3FP.zustand().an)window.AT3FP.bauNeu();var S=new Set(d.stuecke||[]);   // N7b3: Stadtplan im First-Person-Ausschnitt angekommenS.forEach(function(k){stV.set(k,++BV)});   // N7a2a: Ortsfläche eingeebnet (oder Park gewinnt): Bilder dieser Stücke neu holen
    bilder.forEach(function(b,key){if(b.lod<STUFEN&&S.has(stk(b.x0,b.y0)))altB.add(key)});if(d.karteiB!=null){M.kartei=d.kartei;M.karteiB=d.karteiB;M.ortEMs=d.eMs}if(d.posten!=null){M.posten=d.posten;M.postenListen=d.postenListen;M.postenMs=d.postenMs}if(d.hausB!=null){M.haeuser=d.haeuser;M.hausB=d.hausB;M.hausMs=d.hausMs;M.listeMs=d.listeMs;M.hausPausen=d.hausPausen;M.listen=d.listen;M.halbN=d.halbN;M.halbB=d.halbB;M.halbMs=d.halbMs;M.fernN=d.fernN;M.fernB=d.fernB;M.fernMs=d.fernMs}if(d.name){M.orte=(M.orte||0)+1;M.ortMs=d.ms;if(d.ms>(M.ortMaxMs||0))M.ortMaxMs=d.ms;if(d.ersatz)M.ortErsatz=(M.ortErsatz||0)+1}plan()}
+  else if(d.art==='ludus'){if(d.gen!==gen)return;LUD={x:d.x,y:d.y,w:d.w,d:d.d,h:d.h};M.ludus=d.stand;if(o.beiLudusPlatz)o.beiLudusPlatz(LUD);plan()}   // LB6: Lage des Ludusbilds
   else if(d.art==='postenLeben'){if(d.gen!==gen)return;postenLeben(d)}   // N8b: Wege der Postenarbeiter im Fenster
   else if(d.art==='start'){if(d.platz&&!hatKam){cam.x=umX(d.platz.x+.5);cam.y=halteY(d.platz.y+.5);hatKam=true;M.startOrt=d.platz.ort;blick();plan()}}
   else if(d.art==='scharf')schNeu(d);   // N7h1
@@ -840,9 +842,17 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // ── G9c1 feste Einzelobjekte (heute nur der Marktstand am Startplatz): Liste vom Spiel, Bild aus der Kartei einmal vorgezeichnet (Ersatzbild grauer Block),
  // gezeichnet nur, wenn im Bild; Antippen wie bei den Personen. Keine eigene Rechenarbeit je Bild außer Lage und Kopieren. ──
  var FEST=[], FBILD={}, FOBJ=null;
- function festSetzen(L){FEST=(L||[]).map(function(e){return{art:e.art,x:e.x,y:e.y,info:e.info||null,r:e.r|0,anl:!!e.anl}}).sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});FRAS=null;if(cam&&cam.lod<STUFEN&&!glob)plan()}      // AR1c1: hinten zuerst; große Anlage nach ihrer Mitte (Häuschen hinter dem Ring liegen darunter)
+ function festSetzen(L){FEST=(L||[]).map(function(e){return{art:e.art,x:e.x,y:e.y,info:e.info||null,r:e.r|0,anl:!!e.anl}}).sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});FRAS=null;ludusSenden();if(cam&&cam.lod<STUFEN&&!glob)plan()}      // AR1c1: hinten zuerst; große Anlage nach ihrer Mitte (Häuschen hinter dem Ring liegen darunter)
  // AR4: sehr große Bilder (Great Amphitheatre, 2109 × 1237) in Streifen zu 64 Zeilen vorzeichnen, ein Streifen je Zeitscheibe (Regel 20: große Bilder in kleinen Schritten);
  // bis das Bild fertig ist, zeigt die Karte das Ersatzbild. festNeu(art): ein Objekt kam nachträglich (spiel.js spaetObjekt), sein Bild neu holen.
+ // ── LB6 Ludus auf der Weltkarte (ludusplatz.js im Bildkern): Das Spiel nennt den Startplatz (ludus({x, y, flach}) oder null), die Karte schickt ihn mit den
+ // Flächen der festen Objekte an den Bildkern; der sucht die Lage, backt das Bild ins Bodenbild und meldet die Lage zurück (LUD). Antippen der Grundfläche
+ // oder der Gebäude darüber ruft o.beiLudus. Nichts je Bild außer dem Vergleich beim Antippen. ──
+ var LUDQ=null, LUD=null, LUDS='';
+ function ludusSenden(){if(!bk||gen<0||!LUDQ)return;var sp=[];FEST.forEach(function(e){var ob=FOBJ&&FOBJ[e.art],fl=ob&&ob.karte&&ob.karte.flaeche,w=fl?fl.w|0:1,h=fl?fl.h|0:1;if(e.art==='leiche')return;sp.push(e.anl?[e.x-(w>>1),e.y-(h>>1),w,h]:[e.x,e.y,w,h])});
+  var m={art:'ludus',gen:gen,mx:LUDQ.x|0,my:LUDQ.y|0,flach:!!LUDQ.flach,sperr:sp},k=JSON.stringify(m);if(k===LUDS)return;LUDS=k;bk.postMessage(m)}
+ function ludusBei(cx,cy){if(!LUD||glob||cam.lod>=STUFEN)return false;var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),Z=zf(),PX=(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,PY=(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z;
+  for(var hh=0;hh<=40;hh+=20){var py=PY+LUD.h*8+hh,u=(PX/32+py/16)/2,v=(py/16-PX/32)/2,i=u-LUD.x;i-=Math.round(i/WX)*WX;if(i>=0&&i<LUD.w&&v>=LUD.y&&v<LUD.y+LUD.d)return true}return false}
  var FGROSS=600000, FBAU={};
  function festGross(k,b){if(FBAU[k])return;FBAU[k]=1;var c=document.createElement('canvas');c.width=b.w;c.height=b.h;var x2=c.getContext('2d'),y=0;M.festVorMs[k]=0;
   (function teil(){var t0=performance.now(),h=Math.min(Math.max(16,Math.floor(131072/b.w)),64,b.h-y);/* N12j2: Streifenhöhe nach Bildbreite, höchstens 128 K Bildpunkte je Schritt */x2.drawImage(S.zuCanvas({w:b.w,h:h,z:b.z.slice(y,y+h)},S.PALETTE),0,y);y+=h;var ms=performance.now()-t0;if(ms>M.festVorMs[k])M.festVorMs[k]=ms;
@@ -1084,6 +1094,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(RENNH&&o.beiRennhund&&!WZ_AKTIV()){var rh=RENNH.bei(RHAPI,cx,cy);if(rh&&o.beiRennhund(rh)!==false)return}      // N12k2c1      // N10c2b1: eigener Hund → Hundekarte
   if(o.beiWild&&!WZ_AKTIV()){var wt=wildBei(cx,cy);if(wt&&o.beiWild(wt)!==false)return}      // T1b: Wildtier → Tierprofil
   if(o.beiFest&&!WZ_AKTIV()){var fe=festBei(cx,cy);if(fe&&o.beiFest(fe)!==false)return}      // G9c1: Marktstand
+  if(o.beiLudus&&!WZ_AKTIV()&&ludusBei(cx,cy)&&o.beiLudus(LUD)!==false)return;      // LB6: Ludusbild → Spielfeld
   feldBei(cx,cy).then(function(fd){var r=fd&&fd.bau&&fd.bau.raum;                              // G5b: Gebäude antippen schaltet in 1× sein Dach auf/zu (wie 2.0)
    if(r&&cam.lod===0&&!WZ_AKTIV()){if(fest.has(r))fest.delete(r);else fest.add(r);if(fd)fd.dachOffen=fest.has(r);plan()}
    if(o.beiFeld)o.beiFeld(fd)})}
@@ -1157,6 +1168,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
        // AR2c1: für First Person (AR2c2)
   besucherListe:function(){var L=[];BESU.forEach(function(e,id){L.push({id:id,st:e.st,typ:e.typ,sitz:e.sitz,pr:e.pr,sp:e.sp,sx:e.sx,sy:e.sy,sitzt:!!e.sitzt,bild:BFIG.has(e.typ)})});return L},figurBlaetter:figurBlaetter,figurVergessen:figurVergessen,figurTest:function(){var L=[];FIG.forEach(function(f){L.push(f.c)});if(FLAST)L.push(FLAST.c);return L},figurHat:function(id,gv){var f=FIG.get(id);GV[id]=gv;return !!f&&(gv==null||f.gv===gv)},nahStufe:nahStufe,nahLastFehlt:function(st){return st===4?!FN4LAST:!FNLAST},nah4Test:function(){var L=[];FN4.forEach(function(f){L.push(f.c)});if(FN4LAST)L.push(FN4LAST.c);return L},nahHat:function(id,gv){var f=(nahStufe()===4?FN4:FN).get(id);return !!f&&(gv==null||f.gv===gv)},nahSichtbar:function(){var L=[];PER.forEach(function(e,id){if(e.sx!=null&&e.sx>-1e8)L.push(id)});return L},nahTest:function(){var L=[];FN.forEach(function(f){L.push(f.c)});if(FNLAST)L.push(FNLAST.c);return L},tiere:tiere,wild:wild,wildListe:function(){return WILD.map(function(e){var B=e.sx>-1e8?wildBild(e):null;return{id:e.id,art:WART[e.art],x:e.x,y:e.y,hp:e.hp,leit:e.leit,sx:e.sx,sy:e.sy,ersatz:B?!!B.ersatz:null}})},bewegte:bewegte,tierwelt:function(){return TWELT},fest:festSetzen,
   geist:function(d){geistSetzen(d)},geistInfo:function(){return geist?{wege:geist.wege.length/3,bauten:geist.bauten.map(function(e){return e.art}),ok:geist.ok,hand:geist.hand,sicht:M.geistSicht|0,bilder:M.geistBilder|0}:null},      // N12fa
+  ludus:function(d){LUDQ=d&&d.x!=null?d:null;if(!LUDQ){LUD=null;LUDS=''}ludusSenden()},ludusPlatz:function(){return LUD},ludusBei:ludusBei,   // LB6
   festListe:function(){return FEST.map(function(e){return{art:e.art,x:e.x,y:e.y,r:e.r,anl:e.anl,sx:e.sx,sy:e.sy,bild:!!FBILD[e.art+':'+(e.r|0)]}})},
   meute:meute,meuteListe:function(){var tk=plTick(),L=[];MEUTE.forEach(function(m){var p=meLage(m.t,tk);m.h.forEach(function(e){L.push({id:e.d.id,name:e.d.name,q:m.t.q,zu:m.t.zu,x:p[0],y:p[1],geht:p[2],sx:e.sx,sy:e.sy})})});return L},      // N10c2b1
   tiereListe:function(){var t=performance.now(),L=[];TIER.forEach(function(e,id){var p=tierLage(e,t);L.push({id:id,x:p[0],y:p[1],dir:e.dir,zust:e.zust,bild:!!TBILD,sx:e.sx,sy:e.sy})});return L},
