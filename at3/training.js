@@ -9,9 +9,15 @@
 // (1.0 kennt keine Holzwaffen; Schäden verfallen mit der Kopie), Punktsieg nach Gesundheit, wenn keiner fällt.
 // Kerne: Weltkern nur Liste, Paare und Eintragen (einmal je Spieltag, Mikrosekunden); gerechnet wird im eigenen Kampfkern, der Hauptkern rechnet nichts. Nichts wächst mit der Welt.
 // Notausschalter ?lb1a=0 (oder ?lb=0): kein Training, alles wie vorher.
+// LB1b Schießübung: Wer trainiert hat und Bogen oder Armbrust trägt, schießt danach noch einen Köcher (höchstens UEB.sek Kampfsekunden) auf eine Übungsfigur, die stillsteht,
+// nichts abwehrt und sich nie verletzt. Es sind echte 1.0-Schüsse (unverändertes updateActor, stepProjectiles und hit aus sim.js) auf einer isolierten Kopie; übernommen wird nur, was learn()
+// dabei gibt (Waffenführung, Präzision, Geschick, Arme …), mal Faktor, ohne das Rundum-Training nach einem Kampf. Gerechnet wird im selben eigenen Kern: Der Worker lädt diese Datei,
+// sie holt kampfkern.js dazu und beantwortet zusätzlich den Auftrag 'schiessen'. Fällt das Schießen aus, zählen die Übungskämpfe trotzdem.
+// Für LB2: letzter(z).schiessen → [{pid, waffe:'bow'|'crossbow', schuesse, treffer, zeit, lern:{pfad:[vorher, nachher]}}]; letzter(z).lern enthält Kampf und Schießen zusammen, je Wert eine Zeile.
+// Notausschalter nur für das Schießen: ?lb1b=0.
 (function(root){
 'use strict';
-var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
+var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
 var UEB={faktor:.5,sek:60,budget:2000,pause:3000,alle:100};
 function PLAN(){if(root.L4PLAN)return root.L4PLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/plan.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('ludus/plan.js'+Q)}catch(e){}}return root.L4PLAN||null}
@@ -26,47 +32,86 @@ function wer(z,d){var a=z.gla,P=PLAN();if(!a||!P)return[];var L=[],id;
  for(s=0;s<MTAG/SLOT;s++){var R=P.alle(seed,L,d*MTAG+s*SLOT);for(i=0;i<L.length;i++){var l=R[L[i].id];if(l&&(l.tat==='keller'||l.tat==='sparren'))n[L[i].id]=(n[L[i].id]|0)+1}}
  return L.filter(function(e){var r=a.per[e.id];return n[e.id]&&!e.z.ruht&&!(r.trt>=d)}).map(function(e){return e.id}).sort(function(x,y){return x-y})}
 
-// Rechner: eigener Kampfkern im Weltkern (Worker im Worker). Tests setzen mit rechner(fn) eine Funktion ein (wunsch → Ergebnis oder Promise).
-var eigen=null;
+// Wer trägt Bogen oder Armbrust? (1.0: nur Fernkämpfer dürfen damit schießen, data.js allowedRanged)
+function bogen(g){var w=g&&g.role==='Fernkämpfer'&&g.enemyGear&&g.enemyGear.weapon;return !!w&&(w.def==='bow'||w.def==='crossbow')}
+
+// ---------- LB1b Schießkern (läuft im eigenen Kampfkern, braucht die geladenen 1.0-Dateien) ----------
+// wunsch {seed, faktor, sek, budget (ms), gs:[{pid, g}], ab} → {ab (nächster Schütze), erg:[{pid, waffe, schuesse, treffer, zeit, lern:{pfad:[vorher, nachher, obergrenze]}, caps}], ms}
+function schiessen(w){var KK=root.AT3Kampfkern;KK.uebung({gs:[]});      // bereitet den Kampfkern vor, ohne zu kämpfen
+ var M=root.MG,S=M.s,now=function(){return(root.performance||Date).now()},t0=now(),alt={rng:S.rng,battle:S.battle,zufall:Math.random,ua:M.updateActor},gs=w.gs||[],erg=[],ab=Math.max(0,w.ab|0),
+  f=Math.max(0,Math.min(1,w.faktor==null?UEB.faktor:+w.faktor)),sek=Math.max(5,+w.sek||UEB.sek),budget=w.budget==null?UEB.budget:+w.budget;
+ try{for(;ab<gs.length;ab++){if(erg.length&&now()-t0>budget)break;erg.push(koecher(gs[ab],f,sek,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,KK,alt.ua))}
+  return{ab:ab,erg:erg,ms:Math.round((now()-t0)*10)/10}}
+ finally{M.updateActor=alt.ua;Math.random=alt.zufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];leer(M)}}
+function leer(M){M.shots.forEach(function(p){p.active=false});M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0}
+// Übungsfigur: Kopie ohne Ausrüstung und ohne Abwehr; die Körperteile halten alles aus
+function figur(g){g=JSON.parse(JSON.stringify(g));g.id='uebungsfigur';g.role='Soldat';g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};g.blood=100;g.fatigue=0;g.dead=false;
+ ['agility','reflex','block'].forEach(function(k){if(g.stats[k]!=null)g.stats[k]=0});for(var k in g.moves)g.moves[k]=0;
+ for(var t in g.body){var b=g.body[t];b.hp=1e6;b.missing=false;b.bleed=0;b.pain=0;b.grade=0;b.fracture=null;b.internal=null}return g}
+function koecher(e,f,sek,seed,M,S,KK,ua){var g=JSON.parse(JSON.stringify(e.g)),z=seed^0x9e3779b9,waffe=M.gear(g,'weapon'),r={pid:e.pid,waffe:waffe?waffe.def:'',schuesse:0,treffer:0,zeit:0,lern:{},caps:null};
+ if(!waffe)return r;g.enemy=false;S.rng=seed||1;Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};leer(M);
+ var b=root.AN.build({blue:[{kind:'human',key:'a',g:g,row:'front'}],red:[{kind:'human',key:'b',g:figur(g),row:'front'}],title:'Archery',small:true});KK.letzteSpec=null;KK.letzteKennung=null;S.battle=b;
+ var a=b.actors.filter(function(x){return x.unitKey==='a'})[0],p=b.actors.filter(function(x){return x.unitKey==='b'})[0],voll=a.ammo,ruhe=Object.assign({},p),pg=JSON.stringify(p.g),dt=1/60,grenze=Math.ceil(sek/dt),n=0;
+ M.updateActor=function(x){if(x!==p)return ua.apply(this,arguments)};      // die Figur denkt und läuft nicht
+ for(;n<grenze;n++){if(!(a.ammo>0)&&!M.shots.some(function(s){return s.active})||a.down||a.g.dead||b.finale||b.result)break;M.fixedStep(dt);
+  var neu=p.hitsTaken|0;r.treffer+=neu;if(neu||p.g.dead||p.down)p.g=JSON.parse(pg);for(var k in p)if(k!=='g'&&!(k in ruhe))delete p[k];var pgj=p.g;Object.assign(p,ruhe);p.g=pgj}
+ M.updateActor=ua;S.battle=null;r.schuesse=voll-a.ammo;r.zeit=Math.round(n*dt*10)/10;
+ var L=a.learning||{},cp=a.g.caps||{};for(var pfad in L){var m=+L[pfad];if(!(m>0)||pfad==='stats:morale')continue;var i=pfad.indexOf(':'),gr=pfad.slice(0,i),s=pfad.slice(i+1),q=s.split('.'),
+   v=wert(e.g,gr,s),c=gr==='body'?(cp.body&&cp.body[q[0]]||{})[q[1]]:(cp[gr]||{})[s];if(!Number.isFinite(v)||!(c>0))continue;var nn=Math.min(c,v+f*m);if(nn>v)r.lern[pfad]=[v,nn,c]}
+ if(!e.g.caps&&a.g.caps)r.caps=JSON.parse(JSON.stringify(a.g.caps));return r}
+
+// Rechner: eigener Kampfkern im Weltkern (Worker im Worker). Tests setzen mit rechner(fn, fnSchiessen) Funktionen ein (wunsch → Ergebnis oder Promise).
+var eigen=null,eigenS=null;
 function kernRechner(){var w,nr=0,warte={},bereit;
- return{frage:function(wunsch){if(!w){if(typeof root.Worker!=='function')return Promise.reject(new Error('no worker in the world core'));
-    w=new root.Worker('kampfkern.js'+Q);bereit=new Promise(function(ok,nein){w.onerror=function(e){nein(new Error('training core failed: '+(e&&e.message||e)))};
+ return{frage:function(wunsch,art){if(!w){if(typeof root.Worker!=='function')return Promise.reject(new Error('no worker in the world core'));
+    w=new root.Worker('training.js'+Q);bereit=new Promise(function(ok,nein){w.onerror=function(e){nein(new Error('training core failed: '+(e&&e.message||e)))};
      w.onmessage=function(e){var d=e.data;if(d.bereit){ok();return}var p=warte[d.nr];if(!p)return;delete warte[d.nr];d.fehler?p.nein(new Error(d.fehler)):p.ok(d.ergebnis)}})}
-   return bereit.then(function(){return new Promise(function(ok,nein){var n=++nr;warte[n]={ok:ok,nein:nein};w.postMessage({art:'uebung',nr:n,wunsch:wunsch})})})},
+   return bereit.then(function(){return new Promise(function(ok,nein){var n=++nr;warte[n]={ok:ok,nein:nein};w.postMessage({art:art||'uebung',nr:n,wunsch:wunsch})})})},
   ende:function(){if(w)try{w.terminate()}catch(e){}w=null;for(var n in warte)warte[n].nein(new Error('training core closed'));warte={}}}}
 function warten(ms){return new Promise(function(ok){if(ms>0&&typeof root.setTimeout==='function')root.setTimeout(ok,ms);else ok()})}
 
-// Alle Paare des Tags in Häppchen rechnen lassen → {paare, kw, erg:[…], ms}
-function rechnen(wunsch){var R=eigen?{frage:function(w){return Promise.resolve().then(function(){return eigen(w)})},ende:function(){}}:kernRechner(),alle=[],ms=0,paare=null,kw={};
+// Alle Paare des Tags in Häppchen rechnen lassen, danach die Schützen (wunsch.schuetzen: pids) → {paare, kw, erg:[…], schiess:[…], schiessFehler, ms}
+function rechnen(wunsch){var R=eigen?{frage:function(w,art){return Promise.resolve().then(function(){return art==='schiessen'?eigenS(w):eigen(w)})},ende:function(){}}:kernRechner(),alle=[],ms=0,paare=null,kw={};
+ var sch=(wunsch.schuetzen||[]).filter(function(){return !eigen||eigenS}),schiess=[],kampf=Object.assign({},wunsch);delete kampf.schuetzen;wunsch=kampf;
  function weiter(ab){var w=Object.assign({},wunsch,{ab:ab});if(paare)w.paare=paare;
   return R.frage(w).then(function(r){if(!paare){paare=r.paare;kw=r.kw||{}}alle=alle.concat(r.erg||[]);ms+=+r.ms||0;
    if(r.ab<paare.length&&r.ab>ab)return warten(eigen?0:UEB.pause).then(function(){return weiter(r.ab)});return{paare:paare,kw:kw,erg:alle,ms:ms}})}
- return weiter(0).then(function(x){R.ende();return x},function(e){R.ende();throw e})}
+ function schuss(ab){return R.frage({seed:(wunsch.seed^0x5bd1e995)>>>0,faktor:wunsch.faktor,sek:wunsch.sek,budget:wunsch.budget,ab:ab,gs:wunsch.gs.filter(function(e){return sch.indexOf(e.pid)>=0})},'schiessen').then(function(r){
+   schiess=schiess.concat(r.erg||[]);ms+=+r.ms||0;if(r.ab<sch.length&&r.ab>ab)return warten(eigen?0:UEB.pause).then(function(){return schuss(r.ab)})})}
+ return(wunsch.gs.length>1?weiter(0):Promise.resolve({paare:[],kw:{},erg:[]})).then(function(x){x.schiess=[];if(!sch.length)return x;
+  return schuss(0).then(function(){x.schiess=schiess},function(e){x.schiess=schiess;x.schiessFehler=String(e&&e.message||e);if(root.console&&!eigen)root.console.warn('Training:',e)}).then(function(){x.ms=ms;return x})}).then(function(x){R.ende();return x},function(e){R.ende();throw e})}
 
 // Gelerntes eintragen (im Takt): Zuwachs aus dem Kampf auf den heutigen Wert, höchstens bis zur Obergrenze; fehlende Körperteile lernen nicht.
 function wert(g,gr,k){if(gr==='body'){var t=k.split('.'),b=g.body&&g.body[t[0]];return b?b[t[1]]:undefined}var o=gr==='weapons'?g.mastery:g[gr];return o?o[k]:undefined}
 function setze(g,gr,k,v){if(gr==='body'){var t=k.split('.');g.body[t[0]][t[1]]=v}else(gr==='weapons'?g.mastery:g[gr])[k]=v}
-function anwenden(z,td,R){var a=z.gla,lern={},kaempfe=[];if(!a)return null;var tn={};(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
+function eintragen(p,L,caps,liste){var g=p.g,da=false;if(!g.caps&&caps)g.caps=JSON.parse(JSON.stringify(caps));
+ for(var pfad in L){var x=L[pfad],i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v=wert(g,gr,k),plus=x[1]-x[0];
+  if(typeof v!=='number'||v!==v||!(plus>0)||(gr==='body'&&g.body[k.split('.')[0]].missing))continue;var neu=Math.min(x[2],v+plus);if(!(neu>v))continue;
+  setze(g,gr,k,neu);da=true;liste[pfad]=[liste[pfad]?liste[pfad][0]:v,neu]}return da}
+function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[];if(!a)return null;var tn={};(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
+ function da(pid){var p=a.per[pid];return p&&p.g&&!p.g.dead?p:null}
  R.erg.forEach(function(e){kaempfe.push({a:e.a,b:e.b,nur:e.nur|0,sieger:e.sieger|0,punkte:e.punkte|0,zeit:+e.zeit||0});
-  for(var pid in e.lern){var p=a.per[pid];if(!p||!p.g||p.g.dead)continue;var g=p.g,L=e.lern[pid],da=false;if(!g.caps&&e.caps&&e.caps[pid])g.caps=JSON.parse(JSON.stringify(e.caps[pid]));
-   for(var pfad in L){var x=L[pfad],i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v=wert(g,gr,k),plus=x[1]-x[0];
-    if(typeof v!=='number'||v!==v||!(plus>0)||(gr==='body'&&g.body[k.split('.')[0]].missing))continue;var neu=Math.min(x[2],v+plus);if(!(neu>v))continue;
-    setze(g,gr,k,neu);(lern[pid]=lern[pid]||[]).push([pfad,v,neu]);da=true}
-   if(da)p.gv=(p.gv|0)+1}});
- for(var id in tn){var q=a.per[id];if(q)q.trt=td}a.zaehler++;
- return{tag:td,kaempfe:kaempfe,lern:lern,kw:R.kw||{},ms:Math.round(R.ms||0)}}
+  for(var pid in e.lern){var p=da(pid);if(p)eintragen(p,e.lern[pid],e.caps&&e.caps[pid],je[pid]||(je[pid]={}))}});
+ (R.schiess||[]).forEach(function(e){tn[e.pid]=1;var p=da(e.pid),l={};if(!p)return;eintragen(p,e.lern,e.caps,l);
+  sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:l});var t=je[e.pid]||(je[e.pid]={});for(var k in l)t[k]=[t[k]?t[k][0]:l[k][0],l[k][1]]});
+ for(var id in je){var L=Object.keys(je[id]).map(function(k){return[k].concat(je[id][k])});if(L.length){lern[id]=L;a.per[id].gv=(a.per[id].gv|0)+1}}
+ for(id in tn){var q=a.per[id];if(q)q.trt=td}a.zaehler++;
+ var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},ms:Math.round(R.ms||0)};if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
 
 // Je UEB.alle Ticks: fertiges Ergebnis eintragen, sonst prüfen, ob der Vortag noch trainiert werden muss.
 function schritt(z){if(AUS)return;var a=z.gla;if(!a||!a.platz)return;var T=z.trn||(z.trn={tag:-1,lauf:0,fertig:null,erg:null});
  if(T.fertig){var f=T.fertig;T.fertig=null;T.erg=anwenden(z,f.td,f.r)}
  if(T.lauf)return;var d=tag(z);if(d<1||a.hl<d)return;var td=d-1;if(T.tag>=td)return;T.tag=td;
- var L=wer(z,td);if(L.length<2){T.erg={tag:td,kaempfe:[],lern:{},kw:{},ms:0};return}
+ var L=wer(z,td),B=SAUS||eigen&&!eigenS?[]:L.filter(function(id){return bogen(a.per[id].g)});if(L.length<2&&!B.length){T.erg={tag:td,kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};return}
  var gs=L.map(function(id){var p=a.per[id];return{pid:id,gv:p.gv|0,g:p.g}});
- var wunsch=JSON.parse(JSON.stringify({seed:(seedVon(z)^Math.imul(td+1,0x85ebca6b))>>>0,faktor:UEB.faktor,sek:UEB.sek,budget:UEB.budget,gs:gs}));T.lauf=1;
- rechnen(wunsch).then(function(r){T.lauf=0;T.fertig={td:td,r:r}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],lern:{},kw:{},ms:0};
+ var wunsch=JSON.parse(JSON.stringify({seed:(seedVon(z)^Math.imul(td+1,0x85ebca6b))>>>0,faktor:UEB.faktor,sek:UEB.sek,budget:UEB.budget,gs:gs,schuetzen:B}));T.lauf=1;
+ rechnen(wunsch).then(function(r){T.lauf=0;T.fertig={td:td,r:r}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};
   if(root.console)root.console.warn('Training:',e)})}
 
 var API={UEB:UEB,AUS:AUS,schritt:schritt,wer:wer,anwenden:anwenden,rechnen:rechnen,letzter:function(z){return z&&z.trn?z.trn.erg:null},
- laeuft:function(z){return !!(z&&z.trn&&(z.trn.lauf||z.trn.fertig))},rechner:function(fn){eigen=fn||null},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
+ laeuft:function(z){return !!(z&&z.trn&&(z.trn.lauf||z.trn.fertig))},rechner:function(fn,fs){eigen=fn||null;eigenS=fs||null},bogen:bogen,schiessen:schiessen,schiessAus:function(v){if(v!=null)SAUS=!!v;return SAUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3TRAINING=API;
+// Als eigener Kern gestartet (Worker 'training.js'): Kampfkern dazuladen, seine Aufträge bleiben, dazu 'schiessen'
+if(typeof root.importScripts==='function'&&/\/training\.js$/.test(root.location&&root.location.pathname||'')){root.importScripts('kampfkern.js'+Q);var kern=root.onmessage;
+ root.onmessage=function(e){var d=e.data;if(d.art!=='schiessen')return kern.call(root,e);try{root.postMessage({nr:d.nr,ergebnis:schiessen(d.wunsch)})}catch(err){root.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)})}}}
 })(typeof self!=='undefined'?self:this);
