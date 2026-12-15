@@ -5,13 +5,14 @@
 // Nach dem Tageswechsel wartet der Bericht, bis die Heilung übernommen (a.hl) und das Training eingetragen ist (AT3TRAINING.letzter, LB1a), spätestens bis zum nächsten
 // Tageswechsel. Dann kommt er in den Spielstand z.trb = {h: heute, p: wartet, L: [höchstens 7 Berichte]} (optional, alte Stände ohne trb laden unverändert).
 // Schießübung (LB1b): liest AT3TRAINING.letzter(z).schiessen = [{pid, schuesse, treffer}], wenn es da ist; Gelerntes daraus steht wie beim Kampf in lern.
+// UG2a: blaue Flecken aus AT3TRAINING.letzter(z).blau = [[pid, verlorene Gesundheit]] → optionales Feld v; Heilung, die nur die Flecken vom Vortag zurücknimmt (p.bl), steht nicht im Bericht.
 // Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
 // Kosten: nichts je Bild; im Weltkern alle 100 Ticks ein Durchgang über die eigenen Gladiatoren, wächst nicht mit der Welt. Es wird nur gelesen, nie etwas am Spiel geändert.
 // Notausschalter ?lb2=0 (oder ?lb=0): kein Bericht, Anschlagtafel nur Zierde wie vorher.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](lb|lb2)=0\b/.test(root.location.search||''));
-var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64;
+var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64,MAXV=200;
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length>0&&s.length<=n}
 function kurz(s){return String(s||'?').slice(0,80)}
@@ -42,6 +43,7 @@ function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[
   Object.keys(E.lern||{}).slice(0,MAXP).forEach(function(id){var L=lernListe(E.lern[id]);if(L.length){R.l.push([+id,L]);name(id)}});
   (Array.isArray(E.schiessen)?E.schiessen:[]).slice(0,MAXP).forEach(function(s){var n=s&&s.schuesse|0;if(s&&s.pid&&n>0){R.s.push([s.pid|0,n,Math.max(0,Math.min(n,s.treffer|0))]);name(s.pid)}})}
  else R.f=2;
+ if(E&&Array.isArray(E.blau)&&E.blau.length){R.v=E.blau.slice(0,MAXV).map(function(e){name(e[0]);return[e[0]|0,e[1]|0]}).sort(function(x,y){return y[1]-x[1]||x[0]-y[0]})}
  var summe=function(e){return e[1].reduce(function(s,x){return s+x[2]-x[1]},0)};R.l.sort(function(x,y){return summe(y)-summe(x)||x[0]-y[0]});
  R.h.concat(R.m,R.b).forEach(function(e){name(e[0])});return R}
 // einmal je 100 Ticks; gibt den fertigen Bericht zurück oder null
@@ -49,7 +51,7 @@ function schritt(z){if(AUS||!z)return null;var a=z.gla;if(!a||!a.platz)return nu
  if(!T.h){T.h=heute(d,a);T.h.ab=z.tick;return null}
  if(T.h.t<d){sammle(z,a,T.h,(T.h.t+1)*TAG);if(T.p)neu=fertig(z,a,T,null);T.p=T.h;T.p.h=null;T.h=heute(d,a);T.h.ab=d*TAG}
  sammle(z,a,T.h,z.tick);
- if(T.p){var p=T.p;if(!p.h&&a.hl>=d){p.h=[];for(var id in p.hp){var q=a.per[id];if(!q||p.h.length>=MAXP)continue;var n=q.hp==null?100:Math.round(q.hp);if(n>p.hp[id]||q.ruht)p.h.push([+id,p.hp[id],Math.max(n,0),q.ruht?1:0])}}
+ if(T.p){var p=T.p;if(!p.h&&a.hl>=d){p.h=[];for(var id in p.hp){var q=a.per[id];if(!q||p.h.length>=MAXP)continue;var n=q.hp==null?100:Math.round(q.hp);if(n>p.hp[id]+(q.bl&&q.trt===p.t-1?q.bl:0)||q.ruht)p.h.push([+id,p.hp[id],Math.max(n,0),q.ruht?1:0])}}
   if(p.h){var G=training(),E=G&&G.letzter?G.letzter(z):null,aus=!G||(G.aus&&G.aus());if(aus)neu=fertig(z,a,T,{});else if(E&&E.tag>=p.t&&!(G.laeuft&&G.laeuft(z)))neu=fertig(z,a,T,E.tag===p.t?E:null)}}
  return neu}
 function fertig(z,a,T,E){var R=baue(z,a,T.p,E);T.p=null;T.L.push(R);if(T.L.length>MAXL)T.L.splice(0,T.L.length-MAXL);return R}
@@ -60,7 +62,7 @@ function zahlen(L,n,max){return Array.isArray(L)&&L.length<=max&&L.every(functio
 function namen(N){return !!N&&typeof N==='object'&&!Array.isArray(N)&&Object.keys(N).every(function(k){return /^\d+$/.test(k)&&txt(N[k],80)})}
 function worte(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(s){return txt(s,80)})}
 function gutTag(h){return !!h&&ganz(h.t,0,1e9)&&ganz(h.ab,0,1e13)&&namen(h.r)&&namen(h.N)&&!!h.hp&&typeof h.hp==='object'&&Object.keys(h.hp).every(function(k){return /^\d+$/.test(k)&&ganz(h.hp[k],-1e4,1e4)})&&zahlen(h.b,2,MAXE)&&zahlen(h.m,3,MAXE)&&worte(h.x)&&(h.h==null||zahlen(h.h,4,MAXP))}
-function gutBericht(R){return !!R&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&worte(R.x)&&ganz(R.f,0,2)&&
+function gutBericht(R){return !!R&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&worte(R.x)&&ganz(R.f,0,2)&&
  Array.isArray(R.w)&&R.w.length<=MAXE&&R.w.every(function(e){return Array.isArray(e)&&e.length===3&&txt(e[0],40)&&ganz(e[1],0,1e9)&&ganz(e[2],0,1e9)})&&
  Array.isArray(R.l)&&R.l.length<=MAXP&&R.l.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],1,1e9)&&Array.isArray(e[1])&&e[1].length<=MAXW&&e[1].every(function(x){return Array.isArray(x)&&(x.length===3||x.length===4)&&txt(x[0],40)&&ganz(x[1],-1e6,1e6)&&ganz(x[2],-1e6,1e6)&&(x.length===3||ganz(x[3],1,99))})})}
 function ausStand(d){if(!d||typeof d!=='object'||d.v!==1)return null;return{h:gutTag(d.h)?kopie(d.h):null,p:gutTag(d.p)?kopie(d.p):null,L:Array.isArray(d.L)?kopie(d.L.filter(gutBericht).slice(-MAXL)):[]}}
@@ -79,11 +81,13 @@ function nm(R,id){return '<button class="lb2n" data-lb2-id="'+(id|0)+'">'+ESC(R.
 function teil(k,inhalt){return inhalt?'<h4>'+ESC(t('teil.'+k))+'</h4>'+inhalt:''}
 function zeile(h){return '<p class="lb2z">'+h+'</p>'}
 function werte(L){return L.map(function(x){return '<span class="lb2w">'+ESC(wertName(x[0]))+' '+zahl(x[1])+' → <b>'+zahl(x[2])+'</b></span>'}).join(' ')}
+function flecken(R){var V=R.v||[],n=V.reduce(function(s,e){return s+e[1]},0);if(!n)return '';
+ return zeile(ESC(t('flecken',{n:n},Math.imul(R.t+1,7)>>>0)))+'<details><summary>'+ESC(t('flecken.wer'))+'</summary>'+V.map(function(e){return zeile(nm(R,e[0])+' '+ESC(t('flecken.zeile',{n:e[1]})))}).join('')+'</details>'}
 function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join(''));
  var l=R.l.map(function(e){var L=e[1];return '<div class="lb2g">'+nm(R,e[0])+'<br>'+werte(L.slice(0,3))+(L.length>3?'<details><summary>'+ESC(t('mehr',{n:L.length-3}))+'</summary>'+werte(L.slice(3))+'</details>':'')+'</div>'}).join('');
  h+=teil('lern',l||zeile('<span class="leise">'+ESC(t(R.f===1?'lern.fehler':R.f===2?'lern.offen':'lern.nichts'))+'</span>'));
- h+=teil('kampf',R.k.map(function(k){var s=k[3],v=s===k[0]?k[1]:k[0];return zeile(s?nm(R,s)+' '+ESC(t(k[4]?'kampf.punkte':'kampf.sieg'))+' '+nm(R,v):nm(R,k[0])+' '+ESC(t('kampf.remis'))+' '+nm(R,k[1]))}).join(''));
+ h+=teil('kampf',R.k.map(function(k){var s=k[3],v=s===k[0]?k[1]:k[0];return zeile(s?nm(R,s)+' '+ESC(t(k[4]?'kampf.punkte':'kampf.sieg'))+' '+nm(R,v):nm(R,k[0])+' '+ESC(t('kampf.remis'))+' '+nm(R,k[1]))}).join('')+flecken(R));
  h+=teil('schiessen',R.s.map(function(s){return zeile(nm(R,s[0])+' '+ESC(t(s[2]?'schuss':'schuss.null',{n:s[1],m:s[2]})))}).join(''));
  h+=teil('medicus',R.m.map(function(m){return zeile(nm(R,m[0])+' '+ESC(t('med',{s:t('med.'+m[1]),g:m[2]})))}).join('')+R.h.map(function(e){return zeile(nm(R,e[0])+' '+ESC(t(e[2]>e[1]?'heil':'heil.nicht',{a:e[1],b:e[2]}))+(e[3]?' '+ESC(t('heil.bett')):''))}).join(''));
  h+=teil('kauf',R.b.map(function(b){return zeile(nm(R,b[0])+' '+ESC(t(b[1]?'kauf.geholt':'kauf.gekauft')))}).join(''));

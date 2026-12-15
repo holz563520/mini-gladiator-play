@@ -15,10 +15,16 @@
 // sie holt kampfkern.js dazu und beantwortet zusätzlich den Auftrag 'schiessen'. Fällt das Schießen aus, zählen die Übungskämpfe trotzdem.
 // Für LB2: letzter(z).schiessen → [{pid, waffe:'bow'|'crossbow', schuesse, treffer, zeit, lern:{pfad:[vorher, nachher]}}]; letzter(z).lern enthält Kampf und Schießen zusammen, je Wert eine Zeile.
 // Notausschalter nur für das Schießen: ?lb1b=0.
+// UG2a Blaue Flecken (UNTERGRUND_FAHRPLAN.md): Ein Übungskampf kostet je nach eingesteckten Treffern 1 bis BLAU.max Gesundheit, den Verlierer mehr als den Sieger, nie unter BLAU.grenze (75).
+// Eigene kleine Regel statt 1.0-Schaden: gesunde Körperteile verlieren gleichmäßig je höchstens BLAU.teil Punkte, die 1.0-Heilung gibt jedem Teil über Nacht 9 zurück,
+// also bleibt nie etwas übrig. Verletzte Teile (unter 90, Bruch, innere Verletzung, Blutung) bleiben verschont und heilen ungestört. Nie Blut, Bruch, Verlust oder Tod, Ausrüstung bleibt heil.
+// Eingetragen wird nach dem Lernen; der nächste Übungskampf beginnt nach der nächsten Heilung, das Gelernte ist darum dasselbe wie ohne. Beim Zusatzkampf (nur) zählt es nur für den, der auch lernt.
+// Am Gladiator: bl = verlorene Gesundheit des letzten Trainings (optional). Für den Bericht: letzter(z).blau → [[pid, verlust]]. Notausschalter ?ug2a=0 (oder ?ug=0).
 (function(root){
 'use strict';
-var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
+var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),BAUS=/[?&](ug|ug2a)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
 var UEB={faktor:.5,sek:60,budget:2000,pause:3000,alle:100};
+var BLAU={frei:20,je:8,max:8,mehr:1,grenze:75,teil:8,ab:90};      // Vorschläge (Regel 11): bis 20 Treffer 1 Punkt, je 8 weitere ein Punkt mehr, der Verlierer einen dazu
 function PLAN(){if(root.L4PLAN)return root.L4PLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/plan.js');
  if(typeof root.importScripts==='function'){try{root.importScripts('ludus/plan.js'+Q)}catch(e){}}return root.L4PLAN||null}
 function tag(z){return Math.floor(z.tick/TAG)}
@@ -81,6 +87,20 @@ function rechnen(wunsch){var R=eigen?{frage:function(w,art){return Promise.resol
  return(wunsch.gs.length>1?weiter(0):Promise.resolve({paare:[],kw:{},erg:[]})).then(function(x){x.schiess=[];if(!sch.length)return x;
   return schuss(0).then(function(){x.schiess=schiess},function(e){x.schiess=schiess;x.schiessFehler=String(e&&e.message||e);if(root.console&&!eigen)root.console.warn('Training:',e)}).then(function(){x.ms=ms;return x})}).then(function(x){R.ende();return x},function(e){R.ende();throw e})}
 
+// ---------- UG2a Blaue Flecken ----------
+// Gesundheit wie 1.0 health (data.js): Kopf, Hals, Brust und Bauch zählen dreifach, fehlende Teile 0
+function gewicht(t){return t==='head'||t==='neck'||t==='chest'||t==='belly'?3:1}
+function gesund(g){var n=0,w=0;for(var t in g.body){var b=g.body[t],k=gewicht(t);n+=(b.missing?0:b.hp)*k;w+=k}return w?n/w:0}
+// Wie viel kostet der Kampf jeden? → {pid: 1 … BLAU.max}; mit Sieger verliert der andere immer mehr
+function flecken(e){var T=e.treffer||{},r={},v=e.sieger===e.a?e.b:e.sieger===e.b?e.a:0;[e.a,e.b].forEach(function(p){if(T[p]==null)return;
+  r[p]=Math.max(1,Math.min(BLAU.max-(v&&p!==v?BLAU.mehr:0),Math.round((T[p]-BLAU.frei)/BLAU.je)))});
+ if(v&&r[v]!=null){var s=r[e.sieger]||0;r[v]=Math.min(BLAU.max,Math.max(r[v],s)+BLAU.mehr)}if(e.nur)delete r[e.b];return r}
+// Zieht höchstens n Gesundheit ab und gibt zurück, was die Anzeige (ganze Punkte) wirklich verloren hat
+function blau(p,n){var g=p.g,B=g&&g.body;if(!B||p.ruht||g.dead)return 0;var vor=gesund(g),L=[],w=0,frei=0,t;n=Math.min(n,Math.floor(vor-BLAU.grenze));if(!(n>0))return 0;
+ for(t in B){var b=B[t];w+=gewicht(t);if(b.missing||b.fracture||b.internal||b.bleed>0||!(b.hp>=BLAU.ab))continue;L.push(b);frei+=gewicht(t)}
+ if(!L.length)return 0;var ab=Math.min(BLAU.teil,n*w/frei);      // gleich viel von jedem gesunden Teil: zusammen n Punkte Gesundheit
+ L.forEach(function(b){b.hp-=ab;if(b.grade!=null)b.grade=b.hp<90?1:0});var alt=Math.round(vor),neu=Math.max(BLAU.grenze,Math.round(gesund(g)));p.hp=neu;return Math.max(0,alt-neu)}
+
 // Gelerntes eintragen (im Takt): Zuwachs aus dem Kampf auf den heutigen Wert, höchstens bis zur Obergrenze; fehlende Körperteile lernen nicht.
 function wert(g,gr,k){if(gr==='body'){var t=k.split('.'),b=g.body&&g.body[t[0]];return b?b[t[1]]:undefined}var o=gr==='weapons'?g.mastery:g[gr];return o?o[k]:undefined}
 function setze(g,gr,k,v){if(gr==='body'){var t=k.split('.');g.body[t[0]][t[1]]=v}else(gr==='weapons'?g.mastery:g[gr])[k]=v}
@@ -88,15 +108,16 @@ function eintragen(p,L,caps,liste){var g=p.g,da=false;if(!g.caps&&caps)g.caps=JS
  for(var pfad in L){var x=L[pfad],i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v=wert(g,gr,k),plus=x[1]-x[0];
   if(typeof v!=='number'||v!==v||!(plus>0)||(gr==='body'&&g.body[k.split('.')[0]].missing))continue;var neu=Math.min(x[2],v+plus);if(!(neu>v))continue;
   setze(g,gr,k,neu);da=true;liste[pfad]=[liste[pfad]?liste[pfad][0]:v,neu]}return da}
-function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[];if(!a)return null;var tn={};(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
+function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[];if(!a)return null;var tn={};(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
  function da(pid){var p=a.per[pid];return p&&p.g&&!p.g.dead?p:null}
  R.erg.forEach(function(e){kaempfe.push({a:e.a,b:e.b,nur:e.nur|0,sieger:e.sieger|0,punkte:e.punkte|0,zeit:+e.zeit||0});
+  if(!BAUS){var F=flecken(e);for(var q in F)fl[q]=Math.min(BLAU.max,(fl[q]|0)+F[q])}
   for(var pid in e.lern){var p=da(pid);if(p)eintragen(p,e.lern[pid],e.caps&&e.caps[pid],je[pid]||(je[pid]={}))}});
  (R.schiess||[]).forEach(function(e){tn[e.pid]=1;var p=da(e.pid),l={};if(!p)return;eintragen(p,e.lern,e.caps,l);
   sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:l});var t=je[e.pid]||(je[e.pid]={});for(var k in l)t[k]=[t[k]?t[k][0]:l[k][0],l[k][1]]});
  for(var id in je){var L=Object.keys(je[id]).map(function(k){return[k].concat(je[id][k])});if(L.length){lern[id]=L;a.per[id].gv=(a.per[id].gv|0)+1}}
- for(id in tn){var q=a.per[id];if(q)q.trt=td}a.zaehler++;
- var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},ms:Math.round(R.ms||0)};if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
+ for(id in tn){var q=a.per[id];if(!q)continue;q.trt=td;delete q.bl;if(fl[id]&&da(id)){var gv=q.hp,n=blau(q,fl[id]);if(n){q.bl=n;bl.push([+id,n])}if((n||q.hp!==gv)&&!lern[id])q.gv=(q.gv|0)+1}}a.zaehler++;
+ var o={tag:td,kaempfe:kaempfe,schiessen:sch,lern:lern,kw:R.kw||{},blau:bl,ms:Math.round(R.ms||0)};if(R.schiessFehler)o.schiessFehler=R.schiessFehler;return o}
 
 // Je UEB.alle Ticks: fertiges Ergebnis eintragen, sonst prüfen, ob der Vortag noch trainiert werden muss.
 function schritt(z){if(AUS)return;var a=z.gla;if(!a||!a.platz)return;var T=z.trn||(z.trn={tag:-1,lauf:0,fertig:null,erg:null});
@@ -108,7 +129,7 @@ function schritt(z){if(AUS)return;var a=z.gla;if(!a||!a.platz)return;var T=z.trn
  rechnen(wunsch).then(function(r){T.lauf=0;T.fertig={td:td,r:r}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};
   if(root.console)root.console.warn('Training:',e)})}
 
-var API={UEB:UEB,AUS:AUS,schritt:schritt,wer:wer,anwenden:anwenden,rechnen:rechnen,letzter:function(z){return z&&z.trn?z.trn.erg:null},
+var API={UEB:UEB,BLAU:BLAU,flecken:flecken,blau:blau,gesund:gesund,blauAus:function(v){if(v!=null)BAUS=!!v;return BAUS},AUS:AUS,schritt:schritt,wer:wer,anwenden:anwenden,rechnen:rechnen,letzter:function(z){return z&&z.trn?z.trn.erg:null},
  laeuft:function(z){return !!(z&&z.trn&&(z.trn.lauf||z.trn.fertig))},rechner:function(fn,fs){eigen=fn||null;eigenS=fs||null},bogen:bogen,schiessen:schiessen,schiessAus:function(v){if(v!=null)SAUS=!!v;return SAUS},aus:function(v){if(v!=null)AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3TRAINING=API;
 // Als eigener Kern gestartet (Worker 'training.js'): Kampfkern dazuladen, seine Aufträge bleiben, dazu 'schiessen'

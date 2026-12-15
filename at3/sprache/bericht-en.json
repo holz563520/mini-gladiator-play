@@ -46,6 +46,14 @@
  "kampf.sieg": "flattened",
  "kampf.punkte": "outlasted",
  "kampf.remis": "got nowhere with",
+ "flecken": [
+  "Bruises: {n}. Broken bones: 0. The Medicus is disappointed.",
+  "Bruises: {n}. Missing limbs: 0. The surgeon has put his saw away again.",
+  "Bruises: {n}. Funerals: 0. Wood is a poor substitute for commitment.",
+  "Bruises: {n}. Apologies: 0. Morale is considered normal."
+ ],
+ "flecken.wer": "Who is blue. It fades overnight.",
+ "flecken.zeile": "lost {n} health.",
  "schuss": "hit the dummy {m} times out of {n}.",
  "schuss.null": "shot {n} times. The dummy is fine, thank you.",
  "med": "was treated: {s}, {g} gold.",

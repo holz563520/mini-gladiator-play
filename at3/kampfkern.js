@@ -186,7 +186,7 @@ KK.lernBau=function(alt,lern){var b={};for(var k in alt)b[k]=alt[k];if(lern)['tr
 // Verletzungen, Blut, Erschöpfung, Ausrüstung, Ruhm und Moral der Kopien verfallen, niemand stirbt. Paare nach 1.0-Kampfwert (barracks.info), Stärkste zuerst;
 // bei ungerader Zahl kämpft der Letzte noch einmal gegen seinen Vordermann, nur er lernt daraus. Spielzufall (MG.s.rng, Math.random) wird danach zurückgesetzt.
 // wunsch {seed, faktor, budget (ms), gs:[{pid, g}], paare (aus dem ersten Aufruf), ab} → {paare:[[pidA, pidB, nurA]], kw:{pid}, ab (nächstes Paar), erg:[…], ms}
-// erg je Paar: {a, b, nur, sieger (pid oder 0), zeit, haengt, lern:{pid:{pfad:[vorher, nachher, obergrenze]}}, caps:{pid: caps, nur wenn dem Original fehlend}}
+// erg je Paar: {a, b, nur, sieger (pid oder 0), zeit, haengt, treffer:{pid: eingesteckte Treffer} (UG2a, für die blauen Flecken in training.js), lern:{pid:{pfad:[vorher, nachher, obergrenze]}}, caps:{pid: caps, nur wenn dem Original fehlend}}
 KK.uebung=function(w){
  vorbereiten();var M=G.MG,S=M.s,AN=G.AN,now=function(){return (G.performance||Date).now();},t0=now(),alt={rng:S.rng,battle:S.battle},altZufall=Math.random;
  var gs=(w&&w.gs)||[],nach={},kw={},f=Math.max(0,Math.min(1,w.faktor==null?.5:+w.faktor)),budget=Math.max(0,w.budget==null?2000:+w.budget),sek=Math.max(5,Math.min(G.AN.TMAX,w.sek==null?KK.UEB_SEK:+w.sek)),erg=[];
@@ -200,7 +200,7 @@ KK.uebung=function(w){
  finally{Math.random=altZufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];KK.letzteSpec=null;KK.letzteKennung=null;}};
 KK.UEB_SEK=60;
 function uebKampf(p,nach,f,seed,M,S,AN,sek){
- var ga=nach[p[0]],gb=nach[p[1]],r={a:p[0],b:p[1],nur:p[2]|0,sieger:0,punkte:0,zeit:0,lern:{},caps:{}};if(!ga||!gb)return r;
+ var ga=nach[p[0]],gb=nach[p[1]],r={a:p[0],b:p[1],nur:p[2]|0,sieger:0,punkte:0,zeit:0,treffer:{},lern:{},caps:{}};if(!ga||!gb)return r;
  var kop=function(g){g=JSON.parse(JSON.stringify(g));g.enemy=false;return g;},z=seed^0x9e3779b9;
  S.rng=seed||1;Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
  l3Null();M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;
@@ -210,7 +210,7 @@ function uebKampf(p,nach,f,seed,M,S,AN,sek){
  if(!out){out=AN.outcome(b,-1);r.ende=1;}var hi=AN.listeners.indexOf(hoer);if(hi>=0)AN.listeners.splice(hi,1);S.battle=null;
  var hp=function(t){var u=out.units.filter(function(u){return u.team===t;})[0];return u&&!u.dead&&!u.down?+u.health||0:-1;};
  r.sieger=out.winner===0?p[0]:out.winner===1?p[1]:hp(0)>hp(1)+.5?p[0]:hp(1)>hp(0)+.5?p[1]:0;r.punkte=out.winner!==0&&out.winner!==1?1:0;r.zeit=out.time;
- b.actors.forEach(function(a){var pid=a.unitKey==='a'?p[0]:a.unitKey==='b'?p[1]:null;if(pid==null||(r.nur&&pid!==p[0]))return;
+ b.actors.forEach(function(a){var pid=a.unitKey==='a'?p[0]:a.unitKey==='b'?p[1]:null;if(pid==null)return;r.treffer[pid]=a.hitsTaken|0;if(r.nur&&pid!==p[0])return;
   try{M.applyLearningBonus(a);}catch(x){}
   var orig=nach[pid],L=a.learning||{},cp=a.g.caps||{},o={},da=false;if(!orig)return;
   for(var pfad in L){var m=+L[pfad];if(!(m>0)||pfad==='stats:morale')continue;var i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v,c;
