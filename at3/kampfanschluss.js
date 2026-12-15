@@ -70,6 +70,7 @@ KA.figuren=function(wunsch,basis,v){return frage('figuren','wunsch',wunsch,basis
 KA.kfiguren=function(wunsch,basis,v){return frage('kfiguren','wunsch',wunsch,basis,v);};
 // F1c: Nahblätter (volle 1.0-Figur, AT3-64) für die Zoomstufe 2×. wunsch wie kfiguren
 KA.knah=function(wunsch,basis,v){return frage('knah','wunsch',wunsch,basis,v);};
+KA.lanista=function(wunsch,basis,v){return frage('lanista','wunsch',wunsch,basis,v);};      // NF5: Lanista aus 1.0 für das Spielfeld 4.0 (kampfkern.js KK.lanista). wunsch {seed}
 KA.ksitz=function(wunsch,basis,v){return frage('ksitz','wunsch',wunsch,basis,v);};      // N12i1c2: Sitzbilder (sitzbild.js) fürs Spiel
 // N9c: Gesicht und Figur der Stadtleute (kampfkern.js KK.leutebild). wunsch {gs:[g …]} → {bilder:[{gesicht, figur}|null …]}
 KA.hblatt=function(wunsch,basis,v){return frage('hblatt','wunsch',wunsch,basis,v);};      // N12k2c2: Rennhundblätter (hundblatt.js)

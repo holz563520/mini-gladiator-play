@@ -407,6 +407,25 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
   finally{M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}
  finally{M.s.rng=rng;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}
  return {bilder:aus,ms:(G.performance||Date).now()-t0,fehler:KK.uebFehler||''};};
+// NF5 (SPIELFELD2_FAHRPLAN.md): der Lanista aus 1.0 für Spielfeld 4.0 (ludus/npc.js). Ruft die unveränderten 1.0-Funktionen aus ludus.js auf: randomOwner würfelt sein Aussehen, ownerFigure
+// macht die Figur daraus, gezeichnet wie auf dem 1.0-Spielfeld (renderLudusActors mit lanista:true: Toga, Maßstab 0,7 statt 0,6). Rechter Arm ab und Mantel wie in 1.0 nach dem Intro (intro.js keeper).
+// Alle Würfe (Math.random, Kennung, MG.s.rng) kommen nur während des Aufrufs aus dem Welt-Seed, danach gilt wieder alles wie vorher: kein Spielzufall verbraucht, gleiche Welt = gleicher Lanista.
+// wunsch {seed} → {owner, g, bild, fw, fh, ax, ay, sk, col, ms}: Spalten gehen 0–7, stehen 8, umschauen 9–10; Zeile 0 nach rechts, Zeile 1 nach links; sk Bildpunkte je Weltpunkt.
+var LAN={W:60,H:78,AX:30,AY:70,SK:1.6,N:11};
+KK.lanistaFigur=function(seed){vorbereiten();var M=G.MG,rng=M.s.rng,mr=Math.random,c=G.crypto,eigen=c&&Object.prototype.hasOwnProperty.call(c,'randomUUID'),ru=c&&c.randomUUID,z=(seed>>>0)^0x4C414E49,n=0;
+ try{Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  if(c)c.randomUUID=function(){return 'l4-lanista-'+(seed>>>0).toString(16)+'-'+(n++);};
+  M.s.rng=(seed^0x9E3779B9)>>>0;var o=Object.assign(M.ludus.randomOwner(),{name:'Lanista',lostArm:'r',veteran:true});
+  return {owner:o,g:JSON.parse(JSON.stringify(M.ludus.ownerFigure(o)))};}
+ finally{M.s.rng=rng;Math.random=mr;if(c){if(eigen)c.randomUUID=ru;else delete c.randomUUID;}}};
+KK.lanista=function(w){var t0=(G.performance||Date).now(),F=KK.lanistaFigur(w.seed>>>0),M=G.MG,rng=M.s.rng,mr=Math.random,P=Math.PI,S=LAN.SK,fw=Math.round(LAN.W*S),fh=Math.round(LAN.H*S),ax=Math.round(LAN.AX*S),ay=Math.round(LAN.AY*S),
+  c=new G.OffscreenCanvas(fw*LAN.N,fh*2),k=c.getContext('2d'),steht=JSON.parse(JSON.stringify(F.g)),geht=JSON.parse(JSON.stringify(F.g));      // zwei Kopien: der Mantel federt je Figur, stehend hängt er, gehend weht er
+ try{Math.random=function(){return .25;};
+  var zelle=function(col,dir,g,x){k.save();k.beginPath();k.rect(col*fw,dir*fh,fw,fh);k.clip();k.translate(col*fw+ax,dir*fh+ay);k.scale(S,S);
+   M.renderLudusActors(k,[Object.assign({g:g,lanista:true,team:0,ammo:0,energy:100,index:12,baseX:0,baseY:0,x:0,y:0,a:dir?P:0,state:'idle',moveSpeed:0,phase:0},x)]);k.restore();};
+  for(var d=0;d<2;d++){for(var f=0;f<8;f++)zelle(f,d,geht,{state:'move',moveSpeed:40,phase:f/8*2*P});zelle(8,d,steht,{});zelle(9,d,steht,{a:d?P-1:1});zelle(10,d,steht,{a:d?P+.35:-.35});}}
+ finally{M.s.rng=rng;Math.random=mr;}
+ return {owner:F.owner,g:F.g,bild:c.transferToImageBitmap(),fw:fw,fh:fh,ax:ax,ay:ay,sk:S,col:{gehen:[0,8],stehen:[8,1],umschauen:[9,2]},ms:(G.performance||Date).now()-t0};};
 // GS3a: ein Bild der sprechenden Nahaufnahme (nahaufnahme.js, 1.0 face-shots.js, beides erst beim ersten Bild geladen). wunsch {id, g (nur beim ersten Mal), t, talk, mood, yaw}
 // → {bild, ms} oder {fehlt:true}, wenn der Kern die Person (noch) nicht kennt. Merkt die letzten 4 Personen, verbraucht keinen Spielzufall.
 var NAHG=new Map();
@@ -425,6 +444,7 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // L3b3
   if(d.art==='wblatt'){try{var rw=KK.wblatt(d.wunsch),tw=[];rw.blaetter.forEach(function(x){(x.bilder||[]).forEach(function(b){tw.push(b.p64.buffer)})});G.postMessage({nr:d.nr,ergebnis:rw},tw);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // T4
+  if(d.art==='lanista'){try{var rn=KK.lanista(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rn},[rn.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF5
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}

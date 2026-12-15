@@ -14,12 +14,14 @@
 //   Weltpunkte gerundet, Rechnung je Bild nur Wegstücke; Sprechblase als einmal gemaltes Bild (L4.leben 'oben'). Verborgene Seite = Stillstand (L4.laeuft).
 // · NF2 (Thomas 15.12.2026): Orontes sieht aus wie in 1.0 (bogner.js drawOro): seine eigenen 1.0-Werte statt eines fremden Gladiators als Vorlage, Köcher, Brustgurt,
 //   Kette aus Pfeilspitzen und Pfeil durch den Kopf einmal in den Bildstreifen gemalt; nach links das eigene linke 1.0-Bild (Zeile 1) statt der Spiegelung.
-// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf2-orontes.cjs.
+// · NF5 (Thomas 15.12.2026, SPIELFELD2_FAHRPLAN.md): der Lanista aus 1.0 schlendert zwischen Ludus-Haus, Hofplatz und Trainingskeller, bleibt stehen, schaut dem nächsten Gladiator zu und
+//   kommentiert. Figur aus den 1.0-Funktionen randomOwner und ownerFigure (kampfkern.js KK.lanista), Würfe nur aus dem Welt-Seed: gleiche Welt = gleicher Lanista, nichts gespeichert.
+// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, ohne Lanista: ?nf5=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf2-orontes.cjs, tools/nf5-lanista.cjs.
 (function(root){
 'use strict';
 var L4=root.L4;if(!L4)return;
 var LOC=root.location&&root.location.search||'';if(/[?&]sf6=0\b/.test(LOC))return;
-var NF2=!/[?&]nf2=0\b/.test(LOC);
+var NF2=!/[?&]nf2=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC);
 var MASS=L4.MASS,W4=root.L4WEST||{},D=root.document,TAU=Math.PI*2;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance?root.performance.now():Date.now()};
@@ -43,6 +45,12 @@ var TX={
  orontes:{name:'Orontes Arrowhead',sub:'Bowyer',zeilen:['Point away from face. I learned that the hard way.','Forty years with the bow and only one arrow in my head.','Strings checked. Archers, not so much.','No refunds on misses. Especially the fatal ones.']},
  medicus:{name:'The Medicus',sub:'Healing, sort of',zeilen:['Next! Unless you’re dead. Then the back door.','I wash my hands every week. Whether they need it or not.','Success rate: mixed. Mostly the bad kind.','Bite this. No, the other end.']},
  graeber:{name:'The Gravedigger',sub:'Hall of the Dead',zeilen:['Two holes ready. I like to stay ahead of demand.','Business is dead good.','Reserved means reserved. Don’t ask for whom.','I measure them when they walk past. Saves time later.']},
+ lanista:{name:'The Lanista',sub:'Owner. Formerly owned.',
+  ludus:['Home sweet home. Half of them never come back to it.','The roof leaks. So do the tenants.','I bled for my freedom. Now I charge admission.','Rent is due. So are the funerals.'],
+  hof:['I gave my right arm for this place. Literally.','Quiet today. Somebody must have died.','I count them every morning. The number only goes one way.','Fresh air, hard work, short retirement.'],
+  keller:['They go down as boys. They come up as invoices.','If you hear screaming, that’s the warm-up.','I trained down there. Most of me came back up.','No pain, no profit.'],
+  schaut:['Hit him harder! He’s paid for!','Beautiful. Now do it with your eyes open.','That one has heart. I know a buyer.','Watch the face! The face sells tickets!','I did that with one arm. You have two. For now.','Ten gold says he trips. There he goes.'],
+  faul:['Talking again? I don’t pay you to talk. I don’t pay you.','Rest is free. So is burial.','Look at them. My retirement plan, with knees.','That one still walks like he has hope. We’ll fix that.','Stop smiling. It lowers your price.']},
  karte:{kandidaten:'Slave Market · day {d}',preis:'{p} gold each · you have {g}',kaufen:'Buy for {p} gold',jahre:'{a} years · {h} cm · {w} kg',von:'from {o}',verdeckt:'What he can really do only shows after the purchase.',weg:'Sold',leer:'Nobody on the block right now. Gaius is on his way.',hahn:'{k} · {p} gold'}};
 function fuell(s,o){return String(s).replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
 // Sprüche des Händlers aus AT3 (G9c2, sprache/handel-en.json): pitch, sold, empty, broke; erst beim ersten Bedarf geladen
@@ -63,8 +71,11 @@ function person(spec){var p=PERS[spec.id];if(p)return p;p={id:spec.id,spec:spec,
  PERS[spec.id]=p;LISTE.push(p);return p}
 function zeige(p,an){if(an===p.an)return;p.an=an;if(!an){L4.entferne('sf6-'+p.id);blase(p,null);p.fig=null;return}
  var bh=Math.round(MASS*1.5)+(p.spec.podest?(W4.podest?W4.podest.hoehe:18):0);
- p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:Math.round(MASS*(p.spec.kette?.9:.6)),bh:bh,male:function(g){malePerson(g,p)},tippen:function(){tippePerson(p)}})}
+ p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:p.spec.bw||Math.round(MASS*(p.spec.kette?.9:.6)),bh:p.spec.bh||bh,male:p.spec.rolle==='lanista'?function(g){maleLan(g,p)}:function(g){malePerson(g,p)},tippen:function(){tippePerson(p)}})}
 function setze(p){if(!p.fig)return;if(p.spec.kette)p.fig.bw=Math.round(MASS*(p.kette?.9:.6));p.fig.x=Math.round(p.x);p.fig.fy=p.fig.y=Math.round(p.sortY!=null?p.sortY:p.fy)}
+// NF5: Schatten und Figur stecken schon im Streifen (1.0-Zeichner), bis er da ist nur der Schatten
+function maleLan(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),B=p.bild;if(!B){g.drawImage(SCHATTEN,x-11,fy-3,22,6);return}
+ g.drawImage(B.img,spalte(p)*B.fw,B.links&&p.dir?B.fh:0,B.fw,B.fh,x-B.ax/B.sk,fy-B.ay/B.sk,B.fw/B.sk,B.fh/B.sk)}
 function spalte(p){var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen')return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);
  g.drawImage(SCHATTEN,x-11,y-3,22,6);
@@ -81,6 +92,7 @@ function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQue
  Promise.resolve().then(function(){return q(p.spec)}).then(function(b){return b&&NF2&&p.spec.rolle==='orontes'?oroKleid(b):b}).then(function(b){if(b){if(p.spec.huhn)huhnKleid(b);p.bild=b;if(p.an)L4.neuZeichnen()}else p.frage=0},function(e){p.frage=0;if(!weiterHolen.warn){weiterHolen.warn=1;console.warn('SF6 Figur:',e)}})
  .then(function(){LAEUFT=0;setTimeout(weiterHolen,30)})}
 function spielQuelle(){var S=root.AT3SPIEL,A=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(!A||!S.kern||!root.AT3_64)return null;var VV=S.lf&&S.lf.V||V;return function(spec){
+ if(spec.rolle==='lanista')return A().then(function(KA){var sd=spec.seed;return KA.lanista({seed:sd},'',VV).then(function(r){return{img:r.bild,fw:r.fw,fh:r.fh,ax:r.ax,ay:r.ay,sk:r.sk,col:r.col,links:true,seed:sd,owner:r.owner,g:r.g,ms:r.ms}})});
  return gVon(spec,S).then(function(g){return A().then(function(KA){var w={stufe:4,lasten:false,ohneArbeit:!spec.arbeit,palette:PAL()};
    if(NF2&&spec.rolle==='orontes'){w.palette=oroPal();w.direkt=1;w.gs=[{pid:spec.id,g:g,haltung:0}]}      // NF2: aufrecht wie 1.0 (sonst „gebeugt“ ab 55 Jahren)
    else if(g)w.gs=[{pid:spec.id,g:g}];else{w.btypen=[spec.typ||13];w.bseed=0x4C34}
@@ -190,7 +202,8 @@ var KLICK=false;function klickAn(){var e=kartEl();if(KLICK||!e)return;KLICK=true
  if(b.dataset.l4kauf!=null){b.disabled=true;kaufen(+b.dataset.l4kauf)}else if(b.dataset.l4zeig!=null){MK=+b.dataset.l4zeig;marktKarte()}})}
 function tippePerson(p){klickAn();var s=p.spec;
  if(s.rolle==='haendler'||s.rolle==='kandidat'){if(s.rolle==='kandidat')MK=s.i;marktKarte();return}
- var T=TX[s.rolle]||{},z=T.zeilen||T.klatsch||[],line=z.length?wahl(z):'';blase(p,line);
+ if(s.rolle==='lanista')LAN.halt=5;
+ var T=TX[s.rolle]||{},z=s.rolle==='lanista'?lanSpruch():T.zeilen||T.klatsch||[],line=z.length?wahl(z):'';blase(p,line);
  if(s.rolle==='huhn'){huhnKarte(line);return}
  karte(p.id,'<b>'+ESC(T.name||s.name)+'</b>'+(T.sub?'<br><span class="leise">'+ESC(T.sub)+'</span>':'')+(line?'<p class="l4schild">“'+ESC(line)+'”</p>':''))}
 
@@ -332,11 +345,36 @@ function flug(p,S){var x0=Math.round(p.x+8),y0=Math.round(p.fy-MASS*.7),x1=S.x-4
  FLUG={bis:t0+4.5};L4.leben({id:id,rect:r,fps:30,ebene:'sortiert',fy:S.fy+1,male:function(g){var u=Math.min(1,(UHR-t0)/.35),x=Math.round(x0+(x1-x0)*u),y=Math.round(y0+(y1-y0)*u-Math.sin(u*Math.PI)*6);
   g.drawImage(PFEIL,x-24,y-2,24,4)}})}
 
+// ═══ NF5: Der Lanista (1.0 ludus.js). Ludus-Haus → Hofplatz → Trainingskeller …, steht, schaut zu, kommentiert ═══
+// Punkte: Fußpunkte auf freien Feldern neben den Plätzen der Gladiatoren (plan.js), d = Blick, wenn kein Gladiator in der Nähe ist
+var LANORT={ludus:[{x:1330,y:886,d:1},{x:1424,y:884,d:1}],keller:[{x:1346,y:640,d:0},{x:1446,y:642,d:1}],hof:[{x:940,y:872,d:0},{x:800,y:884,d:1},{x:1102,y:766,d:1},{x:726,y:772,d:1}]};
+var LAN=NF5?person({id:'lanista',rolle:'lanista',name:'The Lanista',bw:30,bh:70,seed:null}):null;
+var RL=zufall(0x4C41),wahlL=function(a){return a[(RL()*a.length)|0]},spanneL=function(a,b){return a+RL()*(b-a)};      // eigener Zufall, nur Darstellung (Aussehen kommt aus dem Welt-Seed)
+function lanFrei(a,b){var d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/4));for(var i=0;i<=n;i++)if(L4.gehkarte.wert(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n)===2)return false;return true}
+// Über das Wegnetz; unnötige erste und letzte Knoten weglassen, wenn die Abkürzung frei ist (wie leute.js glatt)
+function lanWeg(a,b){if(Math.hypot(b.x-a.x,b.y-a.y)<160&&lanFrei(a,b))return pfad([a,b]);var P=weg(a,b);while(P.length>2&&lanFrei(P[0],P[2]))P.splice(1,1);while(P.length>2&&lanFrei(P[P.length-3],P[P.length-1]))P.splice(P.length-2,1);return pfad(P)}
+// Nächster sichtbarer Gladiator (leute.js), nur beim Ankommen und alle 0,5 s im Stehen gesucht
+function lanNah(x,y,r){var L=root.L4LEUTE,F=L&&L.liste?L.liste():[],b=null,bd=r*r;for(var i=0;i<F.length;i++){var f=F[i];if(f.sicht===false||f.mode==='drinnen')continue;var d=(f.x-x)*(f.x-x)+(f.fy-y)*(f.fy-y);if(d<bd){bd=d;b=f}}return b}
+function lanSpruch(){var T=TX.lanista;return LAN.schaut==='sparren'?T.schaut:LAN.schaut?T.faul:T[LAN.ort||'hof']}
+function lanZiel(){var o=LAN.ort||'ludus',n=o==='hof'?(RL()<.5?'ludus':'keller'):RL()<.75?'hof':o==='ludus'?'keller':'ludus',P=LANORT[n],z=null;
+ if(n==='hof'){for(var i=0,k=(RL()*P.length)|0;i<P.length&&!z;i++)if(lanNah(P[(k+i)%P.length].x,P[(k+i)%P.length].y,150))z=P[(k+i)%P.length]}      // dorthin, wo jemand trainiert oder redet
+ return{ort:n,p:z||wahlL(P)}}
+function lanSchauen(d){var f=lanNah(LAN.x,LAN.fy,190);LAN.schaut=f?f.tat||'da':false;if(f&&Math.abs(f.x-LAN.x)>6)LAN.dir=f.x<LAN.x?1:0;else if(!f&&d!=null)LAN.dir=d}
+function lanSchritt(dt){var p=LAN,G=glad(),a=p.akt;
+ if(G&&(root.AT3SPIEL?G.wseed!=null:true)){var sd=(G.wseed||0)>>>0;if(p.spec.seed!==sd&&!p.frage&&(sd||UHR>8)){p.spec.seed=sd;p.bild=null;brauche(p)}else if(p.spec.seed!=null&&!p.bild&&!p.frage&&UHR>(p.nochmal||0)){p.nochmal=UHR+5;brauche(p)}}      // Welt-Seed erst nach dem Laden bekannt (bis dahin 0; eine echte Welt 0 kommt nach 8 s dran)
+ if(p.halt>0){p.halt-=dt;p.pose='stehen';if(p.halt<=0)blase(p,null);return}      // angetippt: stehen bleiben, solange er spricht
+ if(a){var od=a.d;a.d+=34*dt;var da=gehe(p,a.pf,a.d,od);p.phase-=(a.d-od)*7/64*(1-.6/.7);      // größere Figur (0,7 statt 0,6), längerer Schritt
+  if(da){p.akt=null;p.ort=a.ort;p.ruhe=spanneL(9,20);p.blick=0;p.t3=0;lanSchauen(a.dir);if(RL()<.6)p.sagen=spanneL(.6,2)}return}
+ p.ruhe-=dt;p.t3+=dt;p.blick-=dt;if(p.blick<=0){p.blick=.5;lanSchauen()}
+ p.pose=p.t3%6>4.4?'umschauen':'stehen';p.t2=p.t3%6>5.2?1:0;
+ if(p.sagen>0&&(p.sagen-=dt)<=0)blase(p,wahlL(lanSpruch()),5);
+ if(p.ruhe<=0&&!p.sagt){var z=lanZiel();p.ort=z.ort;p.schaut=false;p.akt={pf:lanWeg({x:Math.round(p.x),y:Math.round(p.fy)},{x:z.p.x,y:z.p.y}),d:0,dir:z.p.d,ort:z.ort}}}
+
 // ── Uhr und Schritt (eigene Schleife, nur solange das Feld läuft) ──
 var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
- haendlerSchritt(dt);huhnSchritt();
+ haendlerSchritt(dt);huhnSchritt();if(LAN)lanSchritt(dt);
  wandern(ORO,OROPK,dt,schuss);wandern(MED,MEDPK,dt,null);
  wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}
@@ -348,6 +386,7 @@ function start(){if(start.ok)return;start.ok=1;bilderKlein();
  if(L4.bilder().some(function(b){return b.id==='ph-chicken-woman'}))L4.entferne('ph-chicken-woman');      // SF0-Bodenzeichen: jetzt fährt sie selbst
  [ORO,MED,GRAB].forEach(function(p,i){var pk=[OROPK,MEDPK,GRPK][i][0];p.x=pk.x;p.fy=pk.y;p.dir=pk.d||0;zeige(p,true);brauche(p)});
  zeige(HUHN,true);brauche(HUHN);huhnSchritt();wagenAn(true);
+ if(LAN){var l0=LANORT.ludus[0];LAN.x=l0.x;LAN.fy=l0.y;LAN.dir=l0.d;LAN.ort='ludus';LAN.ruhe=4;LAN.t3=0;LAN.blick=0;zeige(LAN,true)}
  if(root.addEventListener)root.addEventListener('ludus4:tap',function(e){if(e.detail&&e.detail.id==='chicken-woman'){e.preventDefault&&e.preventDefault();L4.fokus({x:HUHN.x,y:HUHN.fy-30});tippePerson(HUHN)}})}
 function schleife(ts){RAF=0;if(PAUSE)return;if(!L4.laeuft||!L4.laeuft()){LETZT=0;setTimeout(function(){planen()},500);return}
  start();var dt=LETZT?Math.min(.1,(ts-LETZT)/1000):0;LETZT=ts;schritt(dt);if(SCHLANGE.length&&!LAEUFT)weiterHolen();planen()}
@@ -359,5 +398,5 @@ root.L4NPC={TX:TX,personen:function(){return LISTE},wagen:function(){return WAGE
  specs:function(){return LISTE.map(function(p){return p.spec})},
  quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},
- nf2:NF2,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
+ nf2:NF2,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
 })(typeof self!=='undefined'?self:this);

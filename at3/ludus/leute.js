@@ -127,7 +127,7 @@ function abgleichen(q){var neu=false,da={},id;
 // ── Bilder aus dem Kampfkern ──
 function KA(){if(KAp)return KAp;if(probeQ){KAp=root.AT3Kampf?Promise.resolve(root.AT3Kampf):new Promise(function(ok,no){var s=D.createElement('script');s.src=BASIS+'../kampfanschluss.js'+(V?'?v='+V:'');
   s.onload=function(){ok(root.AT3Kampf)};s.onerror=function(){KAp=null;no(new Error('kampfanschluss.js'))};D.head.appendChild(s)})}
- else{var S=root.AT3SPIEL;if(!S||!S.anschluss)return Promise.reject(new Error('no game'));KAp=S.anschluss()}return KAp}
+ else{var S=root.AT3SPIEL,A=S&&(S.anschluss||S.lf&&S.lf.anschluss);if(!A)return Promise.reject(new Error('no game'));KAp=A()}return KAp}
 function frage(art,wunsch){return KA().then(function(K){var k=K.starteKern(probeQ?BASIS+'../':'',V);return k.bereit.then(function(){return new Promise(function(ok,no){var nr=++K.nr;K.warte[nr]={ok:ok,nein:no};k.w.postMessage({art:art,nr:nr,wunsch:wunsch})})})})}
 function daten(ids){if(probeQ)return Promise.resolve(ids.map(function(id){return{id:id,g:probeQ.g[id]}}));var S=root.AT3SPIEL,K=S&&S.kern&&S.kern();if(!K||!K.glaDaten)return Promise.resolve([]);
  return Promise.all(ids.map(function(id){return K.glaDaten({person:id}).then(function(r){return r&&r.g?{id:id,g:r.g}:null},function(){return null})}))}
