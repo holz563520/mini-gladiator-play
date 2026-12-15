@@ -4,7 +4,7 @@
 // Alle Zahlen kommen fertig aus der Gladiatorenmeldung (rue), hier wird nur geschrieben, und nur wenn das Fenster offen ist. Texte sprache/ausruestung-en.json. ?b6=0 aus.
 (function(root){
 'use strict';
-var qs=root.location&&root.location.search||'',AUS=/[?&]b6=0/.test(qs),OHNE_MARKT=/[?&]n12b2=0/.test(qs),v='?v=a4cbdce3';
+var qs=root.location&&root.location.search||'',AUS=/[?&]b6=0/.test(qs),OHNE_MARKT=/[?&]n12b2=0/.test(qs),v='?v=8d00a77d';
 var TX=null,R=null,K=null,KA=null,MT={tag:-2,lauf:0,quit:0},N=8;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function t(k,w){var s=TX&&TX[k]!=null?TX[k]:k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
@@ -22,7 +22,7 @@ function zeile(){if(AUS||!R||!TX)return'';
  if(!R.ws)for(var s=0;s<4;s++)h+='<button class="knopf klein" data-ruest="'+s+'" aria-pressed="'+(R.s===s)+'">'+(R.s===s?'✓ ':'')+esc(t('stufe.'+s))+'</button> ';h+='</p>';      // WS0: kein Markteinkauf mehr, keine Güteknöpfe
  if(!R.ws&&R.s>1&&!R.stadt)h+='<p class="leise">'+esc(t('nurDorf'))+'</p>';
  R.f.forEach(function(f){h+='<p class="leise">'+esc(t('fahrt',{n:f.n,ort:f.name||'?',k:f.k,wann:wann(f.an)}))+'</p>'});
- if(R.ka.length){var Z={},L=[];R.ka.forEach(function(k){Z[k[0]]=(Z[k[0]]|0)+1});for(var w=0;w<N;w++)if(Z[w])L.push(t('ware.'+w)+' '+Z[w]);h+='<p class="leise">'+esc(t('kammer',{liste:L.join(' · ')}))+'</p>'}
+ if(R.ka.length||R.kz&&Object.keys(R.kz).length){var Z=Object.assign({},R.kz),L=[];R.ka.forEach(function(k){Z[k[0]]=(Z[k[0]]|0)+1});for(var w=0;w<N;w++)if(Z[w])L.push(t('ware.'+w)+' '+Z[w]);h+='<p class="leise">'+esc(t('kammer',{liste:L.join(' · ')}))+'</p>'}
  if(R.n)h+='<p class="leise">'+esc(t('summe',{n:R.n,r:R.rep,g:R.gold}))+'</p>';return h}
 function binden(){if(AUS||!root.document||!R)return;[].forEach.call(root.document.querySelectorAll('[data-ruest]'),function(b){b.onclick=function(){K.befehl('ruestStufe',{s:+b.dataset.ruest})}})}
 // Karte eines Gladiators: was er trägt, mit Güte und Zustand

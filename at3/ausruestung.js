@@ -146,7 +146,7 @@ function bogZurueck(r,h){bogRein(r,[BOG.indexOf(h.def),h.q,h.lb,zustand(h),Math.
 function bogItem(r,k){var m=100+k[1]*10;return{id:'at3b'+r.nr++,kind:'weapon',def:BOG[k[0]],q:k[1],lb:k[2],rolls:{damage:k[4]/1000},durability:Math.round(m*k[3]/100),maxDurability:m,up:{sharp:0,durable:0,balance:0,penetration:0}}}
 // Kauf (nur Weltkern): Preis kommt aus bogner-laden.js, Wurf aus Befehlsnummer und Tick (kein Spielzufall). Rückgabe '' oder Grund; Quittung r.bq für die Ladenansicht.
 function bogKauf(z,a,w,p,roll,nr){var r=a&&a.rue,W=wsAn();if(AUS)return 'b6=0';if(!r||!z.bau)return 'no_armoury';if(!r.bo)r.bo=[];
- var g=!(p>0)?'bad':(W?W.alteForm(z).bo:r.bo).length>=BOG_MAX?'full':z.bau.gold<p?'no_gold':'';
+ var g=!(p>0)?'bad':(W&&z.wk?z.wk.teile.length>=W.MAX:(r.bo||[]).length>=BOG_MAX)?'full':z.bau.gold<p?'no_gold':'';
  r.bq={nr:nr,ok:g?0:1,grund:g,art:w.art,q:w.q,lb:w.lb,p:p,roll:roll};a.zaehler++;if(g)return g;
  z.bau.gold-=p;z.bau.zaehler++;var k=[BOG.indexOf(w.art),w.q,w.lb,100,roll];if(W)W.ausBogen(z,k,'bowyer','Orontes Arrowhead',tag(z));else bogRein(r,k);return ''}
 function bogAus(z,a,r,sperr){var neuG=false,id;if(!r.bt)r.bt={};
@@ -173,9 +173,9 @@ function befehl(z,a,art,w){var r=a.rue;if(AUS||!r)return;
 function kurz(g){if(AUS||!g||!g.enemyGear)return null;var L=[];for(var w=0;w<NW;w++){var h=hat(g,w);if(h&&h.def===TEILE[w][0][2])L.push([w,h.q,zustand(h)])}return L}
 // Kartenfiguren tragen bei der Arbeit keine Waffen: Gladiator ohne Ausrüstung (Figurenblätter bleiben, wie sie sind)
 function ohne(g){if(!g||!g.enemyGear)return g;var k=Object.assign({},g);delete k.enemyGear;return k}
-function meld(z,a){var r=a.rue,W=wsAn(),F=W?W.alteForm(z):null;if(AUS||!r)return null;var d=tag(z),nm=function(o){var x=ortVon(z,r,o);return x?x[4]:''},V=0,N=0;
+function meld(z,a){var r=a.rue,W=wsAn(),F=W?W.alteForm(z,true):null;if(AUS||!r)return null;var d=tag(z),nm=function(o){var x=ortVon(z,r,o);return x?x[4]:''},V=0,N=0;
  for(var id in a.per){var g=a.per[id]&&a.per[id].g;if(!g||g.dead)continue;N++;if(satz(g).every(function(w){return hat(g,w)}))V++}
- return{s:r.s,hin:r.hin,voll:V,leute:N,tag:d,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,ws:W?1:0,ka:F?F.ka:r.ka.map(function(k){return k.slice()}),f:r.f.map(function(f){return{name:nm(f.o),an:f.an,k:f.k,n:f.l.length}}),
+ return{s:r.s,hin:r.hin,voll:V,leute:N,tag:d,gold:r.gold,n:r.n,rep:r.rep,erl:r.erl,ws:W?1:0,kz:F?F.kz:null,ka:F?[]:r.ka.map(function(k){return k.slice()}),f:r.f.map(function(f){return{name:nm(f.o),an:f.an,k:f.k,n:f.l.length}}),
   stadt:orte(z,r).some(function(o){return qMax(o)>0})?1:0,waren:WAREN,frage:r.s&&!W?orte(z,r).filter(function(o){var p=r.pr[o[0]];return !p||p.tag<d}).map(function(o){return o[0]}):[],kauf:r.kq.map(function(q){return q.slice()}),bo:F?F.bo:r.bo?r.bo.map(function(k){return k.slice()}):[],bq:r.bq||null}}
 
 function abdruck(r,f){f(r.s);f(r.tag);f(r.nr);f(r.gold);f(r.n);f(r.rep);f(r.erl);f(r.ka.length);r.ka.forEach(function(k){f(k[0]);f(k[1]);f(k[2])});f(r.f.length);r.f.forEach(function(x){f(x.o);f(x.an);f(x.k);f(x.l.length)});if(r.bo&&r.bo.length){f(r.bo.length);r.bo.forEach(function(k){k.forEach(f)})}}

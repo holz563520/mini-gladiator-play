@@ -17,7 +17,7 @@ function GES(){if(!root.AT3GESCHICHTE&&typeof module!=='undefined'&&module.expor
 function ANG(){var a=mod('AT3ANGRIFFZUG','angriffzug.js');return a&&!a.AUS?a:null}
 var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||''));
 var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));      // WS4: keine Kills, Träger, Kämpfe; Waffen Gefallener kommen immer zurück
-var STAND=1,TAG=12000,M31=2147483647,MAX=400,MAX_STAND=4096,MORGEN=1200,VOR_KAMPF=600;
+var STAND=1,TAG=12000,M31=2147483647,MAX=10000,MAX_STAND=20000,MORGEN=1200,VOR_KAMPF=600;
 var ANKAUF=42,KAPUTT=60,TOT=50,STUFE1=3,SCHWELLE=1020;      // STUFE1: ab so vielen Kills hat eine Waffe Geschichte (Stufe „Blooded“ in waffengeschichte.js)
 // 1.0 weaponDefs [Schaden, –, Fernwaffe], shieldDefs [Schutz, Gewicht], armorDefs [Schutz, Gewicht]
 var DEF={weapon:{dagger:[13],short:[16],gladius:[18],long:[20],axe:[24],doubleaxe:[33],club:[23],mace:[28],hammer:[39],spear:[18],trident:[20],halberd:[30],greatsword:[32],javelin:[25,0,1],throwaxe:[23,0,1],net:[0,0,1],bow:[19,0,1],crossbow:[40,0,1]},
@@ -31,6 +31,8 @@ var GRUND=['gladius','spear','gladius','spear','gladius'];      // einmaliger Gr
 var WARE=[[['weapon','gladius']],[['weapon','spear']],[['weapon','trident']],[['shield','roundshield']],[['armor','helm']],[['armor','leftleg'],['armor','rightleg']],[['weapon','net']],[['weapon','bow']]];
 
 function kopie(x){return JSON.parse(JSON.stringify(x))}
+// Abschrift eines Stücks: Felder einzeln, nur Verschachteltes (up, rolls, story …) tief. Viel schneller als über Text, wichtig bei 10.000 Stücken
+function tief(x){if(Array.isArray(x)){var a=[];for(var i=0;i<x.length;i++)a.push(tief(x[i]));return a}if(x&&typeof x==='object'){var o={};for(var k in x)if(x[k]!==undefined)o[k]=tief(x[k]);return o}return x}
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function Z(v,a,b){return typeof v==='number'&&isFinite(v)&&v>=a&&v<=b}
 function tag(z){return Math.floor(z.tick/TAG)}
@@ -56,7 +58,7 @@ function idx(wk){var m=IDX&&IDX.get(wk);if(!m||m.size!==wk.teile.length){m=new M
 function stueck(z,id){return z.wk&&idx(z.wk).get(id)||null}
 function traeger(wk){var T={};for(var p in wk.trag)for(var k in wk.trag[p])T[wk.trag[p][k]]=[+p,k];return T}
 // Alle Stücke mit Träger (pid, platz) und festgehalten (fest), als Abschrift
-function liste(z){var wk=z.wk;if(!wk)return[];var T=traeger(wk);return wk.teile.map(function(s){var r=kopie(s),t=T[s.id];if(t){r.pid=t[0];r.platz=t[1]}if(wk.fest[s.id])r.fest=wk.fest[s.id];return r})}
+function liste(z){var wk=z.wk;if(!wk)return[];var T=traeger(wk);return wk.teile.map(function(s){var r=tief(s),t=T[s.id];if(t){r.pid=t[0];r.platz=t[1]}if(wk.fest[s.id])r.fest=wk.fest[s.id];return r})}
 function okS(s){if(!s||typeof s!=='object'||!def(s)||!G(s.q,0,6)||!Z(s.maxDurability,1,10000)||!Z(s.durability,0,s.maxDurability)||(s.forgeQuality!=null&&!Z(s.forgeQuality,-.1,.1))||(s.id!=null&&(typeof s.id!=='string'||s.id.length>60)))return false;
  return s.kind!=='armor'||['leather','medium','metal'].indexOf(s.material||'leather')>=0}
 function hinzu(wk,s){var m=idx(wk),r=kopie(s);['pid','platz','fest'].forEach(function(k){delete r[k]});if(!r.up)r.up={sharp:0,durable:0,balance:0,penetration:0};while(!r.id||m.has(r.id))r.id='w'+wk.nr++;wk.teile.push(r);m.set(r.id,r);wk.neu=1;return r.id}
@@ -139,13 +141,19 @@ function einfach(d){var s={kind:DEF.shield[d]?'shield':'weapon',def:d,q:0,durabi
 function verteilen(z){var wk=z.wk,a=z.gla;if(!wk||!a||z.tick%TAG<MORGEN)return false;
  var L=RU().leute(z,a).filter(function(l){return !gesperrt(z,l.id)}),h=0x811c9dc5,d=tag(z);L.forEach(function(l){h=Math.imul(h^(l.id*4+l.v),0x01000193);h=Math.imul(h^String(l.p.g.role||'').charCodeAt(0),0x01000193)});h|=0;
  if(!wk.neu&&wk.h===h&&wk.t===d)return false;wk.neu=0;wk.h=h;wk.t=d;
- var T=traeger(wk),F={},ge=false;PLATZ.forEach(function(p){F[p]=[]});function frei(s){var e={s:s,w:wert(s)},R=F[platzVon(s)],lo=0,hi=R.length;while(lo<hi){var m=(lo+hi)>>1;if(R[m].w>e.w||(R[m].w===e.w&&R[m].s.id<s.id))lo=m+1;else hi=m}R.splice(lo,0,e)}
- wk.teile.map(function(s){return{s:s,w:T[s.id]?0:wert(s)}}).filter(function(e){return !T[e.s.id]}).sort(function(x,y){return y.w-x.w||(x.s.id<y.s.id?-1:1)}).forEach(function(e){F[platzVon(e.s)].push(e)});
+ // Freie Stücke je Platz und Sorte (bei Rüstung auch Material): in einer Sorte passt jedes Stück gleich gut, darum genügt der Blick auf ihr bestes. Festgehaltene liegen getrennt (FE).
+ var T=traeger(wk),F={},FE={},ge=false;PLATZ.forEach(function(p){F[p]={}});
+ function vor(x,y){return x.w>y.w||(x.w===y.w&&x.s.id<y.s.id)}
+ function liste0(s){var P=F[platzVon(s)],k=s.kind==='armor'?s.material||'leather':s.def;return P[k]||(P[k]=[])}
+ function frei(s){var e={s:s,w:wert(s)};if(wk.fest[s.id]){FE[s.id]=e;return}var R=liste0(s),lo=0,hi=R.length;while(lo<hi){var m=(lo+hi)>>1;if(vor(R[m],e))lo=m+1;else hi=m}R.splice(lo,0,e)}
+ wk.teile.forEach(function(s){if(T[s.id])return;var e={s:s,w:wert(s)};if(wk.fest[s.id])FE[s.id]=e;else liste0(s).push(e)});
+ PLATZ.forEach(function(p){for(var k in F[p])F[p][k].sort(function(x,y){return vor(x,y)?-1:1})});
  L.forEach(function(l){var pid=l.id,g=l.p.g;function hat(p){var t=wk.trag[pid];return t&&t[p]?idx(wk).get(t[p]):null}
   function weg(p){var s=hat(p);if(!s||wk.fest[s.id])return;ablegen(z,pid,p);frei(s);ge=true}
-  function best(p,ok){var R=F[p],h0=hat(p),bi=-1,bw=0,i;for(i=0;i<R.length;i++)if(wk.fest[R[i].s.id]===pid&&passt(g,R[i].s)){bi=i;break}
-   if(bi<0){if(h0&&geschuetzt(wk,h0))return;bw=h0?wert(h0)*talent(g,h0)*SCHWELLE/1000:0;for(i=0;i<R.length&&R[i].w>bw;i++){var s=R[i].s,w=R[i].w*talent(g,s);if(w>bw&&!wk.fest[s.id]&&passt(g,s)&&(!ok||ok(s))){bi=i;bw=w}}}
-   if(bi<0)return;var n=R.splice(bi,1)[0].s;anlegen(z,pid,n);if(h0)frei(h0);ge=true}
+  function best(p){var h0=hat(p),b=null,R0=null,bw=0,k;for(k in FE)if(wk.fest[k]===pid&&platzVon(FE[k].s)===p&&passt(g,FE[k].s)&&(!b||vor(FE[k],b)))b=FE[k];
+   if(b)delete FE[b.s.id];else{if(h0&&geschuetzt(wk,h0))return;bw=h0?wert(h0)*talent(g,h0)*SCHWELLE/1000:0;
+    for(k in F[p]){var e=F[p][k][0],w;if(!e||!passt(g,e.s))continue;w=e.w*talent(g,e.s);if(w>bw||(b&&w===bw&&vor(e,b))){b=e;bw=w;R0=F[p][k]}}if(!b)return;R0.shift()}
+   anlegen(z,pid,b.s);if(h0)frei(h0);ge=true}
   best('secondary');var drei=(hat('secondary')||{}).def==='trident',netz;
   if(g.role==='Soldat'&&!drei&&(hat('weapon')||{}).def==='net')weg('weapon');
   if(g.role!=='Soldat'||drei)best('weapon');netz=(hat('weapon')||{}).def==='net';
@@ -175,14 +183,15 @@ function befehl(z,a,art,w){if(AUS||!z.wk)return;var e='';if(art==='waffeGib'){e=
 function meld(z){var wk=z.wk;if(AUS||!wk)return null;var n=0,nackt=0,a=z.gla;for(var p in wk.trag)n+=Object.keys(wk.trag[p]).length;for(var id in a.per){var g=a.per[id]&&a.per[id].g,T=wk.trag[id]||{};if(g&&!g.dead&&!T[g.role==='Fernkämpfer'?'weapon':'secondary'])nackt++}
  return{n:wk.teile.length,frei:wk.teile.length-n,nackt:nackt,q:wk.q||null}}
 // Freie Stücke im Format der B6-Anzeige: ka = [Ware, Güte, Zustand %], bo = Bögen und Armbrüste mit Pfundzahl
-function alteForm(z){var R={ka:[],bo:[]},wk=z.wk;if(!wk)return R;var T=traeger(wk);wk.teile.forEach(function(s){if(T[s.id]||s.def==='rightleg')return;var v=Math.round(zustand(s)*100);if(s.lb!=null&&s.src!=='old'){R.bo.push([s.def==='bow'?0:1,s.q,s.lb,v,Math.round((s.rolls&&s.rolls.damage||1)*1000)]);return}
-  for(var w=0;w<WARE.length;w++)if(WARE[w][0][1]===s.def){R.ka.push([w,s.q,v]);break}});return R}
+// kurz = wahr (Meldung an das Spiel, geht bei jeder Änderung hinaus): statt ka nur die Zahl je Ware (kz), von Orontes höchstens 64 Stücke
+function alteForm(z,kurz){var R={ka:[],bo:[],kz:{}},wk=z.wk;if(!wk)return R;var T=traeger(wk);wk.teile.forEach(function(s){if(T[s.id]||s.def==='rightleg')return;var v=Math.round(zustand(s)*100);if(s.lb!=null&&s.src!=='old'){if(!kurz||R.bo.length<64)R.bo.push([s.def==='bow'?0:1,s.q,s.lb,v,Math.round((s.rolls&&s.rolls.damage||1)*1000)]);return}
+  for(var w=0;w<WARE.length;w++)if(WARE[w][0][1]===s.def){if(kurz)R.kz[w]=(R.kz[w]|0)+1;else R.ka.push([w,s.q,v]);break}});return R}
 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
 function abdruck(wk,f){f(-5500);f(wk.nr);f(wk.np);f(wk.h);f(wk.t);f(wk.neu);f(wk.alt);f(wk.teile.length);wk.teile.forEach(function(s){txt(f,s.id+s.def);f(s.q);f(Math.round(s.durability*100));f(Math.round((s.forgeQuality||0)*1000));f(s.story?s.story.kills|0:-1)});
  Object.keys(wk.trag).sort().forEach(function(p){f(+p);Object.keys(wk.trag[p]).sort().forEach(function(k){txt(f,k+wk.trag[p][k])})});Object.keys(wk.fest).sort().forEach(function(k){txt(f,k);f(wk.fest[k])})}
-function stand(wk){return kopie({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt})}
+function stand(wk){return tief({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt})}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein kaputter Abschnitt beginnt neu (was die Gladiatoren tragen, steht in ihren Daten und wird übernommen)
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX_STAND||!G(d.nr,1,M31))return null;var wk=neu(),da={},ge={},p,k;wk.nr=d.nr;
  d.teile.forEach(function(s){if(okS(s)&&s.id&&!da[s.id]){da[s.id]=s;wk.teile.push(kopie(s))}});
