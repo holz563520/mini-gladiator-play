@@ -131,7 +131,7 @@ var ART={puppe:[.62,3,1.95,3.1],kopf:[.5,2,2.7,2.5],sack:[.5,2,.75,1.05],kette:[
 function pendel(a){if(PT[a])return PT[a];var p=ART[a]||ART.puppe,n=Math.ceil(4.2/p[3]*30)+p[1]+1,t=new Float32Array(n);for(var i=0;i<n;i++){if(i===0)t[i]=p[0];else if(i<=p[1])t[i]=1;else{var s=(i-p[1])/30;t[i]=Math.cos(s*p[2]*6.2832)*Math.exp(-s*p[3])}}t[n-1]=0;return PT[a]=t}
 function ausschlag(tab,seit){var i=seit*30,k=i|0;if(i<0||k>=tab.length-1)return 0;return tab[k]+(tab[k+1]-tab[k])*(i-k)}
 var TM=60,te={x:new Float32Array(TM),y:new Float32Array(TM),vx:new Float32Array(TM),vy:new Float32Array(TM),bo:new Float32Array(TM),le:new Float32Array(TM),art:new Uint8Array(TM),be:new Uint8Array(TM),s:new Uint8Array(TM)},tn=0;
-var TA={stroh:0,splitter:1,staub:2,spritzer:3,sand:4};
+var TA={stroh:0,splitter:1,staub:2,spritzer:3,sand:4,schweiss:5,scherbe:6};
 var teile={MAX:TM,zahl:function(){return tn},
  wirf:function(o){var b=IDS.indexOf(o.bereich);for(var i=0;i<(o.n||1);i++){if(tn>=TM)return;var k=tn++,q=hs(k,(o.x*7+tn*13)|0,(zufall+=1)),z=hs(zufall,3,5),ri=o.richtung||0,st=o.staerke||1;
    te.x[k]=o.x+(q-.5)*8;te.y[k]=o.y+(z-.5)*10;te.bo[k]=o.boden+(hs(zufall,5,7)-.35)*16;te.art[k]=TA[o.art]|0;te.be[k]=b;te.s[k]=q*255;
@@ -146,6 +146,8 @@ function teilMalen(g,k,t){var x=Math.round(te.x[k]),y=Math.round(te.y[k]),a=te.a
  else if(a===1){c=s&1?'#c79a5c':'#8a6338';R(g,x,y,w&1?1:3,w&1?3:1,c)}
  else if(a===2){var r=te.le[k]>.4?3:te.le[k]>.2?4:5;R(g,x-r,y-1,2*r,2,'rgba(190,165,120,'+(te.le[k]>.4?.3:te.le[k]>.2?.2:.1)+')');R(g,x-r+2,y-2,2*r-4,4,'rgba(190,165,120,.14)')}
  else if(a===4)R(g,x,y,2,s&4?1:2,s&1?'#d6bd88':s&2?'#bd9d67':'#e7cc97')
+ else if(a===5)R(g,x,y,liegt(k)?2:1,liegt(k)?1:2,s&1?'#d8ecf0':'#9cc3cc')      // UG4a: Schweiß, Tonscherben
+ else if(a===6){R(g,x-1,y-1,3+(s&1),2+(w&1),'#5e2c14');R(g,x-1,y-1,2+(s&1),1,'#c9764a')}
  else R(g,x,y,2+(s&1),2,s&2?'#553e26':'#2b1d11')}
 // je Bereich ein Kasten für Fliegendes ('oben') und einer für Liegendes (unter allen Figuren); leer = außerhalb der Karte, dann kostet es nichts
 function teileAn(K){Object.keys(DEF).forEach(function(id){var b=IDS.indexOf(id),r=rect(id);[0,1].forEach(function(lg){var q={x:-99,y:-99,w:0,h:0},l=K.leben({id:'ug1-teile-'+id+lg,rect:q,fps:lg?3:30,ebene:lg?'sortiert':'oben',fy:r.y+2,

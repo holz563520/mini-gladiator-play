@@ -39,7 +39,7 @@ var BEREICHE={
  beam:{x:17,y:26,w:8,h:6,plaetze:4,kampf:4,paare:true,name:'Dignity Beam'},
  fists:{x:26,y:26,w:10,h:6,plaetze:6,kampf:6,paare:true,name:'Knuckle Room'},
  benches:{x:37,y:26,w:8,h:6,plaetze:16,name:'The Recovery Wing'}},
- ZU={strength:1,wall:1,course:1,beam:1,fists:1},      // noch nicht gebaut (Stand UG2b); UG4a und UG4b nehmen ihre heraus
+ ZU={course:1,beam:1},      // noch nicht gebaut; UG4b nimmt seine heraus
  TREPPE={x:1,y:4,w:8,h:6},KARTE={w:46,h:33},ALLE=Object.keys(BEREICHE);
 // Anteile in Prozent (Vielfache von 5, Summe 100), wie oft ein Bereich der erste Schwerpunkt des Tages ist
 var PROGRAMM={
@@ -62,6 +62,7 @@ var WIRKUNG={
 var UEBUNG={dummies:'hauen',pit:'hauen',strength:'heben',wall:'druecken',course:'klettern',beam:'balancieren',fists:'boxen'};
 function uebung(b,platz){return b==='range'?(platz>=BEREICHE.range.bahnen?null:platz>=BEREICHE.range.bogen?'armbrust':'bogen'):b==='pit'&&platz>=BEREICHE.pit.kampf?null:UEBUNG[b]||null}
 
+if(/[?&](ug4|ug4a)=0\b/.test(root.location&&root.location.search||''))ZU.strength=ZU.wall=ZU.fists=1;      // UG4a abgeschaltet: wieder abgesperrt, im Bild und in der Lernrechnung (Weitergabe an den Weltkern in kernstart.js)
 function programm(k){return PROGRAMM[k]||PROGRAMM.Soldat}
 function gueltig(l){if(!Array.isArray(l))return null;var o=[];for(var i=0;i<l.length&&o.length<2;i++)if(BEREICHE[l[i]]&&o.indexOf(l[i])<0)o.push(l[i]);return o.length?o:null}
 // Befehl, der in diesem Abschnitt gilt (tb merkt sich, seit wann, und den Befehl davor)

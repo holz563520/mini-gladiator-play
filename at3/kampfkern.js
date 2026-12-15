@@ -352,7 +352,9 @@ var UEB=KK.UEBUNGEN={
  druecken:{treffer:5,dauer:[140,120,110,110,90,140,160,130,110,110,120,130]},
  klettern:{treffer:6,dauer:[140,110,90,90,100,130,140,110,90,90,100,130]},
  balancieren:{treffer:6,dauer:[140,130,130,120,140,60,150,100,110,120,120,140]},
- boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]}};
+ boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]},
+ ziehen:{treffer:6,dauer:[110,90,90,90,100,120,170,110,90,90,90,110]},      // UG4a: am Seil ziehen und nachgreifen; Klimmzug (Hände an der Stange, wer zeichnet, hebt die Figur)
+ klimmzug:{treffer:6,dauer:[220,130,110,110,120,150,240,170,100,100,130,200]}};
 // Schild am abgewandten Arm (Rückmeldung Thomas 15.12.2026): in allen Übungsstreifen und in den Grundstreifen (ludusbild) liegt der Rumpf vor dem Schild, wie schon bei KS6. Dafür gilt für die Dauer des Auftrags die
 // Reihenfolge ohne KS-Schild (M.shieldNearOff) über den vorhandenen Anschluss M.skillMoves; die Schildhand rückt so weit vor, dass man ihn vor der Brust noch gut sieht. 1.0 bleibt unverändert
 var HINTEN={active:true,motion:function(a,w,r){return r},pose:function(a,w,o,m,off,an){if(!o.shield||a.shieldBashTimer>0||a.swingKind==='spin')return null;return {main:m,off:{x:Math.max(off.x,o.chest.x+12),y:o.chest.y+9},angle:an}}};
@@ -373,7 +375,11 @@ var HALT={
  balancieren:[[2,0,15,-42,-4,-44,0,0,-1,0,0],[3,-2,14,-45,-5,-42,0,0,-1,0,-.08],[2,1,16,-40,-3,-45,0,0,-1,0,.07],[3,-1,14,-43,-5,-43,0,0,-1,0,-.04],[5,-5,7,-44,-12,-43,1,0,-3,0,-.07],[4,4,22,-46,3,-44,5,-3,-2,0,.04],
   [4,9,30,-47,11,-45,9,0,-3,0,.09],[4,8,28,-46,9,-44,9,0,-3,0,.08],[2,2,20,-50,1,-40,8,-9,-2,0,-.1],[2,-3,16,-54,-4,-40,6,-12,-2,0,-.16],[3,2,16,-40,-3,-48,3,-4,-2,0,.1],[2,0,15,-42,-4,-44,0,0,-1,0,.03]],
  boxen:[[3,1,17,-57,11,-54,7,0,-7,0,0],[5,0,15,-56,10,-55,7,0,-7,0,-.02],[3,5,33,-58,9,-55,9,0,-7,0,.04],[3,3,23,-57,10,-55,8,0,-7,0,.02],[3,0,16,-57,11,-54,7,0,-7,0,0],[6,-4,10,-52,14,-56,7,0,-8,0,-.06],
-  [7,-6,3,-48,16,-57,7,0,-9,0,-.09],[3,11,38,-60,6,-54,10,0,-6,-1,.1],[3,10,36,-59,6,-54,10,0,-6,-1,.09],[3,4,22,-56,10,-55,8,0,-7,0,.03],[10,4,16,-54,12,-52,7,0,-8,0,.05],[5,2,17,-57,11,-54,7,0,-7,0,.01]]};
+  [7,-6,3,-48,16,-57,7,0,-9,0,-.09],[3,11,38,-60,6,-54,10,0,-6,-1,.1],[3,10,36,-59,6,-54,10,0,-6,-1,.09],[3,4,22,-56,10,-55,8,0,-7,0,.03],[10,4,16,-54,12,-52,7,0,-8,0,.05],[5,2,17,-57,11,-54,7,0,-7,0,.01]],
+ ziehen:[[0,4,15,-78,15,-67,7,0,-8,0,.02],[1,3,15,-74,15,-63,7,0,-8,0,0],[3,1,15,-67,15,-56,7,0,-8,0,-.03],[6,-2,15,-58,15,-47,8,0,-9,0,-.07],[9,-5,15,-48,15,-38,9,0,-10,0,-.11],[11,-7,15,-41,15,-31,9,0,-10,0,-.14],
+  [11,-7,15,-40,15,-30,9,0,-10,0,-.14],[10,-5,15,-41,15,-40,9,0,-10,0,-.1],[7,-2,15,-42,15,-58,8,0,-9,0,-.05],[4,1,15,-50,15,-69,8,0,-9,0,-.01],[2,3,15,-64,15,-70,7,0,-8,0,.01],[0,4,15,-76,15,-68,7,0,-8,0,.02]],
+ klimmzug:[[0,0,12,-79,-4,-79,3,-3,-3,-2,0],[0,0,12,-78,-4,-78,4,-4,-3,-3,0],[0,1,12,-74,-4,-74,5,-7,-2,-6,.02],[0,1,12,-68,-4,-68,6,-10,-1,-9,.03],[0,1,12,-62,-4,-62,6,-12,-1,-11,.03],[0,0,12,-57,-4,-57,5,-12,-2,-12,.02],
+  [0,-1,12,-54,-4,-54,4,-11,-2,-12,0],[0,-1,12,-54,-4,-54,3,-10,-3,-11,-.02],[0,0,12,-60,-4,-60,4,-7,-3,-9,-.01],[0,0,12,-69,-4,-69,5,-4,-4,-6,0],[0,0,12,-77,-4,-77,4,-2,-4,-3,.02],[0,0,12,-79,-4,-79,2,-2,-4,-2,-.01]]};
 function kl(v,n){v|=0;return ((v%n)+n)%n}
 // Gerät in den Händen: Stein, Amphore oder Balkenstück (heben), Polsterstange (balancieren), Lederriemen (boxen); danach die Fäuste noch einmal darüber
 function geraet(P,u,f,art,haut,schatten,senk){var c=P.ctx,R=function(x,y,w,h,s){c.fillStyle=s;c.fillRect(Math.round(x),Math.round(y),w,h)},m=P.mainHand,o=P.offHand;
@@ -463,7 +469,7 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
      pose:function(){var t=T[f];return {main:{x:t[2],y:t[3]},off:{x:t[4],y:t[5]},angle:0}}};
     M.figureDecor=function(a,p){if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
    var c=new G.OffscreenCanvas(ZC.W*12,ZC.H),k=c.getContext('2d');
-   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
+   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern'||u==='klimmzug')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
    var z=zuschnitt(c,12,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,!!w.halb);z.id=e.id;z.uebung=u;z.dir=d;z.treffer=U.treffer;z.dauer=U.dauer;aus.push(z);}
   catch(err){aus.push(null);KK.uebFehler=String(err&&err.stack||err)}
   finally{M.shieldNearOff=alt.sn;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}
