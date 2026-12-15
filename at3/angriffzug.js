@@ -9,6 +9,7 @@
 //    (Kampfkern, ohne Fenster). Gerechnet wird im Kampfkern (G9, unverändert); die Folgen rechnen handlungen.js und angriff.js aus dem fertigen Ergebnis.
 // Spielerschutz (E15): nur Personen der Stadtansicht sind Ziel, eigene nie; keine Feindschaft gegen den Spieler, niemand schlägt zurück (Prüfer aus handlungen.js).
 // N10b2b2: Trupp im Verkehr sichtbar (verkehr.js frage, Bit 27 im Merkmal), Karawane wird bei der Ankunft dort gestellt, wo sie dann ist (abfangen).
+// WS3: Beute der Besiegten (beute.js) steht im Ergebnis als wk.beute, reist als t.beute mit dem Trupp und geht bei der Heimkehr in die Waffenkammer; A.beute = letzte Einträge für den Tagesbericht.
 // Kosten: höchstens 3 Trupps, Prüfung alle 20 Ticks, Abzug höchstens 100 KB je Trupp und nur bis zum Kampf. Notausschalter ?n10b2=0 (Angreifen bleibt „kommt“).
 (function(root){
 'use strict';
@@ -21,6 +22,7 @@ function KA(){if(root.AT3Kampf)return root.AT3Kampf;if(typeof module!=='undefine
 function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}
 function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}      // WS4; im Weltkern lädt ihn kern.js mit dem Spielstand
+function BEU(){if(root.AT3BEUTE)return root.AT3BEUTE;if(typeof module!=='undefined'&&module.exports)return require('./beute.js');if(typeof root.importScripts==='function'){try{root.importScripts('beute.js'+(root.location&&root.location.search||''))}catch(x){return null}}return root.AT3BEUTE||null}      // WS3, lädt wie KA() schon bei der Prüfung
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
@@ -39,7 +41,7 @@ var ARTEN={
  angriff:function(w){return !AUS&&!!w&&ganz(w.k,0,1048575)&&txt(w.q,40)&&!!w.q&&!!w.ziel&&ZIELE.indexOf(w.ziel.art)>=0&&txt(w.ziel.id,60)&&txt(w.ziel.name||'',80)&&txt(w.ort,80)&&
   ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&Array.isArray(w.ids)&&w.ids.length>=1&&w.ids.length<=MAXT&&w.ids.every(function(i){return ganz(i,1,2147483647)})&&
   ganz(w.preis,0,1000000)&&ganz(w.tage,1,3650)&&ganz(w.seed,0,4294967295)&&txt(w.snap,MAXSNAP)},
- angriffErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&KA().killsOk(w.wk)&&
+ angriffErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&KA().killsOk(w.wk)&&(!w.wk||w.wk.beute==null||!!BEU()&&BEU().ok(w.wk))&&
   w.einheiten.every(function(e){return !!e&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&(w.dwi===null||(DWM()&&DWM().ARTEN.dwi(w.dwi)))&&
   Array.isArray(w.tot)&&w.tot.length<=12&&w.tot.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],0,4194303)&&ganz(e[1],-1,4194303)})&&ganz(w.gtot,0,64)}};
 function neu(){return{n:1,zug:[],buch:{erledigt:{}},letzt:null}}
@@ -77,6 +79,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var A=a.ang||(a
   t.ids=t.ids.filter(function(id){return !!a.per[id]});
   var D=DWM();if(D){if(w.dwi){var dw=JSON.parse(JSON.stringify(w.dwi));dw.k=t.k;dw.preis=0;D.befehl(z,'dwi',dw,null)}}   // Tote bucht der dwi-Befehl (N10c2: tot = Personennummern, Tote bleiben tot)
   t.zu=2;t.heim=z.tick+t.t;t.snap='';t.erg={sieger:w.sieger,tote:tote,gtot:w.gtot|0};if(wb)t.erg.wk=wb;
+  var bl=w.wk&&w.wk.beute,BT=bl&&bl.length&&w.sieger===0&&t.ids.length&&z.wk&&WAF()&&!WAF().AUS?BEU():null;if(BT&&!BT.AUS)t.beute=JSON.parse(JSON.stringify(bl));      // WS3: nur nach einem Sieg und nur, wenn jemand sie tragen kann
   melde(a,{tick:z.tick,ok:1,q:t.q,ende:1});return}}
 // ── N10b2b2: Karawane abfangen. id = 'k'+Platz+'.'+Kennung (angriffziel.js); Ziel ist die Lage der Reise zum Tick der Ankunft (reisen.js lage, nach der Ankunft
 // am Zielort stehend), einige Runden nachgerechnet, weil die Reisezeit von der Lage abhängt. Ohne Reise (schon fort, neu geladen) bleibt die angetippte Stelle.
@@ -109,20 +112,22 @@ function schritt(z){var a=z.gla,A=a&&a.ang;if(AUS||!A||!A.zug.length||z.tick%20)
  A.zug.slice().forEach(function(t){
   if(t.zu===0&&z.tick>=t.an){t.zu=1;a.zaehler++}
   else if(t.zu===2&&z.tick>=t.heim){los(z,t.ids);A.zug.splice(A.zug.indexOf(t),1);
+   if(t.beute&&t.beute.length&&z.wk&&BEU()){A.beute=(A.beute||[]).concat(BEU().einraeumen(z,t.beute,t.ort)).slice(-MAXZ)}
    A.letzt={q:t.q,ort:t.ort,ziel:t.ziel.name,sieger:t.erg?t.erg.sieger:-1,tote:t.erg?t.erg.tote:[],gtot:t.erg?t.erg.gtot:0,heim:t.ids.length,tag:tagVon(z.tick)};a.zaehler++}})}
 // Kurzbild für die Gladiatorenmeldung (ohne Abzug)
 function kurz(z){var A=z.gla&&z.gla.ang;if(!A)return null;
  return{zug:A.zug.map(function(t){return{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,ids:t.ids.slice(),an:t.an,heim:t.heim,zu:t.zu,tage:t.tage,erg:t.erg,fang:t.fang|0,x0:t.x0,y0:t.y0,x:t.x,y:t.y,ab:t.ab,t:t.t}}),letzt:A.letzt}}
 // volle Daten für den Kampf (nur auf Nachfrage, nur ein fälliger Trupp): Abzug, Seed, Kämpfer mit 1.0-Daten und Herkunft
 function daten(z,q){var a=z.gla,A=a&&a.ang;if(!A)return null;var t=null;A.zug.forEach(function(x){if(x.q===q&&x.zu===1)t=x});if(!t)return null;
- return JSON.parse(JSON.stringify({zug:{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,seed:t.seed,snap:t.snap,tage:t.tage,ids:t.ids},
+ return JSON.parse(JSON.stringify({zug:{q:t.q,k:t.k,ort:t.ort,ziel:t.ziel,seed:t.seed,snap:t.snap,tage:t.tage,tag:tagVon(z.tick),ids:t.ids},
   kader:t.ids.map(function(id){var p=a.per[id];return p&&p.g?{pid:id,g:p.g,her:p.her,geb:p.geb}:null}).filter(Boolean)}))}
-function abdruck(A,f){f(A.n);f(A.zug.length);A.zug.forEach(function(t){f(t.k);f(t.an);f(t.zu);f(t.heim);f(t.ids.length);t.ids.forEach(f)});f(Object.keys(A.buch.erledigt).length)}
-function stand(A){return A?JSON.parse(JSON.stringify({format:STAND,n:A.n,zug:A.zug,buch:A.buch,letzt:A.letzt})):null}
+function abdruck(A,f){f(A.n);f(A.zug.length);A.zug.forEach(function(t){f(t.k);f(t.an);f(t.zu);f(t.heim);f(t.ids.length);t.ids.forEach(f);if(t.beute)f(t.beute.length)});f(Object.keys(A.buch.erledigt).length)}
+function stand(A){return A?JSON.parse(JSON.stringify({format:STAND,n:A.n,zug:A.zug,buch:A.buch,letzt:A.letzt,beute:A.beute})):null}
 function ausStand(d){if(d==null)return null;if(!d||d.format!==STAND||!Array.isArray(d.zug)||d.zug.length>MAXZ||!d.buch||typeof d.buch.erledigt!=='object')return false;
  var ok=d.zug.every(function(t){return !!t&&txt(t.q,40)&&ganz(t.k,0,1048575)&&Array.isArray(t.ids)&&t.ids.every(function(i){return ganz(i,1,2147483647)})&&ganz(t.an,0,4e15)&&ganz(t.t,0,4e15)&&
   ganz(t.zu,0,2)&&ganz(t.heim,0,4e15)&&txt(t.snap,MAXSNAP)&&!!t.ziel});if(!ok)return false;
- return{n:d.n|0||1,zug:JSON.parse(JSON.stringify(d.zug)),buch:{erledigt:Object.assign({},d.buch.erledigt)},letzt:d.letzt||null}}
+ var A={n:d.n|0||1,zug:JSON.parse(JSON.stringify(d.zug)),buch:{erledigt:Object.assign({},d.buch.erledigt)},letzt:d.letzt||null},BT=d.beute||A.zug.some(function(t){return t.beute})?BEU():null;
+ if(BT){A.zug.forEach(function(t){if(t.beute)t.beute=BT.ausStand(t.beute)});var bl=Array.isArray(d.beute)?d.beute.filter(BT.okEintrag).slice(-MAXZ):[];if(bl.length)A.beute=JSON.parse(JSON.stringify(bl))}return A}
 
 // ── 2) Hauptkern ──
 var UI={T:null,L:null,frage:'',laeuft:false,fertig:{}};
@@ -152,8 +157,9 @@ function ergebnisBefehl(H,K,W,D,erg,CTX){var HD=root.AT3HANDLUNG,DW=root.AT3DWI,
  if(R.ok){w=DW.befehlAus(W,R.welt,auf,Z.k,0,Z.q);w.h='angreifen';var P={};W.personen.forEach(function(p){P[p.id]=p});
   R.folgen.forEach(function(f){if(f.art==='nachfolger'&&f.alt&&f.wert&&P[f.wert])nach[f.alt]=P[f.wert].nr});
   R.folgen.forEach(function(f){if(f.art==='tod'&&P[f.ziel])tot.push([P[f.ziel].nr,nach[f.ziel]!=null?nach[f.ziel]:-1])})}
+ var BT=root.AT3BEUTE,bl=BT?BT.aus(erg,{sieger:erg.sieger,seed:Z.seed,q:Z.q,ort:Z.ort,tag:Z.tag,gegner:root.AT3ANGRIFF.kampfTeams(H,W,{ziel:Z.ziel},[]).rot.map(function(x){return x.kaempfer})}):[],wk={kills:KA().kills(erg)};if(bl.length)wk.beute=bl;      // WS3
  var meine={};Z.ids.forEach(function(id){meine[id]=1});
- return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),wk:{kills:KA().kills(erg)},
+ return{w:{q:Z.q,sieger:erg.sieger==null?-1:erg.sieger|0,gtot:Math.min(64,gtot),dwi:w,tot:tot.slice(0,12),wk:wk,
   einheiten:erg.einheiten.filter(function(u){return u.team===0||!/^r:/.test(u.key)}).slice(0,MAXT).map(function(u){return{key:String(u.key),g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:String(u.toeter||'').slice(0,80),waffe:KA().tod(erg,u).waffe,taten:u.taten}})},
   satz:R.ok?R.satz:'',ok:R.ok}}
 // Kampf eines fälligen Trupps: o = {kern, anschluss(), json, V, pause, weiter, info(text), sprich(text), CTX}

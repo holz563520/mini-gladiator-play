@@ -38,6 +38,7 @@
  "teil.schiessen": "Archery range",
  "teil.medicus": "Medicus",
  "teil.kauf": "New faces",
+ "teil.beute": "Spoils",
  "teil.waren": "Into the warehouse",
  "tot": "{n}. Finally excused from training.",
  "lern.nichts": "Nobody learned anything. Consistency is also a skill.",
@@ -87,6 +88,15 @@
  "kauf.gekauft": "was bought. No refunds.",
  "kauf.geholt": "joined, not entirely by choice.",
  "ware": "{m} × {n}, worth {g} gold to a fence.",
+ "beute": [
+  "From {ort}: {was}. Badly made, barely stolen.",
+  "From {ort}: {was}. The previous owners raised no further objections.",
+  "From {ort}: {was}. Some of it is still warm.",
+  "From {ort}: {was}. Wipe before use."
+ ],
+ "beute.rez": "Grom laughed at the workmanship, then took notes: {was}.",
+ "guete": ["Improvised", "Simple", "Solid", "Good", "Fine", "Masterwork", "Legendary"],
+ "stueck": {"dagger": "dagger", "short": "short sword", "gladius": "gladius", "long": "long sword", "axe": "axe", "doubleaxe": "double axe", "club": "club", "mace": "mace", "hammer": "war hammer", "spear": "spear", "trident": "trident", "halberd": "halberd", "greatsword": "greatsword", "javelin": "javelin", "throwaxe": "throwing axe", "net": "net", "bow": "bow", "crossbow": "crossbow", "helm": "helmet", "chestplate": "chestplate", "leftarm": "left arm guard", "rightarm": "right arm guard", "leftleg": "left greave", "rightleg": "right greave", "leftshoulder": "left shoulder guard", "rightshoulder": "right shoulder guard", "buckler": "buckler", "smallshield": "small shield", "roundshield": "round shield", "scutum": "scutum", "tower": "tower shield"},
  "tafel.titel": "Notice Board",
  "tafel.leer": "No reports yet. Come back when something has gone wrong.",
  "werte": {

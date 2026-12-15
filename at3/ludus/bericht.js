@@ -7,13 +7,14 @@
 // Schießübung (LB1b): liest AT3TRAINING.letzter(z).schiessen = [{pid, schuesse, treffer}], wenn es da ist; Gelerntes daraus steht wie beim Kampf in lern.
 // UG2a: blaue Flecken aus AT3TRAINING.letzter(z).blau = [[pid, verlorene Gesundheit]] → optionales Feld v; Heilung, die nur die Flecken vom Vortag zurücknimmt (p.bl), steht nicht im Bericht.
 // UG2b: wo jeder geübt hat, aus AT3TRAINING.letzter(z).bereiche und .befehl → optionales Feld o = [[pid, 1 = auf Befehl, bereich, bereich …]], meiste Abschnitte zuerst.
+// WS3: Beute aus Überfällen, aus a.ang.beute (angriffzug.js) → optionales Feld a = [{ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}].
 // Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
 // Kosten: nichts je Bild; im Weltkern alle 100 Ticks ein Durchgang über die eigenen Gladiatoren, wächst nicht mit der Welt. Es wird nur gelesen, nie etwas am Spiel geändert.
 // Notausschalter ?lb2=0 (oder ?lb=0): kein Bericht, Anschlagtafel nur Zierde wie vorher.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](lb|lb2)=0\b/.test(root.location.search||''));
-var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64,MAXV=200,ORTE=['dummies','range','strength','pit','wall','course','beam','fists','benches'];
+var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64,MAXV=200,MAXB=8,ORTE=['dummies','range','strength','pit','wall','course','beam','fists','benches'];
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length>0&&s.length<=n}
 function kurz(s){return String(s||'?').slice(0,80)}
@@ -27,6 +28,7 @@ function sammle(z,a,h,bis){(a.meld||[]).forEach(function(m){if(!m||!m.ok||!(m.ti
   if(m.rk){if(h.b.length<MAXE){h.b.push([m.id|0,1]);h.N[m.id]=kurz(m.name)}return}
   if(m.arena||m.bm||m.ende||!m.name||!ganz(m.id,1,1e9)||Object.keys(m).some(function(k){return['tick','ok','id','name'].indexOf(k)<0}))return;   // Kauf: genau {tick, ok, id, name}
   if(h.b.length<MAXE){h.b.push([m.id,0]);h.N[m.id]=kurz(m.name)}});
+ (a.ang&&a.ang.beute||[]).forEach(function(b){if(b.tick>=h.ab&&b.tick<bis&&(h.a||(h.a=[])).length<MAXB)h.a.push(kopie({ort:kurz(b.ort),n:b.n,teile:b.teile,rez:b.rez}))});
  for(var id in h.r)if(!a.per[id]&&h.x.length<MAXE)h.x.push(h.r[id]);
  merke(h,a);h.ab=bis}
 function training(){return root.AT3TRAINING||null}
@@ -46,6 +48,7 @@ function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[
  else R.f=2;
  if(E&&Array.isArray(E.blau)&&E.blau.length){R.v=E.blau.slice(0,MAXV).map(function(e){name(e[0]);return[e[0]|0,e[1]|0]}).sort(function(x,y){return y[1]-x[1]||x[0]-y[0]})}
  if(E&&E.bereiche){var OB=E.bereiche,bf=E.befehl||[];R.o=Object.keys(OB).slice(0,MAXV).map(function(id){name(id);return[+id,bf.indexOf(+id)>=0?1:0].concat(Object.keys(OB[id]).filter(function(b){return ORTE.indexOf(b)>=0}).sort(function(x,y){return OB[id][y]-OB[id][x]||ORTE.indexOf(x)-ORTE.indexOf(y)}))}).filter(function(e){return e.length>2});if(!R.o.length)delete R.o}
+ if(p.a)R.a=p.a;
  var summe=function(e){return e[1].reduce(function(s,x){return s+x[2]-x[1]},0)};R.l.sort(function(x,y){return summe(y)-summe(x)||x[0]-y[0]});
  R.h.concat(R.m,R.b).forEach(function(e){name(e[0])});return R}
 // einmal je 100 Ticks; gibt den fertigen Bericht zurück oder null
@@ -63,9 +66,10 @@ function stand(T){return kopie({v:1,h:T.h,p:T.p,L:T.L})}
 function zahlen(L,n,max){return Array.isArray(L)&&L.length<=max&&L.every(function(e){return Array.isArray(e)&&e.length===n&&e.every(function(v){return ganz(v,-1e9,1e9)})})}
 function namen(N){return !!N&&typeof N==='object'&&!Array.isArray(N)&&Object.keys(N).every(function(k){return /^\d+$/.test(k)&&txt(N[k],80)})}
 function worte(L){return Array.isArray(L)&&L.length<=MAXE&&L.every(function(s){return txt(s,80)})}
-function gutTag(h){return !!h&&ganz(h.t,0,1e9)&&ganz(h.ab,0,1e13)&&namen(h.r)&&namen(h.N)&&!!h.hp&&typeof h.hp==='object'&&Object.keys(h.hp).every(function(k){return /^\d+$/.test(k)&&ganz(h.hp[k],-1e4,1e4)})&&zahlen(h.b,2,MAXE)&&zahlen(h.m,3,MAXE)&&worte(h.x)&&(h.h==null||zahlen(h.h,4,MAXP))}
+function gutBeute(L){return L==null||Array.isArray(L)&&L.length<=MAXB&&L.every(function(b){return !!b&&txt(b.ort,80)&&ganz(b.n,1,99)&&Array.isArray(b.teile)&&b.teile.length<=24&&b.teile.every(function(e){return Array.isArray(e)&&e.length===2&&txt(e[0],20)&&ganz(e[1],1,99)})&&Array.isArray(b.rez)&&b.rez.length<=24&&b.rez.every(function(r){return txt(r,60)})})}
+function gutTag(h){return !!h&&gutBeute(h.a)&&ganz(h.t,0,1e9)&&ganz(h.ab,0,1e13)&&namen(h.r)&&namen(h.N)&&!!h.hp&&typeof h.hp==='object'&&Object.keys(h.hp).every(function(k){return /^\d+$/.test(k)&&ganz(h.hp[k],-1e4,1e4)})&&zahlen(h.b,2,MAXE)&&zahlen(h.m,3,MAXE)&&worte(h.x)&&(h.h==null||zahlen(h.h,4,MAXP))}
 function gutOrte(L){return Array.isArray(L)&&L.length<=MAXV&&L.every(function(e){return Array.isArray(e)&&e.length>2&&e.length<=2+ORTE.length&&ganz(e[0],1,1e9)&&ganz(e[1],0,1)&&e.slice(2).every(function(b){return ORTE.indexOf(b)>=0})})}
-function gutBericht(R){return !!R&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&(R.o==null||gutOrte(R.o))&&worte(R.x)&&ganz(R.f,0,2)&&
+function gutBericht(R){return !!R&&gutBeute(R.a)&&ganz(R.t,0,1e9)&&ganz(R.n,0,1e6)&&namen(R.N)&&zahlen(R.k,5,MAXK)&&zahlen(R.s,3,MAXP)&&zahlen(R.h,4,MAXP)&&zahlen(R.m,3,MAXE)&&zahlen(R.b,2,MAXE)&&(R.v==null||zahlen(R.v,2,MAXV))&&(R.o==null||gutOrte(R.o))&&worte(R.x)&&ganz(R.f,0,2)&&
  Array.isArray(R.w)&&R.w.length<=MAXE&&R.w.every(function(e){return Array.isArray(e)&&e.length===3&&txt(e[0],40)&&ganz(e[1],0,1e9)&&ganz(e[2],0,1e9)})&&
  Array.isArray(R.l)&&R.l.length<=MAXP&&R.l.every(function(e){return Array.isArray(e)&&e.length===2&&ganz(e[0],1,1e9)&&Array.isArray(e[1])&&e[1].length<=MAXW&&e[1].every(function(x){return Array.isArray(x)&&(x.length===3||x.length===4)&&txt(x[0],40)&&ganz(x[1],-1e6,1e6)&&ganz(x[2],-1e6,1e6)&&(x.length===3||ganz(x[3],1,99))})})}
 function ausStand(d){if(!d||typeof d!=='object'||d.v!==1)return null;return{h:gutTag(d.h)?kopie(d.h):null,p:gutTag(d.p)?kopie(d.p):null,L:Array.isArray(d.L)?kopie(d.L.filter(gutBericht).slice(-MAXL)):[]}}
@@ -77,6 +81,8 @@ var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';
 var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function t(k,w,i){var s=TX&&TX[k]!=null?TX[k]:k;if(Array.isArray(s))s=s[(i|0)%s.length];s=String(s);return w?s.replace(/\{(\w+)\}/g,function(m,n){return w[n]!=null?w[n]:m}):s}
 function wertName(pf){var s=TX&&TX.werte&&TX.werte[pf];if(s)return s;s=pf.slice(pf.indexOf(':')+1).replace(/([A-Z])/g,' $1').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)}
+function stueckName(d){return TX&&TX.stueck&&TX.stueck[d]||d}
+function rezName(r){var x=r.split('/');return(TX&&TX.guete&&TX.guete[x[2]]||'')+' '+stueckName(x[1])}      // schmied.js: Art/Sorte/Güte[/Material]
 function zahl(v){return(v/10).toFixed(1).replace(/\.0$/,'')}
 function lage(R){return R.x.length?'tote':!R.n?'leer':R.l.length||R.k.length||R.s.length?(R.h.some(function(e){return e[3]})?'bett':'training'):'ruhe'}
 function satz(R){return t('kopf.'+lage(R),{n:R.x.length,namen:R.x.join(', ')},Math.imul(R.t+1,7)>>>0)}
@@ -98,6 +104,7 @@ function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('schiessen',R.s.map(function(s){return zeile(nm(R,s[0])+' '+ESC(t(s[2]?'schuss':'schuss.null',{n:s[1],m:s[2]})))}).join(''));
  h+=teil('medicus',R.m.map(function(m){return zeile(nm(R,m[0])+' '+ESC(t('med',{s:t('med.'+m[1]),g:m[2]})))}).join('')+R.h.map(function(e){return zeile(nm(R,e[0])+' '+ESC(t(e[2]>e[1]?'heil':'heil.nicht',{a:e[1],b:e[2]}))+(e[3]?' '+ESC(t('heil.bett')):''))}).join(''));
  h+=teil('kauf',R.b.map(function(b){return zeile(nm(R,b[0])+' '+ESC(t(b[1]?'kauf.geholt':'kauf.gekauft')))}).join(''));
+ h+=teil('beute',(R.a||[]).map(function(b,i){return zeile(ESC(t('beute',{ort:b.ort,was:b.teile.map(function(e){return e[1]+' × '+stueckName(e[0])}).join(', ')},(Math.imul(R.t+1,7)+i)>>>0))+(b.rez.length?' '+ESC(t('beute.rez',{was:b.rez.map(rezName).join(', ')})):''))}).join(''));
  h+=teil('waren',R.w.map(function(w){return zeile(ESC(t('ware',{m:w[1],n:w[0],g:w[2]})))}).join(''));
  return h}
 function el(){if(!D)return null;var e=D.querySelector('#ludus4 .lb2karte');if(e)return e;var r=D.querySelector('#ludus4 .l4rahmen');if(!r)return null;
