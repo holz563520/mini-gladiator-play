@@ -116,11 +116,13 @@ function ow(){if(OW)return OW;var q=self.location.search,L=['ortsweg.js'+q];if(!
  OW=self.AT3ORTSWEG.neu({hang:!/[?&]n7a4b1=0/.test(self.location.search),aus:OW_AUS,port:ORTSPORT&&OKP===undefined,wach:owWach});if(OKP!==undefined)OW.kanal(OKP||null);return OW}
 var OW_ARTEN={weg:1,kweg:1,pweg:1};
 function owOk(a){if(OW_AUS||!a||!(a.art in OW_ARTEN))return true;return ow().bereit(z,a)}
-function owDran(a){if(OW&&OW.braucht(a))OW.anhaengen(a);return ludDran(a)}
+function owDran(a){if(OW&&OW.braucht(a))OW.anhaengen(a,ludVon(a));return ludDran(a)}
 // LB7a (15.12.2026): der eigene Ludus sperrt die Wegsuche wie ein Ort oder Rastplatz: ein weiterer Eintrag in a.orte (ludusplatz.js fuerAuftrag, Lage aus dem
 // Spielstand z.gla.lud), für alle Wegaufträge ab der dort gemerkten Auftragsnummer (gleich bei 0–6 Helfern und nach Laden). Kosten: ein Vergleich je Auftrag.
-function ludDran(a){var G=self.AT3GLAD,P=a&&(a.art in OW_ARTEN)&&z&&z.gla&&z.gla.lud&&G&&G.ludLage?G.ludLage(z):null;if(!P||!(a.nr>=P.ab))return a;if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+self.location.search);
- var e=self.AT3LUDUSPLATZ.fuerAuftrag(P,a);if(e){if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);a.orte=(a.orte||[]).concat([e])}return a}
+// AP3b: ludVon(a) = Lage des Ludus, wenn er für diesen Auftrag schon gilt; die Arena-Parks weichen ihm (ortsweg.js), seine Karte kommt vor ihre (Höhen wie im Bild).
+function ludVon(a){var G=self.AT3GLAD,P=a&&(a.art in OW_ARTEN)&&z&&z.gla&&z.gla.lud&&G&&G.ludLage?G.ludLage(z):null;return P&&a.nr>=P.ab?P:null}
+function ludDran(a){var P=ludVon(a);if(!P)return a;if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+self.location.search);
+ var e=self.AT3LUDUSPLATZ.fuerAuftrag(P,a);if(e){if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);var o=a.orte||[];a.orte=o.some(function(q){return q.ap})?self.AT3ARENAPLATZ.sortiert(o,e):o.concat([e])}return a}
 function owWach(){verteilen();if(wartet){if(modus==='lauf')laufen();else{if(timer!=null){clearTimeout(timer);timer=null}takt()}}}
 function owSenden(){if(!OW||(z.tick-owLetzt<20&&z.tick>=owLetzt))return;owLetzt=z.tick;self.postMessage({art:'ortsweg',st:OW.stand()})}
 var kbLetzt='',kbFort='';function kbSenden(){var k=z.kb;if(!k){if(kbLetzt){kbLetzt='';self.postMessage({art:'komplettbau',meld:null})}return}if(!(z.tick%20))kbFort=self.AT3KOMPLETT.fortKey?self.AT3KOMPLETT.fortKey(z):'';var key=k.zaehler+':'+k.stufe+':'+kbFort;if(key===kbLetzt)return;kbLetzt=key;self.postMessage({art:'komplettbau',meld:self.AT3KOMPLETT.meld(z)})}   // N12e1: nur bei Änderung

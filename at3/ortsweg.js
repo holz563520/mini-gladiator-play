@@ -7,6 +7,7 @@
 // eingebettet und rechnet in seinen Pausen (Regel 13). Speicher: höchstens MAX Byte Karten (je Ort W² Byte), älteste fallen heraus (Entscheidung Thomas: 2 MB).
 // Vorab (Entscheidung Thomas): 3 × 3 Fenster um die Parkmitte (z.war sx, sy), dazu das Fenster jedes neuen Wegauftrags sofort beim Vergeben.
 // N7a4b1 (Thomas 24.11.2026): zu jeder Karte Höhe des Ortspunkts h0 und Hangring R, die Wegsuche ebnet damit wie der Bildkern ein (ortssperre.js hoch); ?n7a4b1=0 lässt sie weg.
+// AP3b (16.12.2026): Karten der Arena-Parks (ap, rechteckig mit D) passt arenaplatz.js fuerAuftrag beim Anhängen an den Auftrag an (weicht Ludus und Gebautem, offen bei Start innen).
 // Notausschalter ?n7a4a2=0: keine Karten, alles wie vorher. Kerne: nur Weltkern. Kosten nur je Ort im Fenster, nie abhängig von der Weltgröße (Regel 14).
 (function(root){
 'use strict';
@@ -40,12 +41,15 @@ function neu(opt){opt=opt||{};var MAXB=opt.max||MAX;   // opt.max nur für Tests
  // Darf der Auftrag jetzt gerechnet werden? Fehlt seine Fensterliste oder eine Karte: bestellen, nein.
  function bereit(z,a){if(aus||!a||!ARTEN[a.art])return true;if(!z||!welt(z.wg)||a.gen!==gen||a.cx0==null)return true;
   var ep=aep(a);if(liste(schl(a.cx0,a.cy0,ep)))return true;bestellen(a.cx0,a.cy0,ep);return false}
- function anhaengen(a){if(!brauchtKarten(a))return a;var L=liste(schl(a.cx0,a.cy0,aep(a)));if(!L)return a;var o=[];
-  for(var i=0;i<L.length;i++){var e=K.get(L[i]);K.delete(L[i]);K.set(L[i],e);o.push(hang&&e.h0!=null?{x0:e.x0,y0:e.y0,W:e.W,m:e.m,h0:e.h0,R:e.R,RS:e.RS,ww:e.ww,sk:e.sk}:{x0:e.x0,y0:e.y0,W:e.W,m:e.m})}   // N7a4b1: Höhe und Hangring mit (Wegsuche sieht das eingeebnete Gelände)
+ function APZ(){if(!root.AT3ARENAPLATZ)root.importScripts('arenaplatz.js'+(root.location?root.location.search:''));return root.AT3ARENAPLATZ}   // AP3b
+ function anhaengen(a,lud){if(!brauchtKarten(a))return a;var L=liste(schl(a.cx0,a.cy0,aep(a)));if(!L)return a;var o=[];
+  for(var i=0;i<L.length;i++){var e=K.get(L[i]);K.delete(L[i]);K.set(L[i],e);
+   if(e.ap){var ar=APZ().fuerAuftrag(e,a,lud||null);if(ar)o.push({x0:ar.x0,y0:ar.y0,W:ar.W,D:ar.D,m:ar.m,fest:1,ap:hang?ar.ap:null});continue}   // AP3b
+   o.push(hang&&e.h0!=null?{x0:e.x0,y0:e.y0,W:e.W,m:e.m,h0:e.h0,R:e.R,RS:e.RS,ww:e.ww,sk:e.sk}:{x0:e.x0,y0:e.y0,W:e.W,m:e.m})}   // N7a4b1: Höhe und Hangring mit (Wegsuche sieht das eingeebnete Gelände)
   if(o.length){a.orte=o;st.angehaengt++}return a}
  // Antwort des Ortskerns: Karten merken (höchstens MAX Byte), Fensterliste merken
  function aufnehmen(m){if(m.gen!==gen)return;var b0=bestellt.get(m.id),t=b0&&b0[0];bestellt.delete(m.id);st.antworten++;if(t){var d=Date.now()-t;if(d>st.maxAntwortMs)st.maxAntwortMs=d}
-  var L=[];if(m.fehler){st.fehler++}else for(var i=0;i<m.liste.length;i++){var e=m.liste[i],ek=kk(e);L.push(ek);if(K.has(ek)){var a=K.get(ek);K.delete(ek);K.set(ek,a);continue}K.set(ek,{x0:e.x0,y0:e.y0,W:e.W,m:e.m,h0:e.h0,R:e.R,RS:e.RS,ww:e.ww,sk:e.sk});bytes+=e.m.length}
+  var L=[];if(m.fehler){st.fehler++}else for(var i=0;i<m.liste.length;i++){var e=m.liste[i],ek=kk(e);L.push(ek);if(K.has(ek)){var a=K.get(ek);K.delete(ek);K.set(ek,a);continue}K.set(ek,{x0:e.x0,y0:e.y0,W:e.W,m:e.m,h0:e.h0,R:e.R,RS:e.RS,ww:e.ww,sk:e.sk,D:e.D,ap:e.ap});bytes+=e.m.length}
   F.set(m.id,L);while(F.size>256)F.delete(F.keys().next().value);
   // Grenze: älteste Karten fallen heraus, nie die gerade gelieferten
   var neuS=new Set(L);if(bytes>MAXB){var it=K.keys(),q;while(bytes>MAXB&&!(q=it.next()).done){if(neuS.has(q.value))continue;bytes-=K.get(q.value).m.length;K.delete(q.value)}}

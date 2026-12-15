@@ -10,7 +10,10 @@
 // Einebnen nur für die Ansicht: hoehe(L, X, Y, h, b) wie ludusplatz.js (Fläche und Rand eben, danach höchstens eine Stufe je Feld); AP3b kann damit die Wegsuche gleich rechnen.
 // Kosten (Regel 14): nie eine Schleife über alle Arenen. Gefragt wird nur nach Erdzellen im Fenster; die Lage einmal je Stadt (wenige Kartenstücke), danach Nachschlagen.
 // Bilder: erst wenn eine Arena ins Bild kommt, höchstens BILD_GR Bytes in Streifen gemerkt. Fehlt ein Baustil in der Kartei, gilt Stein (AP1b liefert Lehm und Holz nach).
-// Kerne: Bildkern, später Ortskern und Weltkern (AP3b), nie der Hauptkern (Regel 13). Notausschalter ?ap=0, ?ap3=0. Zahlen sind Vorschläge (Regel 11).
+// AP3b (16.12.2026): Die Arenen sperren die Wegsuche. Der Ortskern legt je Arena im Fenster eine Karte in seine Sperre-Antwort (karte: Grundfläche zu, ein Feld Rand frei und ohne
+// Natur wie im Bild, Torfeld offen), der Weltkern hängt sie an den Wegauftrag (fuerAuftrag: weicht die Arena, fällt sie weg; wer auf der Fläche steht, bekommt sie offen und geht
+// hinaus). Ob Gebautes auf der Fläche liegt, steht in den Baudaten, die der Auftrag ohnehin mitbringt, darum ist das Ergebnis gleich bei 0–6 Helfern. Notausschalter ?ap3b=0.
+// Kerne: Bildkern, Ortskern, Weltkern und Helfer (nur hoehe), nie der Hauptkern (Regel 13). Notausschalter ?ap=0, ?ap3=0. Zahlen sind Vorschläge (Regel 11).
 (function(root){
 'use strict';
 var ST=64, ZF=1024, LEER=255, RAND=1, RAMPE=8, FREI=3, ZELLRAND=10, BILD_GR=4194304, STUECKE=16;
@@ -25,6 +28,24 @@ function lokF(x,x0){var d=x-x0;d=((d%WXF)+WXF)%WXF;if(d>WXF/2)d-=WXF;return d}
 // Eingeebnete Höhe (Rohwert, 64 = eine Stufe) am Feld X, Y
 function hoehe(L,X,Y,h,b){var i=lokF(X,L.x),j=Y-L.y,R=RAMPE+RAND;if(i<-R||j<-R||i>=L.w+R||j>=L.h+R)return h;
  var e=Math.max(i<0?-i:i>=L.w?i-L.w+1:0,j<0?-j:j>=L.h?j-L.h+1:0)-RAND,z=2048+(L.hz<<6);if(e<=0)return z;if(NASS[b])return h;var lo=z-e*64,hi=z+e*64;return h<lo?lo:h>hi?hi:h}
+
+// ── AP3b: Wegsuche ── l = {x, y, w, h, hz}; Feldklassen wie ortssperre.js (K_FREI: wie draußen, aber ohne Natur)
+var K_GESPERRT=0,K_TOR=4,K_FREI=14,LABST=12,F=ST*ST,FEN=5,BAU_WEG=2|8;      // LABST = Abstand zum Ludus (auch bildkern.js arBelegt), BAU_WEG = gerodet | Stumpf (baubild.js frei)
+function innen(l,X,Y){var i=lokF(X,l.x),j=Y-l.y;return i>=0&&j>=0&&i<l.w&&j<l.h}
+// Eintrag für die Sperrkarten (Format ortssperre.js lupe: D = Tiefe, fest = gilt auch in Kartenstücken mit Gebautem, ap = Lage für die Höhe)
+function karte(l,offen){var W=l.w+2*RAND,D=l.h+2*RAND,m=new Uint8Array(W*D).fill(K_FREI),x0=l.x-RAND;if(x0<0)x0+=WXF;
+ if(!offen)for(var j=0;j<l.h;j++)m.fill(K_GESPERRT,(j+RAND)*W+RAND,(j+RAND)*W+RAND+l.w);
+ m[(l.h+RAND)*W+(l.w>>1)+RAND]=K_TOR;return{x0:x0,y0:l.y-RAND,W:W,D:D,m:m,fest:1,ap:{x:l.x,y:l.y,w:l.w,h:l.h,hz:l.hz}}}
+// Weicht die Arena (wie bildkern.js arBelegt)? a = Wegauftrag mit Baudaten (wegsuche.js paket) oder null, lud = Lage des Ludus oder null
+function weicht(l,a,lud){if(lud){var d=Math.abs(l.x+(l.w>>1)-lud.x-(lud.w>>1));if(d>WXF-d)d=WXF-d;if(d<((l.w+lud.w)>>1)+LABST&&l.y<lud.y+lud.d+LABST&&l.y+l.h>lud.y-LABST)return true}
+ if(!a||!a.tab||!a.daten)return false;var x0=lokF(l.x,a.cx0*ST)-RAND,y0=l.y-a.cy0*ST-RAND,x1=x0+l.w+2*RAND-1,y1=y0+l.h+2*RAND-1,n=FEN*ST;
+ for(var sy=Math.max(0,y0)>>6;sy<=Math.min(n-1,y1)>>6;sy++)for(var sx=Math.max(0,x0)>>6;sx<=Math.min(n-1,x1)>>6;sx++){var o=a.tab[(sy*FEN+sx)*3+2];if(!(o>=0))continue;
+  for(var y=Math.max(y0,sy*ST);y<=Math.min(y1,sy*ST+63);y++)for(var x=Math.max(x0,sx*ST);x<=Math.min(x1,sx*ST+63);x++){var q=o+(((y&63)<<6)|(x&63));if(a.daten[q]||(a.daten[q+3*F]&BAU_WEG))return true}}
+ return false}
+// Eintrag e (karte) für den Wegauftrag a: null = Arena weicht, offene Fassung bei Start auf der Fläche
+function fuerAuftrag(e,a,lud){var l=e.ap;return weicht(l,a,lud)?null:innen(l,a.x0,a.y0)?karte(l,true):e}
+// Ludus-Karte e vor die Arenen stellen: der Bildkern ebnet auch erst den Ludus ein, dann die Arenen (bildkern.js ludFlach)
+function sortiert(L,e){var i=0;while(i<L.length&&!L[i].ap)i++;return L.slice(0,i).concat([e],L.slice(i))}
 
 // o: {G: weltgen.js, A: Erdansicht, seed, stufe(h) → Höhenstufe; für Bilder dazu: sicht(p), kartei(id) → Objekt oder null (merkt den Wunsch), fehlt(id) → true (gibt es nicht),
 //     ZEICHEN, malbild, halb (rastplatz.js), belegt(L) → true (Spieler hat dort gebaut)}
@@ -114,6 +135,6 @@ function neu(o){var G=o.G,A=o.A,seed=o.seed>>>0,GW=G.GW,GH=G.GH,WX=GW*ZF,w0={see
     var v=vorn(c,l.w,l.h),t=XU+v[0]+l.y+v[1]-.5;if(!best||t>best.tief)best={l:l,tief:t}});return best},
   // frisch geladene Kartei-Bilder in Streifen schneiden; gibt die Kartenstücke zurück, die noch das Ersatzbild (oder einen fehlenden Stil) zeigen
   wartende:function(){var S=new Set();WART.forEach(function(W,kid){var kl=+kid.charAt(15),da=bau(kid,kl);if(!da&&!(o.fehlt&&o.fehlt(kid)))return;W.forEach(function(k){S.add(k)});WART.delete(kid)});return Array.from(S)}}}
-var R={AUS:AUS,neu:neu,hoehe:hoehe,id:id,FL:FL,RAND:RAND,RAMPE:RAMPE,aus:function(v){if(v!=null)AUS=R.AUS=!!v;return AUS}};
+var R={AUS:AUS,neu:neu,hoehe:hoehe,karte:karte,innen:innen,weicht:weicht,fuerAuftrag:fuerAuftrag,sortiert:sortiert,id:id,FL:FL,RAND:RAND,RAMPE:RAMPE,aus:function(v){if(v!=null)AUS=R.AUS=!!v;return AUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=R;else root.AT3ARENAPLATZ=R;
 })(typeof self!=='undefined'?self:this);
