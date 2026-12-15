@@ -467,12 +467,15 @@ function charge(b,dt,t){const fig=b.fig,P=b.P,T=act(b.targetId),f=facing(b),v=fi
 // Wer in der Bahn steht, wird getroffen (nicht nur das Ziel: mehrere Gladiatoren vor dem Stier fliegen alle); Liegende werden getrampelt
 // Getroffen wird nur, wer vor dem Kopf stand und jetzt erreicht wird (Übergang von vorn nach hinten), nicht, wer schon neben dem Rumpf steht.
 // Mitte der Bahn: die Stirn zählt; am Rand: die Spitze des Horns.
+// Nachbesserung ST3c3 (14.12.2026, drunter und drüber): wer den Schild stemmt, wird an der Vorderseite des Schilds getroffen (Hand des Schildarms 17 vor der Mitte),
+// nicht erst an der Körpermitte; sonst lief die Stirn durch den Schild bis in den Mann (Bild für Bild gesehen)
+const SHIELD_FACE=17;
 function lane(b){const f=facing(b),w=brow(b),h=hornTip(b),v=b.fig.v||0,pre=b.laneDx||(b.laneDx={});
  for(const V of foes(b)){if(!human(V)){if(!V.stier)K.tierLane?.(b,V);continue;}if(V.horn||V.fly)continue;// ST4a: Tiere in der Bahn (stier-tiere.js)
  const dy=Math.abs(V.y-b.y),L=laneOf(b,V),pt=dy<L.ram?w:h,dx=(V.x-pt.x)*f,was=pre[V.id];pre[V.id]=dx;
   if(v<90||b.fig.turn)continue;
   if(fallen(V)){if(!b.trampled.has(V.id)&&dy<L.ram&&(V.x-b.x)*f<b.ext*.2&&(V.x-b.x)*f>-b.ext*.6)trample(b,V);continue;}
-  const hit=(V.r||12)*.4;if(K.OPT.wehr&&!b.hitIds.has(V.id)&&dx>hit&&dy<L.graze+8){prep(b,V,dx-hit,dy,L);plan(b,V,dx-hit,dy,L);if(V.bw?.kind==='spear')spearTouch(b,V);}
+  const hit=V.bw?.kind==='shield'&&shieldArea(V)?SHIELD_FACE+v/120:(V.r||12)*.4;/* am Schild: halbes Bild vorausgerechnet, damit die Stirn nicht über den Schild hinausschießt */if(K.OPT.wehr&&!b.hitIds.has(V.id)&&dx>hit&&dy<L.graze+8){prep(b,V,dx-hit,dy,L);plan(b,V,dx-hit,dy,L);if(V.bw?.kind==='spear')spearTouch(b,V);}
   if(!b.hitIds.has(V.id)&&(dy<L.graze||b.plan?.has(V.id))&&dx<=hit&&was!=null&&was>hit)impact(b,V);}}
 // Wand: kommt er mit Tempo an, kracht er hinein (Kopf, benommen); langsam bleibt er nur stehen
 function wallCheck(b){const fig=b.fig,v=fig.v||0,r=room(b),u=uOf(b);if(r>2||fig.turn)return false;
@@ -727,7 +730,7 @@ function breakShaft(b,V){const w=V.bw,g=w.geo;if(!g||w.broken)return;w.broken=tr
 function wehrStep2(V,w,B,dt){const t=w.t,going=B.targetId===V.id&&B.mode==='charge'&&B.phase===0;
  if(w.kind==='shield'||w.kind==='spear'){V.a=B.x>=V.x?0:Math.PI;
   if(!w.hit){w.f=cl(w.f+(going||B.hitIds?.has?.(V.id)&&w.ram?dt/(w.kind==='spear'?.32:.25):-dt/.3),0,1);if(!going&&w.f<=0&&t>.3){wehrEnd(V);return false;}}
-  const k=ease(w.f);if(w.kind==='shield'){shieldPose(V,k);return true;}
+  const k=ease(w.f);if(w.kind==='shield'){if(Math.abs(V.y-B.y)<1)V.y=B.y+.02;shieldPose(V,k);return true;}// gleiche Tiefe: Mann nach dem Stier zeichnen (Nachbesserung ST3c3)
   spearPose(V,B,k);
   if(w.hit){if(w.hit.brk&&!w.broken&&(t>=w.hit.t+.05||w.knockAt!=null&&t>=w.knockAt))breakShaft(B,V);
    if(w.knockAt!=null&&t>=w.knockAt){const R=w.ram;wehrEnd(V);B.bendV=null;B.hitIds?.add(V.id);if(!V.g.dead&&R){strike(B,V,'ram',R.dmg,R.part);if(!V.g.dead&&!V.down){M.knockdown(V,'Run down over his own spear by '+B.g.name,2.4);bestSide(B,V,R.f);}
@@ -735,6 +738,10 @@ function wehrStep2(V,w,B,dt){const t=w.t,going=B.targetId===V.id&&B.mode==='char
    if(t>w.hit.t+1.2){wehrEnd(V);B.bendV=null;return false;}}
   return true;}
  if(w.kind==='shove'){if(w.fa==null)w.fa=V.a;V.a=w.fa;const u=cl(t/w.T,0,1),k=1-Math.pow(1-u,3),ky=ease(cl(u*1.6,0,1)),A=w.A;V.x=cl(w.x0+w.dx*k,BX[0],BX[1]);V.y=cl(w.y0+w.dy*ky,BY[0],BY[1]);
+  // Nachbesserung ST3c3: solange die Stirn noch am Schild ist, schiebt sie ihn vor sich her (Schild bleibt vor der Stirn, nichts sticht durch)
+  if(B&&Math.abs(V.y-B.y)<1)V.y=B.y+(w.dy<0?-.02:.02);
+  if(B&&t<w.T&&!B.g.dead&&Math.abs(V.y-B.y)<laneOf(B,V).ram+6){const fb=w.dx>0?1:-1,own=w.px==null?0:Math.abs(V.x-w.px),d=Math.min((brow(B).x+fb*SHIELD_FACE-V.x)*fb,Math.max(0,9-own));if(d>0){w.x0+=fb*d;V.x=cl(V.x+fb*d,BX[0],BX[1]);}}// höchstens 9 Bildpunkte je Bild, kein Sprung
+  w.px=V.x;
   if(Math.random()<dt*(1-u)*30)sand(B,V.x-w.dx*.1,V.y+1,1,-(w.dx>0?1:-1)*20,.4);
   // in die Knie: nach dem Rutschen kniet er (hält den Schild vor sich), dann steht er wieder auf; zurückgeschoben: fängt sich und steht wieder normal
   const T1=w.T,hold=w.knee?.9:0,T2=T1+hold,T3=T2+(w.knee?.45:.18),up=ease(cl((t-T2)/(T3-T2),0,1)),rec=t<T1?Math.sin(u*Math.PI):0,kn=w.knee?(t<T1?lerp(.3,.75,ease(u)):.75*(1-up)):(.24+.12*rec)*(1-up);
@@ -1052,7 +1059,7 @@ function startPin(b,V,sf){const f=facing(b),P=b.P,fig=b.fig,r=V.r||12,part=impac
  K.shot?.('wallPin',b,V,{part});// ST7d: Nahaufnahme an die Wand drücken, Zeitlupe gleichzeitig mit der Arena (dist/stier-shots-wand.js); vor dem Treffer, damit ein Rippenbruch schon beim Stoß zu sehen ist
  strike(b,V,'ram',dmg,part);
  log(b.g.name+' catches '+V.g.name+' with his back to the wall and does not stop. There is nowhere to fly to, so he stays where he is, between a skull and a wall.');}
-function pin(b,dt,t){const fig=b.fig,P=b.P,V=act(b.targetId),c=b.clock,f=facing(b),X=xb(b);halt(b);
+function pin(b,dt,t){const fig=b.fig,P=b.P,V=act(b.targetId),c=b.clock,f=facing(b),X=xb(b);if(b.phase<2)halt(b);
  const w=V?.bw,ok=!!(V&&!V.g.dead&&w&&w.kind==='pinned'&&w.by===b.id&&!w.release);
  if(b.phase<2&&!ok){b.phase=2;b.pc=c;b.hlP=fig.hl||0;}
  if(b.phase===0){const k=ease(c/.16);b.x=cl(b.px0+b.pinDx*k,X[0],X[1]);b.hlOver=lerp(b.hl0,.62,k);if(c>=.16){b.phase=1;b.pc=c;}return;}
@@ -1064,10 +1071,16 @@ function pin(b,dt,t){const fig=b.fig,P=b.P,V=act(b.targetId),c=b.clock,f=facing(
   if(u>(b.pinHit+1)*.5&&u<b.pinT-.2){b.pinHit++;strike(b,V,'ram',P.ram*.09*K.OPT.wucht*rnd(.8,1.2),b.pinHit%2?'belly':'chest');if(b.pinHit===1)C.expr(fig,'snort',t);}
   if(u>=b.pinT){w.release=1;b.phase=2;b.pc=c;b.hlP=fig.hl||0;log(b.g.name+' lets go of '+V.g.name+' and backs its head out of him, like a man taking his foot off a beetle.');}
   return;}
- const e=ease((c-b.pc)/.4);b.hlOver=lerp(b.hlP??.62,0,e);b.jerk=0;if(e>=1){b.hlOver=null;C.head(fig,'up');state(b,'approach');b.cool=rnd(.5,.9);b.threatDone=true;}}
+ // Nachbesserung ST3c3 (14.12.2026): nach dem Ablassen tritt er im Schritt rückwärts, bis vor der Stirn Platz für den Mann ist (rund eine Körperlänge),
+ // sonst kippt der Mann unter das Rind (Bild für Bild gesehen); an einer Mauer hinter ihm oder nach 2,2 s hört er auf
+ const e=ease((c-b.pc)/.4);b.hlOver=lerp(b.hlP??.62,0,e);b.jerk=0;
+ const need=V?PIN_ROOM:0,back=!!V&&Math.abs(V.x-brow(b).x)<need&&room(b,-f)>18&&c-b.pc<2.2;
+ if(back){C.back(fig,1);C.go(fig,'walk');b.ty=null;}else{C.back(fig,0);C.go(fig,null);b.ty=null;}
+ if(e>=1&&!back&&(fig.v||0)<4){b.hlOver=null;C.head(fig,'up');state(b,'approach');b.cool=rnd(.5,.9);b.threatDone=true;}}
+const PIN_ROOM=104;// Platz vor der Stirn, damit der Mann der Länge nach umkippen kann (Bildpunkte, Vorschlag)
 // Bewegung des Manns: Rücken an der Mauer, beide Hände an der Stirn des Stiers (stemmt sich dagegen), zittert, geht langsam in die Knie;
 // nach dem Ablassen sackt er an der Wand herunter (in die Knie, Arme sinken), dann kippt er um oder stemmt sich an der Mauer hoch
-function pinStep(V,w,B,dt){const t=w.t,tr=Math.sin((t+(V.seed||0))*29)*.5+Math.sin((t+(V.seed||0))*13)*.3;V.a=w.fa;V.y=w.y0;
+function pinStep(V,w,B,dt){const t=w.t,tr=Math.sin((t+(V.seed||0))*29)*.5+Math.sin((t+(V.seed||0))*13)*.3;V.a=w.fa;V.y=w.y0+(B&&Math.abs(B.y-w.y0)<1?.02:0);// gleiche Tiefe: der Mann wird nach dem Stier gezeichnet (Nachbesserung ST3c3, Ebenen siehe pairOf)
  if(w.release&&w.r0==null){w.r0=t;w.p0={...(V.practiceResponse||{})};w.a0=V.bwArms?{main:{...V.bwArms.main},off:{...V.bwArms.off},angle:V.bwArms.angle,lean:V.bwArms.lean}:null;
   w.out=w.out||(V.down||!(V.g.body.chest?.hp>0)||(M.health?.(V.g)??100)<45||Math.random()<.45?'lie':'rise');}
  if(w.r0==null){const k=ease(t/.16);V.x=lerp(w.x0,w.wx,k);V.kneeTimer=0;// zwischen Stirn und Mauer gehalten: er kann nicht in die Knie, bis der Stier ablässt
@@ -1076,7 +1089,8 @@ const jolt=Math.sin(cl(t/.3,0,1)*Math.PI),sag=cl((t-.3)/1.6,0,1);
   const bw=brow(B),h=loc(V,bw.x,bw.y),hx=cl(h.x,6,21),hy=cl(h.y,-54,-28);arms(V,{main:{x:hx,y:hy-3},off:{x:hx-2.5,y:hy+3},angle:.25,lean:-1},ease(t/.2));
   V.cool=Math.max(V.cool||0,.3);return true;}
  const u=t-w.r0,k=ease(cl(u/.8,0,1)),q=w.p0,A=w.a0;V.x=w.wx;
- if(u<.8||w.out==='lie'&&u<.95){pose(V,{lean:lerp(q.lean??-3.8,-2.2,k),duck:lerp(q.duck??2,3.6,k),headX:lerp(q.headX??-2.2,-.6,k),headY:lerp(q.headY??.4,1.4,k),knee:lerp(q.knee??.24,1,k),tilt:lerp(q.tilt||0,.04,k)});
+ const frei=!B||B.mode!=='pin'||Math.abs(brow(B).x-V.x)>=PIN_ROOM-6;// sitzt an der Mauer, bis der Stier zurückgetreten ist (höchstens 2,6 s)
+ if(u<.8||w.out==='lie'&&(u<.95||!frei&&u<2.6)){pose(V,{lean:lerp(q.lean??-3.8,-2.2,k),duck:lerp(q.duck??2,3.6,k),headX:lerp(q.headX??-2.2,-.6,k),headY:lerp(q.headY??.4,1.4,k),knee:lerp(q.knee??.24,1,k),tilt:lerp(q.tilt||0,.04,k)});
   if(A)arms(V,{main:mixP(A.main,{x:7,y:-26},k),off:mixP(A.off,{x:3,y:-24},k),angle:lerp(A.angle,.9,k),lean:lerp(A.lean,0,k)},1);V.cool=Math.max(V.cool||0,.3);return true;}
  if(w.out==='lie'){wehrEnd(V);delete V.bwArms;if(!V.g.dead&&!V.down){M.knockdown(V,'Crushed against the wall by '+B.g.name,3);V.fallSide=1;}
   log(V.g.name+' slides down the wall, sits for a moment as if waiting for something, and then tips over sideways.');return true;}
@@ -1268,6 +1282,17 @@ M.drawRex=function(ctx,a){if(!a?.stier)return baseDraw?.apply(this,arguments);co
  if(K.OPT.zeigen&&!a.g.dead){const w=brow(a),f=facing(a);ctx.fillStyle='#f2d36b';ctx.fillRect(Math.round(w.x)-1,Math.round(w.y)-1,3,3);ctx.fillStyle='#f2d36b40';ctx.fillRect(Math.round(Math.min(a.x,a.x+f*300)),Math.round(a.y)-1,300,2);}
  if((a.fled||a.fleeing)&&!a.g.dead&&!a.fade){ctx.fillStyle='#e9d6a2';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('flees',a.x,a.y-70*a.P.sz);}};
 {const drawBull=M.drawRex;M.drawRex=function(ctx,a){if(!a?.stier||!a.fade&&!a.gone)return drawBull.apply(this,arguments);if(a.gone)return;ctx.save();ctx.globalAlpha=cl(1-a.fade,0,1);try{return drawBull.apply(this,arguments);}finally{ctx.restore();}};}// ST3c3b: ins Dunkel des Tors
+// Nachbesserung ST3c3 (14.12.2026, drunter und drüber): Mann und Stier in gleicher Tiefe Kopf an Mann. Der Mann wird dann immer nach dem Stier gezeichnet (y knapp größer).
+// An der Mauer (zwischen Stirn und Mauer): an der Stelle des Stiers nur das ferne Horn, dann der Mann, gleich danach der Stier ohne das ferne Horn (Kopf vor der Brust).
+// Am Schild: erst der Stier, dann der Mann mit dem Schild vor der Stirn (Kopf und Hörner hinter dem Schild, nichts sticht durch).
+{const pairOf=a=>{if(!S.battle||a.fade||a.gone||a.g.dead)return null;for(const V of S.battle.actors){const w=V.bw;if(!w||V.stier||V.g.dead||!(V.y>a.y&&V.y-a.y<1))continue;
+   if(w.kind==='pinned'&&w.by===a.id)return {V,m:'pin'};
+   if((w.kind==='shield'&&a.targetId===V.id||w.kind==='shove'&&w.by===a.id)&&shieldArea(V)){const d=(V.x-brow(a).x)*facing(a);if(d>-12&&d<40)return {V,m:'shield'};}}return null;},drawPrev=M.drawRex;
+ M.drawRex=function(ctx,a){const P=a?.stier&&!a._pinPass?pairOf(a):null;if(P?.m!=='pin')return drawPrev.apply(this,arguments);
+  C.draw(ctx,a.fig,Math.round(a.x),Math.round(a.y),K.SCALE,1,{time:S.battle?.time||0,hornMode:'far'});};
+ const pa=M.afterActor;M.afterActor=function(ctx,a){pa?.apply(this,arguments);const w=a?.bw;if(!w||a.stier)return;const B=(w.by!=null?act(w.by):null)||S.battle?.actors.find(x=>x.stier&&x.targetId===a.id);if(!B?.stier)return;const P=pairOf(B);if(P?.V!==a)return;
+  if(P.m==='pin'){B._pinPass=true;B.fig.hornMode='nofar';try{M.drawRex(ctx,B);}catch(e){}finally{B._pinPass=false;B.fig.hornMode=null;}}
+};}
 
 // ---------------------------------------------------------------- Kampf bauen und rechnen (Bausteine wie arena-core.js, dazu der Zweig für Rinder)
 // Einheit: {kind:'bull',D,key} oder wie in AN.build ({kind:'human',g,key})

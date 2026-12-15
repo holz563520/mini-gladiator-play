@@ -299,7 +299,13 @@ STIER.hornCurve=hornCurve;
 STIER.hornSpan=(D,SH)=>{SH=SH||shapeOf(D);const P=hornCurve(SH,D.appearance.horn||1),sz=szOf(D,SH);return Math.round((2*P[HN-1][2]+9*SH.headS)*sz*CM);};
 STIER.hornLenCm=(D,SH)=>{SH=SH||shapeOf(D);return Math.round(SH.hornLen*(D.appearance.horn||1)*szOf(D,SH)*CM);};
 // Horn zeichnen: X(f,u,l), Y(f,u,l) bilden die räumlichen Punkte auf die Zeichenfläche ab (im Rahmen des Kopfes). Die Spitze ist dunkel.
-function drawHorn(c,P,X,Y,w0,col,tip){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],s=b[3],w=w0*lerp(1,.3,Math.pow(s,1.3));
+// Horn-Ebenen (Nachbesserung ST3c3, 14.12.2026): drawBull(...,{hornMode}) oder a.hornMode zeichnet 'far' nur das ferne Horn, 'near' nur das nahe, 'nofar' alles außer
+// dem fernen (das ferne malen die Kopfzeichner abgedunkelt, das nahe in col.horn). So kann der Kampf einen Mann zwischen die Hörner legen: fernes Horn, Mann, Rind.
+let HORN_ONLY=null;const DRAWS=new Set(['fill','fillRect','stroke','strokeRect','drawImage','putImageData','fillText','strokeText','clearRect']),NOOP=()=>{};
+function onlyCtx(c){return new Proxy(c,{get(t,p){const v=t[p];if(typeof v!=='function')return v;return DRAWS.has(p)&&!HORN_ONLY?.open?NOOP:v.bind(t);},set(t,p,v){t[p]=v;return true;}});}
+function drawHorn(c,P,X,Y,w0,col,tip){const H=HORN_ONLY;if(H&&!H.open){const near=col===H.col;if(H.mode==='nofar'){if(!near)return;}
+  else{if((H.mode==='near')!==near)return;H.open=true;try{drawHorn(c,P,X,Y,w0,col,tip);}finally{H.open=false;}return;}}
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],s=b[3],w=w0*lerp(1,.3,Math.pow(s,1.3));
   limb(c,X(a[0],a[1],a[2]),Y(a[0],a[1],a[2]),X(b[0],b[1],b[2]),Y(b[0],b[1],b[2]),w0*lerp(1,.3,Math.pow(a[3],1.3)),w,s>.7?mix(col,tip,cl((s-.66)/.2,0,1)):col);}
  if(P.broken){const q=P[P.length-1],w=w0*lerp(1,.3,Math.pow(q[3],1.3)),x=X(q[0],q[1],q[2]),y=Y(q[0],q[1],q[2]);disk(c,x,y,Math.max(.7,w*.5),'#e6d6b0');rr(c,x-w*.45,y-w*.6,Math.max(.6,w*.35),Math.max(.6,w*.35),mix(col,'#000',.35));}}
 STIER.drawHorn=drawHorn;
@@ -527,7 +533,7 @@ const G=-.25;// nichts reicht unter den Boden
 const gy=y=>Math.min(y,G);
 const HE0=-.8,HC=Math.cos(HE0),HS=Math.sin(HE0);// Bezugshaltung des Kopfes für die Hornrichtung
 const LT=[1,0,0,1,0,0],SAND=['#d9c79d','#b89f72','#c9b386'];
-function drawBull(c,a,px,py,k,face,opt={}){const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000,bull=D.form!=='ox';
+function drawBull(c,a,px,py,k,face,opt={}){const hm=opt.hornMode||a.hornMode;if(hm&&!HORN_ONLY){HORN_ONLY={mode:hm,col:a.cat.appearance.colors.horn,open:false};try{return drawBull(hm==='nofar'?c:onlyCtx(c),a,px,py,k,face,{...opt,hornMode:null,noFx:opt.noFx||hm!=='nofar'});}finally{HORN_ONLY=null;}}const D=a.cat,col=D.appearance.colors,SH=a.SH||shapeOf(D),sz=szOf(D,SH),t=opt.time??performance.now()/1000,bull=D.form!=='ox';
  const R=rig(a,t,SH),{Tx,Ty,Nx,Ny,hx,hy,sx,sy,L,C}=R,bk=SH.bulk,lw=SH.legW,hf=SH.hoof,seed=D.seed%1000;
  // plain: genau von der Seite (wie ST1, bei Blick nach links wird die Zeichenfläche gespiegelt). Sonst gedreht: cX, sX Drehung des Rumpfs, lam Schräglage in der Kurve.
  const back=!!opt.back&&Math.sin(R.th)<-.002,dkk=opt.dk??DK;// ST6 Weltgrafik: back = schräg von hinten (nur mit opt.back), dk = Tiefe im Bild (Karte 0,5 statt DK)
