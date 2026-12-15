@@ -56,7 +56,10 @@ function PBR(){return root.AT3PARKBERICHT||(typeof module!=='undefined'&&module.
 function TP(){return root.AT3TRAMPEL||(typeof module!=='undefined'&&module.exports?require('./trampel.js'):null)}   // N12a: Trampelpfade aus Verkehr
 function WAF(){if(root.AT3WAFFEN)return root.AT3WAFFEN;if(typeof module!=='undefined'&&module.exports)return require('./waffen.js');if(typeof root.importScripts==='function'){try{root.importScripts('waffen.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3WAFFEN||null}      // WS0: Waffenkammer mit einzelnen Stücken (z.wk), entsteht mit den Gladiatoren
 function SMI(){if(root.AT3SCHMIED)return root.AT3SCHMIED;if(typeof module!=='undefined'&&module.exports)return require('./schmied.js');if(typeof root.importScripts==='function'){try{root.importScripts('schmied.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3SCHMIED||null}      // WS2: der Schmied arbeitet wie in 1.0 (z.smi), entsteht nach der Waffenkammer
+var TOB_V=false;function TOB(){if(root.AT3TOTENBUCH)return root.AT3TOTENBUCH;if(typeof module!=='undefined'&&module.exports)return require('./totenbuch.js');if(!TOB_V&&typeof root.importScripts==='function'){TOB_V=true;try{root.importScripts('totenbuch.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TOTENBUCH||null}      // TH0: Totenbuch (z.tb), entsteht mit den Gladiatoren
 var SMI_ARTEN={schmiedKauf:1,schmiedNein:1,schmiedRep:1,schmiedVerfeinern:1};
+function STD(){if(root.AT3STAND)return root.AT3STAND;if(typeof module!=='undefined'&&module.exports)return require('./waffenstand.js');if(typeof root.importScripts==='function'){try{root.importScripts('waffenstand.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3STAND||null}      // WK1: Marktstand für Waffen (z.wv)
+var STD_ARTEN={standHin:1,standZurueck:1};
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
@@ -138,7 +141,9 @@ function setze(z,seed,version){seed=seed>>>0;
  z.pb=null;                           // N12g2: Parkbericht (nur Bericht, nicht im Fingerabdruck)
  z.prk=null;                          // N18a: mehrere Parks, erst mit parkGruenden
  z.wk=null;                           // WS0: Waffenkammer, erst mit den Gladiatoren (ausruestung.js)
- z.smi=null;                          // WS2: Schmied, erst nach der Waffenkammer
+ z.smi=null;
+ z.wv=null;                           // WK1: Marktstand für Waffen, erst mit der ersten Ware                          // WS2: Schmied, erst nach der Waffenkammer
+ z.tb=null;                           // TH0: Totenbuch, erst mit den Gladiatoren
  z.thd=null;                          // T6c: Tierhandel, erst mit dem ersten Befehl tierVerkauf/tierGeschenk/thAuto
  z.pbt=null;                          // SB1a: Parkbetrieb (Gäste, Eintritt, Buden), entsteht mit dem ersten fertigen Gebäude des Komplettbaus
  z.apo=null;                          // N15e3a: Apotheke (Befehl apoRezept)
@@ -160,7 +165,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -181,7 +186,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.tb=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -193,6 +198,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(LUP_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();LUPP().befehl(z,b.art,b.wert,b.nr)}      // N10e2b
   else if(THD_ARTEN[b.art])THD().befehl(z,b.art,b.wert);      // T6c
   else if(SMI_ARTEN[b.art]){if(SMI())SMI().befehl(z,b.art,b.wert)}      // WS2
+  else if(STD_ARTEN[b.art]){if(STD())STD().befehl(z,b.art,b.wert)}      // WK1
   else if(KG_ARTEN[b.art])KGB().befehl(z,b.art,b.wert);      // N12k1c
   else if(FW_ARTEN[b.art])FWB().befehl(z,b.wert);      // B19
   else if(KB_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();KB().befehl(z,b.art,b.wert,b.nr)}      // N12e1
@@ -237,7 +243,9 @@ function schritt(z,holen){
  if(z.bau)BAU().schritt(z);
  if(z.gel&&z.gel.auf.length)GELM().schritt(z);      // N11a3: Erdbaustellen nach dem Bau, vor den Arbeitern
  if(z.war){WAR().schritt(z);if(z.ket)KET().schritt(z);PERS().schritt(z,neuL);if(z.gla)GLA().schritt(z)}      // G7: nach dem Bau (sehen fertige Lager und Baustellen dieses Ticks), vor den Karren
+ if(z.gla&&!z.tb&&TOB())TOB().start(z);             // TH0: einmal je Spielstand, übernimmt die alte Liste der Gefallenen
  if(z.wk&&z.tick%500===0&&SMI())SMI().schritt(z);   // WS2: einmal je Spielstunde, Tagesware einmal je Spieltag
+ if(z.wv&&z.tick%500===0&&STD())STD().schritt(z);   // WK1: einmal je Spielstunde, fällige Kunden am Waffenstand
  if(z.gla&&z.kar&&ZUG())ZUG().schritt(z);          // T6b: Automatik der Zugtiere vor den Karren
  if(z.bau&&KAR())KAR().schritt(z,neuL);              // G6c: Karren nach dem Bau (sehen die Änderungen dieses Ticks)
  if(z.tp&&TP())TP().schritt(z);
@@ -282,6 +290,8 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.einf)EIN().abdruck(z.einf,f);      // N17b
  if(z.wk&&WAF())WAF().abdruck(z.wk,f);      // WS0
  if(z.smi&&SMI())SMI().abdruck(z.smi,f);      // WS2
+ if(z.wv&&STD())STD().abdruck(z.wv,f);      // WK1
+ if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
  if(z.thd)THD().abdruck(z.thd,f);      // T6c
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
 
@@ -297,7 +307,7 @@ function stand(z){var off=[],ganz=!z.rw,i;
  return{trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
-  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined}}
+  welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
 // Prüft streng (fremde oder kaputte Stände werden abgelehnt, nicht halb geladen). Gibt {z, auftraege} oder {fehler} zurück.
 function ausStand(d,version){
  function ganzZ(v,min,max){return typeof v==='number'&&v===Math.floor(v)&&v>=min&&v<=max}
@@ -332,6 +342,8 @@ function ausStand(d,version){
  if(d.thd){z.thd=THD()?THD().ausStand(d.thd):null;if(!z.thd)return{fehler:'Tierhandel'}}      // T6c
  if(d.wk&&d.gla&&WAF())z.wk=WAF().ausStand(d.wk);      // WS0: kaputte Waffenkammer beginnt neu (Getragenes bleibt)
  if(d.smi&&d.gla&&SMI())z.smi=SMI().ausStand(d.smi);      // WS2: unlesbarer Schmied beginnt neu
+ if(d.wv&&d.gla&&STD())z.wv=STD().ausStand(d.wv);      // WK1: Ware am Stand (unlesbar: beginnt leer)
+ if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt
  if(d.prk){z.prk=d.bau&&PRK()?PRK().ausStand(d.prk):null;if(!z.prk)return{fehler:'Parks'}}      // N18a
  if(d.lup){z.lup=d.bau&&LUPP()?LUPP().ausStand(d.lup):null;if(!z.lup)return{fehler:'Lupanar'}}      // N10e2b
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2

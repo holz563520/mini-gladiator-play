@@ -38,6 +38,8 @@ function GLM(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
 function ANG(){var a=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null);return a&&!a.AUS?a:null}
+function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
+function todVon(erg,u){return KA().tod(erg,u)}      // in jagd heißt KA schon das Anschluss-Objekt
 function zwEintrag(e){return Array.isArray(e)&&e.length===6&&txt(e[0],24)&&!!e[0]&&txt(e[1],40)&&ganz(e[2],1,4294967295)&&ganz(e[3],0,6)&&ganz(e[4],0,1e6)&&ganz(e[5],0,1e6)}
 function istG(g){var G=GLM();return G&&G.istG?G.istG(g):!!g&&typeof g==='object'&&typeof g.name==='string'&&!!g.stats}
 var ARTEN={fangErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&!!w.q&&ganz(w.tag,0,1e9)&&ganz(w.j,0,JOBS-1)&&AUSGANG.indexOf(w.ausgang)>=0&&
@@ -66,7 +68,8 @@ function befehl(z,art,w){if(art==='hundVerkauf'){verkauf(z,w);return}      // N1
  var ks=Object.keys(F.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete F.buch.erledigt[x]});
  // Folgen wie arena.js folgen: Tote verlassen den Ludus, Lebende bekommen Gesundheit und „ruht“ (schwer verletzt)
  var tote=[];w.ids.forEach(function(id){var p=a.per[id],zs=p.zustand||{};p.gv=(p.gv|0)+1;
-  if(zs.tot||p.g.dead){if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(String(p.g.name||'?').slice(0,80));return}
+  if(zs.tot||p.g.dead){if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:id,e:w.einheiten.filter(function(e){return e.key==='g:'+id})[0],ursache:zs.ursache,ort:J.ort?J.ort.name:'the wilds',kampf:'Dog catching'+(J.ort?' near '+J.ort.name:''),skulls:J.skulls});      // TH0: bisher nirgends eingetragen
+   if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(String(p.g.name||'?').slice(0,80));return}
   var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
  var rein=0;if(w.hund){var Z=zwinger(z)||(w.start||[]).map(function(e){return e.slice()});
   if(Z.length<MAXH&&!Z.some(function(e){return e[0]===w.hund[0]})){Z.push(w.hund.slice());rein=1}
@@ -178,7 +181,7 @@ function jagd(o,J){var D=UI.D,KA=null,dog=null,bait=UI.bait,men=UI.men.slice(),q
    if(X.a==='fang'&&zw.length>=D.max)text.push(tx('hf.voll'));
    if(bt.tot&&X.a!=='totmann')text.push(zeile(UI.X&&UI.X.lockTot,salt>>>5).split('{name}').join(gName(P[bait].g)));else if(!bt.tot&&(X.a==='fang'||X.a==='tot'))text.push(zeile(UI.X&&UI.X.lockLebt,salt>>>5).split('{name}').join(gName(P[bait].g)));
    var B={q:q,tag:D.tag,j:J.j,bait:bait,ids:ids,gv:ids.map(function(p){return P[p].gv|0}),ausgang:X.a,hund:hund,start:D.zw?null:zwTupel(zw),
-    einheiten:keys.map(function(k){var u=E[k]||{};return{key:k,g:u.g||P[+k.slice(2)].g,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:u.verletzungen||[],ursache:u.ursache||'',taten:u.taten}}),
+    einheiten:keys.map(function(k){var u=E[k]||{},td=todVon(erg,u);return{key:k,toeter:td.toeter,waffe:td.waffe,g:u.g||P[+k.slice(2)].g,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:u.verletzungen||[],ursache:u.ursache||'',taten:u.taten}}),
     text:text.map(function(s){return String(s).slice(0,240)})};
    o.kern.befehl('fangErgebnis',B);UI.laeuft=false;UI.sel=-1;
    var R={J:J,X:X,name:name,du:du,men:keys.map(function(k,i){var u=E[k]||{};return{name:gName(P[ids[i]].g),lock:i===0,tot:!!u.tot,schwer:!!u.schwer,verletzt:!!u.verletzt,leben:Math.round(+u.leben||0),kills:u.kills|0}}),text:text,zeit:Math.round(+erg.zeit||0)};

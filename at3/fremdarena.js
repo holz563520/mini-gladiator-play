@@ -19,6 +19,7 @@ function lade(g,f){if(root[g])return root[g];if(typeof module!=='undefined'&&mod
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function KA(){return lade('AT3Kampf','kampfanschluss.js')}
+function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}      // WS4
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function PR(){return lade('AT3PARKREISE','parkreise.js')}
@@ -89,6 +90,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||(a.
   var wb=WAF()?WAF().ausErgebnis(z,t2.ids,w,{ort:t2.ort}):null;      // WS4: Kills, Träger und Kämpfe je Stück, vor dem Streichen der Toten
   var tote=[],r=a.ar;t2.ids.slice().forEach(function(id){var p=a.per[id];if(!p||!p.g)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;
    if(zs.tot||p.g.dead){var name=String(p.g.name||'?').slice(0,80);if(z.per&&P.finde(z.per,id))P.weg(z,id);delete a.per[id];tote.push(name);
+    if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:id,e:w.einheiten.filter(function(e){return e.key===String(p.g.id)})[0],ursache:zs.ursache,ort:t2.ort,kampf:'Town Arena of '+t2.ort});
     if(r&&r.gef){r.gef.push({name:name,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z.tick),kampf:'Town Arena of '+t2.ort,skulls:0});if(r.gef.length>MAX_GEF)r.gef.shift()}return}
    var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
   t2.ids=t2.ids.filter(function(id){return !!a.per[id]});

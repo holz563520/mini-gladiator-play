@@ -24,6 +24,7 @@
 function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.exports?require('./personen.js'):null)}
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
+function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
 function ATT(){return root.AT3ATT||(typeof module!=='undefined'&&module.exports?require('./attraktion.js'):null)}
 function BES(){return root.AT3BES||(typeof module!=='undefined'&&module.exports?require('./besucher.js'):null)}
 // N12k4c2: Arena Baths im Park → Gladiatoren nach dem Kampf ins Bad (bad-betrieb.js erholen); nur geladen, wenn ein fertiges Bad steht
@@ -153,6 +154,7 @@ function folgen(z,a,r,t,w){var tote=[],P=PERS();
   if(zs.tot||p.g.dead){var c=z.per&&P.finde(z.per,id),f=leichenFeld(z,a,r),name=String(p.g.name||'?').slice(0,80),urs=String(zs.ursache||'').slice(0,120);
    if(c)P.weg(z,id);delete a.per[id];tote.push(name);
    r.leichen.push({id:id,x:f[0],y:f[1],name:name,ursache:urs,her:p.her?p.her.name:'',bis:z.tick+TAG});if(r.leichen.length>MAX_LEICHEN)r.leichen.shift();
+   if(TOB())TOB().eintragen(z,{g:p.g,r:p,pid:id,e:w.einheiten.filter(function(e){return e.key===String(p.g.id)})[0],ursache:urs,ort:'The Arena',kampf:t.label,skulls:t.skulls});
    r.gef.push({name:name,ursache:urs,tag:tag(z),kampf:t.label,skulls:t.skulls});if(r.gef.length>MAX_GEF)r.gef.shift();return}
   var hp=Math.round(+zs.leben);p.hp=hp>=0&&hp<=100?hp:100;p.ruht=zs.schwer?1:0});
  return tote}

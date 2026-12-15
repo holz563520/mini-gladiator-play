@@ -112,8 +112,9 @@ function trupp(k){if(AZ()&&AZ().trupp)return AZ().trupp([k])[0];var h=k.her&&k.h
  return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}}
 function teams(D){return{blau:[{kaempfer:trupp(D.a),reihe:'front'}],rot:[{kaempfer:trupp(D.b),reihe:'front'}]}}
 function einheit(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):'',taten:u.taten}}
+function KAN(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
 function ergebnisBefehl(D,erg){var E=(erg&&erg.einheiten)||[],ka=String(D.a.g.id),kb=String(D.b.g.id),s=erg&&erg.sieger;
- return{q:D.q,n:D.n|0,sieger:s===0||s===1?s:-1,einheiten:E.filter(function(u){return(u.team===0&&String(u.key)===ka)||(u.team===1&&String(u.key)===kb)}).slice(0,2).map(einheit)}}
+ return{q:D.q,n:D.n|0,sieger:s===0||s===1?s:-1,einheiten:E.filter(function(u){return(u.team===0&&String(u.key)===ka)||(u.team===1&&String(u.key)===kb)}).slice(0,2).map(function(u){return Object.assign(einheit(u),KAN().tod(erg,u))})}}      // TH0: Mörder und Waffe fürs Totenbuch
 function satz(D,B){var a=D.a.g.name,b=D.b.g.name,s=B.sieger===0?tx('k.sieg',{w:a,l:b}):B.sieger===1?tx('k.sieg',{w:b,l:a}):tx('k.offen',{a:a,b:b}),nm={};nm[String(D.a.g.id)]=a;nm[String(D.b.g.id)]=b;
  var tote=B.einheiten.filter(function(u){return u.tot}).map(function(u){return nm[u.key]||'?'});if(tote.length)s+=' '+tx('k.tot',{namen:tote.join(', ')});return s}
 function endSatz(l){var s;if(l.art==='gast')s=tx('e.gast',{park:pname(l.park),gast:pname(l.gast),gold:zahl(l.gold)});

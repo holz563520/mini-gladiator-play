@@ -123,6 +123,14 @@ KA.MAX_KILLS=64;
 KA.kills=function(erg){var E={},L=[];erg.einheiten.forEach(function(u){E[u.key]=u;});
  erg.einheiten.forEach(function(u){var t=u.tot&&u.team===1&&u.toeterKey?E[u.toeterKey]:null;if(t&&t.team===0&&u.toeterWaffe)L.push({id:String(u.toeterWaffe),opfer:String(u.name||'').slice(0,80),art:String(u.art||'human')});});
  return L.slice(0,KA.MAX_KILLS);};
+// TH0 (Totenbuch): Mörder und Waffenart (1.0-Kennung) eines Toten. Mit den Kennungen aus kampftoeter.js genau, sonst über den Namen im Angebot der Arena, aber nur, wenn der
+// Name dort einmal vorkommt. '' = nicht bekannt, kein Toter oder kein Täter. Fäuste und Bisse haben keine Waffe.
+KA.tod=function(erg,u,angebot){var r={toeter:'',waffe:''};if(!u||!u.tot)return r;var E=erg&&erg.einheiten||[],t=u.toeterKey?E.filter(function(x){return String(x.key)===u.toeterKey;})[0]:null,G=angebot&&angebot.enemy||[],a=null,e,i;
+ r.toeter=String(t&&t.name||u.toeter||'').slice(0,80);if(r.toeter==='Unbekannt')r.toeter='';if(!r.toeter)return r;
+ if(t)a=t.g||(G.filter(function(x){return String(x.key)===String(t.key);})[0]||{}).g;
+ if(!t){var L=G.filter(function(x){return x&&x.g&&x.g.name===r.toeter;});if(L.length===1)a=L[0].g;}
+ e=a&&a.enemyGear;if(!e)return r;i=u.toeterWaffe?[e.weapon,e.secondary].filter(function(x){return x&&x.id===u.toeterWaffe;})[0]:t?null:a.role==='Fernkämpfer'?e.weapon||e.secondary:e.secondary||e.weapon;
+ if(i&&typeof i.def==='string')r.waffe=i.def.slice(0,20);return r;};
 KA.killsOk=function(wk){if(wk==null)return true;if(typeof wk!=='object'||Array.isArray(wk))return false;if(wk.kills==null)return true;var t=function(s,n){return typeof s==='string'&&s.length<=n;};
  return Array.isArray(wk.kills)&&wk.kills.length<=KA.MAX_KILLS&&wk.kills.every(function(k){return !!k&&t(k.id,60)&&!!k.id&&t(k.opfer,80)&&t(k.art,20);});};
 

@@ -23,6 +23,7 @@ function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports
 function GLA(){return lade('AT3GLAD','gladiatoren.js')}
 function PR(){return lade('AT3PARKREISE','parkreise.js')}
 function PRK(){return lade('AT3PARKS','parks.js')}
+function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
@@ -97,6 +98,7 @@ function befehl(z,art,w){if(AUS||!z.prk||!PR())return;var P=z.prk,N=P.n.length,T
   var a=z.gla,Pe=PERS(),hal=a&&a.ar&&a.ar.gef,gp=park(z,t.gast);
   erg.einheiten.forEach(function(e){var x=ab[e.key],r=k[e.key];if(!x||!r||x.tot)return;var zs=r.zustand||{};r.gv=(r.gv|0)+1;
    if(zs.tot||(r.g&&r.g.dead)){x.tot=1;x.raus=1;if(x.p===0){if(z.per&&Pe.finde(z.per,x.id))Pe.weg(z,x.id);if(a){delete a.per[x.id];a.zaehler++}}else x.e=null;
+    if(TOB())TOB().eintragen(z,{g:r.g,r:r,pid:x.id,e:w.einheiten.filter(function(u){return u.key===e.key})[0],ursache:zs.ursache,ort:pName(gp),kampf:'Tournament at '+pName(gp)});
     if(hal){hal.push({name:x.name,ursache:String(zs.ursache||'').slice(0,120),tag:tagVon(z.tick),kampf:'Tournament at '+pName(gp),skulls:0});if(hal.length>MAX_GEF)hal.shift()}return}
    var hp=Math.round(+zs.leben);r.hp=hp>=0&&hp<=100?hp:100;r.ruht=zs.schwer?1:0});
   var s=w.sieger===1?t.b:t.a,l=s===t.a?t.b:t.a;if(t.L[s].tot)s=t.L[l].tot?-1:l;if(s!==t.a)t.L[t.a].raus=1;if(s!==t.b)t.L[t.b].raus=1;

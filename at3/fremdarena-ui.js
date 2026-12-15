@@ -56,7 +56,7 @@ function teams(D,ws){var B=trupp(D.kader);return{blau:B.map(function(k){return{k
 // Ergebnis → Befehl fremdErgebnis: nur eigene Einheiten (Team 0), Kader-Nummern der gestorbenen Stadtgladiatoren
 function ergebnisBefehl(D,erg){var E=(erg&&erg.einheiten)||[],F=FA(),mx=(F&&F.MAXT)|0||3;
  return{q:D.zug.q,sieger:erg.sieger==null?-1:kl(erg.sieger|0,-1,2),
-  einheiten:E.filter(function(u){return u.team===0}).slice(0,mx).map(function(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):'',toeter:String(u.toeter||'').slice(0,80),taten:u.taten}}),
+  einheiten:E.filter(function(u){return u.team===0}).slice(0,mx).map(function(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):'',toeter:String(u.toeter||'').slice(0,80),waffe:KAN().tod(erg,u).waffe,taten:u.taten}}),
   wk:{kills:KAN().kills({einheiten:E})},      // WS4
   gtot:E.filter(function(u){return u.team===1&&u.tot&&/^f:\d+$/.test(String(u.key))}).map(function(u){return +String(u.key).slice(2)})}}
 function satz(D,B){var Z=D.zug,n=D.kader.length,s=tx(B.sieger===0?'fa.sieg':B.sieger===1?'fa.niederlage':'fa.offen',{ort:Z.ort,gold:preis(Z.gr,n)}),nm={};
