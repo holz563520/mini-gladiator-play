@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='1902c54c', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='cb2a5d74', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -73,7 +73,7 @@ function starten(o){
  if(o.kam&&o.kam.length===3&&o.kam[0]>=0&&o.kam[0]<WX&&o.kam[1]>=0&&o.kam[1]<WY){cam.x=o.kam[0];cam.y=halteY(o.kam[1]);cam.lod=Math.max(0,Math.min(MAXL,o.kam[2]|0));hatKam=true}
 
  function ende(g2){if(tot)return;tot=true;try{mkern&&mkern.terminate()}catch(e){}mkern=null;try{bk&&bk.terminate()}catch(e){}bk=null;if(okern&&kern&&kern.ortskernWeg)kern.ortskernWeg();try{okern&&okern.terminate()}catch(e){}okern=null;if(o.beiAusfall)o.beiAusfall(g2)}
- try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3|n11b3|n11b5|n12c2b2b|n12c2b|sb24)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
+ try{bk=new Worker(BASIS+'bildkern.js?v='+V+(location.search.match(/[?&](n2[bcd]|n4b|n5d|n7a2[a-z0-9]*|n7a3[a-z0-9]*|n7a5a[0-9][a-z]?|n7a5b[0-9]|n7a5d|n7a5e2?|n7a5f|n7b1|n7b2|n7b3|n7h2|n7d1?|n7d2b?|n7d3a|n7d3b|n7d4|n7e1|n7e2a|n7e2c|n7e3|n11b3|n11b5|n12c2b2b|n12c2b|sb24|ap|ap0|ap3a?)=0/g)||[]).join('').replace(/\?/g,'&'))}catch(e){setTimeout(function(){ende('no picture core')},0)}
  if(bk){bk.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();ende('picture core failed')};bk.onmessage=vomBildkern;
   var F=S.PALETTEN[S.PALETTE].farben,pal=new Uint32Array(64),du=new Uint8Array(64),he=new Uint8Array(64);
   for(var i=0;i<64;i++){var c=S.farbe(F[i]);pal[i]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;du[i]=S.dunkler(i);he[i]=i}
@@ -82,7 +82,7 @@ function starten(o){
   // N7a5a2: Notausschalter der Wasserschritte (?n7a5a0/1/2=0, N7a5a2b: ?n7a5a2b=0) gehen an den Ortskern mit.
   // N7a2a: Ortskern (ortskern.js) = eigener Hintergrundkern für die Ortspläne, spricht über einen MessageChannel direkt mit dem Bildkern.
   // Fehlt er (kein Worker, Fehler), plant der Bildkern eingebettet in seinen Pausen (Regel 13). Notausschalter ?n7a2=0 (dann keine Ortsflächen), ?n7a2k=0 nur ohne eigenen Ortskern (Probe für Regel 13).
-  if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
+  if(!/[?&]n7a2k?=0/.test(location.search)&&typeof MessageChannel!=='undefined'){try{okern=new Worker(BASIS+'ortskern.js?v='+V+['n7f2','n7a5a0','n7a5a1','n7a5a2','n7a5a2b','n7a5a3a','n7a5a3b','n7a5a3b2','n7a5a3c1','n7a5a3c2','n7a5b1','n7a5e','n7a5e2','n7a5f','n5d','n7d2b','n7e1','n7e2a','n7e2b','n7d3b','n7e3','n11b5','n11b5b','ap','ap0','ap3'].map(function(x){return new RegExp('[?&]'+x+'=0').test(location.search)?'&'+x+'=0':''}).join(''));var mc=new MessageChannel();
     okern.addEventListener('message',function(e){if(SLEB&&e.data&&e.data.art==='stadtwege')SLEB.vomOrtskern(e.data)});      // LW6: Stadtplan für die Stadtbewohner (stadtleben.js)
     okern.postMessage({art:'port',port:mc.port1},[mc.port1]);bk.postMessage({art:'ortskern',port:mc.port2},[mc.port2]);
     // N7a4a2: zweiter Kanal vom Ortskern zum Weltkern (Sperrkarten für die Wegsuche)
@@ -154,7 +154,7 @@ function starten(o){
    if(d.fehlt){fehlt.set(d.key,performance.now());plan();setTimeout(plan,FEHLT_MS+50);return}   // G4d: „fehlt“ verfällt nach FEHLT_MS (Bildkern hatte das Stück gerade verworfen; sonst hinge das Ersatzbild)
    var b={bmp:d.bmp||null,w:d.w,h:d.h,ox:d.ox,oy:d.oy,lod:d.lod,x0:d.x0,y0:d.y0,nr:bildNr,bytes:d.w*d.h*4};
    if(!b.bmp){var c=document.createElement('canvas');c.width=d.w;c.height=d.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf.buffer),d.w,d.h),0,0);b.bmp=c}
-   M.bmp=!!d.bmp;M.natur+=d.natur||0;M.rechenL[M.rechenN++%200]=d.us;var alt=bilder.get(d.key);if(alt){bytes-=alt.bytes;if(alt.bmp.close)alt.bmp.close()}
+   M.bmp=!!d.bmp;M.natur+=d.natur||0;if(d.arena)M.arena=d.arena;M.rechenL[M.rechenN++%200]=d.us;var alt=bilder.get(d.key);if(alt){bytes-=alt.bytes;if(alt.bmp.close)alt.bmp.close()}
    bilder.set(d.key,b);bytes+=b.bytes;if(d.lod<STUFEN&&(stV.get(stk(d.x0,d.y0))||0)>gv)altB.add(d.key);else altB.delete(d.key);M.bau+=d.bau||0;M.gerechnet++;M.rechenUs+=d.us;if(d.us>M.maxRechenUs)M.maxRechenUs=d.us;verdraengen();plan()}}
  function verdraengen(){if(bytes<=SPEICHER)return;var L=[];bilder.forEach(function(b,k){if(b.nr<bildNr-1)L.push([b.nr,k])});L.sort(function(a,b){return a[0]-b[0]});
   for(var i=0;i<L.length&&bytes>SPEICHER*.8;i++){var b=bilder.get(L[i][1]);bytes-=b.bytes;if(b.bmp.close)b.bmp.close();bilder.delete(L[i][1]);altB.delete(L[i][1]);M.verdraengt++}}
@@ -1097,7 +1097,10 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(o.beiLudus&&!WZ_AKTIV()&&ludusBei(cx,cy)&&o.beiLudus(LUD)!==false)return;      // LB6: Ludusbild → Spielfeld
   feldBei(cx,cy).then(function(fd){var r=fd&&fd.bau&&fd.bau.raum;                              // G5b: Gebäude antippen schaltet in 1× sein Dach auf/zu (wie 2.0)
    if(r&&cam.lod===0&&!WZ_AKTIV()){if(fest.has(r))fest.delete(r);else fest.add(r);if(fd)fd.dachOffen=fest.has(r);plan()}
-   if(o.beiFeld)o.beiFeld(fd)})}
+   if(o.beiFeld)o.beiFeld(fd);if(fd&&fd.arena&&!WZ_AKTIV()&&!(o.beiArena&&o.beiArena(fd.arena)!==false))arenaKarte(fd.arena)})}
+ // AP3a: Arena-Park angetippt (arenaplatz.js im Bildkern, feld.arena): Name, Klasse, Besitzer, Eigenart in die Karte unter der Welt. AP5 setzt o.beiArena und zeigt die Arenakarte.
+ function arenaKarte(a){var k=document.getElementById('karte');if(!k)return;k.textContent='';function z(e,x){if(!x)return;if(k.firstChild)k.appendChild(document.createElement('br'));var n=document.createElement(e);n.textContent=x;k.appendChild(n)}
+  z('b',a.name);z('span',a.klassenName);z('span',a.besitzer?'Owner: '+a.besitzer:'');if(a.eigenart){z('span',a.eigenart);k.lastChild.className='leise'}if(window.AT3SPIEL){window.AT3SPIEL.angetippt='arena:'+a.k;window.AT3SPIEL.arena=a}}
  function tippT(f){return Math.max(10,14*f)}   // N7b2: Trefferweite fürs Antippen eines Ortssymbols in Bildpunkten (etwa ein Fingerabdruck)
  function WZ_AKTIV(){return !!(WZ&&WZ.aktiv())}
  if(window.ResizeObserver)new ResizeObserver(plan).observe(cv);else addEventListener('resize',plan);

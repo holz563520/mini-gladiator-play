@@ -72,7 +72,8 @@ function beiGel(d){if(!self.AT3GELM)importScripts('gelaendemodus.js'+self.locati
 function bauFrei(X,Y){return BAUB.frei(holeBau,X,Y)}
 // N7a2a: Natur frei = nicht gebaut und nicht in einer Ortsfläche
 function natFrei0(){var o=OFL&&OFL.orte.size;if(!o)return BAU.size?bauFrei:null;return BAU.size?function(X,Y){return OFL.frei(X,Y)&&bauFrei(X,Y)}:OFL.frei}
-function natFrei(){var f=natFrei0(),L=typeof LUD!=='undefined'&&LUD&&LUD.lage()?LUD:null;return!L?f:f?function(X,Y){return L.frei(X,Y)&&f(X,Y)}:L.frei}   // LB6: auf dem Ludus keine Natur (Antippen, First Person)
+function natFrei(){var f=natFrei1(),a=typeof AR!=='undefined'&&AR;return!a?f:f?function(X,Y){return a.frei(X,Y)&&f(X,Y)}:a.frei}   // AP3a: auf Arena-Parks keine Natur
+function natFrei1(){var f=natFrei0(),L=typeof LUD!=='undefined'&&LUD&&LUD.lage()?LUD:null;return!L?f:f?function(X,Y){return L.frei(X,Y)&&f(X,Y)}:L.frei}   // LB6: auf dem Ludus keine Natur (Antippen, First Person)
 function bauHat(k){var a=BAU.get(k);if(!a)return false;for(var i=0;i<4096;i++)if(a[i])return true;return false}
 function ofl(){if(!N7A2||OFL===false)return null;if(OFL)return OFL;try{if(!self.AT3ORTSSPERRE)importScripts('ortssperre.js'+self.location.search);importScripts('ortsflaeche.js'+self.location.search,'ortsbaustelle.js'+self.location.search,'orte.js'+self.location.search,'aussenposten.js'+self.location.search);
   OFL=self.AT3ORTSFLAECHE.neu(G,BB);OFL.postenAn(N7A2C);if(OFL.zeitGroesse)OFL.zeitGroesse(function(k){return EP&&GRT?GRT[k]:0});   // N7c2
@@ -97,7 +98,7 @@ function lebenMelden(){if(!N8B||!OFL)return;var K=[];OFL.orte.forEach(function(o
   var r2=LEB.get(k);if(r2)L.push(r2)});
  self.postMessage({art:'postenLeben',gen:gen,liste:L,ms:LEBST.maxMs,n:LEBST.n})}
 // Betroffene, schon gerechnete Stücke einebnen und dem Hauptkern die neue Kurzauskunft schicken (Orte und Posten)
-function eingeebnet(L){L.forEach(function(k){var b=st.get(k);if(!b)return;if(OFL.flachen(b,(k/8192)|0,k%8192)){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}})}
+function eingeebnet(L){L.forEach(function(k){var b=st.get(k);if(!b)return;var fO=OFL.flachen(b,(k/8192)|0,k%8192),fA=ludFlach(b,(k/8192)|0,k%8192);if(fO||fA){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}})}   // AP3a: Ludus und Arenen nach den Orten
 // Plan eines Orts ist da: aufnehmen, betroffene Stücke einebnen, Kurzauskunft neu, Hauptkern markiert die Bilder als alt
 var ORTMS=[];
 // N7a2b1: echte Böden der Orte in 1× (Thomas 24.11.2026): stadtbild.js samt Teilen erst beim ersten Ort laden (eingebettet sind sie vom Ortskern schon da),
@@ -314,17 +315,38 @@ function rastLaden(){if(!RP||!RPK||!RPK.wuensche())return;if(RPL){RPN=true;retur
 // LB7a: Mit fester Lage aus dem Weltkern (LUDW.fest) sucht der Bildkern nicht und wartet auf kein Kartenstück; später geladene Stücke ebnet ludFlach beim Eintreffen ein.
 // Notausschalter ?lb6=0 (und ?lb=0).
 var LB6=!/[?&](lb6?=0|lb=0)\b/.test(self.location.search),LUD=null,LUDW=null,LUDK=null,LUDL=false,LRP=null,LBR=BB.rast;
-if(LB6&&LBR)BB.rast=function(R){LRP=R||null;return ludKombi()};
-function ludKombi(){var L=LUD&&LUD.lage()?LUD:null;if(!L||!LRP)return LBR(L||LRP);
- return LBR({frei:function(X,Y){return L.frei(X,Y)&&LRP.frei(X,Y)},sammeln:function(x0,y0,n,lod,E,aus,ok){return LRP.sammeln(x0,y0,n,lod,E,aus,ok)+L.sammeln(x0,y0,n,lod,E,aus,ok)}})}
-function ludFlach(b,cx,cy){return LUD?LUD.flachen(b,cx,cy):false}
+if(LBR)BB.rast=function(R){LRP=R||null;return ludKombi()};
+function ludKombi(){var T=[LRP,AR,LUD&&LUD.lage()?LUD:null].filter(Boolean),n=T.length;if(n<2)return LBR(T[0]||null);
+ return LBR({frei:function(X,Y){for(var i=0;i<n;i++)if(!T[i].frei(X,Y))return false;return true},sammeln:function(x0,y0,m,lod,E,aus,ok){var z=0;for(var i=0;i<n;i++)z+=T[i].sammeln(x0,y0,m,lod,E,aus,ok);return z}})}
+function ludFlach(b,cx,cy){var l=LUD?LUD.flachen(b,cx,cy):false;return AR&&AR.flachen(b,cx,cy)||l}
+// AP3a (15.12.2026): Arena-Parks an jeder Stadt ab G4 (arenaplatz.js, Daten aus arenapark.js), dieselbe Liste und dieselben Stellen wie der Ludus. Lage aus dem Seed, sobald ein
+// Kartenstück oder Bild ihre Erdzelle berührt; Bilder über einen eigenen Kartei-Lader (3 MB, nur was in Sicht kommt), bis dahin das Ersatzbild. Liegt der Ludus oder Gebautes
+// auf der Fläche, weicht die Arena. Antippen („feld“) liefert Name, Klasse und Besitzer. Der Startplatz hält Abstand (arAbstand). Notausschalter ?ap=0, ?ap3=0.
+var AR_AN=!/[?&](ap|ap3a?)=0(&|$)/.test(self.location.search),AR=null,ARK=null,ARF=new Set(),ARL=false,ARN=false,ARTX=null;
+function arAn(){AR=null;if(!AR_AN||!LBR||!A||!A.kopf)return;var Q=self.location.search;
+ try{if(!self.AT3ARENAPARK)importScripts('arenapark.js'+Q);if(!self.AT3ARENAPLATZ)importScripts('arenaplatz.js'+Q);if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q)}catch(x){AR_AN=false;return}
+ if(!ARK)ARK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){if(r.status===404)ARF.add(id);return r.ok?r.json():null})},3145728);
+ AR=self.AT3ARENAPLATZ.neu({G:G,A:A,seed:seed,stufe:BB.stufe,sicht:BB.sicht,kartei:ARK.hole,fehlt:function(id){return ARF.has(id)},ZEICHEN:self.AT3_64.ZEICHEN,malbild:self.AT3RAST.malbild,halb:self.AT3RAST.halb,belegt:arBelegt})}
+function arBelegt(l){var P=LUD&&LUD.lage(),i,j;if(P){i=Math.abs(l.x+(l.w>>1)-P.x-(P.w>>1));if(i>BB.WX-i)i=BB.WX-i;if(i<((l.w+P.w)>>1)+12&&l.y<P.y+P.d+12&&l.y+l.h>P.y-12)return true}
+ if(BAU.size)for(j=-1;j<=l.h;j++)for(i=-1;i<=l.w;i++)if(!bauFrei((l.x+i+BB.WX)%BB.WX,l.y+j))return true;return false}
+// Ludus gesetzt oder Bau geändert: ausgeblendete oder wieder sichtbare Arenen → Kartenstücke frisch rechnen und Bilder neu holen
+function arNeu(){if(!AR)return;var L=AR.neuBelegt();if(!L.length)return;L.forEach(function(k){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}});self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true});weiter()}
+function arLaden(){if(!AR||!ARK||!ARK.wuensche())return;if(ARL){ARN=true;return}ARL=true;var g=gen;
+ ARK.laden().then(function(){ARL=false;if(g===gen&&AR){var L=AR.wartende();if(L.length)self.postMessage({art:'ortNeu',gen:gen,stuecke:L,rast:true})}if(ARN){ARN=false;arLaden()}})}
+// Auskunft fürs Antippen: Texte einmal laden (en.json wie die Ortsnamen, arenapark-en.json), dann Klasse und Besitzer in Worten
+function arInfo(l){if(!ARTX)ARTX=Promise.all([namenTexte(),fetch('sprache/arenapark-en.json'+self.location.search).then(function(r){return r.json()}).then(function(j){return j.texte},function(){ARTX=null;return{}})]);
+ return ARTX.then(function(T){var a=self.AT3ARENAPARK.von({seed:seed,A:A},l.k),b=a.besitzer,H=self.AT3HERRSCHER,t=function(k,w){var s=T[0]&&T[0][k];if(s==null)return k;for(var x in w||{})s=s.split('{'+x+'}').join(w[x]);return s};
+  return{k:l.k,name:a.name,klasse:a.klasse,klassenName:T[1]['ap.klasse.'+a.klasse]||'',besitzer:b&&b.person&&H&&T[0]?H.titelName(b.person,t):'',eigenart:a.eigenart?T[1]['ap.eigen.'+a.eigenart]||'':'',stil:a.stil,x:l.x,y:l.y,w:l.w,h:l.h,tor:l.tor}})}
+// Startplatz: zu nah an einer Arena? (Format wie OFL.imOrt; hinaus() schiebt von der Stadt weg)
+function arAbstand(x,y){if(!AR)return null;var L=AR.um(x-30,y-30,60,0);if(!L.length)return null;var l=L[0],z=A.orte[l.k]&0xffffff,p=G.ortPunkt(seed,A,z%G.GW,(z/G.GW)|0),cx=l.x+(l.w>>1),cy=l.y+(l.h>>1),hb=(Math.max(l.w,l.h)>>1)+32,ex=cx-p[0],ey=cy-p[1];
+ if(ex>BB.WX/2)ex-=BB.WX;else if(ex<-BB.WX/2)ex+=BB.WX;return Math.abs(ex)>=Math.abs(ey)?{k:l.k,x:cx,y:cy,halb:hb,dx:ex<0?-hb:hb,dy:0}:{k:l.k,x:cx,y:cy,halb:hb,dx:0,dy:ey<0?-hb:hb}}
 function ludusAn(){if(!LB6||!LBR||!LUDW||LUDW.fertig||!A||!F||LUDW.gen!==gen)return;
  if(!LUDW.fest)for(var cy=(LUDW.my-48)>>6;cy<=(LUDW.my+30)>>6;cy++)for(var cx=Math.floor((LUDW.mx-40)/64);cx<=Math.floor((LUDW.mx+40)/64);cx++)if(cy>=0&&cy<BB.SY&&!hole(cx,cy))return;   // erst, wenn die Kartenstücke um den Startplatz da sind (nichts eigens rechnen)
  LUDW.fertig=true;var Q=self.location.search;
  if(!LUD){try{if(!self.AT3LUDUSPLATZ)importScripts('ludusplatz.js'+Q);if(!self.AT3RAST)importScripts('rastplatz.js'+Q);if(!self.AT3KARTEILADER)importScripts('karteilader.js'+Q);if(!self.AT3_64)importScripts('at3-64.js'+Q)}catch(x){LB6=false;return}
   if(!LUDK)LUDK=self.AT3KARTEILADER.neu(function(id){return fetch('kartei/obj/'+encodeURIComponent(id)+'.json'+Q).then(function(r){return r.ok?r.json():null})},1048576,{liste:bkListe()});
   LUD=self.AT3LUDUSPLATZ.neu({WX:BB.WX,MEER:BB.MEER,LS:BB.LS,sicht:BB.sicht,stufe:BB.stufe,stueck:rastStueck,bauFrei:function(X,Y){return!BAU.size||bauFrei(X,Y)},kartei:LUDK.hole,ZEICHEN:self.AT3_64.ZEICHEN,malbild:self.AT3RAST.malbild,halb:self.AT3RAST.halb})}
- var r=LUD.setze(LUDW);if(!r)return;RPS.clear();ludKombi();
+ var r=LUD.setze(LUDW);if(!r)return;RPS.clear();ludKombi();arNeu();
  r.stuecke.forEach(function(k){var b=st.get(k);if(b&&LUD.flachen(b,(k/8192)|0,k%8192)){b._s=null;var q=BB.kunde(b);self.postMessage({art:'kunde',gen:gen,cx:(k/8192)|0,cy:k%8192,mm:q.mm,hg:q.hg,stUs:stUs/(stN||1)},[q.mm.buffer,q.hg.buffer])}});
  self.postMessage({art:'ludus',gen:gen,x:r.x,y:r.y,w:r.w,d:r.d,h:r.h,stand:LUD.stand()});self.postMessage({art:'ortNeu',gen:gen,stuecke:r.stuecke,rast:true});ludusLaden()}
 function ludusLaden(){if(!LUD||!LUDK||LUDL)return;if(!LUD.stand().echt)LUDK.hole(self.AT3LUDUSPLATZ.ID);if(!LUDK.wuensche())return;LUDL=true;var g=gen;
@@ -400,7 +422,7 @@ function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.f
   var O=ofl();
   // N7a2c (Thomas 24.11.2026): auch nie in einem Außenposten oder Gehöft (Postenpunkte selbst gerechnet, siehe postenPunkte)
   if(O&&N7A2C&&AP&&PD==null){postenDaten().then(function(){wahl(d)});return}   // erstes Mal: Daten laden, dann dieselbe Frage noch einmal
-  var imP=function(x,y){return O.imOrt(A,seed,OR,AP,x,y)||(N7A2C&&AP&&PD?O.imPosten(x,y,8,postenPunkte(x,y)):null)};
+  var imP=function(x,y){return O.imOrt(A,seed,OR,AP,x,y)||(N7A2C&&AP&&PD?O.imPosten(x,y,8,postenPunkte(x,y)):null)||arAbstand(x,y)};
   if(O)for(var v=0;v<3&&m.platz&&m.platz.ok;v++){var io=imP(m.platz.x,m.platz.y);if(!io)break;   // N7a2a: nie in einer Ortsfläche (Park gewinnt nur bei alten Spielständen)
    var h=O.hinaus(io);m.platz=SP.platz(G,ON,seed,A,h.x,h.y,PBUF);if(v===2&&m.platz&&m.platz.ok&&imP(m.platz.x,m.platz.y))m.platz={ok:false,weit:-1,imOrt:true}}}
  else if(d.frage==='reich'){if(!ON){try{importScripts('ortsnamen.js'+self.location.search);ON=self.AT3ORTSNAMEN}catch(x){ON=null}}   // N4c1: Kette „Answers to“ an einem Weltfeld
@@ -462,8 +484,8 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
 self.onmessage=function(e){var d=e.data;
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
- else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';if(LB6&&LBR){LUD=null;LUDW=null;ludKombi()}   // N8b
-A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
+ else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';LUD=null;LUDW=null;A=G.ansicht(d.buf.buffer);arAn();if(LBR)ludKombi();   // N8b, LB6, AP3a
+SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}
  else if(d.art==='blick'){kx=d.kx;ky=d.ky;st.forEach(function(b,k){if(ab((k/8192)|0,kx)>HALB||Math.abs(k%8192-ky)>HALB){st.delete(k);if(lager.length<8)lager.push(b)}});ortsBedarf();weiter()}
  else if(d.art==='markt')marktEin(d.m);   // N15a: Marktkern eingebettet (kein eigener Hintergrundkern)
  else if(d.art==='ortskern'){OKP=d.port;OKP.onmessage=function(e){vomOrtskern(e.data)}}
@@ -472,11 +494,11 @@ A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=nul
  else if(d.art==='gel')beiGel(d)   // N11a1
  else if(d.art==='bau'){if(d.leer){BAU.clear();BRU.clear()}(d.stuecke||[]).forEach(function(e){if(e[1])BAU.set(e[0],e[1]);else BAU.delete(e[0])});(d.bru||[]).forEach(function(e){if(e[1])BRU.set(e[0],e[1]);else BRU.delete(e[0])})
   if(OFL&&OFL.orte.size){var neuS=[];(d.stuecke||[]).forEach(function(e){var k=e[0];if(bauHat(k)&&OFL.bauGeaendert(k)){var b=st.get(k);if(b){st.delete(k);if(lager.length<8)lager.push(b)}   // N7a2a: Park gewinnt
-     var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});weiter()}}}           // G5b: Bau-Kartenstücke (dünn)
+     var cx=(k/8192)|0,cy=k%8192;neuS.push(k,um(cx-1)*8192+cy);if(cy>0)neuS.push(cx*8192+cy-1)}});if(neuS.length){self.postMessage({art:'ortNeu',gen:gen,stuecke:neuS});weiter()}}arNeu()}           // G5b: Bau-Kartenstücke (dünn)
  else if(d.art==='strRang'){if(d.gen===gen)srMeldung(d)}   // N15d3
  else if(d.art==='bild'){rastAn();ludusAn();var t=performance.now();if(d.lod>=BB.STUFEN&&d.lod<=FB.MINI_BIS&&A&&F)miniAn();if(d.lod>=BB.STUFEN&&A&&F)groeAn();var r=d.gen!==gen||!F?null:d.lod>=BB.STUFEN?(A?FB.kachel(G,A,seed,d.x0,d.y0,d.lod,F,d.lod>=FB.U_AB?ueb():null,reiche()):null):BB.bild(hole,d.x0,d.y0,d.lod,F,NBILD?{N:NAT,seed:seed,BILD:NBILD}:null,BA(d.offen),OFL?OFL.fuerBild(d.x0,d.y0,BB.TEIL<<d.lod,d.lod,F):null),m={art:'bild',gen:d.gen,nv:d.nv,key:d.key,x0:d.x0,y0:d.y0,lod:d.lod};
   if(!r){m.fehlt=true;self.postMessage(m);return}
-  m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.rast=r.rast||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();rastLaden();ludusLaden();
+  m.w=r.w;m.h=r.h;m.ox=r.ox;m.oy=r.oy;m.natur=r.natur;m.bau=r.bau||0;m.ort=r.ort||0;m.ortBoden=r.ortBoden||0;m.rast=r.rast||0;m.us=(performance.now()-t)*1000;nachladen();haeuserAn();rastLaden();ludusLaden();arLaden();if(AR)m.arena=AR.stand();
   if(BMP)createImageBitmap(new ImageData(new Uint8ClampedArray(r.px.buffer),r.w,r.h)).then(function(b){m.bmp=b;self.postMessage(m,[b])},function(){BMP=false;m.buf=r.px;self.postMessage(m,[r.px.buffer])});
   else{m.buf=r.px;self.postMessage(m,[r.px.buffer])}}
  else if(d.art==='feld'){var fd=BB.feld(hole,d.px,d.py),ob=NBILD&&A?NAT.treffer(hole,d.px,d.py,seed,NBILD,BB.sicht,fd&&fd.xu,fd&&fd.y,natFrei()):null;
@@ -487,6 +509,8 @@ A=G.ansicht(d.buf.buffer);SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=nul
   if(N7B2&&fd&&fd.x!=null&&!fd.bau&&OFL&&OFL.ortBei){var sk=OFL.ortBei(fd.x,fd.y);if(sk!=null){fd.stadt=stadtInfo(sk);var oh=fd.stadt&&woL()?OFL.orte.get(sk):null,hb=oh?WO.hausBei(oh,fd.x,fd.y,BB.WX):null;if(hb)fd.haus=hb}}   // N9a2: Wohnhaus unter dem Finger   // N7b2: Feld in einem Ort → Stadtkarte
   if(N7E3&&fd&&fd.stadt&&OFL&&OFL.orte){var hf=hafenBei(OFL.orte.get(fd.stadt.k),fd.x,fd.y);if(hf)fd.hafen=hf}   // N7e3: Hafen (Kai, Mole, Steg, Hafenbau) → Umschlag
   if(N7E1&&fd&&fd.x!=null&&!fd.bau){rastAn();if(RP){var rt=RP.treffer(d.px,d.py,fd.xu,fd.y);if(rt&&(!ob||ob.tief==null&&rt.tief>=ob.x+ob.y))ob=rt}}   // N7e1: Rastplatz vor der Natur?
+  if(AR&&fd&&fd.x!=null&&!fd.bau){var at=AR.treffer(d.px,d.py,fd.xu,fd.y);   // AP3a: Arena-Park vor der Natur?
+   if(at&&(!ob||at.tief>=(ob.tief!=null?ob.tief:ob.x+ob.y))){arInfo(at.l).then(function(i){fd.arena=i;self.postMessage({art:'feld',id:d.id,feld:fd})},function(){self.postMessage({art:'feld',id:d.id,feld:fd})});return}}
   if(fd&&ob)fd.obj=ob;else if(ob)fd={obj:ob};
   self.postMessage({art:'feld',id:d.id,feld:fd})}
  else if(d.art==='ludus'){if(d.gen===gen){LUDW=d;ludusAn()}}   // LB6: Startplatz und feste Objekte für das Ludusbild
