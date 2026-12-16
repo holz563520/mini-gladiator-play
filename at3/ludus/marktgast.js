@@ -116,7 +116,7 @@ function bleiben(){if(!HEIM)return;HEIM=null;leisteEl().hidden=true;weiter()}
 function zurueck(){var H=HEIM;if(!H)return Promise.resolve(false);HEIM=null;leisteEl().hidden=true;O.marke();
  if(H.reise){O.zurReise(H.reise.ort,H.reise.v);weiter();return Promise.resolve(true)}
  var s=D.getElementById('ludus4');try{s.scrollIntoView({block:'start'})}catch(e){s.scrollIntoView()}
- var f=figurVon(H.w.nr),A=root.L4MARKT&&root.L4MARKT.arms,z=Math.max(1.3,L4.kamera().z);if(f)L4.fokus({x:f.x,y:f.fy-30},z);else if(A)L4.fokus({x:A.tx+140,y:1540},z);
+ var f=figurVon(H.w.nr)||root.L4STAENDE&&root.L4STAENDE.steht(H.w.nr),A=root.L4MARKT&&root.L4MARKT.arms,z=Math.max(1.3,L4.kamera().z);if(f)L4.fokus({x:f.x,y:f.fy-30},z);else if(A)L4.fokus({x:A.tx+140,y:1540},z);
  // erst weiterlaufen lassen, wenn das Feld wieder gezeichnet wird: dann steht er genau da, wo man ihn verlassen hat
  return new Promise(function(ok){var n=0;(function da(){if(!L4.laeuft()&&++n<60)return setTimeout(da,50);weiter();Promise.resolve(karte(H.w)).then(ok)})()})}
 

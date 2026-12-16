@@ -6,6 +6,8 @@
 // Überfall mit derselben Kennung q ohne Hehlergold steht und q noch nicht eingelagert wurde. Hauptkern: Ansicht im Ludus (Lagerhaus zeigt, Marktstand verkauft),
 // Knöpfe im Überfall (handlungen-n10d2b.js, dealwithit.js). Texte englisch in sprache/lagerhaus-en.json.
 // Kosten: nichts je Bild, nichts je Tick; Rechnung nur bei einem Befehl, Ansicht nur beim Antippen. Notausschalter ?lb3=0 (oder ?lb=0): kein Knopf, kein Lager.
+// MV4 (MARKT_FAHRPLAN.md): Wie viel je Ware Beute ist, steht in z.lag.b (optional, {Ware: Menge}); der Rest ist ehrlich eingekauft (fuhren.js). Beute liegt am Stand Fenced Goods, der Rest bei Goods.
+// Alter Stand ohne b: alles Beute außer dem, was laut Protokoll eingekauft wurde. Auf den Karren geht zuerst ehrliche Ware; was unverkauft heimkommt, gilt als ehrlich. Preise unverändert.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](lb|lb3)=0\b/.test(root.location.search||''));
@@ -19,33 +21,38 @@ function neu(){return{w:{},log:[],q:[]}}
 var ARTEN={
  lagerEin:function(w){return !AUS&&!!w&&txt(w.q,40)&&Array.isArray(w.waren)&&w.waren.length>0&&w.waren.length<=MAXL&&w.waren.every(function(e){
   return Array.isArray(e)&&e.length===4&&txt(e[0],40)&&txt(e[1],40)&&ganz(e[2],1,MAXM)&&ganz(e[3],0,MAXG)})},
- lagerVerkauf:function(w){return !AUS&&!!w&&txt(w.id,40)&&ganz(w.n,1,MAXM)}};
+ lagerVerkauf:function(w){return !AUS&&!!w&&txt(w.id,40)&&ganz(w.n,1,MAXM)&&(w.s===undefined||w.s==='beute'||w.s==='ware')}};
+// MV4: Beuteanteil je Ware. beuteAn legt ihn vor der ersten Änderung an, beuteVon liest nur
+function beuteVon(L,id){var x=L.w[id];if(!x)return 0;if(L.b)return Math.max(0,Math.min(x[0],L.b[id]|0));var h=0;L.log.forEach(function(e){if(e[1]==='her'&&e[2]===id)h+=e[3]});return Math.max(0,x[0]-h)}
+function beuteAn(L){if(!L.b){var b={};for(var k in L.w){var n=beuteVon(L,k);if(n)b[k]=n}L.b=b}return L.b}
+function beuteSetzen(L,id,n){var x=L.w[id];n=x?Math.max(0,Math.min(x[0],n)):0;if(n)L.b[id]=n;else delete L.b[id]}
 // gelungener Überfall mit Kennung q ohne Hehlergold im Protokoll von Deal with it?
 function raubDa(z,q){var L=z&&z.dwi&&z.dwi.log||[];for(var i=L.length-1;i>=0;i--){var e=L[i];if(e&&e.q===q)return e.h==='ueberfall'&&e.ok===1&&!(e.bt>0)}return false}
 function logDazu(L,e){L.log.push(e);if(L.log.length>MAXLOG)L.log.splice(0,L.log.length-MAXLOG)}
 function befehl(z,art,w){if(AUS||!z||!ARTEN[art]||!ARTEN[art](w))return 'bad';var t=tagVon(z);
  if(art==='lagerEin'){var L=z.lag||neu();if(L.q.indexOf(w.q)>=0)return 'twice';if(!raubDa(z,w.q))return 'no_raid';
   var neuArten=0;w.waren.forEach(function(e){if(!L.w[e[0]])neuArten++});if(Object.keys(L.w).length+neuArten>MAXW)return 'full';
-  z.lag=L;L.q.push(w.q);if(L.q.length>MAXQ)L.q.splice(0,L.q.length-MAXQ);
-  w.waren.forEach(function(e){var x=L.w[e[0]]||(L.w[e[0]]=[0,0,e[1]]);x[0]=Math.min(MAXM,x[0]+e[2]);x[1]=Math.min(MAXG,x[1]+e[3]);logDazu(L,[t,'ein',e[0],e[2],e[3],e[1]])});
+  z.lag=L;beuteAn(L);L.q.push(w.q);if(L.q.length>MAXQ)L.q.splice(0,L.q.length-MAXQ);
+  w.waren.forEach(function(e){var x=L.w[e[0]]||(L.w[e[0]]=[0,0,e[1]]);x[0]=Math.min(MAXM,x[0]+e[2]);x[1]=Math.min(MAXG,x[1]+e[3]);beuteSetzen(L,e[0],(L.b[e[0]]|0)+e[2]);logDazu(L,[t,'ein',e[0],e[2],e[3],e[1]])});
   return ''}
- if(art==='lagerVerkauf'){var L2=z.lag,x2=L2&&L2.w[w.id];if(!x2)return 'none';if(!z.bau)return 'no_purse';var n=Math.min(w.n,x2[0]),g=x2[0]>0?Math.round(x2[1]*n/x2[0]):0;
-  z.bau.gold=(z.bau.gold|0)+g;if(z.bau.zaehler!=null)z.bau.zaehler++;x2[0]-=n;x2[1]=Math.max(0,x2[1]-g);if(x2[0]<=0)delete L2.w[w.id];logDazu(L2,[t,'vk',w.id,n,g,x2[2]]);
+ if(art==='lagerVerkauf'){var L2=z.lag,x2=L2&&L2.w[w.id];if(!x2)return 'none';if(!z.bau)return 'no_purse';var be=beuteAn(L2)[w.id]|0,eh=x2[0]-be,n=Math.min(w.n,w.s==='beute'?be:w.s==='ware'?eh:x2[0]);if(n<1)return 'none';var g=x2[0]>0?Math.round(x2[1]*n/x2[0]):0;
+  z.bau.gold=(z.bau.gold|0)+g;if(z.bau.zaehler!=null)z.bau.zaehler++;x2[0]-=n;x2[1]=Math.max(0,x2[1]-g);if(x2[0]<=0)delete L2.w[w.id];beuteSetzen(L2,w.id,w.s==='beute'?be-n:w.s==='ware'?be:be-Math.max(0,n-eh));logDazu(L2,[t,'vk',w.id,n,g,x2[2]]);
   return ''}
  return 'bad'}
 // MV2 (fuhren.js): Ware auf einen Karren (abgang → [Wert, Name], vorher geprüft) und wieder herein (zugang: alles oder nichts, 0 = kein Platz). Wert wandert anteilig mit.
 // Protokoll: 'los' auf den Karren, 'zur' unverkauft zurück, 'her' unterwegs eingekauft. Gilt auch bei ?lb3=0, damit nichts verloren geht
-function abgang(z,id,n){var x=z.lag.w[id],g=n===x[0]?x[1]:Math.floor(x[1]*n/x[0]),R=[g,x[2]];x[0]-=n;x[1]-=g;if(x[0]<=0)delete z.lag.w[id];logDazu(z.lag,[tagVon(z),'los',id,n,g,x[2]]);return R}
-function zugang(z,id,name,n,g,art){var L=z.lag||(z.lag=neu()),x=L.w[id];if(!x&&Object.keys(L.w).length>=MAXW||x&&(x[0]+n>MAXM||x[1]+g>MAXG))return 0;if(!x)x=L.w[id]=[0,0,name];x[0]+=n;x[1]+=g;logDazu(L,[tagVon(z),art,id,n,g,x[2]]);return n}
-function stand(L){return{w:JSON.parse(JSON.stringify(L.w)),log:L.log.map(function(e){return e.slice()}),q:L.q.slice()}}
+function abgang(z,id,n){var x=z.lag.w[id],g=n===x[0]?x[1]:Math.floor(x[1]*n/x[0]),R=[g,x[2]],be=beuteAn(z.lag)[id]|0,eh=x[0]-be;x[0]-=n;x[1]-=g;if(x[0]<=0)delete z.lag.w[id];beuteSetzen(z.lag,id,be-Math.max(0,n-eh));logDazu(z.lag,[tagVon(z),'los',id,n,g,x[2]]);return R}
+function zugang(z,id,name,n,g,art){var L=z.lag||(z.lag=neu()),x=L.w[id];if(!x&&Object.keys(L.w).length>=MAXW||x&&(x[0]+n>MAXM||x[1]+g>MAXG))return 0;beuteAn(L);if(!x)x=L.w[id]=[0,0,name];x[0]+=n;x[1]+=g;logDazu(L,[tagVon(z),art,id,n,g,x[2]]);return n}
+function stand(L){var s={w:JSON.parse(JSON.stringify(L.w)),log:L.log.map(function(e){return e.slice()}),q:L.q.slice()};if(L.b)s.b=JSON.parse(JSON.stringify(L.b));return s}
 // alter oder kaputter Teil fällt allein weg, der Rest bleibt (Spielstände schützen)
 function ausStand(d){if(!d||typeof d!=='object')return null;var L=neu(),k;
  if(d.w&&typeof d.w==='object')for(k in d.w){var x=d.w[k];if(Object.keys(L.w).length<MAXW&&txt(k,40)&&Array.isArray(x)&&ganz(x[0],1,MAXM)&&ganz(x[1],0,MAXG))L.w[k]=[x[0],x[1],txt(x[2],40)?x[2]:k]}
  if(Array.isArray(d.log))d.log.slice(-MAXLOG).forEach(function(e){if(Array.isArray(e)&&e.length===6&&ganz(e[0],0,1e9)&&(e[1]==='ein'||e[1]==='vk'||e[1]==='los'||e[1]==='zur'||e[1]==='her')&&txt(e[2],40)&&ganz(e[3],0,MAXM)&&ganz(e[4],0,MAXG))L.log.push([e[0],e[1],e[2],e[3],e[4],txt(e[5],40)?e[5]:e[2]])});
+ if(d.b&&typeof d.b==='object'&&!Array.isArray(d.b)){L.b={};for(k in d.b)if(L.w[k]&&ganz(d.b[k],1,MAXM))beuteSetzen(L,k,d.b[k])}
  if(Array.isArray(d.q))d.q.slice(-MAXQ).forEach(function(q){if(txt(q,40))L.q.push(q)});
  return L}
 // für die Ansicht und den Tagesbericht (LB2): alle Waren, Wert je Stück, Buchungen
-function daten(z){var L=z&&z.lag,W=[];if(L)for(var k in L.w){var x=L.w[k];W.push({id:k,name:x[2],m:x[0],g:x[1],stueck:x[0]>0?x[1]/x[0]:0})}
+function daten(z){var L=z&&z.lag,W=[];if(L)for(var k in L.w){var x=L.w[k];W.push({id:k,name:x[2],m:x[0],b:beuteVon(L,k),g:x[1],stueck:x[0]>0?x[1]/x[0]:0})}
  W.sort(function(a,b){return b.g-a.g||(a.name<b.name?-1:1)});
  return{an:!AUS,tag:tagVon(z),gold:z&&z.bau?z.bau.gold|0:0,waren:W,log:L?L.log.map(function(e){return{tag:e[0],art:e[1],id:e[2],m:e[3],g:e[4],name:e[5]}}):[]}}
 function neueWaren(z,tag){return daten(z).log.filter(function(e){return e.art==='ein'&&e.tag===tag})}
@@ -61,7 +68,7 @@ var D=root.document,TX=null,stat={ein:0,verkauf:0,ansicht:0};
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';
 function textLaden(){if(!SKRIPT||!root.fetch||TX)return;var basis=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),v=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
  root.fetch(basis+'sprache/lagerhaus-en.json'+(v?'?v='+v:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j}).catch(function(e){if(root.console)console.warn('LB3 texts:',e)})}
-function t(k,w){var s=TX&&TX[k]!=null?TX[k]:k;if(Array.isArray(s))s=s[Math.floor(Math.random()*s.length)];if(w)for(var n in w)s=String(s).split('{'+n+'}').join(w[n]);return s}
+function t(k,w){if(k==='knopf.verkauf'&&root.L4STAENDE)k='knopf.staende';var s=TX&&TX[k]!=null?TX[k]:k;if(Array.isArray(s))s=s[Math.floor(Math.random()*s.length)];if(w)for(var n in w)s=String(s).split('{'+n+'}').join(w[n]);return s}
 var ESC=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function kern(){var s=root.AT3SPIEL;return s&&s.kern?s.kern():null}
 function bereit(){return !AUS&&!!kern()}
@@ -84,7 +91,8 @@ function vorBefehl(v,R,W,auf,w){if(AUS||!auf||auf.wahl!=='haul'||auf.handlung!==
 // Ansicht im Ludus: Lagerhaus (nur ansehen) oder Marktstand (verkaufen), in der Karte von tippen.js
 function kartEl(){return D&&D.querySelector('#ludus4 .l4karte')}
 var MODUS='lager',WARTE=null,KLICK=false,MELD='';
-function zeige(modus){var e=kartEl(),K=kern();if(!e||!K||!K.lagerDaten||AUS)return false;MODUS=modus==='stand'?'stand':'lager';MELD='';stat.ansicht++;klickAn(e);
+function zeige(modus){if(modus==='stand'&&!AUS&&root.L4STAENDE&&L4STAENDE.ansicht('arms'))return true;      // MV4: jeder Stand hat seine eigene Ansicht (ludus/staende.js)
+ var e=kartEl(),K=kern();if(!e||!K||!K.lagerDaten||AUS)return false;MODUS=modus==='stand'?'stand':'lager';MELD='';stat.ansicht++;klickAn(e);
  e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+ESC(t('laedt'))+'</p>';e.hidden=false;
  K.lagerDaten().then(function(d){malen(d)},function(){malen(null)});return true}
 function malen(d){var e=kartEl();if(!e)return;var st=MODUS==='stand',h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(t(st?'stand.titel':'lager.titel'))+'</b>';
@@ -109,6 +117,6 @@ if(D&&D.head&&!D.getElementById('lb3Css')){var cs=D.createElement('style');cs.id
 if(D)textLaden();
 
 var N={AUS:AUS,TAG:TAG,ARTEN:ARTEN,neu:neu,befehl:befehl,stand:stand,ausStand:ausStand,daten:daten,neueWaren:neueWaren,raubDa:raubDa,abgang:abgang,zugang:zugang,verteilen:verteilen,huebsch:huebsch,
- t:t,texte:function(j){if(j)TX=j;return TX},bereit:bereit,knoepfe:knoepfe,zweiKnoepfe:zweiKnoepfe,einlagern:einlagern,lotsText:lotsText,losKnopf:losKnopf,vorBefehl:vorBefehl,zeige:zeige,stat:stat};
+ t:t,texte:function(j){if(j)TX=j;return TX},bereit:bereit,knoepfe:knoepfe,zweiKnoepfe:zweiKnoepfe,einlagern:einlagern,beuteVon:beuteVon,lotsText:lotsText,losKnopf:losKnopf,vorBefehl:vorBefehl,zeige:zeige,stat:stat};
 if(typeof module!=='undefined'&&module.exports)module.exports=N;else root.AT3LAGER=N;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

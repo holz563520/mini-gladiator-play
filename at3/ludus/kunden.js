@@ -90,7 +90,8 @@ function bilderHolen(){if(WBlaeuft)return;var L=TISCH.filter(function(s){return 
 function reserviert(){var f=[];LEUTE.forEach(function(q){if(q.st==='weg'||q.k.kam!==1||q.hat||!q.k.kauft.length)return;var p=q.platz,s=q.k.kauft[0];TISCH.forEach(function(x,i){if(x&&x.id===s.id)p=i});if(p!=null)f.push({platz:p,s:s})});return f}
 function reserviertN(){var n=0;LEUTE.forEach(function(q){if(q.st!=='weg'&&q.k.kam===1&&!q.hat)n+=q.k.kauft.length});return n}
 function anzahl(){return(STAND?STAND.n|0:0)+reserviertN()}
-function tischNeu(){var alt=TISCH.map(function(s){return s?s.id:''}).join()+'#'+TISCHBILD;(STAND&&STAND.ware||[]).forEach(function(s){PREIS[s.id]=s.preis});TISCH=tischPlan(TISCH,STAND&&STAND.ware||[],reserviert());
+function tischNeu(){var alt=TISCH.map(function(s){return s?s.id:''}).join()+'#'+TISCHBILD;(STAND&&STAND.ware||[]).forEach(function(s){PREIS[s.id]=s.preis});var RV=reserviert(),SO=root.L4STAENDE?L4STAENDE.nimmt(STAND&&STAND.ware||[],RV.map(function(f){return f.s.id})):null;      // MV4: Stücke mit Geschichte liegen am Stand Souvenirs, nie doppelt
+ TISCH=tischPlan(TISCH,(STAND&&STAND.ware||[]).filter(function(s){return !SO||!SO[s.id]}),RV);
  var an=TISCH.some(Boolean),n=anzahl();if(alt===TISCH.map(function(s){return s?s.id:''}).join()+'#'+an&&n===tischNeu.n)return;tischNeu.n=n;TISCHBILD=an;tischMalen();bilderHolen()}
 function dekoWeg(weg){var b=L4.bilder().filter(function(x){return x.id==='sf3-market-stall-deko'})[0];if(weg&&b){DEKO=b;L4.entferne(b.id)}else if(!weg&&DEKO&&!b){L4.bild(DEKO);DEKO=null}}
 function tischMalen(){if(!TISCHBILD){L4.entferne('wk5-tisch');dekoWeg(false);return}dekoWeg(true);var t0=jetzt(),y0=PLANE-2,c=leinwand(BW,FY+2-y0),g=c.getContext('2d'),i;g.imageSmoothingEnabled=false;g.translate(-BX,-y0);
@@ -139,7 +140,8 @@ function trachtMalen(g,E,x0,y0,cw,top,hx,hw,vr){var Q=TRACHT[E.tracht],z=E.trach
  g.putImageData(m,x0,y0+top+Q[0])}
 function kleiden(k,a,b,voll){var A=LOOK[k.art]||{},E=a.kleid;if(E)A={kopf:HUT[E.kopf]||'',farbe:[E.farben[0]||'#7e5836',E.farben[1]||ton(E.farben[0],.22)],sack:A.sack};var sp=12,W=a.cw*sp,H=a.ch*2,c=leinwand(W,H),g=c.getContext('2d',{willReadFrequently:true}),n=leinwand(W,H).getContext('2d',{willReadFrequently:true});n.drawImage(a.bild,0,0);g.drawImage(b.bild,0,0);
  var N=n.getImageData(0,0,W,H).data,vor=voll?g.getImageData(0,0,W,H):null,helm=voll&&k.kauft.some(function(s){return s.def==='helm'}),F=A.farbe||['#b89a4a','#d8bc6a'],kopf=A.kopf&&!helm?A.kopf:'',sack=A.sack||voll&&k.kauft.length>1;
- for(var z=0;z<2;z++)for(var s=0;s<sp;s++){if(s===9)continue;var x0=s*a.cw,y0=z*a.ch,top=-1,x,y,l=1e9,r=-1;for(y=0;y<a.ch&&top<0;y++)for(x=0;x<a.cw;x++)if(N[((y0+y)*W+x0+x)*4+3]>120){top=y;break}if(top<0)continue;
+ for(var z=0;z<2;z++)for(var s=0;s<sp;s++){if(s===9)continue;var x0=s*a.cw,y0=z*a.ch,top=-1,x,y,l=1e9,r=-1;for(y=0;y<a.ch&&top<0;y++){var br=0;for(x=0;x<a.cw;x++)if(N[((y0+y)*W+x0+x)*4+3]>120)br++;if(br>5)top=y}if(top<0)continue;      // MV4: erst die breite Zeile ist der Scheitel, ein Haarknoten nicht (sonst schwebt der Hut)
+ 
   for(y=top+2;y<top+8;y++)for(x=0;x<a.cw;x++)if(N[((y0+y)*W+x0+x)*4+3]>120){l=Math.min(l,x);r=Math.max(r,x)}
   var vr=z?-1:1,hx=x0+l,hy=y0+top,hw=r-l+1;g.save();g.beginPath();g.rect(x0,y0,a.cw,a.ch);g.clip();
   if(E&&E.tracht)trachtMalen(g,E,x0,y0,a.cw,top,hx,hw,vr);
@@ -192,6 +194,7 @@ function schritt(dt){var u=uhr(),i;UHR+=dt;
  for(i=LEUTE.length-1;i>=0;i--){var q=LEUTE[i],k=q.k,b=buchung(k);q.t+=dt;if(q.goldId&&UHR>q.gold){L4.entferne(q.goldId);q.goldId=null}
   if(q.st==='draussen'){
    if(k.kam===0||k.kam===1&&!k.kauft.length||k.kam<0&&u.tick>b+2*STUNDE){LEUTE.splice(i,1);continue}      // kam gar nicht oder fand nichts, bevor ihn jemand sah
+   if(k.mr&&root.L4STAENDE&&L4STAENDE.istDa(k.mr))continue;      // MV4: steht noch als The Stranger am Zelt
    if(k.kam<0&&(!u.tempo||!STAND||!STAND.n||k.art==='lump'&&STAND.n<=40||b-u.tick>vorlauf(u.tempo,4)+60*(u.tempo||1)))continue;
    holeBild(q,false);if(k.kam===1)holeBild(q,true);if(!q.leer&&!q.ohne||k.kam<0&&b-u.tick>vorlauf(u.tempo,4)||imFeld().length>=MAXK||torBelegt())continue;
    var p=waehlePlatz(q);if(p==null)continue;if(los(q,wegRein(p),'kommt')){q.platz=p;q.x=REIN[0][0];q.fy=REIN[0][1];q.dir=0;zeigen(q,true);if(k.kam===1)tischNeu()}continue}

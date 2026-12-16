@@ -36,6 +36,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=GEO;return}
 var L4=root.L4,D=root.document,BO=root.L4BODEN;if(!L4||!L4.MV||!D||!BO||!BO.hilfe)return;
 var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var MASS=L4.MASS,RAND=L4.RAND,FONT='"AT3 Text",monospace',TAU=Math.PI*2,noise=BO.hilfe.noise,ih=BO.hilfe.ih,shade=BO.hilfe.shade,TX=null;
+var MV4=!/[?&]mv4=0(?![0-9])/.test(root.location&&root.location.search||'');      // MV4: Die vier abgesteckten Plätze sind bebaut (ludus/staende.js), Schnur und Schilder entfallen
 var jetzt=function(){return root.performance.now()};
 function hs(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
@@ -132,7 +133,7 @@ fladen(1010,1932,1,true);fladen(1210,1928,2);fladen(1470,1870,3);fladen(742,1902
 de(448,1600,470,1612,function(g){R(g,452,1604,4,3,'#efe8d4');R(g,452,1607,1,2,'#efe8d4');R(g,455,1607,1,2,'#d8c8a0');al(g,.5,function(){oval(g,461,1606,4,2,'#6e1f16')})});   // ein Zahn
 de(1218,1596,1228,1602,function(g){R(g,1220,1597,4,3,'#c99a30');R(g,1220,1597,3,1,'#f4d66e')});
 // Abgesteckte Standflächen: Schnur am Boden, Pflöcke, Pfostenlöcher; Boxen und Ringe als Marken
-GEO.staende.forEach(function(s,n){if(!n)return;var x0=s.x-s.b/2,x1=s.x+s.b/2,y0=s.y-42,y1=s.y;de(x0-6,y0-10,x1+6,y1+6,function(g){for(var x=x0;x<x1;x++){var b=Math.round(Math.sin((x-x0)/(x1-x0)*Math.PI)*3);R(g,x,y0+b+1,1,1,'rgba(40,26,12,.35)');R(g,x,y0+b,1,1,(x&2)?'#e2cfa0':'#a88c58');R(g,x,y1+b+1-3,1,1,'rgba(40,26,12,.35)');R(g,x,y1+b-3,1,1,(x&2)?'#e2cfa0':'#a88c58')}
+GEO.staende.forEach(function(s,n){if(!n||MV4)return;var x0=s.x-s.b/2,x1=s.x+s.b/2,y0=s.y-42,y1=s.y;de(x0-6,y0-10,x1+6,y1+6,function(g){for(var x=x0;x<x1;x++){var b=Math.round(Math.sin((x-x0)/(x1-x0)*Math.PI)*3);R(g,x,y0+b+1,1,1,'rgba(40,26,12,.35)');R(g,x,y0+b,1,1,(x&2)?'#e2cfa0':'#a88c58');R(g,x,y1+b+1-3,1,1,'rgba(40,26,12,.35)');R(g,x,y1+b-3,1,1,(x&2)?'#e2cfa0':'#a88c58')}
   for(var y=y0;y<y1-2;y++){R(g,x0,y,1,1,(y&2)?'#e2cfa0':'#a88c58');R(g,x1,y,1,1,(y&2)?'#e2cfa0':'#a88c58')}
   [[x0,y0],[x1,y0],[x0,y1-3],[x1,y1-3]].forEach(function(p,i){R(g,p[0]-2,p[1]-6+(i&1),5,9,O);R(g,p[0]-1,p[1]-5+(i&1),3,7,'#8c6740');R(g,p[0]-1,p[1]-5+(i&1),3,1,'#d0a870')});
   for(var i=0;i<3;i++){var px=x0+(x1-x0)*(.2+.3*i);oval(g,px,y0+18,4,2,'#4a3319');oval(g,px,y0+18,2,1,'#22150a')}})});
@@ -255,7 +256,7 @@ function karrenMalen(g){var x=KA.x+Math.round(KA.s),y=KA.y,r=((Math.round(KA.rot
 var SCHATTENK=null;bau.push(function(){SCHATTENK=blatt(150,16);var g=SCHATTENK.getContext('2d');schatten(g,74,8,62,6,.34)});
 
 // ══════ Abgesteckte Plätze, Wegweiser, Bretterstapel, Kiste im Hof ══════
-function tafelAn(id,x,y,Z,o){o=o||{};var w=o.w||100,h=o.h||52;L4.bild({id:id,x:x-w/2,y:y-h,w:w,h:h+5,fy:y,fuss:{x:x-8,y:y-5,w:16,h:6},male:function(g){schatten(g,w/2+5,h,13,3,.32);pfosten(g,w/2-2,8,h,4,x*.13,o.lehn||1);Z.forEach(function(z){schild(g,w/2+(z[3]||0),z[2],z[0],z[1],{schief:z[4]||0,s:x+z[2],farbe:z[5]})})}});sperre(x-w/2-RAND,y-12,w+2*RAND,16)}
+function tafelAn(id,x,y,Z,o){if(MV4&&id!=='mv-schild-stall')return;o=o||{};var w=o.w||100,h=o.h||52;L4.bild({id:id,x:x-w/2,y:y-h,w:w,h:h+5,fy:y,fuss:{x:x-8,y:y-5,w:16,h:6},male:function(g){schatten(g,w/2+5,h,13,3,.32);pfosten(g,w/2-2,8,h,4,x*.13,o.lehn||1);Z.forEach(function(z){schild(g,w/2+(z[3]||0),z[2],z[0],z[1],{schief:z[4]||0,s:x+z[2],farbe:z[5]})})}});sperre(x-w/2-RAND,y-12,w+2*RAND,16)}
 tafelAn('mv-schild-souvenirs',300,1546,[['SOUVENIRS',10,4,0,-.03],['Authentic. Mostly. Soon.',6,22,3,.02,'#a3763f']],{w:120});
 tafelAn('mv-schild-goods',130,1546,[['GOODS',10,4,0,.04],['Still Falling Off a Cart',6,23,-2,-.02,'#a3763f']],{w:124,lehn:-2});
 tafelAn('mv-schild-fenced',1428,1546,[['FISH',11,6,0,-.05,'#6f7a72']],{w:80,lehn:3});
@@ -349,4 +350,6 @@ planen(300);
 root.L4MARKT=Object.assign(GEO,{muster:KA,musterAnfang:function(){STR.z='ruhe';STR.t=1.5;STR.lage=0;KA.s=KA.v=KA.ziel=0},wirf:wirf,sage:sage,
  werk:{R:R,al:al,oval:oval,linie:linie,leinwand:leinwand,text:text,klein:klein,kleinB:kleinB,brett:brett,pfosten:pfosten,seil:seil,schild:schild,zettel:zettel,schatten:schatten,shade:shade,ih:ih,noise:noise,hs:hs,sack:sack,ruebe:ruebe,pend:pend,frage:frage,person:person,O:O},mess:E,klein:klein,kleinB:kleinB,leute:function(){return LEUTE},karrenStand:function(){return{x:KA.x+KA.s,y:KA.y,z:STR.z,rueben:RUEBEN.length,s:KA.s}},haendlerStand:function(){return{z:HA.z,preis:HA.preis,n:HA.n}},sperren:sperren,holen:holen,schritt:schritt,uhr:function(){return UHR},pause:function(an){PAUSE=!!an;if(!an)planen()},
  teile:function(){return TEIL.filter(function(q){return q.an}).length},texte:function(){return TX}});
+// Dasselbe Werkzeug (werk) für die übrigen Stände, um Maße, Hölzer, Sperren und Vorzeichnen ergänzt (MV4, ludus/staende.js)
+Object.assign(GEO.werk,{MV4:MV4,FY:FY,HOLZ:HOLZ,RAND:RAND,breite:breite,sperre:sperre,blatt:blatt});
 })(typeof self!=='undefined'?self:this);
