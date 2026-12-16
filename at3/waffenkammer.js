@@ -50,11 +50,12 @@ function vor(a,b){return b.w-a.w||(a.r!=null&&b.r!=null?a.r-b.r:a.s.id<b.s.id?-1
 
 // ── Übersicht: alles, was der Raum zum Zeichnen braucht ──
 // je Regal {id, raum, n, frei, getragen, wand:[kurz × 8]}; an der Wand hängen die stärksten Stücke in der Kammer, ohne Getragenes und ohne die in den Vitrinen
-function uebersicht(z){var W=WAF();if(!z.wk)return{regale:REGALE.map(function(r){return{id:r.id,raum:r.raum,n:0,frei:0,getragen:0,wand:[]}}),vitrinen:[],n:0,frei:0};
- var lg=lage(z),R=REGALE.map(function(r){return{id:r.id,raum:r.raum,n:0,frei:0,getragen:0,b:[]}}),n=0,fr=0;
- z.wk.teile.forEach(function(s){var k=NR[regalVon(s)];if(k==null)return;var r=R[k];r.n++;n++;if(lg.T[s.id]){r.getragen++;return}r.frei++;fr++;if(lg.V[s.id])return;
-  var e={s:s,w:W.wert(s)},B=r.b,i=B.length;if(i===WAND&&vor(e,B[i-1])>=0)return;while(i>0&&vor(e,B[i-1])<0)i--;B.splice(i,0,e);if(B.length>WAND)B.pop()});
- return{regale:R.map(function(r){return{id:r.id,raum:r.raum,n:r.n,frei:r.frei,getragen:r.getragen,wand:r.b.map(function(e){return kurz(z,e.s,lg)})}}),
+// raus (WK3): die stärksten getragenen Stücke, nur so viele, wie an der Wand Haken frei sind (heller Umriss „Out with …“)
+function uebersicht(z){var W=WAF();if(!z.wk)return{regale:REGALE.map(function(r){return{id:r.id,raum:r.raum,n:0,frei:0,getragen:0,wand:[],raus:[]}}),vitrinen:[],n:0,frei:0};
+ var lg=lage(z),R=REGALE.map(function(r){return{id:r.id,raum:r.raum,n:0,frei:0,getragen:0,b:[],t:[]}}),n=0,fr=0;
+ z.wk.teile.forEach(function(s){var k=NR[regalVon(s)];if(k==null)return;var r=R[k];r.n++;n++;var tr=!!lg.T[s.id];if(tr)r.getragen++;else{r.frei++;fr++}if(lg.V[s.id])return;
+  var e={s:s,w:W.wert(s)},B=tr?r.t:r.b,i=B.length;if(i===WAND&&vor(e,B[i-1])>=0)return;while(i>0&&vor(e,B[i-1])<0)i--;B.splice(i,0,e);if(B.length>WAND)B.pop()});
+ return{regale:R.map(function(r){return{id:r.id,raum:r.raum,n:r.n,frei:r.frei,getragen:r.getragen,wand:r.b.map(function(e){return kurz(z,e.s,lg)}),raus:r.t.slice(0,WAND-r.b.length).map(function(e){return kurz(z,e.s,lg)})}}),
   vitrinen:lg.L.map(function(s){return kurz(z,s,lg)}),n:n,frei:fr}}
 
 // ── Liste eines Regals ──
