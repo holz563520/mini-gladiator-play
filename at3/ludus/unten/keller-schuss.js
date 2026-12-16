@@ -147,7 +147,7 @@ function deko(K){var fy=r.y,i;
  K.bild({id:'ug3b-kreide',x:r.x+198,y:r.y+172,w:84,h:14,ebene:'boden',male:function(g){g.font='9px "AT3 Text",monospace';g.textBaseline='top';g.fillStyle=KREIDE;g.fillText(T('duck'),2,2,80)}});
  // Zähltafel: zählt wirklich mit
  var c=U.leinwand(98,58),z={ziel:31,decke:212,hut:4};z.neu=function(){var g=c.getContext('2d'),t=T('tafel')||[];R(g,0,0,98,58,'#3a2616');R(g,1,1,96,55,'#7a5a34');R(g,4,4,90,49,'#20211f');R(g,4,4,90,1,'#0f100e');R(g,40,44,30,5,'rgba(207,201,186,.06)');g.textBaseline='top';g.font='9px "AT3 Text",monospace';
-  [z.ziel,z.decke,z.hut].forEach(function(n,i){g.fillStyle=i===1?'#e8b7a4':KREIDE;g.textAlign='left';g.fillText(t[i]||'',8,8+i*12,62);g.textAlign='right';g.fillText(String(n),91,8+i*12)});R(g,8,44,82,1,'#77736a');R(g,76,52,9,2,'#e8e2d2');K.neuZeichnen()};
+  [z.ziel,z.decke,z.hut].forEach(function(n,i){g.fillStyle=i===1?'#e8b7a4':KREIDE;g.textAlign='left';g.fillText(t[i]||'',8,8+i*12,62);g.textAlign='right';g.fillText(String(n),91,8+i*12)});R(g,8,44,82,1,'#77736a');R(g,76,52,9,2,'#e8e2d2');K.neuStelle('ug3b-tafel')};
  K.bild({id:'ug3b-tafel',x:r.x+436,y:fy-70,w:98,h:58,ebene:'hinten',flach:true,img:c});z.neu();return z}
 
 // ══════ Spiel ══════

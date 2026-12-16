@@ -16,7 +16,7 @@
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](lb|lb2)=0\b/.test(root.location.search||''));
-var TAG=12000,MAXL=7,MAXP=64,MAXE=40,MAXW=120,MAXK=64,MAXV=200,MAXB=8,ORTE=['dummies','range','strength','pit','wall','course','beam','fists','benches'];
+var TAG=12000,MAXL=7,MAXP=160,MAXE=40,MAXW=120,MAXK=96,MAXV=200,MAXB=8,ORTE=['dummies','range','strength','pit','wall','course','beam','fists','benches'];
 var PANNEN={dummies:['dreh','sorry','nickerchen'],range:['geladen','dienstag','blind'],strength:['regret','fuss','stuetze'],pit:['griff','doppelt','gruss','goldzahn'],wall:['duft','schildkroete'],course:['anlauf','kopfueber','sackritt'],beam:['angeln','ruhig'],fists:['mauer','selbst','tanz'],benches:['puppenschlaf','brei','wecken']};
 function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length>0&&s.length<=n}

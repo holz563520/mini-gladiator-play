@@ -74,7 +74,7 @@ function schreibe(){if(!BR||!KK)return;var n=zaehle(KE.schicht(),leute()),S=scha
  [['unten',n.unten],['oben',n.oben],['krank',n.krank]].forEach(function(z,j){var y=19+j*9;g.textAlign='left';g.fillStyle=KREIDE;g.fillText(T('brett/'+z[0]),8,y);g.textAlign='right';g.fillStyle=z[0]==='unten'&&an?'#f0a080':KREIDE;g.fillText(String(z[1]),w-8,y)});
  R(g,8,47,w-16,1,'#77736a');g.textAlign='center';g.fillStyle='#9d988b';g.fillText(T(an?'brett/mittag':'brett/schande'),w/2,48,w-12);g.fillStyle='#e0806a';g.fillText(an?T('brett/aus'):s,w/2,57,w-12);
  R(g,32,57+u,16,2,'#4a331c');R(g,34,56+u,6,2,'#e8e2d2');R(g,33,55+u,2,2,'#e8e2d2');R(g,39,55+u,2,2,'#e8e2d2');R(g,42,56+u,4,1,'#d9705a');                             // Ablage: die Kreide ist ein Fingerknochen
- KK.neuZeichnen()}
+ KK.neuStelle('ug7-tafel')}
 
 // ══════ Glocke im Bild ══════
 var GL=null,GW=44,GH=46,DREH=17,ACHSE=5;      // Drehbilder −56° … 56°

@@ -179,7 +179,7 @@ function fliegen(id,host,cx,cy,anz){var h=bildVon(host);if(!h)return;var Rr={x:c
 // Krähen auf der Nordmauer (wie 1.0): hüpfen und picken ab und zu; sitzen auf der Mauerkrone
 var kraehen=[];
 (function(){var h=bildVon('sf1-mauer-nord');if(!h)return;[[420,0],[905,1.7],[1290,3.1]].forEach(function(e,i){var c={x:e[0],y:h.y+12,ph:e[1],l:i===1};kraehen.push(c);
- var l=leben({id:'sf7-kraehe-'+i,rect:{x:e[0]-1,y:h.y,w:11,h:24},fps:8,ab:1,ebene:'sortiert',fy:h.fy+.01,male:function(g,t){var p=(t+c.ph*2.3)%6,hop=p<.3?-2:0,pk=p>3&&p<3.4?1:0;
+ var l=leben({id:'sf7-kraehe-'+i,rect:{x:e[0]-1,y:h.y-9,w:11,h:33},fps:8,ab:1,ebene:'sortiert',fy:h.fy+.01,male:function(g,t){var p=(t+c.ph*2.3)%6,hop=p<.3?-2:0,pk=p>3&&p<3.4?1:0;
   setze(g,KRAEHE,pk+(c.l?2:0),c.x,c.y-7+hop)}});l.art='tier'});
  // Mauerkrone suchen (erste deckende Zeile von oben), nur beim Vorzeichnen
  bau.push(function(){if(!h.img)return;var g=h.img.getContext('2d');kraehen.forEach(function(c){var d=g.getImageData(Math.round(c.x+4-h.x),0,1,Math.min(60,h.img.height)).data;

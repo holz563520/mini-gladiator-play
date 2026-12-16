@@ -134,6 +134,8 @@ function grenzen(){if(!cw)return;zmin=Math.min(cw/W,ch/H)*.95;cam.z=Math.max(zmi
  cam.x=vw>=W?W/2:Math.max(vw/2,Math.min(W-vw/2,cam.x));cam.y=vh>=H?H/2:Math.max(vh/2,Math.min(H-vh/2,cam.y))}
 function neu(){dreck=true;planen()}
 L4.neuZeichnen=neu;
+// UG8: neuStelle(id oder {x, y, w, h}): nur diese Stelle neu malen (eine Tafel bekommt eine neue Zahl), nicht die ganze Karte
+var stellen=[];L4.neuStelle=function(r){if(typeof r==='string'){r=idMap[r];if(r&&r.rect)r=r.rect}if(!UG8||!r||r.w==null||stellen.length>60)return neu();stellen.push({x:r.x,y:r.y,w:r.w,h:r.h});planen()};
 function laeuft(){return gestartet&&sichtbar&&!ruhend&&!(root.document&&root.document.hidden)}
 function planen(){if(!raf&&laeuft()&&root.requestAnimationFrame)raf=root.requestAnimationFrame(bild)}
 function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();dpr=Math.min(2,root.devicePixelRatio||1);cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));
@@ -206,13 +208,13 @@ function render(g,c,bw,bh,d,t,m,nur,ohneBoden,kl,kn){var s=c.z*d,ox=Math.round(b
  for(i=0;i<obenL.length;i++){o=obenL[i];if((!nur||nur.has(o.id))&&lebZ(g,o,s,ox,oy,t))an++}tl+=jetzt()-t4;
  g.setTransform(1,0,0,1,0,0);if(kn)g.restore();
  if(m){m.bi=tb;m.f=tf;m.l=tl;m.z=z;m.an=an}return an}
-function bildZ(g,b,s,ox,oy){if(b.x>V[2]||b.x+b.w<V[0]||b.y>V[3]||b.y+b.h<V[1])return false;
+function bildZ(g,b,s,ox,oy){if(b.x>V[2]||b.x+b.w<V[0]||b.y>V[3]||b.y+b.h<V[1])return false;if(rAn&&!beruehrt(ox+b.x*s,oy+b.y*s,ox+(b.x+b.w)*s,oy+(b.y+b.h)*s))return false;
  var x0=Math.round(ox+b.x*s),y0=Math.round(oy+b.y*s),x1=Math.round(ox+(b.x+b.w)*s),y1=Math.round(oy+(b.y+b.h)*s);
  if(b.img)g.drawImage(b.img,x0,y0,x1-x0,y1-y0);else if(b.fuss){g.fillStyle='rgba(90,70,40,.55)';var fx0=Math.round(ox+b.fuss.x*s),fy0=Math.round(oy+b.fuss.y*s);g.fillRect(fx0,fy0,Math.round(ox+(b.fuss.x+b.fuss.w)*s)-fx0,Math.round(oy+(b.fuss.y+b.fuss.h)*s)-fy0)}   // Ersatzbild bis vorgezeichnet
  return true}
-function figZ(g,f,s,ox,oy,t){var bw=f.bw||MASS*.6,bh=f.bh||MASS*1.5;if(f.x+bw<V[0]||f.x-bw>V[2]||f.fy-bh>V[3]||f.fy+10<V[1])return false;
+function figZ(g,f,s,ox,oy,t){var bw=f.bw||MASS*.6,bh=f.bh||MASS*1.5;if(f.x+bw<V[0]||f.x-bw>V[2]||f.fy-bh>V[3]||f.fy+(f.unten||10)<V[1])return false;if(rAn&&!beruehrt(ox+(f.x-bw)*s,oy+(f.fy-bh)*s,ox+(f.x+bw)*s,oy+(f.fy+(f.unten||10))*s))return false;
  g.setTransform(s,0,0,s,ox,oy);f.male(g,t);g.setTransform(1,0,0,1,0,0);return true}
-function lebZ(g,l,s,ox,oy,t){var r=l.rect;if(r.x>V[2]||r.x+r.w<V[0]||r.y>V[3]||r.y+r.h<V[1])return false;
+function lebZ(g,l,s,ox,oy,t){var r=l.rect;if(r.x>V[2]||r.x+r.w<V[0]||r.y>V[3]||r.y+r.h<V[1])return false;if(rAn&&!beruehrt(ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s))return false;
  g.setTransform(s,0,0,s,ox,oy);l.male(g,Math.floor(t*l.fps)/l.fps);g.setTransform(1,0,0,1,0,0);return true}
 
 // Für Werkzeuge: Ausschnitt in eine eigene Leinwand, optional nur bestimmte Kennungen, ohne Boden.
@@ -223,25 +225,48 @@ L4.speicher=function(){var b=0;kacheln.forEach(function(k){if(k.c)b+=KACHEL*KACH
 
 var mi={b:0,bi:0,f:0,l:0,z:0,an:0};
 // Geänderte Flächen (Gerätepunkte): Bewegt sich nur Bewegtes, wird nur um Figuren (alte und neue Lage) und um Leben mit neuem Einzelbild neu gemalt.
-// Vertrag: eine Figur malt nur in ihrem Kasten (x ± bw, fy − bh … fy + 10), ein Leben nur in seinem rect. Ganz neu: Zoomen, Verschieben, Vorzeichnen, neue Dinge.
-var KMAX=160,altK=new Float64Array(KMAX*4),neuK=new Float64Array(KMAX*4),alleK=new Float64Array(KMAX*8),altN=0;
+// Vertrag: eine Figur malt nur in ihrem Kasten (x ± bw, fy − bh … fy + 10, oder f.unten statt 10), ein Leben nur in seinem rect. Ganz neu: Zoomen, Verschieben, Vorzeichnen, neue Dinge.
+// UG8 (UNTERGRUND_FAHRPLAN.md): Raster der geänderten Stellen, Kästchen RZ × RZ Gerätepunkte. Überlappende Kästen zählen nur einmal, der Beschnitt besteht aus wenigen Rechtecken ohne
+// Überlappung, und gezeichnet wird nur, was ein geändertes Kästchen berührt (vorher: alles im umschließenden Rechteck, ab 160 Kästen die ganze Karte). Notausschalter ?ug8=0 (auch ?ug=0): wie vorher.
+// Weit herausgezoomt (Maßstab unter BAND_S Gerätepunkten je Weltpunkt, viele Figuren) malt jedes Bild nur eines von BAENDER waagrechten Bändern, der Rest bleibt vorgemerkt (rP): Sonst fasst ein Bild
+// alle Figurenstreifen auf einmal an, Chromes Zeichenpuffer läuft mitten im Bild über und rastert sofort (gemessen 15 bis 20 ms). Bewegung dort also mit 30 / BAENDER Bildern je Sekunde.
+var UG8=!/[?&]ug8?=0\b/.test(root.location&&root.location.search||''),RZ=16,RVOLL=.75,BAND_S=.7,BAND_N=12,BAENDER=3,band=0,rP=null,rOffen=0,rB=0,rH=0,rD=null,rAn=false,rK=null;
+function raster(a,n,bw,bh){var b=Math.ceil(bw/RZ),h=Math.ceil(bh/RZ),i,x,y,z=0;if(!rD||b!==rB||h!==rH){rB=b;rH=h;rD=new Uint8Array(b*h);rP=new Uint8Array(b*h);rK=new Float64Array(b*h*4)}
+ for(i=0;i<n*4;i+=4){var x0=a[i]/RZ|0,x1=Math.min(b-1,(a[i+2]-.01)/RZ|0),y1=Math.min(h-1,(a[i+3]-.01)/RZ|0);for(y=a[i+1]/RZ|0;y<=y1;y++)for(x=x0;x<=x1;x++)rP[y*b+x]=1}
+ var B=cam.z*dpr<BAND_S&&figuren.length>=BAND_N?BAENDER:1,v=0,e=h;if(B>1){band=(band+1)%B;   // geteilt wird die sichtbare Karte, nicht die Leinwand (hochkant liegt sie nur in der Mitte)
+  var ms=H*cam.z*dpr,mo=bh/2-cam.y*cam.z*dpr,ko=Math.max(0,Math.floor(mo/RZ)),ku=Math.min(h,Math.ceil((mo+ms)/RZ));v=band?ko+Math.floor((ku-ko)*band/B):0;e=band<B-1?ko+Math.floor((ku-ko)*(band+1)/B):h}
+ rD.fill(0);rOffen=0;for(y=0;y<h;y++)for(x=0,i=y*b;x<b;x++,i++)if(rP[i]){if(y>=v&&y<e){rD[i]=1;rP[i]=0;z++}else rOffen++}
+ return z/rD.length}
+function rasterKaesten(bw,bh){var n=0,vor=0,x,y;for(y=0;y<rH;y++){var zA=n;for(x=0;x<rB;x++){if(!rD[y*rB+x])continue;var x0=x;while(x<rB&&rD[y*rB+x])x++;
+   var l=x0*RZ,r=Math.min(bw,x*RZ),o=y*RZ,u=Math.min(bh,o+RZ),da=false;
+   for(var j=vor;j<zA;j++){var q=j*4;if(rK[q]===l&&rK[q+2]===r&&rK[q+3]===o){rK[q+3]=u;da=true;break}}   // gleich breit wie die Zeile darüber: zusammenfassen
+   if(!da){q=n*4;rK[q]=l;rK[q+1]=o;rK[q+2]=r;rK[q+3]=u;n++}}
+  if(y%8===7)vor=n}return n}
+function beruehrt(x0,y0,x1,y1){var a=Math.max(0,(x0-1)/RZ|0),b=Math.min(rB-1,(x1+1)/RZ|0),y=Math.max(0,(y0-1)/RZ|0),e=Math.min(rH-1,(y1+1)/RZ|0);
+ for(;y<=e;y++)for(var x=a,q=y*rB;x<=b;x++)if(rD[q+x])return true;return false}
+var KMAX=UG8?1024:160,altK=new Float64Array(KMAX*4),neuK=new Float64Array(KMAX*4),alleK=new Float64Array(KMAX*8),altN=0;
 function kasten(a,n,x0,y0,x1,y1,bw,bh){if(n>=KMAX||x1<0||y1<0||x0>bw||y0>bh)return n;var q=n*4;a[q]=Math.max(0,Math.floor(x0)-2);a[q+1]=Math.max(0,Math.floor(y0)-2);a[q+2]=Math.min(bw,Math.ceil(x1)+2);a[q+3]=Math.min(bh,Math.ceil(y1)+2);return n+1}
 function sammeln(t,voll){var bw=cv.width,bh=cv.height,s=cam.z*dpr,ox=Math.round(bw/2-cam.x*s),oy=Math.round(bh/2-cam.y*s),n=0,i;
- for(i=0;i<figuren.length;i++){var f=figuren[i],fw=f.bw||MASS*.6,fh=f.bh||MASS*1.5;n=kasten(neuK,n,ox+(f.x-fw)*s,oy+(f.fy-fh)*s,ox+(f.x+fw)*s,oy+(f.fy+10)*s,bw,bh)}
- for(i=0;i<lebenL.length;i++){var l=lebenL[i],fi=Math.floor(t*l.fps);if(!voll&&l._fi===fi)continue;l._fi=fi;var r=l.rect;n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}
+ for(i=0;i<figuren.length;i++){var f=figuren[i],fw=f.bw||MASS*.6,fh=f.bh||MASS*1.5;n=kasten(neuK,n,ox+(f.x-fw)*s,oy+(f.fy-fh)*s,ox+(f.x+fw)*s,oy+(f.fy+(f.unten||10))*s,bw,bh)}
+ for(i=0;i<lebenL.length;i++){var l=lebenL[i],fi=Math.floor(t*l.fps),r=l.rect,w=UG8&&(l._x!==r.x||l._y!==r.y||l._w!==r.w||l._h!==r.h);if(!voll&&l._fi===fi&&!w)continue;l._fi=fi;
+  if(w){if(!voll&&l._w)n=kasten(neuK,n,ox+l._x*s,oy+l._y*s,ox+(l._x+l._w)*s,oy+(l._y+l._h)*s,bw,bh);l._x=r.x;l._y=r.y;l._w=r.w;l._h=r.h}   // versetzt (Sprechblase, rollender Kopf): auch der alte Platz
+  n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}
+ for(i=0;i<stellen.length;i++){r=stellen[i];n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}stellen.length=0;
  return n}
 function bild(ts){raf=0;if(!laeuft())return;var an=figuren.length+lebenL.length>0;
- if(!dreck&&!schlange.length){if(!an)return;if(ts-letzt<1000/(FIG_FPS+1)){planen();return}}
+ if(!dreck&&!schlange.length&&!stellen.length){if(!an)return;if(ts-letzt<1000/(FIG_FPS+1)){planen();return}}
  letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
  var na=arbeiten(ARBEIT_MS,vw),t1=jetzt();if(na)dreck=true;
  var voll=dreck,nn=sammeln(t,voll),kn=0,fl=1,sichtAn;
  if(!voll){var a=0,i;for(i=0;i<altN*4;i++)alleK[i]=altK[i];for(i=0;i<nn*4;i++)alleK[altN*4+i]=neuK[i];kn=altN+nn;
-  for(i=0;i<kn;i++)a+=(alleK[i*4+2]-alleK[i*4])*(alleK[i*4+3]-alleK[i*4+1]);fl=a/(cv.width*cv.height);if(fl>.5||kn>=KMAX){voll=true;fl=1}}
- if(voll||kn){sichtAn=render(g0,cam,cv.width,cv.height,dpr,t,mi,null,false,voll?null:alleK,voll?0:kn)}
+  if(UG8){fl=kn||rOffen?raster(alleK,kn,cv.width,cv.height):0;if(fl>RVOLL||nn>=KMAX){voll=true;fl=1}else if(fl)kn=rasterKaesten(cv.width,cv.height);else kn=0}
+  else{for(i=0;i<kn;i++)a+=(alleK[i*4+2]-alleK[i*4])*(alleK[i*4+3]-alleK[i*4+1]);fl=a/(cv.width*cv.height);if(fl>.5||kn>=KMAX){voll=true;fl=1}}}
+ if(voll&&rOffen){rP.fill(0);rOffen=0}
+ if(voll||kn){rAn=UG8&&!voll;try{sichtAn=render(g0,cam,cv.width,cv.height,dpr,t,mi,null,false,voll?null:UG8?rK:alleK,voll?0:kn)}finally{rAn=false}}
  else{sichtAn=0;mi.b=mi.bi=mi.f=mi.l=0}
  for(var k=0;k<nn*4;k++)altK[k]=neuK[k];altN=nn;
  var t2=jetzt();dreck=false;mi.fl=voll?1:fl;messen(mi,t1-t0,t2-t1);
- if(schlange.length||sichtAn||nn)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}}
+ if(schlange.length||sichtAn||nn||rOffen)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}}
 function messen(m,arb,ges){ring.flaeche[ri]=m.fl;ring.boden[ri]=m.b;ring.bilder[ri]=m.bi;ring.leben[ri]=m.l;ring.figuren[ri]=m.f;ring.arbeit[ri]=arb;ring.gesamt[ri]=ges;ri=(ri+1)%RING;rn=Math.min(RING,rn+1);
  var k;for(k in ring){var a=ring[k],s=0;for(var i=0;i<rn;i++)s+=a[i];M[k]=s/rn}M.max=Math.max(M.max,ges);M.n++;M.bilderZahl=m.z;M.figurenZahl=figuren.length;M.lebenZahl=lebenL.length;M.letzt=ges}
 L4.messNeu=function(){rn=0;ri=0;M.max=0;M.n=0};

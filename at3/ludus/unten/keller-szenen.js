@@ -71,7 +71,7 @@ function figur(id,name,pid){var f=U.figur({id:'ug6-'+id+'-'+(fn++),name:name,bil
 // Scheitel in Weltpunkten, auch wenn er liegt, sitzt oder kopfüber hängt
 function kopf(s){var y=s.y-s.hoch;if(Math.abs(s.rot)>2.2)return[Math.round(s.x),Math.round(y-6)];if(Math.abs(s.rot)>.015){var mi=s.pf*24,u=Math.min(1,Math.abs(s.rot)/P2),h=50-mi;return[Math.round(s.x+s.dx+Math.sin(s.rot)*h),Math.round(y-mi+u*s.pf*15-Math.cos(s.rot)*h)]}return[Math.round(s.x+s.dx),Math.round(y-50+s.sitz*13+(s.col===9&&!s.b?9:0))]}
 function zeig(s){var f=s.f,b=s.b&&s.b.bild?s.b:null;if(s.drill)b=b||DB;else if(!b)b=LU()&&LU().bild(s.id)||null;f.b=b;f.col=s.b&&b===s.b?s.scol:s.col;f.row=s.b&&b===s.b?0:s.row;f.x=Math.round(s.x+s.dx);f.yy=f.y=Math.round(s.y);f.fy=s.y+s.vor;f.aus=!!s.weg;
- var k=b&&b.k||1,q=b&&b.bild?Math.ceil(Math.max(b.ax,b.cw-b.ax)*k):30,h=b&&b.bild?Math.ceil(b.ay*k):60;if(Math.abs(s.rot)>.015){q=h+8;h+=14}if(s.deko||s.amKoerper||s.zzz||s.stern>0){q=Math.max(q,44);h+=16}f.bw=q+3;f.bh=h+Math.ceil(Math.max(0,s.hoch))+8;f.th=Math.max(20,f.yy-kopf(s)[1])}
+ var k=b&&b.k||1,q=b&&b.bild?Math.ceil(Math.max(b.ax,b.cw-b.ax)*k):30,h=b&&b.bild?Math.ceil(b.ay*k):60;if(Math.abs(s.rot)>.015){q=h+8;h+=14;f.unten=30}else f.unten=10;if(s.deko||s.amKoerper||s.zzz||s.stern>0){q=Math.max(q,44);h+=16}f.bw=q+3;f.bh=h+Math.ceil(Math.max(0,s.hoch))+8;f.th=Math.max(20,f.yy-kopf(s)[1])}
 function streif(s,u){var b=LU()&&LU().uebung?LU().uebung(s.id,u,s.row):null;return b&&b.bild&&b.n===12?b:null}
 
 // ── Bausteine der Drehbücher ──

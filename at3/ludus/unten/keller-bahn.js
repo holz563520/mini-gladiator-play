@@ -86,7 +86,7 @@ function uebung(m,u,ri){var b=LU()&&LU().uebung?LU().uebung(m.id,u,ri):null;retu
 // Streifen mit eigenem Takt weiterlaufen lassen; fehlt er noch, der Grundstreifen
 function spiel(m,u,ri,dt,tempo,spiegel){var b=uebung(m,u,ri);if(!b){stand(m,m.lauf/5&7);return false}m.bz+=dt*1000*tempo;while(m.bz>b.dauer[m.bi]){m.bz-=b.dauer[m.bi];m.bi=(m.bi+1)%12}m.f.b=b;m.f.col=m.bi;m.f.row=0;m.sp=!!spiegel;return true}
 function zeig(m,dt){var f=m.f,b;m.rot+=(m.rotz-m.rot)*Math.min(1,dt*m.rate);if(Math.abs(m.rotz-m.rot)<.01)m.rot=m.rotz;f.aus=!!m.weg_;m.sicht=!f.aus;f.x=Math.round(m.x+m.dx);f.yy=Math.round(m.y);f.y=f.yy;f.fy=m.y+m.vor;b=f.b;
- if(b&&b.bild){var k=b.k||1,bw=Math.ceil(Math.max(b.ax,b.cw-b.ax)*k)+3,bh=Math.ceil(b.ay*k)+m.hoch+6+Math.abs(m.vor);if(Math.abs(m.rot)>.015||m.sp){bw=Math.max(bw,Math.ceil(b.ay*k)+6);bh+=10}if(m.schlaeft)bw=Math.max(bw,28),bh+=12;f.bw=bw;f.bh=bh}
+ if(b&&b.bild){var k=b.k||1,bw=Math.ceil(Math.max(b.ax,b.cw-b.ax)*k)+3,bh=Math.ceil(b.ay*k)+m.hoch+6+Math.abs(m.vor);if(Math.abs(m.rot)>.015||m.sp){bw=Math.max(bw,Math.ceil(b.ay*k)+6);bh+=10;f.unten=30}else f.unten=10;if(m.schlaeft)bw=Math.max(bw,28),bh+=12;f.bw=bw;f.bh=bh}
  if(m.matsch>0&&!m.watet){m.zm-=dt;m.matsch=Math.max(0,m.matsch-dt/62);if(m.zm<=0&&m.sicht&&m.matsch>.45){m.zm=.5+zf();var ha=halleVon(m.x,m.y);if(ha)wirf(ha,'spritzer',m.x,m.y-12,m.y,1,0,.15)}}}
 function halleVon(x,y){var I=['course','beam','benches'];for(var i=0;i<3;i++){var r=KE.rect(I[i]);if(x>=r.x&&x<=r.x+r.w&&y>=r.y-20&&y<=r.y+r.h)return I[i]}return null}
 function ruecksetzen(m){m.hoch=m.tief=m.rot=m.rotz=m.sitz=m.vor=m.dx=m.pf=0;m.sand=m.sp=m.watet=m.weg_=m.schlaeft=false;m.rate=12;m.s=-1;m.ph=0;m.t=0}
@@ -239,7 +239,7 @@ function bahnAn(K){
  // Kriechnetz: Maschen in Streifen, die sich über dem Kriechenden heben
  var nw=NETZ[1]-NETZ[0],nb=neu(nw,32);(function(g){for(var y=0;y<32;y++)for(var x=0;x<nw;x++){if((x+y)%10===0||(x-y+200)%10===0)R(g,x,y,1,1,y<3?'#8d7443':'#b99e66');if((x+y)%10===1||(x-y+200)%10===9)R(g,x,y,1,1,'rgba(30,20,10,.45)')}for(y=0;y<32;y+=5)for(x=(y%10?5:0);x<nw;x+=10)R(g,x-1,y-1,3,2,'#d9c08a');R(g,0,0,nw,2,'#8d7443');R(g,0,30,nw,2,'#c8ad74');R(g,0,31,nw,1,'#6b5430');
   [[18,9],[62,20]].forEach(function(p,i){R(g,p[0],p[1],i?9:6,i?5:8,i?'#3f7a72':'#8e2a1c');R(g,p[0],p[1],i?9:6,1,i?'#6aa39a':'#b8452f')})})(nb[1]);      // hängen gebliebene Stoffreste
- NE={zerrt:null};NE.l=K.leben({id:'ug4b-netz',rect:{x:NETZ[0]-4,y:Y2-36,w:nw+8,h:54},fps:1,ebene:'sortiert',fy:Y2+14,male:function(g){var a=null,b=null,i;for(i=0;i<RUN.length;i++)if(RUN[i].s===5&&RUN[i].ph===2)if(a)b=RUN[i];else a=RUN[i];
+ NE={zerrt:null};NE.l=K.leben({id:'ug4b-netz',rect:{x:NETZ[0]-4,y:Y2-42,w:nw+8,h:62},fps:1,ebene:'sortiert',fy:Y2+14,male:function(g){var a=null,b=null,i;for(i=0;i<RUN.length;i++)if(RUN[i].s===5&&RUN[i].ph===2)if(a)b=RUN[i];else a=RUN[i];
   var sb=FPS<30?12:4;for(var x=0;x<nw;x+=sb){var u=x/nw,d=Math.round(5*4*u*(1-u)),h=0,q;for(i=0;i<2;i++){q=i?b:a;if(q){var e=(NETZ[0]+x-q.x)/30;if(e*e<1)h=Math.max(h,(1-e*e)*(9+(NE.zerrt===q?Math.sin(uhr*23+x*.3)*4:Math.sin(uhr*8+x*.2)*1)))}}g.drawImage(nb[0],x,0,sb,32,NETZ[0]+x,Math.round(Y2-30+d-h),sb,32)}
   [0,nw].forEach(function(x){balken(g,NETZ[0]+x-2,Y2-34,5,18);balken(g,NETZ[0]+x-2,Y2-4,5,21)})}});
  ruhebild(NE.l,function(){return !NE.n});
@@ -304,7 +304,7 @@ function balkenMann(m,p,dt){var s=m.seite,x0=p.x+(s?26:-26),r=RAND[s],u;m.wz=Mat
  if(m.z2==='auf'){m.vor=.3;var da=hin(m,x0,p.y,m.hoch<BHOCH?24:34,dt);u=klemm((s?r-m.x:m.x-r)/14,0,1);m.hoch=Math.round(u*BHOCH);if(da){m.z2='oben';m.links=!!s;m.wack=0;m.l.col=0}return false}
  if(m.z2==='ab'){m.vor=.3;da=hin(m,r,p.y,34,dt);u=klemm((s?r-m.x:m.x-r)/14,0,1);m.hoch=Math.round(u*BHOCH);if(da){m.hoch=0;m.vor=0;wegVonHier(m)}return false}
  if(m.z2==='faellt'){m.t+=dt;u=Math.min(1,m.t/.62);m.x=m.fx+m.fr*22*u;m.y=p.y+14*u;m.hoch=BHOCH*(1-u*u)+15*Math.sin(u*Math.PI);m.vor=3;if(u>=1){m.z2='weg';m.weg_=true;m.hoch=0;m.rot=m.rotz=0;m.pf=0;m.vor=0;m.matsch=1;m.sp=false;stand(m,10);
-   wirf('beam','spritzer',m.x-6,m.y-4,m.y+2,8,-1,1);wirf('beam','spritzer',m.x+6,m.y-4,m.y+2,8,1,1);wirf('beam','spritzer',m.x,m.y-8,m.y+3,4,0,1.25);p.platsch.t=.6;p.platsch.x=m.x;p.platsch.y=m.y;TA.p++;TA.neu();KK.neuZeichnen();var ha=zf()<.5;m.t=ha?2.5:.75;if(ha){p.hand.t=1.7;p.hand.x=m.x;p.hand.y=m.y}}return false}
+   wirf('beam','spritzer',m.x-6,m.y-4,m.y+2,8,-1,1);wirf('beam','spritzer',m.x+6,m.y-4,m.y+2,8,1,1);wirf('beam','spritzer',m.x,m.y-8,m.y+3,4,0,1.25);p.platsch.t=.6;p.platsch.x=m.x;p.platsch.y=m.y;TA.p++;TA.neu();KK.neuStelle('ug4b-tafel');var ha=zf()<.5;m.t=ha?2.5:.75;if(ha){p.hand.t=1.7;p.hand.x=m.x;p.hand.y=m.y}}return false}
  if(m.z2==='weg'){m.t-=dt;if(m.t<=0){m.weg_=false;m.watet=true;m.z2='taucht';m.tief=46;m.t=.9;wirf('beam','spritzer',m.x,m.y-10,m.y+2,5,0,.7)}return false}
  if(m.z2==='taucht'){m.t-=dt;m.tief=Math.max(13,m.tief-dt*95);stand(m,m.t>.4?11:10);if(m.t<=0){m.z2='watet';sage(m,'matsch')}return false}
  if(m.z2==='watet'){da=hin(m,r,m.y,23,dt);var t=imTeich(m)?13:0;m.tief+=klemm(t-m.tief,-30*dt,30*dt);if(m.tief<=.5){m.tief=0;m.watet=false}else if(zf()<dt*2)wirf('beam','spritzer',m.x,m.y-3,m.y+2,1,0,.4);if(da){m.tief=0;m.watet=false;if(!wegVonHier2(m)){m.z2='steigt'}}return false}
