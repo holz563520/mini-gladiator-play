@@ -1,0 +1,57 @@
+{
+  "_info": "TH8 (TOTENHALLE_FAHRPLAN.md): Fans und Opfergeld (at3/totenfans.js). Schwarzer Humor, je Satz höchstens 90 Zeichen, keine Ausrufezeichen. {v} Vorname des Toten, {n} ganzer Name, {siege}, {kills}, {moerder}, {tag}, {opfer}, {ort} aus den echten Daten. fan, siege, kills, moerder, tag, champion, legend: gewöhnliche Fans; die übrigen sind besondere Besucher. Anzahl je Gruppe steht auch in totenfans.js (SPR, ALLG).",
+  "besuche": "Visitors: {h} today, {b} so far.",
+  "besuche.heute0": "Visitors: none today, {b} so far. He says he likes the quiet.",
+  "besuche.nie": "No visitors yet. He keeps asking.",
+  "aus": " of {ort}",
+  "schmuck": [
+    "Grave: Bare. A snail lives there already.",
+    "Grave: Loved. The flowers are from the grave next door.",
+    "Grave: Adored. Do Not Touch. Many have.",
+    "Grave: Worshipped. The chain costs more than the bowl."
+  ],
+  "schale": ["In the bowl: {g} gold. He can’t reach it. We checked.", "In the bowl: {g} gold. He is guarding it as well as he can."],
+  "schale.rest": "In the bowl: small change. Even Grom won’t bend down for that.",
+  "schale.leer": "The bowl is empty. So were his pockets.",
+  "dreck": "No bowl yet. {g} gold is lying in the dirt.",
+  "dreck.leer": "No bowl. Nobody has asked for one.",
+  "knopf": "Take the offerings ({g} gold)",
+  "genommen": [
+    "{g} gold. He watched you do it.",
+    "{g} gold. He says that was for him. Noted.",
+    "{g} gold. It was still warm from the mourner’s hand.",
+    "{g} gold. You left him the button."
+  ],
+  "nichts": ["Nothing left worth stealing. You were thorough.", "Empty. The rats looked first."],
+  "schale.name": "Offering Bowl",
+  "schale.schild": "All donations go directly to the deceased’s employer.",
+  "sprueche": {
+    "fan": [
+      "He looked at me once. I told my wife. She left.",
+      "I brought flowers. They’re from the grave next door.",
+      "I touched his sandal once. I still have the hand.",
+      "I named my goat after {v}. The goat is also dead.",
+      "We never met. It’s the best friendship I’ve had.",
+      "Is there a cheaper grave with the same view?",
+      "He gave everything. I brought change.",
+      "I told him to retire. From row nine. Loudly.",
+      "I only came in because of the rain. Now I’m crying. Typical.",
+      "He’d have wanted me to have his boots. I asked him just now.",
+      "I said I’d die for him. He was quicker."
+    ],
+    "siege": ["{siege}. I bet against him every time. I’m here to apologise.", "{siege}, and I missed them all. Tall man in front."],
+    "kills": ["{kills}. And he always looked so tired afterwards, poor thing.", "{kills}. My mother wanted me to marry someone like him."],
+    "moerder": ["I booed {moerder} until they threw me out. Then I bought his poster.", "{moerder} did this. Lovely technique. Terrible shame."],
+    "tag": ["Day {tag}. I’ll never forget it. I had the soup."],
+    "champion": ["Best gladiator I ever saw. I’ve only seen the one.", "I’d like to be buried next to him. When is he free?"],
+    "legend": ["I sold the house to come here. Where do people sleep?", "I waited two hours to stand near a man who can’t leave.", "My son is named after him. So is my daughter."],
+    "superfan": ["I saw all his fights. The last one twice, if you count my dreams.", "I have one of his teeth. He doesn’t know. Well, now he does.", "I knew him better than his wife did. She said so in court."],
+    "witwe": ["I’m not a fan. I’m checking.", "He killed {opfer}. I came to see if it helped. It does.", "{opfer} snored for years. I owed this man a visit."],
+    "falsch": ["Wrong grave. But I’m here now, so … good man, I assume.", "I’m looking for someone famous. You wouldn’t know him.", "Is this the queue for the baths?", "Nobody comes to see him? I’ll nod. That should do."],
+    "glaeubiger": ["He owed me four gold.", "I’m not mourning. I’m taking inventory.", "Four gold. With interest, the stone is mine."],
+    "reliquien": ["Is the head with him, or sold separately?", "I collect. I’m only missing the top part.", "Who do I ask about the smaller pieces?"],
+    "fuehrer": ["And on your left, a tragedy. Please keep moving.", "Soup is included. Tears are extra."],
+    "gruppe": ["Is this one dead as well?", "Are they all real?", "Last year’s tragedy had a gift shop."],
+    "verwechsler": ["Dear old {v}. You’ve changed.", "I come here every year. He seems offended. He always was."]
+  }
+}

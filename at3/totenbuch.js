@@ -82,15 +82,16 @@ function tafel(z,seite){var T=lesen(z),L=T.map(function(e){return{nr:e.nr,n:e.n,
 function daten(z,d){var r={zahl:zahl(z)};if(d.nr!=null)r.e=eintrag(z,ganz(d.nr));else if(d.tafel!=null)r.tafel=tafel(z,d.tafel);else if(d.n)r.L=kurz(z,d.ab,d.n);return r}
 
 // ── Fingerabdruck und Spielstand ──
-function abdruck(b,f){if(!b.t||!b.t.length)return;f(-7000);f(b.t.length);b.t.forEach(function(e){f(e.p|0);f(e.t|0);f(e.st|0);f(e.s|0)})}
-function stand(b){return b.t&&b.t.length?{format:FORMAT,t:b.t.slice()}:undefined}
+function abdruck(b,f){if(!b.t||!b.t.length)return;f(-7000);f(b.t.length);b.t.forEach(function(e){f(e.p|0);f(e.t|0);f(e.st|0);f(e.s|0);if(e.b||e.sch||e.fr){f(e.b|0);f(e.sch|0);f(e.fr|0)}});if(b.f){f(-7008);f(b.f.d);f(b.f.h);f(b.f.n)}}
+function fans(){return root.AT3TOTENFANS||(typeof module!=='undefined'&&module.exports?require('./totenfans.js'):null)}      // TH8: Besuche, Schalen und Tagesmarke (b, sch, fr, fh, Buch f)
+function stand(b){if(!b.t||!b.t.length)return undefined;var r={format:FORMAT,t:b.t.slice()};if(b.f)r.f=JSON.parse(JSON.stringify(b.f));return r}
 function zahlen(L,n){return Array.isArray(L)&&L.length===n&&L.every(function(v){return typeof v==='number'&&isFinite(v)&&v>=0})}
 function ok1(e,nr){var leer={nr:nr,n:'?',t:0,u:'',m:'',w:'',o:'',k:'',s:0,st:1};if(!e||typeof e!=='object'||typeof e.n!=='string'||!e.n)return leer;var r=Object.assign({},leer,e,{nr:nr});
  ['u','m','w','o','k'].forEach(function(k){if(typeof r[k]!=='string')r[k]=''});r.t=ganz(r.t);r.s=klemm(ganz(r.s),0,5);r.st=klemm(ganz(r.st),1,5);
  if(r.z&&!zahlen(r.z,3))delete r.z;if(r.kw&&!zahlen(r.kw,2))delete r.kw;if(r.a&&!(r.a.v&&typeof r.a.v==='object'&&r.a.g&&typeof r.a.g==='object'))delete r.a;if(r.ch&&!chronik(r.ch))delete r.ch;if(r.au&&!Array.isArray(r.au))delete r.au;
  ['h','gb'].forEach(function(k){if(r[k]&&!(Array.isArray(r[k])&&typeof r[k][1]==='string'))delete r[k]});return r}
 // Ein kaputter Eintrag wird zum grauen Geist, damit niemand nachrutscht; ein unlesbares Buch gibt null (entsteht neu aus der alten Liste)
-function ausStand(d){return d&&d.format===FORMAT&&Array.isArray(d.t)?{format:FORMAT,t:d.t.map(ok1)}:null}
+function ausStand(d){if(!d||d.format!==FORMAT||!Array.isArray(d.t))return null;var b={format:FORMAT,t:d.t.map(ok1)},F=fans();if(F)return F.pruefe(b,d.f);if(d.f)b.f=d.f;return b}
 
 var P={ETAGE:ETAGE,KAMMER:KAMMER,KAMMERN:KAMMERN,SEITE:SEITE,platz:platz,grabstufe:grabstufe,kampfwert:kampfwert,figur:figur,start:start,eintragen:eintragen,zahl:zahl,eintrag:eintrag,kurz:kurz,tafel:tafel,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3TOTENBUCH=P;

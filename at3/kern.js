@@ -61,6 +61,8 @@ var SMI_ARTEN={schmiedKauf:1,schmiedNein:1,schmiedRep:1,schmiedVerfeinern:1};
 function STD(){if(root.AT3STAND)return root.AT3STAND;if(typeof module!=='undefined'&&module.exports)return require('./waffenstand.js');if(typeof root.importScripts==='function'){try{root.importScripts('waffenstand.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3STAND||null}      // WK1: Marktstand für Waffen (z.wv)
 function MRM(){if(root.AT3MARKTREISE)return root.AT3MARKTREISE;if(typeof module!=='undefined'&&module.exports)return require('./marktreise.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktreise.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTREISE||null}      // MV1: Reisende zum Markt (z.mr)
 var STD_ARTEN={standHin:1,standZurueck:1};
+function TOF(){if(root.AT3TOTENFANS)return root.AT3TOTENFANS;if(typeof module!=='undefined'&&module.exports)return require('./totenfans.js');if(typeof root.importScripts==='function'){try{root.importScripts('totenfans.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TOTENFANS||null}      // TH8: Fans und Opfergeld der Toten (im Totenbuch z.tb)
+var TOF_ARTEN={totenSchale:1};
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
@@ -167,7 +169,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -201,6 +203,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(THD_ARTEN[b.art])THD().befehl(z,b.art,b.wert);      // T6c
   else if(SMI_ARTEN[b.art]){if(SMI())SMI().befehl(z,b.art,b.wert)}      // WS2
   else if(STD_ARTEN[b.art]){if(STD())STD().befehl(z,b.art,b.wert)}      // WK1
+  else if(TOF_ARTEN[b.art]){if(TOF())TOF().befehl(z,b.art,b.wert)}      // TH8
   else if(KG_ARTEN[b.art])KGB().befehl(z,b.art,b.wert);      // N12k1c
   else if(FW_ARTEN[b.art])FWB().befehl(z,b.wert);      // B19
   else if(KB_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();KB().befehl(z,b.art,b.wert,b.nr)}      // N12e1
@@ -246,6 +249,7 @@ function schritt(z,holen){
  if(z.gel&&z.gel.auf.length)GELM().schritt(z);      // N11a3: Erdbaustellen nach dem Bau, vor den Arbeitern
  if(z.war){WAR().schritt(z);if(z.ket)KET().schritt(z);PERS().schritt(z,neuL);if(z.gla)GLA().schritt(z)}      // G7: nach dem Bau (sehen fertige Lager und Baustellen dieses Ticks), vor den Karren
  if(z.gla&&!z.tb&&TOB())TOB().start(z);             // TH0: einmal je Spielstand, übernimmt die alte Liste der Gefallenen
+ if(z.tb&&z.tb.t.length&&z.tick%100===0&&TOF())TOF().schritt(z);      // TH8: einmal je Spieltag Besucher und Opfergeld
  if(z.wk&&z.tick%500===0&&SMI())SMI().schritt(z);   // WS2: einmal je Spielstunde, Tagesware einmal je Spieltag
  if(z.wv&&z.tick%500===0&&MRM())MRM().schritt(z);   // MV1: einmal je Spielstunde, wer bricht zum Markt auf, wer ist wieder daheim
  if(z.wv&&z.tick%500===0&&STD())STD().schritt(z);   // WK1: einmal je Spielstunde, fällige Kunden am Waffenstand
@@ -348,7 +352,7 @@ function ausStand(d,version){
  if(d.smi&&d.gla&&SMI())z.smi=SMI().ausStand(d.smi);      // WS2: unlesbarer Schmied beginnt neu
  if(d.wv&&d.gla&&STD())z.wv=STD().ausStand(d.wv);      // WK1: Ware am Stand (unlesbar: beginnt leer)
  if(d.mr&&d.gla&&MRM())z.mr=MRM().ausStand(d.mr);      // MV1: vor den Reisen (reisen.js braucht die Meile bis zum Tor); unlesbar: beginnt leer, wer unterwegs ist, kehrt heim
- if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt
+ if(d.tb&&d.gla&&d.tb.f)TOF();if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt
  if(d.prk){z.prk=d.bau&&PRK()?PRK().ausStand(d.prk):null;if(!z.prk)return{fehler:'Parks'}}      // N18a
  if(d.lup){z.lup=d.bau&&LUPP()?LUPP().ausStand(d.lup):null;if(!z.lup)return{fehler:'Lupanar'}}      // N10e2b
  if(d.dwi){z.dwi=DWI()?DWI().ausStand(d.dwi):null;if(!z.dwi)return{fehler:'Deal with it'}}      // N10a2

@@ -66,7 +66,24 @@
  "teil.medicus": "Medicus",
  "teil.kauf": "New faces",
  "teil.beute": "Spoils",
- "teil.waren": "Into the warehouse",
+ "teil.opfer": "The Hall of the Dead",
+  "opfer": [
+    "Offerings for the dead: {g} gold. The dead have been informed. You have been paid.",
+    "Offerings for the dead: {g} gold from {f}. None of it will reach them.",
+    "The bowls held {g} gold. The deceased made no claim within the legal period.",
+    "{f} came to mourn and left {g} gold. Grief is our steadiest customer.",
+    "Offerings for the dead: {g} gold. Some of these men never earned that much alive."
+  ],
+  "opfer0": [
+    "{f} came to see the dead. They brought tears. We cannot spend tears.",
+    "{f} in the Hall today. Not one whole coin. The dead are used to it.",
+    "{f} paid their respects. Nothing else."
+  ],
+  "opfer1": [
+    "One visitor in the Hall of the Dead. He cried, he left, he paid nothing worth lifting.",
+    "One visitor for the dead. Still more than most of them expected."
+  ],
+  "teil.waren": "Into the warehouse",
  "teil.stand": "Market stall",
  "stand": [
   "Stall: {n} pieces sold, {g} gold. Nobody asked about the stains.",
