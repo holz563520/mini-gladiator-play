@@ -211,7 +211,8 @@ function tippePerson(p){klickAn();var s=p.spec;
 var PD=W4.podest||{x0:150,x1:540,y0:1170,y1:1250,hoehe:18,plaetze:[200,272,345,418,488].map(function(x){return{x:x,y:1214}})},
  HP=W4.haendler||{x:118,y:1262},DRAUSSEN={x:800,y:1569},FUSS={x:515,y:1288},OBEN={x:515,y:1250},DECK={x:515,y:PD.plaetze[0].y},LOT=5,
  // Zug durchs Tor, dann gleich nordwestlich aus dem Torbild und an der Mauer entlang zur Treppe (der Gang vor dem Podest liegt hinter der 1,2 Figuren hohen Südmauer, SF1)
- VOR=[DRAUSSEN,{x:800,y:1429},{x:800,y:1292},{x:680,y:1240},{x:590,y:1262},{x:560,y:1284},FUSS],HWEG=[{x:400,y:1294},{x:255,y:1296},{x:150,y:1294},{x:HP.x,y:HP.y}],RUECK=VOR.slice().reverse();
+ VOR=[DRAUSSEN,{x:800,y:1429},{x:800,y:1292},{x:680,y:1240},{x:590,y:1262},{x:560,y:1284},FUSS],HWEG=[{x:400,y:1294},{x:255,y:1296},{x:150,y:1294},{x:HP.x,y:HP.y}];if(root.L4MARKT){DRAUSSEN=L4MARKT.zug[0];VOR.splice.apply(VOR,[0,2].concat(L4MARKT.zug))}      // MV0: Der Zug kommt vom Südrand, auf der rechten Straßenseite (links gehen die Kunden)
+var RUECK=VOR.slice().reverse();
 var HAENDLER=person({id:'haendler',rolle:'haendler',name:TX.haendler.name,height:172,weight:122,age:51,ap:{skin:'#c19169',shade:'#875e43',hair:'#2e2a33',style:2,beard:2,cloth:'#6d3f80',voice:1}});
 var M={modus:'weg',tag:null,gesehen:{},d:0,kand:[],raus:[],ruhe:2,akt:null,lot:null,quote:6};
 function glad(){var S=root.AT3SPIEL;return S?S.glad||null:DEMO}

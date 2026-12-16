@@ -38,7 +38,7 @@ var J={draussen:[627,1230],torweg:[627,1120],gk:[622,955],
  hofw:[420,640],w1:[395,600],w2:[330,568],medw:[240,800],medw2:[150,806],
  nw0:[405,520],nw:[398,445],nw2:[372,375],nw3:[320,350],
  hof:[620,620],hofn:[600,465],n0:[578,425],fy:[590,392],fy2:[700,370],n1:[780,318],n2:[985,308],bowe:[1140,312],
- hofne:[760,500],hofe1:[850,560],hofe:[880,640],bst:[830,492],og:[992,495],og2:[992,400],lud_w:[925,688],lud_w2:[1010,692],
+ stand:[930,1016],hofne:[760,500],hofe1:[850,560],hofe:[880,640],bst:[830,492],og:[992,495],og2:[992,400],lud_w:[925,688],lud_w2:[1010,692],
  t1a:[420,372],t1b:[500,385],t2a:[420,850],t3a:[930,505],t4a:[785,930],t4b:[720,985]};
 // Untergrund: 0 Sand, 1 ausgetretenes Gras (Trampelpfad), 2 altes Pflaster in Resten, 3 Bretter über Matsch, 4 Trittsteine, 5 Stufen am Hang
 var WEGE=[
@@ -46,7 +46,7 @@ var WEGE=[
  {u:0,b:40,p:['gk','sw1','sw2','sw3','mw','hofsw']},
  {u:0,b:40,p:['gk','se1','se','se2','hofse']},
  {u:0,b:28,p:['t:gate','tsw','tsw2','tsw3','t:slave-market','slavew']},
- {u:0,b:28,p:['t:gate','tse','tse2','t:market-stall','tse3','eo','e3','e2','e1b','e1','lud_e','t:ludus']},
+ {u:0,b:28,p:['t:gate','tse','tse2',L4.MV?'stand':'t:market-stall','tse3','eo','e3','e2','e1b','e1','lud_e','t:ludus']},
  {u:0,b:34,p:['se','t:warehouse','wh2','e2'],spur:1},
  {u:0,b:34,p:['hofw','w1','w2','t:barracks']},
  {u:0,b:30,p:['mw','t:medicus','medw','medw2']},
@@ -62,6 +62,7 @@ var WEGE=[
  {u:4,b:16,p:['t:medicus','t2a','sw3'],tramp:1},
  {u:3,b:20,p:['hofe1','t3a','og'],tramp:1},
  {u:1,b:16,p:['t:warehouse','t4a','t4b','t:gate'],tramp:1}];
+if(L4.MV){J.draussen=[630,(L4.H-14)/K];J.markt=[630,1248];WEGE[0].b=58;WEGE[0].p.splice(1,0,'markt');WEGE.push({u:0,b:22,p:['markt','t:market-stall']});WEGE.push({u:1,b:15,p:['stand','wh2'],tramp:1})}   // MV0: breitere Straße nach Süden, Anschluss des Stands vor dem Tor, Trampelpfad über den alten Standplatz
 // Kanten über den gepflasterten Hofplatz (nicht gemalt, der Platz ist ganz begehbar)
 var HOFKANTEN=[['hof','hofn'],['hof','hofw'],['hof','hofsw'],['hof','hofse'],['hof','hofe'],['hofn','hofne'],['hofne','hofe1'],['hofe1','hofe'],['hofw','hofsw'],['hofsw','hofse'],['hofse','hofe']];
 
@@ -82,6 +83,8 @@ var KNOTEN=[];for(var kid in knotenMap)KNOTEN.push(knotenMap[kid]);
 function wegAbstand(x,y){var best=1e9;for(var i=0;i<SEG.length;i++){var s=SEG[i],dx=s.bx-s.ax,dy=s.by-s.ay,l=dx*dx+dy*dy,t=l?((x-s.ax)*dx+(y-s.ay)*dy)/l:0;t=t<0?0:t>1?1:t;
  var ex=s.ax+dx*t-x,ey=s.ay+dy*t-y,d=Math.sqrt(ex*ex+ey*ey)-s.b/2;if(d<best)best=d}return best}
 
+// MV0 (MARKT_FAHRPLAN.md): Vor der Südmauer liegt der Markt (Bild und Boden in ludus/markt.js). Hier nur: Straße bis zum Südrand, Platz begehbar, Bäume nur am Rand, alter Standweg ohne Stand
+var MV=!!L4.MV;
 // ── Flächen ──
 var HOF=L4.ortVon('courtyard').poly;
 var SHOF=(function(){var f=L4.ortVon('forge'),h=f&&f.hof;return h?[h.x-6,h.y-4,h.x+h.w+8,h.y-2,h.x+h.w+4,h.y+h.h-10,h.x+h.w*.6,h.y+h.h+6,h.x+12,h.y+h.h+2,h.x-4,h.y+h.h*.5]:null})();
@@ -102,7 +105,7 @@ SEG.forEach(function(s){var r=Math.max(ZE/2,s.b/2-4),x0=Math.min(s.ax,s.bx)-r,x1
   var mx=cx*ZE+ZE/2,my=cy*ZE+ZE/2,t=l?((mx-s.ax)*dx+(my-s.ay)*dy)/l:0;t=t<0?0:t>1?1:t;var ex=s.ax+dx*t-mx,ey=s.ay+dy*t-my;if(ex*ex+ey*ey<=r*r)zelle(cx,cy,1,true)}});
 gehPoly(HOF,1,true);if(SHOF)gehPoly(SHOF,1,true);
 // außerhalb der Mauer gesperrt, außer der Straße vor dem Tor (läuft nach dem Tor-Bild noch einmal: der Kern gibt beim Ersetzen die Sperrfläche des Platzhalters frei)
-function aussenSperren(){for(var cy=0;cy<GH;cy++)for(var cx=0;cx<GW;cx++){var mx=cx*ZE+ZE/2,my=cy*ZE+ZE/2;if(mx<MA.x0||mx>=MA.x1||my<MA.y0||my>=MA.y1){if(my>=MA.y1-D&&mx>=TORB.gx0&&mx<TORB.gx1)gd[cy*GW+cx]=1;else gd[cy*GW+cx]=2}}
+function aussenSperren(){for(var cy=0;cy<GH;cy++)for(var cx=0;cx<GW;cx++){var mx=cx*ZE+ZE/2,my=cy*ZE+ZE/2;if(mx<MA.x0||mx>=MA.x1||my<MA.y0||my>=MA.y1){if(my>=MA.y1-D&&mx>=TORB.gx0&&mx<TORB.gx1)gd[cy*GW+cx]=1;else if(MV&&my>=TORB.y1+12&&my<L4.H-6&&mx>=24&&mx<L4.W-24)gd[cy*GW+cx]=0;else gd[cy*GW+cx]=2}}
 gehRect(TORB.x0-8,TORB.y0-4,TORB.gx0-TORB.x0+8,TORB.y1-TORB.y0+8,2);gehRect(TORB.gx1,TORB.y0-4,TORB.x1-TORB.gx1+8,TORB.y1-TORB.y0+8,2);gehRect(TORB.gx0,TORB.y0-4,TORB.gx1-TORB.gx0,TORB.y1-TORB.y0+8,1)}
 aussenSperren();
 // Seitenmauern: innen 30 Punkte breiter gesperrt, damit keine Figur seitlich ins Mauerbild ragt
@@ -165,8 +168,9 @@ function aufPlatz(x,y){return drin(HOF,x,y)||(SHOF&&drin(SHOF,x,y))||Math.pow((x
  var AUSSEN=[['baum',625,52,1.25,11],['baum',1065,38,1.1,17],['oliv',1500,58,1.2,23],['oliv',180,46,1.0,29],['zyp',447,98,.85,31],['zyp',470,104,.8,37],['zyp',1245,96,.9,41],['zyp',1275,104,.8,43],
   ['zyp',20,420,.75,47],['zyp',18,880,.8,53],['zyp',1584,300,.75,59],['zyp',1586,760,.8,61],['zyp',1582,1240,.7,67],['zyp',20,1250,.75,71],
   ['baum',90,1480,1.35,73],['oliv',260,1540,1.2,79],['baum',470,1500,1.0,83],['oliv',640,1560,.9,89],['baum',1000,1500,1.15,97],['oliv',1180,1555,1.3,101],['baum',1420,1490,1.4,103],['oliv',1560,1580,.9,107],['baum',330,1590,.9,109],['baum',1300,1600,1.0,113]];
+ if(MV)AUSSEN=AUSSEN.filter(function(a){return a[2]<1400}).concat([['baum',24,1560,1.0,73],['oliv',16,1700,.9,79],['baum',40,2010,1.35,83],['oliv',128,2040,1.0,89],['baum',1584,1640,.95,97],['oliv',1588,1830,.9,101],['baum',1556,2020,1.4,103],['oliv',1456,2044,1.05,107],['baum',1370,2060,.9,109]]);
  AUSSEN.forEach(function(a){var s2=a[3];if(a[0]==='zyp')deko('zyp',a[1],a[2],16*s2,{hoch:110*s2,tief:6,s:a[4],sk:s2});else deko(a[0],a[1],a[2],30*s2+6,{hoch:80*s2,tief:12,s:a[4],sk:s2})});
- for(n=0;n<520;n++){x=hash(n*7.1+5)*1600;y=hash(n*2.9+8)*1600;if(innen(x,y,-D-14))continue;if(Math.abs(x-TX)<44&&y>MA.y1-10)continue;var r2=hash(n*4.3);
+ for(n=0;n<520;n++){x=hash(n*7.1+5)*1600;y=hash(n*2.9+8)*(MV?2048:1600);if(innen(x,y,-D-14))continue;if(Math.abs(x-TX)<44&&y>MA.y1-10)continue;if(MV&&y>1480&&y<1990&&x>36&&x<1566)continue;var r2=hash(n*4.3);
   deko(r2<.12?'fels':r2<.5?'busch':r2<.8?'blumen':'kiesel',x,y,r2<.12?14:9,{s:n+3000,aussen:1})}
  DEKO.sort(function(a,b){return a.y1-b.y1});   // Tieferes über Höherem (Bäume vor Felsen dahinter)
 })();
@@ -394,5 +398,5 @@ L4.bild({id:'sf1-tafel',x:TAFEL.x-30,y:TAFEL.y-70,w:60,h:74,fy:TAFEL.y,ebene:'so
 ZYPRESSEN.forEach(function(z,zi){var s=z[2];L4.bild({id:'sf1-zypresse-'+zi,x:z[0]-24,y:z[1]-Math.ceil(110*s),w:48,h:Math.ceil(110*s)+6,fy:z[1],ebene:'sortiert',fuss:{x:z[0]-8,y:z[1]-6,w:16,h:6},
  male:function(g){cypress(g,24,Math.ceil(110*s),s,z[3],true)}})});
 
-root.L4BODEN={ruine:RU,suedHoehe:suedHoehe,male:BODEN.male,dekoMalen:dekoMalen,dekoListe:DEKO,wege:WEGE,seg:SEG,knoten:KNOTEN,kanten:kanten,deko:DEKO.length,baum:BAUM,baenke:BAENKE,tafel:TAFEL,zypressen:ZYPRESSEN,tor:TORB,hoehen:{nord:HN,sued:HS,tor:130},wegAbstand:wegAbstand};
+root.L4BODEN={hilfe:{noise:noise,ih:ih,shade:shade},ruine:RU,suedHoehe:suedHoehe,male:BODEN.male,dekoMalen:dekoMalen,dekoListe:DEKO,wege:WEGE,seg:SEG,knoten:KNOTEN,kanten:kanten,deko:DEKO.length,baum:BAUM,baenke:BAENKE,tafel:TAFEL,zypressen:ZYPRESSEN,tor:TORB,hoehen:{nord:HN,sued:HS,tor:130},wegAbstand:wegAbstand};
 })(typeof self!=='undefined'?self:this);

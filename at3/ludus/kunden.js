@@ -16,10 +16,14 @@ var TAG=12000,STUNDE=500,TPS=20,V=46,SCHAU=6,ZAHL=5,GREIF=1.6,MAXK=3,PLAETZE=10,
 // ══════ Rechnung (auch für Node) ══════
 // Plätze am Tisch (Weltpunkte, haeuser-ost.js Marktstand), Wege: draußen → Tor (rechte Seite, x 820) → Wiese → Gang vor dem Stand (y 1301) → Platz (y 1290)
 var TX0=1056,DX=31,GANG=1301,STEH=1290,REIN=[[820,1569],[820,1302],[905,1268],[930,1262],[960,1262],[973,1290],[1030,GANG]];
+// MV0 (MARKT_FAHRPLAN.md): Der Stand steht vor dem Tor. Plätze und Wege kommen aus ludus/markt.js; ohne die Datei (?mv=0, ?mv0=0) gilt der alte Platz im Hof
+var MARKT=root.L4MARKT||(typeof module!=='undefined'&&module.exports&&typeof require==='function'?require('./markt.js'):null);
+if(MARKT){TX0=MARKT.arms.tx;DX=MARKT.arms.dx;GANG=MARKT.arms.gang;STEH=MARKT.arms.steh;REIN=MARKT.arms.rein}
 function platzX(i){return TX0+i*DX}
 function pfad(P){var p={pt:P,l:[0],len:0};for(var i=1;i<P.length;i++){p.len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);p.l.push(p.len)}return p}
 function wegRein(i){return pfad(REIN.concat([[platzX(i),GANG],[platzX(i),STEH]]))}
-function wegRaus(i){var P=REIN.concat([[platzX(i),GANG],[platzX(i),STEH]]).reverse();return pfad(P)}
+// MV0: Wer geht, nimmt eine eigene Spur (weiter vorn in der Gasse, am linken Straßenrand), sonst wartet er am Tisch, bis alle Kommenden vorbei sind
+function wegRaus(i){if(MARKT)return pfad([[platzX(i),STEH],[platzX(i),MARKT.arms.gangRaus]].concat(MARKT.arms.raus));var P=REIN.concat([[platzX(i),GANG],[platzX(i),STEH]]).reverse();return pfad(P)}
 function wegSeit(i,j){return pfad([[platzX(i),STEH],[platzX(i),GANG],[platzX(j),GANG],[platzX(j),STEH]])}
 function auf(p,d){var P=p.pt,n=P.length-1,i=1;if(d<=0)return{x:P[0][0],y:P[0][1],dx:P[1][0]-P[0][0]};if(d>=p.len)return{x:P[n][0],y:P[n][1],dx:0};
  while(p.l[i]<d)i++;var u=(d-p.l[i-1])/(p.l[i]-p.l[i-1]||1);return{x:P[i-1][0]+(P[i][0]-P[i-1][0])*u,y:P[i-1][1]+(P[i][1]-P[i-1][1])*u,dx:P[i][0]-P[i-1][0]}}
@@ -34,7 +38,7 @@ function einstieg(k,tick,tempo,i,da){var f=TPS*(tempo||1),rest=(buchung(k)-tick)
  if(k.kam<0){if(rest<-2)return{st:'draussen'};if(rest<SCHAU)return da?{st:'schaut',t:SCHAU-Math.max(0,rest)}:{st:'draussen'};var d=len-(rest-SCHAU)*V;return d>0&&da?{st:'kommt',d:d}:{st:'draussen'}}
  if(k.kam===0)return{st:'weg'};
  var s=-rest;if(s<ZAHL)return{st:k.kauft.length?'zahlt':'schaut',t:Math.max(0,s),hat:k.kauft.length>0&&s>=GREIF};
- var dr=(s-ZAHL)*V;return dr<len?{st:'geht',d:dr,hat:k.kauft.length>0}:{st:'weg'}}
+ var dr=(s-ZAHL)*V;return dr<wegRaus(i).len?{st:'geht',d:dr,hat:k.kauft.length>0}:{st:'weg'}}
 // Vorlauf in Ticks, mit dem er losgehen muss, damit er zur Buchung eine Weile schaut
 function vorlauf(tempo,i){return (wegRein(i).len/V+SCHAU)*TPS*(tempo||1)}
 // Plätze füllen. alt = [kurz|null × 10], ware = Ware am Stand (neueste zuerst), fest = [{platz, s}] gekaufte, noch nicht mitgenommene Stücke vor ihrem Käufer.
@@ -72,7 +76,7 @@ function frage(art,wunsch){return anschluss().then(function(a){var k=a.k.starteK
 
 // ══════ Ware auf dem Tisch ══════
 var O=L4.ortVon('market-stall');if(!O)return;
-var FY=O.rect.y+O.rect.h,TISCHY=FY-Math.round(MASS*.5),PLANE=FY-Math.round(MASS*1.6)+7,BX=1022,BW=352,HOCH={spear:1,trident:1,halberd:1,javelin:1,greatsword:1,bow:1};
+var FY=O.rect.y+O.rect.h,TISCHY=FY-Math.round(MASS*.5),PLANE=FY-Math.round(MASS*1.6)+7,BX=MARKT?MARKT.arms.x0:1022,BW=MARKT?MARKT.arms.x1-MARKT.arms.x0:352,HOCH={spear:1,trident:1,halberd:1,javelin:1,greatsword:1,bow:1};
 var STAND=null,TISCH=[],TISCHBILD=false,DEKO=null,WB={},WBn=0,WBlaeuft=false,PREIS={},M={tisch:0,tischMs:0,schritt:0,schrittMax:0,n:0,fehler:'',kunden:0};
 for(var pi=0;pi<PLAETZE;pi++)TISCH.push(null);
 function zst(z){return z>=60?0:z>=25?1:2}      // wie KK.waffenSchluessel, hier Zustand in Prozent
@@ -93,10 +97,10 @@ function tischMalen(){if(!TISCHBILD){L4.entferne('wk5-tisch');dekoWeg(false);ret
  for(i=0;i<PLAETZE;i++){s=TISCH[i];b=s&&WB[wbKey(s)];if(!s)continue;var x=platzX(i);
   if(!HOCH[s.def]){R(g,x-10,TISCHY,20,1,'rgba(35,24,12,.45)');if(!b)R(g,x-9,TISCHY-4,18,4,'#8a8f90');else if(s.kind==='weapon'){g.save();g.translate(x-Math.round(b.height/2),TISCHY+1);g.rotate(-Math.PI/2);g.drawImage(b,0,0);g.restore()}else g.drawImage(b,x-Math.round(b.width/2),TISCHY+1-b.height)}
   // Preiszettel an der Tischkante
-  var p=PREIS[s.id],zt=p==null?'':p<10000?String(p):Math.floor(p/1000)+'k';if(zt){g.font='7px '+FONT;var w=Math.ceil(g.measureText(zt).width)+6;R(g,x-w/2+1,TISCHY+4,w,10,'#2f2012');R(g,x-w/2,TISCHY+3,w,10,(s.stufe|0)>0?'#e6b8a0':'#e6dcbc');R(g,x-1,TISCHY+2,1,2,'#5a5048');g.fillStyle='#2a1a10';g.textAlign='center';g.textBaseline='top';g.fillText(zt,Math.round(x),TISCHY+5)}}
+  var p=PREIS[s.id],zt=p==null?'':p<10000?String(p):Math.floor(p/1000)+'k';if(zt){g.font='7px '+FONT;var w=MARKT?MARKT.kleinB(zt)+6:Math.ceil(g.measureText(zt).width)+6;R(g,x-w/2+1,TISCHY+4,w,10,'#2f2012');R(g,x-w/2,TISCHY+3,w,10,(s.stufe|0)>0?'#e6b8a0':'#e6dcbc');R(g,x-1,TISCHY+2,1,2,'#5a5048');g.fillStyle='#2a1a10';g.textAlign='center';g.textBaseline='top';if(MARKT)MARKT.klein(g,zt,x,TISCHY+6,'#2a1a10');else g.fillText(zt,Math.round(x),TISCHY+5)}}
  // Tafel mit der Stückzahl, hängt links unter der Plane
- var z1=t('tafel',{n:anzahl()}),z2=t('tafel.sub');if(z1){g.font='9px '+FONT;var tw=Math.ceil(g.measureText(z1).width);g.font='6px '+FONT;tw=Math.max(tw,Math.ceil(g.measureText(z2).width))+10;var tx=BX+12,ty=PLANE+5;
-  R(g,tx+5,PLANE,1,5,'#3a3430');R(g,tx+tw-6,PLANE,1,5,'#3a3430');R(g,tx,ty,tw,21,'#2c1c10');R(g,tx+1,ty+1,tw-2,19,'#3b3a35');R(g,tx+1,ty+1,tw-2,1,'#55534b');g.textAlign='center';g.textBaseline='top';g.fillStyle='#ece8dc';g.font='9px '+FONT;g.fillText(z1,Math.round(tx+tw/2),ty+3);g.fillStyle='#c9b27a';g.font='6px '+FONT;g.fillText(z2,Math.round(tx+tw/2),ty+13)}
+ var z1=t('tafel',{n:anzahl()}),z2=t('tafel.sub');if(z1){g.font='9px '+FONT;var tw=Math.ceil(g.measureText(z1).width);g.font='6px '+FONT;tw=Math.max(tw,MARKT?MARKT.kleinB(z2):Math.ceil(g.measureText(z2).width))+10;var tx=BX+12,ty=PLANE+5;
+  R(g,tx+5,PLANE,1,5,'#3a3430');R(g,tx+tw-6,PLANE,1,5,'#3a3430');R(g,tx,ty,tw,21,'#2c1c10');R(g,tx+1,ty+1,tw-2,19,'#3b3a35');R(g,tx+1,ty+1,tw-2,1,'#55534b');g.textAlign='center';g.textBaseline='top';g.fillStyle='#ece8dc';g.font='9px '+FONT;g.fillText(z1,Math.round(tx+tw/2),ty+3);g.fillStyle='#c9b27a';g.font='6px '+FONT;if(MARKT)MARKT.klein(g,z2,tx+tw/2,ty+14,'#d8c28a');else g.fillText(z2,Math.round(tx+tw/2),ty+13)}
  L4.bild({id:'wk5-tisch',ort:'market-stall',x:BX,y:y0,w:BW,h:c.height,fy:FY+1,fuss:{x:BX,y:FY-40,w:BW,h:40},img:c});M.tisch++;M.tischMs=Math.max(M.tischMs,jetzt()-t0)}
 
 // ══════ Figuren ══════
@@ -156,7 +160,7 @@ function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)ret
 // Lage der Hühnerfrau zur Zeit u auf ihrer Runde (wie huhnSchritt in npc.js), hinten = Abstand dahinter (Wagen 40)
 function npcAuf(p,d){var P=p.pt,n=P.length-1,i=1;if(d<=0)return{x:P[0].x,y:P[0].y};if(d>=p.len)return{x:P[n].x,y:P[n].y};while(p.l[i]<d)i++;var u=(d-p.l[i-1])/(p.l[i]-p.l[i-1]||1);return{x:P[i-1].x+(P[i].x-P[i-1].x)*u,y:P[i-1].y+(P[i].y-P[i-1].y)*u}}
 function huhn(Rn,u,hinten){var T=((u%Rn.T)+Rn.T)%Rn.T,S=Rn.segs,i=0;while(i<S.length-1&&T>=S[i].t2)i++;var s=S[i],d=T<s.t1?0:(T-s.t1)*Rn.v,w=d-hinten;if(w<0&&hinten){s=S[(i+S.length-1)%S.length];w=Math.max(0,s.pf.len+w)}return npcAuf(s.pf,Math.max(0,w))}
-function torBelegt(){var N=root.L4NPC,m=N&&N.modus?N.modus():'';return m==='einzug'||m==='auszug'}      // Zug des Sklavenhändlers: nicht auch noch ins Tor
+function torBelegt(){if(MARKT)return false;var N=root.L4NPC,m=N&&N.modus?N.modus():'';return m==='einzug'||m==='auszug'}      // Zug des Sklavenhändlers: nicht auch noch ins Tor
 function los(q,pf,st,d){if(!wegFrei(pf,d||0,andere(q)))return false;q.pf=pf;q.d=d||0;q.st=st;q.t=0;still(q);return true}
 // Sprechblase über dem Kopf (L4.zeige aus tippen.js), immer nur eine zugleich; der Kaufspruch geht vor
 function still(q){if(q.blase&&L4.zeige){L4.zeige(q.blase,null);q.blase=null}}

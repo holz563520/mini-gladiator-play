@@ -32,6 +32,7 @@ var ORTE=[
 ORTE.forEach(function(e){var x=e[8]||{},o={id:e[0],name:e[1],sub:e[2],sign:e[3],oeffne:e[4],rect:R(e[5]),h:e[7]};
  if(e[6])o.tuer=P(e[6]);for(var n in x)o[n]=x[n];
  if(x.poly)o.poly=x.poly.map(function(p){return[k(p[0]),k(p[1])]});if(x.anker)o.anker=P(x.anker);if(x.hof)o.hof=R(x.hof);
+ if(L4.MV&&o.id==='market-stall'){o.rect={x:390,y:1394,w:356,h:166};o.tuer={x:568,y:1592};o.sign='Barely Used. Once.'}   // MV0: Der Stand steht vor dem Tor (ludus/markt.js)
  L4.ort(o)});
 
 // Ringmauer (Skizze: außen 30..1228 × 92..1065, etwa 20 Punkte dick), Tor im Süden. Als Sperrfläche, Bild kommt mit SF1.
@@ -46,7 +47,7 @@ var knoten=[],kanten=[];for(var id in KN)knoten.push({id:id,x:k(KN[id][0]),y:k(K
 L4.orte().forEach(function(o){if(o.flach||o.beweglich)return;knoten.push({id:'t-'+o.id,x:o.tuer.x,y:o.tuer.y})});
 [['hof','nord'],['nord','nw'],['nw','hall'],['hof','west'],['west','sw'],['west','mw'],['sw','sm'],['sm','sued'],['hof','ost'],['ost','og'],['og','no'],['nord','no'],['hof','hs'],['hs','so'],['so','ss'],['ss','sued'],['ost','lu'],['sued','draussen'],
  ['t-hall-of-dead','hall'],['t-forge','nord'],['t-armoury','no'],['t-bowyer','no'],['t-beastrium','og'],['t-training-cellar','og'],['t-ludus','lu'],['t-barracks','west'],
- ['t-medicus','mw'],['t-troop-yard','sued'],['t-slave-market','sm'],['t-warehouse','so'],['t-market-stall','ss'],['t-gate','sued']]
+ ['t-medicus','mw'],['t-troop-yard','sued'],['t-slave-market','sm'],['t-warehouse','so'],['t-market-stall',L4.MV?'draussen':'ss'],['t-gate','sued']]
  .forEach(function(e){kanten.push(e)});
 L4.wegnetz({knoten:knoten,kanten:kanten});
 

@@ -302,6 +302,8 @@ L4.ende=function(){gestartet=false;if(raf&&root.cancelAnimationFrame)root.cancel
  bilder.forEach(function(b){if(b._eigen&&b.img){b.img.width=b.img.height=0;b.img=null}});schlange.length=0;
  if(cv){cv.width=cv.height=0}if(rahmen&&rahmen.parentNode&&opt.el)rahmen.parentNode.removeChild(rahmen);cv=g0=rahmen=kartEl=messEl=null;return true};
 return L4}
-var L4=root.L4=machen({});
+// MV0 (MARKT_FAHRPLAN.md): Das Feld reicht bis y 2048 (Markt vor dem Tor). Vier Kachelreihen gab es vorher schon, der Boden braucht nicht mehr Speicher. Notausschalter ?mv=0, ?mv0=0: 1600 wie vorher
+var MV=!/[?&]mv0?=0\b/.test(root.location&&root.location.search||'');
+var L4=root.L4=machen({h:MV?2048:1600});L4.MV=MV;
 L4.neu=function(o){return machen(o||{})};   // SL0: weitere Instanz (Karten unter Tage); L4 bleibt die erste
 })(typeof self!=='undefined'?self:this);

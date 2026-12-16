@@ -350,7 +350,8 @@ var ROT='#a84c32',ROT2='#b85a36',BRAUN='#8a5a3a';
  sperre({x:KX-4-RAND,y:KF-18,w:m(.85)+m(.45)+10+2*RAND,h:22})})();
 
 // ── Marktstand an der Mauer: geflickte Plane, Tisch mit Keil gerade gestellt, Ware von Gefallenen mit Schildchen „Barely Used“ ──
-(function(){var o=L4.ortVon('market-stall');if(!o)return;var r=o.rect,X=r.x+20,FY=r.y+r.h,W=r.w-40,TX=o.tuer.x,BH=m(2.0),FH=m(1.6),TT=m(.5),D=m(.62),Y=FY-D-BH-30;
+(function(){var o=L4.ortVon('market-stall');if(!o||L4.MV)return;   // MV0: steht vor dem Tor (ludus/markt.js)
+ var r=o.rect,X=r.x+20,FY=r.y+r.h,W=r.w-40,TX=o.tuer.x,BH=m(2.0),FH=m(1.6),TT=m(.5),D=m(.62),Y=FY-D-BH-30;
  teil('sf3-market-stall','market-stall',{x:X-14,y:Y,w:W+28,h:FY-Y+2,fy:FY,fuss:{x:X-14,y:FY-D-8,w:W+28,h:D+8},male:function(g){var i;
   // Rückwand aus Brettern mit Regal, Pfosten hinten
   wand(g,{x:X,y:FY-D-BH+14,w:W,h:BH-14,art:'holz',farbe:'#7a5a3a',seed:111});R(g,X,FY-D-m(1.0),W,3,'#5a3e26');
