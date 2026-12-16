@@ -53,6 +53,7 @@ function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[
  if(E&&Array.isArray(E.blau)&&E.blau.length){R.v=E.blau.slice(0,MAXV).map(function(e){name(e[0]);return[e[0]|0,e[1]|0]}).sort(function(x,y){return y[1]-x[1]||x[0]-y[0]})}
  if(E&&E.bereiche){var OB=E.bereiche,bf=E.befehl||[];R.o=Object.keys(OB).slice(0,MAXV).map(function(id){name(id);return[+id,bf.indexOf(+id)>=0?1:0].concat(Object.keys(OB[id]).filter(function(b){return ORTE.indexOf(b)>=0}).sort(function(x,y){return OB[id][y]-OB[id][x]||ORTE.indexOf(x)-ORTE.indexOf(y)}))}).filter(function(e){return e.length>2});if(!R.o.length)delete R.o}
  if(p.a)R.a=p.a;
+ var TB=root.AT3TOTENBUCH;if(TB&&TB.zahl){var ne=[];for(var i=TB.zahl(z)-1;i>=0&&ne.length<MAXE;i--){var x=TB.eintrag(z,i);if(!x||x.t<p.t)break;if(x.t===p.t)ne.unshift(kurz(x.n))}if(ne.length)R.e=ne}      // TH7: neu in der Halle der Toten (Totenbuch), optionales Feld e
  var vk=(z.wv&&z.wv.tage||[]).filter(function(e){return e.tag===p.t})[0];if(vk&&vk.n>0)R.d=[vk.n,vk.gold];      // WK5: am Marktstand verkauft
  var summe=function(e){return e[1].reduce(function(s,x){return s+x[2]-x[1]},0)};R.l.sort(function(x,y){return summe(y)-summe(x)||x[0]-y[0]});
  R.h.concat(R.m,R.b).forEach(function(e){name(e[0])});return R}
@@ -108,7 +109,7 @@ function panne(t,O){if(AUS||root.location&&/[?&](ug|ug6)=0\b/.test(root.location
  var b=best.slice(2).sort(function(x,y){return ORTE.indexOf(x)-ORTE.indexOf(y)}),o=b[misch(t,best[0],2)%b.length],P=PANNEN[o];return P?{pid:best[0],bereich:o,szene:P[misch(t,best[0],3)%P.length]}:null}
 function pannenZeile(R){var p=panne(R.t,R.o);return p&&TX&&TX['panne.'+p.szene]?zeile(nm(R,p.pid)+' '+ESC(t('panne.'+p.szene))+' <span class="leise">· '+ESC(t('ort.'+p.bereich))+'</span>'):''}
 function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
- h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join(''));
+ h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join('')+(Array.isArray(R.e)?R.e:[]).filter(function(n){return txt(n,80)}).map(function(n){return zeile(ESC(t('einzug',{name:n})))}).join(''));      // TH7
  h+=teil('panne',pannenZeile(R));      // UG6: gleich oben, sonst findet sie bei vielen Gladiatoren niemand
  var O={},da={};(R.o||[]).forEach(function(e){O[e[0]]=e});var l=R.l.map(function(e,i){var L=e[1];da[e[0]]=1;return '<div class="lb2g">'+nm(R,e[0])+orte(O[e[0]])+'<br>'+werte(L.slice(0,3))+(L.length>3?'<details><summary>'+ESC(t('mehr',{n:L.length-3}))+'</summary>'+werte(L.slice(3))+'</details>':'')+ortSpruch(R,O[e[0]],i)+'</div>'}).join('');
  l+=(R.o||[]).filter(function(e){return !da[e[0]]}).map(function(e){return '<div class="lb2g">'+nm(R,e[0])+orte(e)+'<br><span class="leise">'+ESC(t(e[2]==='benches'?'ort.bank':'ort.nichts'))+'</span></div>'}).join('');

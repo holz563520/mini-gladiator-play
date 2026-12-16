@@ -78,6 +78,7 @@
   "Stall: one piece sold, {g} gold. It will be back, with a different owner."
  ],
  "tot": "{n}. Finally excused from training.",
+ "einzug": "New resident in the Hall: {name}. He’s settling in.",
  "lern.nichts": "Nobody learned anything. Consistency is also a skill.",
  "lern.offen": "The trainer lost his notes. Nobody was brave enough to ask.",
  "lern.fehler": "Training was called off. The trainer blames the sand.",

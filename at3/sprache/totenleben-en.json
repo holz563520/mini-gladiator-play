@@ -1,0 +1,108 @@
+{
+ "_info": "TH7 (TOTENHALLE_FAHRPLAN.md): Ehrentafel und Gespräche der Geister untereinander. Wann ein Thema gilt, steht in ludus/unten/totenhalle-leben.js. Jedes Thema ist eine Liste von Gesprächen, ein Gespräch eine Liste von Zeilen; X spricht zuerst, dann abwechselnd Y. Platzhalter: {xn} {yn} Vornamen, {xk} {yk} Kills, {xf} Kämpfe, {xday} {yday} Todestag, {diff} Tage dazwischen, {killer} gemeinsamer Mörder, {victim} {vday} Opfer von X und Tag der Tat, {town} gemeinsamer Geburtsort, {xmal} Grabmal von X, {nn} {nk} {nday} der Neue. Ein Gespräch, dessen Platzhalter nicht bekannt ist, wird nie geführt. Höchstens 90 Zeichen, keine Ausrufezeichen.",
+ "themen": {
+  "kills_mehr": [
+   ["{xk} kills. Beat that.", "{yk}. But I was tasteful about it.", "Nobody has ever said that about a kill."],
+   ["I took {xk} men with me. You?", "{yk}. Quality, not quantity.", "Says the man with a quantity of {yk}."],
+   ["Remind me, {yn}. How many did you get?", "{yk}.", "Adorable. I got {xk}. Keep resting."],
+   ["{xk} kills, {yn}. Put that on my stone.", "They charge by the letter. You can afford two."]
+  ],
+  "kills_null": [
+   ["{xk} kills. And you, {yn}?", "I was more of a team player.", "For which team?"],
+   ["I killed {xk} men. You killed time.", "Somebody had to."],
+   ["Zero kills, {yn}? Not even a dog?", "I was saving myself.", "For this? Bold choice."]
+  ],
+  "kills_gleich": [
+   ["{xk} kills. Same as you.", "Mine screamed louder.", "You say that every night."],
+   ["We both got {xk}. A draw.", "Draws are for cowards.", "Says the man in the grave next to mine."]
+  ],
+  "beide_null": [
+   ["Not one kill between us.", "We were pacifists.", "We were bad."],
+   ["Zero kills each. They should put us on a poster.", "Under ‘Do Not Buy’."]
+  ],
+  "taeter_opfer": [
+   ["I killed {victim}, you know.", "{victim} killed me.", "So I avenged you. You’re welcome."],
+   ["{victim}? I took him apart on day {vday}.", "He took me apart on day {yday}.", "Then we’re even. Well. I’m ahead."]
+  ],
+  "gleicher_moerder": [
+   ["{killer} got me.", "{killer} got me too.", "We should start a club. Membership is easy."],
+   ["You know {killer}?", "Briefly. He was the last man I met.", "Same. Very sociable fellow."]
+  ],
+  "tage": [
+   ["Day {xday}. That’s when I moved in.", "Day {yday}. I lasted {diff} days longer.", "And you spent them getting here."],
+   ["I’ve been down here since day {xday}.", "I came on day {yday}. Much fresher.", "Fresher is not the word I’d use."]
+  ],
+  "kopf": [
+   ["Stop holding your head like that, {yn}.", "It slips. You try it.", "I kept mine. One of us planned ahead."],
+   ["{yn}, your head is on backwards again.", "Then you’re finally behind me."]
+  ],
+  "geteilt": [
+   ["{yn}, you’re drifting apart again.", "Only at the waist. It’s mostly fine."],
+   ["Sit up, {yn}.", "Which half?"]
+  ],
+  "stufe": [
+   ["Is that your stone, {yn}, or a doorstop?", "It’s a stone. It says so on the bill.", "You got a bill? I got {xmal}."],
+   ["Nice stone, {yn}. Did it come with the plot?", "It came with the rats.", "Mine came with {xmal}. And fewer rats."]
+  ],
+  "heimat": [
+   ["Born in {town}, weren’t you?", "Unfortunately.", "Same. It explains a lot."],
+   ["{town} boy?", "{town} boy.", "Figures. Nobody from there dies of old age."]
+  ],
+  "kaempfe": [
+   ["{xf} fights. How many did you have, {yn}?", "One. It didn’t go well.", "Mine didn’t either, eventually. Mine just took longer."],
+   ["You had one fight, {yn}?", "One was plenty.", "It certainly was for you."]
+  ],
+  "allgemein": [
+   ["Is it me, or is it dripping more?", "It’s you. You’re leaking."],
+   ["Did the boss come down today?", "He sent a rat. Same thing."],
+   ["I miss the food upstairs.", "You hated the food upstairs.", "I miss hating it."],
+   ["What do you think is on the next level?", "Cheaper graves."],
+   ["They spelled my name wrong.", "They spelled it at all. Be grateful."],
+   ["I think the rat likes me.", "It likes your toes."],
+   ["Do you ever wonder if we were good gladiators?", "No. We’re here."],
+   ["Who keeps stealing my flowers?", "Your neighbours. All of them."],
+   ["Do we get paid for haunting?", "Same as before. Nothing."],
+   ["Do you think anyone upstairs misses us?", "The trainer misses hitting us.", "That’s almost sweet."]
+  ]
+ },
+ "neu": {
+  "neu_moerder": [
+   ["Welcome, {nn}. Who got you?", "{killer}.", "Ah. He sends us a lot of business."],
+   ["Fresh one. Who sent you, {nn}?", "{killer}.", "Lovely man. Never visits."]
+  ],
+  "neu_tag": [
+   ["Day {nday}, is it? Took you long enough.", "I was busy.", "Clearly not busy enough."]
+  ],
+  "neu_kills": [
+   ["How many did you take, new boy?", "{nk}.", "Cute. Put your feet up. Not on my stone."]
+  ],
+  "neu_kills0": [
+   ["How many did you take, new boy?", "None.", "Good. Less paperwork."]
+  ],
+  "neu_kopf": [
+   ["New boy lost his head.", "Don’t stare. I can see you. Somehow."]
+  ],
+  "neu_allein": [
+   ["Hello? Anybody? I was told there’d be people."],
+   ["A whole room to myself. Must be a clerical error."],
+   ["Just me and the rats. They seem to know the place."]
+  ],
+  "neu_allg": [
+   ["Fresh one. Mind the drip.", "Is it always this wet?", "Only on days ending in a day."],
+   ["Look who’s here. Another volunteer.", "I didn’t volunteer.", "None of us did. It’s the house style."]
+  ]
+ },
+ "mal": ["", "", "", "", "a gold sarcophagus", "a statue"],
+ "tafel": {
+  "bild": ["ROLL OF HONOUR", "Pending", "Try harder.", "{n} on file", "Tap to grovel."],
+  "name": "Roll of Honour",
+  "sub": "Ranked by tomb, then by form, then by kills. Tap a name to visit him.",
+  "leer": "Empty. The carpenter is paid per name and has asked about your plans.",
+  "zeile": "{stufe} · {k} kills · died day {t}",
+  "seite": "Page {s} of {m}",
+  "zurueck": "Previous",
+  "weiter": "Next",
+  "laedt": "The clerk is looking for his glasses."
+ },
+ "stufe": ["", "Nameless", "Fighter", "Veteran", "Champion", "Legend"]
+}
