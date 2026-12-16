@@ -1,0 +1,10 @@
+{
+"t": {
+"Könnensstufen abgeschaltet:": "Skill levels switched off:",
+"<div class=\"list-row\"><span>Kampfbewegungen nach Können<br><small>Anfänger kämpfen ungelenk, Meister ruhig und genau. Nur Darstellung, gleiche Regeln. Bei mehr als ": "<div class=\"list-row\"><span>Fighting style by skill<br><small>Beginners flail, masters stay calm and precise. Looks only, same rules. Switches off above ",
+" Kämpfern automatisch aus, auf langsamen Geräten schon bei mehr als ": " fighters, on slow devices above ",
+">An</option><option value=\"off\"": ">On</option><option value=\"off\"",
+">Aus</option></select></div>": ">Off</option></select></div>"
+},
+"code": []
+}
