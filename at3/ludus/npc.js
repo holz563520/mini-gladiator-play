@@ -3,7 +3,7 @@
 //   steht unten links daneben (L4WEST.haendler), geht auf und ab, preist an (Sprüche englisch aus sprache/handel-en.json, Begrüßen/Schimpfen hier übertragen).
 //   Gekaufte gehen vom Podest zur Kaserne, ausverkauft oder neuer Tag: Händler (mit den Übrigen) geht durchs Tor. Antippen: Kandidatenkarte mit Kauf über den
 //   vorhandenen Befehl glaKauf (100 Gold, Regeln unverändert), Werte erst nach dem Kauf wie 1.0.
-// · Hühnerfrau (wie huehnerschule.js) zieht ihren Handwagen mit drei Hahnkäfigen auf einer Runde Marktstand → Tor → Hofplatz (Lage nur aus der Uhr, nichts gespeichert);
+// · Hühnerfrau (NF1: Originalfigur und Handwagen aus 1.0, HS.art.seller/HS.art.cart aus hs-art.js) zieht ihre drei Hahnkäfige auf einer Runde Marktstand → Tor → Hofplatz (Lage nur aus der Uhr, nichts gespeichert);
 //   Antippen zeigt die drei Hähne des Tages (Klassen und Preis wie 1.0). Kaufen geht erst, wenn AT3 Hähne halten kann (Spielstand fehlt, offen für Thomas).
 // · Orontes Pfeilkopf im Bogner-Laden (bogner.js-Aussehen), schießt ab und zu auf die Scheibe neben dem Laden; Medicus an seiner Tür; Totengräber vor der Halle der Toten.
 // Figuren: im Spiel zeichnet der Kampfkern die volle 1.0-Figur (KA.knah, figurbild.js nahKarte: Gehen 8, Stehen, Umschauen, beim Totengräber Arbeiten) mit einer
@@ -16,12 +16,12 @@
 //   Kette aus Pfeilspitzen und Pfeil durch den Kopf einmal in den Bildstreifen gemalt; nach links das eigene linke 1.0-Bild (Zeile 1) statt der Spiegelung.
 // · NF5 (Thomas 15.12.2026, SPIELFELD2_FAHRPLAN.md): der Lanista aus 1.0 schlendert zwischen Ludus-Haus, Hofplatz und Trainingskeller, bleibt stehen, schaut dem nächsten Gladiator zu und
 //   kommentiert. Figur aus den 1.0-Funktionen randomOwner und ownerFigure (kampfkern.js KK.lanista), Würfe nur aus dem Welt-Seed: gleiche Welt = gleicher Lanista, nichts gespeichert.
-// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, ohne Lanista: ?nf5=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf2-orontes.cjs, tools/nf5-lanista.cjs.
+// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, ohne Lanista: ?nf5=0, Hühnerfrau und Wagen wie vor NF1: ?nf1=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf1-huhn.cjs, tools/nf2-orontes.cjs, tools/nf5-lanista.cjs.
 (function(root){
 'use strict';
 var L4=root.L4;if(!L4)return;
 var LOC=root.location&&root.location.search||'';if(/[?&]sf6=0\b/.test(LOC))return;
-var NF2=!/[?&]nf2=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC);
+var NF1=!/[?&]nf1=0\b/.test(LOC),NF2=!/[?&]nf2=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC);
 var MASS=L4.MASS,W4=root.L4WEST||{},D=root.document,TAU=Math.PI*2;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance?root.performance.now():Date.now()};
@@ -70,16 +70,16 @@ var PERS={},LISTE=[];
 function person(spec){var p=PERS[spec.id];if(p)return p;p={id:spec.id,spec:spec,bild:null,frage:0,x:0,fy:0,dir:0,pose:'stehen',phase:0,lift:0,an:false,kette:null,fig:null,sagt:null};
  PERS[spec.id]=p;LISTE.push(p);return p}
 function zeige(p,an){if(an===p.an)return;p.an=an;if(!an){L4.entferne('sf6-'+p.id);blase(p,null);p.fig=null;return}
- var bh=Math.round(MASS*1.5)+(p.spec.podest?(W4.podest?W4.podest.hoehe:18):0);
+ var bh=(NF1&&p.spec.huhn?86:Math.round(MASS*1.5))+(p.spec.podest?(W4.podest?W4.podest.hoehe:18):0);
  p.fig=L4.figur({id:'sf6-'+p.id,x:Math.round(p.x),y:Math.round(p.fy),fy:Math.round(p.fy),bw:p.spec.bw||Math.round(MASS*(p.spec.kette?.9:.6)),bh:p.spec.bh||bh,male:p.spec.rolle==='lanista'?function(g){maleLan(g,p)}:function(g){malePerson(g,p)},tippen:function(){tippePerson(p)}})}
 function setze(p){if(!p.fig)return;if(p.spec.kette)p.fig.bw=Math.round(MASS*(p.kette?.9:.6));p.fig.x=Math.round(p.x);p.fig.fy=p.fig.y=Math.round(p.sortY!=null?p.sortY:p.fy)}
 // NF5: Schatten und Figur stecken schon im Streifen (1.0-Zeichner), bis er da ist nur der Schatten
 function maleLan(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),B=p.bild;if(!B){g.drawImage(SCHATTEN,x-11,fy-3,22,6);return}
  g.drawImage(B.img,spalte(p)*B.fw,B.links&&p.dir?B.fh:0,B.fw,B.fh,x-B.ax/B.sk,fy-B.ay/B.sk,B.fw/B.sk,B.fh/B.sk)}
-function spalte(p){var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen')return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
+function spalte(p){var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);
- g.drawImage(SCHATTEN,x-11,y-3,22,6);
- var B=p.bild;if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
+ var B=p.bild;if(!B||!B.orig)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1: die Originalfigur bringt ihren Schatten mit
+ if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
   if(p.dir&&B.links)g.drawImage(B.img,c*B.fw,B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
   else if(p.dir){g.scale(-1,1);g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,x-ax,y-ay,w,h)}
  var k=p.kette;if(k){var x0=x+(p.dir?-7:7),y0=y-Math.round(MASS*.45),x1=k.x,y1=k.y,n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/4));
@@ -87,7 +87,7 @@ function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.rou
 
 // Figurenquelle. Im Spiel: Kampfkern (KA.knah). Werkzeuge: L4NPC.quelle(function(spec,g){ return Promise<bild> }).
 var QUELLE=null,LAEUFT=0,SCHLANGE=[];
-function brauche(p){if(p.bild||p.frage)return;p.frage=1;SCHLANGE.push(p);weiterHolen()}
+function brauche(p){if(p.bild||p.frage)return;if(NF1&&p.spec.huhn){p.frage=1;originalHolen();return}p.frage=1;SCHLANGE.push(p);weiterHolen()}
 function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQuelle();if(!q)return;var p=SCHLANGE.shift();LAEUFT=1;
  Promise.resolve().then(function(){return q(p.spec)}).then(function(b){return b&&NF2&&p.spec.rolle==='orontes'?oroKleid(b):b}).then(function(b){if(b){if(p.spec.huhn)huhnKleid(b);p.bild=b;if(p.an)L4.neuZeichnen()}else p.frage=0},function(e){p.frage=0;if(!weiterHolen.warn){weiterHolen.warn=1;console.warn('SF6 Figur:',e)}})
  .then(function(){LAEUFT=0;setTimeout(weiterHolen,30)})}
@@ -114,7 +114,34 @@ function gVon(spec,S){if(NF2&&spec.rolle==='orontes')return Promise.resolve(oroG
  return holen.then(function(t){if(!t)return null;var g=JSON.parse(JSON.stringify(t));delete g.enemyGear;delete g.dead;
   Object.assign(g,{id:'l4-'+spec.id,name:spec.name,height:spec.height,weight:spec.weight,age:spec.age,scars:[],fame:0,equipment:{weapon:null,secondary:null,shield:null,armor:{}}});
   g.appearance=Object.assign({},g.appearance||{},spec.ap);return g},function(){return null})}
-// Hühnerfrau: 1.0 hat für sie eine eigene Frauenfigur (FigureSeller), die es in AT3 nicht gibt. Darum die 1.0-Figur mit Kopftuch und Schürze (einmal ins Bild gemalt).
+// ── NF1 Hühnerfrau: Originalfigur aus 1.0 (feste Regel in CLAUDE.md: keine neuen Figuren für bekannte NPCs) ──
+// 1.0 zeigt ohne Schalter HS.art.seller aus hs-art.js (seller-pixel2.js kommt dort nur mit ?figures=pixel2). Die drei 1.0-Dateien laufen hier unverändert in einem
+// eigenen Fensterersatz (nichts landet in window), gezeichnet wird einmal, ein Bild je Schritt; danach nur noch drawImage. Maßstab 1:1 (L4.MASS = 1.0-Spielfeld).
+var OA=null,SK1=2;
+function originalArt(){if(OA)return OA;var basis=SKRIPT?SKRIPT.replace(/at3\/ludus\/[^/]*$/,''):'../',w={MG:{s:{},clamp:function(v,a,b){return v<a?a:v>b?b:v}},HS:{}};
+ var datei=function(n){return root.fetch(basis+n+'.js'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw Error(n+' '+r.status);return r.text()})},
+  lauf=function(n,t){return warte().then(function(){(new Function('window','document',t+'\n//# sourceURL=nf1/'+n+'.js'))(w,D)})},N=['hahn-engine','arena-art','hs-art'];
+ OA=Promise.all(N.map(datei)).then(function(T){return N.reduce(function(p,n,i){return p.then(function(){return lauf(n,T[i])})},Promise.resolve())}).then(function(){return w});return OA}
+function warte(){return new Promise(function(ok){setTimeout(ok,20)})}
+// Bildstreifen: jede Aufgabe malt ein Bild mit dem Original-Zeichner, dazwischen eine Pause
+function streifenMalen(L,FW,FH,ax,ay){var c=leinwand(FW*L.length*SK1,FH*SK1),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ return L.reduce(function(p,f,i){return p.then(warte).then(function(){var t0=jetzt();g.save();g.beginPath();g.rect(i*FW*SK1,0,FW*SK1,FH*SK1);g.clip();g.setTransform(SK1,0,0,SK1,(i*FW+ax)*SK1,ay*SK1);f(g);g.restore();NFM.push(jetzt()-t0)})},Promise.resolve())
+  .then(function(){return{img:c,fw:FW*SK1,fh:FH*SK1,sk:SK1,ax:ax*SK1,ay:ay*SK1,orig:1}})}
+var NFM=[],NFV=[],HTAG=null;      // Malzeiten (Bilder, Vorbereitung der Hähne) für das Werkzeug
+function originalHolen(){originalArt().then(function(w){var A=w.HS.art,L=[],k,S=function(o){L.push(function(g){o.x=0;o.y=0;o.dir=1;A.seller(g,o)})};
+  for(k=0;k<8;k++)S({pose:'pull',phase:k/8*TAU,t:k*.0873,mouth:'shout'});
+  for(k=0;k<4;k++)S({pose:'hips',t:k*.5+.3,mouth:'grin'});
+  for(k=0;k<4;k++)S({pose:'sell',t:k*TAU/48+.3,mouth:'shout'});
+  return streifenMalen(L,56,92,28,86).then(function(B){B.col={gehen:[0,8],stehen:[8,4],anpreisen:[12,4]};return wagenMalen(w).then(function(){HUHN.bild=B;HUHN.frage=0;if(HUHN.an)L4.neuZeichnen()})})})
+ .catch(function(e){console.warn('NF1 Hühnerfrau: Original nicht ladbar, Ersatzfigur:',e);NF1=false;HUHN.frage=0;WAGEN.bild=null;brauche(HUHN)})}
+// Wagen: je Blickrichtung 4 Radstellungen × 2 Haltungen der Hähne; die Hähne des Tages aus dem 1.0-Hahnenmodell (neuer Tag: einmal neu malen)
+function hahnTag(){var G=glad();return G?(G.heute|0):0}
+function wagenMalen(w){var d=HTAG=hahnTag(),L=[],H=[],vor=Promise.resolve();
+ // erst Hahn für Hahn würfeln und einmal malen (je ein eigener Schritt, sonst kostet das erste Wagenbild 30 ms gedrosselt)
+ [0,1,2].forEach(function(i){[function(){H[i]=w.CF.createRooster({seed:0x4A11+d*977+i*131})},function(){w.HS.art.roosterSprite(H[i],0,'idle',-1)}].forEach(function(f){vor=vor.then(warte).then(function(){var t0=jetzt();f();NFV.push(jetzt()-t0)})})});
+ [-1,1].forEach(function(face){for(var a=0;a<2;a++)for(var k=0;k<4;k++)(function(a,k){L.push(function(g){w.HS.art.cart(g,{x:0,y:0,t:a?1.9:.4,roll:face*k*Math.PI/16,roosters:H,sold:[],face:face,handle:[face*41,-24]})})})(a,k)});
+ return vor.then(function(){return streifenMalen(L,92,52,46,46)}).then(function(B){WAGEN.bild=B;if(WAGEN.an)L4.neuZeichnen()})}
+// Notausschalter ?nf1=0 (oder 1.0-Dateien nicht ladbar): Ersatzfigur aus SF6, 1.0-Gladiator mit Kopftuch und Schürze (einmal ins Bild gemalt)
 function huhnKleid(B){var g=B.img.getContext('2d'),sk=B.sk,n=Math.round(B.img.width/B.fw),d=g.getImageData(0,0,B.img.width,B.fh).data,W=B.img.width;
  for(var c=0;c<n;c++){var x0=c*B.fw,top=-1;for(var y=0;y<B.fh&&top<0;y++)for(var x=x0;x<x0+B.fw;x++)if(d[(y*W+x)*4+3]){top=y;break}if(top<0)continue;
   var l=1e9,r=-1;for(y=top;y<top+Math.round(7*sk);y++)for(x=x0;x<x0+B.fw;x++)if(d[(y*W+x)*4+3]){l=Math.min(l,x);r=Math.max(r,x)}
@@ -190,7 +217,7 @@ function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(!text){if(p.sagt){L4.entfe
  var bw=0;zl.forEach(function(z){bw=Math.max(bw,c0.measureText(z).width/px)});bw=Math.ceil(bw)+10;var bh=zl.length*(fs+2)+8,c=leinwand((bw)*px,(bh+6)*px),g=c.getContext('2d');
  g.scale(px,px);g.fillStyle='#2a1d12';g.fillRect(0,0,bw,bh);g.fillStyle='#f3e6c4';g.fillRect(1,1,bw-2,bh-2);g.fillStyle='#2a1d12';g.fillRect(12,bh-1,7,2);g.fillRect(13,bh+1,4,2);g.fillRect(14,bh+3,2,2);
  g.fillStyle='#f3e6c4';g.fillRect(13,bh-1,5,2);g.fillRect(14,bh+1,2,2);g.fillStyle='#2a1d12';g.font=fs+'px "AT3 Text",monospace';g.textBaseline='top';zl.forEach(function(z,k){g.fillText(z,5,5+k*(fs+2))});
- var x=Math.round(p.x-15),y=Math.round(p.fy-p.lift-MASS*1.3-bh-6);x=Math.max(4,Math.min(L4.W-bw-4,x));
+ var x=Math.round(p.x-15),y=Math.round(p.fy-p.lift-(p.bild&&p.bild.orig?82:MASS*1.3)-bh-6);x=Math.max(4,Math.min(L4.W-bw-4,x));
  if(p.sagt)L4.entferne(id);p.sagt={bis:UHR+(dauer||Math.min(9,3.5+text.length*.06))};
  L4.leben({id:id,rect:{x:x,y:y,w:bw,h:bh+6},fps:1,ebene:'oben',male:function(gg){gg.imageSmoothingEnabled=true;gg.drawImage(c,x,y,bw,bh+6);gg.imageSmoothingEnabled=false}})}
 
@@ -285,12 +312,13 @@ segs.push({halt:h[1],pf:pf,t0:t,t1:t+h[1],t2:t+h[1]+pf.len/V0,an:h[0]});t+=h[1]+
  RUNDE={segs:segs,T:t,v:V0};return RUNDE}
 function huhnSchritt(){var Rn=runde(),t=((UHR+40)%Rn.T+Rn.T)%Rn.T,s=null,i;for(i=0;i<Rn.segs.length;i++)if(t<Rn.segs[i].t2){s=Rn.segs[i];break}if(!s)s=Rn.segs[0];
  var hd,steht=t<s.t1;hd=steht?0:(t-s.t1)*Rn.v;var od=HUHN.dHalt;var q=auf(s.pf,hd);
- if(steht){HUHN.x=s.an.x;HUHN.fy=s.an.y;HUHN.pose=(t-s.t0)%9<2?'umschauen':'stehen';HUHN.t2=((t-s.t0)%9)*1.2;if(!HUHN.halt||HUHN.halt!==s){HUHN.halt=s;if(HUHN.an&&R()<.7)blase(HUHN,wahl(TX.huhn.hello.concat(TX.huhn.klatsch)),5)}}
- else{if(HUHN.halt){HUHN.halt=null;blase(HUHN,null)}if(Math.abs(q.dx)>.5)HUHN.dir=q.dx<0?1:0;HUHN.x=q.x;HUHN.fy=q.y;HUHN.pose='gehen';HUHN.phase=hd*7/48}
+ if(steht){HUHN.x=s.an.x;HUHN.fy=s.an.y;if(NF1){var ruft=HUHN.sagt||Math.sin(UHR*.6)>.3;HUHN.pose=ruft?'anpreisen':'stehen';HUHN.t2=UHR*(ruft?7.64:2)}      // Wechsel wie auf dem 1.0-Spielfeld (huehnerschule.js drawMapSeller)
+  else{HUHN.pose=(t-s.t0)%9<2?'umschauen':'stehen';HUHN.t2=((t-s.t0)%9)*1.2}if(!HUHN.halt||HUHN.halt!==s){HUHN.halt=s;if(HUHN.an&&R()<.7)blase(HUHN,wahl(TX.huhn.hello.concat(TX.huhn.klatsch)),5)}}
+ else{if(HUHN.halt){HUHN.halt=null;blase(HUHN,null)}if(Math.abs(q.dx)>.5)HUHN.dir=q.dx<0?1:0;HUHN.x=q.x;HUHN.fy=q.y;HUHN.pose='gehen';HUHN.phase=hd*(NF1?9/52:7/48)}
  HUHN.dHalt=hd;
- // Wagen 40 Punkte hinter ihr auf demselben Weg (beim Halt steht er hinter ihr)
- var wd=hd-40,ws=s;if(wd<0){var j=(Rn.segs.indexOf(s)+Rn.segs.length-1)%Rn.segs.length;ws=Rn.segs[j];wd=Math.max(0,ws.pf.len+wd)}var w=auf(ws.pf,wd);
- if(Math.abs(w.dx)>.5)WAGEN.dir=w.dx<0?1:0;WAGEN.x=w.x;WAGEN.fy=w.y+1;WAGEN.rad=steht?WAGEN.rad:(wd/11)}
+ // Wagen 40 Punkte (Original: 52 wie in 1.0) hinter ihr auf demselben Weg (beim Halt steht er hinter ihr)
+ var wd=hd-(NF1?52:40),ws=s;if(wd<0){var j=(Rn.segs.indexOf(s)+Rn.segs.length-1)%Rn.segs.length;ws=Rn.segs[j];wd=Math.max(0,ws.pf.len+wd)}var w=auf(ws.pf,wd);
+ if(Math.abs(w.dx)>.5)WAGEN.dir=w.dx<0?1:0;WAGEN.x=w.x;WAGEN.fy=w.y+(NF1?-1:1);WAGEN.rad=steht?WAGEN.rad:(wd/(NF1?7:11))}
 function wagenBild(){var sk=2,FW=88,FH=60,N=8,c=leinwand(FW*N*sk,FH*sk),g=c.getContext('2d'),r=zufall(77),
   P=function(x,y,w,h,f){g.fillStyle=f;g.fillRect(Math.round(x*sk),Math.round(y*sk),Math.max(1,Math.round(w*sk)),Math.max(1,Math.round(h*sk)))};
  // Rahmen 88 × 60, Boden bei y 56, Mitte x 44; Ladefläche oben auf 0,5 Figurenhöhen (26), Räder 0,45 (Durchmesser 23), Käfige mit drei Hähnen (0,2 = 10 hoch)
@@ -307,7 +335,9 @@ function wagenBild(){var sk=2,FW=88,FH=60,N=8,c=leinwand(FW*N*sk,FH*sk),g=c.getC
    for(var st=0;st<5;st++)P(kx+1+st*3.5,ky+1,1,hh-2,'#8a6a40');P(kx,ky,17,2,'#8a6a40')}
   P(o+30,top-23,26,3,'#c9b890')}      // Plane obendrauf, geflickt
  WAGEN.bild={img:c,fw:FW*sk,fh:FH*sk,sk:sk,ax:44,ay:56};return WAGEN.bild}
-function maleWagen(g){var B=WAGEN.bild||wagenBild(),f=(Math.floor(WAGEN.rad)%4+4)%4+((Math.floor(UHR*2.3)&1)<<2),x=Math.round(WAGEN.x),y=Math.round(WAGEN.fy),w=B.fw/B.sk,h=B.fh/B.sk;
+function maleWagen(g){if(NF1){var O=WAGEN.bild,X=Math.round(WAGEN.x),Y=Math.round(WAGEN.fy);if(!O){g.drawImage(SCHATTEN,X-34,Y-4,68,8);return}
+  var n=(WAGEN.dir?0:8)+(Math.floor(UHR*2)&1)*4+(Math.floor(WAGEN.rad*16/Math.PI)%4+4)%4;g.drawImage(O.img,n*O.fw,0,O.fw,O.fh,X-O.ax/O.sk,Y-O.ay/O.sk,O.fw/O.sk,O.fh/O.sk);return}
+ var B=WAGEN.bild||wagenBild(),f=(Math.floor(WAGEN.rad)%4+4)%4+((Math.floor(UHR*2.3)&1)<<2),x=Math.round(WAGEN.x),y=Math.round(WAGEN.fy),w=B.fw/B.sk,h=B.fh/B.sk;
  g.drawImage(SCHATTEN,x-34,y-4,68,8);
  if(WAGEN.dir){g.scale(-1,1);g.drawImage(B.img,f*B.fw,0,B.fw,B.fh,-x-B.ax,y-B.ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,f*B.fw,0,B.fw,B.fh,x-B.ax,y-B.ay,w,h)}
 function wagenAn(an){if(an===WAGEN.an)return;WAGEN.an=an;if(!an){L4.entferne('sf6-wagen');WAGEN.fig=null;return}
@@ -375,7 +405,7 @@ function lanSchritt(dt){var p=LAN,G=glad(),a=p.akt;
 var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
- haendlerSchritt(dt);huhnSchritt();if(LAN)lanSchritt(dt);
+ haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
  wandern(ORO,OROPK,dt,schuss);wandern(MED,MEDPK,dt,null);
  wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}
@@ -397,7 +427,7 @@ planen();
 // ── Für Werkzeuge und Tests ──
 root.L4NPC={TX:TX,personen:function(){return LISTE},wagen:function(){return WAGEN},modus:function(){return M.modus},
  specs:function(){return LISTE.map(function(p){return p.spec})},
- quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
+ quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild&&!(NF1&&p.spec.huhn)){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},
- nf2:NF2,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
+ nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
 })(typeof self!=='undefined'?self:this);
