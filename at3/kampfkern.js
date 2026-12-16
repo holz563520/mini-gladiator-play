@@ -378,7 +378,7 @@ KK.waffenbild=function(w){vorbereiten();var M=G.MG,t0=(G.performance||Date).now(
 // art 'geist' = blau und durchscheinend, Umriss leuchtet, Füße lösen sich in Schwaden auf (3 Spalten = 3 Schwadenbilder), 'stein' = Statue (1 Spalte), 'echt' = unverändert (1 Spalte).
 // wunsch {gs:[{id, art, g | look | saat, zeug}] (höchstens 12)}: g = ganze 1.0-Daten; look = Momentaufnahme beim Tod wie hall.js ({appearance,height,weight,muscle,fat,missing,gear});
 // saat = erfundener Toter aus einer Zahl, zeug = [Waffe, Schild, [Rüstungsteile]]; nichts davon = grauer Geist ohne Gesicht. → {bilder:[{id, bild, cw, ch, ax, ay, n, bytes}|null …], ms}
-// Verbraucht keinen Spielzufall. Blick nach rechts, gespiegelt wird beim Zeichnen. Notausschalter ?th1=0 (die Halle fragt dann nicht).
+// mass (optional, TH3) = Maßstab der Figur, für die kleinere Statue auf dem Sockel. Verbraucht keinen Spielzufall. Blick nach rechts, gespiegelt wird beim Zeichnen. Notausschalter ?th1=0 (die Halle fragt dann nicht).
 KK.geisterbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],sn=M.shieldNearOff,sm=M.skillMoves,W=LB.CW,H=LB.CH,AX=LB.AX,AY=LB.AY;
  function stueck(k,d){return d?{id:'th-'+d,kind:k,def:d,q:1,material:'metal',durability:100,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0}:null}
  function person(e){if(e.g)return JSON.parse(JSON.stringify(e.g));M.s.rng=((e.saat==null?1:e.saat)>>>0)||1;var L=e.look,g,C=G.crypto,ku='th-'+(((e.saat==null?1:e.saat)>>>0)||1);      // gleiche Saat = gleicher Toter: 1.0 leitet das Aussehen aus der Zufallskennung ab
@@ -391,7 +391,7 @@ KK.geisterbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
  var BLAU=[[0,20,34,66],[70,58,100,160],[140,126,180,232],[235,232,247,255]],STEIN=[[0,40,39,36],[80,92,90,82],[160,150,147,134],[240,205,201,186]];
  try{M.shieldNearOff=true;M.skillMoves=HINTEN;(w&&w.gs||[]).slice(0,12).forEach(function(e){if(!e||typeof G.OffscreenCanvas!=='function'){aus.push(null);return}
   try{var g=person(e),c=new G.OffscreenCanvas(W,H),k=c.getContext('2d',{willReadFrequently:true}),art=e.art||'geist',n=art==='geist'?3:1,ohne=art!=='geist'&&art!=='stein'&&e.saat==null&&!e.g&&!e.look;
-   k.save();k.translate(AX,AY);M.renderLudusActors(k,[{g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'th-'+e.id,cool:0,x:0,y:0,a:0,state:'idle',moveSpeed:0,phase:0}]);k.restore();
+   k.save();k.translate(AX,AY);if(e.mass)k.scale(e.mass,e.mass);M.renderLudusActors(k,[{g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'th-'+e.id,cool:0,x:0,y:0,a:0,state:'idle',moveSpeed:0,phase:0}]);k.restore();
    var q=k.getImageData(0,0,W,H),d=q.data,t=new G.OffscreenCanvas(W*n,H),z=t.getContext('2d',{willReadFrequently:true}),o=z.createImageData(W*n,H),a=o.data,x,y,i,j,f,v;
    if(art==='echt'&&!ohne)z.drawImage(c,0,0);
    else{for(f=0;f<n;f++)for(y=0;y<H;y++)for(x=0;x<W;x++){var sx=x,h=AY-y,al=1;      // h = Höhe über dem Fuß
