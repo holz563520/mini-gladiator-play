@@ -24,7 +24,7 @@ function mitExtra(M,w){var z=KZ();M.reachAI=w[0];if(z)z.bodenStep=w[1];EXTRA.for
 function leise(M){var H=root.DOG,C=root.KATZE;[[H,['sound','playSound','shotNote']],[C,['sound','playSound']],[root.TIER_SHOTS,['play','make']],[M,['sound','voice','speakLine','crowdShout']],[M.audioEngine,Object.keys(M.audioEngine||{})],[M.hitContact,['play']],[M.blockContact,['play']],[M.deathFx,['onDeath']],[M.fallFx,['onDown']]].forEach(function(p){var O=p[0];if(O)p[1].forEach(function(n){var alt=O[n];if(typeof alt!=='function'||alt.at3)return;
  O[n]=function(){var A=akt;if(!A||!A.mr)return alt.apply(this,arguments);var z=Math.random,r=M.s.rng;Math.random=A.mr;try{return alt.apply(this,arguments)}finally{Math.random=z;M.s.rng=r}};O[n].at3=1})})}
 // Der Fußstoß nach einem Schnitt von hinten (finishPush) läuft in 1.0 mit der Bildzeit und hält den Kämpfer so lange fest. Damit er immer gleich lang dauert, läuft er hier im
-// Rechenschritt. „Nur Ergebnis“ hat keine Bildzeit, dort bleibt der Mann stehen; die Wiederholung zeigt das genauso.
+// Rechenschritt. Seit TH5b auch bei „nur Ergebnis“ (vorher blieb der Mann dort bis zum Kampfende stehen, weil es keine Bildzeit gibt); Notausschalter ?th5b=0.
 function bildzeit(M){var alt=M.presentationStep;if(typeof alt!=='function'||alt.at3)return;M.presentationStep=function(){var A=akt,b=M.s.battle;if(!A||!b||A.b!==b||b.finale||b.result)return alt.apply(this,arguments);
  var L=b.actors,w=[],i;for(i=0;i<L.length;i++)if(L[i].finishPush||L[i].finishSlide){w.push([L[i],L[i].finishPush,L[i].finishSlide]);L[i].finishPush=L[i].finishSlide=null}
  try{return alt.apply(this,arguments)}finally{w.forEach(function(x){x[0].finishPush=x[1];x[0].finishSlide=x[2]})}};M.presentationStep.at3=1}
@@ -43,7 +43,7 @@ function anfuehrer(M){var L=M.outsideLeader;if(!L||L.at3Mitschrift||!L.attachAre
  if(los)L.arenaStart=function(b){var A=akt,s=this,w=arguments;if(!A||A.b!==b)return los.apply(s,w);zurueck(A);if(b.lead)A.fuehrer=b.lead.leaderId;return fest(A,M,0x2B7C1,function(){return los.apply(s,w)})}}
 // Aufgeben (Knopf in 1.0) ist der einzige Eingriff des Spielers, der zählt: Zeitpunkt merken, beim Wiederansehen zur selben Kampfzeit auslösen
 function aufgeben(M){var alt=M.surrender;if(typeof alt!=='function'||alt.at3)return;M.surrender=function(){var A=akt,b=M.s.battle,s=this,w=arguments;if(!A||!b||A.b!==b||b.finale||b.result)return alt.apply(s,w);A.auf=b.time;return fest(A,M,0x4E5F1,function(){return alt.apply(s,w)})};M.surrender.at3=1}
-// b: Kampf aus AN.build, gleich danach. o: {seed, kern: wie „nur Ergebnis“ rechnen, stoss: Fußstoß im Schritt (Fenster und Nachrechnen eines angesehenen Kampfs), auf: Zeitpunkt des Aufgebens}
+// b: Kampf aus AN.build, gleich danach. o: {seed, kern: wie „nur Ergebnis“ rechnen, stoss: Fußstoß im Schritt (Fenster, Nachrechnen, seit TH5b auch „nur Ergebnis“), auf: Zeitpunkt des Aufgebens}
 function start(M,b,o){anfuehrer(M);leise(M);bildzeit(M);aufgeben(M);akt={b:b,seed:o.seed>>>0,rng:M.s.rng,gemalt:[],kp:[],kern:!!o.kern,stoss:!!o.stoss,soll:o.auf!=null?+o.auf:null,auf:null,fuehrer:null,spur:o.spur||null,drin:false,mr:null,phase:null};halt(akt);
  if(M.fixedStep.at3)return;var innen=M.fixedStep;      // Löwendateien hüllen sich später darum: dann noch einmal außen herum
  M.fixedStep=function(dt){var S=M.s,A=akt;if(!A||A.drin||S.battle!==A.b||A.b.result)return innen.apply(this,arguments);

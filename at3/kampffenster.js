@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='a59a90d7';
+var BUILD='4b0fe61b';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -97,7 +97,8 @@ var BUILD='a59a90d7';
  // ---------- TH5 (TOTENHALLE_FAHRPLAN.md): fester Zufall und Wiederholung ----------
  // a.wieder = {kern: war „nur Ergebnis“, auf: aufgegeben bei dieser Kampfzeit, fuehrer, soll: {sieger, zeit, tot:[Kennungen]}, tag}: derselbe Kampf noch einmal zum Ansehen. Er meldet nur
  // Sieger, Zeit und Tote zurück, nie Daten, Prämie oder Lernen; Aufgeben und Anführerwechsel sind gesperrt. Statt der Abrechnung von 1.0 steht am Ende eine eigene Tafel.
- const mitschrift=a=>({seed:a.seed,kern:!!(a.wieder&&a.wieder.kern),stoss:!(a.wieder&&a.wieder.kern),auf:a.wieder&&a.wieder.auf,spur:window.TH5SPUR}),
+ // TH5b: auch eine Wiederholung von „nur Ergebnis“ lässt den Fußstoß im Rechenschritt laufen, wie der Kampfkern jetzt (Notausschalter ?th5b=0)
+ const TH5B=!/[?&]th5b=0(?![0-9])/.test(location.search),mitschrift=a=>({seed:a.seed,kern:!!(a.wieder&&a.wieder.kern),stoss:TH5B||!(a.wieder&&a.wieder.kern),auf:a.wieder&&a.wieder.auf,spur:window.TH5SPUR}),
   mitgeschrieben=()=>{const A=window.AT3MITSCHRIFT&&window.AT3MITSCHRIFT.akt();return A?{auf:A.auf,fuehrer:A.fuehrer}:null;};
  function wiederAn(a){if(!a.wieder)return;document.body.classList.add('at3-wieder');const b=document.createElement('div');b.id='kfWieder';b.textContent='Replay · Day '+(a.wieder.tag|0);document.body.appendChild(b);
   window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-action="profilemenu"],[data-action="surrender"],[data-al="swap"]');if(t){e.preventDefault();e.stopImmediatePropagation();}},true);

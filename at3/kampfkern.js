@@ -20,6 +20,8 @@ KK.lade=function(laufe){DATEIEN.forEach(function(n){if(n==='world'){var S=G.MG.s
  // Körperteile, Brüche, innere Verletzungen, Behandlung, Moral, Alter). AT3 nutzt ihn unverändert für die tägliche Heilung (KK.heile).
  if(n==='data')KK.tagRoh=G.MG.advanceDay;});};
 // TH5: Diese vier Dateien rechnen nur im Kampffenster mit. Ein eigener Kampfkern mit ?probe=1 (kampfarchiv.js) rechnet damit einen angesehenen Kampf ohne Bild nach.
+// TH5b: Der Fußstoß nach dem Schnitt von hinten läuft auch bei „nur Ergebnis“ im Rechenschritt (kampfmitschrift.js, Schalter stoss). Notausschalter ?th5b=0: Mann bleibt wie vorher stehen.
+KK.th5b=!/[?&]th5b=0(?![0-9])/.test(G.location&&G.location.search||'');
 KK.PROBE=['reach-ai','hit-contact','block-contact','gangarten'];KK.PROBE_LOEWE=['gladiator-boden','katze-boden'];
 var v='';if(imWorker){G.window=G;v=(G.location.search.match(/[?&]v=([^&]*)/)||[])[1]||'';KK.lade(function(n){importScripts('../'+n+'.js?v='+v);});
  if(/[?&]probe=1/.test(G.location.search)){KK.PROBE.forEach(function(n){importScripts('../'+n+'.js?v='+v);});KK.wieFenster=true;}}
@@ -39,9 +41,11 @@ function vorbereiten(){
  var M=G.MG,S=M.s;S.started=true;S.lion={stage:'done',recruits:[],base:[]};S.medic={stage:'skip'};M.persist=function(){return true;};
  G.AN.headless=true;G.HahnArena.headless=true;G.Beasts.fx=false;
  // Die Kopie, die AN.headlessRun baut, abgreifen, um die Kämpferdaten nach dem Kampf zurückzugeben (1.0 bleibt unverändert, nur umhüllt)
- var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var MS=KK.mitSeed!=null&&G.AT3MITSCHRIFT,w=arguments,b=MS?MS.bau(G.MG,KK.mitSeed,function(){return bau.apply(G.AN,w);}):bau.apply(this,w);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;if(MS)MS.start(G.MG,b,{seed:KK.mitSeed,stoss:KK.wieFenster,auf:KK.mitAuf,spur:KK.spur});return b;};
+ var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var MS=KK.mitSeed!=null&&G.AT3MITSCHRIFT,w=arguments,b=MS?MS.bau(G.MG,KK.mitSeed,function(){return bau.apply(G.AN,w);}):bau.apply(this,w);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;if(MS)MS.start(G.MG,b,{seed:KK.mitSeed,stoss:KK.wieFenster||KK.th5b,auf:KK.mitAuf,spur:KK.spur});else if(KK.mitSeed!=null&&KK.th5b)KK.stossKampf=b;return b;};
  if(!G.AT3TOETER&&imWorker)importScripts('kampftoeter.js?v='+v);if(G.AT3TOETER)G.AT3TOETER.an(M);      // WS4: Töter und Waffe je Totem (in Node lädt der Test die Datei vorher)
  if(!G.AT3MITSCHRIFT&&imWorker&&!/[?&]th5=0(?![0-9])/.test(G.location.search))importScripts('kampfmitschrift.js?v='+v);
+ // TH5b: ohne Mitschrift (?th5=0) läuft der Fußstoß nach dem Schnitt von hinten hier im Rechenschritt weiter (sonst bleibt der Mann bis zum Kampfende stehen); nur „nur Ergebnis“ und Arena, nicht Training
+ if(!G.AT3MITSCHRIFT&&KK.th5b&&typeof M.fixedStep==='function'&&!M.fixedStep.th5b){var fsAlt=M.fixedStep;M.fixedStep=function(dt){var b=S.battle,t=b&&b.time,r=fsAlt.apply(this,arguments);if(b&&b===KK.stossKampf&&S.battle===b&&!b.result&&b.time!==t&&M.stepFinishPush)M.stepFinishPush(dt);return r;};M.fixedStep.th5b=1;}
  if(!G.AT3CHRONIK&&imWorker)importScripts('kampfchronik.js?v='+v);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);      // TH2: Taten je Kämpfer (nach WS4)
  KK.bereit=true;}
 
@@ -585,7 +589,7 @@ KK.nahbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||D
 // Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
 KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/kampfmitschrift','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
  return Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();}).then(function(t){t=t.replace(/\bBUILD='[^']*'/g,'');var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;});})).then(function(H){
-  var t=H.join(',')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
+  var t=H.join(',')+(KK.th5b?'':'|th5b0')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
 
 if(imWorker){
  G.onmessage=function(e){var d=e.data;if(d.art==='stand'){KK.stand().then(function(x){G.postMessage({nr:d.nr,ergebnis:x});},function(err){G.postMessage({nr:d.nr,fehler:String(err&&err.message||err)});});return;}
