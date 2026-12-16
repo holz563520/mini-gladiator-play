@@ -6,7 +6,7 @@
 // es wird nichts auf den Hauptkern verlagert. Benutzt vom Spiel (spiel.js, erst nach dem ersten Bild geladen) und von der Kernprobe im Master-Editor.
 (function(){
 'use strict';
-var V='002afa9d', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
+var V='e506c5d8', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,''), KOPF=16;
 // Zahl der Helferkerne: gemeldete Kerne minus Hauptkern und Weltkern, höchstens 4 (Startwert, MK1 misst nach), bei 2 oder weniger Kernen keiner.
 function helferZahl(kerne){kerne=kerne|0;return kerne<=2?0:Math.min(4,kerne-2)}
 
@@ -31,6 +31,8 @@ function starten(opt){opt=opt||{};
   glaDaten:function(wo){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'glaDaten',id:id,wo:wo})})},      // G9c1
   lagerDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'lagerDaten',id:id})})},      // LB3
   marktBesucher:function(){return new Promise(function(ok){if(!welt)return ok([]);var id=++frage;wartend[id]=function(d){ok(d.besucher)};welt.postMessage({art:'marktBesucher',id:id})})},      // MV1
+  fuhren:function(){return new Promise(function(ok){if(!welt)return ok([]);var id=++frage;wartend[id]=function(d){ok(d.fuhren||[1,2,3,4,5].map(function(n){return{nr:n,stand:0,art:'',ort:-1,ortName:'',ladung:[],zieher:null,ab:0,an:0,zurueck:0,gold:0,grund:'',tot:0,voll:0,platz:-1,kenn:0}}))};welt.postMessage({art:'fuhren',id:id})})},      // MV2: die fünf Karren
+  fuhrZiele:function(){return new Promise(function(ok){if(!welt)return ok({ziele:[],grenzen:null});var id=++frage;wartend[id]=function(d){ok({ziele:d.ziele,grenzen:d.grenzen})};welt.postMessage({art:'fuhrZiele',id:id})})},      // MV2: Orte, zu denen ein Karren fahren kann
   waffenstandDaten:function(o){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'waffenstandDaten',id:id,o:o||{}})})},      // WK1
   schmiedDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'schmiedDaten',id:id})})},      // WS2
   berichtDaten:function(){return new Promise(function(ok){if(!welt)return ok(null);var id=++frage;wartend[id]=function(d){ok(d.daten)};welt.postMessage({art:'berichtDaten',id:id})})},      // LB2
@@ -58,6 +60,9 @@ function starten(opt){opt=opt||{};
   ortskernWeg:function(){if(welt)welt.postMessage({art:'ortskernWeg'})},
   testAusfall:function(wo){var w=wo==='helfer'?hs[0]:welt;if(w)w.postMessage({art:'testAusfall'})},
   ende:function(){tot=true;Z.laeuft=false;aufraeumen()}};
+ // MV2: Steht ein Karren am Ziel, handelt der Marktkern für ihn (fuhren.js bedienen, erst dann geladen)
+ var fuLad=0,fuM=null;function fuhrBedienen(m){fuM=m;var F=window.AT3FUHREN;if(F){F.bedienen(m,H);return}if(!m||!m.frage.length||fuLad)return;fuLad=1;var s=document.createElement('script');s.src=BASIS+'fuhren.js?v='+V;
+  s.onload=function(){if(window.AT3FUHREN)window.AT3FUHREN.bedienen(fuM,H)};s.onerror=function(){setTimeout(function(){fuLad=0;fuhrBedienen(fuM)},5000)};document.head.appendChild(s)}
  if(typeof Worker==='undefined'||typeof MessageChannel==='undefined'){setTimeout(function(){ausfall('no background cores')},0);return H}
  try{
   var n=opt.helfer==null?helferZahl(navigator.hardwareConcurrency||1):opt.helfer, ports=[];
@@ -84,6 +89,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='komplettbau'){if(opt.beiKomplett)try{opt.beiKomplett(d)}catch(x){}}   // N12e1: Komplettbau, nur bei Änderung
    else if(d.art==='gladiatoren'){if(opt.beiGladiatoren)try{opt.beiGladiatoren(d)}catch(x){}}   // G9c1: Gladiatoren und Sklavenmarkt, nur bei Änderung
    else if(d.art==='waffenstand'){Z.waffenstand=d.meld;try{window.dispatchEvent(new CustomEvent('at3:waffenstand',{detail:d.meld}))}catch(x){}}   // WK1: Waffenstand, nur bei Änderung
+   else if(d.art==='fuhren'){Z.fuhren=d.meld;fuhrBedienen(d.meld);try{window.dispatchEvent(new CustomEvent('at3:fuhren',{detail:d.meld}))}catch(x){}}   // MV2: Karren, nur bei Änderung
    else if(d.art==='schmied'){Z.schmied=d.meld;try{window.dispatchEvent(new CustomEvent('at3:schmied',{detail:d.meld}))}catch(x){}}   // WS2: Schmied, nur bei Änderung (zustand.schmied)
    else if(d.art==='tagesbericht'){try{window.dispatchEvent(new CustomEvent('at3:tagesbericht',{detail:d.bericht}))}catch(x){}}   // LB2: Tagesbericht (ludus/bericht.js), einmal je Spieltag
    else if(d.art==='strassenRang'){if(opt.beiStrassenRang)try{opt.beiStrassenRang(d)}catch(x){}}   // N15d3: geänderte Straßenränge (an die Karte)
@@ -97,7 +103,7 @@ function starten(opt){opt=opt||{};
    else if(d.art==='rw'){if(opt.beiRw)try{opt.beiRw(d)}catch(x){}if(d.bild&&welt)welt.postMessage({art:'rwBild',buf:d.bild},[d.bild.buffer])}
    else if(d.art==='ws'||d.art==='wsErde'||d.art==='wsStueck'){if(opt.beiWs)try{opt.beiWs(d)}catch(x){}}
    else if(d.art==='standFehler'){ausfall('save not readable: '+d.grund)}
-   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='waffenstandDaten'||d.art==='marktBesucher'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
+   else if(d.art==='abdruck'||d.art==='laufFertig'||d.art==='rwStand'||d.art==='stand'||d.art==='bauPruefen'||d.art==='gelPruefen'||d.art==='bruPruefen'||d.art==='glaDaten'||d.art==='lagerDaten'||d.art==='berichtDaten'||d.art==='schmiedDaten'||d.art==='waffenstandDaten'||d.art==='marktBesucher'||d.art==='fuhrenAntwort'||d.art==='fuhrZiele'||d.art==='reiseInfo'||d.art==='strasseInfo'||d.art==='leute'||d.art==='tierProfil'||d.art==='reiseOrt'||d.art==='verkehr'||d.art==='verkehrInfo'||d.art==='pfadsinn'||d.art==='lastpark'||d.art==='komplett'||d.art==='masterpark'||d.art==='einzel'||d.art==='anschluss'||d.art==='versetzPruefen'||d.art==='einflussRand'){var ok=wartend[d.id];delete wartend[d.id];if(ok)ok(d)}};
   welt.postMessage({art:'start',seed:(opt.seed==null?1:opt.seed)>>>0,stand:opt.stand||null,ports:ports,ortsPort:!!opt.ortsPort},ports);   // N7a4a2: ortsPort = Kanal zum Ortskern kommt von der Karte
   document.addEventListener('visibilitychange',sicht);sicht();
  }catch(e){setTimeout(function(){ausfall('no background cores')},0)}

@@ -30,6 +30,7 @@ function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.expor
 function WG(){return root.AT3WG||(typeof module!=='undefined'&&module.exports?require('./weltgen.js'):null)}
 function AR(){return root.AT3ARENA||(typeof module!=='undefined'&&module.exports?require('./arena.js'):null)}
 function HZ(){var h=root.AT3HATZZUG||(typeof module!=='undefined'&&module.exports?require('./hatzzug.js'):null);return h&&!h.AUS?h:null}      // N10c2b1: Meute läuft hin
+function FUH(){return root.AT3FUHREN||(typeof module!=='undefined'&&module.exports?require('./fuhren.js'):null)}      // MV2: Zieher der Karren sind fort
 function ANG(){var a=root.AT3ANGRIFFZUG||(typeof module!=='undefined'&&module.exports?require('./angriffzug.js'):null);return a&&!a.AUS?a:null}      // N10b2: Angriff im Spiel
 function TU(){if(root.AT3PARKTURNIER)return root.AT3PARKTURNIER;if(typeof module!=='undefined'&&module.exports)return require('./parkturnier.js');if(typeof root.importScripts==='function'){try{root.importScripts('parkturnier.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3PARKTURNIER||null}      // N18c4
 function FA(){if(root.AT3FREMDARENA)return root.AT3FREMDARENA;if(typeof module!=='undefined'&&module.exports)return require('./fremdarena.js');if(typeof root.importScripts==='function'){try{root.importScripts('fremdarena.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3FREMDARENA||null}      // N18c5a: Antreten in fremden Arenen
@@ -160,7 +161,7 @@ var KLASSEN=['Soldat','Fernkämpfer','Assassine'],KL_AUS=/[?&](ug5a|ug)=0\b/.tes
 // Gesperrt, solange Kampf oder Heilung mit einer Kopie rechnen: ihr Ergebnis würde die neue Klasse überschreiben oder verfallen
 function klasse(z,a,w){var p=a.per[w.pid],T=a.ar&&a.ar.termin,n=0,grund='';
  if(KL_AUS)grund='off';else if(!p||!p.g||p.g.dead)grund='gone';else if((p.g.role||'Soldat')===w.klasse)grund='same';
- else if((ANG()&&ANG().weg(z,w.pid))||(FA()&&FA().weg(z,w.pid))||(z.prk&&z.prk.tu&&TU()&&TU().weg(z,w.pid)))grund='away';
+ else if((ANG()&&ANG().weg(z,w.pid))||(FA()&&FA().weg(z,w.pid))||(z.prk&&z.prk.tu&&TU()&&TU().weg(z,w.pid))||(z.fu&&FUH()&&FUH().weg(z,w.pid)))grund='away';
  else if(T&&T.ids.indexOf(w.pid)>=0&&z.tick>=T.tag*TAG+TAG/2-KL_VOR)grund='fight';
  else if(a.hl>=0&&a.hl<tag(z)&&z.tick%TAG<KL_MORGEN)grund='medicus';
  else if((n=p.g.enemyGear?RUE()?RUE().ablegen(z,a,w.pid,w.klasse):-1:0)<0)grund='no_armoury';
@@ -259,14 +260,14 @@ function aufraeumen(z){var a=z.gla,g=z.per;if(!a||!g)return;var da={};for(var i=
 // ── An das Spiel: kleine Übersicht (keine vollen 1.0-Daten), nur bei einer Änderung (zaehler) ──
 function kurz(r){var g=r.g,s=g.stats||{},w=function(x){return x==null?null:Math.round(x)};return{ks:r.ks,tb:TR_AUS?undefined:r.tb,      /* UG2b: Klasse und Schwächen vom Tagesanfang, Trainingsbefehl (kellerplan.js person) */name:g.name,alter:g.age|0,groesse:g.height|0,gewicht:g.weight|0,
  klasse:g.role||'Soldat',talent:w(g.potential),wuchs:g.stature||'',her:r.her,geb:r.geb,hp:r.hp==null?100:r.hp,ruht:r.ruht|0,gv:r.gv|0,werte:{str:w(s.strength),sta:w(s.stamina),agi:w(s.agility),dex:w(s.dexterity)}}}
-function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
+function meld(z){var a=z.gla;if(!a)return null;aufraeumen(z);var per={};for(var id in a.per){per[id]=kurz(a.per[id]);if(z.fu&&FUH()&&FUH().weg(z,id))per[id].fuhre=FUH().karreVon(z,+id);      /* MV2: Nummer des Karrens, den er zieht */if(a.per[id].vz&&VZM())VZM().kurz(z,a.per[id],per[id]);if(a.rue&&RUE())per[id].rue=RUE().kurz(a.per[id].g)}
  return{wf:WF()?WF().kurz(z):null,zaehler:a.zaehler,platz:a.platz,markt:[a.mx,a.my],ludus:ludMeld(z),      /* LB7a */medicus:a.md?a.md.slice():null,bauhuette:a.bh?a.bh.slice():null,zwinger:a.zg&&!ZG_AUS?{x:a.zg[0],y:a.zg[1],tor:zgTor(a)}:null,zw:z.dwi&&z.dwi.zw?z.dwi.zw.map(function(e){return e.slice()}):null,wseed:z.wg?z.wg.seed>>>0:0,ang:ANG()?ANG().kurz(z):null,fa:FA()?FA().kurz(z):null,tu:z.prk&&TU()?TU().kurz(z):null,      /* N18c4 */hz:HZ()?HZ().kurz(z):null,tag:a.tag,heute:tag(z),preis:PREIS,gold:z.bau?z.bau.gold:BAU().START_GOLD,
   lot:a.tag===tag(z)?a.lot.concat((a.zl||[]).map(function(e){return e&&e.r})).map(function(r){return r?kurz(r):null}):[],zellen:(a.zl||[]).map(function(e){return e?{name:e.r.g.name,alter:e.r.g.age|0,ort:e.r.her?e.r.her.name:'',bis:e.bis}:null}),braucht:braucht(z),heil:heil(z),per:per,meld:a.meld.slice(),kl:a.klq||null,tr:a.trq||null,orte:a.orte.map(function(o){return{ortId:o[0],art:ART[o[1]],name:o[4]}}),arena:AR().kurz(z),rue:a.rue&&RUE()?RUE().meld(z,a):null,wk:z.wk&&WAF()?WAF().meld(z):null}}
 // Volle 1.0-Daten einer Person oder eines Kandidaten (G9c2 Karte, G9d Kampf); nur auf Nachfrage
 function daten(z,wo){var a=z.gla;if(!a)return null;if(wo.waffen)return z.wk&&WAF()&&!WAF().AUS?WAF().liste(z):null;      /* WS0 */if(wo.kammer)return KAM()&&!KAM().AUS&&WAF()&&!WAF().AUS?KAM().daten(z,wo.kammer):null;      /* WK0 */if(wo.angriff)return ANG()?ANG().daten(z,String(wo.angriff)):null;if(wo.fremd)return FA()?FA().daten(z,String(wo.fremd)):null;if(wo.turnier)return TU()?TU().daten(z,String(wo.turnier)):null;      /* N18c4 */if(wo.hatz)return HZ()?HZ().daten(z,String(wo.hatz)):null;if(wo.fang)return HF()?HF().daten(z):null;if(wo.wf)return WF()?WF().daten(z):null;if(wo.bm)return BMS()?BMS().daten(z):null;      // T3c
       // T3a
       // N10c2b2c      // N10c2b1      // N10b2: Kampf eines fälligen Trupps
- if(wo.arena){var DA=AR().daten(z);if(DA)DA.kader=DA.kader.filter(function(k){return !(a.ang&&ANG()&&ANG().weg(z,k.pid))&&!(a.fa&&FA()&&FA().weg(z,k.pid))});return DA}      // N18c5a: auch ohne Angriff      // G9d2: Kampffenster
+ if(wo.arena){var DA=AR().daten(z);if(DA)DA.kader=DA.kader.filter(function(k){return !(a.ang&&ANG()&&ANG().weg(z,k.pid))&&!(a.fa&&FA()&&FA().weg(z,k.pid))&&!(z.fu&&FUH()&&FUH().weg(z,k.pid))});return DA}      // N18c5a: auch ohne Angriff      // G9d2: Kampffenster
  if(wo.heil){var L=[];for(var id in a.per){var q=a.per[id];if(q&&q.g&&!q.g.dead)L.push({pid:+id,gv:q.gv|0,g:q.g})}return JSON.parse(JSON.stringify({tag:tag(z),liste:L}))}      // G9d3: alle Lebenden zur Heilung
  if(wo.figur){var F=[];wo.figur.forEach(function(id){var q=a.per[id];if(q&&q.g)F.push({pid:+id,gv:q.gv|0,g:a.rue&&RUE()?RUE().ohne(q.g):q.g})});return JSON.parse(JSON.stringify(F))}      // F1b: Aussehen für die Kartenblätter
  var r=wo.person!=null?a.per[wo.person]:a.tag===tag(z)?(wo.i>=LOT?(a.zl&&a.zl[wo.i-LOT]||{}).r:a.lot[wo.i]):null;return r?JSON.parse(JSON.stringify(r)):null}

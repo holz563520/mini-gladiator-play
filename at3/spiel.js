@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='002afa9d', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='e506c5d8', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -258,6 +258,8 @@ function verkehrKarte(v){if(v.platz<0&&(v.m&(1<<27)))return truppKarte(v);   // 
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('sold.witz.'+a.art))+'</span>')}
   else if(a.gladiatoren){L.push('<b>'+esc(t('verkehr.glad',{n:(a.namen||[]).length}))+'</b>');L.push(esc(t('verkehr.gladhin',{von:a.vonName,nach:a.nachName}))+' '+esc(wann));L.push('<span class="leise">'+esc((a.namen||[]).join(', '))+'</span>')}      // N18c2a: eigene Gladiatoren zwischen den Parks
   else if(a.fracht){L.push('<b>'+esc(t('verkehr.fracht',{t:a.t|0,w:a.w|0}))+'</b>');L.push(esc(t('verkehr.frachthin',{von:a.vonName,nach:a.nachName}))+' '+esc(wann))}      // N18c3: eigene Tiere und Waren zwischen den Parks
+  else if(a.fuhre){var fz=a.fuhre.zieher.namen;L.push('<b>'+esc(t('verkehr.fuhre',{nr:a.fuhre.nr}))+'</b>');L.push(esc(t(a.rueck?'verkehr.fuhreheim':'verkehr.fuhrehin',{von:a.vonName,nach:a.nachName}))+' '+esc(wann));   // MV2: eigener Karren
+   L.push(esc(a.fuhre.ladung.length?t(a.fuhre.ladung[0].wunsch?'verkehr.fuhrewunsch':'verkehr.fuhreladung',{waren:a.fuhre.ladung.slice(0,6).map(function(w){return w.stueck?w.name||w.def:w.m+' '+w.name}).join(', ')+(a.fuhre.ladung.length>6?' …':'')}):t('verkehr.fuhreleer')));L.push('<span class="leise">'+esc(fz.length?t('verkehr.fuhrezieher',{namen:fz.join(', ')}):t('verkehr.fuhretot'))+'</span>')}
   else if(a.probe){L.push('<b>'+esc(t('verkehr.p.'+a.p))+'</b>');L.push(esc(t('verkehr.hin2',{nach:a.nachName,von:a.vonName}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('verkehr.probe'))+'</span>')}
   else{L.push('<b>'+esc(t('verkehr.titel',{wer:a.schiff&&!/[?&]b12=0/.test(location.search)?t('schiff.wer.'+(a.p===3?'h':'p')):t('verkehr.p.'+a.p),heim:a.heimName}))+'</b>');   // B12: auf See Händler bzw. Fahrgast
    L.push(esc(t(a.rueck?'verkehr.heim':'verkehr.hin',{nach:a.nachName,von:a.vonName,grund:t('reise.grund.'+a.grund)}))+' '+esc(wann));L.push('<span class="leise">'+esc(t('reise.witz.'+a.grund))+'</span>')}
@@ -1116,6 +1118,7 @@ function ludus4Laden(){if(/[?&]ludus4=0\b/.test(location.search))return;skript('
 var SL2_AUS=/[?&]sl2=0\b/.test(location.search);
 function l4Lage(){var G=GLAD,per=G&&G.per||{},n=0,weg={},w=0,id;for(id in per)if(per[id])n++;
  [G&&G.ang,G&&G.fa].forEach(function(A){(A&&A.zug||[]).forEach(function(z){(z.ids||[]).forEach(function(i){if(per[i]&&!weg[i]){weg[i]=1;w++}})})});
+ for(id in per)if(per[id]&&per[id].fuhre&&!weg[id]){weg[id]=1;w++}      // MV2: zieht gerade einen Karren
  var fa=G&&G.fa&&!G.fa.aus?{zug:(G.fa.zug||[]).length,max:G.fa.maxz|0}:null;
  return{karte:!!(KARTE&&KERN&&!SL2_AUS),glad:n,frei:Math.max(0,n-w),weg:w,hunde:G&&G.zw?G.zw.length:null,fa:fa,
   aus:{'raid-caravan':ZIEL_AUS||!(KARTE&&KARTE.verkehrListe&&KARTE.verkehrGeht),'raid-outpost':ZIEL_AUS,'raid-house':DWI_AUS||LEUTE_AUS,'catch-dogs':FANG_AUS,'set-traps':WF_AUS,'hunt-beasts':BM_AUS,

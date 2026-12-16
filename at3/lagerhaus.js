@@ -33,11 +33,15 @@ function befehl(z,art,w){if(AUS||!z||!ARTEN[art]||!ARTEN[art](w))return 'bad';va
   z.bau.gold=(z.bau.gold|0)+g;if(z.bau.zaehler!=null)z.bau.zaehler++;x2[0]-=n;x2[1]=Math.max(0,x2[1]-g);if(x2[0]<=0)delete L2.w[w.id];logDazu(L2,[t,'vk',w.id,n,g,x2[2]]);
   return ''}
  return 'bad'}
+// MV2 (fuhren.js): Ware auf einen Karren (abgang → [Wert, Name], vorher geprüft) und wieder herein (zugang: alles oder nichts, 0 = kein Platz). Wert wandert anteilig mit.
+// Protokoll: 'los' auf den Karren, 'zur' unverkauft zurück, 'her' unterwegs eingekauft. Gilt auch bei ?lb3=0, damit nichts verloren geht
+function abgang(z,id,n){var x=z.lag.w[id],g=n===x[0]?x[1]:Math.floor(x[1]*n/x[0]),R=[g,x[2]];x[0]-=n;x[1]-=g;if(x[0]<=0)delete z.lag.w[id];logDazu(z.lag,[tagVon(z),'los',id,n,g,x[2]]);return R}
+function zugang(z,id,name,n,g,art){var L=z.lag||(z.lag=neu()),x=L.w[id];if(!x&&Object.keys(L.w).length>=MAXW||x&&(x[0]+n>MAXM||x[1]+g>MAXG))return 0;if(!x)x=L.w[id]=[0,0,name];x[0]+=n;x[1]+=g;logDazu(L,[tagVon(z),art,id,n,g,x[2]]);return n}
 function stand(L){return{w:JSON.parse(JSON.stringify(L.w)),log:L.log.map(function(e){return e.slice()}),q:L.q.slice()}}
 // alter oder kaputter Teil fällt allein weg, der Rest bleibt (Spielstände schützen)
 function ausStand(d){if(!d||typeof d!=='object')return null;var L=neu(),k;
  if(d.w&&typeof d.w==='object')for(k in d.w){var x=d.w[k];if(Object.keys(L.w).length<MAXW&&txt(k,40)&&Array.isArray(x)&&ganz(x[0],1,MAXM)&&ganz(x[1],0,MAXG))L.w[k]=[x[0],x[1],txt(x[2],40)?x[2]:k]}
- if(Array.isArray(d.log))d.log.slice(-MAXLOG).forEach(function(e){if(Array.isArray(e)&&e.length===6&&ganz(e[0],0,1e9)&&(e[1]==='ein'||e[1]==='vk')&&txt(e[2],40)&&ganz(e[3],0,MAXM)&&ganz(e[4],0,MAXG))L.log.push([e[0],e[1],e[2],e[3],e[4],txt(e[5],40)?e[5]:e[2]])});
+ if(Array.isArray(d.log))d.log.slice(-MAXLOG).forEach(function(e){if(Array.isArray(e)&&e.length===6&&ganz(e[0],0,1e9)&&(e[1]==='ein'||e[1]==='vk'||e[1]==='los'||e[1]==='zur'||e[1]==='her')&&txt(e[2],40)&&ganz(e[3],0,MAXM)&&ganz(e[4],0,MAXG))L.log.push([e[0],e[1],e[2],e[3],e[4],txt(e[5],40)?e[5]:e[2]])});
  if(Array.isArray(d.q))d.q.slice(-MAXQ).forEach(function(q){if(txt(q,40))L.q.push(q)});
  return L}
 // für die Ansicht und den Tagesbericht (LB2): alle Waren, Wert je Stück, Buchungen
@@ -104,7 +108,7 @@ if(D&&D.head&&!D.getElementById('lb3Css')){var cs=D.createElement('style');cs.id
  D.head.appendChild(cs)}
 if(D)textLaden();
 
-var N={AUS:AUS,TAG:TAG,ARTEN:ARTEN,neu:neu,befehl:befehl,stand:stand,ausStand:ausStand,daten:daten,neueWaren:neueWaren,raubDa:raubDa,verteilen:verteilen,huebsch:huebsch,
+var N={AUS:AUS,TAG:TAG,ARTEN:ARTEN,neu:neu,befehl:befehl,stand:stand,ausStand:ausStand,daten:daten,neueWaren:neueWaren,raubDa:raubDa,abgang:abgang,zugang:zugang,verteilen:verteilen,huebsch:huebsch,
  t:t,texte:function(j){if(j)TX=j;return TX},bereit:bereit,knoepfe:knoepfe,zweiKnoepfe:zweiKnoepfe,einlagern:einlagern,lotsText:lotsText,losKnopf:losKnopf,vorBefehl:vorBefehl,zeige:zeige,stat:stat};
 if(typeof module!=='undefined'&&module.exports)module.exports=N;else root.AT3LAGER=N;
 })(typeof window!=='undefined'?window:typeof self!=='undefined'?self:this);

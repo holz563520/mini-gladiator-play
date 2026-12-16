@@ -38,7 +38,7 @@ function laden(){if(LADEN)return LADEN;
  if(NODE){LADEN=LEU().bereit().then(function(r){D=require('./daten/marktreise.json');HJ=require('./daten/handel.json');LD=r});return LADEN}
  if(!root.AT3LEUTE&&root.importScripts)root.importScripts('stadtleute.js'+Q);
  var json=function(f){return root.fetch('daten/'+f+'.json'+Q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})};
- LADEN=Promise.all([json('marktreise'),json('handel'),LEU().bereit()]).then(function(r){D=r[0];HJ=r[1];LD=r[2]});return LADEN}
+ LADEN=Promise.all([json('marktreise'),json('handel'),LEU().bereit()]).then(function(r){D=r[0];HJ=r[1];LD=r[2]});LADEN.then(null,function(){LADEN=null});return LADEN}      // MV2: auch fuhren.js lädt hierüber, ein Fehler darf vorab nicht anhalten
 function setzeDaten(d){D=d.D||D;HJ=d.HJ||HJ;LD=d.LD||LD}
 // Gibt es echte Reisen in dieser Welt?
 function an(z){return !!(z.rei&&z.rei.gr&&z.wg&&z.wg.ans&&z.wg.ans.kopf&&z.gla&&z.gla.platz&&RS())}

@@ -26,6 +26,7 @@ function PRR(){return root.AT3PARKREISE||(typeof module!=='undefined'&&module.ex
 function FAR(){return root.AT3FREMDARENA||(typeof module!=='undefined'&&module.exports?require('./fremdarena.js'):null)}   // N18c5a: eigene Gladiatoren zur fremden Arena
 function PRF(){return root.AT3PARKFRACHT||(typeof module!=='undefined'&&module.exports?require('./parkfracht.js'):null)}   // N18c3: Tiere und Waren zwischen den Parks
 function MRM(){return root.AT3MARKTREISE||(typeof module!=='undefined'&&module.exports?require('./marktreise.js'):null)}   // MV1: Reisende zum Markt am Ludus (letzte Meile wie die Einkaufskarawanen)
+function FUM(){return root.AT3FUHREN||(typeof module!=='undefined'&&module.exports?require('./fuhren.js'):null)}   // MV2: Fuhren mit den eigenen Karren (EK_BIT, wer 1 oder 2)
 var EK_BIT=128, PARK='your arena', MARKTPLATZ='your market';   // N12b2b: Ziel in der Auskunft (Spiel nur Englisch; Name des Parks gibt es noch nicht)
 var SLV_L=false;function SLV(){if(root.AT3STRASSENLINIE)return root.AT3STRASSENLINIE;if(typeof module!=='undefined'&&module.exports){try{return require('./strassenlinie.js')}catch(x){return null}}   // LW1a: Straßenlauf als Linie
  if(!SLV_L&&typeof root.importScripts==='function'){SLV_L=true;try{root.importScripts('strassenlinie.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3STRASSENLINIE||null}
@@ -129,7 +130,7 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
     var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
     var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
     out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
- var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];if(z.mr&&MRM())EL=EL.concat(MRM().reisen(z));   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
+ var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];if(z.mr&&MRM())EL=EL.concat(MRM().reisen(z));if(z.fu&&FUM())EL=EL.concat(FUM().reisen(z));   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
  for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!((g.info[i]&EK_BIT)||S.markt(g,i))||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
   var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
   var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
@@ -145,7 +146,8 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  if(inf&64&&SO())e=SO().einheit(z,i);else if(inf&32&&RG())e=RG().zustand(z,i);
  var r=g.ro[i],von=g.pool[g.rOff[r]],nach=g.pool[g.rOff[r]+g.rN[r]-1];
  var a={platz:i,kenn:kenn,p:inf&3,tick:z.tick,ab:g.ab[i],an:g.an[i],von:von,nach:nach,vonName:name(z,von,C),nachName:name(z,nach,C),x:L?L.x:0,y:L?L.y:0,unterwegs:st===S.UNTERWEGS,schiff:aufSee(L)};   // B12: an Bord eines Schiffs
- if(inf&EK_BIT){a.einkauf=true;a.grund='supply';a.gi=1;a.heimName=a.vonName;a.nachName=PARK;a.rueck=false}   // N12b2b: Karawane des Verwalters, unterwegs zum Park
+ if((inf&EK_BIT)&&g.wer[i]>0){var fu=z.fu&&FUM()?FUM().verkehr(z,i,kenn):null;a.fuhre=fu;a.grund='cart';a.gi=1;a.rueck=g.wer[i]===2;a.heimName=MARKTPLATZ;if(a.rueck)a.nachName=MARKTPLATZ;else a.vonName=MARKTPLATZ;if(fu)a.an=a.rueck?fu.zurueck:fu.an}   // MV2: eigener Karren, kein Ziel für Überfälle (Regel 9)
+ else if(inf&EK_BIT){a.einkauf=true;a.grund='supply';a.gi=1;a.heimName=a.vonName;a.nachName=PARK;a.rueck=false}   // N12b2b: Karawane des Verwalters, unterwegs zum Park
  else if(!(inf&0xF0)&&PRR()&&(e=PRR().verkehr(z,i,kenn))){a.gladiatoren=true;a.grund='arena';a.gi=3;a.heimName=e.vonName||PARK;a.vonName=a.heimName;a.nachName=e.nachName||PARK;a.namen=e.namen;a.an=e.ankunft;a.rueck=false}   // N18c2a: eigene Gladiatoren zwischen den Parks (parkreise.js)
  else if(!(inf&0xF0)&&z.gla&&z.gla.fa&&FAR()&&(e=FAR().verkehr(z,i,kenn))){a.gladiatoren=true;a.fremd=true;a.grund='arena';a.gi=3;a.heimName=e.park||PARK;a.vonName=e.vonName||PARK;a.nachName=e.nachName||PARK;a.namen=e.namen;a.an=e.ankunft;a.rueck=!!e.rueck}   // N18c5a: eigene Gladiatoren zur fremden Arena (fremdarena.js)
  else if(!(inf&0xF0)&&PRF()&&(e=PRF().verkehr(z,i,kenn))){a.fracht=true;a.grund='arena';a.gi=3;a.heimName=e.vonName||PARK;a.vonName=a.heimName;a.nachName=e.nachName||PARK;a.t=e.t;a.w=e.w;a.an=e.ankunft;a.rueck=false}   // N18c3: eigene Tiere und Waren zwischen den Parks (parkfracht.js)

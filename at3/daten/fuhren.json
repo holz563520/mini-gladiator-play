@@ -1,0 +1,8 @@
+{
+ "format": "at3-fuhren",
+ "hinweis": "MV2 (16.12.2026): Fuhren mit den fünf Karren vor dem Ludus (fuhren.js). Alle Zahlen sind Vorschläge (Regel 11). 1 Spieltag = 12.000 Ticks, 500 = 1 Stunde. zieher = höchstens so viele Menschen je Karren; jeKopf = so viele Einheiten Ware zieht ein Mensch; waffe = so viele Einheiten wiegt ein Stück vom Waffenstand; laden = Ticks zum Beladen; aufenthalt = Ticks am Ziel; warten = so lange wartet der Karren am Ziel höchstens auf den Markt, dann kommt die Ware wieder mit; weit = weitester Weg in eine Richtung in Ticks; ziele = so viele Orte zeigt die Liste; waffenPct = Anteil vom Listenpreis für Waffen bei gewöhnlichem Markt, steigt und fällt mit dem Waffenpreis des Orts, höchstens waffenMax (der Schmied nimmt 90); verwaist = Verspätung, wenn alle Zieher tot sind; nie = wird nie eingekauft (lebende Tiere, Regel 24, und was auf keinen Karren passt).",
+ "zieher": 4, "jeKopf": 15, "waffe": 1,
+ "laden": 600, "aufenthalt": 1000, "warten": 6000, "weit": 24000, "ziele": 24,
+ "waffenPct": 45, "waffenMax": 85, "verwaist": 12000,
+ "nie": ["sheep", "cattle", "pigs", "chickens", "horses", "donkeys", "oxen", "dogs", "wild-beasts", "peacocks", "dormice", "ships", "columns", "chariots", "carts"]
+}

@@ -61,6 +61,7 @@ function platz(z,a,r){if(r.gross){if(!r.fern.length&&a.platz&&!(z.tick%200)){r.f
 // ── Kämpfer rufen und freigeben ──
 function ruft(z,id){var r=z.gla&&z.gla.ar,t=r&&r.termin;return !!t&&t.zu>=1&&t.ids.indexOf(id)>=0}
 function frei(z,ids){var P=PERS(),g=z.per;if(!g)return;for(var i=0;i<ids.length;i++){var c=P.finde(g,ids[i]);if(c&&c.auf===A_ARENA)P.los(g,c)}}
+function FUH(){return root.AT3FUHREN||(typeof module!=='undefined'&&module.exports?require('./fuhren.js'):null)}      // MV2: wer einen Karren zieht, kämpft nicht
 function rufen(z,r,t){var P=PERS(),g=z.per;if(!g)return;var da=0;
  for(var i=0;i<t.ids.length;i++){var c=P.finde(g,t.ids[i]);if(!c)continue;
   if(c.auf===A_ARENA){if(c.zust===P.Z_ARBEITET)da++;continue}
@@ -102,7 +103,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   if(!r.platz){melde(a,{tick:z.tick,arena:1,ok:0,grund:'no_arena'});return}
   if(t){melde(a,{tick:z.tick,arena:1,ok:0,grund:'busy'});return}
   if(z.ges&&z.ges.umzug){melde(a,{tick:z.tick,arena:1,ok:0,grund:'moving'});return}      // N12ga: Arena wird gerade versetzt (gestaltung.js)
-  var ids=[];w.ids.forEach(function(id){if(a.per[id]&&ids.indexOf(id)<0&&z.per&&PERS().finde(z.per,id))ids.push(id)});
+  var ids=[];w.ids.forEach(function(id){if(a.per[id]&&ids.indexOf(id)<0&&z.per&&PERS().finde(z.per,id)&&!(z.fu&&FUH()&&FUH().weg(z,id)))ids.push(id)});
   if(!ids.length){melde(a,{tick:z.tick,arena:1,ok:0,grund:'nobody'});return}
   r.termin={id:'a'+(r.n++),tag:d+1,ids:ids,offer:JSON.parse(JSON.stringify(w.offer)),auf:w.auf?JSON.parse(JSON.stringify(w.auf)):null,seed:w.seed>>>0,label:w.label,skulls:w.skulls,ort:w.ort?{name:w.ort.name,art:w.ort.art||'',ortId:ganz(w.ort.ortId,0,1e9)?w.ort.ortId:null}:null,zu:0};
   if(w.auf)r.auf=JSON.parse(JSON.stringify(w.auf));
