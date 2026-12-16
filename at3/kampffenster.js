@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='38836906';
+var BUILD='41b56643';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -83,7 +83,7 @@ var BUILD='38836906';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
@@ -94,9 +94,22 @@ var BUILD='38836906';
   if(!L.some(u=>u&&u.kind==='lion'))return;
   try{await hole('loewe-katze');const K=window.AT3LK,da={'tier-shots':'TIER_SHOTS','loewe-shots':'LOEWE_SHOTS'};for(const n of [...K.KERN,...K.BILD])if(!window[da[n]])await hole('../'+n);if(!K.start())throw Error('loewe-katze');window.Beasts.nahLoad=Promise.resolve();}catch(e){console.warn('L3b1',e);}}
 
+ // ---------- TH5 (TOTENHALLE_FAHRPLAN.md): fester Zufall und Wiederholung ----------
+ // a.wieder = {kern: war „nur Ergebnis“, auf: aufgegeben bei dieser Kampfzeit, fuehrer, soll: {sieger, zeit, tot:[Kennungen]}, tag}: derselbe Kampf noch einmal zum Ansehen. Er meldet nur
+ // Sieger, Zeit und Tote zurück, nie Daten, Prämie oder Lernen; Aufgeben und Anführerwechsel sind gesperrt. Statt der Abrechnung von 1.0 steht am Ende eine eigene Tafel.
+ const mitschrift=a=>({seed:a.seed,kern:!!(a.wieder&&a.wieder.kern),stoss:!(a.wieder&&a.wieder.kern),auf:a.wieder&&a.wieder.auf,spur:window.TH5SPUR}),
+  mitgeschrieben=()=>{const A=window.AT3MITSCHRIFT&&window.AT3MITSCHRIFT.akt();return A?{auf:A.auf,fuehrer:A.fuehrer}:null;};
+ function wiederAn(a){if(!a.wieder)return;document.body.classList.add('at3-wieder');const b=document.createElement('div');b.id='kfWieder';b.textContent='Replay · Day '+(a.wieder.tag|0);document.body.appendChild(b);
+  window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-action="profilemenu"],[data-action="surrender"],[data-al="swap"]');if(t){e.preventDefault();e.stopImmediatePropagation();}},true);
+  window.AN.listeners.push(o=>setTimeout(()=>wiederEnde(a,o),1200));}
+ function wiederEnde(a,o){if(document.getElementById('kfWiederEnde'))return;const s=a.wieder.soll||{},tot=o.units.filter(u=>u.dead).map(u=>String(u.key)).sort(),gleich=o.winner===s.sieger&&tot.join('|')===(s.tot||[]).slice().sort().join('|');
+  const d=document.createElement('div');d.id='kfWiederEnde';d.innerHTML='<div><b>'+(gleich?'That is how it went.':'That is not how it went.')+'</b><p>'+(gleich?'It went exactly like that the first time. Nobody learned anything.':'They rebuilt the arena since. You’ll have to take his word for it.')+
+   '</p><small>Nothing was paid, nobody was hurt. Again.</small><button type="button" id="kfGrab">Back to the grave ▸</button></div>';document.body.appendChild(d);
+  document.getElementById('kfGrab').onclick=()=>{if(gesendet)return;gesendet=true;melde({art:'ergebnis',ergebnis:{auftrag:a.id,wieder:1,gleich,sieger:o.winner,zeit:o.time,tot}});};}
+
  // ---------- Kampf genau wie arena-ui.js fight() (Kampfansicht des Spiels) ----------
  function starte(a){
-  const M=window.MG,S=M.s,AN=window.AN;auftrag=a;
+  const M=window.MG,S=M.s,AN=window.AN;auftrag=a;wiederAn(a);
   try{
    spec=JSON.parse(JSON.stringify(a.spec));
    // Die eigenen Gladiatoren sind der Kader dieses abgeschotteten Ludus (Kampfbericht und Lernen wie im Spiel)
@@ -107,7 +120,7 @@ var BUILD='38836906';
    try{window.HahnArena?.resetScene?.();}catch(e){}
    M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;for(const p of [...(M.fx||[]),...(M.shots||[])])p.active=false;
    window.AT3TOETER?.an(M);window.AT3CHRONIK?.an(M);      // WS4: Töter und Waffe je Totem · TH2: Taten je Kämpfer
-   spec.league=0;const b=AN.build(spec);b.league=0;S.battle=b;bid=b.id;kampf=b;
+   spec.league=0;const MS=window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>AN.build(spec)):AN.build(spec);b.league=0;S.battle=b;bid=b.id;kampf=b;window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));
    AN.listeners.push(o=>{if(S.battle===b||b.id===bid)aus=o;});
    document.getElementById('kfBoot')?.remove();t0=performance.now();
    M.ui.render();melde({art:'laeuft'});
@@ -124,7 +137,7 @@ var BUILD='38836906';
   for(const u of o.enemy||[])if(u.g)u.g.at3Herkunft={art:ort.art,ortId:ort.ortId,name:ort.name};}
  function hinweis(t){let h=document.getElementById('kfHinweis');if(!h){h=document.createElement('div');h.id='kfHinweis';document.body.appendChild(h);}h.textContent=t;clearTimeout(hinweis.z);hinweis.z=setTimeout(()=>h.remove(),9000);}
  function arena(a){
-  const M=window.MG,S=M.s,A=window.Aufstellung,UI=window.AufstellungUI,AN=window.AN;auftrag=a;modus=a.modus==='kampf'?'kampf':'wahl';
+  const M=window.MG,S=M.s,A=window.Aufstellung,UI=window.AufstellungUI,AN=window.AN;auftrag=a;modus=a.modus==='kampf'?'kampf':'wahl';wiederAn(a);
   try{
    if(!A||!UI)throw Error('Aufstellung aus 1.0 fehlt');
    const l=document.createElement('link');l.rel='stylesheet';l.href='../aufstellung.css?v='+V;document.head.appendChild(l);document.body.classList.add('at3-arena');
@@ -133,13 +146,13 @@ var BUILD='38836906';
    vorKampf=new Map(S.roster.map(g=>[String(g.id),g]));      // K0: 1.0 nimmt Tote nach dem Kampf aus dem Kader; ihre Daten (dead) kommen von hier
    S.aufstellung=JSON.parse(JSON.stringify((modus==='kampf'?a.termin&&a.termin.auf:a.auf)||{}));
    if(a.lern)for(const k of ['training','strength','endurance','weapons','archery'])if(a.lern[k])S.buildings[k]=Math.max(S.buildings[k]|0,1);      // B4: Training Yard, Armoury (1.0: +3 % Lerntempo)
-   S.gold=a.gold|0;S.day=(a.heute|0)+1;S.rng=(a.seed>>>0)||1;S.battle=null;
+   if(a.wieder&&a.wieder.fuehrer)S.arenaLeaderId=a.wieder.fuehrer;S.gold=a.gold|0;S.day=(a.heute|0)+1;S.rng=(a.seed>>>0)||1;S.battle=null;
    festOffer=modus==='kampf'?JSON.parse(JSON.stringify(a.termin.offer)):null;
    const orig=A.offers;A.offers=function(){if(festOffer)return [festOffer];const o=orig.apply(this,arguments);o.forEach(x=>herkunft(x,a.orte));offersZuletzt=o;return o;};
    const C=window.ArenaCareer;C.settle=g=>{praemie=Math.max(0,Math.round(+g||0));};C.record=w=>{gewonnen=w?1:0;};
    // G9d3: Bewertung des Kampfs (A.judge: Spektakel, Ruhmfaktor) für die Tickets abgreifen; 1.0 bleibt unverändert, nur umhüllt
    const tr0=A.tracker;A.tracker=function(){const T=tr0.apply(this,arguments),d0=T.done;T.done=function(){const r=d0.apply(this,arguments);if(modus==='kampf')bewertung=r;return r;};return T;};
-   const b0=AN.build;AN.build=function(){const b=b0.apply(this,arguments);if(modus==='kampf'&&!arenaBid){arenaBid=b.id;kampf=b;gestartet=true;t0=performance.now();
+   const b0=AN.build;AN.build=function(){const erst=modus==='kampf'&&!arenaBid;const w=arguments,MS=erst&&window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>b0.apply(AN,w)):b0.apply(this,w);if(erst){window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));arenaBid=b.id;kampf=b;gestartet=true;t0=performance.now();
      AN.listeners.push(o=>{aus=o;setTimeout(zurueckKnopf,1800);});document.getElementById('kfHinweis')?.remove();melde({art:'laeuft'});}return b;};
    document.getElementById('kfBoot')?.remove();
    UI.open();
@@ -158,19 +171,19 @@ var BUILD='38836906';
   if(act==='fight'&&modus==='wahl'){halt();const s=document.querySelector('#auf .a-offer.a-sel'),o=s?offersZuletzt[+s.dataset.offer]:null;if(!o)return;
    const st=JSON.parse(JSON.stringify(window.AufstellungUI.state||{}));
    melde({art:'termin',termin:{gids:(st.lineup||[]).map(x=>String(x.id)),offer:JSON.parse(JSON.stringify(o)),auf:st,label:o.label,skulls:o.skulls|0,ort:o.at3Ort||null}});}},true);
- function sendeArena(){if(gesendet||!aus)return;gesendet=true;const k=document.getElementById('kfZurueck');if(k){k.disabled=true;k.textContent='…';}
+ function sendeArena(){if(gesendet||!aus||auftrag.wieder)return;gesendet=true;const k=document.getElementById('kfZurueck');if(k){k.disabled=true;k.textContent='…';}
   const S=window.MG.s,ersetze=x=>{if(!x)return null;const t=JSON.stringify(x);return JSON.parse(arenaBid?t.split(JSON.stringify(arenaBid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
   const G=id=>S.roster.find(g=>String(g.id)===String(id))||(vorKampf&&vorKampf.get(String(id)))||null;      // K0: Tote aus dem gemerkten Kader
   const erg={auftrag:auftrag.id,arena:1,praemie,gewonnen,spekt:bewertung?+bewertung.spect||1:1,ruhmMul:bewertung?+bewertung.fameMul||1:1,auf:JSON.parse(JSON.stringify(S.aufstellung||{})),angesehen:true,dauerMs:Math.round(performance.now()-t0),
    sieger:aus.winner,zeit:aus.time,einheiten:aus.units.map(u=>({key:String(u.key),art:u.kind,name:u.name,team:u.team,tot:!!u.dead,unten:!!u.down,leben:u.health,verletzt:!!u.injured,schwer:!!u.severe,
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',g:u.team===0?ersetze(G(u.key)):null}))};
   if(window.AT3CHRONIK&&kampf)window.AT3CHRONIK.eintragen(window.MG,kampf,erg.einheiten);      // TH2
-  melde({art:'ergebnis',ergebnis:erg});}
- function zurueckKnopf(){if(document.getElementById('kfZurueck'))return;const k=document.createElement('button');k.id='kfZurueck';k.type='button';
+  melde({art:'ergebnis',ergebnis:Object.assign(erg,{mit:mitgeschrieben()})});}
+ function zurueckKnopf(){if(auftrag&&auftrag.wieder||document.getElementById('kfZurueck'))return;const k=document.createElement('button');k.id='kfZurueck';k.type='button';
   k.innerHTML='Back to the world ▸<small>Survivors carry their lessons home. The rest carry nothing.</small>';k.onclick=sende;document.body.appendChild(k);}
 
  // ---------- Ergebnis wie kampfkern.js KK.rechne, genau einmal ----------
- function sende(){if(modus){sendeArena();return;}if(gesendet||!auftrag)return;const o=aus||window.AN.last;if(!o){return;}gesendet=true;
+ function sende(){if(auftrag&&auftrag.wieder)return;if(modus){sendeArena();return;}if(gesendet||!auftrag)return;const o=aus||window.AN.last;if(!o){return;}gesendet=true;
   const k=document.getElementById('kfZurueck');if(k){k.disabled=true;k.textContent='…';}
   // 1.0 schreibt seine Kampfkennung (Uhrzeit + Zufall) in Wunden und Narben: durch die Auftragskennung ersetzen (wie der Kampfkern)
   const ersetze=x=>{if(!x)return null;const t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
@@ -181,5 +194,5 @@ var BUILD='38836906';
     verletzungen:u.injuries||[],kills:u.kills||0,ursache:u.cause||'',toeter:u.killer||'',verlust:u.loss,g:nachher[u.key]||null}))};
   if(window.AT3TOETER&&kampf)window.AT3TOETER.eintragen(window.MG,kampf,erg.einheiten);
   if(window.AT3CHRONIK&&kampf)window.AT3CHRONIK.eintragen(window.MG,kampf,erg.einheiten);      // TH2
-  melde({art:'ergebnis',ergebnis:erg});}
+  melde({art:'ergebnis',ergebnis:Object.assign(erg,{mit:mitgeschrieben()})});}
 })();

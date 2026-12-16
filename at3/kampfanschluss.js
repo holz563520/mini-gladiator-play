@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|th2|koennen)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|th2|th5|koennen)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
 // ---------- Kämpfer und Herkunft ----------
@@ -52,7 +52,14 @@ KA.starteKern=function(basis,v){
 function frage(art,feld,wert,basis,v){
  var k=KA.starteKern(basis,v),nr=++KA.nr;
  return k.bereit.then(function(){return new Promise(function(ok,nein){KA.warte[nr]={ok:ok,nein:nein};var m={art:art,nr:nr};m[feld]=wert;k.w.postMessage(m);});});}
-KA.rechne=function(auftrag,basis,v){return frage('kampf','auftrag',auftrag,basis,v);};
+// TH5 (TOTENHALLE_FAHRPLAN.md): Wer Kämpfe aufzeichnen will, setzt KA.merker(art 'kern'|'fenster', auftrag, ergebnis) (kampfarchiv.js). Nur mitlesen, nie warten, Fehler bleiben dort.
+function gemerkt(art,auftrag,p){return p.then(function(erg){if(KA.merker&&!auftrag.wieder)try{KA.merker(art,auftrag,erg);}catch(e){if(G.console)console.warn('TH5',e);}return erg;});}
+KA.rechne=function(auftrag,basis,v){return gemerkt('kern',auftrag,frage('kampf','auftrag',auftrag,basis,v));};
+KA.stand=function(basis,v){return frage('stand','wunsch',{},basis,v);};      // Prüfsumme über die Kampfdateien
+// Zweiter Kampfkern, der wie das Kampffenster rechnet (kampfkern.js ?probe=1): nur zum Nachrechnen angesehener Kämpfe, danach gleich wieder weg
+KA.probe=function(art,wert,basis,v){return new Promise(function(ok,nein){var w=new Worker((basis||'')+'kampfkern.js?v='+(v||'')+L3AUS()+'&probe=1');
+ w.onerror=function(e){w.terminate();nein(new Error('Probekern: '+(e.message||e)));};
+ w.onmessage=function(e){var d=e.data;if(d.bereit){var m={art:art,nr:1};m[art==='arena'?'wunsch':'auftrag']=wert;w.postMessage(m);return;}w.terminate();d.fehler?nein(new Error(d.fehler)):ok(d.ergebnis);};});};
 // G9b: Laborkämpfer im Kampfkern erzeugen lassen (1.0-Erzeugung, Hauptkern lädt nichts aus 1.0). wunsch siehe kampfkern.js KK.erzeuge
 KA.erzeuge=function(wunsch,basis,v){return frage('erzeuge','wunsch',wunsch,basis,v);};
 // G9c1: Kandidaten des Sklavenmarkts im Kampfkern würfeln (1.0 unverändert, wie trader.js stock). wunsch {seed, n}
@@ -60,7 +67,7 @@ KA.wuerfle=function(wunsch,basis,v){return frage('wuerfle','wunsch',wunsch,basis
 // G9c2: Kandidatenkarten (1.0 barracks info/analysis, buy-odds, Porträt). wunsch {lot:[g|null …]} → {karten, bilder}
 KA.karten=function(wunsch,basis,v){return frage('karten','wunsch',wunsch,basis,v);};
 // G9d3: Arenakampf „nur Ergebnis“ ohne Fenster (kampfkern.js KK.arena, wie der angesehene Kampf) und tägliche Heilung wie 1.0 (KK.heile)
-KA.arena=function(wunsch,basis,v){return frage('arena','wunsch',wunsch,basis,v);};
+KA.arena=function(wunsch,basis,v){return gemerkt('kern',wunsch,frage('arena','wunsch',wunsch,basis,v));};
 KA.heile=function(wunsch,basis,v){return frage('heile','wunsch',wunsch,basis,v);};
 // K0: Medicus wie 1.0 (kampfkern.js KK.behandle: Kosten je Stufe oder eine Behandlung)
 KA.behandle=function(wunsch,basis,v){return frage('behandle','wunsch',wunsch,basis,v);};
@@ -95,7 +102,7 @@ KA.fenster=function(auftrag,opt){
  if(!D)return Promise.reject(new Error('Kampffenster braucht einen Browser'));
  if(KA.offen)return Promise.reject(new Error('Es läuft schon ein Kampf'));
  if(!auftrag||!auftrag.id||(!auftrag.spec&&!auftrag.modus))return Promise.reject(new Error('Kampffenster ohne gültigen Auftrag'));
- return new Promise(function(ok,nein){
+ return gemerkt('fenster',auftrag,new Promise(function(ok,nein){
   var huelle=D.createElement('div'),rahmen=D.createElement('iframe'),zu=false,laeuft=false;
   huelle.id='at3Kampffenster';huelle.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#120c09';
   rahmen.title='Arena';rahmen.allow='autoplay';rahmen.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
@@ -107,14 +114,14 @@ KA.fenster=function(auftrag,opt){
   ab.onclick=function(){if(!laeuft)ende(nein,new Error('abgebrochen'));};
   function hoer(e){if(e.source!==rahmen.contentWindow)return;var d=e.data||{};if(!d.kf)return;
    if(d.art==='bereit')rahmen.contentWindow.postMessage({kf:1,art:'auftrag',auftrag:auftrag},G.location.origin);
-   else if(d.art==='laeuft'){laeuft=true;ab.remove();}
+   else if(d.art==='laeuft'){if(!auftrag.wieder){laeuft=true;ab.remove();}}      // TH5: eine Wiederholung darf man jederzeit verlassen, sie bucht nichts
    else if(d.art==='ergebnis'){if(!d.ergebnis||d.ergebnis.auftrag!==auftrag.id)return;ende(ok,d.ergebnis);}
    else if(d.art==='termin'){if(!laeuft&&d.termin)ende(ok,{termin:d.termin});}      // G9d2: Aufstellung gewählt → Termin (kein Kampf)
    else if(d.art==='abbruch')ende(nein,new Error(d.text||'abgebrochen'));
    else if(d.art==='fehler'&&!laeuft){/* Rahmen zeigt die Meldung mit Zurück-Knopf; ✕ bleibt */}}
   G.addEventListener('message',hoer);
   try{opt.pause&&opt.pause();}catch(e){}
-  huelle.appendChild(rahmen);if(!auftrag.modus)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen};});};
+  huelle.appendChild(rahmen);if(!auftrag.modus||auftrag.wieder)huelle.appendChild(ab);/* G9d2: die Arena hat den ◀-Knopf der 1.0-Aufstellung, kein ✕ darüber */D.body.appendChild(huelle);KA.offen={auftrag:auftrag.id,rahmen:rahmen};}));};
 
 // ---------- WS4 (WAFFEN_FAHRPLAN.md): Feld wk im Kampfergebnis ----------
 // wk = {kills:[{id, opfer, art}]}: id = Waffe eines eigenen Kämpfers (Team 0), opfer = Name des toten Gegners, art wie im Kampf (human, dog, lion …). Töter und Waffe kommen

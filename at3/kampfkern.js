@@ -19,7 +19,10 @@ KK.lade=function(laufe){DATEIEN.forEach(function(n){if(n==='world'){var S=G.MG.s
  // G9d3: der Tageswechsel aus data.js, bevor andere 1.0-Teile ihn umhüllen (Welt, Händler, Haushalt …). Er enthält die Heilung von 1.0 (Erschöpfung, Blut,
  // Körperteile, Brüche, innere Verletzungen, Behandlung, Moral, Alter). AT3 nutzt ihn unverändert für die tägliche Heilung (KK.heile).
  if(n==='data')KK.tagRoh=G.MG.advanceDay;});};
-var v='';if(imWorker){G.window=G;v=(G.location.search.match(/[?&]v=([^&]*)/)||[])[1]||'';KK.lade(function(n){importScripts('../'+n+'.js?v='+v);});}
+// TH5: Diese vier Dateien rechnen nur im Kampffenster mit. Ein eigener Kampfkern mit ?probe=1 (kampfarchiv.js) rechnet damit einen angesehenen Kampf ohne Bild nach.
+KK.PROBE=['reach-ai','hit-contact','block-contact','gangarten'];KK.PROBE_LOEWE=['gladiator-boden','katze-boden'];
+var v='';if(imWorker){G.window=G;v=(G.location.search.match(/[?&]v=([^&]*)/)||[])[1]||'';KK.lade(function(n){importScripts('../'+n+'.js?v='+v);});
+ if(/[?&]probe=1/.test(G.location.search)){KK.PROBE.forEach(function(n){importScripts('../'+n+'.js?v='+v);});KK.wieFenster=true;}}
 // G9b: Erzeugung der Laborkämpfer braucht zusätzlich arena-challenges.js aus 1.0 (Bausteine der Herausforderungen: Gladiator mit Ausrüstung nach
 // Stufe, Löwe nach Stärke, Kampfwert). Erst bei der ersten Erzeugung geladen; ändert an der Kampfrechnung nichts. In Node lädt der Test die Datei vorher.
 KK.ZUSATZ='arena-challenges';
@@ -27,7 +30,7 @@ KK.ZUSATZ='arena-challenges';
 // In Node lädt der Test über KK.ladeLoewe.
 KK.l3b=!/[?&]l3b?=0/.test(G.location&&G.location.search||'');
 function loewe(listen){if(!KK.l3b||!listen.some(function(l){return (l||[]).some(function(u){return u&&u.kind==='lion';});}))return;
- if(!G.AT3LK){if(KK.ladeLoewe)KK.ladeLoewe();else if(imWorker){importScripts('loewe-katze.js?v='+v);G.AT3LK.KERN.forEach(function(n){importScripts('../'+n+'.js?v='+v);});}else return;}
+ if(!G.AT3LK){if(KK.ladeLoewe)KK.ladeLoewe();else if(imWorker){importScripts('loewe-katze.js?v='+v);G.AT3LK.KERN.concat(KK.wieFenster?KK.PROBE_LOEWE:[]).forEach(function(n){importScripts('../'+n+'.js?v='+v);});}else return;}
  if(!G.AT3LK.start())throw new Error('loewe-katze.js: Katzendateien fehlen');}
 function zusatz(){if(!G.Challenges&&imWorker)importScripts('../'+KK.ZUSATZ+'.js?v='+v);if(!G.Challenges)throw new Error('arena-challenges.js fehlt');}
 
@@ -36,8 +39,9 @@ function vorbereiten(){
  var M=G.MG,S=M.s;S.started=true;S.lion={stage:'done',recruits:[],base:[]};S.medic={stage:'skip'};M.persist=function(){return true;};
  G.AN.headless=true;G.HahnArena.headless=true;G.Beasts.fx=false;
  // Die Kopie, die AN.headlessRun baut, abgreifen, um die Kämpferdaten nach dem Kampf zurückzugeben (1.0 bleibt unverändert, nur umhüllt)
- var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var b=bau.apply(this,arguments);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;return b;};
+ var bau=G.AN.build;G.AN.build=function(spec){KK.letzteSpec=spec;var MS=KK.mitSeed!=null&&G.AT3MITSCHRIFT,w=arguments,b=MS?MS.bau(G.MG,KK.mitSeed,function(){return bau.apply(G.AN,w);}):bau.apply(this,w);KK.letzteKennung=b&&b.id;KK.letzterKampf=b;if(MS)MS.start(G.MG,b,{seed:KK.mitSeed,stoss:KK.wieFenster,auf:KK.mitAuf,spur:KK.spur});return b;};
  if(!G.AT3TOETER&&imWorker)importScripts('kampftoeter.js?v='+v);if(G.AT3TOETER)G.AT3TOETER.an(M);      // WS4: Töter und Waffe je Totem (in Node lädt der Test die Datei vorher)
+ if(!G.AT3MITSCHRIFT&&imWorker&&!/[?&]th5=0(?![0-9])/.test(G.location.search))importScripts('kampfmitschrift.js?v='+v);
  if(!G.AT3CHRONIK&&imWorker)importScripts('kampfchronik.js?v='+v);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);      // TH2: Taten je Kämpfer (nach WS4)
  KK.bereit=true;}
 
@@ -52,7 +56,7 @@ KK.rechne=function(auftrag){
  // bekommt der Kampfkern für die Dauer eines Kampfs einen Math.random aus dem Seed. 1.0 bleibt unverändert; nur dieser Kern ist betroffen.
  var altZufall=Math.random,z=(auftrag.seed>>>0)^0x9e3779b9;
  Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
- var o;try{o=AN.headlessRun(auftrag.spec);}finally{Math.random=altZufall;}
+ var o;KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;try{o=AN.headlessRun(auftrag.spec);}finally{Math.random=altZufall;KK.mitSeed=null;}
  var nachher={};var sp=KK.letzteSpec;KK.letzteSpec=null;
  // Die Kampfkennung von 1.0 (Uhrzeit + Zufall) steht in Wunden und Narben; sie wird durch die Auftragskennung ersetzt (gleicher Auftrag = gleiche Daten)
  var bid=sp&&KK.letzteKennung,ersetze=function(x){if(!x)return null;var t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};
@@ -164,8 +168,9 @@ KK.arena=function(w){
   var o=JSON.parse(JSON.stringify(w.offer)),kwBefore={};L.forEach(function(x){kwBefore[x.id]={kw:x.kw,role:x.role};});
   Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;
-  var b=AN.build(A.spec(L,o,false));b.league=0;A.place(b,L);S.battle=b;var bid=KK.letzteKennung;KK.letzteKennung=null;KK.letzteSpec=null;
-  b.aufForm=true;try{var LD=M.outsideLeader;if(LD&&LD.attachArena){b.neu=false;try{LD.attachArena(b,{leaderId:S.arenaLeaderId});}finally{b.neu=true;}}}catch(e){}
+  KK.mitSeed=w.seed>>>0;KK.mitAuf=w.mitAuf;var b=AN.build(A.spec(L,o,false));KK.mitSeed=null;b.league=0;A.place(b,L);S.battle=b;var bid=KK.letzteKennung;KK.letzteKennung=null;KK.letzteSpec=null;
+  b.aufForm=true;try{var LD=M.outsideLeader;if(LD&&LD.attachArena){b.neu=false;try{LD.attachArena(b,{leaderId:KK.wieFenster&&w.fuehrer||S.arenaLeaderId});}finally{b.neu=true;}}}catch(e){}
+  if(KK.wieFenster&&G.AT3MITSCHRIFT)G.AT3MITSCHRIFT.gong(M,b);
   var T=A.tracker(b,L,o,{vows:st.vows,hero:st.hero,fame:st.fame}),out=null;AN.listeners.push(function(x){out=x;});
   var dt=1/60,limit=Math.ceil((AN.TMAX+60)/dt)+5400,n=0;while(S.battle&&!out&&n<limit){M.fixedStep(dt);n++;T.tick();}
   if(!out){out=AN.outcome(b,-1);out.stuck=true;}
@@ -576,8 +581,15 @@ KK.nahbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||D
   return {bild:G.AT3NAHKERN.male(M,g,w,function(){importScripts('../face-shots.js?v='+v);}),ms:(G.performance||Date).now()-t0};}
  finally{M.s.rng=rng;}};
 
+// TH5: Prüfsumme über alles, was einen Kampf rechnet. Ist sie gleich geblieben, geht ein aufgezeichneter Kampf beim Wiederansehen genauso aus.
+// Die Baukennung zählt nicht mit, sonst gälte nach jeder Veröffentlichung alles als neu.
+KK.stand=function(){var L=DATEIEN.concat(KK.ZUSATZ_ARENA,KK.PROBE,KK.PROBE_LOEWE,['katze','katze-koepfe','katze-kampf','katze-beinzug','arena-leader-ui','at3/kampfkern','at3/kampffenster','at3/kampfmitschrift','at3/loewe-katze','at3/loewe-arena']).map(function(n){return '../'+n+'.js?v='+v;});
+ return Promise.all(L.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.text();}).then(function(t){t=t.replace(/\bBUILD='[^']*'/g,'');var h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;});})).then(function(H){
+  var t=H.join(',')+'|'+((G.navigator&&navigator.userAgent.match(/(Chrome|Version|Firefox)\/\d+/)||[''])[0]),h=0x811c9dc5;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return('0000000'+(h>>>0).toString(16)).slice(-8);});};
+
 if(imWorker){
- G.onmessage=function(e){var d=e.data;if(d.art==='ksitz'){try{var r=KK.ksitz(d.wunsch),tr=[];r.blaetter.forEach(function(x){['s1','s2','s4','vh'].forEach(function(k){if(x[k])tr.push(x[k].p64.buffer)})});G.postMessage({nr:d.nr,ergebnis:r},tr);}
+ G.onmessage=function(e){var d=e.data;if(d.art==='stand'){KK.stand().then(function(x){G.postMessage({nr:d.nr,ergebnis:x});},function(err){G.postMessage({nr:d.nr,fehler:String(err&&err.message||err)});});return;}
+  if(d.art==='ksitz'){try{var r=KK.ksitz(d.wunsch),tr=[];r.blaetter.forEach(function(x){['s1','s2','s4','vh'].forEach(function(k){if(x[k])tr.push(x[k].p64.buffer)})});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // N12i1c1
   if(d.art==='hblatt'){try{var r=KK.hblatt(d.wunsch),tr=[];r.blaetter.forEach(function(x){if(x.p64)tr.push(x.p64.buffer)});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // N12k2c2
