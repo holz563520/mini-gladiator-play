@@ -6,6 +6,7 @@
 //    wieder aus M genommen, damit Kämpfe und andere 1.0-Teile im Kern genau wie vorher rechnen. Dazu schlichtes Hemd in der Kleidfarbe und dunkler Hintergrund.
 //  · Hauptkern: zeige(o) startet, stopp() beendet. Immer nur eine Nahaufnahme; ein Bild unterwegs zur Zeit, beim Sprechen höchstens 12, sonst 9 je Sekunde, auf langsamen
 //    Geräten seltener (Kern höchstens zur Hälfte ausgelastet). Pause, wenn sie nicht zu sehen ist. Der Hauptkern legt nur das fertige Bild hin.
+// TH4: trägt die Figur g.geist (Halle der Toten, ludus/unten/geisterrede.js), malt geist() sie blau und durchscheinend vor der Gruftwand; Geköpfte halten ihren Kopf fest.
 // Nichts gespeichert, kein Spielzufall, kein Gameplay. Zahlen sind Vorschläge (Regel 11). Notausschalter ?gs3=0 (Profil wie GS1).
 (function(root){
 'use strict';
@@ -39,6 +40,7 @@ function hemd(farbe,haut,schatten){var c=/^#[0-9a-f]{6}$/i.test(farbe||'')?farbe
   [[-46,93,11],[-31,97,7],[27,96,8],[44,92,12],[-9,99,5]].forEach(function(f){T.r(sx+f[0],f[1],1,f[2],dkl)})}}
 function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}
  if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
+ if(g.geist){geist(M,k,g,w,t);return CV.transferToImageBitmap()}
  // Grom (dist/grom.js): freigegebenes Gesicht genau wie die Vorlage, mit nackten Schultern und Arenawand, ohne Hemd und Berufsausstattung
  if(g.appearance&&g.appearance.mark==='grom'){mitLeinwand(function(){FS.paint(k,W,H,{g:g,mood:w.mood==='calm'||!w.mood?'determined':w.mood,yaw:.15+(+w.yaw||0),talk:+w.talk||0,scar:false,zoom:1/(1.12*1.07)},t+5)});return CV.transferToImageBitmap()}
  // Zeit ab 5 s: der langsame Zug ins Bild aus 1.0 ist dann fertig, zoom so, dass ein Bildpunkt genau 2 × 2 groß ist
@@ -50,6 +52,38 @@ function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand
  if(P)P.nach(k,W,H);
  else{k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore()}
  return CV.transferToImageBitmap()}
+// TH4 Geist: dieselbe Großaufnahme im Pixelbild 160 × 104, danach in Geisterblau umgefärbt (gleiche Farbreihe wie KK.geisterbild), unten in Schwaden aufgelöst, vor einer einmal
+// gemalten Gruftwand. g.geist = {v: Aussehen aus dem Totenbuch | saat: erfundener Toter wie in geisterbild | grau: ohne Gesicht, kopf: geköpft, geteilt}; w.geist.ein 0–1 = dreht sich gerade her.
+var GV=null,GW=null,GS=null,BLAU=[[0,20,34,66],[70,58,100,160],[140,126,180,232],[235,232,247,255],[256,232,247,255]],REIHE=null;
+function zufall(a,b){var v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)}
+function gruft(){if(GW)return GW;GW=new root.OffscreenCanvas(160,104);var q=GW.getContext('2d'),y,x,i;q.fillStyle='#070a0e';q.fillRect(0,0,160,104);
+ for(y=0,i=0;y<104;y+=13,i++)for(x=-(i&1)*14;x<160;x+=28){var h=zufall(x,y),c=14+h*8;q.fillStyle='rgb('+(c|0)+','+(c*1.15|0)+','+(c*1.3|0)+')';q.fillRect(x+1,y+1,26,11);q.fillStyle='rgba(150,190,230,.05)';q.fillRect(x+1,y+1,26,1);if(h>.72){q.fillStyle='rgba(60,80,44,.4)';q.fillRect(x+3+(h*9|0),y+8,9,3)}}
+ for(i=5;i>0;i--){q.fillStyle='rgba(90,150,220,.045)';q.beginPath();q.ellipse(80,56,14*i,11*i,0,0,7);q.fill()}return GW}
+function reihe(){if(REIHE)return REIHE;REIHE=new Uint8Array(768);for(var l=0,i=0;l<256;l++){while(l>=BLAU[i+1][0]&&i<3)i++;var a=BLAU[i],b=BLAU[i+1],u=(l-a[0])/(b[0]-a[0]);for(var c=0;c<3;c++)REIHE[l*3+c]=a[c+1]+(b[c+1]-a[c+1])*u}return REIHE}
+function geistPerson(M,g){var G=g.geist;if(G.grau)return null;if(G.saat==null)return Object.assign({},g,{appearance:G.v||g.appearance});if(GS&&GS.saat===G.saat)return GS.g;
+ var C=root.crypto,ku='th-'+((G.saat>>>0)||1),p;M.s.rng=(G.saat>>>0)||1;      // wie KK.geisterbild: gleiche Saat = gleicher Toter (den Spielzufall stellt KK.nahbild wieder her)
+ if(C&&C.randomUUID)Object.defineProperty(C,'randomUUID',{value:function(){return ku},configurable:true});try{p=M.makeGladiator(0)}finally{if(C&&Object.prototype.hasOwnProperty.call(C,'randomUUID'))delete C.randomUUID}
+ p.scars=[];p.equipment={weapon:null,secondary:null,shield:null,armor:{}};p.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};GS={saat:G.saat,g:p};return p}
+function geist(M,k,g,w,t){var G=g.geist,e=w.geist||{},ein=e.ein==null?1:e.ein,q,x,y;if(!GV){GV=new root.OffscreenCanvas(160,104);GV.q=GV.getContext('2d',{willReadFrequently:true})}q=GV.q;
+ function R(a,b,c,d,f){q.fillStyle=f;q.fillRect(Math.round(a),Math.round(b),Math.round(c),Math.round(d))}
+ var p=geistPerson(M,g),yaw=(+w.yaw||0)+(1-ein)*1.1,talk=+w.talk||0,lauf=(t+3)%11,sink=0,tilt=0,hand=0;
+ if(G.kopf){tilt=.12+Math.sin(t*1.1)*.03;sink=-3;if(lauf>7){var f=lauf-7,r=Math.min(1,f/1.1),z=f<1.5?0:Math.min(1,(f-1.5)/.5);tilt+=.5*r*r*(1-z);sink+=9*r*r*(1-z);hand=f<1?0:f<1.5?(f-1)/.5:f<3.3?1:Math.max(0,1-(f-3.3)/.7)}}      // alle elf Sekunden rutscht er, und die Hand schiebt ihn zurück
+ q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,160,104);
+ if(p){var o=p.enemyGear&&p.enemyGear.armor&&p.enemyGear.armor.helm?Object.assign({},p,{enemyGear:Object.assign({},p.enemyGear,{armor:Object.assign({},p.enemyGear.armor,{helm:undefined})})}):p;if(o!==p)delete o.enemyGear.armor.helm;      // zum Reden nimmt er den Helm ab
+  mitLeinwand(function(){FS.paint(q,160,104,{g:o,mood:w.mood||'calm',yaw:yaw,talk:talk,clear:true,scar:(p.scars||[]).length>0,zoom:1/(1.12*1.07),sink:sink,tilt:tilt},t+5)});q.setTransform(1,0,0,1,0,0);
+  if(hand){var vx=(1-hand)*52,vy=(1-hand)*46,hx=82+vx,hy=3+vy,O='#4a3322',S1='#c9a077',S2='#e2bf95',S3='#8a6442';      // Arm von der Schulter außen herum, die Hand drückt von oben auf den Scheitel
+   for(y=0;y<=60;y++){var u=y/60,bx=(1-u)*(1-u)*(hx+24)+2*u*(1-u)*(158+vx*.3)+u*u*146,by=(1-u)*(1-u)*(hy+7)+2*u*(1-u)*(hy-2)+u*u*108,di=5+u*3;R(bx-di-1,by-di-1,2*di+2,2*di+2,O)}
+   for(y=0;y<=60;y++){u=y/60;bx=(1-u)*(1-u)*(hx+24)+2*u*(1-u)*(158+vx*.3)+u*u*146;by=(1-u)*(1-u)*(hy+7)+2*u*(1-u)*(hy-2)+u*u*108;di=5+u*3;R(bx-di,by-di,2*di,2*di,S1)}
+   for(y=0;y<=60;y++){u=y/60;bx=(1-u)*(1-u)*(hx+24)+2*u*(1-u)*(158+vx*.3)+u*u*146;by=(1-u)*(1-u)*(hy+7)+2*u*(1-u)*(hy-2)+u*u*108;di=5+u*3;if(u<.45){R(bx-2,by+di-3,4,3,S3);R(bx-2,by-di+1,4,2,S2)}else{R(bx+di-3,by-2,3,4,S3);R(bx-di+1,by-2,2,4,S2)}}
+   R(hx+1,hy,25,12,O);R(hx,hy+2,27,9,O);R(hx+2,hy+1,23,10,S1);R(hx+2,hy+1,22,3,S2);for(x=0;x<4;x++){var lg=[10,13,13,10][x],fx=hx+x*6.2;R(fx-1,hy+8,7,lg,O);R(fx,hy+8,5,lg,S1);R(fx,hy+8,2,lg-1,S2);R(fx+4,hy+9,1,lg-2,S3);R(fx+1,hy+5+lg,3,2,S2)}}}
+ else{for(y=14;y<104;y++){var b=y<72?Math.round(27*Math.sqrt(Math.max(0,1-Math.pow((y-42)/30,2)))):y<80?12:Math.min(62,12+(y-80)*5);if(b<1)continue;R(80-b,y,2*b,1,'#8d8a84');R(80-b,y,Math.ceil(b*.4),1,'#b5b2ab');R(80+b*.55,y,b*.45,1,'#63615c')}      // grauer Geist: nur die Form, zwei Mulden und ein Spalt, wo einmal ein Mund war
+  R(66+yaw*6,38,9,4,'#6f6d67');R(86+yaw*6,38,9,4,'#6f6d67');R(73+yaw*6,56,14,1+talk*5,'#3a3935')}
+ var A=q.getImageData(0,0,160,104),d=A.data,B=q.createImageData(160,104),a=B.data,L=reihe(),fl=zufall(Math.floor(t*10),7)<.035?.5:1;
+ for(y=0;y<104;y++){var un=Math.max(0,(y-70)/34),da=Math.round(Math.sin(y*.34+t*2.4)*3*un*un),al=(1-.82*un*un)*.9*fl,v=G.geteilt&&y>84?-5:0;      // Geteilte sitzen unten nicht ganz passend
+  if(G.geteilt&&(y===84||y===85))continue;for(x=0;x<160;x++){var sx=x+da+v;if(sx<0||sx>159)continue;var i=(y*160+sx)*4,j=(y*160+x)*4;
+   if(d[i+3]<60){if(y<96&&((sx>0&&d[i-1]>150)||(sx<159&&d[i+7]>150)||(y<103&&d[i+643]>150))){a[j]=196;a[j+1]=228;a[j+2]=255;a[j+3]=105*al}continue}
+   if(un>.5&&zufall(x>>1,Math.floor((y-t*7+(zufall(x>>1,3)*9))/6))<(un-.5)*1.5)continue;var l=Math.min(255,d[i]*.3+d[i+1]*.59+d[i+2]*.11|0)*3;a[j]=L[l]*.88+d[i]*.12;a[j+1]=L[l+1]*.88+d[i+1]*.12;a[j+2]=L[l+2]*.88+d[i+2]*.12;a[j+3]=255*al}}
+ q.putImageData(B,0,0);k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.globalCompositeOperation='source-over';k.drawImage(gruft(),0,0,W,H);k.drawImage(GV,0,Math.round(Math.sin(t*1.3)*2)*2,W,H)}
 if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male};return}
 
 // ── Hauptkern ──
