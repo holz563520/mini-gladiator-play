@@ -230,7 +230,8 @@ var mi={b:0,bi:0,f:0,l:0,z:0,an:0};
 // Überlappung, und gezeichnet wird nur, was ein geändertes Kästchen berührt (vorher: alles im umschließenden Rechteck, ab 160 Kästen die ganze Karte). Notausschalter ?ug8=0 (auch ?ug=0): wie vorher.
 // Weit herausgezoomt (Maßstab unter BAND_S Gerätepunkten je Weltpunkt, viele Figuren) malt jedes Bild nur eines von BAENDER waagrechten Bändern, der Rest bleibt vorgemerkt (rP): Sonst fasst ein Bild
 // alle Figurenstreifen auf einmal an, Chromes Zeichenpuffer läuft mitten im Bild über und rastert sofort (gemessen 15 bis 20 ms). Bewegung dort also mit 30 / BAENDER Bildern je Sekunde.
-var UG8=!/[?&]ug8?=0\b/.test(root.location&&root.location.search||''),RZ=16,RVOLL=.75,BAND_S=.7,BAND_N=12,BAENDER=3,band=0,rP=null,rOffen=0,rB=0,rH=0,rD=null,rAn=false,rK=null;
+// (TH10: ab 12 Figuren; eine Karte mit vielem Bewegtem, aber wenigen Figuren setzt die Schwelle selbst: L4.neu({bandAb}).)
+var UG8=!/[?&]ug8?=0\b/.test(root.location&&root.location.search||''),RZ=16,RVOLL=.75,BAND_S=.7,BAND_N=o0.bandAb==null?12:o0.bandAb,BAENDER=3,band=0,rP=null,rOffen=0,rB=0,rH=0,rD=null,rAn=false,rK=null;
 function raster(a,n,bw,bh){var b=Math.ceil(bw/RZ),h=Math.ceil(bh/RZ),i,x,y,z=0;if(!rD||b!==rB||h!==rH){rB=b;rH=h;rD=new Uint8Array(b*h);rP=new Uint8Array(b*h);rK=new Float64Array(b*h*4)}
  for(i=0;i<n*4;i+=4){var x0=a[i]/RZ|0,x1=Math.min(b-1,(a[i+2]-.01)/RZ|0),y1=Math.min(h-1,(a[i+3]-.01)/RZ|0);for(y=a[i+1]/RZ|0;y<=y1;y++)for(x=x0;x<=x1;x++)rP[y*b+x]=1}
  var B=cam.z*dpr<BAND_S&&figuren.length>=BAND_N?BAENDER:1,v=0,e=h;if(B>1){band=(band+1)%B;   // geteilt wird die sichtbare Karte, nicht die Leinwand (hochkant liegt sie nur in der Mitte)

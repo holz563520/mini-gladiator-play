@@ -17,6 +17,7 @@ var L4=root.L4,U=root.L4U,B=root.L4UBAU,D=root.document;if(!L4||!U||!B)return;
 if(/[?&](th|th1)=0\b/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var TH3=!/[?&]th3=0\b/.test(root.location&&root.location.search||'');
+var TH10=!/[?&]th10=0\b/.test(root.location&&root.location.search||'');      // ganz herausgezoomt je Bild nur ein Drittel malen, auch mit wenigen Fans (bandAb, kern.js)
 var F=32,MASS=L4.MASS,KW=1472,KH=1024,WAND=Math.round(MASS*2.1)+26,hs=B.hs,TX=null,GD=null,SCHR='"AT3 Text",monospace';
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function T(k){return TX&&TX[k]!=null?TX[k]:k}
@@ -439,7 +440,7 @@ function anmelden(k){graeberWeg();K=k;KE=ETAGE;uhr=0;frage0=0;FERN=false;FR=[];F
  rattenAn(8);dunstAn();if(PROBE&&PROBE.fans)fansAn(PROBE.fans);var namen=namenAn(),seit=9;namen();bilderLaden();soll();if(!OEFF.length)merke();
  if(buchAktiv()&&(!BUCH.da||BUCH.et!==ETAGE))holen(ETAGE).then(function(ok){if(ok&&K&&KE===ETAGE)neuAufbau()},function(x){M.fehler=String(x)});
  U.takt(function(dt){if(!K)return;uhr+=dt;seit+=dt;if(seit>.4){seit=0;namen()}rattenTakt(dt);dunstTakt();wachsTakt(dt);for(var i=0;i<FA.length;i++)FA[i](dt)})}
-function karteAn(){var st=rect('stairs');TREPPE={rect:{x:TX0,y:st.y-80,w:TW,h:92},tuer:{x:TX0+TW/2,y:st.y+22},anker:{x:TX0+TW/2,y:st.y-96},text:T('treppe')};U.karte({id:'totenhalle',ort:'hall-of-dead',name:T('karte'),sign:T('spruch'),w:KW,h:KH,zoom:.86,fokus:{x:rect('k1').x+rect('k1').w/2-18,y:st.y+30},farben:['#0a0a08','#1d1b16'],
+function karteAn(){var st=rect('stairs');TREPPE={rect:{x:TX0,y:st.y-80,w:TW,h:92},tuer:{x:TX0+TW/2,y:st.y+22},anker:{x:TX0+TW/2,y:st.y-96},text:T('treppe')};U.karte({id:'totenhalle',ort:'hall-of-dead',name:T('karte'),sign:T('spruch'),w:KW,h:KH,zoom:.86,fokus:{x:rect('k1').x+rect('k1').w/2-18,y:st.y+30},farben:['#0a0a08','#1d1b16'],bandAb:TH10?0:undefined,
  treppe:TREPPE,boden:bodenAn(),anmelden:anmelden});kopf()}
 function lade(p){return root.fetch(BASIS+'../../'+p+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json()})}
 
