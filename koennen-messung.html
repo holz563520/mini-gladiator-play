@@ -36,14 +36,14 @@ table.res{border-collapse:collapse;font-size:12px;min-width:760px;width:100%}
 </head>
 <body>
 <header>
-<small>ARENA THEORY · KAMPF-WERKSTATT · STAND 91989ad8</small>
+<small>ARENA THEORY · KAMPF-WERKSTATT · STAND 889d3da0</small>
 <h1>KÖNNENSSTUFEN-MESSUNG</h1>
 <p>KS0 „Vorher messen“: feste Kämpfe mit festem Zufall (10, 20 und 50 je Seite), ganzes Feld, nahe Ansicht und mit Nahaufnahmen. Gemessen werden Figurenzeit, Bildzeit, langsame Bilder, Speicher und Ladezeit, mit den Zeichnern des Spiels und ohne Könnensstufen. Seit KS13 wählbar: dieselben Kämpfe auch mit Könnensstufen und mit fertigen Bildfolgen, beim Vergleich abwechselnd (ganzes Feld und nah 2×). Nur Messung, nichts wird gespeichert, kein Spielstand wird berührt.</p>
 </header>
 <main>
 <div class="stage" id="battleView"><canvas id="arenaCanvas" width="1040" height="720"></canvas></div>
 <div class="stage" id="cuWrap" style="display:none;margin-top:6px"><canvas id="cuCv" width="880" height="420"></canvas></div>
-<div class="btns"><select id="variant" style="font:inherit;font-size:13px;color:var(--cream);background:var(--panel);border:2px solid var(--line);padding:6px"><option value="cmp">KS13b-Vergleich: bisher / Stufen / Schleifen (etwa 4 Minuten)</option><option value="ks0">bisher (KS0, ohne Könnensstufen, etwa 3 Minuten)</option><option value="ks">mit Könnensstufen</option><option value="sf">mit Könnensstufen und Schleifen (KS13b)</option></select><button id="run" class="main">▶ Messreihe starten</button><button id="copy" disabled>Ergebnis kopieren</button></div>
+<div class="btns"><select id="variant" style="font:inherit;font-size:13px;color:var(--cream);background:var(--panel);border:2px solid var(--line);padding:6px"><option value="spiel15">KS15-Vergleich: bisher / wie im Spiel (etwa 4 Minuten)</option><option value="dauer">KS15-Dauerlauf: 12 Minuten wie im Spiel</option><option value="cmp">KS13b-Vergleich: bisher / Stufen / Schleifen (etwa 4 Minuten)</option><option value="ks0">bisher (KS0, ohne Könnensstufen, etwa 3 Minuten)</option><option value="ks">mit Könnensstufen</option><option value="sf">mit Könnensstufen und Schleifen (KS13b)</option></select><button id="run" class="main">▶ Messreihe starten</button><button id="copy" disabled>Ergebnis kopieren</button></div>
 <p class="note">Handy: Bildschirm anlassen, Seite nicht wechseln, nichts antippen, Gerät nicht am Ladekabel heiß werden lassen. Danach „Ergebnis kopieren“ und in den Chat einfügen. PC-Messungen zeigen nur die Richtung.</p>
 <div id="progress"></div>
 <div class="wrap"><table class="res" id="res"></table></div>
@@ -51,37 +51,38 @@ table.res{border-collapse:collapse;font-size:12px;min-width:760px;width:100%}
 <h2>Was gemessen wird</h2>
 <p class="note"><b>Bilder/s</b> gezeichnete Bilder je Sekunde · <b>Bildzeit</b> Logik + Zeichnen je gezeichnetem Bild (Mittel, 95 %, größtes) · <b>Figuren</b> davon nur das Zeichnen der Kämpfer · <b>langsam</b> Anteil der Bildabstände über 33 ms bzw. 50 ms · <b>Tempo</b> Kampfzeit gegenüber echter Zeit · <b>Speicher</b> belegter JavaScript-Speicher am Ende und höchster Wert (nur Chrome) · <b>Kampfstart</b> Zeit vom Aufstellen bis zum ersten Bild. Figuren-Zwischenspeicher fest „ruhige 15-mal, Bitmap“ (Grundstufe im Spiel), damit vorher und nachher vergleichbar sind.</p>
 </main>
-<script src="data.js?v=91989ad8"></script>
-<script src="household.js?v=91989ad8"></script>
-<script src="management.js?v=91989ad8"></script>
-<script src="scout.js?v=91989ad8"></script>
-<script src="sim.js?v=91989ad8"></script>
-<script src="benchmark.js?v=91989ad8"></script>
-<script src="school.js?v=91989ad8"></script>
-<script src="weapon-art.js?v=91989ad8"></script>
-<script src="schild-art.js?v=91989ad8"></script>
-<script src="arena.js?v=91989ad8"></script>
-<script src="block-contact.js?v=91989ad8"></script>
-<script src="hit-contact.js?v=91989ad8"></script>
-<script src="reach-ai.js?v=91989ad8"></script>
-<script src="lion.js?v=91989ad8"></script>
-<script src="hahn-engine.js?v=91989ad8"></script>
-<script src="hahn-arena.js?v=91989ad8"></script>
-<script src="hund.js?v=91989ad8"></script>
-<script src="face-shots.js?v=91989ad8"></script>
-<script src="injury-shots.js?v=91989ad8"></script>
-<script src="schaedelbruch.js?v=91989ad8"></script>
-<script src="todes-fx.js?v=91989ad8"></script>
-<script src="sturz-fx.js?v=91989ad8"></script>
-<script src="durchstich-fx.js?v=91989ad8"></script>
-<script src="gangarten.js?v=91989ad8"></script>
-<script src="koennen-stufen.js?v=91989ad8"></script>
-<script src="koennen/aufstehen.js?v=91989ad8"></script>
-<script src="koennen/tritt.js?v=91989ad8"></script>
-<script src="koennen/schildstoss.js?v=91989ad8"></script>
-<script src="koennen/abstechen.js?v=91989ad8"></script>
-<script src="koennen/kampfschritt.js?v=91989ad8"></script>
-<script src="koennen-bildfolgen.js?v=91989ad8"></script>
-<script src="koennen-messung.js?v=91989ad8"></script>
+<script src="data.js?v=889d3da0"></script>
+<script src="household.js?v=889d3da0"></script>
+<script src="management.js?v=889d3da0"></script>
+<script src="scout.js?v=889d3da0"></script>
+<script src="sim.js?v=889d3da0"></script>
+<script src="benchmark.js?v=889d3da0"></script>
+<script src="school.js?v=889d3da0"></script>
+<script src="weapon-art.js?v=889d3da0"></script>
+<script src="schild-art.js?v=889d3da0"></script>
+<script src="arena.js?v=889d3da0"></script>
+<script src="block-contact.js?v=889d3da0"></script>
+<script src="hit-contact.js?v=889d3da0"></script>
+<script src="reach-ai.js?v=889d3da0"></script>
+<script src="lion.js?v=889d3da0"></script>
+<script src="hahn-engine.js?v=889d3da0"></script>
+<script src="hahn-arena.js?v=889d3da0"></script>
+<script src="hund.js?v=889d3da0"></script>
+<script src="face-shots.js?v=889d3da0"></script>
+<script src="injury-shots.js?v=889d3da0"></script>
+<script src="schaedelbruch.js?v=889d3da0"></script>
+<script src="todes-fx.js?v=889d3da0"></script>
+<script src="sturz-fx.js?v=889d3da0"></script>
+<script src="durchstich-fx.js?v=889d3da0"></script>
+<script src="gangarten.js?v=889d3da0"></script>
+<script src="koennen-stufen.js?v=889d3da0"></script>
+<script src="koennen/aufstehen.js?v=889d3da0"></script>
+<script src="koennen/tritt.js?v=889d3da0"></script>
+<script src="koennen/schildstoss.js?v=889d3da0"></script>
+<script src="koennen/abstechen.js?v=889d3da0"></script>
+<script src="koennen/kampfschritt.js?v=889d3da0"></script>
+<script src="koennen-spiel.js?v=889d3da0"></script>
+<script src="koennen-bildfolgen.js?v=889d3da0"></script>
+<script src="koennen-messung.js?v=889d3da0"></script>
 </body>
 </html>

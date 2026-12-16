@@ -1,6 +1,8 @@
 // WAS DIE DATEI TUT: Der Marktstand verkauft ausgemusterte Waffen, Schilde und Rüstung aus der Waffenkammer (AT3 Schritt WK1, WAFFENKAMMER_FAHRPLAN.md). Nur Rechnung, nichts zu sehen.
 // Spielstand z.wv (optional): {teile:[{s:Stück, preis, seit}], kunden:[Kunden des Tages], tag, log, tage, erl, lt}. Ein Stück liegt immer entweder in der Kammer (z.wk, waffen.js)
 // oder hier am Stand, nie in beiden: standHin nimmt es mit waffen.js raus aus der Kammer, standZurueck legt es mit rein zurück, ein Kauf streicht es ganz.
+// Kunden (seit MV1, MARKT_FAHRPLAN.md): echte Bewohner anderer Städte, die marktreise.js über die Weltkarte schickt. Wer ankommt, meldet sich mit kommt() an, kauft zu seiner Stunde,
+// solange er wirklich am Markt ist, und zahlt nie mehr, als er hat (beutel). Nur mit ?mv1=0 (oder ?mv=0) gelten wieder die Kunden aus WK1:
 // Kunden: 3 bis 6 je Spieltag zu festen Stunden, nur aus Welt-Seed und Tag (kein Math.random). Jeder kauft 1 bis 3 Stücke nach seinem Geschmack oder geht mit einem Spruch.
 // Preis: 1.0-Listenpreis (waffen.js preis) × Zustand × Arbeitsqualität × 35–55 % (je Kunde) × Aufschlag für Geschichte (Stufe aus waffengeschichte.js). preis am Stück = Schätzung bei 45 %.
 // Lumpensammler: jeden dritten Tag, wenn mehr als 40 Stücke warten, bis zu 200 der schlechtesten ohne Geschichte für 25 %.
@@ -16,6 +18,7 @@ var MOD={};function mod(g,f){if(root[g])return root[g];if(MOD[g])return MOD[g];t
 function WAF(){var w=mod('AT3WAFFEN','waffen.js');return w&&!w.AUS?w:null}
 function GES(){var g=mod('AT3GESCHICHTE','waffengeschichte.js');return g&&!g.AUS?g:null}
 function KAM(){return root.AT3KAMMER||(KAM.n++<1?mod('AT3KAMMER','waffenkammer.js'):null)}KAM.n=0;      // WK0, nur einmal versuchen
+function MR(){var m=mod('AT3MARKTREISE','marktreise.js');return m&&!m.AUS?m:null}      // MV1
 function BAU(){return mod('AT3BAU','bau.js')}
 var AUS=!!(root.location&&/[?&]wk1?=0\b/.test(root.location.search||''));
 var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,MAX=10000,MAX_LOG=60,MAX_TAGE=30;
@@ -111,20 +114,26 @@ function geschmack(wv,k){var W=WAF(),L=[];wv.teile.forEach(function(p,i){var s=p
  else if(k.art==='lump')L.sort(function(a,b){return a.w-b.w||id(a,b)});      // das Schlechteste
  else if(k.art==='sammler')L.sort(function(a,b){return stufe(b.p.s)-stufe(a.p.s)||kills(b.p.s)-kills(a.p.s)||id(a,b)});
  else{L.sort(function(a,b){return b.w-a.w||id(a,b)});if(k.bud)L=L.filter(function(e){return e.v<=k.bud})}      // das Stärkste, das er bezahlen kann
- return L.slice(0,k.max)}
-function kaufen(z,wv,k){var L=geschmack(wv,k),d=tagVon(z);k.kam=wv.teile.length?1:0;if(!k.kam){k.sk='';return}      // nichts da: er kommt gar nicht erst
+ if(k.beutel==null)return L.slice(0,k.max);var rest=k.beutel,R=[];      // MV1: nie mehr, als er hat
+ for(var n=0;n<L.length&&R.length<k.max;n++)if(L[n].v<=rest){rest-=L[n].v;R.push(L[n])}return R}
+// MV1: Findet dieser Kunde heute etwas? Und: Er ist da und will zu seiner Stunde an den Stand
+function passt(wv,k){return !!WAF()&&geschmack(wv,k).length>0}
+function kommt(z,k){var wv=wvVon(z);if(AUS)return;wv.kunden.push(k);wv.z++}
+function kaufen(z,wv,k){if(k.mr&&(!MR()||!MR().amMarkt(z,k.mr))){k.kam=0;k.sk='';return}      // MV1: umgekehrt oder nie angekommen
+ var L=geschmack(wv,k),d=tagVon(z);k.kam=wv.teile.length?1:0;if(!k.kam){k.sk='';return}      // nichts da: er kommt gar nicht erst
  if(!L.length){var j=strom(z,d,100+k.nr)()*SPRUCH.nichts.length|0;k.sk='nichts.'+j;k.spruch=SPRUCH.nichts[j];return}
- var weg={},g=0;L.forEach(function(e){weg[e.i]=1;g+=e.v;var s=e.p.s;k.kauft.push(kurz(s,null));wv.log.unshift({tag:d,um:k.um,art:k.art,name:k.name,id:s.id,def:s.def,q:s.q,sn:s.story&&s.story.name||'',gold:e.v})});
+ var weg={},g=0;if(k.mr)MR().gekauft(z,k.mr,L.map(function(e){var s=e.p.s;return{id:s.id,def:s.def,q:s.q,gold:e.v,name:s.story&&s.story.name||''}}));      // MV1: daheim vermerkt
+ L.forEach(function(e){weg[e.i]=1;g+=e.v;var s=e.p.s;k.kauft.push(kurz(s,null));wv.log.unshift({tag:d,um:k.um,art:k.art,name:k.name,heim:k.heim,pid:k.pid,id:s.id,def:s.def,q:s.q,sn:s.story&&s.story.name||'',gold:e.v})});
  wv.teile=wv.teile.filter(function(p,i){return !weg[i]});
  while(wv.log.length>MAX_LOG)wv.log.pop();
- k.gold=g;k.sk=k.art+'.'+k.sp;k.spruch=SPRUCH[k.art][k.sp];if(k.lump)wv.lt=d;
+ if(k.beutel!=null)k.beutel-=g;k.gold=g;k.sk=k.art+'.'+k.sp;k.spruch=SPRUCH[k.art][k.sp];if(k.lump)wv.lt=d;
  if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=g;z.bau.zaehler++}
  wv.erl+=g;var t=wv.tage[0];if(!t||t.tag!==d){t={tag:d,n:0,gold:0};wv.tage.unshift(t);while(wv.tage.length>MAX_TAGE)wv.tage.pop()}t.n+=L.length;t.gold+=g;if(z.gla)z.gla.zaehler++}
 // Ein Stück, das (nach Laden eines alten Stands) zugleich in der Kammer liegt, gehört der Kammer
 function aufraeumen(z,wv){var W=WAF();wv.teile=wv.teile.filter(function(p){return !W.stueck(z,p.s.id)});delete wv.pruef}
 // Einmal je Spielstunde (kern.js): fällige Kunden kaufen
 function schritt(z){var W=WAF(),wv=z.wv;if(AUS||!W||!wv||!z.wk)return false;if(wv.pruef)aufraeumen(z,wv);var d=tagVon(z),ge=false;
- if(wv.tag!==d){planen(z,wv,d);ge=true}
+ if(wv.tag!==d){if(MR()){wv.kunden=wv.kunden.filter(function(k){return k.mr&&k.kam<0});wv.tag=d}else planen(z,wv,d);ge=true}      // MV1: nur wer wirklich ankommt, steht auf der Liste
  wv.kunden.forEach(function(k){if(k.kam<0&&k.um<=z.tick){if(k.lump&&wv.teile.length<=LUMP_AB){k.kam=0;return}kaufen(z,wv,k);ge=true}});
  if(ge)wv.z++;return ge}
 
@@ -145,7 +154,7 @@ function heute(wv,d){var t=wv.tage[0];return t&&t.tag===d?{n:t.n,gold:t.gold}:{n
 function meld(z){var wv=z.wv;if(AUS||!WAF()||!wv)return null;var g=0;wv.teile.forEach(function(p){g+=p.preis});
  return{z:wv.z,n:wv.teile.length,gold:g,erl:wv.erl,heute:heute(wv,tagVon(z)),q:wv.q||null}}
 // Kunden des Tages für die Figuren (WK5). kam: −1 noch nicht da, 0 kam nicht (nichts am Stand), 1 war da. kauft leer = nichts gefunden (spruch sagt es)
-function kunden(z){var wv=z.wv;if(!wv||AUS)return[];return wv.kunden.map(function(k){return{nr:k.nr,art:k.art,name:k.name,ort:k.ort,um:k.um,kam:k.kam,kauft:kopie(k.kauft),gold:k.gold,spruch:k.spruch||'',sk:k.sk}})}
+function kunden(z){var wv=z.wv;if(!wv||AUS)return[];return wv.kunden.map(function(k){return{nr:k.nr,art:k.art,name:k.name,ort:k.ort,um:k.um,kam:k.kam,kauft:kopie(k.kauft),gold:k.gold,spruch:k.spruch||'',sk:k.sk,mr:k.mr,heim:k.heim,pid:k.pid,beruf:k.beruf,beutel:k.beutel}})}
 // Ansicht: Ware seitenweise (neueste zuerst, höchstens 60 Zeilen), Kunden, Protokoll, Tageszahlen
 function daten(z,o){var r=meld(z),wv=z.wv;if(!r)return null;o=o||{};var ab=G(o.ab,0,MAX)?o.ab:0,n=G(o.n,1,60)?o.n:60,L=wv.teile.slice().reverse().slice(ab,ab+n);
  r.ware=L.map(function(p){var k=kurz(p.s,null);k.preis=p.preis;k.seit=p.seit;return k});r.ab=ab;r.kunden=kunden(z);r.log=kopie(wv.log.slice(0,20));r.tage=kopie(wv.tage.slice(0,7));return r}
@@ -162,12 +171,12 @@ function okS(s){var W=WAF()||mod('AT3WAFFEN','waffen.js');return !!s&&typeof s==
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX||!G(d.tag,-1,M31))return null;var wv=neu(),da={};
  d.teile.forEach(function(p){if(p&&okS(p.s)&&!da[p.s.id]&&G(p.preis,1,M31)&&G(p.seit,0,M31)){da[p.s.id]=1;wv.teile.push({s:kopie(p.s),preis:p.preis,seit:p.seit})}});
  wv.tag=d.tag;wv.erl=G(d.erl,0,1e15)?d.erl:0;wv.lt=G(d.lt,-M31,M31)?d.lt:-LUMP_TAGE;
- if(Array.isArray(d.kunden)&&d.kunden.length<=12)d.kunden.forEach(function(k){if(k&&typeof k.art==='string'&&SPRUCH[k.art]&&G(k.um,0,M31)&&G(k.pct,1,100)&&G(k.max,1,LUMP_N)&&G(k.kam,-1,1)&&Array.isArray(k.kauft))wv.kunden.push(kopie(k))});
+ if(Array.isArray(d.kunden)&&d.kunden.length<=96)d.kunden.forEach(function(k){if(k&&typeof k.art==='string'&&SPRUCH[k.art]&&G(k.um,0,M31)&&G(k.pct,1,100)&&G(k.max,1,LUMP_N)&&G(k.kam,-1,1)&&Array.isArray(k.kauft))wv.kunden.push(kopie(k))});
  if(wv.kunden.length!==(Array.isArray(d.kunden)?d.kunden.length:0)){wv.kunden=[];wv.tag=-1}      // Liste kaputt: der Tag wird neu geplant
  if(Array.isArray(d.log))wv.log=kopie(d.log.slice(0,MAX_LOG));if(Array.isArray(d.tage))wv.tage=kopie(d.tage.slice(0,MAX_TAGE));
  wv.pruef=1;return wv}
 
-var S={MAX:MAX,ARTEN:ARTEN,SPRUCH:SPRUCH,AUF:AUF,VON:VON,BIS:BIS,neu:neu,auswahl:auswahl,schaetzung:schaetzung,zahl:zahl,regal:regal,schritt:schritt,befehl:befehl,meld:meld,daten:daten,kunden:kunden,bericht:bericht,
+var S={MAX:MAX,ARTEN:ARTEN,SPRUCH:SPRUCH,AUF:AUF,VON:VON,BIS:BIS,neu:neu,auswahl:auswahl,schaetzung:schaetzung,zahl:zahl,regal:regal,schritt:schritt,befehl:befehl,meld:meld,daten:daten,kunden:kunden,passt:passt,kommt:kommt,bericht:bericht,
  abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=S;else root.AT3STAND=S;
 })(typeof self!=='undefined'?self:this);

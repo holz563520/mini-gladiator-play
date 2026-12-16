@@ -12,8 +12,8 @@
 // Abweichung blendet davor und danach weich ein. So sitzen Treffgenauigkeit, Trefferkontakt und die Nahaufnahmen
 // (injury-shots.js, Kampf steht im Treffer) weiter im Gleichlauf.
 //
-// Im Spiel NICHT geladen. Haken in arena.js (drawGladiatorBody: Hieb-Haltung; figureMotion: Rumpf) prüfen
-// M.skillMoves?.active und sind ohne dieses Modul wirkungslos. Nur der Könnensstufen-Editor setzt active = true.
+// Im Spiel seit KS15 geladen und von koennen-spiel.js geschaltet (Einstellung, Notausschalter, große Kämpfe aus). Haken in arena.js (drawGladiatorBody: Hieb-Haltung; figureMotion: Rumpf) prüfen
+// M.skillMoves?.active und sind ohne dieses Modul wirkungslos. Könnensstufen-Editor und Messseite setzen active ausdrücklich.
 // Keine Zufallszahlen aus dem Spiel, kein Speichern, keine Spielstand-Daten (Merker nur am Kämpfer-Objekt a._ks).
 // =====================================================================================================
 (()=>{

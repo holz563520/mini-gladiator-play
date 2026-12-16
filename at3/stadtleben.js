@@ -68,7 +68,7 @@ function tor(c){if(AUS7)return null;var t0=jetzt(),z=c.z,g=z&&z.rei,RG=c.RG,RS=c
   else if(e.zu==='heim'&&e.an>=0&&e.an<=tk+TOR_H){d=richt(nb(e.platz,true,e.von));heim.push(nr,e.an|0,d[0],d[1])}});
  // Gäste: am Ort (Rückreise wartet) und gleich Ankommende (unterwegs hierher, Ankunft in TOR_H)
  // Vorfilter nur mit den Rohfeldern (zustand() ist für alle Reisen zu teuer): Rückreise, die hier wartet, oder Hinreise, die hier endet
- var L=[],RUECK=1<<18,UW=RS.UNTERWEGS,RO=RS.ROUTE;for(var i=0;i<g.hoch&&L.length<GAST_MAX;i++){if(!(g.info[i]&32)||(g.wer[i]&0x7fff)===k)continue;var s0=RS._stand(g,i),rr=g.ro[i];
+ var L=[],RUECK=1<<18,UW=RS.UNTERWEGS,RO=RS.ROUTE;for(var i=0;i<g.hoch&&L.length<GAST_MAX;i++){if(!(g.info[i]&32)||(g.wer[i]&0x7fff)===k||((g.wer[i]>>>15)&7)===7)continue;var s0=RS._stand(g,i),rr=g.ro[i];
   if(s0===UW){if(g.wer[i]&RUECK||g.pool[g.rOff[rr]+g.rN[rr]-1]!==k)continue}else if(!(g.wer[i]&RUECK)||(s0===RO?rr:g.pool[g.rOff[rr]])!==k)continue;
   var e=RG.zustand(z,i);if(!e)continue;
   if(e.zu==='gast'&&e.von===k){var db=richt(nb(i,false,e.nach));L.push({e:e,an:-1,ab:e.ab|0,a:db,b:db})}

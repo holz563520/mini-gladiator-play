@@ -31,6 +31,7 @@ function H(){return root.AT3HERRSCHER||(typeof module!=='undefined'&&module.expo
 function SOM(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Soldaten fehlen daheim
 function RGM(){return root.AT3REISEGRUND||(typeof module!=='undefined'&&module.exports?require('./reisegruende.js'):null)}   // N13b
 function HKW(){if(root.AT3HERKUNFT)return root.AT3HERKUNFT;if(typeof module!=='undefined'&&module.exports)return require('./herkunft.js');if(typeof root.importScripts==='function'){try{root.importScripts('herkunft.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3HERKUNFT}return null}   // N9c2
+function MRM(){return root.AT3MARKTREISE||(typeof module!=='undefined'&&module.exports?require('./marktreise.js'):null)}   // MV1
 function WOM(){return root.AT3WOHNORT||(typeof module!=='undefined'&&module.exports?require('./wohnort.js'):null)}   // N9a2
 function DWM(){if(root.AT3DWI)return root.AT3DWI;if(typeof module!=='undefined'&&module.exports)return require('./dealwithit.js');if(typeof root.importScripts==='function'){try{root.importScripts('dealwithit.js'+(root.location&&root.location.search||''))}catch(x){return null}return root.AT3DWI}return null}   // N10a2
 function RLM(){if(root.AT3REICHSLEUTE)return root.AT3REICHSLEUTE.AUS?null:root.AT3REICHSLEUTE;if(typeof module!=='undefined'&&module.exports){var m=require('./reichsleute.js');return m.AUS?null:m}
@@ -127,7 +128,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
   var DW=d.dwi?DWM():null,RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
-   if(p&&WO&&!WO.AUS&&p.k===O.k&&p.nr<O.n){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&DW&&z.dwi)DW.an(z,p.k,p);return p};
+   if(p&&WO&&!WO.AUS&&p.k===O.k&&p.nr<O.n){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&DW&&z.dwi)DW.an(z,p.k,p);if(p&&z.mr&&MRM())MRM().an(z,p);return p};   // MV1: was er am Markt des Ludus gekauft hat
   // N10b2b2: Nachfolger an Stelle des Toten (dealwithit.js nachruecken). wer(nr): Person auch für Neueingestellte (Nummer ab ERS0, Rolle und Gebäude ihres Platzes);
   // statt(p): Platz p.nr zeigt den heutigen Inhaber mit Rolle, Gebäude und Stand des Platzes, dazu p.statt {tag, art, vor (Name des Vorgängers), vtot}. sa = statt + an.
   var NF=DW&&!DW.AUS&&z.dwi&&DW.inhaber&&!/[?&]n10b2b2=0/.test(root.location&&root.location.search||'')?DW:null,wer=function(nr){if(nr<O.n)return person(O,nr,M);var s=NF?NF.ersatzPlatz(z,O.k,nr):null,b=s!=null?person(O,s,M):null;if(!b)return null;

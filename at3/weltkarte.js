@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='91989ad8', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='889d3da0', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -409,7 +409,7 @@ var t0=performance.now(),WG=0;
   VK_GRUND.map(function(g){return'reise-'+g}).concat(VK_TRUPPE.map(function(g){return'truppe-'+g})).forEach(function(b){F[b]=['a','b'].map(function(v){var ob=objekte['figur-'+b+'-'+v];if(!ob||!ob.bild)return null;n++;
    var L=[];for(var r=0;r<4;r++){var bb=S.richtungsBild(ob,r)||ob.bild,c=S.zuCanvas(bb,S.PALETTE);L.push({c:c,w:bb.w,h:bb.h,ax:bb.ax,ay:bb.ay})}return L}).filter(Boolean);if(!F[b].length)delete F[b]});
   if(n)FIGB=F;M.figurBlaetter=n}
- function vkBlatt(m){if(!FIGB)return null;var B;if(m&4)B=((m>>3)&7)===3?FIGB['reise-village']:FIGB['truppe-'+VK_TRUPPE[((m>>24)&7)-1]];else{var g=(m>>3)&7;B=g<7?FIGB['reise-'+VK_GRUND[g]]:null}return B||null}
+ function vkBlatt(m){if(!FIGB)return null;var B;if(m&4)B=((m>>3)&7)===3?FIGB['reise-village']:FIGB['truppe-'+VK_TRUPPE[((m>>24)&7)-1]];else{var g=(m>>3)&7;B=FIGB['reise-'+(g<7?VK_GRUND[g]:'village')]}return B||null}
  // Plätze der Gruppe (Feldbruchteile) je Richtung (0 +x, 1 +y, 2 −y, 3 −x wie dir) und Art: t 0 Figur, 1 Karren; k Nummer der Figur; nach Tiefe sortiert
  function vkGruppe(dir,art,n){var key=dir*64+art*16+n,G=VGR[key];if(G)return G;var ux=dir===0?1:dir===3?-1:0,uy=dir===1?1:dir===2?-1:0,qx=-uy,qy=ux,L=[];
   if(art===0){L.push({t:0,k:0,x:0,y:0});for(var k=1;k<n;k++){var r=Math.ceil(k/2),s=n-1===k&&k%2?0:k%2?-1:1;L.push({t:0,k:k,x:-ux*VK_GR_D*r+qx*VK_GR_Q*s,y:-uy*VK_GR_D*r+qy*VK_GR_Q*s})}}

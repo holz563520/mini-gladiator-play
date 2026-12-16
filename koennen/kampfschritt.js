@@ -2,7 +2,7 @@
 // =====================================================================================================
 // WAS DIE DATEI TUT: KÖNNENSSTUFEN · Kampfschritt und Gehen nach Stufe (KS12 aus KOENNEN_FAHRPLAN.md) · eigene Datei
 // (Regel 6), trägt sich mit KS.plug('step',…) ein. Nur Grafik: Tempo, Weg, Schrittlänge, Gangart, Kampfzufall bleiben.
-// Geladen nur im Könnensstufen-Editor (koennen-editor.html), im Spiel nicht. Kein Haken in arena.js nötig (Rumpf über
+// Geladen im Könnensstufen-Editor und seit KS15 im Spiel (koennen-spiel.js). Kein Haken in arena.js nötig (Rumpf über
 // KS.motion, Höhe und Füße über KS.evade/body, Arme über KS.pose).
 //
 // Bisher: alle gehen, schreiten, umkreisen und stehen gleich (gangarten.js bzw. arena.js stepPose, Kampfstellung mit
@@ -60,6 +60,7 @@ function sState(a,w){
   K.n++;const C=pick(a,K.n+500000,'step');C.dir=dom;if(K.cur&&now-K.tSw<P.blend*4){K.prev=K.cur;K.tSw=now;}else{K.prev=K.cur;K.tSw=K.cur?now:-1e9;}K.cur=C;K.dom=dom;}
  let k=sm((now-K.busyT)/P.fadeIn);
  if(a.wind>0){const wm=a.windMax||.3,el=cl(wm-a.wind,0,wm);k=sm((now-el-K.busyT)/P.fadeIn)*(1-sm(el/(wm*P.windOut)));}
+ if(a._ksFade!=null)k*=1-sm((now-a._ksFade)/P.fadeIn);/* KS15 (koennen-spiel.js): Abschalten mitten im Kampf blendet aus */
  const u=K.prev?sm((now-K.tSw)/P.blend):1;
  const St={C:K.cur,Cp:K.prev,u,W,mv,run,k,now,ph:a.phase||0,dom:K.dom,best};St.L=loopOf(a,St);return K.st=St;}
 // ---------------------------------------------------------------- KS13b Schleifenuhr (nur P.loop)

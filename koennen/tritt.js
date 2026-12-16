@@ -2,7 +2,7 @@
 // =====================================================================================================
 // WAS DIE DATEI TUT: KÖNNENSSTUFEN · Tritt (KS9 aus KOENNEN_FAHRPLAN.md) · eigene Datei (Regel 6), trägt sich mit
 // KS.plug('kick',…) ein. Nur Grafik: Zeit (T.kickTime 0,48 s), Treffer (T.kickWind 0,24 s), Schaden, Kampfzufall bleiben.
-// Geladen nur im Könnensstufen-Editor (koennen-editor.html), im Spiel nicht. Haken: eine Zeile „KS9“ in arena.js (Bein).
+// Geladen im Könnensstufen-Editor und seit KS15 im Spiel (koennen-spiel.js). Haken: eine Zeile „KS9“ in arena.js (Bein).
 //
 // Bisher (arena.js): das rechte Bein springt beim Antreten unter die Hüfte (Knie fest auf −22), der Fuß fährt auf einer
 // geraden Linie bis 34 vor die Hüfte auf Bauchhöhe (−28) und zurück; Rumpf und Arme bleiben in der Deckung.

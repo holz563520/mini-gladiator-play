@@ -166,7 +166,9 @@ var TRB_AUS=/[?&](lb|lb1a)=0\b/.test(self.location.search);function trbSchritt()
 // LB2: Tagesbericht (ludus/bericht.js), alle 100 Ticks nach dem Training; fertiger Bericht geht einmal an das Spiel. Notausschalter ?lb2=0, ?lb=0
 var TBR_AUS=/[?&](lb|lb2)=0\b/.test(self.location.search);function berichtLaden(){if(!self.AT3BERICHT)importScripts('ludus/bericht.js'+self.location.search);return self.AT3BERICHT}
 function berichtSchritt(){if(TBR_AUS||!z.gla||!z.gla.platz||z.tick%100)return;try{var r=berichtLaden().schritt(z);if(r)self.postMessage({art:'tagesbericht',bericht:r})}catch(e){TBR_AUS=true;console.warn('Daily report:',e)}}
-function einTick(){anw();version();if(!bereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
+// MV1: Reisende zum Markt (marktreise.js). Die Weltuhr wartet einmal, bis ihre Daten geladen sind (wie auf einen langsamen Helfer), damit gleiche Welt immer Gleiches rechnet
+function mrBereit(){if(!z.wv||!z.rei)return true;if(!self.AT3MARKTREISE)try{importScripts('marktreise.js'+self.location.search)}catch(e){}return !self.AT3MARKTREISE||self.AT3MARKTREISE.vorab(z,owWach)}
+function einTick(){anw();version();if(!bereit()||!mrBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
  trbSchritt();berichtSchritt();
@@ -287,6 +289,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='wildAn'){if(WILD_AUS)return;wildAn=!!d.an;if(wildAn){wildLaden();wildSenden(true)}}      // T1b: Wildtiere für die Karte an/aus
  else if(d.art==='tierProfil'){var tp=null;if(!WILD_AUS&&z){wildLaden();tp=self.AT3WILD.profil(z,+d.tier,self.AT3WG)}self.postMessage({art:'tierProfil',id:d.id,profil:tp})}      // T1b: Tierprofil auf Nachfrage
  else if(d.art==='lagerDaten'){var lgd=null;try{if(!self.AT3LAGER)importScripts('lagerhaus.js'+self.location.search);lgd=z?self.AT3LAGER.daten(z):null}catch(x){lgd=null}self.postMessage({art:'lagerDaten',id:d.id,daten:lgd})}      // LB3: Lagerhaus und Marktstand (lagerhaus.js), nur auf Nachfrage
+ else if(d.art==='marktBesucher')self.postMessage({art:'marktBesucher',id:d.id,tick:z?z.tick:0,besucher:z&&z.mr&&self.AT3MARKTREISE?self.AT3MARKTREISE.marktBesucher(z):[]});      // MV1
  else if(d.art==='waffenstandDaten')self.postMessage({art:'waffenstandDaten',id:d.id,daten:z&&z.wv&&self.AT3STAND?self.AT3STAND.daten(z,d.o||{}):null});      // WK1: Ware, Kunden, Protokoll
  else if(d.art==='schmiedDaten')self.postMessage({art:'schmiedDaten',id:d.id,daten:z&&z.smi&&self.AT3SCHMIED?self.AT3SCHMIED.daten(z):null});      // WS2: Auslage, Können, Rezepte
  else if(d.art==='berichtDaten'){var tbd=null;try{tbd=z&&!TBR_AUS?berichtLaden().daten(z):null}catch(x){tbd=null}self.postMessage({art:'berichtDaten',id:d.id,daten:tbd})}      // LB2: Anschlagtafel, nur auf Nachfrage

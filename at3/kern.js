@@ -59,6 +59,7 @@ function SMI(){if(root.AT3SCHMIED)return root.AT3SCHMIED;if(typeof module!=='und
 var TOB_V=false;function TOB(){if(root.AT3TOTENBUCH)return root.AT3TOTENBUCH;if(typeof module!=='undefined'&&module.exports)return require('./totenbuch.js');if(!TOB_V&&typeof root.importScripts==='function'){TOB_V=true;try{root.importScripts('totenbuch.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TOTENBUCH||null}      // TH0: Totenbuch (z.tb), entsteht mit den Gladiatoren
 var SMI_ARTEN={schmiedKauf:1,schmiedNein:1,schmiedRep:1,schmiedVerfeinern:1};
 function STD(){if(root.AT3STAND)return root.AT3STAND;if(typeof module!=='undefined'&&module.exports)return require('./waffenstand.js');if(typeof root.importScripts==='function'){try{root.importScripts('waffenstand.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3STAND||null}      // WK1: Marktstand für Waffen (z.wv)
+function MRM(){if(root.AT3MARKTREISE)return root.AT3MARKTREISE;if(typeof module!=='undefined'&&module.exports)return require('./marktreise.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktreise.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTREISE||null}      // MV1: Reisende zum Markt (z.mr)
 var STD_ARTEN={standHin:1,standZurueck:1};
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
@@ -143,6 +144,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.wk=null;                           // WS0: Waffenkammer, erst mit den Gladiatoren (ausruestung.js)
  z.smi=null;
  z.wv=null;                           // WK1: Marktstand für Waffen, erst mit der ersten Ware                          // WS2: Schmied, erst nach der Waffenkammer
+ z.mr=null;                           // MV1: Reisende zum Markt am Ludus, erst mit der ersten Ware am Stand
  z.tb=null;                           // TH0: Totenbuch, erst mit den Gladiatoren
  z.thd=null;                          // T6c: Tierhandel, erst mit dem ersten Befehl tierVerkauf/tierGeschenk/thAuto
  z.pbt=null;                          // SB1a: Parkbetrieb (Gäste, Eintritt, Buden), entsteht mit dem ersten fertigen Gebäude des Komplettbaus
@@ -186,7 +188,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.tb=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.tb=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -245,6 +247,7 @@ function schritt(z,holen){
  if(z.war){WAR().schritt(z);if(z.ket)KET().schritt(z);PERS().schritt(z,neuL);if(z.gla)GLA().schritt(z)}      // G7: nach dem Bau (sehen fertige Lager und Baustellen dieses Ticks), vor den Karren
  if(z.gla&&!z.tb&&TOB())TOB().start(z);             // TH0: einmal je Spielstand, übernimmt die alte Liste der Gefallenen
  if(z.wk&&z.tick%500===0&&SMI())SMI().schritt(z);   // WS2: einmal je Spielstunde, Tagesware einmal je Spieltag
+ if(z.wv&&z.tick%500===0&&MRM())MRM().schritt(z);   // MV1: einmal je Spielstunde, wer bricht zum Markt auf, wer ist wieder daheim
  if(z.wv&&z.tick%500===0&&STD())STD().schritt(z);   // WK1: einmal je Spielstunde, fällige Kunden am Waffenstand
  if(z.gla&&z.kar&&ZUG())ZUG().schritt(z);          // T6b: Automatik der Zugtiere vor den Karren
  if(z.bau&&KAR())KAR().schritt(z,neuL);              // G6c: Karren nach dem Bau (sehen die Änderungen dieses Ticks)
@@ -291,6 +294,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.wk&&WAF())WAF().abdruck(z.wk,f);      // WS0
  if(z.smi&&SMI())SMI().abdruck(z.smi,f);      // WS2
  if(z.wv&&STD())STD().abdruck(z.wv,f);      // WK1
+ if(z.mr&&MRM())MRM().abdruck(z.mr,f);      // MV1
  if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
  if(z.thd)THD().abdruck(z.thd,f);      // T6c
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
@@ -304,7 +308,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -343,6 +347,7 @@ function ausStand(d,version){
  if(d.wk&&d.gla&&WAF())z.wk=WAF().ausStand(d.wk);      // WS0: kaputte Waffenkammer beginnt neu (Getragenes bleibt)
  if(d.smi&&d.gla&&SMI())z.smi=SMI().ausStand(d.smi);      // WS2: unlesbarer Schmied beginnt neu
  if(d.wv&&d.gla&&STD())z.wv=STD().ausStand(d.wv);      // WK1: Ware am Stand (unlesbar: beginnt leer)
+ if(d.mr&&d.gla&&MRM())z.mr=MRM().ausStand(d.mr);      // MV1: vor den Reisen (reisen.js braucht die Meile bis zum Tor); unlesbar: beginnt leer, wer unterwegs ist, kehrt heim
  if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt
  if(d.prk){z.prk=d.bau&&PRK()?PRK().ausStand(d.prk):null;if(!z.prk)return{fehler:'Parks'}}      // N18a
  if(d.lup){z.lup=d.bau&&LUPP()?LUPP().ausStand(d.lup):null;if(!z.lup)return{fehler:'Lupanar'}}      // N10e2b

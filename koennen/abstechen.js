@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================================
 // WAS DIE DATEI TUT: KÖNNENSSTUFEN · Abstechen am Boden (KS11 aus KOENNEN_FAHRPLAN.md) · eigene Datei (Regel 6), trägt sich mit
-// KS.plug('groundFinish',…) ein. Nur Grafik, nur im Könnensstufen-Editor aktiv (M.skillMoves.active), im Spiel nicht geladen.
+// KS.plug('groundFinish',…) ein. Nur Grafik, aktiv nur mit M.skillMoves.active (Editor; im Spiel seit KS15 über koennen-spiel.js).
 //
 // Bisher (sim.js attack/groundFinish, gangarten.js finPose, arena.js): Ausholen (wind, im Spiel mit Gang zur Stelle verlängert),
 // Hände gerade hoch über den Kopf (2, −86, Arm überstreckt), die Klinge zeigt dabei senkrecht nach unten quer durchs Gesicht

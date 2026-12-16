@@ -25,7 +25,8 @@ function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.expo
 function PRR(){return root.AT3PARKREISE||(typeof module!=='undefined'&&module.exports?require('./parkreise.js'):null)}   // N18c2a: Gladiatoren zwischen den Parks
 function FAR(){return root.AT3FREMDARENA||(typeof module!=='undefined'&&module.exports?require('./fremdarena.js'):null)}   // N18c5a: eigene Gladiatoren zur fremden Arena
 function PRF(){return root.AT3PARKFRACHT||(typeof module!=='undefined'&&module.exports?require('./parkfracht.js'):null)}   // N18c3: Tiere und Waren zwischen den Parks
-var EK_BIT=128, PARK='your arena';   // N12b2b: Ziel in der Auskunft (Spiel nur Englisch; Name des Parks gibt es noch nicht)
+function MRM(){return root.AT3MARKTREISE||(typeof module!=='undefined'&&module.exports?require('./marktreise.js'):null)}   // MV1: Reisende zum Markt am Ludus (letzte Meile wie die Einkaufskarawanen)
+var EK_BIT=128, PARK='your arena', MARKTPLATZ='your market';   // N12b2b: Ziel in der Auskunft (Spiel nur Englisch; Name des Parks gibt es noch nicht)
 var SLV_L=false;function SLV(){if(root.AT3STRASSENLINIE)return root.AT3STRASSENLINIE;if(typeof module!=='undefined'&&module.exports){try{return require('./strassenlinie.js')}catch(x){return null}}   // LW1a: Straßenlauf als Linie
  if(!SLV_L&&typeof root.importScripts==='function'){SLV_L=true;try{root.importScripts('strassenlinie.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3STRASSENLINIE||null}
 // LW1a: Vorschau für die Bewegung auf der Karte (Ticks = 1 s Spielzeit beim Tempo, die Karte fragt höchstens 1× je Sekunde neu); auf der Straße läuft die Figur höchstens
@@ -124,12 +125,12 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
  var s=++v.stamp,out=[0],n=0,arb=0,voll=false;
  for(var cy=cy0;cy<=cy1&&!voll;cy++)for(var q=0;q<cxn&&!voll;q++){var R=v.zel.get(zk((cx0+q)%ZX,cy));if(!R)continue;
   R.forEach(function(r){if(voll||v.st[r]===s)return;v.st[r]=s;
-   for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if((g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;   // N12b2b: Einkaufskarawanen unten einzeln
+   for(var i=v.kopf[r];i>=0&&!voll;i=v.nx[i]){if(++arb>MAX_ARBEIT){voll=true;break}if((g.info[i]&EK_BIT)||S.markt(g,i)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;   // N12b2b: Einkaufskarawanen unten einzeln
     var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
     var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
     out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);if(++n>=MAX_AUS)voll=true}})}
- var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
- for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!(g.info[i]&EK_BIT)||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
+ var EKm=EKF(),EL=EKm&&EKm.reisen?EKm.reisen(z):[];if(z.mr&&MRM())EL=EL.concat(MRM().reisen(z));   // N12b2b: Einkaufskarawanen einzeln (auch auf der letzten Meile außerhalb der Routenzellen)
+ for(var e=0;e<EL.length&&n<MAX_AUS;e++){var i=EL[e];if(!((g.info[i]&EK_BIT)||S.markt(g,i))||S._stand(g,i)!==S.UNTERWEGS||t<=g.ab[i]||t>=g.an[i])continue;arb++;
   var L=S.lage(z,i,t,H);if(!L)continue;var dx=L.x-x0;if(dx<0)dx+=WX;if(dx>w||L.y<y0||L.y>y1)continue;
   var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
   out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);n++}
@@ -150,6 +151,7 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  else if(!(inf&0xF0)&&PRF()&&(e=PRF().verkehr(z,i,kenn))){a.fracht=true;a.grund='arena';a.gi=3;a.heimName=e.vonName||PARK;a.vonName=a.heimName;a.nachName=e.nachName||PARK;a.t=e.t;a.w=e.w;a.an=e.ankunft;a.rueck=false}   // N18c3: eigene Tiere und Waren zwischen den Parks (parkfracht.js)
  else if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
  else if(inf&32&&e){a.grund=e.grund;a.gi=e.gi;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.los=e.los;a.rueck=e.zu==='heim';
+  if(e.gi===7){a.markt=MRM()?MRM().besucher(z,i):null;if(a.rueck)a.vonName=MARKTPLATZ;else a.nachName=MARKTPLATZ}   // MV1: wer er ist (Form wie marktBesucher)
   if(e.gi<=1)a.schl=[e.heim,e.gi,e.los,a.rueck?1:0,e.ab,e.von,e.nach]}   // Händler: Schlüssel für die Ladung (marktkern ladung, N15b2a)
  else a.probe=true;
  if(a.heim!=null&&(a.soldaten||a.p===3)&&!BAN_AUS){var bn=banner(z,a.heim);if(bn)a.banner=((bn>>16)&127)-1}   // N13d2a: Reichsfarbe fürs Banner

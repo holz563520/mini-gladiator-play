@@ -23,7 +23,7 @@
 // in einem Bild sind teuer), sonst zeichnet der bisherige Zeichner. Vorbereiten: in Bildern mit Luft füllt die Datei
 // Lücken in Folgen der eigenen Stufe (flache Kopie des Kämpfers wie warmFigure, der echte Kämpfer bleibt unberührt).
 //
-// Nur Grafik, kein Kampfzufall, keine Spielstand-Daten. Im Spiel NICHT geladen (Einschalten erst KS15). Haken: eine Zeile
+// Nur Grafik, kein Kampfzufall, keine Spielstand-Daten. Im Spiel NICHT geladen (KS15: bleibt aus, kein Gewinn, Befund KS13c). Haken: eine Zeile
 // „KS13“ in arena.js (drawBattleActor); ohne diese Datei oder mit on=false wirkungslos.
 // Schnittstelle: M.skillFrames.on, .P (Stellgrößen), .stats(), .reset(), .mark (Bildfolgen-Figuren markieren, nur Prüfung).
 //

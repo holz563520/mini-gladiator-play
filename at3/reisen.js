@@ -20,6 +20,9 @@ function VK(){return root.AT3VERKEHR||(typeof module!=='undefined'&&module.expor
 function EKF(){return root.AT3EINKAUF||(typeof module!=='undefined'&&module.exports?require('./einkauf.js'):null)}   // N12b2b: Einkaufskarawane des Parks (letzte Meile)
 var SL_L=false;function SL(){if(root.AT3STRASSENLINIE)return root.AT3STRASSENLINIE;if(typeof module!=='undefined'&&module.exports){try{return require('./strassenlinie.js')}catch(x){return null}}   // LW1a: Straßenlauf als Linie (nur Darstellung)
  if(!SL_L&&typeof root.importScripts==='function'){SL_L=true;try{root.importScripts('strassenlinie.js'+(root.location&&root.location.search||''))}catch(x){}}return root.AT3STRASSENLINIE||null}
+function MRM(){return root.AT3MARKTREISE||(typeof module!=='undefined'&&module.exports?require('./marktreise.js'):null)}   // MV1: Reisende zum Markt am Ludus
+// MV1: Reise zum Markt am Ludus (Grund 7, reisegruende.js)? 0 nein, 1 Hinreise (nach dem letzten Ort noch die letzte Meile bis vor das Tor), 2 Rückreise (zuerst die Meile vom Tor zum Ort)
+function markt(g,i){var w=g.wer[i];return(g.info[i]&32)&&((w>>>15)&7)===7?(w&(1<<18)?2:1):0}
 var EK_BIT=128;   // N12b2b: Merkmal der Einkaufskarawane in info (einkauf.js); ihre Reise endet nicht am letzten Ort, sondern am Park (letzte Meile, nicht im Ortsnetz)
 function SU(){return root.AT3WEG||(typeof module!=='undefined'&&module.exports?require('./wegsuche.js'):null)}
 var STAND=1, WX=614400;
@@ -116,13 +119,15 @@ function routeLos(g,r){if(--g.rRef[r]>0)return;if(g.vk&&VK())VK().routeRaus(g,r)
 // ── Reisen anlegen, Route geben, Ereignisse ──
 // Neue Reise von Ort von nach Ort nach, Art p, frühestens ab Tick ab. Gibt den Platz zurück (-1: voll). Hat die Route schon jemand, sofort; sonst Routenauftrag.
 function anlegen(z,von,nach,p,ab,wer,probe,bits){var g=z.rei,i=platz(g);if(i<0)return -1;
- g.kenn[i]=g.nr++;g.wer[i]=wer|0;g.info[i]=(p&3)|(probe?16:0)|(bits&EK_BIT);g.n++;if(probe)g.probe++;
+ g.kenn[i]=g.nr++;g.wer[i]=wer|0;g.info[i]=(p&3)|(probe?16:0)|(bits&(EK_BIT|32));   // MV1: 32 = Reise mit Grund, schon hier, weil die Meile davon abhängt
+ g.n++;if(probe)g.probe++;
  var r=g.rMap.get(rkey(von,nach,p));if(r!==undefined){g.zahl.treffer++;geben(z,i,r,ab);return i}
  g.ro[i]=von;g.an[i]=nach;g.ab[i]=ab;setzeStand(g,i,ROUTE);g.anf.push(i);return i}
 function geben(z,i,r,ab){var g=z.rei;g.rRef[r]++;g.ro[i]=r;var t0=ab>z.tick?ab:z.tick;g.ab[i]=t0;
  g.an[i]=t0+g.rDauer[r]+meile(z,g,i);setzeStand(g,i,WARTET);qPush(g,t0,i);if(g.vk&&VK())VK().rein(g,i)}
 // N12b2b: Dauer der letzten Meile vom Zielort bis zum Park (nur Einkaufskarawanen, sonst 0)
-function meile(z,g,i){if(!(g.info[i]&EK_BIT)||!NETZ||!EKF())return 0;var k=zielOrt(g,i);return EKF().letzteMeile(z,NETZ.pkt[k*2],NETZ.pkt[k*2+1])}
+function meile(z,g,i){var mk=markt(g,i);if(mk){if(!NETZ||!MRM())return 0;var kn=mk===2?g.pool[g.rOff[g.ro[i]]]:zielOrt(g,i);return MRM().meile(z,NETZ.pkt[kn*2],NETZ.pkt[kn*2+1],art(g,i))}
+ if(!(g.info[i]&EK_BIT)||!NETZ||!EKF())return 0;var k=zielOrt(g,i);return EKF().letzteMeile(z,NETZ.pkt[k*2],NETZ.pkt[k*2+1])}
 function ende(z,i){var g=z.rei,s=stand_(g,i);if((s===WARTET||s===UNTERWEGS)&&g.vk&&VK())VK().raus(g,i);if(s===WARTET||s===UNTERWEGS)routeLos(g,g.ro[i]);if(g.info[i]&16)g.probe--;g.info[i]=0;g.n--;g.frei.push(i)}
 // Probe: Ziel durch Nachbarschritte (fester Zufall aus Kennung und Tick)
 function probeZiel(von,h,p){var n=NETZ,u=von,k=1+(h%P_HOPS),j;for(var s=0;s<k;s++){var d=n.ab[u+1]-n.ab[u];if(!d)break;h=mix(h+s);var c=n.ab[u]+(h%d),e=n.ka[c];if(kosten(e,p)<0)continue;u=n.zu[c]}
@@ -204,22 +209,31 @@ function rastDt(P,t){if(t<=P[0][0])return{dt:0,k:0};for(var j=1;j<P.length;j++){
 // LW1b: mit fein beginnt und endet die Reise am Stadttor (erste und letzte Kante der Route, Durchreise durch die Ortsmitte), letzte Meile der Einkaufskarawanen über die Straße.
 function lage(z,i,t,fein){var g=z.rei;if(!g||i<0||i>=g.hoch||!NETZ)return null;var s=stand_(g,i);if(s!==WARTET&&s!==UNTERWEGS)return null;
  var r=g.ro[i],o=g.rOff[r],n=g.rN[r],p=art(g,i),P=NETZ.pkt;
+ var mk=markt(g,i),vorw=0;if(mk){var mz=MRM()?MRM().ziel(z):null,mr=g.rDauer[r],mm=g.an[i]-g.ab[i]-mr,mt=t>g.ab[i]?t-g.ab[i]:0;   // MV1: Meile zwischen Ort und Tor, hin am Ende, zurück am Anfang
+  if(mz&&mm>0&&(n<2||(mk===1?mt>=mr:mt<mm)))return marktMeile(z,g,i,t,fein,mz,g.pool[mk===1?o+n-1:o],mk===1?mt-mr:mm-mt,mm,mk===2);
+  if(mk===2&&mm>0)vorw=mm}
  if(g.info[i]&EK_BIT){var zp=EKF()?EKF().ziel(z):null,dn=g.rDauer[r],dt0=t>g.ab[i]?t-g.ab[i]:0;   // N12b2b: letzte Meile vom Zielort bis zum Park
   if(zp&&(dt0>=dn||n<2)){var k0=g.pool[o+n-1],ax=P[k0*2],ay=P[k0*2+1],dm=Math.max(1,g.an[i]-g.ab[i]-dn),fm=Math.min(Math.max(0,dt0-dn),dm),mx=zp[0]-ax,my=zp[1]-ay;
    if(mx>WX/2)mx-=WX;else if(mx<-WX/2)mx+=WX;var xm=ax+Math.trunc(mx*fm/dm);xm=xm<0?xm+WX:xm>=WX?xm-WX:xm;
    if(fein){var SLe=SL(),Qm=SLe&&SLe.meile?SLe.meile(z,k0,zp,fm,dm,fein,n<2):null;if(Qm){Qm.von=k0;Qm.nach=k0;Qm.teil=Math.trunc(fm*1000/dm);Qm.auf=t>g.ab[i]&&t<g.an[i];Qm.d=dm;Qm.dx=mx;Qm.dy=my;Qm.meile=true;return Qm}}   // LW1b: über die Straße zum Park
    return{x:xm,y:ay+Math.trunc(my*fm/dm),von:k0,nach:k0,teil:Math.trunc(fm*1000/dm),auf:t>g.ab[i]&&t<g.an[i],d:dm,dx:mx,dy:my,meile:true}}}
  if(n<2){var a0=g.pool[o];return{x:P[a0*2],y:P[a0*2+1],von:a0,nach:a0,teil:0,auf:false}}
- var dt=t>g.ab[i]?t-g.ab[i]:0,acc=0,RU=0,HF=fein;
- if(fein&&LW2C&&n>1){var RP=rastPlan(z,g,i);if(RP){var m0=rastDt(RP,t);if(m0.k===1||m0.k===2)return null;RU=m0.k;dt=m0.dt;HF=Math.max(1,rastDt(RP,t+fein).dt-dt)}}   // LW2c: Nachtrast (drinnen = nicht auf der Karte)
+ var dt=Math.max(0,(t>g.ab[i]?t-g.ab[i]:0)-vorw),acc=0,RU=0,HF=fein;
+ if(fein&&LW2C&&n>1&&!mk){var RP=rastPlan(z,g,i);if(RP){var m0=rastDt(RP,t);if(m0.k===1||m0.k===2)return null;RU=m0.k;dt=m0.dt;HF=Math.max(1,rastDt(RP,t+fein).dt-dt)}}   // LW2c: Nachtrast (drinnen = nicht auf der Karte)
  for(var k=1;k<n;k++){var a=g.pool[o+k-1],b=g.pool[o+k],e=kante(a,b,p),d=e>=0?zeit(e,p):1;
   if(dt<acc+d||k===n-1){var f=Math.min(dt-acc,d),dx=P[b*2]-P[a*2];
-   if(fein&&e>=0){var SLm=SL(),Q=SLm?SLm.lage(z,e,a,f,d,HF,(k===1?1:0)|(k===n-1&&!(g.info[i]&EK_BIT)?2:0)):null;if(Q){if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;Q.von=a;Q.nach=b;Q.teil=Math.trunc(f*1000/d);Q.auf=t>g.ab[i]&&t<g.an[i];Q.d=d;Q.dx=dx;Q.dy=P[b*2+1]-P[a*2+1];
+   if(fein&&e>=0){var SLm=SL(),Q=SLm?SLm.lage(z,e,a,f,d,HF,(k===1&&mk!==2?1:0)|(k===n-1&&!(g.info[i]&EK_BIT)&&mk!==1?2:0)):null;if(Q){if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;Q.von=a;Q.nach=b;Q.teil=Math.trunc(f*1000/d);Q.auf=t>g.ab[i]&&t<g.an[i];Q.d=d;Q.dx=dx;Q.dy=P[b*2+1]-P[a*2+1];
      if(RU){Q.vx=0;Q.vy=0;Q.rast=RU}else if(HF!==fein){Q.vx=Math.trunc(Q.vx*HF/fein);Q.vy=Math.trunc(Q.vy*HF/fein)}return Q}}   // LW1a; LW1b: Tor an Anfang und Ende der Route; LW2c: Lager steht, am Tag Tempo nach dem Plan
 if(dx>WX/2)dx-=WX;else if(dx<-WX/2)dx+=WX;
    var x=P[a*2]+Math.trunc(dx*f/d);x=x<0?x+WX:x>=WX?x-WX:x;return{x:x,y:P[a*2+1]+Math.trunc((P[b*2+1]-P[a*2+1])*f/d),von:a,nach:b,teil:Math.trunc(f*1000/d),auf:t>g.ab[i]&&t<g.an[i],d:RU?0:d,dx:dx,dy:P[b*2+1]-P[a*2+1],rast:RU}}   // N13d1; LW2c: Lager ohne Linie steht (ohne d keine Bewegung): d, dx, dy für die Bewegung auf der Karte
   acc+=d}
  return null}
+// MV1: Lage auf der Meile zwischen Ort k0 und Tor zp, f von dm Ticks vom Ort aus gezählt; rueck = er kommt vom Tor (Blick und Vorschau andersherum)
+function marktMeile(z,g,i,t,fein,zp,k0,f,dm,rueck){var P=NETZ.pkt,ax=P[k0*2],ay=P[k0*2+1],mx=zp[0]-ax,my=zp[1]-ay,auf=t>g.ab[i]&&t<g.an[i],s=rueck?-1:1;f=Math.min(Math.max(0,f),dm);
+ if(mx>WX/2)mx-=WX;else if(mx<-WX/2)mx+=WX;var teil=Math.trunc((rueck?dm-f:f)*1000/dm),Q=null,S=fein?SL():null;
+ if(S&&S.meile)Q=S.meile(z,k0,zp,f,dm,fein,true);
+ if(Q){if(rueck){Q.vx=-Q.vx;Q.vy=-Q.vy}}else{var x=ax+Math.trunc(mx*f/dm);Q={x:x<0?x+WX:x>=WX?x-WX:x,y:ay+Math.trunc(my*f/dm)}}
+ Q.von=k0;Q.nach=k0;Q.teil=teil;Q.auf=auf;Q.d=dm;Q.dx=mx*s;Q.dy=my*s;Q.meile=true;return Q}
 function zielOrt(g,i){var r=g.ro[i];return g.pool[g.rOff[r]+g.rN[r]-1]}
 
 // ── Befehl ──
@@ -332,6 +346,6 @@ function ausStand(d,z){var M=2147483647,i,OK=null;if(d&&d.format===2){d=v2zuV1(d
 
 var RS={ARTEN:ARTEN,STAND:STAND,TEMPO:TEMPO,SEE:SEE,LEN:LEN,FRIST:FRIST,JE_TICK:JE_TICK,JE_AUFTRAG:JE_AUFTRAG,MAX_REISEN:MAX_REISEN,FREI:FREI,ROUTE:ROUTE,WARTET:WARTET,UNTERWEGS:UNTERWEGS,
  neu:neu,befehl:befehl,vorab:vorab,schritt:schritt,uebernehmen:uebernehmen,rechnen:rechnen,anlegen:anlegen,lage:lage,zielOrt:zielOrt,abdruck:abdruck,stand:stand,ausStand:ausStand,
- zaehler:zaehler,bytes:bytes,stand1:stand1,v2zuV1:v2zuV1,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_,LW2C:LW2C,R_TEMPO:R_TEMPO,R_FANGT:R_FANGT,rastPlan:function(z,i){return z.rei&&NETZ?rastPlan(z,z.rei,i):null},rastDt:rastDt};
+ zaehler:zaehler,bytes:bytes,stand1:stand1,v2zuV1:v2zuV1,EK_BIT:EK_BIT,netzKey:netzKey,netzSetzen:netzSetzen,netzHat:netzHat,netzRoh:netzRoh,netzWeltkern:netzWeltkern,route:route,dauer:dauer,TEMPO:TEMPO,netz:function(){return NETZ},_stand:stand_,markt:markt,LW2C:LW2C,R_TEMPO:R_TEMPO,R_FANGT:R_FANGT,rastPlan:function(z,i){return z.rei&&NETZ?rastPlan(z,z.rei,i):null},rastDt:rastDt};
 if(typeof module!=='undefined'&&module.exports)module.exports=RS;else root.AT3REISEN=RS;
 })(typeof self!=='undefined'?self:this);

@@ -9,11 +9,15 @@
 // LW3a (13.12.2026): mehr Karawanen. Nahhandel häufiger, dazu Fernhandel der großen Städte (ab G5) zu Städten ab G5 in 2–8 Schritten, gesucht
 // über Landwege für Karawanen; Karawanen fahren jetzt auch auf Pfaden mit Rang Highway/Imperial Road (wegsuche.js hw, reisen.js kosten); beides mal Handelsfreude der Herrschaft (niedriger Zoll aus handel.json = mehr Handel).
 // Gleiche Formel für Weltkern (ort) und Marktkern (fahrten), Fernhandel ist Grund 0 (Handel, trägt Ware). Notausschalter ?lw3a=0 (wie vorher).
+// MV1 (16.12.2026): Grund 7 „Markt am Ludus“ (marktreise.js). Er entsteht nicht hier, sondern nur dort; diese Datei kennt ihn für Ankunft, Zustand und Person. Ziel ist der Platz vor
+// dem Tor, nicht der nächste Ort: solche Reisenden zählen dort weder als Gäste noch als Ankommende. erzeuge() = alle Reisen eines Orts an einem Tag ohne sie anzulegen (Vorschau).
 // Kosten: je Tick nur die Orte des Zeitfensters (Weltorte / 12.000 Ticks), Nachbarn je Ort einmal gesucht und gemerkt (Breitensuche bis 5 Schritte); Anfragen zählen
 // die Reisen einmal durch. Nichts wächst mit der Weltfläche (Regel 14). Nur ganze Zahlen. Notausschalter ?n13b=0 (Weltkern lehnt reiseGruende ab, Spiel sendet ihn nicht).
 (function(root){
 'use strict';
 function RS(){return root.AT3REISEN||(typeof module!=='undefined'&&module.exports?require('./reisen.js'):null)}
+function MRM(){return root.AT3MARKTREISE||(typeof module!=='undefined'&&module.exports?require('./marktreise.js'):null)}   // MV1: Reisende zum Markt am Ludus (Grund 7)
+var MARKT=7;
 function SO(){return root.AT3SOLDATEN||(typeof module!=='undefined'&&module.exports?require('./soldaten.js'):null)}   // N13c: Begleitschutz
 function OR(){return root.AT3ORTE||(typeof module!=='undefined'&&module.exports?require('./orte.js'):null)}
 var LW3A=!(root.location&&/[?&]lw3a=0/.test(root.location.search||''));   // LW3a: Notausschalter
@@ -87,9 +91,13 @@ function handel(w,k,g,h,f){var fr=freude(w,k),n=anzahl(Math.floor(GR[0].je[g]*fr
 function anzahl(q,h){return((q/1000)|0)+((h%1000)<q%1000?1:0)}
 
 // ── Reisen eines Orts für den Tag d (Aufruf zur Zeit t) ──
-function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0,L;
- function los(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;if(z.rei.n>=MAX_N)return;
-  var ab=abfahrt(t,h),i=RS().anlegen(z,k,ziel,GR[gi].p,ab,wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++;if(z.rei.so&&SO())SO().begleit(z,k,ziel,gi,GR[gi].p,ab,h)}}   // LW2c: Abfahrt nach Tageszeit (Begleitschutz mit)   // N13c: Begleitschutz für Steuerzüge und reiche Karawanen
+function ort(z,w,k,d,t){var n0=z.rei.n,neu=0;
+ erzeuge(w,k,d,function(gi,ziel,h){if(z.rei.n>=MAX_N)return;
+  var ab=abfahrt(t,h),i=RS().anlegen(z,k,ziel,GR[gi].p,ab,wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++;if(z.rei.so&&SO())SO().begleit(z,k,ziel,gi,GR[gi].p,ab,h)}});   // LW2c: Abfahrt nach Tageszeit (Begleitschutz mit)   // N13c: Begleitschutz für Steuerzüge und reiche Karawanen
+ z.rei.gr.zahl+=neu;return z.rei.n-n0}
+// Alle Reisen, die der Ort k am Tag d anlegt: f(Grund, Ziel, Loszahl h) in fester Reihenfolge, das Los der Reise ist h>>>8 (13 Bit). Nur Rechnung (MV1 fragt damit voraus)
+function erzeuge(w,k,d,f){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15);
+ function los(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;f(gi,ziel,h)}
  for(var gi=0;gi<GR.length;gi++){var R=GR[gi],h=mix(h0+Math.imul(gi+1,0x632be5ab)),j,n,v;
   if(gi===0)handel(w,k,g,h,function(ziel,hh){los(0,ziel,hh)});   // LW3a: Nah- und Fernhandel
   else if(gi===1){n=anzahl(R.je[g],h);if(!n)continue;v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)los(gi,v>>3,mix(h+j))}
@@ -98,8 +106,7 @@ function ort(z,w,k,d,t){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15),n0=z.rei.n,neu=0
   else if(gi===4){v=nah(w,k,2);if(v<0)continue;n=anzahl(R.je[g]*(d%R.fest===0?R.festMal:1),h);for(j=0;j<n;j++)los(gi,v>>3,mix(h+j))}
   else if(gi===5){los(gi,oberSitz(w,k),h);if(d%R.alle===zz(w.seed,k,0x9b1)%R.alle)los(gi,sitzVon(w,k),mix(h^0x22))}
   else{n=anzahl(R.je[g],h);if(!n)continue;var N=w.N,deg=N.ab[k+1]-N.ab[k];v=nah(w,k,0);
-   for(j=0;j<n;j++){var hv=mix(h+j);if(hv&1&&v>=0)los(gi,v>>3,hv);else if(deg)los(gi,N.zu[N.ab[k]+(hv>>>1)%deg],hv)}}}
- z.rei.gr.zahl+=neu;return z.rei.n-n0}
+   for(j=0;j<n;j++){var hv=mix(h+j);if(hv&1&&v>=0)los(gi,v>>3,hv);else if(deg)los(gi,N.zu[N.ab[k]+(hv>>>1)%deg],hv)}}}}
 
 // N15b: Handels- und Versorgungsfahrten (Grund 0 und 1) eines Orts am Tag d für den Marktkern, ohne Weltkern: genau dieselbe Formel, dieselben Ziele und Lose
 // wie ort() (Test at3-n15b vergleicht). w = weltFuer(seed, A) bei gesetztem Netz (reisen.netzSetzen). out: flache Liste [Grund, Ziel, Los]*; Rückgabe Zahl der Fahrten.
@@ -116,12 +123,12 @@ function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWelt
  for(var t=gr.bis+1;t<=z.tick;t++){var s=t%TAG,d=(t/TAG)|0,a=Math.floor(nO*s/TAG),b=Math.floor(nO*(s+1)/TAG);for(var k=a;k<b&&g.n<MAX_N;k++)ort(z,w,k,d,t)}
  gr.bis=z.tick}
 // Nach der Ankunft (aus reisen.ankunft): Hinreise → Aufenthalt, dann Rückreise heim; Rückreise → wieder daheim
-function ankunft(z,ziel,w0,p,h){var d=dekod(w0);if(d.rueck)return;var R=GR[d.grund]||GR[0],r=R.rast[0]+(mix(h)%(R.rast[1]-R.rast[0]));
+function ankunft(z,ziel,w0,p,h){var d=dekod(w0);if(d.grund===MARKT){var MR=MRM();if(MR)MR.ankunft(z,ziel,w0,p);return}if(d.rueck)return;var R=GR[d.grund]||GR[0],r=R.rast[0]+(mix(h)%(R.rast[1]-R.rast[0]));
  if(LW2C){var e=z.tick+r,u=Math.floor(e/TAG)*TAG+tagzeit(mix(h^0x2c2d));if(u<z.tick+R.rast[0])u+=TAG;r=u-z.tick}   // LW2c: Rückreise zur Abfahrtszeit am Tag, an dem die Rast endet
  var hl=z.rei.hl;if(hl&&d.grund<=1&&hl.length<HL_MAX)hl.push(d.heim,d.grund,d.los,ziel,z.tick,z.tick+r);   // N15b2c: echte Ankunft und Rast an den Marktkern (weltkern.js sendet, nicht im Spielstand)
  var i=RS().anlegen(z,ziel,d.heim,p,z.tick+r,w0|RUECK,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
 // Keine Route für Karren oder Karawane (nur Pfade): dieselbe Person geht zu Fuß (Packesel, Kiepe), Abfahrt wie geplant
-function ohneRoute(z,von,nach,p,w0,ab){var i=RS().anlegen(z,von,nach,0,ab,w0,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
+function ohneRoute(z,von,nach,p,w0,ab){if(((w0>>>15)&7)===MARKT){var MR=MRM();if(MR)MR.ohneRoute(z,von,nach,w0,ab);return}var i=RS().anlegen(z,von,nach,0,ab,w0,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
 function befehl(z,w){var g=z.rei;if(w.an){if(!g.gr)g.gr={seit:z.tick,bis:z.tick-1,zahl:0}}else g.gr=null}
 
 // ── Wo ist eine Person? Zustand einer Reise (Platz i) ──
@@ -129,7 +136,7 @@ function befehl(z,w){var g=z.rei;if(w.an){if(!g.gr)g.gr={seit:z.tick,bis:z.tick-
 function zustand(z,i){var g=z.rei,inf=g.info[i];if(!(inf&GRUND_BIT))return null;var S=RS(),s=(inf>>2)&3,von,nach,d=dekod(g.wer[i]);if(!s)return null;
  if(s===S.ROUTE){von=g.ro[i];nach=g.an[i]}else{var r=g.ro[i];von=g.pool[g.rOff[r]];nach=g.pool[g.rOff[r]+g.rN[r]-1]}
  var zu=d.rueck?(s===S.UNTERWEGS?'heim':'gast'):(s===S.UNTERWEGS?'weg':'bald');
- return{platz:i,heim:d.heim,grund:GRUENDE[d.grund],gi:d.grund,los:d.los,zu:zu,von:von,nach:nach,ab:g.ab[i],an:s===S.ROUTE?-1:g.an[i]}}
+ return{platz:i,heim:d.heim,grund:d.grund===MARKT?'market':GRUENDE[d.grund],gi:d.grund,los:d.los,zu:zu,von:von,nach:nach,ab:g.ab[i],an:s===S.ROUTE?-1:g.an[i]}}
 // Person der Reise im Ort O (stadtleute.aufbau): aus dem Los eine Person des passenden Zweigs (Leiter, Vorarbeiter oder Arbeiter), sonst irgendwer außer dem Chef
 function person(O,gi,los){var C=O._rg||(O._rg=[]),L=C[gi];
  if(!L){var pre=ZWEIG[gi];L=[];for(var q=0;q<O.geb.length;q++)if(pre&&O.geb[q].zweig.indexOf(pre)===0)L.push(q);if(!L.length)for(q=0;q<O.geb.length;q++)L.push(q);
@@ -139,13 +146,14 @@ function person(O,gi,los){var C=O._rg||(O._rg=[]),L=C[gi];
  return o===0?gb.kopf:o<=gb.vor?gb.f0+o-1:gb.ab+(o-1-gb.vor)}
 // Alle Reisenden aus Ort O, die gerade nicht daheim sind (oder gleich aufbrechen): Map Nummer → Zustand
 function abwesend(z,O){var M=new Map(),g=z.rei;if(!g)return M;for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||(g.wer[i]&0x7fff)!==O.k)continue;
-  var e=zustand(z,i);if(!e)continue;e.nr=person(O,e.gi,e.los);var alt=M.get(e.nr);if(!alt||(alt.zu==='bald'&&e.zu!=='bald'))M.set(e.nr,e)}return M}
+  var e=zustand(z,i);if(!e)continue;e.nr=person(O,e.gi,e.los);var alt=M.get(e.nr);if(!alt||(alt.zu==='bald'&&e.zu!=='bald')||(e.gi===MARKT&&alt.gi!==MARKT&&e.zu!=='bald'))M.set(e.nr,e)}return M}   // MV1: wer am Markt ist, ist am Markt
 // Gäste am Ort k (am Ziel angekommen, Rückreise wartet): Liste der Zustände (ohne Person; die braucht den Heimatort)
-function gaeste(z,k){var L=[],g=z.rei;if(!g)return L;for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||!(g.wer[i]&RUECK))continue;var e=zustand(z,i);if(e&&e.zu==='gast'&&e.von===k)L.push(e)}return L}
+function gaeste(z,k){var L=[],g=z.rei;if(!g)return L;for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT)||!(g.wer[i]&RUECK))continue;var e=zustand(z,i);if(e&&e.gi!==MARKT&&e.zu==='gast'&&e.von===k)L.push(e)}return L}
 // Zahlen für die Ortsinfo: je Grund weg (unterwegs oder zu Gast woanders), zu Gast hier, auf dem Weg hierher
 function zahlen(z,k){var g=z.rei,o={weg:{},gast:{},kommen:{},wegN:0,gastN:0,kommenN:0};if(!g)return o;
  for(var i=0;i<g.hoch;i++){if(!(g.info[i]&GRUND_BIT))continue;var e=zustand(z,i);if(!e)continue;var n=e.grund;
   if(e.heim===k&&e.zu!=='bald'){o.weg[n]=(o.weg[n]||0)+1;o.wegN++}
+  if(e.gi===MARKT)continue;   // MV1: Ziel ist der Markt am Ludus, nicht dieser Ort
   if(e.zu==='gast'&&e.von===k){o.gast[n]=(o.gast[n]||0)+1;o.gastN++}
   if(e.zu==='weg'&&e.nach===k){o.kommen[n]=(o.kommen[n]||0)+1;o.kommenN++}}
  return o}
@@ -159,12 +167,12 @@ function handelOrt(z,k,max){var g=z.rei,K=[],W=[];max=max||12;if(!g)return{komme
  var nK=K.length,nW=W.length;K=K.slice(0,max);W=W.slice(0,max);var S=[];K.concat(W).forEach(function(x){S.push(x.heim,x.gi,x.los,x.rueck?1:0,x.ab,x.von,x.nach)});
  return{kommen:K,gehen:W,nKommen:nK,nGehen:nW,schl:S}}
 function zaehler(z){var g=z.rei,o={an:!!(g&&g.gr),zahl:g&&g.gr?g.gr.zahl:0,je:{}};if(!g)return o;
- for(var i=0;i<g.hoch;i++)if(g.info[i]&GRUND_BIT){var n=GRUENDE[(g.wer[i]>>>15)&7];o.je[n]=(o.je[n]||0)+1}return o}
+ for(var i=0;i<g.hoch;i++)if(g.info[i]&GRUND_BIT){var n=GRUENDE[(g.wer[i]>>>15)&7]||'market';o.je[n]=(o.je[n]||0)+1}return o}
 // Spielstand (in reisen.stand): [seit, bis, zahl]
 function stand(gr){return gr?[gr.seit,gr.bis,gr.zahl]:null}
 function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!==3||!G(a[0],0,2147483647)||!G(a[1],-1,2147483647)||!G(a[2],0,4294967295))return null;return{seit:a[0],bis:a[1],zahl:a[2]}}
 
-var RG={LW2C:LW2C,ABFAHRT:ABFAHRT,tagzeit:tagzeit,abfahrt:abfahrt,weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
+var RG={LW2C:LW2C,ABFAHRT:ABFAHRT,tagzeit:tagzeit,abfahrt:abfahrt,weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},MARKT:MARKT,RUECK:RUECK,erzeuge:erzeuge,GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
  zustand:zustand,person:person,handelOrt:handelOrt,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RG;else root.AT3REISEGRUND=RG;
 })(typeof self!=='undefined'?self:this);

@@ -2,7 +2,7 @@
 // =====================================================================================================
 // WAS DIE DATEI TUT: KÖNNENSSTUFEN · Aufstehen (KS8 aus KOENNEN_FAHRPLAN.md) · eigene Datei, damit Bewegungen parallel
 // gebaut werden können. Nur diese Datei und die eigenen Tests (tests/koennen-ks8.cjs, tests/koennen-ks8-browser.cjs).
-// Geladen nur im Könnensstufen-Editor (koennen-editor.html), im Spiel nicht.
+// Geladen im Könnensstufen-Editor und seit KS15 im Spiel (koennen-spiel.js).
 //
 // Aufstehen aus dem Liegen in 10 Stufen. Bisher (sturz-fx.js, im Spiel geladen): Schlüsselbilder aufstützen,
 // aufsetzen bzw. hochdrücken, ein Knie, Hand aufs Knie, hochstemmen, aufrichten; Waffe ab der Hälfte wieder in der Hand.

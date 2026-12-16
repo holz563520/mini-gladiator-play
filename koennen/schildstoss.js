@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================================
 // WAS DIE DATEI TUT: KÖNNENSSTUFEN · Schildstoß (KS10 aus KOENNEN_FAHRPLAN.md) · eigene Datei (Regel 6), trägt sich mit
-// KS.plug('bash',…) ein. Nur Grafik, nur im Könnensstufen-Editor aktiv (M.skillMoves.active), im Spiel nicht geladen.
+// KS.plug('bash',…) ein. Nur Grafik, aktiv nur mit M.skillMoves.active (Editor; im Spiel seit KS15 über koennen-spiel.js).
 //
 // Bisher (sim.js shieldBash, arena.js): 0,44 s (T.sbTime), Treffer nach 0,22 s (T.sbWind, also bei der Hälfte). Der Schild
 // gleitet waagerecht auf Schulterhöhe vor (x 9 → 34 → 9, y −47), die Waffenhand springt auf die Hüfte (7, −36), Rumpf und
@@ -100,7 +100,7 @@ KS.plug('bash',{name:'Schildstoß',SUB:['wuchtig (Schulter)','kurz (Arm)','nachd
  pose:(a,w,o,mh,oh,ang)=>{if(!M.usableShield?.(a))return null;const st=state(a);if(!st){return null;}st.K.chest={...o.chest};
   if((a.shieldBashTimer||0)>0){if(!st.K.g||st.e<.02)st.K.g={off:{...oh},main:{...mh},ang};else st.K.g={off:lp(st.K.g.off,oh,.15),main:lp(st.K.g.main,mh,.15),ang:st.K.g.ang+adiff(ang,st.K.g.ang)*.15};return null;}
   st.K.g={off:{...oh},main:{...mh},ang};return blend(a,w,mh,oh,ang,o,st);},
- after:(a,w,mh,oh,ang)=>{if(!M.usableShield?.(a))return null;const st=state(a);if(!st||!st.K.g)return null;return blend(a,w,st.K.g.main,st.K.g.off,st.K.g.ang,null,st);},
+ after:(a,w,mh,oh,ang)=>{if(a._ksOff||!M.usableShield?.(a))return null;/* KS15: je Kämpfer abgeschaltet */const st=state(a);if(!st||!st.K.g)return null;return blend(a,w,st.K.g.main,st.K.g.off,st.K.g.ang,null,st);},
  motion:(a,w,m)=>{if(!M.usableShield?.(a))return m;const st=state(a);if(!st)return m;const {r}=curve(st.C,st.e,{off:{x:0,y:0},main:{x:0,y:0},ang:0}),wf=wOf(st.e);
   m.lean+=r.lean*wf;m.tilt+=r.tilt*wf;m.head+=r.head*wf;return m;},
  body:(a,w)=>{if(!M.usableShield?.(a))return null;const st=state(a);if(!st)return null;const {r,s}=curve(st.C,st.e,{off:{x:0,y:0},main:{x:0,y:0},ang:0}),wf=wOf(st.e),b=1-s;
