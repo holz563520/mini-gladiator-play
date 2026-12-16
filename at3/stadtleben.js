@@ -263,7 +263,7 @@ function bestellen(){if(WART||FEHLER>=3||!O||!O.anschluss||!WUNSCH.size)return;v
 function eigenBlatt(k,nr){var key=k*1e6+nr,B=IND.get(key);if(B){B.zu=Date.now();return B}if(!INDW.has(key)&&INDW.size<64)INDW.set(key,{k:k,nr:nr});return null}
 function eigenBestellen(){if(INDWART||!INDW.size||!O||!O.anschluss||!O.person||!root.AT3STADTFIGUR)return;var L=Array.from(INDW.values()).slice(0,IND_JOB);L.forEach(function(e){INDW.delete(e.k*1e6+e.nr)});INDWART=true;M.auftraege++;
  var SF=root.AT3STADTFIGUR;Promise.all(L.map(function(e){return O.person(e.k,e.nr).then(function(p){return p||null},function(){return null})})).then(function(ps){var gs=[],keys=[];
-  ps.forEach(function(p,i){if(!p)return;var g=SF.gladiator(p,''),h=SF.haltung?SF.haltung(p):null;var e={pid:gs.length,g:g};if(h!=null)e.haltung=h;gs.push(e);keys.push(L[i].k*1e6+L[i].nr)});if(!gs.length)return null;
+  ps.forEach(function(p,i){if(!p)return;var g=(SF.figur||SF.gladiator)(p,''),h=SF.haltung?SF.haltung(p):null;var e={pid:gs.length,g:g};if(h!=null)e.haltung=h;gs.push(e);keys.push(L[i].k*1e6+L[i].nr)});if(!gs.length)return null;
   return O.anschluss().then(function(KA){return KA.kfiguren({gs:gs,lasten:false,tuch:true},'',O.V||'')}).then(function(R){if(!MASS)MASS=massVon(R);R.blaetter.forEach(function(b){var key=keys[b.pid];if(key!=null)IND.set(key,{c:leinwand(b.w,b.h,b.p64,R.palette),zu:Date.now()})});
    raeumen();M.blaetterEigen=IND.size})}).catch(function(e){console.warn('Stadtleben, eigene Blätter:',e)}).then(function(){INDWART=false;if(LA)LA.plan()})}
 function raeumen(){if(IND.size<=INDMAX*2)return;var L=[];IND.forEach(function(B,k){L.push([B.zu,k])});L.sort(function(a,b){return a[0]-b[0]});while(L.length>INDMAX*2)IND.delete(L.shift()[1])}

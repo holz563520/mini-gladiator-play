@@ -90,7 +90,7 @@ function spalteBlatt(p){var c=p.bild.col,k;if(p.pose==='gehen')return c.gehen[0]
  if(p.pose==='hammer'&&c.hammer)return c.hammer[0]+Math.floor(UHR*10/TAU*4)%4;if(p.winkt>UHR)return c.winken[0]+Math.floor(UHR*12/TAU*4)%4;
  if(c.blinzeln&&UHR%4.3<.12)return c.blinzeln[0];k=c.stehen;return k[0]+Math.floor(UHR*2)%k[1]}
 function spalte(p){if(p.spec.blatt)return spalteBlatt(p);var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
-function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);
+function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);if(p.beutel&&root.L4TOTFANS)root.L4TOTFANS.beutel(g,x,y,p.dir?-1:1,p.beutel);
  var B=p.bild;if(!B||!B.orig&&!B.schatten)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1, NF3: die Originalfiguren bringen ihren Schatten mit
  if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
   if(p.dir&&B.links)g.drawImage(B.img,c*B.fw,(B.y0||0)+B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
@@ -432,18 +432,25 @@ function lanSchritt(dt){var p=LAN,G=glad(),a=p.akt;
  if(p.sagen>0&&(p.sagen-=dt)<=0)blase(p,wahlL(lanSpruch()),5);
  if(p.ruhe<=0&&!p.sagt){var z=lanZiel();p.ort=z.ort;p.schaut=false;p.akt={pf:lanWeg({x:Math.round(p.x),y:Math.round(p.fy)},{x:z.p.x,y:z.p.y}),d:0,dir:z.p.d,ort:z.ort}}}
 
+// TH9 (TOTENHALLE_FAHRPLAN.md): Abends geht der Totengräber hinunter und leert die Schalen (unten zeichnet ihn totenhalle-fans.js), danach steht er mit dem Beutel wieder vor der Halle.
+// Wann, sagt L4TOTFANS.abend(): 0 = wie immer, 1 = unten, 2 = zurück mit Beutel. Ohne die Datei (?th9=0) oder ohne Opfergeld bleibt alles wie vorher.
+var GRTUER={x:338,y:392},GRSTUFE={x:338,y:436};
+function graeberAbend(dt){var T=root.L4TOTFANS,s=T&&T.abend?T.abend():0,p=GRAB,a;p.beutel=s===2?(p.beutel||4):p.abendWeg&&!p.abendWeg.hin?p.beutel:0;
+ if((s===1)!==!!p.unten&&!p.abendWeg){if(p.sagt)blase(p,null);p.akt=null;p.abendWeg={hin:s===1,d:0,pf:pfad(s===1?[{x:Math.round(p.x),y:Math.round(p.fy)},GRSTUFE,GRTUER]:[GRTUER,GRSTUFE,{x:GRPK[0].x,y:GRPK[0].y}])};if(s!==1){p.x=GRTUER.x;p.fy=GRTUER.y;p.unten=false;p.beutel=4;zeige(p,true)}}
+ a=p.abendWeg;if(a){var od=a.d;a.d+=40*dt;if(gehe(p,a.pf,a.d,od)){p.abendWeg=null;p.ruhe=3;if(a.hin){p.unten=true;zeige(p,false)}}return true}return !!p.unten}
+
 // ── Uhr und Schritt (eigene Schleife, nur solange das Feld läuft) ──
 var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
  haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
  wandern(ORO,OROPK,dt,schuss);if(NF3){wandern(MED,DOKPK,dt,klopfen);wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
- wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
+ if(!graeberAbend(dt))wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}
  LISTE.forEach(function(p){if(p.sagt&&UHR>p.sagt.bis)blase(p,null);setze(p)});
  if(WAGEN.fig){WAGEN.fig.x=Math.round(WAGEN.x);WAGEN.fig.fy=WAGEN.fig.y=Math.round(WAGEN.fy)}
  // ab und zu ein Satz von Orontes, Medicus, Totengräber (nur wenn sichtbar und still)
- if(R()<dt*(NF3?.027:.02)){var p=wahl(STEHER);if(p.an&&!p.akt&&!p.sagt){var z=wahl(TX[p.spec.rolle].zeilen);if(!p.spec.blatt)blase(p,z,5);else if(!MED.sagt&&!VAL.sagt)rede(p,z,5)}}}
+ if(R()<dt*(NF3?.027:.02)){var p=wahl(STEHER);if(p.an&&!p.akt&&!p.sagt&&!p.abendWeg){var z=wahl(TX[p.spec.rolle].zeilen);if(!p.spec.blatt)blase(p,z,5);else if(!MED.sagt&&!VAL.sagt)rede(p,z,5)}}}
 var STEHER=NF3?[ORO,MED,GRAB,VAL]:[ORO,MED,GRAB];
 function start(){if(start.ok)return;start.ok=1;bilderKlein();
  if(L4.bilder().some(function(b){return b.id==='ph-chicken-woman'}))L4.entferne('ph-chicken-woman');      // SF0-Bodenzeichen: jetzt fährt sie selbst

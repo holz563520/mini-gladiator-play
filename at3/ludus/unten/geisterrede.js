@@ -137,7 +137,7 @@ function blaseZu(){if(!BL)return;var r=BL.rect,K=U.instanz();BL.bis=0;BL.nr=-1;B
 function nacht(){var S=root.AT3SPIEL,t=S&&S.tick;if(!(t>=0))return false;var m=t%12000/12000*24;return m>=20||m<5}
 // TH6: im Intro (L4THINTRO.laeuft) redet nur, wer dran ist: keine kurzen Sprüche, die Karte bleibt still (einbauen)
 function naechsterSpruch(min){WANN=uhr+Math.max(min||0,(nacht()?5:10)+hash('p'+(++SNR))%(nacht()?5:8))}
-function takt(dt){uhr+=dt;if(!BL)return;if(BL.bis&&uhr>BL.bis)blaseZu();if(uhr<WANN||!TX)return;if(root.L4THINTRO&&root.L4THINTRO.laeuft()){naechsterSpruch(3);return}naechsterSpruch();var K=U.instanz(),k=kartEl();if(!K||AKT||BL.bis||k&&!k.hidden)return;var c=K.kamera();if(c.z<.8)return;
+function takt(dt){uhr+=dt;if(!BL)return;if(BL.bis&&uhr>BL.bis)blaseZu();if(uhr<WANN||!TX)return;if(root.L4THINTRO&&root.L4THINTRO.laeuft()||root.L4TOTFANS&&root.L4TOTFANS.redet()){naechsterSpruch(3);return}naechsterSpruch();var K=U.instanz(),k=kartEl();if(!K||AKT||BL.bis||k&&!k.hidden)return;var c=K.kamera();if(c.z<.8)return;
  var T=H(),bw=c.cw/c.z/2-40,bh=c.ch/c.z/2-30,L=T.eintraege(T.etage()).filter(function(e){var s=T.stelle(e.nr);return Math.abs(s.x-c.x)<bw&&Math.abs(s.y-50-c.y)<bh&&T.geist(e.nr)&&T.geist(e.nr).b});if(!L.length)return;var e=L[hash('g'+SNR)%L.length];blase(e.nr,kurzspruch(e,SNR),3.2)}
 
 // ── Anschluss an die Halle ──

@@ -13,6 +13,8 @@
 // Alter und Größe; figurStand(p) übersetzt den Stand 1–6 der Stadtleute in den Figurenstand 0–6 (Tagelöhner 2, Bauer 0, Handwerker 3, Händler 4, Bürger 5, Edelmann 6),
 // den Bauerntölpel erkennt man an Haltung 3. gladiator() bleibt unverändert (Angriffsgegner und Spielstand): wer die Figur zeichnen lässt, gibt g.figHaltung = haltung(p) mit.
 // Notausschalter ?gs2=0: haltung() gibt null, alles wie GS1.
+// MV3 (16.12.2026): figur(p, name) = gladiator() samt g.pb (Stand, Rolle, Gebäude, Klima) für die Profilbilder: Stadtansicht, Weltkarte und Markt rufen nur diese eine Stelle, damit
+// dieselbe Person überall dieselbe Kleidung trägt. Ohne p.haus/p.biom (?mv3=0, Herrscher und Hof) wie gladiator().
 // Notausschalter ?n9c=0 (stadtansicht.js zeigt das Profil wie N9b, ohne Figur und Satz).
 (function(root){
 'use strict';
@@ -63,6 +65,7 @@ function gladiator(p,name){var m=masse(p),st={},body={},h=kenn(p),T=TUCH[standVo
   origin:'',build:m.build,quality:0,traits:[],stats:st,potential:0,body:body,scars:[],history:[],wins:0,losses:0,kills:0,fights:0,fame:0,highest:0,fatigue:0,blood:100,
   role:'Soldat',stadtperson:true,equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:{}},skills:{},mastery:{},
   moves:{charge:10,backstep:10,thrust:8,spin:6,sand:4},dead:false,retired:false,healing:null,created:1,tuch:T[h%T.length]};if(tal!=null)g.talent=tal;return g}
+function figur(p,name){var g=gladiator(p,name);if(p&&(p.haus||p.biom)){g.pb={standNr:standVon(p),rolle:p.rolle||''};if(p.haus)g.pb.gebaeude=p.haus;if(p.biom)g.pb.biom=p.biom}return g}   // MV3
 // Satz mit schwarzem Humor: ein Baustein aus Rolle, Stand, Alter oder Laster, fest je Person. Gibt den Schlüssel und die Platzhalter zurück.
 // GS1: Ausnahmen (kluger Armer, dummer Edler) immer, sonst jeder Dritte mit einem Satz zu Talent und Stand; alle übrigen behalten ihren N9c-Satz.
 function talentSatz(p,h){var T=talent(p);if(T==null)return null;var s=standVon(p),b=T<50?'dumm':T<=65?'mittel':'klug',sg=(s-1)>>1;
@@ -81,6 +84,6 @@ function profil(p){var m=masse(p),o={kennung:kennung(p),alter:p.alter|0,groesse:
 // Alle Satzschlüssel (für Prüfer und Tests)
 function schluessel(){var L=[];Object.keys(SAETZE).forEach(function(g){for(var i=0;i<SAETZE[g];i++)L.push('figur.satz.'+g+'.'+i)});
  TSTUFE.forEach(function(b){for(var sg=0;sg<3;sg++)for(var i=0;i<TZAHL;i++)L.push('figur.satz.'+b+'.'+sg+'.'+i)});return L}
-var A={AUS:AUS,GS1:GS1,GS2:GS2,FSTAND:FSTAND,figurStand:figurStand,haltung:haltung,TALENT:TALENT,talentAus:talentAus,talent:talent,stufe:stufe,TUCH:TUCH,MUSKEL:MUSKEL,FETT:FETT,SAETZE:SAETZE,WUCHS:WUCHS,kenn:kenn,masse:masse,kennung:kennung,gladiator:gladiator,satz:satz,profil:profil,schluessel:schluessel};
+var A={AUS:AUS,GS1:GS1,GS2:GS2,FSTAND:FSTAND,figurStand:figurStand,haltung:haltung,TALENT:TALENT,talentAus:talentAus,talent:talent,stufe:stufe,TUCH:TUCH,MUSKEL:MUSKEL,FETT:FETT,SAETZE:SAETZE,WUCHS:WUCHS,kenn:kenn,masse:masse,kennung:kennung,gladiator:gladiator,figur:figur,satz:satz,profil:profil,schluessel:schluessel};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3STADTFIGUR=A;
 })(typeof self!=='undefined'?self:this);

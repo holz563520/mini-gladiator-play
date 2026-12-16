@@ -123,8 +123,10 @@ function quelle(){if(probeQ)return{seed:probeQ.seed,per:probeQ.per,uhr:uhrFn?uhr
  var S=root.AT3SPIEL,G=S&&S.glad;if(!G||!G.per)return null;var tk=S.tick!=null?S.tick:(G.heute|0)*12000;
  return{seed:G.wseed|0,per:G.per,uhr:uhrFn?uhrFn():root.L4PLAN?root.L4PLAN.uhrVonTick(tk):0}}
 function schluessel(e){return (e.gv|0)+'|'+JSON.stringify(e.rue||null)}
+// MV5 (MARKT_FAHRPLAN.md): Wer einen Karren zieht oder vor dem Tor zu sehen ist, steht nicht auch noch im Hof
+var karrAlt=0;function KARR(e,n){var P=root.L4KARREN;return !!P&&(!!e.fuhre||P.hat(n))}
 function abgleichen(q){var neu=false,da={},id;
- for(id in q.per){var e=q.per[id],n=+id;da[n]=1;var f=F.get(n);if(!f){f=neueFigur(n,{name:e.name,z:e});F.set(n,f);neu=true}else{f.z=e;f.name=e.name||f.name}
+ for(id in q.per){var e=q.per[id],n=+id;if(KARR(e,n))continue;da[n]=1;var f=F.get(n);if(!f){f=neueFigur(n,{name:e.name,z:e});F.set(n,f);neu=true}else{f.z=e;f.name=e.name||f.name}
   var c=cache.get(n);if(c&&c.key===schluessel(e)){if(f.b!==c.b){f.b=c.b;ausrichten(f)}}}
  F.forEach(function(f,n){if(!da[n]){L4.entferne(f.fig.id);F.delete(n);uebungFrei(n);uebungFrei(n,1);uebungFrei(n,2);var c=cache.get(n);if(c){zu(c.b.bild);c.b.bild=null;cache.delete(n)}neu=true}});
  if(neu){liste=[];FA=[];F.forEach(function(f){liste.push({id:f.id,z:f.z});FA.push(f)})}else for(var i=0;i<liste.length;i++){var g=F.get(liste[i].id);if(g)liste[i].z=g.z}
@@ -272,7 +274,7 @@ function karte(f){var el=D.querySelector('#ludus4 .l4karte');if(!el)return;var z
 
 // ── Schleife ──
 function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)),lang=t-tLetzt>5;tLetzt=t;uhrT=t;var seed=SEEDV;
- if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var neu=q.per!==quelleAlt?abgleichen(q):false;quelleAlt=q.per;var slot=Math.floor(q.uhr/45),ruf=rufNr();
+ if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var kn=root.L4KARREN?L4KARREN.stempel():0,neu=q.per!==quelleAlt||kn!==karrAlt?abgleichen(q):false;quelleAlt=q.per;karrAlt=kn;var slot=Math.floor(q.uhr/45),ruf=rufNr();
   if(neu||slot!==slotAlt||ruf!==rufAlt||lang){slotAlt=slot;rufAlt=ruf;var R=root.L4PLAN.alle(seed,liste,q.uhr);if(ruf)rufen(R);
    F.forEach(function(f,n){var l=R[n];if(!l)return;var key=l.tat+'|'+(l.ziel||'')+'|'+(l.platz?l.platz.join(','):'')+'|'+(l.paar||'');
     if(key!==f.planKey||f.mode==='neu'||lang){var schlendernWeiter=!lang&&f.l&&f.l.tat==='schlendern'&&l.tat==='schlendern'&&f.mode==='weg';f.planKey=key;if(schlendernWeiter){f.l=l;return}ziehe(f,l,seed,lang||f.mode==='neu')}else{f.l.slot=l.slot;f.l.gp=l.gp;f.l.gs=l.gs;f.l.gk=l.gk;f.l.wo=l.wo;if(l.seite!=null&&l.seite!==f.l.seite){f.l.seite=l.seite;if(f.mode==='da')ausrichten(f)}}})}

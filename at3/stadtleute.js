@@ -13,11 +13,15 @@
 // Der Sklavenmarkt würfelt weiter 1:1 wie 1.0 und liest diese Werte nie. Reiner Zusatz, alle übrigen Angaben einer Person bleiben gleich. Notausschalter ?gs1=0: kein p.talent.
 // LW7 (10.12.2026): 'lebenWeg' bringt dazu Abreisende, Heimkehrer und Gäste (stadtleben.js tor). LW6 (10.12.2026): Frage 'leben' (alle Bewohner eines Orts für einen Spieltag, stadtleben.js paket). LW4 (10.12.2026): Fragen 'tag' und 'tagplan' (Tagesablauf aus tagesablauf.js, erst mit der ersten Frage geladen; Notausschalter ?lw4=0).
 // LW2b (13.12.2026): Fragen 'umlandOrte' und 'umland' (Nahverkehr rund um die Orte, nahverkehr.js; Notausschalter ?lw2b=0).
+// MV3 (16.12.2026): jede gezeigte Person trägt ihr Gebäude (p.haus) und das Klima ihres Orts (p.biom); daraus macht stadtfigur.js figur() überall dieselbe Kleidung. Frage 'person' nennt dazu
+// Ortsname und Ortspunkt (für „Show home“ vom Markt). Notausschalter ?mv3=0: beides fehlt, Porträts wie vorher.
 // Notausschalter ?n9a=0: Anfrage antwortet „aus“, nichts wird geladen.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n9a=0/.test(root.location.search||''));
 var GS1=!/[?&]gs1=0/.test(root.location&&root.location.search||'');   // GS1 Talent je Stand
+var MV3=!/[?&]mv3?=0\b/.test(root.location&&root.location.search||'');
+function kleid(O,p){if(MV3&&p){var g=p.geb>=0?O.geb[p.geb]:null;if(g)p.haus=g.id;if(O.biom)p.biom=O.biom}return p}   // MV3
 var ERWERB=0.45, VORARB=10, SEITE=20, MERK=16, MAX_KONTAKT=100000;
 // Stand 1–6 (Wretches … Nobles) der Arbeiter je Hauptzweig/Unterzweig; Leiter einen Stand höher (höchstens 5), Verwaltungsleiter 5
 var STAND_ZWEIG={underworld:1,'economy/land':2,'economy/food':2,'economy/entertainment':2,'economy/crafts':3,'economy/trade':3,military:2,faith:3,administration:3};
@@ -128,7 +132,7 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   if(!O){a.fehler='kein Ort';return a}
   // N13b: Reisende fehlen daheim (p.reise: Grund, zu 'bald'|'weg'|'gast'|'heim', von, nach), Gäste aus anderen Orten tauchen hier auf (frage 'gaeste')
   var DW=d.dwi?DWM():null,RG=z.rei?RGM():null,AB=RG?RG.abwesend(z,O):null,SOA=z.rei&&z.rei.so&&AB&&SOM()?SOM().abwesend(z,O,AB):null,WO=WOM(),an=function(p){var r=p&&AB&&AB.get(p.nr);if(r)p.reise={grund:r.grund,zu:r.zu,von:r.von,nach:r.nach,heim:r.heim};
-   if(p&&WO&&!WO.AUS&&p.k===O.k&&p.nr<O.n){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&DW&&z.dwi)DW.an(z,p.k,p);if(p&&z.mr&&MRM())MRM().an(z,p);return p};   // MV1: was er am Markt des Ludus gekauft hat
+   if(p&&WO&&!WO.AUS&&p.k===O.k&&p.nr<O.n){var h=WO.heim(O,P,p.nr);if(h)p.wohn=h}if(p&&p.k===O.k)kleid(O,p);if(p&&DW&&z.dwi)DW.an(z,p.k,p);if(p&&z.mr&&MRM())MRM().an(z,p);return p};   // MV1: was er am Markt des Ludus gekauft hat
   // N10b2b2: Nachfolger an Stelle des Toten (dealwithit.js nachruecken). wer(nr): Person auch für Neueingestellte (Nummer ab ERS0, Rolle und Gebäude ihres Platzes);
   // statt(p): Platz p.nr zeigt den heutigen Inhaber mit Rolle, Gebäude und Stand des Platzes, dazu p.statt {tag, art, vor (Name des Vorgängers), vtot}. sa = statt + an.
   var NF=DW&&!DW.AUS&&z.dwi&&DW.inhaber&&!/[?&]n10b2b2=0/.test(root.location&&root.location.search||'')?DW:null,wer=function(nr){if(nr<O.n)return person(O,nr,M);var s=NF?NF.ersatzPlatz(z,O.k,nr):null,b=s!=null?person(O,s,M):null;if(!b)return null;
@@ -139,11 +143,12 @@ function anfrage(z,d){var a={art:'leute',id:d.id,frage:d.frage,k:d.k};
   if(d.frage==='ort'){a.ort=ueberblick(O,M,!!d.mitKopf);sa(a.ort.chef);if(a.ort.geb)a.ort.geb.forEach(function(e){sa(e.kopfP)});if(DW&&!DW.AUS)a.ort.dwi=DW.fuerOrt(z,O.k);if(RG){a.ort.reise=RG.zahlen(z,O.k);a.ort.weg=0;AB.forEach(function(r){if(r.zu!=='bald')a.ort.weg++})}}
   else if(d.frage==='geb'){a.geb=gebaeude(O,d.geb|0,M);if(a.geb){sa(a.geb.kopf);a.geb.vorarbeiter.forEach(sa)}}
   else if(d.frage==='seite'){a.geb=d.geb|0;a.seite=d.seite|0;a.leute=seite(O,d.geb|0,d.seite|0,M).map(sa)}
-  else if(d.frage==='person'){var pn=d.nr|0,ps=NF?NF.platz(z,O.k,pn):pn;a.person=ps==null?an(wer(pn)):ps!==pn?sa(person(O,ps,M)):sa(person(O,pn,M))}   // N10b2b2: Tote mit „Dead since“, Nachgerückte auf ihrem neuen Platz
+  else if(d.frage==='person'){var pn=d.nr|0,ps=NF?NF.platz(z,O.k,pn):pn;a.person=ps==null?an(wer(pn)):ps!==pn?sa(person(O,ps,M)):sa(person(O,pn,M));
+   if(MV3){a.ortName=O.name;var WGm=root.AT3WG;if(WGm&&WGm.ortPunkt){var zl=w.ans.orte[O.k]&0xffffff,pp=WGm.ortPunkt(w.seed>>>0,w.ans,zl%WGm.GW,(zl/WGm.GW)|0);a.punkt=[pp[0],pp[1]]}}}   // MV3  N10b2b2: Tote mit „Dead since“, Nachgerückte auf ihrem neuen Platz
   else if(d.frage==='ziel'){var ze=null;if(AB&&d.platz!=null)AB.forEach(function(r){if(r.platz===(d.platz|0))ze=r});a.person=ze?sa(person(O,ze.nr,M)):null;a.ort={einw:O.einw|0,n:O.n|0,dwi:DW&&!DW.AUS?DW.fuerOrt(z,O.k):null}}   // N10b2b1: Ziel auf der Weltkarte (Karawane: Reisender auf Platz platz; Außenposten: nur Stand von Deal with it)
   else if(d.frage==='gaeste'){var GL=RG?RG.gaeste(z,O.k):[],s0=(d.seite|0)*SEITE;a.zahl=GL.length;a.seite=d.seite|0;a.gaeste=[];
    for(var q=s0;q<GL.length&&q<s0+SEITE;q++){var e=GL[q],HO=ortVon(w.seed>>>0,w.gen,w.ans,e.heim,D);if(!HO)continue;var hp=person(HO,RG.person(HO,e.gi,e.los),M);
-    hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;a.gaeste.push(hp)}}
+    hp.reise={grund:e.grund,zu:e.zu,von:e.von,nach:e.nach,heim:e.heim};hp.heimName=HO.name;kleid(HO,hp);a.gaeste.push(hp)}}
   else if(d.frage==='heim'){a.nr=d.nr|0;a.wohn=WO&&!WO.AUS?WO.heim(O,P,d.nr|0):null}
   // N9a2: Bewohner eines Wohnhauses hid. Aus dem Plan (hid, m, M: Planhaus m von M) oder aus der Liste (id, q); seitenweise je SEITE
   else if(d.frage==='haus'){if(!WO||WO.AUS){a.fehler='aus';return a}var ar=WO.arten(O,P),art=ar.filter(function(x){return x.haus===d.hid})[0];

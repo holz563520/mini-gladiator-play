@@ -103,7 +103,7 @@ var LEHNE=4;
 function schauHin(nr,zuNr){var a=H().stelle(nr).x,b=H().stelle(zuNr).x;if(Math.abs(a-b)<4)return;var q=H().geist(nr),d=b>a?RECHTS:1-RECHTS;if(!q)return;var G=GS,x0=G&&G.gx&&G.gx[nr]!=null?G.gx[nr]:q.gx,x=x0+(b>a?LEHNE:-LEHNE);
  if(q.dir!==d||q.gx!==x){q.gx=x;H().dreh(nr,d)}}
 function merkeDir(G,nr){var q=H().geist(nr);if(q&&!(nr in G.dirs)){G.dirs[nr]=q.dir;(G.gx||(G.gx={}))[nr]=q.gx}}
-function ruhig(){var c=K.kamera(),t=th4();return c.z>=.8&&!karteOffen()&&t.nr<0}
+function ruhig(){var c=K.kamera(),t=th4();return c.z>=.8&&!karteOffen()&&t.nr<0&&!(root.L4TOTFANS&&root.L4TOTFANS.redet())}      // TH9: solange ein Fan redet, schweigen die Nachbarn
 function naechsterWann(min){WANN=uhr+Math.max(min||0,(nacht()?9:18)+hash('w'+(++NR))%(nacht()?8:13))}
 function starte(G){GS=G;G.i=-1;G.bis=uhr+(G.vorlauf||.5);if(G.wer.length>1){G.wer.forEach(function(n){merkeDir(G,n)});schauHin(G.wer[0],G.wer[1]);schauHin(G.wer[1],G.wer[0])}}
 function gespraechSuchen(){var T=H(),c=K.kamera();if(!ruhig()||th4().blase>=0)return false;

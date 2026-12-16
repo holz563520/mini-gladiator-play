@@ -223,31 +223,31 @@ bau.push(function(){var c=blatt(30,40),g=c.getContext('2d');R(g,14,0,1,8,'#3a343
 LEIST.forEach(function(l){bau.push(function(){var c=blatt(34,38);haken(c.getContext('2d'),17,4,l[1]);KLINGEN.push(c)})});
 
 // ══════ Musterstück 2: der Karren auf Platz 3 ══════
-var KA={x:GEO.karren[2].x,y:GEO.karren[2].y,s:0,v:0,ziel:0,rot:0,neig:0,fig:null,last:[[0,0],[0,0],[0,0]]},KW=196,KH=104,KAX=80,KAY=96,RADN=48,RR=17,RADB=[],KASTEN=[],LAST=[],RUEBE=null;
+// MV5 (ludus/karrenplatz.js) setzt KA.weg: Der echte Karren 3 ersetzt das Musterstück, die Knechte schieben dann an ihm (KA.s, KA.rot). KA.still: Karren 3 ist im Dienst, die Knechte führt MV5
+var KA={weg:false,still:false,x:GEO.karren[2].x,y:GEO.karren[2].y,s:0,v:0,ziel:0,rot:0,neig:0,fig:null,last:[[0,0],[0,0],[0,0]]},KW=196,KH=104,KAX=80,KAY=96,RADN=48,RR=17,RADB=[],KASTEN=[],LAST=[],RUEBE=null;
 function radMalen(g,cx,cy,dreh,fern){var f=fern?.6:1,i,a,c=function(h){return shade(h,f)};for(i=0;i<8;i++){a=dreh+i/8*TAU;var ca=Math.cos(a),sa=Math.sin(a);
   if(i===2&&!fern){linie(g,cx,cy,cx+ca*(RR+3),cy+sa*(RR+3),'#171c1f',4);linie(g,cx+ca*5,cy+sa*5,cx+ca*(RR+2),cy+sa*(RR+2),'#dfe7e3',2);linie(g,cx+ca*7-sa*4,cy+sa*7+ca*4,cx+ca*7+sa*4,cy+sa*7-ca*4,'#e0b040',2);linie(g,cx,cy,cx+ca*4,cy+sa*4,'#6b3a20',2)}      // die fremde Speiche: ein Gladius
   else{linie(g,cx,cy,cx+ca*(RR-3),cy+sa*(RR-3),c(O),4);linie(g,cx,cy,cx+ca*(RR-3),cy+sa*(RR-3),c(i===5?'#c09a62':'#86613a'),2)}}
  for(i=0;i<112;i++){a=i/112*TAU;ca=Math.cos(a);sa=Math.sin(a);var k=((i/112*8-dreh/TAU*8)%8+8)%8,li=.82+.3*Math.max(0,-ca*.5-sa*.8);R(g,cx+ca*RR-.5,cy+sa*RR-.5,2,2,c(k>6.2&&k<6.7?'#9a6a3c':shade('#58534c',li)));R(g,cx+ca*(RR-2)-.5,cy+sa*(RR-2)-.5,2,2,c(shade((k|0)===1?'#a3763f':'#7a5632',li)));R(g,cx+ca*(RR-3.6)-.5,cy+sa*(RR-3.6)-.5,1,1,c(O))}
  oval(g,cx,cy,4,4,c(O));oval(g,cx,cy,3,3,c('#8c6740'));R(g,cx-1,cy-1,2,2,c('#3f3b36'));R(g,cx-2,cy-2,2,1,c('#c9a56e'))}
-for(var ri=0;ri<RADN;ri+=4)(function(r0){bau.push(function(){if(!RADB.length)RADB=[blatt(40*RADN/2,80),blatt(40*RADN/2,80)];for(var r=r0;r<r0+4;r++)RADB.forEach(function(c,f){radMalen(c.getContext('2d'),(r%24)*40+20,(r>=24?40:0)+20,r/RADN*TAU,!!f)})})})(ri);
+for(var ri=0;ri<RADN;ri+=4)(function(r0){bau.push(function(){if(KA.weg)return;if(!RADB.length)RADB=[blatt(40*RADN/2,80),blatt(40*RADN/2,80)];for(var r=r0;r<r0+4;r++)RADB.forEach(function(c,f){radMalen(c.getContext('2d'),(r%24)*40+20,(r>=24?40:0)+20,r/RADN*TAU,!!f)})})})(ri);
 // Kasten in drei Neigungen (Spalten versetzt): Bretterwände, Eisenwinkel, Rungen, Deichsel mit Querholz auf der Stütze, aufgemalte Firma
 function kastenRoh(g){var i,x=KAX,b=KAY;brett(g,x+38,b-24,44,4,'#7d5834',91);brett(g,x+74,b-31,4,18,'#6b4a2c',93);seil(g,x+74,b-25,4,3);linie(g,x+84,b-21,x+88,b-15,'#c9ae76',1);zettel(g,x+80,b-15,['LATE'],5);linie(g,x+56,b-20,x+60,b-1,O,4);linie(g,x+57,b-20,x+61,b-2,'#8c6740',2);
  brett(g,x-44,b-25,88,4,'#5d4028',95);for(i=0;i<3;i++)brett(g,x-43+[0,-1,1][i],b-42+i*6,86+[1,-1,0][i],5,['#8c6740','#7a5632','#946d42'][i],97+i*5);
  [-42,-15,13,39].forEach(function(q,j){brett(g,x+q,b-46+(j&1),4,24,'#6b4a2c',110+j);R(g,x+q,b-38,4,2,'#3f3b36');R(g,x+q,b-27,4,2,'#3f3b36');R(g,x+q+1,b-38,1,1,'#a39d90')});
  brett(g,x-35,b-33,17,5,'#b08a58',121);klein(g,'LUDUS',x-36,b-41,'#f6e6b6','left');klein(g,'& SON',x-9,b-41,'#f6e6b6','left');linie(g,x-3,b-38,x+12,b-40,'#c8402e',1);klein(g,'CARTS',x+18,b-41,'#f6e6b6','left');
  al(g,.4,function(){for(i=0;i<60;i++)R(g,x-43+hs(i)*86,b-28+hs(i*3)*6,2,1,'#4d3820')});al(g,.55,function(){R(g,x+29,b-36,3,9,'#5a1712');R(g,x+30,b-27,1,5,'#5a1712')})}
-bau.push(function(){var r=leinwand(KW,KH);kastenRoh(r.getContext('2d'));for(var n=-1;n<=1;n++){var c=blatt(KW,KH),g=c.getContext('2d');for(var x=0;x<KW;x+=4)g.drawImage(r,x,0,4,KH,x,n*Math.round((x-KAX)/34),4,KH);KASTEN.push(c)}});
+bau.push(function(){if(KA.weg)return;var r=leinwand(KW,KH);kastenRoh(r.getContext('2d'));for(var n=-1;n<=1;n++){var c=blatt(KW,KH),g=c.getContext('2d');for(var x=0;x<KW;x+=4)g.drawImage(r,x,0,4,KH,x,n*Math.round((x-KAX)/34),4,KH);KASTEN.push(c)}});
 // Ladung in drei Gruppen mit eigenem Nachschwingen: [Säcke hinten, Teppich mit Sandalen, Kiste und Fass]
 function sack(g,x,y,w,h,c,s,o){oval(g,x,y-h/2,w/2+1,h/2+1,O);for(var yy=-h/2;yy<=h/2;yy++){var ww=w/2*Math.sqrt(Math.max(0,1-Math.pow(yy/(h/2+.1),2)*.82));for(var xx=-ww;xx<=ww;xx++)R(g,x+xx,y-h/2+yy,1,1,shade(c,1.16-.34*(xx+ww)/(2*ww+.1)-.16*(yy+h/2)/h+(ih(x+xx|0,yy*3+s|0)-.5)*.14))}
  R(g,x-3,y-h-3,6,4,O);R(g,x-2,y-h-2,4,3,shade(c,.9));R(g,x-3,y-h+1,6,1,'#8a2f22');if(o)text(g,o,x,y-h/2-3,5,'#3a2818');linie(g,x+w*.2,y-h*.7,x+w*.3,y-h*.3,shade(c,.7),1)}
-bau.push(function(){var a=blatt(KW,KH),g=a.getContext('2d'),x=KAX,b=KAY-38;sack(g,x-27,b+4,25,22,'#b39a64',1);sack(g,x-8,b+4,22,19,'#9c8a68',2);sack(g,x-19,b-10,31,20,'#c4ab74',3,'FLOUR?');LAST.push(a);
+bau.push(function(){RUEBE=blatt(12,12);ruebe(RUEBE.getContext('2d'),6,9);if(KA.weg)return;var a=blatt(KW,KH),g=a.getContext('2d'),x=KAX,b=KAY-38;sack(g,x-27,b+4,25,22,'#b39a64',1);sack(g,x-8,b+4,22,19,'#9c8a68',2);sack(g,x-19,b-10,31,20,'#c4ab74',3,'FLOUR?');LAST.push(a);
  var c=blatt(KW,KH);g=c.getContext('2d');for(var i=0;i<58;i++){var q=i/58,px=x-14+i,py=b-4-i*.36;R(g,px,py-6,1,13,O);for(var j=-5;j<6;j++){var m=((i>>2)+(j+8>>1))%4;R(g,px,py+j,1,1,shade(m===0?'#c99a44':m===2?'#2f4a5a':'#7a2a2e',1.15-.05*(j+5)))}}
  [[8,-.0],[40,0]].forEach(function(s){for(var j=-6;j<7;j++)R(g,x-14+s[0],b-4-s[0]*.36+j,2,1,j&1?'#d8c08a':'#8f7844')});
  var ex=x+44,ey=b-25;[[0,-4],[1,3]].forEach(function(s){R(g,ex-1,ey+s[1]-3,10,8,O);R(g,ex,ey+s[1]-1,5,4,'#d8c79a');R(g,ex+5,ey+s[1]-2,3,6,'#a8713e');R(g,ex+5,ey+s[1]-2,1,6,'#d09a5c');R(g,ex+1,ey+s[1]-1,1,4,'#6a3c1c');R(g,ex+3,ey+s[1]-1,1,4,'#6a3c1c')});LAST.push(c);      // „Teppich“
  var d=blatt(KW,KH);g=d.getContext('2d');brett(g,x+3,b-9,27,13,'#a88152',131);brett(g,x+3,b-9,27,3,'#8c6740',133);g.save();g.translate(x+16,b+1);g.rotate(Math.PI);text(g,'THIS SIDE UP',0,-1,4,'#7a2418');g.restore();
  for(i=0;i<17;i++){var w=7+Math.sin(i/17*Math.PI)*1.8;R(g,x+37-w-1,b-13+i,2*w+2,1,O);for(j=-w;j<w;j++)R(g,x+37+j,b-13+i,1,1,shade('#84592f',1.2-.5*(j+w)/(2*w)))}[3,12].forEach(function(y){R(g,x+28,b-13+y,18,1,'#3f3b36')});oval(g,x+37,b-13,6,1.6,'#6b4a2c');
- [[-38,4],[-33,2],[27,-9],[21,-9],[24,-13]].forEach(function(r){ruebe(g,x+r[0],b+r[1])});LAST.push(d);
- RUEBE=blatt(12,12);ruebe(RUEBE.getContext('2d'),6,9)});
+ [[-38,4],[-33,2],[27,-9],[21,-9],[24,-13]].forEach(function(r){ruebe(g,x+r[0],b+r[1])});LAST.push(d)});
 function ruebe(g,x,y){oval(g,x,y-3,4,3.6,O);oval(g,x,y-3,3,2.6,'#d9c6c0');R(g,x-3,y-5,6,2,'#8e3f6a');R(g,x-2,y-5,2,1,'#c07aa0');R(g,x-1,y-8,1,3,'#4f7a30');R(g,x+1,y-9,1,4,'#6f9b40')}
 function karrenMalen(g){var x=KA.x+Math.round(KA.s),y=KA.y,r=((Math.round(KA.rot/TAU*RADN)%RADN)+RADN)%RADN,q=KASTEN[KA.neig+1],i;if(!q||!LAST.length)return;g.drawImage(SCHATTENK,KA.x-70+Math.round(KA.s),y-8);
  g.drawImage(RADB[1],(r%24)*40,r>=24?40:0,40,40,x-17,y-RR-29,40,40);for(i=0;i<2;i++)g.drawImage(LAST[i],x-KAX+KA.last[i][0],y-KAY+KA.last[i][1]+KA.neig*(i?1:-1)*0);g.drawImage(LAST[2],x-KAX+KA.last[2][0],y-KAY+KA.last[2][1]);
@@ -285,7 +285,7 @@ function holen(){if(E.holt)return;E.holt=true;var G=LEUTE.map(function(p,i){retu
   LEUTE.forEach(function(p,i){p.grund=r[0].bilder[i];p.ueb=r[1].bilder[i];if(!p.grund||!p.ueb)throw new Error('Figur '+p.id+' '+(r[1].fehler||''));
    p.fig=L4.figur({id:'mv-'+p.id,art:'markt',x:p.x,y:p.fy,fy:p.fy,bw:34,bh:74,unten:4,tw:14,th:56,male:function(g){figMalen(g,p)},tippen:function(){antippen(p)}})});E.figuren=true;E.holt=false},
   function(e){E.holt=false;E.fehler=String(e&&e.message||e);E.wieder=jetzt()+4000})['catch'](function(e){E.holt=false;E.fehler=String(e&&e.message||e);E.wieder=jetzt()+1e9})}
-function figMalen(g,p){var b,c,z,k;if(p.pose==='tun'&&p.ueb){b=p.ueb;c=p.b;z=0;k=b.k||1}else{b=p.grund;c=p.pose==='umschauen'?(p.t%2<1?10:11):8;z=p.dir;k=1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,p.fig.x-b.ax*k,p.fig.fy-b.ay*k,b.cw*k,b.ch*k);
+function figMalen(g,p){var b,c,z,k;if(p.pose==='tun'&&p.ueb){b=p.ueb;c=p.b;z=0;k=b.k||1}else{b=p.grund;c=p.pose==='gehen'?Math.floor((p.weg||0)/4.2)&7:p.pose==='umschauen'?(p.t%2<1?10:11):8;z=p.dir;k=1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,p.fig.x-b.ax*k,p.fig.fy-b.ay*k,b.cw*k,b.ch*k);
  if(p.id==='haendler'&&E.klinge)klinge(g,p)}
 // Die Klinge, die nicht sauber wird: liegt vor ihm, der Lappen folgt der Hand
 function klinge(g,p){var x=p.fig.x-15,y=TT-TB+1;g.fillStyle='#20262a';g.fillRect(x-17,y-2,28,4);g.fillStyle='#b4bebc';g.fillRect(x-16,y-1,26,2);g.fillStyle='#e6ece6';g.fillRect(x-16,y-1,26,1);g.fillStyle='#7a1f16';g.fillRect(x-7,y-1,6,2);g.fillStyle='#4d120d';g.fillRect(x-5,y,3,1);g.fillStyle='#b08a3c';g.fillRect(x+11,y-4,2,7);g.fillStyle='#6b3a20';g.fillRect(x+13,y-1,6,2);
@@ -309,7 +309,7 @@ var RUEBEN=[],STR={z:'ruhe',t:1.2,n:0,sieger:1,wer:0},HA={z:'polieren',t:0,preis
 function bildVon(p,dt,tempo){p.t+=dt*tempo;var d=p.ueb.dauer,s=p.t*1000;var g=0,i;for(i=0;i<d.length;i++)g+=d[i];s%=g;for(i=0;i<d.length-1&&s>=d[i];i++)s-=d[i];p.b=i}
 function karrenSchritt(dt){var A=LEUTE[1],B=LEUTE[2],S=STR;S.t-=dt;var drueckt=S.z==='druecken'||S.z==='ruck';
  if(S.z==='ruhe'){KA.ziel=S.lage||0;if(S.t<=0){S.z='druecken';S.t=4.2+zf()*2.2;A.pose=B.pose='tun';A.t=0;B.t=.45;sage(S.n&1?B:A,spruch('karren.los'),1700)}}
- else if(S.z==='druecken'){S.ph=(S.ph||0)+dt*(3.1+.6*pend(UHR*.9));KA.ziel=(S.lage||0)+pend(S.ph)*2.4+pend(S.ph*2.3)*.9;if(S.t<=0){S.z='ruck';S.t=1.1;S.sieger=S.lage>0?-1:S.lage<0?1:(S.n&2?-1:1);S.lage=(S.lage||0)+S.sieger*11;KA.ziel=S.lage;wirf(KA.x+KA.s-S.sieger*4,KA.y-2,KA.y,9,'staub',-S.sieger);wirf(KA.x+KA.s,KA.y-50,KA.y,5,'halm');rueber(S.sieger)}}
+ else if(S.z==='druecken'){S.ph=(S.ph||0)+dt*(3.1+.6*pend(UHR*.9));KA.ziel=(S.lage||0)+pend(S.ph)*2.4+pend(S.ph*2.3)*.9;if(S.t<=0){S.z='ruck';S.t=1.1;S.sieger=S.lage>0?-1:S.lage<0?1:(S.n&2?-1:1);S.lage=(S.lage||0)+S.sieger*11;KA.ziel=S.lage;wirf(KA.x+KA.s-S.sieger*4,KA.y-2,KA.y,9,'staub',-S.sieger);if(!KA.weg){wirf(KA.x+KA.s,KA.y-50,KA.y,5,'halm');rueber(S.sieger)}}}
  else if(S.z==='ruck'){if(S.t<=0){S.z='streit';S.t=5.4;S.n++;A.pose=B.pose='umschauen';A.t=B.t=0;S.wer=S.n&1;S.gesagt=0}}
  else{var k=5.4-S.t;A.pose=k>1.6?'stehen':'umschauen';B.pose=k>1.1?'stehen':'umschauen';if(!S.gesagt&&k>.7){S.gesagt=1;sage(S.wer?A:B,spruch('karren.a'),2100)}if(S.gesagt===1&&k>3){S.gesagt=2;sage(S.wer?B:A,spruch('karren.b'),2200)}if(S.t<=0){S.z='ruhe';S.t=1+zf()*2}}
  // Feder und Dämpfung: Der Karren antwortet mit Gewicht, die Ladung schwingt nach
@@ -331,11 +331,11 @@ function aufbauen(){if(!L4.leben)return;L4.entferne('mv-arms-plane');
  LEIST.forEach(function(l,i){L4.leben({id:'mv-arms-haken-'+i,ebene:'sortiert',fy:HI+.1+i*.01,fps:15,rect:{x:l[0]-18,y:VK+11,w:36,h:42},male:function(g,t){var b=.5+.5*pend(t*.37+i*.4),a=pend(t*(2.1+i*.23)+i*1.7)*(.03+.075*b);g.save();g.translate(l[0],VK+14);g.rotate(a);g.drawImage(KLINGEN[i],-17,-3);g.restore()}})});
  // Preiszettel an der Klinge: wird teurer, wenn er aufgibt (klappt um)
  PREISL=L4.leben({id:'mv-arms-preis',ebene:'sortiert',fy:FY+1.2,fps:12,rect:{x:668,y:TT-1,w:34,h:22},male:function(g){var u=HA.neu!=null?Math.min(1,(UHR-HA.neu)/.5):1,h=Math.max(1,Math.round(15*Math.abs(1-2*u))),pr=u<.5?HA.preis-5:HA.preis;if(u<.5&&HA.preis===40)pr=95;g.fillStyle='#3a2a18';g.fillRect(670,TT+1,28,h+2);g.fillStyle=u<1?'#f8efd2':'#e9dcb6';g.fillRect(671,TT+2,26,h);if(h>11)text(g,pr+' g',684,TT+5,9,'#8a2418');g.fillStyle='#8a2a1e';g.fillRect(683,TT,2,2)}});
- KA.fig=L4.figur({id:'mv-karren',art:'karren',x:KA.x,y:KA.y,fy:KA.y,bw:118,bh:102,unten:8,tw:52,th:58,male:karrenMalen,tippen:function(){antippen({id:'karren',name:'Cart No. 3',sub:'Both ends are the front.'})}});sperre(KA.x-84-6,KA.y-18,180,24);
+ if(!KA.weg)KA.fig=L4.figur({id:'mv-karren',art:'karren',x:KA.x,y:KA.y,fy:KA.y,bw:118,bh:102,unten:8,tw:52,th:58,male:karrenMalen,tippen:function(){antippen({id:'karren',name:'Cart No. 3',sub:'Both ends are the front.'})}});if(!KA.weg)sperre(KA.x-84-6,KA.y-18,180,24);
  L4.leben({id:'mv-teile',ebene:'sortiert',fy:KA.y+1.5,fps:30,rect:{x:KA.x-130,y:KA.y-74,w:260,h:104},male:function(g){for(var i=0;i<60;i++){var q=TEIL[i];if(!q.an)continue;g.globalAlpha=q.g?1:.6*(1-q.t/q.l);g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),q.g?3:q.r,q.g?1:q.r)}g.globalAlpha=1;
   RUEBEN.forEach(function(r){g.fillStyle='rgba(30,20,8,.3)';g.fillRect(Math.round(r.x)-3,Math.round(r.b),7,1);g.drawImage(RUEBE,Math.round(r.x)-6,Math.round(r.y)-9)})}});
  E.klinge=true}
-function schritt(dt){UHR+=dt;if(!E.figuren)return;karrenSchritt(dt);haendlerSchritt(dt);LEUTE.forEach(function(p){if(p.fig)p.fig.x=Math.round(p.x)});
+function schritt(dt){UHR+=dt;if(!E.figuren)return;if(!KA.still)karrenSchritt(dt);haendlerSchritt(dt);LEUTE.forEach(function(p){if(p.fig)p.fig.x=Math.round(p.x)});
  for(var i=0;i<60;i++){var q=TEIL[i];if(!q.an)continue;q.t+=dt;if(q.t>q.l){q.an=false;continue}q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g){q.vy+=q.g*dt;if(q.y>=q.b){q.y=q.b;q.vy=0;q.vx=0}}else{q.vx*=1-2*dt;q.vy*=1-1.4*dt}}
  RUEBEN.forEach(function(r){if(!r.rollt)return;r.t+=dt;r.vy+=220*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;if(r.y>=r.b){r.y=r.b;r.vy=r.vy>30?-r.vy*.34:0;r.vx*=r.vy?.8:1-2.2*dt;if(Math.abs(r.vx)<1.5)r.rollt=false}})}
 function imBild(){var c=L4.kamera(),w=c.cw/2/c.z,h=c.ch/2/c.z;return c.y+h>1390&&c.x-w<800&&c.x+w>330&&c.z>.2}
@@ -346,6 +346,7 @@ function takt(ts){RAF=0;if(PAUSE)return;if(!L4.laeuft||!L4.laeuft()){LETZT=0;pla
  var dt=LETZT?Math.min(.06,(ts-LETZT)/1000):0;LETZT=ts;schritt(dt);var ms=jetzt()-t0;E.n++;E.summe+=ms;E.schrittMax=Math.max(E.schrittMax,ms);planen()}
 planen(300);
 
-root.L4MARKT=Object.assign(GEO,{mess:E,klein:klein,kleinB:kleinB,leute:function(){return LEUTE},karrenStand:function(){return{x:KA.x+KA.s,y:KA.y,z:STR.z,rueben:RUEBEN.length,s:KA.s}},haendlerStand:function(){return{z:HA.z,preis:HA.preis,n:HA.n}},sperren:sperren,holen:holen,schritt:schritt,uhr:function(){return UHR},pause:function(an){PAUSE=!!an;if(!an)planen()},
+root.L4MARKT=Object.assign(GEO,{muster:KA,musterAnfang:function(){STR.z='ruhe';STR.t=1.5;STR.lage=0;KA.s=KA.v=KA.ziel=0},wirf:wirf,sage:sage,
+ werk:{R:R,al:al,oval:oval,linie:linie,leinwand:leinwand,text:text,klein:klein,kleinB:kleinB,brett:brett,pfosten:pfosten,seil:seil,schild:schild,zettel:zettel,schatten:schatten,shade:shade,ih:ih,noise:noise,hs:hs,sack:sack,ruebe:ruebe,pend:pend,frage:frage,person:person,O:O},mess:E,klein:klein,kleinB:kleinB,leute:function(){return LEUTE},karrenStand:function(){return{x:KA.x+KA.s,y:KA.y,z:STR.z,rueben:RUEBEN.length,s:KA.s}},haendlerStand:function(){return{z:HA.z,preis:HA.preis,n:HA.n}},sperren:sperren,holen:holen,schritt:schritt,uhr:function(){return UHR},pause:function(an){PAUSE=!!an;if(!an)planen()},
  teile:function(){return TEIL.filter(function(q){return q.an}).length},texte:function(){return TX}});
 })(typeof self!=='undefined'?self:this);

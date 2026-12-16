@@ -1,0 +1,144 @@
+{
+  "_info": "TH9 (TOTENHALLE_FAHRPLAN.md): die Fans als Figuren (at3/ludus/unten/totenhalle-fans.js). Was ein Fan sagt, steht in totenfans-en.json; hier antworten die Geister, streiten die Fans und redet der Totengräber. Schwarzer Humor, je Satz höchstens 90 Zeichen, keine Ausrufezeichen. {v} Vorname des Toten, {heute} Besucher heute, {nv} Vorname und {nheute} Besucher des Nachbarn, {g} Gold.",
+  "art": {
+    "fan": "A fan",
+    "superfan": "His biggest fan. Self-appointed",
+    "witwe": "A widow. Not his",
+    "falsch": "At the wrong grave",
+    "glaeubiger": "A creditor",
+    "reliquien": "A collector",
+    "fuehrer": "A tour guide",
+    "gruppe": "Part of the tour",
+    "verwechsler": "At the wrong grave, for years"
+  },
+  "von": "from {ort}",
+  "wartet": "Waiting in the queue. The dead man isn’t going anywhere.",
+  "geht": "On the way out. He got what he came for: a smell.",
+  "kommt": "On the way to {v}. No hurry, obviously.",
+  "antwort": {
+    "fan": [
+      "That was for me. You all saw that it was for me.",
+      "He cried for an hour. I never met him.",
+      "Nice of them to come. Nobody came while I could say thank you.",
+      "He folded the corner of my blanket. It’s dirt, but still.",
+      "Stay a while. I have nothing on until the end of time.",
+      "He’s crying on my flowers. They needed the water.",
+      "Leave the money. No, higher. No. I can’t reach. Forget it."
+    ],
+    "superfan": [
+      "He knows my shoe size. I never told anyone my shoe size.",
+      "He comes every time. I’d move if I could.",
+      "He’s breathing on my stone again.",
+      "He calls me his best friend. I’m beginning to feel dead inside.",
+      "Somebody please kill him. No. Wait. Then he’d stay."
+    ],
+    "witwe": [
+      "Tell her it wasn’t personal. He was just standing in front.",
+      "She’s smiling. I don’t like that she’s smiling.",
+      "We have met. Briefly. Through her husband.",
+      "She brought a shovel last time. Just to be sure."
+    ],
+    "falsch": [
+      "Someone nodded at me. It was a good day.",
+      "Wrong grave. I’ll take it.",
+      "He looked at me by mistake. I’ve gone all warm.",
+      "Don’t tell him. Please. Nobody tell him."
+    ],
+    "glaeubiger": [
+      "Four gold. I died to get out of that.",
+      "I’ll pay you back when I’m up again.",
+      "Check the pockets. They checked before you. Twice.",
+      "He’s the only one who still thinks about me every day."
+    ],
+    "reliquien": [
+      "I can feel him measuring.",
+      "I’m still using that.",
+      "Last week he asked me for my teeth. Politely.",
+      "Hands off. They’re attached. Mostly."
+    ],
+    "fuehrer": [
+      "He gets the date wrong every time. And he gets paid.",
+      "I’m the third stop. Before me there’s a drain.",
+      "He does my voice. I never sounded like that."
+    ],
+    "gruppe": [
+      "Don’t stand there. That’s my legs.",
+      "They ate on me. There are crumbs on me.",
+      "Five people, and one’s asleep. I’ve had worse. I’ve had better."
+    ],
+    "verwechsler": [
+      "Years of crying. I haven’t the heart to tell him. Or any heart.",
+      "He calls me by my name. He means somebody else. Story of my life.",
+      "He remembers things we never did. They sound lovely."
+    ],
+    "richtig": [
+      "I’m over here. I’ve been over here for years.",
+      "Wrong one. Look at the stone. Read the stone.",
+      "That’s my mourner. He’s crying into the wrong man."
+    ]
+  },
+  "zahl": {
+    "viele": [
+      "{heute} today. {nv} got {nheute}. I’m not counting. {heute}.",
+      "{heute} visitors. {nv} had {nheute}. He says the numbers don’t matter.",
+      "There’s a queue for me. I used to be the one queueing. For soup."
+    ],
+    "keiner": [
+      "All those people over there. One of them looked lost. I had hope.",
+      "The crowd is for {nv}. I’m told the noise is free.",
+      "Nobody today. It’s fine. I’m saving myself for somebody lost."
+    ]
+  },
+  "streit": [
+    ["I was here first.", "So was he. Look where it got him.", "I’ll wait."],
+    ["I cried before it was popular.", "You cried at the prices outside.", "It was grief. With a price."],
+    ["He winked at me once.", "That was blood in his eye.", "It was my blood as well, in a way."],
+    ["I have his sweat in a jar.", "That’s soup.", "I paid nine silver for that soup."],
+    ["He’d have liked me better.", "He never met either of us.", "He was very polite about it."],
+    ["You’re standing on his feet.", "He isn’t using them.", "That’s no reason. Move over."],
+    ["You booed him in the spring.", "I booed with respect.", "You threw a cabbage.", "It was a good cabbage."],
+    ["My flowers are bigger.", "Yours still have the neighbour’s name on.", "He has plenty."],
+    ["I’m his real fan. I fainted.", "You fainted at the beer stand.", "With his name on my lips."],
+    ["I gave more than you.", "You gave a button.", "It was a family button."]
+  ],
+  "graeber": {
+    "name": "The Gravedigger",
+    "sub": "Evening round. Collecting what the dead won’t need",
+    "nimmt": [
+      "Evening. Rent’s due.",
+      "Don’t get up.",
+      "One for the boss. One for the boss. One for the boss.",
+      "You had a good day. You’ll never know.",
+      "Still warm. The coin, I mean.",
+      "They love you. It’s written on the money."
+    ],
+    "geist": [
+      "Every evening. Every single evening.",
+      "I saw that. I see everything. It’s all I do.",
+      "That was from my mother. Probably.",
+      "Robbed on my back. Again."
+    ],
+    "tipp": [
+      "Grief is heavy. I’d say four pounds tonight.",
+      "I don’t steal from the dead. I invoice them.",
+      "The trick is not to look at them. They pull a face."
+    ]
+  },
+  "oben": {
+    "hin": [
+      "Is it far? I only took the morning off to grieve.",
+      "We came to see {v}. He’ll be in, won’t he?",
+      "I’ve been crying since the last town. Saves time.",
+      "Do they sell anything to eat next to the bodies?",
+      "I brought money. I was told the dead take cash.",
+      "Follow the smell, they said. Very clear directions."
+    ],
+    "her": [
+      "He looked well. Considering.",
+      "Beautiful. I’ll bring the children. The grown ones.",
+      "I shook something. I don’t think it was a hand.",
+      "That’s the closest I’ve been to fame. It drips.",
+      "I feel much better. He didn’t say a word. Good listener."
+    ]
+  }
+}

@@ -322,9 +322,18 @@ KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
 // trainieren 12–15; Zeile 0 nach rechts, Zeile 1 nach links; Fußpunkt (AX, AY) je Zelle. wunsch {gs:[{id, g}] (höchstens 4)} → {bilder:[{id, bild, cw, ch, ax, ay, n}|null …], ms}.
 // Verbraucht keinen Spielzufall. Notausschalter ?sf5=0 (leute.js fragt dann nicht).
 var LB={CW:68,CH:92,AX:34,AY:86,N:16};KK.LUDUSBILD=LB;
+// MV3 (MARKT_FAHRPLAN.md): Person aus stadtfigur.js figur() für den Marktplatz (Eintrag mit leute:true): Gesicht, Haar, Bart, Kleidfarbe, Panzer und Helm aus derselben Wahl wie ihr Porträt
+// (portraitbild.js). Das Ergebnis trägt dazu kleid {kopf (Form aus dem Katalog), farben}: die Kopfbedeckung malt ludus/kunden.js in den Streifen. Gekaufte Stücke in g.enemyGear gehen vor.
+function leuteKleid(g0,M){var g=leuteFigur(g0,M).g,P,A=null;if(!G.AT3PORTRAIT&&imWorker)try{importScripts('portraitbild.js?v='+v)}catch(e){}P=G.AT3PORTRAIT;if(P)try{A=P.miniVorher(g,{})}catch(e){}if(!A)return {g:g,kleid:null};
+ g=P.frisur(g,A);var V=A.vf.kopf,form=V?typeof V.mini.hut==='string'?V.mini.hut:'filzkappe':A.kopf,T=P.katalog().bauteile.kopf.filter(function(b){return b.id===form})[0],f=(T&&T.farben||[]).slice(),R=g.enemyGear.armor,
+  teil=function(def,mat){if(!R[def])R[def]={id:'mv3-'+def,kind:'armor',def:def,q:mat==='metal'?2:1,material:mat,durability:70,maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:0}};
+ if(V&&/^#/.test(V.karte.hut||''))f=[V.karte.hut];      // Variante: ihre eigene Farbe (A.mhut und A.karte kann schon die Frisur überschrieben haben)
+ var TR=P.katalog().bauteile.tracht.filter(function(b){return b.id===A.tracht})[0],tf=TR&&TR.farben||[];if(/^(priesterrock|livree|kostuem)$/.test(A.tracht)&&tf[0])g.appearance.cloth=tf[0];      // verdeckt im Porträt das ganze Kleid
+ if(A.tracht==='lederpanzer')teil('chestplate','leather');else if(A.tracht==='kettenhemd')teil('chestplate','metal');if(/^(helm|topfhelm|helm-busch)$/.test(form)){teil('helm','metal');form='keine'}
+ return {g:g,kleid:{kopf:form,farben:f,tuch:g.appearance.cloth,tracht:A.tracht,trachtFarben:tf,beruf:A.beruf}};}
 KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],P=Math.PI,sn=M.shieldNearOff,sm=M.skillMoves;
  try{M.shieldNearOff=true;M.skillMoves=HINTEN;(w&&w.gs||[]).slice(0,4).forEach(function(e){if(!e||!e.g||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
-  try{var g=JSON.parse(JSON.stringify(e.g)),c=new G.OffscreenCanvas(LB.CW*LB.N,LB.CH*2),k=c.getContext('2d'),e2=.6*Math.max(140,Math.min(215,g.height||180))/180,
+  try{var lk=e.leute?leuteKleid(e.g,M):null,g=lk?lk.g:JSON.parse(JSON.stringify(e.g)),c=new G.OffscreenCanvas(LB.CW*LB.N,LB.CH*2),k=c.getContext('2d'),e2=.6*Math.max(140,Math.min(215,g.height||180))/180,
     base={g:g,team:0,ammo:0,energy:100,index:0,baseX:0,baseY:0,down:false,fallSide:-1,id:'l4-'+e.id,cool:0},sitzH=0;
    var zelle=function(col,dir,x){k.save();k.beginPath();k.rect(col*LB.CW,dir*LB.CH,LB.CW,LB.CH);k.clip();k.translate(col*LB.CW+LB.AX,dir*LB.CH+LB.AY);
     try{M.renderLudusActors(k,[Object.assign({},base,{x:0,y:0,a:dir?P:0,state:'idle',moveSpeed:0,phase:0},x)]);}catch(err){}k.restore();};
@@ -338,7 +347,7 @@ KK.ludusbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance|
     var sx=8*LB.CW,sy=d*LB.CH,dx=9*LB.CW,hy=Math.round(LB.AY-26*e2),ky=Math.round(LB.AY-13*e2),T=ky-hy,q=Math.max(1,Math.round(T*.3)),ab=T-q;sitzH=LB.AY-(hy+ab);
     k.drawImage(c,sx,sy,LB.CW,hy,dx,sy+ab,LB.CW,hy);k.drawImage(c,sx,sy+hy,LB.CW,T,dx,sy+hy+ab,LB.CW,q);k.drawImage(c,sx,sy+ky,LB.CW,LB.CH-ky,dx,sy+ky,LB.CW,LB.CH-ky);}
    if(w.schmal||w.nur==='sparren'){var sp=w.nur==='sparren',zs=zuschnitt(c,sp?4:12,2,LB.CW,LB.CH,LB.AX,LB.AY,!!w.halb,sp?12:0);zs.id=e.id;zs.sitz=sitzH;aus.push(zs);return;}      // UG0
-   aus.push({id:e.id,bild:c.transferToImageBitmap(),cw:LB.CW,ch:LB.CH,ax:LB.AX,ay:LB.AY,n:LB.N,sitz:sitzH});}catch(err){aus.push(null);}});}
+   aus.push({id:e.id,bild:c.transferToImageBitmap(),cw:LB.CW,ch:LB.CH,ax:LB.AX,ay:LB.AY,n:LB.N,sitz:sitzH,kleid:lk&&lk.kleid||undefined});}catch(err){aus.push(null);}});}
  finally{M.s.rng=rng;M.shieldNearOff=sn;M.skillMoves=sm;}
  return {bilder:aus,ms:(G.performance||Date).now()-t0};};
 // UG0 (UNTERGRUND_FAHRPLAN.md): sparsame Bildstreifen. Grundstreifen: wunsch.schmal → nur Spalten 0–11 (gehen, stehen, sitzen, umschauen), auf den wirklich bemalten
@@ -430,7 +439,10 @@ var UEB=KK.UEBUNGEN={
  balancieren:{treffer:6,dauer:[140,130,130,120,140,60,150,100,110,120,120,140]},
  boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]},
  ziehen:{treffer:6,dauer:[110,90,90,90,100,120,170,110,90,90,90,110]},      // UG4a: am Seil ziehen und nachgreifen; Klimmzug (Hände an der Stange, wer zeichnet, hebt die Figur)
- klimmzug:{treffer:6,dauer:[220,130,110,110,120,150,240,170,100,100,130,200]}};
+ klimmzug:{treffer:6,dauer:[220,130,110,110,120,150,240,170,100,100,130,200]},
+ deichsel:{treffer:3,dauer:[90,80,80,90,80,80,90,80,80,90,80,80]},      // MV5 (MARKT_FAHRPLAN.md): Karren an der Deichsel ziehen (Hände hinter dem Leib am Querholz); Last auf dem Kopf tragen (0–7 gehen, 8–11 abwerfen);
+ tragen:{treffer:10,dauer:[90,90,90,90,90,90,90,90,120,90,70,120]},      // in der Kette auffangen (0–5) und weiterwerfen (6–11). Mit hand = Handmitte je Bild; rueck = Rückenansicht
+ werfen:{treffer:9,dauer:[120,70,80,90,90,80,80,80,70,60,90,120]}};
 // Schild am abgewandten Arm (Rückmeldung Thomas 15.12.2026): in allen Übungsstreifen und in den Grundstreifen (ludusbild) liegt der Rumpf vor dem Schild, wie schon bei KS6. Dafür gilt für die Dauer des Auftrags die
 // Reihenfolge ohne KS-Schild (M.shieldNearOff) über den vorhandenen Anschluss M.skillMoves; die Schildhand rückt so weit vor, dass man ihn vor der Brust noch gut sieht. 1.0 bleibt unverändert
 var HINTEN={active:true,motion:function(a,w,r){return r},pose:function(a,w,o,m,off,an){if(!o.shield||a.shieldBashTimer>0||a.swingKind==='spin')return null;return {main:m,off:{x:Math.max(off.x,o.chest.x+12),y:o.chest.y+9},angle:an}}};
@@ -444,6 +456,9 @@ function leih(def,kind){return {id:'ug-leih-'+def,kind:kind||'weapon',def:def,q:
 var HALT={
  schieben:[[3,8,23,-45,26,-40,6,0,-10,0,.07],[4,10,23,-45,26,-40,6,0,-12,0,.1],[5,12,24,-44,27,-39,9,-3,-14,0,.13],[6,14,24,-44,27,-39,11,0,-15,0,.15],[6,14,24,-44,27,-39,11,0,-13,-3,.14],[7,16,25,-43,28,-38,11,0,-9,0,.17],
   [7,16,25,-43,28,-38,10,0,-10,0,.16],[6,13,24,-44,27,-39,9,0,-13,0,.13],[5,11,24,-44,27,-39,7,-3,-13,0,.1],[4,9,23,-45,26,-40,3,0,-12,0,.08],[4,8,23,-45,26,-40,4,0,-8,-3,.07],[3,8,23,-45,26,-40,6,0,-9,0,.07]],
+ deichsel:[[6.6,13.2,-25,-36,-19,-35,14,0,-12,0,0.17],[5.8,11.9,-25,-36,-19,-35,12.3,0,-10.3,-2.5,0.17],[4.2,10.6,-25,-36,-19,-35,7.5,0,-5.5,-4.3,0.17],[3.4,10.8,-25,-36,-19,-35,1,0,1,-5,0.17],[4.2,12.1,-25,-36,-19,-35,-5.5,0,7.5,-4.3,0.17],[5.8,13.4,-25,-36,-19,-35,-10.3,0,12.3,-2.5,0.17],[6.6,13.2,-25,-36,-19,-35,-12,0,14,0,0.17],[5.8,11.9,-25,-36,-19,-35,-10.3,-2.5,12.3,0,0.17],[4.2,10.6,-25,-36,-19,-35,-5.5,-4.3,7.5,0,0.17],[3.4,10.8,-25,-36,-19,-35,1,-5,1,0,0.17],[4.2,12.1,-25,-36,-19,-35,7.5,-4.3,-5.5,0,0.17],[5.8,13.4,-25,-36,-19,-35,12.3,-2.5,-10.3,0,0.17]],
+ tragen:[[3.7,1,11,-80.8,-7,-80.8,10,0,-10,0,0.02],[2.5,1,11,-82,-7,-82,7.1,0,-7.1,-3.5,0.02],[1.3,1,11,-83.2,-7,-83.2,0,0,0,-5,0.02],[2.5,1,11,-82,-7,-82,-7.1,0,7.1,-3.5,0.02],[3.7,1,11,-80.8,-7,-80.8,-10,0,10,0,0.02],[2.5,1,11,-82,-7,-82,-7.1,-3.5,7.1,0,0.02],[1.3,1,11,-83.2,-7,-83.2,0,-5,0,0,0.02],[2.5,1,11,-82,-7,-82,7.1,-3.5,-7.1,0,0.02],[7,-5,6,-76,-10,-74,6,0,-8,0,-0.08],[3,4,20,-80,8,-82,8,0,-8,0,0.08],[2,10,32,-66,24,-64,10,0,-8,-2,0.16],[3,6,22,-46,16,-44,8,0,-8,0,0.06]],
+ werfen:[[4,-5,-24,-54,-29,-48,6,0,-8,0,-0.06],[4,-6,-25,-52,-30,-46,6,0,-8,0,-0.08],[7,-5,-20,-42,-27,-37,6,0,-9,0,-0.07],[11,-3,-9,-31,-17,-28,7,0,-9,0,-0.03],[12,0,2,-28,-7,-26,7,0,-9,0,0.02],[11,3,10,-29,1,-27,7,0,-9,0,0.06],[8,5,18,-35,9,-32,8,0,-9,0,0.08],[5,8,25,-46,17,-43,9,0,-8,0,0.1],[3,9,30,-56,23,-52,9,0,-8,-2,0.12],[2,10,33,-63,26,-59,9,0,-8,-3,0.13],[3,6,26,-58,20,-54,8,0,-8,0,0.07],[4,-2,-12,-50,-18,-45,7,0,-8,0,-0.02]],
  polieren:[[4,12,14,-27,33,-25,6,0,-6,0,0.12],[4,12,19,-26,33,-25,6,0,-6,0,0.135],[4,12,24,-26,33,-25,6,0,-6,0,0.15],[4,12,28,-26,33,-25,6,0,-6,0,0.162],[4,12,31,-26,33,-25,6,0,-6,0,0.171],[4,12,28,-26,33,-25,6,0,-6,0,0.162],[4,12,24,-26,33,-25,6,0,-6,0,0.15],[4,12,19,-26,33,-25,6,0,-6,0,0.135],[4,12,14,-27,33,-25,6,0,-6,0,0.12],[4,12,20,-27,33,-25,6,0,-6,0,0.138],[4,12,26,-26,33,-25,6,0,-6,0,0.156],[4,12,21,-26,33,-25,6,0,-6,0,0.141]],
  heben:[[15,11,18,-22,9,-22,4,0,-3,0,0],[15,9,18,-23,9,-23,4,0,-3,0,-.02],[9,6,17,-31,8,-31,4,0,-3,0,-.02],[4,2,16,-42,6,-42,4,0,-3,0,0],[2,-2,14,-52,3,-52,4,0,-3,0,-.03],[7,-1,13,-55,2,-55,5,0,-4,0,0],
   [1,0,11,-70,0,-70,5,0,-4,0,0],[0,-1,11,-76,-2,-76,5,0,-4,0,-.02],[0,1,13,-76,0,-76,5,0,-4,0,.03],[4,4,16,-52,6,-52,4,0,-3,0,0],[14,11,18,-23,9,-23,4,0,-3,0,.02],[5,10,12,-31,6,-31,5,0,-4,0,.05]],
@@ -534,7 +549,7 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
    var U=UEB[u];if(!U){aus.push(null);return}M.weaponArt=A.w;M.shieldArt=A.s;
    var g=JSON.parse(JSON.stringify(e.g)),d=e.dir?1:0,ge=g.enemyGear||(g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}}),eig=M.gear(g,'weapon'),sch=M.gear(g,'shield'),id=+e.id||0,T=HALT[u],f=0,senk=0;
    g.equipment=g.equipment||{};var leer=function(){ge.weapon=null;ge.secondary=null;if(g.equipment){g.equipment.weapon=null;g.equipment.secondary=null}},ohneSchild=function(){ge.shield=null;g.equipment.shield=null};
-   var base={g:g,team:0,ammo:0,energy:100,index:0,seed:0,baseX:0,baseY:0,x:0,y:0,a:d?P:0,down:false,fallSide:-1,id:'ug-'+e.id,cool:0,phase:0,moveSpeed:0,closeCombat:true},bild;
+   var base={g:g,team:0,ammo:0,energy:100,index:0,seed:0,baseX:0,baseY:0,x:0,y:0,a:e.rueck?(d?-2:-1):d?P:0,down:false,fallSide:-1,id:'ug-'+e.id,cool:0,phase:0,moveSpeed:0,closeCombat:true},bild,HD=null,hd0=null;
    if(u==='hauen'){var nah=eig&&!['bow','crossbow','net','javelin','throwaxe'].includes(eig.def)?eig:M.gear(g,'secondary');leer();ge.weapon=Object.assign({},nah&&M.weaponDefs.some(function(x){return x.id===nah.def})?nah:leih('gladius'),{blood:0,trainingWood:true});if(sch)ge.shield=Object.assign({},sch,{trainingWood:true});
     var stich=['spear','trident','dagger'].includes(ge.weapon.def),art=stich?'thrust':kl(id,3)===2?'overhead':'slash',wi=[0,.3,.6,.9,.995],sw=[.3,.55,.6,.48,.36,.2];
     bild=function(i){return i===0||i===11?{state:'guard',practice:true}:i<5?{state:'attack',practice:true,technique:art,wind:1-wi[i],windMax:1}:{state:'attack',practice:true,swingKind:art,swingMax:1,swing:1-sw[i-5]}}}
@@ -546,10 +561,10 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
     bild=function(i){f=i;senk=T[i][0];return {state:'guard',practice:true}};
     M.skillMoves={active:true,motion:function(a,x,r){r.lean+=T[f][1];r.tilt+=T[f][10];return r},evade:function(){var t=T[f],fu=u==='boxen'||u==='druecken'?8:u==='balancieren'?7:9;return {lift:t[0],feet:{r:{x:t[6]-fu,y:t[7],toe:t[7]<-5?.25:0},l:{x:t[8]+fu,y:t[9],toe:t[9]<-5?.25:0}}}},
      pose:function(){var t=T[f];return {main:{x:t[2],y:t[3]},off:{x:t[4],y:t[5]},angle:0}}};
-    M.figureDecor=function(a,p){if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
+    if(u==='deichsel'||u==='tragen'||u==='werfen'||u==='schieben')HD=[];M.figureDecor=function(a,p){if(HD&&p.layer==='front'&&p.mainHand&&p.offHand){var m4=p.ctx.getTransform(),hx=(p.mainHand.x+p.offHand.x)/2,hy=(p.mainHand.y+p.offHand.y)/2;HD[f]=[Math.round((m4.a*hx+m4.c*hy+m4.e-hd0[0])*10)/10,Math.round((m4.b*hx+m4.d*hy+m4.f-hd0[1])*10)/10]}if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
    var c=new G.OffscreenCanvas(ZC.W*12,ZC.H),k=c.getContext('2d');
-   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern'||u==='klimmzug')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
-   var z=zuschnitt(c,12,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,!!w.halb);z.id=e.id;z.uebung=u;z.dir=d;z.treffer=U.treffer;z.dauer=U.dauer;aus.push(z);}
+   for(var i=0;i<12;i++){k.save();k.beginPath();k.rect(i*ZC.W,0,ZC.W,ZC.H);k.clip();k.translate(i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY);hd0=[i*ZC.W+ZC.AX+(d?ZC.W-2*ZC.AX:0),ZC.AY];try{M.renderLudusActors(k,[Object.assign({},base,bild(i))]);if(u==='klettern'||u==='klimmzug')k.clearRect(-60,-2,120,40)}finally{k.restore()}}      // am Seil kein Schatten unter den Füßen
+   var z=zuschnitt(c,12,1,ZC.W,ZC.H,d?ZC.W-ZC.AX:ZC.AX,ZC.AY,!!w.halb);z.id=e.id;z.uebung=u;z.dir=d;z.treffer=U.treffer;z.dauer=U.dauer;if(HD)z.hand=HD;aus.push(z);}
   catch(err){aus.push(null);KK.uebFehler=String(err&&err.stack||err)}
   finally{M.shieldNearOff=alt.sn;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}});}
  finally{M.s.rng=rng;M.shieldNearOff=alt.sn;M.skillMoves=alt.sm;M.figureDecor=alt.fd;M.weaponArt=alt.wa;M.shieldArt=alt.sa}

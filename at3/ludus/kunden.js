@@ -8,6 +8,8 @@
 //   anderen Kunden vorausgerechnet (wegFrei); ist etwas im Weg, wartet er draußen bzw. am Tisch. Zieht der Sklavenhändler durchs Tor, wartet er auch; wer schon im Tor ist, geht rechts.
 // · Antippen: Name, Ort, Wunsch, was er gekauft hat. Abschnitt Arms in der Ansicht des Stands (Haken in lagerhaus.js): Ware in Seiten zu 20, Take it back, heutige Besucher.
 // Leistung (Regeln 5, 13): je Kunde ein drawImage je Bild, ohne Kunden keine eigene Bildschleife (nur ein Blick alle 0,4 s); alles andere nur bei Meldung des Weltkerns.
+// MV3 (MARKT_FAHRPLAN.md): echte Reisende (k.heim, k.pid) sehen aus wie ihr Porträt (ludus/marktgast.js figur, Kampfkern leute:true: Gesicht, Haar, Kleid, Hut), Antippen öffnet ihre Karte, Stammkunden
+// grüßen. halt(an): der Platz steht still, solange man bei jemandem zu Hause ist, und läuft genau dort weiter. Ohne marktgast.js (?mv3=0) wie MV1.
 // Nichts im Spielstand. Notausschalter ?wk5=0 und ?wk=0: Datei wird nicht geladen, der Stand sieht aus wie vorher, gekauft wird trotzdem. Werkzeug tools/wk-kunden.cjs.
 (function(root){
 'use strict';
@@ -111,26 +113,41 @@ var LOOK={bauer:{h:172,w:78,age:44,cloth:'#8a7446',kopf:'stroh',zeug:['leftleg',
 var HAUT=[['#d9ac82','#9c7353'],['#c08a5c','#83553a'],['#a97851','#735036'],['#8a5c3c','#5c3b26'],['#e2bd98','#a98262']],HAAR=['#2e2a33','#6d4930','#8f8a86','#3b2a1c','#a8793f'];
 function hash(s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);return h>>>0}
 function ding(id,kind,def,q,mat,z,blut){return{id:id,kind:kind,def:def,q:q,material:mat||'metal',durability:Math.max(1,z),maxDurability:100,up:{sharp:0,durable:0,balance:0,penetration:0},blood:blut||0}}
+function mitnehmen(e,teile){(teile||[]).forEach(function(s){var x=ding(s.id,s.kind,s.def,s.q|0,s.mat,s.zustand==null?100:s.zustand,Math.min(60,(s.stufe|0)*12));if(s.kind==='weapon'){if(!e.weapon)e.weapon=x}else if(s.kind==='shield'){if(!e.shield)e.shield=x}else e.armor[s.def]=x});return e}
 function gVon(k,teile){var A=LOOK[k.art]||LOOK.bauer,h=hash(k.name+k.art),body={},st={},hp=HAUT[h%5],fr=k.art==='witwe';
  'head neck chest belly ls rs lua rua lfa rfa lh rh lt rt lsh rsh lf rf'.split(' ').forEach(function(b){body[b]={hp:100,max:100,strength:20,agility:20,robust:20,protection:0,pain:0,bleed:0,grade:0,chronic:0,missing:false,injury:'',wounds:[]}});
  'strength stamina condition agility dexterity reflex precision block balance toughness pain will aggression tactics teamwork experience morale'.split(' ').forEach(function(s){st[s]=20});
  var e={weapon:null,secondary:null,shield:null,armor:{}};(A.zeug||[]).forEach(function(d){e.armor[d]=ding('wk5-'+k.art+d,'armor',d,A.q|0,'leather',60)});
- (teile||[]).forEach(function(s){var x=ding(s.id,s.kind,s.def,s.q|0,s.mat,s.zustand==null?100:s.zustand,Math.min(60,(s.stufe|0)*12));if(s.kind==='weapon'){if(!e.weapon)e.weapon=x}else if(s.kind==='shield'){if(!e.shield)e.shield=x}else e.armor[s.def]=x});
+ mitnehmen(e,teile);
  return{id:'wk5-'+h,name:k.name,age:A.age+h%9-4,height:A.h+(h>>>4)%9-4,weight:A.w+(h>>>8)%13-6,arm:76,leg:93,fat:k.art==='sammler'?32:fr?20:14,muscle:k.art==='soeldner'?40:22,armStrength:30,potential:40,fatigue:0,blood:100,fame:0,traits:[],skills:{},mastery:{},moves:{},stats:st,body:body,scars:[],
   equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:e,appearance:{skin:hp[0],shade:hp[1],hair:HAAR[(h>>>12)%5],style:fr?1:(h>>>16)%6,beard:fr||k.art==='ehemann'?0:(h>>>20)%4,cloth:A.cloth,voice:1}}}
 // Streifen: gehen 0–7, stehen 8, umschauen 10–11, je Zeile eine Blickrichtung. leer = ohne Ware, voll = mit dem gekauften Stück
-function streifen(k,teile){var gs=[{id:'wk5',g:gVon(k,null)}];if(teile)gs.push({id:'wk5v',g:gVon(k,teile)});
+function gast(k){var G=root.AT3MARKTGAST;return k&&k.pid!=null&&k.mr&&G&&G.an&&G.an()?G:null}      // MV3: echter Reisender
+function streifen(k,teile){var G=gast(k);return G?G.figur(k).then(function(p){return streifenAus(k,teile,p)},function(){return streifenAus(k,teile,null)}):streifenAus(k,teile,null)}
+function streifenAus(k,teile,p){var je=function(T){if(!p)return gVon(k,T);var g=JSON.parse(JSON.stringify(p));mitnehmen(g.enemyGear,T);return g},gs=[{id:'wk5',g:je(null),leute:!!p}];if(teile)gs.push({id:'wk5v',g:je(teile),leute:!!p});
  return frage('ludusbild',{gs:gs}).then(function(r){var a=r.bilder[0],b=teile?r.bilder[1]:a;if(!a||!b)throw new Error('ludusbild');var c=kleiden(k,a,b,!!teile);[r.bilder[0],r.bilder[1]].forEach(function(x){if(x&&x.bild.close)x.bild.close()});return c})}
 // Kopfbedeckung und Sack einmal in den Streifen malen. Der Kopf wird am unbewaffneten Streifen gesucht (sonst hielte eine Speerspitze als Kopf her); was am bewaffneten Streifen dort anders
 // ist (Klinge vor dem Kopf), kommt danach wieder obenauf. Trägt er einen gekauften Helm, bleibt der eigene Hut weg. Der Sack hängt auf dem Rücken, also hinter der Figur.
-function kleiden(k,a,b,voll){var A=LOOK[k.art]||{},sp=12,W=a.cw*sp,H=a.ch*2,c=leinwand(W,H),g=c.getContext('2d',{willReadFrequently:true}),n=leinwand(W,H).getContext('2d',{willReadFrequently:true});n.drawImage(a.bild,0,0);g.drawImage(b.bild,0,0);
+// MV3: Hutformen aus dem Porträtkatalog → Malweise im Streifen
+var HUT={strohhut:'stroh',reisehut:'stroh',stirnband:'band',stirnreif:'band',priesterbinde:'band',krone:'krone','kranz-blumen':'kranz',lorbeer:'kranz',kapuze:'kapuze',schleier:'tuch',kopftuch:'kapuze',lappen:'kappe',filzkappe:'kappe',lederkappe:'kappe',wollmuetze:'kappe',peruecke:'perle'};
+function ton(c,k){var h=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#7e5836',z=k<0?0:255;k=Math.abs(k);return'#'+[1,3,5].map(function(i){var v=parseInt(h.slice(i,i+2),16);return Math.round(v+(z-v)*k).toString(16).padStart(2,'0')}).join('')}
+// Tracht aus dem Porträt: Schürze, Halstuch oder Schärpe. Umgefärbt werden nur Punkte in der Kleidfarbe (hell und dunkel bleiben), also nie Haut, Haar, Gürtel oder Ware davor
+var TRACHT={schuerze:[15,36,.16,1],lederschuerze:[15,36,.16,1],halstuch:[12,16,-.3,1.3],schaerpe:[23,26,-.3,1.3]};
+function trachtMalen(g,E,x0,y0,cw,top,hx,hw,vr){var Q=TRACHT[E.tracht],z=E.trachtFarben&&E.trachtFarben[0];if(!Q||!z||!E.tuch)return;var F=function(c){return[1,3,5].map(function(i){return parseInt(c.slice(i,i+2),16)})},t=F(E.tuch),n=F(z),ts=t[0]+t[1]+t[2]+1,h=Q[1]-Q[0],m=g.getImageData(x0,y0+top+Q[0],cw,h),d=m.data,
+  l=hx-x0+(vr>0?Q[2]:1-Q[3])*hw,r=hx-x0+(vr>0?Q[3]:1-Q[2])*hw;
+ for(var y=0;y<h;y++)for(var x=Math.max(0,Math.round(l));x<=r&&x<cw;x++){var i=(y*cw+x)*4,q=(d[i]+d[i+1]+d[i+2])/ts;if(d[i+3]<200||q<.45||q>1.6||Math.abs(d[i]-t[0]*q)+Math.abs(d[i+1]-t[1]*q)+Math.abs(d[i+2]-t[2]*q)>30)continue;q=Math.min(1.15,q);d[i]=Math.min(255,n[0]*q);d[i+1]=Math.min(255,n[1]*q);d[i+2]=Math.min(255,n[2]*q)}
+ g.putImageData(m,x0,y0+top+Q[0])}
+function kleiden(k,a,b,voll){var A=LOOK[k.art]||{},E=a.kleid;if(E)A={kopf:HUT[E.kopf]||'',farbe:[E.farben[0]||'#7e5836',E.farben[1]||ton(E.farben[0],.22)],sack:A.sack};var sp=12,W=a.cw*sp,H=a.ch*2,c=leinwand(W,H),g=c.getContext('2d',{willReadFrequently:true}),n=leinwand(W,H).getContext('2d',{willReadFrequently:true});n.drawImage(a.bild,0,0);g.drawImage(b.bild,0,0);
  var N=n.getImageData(0,0,W,H).data,vor=voll?g.getImageData(0,0,W,H):null,helm=voll&&k.kauft.some(function(s){return s.def==='helm'}),F=A.farbe||['#b89a4a','#d8bc6a'],kopf=A.kopf&&!helm?A.kopf:'',sack=A.sack||voll&&k.kauft.length>1;
  for(var z=0;z<2;z++)for(var s=0;s<sp;s++){if(s===9)continue;var x0=s*a.cw,y0=z*a.ch,top=-1,x,y,l=1e9,r=-1;for(y=0;y<a.ch&&top<0;y++)for(x=0;x<a.cw;x++)if(N[((y0+y)*W+x0+x)*4+3]>120){top=y;break}if(top<0)continue;
   for(y=top+2;y<top+8;y++)for(x=0;x<a.cw;x++)if(N[((y0+y)*W+x0+x)*4+3]>120){l=Math.min(l,x);r=Math.max(r,x)}
   var vr=z?-1:1,hx=x0+l,hy=y0+top,hw=r-l+1;g.save();g.beginPath();g.rect(x0,y0,a.cw,a.ch);g.clip();
-  if(kopf==='stroh'){R(g,hx-4,hy+2,hw+8,2,'#8a6c2c');R(g,hx-4,hy+1,hw+8,2,F[1]);R(g,hx+1,hy-2,hw-2,4,F[0]);R(g,hx+1,hy-2,hw-2,1,F[1]);R(g,hx+1,hy+1,hw-2,1,'#7a3a22');R(g,hx-4+(s%3)*5,hy+3,2,1,F[1])}
+  if(E&&E.tracht)trachtMalen(g,E,x0,y0,a.cw,top,hx,hw,vr);
+  if(kopf==='stroh'){R(g,hx-4,hy+2,hw+8,2,E?ton(F[0],-.35):'#8a6c2c');R(g,hx-4,hy+1,hw+8,2,F[1]);R(g,hx+1,hy-2,hw-2,4,F[0]);R(g,hx+1,hy-2,hw-2,1,F[1]);R(g,hx+1,hy+1,hw-2,1,'#7a3a22');R(g,hx-4+(s%3)*5,hy+3,2,1,F[1])}
   else if(kopf==='band'){R(g,hx,hy+3,hw,2,F[0]);R(g,hx,hy+3,hw,1,F[1])}
   else if(kopf==='kranz'){for(x=0;x<hw;x+=2)R(g,hx+x,hy+2+(x&2?1:0),2,2,F[x&2?0:1])}
+  else if(kopf==='kappe'||kopf==='perle'){R(g,hx-1,hy-1,hw+2,6,F[0]);R(g,hx,hy-2,hw,1,F[1]);R(g,hx,hy-1,hw,1,F[1]);R(g,hx-1,hy+4,hw+2,1,ton(F[0],-.35));if(kopf==='perle'){R(g,hx-2,hy+2,3,9,F[0]);R(g,hx+hw-1,hy+2,3,9,F[0])}}
+  else if(kopf==='krone'){R(g,hx,hy+2,hw,3,F[0]);R(g,hx,hy+2,hw,1,F[1]);for(x=0;x<hw;x+=3)R(g,hx+x,hy-1,1,3,F[1])}
   else if(kopf){var tief=kopf==='tuch'?17:13;R(g,hx-1,hy-1,hw+2,4,F[0]);R(g,hx,hy-2,hw,2,F[1]);R(g,vr>0?hx-2:hx+hw-3,hy+2,5,tief,F[0]);R(g,vr>0?hx-2:hx+hw+1,hy+2,1,tief,F[1])}
   if(vor&&kopf){var m=g.getImageData(x0,y0,a.cw,Math.min(a.ch,top+20)),d=m.data,vd=vor.data;for(y=0;y<m.height;y++)for(x=0;x<a.cw;x++){var i=((y0+y)*W+x0+x)*4,j=(y*a.cw+x)*4;if(vd[i+3]>120&&Math.abs(vd[i]-N[i])+Math.abs(vd[i+1]-N[i+1])+Math.abs(vd[i+2]-N[i+2])+(N[i+3]<120?99:0)>60){d[j]=vd[i];d[j+1]=vd[i+1];d[j+2]=vd[i+2];d[j+3]=255}}g.putImageData(m,x0,y0)}
   if(sack){g.globalCompositeOperation='destination-over';var sx=x0+a.ax-vr*10,sy=y0+a.ay-Math.round(MASS*.62)+(s<8&&s%4>1?1:0);[[5,3],[8,3],[9,4],[9,4],[8,3],[6,2]].reduce(function(yy,q,i){R(g,sx-q[0],yy,q[0]*2,q[1],i<2?'#a08a5c':i<4?'#8f7a4e':'#75633d');return yy+q[1]},sy);g.globalCompositeOperation='source-over'}
@@ -156,6 +173,7 @@ function waehlePlatz(q){var b=null,bw=-1;if(q.k.kam===1&&q.k.kauft.length)for(va
 // Wer sonst unterwegs ist, als Funktion der Zeit ab jetzt
 function andere(ohne){var A=[];LEUTE.forEach(function(q){if(q===ohne||!q.fig)return;if(q.pf&&(q.st==='kommt'||q.st==='geht'||q.st==='seit')){var d0=q.d,p=q.pf,ende=q.st==='geht';A.push({rx:17,ry:8,pos:function(t){var d=d0+t*V;return ende&&d>p.len?null:auf(p,d)}})}else A.push({rx:17,ry:8,pos:function(){return{x:q.x,y:q.fy}}})});
  var N=root.L4NPC,H;try{H=N&&N.runde&&N.wagen&&N.wagen().an?N.runde():null}catch(e){}if(H){var u0=N.uhr()+40;A.push({rx:20,ry:10,pos:function(t){return huhn(H,u0+t,0)}});A.push({rx:58,ry:10,pos:function(t){return huhn(H,u0+t,40)}})}
+ if(root.L4KARREN)A=A.concat(L4KARREN.andere());      // MV5: rollende Karren und ihre Leute
  return A}
 // Lage der Hühnerfrau zur Zeit u auf ihrer Runde (wie huhnSchritt in npc.js), hinten = Abstand dahinter (Wagen 40)
 function npcAuf(p,d){var P=p.pt,n=P.length-1,i=1;if(d<=0)return{x:P[0].x,y:P[0].y};if(d>=p.len)return{x:P[n].x,y:P[n].y};while(p.l[i]<d)i++;var u=(d-p.l[i-1])/(p.l[i]-p.l[i-1]||1);return{x:P[i-1].x+(P[i].x-P[i-1].x)*u,y:P[i-1].y+(P[i].y-P[i-1].y)*u}}
@@ -177,9 +195,10 @@ function schritt(dt){var u=uhr(),i;UHR+=dt;
    if(k.kam<0&&(!u.tempo||!STAND||!STAND.n||k.art==='lump'&&STAND.n<=40||b-u.tick>vorlauf(u.tempo,4)+60*(u.tempo||1)))continue;
    holeBild(q,false);if(k.kam===1)holeBild(q,true);if(!q.leer&&!q.ohne||k.kam<0&&b-u.tick>vorlauf(u.tempo,4)||imFeld().length>=MAXK||torBelegt())continue;
    var p=waehlePlatz(q);if(p==null)continue;if(los(q,wegRein(p),'kommt')){q.platz=p;q.x=REIN[0][0];q.fy=REIN[0][1];q.dir=0;zeigen(q,true);if(k.kam===1)tischNeu()}continue}
-  if(q.st==='kommt'||q.st==='seit'||q.st==='geht'){q.d+=V*dt;q.weg+=V*dt;var a=auf(q.pf,q.d);if(Math.abs(a.dx)>.5)q.dir=a.dx<0?1:0;q.x=a.x;q.fy=a.y;q.col=Math.floor(q.weg/4.2)&7;
+  if(q.st==='kommt'||q.st==='seit'||q.st==='geht'){if(root.L4KARREN&&q.fy>1780&&(q.halt||0)<20&&L4KARREN.imWeg(q.fy,auf(q.pf,q.d+1).y-q.fy)){q.halt=(q.halt||0)+dt;q.col=8;setze(q);continue}      // MV5: lässt einen Karren vorbei
+   q.d+=V*dt;q.weg+=V*dt;var a=auf(q.pf,q.d);if(Math.abs(a.dx)>.5)q.dir=a.dx<0?1:0;q.x=a.x;q.fy=a.y;q.col=Math.floor(q.weg/4.2)&7;
    if(q.d>=q.pf.len){if(q.st==='geht'){fort(q);continue}q.st=k.kam===1&&q.st==='seit'?'zahlt':'schaut';q.t=0;q.col=8;q.dir=q.platz>6?1:0}setze(q);continue}
-  if(q.st==='schaut'){q.col=q.t%5>3.4?(q.t%5>4.2?11:10):8;if(!q.gesagt&&q.t>.8&&k.kam<0)q.gesagt=sage(q,t('schau.'+k.art),4200)||q.t>4;
+  if(q.st==='schaut'){q.col=q.t%5>3.4?(q.t%5>4.2?11:10):8;if(!q.gesagt&&q.t>.8&&k.kam<0)q.gesagt=sage(q,gast(k)&&gast(k).gruss(k)||t('schau.'+k.art),4200)||q.t>4;
    if(k.kam===1&&k.kauft.length){holeBild(q,true);if(q.t<1.2)continue;var j=-1;TISCH.forEach(function(s,n){if(s&&s.id===k.kauft[0].id)j=n});
     if(j>=0&&j!==q.platz&&!belegt(j,q)){var alt=q.platz;if(los(q,wegSeit(alt,j),'seit'))q.platz=j;continue}      // hinüber zu seinem Stück
     q.st='zahlt';q.t=0;tischNeu();continue}
@@ -206,7 +225,8 @@ function neuAnfang(L){LEUTE.slice().forEach(function(q){if(q.goldId)L4.entferne(
   q.platz=p;q.hat=!!e.hat;q.st=e.st;q.t=e.t||0;if(e.st==='kommt'||e.st==='geht'){var pf=e.st==='kommt'?wegRein(p):wegRaus(p);if(wegFrei(pf,e.d,andere(q))&&!torBelegt()){q.pf=pf;q.d=e.d;var a=auf(pf,e.d);q.x=a.x;q.fy=a.y;q.dir=a.dx<0?1:0}else{q.st=e.st==='geht'&&k.kauft.length?'zahlt':'schaut';q.t=e.st==='geht'?GREIF:0;q.x=platzX(p);q.fy=STEH}}
   else{q.x=platzX(p);q.fy=STEH}
   if(q.hat)q.sprach=q.st==='geht';holeBild(q,false);if(k.kam===1&&k.kauft.length)holeBild(q,true);zeigen(q,true)})}
-function melde(){if(ERSTE||L4.laeuft())hole();else FRISCH=true}
+var HALT=false,NACH=false;      // MV3
+function melde(){if(HALT){NACH=true;return}if(ERSTE||L4.laeuft())hole();else FRISCH=true}
 root.addEventListener('at3:waffenstand',function(){melde();if(OFFEN)abschnittHolen()});
 
 // ── Uhr ── Bildschleife nur, solange jemand im Feld ist; sonst alle 0,4 s ein Blick, ob jemand losgehen muss
@@ -224,7 +244,7 @@ function kartEl(){return D.querySelector('#ludus4 .l4karte')}
 var KLICK=false;function klickAn(){var e=kartEl();if(KLICK||!e)return;KLICK=true;e.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-wk5]'):null;if(!b||b.disabled)return;var a=b.dataset.wk5;
  if(a==='stand'){var G=root.AT3LAGER;if(G&&G.zeige)G.zeige('stand')}else if(a==='zurueck')zurueck(b.dataset.id);else if(a==='seite'){AB=Math.max(0,+b.dataset.ab|0);abschnittHolen()}})}
 function wasText(k){var L=k.kauft,s=L.length?stueckName(L[0]):'';return L.length>2?t('karte.mehr',{was:s,n:L.length-1}):L.map(stueckName).join(', ')}
-function karte(q){var e=kartEl();if(!e||!TX)return;klickAn();var k=q.k,h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(k.name)+'</b><br><span class="leise">'+ESC(t('karte.von',{art:t('art.'+k.art),ort:k.ort}))+'</span>';
+function karte(q){var e=kartEl();if(!e||!TX)return;klickAn();var k=q.k,G=gast(k);if(G){G.karte({nr:k.mr,k:k.heim,pid:k.pid,name:k.name,kunde:k});return}var h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(k.name)+'</b><br><span class="leise">'+ESC(t('karte.von',{art:t('art.'+k.art),ort:k.ort}))+'</span>';
  var lage=q.hat?t('karte.kauft',{g:k.gold,was:wasText(k)}):k.kam===1&&!k.kauft.length?t('karte.nichts'):q.st==='kommt'?t(k.art==='witwe'?'karte.kommtW':'karte.kommt'):t('karte.schaut'),sp=k.kam===1?spruch(k):'';
  h+='<p>'+ESC(t('wunsch.'+k.art))+'</p>'+(sp?'<p class="l4schild">'+ESC(sp)+'</p>':'')+'<p class="leise">'+ESC(lage)+'</p>';if(root.AT3LAGER&&AT3LAGER.zeige&&!AT3LAGER.AUS)h+='<p><button class="knopf klein" data-wk5="stand">'+ESC(t('karte.stand'))+'</button></p>';
  e.innerHTML=h;e.hidden=false;e.dataset.id='wk5-kunde'}
@@ -243,7 +263,7 @@ function abschnitt(d){var x=stelle();if(!x||!TX)return;var h='<h4>'+ESC(t('arms'
    h+='<div class="wk5w"><span><b>'+ESC(stueckName(s))+'</b><br><span class="leise">'+ESC(t('arms.zustand',{p:s.power,z:s.zustand})+(s.kills?' · '+t(s.kills===1?'arms.kills1':'arms.kills',{n:s.kills}):'')+' · '+t('arms.preis',{g:s.preis}))+'</span></span><button class="knopf klein" data-wk5="zurueck" data-id="'+ESC(s.id)+'"'+(WARTE?' disabled':'')+'>'+ESC(t(w?'arms.holt':'arms.zurueck'))+'</button></div>'});
   if(d.n>SEITE)h+='<p class="wk5s"><button class="knopf klein" data-wk5="seite" data-ab="'+(AB-SEITE)+'"'+(AB?'':' disabled')+'>'+ESC(t('arms.vor'))+'</button> <span class="leise">'+ESC(t('arms.seite',{a:AB+1,b:Math.min(d.n,AB+SEITE),n:d.n}))+'</span> <button class="knopf klein" data-wk5="seite" data-ab="'+(AB+SEITE)+'"'+(AB+SEITE<d.n?'':' disabled')+'>'+ESC(t('arms.weiter'))+'</button></p>'}
  var B=(d&&d.kunden||[]).filter(function(k){return k.kam===1});if(d&&(d.n||B.length))h+='<p class="leise">'+ESC(d.heute&&d.heute.n?t('arms.heute',{n:d.heute.n,g:d.heute.gold}):t('arms.heute0'))+'</p>';
- if(B.length)h+='<details'+(x.querySelector('details[open]')?' open':'')+'><summary>'+ESC(t('arms.besuch'))+' ('+B.length+')</summary>'+B.map(function(k){return '<p class="wk5z">'+ESC(t(k.kauft.length?'arms.zeile':'arms.zeile0',{name:k.name,art:t('art.'+k.art),ort:k.ort,was:wasText(k),g:k.gold}))+'</p>'}).join('')+'</details>';
+ if(B.length)h+='<details'+(x.querySelector('details[open]')?' open':'')+'><summary>'+ESC(t('arms.besuch'))+' ('+B.length+')</summary>'+B.map(function(k){var nm=ESC(k.name);return '<p class="wk5z">'+ESC(t(k.kauft.length?'arms.zeile':'arms.zeile0',{name:gast(k)?'\u0001':k.name,art:t('art.'+k.art),ort:k.ort,was:wasText(k),g:k.gold})).replace('\u0001','<button type="button" class="mgName" data-mg="gast" data-nr="'+(k.mr|0)+'" data-k="'+(k.heim|0)+'" data-pid="'+(k.pid|0)+'">'+nm+'</button>')+'</p>'}).join('')+'</details>';
  var roll=x.scrollTop;x.innerHTML=h;x.scrollTop=roll}
 function zurueck(id){var K=kern(),m=K&&K.zustand&&K.zustand.waffenstand;if(!K||WARTE)return;WARTE={id:id,n:m&&m.q?m.q.n:0};MELD='';K.befehl('standZurueck',{id:id});abschnittHolen();var w=WARTE;setTimeout(function(){if(WARTE===w){abschnittHolen();setTimeout(function(){if(WARTE===w){WARTE=null;abschnittHolen()}},1500)}},1500)}
 if(D.head&&!D.getElementById('wk5Css')){var cs=D.createElement('style');cs.id='wk5Css';
@@ -251,7 +271,9 @@ if(D.head&&!D.getElementById('wk5Css')){var cs=D.createElement('style');cs.id='w
   '#ludus4 .wk5arms button,#ludus4 [data-wk5="stand"]{min-height:44px;min-width:44px;flex:none}#ludus4 .wk5s{display:flex;justify-content:space-between;align-items:center}#ludus4 .wk5arms summary{min-height:44px;line-height:44px;cursor:pointer}';D.head.appendChild(cs)}
 
 // ── Für lagerhaus.js, Werkzeuge und Tests ──
-root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,
+root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,stueckName:stueckName,spruch:spruch,
+ // MV3: kunde(nr) = Kunde des Besuchers nr aus der letzten Meldung; halt(an) = Platz anhalten und genau dort weiterlaufen lassen
+ kunde:function(nr){return STAND&&(STAND.kunden||[]).filter(function(k){return k.mr===nr})[0]||null},halt:function(an){if(HALT===!!an)return;HALT=PAUSE=!!an;if(!an){LETZT=0;if(NACH){NACH=false;if(L4.laeuft())hole();else FRISCH=true}planen(0)}},
  bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,
  probe:function(k){PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);
 })(typeof self!=='undefined'?self:this);

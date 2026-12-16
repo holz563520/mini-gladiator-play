@@ -191,7 +191,7 @@ function profilHtml(p,ueber,nr){var F=O.F,P=F.profil(p),N=!NAUS&&!!O.nah,satz='<
   (N?'':satz)+(root.AT3SUCHT?root.AT3SUCHT.profilHtml(p):'')+wohnZeile(p)+dwiPerson(p)+'<p class="leise">'+e(O.t('person.arenaSatz.'+p.arena))+'</p>'+(N?'':bt);
  return h}
 // GS3a: Nahaufnahme starten. Bis das erste Bild da ist (Kampfkern lädt), steht ein Schattenriss und der Satz ist schon lesbar.
-function profilNah(p,nr){var P=O.F.profil(p),g=O.F.gladiator(p,name(p)),o=O,tx=function(k){var el=document.getElementById('leuteBildText');if(el)el.textContent=t(k)},pr=root.AT3SPIEL&&root.AT3SPIEL.leute.profil;
+function profilNah(p,nr){var P=O.F.profil(p),g=O.F.figur(p,name(p)),o=O,tx=function(k){var el=document.getElementById('leuteBildText');if(el)el.textContent=t(k)},pr=root.AT3SPIEL&&root.AT3SPIEL.leute.profil;
  return o.nah().then(function(N){if(nr!==FERTIG)return;N.zeige({cv:document.getElementById('leuteNah'),satz:document.querySelector('#leuteInhalt .satz'),text:t(P.satz.key),g:g,p:p,bild:o.nahBild,
    fertig:function(S){tx(S.m.stumm?'figur.stumm':'figur.nochmal');if(pr){pr.bild=true;pr.ms=Math.round(S.ersteMs);pr.kernMs=S.kernMs}},
    fehler:function(x){tx('figur.fehlt');console.warn('Nahaufnahme:',x)}})}).catch(function(x){if(nr===FERTIG)tx('figur.fehlt');console.warn('Nahaufnahme:',x)})}
@@ -202,7 +202,7 @@ function profilBild(p,nr){var P=O.F.profil(p),key=P.kennung,b=BILD.get(key),tx=f
  malen(null);
  if(b){malen(b);tx(null);if(root.AT3SPIEL)root.AT3SPIEL.leute.profil.bild=true;return}
  if(!O.bild){tx('figur.fehlt');return}
- var t0=Date.now();return O.bild([O.F.gladiator(p,name(p))]).then(function(r){var b1=r&&r.bilder&&r.bilder[0];if(!b1)throw new Error('kein Bild');
+ var t0=Date.now();return O.bild([O.F.figur(p,name(p))]).then(function(r){var b1=r&&r.bilder&&r.bilder[0];if(!b1)throw new Error('kein Bild');
   BILD.set(key,b1);if(BILD.size>BMAX){var alt=BILD.keys().next().value,ab=BILD.get(alt);BILD.delete(alt);try{ab.gesicht.close();ab.figur.close()}catch(x){}}
   if(nr!==FERTIG)return;malen(b1);tx(null);if(root.AT3SPIEL){root.AT3SPIEL.leute.profil.bild=true;root.AT3SPIEL.leute.profil.ms=Date.now()-t0;root.AT3SPIEL.leute.profil.kernMs=r.ms}},
   function(x){if(nr===FERTIG)tx('figur.fehlt');console.warn('Stadtfigur:',x)})}
@@ -224,7 +224,7 @@ function minibilder(o,L,still){miniStil();var F=o.F,t0=performance.now(),m={n:L.
   if(b){malMini(x.cv,b);m.gemerkt++}else{malMini(x.cv,null);offen.push(x)}});
  function weiter(){if(i>=offen.length){m.ms=Math.round(performance.now()-t0);return m}if(!still()){m.abbruch=true;m.ms=Math.round(performance.now()-t0);return m}
   var B=offen.slice(i,i+MSCHRITT);i+=MSCHRITT;m.schritte++;
-  return o.bild(B.map(function(x){return F.gladiator(x.p,x.name)})).then(function(r){var t1=performance.now();m.kernMs+=r&&r.ms||0;
+  return o.bild(B.map(function(x){return F.figur(x.p,x.name)})).then(function(r){var t1=performance.now();m.kernMs+=r&&r.ms||0;
    B.forEach(function(x,j){var b1=r&&r.bilder&&r.bilder[j];if(!b1)return;try{if(b1.figur)b1.figur.close()}catch(y){}merkMini(x.key,b1.gesicht);m.geholt++;if(x.cv.isConnected)malMini(x.cv,b1.gesicht)});
    m.malMs+=performance.now()-t1;return new Promise(function(ok){setTimeout(ok,MPAUSE)})}).then(weiter)}
  return Promise.resolve().then(weiter).catch(function(x){console.warn('Minibilder:',x);m.fehler=String(x&&x.message||x);return m})}
