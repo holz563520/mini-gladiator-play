@@ -353,7 +353,7 @@ R.registerFace=g=>{if(!g?.relic||g.notorious)return;const map=M.faceOverlays??={
  const fn=(c,fm,t,o)=>{const rel=R.def(g.relic?.type);if(!rel)return;try{R.face(rel,Q(c,fm),t,{...(o||{}),g});}catch(e){}};fn.relic=true;map[g.id]=fn;};
 R.unregisterFace=g=>{if(M.faceOverlays?.[g?.id]?.relic)delete M.faceOverlays[g.id];};
 const prevDecor=M.figureDecor;
-M.figureDecor=function(a,P){prevDecor?.(a,P);const g=a?.g;if(!g?.relic||g.notorious)return;const rel=R.def(g.relic.type);if(!rel)return;
+M.figureDecor=function(a,P){prevDecor?.(a,P);if(P.layer==='far')return;/* ARM1 */const g=a?.g;if(!g?.relic||g.notorious)return;const rel=R.def(g.relic.type);if(!rel)return;
  if(g.body?.head?.missing&&['mask','beard','nose','eye','paint','hat','horns','earring'].includes(rel.art))return;
  if(!M.faceOverlays?.[g.id])R.registerFace(g);R.fig(rel,P,P.time||0,{big:false,g});};
 

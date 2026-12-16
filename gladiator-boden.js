@@ -18,11 +18,11 @@ const bgX=(px,py,t)=>{const s=Math.sin(t),c=Math.cos(t);return {tx:px-30*s,ty:py
 const bgW=(X,p)=>[X.tx+X.c*p[0]-X.s*p[1],X.ty+X.s*p[0]+X.c*p[1]];
 function bgKnee(h,x,y){const dx=x-h.x,dy=y-h.y,d=cl(Math.hypot(dx,dy),.01,31.95),a=Math.atan2(dy,dx),th=Math.acos(cl(d/32,-1,1));return {x:h.x+Math.cos(a-th)*16,y:h.y+Math.sin(a-th)*16};}
 const bgLie=d=>({t:d*BGL,py:0,l:0,h:[0,0],fL:[-10,0],fR:[12,-2],hM:[2,-35],hO:[-17,-26]});// wie das Liegen des Spiels (sturz-fx.js LIE_LIMBS)
-function bgCover(d,tr){return d<0?{t:-1.2,py:2,l:4,h:[1.5,2.5+tr*.4],fL:[7,-15],fR:[12,-17+tr*.5],hM:[10,-57+tr*.6],hO:[5,-60]}// auf dem Rücken: Knie an die Brust, Unterarme vors Gesicht
- :{t:1.18,py:3,l:3,h:[1,3+tr*.4],fL:[-12,-11],fR:[-6,-13+tr*.5],hM:[3,-60+tr*.6],hO:[-1,-62]};}// auf dem Bauch: zusammengerollt, Hände über dem Hinterkopf
-function bgMix(A,B,k){if(k<=0)return A;if(k>=1)return B;const m=(a,b)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)];return {t:lerp(A.t,B.t,k),py:lerp(A.py,B.py,k),l:lerp(A.l,B.l,k),h:m(A.h,B.h),fL:m(A.fL,B.fL),fR:m(A.fR,B.fR),hM:m(A.hM,B.hM),hO:m(A.hO,B.hO)};}
+function bgCover(d,tr){return d<0?{t:-1.2,py:2,l:4,h:[1.5,2.5+tr*.4],fL:[7,-15],fR:[12,-17+tr*.5],hM:[10,-57+tr*.6],hO:[5,-60],v:1}/* ARM1: v = Unterarme liegen vor Gesicht und Rumpf */// auf dem Rücken: Knie an die Brust, Unterarme vors Gesicht
+ :{t:1.18,py:3,l:3,h:[1,3+tr*.4],fL:[-12,-11],fR:[-6,-13+tr*.5],hM:[3,-60+tr*.6],hO:[-1,-62],v:1};}// auf dem Bauch: zusammengerollt, Hände über dem Hinterkopf
+function bgMix(A,B,k){if(k<=0)return A;if(k>=1)return B;const m=(a,b)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)];return {t:lerp(A.t,B.t,k),py:lerp(A.py,B.py,k),l:lerp(A.l,B.l,k),h:m(A.h,B.h),fL:m(A.fL,B.fL),fR:m(A.fR,B.fR),hM:m(A.hM,B.hM),hO:m(A.hO,B.hO),v:k>.5?B.v:A.v};}
 function bgRoll(d,u){const s=Math.sin(u*Math.PI),C0=bgCover(d,0);// eine Rolle: auf die Seite (Körper hebt sich, Knie und Arme eng), wieder flach
- return bgMix({...C0,hM:[8,-46],hO:[4,-48],l:2},{t:d*(BGL-.45),py:5,l:3,h:[1,2],fL:[6,-14],fR:[10,-16],hM:[9,-44],hO:[5,-47]},s);}
+ return bgMix({...C0,hM:[8,-46],hO:[4,-48],l:2},{t:d*(BGL-.45),py:5,l:3,h:[1,2],fL:[6,-14],fR:[10,-16],hM:[9,-44],hO:[5,-47],v:1},s);}
 // Wegschieben: Zyklus aus Nachsetzen (Körper ruht, Füße/Hände greifen neu) und Schub (Körper gleitet um D zum Kopf hin, die stützenden Glieder stehen fest)
 const BG_CYC={scoot:.75,crawl:.85},BG_D={scoot:9,crawl:8};
 function bgScoot(u,m){// auf dem Rücken, auf die Ellbogen gestützt, Fersen schieben; m: Schubweg in Körpereinheiten in diesem Zyklus
@@ -44,7 +44,7 @@ Object.assign(G,{BGL,X:bgX,W:bgW,knee:bgKnee,lie:bgLie,cover:bgCover,mix:bgMix,r
 const KICK_T=.72;G.KICK_T=KICK_T;
 function kickPose(u,tr=0){const ch={fL:[8,-14],fR:[12,-16]},ex={fL:[4,3],fR:[8,2.5]},a=u<.42?0:u<.56?ease((u-.42)/.14):1-ease((u-.56)/.44);
  const m=(p,q)=>[lerp(p[0],q[0],a),lerp(p[1],q[1],a)];
- return {t:-1.12+.06*a,py:3-1*a,l:4,h:[2.5-1.5*a,3+tr*.4],fL:m(ch.fL,ex.fL),fR:m(ch.fR,ex.fR),hM:[9,-55+tr*.6],hO:[5,-58]};}
+ return {t:-1.12+.06*a,py:3-1*a,l:4,h:[2.5-1.5*a,3+tr*.4],fL:m(ch.fL,ex.fL),fR:m(ch.fR,ex.fR),hM:[9,-55+tr*.6],hO:[5,-58],v:1};}
 G.kick=kickPose;
 // wie weit die Beine gerade gestreckt sind (0 gespannt … 1 ganz gestreckt), für Treffer am Tier und Nahaufnahme
 G.kickOut=u=>u<.42?0:u<.56?ease((u-.42)/.14):1-ease((u-.56)/.44);
@@ -127,7 +127,7 @@ function bgFx(V){const F=V._bgFx||(V._bgFx={S:false,C:false,hold:false,sh:1,T:nu
   lift(){return F.T.ty;},tilt(){return F.T.t;},tx(){return F.T.tx;},lean(){return F.P.l;},
   leg(side,hip,foot,knee){const p=side==='l'?F.P.fL:F.P.fR;let fx=p[0],fy=p[1];const dx=fx-hip.x,dy=fy-hip.y,dd=Math.hypot(dx,dy);if(dd>31.4){fx=hip.x+dx*31.4/dd;fy=hip.y+dy*31.4/dd;}
    const kn=bgKnee(hip,fx,fy);foot.x=fx;foot.y=fy;knee.x=kn.x;knee.y=kn.y;return 0;},
-  hands(m,o,wa,sh){const out={m,o,a:.1-F.T.t},b=F.V.g.body;for(const [k,sd,p] of [['m','r',F.P.hM],['o','l',F.P.hO]]){if(b[sd+'ua']?.fracture||b[sd+'fa']?.fracture)continue;
+  hands(m,o,wa,sh){const out={m,o,a:.1-F.T.t,front:!!F.P.v},b=F.V.g.body;for(const [k,sd,p] of [['m','r',F.P.hM],['o','l',F.P.hO]]){if(b[sd+'ua']?.fracture||b[sd+'fa']?.fracture)continue;
     const r=sh[sd];let x=p[0],y=p[1];const dx=x-r.x,dy=y-r.y,dd=Math.hypot(dx,dy);if(dd>27){x=r.x+dx/dd*27;y=r.y+dy/dd*27;}out[k]={x,y};}return out;}});
  F.V=V;F.P=V.bgP;F.T=bgX(12+30*Math.sin(F.P.t),5-30*Math.cos(F.P.t)-F.P.py,F.P.t);F.hx=F.P.h[0];F.hy=F.P.h[1];F.sh=cl(Math.abs(F.P.t)/1.1,0,1);return F;}
 G.fx=bgFx;

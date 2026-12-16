@@ -261,7 +261,7 @@ const T=N.TYPES=[
  intro:[['L','Gebt mir die Hand. Ich hab nur eine.'],['P','Wir geben dir gleich was ganz anderes.'],['L','Dann nehm ich mir die Hände selbst. Alle! HAKEN RAUS!']],
  cry:['Ich hak euch ab!','Hand drauf!'],hurt:['Gerade noch mal die Hand gerettet! Die andere!','Ihr habt meinen Haken verbogen!'],
  down:[['L','Ich … hab … keine … Hand … mehr … frei …'],['P','Der Haken kommt an die Tür. Für Mäntel.']],
- fig:(a,P,t)=>{const {rect,offHand:o,back}=P;if(!o||back)return;rect(o.x-3,o.y-1,5,5,'#5a3a22');rect(o.x-3,o.y-1,5,1,'#7a5232');rect(o.x,o.y-7,2,7,'#9aa2a6');rect(o.x+1,o.y-9,4,2,'#b8c0c4');rect(o.x+4,o.y-8,2,4,'#d8e0e4');rect(o.x+3,o.y-5,2,1,'#9aa2a6');if(Math.sin(t*3)>.7)rect(o.x+4,o.y-9,1,1,'#ffffff');},
+ far:true,fig:(a,P,t)=>{const {rect,offHand:o,back}=P;if(!o||back)return;rect(o.x-3,o.y-1,5,5,'#5a3a22');rect(o.x-3,o.y-1,5,1,'#7a5232');rect(o.x,o.y-7,2,7,'#9aa2a6');rect(o.x+1,o.y-9,4,2,'#b8c0c4');rect(o.x+4,o.y-8,2,4,'#d8e0e4');rect(o.x+3,o.y-5,2,1,'#9aa2a6');if(Math.sin(t*3)>.7)rect(o.x+4,o.y-9,1,1,'#ffffff');},
  face:(q,t)=>{const y0=Math.sin(t*1.3)*2;q(36,14+y0,18,22,'#5a3a22');q(36,14+y0,18,4,'#7a5232');for(const yy of [20,27])q(37,yy+y0,16,1,'#3a2414');
   QL(q,45,14+y0,45,2+y0,5,'#9aa2a6');for(let i=0;i<24;i++){const k=i/23,a=Math.PI*(-.1+k*1.25),x=36+Math.cos(a)*9,y=-6+y0-Math.sin(a)*12;QE(q,x,y,2.6-k*.8,2.6-k*.8,k>.88?'#e8f0f4':'#9aa2a6');q(x-1,y-2,1.4,1.4,'#d8e0e4');}
   if((t%2.6)<.3)q(44,-14+y0,3,3,'#ffffff');}},
@@ -364,5 +364,5 @@ N.registerFace=function(g){const ty=N.typeOf(g);if(!ty?.face)return;const map=M.
 N.unregister=g=>{if(g&&M.faceOverlays)delete M.faceOverlays[g.id];};
 // Kampfbild: Haken in arena.js (drawGladiator), Figurenkoordinaten
 const prevDecor=M.figureDecor;
-M.figureDecor=function(a,P){prevDecor?.(a,P);const ty=N.typeOf(a?.g);if(!ty?.fig||(P.layer==='back'&&!ty.back))return;if(a.g.body?.head?.missing&&P.layer==='front')return;try{ty.fig(a,P,P.time||0);}catch(e){}};
+M.figureDecor=function(a,P){prevDecor?.(a,P);const ty=N.typeOf(a?.g);if(!ty?.fig||(P.layer==='back'&&!ty.back)||(P.layer==='far'?!ty.far:ty.far&&P.farDone))return;/* ARM1: ty.far = hängt an der hinteren Hand, gleich nach dem hinteren Arm */if(a.g.body?.head?.missing&&P.layer==='front')return;try{ty.fig(a,P,P.time||0);}catch(e){}};
 })();

@@ -183,7 +183,7 @@ KS.plug('groundFinish',{name:'Abstechen am Boden',SUB:['wuchtig','knapp','nachdr
   const hs=headSafe(main,angle,r.lean,tipL);main=armFit(hs,r.lean,tipL);angle=hs.an;
   const gp={x:main.x-3,y:main.y+5},knee={x:r.lean*.5+9,y:-30+r.drop*.2},E=K.end;
   const off=M.usableShield?.(a)&&!w.twoHand?lp(E.off,oh,sm(st.u/(tl*(.6+.4*b)))):lp(lp(E.off,lp(knee,gp,r.grip),sm(st.u/.06)),oh,sm((st.u/tl-.35)/.65));
-  return {main,off,angle,level:st.C.lv};},
+  return {main,off,angle,level:st.C.lv,front:st.u<tl*.65&&!M.usableShield?.(a)/* ARM1: Hand noch am Griff */};},
  motion:(a,w,m)=>{const st=state(a);if(!st||st.ph!=='t'||!st.K.D)return m;const r=tailPose(a,w,st,st.K.g||{main:{x:16,y:-40},ang:-.9});m.lean+=r.lean;m.head+=r.head;return m;},
  body:(a,w)=>{const st=state(a);if(!st)return null;const moving=(a.moveSpeed||0)>5;
   // Stolperschritt der Anfänger nach dem Treffer (vorderer Fuß), Könner bleiben stehen; im Auslaufen Senkung bis 0

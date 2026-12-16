@@ -474,6 +474,9 @@ var HALT={
   [11,-7,15,-40,15,-30,9,0,-10,0,-.14],[10,-5,15,-41,15,-40,9,0,-10,0,-.1],[7,-2,15,-42,15,-58,8,0,-9,0,-.05],[4,1,15,-50,15,-69,8,0,-9,0,-.01],[2,3,15,-64,15,-70,7,0,-8,0,.01],[0,4,15,-76,15,-68,7,0,-8,0,.02]],
  klimmzug:[[0,0,12,-79,-4,-79,3,-3,-3,-2,0],[0,0,12,-78,-4,-78,4,-4,-3,-3,0],[0,1,12,-74,-4,-74,5,-7,-2,-6,.02],[0,1,12,-68,-4,-68,6,-10,-1,-9,.03],[0,1,12,-62,-4,-62,6,-12,-1,-11,.03],[0,0,12,-57,-4,-57,5,-12,-2,-12,.02],
   [0,-1,12,-54,-4,-54,4,-11,-2,-12,0],[0,-1,12,-54,-4,-54,3,-10,-3,-11,-.02],[0,0,12,-60,-4,-60,4,-7,-3,-9,-.01],[0,0,12,-69,-4,-69,5,-4,-4,-6,0],[0,0,12,-77,-4,-77,4,-2,-4,-3,.02],[0,0,12,-79,-4,-79,2,-2,-4,-2,-.01]]};
+// ARM1: Hier halten beide Hände etwas vor dem Körper: Unterarm und Hand des hinteren Arms liegen vor dem Rumpf (arena.js a.armFront). Über Schulterhöhe (Stein gestemmt) und in allen
+// anderen Übungen (Seil, Klimmzug, Last auf dem Kopf, Deichsel) bleibt der hintere Arm ganz hinter Rumpf und Kopf, sonst läge er quer über dem Gesicht
+var ARMVORN=['schieben','polieren','heben','balancieren','boxen','werfen'];
 function kl(v,n){v|=0;return ((v%n)+n)%n}
 // Gerät in den Händen: Stein, Amphore oder Balkenstück (heben), Polsterstange (balancieren), Lederriemen (boxen); danach die Fäuste noch einmal darüber
 function geraet(P,u,f,art,haut,schatten,senk){var c=P.ctx,R=function(x,y,w,h,s){c.fillStyle=s;c.fillRect(Math.round(x),Math.round(y),w,h)},m=P.mainHand,o=P.offHand;
@@ -558,7 +561,7 @@ KK.uebungsbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performanc
     else bild=function(i){return i<6?{state:'reload',reloadDuration:1,reloadTimer:1-[.08,.2,.36,.54,.7,.9][i]}:i<9?{state:'guard',practice:false}:i<11?{state:'attack',swingKind:'shoot',swingMax:.3,swing:i===9?.27:.1}:{state:'attack',swingKind:'shoot',swingMax:.3,swing:.01}}}
    else{leer();if(u==='druecken')ge.shield=Object.assign({},sch||leih(kl(id,2)?'roundshield':'scutum','shield'),{trainingWood:true});else ohneSchild();
     var haut=g.appearance&&g.appearance.skin||'#b89066',sk=g.appearance&&g.appearance.shade||'#7a5a3a',art2=kl(id,3);
-    bild=function(i){f=i;senk=T[i][0];return {state:'guard',practice:true}};
+    bild=function(i){f=i;senk=T[i][0];return {state:'guard',practice:true,armFront:ARMVORN.indexOf(u)>=0&&T[i][5]>-60}};
     M.skillMoves={active:true,motion:function(a,x,r){r.lean+=T[f][1];r.tilt+=T[f][10];return r},evade:function(){var t=T[f],fu=u==='boxen'||u==='druecken'?8:u==='balancieren'?7:9;return {lift:t[0],feet:{r:{x:t[6]-fu,y:t[7],toe:t[7]<-5?.25:0},l:{x:t[8]+fu,y:t[9],toe:t[9]<-5?.25:0}}}},
      pose:function(){var t=T[f];return {main:{x:t[2],y:t[3]},off:{x:t[4],y:t[5]},angle:0}}};
     if(u==='deichsel'||u==='tragen'||u==='werfen'||u==='schieben')HD=[];M.figureDecor=function(a,p){if(HD&&p.layer==='front'&&p.mainHand&&p.offHand){var m4=p.ctx.getTransform(),hx=(p.mainHand.x+p.offHand.x)/2,hy=(p.mainHand.y+p.offHand.y)/2;HD[f]=[Math.round((m4.a*hx+m4.c*hy+m4.e-hd0[0])*10)/10,Math.round((m4.b*hx+m4.d*hy+m4.f-hd0[1])*10)/10]}if(p.layer==='front')geraet(p,u,f,art2,haut,sk,senk);else if(alt.fd)alt.fd(a,p)}}
