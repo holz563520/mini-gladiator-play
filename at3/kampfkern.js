@@ -190,7 +190,7 @@ KK.lernBau=function(alt,lern){var b={};for(var k in alt)b[k]=alt[k];if(lern)['tr
 // a.learning aus learn() im Kampf, dazu das 1.0-Rundum-Training nach dem Kampf (M.applyLearningBonus), mal faktor (Vorschlag 0,5), bis zur Obergrenze (caps).
 // Verletzungen, Blut, Erschöpfung, Ausrüstung, Ruhm und Moral der Kopien verfallen, niemand stirbt. Paare nach 1.0-Kampfwert (barracks.info), Stärkste zuerst;
 // bei ungerader Zahl kämpft der Letzte noch einmal gegen seinen Vordermann, nur er lernt daraus. Spielzufall (MG.s.rng, Math.random) wird danach zurückgesetzt.
-// wunsch {seed, faktor, budget (ms), gs:[{pid, g}], paare (aus dem ersten Aufruf), ab} → {paare:[[pidA, pidB, nurA]], kw:{pid}, ab (nächstes Paar), erg:[…], ms}
+// wunsch {seed, faktor, budget (ms), gs:[{pid, g}], paare (aus dem ersten Aufruf), ab, bis (UG8: nur Paare vor dieser Nummer, für zwei Kerne)} → {paare:[[pidA, pidB, nurA]], kw:{pid}, ab (nächstes Paar), erg:[…], ms}
 // erg je Paar: {a, b, nur, sieger (pid oder 0), zeit, haengt, treffer:{pid: eingesteckte Treffer} (UG2a, für die blauen Flecken in training.js), lern:{pid:{pfad:[vorher, nachher, obergrenze]}}, caps:{pid: caps, nur wenn dem Original fehlend}}
 KK.uebung=function(w){
  vorbereiten();var M=G.MG,S=M.s,AN=G.AN,now=function(){return (G.performance||Date).now();},t0=now(),alt={rng:S.rng,battle:S.battle},altZufall=Math.random;
@@ -200,7 +200,7 @@ KK.uebung=function(w){
   var paare=w.paare;if(!paare){var L=gs.filter(function(e){return e&&e.g&&!e.g.dead;}).map(function(e){var k=0;try{k=+M.barracks.info(e.g).kw||0;}catch(x){}kw[e.pid]=Math.round(k*10)/10;return {pid:e.pid,kw:k};});
    L.sort(function(a,b){return b.kw-a.kw||a.pid-b.pid;});paare=[];for(var i=0;i+1<L.length;i+=2)paare.push([L[i].pid,L[i+1].pid,0]);if(L.length>1&&L.length%2)paare.push([L[L.length-1].pid,L[L.length-2].pid,1]);}
   var ab=Math.max(0,w.ab|0);
-  for(;ab<paare.length;ab++){if(erg.length&&now()-t0>budget)break;erg.push(uebKampf(paare[ab],nach,f,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,AN,sek));}
+  for(var bis=w.bis==null?paare.length:Math.min(paare.length,w.bis|0);ab<bis;ab++){if(erg.length&&now()-t0>budget)break;erg.push(uebKampf(paare[ab],nach,f,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,AN,sek));}
   return {paare:paare,kw:kw,ab:ab,erg:erg,ms:Math.round((now()-t0)*10)/10};}
  finally{Math.random=altZufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];KK.letzteSpec=null;KK.letzteKennung=null;}};
 KK.UEB_SEK=60;

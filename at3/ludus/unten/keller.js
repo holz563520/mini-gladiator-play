@@ -13,6 +13,8 @@
 //   bekommt jeder Bereich seine Leute über wechsel(K, liste, {sofort, alle}); wer in eine noch gesperrte Halle gehört, übt an einer offenen (umsetzen). Mit ?ug3a=0 wie UG1.
 // · UG7: 'stairs' darf auch ein Bereich sein (keller-tafel.js: Tafel und Drillglocke). Läutet die Glocke (L4LEUTE.glocke), sind alle unten, die sie ruft; verteilt wird sofort und
 //   bis zum Ende mit dem Abschnitt des Läutens, danach gilt sofort wieder der Tagesplan. neuVerteilen() = jetzt nachsehen statt erst beim nächsten halben Sekundenschritt.
+// · UG8: Sind mehr unten, als L4LEUTE.andrang erlaubt, bekommen die Hallen nur eine Auswahl (auswahl(): Paare bleiben zusammen, jede Halle behält Leute, zuerst wer auf Befehl übt). Alle anderen üben
+//   „hinten“: Sie stehen weiter in schicht() und auf der Tafel und lernen wie immer, nur gezeichnet werden sie nicht. zuSehen() = die Auswahl, hinten(id), vorziehen(id) holt einen nach vorn.
 // Texte sprache/unten-keller-en.json. Notausschalter ?ug=0 (alles) und ?ug1=0: Abgang zeigt wieder den Spruch aus SF8.
 (function(root){
 'use strict';
@@ -304,7 +306,7 @@ function musterLeute(K,off){var l=U.leute('keller').filter(function(e){return e.
  var VT=verteilt(l);
  off.forEach(function(id){var d=DEF[id];if(d.leute)d.leute(K,VT[id]||[])});FIG=wartende(K,VT.rest);UEBT=VT.dummies.length?VT.dummies[0].name:null;}
 // UG3a: wer gerade unten ist (Tagesplan aus der laufenden Uhr, oben steht die Schleife still) und wo er übt
-var WER={},SCHICHT={slot:-1,t:-99,da:false,ruf:0},SCHICHT_S=30,OFFENE=[];
+var WER={},SICHT={},HINTEN={},WUNSCH=0,SCHICHT={slot:-1,t:-99,da:false,ruf:0,max:0},SCHICHT_S=30,OFFENE=[];
 function imKeller(){var LL=root.L4LEUTE,P=root.L4PLAN,q=LL&&LL.quelle?LL.quelle():null;if(!q||!P)return null;var L=[],id;for(id in q.per)L.push({id:+id,z:q.per[id]});
  var G=LL.glocke,ruf=G?G.nr():0;
  return{seed:q.seed,ruf:ruf,slot:ruf?G.slot():Math.floor(q.uhr/P.SLOT),leute:function(){var R=P.alle(q.seed,L,q.uhr);return L.filter(function(e){return R[e.id]&&R[e.id].tat==='keller'||ruf&&G.ruft(e.z)}).map(function(e){var z=e.z,K=root.L4KPLAN,p=K&&K.person&&z.ks?K.person(e.id,z,Math.floor(q.uhr/P.TAG)):z;      // UG2b: Klasse, Schwächen und Waffe vom Tagesanfang, dieselben wie beim Lernen
@@ -325,8 +327,14 @@ function umsetzen(V,L,slot){var O={},voll={},heim=[],rest=[];IDS.forEach(functio
   if(p>=0&&(d<0||O.pit.length<=O.dummies.length*1.3)){var g=heim.splice(gegner,1)[0];hin(e,'pit',2*p,{partner:g.id,seite:0});hin(g,'pit',2*p+1,{partner:e.id,seite:1})}
   else if(d>=0)hin(e,'dummies',d);else if((p=frei('pit',16,8,e))>=0){gast++;hin(e,'pit',p,{zuschauer:true})}else rest.push(e)}
  O.rest=rest;return O}
-function verteilen(K,off,sofort){var q=imKeller();if(!q)return;if(!sofort&&q.ruf===SCHICHT.ruf&&(q.slot===SCHICHT.slot||uhr-SCHICHT.t<SCHICHT_S||root.L4KSZENEN&&root.L4KSZENEN.haelt()))return;      /* UG6: eine laufende Szene spielt erst zu Ende; die Glocke wartet nicht */SCHICHT.slot=q.slot;SCHICHT.ruf=q.ruf;SCHICHT.t=uhr;SCHICHT.da=true;
- var L=q.leute(),O=umsetzen(root.L4KPLAN.verteile(q.seed,q.slot,L),L,q.slot),alt=WER;WER=O;
+function auswahl(O,max,wunsch){var A=[],n=0,b,S={},H={};for(b in O)n+=O[b].length;if(n<=max)return{S:O,H:H};
+ for(b in O){S[b]=[];var da={},G=[];O[b].forEach(function(e){if(da[e.id])return;var g=[e];da[e.id]=1;if(e.partner!=null)O[b].forEach(function(p){if(p.id===e.partner&&!da[p.id]){da[p.id]=1;g.push(p)}});
+   G.push({b:b,L:g,r:g.some(function(x){return x.id===wunsch})?-2:g.some(function(x){return x.befehl===true})?-1:hs(Math.min.apply(null,g.map(function(x){return x.id})),7,194)})});
+  G.sort(function(x,y){return x.r-y.r||x.L[0].id-y.L[0].id});G.forEach(function(g,i){g.k=g.r===-2?-9:b==='rest'?9+i:i?(i+.5)/G.length:-1;A.push(g)})}      // jede Halle zuerst eine Gruppe, dann alle anteilig
+ A.sort(function(x,y){return x.k-y.k||x.r-y.r||x.L[0].id-y.L[0].id});n=0;A.forEach(function(g){if(n+g.L.length<=max){n+=g.L.length;g.an=true;g.L.forEach(function(e){S[g.b].push(e)})}else g.L.forEach(function(e){H[e.id]=1})});return{S:S,H:H}}
+function verteilen(K,off,sofort){var q=imKeller();if(!q)return;var max=root.L4LEUTE.andrang?root.L4LEUTE.andrang.max():1e9,gleich=max===SCHICHT.max;if(!sofort&&!gleich&&SCHICHT.max>=0&&root.L4KSZENEN&&root.L4KSZENEN.haelt())return;
+ if(!sofort&&gleich&&q.ruf===SCHICHT.ruf&&(q.slot===SCHICHT.slot||uhr-SCHICHT.t<SCHICHT_S||root.L4KSZENEN&&root.L4KSZENEN.haelt()))return;      /* UG6: eine laufende Szene spielt erst zu Ende; die Glocke wartet nicht */SCHICHT.slot=q.slot;SCHICHT.ruf=q.ruf;SCHICHT.t=uhr;SCHICHT.da=true;SCHICHT.max=max;
+ var L=q.leute(),O=umsetzen(root.L4KPLAN.verteile(q.seed,q.slot,L),L,q.slot),alt=SICHT,W=auswahl(O,max,WUNSCH);WER=O;O=SICHT=W.S;HINTEN=W.H;
  off.forEach(function(id){var d=DEF[id];if(sofort&&d.leute)d.leute(K,O[id],{sofort:true,alle:O});else if(d.wechsel)d.wechsel(K,O[id],{sofort:!sichtbar(K,rect(id)),alle:O,vorher:alt})});
  FIG.forEach(function(f){K.entferne(f.id)});FIG=wartende(K,O.rest)}
 // zweimal je Sekunde: wer der Bildmitte am nächsten steht, behält die volle Bildgröße (UG0)
@@ -336,9 +344,9 @@ function anmelden(K){uhr=0;FIG=[];KAESTEN=[];teile.leeren();B.gehkarte(K,G,[{x:1
 
  waende(K);eingang(K);var off=Object.keys(DEF);IDS.forEach(function(id){if(id!=='stairs'&&!DEF[id])sperre(K,id)});K.wegnetz(NETZ);B.ratte(K,{id:'ug1-ratte',x0:rect('range').x+16,x1:rect('range').x+600,fy:rect('range').y+1,seed:3});
  off.forEach(function(id){if(DEF[id].male)DEF[id].male(K,rect(id))});blaseAn(K);teileAn(K);var namen=namenAn(K);
- SCHICHT={slot:-1,t:-99,da:false,ruf:0};WER={};UEBT=null;OFFENE=off;
+ SCHICHT={slot:-1,t:-99,da:false,ruf:0,max:0};WER={};SICHT={};HINTEN={};WUNSCH=0;UEBT=null;OFFENE=off;
  if(root.L4KGRUBE&&root.L4KPLAN)verteilen(K,off,true);else musterLeute(K,off);
- var seit=9;U.takt(function(dt){uhr+=dt;seit+=dt;if(seit>.5){seit=0;namen();if(SCHICHT.da){verteilen(K,off,false);naheMelden(K)}}if(BLASE&&BLASE.rect.w&&uhr>BLASE.bis){BLASE.rect.x=-99;BLASE.rect.y=-99;BLASE.rect.w=BLASE.rect.h=0}
+ var seit=9;U.takt(function(dt){uhr+=dt;seit+=dt;if(root.L4LEUTE&&root.L4LEUTE.andrang)root.L4LEUTE.andrang.bild('unten',root.performance.now()/1000);if(seit>.5){seit=0;namen();if(SCHICHT.da){verteilen(K,off,false);naheMelden(K)}}if(BLASE&&BLASE.rect.w&&uhr>BLASE.bis){BLASE.rect.x=-99;BLASE.rect.y=-99;BLASE.rect.w=BLASE.rect.h=0}
   for(var i=0;i<off.length;i++){var d=DEF[off[i]];if(d.takt&&sichtbar(K,rect(off[i])))d.takt(dt,uhr)}for(i=0;i<FIG.length;i++)FIG[i].takt();teile.takt(dt);kaestenSetzen()})}
 var UEBT=null;
 // UG3b: Verteilung auf die offenen Hallen. Platz und Bereich aus L4KPLAN.verteile (dieselbe Rechnung wie das Lernen). Wessen Halle noch abgesperrt ist, füllt Haupuppe (ein Platz im
@@ -363,7 +371,7 @@ function karteAn(){var st=rect('stairs');U.karte({id:'keller',ort:'training-cell
  anmelden:anmelden})}
 
 root.L4KELLER={verteilt:verteilt,BEREICHE:BEREICHE,WAND:WAND,G:G,NETZ:NETZ,rect:rect,bereich:bereich,angemeldet:function(id){return !!DEF[id]},pendel:pendel,ausschlag:ausschlag,teile:teile,treffer:treffer,
- schlag:schlag,schlagfolge:schlagfolge,streifen:streifen,sage:sage,szene:function(s){SZENEN.push(s)},szenen:SZENEN,WARTE:WARTE,_def:DEF,umsetzen:umsetzen,schicht:function(){return WER},neuVerteilen:function(){var K=U.instanz();if(K&&U.offen()==='keller'&&SCHICHT.da)verteilen(K,OFFENE,false)},
+ schlag:schlag,schlagfolge:schlagfolge,streifen:streifen,sage:sage,szene:function(s){SZENEN.push(s)},szenen:SZENEN,WARTE:WARTE,_def:DEF,umsetzen:umsetzen,schicht:function(){return WER},zuSehen:function(){return SICHT},hinten:function(id){return !!HINTEN[id]},auswahl:auswahl,vorziehen:function(id){var K=U.instanz();if(!K||U.offen()!=='keller'||!SCHICHT.da||!HINTEN[id])return false;WUNSCH=id;SCHICHT.max=-1;verteilen(K,OFFENE,false);return !HINTEN[id]},neuVerteilen:function(){var K=U.instanz();if(K&&U.offen()==='keller'&&SCHICHT.da)verteilen(K,OFFENE,false)},
  malen:{R:R,hs:hs,flaeche:flaeche,oval:oval,kasten:kasten,fleck:fleck,linie:linie,umriss:umriss,schrift:schrift,brett:brett,umbruch:umbruch,rumpf:rumpfMalen,kopf:kopfMalen,biege:biege,strichliste:dekoAn,regal:regalAn,STROH:STROH,SAND:SAND,BRETT:BRETT,BLUT:BLUT,KREIDE:KREIDE},
  bereit:(root.fetch?root.fetch(BASIS+'../../sprache/unten-keller-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j;karteAn()}):Promise.reject(new Error('fetch'))).catch(function(e){if(root.console)console.warn('UG1 texts:',e)})};
 })(typeof self!=='undefined'?self:this);

@@ -1,6 +1,7 @@
 // WAS DIE DATEI TUT: Untergrund-Trainingsgelände, Schritt UG7 (UNTERGRUND_FAHRPLAN.md): Tafel und Drillglocke an der Treppe. self.L4KTAFEL, hängt als Bereich 'stairs' an L4KELLER.
 // · Tafel: steht links neben der Treppe und zeigt mit Kreide, wie viele unten, oben und krank sind und wer sich diese Woche am meisten blamiert. Antippen öffnet ein Blatt mit drei Seiten:
 //   wer gerade wo übt (L4KELLER.schicht, dieselbe Verteilung wie im Bild), was jeder zuletzt gelernt hat, Hall of Shame der Woche. Name antippen = Einzelheiten, „Show him“ fährt zu ihm.
+//   UG8: Wer aus Platzgründen nicht gezeichnet wird, steht trotzdem in der Liste („at the back“); „Show him“ holt ihn nach vorn.
 //   Gelerntes und Schande kommen nur aus den letzten sieben Tagesberichten (ludus/bericht.js, kern().berichtDaten()); hier wird nichts gespeichert und nichts am Spiel geändert.
 // · Drillglocke: antippen, „Ring the bell“. Alle, die nicht krank sind (Gesundheit ab 50), kommen für einen Abschnitt (45 Spielminuten, mindestens 90 echte Sekunden) herunter und bekommen einen
 //   Platz aus L4KPLAN; danach gilt wieder der Tagesplan. Den Ruf hält L4LEUTE.glocke (leute.js), keller.js verteilt danach. Nur fürs Auge: der Weltkern rechnet das Lernen weiter nach dem Tagesplan.
@@ -163,8 +164,9 @@ function ortName(b){return T('ort/'+b)}
 function wertName(p){var B=root.AT3BERICHT;return B&&B.wertName?B.wertName(p):p.slice(p.indexOf(':')+1)}
 function z10(v){return(v/10).toFixed(1).replace(/\.0$/,'')}
 function werte(L,n){return L.slice(0,n).map(function(x){return'<span class="ktw">'+esc(wertName(x[0]))+' '+z10(x[1])+' → <b>'+z10(x[2])+'</b></span>'}).join(' ')}
-function wo(){var W=KE.schicht(),P=leute(),n=zaehle(W,P),m=n.oben+n.krank,G=ruf(),h='<p class="leise">'+esc(!n.unten?t('wo.leer',null,n.alle):m?t('wo.kopf',{n:n.unten,m:m},n.unten):t('wo.alle',{n:n.unten},n.unten))+(G&&G.nr()?' '+esc(t('wo.glocke')):'')+'</p>',K=root.L4KPLAN;
- HALLEN.forEach(function(b){var l=W[b]||[];h+='<h4>'+esc(ortName(b))+'<span>'+l.length+' / '+K.BEREICHE[b].plaetze+'</span></h4>'+(l.length?l.slice().sort(function(x,y){return x.name<y.name?-1:x.name>y.name?1:x.id-y.id}).map(function(e){return nm(e.id,e.name,e.zuschauer?T('wo.gast'):e.befehl===true?T('befehl'):'')}).join(''):'<p class="leise">'+esc(T('wo.frei'))+'</p>')});
+function wo(){var W=KE.schicht(),P=leute(),n=zaehle(W,P),m=n.oben+n.krank,G=ruf(),h='<p class="leise">'+esc(!n.unten?t('wo.leer',null,n.alle):m?t('wo.kopf',{n:n.unten,m:m},n.unten):t('wo.alle',{n:n.unten},n.unten))+(G&&G.nr()?' '+esc(t('wo.glocke')):'')+'</p>',K=root.L4KPLAN,H=KE.hinten||function(){return false},hn=0;
+ for(var hb in W)(W[hb]||[]).forEach(function(e){if(H(e.id))hn++});if(hn)h+='<p>'+esc(t('wo.hinten',{n:hn},hn))+'</p>';
+ HALLEN.forEach(function(b){var l=W[b]||[];h+='<h4>'+esc(ortName(b))+'<span>'+l.length+' / '+K.BEREICHE[b].plaetze+'</span></h4>'+(l.length?l.slice().sort(function(x,y){return x.name<y.name?-1:x.name>y.name?1:x.id-y.id}).map(function(e){return nm(e.id,e.name,[e.zuschauer?T('wo.gast'):e.befehl===true?T('befehl'):'',H(e.id)?T('wo.verdeckt'):''].filter(Boolean).join(' '))}).join(''):'<p class="leise">'+esc(T('wo.frei'))+'</p>')});
  if((W.rest||[]).length)h+='<p>'+esc(t('wo.warten',{n:W.rest.map(function(e){return e.name}).join(', ')}))+'</p>';if(n.krank)h+='<p class="leise">'+esc(t('wo.krank',{n:n.krank}))+'</p>';return h}
 function gelernt(e){return e.werte.length?werte(e.werte,3):'<span class="leise">'+esc(T(e.orte[0]==='benches'?'lern.bank':'lern.nichts'))+'</span>'}
 function lern(){var A=zuletzt(BERICHTE),P=leute(),ids=Object.keys(P),mit=ids.filter(function(i){return A[i]}),ohne=ids.length-mit.length;if(!mit.length)return'<p class="leise">'+esc(T('lern.leer'))+'</p>';
@@ -177,7 +179,7 @@ function figur(id){var f=KK&&KK.figuren().filter(function(f){return f.pid===id&&
 // Wohin „Show him“ fährt: zu ihm, oder zu seiner Halle, wenn er gerade im Matsch oder in der Falltür steckt
 function ziel(id){var f=figur(id),e=f?null:wer(id),r=e&&e.bereich?KE.rect(e.bereich):null;return f?{x:f.x,y:f.fy-24}:r?{x:r.x+r.w/2,y:r.y+r.h/2-20}:null}
 function personHtml(id){var p=leute()[id];if(!p)return'<p class="leise">'+esc(T('person/ohne'))+'</p>';var e=wer(id),A=zuletzt(BERICHTE)[id],B=bilanz(BERICHTE,id),h='<p class="leise">'+esc(t('person/kopf',{klasse:T('klassen/'+(p.klasse||'Soldat')),hp:Math.round(p.hp==null?100:p.hp)}))+'</p>';
- h+='<p>'+esc(e&&e.bereich?t(e.zuschauer?'person/gast':'person/jetzt',{ort:ortName(e.bereich)+(e.befehl===true?' '+T('befehl'):'')}):T(krank(p)?'person/krank':'person/oben'))+'</p>';
+ h+='<p>'+esc(e&&e.bereich?t(e.zuschauer?'person/gast':'person/jetzt',{ort:ortName(e.bereich)+(e.befehl===true?' '+T('befehl'):'')}):T(krank(p)?'person/krank':'person/oben'))+(e&&KE.hinten&&KE.hinten(id)?' '+esc(T('person/hinten')):'')+'</p>';
  h+=A?'<h4>'+esc(t('person/lern',{n:A.t+1,orte:A.orte.map(ortName).join(', ')+(A.befehl?' '+T('befehl'):'')}))+'</h4><div class="ktz">'+(A.werte.length?werte(A.werte,12):gelernt(A))+'</div>'+(A.blau?'<p>'+esc(t('person/blau',{n:A.blau}))+'</p>':''):'<p class="leise">'+esc(T('person/ohne'))+'</p>';
  if(B.s+B.v+B.r)h+='<p>'+esc(t('person/bilanz',B))+'</p>';return h+'<div class="ktk"><button class="knopf klein" data-kt="zurueck">'+esc(T('zurueck'))+'</button>'+(ziel(id)?'<button class="knopf klein" data-kt="zeigen">'+esc(T('zeigen'))+'</button>':'')+'</div>'}
 function glockeHtml(){var G=ruf(),an=!!(G&&G.nr()),P=leute(),k=0,g=0,id;for(id in P)if(krank(P[id]))k++;else g++;
@@ -192,7 +194,7 @@ function zeige(art,id){if(!TX||!D)return false;var f=D.querySelector('#ludus4 .l
  if(neu&&art==='wo')holen(function(){if(BL.an&&BL.an!=='glocke'&&BL.an!=='wo')blattNeu()});return true}
 function blattNeu(){var e=blatt();if(!e||!BL.an)return;var s=e.querySelector('.ktt').scrollTop;zeige(BL.an,BL.id);e=blatt();if(e)e.querySelector('.ktt').scrollTop=s}
 function klick(ev){if(root.performance.now()-BL.auf<350)return;var b=ev.target&&ev.target.closest?ev.target.closest('[data-kt],[data-pid]'):null;if(!b)return;if(b.dataset.pid){zeige('person',+b.dataset.pid);return}var k=b.dataset.kt;
- if(k==='zu')zu();else if(k==='zurueck')zeige(BL.seite||'wo');else if(k==='zeigen'){var f=ziel(BL.id);zu();if(f)KK.fokus(f,Math.max(1.6,KK.kamera().z))}
+ if(k==='zu')zu();else if(k==='zurueck')zeige(BL.seite||'wo');else if(k==='zeigen'){if(KE.vorziehen)KE.vorziehen(BL.id);var f=ziel(BL.id);zu();if(f)KK.fokus(f,Math.max(1.6,KK.kamera().z))}
  else if(k==='laeuten'){if(laeuten())zu();else zeige('glocke')}else if(k==='gehen'){entlassen();zu()}else zeige(k)}
 if(root.addEventListener){
  root.addEventListener('ludus4u:tap',function(e){var d=e.detail||{};if(d.karte!=='keller'||!GL||d.id!=='ug7-tafel'&&d.id!=='ug7-glocke'){if(BL.an)zu();return}if(e.preventDefault)e.preventDefault();zeige(d.id==='ug7-tafel'?'wo':'glocke')});

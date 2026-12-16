@@ -9,6 +9,7 @@
 // UG2b: wo jeder geübt hat, aus AT3TRAINING.letzter(z).bereiche und .befehl → optionales Feld o = [[pid, 1 = auf Befehl, bereich, bereich …]], meiste Abschnitte zuerst.
 // WS3: Beute aus Überfällen, aus a.ang.beute (angriffzug.js) → optionales Feld a = [{ort, n, teile:[[Sorte, Zahl]], rez:[Rezeptkennung]}].
 // WK5: am Marktstand verkaufte Waffen, aus z.wv.tage (waffenstand.js) → optionales Feld d = [Stücke, Gold], eine Zeile.
+// UG8: Kam das Training erst nach dem Bericht seines Tags an (langsames Gerät, viele Gladiatoren), wird es dort nachgetragen (nachtrag), damit Tafel und Anschlagtafel nichts auslassen.
 // UG6: Panne des Tages (panne): aus Tag und Feld o ausgelost, wer und welche Szene; nichts gespeichert, gleicher Bericht = gleiche Panne. keller-szenen.js spielt dieselbe am selben Tag unten vor. ?ug6=0 aus.
 // Hauptkern-Teil: Ereignis at3:tagesbericht (kernstart.js) zeigt die Karte, kern().berichtDaten() holt alle Berichte. Texte in sprache/bericht-en.json.
 // Kosten: nichts je Bild; im Weltkern alle 100 Ticks ein Durchgang über die eigenen Gladiatoren, wächst nicht mit der Welt. Es wird nur gelesen, nie etwas am Spiel geändert.
@@ -59,10 +60,12 @@ function baue(z,a,p,E){var R={t:p.t,n:Object.keys(p.r).length,N:{},l:[],k:[],s:[
 function schritt(z){if(AUS||!z)return null;var a=z.gla;if(!a||!a.platz)return null;var d=Math.floor(z.tick/TAG),T=z.trb||(z.trb={h:null,p:null,L:[]}),neu=null;
  if(!T.h){T.h=heute(d,a);T.h.ab=z.tick;return null}
  if(T.h.t<d){sammle(z,a,T.h,(T.h.t+1)*TAG);if(T.p)neu=fertig(z,a,T,null);T.p=T.h;T.p.h=null;T.h=heute(d,a);T.h.ab=d*TAG}
- sammle(z,a,T.h,z.tick);
+ sammle(z,a,T.h,z.tick);nachtrag(z,a,T);
  if(T.p){var p=T.p;if(!p.h&&a.hl>=d){p.h=[];for(var id in p.hp){var q=a.per[id];if(!q||p.h.length>=MAXP)continue;var n=q.hp==null?100:Math.round(q.hp);if(n>p.hp[id]+(q.bl&&q.trt===p.t-1?q.bl:0)||q.ruht)p.h.push([+id,p.hp[id],Math.max(n,0),q.ruht?1:0])}}
   if(p.h){var G=training(),E=G&&G.letzter?G.letzter(z):null,aus=!G||(G.aus&&G.aus());if(aus)neu=fertig(z,a,T,{});else if(E&&E.tag>=p.t&&!(G.laeuft&&G.laeuft(z)))neu=fertig(z,a,T,E.tag===p.t?E:null)}}
  return neu}
+function nachtrag(z,a,T){var G=null,L=null;T.L.forEach(function(R){if(R.f!==2)return;if(!L){G=training();L=G&&G.letzter?(G.nachgeholt?G.nachgeholt(z):[]).concat(G.letzter(z)||[]):[]}
+  var E=L.filter(function(e){return e&&e.tag===R.t&&!e.fehler})[0];if(!E)return;var X=baue(z,a,{t:R.t,r:{},N:R.N,h:R.h||[],m:R.m||[],b:R.b||[],x:R.x||[]},E);['l','k','s','v','o','f'].forEach(function(k){if(X[k]!=null)R[k]=X[k]});for(var id in X.N)if(!R.N[id])R.N[id]=X.N[id]})}
 function fertig(z,a,T,E){var R=baue(z,a,T.p,E);T.p=null;T.L.push(R);if(T.L.length>MAXL)T.L.splice(0,T.L.length-MAXL);return R}
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function stand(T){return kopie({v:1,h:T.h,p:T.p,L:T.L})}

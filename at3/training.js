@@ -27,10 +27,12 @@
 // Waffenführung zählt extra: aus dem Kampf wie bisher, dazu Haupuppen (eigene Nahkampfwaffe, Grube halb so viel) und Schießbahn (eigener Bogen: echte Schießübung LB1b mal Anteil der Abschnitte,
 // sonst eigene Wurfwaffe oder Leihwaffe der Bahn). Für den Bericht: letzter(z).bereiche → {pid:{bereich:abschnitte}}, letzter(z).befehl → [pid] auf Befehl. Am Gladiator: ks (kellerplan.js merke).
 // Notausschalter ?ug2b=0 (oder ?ug=0): alles wie LB1a/LB1b.
+// UG8: Dauert die Rechnung länger als ein Spieltag (viele Gladiatoren, langsames Gerät, dreifaches Tempo), fällt kein Training mehr aus: Die verpassten Tage bekommen dasselbe Kampfergebnis noch
+// einmal, verteilt nach den Bereichen des jeweiligen Tags, ohne blaue Flecken (nachgeholt(z) → Ergebnisse je Tag für den Bericht). Notausschalter ?ug8=0 (oder ?ug=0): wie vorher.
 (function(root){
 'use strict';
-var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),BAUS=/[?&](ug|ug2a)=0\b/.test(Q),WAUS=/[?&](ug|ug2b)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
-var UEB={faktor:.5,sek:60,budget:2000,pause:3000,alle:100};
+var Q=(root.location&&root.location.search)||'',AUS=/[?&](lb|lb1a)=0\b/.test(Q),SAUS=/[?&]lb1b=0\b/.test(Q),BAUS=/[?&](ug|ug2a)=0\b/.test(Q),WAUS=/[?&](ug|ug2b)=0\b/.test(Q),U8AUS=/[?&](ug|ug8)=0\b/.test(Q),TAG=12000,MTAG=1440,SLOT=45;
+var UEB={faktor:.5,sek:60,budget:2000,pause:3000,alle:100,viele:16,kurz:800,abKerne:6,nach:7};
 var BLAU={frei:20,je:8,max:8,mehr:1,grenze:75,teil:8,ab:90};      // Vorschläge (Regel 11): bis 20 Treffer 1 Punkt, je 8 weitere ein Punkt mehr, der Verlierer einen dazu
 var WIRK={ziel:.75,bank:.1,nah:1.7,fern:{bow:1.7,crossbow:1.1,net:1.7,javelin:1.7,throwaxe:1.7}};      // Vorschläge (Regel 11): Waffenführung je ganzem Tag im Bereich, gemessen an LB1b
 function KPLAN(){if(root.L4KPLAN)return root.L4KPLAN;if(typeof module!=='undefined'&&module.exports)return require('./ludus/kellerplan.js');
@@ -54,9 +56,9 @@ function bogen(g){var w=g&&g.role==='Fernkämpfer'&&g.enemyGear&&g.enemyGear.wea
 // ---------- LB1b Schießkern (läuft im eigenen Kampfkern, braucht die geladenen 1.0-Dateien) ----------
 // wunsch {seed, faktor, sek, budget (ms), gs:[{pid, g}], ab} → {ab (nächster Schütze), erg:[{pid, waffe, schuesse, treffer, zeit, lern:{pfad:[vorher, nachher, obergrenze]}, caps}], ms}
 function schiessen(w){var KK=root.AT3Kampfkern;KK.uebung({gs:[]});      // bereitet den Kampfkern vor, ohne zu kämpfen
- var M=root.MG,S=M.s,now=function(){return(root.performance||Date).now()},t0=now(),alt={rng:S.rng,battle:S.battle,zufall:Math.random,ua:M.updateActor},gs=w.gs||[],erg=[],ab=Math.max(0,w.ab|0),
+ var M=root.MG,S=M.s,now=function(){return(root.performance||Date).now()},t0=now(),alt={rng:S.rng,battle:S.battle,zufall:Math.random,ua:M.updateActor},gs=w.gs||[],erg=[],ab=Math.max(0,w.ab|0),bis=w.bis==null?gs.length:Math.min(gs.length,w.bis|0),
   f=Math.max(0,Math.min(1,w.faktor==null?UEB.faktor:+w.faktor)),sek=Math.max(5,+w.sek||UEB.sek),budget=w.budget==null?UEB.budget:+w.budget;
- try{for(;ab<gs.length;ab++){if(erg.length&&now()-t0>budget)break;erg.push(koecher(gs[ab],f,sek,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,KK,alt.ua))}
+ try{for(;ab<bis;ab++){if(erg.length&&now()-t0>budget)break;erg.push(koecher(gs[ab],f,sek,((w.seed>>>0)^Math.imul(ab+1,0x9e3779b1))>>>0,M,S,KK,alt.ua))}
   return{ab:ab,erg:erg,ms:Math.round((now()-t0)*10)/10}}
  finally{M.updateActor=alt.ua;Math.random=alt.zufall;S.rng=alt.rng;S.battle=alt.battle;S.records=[];S.inventory=[];leer(M)}}
 function leer(M){M.shots.forEach(function(p){p.active=false});M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0}
@@ -87,15 +89,24 @@ function kernRechner(){var w,nr=0,warte={},bereit;
 function warten(ms){return new Promise(function(ok){if(ms>0&&typeof root.setTimeout==='function')root.setTimeout(ok,ms);else ok()})}
 
 // Alle Paare des Tags in Häppchen rechnen lassen, danach die Schützen (wunsch.schuetzen: pids) → {paare, kw, erg:[…], schiess:[…], schiessFehler, ms}
-function rechnen(wunsch){var R=eigen?{frage:function(w,art){return Promise.resolve().then(function(){return art==='schiessen'?eigenS(w):eigen(w)})},ende:function(){}}:kernRechner(),alle=[],ms=0,paare=null,kw={};
- var sch=(wunsch.schuetzen||[]).filter(function(){return !eigen||eigenS}),schiess=[],kampf=Object.assign({},wunsch);delete kampf.schuetzen;wunsch=kampf;
- function weiter(ab){var w=Object.assign({},wunsch,{ab:ab});if(paare)w.paare=paare;
-  return R.frage(w).then(function(r){if(!paare){paare=r.paare;kw=r.kw||{}}alle=alle.concat(r.erg||[]);ms+=+r.ms||0;
-   if(r.ab<paare.length&&r.ab>ab)return warten(eigen?0:UEB.pause).then(function(){return weiter(r.ab)});return{paare:paare,kw:kw,erg:alle,ms:ms}})}
- function schuss(ab){return R.frage({seed:(wunsch.seed^0x5bd1e995)>>>0,faktor:wunsch.faktor,sek:wunsch.sek,budget:wunsch.budget,ab:ab,gs:wunsch.gs.filter(function(e){return sch.indexOf(e.pid)>=0})},'schiessen').then(function(r){
-   schiess=schiess.concat(r.erg||[]);ms+=+r.ms||0;if(r.ab<sch.length&&r.ab>ab)return warten(eigen?0:UEB.pause).then(function(){return schuss(r.ab)})})}
- return(wunsch.gs.length>1?weiter(0):Promise.resolve({paare:[],kw:{},erg:[]})).then(function(x){x.schiess=[];if(!sch.length)return x;
-  return schuss(0).then(function(){x.schiess=schiess},function(e){x.schiess=schiess;x.schiessFehler=String(e&&e.message||e);if(root.console&&!eigen)root.console.warn('Training:',e)}).then(function(){x.ms=ms;return x})}).then(function(x){R.ende();return x},function(e){R.ende();throw e})}
+// UG8: ab mehr als UEB.viele Paaren kürzere Pausen, und wenn das Gerät genug Kerne hat, rechnet ein zweiter Kern die hintere Hälfte. Jedes Paar hat seinen eigenen Zufall aus der Paarnummer,
+// das Ergebnis ist also mit einem oder zwei Kernen dasselbe. Fällt der zweite aus, rechnet der erste alles.
+var zweiFest=null;
+function zwei(n){if(U8AUS||!(n>UEB.viele))return false;if(zweiFest!=null)return zweiFest;return !eigen&&((root.navigator&&root.navigator.hardwareConcurrency)||1)>=UEB.abKerne}
+function pauseFuer(n){return eigen?0:U8AUS||!(n>UEB.viele)?UEB.pause:Math.max(UEB.kurz,Math.round(UEB.pause*UEB.viele/n))}
+function rechnen(wunsch){function kernNeu(){return eigen?{frage:function(w,art){return Promise.resolve().then(function(){return art==='schiessen'?eigenS(w):eigen(w)})},ende:function(){}}:kernRechner()}
+ var R=kernNeu(),R2=null,ms=0,sch=(wunsch.schuetzen||[]).filter(function(){return !eigen||eigenS}),kampf=Object.assign({},wunsch);delete kampf.schuetzen;wunsch=kampf;
+ // Nummern ab … bis−1 auf dem Kern q, Ergebnisse in liste
+ function strecke(q,art,basis,ab,bis,pause,liste){if(ab>=bis)return Promise.resolve(liste);return q.frage(Object.assign({},basis,{ab:ab,bis:bis}),art).then(function(r){(r.erg||[]).forEach(function(e){liste.push(e)});ms+=+r.ms||0;
+   return r.ab<bis&&r.ab>ab?warten(pause).then(function(){return strecke(q,art,basis,r.ab,bis,pause,liste)}):liste})}
+ function alles(art,basis,ab,n){var pause=pauseFuer(n);if(!zwei(n)||n-ab<2)return strecke(R,art,basis,ab,n,pause,[]);var m=Math.ceil((ab+n)/2);if(!R2)R2=kernNeu();
+  return Promise.all([strecke(R,art,basis,ab,m,pause,[]),strecke(R2,art,basis,m,n,pause,[]).then(null,function(){return null})]).then(function(L){return L[1]&&L[1].length===n-m?L[0].concat(L[1]):strecke(R,art,basis,m,n,pause,[]).then(function(h){return L[0].concat(h)})})}
+ function kaempfe(){return R.frage(Object.assign({},wunsch,{ab:0}),'uebung').then(function(r){ms+=+r.ms||0;var P=r.paare,n=P.length,x={paare:P,kw:r.kw||{},erg:r.erg||[]};if(!(r.ab<n&&r.ab>0))return x;
+   return warten(pauseFuer(n)).then(function(){return alles('uebung',Object.assign({},wunsch,{paare:P}),r.ab,n)}).then(function(e){x.erg=x.erg.concat(e);return x})})}
+ function schuesse(){return alles('schiessen',{seed:(wunsch.seed^0x5bd1e995)>>>0,faktor:wunsch.faktor,sek:wunsch.sek,budget:wunsch.budget,gs:wunsch.gs.filter(function(e){return sch.indexOf(e.pid)>=0})},0,sch.length)}
+ function ende(){R.ende();if(R2)R2.ende()}
+ return(wunsch.gs.length>1?kaempfe():Promise.resolve({paare:[],kw:{},erg:[]})).then(function(x){x.schiess=[];x.ms=ms;if(!sch.length)return x;
+  return schuesse().then(function(s){x.schiess=s},function(e){x.schiessFehler=String(e&&e.message||e);if(root.console&&!eigen)root.console.warn('Training:',e)}).then(function(){x.ms=ms;return x})}).then(function(x){ende();return x},function(e){ende();throw e})}
 
 // ---------- UG2a Blaue Flecken ----------
 // Gesundheit wie 1.0 health (data.js): Kopf, Hals, Brust und Bauch zählen dreifach, fehlende Teile 0
@@ -118,10 +129,10 @@ function eintragen(p,L,caps,liste){var g=p.g,da=false;if(!g.caps&&caps)g.caps=JS
  for(var pfad in L){var x=L[pfad],i=pfad.indexOf(':'),gr=pfad.slice(0,i),k=pfad.slice(i+1),v=wert(g,gr,k),plus=x[1]-x[0];
   if(typeof v!=='number'||v!==v||!(plus>0)||(gr==='body'&&g.body[k.split('.')[0]].missing))continue;var neu=Math.min(x[2],v+plus);if(!(neu>v))continue;
   setze(g,gr,k,neu);da=true;liste[pfad]=[liste[pfad]?liste[pfad][0]:v,neu]}return da}
-function anwenden(z,td,R){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[],O=WAUS?null:R.orte;if(!a)return null;var tn={},roh={},sx={};(R.leute||[]).forEach(function(p){tn[p]=1});(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
+function anwenden(z,td,R,ohneBlau){var a=z.gla,je={},lern={},kaempfe=[],sch=[],fl={},bl=[],O=WAUS?null:R.orte;if(!a)return null;var tn={},roh={},sx={};(R.leute||[]).forEach(function(p){tn[p]=1});(R.paare||[]).forEach(function(p){tn[p[0]]=1;tn[p[1]]=1});
  function da(pid){var p=a.per[pid];return p&&p.g&&!p.g.dead?p:null}
  R.erg.forEach(function(e){kaempfe.push({a:e.a,b:e.b,nur:e.nur|0,sieger:e.sieger|0,punkte:e.punkte|0,zeit:+e.zeit||0});
-  if(!BAUS){var F=flecken(e);for(var q in F)fl[q]=Math.min(BLAU.max,(fl[q]|0)+F[q])}
+  if(!BAUS&&!ohneBlau){var F=flecken(e);for(var q in F)fl[q]=Math.min(BLAU.max,(fl[q]|0)+F[q])}
   for(var pid in e.lern){var p=da(pid);if(p&&O&&O.b[pid]){roh[pid]=e;continue}if(p)eintragen(p,e.lern[pid],e.caps&&e.caps[pid],je[pid]||(je[pid]={}))}});
  (R.schiess||[]).forEach(function(e){tn[e.pid]=1;var p=da(e.pid),l={};if(!p)return;if(O&&O.b[e.pid]){sx[e.pid]=e;if(O.b[e.pid].range)sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:{}});return}eintragen(p,e.lern,e.caps,l);
   sch.push({pid:e.pid,waffe:e.waffe,schuesse:e.schuesse|0,treffer:e.treffer|0,zeit:+e.zeit||0,lern:l});var t=je[e.pid]||(je[e.pid]={});for(var k in l)t[k]=[t[k]?t[k][0]:l[k][0],l[k][1]]});
@@ -170,17 +181,17 @@ function zusammen(L,S){var o={},k;for(k in L)o[k]=L[k];for(k in S||{})if(k.index
 
 // Je UEB.alle Ticks: fertiges Ergebnis eintragen, sonst prüfen, ob der Vortag noch trainiert werden muss.
 function schritt(z){if(AUS)return;var a=z.gla;if(!a||!a.platz)return;var T=z.trn||(z.trn={tag:-1,lauf:0,fertig:null,erg:null});
- if(T.fertig){var f=T.fertig;T.fertig=null;T.erg=anwenden(z,f.td,f.r)}
+ if(T.fertig){var f=T.fertig;T.fertig=null;T.nach=(f.nach||[]).map(function(n){return anwenden(z,n.tag,Object.assign({},f.r,{orte:n.orte,leute:n.orte?f.r.leute:null}),true)});T.erg=anwenden(z,f.td,f.r)}
  var d=tag(z);if(!WAUS){var K=KPLAN(),neu=false;if(K)for(var i in a.per)if(a.per[i]&&K.merke(a.per[i],d))neu=true;if(neu)a.zaehler++}
- if(T.lauf)return;if(d<1||a.hl<d)return;var td=d-1;if(T.tag>=td)return;T.tag=td;
+ if(T.lauf)return;if(d<1||a.hl<d)return;var td=d-1;if(T.tag>=td)return;var fehlt=[];if(!U8AUS&&T.tag>=0)for(var t=Math.max(T.tag+1,td-UEB.nach);t<td;t++)fehlt.push(t);T.tag=td;
  var L=wer(z,td),B=SAUS||eigen&&!eigenS?[]:L.filter(function(id){return bogen(a.per[id].g)});var O=WAUS||!L.length?null:bereiche(z,td,L);
  if(L.length<2&&!B.length){T.erg=O?anwenden(z,td,{paare:[],erg:[],orte:O,leute:L}):{tag:td,kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};return}
  var gs=L.map(function(id){var p=a.per[id];return{pid:id,gv:p.gv|0,g:p.g}});
- var wunsch=JSON.parse(JSON.stringify({seed:(seedVon(z)^Math.imul(td+1,0x85ebca6b))>>>0,faktor:UEB.faktor,sek:UEB.sek,budget:UEB.budget,gs:gs,schuetzen:B}));T.lauf=1;
- rechnen(wunsch).then(function(r){T.lauf=0;r.orte=O;r.leute=O?L:null;T.fertig={td:td,r:r}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};
+ var wunsch=JSON.parse(JSON.stringify({seed:(seedVon(z)^Math.imul(td+1,0x85ebca6b))>>>0,faktor:UEB.faktor,sek:UEB.sek,budget:UEB.budget,gs:gs,schuetzen:B})),nach=fehlt.map(function(t){return{tag:t,orte:WAUS?null:bereiche(z,t,L)}});T.lauf=1;
+ rechnen(wunsch).then(function(r){T.lauf=0;r.orte=O;r.leute=O?L:null;T.fertig={td:td,r:r,nach:nach}},function(e){T.lauf=0;T.erg={tag:td,fehler:String(e&&e.message||e),kaempfe:[],schiessen:[],lern:{},kw:{},ms:0};
   if(root.console)root.console.warn('Training:',e)})}
 
-var API={UEB:UEB,BLAU:BLAU,flecken:flecken,blau:blau,gesund:gesund,blauAus:function(v){if(v!=null)BAUS=!!v;return BAUS},AUS:AUS,schritt:schritt,wer:wer,anwenden:anwenden,rechnen:rechnen,letzter:function(z){return z&&z.trn?z.trn.erg:null},
+var API={UEB:UEB,BLAU:BLAU,flecken:flecken,blau:blau,gesund:gesund,blauAus:function(v){if(v!=null)BAUS=!!v;return BAUS},AUS:AUS,schritt:schritt,wer:wer,anwenden:anwenden,rechnen:rechnen,letzter:function(z){return z&&z.trn?z.trn.erg:null},nachgeholt:function(z){return z&&z.trn&&z.trn.nach||[]},zweiKerne:function(v){zweiFest=v;return zweiFest},
  laeuft:function(z){return !!(z&&z.trn&&(z.trn.lauf||z.trn.fertig))},rechner:function(fn,fs){eigen=fn||null;eigenS=fs||null},bogen:bogen,schiessen:schiessen,schiessAus:function(v){if(v!=null)SAUS=!!v;return SAUS},aus:function(v){if(v!=null)AUS=!!v;return AUS},
  WIRK:WIRK,bereiche:bereiche,verteilen:verteilen,fuehrung:fuehrung,zuwachs:zuwachs,wirkAus:function(v){if(v!=null)WAUS=!!v;return WAUS}};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.AT3TRAINING=API;

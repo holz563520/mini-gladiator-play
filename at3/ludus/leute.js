@@ -23,6 +23,9 @@
 //   (45 Spielminuten, mindestens 90 echte Sekunden, sonst käme bei normalem Tempo kaum jemand an), aus() schickt sie zurück; nr() = laufende Nummer des Rufs oder 0, slot() = Abschnitt des Läutens,
 //   ruft(z) = gilt der Ruf für diesen Zustand. Nur Anzeige: plan.js und das Lernen im Weltkern bleiben unverändert, nichts wird gespeichert.
 // Notausschalter ?sf5=0. Für Werkzeuge: L4LEUTE.probe({n, seed, hp(i), g(g, i) ändert die Figur}) (würfelt n 1.0-Gladiatoren im Kampfkern, Uhr aus der Echtzeit oder L4LEUTE.uhr(fn)), L4LEUTE.liste(), L4LEUTE.mess.
+// UG8: L4LEUTE.andrang = wie viele Gladiatoren höchstens gleichzeitig zu sehen sind (oben und im Trainingsgelände je für sich): STUFEN[0], und wenn das Bild länger ruckelt, stufenweise weniger;
+//   nach längerer Ruhe vorsichtig wieder mehr. Wer zu viel ist, wird nur nicht gezeichnet: Tagesplan, Training und Bericht laufen für alle weiter. Oben verschwinden zuerst die fernsten,
+//   Paare bleiben zusammen. Notausschalter ?ug8=0 (oder ?ug=0): alle zu sehen.
 (function(root){
 'use strict';
 var L4=root.L4,D=root.document;if(!L4||!D)return;
@@ -76,7 +79,7 @@ function neueFigur(id,e){var f={id:id,name:e.name||('Gladiator '+id),z:e.z,x:0,y
  return f}
 function malen(g,b,c,r,x,y){var k=b.k||1;g.drawImage(b.bild,c*b.cw,r*b.ch,b.cw,b.ch,x-b.ax*k,y-b.ay*k,b.cw*k,b.ch*k)}
 // Ein- und Ausblenden ohne L4.figur/L4.entferne (die malen das ganze Feld neu): die Figur bleibt angemeldet und wird nur weit außerhalb geparkt, dort zeichnet der Kern nichts
-function zeigen(f,an){if(!f.an){f.an=true;f.fig.x=f.fig.y=f.fig.fy=-9999;L4.figur(f.fig)}if(an===f.sicht)return;f.sicht=an;
+function zeigen(f,an){if(!f.an){f.an=true;f.fig.x=f.fig.y=f.fig.fy=-9999;L4.figur(f.fig)}f.will=an;an=an&&!f.zuviel;if(an===f.sicht)return;f.sicht=an;
  if(an){f.fig.x=Math.round(f.x);f.fig.y=f.fig.fy=Math.round(f.fy)-(f.vor|0)}else{f.fig.x=f.fig.y=f.fig.fy=-9999}}
 
 // ── Wege ──
@@ -104,7 +107,7 @@ function zielVon(f,l,seed){if(l.drinnen){var o=L4.ortVon(l.ziel);return o?{x:o.t
  if(l.platz)return{x:l.platz[0],y:l.platz[1]};return knotenZiel(f,seed)}
 function ziehe(f,l,seed,sofort){f.l=l;f.ga=l.ga|0;var z=zielVon(f,l,seed);
  if(sofort||f.mode==='neu'){f.x=z.x;f.fy=z.y;f.mode=l.drinnen?'drinnen':'da';f.ort=z.ort||null;f.tx=z.x;f.ty=z.y;zeigen(f,!l.drinnen);ausrichten(f);if(l.tat==='schlendern'&&!l.drinnen)ankommen(f);return}
- if(f.mode==='drinnen'){if(l.drinnen&&z.ort===f.ort)return;var o=L4.ortVon(f.ort);if(o){f.x=o.tuer.x;f.fy=o.tuer.y}f.ort=null;zeigen(f,true)}
+ if(f.mode==='drinnen'){if(l.drinnen&&z.ort===f.ort)return;var o=L4.ortVon(f.ort);if(o){f.x=o.tuer.x;f.fy=o.tuer.y}f.ort=null;f.zuviel=(M.n|0)>=AND.max();zeigen(f,true)}
  route(f,z.x,z.y);f.ort=z.ort||null;if(f.mode==='da')ankommen(f)}
 // Sitzen: Fußpunkt bankVor vor der Bank (dort ist frei), gezeichnet und sortiert knapp vor ihrer Fußlinie, die Hüfte auf der Sitzfläche (SITZ über dem Boden)
 function ausrichten(f){var l=f.l;if(!l)return;f.row=l.seite==null?f.row:l.seite;var s=l.tat==='sitzen'&&f.mode==='da';f.vor=s?VOR-3:0;f.lift=s?Math.max(0,SITZ+3-(f.b?f.b.sitz||10:10)):0;f.fig.bh=BH+f.lift}
@@ -179,7 +182,7 @@ function ueHolen(){ueUhr=0;if(ueLaeuft)return;ueRaeumen(jetzt());var L=[];UE.for
   if(!A.length)throw new Error('no data');return frage('uebungsbild',{gs:A})}).then(function(r){M.ueMs=Math.round(r.ms||0);if(r.fehler)M.fehler=r.fehler;
    L.forEach(function(x){var b=(r.bilder||[]).filter(function(y){return y&&y.id===x.id})[0];if(!b){x.e.key=x.soll;return}if(UE.get(x.id)!==x.e){zu(b.bild);return}      // inzwischen freigegeben oder andere Übung
     var alt=x.e.b&&x.e.b.bild;if(x.e.b)Object.assign(x.e.b,b);else x.e.b=b;zu(alt);x.e.key=x.soll});fertig(0)},function(e){M.fehler=String(e&&e.message||e);fertig(4000)})}
-function sparrer(){for(var i=0;i<FA.length;i++){var f=FA[i],e;if(f.l&&f.l.tat==='sparren')uebung(f.id,'sparren');else if((e=UE.get(f.id))&&e.u==='sparren')uebungFrei(f.id)}}
+function sparrer(){for(var i=0;i<FA.length;i++){var f=FA[i],e;if(f.l&&f.l.tat==='sparren'&&!f.zuviel)uebung(f.id,'sparren');else if((e=UE.get(f.id))&&e.u==='sparren')uebungFrei(f.id)}}
 function speicher(){var a={grund:0,uebung:0,voll:0,halb:0,uebungen:0,n:F.size};cache.forEach(function(c){if(!c.b.bild)return;a.grund+=c.b.bytes;if(c.b.k===2)a.halb++;else a.voll++});
  UE.forEach(function(e){if(e.b){a.uebung+=e.b.bytes;a.uebungen++}});a.summe=a.grund+a.uebung;return a}
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(){UE.forEach(function(e,id){if(e.u!=='sparren')uebungFrei(id)});NAH=null});
@@ -213,12 +216,26 @@ function topfGS(){if(root.L4GESPRAECHE)return root.L4GESPRAECHE;if(!ALT){var A=S
 function naechstes(seed,G){var GS=topfGS(),w=G.wo&&G.wo!=='alle'&&!(G.k&1)&&GS.topf(G.wo).length?G.wo:'alle',c=zaehl[w]|0;zaehl[w]=c+1;G.k++;G.pool=w;return GS.nimm(seed,w,c)}
 function dauer(s){return Math.min(4.6,Math.max(2.6,1.8+s.length*.06))}
 function reden(t,seed){stempel++;
- for(var i=0;i<FA.length;i++){var f=FA[i],l=f.l;if(!l||!l.gp||l.gs!==0||f.mode!=='da')continue;var p=F.get(l.gp);if(!p||p.mode!=='da'||!p.l||p.l.gp!==f.id)continue;
+ for(var i=0;i<FA.length;i++){var f=FA[i],l=f.l;if(!l||!l.gp||l.gs!==0||f.mode!=='da')continue;var p=F.get(l.gp);if(!p||p.mode!=='da'||!p.l||p.l.gp!==f.id||f.zuviel||p.zuviel)continue;
   var k=l.gk+':'+(l.wo||''),G=gespr.get(k);if(!G){G={a:f,b:p,wo:l.wo||'alle',next:t+1+(streu(seed,f.id,l.slot)%30)/10,z:0,g:null,k:0,n:0};gespr.set(k,G)}
   G.st=stempel;if(t<G.next)continue;if(!G.g){G.g=naechstes(seed,G);G.z=0}var s=G.g.z[G.z];if(!blase(G.z&1?G.b:G.a,s,t,dauer(s))){G.next=t+.5;continue}
   G.letzt={t:t,text:s,wer:(G.z&1?G.b:G.a).id,pool:G.pool};
   if(G.z+1<G.g.z.length){G.z++;G.next=t+dauer(s)+.2}else{G.n++;G.g=null;G.next=t+dauer(s)+7+(streu(seed,f.id,G.n)%80)/10}}
  if(gespr.size)gespr.forEach(function(G,k){if(G.st!==stempel)gespr.delete(k)})}
+
+// ── UG8 Andrang: wie viele sind zu sehen? ──
+var AND={aus:/[?&](ug|ug8)=0\b/.test(SUCHE),STUFEN:[60,40,24,16],stufe:0,LANGSAM:20,FLOTT:26,RUHE:120,warte:120,gut:0,schlecht:0,
+ max:function(){return AND.aus?1e9:AND.STUFEN[AND.stufe]},
+ // je Bild gerufen (wo = 'oben' oder 'unten'): zählt Bilder in Fenstern von 4 s. Nach dem Wechsel, nach einer Lücke und beim Vorzeichnen zählt nichts
+ bild:function(wo,t){if(AND.aus)return;if(wo!==AND.wo||t-AND.zuletzt>1||!(t>=AND.zuletzt)){AND.wo=wo;AND.ab=t+4;AND.n=0;AND.schlecht=0}AND.zuletzt=t;if(t<AND.ab)return;AND.n++;if(t-AND.ab>=4){var fps=AND.n/(t-AND.ab);AND.ab=t;AND.n=0;AND.urteil(fps,4)}},
+ urteil:function(fps,s){AND.fps=fps;if(fps<AND.LANGSAM){AND.gut=0;if(++AND.schlecht>=2&&AND.stufe<AND.STUFEN.length-1){AND.stufe++;AND.schlecht=0;AND.warte*=2}}      // jedes Mal doppelt so lange warten, bevor wieder mehr gezeigt werden: kein Hin und Her
+  else{AND.schlecht=0;AND.gut=fps>=AND.FLOTT?AND.gut+s:0;if(AND.stufe&&AND.gut>=AND.warte/2){AND.stufe--;AND.gut=0}}}};
+// Oben: wer draußen ist und nicht mehr hineinpasst, wird ausgeblendet. Wer schon zu sehen ist, bleibt es zuerst; mitten im Bild taucht niemand aus dem Nichts auf
+function andrang(alleNeu){var max=AND.max(),G={},A=[],n=0,i,f,c=L4.kamera?L4.kamera():{x:0,y:0,z:1,cw:1,ch:1},hw=c.cw/c.z/2+40,hh=c.ch/c.z/2+90;
+ for(i=0;i<FA.length;i++)if(FA[i].will)n++;M.draussen=n;if(n<=max&&!M.zuviel)return;
+ for(i=0;i<FA.length;i++){f=FA[i];if(!f.will){f.zuviel=false;continue}var l=f.l||{},k=l.paar||(l.gp?Math.min(f.id,l.gp)+'+'+Math.max(f.id,l.gp):'e'+f.id),g=G[k],d=Math.hypot(f.x-c.x,f.fy-c.y);if(!g){g=G[k]={L:[],r:1e9,bild:false};A.push(g)}g.L.push(f);g.r=Math.min(g.r,d+(f.sicht?0:1e5));if(Math.abs(f.x-c.x)<hw&&Math.abs(f.fy-c.y)<hh)g.bild=true}
+ A.sort(function(a,b){return a.r-b.r||a.L[0].id-b.L[0].id});n=0;M.zuviel=0;
+ A.forEach(function(g){var da=g.L.some(function(f){return f.sicht}),an=n+g.L.length<=max&&(da||alleNeu||!g.bild);if(an)n+=g.L.length;else M.zuviel+=g.L.length;g.L.forEach(function(f){f.zuviel=!an;zeigen(f,true)})})}
 
 // ── Bewegung je Bild ──
 function schritt(f,dt,t,seed){var l=f.l,G=root.AT3GANG&&root.AT3GANG.GANG[f.ga]||{tempo:100,wipp:0,schl:0};
@@ -259,11 +276,11 @@ function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)
   if(neu||slot!==slotAlt||ruf!==rufAlt||lang){slotAlt=slot;rufAlt=ruf;var R=root.L4PLAN.alle(seed,liste,q.uhr);if(ruf)rufen(R);
    F.forEach(function(f,n){var l=R[n];if(!l)return;var key=l.tat+'|'+(l.ziel||'')+'|'+(l.platz?l.platz.join(','):'')+'|'+(l.paar||'');
     if(key!==f.planKey||f.mode==='neu'||lang){var schlendernWeiter=!lang&&f.l&&f.l.tat==='schlendern'&&l.tat==='schlendern'&&f.mode==='weg';f.planKey=key;if(schlendernWeiter){f.l=l;return}ziehe(f,l,seed,lang||f.mode==='neu')}else{f.l.slot=l.slot;f.l.gp=l.gp;f.l.gs=l.gs;f.l.gk=l.gk;f.l.wo=l.wo;if(l.seite!=null&&l.seite!==f.l.seite){f.l.seite=l.seite;if(f.mode==='da')ausrichten(f)}}})}
-  if(UG0)sparrer();if(L4.laeuft())laden(q)}
+  andrang(neu||lang);if(UG0)sparrer();if(L4.laeuft())laden(q)}
  if(!FA.length){M.update=0;return}
- ausweichen(dt);var n=0;for(var i=0;i<FA.length;i++){var f=FA[i];if(!f.sicht)continue;schritt(f,dt,t,seed);f.fig.x=Math.round(f.x);f.fig.y=f.fig.fy=Math.round(f.fy)-(f.vor|0);n++}
+ ausweichen(dt);var n=0;for(var i=0;i<FA.length;i++){var f=FA[i];if(!f.sicht){if(f.zuviel&&f.will)schritt(f,dt,t,seed);continue}schritt(f,dt,t,seed);if(!f.sicht)continue;f.fig.x=Math.round(f.x);f.fig.y=f.fig.fy=Math.round(f.fy)-(f.vor|0);n++}
  if(t-tReden>.25){tReden=t;reden(t,seed)}var d=jetzt()-t0;M.update=M.update*.95+d*.05;M.n=n;M.je=n?M.update/n:0}
-function schleife(ts){raf=0;if(!L4.laeuft||!L4.laeuft()){setTimeout(wecken,400);return}try{update(ts)}catch(e){M.fehler=String(e&&e.stack||e).slice(0,400);M.fehlerZahl=(M.fehlerZahl|0)+1}raf=root.requestAnimationFrame(schleife)}
+function schleife(ts){raf=0;if(!L4.laeuft||!L4.laeuft()){setTimeout(wecken,400);return}AND.bild('oben',ts/1000);try{update(ts)}catch(e){M.fehler=String(e&&e.stack||e).slice(0,400);M.fehlerZahl=(M.fehlerZahl|0)+1}raf=root.requestAnimationFrame(schleife)}
 function wecken(){if(raf)return;if(!root.L4PLAN||!L4.laeuft||!L4.laeuft()){setTimeout(wecken,400);return}if(!bereit)start();raf=root.requestAnimationFrame(schleife)}
 function start(){bereit=true;ERSATZ=ersatz();blasenAnlegen();tLetzt=-1e9;
  if(!root.AT3GANG&&!D.getElementById('l4Gang')){var s=D.createElement('script');s.id='l4Gang';s.src=BASIS+'../gang.js'+(V?'?v='+V:'');D.head.appendChild(s)}}
@@ -286,10 +303,10 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  uhr:function(fn){uhrFn=fn;slotAlt=-1;tPlan=-1},
  spielweg:function(){probeAlt=probeQ;probeQ=null;KAp=null;quelleAlt=null;tPlan=-1},probeWieder:function(){probeQ=probeAlt;KAp=null;quelleAlt=null;tPlan=-1;tLetzt=-1e9},
  sofort:function(){tLetzt=-1e9;tPlan=-1},
- liste:function(){var a=[];F.forEach(function(f){a.push({id:f.id,name:f.name,x:Math.round(f.x),fy:Math.round(f.fy),xf:f.x,fyf:f.fy,mode:f.mode,sicht:f.sicht,tat:f.l&&f.l.tat,platz:f.l&&f.l.platz,col:f.col,row:f.row,bild:!!f.b,lift:f.lift,figId:f.fig.id,
+ liste:function(){var a=[];F.forEach(function(f){a.push({id:f.id,name:f.name,x:Math.round(f.x),fy:Math.round(f.fy),xf:f.x,fyf:f.fy,mode:f.mode,sicht:f.sicht,zuviel:!!f.zuviel,tat:f.l&&f.l.tat,platz:f.l&&f.l.platz,col:f.col,row:f.row,bild:!!f.b,lift:f.lift,figId:f.fig.id,
   weg:f.px?f.px.map(function(x,i){return[Math.round(x),Math.round(f.py[i])]}):null})});return a},
  karte:function(id){var f=F.get(id);if(f)karte(f)},
- bild:function(id){var f=F.get(id);return f?f.b:null},quelle:quelle,glocke:GLOCKE,      // quelle: UG3a (unten läuft die Uhr weiter, während diese Schleife steht)
+ bild:function(id){var f=F.get(id);return f?f.b:null},quelle:quelle,glocke:GLOCKE,andrang:AND,      // quelle: UG3a (unten läuft die Uhr weiter, während diese Schleife steht)
  uebung:uebung,uebungFrei:uebungFrei,male:malen,speicher:speicher,GRENZE:GR,ug0:UG0,
  nahe:function(ids){var ix={},q=quelle();(ids||[]).forEach(function(id,i){ix[id]=i});NAH={ix:ix,t:jetzt()};if(q&&UG0)laden(q)},
  gespraeche:function(){var a=[];gespr.forEach(function(G,k){a.push({paar:k,a:G.a.id,b:G.b.id,wo:G.wo,pool:G.pool,zeile:G.z,n:G.n,letzt:G.letzt||null})});return{paare:a,zaehl:JSON.parse(JSON.stringify(zaehl)),quelle:root.L4GESPRAECHE?'gespraeche.js':'alt'}},
