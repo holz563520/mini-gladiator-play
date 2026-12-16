@@ -206,7 +206,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  if(d.ruhe&&typeof d.ruhe==='object')for(k in d.ruhe)if(da[k]){(wk.ruhe||(wk.ruhe={}))[k]=1;delete wk.fest[k]}
  wk.np=G(d.np,0,M31)?d.np:0;wk.h=G(d.h,-M31-1,M31)?d.h:0;wk.t=G(d.t,-1,M31)?d.t:-1;wk.neu=d.neu?1:0;wk.alt=d.alt?1:0;return wk}
 
-var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
+var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,gesperrt:gesperrt,person:rec,talent:talent,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,
  passt:passt,platzVon:platzVon,preis:preis,wert:wert,zustand:zustand,rente:rente,ruht:function(z,id){return !!z.wk&&ruht(z.wk,id)},geschuetzt:function(z,s){return !!z.wk&&geschuetzt(z.wk,s)},traeger:function(z){return z.wk?traeger(z.wk):{}},STUFE1:STUFE1,ANKAUF:ANKAUF,befehl:befehl,meld:meld,alteForm:alteForm,abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v},aus4:function(v){AUS4=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=W;else root.AT3WAFFEN=W;
 })(typeof self!=='undefined'?self:this);

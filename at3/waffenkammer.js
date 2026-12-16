@@ -3,6 +3,8 @@
 // Rente (z.wk.ruhe, Befehl waffeRuhe) liegt in waffen.js, weil die Automatik sie kennen muss. Anfrage im Spiel: glaDaten({kammer:{was:'uebersicht'|'seite'|'brief'|'auswahl', …}}).
 // „Stärke“ ist wert() aus waffen.js, nach dem die Automatik ausrüstet; Reihenfolge bei Gleichstand nach Kennung wie dort (vor()). Power: „Simple“ (q 1) in gutem Zustand = 100.
 // Kosten: eine Übersicht oder Seite geht einmal über alle Stücke (10.000: wenige ms in Node), Seiten liefern höchstens 60 Zeilen. Kein Zufall, nur Weltkern (Regel 13).
+// WK4 (ludus/waffenliste.js, ludus/waffenbrief.js): Zeilen einer Seite tragen dazu gold (Schätzung am Stand) und wer (Name des Trägers); Waffenbrief mit story für die Chronik (Texte lädt der
+// Hauptkern), weg (Träger unterwegs oder gleich im Kampf); Anfragen 'leute' (wem darf ich es geben) und 'summe' (was die markierten Stücke bringen, welche inzwischen fort oder vergeben sind).
 // Zahlen sind Vorschläge (Regel 11): 8 an der Wand, 12 Vitrinen ab Stufe 1, Schätzpreis 45 % (Mitte von 35–55 %) mit Aufschlag für Geschichte, bis WK1 (AT3STAND.schaetze) da ist.
 // Notausschalter ?wk=0 oder ?wk0=0: keine Auskunft, Rente wirkt nicht (waffen.js).
 (function(root){
@@ -32,7 +34,7 @@ function kills(s){return s.story?s.story.kills|0:0}
 function power(s){var W=WAF(),d=W.DEF[s.kind]&&W.DEF[s.kind][s.def];if(!d)return 0;return Math.round(W.wert(s)/((s.kind==='weapon'?10:d[0])*1000)*100)}
 // Was es am Stand ungefähr bringt: Schätzung des Marktstands (WK1, waffenstand.js schaetzung), ohne ihn dieselbe Rechnung hier
 function schaetze(s){var St=STD();if(St&&typeof St.schaetzung==='function')return St.schaetzung(s);var W=WAF();
- return Math.round(W.preis(s)*W.zustand(s)*(1+(s.forgeQuality||0))*SCHAETZ/100*AUFSCHLAG[stufe(s)])}
+ return Math.max(1,Math.floor(W.preis(s)*W.zustand(s)*(1+(s.forgeQuality||0))*AUFSCHLAG[stufe(s)]*SCHAETZ/100))}      // WK4: auf das Goldstück gleich wie zahl() dort (der Stand wird erst beim ersten Verkauf geladen)
 function vitrinenfaehig(s){return s.src==='boss'||(s.kind==='weapon'&&kills(s)>=WAF().STUFE1)}
 // Lage aller Stücke einmal je Aufruf: Träger, Vitrinen
 function lage(z){var W=WAF(),wk=z.wk,T=W.traeger(z),K=[],i,s;for(i=0;i<wk.teile.length;i++){s=wk.teile[i];if(vitrinenfaehig(s))K.push({s:s,i:i})}
@@ -68,10 +70,13 @@ function sortiert(z,regal,sort,filter,lg){var W=WAF(),wk=z.wk;if(!wk)return new 
   if(filter==='frei'&&t||filter==='getragen'&&!t||filter==='beute'&&s.src!=='loot')continue;L.push(i);
   if(sort==='neu')continue;Wn[i]=-W.wert(s);R[i]=RG.get(s.id);K[i]=sort==='kills'?-kills(s):sort==='zustand'?W.zustand(s):sort==='preis'?-schaetze(s):0}
  var I=Int32Array.from(L);I.sort(sort==='neu'?function(a,b){return b-a}:function(a,b){return K[a]-K[b]||Wn[a]-Wn[b]||R[a]-R[b]});return I}
+// WK4: Zeile der Liste = Kurzform, dazu Schätzpreis und Name des Trägers (auch wer gerade unterwegs ist)
+function wer(z,pid){var p=WAF().person(z,pid);return p&&p.g&&String(p.g.name||'')||''}
+function zeile(z,s,lg){var r=kurz(z,s,lg);r.gold=schaetze(s);if(r.pid)r.wer=wer(z,r.pid);return r}
 // {regal, sort, filter, ab, n} → {regal, sort, filter, ab, gesamt, zeilen:[kurz]} mit höchstens 60 Zeilen
 function seite(z,w){w=w||{};var regal=NR[w.regal]!=null?w.regal:REGALE[0].id,sort=SORT[w.sort]?w.sort:'stark',filter=FILTER[w.filter]?w.filter:'alle',lg=z.wk?lage(z):null;
  var E=lg?sortiert(z,regal,sort,filter,lg):[],ab=Math.max(0,Math.min(E.length,Math.floor(+w.ab)||0)),n=Math.max(1,Math.min(SEITE,Math.floor(+w.n)||SEITE)),Z=[];
- for(var i=ab;i<Math.min(E.length,ab+n);i++)Z.push(kurz(z,z.wk.teile[E[i]],lg));return{regal:regal,sort:sort,filter:filter,ab:ab,gesamt:E.length,zeilen:Z}}
+ for(var i=ab;i<Math.min(E.length,ab+n);i++)Z.push(zeile(z,z.wk.teile[E[i]],lg));return{regal:regal,sort:sort,filter:filter,ab:ab,gesamt:E.length,zeilen:Z}}
 
 // ── Waffenbrief ──
 function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return null;var lg=lage(z),r=kurz(z,s,lg),h=s.story||null,st=r.stufe,S=H&&H.STUFEN;
@@ -79,6 +84,7 @@ function brief(z,id){var W=WAF(),H=GES(),s=z.wk&&W.stueck(z,id);if(!s)return nul
  r.fest=z.wk.fest[s.id]||0;r.ruhe=W.ruht(z,s.id)?1:0;r.vitrine=lg.V[s.id]?1:0;
  if(h){r.kaempfe=h.fights|0;r.siege=h.wins|0;r.vor=h.vor|0;r.seit=h.acquired|0;r.traeger=(h.owners||[]).map(function(o){return Object.assign({},o)});r.rang=H?H.rang(s):0;r.chronik=H?H.chronik(s):[]}
  else{r.kaempfe=0;r.siege=0;r.vor=0;r.traeger=[];r.rang=0;r.chronik=[]}
+ r.gold=r.schaetzung;r.ort=s.ort||'';r.von=s.von||'';if(h)r.story=JSON.parse(JSON.stringify(h));if(r.pid){r.wer=wer(z,r.pid);r.weg=W.gesperrt(z,r.pid)?1:0}
  if(S&&s.kind==='weapon'&&st<5)r.naechste={stufe:st+1,name:S[st+1].name,ab:S[st+1].ab,fehlt:S[st+1].ab-r.kills};
  if(H&&s.kind==='weapon')r.boni=H.boni(s);return r}
 
@@ -94,18 +100,27 @@ function auswahlIds(z,w){var W=WAF(),St=STD();w=w||{};if(!z.wk||!SAMMEL[w.art])r
  function weg(s){return !lg.T[s.id]&&!lg.V[s.id]&&!W.geschuetzt(z,s)}
  if(art==='beute'){var R=[];z.wk.teile.forEach(function(s){if(s.src==='loot'&&(regal==null||regalVon(s)===regal)&&weg(s))R.push(s.id)});return R}
  var I=sortiert(z,regal,'stark','frei',lg),T=z.wk.teile,E=[],k=0,i;for(i=0;i<I.length;i++)E.push(T[I[i]]);
- if(art==='schwaecher'){var e0={s:s0,w:W.wert(s0)};E=E.filter(function(s){return vor(e0,{s:s,w:W.wert(s)})<0})}
+ if(art==='schwaecher'){var e0={s:s0,w:W.wert(s0)};E=E.filter(function(s){return W.wert(s)<e0.w})}      // WK4: gleich Starkes bleibt, wie am Stand
  else if(art==='beste'){k=Math.max(0,Math.floor(+w.n)||0);E=E.slice(k)}else return[];
  return E.filter(weg).map(function(s){return s.id})}
 function auswahl(z,w){var W=WAF(),I=auswahlIds(z,w),g=0;I.forEach(function(id){g+=schaetze(W.stueck(z,id))});return{ids:I,n:I.length,gold:g}}
+// ── WK4: Wem darf ich es geben? Nur wer es tragen kann (Klassenregeln wie die Automatik); weg = unterwegs oder gleich im Kampf; hat = was er an diesem Platz trägt ──
+function leute(z,id){var W=WAF(),s=z.wk&&W.stueck(z,id),a=z.gla,L=[];if(!s||!a)return null;var lg=lage(z),pl=W.platzVon(s);
+ for(var pid in a.per){var g=a.per[pid]&&a.per[pid].g;if(!g||g.dead||!W.passt(g,s))continue;var T=z.wk.trag[pid],h=T&&T[pl]&&W.stueck(z,T[pl]);
+  L.push({pid:+pid,name:String(g.name||''),rolle:g.role||'Soldat',k:s.kind==='weapon'?Math.round(Math.max(0,Math.min(100,g.caps&&g.caps.weapons&&+g.caps.weapons[s.def]||0))):null,weg:W.gesperrt(z,pid)?1:0,hat:h?kurz(z,h,lg):null,er:h&&h.id===id?1:0})}
+ L.sort(function(x,y){return x.weg-y.weg||(y.k||0)-(x.k||0)||x.pid-y.pid});return{id:id,ruhe:W.ruht(z,id)?1:0,leute:L}}
+// WK4: Markierte Stücke nachzählen. ids = markiert, an = davon bewusst auch vom Mann genommen. Zurück: n und gold nur der Stücke, die wirklich gehen;
+// fort = gibt es nicht mehr, vergeben = trägt inzwischen jemand (nicht bewusst markiert), weg = Träger ist nicht zu Hause
+function summe(z,w){var W=WAF(),R={n:0,gold:0,fort:[],vergeben:[],weg:[]},an={},da={};if(!z.wk||!w||!Array.isArray(w.ids))return R;var T=W.traeger(z);(Array.isArray(w.an)?w.an:[]).forEach(function(id){an[id]=1});
+ w.ids.slice(0,W.MAX).forEach(function(id){if(typeof id!=='string'||da[id])return;da[id]=1;var s=W.stueck(z,id),t=T[id];if(!s){R.fort.push(id);return}if(t&&!an[id]){R.vergeben.push(id);return}if(t&&W.gesperrt(z,t[0])){R.weg.push(id);return}R.n++;R.gold+=schaetze(s)});return R}
 // Für den Marktstand (waffenstand.js kurz): ein Stück in der Kurzform, auch eines, das gerade am Stand liegt (dann ohne Träger)
 function kurzVon(s,wk){var z={wk:wk||{teile:[],trag:{},fest:{}}};return kurz(z,s,{T:wk?WAF().traeger(z):{},V:{}})}
 
 // ── An das Spiel (gladiatoren.js daten {kammer:{was,…}}) ──
 function daten(z,w){if(AUS||!z.wk)return null;w=w&&typeof w==='object'?w:{was:'uebersicht'};
- if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);return uebersicht(z)}
+ if(w.was==='seite')return seite(z,w);if(w.was==='brief')return typeof w.id==='string'?brief(z,w.id):null;if(w.was==='auswahl')return auswahl(z,w);if(w.was==='leute')return typeof w.id==='string'?leute(z,w.id):null;if(w.was==='summe')return summe(z,w);return uebersicht(z)}
 
 var A={REGALE:REGALE,RAEUME:RAEUME,WAND:WAND,VITRINEN:VITRINEN,SEITE:SEITE,AUFSCHLAG:AUFSCHLAG,regalVon:regalVon,power:power,schaetze:schaetze,uebersicht:uebersicht,seite:seite,brief:brief,
- auswahl:auswahl,auswahlIds:auswahlIds,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};
+ auswahl:auswahl,auswahlIds:auswahlIds,leute:leute,summe:summe,kurz:kurzVon,daten:daten,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3KAMMER=A;
 })(typeof self!=='undefined'?self:this);

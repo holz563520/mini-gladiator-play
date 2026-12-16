@@ -65,7 +65,7 @@ var OEFFNE={
  waren:function(){var G=lager();if(G)return{knopf:'lager',text:G.t('knopf.lager'),tun:function(){G.zeige('lager')}};return warenDa()?{knopf:'waren',tun:waren}:null},   // LB3: Lagerhaus aus Überfällen
  verkauf:function(){var G=lager();return G?{knopf:'verkauf',text:G.t('knopf.verkauf'),tun:function(){G.zeige('stand')}}:null},   // LB3: Marktstand verkauft aus dem Lager
  ausruestung:function(){return warenDa()?{knopf:'ausruestung',tun:waren}:null},
- waffenkammer:function(){return warenDa()?{knopf:'waffenkammer',tun:waren}:null},
+ waffenkammer:function(){var L=root.AT3WAFFENLISTE;if(L&&L.bereit())return{knopf:'waffenkammer',tun:L.zeige};return warenDa()?{knopf:'waffenkammer',tun:waren}:null},   // WK4: Listen aller Stücke (waffenliste.js)
  welt:function(){return el('welt')?{knopf:'welt',klasse:'l4welt'}:null},
  gladiatoren:function(){return{liste:true}},
  haehne:function(){var N=root.L4NPC,w=N&&N.wagen&&N.wagen();return w&&w.fig&&w.fig.tippen?{knopf:'haehne',tun:function(){L4.fokus({x:w.x,y:w.fy-30});w.fig.tippen(w.fig)}}:null}};   // npc.js übernimmt das Antippen sonst selbst
