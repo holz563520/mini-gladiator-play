@@ -14,14 +14,17 @@
 //   Weltpunkte gerundet, Rechnung je Bild nur Wegstücke; Sprechblase als einmal gemaltes Bild (L4.leben 'oben'). Verborgene Seite = Stillstand (L4.laeuft).
 // · NF2 (Thomas 15.12.2026): Orontes sieht aus wie in 1.0 (bogner.js drawOro): seine eigenen 1.0-Werte statt eines fremden Gladiators als Vorlage, Köcher, Brustgurt,
 //   Kette aus Pfeilspitzen und Pfeil durch den Kopf einmal in den Bildstreifen gemalt; nach links das eigene linke 1.0-Bild (Zeile 1) statt der Spiegelung.
+// · NF3 (Thomas 15.12.2026): Am Medicus stehen und gehen Doktor Hippolytus Hirnhammer und Schwester Valeria aus 1.0 statt des erfundenen „The Medicus“. Gezeichnet von
+//   ihren Originalzeichnern (dist/doktor.js drawDocSmall, drawNurseSmall), einmal vorab in medicus-leute.png (tools/nf3-leute.cjs); doktor.js wird im Spiel nicht geladen.
+//   Antippen zeigt Name und Spruch in der vorhandenen Medicus-Karte (tippen.js) mit ihrem Knopf zur Heilung; Heilung und Preise unverändert.
 // · NF5 (Thomas 15.12.2026, SPIELFELD2_FAHRPLAN.md): der Lanista aus 1.0 schlendert zwischen Ludus-Haus, Hofplatz und Trainingskeller, bleibt stehen, schaut dem nächsten Gladiator zu und
 //   kommentiert. Figur aus den 1.0-Funktionen randomOwner und ownerFigure (kampfkern.js KK.lanista), Würfe nur aus dem Welt-Seed: gleiche Welt = gleicher Lanista, nichts gespeichert.
-// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, ohne Lanista: ?nf5=0, Hühnerfrau und Wagen wie vor NF1: ?nf1=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf1-huhn.cjs, tools/nf2-orontes.cjs, tools/nf5-lanista.cjs.
+// Notausschalter: ?sf6=0, nur Orontes wie vorher: ?nf2=0, alter Medicus: ?nf3=0, ohne Lanista: ?nf5=0, Hühnerfrau und Wagen wie vor NF1: ?nf1=0. Werkzeuge: tools/sf6-npc.cjs, tools/nf1-huhn.cjs, tools/nf2-orontes.cjs, tools/nf3-doktor.cjs, tools/nf5-lanista.cjs.
 (function(root){
 'use strict';
 var L4=root.L4;if(!L4)return;
 var LOC=root.location&&root.location.search||'';if(/[?&]sf6=0\b/.test(LOC))return;
-var NF1=!/[?&]nf1=0\b/.test(LOC),NF2=!/[?&]nf2=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC);
+var NF1=!/[?&]nf1=0\b/.test(LOC),NF2=!/[?&]nf2=0\b/.test(LOC),NF3=!/[?&]nf3=0\b/.test(LOC),NF5=!/[?&]nf5=0\b/.test(LOC);
 var MASS=L4.MASS,W4=root.L4WEST||{},D=root.document,TAU=Math.PI*2;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var jetzt=function(){return root.performance?root.performance.now():Date.now()};
@@ -44,6 +47,12 @@ var TX={
   klassen:['Runt','Backyard Rooster','Fighting Cock','Brawler','Bloodcock and Worse'],namen:['Gravel Beak','Old Spur','Featherface','Brother Crow','Scarcomb','Dustbath','Sir Peckalot','Widowmaker','Spurius Maximus','Cluckius the Bold','Tiny Tribune','Pecking Order']},
  orontes:{name:'Orontes Arrowhead',sub:'Bowyer',zeilen:['Point away from face. I learned that the hard way.','Forty years with the bow and only one arrow in my head.','Strings checked. Archers, not so much.','No refunds on misses. Especially the fatal ones.']},
  medicus:{name:'The Medicus',sub:'Healing, sort of',zeilen:['Next! Unless you’re dead. Then the back door.','I wash my hands every week. Whether they need it or not.','Success rate: mixed. Mostly the bad kind.','Bite this. No, the other end.']},
+ // NF3: Sprüche nach 1.0 (doktor.js: Vorstellung, SAY, CHOICE_LINES), englisch
+ doktor:{name:'Doctor Hippolytus Hirnhammer',sub:'Studied in Alexandria. Thrown out in Alexandria.',zeilen:['PATIENTS! FIVE OF THEM! AND ALL STILL WARM!','Hold still. I’m only knocking to see if anyone’s home.','The skull moves house. Like any tenant.','That goes away. Mostly.',
+  'Carthage was a misunderstanding!','Beds or chair? The beds are comfier. The chair is funnier.','Please don’t breathe. It distracts me.','Nurse Valeria! My angel! I gave you a kidney last week!','NEXT!'],
+  hammer:['Klonk. The most beautiful sound in the world.','TADAA! A new man! Partially.','The hammer slipped. I’m suing it.']},
+ valeria:{name:'Nurse Valeria',sub:'Bandages, soup, letters to the next of kin',zeilen:['Hello, sweethearts. Which of you is in pain?','Rounds! I bring warmth. And soup. And time.','He gave me a kidney last week. It wasn’t his.','I’ll fetch the big bucket.',
+  'Fresh sheets. The stains stay, but they’re dry.','Ten days in bed. And no sums.','I do the bandages, the soup and the letters to the bereaved.']},
  graeber:{name:'The Gravedigger',sub:'Hall of the Dead',zeilen:['Two holes ready. I like to stay ahead of demand.','Business is dead good.','Reserved means reserved. Don’t ask for whom.','I measure them when they walk past. Saves time later.']},
  lanista:{name:'The Lanista',sub:'Owner. Formerly owned.',
   ludus:['Home sweet home. Half of them never come back to it.','The roof leaks. So do the tenants.','I bled for my freedom. Now I charge admission.','Rent is due. So are the funerals.'],
@@ -76,18 +85,28 @@ function setze(p){if(!p.fig)return;if(p.spec.kette)p.fig.bw=Math.round(MASS*(p.k
 // NF5: Schatten und Figur stecken schon im Streifen (1.0-Zeichner), bis er da ist nur der Schatten
 function maleLan(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),B=p.bild;if(!B){g.drawImage(SCHATTEN,x-11,fy-3,22,6);return}
  g.drawImage(B.img,spalte(p)*B.fw,B.links&&p.dir?B.fh:0,B.fw,B.fh,x-B.ax/B.sk,fy-B.ay/B.sk,B.fw/B.sk,B.fh/B.sk)}
-function spalte(p){var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
+// NF3: Haltungen aus medicus-leute.png im Takt von 1.0 (stehen 2 Bilder je Sekunde, winken sin(t*12), Hammer sin(t*10), Blinzeln alle 4,3 s)
+function spalteBlatt(p){var c=p.bild.col,k;if(p.pose==='gehen')return c.gehen[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='umschauen')return c.umschauen[0]+Math.min(1,Math.floor(p.t2||0));
+ if(p.pose==='hammer'&&c.hammer)return c.hammer[0]+Math.floor(UHR*10/TAU*4)%4;if(p.winkt>UHR)return c.winken[0]+Math.floor(UHR*12/TAU*4)%4;
+ if(c.blinzeln&&UHR%4.3<.12)return c.blinzeln[0];k=c.stehen;return k[0]+Math.floor(UHR*2)%k[1]}
+function spalte(p){if(p.spec.blatt)return spalteBlatt(p);var B=p.bild,c=B.col,k=c[p.pose]||c.stehen;if(p.pose==='gehen')return k[0]+(Math.floor(p.phase/TAU*8)%8+8)%8;if(p.pose==='arbeiten'||p.pose==='umschauen'||B.orig)return k[0]+Math.min(k[1]-1,Math.floor(p.t2||0)%k[1]);return k[0]}
 function malePerson(g,p){var x=Math.round(p.x),fy=Math.round(p.fy),y=fy-Math.round(p.lift);
- var B=p.bild;if(!B||!B.orig)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1: die Originalfigur bringt ihren Schatten mit
+ var B=p.bild;if(!B||!B.orig&&!B.schatten)g.drawImage(SCHATTEN,x-11,y-3,22,6);      // NF1, NF3: die Originalfiguren bringen ihren Schatten mit
  if(B){var c=spalte(p),w=B.fw/B.sk,h=B.fh/B.sk,ax=B.ax/B.sk,ay=B.ay/B.sk;
-  if(p.dir&&B.links)g.drawImage(B.img,c*B.fw,B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
-  else if(p.dir){g.scale(-1,1);g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,x-ax,y-ay,w,h)}
+  if(p.dir&&B.links)g.drawImage(B.img,c*B.fw,(B.y0||0)+B.fh,B.fw,B.fh,x-ax,y-ay,w,h);      // NF2: eigenes linkes Bild
+  else if(p.dir){g.scale(-1,1);g.drawImage(B.img,c*B.fw,0,B.fw,B.fh,-x-ax,y-ay,w,h);g.scale(-1,1)}else g.drawImage(B.img,c*B.fw,B.y0||0,B.fw,B.fh,x-ax,y-ay,w,h)}
  var k=p.kette;if(k){var x0=x+(p.dir?-7:7),y0=y-Math.round(MASS*.45),x1=k.x,y1=k.y,n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/4));
   for(var i=0;i<=n;i++){var u=i/n,sx=x0+(x1-x0)*u,sy=y0+(y1-y0)*u+Math.sin(u*Math.PI)*5;if(sy>fy+8)sy=fy+8;g.drawImage(GLIED,Math.round(sx)-1.5,Math.round(sy)-1.5,3,3)}}}
 
 // Figurenquelle. Im Spiel: Kampfkern (KA.knah). Werkzeuge: L4NPC.quelle(function(spec,g){ return Promise<bild> }).
 var QUELLE=null,LAEUFT=0,SCHLANGE=[];
-function brauche(p){if(p.bild||p.frage)return;if(NF1&&p.spec.huhn){p.frage=1;originalHolen();return}p.frage=1;SCHLANGE.push(p);weiterHolen()}
+function brauche(p){if(p.bild||p.frage)return;if(NF1&&p.spec.huhn){p.frage=1;originalHolen();return}p.frage=1;if(p.spec.blatt){ausPng(p);return}SCHLANGE.push(p);weiterHolen()}
+// NF3: fertiger Bildstreifen, einmal geladen und entpackt (ein Bild für beide); bis dahin steht wie immer nur der Schatten. Aufbau wie tools/nf3-leute.cjs
+var BLATT={fw:48,fh:94,ax:24,ay:86,doktor:{zeile:0,col:{gehen:[0,8],stehen:[8,4],umschauen:[12,2],winken:[14,4],hammer:[18,4]}},valeria:{zeile:2,col:{gehen:[0,8],stehen:[8,4],umschauen:[12,2],winken:[14,4],blinzeln:[18,1]}}},PNG=null;
+function ausPng(p){if(!PNG)PNG=new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){PNG=null;nein(new Error('medicus-leute.png'))};
+  im.src=SKRIPT.replace(/[^/?#]*([?#].*)?$/,'')+'medicus-leute.png'+(V?'?v='+V:'')});
+ PNG.then(function(c){var b=BLATT[p.spec.blatt];p.bild={img:c,fw:BLATT.fw,fh:BLATT.fh,ax:BLATT.ax,ay:BLATT.ay,y0:b.zeile*BLATT.fh,sk:1,col:b.col,links:true,schatten:true};if(p.an)L4.neuZeichnen()},
+  function(e){if((p.versuch=(p.versuch||0)+1)<4)setTimeout(function(){p.frage=0;brauche(p)},3000*p.versuch);else console.warn('NF3 Figur:',e)})}
 function weiterHolen(){if(LAEUFT||!SCHLANGE.length)return;var q=QUELLE||spielQuelle();if(!q)return;var p=SCHLANGE.shift();LAEUFT=1;
  Promise.resolve().then(function(){return q(p.spec)}).then(function(b){return b&&NF2&&p.spec.rolle==='orontes'?oroKleid(b):b}).then(function(b){if(b){if(p.spec.huhn)huhnKleid(b);p.bild=b;if(p.an)L4.neuZeichnen()}else p.frage=0},function(e){p.frage=0;if(!weiterHolen.warn){weiterHolen.warn=1;console.warn('SF6 Figur:',e)}})
  .then(function(){LAEUFT=0;setTimeout(weiterHolen,30)})}
@@ -208,7 +227,7 @@ function auf(p,d){var P=p.pt;if(d<=0){LAGE.x=P[0].x;LAGE.y=P[0].y;LAGE.dx=P.leng
  if(d>=p.len){var n=P.length-1;LAGE.x=P[n].x;LAGE.y=P[n].y;LAGE.dx=n?P[n].x-P[n-1].x:0;LAGE.dy=0;LAGE.ende=true;return LAGE}
  var i=1;while(p.l[i]<d)i++;var u=(d-p.l[i-1])/(p.l[i]-p.l[i-1]||1);LAGE.x=P[i-1].x+(P[i].x-P[i-1].x)*u;LAGE.y=P[i-1].y+(P[i].y-P[i-1].y)*u;LAGE.dx=P[i].x-P[i-1].x;LAGE.dy=P[i].y-P[i-1].y;LAGE.ende=false;return LAGE}
 function weg(a,b){var w=L4.weg(a,b);return w?w.map(function(q){return{x:Math.round(q.x),y:Math.round(q.y)}}):[a,b]}
-function gehe(p,pf,d,altD){var q=auf(pf,d);if(Math.abs(q.dx)>.5)p.dir=q.dx<0?1:0;p.x=q.x;p.fy=q.y;p.pose=q.ende?'stehen':'gehen';p.phase+=Math.abs(d-(altD==null?d:altD))*7/64;return q.ende}
+function gehe(p,pf,d,altD){var q=auf(pf,d);if(Math.abs(q.dx)>.5)p.dir=q.dx<0?1:0;p.x=q.x;p.fy=q.y;p.pose=q.ende?'stehen':'gehen';p.phase+=Math.abs(d-(altD==null?d:altD))*(p.spec.schritt||7/64);return q.ende}
 
 // ── Sprechblasen: einmal gemaltes Bild über dem Kopf (L4.leben 'oben'); nur, solange die Person steht ──
 function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(!text){if(p.sagt){L4.entferne(id);p.sagt=null}return}
@@ -217,7 +236,7 @@ function blase(p,text,dauer){var id='sf6-sb-'+p.id;if(!text){if(p.sagt){L4.entfe
  var bw=0;zl.forEach(function(z){bw=Math.max(bw,c0.measureText(z).width/px)});bw=Math.ceil(bw)+10;var bh=zl.length*(fs+2)+8,c=leinwand((bw)*px,(bh+6)*px),g=c.getContext('2d');
  g.scale(px,px);g.fillStyle='#2a1d12';g.fillRect(0,0,bw,bh);g.fillStyle='#f3e6c4';g.fillRect(1,1,bw-2,bh-2);g.fillStyle='#2a1d12';g.fillRect(12,bh-1,7,2);g.fillRect(13,bh+1,4,2);g.fillRect(14,bh+3,2,2);
  g.fillStyle='#f3e6c4';g.fillRect(13,bh-1,5,2);g.fillRect(14,bh+1,2,2);g.fillStyle='#2a1d12';g.font=fs+'px "AT3 Text",monospace';g.textBaseline='top';zl.forEach(function(z,k){g.fillText(z,5,5+k*(fs+2))});
- var x=Math.round(p.x-15),y=Math.round(p.fy-p.lift-(p.bild&&p.bild.orig?82:MASS*1.3)-bh-6);x=Math.max(4,Math.min(L4.W-bw-4,x));
+ var x=Math.round(p.x-15),y=Math.round(p.fy-p.lift-(p.spec.kopf||(p.bild&&p.bild.orig?82:MASS*1.3))-bh-6);x=Math.max(4,Math.min(L4.W-bw-4,x));
  if(p.sagt)L4.entferne(id);p.sagt={bis:UHR+(dauer||Math.min(9,3.5+text.length*.06))};
  L4.leben({id:id,rect:{x:x,y:y,w:bw,h:bh+6},fps:1,ebene:'oben',male:function(gg){gg.imageSmoothingEnabled=true;gg.drawImage(c,x,y,bw,bh+6);gg.imageSmoothingEnabled=false}})}
 
@@ -230,9 +249,15 @@ var KLICK=false;function klickAn(){var e=kartEl();if(KLICK||!e)return;KLICK=true
 function tippePerson(p){klickAn();var s=p.spec;
  if(s.rolle==='haendler'||s.rolle==='kandidat'){if(s.rolle==='kandidat')MK=s.i;marktKarte();return}
  if(s.rolle==='lanista')LAN.halt=5;
- var T=TX[s.rolle]||{},z=s.rolle==='lanista'?lanSpruch():T.zeilen||T.klatsch||[],line=z.length?wahl(z):'';blase(p,line);
+ var T=TX[s.rolle]||{},z=s.rolle==='lanista'?lanSpruch():T.zeilen||T.klatsch||[],line=z.length?wahl(z):'';if(s.blatt){rede(p,line);medicusHaus(p,T,line);return}blase(p,line);
  if(s.rolle==='huhn'){huhnKarte(line);return}
  karte(p.id,'<b>'+ESC(T.name||s.name)+'</b>'+(T.sub?'<br><span class="leise">'+ESC(T.sub)+'</span>':'')+(line?'<p class="l4schild">“'+ESC(line)+'”</p>':''))}
+
+// NF3: Doktor oder Valeria spricht (winkt kurz dazu); bleibt dabei stehen; es redet immer nur einer von beiden, damit sich die Blasen nicht überdecken
+function rede(p,text,dauer){var a=p===VAL?MED:VAL;if(a){blase(a,null);a.winkt=0}if(p.akt&&p.akt.art==='gehen'){p.akt=null;p.pose='stehen'}blase(p,text,dauer);if(p.pose!=='gehen'&&p.pose!=='hammer')p.winkt=UHR+1.6}
+// Vorhandene Medicus-Karte (tippen.js, Knopf zur Heilung wie beim Antippen des Hauses), Name und Spruch der Person statt Namensschild und Tafel des Hauses (sonst verdeckt die Karte auf dem Handy die Figur); ohne tippen.js die einfache Namenskarte
+function medicusHaus(p,T,line){var kopf='<b>'+ESC(T.name)+'</b><br><span class="leise">'+ESC(T.sub)+'</span><p class="l4schild">“'+ESC(line)+'”</p>',K=root.L4TIPPEN,e=kartEl(),zu;
+ if(K&&K.karte&&K.karte('medicus',false)&&e&&(zu=e.querySelector('.l4zu'))){[].slice.call(e.querySelectorAll(':scope>b,:scope>br,:scope>span,:scope>.l4schild,:scope>.l4tafel')).forEach(function(x){x.remove()});zu.insertAdjacentHTML('afterend',kopf)}else karte(p.id,kopf)}
 
 // ═══ Sklavenhändler und Kandidaten (trader.js) ═══
 var PD=W4.podest||{x0:150,x1:540,y0:1170,y1:1250,hoehe:18,plaetze:[200,272,345,418,488].map(function(x){return{x:x,y:1214}})},
@@ -351,17 +376,21 @@ function huhnKarte(line){var H=TX.huhn;karte('huhn','<b>'+ESC(H.name)+'</b><br><
 
 // ═══ Orontes im Bogner-Laden, Medicus an der Tür, Totengräber vor der Halle der Toten ═══
 var ORO=person({id:'orontes',rolle:'orontes',name:'Orontes Arrowhead',height:167,weight:60,age:63,typ:10,ap:{skin:'#c08a5c',shade:'#83553a',hair:'#d5d0ba',style:5,beard:2,cloth:'#6b2f73',voice:1}});
-var MED=person({id:'medicus',rolle:'medicus',name:'The Medicus',height:174,weight:78,age:49,typ:15,ap:{skin:'#d9ac82',shade:'#9c7353',hair:'#6d4930',style:3,beard:1,cloth:'#e6dccb'}});
+// NF3: Maße aus 1.0: Tempo 22 Punkte je Sekunde, Doppelschritt 24 bzw. 16 Punkte (doktor.js: phase = Weg × 0,267, Beinwinkel × 0,98 bzw. 1,47), so rutscht kein Fuß
+var MED=NF3?person({id:'medicus',rolle:'doktor',blatt:'doktor',name:TX.doktor.name,tempo:22,schritt:.267*.98,bh:84,kopf:82}):person({id:'medicus',rolle:'medicus',name:'The Medicus',height:174,weight:78,age:49,typ:15,ap:{skin:'#d9ac82',shade:'#9c7353',hair:'#6d4930',style:3,beard:1,cloth:'#e6dccb'}});
+var VAL=NF3?person({id:'valeria',rolle:'valeria',blatt:'valeria',name:TX.valeria.name,tempo:22,schritt:.267*1.47,bh:84}):null;
 var GRAB=person({id:'graeber',rolle:'graeber',arbeit:1,name:'The Gravedigger',height:181,weight:72,age:46,typ:8,ap:{skin:'#a97851',shade:'#735036',hair:'#201c1b',style:0,beard:3,cloth:'#4f4a3c'}});
 // Wanderer: steht, schaut sich um, geht zu einem anderen Punkt seiner Liste; arbeitet (Totengräber) oder schießt (Orontes)
 function wandern(p,pk,dt,extra){var a=p.akt;if(!p.an){p.x=pk[0].x;p.fy=pk[0].y;p.dir=pk[0].d||0;return}
- if(!a){p.ruhe=(p.ruhe==null?spanne(1,4):p.ruhe)-dt;if(p.pose==='umschauen'){p.t2+=dt*1.4;if(p.t2>=2)p.pose='stehen'}if(p.ruhe>0)return;p.ruhe=null;
+ if(!a){p.ruhe=(p.ruhe==null?spanne(1,4):p.ruhe)-dt;if(p.pose==='umschauen'){p.t2+=dt*1.4;if(p.t2>=2)p.pose='stehen'}if(p.ruhe>0||p.spec.blatt&&p.sagt)return;p.ruhe=null;
   var w=R();if(extra&&w<.3){p.akt={art:'extra',t:0};extra(p,0,true);return}
   if(w<.55){p.pose='umschauen';p.t2=0;p.ruhe=spanne(2,4);return}
   var z=wahl(pk);p.akt={art:'gehen',pf:pfad([{x:Math.round(p.x),y:Math.round(p.fy)},{x:z.x,y:z.y}]),d:0,dir:z.d};return}
- if(a.art==='gehen'){var od=a.d;a.d+=40*dt;if(gehe(p,a.pf,a.d,od)){if(a.dir!=null)p.dir=a.dir;p.akt=null;p.ruhe=spanne(2,6)}}
+ if(a.art==='gehen'){var od=a.d;a.d+=(p.spec.tempo||40)*dt;if(gehe(p,a.pf,a.d,od)){if(a.dir!=null)p.dir=a.dir;p.akt=null;p.ruhe=spanne(2,6)}}
  else{a.t+=dt;if(extra(p,a.t,false)){p.akt=null;p.pose='stehen';p.ruhe=spanne(3,8)}}}
-var OROPK=[{x:1300,y:350,d:1},{x:1350,y:349},{x:1395,y:351,d:0}],MEDPK=[{x:449,y:1011,d:1},{x:400,y:1014,d:1},{x:306,y:1021,d:1}],GRPK=[{x:470,y:397,d:1},{x:425,y:397,d:1},{x:490,y:397,d:0}];
+var OROPK=[{x:1300,y:350,d:1},{x:1350,y:349},{x:1395,y:351,d:0}],MEDPK=[{x:449,y:1011,d:1},{x:400,y:1014,d:1},{x:306,y:1021,d:1}],
+ // NF3: er vor der Tür, sie vor Bank und Schubkarre; die Plätze berühren sich nicht
+ DOKPK=[{x:449,y:1011,d:1},{x:410,y:1014,d:1},{x:376,y:1018,d:0}],VALPK=[{x:316,y:1014,d:0},{x:262,y:1010,d:0},{x:212,y:1016,d:0}],GRPK=[{x:470,y:397,d:1},{x:425,y:397,d:1},{x:490,y:397,d:0}];
 // Schuss: zum rechten Ende, Blick nach rechts, Pfeil fliegt in die Scheibe (L4.leben 'sortiert' vor der Scheibe), bleibt kurz stecken
 var SCHEIBE=null;function scheibe(){if(SCHEIBE!==null)return SCHEIBE;var b=L4.bilder().filter(function(x){return x.id==='sf3-bowyer-scheibe'})[0];
  SCHEIBE=b?{x:Math.round(b.x+b.w/2),y:Math.round(b.fy-MASS*.62),fy:b.fy}:false;return SCHEIBE}
@@ -371,6 +400,8 @@ function schuss(p,t,start){var S=scheibe();if(!S)return true;if(start){p.schuss=
  if(s.stufe===1&&t-s.t>1.1){s.stufe=2;s.t=t;flug(p,S);return false}
  if(s.stufe===2&&t-s.t>1.2){s.stufe=3;if(R()<.5)blase(p,wahl(['Still got it.','Bullseye. Roughly.','That one’s for the trader.']),3);return false}
  return s.stufe===3&&t-s.t>3.5}
+// NF3: der Doktor übt mit dem Hammer (1.0-Haltung 'hammer'), ab und zu mit einem Satz dazu
+function klopfen(p,t,start){if(start){p.pose='hammer';p.winkt=0;if(R()<.6&&!p.sagt&&!VAL.sagt)rede(p,wahl(TX.doktor.hammer),4);return false}return t>2.5}
 var dt0=0;
 function flug(p,S){var x0=Math.round(p.x+8),y0=Math.round(p.fy-MASS*.7),x1=S.x-4,y1=S.y-2,t0=UHR,id='sf6-pfeil',r={x:Math.min(x0,x1)-26,y:Math.min(y0,y1)-14,w:Math.abs(x1-x0)+30,h:Math.abs(y1-y0)+28};
  FLUG={bis:t0+4.5};L4.leben({id:id,rect:r,fps:30,ebene:'sortiert',fy:S.fy+1,male:function(g){var u=Math.min(1,(UHR-t0)/.35),x=Math.round(x0+(x1-x0)*u),y=Math.round(y0+(y1-y0)*u-Math.sin(u*Math.PI)*6);
@@ -406,16 +437,17 @@ var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
  haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
- wandern(ORO,OROPK,dt,schuss);wandern(MED,MEDPK,dt,null);
+ wandern(ORO,OROPK,dt,schuss);if(NF3){wandern(MED,DOKPK,dt,klopfen);wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
  wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}
  LISTE.forEach(function(p){if(p.sagt&&UHR>p.sagt.bis)blase(p,null);setze(p)});
  if(WAGEN.fig){WAGEN.fig.x=Math.round(WAGEN.x);WAGEN.fig.fy=WAGEN.fig.y=Math.round(WAGEN.fy)}
  // ab und zu ein Satz von Orontes, Medicus, Totengräber (nur wenn sichtbar und still)
- if(R()<dt*.02){var p=wahl([ORO,MED,GRAB]);if(p.an&&!p.akt&&!p.sagt)blase(p,wahl(TX[p.spec.rolle].zeilen),5)}}
+ if(R()<dt*(NF3?.027:.02)){var p=wahl(STEHER);if(p.an&&!p.akt&&!p.sagt){var z=wahl(TX[p.spec.rolle].zeilen);if(!p.spec.blatt)blase(p,z,5);else if(!MED.sagt&&!VAL.sagt)rede(p,z,5)}}}
+var STEHER=NF3?[ORO,MED,GRAB,VAL]:[ORO,MED,GRAB];
 function start(){if(start.ok)return;start.ok=1;bilderKlein();
  if(L4.bilder().some(function(b){return b.id==='ph-chicken-woman'}))L4.entferne('ph-chicken-woman');      // SF0-Bodenzeichen: jetzt fährt sie selbst
- [ORO,MED,GRAB].forEach(function(p,i){var pk=[OROPK,MEDPK,GRPK][i][0];p.x=pk.x;p.fy=pk.y;p.dir=pk.d||0;zeige(p,true);brauche(p)});
+ STEHER.forEach(function(p,i){var pk=[OROPK,NF3?DOKPK:MEDPK,GRPK,VALPK][i][0];p.x=pk.x;p.fy=pk.y;p.dir=pk.d||0;zeige(p,true);brauche(p)});
  zeige(HUHN,true);brauche(HUHN);huhnSchritt();wagenAn(true);
  if(LAN){var l0=LANORT.ludus[0];LAN.x=l0.x;LAN.fy=l0.y;LAN.dir=l0.d;LAN.ort='ludus';LAN.ruhe=4;LAN.t3=0;LAN.blick=0;zeige(LAN,true)}
  if(root.addEventListener)root.addEventListener('ludus4:tap',function(e){if(e.detail&&e.detail.id==='chicken-woman'){e.preventDefault&&e.preventDefault();L4.fokus({x:HUHN.x,y:HUHN.fy-30});tippePerson(HUHN)}})}
@@ -427,7 +459,7 @@ planen();
 // ── Für Werkzeuge und Tests ──
 root.L4NPC={TX:TX,personen:function(){return LISTE},wagen:function(){return WAGEN},modus:function(){return M.modus},
  specs:function(){return LISTE.map(function(p){return p.spec})},
- quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild&&!(NF1&&p.spec.huhn)){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
+ quelle:function(f){QUELLE=f;LISTE.forEach(function(p){if(!p.bild&&!p.spec.blatt&&!(NF1&&p.spec.huhn)){p.frage=0;if(SCHLANGE.indexOf(p)<0)SCHLANGE.push(p)}});LAEUFT=0;weiterHolen()},
  pause:function(an){PAUSE=!!an;if(!PAUSE)planen()},schritt:function(dt){start();schritt(dt)},uhr:function(t){if(t!=null)UHR=t;return UHR},
- nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){[ORO,MED,GRAB].forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
+ nf1:function(){return{an:NF1,malen:NFM,vor:NFV}},nf2:NF2,nf3:NF3,tippe:tippePerson,BLATT:BLATT,nf5:NF5,lanista:function(){return LAN},lanWege:function(){return{orte:LANORT,weg:lanWeg}},lanSchritt:lanSchritt,oroKleid:oroKleid,oroG:oroG,demo:function(){return DEMO},kaufen:kaufen,runde:runde,huhnSchritt:huhnSchritt,ruhe:function(){STEHER.forEach(function(p){p.akt=null;p.ruhe=1e9;p.pose='stehen'})}};
 })(typeof self!=='undefined'?self:this);
