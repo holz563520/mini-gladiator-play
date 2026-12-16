@@ -93,6 +93,20 @@ function ok1(e,nr){var leer={nr:nr,n:'?',t:0,u:'',m:'',w:'',o:'',k:'',s:0,st:1};
 // Ein kaputter Eintrag wird zum grauen Geist, damit niemand nachrutscht; ein unlesbares Buch gibt null (entsteht neu aus der alten Liste)
 function ausStand(d){if(!d||d.format!==FORMAT||!Array.isArray(d.t))return null;var b={format:FORMAT,t:d.t.map(ok1)},F=fans();if(F)return F.pruefe(b,d.f);if(d.f)b.f=d.f;return b}
 
-var P={ETAGE:ETAGE,KAMMER:KAMMER,KAMMERN:KAMMERN,SEITE:SEITE,platz:platz,grabstufe:grabstufe,kampfwert:kampfwert,figur:figur,start:start,eintragen:eintragen,zahl:zahl,eintrag:eintrag,kurz:kurz,tafel:tafel,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand};
+// ── TH6: der Freiwillige aus dem Intro (TOTENHALLE_FAHRPLAN.md). Nie aus dem Kader: ein fremder, schwacher Rekrut ohne Ausrüstung, Aussehen und Name aus einer Zahl (Hauptkern und Weltkern gleich).
+// Befehl totenFreiwilliger <Zahl>: Grom teilt ihn, er bekommt das nächste Grab mit Titel und Inschrift wie in 1.0 und die Marke fw. Genau einmal je Spielstand, ein zweiter Befehl tut nichts.
+var FW_NAMEN=['Titus Brevis','Aulus Nemo','Decimus Minor','Spurius Vacuus','Sextus Tremulus','Quintus Paucus','Numerius Ultimus','Gnaeus Patiens','Servius Tenuis','Lucius Mox'],
+ FW_HAUT=[['#c99872','#8f6043'],['#b9774f','#7d4a30'],['#8a5a3c','#5c3a26'],['#e0b48f','#a77b5a'],['#6e4630','#47291a']],FW_HAAR=['#2b1d14','#4a3424','#6b4a2b','#a5774a','#1b1612','#7d6a55'],FW_TUCH=['#7a6a52','#6b5a44','#8a7d64','#5e5648'];
+function freiwilliger(saat){var s=(saat>>>0)||1,n=function(m){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s%m},b={},st={},h=FW_HAUT[n(FW_HAUT.length)];
+ TEILE.forEach(function(k){b[k]={hp:100,max:100,strength:30,agility:30,robust:30,protection:0,pain:0,bleed:0,grade:0,chronic:0,missing:false,injury:'',wounds:[]}});WERTE.forEach(function(k){st[k]=14+n(12)});
+ return{id:'th-freiwilliger',name:FW_NAMEN[n(FW_NAMEN.length)],age:17+n(5),height:166+n(14),weight:58+n(14),arm:70,leg:88,fat:6+n(8),muscle:20+n(10),armStrength:30,potential:4+n(10),fatigue:0,blood:100,fame:0,
+  traits:[],skills:{},mastery:{},moves:{},stats:st,body:b,scars:[],history:[],role:'Soldat',fights:0,wins:0,losses:0,kills:0,
+  equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:{}},appearance:{skin:h[0],shade:h[1],hair:FW_HAAR[n(FW_HAAR.length)],style:n(6),beard:n(3)?0:1,cloth:FW_TUCH[n(FW_TUCH.length)],voice:n(3)}}}
+function freiwilligerDa(z){var t=lesen(z);for(var i=0;i<t.length;i++)if(t[i].fw)return i;return -1}
+function freiwilligerBefehl(z,w){if(!z.gla||freiwilligerDa(z)>=0)return -1;var g=freiwilliger(w),nr=eintragen(z,{g:g,pid:0,ursache:'Durchtrennung',toeter:'Grom Ironeye',ort:'The Ludus',kampf:'Orientation Day',skulls:0}),e=z.tb.t[nr];
+ e.z=[0,0,0];e.st=1;e.titel='The First Victim';e.spruch='He came. He trembled. He was explained.';e.fw=1;return nr}
+var BEFEHLE={totenFreiwilliger:function(w){return typeof w==='number'&&w===Math.floor(w)&&w>=1&&w<=2147483647}};
+
+var P={ETAGE:ETAGE,KAMMER:KAMMER,KAMMERN:KAMMERN,SEITE:SEITE,platz:platz,grabstufe:grabstufe,kampfwert:kampfwert,figur:figur,start:start,eintragen:eintragen,zahl:zahl,eintrag:eintrag,kurz:kurz,tafel:tafel,daten:daten,abdruck:abdruck,stand:stand,ausStand:ausStand,freiwilliger:freiwilliger,freiwilligerDa:freiwilligerDa,freiwilligerBefehl:freiwilligerBefehl,BEFEHLE:BEFEHLE};
 if(typeof module!=='undefined'&&module.exports)module.exports=P;else root.AT3TOTENBUCH=P;
 })(typeof self!=='undefined'?self:this);

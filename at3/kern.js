@@ -65,6 +65,7 @@ function TOF(){if(root.AT3TOTENFANS)return root.AT3TOTENFANS;if(typeof module!==
 var TOF_ARTEN={totenSchale:1};
 function FUH(){if(root.AT3FUHREN)return root.AT3FUHREN;if(typeof module!=='undefined'&&module.exports)return require('./fuhren.js');if(typeof root.importScripts==='function'){try{root.importScripts('fuhren.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3FUHREN||null}      // MV2: fünf Karren (z.fu), erst mit dem ersten Befehl fuhreLos
 var FUH_ARTEN={fuhreLos:1,fuhreZurueck:1,fuhreMarkt:1};
+var TBF_ARTEN={totenFreiwilliger:1};      // TH6: der Freiwillige aus dem Intro der Halle der Toten (totenbuch.js freiwilligerBefehl), genau einmal je Spielstand
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
@@ -172,7 +173,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[TBF_ARTEN,TOB,'BEFEHLE']];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -208,6 +209,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(STD_ARTEN[b.art]){if(STD())STD().befehl(z,b.art,b.wert)}      // WK1
   else if(TOF_ARTEN[b.art]){if(TOF())TOF().befehl(z,b.art,b.wert)}      // TH8
   else if(FUH_ARTEN[b.art]){if(FUH())FUH().befehl(z,b.art,b.wert)}      // MV2
+  else if(TBF_ARTEN[b.art]){if(TOB())TOB().freiwilligerBefehl(z,b.wert)}      // TH6
   else if(KG_ARTEN[b.art])KGB().befehl(z,b.art,b.wert);      // N12k1c
   else if(FW_ARTEN[b.art])FWB().befehl(z,b.wert);      // B19
   else if(KB_ARTEN[b.art]){if(!z.bau&&BAU())z.bau=BAU().neu();KB().befehl(z,b.art,b.wert,b.nr)}      // N12e1

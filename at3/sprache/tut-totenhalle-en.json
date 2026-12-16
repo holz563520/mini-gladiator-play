@@ -1,0 +1,85 @@
+{
+ "_": "TH6 Das Intro der Halle der Toten (TOTENHALLE_FAHRPLAN.md). ludus/tut/totenhalle.js. {name} ganzer Name, {first} Vorname, {kw}/{kw2} Kampfwert beim Tod/höchster, {k} Kills, {f} Kämpfe, {u} Todesursache, {m} Mörder, alles aus der Karte des Toten. Höchstens 90 Zeichen je Zeile.",
+ "grom": "Grom Ironeye",
+ "skip": "Skip ›",
+ "tippen": "Tap to continue",
+ "titel": "Orientation Day",
+ "s1": [
+  "The Hall of the Dead, boss. Our greatest heroes end up down here.",
+  "And our greatest idiots. Often in one grave. Saves digging.",
+  "The sign over the stairs says “Exit. Not You.” It’s for them. Mostly."
+ ],
+ "s2": [
+  "Smell that? That’s potential.",
+  "Hm.",
+  "Not a single corpse. How am I supposed to explain this place without stock?",
+  "One hole dug, eleven more pegged out. Twelve beds and no guests.",
+  "Right. We need a volunteer."
+ ],
+ "s3": {
+  "hin": "Stand there, son. Next to the hole. Not in it. Not yet.",
+  "frage": "What’s your name?",
+  "name": "{name}, sir.",
+  "gut": "{first}. Short. Fits on a stone.",
+  "leid": "Listen, son. I’m sorry about this.",
+  "was": "About what, sir?",
+  "akte": "Nothing personal, son. I have to show the boss how our filing system works.",
+  "zittern": "Filing…?",
+  "laut": "Shhk.",
+  "fertig": "Filed."
+ },
+ "s4": [
+  "There we are. Looks lived-in already.",
+  "Our first hero. A short career, but a remarkably unsuccessful one."
+ ],
+ "s4alt": [
+  "Oh. You started without me.",
+  "{name}. Your first. He gets grave one, and he’ll never move again."
+ ],
+ "s5": {
+  "auf": "Let’s read his file.",
+  "name": "His name. In case you forgot it. I already have.",
+  "kw": "Power at death: {kw}. A wet sack of flour scores higher.",
+  "kwGleich": "Power at death: {kw}. His best ever. He peaked on the way out.",
+  "kwAb": "{kw} at death, {kw2} at his best. The decline came free of charge.",
+  "null": "Fights, wins, kills: all nothing. He disappointed nobody who expected anything.",
+  "kills": "{k} kills in {f} fights. The crowd remembers. Then the crowd goes home.",
+  "keineKills": "{f} fights, not one kill. Very polite. Very dead.",
+  "u": "Cause of death: “{u}.” Tragic workplace accident.",
+  "uAlt": "Cause of death: “{u}.” In this trade, that counts as natural causes.",
+  "m": "And this is the filthy bastard who did it.",
+  "mWir": "…",
+  "mVerleumdung": "Well, that’s slander.",
+  "mAlt": "Killed by {m}. We don’t send flowers.",
+  "mNiemand": "Killer unknown. Nobody wanted the credit.",
+  "stein": "The bigger the hero, the prettier the grave. Legends get statues.",
+  "steinFw": "This one was lucky we had a stone left.",
+  "steinGut": "This one earned his stone. Don’t get used to it.",
+  "steinBillig": "This one got the house stone. Bulk price."
+ },
+ "s6": {
+  "geist": "I can hear you.",
+  "grom": "They do that. Tap them, they talk. Don’t tap them, they talk anyway."
+ },
+ "s7": [
+  "Every man keeps his spot. Forever. The next one gets this hole.",
+  "When a chamber’s full, we break the next one open. Then we dig deeper.",
+  "We’ve never had to stop."
+ ],
+ "s8": {
+  "fan": "Never met him. Seemed like the thing to do.",
+  "fanAlt": "For {first}. He still owes me two.",
+  "grom1": "People leave money for the dead.",
+  "grom2": "The dead don’t spend much. You do."
+ },
+ "s9": [
+  "Remember one thing, boss.",
+  "Your men will fight. Some will win. Some become bloody legends.",
+  "Sooner or later, they all end up down here.",
+  "Then we find out who gets a statue…",
+  "…and who gets a stone from a drunk smith.",
+  "Right. Enough crying. Work."
+ ],
+ "fan": "A mourner",
+ "ende": "The Hall of the Dead is open. Death is permanent. Filing is forever."
+}

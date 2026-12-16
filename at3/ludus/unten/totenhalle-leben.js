@@ -128,6 +128,7 @@ function kennen(){var T=H(),L=T.eintraege(T.etage()),h=heute();BEKANNT={};L.forE
 function neuPruefen(){var T=H(),L=T.eintraege(T.etage());if(!BEKANNT){kennen();return}
  L.forEach(function(e){if(!BEKANNT[e.nr]&&T.geist(e.nr)&&T.geist(e.nr).b){BEKANNT[e.nr]=1;if(begruesst().indexOf(schluessel(e))<0)WARTEN.push(e)}})}
 function takt(dt){uhr+=dt;if(!K||!H()||!H().offen())return;
+ if(root.L4THINTRO&&root.L4THINTRO.laeuft()){if(GS)ende();return}      // TH6: im Intro reden nur Grom und wer dran ist; Begrüßungen warten bis danach
  if(GS){if(karteOffen()||th4().nr>=0){ende();return}if(uhr>=GS.bis){if(GS.zeilen.length&&GS.i<GS.zeilen.length)zeileWeiter();else ende()}}
  if(uhr>=PRUEF){PRUEF=uhr+1;neuPruefen();tafelPruefen()}
  if(!GS&&WARTEN.length&&ruhig()){var e=WARTEN.shift();if(H().geist(e.nr)&&sichtbar(e.nr,K.kamera()))einzug(e);else WARTEN.unshift(e)}

@@ -120,6 +120,7 @@ function einbauen(e){if(!offen(e.nr))return;var k=kartEl();if(k.querySelector('.
  k.classList.add('thRedet');k.classList.remove('thAkte');var d=D.createElement('div');d.className='thRede';d.innerHTML='<button type="button" class="thNah" aria-label="'+ESC(TX.knopf.nah)+'"><canvas width="320" height="208"></canvas></button><p class="thSatz" aria-live="polite"></p>';var kopf=k.querySelector('.thKopf');k.insertBefore(d,kopf.nextSibling);d.querySelector('.thNah').onclick=erzaehle;
  var kn=k.querySelector('.thKnoepfe');Array.prototype.forEach.call(kn.children,function(b){if(b.textContent===TX.knopf.akte)b.dataset.th4='akte'});var x=D.createElement('button');x.type='button';x.className='knopf klein thEnde';x.textContent=TX.knopf.ende;x.onclick=ende;kn.appendChild(x);k.insertBefore(kn,d.nextSibling);Array.prototype.slice.call(kopf.querySelectorAll('p')).reverse().forEach(function(p){k.insertBefore(p,kn.nextSibling)});k.insertBefore(k.querySelector('.thWerte'),kn.nextSibling);uebersetze(k,e);      // Name oben, dann Gesicht und Satz, Knöpfe, darunter Werte (His record) und Inschrift
 
+ if(root.L4THINTRO&&root.L4THINTRO.laeuft()){k.classList.add('thAkte');return}      // TH6: im Intro erklärt Grom die Karte, der Geist schweigt
  if(neu)AKT={nr:e.nr,e:e,dir:herdrehen(e.nr)};else AKT.e=e;if(!WACHT)WACHT=setInterval(function(){if(AKT&&!offen(AKT.nr))schliessen()},250);
  punkte(e.nr);if(ZAHL.nr===e.nr&&ZAHL.n>=5){ZAHL.n=0;AKT.geschichte={id:'fuenf',anlass:'fuenf',text:TX.fuenf};sprich(TX.fuenf)}else erzaehle()}
 
@@ -134,8 +135,9 @@ function blase(nr,text,sek){if(!BL||!text||!H().geist(nr))return false;BL.pkt=fa
 function punkte(nr){if(!BL||!H().geist(nr))return;rahmen(27,12);BL.pkt=true;setze(nr,27,12,1e9)}
 function blaseZu(){if(!BL)return;var r=BL.rect,K=U.instanz();BL.bis=0;BL.nr=-1;BL.pkt=false;if(r.w){r.x=r.y=-99;r.w=r.h=0;if(K)K.neuZeichnen()}}
 function nacht(){var S=root.AT3SPIEL,t=S&&S.tick;if(!(t>=0))return false;var m=t%12000/12000*24;return m>=20||m<5}
+// TH6: im Intro (L4THINTRO.laeuft) redet nur, wer dran ist: keine kurzen Sprüche, die Karte bleibt still (einbauen)
 function naechsterSpruch(min){WANN=uhr+Math.max(min||0,(nacht()?5:10)+hash('p'+(++SNR))%(nacht()?5:8))}
-function takt(dt){uhr+=dt;if(!BL)return;if(BL.bis&&uhr>BL.bis)blaseZu();if(uhr<WANN||!TX)return;naechsterSpruch();var K=U.instanz(),k=kartEl();if(!K||AKT||BL.bis||k&&!k.hidden)return;var c=K.kamera();if(c.z<.8)return;
+function takt(dt){uhr+=dt;if(!BL)return;if(BL.bis&&uhr>BL.bis)blaseZu();if(uhr<WANN||!TX)return;if(root.L4THINTRO&&root.L4THINTRO.laeuft()){naechsterSpruch(3);return}naechsterSpruch();var K=U.instanz(),k=kartEl();if(!K||AKT||BL.bis||k&&!k.hidden)return;var c=K.kamera();if(c.z<.8)return;
  var T=H(),bw=c.cw/c.z/2-40,bh=c.ch/c.z/2-30,L=T.eintraege(T.etage()).filter(function(e){var s=T.stelle(e.nr);return Math.abs(s.x-c.x)<bw&&Math.abs(s.y-50-c.y)<bh&&T.geist(e.nr)&&T.geist(e.nr).b});if(!L.length)return;var e=L[hash('g'+SNR)%L.length];blase(e.nr,kurzspruch(e,SNR),3.2)}
 
 // ── Anschluss an die Halle ──
