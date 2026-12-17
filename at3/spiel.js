@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='036598b8', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='f8818fb5', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1437,8 +1437,8 @@ function arenaFenster(modus){if(ARENA_OFFEN)return;var q=$('arenaFrage');if(q){q
 // weiter, danach kurzer Ergebnisbericht). Solange die Frage offen ist, steht die Weltuhr. ──
 function arenaSenden(D,erg){ruhmAuf(erg&&erg.auf);      // SB17
  KERN.befehl('arenaErgebnis',{id:D.termin.id,praemie:Math.max(0,erg.praemie|0),gewonnen:erg.gewonnen?1:0,auf:erg.auf||null,
-  spekt:Math.max(0,Math.min(100000,Math.round((+erg.spekt||1)*100))),ruhm:Math.max(0,Math.min(10000,Math.round((+erg.ruhmMul||1)*1000))),angesehen:erg.angesehen===false?0:1,
-  einheiten:erg.einheiten.map(function(u){var td=window.AT3Kampf.tod(erg,u,D.termin.offer);return{key:u.key,g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:td.toeter,waffe:td.waffe,taten:u.taten}})})}      // TH0: Mörder und Waffe fürs Totenbuch
+  spekt:Math.max(0,Math.min(100000,Math.round((+erg.spekt||1)*100))),ruhm:Math.max(0,Math.min(10000,Math.round((+erg.ruhmMul||1)*1000))),angesehen:erg.angesehen===false?0:1,sieger:erg.sieger===0||erg.sieger===1?erg.sieger:-1,
+  einheiten:erg.einheiten.map(function(u){var td=window.AT3Kampf.tod(erg,u,D.termin.offer);return{key:u.key,g:u.g||null,tot:u.tot,unten:u.unten,leben:u.leben,verletzt:u.verletzt,schwer:u.schwer,verletzungen:u.verletzungen,ursache:u.ursache,toeter:td.toeter,waffe:td.waffe,taten:u.taten,kopf:u.kopf?1:0}})})}      // TH0: Mörder und Waffe fürs Totenbuch · MV13a: kopf
 // SB12: „The crowd is seated“ nur, wenn wirklich jemand sitzt (große Arena mit echten Zuschauern); Notausschalter ?sb12=0
 function sb12Leer(A,T){return T&&T.zu===2&&A&&A.bes&&!(A.bes.sitzen>0)&&!/[?&]sb12=0/.test(location.search)?'.leer':''}
 function arenaFrage(){var A=GLAD&&GLAD.arena,T=A&&A.termin;if(!T||ARENA_OFFEN||$('arenaFrage')||$('fremdFrage')||$('turnierFrage'))return;arenaPause();      // N18c5: nie zwei Fragen (fremdFrage)      // N18c4: turnierFrage

@@ -111,7 +111,7 @@ function klick(a,v){var F=UI.F,L=liste(),P=UI.P;if(!F||!L)return;
 function trupp(k){if(AZ()&&AZ().trupp)return AZ().trupp([k])[0];var h=k.her&&k.her.name&&k.her.ortId!=null?k.her:{art:'schule',ortId:0,name:'The Ludus'},b=k.geb&&k.geb.name&&k.geb.ortId!=null?k.geb:{ortId:h.ortId,name:h.name};
  return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}}
 function teams(D){return{blau:[{kaempfer:trupp(D.a),reihe:'front'}],rot:[{kaempfer:trupp(D.b),reihe:'front'}]}}
-function einheit(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):'',taten:u.taten}}
+function einheit(u){return{key:String(u.key),g:u.g||null,tot:!!u.tot,unten:!!u.unten,leben:+u.leben||0,verletzt:!!u.verletzt,schwer:!!u.schwer,verletzungen:Array.isArray(u.verletzungen)?u.verletzungen:[],ursache:typeof u.ursache==='string'?u.ursache.slice(0,120):'',taten:u.taten,kopf:u.kopf?1:0}}      // MV13a: kopf
 function KAN(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
 function ergebnisBefehl(D,erg){var E=(erg&&erg.einheiten)||[],ka=String(D.a.g.id),kb=String(D.b.g.id),s=erg&&erg.sieger;
  return{q:D.q,n:D.n|0,sieger:s===0||s===1?s:-1,einheiten:E.filter(function(u){return(u.team===0&&String(u.key)===ka)||(u.team===1&&String(u.key)===kb)}).slice(0,2).map(function(u){return Object.assign(einheit(u),KAN().tod(erg,u))})}}      // TH0: Mörder und Waffe fürs Totenbuch

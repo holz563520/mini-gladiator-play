@@ -25,6 +25,7 @@ function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.export
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function KA(){return root.AT3Kampf||(typeof module!=='undefined'&&module.exports?require('./kampfanschluss.js'):null)}
 function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
+function KPF(){return root.AT3KOEPFE||(typeof module!=='undefined'&&module.exports?require('./koepfe.js'):null)}      // MV13a: Köpfe sammeln, im Weltkern lädt es kern.js mit den Gladiatoren
 function ATT(){return root.AT3ATT||(typeof module!=='undefined'&&module.exports?require('./attraktion.js'):null)}
 function BES(){return root.AT3BES||(typeof module!=='undefined'&&module.exports?require('./besucher.js'):null)}
 // N12k4c2: Arena Baths im Park → Gladiatoren nach dem Kampf ins Bad (bad-betrieb.js erholen); nur geladen, wenn ein fertiges Bad steht
@@ -94,7 +95,7 @@ var ARTEN={
  arenaSetzen:function(w){return !!w&&ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&(w.typ===undefined||(typeof w.typ==='string'&&ATT().ANLAGEN.hasOwnProperty(w.typ)))},      // AR4: typ = Art der Anlage (ohne: wie bisher)
  arenaHaus:function(w){return !!w&&(w.art==='ein'||w.art==='aus')&&ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)},
  arenaErgebnis:function(w){return !!w&&typeof w.id==='string'&&w.id.length<=40&&ganz(w.praemie,0,MAX_GOLD)&&ganz(w.gewonnen,0,2)&&
-  (w.spekt===undefined||ganz(w.spekt,0,100000))&&(w.ruhm===undefined||ganz(w.ruhm,0,10000))&&(w.angesehen===undefined||ganz(w.angesehen,0,1))&&
+  (w.spekt===undefined||ganz(w.spekt,0,100000))&&(w.ruhm===undefined||ganz(w.ruhm,0,10000))&&(w.angesehen===undefined||ganz(w.angesehen,0,1))&&(w.sieger===undefined||ganz(w.sieger,-1,2))&&
   (w.auf===null||(!!w.auf&&typeof w.auf==='object'&&!Array.isArray(w.auf)))&&Array.isArray(w.einheiten)&&w.einheiten.length<=128&&
   w.einheiten.every(function(e){return !!e&&typeof e.key==='string'&&(e.g===null||istG(e.g))})}};
 function melde(a,m){a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
@@ -115,6 +116,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   var erg={auftrag:t.id,sieger:w.gewonnen,zeit:0,einheiten:w.einheiten.map(function(e){return{key:e.key,g:VZM()&&k[e.key]?VZM().zurueck(z,k[e.key],e.g):e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,verletzt:!!e.verletzt,schwer:!!e.schwer,
    verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:typeof e.ursache==='string'?e.ursache:''}})};
   if(!KA().zurueckschreiben(r.buch,{id:t.id,ch:{w:w.einheiten,tag:d,kampf:t.label,skulls:t.skulls,sieg:w.gewonnen===1}},erg,k))return;
+  if(KPF())KPF().kampf(z,{id:t.id,ort:'The Arena',kampf:t.label,skulls:t.skulls,sieger:w.sieger===undefined?w.gewonnen===1?0:1:w.sieger,e:w.einheiten,leute:t.ids.map(function(id){return{pid:id,r:a.per[id]}}),gegner:kopfGegner(t)});      // MV13a: vor folgen, solange die Toten noch da sind
   var ks=Object.keys(r.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete r.buch.erledigt[x]});
   var zu=zuschauer(t.skulls,w.spekt,w.ruhm),tk=zu*TICKET,bo=-1,ohne=0;
   if(r.gross&&AN2){var B=r.bes&&r.bes.id===t.id?r.bes:null;zu=B?BES().ende(z,r):0;bo=bonus(zu,w.spekt,w.ruhm);ohne=!B||B.ohne?1:0;tk=B?B.tk:0}      // AR2a: Tickets schon beim Einlass gezahlt, dazu der Bonus
@@ -122,6 +124,8 @@ function befehl(z,art,w){var a=z.gla;if(!a||!a.platz)return;var r=a.ar||(a.ar=ne
   if(w.auf)r.auf=JSON.parse(JSON.stringify(w.auf));
   frei(z,t.ids);var tote=folgen(z,a,r,t,w);var BDE=badErh(z);if(BDE)BDE.erholen(z,t.ids);if(VZM())VZM().ende(z,t);      // N15e4c: Entzug nach dem Mutmacher      // N12k4c2: Überlebende ins Bad (bad-betrieb.js)
   r.termin=null;r.letzt={id:t.id,label:t.label,skulls:t.skulls,ort:t.ort,gewonnen:w.gewonnen,praemie:w.praemie,zuschauer:zu,tickets:tk,tote:tote,angesehen:w.angesehen===0?0:1,tag:d};if(bo>=0){r.letzt.bonus=bo;r.letzt.ohne=ohne}melde(a,{tick:z.tick,arena:1,ok:1,ende:t.id});return}}
+// MV13a: die Menschen im Angebot, mit Herkunft (kampffenster.js) und Titel aus der Art des Angebots (1.0 A.KINDS)
+function kopfGegner(t){var T={champion:'champion',duo:'veteran'}[t.offer.kind]||'';return t.offer.enemy.filter(function(u){return u&&u.g&&(!u.kind||u.kind==='human')}).map(function(u,i){return{key:String(u.key),g:u.g,her:u.g.at3Herkunft||t.ort,titel:t.offer.kind==='anfuehrer'&&u.key==='e0'?'leader':T}})}
 // ── AR1b: große Arena setzen und Häuschen ──
 function grosse(z,a,r,art,w){var m={tick:z.tick,arena:1,art:art};
  if(!r.gross){m.ok=0;m.grund='small_arena';melde(a,m);return}

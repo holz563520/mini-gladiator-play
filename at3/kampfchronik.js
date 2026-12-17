@@ -34,12 +34,15 @@ function an(M){if(!M||M.at3Chronik||!B||aus())return;M.at3Chronik=true;
  huelle('noteInjury',function(g,id,text,name){var p=name&&g.body&&g.body[id];if(p&&p.missing&&id!=='head'&&id!=='neck')merke(M,'glied',g,name)});
  huelle('worldHarm',function(v,k,art){var b=M.s.battle;if(art!=='down'||!b||!v||!k||k===v)return;var h=heft(M,b),e=h.unten[v.id]={};e[k.id]={sek:b.time,waffe:h.sorte[v.lastDamageWeaponId]||hand(M,k)}});
  huelle('worldDeath',function(v){var b=M.s.battle;if(b&&v)heft(M,b).zeit[v.id]=b.time})}
+// MV13a (koepfe.js): kopf:1 an jeder Einheit, deren Kopf wirklich ab ist, auch wenn er erst nach dem Tod fiel. Gilt auch bei ?th2=0
+function koepfe(b,einheiten){if(!b||!b.actors)return;var A={};b.actors.forEach(function(a){A[String(a.unitKey)]=a});einheiten.forEach(function(u){if(!u.tot||u.art&&u.art!=='human')return;var v=A[String(u.key)],k=v&&v.g&&v.g.body&&v.g.body.head;
+ if(/Enthauptung|behead|decapit/i.test(String(u.ursache||''))||k&&k.missing)u.kopf=1})}
 // Todesart aus dem Text von 1.0 (die Ursachen bleiben auch im englischen Kampffenster deutsch, der Vorsicht halber beides) und dem Zustand des Körpers
 function todesart(v,c){var g=v.g||{},k=g.body&&g.body.head;c=String(c||g.cause||'');
  if(/Durchtrennung|in half|bisect/i.test(c)||g.bisected)return 'geteilt';if(/Enthauptung|behead|decapit/i.test(c)||k&&k.missing)return 'kopf';
  if(/Halsschnitt|Kehl|throat|Neck bitten/i.test(c))return 'kehle';if(/Blutung|verblutet|Wunden verendet|\bbled\b|bleeding|blood loss/i.test(c))return 'verblutet';
  if(/Sch(ä|ä)del|Kopftreffer|skull|Head (crushed|stamped)/i.test(c))return 'schaedel';return 'kill'}
-function eintragen(M,b,einheiten){var T=root.AT3TOETER||(typeof module!=='undefined'&&module.exports?require('./kampftoeter.js'):null);if(!M||!M.at3Chronik||!b||!T)return einheiten;
+function eintragen(M,b,einheiten){koepfe(b,einheiten);var T=root.AT3TOETER||(typeof module!=='undefined'&&module.exports?require('./kampftoeter.js'):null);if(!M||!M.at3Chronik||!b||!T)return einheiten;
  var h=heft(M,b),U={},A={},nach={},to={};einheiten.forEach(function(u){U[String(u.key)]=u;u.taten=[]});b.actors.forEach(function(a){A[a.id]=a;nach[String(a.unitKey)]=a});
  T.eintragen(M,b,einheiten.map(function(u){return to[String(u.key)]={key:u.key,tot:u.tot}}));      // dieselbe Regel wie WS4, auf Kopien: die Waffen zählen dadurch nicht anders
  function rein(k,u,art,e,tot){var t={art:art,opfer:String(u.name||'?').slice(0,MAX_N),waffe:String(e.waffe||'').slice(0,24),sek:Math.max(0,Math.round((e.sek||0)-(b.startTime||0))),tot:tot};if(u.art&&u.art!=='human')t.wer=String(u.art).slice(0,12);k.taten.push(t)}

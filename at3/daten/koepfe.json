@@ -1,0 +1,12 @@
+{
+ "format": "at3-koepfe",
+ "hinweis": "MV13a (17.12.2026): Was ein Schrumpfkopf wert ist und wer ihn kauft (koepfe.js). Alle Zahlen sind Vorschläge (Regel 11). grund = Gold aus dem Kampfwert: gold × (Kampfwert / bei) hoch hoch, mindestens min. Dazu kommen Aufschläge als Anteil vom Grundwert: sieg je Sieg, höchstens siegMax; titel = höchster Titel des Toten; turnier je gewonnenem Turnier, höchstens turnierMax; gegner = Rang dessen, der ihn geköpft hat (Grabstufe 3 bis 5 aus totenbuch.js). trocken = Spieltage an der Leine bis zum Verkauf. kunden = so viele von hundert Besuchern dieser Art wollen einen Kopf. log = so viele Verkäufe merkt sich das Protokoll.",
+ "grund": {"gold": 2500, "bei": 190, "hoch": 2.55, "min": 2},
+ "sieg": 0.02, "siegMax": 0.6,
+ "titel": {"veteran": 0.1, "leader": 0.2, "champion": 0.5, "legend": 0.8},
+ "turnier": 0.15, "turnierMax": 0.45,
+ "gegner": {"3": 0.1, "4": 0.25, "5": 0.4},
+ "trocken": 3,
+ "kunden": {"sammler": 50, "witwe": 25, "soeldner": 20, "schule": 15, "ehemann": 10, "bauer": 8, "lump": 0},
+ "log": 60
+}

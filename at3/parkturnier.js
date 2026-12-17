@@ -24,6 +24,7 @@ function GLA(){return lade('AT3GLAD','gladiatoren.js')}
 function PR(){return lade('AT3PARKREISE','parkreise.js')}
 function PRK(){return lade('AT3PARKS','parks.js')}
 function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
+function KPF(){return root.AT3KOEPFE||(typeof module!=='undefined'&&module.exports?require('./koepfe.js'):null)}      // MV13a: Köpfe sammeln, im Weltkern lädt es kern.js mit den Gladiatoren
 function G(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function txt(s,n){return typeof s==='string'&&s.length<=n}
 function istG(g){return !!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.name==='string'&&!!g.stats&&typeof g.stats==='object'}
@@ -94,6 +95,7 @@ function befehl(z,art,w){if(AUS||!z.prk||!PR())return;var P=z.prk,N=P.n.length,T
   var erg={auftrag:t.q+'#'+t.n,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
   if(!KA().zurueckschreiben(T.buch,{id:erg.auftrag,ch:{w:w.einheiten,tag:tagVon(z.tick),kampf:'Tournament at '+pName(park(z,t.gast)),skulls:0,sieg:function(key){return w.sieger>=0&&ab[key]===(w.sieger===1?B:A)}}},erg,k))return;
+  if(KPF())KPF().kampf(z,{id:erg.auftrag,ort:pName(park(z,t.gast)),kampf:'Tournament at '+pName(park(z,t.gast)),skulls:0,sieger:w.sieger,e:w.einheiten,leute:[A,B].map(function(x){return{pid:x.id,r:rec(z,x)}})});      // MV13a: beide sind eigene Leute
   var ks=Object.keys(T.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete T.buch.erledigt[x]});
   var a=z.gla,Pe=PERS(),hal=a&&a.ar&&a.ar.gef,gp=park(z,t.gast);
   erg.einheiten.forEach(function(e){var x=ab[e.key],r=k[e.key];if(!x||!r||x.tot)return;var zs=r.zustand||{};r.gv=(r.gv|0)+1;

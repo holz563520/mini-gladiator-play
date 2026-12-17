@@ -20,6 +20,7 @@ function PERS(){return root.AT3PERS||(typeof module!=='undefined'&&module.export
 function BAU(){return root.AT3BAU||(typeof module!=='undefined'&&module.exports?require('./bau.js'):null)}
 function KA(){return lade('AT3Kampf','kampfanschluss.js')}
 function TOB(){return root.AT3TOTENBUCH||(typeof module!=='undefined'&&module.exports?require('./totenbuch.js'):null)}      // TH0: Totenbuch, im Weltkern lädt es kern.js mit den Gladiatoren
+function KPF(){return root.AT3KOEPFE||(typeof module!=='undefined'&&module.exports?require('./koepfe.js'):null)}      // MV13a: Köpfe sammeln, im Weltkern lädt es kern.js mit den Gladiatoren
 function WAF(){return root.AT3WAFFEN||(typeof module!=='undefined'&&module.exports?require('./waffen.js'):null)}      // WS4
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function PR(){return lade('AT3PARKREISE','parkreise.js')}
@@ -67,12 +68,18 @@ function lebt(z,t){var P=PR();return !!P&&P.lebt(z,t)}
 function folgen(z,t,f){if(t.ri<0)return;if(lebt(z,t)){var g=z.rei;if(((g.info[t.ri]>>2)&3)>=2)t[f]=g.an[t.ri]+t.m2;return}t.ri=-1;t.rk=0;t.ep=0}
 function los(z,ids){var P=PERS(),g=z.per;if(!g)return;ids.forEach(function(id){var c=P.finde(g,id);if(c&&c.auf===A_FORT)P.los(g,c)})}
 
+// MV13a: Köpfe beider Seiten. Nur Stadtgladiatoren, die laut gtot gestorben sind und heute im Kader standen; die Ortskennung wird wie bei allen anderen die der Weltkarte
+function kopfKampf(z,a,F,t,w){var K=KPF();if(!K)return;var L=kaderNr(t.k,F.tot[String(t.k)]),O=z.wg&&z.wg.ans&&z.wg.ans.orte,her={ortId:O&&t.k<O.length?O[t.k]&0xFFFFFF:0,name:t.ort},da={};
+ K.kampf(z,{id:t.q,ort:t.ort,kampf:'Town Arena of '+t.ort,skulls:0,sieger:w.sieger,e:w.einheiten,leute:t.ids.map(function(id){return{pid:id,r:a.per[id]}}),
+  gegner:(w.koepfe||[]).filter(function(e){var m=/^f:(\d+)$/.exec(e.key),v=m?+m[1]:-1,ok=L.indexOf(v)>=0&&w.gtot.indexOf(v)>=0&&!da[v];da[v]=1;return ok}).map(function(e){return{key:e.key,g:e.g,e:Object.assign({},e,{tot:true,kopf:1}),her:her}})})}
+
 // ── Befehle ──
 var ARTEN={
  fremdKampf:function(w){return !AUS&&!!w&&txt(w.q,40)&&!!w.q&&ganz(w.k,0,16777215)&&txt(w.ort,80)&&ganz(w.gr,5,7)&&ganz(w.x,0,WX-1)&&ganz(w.y,0,1e9)&&
   Array.isArray(w.ids)&&w.ids.length>=1&&w.ids.length<=MAXT&&w.ids.every(function(i,j){return ganz(i,1,M31)&&w.ids.indexOf(i)===j})&&ganz(w.seed,0,4294967295)},
  fremdErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&ganz(w.sieger,-1,2)&&Array.isArray(w.einheiten)&&w.einheiten.length<=MAXT&&KA().killsOk(w.wk)&&
-  w.einheiten.every(function(e){return !!e&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&Array.isArray(w.gtot)&&w.gtot.length<=KADER&&w.gtot.every(function(v){return ganz(v,0,4095)})}};
+  w.einheiten.every(function(e){return !!e&&txt(e.key,40)&&(e.g===null||istG(e.g))})&&Array.isArray(w.gtot)&&w.gtot.length<=KADER&&w.gtot.every(function(v){return ganz(v,0,4095)})&&
+  (w.koepfe===undefined||Array.isArray(w.koepfe)&&w.koepfe.length<=KADER&&w.koepfe.every(function(e){return !!e&&txt(e.key,40)&&istG(e.g)}))}};      // MV13a: geköpfte Stadtgladiatoren mit allen Daten
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||(a.fa=neu()),P=PERS();
  if(art==='fremdKampf'){
   if(F.zug.length>=MAXZ){melde(a,{tick:z.tick,ok:0,grund:'busy',q:w.q});return}
@@ -86,6 +93,7 @@ function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var F=a.fa||(a.
   var erg={auftrag:t2.q,sieger:w.sieger,zeit:0,einheiten:w.einheiten.filter(function(e){return k[e.key]}).map(function(e){return{key:e.key,g:e.g,tot:!!e.tot,unten:!!e.unten,leben:+e.leben||0,
    verletzt:!!e.verletzt,schwer:!!e.schwer,verletzungen:Array.isArray(e.verletzungen)?e.verletzungen:[],ursache:txt(e.ursache,120)?e.ursache:''}})};
   if(!KA().zurueckschreiben(F.buch,{id:t2.q,ch:{w:w.einheiten,tag:tagVon(z.tick),kampf:'Town Arena of '+t2.ort,skulls:0,sieg:w.sieger===0}},erg,k))return;
+  kopfKampf(z,a,F,t2,w);      // MV13a: vor dem Streichen der Toten
   var ks=Object.keys(F.buch.erledigt);if(ks.length>BUCH)ks.slice(0,ks.length-BUCH).forEach(function(x){delete F.buch.erledigt[x]});
   var wb=WAF()?WAF().ausErgebnis(z,t2.ids,w,{ort:t2.ort}):null;      // WS4: Kills, Träger und Kämpfe je Stück, vor dem Streichen der Toten
   var tote=[],r=a.ar;t2.ids.slice().forEach(function(id){var p=a.per[id];if(!p||!p.g)return;var zs=p.zustand||{};p.gv=(p.gv|0)+1;

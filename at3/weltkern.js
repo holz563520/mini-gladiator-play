@@ -67,7 +67,9 @@ var smiLetzt='';function smiSenden(){var S=self.AT3SCHMIED,m=z.smi&&S?S.meld(z):
 var stdLetzt='';function stdSenden(){var S=self.AT3STAND,m=z.wv&&S?S.meld(z):null,k=m?m.z+':'+m.n:'';if(k===stdLetzt)return;stdLetzt=k;self.postMessage({art:'waffenstand',meld:m})}
 // MV2: Fuhren (fuhren.js), Meldung nur bei einer Änderung
 var fuLetzt='';function fuSenden(){var S=self.AT3FUHREN,m=z.fu&&S?S.meld(z):null,k=m?String(m.z):'';if(k===fuLetzt)return;fuLetzt=k;self.postMessage({art:'fuhren',meld:m})}
-var glaLetzt='';function glaSenden(){smiSenden();stdSenden();fuSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
+// MV13a: Köpfe (koepfe.js), Meldung nur bei einer Änderung
+var kpfLetzt='';function kpfSenden(){var S=self.AT3KOEPFE,m=z.kpf&&S?S.meld(z):null,k=m&&(m.v||m.n)?m.v+':'+m.n:'';if(k===kpfLetzt)return;kpfLetzt=k;self.postMessage({art:'koepfe',meld:m})}
+var glaLetzt='';function glaSenden(){smiSenden();stdSenden();fuSenden();kpfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
  self.postMessage({art:'gladiatoren',meld:self.AT3GLAD.meld(z)})}
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
@@ -171,7 +173,8 @@ function berichtSchritt(){if(TBR_AUS||!z.gla||!z.gla.platz||z.tick%100)return;tr
 // MV1: Reisende zum Markt (marktreise.js). Die Weltuhr wartet einmal, bis ihre Daten geladen sind (wie auf einen langsamen Helfer), damit gleiche Welt immer Gleiches rechnet
 function mrBereit(){if(!z.wv||!z.rei)return true;if(!self.AT3MARKTREISE)try{importScripts('marktreise.js'+self.location.search)}catch(e){}return !self.AT3MARKTREISE||self.AT3MARKTREISE.vorab(z,owWach)}
 function fuBereit(){return !z.fu||!self.AT3FUHREN||self.AT3FUHREN.vorab(z,owWach)}      // MV2: ebenso für die Karren
-function einTick(){anw();version();if(!bereit()||!mrBereit()||!fuBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
+function kpfBereit(){return !z.kpf||!self.AT3KOEPFE||self.AT3KOEPFE.vorab(z,owWach)}      // MV13a: ebenso für die Köpfe
+function einTick(){anw();version();if(!bereit()||!mrBereit()||!fuBereit()||!kpfBereit()){if(!wartet){wartet=true;warteAb=performance.now();warteMal++}return false}if(wartet)warteMs+=performance.now()-warteAb;wartet=false;
  var t=performance.now(),neu=K.schritt(z,V.nimm);version();for(var i=0;i<neu.length;i++){V.auf(neu[i]);if(!OW_AUS&&neu[i].art in OW_ARTEN)ow().vormerken(z,neu[i])}   // N7a4a2: Fenster gleich bestellen
  if(!OW_AUS&&z.war&&z.wg&&z.wg.ans)ow().vorab(z);
  trbSchritt();berichtSchritt();
@@ -295,6 +298,7 @@ self.onmessage=function(e){var d=e.data;
  else if(d.art==='marktBesucher')self.postMessage({art:'marktBesucher',id:d.id,tick:z?z.tick:0,besucher:z&&z.mr&&self.AT3MARKTREISE?self.AT3MARKTREISE.marktBesucher(z):[]});      // MV1
  else if(d.art==='fuhren'){var F2=self.AT3FUHREN;self.postMessage({art:'fuhrenAntwort',id:d.id,tick:z?z.tick:0,fuhren:F2&&z?F2.fuhren(z):null})}      // MV2: fünf Karren
  else if(d.art==='fuhrZiele'){var zeigZ=function(L){var F3=self.AT3FUHREN;self.postMessage({art:'fuhrZiele',id:d.id,ziele:L&&F3?F3.ziele(z):[],grenzen:F3?F3.grenzen():null})};try{if(!self.AT3FUHREN)importScripts('fuhren.js'+self.location.search);self.AT3FUHREN.laden().then(function(){zeigZ(!!(z&&z.gla&&z.gla.platz))},function(){zeigZ(false)})}catch(x){zeigZ(false)}}      // MV2: wohin ein Karren fahren kann
+ else if(d.art==='koepfeFrage'){var KP=self.AT3KOEPFE,zeigK=function(){self.postMessage({art:'koepfeAntwort',id:d.id,tick:z?z.tick:0,koepfe:KP&&z&&d.kopf==null?KP.koepfe(z):[],kopf:KP&&z&&d.kopf!=null?KP.kopf(z,d.kopf):null})};if(KP&&z&&z.kpf&&!KP.AUS)KP.laden().then(zeigK,zeigK);else zeigK()}      // MV13a: alle Köpfe oder die Karte eines Kriegers
  else if(d.art==='waffenstandDaten')self.postMessage({art:'waffenstandDaten',id:d.id,daten:z&&z.wv&&self.AT3STAND?self.AT3STAND.daten(z,d.o||{}):null});      // WK1: Ware, Kunden, Protokoll
  else if(d.art==='schmiedDaten')self.postMessage({art:'schmiedDaten',id:d.id,daten:z&&z.smi&&self.AT3SCHMIED?self.AT3SCHMIED.daten(z):null});      // WS2: Auslage, Können, Rezepte
  else if(d.art==='berichtDaten'){var tbd=null;try{tbd=z&&!TBR_AUS?berichtLaden().daten(z):null}catch(x){tbd=null}self.postMessage({art:'berichtDaten',id:d.id,daten:tbd})}      // LB2: Anschlagtafel, nur auf Nachfrage
