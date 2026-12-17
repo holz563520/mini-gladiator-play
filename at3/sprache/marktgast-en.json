@@ -12,6 +12,7 @@
  "lage.kommt": "Coming up the road to the stall.",
  "lage.schaut": "At the stall. Looking, touching, sighing.",
  "lage.zahlt": "Paying. Slowly, in case the price changes its mind.",
+ "lage.handel": "The sign said {s}. Paid {g} gold: {was}.", "lage.geplatzt": "Haggled. The sign said {s}. Left insulted.",
  "lage.kauft": "Bought for {g} gold: {was}.",
  "lage.nichts": "Found nothing. Will tell everyone.",
  "lage.geht": "Leaving the square.",

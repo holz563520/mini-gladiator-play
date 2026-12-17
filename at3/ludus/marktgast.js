@@ -20,9 +20,9 @@ function stamm(p,heute){var L=(p&&p.gekauft||[]).filter(function(g){return g.tag
 function einkauf(p,heute){var L=(p&&p.gekauft||[]).filter(function(g){return g.tag>=heute});return{L:L,gold:L.reduce(function(s,g){return s+(g.gold|0)},0)}}
 // Lage als [Textschlüssel, Werte]. b = Eintrag aus marktBesucher (oder null), f = {st, k} aus kunden.js (oder null), was(Stücke) → Text
 function lage(b,f,tick,was){var k=f&&f.k;
- if(f&&f.st!=='weg'&&f.st!=='draussen'){if(f.hat)return['lage.kauft',{g:k.gold,was:was(k.kauft)}];if(f.st==='zahlt')return['lage.zahlt'];if(k.kam===1&&!k.kauft.length)return['lage.nichts'];
+ if(f&&f.st!=='weg'&&f.st!=='draussen'){var hd=k.handel;if(f.hat)return hd?['lage.handel',{s:hd.schild,g:k.gold,was:was(k.kauft)}]:['lage.kauft',{g:k.gold,was:was(k.kauft)}];if(f.st==='zahlt')return['lage.zahlt'];if(k.kam===1&&!k.kauft.length&&(!hd||f.st==='geht'))return hd?['lage.geplatzt',{s:hd.schild}]:['lage.nichts'];      /* MV12 */
   return[f.st==='kommt'?'lage.kommt':f.st==='geht'?'lage.geht':'lage.schaut']}
- if(k&&k.kam===1)return k.kauft.length?['lage.kauft',{g:k.gold,was:was(k.kauft)}]:['lage.nichts'];
+ if(k&&k.kam===1)return k.handel?k.kauft.length?['lage.handel',{s:k.handel.schild,g:k.gold,was:was(k.kauft)}]:['lage.geplatzt',{s:k.handel.schild}]:k.kauft.length?['lage.kauft',{g:k.gold,was:was(k.kauft)}]:['lage.nichts'];
  if(!b)return['lage.daheim'];if(b.stand===2)return['lage.fort'];if(b.stand===0)return['weg.hin'];
  var h=Math.round((b.ab-tick)/STUNDE);return h<1?['lage.platz0']:['lage.platz',{h:h}]}
 function hash(s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);return h>>>0}

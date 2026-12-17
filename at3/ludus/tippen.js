@@ -118,21 +118,22 @@ L4.treffer=function(x,y){var t=trefferAlt(x,y);if(!SPERRE||!t)return t;var id=t.
  setTimeout(function(){karteText(tx('gesperrt','Not now.'))},0);return null};
 L4.sperre=function(ids){SPERRE=ids&&ids.length?new Set(ids):null;return SPERRE?Array.from(SPERRE):null};
 
+// MV12: opt.breit = Zeilenbreite, opt.bei = Stelle der Spitze von links (0 bis 1, sonst Mitte), damit zwei Leute nebeneinander reden können
 // ── Sprechblasen am Anker (L4.zeige): einmal vorgezeichnet je Aufruf, gezeichnet als stilles Leben (2 Bilder je Sekunde) über allem ──
 var BLASEN={},bn=0;
-function blaseBacken(text){var S2=3,c=L4._leinwand?L4._leinwand(10,10):D.createElement('canvas'),g=c.getContext('2d'),F=11;g.font=(F*S2)+'px "AT3 Text",monospace';
- var w=String(text).split(/\s+/),zl=[''];for(var k=0;k<w.length;k++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w[k]:w[k];if(g.measureText(v).width>190*S2&&zl[zl.length-1])zl.push(w[k]);else zl[zl.length-1]=v}
+function blaseBacken(text,breit,bei){var S2=3,c=L4._leinwand?L4._leinwand(10,10):D.createElement('canvas'),g=c.getContext('2d'),F=11;g.font=(F*S2)+'px "AT3 Text",monospace';
+ var w=String(text).split(/\s+/),zl=[''];for(var k=0;k<w.length;k++){var v=zl[zl.length-1]?zl[zl.length-1]+' '+w[k]:w[k];if(g.measureText(v).width>(breit||190)*S2&&zl[zl.length-1])zl.push(w[k]);else zl[zl.length-1]=v}
  zl=zl.slice(0,5);var mx=0;for(k=0;k<zl.length;k++)mx=Math.max(mx,g.measureText(zl[k]).width);
  var bw=Math.ceil(mx/S2)+14,bh=zl.length*(F+2)+10,sp=7;c.width=bw*S2;c.height=(bh+sp)*S2;g=c.getContext('2d');g.imageSmoothingEnabled=false;
  g.fillStyle='#3a2616';g.fillRect(S2,0,(bw-2)*S2,bh*S2);g.fillRect(0,S2,bw*S2,(bh-2)*S2);g.fillStyle='#f3e2b8';g.fillRect(2*S2,S2,(bw-4)*S2,(bh-2)*S2);g.fillRect(S2,2*S2,(bw-2)*S2,(bh-4)*S2);
- var tx2=Math.round(bw/2);for(var s=0;s<sp;s++){var hb=Math.max(1,sp-s-1);g.fillStyle='#3a2616';g.fillRect((tx2-hb-1)*S2,(bh-1+s)*S2,(2*hb+2)*S2,S2);if(hb>1){g.fillStyle='#f3e2b8';g.fillRect((tx2-hb+1)*S2,(bh-1+s)*S2,(2*hb-2)*S2,S2)}}
+ var tx2=bei==null?Math.round(bw/2):Math.max(sp+3,Math.min(bw-sp-3,Math.round(bw*bei)));for(var s=0;s<sp;s++){var hb=Math.max(1,sp-s-1);g.fillStyle='#3a2616';g.fillRect((tx2-hb-1)*S2,(bh-1+s)*S2,(2*hb+2)*S2,S2);if(hb>1){g.fillStyle='#f3e2b8';g.fillRect((tx2-hb+1)*S2,(bh-1+s)*S2,(2*hb-2)*S2,S2)}}
  g.fillStyle='#2a1a10';g.font=(F*S2)+'px "AT3 Text",monospace';g.textBaseline='top';g.textAlign='left';for(k=0;k<zl.length;k++)g.fillText(zl[k],7*S2,(5+k*(F+2))*S2);
- return{c:c,w:bw,h:bh+sp}}
+ return{c:c,w:bw,h:bh+sp,tx:tx2}}
 L4.zeige=function(wo,text,opt){opt=opt||{};
  if(wo==null){Object.keys(BLASEN).forEach(function(k){L4.entferne(BLASEN[k].lid);clearTimeout(BLASEN[k].uhr)});BLASEN={};return true}
  var key=typeof wo==='string'?wo:'p'+Math.round(wo.x)+','+Math.round(wo.y),alt=BLASEN[key];if(alt){L4.entferne(alt.lid);clearTimeout(alt.uhr);delete BLASEN[key]}
  if(!text)return true;var a=typeof wo==='string'?L4.anker(wo):wo;if(!a)return false;
- var B=blaseBacken(text),x=Math.max(2,Math.min(L4.W-B.w-2,Math.round(a.x-B.w/2))),y=Math.max(2,Math.round(a.y-B.h)),r={x:x,y:y,w:B.w,h:B.h},lid='sf8-blase-'+(bn++);
+ var B=blaseBacken(text,opt.breit,opt.bei),x=Math.max(2,Math.min(L4.W-B.w-2,Math.round(a.x-(opt.bei==null?B.w/2:B.tx)))),y=Math.max(2,Math.round(a.y-B.h)),r={x:x,y:y,w:B.w,h:B.h},lid='sf8-blase-'+(bn++);
  L4.leben({id:lid,rect:r,ebene:'oben',fps:2,male:function(g){g.drawImage(B.c,r.x,r.y,r.w,r.h)}});stat.blasen++;
  var o={lid:lid,rect:r,text:text,uhr:0};BLASEN[key]=o;if(opt.ms>0)o.uhr=setTimeout(function(){if(BLASEN[key]===o){L4.entferne(lid);delete BLASEN[key]}},opt.ms);
  if(opt.fokus)L4.fokus(typeof wo==='string'?wo:wo,opt.zoom);return true};

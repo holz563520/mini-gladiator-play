@@ -1,0 +1,54 @@
+{
+ "_info": "MV12 (MARKT_FAHRPLAN.md): englische Gesprächszeilen fürs Feilschen (at3/ludus/feilschszene.js). Vorschläge (Regel 11). {g} = genannter Preis, {G} = groß am Satzanfang, {s} = Schildpreis. Regeln: Der letzte genannte Preis ist der gebuchte, darum stehen in schluss.*, danach.* und masche.* keine Zahlen und {s} nie im letzten Gebot (k.ende, h.ende*, schlecht.ende, traum.ende). masche.* sind Paare: Kunde, Antwort des Händlers. Die Leute haben kein Geschlecht, darum nirgends he oder she über einen Kunden.",
+ "k.auf.bauer": ["“{G}. I counted it twice. It took all morning.”", "“{G}. That’s a whole goat, that is.”", "“I have {g}. And a turnip.”", "“{G}. The cow says no more than that.”"],
+ "k.auf.soeldner": ["“{G}. It’s bent.”", "“{G}. There’s still blood on it.”", "“{G}. I’ve been stabbed with better.”", "“I’ll give you {g}. And I won’t test it on you.”"],
+ "k.auf.ehemann": ["“{G}? In small coins? No names?”", "“{G}. Quickly. And I was never here.”", "“Would {g} do? It’s the housekeeping money.”", "“{G}. If anyone asks, it’s a cheese knife.”"],
+ "k.auf.witwe": ["“{G}. It’s all that’s left. Like him.”", "“{G}. He died in this, you know.”", "“{G}. The funeral was expensive. And early.”", "“I can spare {g}. I’m in mourning.”"],
+ "k.auf.schule": ["“{G}. School discount.”", "“{G}. The pupils won’t live to notice.”", "“{G}. We buy every week. We have to.”", "“The board approved {g}. The board is dead.”"],
+ "k.auf.sammler": ["“{G}. The stain is clearly a forgery.”", "“{G}. For the period, that is generous.”", "“{G}. I have the matching corpse at home.”", "“I value it at {g}. I am never wrong. Ask my creditors.”"],
+ "k.auf.lump": ["“{G} for the lot. And I take the smell with me.”", "“{G}. I’m doing you a favour, carrying it.”", "“{G}. Half of this is rust. The other half is too.”"],
+
+ "h.drueber": ["“The sign says {s}. The sign is from this morning. {G}.”", "“{G}. It got more famous while you were talking.”", "“For you? {G}. I didn’t like your face.”", "“{G}. The blood is extra.”", "“That was {s} before you touched it. {G}.”", "“{G}. My price has feelings. You hurt them.”"],
+ "h.schild": ["“{G}. It’s on the sign. I carved it with my own tears.”", "“{G}. Like it says. Can you read, or just haggle?”", "“{G}. Not a coin less. Possibly a coin less.”", "“{G}. I have children to feed. Some of them mine.”", "“{G}. My mother would weep. I sold her for that.”"],
+ "h.start": ["“{G}. Before you say anything: yes, really.”", "“{G}. Barely used. Once.”", "“{G}. The last owner never complained.”"],
+ "h.hart": ["“{G}. Last word. I have others, but they’re rude.”", "“{G}. Below that I’d have to call it charity.”", "“{G}. I’d rather be buried with it.”"],
+ "h.ende.tief": ["“{G}. And tonight we eat the dog.”", "“{G}. You’re a thief. I respect that.”", "“{G}. Take it. Tell nobody. I have a reputation to lose.”", "“Fine. {G}. I hope it’s haunted.”", "“{G}. I’m robbing myself here. Professionally.”", "“{G}! There. Are you happy? Somebody should be.”"],
+ "h.ende.hoch": ["“{G}. The extra is for my feelings.”", "“{G}. Handling fee. You handled it.”", "“{G}. And I’ll throw in the stain for free.”", "“{G}. It’s more than the sign. So is the weapon.”", "“{G}. Stupidity tax. The emperor insists.”"],
+
+ "k.mehr": ["“{G}. And that’s my drinking money.”", "“{G}. My hand is shaking. Look at it.”", "“{G}. I’ll walk home. Barefoot.”", "“{G}. That includes my dignity.”", "“{G}. I can hear my children starving.”", "“{G}. Anything more and I’d have to steal it.”"],
+ "k.ende.tief": ["“{G}. Or I tell everyone you’re honest.”", "“{G}. My last offer. Until my next.”", "“{G}. You could use a friend. They could use the space.”", "“{G}. It has a hole in it. So will I, at home.”", "“{G}. And I’ll say I stole it. Good for your name.”"],
+ "k.ende.hoch": ["“Fine! {G}. But I’m going to hate it.”", "“{G}. May it bring you back pain.”", "“{G}. I’ve paid less for a funeral. And it had music.”", "“{G}. You should be in the arena. As the lion.”", "“{G}, you crook. I’ll recommend you to my enemies.”"],
+
+ "masche.bauer": [["“Wait. I’m counting. … I’ve lost my place.”", "“Take your time. You’re ageing well.”"], ["“That coin was my grandfather’s.”", "“He’ll be glad it got out of the house.”"], ["“Would you take the turnip?”", "“I’ve seen the turnip. No.”"], ["“My purse is stuck.”", "“It’s always stuck when they come here.”"]],
+ "masche.soeldner": [["“It wobbles.”", "“That’s you. Put down the wine.”"], ["“The last owner died with this.”", "“Of it. There’s a difference. He was careless.”"], ["“I’ll go elsewhere, then.”", "“Elsewhere burned down. Ask around. Quietly.”"], ["“I know where you sleep.”", "“Under the table. Everyone knows.”"]],
+ "masche.ehemann": [["“Was that my wife? Behind the cart?”", "“That’s a donkey.”"], ["“It’s a gift. For… an uncle.”", "“He’ll never see it coming.”"], ["“Does it wash clean?”", "“Always has so far.”"], ["“I’m not nervous. It’s the heat.”", "“It’s raining on you personally.”"]],
+ "masche.witwe": [["“You’re robbing a widow!”", "“Your husband is over there. Waving.”"], ["“He loved this thing more than me.”", "“I can see why. It’s quieter.”"], ["“Look at these tears!”", "“Not on the merchandise. It rusts.”"], ["“I have nobody left!”", "“Wonderful. No witnesses.”"]],
+ "masche.schule": [["“They only need to last until Thursday.”", "“The armour or the boys? … Don’t tell me.”"], ["“There’s a tooth in this.”", "“Free sample.”"], ["“Parents ask questions, you know.”", "“Send them to me. I sell hats.”"], ["“Last week’s batch came back broken.”", "“The helmets? Or the heads?”"]],
+ "masche.sammler": [["“This ‘ancient’ scratch is from today.”", "“Every antique starts somewhere.”"], ["“I must smell it first.”", "“Smelling is free. Licking isn’t.”"], ["“Where are the papers?”", "“He ate them. It’s in the story.”"], ["“My doctor forbids me to buy any more.”", "“I sold him that opinion.”"]],
+ "masche.lump": [["“Right. I’m leaving. Watch me leave.”", "“You’re walking very slowly.”"], ["“Goodbye for ever! … Still here?”", "“I live here.”"], ["“Nobody else would touch this.”", "“Nobody else has touched you either.”"]],
+
+ "schluss.h.tief": ["“Done. Go, before my wife hears the price.”", "“Sold. I need to sit down.”", "“Sold! Robbed in broad daylight. Come again.”", "“Shake on it. No, the clean hand.”"],
+ "schluss.h.hoch": ["“Sold. A pleasure to be hated by you.”", "“Done! No returns. Not even yours.”", "“Sold. I’ll drink to you. All of it.”", "“Deal. The sign and I will be laughing all night.”"],
+ "schluss.k.bauer": ["“Done. The cow will be thrilled. Briefly.”", "“Deal. I keep the turnip.”"],
+ "schluss.k.soeldner": ["“Done. If it breaks, I’ll bring you the rest.”", "“Deal. Hold still, I want to try it.”"],
+ "schluss.k.ehemann": ["“Done. You never saw me. Neither did she.”", "“Deal. Could you wrap it as a fish?”"],
+ "schluss.k.witwe": ["“Done. He’d be furious. Good.”", "“Deal. Black suits it.”"],
+ "schluss.k.schule": ["“Done. Same time next funeral?”", "“Deal. We’ll bury it with the next boy.”"],
+ "schluss.k.sammler": ["“Done. Don’t wipe it! DON’T WIPE IT!”", "“Deal. It goes next to the other finger.”"],
+ "schluss.k.lump": ["“Done. Help me lift. No? Thought so.”", "“Deal. Somebody’s junk is finally my problem.”"],
+
+ "schlecht.masche": [["“It was my poor mother’s dying wish.”", "“This? … What a woman.”"], ["“Is that the tax collector?”", "“WHERE?”"], ["“I knew your father. He was generous.”", "“He was? … He WAS.”"], ["“Your sign is upside down, you know.”", "“Is it? It is. Oh no.”"]],
+ "schlecht.ende": ["“{G}. She’d have wanted me to have it.”", "“{G}. Quick, before he sees you!”", "“{G}. He always let me have it for that.”", "“So that makes it {g}, the right way up.”"],
+ "schlecht.schluss": ["“Take it. I have something in my eye.”", "“Yes, yes! Take it and go! GO!”", "“For father, then. Take it.”", "“That sounds… right. Doesn’t it?”"],
+ "schlecht.danach": ["“Wait. What does a dead mother want with it?”", "“We don’t HAVE a tax collector. We buried him.”", "“… I never had a father.”", "“Come back! The sign was FINE!”"],
+
+ "traum.auf": ["“{G}! Before somebody else sees it!”", "“{G}! I can smell the history!”", "“Is that THE one? {G}!”"],
+ "traum.h": ["“Well… there was another buyer. {G}.”", "“A duke was just here. He said {g}.”", "“I couldn’t possibly. Not under {g}.”"],
+ "traum.h.start": ["“{G}, and don’t tell me it’s too much.”", "“{G}. I expect you’ll want to haggle.”"],
+ "traum.ende": ["“{G}! And not a coin less!”", "“Ha! {G}! Beat that, duke!”", "“{G}! Take it! TAKE IT!”"],
+ "traum.schluss": ["“I’ve robbed you blind, my friend!”", "“Mine! You’ll regret this in the morning!”", "“Fool! You had no idea what you had!”"],
+ "traum.still": ["“…”"],
+ "traum.danach": ["“Nobody move. Nobody breathe.”", "“I’d like to thank the stain.”", "“I never liked honest work. Now I know why.”"],
+
+ "platzt.h": ["“Fine! It wasn’t for sale anyway!”", "“Go! The rust and I were happy before you came!”", "“Come back! … Don’t come back!”", "“I’ll tell it you said that.”"]
+}

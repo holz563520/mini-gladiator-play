@@ -3,7 +3,7 @@
 //   ringe [{nr, x, y}] × 5, ankunft {x, y}, weg(von, nach) → Punktliste. von/nach: Punkt oder Kennung 'arms:3', 'karren:2', 'stall:1', 'ring:4', 'ankunft'. Auch für Node (Tests, kunden.js).
 // · Boden: eigener Maler 'mv-boden' über der Wiese aus boden.js: Marktgasse, Standflächen, Karrenplatz mit Radspuren, Stallhof mit Stroh, Pfützen, Fladen, Kreide. Alles gebacken.
 // · Musterstück Arms: Rückwand mit Hakenleiste (Klingen pendeln), geflickte Plane im Wind (8 vorgezeichnete Bilder), Schild an Ketten, Laterne, Tisch auf schiefen Böcken. Dahinter der
-//   Händler (echte 1.0-Figur): poliert einen Blutfleck, gibt auf, erhöht den Preis. Ware und Kunden kommen aus kunden.js (WK5) und waffenstand.js (WK1), hier wird nichts gerechnet.
+//   Händler (echte 1.0-Figur; MV12: kommt zum Kunden und feilscht): poliert einen Blutfleck, gibt auf, erhöht den Preis. Ware und Kunden kommen aus kunden.js (WK5) und waffenstand.js (WK1), hier wird nichts gerechnet.
 // · Musterstück Karren: Platz 3. Zwei Knechte (echte 1.0-Figuren) schieben denselben Karren, jeder in seine Richtung. Räder drehen sich mit dem Weg, die Ladung schwingt nach, Staub,
 //   ab und zu fällt eine Rübe. Eine Speiche ist ein Schwert.
 // · Die übrigen Plätze sind abgesteckt (Pflöcke, Schnur, Schild) und werden in MV4, MV5 und MV7b bebaut. Im Hof bleibt vom alten Stand eine Kiste „Returns“ ohne Boden.
@@ -282,12 +282,14 @@ var LEUTE=[{id:'haendler',name:'Honest Gaius',sub:'Arms dealer. Never robbed. Tw
  {id:'knecht-l',name:'Lucius Forward',sub:'Cart hand. Pushes.',dir:0,ue:'schieben',x:KA.x-59,fy:KA.y+1,o:{age:27,h:184,w:96,mus:44,ap:{skin:'#b98056',shade:'#7d5237',hair:'#2a211c',style:0,beard:1,cloth:'#7c5a36'}}},
  {id:'knecht-r',name:'Titus Backward',sub:'Cart hand. Also pushes.',dir:1,ue:'schieben',x:KA.x+59,fy:KA.y+1,o:{age:33,h:172,w:88,mus:40,ap:{skin:'#e0b68e',shade:'#a67d5c',hair:'#8a5a2c',style:4,beard:2,cloth:'#5d6b76'}}}];
 LEUTE.forEach(function(p){p.x0=p.x;p.grund=p.ueb=null;p.pose='stehen';p.t=0;p.b=0;p.fig=null});
-function holen(){if(E.holt)return;E.holt=true;var G=LEUTE.map(function(p,i){return{id:i+1,g:person(p.id,p.o)}});Promise.all([frage('ludusbild',{gs:G}),frage('uebungsbild',{gs:G.map(function(g,i){return{id:i+1,g:g.g,uebung:LEUTE[i].ue,dir:LEUTE[i].dir}})})]).then(function(r){
+function holen(){if(E.holt)return;E.holt=true;var G=LEUTE.map(function(p,i){return{id:i+1,g:person(p.id,p.o)}});Promise.all([frage('ludusbild',{gs:G}),frage('uebungsbild',{gs:G.map(function(g,i){return{id:i+1,g:g.g,uebung:LEUTE[i].ue,dir:LEUTE[i].dir}}).concat(root.AT3FEILSCHSZENE?[{id:4,g:G[0].g,uebung:'handeln',dir:1}]:[])})]).then(function(r){
+  LEUTE[0].ges=r[1].bilder[3]||null;      // MV12: Gesten beim Feilschen
   LEUTE.forEach(function(p,i){p.grund=r[0].bilder[i];p.ueb=r[1].bilder[i];if(!p.grund||!p.ueb)throw new Error('Figur '+p.id+' '+(r[1].fehler||''));
    p.fig=L4.figur({id:'mv-'+p.id,art:'markt',x:p.x,y:p.fy,fy:p.fy,bw:34,bh:74,unten:4,tw:14,th:56,male:function(g){figMalen(g,p)},tippen:function(){antippen(p)}})});E.figuren=true;E.holt=false},
   function(e){E.holt=false;E.fehler=String(e&&e.message||e);E.wieder=jetzt()+4000})['catch'](function(e){E.holt=false;E.fehler=String(e&&e.message||e);E.wieder=jetzt()+1e9})}
-function figMalen(g,p){var b,c,z,k;if(p.pose==='tun'&&p.ueb){b=p.ueb;c=p.b;z=0;k=b.k||1}else{b=p.grund;c=p.pose==='gehen'?Math.floor((p.weg||0)/4.2)&7:p.pose==='umschauen'?(p.t%2<1?10:11):8;z=p.dir;k=1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,p.fig.x-b.ax*k,p.fig.fy-b.ay*k,b.cw*k,b.ch*k);
- if(p.id==='haendler'&&E.klinge)klinge(g,p)}
+function figMalen(g,p){var b,c,z,k;if(p.pose==='tun'&&p.ueb){b=p.ueb;c=p.b;z=0;k=b.k||1}else if(p.pose==='geste'&&p.ges){b=p.ges;c=p.gc;z=0;k=b.k||1}else{b=p.grund;c=p.pose==='gehen'?Math.floor((p.weg||0)/4.2)&7:p.pose==='umschauen'?(p.t%2<1?10:11):8;z=p.dir;k=1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,p.fig.x-b.ax*k,p.fig.fy-b.ay*k,b.cw*k,b.ch*k);
+ if(p.id==='haendler'&&E.klinge&&Math.abs(p.x-p.x0)<2&&p.pose!=='geste')klinge(g,p);      // MV12: unterwegs zum Kunden legt er sie weg
+ if(p.pose==='geste'&&p.ges&&(c===6||c===9)&&p.ges.hand){var hd=p.ges.hand[c];g.fillStyle='#5a3a10';g.fillRect(Math.round(p.fig.x+hd[0])-2,Math.round(p.fig.fy+hd[1])-3,4,4);g.fillStyle='#ffe07a';g.fillRect(Math.round(p.fig.x+hd[0])-1,Math.round(p.fig.fy+hd[1])-2,2,2)}}
 // Die Klinge, die nicht sauber wird: liegt vor ihm, der Lappen folgt der Hand
 function klinge(g,p){var x=p.fig.x-15,y=TT-TB+1;g.fillStyle='#20262a';g.fillRect(x-17,y-2,28,4);g.fillStyle='#b4bebc';g.fillRect(x-16,y-1,26,2);g.fillStyle='#e6ece6';g.fillRect(x-16,y-1,26,1);g.fillStyle='#7a1f16';g.fillRect(x-7,y-1,6,2);g.fillStyle='#4d120d';g.fillRect(x-5,y,3,1);g.fillStyle='#b08a3c';g.fillRect(x+11,y-4,2,7);g.fillStyle='#6b3a20';g.fillRect(x+13,y-1,6,2);
  if(p.pose==='tun'){var r=LAPPEN[p.b];g.fillStyle='#8d8466';g.fillRect(x-4+r,y-5,9,5);g.fillStyle='#d8cfae';g.fillRect(x-3+r,y-5,7,3);g.fillStyle='#9a3a2c';g.fillRect(x-1+r,y-3,3,1)}}
@@ -319,7 +321,11 @@ function karrenSchritt(dt){var A=LEUTE[1],B=LEUTE[2],S=STR;S.t-=dt;var drueckt=S
  if(drueckt){bildVon(A,dt,1);bildVon(B,dt,.93);S.st=(S.st||0)-dt;if(S.st<=0){S.st=.22+zf()*.3;var w=zf()>.5;wirf((w?A:B).x+(w?-7:7),KA.y,KA.y,1,'staub',w?-1:1);if(Math.abs(KA.v)>5)wirf(KA.x+KA.s,KA.y-1,KA.y,1,'staub',KA.v>0?-1:1)}}else{A.t+=dt;B.t+=dt}
  A.x=A.x0+KA.s;B.x=B.x0+KA.s}
 function rueber(ri){var d=RUEBEN.length>2?RUEBEN.shift():{};d.x=KA.x+KA.s+ri*-38;d.y=KA.y-42;d.b=KA.y+9+zf()*9;d.vx=-ri*(26+zf()*22);d.vy=-32;d.rollt=true;d.t=0;RUEBEN.push(d)}
-function haendlerSchritt(dt){var p=LEUTE[0],H=HA,K=root.AT3KUNDEN,zahlt=null;H.t+=dt;if(K&&K.leute)K.leute().forEach(function(q){if(q.fig&&q.st==='zahlt')zahlt=q});
+function haendlerSchritt(dt){var p=LEUTE[0],H=HA,K=root.AT3KUNDEN,zahlt=null;H.t+=dt;
+ // MV12: Er kommt hinter dem Tisch zum Kunden, feilscht und geht danach zurück (ludus/feilschszene.js sagt, wohin und welche Geste)
+ var FZ=root.AT3FEILSCHSZENE,Z=FZ&&FZ.haendler?FZ.haendler():null;if(Z||Math.abs(p.x-p.x0)>.5){var ziel=Z?Math.min(X1-22,Z.x):p.x0,dx=ziel-p.x;H.z='polieren';H.t=0;if(Z&&Z.sofort){p.x=ziel;dx=0}
+  if(Math.abs(dx)>.5){var v=Math.min(Math.abs(dx),62*dt);p.pose='gehen';p.dir=dx<0?1:0;p.x+=dx<0?-v:v;p.weg=(p.weg||0)+v;return}p.x=ziel;p.dir=1;if(Z){p.pose=Z.col!=null&&p.ges?'geste':'stehen';p.gc=Z.col;return}}
+ if(K&&K.leute)K.leute().forEach(function(q){if(q.fig&&q.st==='zahlt')zahlt=q});
  if(zahlt){p.pose='stehen';p.dir=zahlt.x>p.x?0:1;if(H.kunde!==zahlt.key){H.kunde=zahlt.key;H.z='polieren';H.t=3}return}      // wer zahlt, hat seine ganze Aufmerksamkeit
  p.dir=1;if(H.z==='polieren'){p.pose='tun';bildVon(p,dt,H.t>5?1.7:1.1);if(H.t>8.5){H.z='schauen';H.t=0;p.t=0}}
  else if(H.z==='schauen'){p.pose='umschauen';p.t+=dt*.8;if(H.t>2.4){H.z='aufgeben';H.t=0;H.preis=H.preis>=95?40:H.preis+5;H.n++;H.neu=UHR;if(PREISL)PREISL._fi=-1;sage(p,spruch('haendler'),2800)}}
