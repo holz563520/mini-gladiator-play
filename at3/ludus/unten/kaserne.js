@@ -1,4 +1,4 @@
-// WAS DIE DATEI TUT: Spielfeld 4.0, zweiter Teil (SPIELFELD2_FAHRPLAN.md, Schritt SL4): Kaserne unter Tage, self.L4KASERNE. Karte 'kaserne' am Ort barracks (ersetzt die Probekarte aus SL0).
+// WAS DIE DATEI TUT: Spielfeld 4.0, zweiter Teil (SPIELFELD2_FAHRPLAN.md, Schritt SL4): Kaserne unter Tage, self.L4KASERNE. Karte 'kaserne' am Ort barracks (ersetzt die Probekarte aus SL0). ?sl4=muster zeigt stattdessen den festen Schlafsaal (Grafikprobe, 8 Betten, Karte 'sl4-muster').
 // · Drei Gewölbe mit krummen Gängen: links die Treppe, rechts die Holding Cells, unten eine leere Halle zum Ausbauen. Räume im Raster 32 × 32 (L4U.typen): Small/Large Dormitory, Washroom,
 //   Larder, Storeroom; langer Druck verschiebt (L4U), dazu hier Aufstellen (Zähltafel an der Wand antippen), Umdrehen, Abreißen. Kostenlos und ohne Wirkung. Holding Cells stehen fest (fest:true).
 // · Betten: jeder Gladiator, der laut L4PLAN in der Kaserne wohnt, hat sein festes Bett (verteile(), reine Rechnung); Name in Kreide am Bett, gestrichen, wenn er nicht mehr da ist.
@@ -6,6 +6,7 @@
 //   einmal gebacken (2 Bilder, Atmen). Schlafenszeit und Wecken: er geht über die Treppe zum Bett oder vom Bett zur Treppe (Wegsuche auf der Gehkarte, nur beim Losgehen).
 // · Speicher: Räume wie jede Karte unten in spiel.l4u.kaserne, Besitzer der Betten in spiel.l4u['kaserne-betten'] = [Kennung je Bett oder 0]. Fehlt das Feld, wird neu verteilt.
 // · Kosten: je Bild nur drawImage; Betten 2 Bilder je Sekunde, Plan einmal je Sekunde, beim Verlassen wird alles freigegeben. Texte sprache/unten-kaserne-en.json.
+// Der feste Schlafsaal (?sl4=muster) liest nur den Tagesplan. Die Raum- und Bettenbelegung bleibt erhalten.
 // Notausschalter ?sl4=0 (Abgang zeigt wieder die Probekarte aus SL0). Werkzeug tools/sl4-kaserne.cjs, Test tests/at3-sl4.cjs.
 (function(root){
 'use strict';
@@ -100,8 +101,8 @@ function typenAn(){Object.keys(TYP).forEach(function(k){var t=TYP[k];U.typen[k]=
 // ══════ Schlafende: Kopf und Schultern aus dem SF5-Streifen, Augen zu, gedreht, Decke darüber; 2 Bilder (Atmen) ══════
 var DECKE=[['#6b4a3a','#85604a','#4d3428'],['#4f5a4a','#67745f','#394236'],['#4d5566','#667088','#373d4b'],['#7a6a44','#94835a','#574b30'],['#6a3b34','#865047','#4a2823']];
 var BW=61,BH=26;
-function kopfBild(b){   // aufrecht, Scheitel oben am Rand: 24 breit, 24 hoch
- var c=L4._leinwand(24,44),g=c.getContext('2d',{willReadFrequently:true}),k=b.k||1;g.imageSmoothingEnabled=false;g.drawImage(b.bild,8*b.cw,0,b.cw,b.ch,12-b.ax*k,72-b.ay*k,b.cw*k,b.ch*k);
+function kopfBild(b,umsehen){   // aufrecht, Scheitel oben am Rand: 24 breit, 24 hoch
+ var c=L4._leinwand(24,44),g=c.getContext('2d',{willReadFrequently:true}),k=b.k||1;g.imageSmoothingEnabled=false;g.drawImage(b.bild,(umsehen?10:8)*b.cw,umsehen?b.ch:0,b.cw,b.ch,12-b.ax*k,72-b.ay*k,b.cw*k,b.ch*k);
  var q=g.getImageData(0,0,24,44),d=q.data,x,y,o,top=0,haut={},best=0,hf=null;
  such:for(y=0;y<44;y++)for(x=6;x<18;x++)if(d[(y*24+x)*4+3]>60){top=y;break such}
  for(y=top;y<Math.min(44,top+14);y++)for(x=5;x<19;x++){o=(y*24+x)*4;if(d[o+3]<200||d[o]-d[o+2]<30||d[o]<d[o+1])continue;var key=(d[o]>>4)+','+(d[o+1]>>4)+','+(d[o+2]>>4);haut[key]=(haut[key]|0)+1;if(haut[key]>best){best=haut[key];hf=[d[o],d[o+1],d[o+2]]}}
@@ -258,7 +259,278 @@ function anmelden(K0){ende();K=K0;uhr=naechster=seitPlan=0;B.gehkarte(K,G,[{x:TX
  var tr=K.treffer;K.treffer=function(x,y){var t=tr(x,y);if(t&&t.figur)return t;for(var i=PLAETZE.length-1;i>=0;i--){var p=PLAETZE[i],oben=p.art==='s'?26:30;if(x>=p.x&&x<=p.x+BL&&y>=p.fy-oben&&y<=p.fy&&(p.liegt||p.raum&&y>p.fy-14&&p.wer||!p.raum))return{figur:{id:p.l.id,tippen:function(){bettKarte(p)}}}}return t};
  var av=K._allesVorzeichnen;K._allesVorzeichnen=function(){av();backen(true)};      // Werkzeuge
  U.takt(takt)}
-function karteAn(){typenAn();var platten=B.bodenMaler(G,{pfuetzen:[[470,324,7],[900,770,10],[86,560,7],[690,440,6]],licht:[[272,FA+18,46],[470,FA+18,44],[696,FA+18,44],[964,FA+18,44],[236,FC+18,46],[520,FC+18,46],[800,FC+18,46]],stufen:{x:TX0,w:TW,y:FA,n:3},knochen:[[960,448],[200,930]]});
+// Grafikprobe, nur mit ?sl4=muster. Eigene Kartenkennung, keine Raumtypen oder Schreibzugriffe.
+function schlafsaal(){
+ root.addEventListener('ludus4u:zu',e=>{if(e.detail&&e.detail.id===id)ZBILD=null});
+ const id='sl4-muster',w=672,h=368,weg=[[76,194],[78,223],[134,248],[198,239],[252,264],[309,269],[427,257],[541,267],[623,261]];
+ const boden=B.grundriss({w,h,seed:123,hallen:[{x:16,y:176,w:216,h:121,wand:true},{x:292,y:136,w:364,h:216,wand:true}],gaenge:[{p:weg,b:88}]});
+ const platten=B.bodenMaler(boden,{stufen:{x:44,w:64,y:176,n:3},licht:[[204,189,49],[421,158,62],[539,154,54]],pfuetzen:[[612,164,18],[256,273,10],[108,258,5],[531,310,6]],knochen:[[205,277]]});
+ const dunkel='#211711',hell='#d1a96b',schatten='rgba(12,7,5,.46)',eisen='#777471';
+ // Jede Zeile ein Möbel, Fußlinie an der vorderen Kante. Oberes Lager 32 Punkte höher.
+ const betten=[[326,234,2],[443,226,1],[564,234,2],[335,318,1],[450,324,1],[573,314,1]];
+ function text(g,t,x,y,px,c,m){
+  g.font=px+'px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y,m)
+ }
+ function brett(g,x,y,w,h,s){
+  R(g,x,y,w,h,dunkel);R(g,x+1,y+1,w-2,h-2,HOLZ[s%2]);R(g,x+1,y+1,w-2,1,'#987142');
+  for(let i=0;i<5;i++)R(g,x+1+(hs(i,s,3)*(w-7)|0),y+2+(hs(i,s,4)*(h-4)|0),5,1,schatten);
+  for(const a of [x+2,x+w-4]){R(g,a,y+2,2,2,dunkel);R(g,a,y+2,1,1,eisen)}
+ }
+ function ding(k,n,x,y,b,h,t,male){
+  const fuss={x,y:y-t,w:b,h:t};
+  k.gehkarte.setze({x:x-k.RAND,y:y-t-3,w:b+2*k.RAND,h:t+5},2);
+  k.bild({id:'m-'+n,x,y:y-h,w:b,h,fy:y,fuss,male})
+ }
+ function spind(g,i){
+  R(g,0,0,26,57,dunkel);R(g,1,1,24,3,'#9b7952');
+  for(let j=0;j<4;j++){const x=2+j*6;R(g,x,4,5,50,HOLZ[(j+i)%2]);R(g,x,5,1,46,'#886437');
+   for(let a=0;a<6;a++)R(g,x+1+(a%3),6+(hs(a,j,54+i)*39|0),1,4,schatten)}
+  for(const y of [8,46]){R(g,1,y,24,5,'#302d29');R(g,1,y,24,1,eisen);for(let x=3;x<25;x+=9)R(g,x,y+2,1,1,hell)}
+  if(i){R(g,2,4,4,50,'#17100b');tuch(g,1,29,5,20,'#925144')}
+  R(g,5,15,17,10,'#352317');text(g,T(i?'m.found':'m.lost'),13,20,8,KREIDE,16);
+  R(g,17,30,6,9,dunkel);R(g,18,31,4,3,eisen);R(g,17,34,6,5,'#a37b39');R(g,19,35,2,3,dunkel)
+ }
+ function waschen(k){
+  ding(k,'wash',564,157,49,26,13,g=>{
+   brett(g,0,12,49,7,2);for(const x of [3,40])R(g,x,19,5,7,HOLZ[2]);
+   R(g,4,4,24,9,'#514738');R(g,2,2,28,5,'#978b73');R(g,5,3,22,3,P.pfuetze);R(g,8,3,12,1,'#70868a');
+   R(g,32,8,9,4,'#c7af86');tuch(g,31,12,10,13,'#677979');R(g,31,21,10,1,'#b4b198')
+  });
+  ding(k,'bucket',617,165,15,16,10,g=>{
+   eimer(g,2,16);R(g,1,3,13,3,dunkel);R(g,2,3,11,2,P.pfuetze);R(g,3,4,8,1,'#779297');R(g,4,7,1,7,'#946d42');R(g,10,7,1,7,dunkel)
+  });
+  const c=U.leinwand(16*18,64),g=c.getContext('2d');
+  for(let i=0;i<16;i++){
+   const x=i*18+8;
+   if(i<11){let y=i<4?0:Math.round((i-3)**2*1.1);R(g,x,y,2,i<4?i+1:5,'#799398');R(g,x,y,1,2,'#d7e5cd')}
+   else{let d=i-11;R(g,x-d-1,58,d*2+3,1,'#b1ceca');if(d<4)for(const a of [-1,1])R(g,x+a*(2+d),55-d*(3-d),1,2,'#a8c9ce')}
+  }
+  k.leben({id:'m-drop',ebene:'sortiert',fy:165.1,rect:{x:616,y:95,w:18,h:64},fps:12,male(g,t){
+   let i=Math.floor(t*12)%28;if(i<16)g.drawImage(c,i*18,0,18,64,616,95,18,64)
+  }})
+ }
+ // Zerschlissener Läufer, von der Treppe eingeschleppter Lehm und abgelaufene Kanten.
+ function spuren(g,x,y,w,h){
+  if(y+h>243&&y<279){
+   for(let j=0;j<33;j++){
+    const a=315+(hs(j,9,1)*6|0),b=627-(hs(j,9,3)*5|0);
+    R(g,a,245+j,b-a,1,j===0||j===32?dunkel:j===3||j===29?'#997047':j%4?'#603932':'#57332c');
+    for(let i=0;i<15;i++)R(g,a+(hs(i,j,7)*294|0),245+j,3+(i%6),1,hs(j,i,8)>.5?'#704438':'#502f27');
+    if(j%2){R(g,a-4,245+j,6,1,'#a08157');R(g,b-1,245+j,5,1,'#91734e')}
+   }
+   for(let i=326;i<620;i+=17)for(let j=0;j<5;j++){
+    let d=Math.abs(2-j)*2;
+    for(const a of [-1,1])R(g,i+a*d,252+j*4,2,2,'#926447')
+   }
+   for(let i=0;i<55;i++){
+    const a=323+(hs(i,8,2)*292|0),b=252+(hs(i,6,2)*18|0);
+    R(g,a,b,4,1,'#73493c');if(i%5===0)R(g,a,b,2,1,'#aba075')
+   }
+   R(g,409,251,124,21,'#462c25');
+   for(let i=0;i<12;i++){let a=412+i*10;R(g,a,252+(i%2),6,1,'#a7987f');R(g,a,270-(i%2),6,1,'#a7987f')}
+   text(g,T('m.floor'),472,261,11,KREIDE,112)
+  }
+  for(let i=1;i<25;i++){
+   let a=72+i*10,b=215+Math.round(2*i+10*Math.sin(i*.32))+(i%2?4:-3);
+   if(b+8<y||b-4>y+h)continue;
+   R(g,a,b,3,4,'#42362b');R(g,a+5,b+1,2,3,'#493827');
+   for(let j=0;j<7;j++)R(g,a+(hs(i,j,20)*22|0)-11,b+(hs(i,j,18)*16|0)-8,2,1,j%2?'#75614b':'#453628')
+  }
+ }
+ function deko(k){
+  // Die Ehrenfahne dient zum Abdichten. Ein paar alte Münzen liegen noch auf dem Spind.
+  k.bild({id:'m-banner',x:441,y:40,w:64,h:55,ebene:'hinten',flach:true,male(g){
+   R(g,1,1,62,4,dunkel);R(g,2,1,60,1,hell);
+   for(let x=6;x<58;x++){
+    let len=34+(hs(x>>1,2,11)*6|0)+Math.round((26-Math.abs(x-32))*.34);
+    R(g,x,3,1,len,['#541f18','#753328','#82392a','#67281f'][x>>2&3]);
+    if(x===9||x===54)R(g,x,5,1,len-2,'#b59251')
+   }
+   for(let j=0;j<8;j++)for(const a of [-1,1]){
+    let x=32+a*(13-Math.round((j-3)**2*.55));
+    R(g,x,10+j*3,2,3,'#ad8245');R(g,x+3*a,9+j*3,2,2,hell)
+   }
+   text(g,T('m.unit'),32,21,17,'#e1bd73',15);
+   for(let x=13;x<48;x+=11)R(g,x,4,2,3,'#d39b51')
+  }});
+  k.bild({id:'m-hooks',x:123,y:151,w:74,h:27,ebene:'hinten',flach:true,male(g){
+   brett(g,0,0,74,6,1);
+   for(let i=0;i<5;i++){
+    let x=7+i*14;R(g,x,3,2,6,eisen);R(g,x-1,6,3,2,dunkel);
+    if(i===2||i===4)continue;
+    tuch(g,x-3,6,8,12+i*2,['#7d4334','#727262','','#98794d'][i]);
+    R(g,x-2,7,1,9+i*2,'#b69a69');R(g,x+2,9,1,8,schatten)
+   }
+  }});
+  // Umgedrehter Schemel mit Becher und dem letzten Stück Brot.
+  ding(k,'stool',404,213,21,26,10,g=>{
+   R(g,0,24,21,2,schatten);
+   for(const a of [2,15]){R(g,a,11,4,14,dunkel);R(g,a,12,2,11,HOLZ[0])}
+   brett(g,0,8,21,7,0);R(g,1,7,19,3,'#b08855');R(g,2,6,8,3,'#d09a55');R(g,3,5,5,2,'#e4b475');
+   R(g,12,2,6,7,dunkel);R(g,13,3,4,5,'#786859');R(g,12,2,6,1,'#c7c1ae');R(g,17,4,3,2,eisen)
+  });
+  ding(k,'chest',521,322,32,21,13,g=>{
+   brett(g,0,0,32,8,0);brett(g,0,8,32,13,1);
+   for(let a of [4,24]){R(g,a,0,3,20,'#373535');R(g,a,1,1,18,eisen)}
+   R(g,13,6,6,7,dunkel);R(g,14,7,4,5,'#ab864b');R(g,15,8,2,2,dunkel)
+  })
+ }
+ function wand(k){
+  B.gewoelbe(k,{id:'m-entry',x:16,w:216,fy:176,seed:4,treppe:{x:44,w:64,hoehe:81,stufen:9},fackeln:[211],loecher:[165]});
+  B.gewoelbe(k,{id:'m-hall',x:292,w:364,fy:136,seed:42,fackeln:[421,539],loecher:[302,517]});
+  k.bild({id:'m-sign',x:114,y:89,w:92,h:66,ebene:'hinten',flach:true,male(g){
+   for(let i=0;i<2;i++){brett(g,i*2,8+i*16,90,16,i);text(g,T('spruch').split(' ').slice(i*2,i*2+2).join(' '),46,16+16*i,14,'#170f08',76)}
+   text(g,T('m.whisper'),46,51,9,KREIDE,82)
+  }});
+  k.bild({id:'m-pipe',x:560,y:62,w:84,h:72,ebene:'hinten',flach:true,male(g){
+   for(let i=0;i<19;i++){let x=54+(hs(i,3,51)*21|0);R(g,x,7,2,21+(hs(i,8,14)*42|0),'rgba(24,43,33,.38)')}
+   for(let i=0;i<8;i++)R(g,65-i%3,6+i*3,2,4,'#261e15');
+   brett(g,1,23,54,23,1);text(g,T('m.bath'),28,30,10,KREIDE,49);text(g,T('m.rain'),28,39,9,KREIDE,48);
+   R(g,6,51,39,3,HOLZ[2]);tuch(g,9,50,12,21,'#967f60');tuch(g,28,50,9,14,'#805044')
+  }});
+  for(let i=0;i<2;i++)ding(k,'locker'+i,444+i*29,149+i*2,26,57,9,g=>spind(g,i));
+  waschen(k);deko(k)
+ }
+ // Die Bettkante und Leiter stehen vor dem Tuch. Kein Teil eines benachbarten Bettes liegt in diesem Bild.
+ function rahmen(g,i,oben){
+  if(!oben){
+   R(g,1,59,61,3,schatten);
+   if(i===1||i===5){
+    for(let x of [3,57]){R(g,x,26,3,32,dunkel);R(g,x,27,1,29,HOLZ[0]);R(g,x,26,3,2,i===1?hell:eisen)}
+   }
+   if(i===3){R(g,48,55,11,7,'#332823');R(g,49,56,9,2,'#897866');R(g,50,59,8,2,'#645340')}
+   else if(i===4)for(let x=21;x<38;x+=9){R(g,x,56,7,5,dunkel);R(g,x+1,56,5,3,'#9c6443')}
+   return
+  }
+  for(const x of [3,56]){
+   R(g,x,0,4,62,dunkel);R(g,x+1,1,2,60,HOLZ[0]);R(g,x,0,4,2,hell);
+   for(const y of [17,49]){R(g,x,y,4,4,i===2?'#484846':'#a18359');R(g,x,y+1,4,1,dunkel)}
+  }
+  const x=i===2?3:49;
+  for(let j=0;j<5;j++){if(i===0&&j===3)continue;R(g,x,23+j*8,11,3,dunkel);R(g,x,23+j*8,10,1,'#ad8453')}
+  R(g,x+(i===2?10:0),21,2,39,HOLZ[0])
+ }
+ function deckbild(p,b){
+  const c=p.c,g=c.getContext('2d'),s=p.nr,f=DECKE[[2,0,3,1,4,0,2,1][s]];
+  const kopf=b&&b.bild?kopfBild(b):null,seite=kopf&&s===1?kopfBild(b,true):null;
+  g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;
+  for(let a=0;a<(s===1?6:2);a++){
+   const ko=a>=3?seite:kopf;
+   g.save();g.translate(a*BL,0);g.beginPath();g.rect(0,0,BL,32);g.clip();
+   if(p.rechts){g.translate(BL,0);g.scale(-1,1)}
+   if(ko){
+    const roll=a>1?Math.min(3,a-1):0,hub=a===1||a===5?1:0;
+    g.save();g.beginPath();g.rect(2,2,16,17);g.clip();
+    g.translate(3+Math.min(2,roll),22-hub);g.rotate(-Math.PI/2);
+    if(roll===3)g.translate(1,0)
+    g.drawImage(ko.c,0,ko.top,24,23,0,0,24,23);g.restore();
+    for(let x=17;x<55;x++){
+     let y=4+Math.floor((x-17)/8)+(hs(x>>2,s,6)>.6?1:0)-(x<32?hub:0);
+     if(x<33)y-=roll===2?3:roll===1?2:0;
+     if(x>46&&x<53)y-=2;
+     R(g,x,y,1,19-y,f[2]);R(g,x,y+1,1,15-y,f[0]);R(g,x,y+1,1,1,f[1]);
+     if((x+s)%8===0)R(g,x,y+3,1,13-y,f[2])
+    }
+    R(g,17,5-hub,3,14+hub,f[1]);R(g,20,7-hub,1,11+hub,f[2]);
+    for(let j=0;j<8;j++)R(g,22+j*4,17,2,1,f[1]);
+    if(s===2||s===5)for(let j=0;j<3;j++){R(g,42+j*2,9,1,10,j===1?f[2]:hell)}
+    if(s===7){R(g,26,12,5,2,'#4c241e');R(g,30,13,3,3,'#532922')}
+    if(s%3!==1){const x=25+s*2;R(g,x,10,7,5,DECKE[(s+3)%5][1]);for(let j=0;j<3;j++)R(g,x+j*3,10,1,1,KREIDE)}
+   }
+   g.restore()
+  }
+  if(kopf)frei(kopf.c);if(seite)frei(seite.c)
+ }
+ function platzAn(k,p,z){
+  const x=p.x,y=p.fy-32;
+  const offset=p.nr<2?5:p.nr===3||p.nr===4?14:8;
+  k.leben({id:'m-sleep-'+p.nr,rect:{x,y:y-14,w:BL,h:46},ebene:'sortiert',fy:p.fuss+.1,fps:10,male(g,t){
+   if(!p.fertig)return;
+   if(p.liegt){
+    const u=(t+p.nr*.61)%(3.4+p.nr*.09),r=t%8;
+    let a=u<1.5?1:0;
+    if(p.nr===1){
+     if(r>=2&&r<2.6)a=r<2.2?2:r<2.4?3:4;
+     else if(r>=2.6&&r<6)a+=4;
+     else if(r>=6&&r<6.4)a=r<6.2?3:2
+    }
+    g.drawImage(p.c,a*BL,0,BL,32,x,y,BL,32);
+    if(!p.nr&&u<2)for(let i=0;i<2;i++){let d=Math.floor(u*7)-i*5;if(d>=0&&d<=9)g.drawImage(z,x+9+d,y-2-d,4+(d>>1),4+(d>>1))}
+   }
+   g.drawImage(p.schild,x+offset,y+20,offset===8?42:38,8)
+  }})
+ }
+ function beschriften(p,name){
+  const g=p.schild.getContext('2d');g.clearRect(0,0,84,16);
+  const alt=T('m.old')[p.nr],neu=name?name.replace(/^(\S+)\s+(\S).*$/,'$1 $2.'):T('m.next');
+  if(alt){text(g,alt,15,8,14,'#b49d83',29);R(g,0,8,30,2,'#cc9174')}
+  text(g,neu,alt?57:42,8,16,KREIDE,alt?52:80)
+ }
+ function anmelden(k){
+  B.gehkarte(k,boden,[{x:62,y:118,w:28,h:66}]);wand(k);
+  k.wegnetz({knoten:weg.map(([x,y],i)=>({id:'p'+i,x,y})),kanten:weg.slice(1).map((_,i)=>['p'+i,'p'+(i+1)])});
+  const pl=[],z=zett();let zahl=-1;
+  k.bild({id:'m-board',x:320,y:60,w:88,h:61,ebene:'hinten',flach:true,male(g){
+   g.save();g.scale(.5,.5);zaehltafel(g);g.restore()
+  }});
+  betten.forEach(([x,fy,n],i)=>{
+   const start=pl.length;
+   ding(k,'bed'+i,x,fy,63,62,18,g=>{
+    for(let j=0;j<n;j++){
+     g.save();if(i===2||i===3||i===5){g.translate(63,0);g.scale(-1,1)}
+     pritsche(g,3,62-32*j,13*i+3*j,!j);g.restore();
+     const p=pl[start+n-1-j];
+     p.c=U.leinwand(BL*(p.nr===1?6:2),32);p.schild=U.leinwand(84,16);
+     beschriften(p,p.name);p.fertig=true;
+     if(p.liegt)deckbild(p,root.L4LEUTE.bild(p.wer))
+    }
+    rahmen(g,i,false)
+   });
+   if(n===2)k.bild({id:'m-rail'+i,x,y:fy-62,w:63,h:62,fy:fy+.2,flach:true,male:g=>rahmen(g,i,true)});
+   for(let j=n-1;j>=0;j--){
+    const p={nr:pl.length,x:x+3,fy:fy-j*32,fuss:fy,rechts:i===2||i===3||i===5};
+    pl.push(p);platzAn(k,p,z)
+   }
+  });
+  function zaehltafel(g){
+   brett(g,0,0,176,122,1);R(g,6,6,164,110,'#22231f');
+   text(g,fuell(T('tafel.z1'),{n:pl.length}),88,23,26,KREIDE,151);
+   text(g,fuell(T('tafel.z2'),{n:zahl}),88,49,26,KREIDE,151);
+   R(g,15,65,146,1,'#988e7c');text(g,T('tafel.z3'),88,80,22,'#ddc78d',152);text(g,T('m.count'),88,103,17,'#b9ad96',152)
+  }
+  function belegung(){
+   // Oben ruht die Figurenliste. Nach einem Zeitwechsel entscheidet der laufende Plan.
+   const ll=root.L4LEUTE,a=lesen(),hier=U.leute(id);
+   const wer=a?a.hier.filter(n=>a.schlaf[n]).concat(a.hier.filter(n=>!a.schlaf[n])):hier.map(e=>e.id);
+   if(zahl!==wer.length){
+    zahl=wer.length;
+    const b=k.bilder().find(b=>b.id==='m-board');if(b.img){b.male(b.img.getContext('2d'));k.neuZeichnen()}
+   }
+   pl.forEach((p,i)=>{
+    const nr=wer[i],e=hier.find(o=>o.id===nr),q=e&&e.bild||nr&&ll.bild(nr),bild=q&&q.bild;
+    const name=a&&nr?a.per[nr].name:e&&e.name,liegt=!!(bild&&(a?a.schlaf[nr]:e));
+    if(p.name!==name){if(p.fertig)beschriften(p,name);p.name=name}
+    if(p.fertig&&liegt&&(p.bild!==bild||!p.liegt))deckbild(p,q);
+    p.wer=nr;p.liegt=liegt;p.bild=liegt?bild:null
+   })
+  }
+  belegung();let zeit=0;U.takt(dt=>{zeit+=dt;if(zeit>=1){zeit=0;belegung()}});
+  k.musterPlaetze=()=>pl
+ }
+ U.karte({id,ort:'barracks',name:T('karte'),sign:T('spruch'),w,h,zoom:1.1,fokus:{x:472,y:180},
+  treppe:{rect:{x:44,y:96,w:64,h:92},tuer:{x:76,y:194},anker:{x:76,y:80},text:T('treppe')},
+  boden(g,x,y,b,h){
+   platten(g,x,y,b,h);
+   for(const [bx,by] of betten)if(bx<x+b&&bx+70>x&&by>=y-8&&by<y+h+30){
+    R(g,bx+2,by-17,62,19,schatten);stroh(g,bx-2,by-21,70,26,34,bx)
+   }
+   spuren(g,x,y,b,h)
+  },anmelden})
+}
+
+function karteAn(){
+ if(/[?&]sl4=muster(?:&|$)/.test(root.location&&root.location.search||''))return schlafsaal();
+ typenAn();var platten=B.bodenMaler(G,{pfuetzen:[[470,324,7],[900,770,10],[86,560,7],[690,440,6]],licht:[[272,FA+18,46],[470,FA+18,44],[696,FA+18,44],[964,FA+18,44],[236,FC+18,46],[520,FC+18,46],[800,FC+18,46]],stufen:{x:TX0,w:TW,y:FA,n:3},knochen:[[960,448],[200,930]]});
  U.karte({id:ID,ort:'barracks',name:T('karte'),sign:T('spruch'),w:KW,h:KH,zoom:1,fokus:{x:250,y:210},grund:GRUND,
   treppe:{rect:{x:TX0,y:FA-80,w:TW,h:92},tuer:{x:TX0+TW/2,y:FA+22},anker:{x:TX0+TW/2,y:FA-96},text:T('treppe')},
   boden:function(g,x,y,w,h){platten(g,x,y,w,h);STROHPLATZ.forEach(function(q,i){if(q[1]>y&&q[1]-28<y+h)strohlager(g,q[0],q[1],i*17+2)});
