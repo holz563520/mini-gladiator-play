@@ -301,6 +301,7 @@ if(D.head&&!D.getElementById('wk5Css')){var cs=D.createElement('style');cs.id='w
 root.AT3KUNDEN=Object.assign({platz:platz,gezeichnet:gezeichnet,hatWare:hatWare,leute:function(){return LEUTE},tisch:function(){return TISCH},stand:function(){return STAND},mess:M,anzahl:anzahl,texte:function(){return TX},streifen:streifen,LOOK:LOOK,karte:karte,stueckName:stueckName,spruch:spruch,
  // MV3: kunde(nr) = Kunde des Besuchers nr aus der letzten Meldung; halt(an) = Platz anhalten und genau dort weiterlaufen lassen
  kunde:function(nr){return STAND&&(STAND.kunden||[]).filter(function(k){return k.mr===nr})[0]||null},halt:function(an){if(HALT===!!an)return;HALT=PAUSE=!!an;if(!an){LETZT=0;if(NACH){NACH=false;if(L4.laeuft())hole();else FRISCH=true}planen(0)}},
- bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,
+ bereit:function(){return !!TX&&!WBlaeuft},andere:andere,torBelegt:torBelegt,personVon:personVon,kleiden:kleiden,angehalten:function(){return HALT},      // MV13b: dieselbe Person mit denselben Gesten am Stand Headquarters
+ 
  probe:function(k){PROBE=k?{kern:k}:null;KAp=null;FRISCH=true;ERSTE=true;takt.n=0},pause:function(an){PAUSE=!!an;if(!an)planen(0)},schritt:schritt,hole:hole,frisch:function(){FRISCH=true;hole()}},RE);
 })(typeof self!=='undefined'?self:this);

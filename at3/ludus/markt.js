@@ -25,7 +25,7 @@ var GEO={HOCH:HOCH,
  arms:{tx:ARMS.tx,dx:ARMS.dx,gang:GANG,steh:STEH,rein:[[LINKS,2034],[LINKS,1640],[768,1606],[744,GANG]],raus:[[742,1610],[752,1616],[760,1640],[760,2034]],gangRaus:1610,x0:ARMS.x0,x1:ARMS.x1},
  zug:[{x:RECHTS,y:2034},{x:RECHTS,y:1440},{x:800,y:1404}]};
 // MV13b: sechster Stand „Headquarters“ (ludus/koepfe.js) zwischen The Stranger und Fenced Goods; mit ?mv13b=0 (auch ?mv13a=0) bleibt der Platz frei
-if(!/[?&]mv13[ab]?=0(?![0-9])/.test(root.location&&root.location.search||''))GEO.staende.push({id:'heads',x:1225,y:FY,b:196,plaetze:reihe(1160,1290,4)});
+if(!/[?&]mv13[ab]?=0(?![0-9])/.test(root.location&&root.location.search||''))GEO.staende.push({id:'heads',x:1216,y:FY,b:204,plaetze:[0,1,2,3,4,5].map(function(i){return{x:1140+i*31,y:1574}})});
 function stelle(p){if(p&&p.x!=null)return{x:p.x,y:p.y};var s=String(p).split(':'),n=+s[1]||0,q=null;if(s[0]==='ankunft')q=GEO.ankunft;else if(s[0]==='karren')q=GEO.karren[n-1];else if(s[0]==='ring')q=GEO.ringe[n-1];
  else if(s[0]==='stall')q=GEO.stall.boxen[n-1];else if(s[0]==='pferch')q=GEO.stall.pferch;else GEO.staende.forEach(function(z){if(z.id===s[0])q=z.plaetze[n]});return q?{x:q.x,y:q.y}:null}
 // Jeder Platz hängt an einer Gasse: Marktgasse (Stände), Karrengasse zwischen den beiden Karrenreihen, Stallgasse vor den Boxen, Ringgasse südlich der Anbindestelle

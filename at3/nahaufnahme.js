@@ -38,8 +38,7 @@ function hemd(farbe,haut,schatten){var c=/^#[0-9a-f]{6}$/i.test(farbe||'')?farbe
    if(io){T.r(sx-io,y,io*2,1,haut||'#c19169');T.r(sx+4,y,io-4>0?io-4:1,1,schatten||'#875e43')}T.r(sx-hw,y,hw-io,1,c);T.r(sx+io,y,hw-io,1,c);T.r(sx-hw,y,Math.min(hw-io,Math.round(hw*.28)),1,hell);x=Math.max(io,Math.round(hw*.5));if(hw>x)T.r(sx+x,y,hw-x,1,dkl);
    if(io){var v=(y-79)/17,ni=v<1?Math.round(21*Math.sqrt(1-v*v)):0,b=Math.max(2,io-ni+1);T.r(sx-io-1,y,b,1,saum);T.r(sx+io-b+1,y,b,1,saum)}}
   [[-46,93,11],[-31,97,7],[27,96,8],[44,92,12],[-9,99,5]].forEach(function(f){T.r(sx+f[0],f[1],1,f[2],dkl)})}}
-function laden(M,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}return FS}
-function male(M,g,w,lade){laden(M,lade);
+function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}
  if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
  if(g.geist){geist(M,k,g,w,t);return CV.transferToImageBitmap()}
  // Grom (dist/grom.js): freigegebenes Gesicht genau wie die Vorlage, mit nackten Schultern und Arenawand, ohne Hemd und Berufsausstattung
@@ -85,8 +84,7 @@ function geist(M,k,g,w,t){var G=g.geist,e=w.geist||{},ein=e.ein==null?1:e.ein,q,
    if(d[i+3]<60){if(y<96&&((sx>0&&d[i-1]>150)||(sx<159&&d[i+7]>150)||(y<103&&d[i+643]>150))){a[j]=196;a[j+1]=228;a[j+2]=255;a[j+3]=105*al}continue}
    if(un>.5&&zufall(x>>1,Math.floor((y-t*7+(zufall(x>>1,3)*9))/6))<(un-.5)*1.5)continue;var l=Math.min(255,d[i]*.3+d[i+1]*.59+d[i+2]*.11|0)*3;a[j]=L[l]*.88+d[i]*.12;a[j+1]=L[l+1]*.88+d[i+1]*.12;a[j+2]=L[l+2]*.88+d[i+2]*.12;a[j+3]=255*al}}
  q.putImageData(B,0,0);k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.globalCompositeOperation='source-over';k.drawImage(gruft(),0,0,W,H);k.drawImage(GV,0,Math.round(Math.sin(t*1.3)*2)*2,W,H)}
-// MV13b (ludus/koepfe.js): fs(M, lade) gibt face-shots.js für KK.schrumpfbild (Kopf allein über M.faceShot.paintHead), auf dieselbe Weise einmal geladen
-if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male,fs:function(M,lade){return laden(M,lade)},leinwand:mitLeinwand};return}
+if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male};return}
 
 // ── Hauptkern ──
 var AKT=null;

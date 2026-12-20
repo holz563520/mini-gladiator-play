@@ -335,7 +335,7 @@ function ladungVon(b){var L=REZ&&REZ[b.haus]||[],S=[],Q=KRAM[b.haus]||(b.art==='
  if(!S.length)return Q?[{id:Q[0],name:t('ware.'+Q[1]),n:zahl(0,9)}]:null;return S.slice(0,4).map(function(w,i){return{id:w,name:NAMEN[w]||w,n:zahl(i,5)}})}
 function uhr(){var K=kern(),Z=K&&K.zustand;return{tick:Z?Z.tick|0:0,tempo:Z&&Z.tempo!=null?Z.tempo:1}}
 function kunde(nr){var K=root.AT3KUNDEN,S=K&&K.stand&&K.stand(),L=S&&S.kunden||[];for(var i=0;i<L.length;i++)if(L[i].mr===nr)return L[i];return null}
-function alsKunde(nr){var K=root.AT3KUNDEN;return !!K&&K.leute().some(function(q){return q.k.mr===nr&&q.fig})}
+function alsKunde(nr){var K=root.AT3KUNDEN;if(root.L4KOEPFE&&L4KOEPFE.istDa(nr))return true;return !!K&&K.leute().some(function(q){return q.k.mr===nr&&q.fig})}
 // Sekunden, die er noch am Zelt bleiben kann. Vor dem Einkauf (vor): bis er als Kunde zu Arms aufbrechen muss; danach bis zur Abreise
 function bleibt(b,k,vor,u){var f=20*(u.tempo||1),K=root.AT3KUNDEN;return vor?(K.buchung(k)-u.tick-K.vorlauf(u.tempo,4))/f-7:(b.ab-u.tick)/f}
 // Wer hat Zeit für einen Auftritt? Wer wirklich am Markt steht, ein Handwerk hat und gerade nicht als Kunde auf dem Platz ist
@@ -432,11 +432,11 @@ function takt(ts){RAF=0;if(PAUSE)return;if(!L4.laeuft||!L4.laeuft()){LETZT=0;pla
 planen(400);
 
 // ══════ Antippen: eigene Ansicht je Stand ══════
-var STAENDE=['arms','souvenirs','goods','stranger','fenced'],OFFEN='',KLICK=false,WARTE=0,MELD='';
+var STAENDE=['arms','souvenirs','goods','stranger','fenced'],MEHR={},OFFEN='',KLICK=false,WARTE=0,MELD='';
 function kartEl(){return D.querySelector('#ludus4 .l4karte')}
 function leiste(id){return '<p class="mv4leiste">'+STAENDE.map(function(s){return '<button class="knopf klein'+(s===id?' an':'')+'" data-mv4="'+s+'"'+(s===id?' disabled':'')+'>'+ESC(t('kurz.'+s))+'</button>'}).join('')+'</p>'}
 function kopf(id){return '<button class="l4zu" aria-label="Close">×</button><b>'+ESC(t(id+'.titel'))+'</b><br><span class="leise">'+ESC(t(id+'.sub'))+'</span><p class="l4schild">“'+ESC(t(id+'.schild'))+'”</p>'}
-function ansicht(id,still){var e=kartEl();if(!e||!TX||STAENDE.indexOf(id)<0)return false;if(!still)MELD='';OFFEN=id;klickAn(e);var h=kopf(id);
+function ansicht(id,still){var e=kartEl();if(!e||!TX||STAENDE.indexOf(id)<0)return false;if(!still)MELD='';OFFEN=id;klickAn(e);if(MEHR[id])return MEHR[id]();var h=kopf(id);
  if(id==='arms'){var KD=root.AT3KUNDEN;h+=(KD?KD.platz():'')+leiste(id);e.innerHTML=h;e.hidden=false;e.dataset.id='market-stall';if(KD)KD.gezeichnet();return true}
  e.dataset.id='stall-'+id;
  if(id==='goods'||id==='fenced'){e.innerHTML=h+inhaltLager(id)+leiste(id);e.hidden=false;lagerFragen().then(function(){if(OFFEN===id&&!e.hidden&&e.dataset.id==='stall-'+id)e.innerHTML=kopf(id)+inhaltLager(id)+leiste(id)});return true}
@@ -457,9 +457,10 @@ function klickAn(e){if(KLICK)return;KLICK=true;e.addEventListener('click',functi
  if(b.dataset.w){K.befehl('lagerVerkauf',{id:b.dataset.w,n:+b.dataset.n|0,s:b.dataset.s});MELD=spruch('verkauft.'+OFFEN)}else{K.befehl('standZurueck',{id:b.dataset.zur});MELD=t('geholt')}var o=OFFEN;[].forEach.call(e.querySelectorAll('[data-w],[data-zur]'),function(x){x.disabled=true});
  setTimeout(function(){WARTE=0;if(OFFEN===o&&!e.hidden&&e.dataset.id==='stall-'+o)ansicht(o,true)},500)})}
 root.addEventListener('ludus4:tap',function(e){var m=/^stall-(\w+)$/.exec(e.detail&&e.detail.id||'');if(m&&ansicht(m[1])&&e.preventDefault)e.preventDefault()});
-if(D.head&&!D.getElementById('mv4Css')){var cs=D.createElement('style');cs.id='mv4Css';cs.textContent='#ludus4 .mv4liste{max-height:26vh;overflow:auto;margin:4px 0}#ludus4 .mv4w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px dotted var(--rand);padding:4px 2px}#ludus4 .mv4w b{font-weight:normal}#ludus4 .mv4w button,#ludus4 .mv4leiste button{min-height:44px;min-width:44px}#ludus4 .mv4k{display:flex;gap:4px;margin-left:auto}#ludus4 .mv4w button{padding-left:7px;padding-right:7px;white-space:nowrap}#ludus4 .mv4w [data-zur]{margin-left:auto}#ludus4 .mv4leiste{display:flex;gap:3px;margin:6px 0 0}#ludus4 .mv4leiste button{flex:1 1 auto;padding-left:1px;padding-right:1px;font-size:13px;letter-spacing:-.3px}#ludus4 .mv4leiste .an{opacity:.55}';D.head.appendChild(cs)}
+if(D.head&&!D.getElementById('mv4Css')){var cs=D.createElement('style');cs.id='mv4Css';cs.textContent='#ludus4 .mv4liste{max-height:26vh;overflow:auto;margin:4px 0}#ludus4 .mv4w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px dotted var(--rand);padding:4px 2px}#ludus4 .mv4w b{font-weight:normal}#ludus4 .mv4w button,#ludus4 .mv4leiste button{min-height:44px;min-width:44px}#ludus4 .mv4k{display:flex;gap:4px;margin-left:auto}#ludus4 .mv4w button{padding-left:7px;padding-right:7px;white-space:nowrap}#ludus4 .mv4w [data-zur]{margin-left:auto}#ludus4 .mv4leiste{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0 0}#ludus4 .mv4leiste button{flex:1 1 auto;padding-left:1px;padding-right:1px;font-size:13px;letter-spacing:-.3px}#ludus4 .mv4leiste .an{opacity:.55}';D.head.appendChild(cs)}
 
-root.L4STAENDE={erkannt:erkannt,mess:E,nimmt:nimmt,istDa:istDa,steht:function(nr){return istDa(nr)?{x:FREMD.x,fy:FREMD.fy}:null},ansicht:ansicht,holen:holen,schritt:schritt,pause:function(an){PAUSE=!!an;if(!an)planen()},probe:function(k){PROBE=k},lagerDa:lagerDa,lagerFragen:lagerFragen,besucherFragen:besucherFragen,warenLaden:warenLaden,ladungVon:ladungVon,wareMalen:wareMalen,waehle:waehle,warenTeil:warenTeil,
+// MV13b: weitere Stände melden sich mit dazu(Kennung, Ansicht) an (ludus/koepfe.js); wer gerade dort steht, gilt auch hier als da
+root.L4STAENDE={erkannt:erkannt,mess:E,nimmt:nimmt,istDa:function(nr){return istDa(nr)||!!root.L4KOEPFE&&L4KOEPFE.istDa(nr)},istDaFremd:istDa,dazu:function(id,f){if(STAENDE.indexOf(id)<0)STAENDE.push(id);MEHR[id]=f},leiste:leiste,steht:function(nr){return istDa(nr)?{x:FREMD.x,fy:FREMD.fy}:root.L4KOEPFE?L4KOEPFE.steht(nr):null},ansicht:ansicht,holen:holen,schritt:schritt,pause:function(an){PAUSE=!!an;if(!an)planen()},probe:function(k){PROBE=k},lagerDa:lagerDa,lagerFragen:lagerFragen,besucherFragen:besucherFragen,warenLaden:warenLaden,ladungVon:ladungVon,wareMalen:wareMalen,waehle:waehle,warenTeil:warenTeil,
  fremder:function(){return FREMD},auslage:function(){return{goods:WG,fenced:WF,souvenirs:SOUV}},leute:function(){return LEUTE.concat(FREMD.fig?[FREMD]:[])},plane:function(){return PF},waage:function(){return WA},ratte:RA,teile:function(){return TEIL.filter(function(q){return q.an}).length},
  bilderFertig:function(){return !SLAEUFT},uhr:function(){return UHR},texte:function(){return TX},wegFremd:WEGF};
 })(typeof self!=='undefined'?self:this);

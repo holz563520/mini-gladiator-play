@@ -435,6 +435,7 @@ var UEB=KK.UEBUNGEN={
  druecken:{treffer:5,dauer:[140,120,110,110,90,140,160,130,110,110,120,130]},
  schieben:{treffer:5,dauer:[130,110,110,120,100,130,150,130,110,110,110,120]},      // MV0 (MARKT_FAHRPLAN.md): Karren schieben (wie druecken, ohne Schild); Klinge polieren
  polieren:{treffer:4,dauer:[80,70,70,70,90,70,70,70,90,70,70,80]},
+ kaemmen:{treffer:5,dauer:[150,130,90,80,80,90,170,110,90,90,100,120]},      // MV13b (MARKT_FAHRPLAN.md): der Barbier kämmt einen Kopf an der Leine (Kampfarm von oben nach unten, die andere Hand hält ihn fest), mit hand
  klettern:{treffer:6,dauer:[140,110,90,90,100,130,140,110,90,90,100,130]},
  balancieren:{treffer:6,dauer:[140,130,130,120,140,60,150,100,110,120,120,140]},
  boxen:{treffer:7,dauer:[120,90,90,90,110,120,120,70,90,90,130,110]},
@@ -444,8 +445,7 @@ var UEB=KK.UEBUNGEN={
  tragen:{treffer:10,dauer:[90,90,90,90,90,90,90,90,120,90,70,120]},      // in der Kette auffangen (0–5) und weiterwerfen (6–11). Mit hand = Handmitte je Bild; rueck = Rückenansicht
  werfen:{treffer:9,dauer:[120,70,80,90,90,80,80,80,70,60,90,120]},
  feilschen:{treffer:10,dauer:[200,200,200,200,200,200,200,200,200,200,200,200]},      // MV12 (MARKT_FAHRPLAN.md): keine Übung, zwölf Gesten in Paaren: Kunde (Hand aufhalten, abwinken, Münzen zählen, weinen, Arme hoch und auf die Ware zeigen, Handschlag)
- handeln:{treffer:10,dauer:[200,200,200,200,200,200,200,200,200,200,200,200]},
- kaemmen:{treffer:5,dauer:[120,90,90,90,90,100,150,90,80,90,130,160]}};      // MV13b (MARKT_FAHRPLAN.md): Schrumpfkopf kämmen, Kopf in der linken Hand, Kamm in der rechten, Strich von oben nach unten      // und Händler hinter dem Tisch (fordern, leiden, abwinken, Münze beißen und Verbeugung, Schulterzucken und zählen, Handschlag über den Tisch)
+ handeln:{treffer:10,dauer:[200,200,200,200,200,200,200,200,200,200,200,200]}};      // und Händler hinter dem Tisch (fordern, leiden, abwinken, Münze beißen und Verbeugung, Schulterzucken und zählen, Handschlag über den Tisch)
 // Schild am abgewandten Arm (Rückmeldung Thomas 15.12.2026): in allen Übungsstreifen und in den Grundstreifen (ludusbild) liegt der Rumpf vor dem Schild, wie schon bei KS6. Dafür gilt für die Dauer des Auftrags die
 // Reihenfolge ohne KS-Schild (M.shieldNearOff) über den vorhandenen Anschluss M.skillMoves; die Schildhand rückt so weit vor, dass man ihn vor der Brust noch gut sieht. 1.0 bleibt unverändert
 var HINTEN={active:true,motion:function(a,w,r){return r},pose:function(a,w,o,m,off,an){if(!o.shield||a.shieldBashTimer>0||a.swingKind==='spin')return null;return {main:m,off:{x:Math.max(off.x,o.chest.x+12),y:o.chest.y+9},angle:an}}};
@@ -466,8 +466,7 @@ var HALT={
   [-1,5,10,-67,6,-66,4,0,-5,0,.14],[3,7,10,-64,6,-63,5,0,-6,0,.2],[-4,-2,22,-74,-19,-70,5,0,-6,0,-.04],[-1,8,30,-38,-4,-34,6,0,-6,0,.1],[-5,12,28,-88,-3,-33,6,0,-7,0,.11],[-5,12,28,-84,-3,-33,6,0,-7,0,.12]],
  handeln:[[-3,4,25,-49,8,-33,4,0,-5,0,.04],[-3,2,20,-69,8,-33,4,0,-5,0,0],[-3,-5,9,-54,-12,-39,4,0,-6,0,-.1],[-2,-7,9,-54,5,-71,4,0,-7,0,-.14],[-3,-2,18,-64,9,-61,4,0,-6,0,-.04],[-3,-3,25,-60,2,-64,4,0,-6,0,-.06],
   [-3,1,11,-67,4,-37,4,0,-5,0,0],[0,13,15,-36,8,-34,6,0,-8,0,.3],[-3,-1,21,-55,-19,-55,4,0,-5,0,0],[-2,4,18,-46,11,-41,4,0,-5,0,.08],[1,15,33,-33,10,-32,8,0,-8,0,.19],[1,15,33,-29,10,-32,8,0,-8,0,.2]],
- kaemmen:[[0,2,20,-88,16,-84,5,0,-5,0,.04],[0,3,21,-86,16,-84,5,0,-5,0,.05],[0,4,22,-84,16,-84,5,0,-5,0,.06],[0,4,22,-82,16,-84,5,0,-5,0,.06],[0,5,22,-80,16,-84,5,0,-5,0,.07],[0,5,21,-78,16,-84,5,0,-5,0,.07],
-  [0,5,20,-77,16,-84,5,0,-5,0,.07],[0,4,19,-81,16,-84,5,0,-5,0,.06],[0,3,18,-85,16,-84,5,0,-5,0,.05],[0,2,18,-89,16,-84,5,0,-5,0,.04],[0,2,19,-90,16,-84,5,0,-5,0,.04],[0,3,20,-89,16,-84,5,0,-5,0,.05]],
+ kaemmen:[[0,4,22,-70,21,-38,5,0,-6,0,0.04],[0,4,24,-71,21,-38,5,0,-6,0,0.04],[0,4,27,-68,21,-38,5,0,-6,0,0.04],[0,4,29,-63,21,-38,5,0,-6,0,0.09],[0,4,30,-57,21,-38,5,0,-6,0,0.09],[0,4,29,-51,21,-38,5,0,-6,0,0.09],[0,4,28,-46,21,-38,5,0,-6,0,0.09],[0,4,25,-46,21,-38,5,0,-6,0,0.09],[0,4,23,-51,21,-38,5,0,-6,0,0.04],[0,4,22,-58,21,-38,5,0,-6,0,0.04],[0,4,21,-64,21,-38,5,0,-6,0,0.04],[0,4,21,-68,21,-38,5,0,-6,0,0.04]],
  polieren:[[4,12,14,-27,33,-25,6,0,-6,0,0.12],[4,12,19,-26,33,-25,6,0,-6,0,0.135],[4,12,24,-26,33,-25,6,0,-6,0,0.15],[4,12,28,-26,33,-25,6,0,-6,0,0.162],[4,12,31,-26,33,-25,6,0,-6,0,0.171],[4,12,28,-26,33,-25,6,0,-6,0,0.162],[4,12,24,-26,33,-25,6,0,-6,0,0.15],[4,12,19,-26,33,-25,6,0,-6,0,0.135],[4,12,14,-27,33,-25,6,0,-6,0,0.12],[4,12,20,-27,33,-25,6,0,-6,0,0.138],[4,12,26,-26,33,-25,6,0,-6,0,0.156],[4,12,21,-26,33,-25,6,0,-6,0,0.141]],
  heben:[[15,11,18,-22,9,-22,4,0,-3,0,0],[15,9,18,-23,9,-23,4,0,-3,0,-.02],[9,6,17,-31,8,-31,4,0,-3,0,-.02],[4,2,16,-42,6,-42,4,0,-3,0,0],[2,-2,14,-52,3,-52,4,0,-3,0,-.03],[7,-1,13,-55,2,-55,5,0,-4,0,0],
   [1,0,11,-70,0,-70,5,0,-4,0,0],[0,-1,11,-76,-2,-76,5,0,-4,0,-.02],[0,1,13,-76,0,-76,5,0,-4,0,.03],[4,4,16,-52,6,-52,4,0,-3,0,0],[14,11,18,-23,9,-23,4,0,-3,0,.02],[5,10,12,-31,6,-31,5,0,-4,0,.05]],
@@ -485,12 +484,11 @@ var HALT={
   [0,-1,12,-54,-4,-54,4,-11,-2,-12,0],[0,-1,12,-54,-4,-54,3,-10,-3,-11,-.02],[0,0,12,-60,-4,-60,4,-7,-3,-9,-.01],[0,0,12,-69,-4,-69,5,-4,-4,-6,0],[0,0,12,-77,-4,-77,4,-2,-4,-3,.02],[0,0,12,-79,-4,-79,2,-2,-4,-2,-.01]]};
 // ARM1: Hier halten beide Hände etwas vor dem Körper: Unterarm und Hand des hinteren Arms liegen vor dem Rumpf (arena.js a.armFront). Über Schulterhöhe (Stein gestemmt) und in allen
 // anderen Übungen (Seil, Klimmzug, Last auf dem Kopf, Deichsel) bleibt der hintere Arm ganz hinter Rumpf und Kopf, sonst läge er quer über dem Gesicht
-var ARMVORN=['schieben','polieren','heben','balancieren','boxen','werfen','feilschen','handeln','kaemmen'];
+var ARMVORN=['schieben','polieren','kaemmen','heben','balancieren','boxen','werfen','feilschen','handeln'];
 function kl(v,n){v|=0;return ((v%n)+n)%n}
 // Gerät in den Händen: Stein, Amphore oder Balkenstück (heben), Polsterstange (balancieren), Lederriemen (boxen); danach die Fäuste noch einmal darüber
 function geraet(P,u,f,art,haut,schatten,senk){var c=P.ctx,R=function(x,y,w,h,s){c.fillStyle=s;c.fillRect(Math.round(x),Math.round(y),w,h)},m=P.mainHand,o=P.offHand;
  function faust(h){R(h.x-3,h.y-2,6,5,'#29332d');R(h.x-2,h.y-1,4,3,haut);R(h.x-2,h.y-1,3,1,'#e7c195')}
- if(u==='kaemmen'){c.save();c.translate(m.x,m.y);c.rotate(-.35);R(-5,-3,10,3,'#2a2016');R(-4,-2,8,1,'#e8dcc0');for(var ki=0;ki<4;ki++)R(-4+ki*2,0,1,3,ki&1?'#d8c8a4':'#efe4cc');c.restore();faust(m);return}      // MV13b: Knochenkamm
  if(u==='boxen'){[o,m].forEach(function(h){R(h.x-4,h.y-3,8,7,'#2c1d12');R(h.x-3,h.y-2,6,5,'#7a4a28');R(h.x-3,h.y-2,6,1,'#a8703e');R(h.x-3,h.y,6,1,'#4d2d18');R(h.x+1,h.y-2,1,5,'#c79a5c')});return}
  if(u==='balancieren'){var w=Math.atan2(m.y-o.y,m.x-o.x);c.save();c.translate((m.x+o.x)/2,(m.y+o.y)/2);c.rotate(w);R(-27,-2,56,4,'#2f2013');R(-27,-1,56,2,'#8a5f35');R(-27,-1,56,1,'#b48750');
   [-33,23].forEach(function(x){R(x,-6,13,12,'#2f2617');R(x+1,-5,11,10,'#b9a472');R(x+1,-5,11,3,'#d8c795');R(x+1,3,11,2,'#8a7850');R(x+4,-5,1,10,'#6c5437');R(x+9,-5,1,10,'#6c5437');R(x+6,-1,2,3,'#7d3a2c')});c.restore();faust(o);faust(m);return}
@@ -601,85 +599,88 @@ KK.lanista=function(w){var t0=(G.performance||Date).now(),F=KK.lanistaFigur(w.se
   for(var d=0;d<2;d++){for(var f=0;f<8;f++)zelle(f,d,geht,{state:'move',moveSpeed:40,phase:f/8*2*P});zelle(8,d,steht,{});zelle(9,d,steht,{a:d?P-1:1});zelle(10,d,steht,{a:d?P+.35:-.35});}}
  finally{M.s.rng=rng;Math.random=mr;}
  return {owner:F.owner,g:F.g,bild:c.transferToImageBitmap(),fw:fw,fh:fh,ax:ax,ay:ay,sk:S,col:{gehen:[0,8],stehen:[8,1],umschauen:[9,2]},ms:(G.performance||Date).now()-t0};};
-// MV13b (MARKT_FAHRPLAN.md, ludus/koepfe.js): Schrumpfkopf aus der Figur. Der Kopf allein aus 1.0 (face-shots.js M.faceShot.paintHead, wie der hochgehaltene Kopf im Steckbrief), Augen zu
-// („out“), dreimal gemalt: normal, mit Markerfarbe im Haar, mit Markerfarbe in der Haut. Was sich ändert, ist Haar bzw. Haut, so trennt sich alles ohne Raten. Danach: Gesicht schmaler und kürzer
-// (unten mehr, das Kinn spitz), Haupthaar fast in alter Größe dahinter und lang nach unten, Bart wächst weiter, Haut zu Leder in ihrem eigenen Ton (frisch: kaum), Augen und Lippen zugenäht,
-// zwei Schnüre am Mund, Hals zugenäht, Schnur zum Aufhängen. Sechs Drehbilder (vorn, halb, seitlich, hinten mit Naht, zurück). Dazu das wache Gesicht zu Lebzeiten für die Karte.
-// wunsch {gs:[{id, g (1.0-Gladiator aus AT3KOEPFE.figur), frisch}]} (höchstens 12) → {bilder:[{id, streifen, lebend, kw, kh, n, ax, ay, lw, lh}|null], ms}. Kein Spielzufall, nichts gespeichert.
-var SCHRUMPF=(function(){
-var BW=160,BH=144,KW=80,KH=132,CX=40,TOP=12,SY=.86,Y0=14,KRONE=24,KINN=92,AUGE=51,MUND=77,HALS=93,LW=74,LH=96,
- DREH=[0,.5,1,'hinten',-1,-.5];
-function hex(c){c=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#888888';return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}
-function mischen(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
-function zz(x,y){var v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
-function malen(FS,leinwand,g,yaw,mood,aend){var c=leinwand(BW,BH),q=c.getContext('2d',{willReadFrequently:true});q.imageSmoothingEnabled=false;q.translate(0,20);
- var x=g;if(aend){x=JSON.parse(JSON.stringify(g));Object.assign(x.appearance,aend)}FS.paintHead(q,x,{mood:mood,yaw:yaw,armor:{},pale:mood==='out'?.1:0,scar:(g.scars||[]).length>0},0);return q.getImageData(0,0,BW,BH).data}
-function anders(a,b,i){return a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3]}
-// Ein Drehbild: Gesicht (Haut, Gesichtshaar) schmaler und kürzer, Haupthaar fast in alter Größe dahinter und lang nach unten, Haut zu Leder, Augen und Lippen zugenäht
-function bild(FS,leinwand,g,yaw,frisch){var N=malen(FS,leinwand,g,yaw,'out'),Hm=malen(FS,leinwand,g,yaw,'out',{hair:'#00ff00'}),Sm=malen(FS,leinwand,g,yaw,'out',{skin:'#ff00ff',shade:'#00ffff'});
- var A=g.appearance||{},haut=hex(A.skin),haar=hex(A.hair),dx=Math.round(yaw*4),fc=80+dx,i,x,y;
- // Klassen je Bildpunkt: 0 leer, 1 Haut, 2 Gesichtshaar (Brauen, Bart), 3 Haupthaar, 4 sonst (Umriss, Zähne)
- var K=new Uint8Array(BW*BH),L=new Int16Array(BH),Rr=new Int16Array(BH);for(y=0;y<BH;y++){L[y]=999;Rr[y]=-1}
- for(y=0;y<HALS;y++)for(x=0;x<BW;x++){i=(y*BW+x)*4;if(N[i+3]<20)continue;var h=anders(N,Hm,i),s=anders(N,Sm,i);K[y*BW+x]=h?3:s?1:4;if(s&&!h){if(x<L[y])L[y]=x;if(x>Rr[y])Rr[y]=x}}
- for(y=44;y<HALS;y++)for(x=0;x<BW;x++)if(K[y*BW+x]===3&&x>=L[y]-1&&x<=Rr[y]+1)K[y*BW+x]=2;
- var HZ=0;for(i=0;i<BW*HALS;i++)if(K[i]===3)HZ++;for(y=MUND-4;y<=MUND+4;y++)for(x=fc-10;x<=fc+10;x++)if(K[y*BW+x]===4)K[y*BW+x]=5;      // Zähne und offener Mund: zu, Leder
- var leder=mischen(mischen(haut,[112,74,44],frisch?.16:.4),[0,0,0],frisch?.02:.1),lumH=haut[0]*.3+haut[1]*.59+haut[2]*.11||1;
- var c=leinwand(KW,KH),q=c.getContext('2d',{willReadFrequently:true}),D=q.createImageData(KW,KH),d=D.data;
- function setz(xx,yy,r,gg,b,a){if(xx<0||yy<0||xx>=KW||yy>=KH)return;var j=(yy*KW+xx)*4;d[j]=r;d[j+1]=gg;d[j+2]=b;d[j+3]=a==null?255:a}
- function hol(xx,yy){var j=(yy*KW+xx)*4;return d[j+3]?[d[j],d[j+1],d[j+2]]:null}
- function quelle(ox,oy,sx,sy){var by=Math.round(Y0+(oy-TOP)/sy),v=Math.max(0,Math.min(1,(by-KRONE)/(KINN-KRONE))),s=sx-.22*Math.pow(v,1.3)*(sx>.95?.4:1),bx=Math.round(fc+(ox-CX)/s);return bx<0||bx>=BW||by<0||by>=HALS?-1:by*BW+bx}
- function farbe(p,k){var j=p*4,r=N[j],gg=N[j+1],b=N[j+2];if(k===1){var l=(r*.3+gg*.59+b*.11)/lumH,rot=r>gg*1.45&&r>70,f=Math.pow(Math.max(.25,Math.min(1.35,l)),1.25)*(.9+.18*zz(p%BW,p/BW|0));if(rot)f*=.55;return[leder[0]*f,leder[1]*f*.97,leder[2]*f*.92]}
-  if(k===5)return[leder[0]*.7,leder[1]*.66,leder[2]*.62];if(k===2||k===3)return mischen([r*.92,gg*.88,b*.84],[40,30,22],frisch?.05:.14);return[r,gg,b]}
- // 1) Haupthaar lang: je Spalte unter der untersten Haarstelle, hinter dem Gesicht
- var HB=new Int16Array(KW).fill(-1);for(x=0;x<KW;x++)for(y=KH-1;y>=0;y--){var p=quelle(x,y,.97,.93);if(p>=0&&K[p]===3){HB[x]=y;break}}
- var lang=0;for(x=0;x<KW;x++)if(HB[x]>=0){var auss=Math.abs(x-CX)>11||HB[x]>34;if(!auss)continue;lang++;var n=Math.round(30+zz(x,7)*26+(Math.abs(x-CX)<14?-14:0)),p0=quelle(x,HB[x],.97,.93),f0=farbe(p0,3);
-  for(var k=1;k<n;k++){var yy=HB[x]+k,xx=x+Math.round(Math.sin(k*.13+x*.7)*1.2*(k/n)),t=k/n,dunk=(.78+.3*zz(x,k>>2)-(x&1?.08:0))*(1-.25*t);if(t>.85&&zz(x,k)>.5)continue;setz(xx,yy,f0[0]*dunk,f0[1]*dunk,f0[2]*dunk)}}
- // 2) Gesicht (geschrumpft) über das lange Haar, 3) Haupthaar in fast alter Größe darüber
- for(y=0;y<KH;y++)for(x=0;x<KW;x++){var pf=quelle(x,y,.9,SY);if(pf>=0&&(K[pf]===1||K[pf]===2||K[pf]===4||K[pf]===5)){var f=farbe(pf,K[pf]);setz(x,y,f[0],f[1],f[2])}}
- for(y=0;y<KH;y++)for(x=0;x<KW;x++){var ph=quelle(x,y,.97,.93);if(ph>=0&&K[ph]===3){var fh=farbe(ph,3);setz(x,y,fh[0],fh[1],fh[2])}}
- // Bart wächst weiter: je Spalte unter dem untersten Barthaar
- for(x=0;x<KW;x++){var bb=-1;for(y=KH-1;y>0;y--){var pb=quelle(x,y,.9,SY);if(pb>=0&&K[pb]===2&&(pb/BW|0)>MUND){bb=y;break}}if(bb<0)continue;var fb=farbe(quelle(x,bb,.9,SY),2),nb=Math.round(6+zz(x,3)*10);for(k=1;k<nb;k++){if(k>nb-3&&zz(x,k+9)>.5)continue;var db=.95-.3*k/nb;setz(x+Math.round(Math.sin(k*.2+x)*.6),bb+k,fb[0]*db,fb[1]*db,fb[2]*db)}}
- var aY=Math.round(TOP+(AUGE-Y0)*SY),mY=Math.round(TOP+(MUND-Y0)*SY),hY=Math.round(TOP+(HALS-1-Y0)*SY),sw=function(v){return .9-.22*Math.pow(v,1.3)},vA=(AUGE-KRONE)/(KINN-KRONE),vM=(MUND-KRONE)/(KINN-KRONE);
- var FAD=frisch?[150,40,34]:[190,166,118],DUN=[34,20,12];
- // Augen zugenäht: dunkle Naht, drei Stiche
- [[-21,-11],[10,19]].forEach(function(a){var x0=Math.round(CX+(a[0]+dx*0)*sw(vA)),x1=Math.round(CX+(a[1])*sw(vA));for(x=x0;x<=x1;x++){if(hol(x,aY))setz(x,aY,DUN[0],DUN[1],DUN[2])}
-  for(var s=0;s<3;s++){var sx=Math.round(x0+(x1-x0)*(s+.5)/3);setz(sx,aY-1,FAD[0],FAD[1],FAD[2]);setz(sx,aY,FAD[0]*.8,FAD[1]*.8,FAD[2]*.8);setz(sx,aY+1,FAD[0],FAD[1],FAD[2]);setz(sx+1,aY+1,DUN[0],DUN[1],DUN[2],150)}});
- // Mund: gespitzte, zugenähte Lippen, drei Schnüre hängen herab
- var mw=Math.round(8*sw(vM));for(x=CX-mw;x<=CX+mw;x++){var fl=hol(x,mY-1);if(!fl)continue;setz(x,mY-1,leder[0]*.62,leder[1]*.58,leder[2]*.55);setz(x,mY,DUN[0],DUN[1],DUN[2]);setz(x,mY+1,leder[0]*.5,leder[1]*.46,leder[2]*.42);if(hol(x,mY+2))setz(x,mY+2,leder[0]*.8,leder[1]*.76,leder[2]*.7)}
- for(var s=0;s<5;s++){x=Math.round(CX-mw+1+(2*mw-2)*s/4);setz(x,mY-1,FAD[0],FAD[1],FAD[2]);setz(x,mY+1,FAD[0]*.85,FAD[1]*.85,FAD[2]*.85)}
- [-3,3].forEach(function(o2,j){var n2=9+j*4,x2=CX+o2;for(var k2=2;k2<n2;k2++)setz(x2+(k2>n2-4?(j?1:-1):0),mY+k2,FAD[0]*(.95-k2*.012),FAD[1]*(.95-k2*.012),FAD[2]*(.95-k2*.012));setz(x2+(k2>0?(j?1:-1):0),mY+n2,DUN[0],DUN[1],DUN[2]);setz(x2+(j?1:-1),mY+n2+1,DUN[0],DUN[1],DUN[2])});
- // Falten: Runzeln um den Mund, über den Augen, eingefallene Wangen
- for(k=0;k<3;k++){var ox2=mw+2+k;setz(CX-ox2,mY-2+k,leder[0]*.6,leder[1]*.56,leder[2]*.5);setz(CX+ox2,mY-2+k,leder[0]*.6,leder[1]*.56,leder[2]*.5)}
- for(k=0;k<12;k++){var rx=Math.round(CX-12+k*2+zz(k,4)*2),ry=aY-6-(k&1)-(zz(k,8)>.6?2:0),cf=hol(rx,ry);if(cf&&zz(k,11)>.25)setz(rx,ry,cf[0]*.72,cf[1]*.7,cf[2]*.68)}
- [-1,1].forEach(function(sg){for(k=0;k<6;k++){var wx=Math.round(CX+sg*(10*sw(vA+.25)-1)),wy=aY+4+k,cw=hol(wx,wy);if(cw)setz(wx,wy,cw[0]*.78,cw[1]*.76,cw[2]*.72)}});
- // Hals unten zugenäht
- for(x=CX-12;x<=CX+12;x++){if(!hol(x,hY))continue;setz(x,hY,DUN[0],DUN[1],DUN[2]);if((x&3)===0){setz(x,hY-1,FAD[0],FAD[1],FAD[2]);setz(x,hY+1,FAD[0],FAD[1],FAD[2])}}
- if(frisch)for(k=0;k<5;k++){var tx=CX-8+k*4,ty=hY+1;setz(tx,ty,120,16,14);setz(tx,ty+1,90,10,10,200)}
- return{c:c,q:q,D:D,d:d,lang:lang,hz:HZ,haar:haar,leder:leder,aY:aY,hY:hY,mY:mY,mw:mw}}
-// Hinterkopf aus dem Vorderbild: gleiche Form, Haar oder Leder, senkrechte Naht (dort wurde er aufgeschnitten)
-function hinten(F,leinwand){var c=leinwand(KW,KH),q=c.getContext('2d'),D=q.createImageData(KW,KH),d=D.data,s=F.d,top=-1,x,y,i;
- var haarig=F.haarig;for(y=0;y<KH;y++)for(x=0;x<KW;x++){i=(y*KW+x)*4;if(!s[i+3])continue;if(top<0)top=y;var r=s[i],g=s[i+1],b=s[i+2],kopf=y<=F.hY+2;if(!kopf&&(Math.abs(r-190*.9)<40&&Math.abs(g-166*.9)<40&&Math.abs(b-118*.9)<40||r>g*1.6)){continue}
-  var f=kopf?(haarig?F.haar:F.leder):[r,g,b],w=kopf?(.8+.25*zz(x>>(haarig?0:1),y>>(haarig?2:0))-(haarig&&(x&1)?.06:0)):1;d[i]=f[0]*w;d[i+1]=f[1]*w;d[i+2]=f[2]*w;d[i+3]=255}
- if(!haarig)for(y=top+3;y<F.aY+18;y++){if(!d[(y*KW+CX)*4+3])continue;i=(y*KW+CX)*4;d[i]=34;d[i+1]=20;d[i+2]=12;if(y%3===0){[-1,1].forEach(function(o){var j=(y*KW+CX+o)*4;d[j]=208;d[j+1]=190;d[j+2]=150})}}
- q.putImageData(D,0,0);return c}
-function umriss(F){var d=F.d,o=new Uint8ClampedArray(d),x,y;for(y=0;y<KH;y++)for(x=0;x<KW;x++){var i=(y*KW+x)*4;if(d[i+3])continue;var n=(x>0&&d[i-1])||(x<KW-1&&d[i+7])||(y>0&&d[i-KW*4+3])||(y<KH-1&&d[i+KW*4+3]);if(n){o[i]=29;o[i+1]=22;o[i+2]=17;o[i+3]=255}}F.d.set(o)}
-function schnur(d,top){for(var y=0;y<top;y++){var i=(y*KW+CX)*4;d[i]=150;d[i+1]=128;d[i+2]=86;d[i+3]=255}var j=(1*KW+CX-1)*4;d[j]=d[j+4*2]=120;d[j+1]=d[j+9]=100;d[j+2]=d[j+10]=70;d[j+3]=d[j+11]=255}
-function oben(d){for(var y=0;y<KH;y++)if(d[(y*KW+CX)*4+3]||d[(y*KW+CX-2)*4+3]||d[(y*KW+CX+2)*4+3])return y;return 0}
-function kopf(FS,leinwand,g,o){o=o||{};var S=leinwand(KW*DREH.length,KH),sq=S.getContext('2d'),vorn=null,haarAnteil=0,lage=null;
- DREH.forEach(function(yaw,n){var c;if(yaw==='hinten'){c=hinten(vorn,leinwand)}else{var F=bild(FS,leinwand,g,yaw,!!o.frisch);umriss(F);if(!n){vorn=F;F.haarig=F.hz>260;haarAnteil=F.hz;lage={aY:F.aY,mY:F.mY,mw:F.mw,hY:F.hY}}
-  schnur(F.d,oben(F.d));F.q.putImageData(F.D,0,0);c=F.c}sq.drawImage(c,n*KW,0)});
- // Gesicht zu Lebzeiten, wach (für die Karte: Kämpfer neben Kopf)
- var l=leinwand(LW,LH),lq=l.getContext('2d'),N=leinwand(BW,BH),nq=N.getContext('2d');nq.imageSmoothingEnabled=false;nq.translate(0,20);FS.paintHead(nq,g,{mood:'calm',yaw:.12,armor:{},scar:(g.scars||[]).length>0},0);lq.drawImage(N,43,14,LW,LH,0,0,LW,LH);
- return{streifen:S,lebend:l,kw:KW,kh:KH,n:DREH.length,ax:CX,ay:1,lw:LW,lh:LH,haar:haarAnteil,lage:lage}}
-return{kopf:kopf,KW:KW,KH:KH,DREH:DREH}})();
-KK.schrumpfbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[];
- try{if(!G.AT3NAHKERN&&imWorker)importScripts('nahaufnahme.js?v='+v);var NK=G.AT3NAHKERN,FS=NK&&NK.fs?NK.fs(M,function(){importScripts('../face-shots.js?v='+v);}):M.faceShot,lw=function(a,b){return new G.OffscreenCanvas(a,b);};
-  (w&&w.gs||[]).slice(0,12).forEach(function(e){if(!e||!e.g||!FS||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
-   try{var g=JSON.parse(JSON.stringify(e.g));if(g.body&&g.body.head)g.body.head.missing=false;var r=(NK&&NK.leinwand?NK.leinwand:function(f){return f();})(function(){return SCHRUMPF.kopf(FS,lw,g,{frisch:!!e.frisch});});
-    aus.push({id:e.id,streifen:r.streifen.transferToImageBitmap(),lebend:r.lebend.transferToImageBitmap(),kw:r.kw,kh:r.kh,n:r.n,ax:r.ax,ay:r.ay,lw:r.lw,lh:r.lh,haar:r.haar,lage:r.lage});}catch(err){aus.push(null);}});}
- finally{M.s.rng=rng;}return {bilder:aus,ms:(G.performance||Date).now()-t0};};
-KK.SCHRUMPF=SCHRUMPF;
-
+// MV13b (MARKT_FAHRPLAN.md): Schrumpfkopf aus der Figur. Grundlage ist der abgeschlagene Kopf aus 1.0 (arena.js drawDetached über M.renderForgeEffects): Gesichtszüge, Haar, Bart und Haut genau die des
+// Kämpfers, hier nur verändert wie beim Trocknen: Gesicht schmaler und kürzer, Haar und Bart nicht (darum wirken sie zu lang), Haut ledrig und faltig, Augen und Lippen zugenäht, Narbe am selben Fleck wie in arena.js.
+// frisch = noch nicht getrocknet: blass, nichts genäht, blutiger Hals. wunsch {gs:[{id, g (AT3KOEPFE.figur, narben in g.scars), frisch}] (höchstens 12), gross: auch das große Bild und das Porträt zu Lebzeiten}
+// → {bilder:[{id, bild (n Drehungen nebeneinander, 0 schaut nach links, n−1 nach rechts), n, s (Bildpunkte je 1.0-Punkt), cw, ch, ax, ay (Scheitelpunkt in der Zelle), gross: {bild, s, cw, ch, ax, ay}|null,
+// portraet (80 × 100)|null}|null …], ms, fehler}. Verbraucht keinen Spielzufall, ohne Math.random: gleicher Kopf = gleiches Bild.
+var SKF={W:36,H:60,AX:17,AY:20,KLEIN:2,GROSS:6,R:7.6,WINKEL:[-62,-42,-21,0,21,42,62]};KK.SCHRUMPF=SKF;
+KK.schrumpfkopf=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],fehler='',W=SKF.W,H=SKF.H,AX=SKF.AX,AY=SKF.AY,DUNKEL=[40,26,20],RAND=[30,19,13];
+ function rgb(c){c=String(c||'#888888');return[1,3,5].map(function(i){return parseInt(c.slice(i,i+2),16)||0})}
+ function mi(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+ function mal(c,k){return[c[0]*k,c[1]*k,c[2]*k]}
+ function weit(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])}
+ function saat(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+ function rs(x,y,s){var n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177))|0;n=Math.imul(n^n>>>13,1103515245);return((n^n>>>16)>>>0)/4294967296}
+ // Der echte Kopf aus 1.0, ein Punkt = ein Punkt, ohne Helm (das Gesicht ist die Ware) und ohne Schatten am Boden
+ function roh(g){var c=new G.OffscreenCanvas(W,H),k=c.getContext('2d',{willReadFrequently:true}),e=g.height/180*1.14*.6,q=JSON.parse(JSON.stringify(g)),leer=function(){return{weapon:null,secondary:null,shield:null,armor:{}}};q.enemyGear=leer();q.equipment=leer();
+  k.translate(AX,AY);k.scale(1/e,1/e);k.ellipse=function(){};M.renderForgeEffects(k,[{x:0,y:0,z:0,angle:0,part:'head',seed:0,g:q}],[]);return k.getImageData(0,0,W,H).data}
+ // Vorlage von vorn in s Bildpunkten je Punkt: Farbe und Art (1 Haut, 2 Haar, 3 genäht oder gemalt) je Bildpunkt, u, v = Lage im 1.0-Kopf
+ function vorlage(e,s){var g=e.g,ap=g.appearance,S=saat(e.id+'|'+g.name),D=roh(g),haar=rgb(ap.hair),haut=rgb(ap.skin),schatt=rgb(ap.shade),hd=mi(haar,[18,15,18],.45),hl=mi(haar,[201,163,116],.3),F=M.faceTraits(g),fr=!!e.frisch,x,y,i,j,
+   art=new Uint8Array(W*H),far=[],TW=W*s,TH=H*s,C=new Float32Array(TW*TH*3),A=new Uint8Array(TW*TH),eig=function(n){return rs(n,11,S)};
+  for(y=0;y<H;y++)for(x=0;x<W;x++){i=y*W+x;var p=[D[i*4],D[i*4+1],D[i*4+2]],u=x-AX,v=y-AY,dh=Math.min(weit(p,haar),weit(p,hd),weit(p,hl)),ds=Math.min(weit(p,haut),weit(p,schatt));far.push(p);if(D[i*4+3]<128)continue;
+   if(dh<16&&dh<=ds){art[i]=2;continue}if(weit(p,[51,55,43])<8){art[i]=4;continue}      // 4 = Umriss aus 1.0, wird neu gezogen
+   if(v>=10&&p[0]>p[1]*1.8)continue;      // die Wunde am Hals ist gesäubert
+   art[i]=1;if(p[0]>110&&p[0]>p[1]*1.9&&p[0]>p[2]*1.9&&v>=6)far[i]=schatt;
+   if(v>=1&&v<=6&&u>=-6&&u<=7&&(weit(p,[248,232,199])<40||weit(p,[53,43,39])<30||weit(p,rgb(F.iris))<30)||v>=6&&v<=10&&u>=-4&&u<=6&&(weit(p,[53,43,39])<30||weit(p,[248,232,199])<40))far[i]=haut}      // offene Augen und Zähne: kommt beides unter den Faden
+  for(y=0;y<H;y++)for(x=0;x<W;x++)if(art[y*W+x]===4){var n=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(q){var z=art[(y+q[1])*W+x+q[0]];if(z===1||z===2)n++});art[y*W+x]=0}
+  var leder=function(c){return fr?mi(c,[168,160,140],.24):mi(mal(c,.94),[104,58,28],.22)};
+  function punkt(X,Y,c,a){if(X<0||Y<0||X>=TW||Y>=TH)return;var o=Y*TW+X;C[o*3]=c[0];C[o*3+1]=c[1];C[o*3+2]=c[2];A[o]=a}
+  for(y=0;y<H;y++)for(x=0;x<W;x++){i=y*W+x;if(!art[i])continue;var c0=art[i]===1?leder(far[i]):far[i];for(j=0;j<s*s;j++){var X=x*s+j%s,Y=y*s+(j/s|0),li;
+    if(art[i]===1){li=.97+.1*(rs(X>>(s>3?1:0),Y>>(s>3?1:0),S)-.5);
+     if(!fr){var uu=X/s-AX,vv=Y/s-AY,f=Math.sin(vv*2.7+Math.sin(uu*.7+eig(1)*6)*.9);      // Falten: Stirn und Wangen quer, um den Mund längs
+      if(f>.84)li*=.86;else if(f<-.88)li*=1.07;if(vv>5&&Math.sin(uu*2.9+eig(2)*6)>.86)li*=.84;if(uu>-6&&uu<7&&vv>=0&&vv<=5.5)li*=.88}}
+    else{li=.94+.22*(rs(X,Y>>2,S+3)-.5)-(rs(X>>1,0,S+5)>.8?.16:0)}
+    punkt(X,Y,mal(c0,li),art[i])}}
+  function r(u,v,b,h,c,a){for(var Y=Math.round((v+AY)*s);Y<Math.round((v+h+AY)*s);Y++)for(var X=Math.round((u+AX)*s);X<Math.round((u+b+AX)*s);X++){if(a===0&&!A[Y*TW+X])continue;punkt(X,Y,c,a||3)}}
+  // Narbe: dieselben drei Striche wie figureSurface in arena.js (Kopfpunkt y + 1), als Naht
+  if((g.scars||[]).some(function(q){return q.part==='head'})){var nd=mal(leder(schatt),.72),nh=mi(leder([221,169,151]),[235,190,170],.35);r(-1.2,-2,1,3,nd,0);r(-.2,-2,.6,3,nh,0);r(0,1,.8,3,nh,0);r(-2,1,3,.8,nd,0);for(i=0;i<4;i++)r(-2,-1.6+i*1.4,2.4,.35,[50,30,22],0)}
+  // Augen an ihrer Stelle (Abstand und schiefe Lage wie im Kampf): zugezogen, eingesunken, vernäht
+  var faden=fr?null:[[222,206,164],[54,36,28],[176,64,44],[206,176,112]][(eig(3)*4)|0],sch=s>3?.34:.5,off=F.lipOff>0?1:F.lipOff<0?-1:0;
+  [-4,3].forEach(function(e0,k){var ex=e0+(e0<0?-F.gap:F.gap)*(F.gap>0?1:0),ey=e0>0?Math.min(1,F.uneven):0,y0=2.6+ey;r(ex-.5,1.2+ey,4,3.6,mal(leder(schatt),fr?.96:.78),0);if(s>3)r(ex,1.6+ey,3,1.2,mal(leder(haut),.86),0);
+   r(ex-.4,0+ey*.5,3.8,.9,mi(hd,DUNKEL,.45),0);r(ex-.2,y0+.5,3.4,.6,DUNKEL,0);r(ex-.2,y0+.9+(k?0:.1),.7,.5,DUNKEL,0);if(!fr)for(i=0;i<3;i++)r(ex+.3+i*1.05,y0-.35+(i&1)*.25,sch,1.9,faden,0)});
+  // Mund: Naht mit langen Fäden. Hasenzahn, Hauer und Zungenspitze schauen dazwischen heraus
+  var mx=-2.6+off,mb=7,my=8.1,voll=ap.beard===7;r(mx-.4,my-.7,mb+.8,2.2,mal(leder(schatt),fr?.95:.8),0);r(mx,my,mb,.7,DUNKEL,0);r(mx-.4,my+(F.q<0?.5:-.3),.8,.6,DUNKEL,0);r(mx+mb-.5,my+(F.q<0?.5:-.3),.8,.6,DUNKEL,0);
+  if(F.buck)r(off,my+.5,1.8,1.1,[236,224,188],0);if(F.fang)r(2+off,my+.5,.9,1.4,[236,224,188],0);if(F.tongue)r(off+.6,my+.6,1.7,1.2,[150,62,62],0);
+  var faeden=[];if(!fr)for(i=0;i<5;i++){r(mx+.6+i*1.4,my-.9+(i&1)*.3,sch,2.4,faden,0);if(i%2===0)faeden.push([mx+.6+i*1.4,my+1.4,5+eig(20+i)*6])}
+  // Nasenlöcher: im Kampf sieht man sie kaum, am Trockenkopf schon
+  if(!fr){r(.9,6.3,.7,.7,DUNKEL,0);r(2.5,6.3,.7,.7,DUNKEL,0)}
+  return{s:s,TW:TW,TH:TH,C:C,A:A,art:art,S:S,haar:haar,hd:hd,hl:hl,leder:leder,haut:haut,schatt:schatt,faden:faden,faeden:faeden,fr:fr,F:F,ap:ap,eig:eig,kahl:ap.style===0||ap.style===7||ap.style===10}}
+ // Eine Ansicht: Kopf um th gedreht. Der Umriss bleibt stehen, das Gesicht wandert über die Rundung, hinten kommt Haar oder kahles Leder
+ var KW=40,KH=66,KX=20,KY=20;
+ function ansicht(V,th,z,x0){var s=V.s,cw=KW*s,ch=KH*s,B=new Float32Array(cw*ch*4),R=SKF.R,si=Math.sin(th),X,Y,i,fr=V.fr;
+  function setz(X,Y,c,li){X|=0;Y|=0;if(X<0||Y<0||X>=cw||Y>=ch)return;var o=(Y*cw+X)*4;B[o]=c[0]*li;B[o+1]=c[1]*li;B[o+2]=c[2]*li;B[o+3]=255}
+  function enge(v){return fr?1:v<-3?.97:.97-.2*Math.pow(Math.min(1,(v+3)/14),1.3)}      // Kiefer schmaler als die Stirn
+  function quelle(v){return fr||v<-4?v:-4+(v+4)*1.14}      // Gesicht kürzer
+  var tief=fr?11:9.2,lang=[],st=V.ap.style;
+  // Strähnen: an jeder Seite, an der er Haar hatte, hängt es weiter herunter, als das Gesicht reicht
+  for(i=-9;i<=10;i++){var u=-1e9;for(Y=H-1;Y>=0;Y--)if(V.art[Y*W+Math.max(0,Math.min(W-1,i+AX))]===2){u=Y-AY;break}if(u>-1e9&&u>-6)lang.push([i,u])}
+  function straehne(x,y,l,c,k){for(var t=0;t<l*s;t++){var q=t/(l*s),b=Math.max(1,Math.round(s*(.95-q*.6))),sx=(x+KX)*s+Math.sin(q*2.6+k*2.1)*s*.8*q+(k%3-1)*q*s*.7;for(var j=0;j<b;j++)setz(sx+j,(y+KY)*s+t,c,(1.04-q*.3)*(j?.86:1.08))}}
+  if(!V.kahl||st===10){for(i=0;i<19;i++){var bx=-7.4+i*.84,bl=(fr?7:13)+V.eig(40+i)*(fr?4:9)+(st===3?7:st===2||st===11?3:0)-Math.abs(i-9)*.12;var mitte=Math.abs(i-9)<6;if(mitte&&st!==3||st===10&&Math.abs(i-9)<4)continue;if(mitte)bl*=.7;      // unter dem Kinn frei, sonst sähe ein Bartloser bärtig aus
+   straehne(bx*(.92),3,bl,mal(i%3?V.hd:V.haar,mitte?.6:.84),i)}}
+  else if(st===0)for(i=0;i<4;i++){straehne(i<2?-7.4+i:6.4+(i-2),2,4+V.eig(40+i)*4,V.haar,i)}
+  // Kopf
+  for(Y=0;Y<ch;Y++){var v=(Y+.5)/s-KY,qv=quelle(v),e=enge(v);for(X=0;X<cw;X++){var d=((X+.5)/s-KX-.5)/e,u0=d+.5,TY=Math.floor((qv+AY)*s),T0=Math.floor((u0+AX)*s);if(TY<0||TY>=V.TH||T0<0||T0>=V.TW)continue;
+    var a0=V.A[TY*V.TW+T0],kern=Math.abs(d)<R&&qv>=-9&&qv<11;if(!a0&&!(kern&&qv<10&&Math.abs(d)<R-.6-Math.max(0,qv-6)*.5))continue;var c=null,li=1.1-.3*(d+R)/(2*R)-(qv>4?(qv-4)*.012:0);
+    if(kern&&th){var ph=Math.asin(Math.max(-1,Math.min(1,d/R)))-th,o;if(Math.abs(ph)<1.5){o=TY*V.TW+Math.floor((R*Math.sin(ph)+.5+AX)*s);if(V.A[o])c=[V.C[o*3],V.C[o*3+1],V.C[o*3+2]];li*=.86+.14*Math.cos(ph)}
+     if(!c){var ohr=Math.abs(Math.abs(ph)-1.72)<.17&&qv>1&&qv<6.5;c=ohr?mal(V.leder(V.schatt),.95):(V.kahl&&!(st===10&&qv>-2)||qv>(st===1?1:7)-(rs(X,9,V.S)*2))?mal(V.leder(V.haut),.86+.1*rs(X,Y,V.S)):mal(rs(X>>1,0,V.S)>.7?V.hd:V.haar,.86+.16*rs(X,Y>>2,V.S))}}
+    else if(a0){o=TY*V.TW+T0;c=[V.C[o*3],V.C[o*3+1],V.C[o*3+2]]}else c=mal(V.leder(V.schatt),.9);
+    setz(X,Y,c,li)}}
+  // Nase steht im Halbprofil über den Umriss hinaus
+  if(Math.abs(si)>.3){var nr=V.F.redNose?V.leder([192,96,90]):V.leder(V.schatt),nx=si*R*1.04,nb=1+Math.abs(si)*1.5;for(Y=0;Y<3.4*s;Y++)for(X=0;X<nb*s*(.45+Y/(3.4*s)*.6);X++)setz((nx+.5+KX)*s+(si>0?X-s*.3:-X+s*.3),(2.4+KY)*s+Y,nr,si>0?.82:1.06)}
+  // Strähnen vor den Schläfen und der Bart, der weiterwächst (tut er nicht, die Haut zieht sich zurück)
+  lang.forEach(function(q,k){var am=q[0],un=q[1],seite=am<-5||am>5;if(seite&&un>0&&!V.kahl)straehne((am+(am<0?.4:-.4))*.96,Math.min(un,10)-1,(fr?1.5:5)+V.eig(60+k)*(fr?2:6),k&1?V.haar:mal(V.hl,.92),k)});
+  if(V.ap.beard&&V.ap.beard!==4&&V.ap.beard!==6){var bb=V.ap.beard===7?11:V.ap.beard===5?4:8,by=V.ap.beard===7?15:V.ap.beard===5?11:V.ap.beard===3?11:9.4,vs=Math.sin(th)*4;for(i=0;i<bb;i++)straehne(.5+vs+(i-(bb-1)/2)*.86,by-(fr?0:1.6)-Math.abs(i-(bb-1)/2)*.35,(fr?1:3.4)+V.eig(80+i)*(fr?1:4),i%3?V.haar:V.hd,i)}
+  V.faeden.forEach(function(q,k){var ph=Math.asin(Math.max(-1,Math.min(1,(q[0]-.5)/R)))+th;if(Math.abs(ph)>1.35)return;var fx=.5+R*Math.sin(ph)*.82;for(var t=0;t<q[2]*s;t++)setz((fx+KX)*s+Math.sin(t/s*.7+k*2)*s*.35,(q[1]-1+KY)*s+t,V.faden,1-t/(q[2]*s)*.15)});
+  if(fr)for(i=-3;i<5;i++)for(Y=0;Y<(1.6+V.eig(90+i)*1.6)*s;Y++)for(X=0;X<s;X++)setz((i+KX)*s+X,(10.4+KY)*s+Y,[138,36,30],.8+V.eig(95+i)*.35);      // frisch: der Hals
+  // Umriss
+  var O=z.createImageData(cw,ch),P=O.data,w2=s>3?2:1;for(Y=0;Y<ch;Y++)for(X=0;X<cw;X++){i=(Y*cw+X)*4;if(B[i+3]){P[i]=B[i];P[i+1]=B[i+1];P[i+2]=B[i+2];P[i+3]=255;continue}var an=0;for(var y2=-w2;y2<=w2&&!an;y2++)for(var x2=-w2;x2<=w2;x2++){if(x2*x2+y2*y2>w2*w2+.5)continue;var yy=Y+y2,xx=X+x2;if(yy>=0&&yy<ch&&xx>=0&&xx<cw&&B[(yy*cw+xx)*4+3]){an=1;break}}if(an){P[i]=RAND[0];P[i+1]=RAND[1];P[i+2]=RAND[2];P[i+3]=255}}
+  z.putImageData(O,x0,0)}
+ function streifen(e,s){var V=vorlage(e,s),n=SKF.WINKEL.length,c=new G.OffscreenCanvas(KW*s*n,KH*s),z=c.getContext('2d');for(var i=0;i<n;i++)ansicht(V,SKF.WINKEL[i]/180*Math.PI,z,i*KW*s);return{bild:c.transferToImageBitmap(),n:n,s:s,cw:KW*s,ch:KH*s,ax:(KX+.5)*s,ay:(KY-(V.ap.style===4||V.ap.style===5?15:8))*s}}
+ try{(w&&w.gs||[]).slice(0,12).forEach(function(e){if(!e||!e.g||!e.g.appearance||typeof G.OffscreenCanvas!=='function'){aus.push(null);return}
+  try{var b=streifen(e,SKF.KLEIN);b.id=e.id;b.gross=b.portraet=null;if(w.gross){b.gross=streifen(e,SKF.GROSS);var c=new G.OffscreenCanvas(80,100);M.renderPortrait(c,e.g,{unarmored:true});b.portraet=c.transferToImageBitmap()}aus.push(b)}catch(err){aus.push(null);fehler=String(err&&err.stack||err)}})}
+ finally{M.s.rng=rng}
+ return{bilder:aus,ms:(G.performance||Date).now()-t0,fehler:fehler}};
 // GS3a: ein Bild der sprechenden Nahaufnahme (nahaufnahme.js, 1.0 face-shots.js, beides erst beim ersten Bild geladen). wunsch {id, g (nur beim ersten Mal), t, talk, mood, yaw}
 // → {bild, ms} oder {fehlt:true}, wenn der Kern die Person (noch) nicht kennt. Merkt die letzten 4 Personen, verbraucht keinen Spielzufall.
 var NAHG=new Map();
@@ -715,7 +716,7 @@ if(imWorker){
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
-  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:d.art==='schrumpfbild'?function(){return KK.schrumpfbild(d.wunsch);}:d.art==='waffenbild'?function(){return KK.waffenbild(d.wunsch);}:null;if(!f)return;
+  d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:d.art==='waffenbild'?function(){return KK.waffenbild(d.wunsch);}:d.art==='schrumpfkopf'?function(){return KK.schrumpfkopf(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
  var res=[];try{res=G.performance.getEntriesByType('resource');}catch(e){}

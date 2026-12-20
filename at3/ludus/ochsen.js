@@ -219,6 +219,7 @@ function kStehe(q,dir){q.pose=(UHR*.5+q.nr)%3<1?'umschauen':'stehen';q.b=Math.fl
 function hand(q){return[q.dir?-6:6,-25]}
 // Einen Schritt im Auftrag
 function jobSchritt(J,dt){var Z=J.Z,q=J.kq,v=VG*hast(),i;J.t+=dt;
+ if(q&&q.m&&q.m.g&&!(q.m.s.tragen&&q.m.s.werfen)){LK.streifen(q,'tragen',false);LK.streifen(q,'werfen',false)}      // Streifen erst bestellbar, wenn die Figurdaten da sind; ohne sie gleitet der Knecht im Stand-Bild
  // Weltkern und Szene: Karren schon fort, wieder daheim oder auf dem Heimweg
  if(J.st!=='los'&&J.st!=='heimweg'&&J.st!=='bindet'&&J.st!=='kgeht'){if(!Z.ochs){jobAus(J,true);return}if(Z.ph==='weg'){jobAus(J,false);return}}
  switch(J.st){
