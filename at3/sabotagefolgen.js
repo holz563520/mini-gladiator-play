@@ -7,13 +7,19 @@
 //  - vorBefehl: Hehlergold bt in den Befehl dwi (Überfall am Außenposten), danach die Marktfolgen an den Marktkern (Nachricht sabotage, marktkern.js):
 //    Gebäude −40 % der Ware, Ort −25 % Essen, Außenposten ein Gebäude weniger (postenAnteil), Überfall: Vorrat des Postens weg.
 // Ohne Marktkern (?n15a=0) wirken Gold, Schuld, Ortsbilanz und Stillstand wie gewohnt, nur der Markt bleibt unverändert. Spielerschutz (E15) wie N10d2a.
+// MV9 (MARKT_FAHRPLAN.md): lädt im Hauptkern beutezug.js nach; der Vorrat eines Außenpostens ist um das kleiner, was eigene Karren dort geholt haben (AT3BEUTEZUG.abzug, wächst in vorratTage nach).
 // Kosten: nur je Antippen und Ausführen (Protokoll höchstens 10 Einträge, eine Handvoll Rezepte), nichts je Tick. Notausschalter ?n10d2b2=0 (auch ?n10d2b=0, ?n10d2=0).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&](n10d2b2|n10d2b|n10d2)=0/.test(root.location.search||''));
 var D=null,L=null,REZ={},PREIS={},TAGSEK=600,WG={},SEND=null;
 function liste(x){return Array.isArray(x)?x:[]}
-function laden(json){if(L)return L;return L=Promise.all([json('daten/sabotagefolgen.json'),json('daten/rezepte.json'),json('daten/waren.json')]).then(function(d){daten(d[0],d[1],d[2]);anmelden();return D},function(x){L=null;throw x})}
+function laden(json){if(L)return L;return L=Promise.all([json('daten/sabotagefolgen.json'),json('daten/rezepte.json'),json('daten/waren.json')]).then(function(d){daten(d[0],d[1],d[2]);anmelden();return beutezugLaden().then(function(){return D})},function(x){L=null;throw x})}
+// MV9: Beute mit dem eigenen Karren (beutezug.js) im Hauptkern, gleiche Fassung wie diese Datei; ?mv9=0 lädt nichts
+function beutezugLaden(){var d=root.document;if(!d||root.AT3BEUTEZUG||/[?&]mv9?=0\b/.test(root.location&&root.location.search||''))return Promise.resolve();var e=null;
+ Array.prototype.forEach.call(d.getElementsByTagName('script'),function(x){if(/sabotagefolgen\.js/.test(x.src||''))e=x});if(!e)return Promise.resolve();
+ return new Promise(function(ok){var s=d.createElement('script');s.src=e.src.replace('sabotagefolgen.js','beutezug.js');s.onload=s.onerror=function(){ok()};root.setTimeout(ok,8000);d.head.appendChild(s)})}      // wartet, damit der Knopf schon in der ersten Vorschau steht
+function bzAb(L,v,id){var B=root.AT3BEUTEZUG;return B&&B.abzug&&v?B.abzug(L,v.k|0,'aussenposten',id,(D&&D.vorratTage)|0):L}
 function daten(sf,rez,war){D=sf;REZ={};PREIS={};WG={};TAGSEK=rez.tag_sek||600;liste(rez.rezepte).forEach(function(r){(REZ[r.geb]||(REZ[r.geb]=[])).push(r)});
  liste(war.waren).forEach(function(w){PREIS[w.id]=w.preis||1;WG[w.id]=1});return D}
 // Waren eines Gebäudes je Spieltag (wie markt.js gebAus)
@@ -31,7 +37,7 @@ function geplundert(Dw,tag){var R={},t=(D&&D.vorratTage)|0;liste(Dw&&Dw.log).for
 // Haken in dealwithit.js welt: W ist die kleine Welt, Dw der Stand von Deal with it des Orts, v die Anzeige
 function weltDazu(W,Dw,v){if(AUS||!D)return W;W.stillstand=stillstand(Dw,W.tag|0);W.markt=[];
  var G=v&&v.ORT&&v.ORT.geb||[];liste(W.gebaeude).forEach(function(o){var i=/^b(\d+)$/.exec(o.id),g=i&&G[+i[1]];if(!g||o.ware)return;var w=ersteWare(g.id);o.typ=g.id;if(w)o.ware=w});
- var P={},wert=0,lad=[],leer=geplundert(Dw,W.tag|0);liste(W.aussenposten).forEach(function(o){if(!o.typ||o.vorrat)return;o.vorrat=leer['aussenposten:'+o.id]?[]:vorrat(o.typ);o.vorrat.forEach(function(l){P[l.ware]=PREIS[l.ware]||1;wert+=l.menge*P[l.ware];lad.push(l)})});
+ var P={},wert=0,lad=[],leer=geplundert(Dw,W.tag|0);liste(W.aussenposten).forEach(function(o){if(!o.typ||o.vorrat)return;o.vorrat=leer['aussenposten:'+o.id]?[]:bzAb(vorrat(o.typ),v,o.id);o.vorrat.forEach(function(l){P[l.ware]=PREIS[l.ware]||1;wert+=l.menge*P[l.ware];lad.push(l)})});
  var U=UEB(),f=1;if(U&&wert>0&&D.hehlerMax>0){var roh=wert*(U.hehlerProzent|0)/100;if(roh>D.hehlerMax)f=D.hehlerMax/roh}   // Hehlergold gedeckelt (Vorschlag, wie N10d2b1)
  if(lad.length){W.preise=Object.assign({},W.preise||{});Object.keys(P).forEach(function(w){W.preise[w]=P[w]*f})}
  return W}

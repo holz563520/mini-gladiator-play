@@ -311,7 +311,10 @@ function goodsSchritt(dt){var p=GURGES,W=WA;W.t-=dt;
  RA.t+=dt;if(RA.t>4.4)RA.t=-13-zf()*9}
 function veraSchritt(dt){var p=VERA,P=PV;P.t-=dt;if(P.z==='schreiben'){p.pose='tun';bildVon(p,dt,.8);if(P.t<=0){P.n++;P.z='pruefen';P.t=2.6;p.t=0;if(P.n>7){P.n=3;wirf(296,FY-46,1,'blatt');sage(p.fig,spruch('vera.weg'),2600)}else if(P.n&1)sage(p.fig,spruch('vera'),2800)}}
  else{p.pose=P.t>1.4?'umschauen':'stehen';p.t+=dt;if(P.t<=0){P.z='schreiben';P.t=3.8+zf()*2.4;p.t=0}}}
-function fencedSchritt(dt){var p=NEMO,F=PF,auf=offenF();F.t-=dt;
+// MV9 (beutezug.js): Ein Reisender erkennt seine eigene Ware. Er schreit (a), Nemo leugnet (b), die Plane fällt, das Schild klappt auf FISH, danach murmelt er (c). Nur, wenn man es sieht
+var ER=null;function erkannt(f,a,b,c){if(!E.bereit||!E.figuren||!NEMO.fig||!f||!offenF()||ER||PF.z==='fisch'||PF.z==='achtung'||!sichtbar(f.x)||!sichtbar(NEMO.x))return false;REDE=0;sage(f,a,2800);ER={t:3.2,b:b,c:c,n:0};E.erkannt=(E.erkannt|0)+1;return true}
+function erkanntSchritt(dt){if(!ER)return;ER.t-=dt;if(ER.t>0)return;if(!ER.n){ER.n=1;ER.t=6.5;REDE=0;sage(NEMO.fig,ER.b,2400);PF.z='achtung';PF.t=.9;NEMO.pose='stehen'}else{REDE=0;if(ER.c)sage(NEMO.fig,ER.c,2600);ER=null}}
+function fencedSchritt(dt){var p=NEMO,F=PF,auf=offenF();F.t-=dt;erkanntSchritt(dt);
  if(!auf){F.ziel=1;F.schild=1;F.z='zu';p.pose='stehen'}
  else if(F.z==='zu'){F.z='auf';F.t=6;F.ziel=.06;F.schild=0}
  else if(F.z==='auf'){F.ziel=.06+.05*Math.max(0,pend(UHR*.5));p.t+=dt*.9;var c=p.t%7;p.pose=c<3?'umschauen':'stehen';p.dir=c<1.5||c>5?1:0;if(F.t<=0){F.z='achtung';F.t=.9;p.pose='stehen';sage(p.fig,spruch('nemo.achtung'),1200)}}
@@ -452,7 +455,7 @@ function klickAn(e){if(KLICK)return;KLICK=true;e.addEventListener('click',functi
 root.addEventListener('ludus4:tap',function(e){var m=/^stall-(\w+)$/.exec(e.detail&&e.detail.id||'');if(m&&ansicht(m[1])&&e.preventDefault)e.preventDefault()});
 if(D.head&&!D.getElementById('mv4Css')){var cs=D.createElement('style');cs.id='mv4Css';cs.textContent='#ludus4 .mv4liste{max-height:26vh;overflow:auto;margin:4px 0}#ludus4 .mv4w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px dotted var(--rand);padding:4px 2px}#ludus4 .mv4w b{font-weight:normal}#ludus4 .mv4w button,#ludus4 .mv4leiste button{min-height:44px;min-width:44px}#ludus4 .mv4k{display:flex;gap:4px;margin-left:auto}#ludus4 .mv4w button{padding-left:7px;padding-right:7px;white-space:nowrap}#ludus4 .mv4w [data-zur]{margin-left:auto}#ludus4 .mv4leiste{display:flex;gap:3px;margin:6px 0 0}#ludus4 .mv4leiste button{flex:1 1 auto;padding-left:1px;padding-right:1px;font-size:13px;letter-spacing:-.3px}#ludus4 .mv4leiste .an{opacity:.55}';D.head.appendChild(cs)}
 
-root.L4STAENDE={mess:E,nimmt:nimmt,istDa:istDa,steht:function(nr){return istDa(nr)?{x:FREMD.x,fy:FREMD.fy}:null},ansicht:ansicht,holen:holen,schritt:schritt,pause:function(an){PAUSE=!!an;if(!an)planen()},probe:function(k){PROBE=k},lagerDa:lagerDa,lagerFragen:lagerFragen,besucherFragen:besucherFragen,warenLaden:warenLaden,ladungVon:ladungVon,wareMalen:wareMalen,waehle:waehle,warenTeil:warenTeil,
+root.L4STAENDE={erkannt:erkannt,mess:E,nimmt:nimmt,istDa:istDa,steht:function(nr){return istDa(nr)?{x:FREMD.x,fy:FREMD.fy}:null},ansicht:ansicht,holen:holen,schritt:schritt,pause:function(an){PAUSE=!!an;if(!an)planen()},probe:function(k){PROBE=k},lagerDa:lagerDa,lagerFragen:lagerFragen,besucherFragen:besucherFragen,warenLaden:warenLaden,ladungVon:ladungVon,wareMalen:wareMalen,waehle:waehle,warenTeil:warenTeil,
  fremder:function(){return FREMD},auslage:function(){return{goods:WG,fenced:WF,souvenirs:SOUV}},leute:function(){return LEUTE.concat(FREMD.fig?[FREMD]:[])},plane:function(){return PF},waage:function(){return WA},ratte:RA,teile:function(){return TEIL.filter(function(q){return q.an}).length},
  bilderFertig:function(){return !SLAEUFT},uhr:function(){return UHR},texte:function(){return TX},wegFremd:WEGF};
 })(typeof self!=='undefined'?self:this);
