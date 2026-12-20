@@ -1,0 +1,25 @@
+{
+  "aus": "OUT WITH {n}.",
+  "aus2": "BACK IF HE IS.",
+  "aus.sub": "Out with {n}. Back if he is.",
+  "ruhe.sub": "Retired. Nobody gets it. It has done enough.",
+  "boss": "Taken off a boss. Kills not counted, owner is.",
+  "legende.sub": "Legendary. The rats walk around it.",
+  "verloren": {
+    "kopf": "LAST SEEN",
+    "kopf2": "INSIDE SOMEONE",
+    "zeile": "{k} KILLS",
+    "name": "Lost Legend",
+    "sub": "{name}, {k} kills. Last seen inside someone. {wer} went with it.",
+    "sub2": "{name}, {k} kills. Last seen inside someone."
+  },
+  "aufstieg": [
+    "",
+    "Promoted to a box. Mind the nail.",
+    "New glass. Already cracked. Tradition.",
+    "Red cloth for the red work. One candle, rationed.",
+    "Oak and brass now. The chalk is running out of wall.",
+    "Moved to the plinth. The rats have been informed."
+  ],
+  "neu": "New tenant. The last one moved down a case."
+}

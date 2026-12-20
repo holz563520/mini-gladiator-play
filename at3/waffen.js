@@ -68,6 +68,10 @@ function streichen(wk,id){var m=idx(wk),i=wk.teile.indexOf(m.get(id));if(i<0)ret
 function rein(z,s){if(!okS(s))return '';var wk=wkVon(z),id=hinzu(wk,s);if(wk.teile.length<=MAX)return id;
  var T=traeger(wk),b=null,bw=0;wk.teile.forEach(function(x){if(T[x.id]||geschuetzt(wk,x))return;var w=wert(x);if(!b||w<bw){b=x;bw=w}});if(!b)return id;      // nur Geschütztes: nichts wird weggeworfen
  var v=Math.round(preis(b)*ANKAUF/100*zustand(b));streichen(wk,b.id);if(z.bau){z.bau.gold+=v;z.bau.zaehler++}if(z.gla&&z.gla.rue)z.gla.rue.erl+=v;return b.id===id?'':id}
+// WK6: Eine Legende (Stufe 5), die beim Feind bleibt, hinterlässt in der Halle der Namen ein Schild. Optionales Feld wk.leg, höchstens LEGMAX, die neueste vorn.
+var LEGMAX=2;
+function legende(wk,s,t,wer,durch){var L=wk.leg||(wk.leg=[]);L.unshift({id:String(s.id),name:String(s.story&&s.story.name||'').slice(0,80),def:s.def,q:s.q|0,kills:s.story&&s.story.kills|0,tag:t|0,wer:String(wer||'').slice(0,80),durch:String(durch||'').slice(0,80)});if(L.length>LEGMAX)L.length=LEGMAX}
+function okLeg(e){return e&&typeof e==='object'&&typeof e.id==='string'&&typeof e.def==='string'&&G(e.q,0,M31)&&G(e.kills,0,M31)&&G(e.tag,-1,M31)}
 // Stück ganz herausnehmen (verkauft, eingeschmolzen, beim Feind geblieben), auch vom Träger
 function raus(z,id){var wk=z.wk;if(!wk||!stueck(z,id))return null;var t=traeger(wk)[id];if(t)ablegen(z,t[0],t[1]);return streichen(wk,id)}
 
@@ -121,7 +125,7 @@ function ausErgebnis(z,ids,w,o){var wk=z.wk,H=!AUS&&!AUS4&&wk&&w.wk?GES():null;i
   PLATZ.forEach(function(p){var s=T[p]&&idx(wk).get(T[p]);if(!s)return;var opfer=s.kind==='weapon'?K[s.id]||[]:[];
    H.traeger(s,{id:+pid,name:String(g.name||'?').slice(0,80)},t);var n=H.kampf(s,{tag:t,sieg:w.sieger===0,opfer:opfer,seed:seed,belegt:belegt});
    if(s.def!=='net')R.kills+=opfer.length;if(n&&n.zu>n.von)R.neu.push([s.id,n.zu,s.story.name||'']);if(n&&n.name)belegt[n.name]=1;
-   if(!tot)return;H.gefallen(s,{tag:t,durch:durch,ort:o.ort});if(w.sieger===1&&s.kind==='weapon'){R.weg.push(s.story.name||s.def);raus(z,s.id)}});
+   if(!tot)return;H.gefallen(s,{tag:t,durch:durch,ort:o.ort});if(w.sieger===1&&s.kind==='weapon'){R.weg.push(s.story.name||s.def);if(H.stufe(s.story.kills|0)>=5)legende(wk,s,t,g.name,durch);raus(z,s.id)}});
   abgleich(z,pid,r,false)});
  wk.neu=1;return R}
 
@@ -196,14 +200,15 @@ function alteForm(z,kurz){var R={ka:[],bo:[],kz:{}},wk=z.wk;if(!wk)return R;var 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
 function abdruck(wk,f){f(-5500);f(wk.nr);f(wk.np);f(wk.h);f(wk.t);f(wk.neu);f(wk.alt);f(wk.teile.length);wk.teile.forEach(function(s){txt(f,s.id+s.def);f(s.q);f(Math.round(s.durability*100));f(Math.round((s.forgeQuality||0)*1000));f(s.story?s.story.kills|0:-1)});
- Object.keys(wk.trag).sort().forEach(function(p){f(+p);Object.keys(wk.trag[p]).sort().forEach(function(k){txt(f,k+wk.trag[p][k])})});Object.keys(wk.fest).sort().forEach(function(k){txt(f,k);f(wk.fest[k])});if(wk.ruhe){f(-5501);Object.keys(wk.ruhe).sort().forEach(function(k){txt(f,k)})}}
-function stand(wk){var d=tief({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt});if(wk.ruhe&&Object.keys(wk.ruhe).length)d.ruhe=tief(wk.ruhe);return d}
+ Object.keys(wk.trag).sort().forEach(function(p){f(+p);Object.keys(wk.trag[p]).sort().forEach(function(k){txt(f,k+wk.trag[p][k])})});Object.keys(wk.fest).sort().forEach(function(k){txt(f,k);f(wk.fest[k])});if(wk.ruhe){f(-5501);Object.keys(wk.ruhe).sort().forEach(function(k){txt(f,k)})}if(wk.leg&&wk.leg.length){f(-5502);wk.leg.forEach(function(e){txt(f,e.id+'|'+e.name+'|'+e.wer);f(e.kills);f(e.tag)})}}
+function stand(wk){var d=tief({format:STAND,nr:wk.nr,teile:wk.teile,trag:wk.trag,fest:wk.fest,np:wk.np,h:wk.h,t:wk.t,neu:wk.neu,alt:wk.alt});if(wk.ruhe&&Object.keys(wk.ruhe).length)d.ruhe=tief(wk.ruhe);if(wk.leg&&wk.leg.length)d.leg=tief(wk.leg);return d}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein kaputter Abschnitt beginnt neu (was die Gladiatoren tragen, steht in ihren Daten und wird übernommen)
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX_STAND||!G(d.nr,1,M31))return null;var wk=neu(),da={},ge={},p,k;wk.nr=d.nr;
  d.teile.forEach(function(s){if(okS(s)&&s.id&&!da[s.id]){da[s.id]=s;wk.teile.push(kopie(s))}});
  for(p in d.trag||{})if(G(+p,1,M31)&&d.trag[p]&&typeof d.trag[p]==='object'){var T={};for(k in d.trag[p]){var id=d.trag[p][k];if(da[id]&&!ge[id]&&platzVon(da[id])===k){T[k]=id;ge[id]=1}}if(Object.keys(T).length)wk.trag[p]=T}
  for(k in d.fest||{})if(da[k]&&G(d.fest[k],1,M31))wk.fest[k]=d.fest[k];
  if(d.ruhe&&typeof d.ruhe==='object')for(k in d.ruhe)if(da[k]){(wk.ruhe||(wk.ruhe={}))[k]=1;delete wk.fest[k]}
+ if(Array.isArray(d.leg)){var lg=d.leg.filter(okLeg).slice(0,LEGMAX).map(function(e){return{id:e.id.slice(0,80),name:String(e.name||'').slice(0,80),def:e.def.slice(0,20),q:e.q,kills:e.kills,tag:e.tag,wer:String(e.wer||'').slice(0,80),durch:String(e.durch||'').slice(0,80)}});if(lg.length)wk.leg=lg}
  wk.np=G(d.np,0,M31)?d.np:0;wk.h=G(d.h,-M31-1,M31)?d.h:0;wk.t=G(d.t,-1,M31)?d.t:-1;wk.neu=d.neu?1:0;wk.alt=d.alt?1:0;return wk}
 
 var W={MAX:MAX,PLATZ:PLATZ,DEF:DEF,ARTEN:ARTEN,neu:neu,rein:rein,raus:raus,stueck:stueck,liste:liste,gib:gib,nimm:nimm,festhalten:festhalten,klasse:klasse,gesperrt:gesperrt,person:rec,talent:talent,verteilen:verteilen,ausKampf:ausKampf,ausErgebnis:ausErgebnis,schritt:schritt,ausWare:ausWare,ausBogen:ausBogen,

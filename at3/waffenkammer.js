@@ -58,7 +58,7 @@ function uebersicht(z){var W=WAF();if(!z.wk)return{regale:REGALE.map(function(r)
  z.wk.teile.forEach(function(s){var k=NR[regalVon(s)];if(k==null)return;var r=R[k];r.n++;n++;var tr=!!lg.T[s.id];if(tr)r.getragen++;else{r.frei++;fr++}if(lg.V[s.id])return;
   var e={s:s,w:W.wert(s)},B=tr?r.t:r.b,i=B.length;if(i===WAND&&vor(e,B[i-1])>=0)return;while(i>0&&vor(e,B[i-1])<0)i--;B.splice(i,0,e);if(B.length>WAND)B.pop()});
  return{regale:R.map(function(r){return{id:r.id,raum:r.raum,n:r.n,frei:r.frei,getragen:r.getragen,wand:r.b.map(function(e){return kurz(z,e.s,lg)}),raus:r.t.slice(0,WAND-r.b.length).map(function(e){return kurz(z,e.s,lg)})}}),
-  vitrinen:lg.L.map(function(s){return kurz(z,s,lg)}),n:n,frei:fr}}
+  vitrinen:lg.L.map(function(s){return kurz(z,s,lg)}),verloren:(z.wk.leg||[]).map(function(e){return{id:e.id,name:e.name,def:e.def,q:e.q,kills:e.kills,tag:e.tag,wer:e.wer,durch:e.durch}}),n:n,frei:fr}}      // verloren (WK6): Legenden, die beim Feind blieben
 
 // ── Liste eines Regals ──
 var SORT={stark:1,kills:1,neu:1,zustand:1,preis:1},FILTER={alle:1,frei:1,getragen:1,beute:1};

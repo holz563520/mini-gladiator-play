@@ -1,0 +1,48 @@
+{
+  "_info": "WK7 (WAFFENKAMMER_FAHRPLAN.md): Sprueche im Gewoelbe der Waffenkammer, ludus/unten/waffen-leben.js. Platzhalter kommen nur aus echten Stuecken: {piece} Sorte, {shelf} Regal, {grade} Guete, {power}, {cond} Zustand in Prozent, {kills}, {name}, {tier} Stufe, {glad} Gladiator, {n} Anzahl, {total} alle Stuecke, {old}/{new} beim Tausch. Fehlt ein Wert, faellt die Zeile weg. Welche Zeile wann passt, steht in BED in waffen-leben.js.",
+  "verwalter": {"name": "Numerius", "sub": "Keeper of Edges", "tipp": ["Look with your eyes. Hands are for fighting.", "Everything has a hook. Everyone has a grave. Mine is tidier.", "Don't lean on the rack. It leans back."]},
+  "stueck": {
+    "named": ["{name}. Even the dust keeps its distance.", "They call this one {name}. I call it hook number one.", "{name}. {kills} kills. Polish it and it polishes back.", "Careful with {name}. It remembers faces.", "{name}. Some swords get names. Most men don't."],
+    "viele": ["{kills} men. One {piece}. Efficient.", "This {piece} has more kills than I have friends. {kills}, to be exact.", "{kills} notches. I ran out of tally and started a second tally.", "Every scratch on this {piece} is a funeral. {kills} of them.", "{kills} dead. The {piece} sleeps fine. I don't."],
+    "kills": ["{kills} kills. Not famous yet. Getting there.", "A {piece} with {kills} kills. Respectable, in a horrible way.", "{kills} dead men say this {piece} works.", "{kills} kills on this {piece}. The hook is proud."],
+    "eins": ["One kill. Everybody remembers their first.", "This {piece} has killed exactly once. Luck or talent, nobody asked.", "One notch. The loneliest notch."],
+    "keine": ["Not a single kill on this {piece}. Virgin steel. Embarrassing.", "This {piece} has never hurt anyone. Yet.", "Clean {piece}. Suspiciously clean.", "No kills. This {piece} is all talk."],
+    "ruestung": ["This {piece} has stopped worse than you. Probably.", "{grade} {piece}. Wear it and pray.", "A {piece}. Every dent is a man who missed.", "This {piece} smells of somebody else's fear."],
+    "beute": ["Looted. The previous owner is not asking for it back.", "Took this {piece} off a dead man. He had no objections.", "Spoils. This {piece} still smells of the other camp.", "Foreign rag on the {piece}. We keep it. It annoys the neighbours."],
+    "rost": ["{cond} percent. This {piece} is mostly rust and hope.", "Wrecked. It could still kill a man, of lockjaw.", "This {piece} needs a smith. Or a priest.", "{cond} percent. Held together by habit."],
+    "abgenutzt": ["{cond} percent. Worn, like the men who use it.", "Nicked and tired. A {piece} with a past.", "{cond} percent. Still bites. Just slower."],
+    "scharf": ["Sharp as the day it was forged. {cond} percent.", "Don't touch the edge of this {piece}. Don't even look at it.", "{cond} percent. I shaved with it. Once."],
+    "hoch": ["{grade}. A {piece} like this costs more than a gladiator. And lasts longer.", "{grade} work. The smith cried when he sold it.", "A {grade} {piece}. It sneers at the other hooks."],
+    "niedrig": ["{grade}. Made by a man who had heard of a {piece}.", "A {grade} {piece}. Better than a stick. Slightly.", "{grade} {piece}. We call it the last resort."],
+    "bester": ["Best {piece} we have. Power {power}. Don't tell the others.", "Top hook. Power {power}. The rest are jealous.", "Power {power}. This {piece} goes to whoever I like most."],
+    "stufe": ["{tier}. This {piece} has a reputation. I have a mop.", "A {tier} {piece} hangs differently. Smug.", "{tier}. Visitors whisper near this {piece}."],
+    "getragen": ["{glad} has the {piece}. The empty hook says hello.", "The {piece} is out with {glad}. Back if he is.", "{glad} took the {piece}. I wrote it down. In pencil."]
+  },
+  "ereignis": {
+    "rein1": ["New {piece}. {grade}, power {power}. Into the {shelf}.", "Fresh {piece} for the {shelf}. Nobody has bled on it. Yet.", "One {grade} {piece}. Hook it, log it, forget it."],
+    "rein1beute": ["Loot! A {grade} {piece} off a dead man. Into the {shelf}.", "Spoils for the {shelf}. The previous owner sends regards. From below."],
+    "rein": ["{n} more for the {shelf}. The crate groans.", "{n} pieces. {shelf}. I need a bigger box.", "Delivery: {n} for the {shelf}. Sign here. Nobody signs."],
+    "zurueck": ["Back from the stall. {n} for the {shelf}. Nobody wanted them.", "Returned: {n}. The market has taste after all."],
+    "stand": ["{n} for the stall. Barely used. Once.", "Up the hatch. {n} from the {shelf}. Someone will love them.", "Off to the stall: {n}. Tell them the stains are a feature.", "{n} out. Fewer to count. Better."],
+    "stand1": ["One {piece} for the stall. {grade}. Price it like a hero.", "The {piece} goes up. Power {power}. Customers can't tell anyway.", "Goodbye, {piece}. Try not to end up in a cousin."],
+    "stand1kills": ["This {piece} killed {kills} men. Now it goes to a farmer. Life is funny."],
+    "weg": ["{n} gone from the {shelf}. I count, I don't lose.", "The {shelf} are {n} lighter. Nobody tells me anything."],
+    "holen": ["{glad} wants the {piece}. Sign here. Nobody signs.", "There goes the {piece}, with {glad}. Bring it back clean.", "{glad}, power {power}. Don't drop it on your foot.", "The {piece} for {glad}. I'll keep the hook warm."],
+    "bringen": ["The {piece} is back. And so is {glad}. Good.", "{glad} returns the {piece}. {cond} percent left. Lovely.", "Back on the hook, {piece}. Well done, {glad}."],
+    "tausch": ["{glad} swaps the {old} for the {new}. Upgrade. Or so he thinks.", "Out goes the {new}, in comes the {old}. {glad} has decided."],
+    "verwaist": ["The {piece} came back. {glad} did not come with it.", "{glad}'s {piece}. Back on the hook. Without {glad}."],
+    "leer": ["The {shelf} are empty. I dust the hooks out of habit.", "No {shelf}. Just hooks and memories."],
+    "voll": ["{n} {shelf}. Some have never seen daylight.", "{n} in the {shelf}. I stopped naming them at forty."]
+  },
+  "gladiator": {
+    "holen": ["Mine now.", "So this is the {piece}. Heavier than it looks.", "{grade}? I'll take it.", "Power {power}. That'll do."],
+    "bringen": ["Here. It's a bit used.", "Your {piece}. Mostly in one piece.", "Didn't need it. Today."],
+    "tausch": ["Got a better one. No offence to the {old}.", "The {new} it is. The {old} was getting clingy."]
+  },
+  "pult": {
+    "zaehlen": ["{total} pieces. I counted twice. Same number. Disappointing.", "Swords: {total} pieces. Men: not my department.", "{total}. If one goes missing, I'll know."],
+    "leer": ["Nothing to count. I count the hooks instead.", "Empty armoury. Very tidy. Very sad."],
+    "wetzen": ["Shhk. Shhk.", "Shhk... shhk... shhk.", "Shhk. Hmm. Shhk."]
+  },
+  "ratte": {"quiek": ["*squeak*", "*scratch scratch*"], "verwalter": ["Not the leather. Never the leather.", "Out. This is a vault, not a pantry."]}
+}

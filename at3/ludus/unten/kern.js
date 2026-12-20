@@ -56,7 +56,8 @@ function aufbauen(d){var t0=jetzt();if(OFFEN)abbauen();cssLaden();
   (d.sign?' <i class="l4u-schild">“'+ESC(d.sign)+'”</i>':'')+'</span><span class="uhrKnoepfe"><button class="knopf klein l4u-raus" aria-label="Zoom out">−</button><button class="knopf klein l4u-rein" aria-label="Zoom in">+</button></span></div><div class="l4u-feld"></div>';
  r.appendChild(UI);
  var gr=d.groesse?d.groesse()||{}:{},w=Math.max(d.w,gr.w|0),h=Math.max(d.h,gr.h|0);
- K=L4.neu({w:w,h:h,ev:'ludus4u',karte:d.id,farben:d.farben||['#0b0908','#231d19'],streifen:32,bandAb:d.bandAb});   // Bodenstreifen 512 × 32: kleinere Häppchen beim VorzeichnenK.karteDef=d;ausstatten(K);
+ K=L4.neu({w:w,h:h,ev:'ludus4u',karte:d.id,farben:d.farben||['#0b0908','#231d19'],streifen:32,bandAb:d.bandAb});   // Bodenstreifen 512 × 32: kleinere Häppchen beim Vorzeichnen
+ K.karteDef=d;ausstatten(K);      // WK6: stand versehentlich im Kommentar oben, dadurch fehlten zeige und sperre unter Tage
  K.start({el:UI.querySelector('.l4u-feld'),titel:d.name,klasse:'l4u-rahmen',zoom:d.zoom||1.1,fokus:d.fokus||(d.treppe&&d.treppe.tuer)||null});
  UI.querySelector('.l4u-hoch').onclick=function(){L4U.zu()};UI.querySelector('.l4u-raus').onclick=function(){if(K)K.zoom(1/1.4)};UI.querySelector('.l4u-rein').onclick=function(){if(K)K.zoom(1.4)};
  if(d.boden)K.bodenMaler({id:'unten-boden',z:0,male:d.boden});

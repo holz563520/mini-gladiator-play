@@ -108,7 +108,7 @@ function frage(stuecke,hoch){return anschluss().then(function(a){var k=a.k.start
 function zst(s){var z=s&&s.zustand!=null?s.zustand:1;return z>=.6?0:z>=.25?1:2}
 function schluessel(s){return [s.kind,s.def,s.q|0,s.mat||s.material||'metal',zst(s),Math.min(5,s.stufe|0)].join('|')}      // wie KK.waffenSchluessel
 var WB=null,M={kernMs:0,fehler:'',bilder:0,bytes:0,leer:false};
-var BLATT=[],REGL=null;      // BLATT: alle gelieferten Waffenbögen (der erste beim Öffnen, WK3 holt einzelne nach)
+var BLATT=[],REGL=null,VITR=null;      // VITR: vitrinen.js (WK6), malt die fünf Kästen      // BLATT: alle gelieferten Waffenbögen (der erste beim Öffnen, WK3 holt einzelne nach)
 function bogenWeg(){BLATT.forEach(function(b){if(b&&b.close)try{b.close()}catch(x){}});BLATT=[]}
 function bogenAn(r){for(var k in r.teile)r.teile[k].b=r.bild;BLATT.push(r.bild);if(!WB)WB=r;else for(k in r.teile)WB.teile[k]=r.teile[k];M.kernMs=r.ms;M.bilder+=r.n;M.bytes+=r.bytes}
 function ohneBild(alle){var seen={};return alle.filter(function(s){if(!s)return false;var k=schluessel(s);if(seen[k]||WB&&WB.teile[k])return false;return seen[k]=1})}
@@ -178,7 +178,7 @@ function regaleAn(){REGALE.forEach(function(q){var d=DATEN.regale[q.id]||{n:0,wa
 
 // ══════ Die Vitrine (Musterstück: Stufe 4, Dreaded) ══════
 function kreide(g,x,y,n){for(var i=0;i<Math.min(n,40);i++){var gr=i/5|0,j=i%5,gx=x+(gr%4)*9,gy=y+(gr>>2)*6;if(j<4)R(g,gx+j*2,gy,1,4,'#d8d2c4');else R(g,gx-1,gy+2,9,1,'rgba(216,210,196,.85)')}if(n>40){R(g,x+37,y+2,3,1,'#d8d2c4');R(g,x+38,y+1,1,3,'#d8d2c4')}}   // Fünfergruppen, zwei Reihen, ab 40 ein Plus
-function vitrineMalen(g,v,s){var w=VW,h=VH,i;R(g,4,h-3,w-8,3,'rgba(0,0,0,.45)');
+function vitrineMalen(g,v,s){if(VITR)return VITR.malen(g,v,s);var w=VW,h=VH,i;R(g,4,h-3,w-8,3,'rgba(0,0,0,.45)');
  if(!s){// leerer Sockel mit Staubrand und Schild
   R(g,10,h-22,w-20,20,'#24231f');R(g,11,h-22,w-22,19,STEIN[2]);R(g,11,h-22,w-22,2,STEIN[3]);R(g,14,h-24,w-28,3,STEIN[0]);for(i=0;i<10;i++)R(g,14+(hs(i,v.nr,3)*(w-30)|0),h-24,2,1,'rgba(200,190,170,.4)');
   R(g,15,h-14,w-30,7,'#e3d3a6');R(g,16,h-13,w-32,1,'#f2e6c4');for(i=0;i<4;i++)R(g,17+i*4,h-11,3,1,'#6a5a40');return}
@@ -198,8 +198,9 @@ function vitrineMalen(g,v,s){var w=VW,h=VH,i;R(g,4,h-3,w-8,3,'rgba(0,0,0,.45)');
  [5,w-8].forEach(function(x){R(g,x-1,h-21,5,2,MESSING[1]);R(g,x,h-28,3,7,'#e6dcc0');R(g,x+2,h-28,1,7,'#b9ad8c');R(g,x-1,h-22,1,1,'#e6dcc0')})}
 var VB={};
 function vitrineNeu(nr){var v=VIT[nr];if(!K||!v)return;VB[nr]=ersetze(VB[nr],{id:'wk-vitrine-'+nr,x:v.x,y:v.fy-VH,w:VW,h:VH+2,fy:v.fy,fuss:{x:v.x+4,y:v.fy-10,w:VW-8,h:10},male:function(g){vitrineMalen(g,v,DATEN.vitrinen[nr]||null)}})}
-function vitrineSetzen(nr){var v=VIT[nr],s=DATEN.vitrinen[nr]||null,lv=T('vitrine.leer');vitrineNeu(nr);
- K.ort({id:'wk-vitrine-'+nr,name:s?s.name||(T('regale')||{})[regalVon(s)]||'?':lv.name,sub:s?F2(T('vitrine.sub'),{s:(T('stufen')||[])[s.stufe|0]||'',k:s.kills|0,p:s.power|0})+(DATEN.muster?' · '+T('vitrine.muster'):''):lv.sub,platzhalter:false,rect:{x:v.x,y:v.fy-VH,w:VW,h:VH}});
+function vitrineSetzen(nr){var v=VIT[nr],s=DATEN.vitrinen[nr]||null,lv=T('vitrine.leer');vitrineNeu(nr);var sub=s?F2(T('vitrine.sub'),{s:(T('stufen')||[])[s.stufe|0]||'',k:s.kills|0,p:s.power|0})+(DATEN.muster?' · '+T('vitrine.muster'):''):lv.sub;
+ K.ort({id:'wk-vitrine-'+nr,name:s?s.name||(T('regale')||{})[regalVon(s)]||'?':lv.name,sub:VITR?VITR.sub(s,sub):sub,platzhalter:false,rect:{x:v.x,y:v.fy-VH,w:VW,h:VH}});
+ if(VITR){[0,1].forEach(function(j){K.entferne('wk-kerze-'+nr+'-'+j)});VITR.setzen(nr,v,s);return}      // WK6: Kerzen, Licht, Staub und Umbau malt vitrinen.js
  [5,VW-8].forEach(function(dx,j){var id='wk-kerze-'+nr+'-'+j;K.entferne(id);if(!s||(s.stufe|0)<4)return;var fx=v.x+dx,fy=v.fy-28;
   K.leben({id:id,rect:{x:fx-2,y:fy-7,w:7,h:8},fps:8,ebene:'sortiert',fy:v.fy+.3,male:function(g,t){if(FERN)return;var f=hs(t*8|0,j+nr*3,71),hh=3+(f*3|0);R(g,fx+(f>.7?1:0),fy-hh,2,hh,'#f09a2c');R(g,fx+1,fy-hh+1,1,hh-1,'#fbe7a0')}})})}
 function vitrinenAn(){VIT.forEach(function(v){K.gehkarte.setze({x:v.x-L4.RAND+4,y:v.fy-16,w:VW+2*L4.RAND-8,h:18},2);vitrineSetzen(v.nr)})}
@@ -241,7 +242,7 @@ function erfunden(n){var o={regale:{},vitrinen:[],muster:false},rest=n|0,J=REGAL
   var w=[];for(var i=0;i<Math.min(JE_WAND,m);i++){var def=q.sorten[i%q.sorten.length],qq=Math.max(0,6-i-(hs(j,i,78)*2|0)),zz=hs(i,j,79);w.push({id:'p-'+q.id+'-'+i,kind:q.kind,def:def,q:qq,mat:['leather','medium','metal'][i%3],zustand:zz<.15?.1:zz<.35?.4:.9,kills:i%3===0?(i*3+j)%12:0,stufe:i===0&&j%4===0?2:0,src:i%4===1?'loot':'',pid:i===3&&j%3===0?'Probe':null,power:400-i*30})}
   o.regale[q.id]={n:m,frei:m-1,getragen:m?1:0,wand:w}});
  if(n)for(var v=0;v<12;v++)o.vitrinen[v]={id:'pv-'+v,kind:'weapon',def:['long','gladius','axe','mace','spear','greatsword'][v%6],q:6-(v%3),mat:'metal',zustand:.9,kills:30-v*2,stufe:4,name:'Sample '+(v+1),power:500-v*10};return o}
-function datenHolen(){if(PROBE)return erfunden(PROBE.stuecke|0);if(!QUELLE&&root.L4REGALE){var e=root.L4REGALE.daten();if(e)return e}if(QUELLE&&QUELLE.uebersicht){try{var u=QUELLE.uebersicht();if(u)return{regale:u.regale||{},vitrinen:u.vitrinen||[],muster:false}}catch(x){if(root.console)console.warn('WK2 source:',x)}}return muster()}
+function datenHolen(){if(PROBE)return erfunden(PROBE.stuecke|0);if(!QUELLE&&root.L4REGALE){var e=root.L4REGALE.daten();if(e)return e}if(QUELLE&&QUELLE.uebersicht){try{var u=QUELLE.uebersicht();if(u)return{regale:u.regale||{},vitrinen:u.vitrinen||[],verloren:u.verloren||[],muster:false}}catch(x){if(root.console)console.warn('WK2 source:',x)}}return muster()}
 function quelle(q){QUELLE=q||null;if(K)neuAufbau();return !!QUELLE}
 function probe(o){PROBE=o||null;if(K)neuAufbau();return PROBE?PROBE.stuecke|0:0}
 function neuAufbau(){if(U.offen()!=='waffenkammer')return;U.zu({sofort:true});U.oeffne('waffenkammer',{sofort:true})}
@@ -253,12 +254,12 @@ function namenAn(){var an=false;IDS.forEach(function(id){if(id==='stairs')return
  return function(){var n=K.kamera().z<.5;if(n!==an){an=FERN=n;K.neuZeichnen()}}}
 var FIG=null;
 function figurAn(){var L=root.L4LEUTE&&root.L4LEUTE.liste?root.L4LEUTE.liste():[],w=L[0]||{},q=REG.gladius;FIG=U.figur({id:'wk-figur',name:w.name||'Gladiator',bild:w.id!=null?root.L4LEUTE.bild(w.id):null,x:q.x+q.w+12,fy:q.fy+30})}
-function anmelden(k){K=k;FERN=false;REGL=root.L4REGALE||null;if(REGL)REGL.mit(WERKZEUG);WD=[];M.fehler='';M.bilder=0;M.bytes=0;ABDR={};RB={};VB={};DATEN=datenHolen();
+function anmelden(k){K=k;FERN=false;REGL=root.L4REGALE||null;if(REGL)REGL.mit(WERKZEUG);VITR=root.L4VITRINEN||null;if(VITR)VITR.mit(WERKZEUG,K);WD=[];M.fehler='';M.bilder=0;M.bytes=0;ABDR={};RB={};VB={};DATEN=datenHolen();
  B.gehkarte(K,G,[{x:TX0+18,y:rect('stairs').y-58,w:28,h:66}]);
  Object.keys(BOGEN).forEach(function(id){var o=rect(BOGEN[id]),y=o.y+o.h-10,h=rect(id).y+4-y;K.gehkarte.setze({x:BX-8,y:y,w:24,h:h},2);K.gehkarte.setze({x:BX+BW-16,y:y,w:24,h:h},2)});
  dingeAn();waende(K);regaleAn();vitrinenAn();K.wegnetz(NETZ);if(PROBE&&PROBE.figur)figurAn();
  var namen=namenAn(),seit=9;namen();bilderLaden();if(REGL)REGL.auf(K,U.takt);U.takt(function(dt){if(!K)return;seit+=dt;if(seit>.4){seit=0;namen()}})}
-function frei(){AUFZ++;M.bilder=0;M.bytes=0;M.leer=false;if(REGL)REGL.zu();bogenWeg();WB=null;K=null;ABDR={};RB={};VB={};FIG=null}
+function frei(){AUFZ++;M.bilder=0;M.bytes=0;M.leer=false;if(REGL)REGL.zu();if(VITR)VITR.zu();bogenWeg();WB=null;K=null;ABDR={};RB={};VB={};FIG=null}
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(ev){if(ev.detail&&ev.detail.id==='waffenkammer')frei()});
 function karteAn(){var st=rect('stairs');U.karte({id:'waffenkammer',ort:'armoury',name:T('karte'),sign:T('spruch'),w:KW,h:KH,zoom:.86,fokus:{x:rect('blades').x+rect('blades').w/2,y:st.y+20},farben:['#0b0a08','#201c16'],
  treppe:{rect:{x:TX0,y:st.y-80,w:TW,h:92},tuer:{x:TX0+TW/2,y:st.y+22},anker:{x:TX0+TW/2,y:st.y-96},text:T('treppe')},boden:bodenAn(),anmelden:anmelden})}
@@ -266,7 +267,7 @@ function lade(p){return root.fetch(BASIS+'../../'+p+(V?'?v='+V:'')).then(functio
 function zuRegal(id,zoom){var q=REG[id];if(!K||!q)return false;K.fokus({x:q.x+q.w/2,y:q.fy-q.h/2},zoom||2.4);return true}
 
 // Malhilfen und Zugänge für waffen-regale.js (WK3) und spätere Teile der Phase
-var WERKZEUG={R:R,hs:hs,REGALE:REGALE,REG:REG,VITRINEN:VIT,RAEUME:RAEUME,WAND:WAND,rect:rect,regalVon:regalVon,schluessel:schluessel,stufeKiste:stufeKiste,teil:teil,abdruck:abdruck,kerben:kerben,band:band,zeilen:zeilen,messingSchild:messingSchild,mess:M,
+var WERKZEUG={R:R,hs:hs,REGALE:REGALE,REG:REG,VITRINEN:VIT,RAEUME:RAEUME,WAND:WAND,rect:rect,regalVon:regalVon,schluessel:schluessel,stufeKiste:stufeKiste,teil:teil,abdruck:abdruck,kerben:kerben,band:band,zeilen:zeilen,messingSchild:messingSchild,mess:M,stueckMalen:stueckMalen,kreide:kreide,umbruch:umbruch,VW:VW,VH:VH,SCHR:SCHR,STEIN:STEIN,HOLZ:HOLZ,EICHE:EICHE,MESSING:MESSING,EISEN:EISEN,GOLD:GOLD,ROT:ROT,vitrineNeu:vitrineNeu,fern:function(){return FERN},
  text:T,regalName:function(id){return (T('regale')||{})[id]||id},daten:function(){return DATEN},offen:function(){return !!K&&U.offen()==='waffenkammer'},regalNeu:regalNeu,vitrineSetzen:vitrineSetzen,bilderHolen:bilderHolen};
 root.L4KAMMER={RAEUME:RAEUME,WAND:WAND,REGALE:REGALE,VITRINEN:VIT,G:G,NETZ:NETZ,rect:rect,regalVon:regalVon,schluessel:schluessel,stufeKiste:stufeKiste,quelle:quelle,probe:probe,frage:frage,
  daten:function(){return K?DATEN:datenHolen()},regalNeu:regalNeu,regalDaten:regalDaten,vitrineNeu:vitrineNeu,zuRegal:zuRegal,mess:M,offen:function(){return U.offen()==='waffenkammer'},bildDa:function(){return (!!WB||!!M.leer)&&(!REGL||REGL.ruhig())},
