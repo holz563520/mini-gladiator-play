@@ -143,7 +143,7 @@ function ringe(){var belegt={};LISTE.forEach(function(o){if(o.ring>=0&&o.wohnt!=
 function anRing(o){var r=RINGE[o.ring];ringLeben(o);o.neu=true;o.st='ring';o.x=r.sx;o.y=r.sy;o.h=r.th;o.ringNe=r.ne;o.clip='ruhe';o.cf=0;o.warte=1+zf()*4;o.joch=false;figur(o)}
 var NIE=1e-6;function ringLeben(o){var r=RINGE[o.ring];if(o.rl&&o.rl.ring===o.ring)return;if(o.rl)L4.entferne(o.rl.id);o.rr={x:r.sx-70,y:r.sy-104,w:140,h:118};o.rl=L4.leben({id:'mv7b-ring-'+o.nr,ebene:'sortiert',fy:r.sy+o.nr*.001,fps:NIE,rect:o.rr,male:function(g){if(o.st==='ring')ochsMalen(g,o)}});o.rl.ring=o.ring}
 // Figur je Rind. male: Strick hinten, Rind, Strick vorn
-var SCHATT=null;function schattenBild(){var c=W.leinwand(120,40),g=c.getContext('2d');g.globalAlpha=.26;oval(g,60,20,40,13,'#1d160c');return c}
+var SCHATT=null;function schattenBild(){var c=W.leinwand(120,40),g=c.getContext('2d');g.globalAlpha=.2;oval(g,60,20,42,14,'#1d160c');g.globalAlpha=.24;oval(g,60,20,34,10,'#1d160c');return c}
 function figur(o){if(o.fig)return;o.fig=L4.figur({id:'mv7b-ochse-'+o.nr,art:'karren',x:o.x,y:o.y,fy:o.y,bw:70,bh:96,unten:34,tw:34,th:40,male:function(g){if(o.st!=='ring')ochsMalen(g,o)},tippen:function(){oeffne(o)}})}
 function setze(o){var f=o.fig;if(o.neu&&o.rr){L4.neuStelle(o.rr)}o.neu=false;if(!f)return;if(o.st==='fort'||o.st==='stall'||o.st==='nirgends'){f.x=f.y=f.fy=-999;return}f.x=Math.round(o.x);f.y=Math.round(o.y);f.fy=Math.round(o.y)+(o.vor||0)+o.nr*.001;
  if(o.st==='ring'){f.bw=f.bh=f.unten=1;f.x=Math.round(o.x);f.fy=Math.round(o.y)+.001;return}var e=o.ext;if(e){f.bw=Math.ceil(Math.max(-e[0],e[1]))+2;f.bh=Math.ceil(-e[2])+2;f.unten=Math.ceil(e[3])+3}else{f.bw=70;f.bh=96;f.unten=34}}
@@ -153,9 +153,10 @@ function jetztBild(o){var T,sp=false,f=0,i=richtung(o.h);
  else{if(!o.joch)i=(Math.round(i/2)*2)%16;var s=streif(o,o.joch?'zug':'geh',i);T=s.T;sp=s.sp;if(T.clips){var gn=T.clips.geh.length;if(o.geht)f=T.clips.geh[((Math.floor(o.weg/T.clips.schritt*gn)%gn)+gn)%gn];else if(o.lehnt)f=T.clips.geh[2];else f=T.clips.stand[0]}}
  return{T:T,f:f,sp:sp}}
 function pkt(B,j,which){var m=B.T.m&&B.T.m[B.f];if(!m)return null;var w=B.sp&&which!=='k'&&which<2?1-which:which,p=which==='k'?m.k:m.j?[m.j[w*2],m.j[w*2+1]]:null;if(!p)return null;return[B.sp?-p[0]:p[0],p[1]]}
-function ochsMalen(g,o){var B=jetztBild(o),T=B.T,x=Math.round(o.x),y=Math.round(o.y)+(o.hub||0),i,s0=SCHATT||(SCHATT=schattenBild()),co=Math.abs(Math.cos(o.h)),si=Math.abs(Math.sin(o.h));
+function ochsMalen(g,o){var B=jetztBild(o),T=B.T,x=Math.round(o.x),y=Math.round(o.y)+(o.hub||0),i,s0=SCHATT||(SCHATT=schattenBild()),co=0,si=0;
  o.bild=B;var S=seile(o,B,x,y);S.forEach(function(s){if(!s.vorn)seil(g,s)});
- g.save();g.translate(x,y+1);g.scale(.42+.55*co,.42+.38*si);g.drawImage(s0,-60,-20);g.restore();
+ var hc=Math.cos(o.h),hn=Math.sin(o.h),hl=o.hinten||30,off=hl*.12;g.save();g.translate(x+hc*off,y+1+hn*off*K);g.transform(hc,hn*K,-hn,hc*K,0,0);g.scale(hl*2.3/80,hl*.95/26);g.drawImage(s0,-60,-20);g.restore();      // Schatten liegt längs unter dem Körper (Boden mit K gestaucht), auch schräg: alle vier Hufe stehen darauf
+ 
  var F=T.b&&T.fr[B.f];if(F){if(B.sp){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(T.b,F.sx,0,F.w,F.h,-F.ax,y-F.ay,F.w,F.h);g.restore()}else g.drawImage(T.b,F.sx,0,F.w,F.h,x-F.ax,y-F.ay,F.w,F.h)}
  else ersatz(g,o,x,y);
  S.forEach(function(s){if(s.vorn)seil(g,s)});var l=F?(B.sp?-(F.w-F.ax):-F.ax):-30,r2=F?(B.sp?F.ax:F.w-F.ax):30,tp=F?-F.ay:-50,bt=F?F.h-F.ay:6;
