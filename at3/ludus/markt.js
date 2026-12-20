@@ -1,5 +1,5 @@
 // WAS DIE DATEI TUT: Der Markt vor dem Tor (MARKT_FAHRPLAN.md, Schritt MV0): self.L4MARKT. Lageplan, Boden und Musterstück des Platzes südlich der Mauer (y 1376 bis 2048).
-// · Schnittstelle (fest, MARKT_FAHRPLAN.md): staende [{id, x, y, plaetze:[{x, y}]}] (arms, souvenirs, goods, fenced, stranger), karren [{nr, x, y}] × 5, stall {x, y, boxen, pferch},
+// · Schnittstelle (fest, MARKT_FAHRPLAN.md): staende [{id, x, y, plaetze:[{x, y}]}] (arms, souvenirs, goods, fenced, stranger; MV13b: heads), karren [{nr, x, y}] × 5, stall {x, y, boxen, pferch},
 //   ringe [{nr, x, y}] × 5, ankunft {x, y}, weg(von, nach) → Punktliste. von/nach: Punkt oder Kennung 'arms:3', 'karren:2', 'stall:1', 'ring:4', 'ankunft'. Auch für Node (Tests, kunden.js).
 // · Boden: eigener Maler 'mv-boden' über der Wiese aus boden.js: Marktgasse, Standflächen, Karrenplatz mit Radspuren, Stallhof mit Stroh, Pfützen, Fladen, Kreide. Alles gebacken.
 // · Musterstück Arms: Rückwand mit Hakenleiste (Klingen pendeln), geflickte Plane im Wind (8 vorgezeichnete Bilder), Schild an Ketten, Laterne, Tisch auf schiefen Böcken. Dahinter der
@@ -24,6 +24,8 @@ var GEO={HOCH:HOCH,
  ankunft:{x:LINKS,y:2034},
  arms:{tx:ARMS.tx,dx:ARMS.dx,gang:GANG,steh:STEH,rein:[[LINKS,2034],[LINKS,1640],[768,1606],[744,GANG]],raus:[[742,1610],[752,1616],[760,1640],[760,2034]],gangRaus:1610,x0:ARMS.x0,x1:ARMS.x1},
  zug:[{x:RECHTS,y:2034},{x:RECHTS,y:1440},{x:800,y:1404}]};
+// MV13b: sechster Stand „Headquarters“ (ludus/koepfe.js) zwischen The Stranger und Fenced Goods; mit ?mv13b=0 (auch ?mv13a=0) bleibt der Platz frei
+if(!/[?&]mv13[ab]?=0(?![0-9])/.test(root.location&&root.location.search||''))GEO.staende.push({id:'heads',x:1225,y:FY,b:196,plaetze:reihe(1160,1290,4)});
 function stelle(p){if(p&&p.x!=null)return{x:p.x,y:p.y};var s=String(p).split(':'),n=+s[1]||0,q=null;if(s[0]==='ankunft')q=GEO.ankunft;else if(s[0]==='karren')q=GEO.karren[n-1];else if(s[0]==='ring')q=GEO.ringe[n-1];
  else if(s[0]==='stall')q=GEO.stall.boxen[n-1];else if(s[0]==='pferch')q=GEO.stall.pferch;else GEO.staende.forEach(function(z){if(z.id===s[0])q=z.plaetze[n]});return q?{x:q.x,y:q.y}:null}
 // Jeder Platz hängt an einer Gasse: Marktgasse (Stände), Karrengasse zwischen den beiden Karrenreihen, Stallgasse vor den Boxen, Ringgasse südlich der Anbindestelle
