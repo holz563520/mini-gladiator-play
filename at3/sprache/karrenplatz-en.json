@@ -23,5 +23,7 @@
  "heim": ["“Home. My feet stayed in the last town.”", "“Never again. Until tomorrow.”", "“We took the scenic ditch.”"],
  "heimGold": ["“They paid! With money!”", "“Sold it all. Even the bad one.”", "“We’re rich! You’re rich. We’re tired.”"],
  "fertig": ["“If anyone asks, I’m dead.”", "“I need a lie-down and a new spine.”", "“Back to something safe. Swords.”"],
- "zuschauer": ["“So that’s how it moves.”", "“They’re both on the same side. Clever.”", "“Amateurs. No resistance at all.”", "“We loosened it for them.”", "“Remember when it went forward? Me neither.”"]
+ "zuschauer": ["“So that’s how it moves.”", "“They’re both on the same side. Clever.”", "“Amateurs. No resistance at all.”", "“We loosened it for them.”", "“Remember when it went forward? Me neither.”"],
+ "kopfOx": "{n} of {m}, they carry {p} units", "ox.away": "on the road", "ox.tired": "dead on its feet", "ox.hungry": "too hungry", "ox.not_in_stall": "lives in the beastrium", "ox.not_draft": "not a draught ox", "ox.off": "off duty", "ox.gone": "gone",
+ "f.not_draft": "That one was never put to work.", "f.not_in_stall": "Oxen pull from the stable, not from the beastrium.", "f.away": "Already out pulling something else.", "f.tired": "Too tired. It would lie down in the road.", "f.hungry": "Too hungry to pull. Hay first.", "f.too_weak": "Too small for a cart. It would end up as the load.", "f.gone": "That one is gone. Nobody asks where.", "f.not_cattle": "That is not an ox. It just looks at you like one.", "f.nothing_left": "Nothing left to take. Somebody got there first."
 }

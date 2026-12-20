@@ -1,0 +1,19 @@
+{
+ "kommt": ["Morning, sunshine. Work.", "Yes, you. Don't look behind you.", "Up you get. The cart won't pull itself. It tried."],
+ "fuehrt": ["Left. Your other left.", "Mind the customers. They bruise.", "Slowly. We are paid by the day.", "Don't eat that. That's a hat."],
+ "joch": ["Head in. Good. Now stay.", "It's a yoke, not a crown. Hold still.", "Back. Back. Bit more. Stop. Not that much."],
+ "fertig": ["There. Married to a cart.", "Hitched. Congratulations.", "Knots tied. Prayers optional."],
+ "zieht": ["Pull!", "Hup!", "Go on. It doesn't bite. Much."],
+ "heim": ["Home. You earned a drink.", "Unhitched. Free as a gladiator.", "Easy. The cart's not going anywhere without you."],
+ "fertig2": ["Drink. Chew. Think about what you did.", "Back on the ring. Don't untie it again.", "Same ring, same knot, same face."],
+ "st.ring": "Tied up. Chewing on the meaning of life.",
+ "st.hin": "Being led to cart No. {n}. Under protest.",
+ "st.dran": "Hitched to cart No. {n}.",
+ "st.heimzug": "Coming home with cart No. {n}. Slowly. On purpose.",
+ "st.aus": "Unhitched from cart No. {n}. Heading for the water.",
+ "st.fort": "On the road with cart No. {n}.",
+ "st.stall": "In the stable. Out of sight, out of work.",
+ "last": "Carries", "einheiten": "{n} units", "tempo": "Alone", "km": "{n} km a day", "muede": "Tired",
+ "m.niedrig": "fresh", "m.mittel": "a bit", "m.hoch": "very",
+ "spaeter": "The full card, the snip and moving house come with the stable."
+}
