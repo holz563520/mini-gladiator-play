@@ -32,10 +32,10 @@ function vorKarren(nr,i,n,hinten,d){var p=KG.PLATZ[nr-1],b=n>1?(i?ZP:-ZP):0;d=d|
 function winkel(hinten,vorn){var r=hinten+5+vorn;for(var k=0;k<4;k++)if(r*Math.cos(k*Math.PI/8)<=86)return k*Math.PI/8;return 3*Math.PI/8}
 // Weg vom Ring (oder Stall) bis vor den Karren, in Feldpunkten; danach dreht das Rind nach rechts und tritt 13 Punkte zurück
 // MV7b2: Plätze daheim. Boxen (Blick schräg nach vorn aus der Box, rückwärts hinein), Pferch für Riesen (zwei Plätze, Tor im Westen). tx: vor der Box auf der Stallgasse, kx/ky: Knecht
-var STY=1762,GASSE=KGY+2,PX=1418,TORY=1937,TORI=1454;
-var PEN={x0:1432,x1:1588,y0:1866,y1:1986,ty0:1922,ty1:1952};
+var STY=1762,GASSE=KGY+2,PX=1411,TORY=1937,TORI=1468;
+var PEN={x0:1446,x1:1590,y0:1866,y1:1986,ty0:1922,ty1:1952};
 var BOXEN=M.stall.boxen.map(function(b,i){var ne=i%2===0;return{art:'box',nr:i+1,x:b.x+(ne?-7:7),y:STY,ne:ne,th:ne?Math.PI/4:3*Math.PI/4,tx:b.x,kx:b.x+(ne?28:-28),ky:1808}});
-var PFERCH=[{x:1484,y:1896,ne:true},{x:1540,y:1952,ne:false}].map(function(p,i){return{art:'pen',nr:i+1,x:p.x,y:p.y,ne:p.ne,th:p.ne?Math.PI/4:3*Math.PI/4,tx:PX,kx:PX-4,ky:TORY+14}});
+var PFERCH=[{x:1494,y:1896,ne:true},{x:1546,y:1952,ne:false}].map(function(p,i){return{art:'pen',nr:i+1,x:p.x,y:p.y,ne:p.ne,th:p.ne?Math.PI/4:3*Math.PI/4,tx:PX,kx:PX-4,ky:TORY+14}});
 function ausHeim(P){return P.art==='box'?[[P.x,P.y],[P.tx,1808],[P.tx,GASSE]]:[[P.x,P.y],[TORI,TORY],[PX,TORY]]}      // bis vor die Box (Stallgasse) oder vor das Tor
 function heimRein(P){return P.art==='box'?null:[[PX,TORY],[TORI,TORY],[P.x,P.y]]}      // Pferch: vorwärts hinein. Box: vor der Box wenden, rückwärts hinein (einparken)
 function westen(P,r){return P.art==='box'&&r.sx<1140}      // Box zu Ring 1 und 2: um das Westende des Balkens, sonst um das Ostende
@@ -80,7 +80,8 @@ L4.bild({id:'mv7b-balken',x:BAL.x0-30,y:BAL.y-BAL.h-46,w:BAL.x1-BAL.x0+60,h:BAL.
  // Parkschild am ersten Pfosten
  W.pfosten(g,BAL.x0-21,y-32,BAL.y,4,7,-1);W.schild(g,BAL.x0-19,y-38,'OX PARKING',7,{s:3,w:64,schief:-.03});W.schild(g,BAL.x0-17,y-25,'Chariots will be eaten.',5,{s:8,farbe:'#a3763f',schief:.02});
  // Ring 5: Kreide auf dem Balken. Kreidestriche am letzten Pfosten
- klein(g,'NO. 5: ASK THE OX',1330,y-6,'#e8e4d4');klein(g,'DAYS WITHOUT',BAL.x1+14,y-20,'#e8e4d4');klein(g,'STAMPEDE:',BAL.x1+14,y-14,'#e8e4d4');klein(g,'0',BAL.x1+6,y-8,'#e8e4d4');linie(g,BAL.x1+3,y-4,BAL.x1+9,y-9,'#e8e4d4',1);klein(g,'1',BAL.x1+13,y-8,'#e8e4d4')}});
+ klein(g,'NO. 5: ASK THE OX',1306,y-6,'#e8e4d4');      // MV7b2: Strichliste auf einem Brett am Balken statt frei in der Luft (die Rinder liefen hindurch)
+ var tx=1378;brett(g,tx-21,y-24,42,22,'#4f3722',97);W.seil(g,tx-3,y-27,6,1);klein(g,'DAYS WITHOUT',tx,y-21,'#e8e4d4');klein(g,'STAMPEDE:',tx,y-15,'#e8e4d4');klein(g,'0',tx-4,y-9,'#e8e4d4');linie(g,tx-7,y-5,tx-1,y-10,'#e8e4d4',1);klein(g,'1',tx+4,y-9,'#e8e4d4')}});
 L4.gehkarte.setze({x:BAL.x0-24,y:BAL.y-8,w:BAL.x1-BAL.x0+48,h:16},2);
 // Tränke und Krippe: ein langer Trog in Abschnitten, Wasser und Heu im Wechsel, einer heißt SOUP
 L4.bild({id:'mv7b-trog',x:TR.x0-4,y:TR.y-TR.h-20,w:TR.x1-TR.x0+8,h:TR.h+24,fy:TR.y,fuss:{x:TR.x0,y:TR.y-5,w:TR.x1-TR.x0,h:5},male:function(g){var X0=TR.x0-4,Y0=TR.y-TR.h-20,i,k,y=TR.y-TR.h;g.translate(-X0,-Y0);
@@ -106,33 +107,33 @@ if(B2){(function(){var P=PEN,X0=P.x0,X1=P.x1,Y0=P.y0,Y1=P.y1,HOLZ=['#6b4a2c','#5
   al(g,.22,function(){oval(g,(X0+X1)/2,(Y0+Y1)/2+4,(X1-X0)/2-4,(Y1-Y0)/2-6,'#3a2614')});
   for(i=0;i<900;i++){var x=X0+hs(i*1.3)*(X1-X0),y=Y0+4+hs(i*2.7+5)*(Y1-Y0-6),n=W.noise(x*.08,y*.12);if(n<.45)continue;R(g,x,y,1,1,n>.7?'#4a3520':'#6b5236')}
   al(g,.5,function(){oval(g,1556,1904,20,8,'#3a2a18')});al(g,.6,function(){oval(g,1556,1903,15,5,'#2a1d10')});for(i=0;i<26;i++){var a=i/26*TAU;R(g,1556+Math.cos(a)*22,1904+Math.sin(a)*9,2,1,'#b59a6a')}
-  oval(g,1462,1956,11,4,'#3c5058');oval(g,1461,1955,8,2.6,'#5d7884');R(g,1456,1954,3,1,'#c9d8da');
+  oval(g,1474,1960,11,4,'#3c5058');oval(g,1473,1959,8,2.6,'#5d7884');R(g,1468,1958,3,1,'#c9d8da');
   for(i=0;i<40;i++){var hx=X0+10+hs(i*7)*(X1-X0-20),hy=Y0+10+hs(i*3+1)*(Y1-Y0-16);al(g,.35,function(){oval(g,hx,hy,2.4,1.4,'#2a1a0c');oval(g,hx+4,hy+1,2.4,1.4,'#2a1a0c')})}
   for(i=0;i<70;i++){var sx=X0+6+hs(i+91)*(X1-X0-12),sy=Y0+6+hs(i*5+3)*(Y1-Y0-10);for(k=0;k<5;k++)R(g,sx+k*(hs(i)>.5?1:-1),sy+k*.5,1,1,['#e6cd86','#c9a65a','#a98440'][i%3])}
   R(g,1520,1962,5,2,'#e8dcc0');R(g,1524,1961,3,1,'#c8b890');R(g,1519,1963,2,1,'#8a7a5a')}});      // Hornspitze im Matsch: niemand gibt etwas zu
  // Rückwand des Pferchs: dicke Pfosten, je drei Stämme, Eisenbänder, ein heller neuer Stamm, Raufe, Messpfosten, ausgehöhlter Stamm als Trog
- L4.bild({id:'mv7b2-pferch-hinten',x:X0-14,y:Y0-58,w:X1-X0+28,h:72,fy:Y0,fuss:{x:X0,y:Y0-6,w:X1-X0,h:6},male:function(g){g.translate(-(X0-14),-(Y0-58));var i,j,PO=[X0,1484,1536,X1];
+ L4.bild({id:'mv7b2-pferch-hinten',x:X0-14,y:Y0-58,w:X1-X0+28,h:72,fy:Y0,fuss:{x:X0,y:Y0-6,w:X1-X0,h:6},male:function(g){g.translate(-(X0-14),-(Y0-58));var i,j,PO=[X0,1494,1542,X1];
   W.schatten(g,(X0+X1)/2,Y0+1,(X1-X0)/2+6,3,.3);
   for(j=0;j<3;j++)for(i=0;i<3;i++){var a=PO[i]+4,b=PO[i+1]-2,y=Y0-32+j*10+(i===1&&j===2?1:0),c=i===2&&j===1?'#c9a46a':null;stamm(g,a,y,b-a,6,i*7+j*3+1,c);if(i===0)band(g,a+14,y-1,8)}
-  W.zettel(g,1458,Y0-52,['NEW.','(AGAIN.)'],5);
+  W.zettel(g,1466,Y0-52,['NEW.','(AGAIN.)'],5);W.zettel(g,1506,Y0-58,['IN. OUT.','(MOSTLY OUT)'],5);
   PO.forEach(function(px,k){W.pfosten(g,px-4,Y0-44-(k===2?6:0),Y0,9,k*11+2,k&1?1:-1);R(g,px-5,Y0-45-(k===2?6:0),11,2,'#a07a4c');band(g,px-4,Y0-24,3);band(g,px-4,Y0-12,3)});
-  ['BIG','BIGGER','NO.'].forEach(function(t2,k){R(g,1530,Y0-38+k*10,3,1,'#e8e4d4');klein(g,t2,1520,Y0-40+k*10,'#e8e4d4')});      // Messpfosten
-  brett(g,1494,Y0-28,30,4,'#7d5834',61);brett(g,1496,Y0-16,26,4,'#6b4a2c',63);for(i=0;i<5;i++)linie(g,1497+i*6,Y0-26,1499+i*5.6,Y0-14,'#a07a4c',1);for(i=0;i<40;i++){var hx=1497+hs(i+5)*26,hy=Y0-27-hs(i*3)*6;for(j=0;j<5;j++)R(g,hx+j*(hs(i)>.5?1:-1),hy+j*.7,1,1,['#e6cd86','#c9a65a','#a98440'][i%3])}
-  brett(g,X0+10,Y0-6,40,7,'#5d4028',71);R(g,X0+12,Y0-5,36,2,'#4a6670');R(g,X0+16,Y0-5,9,1,'#8fa0a4');W.zettel(g,1556,Y0-30,['SNACK','(FOR HIM)'],5)}});
+  ['BIG','BIGGER','NO.'].forEach(function(t2,k){R(g,1536,Y0-38+k*10,3,1,'#e8e4d4');klein(g,t2,1526,Y0-40+k*10,'#e8e4d4')});      // Messpfosten
+  brett(g,1502,Y0-28,30,4,'#7d5834',61);brett(g,1504,Y0-16,26,4,'#6b4a2c',63);for(i=0;i<5;i++)linie(g,1505+i*6,Y0-26,1507+i*5.6,Y0-14,'#a07a4c',1);for(i=0;i<40;i++){var hx=1505+hs(i+5)*26,hy=Y0-27-hs(i*3)*6;for(j=0;j<5;j++)R(g,hx+j*(hs(i)>.5?1:-1),hy+j*.7,1,1,['#e6cd86','#c9a65a','#a98440'][i%3])}
+  brett(g,X0+10,Y0-6,40,7,'#5d4028',71);R(g,X0+12,Y0-5,36,2,'#4a6670');R(g,X0+16,Y0-5,9,1,'#8fa0a4');W.zettel(g,1546,Y0-30,['SNACK','(FOR HIM)'],5)}});
  L4.gehkarte.setze({x:X0-6,y:Y0-8,w:X1-X0+12,h:8},2);
  // Westseite mit Tor (Kette am Torpfosten), Ostseite: Stämme laufen nach vorn, im Bild senkrecht
  function seite(id,x,ya,yb,fy,s,tor){L4.bild({id:id,x:x-18,y:ya-48,w:36,h:yb-ya+52,fy:fy,fuss:{x:x-3,y:fy-4,w:6,h:4},male:function(g){g.translate(-(x-18),-(ya-48));var j;
    stamm(g,x-2,ya-30,5,yb-ya+20,s,HOLZ[s%4]);for(j=0;j<3;j++)R(g,x-3,yb-30+j*10,7,2,'#3a2614');
    [ya,yb].forEach(function(py,k){W.pfosten(g,x-4,py-44-(tor&&k===tor-1?8:0),py,9,s*5+k,k?1:-1);R(g,x-5,py-45-(tor&&k===tor-1?8:0),11,2,'#a07a4c');band(g,x-4,py-24,3)});
    if(tor===2){for(j=0;j<8;j++)R(g,x+5+(j&1),yb-40+j*3,2,2,j&1?'#4d4840':'#77716a')}
-   if(tor===1){R(g,x-8,ya-30,4,3,'#2b2824');R(g,x-7,ya-29,2,1,'#77716a');W.zettel(g,x-16,ya-40,['IN. OUT.','(MOSTLY OUT)'],5)}}});L4.gehkarte.setze({x:x-4,y:ya,w:8,h:yb-ya},2)}
+   if(tor===1){R(g,x-8,ya-30,4,3,'#2b2824');R(g,x-7,ya-29,2,1,'#77716a');}}});L4.gehkarte.setze({x:x-4,y:ya,w:8,h:yb-ya},2)}
  seite('mv7b2-pferch-w1',X0,Y0,P.ty0,P.ty0,3,2);seite('mv7b2-pferch-w2',X0,P.ty1,Y1,Y1,8,1);seite('mv7b2-pferch-o',X1,Y0,Y1,Y1,13,0);
  // Vorderseite: zwei Stämme, damit man hineinsieht. Ein Stamm mit Delle in Hornform, geschient. Schild für die Großen
- L4.bild({id:'mv7b2-pferch-vorn',x:X0-14,y:Y1-46,w:X1-X0+28,h:52,fy:Y1+2,fuss:{x:X0,y:Y1-4,w:X1-X0,h:6},male:function(g){g.translate(-(X0-14),-(Y1-46));var i,j,PO=[X0,1484,1536,X1];
+ L4.bild({id:'mv7b2-pferch-vorn',x:X0-14,y:Y1-46,w:X1-X0+28,h:52,fy:Y1+2,fuss:{x:X0,y:Y1-4,w:X1-X0,h:6},male:function(g){g.translate(-(X0-14),-(Y1-46));var i,j,PO=[X0,1494,1542,X1];
   W.schatten(g,(X0+X1)/2,Y1+2,(X1-X0)/2+6,3,.32);
   for(j=0;j<2;j++)for(i=0;i<3;i++){var a=PO[i]+4,b=PO[i+1]-2,y=Y1-24+j*11;stamm(g,a,y,b-a,6,i*5+j*9+41);if(i===1&&j===0){for(var k=0;k<9;k++)R(g,a+18+k,y+1+Math.round(Math.sin(k/8*Math.PI)*2),1,2,'#3a2614');W.seil(g,a+14,y-1,4,4);W.seil(g,a+30,y-1,4,4)}}
   PO.forEach(function(px,k){W.pfosten(g,px-4,Y1-34,Y1,9,k*13+5,k&1?-1:1);R(g,px-5,Y1-35,11,2,'#a07a4c');band(g,px-4,Y1-16,3)});
-  W.schild(g,1458,Y1-30,'BIG ONES',7,{s:11,w:46,schief:-.02});W.zettel(g,1548,Y1-28,['THE FENCE HAS','BEEN INFORMED.'],5)}});
+  W.schild(g,1470,Y1-30,'BIG ONES',7,{s:11,w:46,schief:-.02});W.zettel(g,1548,Y1-28,['THE FENCE HAS','BEEN INFORMED.'],5)}});
  L4.gehkarte.setze({x:X0-6,y:Y1-6,w:X1-X0+12,h:8},2)})()}
 var MONAT={name:null};
 function monatMalen(name){var x0=1058,y0=1672,w=68,h=70;L4.bild({id:'mv7b2-monat',x:x0,y:y0,w:w,h:h,fy:y0+h-2,fuss:{x:x0+w/2-3,y:y0+h-6,w:6,h:6},male:function(g){g.translate(-x0,-y0);var cx=x0+w/2,i;
@@ -215,7 +216,7 @@ function stunde(){var k=kern(),Z=k&&k.zustand;return Z?((Z.tick|0)%12000)/500:12
 function istTag(){var h=stunde();return h>=6&&h<19}
 function ziel(o){if(o.job)return null;if(o.zug&&o.ring>=0&&istTag()&&!(o.daten&&o.daten.liegt))return 'ring';return o.heim?'box':o.ring>=0&&o.zug?'ring':null}
 // Ringe verteilen: nur Zugtiere; wer einen hat, behält ihn (auch unterwegs, für die Heimkehr); Neue nehmen den ersten freien
-function ringe(){var belegt={};LISTE.forEach(function(o){if(!o.zug)o.ring=-1;if(o.ring>=0&&!belegt[o.ring])belegt[o.ring]=o});LISTE.forEach(function(o){if(o.wohnt==='road'){if(!o.job){o.st='fort'}return}
+function ringe(){var belegt={};LISTE.forEach(function(o){if(!o.zug&&o.st!=='ring'&&!o.ru)o.ring=-1;if(o.ring>=0&&!belegt[o.ring])belegt[o.ring]=o});LISTE.forEach(function(o){if(o.wohnt==='road'){if(!o.job){o.st='fort'}return}
   if(o.ring<0&&o.zug)for(var i=0;i<5;i++)if(!belegt[i]){belegt[i]=o;o.ring=i;break}
   if(o.st==='nirgends'||o.st==='fort'&&!o.job||o.st==='stall'&&o.heim){var z=ziel(o);if(z==='ring')anRing(o);else if(z==='box')inBox(o,!istTag()&&zf()<.5||!!(o.daten&&o.daten.liegt));else{o.st='stall';o.x=o.y=-999}}});
  LISTE.forEach(function(o){if(o.ring>=0&&belegt[o.ring]!==o&&!o.job&&o.wohnt!=='road'){o.ring=-1;if(o.st==='ring')inBox(o,false)}})}
