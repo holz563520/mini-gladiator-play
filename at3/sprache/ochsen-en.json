@@ -1,11 +1,40 @@
 {
- "kommt": ["Morning, sunshine. Work.", "Yes, you. Don't look behind you.", "Up you get. The cart won't pull itself. It tried."],
- "fuehrt": ["Left. Your other left.", "Mind the customers. They bruise.", "Slowly. We are paid by the day.", "Don't eat that. That's a hat."],
- "joch": ["Head in. Good. Now stay.", "It's a yoke, not a crown. Hold still.", "Back. Back. Bit more. Stop. Not that much."],
- "fertig": ["There. Married to a cart.", "Hitched. Congratulations.", "Knots tied. Prayers optional."],
- "zieht": ["Pull!", "Hup!", "Go on. It doesn't bite. Much."],
- "heim": ["Home. You earned a drink.", "Unhitched. Free as a gladiator.", "Easy. The cart's not going anywhere without you."],
- "fertig2": ["Drink. Chew. Think about what you did.", "Back on the ring. Don't untie it again.", "Same ring, same knot, same face."],
+ "kommt": [
+  "Morning, sunshine. Work.",
+  "Yes, you. Don't look behind you.",
+  "Up you get. The cart won't pull itself. It tried."
+ ],
+ "fuehrt": [
+  "Left. Your other left.",
+  "Mind the customers. They bruise.",
+  "Slowly. We are paid by the day.",
+  "Don't eat that. That's a hat."
+ ],
+ "joch": [
+  "Head in. Good. Now stay.",
+  "It's a yoke, not a crown. Hold still.",
+  "Back. Back. Bit more. Stop. Not that much."
+ ],
+ "fertig": [
+  "There. Married to a cart.",
+  "Hitched. Congratulations.",
+  "Knots tied. Prayers optional."
+ ],
+ "zieht": [
+  "Pull!",
+  "Hup!",
+  "Go on. It doesn't bite. Much."
+ ],
+ "heim": [
+  "Home. You earned a drink.",
+  "Unhitched. Free as a gladiator.",
+  "Easy. The cart's not going anywhere without you."
+ ],
+ "fertig2": [
+  "Drink. Chew. Think about what you did.",
+  "Back on the ring. Don't untie it again.",
+  "Same ring, same knot, same face."
+ ],
  "st.ring": "Tied up. Chewing on the meaning of life.",
  "st.hin": "Being led to cart No. {n}. Under protest.",
  "st.dran": "Hitched to cart No. {n}.",
@@ -13,7 +42,124 @@
  "st.aus": "Unhitched from cart No. {n}. Heading for the water.",
  "st.fort": "On the road with cart No. {n}.",
  "st.stall": "In the stable. Out of sight, out of work.",
- "last": "Carries", "einheiten": "{n} units", "tempo": "Alone", "km": "{n} km a day", "muede": "Tired",
- "m.niedrig": "fresh", "m.mittel": "a bit", "m.hoch": "very",
- "spaeter": "The full card, the snip and moving house come with the stable."
+ "last": "Carries",
+ "einheiten": "{n} units",
+ "tempo": "Alone",
+ "km": "{n} km a day",
+ "muede": "Tired",
+ "m.niedrig": "fresh",
+ "m.mittel": "a bit",
+ "m.hoch": "very",
+ "spaeter": "The full card, the snip and moving house come with the stable.",
+ "st.box": "Standing in his box. Contemplating the wall.",
+ "st.pen": "In the pen. The fence is nervous.",
+ "st.liegt": "Lying down. Chewing. Do not disturb.",
+ "st.liegtM": "Lying down, exhausted. Will get up when he feels like it. He does not feel like it.",
+ "st.ru": "Being walked by the stablehand. Both are pretending it was their idea.",
+ "st.beast": "Lives in the Beastrium. Fights for a living.",
+ "morgen": [
+  "Morning. Rings, everyone. Single file.",
+  "Up, up. The day started without you.",
+  "Breakfast is at the ring. So is work."
+ ],
+ "abend": [
+  "Bedtime. No, you don't get a story.",
+  "Home. Box. Straw. Silence.",
+  "Evening, gentlemen. Off the rings."
+ ],
+ "wecken": [
+  "Up. Up. Please. I'm begging.",
+  "He's thinking about it.",
+  "Any time this week.",
+  "I can wait. I'm paid by the day."
+ ],
+ "aufgeben": [
+  "Fine. Sick day.",
+  "He won. I'll tell the cart.",
+  "Lie there, then. Like a senator."
+ ],
+ "angebunden": [
+  "Tied. Chew responsibly.",
+  "There. Same ring as yesterday.",
+  "Ring three. No, that's yours."
+ ],
+ "zuhause": [
+  "In you go. Backwards, like a gentleman.",
+  "Box. Straw. Goodnight.",
+  "Home. Try not to eat the wall."
+ ],
+ "ort.road": "On the road with cart No. {n}",
+ "ort.beast": "Beastrium",
+ "ort.ring": "Ring No. {n}",
+ "ort.box": "Stable, box No. {n}",
+ "ort.pen": "Pen, place {n}",
+ "ort.stall": "Stable",
+ "k.ort": "Lives",
+ "k.zug": "Draft animal",
+ "k.ja": "yes",
+ "k.nein": "no",
+ "k.kampf": "Fights · pulls",
+ "k.schaedel": "{n} of 5 skulls",
+ "k.joche": "Pulls",
+ "k.joch": "{n} of 5 yokes",
+ "k.paar": "In a pair",
+ "k.bock": "Bucks",
+ "k.jestunde": "{n} times an hour",
+ "k.erf": "Broken in",
+ "k.hunger": "Hungry",
+ "k.tage": "{n} days",
+ "k.heu": "Hay",
+ "k.heuN": "{n} bales a day",
+ "k.fuhren": "Trips",
+ "k.gebockt": "Times bucked",
+ "k.fang": "Caught",
+ "k.tag": "day {n}",
+ "k.narben": "Scars",
+ "k.keine": "None yet. Give it time.",
+ "k.unterwegs": "Busy. Ask again when he's back.",
+ "b.arbeit": "Put him to work",
+ "b.ruhe": "Let him rest",
+ "b.snip": "The Snip",
+ "b.stall": "Move to the stable",
+ "b.beast": "Move to the Beastrium",
+ "b.alle": "All cattle",
+ "snip.frage": "Snip {name}? He'll pull calmer and further, fight worse, and it does not grow back.",
+ "snip.ja": "Snip",
+ "snip.nein": "Not today",
+ "snip.doch": "He'll never know how close it was.",
+ "ok.ostArbeit": "Done. {name} has been informed. He disagrees.",
+ "ok.ostSchnitt": "Snipped. {name} is an ox now. He looks at you differently.",
+ "ok.ostUmzug": "{name} is moving. He packed nothing.",
+ "g.stall_full": "No room. Five boxes, two pen places, all taken.",
+ "g.away": "He's on the road.",
+ "g.already": "Already done. Twice would be cruel.",
+ "g.gone": "He's gone.",
+ "g.not_cattle": "That's not a cow.",
+ "g.x": "Nothing happened. Try again.",
+ "stall.titel": "The Stable",
+ "stall.sub": "{n} cattle. Caught, never bought.",
+ "stall.leer": "No cattle yet. Catch some. Buying is for cowards and is not allowed.",
+ "narbe": {
+  "fang": [
+   "Rope burn on the left foreleg. The trap.",
+   "Notched right ear. The trapper.",
+   "A bald stripe where the net held.",
+   "Chipped horn tip. Nobody admits anything."
+  ],
+  "joch": [
+   "Yoke sore on the neck. Healing. Slowly. On purpose.",
+   "Worn patch on the shoulders, the shape of a yoke."
+  ],
+  "weg": [
+   "Road dust that no rain removes.",
+   "A limp on bad days. He chooses the days."
+  ],
+  "bock": "Splinters from {n} disagreements with a cart.",
+  "schnitt": "The Snip, day {tag}. He remembers.",
+  "hunger": "Ribs a little too visible. Buy hay. Hay you may buy."
+ },
+ "k.weit": "Distance",
+ "k.km2": "{a} km a day alone, {p} in a pair",
+ "k.hungerN": "hungry for {n} days",
+ "k.fuhrenN": "{n}, bucked {b} times"
 }

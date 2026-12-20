@@ -7,7 +7,13 @@
 //   Je Bild: Kopf (für den Strick) und Jochenden (für die Zugstricke zum Querholz). Bis ein Streifen da ist, steht ein Ersatzbild (Regel 20).
 // · Ein Rind hat genau einen Ort: Ring, unterwegs auf dem Platz oder fort. Paar: zwei Rinder nebeneinander am Doppeljoch. Wer nicht an einen der fünf Ringe passt, kommt aus dem Stall.
 // · Niemand läuft durch Rinder: kunden.js und karrenplatz.js fragen andere(), das Gespann wartet, wenn vorn jemand geht (wie die Zieher in MV5).
-// · Antippen eines Rinds: kurze Karte (Name, Rasse, Form, was es gerade tut). Die volle Tierkarte mit Knöpfen kommt mit MV7b2.
+// · MV7b2: Stall und Pferch. Jedes Rind im Stall hat einen Platz daheim (fünf Boxen, Riesen im Pferch mit zwei Plätzen): dort steht es schräg zur Gasse, frisst, legt sich hin
+//   (nachts oft, müde fast immer) und steht langsam wieder auf (Bilder 'box' aus dem Stier-Editor: hinlegen, liegen, aufstehen). Morgens um sechs holt ein Stallknecht die Zugtiere
+//   nacheinander an die Ringe (weckt, wer liegt; Müde bleiben liegen), abends um sieben zurück, rückwärts in die Box. Wer nicht hinschaut oder wenn die Runde der Uhr hinterherhinkt
+//   (ab halb neun), steht alles sofort an seinem Platz. Fuhren holen das Rind auch aus der Box und bringen es nachts dorthin zurück.
+// · Antippen eines Rinds: Tierkarte (Name, Rasse, Form, Werte aus MV7a, Narben aus den echten Daten) mit Put him to work / Let him rest, The Snip (mit Rückfrage) und Umziehen
+//   (Befehle ostArbeit, ostSchnitt, ostUmzug aus ochsenstall.js); Tafel „Employee of the Month“ am Stall (immer derselbe Ochse) öffnet die Stallliste mit allen Rindern.
+//   Notausschalter ?mv7b2=0: wie MV7b1 (nur Zugtiere am Ring, kurze Karte, kein Pferch).
 // Texte sprache/ochsen-en.json. Nichts im Spielstand. Notausschalter ?mv7b=0 (auch ?mv7b1=0, ?mv=0, ?mv5=0): Datei wird nicht geladen, Ochsenfuhren laufen dann ohne Bild wie in MV7a.
 // Werkzeug tools/mv-ochsen.cjs, Test tests/at3-mv7b1.cjs. Node: Lage, Wege und Geometrie.
 (function(root){
@@ -25,10 +31,21 @@ function lageVor(x,y,a,b,d){return[x+a*Math.cos(d)-b*Math.sin(d),y+(a*Math.sin(d
 function vorKarren(nr,i,n,hinten,d){var p=KG.PLATZ[nr-1],b=n>1?(i?ZP:-ZP):0;d=d||0;var c=lageVor(p.x+L,p.y,hinten+5,b,d),e=lageVor(p.x+L,p.y,hinten+18,b,d);return{x:c[0],y:c[1]+2,b:b,th:d,oben:p.oben,ex:e[0],ey:e[1]+2}}
 function winkel(hinten,vorn){var r=hinten+5+vorn;for(var k=0;k<4;k++)if(r*Math.cos(k*Math.PI/8)<=86)return k*Math.PI/8;return 3*Math.PI/8}
 // Weg vom Ring (oder Stall) bis vor den Karren, in Feldpunkten; danach dreht das Rind nach rechts und tritt 13 Punkte zurück
-function wegHin(start,ring,H){var P=[[start.x,start.y]];if(ring)P.push([start.x+(ring.ne?-6:6),GR]);else P.push([start.x,KGY+4]);
- if(ring)P.push([OX,GR],[OX,1856]);P.push([740,KGY+2],[H.ex,KGY+2],[H.ex,H.ey]);return P}
-function wegHeim(H,ring){var P=[[H.x,H.y],[H.ex,H.ey],[H.ex,KGY+2],[740,KGY+2]];if(ring)P.push([OX,1856],[OX,GR],[ring.sx+(ring.ne?-6:6),GR],[ring.sx,ring.sy]);else P.push([STALL.x,KGY+4],[STALL.x,STALL.y-30]);return P}
-function wegKnecht(ring){return ring?[[KOMMT.x,KOMMT.y],[KOMMT.x,GR],[ring.kx,GR],[ring.kx,ring.ky]]:[[KOMMT.x,KOMMT.y],[STALL.x+20,KOMMT.y]]}
+// MV7b2: Plätze daheim. Boxen (Blick schräg nach vorn aus der Box, rückwärts hinein), Pferch für Riesen (zwei Plätze, Tor im Westen). tx: vor der Box auf der Stallgasse, kx/ky: Knecht
+var STY=1762,GASSE=KGY+2,PX=1418,TORY=1937,TORI=1454;
+var PEN={x0:1432,x1:1588,y0:1866,y1:1986,ty0:1922,ty1:1952};
+var BOXEN=M.stall.boxen.map(function(b,i){var ne=i%2===0;return{art:'box',nr:i+1,x:b.x+(ne?-7:7),y:STY,ne:ne,th:ne?Math.PI/4:3*Math.PI/4,tx:b.x,kx:b.x+(ne?28:-28),ky:1808}});
+var PFERCH=[{x:1484,y:1896,ne:true},{x:1540,y:1952,ne:false}].map(function(p,i){return{art:'pen',nr:i+1,x:p.x,y:p.y,ne:p.ne,th:p.ne?Math.PI/4:3*Math.PI/4,tx:PX,kx:PX-4,ky:TORY+14}});
+function ausHeim(P){return P.art==='box'?[[P.x,P.y],[P.tx,1808],[P.tx,GASSE]]:[[P.x,P.y],[TORI,TORY],[PX,TORY]]}      // bis vor die Box (Stallgasse) oder vor das Tor
+function heimRein(P){return P.art==='box'?null:[[PX,TORY],[TORI,TORY],[P.x,P.y]]}      // Pferch: vorwärts hinein. Box: vor der Box wenden, rückwärts hinein (einparken)
+function westen(P,r){return P.art==='box'&&r.sx<1140}      // Box zu Ring 1 und 2: um das Westende des Balkens, sonst um das Ostende
+function wegZumRing(P,r){var A=ausHeim(P),X=westen(P,r)?OX:PX;if(P.art==='box')A.push([X,GASSE]);A.push([X,GR],[r.sx+(r.ne?-6:6),GR],[r.sx,r.sy]);return A}
+function wegVomRing(r,P){var X=westen(P,r)?OX:PX,A=[[r.sx,r.sy],[r.sx+(r.ne?-6:6),GR],[X,GR]];if(P.art==='box')A.push([X,GASSE],[P.tx,GASSE]);else A.push([PX,TORY]);return A}
+function wegHin(start,ring,H,P){var P0=start?[[start.x,start.y]]:[];if(ring){P0.push([start.x+(ring.ne?-6:6),GR],[OX,GR],[OX,1856])}else if(P){P0=ausHeim(P);if(P.art==='pen')P0.push([PX,KGY+4])}else P0.push([start.x,KGY+4]);
+ P0.push([740,KGY+2],[H.ex,KGY+2],[H.ex,H.ey]);return P0}
+function wegHeim(H,ring,P){var A=[[H.x,H.y],[H.ex,H.ey],[H.ex,KGY+2],[740,KGY+2]];if(ring)A.push([OX,1856],[OX,GR],[ring.sx+(ring.ne?-6:6),GR],[ring.sx,ring.sy]);
+ else if(P){if(P.art==='box')A.push([P.tx,GASSE]);else A.push([PX,KGY+2],[PX,TORY],[TORI,TORY],[P.x,P.y])}else A.push([STALL.x,KGY+4],[STALL.x,STALL.y-30]);return A}
+function wegKnecht(ring,P){return ring?[[KOMMT.x,KOMMT.y],[KOMMT.x,GR],[ring.kx,GR],[ring.kx,ring.ky]]:P?(P.art==='box'?[[KOMMT.x,KOMMT.y],[P.kx,KOMMT.y],[P.kx,P.ky]]:[[KOMMT.x,KOMMT.y],[P.kx,KOMMT.y],[P.kx,P.ky]]):[[KOMMT.x,KOMMT.y],[STALL.x+20,KOMMT.y]]}
 // Wege in Bodenpunkten (y durch K), damit Schritte zum Boden passen
 function bahn(P){var G=P.map(function(p){return[p[0],p[1]/K]}),l=[0],s=0;for(var i=1;i<G.length;i++){s+=Math.hypot(G[i][0]-G[i-1][0],G[i][1]-G[i-1][1]);l.push(s)}return{g:G,l:l,len:s}}
 function auf(b,d){var G=b.g,n=G.length-1,i=1;if(d<=0)i=1;else if(d>=b.len)i=n;else while(b.l[i]<d)i++;var a=G[i-1],c=G[i],u=Math.max(0,Math.min(1,(d-b.l[i-1])/((b.l[i]-b.l[i-1])||1)));
@@ -37,7 +54,7 @@ function auf(b,d){var G=b.g,n=G.length-1,i=1;if(d<=0)i=1;else if(d>=b.len)i=n;el
 function amKarren(Z,a,b,c){var co=Math.cos(Z.h),si=Math.sin(Z.h);return[Z.x+(Z.ds||0)+a*co-b*si,Z.y+(a*si+b*co)*K-c]}
 function richtung(h){return((Math.round(h/(TAU/16))%16)+16)%16}
 function spiegel(i){var c=Math.cos(i*TAU/16);return c<-1e-6?(24-i)%16:-1}      // -1: wird selbst gezeichnet, sonst Nummer der gezeichneten Richtung (gespiegelt)
-var GEO={BAL:BAL,TR:TR,RINGE:RINGE,POSTEN:POSTEN,KOMMT:KOMMT,STALL:STALL,ZP:ZP,vorKarren:vorKarren,winkel:winkel,lageVor:lageVor,wegHin:wegHin,wegHeim:wegHeim,wegKnecht:wegKnecht,bahn:bahn,auf:auf,amKarren:amKarren,richtung:richtung,spiegel:spiegel};
+var GEO={BOXEN:BOXEN,PFERCH:PFERCH,PEN:PEN,PX:PX,GASSE:GASSE,TORY:TORY,ausHeim:ausHeim,westen:westen,heimRein:heimRein,wegZumRing:wegZumRing,wegVomRing:wegVomRing,BAL:BAL,TR:TR,RINGE:RINGE,POSTEN:POSTEN,KOMMT:KOMMT,STALL:STALL,ZP:ZP,vorKarren:vorKarren,winkel:winkel,lageVor:lageVor,wegHin:wegHin,wegHeim:wegHeim,wegKnecht:wegKnecht,bahn:bahn,auf:auf,amKarren:amKarren,richtung:richtung,spiegel:spiegel};
 if(NODE){module.exports=GEO;return}
 
 // ══════ Hauptkern ══════
@@ -79,6 +96,55 @@ L4.bild({id:'mv7b-boden',ebene:'hinten',x:840,y:1912,w:560,h:72,male:function(g)
  RINGE.forEach(function(r,j){for(i=0;i<9;i++){var x=r.sx-14+hs(i+j*9)*28,y=1930+hs(i*5+j)*16;al(g,.28,function(){oval(g,x,y,2.2,1.3,'#3a2614')})}for(i=0;i<22;i++){var hx=r.sx-24+hs(i*7+j)*48,hy=1924+hs(i+j*3)*30;for(k=0;k<4;k++)R(g,hx+k,hy+k*.4,1,1,['#e6cd86','#c9a65a'][i&1])}});
  [[1004,1958,0],[1236,1952,1]].forEach(function(f){oval(g,f[0],f[1],6,3,'#4a3620');oval(g,f[0]-1,f[1]-1,4,2,'#5d4528');R(g,f[0]-2,f[1]-2,2,1,'#6f5a38');if(f[2]){R(g,f[0]-3,f[1]-1,7,2,'#2e2214');R(g,f[0]-4,f[1],2,1,'#2e2214')}})}});
 
+// ══════ MV7b2: Pferch für die Riesen (Zaun aus dicken Stämmen, Eisenbänder, ein frisch ersetzter Balken), Tafel „Employee of the Month“ am Stall ══════
+var B2=!/[?&]mv7b2=0(?![0-9])/.test(root.location&&root.location.search||'');
+if(B2){(function(){var P=PEN,X0=P.x0,X1=P.x1,Y0=P.y0,Y1=P.y1,HOLZ=['#6b4a2c','#5d4028','#7d5834','#64472b'];
+ function stamm(g,x,y,w,h,s,c){brett(g,x,y,w,h,c||HOLZ[s%4],s,{ohneNagel:1});for(var i=0;i<w;i+=7+(hs(s+i)*6|0))R(g,x+i,y+(hs(i+s)>.5?0:h-1),2,1,'#3a2614')}
+ function band(g,x,y,h){R(g,x-1,y,4,h,'#2b2824');R(g,x,y,2,h,'#5d5850');R(g,x,y,1,1,'#9a6a3a')}
+ // Boden: zertrampelter Matsch, eine Suhle, Stroh, Hufspuren, eine Pfütze, ein abgebrochenes Hornende
+ L4.bild({id:'mv7b2-pferch-boden',ebene:'hinten',x:X0-8,y:Y0-6,w:X1-X0+16,h:Y1-Y0+14,male:function(g){g.translate(-(X0-8),-(Y0-6));var i,k;
+  al(g,.22,function(){oval(g,(X0+X1)/2,(Y0+Y1)/2+4,(X1-X0)/2-4,(Y1-Y0)/2-6,'#3a2614')});
+  for(i=0;i<900;i++){var x=X0+hs(i*1.3)*(X1-X0),y=Y0+4+hs(i*2.7+5)*(Y1-Y0-6),n=W.noise(x*.08,y*.12);if(n<.45)continue;R(g,x,y,1,1,n>.7?'#4a3520':'#6b5236')}
+  al(g,.5,function(){oval(g,1556,1904,20,8,'#3a2a18')});al(g,.6,function(){oval(g,1556,1903,15,5,'#2a1d10')});for(i=0;i<26;i++){var a=i/26*TAU;R(g,1556+Math.cos(a)*22,1904+Math.sin(a)*9,2,1,'#b59a6a')}
+  oval(g,1462,1956,11,4,'#3c5058');oval(g,1461,1955,8,2.6,'#5d7884');R(g,1456,1954,3,1,'#c9d8da');
+  for(i=0;i<40;i++){var hx=X0+10+hs(i*7)*(X1-X0-20),hy=Y0+10+hs(i*3+1)*(Y1-Y0-16);al(g,.35,function(){oval(g,hx,hy,2.4,1.4,'#2a1a0c');oval(g,hx+4,hy+1,2.4,1.4,'#2a1a0c')})}
+  for(i=0;i<70;i++){var sx=X0+6+hs(i+91)*(X1-X0-12),sy=Y0+6+hs(i*5+3)*(Y1-Y0-10);for(k=0;k<5;k++)R(g,sx+k*(hs(i)>.5?1:-1),sy+k*.5,1,1,['#e6cd86','#c9a65a','#a98440'][i%3])}
+  R(g,1520,1962,5,2,'#e8dcc0');R(g,1524,1961,3,1,'#c8b890');R(g,1519,1963,2,1,'#8a7a5a')}});      // Hornspitze im Matsch: niemand gibt etwas zu
+ // Rückwand des Pferchs: dicke Pfosten, je drei Stämme, Eisenbänder, ein heller neuer Stamm, Raufe, Messpfosten, ausgehöhlter Stamm als Trog
+ L4.bild({id:'mv7b2-pferch-hinten',x:X0-14,y:Y0-58,w:X1-X0+28,h:72,fy:Y0,fuss:{x:X0,y:Y0-6,w:X1-X0,h:6},male:function(g){g.translate(-(X0-14),-(Y0-58));var i,j,PO=[X0,1484,1536,X1];
+  W.schatten(g,(X0+X1)/2,Y0+1,(X1-X0)/2+6,3,.3);
+  for(j=0;j<3;j++)for(i=0;i<3;i++){var a=PO[i]+4,b=PO[i+1]-2,y=Y0-32+j*10+(i===1&&j===2?1:0),c=i===2&&j===1?'#c9a46a':null;stamm(g,a,y,b-a,6,i*7+j*3+1,c);if(i===0)band(g,a+14,y-1,8)}
+  W.zettel(g,1458,Y0-52,['NEW.','(AGAIN.)'],5);
+  PO.forEach(function(px,k){W.pfosten(g,px-4,Y0-44-(k===2?6:0),Y0,9,k*11+2,k&1?1:-1);R(g,px-5,Y0-45-(k===2?6:0),11,2,'#a07a4c');band(g,px-4,Y0-24,3);band(g,px-4,Y0-12,3)});
+  ['BIG','BIGGER','NO.'].forEach(function(t2,k){R(g,1530,Y0-38+k*10,3,1,'#e8e4d4');klein(g,t2,1520,Y0-40+k*10,'#e8e4d4')});      // Messpfosten
+  brett(g,1494,Y0-28,30,4,'#7d5834',61);brett(g,1496,Y0-16,26,4,'#6b4a2c',63);for(i=0;i<5;i++)linie(g,1497+i*6,Y0-26,1499+i*5.6,Y0-14,'#a07a4c',1);for(i=0;i<40;i++){var hx=1497+hs(i+5)*26,hy=Y0-27-hs(i*3)*6;for(j=0;j<5;j++)R(g,hx+j*(hs(i)>.5?1:-1),hy+j*.7,1,1,['#e6cd86','#c9a65a','#a98440'][i%3])}
+  brett(g,X0+10,Y0-6,40,7,'#5d4028',71);R(g,X0+12,Y0-5,36,2,'#4a6670');R(g,X0+16,Y0-5,9,1,'#8fa0a4');W.zettel(g,1556,Y0-30,['SNACK','(FOR HIM)'],5)}});
+ L4.gehkarte.setze({x:X0-6,y:Y0-8,w:X1-X0+12,h:8},2);
+ // Westseite mit Tor (Kette am Torpfosten), Ostseite: Stämme laufen nach vorn, im Bild senkrecht
+ function seite(id,x,ya,yb,fy,s,tor){L4.bild({id:id,x:x-18,y:ya-48,w:36,h:yb-ya+52,fy:fy,fuss:{x:x-3,y:fy-4,w:6,h:4},male:function(g){g.translate(-(x-18),-(ya-48));var j;
+   stamm(g,x-2,ya-30,5,yb-ya+20,s,HOLZ[s%4]);for(j=0;j<3;j++)R(g,x-3,yb-30+j*10,7,2,'#3a2614');
+   [ya,yb].forEach(function(py,k){W.pfosten(g,x-4,py-44-(tor&&k===tor-1?8:0),py,9,s*5+k,k?1:-1);R(g,x-5,py-45-(tor&&k===tor-1?8:0),11,2,'#a07a4c');band(g,x-4,py-24,3)});
+   if(tor===2){for(j=0;j<8;j++)R(g,x+5+(j&1),yb-40+j*3,2,2,j&1?'#4d4840':'#77716a')}
+   if(tor===1){R(g,x-8,ya-30,4,3,'#2b2824');R(g,x-7,ya-29,2,1,'#77716a');W.zettel(g,x-16,ya-40,['IN. OUT.','(MOSTLY OUT)'],5)}}});L4.gehkarte.setze({x:x-4,y:ya,w:8,h:yb-ya},2)}
+ seite('mv7b2-pferch-w1',X0,Y0,P.ty0,P.ty0,3,2);seite('mv7b2-pferch-w2',X0,P.ty1,Y1,Y1,8,1);seite('mv7b2-pferch-o',X1,Y0,Y1,Y1,13,0);
+ // Vorderseite: zwei Stämme, damit man hineinsieht. Ein Stamm mit Delle in Hornform, geschient. Schild für die Großen
+ L4.bild({id:'mv7b2-pferch-vorn',x:X0-14,y:Y1-46,w:X1-X0+28,h:52,fy:Y1+2,fuss:{x:X0,y:Y1-4,w:X1-X0,h:6},male:function(g){g.translate(-(X0-14),-(Y1-46));var i,j,PO=[X0,1484,1536,X1];
+  W.schatten(g,(X0+X1)/2,Y1+2,(X1-X0)/2+6,3,.32);
+  for(j=0;j<2;j++)for(i=0;i<3;i++){var a=PO[i]+4,b=PO[i+1]-2,y=Y1-24+j*11;stamm(g,a,y,b-a,6,i*5+j*9+41);if(i===1&&j===0){for(var k=0;k<9;k++)R(g,a+18+k,y+1+Math.round(Math.sin(k/8*Math.PI)*2),1,2,'#3a2614');W.seil(g,a+14,y-1,4,4);W.seil(g,a+30,y-1,4,4)}}
+  PO.forEach(function(px,k){W.pfosten(g,px-4,Y1-34,Y1,9,k*13+5,k&1?-1:1);R(g,px-5,Y1-35,11,2,'#a07a4c');band(g,px-4,Y1-16,3)});
+  W.schild(g,1458,Y1-30,'BIG ONES',7,{s:11,w:46,schief:-.02});W.zettel(g,1548,Y1-28,['THE FENCE HAS','BEEN INFORMED.'],5)}});
+ L4.gehkarte.setze({x:X0-6,y:Y1-6,w:X1-X0+12,h:8},2)})()}
+var MONAT={name:null};
+function monatMalen(name){var x0=1058,y0=1672,w=68,h=70;L4.bild({id:'mv7b2-monat',x:x0,y:y0,w:w,h:h,fy:y0+h-2,fuss:{x:x0+w/2-3,y:y0+h-6,w:6,h:6},male:function(g){g.translate(-x0,-y0);var cx=x0+w/2,i;
+  W.schatten(g,cx,y0+h-2,12,3,.32);W.pfosten(g,cx-2,y0+38,y0+h-2,4,17,1);brett(g,x0+3,y0+2,w-6,42,'#4a3320',81);R(g,x0+5,y0+4,w-10,38,'#2e3a2c');R(g,x0+5,y0+4,w-10,1,'#475644');
+  klein(g,'EMPLOYEE',cx,y0+6,'#f0e6c8');klein(g,'OF THE MONTH',cx,y0+12,'#f0e6c8');var n=String(name||'').toUpperCase().slice(0,11),tg=Math.floor((kern()&&kern().zustand?kern().zustand.tick|0:0)/12000/30)+1;
+  var MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];if(name){for(i=0;i<3;i++)klein(g,MN[((tg+i+9)%12+12)%12]+' '+n,cx,y0+20+i*7,i===2?'#f4d66e':'#cfc6a8');R(g,x0+w-12,y0+36,7,4,'#b8402e');R(g,x0+w-10,y0+40,3,3,'#8a2a1e')}
+  else{klein(g,'POSITION OPEN',cx,y0+21,'#cfc6a8');klein(g,'SINCE FOREVER',cx,y0+27,'#cfc6a8')}
+  W.zettel(g,x0+8,y0+46,name?['AGAIN.']:['APPLY: STABLE'],5)}})}
+// Immer derselbe Ochse: der mit der kleinsten Nummer (der erste, der je geschnitten wurde und noch lebt)
+function monat(){if(!B2)return;var n=null;ALLE.filter(function(x){return x.form==='ox'}).sort(function(a,b){return a.nr-b.nr}).slice(0,1).forEach(function(x){n=x.name});if(n===MONAT.name&&MONAT.da)return;MONAT.name=n;MONAT.da=1;monatMalen(n)}
+if(B2){monatMalen(null);MONAT.da=0;L4.figur({id:'mv7b2-monat-tipp',art:'karren',x:1092,y:1740,fy:1740,bw:1,bh:1,unten:1,tw:30,th:62,male:function(){},tippen:function(){liste2()}})}
+
 // ══════ Bilder der Rinder: Hintergrundkern ══════
 function zeichnerKern(G){
  function neu(S,D,th,zug){var a=S.actor(D,'stand');a.SH=S.shapeOf(D);S.step(a,0,0);a.th=a.thH=a.thT=th;a.fs=-1;var t=0,i;if(zug){a.hl=0;a.aq=0}for(i=0;i<45;i++){t+=1/30;S.step(a,1/30,t);a.th=a.thT=th}return{a:a,t:t}}
@@ -91,9 +157,13 @@ function zeichnerKern(G){
   var r=neu(S,D,th,zug),a=r.a,t=r.t;
   function lauf(n,dt){for(var j=0;j<n;j++){t+=dt;if(zug&&a.go){a.hl=Z.HALTUNG.hl;a.aq=Z.HALTUNG.aq}S.step(a,dt,t);a.th=a.thT=th}}
   var SH=a.SH,sz=S.szOf(D,SH),R0=S.rig(a,t),hinten=Math.round(-(R0.hx-12*SH.rump)*sz*k/d.rp*10)/10;
-  if(d.satz==='ring'){clips.ruhe=[0];bild(a,t);
+  if(d.satz==='ring'||d.satz==='box'){clips.ruhe=[0];bild(a,t);
    [['tail',4,1.7],['ears',3,1.8],['toss',4,1.5],['snort',3,1.3]].forEach(function(e){n0=F.length;S.expr(a,e[0],t);for(var j=0;j<e[1];j++){lauf(Math.max(1,Math.round(e[2]/e[1]*30)),1/30);bild(a,t)}clips[e[0]]=F.slice(n0).map(function(x,j){return n0+j});lauf(20,1/30)});
-   n0=F.length;S.head(a,'graze');for(i=0;i<4;i++){lauf(10,1/30);bild(a,t)}lauf(6,1/30);bild(a,t);lauf(6,1/30);bild(a,t);clips.fressen=F.slice(n0).map(function(x,j){return n0+j});S.head(a,'up')}
+   n0=F.length;S.head(a,'graze');for(i=0;i<4;i++){lauf(10,1/30);bild(a,t)}lauf(6,1/30);bild(a,t);lauf(6,1/30);bild(a,t);clips.fressen=F.slice(n0).map(function(x,j){return n0+j});S.head(a,'up');
+   if(d.satz==='box'){lauf(20,1/30);      // MV7b2: hinlegen (über den Kniefall), liegen (Schwanz, Ohren), aufstehen (Hinterhand zuerst), je ein Bild alle 0,3 s
+    var ab=function(name,mode){var k=0;n0=F.length;S.pose(a,mode);for(i=0;i<600;i++){lauf(1,1/30);if(++k>=9){k=0;bild(a,t)}if(i>8&&a.mode===mode&&!S.moving(a))break}lauf(8,1/30);bild(a,t);clips[name]=F.slice(n0).map(function(x,j){return n0+j})};
+    ab('hin','lie');clips.liegt=[F.length-1];[['tail',3,1.6,'ltail'],['ears',2,1.4,'lears']].forEach(function(e){n0=F.length;S.expr(a,e[0],t);for(var j=0;j<e[1];j++){lauf(Math.max(1,Math.round(e[2]/e[1]*30)),1/30);bild(a,t)}clips[e[3]]=F.slice(n0).map(function(x,j){return n0+j});lauf(24,1/30)});
+    ab('auf','stand')}}
   else{clips.stand=[F.length];bild(a,t);S.go(a,'walk');lauf(140,1/60);var c0=a.cyc,ox0=a.ox,oz0=a.oz,f=0;n0=F.length;
    for(i=0;i<1200&&f<6;i++){lauf(1,1/240);if(a.cyc>=c0+f/6){bild(a,t);f++}}while(a.cyc<c0+1&&i<2400){lauf(1,1/240);i++}
    clips.geh=F.slice(n0).map(function(x,j){return n0+j});clips.schritt=Math.max(8,Math.round(Math.hypot(a.ox-ox0,a.oz-oz0)*sz*k/d.rp*10)/10)}
@@ -117,39 +187,53 @@ function hauptZeichnen(){if(!HAUPT||!WARTE.length)return;var fehlt=['stier','sti
  var A=WARTE.shift();if(A.weg||A.T.weg)return;if(!root.MV7BZ)zeichnerKern(root);var t0=root.performance.now();try{var r=root.MV7BZ.satz(A.d,W.leinwand);r.ms=root.performance.now()-t0;satzDa(A,r,r.c)}catch(x){E.fehler=String(x);A.T.fehl=1}}
 function satzDa(A,r,b){var T=A.T;if(A.weg){if(b&&b.close)b.close();return}if(A.key==='zug0'&&r.fr&&r.fr[r.clips.stand[0]]){var F0=r.fr[r.clips.stand[0]];A.o.vorn=F0.w-F0.ax}T.b=b;T.fr=r.fr;T.bytes=r.bw*r.bh*4;T.n=r.n;T.clips=r.clips;T.m=r.m;T.ms=r.ms;E.saetze++;E.ms+=r.ms||0;E.bytes+=T.bytes;if(r.hinten>10)A.o.hinten=r.hinten;A.o.neu=true}
 // Satz eines Rinds: art 'ring' (Blick zum Balken) oder 'geh'/'zug' je Richtung 0–15 (gespiegelte holen sich die gezeichnete)
-var GEN=0;function satz(o,art,i){var key=art==='ring'?'ring':art+i,T=o.s[key];if(T)return T;
- var th=art==='ring'?-Math.PI/4:i*TAU/16;T=o.s[key]={fehl:0};
- var A={T:T,o:o,key:key,id:o.nr+':'+key+':'+(++GEN),d:{rasse:o.rasse,form:o.form,seed:o.seed,satz:art==='ring'?'ring':art,th:th,k:KS*RP,dk:K,rp:RP}};A.d.id=A.id;WARTE.push(A);weiter();return T}
+var GEN=0;function satz(o,art,i){var still=art==='ring'||art==='box',key=still?art:art+i,T=o.s[key];if(T)return T;
+ var th=art==='ring'?-Math.PI/4:art==='box'?Math.PI/4:i*TAU/16;T=o.s[key]={fehl:0};
+ var A={T:T,o:o,key:key,id:o.nr+':'+key+':'+(++GEN),d:{rasse:o.rasse,form:o.form,seed:o.seed,satz:art,th:th,k:KS*RP,dk:K,rp:RP}};A.d.id=A.id;WARTE.push(A);weiter();return T}
 function frei(o,nur){Object.keys(o.s).forEach(function(k){if(nur&&k.indexOf(nur)!==0)return;var T=o.s[k];if(T.b){E.bytes-=T.bytes;if(T.b.close)T.b.close()}else T.weg=1;delete o.s[k]});WARTE.forEach(function(A){if(A.o===o&&(!nur||!A.T.b&&!o.s[A.key]))A.weg=1})}
 // Welcher Streifen für Richtung i: {T, sp (gespiegelt)}
 function streif(o,art,i){var m=spiegel(i);return{T:satz(o,art,m<0?i:m),sp:m>=0}}
 
 // ══════ Rinder ══════
-var OCHS={},LISTE=[],PROBE=null,HOLT=0,ZULETZT=-99,UHR=0,REDE=0;
+var OCHS={},LISTE=[],ALLE=[],LOG=[],KA=null,MELD=null,PROBE=null,HOLT=0,ZULETZT=-99,UHR=0,REDE=0;
 function kern(){if(PROBE)return PROBE;var S=root.AT3SPIEL;return S&&S.kern?S.kern():null}
-function holen(){var k=kern();if(!k||!k.ochsen||HOLT)return;HOLT=1;ZULETZT=UHR;k.ochsen().then(function(r){HOLT=0;liste((r&&r.tiere)||[])},function(e){HOLT=0;E.fehler='ochsen '+e})}
-function liste(T){var da={};T.filter(function(x){return x&&x.zug&&(x.wohnt==='stall'||x.wohnt==='pen'||x.wohnt==='road')&&x.rasse}).forEach(function(x){da[x.nr]=1;var o=OCHS[x.nr];
-  if(!o){o=OCHS[x.nr]={nr:x.nr,id:x.id,s:{},st:'nirgends',x:-999,y:-999,h:0,weg:0,clip:'ruhe',cf:0,ct:0,warte:1+zf()*3,ring:-1,hinten:0,fig:null,joch:false,bf:0}}
-  if(o.rasse&&(o.rasse!==x.rasse||o.form!==x.form))frei(o);o.rasse=x.rasse;o.form=x.form;o.seed=hh(x.id);o.name=x.name;o.rasseName=x.rasseName;o.formName=x.formName;o.wohnt=x.wohnt;o.karre=x.karre;o.muede=x.muede;o.liegt=x.liegt;o.daten=x;if(!o.hinten)o.hinten=hintenSchaetzung(x)});
+function holen(){var k=kern();if(!k||!k.ochsen||HOLT)return;HOLT=1;ZULETZT=UHR;k.ochsen().then(function(r){HOLT=0;LOG=(r&&r.log)||[];liste((r&&r.tiere)||[]);MELD=r&&r.meld||null;if(KA)kartNeu()},function(e){HOLT=0;E.fehler='ochsen '+e})}
+function liste(T){var da={};ALLE=T.filter(function(x){return x&&x.rasse});
+ T.filter(function(x){return x&&x.rasse&&(B2?x.wohnt==='stall'||x.wohnt==='pen'||x.wohnt==='road'&&x.zug:x.zug&&(x.wohnt==='stall'||x.wohnt==='pen'||x.wohnt==='road'))}).forEach(function(x){da[x.nr]=1;var o=OCHS[x.nr];
+  if(!o){o=OCHS[x.nr]={nr:x.nr,id:x.id,s:{},st:'nirgends',x:-999,y:-999,h:0,weg:0,clip:'ruhe',cf:0,ct:0,warte:1+zf()*3,ring:-1,hinten:0,fig:null,joch:false,bf:0,heim:null,lieg:false}}
+  if(o.rasse&&(o.rasse!==x.rasse||o.form!==x.form)){frei(o);o.neu=true}o.rasse=x.rasse;o.form=x.form;o.seed=hh(x.id);o.name=x.name;o.rasseName=x.rasseName;o.formName=x.formName;o.wohnt=x.wohnt;o.karre=x.karre;o.muede=x.muede;o.liegt=x.liegt;o.zug=x.zug;o.daten=x;if(!o.hinten)o.hinten=hintenSchaetzung(x)});
  Object.keys(OCHS).forEach(function(n){if(!da[n]){var o=OCHS[n];if(o.job)return;wegOchs(o)}});
- LISTE=Object.keys(OCHS).map(function(n){return OCHS[n]}).sort(function(a,b){return a.nr-b.nr});ringe()}
+ LISTE=Object.keys(OCHS).map(function(n){return OCHS[n]}).sort(function(a,b){return a.nr-b.nr});heime();ringe();monat()}
 function hintenSchaetzung(x){return x.riese?40:32}
-function wegOchs(o){frei(o);if(o.fig)L4.entferne(o.fig.id);delete OCHS[o.nr]}
-// Ringe verteilen: wer daheim ist, behält seinen Ring; Neue nehmen den ersten freien
-function ringe(){var belegt={};LISTE.forEach(function(o){if(o.ring>=0&&o.wohnt!=='road')belegt[o.ring]=o});LISTE.forEach(function(o){if(o.wohnt==='road'){if(!o.job){o.st='fort';o.ring=o.ring}return}
-  if(o.ring<0)for(var i=0;i<5;i++)if(!belegt[i]){belegt[i]=o;o.ring=i;break}
-  if(o.st==='nirgends'||o.st==='fort'&&!o.job){if(o.ring>=0)anRing(o);else{o.st='stall';o.x=o.y=-999}}});
- LISTE.forEach(function(o){if(o.ring>=0&&belegt[o.ring]!==o&&!o.job)o.ring=-1})}
-function anRing(o){var r=RINGE[o.ring];ringLeben(o);o.neu=true;o.st='ring';o.x=r.sx;o.y=r.sy;o.h=r.th;o.ringNe=r.ne;o.clip='ruhe';o.cf=0;o.warte=1+zf()*4;o.joch=false;figur(o)}
-var NIE=1e-6;function ringLeben(o){var r=RINGE[o.ring];if(o.rl&&o.rl.ring===o.ring)return;if(o.rl)L4.entferne(o.rl.id);o.rr={x:r.sx-70,y:r.sy-104,w:140,h:118};o.rl=L4.leben({id:'mv7b-ring-'+o.nr,ebene:'sortiert',fy:r.sy+o.nr*.001,fps:NIE,rect:o.rr,male:function(g){if(o.st==='ring')ochsMalen(g,o)}});o.rl.ring=o.ring}
+function wegOchs(o){frei(o);if(o.fig)L4.entferne(o.fig.id);if(o.rl)L4.entferne(o.rl.id);if(o.rr)L4.neuStelle(o.rr);if(RU.o===o)rundeAus();delete OCHS[o.nr]}
+// MV7b2: jedes Rind im Stall hat einen Platz daheim, Box oder (Riesen) Pferch. Wer unterwegs ist, behält seinen Platz
+function heime(){if(!B2)return;var bel={};LISTE.forEach(function(o){if(o.heim)bel[o.heim.art+o.heim.nr]=o});
+ LISTE.forEach(function(o){var art=o.wohnt==='pen'?'pen':o.wohnt==='stall'?'box':o.heim?o.heim.art:null;if(o.heim&&art&&o.heim.art!==art){delete bel[o.heim.art+o.heim.nr];o.heim=null}
+  if(!o.heim&&art){var L=art==='box'?BOXEN:PFERCH;for(var i=0;i<L.length;i++)if(!bel[art+L[i].nr]){o.heim=L[i];bel[art+L[i].nr]=o;break}}})}
+// Tag oder Nacht nach der Spieluhr (500 Ticks je Stunde, 0 = Mitternacht): morgens um sechs an die Ringe, abends um sieben zurück
+function stunde(){var k=kern(),Z=k&&k.zustand;return Z?((Z.tick|0)%12000)/500:12}
+function istTag(){var h=stunde();return h>=6&&h<19}
+function ziel(o){if(o.job)return null;if(o.zug&&o.ring>=0&&istTag()&&!(o.daten&&o.daten.liegt))return 'ring';return o.heim?'box':o.ring>=0&&o.zug?'ring':null}
+// Ringe verteilen: nur Zugtiere; wer einen hat, behält ihn (auch unterwegs, für die Heimkehr); Neue nehmen den ersten freien
+function ringe(){var belegt={};LISTE.forEach(function(o){if(!o.zug)o.ring=-1;if(o.ring>=0&&!belegt[o.ring])belegt[o.ring]=o});LISTE.forEach(function(o){if(o.wohnt==='road'){if(!o.job){o.st='fort'}return}
+  if(o.ring<0&&o.zug)for(var i=0;i<5;i++)if(!belegt[i]){belegt[i]=o;o.ring=i;break}
+  if(o.st==='nirgends'||o.st==='fort'&&!o.job||o.st==='stall'&&o.heim){var z=ziel(o);if(z==='ring')anRing(o);else if(z==='box')inBox(o,!istTag()&&zf()<.5||!!(o.daten&&o.daten.liegt));else{o.st='stall';o.x=o.y=-999}}});
+ LISTE.forEach(function(o){if(o.ring>=0&&belegt[o.ring]!==o&&!o.job&&o.wohnt!=='road'){o.ring=-1;if(o.st==='ring')inBox(o,false)}})}
+function anRing(o){var r=RINGE[o.ring];o.st='ring';platzLeben(o);o.neu=true;o.x=r.sx;o.y=r.sy;o.h=r.th;o.ringNe=r.ne;o.clip='ruhe';o.cf=0;o.warte=1+zf()*4;o.joch=false;o.lieg=false;figur(o)}
+function inBox(o,liegend){var P=o.heim;if(!P){o.st='stall';o.x=o.y=-999;return}o.st='box';platzLeben(o);o.neu=true;o.x=P.x;o.y=P.y;o.h=P.th;o.joch=false;o.ct=0;o.cf=0;o.warte=1+zf()*4;o.lieg=!!liegend;o.clip=liegend?'liegt':'ruhe';figur(o)}
+var NIE=1e-6;
+// Ein Leben je Rind und Platz (Ring, Box, Pferch): nur neu gemalt, wenn sich das Bild ändert
+function platzLeben(o){var box=o.st==='box',P=box?o.heim:RINGE[o.ring],key=box?P.art+P.nr:'r'+o.ring;if(o.rl&&o.rl.key===key)return;if(o.rl){L4.entferne(o.rl.id);if(o.rr)L4.neuStelle(o.rr)}
+ var x=box?P.x:P.sx,y=box?P.y:P.sy,gr=o.daten&&o.daten.riese?1.4:1;o.rr={x:x-Math.round(75*gr),y:y-Math.round(106*gr),w:Math.round(150*gr),h:Math.round(122*gr)};
+ o.rl=L4.leben({id:'mv7b-ring-'+o.nr,ebene:'sortiert',fy:y+o.nr*.001,fps:NIE,rect:o.rr,male:function(g){if(o.st==='ring'||o.st==='box')ochsMalen(g,o)}});o.rl.key=key}
 // Figur je Rind. male: Strick hinten, Rind, Strick vorn
 var SCHATT=null;function schattenBild(){var c=W.leinwand(120,40),g=c.getContext('2d');g.globalAlpha=.2;oval(g,60,20,42,14,'#1d160c');g.globalAlpha=.24;oval(g,60,20,34,10,'#1d160c');return c}
-function figur(o){if(o.fig)return;o.fig=L4.figur({id:'mv7b-ochse-'+o.nr,art:'karren',x:o.x,y:o.y,fy:o.y,bw:70,bh:96,unten:34,tw:34,th:40,male:function(g){if(o.st!=='ring')ochsMalen(g,o)},tippen:function(){oeffne(o)}})}
+function figur(o){if(o.fig)return;o.fig=L4.figur({id:'mv7b-ochse-'+o.nr,art:'karren',x:o.x,y:o.y,fy:o.y,bw:70,bh:96,unten:34,tw:34,th:40,male:function(g){if(o.st!=='ring'&&o.st!=='box')ochsMalen(g,o)},tippen:function(){oeffne(o)}})}
 function setze(o){var f=o.fig;if(o.neu&&o.rr){L4.neuStelle(o.rr)}o.neu=false;if(!f)return;if(o.st==='fort'||o.st==='stall'||o.st==='nirgends'){f.x=f.y=f.fy=-999;return}f.x=Math.round(o.x);f.y=Math.round(o.y);f.fy=Math.round(o.y)+(o.vor||0)+o.nr*.001;
- if(o.st==='ring'){f.bw=f.bh=f.unten=1;f.x=Math.round(o.x);f.fy=Math.round(o.y)+.001;return}var e=o.ext;if(e){f.bw=Math.ceil(Math.max(-e[0],e[1]))+2;f.bh=Math.ceil(-e[2])+2;f.unten=Math.ceil(e[3])+3}else{f.bw=70;f.bh=96;f.unten=34}}
+ if(o.st==='ring'||o.st==='box'){f.bw=f.bh=f.unten=1;f.tw=o.lieg?40:34;f.th=o.lieg?26:40;f.x=Math.round(o.x)+(o.st==='box'?(o.heim.ne?8:-8):0);f.fy=Math.round(o.y)+(o.st==='box'?14:0)+.001;return}f.tw=34;f.th=40;var e=o.ext;if(e){f.bw=Math.ceil(Math.max(-e[0],e[1]))+2;f.bh=Math.ceil(-e[2])+2;f.unten=Math.ceil(e[3])+3}else{f.bw=70;f.bh=96;f.unten=34}}
 // Bild jetzt: Satz, Bildnummer, Spiegel
 function jetztBild(o){var T,sp=false,f=0,i=richtung(o.h);
- if(o.st==='ring'){T=satz(o,'ring');sp=!o.ringNe;var c=T.clips&&T.clips[o.clip];f=c?c[Math.min(c.length-1,o.cf)]:0}
+ if(o.st==='ring'||o.st==='box'){var bx=o.st==='box';T=satz(o,bx?'box':'ring');sp=bx?!o.heim.ne:!o.ringNe;var c=T.clips&&T.clips[o.clip];f=c?c[Math.min(c.length-1,o.cf)]:0}
  else{if(!o.joch)i=(Math.round(i/2)*2)%16;var s=streif(o,o.joch?'zug':'geh',i);T=s.T;sp=s.sp;if(T.clips){var gn=T.clips.geh.length;if(o.geht)f=T.clips.geh[((Math.floor(o.weg/T.clips.schritt*gn)%gn)+gn)%gn];else if(o.lehnt)f=T.clips.geh[2];else f=T.clips.stand[0]}}
  return{T:T,f:f,sp:sp}}
 function pkt(B,j,which){var m=B.T.m&&B.T.m[B.f];if(!m)return null;var w=B.sp&&which!=='k'&&which<2?1-which:which,p=which==='k'?m.k:m.j?[m.j[w*2],m.j[w*2+1]]:null;if(!p)return null;return[B.sp?-p[0]:p[0],p[1]]}
@@ -175,13 +259,71 @@ function seile(o,B,x,y){var S=[],k=pkt(B,0,'k');if(o.st==='ring'&&k){var r=RINGE
 function seil(g,s){var n=Math.max(2,Math.ceil(Math.hypot(s.x1-s.x0,s.y1-s.y0)/2.6)),i;if(s.balken){linie(g,s.x0,s.y0,s.x1,s.y1,O,3);linie(g,s.x0,s.y0-1,s.x1,s.y1-1,'#8a5e30',2);linie(g,s.x0,s.y0-1,s.x1,s.y1-1,'#b0844a',1);return}
  for(i=0;i<=n;i++){var u=i/n,x=s.x0+(s.x1-s.x0)*u,y=s.y0+(s.y1-s.y0)*u+Math.sin(u*Math.PI)*s.d;if(s.dick){g.fillStyle=(i>>1)&1?'#8a7448':'#5a4628';g.fillRect(Math.round(x),Math.round(y),2,2)}else{g.fillStyle=(i>>1)&1?'#a88f62':'#7a6440';g.fillRect(Math.round(x),Math.round(y),2,1)}}}
 
-// ── Am Ring: eigene Zeit je Tier, sechs kleine Bewegungen ──
-var CLIPS=[['tail',.3,1.7],['ears',.18,1.8],['fressen',.27,0],['toss',.1,1.5],['snort',.15,1.3]];
-function amRing(o,dt){var T=satz(o,'ring');if(!T.clips)return;if(o.clip==='ruhe'){o.warte-=dt;if(o.warte>0)return;var w=zf(),s=0,c='tail';for(var i=0;i<CLIPS.length;i++){s+=CLIPS[i][1];if(w<s){c=CLIPS[i][0];break}}o.clip=c;o.cf=0;o.ct=0;o.kau=c==='fressen'?3+zf()*4:0;o.runter=true;o.neu=true;return}
- var L2=T.clips[o.clip],n=L2.length;o.ct+=dt;
- if(o.clip==='fressen'){var tf=.3,cf0=o.cf;if(o.runter&&o.cf<3){if(o.ct>tf){o.ct=0;o.cf++}}else if(o.runter){o.kau-=dt;if(o.ct>.38){o.ct=0;o.cf=o.cf===4?5:4}if(o.kau<=0){o.runter=false;o.cf=3}}else{if(o.ct>tf){o.ct=0;o.cf--;if(o.cf<0)ruhe(o)}}if(o.cf!==cf0)o.neu=true;return}
- var d=CLIPS.filter(function(c){return c[0]===o.clip})[0][2]/n;if(o.ct>d){o.ct=0;o.cf++;o.neu=true;if(o.cf>=n)ruhe(o)}}
+// ── Am Ring und in der Box: eigene Zeit je Tier, kleine Bewegungen. In der Box legt es sich auch hin (nachts öfter, müde fast immer) und steht langsam wieder auf ──
+var CLIPS=[['tail',.3,1.7],['ears',.18,1.8],['fressen',.27,0],['toss',.1,1.5],['snort',.15,1.3]],LCLIPS=[['ltail',.6,1.6],['lears',.4,1.4]];
+function amRing(o,dt,art,still){var T=satz(o,art||'ring');if(!T.clips)return;if(o.clip==='ruhe'){if(still)return;o.warte-=dt;if(o.warte>0)return;
+  if(art==='box'&&T.clips.hin&&zf()<lustLiegen(o)){hinlegen(o);return}
+  var w=zf(),s=0,c='tail';for(var i=0;i<CLIPS.length;i++){s+=CLIPS[i][1];if(w<s){c=CLIPS[i][0];break}}o.clip=c;o.cf=0;o.ct=0;o.kau=c==='fressen'?3+zf()*4:0;o.runter=true;o.neu=true;return}
+ var L2=T.clips[o.clip];if(!L2){ruhe(o);return}var n=L2.length;o.ct+=dt;
+ if(o.clip==='fressen'){var tf=.3,cf0=o.cf;if(o.runter&&o.cf<3){if(o.ct>tf){o.ct=0;o.cf++}}else if(o.runter){o.kau-=dt;if(o.ct>.38){o.ct=0;o.cf=o.cf===4?5:4}if(o.kau<=0||still){o.runter=false;o.cf=3}}else{if(o.ct>tf){o.ct=0;o.cf--;if(o.cf<0)ruhe(o)}}if(o.cf!==cf0)o.neu=true;return}
+ var d=CLIPS.filter(function(c){return c[0]===o.clip})[0];d=(d?d[2]:1.5)/n;if(o.ct>d){o.ct=0;o.cf++;o.neu=true;if(o.cf>=n)ruhe(o)}}
 function ruhe(o){o.clip='ruhe';o.cf=0;o.warte=2+zf()*6;o.neu=true}
+function lustLiegen(o){return o.daten&&o.daten.liegt?.75:istTag()?.06:.4}
+function hinlegen(o){o.clip='hin';o.cf=0;o.ct=0;o.neu=true}
+// Aufstehen: erst nachdenken (müde lange), dann Hinterhand zuerst, müde langsamer
+function aufstehen(o){if(!o.lieg||o.clip==='auf')return;var m=o.daten&&o.daten.liegt;o.clip='auf';o.cf=0;o.ct=0;o.zoeg=m?3.5+zf()*4:.5+zf()*1.4;o.lahm=m?1.7:1;o.neu=true}
+function amBox(o,dt,still){var T=satz(o,'box');if(!T.clips)return;var L=T.clips[o.clip];
+ if(o.clip==='hin'||o.clip==='auf'){if(!L){o.lieg=o.clip==='hin';o.clip=o.lieg?'liegt':'ruhe';return}if(o.zoeg>0){o.zoeg-=dt;return}o.ct+=dt;if(o.ct>(o.clip==='auf'?.34*(o.lahm||1):.3)){o.ct=0;o.cf++;o.neu=true;
+   if(o.cf>=L.length){if(o.clip==='hin'){o.lieg=true;o.clip='liegt';o.cf=0;o.warte=3+zf()*6;o.lz=0}else{o.lieg=false;ruhe(o);o.cf=0}}}return}
+ if(o.lieg){o.lz=(o.lz||0)+dt;if(o.clip==='liegt'){if(still)return;o.warte-=dt;if(o.warte>0)return;
+   if(!(o.daten&&o.daten.liegt)&&o.lz>(istTag()?25:90)&&zf()<.3){aufstehen(o);return}
+   var w=zf(),c=w<.6?'ltail':'lears';o.clip=c;o.cf=0;o.ct=0;o.neu=true;return}
+  if(!L){o.clip='liegt';return}o.ct+=dt;if(o.ct>(o.clip==='ltail'?1.6:1.4)/L.length){o.ct=0;o.cf++;o.neu=true;if(o.cf>=L.length){o.clip='liegt';o.cf=0;o.warte=3+zf()*7}}return}
+ amRing(o,dt,'box',still)}
+
+// ══════ Morgens und abends: ein Stallknecht bringt die Zugtiere an die Ringe und zurück in Box und Pferch (MV7b2) ══════
+var RU={q:null,o:null,st:'frei',t:0,wart:2,von:null,z:null};
+// Hinkt die Runde der Uhr hinterher (viele Tiere, schnelle Uhr), steht der Rest um halb neun bzw. halb neun abends schon da: der Knecht war schneller, als man schauen kann
+function spaet(){var h=stunde();return h>=8.5&&h<19||h>=20.5||h<6}
+function sicht(){try{var c=L4.kamera(),w=c.cw/2/c.z,h=c.ch/2/c.z;return c.z>.18&&c.x+w>1060&&c.x-w<1600&&c.y+h>1640&&c.y-h<2048}catch(e){return true}}
+function abholort(o){return o.st==='ring'?RINGE[o.ring]:o.heim}
+function kWeg(pl){return pl?wegKnecht(pl.art?null:pl,pl.art?pl:null):[[KOMMT.x,KOMMT.y]]}
+function knechtPfad(von,nach){var A=kWeg(von).slice().reverse(),B=kWeg(nach);if(!von)A=[[KOMMT.x,KOMMT.y]];if(!nach)B=[[KOMMT.x,KOMMT.y]];return bahn(A.concat(B.slice(1)))}
+function rundeKnecht(){if(RU.q)return RU.q;var q=RU.q=LK.neu(-40,'mv7b-knecht-r',function(){if(RU.o)oeffne(RU.o)});q.nr=6;q.aus=true;['werfen','tragen'].forEach(function(u){LK.streifen(q,u,false)});return q}
+function rundeAus(){if(RU.o){RU.o.ru=false;RU.o.fuehrt=null}RU.o=null;if(RU.q){LK.weg(RU.q);RU.q=null}RU.st='frei';RU.wart=2;RU.von=null}
+function sofortZiel(o,z){o.ru=false;o.fuehrt=null;o.geht=false;o.pk=null;frei(o,'geh');if(z==='ring')anRing(o);else inBox(o,!!(o.daten&&o.daten.liegt));o.neu=true}
+function kandidaten(){return LISTE.filter(function(o){var z=ziel(o);return z&&!o.job&&(o.st==='ring'||o.st==='box')&&o.st!==z&&!(o.nicht>UHR)}).sort(function(a,b){return(a.st==='ring'?0:1)-(b.st==='ring'?0:1)||a.nr-b.nr})}
+function rundeLos(o){var q=rundeKnecht(),ab=abholort(o);RU.o=o;o.ru=true;RU.z=ziel(o);vorbestellen(o,"geh");satz(o,RU.z==="ring"?"ring":"box");if(q.aus){q.aus=false;q.pf=knechtPfad(null,ab);var s0=auf(q.pf,0);q.x=s0.x;q.y=s0.y}else q.pf=knechtPfad(RU.von,ab);q.d=0;q.halt=null;RU.st='hin';RU.t=0}
+function rundeSchritt(dt){var q=RU.q,o=RU.o,v=VG*1.3*hast(),vk=VK*1.5*hast();RU.t+=dt;
+ if(q&&q.m&&q.m.g&&!(q.m.s.tragen&&q.m.s.werfen)){LK.streifen(q,'tragen',false);LK.streifen(q,'werfen',false)}
+ if(RU.st==='frei'){RU.wart-=dt;if(RU.wart>0)return;RU.wart=1.5;var KD=kandidaten();if(!KD.length)return;
+  if(!sicht()||spaet()){KD.forEach(function(x){sofortZiel(x,ziel(x))});return}rundeLos(KD[0]);sage(q=RU.q,istTag()?'morgen':'abend');LK.setze(RU.q);return}
+ if(!q){RU.st='frei';return}
+ if(o&&(o.job||!OCHS[o.nr])){o.ru=false;o.fuehrt=null;RU.o=o=null;RU.st='weiter'}
+ if(RU.st!=='heim'&&RU.st!=='weiter'&&(!sicht()||spaet())){if(o)sofortZiel(o,RU.z);RU.o=null;kandidaten().forEach(function(x){sofortZiel(x,ziel(x))});rundeAus();return}      // wer wegschaut, verpasst es: alles steht sofort, wo es hingehört
+ switch(RU.st){
+ case'hin':if(kGehen(q,q.pf,dt,vk)){RU.st='bindet';RU.t=0;if(o.lieg){aufstehen(o);sage(q,'wecken',null,3200)}}break;
+ case'bindet':var pl=abholort(o);kArbeit(q,dt,pl.ne?1:0);if(RU.t<.2)RU.t=Math.max(RU.t,.2);if(o.lieg||o.clip==='auf'){if(RU.t>18){o.nicht=UHR+90;o.ru=false;sage(q,'aufgeben',null,3000);RU.o=null;RU.von=pl;RU.st='weiter'}break}
+  if(RU.t<1)break;var r=RINGE[o.ring];frei(o,o.st==='ring'?'ring':'box');
+  o.bh=bahn(RU.z==='ring'?wegZumRing(o.heim,r):wegVomRing(r,o.heim).concat(o.heim.art==='pen'?heimRein(o.heim).slice(1):[]));o.ph='dreht';o.st='ru';o.bb=null;o.neu=true;o.fuehrt={q:q};o.pk=null;q.halt=null;RU.st='fuehrt';RU.t=0;break;
+ case'fuehrt':var fertig=false;
+  if(o.ph==='dreht'){var p1=auf(o.bh,4);if(drehen(o,p1.h,dt)){o.ph='geht';o.bb=null}}
+  else if(o.ph==='geht'){if(gehen(o,o.bh,dt,v)){o.ph=RU.z==='ring'?'ringdreh':'park';o.geht=false}}
+  else if(o.ph==='ringdreh'){o.geht=false;if(drehen(o,RINGE[o.ring].th,dt))fertig=true}
+  else if(o.ph==='park'){if(parken(o,dt))fertig=true}
+  if(o.ph==='dreht'||o.ph==='geht'){var dq=Math.min(o.bh.len,(o.d||0)+30),p=auf(o.bh,dq),sx=Math.sin(p.h)*14,sy=Math.max(0,-Math.cos(p.h))*14*K+4;kZu(q,p.x+sx,p.y+sy,dt,v*1.35);if(o.ph==='geht'&&zf()<dt*.04)sage(q,'fuehrt')}
+  else{var ziel2=RU.z==='ring'?RINGE[o.ring]:o.heim;if(kZu(q,ziel2.kx,ziel2.ky,dt,vk))kStehe(q,ziel2.ne?1:0)}
+  if(fertig){o.fuehrt=null;RU.st='knoten';RU.t=0}break;
+ case'knoten':var z2=RU.z==='ring'?RINGE[o.ring]:o.heim;if(!kZu(q,z2.kx,z2.ky,dt,vk))break;kArbeit(q,dt,z2.ne?1:0);
+  if(RU.t>1.1){o.ru=false;o.pk=null;frei(o,'geh');if(RU.z==='ring'){anRing(o);o.clip='fressen';o.cf=0;o.ct=0;o.kau=3+zf()*3;o.runter=true}else inBox(o,false);setze(o);sage(q,RU.z==='ring'?'angebunden':'zuhause');RU.von=z2;RU.o=null;RU.st='weiter';RU.t=0}break;
+ case'weiter':if(RU.t<.6)break;if(spaet())kandidaten().forEach(function(x){sofortZiel(x,ziel(x))});var K2=kandidaten();if(K2.length)rundeLos(K2[0]);else{q.pf=knechtPfad(RU.von,null);q.d=0;RU.st='heim'}break;
+ case'heim':if(kGehen(q,q.pf,dt,vk))rundeAus();break}
+ if(RU.q)LK.setze(RU.q)}
+// Einparken daheim: Box: vor der Box zur Gasse drehen, rückwärts hinein, schräg hinstellen. Pferch: am Platz nur noch drehen
+function parken(o,dt){var P=o.heim;if(!o.pk)o.pk=P.art==='box'?'dreh':'ende';
+ if(o.pk==='dreh'){if(drehen(o,Math.PI/2,dt)){o.pk='rueck';o.bz=bahn([[o.x,o.y],[P.x,P.y]]);o.bb=null;o.geht=false}return false}
+ if(o.pk==='rueck'){if(gehen(o,o.bz,dt,26*hast(),true)){o.pk='ende';o.geht=false}return false}
+ o.geht=false;if(drehen(o,P.th,dt)){o.pk=null;o.x=P.x;o.y=P.y;o.h=P.th;o.geht=false;return true}return false}
 
 // ══════ Gespann: ein Auftrag je Karren ══════
 var JOBS={};
@@ -191,9 +333,10 @@ function sage(q,k,p,ms){if(!q||q.aus||UHR<REDE)return;var s=t(k,p);if(!s||s===k)
 function hast(){var k=kern(),Z=k&&k.zustand,f=20*(Z&&Z.tempo||1);return f>50?1.45:f>30?1.2:1}
 function neuerJob(Z,heim){if(heim)Z.ochsSofort=false;var nrs=Z.ochs.nrs,J={nr:Z.nr,Z:Z,nrs:nrs,ab:Z.ochs.ab,ox:[],st:heim?'dran':'kommt',t:0,kq:null};E.jobs++;
  nrs.forEach(function(n,i){var o=OCHS[n];if(!o){o=OCHS[n]={nr:n,id:'w'+n,s:{},st:'nirgends',x:-999,y:-999,h:0,weg:0,clip:'ruhe',cf:0,ct:0,warte:2,ring:-1,hinten:32,fig:null,joch:false,rasse:'maremmana',form:'ox',seed:n*7919,name:(Z.ochs.namen||[])[i]||'Ox',rasseName:'',formName:'Ox'};LISTE.push(o)}
+  if(o.ru){sofortZiel(o,RU.z);if(RU.o===o){RU.o=null;RU.st=RU.q?'weiter':'frei'}}
   if(o.job&&o.job!==J)o.job.ox=o.job.ox.filter(function(x){return x!==o});o.job=J;o.i=i;J.ox.push(o);figur(o);vorbestellen(o,heim?'zug':'')});
  if(heim){J.delta=dWinkel(J);J.ox.forEach(function(o){o.joch=true;anhaengen(J,o);o.st='dran'});var q=knecht(J);q.aus=false;J.st='dran';E.heim++}
- else{var q2=knecht(J);var o0=J.ox[0],r=o0.ring>=0?RINGE[o0.ring]:null;q2.pf=bahn(wegKnecht(r));q2.d=0;q2.aus=false;q2.halt=['joch',0];var s=auf(q2.pf,0);q2.x=s.x;q2.y=s.y}
+ else{var q2=knecht(J);var o0=J.ox[0],r=o0.st==='ring'&&o0.ring>=0?RINGE[o0.ring]:null;q2.pf=bahn(wegKnecht(r,!r&&o0.st==='box'?o0.heim:null));q2.d=0;q2.aus=false;q2.halt=['joch',0];var s=auf(q2.pf,0);q2.x=s.x;q2.y=s.y}
  JOBS[Z.nr]=J;return J}
 function vorbestellen(o,nur){for(var i=0;i<16;i++){if(nur!=='geh')streif(o,'zug',i);if(nur!=='zug'&&!(i&1))streif(o,'geh',i)}}
 function anhaengen(J,o){var n=J.ox.length;o.zug={Z:J.Z,n:n,i:o.i,seil:[true,true],straff:false,paar:n>1?J.ox[1-o.i]:null};o.vor=1}
@@ -203,7 +346,7 @@ function dWinkel(J){var w=0;J.ox.forEach(function(o){w=Math.max(w,winkel(o.hinte
 function dJetzt(J,Z){var d=J.delta||0;if(Z.ph==='fort')return d*Math.max(0,1-(Z.d||0)/70);if(Z.ph==='heim'){if(!Z.faehrt||!Z.B)return 0;return d*Math.max(0,1-(Z.B.len-Z.d)/70)}return d}
 // Sofort fertig im Joch (wer zu spät hinschaut, oder wenn die Szene abkürzt)
 function sofort(J){J.delta=dWinkel(J);J.ox.forEach(function(o){o.joch=true;anhaengen(J,o);o.zug.dc=J.delta;o.st='dran';o.geht=false;o.fuehrt=null;amGeschirr(o);o.zug.straff=false});var q=knecht(J);q.aus=false;q.halt=null;J.st='dran';J.t=0}
-function jobAus(J,heimZumRing){J.ox.forEach(function(o){o.neu=true;frei(o,heimZumRing?'zug':'');o.job=null;o.zug=null;o.fuehrt=null;o.geht=false;o.joch=false;o.vor=0;if(heimZumRing&&o.ring>=0)anRing(o);else if(heimZumRing){o.st='stall';o.x=o.y=-999}else o.st='fort';setze(o)});knechtWeg(J);delete JOBS[J.nr]}
+function jobAus(J,heimZumRing){J.ox.forEach(function(o){o.neu=true;frei(o,heimZumRing?'zug':'');o.job=null;o.zug=null;o.fuehrt=null;o.geht=false;o.joch=false;o.vor=0;if(heimZumRing){var z=ziel(o);if(z==='ring')anRing(o);else if(z==='box')inBox(o,false);else{o.st='stall';o.x=o.y=-999}}else o.st='fort';setze(o)});knechtWeg(J);delete JOBS[J.nr]}
 // Gehen auf einer Bahn: Rind folgt, schaut voraus, wartet höchstens 10 s auf andere
 function vorne(o,b,d,v){var A=andere2(o),s,p;for(s=.2;s<1.3;s+=.25){var dd=d+s*v;if(dd>b.len)break;p=auf(b,dd);for(var i=0;i<A.length;i++)if(KG.stoss(p.x,p.y,A[i],s,22,9)&&!KG.stoss(o.x,o.y,A[i],0,22,9))return false}return true}
 function andere2(o){var A=[],j=o.job?o.job.nr:-9;try{A=KG.mitKunden().filter(function(x){return x.ochs!==o.nr&&!(x.job&&x.job===j)})}catch(e){}return A}
@@ -226,11 +369,13 @@ function jobSchritt(J,dt){var Z=J.Z,q=J.kq,v=VG*hast(),i;J.t+=dt;
  case'kommt':      // Knecht kommt mit dem Joch auf dem Kopf zum Ring (oder zum Stall)
   if(Z.ochsSofort||Z.ph==='fort'||Z.ph==='heim'){Z.ochsSofort=false;sofort(J);break}
   if(kGehen(q,q.pf,dt,VK*hast())){J.st='bindet';J.t=0;sage(q,'kommt')}break;
- case'bindet':var o0=J.ox[0];kArbeit(q,dt,o0.ringNe?1:0);if(J.t>1.0){J.ox.forEach(function(o,k){var r=o.ring>=0?RINGE[o.ring]:null,H=vorKarren(J.nr,k,J.ox.length,o.hinten,dWinkel(J));if(!r){o.x=STALL.x;o.y=STALL.y-30;o.h=Math.PI/2}
-    o.bh=bahn(wegHin(r?{x:o.x,y:o.y}:{x:STALL.x,y:STALL.y-30},r,H));o.delta=H.th;o.neu=true;o.H=H;o.st=k?'wartet':'dreht';o.ring=r?o.ring:o.ring;o.fuehrt=k?null:{q:q};o.lag=k*1.4});
+ case'bindet':var o0=J.ox[0];kArbeit(q,dt,o0.st==='box'?(o0.heim.ne?1:0):o0.ringNe?1:0);J.ox.forEach(function(o){if(o.st==='box'&&o.lieg)aufstehen(o)});
+  if(J.t>1.0&&J.ox.some(function(o){return o.st==='box'&&(o.lieg||o.clip==='auf')})){if(J.t<16)break;J.ox.forEach(function(o){o.lieg=false;o.clip='ruhe'})}      // müde: steht nicht sofort auf
+  if(J.t>1.0){J.ox.forEach(function(o,k){var r=o.st==='ring'&&o.ring>=0?RINGE[o.ring]:null,P=!r&&o.st==='box'?o.heim:null,H=vorKarren(J.nr,k,J.ox.length,o.hinten,dWinkel(J));if(!r&&!P){o.x=STALL.x;o.y=STALL.y-30;o.h=Math.PI/2}
+    o.bh=bahn(wegHin(r?{x:o.x,y:o.y}:{x:STALL.x,y:STALL.y-30},r,H,P));o.delta=H.th;o.neu=true;o.H=H;o.st=k?'wartet':'dreht';o.ring=r?o.ring:o.ring;o.fuehrt=k?null:{q:q};o.lag=k*1.4});
    q.halt=['joch',0];J.delta=J.ox[0].delta;J.st='fuehrt';J.t=0}break;
  case'fuehrt':var fertig=true;J.ox.forEach(function(o,k){if(o.st==='wartet'){o.lag-=dt;if(o.lag<=0&&(k===0||J.ox[0].d>58))o.st='dreht';fertig=false;return}
-   if(o.st==='dreht'){var p1=auf(o.bh,4);if(drehen(o,p1.h,dt)){o.st='geht';o.bb=null;frei(o,'ring')}fertig=false;return}
+   if(o.st==='dreht'){var p1=auf(o.bh,4);if(drehen(o,p1.h,dt)){o.st='geht';o.bb=null;frei(o,'ring');frei(o,'box')}fertig=false;return}
    if(o.st==='geht'){if(gehen(o,o.bh,dt,v))o.st='parkt';fertig=false;return}
    if(o.st==='parkt'){if(drehen(o,o.H.th,dt)){o.st='zurueck';o.bz=bahn([[o.x,o.y],[o.H.x,o.H.y]]);o.bb=null;o.geht=false}fertig=false;return}
    if(o.st==='zurueck'){if(gehen(o,o.bz,dt,16,true)){o.st='steht';o.geht=false;o.x=o.H.x;o.y=o.H.y;o.h=o.H.th}fertig=false;return}if(o.st!=='steht')fertig=false});
@@ -259,41 +404,79 @@ function jobSchritt(J,dt){var Z=J.Z,q=J.kq,v=VG*hast(),i;J.t+=dt;
   if(J.t<1.0){if(kZu(q,qf2[0]+2,qf2[1]+6,dt,VK))kArbeit(q,dt,0);if(J.t>.8)J.ox.forEach(function(o){if(o.zug)o.zug.seil[0]=false})}
   else if(J.t<2.0){if(kZu(q,qn[0]+3,qn[1]+4,dt,VK))kArbeit(q,dt,0);if(J.t>1.8)J.ox.forEach(function(o){if(o.zug)o.zug.seil[1]=false})}
   else if(J.t<3.1){var nah2=n2>1?J.ox[1]:o2,pn2=amKarren({x:nah2.x,y:nah2.y-2,h:nah2.h},12,16,0);if(kZu(q,pn2[0],pn2[1],dt,VK))kArbeit(q,dt,1);if(J.t>2.9&&!q.halt){q.halt=['joch',0];J.ox.forEach(function(o){o.joch=false;o.zug=null;o.vor=0})}}
-  else{J.ox.forEach(function(o,k){var r=o.ring>=0?RINGE[o.ring]:null;o.H=vorKarren(J.nr,k,n2,o.hinten,J.delta||0);o.x=o.H.x;o.y=o.H.y;o.h=o.H.th;o.bh=bahn(wegHeim(o.H,r));o.bb=null;o.st=k?'wartet':'geht';o.lag=k*1.2;o.fuehrt=k?null:{q:q}});J.st='heimweg';J.t=0}break;
+  else{J.ox.forEach(function(o,k){var r=o.ring>=0&&o.zug&&istTag()&&!(o.daten&&o.daten.liegt)||o.ring>=0&&!o.heim?RINGE[o.ring]:null,P=!r?o.heim:null;o.zr=r;o.zp=P;o.pk=null;o.H=vorKarren(J.nr,k,n2,o.hinten,J.delta||0);o.x=o.H.x;o.y=o.H.y;o.h=o.H.th;o.bh=bahn(wegHeim(o.H,r,P));o.bb=null;o.st=k?'wartet':'geht';o.lag=k*1.2;o.fuehrt=k?null:{q:q}});J.st='heimweg';J.t=0}break;
  case'heimweg':var alle=true;J.ox.forEach(function(o,k){if(o.st==='wartet'){o.lag-=dt;if(o.lag<=0&&J.ox[0].d>58)o.st='geht';alle=false;return}
-   if(o.st==='geht'){if(gehen(o,o.bh,dt,v)){o.st=o.ring>=0?'dreht':'weg';if(o.st==='weg'){o.st='stall';o.x=o.y=-999;setze(o)}else alle=false}else alle=false;return}
-   if(o.st==='dreht'){var r=RINGE[o.ring];o.geht=false;if(drehen(o,r.th,dt))o.st='steht';else alle=false}});
-  var b0=J.ox[0];if(b0.st==='geht'){var dq2=Math.min(b0.bh.len,(b0.d||0)+30),p2=auf(b0.bh,dq2);kZu(q,p2.x+Math.sin(p2.h)*14,p2.y+Math.max(0,-Math.cos(p2.h))*14*K+4,dt,v*1.35)}else if(b0.ring>=0){var r0=RINGE[b0.ring];if(kZu(q,r0.kx,r0.ky,dt,VK))kStehe(q,r0.ne?1:0)}
+   if(o.st==='geht'){if(gehen(o,o.bh,dt,v)){o.st=o.zr?'dreht':o.zp?'parkt2':'weg';if(o.st==='weg'){o.st='stall';o.x=o.y=-999;setze(o)}else alle=false}else alle=false;return}
+   if(o.st==='parkt2'){if(parken(o,dt))o.st='steht';else alle=false;return}
+   if(o.st==='dreht'){var r=o.zr;o.geht=false;if(drehen(o,r.th,dt))o.st='steht';else alle=false}});
+  var b0=J.ox[0];if(b0.st==='geht'){var dq2=Math.min(b0.bh.len,(b0.d||0)+30),p2=auf(b0.bh,dq2);kZu(q,p2.x+Math.sin(p2.h)*14,p2.y+Math.max(0,-Math.cos(p2.h))*14*K+4,dt,v*1.35)}else if(b0.zr||b0.zp){var r0=b0.zr||b0.zp;if(kZu(q,r0.kx,r0.ky,dt,VK))kStehe(q,r0.ne?1:0)}
   if(alle){J.st='bindet2';J.t=0}break;
- case'bindet2':var o3=J.ox[0];kArbeit(q,dt,o3.ringNe?1:0);if(J.t>1){J.ox.forEach(function(o){o.job=null;o.fuehrt=null;if(o.ring>=0){anRing(o);o.clip='fressen';o.cf=0;o.ct=0;o.kau=4+zf()*3;o.runter=true}});J.st='kgeht';J.t=0;q.pf=bahn(wegKnecht(o3.ring>=0?RINGE[o3.ring]:null).slice().reverse());q.d=0;sage(q,'fertig2')}break;
+ case'bindet2':var o3=J.ox[0],pl3=o3.zr||o3.zp;kArbeit(q,dt,pl3&&pl3.ne?1:0);if(J.t>1){J.ox.forEach(function(o){o.job=null;o.fuehrt=null;o.pk=null;if(o.zr){anRing(o);o.clip='fressen';o.cf=0;o.ct=0;o.kau=4+zf()*3;o.runter=true}else if(o.zp)inBox(o,!!(o.daten&&o.daten.liegt));o.zr=o.zp=null});J.st='kgeht';J.t=0;q.pf=bahn(wegKnecht(o3.zr||null,o3.zr?null:o3.zp).slice().reverse());q.d=0;sage(q,'fertig2')}break;
  case'kgeht':if(J.t<dt*1.5)J.ox.forEach(function(o){frei(o,'zug');frei(o,'geh')});if(kGehen(q,q.pf,dt,VK)){knechtWeg(J);delete JOBS[J.nr]}break}
  if(q&&J.kq){LK.setze(q)}}
 // Staub hinter den Hufen (die Teile des Karrenplatzes)
 function staub(o){var c=Math.cos(o.h),s=Math.sin(o.h);if(KG.wirf)KG.wirf(o.x-c*18,o.y-s*18*K,1,'staub',-c)}
 
 // ── Fragt man nach anderen (kunden.js, karrenplatz.js) ──
-function andere(){var A=[];LISTE.forEach(function(o){if(!o.fig||o.st==='fort'||o.st==='stall'||o.st==='nirgends'||o.st==='dran')return;var c=Math.cos(o.h),s=Math.sin(o.h);
+function andere(){var A=[];LISTE.forEach(function(o){if(!o.fig||o.st==='fort'||o.st==='stall'||o.st==='nirgends'||o.st==='dran'||o.st==='box')return;var c=Math.cos(o.h),s=Math.sin(o.h);
   [-1,0,1].forEach(function(k){A.push({rx:17,ry:8,wer:'ochse '+o.nr,ochs:o.nr,job:o.job?o.job.nr:0,pos:function(t2){var v=o.geht?VG:0,d=Math.min((o.bb?o.bb.len:0)-(o.d||0),v*t2),x=o.x+c*d,y=o.y+s*d*K;return{x:x+c*k*24,y:y+s*k*24*K}}})})});
  Object.keys(JOBS).forEach(function(n){var q=JOBS[n].kq;if(q&&!q.aus&&JOBS[n].st!=='dran')A.push({rx:12,ry:6,wer:'knecht '+n,ochs:-1,job:+n,pos:function(){return{x:q.x,y:q.y}}})});return A}
 
 // ── Takt (aus karrenplatz.js schritt, gleiche Uhr) ──
 function schritt(dt){var t0=root.performance.now();UHR+=dt;if(UHR-ZULETZT>4)holen();hauptZeichnen();
  var Zs=KG.zug();Zs.forEach(function(Z){var J=JOBS[Z.nr];if(!J&&Z.ochs){if(Z.ph==='kommt'||Z.ph==='laedt'||Z.ph==='greift')neuerJob(Z,false);else if(Z.ph==='heim')neuerJob(Z,true)}});
- Object.keys(JOBS).forEach(function(n){jobSchritt(JOBS[n],dt)});
- LISTE.forEach(function(o){if(o.st==='ring'&&!o.job)amRing(o,dt);setze(o)});
+ Object.keys(JOBS).forEach(function(n){jobSchritt(JOBS[n],dt)});rundeSchritt(dt);
+ LISTE.forEach(function(o){if(o.st==='ring')amRing(o,dt,'ring',!!o.job||!!o.ru);else if(o.st==='box')amBox(o,dt,!!o.job||!!o.ru);setze(o)});
  var ms=root.performance.now()-t0;E.schrittMax=Math.max(E.schrittMax,ms);E.n=(E.n|0)+1;E.summe=(E.summe||0)+ms;if(ms>2)E.ueber2=(E.ueber2|0)+1;if(ms>2&&!E.lang)E.lang=Object.keys(JOBS).map(function(n){return JOBS[n].st}).join()}
 
-// ══════ Antippen: kurze Karte ══════
+// ══════ Antippen: Tierkarte (MV7b2) mit Werten, Narben und den Knöpfen; Stallliste über die Tafel am Stall ══════
 function kartEl(){return D.querySelector('#ludus4 .l4rahmen > .l4karte')||D.querySelector('#ludus4 .l4karte')}
-function oeffne(o){var e=kartEl();if(!e||!TX)return;var J=o.job,st=o.st==='ring'?'ring':J&&(J.st==='kommt'||J.st==='bindet'||J.st==='fuehrt'||J.st==='joch')?'hin':o.st==='dran'?(J&&J.Z.ph==='heim'?'heimzug':'dran'):J&&(J.st==='los'||J.st==='heimweg'||J.st==='bindet2')?'aus':o.st;
- var d=o.daten||{},h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(o.name)+'</b><br><span class="leise">'+ESC((o.rasseName||'')+' · '+(o.formName||''))+'</span>';
- h+='<p class="satz">'+ESC(t('st.'+st,{n:J?J.nr:o.karre||'?'}))+'</p>';
- if(d.kmTag!=null)h+='<dl class="mv5dl"><dt>'+ESC(t('last'))+'</dt><dd>'+ESC(t('einheiten',{n:d.last}))+'</dd><dt>'+ESC(t('tempo'))+'</dt><dd>'+ESC(t('km',{n:d.kmAllein}))+'</dd><dt>'+ESC(t('muede'))+'</dt><dd>'+ESC(t(d.muede>=50?'m.hoch':d.muede>=20?'m.mittel':'m.niedrig'))+'</dd></dl>';
- h+='<p class="leise">'+ESC(t('spaeter'))+'</p>';e.innerHTML=h;e.hidden=false;e.dataset.id='mv7b-ochse';var z=e.querySelector('.l4zu');if(z)z.onclick=function(){e.hidden=true;if(L4.karteZu)L4.karteZu()}}
+function zustand(o){var J=o.job;return o.st==='ring'?'ring':o.st==='box'?(o.lieg?(o.daten&&o.daten.liegt?'liegtM':'liegt'):o.heim.art==='pen'?'pen':'box'):o.st==='ru'?'ru':J&&(J.st==='kommt'||J.st==='bindet'||J.st==='fuehrt'||J.st==='joch')?'hin':o.st==='dran'?(J&&J.Z.ph==='heim'?'heimzug':'dran'):J&&(J.st==='los'||J.st==='heimweg'||J.st==='bindet2')?'aus':o.st}
+function oeffne(o){if(!B2){kurz(o);return}var e=kartEl();if(e)e.dataset.id='mv7b-ochse';KA={nr:o.nr,frage:false,liste:false};kartNeu()}
+function liste2(){var e=kartEl();if(e)e.dataset.id='mv7b-ochse';KA={nr:0,frage:false,liste:true};holen();kartNeu()}
+function kurz(o){var e=kartEl();if(!e||!TX)return;var J=o.job,d=o.daten||{},h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(o.name)+'</b><br><span class="leise">'+ESC((o.rasseName||'')+' · '+(o.formName||''))+'</span>';
+ h+='<p class="satz">'+ESC(t('st.'+zustand(o),{n:J?J.nr:o.karre||'?'}))+'</p>';if(d.kmTag!=null)h+='<dl class="mv5dl"><dt>'+ESC(t('last'))+'</dt><dd>'+ESC(t('einheiten',{n:d.last}))+'</dd><dt>'+ESC(t('tempo'))+'</dt><dd>'+ESC(t('km',{n:d.kmAllein}))+'</dd></dl>';
+ e.innerHTML=h;e.hidden=false;e.dataset.id='mv7b-ochse';zuKnopf(e)}
+function zuKnopf(e){var z=e.querySelector('.l4zu');if(z)z.onclick=function(){e.hidden=true;KA=null;if(L4.karteZu)L4.karteZu()}}
+function offen(){var e=kartEl();return KA&&e&&!e.hidden&&e.dataset.id==='mv7b-ochse'}
+// Narben: aus Fang, Fuhren, Bocken und dem Schnitt, fest je Tier (nichts erfunden, was den Daten widerspricht)
+function narben(d){var h=hh(d.id||d.nr),L=[],F=TX&&TX.narbe||{};function n(k,p){var s=F[k];if(Array.isArray(s))s=s[h%s.length];if(s)L.push(String(s).replace(/\{(\w+)\}/g,function(m,q){return p&&p[q]!=null?p[q]:m}))}
+ n('fang');if((d.fuhren|0)>=1)n('joch');if((d.fuhren|0)>=4)n('weg');if((d.gebockt|0)>0)n('bock',{n:d.gebockt});if(d.form==='ox'){var s2=null;LOG.forEach(function(x){if(x&&x.was==='snip'&&x.id===d.id&&s2==null)s2=x.tag});n('schnitt',{tag:s2!=null?s2+1:'?'})}
+ if((d.hunger|0)>0)n('hunger');return L}
+function ort(d,o){if(d.wohnt==='road')return t('ort.road',{n:d.karre||'?'});if(d.wohnt==='beastrium')return t('ort.beast');if(o&&o.st==='ring')return t('ort.ring',{n:o.ring+1});if(o&&o.heim)return t(o.heim.art==='pen'?'ort.pen':'ort.box',{n:o.heim.nr});return t('ort.stall')}
+function wert(k,v){return '<dt>'+ESC(t(k))+'</dt><dd>'+v+'</dd>'}
+function kartNeu(){var e=kartEl();if(!e||!TX||!KA)return;if(!e.hidden&&e.dataset.id&&e.dataset.id!=='mv7b-ochse'){KA=null;return}
+ if(KA.liste){var L=ALLE.slice().sort(function(a,b){return a.nr-b.nr}),h='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(t('stall.titel'))+'</b><br><span class="leise">'+ESC(t('stall.sub',{n:L.length}))+'</span>';
+  h+=L.length?'<div class="mv7bliste">'+L.map(function(d){return'<button class="knopf klein" data-mv7b="tier" data-v="'+d.nr+'">'+ESC(d.name+' · '+d.rasseName+' · '+d.formName)+'<br><span class="leise">'+ESC(ort(d,OCHS[d.nr]))+'</span></button>'}).join('')+'</div>':'<p class="satz">'+ESC(t('stall.leer'))+'</p>';
+  e.innerHTML=h;e.hidden=false;e.dataset.id='mv7b-ochse';zuKnopf(e);klicks(e);return}
+ var d=null;ALLE.forEach(function(x){if(x.nr===KA.nr)d=x});var o=OCHS[KA.nr];if(!d&&o)d=o.daten;if(!d){e.hidden=true;KA=null;return}
+ var weg=d.wohnt==='road'||o&&!!o.job,h='<button class="l4zu" aria-label="Close">×</button><div class="mv7bkopf"><canvas class="mv7bbild" width="120" height="84"></canvas><div><b>'+ESC(d.name)+'</b><br><span class="leise">'+ESC(d.rasseName+' · '+d.formName)+'</span><br><span class="leise">'+ESC(d.gruppe||'')+'</span></div></div>';
+ h+='<p class="satz">'+ESC(o?t('st.'+zustand(o),{n:o.job?o.job.nr:d.karre||'?'}):t(d.wohnt==='road'?'st.fort':'st.beast',{n:d.karre||'?'}))+'</p>';
+ h+='<dl class="mv5dl">'+wert('k.ort',ESC(ort(d,o)))+wert('k.kampf',ESC(t('k.schaedel',{n:d.skulls})+' · '+t('k.joch',{n:d.yokes})))+wert('last',ESC(t('einheiten',{n:d.last})))+wert('k.weit',ESC(t('k.km2',{a:d.kmAllein,p:d.kmTag})))+
+  wert('k.bock',ESC(t('k.jestunde',{n:d.bock})))+wert('k.erf',ESC(d.erf+' %'))+wert('muede',ESC(t(d.muede>=50?'m.hoch':d.muede>=20?'m.mittel':'m.niedrig')+' ('+d.muede+')'))+wert('k.heu',ESC(t('k.heuN',{n:d.heu})+(d.hunger?' · '+t('k.hungerN',{n:d.hunger}):'')))+
+  wert('k.fuhren',ESC(t('k.fuhrenN',{n:d.fuhren|0,b:d.gebockt|0})))+wert('k.fang',ESC(t('k.tag',{n:(d.tag|0)+1})))+'</dl>';
+ var N=narben(d);h+='<h4>'+ESC(t('k.narben'))+'</h4>'+(N.length?'<ul class="mv7bnarben">'+N.map(function(x){return'<li>'+ESC(x)+'</li>'}).join('')+'</ul>':'<p class="leise">'+ESC(t('k.keine'))+'</p>');
+ if(KA.meld)h+='<p class="satz">'+ESC(KA.meld)+'</p>';
+ if(KA.frage)h+='<p class="satz">'+ESC(t('snip.frage',{name:d.name}))+'</p><p>'+knopf('snipJa',t('snip.ja'),{k:'rot'})+' '+knopf('snipNein',t('snip.nein'))+'</p>';
+ else{h+='<div class="mv5art">'+knopf('arbeit',t(d.zug?'b.ruhe':'b.arbeit'),{aus:weg||KA.wart})+(d.form==='bull'?knopf('snip',t('b.snip'),{aus:weg||KA.wart}):'')+
+  knopf('umzug',t(d.wohnt==='beastrium'?'b.stall':'b.beast'),{aus:weg||KA.wart})+'</div>';if(weg)h+='<p class="leise">'+ESC(t('k.unterwegs'))+'</p>'}
+ h+='<p>'+knopf('alle',t('b.alle'))+'</p>';e.innerHTML=h;e.hidden=false;e.dataset.id='mv7b-ochse';zuKnopf(e);klicks(e);bildchen(e.querySelector('.mv7bbild'),o)}
+function knopf(a,txt,o){o=o||{};return'<button class="knopf klein'+(o.k?' '+o.k:'')+'" data-mv7b="'+a+'"'+(o.aus?' disabled':'')+'>'+ESC(txt)+'</button>'}
+// Bildchen in der Karte: das echte Rind aus seinem Streifen (Ruhebild), sonst eine leere Box
+function bildchen(c,o){if(!c)return;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#d9c79a';g.fillRect(0,0,120,84);g.fillStyle='#b99a5e';g.fillRect(0,62,120,22);if(!o)return;
+ var T=o.s.box&&o.s.box.b?o.s.box:o.s.ring&&o.s.ring.b?o.s.ring:o.s.geh4&&o.s.geh4.b?o.s.geh4:null;if(!T){satz(o,'box');setTimeout(function(){if(offen()&&KA.nr===o.nr)bildchen(c,o)},400);return}
+ var F=T.fr[(T.clips.ruhe||T.clips.stand||[0])[0]],k=Math.min(1,74/F.h,110/F.w);g.drawImage(T.b,F.sx,0,F.w,F.h,Math.round(60-F.ax*k),Math.round(76-F.ay*k),Math.round(F.w*k),Math.round(F.h*k))}
+function klicks(e){e.onclick=function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mv7b]');if(!b||b.disabled)return;ev.stopPropagation();var a=b.dataset.mv7b,d=null;ALLE.forEach(function(x){if(KA&&x.nr===KA.nr)d=x});
+  if(a==='tier'){KA={nr:+b.dataset.v,frage:false};kartNeu();return}if(a==='alle'){KA={nr:0,liste:true};kartNeu();return}if(!d)return;
+  if(a==='snip'){KA.frage=true;kartNeu();return}if(a==='snipNein'){KA.frage=false;KA.meld=t('snip.doch');kartNeu();return}
+  if(a==='arbeit')senden('ostArbeit',{id:d.id,an:d.zug?0:1},d);else if(a==='snipJa'){KA.frage=false;senden('ostSchnitt',{id:d.id,ja:1},d)}else if(a==='umzug')senden('ostUmzug',{id:d.id,nach:d.wohnt==='beastrium'?'stall':'beastrium'},d)}}
+function senden(art,w,d){var k=kern();if(!k||!k.befehl)return;var n0=MELD&&MELD.n|0||0;KA.wart=true;KA.n0=n0;KA.art=art;k.befehl(art,w);kartNeu();var tries=0;(function nach(){setTimeout(function(){HOLT=0;holen();tries++;setTimeout(function(){if(!KA)return;var m=MELD;
+   if(m&&(m.n|0)>n0){KA.wart=false;KA.meld=m.ok?t('ok.'+art,{name:d.name}):t('g.'+(m.grund||'x'),{name:d.name});kartNeu()}else if(tries<6)nach();else{KA.wart=false;kartNeu()}},250)},250)})()}
+if(D.head&&!D.getElementById('mv7b2Css')){var cs=D.createElement('style');cs.id='mv7b2Css';cs.textContent='#ludus4 .mv7bkopf{display:flex;gap:8px;align-items:center}#ludus4 .mv7bbild{width:120px;height:84px;image-rendering:pixelated;border:1px solid var(--rand);flex:none}#ludus4 .mv7bnarben{margin:2px 0 6px 16px;padding:0}#ludus4 .mv7bnarben li{margin:1px 0}#ludus4 .mv7bliste{display:flex;flex-direction:column;gap:4px;margin:6px 0;max-height:52vh;overflow:auto}#ludus4 .mv7bliste .knopf{text-align:left}';D.head.appendChild(cs)}
 
 if(root.fetch)root.fetch(BASIS+'../sprache/ochsen-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j},function(e){E.fehler='texts '+e});
 
 root.L4OCHSEN=Object.assign(GEO,{schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;holen()},holen:holen,
  ochsen:function(){return LISTE},jobs:function(){return JOBS},jetztBild:jetztBild,satz:satz,streif:streif,seile:function(o){return o.bild?seile(o,o.bild,Math.round(o.x),Math.round(o.y)):[]},
- bereit:function(){return WARTE.length===0&&LAUF===0},probeGespann:function(g,Z,o,n,i,dc){o.joch=true;o.st='dran';o.zug={Z:Z,n:n||1,i:i||0,seil:[true,true],straff:true,paar:null,dc:dc||0};amGeschirr(o);ochsMalen(g,o);return o},probeMalen:ochsMalen,uhr:function(){return UHR},liste:liste,zeichnerKern:zeichnerKern,oeffne:oeffne});
+ bereit:function(){return WARTE.length===0&&LAUF===0},runde:function(){return RU},istTag:istTag,karte:function(){return KA},stallListe:liste2,probeGespann:function(g,Z,o,n,i,dc){o.joch=true;o.st='dran';o.zug={Z:Z,n:n||1,i:i||0,seil:[true,true],straff:true,paar:null,dc:dc||0};amGeschirr(o);ochsMalen(g,o);return o},probeMalen:ochsMalen,uhr:function(){return UHR},liste:liste,zeichnerKern:zeichnerKern,oeffne:oeffne});
 })(typeof self!=='undefined'?self:this);
