@@ -26,7 +26,7 @@
  "regal.sub": "best {p}",
  "regal.aus": "{g} out",
  "regal.leer": "empty",
- "vitrine.leer": "No weapon here has earned a case yet. Three kills, and we talk about glass.",
+ "vitrine.leer": "No weapon here has earned a case yet. Five kills, and we talk about glass.",
  "sort": {"stark": "Strongest", "kills": "Most kills", "neu": "Newest", "zustand": "Worst condition", "preis": "Worth most"},
  "sort.titel": "Sort by",
  "filter": {"alle": "All", "frei": "Free", "getragen": "Worn", "beute": "Looted"},

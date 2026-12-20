@@ -19,7 +19,7 @@ var AUS=!!(root.location&&/[?&](ws0?=0|park=1)\b/.test(root.location.search||'')
 var AUS4=!!(root.location&&/[?&]ws4=0\b/.test(root.location.search||''));
 var AUSK=!!(root.location&&/[?&]wk0?=0\b/.test(root.location.search||''));      // WK0: Rente aus      // WS4: keine Kills, Träger, Kämpfe; Waffen Gefallener kommen immer zurück
 var STAND=1,TAG=12000,M31=2147483647,MAX=10000,MAX_STAND=20000,MORGEN=1200,VOR_KAMPF=600;
-var ANKAUF=42,KAPUTT=60,TOT=50,STUFE1=3,SCHWELLE=1020;      // STUFE1: ab so vielen Kills hat eine Waffe Geschichte (Stufe „Blooded“ in waffengeschichte.js)
+var ANKAUF=42,KAPUTT=60,TOT=50,STUFE1=5,SCHWELLE=1020;      // STUFE1: ab so vielen Kills hat eine Waffe Geschichte (Stufe „Blooded“ in waffengeschichte.js)
 // 1.0 weaponDefs [Schaden, –, Fernwaffe], shieldDefs [Schutz, Gewicht], armorDefs [Schutz, Gewicht]
 var DEF={weapon:{dagger:[13],short:[16],gladius:[18],long:[20],axe:[24],doubleaxe:[33],club:[23],mace:[28],hammer:[39],spear:[18],trident:[20],halberd:[30],greatsword:[32],javelin:[25,0,1],throwaxe:[23,0,1],net:[0,0,1],bow:[19,0,1],crossbow:[40,0,1]},
  shield:{buckler:[8,1.5],smallshield:[12,2.5],roundshield:[18,4],scutum:[26,7],tower:[33,11]},

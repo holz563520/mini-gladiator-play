@@ -16,9 +16,9 @@
 'use strict';
 var AUS=!!(root.location&&/[?&]ws1?=0(&|$)/.test(root.location.search||''));
 var MAX_T=12, MAX_E=24, SCHARF=.005;
-// ab = Kills, scharf = Punkte up.sharp (4 = +2 % Schaden), s10 = Stufe der 1.0-Legende, vorteil = Spalte in ARTEN
-var STUFEN=[{name:'',ab:0,scharf:0,s10:0,vorteil:-1},{name:'Blooded',ab:3,scharf:4,s10:0,vorteil:-1},{name:'Named',ab:10,scharf:8,s10:0,vorteil:-1},
- {name:'Feared',ab:25,scharf:8,s10:0,vorteil:0},{name:'Dreaded',ab:50,scharf:12,s10:0,vorteil:1},{name:'Legendary',ab:100,scharf:0,s10:2,vorteil:2}];
+// ab = Kills (seit 20.12.2026 nach Thomas 5, 10, 20, 40, 100; vorher 3, 10, 25, 50, 100), scharf = Punkte up.sharp (4 = +2 % Schaden), s10 = Stufe der 1.0-Legende, vorteil = Spalte in ARTEN
+var STUFEN=[{name:'',ab:0,scharf:0,s10:0,vorteil:-1},{name:'Blooded',ab:5,scharf:4,s10:0,vorteil:-1},{name:'Named',ab:10,scharf:8,s10:0,vorteil:-1},
+ {name:'Feared',ab:20,scharf:8,s10:0,vorteil:0},{name:'Dreaded',ab:40,scharf:12,s10:0,vorteil:1},{name:'Legendary',ab:100,scharf:0,s10:2,vorteil:2}];
 // Vorteil je Waffenart ab Stufe 3: ein 1.0-Feld in rolls und sein Faktor auf Stufe 3, 4, 5
 var ARTEN={
  klinge:{feld:'speed',f:[1.01,1.02,1.03],namen:['Verdict','Grudge','Promise','Last Word','Regret','Smile','Apology','Whisper']},

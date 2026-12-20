@@ -32,7 +32,7 @@ function zeichne(){var e=leib(),b=B,T=_.tx(),h='',y=e.scrollTop;if(!b)return;if(
   dl(t('brief.traeger'),ESC(b.pid?_.wer(b)+(b.fest?', '+t('brief.fest'):''):t('brief.niemand')))+
   dl(t('brief.her'),ESC(herkunft(b)))+dl(t('brief.preis'),ESC(t('brief.gold',{g:_.zahl(b.listenpreis)})))+dl(t('brief.wert'),ESC(t('brief.wert.text',{g:_.zahl(b.schaetzung)})))+'</dl>';
  if(b.kind==='weapon'){h+='<h3>'+ESC(t('brief.stufe'))+(b.stufe?': '+ESC(T.stufen[b.stufe]):'')+'</h3>';if(!b.stufe)h+='<p class="leise">'+ESC(t('brief.stufe0'))+'</p>';
-  if(b.naechste&&b.def!=='net'){var von=[0,3,10,25,50,100][b.stufe];h+='<p><span class="wk4balken lang"><i class="blut" style="width:'+Math.round(100*(b.kills-von)/(b.naechste.ab-von))+'%"></i></span><br>'+ESC(b.naechste.fehlt===1?t('brief.naechste1',{s:T.stufen[b.naechste.stufe]}):t('brief.naechste',{f:b.naechste.fehlt,s:T.stufen[b.naechste.stufe]}))+'</p>'}
+  if(b.naechste&&b.def!=='net'){var von=[0,5,10,20,40,100][b.stufe];h+='<p><span class="wk4balken lang"><i class="blut" style="width:'+Math.round(100*(b.kills-von)/(b.naechste.ab-von))+'%"></i></span><br>'+ESC(b.naechste.fehlt===1?t('brief.naechste1',{s:T.stufen[b.naechste.stufe]}):t('brief.naechste',{f:b.naechste.fehlt,s:T.stufen[b.naechste.stufe]}))+'</p>'}
   else if(b.stufe===5)h+='<p>'+ESC(t('brief.ganzoben'))+'</p>';var bo=boni(b);if(bo)h+='<p>'+ESC(t('brief.boni'))+': '+ESC(bo)+'</p>'}
  h+='<h3>'+ESC(t('brief.leben'))+'</h3>';
  if(!b.kaempfe&&!b.traeger.length&&!b.kills&&!b.vor)h+='<p class="leise">'+ESC(t('brief.leer'))+'</p>';

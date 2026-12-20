@@ -78,7 +78,7 @@ function kurz(s,wk){var K=KAM();if(K&&K.kurz)try{return K.kurz(s,wk)}catch(e){}
 
 // ── Was in der Kammer geschützt ist (Sammelknöpfe lassen es aus) ──
 function traegerVon(wk){var T={};for(var p in wk.trag)for(var k in wk.trag[p])T[wk.trag[p][k]]=[+p,k];return T}
-function geschuetzt(wk,s){return s.src==='boss'||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||stufe(s)>=1||kills(s)>=3}
+function geschuetzt(wk,s){return s.src==='boss'||!!wk.fest[s.id]||!!(wk.ruhe&&wk.ruhe[s.id])||stufe(s)>=1||kills(s)>=(WAF()&&WAF().STUFE1||5)}
 // Sammelauswahl, dieselbe Regel für Vorschau (auswahl) und Befehl (standHin). art: 'schwaecher' (alles freie, schwächer als id), 'beste' (alles außer den n besten), 'beute' (alles Erbeutete)
 // Rückgabe {ids, n, gold}: gold = geschätzter Erlös bei 45 %
 function auswahl(z,w){var W=WAF(),wk=z.wk,R={ids:[],n:0,gold:0};if(AUS||!W||!wk||!w)return R;var T=traegerVon(wk),L=[],ref=null;
@@ -116,7 +116,7 @@ function planen(z,wv,d){var r=strom(z,d,0),n=3+Math.floor(r()*4),U=[],K=[],i;
 function geschmack(wv,k,z){var W=WAF(),F=FEI(),U=k.art==='fan'&&z?SOU():null,L=[];if(k.best)return bestellt(wv,k);wv.teile.forEach(function(p,i){var s=p.s,ok=false;
   if(k.art==='bauer')ok=s.kind==='weapon'&&!!BAUER[s.def];else if(k.art==='soeldner')ok=s.kind==='weapon'&&!!KLINGE[s.def];else if(k.art==='ehemann')ok=s.kind==='weapon'&&s.def==='dagger';
   else if(k.art==='witwe')ok=!!(s.story&&(s.story.owners||[]).some(function(o){return o&&o.dead}));else if(k.art==='schule')ok=s.kind==='shield'||(s.kind==='armor'&&s.def==='helm');
-  else if(k.art==='sammler')ok=stufe(s)>=2;else if(k.art==='lump')ok=stufe(s)<1&&kills(s)<3&&s.src!=='boss';else if(k.art==='fan')ok=!!U&&U.getragen(s,k.fav);
+  else if(k.art==='sammler')ok=stufe(s)>=2;else if(k.art==='lump')ok=stufe(s)<1&&kills(s)<(WAF()&&WAF().STUFE1||5)&&s.src!=='boss';else if(k.art==='fan')ok=!!U&&U.getragen(s,k.fav);
   if(ok)L.push({i:i,p:p,w:W.wert(s),v:U?U.fanPreis(z,s,F?p.preis:zahl(s,k.pct,true),k):F&&!k.lump?p.preis:zahl(s,k.pct,!k.lump)})});
  function id(a,b){return a.p.s.id<b.p.s.id?-1:a.p.s.id>b.p.s.id?1:0}
  if(k.art==='bauer'||k.art==='schule')L.sort(function(a,b){return a.v-b.v||id(a,b)});      // das Billigste
