@@ -73,7 +73,7 @@ function figurVon(nr){var K=root.AT3KUNDEN,L=K&&K.leute?K.leute():[];for(var i=0
 function karte(w){var e=kartEl();if(!e||!an())return false;stil();zu();var nr=++NR;OFFEN={w:w,gid:''};SEIT=Date.now();e.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(w.name||'')+'</b><p class="leise">'+ESC(t('laedt'))+'</p>';e.hidden=false;e.dataset.id='mv3-gast';
  return Promise.all([person(w.k,w.pid),besucher(w),O.skript('nahaufnahme.js','AT3NAH')]).then(function(r){if(nr!==NR||!offen())return false;var x=r[0],b=r[1],k=w.kunde||null,h=heute(b,k);OFFEN={w:w,x:x,b:b,k:k,gid:''};
    var f=figurVon(w.nr);e.innerHTML='<button class="l4zu" aria-label="Close">×</button><div class="mgKopf"><button type="button" class="mgNah" data-mg="sprich" aria-label="'+ESC(t('nah'))+'"><canvas width="320" height="208"></canvas></button><div><b>'+ESC(x.name)+'</b><br>'+
-    '<span class="leise">'+ESC(t('von',{rolle:rolle(x.p),ort:x.ort}))+'</span><br>'+ESC(t('beutel'))+': <span class="mgGold"></span></div></div><p class="mgSatz" aria-live="polite"></p><p class="mgLage"></p><p class="leise">'+ESC(t('grund.'+(b?b.art:k?k.art:'bauer')))+'</p>'+stammHtml(x,h)+
+    '<span class="leise">'+ESC(t('von',{rolle:rolle(x.p),ort:x.ort}))+'</span><br>'+ESC(t('beutel'))+': <span class="mgGold"></span></div></div><p class="mgSatz" aria-live="polite"></p><p class="mgLage"></p><p class="leise">'+ESC(grund(b,k))+'</p>'+stammHtml(x,h)+
     '<p>'+wohnt(x)+'</p><p class="mgK">'+(x.p.wohn?'<button type="button" class="knopf klein" data-mg="heim">'+ESC(t('heim'))+'</button> ':'')+(root.AT3LAGER&&root.AT3LAGER.zeige&&!root.AT3LAGER.AUS?'<button type="button" class="knopf klein" data-wk5="stand">'+ESC(t('stand'))+'</button>':'')+'</p>'+
     '<div class="mgGerede"></div><details><summary>'+ESC(t('alles'))+'</summary>'+werte(x)+'</details>';e.scrollTop=0;auffrischen(f);zeigeIhn(f,true);
    WACHT=setInterval(function(){if(!offen())return zu();var f2=figurVon(w.nr);auffrischen(f2);zeigeIhn(f2);if(!(++OFFEN.n%4))besucher(w).then(function(b2){if(offen()&&OFFEN.w===w)OFFEN.b=b2},function(){})},500);OFFEN.n=0;
@@ -89,6 +89,8 @@ function zeigeIhn(f,erst){var o=OFFEN,e=kartEl(),cv=L4&&L4._cv&&L4._cv();if(!o||
 function auffrischen(f){var e=kartEl(),o=OFFEN;if(!o||!o.x)return;if(f)o.k=f.k;var L=lage(o.b,f?{st:f.st,hat:f.hat,k:f.k}:o.k?{st:'weg',k:o.k}:null,tick(),wasText),s=t(L[0],L[1]),z=e.querySelector('.mgLage'),g=e.querySelector('.mgGold');
  // Bezahlt ist es, sobald die Figur zugreift; bis dahin zeigt der Beutel noch den Betrag davor
  var vor=einkauf(o.x.p,heute(o.b,o.k)).gold,jetzt=f&&!f.hat?0:o.k&&o.k.kam===1?o.k.gold|0:vor,gold=t('wert.gold',{g:Math.max(0,(o.x.p.gold|0)+vor-jetzt)});if(z&&z.textContent!==s)z.textContent=s;if(g&&g.textContent!==gold)g.textContent=gold}
+// MV6: Fans nennen ihren Liebling, Trauernde trauern
+function grund(b,k){var a=b?b.art:k?k.art:'bauer',f=b&&b.fav||k&&k.fav;return t('grund.'+a+(a==='fan'&&f&&f.tot>=0?'.trauer':''),{fav:f?f.n:''})}
 function rede(w,x,b,k){var K=root.AT3KUNDEN,s='';if(k&&k.kam===1&&K&&K.spruch)s=K.spruch(k);if(!s&&k)s=gruss(k);if(!s&&k&&K&&K.texte())s=zeile(K.texte()['schau.'+k.art],w.nr);if(!s)s=zeile(TX[b&&b.stand===2?'rede.heim':'rede.hin'],w.nr);return s.replace(/[“”]/g,'')}
 function sprechen(e,x,text){var N=root.AT3NAH,g=root.AT3STADTFIGUR.figur(x.p,x.name),p=e.querySelector('.mgSatz'),cv=e.querySelector('.mgNah canvas');if(!N||!cv)return;OFFEN.gid=g.id;OFFEN.text=text;OFFEN.g=g;p.textContent='';
  N.zeige({cv:cv,satz:p,text:text,g:g,p:x.p,fehler:function(er){if(p.isConnected)p.textContent='“'+text+'”';if(root.console)console.warn('MV3:',er)},
@@ -99,7 +101,7 @@ var REISE=null;
 function reise(v,a,zeige,folge){var b=a.markt;stil();return person(b.ort,b.pid).then(function(x){var h=Math.max(0,Math.round((a.an-a.tick)/STUNDE)),E=einkauf(x.p,heute(b)),heimwaerts=!!a.rueck,
    text=zeile(TX[heimwaerts?(E.L.length?'rede.heim':'rede.heimLeer'):'rede.hin'],b.nr).replace(/[“”]/g,''),
    html='<b>'+ESC(x.name)+'</b><br><span class="leise">'+ESC(t('von',{rolle:rolle(x.p),ort:x.ort}))+'</span><br>'+ESC(t(heimwaerts?'weg.heim':'weg.hin'))+' '+ESC(t(h<1?'weg.an0':'weg.an',{h:h}))+'<br>'+
-    (heimwaerts?ESC(E.L.length?t('weg.heimKauf',{was:wasText(E.L),g:E.gold}):t('weg.heimLeer')):ESC(t('grund.'+b.art)))+'<br>'+ESC(t('beutel'))+': '+ESC(t('wert.gold',{g:x.p.gold|0}))+stammHtml(x,heute(b))+'<p>'+wohnt(x)+'</p>'+
+    (heimwaerts?ESC(E.L.length?t('weg.heimKauf',{was:wasText(E.L),g:E.gold}):t('weg.heimLeer')):ESC(grund(b,null)))+'<br>'+ESC(t('beutel'))+': '+ESC(t('wert.gold',{g:x.p.gold|0}))+stammHtml(x,heute(b))+'<p>'+wohnt(x)+'</p>'+
     '<p class="mgK">'+(x.p.wohn?'<button type="button" class="knopf klein" data-mg="heimReise">'+ESC(t('heim'))+'</button> ':'')+String(folge||'').replace('id="folgeKnopf"','class="knopf klein" id="folgeKnopf"')+'</p><details><summary>'+ESC(t('alles'))+'</summary>'+werte(x)+'</details>';
   if(!zeige(html))return false;REISE={v:{platz:v.platz,kenn:v.kenn},x:x,b:b,ort:[a.x,a.y]};O.nahReise(v,text,x.p,root.AT3STADTFIGUR.figur(x.p,x.name));return true})}
 

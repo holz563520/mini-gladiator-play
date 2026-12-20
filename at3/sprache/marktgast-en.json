@@ -37,5 +37,7 @@
  "leiste.strasse": "{ort}. {name} sleeps {platz}.",
  "leiste.fehlt": "{ort}. The street is still being drawn.", "leiste.nochmal": "Try again",
  "leiste.ruhe": "Time waits until you are back.",
- "leiste.markt": "Back to the market", "leiste.reise": "Back to the road", "leiste.zu": "Stay here"
+ "leiste.markt": "Back to the market", "leiste.reise": "Back to the road", "leiste.zu": "Stay here",
+ "art.fan": "Fan", "grund.fan": "Fan of {fav}. Wants something {fav} really carried into a fight. Will cry either way.",
+ "grund.fan.trauer": "Mourning {fav}. Came for something that still remembers the dead."
 }

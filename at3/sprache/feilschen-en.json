@@ -50,5 +50,8 @@
  "traum.still": ["“…”"],
  "traum.danach": ["“Nobody move. Nobody breathe.”", "“I’d like to thank the stain.”", "“I never liked honest work. Now I know why.”"],
 
- "platzt.h": ["“Fine! It wasn’t for sale anyway!”", "“Go! The rust and I were happy before you came!”", "“Come back! … Don’t come back!”", "“I’ll tell it you said that.”"]
+ "platzt.h": ["“Fine! It wasn’t for sale anyway!”", "“Go! The rust and I were happy before you came!”", "“Come back! … Don’t come back!”", "“I’ll tell it you said that.”"],
+ "k.auf.fan": ["“{G}. He held this. HE HELD THIS.”", "“{G}. I named my son after him. And my goat.”", "“{G}! Is that his sweat? Don’t answer.”", "“I can do {g}. I sold my bed for this.”"],
+ "masche.fan": [["“Do you know who carried this?”", "“I wrote the certificate. I know.”"], ["“I saw him use it. Row forty.”", "“Then you saw nothing. Pay more.”"], ["“My heart can’t take this price.”", "“His couldn’t either. Look how that went.”"], ["“I’m his biggest fan!”", "“They all say that. Some are bigger.”"]],
+ "schluss.k.fan": ["“Done! I’m never washing my hands again.”", "“Deal. It sleeps in my bed now. I don’t.”"]
 }

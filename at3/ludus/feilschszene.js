@@ -12,7 +12,7 @@
 var D_GEBOT=2.4,D_MASCHE=2.5,D_SCHLUSS=2.7,D_HAND=1.3,ABSTAND=47;      // Sekunden bei Tempo 1; Abstand Kunde – Händler
 // Gesten: Spalten im Streifen (kampfkern.js HALT feilschen, handeln), zwei je Geste im Wechsel
 var GK={offen:[0,1],nein:[2,3],zaehlen:[4,5],weinen:[6,7],arme:[8,0],zeigen:[9,0],hand:[10,11]},GH={fordern:[0,1],leiden:[2,3],nein:[4,5],beissen:[6,6],verbeugen:[7,7],achsel:[8,8],zaehlen:[9,0],hand:[10,11]};
-var BIETET={bauer:'zaehlen',soeldner:'zeigen',ehemann:'offen',witwe:'weinen',schule:'zeigen',sammler:'arme',lump:'offen'},MASCHE={bauer:'zaehlen',soeldner:'nein',ehemann:'umschauen',witwe:'weinen',schule:'zeigen',sammler:'arme',lump:'weg'};
+var BIETET={bauer:'zaehlen',soeldner:'zeigen',ehemann:'offen',witwe:'weinen',schule:'zeigen',sammler:'arme',lump:'offen',fan:'arme'},MASCHE={bauer:'zaehlen',soeldner:'nein',ehemann:'umschauen',witwe:'weinen',schule:'zeigen',sammler:'arme',lump:'weg',fan:'weinen'};      // MV6: Fans schwärmen beim Bieten und weinen beim Feilschen
 var EINS=['nothing','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],ZEHN=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 // Preise bis hundert als Wort, darüber als Ziffern (ein Wort wäre länger als die Sprechblase)
 function zahlwort(n){if(n<20)return EINS[n];if(n<100)return ZEHN[n/10|0]+(n%10?'-'+EINS[n%10]:'');return n===100?'a hundred':String(n)}

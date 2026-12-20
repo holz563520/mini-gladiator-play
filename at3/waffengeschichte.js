@@ -9,6 +9,7 @@
 // Vorteil der Waffenart über rolls. Auf Stufe 5 kommt der Schaden aus story.stage = 2 (1.0-Legende II: +10 % und ihr Aussehen), sonst ist story.stage immer 0.
 // Die AT3-Stufe folgt allein aus story.kills. story.vor (Kills vor unserer Zeit) zählt für Chronik und Rang, nie für Boni. story.alt = Zahl der Träger, die nicht mehr in der Liste stehen.
 // Schilde, Rüstung und Netze sammeln Träger und Kämpfe, keine Kills. Vorbild: weaponHistory, legendaryName und addWeaponKill in world.js, Gewichte von rang() aus moderator.js (wScore).
+// MV6 (MARKT_FAHRPLAN.md): Träger seit MV6 zählen f = Kämpfe und k = Kills mit dem Stück (souvenirs.js, Echtheitszettel); ältere Träger haben die Felder nicht (unbekannt).
 // Kosten: je Aufruf fest, höchstens MAX_T Träger und MAX_E Ereignisse je Stück (Regel 14). Zahlen sind Vorschläge (Regel 11). Texte: sprache/waffengeschichte-en.json.
 // Notausschalter ?ws=0 oder ?ws1=0: nichts wird gezählt, anwenden() stellt die Grundwerte her.
 (function(root){
@@ -63,7 +64,7 @@ function traeger(s,p,tag){if(AUS||!s)return s;var h=geschichte(s,tag);
  if(h.owner===p.id)return s;
  var vor=finde(h,h.owner!=null?h.owner:h.lastOwner),o=finde(h,p.id);
  if(o){h.owners.splice(h.owners.indexOf(o),1);h.owners.push(o)}
- else{h.owners.push({id:p.id,name:p.name,day:tag|0});while(h.owners.length>MAX_T){h.owners.shift();h.alt=(h.alt|0)+1}}
+ else{h.owners.push({id:p.id,name:p.name,day:tag|0,f:0,k:0});while(h.owners.length>MAX_T){h.owners.shift();h.alt=(h.alt|0)+1}}
  h.owner=p.id;
  if(!vor)merke(h,tag,'start',{t:p.name});else if(vor.id!==p.id)merke(h,tag,vor.dead?'heir':'pass',{von:vor.name,t:p.name});
  return s}
@@ -76,6 +77,7 @@ function opferWort(h,L,t){var v=L[0],a=tier(v.art),w={};if(t)w.t=t;if(v.ort)w.or
 function kampf(s,o){if(AUS||!s)return null;o=o||{};var h=geschichte(s,o.tag),von=stufeVon(s),zu,i,e,neu=null,t=finde(h,h.owner);
  h.fights++;if(o.sieg)h.wins++;
  var L=art(s)&&Array.isArray(o.opfer)?o.opfer.filter(function(v){return v&&typeof v==='object'}):[];
+ if(t&&t.f!=null){t.f++;t.k=(t.k|0)+L.length}      // MV6: Kämpfe und Kills je Träger, nur für Träger seit MV6 (sonst unbekannt)
  if(L.length){t=t&&t.name;
   if(!h.kills){e=opferWort(h,[L[0]],t);merke(h,o.tag,'first',e.w)}
   var R=h.kills?L:L.slice(1);if(R.length){e=opferWort(h,R,t);merke(h,o.tag,e.key,e.w)}
