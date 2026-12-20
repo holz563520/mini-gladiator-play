@@ -75,9 +75,9 @@ function karte(w){var e=kartEl();if(!e||!an())return false;stil();zu();var nr=++
    var f=figurVon(w.nr);e.innerHTML='<button class="l4zu" aria-label="Close">×</button><div class="mgKopf"><button type="button" class="mgNah" data-mg="sprich" aria-label="'+ESC(t('nah'))+'"><canvas width="320" height="208"></canvas></button><div><b>'+ESC(x.name)+'</b><br>'+
     '<span class="leise">'+ESC(t('von',{rolle:rolle(x.p),ort:x.ort}))+'</span><br>'+ESC(t('beutel'))+': <span class="mgGold"></span></div></div><p class="mgSatz" aria-live="polite"></p><p class="mgLage"></p><p class="leise">'+ESC(t('grund.'+(b?b.art:k?k.art:'bauer')))+'</p>'+stammHtml(x,h)+
     '<p>'+wohnt(x)+'</p><p class="mgK">'+(x.p.wohn?'<button type="button" class="knopf klein" data-mg="heim">'+ESC(t('heim'))+'</button> ':'')+(root.AT3LAGER&&root.AT3LAGER.zeige&&!root.AT3LAGER.AUS?'<button type="button" class="knopf klein" data-wk5="stand">'+ESC(t('stand'))+'</button>':'')+'</p>'+
-    '<details><summary>'+ESC(t('alles'))+'</summary>'+werte(x)+'</details>';e.scrollTop=0;auffrischen(f);zeigeIhn(f,true);
+    '<div class="mgGerede"></div><details><summary>'+ESC(t('alles'))+'</summary>'+werte(x)+'</details>';e.scrollTop=0;auffrischen(f);zeigeIhn(f,true);
    WACHT=setInterval(function(){if(!offen())return zu();var f2=figurVon(w.nr);auffrischen(f2);zeigeIhn(f2);if(!(++OFFEN.n%4))besucher(w).then(function(b2){if(offen()&&OFFEN.w===w)OFFEN.b=b2},function(){})},500);OFFEN.n=0;
-   sprechen(e,x,rede(w,x,b,k));return true}).catch(function(err){if(nr===NR&&offen()){e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p>'+ESC(t('weg.nicht'))+'</p>'}if(root.console)console.warn('MV3:',err);return false})}
+   sprechen(e,x,rede(w,x,b,k));if(root.AT3MARKTGEREDE&&root.AT3MARKTGEREDE.karte)root.AT3MARKTGEREDE.karte(e,w,b);return true}).catch(function(err){if(nr===NR&&offen()){e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p>'+ESC(t('weg.nicht'))+'</p>'}if(root.console)console.warn('MV3:',err);return false})}
 // Die Karte liegt über dem unteren Teil des Felds: den Besucher in den freien Teil darüber rücken und dort halten, solange der Spieler die Ansicht nicht selbst verschiebt
 var GLEIT=0;
 function zeigeIhn(f,erst){var o=OFFEN,e=kartEl(),cv=L4&&L4._cv&&L4._cv();if(!o||!f||!cv||o.selbst&&!erst)return;var c=L4.kamera();if(GLEIT)return;if(o.cam&&!erst&&(Math.abs(c.x-o.cam.x)>3||Math.abs(c.y-o.cam.y)>3||Math.abs(c.z-o.cam.z)>.01)){o.selbst=true;return}
@@ -111,6 +111,9 @@ function heim(x,w,reise){if(HEIM)return;stil();HEIM={x:x,w:w,reise:reise||null};
 function hin(){var H=HEIM,x=H.x,p=x.p,k=p.k;leiste(t('leiste.sucht'));
  if(p.wohn.art!=='haus'){O.zumOrt(x.punkt);H.da='ort';return leiste(t('leiste.strasse',{ort:x.ort,name:x.name,platz:platzText(p)}))}
  O.zeigeHeim(k,p.wohn,x.punkt).then(function(ja){if(HEIM!==H){if(!HEIM)O.marke();return}H.da=ja?'haus':'fehlt';leiste(ja?t('leiste.haus',{name:x.name,haus:hausText(p),ort:x.ort}):t('leiste.fehlt',{ort:x.ort}),!ja)})}
+// MV8 (marktgerede.js): ein Tipp zeigt einen Ort oder ein fremdes Haus, „Back to the market“ führt genauso zu ihm zurück
+function zeigeHaus(x,w){heim(x,w)}
+function zeigeOrt(punkt,text,w){if(HEIM||!punkt)return;stil();HEIM={x:null,w:w,da:'ort'};O.uhr(true);if(root.AT3KUNDEN&&root.AT3KUNDEN.halt)root.AT3KUNDEN.halt(true);if(L4&&L4.karteZu)L4.karteZu();zu();O.zumOrt(punkt);leiste(text)}
 function weiter(){if(root.AT3KUNDEN&&root.AT3KUNDEN.halt)root.AT3KUNDEN.halt(false);O.uhr(false)}
 function bleiben(){if(!HEIM)return;HEIM=null;leisteEl().hidden=true;weiter()}
 function zurueck(){var H=HEIM;if(!H)return Promise.resolve(false);HEIM=null;leisteEl().hidden=true;O.marke();
@@ -125,7 +128,7 @@ D.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.ta
  if(a==='sprich'){if(root.AT3NAH&&root.AT3NAH.sag()&&OFFEN&&O.sprich)O.sprich(OFFEN.text)}
  else if(a==='heim'){if(OFFEN&&OFFEN.x)heim(OFFEN.x,Object.assign({},OFFEN.w,{kunde:OFFEN.k}))}
  else if(a==='heimReise'){if(REISE)heim(REISE.x,{nr:REISE.b.nr,k:REISE.b.ort,pid:REISE.b.pid},REISE)}
- else if(a==='zurueck')zurueck();else if(a==='bleiben')bleiben();else if(a==='nochmal'){if(HEIM)hin()}
+ else if(a==='zurueck')zurueck();else if(a==='bleiben')bleiben();else if(a==='nochmal'){if(HEIM&&HEIM.x)hin()}
  else if(a==='gast')karte({nr:+b.dataset.nr,k:+b.dataset.k,pid:+b.dataset.pid,name:b.textContent,kunde:root.AT3KUNDEN.kunde(+b.dataset.nr)})});
 function stil(){if(D.getElementById('mgStil'))return;var s=D.createElement('style');s.id='mgStil';
  s.textContent='#ludus4 .l4karte[data-id="mv3-gast"]{max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box}.mgKopf{display:flex;gap:10px;align-items:flex-start}.mgNah{flex:0 0 52%;max-width:240px;padding:0;border:2px solid #3b2a1e;background:#15110e;cursor:pointer}'+
@@ -136,6 +139,6 @@ function stil(){if(D.getElementById('mgStil'))return;var s=D.createElement('styl
 
 // o (spiel.js): kern(), json(datei), skript(datei, name), t(schluessel), nahBild(w), stimme(), sprich(text), nahReise(v, text, p, g), zeigeHeim(k, wohn, punkt), zumOrt(punkt), marke(), zurReise([x, y], v), uhr(an)
 function start(o){O=o;if(!AUS)texte().catch(function(e){if(root.console)console.warn('MV3 texts:',e)})}
-root.AT3MARKTGAST=Object.assign({AUS:AUS,start:start,an:an,person:person,figur:figur,gruss:gruss,karte:karte,reise:reise,zurueck:zurueck,bleiben:bleiben,offen:offen,
+root.AT3MARKTGAST=Object.assign({AUS:AUS,start:start,an:an,person:person,figur:figur,gruss:gruss,karte:karte,reise:reise,zurueck:zurueck,zeigeHaus:zeigeHaus,zeigeOrt:zeigeOrt,bleiben:bleiben,offen:offen,
  zustand:function(){return{offen:offen(),name:OFFEN&&OFFEN.x&&OFFEN.x.name,g:OFFEN&&OFFEN.g,heim:HEIM&&{name:HEIM.x.name,da:HEIM.da||'',reise:!!HEIM.reise},reise:REISE&&REISE.x.name}},texte:function(){return TX}},RE);
 })(typeof self!=='undefined'?self:this);

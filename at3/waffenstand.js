@@ -108,7 +108,7 @@ function planen(z,wv,d){var r=strom(z,d,0),n=3+Math.floor(r()*4),U=[],K=[],i;
  if(d-wv.lt>=LUMP_TAGE)K.push({nr:n+1,art:'lump',name:'Old '+VOR[Math.floor(r()*VOR.length)]+' the Ragman',ort:ort(z,r),um:d*TAG+LUMP_STUNDE*STUNDE,pct:LUMP_PCT,max:LUMP_N,bud:0,sp:Math.floor(r()*2),kam:-1,kauft:[],gold:0,sk:'',lump:1});
  wv.kunden=K;wv.tag=d}
 // Was einem Kunden gefällt, in der Reihenfolge, in der er greift
-function geschmack(wv,k){var W=WAF(),F=FEI(),L=[];wv.teile.forEach(function(p,i){var s=p.s,ok=false;
+function geschmack(wv,k){var W=WAF(),F=FEI(),L=[];if(k.best)return bestellt(wv,k);wv.teile.forEach(function(p,i){var s=p.s,ok=false;
   if(k.art==='bauer')ok=s.kind==='weapon'&&!!BAUER[s.def];else if(k.art==='soeldner')ok=s.kind==='weapon'&&!!KLINGE[s.def];else if(k.art==='ehemann')ok=s.kind==='weapon'&&s.def==='dagger';
   else if(k.art==='witwe')ok=!!(s.story&&(s.story.owners||[]).some(function(o){return o&&o.dead}));else if(k.art==='schule')ok=s.kind==='shield'||(s.kind==='armor'&&s.def==='helm');
   else if(k.art==='sammler')ok=stufe(s)>=2;else if(k.art==='lump')ok=stufe(s)<1&&kills(s)<3&&s.src!=='boss';
@@ -120,6 +120,9 @@ function geschmack(wv,k){var W=WAF(),F=FEI(),L=[];wv.teile.forEach(function(p,i)
  else{L.sort(function(a,b){return b.w-a.w||id(a,b)});if(k.bud)L=L.filter(function(e){return e.v<=k.bud})}      // das Stärkste, das er bezahlen kann
  if(k.beutel==null)return L.slice(0,k.max);var rest=k.beutel,R=[];      // MV1: nie mehr, als er hat
  for(var n=0;n<L.length&&R.length<k.max;n++)if(L[n].v<=rest){rest-=L[n].v;R.push(L[n])}return R}
+// MV8 (marktgerede.js): Er kommt wegen einer Bestellung und nimmt das billigste passende Stück zum vereinbarten Preis (nie mehr, als er hat)
+function bestellt(wv,k){var b=k.best,L=[];wv.teile.forEach(function(p,i){var s=p.s;if(s.kind===b.kind&&s.def===b.def)L.push({i:i,p:p,w:0,v:p.preis})});
+ L.sort(function(a,c){return a.v-c.v||(a.p.s.id<c.p.s.id?-1:a.p.s.id>c.p.s.id?1:0)});return L.length&&(k.beutel==null||k.beutel>=b.gold)?[{i:L[0].i,p:L[0].p,w:0,v:b.gold}]:[]}
 // MV1: Findet dieser Kunde heute etwas? Und: Er ist da und will zu seiner Stunde an den Stand
 function passt(wv,k){return !!WAF()&&geschmack(wv,k).length>0}
 function kommt(z,k){var wv=wvVon(z);if(AUS)return;wv.kunden.push(k);wv.z++}
@@ -127,10 +130,10 @@ function kaufen(z,wv,k){if(k.mr&&(!MR()||!MR().amMarkt(z,k.mr))){k.kam=0;k.sk=''
  var L=geschmack(wv,k),d=tagVon(z);k.kam=wv.teile.length?1:0;if(!k.kam){k.sk='';return}      // nichts da: er kommt gar nicht erst
  if(!L.length){var j=strom(z,d,100+k.nr)()*SPRUCH.nichts.length|0;k.sk='nichts.'+j;k.spruch=SPRUCH.nichts[j];return}
  var weg={},g=0,F=FEI(),H=null,P=L.map(function(e){return e.v});
- if(F){var sch=P.reduce(function(a,b){return a+b},0);H=F.handel({schild:sch,seed:seedVon(z),tag:d,kunde:k.mr?k.heim+':'+k.pid:k.name,stueck:L[0].p.s.id+(L.length>1?'+'+(L.length-1):''),art:k.art,beutel:k.beutel!=null?k.beutel:k.bud||null});H.was=kurz(L[0].p.s,null);k.handel=H;      // MV12: ein Gespräch, ein Preis für alles zusammen
+ if(F&&!k.best){var sch=P.reduce(function(a,b){return a+b},0);H=F.handel({schild:sch,seed:seedVon(z),tag:d,kunde:k.mr?k.heim+':'+k.pid:k.name,stueck:L[0].p.s.id+(L.length>1?'+'+(L.length-1):''),art:k.art,beutel:k.beutel!=null?k.beutel:k.bud||null});H.was=kurz(L[0].p.s,null);k.handel=H;      // MV12: ein Gespräch, ein Preis für alles zusammen
   if(H.ausgang==='geplatzt'){var gp=strom(z,d,200+k.nr)()*SPRUCH.geplatzt.length|0;k.sk='geplatzt.'+gp;k.spruch=SPRUCH.geplatzt[gp];return}P=F.teilen(H.preis,P)}
  if(k.mr)MR().gekauft(z,k.mr,L.map(function(e,i){var s=e.p.s;return{id:s.id,def:s.def,q:s.q,gold:P[i],name:s.story&&s.story.name||''}}));      // MV1: daheim vermerkt
- L.forEach(function(e,i){weg[e.i]=1;g+=P[i];var s=e.p.s,q={tag:d,um:k.um,art:k.art,name:k.name,heim:k.heim,pid:k.pid,id:s.id,def:s.def,q:s.q,sn:s.story&&s.story.name||'',gold:P[i]};if(H){q.nr=k.nr;q.n=L.length;q.sch=e.v;q.hs=H.schild;q.hg=H.preis;q.aus=H.ausgang}k.kauft.push(kurz(s,null));wv.log.unshift(q)});
+ L.forEach(function(e,i){weg[e.i]=1;g+=P[i];var s=e.p.s,q={tag:d,um:k.um,art:k.art,name:k.name,heim:k.heim,pid:k.pid,id:s.id,def:s.def,q:s.q,sn:s.story&&s.story.name||'',gold:P[i]};if(H){q.nr=k.nr;q.n=L.length;q.sch=e.v;q.hs=H.schild;q.hg=H.preis;q.aus=H.ausgang}if(k.best)q.bst=k.best.id;k.kauft.push(kurz(s,null));wv.log.unshift(q)});
  wv.teile=wv.teile.filter(function(p,i){return !weg[i]});
  while(wv.log.length>MAX_LOG)wv.log.pop();
  if(k.beutel!=null)k.beutel-=g;k.gold=g;k.sk=k.art+'.'+k.sp;k.spruch=SPRUCH[k.art][k.sp];if(k.lump)wv.lt=d;
@@ -161,7 +164,7 @@ function heute(wv,d){var t=wv.tage[0];return t&&t.tag===d?{n:t.n,gold:t.gold}:{n
 function meld(z){var wv=z.wv;if(AUS||!WAF()||!wv)return null;var g=0;wv.teile.forEach(function(p){g+=p.preis});
  return{z:wv.z,n:wv.teile.length,gold:g,erl:wv.erl,heute:heute(wv,tagVon(z)),q:wv.q||null}}
 // Kunden des Tages für die Figuren (WK5). kam: −1 noch nicht da, 0 kam nicht (nichts am Stand), 1 war da. kauft leer = nichts gefunden (spruch sagt es)
-function kunden(z){var wv=z.wv;if(!wv||AUS)return[];return wv.kunden.map(function(k){return{nr:k.nr,art:k.art,name:k.name,ort:k.ort,um:k.um,kam:k.kam,kauft:kopie(k.kauft),gold:k.gold,spruch:k.spruch||'',sk:k.sk,mr:k.mr,heim:k.heim,pid:k.pid,beruf:k.beruf,beutel:k.beutel,handel:k.handel?kopie(k.handel):undefined}})}
+function kunden(z){var wv=z.wv;if(!wv||AUS)return[];return wv.kunden.map(function(k){return{nr:k.nr,art:k.art,name:k.name,ort:k.ort,um:k.um,kam:k.kam,kauft:kopie(k.kauft),gold:k.gold,spruch:k.spruch||'',sk:k.sk,mr:k.mr,heim:k.heim,pid:k.pid,beruf:k.beruf,beutel:k.beutel,handel:k.handel?kopie(k.handel):undefined,best:k.best?kopie(k.best):undefined}})}
 // MV12: Protokoll nach Käufen (neueste zuerst): Schild neben bezahltem Preis, je Kauf eine Zeile
 function verkaeufe(wv,n){var L=[],da={};wv.log.forEach(function(q){if(q.hg==null)return;var s=q.tag+':'+q.um+':'+q.nr;if(da[s])return;da[s]=1;if(L.length<n)L.push({tag:q.tag,name:q.name,art:q.art,def:q.def,q:q.q,sn:q.sn,n:q.n,schild:q.hs,gold:q.hg,ausgang:q.aus})});return L}
 // Ansicht: Ware seitenweise (neueste zuerst, höchstens 60 Zeilen), Kunden, Protokoll, Tageszahlen

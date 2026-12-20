@@ -1,0 +1,181 @@
+{
+ "format": "at3-marktgerede-1",
+ "sprache": "en",
+ "hinweis": "MV8 (MARKT_FAHRPLAN.md): what market visitors tell about home (marktgerede.js rede). Every line under satz except 'geruecht' is only used when the fact behind it is true in the world right now: prices and events from the market of his town, feuds, gladiators, arenas, caravans, rich people and feast days from the world core. 'geruecht' lines are rumours, always shown with the Rumour mark, and must never sound like a confirmed fact. Placeholders: {ort} his town, {ware} goods group, {t} days left, {tage} days, {m} feuding town, {glad} gladiator, {n} wins, {k} kills, {f} fights, {arena} arena town, {h} hours on foot, {zu} caravan destination, {wer} rich person, {gold} gold, {heim} his town (rumours), {was} ordered item, {bis} day, {name} buyer.",
+ "satz": {
+  "preis.teuer": [
+   "At home {ware} costs so much the priests have started blessing it.",
+   "In {ort} you pay for {ware} with gold and a little bit of your soul.",
+   "{Ware} back home? Dear. My neighbour sold his roof for a basket of it.",
+   "Bring {ware} to {ort} and they'll carry you through the gate. Briefly.",
+   "Nobody in {ort} can afford {ware}. We just look at it and sigh.",
+   "The {ware} stall in {ort} has a guard now. Two, on market day.",
+   "If you've got {ware}, {ort} wants it. Badly. Bring a cart and a strong lock.",
+   "My wife counts the {ware} at night. Not to sleep. Out of fear."
+  ],
+  "preis.billig": [
+   "{Ware} is so cheap in {ort} we feed it to the goats. The goats are bored.",
+   "In {ort} they practically pay you to take {ware} away.",
+   "Don't bring {ware} to {ort}. We're drowning in it. Literally, in one case.",
+   "{Ware}? Worth less than the sack it's in, back home.",
+   "The {ware} merchant in {ort} cries every evening. Quietly. He's a professional."
+  ],
+  "preis.oben": [
+   "Nothing's really dear in {ort} right now, but {ware} costs the most. Even the rats budget for it.",
+   "In {ort} the priciest thing at market is {ware}. Fair price, they say. They always say that.",
+   "{Ware} is what costs most in {ort} these days. Not ruinous. Just rude."
+  ],
+  "preis.unten": [
+   "The cheapest thing in {ort} is {ware}. Not dirt cheap. Dirt costs more.",
+   "In {ort} you get {ware} for the least money. Still more than it's worth, if you ask me."
+  ],
+  "ereignis.drought": [
+   "The harvest around {ort} died. The tax collector didn't. Another {t} days of this, they say.",
+   "Fields around {ort} are dust. We plant hope now. It doesn't grow either. {t} more days."
+  ],
+  "ereignis.murrain": [
+   "Cattle plague round {ort}. The cows go down faster than your gladiators. {t} days yet.",
+   "Every cow near {ort} coughs. The butchers are worried. The vultures are delighted. {t} more days."
+  ],
+  "ereignis.bumper": [
+   "Record harvest round {ort}! Grain in the streets, grain in the beds. {t} more days of plenty.",
+   "So much grain round {ort} the rats are getting fat and lazy. {t} days of it left."
+  ],
+  "ereignis.fever": [
+   "Fever in {ort}. Half the town's in bed, the other half drinks against it. {t} days more.",
+   "Don't visit {ort} this week. The fever likes visitors. {t} more days, the healer says."
+  ],
+  "ereignis.cavein": [
+   "The mine at {ort} fell in. Some came out. Fewer than went in. {t} days till it's dug open.",
+   "A cave-in at {ort}. The overseer blames the miners. The miners are under the rocks. {t} more days."
+  ],
+  "ereignis.feast": [
+   "{ort} is feasting! Music, wine, three fights a night. {t} more days of it.",
+   "There's a feast on in {ort}. Everybody's drunk, including the guards. {t} days left."
+  ],
+  "ereignis.wolves": [
+   "Wolves round {ort}, taking sheep. Shepherds too, if they're slow. {t} days more, they reckon.",
+   "Every night the wolves sing outside {ort}. Badly. {t} more days."
+  ],
+  "ereignis.bearraid": [
+   "A bear broke into the stores at {ort}. Ate the honey, the bread and the storekeeper's dignity. {t} days of mending.",
+   "There's a bear raiding {ort}. Nobody's caught it. Your dogs might like a try. {t} more days."
+  ],
+  "ereignis.gameseason": [
+   "Good hunting round {ort}: deer everywhere, even in the temple. {t} more days.",
+   "The woods by {ort} are full of game. The hunters can't carry it all. {t} days left."
+  ],
+  "fest.heute": [
+   "Today's a feast day. The roads are thick with pilgrims, and the pilgrims are thick with coin.",
+   "Feast day! Every pilgrim from here to the shrine is on the road. Pickpockets call it the harvest."
+  ],
+  "fest.bald": [
+   "Feast day in {tage} days. The pilgrims will be out on the roads, four times as many as usual.",
+   "In {tage} days the pilgrims walk again. Slow, pious and carrying everything they own.",
+   "Next feast day's in {tage} days. Good time to be on the road. Or beside it, with a club."
+  ],
+  "fehde": [
+   "Nobody from {m} gets through our gate this month. Their lord insulted ours. Or the other way round.",
+   "We're at odds with {m}. No trade, no visits, lots of shouting from the walls.",
+   "{m}? Feud. The merchants have stopped going. The rumours haven't.",
+   "If you're from {m}, don't come to {ort}. We're feuding. Rocks have been thrown.",
+   "The road to {m} is shut. Feud between the lords. The farmers didn't vote for it."
+  ],
+  "glad.sieg": [
+   "Back home they bet on {glad}. {n} wins, {k} dead. My uncle lost his farm on the other fellow.",
+   "In {ort} the children play {glad}. {n} wins! The one who plays the loser always cries.",
+   "Your {glad}, {n} wins in {f} fights. The tavern in {ort} named a stew after him. It's mostly bone.",
+   "They talk about {glad} in {ort}. Men he has put in the sand: {k}. Our priests pray for his opponents."
+  ],
+  "glad.neu": [
+   "Your {glad} has fought {f} times and not won yet. In {ort} we admire stubbornness.",
+   "We heard of {glad}. {f} fights, no wins. Still breathing, though. That counts for something."
+  ],
+  "arena": [
+   "The arena at {arena} pays for blood. {h} hours on foot from {ort}, less if you run from creditors.",
+   "If your men want real crowds: {arena} has an arena. The sand there is always fresh. The bodies too.",
+   "{arena} has the nearest arena. They say the crowd there throws coins. And sometimes chairs."
+  ],
+  "arena.daheim": [
+   "We've got our own arena in {ort}. Bring your men. The crowd wants new faces to rearrange.",
+   "Our arena in {ort} is hungry. The last champion retired. Horizontally."
+  ],
+  "karawane": [
+   "Tomorrow a caravan leaves {ort} for {zu}. Fat wagons, thin guards.",
+   "Merchants from {ort} head for {zu} tomorrow morning. I'd stay off that road. Unless you're the reason to.",
+   "Caravans out of {ort} tomorrow, {n} of them, the first for {zu}. Loaded to the axles."
+  ],
+  "reich": [
+   "{wer} is the richest man in {ort}. {gold} gold, they say, and a door that doesn't lock properly.",
+   "Know {wer}? {gold} gold under the floorboards in {ort}. Not that I've looked. Much.",
+   "{wer} in {ort} sits on {gold} gold and complains about taxes. Someone should relieve him.",
+   "If you ever visit {ort}: {wer}'s house. {gold} gold. Two guards, one of them asleep."
+  ],
+  "ruf.gut": [
+   "In {ort} they speak well of your ludus. Mostly the ones who weren't robbed.",
+   "Your name's good in {ort}. Fair prices, they say. They also say the gladiators smell. Both true.",
+   "Back in {ort} they tell everybody: go to the ludus market. You'll be cheated less than usual."
+  ],
+  "ruf.mittel": [
+   "In {ort} nobody has an opinion about your ludus yet. Give them a reason.",
+   "Your ludus? In {ort} they've heard of it. Vaguely. Like a cough.",
+   "People in {ort} haven't decided whether you're a market or a trap."
+  ],
+  "ruf.schlecht": [
+   "In {ort} they spit when your ludus comes up. Not far, but with feeling.",
+   "Your name stinks in {ort}. Somebody promised something and didn't bring it.",
+   "Mothers in {ort} tell their children: be good, or the ludus market will sell you something."
+  ],
+  "geruecht": [
+   "They say {glad} can't read, but he eats books when he's nervous.",
+   "Word is the lord of {ort} wants to buy your ludus. With what, nobody knows.",
+   "My cousin swears there's gold buried under the arena at {ort}. My cousin also swears at goats.",
+   "Rumour has it a gladiator from {heim} once won a fight by apologising.",
+   "They say the Stranger at your market is three men in one coat.",
+   "Folk in {heim} whisper that the well tastes of wine on feast nights. Nobody's checked sober.",
+   "I heard {glad} has a twin who does the losing.",
+   "Supposedly the bridge to {ort} is held up by the ghosts of unpaid builders.",
+   "Word is the shrunken heads talk at night. Mostly about the prices.",
+   "They say a merchant in {ort} sells water from the river of forgetting. I forget who told me.",
+   "Rumour says {glad} sleeps in his armour. And bathes in it. And smells like it.",
+   "My aunt heard the tax collector of {heim} drowned in his own ledger. Probably not true. She hopes.",
+   "They say the wolves near {ort} have learned to open gates. Lock yours twice.",
+   "Word in {heim} is that your ludus feeds the losers to the rats. The rats deny it.",
+   "Supposedly there's a wizard in {ort} who turns copper into slightly shinier copper.",
+   "They say the oxen in your stable are planning something. Look at their eyes.",
+   "Someone told me {glad} once punched a horse and the horse apologised.",
+   "Rumour is the priests in {ort} are selling seats in the afterlife. Front row costs extra.",
+   "Heard a caravan to {ort} was robbed by its own guards. Then the guards were robbed by the mules.",
+   "They whisper in {heim} that your gladiators are paid in porridge. Lies. Nobody would fight for porridge.",
+   "Word is a dragon was seen near {ort}. It was a large goose. The goose is proud of it.",
+   "My brother says {glad} cried at a wedding. Not his own. Nobody's.",
+   "They say a head on your line winked at a customer. The customer bought it. Then fainted.",
+   "Supposedly the lord of {ort} has a gladiator of his own who never loses. He's never fought, either.",
+   "There's talk in {heim} that you water the wine. If so, water it less. People can tell."
+  ],
+  "best.stand": [
+   "Order: {name} wants a {was} for {gold} gold. Back on day {bis} to fetch it. Put one on the Arms stall."
+  ],
+  "best.karren": [
+   "Order: {name} wants {was} in {ort} by day {bis}, pays {gold} gold. Send it by cart ({tage} days left)."
+  ],
+  "best.unterwegs": [
+   "Order: {name} from {ort} is on the way to fetch the {was} for {gold} gold."
+  ],
+  "best.erfuellt": [
+   "Done: {name} got the {was} for {gold} gold. {ort} heard about it."
+  ],
+  "best.verpasst": [
+   "Missed: {name} went without the {was}. {ort} heard about that too."
+  ]
+ },
+ "ui": {
+  "kopf": "News from {ort}",
+  "geruecht": "Rumour",
+  "tipp.ort": "Show {ort} on the map",
+  "tipp.haus": "Show the house",
+  "zurueck": "Back for the {was} he ordered on day {tag}, at {gold} gold.",
+  "alle": "All open orders ({n})",
+  "leiste.ort": "{ort}, as he told you."
+ }
+}

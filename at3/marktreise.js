@@ -22,6 +22,7 @@ function HER(){return mod('AT3HERRSCHER','herrscher.js')}
 function SOL(){return mod('AT3SOLDATEN','soldaten.js')}
 function DWI(){return mod('AT3DWI','dealwithit.js')}
 function STD(){return mod('AT3STAND','waffenstand.js')}
+function MG(){return AUS?null:mod('AT3MARKTGEREDE','marktgerede.js')}      // MV8: Bestellungen und Ruf
 var AUS=/[?&]mv1?=0\b/.test(Q);
 var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,UMWEG=13,MAX_L=48,MAX_GEK=600,VERSUCHE=90,ORTE_JE=5,ARTEN=['bauer','soeldner','ehemann','witwe','schule','sammler','lump'];
 
@@ -109,8 +110,8 @@ function frei(z,O,nr,AB){var m=z.mr,D_=z.dwi&&DWI(),o=D_&&z.dwi.o[String(O.k)];i
 function verplant(z,O,d0,d1){var W=RG().weltFuer(z.wg.seed>>>0,z.wg.ans),S=new Set();for(var d=d0;d<=d1;d++)RG().erzeuge(W,O.k,d,function(gi,zl,h){S.add(RG().person(O,gi,(h>>>8)&0x1fff))});return S}
 function kundeAus(e,wv){var A=D.arten[e.art],h=zz(0x9c7,e.k,e.pid)^e.nr;h=mix(h);      // Form wie in waffenstand.js: was er nimmt und wie viel Prozent er zahlt
  var lump=e.art==='lump'?1:0;return{nr:e.nr,art:e.art,name:e.name,ort:e.ort,um:e.um,pct:lump?25:35+h%21,max:lump?A.max:1+mix(h)%A.max,bud:0,sp:(h>>>9)&1,kam:-1,kauft:[],gold:0,sk:'',lump:lump||undefined,
-  mr:e.nr,heim:e.k,pid:e.pid,beruf:e.beruf,beutel:e.beutel}}
-function aufbruch(z,m,ab,ai){var N=nah(z),wv=z.wv,art=ARTEN[ai],tag=Math.floor(z.tick/TAG),r=strom(z,ab,7+ai),T=N.L.slice(),ersatz=null,S=RS(),R=RG(),g=z.rei;
+  mr:e.nr,heim:e.k,pid:e.pid,beruf:e.beruf,beutel:e.beutel,best:e.bst?{id:e.bst.id,kind:e.bst.kind,def:e.bst.def,gold:e.bst.gold}:undefined}}      // MV8: kommt wegen einer Bestellung
+function aufbruch(z,m,ab,ai){var N=nah(z),wv=z.wv,art=ARTEN[ai],tag=Math.floor(z.tick/TAG),r=strom(z,ab,7+ai),T=MG()?MG().gewichte(z,N.L):N.L.slice(),ersatz=null,S=RS(),R=RG(),g=z.rei;
  if(m.L.length>=MAX_L||g.n>=R.MAX_N)return false;
  if(art==='lump'&&wv.teile.length<=D.lump.ab)return false;
  for(var o=0;o<ORTE_JE&&T.length;o++){var s=0,i;T.forEach(function(t){s+=t[2]});var x=r()*s;for(i=0;i<T.length-1&&x>=T[i][2];i++)x-=T[i][2];var t=T.splice(i,1)[0],k=t[0];
@@ -125,6 +126,15 @@ function aufbruch(z,m,ab,ai){var N=nah(z),wv=z.wv,art=ARTEN[ai],tag=Math.floor(z
    if(STD().passt(wv,kundeAus(e,wv)))return los_(z,m,e,N.k);      // findet etwas, das er sucht und bezahlen kann
    if(!ersatz)ersatz=e}}
  return ersatz?los_(z,m,ersatz,N.k):false}      // sonst geht einer auf gut Glück
+// MV8 (marktgerede.js): Wer bestellt hat, kommt am vereinbarten Tag wieder, als echte Reise derselben Person. o = Bestellung {k, pid, los, id, kind, def, gold}. → Nummer des Besuchers oder 0 (später noch einmal)
+function wiederkommen(z,o){var m=z.mr,R=RG(),S=RS(),g=z.rei;if(AUS||!D||!LD||!m||!z.wv||!an(z)||m.L.length>=MAX_L||g.n>=R.MAX_N)return 0;var N=nah(z),tag=Math.floor(z.tick/TAG);if(!N||N.k<0||haelt(z,o.k,N.k,tag))return 0;
+ var O=ortVon(z,o.k);if(!O||R.person(O,R.MARKT,o.los)!==o.pid||m.L.some(function(e){return e.k===o.k&&e.pid===o.pid}))return 0;
+ var AB=R.abwesend(z,O),T=z.dwi&&DWI(),od=T&&z.dwi.o[String(o.k)];if(g.so&&SOL())SOL().abwesend(z,O,AB);if(AB.has(o.pid)||od&&(od.tot&&od.tot[o.pid]!=null||od.weg&&od.weg[o.pid]))return 0;
+ var p=LEU().person(O,o.pid,null);if(!p)return 0;var art=artVon(O,p),ra=art==='lump'?1:p.stand>=5?2:0,d=S.dauer(o.k,N.k,ra);if(!d)return 0;var P=S.netz().pkt;
+ var e={nr:0,k:o.k,pid:o.pid,los:o.los,p:d.p,art:art,name:HER().name(p),ort:O.name,beruf:p.t||(p.geb>=0?O.geb[p.geb].id:''),haus:p.geb>=0?O.geb[p.geb].id:'',beutel:beutel(z,o.k,p),gold:0,auf:z.tick,an:0,um:0,ab:0,ri:-1,rk:0,ep:0,
+  bst:{id:o.id,kind:o.kind,def:o.def,gold:o.gold}},me=meile(z,P[N.k*2],P[N.k*2+1],d.p);e.an=z.tick+d.t+me;
+ var heim=aufenthalt(e,e.an).ab+d.t+me+2*STUNDE;if(verplant(z,O,tag,Math.floor(heim/TAG)).has(o.pid))return 0;      // verreist bis dahin ohnehin: später
+ return los_(z,m,e,N.k)?e.nr:0}
 function los_(z,m,e,nach){var R=RG();e.nr=m.nr++;var i=RS().anlegen(z,e.k,nach,e.p,e.auf,R.wer(e.k,R.MARKT,0,e.los),false,R.GRUND_BIT);if(i<0)return false;binde(z,e,i);m.L.push(e);m.da[e.k+':'+e.pid]=m.tag;if(e.art==='lump')m.lt=m.tag;m.zahl.los++;return true}
 
 // ── Aus reisegruende.js: Ankunft und fehlende Route ──
@@ -152,7 +162,7 @@ function gekauft(z,nr,L){var e=eintrag(z,nr),m=z.mr,d=Math.floor(z.tick/TAG);if(
 
 // ── Auskunft ──
 function kurz(z,e){var s=standVon(z,e),an_=ankunftZeit(z,e);return{nr:e.nr,ort:e.k,pid:e.pid,name:e.name,beruf:e.beruf,an:an_,ab:e.um?e.ab:aufenthalt_(e,an_).ab,beutel:e.beutel,art:e.art,sucht:D?D.arten[e.art].sucht:'',stand:s,
- ortName:e.ort,haus:e.haus,gold:e.gold,p:e.p,los:e.auf,platz:e.ri,kenn:e.rk}}
+ ortName:e.ort,haus:e.haus,gold:e.gold,p:e.p,los:e.auf,platz:e.ri,kenn:e.rk,bst:e.bst?e.bst.id:0}}
 function marktBesucher(z){return z&&z.mr&&z.rei?z.mr.L.filter(function(e){return lebt(z,e)}).map(function(e){return kurz(z,e)}):[]}
 function besucher(z,i){var L=z.mr?z.mr.L:[];for(var j=0;j<L.length;j++)if(L[j].ri===i&&lebt(z,L[j]))return kurz(z,L[j]);return null}
 function reisen(z){var L=[];if(z.mr)z.mr.L.forEach(function(e){if(lebt(z,e))L.push(e.ri)});return L}
@@ -162,18 +172,19 @@ function person(z,p){var k=p.k,L=z.mr.gek.filter(function(e){return e[0]===k&&e[
 
 // ── Fingerabdruck und Spielstand ──
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
-function abdruck(m,f){f(-7701);f(m.nr);f(m.tag);f(m.lt);f(m.plan.length);m.plan.forEach(function(p){f(p[0]);f(p[1])});f(m.L.length);m.L.forEach(function(e){f(e.nr);f(e.k);f(e.pid);f(e.los);f(e.an);f(e.um);f(e.ab);f(e.ri);f(e.rk);f(e.beutel);txt(f,e.art)});
+function abdruck(m,f){f(-7701);f(m.nr);f(m.tag);f(m.lt);f(m.plan.length);m.plan.forEach(function(p){f(p[0]);f(p[1])});f(m.L.length);m.L.forEach(function(e){f(e.nr);f(e.k);f(e.pid);f(e.los);f(e.an);f(e.um);f(e.ab);f(e.ri);f(e.rk);f(e.beutel);txt(f,e.art);if(e.bst)f(e.bst.id)});
  f(m.gek.length);m.gek.forEach(function(e){f(e[0]);f(e[1]);f(e[6]);txt(f,e[3])});f(Object.keys(m.da).length);f(m.zahl.los);f(m.zahl.da);f(m.zahl.heim);f(m.zahl.kauf)}
 function stand(m){return JSON.parse(JSON.stringify({format:STAND,nr:m.nr,tag:m.tag,lt:m.lt,plan:m.plan,L:m.L,gek:m.gek,da:m.da,zahl:m.zahl}))}
 // Kaputte Einträge fallen einzeln weg; unlesbar = null, dann beginnt der Abschnitt leer und Reisende gehen einfach heim
+function okBst(b){return b&&G(b.id,1,M31)&&['weapon','shield','armor'].indexOf(b.kind)>=0&&typeof b.def==='string'&&G(b.gold,1,M31)?{id:b.id,kind:b.kind,def:b.def.slice(0,30),gold:b.gold}:undefined}      // MV8
 function ausStand(d){if(!d||d.format!==STAND||!G(d.nr,1,M31)||!G(d.tag,-1,M31)||!Array.isArray(d.L)||!Array.isArray(d.plan)||!Array.isArray(d.gek))return null;var m=neu();m.nr=d.nr;m.tag=d.tag;m.lt=G(d.lt,-M31,M31)?d.lt:-99;
  d.plan.slice(0,40).forEach(function(p){if(Array.isArray(p)&&G(p[0],0,M31)&&G(p[1],0,ARTEN.length-1))m.plan.push([p[0],p[1]])});
  d.L.slice(0,MAX_L).forEach(function(e){if(e&&G(e.nr,1,d.nr-1)&&G(e.k,0,32767)&&G(e.pid,1,M31)&&G(e.los,0,8191)&&G(e.p,0,3)&&ARTEN.indexOf(e.art)>=0&&G(e.an,0,M31)&&G(e.um,0,M31)&&G(e.ab,0,M31)&&G(e.auf,0,M31)&&G(e.ri,-1,M31)&&G(e.rk,0,M31)&&G(e.ep,0,M31)&&G(e.beutel,0,M31)&&G(e.gold,0,M31))
-  m.L.push({nr:e.nr,k:e.k,pid:e.pid,los:e.los,p:e.p,art:e.art,name:String(e.name||'?').slice(0,80),ort:String(e.ort||'?').slice(0,80),beruf:String(e.beruf||'').slice(0,40),haus:String(e.haus||'').slice(0,40),beutel:e.beutel,gold:e.gold,auf:e.auf,an:e.an,um:e.um,ab:e.ab,ri:e.ri,rk:e.rk,ep:e.ep})});
+  m.L.push({nr:e.nr,k:e.k,pid:e.pid,los:e.los,p:e.p,art:e.art,name:String(e.name||'?').slice(0,80),ort:String(e.ort||'?').slice(0,80),beruf:String(e.beruf||'').slice(0,40),haus:String(e.haus||'').slice(0,40),beutel:e.beutel,gold:e.gold,auf:e.auf,an:e.an,um:e.um,ab:e.ab,ri:e.ri,rk:e.rk,ep:e.ep,bst:okBst(e.bst)})});
  d.gek.slice(-MAX_GEK).forEach(function(e){if(Array.isArray(e)&&e.length===8&&G(e[0],0,32767)&&G(e[1],1,M31)&&G(e[2],0,M31)&&G(e[6],0,M31))m.gek.push([e[0],e[1],e[2],String(e[3]).slice(0,60),String(e[4]).slice(0,40),e[5]|0,e[6],String(e[7]||'').slice(0,80)])});
  if(d.da&&typeof d.da==='object')for(var k in d.da)if(/^\d+:\d+$/.test(k)&&G(d.da[k],0,M31))m.da[k]=d.da[k];if(d.zahl)for(var q in m.zahl)if(G(d.zahl[q],0,M31))m.zahl[q]=d.zahl[q];return m}
 
 var MR={ARTEN:ARTEN,neu:neu,laden:laden,setzeDaten:setzeDaten,vorab:vorab,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,ziel:ziel,meile:meile,reisen:reisen,besucher:besucher,marktBesucher:marktBesucher,amMarkt:amMarkt,
- gekauft:gekauft,an:person,artVon:artVon,lage:lage,fehde:fehde,haelt:haelt,nah:nah,ortVon:ortVon,standVon:standVon,aufenthalt:aufenthalt,abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v}};
+ gekauft:gekauft,an:person,wiederkommen:wiederkommen,reich:reich,artVon:artVon,lage:lage,fehde:fehde,haelt:haelt,nah:nah,ortVon:ortVon,standVon:standVon,aufenthalt:aufenthalt,abdruck:abdruck,stand:stand,ausStand:ausStand,daten:function(){return D},get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(NODE)module.exports=MR;else root.AT3MARKTREISE=MR;
 })(typeof self!=='undefined'?self:this);

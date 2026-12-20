@@ -17,6 +17,7 @@ var NODE=typeof module!=='undefined'&&module.exports,Q=root.location&&root.locat
 function mod(g,f){if(root[g])return root[g];if(NODE)return require('./'+f);if(!GEH[g]&&typeof root.importScripts==='function'){GEH[g]=1;try{root.importScripts(f+Q)}catch(e){}}return root[g]||null}
 function RS(){return root.AT3REISEN||(NODE?require('./reisen.js'):null)}      // nur, wenn die Reisen schon laufen
 function MR(){return mod('AT3MARKTREISE','marktreise.js')}
+function MGR(){return /[?&]mv8?=0\b/.test(Q)?null:mod('AT3MARKTGEREDE','marktgerede.js')}      // MV8: Bestellungen per Karren
 function LAG(){return mod('AT3LAGER','lagerhaus.js')}
 function STD(){return mod('AT3STAND','waffenstand.js')}
 function PERS(){return mod('AT3PERS','personen.js')}
@@ -122,7 +123,7 @@ function markt(z,w){var f=karre(z,w.nr),u=z.fu;if(!f||f.q!==w.q||f.st!==ZIEL)ret
  else{w.l.forEach(function(e){var i=-1;f.wu.forEach(function(x,j){if(x[0]===e[0])i=j});if(i<0||!(e[1]>0))return;var m=Math.min(e[1],f.wu[i][1]),k=m===e[1]?e[2]:Math.ceil(e[2]*m/e[1]),kasse=Math.max(0,z.bau.gold|0);
    if(k>kasse){var m2=Math.floor(m*kasse/k);k=m2?Math.ceil(k*m2/m):0;m=m2}if(!m)return;f.wu.splice(i,1);z.bau.gold-=k;g+=k;f.w.push([e[0],m,k,LAG().huebsch(e[0]).slice(0,40)]);u.zahl.ek+=m});f.gold-=g;u.zahl.aus+=g}
  if(g)z.bau.zaehler++;heimfahrt(z,f,f.k,Math.max(z.tick,f.an+(D?D.aufenthalt:0)))}
-function ankommen(z,f){f.an=z.tick;f.st=ZIEL;f.ri=-1;if(MR().haelt&&D&&MR().haelt(z,f.nk,f.k,tagVon(z))){f.gr=1;heimfahrt(z,f,f.k,z.tick)}z.fu.z++}
+function ankommen(z,f){f.an=z.tick;f.st=ZIEL;f.ri=-1;if(MR().haelt&&D&&MR().haelt(z,f.nk,f.k,tagVon(z))){f.gr=1;heimfahrt(z,f,f.k,z.tick)}else if(f.art==='bringen'&&MGR())MGR().liefern(z,f);z.fu.z++}      // MV8: Bestellungen nehmen zuerst, was ihnen zusteht
 // Daheim: Zieher frei, Karren leer räumen; erst dann ist er wieder zu haben
 function fertig(z,f){var u=z.fu;if(f.ids.length)heimHolen(z,f);if(!abladen(z,f)){if(!f.voll){f.voll=1;u.z++}return}
  u.f.splice(u.f.indexOf(f),1);u.zahl.heim++;u.log.unshift({tag:tagVon(z),karre:f.nr,art:f.art,ort:f.k,name:f.ort,gold:f.gold,grund:GRUND[f.gr],tot:f.tot});if(u.log.length>MAX_LOG)u.log.pop();u.z++}

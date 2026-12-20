@@ -65,6 +65,7 @@ function TOF(){if(root.AT3TOTENFANS)return root.AT3TOTENFANS;if(typeof module!==
 var TOF_ARTEN={totenSchale:1};
 var KPF_V=false;function KPF(){if(root.AT3KOEPFE)return root.AT3KOEPFE;if(typeof module!=='undefined'&&module.exports)return require('./koepfe.js');if(!KPF_V&&typeof root.importScripts==='function'){KPF_V=true;try{root.importScripts('koepfe.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3KOEPFE||null}      // MV13a: Köpfe aus der Arena (z.kpf), entstehen mit den Gladiatoren
 var KPF_ARTEN={kopfVerkauf:1};
+function MGR(){if(root.AT3MARKTGEREDE)return root.AT3MARKTGEREDE;if(typeof module!=='undefined'&&module.exports)return require('./marktgerede.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktgerede.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTGEREDE||null}      // MV8: Bestellungen und Ruf (z.mg)
 function FUH(){if(root.AT3FUHREN)return root.AT3FUHREN;if(typeof module!=='undefined'&&module.exports)return require('./fuhren.js');if(typeof root.importScripts==='function'){try{root.importScripts('fuhren.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3FUHREN||null}      // MV2: fünf Karren (z.fu), erst mit dem ersten Befehl fuhreLos
 var FUH_ARTEN={fuhreLos:1,fuhreZurueck:1,fuhreMarkt:1};
 var TBF_ARTEN={totenFreiwilliger:1};      // TH6: der Freiwillige aus dem Intro der Halle der Toten (totenbuch.js freiwilligerBefehl), genau einmal je Spielstand
@@ -154,6 +155,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.mr=null;                           // MV1: Reisende zum Markt am Ludus, erst mit der ersten Ware am Stand
  z.fu=null;                           // MV2: Fuhren, erst mit dem ersten Befehl fuhreLos
  z.kpf=null;                          // MV13a: Köpfe, erst mit den Gladiatoren
+ z.mg=null;                           // MV8: Bestellungen und Ruf, erst mit dem ersten Besucher
  z.tb=null;                           // TH0: Totenbuch, erst mit den Gladiatoren
  z.thd=null;                          // T6c: Tierhandel, erst mit dem ersten Befehl tierVerkauf/tierGeschenk/thAuto
  z.pbt=null;                          // SB1a: Parkbetrieb (Gäste, Eintritt, Buden), entsteht mit dem ersten fertigen Gebäude des Komplettbaus
@@ -264,6 +266,7 @@ function schritt(z,holen){
  if(z.wk&&z.tick%500===0&&SMI())SMI().schritt(z);   // WS2: einmal je Spielstunde, Tagesware einmal je Spieltag
  if(z.wv&&z.tick%500===0&&MRM())MRM().schritt(z);   // MV1: einmal je Spielstunde, wer bricht zum Markt auf, wer ist wieder daheim
  if(z.wv&&z.tick%500===0&&STD())STD().schritt(z);   // WK1: einmal je Spielstunde, fällige Kunden am Waffenstand
+ if(z.mr&&z.tick%500===0&&MGR())MGR().schritt(z);   // MV8: einmal je Spielstunde nach dem Stand: Bestellungen, Urteil und Ruf
  if(z.kpf&&z.mr&&z.tick%500===0&&KPF())KPF().schritt(z);   // MV13a: einmal je Spielstunde, wer am Markt ist, schaut auch nach den Köpfen
  if(z.gla&&z.kar&&ZUG())ZUG().schritt(z);          // T6b: Automatik der Zugtiere vor den Karren
  if(z.bau&&KAR())KAR().schritt(z,neuL);              // G6c: Karren nach dem Bau (sehen die Änderungen dieses Ticks)
@@ -315,6 +318,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.fu&&FUH())FUH().abdruck(z.fu,f);      // MV2
  if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
  if(z.kpf&&KPF())KPF().abdruck(z.kpf,f);      // MV13a
+ if(z.mg&&MGR())MGR().abdruck(z.mg,f);      // MV8
  if(z.thd)THD().abdruck(z.thd,f);      // T6c
  return('0000000'+(h>>>0).toString(16)).slice(-8)}
 
@@ -327,7 +331,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -368,6 +372,7 @@ function ausStand(d,version){
  if(d.wv&&d.gla&&STD())z.wv=STD().ausStand(d.wv);      // WK1: Ware am Stand (unlesbar: beginnt leer)
  if(d.mr&&d.gla&&MRM())z.mr=MRM().ausStand(d.mr);      // MV1: vor den Reisen (reisen.js braucht die Meile bis zum Tor); unlesbar: beginnt leer, wer unterwegs ist, kehrt heim
  if(d.fu&&d.gla)z.fu=FUH()?FUH().ausStand(d.fu):null;      // MV2: vor den Reisen wie MV1
+ if(d.mg&&d.mr)z.mg=MGR()?MGR().ausStand(d.mg):null;      // MV8: unlesbar: beginnt leer
  if(d.tb&&d.gla&&d.tb.f)TOF();if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt
  if(d.gla)z.kpf=KPF()?KPF().ausStand(d.kpf,z):d.kpf||null;      // MV13a: nach dem Totenbuch, aus dem alte Stände ihre Köpfe bekommen
  if(d.prk){z.prk=d.bau&&PRK()?PRK().ausStand(d.prk):null;if(!z.prk)return{fehler:'Parks'}}      // N18a
