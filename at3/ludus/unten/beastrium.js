@@ -1,7 +1,7 @@
 // WAS DIE DATEI TUT: Spielfeld 4.0, zweiter Teil (SPIELFELD2_FAHRPLAN.md, Schritt SL8): Beastrium unter Tage, self.L4BEAST. Karte 'beastrium' am Ort beastrium.
-// · Drei Gewölbe: oben die Treppe mit 4 großen Käfigen und einem kleinen, Mitte 4 mittlere und 4 kleine, unten 5 kleine und der Seitengang Gruft der Tiere.
+// · Drei Gewölbe: oben die Treppe mit 4 großen Käfigen und einem kleinen, Mitte Tafel, 4 mittlere und 3 kleine, unten 6 kleine und der Seitengang Gruft der Tiere.
 //   18 Käfige an festen Plätzen (Nummer in Kreide), Klassen und erlaubte Arten wie das Beastrium oben (tierschau-plaetze.js, Lage beastrium-vorn: groß Bär/Stier/Katze,
-//   mittel Katze/Hund, klein Hund), 4 + 4 + 10 = so viele, wie AT3 höchstens hält (12 aus dem Wildfang, 6 im Zwinger).
+//   mittel Katze/Hund, klein Hund; klein 96 breit, damit auch große Hunderassen samt Laufweg hineinpassen), 4 + 4 + 10 = so viele, wie AT3 höchstens hält (12 aus dem Wildfang, 6 im Zwinger).
 // · Belegung nur mit eigenen gefangenen Tieren (Regel 24: nur fangen, nie kaufen): Hunde aus dem Zwinger (AT3SPIEL.glad.zw = z.dwi.zw), Wildfang und Beastmaster
 //   (glaDaten wf = z.gla.wf.tiere), verteilt mit AT3TIERSCHAU.belegung (kleinster passender Käfig, feste Reihenfolge nach Kennung). Kampfbilanz, Seed und Leittier
 //   kommen aus der Frage 'tierschau', wenn der Park eine Tierschau hat, sonst Seed aus der Kennung.
@@ -21,7 +21,7 @@ var L4=root.L4,U=root.L4U,B=root.L4UBAU,D=root.document;if(!L4||!U||!B)return;
 if(/[?&]sl8=0(?![0-9])/.test(root.location&&root.location.search||''))return;
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]*([?#].*)?$/,''),V=(SKRIPT.match(/[?&]v=([^&#]+)/)||[])[1]||'';
 var ID='beastrium',MASS=L4.MASS,KW=1024,KH=920,FA=150,FB=480,FC=790,TX0=40,TW=64,hs=B.hs,P=B.P,HOLZ=P.holz,EISEN=P.eisen,KREIDE=P.kreide,SCHR='"AT3 Text",monospace',TX=null;
-var RP=1.25,BILDER=8,GEH=6;                                   // Tierbilder: Bildpunkte je Weltpunkt, Bilder je Streifen (0–5 gehen, 6 stehen, 7 liegen)
+var RP=1.15,BILDER=8,GEH=6;                                   // Tierbilder: Bildpunkte je Weltpunkt, Bilder je Streifen (0–5 gehen, 6 stehen, 7 liegen)
 var STROH=['#7c6c40','#6a5c38','#8a7848','#564a2c'];
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function T(k){return TX&&TX[k]!=null?TX[k]:k}
@@ -32,19 +32,19 @@ var M={fehler:null,bilder:0,bildMs:0,worker:false,takt:0,daten:0};
 
 // ══════ Käfigklassen (Maße in Figurenhöhen, Regel 9: klein 0,8, groß 1,7) und feste Plätze ══════
 // w, h, t = Breite, Höhe, Tiefe in Weltpunkten; zw, zh = Bildzelle eines Tiers in Weltpunkten (Anker unten Mitte)
-var KL={gross:{w:144,h:88,t:44,zw:96,zh:50,boden:30},mittel:{w:120,h:64,t:38,zw:106,zh:44,boden:24},klein:{w:64,h:42,t:30,zw:62,zh:38,boden:18}};
+var KL={gross:{w:144,h:88,t:44,zw:96,zh:50,boden:30},mittel:{w:120,h:64,t:38,zw:106,zh:44,boden:24},klein:{w:96,h:42,t:30,zw:72,zh:46,boden:18}};
 var ARTEN0={gross:['baer','stier','katze'],mittel:['katze','hund'],klein:['hund']};          // Rückfall, falls tierschau-plaetze.js fehlt (gleich wie beastrium-vorn)
-var PL=[['gross',272,FA],['gross',428,FA],['gross',584,FA],['gross',740,FA],['klein',908,FA],
- ['mittel',136,FB],['mittel',266,FB],['mittel',396,FB],['mittel',526,FB],['klein',676,FB],['klein',748,FB],['klein',820,FB],['klein',892,FB],
- ['klein',136,FC],['klein',208,FC],['klein',280,FC],['klein',352,FC],['klein',424,FC]];
+var PL=[['gross',264,FA],['gross',420,FA],['gross',576,FA],['gross',732,FA],['klein',904,FA],
+ ['mittel',136,FB],['mittel',266,FB],['mittel',396,FB],['mittel',526,FB],['klein',676,FB],['klein',780,FB],['klein',884,FB],
+ ['klein',136,FC],['klein',240,FC],['klein',344,FC],['klein',448,FC],['klein',552,FC],['klein',656,FC]];
 var KAEFIGE=PL.map(function(p,i){var k=KL[p[0]];return{id:'k'+(i+1),nr:i+1,klasse:p[0],x:p[1],fy:p[2],w:k.w,h:k.h,t:k.t,arten:ARTEN0[p[0]].slice()}});
 function artenAusPlaetzen(){var S=root.AT3TIERSCHAU_PLAETZE,L=S&&S['beastrium-vorn'];if(!L)return;var A={};
  L.kaefige.forEach(function(c){var a=A[c.klasse]||(A[c.klasse]=[]);c.arten.forEach(function(x){if(a.indexOf(x)<0)a.push(x)})});
  KAEFIGE.forEach(function(c){if(A[c.klasse])c.arten=A[c.klasse].slice()})}
-var GRUFT={x:520,w:480};
+var GRUFT={x:768,w:240},TAFEL={x:113,y:FB-74};
 
 // ══════ Grundriss ══════
-var G=B.grundriss({w:KW,h:KH,seed:88,hallen:[{x:16,y:FA,w:984,h:180},{x:112,y:FB,w:896,h:150},{x:112,y:FC,w:896,h:110}],gaenge:[
+var G=B.grundriss({w:KW,h:KH,seed:88,hallen:[{x:16,y:FA,w:1000,h:180},{x:112,y:FB,w:896,h:150},{x:112,y:FC,w:896,h:110}],gaenge:[
  {p:[[72,FA+36],[70,228],[300,232],[560,226],[820,232],[990,228]],b:58},
  {p:[[70,228],[60,330],[54,450],[58,566],[62,700],[70,850]],b:56},
  {p:[[58,566],[200,570],[480,566],[760,572],[1000,568]],b:56},
@@ -81,11 +81,11 @@ function namensbrett(g,n,w){R(g,0,0,w,11,HOLZ[2]);R(g,1,1,w-2,9,HOLZ[0]);R(g,2,-
 
 // ══════ Gruft der Tiere (Seitengang unten rechts): leere Nischen, Knochenhaufen, Tafel ══════
 function gruftWand(g){var w=GRUFT.w,H=120,i,j;                                         // Bild über der Wand der Halle C: x = GRUFT.x, y = FC−120 … FC
- for(j=0;j<2;j++)for(i=0;i<7;i++){var nx=12+i*66+(j?18:0),ny=24+j*44,nw=46,nh=26;if(nx+nw>w-8||(nx<192&&nx+nw>160)||(nx<392&&nx+nw>370))continue;   // Lücken für die Fackeln
+ for(j=0;j<2;j++)for(i=0;i<3;i++){var nx=16+i*74+(j?10:0),ny=30+j*44,nw=46,nh=26;if(nx+nw>w-8)continue;
   R(g,nx-3,ny-3,nw+6,nh+6,P.wfuge);R(g,nx-2,ny-2,nw+4,nh+4,'#6e604f');R(g,nx,ny,nw,nh,'#0e0b09');for(var a=0;a<5;a++)R(g,nx+a*10,ny-3-((a*7)%3),9,2,'#7a6a5a');
   R(g,nx+nw/2-9,ny+nh+4,18,7,'#8a8070');R(g,nx+nw/2-8,ny+nh+5,16,5,'#a59a86');
-  if(i===2&&j===1){g.font='5px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a3026';g.fillText(T('gruft.platz'),nx+nw/2,ny+nh+7.5,16)}}
- var tx=236,ty=8;R(g,tx,ty,110,15,HOLZ[2]);R(g,tx+1,ty+1,108,13,'#2b2b2a');R(g,tx+1,ty+1,108,1,HOLZ[1]);schrift(g,T('gruft.tafel'),tx+55,ty+8,8,KREIDE)}
+  if(i===1&&j===1){g.font='5px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#3a3026';g.fillText(T('gruft.platz'),nx+nw/2,ny+nh+7.5,16)}}
+ var tx=65,ty=6;R(g,tx,ty,110,15,HOLZ[2]);R(g,tx+1,ty+1,108,13,'#2b2b2a');R(g,tx+1,ty+1,108,1,HOLZ[1]);schrift(g,T('gruft.tafel'),tx+55,ty+8,8,KREIDE)}
 function knochen(g){var s=7,i;R(g,4,30,92,6,'rgba(0,0,0,.35)');                     // Haufen: 100 × 36, Fußlinie unten
  for(i=0;i<46;i++){var x=6+Math.floor(hs(i,1,s)*84),y=8+Math.floor(hs(i,2,s)*24)+Math.floor(Math.abs(x-48)/6),l=4+Math.floor(hs(i,3,s)*10),c=hs(i,4,s)<.5?'#d8ccb0':'#b9ac90';
   if(y>32)continue;R(g,x,y,l,2,c);R(g,x-1,y-1,2,3,c);R(g,x+l-1,y-1,2,3,c);R(g,x,y+2,l,1,'rgba(0,0,0,.25)')}
@@ -176,7 +176,7 @@ function neuBelegen(L){var Bz=belegung(L),alt=BELEG;BELEG={};OHNE=Bz.ohne;TIERE=
 var K=null,UHR=0,SICHT=null;
 var TEMPO={hund:24,katze:18,baer:14,stier:12},SCHRITT={hund:5,katze:7,baer:8,stier:9};
 function tierAn(t){var c=t.c,k=KL[c.klasse],z=hs(hh(t.id),1,c.nr);
- t.x=c.x+c.w*(.3+z*.4);t.fy=c.fy+Math.round(c.t*.55);t.face=z<.5?1:-1;t.st='lie';t.bis=UHR+2+z*6;t.weg=0;t.ziel=t.x;
+ var rd=k.zw*.5+3;t.x=c.w>2*rd?c.x+rd+z*(c.w-2*rd):c.x+c.w/2;t.fy=c.fy+Math.round(c.t*.55);t.face=z<.5?1:-1;t.st='lie';t.bis=UHR+2+z*6;t.weg=0;t.ziel=t.x;
  var bw=Math.round(k.zw/2)+2,bh=k.zh+2;
  t.leben=K.leben({id:'sl8-tier-'+c.id,rect:{x:Math.round(t.x-bw),y:t.fy-bh+3,w:bw*2,h:bh+2},ebene:'sortiert',fy:t.fy,fps:.05,male:function(g){tierMalen(g,t)}});
  bestellen(t)}
@@ -193,7 +193,7 @@ function takt(dt,ts){if(!K)return;UHR+=dt;M.takt++;hauptZeichnen();var V2=sichtb
   if(V2&&(c.x+c.w<V2[0]||c.x>V2[2]||c.fy+c.t<V2[1]||c.fy-c.h>V2[3]))continue;            // Käfig nicht im Bild: das Tier ruht ohne Rechnung
   var alt=bild(t),ax=t.x;
   if(t.st==='walk'){var v=(TEMPO[t.art]||16)*dt,d=t.ziel-t.x;if(Math.abs(d)<=v){t.x=t.ziel;t.st='stand';t.bis=UHR+1+hs(hh(t.id),3,Math.floor(UHR))*3}else{t.x+=d>0?v:-v;t.face=d>0?1:-1;t.weg+=v}}
-  else if(UHR>=t.bis){var r=hs(hh(t.id),5,Math.floor(UHR*3)),k=KL[c.klasse],rand=k.zw*.38+3,lo=c.x+rand,hi=c.x+c.w-rand;
+  else if(UHR>=t.bis){var r=hs(hh(t.id),5,Math.floor(UHR*3)),k=KL[c.klasse],rand=k.zw*.5+3,lo=c.x+rand,hi=c.x+c.w-rand;
    if(t.st==='lie'||r<.6){t.st='walk';t.ziel=hi>lo?lo+hs(hh(t.id),6,Math.floor(UHR*7))*(hi-lo):(lo+hi)/2;if(Math.abs(t.ziel-t.x)<8)t.ziel=t.x<(lo+hi)/2?hi:lo}
    else{t.st='lie';t.bis=UHR+6+r*10}}
   var L=t.leben;L.fps=t.st==='walk'?10:.05;
@@ -234,31 +234,31 @@ function namensbrettSetzen(c,t){if(!K)return;var id='sl8-brett-'+c.id;K.entferne
  K.bild({id:id,x:x,y:y-4,w:w,h:16,fy:c.fy+c.t+1,ebene:'sortiert',male:function(g){g.translate(0,4);namensbrett(g,t.name||artName(t),w)}})}
 function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN_KARTE=null;ARMIERT='';STREIFEN=[];EIGENE=[];WARTE=[];HAUPT=false;
  B.gehkarte(K,G,[{x:TX0+18,y:FA-58,w:28,h:66}]);K.wegnetz(NETZ);artenAusPlaetzen();
- B.gewoelbe(K,{id:'bs-wand-a',x:16,w:984,fy:FA,seed:41,treppe:{x:TX0,w:TW,hoehe:Math.round(MASS*1.55),stufen:9},fackeln:[262,896,986],schild:{x:116,text:T('spruch')},loecher:[24,990]});
- B.gewoelbe(K,{id:'bs-wand-b',x:112,w:896,fy:FB,seed:42,fackeln:[124,660,980],loecher:[120,1000]});
- B.gewoelbe(K,{id:'bs-wand-c',x:112,w:896,fy:FC,seed:43,fackeln:[504,GRUFT.x+176,GRUFT.x+380],kreide:[124],loecher:[120,996]});
+ B.gewoelbe(K,{id:'bs-wand-a',x:16,w:1000,fy:FA,seed:41,treppe:{x:TX0,w:TW,hoehe:Math.round(MASS*1.55),stufen:9},fackeln:[255,890],schild:{x:116,text:T('spruch')},loecher:[24,1006]});
+ B.gewoelbe(K,{id:'bs-wand-b',x:112,w:896,fy:FB,seed:42,fackeln:[660,994],loecher:[1000]});
+ B.gewoelbe(K,{id:'bs-wand-c',x:112,w:896,fy:FC,seed:43,fackeln:[760,1000],kreide:[124],loecher:[120,996]});
  KAEFIGE.forEach(function(c){var x=c.x,fy=c.fy;K.gehkarte.setze({x:x-L4.RAND-6,y:fy-8,w:c.w+2*L4.RAND+12,h:c.t+10},2);
   K.bild({id:'sl8-hinten-'+c.id,x:x,y:fy-c.h,w:c.w,h:c.h+2,fy:fy+1,ebene:'sortiert',fuss:{x:x,y:fy-2,w:c.w,h:3},male:function(g){hinten(g,c)}});
   K.bild({id:'sl8-vorn-'+c.id,x:x-2,y:fy-c.h,w:c.w+4,h:c.h+c.t+3,fy:fy+c.t,ebene:'sortiert',fuss:{x:x,y:fy+c.t-6,w:c.w,h:6},male:function(g){vorne(g,c)}});
   K.ort({id:c.id,name:fuell(T('kaefig.name'),{nr:c.nr}),sub:T('kaefig.'+c.klasse),rect:{x:x,y:fy-c.h,w:c.w,h:c.h+c.t},tuer:{x:x+c.w/2,y:fy+c.t+8},anker:{x:x+c.w/2,y:fy-c.h-6},platzhalter:false})});
- // Tafel: Kreidestriche „Keepers this month“ (oben rechts neben dem kleinen Käfig)
- K.bild({id:'sl8-tafel-bild',x:976,y:FA-74,w:22,h:30,fy:FA+1,ebene:'sortiert',male:function(g){R(g,0,0,22,30,HOLZ[2]);R(g,1,1,20,28,'#2b2b2a');R(g,0,0,22,1,HOLZ[1]);
+ // Tafel: Kreidestriche „Keepers this month“ (Mitte, links vor den mittleren Käfigen)
+ K.bild({id:'sl8-tafel-bild',x:TAFEL.x,y:TAFEL.y,w:22,h:30,fy:FB+1,ebene:'sortiert',male:function(g){R(g,0,0,22,30,HOLZ[2]);R(g,1,1,20,28,'#2b2b2a');R(g,0,0,22,1,HOLZ[1]);
   g.font='4px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle=KREIDE;g.fillText(T('tafel.kopf'),11,5,20);g.fillText(T('tafel.monat'),11,10,20);
   for(var q=0;q<3;q++){for(var l=0;l<4;l++)R(g,3+q*6+l,14,1,6,KREIDE);R(g,2+q*6,17,6,1,KREIDE)}for(var l2=0;l2<2;l2++)R(g,4+l2*2,23,1,5,KREIDE)}});
- K.ort({id:'sl8-tafel',name:T('tafel.name'),sub:T('tafel.sub'),rect:{x:974,y:FA-76,w:26,h:34},tuer:{x:987,y:FA+30},platzhalter:false});
+ K.ort({id:'sl8-tafel',name:T('tafel.name'),sub:T('tafel.sub'),rect:{x:TAFEL.x-2,y:TAFEL.y-2,w:26,h:34},tuer:{x:TAFEL.x+11,y:FB+40},platzhalter:false});
  // Gruft der Tiere
  K.bild({id:'sl8-gruft-wand',x:GRUFT.x,y:FC-120,w:GRUFT.w,h:120,fy:FC+1,ebene:'sortiert',male:gruftWand});
- K.bild({id:'sl8-knochen',x:780,y:FC+16,w:100,h:36,fy:FC+50,ebene:'sortiert',fuss:{x:784,y:FC+40,w:92,h:10},male:knochen});K.gehkarte.setze({x:780-L4.RAND-6,y:FC+30,w:100+2*L4.RAND+12,h:24},2);
- K.ort({id:'sl8-gruft',name:T('gruft.name'),sub:T('gruft.sub'),rect:{x:GRUFT.x,y:FC-110,w:GRUFT.w,h:110},tuer:{x:GRUFT.x+240,y:FC+50},platzhalter:false,flach:false});
- B.ratte(K,{id:'sl8-ratte-a',x0:30,x1:250,fy:FA+1,seed:9});B.ratte(K,{id:'sl8-ratte-c',x0:540,x1:990,fy:FC+1,seed:4,periode:17});
+ K.bild({id:'sl8-knochen',x:840,y:FC+16,w:100,h:36,fy:FC+50,ebene:'sortiert',fuss:{x:844,y:FC+40,w:92,h:10},male:knochen});K.gehkarte.setze({x:840-L4.RAND-6,y:FC+30,w:100+2*L4.RAND+12,h:24},2);
+ K.ort({id:'sl8-gruft',name:T('gruft.name'),sub:T('gruft.sub'),rect:{x:GRUFT.x,y:FC-110,w:GRUFT.w,h:110},tuer:{x:GRUFT.x+40,y:FC+56},platzhalter:false,flach:false});
+ B.ratte(K,{id:'sl8-ratte-a',x0:30,x1:250,fy:FA+1,seed:9});B.ratte(K,{id:'sl8-ratte-c',x0:770,x1:1000,fy:FC+1,seed:4,periode:17});
  U.takt(takt);
  if(PROBE)neuBelegen(PROBE.slice());else{neuBelegen([]);LETZT_DATEN=0;holen()}}
 function frei(){GEN++;for(var i=0;i<STREIFEN.length;i++){var b=STREIFEN[i];if(b&&b.close)try{b.close()}catch(x){}}STREIFEN=[];WARTE=[];AUFTRAG={};LAUF=0;
  TIERE.forEach(function(t){t.streifen=null;t.bestellt=0;t.leben=null});TIERE=[];BELEG={};K=null;if(WK){try{WK.terminate()}catch(x){}WK=null}}
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id===ID)frei()});
 
-function bodenMaler(){var platten=B.bodenMaler(G,{pfuetzen:[[470,300,8],[320,600,7],[860,612,9],[640,872,6]],licht:[[262,FA+18,44],[896,FA+18,40],[660,FB+18,40],[980,FB+18,34],[504,FC+18,40],[696,FC+18,40],[900,FC+18,40]],
-  stufen:{x:TX0,w:TW,y:FA,n:3},knochen:[[760,880],[600,620],[180,320]]});
+function bodenMaler(){var platten=B.bodenMaler(G,{pfuetzen:[[470,300,8],[320,600,7],[860,612,9],[640,872,6]],licht:[[255,FA+18,44],[890,FA+18,40],[660,FB+18,40],[994,FB+18,34],[760,FC+18,40],[1000,FC+18,34]],
+  stufen:{x:TX0,w:TW,y:FA,n:3},knochen:[[980,884],[600,620],[180,320]]});
  return function(g,x,y,w,h){platten(g,x,y,w,h);KAEFIGE.forEach(function(c){var k=KL[c.klasse];if(c.fy+c.t<y||c.fy>y+h||c.x>x+w||c.x+c.w<x)return;var s=c.nr*7,i;   // Stroh im Käfig, festgetreten
   R(g,c.x,c.fy,c.w,c.t,'rgba(40,30,18,.55)');for(i=0;i<k.boden*c.w/28;i++){var sx=c.x+Math.floor(hs(i,1,s)*(c.w-4)),sy=c.fy+Math.floor(hs(i,2,s)*(c.t-2));R(g,sx,sy,3+(i%4),1,STROH[i&3])}
   for(i=0;i<3;i++)R(g,c.x+4+Math.floor(hs(i,3,s)*(c.w-12)),c.fy+4+Math.floor(hs(i,4,s)*(c.t-8)),4,2,'rgba(0,0,0,.35)');
@@ -269,7 +269,7 @@ function karteAn(){artenAusPlaetzen();KARTE=U.karte({id:ID,ort:'beastrium',name:
 // Tierschau-Dateien (nur gelesen): Klassen der Käfige und die Belegungsregel. Ohne sie gelten die gleichen Werte von hier.
 function tsLaden(){var lade=function(n,g){return new Promise(function(ok){if(root[g])return ok();var s=D.createElement('script');s.src=BASIS+'../../'+n+(V?'?v='+V:'');s.onload=ok;s.onerror=ok;D.head.appendChild(s)})};
  return lade('tierschau-plaetze.js','AT3TIERSCHAU_PLAETZE').then(function(){return lade('tierschau.js','AT3TIERSCHAU')})}
-root.L4BEAST={KAEFIGE:KAEFIGE,KL:KL,G:G,NETZ:NETZ,mess:M,belegung:belegung,sorteVon:sorteVon,
+root.L4BEAST={KAEFIGE:KAEFIGE,TAFEL:TAFEL,GRUFT:GRUFT,KL:KL,G:G,NETZ:NETZ,mess:M,belegung:belegung,sorteVon:sorteVon,
  probe:function(L){PROBE=L?L.map(function(t,i){return Object.assign({id:'probe-'+i,name:'Sample '+(i+1),stufe:2,preis:40,quelle:'fang',seed:hh('p'+i)},t)}):null;if(PROBE)PROBE.forEach(function(t){t.sorte=t.sorte||sorteVon(t);if(t.weib==null)t.weib=t.art==='katze'?1:0});if(K)neuBelegen(PROBE?PROBE.slice():[]);return PROBE},
  tiere:function(){return TIERE.map(function(t){return{id:t.id,art:t.art,name:t.name,kaefig:t.c.nr,x:t.x,fy:t.fy,st:t.st,bild:!!t.streifen,fehler:!!t.bildFehler}})},ohne:function(){return OHNE.slice()},
  zustand:function(t){var x=TIERE.filter(function(q){return q.id===t})[0];return x},
