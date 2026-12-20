@@ -9,6 +9,7 @@
 //    (Zufall fest aus Welt-Seed, Tag, Falle und Art: gleicher Stand = gleicher Fang). Tier verlässt die Welt über tiere.js (tierWeg: 1 erlegt, 2 gefangen) und
 //    wächst dort nach `nachwachsen` Spieltagen nach.
 // 2) Hauptkern: Fallenbrett an der Zwingerkarte (Bestand im Gebiet, Fallen stellen und heben, Automatik, Schonung, gefangene Tiere verkaufen, Bericht).
+// MV7a: alle 20 Rinderrassen aus stier.js kommen lebend (kaefigT6b), wohnen im Beastrium oder im Stall (ochsenstall.js); wer eine Fuhre zieht, wird nicht verkauft.
 // Kosten (Regel 14): Gebiet fest 3 × 3 Kartenstücke um den Zwinger, unabhängig von der Weltgröße. Kartenstücke aus dem Fenster des Weltstroms, sonst einmal aus der
 // Erde gerechnet und gemerkt (höchstens 9, eins je 20 Ticks vorgewärmt); Bestand zählen = entstehen() der 9 Stücke, nur einmal je Spieltag und auf Nachfrage.
 // Kerne: Weltkern (Regel 13), Hauptkern nur Anzeige. Nichts wird bewegt (Tiere bewegen sich nur im Sichtbereich, T2), nichts gezeichnet (Fallen ohne Bild).
@@ -107,7 +108,9 @@ function schritt(z){var a=z.gla;if(AUS||!a||!a.platz||!a.zg)return;var W=F(a);
 function befehl(z,art,w){var a=z.gla;if(AUS||!a||!a.platz)return;var W=F(a),A=arten();
  if(art==='wfAuto'){W.auto=w.auto;W.schon=w.schon;a.zaehler++;return}
  if(art==='wfVerkauf'){var i=-1;for(var j=0;j<W.tiere.length;j++)if(W.tiere[j].id===w.id)i=j;
-  if(i<0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'gone'});return}var t=W.tiere[i],p=preis(t,A);W.tiere.splice(i,1);gold(z).gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1;W.verkauft++;
+  if(i<0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'gone'});return}var t=W.tiere[i],p=preis(t,A),ost=z.ost&&z.ost.t;
+  if(ost&&ost[t.id]&&ost[t.id].k>0){log(a,W,{tag:tagVon(z),vk:1,ok:0,grund:'away',name:t.name});return}      // MV7a: zieht gerade eine Fuhre
+  W.tiere.splice(i,1);if(ost)delete ost[t.id];gold(z).gold+=p;z.bau.zaehler=(z.bau.zaehler|0)+1;W.verkauft++;
   log(a,W,{tag:tagVon(z),vk:1,ok:1,name:t.name,art:t.wa,preis:p});return}
  if(art==='wfFalle'){var m={tag:tagVon(z),falle:1,art:w.art,ok:0};
   if(!a.zg){m.grund='no_kennels';log(a,W,m);return}if(!A[w.art]){m.grund='gone';log(a,W,m);return}
@@ -131,14 +134,15 @@ function daten(z){var a=z.gla;if(AUS||!a||!a.platz)return null;var W=a.wf||neu()
   L.push({art:i,id:s.id,name:s.name,gruppe:s.gruppe,n:T.length,leit:T.filter(function(t){return t.leit}).length,kaefig:kaefigArt(s),lebend:!!kaefigArt(s),schon:T.length<d.schon,
    chance:T.length?Math.round(T.reduce(function(q,t){return q+chance(s,t)},0)/T.length):0,falle:W.fallen.indexOf(i)>=0,beute:s.beute})});
  return JSON.parse(JSON.stringify({tag:tagVon(z),zwinger:!!a.zg,gebiet:gebiet(a).length,fehlt:B.fehlt,arten:L,fallen:W.fallen,auto:W.auto,schon:W.schon,
-  tiere:W.tiere.map(function(t){return{id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:preis(t,A),tag:t.tag}}),
+  tiere:W.tiere.map(function(t){var o=z.ost&&z.ost.t[t.id],q=A[t.wa]&&A[t.wa].quelle,e={id:t.id,art:t.art,wa:t.wa,waName:A[t.wa]?A[t.wa].name:'?',name:t.name,stufe:t.stufe,preis:preis(t,A),tag:t.tag};
+   if(q&&q.datei==='stier.js'){e.rasse=q.rasse;if(o&&o.f)e.form='ox'}if(o&&o.k)e.wo='road';else if(o&&o.o===1)e.wo='stall';return e}),      // MV7a: Rasse, Form und Wohnort der Rinder
   log:W.log.map(function(m){var o=Object.assign({},m);o.artName=A[m.art]?A[m.art].name:'';return o}),gold:z.bau?z.bau.gold:0,falle:d.falle,max:d.maxGefangen,schonMin:d.schon,n:W.n,verkauft:W.verkauft}))}
 
 // ── 2) Hauptkern: Fallenbrett an der Zwingerkarte ──
 var UI={T:null,L:null,D:null,arm:''};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
 function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/wildfang-en.json').then(function(d){UI.T=d.texte;return true},function(x){UI.L=null;throw x})}
-function zeile(m){var a=m.artName||'?';if(m.vk)return m.ok?tx('wf.log.verkauft',{name:m.name,preis:m.preis}):tx('wf.log.gone');
+function zeile(m){var a=m.artName||'?';if(m.vk)return m.ok?tx('wf.log.verkauft',{name:m.name,preis:m.preis}):tx(m.grund==='away'?'wf.log.away':'wf.log.gone',{name:m.name||'?'});
  if(m.falle)return tx('wf.grund.'+m.grund,{art:a});
  if(!m.ok)return tx('wf.log.'+m.grund,{art:a,n:m.n|0,c:m.c|0});
  if(m.lebend)return tx('wf.log.lebend',{art:a,name:m.name});

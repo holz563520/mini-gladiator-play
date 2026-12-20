@@ -29,6 +29,8 @@ function TI(){if(root.AT3TIERE)return root.AT3TIERE;if(typeof module!=='undefine
 // Gefangene: die Liste des Wildfangs (gespeichert, z.gla.wf.tiere); z.tsc.tiere zeigt im Lauf auf dieselbe Liste
 function liste(z){if(!z)return null;var w=z.gla&&z.gla.wf;if(w&&Array.isArray(w.tiere))return w.tiere;return z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:null}
 function rind(t){return !!t&&t.art==='stier'&&t.gefangen===1}
+// MV7a: Rinder im Stall (ochsenstall.js, z.ost) ziehen die Fuhren am Markt; wer dort wohnt oder unterwegs ist, kommt nicht ins Park-Joch
+function weg(z,t){var o=z&&z.ost&&z.ost.t[t.id];return !!o&&(o.o===1||o.k>0)}
 function art(t){var T=TI(),A=T?T.D().arten:null;return A&&A[t.wa]||null}
 // Werte fest aus Seed und Art (der Wildfang merkt sich nur Seed und Stufe)
 var WI={kraft:0,tempo:1,ausdauer:2,wild:3};      // Reihenfolge der Werte in tiere.js (D().arten[i].werte)
@@ -46,9 +48,9 @@ function besser(a,b){return prozent(b)-prozent(a)||(a.id<b.id?-1:a.id>b.id?1:0)}
 function einteilen(z){var L=liste(z);if(!L||!L.length)return false;var g=z.kar,K={},beleg={},ch=false,i;
  if(g)for(i=0;i<g.k.length;i++)K[g.k[i].id]=g.k[i];
  L.forEach(function(t){if(t.joch==null)return;
-  if(!(t.joch===-1||ganz(t.joch,1,M31))||(t.joch>0&&(!rind(t)||!K[t.joch]||beleg[t.joch]))){delete t.joch;delete t.jh;ch=true;return}
+  if(!(t.joch===-1||ganz(t.joch,1,M31))||(t.joch>0&&(!rind(t)||weg(z,t)||!K[t.joch]||beleg[t.joch]))){delete t.joch;delete t.jh;ch=true;return}
   if(t.joch>0)beleg[t.joch]=t});
- if(g&&g.k.length){var frei=L.filter(function(t){return rind(t)&&t.joch==null}).sort(besser),
+ if(g&&g.k.length){var frei=L.filter(function(t){return rind(t)&&!weg(z,t)&&t.joch==null}).sort(besser),
    leer=g.k.filter(function(c){return !beleg[c.id]}).sort(function(a,b){return arbeit(b)-arbeit(a)||a.id-b.id});
   for(i=0;i<frei.length&&i<leer.length;i++){frei[i].joch=leer[i].id;delete frei[i].jh;beleg[leer[i].id]=frei[i];ch=true}
   for(;i<frei.length;i++){var t=frei[i],schw=null;
@@ -59,6 +61,7 @@ function schritt(z){if(AUS||!z||z.tick%D().pruef!==0)return;einteilen(z)}
 var ARTEN={zugtier:function(w){return !AUS&&!!w&&txt(w.id,40)&&!!w.id&&(w.an===0||w.an===1)&&(w.kid==null||ganz(w.kid,1,M31))}};
 function befehl(z,art,w){if(AUS||art!=='zugtier')return;var L=liste(z);if(!L)return;var t=null,i;for(i=0;i<L.length;i++)if(L[i].id===w.id)t=L[i];if(!rind(t))return;
  if(w.an===0){t.joch=-1;delete t.jh;if(z.gla)z.gla.zaehler=(z.gla.zaehler|0)+1;return}
+ if(weg(z,t))return;      // MV7a: im Stall oder unterwegs
  var g=z.kar,ziel=null;if(t.joch===-1)delete t.joch;
  if(g&&g.k.length){var beleg={};L.forEach(function(u){if(u!==t&&u.joch>0)beleg[u.joch]=u});
   if(w.kid!=null){for(i=0;i<g.k.length;i++)if(g.k[i].id===w.kid)ziel=g.k[i]}

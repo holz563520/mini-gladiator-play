@@ -8,7 +8,9 @@
   "wolf":        {"gehen": 1.0, "rennen": 5.5, "radius": 10, "flucht": 5,   "flieht": ["mensch","baer","loewe"], "jagt": ["reh","hase"], "jagdWeite": 10, "jagdDauer": 14, "jagdLust": 3, "anteil": [0,4,2,4], "bild": {}},
   "baer":        {"gehen": 0.6, "rennen": 3.5, "radius": 8,  "flucht": 0,   "flieht": [], "jagt": [], "anteil": [3,4,1,3], "bild": {}},
   "hund":        {"gehen": 0.9, "rennen": 5.0, "radius": 8,  "flucht": 2.5, "flieht": ["mensch","wolf","baer","loewe"], "jagt": ["hase"], "jagdWeite": 8, "jagdDauer": 10, "jagdLust": 2, "anteil": [0,5,3,3], "bild": {}},
-  "loewe":       {"gehen": 0.7, "rennen": 6.0, "radius": 10, "flucht": 3,   "flieht": ["mensch"], "jagt": ["hase","wildschwein","reh"], "jagdWeite": 12, "jagdDauer": 12, "jagdLust": 2, "anteil": [0,3,2,6], "bild": {}}
+  "loewe":       {"gehen": 0.7, "rennen": 6.0, "radius": 10, "flucht": 3,   "flieht": ["mensch"], "jagt": ["hase","wildschwein","reh"], "jagdWeite": 12, "jagdDauer": 12, "jagdLust": 2, "anteil": [0,3,2,6], "bild": {}},
+  "ungarnrind": {"gehen":0.5,"rennen":3.8,"radius":6,"flucht":2.5,"flieht":["mensch","wolf","baer"],"jagt":[],"anteil":[6,2,2,3],"bild":{"ersatz":"Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"}},
+  "maremmana": {"gehen":0.5,"rennen":3.7,"radius":6,"flucht":2.5,"flieht":["mensch","wolf","baer"],"jagt":[],"anteil":[6,2,2,3],"bild":{"ersatz":"Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"}}
  },
  "probe": {
   "info": "Nur für die Tierprobe (?nosave&tierprobe=N): Arten ohne Wildvorkommen, um die Weltgrafik aus ST6 mit Gehen, Grasen und Liegen zu zeigen.",

@@ -37,6 +37,7 @@
     "wf.log.none": "{art}: trap empty, nothing came by but a philosophical hedgehog.",
     "wf.log.escaped": "{art}: chewed through the rope and left a rude impression.",
     "wf.log.full": "{art}: caught, then let go again. No free cage.",
+    "wf.log.away": "{name} is out pulling a cart. Sell him when he is back, if he comes back.",
     "wf.log.gone": "Nothing to report. Snare insists that is a report.",
     "wf.log.lebend": "{art} caught alive. Snare calls it {name}. It calls Snare nothing printable.",
     "wf.log.beute": "{art} died in the trap: {fleisch} meat to the stores, {gold} gold for the rest.",

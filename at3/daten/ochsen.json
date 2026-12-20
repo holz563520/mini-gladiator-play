@@ -1,0 +1,2481 @@
+{
+ "format": "at3-ochsen",
+ "quelle": "tools/mv7a-ochsen.cjs aus dist/stier.js und dist/stier-zug.js (ST19), nicht von Hand ändern",
+ "hinweis": "MV7a (20.12.2026): Werte aller 20 Rassen je Stier (bull) und Ochse (ox). paar = zwei gleiche Tiere, voller Karren 1000 kg; einzeln = ein Tier, 500 kg; beides Feldweg 3 %, Arbeitstag 8 h. fertig = eingearbeitet (Sollwerte), frisch = gerade gefangen (alle Werte 20 darunter). km = Tagesstrecke, bock = Bocken je Stunde, F = Dauerzug in N, Fmax = Anziehkraft, heu = kg Heu je Tier und Arbeitstag. riese = steht im Pferch statt in einer Box. mittel = Mittel eines eingearbeiteten Ochsen allein über alle Rassen (Bezug für die Fuhren).",
+ "teststrecke": {
+  "ladung": 1000,
+  "boden": "feldweg",
+  "steigung": 3
+ },
+ "riese": {
+  "kg": 1200,
+  "cm": 185
+ },
+ "mittel": {
+  "km": 11.1,
+  "F": 988.1,
+  "heu": 18.7
+ },
+ "rassen": [
+  {
+   "id": "camargue",
+   "name": "Camargue Bull",
+   "gruppe": "Fighting Cattle",
+   "kg": 400,
+   "cm": 130,
+   "horn": 60,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 64.5,
+    "zugSoll": 51,
+    "werte": {
+     "kraft": 50,
+     "horn": 68,
+     "ramm": 55,
+     "tempo": 78,
+     "ausdauer": 62,
+     "zaeh": 55,
+     "wild": 80,
+     "mut": 78,
+     "zug": 46,
+     "folg": 22,
+     "tritt": 75,
+     "genug": 80
+    },
+    "paar": {
+     "fertig": {
+      "km": 4,
+      "bock": 9.07,
+      "F": 866,
+      "Fmax": 3552,
+      "heu": 9.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 1.6,
+      "bock": 14.35,
+      "F": 680,
+      "Fmax": 2515,
+      "heu": 12.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 2.7,
+      "bock": 9.93,
+      "F": 401,
+      "Fmax": 1644,
+      "heu": 10.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 0.9,
+      "bock": 15.52,
+      "F": 315,
+      "Fmax": 1164,
+      "heu": 12,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 56.3,
+    "zugSoll": 59.1,
+    "werte": {
+     "kraft": 35,
+     "horn": 63,
+     "ramm": 55,
+     "tempo": 73,
+     "ausdauer": 72,
+     "zaeh": 55,
+     "wild": 55,
+     "mut": 63,
+     "zug": 41,
+     "folg": 52,
+     "tritt": 75,
+     "genug": 80
+    },
+    "paar": {
+     "fertig": {
+      "km": 5.4,
+      "bock": 4.55,
+      "F": 786,
+      "Fmax": 2829,
+      "heu": 10.3,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 1.8,
+      "bock": 8.81,
+      "F": 599,
+      "Fmax": 1918,
+      "heu": 12.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 3.5,
+      "bock": 5.01,
+      "F": 364,
+      "Fmax": 1310,
+      "heu": 10.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 1.1,
+      "bock": 8.97,
+      "F": 277,
+      "Fmax": 888,
+      "heu": 12,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "kangayam",
+   "name": "Kangayam Bull",
+   "gruppe": "Fighting Cattle",
+   "kg": 520,
+   "cm": 140,
+   "horn": 55,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 66.4,
+    "zugSoll": 66.1,
+    "werte": {
+     "kraft": 58,
+     "horn": 66,
+     "ramm": 60,
+     "tempo": 74,
+     "ausdauer": 72,
+     "zaeh": 62,
+     "wild": 74,
+     "mut": 76,
+     "zug": 72,
+     "folg": 46,
+     "tritt": 70,
+     "genug": 78
+    },
+    "paar": {
+     "fertig": {
+      "km": 9.5,
+      "bock": 4.56,
+      "F": 1362,
+      "Fmax": 5420,
+      "heu": 11.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.9,
+      "bock": 7.88,
+      "F": 1119,
+      "Fmax": 4008,
+      "heu": 14.3,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 7.5,
+      "bock": 4.88,
+      "F": 631,
+      "Fmax": 2509,
+      "heu": 12.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.5,
+      "bock": 8.53,
+      "F": 518,
+      "Fmax": 1855,
+      "heu": 15.2,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 3,
+    "soll": 58.2,
+    "zugSoll": 74.2,
+    "werte": {
+     "kraft": 43,
+     "horn": 61,
+     "ramm": 60,
+     "tempo": 69,
+     "ausdauer": 82,
+     "zaeh": 62,
+     "wild": 49,
+     "mut": 61,
+     "zug": 67,
+     "folg": 76,
+     "tritt": 70,
+     "genug": 78
+    },
+    "paar": {
+     "fertig": {
+      "km": 14,
+      "bock": 1.38,
+      "F": 1257,
+      "Fmax": 4375,
+      "heu": 11.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.7,
+      "bock": 3.74,
+      "F": 1015,
+      "Fmax": 3126,
+      "heu": 14.7,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 11.1,
+      "bock": 1.49,
+      "F": 582,
+      "Fmax": 2026,
+      "heu": 12.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.7,
+      "bock": 4.07,
+      "F": 470,
+      "Fmax": 1447,
+      "heu": 15.8,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "lidia",
+   "name": "Spanish Fighting Bull",
+   "gruppe": "Fighting Cattle",
+   "kg": 550,
+   "cm": 135,
+   "horn": 70,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 3,
+    "yokes": 1,
+    "soll": 77.6,
+    "zugSoll": 43.6,
+    "werte": {
+     "kraft": 62,
+     "horn": 86,
+     "ramm": 74,
+     "tempo": 76,
+     "ausdauer": 50,
+     "zaeh": 68,
+     "wild": 95,
+     "mut": 96,
+     "zug": 55,
+     "folg": 8,
+     "tritt": 60,
+     "genug": 60
+    },
+    "paar": {
+     "fertig": {
+      "km": 5.2,
+      "bock": 10.32,
+      "F": 1320,
+      "Fmax": 5810,
+      "heu": 14.2,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3,
+      "bock": 12.55,
+      "F": 1064,
+      "Fmax": 4256,
+      "heu": 17.2,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 4,
+      "bock": 11.08,
+      "F": 611,
+      "Fmax": 2690,
+      "heu": 15,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 2.1,
+      "bock": 13.62,
+      "F": 493,
+      "Fmax": 1970,
+      "heu": 18.5,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 69.4,
+    "zugSoll": 51.7,
+    "werte": {
+     "kraft": 47,
+     "horn": 81,
+     "ramm": 74,
+     "tempo": 71,
+     "ausdauer": 60,
+     "zaeh": 68,
+     "wild": 70,
+     "mut": 81,
+     "zug": 50,
+     "folg": 38,
+     "tritt": 60,
+     "genug": 60
+    },
+    "paar": {
+     "fertig": {
+      "km": 7,
+      "bock": 5.88,
+      "F": 1210,
+      "Fmax": 4718,
+      "heu": 14.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.1,
+      "bock": 9.87,
+      "F": 953,
+      "Fmax": 3337,
+      "heu": 17.9,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 5.2,
+      "bock": 6.33,
+      "F": 560,
+      "Fmax": 2184,
+      "heu": 15.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 2.1,
+      "bock": 10.77,
+      "F": 441,
+      "Fmax": 1545,
+      "heu": 18.7,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "hungrey",
+   "name": "Hungarian Grey",
+   "gruppe": "Draft Cattle",
+   "kg": 850,
+   "cm": 150,
+   "horn": 140,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 3,
+    "soll": 65.3,
+    "zugSoll": 70.2,
+    "werte": {
+     "kraft": 74,
+     "horn": 70,
+     "ramm": 68,
+     "tempo": 55,
+     "ausdauer": 74,
+     "zaeh": 70,
+     "wild": 50,
+     "mut": 58,
+     "zug": 78,
+     "folg": 52,
+     "tritt": 70,
+     "genug": 82
+    },
+    "paar": {
+     "fertig": {
+      "km": 14.3,
+      "bock": 3.4,
+      "F": 2417,
+      "Fmax": 8460,
+      "heu": 16.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 8,
+      "bock": 6.03,
+      "F": 2021,
+      "Fmax": 6265,
+      "heu": 20.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 11.8,
+      "bock": 3.56,
+      "F": 1119,
+      "Fmax": 3917,
+      "heu": 17.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.7,
+      "bock": 6.37,
+      "F": 936,
+      "Fmax": 2900,
+      "heu": 21.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 4,
+    "soll": 57.2,
+    "zugSoll": 78.3,
+    "werte": {
+     "kraft": 59,
+     "horn": 65,
+     "ramm": 68,
+     "tempo": 50,
+     "ausdauer": 84,
+     "zaeh": 70,
+     "wild": 25,
+     "mut": 43,
+     "zug": 73,
+     "folg": 82,
+     "tritt": 70,
+     "genug": 82
+    },
+    "paar": {
+     "fertig": {
+      "km": 21.1,
+      "bock": 0.79,
+      "F": 2246,
+      "Fmax": 6738,
+      "heu": 17.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 11.4,
+      "bock": 2.58,
+      "F": 1850,
+      "Fmax": 4809,
+      "heu": 20.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 17.6,
+      "bock": 0.83,
+      "F": 1040,
+      "Fmax": 3119,
+      "heu": 17.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 9.6,
+      "bock": 2.73,
+      "F": 856,
+      "Fmax": 2227,
+      "heu": 21.6,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "maremmana",
+   "name": "Maremmana",
+   "gruppe": "Draft Cattle",
+   "kg": 900,
+   "cm": 152,
+   "horn": 130,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 3,
+    "soll": 68,
+    "zugSoll": 73.8,
+    "werte": {
+     "kraft": 76,
+     "horn": 72,
+     "ramm": 70,
+     "tempo": 52,
+     "ausdauer": 78,
+     "zaeh": 74,
+     "wild": 55,
+     "mut": 62,
+     "zug": 84,
+     "folg": 52,
+     "tritt": 78,
+     "genug": 80
+    },
+    "paar": {
+     "fertig": {
+      "km": 14.7,
+      "bock": 3.34,
+      "F": 2655,
+      "Fmax": 9557,
+      "heu": 17.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 8.4,
+      "bock": 5.89,
+      "F": 2235,
+      "Fmax": 7152,
+      "heu": 21.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 13.5,
+      "bock": 3.48,
+      "F": 1229,
+      "Fmax": 4424,
+      "heu": 18.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.3,
+      "bock": 6.19,
+      "F": 1035,
+      "Fmax": 3311,
+      "heu": 22.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 4,
+    "soll": 59.8,
+    "zugSoll": 81.9,
+    "werte": {
+     "kraft": 61,
+     "horn": 67,
+     "ramm": 70,
+     "tempo": 47,
+     "ausdauer": 88,
+     "zaeh": 74,
+     "wild": 30,
+     "mut": 47,
+     "zug": 79,
+     "folg": 82,
+     "tritt": 78,
+     "genug": 80
+    },
+    "paar": {
+     "fertig": {
+      "km": 21.6,
+      "bock": 0.78,
+      "F": 2473,
+      "Fmax": 7668,
+      "heu": 18,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 12.1,
+      "bock": 2.51,
+      "F": 2054,
+      "Fmax": 5546,
+      "heu": 21.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 20,
+      "bock": 0.81,
+      "F": 1145,
+      "Fmax": 3550,
+      "heu": 18.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 10.5,
+      "bock": 2.65,
+      "F": 951,
+      "Fmax": 2567,
+      "heu": 22.5,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "chianina",
+   "name": "Chianina",
+   "gruppe": "Draft Cattle",
+   "kg": 1200,
+   "cm": 175,
+   "horn": 50,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 1,
+   "bull": {
+    "skulls": 3,
+    "yokes": 3,
+    "soll": 62.9,
+    "zugSoll": 71.4,
+    "werte": {
+     "kraft": 88,
+     "horn": 45,
+     "ramm": 80,
+     "tempo": 50,
+     "ausdauer": 70,
+     "zaeh": 76,
+     "wild": 38,
+     "mut": 50,
+     "zug": 95,
+     "folg": 58,
+     "tritt": 60,
+     "genug": 50
+    },
+    "paar": {
+     "fertig": {
+      "km": 16.9,
+      "bock": 2.61,
+      "F": 3857,
+      "Fmax": 12575,
+      "heu": 27.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 11.2,
+      "bock": 4.86,
+      "F": 3298,
+      "Fmax": 9432,
+      "heu": 32.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 16.1,
+      "bock": 2.7,
+      "F": 1786,
+      "Fmax": 5822,
+      "heu": 28.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 9.4,
+      "bock": 5.04,
+      "F": 1527,
+      "Fmax": 4367,
+      "heu": 33.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 5,
+    "soll": 54.7,
+    "zugSoll": 79.5,
+    "werte": {
+     "kraft": 73,
+     "horn": 40,
+     "ramm": 80,
+     "tempo": 45,
+     "ausdauer": 80,
+     "zaeh": 76,
+     "wild": 13,
+     "mut": 35,
+     "zug": 90,
+     "folg": 88,
+     "tritt": 60,
+     "genug": 50
+    },
+    "paar": {
+     "fertig": {
+      "km": 24.7,
+      "bock": 0.4,
+      "F": 3616,
+      "Fmax": 9980,
+      "heu": 28.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 16.3,
+      "bock": 1.83,
+      "F": 3056,
+      "Fmax": 7702,
+      "heu": 32.5,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 23.6,
+      "bock": 0.42,
+      "F": 1674,
+      "Fmax": 4620,
+      "heu": 28.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 13.7,
+      "bock": 1.9,
+      "F": 1415,
+      "Fmax": 3566,
+      "heu": 33.6,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "watusi",
+   "name": "Ankole-Watusi",
+   "gruppe": "Longhorn",
+   "kg": 600,
+   "cm": 145,
+   "horn": 200,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 54.8,
+    "zugSoll": 56.9,
+    "werte": {
+     "kraft": 62,
+     "horn": 60,
+     "ramm": 50,
+     "tempo": 55,
+     "ausdauer": 64,
+     "zaeh": 58,
+     "wild": 40,
+     "mut": 52,
+     "zug": 50,
+     "folg": 45,
+     "tritt": 60,
+     "genug": 85
+    },
+    "paar": {
+     "fertig": {
+      "km": 8.4,
+      "bock": 4.72,
+      "F": 1396,
+      "Fmax": 4607,
+      "heu": 12.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.1,
+      "bock": 8.19,
+      "F": 1116,
+      "Fmax": 3237,
+      "heu": 15.9,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 6.6,
+      "bock": 5.05,
+      "F": 646,
+      "Fmax": 2133,
+      "heu": 13.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 2.9,
+      "bock": 8.87,
+      "F": 517,
+      "Fmax": 1499,
+      "heu": 17.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 2,
+    "soll": 46.6,
+    "zugSoll": 65,
+    "werte": {
+     "kraft": 47,
+     "horn": 55,
+     "ramm": 50,
+     "tempo": 50,
+     "ausdauer": 74,
+     "zaeh": 58,
+     "wild": 15,
+     "mut": 37,
+     "zug": 45,
+     "folg": 75,
+     "tritt": 60,
+     "genug": 85
+    },
+    "paar": {
+     "fertig": {
+      "km": 12.2,
+      "bock": 1.49,
+      "F": 1275,
+      "Fmax": 3571,
+      "heu": 13.2,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.3,
+      "bock": 3.98,
+      "F": 995,
+      "Fmax": 2509,
+      "heu": 16.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 9.6,
+      "bock": 1.6,
+      "F": 590,
+      "Fmax": 1653,
+      "heu": 14,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.7,
+      "bock": 4.33,
+      "F": 461,
+      "Fmax": 1161,
+      "heu": 17.5,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "longhorn",
+   "name": "Texas Longhorn",
+   "gruppe": "Longhorn",
+   "kg": 800,
+   "cm": 140,
+   "horn": 200,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 2,
+    "soll": 64.8,
+    "zugSoll": 64,
+    "werte": {
+     "kraft": 72,
+     "horn": 70,
+     "ramm": 62,
+     "tempo": 58,
+     "ausdauer": 76,
+     "zaeh": 66,
+     "wild": 55,
+     "mut": 60,
+     "zug": 62,
+     "folg": 42,
+     "tritt": 72,
+     "genug": 84
+    },
+    "paar": {
+     "fertig": {
+      "km": 10.8,
+      "bock": 4.66,
+      "F": 2071,
+      "Fmax": 7457,
+      "heu": 16,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.3,
+      "bock": 7.72,
+      "F": 1699,
+      "Fmax": 5435,
+      "heu": 19.4,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 9.4,
+      "bock": 4.9,
+      "F": 959,
+      "Fmax": 3452,
+      "heu": 16.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.1,
+      "bock": 8.2,
+      "F": 786,
+      "Fmax": 2516,
+      "heu": 20.4,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 3,
+    "soll": 56.6,
+    "zugSoll": 72.1,
+    "werte": {
+     "kraft": 57,
+     "horn": 65,
+     "ramm": 62,
+     "tempo": 53,
+     "ausdauer": 86,
+     "zaeh": 66,
+     "wild": 30,
+     "mut": 45,
+     "zug": 57,
+     "folg": 72,
+     "tritt": 72,
+     "genug": 84
+    },
+    "paar": {
+     "fertig": {
+      "km": 15.9,
+      "bock": 1.59,
+      "F": 1910,
+      "Fmax": 5922,
+      "heu": 16.3,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 8.6,
+      "bock": 3.84,
+      "F": 1538,
+      "Fmax": 4151,
+      "heu": 19.9,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 13.8,
+      "bock": 1.68,
+      "F": 884,
+      "Fmax": 2742,
+      "heu": 17,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.9,
+      "bock": 4.1,
+      "F": 712,
+      "Fmax": 1922,
+      "heu": 21,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "minizebu",
+   "name": "Miniature Zebu",
+   "gruppe": "Zebu",
+   "kg": 200,
+   "cm": 100,
+   "horn": 25,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 1,
+    "yokes": 1,
+    "soll": 39.1,
+    "zugSoll": 49.9,
+    "werte": {
+     "kraft": 30,
+     "horn": 30,
+     "ramm": 28,
+     "tempo": 60,
+     "ausdauer": 60,
+     "zaeh": 35,
+     "wild": 45,
+     "mut": 55,
+     "zug": 18,
+     "folg": 55,
+     "tritt": 66,
+     "genug": 90
+    },
+    "paar": {
+     "fertig": {
+      "km": 0.8,
+      "bock": 4.83,
+      "F": 316,
+      "Fmax": 1075,
+      "heu": 4.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 0,
+      "bock": 8.38,
+      "F": 232,
+      "Fmax": 695,
+      "heu": 5.7,
+      "schwer": 1
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 0,
+      "bock": 4.83,
+      "F": 146,
+      "Fmax": 498,
+      "heu": 4.9,
+      "schwer": 1
+     },
+     "frisch": {
+      "km": 0,
+      "bock": 8.38,
+      "F": 107,
+      "Fmax": 322,
+      "heu": 5.6,
+      "schwer": 1
+     }
+    }
+   },
+   "ox": {
+    "skulls": 1,
+    "yokes": 1,
+    "soll": 30.9,
+    "zugSoll": 58,
+    "werte": {
+     "kraft": 15,
+     "horn": 25,
+     "ramm": 28,
+     "tempo": 55,
+     "ausdauer": 70,
+     "zaeh": 35,
+     "wild": 20,
+     "mut": 40,
+     "zug": 13,
+     "folg": 85,
+     "tritt": 66,
+     "genug": 90
+    },
+    "paar": {
+     "fertig": {
+      "km": 0,
+      "bock": 0.93,
+      "F": 276,
+      "Fmax": 800,
+      "heu": 4.8,
+      "schwer": 1
+     },
+     "frisch": {
+      "km": 0,
+      "bock": 3.31,
+      "F": 217,
+      "Fmax": 546,
+      "heu": 5.7,
+      "schwer": 1
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 0,
+      "bock": 0.93,
+      "F": 128,
+      "Fmax": 370,
+      "heu": 4.9,
+      "schwer": 1
+     },
+     "frisch": {
+      "km": 0,
+      "bock": 3.31,
+      "F": 100,
+      "Fmax": 253,
+      "heu": 5.6,
+      "schwer": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "brahman",
+   "name": "Brahman",
+   "gruppe": "Zebu",
+   "kg": 850,
+   "cm": 150,
+   "horn": 50,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 2,
+    "soll": 64.3,
+    "zugSoll": 68.8,
+    "werte": {
+     "kraft": 74,
+     "horn": 50,
+     "ramm": 70,
+     "tempo": 62,
+     "ausdauer": 78,
+     "zaeh": 70,
+     "wild": 58,
+     "mut": 60,
+     "zug": 78,
+     "folg": 45,
+     "tritt": 64,
+     "genug": 82
+    },
+    "paar": {
+     "fertig": {
+      "km": 13.3,
+      "bock": 4.18,
+      "F": 2417,
+      "Fmax": 8847,
+      "heu": 16.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.5,
+      "bock": 7.01,
+      "F": 2021,
+      "Fmax": 6588,
+      "heu": 20.2,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 11,
+      "bock": 4.38,
+      "F": 1119,
+      "Fmax": 4096,
+      "heu": 17.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.3,
+      "bock": 7.4,
+      "F": 936,
+      "Fmax": 3050,
+      "heu": 21.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 4,
+    "soll": 56.1,
+    "zugSoll": 76.9,
+    "werte": {
+     "kraft": 59,
+     "horn": 45,
+     "ramm": 70,
+     "tempo": 57,
+     "ausdauer": 88,
+     "zaeh": 70,
+     "wild": 33,
+     "mut": 45,
+     "zug": 73,
+     "folg": 75,
+     "tritt": 64,
+     "genug": 82
+    },
+    "paar": {
+     "fertig": {
+      "km": 19.6,
+      "bock": 1.3,
+      "F": 2246,
+      "Fmax": 7097,
+      "heu": 17.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 10.5,
+      "bock": 3.34,
+      "F": 1850,
+      "Fmax": 5105,
+      "heu": 20.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 16.2,
+      "bock": 1.37,
+      "F": 1040,
+      "Fmax": 3286,
+      "heu": 17.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 8.8,
+      "bock": 3.53,
+      "F": 856,
+      "Fmax": 2364,
+      "heu": 21.6,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "yak",
+   "name": "Yak",
+   "gruppe": "Mountain Cattle",
+   "kg": 550,
+   "cm": 135,
+   "horn": 90,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 59.9,
+    "zugSoll": 70,
+    "werte": {
+     "kraft": 60,
+     "horn": 55,
+     "ramm": 58,
+     "tempo": 45,
+     "ausdauer": 85,
+     "zaeh": 78,
+     "wild": 50,
+     "mut": 55,
+     "zug": 58,
+     "folg": 50,
+     "tritt": 95,
+     "genug": 88
+    },
+    "paar": {
+     "fertig": {
+      "km": 9.2,
+      "bock": 4.05,
+      "F": 1336,
+      "Fmax": 4675,
+      "heu": 11.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.6,
+      "bock": 7.27,
+      "F": 1079,
+      "Fmax": 3345,
+      "heu": 14.2,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 7.4,
+      "bock": 4.33,
+      "F": 618,
+      "Fmax": 2164,
+      "heu": 12.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.4,
+      "bock": 7.87,
+      "F": 500,
+      "Fmax": 1549,
+      "heu": 15.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 2,
+    "soll": 51.7,
+    "zugSoll": 78.1,
+    "werte": {
+     "kraft": 45,
+     "horn": 50,
+     "ramm": 58,
+     "tempo": 40,
+     "ausdauer": 95,
+     "zaeh": 78,
+     "wild": 25,
+     "mut": 40,
+     "zug": 53,
+     "folg": 80,
+     "tritt": 95,
+     "genug": 88
+    },
+    "paar": {
+     "fertig": {
+      "km": 13.6,
+      "bock": 1.05,
+      "F": 1225,
+      "Fmax": 3675,
+      "heu": 11.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.3,
+      "bock": 3.27,
+      "F": 968,
+      "Fmax": 2518,
+      "heu": 14.7,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 10.9,
+      "bock": 1.13,
+      "F": 567,
+      "Fmax": 1701,
+      "heu": 12.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.5,
+      "bock": 3.56,
+      "F": 448,
+      "Fmax": 1166,
+      "heu": 15.7,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "highland",
+   "name": "Highland",
+   "gruppe": "Mountain Cattle",
+   "kg": 700,
+   "cm": 120,
+   "horn": 130,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 2,
+    "soll": 57.6,
+    "zugSoll": 64.6,
+    "werte": {
+     "kraft": 66,
+     "horn": 60,
+     "ramm": 58,
+     "tempo": 42,
+     "ausdauer": 66,
+     "zaeh": 76,
+     "wild": 35,
+     "mut": 50,
+     "zug": 56,
+     "folg": 55,
+     "tritt": 85,
+     "genug": 86
+    },
+    "paar": {
+     "fertig": {
+      "km": 11.1,
+      "bock": 3.29,
+      "F": 1715,
+      "Fmax": 5487,
+      "heu": 14.2,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.9,
+      "bock": 6.13,
+      "F": 1388,
+      "Fmax": 3887,
+      "heu": 17.4,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 9.4,
+      "bock": 3.48,
+      "F": 794,
+      "Fmax": 2540,
+      "heu": 14.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.6,
+      "bock": 6.56,
+      "F": 643,
+      "Fmax": 1800,
+      "heu": 18.4,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 3,
+    "soll": 49.4,
+    "zugSoll": 72.7,
+    "werte": {
+     "kraft": 51,
+     "horn": 55,
+     "ramm": 58,
+     "tempo": 37,
+     "ausdauer": 76,
+     "zaeh": 76,
+     "wild": 10,
+     "mut": 35,
+     "zug": 51,
+     "folg": 85,
+     "tritt": 85,
+     "genug": 86
+    },
+    "paar": {
+     "fertig": {
+      "km": 16.3,
+      "bock": 0.65,
+      "F": 1574,
+      "Fmax": 4249,
+      "heu": 14.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 8.2,
+      "bock": 2.51,
+      "F": 1247,
+      "Fmax": 3144,
+      "heu": 17.9,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 13.8,
+      "bock": 0.69,
+      "F": 729,
+      "Fmax": 1967,
+      "heu": 15.2,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.3,
+      "bock": 2.7,
+      "F": 578,
+      "Fmax": 1455,
+      "heu": 19,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "waterbuffalo",
+   "name": "Water Buffalo",
+   "gruppe": "Buffalo",
+   "kg": 900,
+   "cm": 140,
+   "horn": 120,
+   "wild": 0,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 3,
+    "soll": 66.1,
+    "zugSoll": 75,
+    "werte": {
+     "kraft": 78,
+     "horn": 62,
+     "ramm": 72,
+     "tempo": 42,
+     "ausdauer": 72,
+     "zaeh": 78,
+     "wild": 48,
+     "mut": 66,
+     "zug": 90,
+     "folg": 58,
+     "tritt": 82,
+     "genug": 70
+    },
+    "paar": {
+     "fertig": {
+      "km": 15.6,
+      "bock": 2.71,
+      "F": 2750,
+      "Fmax": 9515,
+      "heu": 18.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 9,
+      "bock": 5.07,
+      "F": 2330,
+      "Fmax": 7131,
+      "heu": 22.3,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 14.4,
+      "bock": 2.82,
+      "F": 1273,
+      "Fmax": 4405,
+      "heu": 19.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.9,
+      "bock": 5.32,
+      "F": 1079,
+      "Fmax": 3301,
+      "heu": 23.2,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 5,
+    "soll": 57.9,
+    "zugSoll": 83.1,
+    "werte": {
+     "kraft": 63,
+     "horn": 57,
+     "ramm": 72,
+     "tempo": 37,
+     "ausdauer": 82,
+     "zaeh": 78,
+     "wild": 23,
+     "mut": 51,
+     "zug": 85,
+     "folg": 88,
+     "tritt": 82,
+     "genug": 70
+    },
+    "paar": {
+     "fertig": {
+      "km": 22.7,
+      "bock": 0.42,
+      "F": 2569,
+      "Fmax": 7604,
+      "heu": 19.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 13,
+      "bock": 1.92,
+      "F": 2149,
+      "Fmax": 5502,
+      "heu": 22.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 21.2,
+      "bock": 0.44,
+      "F": 1189,
+      "Fmax": 3520,
+      "heu": 19.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 11.4,
+      "bock": 2.02,
+      "F": 995,
+      "Fmax": 2547,
+      "heu": 23.6,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "cape",
+   "name": "Cape Buffalo",
+   "gruppe": "Buffalo",
+   "kg": 750,
+   "cm": 155,
+   "horn": 100,
+   "wild": 1,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 3,
+    "yokes": 1,
+    "soll": 82.9,
+    "zugSoll": 50,
+    "werte": {
+     "kraft": 74,
+     "horn": 82,
+     "ramm": 84,
+     "tempo": 64,
+     "ausdauer": 68,
+     "zaeh": 88,
+     "wild": 92,
+     "mut": 95,
+     "zug": 60,
+     "folg": 3,
+     "tritt": 66,
+     "genug": 70
+    },
+    "paar": {
+     "fertig": {
+      "km": 6.5,
+      "bock": 10.23,
+      "F": 1932,
+      "Fmax": 8387,
+      "heu": 16.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.6,
+      "bock": 11.25,
+      "F": 1583,
+      "Fmax": 6236,
+      "heu": 20.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 5.5,
+      "bock": 10.8,
+      "F": 895,
+      "Fmax": 3883,
+      "heu": 17.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.7,
+      "bock": 11.98,
+      "F": 733,
+      "Fmax": 2887,
+      "heu": 21.2,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 74.7,
+    "zugSoll": 53.3,
+    "werte": {
+     "kraft": 59,
+     "horn": 77,
+     "ramm": 84,
+     "tempo": 59,
+     "ausdauer": 78,
+     "zaeh": 88,
+     "wild": 67,
+     "mut": 80,
+     "zug": 55,
+     "folg": 13,
+     "tritt": 66,
+     "genug": 70
+    },
+    "paar": {
+     "fertig": {
+      "km": 6.8,
+      "bock": 8.87,
+      "F": 1782,
+      "Fmax": 6841,
+      "heu": 17.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.1,
+      "bock": 11.6,
+      "F": 1432,
+      "Fmax": 4926,
+      "heu": 20.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 5.6,
+      "bock": 9.4,
+      "F": 825,
+      "Fmax": 3167,
+      "heu": 17.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.2,
+      "bock": 12.42,
+      "F": 663,
+      "Fmax": 2280,
+      "heu": 21.9,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "wisent",
+   "name": "European Bison",
+   "gruppe": "Wild Cattle",
+   "kg": 800,
+   "cm": 180,
+   "horn": 65,
+   "wild": 1,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 73.7,
+    "zugSoll": 50.5,
+    "werte": {
+     "kraft": 74,
+     "horn": 62,
+     "ramm": 84,
+     "tempo": 62,
+     "ausdauer": 62,
+     "zaeh": 80,
+     "wild": 76,
+     "mut": 78,
+     "zug": 62,
+     "folg": 6,
+     "tritt": 70,
+     "genug": 72
+    },
+    "paar": {
+     "fertig": {
+      "km": 6.9,
+      "bock": 9.6,
+      "F": 2085,
+      "Fmax": 8382,
+      "heu": 17.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.9,
+      "bock": 11.03,
+      "F": 1712,
+      "Fmax": 6198,
+      "heu": 20.9,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 5.9,
+      "bock": 10.11,
+      "F": 965,
+      "Fmax": 3881,
+      "heu": 18.2,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.9,
+      "bock": 11.71,
+      "F": 793,
+      "Fmax": 2869,
+      "heu": 22,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 65.5,
+    "zugSoll": 53.8,
+    "werte": {
+     "kraft": 59,
+     "horn": 57,
+     "ramm": 84,
+     "tempo": 57,
+     "ausdauer": 72,
+     "zaeh": 80,
+     "wild": 51,
+     "mut": 63,
+     "zug": 57,
+     "folg": 16,
+     "tritt": 70,
+     "genug": 72
+    },
+    "paar": {
+     "fertig": {
+      "km": 7.3,
+      "bock": 8.27,
+      "F": 1924,
+      "Fmax": 6773,
+      "heu": 17.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.4,
+      "bock": 11.36,
+      "F": 1551,
+      "Fmax": 4839,
+      "heu": 21.4,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 6.2,
+      "bock": 8.74,
+      "F": 891,
+      "Fmax": 3135,
+      "heu": 18.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 3.4,
+      "bock": 12.11,
+      "F": 718,
+      "Fmax": 2240,
+      "heu": 22.6,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "bison",
+   "name": "American Bison",
+   "gruppe": "Wild Cattle",
+   "kg": 900,
+   "cm": 180,
+   "horn": 75,
+   "wild": 1,
+   "ausgestorben": 0,
+   "riese": 0,
+   "bull": {
+    "skulls": 3,
+    "yokes": 1,
+    "soll": 76.5,
+    "zugSoll": 52.9,
+    "werte": {
+     "kraft": 78,
+     "horn": 60,
+     "ramm": 90,
+     "tempo": 66,
+     "ausdauer": 68,
+     "zaeh": 84,
+     "wild": 78,
+     "mut": 80,
+     "zug": 66,
+     "folg": 5,
+     "tritt": 68,
+     "genug": 74
+    },
+    "paar": {
+     "fertig": {
+      "km": 8.1,
+      "bock": 9.5,
+      "F": 2430,
+      "Fmax": 9864,
+      "heu": 18.9,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.6,
+      "bock": 10.68,
+      "F": 2010,
+      "Fmax": 7357,
+      "heu": 22.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 6.6,
+      "bock": 9.95,
+      "F": 1125,
+      "Fmax": 4567,
+      "heu": 19.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.7,
+      "bock": 11.27,
+      "F": 931,
+      "Fmax": 3406,
+      "heu": 23.6,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 68.3,
+    "zugSoll": 56.2,
+    "werte": {
+     "kraft": 63,
+     "horn": 55,
+     "ramm": 90,
+     "tempo": 61,
+     "ausdauer": 78,
+     "zaeh": 84,
+     "wild": 53,
+     "mut": 65,
+     "zug": 61,
+     "folg": 15,
+     "tritt": 68,
+     "genug": 74
+    },
+    "paar": {
+     "fertig": {
+      "km": 8.6,
+      "bock": 8.19,
+      "F": 2248,
+      "Fmax": 8004,
+      "heu": 19.2,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.1,
+      "bock": 10.95,
+      "F": 1829,
+      "Fmax": 5779,
+      "heu": 23.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 6.9,
+      "bock": 8.59,
+      "F": 1041,
+      "Fmax": 3706,
+      "heu": 20,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 4.2,
+      "bock": 11.6,
+      "F": 847,
+      "Fmax": 2676,
+      "heu": 24.2,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "gaur",
+   "name": "Gaur",
+   "gruppe": "Wild Cattle",
+   "kg": 1100,
+   "cm": 190,
+   "horn": 95,
+   "wild": 1,
+   "ausgestorben": 0,
+   "riese": 1,
+   "bull": {
+    "skulls": 4,
+    "yokes": 1,
+    "soll": 80.3,
+    "zugSoll": 54.6,
+    "werte": {
+     "kraft": 88,
+     "horn": 78,
+     "ramm": 88,
+     "tempo": 58,
+     "ausdauer": 62,
+     "zaeh": 88,
+     "wild": 72,
+     "mut": 84,
+     "zug": 78,
+     "folg": 6,
+     "tritt": 72,
+     "genug": 62
+    },
+    "paar": {
+     "fertig": {
+      "km": 8.8,
+      "bock": 8.93,
+      "F": 3259,
+      "Fmax": 12839,
+      "heu": 24.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.3,
+      "bock": 10.06,
+      "F": 2746,
+      "Fmax": 9720,
+      "heu": 28.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 8.2,
+      "bock": 9.26,
+      "F": 1509,
+      "Fmax": 5944,
+      "heu": 24.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.6,
+      "bock": 10.5,
+      "F": 1271,
+      "Fmax": 4500,
+      "heu": 29.2,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 2,
+    "yokes": 1,
+    "soll": 72.1,
+    "zugSoll": 57.9,
+    "werte": {
+     "kraft": 73,
+     "horn": 73,
+     "ramm": 88,
+     "tempo": 53,
+     "ausdauer": 72,
+     "zaeh": 88,
+     "wild": 47,
+     "mut": 69,
+     "zug": 73,
+     "folg": 16,
+     "tritt": 72,
+     "genug": 62
+    },
+    "paar": {
+     "fertig": {
+      "km": 9.4,
+      "bock": 7.64,
+      "F": 3037,
+      "Fmax": 10448,
+      "heu": 24.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6,
+      "bock": 10.25,
+      "F": 2524,
+      "Fmax": 7674,
+      "heu": 28.6,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 8.7,
+      "bock": 7.94,
+      "F": 1406,
+      "Fmax": 4837,
+      "heu": 25.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.2,
+      "bock": 10.73,
+      "F": 1169,
+      "Fmax": 3553,
+      "heu": 29.7,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "aurochs",
+   "name": "Aurochs",
+   "gruppe": "Prehistoric",
+   "kg": 1000,
+   "cm": 175,
+   "horn": 110,
+   "wild": 1,
+   "ausgestorben": 1,
+   "riese": 0,
+   "bull": {
+    "skulls": 4,
+    "yokes": 1,
+    "soll": 87.9,
+    "zugSoll": 58.9,
+    "werte": {
+     "kraft": 84,
+     "horn": 92,
+     "ramm": 86,
+     "tempo": 80,
+     "ausdauer": 72,
+     "zaeh": 86,
+     "wild": 96,
+     "mut": 94,
+     "zug": 80,
+     "folg": 10,
+     "tritt": 72,
+     "genug": 66
+    },
+    "paar": {
+     "fertig": {
+      "km": 9.7,
+      "bock": 8.46,
+      "F": 2958,
+      "Fmax": 13075,
+      "heu": 21.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.7,
+      "bock": 10.2,
+      "F": 2492,
+      "Fmax": 10017,
+      "heu": 25.3,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 9,
+      "bock": 8.8,
+      "F": 1369,
+      "Fmax": 6053,
+      "heu": 22.3,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.9,
+      "bock": 10.68,
+      "F": 1154,
+      "Fmax": 4638,
+      "heu": 26.3,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 3,
+    "yokes": 2,
+    "soll": 79.7,
+    "zugSoll": 62.2,
+    "werte": {
+     "kraft": 69,
+     "horn": 87,
+     "ramm": 86,
+     "tempo": 75,
+     "ausdauer": 82,
+     "zaeh": 86,
+     "wild": 71,
+     "mut": 79,
+     "zug": 75,
+     "folg": 20,
+     "tritt": 72,
+     "genug": 66
+    },
+    "paar": {
+     "fertig": {
+      "km": 10.5,
+      "bock": 7.19,
+      "F": 2757,
+      "Fmax": 10807,
+      "heu": 21.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.3,
+      "bock": 10.4,
+      "F": 2291,
+      "Fmax": 8063,
+      "heu": 25.8,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 9.6,
+      "bock": 7.5,
+      "F": 1276,
+      "Fmax": 5003,
+      "heu": 22.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.5,
+      "bock": 10.93,
+      "F": 1060,
+      "Fmax": 3733,
+      "heu": 26.8,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "latifrons",
+   "name": "Giant Long-horned Bison",
+   "gruppe": "Prehistoric",
+   "kg": 1600,
+   "cm": 230,
+   "horn": 213,
+   "wild": 1,
+   "ausgestorben": 1,
+   "riese": 1,
+   "bull": {
+    "skulls": 5,
+    "yokes": 1,
+    "soll": 84.5,
+    "zugSoll": 54.7,
+    "werte": {
+     "kraft": 97,
+     "horn": 72,
+     "ramm": 99,
+     "tempo": 56,
+     "ausdauer": 58,
+     "zaeh": 96,
+     "wild": 80,
+     "mut": 86,
+     "zug": 92,
+     "folg": 4,
+     "tritt": 60,
+     "genug": 50
+    },
+    "paar": {
+     "fertig": {
+      "km": 9,
+      "bock": 8.79,
+      "F": 5194,
+      "Fmax": 21295,
+      "heu": 36.3,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.8,
+      "bock": 9.49,
+      "F": 4448,
+      "Fmax": 16458,
+      "heu": 41.7,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 8.8,
+      "bock": 9.02,
+      "F": 2405,
+      "Fmax": 9859,
+      "heu": 37.1,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.4,
+      "bock": 9.79,
+      "F": 2059,
+      "Fmax": 7619,
+      "heu": 42.8,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 4,
+    "yokes": 1,
+    "soll": 76.3,
+    "zugSoll": 58,
+    "werte": {
+     "kraft": 82,
+     "horn": 67,
+     "ramm": 99,
+     "tempo": 51,
+     "ausdauer": 68,
+     "zaeh": 96,
+     "wild": 55,
+     "mut": 71,
+     "zug": 87,
+     "folg": 14,
+     "tritt": 60,
+     "genug": 50
+    },
+    "paar": {
+     "fertig": {
+      "km": 9.8,
+      "bock": 7.52,
+      "F": 4872,
+      "Fmax": 17539,
+      "heu": 36.6,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.5,
+      "bock": 9.62,
+      "F": 4126,
+      "Fmax": 13203,
+      "heu": 42.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 9.5,
+      "bock": 7.74,
+      "F": 2256,
+      "Fmax": 8120,
+      "heu": 37.4,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7,
+      "bock": 9.93,
+      "F": 1910,
+      "Fmax": 6113,
+      "heu": 43.3,
+      "schwer": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "pelorovis",
+   "name": "Giant Horned Buffalo",
+   "gruppe": "Prehistoric",
+   "kg": 1200,
+   "cm": 185,
+   "horn": 240,
+   "wild": 1,
+   "ausgestorben": 1,
+   "riese": 1,
+   "bull": {
+    "skulls": 5,
+    "yokes": 1,
+    "soll": 84.3,
+    "zugSoll": 53.7,
+    "werte": {
+     "kraft": 90,
+     "horn": 84,
+     "ramm": 88,
+     "tempo": 54,
+     "ausdauer": 62,
+     "zaeh": 92,
+     "wild": 84,
+     "mut": 90,
+     "zug": 82,
+     "folg": 4,
+     "tritt": 62,
+     "genug": 58
+    },
+    "paar": {
+     "fertig": {
+      "km": 8.6,
+      "bock": 9.11,
+      "F": 3646,
+      "Fmax": 15242,
+      "heu": 26.7,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 7.1,
+      "bock": 9.92,
+      "F": 3087,
+      "Fmax": 11668,
+      "heu": 31.1,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 8.1,
+      "bock": 9.43,
+      "F": 1688,
+      "Fmax": 7056,
+      "heu": 27.5,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.8,
+      "bock": 10.33,
+      "F": 1429,
+      "Fmax": 5402,
+      "heu": 32.1,
+      "schwer": 0
+     }
+    }
+   },
+   "ox": {
+    "skulls": 3,
+    "yokes": 1,
+    "soll": 76.1,
+    "zugSoll": 57,
+    "werte": {
+     "kraft": 75,
+     "horn": 79,
+     "ramm": 88,
+     "tempo": 49,
+     "ausdauer": 72,
+     "zaeh": 92,
+     "wild": 59,
+     "mut": 75,
+     "zug": 77,
+     "folg": 14,
+     "tritt": 62,
+     "genug": 58
+    },
+    "paar": {
+     "fertig": {
+      "km": 9.2,
+      "bock": 7.82,
+      "F": 3405,
+      "Fmax": 12529,
+      "heu": 27,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 6.1,
+      "bock": 10.09,
+      "F": 2845,
+      "Fmax": 9333,
+      "heu": 31.5,
+      "schwer": 0
+     }
+    },
+    "einzeln": {
+     "fertig": {
+      "km": 8.6,
+      "bock": 8.11,
+      "F": 1576,
+      "Fmax": 5801,
+      "heu": 27.8,
+      "schwer": 0
+     },
+     "frisch": {
+      "km": 5.4,
+      "bock": 10.53,
+      "F": 1317,
+      "Fmax": 4321,
+      "heu": 32.7,
+      "schwer": 0
+     }
+    }
+   }
+  }
+ ]
+}

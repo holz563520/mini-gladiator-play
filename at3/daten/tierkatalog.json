@@ -3009,6 +3009,974 @@
      }
     }
    }
+  },
+  {
+   "id": "kangayam",
+   "name": "Kangayam Bull",
+   "gruppe": "jagdwild",
+   "teil": "wueste",
+   "info": "A Kangayam: pulls ploughs all year and spends the festival trying to kill the young men who want its coin. Both are traditions.",
+   "biome": [
+    14,
+    3
+   ],
+   "dichte": 140,
+   "herde": [
+    3,
+    8
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     52,
+     64
+    ],
+    "tempo": [
+     68,
+     80
+    ],
+    "ausdauer": [
+     66,
+     78
+    ],
+    "wild": [
+     68,
+     80
+    ],
+    "gehorsam": [
+     40,
+     52
+    ]
+   },
+   "beute": {
+    "meat": 39,
+    "hides": 2,
+    "bones": 2,
+    "tallow": 3
+   },
+   "lebend": 45,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "kangayam",
+    "kartei": "stier-kangayam-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 4.3,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "loewe"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "stand": "stier-kangayam-bull",
+     "grasen": "stier-kangayam-bull-grasen",
+     "liegen": "stier-kangayam-bull-liegen"
+    }
+   }
+  },
+  {
+   "id": "kampfstier",
+   "name": "Spanish Fighting Bull",
+   "gruppe": "jagdwild",
+   "teil": "steppe",
+   "info": "A Spanish fighting bull: five hundred years of breeding for one bad afternoon. It is ready for its afternoon. Are you?",
+   "biome": [
+    15
+   ],
+   "dichte": 140,
+   "herde": [
+    3,
+    7
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     56,
+     68
+    ],
+    "tempo": [
+     70,
+     82
+    ],
+    "ausdauer": [
+     44,
+     56
+    ],
+    "wild": [
+     89,
+     100
+    ],
+    "gehorsam": [
+     2,
+     14
+    ]
+   },
+   "beute": {
+    "meat": 41,
+    "hides": 2,
+    "bones": 2,
+    "tallow": 3
+   },
+   "lebend": 60,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "lidia",
+    "kartei": "stier-lidia-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 4.3,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "stand": "stier-lidia-bull",
+     "grasen": "stier-lidia-bull-grasen",
+     "liegen": "stier-lidia-bull-liegen"
+    }
+   }
+  },
+  {
+   "id": "chianina",
+   "name": "Chianina",
+   "gruppe": "jagdwild",
+   "teil": "steppe",
+   "info": "A Chianina: the tallest cattle in the world, white as a temple and twice as heavy. Pulled the Romans. Never forgave them.",
+   "biome": [
+    13,
+    15
+   ],
+   "dichte": 120,
+   "herde": [
+    3,
+    8
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     82,
+     94
+    ],
+    "tempo": [
+     44,
+     56
+    ],
+    "ausdauer": [
+     64,
+     76
+    ],
+    "wild": [
+     32,
+     44
+    ],
+    "gehorsam": [
+     52,
+     64
+    ]
+   },
+   "beute": {
+    "meat": 90,
+    "hides": 5,
+    "bones": 5,
+    "tallow": 6
+   },
+   "lebend": 60,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 3,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "chianina",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.6,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
+  },
+  {
+   "id": "watussi",
+   "name": "Ankole-Watusi",
+   "gruppe": "jagdwild",
+   "teil": "tropen",
+   "info": "An Ankole-Watusi: mostly horn, the rest is cow. Counted as wealth; counts you as an obstacle.",
+   "biome": [
+    14
+   ],
+   "dichte": 160,
+   "herde": [
+    4,
+    10
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     56,
+     68
+    ],
+    "tempo": [
+     49,
+     61
+    ],
+    "ausdauer": [
+     58,
+     70
+    ],
+    "wild": [
+     34,
+     46
+    ],
+    "gehorsam": [
+     39,
+     51
+    ]
+   },
+   "beute": {
+    "meat": 45,
+    "hides": 2,
+    "bones": 2,
+    "tallow": 3
+   },
+   "lebend": 50,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "watusi",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.8,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "loewe",
+     "leopard"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
+  },
+  {
+   "id": "langhorn",
+   "name": "Texas Longhorn",
+   "gruppe": "jagdwild",
+   "teil": "wueste",
+   "info": "A Texas longhorn: went feral for three hundred years and liked it. Two metres of horn and an opinion about fences.",
+   "biome": [
+    4,
+    3
+   ],
+   "dichte": 160,
+   "herde": [
+    4,
+    10
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     66,
+     78
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     70,
+     82
+    ],
+    "wild": [
+     49,
+     61
+    ],
+    "gehorsam": [
+     36,
+     48
+    ]
+   },
+   "beute": {
+    "meat": 60,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 4
+   },
+   "lebend": 50,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "longhorn",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.8,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "puma"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
+  },
+  {
+   "id": "zwergzebu",
+   "name": "Miniature Zebu",
+   "gruppe": "jagdwild",
+   "teil": "tropen",
+   "info": "A miniature zebu: hip-high and furious about it. Bites ankles, kicks shins, carries nothing heavier than a grudge.",
+   "biome": [
+    16,
+    14
+   ],
+   "dichte": 180,
+   "herde": [
+    4,
+    10
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     24,
+     36
+    ],
+    "tempo": [
+     54,
+     66
+    ],
+    "ausdauer": [
+     54,
+     66
+    ],
+    "wild": [
+     39,
+     51
+    ],
+    "gehorsam": [
+     49,
+     61
+    ]
+   },
+   "beute": {
+    "meat": 15,
+    "hides": 1,
+    "bones": 1,
+    "tallow": 1
+   },
+   "lebend": 25,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 1,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "minizebu",
+    "kartei": "stier-minizebu-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.9,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "leopard"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "stand": "stier-minizebu-bull",
+     "grasen": "stier-minizebu-bull-grasen",
+     "liegen": "stier-minizebu-bull-liegen"
+    }
+   }
+  },
+  {
+   "id": "brahman",
+   "name": "Brahman",
+   "gruppe": "jagdwild",
+   "teil": "tropen",
+   "info": "A Brahman: hump, dewlap and a skin that sweats through the heat. Shrugs off flies, ticks and most of your arguments.",
+   "biome": [
+    14,
+    16
+   ],
+   "dichte": 140,
+   "herde": [
+    4,
+    9
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     68,
+     80
+    ],
+    "tempo": [
+     56,
+     68
+    ],
+    "ausdauer": [
+     72,
+     84
+    ],
+    "wild": [
+     52,
+     64
+    ],
+    "gehorsam": [
+     39,
+     51
+    ]
+   },
+   "beute": {
+    "meat": 64,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 4
+   },
+   "lebend": 50,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "brahman",
+    "kartei": "stier-brahman-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 4,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "loewe",
+     "leopard"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "stand": "stier-brahman-bull",
+     "grasen": "stier-brahman-bull-grasen",
+     "liegen": "stier-brahman-bull-liegen"
+    }
+   }
+  },
+  {
+   "id": "hochlandrind",
+   "name": "Highland",
+   "gruppe": "jagdwild",
+   "teil": "gebirge",
+   "info": "A Highland cow: cannot see you through the fringe and does not want to. Survives the winter by being the winter.",
+   "biome": [
+    8,
+    13
+   ],
+   "dichte": 150,
+   "herde": [
+    3,
+    8
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     60,
+     72
+    ],
+    "tempo": [
+     36,
+     48
+    ],
+    "ausdauer": [
+     60,
+     72
+    ],
+    "wild": [
+     29,
+     41
+    ],
+    "gehorsam": [
+     49,
+     61
+    ]
+   },
+   "beute": {
+    "meat": 53,
+    "hides": 3,
+    "bones": 3,
+    "tallow": 4
+   },
+   "lebend": 45,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 2,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "highland",
+    "kartei": "stier-highland-bull"
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.5,
+    "radius": 6,
+    "flucht": 2.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "wolf"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik noch Skizze (Kartei), Ersatzbild bis zur Übernahme"
+    }
+   }
+  },
+  {
+   "id": "gaur",
+   "name": "Gaur",
+   "gruppe": "jagdwild",
+   "teil": "tropen",
+   "info": "A gaur: the largest wild cattle alive, a wall of muscle with white socks. Tigers check twice. Then leave.",
+   "biome": [
+    16
+   ],
+   "dichte": 110,
+   "herde": [
+    4,
+    10
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     82,
+     94
+    ],
+    "tempo": [
+     52,
+     64
+    ],
+    "ausdauer": [
+     56,
+     68
+    ],
+    "wild": [
+     66,
+     78
+    ],
+    "gehorsam": [
+     1,
+     12
+    ]
+   },
+   "beute": {
+    "meat": 83,
+    "hides": 4,
+    "bones": 4,
+    "tallow": 6
+   },
+   "lebend": 90,
+   "nachwachsen": 40,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "gaur",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.8,
+    "radius": 6,
+    "flucht": 1.5,
+    "flieht": [
+     "mensch",
+     "wolf",
+     "baer",
+     "tiger",
+     "urwaldjaguar"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
+  },
+  {
+   "id": "auerochse",
+   "name": "Aurochs",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "An aurochs: Caesar wrote it spared neither man nor beast once it had seen them. It has seen you.",
+   "biome": [
+    5,
+    13
+   ],
+   "dichte": 10,
+   "herde": [
+    3,
+    7
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     78,
+     90
+    ],
+    "tempo": [
+     74,
+     86
+    ],
+    "ausdauer": [
+     66,
+     78
+    ],
+    "wild": [
+     90,
+     100
+    ],
+    "gehorsam": [
+     4,
+     16
+    ]
+   },
+   "beute": {
+    "meat": 75,
+    "hides": 4,
+    "bones": 4,
+    "tallow": 5
+   },
+   "lebend": 230,
+   "nachwachsen": 80,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 4,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "aurochs",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 4.4,
+    "radius": 6,
+    "flucht": 1.5,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
+  },
+  {
+   "id": "riesenbison",
+   "name": "Giant Long-horned Bison",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A giant long-horned bison: two metres of horn from tip to tip and a ton and a half underneath. The ice age was its idea.",
+   "biome": [
+    4,
+    7
+   ],
+   "dichte": 8,
+   "herde": [
+    3,
+    6
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     91,
+     100
+    ],
+    "tempo": [
+     50,
+     62
+    ],
+    "ausdauer": [
+     52,
+     64
+    ],
+    "wild": [
+     74,
+     86
+    ],
+    "gehorsam": [
+     1,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 120,
+    "hides": 6,
+    "bones": 6,
+    "tallow": 8
+   },
+   "lebend": 260,
+   "nachwachsen": 80,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 5,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "latifrons",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.8,
+    "radius": 6,
+    "flucht": 1.5,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
+  },
+  {
+   "id": "pelorovis",
+   "name": "Giant Horned Buffalo",
+   "gruppe": "gefaehrlich",
+   "teil": "pracht",
+   "info": "A giant horned buffalo: horns like the arms of a siege engine. Everything it meets is either grass or in the way.",
+   "biome": [
+    14
+   ],
+   "dichte": 10,
+   "herde": [
+    3,
+    7
+   ],
+   "leittier": true,
+   "werte": {
+    "kraft": [
+     84,
+     96
+    ],
+    "tempo": [
+     48,
+     60
+    ],
+    "ausdauer": [
+     56,
+     68
+    ],
+    "wild": [
+     78,
+     90
+    ],
+    "gehorsam": [
+     1,
+     10
+    ]
+   },
+   "beute": {
+    "meat": 90,
+    "hides": 5,
+    "bones": 5,
+    "tallow": 6
+   },
+   "lebend": 240,
+   "nachwachsen": 80,
+   "heilen": 5,
+   "alter": [
+    2,
+    18
+   ],
+   "leben": 22,
+   "gefahr": 5,
+   "quelle": {
+    "datei": "stier.js",
+    "rasse": "pelorovis",
+    "kartei": ""
+   },
+   "welt": {
+    "gehen": 0.5,
+    "rennen": 3.8,
+    "radius": 6,
+    "flucht": 1.5,
+    "flieht": [
+     "mensch"
+    ],
+    "jagt": [],
+    "anteil": [
+     6,
+     2,
+     2,
+     3
+    ],
+    "bild": {
+     "ersatz": "Weltgrafik zu groß für AT3-64 (ST11), Ersatzbild bis zur eigenen Grafik"
+    }
+   }
   }
  ]
 }

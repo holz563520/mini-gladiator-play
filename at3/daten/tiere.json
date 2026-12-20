@@ -64,6 +64,8 @@
       "beute": {"meat": 20, "furs": 1, "bones": 2}, "lebend": 80,
       "nachwachsen": 45, "heilen": 5, "alter": [2, 14], "leben": 15, "gefahr": 4,
       "quelle": {"datei": "katze.js", "sorte": "masai", "kampf": "lion"}
-    }
+    },
+    {"id":"ungarnrind","name":"Hungarian Grey","gruppe":"jagdwild","info":"A Hungarian grey: walked to the markets of the west for five hundred years and decided to stop. The horns arrived first, the bill later.","biome":[4,13],"dichte":160,"herde":[4,10],"leittier":true,"werte":{"kraft":[68,80],"tempo":[49,61],"ausdauer":[68,80],"wild":[44,56],"gehorsam":[46,58]},"beute":{"meat":64,"hides":3,"bones":3,"tallow":4},"lebend":55,"nachwachsen":40,"heilen":5,"alter":[2,18],"leben":22,"gefahr":2,"quelle":{"datei":"stier.js","rasse":"hungrey","kartei":""}},
+    {"id":"maremmana","name":"Maremmana","gruppe":"jagdwild","info":"A Maremmana: grey cattle of the fever marshes. Outlived the malaria, the landlords and most of the men sent to herd it.","biome":[15,6],"dichte":140,"herde":[4,9],"leittier":true,"werte":{"kraft":[70,82],"tempo":[46,58],"ausdauer":[72,84],"wild":[49,61],"gehorsam":[46,58]},"beute":{"meat":68,"hides":3,"bones":3,"tallow":5},"lebend":55,"nachwachsen":40,"heilen":5,"alter":[2,18],"leben":22,"gefahr":2,"quelle":{"datei":"stier.js","rasse":"maremmana","kartei":""}}
   ]
 }

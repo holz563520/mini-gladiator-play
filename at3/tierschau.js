@@ -34,7 +34,8 @@ function gefangene(z){var L=[];if(AUS||!z)return L;
  var zw=z.dwi&&Array.isArray(z.dwi.zw)?z.dwi.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,quelle:'zwinger'})});
  var ts=z.tsc&&Array.isArray(z.tsc.tiere)?z.tsc.tiere:[];
- ts.forEach(function(t){if(istTier(t)&&t.gefangen===1&&!(t.joch>0&&!/[?&]t6b=0/.test(loc))){L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang',kb:Array.isArray(t.kb)?[t.kb[0]|0,t.kb[1]|0]:null});      // T6a: Kampfbilanz
+ var ost=z.ost&&z.ost.t||{};      // MV7a: Rinder im Stall oder auf einer Fuhre wohnen nicht im Beastrium
+ ts.forEach(function(t){var o=ost[t.id];if(istTier(t)&&t.gefangen===1&&!(t.joch>0&&!/[?&]t6b=0/.test(loc))&&!(o&&(o.o===1||o.k>0))){L.push({id:t.id,art:t.art,name:String(t.name||'').slice(0,40),seed:t.seed>>>0,stufe:t.stufe|0,quelle:'fang',kb:Array.isArray(t.kb)?[t.kb[0]|0,t.kb[1]|0]:null});      // T6a: Kampfbilanz
   if(t.leit===1)L[L.length-1].leit=1}});                                       // L3b: Leittier (wildfang.js) weitergeben, Mähnenlöwe in loewe-kaefig.js
  return L}
 // Belegung: je Käfig höchstens ein Tier; jedes Tier in den kleinsten freien Käfig, der seine Art nimmt (gleiche Klasse zuerst), in fester Reihenfolge

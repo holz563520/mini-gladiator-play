@@ -150,10 +150,12 @@ var PROBE=null,TIERE=[],BELEG={},OHNE=[],ZUSATZ={},HOLT=false,LETZT_DATEN=0,ARMI
 function spielKern(){var S=root.AT3SPIEL,k=S&&S.kern&&S.kern();return k&&k.glaDaten?k:null}
 function sorteVon(t){var n=String(t.waName||'').toLowerCase();if(t.art==='baer')return 'brown';if(t.art==='katze')return 'masai';
  if(t.art==='hund'){if(/wolf/.test(n))return 'wolf';var R5=['alaunt','molosser','presa','dogo','fila','boerboel','owtscharka','dogge','tosa'];if(t.quelle==='fang')return R5[(t.seed>>>0)%R5.length];return null}
+ if(t.art==='stier'&&t.rasse)return t.rasse;      // MV7a: echte Rasse aus dem Wildfang
  return t.sorte||null}
 function liste(wf){var L=[],G0=root.AT3SPIEL&&root.AT3SPIEL.glad,zw=G0&&Array.isArray(G0.zw)?G0.zw:[];
  zw.forEach(function(e){if(Array.isArray(e)&&typeof e[0]==='string'&&e[0])L.push({id:e[0],art:'hund',name:String(e[1]||'').slice(0,40),seed:e[2]>>>0,stufe:e[3]|0,hatz:e[4]|0,biss:e[5]|0,quelle:'zwinger',waName:'Dog'})});
- ((wf&&wf.tiere)||[]).forEach(function(t){if(!t||typeof t.id!=='string')return;var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,wa:t.wa,waName:t.waName,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
+ ((wf&&wf.tiere)||[]).forEach(function(t){if(!t||typeof t.id!=='string'||t.wo)return;      // MV7a: Rinder im Stall oder auf einer Fuhre wohnen nicht hier
+  var x=ZUSATZ[t.id]||{};L.push({id:t.id,art:t.art,wa:t.wa,waName:t.waName,rasse:t.rasse||null,name:String(t.name||'').slice(0,40),seed:x.seed!=null?x.seed>>>0:hh(t.id),stufe:t.stufe|0,preis:t.preis|0,quelle:'fang',leit:x.leit?1:0,kb:x.kb||null})});
  L.forEach(function(t){t.sorte=sorteVon(t);t.weib=t.art==='katze'?(t.leit?0:1):0});return L}
 function holen(){if(PROBE||HOLT)return;var k=spielKern();if(!k){neuBelegen([]);return}HOLT=true;M.daten++;
  var z=k.leute?k.leute({frage:'tierschau'}).then(function(d){var S=d&&d.tierschau;if(S&&S.L)S.L.forEach(function(e){for(var c in e.p){var t=e.p[c];ZUSATZ[t.id]={seed:t.seed,leit:t.leit,kb:t.kb}}})},function(){}):Promise.resolve();
