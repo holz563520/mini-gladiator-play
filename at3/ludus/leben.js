@@ -275,6 +275,8 @@ function takt(ts){raf=0;if(!(L4.laeuft&&L4.laeuft())){letzt=0;setTimeout(wecken,
  sichtUhr-=dt;if(sichtUhr<=0){sichtUhr=.25;sichtNeu()}if(!halt)tiere(dt)
  raf=root.requestAnimationFrame(takt)}
 function wecken(){if(!raf&&root.requestAnimationFrame)raf=root.requestAnimationFrame(takt)}
+// MV11 (marktleben.js): dieselben Tiere für den Markt. tier(name) = Bildstreifen {w,h,n,f}, setze(g,streifen,bild,x,y)
+E.tier=function(n){return{hund:HUND,huhn:HUHN,ratte:RATTE,kraehe:KRAEHE,fliege:FLIEGE}[n]};E.setze=setze;E.hundMalen=hundMalen;
 E.halt=function(v){halt=!!v};E.takt=function(dt){tiere(dt||1/30)};E.schwarmRahmen=schwarmRahmen;E.schwarmLage=schwarmLage;E.boegen=boegen;E.bett=BETT;
 if(root.requestAnimationFrame)wecken();
 })(typeof self!=='undefined'?self:this);

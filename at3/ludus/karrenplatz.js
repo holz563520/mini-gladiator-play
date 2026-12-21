@@ -285,7 +285,7 @@ var RUEB=[],RN=0;function ruebeAb(x,y,b,ri){if(RUEB.length>3){var w=RUEB.shift()
 function ruebenSchritt(dt){RUEB.forEach(function(r){if(!r.an)return;r.vy+=220*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;if(r.y>=r.b){r.y=r.b;r.vy=r.vy>30?-r.vy*.34:0;r.vx*=r.vy?.8:1-2.2*dt;if(Math.abs(r.vx)<1.5){r.an=false;r.id='mv5-ruebe-'+(RN++);var c=leinwand(16,16),g=c.getContext('2d');g.fillStyle='rgba(30,20,8,.3)';g.fillRect(5,13,7,1);W.ruebe(g,8,13);L4.bild({id:r.id,x:Math.round(r.x)-8,y:Math.round(r.y)-13,w:16,h:16,fy:r.b,img:c})}}})}
 
 // ── Sprüche ──
-var zuletzt={},REDE=0,BLASE=null;function spruch(k){var A=TX&&TX[k];if(!A||!A.length)return'';var i=Math.floor(zf()*A.length);if(i===zuletzt[k])i=(i+1)%A.length;zuletzt[k]=i;return A[i]}
+var zuletzt={},REDE=0,BLASE=null;function spruch(k){var A=TX&&TX[k];return A&&A.length?M.stapel(zuletzt,k,A,zf):''}
 function sage(q,k,ms,vor){var s=spruch(k);if(!s||!L4.zeige||!q||q.aus||UHR<REDE&&!vor)return false;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(q.x),y:Math.round(q.y-q.auf-L4.MASS-(q.halt&&q.pose==='tragen'?30:9))};ms=ms||2400;L4.zeige(BLASE,s,{ms:ms});REDE=UHR+ms/1000+.4;return true}
 function t(k,p){var s=TX&&TX[k];if(s==null)return k;return String(s).replace(/\{(\w+)\}/g,function(m,n){return p&&p[n]!=null?p[n]:m})}
 

@@ -8,8 +8,7 @@
   "Left. Your other left.",
   "Mind the customers. They bruise.",
   "Slowly. We are paid by the day.",
-  "Don't eat that. That's a hat."
- ],
+  "Don't eat that. That's a hat.", "Head up. The one with the horns.", "We've been here before. So has that puddle.", "No. That's a customer. We don't lick customers.", "Nice and calm. One of us is."],
  "joch": [
   "Head in. Good. Now stay.",
   "It's a yoke, not a crown. Hold still.",
@@ -60,13 +59,11 @@
  "morgen": [
   "Morning. Rings, everyone. Single file.",
   "Up, up. The day started without you.",
-  "Breakfast is at the ring. So is work."
- ],
+  "Breakfast is at the ring. So is work.", "Good news: you're alive. Bad news: Tuesday."],
  "abend": [
   "Bedtime. No, you don't get a story.",
   "Home. Box. Straw. Silence.",
-  "Evening, gentlemen. Off the rings."
- ],
+  "Evening, gentlemen. Off the rings.", "Day's done. So is my back."],
  "wecken": [
   "Up. Up. Please. I'm begging.",
   "He's thinking about it.",
@@ -81,13 +78,11 @@
  "angebunden": [
   "Tied. Chew responsibly.",
   "There. Same ring as yesterday.",
-  "Ring three. No, that's yours."
- ],
+  "Ring three. No, that's yours.", "Knot's good. Probably.", "Stay. I mean it this time.", "There. Look useful.", "You know the view. Enjoy it."],
  "zuhause": [
   "In you go. Backwards, like a gentleman.",
   "Box. Straw. Goodnight.",
-  "Home. Try not to eat the wall."
- ],
+  "Home. Try not to eat the wall.", "Mind your horns. Mind my horns. Mind the roof.", "There. Four walls and no ambitions.", "Sleep. Tomorrow is exactly the same.", "In. No, all of you.", "Snore quietly. The rats complain."],
  "ort.road": "On the road with cart No. {n}",
  "ort.beast": "Beastrium",
  "ort.ring": "Ring No. {n}",

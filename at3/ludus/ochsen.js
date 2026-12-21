@@ -64,7 +64,7 @@ var SKRIPT=D.currentScript&&D.currentScript.src||'',BASIS=SKRIPT.replace(/[^/?#]
 var R=W.R,al=W.al,oval=W.oval,linie=W.linie,brett=W.brett,hs=W.hs,shade=W.shade,O=W.O,klein=W.klein;
 var E={bytes:0,saetze:0,ms:0,fehler:'',worker:false,schrittMax:0,seilMax:0,jobs:0,ab:0,heim:0},ZN=77713;function zf(){ZN=(ZN*16807)%2147483647;return ZN/2147483647}
 function hh(s){var h=2166136261,i;s=String(s);for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
-function t(k,p){var s=TX&&TX[k];if(s==null)return k;if(Array.isArray(s))s=s[(zf()*s.length)|0];return String(s).replace(/\{(\w+)\}/g,function(m,n){return p&&p[n]!=null?p[n]:m})}
+var GESAGT={};function t(k,p){var s=TX&&TX[k];if(s==null)return k;if(Array.isArray(s))s=root.L4MARKT&&L4MARKT.stapel?L4MARKT.stapel(GESAGT,k,s,zf):s[(zf()*s.length)|0];return String(s).replace(/\{(\w+)\}/g,function(m,n){return p&&p[n]!=null?p[n]:m})}
 function ESC(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 // ── Anbindestelle: Balken auf sechs Pfosten, fünf Ringe, Tränke und Krippe davor. Witze: geschienter Pfosten, Parkschild, verbogener Ring 5, Kreidestrich, Suppe ──
@@ -234,7 +234,7 @@ function setze(o){var f=o.fig;if(o.neu&&o.rr){L4.neuStelle(o.rr)}o.neu=false;if(
  if(o.st==='ring'||o.st==='box'){f.bw=f.bh=f.unten=1;f.tw=o.lieg?40:34;f.th=o.lieg?26:40;f.x=Math.round(o.x)+(o.st==='box'?(o.heim.ne?8:-8):0);f.fy=Math.round(o.y)+(o.st==='box'?14:0)+.001;return}f.tw=34;f.th=40;var e=o.ext;if(e){f.bw=Math.ceil(Math.max(-e[0],e[1]))+2;f.bh=Math.ceil(-e[2])+2;f.unten=Math.ceil(e[3])+3}else{f.bw=70;f.bh=96;f.unten=34}}
 // Bild jetzt: Satz, Bildnummer, Spiegel
 function jetztBild(o){var T,sp=false,f=0,i=richtung(o.h);
- if(o.st==='ring'||o.st==='box'){var bx=o.st==='box';T=satz(o,bx?'box':'ring');sp=bx?!o.heim.ne:!o.ringNe;var c=T.clips&&T.clips[o.clip];f=c?c[Math.min(c.length-1,o.cf)]:0}
+ if(o.st==='ring'||o.st==='box'||o.weidet){var bx=o.st==='box';T=satz(o,bx?'box':'ring');sp=bx?!o.heim.ne:!o.ringNe;var c=T.clips&&T.clips[o.clip];f=c?c[Math.min(c.length-1,o.cf)]:0}
  else{if(!o.joch)i=(Math.round(i/2)*2)%16;var s=streif(o,o.joch?'zug':'geh',i);T=s.T;sp=s.sp;if(T.clips){var gn=T.clips.geh.length;if(o.geht)f=T.clips.geh[((Math.floor(o.weg/T.clips.schritt*gn)%gn)+gn)%gn];else if(o.lehnt)f=T.clips.geh[2];else f=T.clips.stand[0]}}
  return{T:T,f:f,sp:sp}}
 function pkt(B,j,which){var m=B.T.m&&B.T.m[B.f];if(!m)return null;var w=B.sp&&which!=='k'&&which<2?1-which:which,p=which==='k'?m.k:m.j?[m.j[w*2],m.j[w*2+1]]:null;if(!p)return null;return[B.sp?-p[0]:p[0],p[1]]}
@@ -251,6 +251,7 @@ function ersatz(g,o,x,y){var c=Math.cos(o.h),s=Math.sin(o.h),l=30*Math.abs(c)+12
  for(var i=0;i<4;i++)R(g,x-l*.6+i*l*.4,y-h+6,3,h-6,'#2a2016')}
 // Stricke: vom Ring zum Kopf (am Ring), vom Knecht zum Kopf (führen), von den Jochenden zum Querholz (Gespann)
 function seile(o,B,x,y){var S=[],k=pkt(B,0,'k');if(o.st==='ring'&&k){var r=RINGE[o.ring];S.push({x0:r.x,y0:r.y+3,x1:x+k[0],y1:y+k[1],d:Math.max(1,6-Math.abs(r.x-x-k[0])*.05),vorn:false})}
+ if(o.losStrick&&k&&!(o.fuehrt&&o.fuehrt.q))S.push({x0:x+k[0]*.7,y0:y+4,x1:x+k[0],y1:y+k[1],d:1,vorn:true});      // MV11: der Strick schleift hinterher
  if(o.fuehrt&&o.fuehrt.q&&!o.fuehrt.q.aus&&k){var q=o.fuehrt.q,h=o.fuehrt.hand||[q.dir?-7:7,-24],hx=q.x+h[0],hy=q.y+h[1];S.push({x0:hx,y0:hy,x1:x+k[0],y1:y+k[1],d:Math.max(1,Math.min(9,18-Math.hypot(hx-x-k[0],hy-y-k[1])*.35)),vorn:q.y>o.y})}
  if(o.zug&&o.zug.Z&&o.joch){var Z=o.zug.Z,j0=pkt(B,0,0),j1=pkt(B,0,1);if(j0&&j1){var hub=Math.round((Z.b||0)-(Z.hub||0)),n=o.zug.n,qb=n>1?(o.zug.i?[3,19]:[-19,-3]):[-19,19];
    [[j0,qb[0]],[j1,qb[1]]].forEach(function(e,w){if(!o.zug.seil[w])return;var a=amKarren(Z,L,e[1],21),sx=a[0],sy=a[1]+hub,ex=x+e[0][0],ey=y+e[0][1],tief=(L*Math.sin(Z.h)+e[1]*Math.cos(Z.h));
@@ -332,7 +333,8 @@ function knecht(J){if(J.kq)return J.kq;var q=J.kq=LK.neu(-(30+J.nr),'mv7b-knecht
 function knechtWeg(J){if(J.kq){LK.weg(J.kq);J.kq=null}}
 function sage(q,k,p,ms){if(!q||q.aus||UHR<REDE)return;var s=t(k,p);if(!s||s===k)return;LK.sage(q,s,ms||2300);REDE=UHR+(ms||2300)/1000+.6}
 function hast(){var k=kern(),Z=k&&k.zustand,f=20*(Z&&Z.tempo||1);return f>50?1.45:f>30?1.2:1}
-function neuerJob(Z,heim){if(heim)Z.ochsSofort=false;var nrs=Z.ochs.nrs,J={nr:Z.nr,Z:Z,nrs:nrs,ab:Z.ochs.ab,ox:[],st:heim?'dran':'kommt',t:0,kq:null};E.jobs++;
+function neuerJob(Z,heim){Z.ochs.nrs.forEach(function(n){var o=OCHS[n];if(o&&o.ph==='frei'){o.weidet=false;o.losStrick=false;o.fuehrt=null;o.ph='';RU.o===o||sofortZiel(o,ziel(o)||'ring');o.ru=false}});      // MV11: zurück vom Ausflug
+ if(heim)Z.ochsSofort=false;var nrs=Z.ochs.nrs,J={nr:Z.nr,Z:Z,nrs:nrs,ab:Z.ochs.ab,ox:[],st:heim?'dran':'kommt',t:0,kq:null};E.jobs++;
  nrs.forEach(function(n,i){var o=OCHS[n];if(!o){o=OCHS[n]={nr:n,id:'w'+n,s:{},st:'nirgends',x:-999,y:-999,h:0,weg:0,clip:'ruhe',cf:0,ct:0,warte:2,ring:-1,hinten:32,fig:null,joch:false,rasse:'maremmana',form:'ox',seed:n*7919,name:(Z.ochs.namen||[])[i]||'Ox',rasseName:'',formName:'Ox'};LISTE.push(o)}
   if(o.ru){sofortZiel(o,RU.z);if(RU.o===o){RU.o=null;RU.st=RU.q?'weiter':'frei'}}
   if(o.job&&o.job!==J)o.job.ox=o.job.ox.filter(function(x){return x!==o});o.job=J;o.i=i;J.ox.push(o);figur(o);vorbestellen(o,heim?'zug':'')});
@@ -477,7 +479,16 @@ if(D.head&&!D.getElementById('mv7b2Css')){var cs=D.createElement('style');cs.id=
 
 if(root.fetch)root.fetch(BASIS+'../sprache/ochsen-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j},function(e){E.fehler='texts '+e});
 
-root.L4OCHSEN=Object.assign(GEO,{schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;holen()},holen:holen,
+// MV11 (ludus/marktleben.js): Ein Zugtier macht sich vom Ring los. frei() = darf gerade, los(o) gibt es frei, danach führt die Szene es mit gehen/drehen/weiden, heim(o) bindet es wieder an.
+// Braucht eine Fuhre das Rind, übernimmt neuerJob (o.job), die Szene merkt es und hört auf. ru hält Runde und Ringe fern
+var AUSFLUG={frei:function(){return istTag()&&RU.st==='frei'?LISTE.filter(function(o){return o.st==='ring'&&!o.job&&!o.ru&&!o.neu&&!(o.daten&&o.daten.riese)&&o.muede<50&&satz(o,'ring').b}):[]},
+ bestellen:function(o){vorbestellen(o,'geh')},bereit:function(o){for(var i=0;i<16;i+=2)if(!streif(o,'geh',i).T.b)return false;return true},
+ los:function(o){o.ru=true;o.st='ru';o.ph='frei';o.bb=null;o.geht=false;o.losStrick=true;o.neu=true},da:function(o){return OCHS[o.nr]===o&&o.ru&&!o.job&&o.st==='ru'},
+ gehen:function(o,b,dt,v){return gehen(o,b,dt,(v||VG)*hast())},drehen:drehen,weiden:function(o,an,ne){o.weidet=!!an;o.geht=false;if(an){o.ringNe=ne;o.h=ne?-Math.PI/4:-Math.PI*3/4;o.clip='fressen';o.cf=0;o.ct=0;o.kau=6;o.runter=true}},
+ kauen:function(o,dt){amRing(o,dt,'ring',false)},fuehren:function(o,q){o.losStrick=false;o.fuehrt=q?{q:q}:null},
+ heim:function(o){o.ru=false;o.fuehrt=null;o.weidet=false;o.losStrick=false;o.geht=false;if(OCHS[o.nr]!==o||o.job)return;frei(o,'geh');if(ziel(o)==='box')inBox(o,false);else anRing(o)},
+ knecht:{gehen:kGehen,zu:kZu,arbeit:kArbeit,stehe:kStehe}};
+root.L4OCHSEN=Object.assign(GEO,{ausflug:AUSFLUG,schritt:schritt,andere:andere,mess:E,texte:function(){return TX},probe:function(k){PROBE=k;ZULETZT=-99;holen()},holen:holen,
  ochsen:function(){return LISTE},jobs:function(){return JOBS},jetztBild:jetztBild,satz:satz,streif:streif,seile:function(o){return o.bild?seile(o,o.bild,Math.round(o.x),Math.round(o.y)):[]},
  bereit:function(){return WARTE.length===0&&LAUF===0},runde:function(){return RU},istTag:istTag,karte:function(){return KA},stallListe:liste2,probeGespann:function(g,Z,o,n,i,dc){o.joch=true;o.st='dran';o.zug={Z:Z,n:n||1,i:i||0,seil:[true,true],straff:true,paar:null,dc:dc||0};amGeschirr(o);ochsMalen(g,o);return o},probeMalen:ochsMalen,uhr:function(){return UHR},liste:liste,zeichnerKern:zeichnerKern,oeffne:oeffne});
 })(typeof self!=='undefined'?self:this);

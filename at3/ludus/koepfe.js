@@ -134,7 +134,7 @@ var TEIL=[],TN=0;for(si=0;si<14;si++)TEIL.push({an:false,x:0,y:0,vx:0,vy:0,t:0,l
 function wirf(x,y,c,art){var q=TEIL[TN=(TN+1)%14];q.an=true;q.t=0;q.x=x;q.y=y;q.c=c;q.b=art==='tropf'?FY-9:FY+2;q.r=art==='tropf'?1:0;q.vx=art==='tropf'?0:(zf()-.5)*14;q.vy=art==='tropf'?10:-4;q.l=art==='tropf'?1.2:2.6}
 // Wer steht davor? Alle Figuren am Platz, der nächste zählt. Die Köpfe schauen von ihm weg
 function davor(){var b=null,bd=150,F=L4.figuren();for(var i=0;i<F.length;i++){var f=F[i];if(f.id==='mv13b-calvus'||!/^(wk5|mv13b|mv4-fremder|mv5|npc)/.test(f.id)||f.fy<FY||f.fy>FY+60)continue;var d=Math.abs(f.x-1250)+Math.abs(f.fy-1574)*.6;if(d<bd){bd=d;b=f}}return b}
-function leineSchritt(dt){var w=davor(),i;for(i=0;i<MAX;i++){var h=H[i],k=LEINE[i];if(!k){h.tr=-1;continue}var s=SLOT[i],boe=Math.max(0,pend(UHR*.55-s.x*.02+(i<REIHE?0:.5))),b=BILD[bKey(k)];
+function leineSchritt(dt){var w=davor(),i;for(i=0;i<MAX;i++){var h=H[i],k=LEINE[i];if(!k){h.tr=-1;continue}var s=SLOT[i],boe=Math.max(0,pend(UHR*.55-s.x*.02+(i<REIHE?0:.5)))+G0.leben.w(s.x)*5,b=BILD[bKey(k)];
   h.v+=((pend(UHR*h.w+i*1.9)*(.02+.05*boe)+boe*.035-h.a)*26-h.v*2.2)*dt;h.a+=h.v*dt;if(h.a>.34){h.a=.34;h.v*=-.3}if(h.a<-.34){h.a=-.34;h.v*=-.3}
   h.t-=dt;if(w)h.ziel=w.x<s.x?1:-1;else if(h.t<=0){h.t=3+zf()*7;h.ziel=(zf()-.5)*2.2}if(CA.slot===i&&CA.z==='kaemmt')h.ziel=.9;h.gier+=(Math.max(-1,Math.min(1,h.ziel))-h.gier)*Math.min(1,dt*1.1);      // mit Trägheit, einer nach dem anderen
   if(!k.trocken&&b){h.tt-=dt;if(h.tt<=0){h.tt=.9+zf()*1.8;wirf(s.x+Math.sin(-h.a)*18,s.y+26,'#a8281e','tropf')}}}
@@ -157,11 +157,11 @@ function caFy(x){return FY-20+Math.max(0,Math.min(1,(x-1178)/24))*18.5}
 function caStelle(){var f=CA.fig;f.x=Math.round(CA.x);f.fy=f.y=caFy(CA.x)}
 function caMalen(g){var MY=Math.round(CA.fig.fy);var b=CA.grund,c=CA.pose==='gehen'?Math.floor(CA.weg/4.2)&7:CA.pose==='umschauen'?(CA.uh%2<1?10:11):8,z=CA.dir,k=1;if(CA.pose==='kaemmt'){b=CA.ueb;c=CA.b;z=0;k=b.k||1}else if(CA.pose==='geste'&&CA.ges){b=CA.ges;c=CA.gc;z=0;k=b.k||1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,CA.fig.x-b.ax*k,MY-b.ay*k,b.cw*k,b.ch*k);
  if(CA.pose==='kaemmt'&&b.hand&&b.hand[c]){var X=Math.round(CA.fig.x+b.hand[c][0]),Y=Math.round(MY+b.hand[c][1]);R(g,X+1,Y-7,4,13,O);R(g,X+2,Y-6,2,11,'#e0c07a');for(var j=0;j<6;j++)R(g,X+4,Y-6+j*2,3,1,'#b08c4a');R(g,X,Y-2,4,4,CALVUS.ap.skin);R(g,X,Y+1,4,1,CALVUS.ap.shade)}}
-var zuletzt={},REDE=0,BLASE=null;function spruch(k){var A=TX&&TX['calvus.'+k]||TX&&TX[k];if(!Array.isArray(A))return'';var i=Math.floor(zf()*A.length);if(i===zuletzt[k])i=(i+1)%A.length;zuletzt[k]=i;return A[i]}
+var zuletzt={},REDE=0,BLASE=null;function spruch(k){var A=TX&&TX['calvus.'+k]||TX&&TX[k];return Array.isArray(A)?G0.stapel(zuletzt,k,A,zf):''}
 function sichtbar(x){var c=L4.kamera();return c.z>.5&&Math.abs(x-c.x)<c.cw/2/c.z+40}
 function sage(f,s,ms,vor,bei){if(!s||!L4.zeige||!f||UHR<REDE&&!vor||!sichtbar(f.x))return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(f.x),y:Math.round(f.fy-MASS-9)};L4.zeige(BLASE,s,bei!=null?{ms:ms,breit:134,bei:bei}:{ms:ms});REDE=UHR+ms/1000+.4}
 function geheZu(ziel,dt){var dx=ziel-CA.x;if(Math.abs(dx)<.6){CA.x=ziel;return true}var v=Math.min(Math.abs(dx),44*dt);CA.pose='gehen';CA.dir=dx<0?1:0;CA.x+=dx<0?-v:v;CA.weg+=v;return false}
-function calvusSchritt(dt){CA.t-=dt;CA.uh+=dt;if(!CA.fig)return;if(KF.st==='kommt'||KF.st==='zahlt'){CA.z='kunde';CA.slot=-1;
+function calvusSchritt(dt){CA.t-=dt;CA.uh+=dt;if(!CA.fig)return;if(G0.leben.lehen.calvus){CA.z='laden';CA.t=Math.max(CA.t,2);CA.slot=-1;caStelle();return}if(KF.st==='kommt'||KF.st==='zahlt'){CA.z='kunde';CA.slot=-1;
    if(geheZu(Math.min(LX1-8,KF.platz+47),dt)){CA.dir=1;CA.da=true;var c=KF.st==='zahlt'?handelGeste():null;CA.pose=c==null?'stehen':'geste';CA.gc=c||0}else CA.da=false;caStelle();return}
  if(CA.z==='kunde'){CA.z='laden';CA.t=2;CA.da=false}
  if(CA.z==='laden'){if(geheZu(CA.x0,dt)){CA.pose=CA.t>1.4?'stehen':'umschauen';CA.dir=0;if(CA.t<=0){var W=[];LEINE.forEach(function(k,i){if(k&&i>REIHE&&k!==(SOLD&&SOLD.kopf))W.push(i)});if(!W.length){sage(CA.fig,spruch('leer'),3000);CA.t=14+zf()*10}else{CA.slot=W[Math.floor(zf()*W.length)];CA.z=LEINE[CA.slot].trocken?'hin':'frisch';CA.n=0}}}}

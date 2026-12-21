@@ -32,6 +32,12 @@ function stelle(p){if(p&&p.x!=null)return{x:p.x,y:p.y};var s=String(p).split(':'
 function gasse(p){if(p.x>758&&p.x<850)return null;if(p.y<1660)return GANG+4;if(p.x<804)return 1841;return p.y<1830?1846:1962}
 GEO.weg=function(von,nach){var a=stelle(von),b=stelle(nach);if(!a||!b)return null;var ga=gasse(a),gb=gasse(b),sx=(b.x<804&&b.x<=LINKS)||(gb==null&&a.x<804)?LINKS:RECHTS,P=[a],zu=function(x,y){var q=P[P.length-1];if(q.x!==x||q.y!==y)P.push({x:x,y:y})};
  if(ga!=null&&ga===gb&&(a.x<804)===(b.x<804)){zu(a.x,ga);zu(b.x,gb)}else{if(ga!=null){zu(a.x,ga);zu(sx,ga)}else zu(sx,a.y);if(gb!=null){zu(sx,gb);zu(b.x,gb)}else zu(sx,b.y)}zu(b.x,b.y);return P};
+// MV11 (ludus/marktleben.js): gemeinsamer Zustand für das Leben auf dem Platz. lehen[wer] = Figur spielt gerade in einer Szene (ihr eigener Ablauf ruht), w(x) = Windstärke 0…1 an der Stelle x,
+//   nacht[Stand] = Tuch ist unten, lampe[nr] 0/1, weg[Ding] = Ding ist gerade unterwegs (Gebiss). Ohne marktleben.js bleibt alles leer und jeder Stand läuft wie vorher
+GEO.leben={lehen:{},nacht:{},lampe:null,weg:{},w:function(){return 0}};
+// Sprüche wie aus einem gemischten Stapel: keiner kommt wieder, bevor alle anderen dran waren. Beim Neumischen kommen die zuletzt gehörten nach unten: dazwischen liegt immer mindestens die Hälfte der anderen
+GEO.stapel=function(M,k,A,zf){var b=M[k],n=A.length;if(!b||b.n!==n)b=M[k]={L:[],n:n,war:[]};if(!b.L.length){var neu=[],alt=[],i,misch=function(L){for(var i=L.length-1;i>0;i--){var j=Math.floor(zf()*(i+1)),q=L[i];L[i]=L[j];L[j]=q}return L},letzte=b.war.slice(-Math.floor(n/2));
+  for(i=0;i<n;i++)(letzte.indexOf(i)<0?neu:alt).push(i);b.L=misch(alt).concat(misch(neu));b.war=letzte}var x=b.L.pop();b.war.push(x);return A[x]};
 if(typeof module!=='undefined'&&module.exports){module.exports=GEO;return}
 
 // ══════ Hauptkern ══════
@@ -289,7 +295,7 @@ function holen(){if(E.holt)return;E.holt=true;var G=LEUTE.map(function(p,i){retu
   LEUTE.forEach(function(p,i){p.grund=r[0].bilder[i];p.ueb=r[1].bilder[i];if(!p.grund||!p.ueb)throw new Error('Figur '+p.id+' '+(r[1].fehler||''));
    p.fig=L4.figur({id:'mv-'+p.id,art:'markt',x:p.x,y:p.fy,fy:p.fy,bw:34,bh:74,unten:4,tw:14,th:56,male:function(g){figMalen(g,p)},tippen:function(){antippen(p)}})});E.figuren=true;E.holt=false},
   function(e){E.holt=false;E.fehler=String(e&&e.message||e);E.wieder=jetzt()+4000})['catch'](function(e){E.holt=false;E.fehler=String(e&&e.message||e);E.wieder=jetzt()+1e9})}
-function figMalen(g,p){var b,c,z,k;if(p.pose==='tun'&&p.ueb){b=p.ueb;c=p.b;z=0;k=b.k||1}else if(p.pose==='geste'&&p.ges){b=p.ges;c=p.gc;z=0;k=b.k||1}else{b=p.grund;c=p.pose==='gehen'?Math.floor((p.weg||0)/4.2)&7:p.pose==='umschauen'?(p.t%2<1?10:11):8;z=p.dir;k=1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,p.fig.x-b.ax*k,p.fig.fy-b.ay*k,b.cw*k,b.ch*k);
+function figMalen(g,p){var b,c,z,k;if(p.pose==='tun'&&p.ueb){b=p.ueb;c=p.b;z=0;k=b.k||1}else if(p.pose==='geste'&&p.ges){b=p.ges;c=p.gc;z=0;k=b.k||1}else{b=p.grund;c=p.pose==='gehen'?Math.floor((p.weg||0)/4.2)&7:p.pose==='sitzen'?9:p.pose==='umschauen'?(p.t%2<1?10:11):8;z=p.dir;k=1}if(!b)return;g.drawImage(b.bild,c*b.cw,z*b.ch,b.cw,b.ch,p.fig.x-b.ax*k,p.fig.fy-b.ay*k,b.cw*k,b.ch*k);
  if(p.id==='haendler'&&E.klinge&&Math.abs(p.x-p.x0)<2&&p.pose!=='geste')klinge(g,p);      // MV12: unterwegs zum Kunden legt er sie weg
  if(p.pose==='geste'&&p.ges&&(c===6||c===9)&&p.ges.hand){var hd=p.ges.hand[c];g.fillStyle='#5a3a10';g.fillRect(Math.round(p.fig.x+hd[0])-2,Math.round(p.fig.fy+hd[1])-3,4,4);g.fillStyle='#ffe07a';g.fillRect(Math.round(p.fig.x+hd[0])-1,Math.round(p.fig.fy+hd[1])-2,2,2)}}
 // Die Klinge, die nicht sauber wird: liegt vor ihm, der Lappen folgt der Hand
@@ -300,7 +306,7 @@ var LAPPEN=[-6,-3,0,3,5,3,0,-3,-6,-3,1,-2];
 // ── Antippen und Sprüche ──
 if(root.fetch)root.fetch(BASIS+'../sprache/markt-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j},function(e){E.fehler='texts '+e});
 var zuletzt={},ZN=1;function zf(){ZN=(ZN*16807)%2147483647;return ZN/2147483647}ZN=20261216;      // nur Darstellung, kein Spielzufall
-function spruch(k){var A=TX&&TX[k];if(!A)return'';var i=Math.floor(zf()*A.length);if(i===zuletzt[k])i=(i+1)%A.length;zuletzt[k]=i;return A[i]}
+function spruch(k){var A=TX&&TX[k];return A?GEO.stapel(zuletzt,k,A,zf):''}
 var REDE=0,BLASE=null;function sage(p,s,ms){if(!s||!L4.zeige||!p.fig||UHR<REDE)return;if(BLASE)L4.zeige(BLASE,null);BLASE={x:Math.round(p.fig.x),y:Math.round(p.fig.fy-MASS-9)};L4.zeige(BLASE,s,{ms:ms||2600});REDE=UHR+(ms||2600)/1000}
 var ESC=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function antippen(p){var e=D.querySelector('#ludus4 .l4karte');if(!e)return;var s=spruch('tipp.'+p.id);e.innerHTML='<button class="l4zu" aria-label="Close">×</button><b>'+ESC(p.name)+'</b><br><span class="leise">'+ESC(p.sub)+'</span>'+(s?'<p class="l4schild">“'+ESC(s)+'”</p>':'');e.hidden=false;e.dataset.id='mv-'+p.id}
@@ -312,18 +318,19 @@ for(var ti2=0;ti2<60;ti2++)TEIL.push({an:false,x:0,y:0,vx:0,vy:0,b:0,t:0,l:0,c:'
 function wirf(x,y,b,n,art,ri){for(var i=0;i<n;i++){var q=TEIL[TN=(TN+1)%60];q.an=true;q.x=x+(zf()-.5)*8;q.y=y;q.b=b+zf()*4;q.t=0;if(art==='staub'){q.vx=(ri||0)*(6+zf()*14)+(zf()-.5)*8;q.vy=-5-zf()*9;q.l=.7+zf()*.7;q.c=zf()>.5?'#cdb182':'#b99a6a';q.g=0;q.r=2+(zf()*2|0)}else{q.vx=(zf()-.5)*34;q.vy=-18-zf()*26;q.l=3+zf()*3;q.c=zf()>.4?'#d9bc72':'#b08c46';q.g=90;q.r=1}}}
 var RUEBEN=[],STR={z:'ruhe',t:1.2,n:0,sieger:1,wer:0},HA={z:'polieren',t:0,preis:40,n:0};
 function bildVon(p,dt,tempo){p.t+=dt*tempo;var d=p.ueb.dauer,s=p.t*1000;var g=0,i;for(i=0;i<d.length;i++)g+=d[i];s%=g;for(i=0;i<d.length-1&&s>=d[i];i++)s-=d[i];p.b=i}
-function karrenSchritt(dt){var A=LEUTE[1],B=LEUTE[2],S=STR;S.t-=dt;var drueckt=S.z==='druecken'||S.z==='ruck';
+function karrenSchritt(dt){var A=LEUTE[1],B=LEUTE[2],S=STR;if(GEO.leben.lehen.knechte){S.z='ruhe';S.t=1.2;KA.s+=((S.lage||0)-KA.s)*Math.min(1,dt*4);KA.v=0;KA.neig=0;A.t+=dt;B.t+=dt;A.x=A.x0+KA.s;B.x=B.x0+KA.s;return}      // MV11: Szene oder Feierabend
+ S.t-=dt;var drueckt=S.z==='druecken'||S.z==='ruck';
  if(S.z==='ruhe'){KA.ziel=S.lage||0;if(S.t<=0){S.z='druecken';S.t=4.2+zf()*2.2;A.pose=B.pose='tun';A.t=0;B.t=.45;sage(S.n&1?B:A,spruch('karren.los'),1700)}}
  else if(S.z==='druecken'){S.ph=(S.ph||0)+dt*(3.1+.6*pend(UHR*.9));KA.ziel=(S.lage||0)+pend(S.ph)*2.4+pend(S.ph*2.3)*.9;if(S.t<=0){S.z='ruck';S.t=1.1;S.sieger=S.lage>0?-1:S.lage<0?1:(S.n&2?-1:1);S.lage=(S.lage||0)+S.sieger*11;KA.ziel=S.lage;wirf(KA.x+KA.s-S.sieger*4,KA.y-2,KA.y,9,'staub',-S.sieger);if(!KA.weg){wirf(KA.x+KA.s,KA.y-50,KA.y,5,'halm');rueber(S.sieger)}}}
  else if(S.z==='ruck'){if(S.t<=0){S.z='streit';S.t=5.4;S.n++;A.pose=B.pose='umschauen';A.t=B.t=0;S.wer=S.n&1;S.gesagt=0}}
- else{var k=5.4-S.t;A.pose=k>1.6?'stehen':'umschauen';B.pose=k>1.1?'stehen':'umschauen';if(!S.gesagt&&k>.7){S.gesagt=1;sage(S.wer?A:B,spruch('karren.a'),2100)}if(S.gesagt===1&&k>3){S.gesagt=2;sage(S.wer?B:A,spruch('karren.b'),2200)}if(S.t<=0){S.z='ruhe';S.t=1+zf()*2}}
+ else{var k=5.4-S.t;A.pose=k>1.6?'stehen':'umschauen';B.pose=k>1.1?'stehen':'umschauen';if(!S.gesagt&&k>.7){S.gesagt=1;sage(S.wer?A:B,spruch('karren.a'),2100)}if(S.gesagt===1&&k>3){S.gesagt=2;sage(S.wer?B:A,spruch('karren.b'),2200)}if(S.t<=0){S.z='ruhe';S.t=2.5+zf()*8}}
  // Feder und Dämpfung: Der Karren antwortet mit Gewicht, die Ladung schwingt nach
  var alt=KA.s,f=S.z==='ruck'?120:46;KA.v+=((KA.ziel-KA.s)*f-KA.v*9)*dt;KA.s+=KA.v*dt;KA.rot+=(KA.s-alt)/RR;KA.neig=KA.v>7?-1:KA.v<-7?1:0;
  for(var i=0;i<3;i++){var L=KA.last[i];L.p=L.p||0;L.w=L.w||0;var ac=-(KA.v-(L.va||0))/Math.max(dt,.001)*[.016,.022,.011][i];L.va=KA.v;L.w+=(ac*9-L.p*[90,60,130][i]-L.w*[5,3.4,7][i])*dt;L.p+=L.w*dt;L.p=Math.max(-3,Math.min(3,L.p));L[0]=Math.round(L.p);L[1]=Math.abs(L.p)>1.6?-1:0}
  if(drueckt){bildVon(A,dt,1);bildVon(B,dt,.93);S.st=(S.st||0)-dt;if(S.st<=0){S.st=.22+zf()*.3;var w=zf()>.5;wirf((w?A:B).x+(w?-7:7),KA.y,KA.y,1,'staub',w?-1:1);if(Math.abs(KA.v)>5)wirf(KA.x+KA.s,KA.y-1,KA.y,1,'staub',KA.v>0?-1:1)}}else{A.t+=dt;B.t+=dt}
  A.x=A.x0+KA.s;B.x=B.x0+KA.s}
 function rueber(ri){var d=RUEBEN.length>2?RUEBEN.shift():{};d.x=KA.x+KA.s+ri*-38;d.y=KA.y-42;d.b=KA.y+9+zf()*9;d.vx=-ri*(26+zf()*22);d.vy=-32;d.rollt=true;d.t=0;RUEBEN.push(d)}
-function haendlerSchritt(dt){var p=LEUTE[0],H=HA,K=root.AT3KUNDEN,zahlt=null;H.t+=dt;
+function haendlerSchritt(dt){var p=LEUTE[0],H=HA,K=root.AT3KUNDEN,zahlt=null;if(GEO.leben.lehen.gaius){p.t+=dt;H.z='polieren';H.t=0;return}H.t+=dt;
  // MV12: Er kommt hinter dem Tisch zum Kunden, feilscht und geht danach zurück (ludus/feilschszene.js sagt, wohin und welche Geste)
  var FZ=root.AT3FEILSCHSZENE,Z=FZ&&FZ.haendler?FZ.haendler():null;if(Z||Math.abs(p.x-p.x0)>.5){var ziel=Z?Math.min(X1-22,Z.x):p.x0,dx=ziel-p.x;H.z='polieren';H.t=0;if(Z&&Z.sofort){p.x=ziel;dx=0}
   if(Math.abs(dx)>.5){var v=Math.min(Math.abs(dx),62*dt);p.pose='gehen';p.dir=dx<0?1:0;p.x+=dx<0?-v:v;p.weg=(p.weg||0)+v;return}p.x=ziel;p.dir=1;if(Z){p.pose=Z.col!=null&&p.ges?'geste':'stehen';p.gc=Z.col;return}}
@@ -333,11 +340,14 @@ function haendlerSchritt(dt){var p=LEUTE[0],H=HA,K=root.AT3KUNDEN,zahlt=null;H.t
  else if(H.z==='schauen'){p.pose='umschauen';p.t+=dt*.8;if(H.t>2.4){H.z='aufgeben';H.t=0;H.preis=H.preis>=95?40:H.preis+5;H.n++;H.neu=UHR;if(PREISL)PREISL._fi=-1;sage(p,spruch('haendler'),2800)}}
  else{p.pose='stehen';if(H.t>4.2+(H.n%3)){H.z='polieren';H.t=0;p.t=0}}}
 var PREISL=null;
+// MV11: gelöschte Laterne (tagsüber): kaltes Glas, Docht ohne Flamme
+function lampeAus(g,nr,x,y,w,h){var L=GEO.leben.lampe;if(!L||L[nr]!==0)return;g.globalAlpha=1;g.fillStyle='#4a5250';g.fillRect(x,y,w,h);g.fillStyle='#6d7874';g.fillRect(x+1,y+1,2,h-3);g.fillStyle='#1d1a16';g.fillRect(x+(w>>1),y+h-5,1,4)}
+GEO.lampeAus=lampeAus;
 function aufbauen(){if(!L4.leben)return;L4.entferne('mv-arms-plane');
- L4.leben({id:'mv-arms-plane',ebene:'sortiert',fy:FY+.2,fps:7,rect:{x:PLX,y:PLY,w:PLW,h:PLH},male:function(g,t){var bo=pend(t*.37)+pend(t*.23+1),k=Math.floor(bo>.5?t*7:t*3.5)%PLN;g.drawImage(PLANE,(k%4)*PLW,(k>>2)*PLH,PLW,PLH,PLX,PLY,PLW,PLH)}});
- L4.leben({id:'mv-arms-schild',ebene:'sortiert',fy:FY+.3,fps:12,rect:{x:494,y:PLY-9,w:152,h:50},male:function(g,t){var a=pend(t*1.1)*.016+pend(t*.31)*.012;g.save();g.translate(570,PLY-8);g.rotate(a);g.drawImage(SCHILDB,-75,2);g.restore()}});
- L4.leben({id:'mv-arms-laterne',ebene:'sortiert',fy:FY+.4,fps:12,rect:{x:X0-30,y:VK+4,w:38,h:46},male:function(g,t){g.save();g.translate(X0-11,VK+5);g.rotate(pend(t*1.7+2)*.07);g.globalAlpha=.93+.07*pend(t*9);g.drawImage(LATERNE,-14,0);g.restore();g.globalAlpha=1}});
- LEIST.forEach(function(l,i){L4.leben({id:'mv-arms-haken-'+i,ebene:'sortiert',fy:HI+.1+i*.01,fps:15,rect:{x:l[0]-18,y:VK+11,w:36,h:42},male:function(g,t){var b=.5+.5*pend(t*.37+i*.4),a=pend(t*(2.1+i*.23)+i*1.7)*(.03+.075*b);g.save();g.translate(l[0],VK+14);g.rotate(a);g.drawImage(KLINGEN[i],-17,-3);g.restore()}})});
+ L4.leben({id:'mv-arms-plane',ebene:'sortiert',fy:FY+.2,fps:7,rect:{x:PLX,y:PLY,w:PLW,h:PLH},male:function(g,t){var bo=pend(t*.37)+pend(t*.23+1),k=Math.floor(bo>.5||GEO.leben.w(568)>.25?t*7:t*3.5)%PLN;g.drawImage(PLANE,(k%4)*PLW,(k>>2)*PLH,PLW,PLH,PLX,PLY,PLW,PLH)}});
+ L4.leben({id:'mv-arms-schild',ebene:'sortiert',fy:FY+.3,fps:12,rect:{x:494,y:PLY-9,w:152,h:50},male:function(g,t){var wi=GEO.leben.w(570),a=(pend(t*1.1)*.016+pend(t*.31)*.012)*(1+wi*4)+wi*.04;g.save();g.translate(570,PLY-8);g.rotate(a);g.drawImage(SCHILDB,-75,2);g.restore()}});
+ L4.leben({id:'mv-arms-laterne',ebene:'sortiert',fy:FY+.4,fps:12,rect:{x:X0-30,y:VK+4,w:38,h:46},male:function(g,t){g.save();g.translate(X0-11,VK+5);g.rotate(pend(t*1.7+2)*.07);g.globalAlpha=.93+.07*pend(t*9);g.drawImage(LATERNE,-14,0);lampeAus(g,0,-4,12,9,14);g.restore();g.globalAlpha=1}});
+ LEIST.forEach(function(l,i){L4.leben({id:'mv-arms-haken-'+i,ebene:'sortiert',fy:HI+.1+i*.01,fps:15,rect:{x:l[0]-18,y:VK+11,w:36,h:42},male:function(g,t){var b=.5+.5*pend(t*.37+i*.4),wi=GEO.leben.w(l[0]),a=pend(t*(2.1+i*.23)+i*1.7)*(.03+.075*b+.16*wi)+wi*.12;g.save();g.translate(l[0],VK+14);g.rotate(a);g.drawImage(KLINGEN[i],-17,-3);g.restore()}})});
  // Preiszettel an der Klinge: wird teurer, wenn er aufgibt (klappt um)
  PREISL=L4.leben({id:'mv-arms-preis',ebene:'sortiert',fy:FY+1.2,fps:12,rect:{x:668,y:TT-1,w:34,h:22},male:function(g){var u=HA.neu!=null?Math.min(1,(UHR-HA.neu)/.5):1,h=Math.max(1,Math.round(15*Math.abs(1-2*u))),pr=u<.5?HA.preis-5:HA.preis;if(u<.5&&HA.preis===40)pr=95;g.fillStyle='#3a2a18';g.fillRect(670,TT+1,28,h+2);g.fillStyle=u<1?'#f8efd2':'#e9dcb6';g.fillRect(671,TT+2,26,h);if(h>11)text(g,pr+' g',684,TT+5,9,'#8a2418');g.fillStyle='#8a2a1e';g.fillRect(683,TT,2,2)}});
  if(!KA.weg)KA.fig=L4.figur({id:'mv-karren',art:'karren',x:KA.x,y:KA.y,fy:KA.y,bw:118,bh:102,unten:8,tw:52,th:58,male:karrenMalen,tippen:function(){antippen({id:'karren',name:'Cart No. 3',sub:'Both ends are the front.'})}});if(!KA.weg)sperre(KA.x-84-6,KA.y-18,180,24);
