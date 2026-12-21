@@ -104,13 +104,22 @@ function streifenMalen(k,s){if(!k.c)k.c=leinwand(KACHEL,KACHEL);var g=k.c.getCon
  for(var j=0;j<bodenBilder.length;j++){var b=bodenBilder[j];if(b.y>=y0+STREIFEN||b.y+b.h<=y0||b.x>=k.x+KACHEL||b.x+b.w<=k.x)continue;if(!b.img&&b.male)bildBacken(b);if(b.img)g.drawImage(b.img,b.x,b.y)}
  g.restore();k.fertig|=1<<s}
 function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoothingEnabled=false;b.male(g);b.img=c;b._eigen=1}
-function aufgabe(a){if(a.art==='k')streifenMalen(a.k,a.s);else if(!a.b.img)bildBacken(a.b)}
+// GL1 (GEBAEUDE_FAHRPLAN.md): L4.stueck = {Maler: Zeilen je Häppchen} (gesetzt von grund.js; ohne die Datei bleibt es bei ganzen Streifen). Ein Streifen entsteht dann Maler für Maler in kleinen Stücken
+// und erscheint erst, wenn er ganz fertig ist. m.stueck: eigene Stückhöhe, m.vor(): Vorarbeit in Häppchen, bis sie true meldet; gibt m.male false zurück, ist das Stück noch nicht fertig und kommt noch einmal dran. Gibt true zurück, wenn der Streifen fertig ist.
+var letztesStueck=0;
+function streifenStueck(a){var k=a.k,oben=a.s*STREIFEN,m,g,sh,i,b;if(!k.c)k.c=leinwand(KACHEL,KACHEL);g=k.c.getContext('2d');if(a.m==null){a.m=0;a.z=0;g.fillStyle=ERSATZ;g.fillRect(0,oben,KACHEL,STREIFEN)}m=maler[a.m];
+ if(m&&m.vor&&!m.vorFertig){m.vorFertig=!!m.vor();return false}
+ sh=m?m.stueck||L4.stueck[m.id]||STREIFEN:STREIFEN;g.save();g.beginPath();g.rect(0,oben+a.z,KACHEL,sh);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
+ if(m){i=m.male(g,k.x,k.y+oben+a.z,KACHEL,sh);g.restore();if(i===false)return false;a.z+=sh;if(a.z>=STREIFEN){a.z=0;a.m++}return false}
+ for(i=0;i<bodenBilder.length;i++){b=bodenBilder[i];if(b.y>=k.y+oben+STREIFEN||b.y+b.h<=k.y+oben||b.x>=k.x+KACHEL||b.x+b.w<=k.x)continue;if(!b.img&&b.male)bildBacken(b);if(b.img)g.drawImage(b.img,b.x,b.y)}
+ g.restore();k.fertig|=1<<a.s;return true}
+function aufgabe(a){if(a.art==='k'){if(L4.stueck)return streifenStueck(a);streifenMalen(a.k,a.s)}else if(!a.b.img)bildBacken(a.b);return true}
 function aufgabeSichtbar(a,v){var x,y,w,h;if(a.art==='k'){x=a.k.x;y=a.k.y+a.s*STREIFEN;w=KACHEL;h=STREIFEN}else{x=a.b.x;y=a.b.y;w=a.b.w;h=a.b.h}return !(x>v[2]||x+w<v[0]||y>v[3]||y+h<v[1])}
 // SF9: zählt nur Häppchen im Bildausschnitt; liegt das fertige Häppchen außer Sicht, braucht das Bild kein Neumalen (vorher: ganzes Bild nach jedem Häppchen)
 function arbeiten(ms,v){if(!schlange.length)return 0;var t0=jetzt(),n=0;
- while(schlange.length&&jetzt()-t0<ms){var w=-1;if(v)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}var a=schlange.splice(w<0?0:w,1)[0];aufgabe(a);if(!v||w>=0)n++}
+ while(schlange.length&&jetzt()-t0+(L4.stueck?letztesStueck:0)<ms){var w=-1;if(v)for(var i=0;i<schlange.length;i++)if(aufgabeSichtbar(schlange[i],v)){w=i;break}var a=schlange.splice(w<0?0:w,1)[0],t1=jetzt(),ganz=aufgabe(a);letztesStueck=a.art==='k'?Math.min(ms*.75,jetzt()-t1):0;if(!ganz){schlange.unshift(a);continue}if(!v||w>=0)n++}
  return n}
-L4._allesVorzeichnen=function(){while(schlange.length)aufgabe(schlange.shift())};
+L4._allesVorzeichnen=function(){while(schlange.length){var a=schlange.shift();if(!aufgabe(a))schlange.unshift(a)}};
 L4._offen=function(){return schlange.length};
 
 // ── Wegnetz: kleines Knotennetz, Suche nur darauf (SF1 ersetzt das vorläufige Netz aus orte.js) ──

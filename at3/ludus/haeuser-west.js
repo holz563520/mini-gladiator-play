@@ -240,7 +240,7 @@ var OUT=root.L4WEST={};
  sperre({x:X,y:870,w:W,h:FY-870});
  L4.gehkarte.setze({x:0,y:870-Z,w:X,h:FY-870+Z+4},2);   // Lücke zur Westmauer (nur ausgetretener Pfad zur Hintertür, nicht begehbar)
  // Trampelpfad zur Hintertür (flach)
- bild({id:'medicus-pfad',x:X-22,y:870,w:28,h:112,ebene:'boden',male:function(g){for(var y=0;y<112;y++){var w=10+Math.round(Math.sin(y*.11)*2),x=8+Math.round(Math.sin(y*.05)*4);R(g,x,y,w,1,y%5?'#a8865a':'#9a7a50')}
+ bild({id:'medicus-pfad',x:X-22,y:870,w:28,h:112,ebene:'boden',male:function(g){if(root.L4GL)return;for(var y=0;y<112;y++){var w=10+Math.round(Math.sin(y*.11)*2),x=8+Math.round(Math.sin(y*.05)*4);R(g,x,y,w,1,y%5?'#a8865a':'#9a7a50')}
   for(var k=0;k<10;k++)R(g,9+hash(k)*8,hash(k*3)*108,3,2,'#7e6240')}});
  if(KHH)return;
  // Kräuterbeet mit Säge, Bank, Schubkarre mit Laken (ein Fuß schaut heraus), Kräutertopf an der Tür
@@ -294,7 +294,7 @@ var OUT=root.L4WEST={};
 
 // ═══ Troop Yard (Mitte-Süd): festgetretener Platz, Kartentisch mit Messerkerben und umgefallenen Fähnchen, drei Feldzeichen, Schild ═══
 (function(){
- bild({id:'troop-yard',ort:'troop-yard',x:648,y:1004,w:226,h:144,ebene:'boden',male:function(g){var w=226,h=144;
+ bild({id:'troop-yard',ort:'troop-yard',x:648,y:1004,w:226,h:144,ebene:'boden',male:function(g){if(root.L4GL)return;var w=226,h=144;
   for(var y=0;y<h;y++){var e=Math.round(Math.sqrt(Math.max(0,1-Math.pow((y-h/2)/(h/2),2)))*w/2*(.92+.08*Math.sin(y*.3)));R(g,w/2-e,y,2*e,1,y%7?'#bf9c64':'#b8955c')}
   for(var k=0;k<70;k++){var fx=30+hash(k*1.7)*(w-60),fy=16+hash(k*2.9)*(h-32);R(g,fx,fy,3,2,'#a2804c');R(g,fx+1,fy+3,2,2,'#a2804c')}
   for(var gx=50;gx<w-40;gx+=30)for(var gy=30;gy<h-20;gy+=4)if(hash(gx+gy)>.4)R(g,gx,gy,1,2,'#d8c9a4')}});
