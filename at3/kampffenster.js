@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='3d55d38f';
+var BUILD='69bc420f';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -66,7 +66,8 @@ var BUILD='3d55d38f';
    }catch(e){EN.fehler.push(d+': '+e.message);}}));
   }catch(e){EN.fehler.push('index: '+e.message);}
   await bgP;EN.ms=Math.round(performance.now()-t0);}
- englisch().then(()=>DATEIEN.forEach((n,i)=>{const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
+ // WS7: Waffe des Tages (waffe-des-tages.js) samt Texten daneben laden; fehlt sie, bleibt die Karte von 1.0
+ Promise.all([englisch(),new Promise(ok=>{const s=document.createElement('script');s.src='waffe-des-tages.js?v='+V;s.onload=()=>ok(window.AT3WDT&&window.AT3WDT.bereit);s.onerror=ok;document.head.appendChild(s);})]).then(()=>DATEIEN.forEach((n,i)=>{const s=document.createElement('script');s.async=false;s.src=blob[n]||'../'+n+'.js?v='+V;
   s.onload=()=>{fertig++;balken();if(blob[n])URL.revokeObjectURL(blob[n]);if(i===DATEIEN.length-1)setTimeout(bereit,0);};s.onerror=()=>fehler(n+' konnte nicht geladen werden');document.body.appendChild(s);}));
 
  // ---------- Nach dem Laden: Ludus wie die Testversionen (aufstellung-ui.js, Testteil), dann „bereit“ ----------

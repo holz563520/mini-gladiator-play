@@ -43,6 +43,7 @@ function deutsch(roh){const t=roh.replace(/\$\{[^}]*\}|<[^>]*>|&[a-z#0-9]+;|\\[n
 function uebersetze(src,w){
  let s=src,code=0;
  for(const [von,zu] of (w&&w.code)||[]){const p=s.indexOf(von);if(p<0)continue;s=s.slice(0,p)+zu+s.slice(p+von.length);code++;}
+ s=s.replace('const cards=lineup(b);','const cards=window.AT3WDT?window.AT3WDT.karten(b,lineup(b)):lineup(b);');// WS7: Waffe des Tages (waffe-des-tages.js), nur in moderator.js
  const t=(w&&w.t)||{},teile=[];let pos=0,ersetzt=0;
  for(const st of stuecke(s)){const en=t[st.roh];if(en==null||en===st.roh)continue;teile.push(s.slice(pos,st.a),en);pos=st.e;ersetzt++;}
  teile.push(s.slice(pos));
