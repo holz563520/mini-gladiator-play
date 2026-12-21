@@ -241,7 +241,7 @@ var BODEN=L4.bodenMaler({id:'sf1-boden',z:0,male:function(g,x,y,w,h){var M=maske
  for(var i=0;i<DEKO.length;i++){var q=DEKO[i];if(q.y1<y||q.y0>y+h||q.x1<x||q.x0>x+w)continue;dekoMalen(g,q)}}});
 L4.entferne('platzhalter-boden');
 
-function dekoMalen(g,q){var x=q.x,y=q.y,s=q.s||0,i;
+function dekoMalen(g,q){var x=q.x,y=q.y,s=q.s||0,i;if(q.male)return q.male(g,q);   // GL2 (gelaende.js): neue Bäume, Büsche, Felsen, Mauerinnenseite statt der alten Bilder
  switch(q.t){
  case'busch':var dk=q.aussen?.82:1;for(i=0;i<5;i++)disc(g,x+(hash(s+i)-.5)*9,y+(hash(s+i*2)-.5)*4+1,2.5+hash(s+i*3)*2,shade('#5d6b2e',dk));for(i=0;i<5;i++)disc(g,x+(hash(s+i)-.5)*9-1,y+(hash(s+i*2)-.5)*4,2+hash(s+i*3)*1.5,shade(hash(s+i*5)>.4?'#b4a83a':'#8f9a3c',dk));
   for(i=0;i<4;i++)R(g,x+(hash(s+i*9)-.5)*8,y-2+(hash(s+i*4)-.5)*4,1,1,'#e6d468');break;

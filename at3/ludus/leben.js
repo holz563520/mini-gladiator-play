@@ -141,7 +141,7 @@ wehen('sf7-fahne-kaserne',['barracks','barracks-s1','barracks-s2'],{x:185,y:566,
 // ════════ Bäume ════════
 // Nur Büschel am oberen Kronenrand und die Spitzen der Zypressen bewegen sich: so bleibt die neu zu malende Fläche klein (eine ganze Krone kostete beim
 // Hineinzoomen gedrosselt bis 30 ms je Bild, gemessen am 14.12.2026)
-(function(){var B=root.L4BODEN,BA=B&&B.baum||{x:905,y:730},cx=BA.x,cy=BA.y-138;
+(function(){if(root.L4GEL)return;var B=root.L4BODEN,BA=B&&B.baum||{x:905,y:730},cx=BA.x,cy=BA.y-138;
  [168,196,224,252,280,308,336,8].forEach(function(a,i){var r=a*Math.PI/180,x=Math.round(cx+Math.cos(r)*72),y=Math.round(cy+Math.sin(r)*31);
   wiegen('sf7-olive-'+i,'sf1-olive',{x:x-11,y:y-11,w:22,h:20},1.2,{n:12,fps:4,ph:i*1.3,anteil:.8})})})();
 (function(){var B=root.L4BODEN,Z=B&&B.zypressen||[];Z.forEach(function(z,i){var hz=Math.ceil(110*z[2]);wiegen('sf7-zypresse-'+i,'sf1-zypresse-'+i,{x:z[0]-10,y:z[1]-hz,w:20,h:Math.round(hz*.45)},1.3,{n:12,fps:4,anteil:1,ph:i*2.1})})})();
