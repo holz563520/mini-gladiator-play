@@ -161,7 +161,7 @@ function frei(r){L4.gehkarte.setze(r,0)}
 // selbst in Streifen zu STR Weltpunkten (je Streifen Zuschnitt und Überspringen von allem außerhalb), höchstens ARB ms am Stück, und meldet das fertige Bild dann
 // mit img an. Bis dahin zeigt der Kern die Grundfläche als Ersatz. L4._offen und L4._allesVorzeichnen zählen diese Arbeit mit (für die Werkzeuge).
 var jobs=[],uhr=0,STR=12,ARB=3,jetzt=root.performance?function(){return root.performance.now()}:Date.now,stat={max:0,schritte:0,ms:0};
-function teil(id,ort,b){b.id=id;b.ort=ort;b.ebene='sortiert';b.x=Math.round(b.x);b.y=Math.round(b.y);b.w=Math.round(b.w);b.h=Math.round(b.h);var male=b.male;delete b.male;
+function teil(id,ort,b){if(root.L4GEB&&L4GEB.statt(id))return b;/* GB0: neues Haus an derselben Stelle */b.id=id;b.ort=ort;b.ebene='sortiert';b.x=Math.round(b.x);b.y=Math.round(b.y);b.w=Math.round(b.w);b.h=Math.round(b.h);var male=b.male;delete b.male;
  L4.bild(b);jobs.push({b:b,male:male,y:b.y});planen();return b}   // male in Weltpunkten
 function schritt(){var j=jobs[0],b=j.b,t0=jetzt();if(!j.c){j.c=L4._leinwand(b.w,b.h);j.g=j.c.getContext('2d');j.g.imageSmoothingEnabled=false}
  var g=j.g,y0=j.y,y1=Math.min(b.y+b.h,y0+STR);g.save();g.translate(-b.x,-b.y);g.beginPath();g.rect(b.x,y0,b.w,y1-y0);g.clip();BAND=[y0,y1];

@@ -40,7 +40,7 @@ function laden(){if(!SKRIPT||!root.fetch)return;var basis=SKRIPT.replace(/[^/?#]
  root.fetch(basis+'../sprache/ludus-en.json'+(v?'?v='+v:'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){TX=j}).catch(function(e){if(root.console)console.warn('SF8 texts:',e)})}
 
 // ── Aufleuchten: alle Bilder eines Orts (b.ort, Schichten id-sN, Platzhalter ph-id) werden als Leben in ihrer eigenen Ebene noch einmal aufgehellt ──
-function teileVon(id){var B=L4.bilder(),a=[],stamm=[],i,b;
+function teileVon(id){var B=L4.bilder(),a=[],stamm=[id+'-'],i,b;
  for(i=0;i<B.length;i++){b=B[i];if(b.ort===id||b.id==='ph-'+id){a.push(b);stamm.push(b.id+'-')}}
  for(i=0;i<B.length;i++){b=B[i];if(a.indexOf(b)>=0)continue;for(var k=0;k<stamm.length;k++)if(b.id.indexOf(stamm[k])===0){a.push(b);break}}   // Schichten und Teile: id-s1, id-vorn, id-tisch …
  return a}

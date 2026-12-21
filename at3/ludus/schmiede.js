@@ -163,7 +163,7 @@ function anmelden(){TEILE.forEach(function(t){var img=teilBild(t);t.bild=L4.bild
  FUNKS=L4.leben({id:'sf4-funken-stein',rect:{x:0,y:0,w:FUNKEN.w,h:FUNKEN.h},ebene:'oben',fps:.0001,male:function(g,tt){if(!werk('schleifstein'))return;var s=Math.floor(tt*12)%N8;
   g.drawImage(FUNKEN.c,s*FUNKEN.w,0,FUNKEN.w,FUNKEN.h,this.rect.x,this.rect.y,FUNKEN.w,FUNKEN.h)}});
  DAMPFL=L4.leben({id:'sf4-dampf',rect:{x:0,y:0,w:DAMPF.w,h:DAMPF.h},ebene:'oben',fps:.0001,male:function(g,tt){if(!werk('loeschfass'))return;var i=Math.floor(tt*6)%N8;g.drawImage(DAMPF.c,i*DAMPF.w,0,DAMPF.w,DAMPF.h,this.rect.x,this.rect.y,DAMPF.w,DAMPF.h)}});
- GLUTL=L4.leben({id:'sf4-glut',rect:{x:ESSE.x-GLUT.w/2,y:ESSE.y-20,w:GLUT.w,h:GLUT.h},ebene:'sortiert',fy:FY+.5,fps:.0001,male:function(g,tt){if(!werk('blasebalg'))return;
+ GLUTL=L4.leben({id:'sf4-glut',rect:{x:ESSE.x-GLUT.w/2,y:ESSE.y-20,w:GLUT.w,h:GLUT.h},ebene:'sortiert',fy:FY+.5,fps:.0001,male:function(g,tt){if(!werk('blasebalg')||root.L4GEB&&L4GEB.ersetzt('forge'))return;   // GB0: das neue Haus malt seine Glut selbst (L4.schmiede.glut())
   var p=(1-Math.cos((tt%PER.bench)/PER.bench*2*Math.PI))/2,i=Math.min(3,Math.floor(p*4));g.drawImage(GLUT.c,i*GLUT.w,0,GLUT.w,GLUT.h,this.rect.x,this.rect.y,GLUT.w,GLUT.h)}});
  effekteLage()}
 var FUNK=null,FUNKS=null,DAMPFL=null,GLUTL=null;

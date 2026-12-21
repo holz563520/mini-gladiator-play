@@ -86,7 +86,7 @@ function laterne(g,x,y){R(g,x-1,y-6,2,6,'#2a2a2a');R(g,x-5,y,10,12,'#2e2a24');R(
 // ── Gehkarte ──
 function sperre(r){return L4.gehkarte.setze({x:r.x-RAND-4,y:r.y-Z,w:r.w+2*RAND+8,h:r.h+Z+4},2)}
 function frei(r){return L4.gehkarte.setze(r,0)}
-function bild(b){b.ebene=b.ebene||'sortiert';if(!b.fuss)b.fuss={x:b.x,y:b.fy-Math.min(16,b.h),w:b.w,h:Math.min(16,b.h)};return L4.bild(b)}
+function bild(b){if(root.L4GEB&&L4GEB.statt(b.id))return b;/* GB0: neues Haus an derselben Stelle */b.ebene=b.ebene||'sortiert';if(!b.fuss)b.fuss={x:b.x,y:b.fy-Math.min(16,b.h),w:b.w,h:Math.min(16,b.h)};return L4.bild(b)}
 
 // Haus aus Schichten: jede Schicht ist ein eigenes Bild mit derselben Fußlinie (gleiche fy, angemeldet in Folge, Sortierung stabil),
 // damit der Kern jede Schicht als eigenes Häppchen vorzeichnet (unter 4 ms mit 4× Drosselung, Regel 13). Nur die erste Schicht ersetzt den Platzhalter (ort).

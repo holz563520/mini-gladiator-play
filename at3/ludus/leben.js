@@ -53,8 +53,9 @@ function fernNah(){var neu=0;for(var i=0;i<E.teile.length;i++){var l=E.teile[i],
 // ── Überzüge: Bildpunkte eines fertigen Gebäudebilds auswählen und je Einzelbild umfärben (Flackern, Wehen, Wiegen) ──
 // o: {id, quellen:[Bild-Kennungen], q:{x,y,w,h} Quellbereich, rand:[l,o,r,u], n, fps, wahl(r,g,b,x,y), farbe(P,i,k,aus), dx(y,k) Verschiebung, saum(k,x) Saum unten,
 //     unter(g,k) / ueber(g,k) in Streifenpunkten, folge(t) Einzelbild, groesse:{fehlt}}
-var schmier=null;
-function ueberzug(o){var hb=[],fyMax=-1e9;o.quellen.forEach(function(id){var b=bildVon(id);if(b){hb.push(b);fyMax=Math.max(fyMax,b.fy)}});if(!hb.length)return null;
+var schmier=null,GEB=root.L4GEB||null;   // GB0: Ist das Haus ersetzt (L4GEB), enden seine Effekte mit ihm
+function ersetzt(id){return !!(GEB&&GEB.ersetzt(id))}
+function ueberzug(o){if(GEB&&o.quellen.some(GEB.weg))return null;var hb=[],fyMax=-1e9;o.quellen.forEach(function(id){var b=bildVon(id);if(b){hb.push(b);fyMax=Math.max(fyMax,b.fy)}});if(!hb.length)return null;
  var rd=o.rand||[0,0,0,0],q=o.q,Rr={x:q.x-rd[0],y:q.y-rd[1],w:q.w+rd[0]+rd[2],h:q.h+rd[1]+rd[3]},st=streifen(Rr.w,Rr.h,o.n),fps=o.fps;
  var l=leben({id:o.id,rect:Rr,fps:fps,ab:o.ab==null?.8:o.ab,ebene:'sortiert',fy:fyMax+.01,male:function(g,t){setze(g,st,o.folge?o.folge(t):Math.floor(t*fps+.5)%o.n,Rr.x,Rr.y)}});
  l.art=o.art;l.quellen=o.quellen;l.zahl=0;
@@ -150,8 +151,8 @@ function rauch(id,cx,top,o){var H=o.hoehe,Rr={x:cx-14,y:top-H,w:52,h:H+4},n=24,s
  var l=leben({id:id,rect:Rr,fps:8,ebene:'oben',male:function(g,t){setze(g,st,Math.floor(t*8+.5)%n,Rr.x,Rr.y)}});l.art='rauch';
  bau.push(function(){for(var k=0;k<n;k++)bildMalen(st,k,function(g,k){for(var i=0;i<o.wolken;i++){var p=(k/n+i/o.wolken)%1,x=14+p*o.wind+Math.sin(p*7+i*2.1)*2.5*p,y=H-p*(H-8),r=1.5+p*o.r,
    a=o.a*(1-p)*(p<.1?p/.1:1);g.globalAlpha=a;scheibe(g,x,y,r,o.farbe[i%2]);g.globalAlpha=a*.6;scheibe(g,x-r*.3,y-r*.3,r*.55,o.farbe[2])}g.globalAlpha=1})});return l}
-(function(){var o=L4.ortVon('forge');if(o)rauch('sf7-rauch-schmiede',o.tuer.x+79,o.rect.y-46,{hoehe:76,wolken:7,wind:24,r:7,a:.8,farbe:['#4e4a44','#5e5a52','#7a766c']})})();
-rauch('sf7-rauch-kaserne',131,452,{hoehe:70,wolken:5,wind:18,r:6,a:.62,farbe:['#a8a496','#c9c6b4','#e6e2d2']});
+(function(){var o=L4.ortVon('forge');if(o&&!ersetzt('forge'))rauch('sf7-rauch-schmiede',o.tuer.x+79,o.rect.y-46,{hoehe:76,wolken:7,wind:24,r:7,a:.8,farbe:['#4e4a44','#5e5a52','#7a766c']})})();
+if(!ersetzt('barracks'))rauch('sf7-rauch-kaserne',131,452,{hoehe:70,wolken:5,wind:18,r:6,a:.62,farbe:['#a8a496','#c9c6b4','#e6e2d2']});
 var KHH=!!bildVon('khh-haus');      // neues Medicus-Haus (medicushaus.js): Rauch, Laterne und Fliegen hat es selbst
 if(!KHH)rauch('sf7-rauch-medicus',404,765,{hoehe:66,wolken:5,wind:18,r:5,a:.55,farbe:['#a8a496','#c9c6b4','#e6e2d2']});
 
