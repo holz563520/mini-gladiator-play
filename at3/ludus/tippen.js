@@ -64,7 +64,7 @@ var OEFFNE={
  heilung:function(){var B=brueke();return B&&B.medicus?{knopf:'heilung',tun:function(){B.medicus();zeigeAT3('karte')}}:null},
  waren:function(){var G=lager();if(G)return{knopf:'lager',text:G.t('knopf.lager'),tun:function(){G.zeige('lager')}};return warenDa()?{knopf:'waren',tun:waren}:null},   // LB3: Lagerhaus aus Überfällen
  verkauf:function(){var G=lager();return G?{knopf:'verkauf',text:G.t('knopf.verkauf'),tun:function(){G.zeige('stand')}}:null},   // LB3: Marktstand verkauft aus dem Lager
- ausruestung:function(){return warenDa()?{knopf:'ausruestung',tun:waren}:null},
+ ausruestung:function(){var G=root.L4SCHMIEDLADEN;if(G&&G.bereit())return{knopf:'ausruestung',text:G.knopfText(),tun:function(){G.zeige({sofort:true})}};return warenDa()?{knopf:'ausruestung',tun:waren}:null},   // WS5: Laden des Schmieds (schmiede-laden.js)
  waffenkammer:function(){var L=root.AT3WAFFENLISTE;if(L&&L.bereit())return{knopf:'waffenkammer',tun:L.zeige};return warenDa()?{knopf:'waffenkammer',tun:waren}:null},   // WK4: Listen aller Stücke (waffenliste.js)
  welt:function(){return el('welt')?{knopf:'welt',klasse:'l4welt'}:null},
  gladiatoren:function(){return{liste:true}},
@@ -105,7 +105,7 @@ function karteText(text){var e=kartEl();if(!e)return;e.innerHTML='<button class=
 
 // ── Antippen und Abgänge (Ereignisse aus kern.js; andere Schritte, z. B. npc.js für die Hühnerfrau, können vorher übernehmen) ──
 function beiTap(e){var id=e.detail&&e.detail.id;if(!id||e.defaultPrevented||!TX)return;
- if(e.preventDefault)e.preventDefault();leuchten(id);karte(id,false)}
+ if(e.preventDefault)e.preventDefault();leuchten(id);karte(id,false);if(id==='forge'&&root.L4SCHMIEDLADEN)root.L4SCHMIEDLADEN.zeige()}      // WS5: die Schmiede öffnet gleich den Laden, die Karte liegt darunter
 function beiUnten(e){var id=e.detail&&e.detail.id;if(!id||e.defaultPrevented||!TX)return;if(e.preventDefault)e.preventDefault();leuchten(id);
  var o=L4.ortVon(id),z=null;if(o&&o.unten){if(id==='barracks')z={liste:true};else if(id==='armoury')z=OEFFNE.waffenkammer()}
  if(z&&z.liste){karte(id,false);return}
