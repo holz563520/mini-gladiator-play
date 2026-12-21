@@ -412,6 +412,7 @@ function dunkelste(p){var b=0,bl=1e9;for(var i=0;i<p.length;i++){var c=p[i],l=(c
 // G4c: Fragen der Startplatz-Wahl. Bilder gehen als Zahlenfeld zurück (klein, einmalig), der Hauptkern malt sie nur.
 function wahl(d){var m={art:'antwort',id:d.id},tr=[];if(!A||!F||d.gen!==gen){m.fehlt=true;self.postMessage(m);return}var t=performance.now();
  if(d.frage==='fp'){fp(d,m,t);return}
+ if(d.frage==='wegplatz'){wegplatz(d,m);return}   // WL1
  if(d.frage==='namen'){namen(d,m,t);return}
  if(d.frage==='arena'){arenaFrage(d,m,t);return}   // AP5: Arenaliste, Arenakarte, Kader (arenakarte.js)
  if(d.frage==='haus'){var oh=OFL&&woL()?OFL.orte.get(d.k|0):null;m.da=!!(oh&&oh.P);m.haus=oh?WO.hausWo(oh,d.hid,d.q|0,d.n|0,BB.WX):null;self.postMessage(m);return}   // N9a2: wo liegt Haus q (Show home)
@@ -487,7 +488,24 @@ function startplatz(){var MX=G.GW>>1,MY=G.GH>>1,land=-1;
   if(A.ort[i]&15){var p=G.ortPunkt(seed,A,x,y);return{x:p[0],y:p[1],ort:A.ort[i]&15}}
   if(land<0&&A.bio[i]>1&&A.bio[i]<10)land=i}
  return land<0?{x:BB.WX>>1,y:BB.WY>>1,ort:0}:{x:(land%G.GW)*G.ZF+(G.ZF>>1),y:((land/G.GW)|0)*G.ZF+(G.ZF>>1),ort:0}}
+// WL1 (21.12.2026): Schlachtfeld der Wegelagerer aus dem echten Kartenstück (wegplatz.js, erst bei der ersten Anfrage geladen). {art:'wegplatz',x,y,id} → gleiche Art zurück, von der
+// Karte KARTE.frage('wegplatz',{x,y}). Ein Bodenbild je Durchlauf, Bildanfragen kommen dazwischen dran. Stücke außerhalb des Fensters rechnet wpHole selbst (höchstens 24 gemerkt).
+// Gewartet wird (höchstens WP_WARTE ms), bis Naturbilder, Straßenbelag und Rastplatzbilder da sind, damit dieselbe Stelle immer gleich aussieht. Notausschalter ?wl1=0.
+var WP_WARTE=20000,WP_BAU=4000,WPS=new Map(),WPG=-1;
+function wpBilder(){var a=RPK?RPK.stand():null,b=ARK?ARK.stand():null;return(a?a.geladen+a.fehler:0)+(b?b.geladen+b.fehler:0)}                 // Zähler: hat sich beim Zusammensetzen ein Bild geändert?
+function wpOffen(){return !!(RPK&&(RPK.wuensche()||RPK.stand().offen)||ARK&&(ARK.wuensche()||ARK.stand().offen))}
+function wpHole(cx,cy){var p=hole(cx,cy);if(p||cy<0||cy>=SY)return p;if(WPG!==gen){WPS.clear();WPG=gen}var ux=um(cx),k=ux*8192+cy;p=WPS.get(k);if(p)return p;
+ p=G.ausschnitt(A,ux,cy,new Uint8Array(G.GEL_BYTES));G.gelaende({seed:seed,cx:ux,cy:cy,daten:p});p._s=null;gelAuf(p,k);if(OFL)OFL.flachen(p,ux,cy);ludFlach(p,ux,cy);if(WPS.size>=24)WPS.delete(WPS.keys().next().value);WPS.set(k,p);return p}
+function wegplatz(d,m){var t0=performance.now(),g=gen,W=null,j=null,us=0,max=0,zb=0;function weg(f){m.fehlt=true;m.fehler=f;self.postMessage(m)}
+ if(!A||!F||d.gen!=null&&d.gen!==gen)return weg('welt');try{if(!self.AT3WEGPLATZ)importScripts('wegplatz.js'+self.location.search);W=self.AT3WEGPLATZ}catch(x){return weg('datei')}if(W.AUS)return weg('aus');WPS.clear();
+ (function takt(){if(g!==gen)return weg('welt');var t=performance.now();rastAn();ludusAn();
+  if(!j){if(t-t0<WP_WARTE&&(!NBILD||BELJ))return setTimeout(takt,40);zb=wpBilder();j=W.auftrag({BB:BB,NAT:NAT,NBILD:NBILD,F:F,seed:seed,hole:wpHole,BA:function(){return BA(null)},OT:function(x,y){return OFL?OFL.fuerBild(x,y,BB.TEIL,0,F):null}},+d.x,+d.y,d.mass)}
+  var f=j.schritt(),u=(performance.now()-t)*1000;us+=u;if(u>max)max=u;if(!f)return setTimeout(takt,0);
+  var dt=performance.now()-t0,bau=j.ergebnis&&j.ergebnis.dinge.some(function(q){return q.art==='bau'})&&(KL&&(KL.wuensche()||KL.stand().offen)||OFL&&OFL.arbeitOffen&&OFL.arbeitOffen());
+  if(dt<WP_WARTE&&(wpOffen()||wpBilder()!==zb)||dt<WP_BAU&&bau){rastLaden();arLaden();nachladen();haeuserAn();j=null;return setTimeout(takt,60)}   // Bilder von Rastplatz, Arena oder Posten kommen noch oder kamen mittendrin: noch einmal
+  if(j.fehlt)return weg('stelle');var r=j.ergebnis,tr=[r.bild.buffer,r.wer.buffer,r.nass.d.buffer];for(var k in r)m[k]=r[k];m.us=us;m.maxUs=max;self.postMessage(m,tr)})()}
 self.onmessage=function(e){var d=e.data;
+ if(d.art==='wegplatz'){wegplatz(d,{art:'wegplatz',id:d.id});return}   // WL1
  if(d.art==='init'){F={pal:d.pal,du:d.du,he:d.he,dunkel:dunkelste(d.pal)};self.postMessage({art:'arten',liste:NAT.ARTEN,bau:BAUB.ARTEN.concat(BRB.ARTEN,WZ?WZ.ARTEN:[])})}
  else if(d.art==='welt'){gen=d.gen;seed=d.seed>>>0;LEB.clear();LEBSIG='';LUD=null;LUDW=null;A=G.ansicht(d.buf.buffer);arAn();if(LBR)ludKombi();   // N8b, LB6, AP3a
 SRQ.clear();SCHA=null;SCH.length=0;TEX=TEXD=UEB=RE=null;GRT=GORTE=GR0=EWT=null;GPL=null;ZT=null;EP=0;gtLeeren();miniLeeren();NAMK.clear();WB=d.buf;if(MKE)MKE.nachricht({art:'welt',gen:gen,seed:seed,ans:A});if(OFL)OFL.leeren();if(!OKP&&OK)OK.nachricht({art:'welt',gen:gen,seed:seed,buf:d.buf});st.forEach(function(b){if(lager.length<8)lager.push(b)});st.clear();ortsBedarf();weiter();belagStart()}

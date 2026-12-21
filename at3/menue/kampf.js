@@ -30,6 +30,7 @@ AT3ED.menue('kampf',function(el){
   {titel:'Tiere',seiten:[
    ['stier-editor.html','Stiere und Ochsen (Testdatei)','20 Rassen als Stier und Ochse: Körper, Hörner, Kampf- und Zugwerte, Bewegung, Stall und Pferch, Laute, Messung'],
    ['katze-editor.html','Katzen-Editor','Löwen, Tiger und alle Raubkatzen: Sorten, Körper, Haltungen, Messung (Testdatei KA1)'],
+   ['at3/wegplatz-probe.html','Wegelagerer: Karte und Kampffeld','Links die echte Weltkarte, rechts das Kampffeld derselben Stelle: 25 echte Straßenstellen (alle Gelände, Kurve, Kreuzung, Brücken, Furt, Ufer), Tag, Abend, Nacht, Sperrkreise, Kampf (WL1)'],
    ['at3/fangplatz-probe.html','Fangplätze (Tierfang)','Kampffeld nach Untergrund: 13 Gelände und fünf Stadtplätze bei Tag, Abend und Nacht, mit echten Kämpfern, Tieren und Sperrkreisen (TF1)'],
    ['at3/loewe-probe.html','Löwen-Probekampf (AT3)','Gladiatoren gegen Löwen im Kampffenster von AT3: Löwe als neue Katze, zum Vergleich der aus 1.0 (L3b1)'],
    ['loewe-editor.html','Löwen-Editor','Löwe aus 1.0: Gliedmaße abreißen im Kampf mit Nahaufnahme im Gleichlauf, Galerie aller Glieder (L2)'],
