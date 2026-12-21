@@ -8,11 +8,12 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|arm1)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|gs5|th2|th5b?|koennen|arm1|tf2?)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+var WILD={bear:1,bull:1,cat:1};      // TF2a: Tiere, die nur nach fangtier.js kämpfen
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
 // ---------- Kämpfer und Herkunft ----------
-// Kämpfer: {id, name, art:'human'|'dog'|'lion'|'rooster', herkunft:{art, ortId, name}, geburtsort:{ortId, name, x, y}, g:<Kämpferdaten aus 1.0>}
+// Kämpfer: {id, name, art:'human'|'dog'|'lion'|'rooster', in der Wildnis auch 'bear'|'bull'|'cat' (TF2a), herkunft:{art, ortId, name}, geburtsort:{ortId, name, x, y}, g:<Kämpferdaten aus 1.0>}
 function pruefeKaempfer(k){
  if(!k||typeof k.id!=='string'||!k.id)return 'Kämpfer ohne Kennung';
  if(!k.g||typeof k.g!=='object')return k.id+': keine Kämpferdaten';
@@ -28,17 +29,20 @@ KA.laborHerkunft=function(){return {art:'labor',ortId:null,name:'Kampf-Labor (Te
 
 // ---------- Auftrag ----------
 // teams: {blau:[{kaempfer, reihe:'front'|'back'}], rot:[…]}. Seed: ganze Zahl. Die Kennung macht das Zurückschreiben einmalig.
-KA.auftrag=function(id,seed,teams,titel){
+// wild (TF2a): Kampf in der Wildnis nach fangtier.js, true oder {hindernisse:[…]} vom Fundort (fangplatz.js); mit Bär, Rind oder Katze immer
+KA.auftrag=function(id,seed,teams,titel,wild){
  if(!id)throw new Error('Kampfauftrag ohne Kennung');
  var fehler=[];
  ['blau','rot'].forEach(function(s){var t=teams&&teams[s];if(!t||!t.length)fehler.push('Team '+s+' ist leer');
   else t.forEach(function(e){var f=pruefeKaempfer(e&&e.kaempfer);if(f)fehler.push(f);});});
  if(fehler.length)throw new Error('Kampfauftrag ungültig: '+fehler.join('; '));
  // Daten liegen beim AT3-Kämpfer immer in g; 1.0 erwartet sie bei Hund und Löwe unter D bzw. L (G9b)
- var einheit=function(e){var k=e.kaempfer,art=k.art||'human',u={kind:art,key:k.id,row:e.reihe==='back'?'back':'front'};u[art==='dog'?'D':art==='lion'?'L':art==='rooster'?'R':'g']=k.g;return u;};
- return {id:String(id),seed:seed>>>0,titel:titel||'',
+ var einheit=function(e){var k=e.kaempfer,art=k.art||'human',u={kind:art,key:k.id,row:e.reihe==='back'?'back':'front'};u[art==='dog'||WILD[art]?'D':art==='lion'?'L':art==='rooster'?'R':'g']=k.g;return u;};
+ var A={id:String(id),seed:seed>>>0,titel:titel||'',
   spec:JSON.parse(JSON.stringify({title:titel||'',blue:teams.blau.map(einheit),red:teams.rot.map(einheit)})),
-  herkunft:[].concat(teams.blau,teams.rot).map(function(e){return {id:e.kaempfer.id,herkunft:e.kaempfer.herkunft,geburtsort:e.kaempfer.geburtsort||null};})};};
+  herkunft:[].concat(teams.blau,teams.rot).map(function(e){return {id:e.kaempfer.id,herkunft:e.kaempfer.herkunft,geburtsort:e.kaempfer.geburtsort||null};})};
+ if(wild||A.spec.blue.concat(A.spec.red).some(function(u){return WILD[u.kind];})){A.spec.wild=1;if(wild&&wild.hindernisse)A.spec.platz={hindernisse:JSON.parse(JSON.stringify(wild.hindernisse))};}
+ return A;};
 
 // ---------- Rechnen: im Kampfkern (Browser) ----------
 // kern.laden (G9b): {ms: vom Start bis bereit auf dem Hauptkern gemessen, kernMs, dateien, bytes, entpackt: vom Kampfkern selbst gemeldet}
@@ -56,7 +60,7 @@ function frage0(art,feld,wert,basis,v){
  var k=KA.starteKern(basis,v),nr=++KA.nr;
  return k.bereit.then(function(){return new Promise(function(ok,nein){KA.warte[nr]={ok:ok,nein:nein};var m={art:art,nr:nr};m[feld]=wert;k.w.postMessage(m);});});}
 // TH5 (TOTENHALLE_FAHRPLAN.md): Wer Kämpfe aufzeichnen will, setzt KA.merker(art 'kern'|'fenster', auftrag, ergebnis) (kampfarchiv.js). Nur mitlesen, nie warten, Fehler bleiben dort.
-function gemerkt(art,auftrag,p){return p.then(function(erg){if(KA.merker&&!auftrag.wieder)try{KA.merker(art,auftrag,erg);}catch(e){if(G.console)console.warn('TH5',e);}return erg;});}
+function gemerkt(art,auftrag,p){return p.then(function(erg){if(KA.merker&&!auftrag.wieder&&!(auftrag.spec&&auftrag.spec.wild)/* TF2a: Kämpfe der Wildnis kann das Kampffenster erst mit TF4b zeigen */)try{KA.merker(art,auftrag,erg);}catch(e){if(G.console)console.warn('TH5',e);}return erg;});}
 KA.rechne=function(auftrag,basis,v){return gemerkt('kern',auftrag,frage('kampf','auftrag',auftrag,basis,v));};
 KA.stand=function(basis,v){return frage('stand','wunsch',{},basis,v);};      // Prüfsumme über die Kampfdateien
 // Zweiter Kampfkern, der wie das Kampffenster rechnet (kampfkern.js ?probe=1): nur zum Nachrechnen angesehener Kämpfe, danach gleich wieder weg
@@ -65,6 +69,8 @@ KA.probe=function(art,wert,basis,v){return new Promise(function(ok,nein){var w=n
  w.onmessage=function(e){var d=e.data;if(d.bereit){var m={art:art,nr:1};m[art==='arena'?'wunsch':'auftrag']=wert;w.postMessage(m);return;}w.terminate();d.fehler?nein(new Error(d.fehler)):ok(d.ergebnis);};});};
 // G9b: Laborkämpfer im Kampfkern erzeugen lassen (1.0-Erzeugung, Hauptkern lädt nichts aus 1.0). wunsch siehe kampfkern.js KK.erzeuge
 KA.erzeuge=function(wunsch,basis,v){return frage('erzeuge','wunsch',wunsch,basis,v);};
+// TF2a: wilde Tiere im Kampfkern erzeugen (fangtier.js). wunsch {klasse, sorte, seed, stufe} oder Liste davon → Kämpfer oder Liste
+KA.fangtier=function(wunsch,basis,v){return frage('fangtier','wunsch',wunsch,basis,v);};
 // G9c1: Kandidaten des Sklavenmarkts im Kampfkern würfeln (1.0 unverändert, wie trader.js stock). wunsch {seed, n}
 KA.wuerfle=function(wunsch,basis,v){return frage('wuerfle','wunsch',wunsch,basis,v);};
 // G9c2: Kandidatenkarten (1.0 barracks info/analysis, buy-odds, Porträt). wunsch {lot:[g|null …]} → {karten, bilder}
