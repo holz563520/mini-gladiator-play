@@ -6,12 +6,14 @@
 // Tote (mit Nachfolger über den Handlungskern und nachfolge.js), Verletzte verlieren Ruf, Angegriffene halten weniger vom Ludus, besiegte Ziele verlieren Ruf,
 // der Ort ist eine Weile verstimmt. Spielerschutz (E15): nie gegen eigene Personen oder Spielerbesitz, keine Feindschaft gegen den Spieler, niemand schlägt zurück.
 // Eigene Gladiatoren tragen ihr Risiko wie in der Arena: ihre Daten schreibt KA.zurueckschreiben genau einmal zurück, nicht diese Datei.
+// WS8: Manche Außenposten und Karawanen führt ein Berüchtigter aus 1.0 (beruechtigte.js): beim Vorschlag als obj.boss ans Ziel gehängt, angekündigt, im Kampf vorn dabei. Notausschalter ?ws8=0.
 // Kerne: reine Rechnung ohne Bildschirm und ohne Zufall (gleiche Daten = gleiche Gegner); Kosten je Ziel und seinen Gegnern (höchstens gegnerMax), nie je Weltgröße.
 // Jetzt im Master-Editor (Menü „Deal with it“, echter Kampf im Kampfkern) und in Tests; im Spiel mit N10b2 (Reise und Kampf im Weltkern). Notausschalter ?n10b=0.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]n10b=0/.test(root.location.search||''));
 function SF(){return root.AT3STADTFIGUR||(typeof module!=='undefined'&&module.exports?require('./stadtfigur.js'):null)}
+function BR(){return root.AT3BERUECHTIGT||(typeof module!=='undefined'&&module.exports?require('./beruechtigte.js'):null)}      // WS8
 function liste(x){return Array.isArray(x)?x:[]}
 function ids(L){var m={};liste(L).forEach(function(x){if(x&&x.id!=null)m[x.id]=x});return m}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
@@ -29,7 +31,8 @@ function zweigVon(W,p){if(p.wache)return 'wache';if(p.zweig)return String(p.zwei
 
 // ---------- Gegner als 1.0-Gladiator. p: Person, ort: {id, name}. Ergebnis: Kämpfer für KA.auftrag
 function item(kind,def,q,mat,id){var o={id:id,kind:kind,def:def,q:q,durability:100+q*10,maxDurability:100+q*10,up:{sharp:0,durable:0,balance:0,penetration:0}};if(kind==='armor')o.material=mat||'leather';return o}
-function kaempfer(H,W,p,ort){var C=A(H),Wt=C.werte||{},st=standVon(W,p),zw=zweigVon(W,p),h=hash(p.id),f=SF();
+function kaempfer(H,W,p,ort){if(p.boss){if(!BR())throw new Error('beruechtigte.js');return BR().kaempfer(p.boss,p,ort,SF())}      // WS8: lieber die Meldung „could not be fought“ als ein Kampf ohne den Angekündigten
+ var C=A(H),Wt=C.werte||{},st=standVon(W,p),zw=zweigVon(W,p),h=hash(p.id),f=SF();
  var shim={k:p.k!=null?p.k|0:hash(ort.id)%100000,nr:p.nr!=null?p.nr|0:h%1000000,alter:p.alter|0||30,stand:st,kultur:p.kultur|0||1,vor:p.vor|0,fam:p.fam|0,zug:p.zug|0,laster:p.laster|0};
  var g=f.gladiator(shim,p.name||'');
  var a=shim.alter,b=(Wt.grund|0)+((Wt.zweig||{})[zw]|0)+(zw==='wache'?Wt.wache|0:0)+(a<18?Wt.jung|0:0)-Math.min(Wt.altMax|0,Math.max(0,a-(Wt.altAb|0||200))*(Wt.altJe|0))+Math.round((g.muscle-40)*(Wt.muskel|0)/100);
@@ -44,11 +47,13 @@ function kaempfer(H,W,p,ort){var C=A(H),Wt=C.werte||{},st=standVon(W,p),zw=zweig
 
 // ---------- Gegnerliste je Ziel (Spieler und eigene Personen nie)
 function wachen(H,W,l,n){var C=A(H).leibwache||{},L=[];for(var i=1;i<=n;i++)L.push({id:(l?l.id:'x')+':w'+i,name:(A(H).wacheName||'Hired Guard')+' '+i,alter:C.alter|0||30,stand:C.stand|0||2,wache:true,nr:(hash((l?l.id:'x')+i)%1000000)});return L}
+// WS8: Anführer ans Ziel hängen. Nur vor dem Aufbruch (nie aus einem fertigen Kampf); danach gilt, was im Abzug steht, alte Abzüge ohne Feld haben keinen. Ohne Beute auch kein Anführer.
+function chef(W,r){var B=BR(),o=r.obj,L=root.AT3BEUTE;if(!B||!o||o.boss!==undefined||(r.art!=='aussenposten'&&r.art!=='karawane')||(L&&L.AUS))return;var b=B.fuer(W.seed,r.art,r.id,B.gefallene());if(b)o.boss=b}
 function gegner(H,W,r){var C=A(H),tag=W.tag|0,max=C.gegnerMax|0||6,L=[],LW=C.leibwache||{};
  if(r.art==='person'||r.art==='gruppe'){var M=r.art==='person'?[r.obj]:r.mitglieder;M.forEach(function(p){if(p&&lebt(p,tag)&&!p.spieler)L.push(p)});
   var l=r.leiter;if(l&&lebt(l,tag)&&standVon(W,l)>=(LW.abStand|0||9))L=L.concat(wachen(H,W,l,LW.n|0))}
  else if(r.obj){L=L.concat(liste(r.obj.leute).map(function(id){return ids(W.personen)[id]}).filter(function(p){return p&&lebt(p,tag)&&!p.spieler}));
-  L=L.concat(wachen(H,W,{id:r.obj.id},r.obj.wachen|0))}
+  L=L.concat(wachen(H,W,{id:r.obj.id},r.obj.wachen|0));if(r.obj.boss)L.unshift({id:r.obj.id+':boss',name:r.obj.boss.name,wache:true,boss:r.obj.boss})}      // WS8: vorn, bei vollem Trupp bleibt eine Wache daheim
  return L.slice(0,max)}
 function ortVon(W,r){var o=ids(W.orte)[r.ort]||(r.obj&&r.obj.ort&&ids(W.orte)[r.obj.ort]);return o?{id:o.id,name:o.name,x:o.x,y:o.y}:{id:r.ort||r.id||'?',name:r.name||'?'}}
 // Reise in Tagen: gerade Entfernung Heim → Ziel durch das Tempo (Felder je Tag), mindestens 1; ohne Lage der Standardwert
@@ -60,22 +65,23 @@ function anzahl(H,auf){var t=auf.trupp;return t==null?A(H).truppStandard|0:Array
 // ---------- Anschluss an den Handlungskern
 function preis(H,K,W,ctx,auf,r){var C=A(H),n=anzahl(H,auf);return (C.grund|0)+n*(C.jeKaempfer|0)+n*reise(H,W,r)*(C.jeTag|0)}
 function grund(H,K,W,ctx,auf,r){if(AUS||!(ctx&&ctx.kampf))return 'kommt';var n=anzahl(H,auf),C=A(H);
- if(n<1||n>(C.truppMax|0||5))return 'trupp';if(!gegner(H,W,r).length)return 'keine Gegner';return ''}
+ if(n<1||n>(C.truppMax|0||5))return 'trupp';if(!auf.ergebnis)chef(W,r);if(!gegner(H,W,r).length)return 'keine Gegner';return ''}
 var GRUND={trupp:'Pick between one and five gladiators. Heroes travel in small numbers.','keine Gegner':'Nobody left to hit. Somebody got there first.',
  kampf:'The fight has not happened yet. Patience, then blood.'};
 function bereit(H,auf){var e=auf.ergebnis;return e&&Array.isArray(e.einheiten)?'':'kampf'}
-function gegnerText(G){var w=G.filter(function(x){return x.wache}).length,p=G.filter(function(x){return !x.wache}).map(function(x){return x.name});
+function gegnerText(G){var w=G.filter(function(x){return x.wache&&!x.boss}).length,p=G.filter(function(x){return !x.wache||x.boss}).map(function(x){return x.name});
  return p.join(', ')+(w?(p.length?' and ':'')+w+' guard'+(w>1?'s':''):'')}
 // Satz für die Vorschau: eigene Platzhalter hier gefüllt, {name} und {preis} füllt der Handlungskern
 function vorschauSatz(H,K,W,ctx,auf,r,hilfe,p){var C=A(H),G=gegner(H,W,r),e=auf.ergebnis,t=C.en,w={n:anzahl(H,auf),tage:reise(H,W,r),ort:ortVon(W,r).name,gegner:gegnerText(G)};
  if(e&&Array.isArray(e.einheiten)){t=e.sieger===0?C.en_sieg:e.sieger===1?C.en_niederlage:C.en_offen;w.tote=e.einheiten.filter(function(u){return u.team===1&&u.tot}).length}
+ else if(r.obj&&r.obj.boss)t=String(t||'')+' '+BR().satz(r.obj.boss);      // WS8: Ankündigung
  return{dauer:w.tage,text:String(t||'').replace(/\{(n|tage|ort|gegner|tote)\}/g,function(m,k){return w[k]})}}
 // Plan für die Anzeige und für den Kampfauftrag
 function plan(H,K,W,ctx,auf){var HD=HDK(),r=HD.ziel(W,auf.ziel),o=ortVon(W,r);return{ort:o,tage:reise(H,W,r),n:anzahl(H,auf),
  gegner:gegner(H,W,r).map(function(p){var k=kaempfer(H,W,p,o);return{id:k.id,name:k.name,person:k.person,wache:k.wache,stand:k.stand,zweig:k.zweig,waffe:k.waffe}})}}
 // Teams für KA.auftrag: blau = Trupp (Kämpfer mit Herkunft, vom Aufrufer), rot = Gegner aus dem Profil
 function kampfTeams(H,W,auf,trupp){var HD=HDK(),r=HD.ziel(W,auf.ziel),o=ortVon(W,r);
- return{blau:liste(trupp).map(function(k){return{kaempfer:k,reihe:'front'}}),rot:gegner(H,W,r).map(function(p){return{kaempfer:kaempfer(H,W,p,o),reihe:'front'}})}}
+ return{blau:liste(trupp).map(function(k){return{kaempfer:k,reihe:'front'}}),rot:gegner(H,W,r).map(function(p){var k=kaempfer(H,W,p,o);return{kaempfer:k,reihe:k.reihe||'front'}})}}
 // Folgen aus dem fertigen Kampfergebnis (ohne Ergebnis: keine, nur der Preis)
 function folgen(H,K,W,ctx,auf,r){var e=auf.ergebnis,C=A(H),Fo=C.folgen||{},F=[],tag=W.tag|0,P=ids(W.personen);if(!e||!Array.isArray(e.einheiten))return F;
  var rot={};e.einheiten.forEach(function(u){if(u.team===1&&/^r:/.test(u.key))rot[u.key.slice(2)]=u});
@@ -107,5 +113,6 @@ function pruefeBeispiel(HD,H,N,K,ctx){var W=welt(HD,H,N,K,ctx),W0=W,E=[],F=[],c=
 var AG={AUS:AUS,X:X,kaempfer:kaempfer,gegner:gegner,reise:reise,plan:plan,kampfTeams:kampfTeams,welt:welt,pruefeBeispiel:pruefeBeispiel,standVon:standVon,zweigVon:zweigVon,
  anmelden:function(HD){HDR=HD;if(HD&&!AUS)HD.erweitere('angreifen',X);return HD}};
 if(root.AT3HANDLUNG&&root.AT3HANDLUNG.erweitere&&!AUS)AG.anmelden(root.AT3HANDLUNG);
+if(!AUS&&root.document&&root.document.currentScript&&!root.AT3BERUECHTIGT){var sw=root.document.createElement('script');sw.src=root.document.currentScript.src.replace(/angriff\.js/,'beruechtigte.js');root.document.head.appendChild(sw)}      // WS8
 if(typeof module!=='undefined'&&module.exports)module.exports=AG;else root.AT3ANGRIFF=AG;
 })(typeof self!=='undefined'?self:this);
