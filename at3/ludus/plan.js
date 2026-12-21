@@ -8,7 +8,7 @@
 //   Bänke, Olivenbaum, Schmied. Wer keinen Partner oder Platz findet, schlendert. Kosten: wenige Mikrosekunden je Gladiator, nur bei neuem Abschnitt (45 Spielminuten).
 // · L4PLAN.PLAETZE: Weltpunkte (Fußpunkte) der Plätze; geprüft in tests/at3-sf5.cjs (begehbar, kein hohes Ding im Weg, gerader Weg vom nächsten Wegknoten frei).
 // Tagesablauf (Vorschlag, Regel 11): schlafen ~22–6 Uhr (Kaserne oder Ludus, fest je Gladiator), morgens Hof, vormittags und nachmittags Training
-// (Keller oder Sparren auf dem Hof) und dem Schmied zuschauen, mittags Bänke und Gespräche, abends reden, sitzen, schlendern. Schwer Verletzte (ruht) liegen beim Medicus,
+// (Keller oder Sparren auf dem Hof) und dem Schmied zuschauen, mittags Bänke und Gespräche, abends reden, sitzen, schlendern. Schwer Verletzte (ruht) und alle mit Bett (KH0, krankenhaus.js) liegen beim Medicus,
 // Angeschlagene (hp < 70) gehen morgens und nachmittags zuerst zum Medicus, unter 50 trainieren sie nicht.
 // Gespräche (SF5 Nachtrag): alle() gibt Gesprächspaaren gp, gs, gk und wo mit (siehe gespraeche() unten), leute.js wählt damit aus gespraeche.js.
 // Kerne: reine Rechnung; läuft heute im Hauptkern (leute.js, nur bei neuem Abschnitt), kann unverändert im Weltkern laufen. Notausschalter ?sf5=0 (leute.js fragt nicht).
@@ -35,7 +35,7 @@ function zahl(v,e){return typeof v==='number'&&v===v?v:e}
 function lage(seed,id,z,uhr){z=z||{};seed|=0;id|=0;uhr=Math.max(0,Math.floor(zahl(uhr,0)));
  var tag=Math.floor(uhr/TAG),min=uhr-tag*TAG,slot=Math.floor(uhr/SLOT),h=streu(seed,id,slot),hp=zahl(z.hp,100),tat,ziel=null,
   wach=330+streu(seed,id,tag*7+1)%61,bett=1290+streu(seed,id,tag*7+2)%71,heim=streu(seed,id,77)%3===0?'ludus':'barracks';
- if(z.ruht){tat='medicus';ziel='medicus'}
+ if(z.ruht||z.bett){tat='medicus';ziel='medicus'}
  else if(min<wach||min>=bett){tat='schlafen';ziel=heim}
  else if(hp<70&&((min>=420&&min<510)||(min>=780&&min<825))){tat='medicus';ziel='medicus'}
  else{var W=null;for(var i=0;i<ZEITEN.length;i++)if(min<ZEITEN[i][0]){W=ZEITEN[i][1];break}

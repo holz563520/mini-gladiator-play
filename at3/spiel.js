@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='a2a373c4', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='37287cbb', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -893,7 +893,7 @@ function personKarte(k){PERSON=k;var name=personName(k.id),auf=t('person.auf.'+(
  var gl=GLAD&&GLAD.per&&GLAD.per[k.id],her=gl?herkunftText(gl):'';
  $('karte').innerHTML='<b>'+esc(name)+'</b>'+(gl?' <span class="leise">'+esc(t('glad.kurz',{a:gl.alter,h:gl.groesse}))+'</span>':'')+(her?'<br><span class="leise">'+(HER_AUS||!gl.her||!KERN||!KERN.leute?esc(her):'<a href="#" id="pHer">'+esc(her)+'</a>')+'</span>':'')+'<br>'+esc(auf)+(last?'<br>'+esc(last):'')+(hu?'<br><span class="schlecht">'+esc(t('person.hunger.'+hu))+'</span>':'')+(gl&&gl.ruht?'<br><span class="schlecht">'+esc(t('person.ruht'))+'</span>':gl&&gl.hp<100?'<br><span class="schlecht">'+esc(t('person.gesund',{h:gl.hp,v:Math.max(50,gl.hp)}))+'</span>':'')+(gl&&window.AT3SUCHT?window.AT3SUCHT.gladHtml(gl):'')+(gl&&window.AT3RUESTUI?window.AT3RUESTUI.person(gl):'')+'<br>'+esc(t('person.faehig',{a:k.f0,b:k.f1,c:fa&127,d:(fa>>7)&127,e:(fa>>14)&127,f:(fa>>21)&127,g:fb&127}))+'<br>'+
   [1,2,4,8,16,32,64].map(function(bit,i){return '<button class="knopf klein" id="pRolle'+bit+'" aria-pressed="'+(k.darf&bit?'true':'false')+'">'+esc(t('person.rolle.'+(i+1)))+'</button>'}).join(' ')+
-  (gl&&gl.hp<100&&GLAD&&GLAD.medicus?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'')+faustKnopf('p',k);      // K0: zum Medicus      // N14b2
+  (gl&&gl.hp<100&&GLAD&&(GLAD.medicus||khAn())?' <button class="knopf klein" id="pMedicus">'+esc(t('med.hin'))+'</button>':'')+faustKnopf('p',k);      // K0: zum Medicus      // N14b2
  [1,2,4,8,16,32,64].forEach(function(bit){$('pRolle'+bit).onclick=function(){k.darf^=bit;KERN.befehl('personRolle',{id:k.id,darf:k.darf});personKarte(k)}});
  if($('pMedicus'))$('pMedicus').onclick=function(){medicusKarte()};
  if($('pHer'))$('pHer').onclick=function(ev){ev.preventDefault();herkunftOeffnen(k,gl)};      // N9c2: Herkunft antippen → früheres Haus, Arbeitsplatz, Geschichte
@@ -1472,7 +1472,22 @@ function arenaBericht(){var B=BERICHT;if(!B)return;var e=$('karte'),erg=B.erg,A=
 // das Gold bucht der Weltkern (glaBehandle, nur wenn Datenstand gv und Kasse passen). Preise einmal je Datenstand gerechnet und gemerkt. ──
 var MED={key:'',liste:null,laeuft:false,warte:0};
 function medGold(){return bauStand&&bauStand.gold!=null?bauStand.gold|0:GLAD&&GLAD.gold|0}      // Kasse: neuester Stand (Bau meldet öfter als der Markt)
-function medicusKarte(still){var e=$('karte'),info=OBJTXT['medicus.info']||'';window.AT3SPIEL.angetippt='medicus';
+// ── KH0 (MEDICUS_FAHRPLAN.md): statt der bezahlten Stufen die Patienten aus krankenhaus.js (GLAD.per[id].bett, GLAD.kh), auch ohne festen Platz des Medicus (neue Spiele).
+// Neu geschrieben nur, wenn sich an der Liste etwas geändert hat. Die alte Karte darunter gilt nur noch mit ?kh=0 oder ?kh0=0. ──
+var KH0_AUS=/[?&]kh0?=0\b/.test(location.search);
+function khAn(){return !KH0_AUS&&!!(GLAD&&GLAD.kh)}
+function khTage(b){return b.tage<0?t('kh.nie.'+(b.grund==='limb'?'limb':'rest')):b.tage===1?t('kh.morgen'):t('kh.tage',{d:b.tage})}
+function khKarte(still){var e=$('karte'),per=GLAD.per||{},L=[],n=0;window.AT3SPIEL.angetippt='medicus';
+ Object.keys(per).forEach(function(id){var g=per[id];if(!g)return;if(g.bett)L.push({id:+id,g:g,b:g.bett});else if(g.hp<100)n++});
+ L.sort(function(a,b){return a.g.hp-b.g.hp||a.id-b.id});
+ var key=n+'|'+GLAD.kh.n+'|'+L.map(function(x){return[x.id,x.g.hp,x.b.nr,x.b.guete,x.b.tage,x.b.grund].join(':')}).join(','),da=e.querySelector('#khListe');
+ if(da&&da.dataset.key===key)return;      // unverändert: nichts anfassen
+ var roll=da?da.scrollTop:0,h='<b>'+esc(t('kh.titel'))+'</b><br><span class="leise">'+esc(L.length?t(L.length===1?'kh.kopf1':'kh.kopf',{n:L.length}):t('kh.leer'))+'</span><div id="khListe" style="max-height:46vh;overflow:auto">';
+ L.forEach(function(x){h+='<p style="margin:6px 0"><b>'+esc(personName(x.id))+'</b> <span class="'+(x.g.hp<40?'schlecht':'leise')+'">'+esc(t('med.hp',{h:x.g.hp}))+'</span><br>'+esc(t('kh.grund.'+x.b.grund)+' '+khTage(x.b))+
+  '<br><span class="leise">'+esc(t('kh.bett',{b:t('kh.guete.'+x.b.guete),n:x.b.nr%24+1,e:3+Math.floor(x.b.nr/24)}))+'</span></p>'});
+ e.innerHTML=h+'</div>'+(n?'<span class="leise">'+esc(t(n===1?'kh.leicht1':'kh.leicht',{n:n}))+'</span>':'');da=e.querySelector('#khListe');da.dataset.key=key;da.scrollTop=roll;
+ if(!still)sprich(t('kh.titel')+'. '+(L.length?t(L.length===1?'kh.kopf1':'kh.kopf',{n:L.length}):t('kh.leer')))}
+function medicusKarte(still){if(khAn()){khKarte(still);return}var e=$('karte'),info=OBJTXT['medicus.info']||'';window.AT3SPIEL.angetippt='medicus';
  if(!GLAD||!GLAD.medicus){e.textContent=t('med.zu');return}
  var per=GLAD.per||{},ids=Object.keys(per).filter(function(id){var g=per[id];return g&&(g.hp<100||g.ruht)}).sort(function(a,b){return per[a].hp-per[b].hp||a-b}),
   key=ids.map(function(id){return id+':'+per[id].gv}).join(','),h='<b>'+esc(t('med.titel'))+'</b>'+(info&&!still?'<br><span class="leise">'+esc(info)+'</span>':'')+'<br>'+esc(t('med.gold',{g:medGold()}));

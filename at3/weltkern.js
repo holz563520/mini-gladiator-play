@@ -70,7 +70,7 @@ var fuLetzt='';function fuSenden(){var S=self.AT3FUHREN,m=z.fu&&S?S.meld(z):null
 // MV13a: Köpfe (koepfe.js), Meldung nur bei einer Änderung
 var kpfLetzt='';function kpfSenden(){var S=self.AT3KOEPFE,m=z.kpf&&S?S.meld(z):null,k=m&&(m.v||m.n)?m.v+':'+m.n:'';if(k===kpfLetzt)return;kpfLetzt=k;self.postMessage({art:'koepfe',meld:m})}
 var glaLetzt='';function glaSenden(){smiSenden();stdSenden();fuSenden();kpfSenden();var a=z.gla;if(!a){if(glaLetzt){glaLetzt='';self.postMessage({art:'gladiatoren',meld:null})}return}var k=a.zaehler+':'+Math.floor(z.tick/12000)+':'+(z.per?z.per.p.length:0);if(k===glaLetzt)return;glaLetzt=k;
- self.postMessage({art:'gladiatoren',meld:self.AT3GLAD.meld(z)})}
+ var gm=self.AT3GLAD.meld(z);self.postMessage({art:'gladiatoren',meld:self.AT3KH?self.AT3KH.meld(z,gm):gm})}      // KH0: Betten dazu
 function warSenden(){var g=z.war;if(!g){besSenden();      /* SB1b: Parkgäste auch ohne Wirtschaft */
  if(warLetzt!==-1){warLetzt=-1;self.postMessage({art:'waren',an:0})}if(tierGesendet){tierGesendet=false;self.postMessage({art:'tiere',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}if(perGesendet){perGesendet=false;self.postMessage({art:'personen',tick:z.tick,tempo:z.tempo,buf:new Int32Array(1)})}return}
  besSenden();

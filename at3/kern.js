@@ -63,6 +63,7 @@ function MRM(){if(root.AT3MARKTREISE)return root.AT3MARKTREISE;if(typeof module!
 var STD_ARTEN={standHin:1,standZurueck:1};
 function TOF(){if(root.AT3TOTENFANS)return root.AT3TOTENFANS;if(typeof module!=='undefined'&&module.exports)return require('./totenfans.js');if(typeof root.importScripts==='function'){try{root.importScripts('totenfans.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TOTENFANS||null}      // TH8: Fans und Opfergeld der Toten (im Totenbuch z.tb)
 var TOF_ARTEN={totenSchale:1};
+var KRH_V=false;function KRH(){if(root.AT3KH)return root.AT3KH;if(typeof module!=='undefined'&&module.exports)return require('./krankenhaus.js');if(!KRH_V&&typeof root.importScripts==='function'){KRH_V=true;try{root.importScripts('krankenhaus.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3KH||null}      // KH0: Betten im Krankenhaus (z.kh)
 var KPF_V=false;function KPF(){if(root.AT3KOEPFE)return root.AT3KOEPFE;if(typeof module!=='undefined'&&module.exports)return require('./koepfe.js');if(!KPF_V&&typeof root.importScripts==='function'){KPF_V=true;try{root.importScripts('koepfe.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3KOEPFE||null}      // MV13a: Köpfe aus der Arena (z.kpf), entstehen mit den Gladiatoren
 var KPF_ARTEN={kopfVerkauf:1};
 function MGR(){if(root.AT3MARKTGEREDE)return root.AT3MARKTGEREDE;if(typeof module!=='undefined'&&module.exports)return require('./marktgerede.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktgerede.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTGEREDE||null}      // MV8: Bestellungen und Ruf (z.mg)
@@ -158,6 +159,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.wv=null;                           // WK1: Marktstand für Waffen, erst mit der ersten Ware                          // WS2: Schmied, erst nach der Waffenkammer
  z.mr=null;                           // MV1: Reisende zum Markt am Ludus, erst mit der ersten Ware am Stand
  z.fu=null;                           // MV2: Fuhren, erst mit dem ersten Befehl fuhreLos
+ z.kh=null;                           // KH0: Krankenhaus, erst mit den Gladiatoren
  z.kpf=null;                          // MV13a: Köpfe, erst mit den Gladiatoren
  z.mg=null;                           // MV8: Bestellungen und Ruf, erst mit dem ersten Besucher
  z.fan=null;                          // MV6: Fans und Kleinkram, erst mit dem ersten Besucher
@@ -205,7 +207,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   if(b.art==='tempo')z.tempo=b.wert;
   else if(b.art==='last')lastSetzen(z,b.wert);
   else if(b.art==='neu'){var w=z.warte,a=z.angewandt;setze(z,b.wert,z.version+1);z.warte=w;z.angewandt=a;for(var k=0;k<w.length;k++)w[k].tick=0}
-  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ost=null}}   // neue Welt = Gebautes weg
+  else if(WS_ARTEN[b.art]){var g0=z.wg?z.wg.gen:0;WS().befehl(z,b.art,b.wert);if(z.wg.gen!==g0){z.kh=null;z.bau=null;z.weg=null;z.kar=null;z.war=null;z.per=null;z.ket=null;z.gla=null;z.leu=null;z.gel=null;z.bru=null;z.rei=null;z.tp=null;z.ek=null;z.apo=null;z.pb=null;z.pbt=null;z.tie=null;z.dwi=null;z.lag=null;z.trb=null;z.ges=null;z.kb=null;z.lup=null;z.heb=null;z.prk=null;z.einf=null;z.thd=null;z.wk=null;z.smi=null;z.wv=null;z.mr=null;z.fu=null;z.tb=null;z.kpf=null;z.ost=null}}   // neue Welt = Gebautes weg
   else if(BAU_ARTEN[b.art]){BAU().befehl(z,b.art,b.wert,b.nr);if(z.ges)GES().merk(z,b.art,b.wert)}      // N12ga: eigene Gestaltung schützen
   else if(GEL_ARTEN[b.art])GELM().befehl(z,b.art,b.wert,b.nr);
   else if(BRU_ARTEN[b.art])BRU().befehl(z,b.art,b.wert,b.nr);      // N11b2
@@ -268,6 +270,7 @@ function schritt(z,holen){
  if(z.gel&&z.gel.auf.length)GELM().schritt(z);      // N11a3: Erdbaustellen nach dem Bau, vor den Arbeitern
  if(z.war){WAR().schritt(z);if(z.ket)KET().schritt(z);PERS().schritt(z,neuL);if(z.gla)GLA().schritt(z)}      // G7: nach dem Bau (sehen fertige Lager und Baustellen dieses Ticks), vor den Karren
  if(z.gla&&!z.tb&&TOB())TOB().start(z);             // TH0: einmal je Spielstand, übernimmt die alte Liste der Gefallenen
+ if(z.gla&&KRH())KRH().schritt(z);                 // KH0: ein Vergleich je Tick, Betten nur bei einer Änderung der Gladiatoren und einmal je Spielstunde
  if(z.gla&&!z.kpf&&KPF())KPF().start(z);            // MV13a: einmal je Spielstand, übernimmt frühere Enthauptungen aus dem Totenbuch
  if(z.tb&&z.tb.t.length&&z.tick%100===0&&TOF())TOF().schritt(z);      // TH8: einmal je Spieltag Besucher und Opfergeld
  if(z.wk&&z.tick%500===0&&SMI())SMI().schritt(z);   // WS2: einmal je Spielstunde, Tagesware einmal je Spieltag
@@ -326,6 +329,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.mr&&MRM())MRM().abdruck(z.mr,f);      // MV1
  if(z.fu&&FUH())FUH().abdruck(z.fu,f);      // MV2
  if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
+ if(z.kh&&KRH())KRH().abdruck(z.kh,f);      // KH0
  if(z.kpf&&KPF())KPF().abdruck(z.kpf,f);      // MV13a
  if(z.mg&&MGR())MGR().abdruck(z.mg,f);      // MV8
  if(z.fan&&SOU())SOU().abdruck(z.fan,f);      // MV6
@@ -342,7 +346,7 @@ var STAND=1;
 function stand(z){var off=[],ganz=!z.rw,i;
  for(i=0;i<z.offen.length;i++){var o=z.offen[i];if(o.art){if(!((o.art==='gelaende'&&z.wg)||(o.art==='weg'&&z.weg)||(o.art==='kweg'&&z.kar)||(o.art==='pweg'&&z.per)||(o.art==='reise'&&z.rei)))ganz=false;continue}off.push([o.nr,o.region,o.faellig,o.ein|0,o.runden|0])}
  if(z.wg&&!WS().exakt(z.wg))ganz=false;
- return{fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
+ return{kh:z.kh?KRH()?KRH().stand(z.kh):z.kh:undefined,fan:z.fan?SOU()?SOU().stand(z.fan):z.fan:undefined,ost:z.ost?OST()?OST().stand(z.ost):z.ost:undefined,mg:z.mg?MGR()?MGR().stand(z.mg):z.mg:undefined,kpf:z.kpf?KPF()?KPF().stand(z.kpf):z.kpf:undefined,fu:z.fu?FUH()?FUH().stand(z.fu):z.fu:undefined,mr:z.mr&&MRM()?MRM().stand(z.mr):undefined,trb:z.trb&&TBR()?TBR().stand(z.trb):undefined,lag:z.lag&&LAG()?LAG().stand(z.lag):undefined,pb:z.pb&&PBR()?PBR().stand(z.pb):undefined,pbt:z.pbt&&PBT()?PBT().stand(z.pbt):undefined,format:STAND,ganz:ganz,seed:z.seed>>>0,tick:z.tick,tempo:z.tempo,last:z.last,auftragNr:z.auftragNr,angewandt:z.angewandt,
   zufall:Array.from(z.zufall),fern:Array.from(z.fern),e:Array.from(z.e),offen:off,
   warte:z.warte.map(function(b){return[b.nr,b.tick,b.art,b.wert]}),
   welt:z.wg?WS().stand(z.wg,z):null,bau:z.bau?BAU().stand(z.bau):null,weg:z.weg?WEG().stand(z.weg,z):null,kar:z.kar?KAR().stand(z.kar,z):null,war:z.war?WAR().stand(z.war):null,per:z.per?PERS().stand(z.per,z):null,ket:z.ket?KET().stand(z.ket):null,gla:z.gla?GLA().stand(z.gla):null,leu:z.leu?LEU().stand(z.leu):null,gel:z.gel?GELM().stand(z.gel):null,bru:z.bru?BRU().stand(z.bru):null,rei:z.rei?REI().stand(z.rei,z):null,tp:z.tp&&TP()?TP().stand(z.tp):null,ek:z.ek&&EKF()?EKF().stand(z.ek):null,apo:z.apo&&APO()?APO().stand(z.apo):undefined,tie:z.tie?TIE().stand(z.tie):null,dwi:z.dwi?DWI().stand(z.dwi,z):null,ges:z.ges?GES().stand(z.ges):null,kb:z.kb?KB().stand(z.kb):null,lup:z.lup?LUPP().stand(z.lup):undefined,heb:z.heb?HEB().stand(z.heb):undefined,prk:z.prk?PRK().stand(z):undefined,einf:z.einf?EIN().stand(z.einf):undefined,thd:z.thd&&THD()?THD().stand(z.thd):undefined,wk:z.wk&&WAF()?WAF().stand(z.wk):undefined,smi:z.smi&&SMI()?SMI().stand(z.smi):undefined,wv:z.wv&&STD()?STD().stand(z.wv):undefined,tb:z.tb?TOB()?TOB().stand(z.tb):z.tb:undefined}}
@@ -384,6 +388,7 @@ function ausStand(d,version){
  if(d.mr&&d.gla&&MRM())z.mr=MRM().ausStand(d.mr);      // MV1: vor den Reisen (reisen.js braucht die Meile bis zum Tor); unlesbar: beginnt leer, wer unterwegs ist, kehrt heim
  if(d.fu&&d.gla)z.fu=FUH()?FUH().ausStand(d.fu):null;      // MV2: vor den Reisen wie MV1
  if(d.mg&&d.mr)z.mg=MGR()?MGR().ausStand(d.mg):null;      // MV8: unlesbar: beginnt leer
+ if(d.kh&&d.gla)z.kh=KRH()?KRH().ausStand(d.kh):d.kh;      // KH0: ohne kh werden die Betten beim ersten Tick vergeben
  if(d.fan)z.fan=SOU()?SOU().ausStand(d.fan):d.fan;      // MV6: unlesbar: beginnt leer
  if(d.ost&&d.gla)z.ost=OST()?OST().ausStand(d.ost):d.ost;      // MV7a: unlesbar beginnt neu (alle Rinder im Beastrium)
  if(d.tb&&d.gla&&d.tb.f)TOF();if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt
