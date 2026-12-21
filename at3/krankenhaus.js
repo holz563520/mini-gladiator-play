@@ -27,7 +27,7 @@ function ganz(v,a,b){return typeof v==='number'&&v===Math.floor(v)&&v>=a&&v<=b}
 function neu(){return{b:[],n:1,e:[],u:{},k:-1}}
 // Felder ergänzen, falls ein anderer Schritt (KH2, KH3) z.kh zuerst angelegt hat
 function kh(z){var H=z.kh||(z.kh=neu());if(!H.b)H.b=[];if(!H.n)H.n=1;if(!H.e)H.e=[];if(!H.u)H.u={};if(H.k==null)H.k=-1;return H}
-function weg(z,id){var a=z.gla;return !!(a.ang&&ANG()&&ANG().weg(z,id))||!!(a.fa&&FA()&&FA().weg(z,id))||!!(z.fu&&FUH()&&FUH().weg(z,id))||!!(z.prk&&z.prk.tu&&TU()&&TU().weg(z,id))}
+function weg(z,id){var a=z.gla;return !!(ANG()&&ANG().weg(z,id))||!!(a.fa&&FA()&&FA().weg(z,id))||!!(z.fu&&FUH()&&FUH().weg(z,id))||!!(z.prk&&z.prk.tu&&TU()&&TU().weg(z,id))}      // WL3: angriffzug.js weg() kennt auch Suchtrupp und Bande, darum auch ohne Angriff fragen
 
 // ── Bettruhe nach Eingriffen ──
 function bettruhe(z,pid){var r=z.gla&&z.gla.per[pid],d=tag(z),n=0,i,k,e,E=z.kh&&z.kh.e||[],B=r&&r.g&&r.g.body;pid=+pid;if(AUS||!r)return 0;
