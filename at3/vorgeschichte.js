@@ -8,8 +8,8 @@
 // Nachricht an die Seite: {vg:1, art:'bereit'|'lanista'|'ende'|'fehler', wahl?}. Nur für Tests: ?vgtest=1 (Uhr von Hand, VG.stelle(sek)). ?seq=probe, ?seq=bewegung und ?seq=2…10 springen direkt hinein.
 (()=>{
 // ---------- Reihenfolge ----------
-const DA=['heim','02','03','04','05'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'2114ac0a',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const DA=['heim','02','03','04','05','06'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'c13c4c62',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -60,8 +60,8 @@ const EIGEN={
  muenze(A,z,t,v){for(const [f,a,d] of [[2093,.4,1.4],[3322,.3,1.1],[5274,.16,.7],[1396,.2,.9]]){const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.setValueAtTime(a*v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(z);o.start(t);o.stop(t+d);}},
  tick(A,z,t,v){const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=520;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(z);o.start(t);o.stop(t+.06);}};
 const eigen=(k,vol=1,ab=0)=>{merk('eigen',k,vol,ab);if(laut())try{EIGEN[k](AC,ORT,AC.currentTime+ab,vol);}catch(e){}};
-// Raumton: Dauergeräusch, dessen Lautstärke gleitet (knistern = Kerze, menge = Ränge, wind)
-const RAUM={menge:[520,.6,'bandpass'],wind:[260,.8,'bandpass'],knistern:[1500,.5,'highpass']};let raum={},raumSoll={};
+// Raumton: Dauergeräusch, dessen Lautstärke gleitet (knistern = Kerze, menge = Ränge, wind, regen)
+const RAUM={menge:[520,.6,'bandpass'],wind:[260,.8,'bandpass'],knistern:[1500,.5,'highpass'],regen:[1500,.3,'highpass']};let raum={},raumSoll={};
 function raumBauen(A,z,k){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();if(k==='knistern'){const b=A.createBuffer(1,A.sampleRate*4,A.sampleRate),x=b.getChannelData(0);for(let i=0;i<60;i++){let j=Math.floor(R()*x.length*.98),v=R()**3;for(let q=0;q<90;q++)x[j+q]+=(R()*2-1)*v*Math.exp(-q/18);}s.buffer=b;}else s.buffer=rauschen(A,4);s.loop=true;[f.frequency.value,f.Q.value]=RAUM[k];f.type=RAUM[k][2];g.gain.value=0;s.connect(f);f.connect(g);g.connect(z);s.start();return g;}
 function raumLaut(k,v,z=.4){merk('raum',k,v,z);raumSoll[k]=v;if(AC&&ORT){raum[k]??=raumBauen(AC,ORT,k);raum[k].gain.setTargetAtTime(ton?v:0,AC.currentTime,z);}}
 const raumAn=()=>{if(AC)for(const k in raumSoll){raum[k]??=raumBauen(AC,ORT,k);raum[k].gain.setTargetAtTime(ton?raumSoll[k]:0,AC.currentTime,.3);}};
