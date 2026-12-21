@@ -6,6 +6,11 @@
 //   Werte nach Ortsgröße (Vorschlag Regel 11): Grundwert 40 + 8 × (Größe − 5), je Wert ± 10 fest aus der Nummer, Gladiatorenwaffen, Güte Größe − 4, Rüstung Leder/verstärkt/Metall.
 // - Bei der Ankunft fragt das Spiel: ansehen (Kampffenster) oder nur Ergebnis (Kampfkern); nie zwei Fragen gleichzeitig (Weltuhr steht solange). Ergebnis → Befehl fremdErgebnis
 //   (nur eigene Einheiten, Kader-Nummern der gestorbenen Stadtgladiatoren), Satz in die Infoleiste, Ruhm am Plantisch +3 bei Sieg (wie Teil A im Weltkern).
+// AP6 (ARENAPARK_FAHRPLAN.md, 21.12.2026): Vom Ludus zu einem Arena-Park. Öffnet die Arenakarte (arenakarte.js) das Fenster, wählt man zuerst den Gegner: Hausschule an jedem Tag, oder
+//  zu den nächsten Spielen, die man zu Fuß noch erreicht, Gastschule oder Haus bei doppeltem Preisgeld. Gegner kommen aus der gewählten Schule (Nummer s × 4096 + nr wie schulen.js) auf
+//  der Stufe der Arena (arenastufe.js, lädt diese Datei selbst dazu). Herkunft und Besitzer kommen fertig aus dem Bildkern (Frage „arena“ kader, wie die Arenakarte). Bei der Ankunft nennt die
+//  Kampfansage beide Seiten. Solange arenakarte.js noch STUFENKAMPF=false trägt, stellt karteStufen die offene Arenakarte auf Preisgeld und Regeln der Stufe um; danach tut es nichts.
+//  Neue Texte stehen hier in NEU (f6.*). Notausschalter ?ap6=0 (auch ?ap=0): Fenster, Preise und Gegner wie vor AP6; schon laufende Züge kommen trotzdem an.
 // Kosten: nichts je Bild oder Tick; Fenster und Gegner nur beim Öffnen, bei Auswahl und beim Kampf (höchstens 3 Figuren). Notausschalter ?n18c5=0 (kein Knopf, keine Frage).
 (function(root){
 'use strict';
@@ -22,9 +27,28 @@ function AZ(){return root.AT3ANGRIFFZUG||null}
 function KAN(){return root.AT3Kampf||req('./kampfanschluss.js')}
 function mix(a){a=Math.imul(a^a>>>16,0x7feb352d);a=Math.imul(a^a>>>15,0x846ca68b);return(a^a>>>16)>>>0}
 function kl(x,a,b){return Math.max(a,Math.min(b,x))}
+var AP6=!(root.location&&/[?&]ap6?=0(&|$)/.test(root.location.search||'')), BLOCK=4096, WX=614400, WARTE_MS=4000;
+var SRC=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+var NEU={
+ 'f6.titel':'Choose Opponent','f6.stufe':'Level {n} of 5: {name}','f6.stufe0':'Level {n} of 5',
+ 'f6.wen':'Who shall bleed with them?','f6.immer':'any day','f6.tour':'any day · half of them on tour, the grumpy half stayed',
+ 'f6.spiele':'games {wann} · double purse','f6.gast':'visiting from {ort} · games {wann} · double purse','f6.sucht':'Asking who comes to the next games …','f6.keine':'Nobody can tell when the next games are.',
+ 'f6.wann.0':'today','f6.wann.1':'tomorrow','f6.wann.n':'in {n} days',
+ 'f6.reise':'From your gate to theirs, on foot: about {tage} days each way. They will not work at home meanwhile.','f6.reise1':'From your gate to theirs, on foot: about 1 day each way. They will not work at home meanwhile.',
+ 'f6.warten':'If they are early, they wait for the games. If they are late, the visitors have left and the house school fights them.',
+ 'f6.ruf':'Against this school: {s} won, {n} lost.','f6.ruf0':'You have never met this school. They are looking forward to it.',
+ 'f6.preis':'Purse for {n}: {gold} gold. Winners only.','f6.preis2':'Purse for {n}: {gold} gold, doubled for the games. Winners only.','f6.glueck':'If they happen to arrive on a games day, it doubles.',
+ 'f6.gegner0':'Pick your fighters to see who the school puts up against them. It sends as many as you do.','f6.gegner':'Waiting on the sand:','f6.wahl':'Who goes? Up to {n}.',
+ 'f6.gesendet':'{n} on the road to {arena}. Wave them goodbye; some of them mean it.',
+ 'f6.frage':'Your gladiators have reached {arena}.','f6.spaet':'Too late for the games. The visitors have gone home, the house school has not.','f6.dop':'Games day: the purse is doubled to {gold} gold.','f6.gold':'Purse: {gold} gold, winners only.',
+ 'f6.blau':'Your ludus, owned by you','f6.mann':'{name}, born in {ort}','f6.mann0':'{name}','f6.rot':'{schule}, {ort}','f6.rot0':'The house school of {ort}','f6.gegen':'against',
+ 'f6.titel.kampf':'Your ludus against {schule} at {arena}',
+ 'f6.sieg':'Victory at {arena}! {gold} gold in the purse and the crowd has learned your name, mostly to curse it.','f6.sieg2':'Victory at the games of {arena}! A double purse of {gold} gold, and the crowd has learned your name, mostly to curse it.',
+ 'f6.niederlage':'Defeat at {arena}. The judges were very fair to their nephews.','f6.offen':'Nobody won at {arena}. Everybody bled, nobody got paid.',
+ 'f6.z.wartet':'{n} of yours are camping at the arena until the games {wann}.'};
 var UI={T:null,L:null,laeuft:false,fertig:{},F:null,n:0,wartet:{},letztQ:''};
-function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
-function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/fremdarena-en.json').then(function(d){UI.T=d.texte;return true},function(x){UI.L=null;throw x})}
+function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)s=NEU[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
+function laden(json){if(UI.L)return UI.L;return UI.L=json('sprache/fremdarena-en.json').then(function(d){UI.T=d.texte;return stufeLaden()},function(x){UI.L=null;throw x})}
 
 // ── Schalter und Erkennung ──
 function an(G){var F=FA();return !AUS&&!!F&&!F.AUS&&!!G&&!!G.fa&&!G.fa.aus}
@@ -47,8 +71,21 @@ function kaempfer(k,ort,gr,nr,ws){var h=kenn(ws,k,nr),f=SF();gr=kl(gr|0,5,7);
  if(gr>=6)g.enemyGear.armor.helm=item('armor','helm',q,m,g.id+':h');
  g.role='Soldat';   // 1.0 kennt nur Soldat, Assassine, Fernkämpfer
  return{id:'f:'+nr,nr:nr|0,name:nm,art:'human',waffe:W[0],staerke:Math.round(s/WERTE.length),herkunft:{art:'stadt',ortId:k|0,name:String(ort||'')},geburtsort:{ortId:k|0,name:String(ort||'')},g:g}}
+// ── AP6: Gegner einer Schule auf der Stufe der Arena ──
+function ST(){return root.AT3ARENASTUFE||req('./arenastufe.js')}
+function stufeLaden(){if(ST()||!SRC)return Promise.resolve(true);return UI.S||(UI.S=new Promise(function(gut){var s=root.document.createElement('script');s.src=SRC.replace('fremdarena-ui.js','arenastufe.js');
+ s.onload=function(){gut(true)};s.onerror=function(){UI.S=null;gut(true)};root.document.head.appendChild(s)}))}
+// Z = Zug mit s, gk, gort, stufe. Der Kämpfer ist derselbe wie in schulen.js (gleiche Rechnung aus Seed, Heimatstadt und Nummer), anwenden setzt Werte und Ausrüstung der Stufe
+function ausSchule(Z,nr,ws,her){var K=kaempfer(Z.gk,Z.gort||Z.ort,Z.gr,Z.s*BLOCK+nr,ws),b=her&&her[nr];if(Z.stufe){if(!ST())throw new Error('no levels');K=ST().anwenden(K,Z.stufe)}if(b&&b.geb)K.geburtsort=b.geb;return K}
+function klar(s){return String(s||'').replace(/\u0001[^\u0002]*\u0002([^\u0003]*)\u0003/g,'$1')}
+// Frage an den Bildkern (weltkarte.js frage „arena“, gerechnet in arenakarte.js); ohne Karte oder nach WARTE_MS null, dann geht es ohne Herkunftszeilen weiter
+function kartenFrage(d){var S=root.AT3SPIEL,M=S&&S.karte&&S.karte();if(!M||!M.frage)return Promise.resolve(null);
+ return Promise.race([M.frage('arena',d).then(function(a){return a&&a.arena||null},function(){return null}),new Promise(function(gut){setTimeout(function(){gut(null)},WARTE_MS)})])}
+// Herkunft der sechs einer Schule: {L: {nr: {z: Satz, geb: Geburtsort}}, bes: Besitzersatz} oder null
+function herkunft(k,gk,s,G){return kartenFrage({was:'kader',k:k,hk:gk,s:s,tag:G&&G.heute|0,tot:G&&G.fa&&G.fa.tot||null}).then(function(d){if(!d||!d.L||!d.L.length)return null;var R={L:{},bes:klar(d.L[0].z[1])};
+ d.L.forEach(function(m){var g=/\u0001o(\d+)\u0002([^\u0003]*)\u0003/.exec(m.z[0]);R.L[m.nr]={z:klar(m.z[0]),geb:g?{ortId:+g[1],name:g[2]}:null}});return R})}
 // D = {zug:{seed,k,ort,gr}, tot:[nr]}; n Gegner (so viele wie eigene)
-function gegner(D,n,ws){var Z=D.zug,F=FA();if(!F||!Z)return[];var L=F.gegnerNr(Z.seed>>>0,Z.k|0,D.tot||[],kl(n|0,1,3))||[];
+function gegner(D,n,ws){var Z=D.zug,F=FA();if(!F||!Z)return[];if(Z.s!=null)return(F.gegnerNr(Z.seed>>>0,Z.gk|0,D.tot||[],kl(n|0,1,3))||[]).map(function(nr){return ausSchule(Z,nr,ws,D.her)});var L=F.gegnerNr(Z.seed>>>0,Z.k|0,D.tot||[],kl(n|0,1,3))||[];
  return L.map(function(nr){return kaempfer(Z.k,Z.ort,Z.gr,nr,ws)})}
 function trupp(kd){if(AZ())return AZ().trupp(kd);return kd.map(function(k){var h=k.her&&k.her.name&&k.her.ortId!=null?k.her:{art:'schule',ortId:0,name:'The Ludus'},b=k.geb&&k.geb.name&&k.geb.ortId!=null?k.geb:{ortId:h.ortId,name:h.name};
  return{id:String(k.g.id),name:k.g.name,art:'human',herkunft:{art:h.art||'stadt',ortId:h.ortId,name:h.name},geburtsort:b,g:k.g}})}
@@ -60,32 +97,42 @@ function ergebnisBefehl(D,erg){var E=(erg&&erg.einheiten)||[],F=FA(),mx=(F&&F.MA
   wk:{kills:KAN().kills({einheiten:E})},      // WS4
   koepfe:E.filter(function(u){return u.team===1&&u.kopf&&u.g}).map(function(u){return Object.assign({key:String(u.key),g:u.g,ursache:String(u.ursache||'').slice(0,120),verletzungen:u.verletzungen||[],taten:u.taten},KAN().tod(erg,u))}),      // MV13a: geköpfte Gegner mit Aussehen und Daten (koepfe.js)
   gtot:E.filter(function(u){return u.team===1&&u.tot&&/^f:\d+$/.test(String(u.key))}).map(function(u){return +String(u.key).slice(2)})}}
-function satz(D,B){var Z=D.zug,n=D.kader.length,s=tx(B.sieger===0?'fa.sieg':B.sieger===1?'fa.niederlage':'fa.offen',{ort:Z.ort,gold:preis(Z.gr,n)}),nm={};
+function satz(D,B){var Z=D.zug,n=D.kader.length,p6=Z.s!=null,s=p6?tx(B.sieger===0?(Z.dop?'f6.sieg2':'f6.sieg'):B.sieger===1?'f6.niederlage':'f6.offen',{arena:Z.arena||Z.ort,gold:Z.preis}):tx(B.sieger===0?'fa.sieg':B.sieger===1?'fa.niederlage':'fa.offen',{ort:Z.ort,gold:preis(Z.gr,n)}),nm={};
  D.kader.forEach(function(k){if(k.g)nm[String(k.g.id)]=k.g.name});var tote=B.einheiten.filter(function(u){return u.tot}).map(function(u){return nm[u.key]||'?'});
  if(tote.length)s+=' '+tx('fa.tote',{namen:tote.join(', ')});if(B.gtot.length)s+=' '+tx('fa.gtot',{n:B.gtot.length});return s}
 
 // ── Kampf eines fälligen Zugs: o = {kern (befehl, glaDaten), anschluss(), json, V, pause, weiter, info(text), sprich(text), ruhm(n), wseed} ──
-function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,ws=0;
- return laden(o.json).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({fremd:q})])}).then(function(r){var KA=r[0];D=r[1];
-  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');ws=o.wseed!=null?o.wseed>>>0:0;var T=teams(D,ws);if(!T.rot.length)throw new Error('nobody');
-  var A=KA.auftrag(q,D.zug.seed,T,tx('fa.titel.kampf',{ort:D.zug.ort}));
+function kampf(o,q,modus){if(UI.laeuft)return Promise.resolve(null);UI.laeuft=true;var D=null,ws=0,KA=null;
+ return laden(o.json).then(stufeLaden).then(function(){return Promise.all([o.anschluss(),o.kern.glaDaten({fremd:q})])}).then(function(r){KA=r[0];D=r[1];
+  if(!D||!D.zug||!D.kader||!D.kader.length)throw new Error('no data');return D.zug.s==null?null:herkunft(D.zug.k,D.zug.gk,D.zug.s,root.AT3SPIEL&&root.AT3SPIEL.glad)}).then(function(H){if(H)D.her=H.L;ws=o.wseed!=null?o.wseed>>>0:0;var T=teams(D,ws);if(!T.rot.length)throw new Error('nobody');
+  var A=KA.auftrag(q,D.zug.seed,T,D.zug.s==null?tx('fa.titel.kampf',{ort:D.zug.ort}):tx('f6.titel.kampf',{schule:D.zug.schule||tx('f6.rot0',{ort:D.zug.ort}),arena:D.zug.arena||D.zug.ort}));
   return modus==='kampf'?KA.fenster(A,{basis:'',v:o.V,pause:o.pause,weiter:o.weiter}):KA.rechne(A,'',o.V)}).then(function(erg){UI.laeuft=false;
   var B=ergebnisBefehl(D,erg);UI.fertig[q]=1;o.kern.befehl('fremdErgebnis',B);if(B.sieger===0&&o.ruhm)o.ruhm(SIEG_RUHM);
   var s=satz(D,B);o.info(s);if(o.sprich)o.sprich(s);return B},
   function(e){UI.laeuft=false;var x=e&&e.message||'';if(x!=='abgebrochen'&&x!=='closed'){if(root.console)console.warn('Away fixture:',e);o.info(tx('fa.fehler',{e:x}))}return null})}
 function frageOffen(){var d=root.document;return !d||!!(d.getElementById('fremdFrage')||d.getElementById('turnierFrage')||d.getElementById('angriffFrage')||d.getElementById('arenaFrage'))}
+// AP6: Kampfansage in der Frage bei der Ankunft: beide Seiten mit Herkunft und Besitzer. Steht sofort da, Namen und Geburtsorte kommen nach, sobald die Kerne geantwortet haben
+function ansageKopf(t,es){return'<b>'+es(tx('f6.frage',{arena:t.arena||t.ort}))+'</b><br>'+(t.spaet?'<span class="leise">'+es(tx('f6.spaet'))+'</span><br>':'')+'<div class="fa-ansage">'+ansageSeiten(t,null,null,es)+'</div><b>'+
+ es(tx(t.dop?'f6.dop':'f6.gold',{gold:t.preis}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>'}
+function mannZeile(n,ort,es){return'<li>'+es(tx(ort?'f6.mann':'f6.mann0',{name:n,ort:ort}))+'</li>'}
+function ansageSeiten(t,D,R,es){var B=D?trupp(D.kader):[],rot=t.schule?tx('f6.rot',{schule:t.schule,ort:t.gort||t.ort}):tx('f6.rot0',{ort:t.ort});
+ return'<p><b>'+es(tx('f6.blau'))+'</b></p><ul>'+B.map(function(k){return mannZeile(k.name,k.geburtsort&&k.geburtsort.name,es)}).join('')+'</ul><p class="leise">'+es(tx('f6.gegen'))+'</p><p><b>'+es(rot)+'</b>'+
+  (R&&R.bes||t.bes?'<br><span class="leise">'+es(R&&R.bes||t.bes)+'</span>':'')+'</p><ul>'+(R?R.T:[]).map(function(k){return mannZeile(k.name,k.geburtsort&&k.geburtsort.name,es)}).join('')+'</ul>'}
+function ansageFuellen(d,t,G,o){Promise.all([o.kern.glaDaten({fremd:t.q}),herkunft(t.k,t.gk,t.s,G)]).then(function(r){var D=r[0],H=r[1],a=d.querySelector('.fa-ansage');if(!D||!a)return;if(H)D.her=H.L;
+ a.innerHTML=ansageSeiten(t,D,{T:gegner(D,D.kader.length,o.wseed>>>0),bes:H&&H.bes},o.esc)}).catch(function(e){if(root.console)console.warn('Away fixture:',e)})}
 // Frage bei der Ankunft; einmal je Zug, solange sie offen ist, steht die Weltuhr
 function melden(G,o){if(!an(G))return;var t=null;(G.fa.zug||[]).forEach(function(x){if(x.zu===1&&!t&&!UI.fertig[x.q])t=x});if(!t||UI.laeuft||frageOffen())return;
  laden(o.json).then(function(){if(UI.laeuft||frageOffen()||UI.fertig[t.q])return;o.pause();var doc=root.document,d=doc.createElement('div'),es=o.esc;d.id='fremdFrage';d.className='arena-frage';
-  d.innerHTML='<div class="arena-frage-box"><b>'+es(tx('fa.frage',{ort:t.ort}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>'+
+  if(t.s!=null)stil();d.innerHTML='<div class="arena-frage-box'+(t.s!=null?' fa-park':'')+'">'+(t.s!=null?ansageKopf(t,es):'<b>'+es(tx('fa.frage',{ort:t.ort}))+'</b><br><span class="leise">'+es(tx('fa.frage.leise',{n:t.ids.length}))+'</span><br>')+
    '<button class="knopf" data-wahl="kampf">'+es(tx('fa.ansehen'))+'</button> <button class="knopf" data-wahl="ergebnis">'+es(tx('fa.nurerg'))+'</button></div>';
-  doc.body.appendChild(d);if(o.sprich)o.sprich(tx('fa.frage',{ort:t.ort}));
+  doc.body.appendChild(d);if(t.s!=null)ansageFuellen(d,t,G,o);if(o.sprich)o.sprich(t.s!=null?tx('f6.frage',{arena:t.arena||t.ort}):tx('fa.frage',{ort:t.ort}));
   [].forEach.call(d.querySelectorAll('[data-wahl]'),function(b){b.onclick=function(){d.remove();o.weiter();kampf(o,t.q,b.dataset.wahl)}})},function(e){if(root.console)console.warn('Away fixture:',e)})}
 
 // ── Stadtansicht: Zeilen im Kopf, Auswahl, Befehl ──
-function zeilen(G,k){var R=[];if(!an(G)||!UI.T)return R;var A=G.fa,r=A.ruf&&A.ruf[k],tick=(G.heute|0)*TAG;
+function wann(n){return n<2?tx('f6.wann.'+Math.max(0,n)):tx('f6.wann.n',{n:n})}
+function zeilen(G,k){var R=[];if(!an(G)||!UI.T)return R;karteStufen(k);var A=G.fa,r=A.ruf&&A.ruf[k],tick=(G.heute|0)*TAG;
  R.push(r&&(r[0]|0)+(r[1]|0)>0?tx('fa.z.ruf',{s:r[0]|0,n:r[1]|0}):tx('fa.z.ruf0'));
- (A.zug||[]).forEach(function(t){if(t.k!==k)return;R.push(t.zu===0?tx('fa.z.hin',{n:t.ids.length,tage:Math.max(0,Math.ceil((t.an-tick)/TAG))}):t.zu===1?tx('fa.z.da',{n:t.ids.length}):tx('fa.z.heim',{n:t.ids.length}))});
+ (A.zug||[]).forEach(function(t){if(t.k!==k)return;R.push(t.zu===0&&t.sp!=null&&t.an<=tick&&t.sp>=(G.heute|0)?tx('f6.z.wartet',{n:t.ids.length,wann:wann(t.sp-(G.heute|0))}):t.zu===0?tx('fa.z.hin',{n:t.ids.length,tage:Math.max(0,Math.ceil((t.an-tick)/TAG))}):t.zu===1?tx('fa.z.da',{n:t.ids.length}):tx('fa.z.heim',{n:t.ids.length}))});
  var l=A.letzt;if(l&&l.k===k&&(l.sieger===0||l.sieger===1))R.push(tx(l.sieger===0?'fa.z.sieg':'fa.z.niederlage'));return R}
 // Meldungen des Weltkerns zu fremden Arenen: letzte (fa.meld) und die Liste der Gladiatorenmeldung (m.fa)
 function meldungen(G){var A=G&&G.fa,m=A&&A.meld,L=Array.isArray(m)?m.slice():m?[m]:[];((G&&G.meld)||[]).forEach(function(x){if(x&&x.fa&&L.indexOf(x)<0)L.push(x)});return L}
@@ -104,22 +151,64 @@ function glad(o){return typeof o.glad==='function'?o.glad():o.glad}
 var STIL=false;
 function stil(){if(STIL||!root.document)return;STIL=true;var s=root.document.createElement('style');
  s.textContent='.fa .fa-wahl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.fa .fa-wahl .knopf{min-width:9em;text-align:left}.fa .fa-wahl .knopf small{display:block}'+
-  '.fa .fa-wahl .knopf.an{background:var(--blut,#6a0c06);color:var(--papier,#e2cc9a)}.fa .fa-wahl .knopf.an small{color:var(--papier,#e2cc9a)}.fa ul{margin:4px 0 4px 18px;padding:0}.fa .fa-knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}';
+  '.fa-park{max-height:86vh;overflow:auto}.fa-park ul{list-style:none;margin:2px 0;padding:0}.fa-park p{margin:4px 0}'+
+  '.fa .fa-wen .knopf{flex:1 1 100%}.fa .fa-wahl .knopf.an{background:var(--blut,#6a0c06);color:var(--papier,#e2cc9a)}.fa .fa-wahl .knopf.an small{color:var(--papier,#e2cc9a)}.fa ul{margin:4px 0 4px 18px;padding:0}.fa .fa-knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}';
  root.document.head.appendChild(s)}
 // Fenster „Away Fixture“ in el. o = {k, ort, gr, punkt [x,y], heim [x,y]|null, glad (Meldung oder Funktion), befehl(w), esc}
-function zeigen(el,o){if(!el)return;stil();UI.F={el:el,o:o,sel:[],seed:wuerfel(),meld:''};el.dataset.k=String(o.k);el.hidden=false;
+function zeigen(el,o){if(!el)return;stil();UI.F={el:el,o:o,sel:[],seed:wuerfel(),meld:'',K:parkKarte(o.k),i:'',sp:null,her:{},h:''};el.dataset.k=String(o.k);el.hidden=false;
  if(!el._fa){el._fa=1;el.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-fa]');if(!b||!UI.F||UI.F.el!==el)return;klick(b.dataset.fa,b.dataset.v)})}
  malen();if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(x){}}
 function zu(el){if(el){el.hidden=true;el.innerHTML=''}if(UI.F&&UI.F.el===el)UI.F=null}
 function klick(a,v){var F=UI.F,o=F.o,G=glad(o);
  if(a==='zu')return zu(F.el);
+ if(a==='g'){F.i=v;F.seed=wuerfel();return malen()}
  if(a==='w'){var id=+v,i=F.sel.indexOf(id);if(i>=0)F.sel.splice(i,1);else if(F.sel.length<maxt(G))F.sel.push(id);return malen()}
- if(a==='los'){if(!F.sel.length||!an(G))return;var q='fa'+Date.now().toString(36)+(UI.n++).toString(36),w=befehlFuer(o,F.sel,F.seed,q);if(!w)return;
-  o.befehl(w);UI.wartet[q]={ids:w.ids.slice(),t:Date.now()};UI.letztQ=q;F.meld=tx('fa.gesendet',{n:w.ids.length,ort:w.ort});F.sel=[];F.seed=wuerfel();return malen()}}
+ if(a==='los'){if(!F.sel.length||!an(G))return;var q='fa'+Date.now().toString(36)+(UI.n++).toString(36),w=befehlFuer(o,F.sel,F.seed,q);if(!w)return;if(F.K&&!parkBefehl(F,w))return;
+  o.befehl(w);UI.wartet[q]={ids:w.ids.slice(),t:Date.now()};UI.letztQ=q;F.meld=F.K?tx('f6.gesendet',{n:w.ids.length,arena:w.arena}):tx('fa.gesendet',{n:w.ids.length,ort:w.ort});F.sel=[];F.seed=wuerfel();return malen()}}
 function meldText(G){var q=UI.letztQ,M=meldungen(G),m=null;if(!q)return '';M.forEach(function(x){if(x&&x.q===q)m=x});if(!m)return '';
  if(m.ok)return tx('fa.m.ok');var s=tx('fa.m.'+m.grund);return s==='fa.m.'+m.grund?tx('fa.m.nein'):s}
 function vorschau(o,G,n){if(!n)return[];var tot=(G.fa.tot&&G.fa.tot[o.k])||[];return gegner({zug:{seed:UI.F?UI.F.seed:0,k:o.k,ort:o.ort,gr:o.gr},tot:tot},n,G.wseed>>>0)}
-function malen(){var F=UI.F;if(!F)return;var o=F.o,G=glad(o),e=o.esc,el=F.el,h='';if(!an(G)){zu(el);return}
+// ── AP6: Fenster „Choose Opponent“ für einen Arena-Park. K = Daten der offenen Arenakarte (Name, Stufe, Schulen, Lage), sp = nächste erreichbare Spiele ──
+function AK(){return AP6?root.AT3ARENAKARTE||null:null}
+function parkKarte(k){var A=AK(),K=A&&A._ui&&A._ui.karte;return K&&K.k===k&&K.schulen&&K.schulen.length?K:null}
+function goldJe(K){return K.stufe&&ST()?ST().preis(K.stufe,1):K.gold}
+function reiseTage(F){var K=F.K,h=heimPunkt();return K.tage!=null?K.tage:AZ()&&h&&K.punkt?AZ().reise([h.x,h.y],K.punkt).ticks/TAG:1}
+function heimPunkt(){var A=AK(),o=A&&A._ui&&A._ui.o;return o&&o.heim?o.heim():null}
+// Nächste Spiele, die sicher zu schaffen sind (0,1 Tage Luft für Rundung und letzte Meile): eine Frage je Spieltag, die Antwort zeichnet neu
+// (mit der Weltuhr genau, ohne sie vorsichtig der nächste volle Tag)
+function spieleHolen(F,G){var heute=G.heute|0,tk=root.AT3SPIEL&&root.AT3SPIEL.tick,ab=Math.max(heute,typeof tk==='number'?Math.floor(tk/TAG+reiseTage(F)+.1):heute+Math.ceil(reiseTage(F)+.1));if(F.sp&&F.sp.heute===heute&&F.sp.ab===ab)return;var h=heimPunkt()||{x:0,y:0},alt=F.sp;F.sp={heute:heute,ab:ab,laedt:true,tag:alt?alt.tag:-1,gaeste:alt?alt.gaeste:[]};
+ kartenFrage({was:'karte',k:F.K.k,x:h.x,y:h.y,tag:ab,tot:G.fa.tot||null}).then(function(d){if(UI.F!==F||F.sp.heute!==heute||F.sp.ab!==ab)return;F.sp={heute:heute,ab:ab,tag:d&&d.spiele&&d.spiele.in>=0?ab+d.spiele.in:-1,gaeste:d&&d.spiele?d.spiele.gaeste:[]};malen()})}
+// Auswahl: {i, s, gk, ort, name, sp (Spieltag oder null), klein (Zeile darunter)}
+function optionen(F){var K=F.K,L=[],P=F.sp;K.schulen.forEach(function(s){L.push({i:'h'+s.s,s:s.s,gk:K.k,ort:K.ort,name:s.name,sp:null,klein:tx(s.daheim===false?'f6.tour':'f6.immer')})});
+ if(P&&P.tag>=0){var w=wann(P.tag-P.heute),h=K.schulen[0];P.gaeste.forEach(function(s){L.push({i:'g'+s.k+'.'+s.s,s:s.s,gk:s.k,ort:s.ort,name:s.name,sp:P.tag,klein:tx('f6.gast',{ort:s.ort,wann:w})})});
+  L.push({i:'s0',s:h.s,gk:K.k,ort:K.ort,name:h.name,sp:P.tag,klein:tx('f6.spiele',{wann:w})})}return L}
+function wahl(F){var L=optionen(F);for(var i=0;i<L.length;i++)if(L[i].i===F.i)return L[i];F.i=L[0].i;return L[0]}
+function herHolen(F,G,w){var q=w.gk+'.'+w.s;if(F.her[q]!==undefined)return F.her[q];F.her[q]=null;herkunft(F.K.k,w.gk,w.s,G).then(function(H){F.her[q]=H;if(H&&UI.F===F)malen()});return null}
+function parkBefehl(F,b){var K=F.K,w=wahl(F),H=F.her[w.gk+'.'+w.s],l=K.lage;b.gr=K.gr;b.s=w.s;b.gk=w.gk;b.stufe=K.stufe|0;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
+ b.arena=String(K.name).slice(0,120);b.schule=String(w.name).slice(0,120);b.gort=String(w.ort).slice(0,120);b.bes=String(H&&H.bes||'').slice(0,120);b.hn=String(K.schulen[0].name).slice(0,120);return b}
+function malenPark(F,G){var o=F.o,e=o.esc,K=F.K,A=AK(),h='';spieleHolen(F,G);var w=wahl(F),L=kader(G),Z=G.fa.zug||[],voll=Z.length>=maxz(G),r=G.fa.rs&&G.fa.rs[w.gk+'.'+w.s],t=reiseTage(F);
+ F.sel=F.sel.filter(function(id){return L.some(function(k){return k.id===id&&!k.grund})});var n=F.sel.length,H=herHolen(F,G,w);
+ h+='<h3>'+e(tx('f6.titel'))+'</h3>'+(K.stufe?'<p><b>'+e(tx(A?'f6.stufe':'f6.stufe0',{n:K.stufe,name:A?A.tx('as.name.'+K.stufe):''}))+'</b></p>':'')+'<p>'+e(tx('f6.wen'))+'</p><div class="fa-wahl fa-wen">';
+ optionen(F).forEach(function(x){var s=x.i===w.i;h+='<button type="button" class="knopf klein'+(s?' an':'')+'" data-fa="g" data-v="'+e(x.i)+'" aria-pressed="'+s+'">'+e(x.name)+'<small>'+e(x.klein)+'</small></button>'});h+='</div>';
+ if(F.sp.tag<0)h+='<p class="leise">'+e(tx(F.sp.laedt?'f6.sucht':'f6.keine'))+'</p>';
+ h+='<p>'+e(r&&r[0]+r[1]>0?tx('f6.ruf',{s:r[0],n:r[1]}):tx('f6.ruf0'))+'</p>'+(H?'<p class="leise">'+e(H.bes)+'</p>':'');
+ var tg=Math.max(.1,Math.round(t*10)/10);h+='<p class="leise">'+e(tg===1?tx('f6.reise1'):tx('f6.reise',{tage:tg}))+(w.sp!=null&&w.gk!==K.k?' '+e(tx('f6.warten')):'')+'</p>';
+ if(!L.length)h+='<p>'+e(tx('fa.keiner'))+'</p>';
+ else{h+='<p>'+e(tx('f6.wahl',{n:maxt(G)}))+'</p><div class="fa-wahl">';L.forEach(function(k){var s=F.sel.indexOf(k.id)>=0;
+   h+='<button type="button" class="knopf klein'+(s?' an':'')+'" data-fa="w" data-v="'+k.id+'" aria-pressed="'+s+'"'+(k.grund?' disabled':'')+'>'+e(k.name||'?')+'<small>'+e(k.grund?tx(k.grund):tx('fa.g.frei',{hp:k.hp}))+'</small></button>'});h+='</div>'}
+ if(!n)h+='<p class="leise">'+e(tx('f6.gegner0'))+'</p>';
+ else{var tot=FA().totVon((G.fa.tot||{})[w.gk],w.s);h+='<p>'+e(tx('f6.gegner'))+'</p><ul>';
+  gegner({zug:{seed:F.seed,k:K.k,ort:K.ort,gr:K.gr,s:w.s,gk:w.gk,gort:w.ort,stufe:K.stufe|0},tot:tot},n,G.wseed>>>0).forEach(function(x){var b=H&&H.L[x.nr%BLOCK];h+='<li><b>'+e(x.name)+'</b>'+(b?'<br><span class="leise">'+e(b.z)+'</span>':'')+'</li>'});
+  h+='</ul><p><b>'+e(tx(w.sp!=null?'f6.preis2':'f6.preis',{n:n,gold:goldJe(K)*n*(w.sp!=null?2:1)}))+'</b>'+(w.sp==null?' <span class="leise">'+e(tx('f6.glueck'))+'</span>':'')+'</p>'}
+ if(voll)h+='<p class="leise">'+e(tx('fa.voll'))+'</p>';var m=meldText(G)||F.meld;if(m)h+='<p class="leise" id="faMeld">'+e(m)+'</p>';
+ h+='<div class="fa-knoepfe"><button type="button" class="knopf" data-fa="los"'+(n&&!voll&&o.punkt?'':' disabled')+'>'+e(tx('fa.los'))+'</button> <button type="button" class="knopf klein" data-fa="zu">'+e(tx('fa.zu'))+'</button></div>';
+ if(F.h!==h){F.h=h;F.el.innerHTML=h}}
+// Die offene Arenakarte auf Stufenregeln stellen: Knopf auch für kleine Arenen, Preisgeld der Stufe, veraltete Hinweise weg. arenakarte.js ruft zeilen() nach jedem Zeichnen der Karte
+function karteStufen(k){var K=parkKarte(k),A=AK(),I=root.document&&root.document.getElementById('akInhalt');if(!K||!I||A.STUFENKAMPF||!K.stufe||!ST())return;
+ var g=I.querySelector('#akGrund'),b=I.querySelector('[data-ak="wahl"]'),weg=[A.tx('ak.saison'),A.tx('ak.spiele.zusehen')],alt=A.tx('ak.gold',{gold:K.gold});
+ if(g&&b&&g.textContent===A.tx('ak.zuklein')){b.disabled=false;g.remove()}
+ [].forEach.call(I.querySelectorAll('p'),function(p){if(weg.indexOf(p.textContent)>=0)p.remove();else if(p.textContent===alt)p.textContent=A.tx('ak.gold',{gold:goldJe(K)})})}
+function malen(){var F=UI.F;if(!F)return;var o=F.o,G=glad(o),e=o.esc,el=F.el,h='';if(!an(G)){zu(el);return}if(F.K)return malenPark(F,G);
  var gr=kl(o.gr|0,5,7),r=G.fa.ruf&&G.fa.ruf[o.k],K=kader(G),Z=G.fa.zug||[],voll=Z.length>=maxz(G);
  F.sel=F.sel.filter(function(id){return K.some(function(k){return k.id===id&&!k.grund})});
  h+='<h3>'+e(tx('fa.titel'))+'</h3><p><b>'+e(tx('fa.ort',{ort:o.ort,gr:tx('fa.gr.'+gr)}))+'</b></p><p class="leise">'+e(tx('fa.witz'))+'</p>';
@@ -140,6 +229,6 @@ function malen(){var F=UI.F;if(!F)return;var o=F.o,G=glad(o),e=o.esc,el=F.el,h='
 function neu(){if(UI.F&&UI.F.el&&!UI.F.el.hidden)malen()}
 
 var FU={AUS:AUS,SIEG_RUHM:SIEG_RUHM,WERTE:WERTE,WAFFEN:WAFFEN,an:an,istArena:istArena,hatArena:hatArena,preis:preis,kaempfer:kaempfer,gegner:gegner,trupp:trupp,teams:teams,ergebnisBefehl:ergebnisBefehl,satz:satz,
- kampf:kampf,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,laden:laden,tx:tx,_ui:UI};
+ kampf:kampf,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,herkunft:herkunft,karteStufen:karteStufen,NEU:NEU,AP6:AP6,laden:laden,tx:tx,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=FU;else root.AT3FREMDARENAUI=FU;
 })(typeof self!=='undefined'?self:this);

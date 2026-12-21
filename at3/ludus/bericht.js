@@ -115,6 +115,7 @@ function panne(t,O){if(AUS||root.location&&/[?&](ug|ug6)=0\b/.test(root.location
 function pannenZeile(R){var p=panne(R.t,R.o);return p&&TX&&TX['panne.'+p.szene]?zeile(nm(R,p.pid)+' '+ESC(t('panne.'+p.szene))+' <span class="leise">· '+ESC(t('ort.'+p.bereich))+'</span>'):''}
 function html(R){var h='<p class="lb2s">'+ESC(satz(R))+'</p>';
  h+=teil('tote',R.x.map(function(n){return zeile(ESC(t('tot',{n:n})))}).join('')+(Array.isArray(R.e)?R.e:[]).filter(function(n){return txt(n,80)}).map(function(n){return zeile(ESC(t('einzug',{name:n})))}).join(''));      // TH7
+ var FL=root.AT3SPIEL&&root.AT3SPIEL.glad&&root.AT3SPIEL.glad.fa;FL=(FL&&FL.log||[]).filter(function(e){return e.tag===R.t});if(FL.length)h+='<h4>Away arenas</h4>'+FL.map(function(e){return zeile(ESC(e.text))}).join('');      // AP6: Kämpfe in fremden Arenen (fremdarena.js satz)
  h+=teil('panne',pannenZeile(R));      // UG6: gleich oben, sonst findet sie bei vielen Gladiatoren niemand
  var O={},da={};(R.o||[]).forEach(function(e){O[e[0]]=e});var l=R.l.map(function(e,i){var L=e[1];da[e[0]]=1;return '<div class="lb2g">'+nm(R,e[0])+orte(O[e[0]])+'<br>'+werte(L.slice(0,3),e[0])+(L.length>3?'<details><summary>'+ESC(t('mehr',{n:L.length-3}))+'</summary>'+werte(L.slice(3),e[0])+'</details>':'')+ortSpruch(R,O[e[0]],i)+'</div>'}).join('');
  l+=(R.o||[]).filter(function(e){return !da[e[0]]}).map(function(e){return '<div class="lb2g">'+nm(R,e[0])+orte(e)+'<br><span class="leise">'+ESC(t(e[2]==='benches'?'ort.bank':'ort.nichts'))+'</span></div>'}).join('');
