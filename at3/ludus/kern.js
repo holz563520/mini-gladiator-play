@@ -18,7 +18,7 @@
 'use strict';
 var SKRIPT=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
 function machen(o0){o0=o0||{};
-var W=o0.w||1600,H=o0.h||1600,EV=o0.ev||'ludus4',KACHEL=512,STREIFEN=o0.streifen||64,ZELLE=8,MASS=52,RAND=16,ARBEIT_MS=4,FIG_FPS=30;
+var W=o0.w||1600,H=o0.h||1600,EV=o0.ev||'ludus4',KACHEL=o0.kachel||512,STREIFEN=o0.streifen||64,ZELLE=8,MASS=52,RAND=16,ARBEIT_MS=4,FIG_FPS=30;
 var GW=Math.ceil(W/ZELLE),GH=Math.ceil(H/ZELLE),KX=Math.ceil(W/KACHEL),KY=Math.ceil(H/KACHEL),AUSSEN=o0.farben&&o0.farben[0]||'#5f6b3a',ERSATZ=o0.farben&&o0.farben[1]||'#7a8546';
 var jetzt=root.performance&&root.performance.now?function(){return root.performance.now()}:function(){return Date.now()};
 var L4={W:W,H:H,MASS:MASS,KACHEL:KACHEL,ZELLE:ZELLE,RAND:RAND};
@@ -32,6 +32,8 @@ var gk=new Uint8Array(GW*GH);
 var netz={knoten:[],map:{},nach:{}};
 
 function leinwand(w,h){var c=root.document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c}
+// GB13: Bodenkacheln sind immer ganz gefüllt, also ohne Durchsicht anlegen: Chrome kopiert sie dann beim Zeichnen, statt jeden Punkt zu mischen (Notausschalter ?gb13=0, ?gb13o=0)
+var DICHT=!/[?&]gb13o?=0\b/.test(root.location&&root.location.search||'');function kachelLeinwand(){var c=leinwand(KACHEL,KACHEL);if(DICHT)c.getContext('2d',{alpha:false});return c}
 L4._leinwand=leinwand;
 function flach(p){if(!p)return null;if(typeof p[0]==='number')return p.slice();var o=[];for(var i=0;i<p.length;i++)o.push(p[i][0]!=null?p[i][0]:p[i].x,p[i][1]!=null?p[i][1]:p[i].y);return o}
 function drin(p,x,y){var c=false;for(var i=0,j=p.length-2;i<p.length;j=i,i+=2){var xi=p[i],yi=p[i+1],xj=p[j],yj=p[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -97,7 +99,7 @@ L4.entferne=function(id){var o=idMap[id];if(!o)return false;delete idMap[id];
 L4.bodenMaler=function(m){if(!m||!m.id||!m.male)throw new Error('L4.bodenMaler: id und male nötig');L4.entferne(m.id);m.z=m.z||0;idMap[m.id]=m;m._a='m';maler.push(m);maler.sort(function(a,b){return a.z-b.z});kachelnNeu(null);return m};
 function kachelnNeu(b){for(var i=0;i<kacheln.length;i++){var k=kacheln[i];if(b&&(b.x>=k.x+KACHEL||b.x+b.w<=k.x||b.y>=k.y+KACHEL||b.y+b.h<=k.y))continue;
   for(var s=schlange.length-1;s>=0;s--)if(schlange[s].k===k)schlange.splice(s,1);k.fertig=0;for(var st=0;st<KACHEL/STREIFEN;st++)schlange.push({art:'k',k:k,s:st})}neu()}
-function streifenMalen(k,s){if(!k.c)k.c=leinwand(KACHEL,KACHEL);var g=k.c.getContext('2d'),y0=k.y+s*STREIFEN;
+function streifenMalen(k,s){if(!k.c)k.c=kachelLeinwand();var g=k.c.getContext('2d'),y0=k.y+s*STREIFEN;
  g.save();g.beginPath();g.rect(0,s*STREIFEN,KACHEL,STREIFEN);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
  g.fillStyle=ERSATZ;g.fillRect(k.x,y0,KACHEL,STREIFEN);
  for(var i=0;i<maler.length;i++){g.save();maler[i].male(g,k.x,y0,KACHEL,STREIFEN);g.restore()}
@@ -107,7 +109,7 @@ function bildBacken(b){var c=leinwand(b.w,b.h),g=c.getContext('2d');g.imageSmoot
 // GL1 (GEBAEUDE_FAHRPLAN.md): L4.stueck = {Maler: Zeilen je Häppchen} (gesetzt von grund.js; ohne die Datei bleibt es bei ganzen Streifen). Ein Streifen entsteht dann Maler für Maler in kleinen Stücken
 // und erscheint erst, wenn er ganz fertig ist. m.stueck: eigene Stückhöhe, m.vor(): Vorarbeit in Häppchen, bis sie true meldet; gibt m.male false zurück, ist das Stück noch nicht fertig und kommt noch einmal dran. Gibt true zurück, wenn der Streifen fertig ist.
 var letztesStueck=0;
-function streifenStueck(a){var k=a.k,oben=a.s*STREIFEN,m,g,sh,i,b;if(!k.c)k.c=leinwand(KACHEL,KACHEL);g=k.c.getContext('2d');if(a.m==null){a.m=0;a.z=0;g.fillStyle=ERSATZ;g.fillRect(0,oben,KACHEL,STREIFEN)}m=maler[a.m];
+function streifenStueck(a){var k=a.k,oben=a.s*STREIFEN,m,g,sh,i,b;if(!k.c)k.c=kachelLeinwand();g=k.c.getContext('2d');if(a.m==null){a.m=0;a.z=0;g.fillStyle=ERSATZ;g.fillRect(0,oben,KACHEL,STREIFEN)}m=maler[a.m];
  if(m&&m.vor&&!m.vorFertig){m.vorFertig=!!m.vor();return false}
  sh=m?m.stueck||L4.stueck[m.id]||STREIFEN:STREIFEN;g.save();g.beginPath();g.rect(0,oben+a.z,KACHEL,sh);g.clip();g.translate(-k.x,-k.y);g.imageSmoothingEnabled=false;
  if(m){i=m.male(g,k.x,k.y+oben+a.z,KACHEL,sh);g.restore();if(i===false)return false;a.z+=sh;if(a.z>=STREIFEN){a.z=0;a.m++}return false}
@@ -226,13 +228,20 @@ function render(g,c,bw,bh,d,t,m,nur,ohneBoden,kl,kn){var s=c.z*d,ox=Math.round(b
  if(m){m.bi=tb;m.f=tf;m.l=tl;m.z=z;m.an=an}return an}
 function bildZ(g,b,s,ox,oy){if(b.x>V[2]||b.x+b.w<V[0]||b.y>V[3]||b.y+b.h<V[1])return false;if(rAn&&!beruehrt(ox+b.x*s,oy+b.y*s,ox+(b.x+b.w)*s,oy+(b.y+b.h)*s))return false;
  var x0=Math.round(ox+b.x*s),y0=Math.round(oy+b.y*s),x1=Math.round(ox+(b.x+b.w)*s),y1=Math.round(oy+(b.y+b.h)*s);
- if(b.img)g.drawImage(b.img,x0,y0,x1-x0,y1-y0);else if(b.fuss){g.fillStyle='rgba(90,70,40,.55)';var fx0=Math.round(ox+b.fuss.x*s),fy0=Math.round(oy+b.fuss.y*s);g.fillRect(fx0,fy0,Math.round(ox+(b.fuss.x+b.fuss.w)*s)-fx0,Math.round(oy+(b.fuss.y+b.fuss.h)*s)-fy0)}   // Ersatzbild bis vorgezeichnet
+ if(b.img){if(b.zuschnitt&&b._zi!==b.img)zuschnitt(b);var q=b._zq;if(q&&b._zi===b.img){if(q[2]>0){var kx=(x1-x0)/b.w,ky=(y1-y0)/b.h;g.drawImage(b.img,q[0],q[1],q[2],q[3],x0+q[0]*kx,y0+q[1]*ky,q[2]*kx,q[3]*ky)}}else g.drawImage(b.img,x0,y0,x1-x0,y1-y0)}else if(b.fuss){g.fillStyle='rgba(90,70,40,.55)';var fx0=Math.round(ox+b.fuss.x*s),fy0=Math.round(oy+b.fuss.y*s);g.fillRect(fx0,fy0,Math.round(ox+(b.fuss.x+b.fuss.w)*s)-fx0,Math.round(oy+(b.fuss.y+b.fuss.h)*s)-fy0)}   // Ersatzbild bis vorgezeichnet
  return true}
 function figZ(g,f,s,ox,oy,t){var bw=f.bw||MASS*.6,bh=f.bh||MASS*1.5;if(f.x+bw<V[0]||f.x-bw>V[2]||f.fy-bh>V[3]||f.fy+(f.unten||10)<V[1])return false;if(rAn&&!beruehrt(ox+(f.x-bw)*s,oy+(f.fy-bh)*s,ox+(f.x+bw)*s,oy+(f.fy+(f.unten||10))*s))return false;
  g.setTransform(s,0,0,s,ox,oy);f.male(g,t);g.setTransform(1,0,0,1,0,0);return true}
 function lebZ(g,l,s,ox,oy,t){var r=l.rect;if(r.x>V[2]||r.x+r.w<V[0]||r.y>V[3]||r.y+r.h<V[1])return false;if(rAn&&!beruehrt(ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s))return false;
  g.setTransform(s,0,0,s,ox,oy);l.male(g,Math.floor(t*l.fps)/l.fps);g.setTransform(1,0,0,1,0,0);return true}
 
+// GB13: b.zuschnitt = festes Bild, das sich nicht mehr ändert: nur sein deckender Ausschnitt wird gezeichnet (einmal gesucht, höchstens ein großes Bild je Bild). Gleiche Abbildung wie vorher,
+// nur ohne die durchsichtigen Ränder (Häuser hatten bis 73 % Rand). Notausschalter ?gb13=0, ?gb13z=0
+var ZUSCHNITT=!/[?&]gb13z?=0\b/.test(root.location&&root.location.search||''),zsBild=-1;
+function zuschnitt(b){if(!ZUSCHNITT||zsBild===L4.mess.n&&b.img.width*b.img.height>40000)return;zsBild=L4.mess.n;var c=b.img,w=c.width,h=c.height,d;b._zi=c;b._zq=null;
+ try{d=c.getContext('2d').getImageData(0,0,w,h).data}catch(x){return}var x0=w,y0=h,x1=-1,y1=-1,x,y,i;
+ for(y=0;y<h;y++){i=y*w*4+3;for(x=0;x<w;x++,i+=4)if(d[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y}}
+ if(x1<0){b._zq=[0,0,0,0];return}if((x1-x0+1)*(y1-y0+1)<w*h*.95)b._zq=[x0,y0,x1-x0+1,y1-y0+1]}
 // Für Werkzeuge: Ausschnitt in eine eigene Leinwand, optional nur bestimmte Kennungen, ohne Boden.
 L4._render=function(g,o){var c=o.cam||cam;return render(g,{x:c.x,y:c.y,z:c.z},o.bw||g.canvas.width,o.bh||g.canvas.height,o.dpr||1,o.t||0,null,o.nur?new Set(o.nur):null,!!o.ohneBoden)};
 L4._ordnung=function(){sortieren(sortL);return{hinten:hintenL.map(function(o){return o.id}),sortiert:sortL.map(function(o){return o.id}),vorn:vornL.map(function(o){return o.id}),oben:obenL.map(function(o){return o.id})}};

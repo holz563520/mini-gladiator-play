@@ -22,15 +22,17 @@ function m(f){return Math.round(f*MASS)}
 var E=root.L4LEBEN={teile:[],tiere:[],staerke:0,stat:{bauMs:0,bauMax:0,auftraege:0,bytes:0},bereit:false};
 
 // ── Bildbögen: wenige große Leinwände, Einzelbilder im Regal ──
-var BOGEN=1024,boegen=[],reg=null;
+var BOGEN=1024,boegen=[],reg=null,GB13=!/[?&]gb13=0\b/.test(root.location&&root.location.search||'');   // GB13: Notausschalter ?gb13=0 (Bögen nicht zuschneiden)
 function platz(w,h){if(reg&&reg.x+w>BOGEN){reg.y+=reg.zh+1;reg.x=0;reg.zh=0}
- if(!reg||reg.y+h>BOGEN){var c=L4._leinwand(BOGEN,BOGEN);reg={s:{c:c,l:c},g:c.getContext('2d'),x:0,y:0,zh:0};reg.g.imageSmoothingEnabled=false;boegen.push(reg.s);E.stat.bytes+=BOGEN*BOGEN*4}
- var p={s:reg.s,g:reg.g,x:reg.x,y:reg.y};reg.x+=w+1;reg.zh=Math.max(reg.zh,h);return p}
+ if(!reg||reg.y+h>BOGEN){if(reg)reg.s.hoch=reg.y+reg.zh;var c=L4._leinwand(BOGEN,BOGEN);reg={s:{c:c,l:c},g:c.getContext('2d'),x:0,y:0,zh:0};reg.g.imageSmoothingEnabled=false;boegen.push(reg.s);E.stat.bytes+=BOGEN*BOGEN*4}
+ var p={s:reg.s,g:reg.g,x:reg.x,y:reg.y};reg.x+=w+1;reg.zh=Math.max(reg.zh,h);reg.s.breit=Math.max(reg.s.breit||0,reg.x);return p}
 function streifen(w,h,n){return{w:w,h:h,n:n,f:[]}}
 function bildMalen(st,k,male){var p=platz(st.w,st.h),g=p.g;g.save();g.beginPath();g.rect(p.x,p.y,st.w,st.h);g.clip();g.translate(p.x,p.y);male(g,k);g.restore();st.f[k]=p}
 function setze(g,st,k,x,y){var p=st.f[k];if(p)g.drawImage(p.s.c,p.x,p.y,st.w,st.h,x,y,st.w,st.h)}
 // Nach dem Vorzeichnen jeden Bogen einmal benutzen, damit Chrome ihn gleich rastert (sonst kostet das erste Zeichnen daraus einige Millisekunden)
-function versiegeln(){var c=L4._leinwand(1,1),g=c.getContext('2d');boegen.forEach(function(s){g.drawImage(s.c,0,0,1,1,0,0,1,1)})}   // anwärmen: erstes Nachrastern jetzt, nicht beim ersten Zeichnen
+// GB13: Bögen auf die belegte Fläche zuschneiden. Ein Bild fasst jeden angefassten Bogen ganz an (VB2: über rund 24 MB Quellbilder je Bild wird das Wischen langsam); ein halb leerer 1024er kostete 4 MB
+function zuschneiden(){if(!GB13)return;boegen.forEach(function(s){var u=s===(reg&&reg.s)?reg.y+reg.zh:s.hoch||BOGEN,b=s.breit||BOGEN;if(u>=BOGEN&&b>=BOGEN||s.c.height<=u)return;u=Math.max(1,u);var c=L4._leinwand(b,u),g=c.getContext('2d');g.drawImage(s.c,0,0,b,u,0,0,b,u);E.stat.bytes-=(s.c.width*s.c.height-b*u)*4;s.c=s.l=c});reg=null}
+function versiegeln(){zuschneiden();var c=L4._leinwand(1,1),g=c.getContext('2d');boegen.forEach(function(s){g.drawImage(s.c,0,0,1,1,0,0,1,1)})}   // anwärmen: erstes Nachrastern jetzt, nicht beim ersten Zeichnen
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
 function scheibe(g,x,y,r,c){for(var dy=-Math.floor(r);dy<=r;dy++){var w=Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy)));R(g,x-w,y+dy,2*w+1,1,c)}}
 

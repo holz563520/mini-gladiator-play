@@ -61,13 +61,14 @@ var angefangen=false;function start(){if(angefangen)return;angefangen=true;if(NE
 // ── Bilder ──
 function anmelden(d,b,male){b.ebene=b.ebene||'sortiert';b.x=Math.round(b.x);b.y=Math.round(b.y);b.w=Math.round(b.w);b.h=Math.round(b.h);if(b.fy==null)b.fy=b.y+b.h;
  if(!b.fuss)b.fuss={x:b.x,y:b.fy-Math.min(16,b.h),w:b.w,h:Math.min(16,b.h)};
- if(b.id.indexOf(d.pre)!==0)b.id=d.pre+b.id;delete b.male;delete b.img;if(b.ebene!=='boden')L4.bild(b);d.bilder.push(b);
+ if(b.id.indexOf(d.pre)!==0)b.id=d.pre+b.id;delete b.male;delete b.img;if(b.ebene!=='boden')b.zuschnitt=true;if(b.ebene!=='boden')L4.bild(b);d.bilder.push(b);
  var L=[].concat(male||[]),c=null;L.forEach(function(f,i){jobs.push({d:d,f:function(){if(!c)c=L4._leinwand(b.w,b.h);try{malen(c,b,f,d)}finally{if(i===L.length-1){b.img=c;if(b.ebene==='boden')L4.bild(b);else L4.neuZeichnen()}}}})})}
 function malen(c,b,f,d){var g=c.getContext('2d');g.save();try{g.imageSmoothingEnabled=false;g.translate(-b.x,-b.y);f(g,d.H)}finally{g.restore()}}
 function baue(d){if(d.gebaut)return;d.gebaut=true;var o=d.o,m=o.masse,ex=[];
  anmelden(d,{id:'haus',ort:d.e.id,x:m.x,y:m.y,w:m.w,h:m.h,fy:m.fy,fuss:m.fuss},[].concat(o.raum||[],o.vorn||[]));
  try{ex=o.bilder?o.bilder(d.H)||[]:[]}catch(x){klage(d.e.id,'bilder',x)}ex.forEach(function(b){if(!b.ort)b.ort=d.e.id;anmelden(d,b,b.male)});
- jobs.push({d:d,f:function(){if(o.leben)o.leben(d.H)}});planen()}
+ jobs.push({d:d,f:function(){L4.bilder().forEach(function(b){if((b.ort===d.e.id||b.id.replace(/-s\d+$/,'')===d.e.id)&&b.id.indexOf(d.pre)!==0&&b.ebene!=='boden')b.zuschnitt=true});   // GB13: was vom alten Haus stehen bleibt (Gräberschicht der Halle), ist fast ganz durchsichtig
+  if(o.leben)o.leben(d.H)}});planen()}
 // Nur der Raum ohne Vorderwand (Prüfbild; späterer Innenraum), eigene Leinwand
 function raumBild(id){var d=NEU[id];if(!d)return null;var m=d.o.masse,c=L4._leinwand(m.w,m.h);[].concat(d.o.raum||[]).forEach(function(f){malen(c,m,f,d)});return c}
 
@@ -99,9 +100,10 @@ function verwalte(k){var fremd=!!k,i,p,r;k=k||L4.kamera();var nah=k.z>=NAH,w=k.c
  for(i=0;i<TEILE.length;i++){p=TEILE[i];r=p.l.rect;p.neu=!nah&&!p.gross?0:1;if(!p.neu)continue;alle++;
   if(r.x>k.x+w||r.x+r.w<k.x-w||r.y>k.y+h||r.y+r.h<k.y-h)continue;var dx=r.x+r.w/2-k.x,dy=r.y+r.h/2-k.y;p.dist=dx*dx+dy*dy;WAHL.push(p)}
  for(i=0;i<M.length;i++){r=M[i].rect;if((nah||M[i].fern)&&!(r.x>k.x+w||r.x+r.w<k.x-w||r.y>k.y+h||r.y+r.h<k.y-h))n++}var med=n;   // der Medicus ist schon im Bild: für die anderen bleibt der Rest von 45
+ var GL=root.L4GEL,gl=GL&&GL.verwalte?GL.verwalte(fremd?k:undefined)|0:0;n+=gl;   // GB13: auch Mauer und Bäume (GL2, höchstens 14) zählen ins Budget von 45
  WAHL.sort(vergleich);for(i=0;i<WAHL.length&&n<GRENZE.zugleich;i++){p=WAHL[i];if(p.d.an>=(nah?GRENZE.nah:GRENZE.fern))continue;p.d.an++;n++;p.neu=2}
  for(i=0;i<TEILE.length;i++){p=TEILE[i];var alt=p.zu;p.zu=p.neu;p.l.fps=p.zu===2?p.fps:1e-6;if(!fremd&&(alt===0)!==(p.zu===0)&&L4.neuStelle)L4.neuStelle(p.l.rect)}
- if(!fremd){E.bewegt=n;E.aus=TEILE.length-alle;E.weggelassen=WAHL.length-n+med;E.steht=alle-n+med;E.medicus=med}return n}
+ if(!fremd){E.bewegt=n;E.aus=TEILE.length-alle;E.weggelassen=WAHL.length-n+med+gl;E.steht=alle-n+med+gl;E.medicus=med;E.gelaende=gl}return n}
 function takt(){vUhr=0;if(!TEILE.length)return;if(!L4.laeuft||L4.laeuft())verwalte();vUhr=root.setTimeout(takt,TAKT)}
 if(render0)L4._render=function(g,o){if(!TEILE.length||!o||!o.cam)return render0(g,o);var d=o.dpr||1;verwalte({x:o.cam.x,y:o.cam.y,z:o.cam.z,cw:(o.bw||g.canvas.width)/d,ch:(o.bh||g.canvas.height)/d});
  try{return render0(g,o)}finally{var still=E.bewegt;verwalte(L4.kamera());E.bewegt=still}};

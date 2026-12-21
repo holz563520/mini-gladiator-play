@@ -38,7 +38,8 @@ var bereitP=new Promise(function(ok){if(!root.fetch){TX={};return ok()}
  root.fetch(BASIS+'../sprache/gelaende-en.json'+(V?'?v='+V:'')).then(function(r){if(!r.ok)throw new Error('sprache '+r.status);return r.json()}).catch(function(x){if(root.console)root.console.error('L4GEB: gelaende',x);return{}}).then(function(j){TX=j;planen();ok()})});
 var bereit0=G.bereit;G.bereit=function(){return Promise.all([bereit0(),bereitP])};
 // Bild anmelden: L = Liste von Malschritten in Weltpunkten, jeder ein Häppchen
-function bild(b,L){b.ebene=b.ebene||'sortiert';b.x=Math.round(b.x);b.y=Math.round(b.y);b.w=Math.round(b.w);b.h=Math.round(b.h);delete b.male;delete b.img;L4.bild(b);BILDER.push(b);var c=null;
+function bild(b,L){b.ebene=b.ebene||'sortiert';if(b.ebene!=='boden')b.zuschnitt=true;   /* GB13: nur der deckende Ausschnitt wird gezeichnet */
+ b.x=Math.round(b.x);b.y=Math.round(b.y);b.w=Math.round(b.w);b.h=Math.round(b.h);delete b.male;delete b.img;L4.bild(b);BILDER.push(b);var c=null;
  L.forEach(function(f,i){auftrag(function(){if(!c)c=L4._leinwand(b.w,b.h);var g=c.getContext('2d');g.save();g.imageSmoothingEnabled=false;g.translate(-b.x,-b.y);try{f(g)}finally{g.restore();if(i===L.length-1){b.img=c;L4.neuZeichnen()}}},b)});return b}
 
 // ══════ Malhilfen ══════
