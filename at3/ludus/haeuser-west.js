@@ -234,12 +234,15 @@ var OUT=root.L4WEST={};
   // Schilder: Name auf dem Dach, Spruch an der Traufe, Wegweiser zur Hintertür
   schild(g,200,46,104,17,'MEDICUS',11);schild(g,200,67,124,10,'Success Rate: Mixed',7,{c:'#5a3a1e'});
   schild(g,40,WT+16,56,10,'Exit: rear',6,{c:'#7a5a36',dreh:-.12});R(g,64,WT+14,4,1,'#f3e2b8');R(g,66,WT+13,1,3,'#f3e2b8')}
- haus({id:'medicus',ort:'medicus',x:X,y:Y,w:W,h:H,fy:FY,fuss:{x:X,y:870,w:W,h:FY-870}},[wandM,dachM,vorneM]);
+ // KHH (MEDICUS_FAHRPLAN.md): das neue Haus und sein Umfeld zeichnet ludus/medicushaus.js, das alte nur noch mit ?khh=0, ?kh=0 oder ohne markt.js
+ var KHH=!!(root.L4MARKT&&root.L4MARKT.werk)&&!/[?&]khh?=0(?![0-9])/.test(root.location&&root.location.search||'');
+ if(!KHH)haus({id:'medicus',ort:'medicus',x:X,y:Y,w:W,h:H,fy:FY,fuss:{x:X,y:870,w:W,h:FY-870}},[wandM,dachM,vorneM]);
  sperre({x:X,y:870,w:W,h:FY-870});
  L4.gehkarte.setze({x:0,y:870-Z,w:X,h:FY-870+Z+4},2);   // Lücke zur Westmauer (nur ausgetretener Pfad zur Hintertür, nicht begehbar)
  // Trampelpfad zur Hintertür (flach)
  bild({id:'medicus-pfad',x:X-22,y:870,w:28,h:112,ebene:'boden',male:function(g){for(var y=0;y<112;y++){var w=10+Math.round(Math.sin(y*.11)*2),x=8+Math.round(Math.sin(y*.05)*4);R(g,x,y,w,1,y%5?'#a8865a':'#9a7a50')}
   for(var k=0;k<10;k++)R(g,9+hash(k)*8,hash(k*3)*108,3,2,'#7e6240')}});
+ if(KHH)return;
  // Kräuterbeet mit Säge, Bank, Schubkarre mit Laken (ein Fuß schaut heraus), Kräutertopf an der Tür
  var DINGE=[
   ['medicus-beet',112,994,84,34,function(g,w,h){R(g,0,h-12,w,12,'#5a3e24');R(g,0,h-12,w,2,'#7a5a36');R(g,2,h-10,w-4,7,'#4a3420');

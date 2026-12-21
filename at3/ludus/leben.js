@@ -152,7 +152,8 @@ function rauch(id,cx,top,o){var H=o.hoehe,Rr={x:cx-14,y:top-H,w:52,h:H+4},n=24,s
    a=o.a*(1-p)*(p<.1?p/.1:1);g.globalAlpha=a;scheibe(g,x,y,r,o.farbe[i%2]);g.globalAlpha=a*.6;scheibe(g,x-r*.3,y-r*.3,r*.55,o.farbe[2])}g.globalAlpha=1})});return l}
 (function(){var o=L4.ortVon('forge');if(o)rauch('sf7-rauch-schmiede',o.tuer.x+79,o.rect.y-46,{hoehe:76,wolken:7,wind:24,r:7,a:.8,farbe:['#4e4a44','#5e5a52','#7a766c']})})();
 rauch('sf7-rauch-kaserne',131,452,{hoehe:70,wolken:5,wind:18,r:6,a:.62,farbe:['#a8a496','#c9c6b4','#e6e2d2']});
-rauch('sf7-rauch-medicus',404,765,{hoehe:66,wolken:5,wind:18,r:5,a:.55,farbe:['#a8a496','#c9c6b4','#e6e2d2']});
+var KHH=!!bildVon('khh-haus');      // neues Medicus-Haus (medicushaus.js): Rauch, Laterne und Fliegen hat es selbst
+if(!KHH)rauch('sf7-rauch-medicus',404,765,{hoehe:66,wolken:5,wind:18,r:5,a:.55,farbe:['#a8a496','#c9c6b4','#e6e2d2']});
 
 // ════════ Kleine Tiere als Leben: Fliegen, Ratten, Krähen, Vogelschwarm ════════
 var FLIEGE=streifen(1,1,1),RATTE=streifen(9,6,6),KRAEHE=streifen(9,7,4),VOGEL=streifen(7,4,2);
@@ -228,7 +229,7 @@ bau.push(function(){for(var k=0;k<26;k++)bildMalen(HUND,k,function(g,k){g.save()
 
 function figur(id,x,y,st,ax,ay,bw,bh,tier){var f=L4.figur({id:id,x:x,y:y,fy:y,bw:bw,bh:bh,art:'tier',male:function(g){setze(g,st,tier.k,f.x-ax,f.fy-ay)}});return f}
 // Hühner: drei auf der Wiese zwischen Kaserne und Medicus, zwei picken das verstreute Korn vor dem Lagerhaus
-var ZONEN=[{x:190,y:738,r:70},{x:1190,y:1112,r:26}];
+var ZONEN=[KHH?{x:108,y:742,r:42}:{x:190,y:738,r:70},{x:1190,y:1112,r:26}];
 function zonenPunkt(z,aus){for(var v=0;v<12;v++){var a=zufall()*TAU,d=Math.sqrt(zufall())*z.r,x=Math.round(z.x+Math.cos(a)*d),y=Math.round(z.y+Math.sin(a)*d*.7);if(frei(x,y)&&frei(x-6,y)&&frei(x+6,y)){aus[0]=x;aus[1]=y;return true}}return false}
 var ZP=[0,0];
 [[0,0],[0,1],[0,2],[1,1],[1,0]].forEach(function(e,i){var z=ZONEN[e[0]];if(!zonenPunkt(z,ZP)){ZP[0]=z.x;ZP[1]=z.y}

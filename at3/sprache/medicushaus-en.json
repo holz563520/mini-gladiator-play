@@ -1,0 +1,208 @@
+{
+ "_info": "KHH (MEDICUS_FAHRPLAN.md): Texte der Schilder und Dinge am Medicus-Haus (ludus/medicushaus.js). name = Titel, zeilen = wechseln bei jedem Antippen. Spiel nur Englisch.",
+ "hammer": {
+  "name": "The Hammer",
+  "zeilen": [
+   "The entire anaesthetics department.",
+   "One tap for pain. Two taps for paperwork.",
+   "“It is precision work. I aim for the head.”"
+  ]
+ },
+ "schaedel": {
+  "name": "The Head of Medicine",
+  "zeilen": [
+   "Carved from the old chopping block. It never complained before either.",
+   "Every notch is a patient. The doctor ran out of skull and started on the wall.",
+   "It has the best teeth in the ludus."
+  ]
+ },
+ "schild": {
+  "name": "Medicus",
+  "zeilen": [
+   "The sign was changed. That was the whole renovation.",
+   "Same Hooks. New Management. The new management is the old butcher’s nephew’s customer.",
+   "On windy days it still says what it is."
+  ]
+ },
+ "dachtafel": {
+  "name": "No Refunds. No Returns. No Returning.",
+  "zeilen": [
+   "The first two are policy. The third is statistics.",
+   "Nobody has ever asked for a refund. Not in a voice anyone could understand."
+  ]
+ },
+ "beil": {
+  "name": "A Cleaver",
+  "zeilen": [
+   "Left by the previous owner. In a hurry. Upwards.",
+   "It came down once. That was a Tuesday, and then it was a patient."
+  ]
+ },
+ "sarg": {
+  "name": "Roof Repairs",
+  "zeilen": [
+   "“Here lies Ga…” The rest of him keeps the rain off the chair.",
+   "Good oak. Hardly used. The tenant moved out in parts."
+  ]
+ },
+ "rohre": {
+  "name": "The Stovepipes",
+  "zeilen": [
+   "One pipe smokes green. That one is the pharmacy.",
+   "The other has a cough. The doctor prescribed a scarf.",
+   "Do not breathe on days ending in y."
+  ]
+ },
+ "buecher": {
+  "name": "The Doctor’s Library",
+  "zeilen": [
+   "“Anatomy, Volume 1 of 1.” Somebody has coloured it in.",
+   "“The Skull: A Door.”",
+   "“Hammers I Have Loved.” Signed by the author. He lives here.",
+   "“Bleeding for Beginners.” The later pages are stuck together.",
+   "“How to Apologise to Widows.” Still sealed.",
+   "“Mushrooms: A Diary.” It ends mid-sentence, very happily.",
+   "“My Patients, Collected.” It is not a book.",
+   "“Left or Right? A Guess.”"
+  ]
+ },
+ "haken": {
+  "name": "The Hooks",
+  "zeilen": [
+   "They held ham. Now they hold hope. The ham lasted longer.",
+   "The bandages are washed weekly. Not every week."
+  ]
+ },
+ "glaeser": {
+  "name": "The Counter",
+  "zeilen": [
+   "Three jars: “Mine”, “Not Mine” and “Ask Him”.",
+   "Sawing, five gold. With a sharp saw, nine.",
+   "The tip jar is full of teeth. People gave what they had.",
+   "A bell: “Ring for Regret.”"
+  ]
+ },
+ "mosaik": {
+  "name": "Fresh Daily",
+  "zeilen": [
+   "Tiled in by the butcher. The doctor saw no reason to correct it.",
+   "It has never been more accurate."
+  ]
+ },
+ "pfeil": {
+  "name": "Down: Healing. Up: Rarely.",
+  "zeilen": [
+   "The arrow only points one way. So do the numbers.",
+   "Someone asked for the lift. There is a man with a rope."
+  ]
+ },
+ "treppe": {
+  "name": "The Stairs",
+  "zeilen": [
+   "Swept at the top. Nobody has ever asked who sweeps the bottom.",
+   "When the light goes out, count the shoes. Then count them again.",
+   "Mind the step. And the hand."
+  ]
+ },
+ "stuhl": {
+  "name": "The Chair",
+  "zeilen": [
+   "Sit. It’s the last decision you’ll make.",
+   "The curtain is for privacy. The handprint is for exit interviews.",
+   "Patients: eleven. Cured: he is still looking for the chalk."
+  ]
+ },
+ "aushang1": {
+  "name": "Buy One Amputation, Get One.",
+  "zeilen": [
+   "The offer applies whether you ask for it or not.",
+   "Matching pairs only."
+  ]
+ },
+ "aushang2": {
+  "name": "Second Opinion: Same Opinion.",
+  "zeilen": [
+   "He asks the hammer. The hammer agrees.",
+   "For a third opinion, please lie down."
+  ]
+ },
+ "null": {
+  "name": "Days Without Deaths: 0",
+  "zeilen": [
+   "The nought is brass now. Repainting it every morning was a waste of chalk.",
+   "There was once a one. It was upside down."
+  ]
+ },
+ "kreuz": {
+  "name": "The Green Cross",
+  "zeilen": [
+   "Hung over the old pig hook, so nobody has to change the nail.",
+   "Green, because the red paint keeps turning out not to be paint."
+  ]
+ },
+ "tuer": {
+  "name": "The Front Door",
+  "zeilen": [
+   "Knock. He does too.",
+   "The dents are from the inside.",
+   "It opens inwards. It has never needed to open outwards."
+  ]
+ },
+ "matte": {
+  "name": "Too Late",
+  "zeilen": [
+   "You are standing on your diagnosis.",
+   "Wipe your feet. Whoever’s feet they are."
+  ]
+ },
+ "rinne": {
+  "name": "The Gutter",
+  "zeilen": [
+   "Made of bone glue tins. He goes through a surprising amount of glue.",
+   "It drips. Best not to ask what, on a dry day."
+  ]
+ },
+ "beet": {
+  "name": "The Herb Garden",
+  "zeilen": [
+   "Sage, thyme and three saws. The saws are doing well.",
+   "He waters it with leftovers.",
+   "Planted in spring, harvested from patients in autumn."
+  ]
+ },
+ "kiste": {
+  "name": "Lost & Found: Left Hands",
+  "zeilen": [
+   "Right hands are kept in a different box. Nobody can open it.",
+   "Finders keepers. Losers, weepers. Mostly losers."
+  ]
+ },
+ "karre": {
+  "name": "The Delivery Cart",
+  "zeilen": [
+   "The sheet is still breathing. That is a problem for the morning.",
+   "One shoe sticks out. He says it was like that when he bought it."
+  ]
+ },
+ "bank": {
+  "name": "The Waiting Bench",
+  "zeilen": [
+   "Average wait: shorter than you think.",
+   "There is a dent. Many people sat here. None sat here twice."
+  ]
+ },
+ "fass": {
+  "name": "Leeches. Pre-owned.",
+  "zeilen": [
+   "Fully fed, one careful owner. He didn’t make it.",
+   "They are returned after use. The patients aren’t."
+  ]
+ },
+ "weiser": {
+  "name": "Exit: Feet First",
+  "zeilen": [
+   "The path round the back is very well trodden. In one direction.",
+   "The Gravedigger calls it the scenic route."
+  ]
+ }
+}
