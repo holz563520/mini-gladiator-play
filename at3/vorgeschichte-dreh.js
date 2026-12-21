@@ -15,9 +15,13 @@ const dunk=(c,k)=>0xff000000|((Math.imul(c&0xff00ff,k)>>>8)&0xff00ff)|(Math.imul
 function Puffer(){const P={w:0,h:0,c:null,z:null,cv:null,
  groesse(w,h){if(P.w===w&&P.h===h)return;P.w=w;P.h=h;P.cv=mk(w,h);P.g=P.cv.getContext('2d');P.im=P.g.createImageData(w,h);P.c=new Uint32Array(P.im.data.buffer);P.z=new Float32Array(w*h);},
  // Kamera: winkel um den Mann, hoehe, abstand, ziel (Höhe, auf die sie sieht), brenn (Brennweite in Bildhöhen), mitte (Lage des Ziels im Bild, 0 oben … 1 unten), seit (Versatz zur Seite)
- kamera(o){P.k=o;P.ca=Math.cos(o.winkel);P.sa=Math.sin(o.winkel);const n=Math.atan2(o.hoehe-o.ziel,o.abstand);P.cp=Math.cos(n);P.sp=Math.sin(n);P.f=o.brenn*(P.h>P.w?P.h:P.h*1.22);P.cx=P.w*(.5+(o.seit||0));P.cy=P.h*(o.mitte??.5);P.D=o.abstand;P.H=o.hoehe;},
+ kamera(o){P.k=o;P.ca=Math.cos(o.winkel);P.sa=Math.sin(o.winkel);const n=Math.atan2(o.hoehe-o.ziel,o.abstand);P.cp=Math.cos(n);P.sp=Math.sin(n);P.f=o.brenn*(P.h>P.w?P.h:P.h*1.22);P.cx=P.w*(.5+(o.seit||0));P.cy=P.h*(o.mitte??.5);P.D=o.abstand;P.H=o.hoehe;P.E=0;P.winkel=o.winkel;P.C=[P.sa*P.D,P.H,P.ca*P.D];},
+ // Freie Kamera (ab VB5-2): Standort x,y,z, Blickpunkt tx,ty,tz. E = seitlicher Versatz zum Ursprung
+ frei(o){P.k=o;const w=Math.atan2(o.x-o.tx,o.z-o.tz),n=Math.atan2(o.y-o.ty,Math.hypot(o.x-o.tx,o.z-o.tz));P.winkel=w;P.ca=Math.cos(w);P.sa=Math.sin(w);P.cp=Math.cos(n);P.sp=Math.sin(n);P.f=o.brenn*(P.h>P.w?P.h:P.h*1.22);P.cx=P.w*.5;P.cy=P.h*(o.mitte??.5);P.D=o.x*P.sa+o.z*P.ca;P.E=o.x*P.ca-o.z*P.sa;P.H=o.y;P.C=[o.x,o.y,o.z];},
+ // Dasselbe Bild, aber eine Figur steht bei x,y,z und ist um dreh gedreht: koerper.malen und mantel.malen bekommen diese Ansicht statt P
+ versetzt({x=0,y=0,z=0,dreh=0}){const q=Object.create(P),w=P.winkel-dreh;q.ca=Math.cos(w);q.sa=Math.sin(w);q.D=P.D-(x*P.sa+z*P.ca);q.E=P.E-(x*P.ca-z*P.sa);q.H=P.H-y;return q;},
  // Weltpunkt → Bild: [x,y,Tiefe]
- ort(x,y,z,o=[0,0,0]){const xr=x*P.ca-z*P.sa,zr=x*P.sa+z*P.ca,d=P.D-zr,v=y-P.H,Z=d*P.cp-v*P.sp;o[0]=P.cx+P.f*xr/Z;o[1]=P.cy-P.f*(v*P.cp+d*P.sp)/Z;o[2]=Z;return o;},
+ ort(x,y,z,o=[0,0,0]){const q=this,xr=x*q.ca-z*q.sa-q.E,zr=x*q.sa+z*q.ca,d=q.D-zr,v=y-q.H,Z=d*P.cp-v*P.sp;o[0]=P.cx+P.f*xr/Z;o[1]=P.cy-P.f*(v*P.cp+d*P.sp)/Z;o[2]=Z;return o;},
  fertig(g,x,y,w,h){P.g.putImageData(P.im,0,0);g.imageSmoothingEnabled=false;g.drawImage(P.cv,x,y,w,h);}};return P;}
 
 // ---------- Arena ringsum: Himmel, Ränge, Mauer als Rundbild, Boden als Draufsicht ----------
@@ -44,7 +48,7 @@ function arena({sonne=0,himmel=['#2b2140','#a4523a','#ffc37a'],voll=.9,saat=1}={
 const SN=300,SE=2;function Schatten(){return {fest:new Uint8Array(SN*SN),jetzt:new Uint8Array(SN*SN)};}
 function schattenPunkt(f,x,y,z,L,r=1){const k=y/L[1],i=Math.round((x-L[0]*k)/SE)+SN/2,j=Math.round((z-L[2]*k)/SE)+SN/2;for(let v=0;v<=r;v++)for(let u=0;u<=r;u++){const a=i+u,b=j+v;if(a>=0&&b>=0&&a<SN&&b<SN)f[b*SN+a]=1;}}
 // Hintergrund und Boden malen; o = {jubel 0–1, t, dunst, sicht: Helligkeit}
-function arenaMalen(P,A,o){const {w,h,c,z}=P,{px,bo,N,H0,H1,H2}=A,S=A.schatten,D=P.D,kamX=D*P.sa,kamZ=D*P.ca,L=o.licht,hell=o.sicht??1;z.fill(1e9);
+function arenaMalen(P,A,o){const fein=A.fein,nahB=A.nah,{w,h,c,z}=P,{px,bo,N,H0,H1,H2}=A,S=A.schatten,D=P.D,kamX=D*P.sa,kamZ=D*P.ca,L=o.licht,hell=o.sicht??1;z.fill(1e9);
  const zeile=new Float32Array(h),wand=new Int16Array(w),kante=new Int16Array(w);
  for(let sx=0;sx<w;sx++){const u=(sx+.5-P.cx)/P.f;// Blickstrahl waagerecht: Richtung (u, −1) in Kamerakoordinaten
   const dx=(u*P.ca-1*P.sa),dz=(-u*P.sa-1*P.ca),a=dx*dx+dz*dz,b=kamX*dx+kamZ*dz,s=(-b+Math.sqrt(b*b-a*(D*D-RW*RW)))/a,wx=kamX+dx*s,wz=kamZ+dz*s,th=Math.atan2(wx,wz),q=((th/TAU+1)%1)*RB|0;
@@ -56,7 +60,7 @@ function arenaMalen(P,A,o){const {w,h,c,z}=P,{px,bo,N,H0,H1,H2}=A,S=A.schatten,D
    else if((sx&1)&&sx)c[sy*w+sx]=c[sy*w+sx-1];else if((sy&1)&&sy)c[sy*w+sx]=c[(sy-1)*w+sx];// Himmel in Blöcken zu 2 × 2: ein Viertel der Rechnung
    else{const e=cl((Y-200)/420),g=cl(nah*(1.1-e)+.16*(1-e)),n=((sx^sy)&2)*.01;let r1=mix(H1[0],H0[0],e),g1=mix(H1[1],H0[1],e),b1=mix(H1[2],H0[2],e);const k=cl(g+n)*(1-.35*e);r1=mix(r1,H2[0],k);g1=mix(g1,H2[1],k);b1=mix(b1,H2[2],k);const sd=Math.hypot(dS*RW,(Y-305)*.92);if(sd<34){r1=255;g1=246;b1=214;}else if(sd<150){const q2=(1-(sd-34)/116)**2*.75;r1=mix(r1,255,q2);g1=mix(g1,214,q2);b1=mix(b1,140,q2);}c[sy*w+sx]=pack(r1*hell|0,g1*hell|0,b1*hell|0);}}}
  for(let sy=0;sy<h;sy++){const vy=(P.cy-sy-.5)/P.f,dY=vy*P.cp-P.sp;if(dY>=-1e-4)continue;const s=-P.H/dY,dd=(P.cp+vy*P.sp)*s,tief=s,x0=kamX-P.sa*dd,z0=kamZ-P.ca*dd,k=s/P.f,ax=P.ca*k,az=-P.sa*k,weit=cl((s-160)/520),kh=Math.min(256,mix(1,.7,weit)*hell*256|0),kd=kh*.52|0;
-  let X=x0+(.5-P.cx)*ax,Z=z0+(.5-P.cx)*az;for(let sx=0;sx<w;sx++,X+=ax,Z+=az){if(sy<=wand[sx]||X*X+Z*Z>RW*RW)continue;const i=(X+N/2)|0,j=(Z+N/2)|0,q=sy*w+sx;let col=i>=0&&j>=0&&i<N&&j<N?bo[j*N+i]:0xff426f9f,k2=kh;
+  let X=x0+(.5-P.cx)*ax,Z=z0+(.5-P.cx)*az;for(let sx=0;sx<w;sx++,X+=ax,Z+=az){if(sy<=wand[sx]||X*X+Z*Z>RW*RW)continue;const i=(X+N/2)|0,j=(Z+N/2)|0,q=sy*w+sx;let col=i>=0&&j>=0&&i<N&&j<N?bo[j*N+i]:0xff426f9f,k2=kh;if(fein&&k<fein.ab){const e=X/fein.m,o=Z/fein.m,kn=((sx*3+sy*5)&7)/8;col=k*(.75+kn*.5)<fein.ab*.22?fein.d2[(((Z/fein.n)&255)<<8)+((X/fein.n)&255)]:k*(.75+kn*.5)<fein.ab?fein.d1[((o&255)<<8)+(e&255)]:col;}if(nahB)k2=nahB(X,Z,k2);
    if(S){const a=(X*.5+SN/2+.5)|0,b=(Z*.5+SN/2+.5)|0;if(a>=0&&b>=0&&a<SN&&b<SN&&(S.fest[b*SN+a]||S.jetzt[b*SN+a]))k2=kd;}
    c[q]=dunk(col,k2);z[q]=tief*1.02+1.5;}}}
 
@@ -66,22 +70,25 @@ const EBENEN=['legs','torso','head','armL','armR','shield','weapon','grip'];
 const ZU={armLF:'armL',wound:null,drop:null,arrow:null};// Untergruppen gehören zur umgebenden Ebene
 // Rundung eines Glieds als Tafel über |u| (0 Mitte … 1 Rand): Tiefe und Richtung der Oberfläche
 const RUND=new Map(),rund=pw=>{let t=RUND.get(pw);if(!t){t=[0,1,2].map(()=>new Float32Array(257));for(let i=0;i<=256;i++){const u=i/256,z=Math.pow(Math.max(0,1-Math.pow(u,pw)),1/pw);t[0][i]=z;t[1][i]=Math.pow(u,pw-1);t[2][i]=Math.pow(z,pw-1);}RUND.set(pw,t);}return t;};
+// Nackte Haut: die gemalten Umrisslinien von 1.0 (dunkles Grün) würden rundum als Striche auf dem Körper stehen. Sie bekommen die Farbe des nächsten gemalten Punkts daneben
+const umriss=c=>{const r=c&255,g=c>>8&255,b=c>>16&255;return r<62&&g>=r+3&&g<78&&b<72;};
+function hautSauber(t,schatt,haut,glied,brust){const hr=haut&255,hg=haut>>8&255,hb=haut>>16&255;if(glied)for(let k=0;k<t.length;k++){const c=t[k];if((c>>>24)>43&&(glied<1||(OY-(k/CW|0))/TS<27||Math.abs((c&255)-102)+Math.abs((c>>8&255)-87)+Math.abs((c>>16&255)-72)>34))t[k]=mal(haut,glied,glied,glied);}/* der Lendenschurz (#665748) bleibt *//* Arme und Beine: alle gemalten Hauttöne werden einer */if(brust)for(let k=0;k<t.length;k++){const c=t[k];if((c>>>24)>43&&(c&255)<hr*.66&&Math.abs((c&255)-102)+Math.abs((c>>8&255)-87)+Math.abs((c>>16&255)-72)>24)t[k]=haut;}if(schatt)for(let k=0;k<t.length;k++)if((t[k]|0xff000000)===schatt)t[k]=haut;/* der ferne Arm und das ferne Bein sind in 1.0 dunkler gemalt; hier macht das Licht die Schatten */const a=t.slice(),um=c=>{if(umriss(c))return true;if((c&0xffffff)===0x485766)return false;/* Lendenschurz */const q=((c&255)-41)/(hr-41);return q>0&&q<.85&&Math.abs((c>>8&255)-51-q*(hg-51))<9&&Math.abs((c>>16&255)-45-q*(hb-45))<9;};/* auch die halb verwischten Ränder der Linie */for(let k=0;k<t.length;k++){if((a[k]>>>24)<44||!um(a[k]))continue;let f=0;for(let d=1;d<9&&!f;d++)for(const o of [d,-d,d*CW,-d*CW]){const e=a[k+o];if(e!==undefined&&(e>>>24)>200&&!um(e)){f=e;break;}}if(f)t[k]=f;}}
 const dunkel=c=>(c&255)+(c>>8&255)+(c>>16&255)<190;
-function koerper(g,a){g={...g,fame:0};/* ohne den flachen Mantel, der kommt als Tuch */const quelle=a;a={...a,g,x:0,y:0};
+function koerper(g,a,{nackt=false,rest=false}={}){g={...g,fame:0};/* ohne den flachen Mantel, der kommt als Tuch */const quelle=a;a={...a,g,x:0,y:0};
  // Jede Ebene malt in ihre eigene Kachel eines hohen Bilds (Kachel 0 = Schatten und Übriges, wird nicht gebraucht): ein einziges Auslesen je Ansicht
  const KN=EBENEN.length+1,cv=mk(CW,CH*KN,{willReadFrequently:true}),x=cv.getContext('2d',{willReadFrequently:true}),BILD=[[],[]],LEER=new Uint32Array(CW*CH);
- let ort0=null;const K={a,g,n:0,punkte:0};
+ const haut=packHex(g.appearance.skin),schatt=packHex(g.appearance.shade);let ort0=null;const K={a,g,n:0,punkte:0};
  function abnehmen(s,winkel){const stapel=[0],da=new Set(),hin=(v,n)=>{if(v===n)return;const m=x.getTransform();x.setTransform(m.a,m.b,m.c,m.d,m.e,m.f+(n-v)*CH);},tap=M.layerTap,deko=M.figureDecor;
   M.layerTap=n=>{const v=stapel[stapel.length-1];if(n){const z=n in ZU?ZU[n]:n,i=z?EBENEN.indexOf(z)+1:v;stapel.push(i||v);if(i)da.add(i);hin(v,i||v);}else if(stapel.length>1){stapel.pop();hin(v,stapel[stapel.length-1]);}};
   M.figureDecor=(b,p)=>{if(p.layer==='front'&&s===0){const m=p.ctx.getTransform(),q=v=>v&&{x:(m.a*v.x+m.c*v.y+m.e-OX)/TS,y:(OY-(m.b*v.x+m.d*v.y+m.f))/TS};ort0={kopf:q(p.head),brust:q(p.chest),sl:q(p.shoulders.l),sr:q(p.shoulders.r),hr:q(p.mainHand),hl:q(p.offHand)};}};
   try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,CW,CH*KN);x.imageSmoothingEnabled=false;VG.figur(x,Object.assign(a,{a:winkel}),OX,OY,TS);}finally{M.layerTap=tap;M.figureDecor=deko;x.setTransform(1,0,0,1,0,0);}
-  BILD[s]=EBENEN.map((_,i)=>da.has(i+1)?new Uint32Array(x.getImageData(0,(i+1)*CH,CW,CH).data.buffer):null);}
+  BILD[s]=EBENEN.map((_,i)=>da.has(i+1)?new Uint32Array(x.getImageData(0,(i+1)*CH,CW,CH).data.buffer):null);if(rest){const q=new Uint32Array(x.getImageData(0,0,CW,CH).data.buffer),kopf=BILD[s][2],wa=BILD[s][6]||(BILD[s][6]=new Uint32Array(CW*CH));for(let k=0;k<q.length;k++)if((q[k]>>>24)>200){const y=(OY-(k/CW|0))/TS;if(y>61)kopf[k]=q[k];else if(y>14)wa[k]=q[k];}}if(nackt)BILD[s].forEach((t,i)=>{if(t)hautSauber(t,i===2?0:schatt,haut,a.unarmored?i===0?1:i===3||i===4?.93:0:0,a.unarmored&&s===0&&i===1);});}
  // Punkte: je Ebene und halber Einheit Höhe die zusammenhängenden Stücke; jedes Stück ist ein Zylinder
- let Px=new Float32Array(9e4),Py=new Float32Array(9e4),Pz=new Float32Array(9e4),Nx=new Float32Array(9e4),Nz=new Float32Array(9e4),Pc=new Uint32Array(9e4),Pq=new Uint8Array(9e4);
+ const von=new Int32Array(EBENEN.length+1);let Px=new Float32Array(9e4),Py=new Float32Array(9e4),Pz=new Float32Array(9e4),Nx=new Float32Array(9e4),Nz=new Float32Array(9e4),Pc=new Uint32Array(9e4),Pq=new Uint8Array(9e4);
  // winkel = Kamera: dann wird je Aufruf nur die Seite neu gemalt, die man gerade sieht, die andere jedes vierte Mal; von der Seite immer beide
- K.fassen=winkel=>{Object.assign(a,quelle,{g,x:0,y:0});K.n++;const h=winkel==null||!BILD[1].length||Math.abs(Math.cos(winkel))<.5?-1:Math.cos(winkel)>=0?0:1,wer=h<0?-1:K.n%4===0?1-h:h;if(wer!==1)abnehmen(0,0);if(wer!==0)abnehmen(1,-Math.PI/4);const O=ort0,zh=9.5*(1-sm((O.hr.y-O.sr.y-2)/18));let n=0;// zh: wie weit die Waffenhand vor dem Körper ist; hoch erhoben ist sie daneben
+ K.fassen=winkel=>{Object.assign(a,quelle,{g,x:0,y:0});K.n++;const h=winkel==null||!BILD[1].length||Math.abs(Math.cos(winkel))<.5?-1:Math.cos(winkel)>=0?0:1,wer=h<0?-1:K.n%4===0?1-h:h;if(wer!==1)abnehmen(0,0);if(wer!==0)abnehmen(1,-Math.PI/4);const O=ort0,zh=9.5*(1-sm((O.hr.y-O.sr.y-2)/18));let n=0;von.fill(0);// zh: wie weit die Waffenhand vor dem Körper ist; hoch erhoben ist sie daneben
 
-  for(let li=0;li<EBENEN.length;li++){const name=EBENEN[li],df=BILD[0][li]||BILD[1][li],db=BILD[1][li]||df;if(!df)continue;const arm=name==='armR'?[O.sr,O.hr,zh]:name==='armL'?[O.sl,O.hl,O.hl.x>O.brust.x-4?8:-2]:null,wf=name==='weapon'||name==='grip';
+  for(let li=0;li<EBENEN.length;li++){von[li]=n;von[li+1]=n;const name=EBENEN[li],df=BILD[0][li]||BILD[1][li],db=BILD[1][li]||df;if(!df)continue;const arm=name==='armR'?[O.sr,O.hr,zh]:name==='armL'?[O.sl,O.hl,O.hl.x>O.brust.x-4?8:-2]:null,wf=name==='weapon'||name==='grip';
    for(let r=0;r<CH;r++){const o=r*CW,y=(OY-r-.5)/TS;let i=0;while(i<CW){while(i<CW&&(df[o+i]>>>24)<44)i++;if(i>=CW)break;const i0=i;while(i<CW&&(df[o+i]>>>24)>=44)i++;const i1=i,hw=(i1-i0)/2/TS,cx=((i0+i1)/2-OX)/TS;
      let hd,cz=0,eck=1;// halbe Tiefe, Mitte, eckig (kleiner = kastiger)
      if(name==='legs'){hd=y<5?Math.min(hw*.8,5):Math.min(hw,5.2);}
@@ -92,7 +99,7 @@ function koerper(g,a){g={...g,fame:0};/* ohne den flachen Mantel, der kommt als 
      else{hd=Math.min(hw,4.4);}
      // Vorder- und Rückseite Spalte für Spalte, dazwischen an steilen Stellen die Seitenwand aufgefüllt: keine Löcher, keine Streifen
      const TF=rund(2/eck),mitte=(i0+i1)/2,halb=(i1-i0)/2;
-     for(let s=0;s<2;s++){const t=s?db:df,vz=s?-1:1;let zv=0;for(let ti=i0;ti<=i1;ti++){const letzte=ti===i1,u=letzte?1:(ti+.5-mitte)/halb,ui=Math.min(256,Math.abs(u)*256|0),z0=letzte?0:hd*TF[0][ui],q=letzte?ti-1:ti;let col=t[o+q];if(!wf&&hw>3&&dunkel(col)&&(ti<i0+2||ti>=i1-2)){const e=t[o+(ti<i0+2?i0+3:i1-4)];if(!dunkel(e)&&(e>>>24)>=44)col=e;}// die gemalte Umrisslinie gehört nur ins flache Bild
+     for(let s=0;s<2;s++){const t=s?db:df,vz=s?-1:1;let zv=0;for(let ti=i0;ti<=i1;ti++){const letzte=ti===i1,u=letzte?1:(ti+.5-mitte)/halb,ui=Math.min(256,Math.abs(u)*256|0),z0=letzte?0:hd*TF[0][ui],q=letzte?ti-1:ti;let col=t[o+(nackt&&name!=='head'&&Math.abs(u)>.5?cl(Math.round(mitte+halb*.5*(u<0?-1:1)-.5),i0,i1-1):q)];if(!wf&&hw>3&&dunkel(col)&&(ti<i0+2||ti>=i1-2)){const e=t[o+(ti<i0+2?i0+3:i1-4)];if(!dunkel(e)&&(e>>>24)>=44)col=e;}// die gemalte Umrisslinie gehört nur ins flache Bild
        if((col>>>24)<44){// Rückbild ist hier schmaler: nächster gemalter Punkt derselben Zeile, sonst Vorderseite
         let g2=0;for(let k=1;k<14;k++){const e=(t[o+q-k]>>>24)>=44?t[o+q-k]:(t[o+q+k]>>>24)>=44?t[o+q+k]:0;if(e&&(!g2||dunkel(g2)))g2=e;if(g2&&!dunkel(g2)||g2&&k>6)break;}col=g2||df[o+q];}
        const schr=Math.max(1,Math.ceil(Math.abs(z0-zv)*TS));let nx=(u<0?-1:1)*TF[1][ui]/Math.max(hw,.5),nz=letzte?0:TF[2][ui]/hd;const nl=Math.sqrt(nx*nx+nz*nz)||1;nx/=nl;nz/=nl;
@@ -101,11 +108,11 @@ function koerper(g,a){g={...g,fame:0};/* ohne den flachen Mantel, der kommt als 
         if(wf){const d=X-O.hr.x;X=O.hr.x+d*.8;Z+=d*.55;}// die Waffe zeigt nach vorn, nicht nur zur Seite
         Px[n]=X;Py[n]=y;Pz[n]=Z;Nx[n]=nx;Nz[n]=nz*vz;Pc[n]=col|0xff000000;Pq[n]=wf?1:0;if(++n>=9e4)n--;}
        zv=z0;}}}}}
-  K.punkte=n;K.ort=O;return K;};
- K.schatten=(f,L)=>{for(let i=0;i<K.punkte;i+=3)schattenPunkt(f,Px[i],Py[i],Pz[i],L);};
+  von[EBENEN.length]=n;K.punkte=n;K.ort=O;return K;};
+ K.von=von;K.schatten=(f,L)=>{for(let i=0;i<K.punkte;i+=3)schattenPunkt(f,Px[i],Py[i],Pz[i],L);};
  // L = Richtung zur Sonne, o.grund Grundlicht [r,g,b], o.sonne Sonnenlicht [r,g,b], o.saum Farbe des Rands im Gegenlicht
- K.malen=(P,o)=>{const {w,h,c,z}=P,L=o.licht,G0=o.grund,S0=o.sonneLicht,ca=P.ca,sa=P.sa,cp=P.cp,sp=P.sp,f=P.f,D=P.D,H=P.H,cx=P.cx,cy=P.cy,atm=o.atem||0,gegen=cl(-(L[0]*sa+L[2]*ca)*1.1),sr=o.saum[0],sg=o.saum[1],sb=o.saum[2];
-  for(let i=0;i<K.punkte;i++){const nx=Nx[i],nz=Nz[i],nv=nx*sa+nz*ca,glanz=Pq[i];if(nv<-.12&&!glanz)continue;const y=Py[i],at=y<=34||y>=66?0:1-Math.abs(y-50)/16,br=1+atm*.02*at,x=Px[i]*br,zz=Pz[i]*(1+atm*.05*at),y2=y+atm*.35*(y<30?0:y>50?1:(y-30)*.05),xr=x*ca-zz*sa,d=D-(x*sa+zz*ca),v=y2-H,Z=d*cp-v*sp;if(Z<4)continue;const q=f/Z,px=cx+xr*q,py=cy-(v*cp+d*sp)*q,g=Math.ceil(q*1.3/TS);let X=(px-g*.5+.5)|0,Y=(py-g*.5+.5)|0;if(X<0||Y<0||X+g>w||Y+g>h)continue;
+ K.malen=(P,o)=>{const E=P.E||0,ohne=o.ohne?EBENEN.indexOf(o.ohne):-1,a0=ohne<0?-1:von[ohne],a1=ohne<0?-1:von[ohne+1],{w,h,c,z}=P,L=o.licht,G0=o.grund,S0=o.sonneLicht,ca=P.ca,sa=P.sa,cp=P.cp,sp=P.sp,f=P.f,D=P.D,H=P.H,cx=P.cx,cy=P.cy,atm=o.atem||0,gegen=cl(-(L[0]*sa+L[2]*ca)*1.1),sr=o.saum[0],sg=o.saum[1],sb=o.saum[2];
+  for(let i=0;i<K.punkte;i++){if(i===a0){i=a1-1;continue;}const nx=Nx[i],nz=Nz[i],nv=nx*sa+nz*ca,glanz=Pq[i];if(nv<-.12&&!glanz)continue;const y=Py[i],at=y<=34||y>=66?0:1-Math.abs(y-50)/16,br=1+atm*.02*at,x=Px[i]*br,zz=Pz[i]*(1+atm*.05*at),y2=y+atm*.35*(y<30?0:y>50?1:(y-30)*.05),xr=x*ca-zz*sa-E,d=D-(x*sa+zz*ca),v=y2-H,Z=d*cp-v*sp;if(Z<4)continue;const q=f/Z,px=cx+xr*q,py=cy-(v*cp+d*sp)*q,g=Math.ceil(q*1.3/TS);let X=(px-g*.5+.5)|0,Y=(py-g*.5+.5)|0;if(X<0||Y<0||X+g>w||Y+g>h)continue;
    const lam=nx*L[0]+nz*L[2]+.18,l=lam>0?(lam>.8?1:lam*1.25):0;let col=mal(Pc[i],G0[0]+S0[0]*l,G0[1]+S0[1]*l,G0[2]+S0[2]*l);
    const ra=nv<.42&&lam>.02&&gegen>0?gegen*(1-nv/.42):0;if(ra>.35){const k=Math.min(.9,ra);col=pack(mix(col&255,sr,k)|0,mix(col>>8&255,sg,k)|0,mix(col>>16&255,sb,k)|0);}
    for(let b=0;b<g;b++){let j=(Y+b)*w+X;for(let a2=0;a2<g;a2++,j++)if(Z<z[j]){z[j]=Z;c[j]=col;}}}};
@@ -133,7 +140,7 @@ function mantel(stufe,{laenge=0}={}){const m=M.mantles[stufe-1],LG=laenge||(m.le
  W.malen=(P,o)=>{const {w,h,c,z:ZB}=P,L=o.licht,G0=o.grund,S0=o.sonneLicht;for(let k=0;k<n;k++){P.ort(x[k],y[k],z[k],T0);sx[k]=T0[0];sy[k]=T0[1];sz[k]=T0[2];}
   // Licht je Knoten aus der Stoffrichtung; von hinten scheint die Sonne durch
   for(let j=0;j<TNY;j++)for(let i=0;i<TNX;i++){const a=I(Math.max(0,i-1),j),b=I(Math.min(TNX-1,i+1),j),d=I(i,Math.max(0,j-1)),e=I(i,Math.min(TNY-1,j+1)),ux=x[b]-x[a],uy=y[b]-y[a],uz=z[b]-z[a],vx=x[e]-x[d],vy=y[e]-y[d],vz=z[e]-z[d];let qx=uy*vz-uz*vy,qy=uz*vx-ux*vz,qz=ux*vy-uy*vx;const l=Math.hypot(qx,qy,qz)||1;nl[I(i,j)]=(qx*L[0]+qy*L[1]+qz*L[2])/l;}
-  const kx=P.sa*P.D,kz=P.ca*P.D;
+  const kx=P.sa*P.D+P.ca*(P.E||0),kz=P.ca*P.D-P.sa*(P.E||0);
   const drei=(a,b,d,ua,va,ub,vb,ud,vd)=>{const x0=sx[a],y0=sy[a],x1=sx[b],y1=sy[b],x2=sx[d],y2=sy[d],ar=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(ar)<.01||sz[a]<4||sz[b]<4||sz[d]<4)return;
    // welche Seite sieht die Kamera? Innenseite ist dunkler Stoff ohne Muster
    const ux=x[b]-x[a],uy=y[b]-y[a],uz=z[b]-z[a],vx=x[d]-x[a],vy=y[d]-y[a],vz=z[d]-z[a],qx=uy*vz-uz*vy,qy=uz*vx-ux*vz,qz=ux*vy-uy*vx,aussen=qx*(kx-x[a])+qy*(P.H-y[a])+qz*(kz-z[a])<0;

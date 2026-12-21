@@ -8,8 +8,8 @@
 // Nachricht an die Seite: {vg:1, art:'bereit'|'lanista'|'ende'|'fehler', wahl?}. Nur für Tests: ?vgtest=1 (Uhr von Hand, VG.stelle(sek)). ?seq=probe, ?seq=bewegung und ?seq=2…10 springen direkt hinein.
 (()=>{
 // ---------- Reihenfolge ----------
-const DA=[];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'fbbf5bc1',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const DA=['02'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'65325dda',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -26,6 +26,9 @@ const cache=new Map();window.MGSave={get:k=>cache.has(k)?cache.get(k):null,set(k
 const rAF=window.requestAnimationFrame.bind(window);let fremd=[],figUhr=1000;
 window.requestAnimationFrame=f=>{fremd.push(f);return fremd.length;};
 function figurenUhr(dt){figUhr+=dt*1000;const q=fremd;fremd=[];for(const f of q)try{f(figUhr);}catch(e){console.warn('Forty Silver clock:',e);}}
+
+// kampfsound.js sucht seinen Hintergrundkern neben der Seite; hier liegt er eine Ebene höher
+if(window.Worker){const W0=window.Worker;window.Worker=function(u,o){return new W0(/^kampfsound-worker\.js/.test(u)?'../'+u:u,o);};window.Worker.prototype=W0.prototype;}
 
 // ---------- Rechnen ----------
 const TAU=Math.PI*2,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,sm=v=>{v=cl(v);return v*v*(3-2*v);},mix=(a,b,k)=>a+(b-a)*k,rampe=(t,a,b)=>cl((t-a)/(b-a)),hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -102,9 +105,10 @@ const flach=(g=G)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalComposit
 function ton2(farbe,a,art='source-over'){if(a<=0)return;flach();G.globalCompositeOperation=art;G.globalAlpha=a;F(G,0,0,B.W,B.H,farbe);flach();}
 // Licht je Sequenz: mal = Grundfarbe über allem, schein = [x,y,Reichweite,Farbe,Stärke] in Anteilen des Bilds, rand = dunkle Ecken. Werte sind Vorschläge für die späteren Schritte
 const LICHT={mittag:{mal:'#fff0cf',schein:[.5,-.1,1,'#ffe6a8',.35],rand:.45},grau:{mal:'#a9b4c4',schein:[.5,0,1,'#cfd8e6',.12],rand:.75},gold:{mal:'#ffd7a0',schein:[.8,.2,1,'#ffb45a',.4],rand:.6},fackel:{mal:'#6d5a78',schein:[.5,.6,.55,'#ff9a45',.5],rand:.95},grell:{mal:'#fff6e2',schein:[.5,-.2,1.2,'#fff2cc',.45],rand:.35},regen:{mal:'#7f8ea4',schein:[.85,.15,.6,'#ffae6a',.22],rand:.85},kerze:{mal:'#c08a5c',schein:[.3,.6,.6,'#ffac50',.35],rand:1},brennend:{mal:'#ffc489',schein:[.5,.1,1,'#ff8f3c',.45],rand:.6},abend:{mal:'#e08a5a',schein:[.5,.4,.9,'#ff7a3a',.45],rand:.8},kalt:{mal:'#b8c6da',schein:[.2,0,1,'#dce8f6',.2],rand:.5}};
-let randBild=null;
+let randBild=null,randPixel=null;
 function licht(l){l=typeof l==='string'?LICHT[l]:l;flach();const {W,H}=B;if(l.mal){G.globalCompositeOperation='multiply';F(G,0,0,W,H,l.mal);}if(l.schein){const [x,y,r,c,a]=l.schein,q=G.createRadialGradient(x*W,y*H,2,x*W,y*H,r*Math.max(W,H));q.addColorStop(0,c);q.addColorStop(1,'#000');G.globalCompositeOperation='screen';G.globalAlpha=a;G.fillStyle=q;G.fillRect(0,0,W,H);}flach();rand(l.rand??.7);}
-function rand(a=.7,balken=true){flach();const {W,H}=B;if(a>0){if(!randBild||randBild.fuer!==W+'x'+H){randBild=mk(W/4,H/4);randBild.fuer=W+'x'+H;const g=randBild.getContext('2d'),w=W/4,h=H/4,q=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.45,w/2,h/2,Math.max(w,h)*.72);q.addColorStop(0,'#0b070600');q.addColorStop(1,'#0b0706');g.fillStyle=q;g.fillRect(0,0,w,h);}G.globalAlpha=a;G.imageSmoothingEnabled=true;G.drawImage(randBild,0,0,W,H);flach();}if(balken){const b=Math.round(H*(H>W?.055:.04));F(G,0,0,W,b,'#0b0706');F(G,0,H-b,W,b,'#0b0706');}}
+// pixel = Punkte des kleinen Bilds in der Breite: dann dunkeln die Ecken in gerasterten Stufen ab statt als weicher Verlauf (Wunsch Thomas: alles Pixelgrafik)
+function rand(a=.7,balken=true,pixel=0){if(pixel){flach();const {W,H}=B,w=pixel,h=Math.round(pixel*H/W);if(!randPixel||randPixel.fuer!==w+'x'+h){randPixel=mk(w,h);randPixel.fuer=w+'x'+h;const g=randPixel.getContext('2d'),im=g.createImageData(w,h),d=new Uint32Array(im.data.buffer),r0=Math.min(w,h)*.45,r1=Math.max(w,h)*.72,BA=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=cl((Math.hypot(x-w/2,y-h/2)-r0)/(r1-r0)),n=Math.floor(u*6+BA[(y&3)*4+(x&3)]/16)/6;d[y*w+x]=(Math.round(Math.min(1,n)*255)<<24|0x06070b)>>>0;}g.putImageData(im,0,0);}G.globalAlpha=a;G.drawImage(randPixel,0,0,W,H);flach();a=0;}flach();const {W,H}=B;if(a>0){if(!randBild||randBild.fuer!==W+'x'+H){randBild=mk(W/4,H/4);randBild.fuer=W+'x'+H;const g=randBild.getContext('2d'),w=W/4,h=H/4,q=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.45,w/2,h/2,Math.max(w,h)*.72);q.addColorStop(0,'#0b070600');q.addColorStop(1,'#0b0706');g.fillStyle=q;g.fillRect(0,0,w,h);}G.globalAlpha=a;G.imageSmoothingEnabled=true;G.drawImage(randBild,0,0,W,H);flach();}if(balken){const b=Math.round(H*(H>W?.055:.04));F(G,0,0,W,b,'#0b0706');F(G,0,H-b,W,b,'#0b0706');}}
 
 // ---------- Figuren ----------
 // Maßstab k = 1: ein Mann ist rund 90 Einheiten hoch (wie in grom-intro.js)
@@ -128,7 +132,7 @@ const VG=window.VG={T:()=>T,TEST,RUHIG,SEQ,TAU,cl,sm,mix,rampe,hsh,R,rnd,mk,F,rg
 function schritt(dt){// true = Film läuft weiter
  T+=dt;while(!lage||T-lage.t0>=lage.s.szenen[lage.i].dauer-1e-9){let s,i,t0;if(!lage){s=SEQS[PLAN[0]];i=0;t0=T-dt;}else{t0=lage.t0+lage.s.szenen[lage.i].dauer;if(lage.i+1<lage.s.szenen.length){s=lage.s;i=lage.i+1;}else{s=SEQS[PLAN[lage.p+1]];i=0;if(!s)return false;}}
   const p=lage?(i?lage.p:lage.p+1):0,neu=!lage||lage.s!==s;if(neu&&!s.fertig){if(TEST)throw new Error('sequence not built '+s.id);T-=dt;return true;}/* Sequenz noch nicht fertig geladen: das Bild wartet */
-  lage={s,i,t0,p};EV={};zl=1;if(neu){vorladen(p+1);if(s.lied!=null)liedStart(s.lied);}s.szenen[i].an?.();}
+  lage={s,i,t0,p};EV={};zl=1;if(neu){vorladen(p+1);if(s.lied!=null&&!(liedLage&&Math.abs(liedOrt()-s.lied)<.25))liedStart(s.lied);/* läuft das Lied an dieser Stelle schon, spielt es einfach weiter */}s.szenen[i].an?.();}
  const z=lage.s.szenen[lage.i],d=dt*zl*(z.tempo||1);figurenUhr(d);z.schritt?.((T-lage.t0)*(z.tempo||1),d);liedSchritt();B.wackel*=Math.exp(-dt*5);if(B.wackel<.02)B.wackel=0;B.blitz=Math.max(0,B.blitz-dt*5);if(textUhr&&T>textUhr)textWeg();return true;}
 function malen(){if(!lage)return;const z=lage.s.szenen[lage.i],t=(T-lage.t0)*(z.tempo||1);flach();z.malen(t);if(B.blitz>0)ton2('#fff2d8',B.blitz*.85);const ein=z.ein??0,ab=z.ab??0;if(ein)ton2('#0b0706',1-sm(t/ein));if(ab)ton2('#0b0706',sm((t-z.len+ab)/ab));}
 let letzt=0,langsam=0,bilder=0;
@@ -152,7 +156,9 @@ const geladen=new Map(),skript=(u,danach)=>{if(!geladen.has(u))geladen.set(u,new
 VG.skript=skript;const luft=VG.luft=()=>new Promise(o=>setTimeout(o,0));
 const DATEI={jung:'lanistawahl.js',bewegung:'vorgeschichte-probe.js'};
 // Sequenz i samt 1.0-Teilen laden und ihre Bilder vorbereiten (während die vorige läuft)
-async function vorladen(i){const id=PLAN[i];if(!id)return;await skript(DATEI[id]||'vorgeschichte-'+id+'.js');const s=SEQS[id];if(!s)throw new Error('sequence '+id);if(s.fertig)return;return s.baut??=(async()=>{for(const f of s.laden||[])await skript(f.includes('/')||f.endsWith('.js')?f:'../'+f+'.js');await luft();await s.bauen?.();if(AC)for(const k of s.klang||[])try{window.KampfSound.buffer(AC,k,{sync:true,max:1});await luft();}catch(e){}saetzeVor(s.saetze);s.fertig=true;})().catch(fehler);}
+async function vorladen(i){const id=PLAN[i];if(!id)return;await skript(DATEI[id]||'vorgeschichte-'+id+'.js');const s=SEQS[id];if(!s)throw new Error('sequence '+id);if(s.fertig)return;return s.baut??=(async()=>{for(const f of s.laden||[])await skript(f.includes('/')||f.endsWith('.js')?f:'../'+f+'.js');await luft();await s.bauen?.();if(AC)for(const k of s.klang||[])try{/* im Hintergrundkern rechnen: Publikum und Jubel hielten sonst die Verjüngung auf dem Handy bis zu zwei Sekunden an */const w=window.KampfSound.prefill(AC,k,{max:1});if(!w||!await w)window.KampfSound.buffer(AC,k,{sync:true,max:1});await luft();}catch(e){}saetzeVor(s.saetze);s.fertig=true;})().catch(fehler);}
+// Während der Auswahl schon die erste Sequenz holen und alles vorbereiten, was nicht vom gewählten Mann abhängt (vorab)
+async function vorab(){const id=DA[0];if(!id||PLAN.length)return;try{await skript('vorgeschichte-'+id+'.js');const s=SEQS[id];for(const f of s.laden||[])await skript(f.includes('/')||f.endsWith('.js')?f:'../'+f+'.js');await luft();await s.vorab?.();}catch(e){console.warn('Forty Silver preload:',e);}}
 // Nur Tests: mit festen Schritten bis zur Sekunde sek vorrechnen und das Bild malen (Zeit läuft nur vorwärts)
 VG.stelle=(sek,bild=true)=>{let ok=true;while(ok&&T<sek-1e-6)ok=schritt(Math.min(1/60,sek-T));if(bild&&ok)malen();return VG.lauf();};VG.malen=malen;
 VG.ganz=async ids=>{await VG.start(ids);for(let i=1;i<ids.length;i++)await vorladen(i);return PLAN.reduce((a,id)=>a+SEQS[id].dauer,0);};
@@ -161,6 +167,6 @@ VG.ganz=async ids=>{await VG.start(ids);for(let i=1;i<ids.length;i++)await vorla
  await skript('lanistawahl.js');messen();try{await document.fonts.load('25px "AT3 Text"');}catch(e){}
  (async()=>{try{if(TEST)return;await skript('stimme.js');while(!AC&&!aus)await new Promise(o=>setTimeout(o,400));if(ton&&!aus)AT3STIMME.ein(ACF);}catch(e){console.warn('Forty Silver voice:',e);}})();
  VG.ladeMs=performance.now()-a;balken(1);const weg=()=>{$('vgLaden').style.opacity=0;setTimeout(()=>{$('vgLaden').style.display='none';},420);};
- if(SEQ){VG.wahl.vorgabe();const id=/^\d$/.test(SEQ)?'0'+SEQ:SEQ,ab=DA.indexOf(id);if(!TEST)await VG.start(ab>=0?DA.slice(ab):[id]);}else if(!TEST)VG.wahl.zeigen();
+ if(SEQ){VG.wahl.vorgabe();const id=/^\d$/.test(SEQ)?'0'+SEQ:SEQ,ab=DA.indexOf(id);if(!TEST)await VG.start(ab>=0?DA.slice(ab):[id]);}else if(!TEST){VG.wahl.zeigen();setTimeout(vorab,900);}
  weg();VG.bereit=true;melde('bereit');if(!TEST)rAF(z=>{letzt=z;schleife(z);});})().catch(fehler);
 })();
