@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0706"><meta name="robots" content="noindex">
+<title>ARENA THEORY 3 · Forty Silver</title>
+<!-- WAS DIE DATEI TUT: Rahmen für die Auswahl des Lanista und seine Vorgeschichte „Forty Silver“ (INTRO_FAHRPLAN.md, VB5). Ablauf, Uhr, Ton: vorgeschichte.js. Auswahl: lanistawahl.js. Adresse ?seq=5 beginnt ab einer Sequenz. -->
+<style>
+@font-face{font-family:"AT3 Text";src:url(fonts/at3-text-vt323.woff) format("woff");font-display:swap}
+html,body{margin:0;height:100%;background:#0b0706;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#vgBild{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#vgText{position:fixed;left:0;right:0;bottom:0;padding:56px max(20px,env(safe-area-inset-right)) calc(max(26px,6vh) + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center;font:25px/1.15 "AT3 Text",ui-monospace,monospace;color:#f2e2bd;text-shadow:0 2px 0 #000,0 0 10px #000;background:linear-gradient(to top,#0b0706e6 35%,#0b070600);opacity:0;transition:opacity .25s;pointer-events:none}
+#vgText.an{opacity:1}#vgText span{display:inline-block;max-width:560px}
+.vgKnopf{position:fixed;top:calc(10px + env(safe-area-inset-top));z-index:5;min-width:44px;min-height:44px;padding:0 14px;border:2px solid #6b5537;background:#1d140ecc;color:#f2e2bd;font:20px "AT3 Text",ui-monospace,monospace;cursor:pointer}
+.vgKnopf:focus-visible,#vgWahl button:focus-visible,#vgWahl input:focus-visible,#vgEnde button:focus-visible{outline:3px solid #dfb66d;outline-offset:2px}
+#vgZu{right:calc(10px + env(safe-area-inset-right))}#vgTon{left:calc(10px + env(safe-area-inset-left))}
+#vgLaden{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0706;color:#e8d9b5;font:22px "AT3 Text",ui-monospace,monospace;text-align:center;padding:24px;transition:opacity .4s}
+#vgLaden i{display:block;width:min(260px,70vw);height:6px;border:2px solid #6b5537}#vgLaden i b{display:block;height:100%;width:0;background:#b8873f}
+#vgWahl{position:fixed;z-index:3;left:0;right:0;bottom:0;box-sizing:border-box;padding:0 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;color:#f2e2bd;font:20px/1 "AT3 Text",ui-monospace,monospace;transition:opacity .45s;max-width:520px;margin:0 auto}
+#vgWahl[hidden],#vgEnde[hidden],.vgKnopf[hidden]{display:none}#vgWahl.weg{opacity:0;pointer-events:none}
+#vgWahl h1{position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top));margin:0;text-align:center;font:400 32px/1 "AT3 Text",ui-monospace,monospace;color:#dfb66d;text-shadow:0 3px 0 #000;pointer-events:none}
+#vgWahl button,#vgEnde button{font:inherit;color:#f2e2bd;background:#1d140e;border:2px solid #6b5537;min-height:44px;cursor:pointer;padding:0 10px;border-radius:0}
+.vgFarben{display:flex;gap:3px}#vgWahl .vgFarben button{flex:1;min-width:0;padding:0;border-color:#2c2018;background:var(--f)}#vgWahl .vgFarben button[aria-pressed=true]{border-color:#f2e2bd;box-shadow:inset 0 0 0 2px #0b0706}
+.vgDrei{display:flex;gap:8px}.vgStep{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.vgStep small{font-size:17px;color:#b79f74;text-align:center;white-space:nowrap;overflow:hidden}.vgStep div{display:flex}.vgStep button{flex:1;font-size:26px}
+.vgName{display:flex;gap:8px}.vgName input{flex:1;min-width:0;box-sizing:border-box;min-height:44px;font:24px "AT3 Text",ui-monospace,monospace;background:#0b0706;color:#f2e2bd;border:2px solid #6b5537;border-radius:0;padding:0 12px;-webkit-user-select:text;user-select:text}
+.vgName input::placeholder{color:#8a7654}.vgName button{min-width:76px}#vgWahl button.vgLos,#vgEnde button.vgLos{min-height:54px;font-size:28px;background:#7a2a1e;border-color:#dfb66d}
+#vgEnde{position:fixed;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:22px "AT3 Text",ui-monospace,monospace;background:#0b0706b0}#vgEnde button{min-width:230px}
+@media (orientation:landscape) and (max-height:560px){#vgText{font-size:22px;padding-top:34px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ #vgWahl{left:52%;right:0;bottom:0;top:0;justify-content:center;gap:6px;padding:0 calc(12px + env(safe-area-inset-right)) 0 0;margin:0;max-width:none}#vgWahl h1{position:static;font-size:26px;margin-bottom:2px}#vgWahl button.vgLos{min-height:46px;font-size:24px}#vgWahl button,.vgName input{min-height:42px}}
+#battleView,#app,#modal,#notice{display:none!important}
+</style></head><body>
+<canvas id="vgBild" aria-label="Your Lanista and how he got here"></canvas><div id="vgText" role="status" aria-live="polite"><span></span></div>
+<div id="vgWahl" hidden></div><div id="vgEnde" hidden></div>
+<div id="vgLaden"><span></span><i><b></b></i></div>
+<button class="vgKnopf" id="vgTon" type="button" aria-pressed="true">Sound on</button><button class="vgKnopf" id="vgZu" type="button" hidden>Skip</button>
+<div id="app"></div><div id="battleView" hidden><canvas id="arenaCanvas"></canvas><div id="battleTop"></div><div id="battleBottom"></div><div id="battleEvent"></div></div><div id="modal" hidden></div><div id="notice"></div>
+<script src="vorgeschichte.js?v=752a8bce"></script></body></html>
