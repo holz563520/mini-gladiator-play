@@ -72,10 +72,10 @@ let MT=null;function maultier(P,x,y,z,k,dreh,t,L,o={}){MT??={c:toene('#5a4636'),
  const sw=Math.sin(t*2.6)*1.4;g([-12.4,18.5,0],[-14.2,14,sw*.5],.8,.7,MT.d);g([-14.2,14,sw*.5],[-14.6,9.6,sw],.8,1.1,MT.h);
  const hx=18.4+nick*1.6,hy=27-nick*5,T=o.dreh||0,hz=v=>v;g([8.6,18.4,0],[15,25.4-nick*3,0],3.5,2.7,MT.c,{korn:KO});for(let i=0;i<13;i++){const u=i/12;g([mix(8,14.6,u)-1.4,mix(21.8,29,u)-nick*3*u,0],[mix(8,14.6,u)-2,mix(23.4,30.4,u)-nick*3*u,0],.7,.6,MT.d);}
  g([hx-2.4,hy+.7,0],[hx+1.5,hy-.8,0],3.1,2.7,MT.c,{korn:KO});g([hx+2,hy-1,0],[hx+4.6,hy-2.1,0],2.4,2.1,MT.l);g([hx+1.6,hy-3-kau*.5,0],[hx+4.1,hy-3.9-kau*.7,kau*.5],1.5,1.25,MT.l);
- for(const sd of [-1,1]){g([hx+5.9,hy-1.6,sd*.95],[hx+6,hy-1.6,sd],.42,.4,MT.n);g([hx+.2,hy+1.2,sd*2.35],[hx+.4,hy+1.15,sd*2.4],.78,.78,MT.w);const lid=o.lid||0;g([hx+.5,hy+1.1-lid*.1,sd*2.68],[hx+.62,hy+1.05,sd*2.7],.55,.5,MT.n);g([hx,hy+1.95-lid*.55,sd*2.5],[hx+.8,hy+1.8-lid*.55,sd*2.5],.55,.5,MT.d);
+ for(const sd of [-1,1]){g([hx+5.9,hy-1.6,sd*.95],[hx+6,hy-1.6,sd],.42,.4,MT.n);g([hx+.2,hy+1.2,sd*2.35],[hx+.4,hy+1.15,sd*2.4],.78,.78,MT.w);const lid=Math.max(o.lid||0,sd>0?o.zwinker||0:0);/* zwinker: nur das Auge auf der linken Seite des Tiers */g([hx+.5,hy+1.1-lid*.1,sd*2.68],[hx+.62,hy+1.05,sd*2.7],.55,.5,MT.n);g([hx-.05,hy+1.95-lid*.72,sd*(2.5+lid*.12)],[hx+.75,hy+1.8-lid*.66,sd*(2.5+lid*.16)],.55+lid*.42,.5+lid*.42,lid>.5?MT.c:MT.d);if(lid>.6){g([hx-.75,hy+1.2,sd*3.4],[hx+.3,hy+.62,sd*3.66],.24,.26,MT.n);g([hx+.3,hy+.62,sd*3.66],[hx+1.35,hy+1.02,sd*3.36],.26,.22,MT.n);}/* Wimpernstrich */
   const w=sd>0?zuck:-zuck*.4+Math.sin(t*1.7)*.12;g([hx-2.6,hy+3,sd*1.3],[hx-3-w*2,hy+7.5,sd*(1.9+w*3)],1.05,1.15,sd>0?MT.c:MT.d);g([hx-3-w*2,hy+7.5,sd*(1.9+w*3)],[hx-2.9-w*3,hy+11.6-Math.abs(w)*2.4,sd*(2.1+w*5)],1.15,.45,sd>0?MT.c:MT.d);g([hx-2.2-w*2,hy+6.6,sd*(1.9+w*3)],[hx-2.2-w*2.6,hy+9.6-Math.abs(w)*2,sd*(2+w*4)],.6,.4,MT.l);}
- // Halfter und Decke
- g([hx+1.3,hy+1.7,0],[hx+1,hy-3.4,0],2.85,2.6,MT.z,{ab:.36,bis:.56,hoehe:1.08});g([-3,17.1,0],[2.6,17.2,0],5.72+at,5.7+at,MT.z,{ab:.03,bis:.97,korn:[6,5,.3]});return {maul:V(hx+5,hy-3,0),kopf:V(hx,hy,0)};}
+ // Decke (kein Halfter: Wunsch Thomas)
+ g([-3,17.1,0],[2.6,17.2,0],5.72+at,5.7+at,MT.z,{ab:.03,bis:.97,korn:[6,5,.3]});return {maul:V(hx+5,hy-3,0),kopf:V(hx,hy,0)};}
 
 // ---------- Leute als Tafeln ----------
 const WN=16,BP=1.5;// Ansichten ringsum, Punkte je Einheit
