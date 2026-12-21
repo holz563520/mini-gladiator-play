@@ -8,6 +8,7 @@
 'use strict';
 importScripts('kern.js'+self.location.search);
 importScripts('tierkatalog.js'+self.location.search);   // T4: Tierkatalog mischt sich in tiere.js, sobald es geladen wird (lädt selbst nichts vorher)
+importScripts('wildnis.js'+self.location.search);       // TF0: wo Tiere leben (Zahlen erst bei der ersten Frage); gleich zu Beginn, damit tiere.js und suchtrupp.js immer dasselbe rechnen
 var K=self.AT3KERN, KOPF=16, SICHT=256, MAXNACH=3, SCHEIBE=30;
 var z=K.neu(1), V=K.verteiler(), helfer=[], puffer=[], sichtbar=true, laeuft=false, modus='halt', timer=null, letzt=0, schuld=0;
 var verloren=0, gesamt=0, wartet=false, selbst=0, fremd=0, ueber=false, lauf=null, neuesBild=true;

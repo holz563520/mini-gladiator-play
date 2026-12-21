@@ -5,6 +5,7 @@
 // Liste: Float64Array [n, je Tier 6 Zahlen: Kennung, x, y (Feld), Art, hp (100 gesund), Leittier 0/1]. Kennungen sind bis 1,5 · 10¹², darum Float64 statt Int32.
 // Kosten (Regel 14): Prüfung je Takt nur über die höchstens 49 Stücke des Fensters und ihre Änderungen (Mikrosekunden). Neu gerechnet wird ein Stück einmal,
 // gemerkt bis es das Fenster verlässt (48 µs je Stück, T1a-Messung). Nichts hängt an der Weltgröße. Verhalten (Grasen, Fliehen …) kommt mit T2.
+// TF0: dieselben Tiere wie tiere.js lebend(), also nur Gruppen, die nach wildnis.js dort leben (fern von Orten).
 // Kerne: nur Weltkern (Zustand z.tie lebt dort, Regel 13). Notausschalter ?t1b=0: der Weltkern lädt die Datei nicht, die Karte zeigt keine Wildtiere.
 // Wiederverwendet: Entstehen, Änderungen und Profil aus tiere.js (T1a), Fenster und Kartenstücke aus weltstrom.js, Ganzzahl-Mischer wie weltgen.js.
 (function(root){
@@ -23,7 +24,7 @@ function sammeln(S,z,immer){var w=z&&z.wg,T=TI();if(!w||!w.an||!T)return null;va
  var t0=Date.now(),R=[],t=z.tie,d=T.D();
  S.C.forEach(function(v,k){if(!w.stuecke.has(k)||v.gen!==w.gen)S.C.delete(k)});
  w.stuecke.forEach(function(b,k){var cx=(k/8192)|0,cy=k%8192,c=S.C.get(k);
-  if(!c||c.b!==b){c={b:b,gen:w.gen,G:T.entstehen(w.seed,cx,cy,b)};S.C.set(k,c)}
+  if(!c||c.b!==b){c={b:b,gen:w.gen,G:T.wild(z,T.entstehen(w.seed,cx,cy,b),w.seed,cx,cy)};S.C.set(k,c)}
   var L=t&&t.a.get(cy*SX+cx);
   for(var i=0;i<c.G.length;i++){var g=c.G[i],s=d.arten[g.a];for(var j=0;j<g.t.length;j++){var a=g.t[j],hp=100;
     if(L){var e=T.aenderung(z,T.kennung(cx,cy,g.g,a.m,g.a));if(e){if(e[2]!==3)continue;hp=e[4]}}

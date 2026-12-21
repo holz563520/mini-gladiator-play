@@ -1,0 +1,21 @@
+{
+ "_info": "Verteilung der Wildtiere auf der Weltkarte (AT3 TF0, wildnis.js, TIERFANG_FAHRPLAN.md). Alle Zahlen sind Vorschläge (Regel 11). Abstand = Luftlinie in Feldern (1 Feld = 3 m) von der Mitte des Kartenstücks zum nächsten Ort. gefahr[n] = Regel für Arten der Gefahr n: näher als ab gibt es sie nicht, danach steigt der Anteil über anstieg Felder gleichmäßig bis haeufig (Promille der Gruppen, die ohne die Regel dort lebten). pracht = Prachttiere: Abstand wie ihre Gefahr, aber immer 1000 Promille (sie sind schon sehr selten). streunerBis = Streuner nur bis zu diesem Abstand. klassen = Tierklasse je Artkennung; Arten, die bei Menschen leben, sind Streuner, was nirgends steht, ist wild (Kleinwild, keine Suchklasse). Eine Art kann ihre Klasse auch selbst nennen (Feld klasse in tiere.json).",
+ "fassung": 1,
+ "anstieg": 400,
+ "streunerBis": 400,
+ "gefahr": [
+  {"ab": 150, "haeufig": 1000},
+  {"ab": 250, "haeufig": 1000},
+  {"ab": 500, "haeufig": 800},
+  {"ab": 800, "haeufig": 600},
+  {"ab": 1100, "haeufig": 400},
+  {"ab": 1500, "haeufig": 250}
+ ],
+ "pracht": ["weissloewe", "schwarzpanther", "koenigsgepard", "geisterbaer", "saebelzahn", "auerochse", "riesenbison", "pelorovis"],
+ "klassen": {
+  "wolf": ["wolf", "apenninwolf", "polarwolf", "hochlandwolf"],
+  "baer": ["baer", "grizzly", "schwarzbaer", "kuestenbaer", "gobibaer", "tundrabaer", "kragenbaer", "eisbaer", "malaienbaer", "lippenbaer", "geisterbaer"],
+  "katze": ["loewe", "luchs", "rotluchs", "puma", "jaguar", "tiger", "karakal", "gepard", "schneeleopard", "schneetiger", "leopard", "urwaldjaguar", "nebelparder", "serval", "weissloewe", "schwarzpanther", "koenigsgepard", "saebelzahn"],
+  "rind": ["ungarnrind", "maremmana", "wisent", "bison", "wasserbueffel", "camargue", "yak", "kaffernbueffel", "kangayam", "kampfstier", "chianina", "watussi", "langhorn", "zwergzebu", "brahman", "hochlandrind", "gaur", "auerochse", "riesenbison", "pelorovis"]
+ }
+}

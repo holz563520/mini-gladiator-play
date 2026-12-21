@@ -14,6 +14,7 @@
 // Wiederverwendet (Regel 17): Reh und Hase mit Flucht- und Gehwerten aus 1.0 (outside-art.js), Wildschwein nach dem Hausschwein dort, Wolf und Streunerhunde aus
 // den Hunderassen (hund.js, Kampf über den Kampfkern G9 „dog“), Braunbär aus den Bärensorten (baer.js „brown“), Text des Rehs aus der Kartei (tier-reh),
 // Ganzzahl-Mischer wie weltgen.js, Haufen wie reisen.js. Die Rehe der Jagdreviere aus G8 (ketten.js) bleiben unverändert, bis T2 sie hierher holt.
+// TF0: lebend() gibt nur die Gruppen zurück, die nach wildnis.js dort leben (fern von Orten, Starke selten); entstehen() und die Kennungen bleiben, wie sie sind.
 // Notausschalter ?t1a=0: Befehle werden abgelehnt, nichts entsteht.
 (function(root){
 'use strict';
@@ -44,10 +45,15 @@ function daten(j){if(!j||!Array.isArray(j.arten)||!j.arten.length||j.arten.lengt
   var ras=s.quelle&&Array.isArray(s.quelle.rassen)?s.quelle.rassen.slice():null;
   nach[s.id]=i;A.push({nr:i,id:s.id,name:s.name,info:s.info||'',gruppe:s.gruppe||'',mask:mask,biome:s.biome.slice(),dichte:s.dichte,herde:s.herde.slice(),
    werte:w,beute:beute,lebend:s.lebend,nachwachsen:s.nachwachsen,heilen:s.heilen,alter:s.alter.slice(),leben:s.leben,gefahr:s.gefahr|0,
-   leit:!!s.leittier,harem:!!s.harem,mensch:!!s.nahMensch,rassen:ras,quelle:s.quelle||null})}
+   leit:!!s.leittier,klasse:s.klasse||'',harem:!!s.harem,mensch:!!s.nahMensch,rassen:ras,quelle:s.quelle||null})}
  return{fassung:j.fassung|0,arten:A,nach:nach}}
 function D(){if(!DAT)DAT=daten(lade());return DAT}
 function setzeDaten(j){DAT=daten(j);return DAT}
+
+// TF0: Wildnis-Filter (wildnis.js), lädt sich wie tiere.js selbst nach, damit Karte, Wildfang und Jagd immer dieselben Tiere sehen
+function WN(){if(root.AT3WILDNIS)return root.AT3WILDNIS;if(typeof module!=='undefined'&&module.exports)return require('./wildnis.js');
+ if(typeof root.importScripts==='function')root.importScripts('wildnis.js'+(root.location&&root.location.search||''));return root.AT3WILDNIS||null}
+function wild(z,G,seed,cx,cy){var A=z&&z.wg&&z.wg.ans,W=A&&G.length?WN():null;return W?W.filter(G,seed,A,cx,cy):G}
 
 // ── Zufall (wie weltgen.js mix) ──
 function mix(a){a=a>>>0;a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;return a>>>0}
@@ -98,13 +104,14 @@ function schritt(z){var t=z.tie;if(!t||!t.h.length||t.h[0].b>z.tick)return;
 // Änderung eines Tiers oder null
 function aenderung(z,id){var T=teile(id),t=z&&z.tie;if(!T||!t)return null;var L=t.a.get(T.c),i=L?suche(L,T.lok):-1;return i>=0&&L[i][1]===T.a?L[i]:null}
 // Tiere eines Kartenstücks, wie sie jetzt leben: Gruppen ohne Erlegte und Gefangene, Verletzte mit hp.
-function lebend(z,seed,cx,cy,p){var G=entstehen(seed,cx,cy,p),t=z&&z.tie,L=t&&t.a.get(cy*SX+cx);if(!L)return G;
+function lebend(z,seed,cx,cy,p){var G=wild(z,entstehen(seed,cx,cy,p),seed,cx,cy),t=z&&z.tie,L=t&&t.a.get(cy*SX+cx);if(!L)return G;
  var R=[];for(var i=0;i<G.length;i++){var g=G[i],T=[];for(var j=0;j<g.t.length;j++){var k=suche(L,g.g*GL+g.t[j].m),e=k>=0&&L[k][1]===g.a?L[k]:null;
    if(e&&e[2]!==3)continue;var a=g.t[j];if(e){a=Object.assign({},a);a.hp=e[4]}T.push(a)}
   if(T.length){var h=Object.assign({},g);h.t=T;R.push(h)}}
  return R}
 // Profildaten (Tierprofil wie bei Gladiatoren, Anzeige in T1b). p = Bytes des Kartenstücks, in dem das Tier entstanden ist. null, wenn es das Tier nie gab.
-function profil(z,seed,id,p){var T=teile(id);if(!T)return null;var G=entstehen(seed,T.cx,T.cy,p),g=G[T.g];if(!g||g.a!==T.a)return null;var a=null,i;
+function profil(z,seed,id,p){var T=teile(id);if(!T)return null;var G=entstehen(seed,T.cx,T.cy,p),g=null,a=null,i;
+ for(i=0;i<G.length;i++)if(G[i].g===T.g)g=G[i];if(!g||g.a!==T.a)return null;                  // nach der Nummer g, ungefiltert: Gefangene behalten ihr Profil, auch wo ihre Art nicht mehr lebt
  for(i=0;i<g.t.length;i++)if(g.t[i].m===T.m)a=g.t[i];if(!a)return null;
  var s=D().arten[T.a],e=aenderung(z,id),w={};for(i=0;i<WERTE.length;i++)w[WERTE[i]]=a.w[i];
  return{id:id,art:s.id,name:s.name,info:s.info,gruppe:s.gruppe,weib:a.weib,alter:a.alter,leben:s.leben,werte:w,rasse:a.rasse||null,
@@ -130,7 +137,7 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.a)||d.a.length>MA
  return t}
 
 var TI={ARTEN:ARTEN,befehl:befehl,schritt:schritt,abdruck:abdruck,stand:stand,ausStand:ausStand,neu:neu,meld:meld,
- daten:daten,setzeDaten:setzeDaten,D:D,entstehen:entstehen,lebend:lebend,profil:profil,aendern:aendern,aenderung:aenderung,kennung:kennung,teile:teile,
+ daten:daten,setzeDaten:setzeDaten,D:D,entstehen:entstehen,wild:wild,lebend:lebend,profil:profil,aendern:aendern,aenderung:aenderung,kennung:kennung,teile:teile,
  WERTE:WERTE,TAG:TAG,GR:GR,GL:GL,AM:AM,MAX_A:MAX_A,AUS:AUS};
 if(typeof module!=='undefined'&&module.exports)module.exports=TI;else root.AT3TIERE=TI;
 })(typeof self!=='undefined'?self:this);
