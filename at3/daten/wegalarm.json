@@ -1,0 +1,16 @@
+{
+  "_info": "Alarm nach einem Überfall (AT3 Schritt WL4, wegalarm.js, WEGELAGERER_FAHRPLAN.md). Alle Zahlen sind Vorschläge (Regel 11). 1 Spieltag = 12.000 Ticks. spaeter = so viele Ticks liegen Bewusstlose und Ergebene noch am Straßenrand, bevor sie loslaufen; garnison = kleinste Garnison, die Soldaten schickt; sammeln = Ticks vom Eintreffen des Zeugen bis zum Abmarsch; suche = Ticks, die am Tatort gesucht wird; wache = Ticks danach, in denen die Straße bewacht bleibt; staerke = Mann beim ersten Alarm; mehr = Mann dazu je weiterem Alarm in der Gegend; hoechstens = größter Trupp; nah = Felder um den Tatort, die gesperrt sind und abgesucht werden (dazu die ganze Straße); gegend = Felder, in denen Alarme zusammenzählen; vergessen = Ticks nach dem Ende des letzten Alarms, bis die Gegend wieder von vorn zählt; weit = längster Weg eines Zeugen in Ticks (weiter weg hört ihn niemand).",
+  "fassung": 1,
+  "spaeter": 1000,
+  "garnison": 4,
+  "sammeln": 2000,
+  "suche": 12000,
+  "wache": 36000,
+  "staerke": 4,
+  "mehr": 3,
+  "hoechstens": 12,
+  "nah": 1500,
+  "gegend": 6000,
+  "vergessen": 120000,
+  "weit": 24000
+}
