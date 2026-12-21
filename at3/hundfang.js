@@ -50,7 +50,8 @@ var ARTEN={fangErgebnis:function(w){return !AUS&&!!w&&txt(w.q,40)&&!!w.q&&ganz(w
  Array.isArray(w.text)&&w.text.length<=MAXTXT&&w.text.every(function(s){return txt(s,240)})}};
 function neu(){return{used:-1,n:0,buch:{erledigt:{}},letzt:null}}
 function melde(a,m){if(!a.meld)a.meld=[];m.hf=1;a.meld.push(m);if(a.meld.length>8)a.meld.shift();a.zaehler++}
-function weg(z,a,id){if(ANG()&&ANG().weg(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
+function weg(z,a,id){if((ANG()&&ANG().weg(z,id))||RUHT(z,id))return true;var t=a.ar&&a.ar.termin;return !!t&&t.ids.indexOf(id)>=0}
+function RUHT(z,id){var k=root.AT3KH||(typeof module!=='undefined'&&module.exports?require('./krankenhaus.js'):null);return !!k&&k.bettruhe(z,id)>0}      // KH3: Bettruhe nach einem Eingriff, auch nicht als Köder
 function zwinger(z){return z.dwi&&z.dwi.zw?z.dwi.zw:null}
 function grundVon(z,a,F,tag){if(!a.zg)return 'no_kennels';if(F.used===tag)return 'used';if(a.hz&&a.hz.zug&&a.hz.zug.length)return 'pack';return ''}
 function befehl(z,art,w){if(art==='hundVerkauf'){verkauf(z,w);return}      // N10c2b2b

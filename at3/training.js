@@ -43,13 +43,14 @@ function tag(z){return Math.floor(z.tick/TAG)}
 function seedVon(z){return z.wg?z.wg.seed|0:0}
 function zustand(r){var g=r.g;return{hp:r.hp==null?100:r.hp,ruht:r.ruht|0,alter:g.age|0,talent:g.potential==null?null:Math.round(g.potential)}}
 
+function RUHE(z,id,d){var k=root.AT3KH||(typeof module!=='undefined'&&module.exports?require('./krankenhaus.js'):null);return !!k&&k.bettruhe(z,id,d)>0}      // KH3: lag an diesem Tag nach einem Eingriff im Bett
 function FUH(){return root.AT3FUHREN||(typeof module!=='undefined'&&module.exports?require('./fuhren.js'):null)}      // MV2: wer an diesem Tag einen Karren gezogen hat (fut = letzter solcher Tag), trainiert nicht
 // Wer hat am Spieltag d trainiert? Tagesplan wie auf dem Spielfeld (L4PLAN.alle über alle 32 Abschnitte): Keller oder Sparren mit Partner, nicht schwer verletzt.
 function wer(z,d){var a=z.gla,P=PLAN();if(!a||!P)return[];var L=[],id;
  for(id in a.per){var r=a.per[id];if(!r||!r.g||r.g.dead||(r.zustand&&r.zustand.tot))continue;L.push({id:+id,z:zustand(r)})}
  if(!L.length)return[];var n={},s,i,seed=seedVon(z);
  for(s=0;s<MTAG/SLOT;s++){var R=P.alle(seed,L,d*MTAG+s*SLOT);for(i=0;i<L.length;i++){var l=R[L[i].id];if(l&&(l.tat==='keller'||l.tat==='sparren'))n[L[i].id]=(n[L[i].id]|0)+1}}
- return L.filter(function(e){var r=a.per[e.id];return n[e.id]&&!e.z.ruht&&!(r.trt>=d)&&!(r.fut>=d)&&!(z.fu&&FUH()&&FUH().weg(z,e.id))}).map(function(e){return e.id}).sort(function(x,y){return x-y})}
+ return L.filter(function(e){var r=a.per[e.id];return n[e.id]&&!e.z.ruht&&!RUHE(z,e.id,d)&&!(r.trt>=d)&&!(r.fut>=d)&&!(z.fu&&FUH()&&FUH().weg(z,e.id))}).map(function(e){return e.id}).sort(function(x,y){return x-y})}
 
 // Wer trägt Bogen oder Armbrust? (1.0: nur Fernkämpfer dürfen damit schießen, data.js allowedRanged)
 function bogen(g){var w=g&&g.role==='Fernkämpfer'&&g.enemyGear&&g.enemyGear.weapon;return !!w&&(w.def==='bow'||w.def==='crossbow')}

@@ -264,6 +264,13 @@ KK.behandle=function(w){
   return {g:g,kosten:k,hp:Math.max(0,Math.min(100,Math.round(M.health(g)))),ruht:KK.verletzt(g)?1:0};}
  finally{S.roster=alt.roster;S.gold=alt.gold;S.stats=alt.stats;M.batchSaving=alt.batch;S.buildings.hospital=alt.hosp;S.buildings.medic=alt.med;}};
 
+// ---------- KH3: Eingriffe des Medicus (Stuhl, Operation, Annähen, Nachnähen; eingriff.js, dort auch die Beschreibung) ----------
+// doktor.js und annaehen.js aus 1.0 kommen erst mit dem ersten Eingriff dazu (KK.ladeEingriff, in Node vom Test gesetzt).
+if(imWorker)KK.ladeEingriff=function(){importScripts('../doktor.js?v='+v,'../annaehen.js?v='+v);};
+function eingriffe(){vorbereiten();if(!G.AT3EINGRIFF&&imWorker)importScripts('eingriff.js?v='+v);return G.AT3EINGRIFF;}
+KK.eingriff=function(w){return eingriffe().kern(KK,G,w);};
+KK.eingriffInfo=function(w){return eingriffe().auskunft(KK,G,w);};
+
 // F1a (Thomas 18.11.2026): Kartenfiguren wie 2.0 für das Musterblatt im Master-Editor. figurbild.js und at3-64.js erst beim ersten Auftrag laden.
 // wunsch {seed, n, besucher, palette} → siehe figurbild.js. Verbraucht keinen Spielzufall (MG.s.rng wird zurückgesetzt).
 KK.figuren=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3-64.js?v='+v);if(!G.AT3Figurbild)importScripts('figurbild.js?v='+v);}
@@ -718,6 +725,7 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // L3b3
   if(d.art==='wblatt'){try{var rw=KK.wblatt(d.wunsch),tw=[];rw.blaetter.forEach(function(x){(x.bilder||[]).forEach(function(b){tw.push(b.p64.buffer)})});G.postMessage({nr:d.nr,ergebnis:rw},tw);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // T4
+  if(d.art==='eingriff'||d.art==='eingriffInfo'){try{G.postMessage({nr:d.nr,ergebnis:KK[d.art](d.wunsch)});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // KH3
   if(d.art==='lanista'){try{var rn=KK.lanista(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rn},[rn.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF5
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
   if(d.art==='gesichter'){try{var rg=KK.gesichter(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rg},rg.bilder.filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS4

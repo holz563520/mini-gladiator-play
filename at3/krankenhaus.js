@@ -6,7 +6,7 @@
 //   zum Aufstehen; frei wird zuerst das oberste vergeben, an die Schwersten zuerst. guete = Bettqualität (reine Grafik) nach Gesundheit: 0 Floor, 1 Plank, 2 Mattress, 3 Clean One.
 //   tage = Tageswechsel bis zum Aufstehen (Vorausrechnung mit den Regeln aus data.js advanceDay), −1 = nicht absehbar (Glied verloren, zu viel Dauerschaden).
 //   grund: op, limb, skull, fracture, internal, bleed, wound, weak.
-// · etagen(z) → offene Bettenetagen (mindestens 1, wird nie kleiner). imBett(z, pid) → Bett oder −1. bettruhe(z, pid) → Resttage nach einem Eingriff (KH3).
+// · etagen(z) → offene Bettenetagen (mindestens 1, wird nie kleiner). imBett(z, pid) → Bett oder −1. bettruhe(z, pid[, am]) → Resttage nach einem Eingriff (KH3), am = anderer Spieltag statt heute.
 // · buche(z, {art, pids, tage}) trägt einen Eingriff ein: e = [{a, p:[pid], t:Spieltag, d:Tage}], höchstens 60, laufende fallen nie heraus. bettruhe() liest außerdem die Marke
 //   dokUntil aus 1.0 an den Körperteilen (doktor.js, annaehen.js), sofern dort der AT3-Spieltag steht.
 // Spielstand z.kh (optional) = {b:[pid je Bett, 0 = frei], n, e, u, k}. u gehört assessment.js (KH2) und wird nur aufbewahrt; k = Zähler der Gladiatoren bei der letzten Prüfung.
@@ -30,7 +30,7 @@ function kh(z){var H=z.kh||(z.kh=neu());if(!H.b)H.b=[];if(!H.n)H.n=1;if(!H.e)H.e
 function weg(z,id){var a=z.gla;return !!(ANG()&&ANG().weg(z,id))||!!(a.fa&&FA()&&FA().weg(z,id))||!!(z.fu&&FUH()&&FUH().weg(z,id))||!!(z.prk&&z.prk.tu&&TU()&&TU().weg(z,id))}      // WL3: angriffzug.js weg() kennt auch Suchtrupp und Bande, darum auch ohne Angriff fragen
 
 // ── Bettruhe nach Eingriffen ──
-function bettruhe(z,pid){var r=z.gla&&z.gla.per[pid],d=tag(z),n=0,i,k,e,E=z.kh&&z.kh.e||[],B=r&&r.g&&r.g.body;pid=+pid;if(AUS||!r)return 0;
+function bettruhe(z,pid,am){var r=z.gla&&z.gla.per[pid],d=am==null?tag(z):am,n=0,i,k,e,E=z.kh&&z.kh.e||[],B=r&&r.g&&r.g.body;pid=+pid;if(AUS||!r)return 0;
  for(i=0;i<E.length;i++){e=E[i];if(e&&e.p&&e.p.indexOf(pid)>=0)n=Math.max(n,e.t+e.d-d)}
  for(k in B)if(B[k]&&B[k].dokUntil>d)n=Math.max(n,B[k].dokUntil-d);
  return Math.min(MAXRUHE,n)}
