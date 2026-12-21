@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='ec090a9e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='bf1e974e', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -480,7 +480,7 @@ var t0=performance.now(),WG=0;
   for(var i=0;i<VKL.length;i++){var e=VKL[i];if(e.sx<-1e8)continue;var dx=e.sx-px,dy=e.sy-(nah?10/zf():0)-py,d=dx*dx+dy*dy;if(d<bd){bd=d;best={platz:e.platz,kenn:e.kenn,m:e.m,x:Math.floor(e.x),y:Math.floor(e.y)}}}return best}
  function zf(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod}
  function zText(l){return cam.nah===2&&l===0?'4×':cam.nah&&l===0?'2×':l===0?'1×':l<STUFEN?['','½','¼','⅛'][l]:'1/'+(1<<l)}
- function melden(){M.globus=glob?glob.g:-1;if(o.beiZoom)o.beiZoom(glob?-1:cam.lod,glob?'globe':zText(cam.lod))}
+ function melden(){arSicht();M.globus=glob?glob.g:-1;if(o.beiZoom)o.beiZoom(glob?-1:cam.lod,glob?'globe':zText(cam.lod))}
  function zurKarte(x,y,lod){glob=null;cam.nah=false;gimg=null;gimgKey='';cam.x=umX(x);cam.y=halteY(y);cam.lod=lod;zFest=false;blickK=-1;blick();zoomZeit=performance.now();plan();setTimeout(plan,RUHE_MS+20);melden()}
  function globNach(){return{x:modu(glob.lon/ZP,1)*WX,y:(.5-glob.lat/Math.PI)*WY}}
  function plan(){if(!geplant&&!tot){geplant=true;requestAnimationFrame(zeichnen)}}
@@ -1071,7 +1071,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  var radZeit=0;cv.addEventListener('wheel',function(e){e.preventDefault();var t=performance.now();if(t-radZeit<160)return;radZeit=t;zoom(e.deltaY>0?1:-1)},{passive:false});
  function feldBei(cx,cy){return new Promise(function(ok){if(!bk)return ok(null);var r=cv.getBoundingClientRect(),Z=zf(),f=cv.width/(r.width||1),id=++feldNr;feldOk[id]=ok;
   bk.postMessage({art:'feld',id:id,offen:OFFEN,lod:cam.lod,px:(cam.x-cam.y)*32+((cx-r.left)*f-cv.width/2)*Z,py:(cam.x+cam.y)*16-cam.z*8+((cy-r.top)*f-cv.height/2)*Z})})}
- function tipp(cx,cy,pt){if(FAUST&&FAUST.tipp(cx,cy,pt))return;      // N14b2: Faust setzt ab
+ function tipp(cx,cy,pt,ohneAr){if(FAUST&&FAUST.tipp(cx,cy,pt))return;      // N14b2: Faust setzt ab
  if(geist&&geist.hand&&geist.tipp&&cam.lod<STUFEN&&!glob&&!wahl){var gp=bodenPos(cx,cy);geist.tipp(Math.floor(gp.x),Math.floor(gp.y),pt==='mouse');return}      // N12fa: Geist von Hand setzen
  if(wahl){if(cam.lod<STUFEN&&!glob)feldBei(cx,cy).then(function(fd){var w=fd&&fd.x!=null?fd:weltBei(cx,cy);if(w&&wahl)wahl.beiTipp(w.x,w.y)});else{var w=weltBei(cx,cy);if(w)wahl.beiTipp(w.x,w.y)}return}
   if(glob){var r=cv.getBoundingClientRect(),f=cv.width/(r.width||1),R=globR(),x=((cx-r.left)*f-cv.width/2)/R,y=-((cy-r.top)*f-cv.height/2)/R,q=x*x+y*y;if(q>=1)return;
@@ -1081,6 +1081,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   if(VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()&&cam.lod<=VK_BIS){var vv=verkehrBei(cx,cy);if(vv&&o.beiVerkehr(vv)!==false)return}      // N13d1: Reise antippen
   if(cam.lod>=STUFEN&&HWEG&&!glob){var rh=cv.getBoundingClientRect(),fh=cv.width/(rh.width||1);if(HWEG.tipp((cx-rh.left)*fh,(cy-rh.top)*fh))return}   // N15d1: Handelsweg unter dem Finger
   if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p,ban:se.ban|0}:null);return}}   // N7f3: Marktschild unter dem Finger
+  if(cam.lod>=STUFEN&&ARZ&&o.beiArena&&!ohneAr){var wa=weltBei(cx,cy);frage('',{art:'arenaBei',x:wa.x,y:wa.y,lod:cam.lod,T:tippT(cv.width/(cv.getBoundingClientRect().width||1))}).then(function(a){if(!(a&&a.arena&&arenaAuf(a.arena.k)))tipp(cx,cy,pt,true)});return}   // AP9: Arenazeichen unter dem Finger → Arenakarte, sonst weiter wie bisher
   if(cam.lod>=STUFEN&&N7B2&&o.beiStadt){var ws=weltBei(cx,cy),fs=cv.width/(cv.getBoundingClientRect().width||1);if(ws)frage('stadt',{x:ws.x,y:ws.y,Z:zf(),T:tippT(fs),mini:cam.lod<=9}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)})}   // N7b2: Ortssymbol unter dem Finger → Stadtkarte
   if(cam.lod>=STUFEN){var wr=o.beiReich?weltBei(cx,cy):null;if(wr){frage('reich',{x:wr.x,y:wr.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse)});return}if(o.beiFeld)o.beiFeld(null);return}   // N4c1: Fernansicht: wem gehört das Land
   if(o.beiPerson&&!WZ_AKTIV()){var pp=personBei(cx,cy);if(pp&&o.beiPerson(pp)!==false)return}      // G7: Arbeiter zuerst (stehen vor dem Karren)
@@ -1101,6 +1102,19 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  // AP3a: Arena-Park angetippt (arenaplatz.js im Bildkern, feld.arena): Name, Klasse, Besitzer, Eigenart in die Karte unter der Welt. AP5 setzt o.beiArena und zeigt die Arenakarte.
  function arenaKarte(a){var k=document.getElementById('karte');if(!k)return;k.textContent='';function z(e,x){if(!x)return;if(k.firstChild)k.appendChild(document.createElement('br'));var n=document.createElement(e);n.textContent=x;k.appendChild(n)}
   z('b',a.name);z('span',a.klassenName);z('span',a.besitzer?'Owner: '+a.besitzer:'');if(a.eigenart){z('span',a.eigenart);k.lastChild.className='leise'}if(window.AT3SPIEL){window.AT3SPIEL.angetippt='arena:'+a.k;window.AT3SPIEL.arena=a}}
+ // AP9 Arenen von weitem finden: Die Zeichen je Klasse malt der Bildkern in die Fernbilder (fernbild.js arMalen). Hier nur der Schalter: Fernbilder veralten (das alte Bild bleibt stehen, bis das
+ // neue da ist), der Globus bleibt. Knopf „Arenas“ nur in den Fernstufen, neben „Realms“, im Vollbild (VB2 blendet die alte Knopfreihe aus) unten links; gemerkt im Browser. Notausschalter ?ap9=0
+ var ARZ_GEHT=!/[?&](ap|ap0|ap3a?|ap9)=0(&|$)/.test(location.search||''),ARZ=false,arKnopf=null;
+ function arenen(an){an=!!an&&ARZ_GEHT;if(!bk||an===ARZ)return ARZ;ARZ=an;bk.postMessage({art:'arenen',an:an});if(gen>=0)bk.postMessage({art:'scharf',gen:gen,nv:NV,liste:[]});NV++;schWeg();
+  bilder.forEach(function(b,k){if(b.lod>=STUFEN)altB.add(k)});if(arKnopf)arKnopf.setAttribute('aria-pressed',an?'true':'false');plan();return ARZ}
+ function arenaAuf(k){return !!(o.beiArena&&o.beiArena({k:k})!==false)}
+ function arSicht(){if(arKnopf)arKnopf.hidden=!!glob||cam.lod<STUFEN}
+ (function(){if(!ARZ_GEHT||!bk)return;var an=true;try{an=localStorage.getItem('at3.arenen')!=='0'}catch(x){}var rk=document.getElementById('reicheKnopf'),V2=window.AT3VB&&AT3VB.an&&AT3VB.vb2;
+  if(rk&&!document.getElementById('arenenKnopf')){arKnopf=document.createElement('button');arKnopf.id='arenenKnopf';arKnopf.type='button';arKnopf.className='knopf klein';arKnopf.textContent='Arenas';arKnopf.setAttribute('aria-pressed','false');
+   if(V2){var st=document.createElement('style');st.textContent='#arenenKnopf{position:fixed;z-index:4;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));min-height:48px}#arenenKnopf[aria-pressed=true]{background:var(--knopf-an)}#arenenKnopf[hidden],html:not([data-vbsicht=welt]) #arenenKnopf,html.vbWahl #arenenKnopf,html.vbBlatt #arenenKnopf{display:none!important}';document.head.appendChild(st);document.body.appendChild(arKnopf)}
+   else rk.parentNode.insertBefore(arKnopf,rk.nextSibling);
+   arKnopf.onclick=function(){arenen(!ARZ);try{localStorage.setItem('at3.arenen',ARZ?'1':'0')}catch(x){}}}
+  arenen(an);arSicht()})();
  function tippT(f){return Math.max(10,14*f)}   // N7b2: Trefferweite fürs Antippen eines Ortssymbols in Bildpunkten (etwa ein Fingerabdruck)
  function WZ_AKTIV(){return !!(WZ&&WZ.aktiv())}
  if(window.ResizeObserver)new ResizeObserver(plan).observe(cv);else addEventListener('resize',plan);
@@ -1125,7 +1139,8 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function mkTag(t){t=t|0;spTagM=t;if(!N15A||t===mkT)return;if(zumMarkt({art:'spieltag',tag:t}))mkT=t}
  function mkAntwort(d){var f=mkF[d.id];delete mkF[d.id];if(f)f(d.fehler?null:d)}
  function markt(k,art){return new Promise(function(ok){if(!N15A||tot)return ok(null);var id=++mkNr;mkF[id]=ok;mkTag(spTagM);if(!zumMarkt({art:art||'frage',id:id,k:k}))delete mkF[id],ok(null)})}
- return{reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
+ return{arenen:arenen,arenenAn:function(){return ARZ},arenaAuf:arenaAuf,arenaInfo:function(ks){return frage('',{art:'arenaInfo',ks:ks}).then(function(a){return a&&a.arena||null})},   // AP9
+  reiche:reiche,beiWs:beiWs,mess:M,spieltag:function(t){plUhr(Math.round(t*12000));if(spProbe!=null)return;spSetzen(t);mkTag(t)},postenBlaetter:postenBlaetter,postenFehlt:function(){return plFehltL.slice()},postenUhr:function(t){PLZ.fest=t==null?null:+t;plan()},postenListe:function(){var L=[];PLEB.forEach(function(r){r.leute.forEach(function(e,i){if(e.sx>-1e8)L.push({k:r.k,an:r.an,i:i,typ:e.typ,sx:e.sx,sy:e.sy,geht:e.L.geht,arbeit:e.L.arbeit,last:e.L.last,bild:PLFIG.has(e.typ)})})});return L},postenWege:function(){return PLEB},spieltagProbe:function(t){spProbe=t==null?null:N7C3?+t:t|0;if(spProbe!=null){spSetzen(spProbe);mkTag(spProbe)}},   // N7c2; Probe (Tests, Messung): fester Spieltag statt der Uhr, null = wieder die Uhr
   markt:function(k){return markt(k)},marktStand:function(){return markt(-1,'stand')},marktSichern:function(){return markt(-1,'sichern').then(function(d){return d&&d.sicher||null})},   // N15b2c2
      // N15a
   maerkteArt:function(a){a=a==='sucht'||/^preis:[a-z-]+$/.test(a)?a:'markt';if(a!==SART){SART=a;SCHILD.clear();SRECHT.length=0;plan()}return SART},   // N15e5: Schalter „Addiction“ nutzt die Marktschilder; N15d2: „preis:<Gruppe>“ (Schicht „Prices“)

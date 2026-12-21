@@ -17,6 +17,7 @@
 //    kachel() (grob) bleibt Byte für Byte gleich. Kosten fest je Bild, unabhängig von Ort und Weltgröße.
 // N7h3: Globus schärfer: globusKachel() rechnet die Erdtextur in Kacheln von 8 × 8 Erdzellen (2/4/8 Stichproben je Zelle, Rechnung wie die scharfen Fernstufen),
 //    globusBedarf() sagt, welche die Ansicht zeigt (Mitte zuerst), globusAuftrag() malt den Globus in Zeitanteilen aus den feinsten vorhandenen Kacheln.
+// AP9: Zeichen der Arena-Parks je Klasse in den Fernstufen (arMalen), ein- und ausschaltbar; Antippen (arBei) und Auskunft (arInfo) beantwortet diese Datei im Bildkern selbst.
 (function(root){
 'use strict';
 var GW=600, GH=300, ZF=1024, WF=GW*ZF, HF=GH*ZF, S=128, IW=512, IH=256, ZONE=58, WEGE_BIS=8, MAX=12;
@@ -173,7 +174,8 @@ function netz(G,A,seed,x0,y0,lod,n,F,px,Bf){var pal=F.pal,zn={n:0},fein=!!(Bf&&N
   if(SL&&kk!=null){P2(pp[0]+(x-um(x))*ZF,pp[1],p0);SL.push(Math.round(p0[0]),Math.round(p0[1]),GROE(kk));continue}   // N7b1: Symbol nach Größe, unten gemalt
   var gross=a===2||a===4,gr=lod<=6?(gross?7:5):lod<=9?(gross?5:3):(gross?3:2);
   P2(pp[0]+(x-um(x))*ZF,pp[1],p0);if(gr>2)pkt(p0[0]-gr/2-1,p0[1]-gr/2-1,pal[F.dunkel],gr+2);pkt(p0[0]-gr/2,p0[1]-gr/2,pal[OFARBE[a]],gr)}
- if(SL&&SL.length)symbole(SL,px,F,true)}
+ if(SL&&SL.length)symbole(SL,px,F,true);
+ if(AR_AN)arMalen(G,A,seed,x0,y0,lod,n,px,F)}
 
 // N7h2 (27.11.2026): Flüsse und Straßen der scharfen Fassung, Lauf wie im Kartenstück (weltgen.js flussLinien, wegLinienFein), nur so fein, wie es Bildpunkte gibt:
 // Breite aus der echten Flussbreite (HW) bzw. dem Rang, Wegpunkte höchstens alle 2 Bildpunkte, kleinste Flüsse (Klasse 1) nur, solange sie mindestens 0,4 Bildpunkte breit sind, größere
@@ -252,6 +254,11 @@ var SYM_ROH={
  5:['...k...k...','..krk.krk..','.krrrkrrrk.','kkkkkkkkkkk','kwkwkwkwkwk','kwwwwwwwwwk','kswwkkkwwsk','kswkdddkwsk','kkkkkkkkkkk'],
  6:['......k......','.k...krk...k.','krk.krrrk.krk','krk.khhhk.krk','kwkkkkkkkkkwk','kwkwkwkwkwkwk','kwwwwwwwwwwwk','kswwwkkkwwwsk','kswwkdddkwwsk','kswwkdddkwwsk','kkkkkkkkkkkkk'],
  7:['.......b.......','.......bb......','.......k.......','......kgk......','.k...kgggk...k.','kbk.kgggggk.kbk','kwk.khhhhhk.kwk','kwkkkkkkkkkkkwk','kwkwkwkwkwkwkwk','kwwwwwwwwwwwwwk','kswwwwkkkwwwwsk','kswwwkdddkwwwsk','kswwwkdddkwwwsk','kkkkkkkkkkkkkkk'],
+ // AP9: Arena-Parks je Klasse (30 + Klasse): Oval mit Sand, Blut und roten Fahnen statt Dächern. 31 Sand Pit, 32 Bone Mill, 33 Blood Ring, 34 Great Amphitheatre
+ 31:['....krr..','....krr..','..kkkkk..','.khhhhhk.','khhrrrhhk','.khhhhhk.','..kkkkk..'],
+ 32:['.....krrr..','.....krrr..','.....k.....','..kkkkkkk..','.kwwwwwwwk.','kwwhhhhhwwk','kwhrrrrrhwk','kwwhhhhhwwk','kskwwwwwksk','.kkssssskk.','...kkkkk...'],
+ 33:['..krr....krr.','..krr....krr.','..k......k...','..kkkkkkkkk..','.kwwwwwwwwwk.','kwwkhhhhhkwwk','kwkhhrrrhhkwk','kwwkhhhhhkwwk','kskwwwwwwwksk','kdsdsdsdsdsdk','.kkkkkkkkkkk.'],
+ 34:['...krr..krr..krr.','...krr..krr..krr.','...k....k....k...','...kkkkkkkkkkk...','.kkgggggggggggkk.','kgwwkkkkkkkkkwwgk','kgwkhhhhhhhhhkwgk','kgwkhhrrrrrhhkwgk','kgwkhhhhhhhhhkwgk','kgwwkkkkkkkkkwwgk','kwgggggggggggggwk','kdsdsdsdsdsdsdsdk','kdsdsdsdsdsdsdsdk','.kkkkkkkkkkkkkkk.'],
  16:['.k.','khk','.k.'],                          // Globus: Großstadt
  17:['..k..','.kgk.','kgggk','.kgk.','..k..']};   // Globus: Hauptstadt
 var SYM_FARBE={k:1,r:36,h:47,w:5,s:4,d:0,g:53,b:36};   // Palettennummern AT3-64 (Rattenpergament)
@@ -264,6 +271,42 @@ function symbole(L,px,F,raute,bw,bh,z){var S=symBau(),pal=F.pal,W=raute?IW:bw,H=
  for(var q=0;q<o.length;q++){i=o[q];var s=S[L[i+2]];if(!s)continue;var sx=L[i]-((s.w*z)>>1),sy=L[i+1]-((s.h*z)>>1);
   for(var y=0;y<s.h*z;y++){var Y=sy+y;if(Y<0||Y>=H)continue;for(var x=0;x<s.w*z;x++){var c=s.m[((y/z)|0)*s.w+((x/z)|0)];if(c<0)continue;var X=sx+x;if(X<0||X>=W)continue;var p=Y*W+X;
    if(raute&&TAB[p]<0)continue;px[p]=pal[c]}}}}
+
+// AP9 (21.12.2026, ARENAPARK_FAHRPLAN.md): Zeichen der Arena-Parks in den Fernstufen, ins Fernbild gemalt wie die Ortssymbole: beim Wischen kostet das im Hauptkern nichts.
+// Staffel (Vorschlag, Regel 11): letzte Stufe je Klasse AR_BIS, also ganz weit draußen nur die großen, beim Näherkommen auch die kleinen. Bis AR_ECHT (⅟64) steht das Zeichen auf der
+// echten Lage (arenaplatz.js lage, einmal je Stadt gemerkt), nur wenn dort der Ortsname läge (weltkarte.js namenMalen, über der Stadt), rutscht es über den Namen. Weiter draußen läge
+// es im Ortsbild oder Ortssymbol und steht darum rechts daneben. Hat die Arena keinen Platz
+// auf der Karte (oder weicht sie dem Ludus), steht das Zeichen immer neben der Stadt. Kosten: nur die Orte im Bild. Nicht auf dem Globus.
+// Quelle: die Daten, die der Bildkern für AP3a ohnehin hat (seine Variablen A, G, seed, gen, AR, arBelegt); ohne AR (?ap=0, ?ap0=0, ?ap3=0) gibt es keine Zeichen.
+// Nachrichten der Karte: {art:'arenen', an} · {art:'arenaBei', id, gen, x, y, lod, T} · {art:'arenaInfo', id, gen, ks}; die Antworten gehen als „antwort“ zurück wie jede Frage.
+var AR_AN=false, AR_BIS=[0,8,10,11,12], AR_ECHT=6, AR_RAND=70, AR_NB=62, AR_NH=30, ARQ=null, ARKL=new WeakMap();
+function arQuelle(){return ARQ||(root.AR&&root.AT3ARENAPARK?{P:root.AT3ARENAPARK,lage:root.AR.lage,belegt:root.arBelegt,HALB:root.AT3POSTEN&&root.AT3POSTEN.HALB}:null)}
+function arKlasse(Q,A,seed,k){var T=ARKL.get(A.orte);if(!T)ARKL.set(A.orte,T=new Uint8Array(A.orte.length));if(!T[k]){var w={seed:seed,A:A};T[k]=1+(Q.P.hat(w,k)?Q.P.von(w,k).klasse:0)}return T[k]-1}
+// f(k, Klasse, fx, fy, ox, oy) je Arena, deren Erdzelle das Feldrechteck samt r Feldern Rand berührt: Feld (x ohne Naht) und Versatz in Bildpunkten
+function arJe(Q,G,A,seed,x0,y0,x1,y1,r,lod,f){var nr=ortNr(A),S=symBau(),s=32/(1<<lod),ya=Math.max(0,Math.floor((y0-r)/ZF)),ye=Math.min(GH-1,Math.floor((y1+r)/ZF)),za=Math.floor((x0-r)/ZF),ze=Math.floor((x1+r)/ZF);
+ for(var y=ya;y<=ye;y++)for(var x=za;x<=ze;x++){var zi=y*GW+um(x);if(!(A.ort[zi]&15))continue;var k=nr.get(zi);if(k==null)continue;var c=arKlasse(Q,A,seed,k);if(!c||lod>AR_BIS[c])continue;
+  var vx=(x-um(x))*ZF,l=lod<=AR_ECHT&&Q.lage?Q.lage(k):null;if(l&&Q.belegt&&Q.belegt(l))l=null;
+  var p=G.ortPunkt(seed,A,um(x),y),g=GROE?GROE(k):c+3,h=Q.HALB?(Q.HALB[g]||Q.HALB[7])*s:0,Y=0;      // h: halbe Höhe des Ortsbilds in Bildpunkten, halbe Breite das Doppelte
+  if(l){var dx=l.x+l.w/2-p[0],dy=l.y+l.h/2-p[1],X=(dx-dy)*s,u=-h-2,hs=S[30+c].h>>1;Y=(dx+dy)*s/2;      // u: Unterkante des Namens
+   Y=h&&Math.abs(X)<AR_NB&&Y-hs<u&&Y+hs>u-AR_NH?u-AR_NH-hs-Y:0;f(k,c,l.x+l.w/2+vx,l.y+l.h/2,0,Y)}
+  else{var o=S[g];f(k,c,p[0]+vx,p[1],Math.round(Math.max((o?o.w:9)>>1,h*1.4))+(S[30+c].w>>1)+2,2)}}}
+function arMalen(G,A,seed,x0,y0,lod,n,px,F){var Q=arQuelle(),L=[];if(!Q)return;
+ arJe(Q,G,A,seed,x0,y0,x0+n,y0+n,AR_RAND*n/128,lod,function(k,c,fx,fy,ox,oy){var a=(fx-x0)/n,b=(fy-y0)/n;L.push(Math.round(256+(a-b)*256+ox),Math.round((a+b)*128+oy),30+c)});
+ if(L.length)symbole(L,px,F,true)}
+// Arena, deren Zeichen in der Stufe lod dem Weltpunkt x, y am nächsten liegt (höchstens T Bildpunkte, und näher als jedes Ortssymbol): {k, klasse} oder null
+function arBei(G,A,seed,q){var Q=arQuelle();if(!Q||!AR_AN)return null;var s=32/(1<<q.lod),r=(q.T+AR_RAND)*2/s,b=null,bd=q.T*q.T;
+ arJe(Q,G,A,seed,q.x,q.y,q.x,q.y,r,q.lod,function(k,c,fx,fy,ox,oy){var dx=fx-q.x,dy=fy-q.y,X=(dx-dy)*s+ox,Y=(dx+dy)*s/2+oy,d=X*X+Y*Y;if(d<bd){bd=d;b={k:k,klasse:c}}});
+ if(!b)return null;var ya=Math.max(0,Math.floor((q.y-r)/ZF)),ye=Math.min(GH-1,Math.floor((q.y+r)/ZF));
+ for(var y=ya;y<=ye;y++)for(var x=Math.floor((q.x-r)/ZF);x<=Math.floor((q.x+r)/ZF);x++){if(!(A.ort[y*GW+um(x)]&15))continue;var p=G.ortPunkt(seed,A,um(x),y),dx=p[0]+(x-um(x))*ZF-q.x,dy=p[1]-q.y,X=(dx-dy)*s,Y=(dx+dy)*s/2;if(X*X+Y*Y<bd)return null}
+ return b}
+// Name, Klasse und Kartenlage zu Ortsnummern (My Places)
+function arInfo(G,A,seed,ks){var Q=arQuelle(),w={seed:seed,A:A};if(!Q)return[];return ks.map(function(k){var v=Q.P.von(w,k);if(!v)return null;var l=Q.lage?Q.lage(k):null;if(l)return{k:k,name:v.name,klasse:v.klasse,x:l.x+l.w/2,y:l.y+l.h/2};
+ var z=A.orte[k]&0xffffff,p=G.ortPunkt(seed,A,z%GW,(z/GW)|0);return{k:k,name:v.name,klasse:v.klasse,x:p[0]+.5,y:p[1]+.5}}).filter(Boolean)}
+function arAn(b,q){AR_AN=!!b;if(q!==undefined)ARQ=q}      // q: eigene Quelle {P, lage, belegt, HALB} (Tests)
+function arPost(e){var d=e.data,m;if(!d)return;if(d.art==='arenen'){AR_AN=!!d.an;return}if(d.art!=='arenaBei'&&d.art!=='arenaInfo')return;m={art:'antwort',id:d.id};
+ if(!root.A||d.gen!==root.gen)m.fehlt=true;else try{m.arena=d.art==='arenaBei'?arBei(root.G,root.A,root.seed,d):arInfo(root.G,root.A,root.seed,d.ks)}catch(x){m.fehlt=true}
+ root.postMessage(m)}
+if(typeof importScripts==='function'&&root.addEventListener)root.addEventListener('message',arPost);
 
 // N7a3c1 (Thomas 25.11.2026): Mini-Pläne der Orte (ortsbild.js mini) in den Fernstufen ⅟16–⅟512 (lod 4 bis MINI_BIS). Der Bildkern setzt MINI = {hole(k) → {x0, y0, W, m}
 // oder null (dann fragt er den Ortskern), lut[256] → Farbnummer der Palette}. Jeder Bildpunkt der Ortsraute nimmt das Planfeld unter seiner Mitte (ab ⅟128 fallen
@@ -342,6 +385,6 @@ function dunkler(tex,F){var inv=new Map(),d=new Uint32Array(tex.length);for(var 
 // N4c1: Reiche auf dem Erdbild des Globus (600 × 300 Farben): Grenze dunkel, jede vierte Zelle in der Reichsfarbe
 function reicheErde(tex,RE,F){for(var i=0;i<GW*GH;i++){var r=RE.z[i];if(!r)continue;var x=i%GW,y=(i/GW)|0,e=RE.z[x+1<GW?i+1:i+1-GW],s=y+1<GH?RE.z[i+GW]:0,rc=RE.f[r-1];
   if((e&&e!==r)||(s&&s!==r))tex[i]=F.pal[F.du[rc]];else if(RE.hl?r===RE.hl&&!((x+y)&1):!(x&1)&&!(y&1))tex[i]=F.pal[rc]}return tex}   // N17a: Hervorhebung wie in farben()
-var FB={rangAn:rangAn,R_BIS:R_BIS,R_FARBE:R_FARBE,n7h2An:n7h2An,groesseAn:groesseAn,globusOrte:globusOrte,symbole:symbole,SYM_ROH:SYM_ROH,miniAn:miniAn,MINI_BIS:MINI_BIS,ortNr:ortNr,reicheErde:reicheErde,S:S,IW:IW,IH:IH,MAX:MAX,WEGE_BIS:WEGE_BIS,TAB:TAB,kachel:kachel,scharf:scharf,S_SCHARF:S_SCHARF,feinH:feinH,uebersicht:uebersicht,UFARBE:UFARBE,U_AB:U_AB,globus:globus,globusAuftrag:globusAuftrag,globusKachel:globusKachel,globusBedarf:globusBedarf,globusStufe:globusStufe,GK:GK,GTX:GTX,GTY:GTY,aufGlobus:aufGlobus,dunkler:dunkler,weich:weich};
+var FB={arAn:arAn,arBei:arBei,arInfo:arInfo,AR_BIS:AR_BIS,rangAn:rangAn,R_BIS:R_BIS,R_FARBE:R_FARBE,n7h2An:n7h2An,groesseAn:groesseAn,globusOrte:globusOrte,symbole:symbole,SYM_ROH:SYM_ROH,miniAn:miniAn,MINI_BIS:MINI_BIS,ortNr:ortNr,reicheErde:reicheErde,S:S,IW:IW,IH:IH,MAX:MAX,WEGE_BIS:WEGE_BIS,TAB:TAB,kachel:kachel,scharf:scharf,S_SCHARF:S_SCHARF,feinH:feinH,uebersicht:uebersicht,UFARBE:UFARBE,U_AB:U_AB,globus:globus,globusAuftrag:globusAuftrag,globusKachel:globusKachel,globusBedarf:globusBedarf,globusStufe:globusStufe,GK:GK,GTX:GTX,GTY:GTY,aufGlobus:aufGlobus,dunkler:dunkler,weich:weich};
 if(typeof module!=='undefined'&&module.exports)module.exports=FB;else root.AT3FERN=FB;
 })(typeof self!=='undefined'?self:this);
