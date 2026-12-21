@@ -158,6 +158,12 @@ function dingeAn(K,auf){var r=rect('stairs'),y=r.y;
  K.ort({id:'th-ding-tafel',name:T('orte').tafel.name,sub:T('orte').tafel.sub,platzhalter:false,rect:{x:r.x+250,y:y-74,w:92,h:70}});
  anWand({id:'th-monat',x:r.x+358,y:y-76,w:66,h:74,male:function(g){g.setTransform(1,.05,0,1,0,0);R(g,2,2,62,42,'#1f140b');R(g,3,3,60,40,GOLD[1]);R(g,3,3,60,1,GOLD[2]);R(g,7,7,52,32,'#2c2520');for(var i=0;i<34;i++){var u=Math.abs(i-17);R(g,16+i,24+(u*u/24|0),1,15-(u*u/24|0),'#3b332c')}R(g,27,11,13,15,'#3b332c');g.fillStyle='#57493c';R(g,30,16,2,2,'#57493c');R(g,35,16,2,2,'#57493c');   // nur ein Umriss: gerade niemand
   R(g,0,45,66,27,'#1f140b');R(g,1,46,64,25,'#cbb98a');zeilen(g,T('monat').slice(0,2),33,47,8,7,'#2a1a10');zeilen(g,[T('monat')[2]],33,62,8,7,'#8e2a1c')}});
+ // GB1: drei Echos des Hauses oben (geb-totenhalle.js, dieselbe Zeichnung): die Gästeliste, das Ende des roten Teppichs, der Zimmerschlüssel. Nur Etage 1, ohne das neue Haus (?gb1=0) fehlt alles drei.
+ var HO=root.L4GB1;if(HO&&!ETAGE&&HO.t('unten.liste')){var gl=HO.t('unten.zeilen').split('|');
+  anWand({id:'th-gaeste',x:r.x+182,y:y-70,w:44,h:70,male:function(g){R(g,5,4,38,64,'rgba(0,0,0,.4)');HO.liste(g,3,2,38,66,HO.t('unten.liste'),4);R(g,5,40,34,21,'#e9dcb6');HO.klein(g,gl[0],22,42,'#2a1a10');HO.klein(g,gl[1],22,48,'#2a1a10');HO.klein(g,gl[2],22,54,'#8e2a1c')}});
+  K.ort({id:'th-ding-gaeste',name:HO.t('unten.name'),sub:HO.t('unten.sub'),platzhalter:false,rect:{x:r.x+182,y:y-70,w:44,h:70}});
+  K.bild({id:'th-laeufer',x:TX0+17,y:y+1,w:30,h:46,ebene:'hinten',flach:true,male:function(g){HO.laeufer(g,0,0,30,34,7,true);R(g,3,9,7,3,'#4a0f12');R(g,17,20,9,4,'#4a0f12');R(g,8,27,5,3,'#4a0f12')}});
+  anWand({id:'th-schluessel',x:r.x+229,y:y-36,w:13,h:22,male:function(g){R(g,5,0,3,3,EISEN[2]);R(g,6,3,1,5,'#c9b98d');R(g,2,7,9,9,'#1f140b');R(g,3,8,7,7,'#c23a2c');R(g,5,10,3,3,'#f0dca6');R(g,6,16,1,5,GOLD[0]);R(g,7,19,2,1,GOLD[0])}})}
  pfostenschild(K,'geruch',r.x+300,y+118,T('geruch'),6);
  ding(K,{id:'trage',x:r.x+214,fy:r.y+64,w:76,h:20,tief:12,male:function(g){R(g,3,17,70,3,'rgba(0,0,0,.4)');R(g,0,4,76,3,HOLZ[2]);R(g,0,14,76,3,HOLZ[2]);R(g,0,4,76,1,HOLZ[0]);R(g,0,14,76,1,HOLZ[0]);R(g,9,5,58,10,'#a89c7c');for(var i=0;i<9;i++)R(g,11+i*6,5+(i%3),2,9-(i%3),'#92866a');R(g,26,7,17,6,'#6b2a1f');R(g,30,6,9,8,'#5a2019');R(g,50,8,6,3,'#6b2a1f')}});   // Trage, zuletzt benutzt: immer
  // Opferstock: Schloss größer als der Schlitz
