@@ -52,9 +52,10 @@ function urkundeBau(){const c=mk(128,256,{willReadFrequently:true}),g=X(c);F(g,0
  g.font='10px "AT3 Text",monospace';g.fillStyle='#3a2414';g.fillText('*AFTER ONE',64,232);g.fillText('FINAL FIGHT',64,244);
  MU.urkunde=c;MU.urkundeB=R.bild(c);}
 // Gesicht des Besitzers aus 1.0 (faceShot) auf einer Tafel, im Kerzenlicht von unten in festen Stufen. n = Kerzen
-function gesichtBau(){MU.gesicht=[];const g=FI.og,FW=160,FH=104;for(const mood of ['calm','smirk']){const c=mk(FW,FH,{willReadFrequently:true});VG.wahl.gesicht(c,g,{haut:0,narbe:0,grau:1,yaw:.05,blick:[0,.1],mood,sink:0},6);const q=X(c),im=q.getImageData(0,0,FW,FH),d=new Uint32Array(im.data.buffer);
+function gesichtBild(mood){const g=FI.og,FW=160,FH=104,c=mk(FW,FH,{willReadFrequently:true});VG.wahl.gesicht(c,g,{haut:0,narbe:0,grau:1,yaw:.05,blick:[0,.1],mood,sink:0},6);const q=X(c),im=q.getImageData(0,0,FW,FH),d=new Uint32Array(im.data.buffer);
   /* unter dem Kinn: Tunika statt nackter Schultern, die Linie am Hals wird Goldborte */for(let i=0;i<d.length;i++){const v=d[i];if((v>>>24)<120){d[i]=0;continue;}const x=i%FW,y=i/FW|0;if(y<66||y<74&&Math.abs(x-80)<16)continue;const l=((v&255)*.3+(v>>8&255)*.5+(v>>16&255)*.2)/255;d[i]=y<70?pack(mix(110,236,l)|0,mix(76,184,l)|0,mix(20,70,l)|0):pack(mix(54,196,l)|0,mix(10,54,l)|0,mix(16,60,l)|0);}
-  const T=mk(256,128,{willReadFrequently:true});X(T).putImageData(im,48,12);MU.gesicht.push(R.bild(T));}}
+  const T=mk(256,128,{willReadFrequently:true});X(T).putImageData(im,48,12);return R.bild(T);}
+function gesichtBau(){MU.gesicht=['calm','smirk'].map(gesichtBild);}
 // Schatten des Besitzers an der Wand: einmal aus den Punkten der Puppe von den Kerzen aus auf die Wand geworfen. Das Grinsen ist eine Sichel aus Licht im Kopf des Schattens, drei feste Stufen
 function schattenBau(){const W=512,H=256,e=W/(WX1-WX0),ey=H/WY1,mk2=new Uint8Array(W*H),L=[4,40+KH+4,-2],o=FI.o;let kx=0,ky=0,kn=0;
  for(const G of o.GR){const m=o.M[G.a];for(let i=0;i<G.k;i++){const x=m[0]*G.x[i]+m[1]*G.y[i]+m[2]*G.z[i]+m[9],y=m[3]*G.x[i]+m[4]*G.y[i]+m[5]*G.z[i]+m[10],z=m[6]*G.x[i]+m[7]*G.y[i]+m[8]*G.z[i]+m[11],t=(WZ-L[2])/(z-L[2]);if(t<1)continue;const X1=L[0]+(x-L[0])*t,Y1=L[1]+(y-L[1])*t,a=(X1-WX0)*e|0,b=H-1-(Y1*ey|0);if(G.a===2){kx+=X1;ky+=Y1;kn++;}for(let j=0;j<5;j++)for(let k=0;k<5;k++){const A=a+k-2,Bq=b+j-2;if(A>=0&&Bq>=0&&A<W&&Bq<H)mk2[Bq*W+A]=1;}}}
@@ -235,10 +236,11 @@ let UEX=99;// wann die Kamera das Tor durchquert
 function tunnelMalen(P){const W=[[GZ0,0],[GZ1,511.9]];for(const x of [-44,44])R.flaeche(P,[[x,0,GZ0],[x,0,GZ1],[x,112,GZ1],[x,112,GZ0]],[[0,127.9],[511.9,127.9],[511.9,0],[0,0]],MU.tWand,{beid:1});void W;
  R.flaeche(P,[[-44,0,GZ0],[44,0,GZ0],[44,0,GZ1],[-44,0,GZ1]],[[0,127.9],[0,0],[511.9,0],[511.9,127.9]],MU.tBoden,{beid:1});R.flaeche(P,[[-44,112,GZ0],[44,112,GZ0],[44,112,GZ1],[-44,112,GZ1]],[[0,63.9],[0,0],[511.9,0],[511.9,63.9]],MU.tDecke,{beid:1});
  R.flaeche(P,[[-44,0,GZ0],[44,0,GZ0],[44,112,GZ0],[-44,112,GZ0]],[[0,63.9],[63.9,63.9],[63.9,0],[0,0]],MU.tDecke,{beid:1,hell:.4});}
-function ringMalen(P,laut,hell){const N=64,{sa,ca}=P;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,xa=Math.sin(a)*RM,za=Math.cos(a)*RM,xb=Math.sin(b)*RM,zb=Math.cos(b)*RM;if((P.C[0]-xa)*sa+(P.C[2]-za)*ca<0&&(P.C[0]-xb)*sa+(P.C[2]-zb)*ca<0)continue;const u=2048-i*32,m=hsh(i*3.7+Math.floor(VG.T()*4.2+hsh(i)*4)*1.9)<laut?ORT.steh:ORT.sitz,tor=GTOR.includes(i),y0=tor?GH:0,v0=tor?255.9*(1-GH/RHO):255.9;
+// welle(a) 0…1 (ab VB5-8): wie viele am Winkel a stehen, statt laut
+function ringMalen(P,laut,hell,welle){const N=64,{sa,ca}=P;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,xa=Math.sin(a)*RM,za=Math.cos(a)*RM,xb=Math.sin(b)*RM,zb=Math.cos(b)*RM;if((P.C[0]-xa)*sa+(P.C[2]-za)*ca<0&&(P.C[0]-xb)*sa+(P.C[2]-zb)*ca<0)continue;const u=2048-i*32,m=hsh(i*3.7+Math.floor(VG.T()*4.2+hsh(i)*4)*1.9)<(welle?welle(a):laut)?ORT.steh:ORT.sitz,tor=GTOR.includes(i),y0=tor?GH:0,v0=tor?255.9*(1-GH/RHO):255.9;
   R.flaeche(P,[[xa,y0,za],[xb,y0,zb],[xb,RHO,zb],[xa,RHO,za]],[[u-.01,v0],[u-32,v0],[u-32,0],[u-.01,0]],m,{beid:1,hell});}
  /* Torbogen */for(const x of [-50,50])R.kasten(P,x,0,GZ1+2,10,GH,16,MU.stein,{L:LS,k:2,hell:.95});R.kasten(P,0,GH-12,GZ1+2,110,14,18,MU.stein,{L:LS,k:2,hell:1});}
-function sonneMalen(P){const d=900,x=P.C[0]+LS[0]*d,y=P.C[1]+LS[1]*d,z=P.C[2]+LS[2]*d,r=64,w=Math.atan2(LS[0],LS[2]),c=Math.cos(w)*r,s=Math.sin(w)*r;R.flaeche(P,[[x-c,y-r,z+s],[x+c,y-r,z-s],[x+c,y+r,z-s],[x-c,y+r,z+s]],[[0,31.9],[31.9,31.9],[31.9,0],[0,0]],ORT.sonne,{beid:1,fest:8e8});}
+function sonneMalen(P,r=64,hub=0){const d=900,x=P.C[0]+LS[0]*d,y=P.C[1]+LS[1]*d+hub,z=P.C[2]+LS[2]*d,w=Math.atan2(LS[0],LS[2]),c=Math.cos(w)*r,s=Math.sin(w)*r;R.flaeche(P,[[x-c,y-r,z+s],[x+c,y-r,z-s],[x+c,y+r,z-s],[x-c,y+r,z+s]],[[0,31.9],[31.9,31.9],[31.9,0],[0,0]],ORT.sonne,{beid:1,fest:8e8});}
 // Blutlache: feste Ringe
 function lache(P,x,z,r){if(r<1)return;if(!MU.lache){const c=mk(32,32,{willReadFrequently:true}),g=X(c);for(let y=0;y<32;y++)for(let x1=0;x1<32;x1++){const a=Math.atan2(y-16,x1-16),q=Math.hypot(x1-15.5,y-15.5)/(12.5+Math.sin(a*3)*1.8+Math.sin(a*7+1)*1.3);if(q<1&&(q<.7||(x1+y&1)))F(g,x1,y,1,1,q<.45?'#4a0f10':q<.8?'#6a1614':'#7a2a24');}MU.lache=R.bild(c);}R.flaeche(P,[[x-r,.35,z+r],[x+r,.35,z+r],[x+r,.35,z-r],[x-r,.35,z-r]],[[0,31.9],[31.9,31.9],[31.9,0],[0,0]],MU.lache,{beid:1,hell:1});}
 const sterne=[],S_F=[pack(250,250,255),pack(255,226,170),pack(255,196,110)],stern=(p,gr=1)=>sterne.push({p,t:0,gr,s:sterne.length*7+gr*3});
@@ -317,5 +319,6 @@ VG.sequenz({id:'07',lied:132,laden:['../sturz-fx.js','../gangarten.js','../koenn
    e1('jubel',u,Z.JUBEL,()=>{VG.raumLaut('menge',.9,.15);VG.spiel('jubel3',.8);VG.spiel('jubel1',.6);VG.spiel('cheer1',.5);});e1('auf',u,Z.AUF+.3,()=>VG.spiel('effort',.7));e1('hurt',u,17.4,()=>VG.spiel('hurt03',.6));
    for(const [j,t] of [17.1,17.9,18.3].entries())e1('as'+j,u,t,()=>VG.spiel('step',.6));e1('heb',u,Z.HEBT+.3,()=>{VG.spiel('jubel3',.7);VG.raumLaut('menge',1,.2);});
   },malen:bild}]});
-window.VG7={Z,ENDE,SCHNITT,kamera,heldStellen,tigerStellen,gruppe,szene,teile:()=>({FI,HW,TP,MU,ORT,ST}),get UEX(){return UEX;},proben(u){const P=BI.nimm(kamera(u));ALT=-1;tuchUhr(u,1/60);szene(P,u);return P;}};
+// Bausteine für Sequenz 8 und später: dieselbe Arena, derselbe Mann, derselbe Besitzer
+window.VG7={bau:{ST7,LS,LZ,RM,GH,GZ1,TO,heldMach,schenkel,anwenden,gesichtBild,besitzerStellen,tunnelMalen,ringMalen,sonneMalen,lache,stern,sterneMalen,sterne,mantelMalen},Z,ENDE,SCHNITT,kamera,heldStellen,tigerStellen,gruppe,szene,teile:()=>({FI,HW,TP,MU,ORT,ST}),get UEX(){return UEX;},proben(u){const P=BI.nimm(kamera(u));ALT=-1;tuchUhr(u,1/60);szene(P,u);return P;}};
 })();

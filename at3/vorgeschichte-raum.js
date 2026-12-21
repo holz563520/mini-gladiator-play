@@ -56,7 +56,7 @@ function hand(P,p,vor,hoch,r,haut,L,o={}){const {f,u,a}=achsen(vor,hoch),sp=o.li
  // Mittelhand, vier Knochen und Ballen
  const Y=[.62,.22,-.2,-.6],XK=[1.7,1.82,1.74,1.55],RR=[.27,.29,.27,.23];g(W(0,0,0),W(.9,0,.05),.5,.62,haut);for(let k=0;k<4;k++)g(W(.2,Y[k]*.5,.12),W(XK[k],Y[k],.14),.34,RR[k]*1.08,haut);g(W(.35,.35,-.15),W(1,.62,-.22),.42,.36,haut);
  const LG=[[.8,.55,.42],[.9,.62,.46],[.84,.58,.44],[.64,.44,.36]],spitze=[];
- for(let k=0;k<4;k++){const b=be(k);let x=XK[k],y=Y[k],s=.14,w=0,q=W(x,y,s);const kn=(o.kn||[1.25,1.65,1.15]).map(v=>v*b);for(let j=0;j<3;j++){w+=kn[j];const l=LG[k][j];x+=Math.cos(w)*l;s-=Math.sin(w)*l;y+=(o.spreiz||0)*(1.5-k)*.12*l;const e=W(x,y,s),ra=RR[k]*(1-j*.09),rb=RR[k]*(.92-j*.09);g(q,e,ra,rb,haut);
+ for(let k=0;k<4;k++){const b=be(k);let x=XK[k],y=Y[k],s=.14,w=0,q=W(x,y,s);const kn=(o.kn||[1.25,1.65,1.15]).map(v=>v*b);for(let j=0;j<3;j++){w+=kn[j];const l=LG[k][j];x+=Math.cos(w)*l;s-=Math.sin(w)*l;y+=(o.spreiz||0)*(1.5-k)*.12*l+(o.faecher?o.faecher[k]*l:0);/* faecher = jeder Finger für sich zur Seite (V-Zeichen) */const e=W(x,y,s),ra=RR[k]*(1-j*.09),rb=RR[k]*(.92-j*.09);g(q,e,ra,rb,haut);
     if(j===2&&b<.6)g(W(x-Math.cos(w)*.2,y,s+Math.sin(w)*.2+rb*.55),e,rb*.6,rb*.5,NAGEL);
     const ring=(o.ringe||[]).find(v=>v[0]===k&&(v[3]||0)===j);if(ring){const t1=[0,1,2].map(i=>mix(q[i],e[i],.3)),t2=[0,1,2].map(i=>mix(q[i],e[i],.66));g(t1,t2,ra*1.2,ra*1.2,ring[1]||GOLD,{glanz:1,ab:.01,bis:.99});if(ring[2]){const nx=Math.sin(w),ns=Math.cos(w),m=[0,1,2].map(i=>mix(t1[i],t2[i],.5)+(f[i]*nx+a[i]*ns*sp)*ra*1.15*r);g(m,m,.125,.125,ring[2],{glanz:1});}}
     q=e;}spitze.push(q);}
