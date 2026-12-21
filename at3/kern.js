@@ -73,6 +73,8 @@ var OST_V=false;function OST(){if(root.AT3OCHSENSTALL)return root.AT3OCHSENSTALL
 var OST_ARTEN={ostArbeit:1,ostSchnitt:1,ostUmzug:1};
 function hatRinder(z){var w=z.gla&&z.gla.wf;return !!w&&Array.isArray(w.tiere)&&w.tiere.some(function(t){return t&&t.art==='stier'})}
 function FUH(){if(root.AT3FUHREN)return root.AT3FUHREN;if(typeof module!=='undefined'&&module.exports)return require('./fuhren.js');if(typeof root.importScripts==='function'){try{root.importScripts('fuhren.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3FUHREN||null}      // MV2: fünf Karren (z.fu), erst mit dem ersten Befehl fuhreLos
+function SUT(){if(root.AT3SUCHTRUPP)return root.AT3SUCHTRUPP;if(typeof module!=='undefined'&&module.exports)return require('./suchtrupp.js');if(typeof root.importScripts==='function'){try{root.importScripts('suchtrupp.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3SUCHTRUPP||null}      // TF3a: Suchtrupp (z.gla.su), erst mit dem ersten Befehl
+var SUT_ARTEN={suchLos:1,suchWahl:1,suchErgebnis:1,suchZurueck:1};
 var FUH_ARTEN={fuhreLos:1,fuhreZurueck:1,fuhreMarkt:1};
 var TBF_ARTEN={totenFreiwilliger:1};      // TH6: der Freiwillige aus dem Intro der Halle der Toten (totenbuch.js freiwilligerBefehl), genau einmal je Spielstand
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
@@ -187,7 +189,7 @@ var ARTEN={
 // Eine gemeinsame Prüfung für Annehmen (befehl) und Laden (ausStand): was angenommen wird, muss sich wartend speichern und wieder laden lassen.
 // Neue Befehlsarten nur hier eintragen: [Arten, Modul, Name der Prüfliste im Modul].
 var MAX_TICK=2147483647, BEFEHLSARTEN=[[RW_ARTEN,RW],[WS_ARTEN,WS],[BAU_ARTEN,BAU],[GEL_ARTEN,GELM],[BRU_ARTEN,BRU],[WEG_ARTEN,WEG],[WAR_ARTEN,WAR],[REI_ARTEN,REI],[TIE_ARTEN,TIE],[ZUG_ARTEN,ZUG],[DWI_ARTEN,DWI],[LAG_ARTEN,LAG],
- [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[OST_ARTEN,OST]];
+ [GES_ARTEN,GES],[KB_ARTEN,KB],[LUP_ARTEN,LUPP],[HEB_ARTEN,HEB],[EIN_ARTEN,EIN],[PRK_ARTEN,PRK],[KG_ARTEN,KGB,'BEFEHLE'],[FW_ARTEN,FWB,'BEFEHLE'],[THD_ARTEN,THD],[SMI_ARTEN,SMI],[STD_ARTEN,STD],[TOF_ARTEN,TOF],[FUH_ARTEN,FUH],[SUT_ARTEN,SUT],[TBF_ARTEN,TOB,'BEFEHLE'],[KPF_ARTEN,KPF],[OST_ARTEN,OST]];
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function ganzBis(v,max){return typeof v==='number'&&v===Math.floor(v)&&v>=0&&v<=max}
 function pruefer(art){if(typeof art!=='string')return null;if(eigen(ARTEN,art))return ARTEN[art];
@@ -222,6 +224,7 @@ function anwenden(z){if(!z.warte.length)return 0;
   else if(SMI_ARTEN[b.art]){if(SMI())SMI().befehl(z,b.art,b.wert)}      // WS2
   else if(STD_ARTEN[b.art]){if(STD())STD().befehl(z,b.art,b.wert)}      // WK1
   else if(TOF_ARTEN[b.art]){if(TOF())TOF().befehl(z,b.art,b.wert)}      // TH8
+  else if(SUT_ARTEN[b.art]){if(z.gla&&SUT())SUT().befehl(z,b.art,b.wert)}      // TF3a
   else if(FUH_ARTEN[b.art]){if(FUH())FUH().befehl(z,b.art,b.wert)}      // MV2
   else if(KPF_ARTEN[b.art]){if(KPF())KPF().befehl(z,b.art,b.wert)}      // MV13a
   else if(OST_ARTEN[b.art]){if(OST())OST().befehl(z,b.art,b.wert)}      // MV7a

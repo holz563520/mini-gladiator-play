@@ -1,0 +1,22 @@
+{
+  "_info": "Suchtrupp mit Ochsenkarren (AT3 Schritt TF3a, suchtrupp.js, TIERFANG_FAHRPLAN.md). Alle Zahlen sind Vorschläge (Regel 11). 1 Spieltag = 12.000 Ticks. mann = höchstens so viele Leute samt Lockvogel; tempo = Karren im Verkehr (reisen.js TEMPO, 15 gegen 20 zu Fuß), 10 Tempo = 1 Feld je Tick, querfeldein ohne Umweg; mindestens = kürzester Hinweg in Ticks; weit = weitester Weg in eine Richtung in Ticks; radius = Suchgebiet in Kartenstücken um die Mitte (5 = 11 × 11); jeStueck = Ticks je Kartenstück beim Suchen (300 = 40 Stücke je Tag); suchTage = Tage je Gebiet; gebiete = so viele Gebiete höchstens je Fahrt; warten = so lange wartet ein Fund auf die Entscheidung; kampf = so lange gilt ein Angriff ohne Ergebnis; rudel = Tiere je Fund bei Wölfen und wilden Hunden, sonst eins; schon = kleinster Bestand bei Herden und Rudeln (Einzelgänger ausgenommen); einzel = Arten mit höchstens so vielen Tieren je Gruppe gelten als Einzelgänger; vorschlaege = Zahl der Gebietsvorschläge; umkreis = Erdzellen (je 1.024 Felder) für Vorschläge, der zweite Wert nur, wenn der erste nichts bringt; erwartet = so viele Gruppen muss ein Gebiet erwarten lassen; satt = ab so vielen Gruppen ist ein Gebiet nicht besser; meer = so viele Erdzellen Wasser am Stück fährt niemand.",
+  "fassung": 1,
+  "mann": 10,
+  "tempo": 15,
+  "mindestens": 600,
+  "weit": 60000,
+  "radius": 5,
+  "jeStueck": 300,
+  "suchTage": 3,
+  "gebiete": 3,
+  "warten": 12000,
+  "kampf": 12000,
+  "rudel": 3,
+  "schon": 3,
+  "einzel": 2,
+  "vorschlaege": 6,
+  "umkreis": [12, 24],
+  "erwartet": 1.5,
+  "satt": 6,
+  "meer": 2
+}
