@@ -130,7 +130,7 @@ var UHR=root.setInterval?root.setInterval(pruefen,1000):0;
 
 // ── Stil (eigene kleine Regeln, Farben aus spiel.css; ludus.css bleibt bei SF0) ──
 if(D&&D.head&&!D.getElementById('sl2Css')){var st=D.createElement('style');st.id='sl2Css';
- st.textContent='#ludus4 .l4karte:has(.l4m-liste){display:flex;flex-direction:column;max-height:calc(100% - 22px);box-sizing:border-box}#ludus4 .l4karte:has(.l4m-liste)>p{margin:4px 0}'+
+ st.textContent='#ludus4 .l4karte:not([hidden]):has(.l4m-liste){display:flex;flex-direction:column;max-height:calc(100% - 22px);box-sizing:border-box}#ludus4 .l4karte:has(.l4m-liste)>p{margin:4px 0}'+
   '#ludus4 .l4m-liste{flex:1 1 auto;min-height:0;max-height:52vh;overflow:auto;margin:2px 0;padding-right:2px}#ludus4 .l4m-text{font-size:16px;line-height:1.15}#ludus4 .l4m-gruppe{margin:8px 0 2px;font:inherit;font-size:20px;color:var(--blut);border-bottom:1px dotted var(--rand)}'+
   '#ludus4 .l4m-zeile{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dotted var(--papier2)}#ludus4 .l4m-text{flex:1;min-width:0}#ludus4 .l4m-text b{font-weight:normal;color:var(--blut)}#ludus4 .l4m-text .leise{margin:0}'+
   '#ludus4 .l4m-ja{color:var(--gut)}#ludus4 .l4m-nein{color:var(--blut)}#ludus4 .l4m-go{min-width:56px}#ludus4 .l4m-go[disabled]{opacity:.45;cursor:default}#ludus4 .l4m-kopf{margin:4px 0;color:var(--tinte2)}#ludus4 .l4m-kreide{font-style:italic}';

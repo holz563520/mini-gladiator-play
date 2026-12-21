@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='93fdcd8f', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='a9721cd5', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
 // Fassungen der sichtbaren Fernbilder (Bildmitte zuerst, fernbild.js scharf) und die Karte blendet jede in EINBLENDEN_MS ein. Fertige scharfe Bilder bleiben
@@ -193,9 +193,9 @@ function starten(o){
  var LISTE=[],NEBEN=[],GRUND=[],gemaltB=new Set();
  function mal(b,xu,CX,CY,Z,W,H){var s=b.lod===cam.lod&&!cam.nah?1:Math.pow(2,b.lod)/Z,x=((xu-b.y0)*32-CX)/Z+W/2-b.ox*s,y=((xu+b.y0)*16-CY)/Z+H/2-b.oy*s;   // xu: linke Ecke des Bildes in der Lage der Kamera
   g.drawImage(b.bmp,Math.round(x),Math.round(y),b.w*s,b.h*s);b.nr=bildNr}
- function zeichnen(){geplant=false;if(tot||cv.hidden||(window.AT3VB&&AT3VB.an&&!cv.offsetParent))return;   /* VB1: verborgene Welt-Ansicht zeichnet nicht */     // FP1: während First Person ist die Karte versteckt und zeichnet nichts
+ function zeichnen(){geplant=false;if(tot||cv.hidden||(window.AT3VB&&AT3VB.an&&(AT3VB.vb2?AT3VB.weltZu():!cv.offsetParent)))return;   /* VB1: verborgene Welt-Ansicht zeichnet nicht (VB2: außer beim Vorzeichnen) */     // FP1: während First Person ist die Karte versteckt und zeichnet nichts
 var t0=performance.now(),WG=0;
-  var cw=cv.clientWidth||320,ch=cv.clientHeight||240,f=Math.max(1,Math.ceil(Math.max(cw/MAXB,ch/MAXH))),W=Math.round(cw/f),H=Math.round(ch/f);
+  var cw=cv.clientWidth||320,ch=cv.clientHeight||240,V2=window.AT3VB&&AT3VB.vb2,f=Math.max(1,Math.ceil(Math.max(cw/(V2?2000:MAXB),ch/(V2?1200:MAXH)))),W=Math.round(cw/f),H=Math.round(ch/f);   // VB2: randlos am PC bis 2000 × 1200 ohne Halbierung, sonst würden die Bildpunkte dort doppelt so grob
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   g.imageSmoothingEnabled=false;g.fillStyle=NACHT;g.fillRect(0,0,W,H);bildNr++;
   if(glob){globusZeichnen(W,H,t0);return}

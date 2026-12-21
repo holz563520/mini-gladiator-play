@@ -147,9 +147,16 @@ L4.neuZeichnen=neu;
 var stellen=[];L4.neuStelle=function(r){if(typeof r==='string'){r=idMap[r];if(r&&r.rect)r=r.rect}if(!UG8||!r||r.w==null||stellen.length>60)return neu();stellen.push({x:r.x,y:r.y,w:r.w,h:r.h});planen()};
 function laeuft(){return gestartet&&sichtbar&&!ruhend&&!(root.document&&root.document.hidden)}
 function planen(){if(!raf&&laeuft()&&root.requestAnimationFrame)raf=root.requestAnimationFrame(bild)}
-function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();dpr=Math.min(2,root.devicePixelRatio||1);cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));
+// VB2: Zeichenauflösung im Vollbild. In Ruhe volle Schärfe (Pixeldichte bis 2, wie vorher). Solange sich die Kamera bewegt (Wischen, Zoomen), höchstens FLAECHE_BEW Bildpunkte, nie unter Pixeldichte 1:
+// dann muss jedes Bild ganz neu gemalt werden, und die Fläche entscheidet. RUHE_AB ms nach der letzten Bewegung wieder scharf. Ein einzelner Sprung (fokus) bleibt scharf. Notausschalter ?vb2=0
+var FLAECHE_BEW=740000,RUHE_AB=160,flink=false,bewT=-1e9,bewX=0,bewY=0,bewZ=0,bewUhr=0;
+function dichte(){var d=Math.min(2,root.devicePixelRatio||1);return flink?Math.min(d,Math.max(1,Math.sqrt(FLAECHE_BEW/(cw*ch)))):d}
+function flinkSetzen(an){flink=an;dpr=dichte();var bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}dreck=true}
+function scharf(){bewUhr=0;if(!flink||!cv)return;var r=bewT+RUHE_AB-jetzt();if(r>0){bewUhr=setTimeout(scharf,r+5);return}flinkSetzen(false);planen()}
+function bewegung(){if(cam.x===bewX&&cam.y===bewY&&cam.z===bewZ)return;var t=jetzt();if(!flink&&t-bewT<RUHE_AB)flinkSetzen(true);bewT=t;bewX=cam.x;bewY=cam.y;bewZ=cam.z;if(flink&&!bewUhr)bewUhr=setTimeout(scharf,RUHE_AB+5)}
+function groesse(){if(!cv)return;var r=cv.getBoundingClientRect();cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height));dpr=dichte();
  var bw=Math.round(cw*dpr),bh=Math.round(ch*dpr);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh}grenzen();neu()}
-L4.kamera=function(c){if(c){if(c.x!=null)cam.x=c.x;if(c.y!=null)cam.y=c.y;if(c.z!=null)cam.z=c.z;grenzen();neu()}return{x:cam.x,y:cam.y,z:cam.z,zmin:zmin,zmax:zmax,cw:cw,ch:ch,dpr:dpr}};
+L4.kamera=function(c){if(c){if(c.x!=null)cam.x=c.x;if(c.y!=null)cam.y=c.y;if(c.z!=null)cam.z=c.z;grenzen();neu()}return{x:cam.x,y:cam.y,z:cam.z,zmin:zmin,zmax:zmax,cw:cw,ch:ch,dpr:Math.min(2,root.devicePixelRatio||1)}};   // VB2: dpr = Dichte in Ruhe, damit beim Wischen kein Haus seine Fassung wechselt
 L4.welt=function(sx,sy){return{x:cam.x+(sx-cw/2)/cam.z,y:cam.y+(sy-ch/2)/cam.z}};
 function zoomUm(z,sx,sy){var p=L4.welt(sx,sy);cam.z=Math.max(zmin,Math.min(zmax,z));cam.x=p.x-(sx-cw/2)/cam.z;cam.y=p.y-(sy-ch/2)/cam.z;grenzen();neu()}
 L4.zoom=function(f){zoomUm(cam.z*f,cw/2,ch/2)};
@@ -240,10 +247,17 @@ var mi={b:0,bi:0,f:0,l:0,z:0,an:0};
 // Weit herausgezoomt (Maßstab unter BAND_S Gerätepunkten je Weltpunkt, viele Figuren) malt jedes Bild nur eines von BAENDER waagrechten Bändern, der Rest bleibt vorgemerkt (rP): Sonst fasst ein Bild
 // alle Figurenstreifen auf einmal an, Chromes Zeichenpuffer läuft mitten im Bild über und rastert sofort (gemessen 15 bis 20 ms). Bewegung dort also mit 30 / BAENDER Bildern je Sekunde.
 // (TH10: ab 12 Figuren; eine Karte mit vielem Bewegtem, aber wenigen Figuren setzt die Schwelle selbst: L4.neu({bandAb}).)
-var UG8=!/[?&]ug8?=0\b/.test(root.location&&root.location.search||''),RZ=16,RVOLL=.75,BAND_S=.7,BAND_N=o0.bandAb==null?12:o0.bandAb,BAENDER=3,band=0,rP=null,rOffen=0,rB=0,rH=0,rD=null,rAn=false,rK=null;
+var UG8=!/[?&]ug8?=0\b/.test(root.location&&root.location.search||''),RZ=16,RVOLL=.75,BAND_S=.7,BAND_N=o0.bandAb==null?12:o0.bandAb,BAENDER=3,band=0,bandB=1,rP=null,rOffen=0,rB=0,rH=0,rD=null,rAn=false,rK=null;
+// VB2 (VOLLBILD_FAHRPLAN.md): Im Vollbild ist mehr Karte zu sehen. Fasst ein Bild mehr als rund 32 MB verschiedene Quellbilder an, läuft derselbe Zeichenpuffer über (gemessen: unabhängig von der
+// Zeichenauflösung, 585 × 1266 so teuer wie 780 × 1688). Darum zählt die Leinwand mit, was sie anfasst (VBB, Bytes), und teilt ab BYTE_MAX in zwei bis drei Bänder, eines je Bildschirmbild
+// statt alle in jedem zweiten: jede Stelle bewegt sich weiter mit rund 30 (drei Bänder: 20) Bildern je Sekunde, die Schärfe bleibt. Nur im Vollbild, Notausschalter ?vb2=0
+var VBB=!!(UG8&&root.AT3VB&&root.AT3VB.an&&!/[?&]vb2=0\b/.test(root.location.search)),BYTE_MAX=24*1048576,byteB=0,byteNr=0,byteR=[0,0,0],bandZ=1;
+function zaehlen(g){var o=g.drawImage,k='_vb'+(machen.nr=(machen.nr|0)+1);g.drawImage=function(im){if(im[k]!==byteNr){im[k]=byteNr;byteB+=im.width*im.height*4}return o.apply(g,arguments)}}
+function bandWahl(voll){if(!VBB||voll||!byteB)return;byteR[bandZ>1?band%bandZ:0]=byteB;var s=0;for(var i=0;i<bandZ;i++){if(!byteR[i])return;s+=byteR[i]}   // erst entscheiden, wenn jedes Band einmal gemalt ist
+ var z=s>BYTE_MAX*2?3:s>BYTE_MAX||bandZ>1&&s>BYTE_MAX*.8?2:1;if(z!==bandZ){bandZ=z;byteR[0]=byteR[1]=byteR[2]=0}}
 function raster(a,n,bw,bh){var b=Math.ceil(bw/RZ),h=Math.ceil(bh/RZ),i,x,y,z=0;if(!rD||b!==rB||h!==rH){rB=b;rH=h;rD=new Uint8Array(b*h);rP=new Uint8Array(b*h);rK=new Float64Array(b*h*4)}
  for(i=0;i<n*4;i+=4){var x0=a[i]/RZ|0,x1=Math.min(b-1,(a[i+2]-.01)/RZ|0),y1=Math.min(h-1,(a[i+3]-.01)/RZ|0);for(y=a[i+1]/RZ|0;y<=y1;y++)for(x=x0;x<=x1;x++)rP[y*b+x]=1}
- var B=cam.z*dpr<BAND_S&&figuren.length>=BAND_N?BAENDER:1,v=0,e=h;if(B>1){band=(band+1)%B;   // geteilt wird die sichtbare Karte, nicht die Leinwand (hochkant liegt sie nur in der Mitte)
+ var B=cam.z*dpr<BAND_S&&figuren.length>=BAND_N?BAENDER:bandZ,v=0,e=h;bandB=B;if(B>1){band=(band+1)%B;   // geteilt wird die sichtbare Karte, nicht die Leinwand (hochkant liegt sie nur in der Mitte)
   var ms=H*cam.z*dpr,mo=bh/2-cam.y*cam.z*dpr,ko=Math.max(0,Math.floor(mo/RZ)),ku=Math.min(h,Math.ceil((mo+ms)/RZ));v=band?ko+Math.floor((ku-ko)*band/B):0;e=band<B-1?ko+Math.floor((ku-ko)*(band+1)/B):h}
  rD.fill(0);rOffen=0;for(y=0;y<h;y++)for(x=0,i=y*b;x<b;x++,i++)if(rP[i]){if(y>=v&&y<e){rD[i]=1;rP[i]=0;z++}else rOffen++}
  return z/rD.length}
@@ -264,21 +278,21 @@ function sammeln(t,voll){var bw=cv.width,bh=cv.height,s=cam.z*dpr,ox=Math.round(
  for(i=0;i<stellen.length;i++){r=stellen[i];n=kasten(neuK,n,ox+r.x*s,oy+r.y*s,ox+(r.x+r.w)*s,oy+(r.y+r.h)*s,bw,bh)}stellen.length=0;
  return n}
 function bild(ts){raf=0;if(!laeuft())return;var an=figuren.length+lebenL.length>0;
- if(!dreck&&!schlange.length&&!stellen.length){if(!an)return;if(ts-letzt<1000/(FIG_FPS+1)){planen();return}}
- letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
+ if(!dreck&&!schlange.length&&!stellen.length){if(!an)return;if(ts-letzt<1000/((VBB&&bandB===bandZ&&bandZ>1?FIG_FPS*2:FIG_FPS)+1)){planen();return}}
+ if(VBB)bewegung();letzt=ts;var t=ts/1000,t0=jetzt(),vw=[cam.x-cw/2/cam.z,cam.y-ch/2/cam.z,cam.x+cw/2/cam.z,cam.y+ch/2/cam.z];
  var na=arbeiten(ARBEIT_MS,vw),t1=jetzt();if(na)dreck=true;
  var voll=dreck,nn=sammeln(t,voll),kn=0,fl=1,sichtAn;
  if(!voll){var a=0,i;for(i=0;i<altN*4;i++)alleK[i]=altK[i];for(i=0;i<nn*4;i++)alleK[altN*4+i]=neuK[i];kn=altN+nn;
   if(UG8){fl=kn||rOffen?raster(alleK,kn,cv.width,cv.height):0;if(fl>RVOLL||nn>=KMAX){voll=true;fl=1}else if(fl)kn=rasterKaesten(cv.width,cv.height);else kn=0}
   else{for(i=0;i<kn;i++)a+=(alleK[i*4+2]-alleK[i*4])*(alleK[i*4+3]-alleK[i*4+1]);fl=a/(cv.width*cv.height);if(fl>.5||kn>=KMAX){voll=true;fl=1}}}
  if(voll&&rOffen){rP.fill(0);rOffen=0}
- if(voll||kn){rAn=UG8&&!voll;try{sichtAn=render(g0,cam,cv.width,cv.height,dpr,t,mi,null,false,voll?null:UG8?rK:alleK,voll?0:kn)}finally{rAn=false}}
+ if(voll||kn){rAn=UG8&&!voll;byteNr++;byteB=0;try{sichtAn=render(g0,cam,cv.width,cv.height,dpr,t,mi,null,false,voll?null:UG8?rK:alleK,voll?0:kn)}finally{rAn=false}bandWahl(voll)}
  else{sichtAn=0;mi.b=mi.bi=mi.f=mi.l=0}
  for(var k=0;k<nn*4;k++)altK[k]=neuK[k];altN=nn;
  var t2=jetzt();dreck=false;mi.fl=voll?1:fl;messen(mi,t1-t0,t2-t1);
  if(schlange.length||sichtAn||nn||rOffen)planen();else if(an){clearTimeout(uhr);uhr=setTimeout(planen,200)}}
 function messen(m,arb,ges){ring.flaeche[ri]=m.fl;ring.boden[ri]=m.b;ring.bilder[ri]=m.bi;ring.leben[ri]=m.l;ring.figuren[ri]=m.f;ring.arbeit[ri]=arb;ring.gesamt[ri]=ges;ri=(ri+1)%RING;rn=Math.min(RING,rn+1);
- var k;for(k in ring){var a=ring[k],s=0;for(var i=0;i<rn;i++)s+=a[i];M[k]=s/rn}M.max=Math.max(M.max,ges);M.n++;M.bilderZahl=m.z;M.figurenZahl=figuren.length;M.lebenZahl=lebenL.length;M.letzt=ges}
+ var k;for(k in ring){var a=ring[k],s=0;for(var i=0;i<rn;i++)s+=a[i];M[k]=s/rn}M.max=Math.max(M.max,ges);M.n++;M.bilderZahl=m.z;M.figurenZahl=figuren.length;M.lebenZahl=lebenL.length;M.letzt=ges;M.baender=bandZ;M.quellMB=byteB/1048576}
 L4.messNeu=function(){rn=0;ri=0;M.max=0;M.n=0};
 function messAnzeige(){if(!messEl)return;messEl.hidden=false;messUhr=setInterval(function(){if(!laeuft())return;
  messEl.textContent='frame '+M.gesamt.toFixed(2)+' ms (max '+M.max.toFixed(1)+') · ground '+M.boden.toFixed(2)+' · images '+M.bilder.toFixed(2)+' ('+M.bilderZahl+') · life '+M.leben.toFixed(2)+' · figures '+M.figuren.toFixed(2)+' · redrawn '+Math.round(M.flaeche*100)+'% · prebake '+M.arbeit.toFixed(2)+' · '+(L4.speicher()/1048576).toFixed(1)+' MB'},500)}
@@ -292,7 +306,7 @@ L4.start=function(o){if(gestartet)return L4;opt=o||{};var d=root.document,basis=
   '<div class="l4rahmen"><canvas id="l4Cv" class="pixel" aria-label="Your ludus"></canvas><div class="l4karte karte" hidden></div><div class="l4mess" hidden></div></div>';
  if(opt.vor&&opt.vor.parentNode)opt.vor.parentNode.insertBefore(sec,opt.vor);else(d.querySelector('main')||d.body).appendChild(sec);
  sec.querySelector('#l4Raus').onclick=function(){L4.zoom(1/1.4)};sec.querySelector('#l4Rein').onclick=function(){L4.zoom(1.4)}}
- rahmen=sec;cv=sec.querySelector('canvas');g0=cv.getContext('2d',{alpha:false});kartEl=sec.querySelector('.l4karte');messEl=sec.querySelector('.l4mess');
+ rahmen=sec;cv=sec.querySelector('canvas');g0=cv.getContext('2d',{alpha:false});if(VBB)zaehlen(g0);kartEl=sec.querySelector('.l4karte');messEl=sec.querySelector('.l4mess');
  kartEl.addEventListener('click',function(e){var b=e.target;if(b.classList.contains('l4zu'))karteZu();else if(b.classList.contains('l4welt')&&opt.oeffneWelt){karteZu();opt.oeffneWelt()}else if(b.classList.contains('l4unten'))L4.unten(kartEl.dataset.id)});
  eingabe();
  if(root.ResizeObserver){var ro=new root.ResizeObserver(groesse);ro.observe(cv);beob.push(ro)}else root.addEventListener('resize',groesse);
@@ -306,7 +320,7 @@ L4.laeuft=laeuft;
 // SL0: Stillstand (wie verborgene Seite: nichts gerechnet, nichts gezeichnet; Teile mit eigener Schleife fragen L4.laeuft), Ende mit Freigabe, Leinwand für Eingaben
 L4.ruhe=function(an){ruhend=!!an;if(!ruhend)neu();return ruhend};
 L4._cv=function(){return cv};
-L4.ende=function(){gestartet=false;if(raf&&root.cancelAnimationFrame)root.cancelAnimationFrame(raf);raf=0;clearTimeout(uhr);clearInterval(messUhr);
+L4.ende=function(){gestartet=false;if(raf&&root.cancelAnimationFrame)root.cancelAnimationFrame(raf);raf=0;clearTimeout(uhr);clearTimeout(bewUhr);bewUhr=0;flink=false;clearInterval(messUhr);
  beob.forEach(function(b){b.disconnect()});beob=[];if(root.document)root.document.removeEventListener('visibilitychange',sichtWechsel);
  kacheln.forEach(function(k){if(k.c){k.c.width=k.c.height=0;k.c=null}k.fertig=0});
  bilder.forEach(function(b){if(b._eigen&&b.img){b.img.width=b.img.height=0;b.img=null}});schlange.length=0;

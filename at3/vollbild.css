@@ -34,3 +34,27 @@ html.vb #vbMenu .vbKnoepfe .knopf{margin:0}
 html.vb #vbMenu #vbVollKnopf[aria-pressed=true]{background:var(--knopf-an)}
 html.vb #vbMenu #status{border:0;box-shadow:none;background:none;padding:0;font-size:15px}
 html.vb #vbLaden:not([hidden]){display:flex;position:fixed;inset:0;z-index:4;align-items:center;justify-content:center;padding:24px;background:var(--nacht);color:var(--papier);text-align:center;font-size:20px}
+/* VB2 Weltkarte randlos (html.vb2, aus mit ?vb2=0): Karte fest über dem ganzen Bildschirm, main ist nur noch das Blatt mit den alten Textkästen (html.vbBlatt = offen).
+   Im Ludus bleibt die Karte unsichtbar in voller Größe liegen, damit sie vorzeichnen kann (weltkarte.js misst ihre Fläche). */
+html.vb2 #weltCv{position:fixed;inset:0;z-index:-1;width:100%;height:100%;min-height:0;margin:0;border:0}
+html.vb2[data-vbsicht=ludus] main>#welt{display:block!important;visibility:hidden;pointer-events:none}
+html.vb2[data-vbsicht=ludus] main{position:static}
+html.vb2 main{inset:auto 0 0 0;z-index:3;gap:0;overflow:visible;-webkit-overflow-scrolling:auto;padding:0}
+html.vb2:not(.vbBlatt) #welt{border:0;box-shadow:none;background:none;padding:0;margin:0}
+html.vb2 #welt>.kopf,html.vb2[data-vbsicht=welt] #mpKnopf{display:none!important}
+html.vb2.vbWahl #welt>.kopf{display:block!important;position:fixed;z-index:1;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}   /* Startplatz-Wahl: ihr Text nennt − und + */
+html.vb2.vbWahl #welt>.kopf h2,html.vb2.vbWahl #welt>.kopf .knopf:not(#zoomRaus):not(#zoomRein){display:none!important}
+html.vb2.vbWahl #welt>.kopf .knopf{min-width:48px;min-height:48px}
+html.vb2:not(.vbBlatt) main>:not(#welt):not(#ludus4),html.vb2:not(.vbBlatt) #welt>:not(#weltCv):not(#fpRahmen):not(.kopf){display:none!important}
+html.vb2.vbBlatt[data-vbsicht=welt] main{display:block;max-height:46%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:46px}   /* Farbe auf den Kästen, nicht auf main: main liegt unter der Karte (z-index -1) */
+html.vb2.vbBlatt[data-vbsicht=welt] main>.papier{border:0;margin:0;box-shadow:none;background:var(--papier);padding:4px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+html.vb2.vbBlatt[data-vbsicht=welt] main>.papier:last-of-type{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+html.vb2 #vbBlattKopf{position:sticky;top:0;z-index:2;height:40px;text-align:right;background:var(--papier);border-top:3px solid var(--rand);box-shadow:inset 0 3px 0 var(--papier2)}
+html.vb2 #vbBlattKopf .vbZu{font:inherit;font-size:28px;line-height:1;background:none;border:0;color:var(--tinte);min-width:56px;min-height:40px;margin-right:env(safe-area-inset-right);cursor:pointer}
+html.vb2 #welt>.karte{min-height:0;overflow-wrap:anywhere}
+html.vb2 #welt>.karte:empty{display:none}
+@media (orientation:landscape){html.vb2.vbBlatt[data-vbsicht=welt] main{left:auto;max-height:calc(100% - max(8px,env(safe-area-inset-top)) - 58px);width:min(420px,50%);border-left:3px solid var(--rand)}}
+#vbBlende{display:none}
+html.vb2 #vbBlende{display:flex;position:fixed;inset:0;z-index:48;align-items:center;justify-content:center;padding:24px;background:var(--nacht);color:var(--papier);text-align:center;font-size:20px;opacity:0;pointer-events:none;transition:opacity .22s ease-out}
+html.vb2 #vbBlende.an{opacity:1;pointer-events:auto;transition:opacity .15s ease-in}
+@media (prefers-reduced-motion:reduce){html.vb2 #vbBlende,html.vb2 #vbBlende.an{transition:none}}

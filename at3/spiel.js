@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='93fdcd8f', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='a9721cd5', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1154,11 +1154,13 @@ function l4Mission(art){var L=l4Lage(),M=window.AT3SPIEL,info=function(s){$('wel
  else if(!h)p=Promise.resolve({ok:false,warum:'keineStadt'});
  else if(art==='foreign-arena'&&!AK_AUS)p=arenaOeffnen(null).then(function(ja){var L3=ja&&M.arenen&&M.arenen.daten&&M.arenen.daten.L||[],g5=L3.filter(function(x){return x.klasse>1})[0]||L3[0];return g5?{ok:true,ziel:{liste:true,k:g5.k}}:{ok:false,warum:'keineArena'}});      // AP5: Arenaliste
  else if(art==='raid-caravan'){var k=$('verkehrKnopf');if(!VERKEHR&&k&&!k.hidden&&!k.dataset.aus)k.click();
-  p=new Promise(function(ok){var n=0;(function such(){var V2=KARTE.verkehrListe();if(!V2.length&&++n<16)return setTimeout(such,250);
-   V2.sort(function(a,b){return Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)});V2=V2.slice(0,8);var i=0;
-   (function pruef(){if(i>=V2.length)return ok({ok:false,warum:'keineKarawane'});var v=V2[i++];KERN.verkehrInfo(v.platz,v.kenn).then(function(a){
+  p=new Promise(function(ok){var n=0,weit=false,leer=function(){if(weit)return ok({ok:false,warum:'keineKarawane'});weit=true;      // VB2: keine Karawane im Bild → einmal den Weltkern im weiten Umkreis fragen (6.000 Felder), ohne die Karte zu bewegen
+    KERN.verkehr({x0:Math.floor(h.x)-6000,w:12000,y0:Math.max(0,Math.floor(h.y)-6000),y1:Math.floor(h.y)+6000}).then(function(a){var b=a&&a.buf||[0],L3=[];for(var i=0;i<b[0];i++){var k=1+i*9;L3.push({platz:b[k],kenn:b[k+1],x:b[k+2],y:b[k+3],m:b[k+7]})}nimm(L3,60)},leer)};
+   function nimm(V2,max){V2.sort(function(a,b){return Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)});V2=V2.slice(0,max);var i=0;
+   (function pruef(){if(i>=V2.length)return leer();var v=V2[i++];KERN.verkehrInfo(v.platz,v.kenn).then(function(a){
     if(!a||a.p!==3||a.soldaten||a.probe||a.heim==null)return pruef();if(a.x!=null)KARTE.zeigeAuf(a.x,a.y);verkehrKarte(v);
-    skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){window.AT3ANGRIFFZIEL.oeffneKarawane(zielO(),a)});ok({ok:true,ziel:{platz:v.platz,heim:a.heim}})},pruef)})()})()})}
+    skript('angriffziel.js','AT3ANGRIFFZIEL').then(function(){window.AT3ANGRIFFZIEL.oeffneKarawane(zielO(),a)});ok({ok:true,ziel:{platz:v.platz,heim:a.heim}})},pruef)})()}
+   (function such(){var V2=KARTE.verkehrListe();if(!V2.length&&++n<6)return setTimeout(such,250);nimm(V2,8)})()})}
  else if(art==='raid-outpost')p=Promise.all([l4Orte(h,4,2),ortLaden()]).then(function(x){var L2=x[0].slice(0,6),OD=x[1],i=0;return new Promise(function(ok){(function pruef(){if(i>=L2.length)return ok({ok:false,warum:'keinPosten'});
    l4Stadt(L2[i++][0]).then(function(r){var O=window.AT3ORTE,AP=window.AT3POSTEN;if(!r||!O||!AP||AP.AUS||!r.umg)return pruef();var b0=O.bilanz(WSEED,r.g0!=null&&r.g0!==r.g?Object.assign({},r,{g:r.g0}):r,OD),
     PO=AP.posten(WSEED,b0,r.umg,OD,r.punkt,r.fremd);if(!PO||!PO.length)return pruef();var onm=b0.roh&&b0.roh.name||'';if(r.punkt)KARTE.zeigeAuf(r.punkt[0],r.punkt[1]);info(O.voll(b0,t));
