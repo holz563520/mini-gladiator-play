@@ -15,6 +15,8 @@
 // Bits 24–26 Truppenart + 1 (N13d2b, nur Soldaten): 1 legion, 2 levy, 3 company, 4 temple-guard, 5 warband, 6 gang (soldaten.js TRUPPE), für die Figurenblätter.
 // N12b2b: Einkaufskarawanen des Parks (Bit 7 von info, einkauf.js) fahren über das Ortsnetz hinaus bis zum Park (letzte Meile); sie werden nicht über das Raster,
 // sondern je Frage einzeln geprüft (höchstens einkauf.MAX_F), Merkmal wie Versorgung (Grund 1), Auskunft mit einkauf:true und ohne heim (kein Ziel für Angriffe).
+// AP7: Gastschulen auf dem Weg zu oder von ihrem Kampftag (reisegruende.js gastspiel): Auskunft mit games:true, Schule, Besitzer, Herkunft und Arena. spiel.js zeigt sie wie jeden Reisenden,
+// darum stehen Schule und Besitzer mit in heimName; schule und arena tragen dasselbe einzeln. Namen und Texte lädt der Weltkern erst, wenn Reisende im Bild sind.
 // Wiederverwendet: lage, Routen und Stempel aus reisen.js, Zustand der Gründe (reisegruende.zustand) und Einheiten (soldaten.einheit), Namen aus orte.js/ortsnamen.js.
 (function(root){
 'use strict';
@@ -136,8 +138,21 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
   var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
   out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);n++}
  n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
+ if(n&&!GSL&&RG()&&RG().gastspiel&&root.importScripts&&root.setTimeout)root.setTimeout(gastLaden,0);   // AP7: Namen vorab, die erste Auskunft soll sie schon haben
  var SLm=SLV();if(SLm)SLm.arbeiten();   // LW1a: fehlende Straßenläufe im Zeitanteil nachrechnen (bis dahin die Gerade)
  out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
+
+// ── AP7: Namen der Gastschulen (schulen.js, arenapark.js) ──
+var GAST_N=3,GSL=0;   // 0 noch nicht, 1 lädt, 2 fertig, 3 geht nicht. GAST_N = arenaprogramm.js REISE
+var GTEILE=[['AT3ORTE','orte'],['AT3ORTSNAMEN','ortsnamen'],['AT3HERRSCHAFT','herrschaften'],['AT3HERRSCHER','herrscher'],['AT3LEUTE','stadtleute'],['AT3STADTFIGUR','stadtfigur'],['AT3ARENAPARK','arenapark'],['AT3FREMDARENA','fremdarena'],['AT3FREMDARENAUI','fremdarena-ui'],['AT3SCHULE','schulen']];
+function gastLaden(){if(GSL)return;GSL=1;if(typeof root.importScripts!=='function'||!root.fetch){GSL=3;return}var q=root.location&&root.location.search||'';
+ try{GTEILE.forEach(function(t){if(!root[t[0]])root.importScripts(t[1]+'.js'+q)});
+  root.AT3SCHULE.laden(function(f){return root.fetch(f+q).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}).then(function(){GSL=2},function(e){GSL=3;console.warn('Guest schools:',e)})}catch(e){GSL=3;console.warn('Guest schools:',e)}}
+function gastInfo(z,i,a){var R=RG(),gs=R&&R.gastspiel?R.gastspiel(z,i):null;if(!gs)return;if(!GSL)gastLaden();
+ a.games=true;a.zahl=GAST_N;a.schule={k:gs.k,s:gs.s};a.arena={k:gs.ziel,tag:gs.tag};if(!root.AT3SCHULE||!root.AT3ARENAPARK)return;
+ var w={seed:z.wg.seed>>>0,A:z.wg.ans},S=root.AT3SCHULE.schule(w,gs.k,gs.s),A=root.AT3ARENAPARK.von(w,gs.ziel);if(!S||!A||S.name.indexOf('sch.')===0)return;
+ a.schule={k:gs.k,s:gs.s,name:S.name,ort:S.ort,art:S.art,besitzer:S.besitzer.titel,einheit:S.besitzer.einheit};a.arena={k:gs.ziel,tag:gs.tag,name:A.name,klasse:A.klasse};
+ a.heimName=S.ort+', leading '+GAST_N+' fighters ('+S.name+', owned by '+S.besitzer.titel+')';if(a.rueck)a.vonName=A.name;else a.nachName=A.name}
 
 // ── Auskunft beim Antippen: wer, woher, wohin, warum, wann ──
 function name(z,k,cache){if(cache[k])return cache[k];var O=root.AT3ORTE,ON=root.AT3ORTSNAMEN,n='?';try{if(O&&ON&&z.wg)n=O.roh(z.wg.seed,z.wg.ans,k,ON).name||'?'}catch(x){}return cache[k]=n}
@@ -153,6 +168,7 @@ function info(z,i,kenn){var g=z.rei,S=RS();if(!g||!S||i<0||i>=g.hoch||g.kenn[i]!
  else if(!(inf&0xF0)&&PRF()&&(e=PRF().verkehr(z,i,kenn))){a.fracht=true;a.grund='arena';a.gi=3;a.heimName=e.vonName||PARK;a.vonName=a.heimName;a.nachName=e.nachName||PARK;a.t=e.t;a.w=e.w;a.an=e.ankunft;a.rueck=false}   // N18c3: eigene Tiere und Waren zwischen den Parks (parkfracht.js)
  else if(inf&64&&e){a.soldaten=true;a.art=e.art;a.n=e.n;a.truppe=e.truppe;a.ruest=e.ruest;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.rueck=e.zu==='heim'}
  else if(inf&32&&e){a.grund=e.grund;a.gi=e.gi;a.heim=e.heim;a.heimName=name(z,e.heim,C);a.los=e.los;a.rueck=e.zu==='heim';
+  if(e.gi===3)gastInfo(z,i,a);   // AP7: Gastschule
   if(e.gi===7){a.markt=MRM()?MRM().besucher(z,i):null;if(a.rueck)a.vonName=MARKTPLATZ;else a.nachName=MARKTPLATZ}   // MV1: wer er ist (Form wie marktBesucher)
   if(e.gi<=1)a.schl=[e.heim,e.gi,e.los,a.rueck?1:0,e.ab,e.von,e.nach]}   // Händler: Schlüssel für die Ladung (marktkern ladung, N15b2a)
  else a.probe=true;

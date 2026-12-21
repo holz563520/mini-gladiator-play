@@ -11,6 +11,10 @@
 // Gleiche Formel für Weltkern (ort) und Marktkern (fahrten), Fernhandel ist Grund 0 (Handel, trägt Ware). Notausschalter ?lw3a=0 (wie vorher).
 // MV1 (16.12.2026): Grund 7 „Markt am Ludus“ (marktreise.js). Er entsteht nicht hier, sondern nur dort; diese Datei kennt ihn für Ankunft, Zustand und Person. Ziel ist der Platz vor
 // dem Tor, nicht der nächste Ort: solche Reisenden zählen dort weder als Gäste noch als Ankommende. erzeuge() = alle Reisen eines Orts an einem Tag ohne sie anzulegen (Vorschau).
+// AP7 (21.12.2026): Gastspiele („games“). Die Gastschulen des Kampfprogramms (arenaprogramm.js, AP4) reisen zum Kampftag an und wieder heim. Die drei Bits für den Grund sind seit MV1 alle
+// belegt, darum ist ein Gastspiel eine Reise mit Grund 3 (Arena), deren Los Schule und Kampftag trägt (Bits 0–1 Schule, 2–12 Tag modulo 2048); erkannt wird sie am Programm (gastspiel).
+// Wer die Schule anführt, ist wie bei jeder Reise eine Person ihrer Stadt und fehlt daheim. Ankunft bis 13 Uhr am Kampftag, Aufbruch heim nach den Kämpfen ab 15 Uhr. Nichts Neues im
+// Spielstand. Notausschalter ?ap=0, ?ap4=0, ?ap7=0 (wer unterwegs ist, kommt heim).
 // Kosten: je Tick nur die Orte des Zeitfensters (Weltorte / 12.000 Ticks), Nachbarn je Ort einmal gesucht und gemerkt (Breitensuche bis 5 Schritte); Anfragen zählen
 // die Reisen einmal durch. Nichts wächst mit der Weltfläche (Regel 14). Nur ganze Zahlen. Notausschalter ?n13b=0 (Weltkern lehnt reiseGruende ab, Spiel sendet ihn nicht).
 (function(root){
@@ -88,13 +92,42 @@ function handel(w,k,g,h,f){var fr=freude(w,k),n=anzahl(Math.floor(GR[0].je[g]*fr
  if(n){L=suche(w,k,HOPS_HANDEL,function(o){return gr_(w,o)>=STADT_G},true);if(L.length)for(j=0;j<n;j++){var hj=mix(h+j);f(L[hj%L.length],mix(hj^0x55))}}
  if(!LW3A||!FERN.je[g])return;var h2=mix(h^0xfe4d);n=anzahl(Math.floor(FERN.je[g]*fr/100),h2);if(!n)return;L=fern(w,k);if(!L.length)return;
  for(j=0;j<n;j++){var hf=mix(h2+j);f(L[hf%L.length],mix(hf^0x77))}}
+// ── AP7: Gastspiele ──
+var AP7_AUS=!!(root.location&&/[?&]ap[47]?=0(&|$)/.test(root.location.search||'')),APM=null;
+// Vorschläge (Regel 11), in Ticks am Tag (500 = 1 Stunde): da sein bis, heim ab, Abend und Morgen (nachts bricht niemand auf)
+var GS_DA=6500,GS_HEIM=7500,GS_ABEND=10000,GS_MORGEN=2500,GS_VOR=5,GS_FENSTER=6;
+function PRG(){if(AP7_AUS)return null;if(APM)return APM;
+ try{if(typeof module!=='undefined'&&module.exports)APM={P:root.AT3ARENAPROG||require('./arenaprogramm.js'),S:root.AT3SCHULE||require('./schulen.js')};
+  else{[['AT3ARENAPARK','arenapark'],['AT3SCHULE','schulen'],['AT3ARENAPROG','arenaprogramm']].forEach(function(t){if(!root[t[0]])root.importScripts(t[1]+'.js'+(root.location&&root.location.search||''))});APM={P:root.AT3ARENAPROG,S:root.AT3SCHULE}}
+  if(APM.P.AUS)AP7_AUS=true}catch(e){AP7_AUS=true;if(root.console)console.warn('Guest schools:',e)}
+ return AP7_AUS?null:APM}
+function gsLos(s,tag){return s|((tag&2047)<<2)}
+// Kampftag aus dem Los, der nächste zum Tag d; −1 = liegt nicht in der Nähe
+function gsTag(los,d,vor,nach){var x=((los>>>2)-d)&2047;if(x>=1024)x-=2048;return x>=-vor&&x<=nach?d+x:-1}
+// Ist die Reise w0 mit Ziel ziel (Rückreise: Start) zur Zeit t ein Gastspiel? {k, s, tag, ziel, tage, rueck} oder null
+function istGast(w,w0,ziel,t){if(((w0>>>15)&7)!==3)return null;var M=PRG();if(!M)return null;var d=dekod(w0),s=d.los&3,T=gsTag(d.los,Math.floor(t/TAG),GS_FENSTER,GS_FENSTER);if(T<0||s>2||d.heim>=w.nO)return null;
+ var e=M.P.einsatz(w,d.heim,s,T);return e&&e.k===ziel?{k:d.heim,s:s,tag:T,ziel:ziel,tage:e.tage,rueck:d.rueck}:null}
+function gastspiel(z,i){var g=z.rei;if(!(g.info[i]&GRUND_BIT)||((g.wer[i]>>>15)&7)!==3)return null;var e=zustand(z,i);return e?istGast(welt(z),g.wer[i],g.wer[i]&RUECK?e.von:e.nach,z.tick):null}
+function gsDauer(w,k,ziel){var C=w.gsD||(w.gsD=new Map()),q=k*32768+ziel,d=C.get(q);if(d===undefined){d=RS().dauer(k,ziel,0);d=d?d.t:-1;if(C.size>=4096)C.clear();C.set(q,d)}return d}
+function gsHeim(w,k,s,T){return T*TAG+GS_HEIM+zz(w.seed,k*4+s,T^0x6a11)%500}
+// Abfahrt der Schule s aus k zum Einsatz e am Tag T: so, dass sie zwischen 11 und 13 Uhr da ist, nicht nachts, und nie vor der Heimkehr vom vorigen Gastspiel. −1 = kein Weg
+function gsAb(w,k,s,T,e){var d=gsDauer(w,k,e.k);if(d<0)return -1;var h=zz(w.seed,k*4+s,T^0x6a35),ab=T*TAG+GS_DA-h%1000-d,u=((ab%TAG)+TAG)%TAG;
+ if(u>=GS_ABEND)ab-=u-GS_ABEND+1+(h>>>10)%500;else if(u<GS_MORGEN)ab-=u+TAG-GS_ABEND+1+(h>>>10)%500;
+ for(var v=T-1;v>=T-GS_FENSTER;v--){var x=APM.P.einsatz(w,k,s,v);if(x){var dx=gsDauer(w,k,x.k);if(dx>=0)ab=Math.max(ab,gsHeim(w,k,s,v)+dx+20);break}}
+ return ab}
+// Gastspiele des Orts k, die im nächsten Spieltag ab t beginnen (der Ort kommt genau einmal je Spieltag dran, darum entsteht jede Reise einmal)
+function gaesteLos(z,w,k,d,t){var g=gr_(w,k);if(g<STADT_G)return;var M=PRG();if(!M)return;
+ for(var s=0,n=M.S.ZAHL[g];s<n;s++)for(var T=d;T<=d+GS_VOR;T++){var e=M.P.einsatz(w,k,s,T);if(!e)continue;var ab=gsAb(w,k,s,T,e);if(ab<=t||ab>t+TAG||z.rei.n>=MAX_N)continue;
+  var i=RS().anlegen(z,k,e.k,0,ab,wer(k,3,0,gsLos(s,T)),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;z.rei.gr.zahl++}}}
+// Los eines gewöhnlichen Arenabesuchers aus einer Schulstadt darf nie wie ein naher Kampftag aussehen: dann ein Bit weiter (betrifft rund 1 von 60)
+function besucherLos(w,g,d,h){return !AP7_AUS&&g>=STADT_G&&gsTag((h>>>8)&0x1fff,d,GS_FENSTER+2,GS_FENSTER+12)>=0?(h^(1<<20))>>>0:h}
 function anzahl(q,h){return((q/1000)|0)+((h%1000)<q%1000?1:0)}
 
 // ── Reisen eines Orts für den Tag d (Aufruf zur Zeit t) ──
 function ort(z,w,k,d,t){var n0=z.rei.n,neu=0;
  erzeuge(w,k,d,function(gi,ziel,h){if(z.rei.n>=MAX_N)return;
   var ab=abfahrt(t,h),i=RS().anlegen(z,k,ziel,GR[gi].p,ab,wer(k,gi,0,h>>>8),false);if(i>=0){z.rei.info[i]|=GRUND_BIT;neu++;if(z.rei.so&&SO())SO().begleit(z,k,ziel,gi,GR[gi].p,ab,h)}});   // LW2c: Abfahrt nach Tageszeit (Begleitschutz mit)   // N13c: Begleitschutz für Steuerzüge und reiche Karawanen
- z.rei.gr.zahl+=neu;return z.rei.n-n0}
+ z.rei.gr.zahl+=neu;if(!AP7_AUS)gaesteLos(z,w,k,d,t);return z.rei.n-n0}   // AP7: Gastschulen
 // Alle Reisen, die der Ort k am Tag d anlegt: f(Grund, Ziel, Loszahl h) in fester Reihenfolge, das Los der Reise ist h>>>8 (13 Bit). Nur Rechnung (MV1 fragt damit voraus)
 function erzeuge(w,k,d,f){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15);
  function los(gi,ziel,h){if(ziel<0||ziel===k||ziel>=w.nO)return;f(gi,ziel,h)}
@@ -102,7 +135,7 @@ function erzeuge(w,k,d,f){var g=gr_(w,k),h0=zz(w.seed,k,d^0x7e15);
   if(gi===0)handel(w,k,g,h,function(ziel,hh){los(0,ziel,hh)});   // LW3a: Nah- und Fernhandel
   else if(gi===1){n=anzahl(R.je[g],h);if(!n)continue;v=nah(w,k,0);for(j=0;j<n&&v>=0;j++)los(gi,v>>3,mix(h+j))}
   else if(gi===2){if(d%R.alle!==zz(w.seed,k,0x7a8)%R.alle)continue;los(gi,sitzVon(w,k),h);los(gi,oberSitz(w,k),mix(h^0x11))}
-  else if(gi===3){if(g>=ARENA_G)continue;v=nah(w,k,1);if(v<0)continue;n=anzahl(Math.floor(R.je[g]/Math.max(1,v&7)),h);for(j=0;j<n;j++)los(gi,v>>3,mix(h+j))}
+  else if(gi===3){if(g>=ARENA_G)continue;v=nah(w,k,1);if(v<0)continue;n=anzahl(Math.floor(R.je[g]/Math.max(1,v&7)),h);for(j=0;j<n;j++)los(gi,v>>3,besucherLos(w,g,d,mix(h+j)))}   // AP7: Los
   else if(gi===4){v=nah(w,k,2);if(v<0)continue;n=anzahl(R.je[g]*(d%R.fest===0?R.festMal:1),h);for(j=0;j<n;j++)los(gi,v>>3,mix(h+j))}
   else if(gi===5){los(gi,oberSitz(w,k),h);if(d%R.alle===zz(w.seed,k,0x9b1)%R.alle)los(gi,sitzVon(w,k),mix(h^0x22))}
   else{n=anzahl(R.je[g],h);if(!n)continue;var N=w.N,deg=N.ab[k+1]-N.ab[k];v=nah(w,k,0);
@@ -125,6 +158,7 @@ function schritt(z){var g=z.rei,gr=g.gr;if(!gr||!z.wg||!z.wg.ans||!RS().netzWelt
 // Nach der Ankunft (aus reisen.ankunft): Hinreise → Aufenthalt, dann Rückreise heim; Rückreise → wieder daheim
 function ankunft(z,ziel,w0,p,h){var d=dekod(w0);if(d.grund===MARKT){var MR=MRM();if(MR)MR.ankunft(z,ziel,w0,p);return}if(d.rueck)return;var R=GR[d.grund]||GR[0],r=R.rast[0]+(mix(h)%(R.rast[1]-R.rast[0]));
  if(LW2C){var e=z.tick+r,u=Math.floor(e/TAG)*TAG+tagzeit(mix(h^0x2c2d));if(u<z.tick+R.rast[0])u+=TAG;r=u-z.tick}   // LW2c: Rückreise zur Abfahrtszeit am Tag, an dem die Rast endet
+ if(d.grund===3){var gs=istGast(welt(z),w0,ziel,z.tick);if(gs)r=Math.max(gsHeim(W,gs.k,gs.s,gs.tag)-z.tick,250)}   // AP7: Gastschule bricht nach den Kämpfen auf
  var hl=z.rei.hl;if(hl&&d.grund<=1&&hl.length<HL_MAX)hl.push(d.heim,d.grund,d.los,ziel,z.tick,z.tick+r);   // N15b2c: echte Ankunft und Rast an den Marktkern (weltkern.js sendet, nicht im Spielstand)
  var i=RS().anlegen(z,ziel,d.heim,p,z.tick+r,w0|RUECK,false);if(i>=0)z.rei.info[i]|=GRUND_BIT}
 // Keine Route für Karren oder Karawane (nur Pfade): dieselbe Person geht zu Fuß (Packesel, Kiepe), Abfahrt wie geplant
@@ -172,7 +206,7 @@ function zaehler(z){var g=z.rei,o={an:!!(g&&g.gr),zahl:g&&g.gr?g.gr.zahl:0,je:{}
 function stand(gr){return gr?[gr.seit,gr.bis,gr.zahl]:null}
 function ausStand(a){if(a==null)return undefined;if(!Array.isArray(a)||a.length!==3||!G(a[0],0,2147483647)||!G(a[1],-1,2147483647)||!G(a[2],0,4294967295))return null;return{seit:a[0],bis:a[1],zahl:a[2]}}
 
-var RG={LW2C:LW2C,ABFAHRT:ABFAHRT,tagzeit:tagzeit,abfahrt:abfahrt,weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},MARKT:MARKT,RUECK:RUECK,erzeuge:erzeuge,GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
+var RG={LW2C:LW2C,ABFAHRT:ABFAHRT,tagzeit:tagzeit,abfahrt:abfahrt,weltFuer:weltFuer,fahrten:fahrten,groesse:function(w,k){return gr_(w,k)},MARKT:MARKT,RUECK:RUECK,gastspiel:gastspiel,istGast:istGast,erzeuge:erzeuge,GRUENDE:GRUENDE,GR:GR,TAG:TAG,MAX_N:MAX_N,GRUND_BIT:GRUND_BIT,ZWEIG:ZWEIG,wer:wer,dekod:dekod,schritt:schritt,ankunft:ankunft,ohneRoute:ohneRoute,befehl:befehl,
  zustand:zustand,person:person,handelOrt:handelOrt,abwesend:abwesend,gaeste:gaeste,zahlen:zahlen,zaehler:zaehler,stand:stand,ausStand:ausStand,schrein:function(z,k){return schrein(welt(z),k)},_welt:function(){return W}};
 if(typeof module!=='undefined'&&module.exports)module.exports=RG;else root.AT3REISEGRUND=RG;
 })(typeof self!=='undefined'?self:this);

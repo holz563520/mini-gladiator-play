@@ -7,12 +7,14 @@
 // Entfernung: Fußweg auf derselben Route wie eine echte Reise (reisen.js: Kosten, Tempo, Seewege) ab dem Ort, der dem Ludus am nächsten liegt, dazu die erste Meile (parkreise.js).
 // Die Suche geht vom Ludus nach außen und hört auf, sobald die Liste voll ist (Regel 14, nie eine Schleife über alle Arenen); Gefundenes bleibt gemerkt, solange Welt und Ludus gleich sind.
 // Wiederverwendet: arenapark.js, arenastufe.js, schulen.js (zeilen), arenaprogramm.js, arenaplatz.js (lage), fremdarena(-ui).js, Stadtansicht und Rangordnung (stadtansicht.js).
-// Preisgeld: bis AP6 zahlt fremdarena.js nach Klasse, darum zeigt die Karte genau das. STUFENKAMPF=true (AP6) stellt auf Preis und Werte der Stufe um und blendet den Hinweis aus.
+// Preisgeld: seit AP6 zahlt fremdarena.js nach Stufe (STUFENKAMPF=true, AP7 21.12.2026): Liste, Karte und Filter Rich zeigen den Preis der Stufe, Klasse 1 ist offen. Die Anzeige schickt das als
+// stufen:1 mit der Frage, weil der Bildkern ?ap6=0 nicht kennt; ohne das Feld (?ap6=0) gilt wie vor AP6 der Preis der Klasse.
 // Vorschläge (Regel 11): JE 12 Zeilen, höchstens MAX, Umkreis WEIT 2 Tage für „Rich“ und „Games soon“. Notausschalter ?ap=0 oder ?ap5=0: alles wie vor AP5.
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]ap5?=0(&|$)/.test(root.location.search||''));
-var STUFENKAMPF=false;
+var STUFENKAMPF=true;
+if(root.location&&/[?&]ap6=0(&|$)/.test(root.location.search||''))STUFENKAMPF=false;   // Notausschalter von AP6
 var TAG=12000, JE=12, MAX=48, WEIT=2, KAND=200, UMWEG=13, UMKREIS=6, BLOCK=4096;
 
 // ══ Rechenteil (Bildkern, Node) ══
@@ -50,8 +52,8 @@ function schritt(S){while(S.hk.length){var u=raus(S);if(S.fe[u])continue;S.fe[u]
 function sicher(S,t){var q=10/(M.REISEN.TEMPO[0]*M.REISEN.SEE*1.06);while(S.hk.length&&S.hg[0]*q-64<t&&schritt(S)>=0);}
 function tage(t){return Math.round(t/TAG*10)/10}
 function klasse(w,k){return M.ORTE.groesse(w.seed>>>0,w.A,k)-M.ARENAPARK.AB+1}
-// Preisgeld je Kämpfer: was heute wirklich gezahlt wird (Klasse), ab AP6 die Stufe
-function gold(w,k,stufe){var K=M.ARENAPARK.KLASSEN[klasse(w,k)];return STUFENKAMPF&&stufe?M.ARENASTUFE.preis(stufe,1):K.preis}
+// Preisgeld je Kämpfer: der Stufe (neu, seit AP6), sonst der Klasse
+function gold(w,k,stufe,neu){var K=M.ARENAPARK.KLASSEN[klasse(w,k)];return neu&&stufe?M.ARENASTUFE.preis(stufe,1):K.preis}
 
 function liste(w,d){var S=suche(w,d.x,d.y),n=Math.max(1,Math.min(MAX,d.n|0||JE)),f=d.filter||'near',st=d.stufe|0,t0=Math.floor(d.tag||0),R=[],i=0,x;
  var passt=st?function(a){return a.stufe===st}:f==='easy'?function(a){return a.stufe?a.stufe<=2:klasse(w,a.k)<=2}:function(){return true};
@@ -59,12 +61,12 @@ function liste(w,d){var S=suche(w,d.x,d.y),n=Math.max(1,Math.min(MAX,d.n|0||JE))
  for(;;){while(i>=S.L.length&&schritt(S)>=0);if(i>=S.L.length)break;x=S.L[i++];
   if(sammel){if(R.length>=KAND||(x.t>2*WEIT*TAG&&R.length>n))break;if(x.t<=WEIT*TAG||R.length<=n)R.push(x);continue}
   if(passt(x)){R.push(x);if(R.length===n+1){var g=R.map(function(a){return a.t}).sort(function(a,b){return a-b})[n-1];sicher(S,g)}if(R.length>n&&i>=S.L.length){mehr=true;break}}else if(R.length>n&&i>=S.L.length){mehr=true;break}}
- if(sammel){var W=new Map();R.forEach(function(a){W.set(a.k,f==='rich'?-gold(w,a.k,a.stufe):M.ARENAPARK.naechster(w,a.k,t0+Math.ceil(a.t/TAG)))});R.sort(function(a,b){return W.get(a.k)-W.get(b.k)||a.t-b.t||a.k-b.k})}
+ if(sammel){var W=new Map();R.forEach(function(a){W.set(a.k,f==='rich'?-gold(w,a.k,a.stufe,d.stufen):M.ARENAPARK.naechster(w,a.k,t0+Math.ceil(a.t/TAG)))});R.sort(function(a,b){return W.get(a.k)-W.get(b.k)||a.t-b.t||a.k-b.k})}
  else R.sort(function(a,b){return a.t-b.t||a.k-b.k});
  mehr=(mehr||R.length>n)&&n<MAX;
  function voll(){var t=0;for(var s=1;s<=5;s++){if(!S.nah[s])return 0;t=Math.max(t,S.nah[s].t)}return t}
  if(!M.ARENASTUFE.AUS){while(!voll()&&schritt(S)>=0);sicher(S,voll()||Infinity)}
- var zeile=function(a){var v=M.ARENAPARK.von(w,a.k);return{k:a.k,name:v.name,klasse:v.klasse,stufe:a.stufe,tage:tage(a.t),gold:gold(w,a.k,a.stufe),in:M.ARENAPARK.naechster(w,a.k,t0)-t0}};
+ var zeile=function(a){var v=M.ARENAPARK.von(w,a.k);return{k:a.k,name:v.name,klasse:v.klasse,stufe:a.stufe,tage:tage(a.t),gold:gold(w,a.k,a.stufe,d.stufen),in:M.ARENAPARK.naechster(w,a.k,t0)-t0}};
  return{L:R.slice(0,n).map(zeile),mehr:mehr,n:n,stufen:M.ARENASTUFE.AUS?[]:[1,2,3,4,5].map(function(s){var a=S.nah[s];return a?{stufe:s,k:a.k,tage:tage(a.t)}:{stufe:s,k:-1}}),besucht:S.besucht}}
 
 // ── Besitzer als Text mit Ziel für die Rangordnung: 'r<Einheit>.<Ort>' Herrschaft, 'p<Ort>.<Person>' Person der Stadt ──
@@ -74,7 +76,7 @@ function schulInfo(w,s){return{k:s.k,s:s.s,name:s.name,ort:s.ort,art:s.art}}
 function karte(w,d,t){var k=d.k|0,v=M.ARENAPARK.von(w,k);if(!v)return null;var S=suche(w,d.x,d.y),t0=Math.floor(d.tag||0),G=w.G,z=w.A.orte[k]&0xffffff,st=M.ARENASTUFE.von(w,k),l=null,tot=totVon(d.tot);
  while(!S.fe[k]&&schritt(S)>=0);var da=!!S.fe[k],ab=da?Math.ceil(S.t[k]/TAG):0,nt=M.ARENAPARK.naechster(w,k,t0),P=M.ARENAPROG.tag(w,k,nt,tot),H=M.ARENAPROG.AUS?null:M.ARENAPROG.tag(w,k,t0,tot).haus;
  if(w.lage)try{l=w.lage(k)}catch(x){l=null}
- return{k:k,name:v.name,klasse:v.klasse,gr:v.gr,stufe:st,stil:v.stil,eigenart:v.eigenart,ort:M.SCHULE.ortName(w,k),gold:gold(w,k,st),tage:da?tage(S.t[k]):null,
+ return{k:k,name:v.name,klasse:v.klasse,gr:v.gr,stufe:st,stil:v.stil,eigenart:v.eigenart,ort:M.SCHULE.ortName(w,k),gold:gold(w,k,st,d.stufen),tage:da?tage(S.t[k]):null,
   besitzer:{text:M.HERRSCHER.titelName(v.besitzer.person,t),ziel:ziel(v.besitzer,k)},punkt:G.ortPunkt(w.seed>>>0,w.A,z%G.GW,(z/G.GW)|0).slice(0,2),lage:l?{x:l.x,y:l.y,w:l.w,h:l.h}:null,
   schulen:M.SCHULE.liste(w,k).map(function(s){var r=schulInfo(w,s);r.daheim=!H||H.indexOf(s.s)>=0;return r}),
   spiele:{in:nt-t0,schaffbar:da?M.ARENAPARK.naechster(w,k,t0+ab)-t0:-1,zuspaet:da&&nt-t0<ab,gaeste:P.gaeste.map(function(g){return schulInfo(w,M.SCHULE.schule(w,g.k,g.s))})}}}
@@ -130,7 +132,7 @@ function klick(a,v){var o=UI.o,x=UI.W[UI.W.length-1];if(a==='zu')return zu();if(
 function gegnerWahl(){var K=UI.karte,o=UI.o,U=root.AT3FREMDARENAUI,f=root.document.getElementById('akFa');if(!K||!U||!f)return;
  U.zeigen(f,{k:K.k,ort:K.ort,gr:K.gr,punkt:K.punkt,heim:null,glad:o.glad,befehl:o.befehl,esc:o.esc})}
 function spiel(x,d){if(root.AT3SPIEL)root.AT3SPIEL.arenen={ansicht:x.art,k:x.k==null?-1:x.k,daten:d}}
-function frage(x){var h=UI.o.heim()||{x:0,y:0},G=UI.o.glad()||{},d={was:x.art,x:h.x,y:h.y,tag:G.heute|0,tot:G.fa&&G.fa.tot||null};for(var n in x)if(n!=='art')d[n]=x[n];return UI.o.frage(d)}
+function frage(x){var h=UI.o.heim()||{x:0,y:0},G=UI.o.glad()||{},d={was:x.art,x:h.x,y:h.y,tag:G.heute|0,tot:G.fa&&G.fa.tot||null,stufen:STUFENKAMPF?1:0};for(var n in x)if(n!=='art')d[n]=x[n];return UI.o.frage(d)}
 function zeigen(hin){var x=UI.W[UI.W.length-1],nr=++UI.nr,D=root.document,I=D.getElementById('akInhalt'),z=D.getElementById('akZurueck');faZu();UI.karte=null;
  z.textContent=tx(UI.W.length>1?'ak.zurueck':'ak.liste');z.hidden=x.art==='liste'&&UI.W.length<2;
  if(hin){D.getElementById('akTitel').textContent=tx('ak.titel');I.innerHTML='<p class="leise">'+e(tx('ak.laedt'))+'</p>';UI.el.scrollIntoView({block:'start'})}
