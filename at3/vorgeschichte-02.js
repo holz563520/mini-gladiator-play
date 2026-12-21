@@ -1,6 +1,6 @@
 'use strict';
 // WAS DIE DATEI TUT: Sequenz 2 „Forty Silver“ der Vorgeschichte (INTRO_FAHRPLAN.md, VB5-2), 0:00 bis 0:32 im Lied. Eine einzige Bewegung, einmal unterbrochen für die Zähne:
-//  0,0 muenze  Schwarz der Pupille; ein Rand leuchtet auf, daraus dreht sich die Münze, bis sie das ganze Bild blendet
+//  0,0 muenze  Schwarz des Sacks (vorgeschichte-heim.js); ein Rand leuchtet auf, daraus dreht sich die Münze, bis sie das ganze Bild blendet
 //  8,0 fahrt   die Münze ist die Sonne: Blick senkt sich auf die Dächer, durch die Gasse unter den Tüchern hindurch bis vors Podest (VGMARKT.fahrt, auch für Sequenz 10)
 // 14,2 kreis   Kreisfahrt um den Jungen in Ketten
 // 16,6 zaehne  eine Hand zieht ihm die Lippe hoch, eine zweite zählt
@@ -9,7 +9,7 @@
 // Sequenz 3 übernimmt das letzte Bild mit VGFALL.bild(P,t) (t in Sekunden seit 28,45; Ende 3,55).
 (()=>{
 const VG=window.VG,{cl,sm,mix,rampe,hsh,mk,F,bahn,TAU,B,G,rnd}=VG,M=window.MG;
-let D,R,K,P,HP,KAEUFER,HAUTK,HAUTH,AERMEL,BORTE,PURPUR,IRIS='#6f8a62';
+let D,R,K,P,HP,KAEUFER,HAUTK,HAUTH,AERMEL,BORTE,PURPUR;
 const puffer=()=>{const h=VG.hoch();P.groesse(h?180:Math.round(180*B.W/B.H),h?Math.round(180*B.H/B.W):180);};
 const zeigen=()=>{VG.flach();const s=VG.RUHIG?0:B.wackel;P.fertig(G,Math.round(rnd(-1,1)*s*5),Math.round(rnd(-1,1)*s*5),B.W,B.H);};
 const roll=(w,z=1)=>{VG.flach();if(VG.RUHIG||Math.abs(w)<.002){P.fertig(G,0,0,B.W,B.H);return;}const c=Math.cos(w),s=Math.sin(w),k=z*(Math.abs(c)+Math.abs(s)*Math.max(B.H/B.W,B.W/B.H));G.setTransform(c*k,s*k,-s*k,c*k,B.W/2,B.H/2);P.fertig(G,-B.W/2,-B.H/2,B.W,B.H);VG.flach();};
@@ -22,8 +22,6 @@ const DREH=bahn([[0,{w:Math.PI/2+.04}],[1.2,{w:Math.PI/2-.12}],[3.1,{w:-.42}],[5
 function muenzeBild(t){puffer();const n=NAEHE(t).d*(VG.hoch()?1:.62),w=VG.RUHIG?-.3:DREH(t).w;P.frei({x:0,y:Math.sin(t*.5)*2.5,z:n,tx:0,ty:0,tz:0,brenn:.93});P.c.fill(0xff000000);P.z.fill(1e9);WARM=sm(rampe(t,5.4,7.6))*1.1;HELL=sm(t/.12)*(1+3*sm(rampe(t,7.45,8)));const nk=Math.sin(t*.7)*.09;R.muenze(P,[0,0,0],[Math.sin(w),nk,Math.cos(w)],[nk*.6,1,-nk],10,studio);
  for(let i=0;i<46;i++){const y=((hsh(i*7)*60+t*(1+hsh(i)*2.2))%60)-30,x=(hsh(i*3)-.5)*40+Math.sin(t*.6+i)*1.6,z=(hsh(i*11)-.5)*30,s=pw(1-Math.abs(x+y*.7+6)/22,2);if(s>.05)D.punkt(P,x,y,z,.16,D.pack(230,215,180),s*.75*sm(t/2)*(1-sm(rampe(t,6.8,7.6))));}
  zeigen();
- // die Pupille zieht vorbei: ihr Rand, die Iris, gleitet aus dem Bild
- if(t<2){const k=sm(rampe(t,.05,1.9)),r=Math.min(B.W,B.H)*mix(.6,2.6,k*k),a=.5*sm(rampe(t,0,.35))*(1-sm(rampe(t,1.1,1.9)));if(a>0){const u=Math.max(2,Math.round(B.W/90));G.globalAlpha=a;for(let i=0;i<260;i++){const w=i/260*TAU,l=1.05+hsh(i*3.1)*.5;for(let j=0;j<7;j++){const q=r*mix(1.0+hsh(i)*.05,l,j/6);F(G,Math.round((B.W/2+Math.cos(w)*q)/u)*u,Math.round((B.H/2+Math.sin(w)*q)/u)*u,u*2,u*2,VG.mixHex(IRIS,'#0b0706',j<2?.75:.35+hsh(i+j*9)*.3));}}VG.flach();}}
  const bl=sm(rampe(t,7.3,7.95));if(bl>0){R.schein(P,'blitz',BLITZ,B.W/2,B.H/2,Math.max(P.w,P.h)*mix(.3,1.5,bl),bl);VG.ton2('#fff6dc',pw(bl,3));}
  VG.rand(.5,true,P.w);}
 
@@ -119,7 +117,7 @@ VG.seq02={kamera,RUFE};window.VGFALL={ENDE:FALL_LANG,LAGE:LIEGT,AUF,kamera:t=>FK
 VG.sequenz({id:'02',lied:0,laden:['../sturz-fx.js','../gangarten.js','../koennen-stufen.js','vorgeschichte-dreh.js','vorgeschichte-bewegung.js','vorgeschichte-raum.js','vorgeschichte-markt.js'],klang:['crowd','cheer1','ooh2','laugh2','step','hitBlunt','cheer3'],
  saetze:['Long before you owned a ludus, the arena owned you.','You were eighteen. They sold you for forty silver. The mule cost more.'],
  vorab:()=>window.VGMARKT.bauen(),
- async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();try{IRIS=M.faceTraits(VG.held.jung).iris||IRIS;}catch(e){}R.praegung();await VG.luft();await K.bauen();K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
+ async bauen(){D=window.VGDREH;R=window.VGRAUM;K=window.VGMARKT;P=D.Puffer();HP=D.Puffer();R.praegung();await VG.luft();await K.bauen();K.aufs(VG.held.jung);bieterWaehlen();await VG.luft();
   HAUTK=R.toene('#c8966c',9,.2);HAUTH=R.toene(K.haendler.haut||'#b98660',9,.25);AERMEL=R.toene('#6e2028',9);BORTE=R.toene('#d8a838');PURPUR=R.toene('#6d3f86');GES=mk(160,104);GF=mk(160,104);
   {const f=K.kerl({look:{skin:'#d2a27a',shade:'#9a6c4c',hair:'#8d8a86',style:1,beard:0}},{saat:21}),k=D.koerper(f.a.g,f.a,{nackt:true});k.fassen();const tuch=D.mantel(33);for(let i=0;i<140;i++)tuch.schritt(1/60,[10,0,-60]);KAEUFER={k,tuch,f};}await VG.luft();
   for(let i=0;i<130;i++)KORN.push({w:hsh(i*3.7)*TAU,r:3+hsh(i*5)*15,v:7+hsh(i*9)*17,l:.4+hsh(i)*.55,g:.16+hsh(i*2)*.3,c:[0xff6e889e,0xff8ca8c0,0xff4e6276][i%3]});

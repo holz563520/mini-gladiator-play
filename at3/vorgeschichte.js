@@ -8,8 +8,8 @@
 // Nachricht an die Seite: {vg:1, art:'bereit'|'lanista'|'ende'|'fehler', wahl?}. Nur für Tests: ?vgtest=1 (Uhr von Hand, VG.stelle(sek)). ?seq=probe, ?seq=bewegung und ?seq=2…10 springen direkt hinein.
 (()=>{
 // ---------- Reihenfolge ----------
-const DA=['02'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
-const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'76ac4739',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
+const DA=['heim','02'];// fertige Sequenzen, z. B. ['02','03']; jeder Schritt trägt seine hier ein. Ohne eine einzige läuft nach der Verjüngung die Kameraprobe
+const Q=new URLSearchParams(location.search),V=(document.currentScript?.src.match(/[?&]v=([^&]*)/)||[])[1]||'517d73a4',TEST=Q.has('vgtest'),SEQ=(Q.get('seq')||'').replace(/[^a-z0-9]/g,'');
 const eltern=window.parent!==window?window.parent:null,melde=(art,o)=>{try{eltern&&eltern.postMessage(Object.assign({vg:1,art},o),location.origin);}catch(e){}};
 const $=id=>document.getElementById(id);
 const TX={laden:'Finding a chair for you. You will not need it for long.',zu:'Skip',tonAn:'Sound on',tonAus:'Sound off',fehler:'The memory would not open. Probably for the best.',zurueck:'Back',nochmal:'Watch again',neu:'Choose again'};
@@ -18,7 +18,7 @@ const echt=(()=>{try{return window.localStorage;}catch(e){return null;}})(),mem=
 const fake={getItem:k=>{k=String(k);if(mem.has(k))return mem.get(k);try{return lesbar(k)&&echt?echt.getItem(k):null;}catch(e){return null;}},setItem:(k,v)=>{mem.set(String(k),String(v));},removeItem:k=>{mem.delete(String(k));},clear:()=>mem.clear(),key:i=>[...mem.keys()][i]??null,get length(){return mem.size;}};
 try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>fake});}catch(e){}
 let aus=false;
-function fehler(e){console.warn('Forty Silver:',e);const L=$('vgLaden');L.hidden=false;L.style.display='';L.style.opacity=1;L.innerHTML='<span></span>';L.firstChild.textContent=TX.fehler;$('vgZu').hidden=false;$('vgZu').textContent=TX.zurueck;melde('fehler');}
+function fehler(e){console.warn('Forty Silver:',e&&e.stack||e);const L=$('vgLaden');L.hidden=false;L.style.display='';L.style.opacity=1;L.innerHTML='<span></span>';L.firstChild.textContent=TX.fehler;$('vgZu').hidden=false;$('vgZu').textContent=TX.zurueck;melde('fehler');}
 $('vgLaden').firstElementChild.textContent=TX.laden;$('vgZu').textContent=TX.zu;$('vgTon').textContent=TX.tonAn;
 if(window.localStorage!==fake){fehler('storage');return;}
 const cache=new Map();window.MGSave={get:k=>cache.has(k)?cache.get(k):null,set(k,v){cache.set(k,v);},setMany(e){for(const [k,v] of e)cache.set(k,v);},removeProfile(){},async flush(){},get error(){return '';}};
@@ -132,13 +132,13 @@ const VG=window.VG={T:()=>T,TEST,RUHIG,SEQ,TAU,cl,sm,mix,rampe,hsh,R,rnd,mk,F,rg
 function schritt(dt){// true = Film läuft weiter
  T+=dt;while(!lage||T-lage.t0>=lage.s.szenen[lage.i].dauer-1e-9){let s,i,t0;if(!lage){s=SEQS[PLAN[0]];i=0;t0=T-dt;}else{t0=lage.t0+lage.s.szenen[lage.i].dauer;if(lage.i+1<lage.s.szenen.length){s=lage.s;i=lage.i+1;}else{s=SEQS[PLAN[lage.p+1]];i=0;if(!s)return false;}}
   const p=lage?(i?lage.p:lage.p+1):0,neu=!lage||lage.s!==s;if(neu&&!s.fertig){if(TEST)throw new Error('sequence not built '+s.id);T-=dt;return true;}/* Sequenz noch nicht fertig geladen: das Bild wartet */
-  lage={s,i,t0,p};EV={};zl=1;if(neu){vorladen(p+1);if(s.lied!=null&&!(liedLage&&Math.abs(liedOrt()-s.lied)<.25))liedStart(s.lied);/* läuft das Lied an dieser Stelle schon, spielt es einfach weiter */}s.szenen[i].an?.();}
+  lage={s,i,t0,p};EV={};zl=1;if(neu){vorladen(p+1).then(()=>vorholen(PLAN[p+2]));if(s.lied!=null&&!(liedLage&&Math.abs(liedOrt()-s.lied)<.25))liedStart(s.lied);/* läuft das Lied an dieser Stelle schon, spielt es einfach weiter */}s.szenen[i].an?.();}
  const z=lage.s.szenen[lage.i],d=dt*zl*(z.tempo||1);figurenUhr(d);z.schritt?.((T-lage.t0)*(z.tempo||1),d);liedSchritt();B.wackel*=Math.exp(-dt*5);if(B.wackel<.02)B.wackel=0;B.blitz=Math.max(0,B.blitz-dt*5);if(textUhr&&T>textUhr)textWeg();return true;}
 function malen(){if(!lage)return;const z=lage.s.szenen[lage.i],t=(T-lage.t0)*(z.tempo||1);flach();z.malen(t);if(B.blitz>0)ton2('#fff2d8',B.blitz*.85);const ein=z.ein??0,ab=z.ab??0;if(ein)ton2('#0b0706',1-sm(t/ein));if(ab)ton2('#0b0706',sm((t-z.len+ab)/ab));}
-let letzt=0,langsam=0,bilder=0;
+let letzt=0,langsam=0,bilder=0,schwer=0,gerade=false;
 function schleife(z){if(aus)return;const roh=(z-letzt)/1000;letzt=z;if(roh>0&&!document.hidden){const a=performance.now();
   if(VG.schleife){const d=Math.min(.05,roh);figurenUhr(d);VG.schleife(d);}
-  else if(lage||PLAN.length){let dt=gleichlauf(Math.min(.25,roh));while(dt>1e-6){const d=Math.min(1/30,dt);if(!schritt(d)){ende();break;}dt-=d;}malen();}
+  else if(lage||PLAN.length){let dt=gleichlauf(Math.min(.25,roh));while(dt>1e-6){const d=Math.min(1/30,dt);if(!schritt(d)){ende();break;}dt-=d;}/* schafft das Gerät keine 60 Bilder, lieber gleichmäßig jedes zweite als mal so, mal so */if(roh>.024||schwer<11||(gerade=!gerade)){const m=performance.now();malen();schwer+=(performance.now()-m-schwer)*.08;}}
   const ms=performance.now()-a;VG.ms.push(ms);if(VG.ms.length>4000)VG.ms.splice(0,2000);if(++bilder>30){langsam+=(Math.max(ms,roh*1000>34?Math.min(60,roh*1000):0)-langsam)*.06;if(langsam>30&&B.GUETE>.66){B.GUETE*=.82;langsam=14;messen();}}}
  rAF(schleife);}
 function still(){liedHalt(.05);for(const k in raumSoll)raumLaut(k,0,.05);textWeg();try{const S=window.AT3STIMME;if(S?.istAn?.()){S.aus();if(ton&&AC)S.ein(ACF);}}catch(e){}liedLage=null;}
@@ -157,8 +157,9 @@ VG.skript=skript;const luft=VG.luft=()=>new Promise(o=>setTimeout(o,0));
 const DATEI={jung:'lanistawahl.js',bewegung:'vorgeschichte-probe.js'};
 // Sequenz i samt 1.0-Teilen laden und ihre Bilder vorbereiten (während die vorige läuft)
 async function vorladen(i){const id=PLAN[i];if(!id)return;await skript(DATEI[id]||'vorgeschichte-'+id+'.js');const s=SEQS[id];if(!s)throw new Error('sequence '+id);if(s.fertig)return;return s.baut??=(async()=>{for(const f of s.laden||[])await skript(f.includes('/')||f.endsWith('.js')?f:'../'+f+'.js');await luft();await s.bauen?.();if(AC)for(const k of s.klang||[])try{/* im Hintergrundkern rechnen: Publikum und Jubel hielten sonst die Verjüngung auf dem Handy bis zu zwei Sekunden an */const w=window.KampfSound.prefill(AC,k,{max:1});if(!w||!await w)window.KampfSound.buffer(AC,k,{sync:true,max:1});await luft();}catch(e){}saetzeVor(s.saetze);s.fertig=true;})().catch(fehler);}
-// Während der Auswahl schon die erste Sequenz holen und alles vorbereiten, was nicht vom gewählten Mann abhängt (vorab)
-async function vorab(){const id=DA[0];if(!id||PLAN.length)return;try{await skript('vorgeschichte-'+id+'.js');const s=SEQS[id];for(const f of s.laden||[])await skript(f.includes('/')||f.endsWith('.js')?f:'../'+f+'.js');await luft();await s.vorab?.();}catch(e){console.warn('Forty Silver preload:',e);}}
+// Teile einer Sequenz holen und alles vorbereiten, was nicht vom gewählten Mann abhängt (vorab). Während der Auswahl die ersten zwei, später immer die übernächste: vor dem Markt läuft nur eine Szene von zehn Sekunden
+const geholt=new Map();function vorholen(id){if(!id||TEST)return null;if(!geholt.has(id))geholt.set(id,(async()=>{try{await skript(DATEI[id]||'vorgeschichte-'+id+'.js');const s=SEQS[id];for(const f of s.laden||[])await skript(f.includes('/')||f.endsWith('.js')?f:'../'+f+'.js');await luft();await s.vorab?.();}catch(e){console.warn('Forty Silver preload:',e);}})());return geholt.get(id);}
+async function vorab(){if(PLAN.length)return;for(const id of DA.slice(0,2))await vorholen(id);}
 // Nur Tests: mit festen Schritten bis zur Sekunde sek vorrechnen und das Bild malen (Zeit läuft nur vorwärts)
 VG.stelle=(sek,bild=true)=>{let ok=true;while(ok&&T<sek-1e-6)ok=schritt(Math.min(1/60,sek-T));if(bild&&ok)malen();return VG.lauf();};VG.malen=malen;
 VG.ganz=async ids=>{await VG.start(ids);for(let i=1;i<ids.length;i++)await vorladen(i);return PLAN.reduce((a,id)=>a+SEQS[id].dauer,0);};
