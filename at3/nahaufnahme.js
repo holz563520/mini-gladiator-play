@@ -8,11 +8,12 @@
 //    Geräten seltener (Kern höchstens zur Hälfte ausgelastet). Pause, wenn sie nicht zu sehen ist. Der Hauptkern legt nur das fertige Bild hin.
 // TH4: trägt die Figur g.geist (Halle der Toten, ludus/unten/geisterrede.js), malt geist() sie blau und durchscheinend vor der Gruftwand; Geköpfte halten ihren Kopf fest.
 // GS4 (gesicht.js): lebt mit Gesten, solange sie nicht spricht (w.gs4, w.ge); Pause auch hinter dem Kampffenster, unsichtbare Karten geben den Speicher frei. ?gs4=0 wie vorher.
+// GS5 (kulisse.js): o.ku() sagt zweimal je Sekunde, wo der Gladiator ist ('' = Arenamauer); wechselt der Ort, blendet der Hintergrund in 0,9 s über (w.ku, w.kuAlt, w.kuU).
 // Nichts gespeichert, kein Spielzufall, kein Gameplay. Zahlen sind Vorschläge (Regel 11). Notausschalter ?gs3=0 (Profil wie GS1).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]gs3=0/.test(root.location.search||''));
-var W=320, H=208, TAKT_SPRICHT=80, TAKT=110, ZEICHEN=52, PAUSE={'.':300,'!':300,'?':300,':':220,';':200,',':140}, VORLAUF=450;
+var W=320, H=208, TAKT_SPRICHT=80, TAKT=110, ZEICHEN=52, PAUSE={'.':300,'!':300,'?':300,':':220,';':200,',':140}, VORLAUF=450, BLENDE=900;
 
 // ── reine Rechnung (auch in Node prüfbar) ──
 // Mimik je Charakterzug (en.json person.zug.0–15): kurzer Ausdruck zwischendurch, sonst „calm“, denn nur dort zeigt 1.0 den Mund nach Talent (schlaff oder fest)
@@ -43,7 +44,9 @@ function holeFS(M,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(l
 function adr(){return((root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''}
 // GS4: Werkzeug für gesicht.js (Kopf aus 1.0, Ausstattung aus PB1, schlichtes Hemd), erst beim ersten Bild geladen
 function kit(M,lade){holeFS(M,lade);if(!root.AT3GESICHTKERN)root.importScripts('gesicht.js?v='+adr());if(!root.AT3PORTRAIT)try{root.importScripts('portraitbild.js?v='+adr())}catch(e){}
- return{M:M,FS:FS,mitLeinwand:mitLeinwand,hemd:hemd,hinten:hinten,portrait:root.AT3PORTRAIT&&root.AT3PORTRAIT.nahOpt}}
+ return{M:M,FS:FS,mitLeinwand:mitLeinwand,hemd:hemd,hinten:hinten,kulisse:kulisse,portrait:root.AT3PORTRAIT&&root.AT3PORTRAIT.nahOpt}}
+var KUL=false;
+function kulisse(){if(!root.AT3KULISSEKERN&&!KUL){KUL=true;try{root.importScripts('kulisse.js?v='+adr())}catch(e){}}return root.AT3KULISSEKERN||null}      // GS5, erst beim ersten Ort geladen
 function standbild(M,g,o,lade){var K=kit(M,lade);return root.AT3GESICHTKERN.standbild(K,g,o)}
 function hinten(k){k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore()}
 function male(M,g,w,lade){holeFS(M,lade);
@@ -117,21 +120,25 @@ function lauf(S){if(S!==AKT)return;if(!S.cv.isConnected)return stopp();var n=jet
  S.t+=Math.min(300,n-S.z);S.z=n;      // eigene Uhr: steht bei Pause und wenn der Kern beschäftigt ist, Mund und Text bleiben zusammen
  if(S.spricht){var ts=S.t-S.ab;if(ts>=S.P.ende)ruhe(S);else{S.talk=mund(S.P,ts);text(S,stelle(S.P,ts))}}
  var s=S.t/1000,w={id:S.g.id,t:s,talk:S.talk,mood:stimmung(S.m,s),yaw:S.m.fest==='out'?0:Math.sin(s*.5+S.ph)*.3};if(!S.kennt)w.g=S.g;
- if(root.AT3GESICHT&&!G4AUS&&!eigen(S.g)){S.gs4=w.gs4=1;if(!S.leben)S.leben=root.AT3GESICHT.leben(S.wesen||root.AT3GESICHT.wesen(S.g,S.p));if(!S.m.stumm)w.ge=S.leben.schritt(s,S.spricht||!S.bilder)}
+ if(root.AT3GESICHT&&!G4AUS&&!eigen(S.g)){S.gs4=w.gs4=1;if(!S.leben)S.leben=root.AT3GESICHT.leben(S.wesen||root.AT3GESICHT.wesen(S.g,S.p));if(!S.m.stumm)w.ge=S.leben.schritt(s,S.spricht||!S.bilder);if(S.ku)ortVon(S,w)}
  S.bild(w).then(function(r){if(S!==AKT){if(r&&r.bild)r.bild.close();return}if(r&&r.fehlt&&!w.g){S.kennt=false;return weiter(S,0)}if(!r||!r.bild)throw new Error('kein Bild');
    S.kennt=true;lege(S,r.bild);r.bild.close();S.bilder++;S.kernMs=r.ms;var d=jetzt()-n;
    if(S.bilder===1){S.ersteMs=jetzt()-S.start;S.z=jetzt();if(!S.m.stumm){S.spricht=true;S.ab=S.t+VORLAUF;text(S,0)}if(S.fertig)S.fertig(S)}
-   weiter(S,Math.max((S.spricht||w.ge&&w.ge.n?TAKT_SPRICHT:TAKT)-d,d,4))})
+   weiter(S,Math.max((S.spricht||w.ge&&w.ge.n||w.kuU?TAKT_SPRICHT:TAKT)-d,d,4))})
   .catch(function(x){if(S!==AKT)return;stopp();if(S.fehler)S.fehler(x)})}
+// GS5: Ort nachfragen (nicht während des Überblendens), beim ersten Bild sofort da
+function ortVon(S,w){var u=S.kuAb==null?1:(S.t-S.kuAb)/BLENDE;if(u>=1){S.kuAb=null;if(S.kuNaechste==null||S.t>=S.kuNaechste){S.kuNaechste=S.t+500;var n='';try{n=S.ku()||''}catch(e){}
+   if(S.kuJetzt==null)S.kuJetzt=n;else if(n!==S.kuJetzt){S.kuAlt=S.kuJetzt;S.kuJetzt=n;S.kuAb=S.t;u=0}}}
+ w.ku=S.kuJetzt||'';if(S.kuAb!=null){w.kuAlt=S.kuAlt;w.kuU=Math.max(.01,u*u*(3-2*u))}}
 // o = {cv (Leinwand 320 × 208), satz (Element für den Satz), text, g (stadtfigur gladiator), p (Person), bild(w) → Promise {bild, ms}, fertig(S), fehler(x)}
-function zeige(o){stopp();var i,h=0,S={cv:o.cv,satz:o.satz,P:plan(o.text||''),g:o.g,m:mimik(o.p),bild:o.bild,fertig:o.fertig,fehler:o.fehler,p:o.p,wesen:o.wesen,frei:o.frei,t:0,z:jetzt(),start:jetzt(),ab:0,n:-1,talk:0,bilder:0,spricht:false,sicht:true,kennt:false};
+function zeige(o){stopp();var i,h=0,S={cv:o.cv,satz:o.satz,P:plan(o.text||''),g:o.g,m:mimik(o.p),bild:o.bild,fertig:o.fertig,fehler:o.fehler,p:o.p,wesen:o.wesen,frei:o.frei,ku:o.ku,t:0,z:jetzt(),start:jetzt(),ab:0,n:-1,talk:0,bilder:0,spricht:false,sicht:true,kennt:false};
  for(i=0;i<S.g.id.length;i++)h=h*31+S.g.id.charCodeAt(i)>>>0;S.ph=h%628/100;
  ersatz(S.cv);if(S.satz){S.satz.innerHTML='<span></span><span class="kommt"></span>';text(S,S.P.s.length)}
  if(root.IntersectionObserver){S.io=new root.IntersectionObserver(function(e){S.sicht=e[e.length-1].isIntersecting});S.io.observe(S.cv)}
  AKT=S;lauf(S);return S}
 // GS4: dieselbe Person auf einer neu geschriebenen Karte: Leinwand tauschen, letztes Bild mitnehmen, weiterleben. false = ist gerade nicht zu sehen
-function umzug(cv,id){var S=AKT;if(!S||S.g.id!==id||!S.bilder)return false;cv.getContext('2d').drawImage(S.cv,0,0);S.cv=cv;if(S.io){S.io.disconnect();S.io.observe(cv)}S.sicht=true;return true}
-function zustand(){var S=AKT;return S?{id:S.g.id,bilder:S.bilder,spricht:S.spricht,talk:S.talk,kernMs:S.kernMs,ersteMs:S.ersteMs,n:S.n,laenge:S.P.s.length,t:S.t,geste:S.leben&&S.leben.n||'',gesten:S.leben&&S.leben.liste||[]}:null}
+function umzug(cv,id,ku){var S=AKT;if(!S||S.g.id!==id||!S.bilder)return false;cv.getContext('2d').drawImage(S.cv,0,0);S.cv=cv;if(S.io){S.io.disconnect();S.io.observe(cv)}S.sicht=true;if(ku){S.ku=ku;S.kuNaechste=null}return true}
+function zustand(){var S=AKT;return S?{id:S.g.id,bilder:S.bilder,spricht:S.spricht,talk:S.talk,kernMs:S.kernMs,ersteMs:S.ersteMs,n:S.n,laenge:S.P.s.length,t:S.t,ku:S.kuJetzt,kuAn:S.kuAb!=null,geste:S.leben&&S.leben.n||'',gesten:S.leben&&S.leben.liste||[]}:null}
 function geste(n){return !!(AKT&&AKT.leben&&AKT.leben.zeige(n,AKT.t/1000))}      // nur Prüfer und Tests
 var A={AUS:AUS,W:W,H:H,ZUG:ZUG,mimik:mimik,stimmung:stimmung,plan:plan,stelle:stelle,mund:mund,zeige:zeige,stopp:stopp,sag:sag,zustand:zustand,umzug:umzug,geste:geste,gesten:g4laden};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3NAH=A;

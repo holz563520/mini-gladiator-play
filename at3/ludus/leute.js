@@ -297,6 +297,7 @@ var GLOCKE={DAUER:RUF_DAUER,MIN:RUF_MIN,nr:rufNr,ruft:ruft,slot:function(){retur
 function rufen(R){for(var i=0;i<liste.length;i++){var l=R[liste[i].id];if(l&&l.tat!=='keller'&&ruft(liste[i].z))R[liste[i].id]={tat:'keller',ziel:'training-cellar',drinnen:true,ga:l.ga,pz:l.pz,gm:l.gm,bis:l.bis,slot:l.slot,ruf:true}}}
 
 // ── Für Werkzeuge und Tests ──
+var WOP={s:'',per:null,R:{}};
 root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  probe:function(o){o=o||{};var n=Math.max(1,Math.min(100,o.n||20)),seed=o.seed||4711;probeQ={seed:seed,per:{},g:{}};KAp=null;
   return KA().then(function(K){return K.wuerfle({seed:seed,n:Math.min(64,n)},BASIS+'../',V).then(function(a){return n>64?K.wuerfle({seed:seed+1,n:n-64},BASIS+'../',V).then(function(b){return a.concat(b)}):a})}).then(function(gs){var per={};
@@ -308,6 +309,10 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  liste:function(){var a=[];F.forEach(function(f){a.push({id:f.id,name:f.name,x:Math.round(f.x),fy:Math.round(f.fy),xf:f.x,fyf:f.fy,mode:f.mode,sicht:f.sicht,zuviel:!!f.zuviel,tat:f.l&&f.l.tat,platz:f.l&&f.l.platz,col:f.col,row:f.row,bild:!!f.b,lift:f.lift,figId:f.fig.id,
   weg:f.px?f.px.map(function(x,i){return[Math.round(x),Math.round(f.py[i])]}):null})});return a},
  karte:function(id){var f=F.get(id);if(f)karte(f)},
+ // GS5 (kulisse.js): was tut er gerade? {tat, weg} (weg = unterwegs dorthin). Steht die Schleife hier (Ansicht unten, Feld nicht zu sehen), direkt aus dem Tagesplan, einmal je Abschnitt
+ wo:function(id){var f=F.get(id),q,s;if(f&&f.l&&jetzt()/1000-tLetzt<2)return{tat:f.l.tat,weg:f.mode==='weg'};q=quelle();if(!q||!root.L4PLAN)return null;s=Math.floor(q.uhr/45)+'|'+rufNr();
+  if(WOP.s!==s||WOP.per!==q.per){WOP.s=s;WOP.per=q.per;var L=Object.keys(q.per).map(function(i){return{id:+i,z:q.per[i]}});WOP.R=root.L4PLAN.alle(q.seed|0,L,q.uhr);if(rufNr())L.forEach(function(e){if(WOP.R[e.id]&&ruft(e.z))WOP.R[e.id]={tat:'keller'}})}
+  return WOP.R[id]?{tat:WOP.R[id].tat,weg:false}:null},
  bild:function(id){var f=F.get(id);return f?f.b:null},quelle:quelle,glocke:GLOCKE,andrang:AND,      // quelle: UG3a (unten läuft die Uhr weiter, während diese Schleife steht)
  uebung:uebung,uebungFrei:uebungFrei,male:malen,speicher:speicher,GRENZE:GR,ug0:UG0,
  nahe:function(ids){var ix={},q=quelle();(ids||[]).forEach(function(id,i){ix[id]=i});NAH={ix:ix,t:jetzt()};if(q&&UG0)laden(q)},

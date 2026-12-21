@@ -217,7 +217,7 @@ function kopf(n,w){return '<b>'+ESC(n)+'</b><p class="l4schild">“'+ESC(w)+'”
 function bei(k,s,fn){if(k)[].forEach.call(k.querySelectorAll(s),function(b){b.onclick=function(){fn(b)}})}
 function person(id){var LL=root.L4LEUTE,e=LAGE.per&&LAGE.per[id],b=BEW[id];if(!e)return false;var n=e.name||('Gladiator '+id),vn=String(n).split(' ')[0],z=b&&b.z,s=z==='kommt'||z==='wartet'?T('person.kommt'):z==='geht'?T('person.geht'):b&&!b.p.raum?T('person.boden'):T('person.schlaeft')[id%4],hp=e.hp==null?100:e.hp;
  var k=zeigen('','<b>'+ESC(n)+'</b><br><span class="leise">'+ESC(fuell(T('person.zeile'),{a:e.alter||'?',h:Math.round(hp)}))+(e.ruht?' · '+ESC(T('person.liegt')):'')+'</span><p>'+ESC(fuell(s,{n:vn}))+'</p>');if(!k)return false;LL.mess.karte=id;
- root.dispatchEvent(new root.CustomEvent('ludus4:gladiator',{detail:{id:id,karte:k}}));return true}      // Klasse und Training wie oben (tippen.js, UG5a, UG5b)
+ root.dispatchEvent(new root.CustomEvent('ludus4:gladiator',{detail:{id:id,karte:k,wo:function(){var b=K&&BEW[id];return b&&!b.weg&&b.z!=='fort'?'kaserne':''}}}));return true}      // Klasse und Training wie oben (tippen.js, UG5a, UG5b); wo: solange er hier zu sehen ist (GS5)
 function bettKarte(p){var b=BEW[p.wer];if(p.wer&&!p.tot&&b&&(p.liegt||b.f))return person(p.wer);if(!p.raum){zeigen('ks-boden',kopf(T('boden.name'),T('boden.witz')));return true}
  var e=LAGE.per&&LAGE.per[p.wer];if(!p.wer||p.tot||!e)zeigen('ks-bett','<b>'+ESC(T('bett.leerName'))+'</b><p>'+ESC(T(p.tot?'bett.leerText2':'bett.leerText'))+'</p>');
  else zeigen('ks-bett','<b>'+ESC(fuell(T('bett.besitzer'),{n:e.name}))+'</b><p>'+ESC(T('bett.besitzerText'))+'</p>');return true}

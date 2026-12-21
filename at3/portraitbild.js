@@ -117,7 +117,7 @@ function mix(a,b,k){function p(s){return[1,3,5].map(function(i){return parseInt(
 function hex(c,f){return/^#[0-9a-f]{6}$/i.test(c||'')?c:f}
 
 // ── Hintergrund (einmal je Person, 160 × 104) ──
-function hintergrund(A,cv){var q=cv.getContext('2d'),f=farben('hintergrund',A.hintergrund),a=hex(f[0],'#24201d'),b=hex(f[1],a),c=hex(f[2],b),h=A.h,x,y,i,n=0;
+function hintergrund(A,cv){var q=cv.getContext('2d'),f=A.f||farben('hintergrund',A.hintergrund),a=hex(f[0],'#24201d'),b=hex(f[1],a),c=hex(f[2],b),h=A.h,x,y,i,n=0;
  function r(x0,y0,w,hh,col){q.fillStyle=col;q.fillRect(Math.round(x0),Math.round(y0),Math.max(1,Math.round(w)),Math.max(1,Math.round(hh)))}
  function z(){return zz(h,100+n++)}
  r(0,0,160,104,b);
@@ -143,7 +143,7 @@ function hintergrund(A,cv){var q=cv.getContext('2d'),f=farben('hintergrund',A.hi
    r(140,40,3,22,'#c3a347');r(138,62,7,8,'#e8cc70');break;   // Quaste
  }
  // dunkler Rand, damit das Gesicht vorn steht (statt des alten Verlaufs)
- return rand(q,cv)}
+ return A.roh?cv:rand(q,cv)}      // GS5 (kulisse.js): A.f eigene Farben, A.roh ohne Rand
 function rand(q,cv){var vg=q.createRadialGradient(74,44,18,80,52,104);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,6,4,.62)');q.fillStyle=vg;q.fillRect(0,0,160,104);return cv}
 
 // ── Zeichenwerkzeug (Güte wie das 1.0-Gesicht): Umriss, Licht von links oben, Grund, Schatten, Übergänge im Schachbrettmuster ──

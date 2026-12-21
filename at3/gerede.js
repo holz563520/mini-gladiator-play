@@ -78,7 +78,7 @@ function nahZeige(o){if(NAUS||typeof document==='undefined')return false;var tex
   if(NK.o&&NK.o.angetippt&&NK.o.angetippt()!==NK.key||NK.S&&N&&(!z||z.id!==NK.S.g.id))nahZu()},400);
  Promise.all([o.nah(),Promise.resolve(o.g)]).then(function(r){var N=r[0],g=r[1];if(nr!==NK.nr||!N||!g)return;
   var satz=document.getElementById('nahSatz');satz.innerHTML='';
-  NK.S=N.zeige({cv:cv,satz:satz,text:NK.text,g:g,p:o.p||{},
+  NK.S=N.zeige({cv:cv,satz:satz,text:NK.text,g:g,p:o.p||{},ku:o.ku,
    bild:function(w){mitStimme(w);return o.bild(w)},
    fertig:function(S){if(nr!==NK.nr)return;stimmeAbwarten(S)},
    fehler:function(e){if(nr===NK.nr)hinweis('');if(root.console)console.warn('Nahaufnahme:',e)}});

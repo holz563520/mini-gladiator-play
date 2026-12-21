@@ -121,7 +121,7 @@ function ergebnis(id){var s=S(),e=karteEl(),p=per(id),K=s&&s.kern&&s.kern();if(!
  e.dataset.id='assessment';e.hidden=false;e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+esc(t('laedt'))+'</p>';
  return Promise.all([K.glaDaten({person:id}),s.kandidat.laden(),s.lf.anschluss(),texte()]).then(function(r){var g=r[0]&&r[0].g;if(!g)throw new Error('gone');var t1=root.performance.now();
   return r[2].karten({lot:[g],ohneBild:s.GS4},'',s.lf.V).then(function(x){stat.rechneMs=root.performance.now()-t1;var b=x.bilder&&x.bilder[0],q=per(id);if(!q||e.dataset.id!=='assessment'||nr!==NR){if(b&&b.close)b.close();return false}
-   e.innerHTML=html(q,g,x.karten[0],id);e.scrollTop=0;var c=e.querySelector('canvas');if(c&&s.GS4)s.gesicht(c,g,q.u);else if(c){var y=c.getContext('2d');y.fillStyle='#202d2f';y.fillRect(0,0,c.width,c.height);if(b)y.drawImage(b,0,0)}if(b&&b.close)b.close();
+   e.innerHTML=html(q,g,x.karten[0],id);e.scrollTop=0;var c=e.querySelector('canvas');if(c&&s.GS4)s.gesicht(c,g,q.u,'untersuchung');else if(c){var y=c.getContext('2d');y.fillStyle='#202d2f';y.fillRect(0,0,c.width,c.height);if(b)y.drawImage(b,0,0)}if(b&&b.close)b.close();
    sorten(e,id);e.querySelector('[data-as="zurueck"]').onclick=function(){if(root.L4LEUTE&&root.L4LEUTE.karte)root.L4LEUTE.karte(id)};stat.karten++;stat.karteMs=root.performance.now()-t0;return true})})
   .catch(function(x){if(root.console)console.warn('KH2 card:',x);if(nr===NR&&e.dataset.id==='assessment')e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+esc(TX?t('fehler'):'…')+'</p>';return false})}
 // Neue Meldung vom Weltkern (spiel.js beiGladiatoren, nur bei Änderung): wer fertig wurde, bekommt eine Blase am Medicus; eine offene Karte zieht nach

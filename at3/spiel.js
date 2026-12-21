@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='e028520e', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='cc442422', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1262,10 +1262,10 @@ function nahReise(v,a,R){if(!nahGeht()||!a)return false;var key='verkehr:'+v.pla
   GR.nahZeige(nahO(key,$('weltInfo'),{text:R&&R.s||'',p:{zug:p.zug},g:nahFigur(p,'',{standNr:p.stand})}))}).catch(function(e){console.warn('Nahaufnahme:',e)});return!!(R&&R.s)}
 // Arbeiter und Gladiatoren: die Karte wird jeden Takt neu geschrieben; Satz einmal je Person (gerede.js Art „person“), Figur einmal beim Öffnen
 function nahPers(k,name,gl){if(!nahGeht())return false;var key='person:'+k.id;if(nahOffen(key))return!REDE_AUS;NAHK_P=key;
- Promise.all([redeLaden(),nahLaden()]).then(function(){var GR=window.AT3GEREDE,h=besHash('nah','p'+k.id),s=NAHK_SATZ.get(key),ers=function(){return nahFigur(GR.nahPerson(h,2,gl&&gl.alter,-4),name,{rolle:'gladiator'})};
+ Promise.all([redeLaden(),nahLaden(),kulisse(gl&&'park',k.id)]).then(function(R){var GR=window.AT3GEREDE,h=besHash('nah','p'+k.id),s=NAHK_SATZ.get(key),ers=function(){return nahFigur(GR.nahPerson(h,2,gl&&gl.alter,-4),name,{rolle:'gladiator'})};
   if(s==null){s=redeSatz({key:key,art:'person',zug:h%3===0?(h>>>8)%16:null,ich:name})||'';NAHK_SATZ.set(key,s);if(NAHK_SATZ.size>60)NAHK_SATZ.delete(NAHK_SATZ.keys().next().value)}
   var g=gl&&KERN.glaDaten?KERN.glaDaten({person:k.id}).then(function(r){var g=r&&r.g;if(!g)return ers();g=JSON.parse(JSON.stringify(g));g.id=g.id||'at3g-'+k.id;g.tuch=g.appearance&&g.appearance.cloth||null;g.pb={rolle:'gladiator'};if(GS4){g.ganz=true;['equipment','enemyGear'].forEach(function(q){if(g[q]&&g[q].armor)delete g[q].armor.helm})}return g},ers):ers();
-  if(window.AT3SPIEL.angetippt!==key)return;GR.nahZeige(nahO(key,$('karte'),{text:s,p:{zug:h%16},g:g}))}).catch(function(e){console.warn('Nahaufnahme:',e)}).then(function(){if(NAHK_P===key)NAHK_P=null});
+  if(window.AT3SPIEL.angetippt!==key)return;GR.nahZeige(nahO(key,$('karte'),{text:s,p:{zug:h%16},g:g,ku:R[2]}))}).catch(function(e){console.warn('Nahaufnahme:',e)}).then(function(){if(NAHK_P===key)NAHK_P=null});
  return!REDE_AUS}
 // „Talk more“: neuer Satz in der offenen Nahaufnahme (spricht selbst); false, wenn keine offen ist
 function nahNeu(R){var G=window.AT3GEREDE;if(NAHK_AUS||!G||!R)return false;var key=String(R.key).replace(/^bes:/,'besucher:');return G.nahZustand().key===key&&G.nahText(R.s)}
@@ -1559,15 +1559,17 @@ function kopfHtml(k,c,offen){var K=HANDEL.karte,ber=c?herkunftText(c):'',ba=k.wu
   '<br>'+esc(K.kw)+' <b>'+(offen?k.kw:'?')+'</b><br><span class="mk-sterne">'+(offen?sterne(k.stufe):'?????')+'</span> <b>'+(offen?esc(hw(k.stufeName).toUpperCase()):'???')+'</b> · '+esc(K.talent)+' '+(offen?k.talent:'?')+'</div></div>'+
   '<div class="mk-klassen">'+k.klassen.map(function(x){return '<div class="mk-klasse'+(offen&&k.best===x.rolle?' best':'')+'"><span>'+(ROLLE_ICON[x.rolle]||'')+' '+esc(hw(x.rolle).toUpperCase())+'</span><span>'+(offen?x.ist+' → <b>'+x.pot+'</b>':'? → <b>?</b>')+'</span><small>'+(offen?esc(hw(x.waffe))+' ★'+x.wpot:esc(K.waffe)+' ? ★?')+'</small></div>'}).join('')+'</div>'}
 // ── GS4 Echte Gesichter (gesicht.js, nahaufnahme.js): Einzelkarte = lebendes Gesicht. unb = ungeprüft (Gesten verraten dann nichts). Notausschalter ?gs4=0 (Minibild wie vorher). ──
-var GS4=!/[?&]gs[34]=0(?![0-9])/.test(location.search);
-function gesicht(cv,g,unb){if(!GS4||!cv||!g)return false;
- nahO('',null,{}).nah().then(function(N){return N.gesten().then(function(G){if(!G||!cv.isConnected||N.umzug(cv,g.id))return;var k=G.knapp(g);
-  N.zeige({cv:cv,g:k,p:{zug:hashId(g.id)%16},wesen:G.wesen(g,null,unb),frei:true,bild:function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})},fehler:function(x){console.warn('GS4:',x)}})})}).catch(function(x){console.warn('GS4:',x)});return true}
+// GS5 (kulisse.js): ku = wo er gerade ist: 'gladiator' (Ludus, Tagesplan; wo() = Ort der offenen Ansicht), 'park' (Karte) oder fester Ort ('markt', 'untersuchung'). ?gs5=0: Arenamauer
+var GS4=!/[?&]gs[34]=0(?![0-9])/.test(location.search), GS5=GS4&&!/[?&]gs5=0(?![0-9])/.test(location.search);
+function kulisse(ku,id,wo){if(!GS5||!ku)return Promise.resolve(null);return skript('kulisse.js','AT3KULISSE').then(function(){var K=window.AT3KULISSE;return ku==='gladiator'?K.gladiator(id,wo):ku==='park'?K.park(id):K.fest(ku)}).catch(function(x){console.warn('GS5:',x);return null})}
+function gesicht(cv,g,unb,ku,id,wo){if(!GS4||!cv||!g)return false;
+ nahO('',null,{}).nah().then(function(N){return Promise.all([N.gesten(),kulisse(ku,id,wo)]).then(function(R){var G=R[0];if(!G||!cv.isConnected||N.umzug(cv,g.id,R[1]))return;var k=G.knapp(g);
+  N.zeige({cv:cv,g:k,ku:R[1],p:{zug:hashId(g.id)%16},wesen:G.wesen(g,null,unb),frei:true,bild:function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})},fehler:function(x){console.warn('GS4:',x)}})})}).catch(function(x){console.warn('GS4:',x)});return true}
 // Gladiatorkarte im Ludus (oben und Kaserne): bekommt ein Gesicht, die Karte selbst schreibt ludus/leute.js bzw. kaserne.js
 window.addEventListener('ludus4:gladiator',function(ev){var d=ev.detail||{},e=d.karte,p=GLAD&&GLAD.per&&GLAD.per[d.id];if(!GS4||!e||!p||!KERN||!KERN.glaDaten||e.querySelector('.gs4g'))return;
  var f=document.createElement('div');f.className='gs4g';f.innerHTML='<canvas class="mk-bild mk-nah" width="240" height="208" aria-hidden="true"></canvas>';e.insertBefore(f,e.firstChild);
- KERN.glaDaten({person:d.id}).then(function(r){if(!f.isConnected)return;if(r&&r.g)gesicht(f.firstChild,r.g,!!p.u);else f.remove()})});
-function zeichneBild(e){if(GS4){[].forEach.call(e.querySelectorAll('canvas[data-bild]'),function(c){gesicht(c,MK.rev?MK.rev.g:MK.gs&&MK.gs[+c.dataset.bild],MK.rev?!!MK.rev.zu:true)});return}
+ KERN.glaDaten({person:d.id}).then(function(r){if(!f.isConnected)return;if(r&&r.g)gesicht(f.firstChild,r.g,!!p.u,'gladiator',d.id,d.wo);else f.remove()})});
+function zeichneBild(e){if(GS4){[].forEach.call(e.querySelectorAll('canvas[data-bild]'),function(c){gesicht(c,MK.rev?MK.rev.g:MK.gs&&MK.gs[+c.dataset.bild],MK.rev?!!MK.rev.zu:true,'markt')});return}
  [].forEach.call(e.querySelectorAll('canvas[data-bild]'),function(c){var b=MK.bilder&&MK.bilder[+c.dataset.bild];var x=c.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b)x.drawImage(b,0,0)})}
 // Karten des heutigen Angebots holen (einmal je Spieltag): volle 1.0-Daten vom Weltkern, Karten und Porträts aus dem Kampfkern
 function kartenHolen(){var G2=GLAD;if(!G2||!G2.lot||!G2.lot.length)return;var key=G2.tag+':'+G2.heute;if(MK.tag===key&&(MK.karten||MK.laedt))return;MK.tag=key;MK.karten=null;MK.bilder=null;MK.laedt=key;

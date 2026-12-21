@@ -8,10 +8,13 @@
 //    nur Sichtbares, höchstens zwei je Auftrag, danach mindestens so lange Pause, wie der Kern gemalt hat; Kämpfe und Heilung gehen vor (KA.dringend); gemerkt bis sich die
 //    Person ändert; bis dahin ein Schattenriss. Nach dem Hinlegen keine Arbeit je Bild.
 // Ungeprüfte (Fragezeichen): Gesten hängen nur von dem ab, was man ohnehin sieht (Verletzung, Müdigkeit), nie von Talent, Charakter oder Werten.
+// GS5 (kulisse.js): hinter Gladiatoren (g.ganz) steht der Ort w.ku (Standbild: g.ku) statt der Arenamauer, w.kuAlt/w.kuU blenden beim Ortswechsel über; Gegner bekommen ihre Kulisse in knapp() aus der
+// Herkunft und damit auch in den Merkschlüssel. ?gs5=0 wie GS4.
 // Nichts gespeichert, kein Spielzufall, keine Wirkung auf Werte oder Kämpfe. Zahlen sind Vorschläge (Regel 11). Notausschalter ?gs4=0 (Minibilder und Nahaufnahme wie vorher).
 (function(root){
 'use strict';
 var AUS=!!(root.location&&/[?&]gs[34]=0(?![0-9])/.test(root.location.search||''));
+var GS5=!(root.location&&/[?&]gs5=0(?![0-9])/.test(root.location.search||''));
 var W=320, H=208;
 if(root.AT3GESICHT&&typeof root.importScripts!=='function')return;      // zwei Ladestellen gleichzeitig: nur einmal
 
@@ -129,32 +132,44 @@ function bild(kit,k,g,w,p){var M=kit.M,FS=kit.FS,A=g.appearance||{},leute=!g.gan
  if(leute&&kit.portrait)try{P=kit.portrait(g,Object.assign({},w,{yaw:yaw}),M)}catch(e){P=null}
  var fig=P?P.g:g,sink=(P?P.sink:0)+p.sink,tilt=(P?P.tilt:0)+p.tilt;
  // feste Uhr von 1.0: Lider zu (darüber liegen die eigenen Augen), Staub und Fackel stehen; der langsame Zug ins Bild ist fertig
- var T0=haut?t+5:13.26,o={g:fig,mood:mood,yaw:yaw,talk:+w.talk||0,clear:leute,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),sink:sink,tilt:tilt,
+ var ku=leute?'':w.ku||'',kuAlt=!leute&&w.kuAlt!=null&&w.kuU<1&&w.kuAlt!==ku?w.kuAlt:null,KS=(ku||kuAlt)&&kit.kulisse?kit.kulisse():null;if(!KS||!KS.gibt(ku))ku='';if(!KS||kuAlt&&!KS.gibt(kuAlt))kuAlt=null;if(kuAlt===ku)kuAlt=null;
+ var T0=haut?t+5:13.26,o={g:fig,mood:mood,yaw:yaw,talk:+w.talk||0,clear:leute||!!ku,eng:w.eng,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),sink:sink,tilt:tilt,
   under:function(q,T,tt,yw){if(P)P.under(q,T,tt,yw);else if(leute)kit.hemd(A.cloth,A.skin,A.shade)(q,T,tt,yw);rumpf(q,T,g,p.atem)},
   onHead:function(q,T,tt,yw){if(!haut&&mood!=='out')augen(T,fig,M,yw,p,mood,hirn);if(P)P.onHead(q,T,tt,yw)}};
- kit.mitLeinwand(function(){FS.paint(k,W,H,o,T0)});
+ kit.mitLeinwand(function(){FS.paint(k,W,H,o,T0)});if(ku||kuAlt)ort(kit,k,o,T0,KS,ku,kuAlt,+w.kuU||0,yaw);
  if(P)P.nach(k,W,H);else if(leute)kit.hinten(k);
  var bob=Math.round(Math.sin(T0*1.6)*.6),m=masse(fig,yaw),ca=Math.cos(tilt),sa=Math.sin(tilt),punkt=function(x,y){var a=m.X(x)-80,b=m.Y(y)-70;return[80+a*ca-b*sa,70+sink+bob+a*sa+b*ca]};
  k.save();k.setTransform(2,0,0,2,0,0);k.globalCompositeOperation='source-over';
  if(p.tropfen>0&&p.tropfen<1.2)for(var i=0;i<16;i++){var v=(i*37%16)/16-.5,n=punkt(0,50),d=p.tropfen*(30+(i*13%7)*7);k.fillStyle=i%3?'#cfe0dc':'#eef6f2';k.fillRect(Math.round(n[0]+v*d*2.4),Math.round(n[1]+d*.8+p.tropfen*p.tropfen*14),i%4?1:2,i%4?1:2)}
  if(p.hand&&w.ge&&w.ge.h)hand(k,g,p,punkt,w.ge.h);if(p.fliege)fliege(k,p.fliege,punkt,t);k.restore()}
+// GS5: Kulisse unter das fertige Gesicht, darüber derselbe dunkle Rand wie vor der Arenamauer (face-shots.js), damit das Gesicht gleich aussieht. Beim Überblenden liegen die neue und darunter
+// die alte Kulisse; ist eine der beiden die Arenamauer, wird für diese knappe Sekunde das Gesicht einmal mehr gemalt und durchscheinend darübergelegt.
+var ARENA=null;
+function ort(kit,k,o,T0,KS,ku,alt,u,yaw){var c=null,oben=ku;if(alt!=null&&(!ku||!alt)){if(!ku){oben=alt;u=1-u}c=ARENA||(ARENA=new root.OffscreenCanvas(W,H));var q=c.getContext('2d'),aus=Object.assign({},o,{clear:false});kit.mitLeinwand(function(){FSpaint(kit,q,aus,T0);if(!ku)FSpaint(kit,k,Object.assign({},o,{clear:true}),T0)})}
+ KS.lege(k,oben,yaw,c||alt==null?1:u,o.eng);if(!c&&alt!=null)KS.lege(k,alt,yaw,1);
+ k.save();k.setTransform(1,0,0,1,0,0);var v=k.createRadialGradient(W/2,H*.45,H*.35,W/2,H*.5,W*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.62)');k.fillStyle=v;k.fillRect(0,0,W,H);if(c){k.globalAlpha=1-u;k.drawImage(c,0,0)}k.restore()}
+function FSpaint(kit,q,o,T0){kit.FS.paint(q,W,H,o,T0)}
 var CV=null, STILL={n:'',u:0,b:0};
 function leinwand(){return CV||(CV=new root.OffscreenCanvas(W,H))}
 function male(kit,g,w){var c=leinwand();bild(kit,c.getContext('2d'),g,w,pose(w.ge||STILL,+w.t||0));return c.transferToImageBitmap()}
 // Ausschnitt um den Kopf: 72 × 90 Bildpunkte, bei Sumo, Riese und Kleinwuchs etwas weiter
 function ausschnitt(g,hoch){var r=hoch||1.25;return g.stature?{x:39,y:0,w:Math.round(104/r),h:104}:{x:44,y:1,w:72,h:Math.round(72*r)}}
-function standbild(kit,g,o){o=o||{};var c=leinwand(),a=ausschnitt(g,o.hoch),p=pose(STILL,0);p.atem=0;bild(kit,c.getContext('2d'),g,{t:0,yaw:0,mood:g.dead&&!o.lebte?'out':'calm'},p);
+function standbild(kit,g,o){o=o||{};var c=leinwand(),a=ausschnitt(g,o.hoch),p=pose(STILL,0);p.atem=0;bild(kit,c.getContext('2d'),g,{t:0,yaw:0,eng:1,ku:g.ku,mood:g.dead&&!o.lebte?'out':'calm'},p);
  var z=new root.OffscreenCanvas(a.w,a.h),q=z.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(c,a.x*2,a.y*2,a.w*2,a.h*2,0,0,a.w,a.h);if(o.marke)o.marke(z);return z.transferToImageBitmap()}
-function frei(){CV=null}
+function frei(){CV=ARENA=null}
 
 var A={AUS:AUS,W:W,H:H,GESTEN:GESTEN,wesen:wesen,gewichte:gewichte,waehle:waehle,leben:leben,pose:pose,hirnschaden:hirnschaden,haende:haende,ausschnitt:ausschnitt};
 if(typeof root.importScripts==='function'){root.AT3GESICHTKERN={male:male,standbild:standbild,frei:frei};return}
 
 // ══════ Hauptkern: Standbilder für Listen ══════
+// GS5: Gegner vor dem Kampf stehen dort, wo sie herkommen (at3Herkunft aus kampffenster.js), immer bei Tag; Schule, Labor und Unbekannt behalten die Arenamauer.
+// Die eigenen Leute setzt kampffenster.js auf enemy:false, sie stehen in der Arena, auch wenn sie einmal Gegner waren
+var HEIMAT={dorf:'dorf',stadt:'stadt',burg:'stadt',hafen:'hafen',wildnis:'wildnis'};
+function heimat(g){return GS5&&g.enemy!==false&&g.at3Herkunft&&HEIMAT[g.at3Herkunft.art]||undefined}
 // Nur was das Gesicht braucht (kleine Nachricht an den Kern); ganz = eigenes 1.0-Aussehen behalten; Einzelkarten ohne Rüstung wie bisher die Kandidatenkarte
 function knapp(g,ruestung){var b={},B=g.body||{};['head','rh','rfa','rua','rs','lh','lfa','lua','ls'].forEach(function(k){var p=B[k];if(p)b[k]={missing:!!p.missing,skullFracture:!!p.skullFracture,skullPlate:!!p.skullPlate,fracture:p.fracture&&p.fracture.skull?{skull:true}:null}});
  return{id:g.id,name:g.name,age:g.age,origin:g.origin,potential:g.potential,stature:g.stature,statureWide:g.statureWide,appearance:g.appearance,scars:(g.scars||[]).length?[1]:[],kills:0,nose:g.nose,teeth:g.teeth?{missing:g.teeth.missing,gold:g.teeth.gold}:undefined,
-  dead:!!g.dead,skalp:g.skalp,body:b,enemy:!!g.enemy,equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:gurt(ruestung)},ganz:true}}
+  dead:!!g.dead,skalp:g.skalp,body:b,enemy:!!g.enemy,equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:gurt(ruestung)},ganz:true,ku:heimat(g)}}
 function gurt(L){var r={};(L||[]).forEach(function(it){if(it&&/^(helm|chestplate|leftshoulder|rightshoulder)$/.test(it.def))r[it.def]=it});return r}
 function stempel(g,ruestung){var s=JSON.stringify(knapp(g,ruestung)),h=0x811c9dc5,i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return g.id+':'+(h>>>0).toString(36)}
 var MERK=new Map(), MMAX=220, SCHRITT=2, HAPPEN=1.2, RISS=null, ST={gemalt:0,gemerkt:0,auftraege:0,kernMs:0,malMs:0,malMax:0,schritt:[]};
