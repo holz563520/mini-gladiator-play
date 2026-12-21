@@ -219,7 +219,13 @@ function ersatz(){if(ERSATZ)return ERSATZ;var c=document.createElement('canvas')
 function malMini(cv,b){var k=cv.getContext('2d');k.drawImage(b||ersatz(),0,0,80,100)}
 function merkMini(key,b){MINI.delete(key);MINI.set(key,b);if(MINI.size>MMAX){var alt=MINI.keys().next().value,ab=MINI.get(alt);MINI.delete(alt);try{ab.close()}catch(x){}}}
 // L = [{cv, p, name}], still() = Seite noch gezeigt? → Promise {n, gemerkt, geholt, schritte, ms, kernMs, malMs, abbruch}
-function minibilder(o,L,still){miniStil();var F=o.F,t0=performance.now(),m={n:L.length,gemerkt:0,geholt:0,schritte:0,ms:0,kernMs:0,malMs:0,abbruch:false},offen=[],i=0;
+// GS4: dieselben Zeilen mit Standbildern der Nahaufnahme (gesicht.js sammler: nur Sichtbares, in Häppchen, gemerkt); ?gs4=0 wie GS3c
+var G4AUS=!!(root.location&&/[?&]gs[34]=0(?![0-9])/.test(root.location.search||'')),SAMM=[];
+function g4stil(){if(document.getElementById('miniStil4'))return;var s=document.createElement('style');s.id='miniStil4';s.textContent='#leute canvas.mini,#ledger canvas.mini{width:52px;height:65px;image-rendering:auto;background:#1c1712}';document.head.appendChild(s)}
+function gesichter(o,L,still){g4stil();return skript('gesicht.js','AT3GESICHT').then(function(G){if(!still())return{n:L.length,gemerkt:0,geholt:0,schritte:0,ms:0,kernMs:0,malMs:0,abbruch:true};
+  SAMM=SAMM.filter(function(x){if(x.still())return true;x.s.zu();return false});var s=G.sammler({still:still,v:SV,ka:function(){return skript('kampfanschluss.js','AT3Kampf')}});SAMM.push({s:s,still:still});
+  return s.dazu(L.map(function(x){return{cv:x.cv,key:'st:'+o.F.profil(x.p).kennung,leute:true,g:function(){return o.F.figur(x.p,x.name)}}}))})}
+function minibilder(o,L,still){miniStil();if(!G4AUS)return gesichter(o,L,still).catch(function(x){console.warn('Gesichter:',x);return{n:L.length,fehler:String(x&&x.message||x)}});var F=o.F,t0=performance.now(),m={n:L.length,gemerkt:0,geholt:0,schritte:0,ms:0,kernMs:0,malMs:0,abbruch:false},offen=[],i=0;
  L.forEach(function(x){var key=F.profil(x.p).kennung,b=MINI.get(key);x.key=key;if(b){MINI.delete(key);MINI.set(key,b)}else if(BILD.get(key))b=BILD.get(key).gesicht;
   if(b){malMini(x.cv,b);m.gemerkt++}else{malMini(x.cv,null);offen.push(x)}});
  function weiter(){if(i>=offen.length){m.ms=Math.round(performance.now()-t0);return m}if(!still()){m.abbruch=true;m.ms=Math.round(performance.now()-t0);return m}

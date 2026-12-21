@@ -9,8 +9,9 @@
 // mit den AT3-Gladiatoren als Kader; „KAMPF!“ setzt nur den Termin (Nachricht „termin“). Modus „kampf“ stellt am Termin dieselbe Gruppe und dasselbe Angebot
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
+// GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='917165eb';
+var BUILD='eef42de1';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -83,9 +84,10 @@ var BUILD='917165eb';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
+ const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
  // L3b2: Löwen als Gegner in der Arena (loewe-arena.js): Angebote bei der Auswahl, Kopfbild (neue Katze) bei Auswahl und Termin; ?l3b2=0 keine Löwenangebote
  async function loeweArena(a){const q=location.search,mitL=((a.termin&&a.termin.offer&&a.termin.offer.enemy)||[]).some(u=>u&&u.kind==='lion'),an=a.modus==='wahl'&&!/[?&]l3b2=0/.test(q);
@@ -139,6 +141,21 @@ var BUILD='917165eb';
   }catch(e){console.error(e);fehler(e&&e.message||e);}}
 
 
+ // ---------- GS4: Standbilder in der Auswahl ----------
+ // 1.0 malt seine kleinen Porträts wie immer, bekommt je Person aber eine winzige leere Leinwand (kein Zeichnen von 100 Figuren auf einmal; Schattenriss als Hintergrund), in die später
+ // das Standbild kommt. Jede neue Porträt-Leinwand wird durch das scharfe Standbild ersetzt: nur Sichtbares, gemerkt, im Kampfkern der Hauptseite gemalt. Löwen und Hunde bleiben. Mit Kampfbeginn ist Schluss, Kampf und Bericht sind unverändert.
+ let gesichterAus=()=>{};
+ function gesichter(a){const G=window.AT3GESICHT;let KA=null;try{KA=eltern&&eltern.AT3Kampf;}catch(e){}if(!GS4||!G||!KA||!KA.gesichter)return;
+  const ART=window.ArenaArt,p0=ART.portrait,stuecke=g=>{try{return window.MG.armorItems(g).filter(Boolean);}catch(e){return [];}},art=new WeakMap(),klein=new Map(),tier=g=>!!(window.AT3LA&&window.AT3LA.istLoewe(g)),stempel=g=>{let s=art.get(g);if(!s)art.set(g,s=G.stempel(g,stuecke(g)));return s;},
+   S=G.sammler({ka:()=>Promise.resolve(KA),basis:new URL('.',location.href).href,v:V,ruestung:stuecke,still:()=>!gestartet});
+  const st=document.createElement('style');st.id='kfGesichter';st.textContent='#auf canvas.a-px{image-rendering:auto;background:radial-gradient(ellipse 34% 37% at 50% 46%,#3a3027 97%,transparent),radial-gradient(ellipse 60% 20% at 50% 106%,#3a3027 97%,transparent),#1c1712!important}#auf .a-card canvas,#auf .a-foes canvas,#auf .a-mine canvas{width:44px;height:55px}#auf .a-chip canvas{width:28px;height:35px}@media(max-width:619px){#auf .a-card{flex-direction:column;align-items:flex-start}#auf .a-card canvas{width:60px;height:75px}#auf .a-card .a-nm{width:100%}}';document.head.appendChild(st);
+  if(modus==='wahl')ART.portrait=function(g){if(!g||!g.appearance||g.dead||tier(g))return p0.apply(this,arguments);const id=String(g.id);let c=klein.get(id);if(!c){c=document.createElement('canvas');c.width=c.height=1;klein.set(id,c);}return c;};
+  const wer=(id,R)=>{const r=R.get(id);if(r)return r;for(const o of [...offersZuletzt,...(festOffer?[festOffer]:[])])for(const u of o.enemy||[])if(u.g&&String(u.g.id)===id)return u.g;return null;};
+  const neu=n=>{if(n.nodeType!==1)return;const L=n.matches('canvas[data-por]')?[n]:[...n.querySelectorAll('canvas[data-por]')];if(!L.length)return;const D=[],R=new Map(window.MG.s.roster.map(g=>[String(g.id),g]));for(const cv of L){const id=cv.dataset.por,g=wer(id,R);if(!g||!g.appearance||g.dead||tier(g))continue;
+    D.push({cv,spaet:true,key:()=>'kf:'+stempel(g),g,bild:b=>{const c=klein.get(id);if(c&&c.width===1){c.width=80;c.height=90;c.getContext('2d').drawImage(b,0,0,80,90);}}});}if(D.length)S.dazu(D);};
+  const mo=new MutationObserver(M=>{if(gestartet)return;for(const m of M)for(const n of m.addedNodes)neu(n);});mo.observe(document.body,{childList:true,subtree:true});
+  gesichterAus=()=>{mo.disconnect();S.zu();st.remove();};}
+
  // ---------- G9d2: Arena mit der Aufstellung aus 1.0 ----------
  let modus='',praemie=0,gewonnen=0,bewertung=null,offersZuletzt=[],festOffer=null,arenaBid=null,gestartet=false,vorKampf=null;
  // Herkunft der Gegner (Thomas 17.11.2026): ☠–☠☠ aus den drei nächsten Orten, ☠☠☠ aus den übrigen nahen Orten, ☠☠☠☠ aus der näheren, ☠☠☠☠☠ aus der ferneren Hälfte der fernen Städte
@@ -164,10 +181,10 @@ var BUILD='917165eb';
    const C=window.ArenaCareer;C.settle=g=>{praemie=Math.max(0,Math.round(+g||0));};C.record=w=>{gewonnen=w?1:0;};
    // G9d3: Bewertung des Kampfs (A.judge: Spektakel, Ruhmfaktor) für die Tickets abgreifen; 1.0 bleibt unverändert, nur umhüllt
    const tr0=A.tracker;A.tracker=function(){const T=tr0.apply(this,arguments),d0=T.done;T.done=function(){const r=d0.apply(this,arguments);if(modus==='kampf')bewertung=r;return r;};return T;};
-   const b0=AN.build;AN.build=function(){const erst=modus==='kampf'&&!arenaBid;const w=arguments,MS=erst&&window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>b0.apply(AN,w)):b0.apply(this,w);if(erst){window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));arenaBid=b.id;kampf=b;gestartet=true;t0=performance.now();
+   const b0=AN.build;AN.build=function(){const erst=modus==='kampf'&&!arenaBid;const w=arguments,MS=erst&&window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>b0.apply(AN,w)):b0.apply(this,w);if(erst){window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));arenaBid=b.id;kampf=b;gestartet=true;gesichterAus();t0=performance.now();
      AN.listeners.push(o=>{aus=o;setTimeout(zurueckKnopf,1800);});document.getElementById('kfHinweis')?.remove();melde({art:'laeuft'});}return b;};
    document.getElementById('kfBoot')?.remove();
-   UI.open();
+   gesichter(a);UI.open();
    if(modus==='wahl'){hinweis('Pick your men and an opponent. FIGHT! books the fight for tomorrow at noon; your men stop working in time and walk to the arena.');return;}
    const klick=q=>{const el=document.querySelector('#auf '+q);if(el)el.click();return !!el;};
    klick('[data-act="ready"]');klick('[data-offer="0"]');klick('[data-act="fight"]');

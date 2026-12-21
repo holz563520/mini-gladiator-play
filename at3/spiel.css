@@ -81,6 +81,10 @@ th{color:var(--tinte2)}
 .mk-weg{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;color:var(--tinte2);text-decoration:line-through;opacity:.6}
 .mk-kopf{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.mk-kopf>div{line-height:1.2}
 .mk-bild{width:120px;height:150px;flex:none;image-rendering:pixelated;border:2px solid var(--rand);background:var(--nacht)}
+/* GS4: lebendes Gesicht auf Einzelkarten (240 × 208, genau 2× Bildpunkte); bis zum ersten Bild ein Schattenriss */
+.mk-nah{width:156px;height:135px;background:radial-gradient(ellipse 22% 33% at 50% 42%,#2a231d 98%,transparent),radial-gradient(ellipse 58% 26% at 50% 106%,#2a231d 98%,transparent),#15110e}
+#ludus4 .ask .mk-bild.mk-nah{width:138px;height:120px}
+.gs4g{float:left;margin:0 10px 6px 0}.gs4g .mk-nah{display:block}.gs4g~.asz,.gs4g~.klw,.gs4g~.trn,.gs4g~div{clear:both}
 .mk-name{font-size:22px;color:var(--blut);font-weight:normal}.mk-badge{color:var(--blut)}.mk-sterne{color:var(--tinte2);letter-spacing:.05em}
 .mk-klassen{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0}
 .mk-klasse{display:flex;flex-direction:column;padding:3px 5px;border:1px solid var(--tinte2);font-size:15px}.mk-klasse.best{background:var(--knopf-an);border-color:var(--blut)}.mk-klasse small{font-size:14px;color:var(--tinte2)}

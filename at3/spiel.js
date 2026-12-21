@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='917165eb', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='eef42de1', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1264,7 +1264,7 @@ function nahReise(v,a,R){if(!nahGeht()||!a)return false;var key='verkehr:'+v.pla
 function nahPers(k,name,gl){if(!nahGeht())return false;var key='person:'+k.id;if(nahOffen(key))return!REDE_AUS;NAHK_P=key;
  Promise.all([redeLaden(),nahLaden()]).then(function(){var GR=window.AT3GEREDE,h=besHash('nah','p'+k.id),s=NAHK_SATZ.get(key),ers=function(){return nahFigur(GR.nahPerson(h,2,gl&&gl.alter,-4),name,{rolle:'gladiator'})};
   if(s==null){s=redeSatz({key:key,art:'person',zug:h%3===0?(h>>>8)%16:null,ich:name})||'';NAHK_SATZ.set(key,s);if(NAHK_SATZ.size>60)NAHK_SATZ.delete(NAHK_SATZ.keys().next().value)}
-  var g=gl&&KERN.glaDaten?KERN.glaDaten({person:k.id}).then(function(r){var g=r&&r.g;if(!g)return ers();g=JSON.parse(JSON.stringify(g));g.id=g.id||'at3g-'+k.id;g.tuch=g.appearance&&g.appearance.cloth||null;g.pb={rolle:'gladiator'};return g},ers):ers();
+  var g=gl&&KERN.glaDaten?KERN.glaDaten({person:k.id}).then(function(r){var g=r&&r.g;if(!g)return ers();g=JSON.parse(JSON.stringify(g));g.id=g.id||'at3g-'+k.id;g.tuch=g.appearance&&g.appearance.cloth||null;g.pb={rolle:'gladiator'};if(GS4){g.ganz=true;['equipment','enemyGear'].forEach(function(q){if(g[q]&&g[q].armor)delete g[q].armor.helm})}return g},ers):ers();
   if(window.AT3SPIEL.angetippt!==key)return;GR.nahZeige(nahO(key,$('karte'),{text:s,p:{zug:h%16},g:g}))}).catch(function(e){console.warn('Nahaufnahme:',e)}).then(function(){if(NAHK_P===key)NAHK_P=null});
  return!REDE_AUS}
 // „Talk more“: neuer Satz in der offenen Nahaufnahme (spricht selbst); false, wenn keine offen ist
@@ -1554,20 +1554,30 @@ function oddsText(o){var O=HANDEL.odds,n=1/o.atLeast,f=function(v,d){return v.to
  var p=o.better*100,pc=p>=99.5?O.fast100:p>=10?f(Math.round(p)):p>=1?f(p,1):p>=.01?f(p,2):O.unter;
  var b=n<1.25?0:n<2?1:n<5?2:n<20?3:n<100?4:n<1000?5:n<10000?6:7;return {band:b,name:O.namen[b],ein:ein,besser:pc}}
 function kopfHtml(k,c,offen){var K=HANDEL.karte,ber=c?herkunftText(c):'',ba=k.wuchs&&HANDEL.badge[k.wuchs];
- return '<div class="mk-kopf"><canvas class="mk-bild" width="80" height="100" data-bild="'+MK.zeige+'"></canvas><div><b class="mk-name">'+esc(k.name)+'</b><br><span class="leise">'+esc(K.jahre.replace('{a}',k.alter))+' · '+k.groesse+' cm · '+k.gewicht+' kg</span>'+
+ return '<div class="mk-kopf"><canvas '+(GS4?'class="mk-bild mk-nah" width="240" height="208"':'class="mk-bild" width="80" height="100"')+' data-bild="'+MK.zeige+'"></canvas><div><b class="mk-name">'+esc(k.name)+'</b><br><span class="leise">'+esc(K.jahre.replace('{a}',k.alter))+' · '+k.groesse+' cm · '+k.gewicht+' kg</span>'+
   (ba?'<br><span class="mk-badge">'+esc(ba)+'</span>':'')+(ber?'<br><span class="leise">'+esc(ber)+'</span>':'')+
   '<br>'+esc(K.kw)+' <b>'+(offen?k.kw:'?')+'</b><br><span class="mk-sterne">'+(offen?sterne(k.stufe):'?????')+'</span> <b>'+(offen?esc(hw(k.stufeName).toUpperCase()):'???')+'</b> · '+esc(K.talent)+' '+(offen?k.talent:'?')+'</div></div>'+
   '<div class="mk-klassen">'+k.klassen.map(function(x){return '<div class="mk-klasse'+(offen&&k.best===x.rolle?' best':'')+'"><span>'+(ROLLE_ICON[x.rolle]||'')+' '+esc(hw(x.rolle).toUpperCase())+'</span><span>'+(offen?x.ist+' → <b>'+x.pot+'</b>':'? → <b>?</b>')+'</span><small>'+(offen?esc(hw(x.waffe))+' ★'+x.wpot:esc(K.waffe)+' ? ★?')+'</small></div>'}).join('')+'</div>'}
-function zeichneBild(e){[].forEach.call(e.querySelectorAll('canvas[data-bild]'),function(c){var b=MK.bilder&&MK.bilder[+c.dataset.bild];var x=c.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b)x.drawImage(b,0,0)})}
+// ── GS4 Echte Gesichter (gesicht.js, nahaufnahme.js): Einzelkarte = lebendes Gesicht. unb = ungeprüft (Gesten verraten dann nichts). Notausschalter ?gs4=0 (Minibild wie vorher). ──
+var GS4=!/[?&]gs[34]=0(?![0-9])/.test(location.search);
+function gesicht(cv,g,unb){if(!GS4||!cv||!g)return false;
+ nahO('',null,{}).nah().then(function(N){return N.gesten().then(function(G){if(!G||!cv.isConnected||N.umzug(cv,g.id))return;var k=G.knapp(g);
+  N.zeige({cv:cv,g:k,p:{zug:hashId(g.id)%16},wesen:G.wesen(g,null,unb),frei:true,bild:function(w){return anschluss().then(function(KA){return KA.nahbild(w,'',V)})},fehler:function(x){console.warn('GS4:',x)}})})}).catch(function(x){console.warn('GS4:',x)});return true}
+// Gladiatorkarte im Ludus (oben und Kaserne): bekommt ein Gesicht, die Karte selbst schreibt ludus/leute.js bzw. kaserne.js
+window.addEventListener('ludus4:gladiator',function(ev){var d=ev.detail||{},e=d.karte,p=GLAD&&GLAD.per&&GLAD.per[d.id];if(!GS4||!e||!p||!KERN||!KERN.glaDaten||e.querySelector('.gs4g'))return;
+ var f=document.createElement('div');f.className='gs4g';f.innerHTML='<canvas class="mk-bild mk-nah" width="240" height="208" aria-hidden="true"></canvas>';e.insertBefore(f,e.firstChild);
+ KERN.glaDaten({person:d.id}).then(function(r){if(!f.isConnected)return;if(r&&r.g)gesicht(f.firstChild,r.g,!!p.u);else f.remove()})});
+function zeichneBild(e){if(GS4){[].forEach.call(e.querySelectorAll('canvas[data-bild]'),function(c){gesicht(c,MK.rev?MK.rev.g:MK.gs&&MK.gs[+c.dataset.bild],MK.rev?!!MK.rev.zu:true)});return}
+ [].forEach.call(e.querySelectorAll('canvas[data-bild]'),function(c){var b=MK.bilder&&MK.bilder[+c.dataset.bild];var x=c.getContext('2d');x.fillStyle='#202d2f';x.fillRect(0,0,80,100);if(b)x.drawImage(b,0,0)})}
 // Karten des heutigen Angebots holen (einmal je Spieltag): volle 1.0-Daten vom Weltkern, Karten und Porträts aus dem Kampfkern
 function kartenHolen(){var G2=GLAD;if(!G2||!G2.lot||!G2.lot.length)return;var key=G2.tag+':'+G2.heute;if(MK.tag===key&&(MK.karten||MK.laedt))return;MK.tag=key;MK.karten=null;MK.bilder=null;MK.laedt=key;
- Promise.all([handel(),Promise.all(G2.lot.map(function(c,i){return KERN.glaDaten({i:i})}))]).then(function(r){var gs=r[1].map(function(d){return d&&d.g||null});
-  return anschluss().then(function(KA){return KA.karten({lot:gs},'',V)})}).then(function(e){if(MK.laedt!==key)return;MK.laedt='';MK.karten=e.karten;MK.bilder=e.bilder;if(window.AT3SPIEL.angetippt==='markt')marktKarte(true,true)},
+ Promise.all([handel(),Promise.all(G2.lot.map(function(c,i){return KERN.glaDaten({i:i})}))]).then(function(r){var gs=r[1].map(function(d){return d&&d.g||null});if(MK.laedt===key)MK.gs=gs;
+  return anschluss().then(function(KA){return KA.karten({lot:gs,ohneBild:GS4},'',V)})}).then(function(e){if(MK.laedt!==key)return;MK.laedt='';MK.karten=e.karten;MK.bilder=e.bilder;if(window.AT3SPIEL.angetippt==='markt')marktKarte(true,true)},
   function(e){if(MK.laedt===key){MK.laedt='';MK.tag=-1}console.warn('Kandidatenkarte:',e)})}
 function aufdecken(m){var k=MK.kauf&&MK.karten&&MK.karten[MK.kauf.i];sprich(HANDEL?zieh('sold'):'');if(!k||!HANDEL){MK.kauf=null;return}
  var L=HANDEL.haendler.reveal[k.stufe]||HANDEL.haendler.reveal[5],z=L[Math.floor(Math.random()*L.length)].split('{N}').join(k.name.split(' ')[0]),o=k.odds?oddsText(k.odds):null;
  var zu=!!(m&&GLAD&&GLAD.per&&GLAD.per[m.id]&&GLAD.per[m.id].u);if(zu){z=zieh('sold');o=null}      // KH2: erst das Assessment Center deckt auf, auch die Seltenheit
- MK.rev={zu:zu,i:MK.kauf.i,k:k,c:MK.kauf.c,quote:z,o:o,fort:o?HANDEL.odds.human[o.band][Math.floor(Math.random()*HANDEL.odds.human[o.band].length)]:''};MK.kauf=null;sprich(z)}
+ MK.rev={zu:zu,g:MK.gs&&MK.gs[MK.kauf.i],i:MK.kauf.i,k:k,c:MK.kauf.c,quote:z,o:o,fort:o?HANDEL.odds.human[o.band][Math.floor(Math.random()*HANDEL.odds.human[o.band].length)]:''};MK.kauf=null;sprich(z)}
 function marktKarte(still,neuBild){var G2=GLAD,e=$('karte'),info=OBJTXT['markt-stand.info']||'';window.AT3SPIEL.angetippt='markt';if(!G2){e.textContent=t('markt.zu');return}
  kartenHolen();if(!HANDEL){if(!still)handel().then(function(){if(window.AT3SPIEL.angetippt==='markt')marktKarte(true)},function(){});}
  var K=HANDEL&&HANDEL.karte,H=HANDEL&&HANDEL.haendler,rv=MK.rev,h,lot=G2.lot||[],n=lot.filter(Boolean).length;
@@ -1776,6 +1786,7 @@ window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,uhrHalt:function(an){if(!KERN||!K
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  masterVorschlag:function(){return mpkVorschlag()},masterHolen:function(){mpkHolen()},      // N12d2c1: Anschlussstelle nächste Stufe für N12f/N12e3, Prüfhaken
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
+ gesicht:gesicht,GS4:GS4,      // GS4: lebendes Gesicht auf einer Einzelkarte (assessment.js)
  kandidat:{laden:handel,texte:function(){return HANDEL},kopf:kopfHtml,wort:hw,analyse:analyseText,odds:oddsText},      // KH2: Kandidatenkarte aus G9c2 für die Ergebniskarte
  ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()},mission:function(a){return l4Mission(a)},missionLage:function(){return l4Lage()}},      // SL2: Missionstafel am Tor (ludus/missionen.js)
       // SF8: Spielfeld 4.0 öffnet Sklavenmarkt und Medicus (ludus/tippen.js)

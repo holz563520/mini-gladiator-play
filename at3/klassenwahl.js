@@ -40,7 +40,7 @@ function auf(e,id,text){var p=person(id);if(!p){e.remove();return}stat.offen++;s
 function bekannt(id){var A=root.AT3ASSESS,p=person(id);return A?A.bekannt(id,'klassen'):!(p&&p.u)}
 function schaetzen(e,id){if(!bekannt(id)){[].forEach.call(e.querySelectorAll('[data-klwr]'),function(z){z.textContent=t('wert',{a:'?',b:'?'})});return}
  var K=kern(),s=S();if(!K||!K.glaDaten||!s.lf)return;var t0=root.performance.now();
- K.glaDaten({person:id}).then(function(r){if(!r||!r.g)return null;return s.lf.anschluss().then(function(KA){return KA.karten({lot:[r.g]},'',s.lf.V)})}).then(function(x){if(!x)return;(x.bilder||[]).forEach(function(b){if(b&&b.close)b.close()});
+ K.glaDaten({person:id}).then(function(r){if(!r||!r.g)return null;return s.lf.anschluss().then(function(KA){return KA.karten({lot:[r.g],ohneBild:true},'',s.lf.V)})}).then(function(x){if(!x)return;(x.bilder||[]).forEach(function(b){if(b&&b.close)b.close()});
   var k=x.karten&&x.karten[0];stat.schaetzMs=root.performance.now()-t0;if(!k||!e.isConnected||!bekannt(id))return;k.klassen.forEach(function(c){var z=e.querySelector('[data-klwr="'+c.rolle+'"]');if(z)z.textContent=t('wert',{a:c.ist,b:c.pot})+(k.best===c.rolle?' · '+t('beste'):'')})}).catch(function(x){if(root.console)console.warn('UG5a rating:',x)})}
 function wechseln(e,id,r){var K=kern();if(!K)return;var q0=(quittung()||{}).n|0,t0=root.performance.now();[].forEach.call(e.querySelectorAll('button'),function(b){b.disabled=true});
  K.befehl('glaKlasse',{pid:id,klasse:r});

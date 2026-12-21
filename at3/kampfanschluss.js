@@ -8,7 +8,7 @@
 'use strict';
 var KA={VERSION:1,kern:null,warte:{},nr:0};
 // L3 (LOEWE_FAHRPLAN.md): Notausschalter ?l3=0 der AT3-Seite an Kampfkern und Kampffenster weiterreichen (Löwen dort ohne Abreißen und Gesicht abziehen)
-function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|th2|th5b?|koennen|arm1)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
+function L3AUS(){try{var q=G.location&&G.location.search||'';return (/[?&]l3=0/.test(q)?'&l3=0':'')+(/[?&]l3b=0/.test(q)?'&l3b=0':'')+(/[?&]l3b2=0/.test(q)?'&l3b2=0':'')+(q.match(/[?&](bw[01]|gs2|gs4|th2|th5b?|koennen|arm1)=0(?![0-9])/g)||[]).join('').replace(/\?/g,'&');}catch(e){return '';}}   // BW7: ?bw1=0, ?gs2=0 und ?bw0=0 (kein gang.js) auch an den Kampfkern · L3b1: ?l3b=0 = Löwe aus 1.0 statt der neuen Katze
 var HERKUNFT_ARTEN=['schule','dorf','stadt','burg','hafen','wildnis','labor'];
 
 // ---------- Kämpfer und Herkunft ----------
@@ -49,7 +49,10 @@ KA.starteKern=function(basis,v){
   w.onmessage=function(e){var d=e.data;if(d.bereit){k.laden={ms:Math.round((G.performance||Date).now()-t0),kernMs:d.ladeMs,dateien:d.dateien,bytes:d.bytes,entpackt:d.entpackt};ok(k.laden);return;}
    var p=KA.warte[d.nr];if(!p)return;delete KA.warte[d.nr];d.fehler?p.nein(new Error(d.fehler)):p.ok(d.ergebnis);};});
  KA.kern=k;return k;};
-function frage(art,feld,wert,basis,v){
+// GS4: KA.dringend() = Zahl der offenen Aufträge, die keine Gesichter sind (Kämpfe, Heilung, Karten …). Gesichter warten, bis sie fertig sind.
+var DRINGEND=0;KA.dringend=function(){return DRINGEND;};
+function frage(art,feld,wert,basis,v){if(art==='nahbild'||art==='gesichter')return frage0(art,feld,wert,basis,v);DRINGEND++;var p=frage0(art,feld,wert,basis,v),ab=function(){DRINGEND=Math.max(0,DRINGEND-1);};p.then(ab,ab);return p;}
+function frage0(art,feld,wert,basis,v){
  var k=KA.starteKern(basis,v),nr=++KA.nr;
  return k.bereit.then(function(){return new Promise(function(ok,nein){KA.warte[nr]={ok:ok,nein:nein};var m={art:art,nr:nr};m[feld]=wert;k.w.postMessage(m);});});}
 // TH5 (TOTENHALLE_FAHRPLAN.md): Wer Kämpfe aufzeichnen will, setzt KA.merker(art 'kern'|'fenster', auftrag, ergebnis) (kampfarchiv.js). Nur mitlesen, nie warten, Fehler bleiben dort.
@@ -84,6 +87,7 @@ KA.hblatt=function(wunsch,basis,v){return frage('hblatt','wunsch',wunsch,basis,v
 KA.lblatt=function(wunsch,basis,v){return frage('lblatt','wunsch',wunsch,basis,v);};
 KA.wblatt=function(wunsch,basis,v){return frage('wblatt','wunsch',wunsch,basis,v);};      // T4: Bilder der Wildtiere aus 1.0 (wildblatt.js)      // L3b3: Bild der Wildlöwen (loewenblatt.js)
 KA.leutebild=function(wunsch,basis,v){return frage('leutebild','wunsch',wunsch,basis,v);};
+KA.gesichter=function(wunsch,basis,v){return frage('gesichter','wunsch',wunsch,basis,v);};      // GS4: Standbilder (kampfkern.js KK.gesichter)
 // GS3a: ein Bild der sprechenden Nahaufnahme (kampfkern.js KK.nahbild, nahaufnahme.js)
 KA.nahbild=function(wunsch,basis,v){return frage('nahbild','wunsch',wunsch,basis,v);};
 // G9b: Fingerabdruck eines Ergebnisses für die Gleichheitsprobe (Sieger, Zeit, je Kämpfer Zustand, Verletzungen und Daten nach dem Kampf)

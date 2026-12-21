@@ -7,6 +7,7 @@
 //  · Hauptkern: zeige(o) startet, stopp() beendet. Immer nur eine Nahaufnahme; ein Bild unterwegs zur Zeit, beim Sprechen höchstens 12, sonst 9 je Sekunde, auf langsamen
 //    Geräten seltener (Kern höchstens zur Hälfte ausgelastet). Pause, wenn sie nicht zu sehen ist. Der Hauptkern legt nur das fertige Bild hin.
 // TH4: trägt die Figur g.geist (Halle der Toten, ludus/unten/geisterrede.js), malt geist() sie blau und durchscheinend vor der Gruftwand; Geköpfte halten ihren Kopf fest.
+// GS4 (gesicht.js): lebt mit Gesten, solange sie nicht spricht (w.gs4, w.ge); Pause auch hinter dem Kampffenster, unsichtbare Karten geben den Speicher frei. ?gs4=0 wie vorher.
 // Nichts gespeichert, kein Spielzufall, kein Gameplay. Zahlen sind Vorschläge (Regel 11). Notausschalter ?gs3=0 (Profil wie GS1).
 (function(root){
 'use strict';
@@ -38,7 +39,15 @@ function hemd(farbe,haut,schatten){var c=/^#[0-9a-f]{6}$/i.test(farbe||'')?farbe
    if(io){T.r(sx-io,y,io*2,1,haut||'#c19169');T.r(sx+4,y,io-4>0?io-4:1,1,schatten||'#875e43')}T.r(sx-hw,y,hw-io,1,c);T.r(sx+io,y,hw-io,1,c);T.r(sx-hw,y,Math.min(hw-io,Math.round(hw*.28)),1,hell);x=Math.max(io,Math.round(hw*.5));if(hw>x)T.r(sx+x,y,hw-x,1,dkl);
    if(io){var v=(y-79)/17,ni=v<1?Math.round(21*Math.sqrt(1-v*v)):0,b=Math.max(2,io-ni+1);T.r(sx-io-1,y,b,1,saum);T.r(sx+io-b+1,y,b,1,saum)}}
   [[-46,93,11],[-31,97,7],[27,96,8],[44,92,12],[-9,99,5]].forEach(function(f){T.r(sx+f[0],f[1],1,f[2],dkl)})}}
-function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}
+function holeFS(M,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand(lade);FS=M.faceShot;if(alt)M.faceShot=alt;else delete M.faceShot;if(sh)M.sceneHeads=sh;else delete M.sceneHeads}return FS}
+function adr(){return((root.location.search||'').match(/[?&]v=([^&]*)/)||[])[1]||''}
+// GS4: Werkzeug für gesicht.js (Kopf aus 1.0, Ausstattung aus PB1, schlichtes Hemd), erst beim ersten Bild geladen
+function kit(M,lade){holeFS(M,lade);if(!root.AT3GESICHTKERN)root.importScripts('gesicht.js?v='+adr());if(!root.AT3PORTRAIT)try{root.importScripts('portraitbild.js?v='+adr())}catch(e){}
+ return{M:M,FS:FS,mitLeinwand:mitLeinwand,hemd:hemd,hinten:hinten,portrait:root.AT3PORTRAIT&&root.AT3PORTRAIT.nahOpt}}
+function standbild(M,g,o,lade){var K=kit(M,lade);return root.AT3GESICHTKERN.standbild(K,g,o)}
+function hinten(k){k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore()}
+function male(M,g,w,lade){holeFS(M,lade);
+ if(w.gs4&&!g.geist&&!(g.appearance&&g.appearance.mark==='grom')){var K=kit(M,lade);return root.AT3GESICHTKERN.male(K,g,w)}
  if(!CV)CV=new root.OffscreenCanvas(W,H);var k=CV.getContext('2d'),t=+w.t||0;
  if(g.geist){geist(M,k,g,w,t);return CV.transferToImageBitmap()}
  // Grom (dist/grom.js): freigegebenes Gesicht genau wie die Vorlage, mit nackten Schultern und Arenawand, ohne Hemd und Berufsausstattung
@@ -50,7 +59,7 @@ function male(M,g,w,lade){if(!FS){var alt=M.faceShot,sh=M.sceneHeads;mitLeinwand
  mitLeinwand(function(){FS.paint(k,W,H,{g:P?P.g:g,mood:w.mood||'calm',yaw:+w.yaw||0,talk:+w.talk||0,clear:true,scar:(g.scars||[]).length>0,zoom:1/(1.12*1.07),
   under:P?P.under:hemd(g.appearance.cloth,g.appearance.skin,g.appearance.shade),onHead:P?P.onHead:undefined,sink:P?P.sink:0,tilt:P?P.tilt:0},t+5)});
  if(P)P.nach(k,W,H);
- else{k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-over';var v=k.createRadialGradient(W*.46,H*.4,20,W*.5,H*.5,W*.6);v.addColorStop(0,'#40352b');v.addColorStop(1,'#15110e');k.fillStyle=v;k.fillRect(0,0,W,H);k.restore()}
+ else hinten(k);
  return CV.transferToImageBitmap()}
 // TH4 Geist: dieselbe Großaufnahme im Pixelbild 160 × 104, danach in Geisterblau umgefärbt (gleiche Farbreihe wie KK.geisterbild), unten in Schwaden aufgelöst, vor einer einmal
 // gemalten Gruftwand. g.geist = {v: Aussehen aus dem Totenbuch | saat: erfundener Toter wie in geisterbild | grau: ohne Gesicht, kopf: geköpft, geteilt}; w.geist.ein 0–1 = dreht sich gerade her.
@@ -84,34 +93,46 @@ function geist(M,k,g,w,t){var G=g.geist,e=w.geist||{},ein=e.ein==null?1:e.ein,q,
    if(d[i+3]<60){if(y<96&&((sx>0&&d[i-1]>150)||(sx<159&&d[i+7]>150)||(y<103&&d[i+643]>150))){a[j]=196;a[j+1]=228;a[j+2]=255;a[j+3]=105*al}continue}
    if(un>.5&&zufall(x>>1,Math.floor((y-t*7+(zufall(x>>1,3)*9))/6))<(un-.5)*1.5)continue;var l=Math.min(255,d[i]*.3+d[i+1]*.59+d[i+2]*.11|0)*3;a[j]=L[l]*.88+d[i]*.12;a[j+1]=L[l+1]*.88+d[i+1]*.12;a[j+2]=L[l+2]*.88+d[i+2]*.12;a[j+3]=255*al}}
  q.putImageData(B,0,0);k.setTransform(1,0,0,1,0,0);k.imageSmoothingEnabled=false;k.globalCompositeOperation='source-over';k.drawImage(gruft(),0,0,W,H);k.drawImage(GV,0,Math.round(Math.sin(t*1.3)*2)*2,W,H)}
-if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male};return}
+if(typeof root.importScripts==='function'&&root.AT3Kampfkern){root.AT3NAHKERN={male:male,standbild:standbild};return}
 
 // ── Hauptkern ──
 var AKT=null;
+// GS4: Gesten (gesicht.js) nur einmal laden; bis dahin wartet das erste Bild kurz. Fehlt die Datei, bleibt alles wie in GS3.
+var G4AUS=AUS||!!(root.location&&/[?&]gs4=0(?![0-9])/.test(root.location.search||'')),G4L=null,G4FERTIG=false,SKR=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+function g4laden(){if(G4AUS||root.AT3GESICHT)return Promise.resolve(root.AT3GESICHT||null);return G4L||(G4L=new Promise(function(ok){var s=root.document.createElement('script');s.src=SKR?SKR.replace(/nahaufnahme\.js/,'gesicht.js'):'gesicht.js';s.onload=s.onerror=function(){G4FERTIG=true;ok(root.AT3GESICHT||null)};root.document.head.appendChild(s)}))}
+function eigen(g){return !!(g.geist||g.grom||g.appearance&&g.appearance.mark==='grom'||g.id==='grom')}
+function verdeckt(S){return root.document.hidden||!S.sicht||!!(root.AT3Kampf&&root.AT3Kampf.offen)}      // Karte zu, weggescrollt oder hinter dem Kampffenster
+function lege(S,b){S.cv.getContext('2d').drawImage(b,(S.cv.width-W)/2,0)}      // schmalere Leinwand: Mitte
 function jetzt(){return root.performance.now()}
-function ersatz(cv){var x=cv.getContext('2d');x.fillStyle='#15110e';x.fillRect(0,0,W,H);x.fillStyle='#2a231d';x.beginPath();x.ellipse(W/2,86,54,66,0,0,7);x.fill();x.fillRect(W/2-28,130,56,50);x.beginPath();x.ellipse(W/2,H+14,140,52,0,0,7);x.fill()}
+function ersatz(cv){var x=cv.getContext('2d');x.setTransform(1,0,0,1,(cv.width-W)/2,0);x.fillStyle='#15110e';x.fillRect(0,0,W,H);x.fillStyle='#2a231d';x.beginPath();x.ellipse(W/2,86,54,66,0,0,7);x.fill();x.fillRect(W/2-28,130,56,50);x.beginPath();x.ellipse(W/2,H+14,140,52,0,0,7);x.fill();x.setTransform(1,0,0,1,0,0)}
 function text(S,n){if(!S.satz||n===S.n)return;S.n=n;S.satz.firstChild.textContent=S.P.s.slice(0,n);S.satz.lastChild.textContent=S.P.s.slice(n)}
 function ruhe(S){S.spricht=false;S.talk=0;text(S,S.P.s.length)}
-function stopp(){var S=AKT;if(!S)return;AKT=null;clearTimeout(S.uhr);if(S.io)S.io.disconnect();ruhe(S)}
+function stopp(){var S=AKT;if(!S)return;AKT=null;clearTimeout(S.uhr);if(S.io)S.io.disconnect();ruhe(S);if(S.gs4&&S.kennt)try{S.bild({id:S.g.id,weg:1}).then(function(r){if(r&&r.bild)r.bild.close()},function(){})}catch(e){}}
 // noch einmal sprechen (Antippen); false, wenn keine Nahaufnahme da ist oder die Person nicht mehr spricht
 function sag(){var S=AKT;if(!S||!S.bilder||S.m.stumm)return false;S.spricht=true;S.ab=S.t;text(S,0);return true}
 function weiter(S,ms){S.uhr=setTimeout(function(){lauf(S)},ms)}
-function lauf(S){if(S!==AKT)return;if(!S.cv.isConnected)return stopp();var n=jetzt();if(root.document.hidden||!S.sicht){S.z=n;return weiter(S,300)}
+function lauf(S){if(S!==AKT)return;if(!S.cv.isConnected)return stopp();var n=jetzt();if(verdeckt(S)){S.z=n;if(!G4AUS&&S.frei&&S.bilder&&!S.cv.offsetParent){var cv=S.cv;stopp();cv.width=1;return}return weiter(S,300)}
+ if(!G4AUS&&!root.AT3GESICHT&&!G4FERTIG){g4laden();S.z=n;return weiter(S,20)}
+ if(S.bilder&&root.AT3Kampf&&root.AT3Kampf.dringend&&root.AT3Kampf.dringend()){S.z=n;return weiter(S,60)}      // GS4: Kämpfe und Heilung zuerst
  S.t+=Math.min(300,n-S.z);S.z=n;      // eigene Uhr: steht bei Pause und wenn der Kern beschäftigt ist, Mund und Text bleiben zusammen
  if(S.spricht){var ts=S.t-S.ab;if(ts>=S.P.ende)ruhe(S);else{S.talk=mund(S.P,ts);text(S,stelle(S.P,ts))}}
  var s=S.t/1000,w={id:S.g.id,t:s,talk:S.talk,mood:stimmung(S.m,s),yaw:S.m.fest==='out'?0:Math.sin(s*.5+S.ph)*.3};if(!S.kennt)w.g=S.g;
+ if(root.AT3GESICHT&&!G4AUS&&!eigen(S.g)){S.gs4=w.gs4=1;if(!S.leben)S.leben=root.AT3GESICHT.leben(S.wesen||root.AT3GESICHT.wesen(S.g,S.p));if(!S.m.stumm)w.ge=S.leben.schritt(s,S.spricht||!S.bilder)}
  S.bild(w).then(function(r){if(S!==AKT){if(r&&r.bild)r.bild.close();return}if(r&&r.fehlt&&!w.g){S.kennt=false;return weiter(S,0)}if(!r||!r.bild)throw new Error('kein Bild');
-   S.kennt=true;S.cv.getContext('2d').drawImage(r.bild,0,0);r.bild.close();S.bilder++;S.kernMs=r.ms;var d=jetzt()-n;
+   S.kennt=true;lege(S,r.bild);r.bild.close();S.bilder++;S.kernMs=r.ms;var d=jetzt()-n;
    if(S.bilder===1){S.ersteMs=jetzt()-S.start;S.z=jetzt();if(!S.m.stumm){S.spricht=true;S.ab=S.t+VORLAUF;text(S,0)}if(S.fertig)S.fertig(S)}
-   weiter(S,Math.max((S.spricht?TAKT_SPRICHT:TAKT)-d,d,4))})
+   weiter(S,Math.max((S.spricht||w.ge&&w.ge.n?TAKT_SPRICHT:TAKT)-d,d,4))})
   .catch(function(x){if(S!==AKT)return;stopp();if(S.fehler)S.fehler(x)})}
 // o = {cv (Leinwand 320 × 208), satz (Element für den Satz), text, g (stadtfigur gladiator), p (Person), bild(w) → Promise {bild, ms}, fertig(S), fehler(x)}
-function zeige(o){stopp();var i,h=0,S={cv:o.cv,satz:o.satz,P:plan(o.text||''),g:o.g,m:mimik(o.p),bild:o.bild,fertig:o.fertig,fehler:o.fehler,t:0,z:jetzt(),start:jetzt(),ab:0,n:-1,talk:0,bilder:0,spricht:false,sicht:true,kennt:false};
+function zeige(o){stopp();var i,h=0,S={cv:o.cv,satz:o.satz,P:plan(o.text||''),g:o.g,m:mimik(o.p),bild:o.bild,fertig:o.fertig,fehler:o.fehler,p:o.p,wesen:o.wesen,frei:o.frei,t:0,z:jetzt(),start:jetzt(),ab:0,n:-1,talk:0,bilder:0,spricht:false,sicht:true,kennt:false};
  for(i=0;i<S.g.id.length;i++)h=h*31+S.g.id.charCodeAt(i)>>>0;S.ph=h%628/100;
  ersatz(S.cv);if(S.satz){S.satz.innerHTML='<span></span><span class="kommt"></span>';text(S,S.P.s.length)}
  if(root.IntersectionObserver){S.io=new root.IntersectionObserver(function(e){S.sicht=e[e.length-1].isIntersecting});S.io.observe(S.cv)}
  AKT=S;lauf(S);return S}
-function zustand(){var S=AKT;return S?{id:S.g.id,bilder:S.bilder,spricht:S.spricht,talk:S.talk,kernMs:S.kernMs,ersteMs:S.ersteMs,n:S.n,laenge:S.P.s.length,t:S.t}:null}
-var A={AUS:AUS,W:W,H:H,ZUG:ZUG,mimik:mimik,stimmung:stimmung,plan:plan,stelle:stelle,mund:mund,zeige:zeige,stopp:stopp,sag:sag,zustand:zustand};
+// GS4: dieselbe Person auf einer neu geschriebenen Karte: Leinwand tauschen, letztes Bild mitnehmen, weiterleben. false = ist gerade nicht zu sehen
+function umzug(cv,id){var S=AKT;if(!S||S.g.id!==id||!S.bilder)return false;cv.getContext('2d').drawImage(S.cv,0,0);S.cv=cv;if(S.io){S.io.disconnect();S.io.observe(cv)}S.sicht=true;return true}
+function zustand(){var S=AKT;return S?{id:S.g.id,bilder:S.bilder,spricht:S.spricht,talk:S.talk,kernMs:S.kernMs,ersteMs:S.ersteMs,n:S.n,laenge:S.P.s.length,t:S.t,geste:S.leben&&S.leben.n||'',gesten:S.leben&&S.leben.liste||[]}:null}
+function geste(n){return !!(AKT&&AKT.leben&&AKT.leben.zeige(n,AKT.t/1000))}      // nur Prüfer und Tests
+var A={AUS:AUS,W:W,H:H,ZUG:ZUG,mimik:mimik,stimmung:stimmung,plan:plan,stelle:stelle,mund:mund,zeige:zeige,stopp:stopp,sag:sag,zustand:zustand,umzug:umzug,geste:geste,gesten:g4laden};
 if(typeof module!=='undefined'&&module.exports)module.exports=A;else root.AT3NAH=A;
 })(typeof self!=='undefined'?self:this);

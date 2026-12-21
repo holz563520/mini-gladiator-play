@@ -137,7 +137,7 @@ function karten(w,M,B){
    klassen:M.roles.map(function(r){var c=d.classes[r];return {rolle:r,ist:Math.round(c.ist),pot:Math.round(c.pot),waffe:(M.weaponDefs.find(function(x){return x.id===c.weapon;})||{}).name||c.weapon,wpot:Math.round(c.weaponPot)};}),
    plus:an.plus.slice(0,3).map(klein),minus:an.minus.slice(0,2).map(klein),tief:tief,
    odds:o?{atLeast:o.atLeast,better:o.better}:null});
-  var bild=null;if(typeof G.OffscreenCanvas==='function'){try{var c=new G.OffscreenCanvas(80,100);M.renderPortrait(c,g,{unarmored:true});bild=c.transferToImageBitmap?c.transferToImageBitmap():null;}catch(e){bild=null;}}
+  var bild=null;if(!w.ohneBild&&typeof G.OffscreenCanvas==='function'){try{var c=new G.OffscreenCanvas(80,100);M.renderPortrait(c,g,{unarmored:true});bild=c.transferToImageBitmap?c.transferToImageBitmap():null;}catch(e){bild=null;}}
   bilder.push(bild);});
  return {karten:karten,bilder:bilder};};
 
@@ -301,10 +301,18 @@ KK.wblatt=function(w){vorbereiten();if(imWorker){if(!G.AT3_64)importScripts('at3
 // GS1: g.talent (stadtfigur.js) wird hier zum Talent der Figur (g.potential), das Gesicht folgt damit derselben 1.0-Regel wie die Kandidatenkarte; unten links das
 // Talent-Abzeichen aus 1.0 (talent-tags.js, Farbe je Stufe). Ohne g.talent (?gs1=0) wie N9c.
 KK.TALENTFARBE=['#6f7774','#7d8580','#8f9a8f','#a3b58c','#88baa6','#7fb1d6','#dfb66d','#f0c46a','#c79cf0','#ff7a6a'];
-function talentMarke(c,T,M){var k=c.getContext('2d'),s='T'+T,f=KK.TALENTFARBE[Math.max(1,Math.min(10,M.barracks.tierOf(T).level))-1];k.save();k.setTransform(1,0,0,1,0,0);k.font='bold 12px monospace';k.textBaseline='middle';k.textAlign='left';
- var b=Math.ceil(k.measureText(s).width)+6;k.globalAlpha=1;k.fillStyle='#14100c';k.fillRect(2,83,b,15);k.strokeStyle=f;k.lineWidth=1;k.strokeRect(2.5,83.5,b-1,14);k.fillStyle=f;k.fillText(s,5,91);k.restore();}
+function talentMarke(c,T,M,y0){y0=y0||0;var k=c.getContext('2d'),s='T'+T,f=KK.TALENTFARBE[Math.max(1,Math.min(10,M.barracks.tierOf(T).level))-1];k.save();k.setTransform(1,0,0,1,0,0);k.font='bold 12px monospace';k.textBaseline='middle';k.textAlign='left';
+ var b=Math.ceil(k.measureText(s).width)+6;k.globalAlpha=1;k.fillStyle='#14100c';k.fillRect(2,83+y0,b,15);k.strokeStyle=f;k.lineWidth=1;k.strokeRect(2.5,83.5+y0,b-1,14);k.fillStyle=f;k.fillText(s,5,91+y0);k.restore();}
 // Person → 1.0-Figur mit Aussehen, Kleidfarbe und Talent (gemeinsam für Minibild und Nahaufnahme: immer dieselbe Person)
-function leuteFigur(g0,M){var g=JSON.parse(JSON.stringify(g0)),tuch=g.tuch,tal=g.talent;delete g.tuch;delete g.talent;if(tal!=null)g.potential=tal;delete g.appearance;M.ensureIdentity&&M.ensureIdentity(g);g.appearance=Object.assign({},g.appearance||{},tuch?{cloth:tuch}:{});return {g:g,tal:tal};}
+function leuteFigur(g0,M){if(g0.ganz)return {g:g0,tal:null};      // GS4: Gladiator mit seinem eigenen Aussehen
+ var g=JSON.parse(JSON.stringify(g0)),tuch=g.tuch,tal=g.talent;delete g.tuch;delete g.talent;if(tal!=null)g.potential=tal;delete g.appearance;M.ensureIdentity&&M.ensureIdentity(g);g.appearance=Object.assign({},g.appearance||{},tuch?{cloth:tuch}:{});return {g:g,tal:tal};}
+// GS4 (gesicht.js): Standbilder für Listen, Kopf aus der Nahaufnahme. wunsch {gs:[g …] (höchstens 4), hoch} → {bilder:[ImageBitmap|null …], ms}; g.ganz = eigenes Aussehen, sonst Stadtleute
+function nahKern(){if(!G.AT3NAHKERN)importScripts('nahaufnahme.js?v='+v);return G.AT3NAHKERN;}
+function nahLade(){importScripts('../face-shots.js?v='+v);}
+KK.gesichter=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[],fehler='';
+ try{(w&&w.gs||[]).slice(0,4).forEach(function(g0){try{var f=leuteFigur(g0,M);aus.push(nahKern().standbild(M,f.g,{hoch:w.hoch,marke:f.tal==null?null:function(c){talentMarke(c,f.tal,M,c.height-100);}},nahLade));}catch(e){aus.push(null);fehler=String(e&&e.stack||e);}});}
+ finally{M.s.rng=rng;}
+ return {bilder:aus,ms:(G.performance||Date).now()-t0,fehler:fehler};};
 KK.leutebild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now(),aus=[];
  try{(w&&w.gs||[]).slice(0,4).forEach(function(g0){if(!g0||typeof G.OffscreenCanvas!=='function'){aus.push(null);return;}
   try{var f0=leuteFigur(g0,M),g=f0.g,tal=f0.tal,pb=null;
@@ -678,7 +686,7 @@ KK.schrumpfkopf=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performan
   z.putImageData(O,x0,0)}
  function streifen(e,s){var V=vorlage(e,s),n=SKF.WINKEL.length,c=new G.OffscreenCanvas(KW*s*n,KH*s),z=c.getContext('2d');for(var i=0;i<n;i++)ansicht(V,SKF.WINKEL[i]/180*Math.PI,z,i*KW*s);return{bild:c.transferToImageBitmap(),n:n,s:s,cw:KW*s,ch:KH*s,ax:(KX+.5)*s,ay:(KY-(V.ap.style===4||V.ap.style===5?15:8))*s}}
  try{(w&&w.gs||[]).slice(0,12).forEach(function(e){if(!e||!e.g||!e.g.appearance||typeof G.OffscreenCanvas!=='function'){aus.push(null);return}
-  try{var b=streifen(e,SKF.KLEIN);b.id=e.id;b.gross=b.portraet=null;if(w.gross){b.gross=streifen(e,SKF.GROSS);var c=new G.OffscreenCanvas(80,100);M.renderPortrait(c,e.g,{unarmored:true});b.portraet=c.transferToImageBitmap()}aus.push(b)}catch(err){aus.push(null);fehler=String(err&&err.stack||err)}})}
+  try{var b=streifen(e,SKF.KLEIN);b.id=e.id;b.gross=b.portraet=null;if(w.gross){b.gross=streifen(e,SKF.GROSS);if(w.gs4){b.portraet=nahKern().standbild(M,Object.assign({},e.g,{ganz:true,equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:{}}}),{lebte:true},nahLade)}else{var c=new G.OffscreenCanvas(80,100);M.renderPortrait(c,e.g,{unarmored:true});b.portraet=c.transferToImageBitmap()}}aus.push(b)}catch(err){aus.push(null);fehler=String(err&&err.stack||err)}})}
  finally{M.s.rng=rng}
  return{bilder:aus,ms:(G.performance||Date).now()-t0,fehler:fehler}};
 // GS3a: ein Bild der sprechenden Nahaufnahme (nahaufnahme.js, 1.0 face-shots.js, beides erst beim ersten Bild geladen). wunsch {id, g (nur beim ersten Mal), t, talk, mood, yaw}
@@ -688,7 +696,8 @@ var NAHG=new Map();
 function gromFigur(M){if(!M.grom&&imWorker)importScripts('../grom.js?v='+v);var g=M.makeGladiator(0);g.id='grom';g.name=M.grom.NAME;g.appearance=M.grom.look();g.height=M.grom.height;g.weight=M.grom.weight;g.scars=[];g.kills=0;
  g.equipment={weapon:null,secondary:null,shield:null,armor:{}};g.enemyGear={weapon:null,secondary:null,shield:null,armor:{}};return g;}
 KK.nahbild=function(w){vorbereiten();var M=G.MG,rng=M.s.rng,t0=(G.performance||Date).now();
- try{if(w.g){NAHG.delete(w.id);NAHG.set(w.id,w.g.grom?gromFigur(M):leuteFigur(w.g,M).g);if(NAHG.size>4)NAHG.delete(NAHG.keys().next().value);}var g=NAHG.get(w.id);if(!g)return {fehlt:true};
+ try{if(w.weg){NAHG.delete(w.id);if(!NAHG.size&&G.AT3GESICHTKERN)G.AT3GESICHTKERN.frei();return {weg:true};}      // GS4: Karte zu
+  if(w.g){NAHG.delete(w.id);NAHG.set(w.id,w.g.grom?gromFigur(M):leuteFigur(w.g,M).g);if(NAHG.size>4)NAHG.delete(NAHG.keys().next().value);}var g=NAHG.get(w.id);if(!g)return {fehlt:true};
   if(!G.AT3NAHKERN)importScripts('nahaufnahme.js?v='+v);
   return {bild:G.AT3NAHKERN.male(M,g,w,function(){importScripts('../face-shots.js?v='+v);}),ms:(G.performance||Date).now()-t0};}
  finally{M.s.rng=rng;}};
@@ -711,6 +720,7 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // T4
   if(d.art==='lanista'){try{var rn=KK.lanista(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rn},[rn.bild]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // NF5
   if(d.art==='nahbild'){try{var r=KK.nahbild(d.wunsch);G.postMessage({nr:d.nr,ergebnis:r},r.bild?[r.bild]:[]);}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS3a
+  if(d.art==='gesichter'){try{var rg=KK.gesichter(d.wunsch);G.postMessage({nr:d.nr,ergebnis:rg},rg.bilder.filter(Boolean));}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}      // GS4
   if(d.art==='kfiguren'||d.art==='knah'){try{var r=d.art==='knah'?KK.knah(d.wunsch):KK.kfiguren(d.wunsch),tr=[];r.blaetter.forEach(function(x){tr.push(x.p64.buffer);if(x.vh)tr.push(x.vh.p64.buffer);});if(r.lasten)tr.push(r.lasten.p64.buffer);G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
