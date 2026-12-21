@@ -280,7 +280,7 @@ function zeichnerFremd(b){var D=dinge(b).filter(function(o){return o.hp>0&&o.r})
   var k=C[o.sid].k;if(!A.some(function(a){return a.y<e.y&&a.x>k[0]-14&&a.x<k[1]+14&&a.y>k[2]+8}))return false;ctx.save();ctx.globalAlpha*=.5;ctx.drawImage(C[o.sid],x,y);ctx.restore();return true}}
 
 // ── Laden: fehlende Zeichner nachholen (im Kampffenster fehlt nur welt-natur.js) ──
-function lade(){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=1389ed0b';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
+function lade(){function hol(f){return new Promise(function(ja,nein){var s=document.createElement('script');s.src=basis+f+'?v=f694aabf';s.onload=ja;s.onerror=function(){nein(new Error(f))};document.head.appendChild(s)})}
  var p=Promise.resolve();if(!root.WeltNatur)p=p.then(function(){return hol('welt-natur.js')});if(!root.DebtArt)p=p.then(function(){root.MG=root.MG||{};if(!root.Debt)root.Debt={ART:2,rng32:function(s){return wuerfel(s,0)}};return hol('outside-art.js')});return p}
 var basis=(root.document&&root.document.currentScript&&root.document.currentScript.src||'').replace(/at3\/[^/]*$/,'')||'../';
 // Für Tests und Werkzeuge ohne Browser: dieselben Zeichner aus den Dateien
