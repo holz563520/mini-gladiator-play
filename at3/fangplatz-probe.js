@@ -1,0 +1,28 @@
+// WAS DIE DATEI TUT: Bedienung der Probeseite fangplatz-probe.html (TIERFANG_FAHRPLAN.md TF1): malt den gewählten Fangplatz mit fangplatz.js in Häppchen, stellt echte Gladiatoren und ein
+// Tier aus 1.0 auf die Startplätze (Baumeister STIER.K.build der Kampf-Editoren) und zeigt so, wie TF4 den Platz einbindet: Hintergrund, Hindernisse, halb durchsichtige Bäume, schieb.
+// Kein Spielstand, keine eigenen Kampfregeln. ?bild=1 (Prüfbilder) hält den Kampf an. Werkzeug: tools/tf-platz.cjs.
+'use strict';
+(function(){
+var MANN=10,F=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='0f1d3358',aus=$('aus'),M=null,saat=1,kreise=false,lauf=0,jetzt=null,NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven',gasse:'Gasse',markt:'Markt',dorf:'Dorf',hof:'Hof',friedhof:'Friedhof'};
+F.BIOME.concat(F.ORTE).forEach(function(k){$('ort').add(new Option(NAME[k],k))});$('ort').value=5;
+function wahl(){var o=$('ort').value,b;if(F.ORTE.indexOf(o)>=0){b=F.ort(o,0,saat*7919);b.zeit=$('zeit').value;return b}
+ return{biom:+o,wasser:+$('wasser').value,strasse:+$('strasse').value,wald:+$('wald').value,fels:+$('fels').value,schnee:+o===9?1:+$('schnee').value,zeit:$('zeit').value,seed:saat*7919,neben:0}}
+function skript(n){return new Promise(function(ja,nein){var s=document.createElement('script');s.src='../'+n+'.js?v='+V;s.onload=function(){if(n==='data'&&!window.MG.ui)window.MG.ui={getPage:function(){return'arena'},render:function(){},click:function(){},notify:function(){},modal:function(){},close:function(){},open:function(){}};ja()};s.onerror=function(){nein(new Error(n+'.js fehlt'))};document.body.appendChild(s)})}
+var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','arena-core','gladiator-boden','baer','baer-koepfe','baer-mini','baer-kampf','katze','katze-koepfe','katze-kampf','stier','stier-koepfe','stier-kampf','stier-tiere','stier-stiere'];
+function tierliste(){var S=$('tier');[['bear','Bär',window.BAER],['bull','Rind',window.STIER],['cat','Katze',window.KATZE],['dog','Hund/Wolf',window.DOG]].forEach(function(e){(e[2]&&e[2].BREEDS||[]).forEach(function(b){S.add(new Option(e[1]+': '+(b.name||b.id),e[0]+':'+b.id))})});S.selectedIndex=1}
+function kaempfer(){var s=S0(),L=[],old=s.rng;s.rng=4242;for(var i=0;i<MANN;i++){var g=M.makeGladiator(2,false);g.id='fp'+i;g.role='Soldat';g.enemyGear={weapon:M.makeItem('weapon',['spear','gladius','club','trident'][i%4],1,'metal'),secondary:null,shield:null,armor:{}};g.equipment={weapon:null,secondary:null,shield:null,armor:{}};L.push({kind:'human',g:g,key:'A'+i})}s.rng=old;return L}
+function S0(){return M.s}
+function gegner(){var t=$('tier').value.split(':');if(!t[1])return[];var W={bear:window.BAER,bull:window.STIER,cat:window.KATZE,dog:window.DOG}[t[0]];return[{kind:t[0],D:W.create(t[1],7),key:'B0'}]}
+function stelle(b,m){var K=window.STIER.K,k=gegner(),B=K.build({blue:kaempfer(),red:k.length?k:[{kind:'human',g:kaempfer()[0].g,key:'B0'}],title:'Catch'}),P=F.start(b),t=0,e=0;if(!k.length)B.actors=B.actors.filter(function(a){return a.team===0});
+ B.actors.forEach(function(a){var p=a.team===0?P.trupp[t++]:P.tiere[e++];if(p){a.x=p.x;a.y=p.y;a.a=a.team?Math.PI:0;if(a.fig&&a.fig.x!=null){a.fig.x=p.x;a.fig.y=p.y}}});
+ B.obstacles=F.hindernisse(b);B.time=B.startTime=0;B.paused=true;M.stains.length=0;S0().battle=B;M.missionBackdrop=function(c){if(m.bild)c.drawImage(m.bild,0,0)};M.drawSprite=F.zeichner(b);
+ M.battleUnderlay=function(c){if(!kreise)return;c.save();c.lineWidth=2;c.strokeStyle='#ff5040';B.obstacles.forEach(function(o){c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.stroke()});c.strokeStyle='#ffe060';c.strokeRect(110,190,820,415);P.trupp.concat(P.tiere).forEach(function(p){c.beginPath();c.arc(p.x,p.y,8,0,7);c.stroke()});c.restore()};return B}
+function neu(){var nr=++lauf,b=wahl(),m;try{m=F.maler(b)}catch(e){aus.textContent=String(e);return}window.FP_BEREIT=false;var t0=performance.now();
+ (function takt(){if(nr!==lauf)return;if(!m.schritt(3)){aus.textContent='Malt … '+Math.round(m.anteil()*100)+' %';return requestAnimationFrame(takt)}
+  jetzt={b:b,m:m,B:stelle(b,m)};aus.textContent=NAME[b.ort||b.biom]+' · Fundort '+saat+' · '+jetzt.B.obstacles.length+' Hindernisse · gemalt in '+Math.round(performance.now()-t0)+' ms, längstes Häppchen '+m.laengster.toFixed(1)+' ms';window.FP_BEREIT=true})()}
+function halte(){requestAnimationFrame(halte);if(!jetzt||jetzt.B.paused)return;jetzt.B.actors.forEach(function(a){if((a.bear||a.stier||a.katze||a.dog)&&!a.g.dead)F.schieb(jetzt.B.obstacles,a,(a.r||16)+4)})}
+['ort','zeit','wald','fels','strasse','wasser','schnee','tier'].forEach(function(i){$(i).onchange=neu});$('neu').onclick=function(){saat++;neu()};$('weiter').onclick=function(){var s=$('ort');s.selectedIndex=(s.selectedIndex+1)%s.options.length;neu()};
+$('feld').onclick=function(){kreise=!kreise;this.textContent=kreise?'Sperrkreise verbergen':'Sperrkreise zeigen'};$('kampf').onclick=function(){if(jetzt){jetzt.B.paused=!jetzt.B.paused;this.textContent=jetzt.B.paused?'▶ Kampf':'⏸ Anhalten'}};
+window.FP_PROBE={wahl:wahl,neu:neu,stand:function(){return jetzt},setze:function(o){for(var k in o)if(k==='saat')saat=o[k];else $(k).value=o[k];neu()}};
+(async function(){try{for(var i=0;i<MODULE.length;i++)await skript(MODULE[i]);M=window.MG;M.persist=function(){return true};var o=S0().options=S0().options||{};o.sound=false;o.music=false;o.speed=1;o.closeups='off';await F.lade();tierliste();halte();neu()}catch(e){aus.textContent='Fehler: '+e.message;window.FP_FEHLER=String(e.stack||e)}})();
+})();
