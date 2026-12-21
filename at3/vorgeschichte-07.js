@@ -238,7 +238,7 @@ function tunnelMalen(P){const W=[[GZ0,0],[GZ1,511.9]];for(const x of [-44,44])R.
  R.flaeche(P,[[-44,0,GZ0],[44,0,GZ0],[44,112,GZ0],[-44,112,GZ0]],[[0,63.9],[63.9,63.9],[63.9,0],[0,0]],MU.tDecke,{beid:1,hell:.4});}
 // welle(a) 0…1 (ab VB5-8): wie viele am Winkel a stehen, statt laut
 function ringMalen(P,laut,hell,welle){const N=64,{sa,ca}=P;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,xa=Math.sin(a)*RM,za=Math.cos(a)*RM,xb=Math.sin(b)*RM,zb=Math.cos(b)*RM;if((P.C[0]-xa)*sa+(P.C[2]-za)*ca<0&&(P.C[0]-xb)*sa+(P.C[2]-zb)*ca<0)continue;const u=2048-i*32,m=hsh(i*3.7+Math.floor(VG.T()*4.2+hsh(i)*4)*1.9)<(welle?welle(a):laut)?ORT.steh:ORT.sitz,tor=GTOR.includes(i),y0=tor?GH:0,v0=tor?255.9*(1-GH/RHO):255.9;
-  R.flaeche(P,[[xa,y0,za],[xb,y0,zb],[xb,RHO,zb],[xa,RHO,za]],[[u-.01,v0],[u-32,v0],[u-32,0],[u-.01,0]],m,{beid:1,hell});}
+  R.flaeche(P,[[xa,y0,za],[xb,y0,zb],[xb,RHO,zb],[xa,RHO,za]],[[u-.01,v0],[u-32,v0],[u-32,0],[u-.01,0]],m,{beid:1,hell:typeof hell==='function'?hell(a):hell});}
  /* Torbogen */for(const x of [-50,50])R.kasten(P,x,0,GZ1+2,10,GH,16,MU.stein,{L:LS,k:2,hell:.95});R.kasten(P,0,GH-12,GZ1+2,110,14,18,MU.stein,{L:LS,k:2,hell:1});}
 function sonneMalen(P,r=64,hub=0){const d=900,x=P.C[0]+LS[0]*d,y=P.C[1]+LS[1]*d+hub,z=P.C[2]+LS[2]*d,w=Math.atan2(LS[0],LS[2]),c=Math.cos(w)*r,s=Math.sin(w)*r;R.flaeche(P,[[x-c,y-r,z+s],[x+c,y-r,z-s],[x+c,y+r,z-s],[x-c,y+r,z+s]],[[0,31.9],[31.9,31.9],[31.9,0],[0,0]],ORT.sonne,{beid:1,fest:8e8});}
 // Blutlache: feste Ringe
