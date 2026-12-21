@@ -98,7 +98,7 @@ function karte(id,unten){var e=kartEl(),o=L4.ortVon(id);if(!e||!o||!TX)return fa
  else if(z&&z.liste)h+=listeHtml();
  else{var zeile=z?T.offen:(o.oeffne&&tx('zu.'+o.oeffne))||T.bald;if(zeile)h+='<p class="leise">'+ESC(zeile)+'</p>'}   // offen: Ansicht da; sonst Grund oder Spruch
  var kn='';if(z&&z.knopf){AKTIV.a=z;kn+='<button class="knopf klein '+(z.klasse||'')+'"'+(z.klasse?'':' data-sf8="a"')+'>'+ESC(z.text||tx('knopf.'+z.knopf))+'</button> '}
- if(o.unten&&!unten)kn+='<button class="knopf klein l4unten">'+ESC(tx('knopf.unten'))+'</button>';
+ if(o.unten&&!unten)kn+='<button class="knopf klein l4unten">'+ESC(T.hinein||tx('knopf.unten'))+'</button>';
  if(kn)h+='<p>'+kn+'</p>';
  e.innerHTML=h;e.hidden=false;e.dataset.id=id;return true}
 function karteText(text){var e=kartEl();if(!e)return;e.innerHTML='<button class="l4zu" aria-label="Close">×</button><p class="leise">'+ESC(text)+'</p>';e.hidden=false;e.dataset.id=''}

@@ -299,11 +299,12 @@ function anmelden(K,x,y,o){o=o||{};var dx=x-X,dy=y-Y,fy=o.fy==null?FY+dy:o.fy,mi
  A.zu=function(){A.weg=true;A.teile.forEach(function(l){K.entferne(l.id)})};
  A.weite=function(f){if(A.fern===f)return;A.fern=f;A.teile.forEach(function(l){if(l.fern)l.fps=f?3:l.fps0;      /* weit weg alle im selben Takt: weniger Bilder, in denen neu gemalt wird */
   else if(!A.weg){if(f)K.entferne(l.id);else{l.fps=l.fps0;K.leben(l)}}})};
- A.ende=function(){A.zu();T0.forEach(function(T){if(T.c)T.c.width=0})};
+ A.bytes=function(){return T0.reduce(function(a,T){return a+(T.c?T.c.width*T.c.height*4:0)},0)};
+ A.ende=function(){A.zu();T0.forEach(function(T){if(T.c){E.bytes-=T.c.width*T.c.height*4;T.c.width=0}})};
  return A}
-// Für KH1: K = Instanz der Etage, x, y = Stelle von MASSE.x, MASSE.y dort; o.vorn = false: nur was im Raum ist, o.sofort: ohne Häppchen. Meldet an, sobald alles vorgezeichnet ist. → {auf, zu, ende, weite, teile}
-function leben(K,x,y,o){o=o||{};var B=[],A=anmelden(K,x,y,Object.assign({kenn:'khh-innen'},o,{liste:B,S:null})),aus=false,ende=A.ende;A.ende=function(){aus=true;B.length=0;ende()};
- (function weiter(){if(aus)return;var t0=jetzt();while(B.length&&(o.sofort||jetzt()-t0<2))B.shift()();if(B.length)root.requestAnimationFrame(weiter);else A.auf()})();return A}
+// Für KH1: K = Instanz der Etage, x, y = Stelle von MASSE.x, MASSE.y dort; o.vorn = false: nur was im Raum ist, o.sofort: ohne Häppchen, o.S = {R: schon gemalter Raum ohne Ruhelagen}, o.fertig(): alles vorgezeichnet (KH1). Meldet an, sobald alles vorgezeichnet ist. → {auf, zu, ende, weite, teile}
+function leben(K,x,y,o){o=o||{};var B=[],A=anmelden(K,x,y,Object.assign({kenn:'khh-innen'},o,{liste:B,S:o.S||null})),aus=false,ende=A.ende;A.ende=function(){aus=true;B.length=0;ende()};
+ (function weiter(){if(aus)return;var t0=jetzt();while(B.length&&(o.sofort||jetzt()-t0<2))B.shift()();if(B.length)root.requestAnimationFrame(weiter);else{A.auf();if(o.fertig)o.fertig()}})();return A}
 
 // ══════ Auf dem Spielfeld ══════
 var A0=null,C=blatt(W,H),SR=null,SF=null,NC=null;
@@ -341,6 +342,6 @@ function lesen(id){var T=TX&&TX[id],K=root.L4TIPPEN,e=D.querySelector('#ludus4 .
 var treffer0=L4.treffer;L4.treffer=function(px,py){var t=treffer0(px,py);if(!TX||t&&(t.figur||t.ort.id!=='medicus'&&!t.ort.flach)||L4.kamera().z<1.1)return t;var s=schildBei(px,py);return s?{figur:{id:'medicus',khh:s,tippen:function(){if(!lesen(s)&&L4.karte)L4.karte('medicus')}}}:t};
 function klopf(){KFLAG=true;return true}
 
-root.L4MEDHAUS={MASSE:MASSE,innen:innen,vorn:vorn,dach:dach,umfeld:umfeld,leben:leben,klopf:klopf,schritte:{innen:INNEN.concat(RUHI),vorn:VORN.concat(VORN2)},mess:E,nacht:function(n){NACHT=n;nachtPruefen()},
+root.L4MEDHAUS={MASSE:MASSE,innen:innen,vorn:vorn,dach:dach,umfeld:umfeld,leben:leben,klopf:klopf,schritte:{innen:INNEN.concat(RUHI),vorn:VORN.concat(VORN2),raum:INNEN,ruhe:RUHI,dach:VORN.slice(0,DACHENDE).concat(RUHV.slice(1),[function(g){hammerRuhe(g,0,0);balken(g,95,859,420,6,81)}])},mess:E,nacht:function(n){NACHT=n;nachtPruefen()},
  teile:function(){return A0?A0.teile:[]},schilder:SCHILDER,schildBei:schildBei,lesen:lesen,schlag:function(t){SA.t=-1;var s=schlag(t);return{hub:s.hub,nach:s.nach}},texte:function(){return TX},bytes:function(){return E.bytes+W*H*4+UMFELD.reduce(function(a,u){return a+u[3]*(u[4]+2)*4},0)}};
 })(typeof self!=='undefined'?self:this);

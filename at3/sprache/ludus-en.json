@@ -34,7 +34,7 @@
   "training-cellar": {"bald": "Training is decided by the daily plan. The cellar just collects the sweat.", "unten": "The stairs are slippery. That is part of the training."},
   "ludus": {"bald": "Rooms available. They always are."},
   "barracks": {"unten": "The bunk cellar is boarded up. Nobody asked the rats."},
-  "medicus": {"offen": "He is in. Healing is free. Bring a strong stomach."},
+  "medicus": {"offen": "He is in. Healing is free. Bring a strong stomach.", "hinein": "Go in", "unten": "The door is stuck. Someone is leaning against it from the inside."},
   "courtyard": {"bald": "Benches, an old olive tree and a notice board nobody reads. Loiter freely."},
   "troop-yard": {"bald": "Squads march from the world map. The table here is for losing them on paper first."},
   "slave-market": {"offen": "Fresh stock every day. Freshness not guaranteed.", "bald": "No merchant today. The podium waits, like everything here."},

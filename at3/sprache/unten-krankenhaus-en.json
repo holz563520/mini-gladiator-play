@@ -1,0 +1,91 @@
+{
+ "_info": "MEDICUS_FAHRPLAN.md, KH1: Texte für Etagen, Treppe, Eingang, Stuhl und Betten (dist/at3/ludus/unten/krankenhaus.js). Vorschläge (Regel 11).",
+ "raus": "◀ Out",
+ "etagen.titel": "Floors",
+ "shop": {"name": "The Shop", "kurz": "Shop", "sign": "Please Take a Number. We Already Did.", "nr": "0"},
+ "assess": {"name": "The Assessment Center", "kurz": "Tests", "sign": "Everyone Is Special. We Checked. No."},
+ "hall": {"name": "The Operating Hall", "kurz": "Saws", "sign": "Nothing Goes to Waste"},
+ "wards": [
+  {"name": "The Wards", "kurz": "Beds", "sign": "Lift Out of Order. We Have No Lift."},
+  {"name": "The Overflow", "kurz": "Beds", "sign": "Overflowing Is Its Purpose."},
+  {"name": "The Other Overflow", "kurz": "Beds", "sign": "We Were Sure One Would Do."},
+  {"name": "We Stopped Counting", "kurz": "Beds", "sign": "Please Remember Your Own Floor."}
+ ],
+ "zahl.titel": {"assess": "{n} waiting to be assessed", "hall": "{n} on a table", "shop": "{n} in the chair", "wards": "{n} in bed"},
+ "treppab": {"name": "Down to {e}", "sub": "Down: Healing. Up: Rarely."},
+ "treppauf": {"name": "Up to {e}", "sub": "Few use these stairs in this direction. They are nearly clean."},
+ "treppzu": {"name": "{e}", "sign": "Opening Soon. Keep Losing.", "sub": "The Doctor takes the boards off when all beds up here are full. He has already loosened the nails."},
+ "knopf.runter": "Go down",
+ "knopf.hoch": "Go up",
+ "knopf.buecher": "Browse the shelf",
+ "knopf.zurueck": "Back to the shelf",
+ "knopf.raus": "Leave while you can",
+ "orte": {
+  "buecher": {"name": "The Doctor’s Library", "sub": "Arranged by regret. One stack holds up the beam, so please don’t get interested in that one."},
+  "diplome": {"name": "Diplomas", "sub": "One from Alexandria, crossed out by Alexandria. One he awarded himself. One is a menu. He passed the soup."},
+  "skizzen": {"name": "Research", "sub": "Dozens of skulls, joined by red thread. All threads lead to a walnut. He has stopped sleeping."},
+  "haken": {"name": "Meat Hooks", "sub": "From the previous business. They now hold bandages. Mostly."},
+  "tafel": {"name": "Price List", "sub": "Saw 5. Sharp saw 9. “Refund” is crossed out. The crossing-out was billed."},
+  "glaeser": {"name": "Jars", "sub": "Labelled “Mine”, “Not Mine” and “Ask Him”. He has not answered since Tuesday."},
+  "tresen": {"name": "Reception", "sub": "The tip jar is full of teeth. The bell says: Ring for Regret."},
+  "treppe": {"name": "Down to {e}", "sub": "Down: Healing. Up: Rarely.", "sign": "Mind the Step. And the Hand."},
+  "skelett": {"name": "Teaching Model", "sub": "Wood and wire. It has too many ribs. He counted a patient, not a book."},
+  "stuhl": {"name": "The Chair", "sub": "Red leather, so nobody asks. The bucket underneath is for whatever drips. Whoever waits on the bench gets the best view.", "sign": "Sit. It’s the Last Decision You’ll Make."},
+  "patienten": {"name": "Patients / Cured", "sub": "Eleven patients so far. Next to “Cured” there is a dash. It is a confident dash."},
+  "meissel": {"name": "Chisels", "sub": "Sorted by size: Opinion, Second Opinion, Certainty, Whoops, Priest."},
+  "uhr": {"name": "The Clock", "sub": "It runs backwards. Average wait: shorter than you think."},
+  "wartebank": {"name": "Waiting Bench", "sub": "The dent is from everyone. Complaints go into the box above the stove. It has no bottom."},
+  "schaedeltafel": {"name": "The Fifteen Spots", "sub": "A chart of the skull with everything worth hitting. Spot nine is just where he rests the chisel."},
+  "tuer": {"name": "The Door", "sub": "The scratches are on the inside. Some at head height, some lower, for the ones who came by stretcher."}
+ },
+ "buch.titel": "The Doctor’s Library",
+ "buch.unter": "Pick one. He has read them all. Twice he understood.",
+ "buecher": [
+  {"t": "Anatomy, Volume 1 of 1", "z": "Chapter one: The Outside. Chapter two: Oh."},
+  {"t": "The Skull: A Door", "z": "“Knock first. If nobody answers, knock harder.” He has underlined “harder” in every copy he owns."},
+  {"t": "Hammers I Have Loved", "z": "Three hundred pages, all of them tender. Dedicated to Dose, “who never once missed me.”"},
+  {"t": "Bleeding for Beginners", "z": "The pages stick together. The last exercise is marked “no volunteers returned.”"},
+  {"t": "How to Apologise to Widows", "z": "Bound in leather. Still sealed."},
+  {"t": "Mushrooms: A Diary", "z": "Day 1: Ate one. Day 2: The table forgives me. Day 9: I am a very good doctor."},
+  {"t": "My Patients, Collected", "z": "A thin book. A thick jar goes with it."},
+  {"t": "Left or Right? A Guess", "z": "Second edition. The first edition only had one answer."},
+  {"t": "(lying open)", "z": "Every page shows the same drawing: a hammer. In the margin, in small letters: “still beautiful.”", "hammer": 1}
+ ],
+ "stationen": [
+  {"id": "waage", "name": "Weights & Measures", "sign": "The Hook Stays On.", "sub": "The meat scale arrives any day now. The butcher wants it back. He may ask."},
+  {"id": "sarg", "name": "Carry Your Predecessor", "sign": "He Carried His.", "sub": "One full coffin, once around the pillar. We are waiting for it to be full."},
+  {"id": "korridor", "name": "The Corridor", "sign": "Duck. Duck. Don’t Duck.", "sub": "Swinging beams. The last one hangs lower on purpose. The purpose is laughter."},
+  {"id": "hocker", "name": "Please Remain Seated", "sign": "The Nails Are Load-Bearing.", "sub": "A stool of nails. Valeria drinks her tea first. She is a slow drinker."},
+  {"id": "pruefung", "name": "Written Exam", "sign": "Both Answers Are Wrong. Choose.", "sub": "One question, two answers. Most candidates eat the chalk. That is also graded."},
+  {"id": "fangen", "name": "Catch", "sign": "We Start With Apples.", "sub": "The Doctor throws things. First apples. He runs out of apples quickly."},
+  {"id": "waffen", "name": "Pick One", "sign": "The Dummy Hits Back.", "sub": "Touch every weapon once. If one touches you, that counts as well."},
+  {"id": "urteil", "name": "The Verdict", "sign": "If It Sounds Hollow: Gifted.", "sub": "He knocks on the head, listens, and stamps it. Please dry before leaving."}
+ ],
+ "station.leer": "Not open yet. The chalk is already waiting.",
+ "strichliste": ["Passed", "Carried Out"],
+ "strichliste.ort": {"name": "The Tally", "sub": "Two columns. Only one of them needed a second board."},
+ "saal": [
+  {"id": "table", "name": "The Table", "sign": "One Man’s Arm", "sub": "Here, limbs move from one gladiator to the next. Both are asked. Neither is heard.", "leer": "The table is still at the carpenter’s. He is one of the donors."},
+  {"id": "other", "name": "The Other Table", "sign": "Better. Same. Or Worse.", "sub": "For damage that wants to stay. The Doctor wants it to feel welcome.", "leer": "Delivery is delayed. So is the previous patient."},
+  {"id": "frei1", "name": "Reserved", "sign": "New Procedures Coming.", "sub": "Something large under a stained sheet. The stain is new. The sheet is not."},
+  {"id": "frei2", "name": "Also Reserved", "sign": "Volunteers Already Chosen.", "sub": "Under the sheet something has a crank. Nobody has asked what it cranks."}
+ ],
+ "saal.ding": {
+  "koerbe": {"name": "Baskets", "sub": "One says “Left”. The other says “Also Left”. He never found a right."},
+  "abfluss": {"name": "The Drain", "sub": "The hardest-working member of staff. Never sick, always full."},
+  "zutuer": {"name": "Hall Two", "sign": "Bricked Up. For Now.", "sub": "The door to a second hall. It was bricked up from the other side."}
+ },
+ "station1": {"name": "Ward I: Economy", "sign": "Sheets Changed Yearly", "sub": "For those who really need it, and therefore won’t for long."},
+ "station2": {"name": "Ward II: Comfort", "sign": "For Those Who Didn’t Need It", "sub": "The healthier you are, the better you lie. The Doctor hates to waste a sheet on a hopeless case."},
+ "betten": [
+  {"name": "The Floor", "sign": "Pre-warmed", "sub": "Wet straw and a sack. The straw is moving. That is not the draught."},
+  {"name": "The Plank", "sign": "One Bucket for Three", "sub": "The dark outline in the wood was the previous tenant. He was very punctual. The notches are everyone before him."},
+  {"name": "The Mattress", "sign": "Real Hair", "sub": "Stuffed with hair, mostly donated afterwards. There is an ear on the pillow. It is a good listener."},
+  {"name": "The Clean One", "sign": "Ring for Help", "sub": "The sheet is clean on one side. The bell has no clapper. The candle is there so you can see nobody coming."}
+ ],
+ "bett.leer": {"name": "Bed {n}", "sub": "Not a bed yet. A number on the floor is the first stage of a bed."},
+ "triage": {"name": "Triage", "sign": "You. You. Not You.", "sub": "One look, one word. The word is usually “hm”."},
+ "kammer": {"name": "Linen Closet", "sign": "Staff Only. Knock Twice, Grom.", "sub": "The door never quite closes. There is no linen in there. There never was."},
+ "schild.stufe": ["Mind the Step.", "And the Hand."],
+ "schild.lift": ["Lift Out of Order.", "We Have No Lift."]
+}
