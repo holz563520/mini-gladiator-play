@@ -16,7 +16,7 @@
 // N12b2b: Einkaufskarawanen des Parks (Bit 7 von info, einkauf.js) fahren über das Ortsnetz hinaus bis zum Park (letzte Meile); sie werden nicht über das Raster,
 // sondern je Frage einzeln geprüft (höchstens einkauf.MAX_F), Merkmal wie Versorgung (Grund 1), Auskunft mit einkauf:true und ohne heim (kein Ziel für Angriffe).
 // AP7: Gastschulen auf dem Weg zu oder von ihrem Kampftag (reisegruende.js gastspiel): Auskunft mit games:true, Schule, Besitzer, Herkunft und Arena. spiel.js zeigt sie wie jeden Reisenden,
-// darum stehen Schule und Besitzer mit in heimName; schule und arena tragen dasselbe einzeln. Namen und Texte lädt der Weltkern erst, wenn Reisende im Bild sind.
+// darum stehen Schule und Besitzer mit in heimName; schule und arena tragen dasselbe einzeln. Namen und Texte lädt der Weltkern mit der ersten Frage der Karte (Traffic an).
 // Wiederverwendet: lage, Routen und Stempel aus reisen.js, Zustand der Gründe (reisegruende.zustand) und Einheiten (soldaten.einheit), Namen aus orte.js/ortsnamen.js.
 (function(root){
 'use strict';
@@ -138,7 +138,7 @@ function frage(z,x0,w,y0,y1,t){var g=z.rei,S=RS();if(!g||!S||!S.netz()){var o0=[
   var vx=L.d?Math.trunc(L.dx*1000/L.d):0,vy=L.d?Math.trunc(L.dy*1000/L.d):0,rest=L.d?Math.max(0,L.d-Math.trunc(L.teil*L.d/1000)):0;if(L.fein){vx=L.vx;vy=L.vy;if(rest>H*REST_FEIN)rest=H*REST_FEIN}   // LW1a
   out.push(i,g.kenn[i],L.x,L.y,vx,vy,rest,merkmal(g,i,z)|(aufSee(L)?SEE_BIT:0),g.an[i]);n++}
  n+=eigene(z,x0,w,y0,t,out,y1);   // N10b2b2
- if(n&&!GSL&&RG()&&RG().gastspiel&&root.importScripts&&root.setTimeout)root.setTimeout(gastLaden,0);   // AP7: Namen vorab, die erste Auskunft soll sie schon haben
+ if(!GSL&&RG()&&RG().gastspiel&&root.importScripts&&root.setTimeout)root.setTimeout(gastLaden,0);   // AP7: Namen vorab, die erste Auskunft soll sie schon haben
  var SLm=SLV();if(SLm)SLm.arbeiten();   // LW1a: fehlende Straßenläufe im Zeitanteil nachrechnen (bis dahin die Gerade)
  out[0]=n;return{n:n,buf:Int32Array.from(out),zellen:nz,arbeit:arb,voll:voll}}
 
