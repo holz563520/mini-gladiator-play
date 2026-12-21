@@ -1,5 +1,5 @@
 'use strict';
-// WAS DIE DATEI TUT: Tiere der Vorgeschichte als Gliederpuppen (INTRO_FAHRPLAN.md, VB5-5, VB5-6), window.VGTIER: Wolf (hund.js), Bär (baer.js, baer-koepfe.js) und Auerochse (stier.js, stier-koepfe.js), rundum zu sehen, mit freier Kamera.
+// WAS DIE DATEI TUT: Tiere der Vorgeschichte als Gliederpuppen (INTRO_FAHRPLAN.md, VB5-5, VB5-6), window.VGTIER: Wolf (hund.js), Bär (baer.js, baer-koepfe.js), Tiger (katze.js, katze-koepfe.js, VB5-7) und Auerochse (stier.js, stier-koepfe.js), rundum zu sehen, mit freier Kamera.
 // So entsteht der Körper: Die Zeichner von 1.0 malen das Tier EINMAL von der Seite, getrennt nach Rute, Rumpf, Hals, Kopf, Kiefer und nahen Beinen (die Malbefehle werden dafür nur umgeleitet, an 1.0 ändert sich nichts).
 // Jede Spalte des Rumpfs und jede Zeile eines Beins bekommt eine Tiefe wie ein Baumstamm. Nichts wird neu gemalt: jeder Punkt hat die Farbe des Originals. Beim Rind kommt das Gesicht aus der Vorderansicht,
 // die Hörner sind dieselbe räumliche Kurve, aus der 1.0 beide Ansichten zeichnet.
@@ -95,6 +95,32 @@ function aufrecht(W,p,k,ort,o={}){const c=Math.cos(p.dreh),s=Math.sin(p.dreh),h2
  const hu=W.Q.huef,z0=mix(hu[2]-h2[2],3*G,k),y0=mix(hu[1],hu[1]*1.04,k),T=W0(0,y0-(o.tief||0),z0);p.x=T[0];p.z=T[2];halte(W,p,'huef',T);
  if(k>0){const br=W.M[1];for(const i of [0,1]){const v=i?1:-1,j=W.bein[i].j,q=pkt(br,j[0]*.98+v*(o.auss||0),j[1]-6*G,j[2]+0),fo=[Math.sin(p.dreh),0,Math.cos(p.dreh)],T2=[q[0]+fo[0]*17*G,q[1]-9*G,q[2]+fo[2]*17*G],kk=sm(cl(k*1.6-.1));p['fx'+i]=mix(p['fx'+i],T2[0],kk);p['fy'+i]=mix(p['fy'+i],T2[1],kk);p['fz'+i]=mix(p['fz'+i],T2[2],kk);p['fn'+i]=mix(p['fn'+i],.9,kk);p['fd'+i]=p.dreh;}W.stelle(p);}return p;}
 
+// ---------- Tiger ----------
+// Der Tiger aus 1.0 (katze.js, katze-koepfe.js), Sorte Kaspischer Tiger: der Tiger, den Rom nach Köpfen bezahlt hat. Ohne Mähne, mit Streifen. Die Ebenen werden nach den Farben getrennt, die drawCat nacheinander setzt:
+// ferne Beine (weg), Schwanz, Rumpf mit Hals, nahes Hinterbein, nahes Vorderbein (beginnen mit dem Oberschenkelton), Kopf (über KATZE.HEADS abgefangen). Der Kopf wird zweimal abgenommen, zu und brüllend:
+// Knochen 3 trägt den geschlossenen, Knochen 4 den offenen (um 1000 nach vorn versetzt abgelegt, damit nichts doppelt wegfällt, und je Bild auf den Kopf zurückgeschoben). W.maul(an) schaltet um. Krallen sind draußen.
+function tiger(o={}){const KA=window.KATZE,D=KA.create(o.rasse||'caspian',o.saat??7),col=D.appearance.colors,S=o.fein||2,t=1.2,a=KA.actor(D,'stand'),SH=KA.shapeOf(D),sz=KA.szOf(D,SH),lw=SH.legW,bk=SH.bulk,hs=SH.headS;
+ const w=140*S,h=78*S,ox=74*S,oy=72*S,upN=KA.mix(col.base,col.light,(SH.legL||[.22])[0]);
+ // Ebenen: 0 Schwanz, 1 Rumpf und Hals, 2 nahes Hinterbein, 3 nahes Vorderbein, 4 Kopf zu, 5 Kopf offen (zweites Bild)
+ const zeichne=(over,nurKopf)=>{let ph=0,schw=0,kopf=0;const E=ebenen(6,w,h,(k,Z)=>{if(kopf){Z.ebene=nurKopf?5:4;return;}if(k!=='farbe'){if(k==='save'||k==='restore')return;Z.ebene=nurKopf?-1:Z.ebene;return;}const f=Z.farbe;
+   if(ph===0&&f===col.base)ph=1;else if(ph===1&&f===col.tuft)schw=1;else if(ph===1&&schw&&f!==col.tuft)ph=2;else if((ph===2||ph===3)&&f===upN)ph++;Z.ebene=nurKopf?-1:ph===0?-1:ph===1?0:ph===2?1:ph===3?2:3;});E.Z.ebene=-1;
+  const alt=KA.HEADS.tiger;KA.HEADS.tiger=(...q)=>{kopf=1;try{alt(...q);}finally{kopf=0;E.Z.ebene=-1;}};a.over=over;let R;try{R=KA.draw(E.c,a,ox,oy,S/sz,1,{noShadow:true,time:t,px:sz/S});}finally{KA.HEADS.tiger=alt;a.over=null;}return {E,R};};
+ const {E,R}=zeichne({claws:1,ear:-.2}),E2=zeichne({claws:1,mouth:1,lip:1,tongue:.4,ear:-.9},true).E,K=(o.gr||1)*sz*90/81,L=R.legs,vj=L[3],hj=L[2];
+ const co=Math.cos(R.he)*hs,si=Math.sin(R.he)*hs,HX=R.hcx,HY=Math.min(R.hcy,-.25-6*hs),kp=(x,y)=>[HX+co*x+si*y,HY-si*x+co*y],hl=(X,Y)=>{const x=X-HX,y=Y-HY;return [(co*x-si*y)/hs/hs,(si*x+co*y)/hs/hs];},tip=5.6+7*SH.snout,SB=6.8*bk;
+ const J={rumpf:[(R.hx+R.sx)/2,(R.hy+R.sy)/2,0],huef:[R.hx,R.hy,0],hals:[R.nbx,R.nby,0],kopf:[...kp(-2,1),0],kiefer:[...kp(5,3),0],rute:[R.hx-8,R.hy-2,0],maul:[...kp(tip-1,2.2),0],auge:[...kp(4.4,-3.4),4.6*hs],nacken:[...kp(-5,-5),0]};J.rute2=[J.rute[0]-16,J.rute[1]+18,0];
+ for(const [b,l,s] of [['vl',vj,-SB],['vr',vj,SB],['hl',hj,-SB],['hr',hj,SB]]){J[b+'j']=[l.jx,l.jy,s];J[b+'k']=[l.kx,l.ky,s];J[b+'w']=[l.fx,l.fy,s];J[b+'p']=[l.front?l.px:l.tx,0,s];}
+ const xm=J.rumpf[0],hx=R.hx,sx=R.sx,h0=R.nbx,h1=R.hcx,dicke=bahn([[-80,{d:5}],[hx-9,{d:6.8}],[hx,{d:9*bk}],[(hx+sx)/2,{d:8.6*bk}],[sx-3,{d:9.6*bk}],[sx+5,{d:8.8*bk}],[h0+4,{d:7.6}],[h1-4,{d:7.6*hs}],[90,{d:7}]]),kd=bahn([[-20,{d:6}],[-7,{d:7}],[-2,{d:8.2}],[3,{d:7.6}],[6.5,{d:5.4}],[9,{d:4}],[tip-1,{d:3.2}],[tip+1,{d:2.5}],[30,{d:2.2}]]);
+ const W=tier({J,K,xm,o:{kieferRuhe:0,kieferWeit:0,...o},art:'tiger',punkte:dazu=>{
+  const T=(B,i,q,wer,vor=0)=>tiefe(B.bild(i),S,ox,oy,q,(x,y,mz,z,nx,ny,nz,c)=>{for(const s of [1,-1]){const [a2,b,w2]=wer(x,y,s);dazu(a2,b,w2,x+vor,y,s*(mz+z),nx,ny,s*nz,c);if(mz>1&&z>.4)dazu(a2,b,w2,x+vor,y,s*(mz-z),nx,ny,-s*nz,c);}});
+  T(E,1,{hd:(x,y,q)=>Math.min(dicke(x).d,q*1.05),pw:2.2,kappe:[6,2]},x=>x<h0-7?[0,1,GERADE(xm-12,xm+12)(x)]:x<(h0+h1)/2?[1,2,sm((x-h0+7)/((h1-h0)*.5+7))]:[2,3,sm((x-(h0+h1)/2)/((h1-h0)*.7))*.8]);
+  T(E,0,{art:'zeile',hd:(x,y,q)=>Math.min(q,2.3*SH.tailW),pw:2},x=>[17,18,sm((J.rute[0]-4-x)/26)]);
+  for(const [B,i,vor] of [[E,4,0],[E2,5,1000]])T(B,i,{hd:(x,y)=>kd(hl(x,y)[0]).d*hs,pw:2.4,kappe:[2.4,1.6]},()=>vor?[4,4,0]:[3,3,0],vor);
+  const bein=(i,l,v,koerper,dick)=>T(E,i,{art:'zeile',hd:(x,y,q)=>Math.min(q*.86,dick(y)),pw:2.2,mitte:()=>SB},(x,y,s)=>{const n=NR[v+(s<0?'l':'r')+'o'];if(y<l.jy+7)return [n,koerper,sm((l.jy+7-y)/12)];if(y<(l.ky+l.fy)/2)return [n,n+1,sm((y-l.ky+3)/6)];return [n+1,n+2,sm((y-l.fy+2)/4)];});
+  bein(2,hj,'h',0,y=>y<hj.ky?7.2*lw:y<hj.fy?4.6*lw:3.6*lw);bein(3,vj,'v',1,y=>y<vj.ky?6.4*lw:4.2*lw);}});
+ const st=W.stelle,VZ=[1,0,0,0,1,0,0,0,1,0,0,-1000*K];W.stelle=p=>{st(p);W.M[4]=mal(W.M[3],VZ);W.jetzt.herz=pkt(W.M[1],0,-(R.sy+1)*K,(R.sx-1-xm)*K);return W;};W.offen=false;const ZU=new Set([4]),AUF=new Set([3]);W.maul=an=>{W.offen=!!an;return W;};W.kopfOhne=()=>W.offen?AUF:ZU;
+ const m0=W.malen;W.malen=(P,o2)=>{const q=W.kopfOhne();return m0(P,{...o2,ohne:o2.ohne?new Set([...o2.ohne,...q]):q});};const s0=W.schatten;W.schatten=(f,L2,aus)=>s0(f,L2,aus?new Set([...aus,...W.kopfOhne()]):W.kopfOhne());
+ W.stelle(W.ruhe());W.D=D;return W;}
+
 // ---------- Auerochse und andere Rinder ----------
 function rind(o={}){const ST=window.STIER,D=ST.create(o.rasse||'aurochs',o.saat??3,'bull'),col=D.appearance.colors,S=o.fein||2.5,t=1;const a=ST.actor(D);a.th=0;const kopfArt=o.rasse||'aurochs';
  const w=150*S,h=96*S,ox=52*S,oy=88*S,m=ST.mix,schwanz=m(col.base,col.shade,.4),BF=new Set([m(col.base,col.light,.3),m(col.base,col.light,.42),m(col.base,col.light,.55),col.hoof,m(col.hoof,'#000000',.5)]);
@@ -142,6 +168,8 @@ let JETZT=null;const BUS=new WeakMap(),TON=new Proxy({},{get(_,k){const {A,z,t}=
 let WD=null,RD=null;const wolfLaut=art=>(A,z,t,v)=>{JETZT={A,z,t};if(!WD){WD=DOG.create('wolf',5);const a=window.AudioContext,b=window.webkitAudioContext;window.AudioContext=function(){return TON;};try{DOG.audio.ac();}finally{window.AudioContext=a;if(b)window.webkitAudioContext=b;}}DOG.audio.playFor(art,WD,v*3);},rindLaut=art=>(A,z,t,v)=>{JETZT={A,z,t};const S=STIER.audio;RD??=STIER.create('aurochs',3,'bull');S.play(art,S.pitchOf(RD),v*3,{a:TON,sp:S.profileOf(RD)});};
 // Bär (baer-sound.js): eigener Ausgang, weil er seine Verteilung unter demselben Namen ablegt wie der Hund
 let BD=null;const TONB=new Proxy({},{get(_,k){return k==='_bus'?BUS.get(JETZT.z)?._baer:TON[k];},set(_,k,v){if(k==='_bus'){const z=JETZT.z;BUS.set(z,{...BUS.get(z),_baer:v});}else TON[k]=v;return true;}}),baerLaut=art=>(A,z,t,v)=>{JETZT={A,z,t};const S=BAER.audio;BD??=BAER.create('atlas',5);S.useContext(TONB);S.vol=1;S.playFor(art,BD,v*3);};
-Object.assign(VG.EIGEN,{baerBruell:baerLaut('roar'),baerBrumm:baerLaut('grumble'),baerSchnaub:baerLaut('huff'),baerSchmerz:baerLaut('pain'),baerTod:baerLaut('death'),wolfKnurr:wolfLaut('growl'),wolfFauch:wolfLaut('snarl'),wolfBiss:wolfLaut('shake'),wolfTod:wolfLaut('death'),wolfJaul:wolfLaut('yelp'),stierBruell:rindLaut('bellow'),stierSchnaub:rindLaut('snort'),stierScharr:rindLaut('paw')});
-window.VGTIER={wolf,rind,baer,aufrecht,lauf,spur,halte,GANG,NR,KN,LADEN:['../hund.js','../hund-sound.js','../stier.js','../stier-koepfe.js','../stier-sound.js','vorgeschichte-tier.js'],LADEN_BAER:['../baer.js','../baer-koepfe.js','../baer-sound.js']};
+// Tiger (katze-sound.js): eigener Ausgang wie beim Bären
+let KD=null;const TONK=new Proxy({},{get(_,k){return k==='_kbus'?BUS.get(JETZT.z)?._katze:TON[k];},set(_,k,v){if(k==='_kbus'){const z=JETZT.z;BUS.set(z,{...BUS.get(z),_katze:v});}else TON[k]=v;return true;}}),tigerLaut=art=>(A,z,t,v)=>{JETZT={A,z,t};KD??=KATZE.create('caspian',7);KATZE.audio.playFor(art,KD,v*3,TONK);};
+Object.assign(VG.EIGEN,{tigerBruell:tigerLaut('roar'),tigerFauch:tigerLaut('snarl'),tigerKnurr:tigerLaut('growl'),tigerZisch:tigerLaut('hiss'),tigerSchmerz:tigerLaut('pain'),tigerTod:tigerLaut('death'),tigerPrust:tigerLaut('chuff'),baerBruell:baerLaut('roar'),baerBrumm:baerLaut('grumble'),baerSchnaub:baerLaut('huff'),baerSchmerz:baerLaut('pain'),baerTod:baerLaut('death'),wolfKnurr:wolfLaut('growl'),wolfFauch:wolfLaut('snarl'),wolfBiss:wolfLaut('shake'),wolfTod:wolfLaut('death'),wolfJaul:wolfLaut('yelp'),stierBruell:rindLaut('bellow'),stierSchnaub:rindLaut('snort'),stierScharr:rindLaut('paw')});
+window.VGTIER={wolf,rind,baer,tiger,LADEN_TIGER:['../katze.js','../katze-koepfe.js','../katze-sound.js'],aufrecht,lauf,spur,halte,GANG,NR,KN,LADEN:['../hund.js','../hund-sound.js','../stier.js','../stier-koepfe.js','../stier-sound.js','vorgeschichte-tier.js'],LADEN_BAER:['../baer.js','../baer-koepfe.js','../baer-sound.js']};
 })();
