@@ -82,10 +82,11 @@ function ankommen(z,t){var R=gr(z);
 // ── Frage (parks.js kurz): Züge und Bewohner, nur Namen und Gesundheit ──
 function kurzE(e){var g=e.r&&e.r.g||{},s=g.stats||{},w=0;for(var k in s)if(typeof s[k]==='number'&&isFinite(s[k]))w+=s[k];      // N18c4: Summe der Werte, damit die Oberfläche den Stärksten vorauswählt
  return{id:e.id,name:String(g.name||'?').slice(0,60),hp:e.r&&e.r.hp!=null?e.r.hp:100,ruht:e.r&&e.r.ruht|0,werte:{sum:Math.round(w)}}}
-function kurz(z){var R=z.prk&&z.prk.gr;if(AUS)return{aus:true};var r={maxt:MAXT,maxz:MAXZ,zug:[],bei:{},meld:R?R.meld:'',letzt:R&&R.letzt||null,frei:[]};
+// KH2: Ungeprüfte zählen bei der Vorauswahl nicht, sonst verriete der Vorschlag den Stärksten
+function kurz(z){var R=z.prk&&z.prk.gr,ASx=root.AT3ASSESS,kE=function(e){var x=kurzE(e);if(ASx&&ASx.unbekannt(z,e.id))x.werte={sum:0};return x};if(AUS)return{aus:true};var r={maxt:MAXT,maxz:MAXZ,zug:[],bei:{},meld:R?R.meld:'',letzt:R&&R.letzt||null,frei:[]};
  if(z.gla&&z.per){var P=PERS();for(var i=0;i<z.per.p.length;i++){var id=z.per.p[i].id;if(frei0(z,id))r.frei.push(id)}}
- if(!R)return r;R.zug.forEach(function(t){r.zug.push({nr:t.nr,von:t.von,nach:t.nach,ab:t.ab,an:t.an,ri:t.ri,L:t.L.map(kurzE)})});
- for(var k in R.bei)r.bei[k]=R.bei[k].map(kurzE);return r}
+ if(!R)return r;R.zug.forEach(function(t){r.zug.push({nr:t.nr,von:t.von,nach:t.nach,ab:t.ab,an:t.an,ri:t.ri,L:t.L.map(kE)})});
+ for(var k in R.bei)r.bei[k]=R.bei[k].map(kE);return r}
 // Bewohner eines Parks (für N18c2b/N18c4), Datensätze wie z.gla.per
 function bei(z,i){var R=z.prk&&z.prk.gr;return R&&R.bei[i]?R.bei[i]:[]}
 function pName(p){return !p?'':p.name||(p.id===0?'your first arena':'the arena of '+(p.ort||'nowhere'))}      // wie parks-ui.js parkName

@@ -102,6 +102,7 @@ KA.fenster=function(auftrag,opt){
  if(!D)return Promise.reject(new Error('Kampffenster braucht einen Browser'));
  if(KA.offen)return Promise.reject(new Error('Es läuft schon ein Kampf'));
  if(!auftrag||!auftrag.id||(!auftrag.spec&&!auftrag.modus))return Promise.reject(new Error('Kampffenster ohne gültigen Auftrag'));
+ if(!auftrag.wieder){var GP=G.AT3SPIEL&&G.AT3SPIEL.glad&&G.AT3SPIEL.glad.per||{},UB=[];for(var pi in GP)if(GP[pi]&&GP[pi].u&&GP[pi].gid)UB.push([GP[pi].gid,GP[pi].name]);if(UB.length)auftrag=Object.assign({},auftrag,{unb:UB});}      // KH2: Ungeprüfte zeigen auch im Kampffenster keine Werte
  return gemerkt('fenster',auftrag,new Promise(function(ok,nein){
   var huelle=D.createElement('div'),rahmen=D.createElement('iframe'),zu=false,laeuft=false;
   huelle.id='at3Kampffenster';huelle.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#120c09';

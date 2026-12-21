@@ -53,8 +53,8 @@
  "badge": {"dwarf": "▼ DWARFISM", "giant": "▲ GIGANTISM", "sumo": "● SUMO"},
  "karte": {
   "jahre": "{a} years", "kw": "Combat value", "talent": "Talent", "eigenschaften": "Traits", "nichts": "Nothing remarkable",
-  "verdeckt": "What he can really do only shows after the purchase.", "waffe": "Weapon", "preis": "Price {p} gold · you have {g}", "kaufen": "BUY – {p} GOLD",
-  "gekauft": "BOUGHT – {n}", "weiter": "CONTINUE", "verkauft": "Sold", "laedt": "The trader is polishing his goods…", "kopf": "TODAY'S GOODS – {n}/{m} STILL AVAILABLE"
+  "verdeckt": "What he can really do only shows at the Assessment Center. After you have paid.", "waffe": "Weapon", "preis": "Price {p} gold · you have {g}", "kaufen": "BUY – {p} GOLD",
+  "gekauft": "BOUGHT – {n}", "geprueft": "He is off to the Assessment Center. Give it an hour, then tap him in the ludus.", "weiter": "CONTINUE", "verkauft": "Sold", "laedt": "The trader is polishing his goods…", "kopf": "TODAY'S GOODS – {n}/{m} STILL AVAILABLE"
  },
  "haendler": {
   "name": "Gaius the Trader",

@@ -82,7 +82,7 @@ function imBett(z,pid){return AUS||!z.kh||!z.kh.b?-1:z.kh.b.indexOf(+pid)}
 function meld(z,m){if(AUS||!m)return m;var L=patienten(z);L.forEach(function(p){var e=m.per[p.pid];if(e)e.bett={nr:p.bett,guete:p.guete,tage:p.tage,grund:p.grund,ruhe:p.ruhe}});m.kh={n:etagen(z),da:L.length};return m}
 
 // ── Fingerabdruck und Spielstand ──
-function leer(H){return !(H.b&&H.b.length)&&!(H.n>1)&&!(H.e&&H.e.length)&&!Object.keys(H.u||{}).length}
+function leer(H){return !(H.b&&H.b.length)&&!(H.n>1)&&!(H.e&&H.e.length)&&!Object.keys(H.u||{}).length&&!(H.g&&H.g.length)}      // g: geprüft, für den Tagesbericht (assessment.js)
 function abdruck(H,f){if(leer(H))return;f(-7710);f(H.n|0);(H.b||[]).forEach(f);(H.e||[]).forEach(function(e){f(-7711);f(e.t|0);f(e.d|0);(e.p||[]).forEach(function(p){f(p|0)})});
  Object.keys(H.u||{}).sort(function(x,y){return x-y}).forEach(function(id){f(-7712);f(id|0);f(Array.isArray(H.u[id])?H.u[id].length+1:1)})}
 function stand(H){return leer(H)?undefined:JSON.parse(JSON.stringify(H))}

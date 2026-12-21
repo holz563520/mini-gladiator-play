@@ -10,7 +10,7 @@
 // wieder her und startet den Kampf über denselben Knopf (fight() aus 1.0: Prämie, Gelübde, Gunst, Anführer, Kampfbericht). Gegner bekommen ihre Herkunft aus
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='2763c2fb';
+var BUILD='d8507240';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -83,7 +83,7 @@ var BUILD='2763c2fb';
   // G9d4d: Gesprochenes ebenfalls mit englischen Begriffen (Moderator-Sätze mit Verletzungen, Körperteilen aus 1.0-Daten)
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;Promise.all([loewe(d.auftrag),d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const geholt={},hole=src=>geholt[src]||(geholt[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'.js?v='+V;s.onload=ok;s.onerror=()=>no(Error(src+' fehlt'));document.head.appendChild(s);}));
@@ -107,6 +107,17 @@ var BUILD='2763c2fb';
   const d=document.createElement('div');d.id='kfWiederEnde';d.innerHTML='<div><b>'+(gleich?'That is how it went.':'That is not how it went.')+'</b><p>'+(gleich?'It went exactly like that the first time. Nobody learned anything.':'They rebuilt the arena since. You’ll have to take his word for it.')+
    '</p><small>Nothing was paid, nobody was hurt. Again.</small><button type="button" id="kfGrab">Back to the grave ▸</button></div>';document.body.appendChild(d);
   document.getElementById('kfGrab').onclick=()=>{if(gesendet)return;gesendet=true;melde({art:'ergebnis',ergebnis:{auftrag:a.id,wieder:1,gleich,sieger:o.winner,zeit:o.time,tot}});};}
+
+ // ---------- KH2 (MEDICUS_FAHRPLAN.md): a.unb = [[Kennung, Name] …] der eigenen Leute mit Fragezeichen. Ihr Talent-Abzeichen, Kampfwert und Gelerntes zeigen „?“, die Summe der Gruppe
+ // ebenso, ihr Profil bleibt zu. Nur Anzeige (Stilregeln, ein Beobachter nur für den Kampfverlauf der Abrechnung); 1.0 rechnet mit den echten Werten. Ohne Ungeprüfte passiert nichts.
+ function unbekannt(a){const L=a&&Array.isArray(a.unb)?a.unb:[];if(!L.length)return;const q=s=>JSON.stringify(String(s)),fr='{font-size:0!important}',nach='::after{content:"?";font-size:12px}',css=[];
+  for(const [id] of L){css.push('.tal-b[data-tal='+q(id)+']{display:none!important}');
+   for(const s of ['[data-drag='+q(id)+'] .a-kw','.a-chip[data-drag='+q(id)+']>b','.a-learn:has([data-tal='+q(id)+']) li b'])css.push(s+fr,s+nach);css.push('.a-learn:has([data-tal='+q(id)+']) li small{display:none}');}
+  css.push('.a-sum>span:nth-child(2) b'+fr,'.a-sum>span:nth-child(2) b'+nach,'.a-mine>span:not(.a-f){display:none}','.a-offer .a-meta:first-of-type>span:nth-child(2)'+fr,'.a-offer .a-meta:first-of-type>span:nth-child(2) b{font-size:12px}');
+  const st=document.createElement('style');st.id='kfUnbekannt';st.textContent=css.join('\n');document.head.appendChild(st);
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-action]'),x=t&&t.dataset.action||'';if(L.some(([id])=>x.endsWith(':'+id)&&/^(detail|attributes|loadout|inspect):/.test(x))||/^nav:(gladiators|attributes|scout|team|benchmark)$/.test(x)){e.preventDefault();e.stopImmediatePropagation();hinweis('Not assessed yet. The doctor keeps that file in a jar.');}},true);
+  const auf=()=>document.getElementById('auf'),putze=()=>{const r=auf();if(!r)return;for(const el of r.querySelectorAll('.a-ticker .a-o'))for(const [,n] of L)if(el.textContent.includes(n+' ('))for(const k of el.childNodes)if(k.nodeType===3)k.nodeValue=k.nodeValue.replace(/\(\d+\)/,'(?)');};
+  if(a.modus==='kampf')new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.querySelector&&n.querySelector('.a-ticker'))))putze();}).observe(document.body,{childList:true,subtree:true});}
 
  // ---------- Kampf genau wie arena-ui.js fight() (Kampfansicht des Spiels) ----------
  function starte(a){

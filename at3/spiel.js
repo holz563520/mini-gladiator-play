@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='2763c2fb', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='d8507240', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1084,7 +1084,9 @@ function sb8Hinweis(){if(SB8.an||PT_AUS||KB_AUS||!GLAD||!GLAD.bauhuette||!GLAD.p
  $('weltInfo').innerHTML=esc(t('sb8.hinweis'))+'<br><button class="knopf klein" id="sb8Knopf">'+esc(t('sb8.knopf'))+'</button>';
  $('sb8Knopf').onclick=function(){if(KARTE)KARTE.geh(x,y,0);ptOeffnen()}}
 function ptOeffnen(){ptLaden().then(function(P){P.oeffnen()},function(e){console.warn('Plan Table:',e);$('karte').textContent='The Plan Table is buried under drawings. Try again in a moment.'})}
-function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
+var ASS_L=null;      // KH2: Assessment Center (assessment.js), sobald es Gladiatoren gibt; prüft nur bei einer Meldung. Notausschalter ?kh2=0, ?kh=0
+function assessNeu(){if(!GLAD||/[?&](kh|kh2)=0\b/.test(location.search))return;if(window.AT3ASSESS){if(window.AT3ASSESS.neu)window.AT3ASSESS.neu(GLAD)}else if(!ASS_L)ASS_L=skript('assessment.js','AT3ASSESS').then(assessNeu,function(e){console.warn('KH2:',e)})}
+function beiGladiatoren(d){GLAD=d.meld||null;window.AT3SPIEL.glad=GLAD;assessNeu();if(window.AT3RUESTUI){window.AT3RUESTUI.neu(GLAD&&GLAD.rue,KERN,KARTE);if(!$('warenLeiste').hidden)warenZeigen()}      // B6: Waffen und Rüstung
  angMeld();hzMeld();faMeld();tuMeld();fwMeld();      // B19      // N18c4      // N18c5      // N10c2b1      // N10b2
  var AR=GLAD&&GLAD.arena;if(KARTE)festAlle(GLAD&&GLAD.platz?[{art:'markt-stand',x:GLAD.markt[0],y:GLAD.markt[1]}].concat(AR&&AR.platz?(AR.gross?anlageFest(AR.anlage):[{art:'arena-sand',x:AR.x,y:AR.y}]):[]).concat(GLAD.medicus?[{art:'medicus',x:GLAD.medicus[0],y:GLAD.medicus[1]}]:[]).concat(zwFest())
   .concat(AR&&AR.leichen?AR.leichen.map(function(l){return{art:'leiche',x:l.x,y:l.y,info:l}}):[]):[]);lb6Melden();      // G9d2: feste Arena; G9d3: Leichen einen Spieltag
@@ -1563,14 +1565,15 @@ function kartenHolen(){var G2=GLAD;if(!G2||!G2.lot||!G2.lot.length)return;var ke
   function(e){if(MK.laedt===key){MK.laedt='';MK.tag=-1}console.warn('Kandidatenkarte:',e)})}
 function aufdecken(m){var k=MK.kauf&&MK.karten&&MK.karten[MK.kauf.i];sprich(HANDEL?zieh('sold'):'');if(!k||!HANDEL){MK.kauf=null;return}
  var L=HANDEL.haendler.reveal[k.stufe]||HANDEL.haendler.reveal[5],z=L[Math.floor(Math.random()*L.length)].split('{N}').join(k.name.split(' ')[0]),o=k.odds?oddsText(k.odds):null;
- MK.rev={i:MK.kauf.i,k:k,c:MK.kauf.c,quote:z,o:o,fort:o?HANDEL.odds.human[o.band][Math.floor(Math.random()*HANDEL.odds.human[o.band].length)]:''};MK.kauf=null;sprich(z)}
+ var zu=!!(m&&GLAD&&GLAD.per&&GLAD.per[m.id]&&GLAD.per[m.id].u);if(zu){z=zieh('sold');o=null}      // KH2: erst das Assessment Center deckt auf, auch die Seltenheit
+ MK.rev={zu:zu,i:MK.kauf.i,k:k,c:MK.kauf.c,quote:z,o:o,fort:o?HANDEL.odds.human[o.band][Math.floor(Math.random()*HANDEL.odds.human[o.band].length)]:''};MK.kauf=null;sprich(z)}
 function marktKarte(still,neuBild){var G2=GLAD,e=$('karte'),info=OBJTXT['markt-stand.info']||'';window.AT3SPIEL.angetippt='markt';if(!G2){e.textContent=t('markt.zu');return}
  kartenHolen();if(!HANDEL){if(!still)handel().then(function(){if(window.AT3SPIEL.angetippt==='markt')marktKarte(true)},function(){});}
  var K=HANDEL&&HANDEL.karte,H=HANDEL&&HANDEL.haendler,rv=MK.rev,h,lot=G2.lot||[],n=lot.filter(Boolean).length;
  if(rv&&K){if(still&&!neuBild&&e.querySelector('.mk-rev'))return;MK.zeige=rv.i;var k=rv.k;
   h='<div class="mk-karte mk-rev"><b>'+esc(K.gekauft.replace('{n}',k.name.toUpperCase()))+'</b><p class="mk-quote"><b>'+esc(H.name)+':</b> “'+esc(rv.quote)+'”</p>'+
    (rv.o?'<div class="mk-odds mk-b'+rv.o.band+'"><b>'+esc(HANDEL.odds.kopf.replace('{name}',rv.o.name).replace('{t}',k.talent).replace('{n}',rv.o.ein))+'</b><br><span class="leise">'+esc(HANDEL.odds.besser.replace('{p}',rv.o.besser))+'</span><br><i>'+esc(HANDEL.odds.fortuna)+': “'+esc(rv.fort)+'”</i></div>':'')+
-   kopfHtml(k,rv.c,true)+'<p class="mk-traits">'+([].concat(k.traits.map(function(x){return '<span>'+esc(hw(x))+'</span>'}),k.plus.map(function(x){return '<span class="gut">＋ '+esc(analyseText(x))+'</span>'}),k.minus.map(function(x){return '<span class="schlecht">− '+esc(analyseText(x))+'</span>'})).join('')||'<span>'+esc(K.nichts)+'</span>')+'</p>'+
+   (rv.zu?kopfHtml(k,rv.c,false)+'<p class="mk-traits"><span>'+esc(K.eigenschaften)+': ?</span></p><p class="leise">'+esc(K.geprueft)+'</p>':kopfHtml(k,rv.c,true)+'<p class="mk-traits">'+([].concat(k.traits.map(function(x){return '<span>'+esc(hw(x))+'</span>'}),k.plus.map(function(x){return '<span class="gut">＋ '+esc(analyseText(x))+'</span>'}),k.minus.map(function(x){return '<span class="schlecht">− '+esc(analyseText(x))+'</span>'})).join('')||'<span>'+esc(K.nichts)+'</span>')+'</p>')+
    '<button class="knopf klein" data-weiter="1">'+esc(K.weiter)+'</button></div>';
   e.innerHTML=h;zeichneBild(e);e.querySelector('[data-weiter]').onclick=function(){MK.rev=null;MK.quote=n?'':zieh('empty');if(MK.quote)sprich(MK.quote);marktKarte(true,true)};return}
  h='<b>'+esc(t('markt.titel'))+'</b> <span class="leise">'+esc(t('markt.kopf',{p:G2.preis,g:G2.gold,tag:G2.heute+1}))+'</span>'+(info&&!still?'<br><span class="leise">'+esc(info)+'</span>':'');
@@ -1772,6 +1775,7 @@ window.AT3SPIEL={sprich:sprich,stimme:stimmeAn,uhrHalt:function(an){if(!KERN||!K
  fp:function(){return fpAn},      // K0: Prüfhaken Medicus
  masterVorschlag:function(){return mpkVorschlag()},masterHolen:function(){mpkHolen()},      // N12d2c1: Anschlussstelle nächste Stufe für N12f/N12e3, Prüfhaken
  arena:function(m){arenaFenster(m)},arenaFrage:function(){arenaFrage()},      // G9d3: Prüfhaken
+ kandidat:{laden:handel,texte:function(){return HANDEL},kopf:kopfHtml,wort:hw,analyse:analyseText,odds:oddsText},      // KH2: Kandidatenkarte aus G9c2 für die Ergebniskarte
  ludus4:{markt:function(){marktKarte()},medicus:function(){medicusKarte()},mission:function(a){return l4Mission(a)},missionLage:function(){return l4Lage()}},      // SL2: Missionstafel am Tor (ludus/missionen.js)
       // SF8: Spielfeld 4.0 öffnet Sklavenmarkt und Medicus (ludus/tippen.js)
  tempo:function(){return KERN&&KERN.zustand?KERN.zustand.tempo:null},fpUmschalten:fpUmschalten,karte:function(){return KARTE},spielstand:function(){return SPIELSTAND},wahl:function(){return WAHL},stimme:function(){return STIMME},kern:function(){return KERN},mess:mess,budgetListe:budgetListe,messText:messText,geladen:function(){return geladen},gezeichnet:function(){return gezeichnet},angetippt:null};

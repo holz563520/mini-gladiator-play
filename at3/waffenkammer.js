@@ -105,10 +105,12 @@ function auswahlIds(z,w){var W=WAF(),St=STD();w=w||{};if(!z.wk||!SAMMEL[w.art])r
  return E.filter(weg).map(function(s){return s.id})}
 function auswahl(z,w){var W=WAF(),I=auswahlIds(z,w),g=0;I.forEach(function(id){g+=schaetze(W.stueck(z,id))});return{ids:I,n:I.length,gold:g}}
 // ── WK4: Wem darf ich es geben? Nur wer es tragen kann (Klassenregeln wie die Automatik); weg = unterwegs oder gleich im Kampf; hat = was er an diesem Platz trägt ──
+// KH2: Wer dafür noch Fragezeichen hat, steht mit „?“ da und zählt beim Sortieren nicht mit
+function unbek(z,pid,s){var A=root.AT3ASSESS||(typeof module!=='undefined'&&module.exports?require('./assessment.js'):null);return !!(A&&s.kind==='weapon'&&!A.bekannt(pid,'weapons:'+s.def,z))}
 function leute(z,id){var W=WAF(),s=z.wk&&W.stueck(z,id),a=z.gla,L=[];if(!s||!a)return null;var lg=lage(z),pl=W.platzVon(s);
  for(var pid in a.per){var g=a.per[pid]&&a.per[pid].g;if(!g||g.dead||!W.passt(g,s))continue;var T=z.wk.trag[pid],h=T&&T[pl]&&W.stueck(z,T[pl]);
-  L.push({pid:+pid,name:String(g.name||''),rolle:g.role||'Soldat',k:s.kind==='weapon'?Math.round(Math.max(0,Math.min(100,g.caps&&g.caps.weapons&&+g.caps.weapons[s.def]||0))):null,weg:W.gesperrt(z,pid)?1:0,hat:h?kurz(z,h,lg):null,er:h&&h.id===id?1:0})}
- L.sort(function(x,y){return x.weg-y.weg||(y.k||0)-(x.k||0)||x.pid-y.pid});return{id:id,ruhe:W.ruht(z,id)?1:0,leute:L}}
+  L.push({pid:+pid,name:String(g.name||''),rolle:g.role||'Soldat',k:unbek(z,pid,s)?'?':s.kind==='weapon'?Math.round(Math.max(0,Math.min(100,g.caps&&g.caps.weapons&&+g.caps.weapons[s.def]||0))):null,weg:W.gesperrt(z,pid)?1:0,hat:h?kurz(z,h,lg):null,er:h&&h.id===id?1:0})}
+ L.sort(function(x,y){return x.weg-y.weg||(+y.k||0)-(+x.k||0)||x.pid-y.pid});return{id:id,ruhe:W.ruht(z,id)?1:0,leute:L}}
 // WK4: Markierte Stücke nachzählen. ids = markiert, an = davon bewusst auch vom Mann genommen. Zurück: n und gold nur der Stücke, die wirklich gehen;
 // fort = gibt es nicht mehr, vergeben = trägt inzwischen jemand (nicht bewusst markiert), weg = Träger ist nicht zu Hause
 function summe(z,w){var W=WAF(),R={n:0,gold:0,fort:[],vergeben:[],weg:[]},an={},da={};if(!z.wk||!w||!Array.isArray(w.ids))return R;var T=W.traeger(z);(Array.isArray(w.an)?w.an:[]).forEach(function(id){an[id]=1});

@@ -33,6 +33,9 @@
   "The ludus is empty. The rats have elected a lanista."
  ],
  "teil.tote": "The fallen",
+ "teil.assess": "Assessment Center",
+ "assess": ["is assessed. The question marks are gone, and so is one eyebrow.", "passed all eight stations. The coffin is asking for him.", "has been measured. The doctor calls it a result.", "came out of the Assessment Center on his own feet. That is a pass."],
+ "assess.wert": ["was measured again. Something in there has moved.", "had one value checked. The doctor looked surprised, then guilty."],
  "teil.lern": "Lessons learned",
  "teil.kampf": "Practice bouts",
  "teil.panne": "Mishap of the day",

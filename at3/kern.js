@@ -64,6 +64,7 @@ var STD_ARTEN={standHin:1,standZurueck:1};
 function TOF(){if(root.AT3TOTENFANS)return root.AT3TOTENFANS;if(typeof module!=='undefined'&&module.exports)return require('./totenfans.js');if(typeof root.importScripts==='function'){try{root.importScripts('totenfans.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3TOTENFANS||null}      // TH8: Fans und Opfergeld der Toten (im Totenbuch z.tb)
 var TOF_ARTEN={totenSchale:1};
 var KRH_V=false;function KRH(){if(root.AT3KH)return root.AT3KH;if(typeof module!=='undefined'&&module.exports)return require('./krankenhaus.js');if(!KRH_V&&typeof root.importScripts==='function'){KRH_V=true;try{root.importScripts('krankenhaus.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3KH||null}      // KH0: Betten im Krankenhaus (z.kh)
+var ASS_V=false;function ASS(){if(root.AT3ASSESS)return root.AT3ASSESS;if(typeof module!=='undefined'&&module.exports)return require('./assessment.js');if(!ASS_V&&typeof root.importScripts==='function'){ASS_V=true;try{root.importScripts('assessment.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3ASSESS||null}      // KH2: Fragezeichen (z.kh.u), entsteht erst mit dem ersten Kauf
 var KPF_V=false;function KPF(){if(root.AT3KOEPFE)return root.AT3KOEPFE;if(typeof module!=='undefined'&&module.exports)return require('./koepfe.js');if(!KPF_V&&typeof root.importScripts==='function'){KPF_V=true;try{root.importScripts('koepfe.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3KOEPFE||null}      // MV13a: Köpfe aus der Arena (z.kpf), entstehen mit den Gladiatoren
 var KPF_ARTEN={kopfVerkauf:1};
 function MGR(){if(root.AT3MARKTGEREDE)return root.AT3MARKTGEREDE;if(typeof module!=='undefined'&&module.exports)return require('./marktgerede.js');if(typeof root.importScripts==='function'){try{root.importScripts('marktgerede.js'+((root.location&&root.location.search)||''))}catch(e){}}return root.AT3MARKTGEREDE||null}      // MV8: Bestellungen und Ruf (z.mg)
@@ -77,7 +78,7 @@ var TBF_ARTEN={totenFreiwilliger:1};      // TH6: der Freiwillige aus dem Intro 
 function GLA(){return root.AT3GLAD||(typeof module!=='undefined'&&module.exports?require('./gladiatoren.js'):null)}
 function KET(){return root.AT3KETTEN||(typeof module!=='undefined'&&module.exports?require('./ketten.js'):null)}
 function LEU(){if(root.AT3LEUTE)return root.AT3LEUTE;if(typeof module!=='undefined'&&module.exports)return require('./stadtleute.js');if(typeof root.importScripts==='function'){root.importScripts('stadtleute.js'+(root.location&&root.location.search||''));return root.AT3LEUTE}return null}   // N9a: Kontakte der Stadtleute
-var WAR_ARTEN={waffeGib:1,waffeNimm:1,waffeFest:1,waffeRuhe:1,ruestStufe:1,ruestMarkt:1,apoRezept:1,apoWeg:1,apoArt:1,apoHebel:1,apoMarkt:1,einkauf:1,einkaufMarkt:1,wirtschaft:1,lieferung:1,personRolle:1,faust:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,glaRekrut:1,bmProbe:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaKlasse:1,glaTraining:1,glaMut:1,glaBehandle:1,angriff:1,angriffErgebnis:1,fremdKampf:1,fremdErgebnis:1,hatz:1,hatzErgebnis:1,fangErgebnis:1,hundVerkauf:1,wfFalle:1,bmErgebnis:1,wfAuto:1,wfVerkauf:1,fpJagd:1};      // T3d: Jagd in First Person (fpjagd.js über waren.js)      // T3a: Wildfang (wildfang.js über gladiatoren.js)      // N10c2b2b: Hunde verkaufen (hundfang.js)      // N10c2b2c: Hunde fangen (hundfang.js über gladiatoren.js)      // N10c2b1: Meute läuft hin (hatzzug.js)      // N10b2: Angriff (angriffzug.js über gladiatoren.js)      // N18c5a: fremdKampf, fremdErgebnis (fremdarena.js über gladiatoren.js)      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
+var WAR_ARTEN={waffeGib:1,waffeNimm:1,waffeFest:1,waffeRuhe:1,ruestStufe:1,ruestMarkt:1,apoRezept:1,apoWeg:1,apoArt:1,apoHebel:1,apoMarkt:1,einkauf:1,einkaufMarkt:1,wirtschaft:1,lieferung:1,personRolle:1,faust:1,ketten:1,gladiatoren:1,glaLot:1,glaKauf:1,glaRekrut:1,bmProbe:1,arenaTermin:1,arenaAbsage:1,arenaErgebnis:1,arenaSetzen:1,arenaHaus:1,glaHeil:1,glaKlasse:1,glaTraining:1,glaSorte:1,glaMut:1,glaBehandle:1,angriff:1,angriffErgebnis:1,fremdKampf:1,fremdErgebnis:1,hatz:1,hatzErgebnis:1,fangErgebnis:1,hundVerkauf:1,wfFalle:1,bmErgebnis:1,wfAuto:1,wfVerkauf:1,fpJagd:1};      // T3d: Jagd in First Person (fpjagd.js über waren.js)      // T3a: Wildfang (wildfang.js über gladiatoren.js)      // N10c2b2b: Hunde verkaufen (hundfang.js)      // N10c2b2c: Hunde fangen (hundfang.js über gladiatoren.js)      // N10c2b1: Meute läuft hin (hatzzug.js)      // N10b2: Angriff (angriffzug.js über gladiatoren.js)      // N18c5a: fremdKampf, fremdErgebnis (fremdarena.js über gladiatoren.js)      // G9d3: Heilung      // G9d2: Arena      // G9c1: gladiatoren, glaLot, glaKauf (gladiatoren.js über waren.js)
 // N11a1 Geländemodus: gelaendemodus.js (nur Weltkern), erst mit dem ersten Befehl gelAendern. Ohne ihn bleibt z.gel leer und der Fingerabdruck wie bisher.
 function GELM(){return root.AT3GELM||(typeof module!=='undefined'&&module.exports?require('./gelaendemodus.js'):null)}
 var GEL_ARTEN={gelAendern:1,gelAbbruch:1};   // N11a3: Abbruch geplanter Erdarbeit
@@ -159,7 +160,7 @@ function setze(z,seed,version){seed=seed>>>0;
  z.wv=null;                           // WK1: Marktstand für Waffen, erst mit der ersten Ware                          // WS2: Schmied, erst nach der Waffenkammer
  z.mr=null;                           // MV1: Reisende zum Markt am Ludus, erst mit der ersten Ware am Stand
  z.fu=null;                           // MV2: Fuhren, erst mit dem ersten Befehl fuhreLos
- z.kh=null;                           // KH0: Krankenhaus, erst mit den Gladiatoren
+ z.kh=null;                           // KH0, KH2, KH3: Krankenhaus und Assessment Center, erst bei Bedarf
  z.kpf=null;                          // MV13a: Köpfe, erst mit den Gladiatoren
  z.mg=null;                           // MV8: Bestellungen und Ruf, erst mit dem ersten Besucher
  z.fan=null;                          // MV6: Fans und Kleinkram, erst mit dem ersten Besucher
@@ -272,6 +273,7 @@ function schritt(z,holen){
  if(z.gla&&!z.tb&&TOB())TOB().start(z);             // TH0: einmal je Spielstand, übernimmt die alte Liste der Gefallenen
  if(z.gla&&KRH())KRH().schritt(z);                 // KH0: ein Vergleich je Tick, Betten nur bei einer Änderung der Gladiatoren und einmal je Spielstunde
  if(z.gla&&!z.kpf&&KPF())KPF().start(z);            // MV13a: einmal je Spielstand, übernimmt frühere Enthauptungen aus dem Totenbuch
+ if(z.kh&&z.kh.u&&z.tick%100===0&&ASS())ASS().schritt(z);      // KH2: nur, solange jemand Fragezeichen hat
  if(z.tb&&z.tb.t.length&&z.tick%100===0&&TOF())TOF().schritt(z);      // TH8: einmal je Spieltag Besucher und Opfergeld
  if(z.wk&&z.tick%500===0&&SMI())SMI().schritt(z);   // WS2: einmal je Spielstunde, Tagesware einmal je Spieltag
  if(z.wv&&z.tick%500===0&&MRM())MRM().schritt(z);   // MV1: einmal je Spielstunde, wer bricht zum Markt auf, wer ist wieder daheim
@@ -330,6 +332,7 @@ function abdruck(z){var h=0x811c9dc5,i;function f(v){h=Math.imul(h^(v&255),0x010
  if(z.fu&&FUH())FUH().abdruck(z.fu,f);      // MV2
  if(z.tb&&TOB())TOB().abdruck(z.tb,f);      // TH0
  if(z.kh&&KRH())KRH().abdruck(z.kh,f);      // KH0
+ if(z.kh&&ASS())ASS().abdruck(z.kh,f);      // KH2
  if(z.kpf&&KPF())KPF().abdruck(z.kpf,f);      // MV13a
  if(z.mg&&MGR())MGR().abdruck(z.mg,f);      // MV8
  if(z.fan&&SOU())SOU().abdruck(z.fan,f);      // MV6
@@ -389,6 +392,7 @@ function ausStand(d,version){
  if(d.fu&&d.gla)z.fu=FUH()?FUH().ausStand(d.fu):null;      // MV2: vor den Reisen wie MV1
  if(d.mg&&d.mr)z.mg=MGR()?MGR().ausStand(d.mg):null;      // MV8: unlesbar: beginnt leer
  if(d.kh&&d.gla)z.kh=KRH()?KRH().ausStand(d.kh):d.kh;      // KH0: ohne kh werden die Betten beim ersten Tick vergeben
+ if(z.kh&&ASS())z.kh=ASS().ausStand(z.kh);      // KH2: kaputte Fragezeichen fallen allein weg (dann gilt er als geprüft)
  if(d.fan)z.fan=SOU()?SOU().ausStand(d.fan):d.fan;      // MV6: unlesbar: beginnt leer
  if(d.ost&&d.gla)z.ost=OST()?OST().ausStand(d.ost):d.ost;      // MV7a: unlesbar beginnt neu (alle Rinder im Beastrium)
  if(d.tb&&d.gla&&d.tb.f)TOF();if(d.tb&&d.gla)z.tb=TOB()?TOB().ausStand(d.tb):d.tb;      // TH0: unlesbares Buch entsteht neu aus der alten Liste; ließ sich die Datei nicht laden, bleibt es unberührt

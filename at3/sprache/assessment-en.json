@@ -1,0 +1,49 @@
+{
+ "_info": "KH2 Assessment Center (MEDICUS_FAHRPLAN.md, at3/assessment.js). Vorschläge (Regel 11), schwarzer Humor wie 1.0.",
+ "titel": "THE ASSESSMENT CENTER · RESULTS",
+ "zeigen": "Results",
+ "zurueck": "Back to the man",
+ "laedt": "The doctor is looking for the file. It is under a jar.",
+ "fehler": "The file is gone. Something ate it. Try again.",
+ "zeile": {"alles": "Strength ? · Talent ? · Everything ?", "teil": "Assessed, mostly. One thing is new.", "fertig": "Assessed. Still the same number of limbs."},
+ "lage": {
+  "dran": ["{n} is at the Assessment Center. It takes an hour. For him it feels like more.", "{n} is being assessed. That noise is normal.", "{n} is being weighed, prodded and written down."],
+  "wartet": ["{n} is expected at the Assessment Center as soon as he is back.", "{n} has an appointment. He will be fetched.", "The doctor is waiting for {n}. He has already warmed up the hammer."],
+  "bett": ["{n} has to lie down first. The doctor assesses only what can stand.", "First the bed, then the Assessment Center. He asked for the other order."]
+ },
+ "blase": {
+  "einer": ["{n} is assessed. He may put his teeth back in.", "{n} passed. Everyone passes. Some on a stretcher.", "{n}: results are in. Condolences to follow."],
+  "viele": ["{n} men assessed. Same number as went in. We counted twice.", "{n} results are in. Somebody left a shoe."]
+ },
+ "stationZu": "Not measured yet.",
+ "koerperKopf": "Power · agility · toughness, now → limit",
+ "koerper": {"head": "Head", "neck": "Neck", "chest": "Chest", "belly": "Belly", "ls": "Left shoulder", "rs": "Right shoulder", "lua": "Left upper arm", "rua": "Right upper arm", "lfa": "Left forearm", "rfa": "Right forearm", "lh": "Left hand", "rh": "Right hand", "lt": "Left thigh", "rt": "Right thigh", "lsh": "Left shin", "rsh": "Right shin", "lf": "Left foot", "rf": "Right foot"},
+ "station": {
+  "weights": {"name": "Weights & Measures", "text": "The meat scale. The hook stays on.",
+   "gut": ["The scale groaned with respect.", "Prime cut. The butcher’s old price list still applies."], "maessig": ["Average weight, average hook marks.", "Sound meat. Some of it could be tenderised."], "peinlich": ["The scale asked whether anyone was on it.", "Mostly bone. The dog showed interest."]},
+  "coffin": {"name": "Carry Your Predecessor", "text": "One full coffin, once around the pillar.",
+   "gut": ["Carried the coffin round twice and asked whose it was.", "Put it down gently. The occupant had no complaints."], "maessig": ["Got it round. The lid came off at the corner.", "Dragged it most of the way. The occupant helped little."], "peinlich": ["Found lying under it. The occupant was in better shape.", "Lifted the lid. Called that a start."]},
+  "corridor": {"name": "The Corridor", "text": "Swinging beams. The last one hangs lower on purpose.",
+   "gut": ["Walked through. The beams looked embarrassed.", "Ducked the last beam. Nobody ducks the last beam."], "maessig": ["Dodged four beams and met the fifth.", "Got through with one ear ringing."], "peinlich": ["Hit by every beam, including the one holding up the roof.", "Apologised to the first beam. The second did not wait."]},
+  "stool": {"name": "Please Remain Seated", "text": "A stool with nails. Valeria takes her tea.",
+   "gut": ["Sat through two pots of tea and asked for a cushion. For her.", "Did not blink. The nails did."], "maessig": ["Remained seated. Not quietly.", "Lasted until the biscuits."], "peinlich": ["Stood up before he sat down.", "Screamed at the sight of the stool. It was the wrong stool."]},
+  "exam": {"name": "Written Exam", "text": "One question, two answers, both wrong.",
+   "gut": ["Noticed that both answers were wrong. He is being watched.", "Wrote his name. Spelled it right. The doctor sat down."], "maessig": ["Ticked both answers and the table.", "Copied from his neighbour. The neighbour was a skeleton."], "peinlich": ["Ate the chalk. Then the question.", "Is still thinking. We have taken the paper away."]},
+  "catch": {"name": "Catch", "text": "The doctor throws things. First apples.",
+   "gut": ["Caught the apples, the knives and the doctor’s attention.", "Caught everything and threw one back. Good arm."], "maessig": ["Caught every second thing. With various parts.", "Good with apples. Less so with the stool."], "peinlich": ["Caught the first apple. With his forehead.", "Caught a cold."]},
+  "pick": {"name": "Pick One", "text": "Every weapon once, then the dummy that hits back.",
+   "gut": ["Beat the dummy. The dummy wants a rematch and a lawyer.", "Knew which end to hold. All eighteen times."], "maessig": ["Drew with the dummy on points.", "Held most of them the right way round."], "peinlich": ["Lost to the dummy. It has been offered a contract.", "Cut himself on the club."]},
+  "verdict": {"name": "The Verdict", "text": "The doctor taps the skull, listens and stamps.",
+   "gut": ["Tapped twice. Something in there tapped back.", "The doctor listened for a long time and washed his hands afterwards."], "maessig": ["Sounds occupied, but not crowded.", "A faint echo. Within tolerance."], "peinlich": ["Hollow. The doctor heard the sea.", "Tapped. A moth came out."]}
+ },
+ "sorte": {
+  "frage": "How do you want him filed?", "rat": "The doctor suggests: {s}.",
+  "muell": "Trash", "talent": "Talent", "super": "Supertalent",
+  "danke": {
+   "muell": ["Trash it is. I have room for him next to the buckets.", "Noted: cannon fodder. He may still be proud. Briefly."],
+   "talent": ["A talent! I drew a little heart next to his name. In blood. It was handy.", "A rough diamond. Others will polish him. I only sew."],
+   "super": ["SUPERTALENT! Nurse, the cupboard with the good bandages!", "This one won’t die on me. Not cheaply, anyway."],
+   "keine": ["Crossed out. He is an ordinary sack of meat again.", "No opinion. Same as with most things that aren’t a liver."]
+  }
+ }
+}
