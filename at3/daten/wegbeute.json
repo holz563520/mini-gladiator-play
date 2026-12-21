@@ -1,0 +1,34 @@
+{
+ "format": "at3-wegbeute",
+ "hinweis": "WL2 (21.12.2026, wegbeute.js): Gegner, Beute und Zeugen der Wegelagerer. Alle Zahlen sind Vorschläge (Regel 11). max = höchstens so viele kämpfen; alter = ab hier kämpft jemand mit; begleiter = Leute außer dem Reisenden bei Reiter und Karren (0 = wie auf der Karte, dort geht genau einer); wachen = von den Fuhrleuten einer Karawane sind so viele bewaffnete Wachen, ab 4 Wagen je 2 Wagen einer mehr; boerse = [Teil, Höchstes] vom Gold des Reisenden (4 = ein Viertel); skulls = Kampfkraft, ab der es 2, 3, 4, 5 Totenköpfe sind; gruende und truppen = Kleid und Ausrüstung genau wie auf den Figurenblättern der Weltkarte (tools/at3-n13d2b-figuren-holen.cjs); stoff je Güte der Truppe (leicht, mittel, schwer); biome = Zugrassen je Biom des Heimatorts (nur zahme Rinder, Namen wie daten/ochsen.json).",
+ "max": 12, "alter": 18,
+ "begleiter": {"reiter": 0, "karren": 0},
+ "wachen": {"grund": 2, "ab": 4, "je": 2},
+ "boerse": {"wanderer": [4, 40], "reiter": [4, 80]},
+ "skulls": [2, 4, 7, 11],
+ "gruende": {
+  "trade": {"tuch": "#3f6f8f", "waffe": "dagger"},
+  "supply": {"tuch": "#77705f"},
+  "tax": {"tuch": "#a32f2a", "waffe": "club"},
+  "arena": {"tuch": "#c27a2e"},
+  "faith": {"tuch": "#e8dcc0"},
+  "politics": {"tuch": "#5a3a8a"},
+  "village": {"tuch": "#7a7446"},
+  "market": {"tuch": "#7a7446"}
+ },
+ "truppen": {
+  "legion": {"tuch": "#a32f2a", "waffe": "gladius", "schild": "scutum", "ruestung": ["helm", "chestplate", "leftleg", "rightleg"]},
+  "levy": {"tuch": "#8a6f4a", "waffe": "spear", "schild": "roundshield", "ruestung": ["helm"]},
+  "company": {"tuch": "#5f6a44", "waffe": "long", "schild": "smallshield", "ruestung": ["helm", "chestplate"]},
+  "temple-guard": {"tuch": "#e8dcc0", "waffe": "halberd", "ruestung": ["helm", "chestplate", "leftshoulder", "rightshoulder"]},
+  "warband": {"tuch": "#6f5a3c", "waffe": "axe", "schild": "roundshield"},
+  "gang": {"tuch": "#4a4038", "waffe": "club"},
+  "recruit": {"tuch": "#7a7446"}
+ },
+ "stoff": ["leather", "medium", "metal"],
+ "rassen": {"yak": "Yak", "highland": "Highland", "hungrey": "Hungarian Grey", "longhorn": "Texas Longhorn", "maremmana": "Maremmana", "chianina": "Chianina", "kangayam": "Kangayam Bull", "watusi": "Ankole-Watusi", "brahman": "Brahman", "waterbuffalo": "Water Buffalo"},
+ "biome": {
+  "tundra": ["yak"], "conifer": ["highland"], "broadleaf": ["hungrey", "highland"], "grassland": ["hungrey", "longhorn"], "mediterranean": ["maremmana", "chianina"],
+  "desert": ["kangayam", "longhorn"], "savanna": ["watusi", "brahman", "kangayam"], "rainforest": ["brahman"], "swamp": ["waterbuffalo"], "mangrove": ["waterbuffalo"], "mountain": ["highland", "yak"]
+ }
+}

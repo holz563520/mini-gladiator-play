@@ -120,6 +120,7 @@ function ende(z,b){var W=z.gla.wl;W.letzt={q:b.q,grund:b.grund,heim:b.ids.length
 function insDepot(W,v){if(istLeer(v))return;W.depot=rein(W.depot||leer(),v)}
 function lebende(z,ids){return ids.filter(function(id){return !!z.gla.per[id]})}
 
+var VOR=false;
 function schritt(z){var W=wl(z);if(!W)return;var b=W.b;if(z.tick%20&&!(b&&b.st===LAUERT&&b.kommt.length&&b.kommt[0].t<=z.tick))return;haken();
  if(W.los){freigeben(z,z.per?z.per.p.map(function(c){return c.id}).filter(function(id){return !weg(z,id)&&!GLA().unterwegs(z,id)}):[]);delete W.los}
  if(z.tick%20===0){
@@ -127,6 +128,7 @@ function schritt(z){var W=wl(z);if(!W)return;var b=W.b;if(z.tick%20&&!(b&&b.st==
   var d=tagVon(z);(b?b.ids:[]).concat.apply(b?b.ids:[],W.tr.map(function(t){return t.ids})).forEach(function(id){var r=z.gla.per[id];if(r&&r.fut!==d)r.fut=d});      // wer fort ist, trainiert nicht (training.js, wie fuhren.js)
   traeger(z,W);alarm(z,W)}
  b=W.b;if(!b)return;
+ if(!VOR){VOR=true;var G=AUS?null:WBE();if(G&&G.laden&&!G.AUS)G.laden().then(null,function(){})}      // WL2: Leute und Zahlen laden, solange die Bande noch läuft; der erste Fund braucht sie sofort
  if(AUS&&b.st<HEIMWEG){heim(z,b,'recalled');return}
  if(b.st===HIN||b.st===ZIEHT){if(z.tick>=b.an){notiz(z,{was:b.st===HIN?'there':'moved'});zurLauer(z,b)}else return}
  if(b.st===HEIMWEG){if(z.tick>=b.an){freigeben(z,b.ids);insDepot(W,b.v);ende(z,b)}return}
