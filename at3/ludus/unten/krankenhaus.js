@@ -6,7 +6,7 @@
 //   (bettMalen, MUSTER), der Rest ist leer und beschriftet: KH4 bis KH10 hängen sich mit anmelden(id, fn(K, n)) an, n = laufende Nummer der Bettenetage (sonst 0).
 // · Wechsel wie in der Halle der Toten: Treppe antippen oder Etagenschild am Rand, kurze Abblende, die alte Etage wird freigegeben, bevor die neue entsteht. Ereignis kh:etage {id}.
 // · Schnittstelle: ETAGEN, etage(), gehe(id), anmelden(id, fn), PLAETZE (je Etage; Bett: x = linke Kante, y = Fußlinie, liege = Stelle für den Schläfer aus unten/kaserne.js), weg(von, nach), zahl(id, fn),
-//   bettMalen(g, guete, x, y, seed), probe({patienten, rekruten}) für Werkzeuge.
+//   bettMalen(g, guete, x, y, seed), betten = true: KH4 (kh-betten.js) stellt alle 24 Betten selbst, hier keine Musterbetten und kein Kreiderahmen, probe({patienten, rekruten}) für Werkzeuge.
 // Nichts im Spielstand. Texte sprache/unten-krankenhaus-en.json. Notausschalter ?kh1=0, ?kh=0, ?khh=0 (kein Abgang am Medicus, Karte wie KH0). Werkzeug tools/kh-haus.cjs.
 (function(root){
 'use strict';
@@ -64,7 +64,7 @@ function netz(a){var N={knoten:[],kanten:[]},L=LAGE[a],P=PLAETZE[a];function k(i
  if(a==='assess'){k('m1',MX,298,'treppauf');k('l1',300,293,'m1');k('r1',980,293,'m1');k('ecke',1198,296,'r1');k('unten',1198,632,'ecke');k('r2',970,627,'unten');k('m2',MX,634,'r2');k('t1',528,628,'m2');k('l2',300,628,'t1');k('treppab',538,536,'t1');P.stationen.forEach(function(s,i){k('station-'+s.nr,s.x,i<4?292:627,i<4?(s.x<MX?'l1':'r1'):(s.x<MX?'l2':'r2'))})}
  if(a==='hall'){k('m',MX,342,'treppauf');k('t1',528,338,'m');k('l',300,338,'t1');k('r',980,338,'m');k('treppab',538,428,'t1');P.saal.forEach(function(s){k(s.id,s.x+s.w/2,316,s.x<MX?'l':'r')})}
  if(a==='wards'){k('s1',MX,226,'treppauf');k('sl',566,242,'s1');k('sr',714,242,'s1');k('l0',540,264,'sl');k('r0',728,264,'sr');k('l1',540,386,'l0');k('r1',728,386,'r0');k('m1',MX,386,['l1','r1']);k('l2',538,510,'l1');k('treppab',538,502,'l2');k('rq',838,386,'r1');k('r2',838,510,'rq');      // am Schacht vorbei: links zur Treppe, rechts zwischen den Betten
-  [264,386,510].forEach(function(y,z){for(var w=0;w<2;w++)for(var q=0,letzt=(w?'r':'l')+z;q<4;q++){var b=P.betten[w*12+z*4+(w?q:3-q)];letzt=k('bett-'+b.nr,b.x+28,y,letzt)}});k('kammer',1190,174,'bett-15')}
+  [264,386,510].forEach(function(y,z){for(var w=0;w<2;w++)for(var q=0,letzt=(w?'r':'l')+z;q<4;q++){var b=P.betten[w*12+z*4+(w?q:3-q)];letzt=k('bett-'+b.nr,b.x+28,y,letzt)}});k('kq',1220,256,'bett-15');k('kr',1220,188,'kq');k('kammer',1190,174,'kr')}
  return N}
 
 // ══════ Licht und Schmutz je Etage ══════ ton = Farbe über Wand und Boden, tief = Dunkel, das mit jeder Bettenetage wächst
@@ -87,7 +87,7 @@ function bodenAuf(g,id,x0,y0,w,h){var a=art(id),P=PLAETZE[a],n=station(id),L=LAG
  if(a==='hall'){P.saal.forEach(function(s,i){if(!nah(s.y+50,100))return;schein(g,s.x+s.w/2,s.y+56,118,.52,'rgba(176,218,236,.06)');if(i<2){kreideKasten(g,s.x,s.y,s.w,s.h,90+i*9);zahlAmBoden(g,i?'SAW HERE':'SEW HERE',s.x+s.w/2,s.y+s.h/2,18);kreideLinie(g,s.x+22,s.y+80,s.x+s.w-22,s.y+80,97+i)}
     fleck(g,s.x+60+i*20,s.y+66,11,i+3,'rgba(90,23,18,.34)');sprenkel(g,s.x+90,s.y+70,70,22,40,i+20,BLUT,4)});
   if(nah(300,60)){var q=P.abfluss;for(i=0;i<5;i++){spur(g,q.x-(i-2)*170,q.y-40+Math.abs(i-2)*10,q.x,q.y,50+i,'rgba(90,23,18,.55)')}fleck(g,q.x,q.y,17,8,'rgba(70,16,13,.7)');for(var d=-8;d<=8;d+=1){var b=Math.round(15*Math.sqrt(1-d*d/66));if(b>0)R(g,q.x-b,q.y+d,2*b,1,Math.abs(d)>6?'#0c0a0a':'#171515')}for(i=-3;i<4;i++)R(g,q.x+i*4-1,q.y-6,2,12,'#6d7276');R(g,q.x-13,q.y-1,26,2,'#8b9196');R(g,q.x+5,q.y-3,3,2,'#e9dfc0')}}
- if(a==='wards'){P.betten.forEach(function(b){if(!nah(b.y,70))return;var c=b.x+28;if(!b.muster){kreideKasten(g,b.x-4,b.y-34,66,34,b.nr*5+n);zahlAmBoden(g,String(b.nr+1),c,b.y-15,17);sprenkel(g,c,b.y-10,34,14,16,b.nr+n*30,STROH,5)}
+ if(a==='wards'){P.betten.forEach(function(b){if(!nah(b.y,70))return;var c=b.x+28;if(!b.muster&&!root.L4KRANKENHAUS.betten){kreideKasten(g,b.x-4,b.y-34,66,34,b.nr*5+n);zahlAmBoden(g,String(b.nr+1),c,b.y-15,17);sprenkel(g,c,b.y-10,34,14,16,b.nr+n*30,STROH,5)}
     if(hs(b.nr,n,71)<.35+n*.12)fleck(g,c+20,b.y+8,5+hs(b.nr,n,72)*6,b.nr,'rgba(80,60,18,.35)');if(hs(b.nr,n,73)<.3)sprenkel(g,c-8,b.y-4,26,12,22,b.nr+9,BLUT,3)});
   for(i=0;i<8;i++){var fx=70+hs(i,n,75)*1140,fy=190+hs(i,n,76)*400;fleck(g,fx,fy,6+hs(i,n,77)*8,i,'rgba(52,66,38,.32)');sprenkel(g,fx,fy,18,8,14,i+n*9,SCHIMMEL,3)}
   for(i=0;i<Math.min(7,n*2);i++)pfuetze(g,110+hs(i,n,81)*1060,250+hs(i,n,82)*320,18+n*7+hs(i,n,83)*14,i+n);      // je tiefer, desto mehr Wasser
@@ -263,7 +263,7 @@ function stationAn(id){var L=LAGE.wards,fy=L.fy[0],P=PLAETZE.wards,n=station(id)
  [[592,322],[688,322]].forEach(function(s,i){B.saeule(K,{id:'kh-saeule-'+i,x:s[0],fy:s[1]})});
  ding('triage',{x:MX-32,fy:P.triage.y+4,w:64,h:42,tief:12,male:function(g){R(g,3,40,58,4,'rgba(0,0,0,.4)');[5,54].forEach(function(x){R(g,x,20,5,22,O);R(g,x+1,20,3,21,HOLZ[1])});R(g,0,14,64,9,O);R(g,1,15,62,6,HOLZ[0]);R(g,1,15,62,1,HOLZ[3]);R(g,6,22,52,14,O);R(g,7,23,50,12,'#cbb583');mini(g,['TRIAGE'],32,26,'#7a2018');R(g,8,8,12,7,'#e9dcb6');R(g,9,10,9,1,'#7a6a4a');R(g,9,12,7,1,'#7a6a4a');R(g,40,6,9,9,O);R(g,41,7,7,7,'#6d7276');R(g,42,2,1,7,'#e8e0cc');R(g,45,3,1,6,'#e8e0cc');R(g,26,12,9,2,'#a9b4b6');R(g,34,11,5,3,'#6b3a24')}});
  ort('triage',TX.triage,{x:MX-32,y:P.triage.y-38,w:64,h:46});
- P.betten.forEach(function(b){var r={x:b.x-12,y:b.y-44,w:94,h:48};if(b.muster){bett(b,id);ort('bett-'+b.nr,TX.betten[b.guete],{x:b.x-14,y:b.y-62,w:96,h:66})}else ort('bett-'+b.nr,TX['bett.leer'],r,{name:fuell(TX['bett.leer'].name,{n:b.nr+1}),flach:true})});
+ if(!root.L4KRANKENHAUS.betten)P.betten.forEach(function(b){var r={x:b.x-12,y:b.y-44,w:94,h:48};if(b.muster){bett(b,id);ort('bett-'+b.nr,TX.betten[b.guete],{x:b.x-14,y:b.y-62,w:96,h:66})}else ort('bett-'+b.nr,TX['bett.leer'],r,{name:fuell(TX['bett.leer'].name,{n:b.nr+1}),flach:true})});
  B.ratte(K,{id:'kh-ratte',x0:70,x1:540,fy:fy+2,seed:3+n,periode:Math.max(5,13-n*3)})}
 
 // ══════ Übersicht: von weitem groß beschriftet, Kleines ruht (wie in der Halle der Toten) ══════

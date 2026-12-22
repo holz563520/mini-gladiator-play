@@ -125,7 +125,7 @@ function dingeAn(){sargMalen();var i;
  // Schiefertafeln an der Wand
  [[226,106],[390,106],[948,106],[1046,106]].forEach(function(p,i){var T={x:p[0],y:p[1],c:leinwand(168,76),auf:-9,l:null};T.l=leben('tafel-'+i,{x:p[0],y:p[1],w:84,h:38},.2,145,function(g){var u=uhr-T.auf,s=u<.34?Math.abs(Math.cos(u/.34*Math.PI)):1,h=Math.max(1,Math.round(38*s));g.drawImage(T.c,0,0,168,76,T.x,T.y+((38-h)>>1),84,h)});TAF.push(T);tafel(i,null)})}
 function haken(g,x,y){R(g,x-1,y,3,5,O);R(g,x,y,1,5,EISEN[2]);[[0,5],[1,6],[2,7],[2,8],[2,9],[1,10],[0,11],[-1,11],[-2,10],[-3,9],[-3,8]].forEach(function(q){R(g,x+q[0]-1,y+q[1]-1,3,3,O)});[[0,5],[1,6],[2,7],[2,8],[2,9],[1,10],[0,11],[-1,11],[-2,10],[-3,9],[-3,8]].forEach(function(q){R(g,x+q[0],y+q[1],1,1,EISEN[2])})}
-function tafel(i,r){var T=TAF[i];if(!T)return;var g=T.c.getContext('2d'),W=r?kurz(r.g,i):[0,1,2].map(function(j){return{n:i?TX.werte[root.AT3ASSESS?root.AT3ASSESS.STATIONEN[i].werte[j]:'']||'?':TX.koerper[j],i:null}});g.setTransform(1,0,0,1,0,0);R(g,0,0,168,76,O);R(g,2,2,164,72,HOLZ[0]);R(g,6,6,156,64,'#27332d');g.font='16px "AT3 Text",monospace';g.textBaseline='top';
+function tafel(i,r){var T=TAF[i];if(!T)return;var g=T.c.getContext('2d'),W=r?kurz(r.g,i):[0,1,2].map(function(j){return{n:i?TX.werte[Object.keys(TX.werte)[(i-1)*3+j]]:TX.koerper[j],i:null}});g.setTransform(1,0,0,1,0,0);R(g,0,0,168,76,O);R(g,2,2,164,72,HOLZ[0]);R(g,6,6,156,64,'#27332d');g.font='16px "AT3 Text",monospace';g.textBaseline='top';
  W.slice(0,3).forEach(function(w,j){var y=8+j*21;g.fillStyle='#d8d2c4';g.textAlign='left';g.fillText(w.n,11,y);g.textAlign='right';g.fillStyle=w.i==null?'#8f9a8c':w.s>=70?'#a8d68a':w.s>=50?'#f0dfa0':'#e89a80';g.fillText(w.i==null?'?':w.i+'→'+(w.s==null?'–':w.s),158,y)});if(r)T.auf=uhr;T.wer=r?r.id:null;T.l._fi=-1}
 // Valeria: vier Zellen aus dem Bild vom Spielfeld (steht, blinzelt, Hand oben zweimal), nach links gewandt; sitzen wie die Gladiatoren (Beine gestaucht)
 function valeriaHolen(){var nr=LAUFNR,im=new root.Image();im.onload=function(){if(nr!==LAUFNR||!K)return;var c=leinwand(48*4,94),g=c.getContext('2d');[8,18,14,15].forEach(function(s,i){g.drawImage(im,s*48,3*94,48,94,i*48,0,48,94)});PNG=c};im.src=BASIS+'../medicus-leute.png'+(V?'?v='+V:'')}
@@ -226,7 +226,8 @@ function karte(r){return X.karte('khs-ergebnis','<b>'+esc(r.name)+'</b><br><span
 function skip(){var r=wen;if(!r||r.tot)return null;var e=ergebnis(r);erledigt(r);M.uebersprungen++;raus(r);karte(r);tafelNeu();return e}
 
 // ══════ Etage auf und zu ══════
-function auf(k){zu();if(!TX||!root.AT3ASSESS)return;K=k;LAUFNR++;uhr=0;letzterEin=-9;M.n=0;phase='leer';PERALT=null;pflegen();dingeAn();sargAn();valeriaHolen();BL={c:leinwand(300,96),rect:{x:-99,y:-99,w:0,h:0},bis:-1};BL.l=K.leben({id:'khs-blase',rect:BL.rect,fps:.2,ebene:'oben',male:function(g){var r=BL.rect;if(r.w)g.drawImage(BL.c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}});tafelAn();
+function auf(k){zu();if(!TX)return;K=k;      /* assessment.js lädt das Spiel erst mit dem ersten Gladiator: die Stationen stehen trotzdem */
+ LAUFNR++;uhr=0;letzterEin=-9;M.n=0;phase='leer';PERALT=null;pflegen();dingeAn();sargAn();valeriaHolen();BL={c:leinwand(300,96),rect:{x:-99,y:-99,w:0,h:0},bis:-1};BL.l=K.leben({id:'khs-blase',rect:BL.rect,fps:.2,ebene:'oben',male:function(g){var r=BL.rect;if(r.w)g.drawImage(BL.c,0,0,r.w*2,r.h*2,r.x,r.y,r.w,r.h)}});tafelAn();
  [1,2,3,4].forEach(function(n){var o=K.ortVon('kh-station-'+n);if(o)o.sub=TX.orte[n-1]});
  // Wer schon wartet, steht schon da: der Erste ist sofort dran
  var W=wartende().slice(0,SICHT),kette2=Promise.resolve();W.forEach(function(e){e.laedt=true;kette2=kette2.then(function(){e.laedt=false;return holen(e,true)})});U.takt(takt)}
