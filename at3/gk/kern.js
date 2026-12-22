@@ -1,0 +1,30 @@
+// WAS DIE DATEI TUT: Helferkern der Globuskarte (Phase GK): nimmt Aufträge an und liefert fertige Kacheln als ImageBitmap (Alpha: Land 255, Wasser 128). Hier läuft alles Teure, nie im Hauptkern.
+// Aufträge: start {seed, rechne, probe} → erst Bilder und Farbtafel, dann (nur ein Kern, rechne) die Welt → erde · erde {erde} → bereit {lut} · kachel {key, st, x, y} → kachel {key, st, b, ms}
+//           reiche → reiche {daten} (Rechnung in reichdaten.js, nur der Kern, der die Welt gerechnet hat). Biome und ihre Bilder lädt der Kern erst, wenn eine Kachel sie braucht.
+// Schalter: Die Adresszeile der Seite kommt über die eigene Adresse mit (?gk11=0 usw.). Besitzer: GK2.
+'use strict';
+const V = self.location.search, laden = (...d) => importScripts(...d.map(f => f + V)), hole = async f => { const r = await fetch(f + V); if (!r.ok) throw Error(f + ' fehlt (' + r.status + ')'); return r }, bild = async f => createImageBitmap(await (await hole(f)).blob());
+laden('gk.js', 'gelaende.js', 'relief.js', 'skizze/skizze.js', 'streu.js', 'maler.js', 'nah.js');
+let start = null, A = null, seed = 0; const biome = new Map(), stile = new Map();
+
+async function anfangen(d) {
+  seed = d.seed; const [stil, farben, staedte, dinge] = await Promise.all([hole('skizze/stil.json').then(r => r.json()), hole('farben.json').then(r => r.json()), bild('skizze/staedte.webp'), bild('skizze/dinge.webp')]);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); if (d.probe?.mp) GK.maler.mp = d.probe.mp; GK.maler.farbtafel(d.probe?.pal || [...farben.spielfeld, ...farben.at3].map(hex)); GK.skizze.laden(stil, staedte, dinge) }
+function weltRechnen() { if (!self.AT3WG) laden('../weltgen.js', '../ortsnamen.js', '../orte.js', '../startplatz.js'); self.ON = self.AT3ORTSNAMEN; const e = GK.gelaende.erzeugen(seed, { G: AT3WG, O: AT3ORTE, ON: AT3ORTSNAMEN, SP: AT3STARTPLATZ }); A = e.A; return e.erde }
+function erde(e) { GK.gelaende.setze(e, GK.skizze.FARBE); postMessage({ art: 'bereit', lut: GK.maler.LUT }) }
+
+// Ein Biom oder Baustil bei Bedarf: Datei ausführen, Bildtafel holen. Fehler dort legen nie die Karte lahm, es gilt dann die Skizze.
+const tafel = async name => { const [j, b] = await Promise.all([hole('bild/' + name + '.json').then(r => r.json()), bild('bild/' + name + '.webp')]); GK.maler.tafeln[name] = { bild: b, bilder: j.bilder } };
+const biom = z => { if (!biome.has(z)) biome.set(z, (async () => { const e = GK.BIOME.find(q => q.zone === z); let s = null; if (e && GK.schalter(e.schritt, V)) try { laden('biome/' + e.name + '.js'); const b = GK.biome[z]; if (b?.bild) await tafel(e.name); s = b?.schilder || null } catch (x) { delete GK.biome[z]; postMessage({ art: 'hinweis', text: `Biom ${e.name} ausgelassen: ${x.message || x}` }) } postMessage({ art: 'biom', zone: z, schilder: s || GK.skizze.SCHILDER[z] || [] }) })()); return biome.get(z) };
+const ortstil = s => { if (!stile.has(s)) stile.set(s, (async () => { if (GK.schalter(GK.stilSchritt(s), V)) try { laden('orte/' + s + '.js'); if (GK.orte[s]?.bild) await tafel(s) } catch (x) { delete GK.orte[s]; postMessage({ art: 'hinweis', text: `Baustil ${s} ausgelassen: ${x.message || x}` }) } })()); return stile.get(s) };
+
+let gemeldet = 0, letzter = Promise.resolve();
+async function auftrag(d) {
+  if (d.art === 'start') { start = anfangen(d); await start; if (d.rechne) { const e = weltRechnen(); postMessage({ art: 'erde', erde: e }); erde(e) } }
+  else if (d.art === 'erde') { await start; erde(d.erde) }
+  else if (d.art === 'reiche') { if (!A) { weltRechnen() } laden('reichdaten.js'); const e = await (await hole('../sprache/en.json')).json(); postMessage({ art: 'reiche', daten: GK.reichdaten.rechne(A, seed, e.texte || e, laden) }) }
+  else if (d.art === 'kachel') {
+    await Promise.all([...GK.maler.zonen(d.st, d.x, d.y)].map(biom)); await Promise.all(GK.STILE.map(ortstil));
+    const t0 = performance.now(), im = GK.maler.kachel(d.st, d.x, d.y), ms = performance.now() - t0, b = await createImageBitmap(im, { premultiplyAlpha: 'none' }); postMessage({ art: 'kachel', key: d.key, st: d.st, b, ms }, [b]);
+    const F = [...GK.maler.fehlt]; while (gemeldet < F.length) postMessage({ art: 'hinweis', text: F[gemeldet++] }) } }
+onmessage = e => { letzter = letzter.then(() => auftrag(e.data)).catch(x => postMessage({ art: 'fehler', text: String(x.message || x) })) };

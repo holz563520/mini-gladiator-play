@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>ARENA THEORY · Globuskarte (Probeseite GK)</title>
+<!-- WAS DIE DATEI TUT: eigene Probeseite der Globuskarte (Phase GK, Schritt GK0), nicht im Spiel verlinkt. Werkzeug für Chats und Thomas, Bedienung oben links deutsch.
+ Adresse: ?seed=628366010 (Zahl oder Wort) &x=&y= (Felder der Welt) &stufe=0…4 (0 Globus, 1 = 1/4096, 2 = 1/2048, 3 = 1/1024, 4 = 1/512) &gk11=0 (Schritt aus) &mess=1 (Messfeld) &reiche=0 &leiste=0 &still=1 -->
+<style>
+@font-face{font-family:'AT3 Text';src:url(../fonts/at3-text-vt323.woff) format('woff')}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:#070d16;color:#2e1c0e;font:19px/1.15 'AT3 Text',monospace;user-select:none;-webkit-user-select:none}
+#welt{position:absolute;inset:0}#welt canvas:first-child{position:absolute;inset:0;width:100%;height:100%;cursor:grab;image-rendering:pixelated;touch-action:none;outline-offset:-3px}#welt canvas:first-child:active{cursor:grabbing}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;min-height:44px;min-width:44px;cursor:pointer;padding:0 12px}:focus-visible{outline:3px solid #a3271f;outline-offset:-3px}
+.gk-p,#kopf{position:absolute;background:#e6cf9c;border:3px solid #2e1c0e;box-shadow:inset 0 0 0 2px #c9a868,0 4px 0 #0006}
+.gk-zoom{left:14px;bottom:16px;display:grid}.gk-zoom button{font-size:32px;padding:0}.gk-zoom [data-heim]{font-size:18px;padding:0 4px}.gk-zoom button+button{border-top:2px solid #2e1c0e}
+.gk-stufen{left:calc((100% - 348px)/2);bottom:16px;transform:translateX(-50%);display:flex}.ohne .gk-stufen{left:50%}.gk-stufen [aria-pressed=true]{background:#a3271f;color:#fff3d6}
+#kopf{left:14px;top:14px;padding:6px 12px;width:290px;z-index:4}#kopf summary{cursor:pointer;font-size:22px;min-height:32px;padding-top:4px}#kopf form{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:6px}#kopf :is(input,select){width:100%;height:44px;background:#f3e3b9;border:2px solid #2e1c0e;border-radius:0;padding:0 8px;user-select:text}#kopf form button{grid-column:1/3;background:#a3271f;color:#fff3d6;border:2px solid #2e1c0e}
+#mess{white-space:pre-wrap;margin:8px 0 0;font-size:17px;max-height:40vh;overflow:auto}
+@media(max-width:760px){.gk-zoom{bottom:auto;top:76px}.gk-stufen{bottom:222px;left:50%;width:max-content}.gk-stufen button{padding:0 8px}.ohne .gk-stufen{bottom:16px}}
+</style></head><body><div id="welt"><canvas tabindex="0" aria-label="World map: drag to turn, wheel or pinch to zoom, tap a realm to open its ruler"></canvas></div>
+<details id="kopf"><summary>Probe: Globuskarte</summary><form><label for="seed">Seed</label><input id="seed"><label for="stufe">Stufe</label><select id="stufe"></select><label for="x">Feld x</label><input id="x" inputmode="numeric"><label for="y">Feld y</label><input id="y" inputmode="numeric"><button>Zeigen</button></form><p id="mess"></p></details>
+<script src="gk.js?v=20e61cf8"></script><script>
+(async () => { 'use strict';
+const q = new URLSearchParams(location.search), $ = i => document.getElementById(i), CARTHAGO = 628366010, V = '20e61cf8', zahl = n => { const v = q.get(n); return v == null || v === '' || !isFinite(+v) ? null : +v };
+const seedVon = s => /^\d+$/.test(s) ? (+s) >>> 0 : [...s].reduce((a, c) => Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0, 2166136261), roh = q.get('seed') || '' + CARTHAGO, seed = /^carthago$/i.test(roh) ? CARTHAGO : seedVon(roh), reiche = q.get('reiche') !== '0', leiste = reiche && q.get('leiste') !== '0';
+await GK.laden('', V === '__' + 'BUILD__' ? '' : V);
+$('stufe').innerHTML = GK.STUFEN.map((s, i) => `<option value="${i}"${i > GK.stMax + 1 ? ' disabled' : ''}>${s.bruch}${i > GK.stMax + 1 ? ' (kommt mit GK6)' : ''}</option>`).join('');
+const x = zahl('x'), y = zahl('y'), n = Math.min(GK.stMax + 1, zahl('stufe') ?? (x == null ? 0 : 4)), platz = x != null && y != null ? { x, y, stufe: n } : q.has('stufe') ? { x: 308192, y: 123884, stufe: n } : null;
+if (!leiste) $('welt').classList.add('ohne');
+const G = window.PROBE = GK.starten($('welt').firstElementChild, { seed, ort: platz, ludus: seed === CARTHAGO ? { x: 308192.5, y: 123884.5 } : null, rahmen: $('welt'), ohneReiche: !reiche, ohneLeiste: !leiste, still: q.get('still') === '1', frei: [[0, 0, 316, 78]] });
+$('seed').value = roh; const s = G.sicht(); $('stufe').value = s.stufe; $('x').value = Math.round(s.x); $('y').value = Math.round(s.y);
+document.querySelector('form').onsubmit = e => { e.preventDefault(); const X = +$('x').value, Y = +$('y').value, S = +$('stufe').value; if ($('seed').value.trim() === roh) G.zeigeAuf(X, Y, S); else { q.set('seed', $('seed').value.trim() || CARTHAGO); q.set('x', X); q.set('y', Y); q.set('stufe', S); location.search = q } };
+// Messfeld: immer im aufgeklappten Kasten, mit ?mess=1 gleich offen
+if (q.get('mess') === '1') $('kopf').open = true; const f = v => (+v).toFixed(1);
+setInterval(() => { if (!$('kopf').open) return; const m = G.mess.werte(), s = G.sicht(); $('mess').textContent = `${GK.STUFEN[s.stufe].bruch} · Feld ${Math.round(s.x)}, ${Math.round(s.y)}\nWelt ${f(m.erdeMs)} ms · Globus danach ${f(m.globusMs)} ms\nHauptkern je Bild p95 ${f(m.hauptP95)} ms\n` + Object.entries(m.kacheln).map(([k, v]) => `Kachel ${GK.STUFEN[+k + 1].bruch}: ${v.n} × · Mitte ${f(v.mitte)} · p95 ${f(v.p95)} ms`).join('\n') + `\nKacheln ${f(m.kachelMB)} MB · ${m.kerne} Kern(e)${m.fehlt ? ' · es fehlen ' + m.fehlt : ''}` + (m.hinweise.length ? '\n' + m.hinweise.slice(-5).join('\n') : '') }, 500);
+})().catch(e => { document.body.insertAdjacentHTML('beforeend', '<p id="aus" style="position:absolute;left:14px;top:120px;color:#fff3d6"></p>'); document.getElementById('aus').textContent = 'Probeseite: ' + e.message });
+</script></body></html>
