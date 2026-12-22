@@ -77,6 +77,8 @@ function vorbereiten(){
  if(!G.AT3CHRONIK&&imWorker)importScripts('kampfchronik.js?v='+v);if(G.AT3CHRONIK)G.AT3CHRONIK.an(M);      // TH2: Taten je Kämpfer (nach WS4)
  KK.bereit=true;}
 
+// WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf dem Kartenstück (wegkampf.js), erst beim ersten solchen Kampf geladen; danach ist alles wieder wie vorher
+function wegelager(a){if(!a.wl)return null;if(!G.AT3WEGKAMPF&&imWorker)importScripts('wegplatz.js?v='+v,'wegkampf.js?v='+v);if(!G.AT3WEGKAMPF)throw new Error('wegkampf.js fehlt');return G.AT3WEGKAMPF;}
 // Auftrag aus kampfanschluss.js → Ergebnis {auftrag, sieger:0 blau|1 rot|-1 keiner, zeit, zeitAus, haengt, rechenMs, einheiten:[…]}
 KK.rechne=function(auftrag){
  if(auftrag.spec&&auftrag.spec.wild)return KK.fang(auftrag);      // TF2a
@@ -89,7 +91,7 @@ KK.rechne=function(auftrag){
  // bekommt der Kampfkern für die Dauer eines Kampfs einen Math.random aus dem Seed. 1.0 bleibt unverändert; nur dieser Kern ist betroffen.
  var altZufall=Math.random,z=(auftrag.seed>>>0)^0x9e3779b9;
  Math.random=function(){z=(z+0x6D2B79F5)|0;var t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
- var o;KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;try{o=AN.headlessRun(auftrag.spec);}catch(e){if(HU)HU();throw e;}finally{Math.random=altZufall;KK.mitSeed=null;}
+ var o;KK.mitSeed=auftrag.seed>>>0;KK.mitAuf=auftrag.mitAuf;var WL=null,wz=null;try{WL=wegelager(auftrag);if(WL)wz=WL.an(M,auftrag.wl,auftrag.spec);o=AN.headlessRun(auftrag.spec);}catch(e){if(HU)HU();throw e;}finally{Math.random=altZufall;KK.mitSeed=null;if(WL){if(wz)wz();WL.aus(M);}}
  var nachher={};var sp=KK.letzteSpec;KK.letzteSpec=null;
  // Die Kampfkennung von 1.0 (Uhrzeit + Zufall) steht in Wunden und Narben; sie wird durch die Auftragskennung ersetzt (gleicher Auftrag = gleiche Daten)
  var bid=sp&&KK.letzteKennung,ersetze=function(x){if(!x)return null;var t=JSON.stringify(x);return JSON.parse(bid?t.split(JSON.stringify(bid)).join(JSON.stringify('at3:'+auftrag.id)):t);};

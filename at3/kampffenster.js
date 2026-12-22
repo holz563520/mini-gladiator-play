@@ -11,7 +11,7 @@
 // benannten Orten der Welt (leichte aus der Nähe, 4–5 Totenköpfe aus fernen Städten). Ergebnis mit Prämie und Aufstellung genau einmal an AT3.
 // GS4: In der Auswahl (Kader, Raster, Gegner, eigene Gruppe) stehen Standbilder der Nahaufnahme statt der Minibilder (gesicht.js, gezeichnet im Kampfkern der Hauptseite). ?gs4=0 wie vorher.
 // Sprache (G9d4): Texte und Stimme werden beim Laden englisch (kampf-en.js, Wörterbücher in sprache/kampf-en/), 1.0 bleibt unverändert. Was noch nicht übersetzt ist, bleibt deutsch.
-var BUILD='12bf1f3e';
+var BUILD='038181c3';
 (()=>{
  const V=(location.search.match(/[?&]v=([^&]*)/)||[])[1]||BUILD;
  const eltern=window.parent!==window?window.parent:null;
@@ -86,7 +86,9 @@ var BUILD='12bf1f3e';
   if(BG&&typeof M.speakLine==='function'){const sp=M.speakLine;M.speakLine=function(t){if(typeof t==='string'){const a=[...arguments];a[0]=BG(t);return sp.apply(this,a);}return sp.apply(this,arguments);};}
   {const F=M.faceShot,m=F&&F.paint;if(m)F.paint=function(g,w,h,o,t){return m.call(this,g,w,h,o&&o.g&&o.g.dokCross&&!o.crossEyes?{...o,crossEyes:true}:o,t);};}      // KH5: Hirngeschädigte vom Behandlungsstuhl schielen auch in den Großaufnahmen
   window.AT3_KF_BEREIT=true;melde({art:'bereit'});}
- window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='fang'){fangkampf(d.auftrag);return;}Promise.all([loewe(d.auftrag),hahn(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);});}});
+ window.addEventListener('message',e=>{if(e.source!==eltern||e.origin!==location.origin)return;const d=e.data||{};if(d.kf&&d.art==='auftrag'&&!auftrag&&!angenommen){angenommen=true;if(d.auftrag&&d.auftrag.modus==='hahn'){hahnkampf(d.auftrag);return;}if(d.auftrag&&d.auftrag.modus==='fang'){fangkampf(d.auftrag);return;}Promise.all([loewe(d.auftrag),hahn(d.auftrag),wegelager(d.auftrag),d.auftrag&&d.auftrag.modus&&GS4?hole('gesicht').catch(()=>0):0,d.auftrag&&d.auftrag.modus==='wahl'?0:hole('kampftoeter').then(()=>hole('kampfchronik')).then(()=>/[?&]th5=0(?![0-9])/.test(location.search)?0:hole('kampfmitschrift')).catch(e=>console.warn('WS4/TH2',e))]).then(()=>{unbekannt(d.auftrag);if(d.auftrag&&d.auftrag.modus)arena(d.auftrag);else starte(d.auftrag);}).catch(e=>fehler(e&&e.message||e));}});
+ // WL7 (WEGELAGERER_FAHRPLAN.md): Auftrag mit Feld wl = Kampf auf dem Kartenstück: Boden, Karren und Ochsen vor dem Kampf malen (wegkampf.js); sonst wird nichts davon geladen
+ let WL=null;async function wegelager(a){if(!a||!a.wl)return;await hole('wegplatz');await hole('wegkampf');WL=await window.AT3WEGKAMPF.bilder(a.wl,a.spec);}
  // L3b1 (LOEWE_FAHRPLAN.md): kämpft ein Löwe mit, vor dem Kampf die neue Katze laden (loewe-katze.js). Ohne Löwen, bei der Auswahl und mit ?l3b=0 nichts; fehlt eine Datei, kämpft der Löwe wie in L3a.
  let angenommen=false;
  const GS4=!/[?&]gs4=0(?![0-9])/.test(location.search);
@@ -152,6 +154,7 @@ var BUILD='12bf1f3e';
    try{window.HahnArena?.resetScene?.();}catch(e){}
    M.stains=[];M.limbs=[];M.swings=[];M.floaters=[];M.shake=0;for(const p of [...(M.fx||[]),...(M.shots||[])])p.active=false;
    window.AT3TOETER?.an(M);window.AT3CHRONIK?.an(M);      // WS4: Töter und Waffe je Totem · TH2: Taten je Kämpfer
+   if(WL)window.AT3WEGKAMPF.fenster(M,a.wl,spec,WL);
    spec.league=0;const MS=window.AT3MITSCHRIFT,b=MS?MS.bau(M,a.seed,()=>AN.build(spec)):AN.build(spec);b.league=0;S.battle=b;bid=b.id;kampf=b;window.AT3MITSCHRIFT?.start(M,b,mitschrift(a));
    AN.listeners.push(o=>{if(S.battle===b||b.id===bid)aus=o;});
    document.getElementById('kfBoot')?.remove();t0=performance.now();

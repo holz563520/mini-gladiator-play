@@ -30,8 +30,9 @@ AT3ED.menue('kampf',function(el){
   {titel:'Tiere',seiten:[
    ['stier-editor.html','Stiere und Ochsen (Testdatei)','20 Rassen als Stier und Ochse: Körper, Hörner, Kampf- und Zugwerte, Bewegung, Stall und Pferch, Laute, Messung'],
    ['katze-editor.html','Katzen-Editor','Löwen, Tiger und alle Raubkatzen: Sorten, Körper, Haltungen, Messung (Testdatei KA1)'],
-   ['at3/wegplatz-probe.html','Wegelagerer: Karte und Kampffeld','Links die echte Weltkarte, rechts das Kampffeld derselben Stelle: 25 echte Straßenstellen (alle Gelände, Kurve, Kreuzung, Brücken, Furt, Ufer), Tag, Abend, Nacht, Sperrkreise, Kampf (WL1)'],
+   ['at3/wegplatz-probe.html','Wegelagerer: Karte und Kampffeld','Links die echte Weltkarte, rechts das Kampffeld derselben Stelle: 25 echte Straßenstellen (alle Gelände, Kurve, Kreuzung, Brücken, Furt, Ufer), Tag, Abend, Nacht, Sperrkreise, dazu der echte Überfall mit Karren und Ochsen, ansehen oder nur Ergebnis (WL1, WL7)'],
    ['at3/innenraum-probe.html','Innenräume bei Nacht (Nachtarbeit)','Musterhaus: Domus in Marble mit Vorhalle, Innenhof, Schlafzimmer und Schreibzimmer; vier Gehörstufen, echte Schläfer, Kerzen, Truhen, derselbe Raum als Kampffeld (NA3)'],
+   ['at3/nachthaus-probe.html','Im Haus (Nachtarbeit)','Eine ganze Nacht spielen: Haus, Trupp und Können wählen, Gehör des Hauses, Uhr, Knöpfe mit Prozentzahl, Schloss nah, Schattenriss, Truhen, Flucht; Neuladen geht in jedem Raum (NA10)'],
    ['at3/fangplatz-probe.html','Fangplätze (Tierfang)','Kampffeld nach Untergrund: 13 Gelände und fünf Stadtplätze bei Tag, Abend und Nacht, mit echten Kämpfern, Tieren und Sperrkreisen (TF1)'],
    ['at3/fernrohr-probe.html','Fernrohr des Suchtrupps (Tierfang)','Anschleichen, Blick durchs Fernrohr, Tierbuch des Rabies und drei Knöpfe: alle 53 Arten, Rudel, 1 bis 10 Mann, jedes Gelände (TF4a)'],
    ['at3/loewe-probe.html','Löwen-Probekampf (AT3)','Gladiatoren gegen Löwen im Kampffenster von AT3: Löwe als neue Katze, zum Vergleich der aus 1.0 (L3b1)'],

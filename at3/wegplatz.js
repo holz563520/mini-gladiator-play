@@ -123,6 +123,7 @@ var G=10,GB=(X1-X0)/G,GH=Math.floor((Y1-Y0)/G),MANN=15,WAGEN_R=26;              
 function nassBei(b,x,y){var n=b.nass,i=x/n.z|0,j=y/n.z|0;return i>=0&&j>=0&&i<n.w&&j<n.h&&n.d[j*n.w+i]===1}
 function zahl(v,s){return v==null?s:Array.isArray(v)?v.length:v|0}
 // o: bande, gegner, wagen = Anzahl oder Liste; richtung = Laufrichtung der Opfer: Zahl (≥ 0 entlang weg, < 0 zurück) oder Weltrichtung [rx, ry] bzw. {rx, ry} aus wegposten.js ort().
+// gespann (WL7) = [Länge quer, Länge in die Tiefe, wie eng höchstens]: große Gespanne, es stehen so viele da, wie auf die Straße passen; ohne Angabe wie WL1.
 // Jeder Platz {x, y, a} (a = Blickrichtung im Bild), Wagen dazu r (Sperrkreis). seite = Straßenseite der Bande (1 rechts der Laufrichtung, −1 links).
 function start(b,o){o=o||{};var nB=zahl(o.bande,10),nG=zahl(o.gegner,12),nW=zahl(o.wagen,0),S=hindernisse(b).filter(function(h){return h.hp>0&&h.r}),P=b.weg.slice(),i,j,k,q;
  if(P.length<2)P=[[X0,MY],[MX,MY],[X1,MY]];
@@ -132,10 +133,10 @@ function start(b,o){o=o||{};var nB=zahl(o.bande,10),nG=zahl(o.gegner,12),nW=zahl
  var L=[];for(i=1;i<P.length;i++){var a=P[i-1],c=P[i],l=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(1,Math.round(l/4));for(k=0;k<n;k++)L.push([a[0]+(c[0]-a[0])*k/n,a[1]+(c[1]-a[1])*k/n])}L.push(P[P.length-1]);
  var m=0,bd=1e9;L.forEach(function(p,i){var d=Math.hypot(p[0]-MX,p[1]-MY);if(d<bd){bd=d;m=i}});
  function tangente(i){var u=L[Math.max(0,i-6)],v=L[Math.min(L.length-1,i+6)],l=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[(v[0]-u[0])/l,(v[1]-u[1])/l]}
- function weit(p,q){return Math.hypot((p[0]-q[0])/112,(p[1]-q[1])/66)}                       // ein Gespann ist lang, wenn es quer fährt, und kurz, wenn es auf uns zukommt
+ var GL=o.gespann||[112,66,.5];function weit(p,q){return Math.hypot((p[0]-q[0])/GL[0],(p[1]-q[1])/GL[1])}                       // ein Gespann ist lang, wenn es quer fährt, und kurz, wenn es auf uns zukommt
  // Wagen hintereinander auf der Straße, der Zug um die Mitte; reicht die Straße im Bild nicht, rücken sie zusammen
- var wa=[];for(var eng=1;nW&&eng>.4;eng-=.1){wa=[];var letzt=null,IN=[];for(i=L.length-1;i>=0;i--){var p=L[i];if(p[0]<50||p[0]>W-50||p[1]<130||p[1]>H-30||nassBei(b,p[0],p[1]))continue;if(!letzt||weit(p,letzt)>=eng){IN.push(i);letzt=p}}
-  if(IN.length<nW&&eng>.5)continue;var ab=0,be=1e9;for(k=0;k+nW<=IN.length;k++){var mi=Math.abs((IN[k]+IN[k+nW-1])/2-(m-14));if(mi<be){be=mi;ab=k}}IN.slice(ab,ab+nW).forEach(function(i){var t=tangente(i);wa.push({x:Math.round(L[i][0]),y:Math.round(L[i][1]),a:Math.atan2(t[1],t[0]),r:WAGEN_R})});break}
+ var wa=[];for(var eng=1;nW&&eng>GL[2]-.1;eng-=.1){wa=[];var letzt=null,IN=[];for(i=L.length-1;i>=0;i--){var p=L[i];if(p[0]<50||p[0]>W-50||p[1]<130||p[1]>H-30||nassBei(b,p[0],p[1]))continue;if(!letzt||weit(p,letzt)>=eng){IN.push(i);letzt=p}}
+  if(IN.length<nW&&eng>GL[2])continue;var ab=0,be=1e9;for(k=0;k+nW<=IN.length;k++){var mi=Math.abs((IN[k]+IN[k+nW-1])/2-(m-14));if(mi<be){be=mi;ab=k}}IN.slice(ab,ab+nW).forEach(function(i){var t=tangente(i);wa.push({x:Math.round(L[i][0]),y:Math.round(L[i][1]),a:Math.atan2(t[1],t[0]),r:WAGEN_R})});break}
  // Freies Raster und Gebiete
  var N=GB*GH,frei=new Uint8Array(N),GEB=new Int16Array(N),geb=0,gr=[0];function gx(q){return X0+(q%GB+.5)*G}function gy(q){return Y0+((q/GB|0)+.5)*G}
  var D0=new Int16Array(N);function gebiete(){geb=0;D0.fill(-1);GEB.fill(0);for(q=0;q<N;q++){var x=gx(q),y=gy(q);frei[q]=x>=X0+MANN&&x<=X1-MANN&&y>=Y0+MANN&&y<=Y1-MANN&&!nassBei(b,x,y)&&!S.some(function(s){return Math.hypot(s.x-x,s.y-y)<s.r+MANN})&&!wa.some(function(s){return Math.hypot(s.x-x,s.y-y)<s.r+MANN})?1:0}
