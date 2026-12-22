@@ -5,7 +5,7 @@
 //   Grundbild, Kerzenschein (flackert), Bewegtes, Schläfer und fremde Figuren {x, fy, male(g)} in der richtigen Reihenfolge (was davor steht, wird als Ausschnitt noch einmal darübergelegt).
 // · Kampf: hintergrund(b, g) statt drawImage(M.bild), battle.obstacles=hindernisse(b), MG.drawSprite=zeichner(b), Plätze start(b, {team, gegner}). Möbel an der Wand liegen hinter einer glatten Kante, freistehende sind je ein Kreis:
 //   die Kämpfer aus 1.0 haben keine Wegsuche und blieben sonst in Nischen hängen.
-// · plaetze(b): tuer, weiter, betten (immer fünf: erst echte Betten, dann Matten, die nur daliegen, wenn jemand darauf schläft), truhen (drei), kerze. belege(b, [Bildstreifen|null, …]) legt echte Figuren
+// · plaetze(b): tuer, weiter, betten (immer fünf: erst echte Betten, dann Matten, die nur daliegen, wenn jemand darauf schläft), truhen (drei), kerze, fenster ({x, y, w, h} in der Rückwand, NA18b), offen (Hof und Garten). belege(b, [Bildstreifen|null, …]) legt echte Figuren
 //   (KK.ludusbild aus kampfkern.js) in die Betten (dritter Wert 1 = wer schon liegt, bleibt); tot(b, i), tief(b, i, 0|1) (wacht nicht auf), kerze(b, 0|1), truhe(b, i, auf), toene(b, bild, x, fy) (fremde Figur ins Licht des Raums), witze(b), frei(b), speicher(b).
 // · Licht: wird einmal je Raum gerechnet, nicht je Bild. Mond durchs Fenster oder über dem Hof, Lampen und Kerzen mit echten Schatten der Möbel; Kerzen, die ausgehen können, liegen als eigene Schicht darüber.
 // · Kosten: Vorzeichnen in Häppchen; danach je Bild rund zehn drawImage. Nichts wird gespeichert, nichts hängt an der Weltgröße. Menschen und Tiere sind nie gemalt (Regel 22).
@@ -92,7 +92,7 @@ raumAnmelden('schreibzimmer',function(b,q){return{front:170,wand:'gruen',boden:'
 var RT=typeof WeakMap==='function'?new WeakMap():null;function lauf(b){var r=RT.get(b);if(!r){r={t:0,ofen:[],leute:[],truhe:[0,0,0],wach:0,aus:{},frei:false};RT.set(b,r)}return r}
 function plan(b){var r=lauf(b);if(r.plan)return r.plan;var art=RAEUME[b.art]?b.art:ERSATZRAUM[b.art]&&RAEUME[ERSATZRAUM[b.art]]?ERSATZRAUM[b.art]:'vorhalle';return r.plan=RAEUME[art](b,guete(b.stand))}
 function baue(o){o=o||{};var k=o.kampf?1:0;return{art:o.art||'vorhalle',stil:o.stil||'marble',stand:o.stand==null?6:o.stand|0,seed:(o.seed|0)||1,stufe:Math.max(0,Math.min(3,o.stufe|0)),kampf:k,kerze:1,truhen:o.truhen==null?(o.art==='schlafzimmer'||o.art==='schreibzimmer'?1:0):Math.max(0,Math.min(3,o.truhen|0)),w:W*(1+k),h:H*(1+k),mass:1+k}}
-function plaetze(b){var P=plan(b),m=b.mass;return{tuer:[(P.tuer.x+P.tuer.w/2)*m,(WF+6)*m],weiter:[(P.weiter.x+P.weiter.w/2)*m,(WF+6)*m],betten:P.betten.map(function(e){return{x:(e.x+30)*m,y:e.y*m,liege:e.liege,blick:e.blick}}),truhen:P.truhen.map(function(e){return{x:e.x*m,y:e.y*m}}),kerze:[P.kerze[0]*m,P.kerze[1]*m]}}
+function plaetze(b){var P=plan(b),m=b.mass;return{tuer:[(P.tuer.x+P.tuer.w/2)*m,(WF+6)*m],weiter:[(P.weiter.x+P.weiter.w/2)*m,(WF+6)*m],betten:P.betten.map(function(e){return{x:(e.x+30)*m,y:e.y*m,liege:e.liege,blick:e.blick}}),truhen:P.truhen.map(function(e){return{x:e.x*m,y:e.y*m}}),kerze:[P.kerze[0]*m,P.kerze[1]*m],fenster:(P.fenster||[]).map(function(f){return{x:f.x*m,y:(WF-f.h1)*m,w:f.w*m,h:(f.h1-f.h0)*m,rund:f.rund}}),offen:P.offen?1:0}}
 function witze(b){var m=b.mass;return plan(b).witze.map(function(w){return{id:w.id,x:w.x*m,y:w.y*m,text:w.text}})}
 function teilDef(b,art){var S=stil(b.stil);return S&&S.eigen&&S.eigen[art]||MOEBEL[art]}
 // stehende Teile in Zeichenreihenfolge, mit Kasten für Schatten und Ausschnitt
@@ -255,7 +255,7 @@ function alleBilder(r){var L=[r.bild];(r.schicht||[]).forEach(function(s){L.push
 function speicher(b){return alleBilder(lauf(b)).reduce(function(s,c){return s+c.width*c.height*4},0)+(lauf(b).WE?W*H:0)}
 function frei(b){var r=lauf(b);alleBilder(r).forEach(function(c){c.width=c.height=0});r.bild=null;r.schicht=[];r.bew=[];r.tc=[];r.leute=[];r.aus={};r.WE=null;r.LW=null;r.ofen=[];r.frei=true}
 // ── Laden: Möbel, Stil und Schrift nachholen ──
-var BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'f3e0d934',DATEI={marble:'stil-marble.js'},LADT={};
+var BASIS=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),V=((D&&D.currentScript&&D.currentScript.src||'').match(/[?&]v=([^&#]+)/)||[])[1]||'9efd3740',DATEI={marble:'stil-marble.js'},LADT={};
 function hol(f){return LADT[f]||(LADT[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=BASIS+f+'?v='+V;s.onload=ja;s.onerror=function(){delete LADT[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function lade(name){var L=[MOEBEL.truhe?null:hol('innen/moebel.js')];if(!STILE.marble)L.push(hol('innen/stil-marble.js'));if(!RAEUME.stube)L.push((MOEBEL.truhe?Promise.resolve():L[0]).then(function(){return hol('innen/raeume.js')}));if(name&&DATEI[name]&&!STILE[name]&&name!=='marble')L.push(hol('innen/'+DATEI[name]));
  if(root.FontFace&&D.fonts&&!LADT.schrift){LADT.schrift=new root.FontFace('AT3 Text','url('+BASIS+'fonts/at3-text-vt323.woff)').load().then(function(f){D.fonts.add(f)}).catch(function(){});}L.push(LADT.schrift);return Promise.all(L)}
