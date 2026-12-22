@@ -26,7 +26,7 @@ var MEHR={verletzt:{schmerz:16,seufzen:8},muede:{einnicken:16,gaehnen:12},feige:
 function fehlt(b,L){return L.some(function(k){return !!(b&&b[k]&&b[k].missing)})}
 // Hand: 'l' = links im Bild (seine rechte), 'r' = rechts im Bild (seine linke), '' = keine
 function haende(g){var b=g&&g.body,r=!fehlt(b,['rh','rfa','rua','rs']),l=!fehlt(b,['lh','lfa','lua','ls']);return r?'l':l?'r':''}
-function hirnschaden(g){var h=g&&g.body&&g.body.head;return !!(h&&(h.skullFracture||h.skullPlate||h.fracture&&h.fracture.skull))}
+function hirnschaden(g){var h=g&&g.body&&g.body.head;return !!(g&&g.dokCross)||!!(h&&(h.skullFracture||h.skullPlate||h.fracture&&h.fracture.skull))}
 function verletzt(g){var b=g&&g.body,k,p;if(!b)return false;if(g.blood!=null&&g.blood<70)return true;for(k in b){p=b[k];if(!p||p.missing)continue;if(p.hp!=null&&p.hp<65||p.fracture||p.bleed>0||p.pain>=35)return true}return false}
 var FEIGE={1:1}, ZORN={2:1,6:1,9:1};      // Charakterzüge der Stadtleute (en.json person.zug): Cowardly · Aggressive, Berserker, Bloodthirsty
 function wesen(g,p,unb){g=g||{};p=p||{};var d=p.dwi||{},T=g.traits||[],kennt=!unb&&g.body,w={hand:haende(g),verletzt:verletzt(g),muede:g.fatigue>=55||!g.body&&(g.age>=58),feige:false,aggressiv:false};
@@ -169,7 +169,7 @@ function heimat(g){return GS5&&g.enemy!==false&&g.at3Herkunft&&HEIMAT[g.at3Herku
 // Nur was das Gesicht braucht (kleine Nachricht an den Kern); ganz = eigenes 1.0-Aussehen behalten; Einzelkarten ohne Rüstung wie bisher die Kandidatenkarte
 function knapp(g,ruestung){var b={},B=g.body||{};['head','rh','rfa','rua','rs','lh','lfa','lua','ls'].forEach(function(k){var p=B[k];if(p)b[k]={missing:!!p.missing,skullFracture:!!p.skullFracture,skullPlate:!!p.skullPlate,fracture:p.fracture&&p.fracture.skull?{skull:true}:null}});
  return{id:g.id,name:g.name,age:g.age,origin:g.origin,potential:g.potential,stature:g.stature,statureWide:g.statureWide,appearance:g.appearance,scars:(g.scars||[]).length?[1]:[],kills:0,nose:g.nose,teeth:g.teeth?{missing:g.teeth.missing,gold:g.teeth.gold}:undefined,
-  dead:!!g.dead,skalp:g.skalp,body:b,enemy:!!g.enemy,equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:gurt(ruestung)},ganz:true,ku:heimat(g)}}
+  dead:!!g.dead,skalp:g.skalp,dokCross:g.dokCross?true:undefined,body:b,enemy:!!g.enemy,equipment:{weapon:null,secondary:null,shield:null,armor:{}},enemyGear:{weapon:null,secondary:null,shield:null,armor:gurt(ruestung)},ganz:true,ku:heimat(g)}}
 function gurt(L){var r={};(L||[]).forEach(function(it){if(it&&/^(helm|chestplate|leftshoulder|rightshoulder)$/.test(it.def))r[it.def]=it});return r}
 function stempel(g,ruestung){var s=JSON.stringify(knapp(g,ruestung)),h=0x811c9dc5,i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return g.id+':'+(h>>>0).toString(36)}
 var MERK=new Map(), MMAX=220, SCHRITT=2, HAPPEN=1.2, RISS=null, ST={gemalt:0,gemerkt:0,auftraege:0,kernMs:0,malMs:0,malMax:0,schritt:[]};

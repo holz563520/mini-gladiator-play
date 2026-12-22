@@ -1,0 +1,70 @@
+{
+ "_info": "MEDICUS_FAHRPLAN.md, KH5: Texte für den Behandlungsstuhl (dist/at3/ludus/unten/kh-stuhl.js). Übertragen aus doktor.js (1.0), Vorschläge (Regel 11).",
+ "titel": "The Chair",
+ "unter": "Sit. It’s the Last Decision You’ll Make.",
+ "arzt": "Dr. Hirnhammer",
+ "zu": "Close",
+ "zurueck": "Back",
+ "liste": {
+  "frage": "Whose skull needs a second opinion?",
+  "leer": "Nobody left to sit down. The chair is disappointed.",
+  "keiner": "Nobody fits. The Doctor offers himself. We declined.",
+  "sortieren": "Sort by", "talent": "Talent", "name": "Name", "hp": "Health", "nur": "Only those who may sit",
+  "mehr": "Show {n} more", "tal": "Talent {t}", "gesund": "Health {h}", "sitzt": "in the chair"
+ },
+ "stand": {"bereit": "ready", "unknown": "question marks", "bed": "in bed, {d} days", "bed1": "in bed until tomorrow", "schwach": "ready, technically"},
+ "grund": {
+  "off": "The chair is closed. The Doctor is chasing it.",
+  "gone": "{n} is no longer available. Not for anything.",
+  "bed": "{n} is still in bed from the last treatment. Even the Doctor waits. He counts out loud.",
+  "fight": "{n} is due to fight. The Doctor only works on people with a future.",
+  "away": "{n} is out on the road. The hammer cannot reach that far. It has been tried.",
+  "medicus": "Morning rounds. Nobody gets hit before breakfast. Try again in a moment.",
+  "unknown": "{n} still has question marks. First the Assessment Center, then the hammer. You should know what you are breaking.",
+  "changed": "{n} moved at the last moment. Nothing happened. Ask again.",
+  "no_gold": "Not enough gold.",
+  "limbs": "The Doctor counted twice and got two answers. Nothing happened.",
+  "timeout": "The Doctor is not answering. Try again.",
+  "fehler": "The Doctor has misplaced the hammer. Try again."
+ },
+ "kommt": ["{n} is on his way. Slowly. He has heard about the chair.", "{n} is coming. He told the others they could have his boots.", "{n} is on his way in. He asked if it hurts. We laughed. He laughed too, but later."],
+ "gleich": "Skip the walk",
+ "hallo": ["Ah, {n}! Do sit. The blood on the leather is dry already.", "{n}! What an untouched skull. We can fix that.", "Sit, {n}. The straps are for your comfort. Mine too."],
+ "wieder": "This one I’ve had before. He always waves at me. At both of me.",
+ "wahl": "Pick what should be rolled again. The chisel knows the way.",
+ "jetzt": "now", "grenze": "limit",
+ "zielen": ["{s} lives {w}. Let’s see if anyone’s home.", "{s}? That’s {w}. I have a map. I drew it myself. Afterwards.", "Don’t worry. I’ve done this before. Seen it. Roughly.", "Please don’t breathe. Breathing distracts me.", "A small tap for me, a giant leap for your {s}."],
+ "warten": ["Whoever blinks first loses. Or wins. It depends.", "I’ve only missed once today. And that was on purpose.", "Nurse, have we any bandage left? And brandy? For me.", "No fear. Fear makes the skull hard.", "A skull is like a walnut. You just have to know where to knock."],
+ "wo": {"strength": "right on top", "will": "just below the top", "stamina": "at the back, on the left", "condition": "at the back, on the right", "toughness": "left of the crown", "pain": "right of the crown", "agility": "above the left ear", "dexterity": "above the right ear", "precision": "in the middle of the forehead", "tactics": "on the left of the forehead", "teamwork": "on the right of the forehead", "reflex": "at the left temple", "block": "at the right temple", "balance": "right beside the left ear", "aggression": "beside the right ear"},
+ "los": "Raise the hammer",
+ "alle": "All his numbers", "alleKurz": "Numbers",
+ "raus": "Let go",
+ "frage": {
+  "titel": "{s} of {n}. Sure?",
+  "ok": "The limit of {s} is rolled again. Better or worse, the Doctor doesn’t choose.",
+  "sinkt": "If the new limit is lower than what he can do now, he forgets the rest.",
+  "fail": "Skull fracture. Every value drops by a tenth, now and limit. Cross-eyed for good.",
+  "neuling": "Fresh recruit: full risk.", "mittel": "He has fought before, so the risk is a little smaller.", "veteran": "Veteran: thicker skull, smallest risk.",
+  "danach": "Either way: {d} days in bed, then back to the Assessment Center. Nobody knows the result before that.",
+  "ja": "Do it", "nein": "Not today"
+ },
+ "holt": "The Doctor is looking for the right hammer …",
+ "still": "Hold still. I’m only knocking to see if anyone’s home.",
+ "ueberspringen": "Look away",
+ "danach": {
+  "ok": ["TADAA! A new man! Partly.", "You see? MEDICINE!", "Excellent. I’m a genius. Nurse, write that down.", "Clonk. The most beautiful sound in the world."],
+  "sneeze": ["Bless you! Me, I mean."],
+  "fail": ["Whoops.", "That … was not the plan. But interesting!", "Nurse! The bucket! No, the BIG bucket!", "I call it character building.", "Well. Squinting is also a way of seeing the world.", "Look on the bright side: he’ll never be afraid again. He no longer knows of what.", "He’s laughing. I count that as a success.", "Note it down, nurse: patient very satisfied. I think."],
+  "skull": ["Oh. Did I forget to use the chisel again."], "nurse": ["What? I was concentrating! On … things."], "flyhead": ["It’s the hammer’s fault. I’m suing it."], "slip": ["The chisel slipped. All by itself. I wasn’t even near it."]
+ },
+ "erg": {
+  "ok.kopf": "It worked. Something changed.", "ok.text": "We’ll know what in {d} days. The limit of {s} has been rolled again. It was {a}. Now it is a secret, even from him.",
+  "fail.kopf": "Skull fracture. He is still smiling.", "fail.text": "The Doctor held on to the chisel and used the hammer directly. Every value of {n} dropped by a tenth. He is cross-eyed for good and now sees two of every opponent. He hits neither.",
+  "fail.neu": "How much is left of him? The Assessment Center measures all of it again.",
+  "bett": "{n} goes down to bed for {d} days. Then he walks to the Assessment Center by himself.",
+  "naechster": "Next, please", "fertig": "That will do"
+ },
+ "blase": {"ok": ["I feel different. Which one was I?", "Something in there rattles now.", "Was that all? Why is it wet?"], "fail": ["Which one of you is the doctor?", "Hehe. Two stairs.", "Everybody has a twin today."], "raus": ["Oh. Well. What a pity.", "I’ll come back never.", "My head and I say thank you."]},
+ "laut": {"KLONK!": "CLONK!", "tock": "tock", "HATSCHI!": "ACHOO!", "KLACK": "CLACK", "SCHÄDELBRUCH!": "SKULL FRACTURE!", "KRACK!": "CRACK!", "*DOIIIING*": "*BOIIIING*", "ÄÄÄH …": "UHHH …", "HIHI.": "HEE HEE.", "*wackel wackel*": "*wiggle wiggle*"},
+ "leinwand": "The Doctor stands over {n} with a chisel and a hammer."
+}
