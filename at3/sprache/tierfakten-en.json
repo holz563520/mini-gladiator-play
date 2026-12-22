@@ -354,12 +354,101 @@
   {"t": "The Romans found them in Britain and took some home to fight in the Colosseum. Nothing here is a new idea.", "q": "https://sites.nd.edu/manuscript-studies/tag/alaunt"},
   {"t": "The Normans used them for bull baiting. The bulls would like it noted that they never asked for a hobby.", "q": "https://sites.nd.edu/manuscript-studies/tag/alaunt"}
  ]},
- "hund.bullmastiff": {"name": "Bullmastiff"},
- "hund.wolfshund": {"name": "Irish Wolfhound"},
- "hund.neufundlaender": {"name": "Newfoundland"},
- "hund.sharpei": {"name": "Shar-Pei"},
- "hund.chow": {"name": "Chow Chow"},
- "hund.malinois": {"name": "Malinois"},
+ "hund.dogge": {"fakten": [
+  {"t": "It is German, not Danish, and nobody knows for sure how the mix-up happened. Go on, correct it.", "q": "https://www.akc.org/expert-advice/lifestyle/7-facts-about-the-great-dane/"},
+  {"t": "In the Middle Ages people slept beside one to keep nightmares away. Ours is where they come from.", "q": "https://www.dogster.com/dog-breeds/great-dane-facts/"},
+  {"t": "Its ears used to be cropped so a boar had nothing to bite. You have two ears and no such plan.", "q": "https://www.dogster.com/dog-breeds/great-dane-facts/"}
+ ]},
+ "hund.ridgeback": {"fakten": [
+  {"t": "Hunted lions by teasing them like a matador and never touching one. You are not a lion. It will touch you.", "q": "https://www.akc.org/expert-advice/dog-breeds/the-rhodesian-ridgeback-once-hunted-lions/"},
+  {"t": "Almost all of them refuse to step into standing water. Back home it had crocodiles in it. Remember that if you find a puddle.", "q": "https://www.akc.org/expert-advice/dog-breeds/the-rhodesian-ridgeback-once-hunted-lions/"},
+  {"t": "Its breed standard was borrowed largely from the Dalmatian. The spots were left out. We add red ones on Sundays.", "q": "https://www.akc.org/expert-advice/dog-breeds/the-rhodesian-ridgeback-once-hunted-lions/"}
+ ]},
+ "hund.komondor": {"fakten": [
+  {"t": "Looks like a sheep so that wolves cannot tell whether the flock is guarded. They find out one at a time.", "q": "https://nationalpurebreddogday.com/the-komondors-coat/"},
+  {"t": "Wears thousands of felted cords, and a wolf cannot bite through them. Your sword is about to have a very long day.", "q": "https://nationalpurebreddogday.com/the-komondors-coat/"},
+  {"t": "Its breed club says you agree on what to guard, and the dog decides how. Our lawyers call this a problem.", "q": "https://komondorclubofamerica.org/working-komondor"}
+ ]},
+ "hund.akita": {"fakten": [
+  {"t": "Once only the imperial family and top nobles could own one, and its leash showed its rank. It outranks you on a string.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-akita/"},
+  {"t": "Has webbed toes for snow and dewclaws like ice picks for climbing out of frozen water. Climbing out of the pit took it a minute.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-akita/"},
+  {"t": "Hachiko went to the station for his dead master every evening for almost ten years. Nobody has ever waited for a gladiator that long.", "q": "https://www.akc.org/expert-advice/dog-breeds/helen-keller-was-a-true-dog-lover/"}
+ ]},
+ "hund.dobermann": {"fakten": [
+  {"t": "Named after a tax collector who was also the dog catcher and skinned dogs for a living. It got the name and the manners.", "q": "https://www.akc.org/expert-advice/dog-breeds/doberman-pinscher-history/"},
+  {"t": "The first ones are said to come from dogs that were due to be skinned. It takes nothing for granted, least of all your skin.", "q": "https://www.akc.org/expert-advice/dog-breeds/doberman-pinscher-history/"},
+  {"t": "Its first club was founded in a pub by a liqueur maker, who named a bitter after it. Both hit you from behind.", "q": "https://www.akc.org/expert-advice/dog-breeds/doberman-pinscher-history/"}
+ ]},
+ "hund.schaeferhund": {"fakten": [
+  {"t": "Used as a moving fence for flocks of up to 1,000 sheep. You are one man, and you are already going the wrong way.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-shepherd/"},
+  {"t": "The first one was bought at a dog show in 1899 for 200 gold marks and given a noble name. You cost less and came without one.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-shepherd/"},
+  {"t": "Rin Tin Tin was found as a puppy in France after a war and starred in 23 silent films. Your performance will not be silent.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-german-shepherd/"}
+ ]},
+ "hund.saupacker": {"fakten": [
+  {"t": "At one hunt in 1812 there were 350 boar hounds, reportedly dressed in armour like knights. Your helmet has a hole in it.", "q": "https://davidhancockondogs.com/archives/archive_171_239/230.html"},
+  {"t": "One expert wrote that any big, savage mongrel was good enough for boar hunting. It is how we hire, too.", "q": "https://davidhancockondogs.com/archives/archive_171_239/230.html"},
+  {"t": "The big rough dogs went in at the kill, so the tusks would not spoil the expensive ones. Guess why you go in first.", "q": "https://davidhancockondogs.com/archives/archive_171_239/230.html"}
+ ]},
+ "hund.barsoi": {"fakten": [
+  {"t": "Grabbed a wolf by the neck, just under the ear, and held on until the hunter came. Our hunter is on his break.", "q": "https://www.akc.org/expert-advice/dog-breeds/borzoi-history/"},
+  {"t": "One grand duke kept them sorted by colour, in eight kennels. We sort gladiators by size, in one hole.", "q": "https://www.akc.org/expert-advice/dog-breeds/borzoi-history/"},
+  {"t": "Practised on live wolves, caught, muzzled and delivered to the kennel. You were also delivered. You may keep your mouth free.", "q": "https://www.akc.org/expert-advice/dog-breeds/borzoi-history/"}
+ ]},
+ "hund.deerhound": {"fakten": [
+  {"t": "Once nobody below the rank of earl could own one. This one has noticed who is holding the leash.", "q": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-scottish-deerhound/"},
+  {"t": "Bred to bring down red deer of 180 kg, antlers and all, in a pack. You are half of that, and it came alone.", "q": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-scottish-deerhound/"},
+  {"t": "Probably will not bark when a stranger turns up. The stranger usually does the noise.", "q": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-scottish-deerhound/"}
+ ]},
+ "hund.taigan": {"fakten": [
+  {"t": "By tradition a good one was never sold. You could only be given it, or steal it. Ours has no papers. Stop asking.", "q": "https://nationalpurebreddogday.com/?p=30444"},
+  {"t": "Legend says the first one hatched from a stolen vulture's egg. It still looks at you the way its mother would.", "q": "https://nationalpurebreddogday.com/?p=30444"},
+  {"t": "Its owners do not like showing it to strangers, so you need a village elder to ask. Our elder asked. He is resting.", "q": "https://nationalpurebreddogday.com/?p=30444"}
+ ]},
+ "hund.lurcher": {"fakten": [
+  {"t": "Folklore says it was crossbred to hide the greyhound inside, because poor men were not allowed one. Your sausage was no secret.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/lurchers-the-ferraris-of-the-dog-world-who-can-steal-anything-from-anywhere-259021"},
+  {"t": "A medium one can jump about 2 metres from a standstill. The fence was 1.90. We are looking for whoever saved the 10 centimetres.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/lurchers-the-ferraris-of-the-dog-world-who-can-steal-anything-from-anywhere-259021"},
+  {"t": "One turned up at a castle wedding carrying a deer's head that was weeks old. Still the best present on the table.", "q": "https://www.countrylife.co.uk/out-and-about/dogs/lurchers-the-ferraris-of-the-dog-world-who-can-steal-anything-from-anywhere-259021"}
+ ]},
+ "hund.husky": {"fakten": [
+  {"t": "The Chukchi say two of them guard the gates of heaven and turn away anyone who was cruel to a dog. Swing with care.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/"},
+  {"t": "In 1925 more than 100 sled dogs rushed medicine about 1,000 km to Nome. Our medic lives next door and is always late.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/"},
+  {"t": "Friendly to strangers, a poor guard dog and an expert at escaping. So are most of our guards.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-siberian-husky/"}
+ ]},
+ "hund.bullterrier": {"fakten": [
+  {"t": "Its inventor reportedly went to prison in 1855 for stealing rabbits from a vicar. The dog has kept the family standards.", "q": "https://www.akc.org/expert-advice/dog-breeds/bull-terrier-history/"},
+  {"t": "One reportedly bit the breed's own inventor in the show ring. Its owner said the man had started it. We believe the dog.", "q": "https://www.akc.org/expert-advice/dog-breeds/bull-terrier-history/"},
+  {"t": "Dalmatians were bred in to make it white. White is a brave choice for this line of work. We wash it on Mondays.", "q": "https://www.akc.org/expert-advice/dog-breeds/bull-terrier-history/"}
+ ]},
+ "hund.bullmastiff": {"name": "Bullmastiff", "fakten": [
+  {"t": "A breeder once offered a pound to any man who could escape his muzzled one. He kept the pound. We skip the muzzle.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"},
+  {"t": "In 1901 its breeder said he would rather have one of these in a night fight than three men. We tested it. Three was generous.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"},
+  {"t": "Bred to knock poachers down and hold them, not to maul them. Ours was off sick for the second half of the lesson.", "q": "https://www.akc.org/expert-advice/dog-breeds/bullmastiff-history/"}
+ ]},
+ "hund.wolfshund": {"name": "Irish Wolfhound", "fakten": [
+  {"t": "In 391 a Roman thanked his brother for seven of them. All Rome stared in wonder, he wrote. The front row stared briefly.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"},
+  {"t": "In 1652 Cromwell banned exporting them, that is how badly everyone wanted one. We manage it with a padlock.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"},
+  {"t": "Its rescuer had his ideal dog built life-size in painted cardboard. We train new gladiators against that one. It is ahead.", "q": "https://akc.org/expert-advice/dog-breeds/irish-wolfhound-history-behind-the-breed"}
+ ]},
+ "hund.neufundlaender": {"name": "Newfoundland", "fakten": [
+  {"t": "Lord Byron buried his in a bigger tomb than he got himself. Gladiators share one. With each other.", "q": "https://www.akc.org/expert-advice/dog-breeds/newfoundland-history/"},
+  {"t": "Still patrols beaches in France and Italy to pull people out of the water. Out of the arena it pulls only parts.", "q": "https://www.akc.org/expert-advice/dog-breeds/newfoundland-history/"},
+  {"t": "One crossed America with Lewis and Clark and chased off a charging buffalo. It will not need a run-up for you.", "q": "https://www.akc.org/expert-advice/dog-breeds/newfoundland-history/"}
+ ]},
+ "hund.sharpei": {"name": "Shar-Pei", "fakten": [
+  {"t": "Its skin is so loose that a dog biting it just gets a mouthful of wrinkle. Then it turns round inside its own coat.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-chinese-shar-pei/"},
+  {"t": "Guinness once listed it as the rarest dog in the world. There is still only one in this cage. The other two were gladiators.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-chinese-shar-pei/"},
+  {"t": "Its blue-black tongue was thought to scare off evil spirits when it barked. Not one has been seen here. Coincidence, says the keeper.", "q": "https://www.akc.org/expert-advice/lifestyle/7-things-you-didnt-know-about-the-chinese-shar-pei/"}
+ ]},
+ "hund.chow": {"name": "Chow Chow", "fakten": [
+  {"t": "Its name is probably garbled English for knick-knacks. Do not put it on a shelf. Do not be on the shelf.", "q": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-chow-chow/"},
+  {"t": "A Chinese emperor of the 7th century reportedly kept about 2,500 of them. The dog food bill is why emperors look so tired.", "q": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-chow-chow/"},
+  {"t": "Walks on stiff legs, as if on stilts. Men have laughed at that walk. It has never had to hurry for them.", "q": "https://www.akc.org/expert-advice/dog-breeds/fun-facts-chow-chow/"}
+ ]},
+ "hund.malinois": {"name": "Malinois", "fakten": [
+  {"t": "Some are trained to jump with a parachute, all by themselves. Looking up will not help. Not looking up helped even less.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-belgian-malinois/"},
+  {"t": "In the army it may get body armour and night-vision gear. You get a loincloth, and we want that back.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-belgian-malinois/"},
+  {"t": "Named after Malines, the Belgian town it was bred in. You will be named on a small list, by the exit.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-belgian-malinois/"}
+ ]},
  "hund.boxer": {"name": "Boxer"},
  "hund.amstaff": {"name": "American Staffordshire Terrier"},
  "hund.bulldogge": {"name": "English Bulldog"},
