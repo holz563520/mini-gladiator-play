@@ -239,23 +239,6 @@ function wo(k,nr,tick){var t=ORTE.get(k);if(!t||!t.pk||!t.S||nr<0||nr>=t.pk.n)re
 function streu(t,z,h){var P=t.pk,L=P.streu.get(z);if(!L){var S=t.S,W=S.W,c=S.Z.c[z],i0=c%W,j0=(c-i0)/W;L=[];for(var dj=-2;dj<=2;dj++)for(var di=-2;di<=2;di++){var i=i0+di,j=j0+dj;if(i<0||j<0||i>=W||j>=W)continue;var k=j*W+i,v=S.M[k]&15;if(v&&v!==7&&S.idx[k]>=0)L.push(di,dj)}
   if(!L.length)L.push(0,0);P.streu.set(z,L)}var q=(h%(L.length>>1))*2;return[L[q]+((h>>>8)&255)/255*.6-.3,L[q+1]+((h>>>16)&255)/255*.6-.3]}
 
-// NA9 (nachtweg.js): die echten Gassen von Ort k vom Tor in Richtung (dx, dy) bis vor die Tür des Hauses h = {id, q, n}. null, bis Plan und Karte des Tors da sind. Weltfelder: tuer (davor), feld (Türfeld),
-// warte = so viele Felder hinter dem Tor wird gewartet, punkt(s) = Stelle nach s Feldern, haus(x, y) = Haus auf dem Feld?, verdeckt(x, y) = so viele Bildpunkte (1×) über dem Boden verdeckt ein Haus oder die Mauer
-// davor. Geschosse stehen nicht im Wegnetz: Regel aus stadtbild.js stock nach der Hausart, Unklares lieber zu hoch (dann Punktmuster statt Füße auf dem Dach)
-var STOCK={shack:1,cottage:1,tenement:3};
-function gassen(k,h,dx,dy){var t=ORTE.get(k),S=t&&t.S;if(AUS||!S||!t.plan||!t.pk||!SW)return null;var a=torZiel(t,dx,dy,0),hz={};hz[h.id]=h.n;if(a<0||!S.K[a])return null;var b=SW.zielVon(S,{art:'heim',haus:h.id,q:h.q|0},{O:t.pk.Ostub,hausZahl:hz,nr:0});if(b<0)return null;
- var P=SW.pfad(S,a,b);if(!P)return null;var W=S.W,x0=t.plan.x0,y0=t.plan.y0,Z=P.z,n=Z.length,e=Math.max(1,P.echt&&n>1?n-2:n-1),key=t.plan.key+':'+a+':'+b,tore=S.Z.gruppen.tor.map(function(z){return S.Z.c[z]}),HO=new Map();
- function xy(c){return[x0+c%W+.5,y0+Math.floor(c/W)+.5]}
- function zelle(x,y){var i=Math.floor(x-x0),j=Math.floor(y-y0);return i>=0&&j>=0&&i<W&&j<W?j*W+i:-1}
- function innen(x,y){var c=zelle(x,y);return c>=0&&(S.M[c]&15)===7}
- function hoch(c){if(c<0)return 0;var v=S.M[c]&15;if(v!==7&&v!==0)return 0;if(HO.has(c))return HO.get(c);if(!v){var w=tore.some(function(z){return Math.max(Math.abs(z%W-c%W),Math.abs(((z/W)|0)-((c/W)|0)))<=5})?64:0;HO.set(c,w);return w}
-  var Q=[c],L=[c],g=0,V=S.Z.V;HO.set(c,0);while(Q.length&&L.length<400){var q=Q.pop();[q-W,q+W,q%W?q-1:-1,q%W<W-1?q+1:-1].forEach(function(m){if(m>=0&&m<W*W&&(S.M[m]&15)===7&&!HO.has(m)){HO.set(m,0);Q.push(m);L.push(m)}})}
-  var D=new Set(L);for(var id in V)if(V[id].some(function(z){return D.has(S.Z.c[z])}))g=Math.max(g,STOCK[id]||2);if(tore.length<2)g=1;var H=(g||2)*50+8;L.forEach(function(m){HO.set(m,H)});return H}
- return{key:key,echt:P.echt,felder:e,warte:Math.min(5,Math.floor(e/3)),tuer:P.echt?xy(Z[e]):xy(Z[n-1]),feld:xy(Z[n-1]),mitte:[x0+W/2,y0+W/2],haus:innen,
-  steht:function(){return ORTE.get(k)===t&&t.plan&&t.S===S},
-  punkt:function(s){s=Math.max(0,Math.min(e,s));if(!P.echt){var A0=xy(Z[0]),B0=xy(Z[n-1]);s/=e;return[A0[0]+(B0[0]-A0[0])*s,A0[1]+(B0[1]-A0[1])*s]}var i=Math.min(Math.floor(s),n-1),p=xy(Z[i]),q=xy(Z[Math.min(n-1,i+1)]);s-=i;return[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s]},
-  verdeckt:function(x,y){var m=0;for(var s=.2;s<5;s+=.2)m=Math.max(m,hoch(zelle(x+s,y+s))-32*s);return m}}}
-
 // ── Auswahl im Ausschnitt (Zeitanteile) ──
 function auswahl(t,A,R,m,lod,budget,bild){var P=t.pk,sel=t.sel;if(!sel||sel.done&&jetzt()-sel.t>=SEL_MS||sel.R!==R.key){
   var neu={i:0,kand:[],t:jetzt(),R:R.key,done:false,liste:sel&&sel.liste||[],ms:0};t.sel=sel=neu}
@@ -362,7 +345,7 @@ function setzeO(o){O=o;grenzen();typen();return libs()}
 function zustand(){var o={};for(var k in M)o[k]=M[k];if(fern()){o.gezeigt=0;o.aktiv=0}o.aus=AUS;o.handy=HANDY;o.capGrund=CAP;o.indMax=INDMAX;o.helfer=!!HK;o.jobs=HKjobs.length;o.orteListe=Array.from(ORTE.values()).map(function(t){return{k:t.k,name:t.name,bx0:t.bx0,by0:t.by0,bx1:t.bx1,by1:t.by1,plan:!!t.plan,karten:t.S?t.S.fertig+'/'+t.S.offen:'',paket:t.pk?t.pk.n:0,fehler:t.fehler||t.pFehler||null}});return o}
 
 var SL={AUS:AUS,AUS7:AUS7,TOR_NEU:TOR_NEU,TOR_H:TOR_H,GAST_MAX:GAST_MAX,tor:tor,torNeu:torNeu,torZiel:torZiel,wo:wo,tunTextA:tunTextA,zahl:zahl,werI:werI,umleiten:umleiten,abwesend:abwesend,TEIL:TEIL,zusammen:zusammen,zusammenTeil:zusammenTeil,zusammenEnde:zusammenEnde,CAP_PC:CAP_PC,CAP_HANDY:CAP_HANDY,LODF:LODF,SEL_MS:SEL_MS,SLICE_MS:SLICE_MS,POSE:POSE,paket:paket,start:start,malen:malen,bei:bei,ortNeu:ortNeu,vomOrtskern:vomOrtskern,
- gassen:gassen,lage:lage,segBei:segBei,tunText:tunText,typen:typen,probeOrt:probeOrt,setzeO:setzeO,zustand:zustand,liste:function(){return fern()?[]:LISTE.slice()},tunZu:tunZu,
+ lage:lage,segBei:segBei,tunText:tunText,typen:typen,probeOrt:probeOrt,setzeO:setzeO,zustand:zustand,liste:function(){return fern()?[]:LISTE.slice()},tunZu:tunZu,
  _libs:function(sw,ga,s64){SW=sw;GA=ga||null;S64=s64||null;LIBS=Promise.resolve(true)},
  messNeu:function(){M.maxMs=0;M.teilAuswahl=0;M.teilLage=0;M.teilMalen=0;M.selMaxRunde=0},grenzenSetzen:function(o){if(o.cap!=null)CAP=o.cap;if(o.ind!=null)INDMAX=o.ind;AKT.forEach(function(t){t.sel=null})},obergrenzen:obergrenzen,obergrenzenSetzen:obergrenzenSetzen,LW8_KEY:LW8_KEY,LW8_GRUND:LW8_GRUND,LW8_SPANNE:LW8_SPANNE,lw8Art:lw8Art,LW8_AUS:LW8_AUS,_orte:ORTE};
 if(typeof module!=='undefined'&&module.exports)module.exports=SL;else root.AT3STADTLEBEN=SL;

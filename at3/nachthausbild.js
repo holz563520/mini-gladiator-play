@@ -3,6 +3,7 @@
 // · dach({seed}): First, Mond, Stadt, Spalt zwischen den Häusern. Flucht über das Dach.
 // Beide: S.schritt(ms) bis true (Häppchen), dann S.zeichne(g, {t, stufe, tuer 0–1, seil 0–1, sack, fackel 0–1, figuren:[{fy, male(g)}]}) in 520 × 360 Weltpunkten, S.speicher(), S.frei().
 //   S.tuer, S.fenster = Fußpunkt der Tür und Mitte des Fluchtfensters, S.boden = Fußlinie der Gasse, beim Dach S.first (Fußlinie) und S.spalt [x0, x1].
+// NA9b: licht = Helligkeit je Fenster (0 bis 1, fensterZahl Einträge) statt der Regel nach Gehörstufe.
 // NA17: front.zeichne nimmt wach (1 Licht unter der Haustür, 1 oder 2 Licht in einem Fenster); ding(art) = Hocker, Tisch, Kerze, Laterne … der wachen Leute, schein(r, farbe) = weicher Lichtfleck.
 // Zeichenhelfer, Raster und Größe (Figur 52 Punkte) aus innenraum.js (NA3). Licht wird einmal gerechnet. Menschen und Tiere sind nie gemalt (Regel 22), Dachränder ausgefranst (Regel 23).
 (function(root){
@@ -91,7 +92,7 @@ function front(o){Z=werk();var S0=STIL[o.stil]||PUTZ,st=STOCK[o.haus]||2,s=(o.se
  for(y=0;y<H;y+=4)(function(y){J.push(function(S){licht(S.g,y,4,kopf,[[214,184,175,1.05]],BO)})})(y);
  J.push(function(S){var g=S.g;Z.R(g,211,177,6,9,'#fff3c8');Z.R(g,210,176,8,11,'rgba(255,217,138,.6)')});
  return basis(J,function(g,q){var S=this,t=q.t||0,stufe=q.stufe||0,R=Z.R,L=[];g.imageSmoothingEnabled=false;g.drawImage(S.c,0,0,W,H);
-  var an=FE.map(function(f,n){return q.wach&&stufe<3&&n===(st>1?2:1)?.8:stufe>=3?1:stufe===2?n===(st>1?3:0)?.9:0:stufe===1?n===(st>1?3:0)?.35:0:0});
+  var an=q.licht||FE.map(function(f,n){return q.wach&&stufe<3&&n===(st>1?2:1)?.8:stufe>=3?1:stufe===2?n===(st>1?3:0)?.9:0:stufe===1?n===(st>1?3:0)?.35:0:0});
   FE.forEach(function(f,n){if(n===FL&&q.seil)return;if(an[n])scheibe(g,f,an[n]*(.92+.08*Math.sin(t*9+n*2)),S0)});
   g.save();g.globalCompositeOperation='lighter';FE.forEach(function(f,n){if(!an[n])return;g.globalAlpha=an[n]*(.4+.05*Math.sin(t*9+n*2));g.drawImage(S.warm,f[0]+f[2]/2-48,f[1]+f[3]/2-44,96,96)});if(stufe<3)g.globalAlpha=.10+.05*Math.sin(t*7.3)*Math.sin(t*3.1);if(stufe<3)g.drawImage(S.warm,158,126,112,112);g.restore();
   if(q.wach===1&&!(q.tuer>0)){R(g,TX,BO-3,TW,3,'#ffc45a');R(g,TX+2,BO-3,TW-4,1.5,'#fff0b8');g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5;g.drawImage(S.warm,TX-14,BO-28,TW+28,64);g.restore()}      // NA17: Licht unter der Haustür
@@ -99,7 +100,7 @@ function front(o){Z=werk();var S0=STIL[o.stil]||PUTZ,st=STOCK[o.haus]||2,s=(o.se
   if(q.seil){var f=FE[FL],x=f[0]+f[2]/2;R(g,f[0],f[1],f[2],f[3],stufe>=3?'#e0a050':'#0e0a12');if(stufe>=3)R(g,f[0]+6,f[1]+6,f[2]-12,f[3]-8,'#f4cc7c');var len=(BO+14-f[1]-f[3])*q.seil;for(var k=0;k<len;k+=3){var kn=k%27<3;R(g,x-(kn?3:2)+Math.sin(k/19+t*2)*1.6,f[1]+f[3]+k,kn?6:4,3,kn?'#a8a08c':(k/27&1)?'#d8d2c0':'#c8a0a0')}
    var v=Math.sin(t*3)*3;R(g,f[0]-1,f[1]-2,7,f[3]-4,'#b8a8c8');R(g,f[0]+4+v,f[1]+6,5,f[3]-14,'#cfc2dc');if(q.sack){Z.oval(g,f[0]+f[2]-7,f[1]+f[3]-5,8,7,'#6a5230');Z.oval(g,f[0]+f[2]-8,f[1]+f[3]-6,6,5,'#8a6c42');R(g,f[0]+f[2]-9,f[1]+f[3]-14,4,4,'#5a4426');R(g,f[0]+f[2]-3,f[1]+f[3]-5,2,2,'#f3d383')}}
   (q.figuren||[]).slice().sort(function(a,b){return a.fy-b.fy}).forEach(function(f){f.male(g)});fackeln(g,S,q.fackel,t,428,BO+70)},
-  {typ:'front',tuer:[TX+TW/2,BO+4],fenster:[FE[FL][0]+FE[FL][2]/2,FE[FL][1]+FE[FL][3]],boden:BO+44})}
+  {typ:'front',fensterZahl:FE.length,tuer:[TX+TW/2,BO+4],fenster:[FE[FL][0]+FE[FL][2]/2,FE[FL][1]+FE[FL][3]],boden:BO+44})}
 function scheibe(g,f,a,S0){var R=Z.R,x=f[0],y=f[1],w=f[2],h=f[3];g.save();g.globalAlpha=Math.min(1,a);R(g,x,y,w,h,'#c9802e');R(g,x+2,y+2,w-4,h-4,'#e8a848');R(g,x+8,y+10,w-16,h-16,'#f8cc74');R(g,x+w/2-5,y+h-16,10,10,'#fff0c0');g.restore();R(g,x+w/2-1,y,2,h,Z.shade(S0.holz,.8));R(g,x,y+h/2-1,w,2,Z.shade(S0.holz,.8))}
 
 function dach(o){Z=werk();var s=(o.seed|0)||1,S0=STIL[o.stil]||PUTZ,DF=S0.decke==='ziegel'?S0.dach:PUTZ.dach,F=236,A=292,B=346,J=[],y;

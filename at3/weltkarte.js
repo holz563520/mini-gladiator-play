@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='707e2430', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='8b7e5049', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -272,7 +272,7 @@ var t0=performance.now(),WG=0;
   if(WEGK)WEGK.malen(0,CX,CY,Z,W,H,lod,ruht);      // WL6: Versteck hinter der Straße
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(WEGK)WEGK.malen(1,CX,CY,Z,W,H,lod,ruht);      // WL6: Bande, Zeuge, Soldaten, Straßen beim Platzieren (wegkarte.js)
-  if(NWEG)NWEG.malen(CX,CY,Z,W,H,lod,lod<STUFEN);      // NA9: Nacht, Fensterlicht und Trupp in Mänteln (nachtweg.js, eigener Zeitgeber), über allen Figuren
+  if(NWEG)NWEG.malen(CX,CY,Z,W,H,lod,lod<STUFEN);      // NA9: Nacht und Trupp in Mänteln (nachtweg.js, eigener Zeitgeber), über allen Figuren
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
   if(ERAND&&lod<STUFEN){var te=performance.now();einflussMalen(CX,CY,Z,W,H);M.einflussMs=performance.now()-te}      // N17b: Rand des Einflussbereichs beim Bauen
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
@@ -741,10 +741,10 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
     folgeAus:function(){if(NWEG)NWEG.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});SUK.meld(SUM)};
   s.onerror=function(){setTimeout(function(){SUL=false;suche(SUM)},5000)};document.head.appendChild(s)}
  addEventListener('at3:suche',function(e){suche(e.detail)});setTimeout(function(){if(!SUM&&kern&&kern.zustand&&kern.zustand.suche)suche(kern.zustand.suche)},0);
- // NA9 Der Weg durch die Nacht (NACHTARBEIT_FAHRPLAN.md): nachtweg.js malt Trupp, Nacht und Fensterlicht selbst; geladen erst, wenn ein Trupp der Nachtarbeit unterwegs ist. Notausschalter ?na9=0, ?na=0
+ // NA9 Der Weg durch die Nacht (NACHTARBEIT_FAHRPLAN.md): nachtweg.js malt Trupp und Nacht selbst (NA9b: auf den echten Straßen, über dem Meer im Boot); geladen erst, wenn ein Trupp der Nachtarbeit unterwegs ist. Notausschalter ?na9=0, ?na=0
  var NWEG=null, NWM=null, NWL=false;
  function nachtweg(m){if(tot||/[?&]na9?=0(?![0-9])/.test(location.search))return;NWM=m;if(NWEG){NWEG.meld(m);return}if(!m||!m.st||NWL||!kern)return;NWL=true;var s=document.createElement('script');s.src=BASIS+'nachtweg.js?v='+V;
-  s.onload=function(){if(tot||!window.AT3NACHTWEG)return;NWEG=window.AT3NACHTWEG.start({g:g,cv:cv,S:S,V:V,BASIS:BASIS,WX:WX,umX:umX,kern:kern,FK:FK,hoeheBei:RHAPI.hoeheBei,cam:RHAPI.cam,tick:RHAPI.tick,pal:RHAPI.pal,verdeckt:RHAPI.verdeckt,zf:RHAPI.zf,plan:RHAPI.plan,punkt:punktBild,frage:function(f,w){return frage(f,w)},
+  s.onload=function(){if(tot||!window.AT3NACHTWEG)return;NWEG=window.AT3NACHTWEG.start({schiff:schiff,schiffFarbe:schiffFarbe,meerBei:function(x,y){return meerBei(x,y)},g:g,cv:cv,S:S,V:V,BASIS:BASIS,WX:WX,umX:umX,kern:kern,FK:FK,hoeheBei:RHAPI.hoeheBei,cam:RHAPI.cam,tick:RHAPI.tick,pal:RHAPI.pal,verdeckt:RHAPI.verdeckt,zf:RHAPI.zf,plan:RHAPI.plan,punkt:punktBild,frage:function(f,w){return frage(f,w)},
     laeuft:function(){return PLZ.fest!=null||PLZ.v>0&&performance.now()-PLZ.at<1000},globus:function(){return !!glob},unter:function(){return !!(GA&&GA.unter)},fig:function(id){return FIG.get(id)||null},
     folgeAus:function(){if(SUK)SUK.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});NWEG.meld(NWM)};
   s.onerror=function(){setTimeout(function(){NWL=false;nachtweg(NWM)},5000)};document.head.appendChild(s)}
