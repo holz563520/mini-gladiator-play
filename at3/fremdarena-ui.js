@@ -11,6 +11,8 @@
 //  der Stufe der Arena (arenastufe.js, lädt diese Datei selbst dazu). Herkunft und Besitzer kommen fertig aus dem Bildkern (Frage „arena“ kader, wie die Arenakarte). Bei der Ankunft nennt die
 //  Kampfansage beide Seiten. Solange arenakarte.js noch STUFENKAMPF=false trägt, stellt karteStufen die offene Arenakarte auf Preisgeld und Regeln der Stufe um; danach tut es nichts.
 //  Neue Texte stehen hier in NEU (f6.*). Notausschalter ?ap6=0 (auch ?ap=0): Fenster, Preise und Gegner wie vor AP6; schon laufende Züge kommen trotzdem an.
+// AW4 (TURNIER_FAHRPLAN.md): In der neuen Arenakarte (AT3ARENAKARTE.vier) zeichnet malenPark4 statt malenPark: eigene Leute und Schulen als Gesichter, eine Schule antippen wählt sie, „Roster“ daneben zeigt den
+//  Kader, roter Knopf schickt los (fragt bei fünf Totenköpfen einmal nach). Regeln, Preise und Befehl unverändert. Notausschalter ?aw4=0, ?aw=0.
 // Kosten: nichts je Bild oder Tick; Fenster und Gegner nur beim Öffnen, bei Auswahl und beim Kampf (höchstens 3 Figuren). Notausschalter ?n18c5=0 (kein Knopf, keine Frage).
 (function(root){
 'use strict';
@@ -45,6 +47,7 @@ var NEU={
  'f6.titel.kampf':'Your ludus against {schule} at {arena}',
  'f6.sieg':'Victory at {arena}! {gold} gold in the purse and the crowd has learned your name, mostly to curse it.','f6.sieg2':'Victory at the games of {arena}! A double purse of {gold} gold, and the crowd has learned your name, mostly to curse it.',
  'f6.niederlage':'Defeat at {arena}. The judges were very fair to their nephews.','f6.offen':'Nobody won at {arena}. Everybody bled, nobody got paid.',
+ 'f6.kader':'Roster','f6.kader.lang':'Roster of {schule}','f6.kurz':'games {wann}',
  'f6.z.wartet':'{n} of yours are camping at the arena until the games {wann}.'};
 var UI={T:null,L:null,laeuft:false,fertig:{},F:null,n:0,wartet:{},letztQ:''};
 function tx(k,w){var s=UI.T&&UI.T[k];if(s==null)s=NEU[k];if(s==null)return k;if(w)for(var n in w)s=s.split('{'+n+'}').join(w[n]);return s}
@@ -158,16 +161,16 @@ function stil(){if(STIL||!root.document)return;STIL=true;var s=root.document.cre
   '.fa .fa-wen .knopf{flex:1 1 100%}.fa .fa-wahl .knopf.an{background:var(--blut,#6a0c06);color:var(--papier,#e2cc9a)}.fa .fa-wahl .knopf.an small{color:var(--papier,#e2cc9a)}.fa ul{margin:4px 0 4px 18px;padding:0}.fa .fa-knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}';
  root.document.head.appendChild(s)}
 // Fenster „Away Fixture“ in el. o = {k, ort, gr, punkt [x,y], heim [x,y]|null, glad (Meldung oder Funktion), befehl(w), esc}
-function zeigen(el,o){if(!el)return;stil();UI.F={el:el,o:o,sel:[],seed:wuerfel(),meld:'',K:parkKarte(o.k),i:'',sp:null,her:{},h:''};el.dataset.k=String(o.k);el.hidden=false;
+function zeigen(el,o){if(!el)return;stil();UI.F={el:el,o:o,sel:[],seed:o.halt&&o.halt.seed!=null?o.halt.seed:wuerfel(),meld:'',K:parkKarte(o.k),i:'',sp:null,her:{},h:'',frag:false,wort:'',fort:null,fehl:''};el.dataset.k=String(o.k);el.hidden=false;
  if(!el._fa){el._fa=1;el.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-fa]');if(!b||!UI.F||UI.F.el!==el)return;klick(b.dataset.fa,b.dataset.v)})}
- malen();if(el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(x){}}
+ malen();if(!vier()&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest'})}catch(x){}}
 function zu(el){if(el){el.hidden=true;el.innerHTML=''}if(UI.F&&UI.F.el===el)UI.F=null}
-function klick(a,v){var F=UI.F,o=F.o,G=glad(o);
+function klick(a,v){var F=UI.F,o=F.o,G=glad(o);if(F.K&&vier()&&klick4(F,G,a,v))return;
  if(a==='zu')return zu(F.el);
  if(a==='g'){F.i=v;F.seed=wuerfel();return malen()}
  if(a==='w'){var id=+v,i=F.sel.indexOf(id);if(i>=0)F.sel.splice(i,1);else if(F.sel.length<maxt(G))F.sel.push(id);return malen()}
  if(a==='los'){if(!F.sel.length||!an(G))return;var q='fa'+Date.now().toString(36)+(UI.n++).toString(36),w=befehlFuer(o,F.sel,F.seed,q);if(!w)return;if(F.K&&!parkBefehl(F,w))return;
-  o.befehl(w);UI.wartet[q]={ids:w.ids.slice(),t:Date.now()};UI.letztQ=q;F.meld=F.K?tx('f6.gesendet',{n:w.ids.length,arena:w.arena}):tx('fa.gesendet',{n:w.ids.length,ort:w.ort});F.sel=[];F.seed=wuerfel();return malen()}}
+  o.befehl(w);UI.wartet[q]={ids:w.ids.slice(),t:Date.now()};UI.letztQ=q;if(F.K&&vier())unterwegs4(F);F.meld=F.K?tx('f6.gesendet',{n:w.ids.length,arena:w.arena}):tx('fa.gesendet',{n:w.ids.length,ort:w.ort});F.sel=[];F.seed=wuerfel();return malen()}}
 function meldText(G){var q=UI.letztQ,M=meldungen(G),m=null;if(!q)return '';M.forEach(function(x){if(x&&x.q===q)m=x});if(!m)return '';
  if(m.ok)return tx('fa.m.ok');var s=tx('fa.m.'+m.grund);return s==='fa.m.'+m.grund?tx('fa.m.nein'):s}
 function vorschau(o,G,n){if(!n)return[];var tot=(G.fa.tot&&G.fa.tot[o.k])||[];return gegner({zug:{seed:UI.F?UI.F.seed:0,k:o.k,ort:o.ort,gr:o.gr},tot:tot},n,G.wseed>>>0)}
@@ -189,7 +192,7 @@ function wahl(F){var L=optionen(F);for(var i=0;i<L.length;i++)if(L[i].i===F.i)re
 function herHolen(F,G,w){var q=w.gk+'.'+w.s;if(F.her[q]!==undefined)return F.her[q];F.her[q]=null;herkunft(F.K.k,w.gk,w.s,G).then(function(H){F.her[q]=H;if(H&&UI.F===F)malen()});return null}
 function parkBefehl(F,b){var K=F.K,w=wahl(F),H=F.her[w.gk+'.'+w.s],l=K.lage;b.gr=K.gr;b.s=w.s;b.gk=w.gk;b.stufe=K.stufe|0;if(w.sp!=null)b.spieltag=w.sp;if(l)b.tor=[(((l.x+(l.w>>1))%WX)+WX)%WX,l.y+l.h];
  b.arena=String(K.name).slice(0,120);b.schule=String(w.name).slice(0,120);b.gort=String(w.ort).slice(0,120);b.bes=String(H&&H.bes||'').slice(0,120);b.hn=String(K.schulen[0].name).slice(0,120);return b}
-function malenPark(F,G){var o=F.o,e=o.esc,K=F.K,A=AK(),h='';spieleHolen(F,G);var w=wahl(F),L=kader(G),Z=G.fa.zug||[],voll=Z.length>=maxz(G),r=G.fa.rs&&G.fa.rs[w.gk+'.'+w.s],t=reiseTage(F);
+function malenPark(F,G){if(vier())return malenPark4(F,G);var o=F.o,e=o.esc,K=F.K,A=AK(),h='';spieleHolen(F,G);var w=wahl(F),L=kader(G),Z=G.fa.zug||[],voll=Z.length>=maxz(G),r=G.fa.rs&&G.fa.rs[w.gk+'.'+w.s],t=reiseTage(F);
  F.sel=F.sel.filter(function(id){return L.some(function(k){return k.id===id&&!k.grund})});var n=F.sel.length,H=herHolen(F,G,w);
  h+='<h3>'+e(tx('f6.titel'))+'</h3>'+(K.stufe?'<p><b>'+e(tx(A?'f6.stufe':'f6.stufe0',{n:K.stufe,name:A?A.tx('as.name.'+K.stufe):''}))+'</b></p>':'')+'<p>'+e(tx('f6.wen'))+'</p><div class="fa-wahl fa-wen">';
  optionen(F).forEach(function(x){var s=x.i===w.i;h+='<button type="button" class="knopf klein'+(s?' an':'')+'" data-fa="g" data-v="'+e(x.i)+'" aria-pressed="'+s+'">'+e(x.name)+'<small>'+e(x.klein)+'</small></button>'});h+='</div>';
@@ -206,6 +209,32 @@ function malenPark(F,G){var o=F.o,e=o.esc,K=F.K,A=AK(),h='';spieleHolen(F,G);var
  if(voll)h+='<p class="leise">'+e(tx('fa.voll'))+'</p>';var m=meldText(G)||F.meld;if(m)h+='<p class="leise" id="faMeld">'+e(m)+'</p>';
  h+='<div class="fa-knoepfe"><button type="button" class="knopf" data-fa="los"'+(n&&!voll&&o.punkt?'':' disabled')+'>'+e(tx('fa.los'))+'</button> <button type="button" class="knopf klein" data-fa="zu">'+e(tx('fa.zu'))+'</button></div>';
  if(F.h!==h){F.h=h;F.el.innerHTML=h}}
+// ── AW4: dasselbe Fenster als Bilder ──
+function vier(){var A=AK();return A&&A.vier&&A.vier.an?A.vier:null}
+function sage4(F,k){F.wort=vier().kw(k);clearTimeout(F.uhr);F.uhr=setTimeout(function(){if(UI.F===F){F.wort='';malen()}},1800);malen()}
+// Antippen, das hier anders ist als im alten Fenster (true = erledigt). Losschicken: erst hier fragen, dann der gewohnte Weg
+function klick4(F,G,a,v){var V=vier(),c,i,m;if(a==='g'){F.i=v;if(F.o.halt)F.o.halt.i=v;F.frag=false;malen();return true}
+ if(a==='w'){m=V.leute().filter(function(x){return x.id===+v})[0];i=F.sel.indexOf(+v);if(!m||m.grund||!m.g)return true;F.wort='';if(i>=0){if(F.sel.length<2)sage4(F,'einer');else{F.sel.splice(i,1);F.frag=false;malen()}}else if(F.sel.length>=maxt(G))sage4(F,'drei');else{F.sel.push(m.id);F.frag=false;malen()}return true}
+ if(a==='los'){if(!F.sel.length||(G.fa.zug||[]).length>=maxz(G)||Date.now()<(F.sperre||0))return true;c=V.chance(F.K.stufe);if(c&&!c.unbekannt&&c.skulls===5&&!F.frag){F.frag=true;F.sperre=Date.now()+300;malen();return true}}
+ return false}
+function unterwegs4(F){var V=vier(),M=V.gewaehlt(),w=wahl(F),KW=root.AT3KAMPFWAHL,c=V.chance(F.K.stufe)||{},t=KW.tageHeim(F.K.tage,w.sp!=null?w.sp-F.sp.ab:0);F.frag=false;F.fehl='';
+ F.fort={wer:M.length>1?V.kw('weg.n',{n:M.length}):V.kw('weg.1',{name:V.kurz(M[0].name)}),heim:V.kw(t<2?'heim.1':'heim.n',{n:t})+' '+V.kw(c.unbekannt?'heim.fremd':c.skulls<3?'heim.gut':c.skulls<4?'heim.halb':'heim.schlecht')}}
+function figur(s,stufe,nr,ws){var k=ausSchule({s:s.s,gk:s.k,gort:s.ort,gr:5,stufe:stufe|0},nr,ws);return{key:'f'+s.k+'.'+k.nr,g:k.g,name:k.name}}
+function malenPark4(F,G){var V=vier(),e=F.o.esc,K=F.K,L=V.leute(),el=F.el,h='',m=null,w,n,roll,alt,T=F.o.halt||{};spieleHolen(F,G);if(T.i&&!F.sp.laedt)F.i=T.i;T.seed=F.seed;w=wahl(F);
+ if(F.fort)meldungen(G).forEach(function(x){if(x&&x.q===UI.letztQ&&!x.ok)m=x});if(m){F.fort=null;F.fehl=meldText(G);delete UI.wartet[UI.letztQ]}
+ if(!F.fort)F.sel=V.waehle(F.sel.length?F.sel:V.gewaehlt().map(function(x){return x.id})).slice();n=Math.max(1,F.sel.length);
+ // dieselben Männer wie gegner(), jeder nur einmal gerechnet; z = nur die ersten z
+ function gegen(x,z){var B=F.fig||(F.fig={});return(FA().gegnerNr(F.seed>>>0,x.gk|0,FA().totVon((G.fa.tot||{})[x.gk],x.s)||[],n)||[]).slice(0,z||3).map(function(nr){var q=x.gk+'.'+x.s+'.'+nr;return B[q]||(B[q]=figur({s:x.s,k:x.gk,ort:x.ort},K.stufe,nr,G.wseed>>>0))})}
+ herHolen(F,G,w);
+ if(F.fort)h='<div class="fa-fort" id="faMeld"><p>'+e(F.fort.wer)+'</p><p>'+e(F.fort.heim)+'</p></div><button type="button" class="fa-haupt lang" data-ak="ludus">'+e(V.kw('ludus'))+'</button>';
+ else{V.duell(gegen(w),goldJe(K)*n*(w.sp!=null?2:1),K.stufe,F.wort);
+  h='<div class="fa-leute">';L.forEach(function(x){var s=F.sel.indexOf(x.id)>=0;h+='<button type="button" data-fa="w" data-v="'+x.id+'" aria-pressed="'+s+'"'+(x.grund||!x.g?' aria-disabled="true"':'')+' aria-label="'+e(x.name+(x.grund?', '+V.kw(x.grund):''))+'">'+V.gesicht(x.key,x.g,x.name)+'<span>'+e(x.grund?V.kw(x.grund):V.kurz(x.name))+'</span></button>'});h+='</div><div class="fa-schulen" role="group" aria-label="'+e(V.kw('schulen'))+'">';
+  optionen(F).forEach(function(x){var f=gegen(x,1)[0]||{key:'leer'};h+='<div class="fa-schule"><button type="button" data-fa="g" data-v="'+e(x.i)+'" aria-pressed="'+(x.i===w.i)+'">'+V.gesicht(f.key,f.g,f.name)+'<span><b>'+e(x.name)+'</b><small>'+e((x.gk===K.k?'':x.ort+' · ')+(x.sp==null?tx('f6.immer'):tx('f6.kurz',{wann:wann(x.sp-F.sp.heute)})))+'</small></span>'+V.goldHtml(goldJe(K)*n*(x.sp!=null?2:1))+'</button>'+
+   '<button type="button" class="fa-kader" data-ak="ziel" data-v="s'+x.gk+'.'+x.s+'" aria-label="'+e(tx('f6.kader.lang',{schule:x.name}))+'">'+e(tx('f6.kader'))+'</button></div>'});h+='</div>';
+  if(F.fehl)h+='<p class="fa-fehl" id="faMeld">'+e(F.fehl)+'</p>';var Z=(G.fa.zug||[]).length,voll=Z>=maxz(G),da=V.gewaehlt(),
+   s=voll?V.kw('voll'):!da.length?V.kw('keiner'):F.frag?V.kw('sicher'):da.length>1?V.kw('los.n',{n:da.length}):V.kw('los.1',{name:V.kurz(da[0].name).toUpperCase()}),k=voll?V.kw('voll.satz',{n:Z}):!da.length?V.kw(L.length?'keiner.satz':'leer.satz'):F.frag?V.kw(da.length>1?'sicher.n':'sicher.1'):'';
+  h+='<button type="button" class="fa-haupt'+(F.frag?' frag':'')+(s.length>14?' lang':'')+'" data-fa="los"'+(voll||!da.length?' aria-disabled="true"':'')+'>'+e(s)+(k?'<small>'+e(k)+'</small>':'')+'</button>'}
+ if(F.h!==h){alt=el.querySelector('.fa-leute');roll=alt?alt.scrollLeft:0;F.h=h;el.innerHTML=h;alt=el.querySelector('.fa-leute');if(alt)alt.scrollLeft=roll}V.bilder()}
 // Die offene Arenakarte auf Stufenregeln stellen: Knopf auch für kleine Arenen, Preisgeld der Stufe, veraltete Hinweise weg. arenakarte.js ruft zeilen() nach jedem Zeichnen der Karte
 function karteStufen(k){var K=parkKarte(k),A=AK(),I=root.document&&root.document.getElementById('akInhalt');if(!K||!I||A.STUFENKAMPF||!K.stufe||!ST())return;
  var g=I.querySelector('#akGrund'),b=I.querySelector('[data-ak="wahl"]'),weg=[A.tx('ak.saison'),A.tx('ak.spiele.zusehen')],alt=A.tx('ak.gold',{gold:K.gold});
@@ -232,6 +261,6 @@ function malen(){var F=UI.F;if(!F)return;var o=F.o,G=glad(o),e=o.esc,el=F.el,h='
 function neu(){if(UI.F&&UI.F.el&&!UI.F.el.hidden)malen()}
 
 var FU={AUS:AUS,SIEG_RUHM:SIEG_RUHM,WERTE:WERTE,WAFFEN:WAFFEN,an:an,istArena:istArena,hatArena:hatArena,preis:preis,kaempfer:kaempfer,gegner:gegner,trupp:trupp,teams:teams,ergebnisBefehl:ergebnisBefehl,satz:satz,
- kampf:kampf,platzVon:platzVon,inDerGrube:inDerGrube,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,herkunft:herkunft,karteStufen:karteStufen,NEU:NEU,AP6:AP6,laden:laden,tx:tx,_ui:UI};
+ kampf:kampf,platzVon:platzVon,inDerGrube:inDerGrube,melden:melden,zeilen:zeilen,kader:kader,befehlFuer:befehlFuer,zeigen:zeigen,zu:zu,neu:neu,herkunft:herkunft,karteStufen:karteStufen,figur:figur,NEU:NEU,AP6:AP6,laden:laden,tx:tx,_ui:UI};
 if(typeof module!=='undefined'&&module.exports)module.exports=FU;else root.AT3FREMDARENAUI=FU;
 })(typeof self!=='undefined'?self:this);
