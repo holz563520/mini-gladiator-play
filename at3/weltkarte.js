@@ -33,7 +33,7 @@
 // G6c Karren: karren(d) bekommt nach jedem Takt des Weltkerns die Karren (je 6 Zahlen: Nummer, Lage in 1/256 Feld, Richtung, Zustand, Grund). Gezeichnet wird
 // nur, wer im Bild ist, als vorgezeichnetes Bild des Startsets (karren-ochse, 4 Kartenrichtungen, Ersatzbild grau), gleitend zwischen zwei Nachrichten; solange
 // ein sichtbarer Karren fährt, zeichnet die Karte jedes Bild neu (sonst nur bei Änderung). Kein Bodenbild wird dafür neu gerechnet, beim Zoomen keine neue Arbeit.
-var V='4f2f3203', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
+var V='adc92e41', BASIS=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'');
 var N7B2=!/[?&]n7b2=0/.test(location.search);
 var GKW=/[?&]gk=1\b/.test(location.search);   // GK5: neue Weltkarte (Ordner gk/) vom Globus bis ⅟16, nur mit ?gk=1; der Anschluss liegt in gk/anschluss.js, hier stehen nur Haken (GA)
 // N7h1 Weltansicht schärfer (Thomas 24.11.2026): In den Fernstufen steht sofort das grobe Bild. Ruht der Blick VERWEILEN_MS, rechnet der Bildkern die scharfen
@@ -103,18 +103,18 @@ function starten(o){
    var p=window.AT3GKAN?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src=BASIS+'gk/anschluss.js?v='+V;s.onload=ok;s.onerror=function(){no(new Error('gk/anschluss.js'))};document.head.appendChild(s)});
    p.then(function(){if(!tot&&nr===gkNr)return window.AT3GKAN.starten({basis:BASIS,v:V,seed:s0,welt:w,ludus:LUDQ,reiche:gkRe,cv:cv,g:g,cam:cam,M:M,umX:umX,halteY:halteY,plan:plan,melden:melden,globNach:globNach,alt:gkAlt,tipp:gkTipp,malen:gkMalen,
      glob:function(){return glob},setzeGlob:function(q){glob=q},zfNah:function(){return cam.nah===2?.25:cam.nah?.5:1<<cam.lod},nah:function(){zFest=false;blickK=-1;zoomZeit=performance.now();blick();melden()},
-     gezogen:function(){if(SUK)SUK.ziehen();if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},
+     gezogen:function(){if(SUK)SUK.ziehen();if(NWEG)NWEG.ziehen();if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},
      fertig:function(){if(!M.bereit&&SB19){M.bereit=true;M.sb19.bereitMs=Math.round(performance.now())}if(wahl&&wahl.bereit){var f=wahl.bereit;wahl.bereit=null;f()}},
      ausfall:function(w){GA=null;console.warn('GK:',w);zFest=false;blickK=-1;blick();melden();plan()}})})
    .then(function(a){if(!a)return;if(tot||nr!==gkNr)a.ende();else{GA=a;GA.ludus(LUDQ);GA.reiche(gkRe);plan()}},function(e){console.warn('GK:',e&&e.message||e)})})()}
  // Auf die durchsichtige Karte über GK: was GK noch nicht selbst zeichnet, solange die Lage übereinstimmt (⅟16 bis ⅟128), dazu das Kreuz der Startplatz-Wahl
- function gkMalen(eben,W,H,bei){g.imageSmoothingEnabled=false;var lod=cam.lod;if(SUK)SUK.folge();if(FOLGE)folgeKamera();M.verkehrSichtbar=0;
+ function gkMalen(eben,W,H,bei){g.imageSmoothingEnabled=false;var lod=cam.lod;if(SUK)SUK.folge();if(NWEG)NWEG.folge();if(FOLGE)folgeKamera();M.verkehrSichtbar=0;
   if(eben){var Z=zf(),CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16,ruht=performance.now()-zoomZeit>RUHE_MS;if(SUK)SUK.malen(CX,CY,Z,W,H,lod,false);if(WEGK)WEGK.malen(0,CX,CY,Z,W,H,lod,ruht);
-   if(VERKEHR&&lod<=VK_BIS){verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,W/2*Z,H/2*Z,ruht)}if(WEGK)WEGK.malen(1,CX,CY,Z,W,H,lod,ruht)}
+   if(VERKEHR&&lod<=VK_BIS){verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,W/2*Z,H/2*Z,ruht)}if(WEGK)WEGK.malen(1,CX,CY,Z,W,H,lod,ruht);if(NWEG)NWEG.malen(CX,CY,Z,W,H,lod,false)}
   if(marke){var p=bei(marke.x,marke.y);if(p)kreuz(p[0],p[1])}}
  // Antippen auf GK: gleiche Antworten wie bisher in den Fernstufen, auf dem Globus ebenso (kein Sprung mehr). w = Feld der Welt oder null, t = Schild oder Stadt unter dem Finger
  function gkTipp(cx,cy,w,t){var eben=GA.eben();if(eben&&WEGK&&!wahl&&WEGK.tipp(cx,cy))return;if(wahl){if(w)wahl.beiTipp(w.x,w.y);return}
-  if(eben&&SUK&&!WZ_AKTIV()&&SUK.bei(cx,cy))return;if(eben&&VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()){var v=verkehrBei(cx,cy);if(v&&o.beiVerkehr(v)!==false)return}
+  if(eben&&SUK&&!WZ_AKTIV()&&SUK.bei(cx,cy))return;if(eben&&NWEG&&!WZ_AKTIV()&&NWEG.bei(cx,cy))return;if(eben&&VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()){var v=verkehrBei(cx,cy);if(v&&o.beiVerkehr(v)!==false)return}
   if(t&&t.ludus&&o.beiLudus&&o.beiLudus()!==false)return;if(t&&t.ort>=0&&N7B2&&o.beiStadt){frage('stadt',{k:t.ort}).then(function(a){if(a&&a.ort)o.beiStadt(a.ort)});return}
   if(w&&o.beiReich)frage('reich',{x:w.x,y:w.y}).then(function(a){if(a&&!a.fehlt)o.beiReich(a.reich,a.hat,a.ort,a.strasse,w.x,w.y,!glob&&cam.lod<=6?Math.max(10,Math.pow(2,cam.lod)*.9):0)})}
 
@@ -225,6 +225,7 @@ var t0=performance.now(),WG=0;
   g.imageSmoothingEnabled=false;if(gkU)g.clearRect(0,0,W,H);else{g.fillStyle=NACHT;g.fillRect(0,0,W,H)}bildNr++;
   if(glob){globusZeichnen(W,H,t0);return}
   if(SUK)SUK.folge();   // TF5: Kamera folgt dem Suchtrupp
+  if(NWEG)NWEG.folge();   // NA9: Kamera folgt dem Nachttrupp
   if(FOLGE)folgeKamera();   // N13d2a: Kamera folgt der Reise
   var ziel=cam.lod>=STUFEN?0:hoeheUnter(),weiter=false;if(ziel!=null){if(!zFest){cam.z=ziel;zFest=true}else{var dz=ziel-cam.z;if(Math.abs(dz)<.05)cam.z=ziel;else{cam.z+=dz*.25;weiter=true;WG|=1}}}
   var lod=cam.lod,Z=zf(),CX=(cam.x-cam.y)*32,CY=(cam.x+cam.y)*16-cam.z*8,hb=W/2*Z,hh=H/2*Z,n=TEIL<<lod,i,c,b,ersatz=0;
@@ -271,6 +272,7 @@ var t0=performance.now(),WG=0;
   if(WEGK)WEGK.malen(0,CX,CY,Z,W,H,lod,ruht);      // WL6: Versteck hinter der Straße
   if(VERKEHR&&lod<=VK_BIS){var tv=performance.now();verkehrMalen(CX,CY,Z,W,H,lod);verkehrFrage(CX,CY,hb,hh,ruht);M.verkehrMalMs=performance.now()-tv;if(M.verkehrMalMs>(M.maxVerkehrMalMs||0))M.maxVerkehrMalMs=M.verkehrMalMs}else if(VERKEHR)M.verkehrSichtbar=0;      // N13d1: Reisende, Karren, Soldaten
   if(WEGK)WEGK.malen(1,CX,CY,Z,W,H,lod,ruht);      // WL6: Bande, Zeuge, Soldaten, Straßen beim Platzieren (wegkarte.js)
+  if(NWEG)NWEG.malen(CX,CY,Z,W,H,lod,lod<STUFEN);      // NA9: Nacht, Fensterlicht und Trupp in Mänteln (nachtweg.js, eigener Zeitgeber), über allen Figuren
   if(geist&&lod<STUFEN){var tg=performance.now();geistMalen(CX,CY,Z,W,H);M.geistMs=performance.now()-tg;if(M.geistMs>(M.maxGeistMs||0))M.maxGeistMs=M.geistMs}      // N12fa: Geistervorschau
   if(ERAND&&lod<STUFEN){var te=performance.now();einflussMalen(CX,CY,Z,W,H);M.einflussMs=performance.now()-te}      // N17b: Rand des Einflussbereichs beim Bauen
   if(wzRahmen&&lod<STUFEN)rahmenMalen(CX,CY,Z,W,H);
@@ -424,6 +426,7 @@ var t0=performance.now(),WG=0;
    cam.x=umX(x);cam.y=halteY(y);blick();M.folgeX=cam.x;M.folgeY=cam.y;return}}
  function folgen(v){if(!N13D2||!v){var war=!!FOLGE;FOLGE=null;M.folge=null;if(war)plan();return null}FOLGE={platz:v.platz|0,kenn:v.kenn|0,fehlt:0};M.folge=FOLGE;
   if(SUK)SUK.folgen(false);      // TF5
+  if(NWEG)NWEG.folgen(false);      // NA9
   if(v.x!=null&&v.y!=null){cam.x=umX(+v.x);cam.y=halteY(+v.y);blick()}vkLetzt=0;plan();return FOLGE}
  // ── N13d2b Figurenblätter und Gruppen (29.11.2026): statt der Arbeiterfigur trägt jede Reise das Blatt ihres Grunds (figur-reise-<grund>-a/b), Soldaten das ihrer
  // Truppenart (figur-truppe-<art>-a/b, Merkmal Bits 24–26), Rekruten das der Dorfleute; Gladiatorenoptik aus 1.0 (tools/at3-n13d2b-figuren-holen.cjs), je Blatt zwei Leute
@@ -583,7 +586,7 @@ var t0=performance.now(),WG=0;
  if(kern&&kern.glaDaten&&!/[?&]wl6?=0(?![0-9])/.test(location.search||''))setTimeout(function(){if(tot)return;var s=document.createElement('script');s.src=BASIS+'wegkarte.js?v='+V;s.onload=function(){if(tot||!window.AT3WEGKARTE)return;
   WEGK=window.AT3WEGKARTE.start({g:g,cv:cv,S:S,kern:kern,BASIS:BASIS,V:V,cam:function(){return cam},gesetzt:function(){return hatKam},glob:function(){return !!glob},zf:function(){return zf()},hand:function(){return zeiger.size},plan:plan,tick:function(){return plTick()},laeuft:function(){return PLZ.v>0},
    hoeheAn:function(x,y){return hoeheAn(x,y)},bodenPos:function(x,y){return bodenPos(x,y)},weltBei:function(x,y){return weltBei(x,y)},werkzeug:function(){return WZ_AKTIV()},schieben:function(dx,dy){schieben(dx,dy)},frage:function(f,w){return frage(f,w)},
-   geh:function(x,y,l){folgen(null);if(SUK)SUK.folgen(false);glob=null;cam.nah=false;cam.x=umX(x);cam.y=halteY(y);cam.lod=l;hatKam=true;zFest=false;blickK=-1;blick();zoomZeit=performance.now();plan();setTimeout(plan,RUHE_MS+20);melden()},
+   geh:function(x,y,l){folgen(null);if(SUK)SUK.folgen(false);if(NWEG)NWEG.folgen(false);glob=null;cam.nah=false;cam.x=umX(x);cam.y=halteY(y);cam.lod=l;hatKam=true;zFest=false;blickK=-1;blick();zoomZeit=performance.now();plan();setTimeout(plan,RUHE_MS+20);melden()},
    figur:function(id,dir,i){var F=FIGB&&FIGB[id];return F?F[i%F.length][dir]:null},karre:function(dir){return KBILD&&KBILD[dir]||null},objekt:function(id){return festBild(id,0)}})};document.head.appendChild(s)},0);
  function schiffFarbe(r,gg,b){var P=S.PALETTEN[S.PALETTE].farben;return P[S.naechste(r,gg,b,S.PALETTE)]}
  var BW0=!/[?&]bw0=0/.test(location.search), gangL=false;
@@ -735,9 +738,17 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
  function suche(m){if(tot||/[?&]tf5?=0(?![0-9])/.test(location.search))return;SUM=m;if(SUK){SUK.meld(m);return}if(!m||!m.trupp||SUL||!kern||!kern.suche)return;SUL=true;var s=document.createElement('script');s.src=BASIS+'suchkarte.js?v='+V;
   s.onload=function(){if(tot||!window.AT3SUCHKARTE)return;SUK=window.AT3SUCHKARTE.start({g:g,cv:cv,S:S,V:V,BASIS:BASIS,WX:WX,umX:umX,kern:kern,FK:FK,hoeheBei:RHAPI.hoeheBei,cam:RHAPI.cam,tick:RHAPI.tick,pal:RHAPI.pal,verdeckt:RHAPI.verdeckt,zf:RHAPI.zf,plan:RHAPI.plan,punkt:punktBild,wildBlatt:wildBlatt,
     laeuft:function(){return PLZ.fest!=null||PLZ.v>0&&performance.now()-PLZ.at<1000},meerBei:function(x,y){return meerBei(x,y)},globus:function(){return !!glob},objekte:function(){return FOBJ||NOBJ||{}},arten:function(){return WART},blatt:function(id){return WBL[id]||null},fig:function(id){return FIG.get(id)||null},pbild:function(){return PBILD},
-    folgeAus:function(){if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});SUK.meld(SUM)};
+    folgeAus:function(){if(NWEG)NWEG.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});SUK.meld(SUM)};
   s.onerror=function(){setTimeout(function(){SUL=false;suche(SUM)},5000)};document.head.appendChild(s)}
  addEventListener('at3:suche',function(e){suche(e.detail)});setTimeout(function(){if(!SUM&&kern&&kern.zustand&&kern.zustand.suche)suche(kern.zustand.suche)},0);
+ // NA9 Der Weg durch die Nacht (NACHTARBEIT_FAHRPLAN.md): nachtweg.js malt Trupp, Nacht und Fensterlicht selbst; geladen erst, wenn ein Trupp der Nachtarbeit unterwegs ist. Notausschalter ?na9=0, ?na=0
+ var NWEG=null, NWM=null, NWL=false;
+ function nachtweg(m){if(tot||/[?&]na9?=0(?![0-9])/.test(location.search))return;NWM=m;if(NWEG){NWEG.meld(m);return}if(!m||!m.st||NWL||!kern)return;NWL=true;var s=document.createElement('script');s.src=BASIS+'nachtweg.js?v='+V;
+  s.onload=function(){if(tot||!window.AT3NACHTWEG)return;NWEG=window.AT3NACHTWEG.start({g:g,cv:cv,S:S,V:V,BASIS:BASIS,WX:WX,umX:umX,kern:kern,FK:FK,hoeheBei:RHAPI.hoeheBei,cam:RHAPI.cam,tick:RHAPI.tick,pal:RHAPI.pal,verdeckt:RHAPI.verdeckt,zf:RHAPI.zf,plan:RHAPI.plan,punkt:punktBild,frage:function(f,w){return frage(f,w)},
+    laeuft:function(){return PLZ.fest!=null||PLZ.v>0&&performance.now()-PLZ.at<1000},globus:function(){return !!glob},unter:function(){return !!(GA&&GA.unter)},fig:function(id){return FIG.get(id)||null},
+    folgeAus:function(){if(SUK)SUK.folgen(false);if(FOLGE){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}},blick:function(x,y){if(glob||wahl)return;cam.x=umX(x);cam.y=halteY(y);blick()}});NWEG.meld(NWM)};
+  s.onerror=function(){setTimeout(function(){NWL=false;nachtweg(NWM)},5000)};document.head.appendChild(s)}
+ addEventListener('at3:nacht',function(e){nachtweg(e.detail)});setTimeout(function(){if(!NWM&&kern&&kern.zustand&&kern.zustand.nacht)nachtweg(kern.zustand.nacht)},0);
  function meute(L){if(tot)return;MEUTE=(L||[]).map(function(t){return{t:t,h:t.hunde.map(function(d,i){return{d:d,i:i,sx:-1e9,sy:0}})}});M.meute=MEUTE.reduce(function(n,m){return n+m.h.length},0);if(cam.lod<STUFEN&&!glob)plan()}
  function meLage(t,tk){var HL=window.AT3HATZZUG;if(HL&&HL.lage){var q=HL.lage(t,tk);return[q[0],q[1],!!q[2]]}var x0=t.x0+.5,y0=t.y0+.5,x1=t.x+.5,y1=t.y+.5,f,d=x1-x0;if(d>WX/2)d-=WX;else if(d<-WX/2)d+=WX;
   if(t.zu===0)f=(tk-t.ab)/Math.max(1,t.an-t.ab);else if(t.zu===1)f=1;else f=1-(tk-(t.heim-t.t))/Math.max(1,t.t);f=Math.max(0,Math.min(1,f));
@@ -1100,6 +1111,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(zeiger.size===1){if(!zieht&&Math.abs(p.x-p.x0)+Math.abs(p.y-p.y0)<8){p.x-=dx;p.y-=dy;return}zieht=true;if(gZug){if(geist&&geist.folge){var zq=bodenPos(e.clientX,e.clientY),zx=Math.floor(zq.x),zy=Math.floor(zq.y);if(zx!==gZug.x||zy!==gZug.y){gZug.x=zx;gZug.y=zy;geist.folge(zx,zy,1)}}return}      // N12gbb: Finger zieht den Geist
    if(SUK&&!wzAn())SUK.ziehen();      // TF5
+   if(NWEG&&!wzAn())NWEG.ziehen();      // NA9
    if(FOLGE&&!wzAn()){folgen(null);if(o.beiFolge)o.beiFolge({aus:true})}
    if(gelZ){var sn=Math.round((gelZ.y0-e.clientY)/gelSchritt());if(sn!==gelZ.n){gelZ.n=sn;WZ.gel({typ:'zug',n:sn,p:bodenPos(e.clientX,e.clientY)})}return}   // N11a2: nach oben ziehen hebt, nach unten senkt
    if(wzAn()){var lin=wzForm()==='linie';if(!wzA)wzA=lin?eckeFlach(p.x0,p.y0):feldFlach(p.x0,p.y0);
@@ -1128,6 +1140,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
    if(!N7B2||!o.beiStadt){zurKarte(gx,gy,3);return}var gl={lon:glob.lon,lat:glob.lat,R:R};   // N7b2: Großstadt oder Hauptstadt unter dem Finger → Stadtkarte, sonst Sprung in die Karte
    frage('stadt',{x:x,y:y,T:tippT(f),glob:gl}).then(function(a){if(a&&a.ort){o.beiStadt(a.ort);return}if(glob&&glob.lon===gl.lon&&glob.lat===gl.lat)zurKarte(gx,gy,3)});return}
   if(SUK&&!WZ_AKTIV()&&SUK.bei(cx,cy))return;      // TF5: Suchtrupp antippen
+  if(NWEG&&!WZ_AKTIV()&&NWEG.bei(cx,cy))return;      // NA9: Nachttrupp antippen
   if(VERKEHR&&o.beiVerkehr&&!WZ_AKTIV()&&cam.lod<=VK_BIS){var vv=verkehrBei(cx,cy);if(vv&&o.beiVerkehr(vv)!==false)return}      // N13d1: Reise antippen
   if(cam.lod>=STUFEN&&HWEG&&!glob){var rh=cv.getBoundingClientRect(),fh=cv.width/(rh.width||1);if(HWEG.tipp((cx-rh.left)*fh,(cy-rh.top)*fh))return}   // N15d1: Handelsweg unter dem Finger
   if(cam.lod>=STUFEN&&MAERKTE&&o.beiMarktSchild&&SRECHT.length){var rs=cv.getBoundingClientRect(),fq=cv.width/(rs.width||1),sk=schildBei((cx-rs.left)*fq,(cy-rs.top)*fq);if(sk>=0){var so=NAMEN.get(sk),se=SCHILD.get(sk);o.beiMarktSchild(sk,so?so.name:'',se?{id:se.id,ampel:se.amp,p:se.p,ban:se.ban|0}:null);return}}   // N7f3: Marktschild unter dem Finger
@@ -1219,6 +1232,7 @@ if(f>1)f=1;if(f<0)f=0;var dx=e.px-e.px0;if(dx>WX*128)dx-=WX*256;else if(dx<-WX*1
   nahverkehr:function(f){if(/[?&]lw2b=0/.test(location.search))f=null;NAHV=f||null;plan();return !!NAHV},      // LW2b
   stadtleben:function(f){SLEB=f||null;if(SLEB)SLON.splice(0).forEach(function(d){SLEB.ortNeu(d)});plan();return !!SLEB},      // LW6
   suchtrupp:function(){return SUK},      // TF5
+  nachtweg:function(){return NWEG},      // NA9
   tierschau:function(f){if(/[?&]n12k3c=0/.test(location.search))f=null;TSCH=f||null;plan();return !!TSCH},      // N12k3c2
   rennhundBild:function(id){return RENNH&&RENNH.blatt?RENNH.blatt(id):null},      // N12k2c2: Blatt eines Rennhunds (Farbnummern) für First Person
   wildBlatt:function(art,L){wildBlatt(art,L);return !!WBL[art]},wildArten:function(){return WART.slice()},      // L3b3
