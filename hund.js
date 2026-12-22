@@ -529,7 +529,39 @@ const BREEDS=[
   shape:{head:'bh',L:31.5,leg:1.02,thick:.9,chest:.9,tuck:.9,withers:.2,crest:7.8,dew:6.8,tailW:4,tailSeg:2.6,tailUp:-1.15,tailCurl:.08,legW:.96,hindW:.96,neckX:1.4,neckY:1.4,mouth:{x:12.4,y:2.6},eye:{x:4.2,y:-4},whiteChest:.08,earCut:0,collar:.4},
   // Lautpaket: tiefes, langes, klagendes Geläut (Baying), bellt mäßig, schnaubt beim Schnüffeln, Knurren leise
   sound:{barkF:118,barkF1:[560,420,330],barkF2:[940,760,640],barkLen:.55,barkRate:.4,huff:.7,growlF:52,growlLp:1600,yelpF:440,whineF:580,vol:.85},
-  coats:[{id:'schwarzloh',name:'Schwarz-lohfarben',w:1,base:'#2e231c',light:'#4a3a2e',shade:'#1d1612',dark:'#130e0b',tan:'#9a6236'}]}];
+  coats:[{id:'schwarzloh',name:'Schwarz-lohfarben',w:1,base:'#2e231c',light:'#4a3a2e',shade:'#1d1612',dark:'#130e0b',tan:'#9a6236'}]},
+ // ---- Nur Arena Theory 3.0 (at3:true, HUNDE_FAHRPLAN.md): 1.0 würfelt sie nicht aus (arena-challenges.js, hunderennen.js, hundefang.js). Namen und Texte gleich englisch.
+ {id:'kangal',at3:true,cm0:77,kg0:58,name:'Kangal',active:true,look:'tall Anatolian wolf-killer: long straight legs, lean waist, big head with black mask and black velvet ears, tail rolled high over the back with a black tip, iron wolf collar',fur:'Pale dun, steel dun or red dun, black mask, white toes',werte:{kraft:78,biss:83,tempo:62,ausdauer:74,zaeh:76,wild:54,mut:80},
+  // Eigene Gestalt: gegen den Hirtenhund kürzer behaart (keine Halskrause), längere Läufe, mehr Taille, weiße Pfoten, dicke Doppelringelrute mit schwarzer Spitze, eisernes Stachelhalsband gegen Wölfe
+  shape:{head:'ka',L:31.5,leg:1.14,thick:.98,chest:1.6,tuck:2,withers:.8,crest:10.4,dew:4.6,tailW:4.8,tailSeg:2.6,tailUp:-1.62,tailCurl:.43,tipWhite:1,legW:1.04,hindW:1.04,neckX:.9,neckY:-1.6,sock:1,spikes:1,mouth:{x:11.8,y:1.8},eye:{x:4.3,y:-4.6},whiteChest:.8,earCut:0,collar:.8},
+  sound:{barkF:110,barkF1:[610,420,335],barkF2:[1040,815,690],barkLen:.4,barkRate:.5,huff:.35,growlF:48,growlLp:1700,yelpF:430,whineF:560,vol:.92},
+  coats:[
+   {id:'dun',name:'Pale Dun',w:.5,base:'#cdb68c',light:'#e4d2ad',shade:'#9d8760',dark:'#5f4e36',sock:'#ece2cc',tailTip:'#2a211b'},
+   {id:'steel',name:'Steel Dun',w:.3,base:'#a39a88',light:'#c3baa7',shade:'#777061',dark:'#48423a',sock:'#e2dccd',tailTip:'#211c19'},
+   {id:'red',name:'Red Dun',w:.2,base:'#bd8f5c',light:'#d9b07e',shade:'#8d673c',dark:'#543b20',sock:'#ecdfc6',tailTip:'#271c16'}]},
+ {id:'rottweiler',at3:true,cm0:64,kg0:50,name:'Rottweiler',active:true,look:'broad and compact, black with sharp mahogany marks, very wide skull with full cheeks, short deep muzzle with a black bridge, small triangular drop ears, thick neck, long tail carried low',fur:'Glossy black with mahogany marks on brows, cheeks, muzzle, chest and legs',werte:{kraft:70,biss:76,tempo:56,ausdauer:58,zaeh:64,wild:56,mut:74},
+  // Eigene Gestalt: gegen den Metzgerhund (schmaler Kopf, Kniehose) deutlich breiter und tiefer, riesiger Schädel, Lohfarbe an den Läufen bis zum Ellbogen, zwei Brustflecken, Glanz auf dem Rücken
+  shape:{head:'rw',L:29.5,leg:.99,thick:1.12,chest:1.4,tuck:.9,withers:.5,crest:11.6,dew:4.4,tailW:4.2,tailSeg:2.65,tailUp:.05,tailCurl:.06,legW:1.18,hindW:1.14,neckX:.1,neckY:-.5,legTan:1,bow:1,gloss:1,mouth:{x:10.6,y:2},eye:{x:4.4,y:-4.6},whiteChest:0,earCut:0,collar:.5},
+  sound:{barkF:118,barkF1:[640,450,355],barkF2:[1080,850,710],barkLen:.32,barkRate:.35,huff:.45,growlF:49,growlLp:1750,yelpF:460,whineF:590,vol:.9},
+  coats:[
+   {id:'mahogany',name:'Black and Mahogany',w:.6,base:'#25211f',light:'#454040',shade:'#171413',dark:'#0c0a0a',tan:'#96481f'},
+   {id:'rust',name:'Black and Rust',w:.4,base:'#2a2422',light:'#4a4341',shade:'#1a1615',dark:'#0e0b0b',tan:'#b2642c'}]},
+ {id:'sarplaninac',at3:true,cm0:63,kg0:43,name:'Sarplaninac',active:true,look:'mountain shepherd in iron grey: long shaggy coat with a dark cloak over a pale underside, full trousers, thick mane, dark face with pale brows, long sabre tail',fur:'Iron grey, dark grey or sable, always paler below and on the legs',werte:{kraft:66,biss:66,tempo:50,ausdauer:72,zaeh:74,wild:62,mut:70},
+  // Eigene Gestalt: gegen den Owtscharka (grau in grau, Bärenkopf) kleiner und zweifarbig: dunkler Mantel, helle Unterseite und Läufe, längere Schnauze, lange Säbelrute, Behang an den Läufen
+  shape:{head:'sa',L:30.5,leg:.98,thick:1.08,chest:1,tuck:.4,withers:.4,crest:11.4,dew:5.8,tailW:5.6,tailSeg:2.75,tailUp:-.35,tailCurl:.17,bushy:1,legW:1.1,hindW:1.12,neckX:.6,neckY:-.8,rough:1,ruff:1,cloak:1,sock:1,legTan:1,legFeather:.9,mouth:{x:11.9,y:1.8},eye:{x:4.3,y:-4.5},whiteChest:0,earCut:0,collar:.25},
+  sound:{barkF:122,barkF1:[640,455,360],barkF2:[1080,850,715],barkLen:.36,barkRate:.35,huff:.4,growlF:51,growlLp:1750,yelpF:460,whineF:600,vol:.88},
+  coats:[
+   {id:'iron',name:'Iron Grey',w:.5,base:'#6f7276',light:'#9b9d9e',shade:'#4c4f53',dark:'#2a2c2f',saddle:'#3a3d41',belly:'#b9b3a4',sock:'#b3ab99',tailTip:'#33363a'},
+   {id:'darkgrey',name:'Dark Grey',w:.3,base:'#4a4a4b',light:'#737271',shade:'#323233',dark:'#1b1b1c',saddle:'#262627',belly:'#94897a',sock:'#8f806c',tailTip:'#222223'},
+   {id:'sable',name:'Sable',w:.2,base:'#8b7455',light:'#b39a76',shade:'#61503a',dark:'#33291d',saddle:'#43372a',belly:'#d0bd9b',sock:'#c9b48e',tailTip:'#3a2f23'}]},
+ {id:'amerbulldog',at3:true,cm0:62,kg0:46,name:'American Bulldog',active:true,look:'farm bulldog and boar catcher: white with large coloured plates, square heavy head, broad undershot muzzle with loose lips, half-folded ears, deep chest, low pump-handle tail',fur:'White with brindle, red or black plates',werte:{kraft:68,biss:68,tempo:56,ausdauer:56,zaeh:66,wild:48,mut:78},
+  // Eigene Gestalt: gegen Alaunt (Stehohren, kleine Flecken), Dogo (reinweiß) und Englische Bulldogge (halb so hoch): große feste Platten über Kruppe, Rücken und Kopf, eckiger Kopf mit Vorbiss, Wamme, geschwungene Rute
+  shape:{head:'ab',L:30,leg:1,thick:1.06,chest:1.7,tuck:1.5,withers:.5,crest:11,dew:5.4,tailW:4.4,tailSeg:2.65,tailUp:.12,tailCurl:.09,legW:1.12,hindW:1.08,neckX:.3,neckY:-.5,plates:1,mouth:{x:10.8,y:2.2},eye:{x:4.5,y:-4.6},whiteChest:0,earCut:0,collar:.6},
+  sound:{barkF:126,barkF1:[670,485,380],barkF2:[1130,890,735],barkLen:.28,barkRate:.4,huff:.65,growlF:53,growlLp:1950,yelpF:480,whineF:620,vol:.88},
+  coats:[
+   {id:'brindle',name:'White and Brindle',w:.45,base:'#e8e1d3',light:'#f7f2e8',shade:'#b9b09f',dark:'#857b6b',patch:'#7c5534',patchHi:'#9c7350',plateStripe:'#2f1f14'},
+   {id:'red',name:'White and Red',w:.35,base:'#e9e2d4',light:'#f7f3ea',shade:'#bab1a0',dark:'#877d6d',patch:'#a4562c',patchHi:'#c47746'},
+   {id:'black',name:'White and Black',w:.2,base:'#e6e1d6',light:'#f5f2ea',shade:'#b6afa2',dark:'#827a6e',patch:'#2b2725',patchHi:'#4a4441'}]}];
 const STATS=[['kraft','Kraft'],['biss','Bisskraft'],['tempo','Schnelligkeit'],['ausdauer','Ausdauer'],['zaeh','Zähigkeit'],['wild','Wildheit'],['mut','Mut']];
 // Kampfgewicht je Wert (Summe 7): Biss, Kraft und Zähigkeit zählen im Kampf am meisten, Schnelligkeit und Ausdauer weniger
 // (die zählen bei Hunderennen). Kampf-Soll = gewichtetes Mittel; daraus Zielstufe, Totenköpfe, Kampfwert.
@@ -537,7 +569,7 @@ const KAMPF={kraft:1.3,biss:1.5,tempo:.6,ausdauer:.4,zaeh:1.2,wild:1,mut:1};
 const kampfOf=v=>STATS.reduce((n,[k])=>n+(v[k]||0)*KAMPF[k],0)/7;
 for(const B of BREEDS)B.soll=Math.round(kampfOf(B.werte)*10)/10;
 // Ausgleich je Rasse (Körpergewicht, Bauweise): eingemessen, sodass ein frischer Hund gegen den Menschen seiner Zielstufe ≈ 50 % gewinnt
-const BAL={wolf:1.06,polarwolf:0.85,schwarzwolf:0.87,apenninwolf:0.89,aethiopwolf:0.87,owtscharka:0.76,tosa:0.7,molosser:0.77,fila:0.74,dogge:0.82,dogo:0.88,alaunt:0.86,presa:0.76,boerboel:0.79,baerenbeisser:0.79,corso:0.79,leonberger:1,mastino:0.71,tibet:0.8,mastiff:0.71,bernhardiner:0.91,malamute:0.96,bordeaux:0.79,bullmastiff:0.81,wolfshund:0.92,neufundlaender:1,ridgeback:1.07,komondor:0.84,akita:0.94,dobermann:1.08,sharpei:1.25,schaeferhund:1.01,chow:1.22,malinois:1.03,saupacker:0.92,barsoi:1.2,deerhound:0.97,taigan:1.19,lurcher:1.18,husky:1.13,bullterrier:0.92,boxer:1.24,amstaff:1,metzgerhund:1.19,hirtenhund:0.95,bulldogge:1.43,dalmatiner:0.97,greyhound:1.35,afghane:1.07,saluki:1.18,whippet:1.69,podenco:1.06,galgo:1.45,pharao:1.2,sloughi:1.13,azawakh:0.9,cirneco:1.52,windspiel:2.32,bluthund:0.87};
+const BAL={wolf:1.06,polarwolf:0.85,schwarzwolf:0.87,apenninwolf:0.89,aethiopwolf:0.87,owtscharka:0.76,tosa:0.7,molosser:0.77,fila:0.74,dogge:0.82,dogo:0.88,alaunt:0.86,presa:0.76,boerboel:0.79,baerenbeisser:0.79,corso:0.79,leonberger:1,mastino:0.71,tibet:0.8,mastiff:0.71,bernhardiner:0.91,malamute:0.96,bordeaux:0.79,bullmastiff:0.81,wolfshund:0.92,neufundlaender:1,ridgeback:1.07,komondor:0.84,akita:0.94,dobermann:1.08,sharpei:1.25,schaeferhund:1.01,chow:1.22,malinois:1.03,saupacker:0.92,barsoi:1.2,deerhound:0.97,taigan:1.19,lurcher:1.18,husky:1.13,bullterrier:0.92,boxer:1.24,amstaff:1,metzgerhund:1.19,hirtenhund:0.95,bulldogge:1.43,dalmatiner:0.97,greyhound:1.35,afghane:1.07,saluki:1.18,whippet:1.69,podenco:1.06,galgo:1.45,pharao:1.2,sloughi:1.13,azawakh:0.9,cirneco:1.52,windspiel:2.32,bluthund:0.87,kangal:0.79,rottweiler:0.82,sarplaninac:0.84,amerbulldog:0.85};
 for(const B of BREEDS)B.bal=BAL[B.id]??1;
 // Alte Rassenwerte bis 26.10.2026 (Soll und Zuschläge kraft…mut) – nur zum Umrechnen gefangener Hunde aus alten Spielständen
 const OLD={"wolf":[70,-4,6,10,10,0,4,-2],"polarwolf":[68,2,6,6,10,4,4,0],"schwarzwolf":[66,2,6,8,8,2,6,2],"apenninwolf":[60,-4,5,10,10,-1,5,-1],"aethiopwolf":[56,-6,4,12,8,-3,5,0],"owtscharka":[69,7,5,-6,3,8,3,6],"tosa":[67,6,6,-4,0,6,2,7],"molosser":[66,4,5,-6,-3,4,2,4],"fila":[64,4,5,0,2,6,7,6],"dogge":[63,4,3,2,-2,2,0,4],"dogo":[62,3,6,4,4,2,6,7],"alaunt":[61,2,5,4,0,0,6,3],"presa":[60,5,6,0,2,5,5,6],"boerboel":[58,7,5,-2,0,6,3,6],"baerenbeisser":[57,5,8,-2,-2,4,4,4],"corso":[56,4,5,2,2,4,4,6],"leonberger":[55,4,2,0,4,5,-2,4],"mastino":[54,6,4,-8,-4,8,0,5],"tibet":[53,4,3,-2,4,6,2,4],"mastiff":[52,6,4,-8,-5,7,-3,5],"bernhardiner":[51,5,2,-6,2,6,-4,4],"malamute":[50,4,3,1,9,4,2,3],"bordeaux":[50,5,4,-4,-3,6,2,5],"bullmastiff":[49,5,4,0,0,5,2,5],"wolfshund":[48,2,0,6,4,-2,-6,2],"neufundlaender":[47,5,0,-4,5,6,-8,3],"ridgeback":[46,1,3,6,6,2,3,5],"komondor":[45,4,2,-2,3,6,4,6],"akita":[45,2,3,3,4,3,4,5],"dobermann":[44,1,3,7,5,1,4,5],"sharpei":[42,2,3,0,2,5,2,4],"schaeferhund":[41,1,3,4,6,2,3,5],"chow":[40,2,3,-3,1,4,4,5],"malinois":[40,-2,4,9,7,0,6,6],"saupacker":[43,2,4,2,2,2,5,4],"barsoi":[41,-1,2,10,-2,-3,3,4],"deerhound":[44,1,1,8,2,0,1,3],"taigan":[42,0,1,6,6,3,2,3],"lurcher":[39,2,3,6,3,2,4,4],"husky":[38,-1,1,7,12,2,2,1],"bullterrier":[38,4,5,1,3,5,4,8],"boxer":[37,2,3,3,2,2,2,5],"amstaff":[36,4,6,2,3,3,4,8],"metzgerhund":[39,4,2,0,2,2,0,2],"hirtenhund":[34,2,0,-2,4,2,-2,4],"bulldogge":[33,4,5,-8,-6,6,0,6],"dalmatiner":[32,-2,0,5,9,0,0,2],"greyhound":[31,-4,-2,12,-2,-3,0,0],"afghane":[35,-3,-1,8,3,2,2,-3],"saluki":[33,-4,-2,11,8,-3,1,-1],"whippet":[30,-6,-3,14,0,-5,-2,-2],"podenco":[37,-2,0,9,4,-1,2,1],"galgo":[33,-3,-1,10,5,-2,0,0],"pharao":[36,-2,0,7,3,-1,2,0],"sloughi":[34,-3,-1,10,5,-2,1,1],"azawakh":[32,-5,-1,12,6,-5,3,2],"cirneco":[30,-5,-2,8,4,-2,2,1],"windspiel":[30,-14,-10,10,-4,-12,-4,-6],"bluthund":[30,-2,-2,-2,6,0,-6,-2]};
@@ -562,7 +594,7 @@ DOG.create=function(breedId='mastiff',seed=(Math.random()*4294967296)>>>0){
  // Sollwerte (Anlage, Obergrenze fürs Training) um den Sollwert der Rasse je Wert; Istwerte etwa 20 Punkte darunter, beide Bernoulli-verteilt
  const caps={},stats={};for(const [k] of STATS){const m=B.werte[k];caps[k]=bern(r,m);stats[k]=Math.min(caps[k],bern(r,m-20));}
  let x=r()*B.coats.reduce((n,c)=>n+c.w,0),coat=B.coats[0];for(const c of B.coats){x-=c.w;if(x<=0){coat=c;break;}}
- const f=.93+r()*.14,col={};for(const k of ['base','light','shade','dark','stripe','tan','patch','patchHi','saddle','belly','spot','tailTip','muzzle'])if(coat[k])col[k]=shadeHex(coat[k],f);
+ const f=.93+r()*.14,col={};for(const k of ['base','light','shade','dark','stripe','tan','patch','patchHi','saddle','belly','spot','tailTip','muzzle','sock','plateStripe'])if(coat[k])col[k]=shadeHex(coat[k],f);
  // Größe: eigene Bernoulli-Streuung, leicht an die Kraft-Anlage gekoppelt; Gewicht folgt Größe und Kraft
  const groesse=bern(r,50,12),bulk=r();const {height,weight}=sizeOf(B,groesse,caps.kraft,bulk);
  return {id:'hund-'+seed.toString(36),seed,wv:2,breed:B.id,breedName:B.name,soll:B.soll,name:NAMES[Math.floor(r()*NAMES.length)],sex:r()<.6?'Rüde':'Hündin',ageYears:2+Math.floor(r()*6),
@@ -970,7 +1002,7 @@ function ik(jx,jy,fx,fy,a,b,dir){let dx=fx-jx,dy=fy-jy,dd=Math.hypot(dx,dy);cons
  const th=Math.atan2(dy,dx),al=Math.acos(cl((a*a+dd*dd-b*b)/(2*a*dd),-1,1)),an=th+dir*al;return {kx:jx+Math.cos(an)*a,ky:jy+Math.sin(an)*a,fx,fy};}
 const HS=1.22,MOUTH={x:11.6,y:1.3};
 // Gestalt je Rasse (Standard = Mastiff). Rassen ohne eigenes shape werden in Mastiff-Gestalt gezeichnet.
-const SHAPE0={head:'mastiff',L:31,leg:1,thick:1,chest:0,tuck:0,withers:0,crest:8.5,dew:5.5,tailW:4.6,tailSeg:2.5,tailUp:0,tailCurl:-.07,legW:1,hindW:1,neckX:0,neckY:0,rough:0,ruff:0,piebald:0,bushy:0,saddle:0,folds:0,ridge:0,urajiro:0,spots:0,cords:0,silk:0,legFeather:0,tailFeather:0,tailRing:0,ribs:0,tipWhite:0,wolfEar:1,wolfMz:1,mouth:MOUTH,eye:{x:4.6,y:-4.2}},SHAPES=new Map();
+const SHAPE0={head:'mastiff',L:31,leg:1,thick:1,chest:0,tuck:0,withers:0,crest:8.5,dew:5.5,tailW:4.6,tailSeg:2.5,tailUp:0,tailCurl:-.07,legW:1,hindW:1,neckX:0,neckY:0,rough:0,ruff:0,piebald:0,bushy:0,saddle:0,folds:0,ridge:0,urajiro:0,spots:0,cords:0,silk:0,legFeather:0,tailFeather:0,tailRing:0,ribs:0,tipWhite:0,sock:0,legTan:0,spikes:0,bow:0,gloss:0,cloak:0,plates:0,wolfEar:1,wolfMz:1,mouth:MOUTH,eye:{x:4.6,y:-4.2}},SHAPES=new Map();
 function shapeOf(d){const id=(d?.dog||d)?.breed||'mastiff';let s=SHAPES.get(id);if(!s){s={...SHAPE0,...(breed(id).shape||{})};SHAPES.set(id,s);}return s;}
 DOG.shapeOf=shapeOf;
 // Stimmung: Kopf, Ohren, Rute, Lefzen
@@ -2191,6 +2223,67 @@ function headHH(c,d,o,A,col,t,dead,gore,woundsOn){const light=col.light,shade=co
  else poly(c,[[-2.8,-8.8],[-2.2-ear*.4,-11+ear*.5],[-1.4,-10.6+ear*.5],[-.8,-8.8]],'#3a2e26');
  gore('kopf',3,-2,5);woundsOn('kopf',2,-3);
  if(o.bone){rr(c,8,3,9,1.6,'#e7dcc2');disk(c,8,3.8,1.4,'#e7dcc2');disk(c,17,3.8,1.4,'#e7dcc2');rr(c,9,4.2,7,.6,'#b8ab8c');}}
+// ---- Große Platten des American Bulldog: [Mitte längs (Anteil von L), Höhe, Halbachsen]; Muster je Hund aus der Saat, kein zusätzlicher Wurf
+const PLATES=[[[-.04,-4,10,9],[.78,-6,7,6]],[[.32,-6,15,8]],[[.62,-6,9,7]]];
+function plateOf(D){return Math.floor(hrand(((D?.seed||0)%9973)*.61)*3);}
+// ---- Baukasten für die Köpfe der neuen Rassen (HUNDE_FAHRPLAN.md, ab HD1): Schädel, Schnauze, Kiefer, Lefzen, Auge und Ohren aus Maßen je Rasse (KOPF), Mimik wie bei allen anderen Köpfen.
+// sk Schädelumriss · x Schnauzenende · y0/y1 Oberkante Schnauze am Auge/vorn · lip Tiefe der Lefzen · jx/jy Kiefergelenk · farben(col,A,ps) Farben · vor/nach eigene Zeichnung vor der Schnauze bzw. ganz oben
+// ohr: {art:'drop'|'fold'|'prick', p:[Ansatz hinten, Ansatz vorn, Spitze], hinten:1 = vor dem Schädel gezeichnet}
+function headKit(c,d,o,A,col,t,dead,gore,woundsOn,V){const D=d.dog,ps=(D?.seed||0)%9973,F=V.farben(col,A,ps),ear=cl((o.ears||0)+(o.earFlick?Math.sin(t*38)*.35*o.earFlick:0),-.4,1.3),X=V.x,x0=V.x0||6.2,y0=V.y0,y1=V.y1,up=cl(ear,0,1),lip=V.lip,
+  T={c,d,o,A,col,t,ps,F,ear,X,V};
+ const ohren=()=>{const [h,v,s]=V.ohr.p,ec=F.ohr,eh=F.ohrHell;
+  if(V.ohr.art==='prick'){const b=up*2.2;poly(c,[h,v,[s[0]-b,s[1]+b*.8]],ec);poly(c,[[h[0]+1,h[1]-.3],[v[0]-1,v[1]-.2],[s[0]-b+.2,s[1]+b*.8+2]],F.ohrInnen||eh);}
+  else if(V.ohr.art==='fold'){const f=[(h[0]+v[0])/2-.4-ear*1.2,Math.min(h[1],v[1])-2.6+up*1.6];poly(c,[h,v,[f[0]+1.8,f[1]+.3],[f[0]-1.2,f[1]]],eh);poly(c,[[f[0]-1.2,f[1]],[f[0]+1.8,f[1]+.3],[s[0]-ear*2.6,s[1]-up*2.2]],ec);}// halb gefaltet: Ansatz steht, Spitze kippt nach vorn unten
+  else{poly(c,[[h[0]-ear*.9,h[1]],[v[0]-ear*1.2,v[1]],[s[0]+1-ear*2.3,s[1]-up*1.9],[s[0]-1.1-ear*2.2,s[1]+.3-up*1.7],[h[0]-.5-ear*1.7,(h[1]+s[1])/2-up]],ec);seg(c,h[0]+.4-ear*.9,h[1]+.1,v[0]-.2-ear*1.2,v[1]+.2,.6,eh);}};// Hängeohr
+ if(V.ohr.hinten)ohren();
+ poly(c,V.sk,F.sk);const n=V.sk.length;seg(c,V.sk[1][0]+.8,V.sk[1][1]-.6,V.sk[3][0]-.6,V.sk[3][1]-.2,1,F.hell);
+ V.vor?.(T);
+ const jaw=o.jaw||0,jA=jaw*.6,snarl=jaw>.15||(o.lips||0)>.6,jx=V.jx||5.2,jy=V.jy||2.5,jl=X-jx-.1+(V.vorbiss||0);
+ c.save();c.translate(jx,jy);c.rotate(jA);poly(c,[[-1,0],[jl,-(V.vorbiss||0)*.5],[jl+.1,2.1],[jl-1,3],[0,3.3]],F.kiefer);
+ if(jaw>.2){rr(c,jl-1.2,-.9,1,1.5,'#f0eadb');rr(c,jl-3.1,-.5,.8,.8,'#f0eadb');rr(c,jl-4.8,-.5,.8,.8,'#f0eadb');rr(c,1,0,jl-2.4,.9,'#9a3b42');}
+ if(o.tongue||o.pant){rr(c,1.4,.2,jl-1.4,1.5,'#c8606a');if(o.tongue>.6)rr(c,jl-1.4,1,2.1,2.6+o.tongue*2.6,'#b9505a');}
+ if(d.mouthBlood>.1)rr(c,1,2.4,(jl-.6)*d.mouthBlood,1,'#7a1a12');c.restore();
+ poly(c,[[x0,y0],[X-1.6,y1],[X-.4,y1+1],[X,y1+3],[X-.1,1.1],[X-1.1,2],[x0,2.4]],F.mz);if(F.ruecken)poly(c,[[x0-.6,y0-.2],[X-1.4,y1-.1],[X-.8,y1+1.3],[x0-.4,y0+2.1]],F.ruecken);
+ seg(c,x0+.7,y0+.6,X-1.6,y1+.6,.8,F.mzHell);seg(c,x0+.8,y0+2.7,X-.9,y1+2.6,.5,F.mzDunkel);V.schnauze?.(T);
+ poly(c,[[X-1.6,y1-.8],[X+.3,y1-.8],[X+1,y1+.6],[X+.6,y1+2],[X-1.4,y1+1.8]],F.nase||'#0d0907');rr(c,X-.4,y1-.4,.9,.8,F.nasenLicht||'#5a4f49');if(o.sniff)rr(c,X+.4,y1+1.1+Math.sin(t*34)*.3,.8,.8,'#2a2420');
+ if(o.lick>.05)poly(c,[[X-1.6,1.2],[X+.3,1.2],[X+.9,1.2-3.2*o.lick],[X-.6,1.2-3.8*o.lick]],'#c8606a');
+ if((o.lips||0)>.6){for(let i=0;i<3;i++)seg(c,x0+1+i*1.25,y0+.4,x0+1.7+i*1.25,y0+1.6,.5,F.mzDunkel);seg(c,4.6,-7.1,6.4,-7.5,.5,F.falte);}
+ if(snarl){const qv=o.quiver?Math.sin(t*46)*.45*o.quiver:0;c.translate(0,qv);poly(c,[[x0-.2,1.1],[x0+2.6,1.3],[x0+1.9,3.1],[x0-.2,3.1]],F.lefze);rr(c,X-1.8,1.3,1.1,2.5,'#f2ecdd');rr(c,X-3.1,1.5,.7,1.2,'#f2ecdd');rr(c,X-.7,1.5,.6,1,'#f2ecdd');seg(c,x0+.2,-.4,X-.2,-1.1,.9,F.rand);c.translate(0,-qv);}
+ else{poly(c,[[x0-.2,1],[X-.1,1],[X-.5,lip-.9],[X-2.6,lip],[x0+.8,lip-.3],[x0-.2,3.1]],F.lefze);seg(c,x0+1.8,lip-.7,X-.8,lip-1.8,.5,F.rand);}
+ if(V.vorbiss){c.save();c.translate(jx,jy);c.rotate(jA);rr(c,jl-1.5,-1.7,.9,1.9,'#f0eadb');rr(c,jl-2.9,-1.2,.7,1.3,'#e6dfcf');c.restore();}
+ if(o.drool&&!dead)rr(c,x0+1.1,lip-.4,.5,2.4+Math.sin(t*3)*1.4,'#e6e1d6cc');
+ if(d.mouthBlood>.05){const mb=d.mouthBlood;rr(c,x0-.2,1.4,X-x0+.3,1.4*mb+.4,'#7d1a12');rr(c,X-2.8,3.2,.9,2+mb*5,'#8f2017');if(mb>.4){rr(c,X-1,3,.9,1+mb*4,'#8f2017');rr(c,x0+.8,4.4,.9,1+mb*3,'#7d1a12');}}
+ seg(c,2.4,-6.2+(o.lips>.6?.4:0),6,-6.5-(o.lips>.6?.6:0),1,F.braue);V.gesicht?.(T);
+ if(dead||o.blink)seg(c,3.3,-4.7,5.2,-4.5,.6,'#0d0907');else{if(o.eyeWhite)rr(c,2.7,-5.5,1,1.5,'#e9e2d0');rr(c,3.3,-5.4,1.9,1.5,'#110c09');rr(c,4.4,-5.2,.7,.6,(o.lips||0)>.6?'#e9d27a':F.iris||'#7a5230');}
+ if(!V.ohr.hinten)ohren();V.nach?.(T);
+ gore('kopf',3,-2,5);woundsOn('kopf',2,-3);
+ if(o.bone){const b=X-4.3;rr(c,b,3.4,9,1.6,'#e7dcc2');disk(c,b,4.2,1.4,'#e7dcc2');disk(c,b+9,4.2,1.4,'#e7dcc2');rr(c,b+1,4.6,7,.6,'#b8ab8c');}}
+const KOPF={
+ // Kangal: großer, leicht gewölbter Schädel, helle Backen, schwarze Maske bis über die Augen (nach hinten ausgefranst), lange schwarze Samtohren, Bernsteinaugen
+ ka:{sk:[[-6.8,-4.8],[-5,-8.8],[.4,-10.6],[5.2,-9.7],[7.4,-6.8],[7.7,2.6],[3.6,6.2],[-3.2,6.4],[-7.3,2.6]],x:12.6,y0:-6.3,y1:-5.6,lip:4.3,ohr:{art:'drop',p:[[-5.2,-8],[-1,-9.6],[-3.6,-.8]]},
+  farben:(k,A)=>({sk:k.base,hell:k.light,mz:'#1f1814',mzHell:'#43372e',mzDunkel:'#130e0b',kiefer:'#1f1814',lefze:'#1a1411',rand:'#0c0807',braue:'#2a201a',falte:k.shade,ohr:'#241b17',ohrHell:'#4a3a30',iris:'#c98f3c'}),
+  vor({c,col,ps}){poly(c,[[-5.4,1],[2.6,-.4],[4.6,5.8],[-2.6,6.2],[-6,3.4]],col.light);seg(c,-3.4,3.8,3,3.2,.7,col.shade+'a0');seg(c,.6,-9.8,1.6,-7.2,.6,col.shade);
+   poly(c,[[1.8,-6.6],[4.2,-8.2],[7.6,-7],[7.8,1.6],[5.4,2.8],[4,-1],[2.2,-3.2]],'#2a201a');for(let i=0;i<4;i++){const h=hrand(ps+i*2.1);seg(c,4.4-i*.6,1.2-i*1.5,2.6-i*.5-h,1.9-i*1.5,.7,'#2a201ab0');}}},
+ // Rottweiler: sehr breiter Schädel mit vollen Backen, kurze tiefe Schnauze, lohfarben mit schwarzem Nasenrücken, zwei Brauenpunkte, kleine Dreiecksohren hoch am Kopf
+ rw:{sk:[[-7.4,-4.8],[-5.6,-9.4],[0,-11],[5.2,-10.2],[7.6,-7],[7.9,3.2],[4.2,7.2],[-3.4,7.6],[-7.9,3]],x:11.4,y0:-6.1,y1:-5.5,lip:4.7,jx:5,jy:2.8,ohr:{art:'drop',p:[[-5,-9.4],[-.8,-10.8],[-3.2,-4.6]]},
+  farben:(k,A)=>({sk:k.base,hell:k.light,mz:k.tan,ruecken:k.base,mzHell:k.light,mzDunkel:shadeHex(k.tan,.72),kiefer:shadeHex(k.tan,.72),lefze:'#1b1513',rand:'#0a0706',braue:k.shade,falte:k.light,ohr:shadeHex(k.light,.86),ohrHell:shadeHex(k.light,1.25),iris:'#6d4524'}),
+  vor({c,col}){const tL=shadeHex(col.tan,1.15),tD=shadeHex(col.tan,.76);poly(c,[[-2.6,1.6],[4.6,-.8],[7.6,-1.2],[7.4,3.4],[4,6.6],[-1.4,6.4]],col.tan);seg(c,-.8,2.2,4.8,.6,.8,tL);seg(c,-.6,5.6,4,5.6,.8,tD);seg(c,-3.4,1.2,-3,5.4,.8,col.light+'80');},
+  gesicht({c,col}){rr(c,3.2,-7.9,2,1.3,shadeHex(col.tan,1.12));}},
+ // Sarplaninac: dichter Fellkopf, dunkle Kappe, helle Brauen und Backenwolle, mittellange dunkle Schnauze, kleine V-Hängeohren im Fell
+ sa:{sk:[[-7.2,-4.4],[-5.2,-8.6],[.2,-10.2],[4.8,-9.4],[7.2,-6.6],[7.5,2.4],[3.6,6.6],[-3.4,7],[-8,3.2]],x:12.7,y0:-5.9,y1:-5,lip:3.8,ohr:{art:'drop',p:[[-5,-8.2],[-1.4,-9.4],[-4,-3.2]]},
+  farben:(k,A)=>({sk:k.saddle,hell:k.shade,mz:k.saddle,mzHell:k.base,mzDunkel:k.dark,kiefer:k.shade,lefze:k.dark,rand:'#0f0d0c',braue:k.belly,falte:k.light,ohr:k.dark,ohrHell:k.shade,iris:'#8a5a2c'}),
+  vor({c,col,ps}){poly(c,[[-6.6,-.6],[2.2,-1.4],[5.8,1],[4.6,6.2],[-3.2,6.8],[-7.4,3.2]],col.belly);
+   for(let i=0;i<8;i++){const a=-2.6+i*.55,h=hrand(ps+i*3.3);seg(c,-1.4+Math.cos(a)*6.8,1+Math.sin(a)*7.2,-1.8+Math.cos(a)*(8.4+h*1.7),1.4+Math.sin(a)*(8.8+h*1.6),1,Math.sin(a)<-.1?(h>.5?col.base:col.saddle):h>.45?col.belly:shadeHex(col.belly,.85));}
+   for(let i=0;i<5;i++){const h=hrand(ps+i*1.7);seg(c,-5+i*1.9,.4+h,-6+i*1.9,3.4+h*2,.7,i%2?shadeHex(col.belly,.82):shadeHex(col.belly,1.1));}
+   for(let i=0;i<5;i++){const h=hrand(ps+i*5.9);seg(c,-4.6+i*2,-9.2+h*.6,-6-h+i*2,-10-h*.8,.8,i%2?col.base:col.saddle);}},
+  schnauze({c,col}){poly(c,[[6.2,-.6],[9.4,-.8],[8.8,2.4],[6.2,2.6]],col.belly+'c0');}},
+ // American Bulldog: eckiger schwerer Kopf, dicke Kaumuskeln, breite weiße Schnauze mit Tupfen, loser Lefzenrand, Vorbiss, halb gefaltete Ohren, farbige Platte über Auge und Ohr
+ ab:{sk:[[-7,-5.4],[-5.4,-9.6],[0,-10.6],[5.4,-10],[7.7,-7],[7.9,3],[4,7.2],[-3.4,7.4],[-7.6,3]],x:11.3,y0:-6.2,y1:-5.9,lip:5.4,jx:5,jy:2.7,vorbiss:.5,ohr:{art:'fold',p:[[-5,-9],[-1.2,-10],[-.6,-6.8]]},
+  farben:(k,A,ps)=>{const P=hrand(ps*.53)<.8;return {P,sk:k.base,hell:k.light,mz:k.base,mzHell:k.light,mzDunkel:k.shade,kiefer:k.shade,lefze:k.base,rand:'#4a3a34',braue:P?k.patch:k.shade,falte:k.shade,ohr:P?k.patch:k.shade,ohrHell:P?k.patchHi:k.base,iris:'#8a5a2c'};},
+  vor({c,col,F,ps}){if(F.P){poly(c,[[-7,-5],[-5.4,-9.6],[-.4,-10.6],[3.4,-10.2],[4.4,-8.4],[6.8,-6.6],[6.6,-3.4],[4.4,-2.2],[.6,-1],[-2.4,2.6],[-6.8,2]],col.patch);seg(c,-4.4,-10,2.4,-10.5,1,col.patchHi);
+    if(col.plateStripe)for(let i=0;i<5;i++){const h=hrand(ps+i*1.9);seg(c,-5.4+i*1.9,-8.4+h,-6.2+i*1.9,-3.2+h*2,.6,col.plateStripe+'b0');}}
+   poly(c,[[-3.6,.6],[3,-.4],[4.8,6.2],[-2.4,6.8]],col.shade+'70');disk(c,-.4,2.6,2.8,col.base);seg(c,-2.2,.9,1.4,.4,.8,col.light);},
+  schnauze({c,col,X,ps}){for(let i=0;i<5;i++)rr(c,7.4+hrand(ps+i*2.7)*(X-9),-2.6+hrand(ps+i*4.3)*3,.8,.7,'#5a4a42a0');}}};
 function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,A=D.appearance,P=d.P||params(D),sz=P.sz,t=opt.time??(S.battle?.time??performance.now()/1000);
  const R=smoothRig(d,rig(d,t,opt.target),t,opt.key??(d.id||null)),o=R.o,dead=R.dead,{p,L,body,legs}=R;
  const base=col.base,light=col.light,shade=col.shade,dark=col.dark,mask=A.mask,SH=shapeOf(D),lw=SH.legW,hw=SH.hindW;
@@ -2211,10 +2304,10 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
   else blob(1,'#4a2a2a55');
   const fresh=cl(1-((t-(w.t||0))/25),0,1),bl=(d.bleed?.[part]||0);if(!dead&&(fresh>0||bl>.3)){const LL=(n*1.6+3)*Math.max(fresh,cl(bl*.6,0,1))*(.7+.3*Math.sin(t*2+s));rr(c,wx+((s%3)-1)*.8,wy+n*.35,.9,LL,'#8d2219');if(bl>.5)rr(c,wx+((s%3)-1)*.8,wy+n*.35+LL+((t*12+s)%6),.9,1.3,'#a3291e');}}}
  // ---- ein Bein: getrennte Glieder mit Gelenken
- function drawLeg(l){const cc=l.near?base:shade,hi=l.near?light:base,lo=l.near?shade:dark,tanC=col.tan?(l.near?col.tan:shadeHex(col.tan,.72)):null;
-  if(l.front){limb(c,l.j.x,l.j.y-2,l.k.x,l.k.y,9.5*lw,6.2*lw,cc);limb(c,l.k.x,l.k.y,l.w.x,l.w.y,5.6*lw,4.6*lw,cc);limb(c,l.w.x,l.w.y,l.f.x,l.f.y-1.6,4.4,4.2,tanC||cc);
+ function drawLeg(l){const cc=l.near?base:shade,hi=l.near?light:base,lo=l.near?shade:dark,tC=col.tan||(SH.sock?col.sock:null),tanC=tC?(l.near?tC:shadeHex(tC,.72)):null;
+  if(l.front){limb(c,l.j.x,l.j.y-2,l.k.x,l.k.y,9.5*lw,6.2*lw,cc);limb(c,l.k.x,l.k.y,l.w.x,l.w.y,5.6*lw,4.6*lw,cc);if(SH.legTan&&tanC){const u=.3,x=l.k.x+(l.w.x-l.k.x)*u,y=l.k.y+(l.w.y-l.k.y)*u;limb(c,x,y,l.w.x,l.w.y,4.9*lw,4.5*lw,tanC);}limb(c,l.w.x,l.w.y,l.f.x,l.f.y-1.6,4.4,4.2,tanC||cc);
    if(l.near){seg(c,l.j.x+3,l.j.y-1.5,l.k.x+2,l.k.y-.5,1.4,hi);seg(c,l.k.x-2.2,l.k.y+.5,l.w.x-1.8,l.w.y,1,lo);disk(c,l.k.x-2.2,l.k.y+.5,1,lo);disk(c,l.w.x-.4,l.w.y,1.1,lo);}}
-  else{limb(c,l.j.x,l.j.y-3,l.k.x,l.k.y,14*hw,7.5*hw,cc);limb(c,l.k.x,l.k.y,l.h.x,l.h.y,6.8*hw,4.4*hw,cc);limb(c,l.h.x,l.h.y,l.f.x,l.f.y-1.6,4.4,4.2,tanC||cc);
+  else{limb(c,l.j.x,l.j.y-3,l.k.x,l.k.y,14*hw,7.5*hw,cc);limb(c,l.k.x,l.k.y,l.h.x,l.h.y,6.8*hw,4.4*hw,cc);if(SH.legTan&&tanC){const u=.55,x=l.k.x+(l.h.x-l.k.x)*u,y=l.k.y+(l.h.y-l.k.y)*u;limb(c,x,y,l.h.x,l.h.y,5*hw,4.3*hw,tanC);}limb(c,l.h.x,l.h.y,l.f.x,l.f.y-1.6,4.4,4.2,tanC||cc);
    if(l.near){seg(c,l.j.x-5.5,l.j.y-2,l.k.x-2.5,l.k.y,1.1,lo);seg(c,l.j.x+3,l.j.y-5,l.k.x+2.6,l.k.y-1,1.2,hi);disk(c,l.h.x-1.6,l.h.y,1.2,lo);}}
   const fx=l.f.x+(l.front?.8:.4),fy=l.f.y,up=l.front?Math.atan2(l.f.x-l.w.x,l.w.y-l.f.y):Math.atan2(l.f.x-l.h.x,l.h.y-l.f.y),lift=cl((-1.5-fy)/2.5,0,1);c.save();c.translate(fx,fy-1.4+(1-lift));c.rotate(cl(-up*.6,-1.3,.4)*lift);c.translate(-fx,-fy+1.4);// Pfote mit Zehen und Krallen: steht der Fuß am Boden (y −1,5), liegt sie flach auf; erst beim Anheben kippt sie mit dem Mittelfuß
   poly(c,[[fx-3.2,fy-.3],[fx-2.8,fy-2.9],[fx+2.2,fy-3],[fx+3.6,fy-1.2],[fx+3.4,fy+.3]],A.whiteFeet&&l.front?(l.near?'#e9dfcb':'#bdb3a0'):tanC||cc);rr(c,fx-3.2,fy-.3,6.6,1,lo);
@@ -2233,7 +2326,7 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
  {const wag=dead?0:(R.legs&&d.moveSpeed>8?Math.sin((d.cyc||0)*TAU*2)*.12:Math.sin(t*(o.tail>.4?6:2))*.1);const tb=body(-5,-5);let th=R.lie?2.95:(o.tuck?1.05:1.95+o.tail*1.25-SH.tailUp)+wag-p,tx=tb.x,ty=tb.y;
   for(let i=1;i<=8;i++){const nx=tx+Math.cos(th)*SH.tailSeg;let ny=ty+Math.sin(th)*SH.tailSeg;if(SH.tailSeg>2.6&&ny>-.8){ny=-.8;th=Math.PI+.05;}// lange Rute liegt auf dem Boden auf
    if(SH.bushy){const w=SH.tailW*(.55+.55*Math.sin(Math.PI*cl((i-.5)/8,0,1)));seg(c,tx,ty,nx,ny,w,i>6?(col.tailTip||col.saddle||dark):i===1?base:shade);seg(c,tx+Math.sin(th)*w*.25,ty-Math.cos(th)*w*.25,nx+Math.sin(th)*w*.25,ny-Math.cos(th)*w*.25,w*.45,i>6?(col.tailTip||col.saddle||dark):base);if(i>1&&i<8)seg(c,nx,ny,nx-Math.sin(th)*w*.6-.6,ny+Math.cos(th)*w*.6,.7,light+'aa');}// buschige Rute, dunkle Spitze
-   else seg(c,tx,ty,nx,ny,cl(SH.tailW-i*.42*SH.tailW/4.6,1.5*SH.tailW/4.6,SH.tailW),i>6?(SH.tipWhite&&col.tailTip?col.tailTip:shade):base);if(SH.rough&&i>1&&i<8&&i%2===0)seg(c,nx,ny,nx-Math.sin(th)*1.8-.6,ny+Math.cos(th)*1.8,.7,i%4?light:shade);if(SH.tailFeather&&i>1){const fl=SH.tailFeather*(i<7?1:.6)*(.8+hrand(i*2.9+(D.seed||0)%29)*.5);seg(c,(tx+nx)/2,(ty+ny)/2,(tx+nx)/2-Math.sin(th)*fl*2.2-.8,(ty+ny)/2+Math.cos(th)*fl*2.2,.9,i%2?light:base);}tx=nx;ty=ny;th+=R.lie?0:(o.tuck?.12:SH.tailCurl+(SH.tailRing&&i>5?SH.tailRing:0));}
+   else seg(c,tx,ty,nx,ny,cl(SH.tailW-i*.42*SH.tailW/4.6,1.5*SH.tailW/4.6,SH.tailW),i>6?(SH.tipWhite&&col.tailTip?col.tailTip:shade):SH.plates&&col.patch&&i<4&&plateOf(D)<2?col.patch:base);if(SH.rough&&i>1&&i<8&&i%2===0)seg(c,nx,ny,nx-Math.sin(th)*1.8-.6,ny+Math.cos(th)*1.8,.7,i%4?light:shade);if(SH.tailFeather&&i>1){const fl=SH.tailFeather*(i<7?1:.6)*(.8+hrand(i*2.9+(D.seed||0)%29)*.5);seg(c,(tx+nx)/2,(ty+ny)/2,(tx+nx)/2-Math.sin(th)*fl*2.2-.8,(ty+ny)/2+Math.cos(th)*fl*2.2,.9,i%2?light:base);}tx=nx;ty=ny;th+=R.lie?0:(o.tuck?.12:SH.tailCurl+(SH.tailRing&&i>5?SH.tailRing:0));}
   }
  // ---- Rumpf im Körperrahmen (Becken bei 0,0; Schulter bei L,0), geneigt um p
  c.save();c.translate(R.hipX,R.hipY);c.rotate(-p);
@@ -2265,6 +2358,18 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
    poly(c,bot.slice(1,16).map(([x,y],j)=>[x,y-3.4-1.2*Math.sin(j*.45)]).concat(bot.slice(1,16).reverse().map(([x,y])=>[x,y])),col.belly);
    const sa=top.slice(2,15),sw=SH.saddle;poly(c,sa.concat(sa.slice().reverse().map(([x,y],j)=>[x,y+(3.2+1.4*Math.sin(j*.9+((D.seed||0)%7)))*sw])),col.saddle);
    for(let i=3;i<14;i+=2){const [x,y]=top[i];seg(c,x,y+3.4,x-1.4,y+5.2,.7,col.saddle);}}
+  if(SH.cloak&&col.saddle){// dunkler Mantel über heller Unterseite (Sarplaninac): Bauch hell, Mantel vom Rücken bis zur halben Seite, unten in Zotteln ausgefranst
+   poly(c,bot.slice(0,17).map(([x,y],j)=>[x,y-3.6-1.1*Math.sin(j*.7)]).concat(bot.slice(0,17).reverse()),col.belly);
+   const ps=(D.seed||0)%9973,sa=top.slice(0,16);poly(c,sa.concat(sa.slice().reverse().map(([x,y],j)=>[x,y+7.2+1.2*Math.sin(j*1.1+ps)])),col.saddle);
+   for(let i=0;i<16;i++){const [x,y]=top[i],h=hrand(ps+i*2.3);seg(c,x,y+6,x-1.6,y+9+h*2.4,1,i%3?col.saddle:base);if(i%2)seg(c,x+.6,y+1.4,x-1.4,y+3.4+h,.7,base);seg(c,x,y+.4,x-2-h,y-.5-h*.8,.8,h>.5?base:col.saddle);}
+   for(let i=1;i<16;i++){const [x,y]=bot[i],h=hrand(ps+i*4.1);seg(c,x,y-.8,x-1.2+h*.6,y+1.4+h*2,.9,h>.4?col.belly:shade);}}
+  if(SH.plates&&col.patch){// große feste Platten (American Bulldog): je nach Saat Kruppe und Schulter, ein Sattel oder nur die Kruppe; auf die Rumpfform zugeschnitten
+   const ol=[[-7.2,-1],[-6.3,-4.6],...top,[L+6,4],...[...bot].reverse(),[-6.6,3.4]],ps=(D.seed||0)%9973;c.save();c.beginPath();ol.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.clip();
+   for(const [cx,cy,rx,ry] of PLATES[plateOf(D)]){const pts=[];for(let j=0;j<12;j++){const a=j/12*TAU,w=.88+hrand(ps+cx+j*1.31)*.26;pts.push([cx*L+Math.cos(a)*rx*w,cy+Math.sin(a)*ry*w]);}poly(c,pts,col.patch);
+    if(col.plateStripe)for(let i=0;i<Math.round(rx*1.1);i++){const x=cx*L-rx*.8+i*1.5,h=hrand(ps+i*2.9);seg(c,x,cy-ry*.7+h*2,x-1.6,cy+ry*(.35+h*.3),.7,col.plateStripe+'b0');}
+    }
+   poly(c,top.slice(1,15).concat(top.slice(1,15).reverse().map(([x,y])=>[x,y+.9])),light+'50');c.restore();}
+  if(SH.gloss)for(let i=2;i<15;i++){const [x,y]=top[i];if(i%4!==1)seg(c,x-.8,y+2.6,x+1.2,y+2.5,.8,light+'a0');}// Glanz auf dem kurzen schwarzen Fell
   if(SH.folds){// lose Haut: Falten über Schulter und Brustansatz, eine Falte an der Flanke
    for(let i=0;i<4;i++){const x=L-1-i*2.2;seg(c,x,-6+i*.4,x+1.8,3.6+i*.6,.9,shade);seg(c,x+.8,-6.2+i*.4,x+2.4,3+i*.6,.5,light+'90');}
    seg(c,L*.4,5.6,L*.62,6.4,.8,shade);seg(c,L*.42,5,L*.6,5.8,.5,light+'80');
@@ -2285,7 +2390,7 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
  if(col.stripe)for(let i=0;i<13;i++){const x=-2+(L+3)*(.06+i*.07);seg(c,x,-6+hrand(i+D.seed%13)*2,x-2.5,5,.9,col.stripe+'a0');}
   seg(c,L-7,-6,L-3,5,.8,shade+'aa');seg(c,L*.55+3,-1,L*.55+6,5,.7,shade+'77');seg(c,5,-6,6,4,.8,shade+'aa');
   if(A.whiteChest)poly(c,[[L+3,2],[L+7,5],[L+5,10],[L+1,9]],'#e9dfcb');
-  if(col.tan){poly(c,[[L+1.5,1.5],[L+6.5,3.5],[L+5.5,9.5],[L+.5,8.5]],col.tan);rr(c,-6,-1,2,2.2,col.tan);}// rotbraune Brustabzeichen, Fleck unter der Rute
+  if(col.tan){poly(c,[[L+1.5,1.5],[L+6.5,3.5],[L+5.5,9.5],[L+.5,8.5]],col.tan);rr(c,-6,-1,2,2.2,col.tan);if(SH.bow){poly(c,[[L-1.5,3.5],[L+1,3],[L+1.5,8],[L-.5,9]],shadeHex(col.tan,.8));poly(c,[[-6.8,-2.6],[-4,-2.4],[-3.6,2.6],[-6.6,2.8]],col.tan);}}// rotbraune Brustabzeichen, Fleck unter der Rute
   for(let i=0;i<A.scars;i++){const x=5+hrand(A.scarSeed+i)*24,y=-4+hrand(A.scarSeed+i*3)*6;seg(c,x,y,x+3,y+2,.7,shade);seg(c,x+.3,y-.4,x+3.3,y+1.6,.45,light);}
   gore('bauch',L*.45,2,9);gore('brust',L+1,3,7);woundsOn('bauch',L*.45,1);woundsOn('brust',L+1,3);}
  c.restore();
@@ -2299,11 +2404,15 @@ function drawDog(c,d,px,py,k,face,opt={}){const D=d.dog,col=D.appearance.colors,
   poly(c,[[mt.x+.6,mt.y+1.4],[hp(-2.6,-2).x,hp(-2.6,-2).y],[hp(-2,2.6).x,hp(-2,2.6).y],[mb.x,mb.y]],light+'70');
   for(let i=0;i<6;i++){const u=(i+.5)/6,x=top.x+(ht.x-top.x)*u,y=top.y+(ht.y-top.y)*u-1,h=hrand(i*2.9+D.seed%23);seg(c,x,y,x-1.4-h*.8,y+.6+h*.6,.8,h>.5?light:shade+'cc');}
   for(let i=0;i<5;i++){const u=(i+.5)/5,x=bot.x+(hb.x-bot.x)*u,y=bot.y+(hb.y-bot.y)*u+1.4,h=hrand(i*4.3+D.seed%19);seg(c,x,y,x-1+h*.4,y+1.2+h*.8,.8,h>.55?shade:base);}}
- if(A.collar&&!dead){const m1={x:top.x*.55+ht.x*.45,y:top.y*.55+ht.y*.45},m2={x:bot.x*.55+hb.x*.45,y:bot.y*.55+hb.y*.45};seg(c,m1.x,m1.y,m2.x,m2.y,2.4,'#4b3020');for(let i=1;i<5;i++)rr(c,m1.x+(m2.x-m1.x)*i/5-.5,m1.y+(m2.y-m1.y)*i/5-.5,1,1,'#c7c1aa');}
+ if(A.collar&&!dead){const m1={x:top.x*.55+ht.x*.45,y:top.y*.55+ht.y*.45},m2={x:bot.x*.55+hb.x*.45,y:bot.y*.55+hb.y*.45};seg(c,m1.x,m1.y,m2.x,m2.y,2.4,'#4b3020');for(let i=1;i<5;i++)rr(c,m1.x+(m2.x-m1.x)*i/5-.5,m1.y+(m2.y-m1.y)*i/5-.5,1,1,'#c7c1aa');
+  if(SH.spikes){// eisernes Wolfshalsband: Dornen nach beiden Seiten und an Nacken und Kehle
+const lx=m2.x-m1.x,ly=m2.y-m1.y,ll=Math.hypot(lx,ly)||1,ux=lx/ll,uy=ly/ll,dorn=(x,y,a,b)=>{const l=Math.hypot(a,b)||1,nx=-b/l,ny=a/l;poly(c,[[x+nx*1.1,y+ny*1.1],[x+a,y+b],[x-nx*1.1,y-ny*1.1]],'#d2cec2');seg(c,x-nx*.7,y-ny*.7,x+a*.7,y+b*.7,.6,'#77736d');};seg(c,m1.x,m1.y,m2.x,m2.y,2.6,'#5a5753');seg(c,m1.x+uy*.8,m1.y-ux*.8,m2.x+uy*.8,m2.y-ux*.8,.7,'#8f8b84');
+   for(let i=1;i<5;i++){const x=m1.x+lx*i/5,y=m1.y+ly*i/5;rr(c,x-.8,y-.6,1.7,1.5,'#2e2b28');rr(c,x-.6,y-.9,1.2,1.2,'#e2ded2');}
+   dorn(m1.x-uy*.6,m1.y+ux*.6,-ux*3.6-uy*1.4,-uy*3.6+ux*1.4);dorn(m1.x+uy*.8,m1.y-ux*.8,-ux*3.4+uy*1.2,-uy*3.4-ux*1.2);dorn(m2.x+uy*.9,m2.y-ux*.9,ux*2.4+uy*3,uy*2.4-ux*3);dorn(m2.x,m2.y,ux*3.6,uy*3.6);}}
  const nm=R.anchors.hals;gore('hals',nm.x,nm.y,5);woundsOn('hals',nm.x,nm.y);
  // ---- Kopf
  c.save();c.translate(Hp.x,Hp.y);c.rotate(ha);c.scale(HS,HS);
- if(SH.head==='eb')headEB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bt')headBT(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='hk')headHK(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ch')headCH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='sp2')headSP2(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ko')headKO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='nf')headNF(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mm')headMM(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bh2')headSB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='lb')headLB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='dd')headDD(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='gh')headGH(c,d,o,A,col,t,dead,gore,woundsOn);else if(WIND[SH.head])headWind(c,d,o,A,col,t,dead,gore,woundsOn,WIND[SH.head]);else if(SH.head==='dm')headDM(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='as')headAS(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bx2')headBXR(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ml')headML(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='sh')headSH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='db')headDB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ak')headAK(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='rr')headRR(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bm')headBM(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bx')headBX(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='tb')headTB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mn')headMN(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='co')headCO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bo')headBO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='pc')headPC(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='dg')headDG(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='fi')headFI(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='to')headTO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ow')headOW(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bh')headBH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='wo')headWO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mo')headMO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='al')headAL(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='hh')headHH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bb')headBB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mg')headMG(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='sp')headSP(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='wh')headWH(c,d,o,A,col,t,dead,gore,woundsOn);else{
+ if(KOPF[SH.head])headKit(c,d,o,A,col,t,dead,gore,woundsOn,KOPF[SH.head]);else if(SH.head==='eb')headEB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bt')headBT(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='hk')headHK(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ch')headCH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='sp2')headSP2(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ko')headKO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='nf')headNF(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mm')headMM(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bh2')headSB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='lb')headLB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='dd')headDD(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='gh')headGH(c,d,o,A,col,t,dead,gore,woundsOn);else if(WIND[SH.head])headWind(c,d,o,A,col,t,dead,gore,woundsOn,WIND[SH.head]);else if(SH.head==='dm')headDM(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='as')headAS(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bx2')headBXR(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ml')headML(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='sh')headSH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='db')headDB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ak')headAK(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='rr')headRR(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bm')headBM(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bx')headBX(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='tb')headTB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mn')headMN(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='co')headCO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bo')headBO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='pc')headPC(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='dg')headDG(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='fi')headFI(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='to')headTO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='ow')headOW(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bh')headBH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='wo')headWO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mo')headMO(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='al')headAL(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='hh')headHH(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='bb')headBB(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='mg')headMG(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='sp')headSP(c,d,o,A,col,t,dead,gore,woundsOn);else if(SH.head==='wh')headWH(c,d,o,A,col,t,dead,gore,woundsOn);else{
  poly(c,[[-6,-5],[-4,-8],[1,-9.2],[5,-8.4],[7.5,-5.5],[7.5,2],[3,5],[-3,5],[-6.5,2]],base);
  seg(c,-3,-8.5,4,-8.6,.9,light);seg(c,0,-6.6,4,-6.9,.6,shade);seg(c,.5,-5.5,4.5,-5.7,.6,shade);
  poly(c,[[-4,1],[3,.5],[4,4.6],[-2.5,4.8]],shade+'aa');poly(c,[[3,-6.2],[7.5,-6],[7.5,-.5],[4,-1.8]],mask+'90');

@@ -33,7 +33,7 @@ const NAMES=['Pfeil','Blitz','Hermes','Sagitta','Volucer','Celer','Ventus','Aura
 // Ein Gegnerhund: Rasse und Samen, dazu Trainingsstand (rückt Ist von Schnelligkeit und Ausdauer zum Soll)
 function opponent(e){const D=DOG.create(e.breed,e.seed);for(const k of ['tempo','ausdauer'])D.stats[k]=Math.round(D.stats[k]+(D.caps[k]-D.stats[k])*e.train);if(e.name)D.name=e.name;D.npc=true;return D;}
 // Feld: 7 Gegner, deren Rennwert im Gegnerbereich der Klasse liegt (Rasse und Trainingsstand zufällig, passend gesucht)
-function makeField(k,seed){const r=mulberry(seed),T=TIERS[k],field=[],ids=DOG.BREEDS.map(B=>B.id);
+function makeField(k,seed){const r=mulberry(seed),T=TIERS[k],field=[],ids=DOG.BREEDS.filter(B=>!B.at3).map(B=>B.id);
  for(let i=0;i<7;i++){let e=null;
   for(let n=0;n<400&&!e;n++){const c={breed:ids[Math.floor(r()*ids.length)],seed:Math.floor(r()*4294967296)>>>0,train:Math.round(r()*100)/100};
    if(field.filter(f=>f.breed===c.breed).length>=2)continue;const v=RW(opponent(c).stats);if(v>=T.fieldLo&&v<T.fieldHi)e=c;}

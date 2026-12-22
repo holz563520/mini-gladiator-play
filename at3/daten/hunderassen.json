@@ -58,5 +58,9 @@
 {"id":"azawakh","name":"Azawakh","q":-0.06756756756756756,"skulls":1},
 {"id":"cirneco","name":"Cirneco dell'Etna","q":-0.7297297297297295,"skulls":1},
 {"id":"windspiel","name":"Italian Greyhound","q":-1,"skulls":1},
-{"id":"bluthund","name":"Bloodhound","q":-0.35135135135135154,"skulls":1}
+{"id":"bluthund","name":"Bloodhound","q":-0.35135135135135154,"skulls":1},
+{"id":"kangal","name":"Kangal","q":5,"skulls":5},
+{"id":"rottweiler","name":"Rottweiler","q":4.040540540540541,"skulls":4},
+{"id":"sarplaninac","name":"Sarplaninac","q":3.9594594594594588,"skulls":4},
+{"id":"amerbulldog","name":"American Bulldog","q":3.7162162162162162,"skulls":4}
 ]}

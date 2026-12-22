@@ -59,15 +59,15 @@ function texter(TX){TX=TX||NOT;var t=function(k,w){return String(TX[k]!=null?TX[
  t.notiz=function(x){return t(t.hat('notiz.'+x.kennung)?'notiz.'+x.kennung:'notiz.klasse.'+x.klasse)};return t}
 
 // ── Laden: nur die Zeichner der Klasse, jede Datei einmal ──
-var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='76dfff15';
+var basis=(D&&D.currentScript&&D.currentScript.src||'').replace(/[^/]*$/,''),geholt={},merk={},V='c854e88e';
 function voll(o){return!!o&&Object.keys(o).length>0}
-var DA={hund:function(){return root.DOG&&root.DOG.draw},baer:function(){return root.BAER&&root.BAER.draw},'baer-koepfe':function(){return voll(root.BAER&&root.BAER.HEADS)},stier:function(){return root.STIER&&root.STIER.draw},'stier-koepfe':function(){return voll(root.STIER&&root.STIER.HEADS)},
+var DA={hund:function(){return root.DOG&&root.DOG.draw},'at3/hundenamen':function(){return root.AT3HUNDENAMEN},baer:function(){return root.BAER&&root.BAER.draw},'baer-koepfe':function(){return voll(root.BAER&&root.BAER.HEADS)},stier:function(){return root.STIER&&root.STIER.draw},'stier-koepfe':function(){return voll(root.STIER&&root.STIER.HEADS)},
  'stier-zug':function(){return root.STIER&&root.STIER.Z&&root.STIER.Z.drawCart},katze:function(){return root.KATZE&&root.KATZE.draw},'katze-koepfe':function(){return voll(root.KATZE&&root.KATZE.HEADS)},'baer-sound':function(){return root.BAER&&root.BAER.audio},'stier-sound':function(){return root.STIER&&root.STIER.audio},'katze-sound':function(){return root.KATZE&&root.KATZE.audio},'hund-sound':function(){return root.DOG&&root.DOG.audio}};
 function geladen(n){return!!(DA[n]&&DA[n]())}
 function hol(f){return geholt[f]||(geholt[f]=new Promise(function(ja,nein){var s=D.createElement('script');s.src=basis+f+'?v='+V;s.onload=ja;s.onerror=function(){delete geholt[f];nein(new Error(f+' fehlt'))};D.head.appendChild(s)}))}
 function reihe(L){return L.reduce(function(p,n){return p.then(function(){if(!geladen(n))return hol('../'+n+'.js')})},Promise.resolve())}
 function json(f){return merk[f]||(merk[f]=root.fetch(basis+f+'?v='+V).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).catch(function(e){delete merk[f];console.warn('TF4a',e);return null}))}
-var KLASSENDATEI={hund:['hund'],wolf:['hund'],baer:['baer','baer-koepfe'],rind:['stier','stier-koepfe'],katze:['katze','katze-koepfe']};
+var KLASSENDATEI={hund:['hund','at3/hundenamen'],wolf:['hund','at3/hundenamen'],baer:['baer','baer-koepfe'],rind:['stier','stier-koepfe'],katze:['katze','katze-koepfe']};
 function lade(o){var kls={},p=Promise.resolve();(o.tiere||[]).forEach(function(t){var k=klasseVon(o,t);if(!k)throw new Error('TF4a: Tierklasse fehlt');kls[k]=1});
  if(!root.AT3FANGTIER)p=p.then(function(){return hol('fangtier.js')});
  Object.keys(kls).forEach(function(k){p=p.then(function(){return(root.AT3FANGART||{})[k]?0:hol('fangtier/'+DATEI[k]+'.js')}).then(function(){return reihe(KLASSENDATEI[k])})});

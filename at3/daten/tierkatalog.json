@@ -22,6 +22,14 @@
   "wilddoggen": {
    "datei": "hund",
    "sorte": "molosser"
+  },
+  "schneehunde": {
+   "datei": "hund",
+   "sorte": "malamute"
+  },
+  "wuestenhunde": {
+   "datei": "hund",
+   "sorte": "saluki"
   }
  },
  "arten": [

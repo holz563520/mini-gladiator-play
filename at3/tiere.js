@@ -16,6 +16,7 @@
 // Ganzzahl-Mischer wie weltgen.js, Haufen wie reisen.js. Die Rehe der Jagdreviere aus G8 (ketten.js) bleiben unverändert, bis T2 sie hierher holt.
 // TF0: lebend() gibt nur die Gruppen zurück, die nach wildnis.js dort leben (fern von Orten, Starke selten); entstehen() und die Kennungen bleiben, wie sie sind.
 // TF7: Arten mit zuletzt (wilde Hunde, Nummern vor dem Katalog) werden nach allen anderen gewürfelt und nehmen nur freie Gruppennummern: alte Kennungen bleiben. Notausschalter ?tf7=0, ?tf=0
+// HD1: Schnee- und Wüstenhunde (hd in tiere.json) ebenso, dazu Notausschalter ?hd1=0
 // (die Arten bleiben als Daten stehen, damit Gefangene laden, entstehen aber nicht mehr).
 // Notausschalter ?t1a=0: Befehle werden abgelehnt, nichts entsteht.
 (function(root){
@@ -23,7 +24,7 @@
 var ST=64, FF=ST*ST, SX=9600, SY=4800, GR=16, GL=32, AM=64, TAG=12000, STAND=1, MAX_A=65536, MAX_MELD=64, VERSUCHE=12, STREU=2;
 var CMAX=SX*SY, IDMAX=CMAX*GR*GL*AM;
 var AUS=!!(root.location&&/[?&]t1a=0/.test(root.location.search||''));
-var TF7AUS=!!(root.location&&/[?&]tf7?=0(?![0-9])/.test(root.location.search||''));
+var TF7AUS=!!(root.location&&/[?&]tf7?=0(?![0-9])/.test(root.location.search||'')),HD1AUS=/[?&]hd1=0(?![0-9])/.test(root.location&&root.location.search||'');
 var WERTE=['kraft','tempo','ausdauer','wild','gehorsam'];
 var WEG_MENSCH=[2,3,6,7];                                 // Straße, Brücke, Ortsplatz, Fähre (weltgen.js WEG_ART)
 var DAT=null;
@@ -46,7 +47,7 @@ function daten(j){if(!j||!Array.isArray(j.arten)||!j.arten.length||j.arten.lengt
   var w=[];for(k=0;k<WERTE.length;k++){var r=s.werte&&s.werte[WERTE[k]];if(!bereich(r,0,100))f('Wert '+WERTE[k]);w.push(r)}
   var beute=[];for(var b in s.beute||{}){if(!ganz(s.beute[b],1,1000))f('Beute '+b);beute.push([b,s.beute[b]])}
   var ras=s.quelle&&Array.isArray(s.quelle.rassen)?s.quelle.rassen.slice():null,nst=!!(ras&&s.quelle.nachStaerke);if(nst&&(!ras.length||ras.length%3))f('rassen nach Stärke');
-  nach[s.id]=i;A.push({nr:i,id:s.id,name:s.name,info:s.info||'',gruppe:s.gruppe||'',mask:mask,biome:s.biome.slice(),dichte:s.zuletzt&&TF7AUS?0:s.dichte,herde:s.herde.slice(),
+  nach[s.id]=i;A.push({nr:i,id:s.id,name:s.name,info:s.info||'',gruppe:s.gruppe||'',mask:mask,biome:s.biome.slice(),dichte:s.zuletzt&&(TF7AUS||s.hd&&HD1AUS)?0:s.dichte,herde:s.herde.slice(),
    werte:w,beute:beute,lebend:s.lebend,nachwachsen:s.nachwachsen,heilen:s.heilen,alter:s.alter.slice(),leben:s.leben,gefahr:s.gefahr|0,
    leit:!!s.leittier,klasse:s.klasse||'',harem:!!s.harem,mensch:!!s.nahMensch,rassen:ras,nachStaerke:nst,zuletzt:!!s.zuletzt,quelle:s.quelle||null})}
  return{fassung:j.fassung|0,arten:A,nach:nach,folge:A.filter(function(s){return !s.zuletzt}).concat(A.filter(function(s){return s.zuletzt}))}}

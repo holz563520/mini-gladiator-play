@@ -159,17 +159,17 @@
   {"t": "The breed standard demands loose skin in heavy folds. Things have gone missing in there. So have keepers.", "q": "https://www.enci.it/media/2464/197.pdf"},
   {"t": "Its typical lifespan is 9.3 years, for dogs in general 12.5. It has no time for your warm-up.", "q": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10834484/"}
  ]},
- "hund.tibet": {"name": "Tibetan Mastiff", "fakten": [
+ "hund.tibet": {"fakten": [
   {"t": "Got its gene for thin mountain air from an unknown wolf relative. It breathes easily up there. You will not, down here.", "q": "https://doi.org/10.1093/molbev/msaa113"},
   {"t": "Once a luxury craze. By 2015 even the best sold for about 2,000 dollars. It has not forgiven the market.", "q": "https://www.nytimes.com/2015/04/18/world/asia/once-prized-tibetan-mastiffs-are-discarded-as-fad-ends-in-china.html"},
   {"t": "Comes into heat once a year, like a wolf. The rest of the year it is simply in a mood.", "q": "https://www.akc.org/dog-breeds/tibetan-mastiff/"}
  ]},
- "hund.bernhardiner": {"name": "Saint Bernard", "fakten": [
+ "hund.bernhardiner": {"fakten": [
   {"t": "The monks say it never carried a barrel of brandy. Of everything on this list, that hurt the gladiators most.", "q": "https://web.archive.org/web/20140218022414/http://itsthedogslife.com/2009/01/legend-of-the-saint-bernard-barrel"},
   {"t": "The most famous one, Barry, is said to have saved at least 40 people. Ours is working on evening out the statistics.", "q": "https://web.archive.org/web/20100907194857/http://www.nmbe.ch/deutsch/531_5_1_9.html"},
   {"t": "From 1816 to 1818 avalanches killed many of the dogs sent out to rescue people from avalanches. No good deed.", "q": "https://www.smithsonianmag.com/history/a-brief-history-of-the-st-bernard-rescue-dog-13787665/"}
  ]},
- "hund.malamute": {"name": "Alaskan Malamute", "fakten": [
+ "hund.malamute": {"fakten": [
   {"t": "In 1947 only about 30 registered ones were left. We have lost more than that before lunch.", "q": "https://images.akc.org/pdf/study_guides/alaskan_malamute.pdf"},
   {"t": "Shares an ancestor with a sled dog that lived 9,500 years ago. That one was tired of humans too.", "q": "https://www.sciencedaily.com/releases/2020/06/200625144816.htm"},
   {"t": "Its genes are close to those of the Siberian husky. At family dinners, somebody always gets dragged across the ice.", "q": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4806895"}
@@ -187,26 +187,35 @@
  "hund.bullmastiff": {"name": "Bullmastiff"},
  "hund.wolfshund": {"name": "Irish Wolfhound"},
  "hund.neufundlaender": {"name": "Newfoundland"},
- "hund.akita": {"name": "Akita"},
- "hund.dobermann": {"name": "Doberman"},
  "hund.sharpei": {"name": "Shar-Pei"},
  "hund.chow": {"name": "Chow Chow"},
  "hund.malinois": {"name": "Malinois"},
- "hund.husky": {"name": "Siberian Husky"},
  "hund.boxer": {"name": "Boxer"},
  "hund.amstaff": {"name": "American Staffordshire Terrier"},
  "hund.bulldogge": {"name": "English Bulldog"},
- "hund.dalmatiner": {"name": "Dalmatian"},
  "hund.greyhound": {"name": "Greyhound"},
- "hund.afghane": {"name": "Afghan Hound"},
- "hund.saluki": {"name": "Saluki"},
  "hund.whippet": {"name": "Whippet"},
- "hund.podenco": {"name": "Ibizan Hound"},
  "hund.galgo": {"name": "Spanish Greyhound"},
- "hund.pharao": {"name": "Pharaoh Hound"},
- "hund.sloughi": {"name": "Sloughi"},
- "hund.azawakh": {"name": "Azawakh"},
- "hund.cirneco": {"name": "Cirneco dell'Etna"},
  "hund.windspiel": {"name": "Italian Greyhound"},
- "hund.bluthund": {"name": "Bloodhound"}
+ "hund.bluthund": {"name": "Bloodhound"},
+ "hund.kangal": {"fakten": [
+  {"t": "Shown a wolf's pelt at five months, so it knows its enemy for life. Ours was shown your team photo.", "q": "https://www.pbs.org/wnet/nature/blog/kangal-soldier-of-the-steppe"},
+  {"t": "Wears a collar of iron spikes to work, so nothing gets at its throat. That includes the keeper with the leash.", "q": "https://worlddogfinder.com/blog/dog-breeds/working-history-of-the-kangal"},
+  {"t": "Hundreds went to Namibia to guard goats, so farmers would stop shooting cheetahs. It saves big cats. You are not one.", "q": "https://purina.co.uk/find-a-pet/dog-breeds/turkish-kangal-dog"}
+ ]},
+ "hund.rottweiler": {"fakten": [
+  {"t": "Cattle dealers tied the day's takings round its neck for the walk home. Withdrawals were made in fingers.", "q": "https://www.akc.org/expert-advice/dog-breeds/rottweiler-history/"},
+  {"t": "Its forebears drove the cattle that fed Rome's legions. It still sees men in armour and thinks of dinner time.", "q": "https://www.amrottclub.org/breed/history/"},
+  {"t": "Around 1901 it had to share a breed club with the Leonberger. It has not shared anything since, bowls least of all.", "q": "https://www.akc.org/expert-advice/lifestyle/fun-facts-rottweiler/"}
+ ]},
+ "hund.sarplaninac": {"fakten": [
+  {"t": "Its picture is on a one denar coin. The only animal in here that was money before it cost any.", "q": "https://www.dogster.com/dog-breeds/sarplaninac"},
+  {"t": "Yugoslavia kept it from leaving the country until 1970. Our cage is hoping to beat that record.", "q": "https://nacionalnarevija.com/en/tekstovi/br%2079/04%20Sarplaninac.html"},
+  {"t": "Marshal Tito's own is said to have carried off a parcel with a bomb in it. Ours carries off whoever brings the parcel.", "q": "https://petkeen.com/dog-breeds/sarplaninac/"}
+ ]},
+ "hund.amerbulldog": {"fakten": [
+  {"t": "Nearly gone by the end of the Second World War. One returning soldier bred it back. The pigs never forgave him.", "q": "https://ebkc.org/dog-breeds/american-bulldog/breed-history/"},
+  {"t": "Farmers used it to catch loose hogs and cattle and hold on until help came. Here, help is on its lunch break.", "q": "https://basepaws.com/dog-breeds/american-bulldog"},
+  {"t": "Comes in two makes: Johnson, heavier, and Scott, longer in the nose. The surgeon cannot tell the bites apart.", "q": "https://www.hillspet.com/dog-breeds/american-bulldog"}
+ ]}
 }

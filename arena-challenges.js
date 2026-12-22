@@ -75,7 +75,7 @@ Object.assign(CH,{gladiator,tune,lion,scaleLion,rooster,LION_KINDS});
 // Jede Vorlage baut aus der Zielstärke E eine Gruppe; null, wenn das mit dieser Tierart nicht sinnvoll geht.
 const unit=(kind,data,i)=>({kind,key:'e'+i+'-'+Math.floor(Math.random()*1e6).toString(36),row:'front',[kind==='human'?'g':kind==='rooster'?'R':kind==='dog'?'D':'L']:data});
 // Hunde (Hundefang): Rasse nach Zielstärke wählen, frisch gewürfelt, dann Istwerte strecken, bis der Kampfwert passt
-function dog(r,kwTarget){const B=window.DOG.BREEDS,q=cl((kwTarget-33)/14,-1,6),pool=B.filter(b=>Math.abs(window.DOG.targetQ(b.soll)-q)<=1.2),b=pick(r,pool.length?pool:B),D=window.DOG.create(b.id,Math.floor(r()*4294967295));
+function dog(r,kwTarget){const B=window.DOG.BREEDS.filter(b=>!b.at3),q=cl((kwTarget-33)/14,-1,6),pool=B.filter(b=>Math.abs(window.DOG.targetQ(b.soll)-q)<=1.2),b=pick(r,pool.length?pool:B),D=window.DOG.create(b.id,Math.floor(r()*4294967295));
  for(let i=0;i<8;i++){const now=window.DOG.kw(D,false);if(Math.abs(now-kwTarget)<1.5)break;const f=cl(Math.pow(kwTarget/now,.9),.6,1.6);for(const k in D.stats)D.stats[k]=cl(Math.round(D.stats[k]*f),3,99);for(const k in D.caps)D.caps[k]=Math.max(D.caps[k],D.stats[k]);}
  return D;}
 function dogGroup(r,E,n){if(!window.DOG)return null;const k=kwForE(E/n);if(k<10||k>170)return null;return Array.from({length:n},(_,i)=>unit('dog',dog(r,k),i));}
