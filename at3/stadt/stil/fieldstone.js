@@ -1,30 +1,126 @@
-// WAS DIE DATEI TUT: Baustil „Feldstein“ (fieldstone) von „Stadt als ein Bild“ (Phase SD, gehört SD1b): Farben und Baustoffe, dazu Haus, Tempel und Turmdach dieses Stils.
-// Eigene Grundrisse: bauen gibt zusätzlich wohnen(b, art, K) zurück, sonst gelten die gemeinsamen aus wohnen.js.
+// WAS DIE DATEI TUT: Baustil „Feldstein“ (fieldstone) von „Stadt als ein Bild“ (Phase SD, gehört SD1b): Farben und Baustoffe, dazu Haus, Tempel, Turmdach und eigene Grundrisse dieses Stils.
+// Bruchstein mit Ecksteinen, Treppengiebel, Rundtürme, Außentreppen, Strohdächer mit Flicken, Ruinen, Trockenmauern um die Höfe. Reich und Arm sieht man an Dach, Läden, Efeu und Löchern.
 (function (ST) {
 'use strict';
-const F = ST.FARBE;
+const { HT, h2, n2 } = ST, F = ST.FARBE;
 ST.STIL['fieldstone'] = { name: 'Feldstein', form: 'giebel', steil: .85, waende: ['stein', 'grau', 'stein', 'kalk'], daecher: ['stroh', 'schiefer', 'stroh', 'strohgrau', 'moos'], ehre: 'schiefer', muster: 'feldstein', wall: 'stein', wr: 'stein', pflaster: 'erde',
   pracht: 'grau', prachtdach: 'schiefer', // Wand und Dach der öffentlichen Bauten (gewerbe.js)
-  bauen(Z) { const { S, A, STK, st, kasten, dach, giebel, wand, mauerw, glatt, schornstein } = Z;
-  /* Ein Haus auf den Ecken i0, j0 bis i1, j1. Gibt die Höhe der Oberkante zurück */
-  const haus = (i0, j0, i1, j1, stock, plus, n, quer, wa, da) => {
-    const rw = F[wa], w = i1 - i0, t = j1 - j0; let ho = 3 * S + stock * STK + plus * S;
-    kasten(i0, j0, i1, j1, 0, ho, wand(n, stock), null, rw); const steil = st.steil * (n % 7 === 0 ? .85 : 1);
-    giebel(i0, j0, i1, j1, ho, quer, steil, rw, (u, v) => v > 4 * S && v < 7 * S && Math.abs(u - (quer ? w : t) * A / 2) < 1.6 * S ? .3 : 3.1);
-    const zz = dach(i0, j0, i1, j1, ho, quer, steil, da, n, false);
-    if (n % 3 === 0) schornstein(i0, j0, i1, j1, ho, zz, quer, steil);
+  bauen(Z) { const { S, A, STK, st, DA, fl, HL, HR, G2, G3, kasten, rund, kegel, kuppel, dach, giebel, mauerw, zinne, glatt, rm, STROH } = Z;
+  /* ---------- Bauteile (in allen Baustilen aus SD1b gleich): s = 0 linke, s = 1 rechte Schauseite; a, b = Strecke auf ihr in Feldern, von links nach rechts ---------- */
+  const zf = (n, k) => HT[(n * 17 + k * 101) & 4095], D = Math.max(2.2, 3.6 * S), px1 = 1 / A, hz = F.holz;
+  // Helligkeit auf Stufen, die auf beiden Schauseiten ohne Rasterpunkte auskommen: ruhigeres Bild, kleinere Datei
+  const stufe = l => Math.round(l * 2) / 2 - .1;
+  const an = (q, s, a, b, z0, z1, ra, m, aus = .02) => { Z.RR = F[ra]; const L = (b - a) * A, h = z1 - z0, f = typeof m === 'number' ? glatt(m) : m; s ? fl(q.i1 + aus, q.j1 - a, z0, 0, a - b, 0, 0, 0, h, L, h, HR, f) : fl(q.i0 + a, q.j1 + aus, z0, b - a, 0, 0, 0, 0, h, L, h, HL, f) };
+  const vor = (q, s, a, b, t, z0, z1, w, dk, ra, rd) => s ? kasten(q.i1, q.j1 - b, q.i1 + t, q.j1 - a, z0, z1, w, dk, F[ra], F[rd || ra]) : kasten(q.i0 + a, q.j1, q.i0 + b, q.j1 + t, z0, z1, w, dk, F[ra], F[rd || ra]);
+  // Pultdach: oben an der Wand in Höhe z2, vorn t Felder weiter in Höhe z1
+  const pult = (q, s, a, b, t, z1, z2, da, n) => { Z.RR = F[da]; const L = (b - a + .12) * A, V = Math.hypot(t * A * .5, z2 - z1) + 1, m = rm(n, V * 1.2, da); s ? fl(q.i1 + t + .1, q.j1 - a + .06, z1 - 1, 0, a - b - .12, 0, -t - .1, 0, z2 - z1 + 1, L, V * 1.2, HR * .7, m) : fl(q.i0 + a - .06, q.j1 + t + .1, z1 - 1, b - a + .12, 0, 0, 0, -t - .1, z2 - z1 + 1, L, V * 1.2, HL + .1, m) };
+  const pfosten = (x, y, z0, z1, ra = 'holz', d = .05) => kasten(x - d, y - d, x + d, y + d, z0, z1, G2, null, F[ra]);
+  // Stütze: frei stehender Pfosten t Felder vor der Schauseite
+  const stuetze = (q, s, p, t, z0, z1, ra) => s ? pfosten(q.i1 + t - .04, q.j1 - p, z0, z1, ra, .04) : pfosten(q.i0 + p, q.j1 + t - .04, z0, z1, ra, .04);
+  // Außentreppe an der Wand hinauf bis Höhe z
+  const stiege = (q, s, a, b, t, z, ra) => { const N_ = 6; for (let k = 0; k < N_; k++) { const x = a + (b - a) * k / N_; vor(q, s, Math.min(x, x + (b - a) / N_), Math.max(x, x + (b - a) / N_), t, 0, z * (k + 1) / N_, G2, glatt(4), ra) } };
+  // Dachflächen: d = Angaben wie bei dach(). Flicken, First und Gauben liegen auf der vorderen Schräge, p = Lage am First, t = 0 Traufe bis 1 First
+  const dachmass = (i0, j0, i1, j1, h, quer, steil, o = .2) => { const w = quer ? i1 - i0 : j1 - j0, sl = steil * A; return { i0, j0, i1, j1, quer, o, V: w / 2 + o, z0: h - sl * o, zh: w / 2 * sl + sl * o, L: quer ? j1 - j0 : i1 - i0, hell: quer ? HR * .8 : HL + .15 } };
+  const auf = (d, p0, p1, t0, t1, ra, m, aus = .03) => { Z.RR = F[ra]; const L = (p1 - p0) * A, v = (t1 - t0) * d.V, h = (t1 - t0) * d.zh, H_ = Math.hypot(v * A / 2, h), z = d.z0 + t0 * d.zh + 1, f = typeof m === 'number' ? glatt(m) : m; d.quer ? fl(d.i1 + d.o - t0 * d.V + aus, d.j1 - p0, z, 0, p0 - p1, 0, -v, 0, h, L, H_, d.hell, f) : fl(d.i0 + p0, d.j1 + d.o - t0 * d.V + aus, z, p1 - p0, 0, 0, 0, -v, h, L, H_, d.hell, f) };
+  const flicken = (d, n, ra) => { const p = d.L * (.15 + zf(n, 61) * .45), t = .15 + zf(n, 62) * .35; auf(d, p, p + .3 + zf(n, 63) * .3, t, t + .3, ra, (u, v) => u < 1 + h2(v | 0, n) * 1.6 ? -99 : v < 1 ? 1.4 : 2.9 - (v % 3 < 1 ? .7 : 0)) };
+  const first = (d, ra, l = 3.6) => auf(d, -d.o * .8, d.L + d.o * .8, .9, 1.03, ra, (u, v) => l - ((u / 3 | 0) & 1) * .9);
+  const gaube = (d, p, t, br, hh, ra, da, n, fenster) => { const sl = d.zh / d.V, tief_ = Math.min((1 - t) * d.V, hh / sl + .1), z = d.z0 + t * d.zh, f = d.quer ? d.i1 + d.o - t * d.V : d.j1 + d.o - t * d.V, m = fenster || ((u, v) => u > 1.2 && u < br * A - 1.2 && v > 1.5 && v < hh - 1 ? (Math.abs(u - br * A / 2) < .5 ? 1.6 : .3) : 3.4); d.quer ? (kasten(f - tief_, d.j1 - p - br / 2, f, d.j1 - p + br / 2, z, z + hh, glatt(2.6), null, F[ra], null, m), giebel(f - tief_, d.j1 - p - br / 2, f, d.j1 - p + br / 2, z + hh, false, .9, F[ra], G3), dach(f - tief_ - .1, d.j1 - p - br / 2, f, d.j1 - p + br / 2, z + hh, false, .9, da, n, false, .09)) : (kasten(d.i0 + p - br / 2, f - tief_, d.i0 + p + br / 2, f, z, z + hh, m, null, F[ra], null, glatt(2.6)), giebel(d.i0 + p - br / 2, f - tief_, d.i0 + p + br / 2, f, z + hh, true, .9, F[ra], G3), dach(d.i0 + p - br / 2, f - tief_ - .1, d.i0 + p + br / 2, f, z + hh, true, .9, da, n, false, .09)) };
+  // Strich auf dem Schirm ab Punkt (x, y, z): du nach rechts, dv nach oben, in Bildpunkten
+  const strich = (x, y, z, du, dv, ra, l = 1.4, d = .3) => { const a = Z.X(x, y), b = Z.Y(x, y, z), N_ = Math.max(1, Math.ceil(Math.max(Math.abs(du), Math.abs(dv)))); Z.RR = F[ra]; for (let k = 0; k <= N_; k++) Z.punkt(Math.round(a + du * k / N_), Math.round(b - dv * k / N_), x + y + d, l) };
+  // Hofsachen
+  const leine = (x0, y0, x1, y1, z, n) => { pfosten(x0, y0, 0, z + 1); pfosten(x1, y1, 0, z + 1); const L = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) * 4)); for (let k = 0; k < L; k++) if (zf(n, k + 70) < .8) { const a = (k + .15) / L, b = .7 / L, h = (3 + zf(n, k + 80) * 4) * S; Z.RR = F[['weiss', 'creme', Z.akz, 'rosa', 'blau'][zf(n, k + 90) * 5 | 0]]; fl(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, z - h, (x1 - x0) * b, (y1 - y0) * b, 0, 0, 0, h, 4, h, 0, glatt(3.2)) } };
+  const scheite = (x, y, l, h, quer) => { const m = (u, v) => ((u / 2 | 0) + (v / 2 | 0)) & 1 ? 1.6 : 3.4; quer ? kasten(x, y, x + .22, y + l, 0, h, glatt(2.4), glatt(3.4), hz, hz, m) : kasten(x, y, x + l, y + .22, 0, h, m, glatt(3.4), hz, hz, glatt(2.4)) };
+  // Welche Form: Nachbarn auf dem Raster bekommen immer eine andere. B.m = 0 Mitte bis 1 Rand
+  const wahl = (b, l) => { const f = b.w > 1 ? 1 : 0; return l[((b.i >> f) * 3 + (b.j >> f) * 5 + (HT[((b.i / 9 | 0) * 71 + (b.j / 9 | 0) * 113 + (Z.o.seed & 511)) & 4095] * 7 | 0)) % l.length] };
+  const reichtum = (b, r) => Math.max(0, Math.min(1, .72 - .6 * (b.m || 0) + (Z.M.reich - .5) * .5 + (r(90) - .5) * .4 + ({ shack: -.6, cottage: -.3, tenement: -.12, townhouse: .1, domus: .3, villa: .5, palazzo: .9 }[b.id] || 0)));
+  /* ---------- Feldstein ---------- */
+  const LADEN = ['blau', 'rot', 'laub', 'tuerkis', 'holz', 'gold'];
+  // Bruchsteinwand der Länge L (Bildpunkte): Ecksteine, Sockel, Fenster mit Sturz und Läden, Bogentür, Putzreste, Efeu
+  const bruch = (n, l = 2.7) => S < .8 ? (u, v) => stufe(l + (h2(u / 5 | 0, (v / 3 | 0) + (n & 7)) - .5) * 1.3) : (u, v) => { const y = v / D | 0, x = (u + (h2(y, n) * 6)) / (D * 1.7); return stufe(l + (h2(x | 0, y + n) - .5) * 1.5 - (x % 1 < .16 || v % D < .8 ? .7 : 0)) };
+  function mauer(L, n, { stock, rw, tuer, reich = .5, kahl, fn = n }) { const nb = Math.max(1, Math.round(L / Math.max(8, 11.5 * S))), bb = L / nb, fw = Math.max(1.1, 1.9 * S), w0 = STK * .32, w1 = STK * .76, tx = tuer ? Math.floor(zf(n, 3) * nb) : -1, tb = Math.max(1.6, 2.7 * S), th = Math.min(STK - 1, 9.5 * S), RW = F[rw], lad = F[LADEN[zf(fn, 4) * 6 | 0]], TU = F[reich > .6 ? LADEN[zf(fn, 5) * 3 | 0] : 'holz'], e = Math.max(1.6, 3 * S), laeden = zf(fn, 6) < .35 + reich * .5, putz = rw !== 'kalk' && zf(n, 7) < .22, efeu = zf(n, 8) < .24, ex = zf(n, 9) * L, stein = bruch(n), hell = rw === 'kalk' ? F.grau : RW;
+    const m = (u, v) => { Z.RR = RW; const y = v / STK | 0, s = v - y * STK, x = Math.min(nb - 1, u / bb | 0), c = Math.abs(u - (x + .5) * bb);
+      if (!kahl) { if (x === tx && y === 0) { const k = v > th - tb ? c * c + (v - th + tb) ** 2 : c * c; if (k < tb * tb) { Z.RR = TU; return c < .5 ? .8 : 2.2 } if (k < (tb + 1.3) ** 2 && v < th + 1.4) { Z.RR = hell; return 4.7 } }
+        else if (y < stock) { const f = HT[(x * 7 + y * 31 + n * 3) & 4095]; if (f < .8) { if (s > w0 && s < w1) { if (c < fw) { if (f < .05) { Z.RR = F.gold; return 4 } if (f > .74 && reich < .4) { Z.RR = hz; return (s | 0) & 1 ? 1.4 : 3 } return s > w1 - 1.1 ? .9 : .2 } if (laeden && c < fw + 1.9 * S + .6) { Z.RR = lad; return (s | 0) & 1 ? 2.3 : 3 } } else if (c < fw + 1.2 && (s >= w1 && s < w1 + 1.3 || s <= w0 && s > w0 - 1.2)) { Z.RR = hell; return 4.6 } } } }
+      if (efeu && Math.abs(u - ex) < (4 + n2(u, v * 2) * 9) * S && v < (8 + n2(u * 3, n) * 34) * S) { Z.RR = F.laub; return 1.4 + h2(u | 0, v / 2 | 0) * 2.6 }
+      if (u < e || u > L - e) { Z.RR = hell; return (v / (D * 1.1) | 0) & 1 ? 3.9 : 3.4 } if (v < 2.6 * S) return h2(u / 3 | 0, 5) < .5 ? 1.4 : 1.9;
+      if (putz && n2(u * .7 + n * 9, v * .7 + n) > .5) { Z.RR = F.kalk; return 2.9 }
+      return stein(u, v) }; m.w = 1; return m }
+  // Rundturm mit Kegeldach
+  const rundturm = (x, y, q, z, n, rw, da) => { const f = bruch(n, 2.9), w = (u, v) => { const k = v % (STK * 1.5); return u < 2.4 * S + .6 && k > 6 * S && k < 10.5 * S ? .2 : v > z - 2 * S ? 4.2 : f(u, v) }; w.v = f; rund(x, y, q, 0, z, 10, w, F[rw]); kegel(x, y, q * 1.28, z - S, z + q * 2.1 * A, 10, rm(n, q * 60 * S, da), F[da]); kasten(x - .03, y - .03, x + .03, y + .03, z + q * 2 * A, z + q * 2 * A + 4 * S, G2, null, F.gold) };
+  const esse = (x, y, z0, z1, n) => { kasten(x, y, x + .24, y + .26, z0, z1, mauerw(2.8, 3, 5), glatt(.5), F.stein); kasten(x - .03, y - .03, x + .27, y + .29, z1 - 2 * S, z1 - .6 * S, G3, null, F.stein); if (zf(n, 11) < .16) Z.rauch(x + .12, y + .12, z1, 15, n, 'rauch') };
+  const trockenmauer = (x0, y0, x1, y1, h = 4.5) => kasten(x0, y0, x1, y1, 0, h * S, mauerw(2.9, 2.6, 5), glatt(3.8), F.stein);
+  const heu = (x, y, q) => kegel(x, y, q, 0, q * 34 * S, 8, rm(7, 12 * S, 'stroh'), F.stroh);
+
+  /* Ein Haus auf den Ecken i0, j0 bis i1, j1. x: tuer, reich, treppe (Treppengiebel), gauben, tor (Durchfahrt). Gibt die Höhe der Oberkante zurück */
+  const haus = (i0, j0, i1, j1, stock, plus, n, quer, wa, da, x) => { x = typeof x === 'object' ? x : {}; const reich = x.reich === undefined ? .5 : x.reich, treppe = x.treppe; if (treppe) quer ? j1 -= .16 : i1 -= .16;
+    const w = i1 - i0, t = j1 - j0, ho = 3 * S + stock * STK + plus * S, q = { i0, j0, i1, j1 }, s = zf(n, 1) < .5 ? 0 : 1, steil = st.steil * (treppe ? 1.05 : n % 7 === 0 ? .85 : 1), kurz = quer ? w : t, W = k => mauer((k ? t : w) * A, n + k * 7, { stock, rw: wa, tuer: x.tuer !== false && s === k, reich, fn: n });
+    kasten(i0, j0, i1, j1, 0, ho, W(0), null, F[wa], null, W(1)); const gf = bruch(n), gx = kurz * A / 2, gm = (u, v) => { const c = Math.abs(u - gx); return c < 1.7 * S && v > 3 * S && v < 7.5 * S ? .2 : c < 1.7 * S + 1.2 && v > 2 * S && v < 7.5 * S + 1.2 ? 4.6 : gf(u, v) }; giebel(i0, j0, i1, j1, ho, quer, steil, F[wa], gm);
+    const zz = dach(i0, j0, i1, j1, ho, quer, steil, da, n, false), d = dachmass(i0, j0, i1, j1, ho, quer, steil); if (!Z.eisig) { first(d, STROH[da] ? 'strohgrau' : 'schiefer', STROH[da] ? 3 : 4); if (reich < .55 && n % 3 !== 1) flicken(d, n, STROH[da] ? (da === 'stroh' ? 'strohgrau' : 'stroh') : reich < .3 ? 'holz' : 'stein') }
+    if (treppe) for (let k = 0; k < 3; k++) { const hs = kurz / 2 + .04, a = hs * k / 3, b = hs * (k + 1) / 3, top = ho + (hs - a) * steil * A + 2.4 * S, m = bruch(n + k, 3); for (const v of k ? [-1, 1] : [0]) { const c = v ? v * (a + b) / 2 : 0, e = v ? hs / 6 : hs / 3, mx = (i0 + i1) / 2, my = (j0 + j1) / 2, z0 = ho - 4 * S; const gm2 = k ? m : (u, y) => { const c1 = Math.abs(u - hs / 3 * A); return c1 < 1.6 * S && y > 9 * S && y < 14 * S ? .2 : m(u, y) }; quer ? kasten(mx + c - e, j1, mx + c + e, j1 + .24, z0, top, gm2, glatt(3.7), F[wa], F.grau, m) : kasten(i1, my + c - e, i1 + .24, my + c + e, z0, top, m, glatt(3.7), F[wa], F.grau, gm2) } }
+    const L = d.L, ng = x.gauben || 0; for (let k = 0; k < ng; k++) gaube(d, L * (k + .5) / ng + (zf(n, k + 30) - .5) * .1, .3, .42, 6.5 * S, wa, da, n + k);
+    if (x.tor !== undefined) { const br = .34 * A, L1 = .5 * (x.tor ? t : w), hh = Math.min(ho - 4 * S, 13 * S); an(q, x.tor, L1 - .46, L1 + .46, 0, hh + 1.6, 'grau', (u, v) => { const c = Math.abs(u - .46 * A), k = v > hh - br ? c * c + (v - hh + br) ** 2 : c * c; return k < br * br ? (v < 2 + (c * .4) ? 1.4 : .1) : k < (br + 2.2) ** 2 ? (((u + v) / 2.4 | 0) & 1 ? 4.8 : 4) : -99 }) }
+    if (x.esse !== false && (n % 3 === 0 || x.esse)) { const e = L > 1.4 && n & 1 ? L * .5 : .1; quer ? esse(i0 + w / 2 - .12, j0 + e, ho + 3 * S, zz + 5 * S, n) : esse(i0 + e, j0 + t / 2 - .12, ho + 3 * S, zz + 5 * S, n) }
     return zz };
 
+  // Verfallen: ausgebrochene Mauern, innen Schutt und Grün
+  function ruine(i0, j0, i1, j1, h, n, rw) { const f = bruch(n, 2.5), L = (i1 - i0) * A, M_ = (j1 - j0) * A, zack = (g, k) => (u, v) => { const a = u / g, top = h * (.35 + .65 * Math.abs(a - .45 - zf(n, k) * .2) * 1.7) + (h2(u / (D * 1.2) | 0, n + k) - .5) * 5 * S; return v > top ? -99 : v > top - 1.4 ? 4.4 : f(u, v) };
+    Z.RR = F.erde; fl(i0, j1, .4, i1 - i0, 0, 0, 0, j0 - j1, 0, L, M_, 0, (u, v) => { const k = n2(u * 1.4 + n, v * 1.4); return k > .6 ? 3.6 : 1.8 }); Z.RR = F[rw]; fl(i0, j0 + .03, 0, i1 - i0, 0, 0, 0, 0, h, L, h, -.5, zack(L, 1)); Z.RR = F[rw]; fl(i0 + .03, j1, 0, 0, j0 - j1, 0, 0, 0, h, M_, h, -.2, zack(M_, 2));
+    const nr = Z.NR; Z.gruen((i0 + i1) / 2 - .1, (j0 + j1) / 2 - .1, .42, n); Z.NR = nr; kasten(i0, j0, i1, j1, 0, h * .8, zack(L, 3), null, F[rw], null, zack(M_, 4)); kasten(i0 + .1, (j0 + j1) / 2, i1 - .1, (j0 + j1) / 2 + .07, h * .45, h * .45 + 2 * S, G2, G3, F.teer) }
+
+  /* Grundrisse der Wohnhäuser */
+  function wohnen(b, art, K) { const { n, r, i0, j0, i1, j1, w, h, ci, cj, quer, wa, da, bod } = K, reich = reichtum(b, r), s = b.stock, arm = reich < .3;
+    const H = (x0, y0, x1, y1, st_ = s, k = 0, x = {}) => haus(x0, y0, x1, y1, Math.max(1, st_), b.plus, n + k * 5, x.quer === undefined ? (Math.abs((x1 - x0) - (y1 - y0)) < .05 ? quer : y1 - y0 > x1 - x0) : x.quer, x.wa || wa, x.da || da, { reich, ...x }), anderes = DA[(DA.indexOf(da) + 1) % DA.length];
+    if (art === 'bude1') { const x = i0 + .06 + r(2) * .08, y = j0 + .06 + r(3) * .08, x1 = i1 - r(4) * .1, y1 = j1 - .04 - r(5) * .1, q = { i0: x, j0: y, i1: x1, j1: y1 };
+      switch (wahl(b, ['kate', 'pult', 'kuppel', 'soden', 'kate', 'ruine', 'pult', 'kate'])) {
+        case 'pult': { const z = (8 + r(1) * 3) * S, m = mauer((x1 - x) * A, n, { stock: 1, rw: wa, tuer: 1, reich }), m2 = mauer((y1 - y) * A, n + 3, { stock: 1, rw: wa, reich, kahl: 1 }); kasten(x, y, x1, y1 - .14, 0, z, m, null, F[wa], null, m2); pult({ ...q, j1: y }, 0, 0, x1 - x, y1 - y - .06, z, z + 6 * S, r(6) < .5 ? da : 'schindel', n); Z.RR = F[wa]; r(7) < .5 ? Z.fass(x1 - .1, y1 + .02) : scheite(x + .05, y1 - .1, .4, 5 * S); break }
+        case 'kuppel': { const q_ = .43, f = bruch(n, 2.8), g = (u, v) => v < 7 * S && u < 4.5 * S ? .15 : f(u, v); g.v = f; rund(ci, cj, q_, 0, 5 * S, 12, f, F[wa]); for (let k = 0; k < 4; k++) rund(ci, cj, q_ * (1 - k * k * .055), (5 + k * 3.4) * S, (8.4 + k * 3.4) * S, 12, f, F[wa], q_ * (1 - (k + 1) ** 2 * .055)); Z.scheibe(ci, cj, .06, 18.6 * S, glatt(.4), F.stein); an({ i0: ci - .42, j0: 0, i1: 0, j1: cj + .42 }, 0, .28, .28 + 5 * S / A, 0, 7.5 * S, 'stein', (u, v) => (u - 2.5 * S) ** 2 + Math.max(0, v - 5 * S) ** 2 < 5 * S * S ? .1 : 4.4); break }
+        case 'soden': H(x, y, x1, y1, .55, 0, { da: Z.eisig ? da : 'soden', esse: false }); break;
+        case 'ruine': ruine(x, y, x1, y1, 12 * S, n, wa); Z.RR = F[r(6) < .5 ? 'filz' : 'erde']; fl(x - .04, y1 + .1, 6 * S, .62, 0, 0, 0, -.8, 6 * S, 10, 14, .1, (u, v) => v < 1 + (u % 3) * .5 ? -99 : u % 5 < 1 ? 2.2 : 3.2); break;
+        default: H(x, y, x1, y1, .62, 0, { esse: r(8) < .3 }) } return }
+    if (art === 'kate' || art === 'stadthaus') { let f = wahl(b, arm || art === 'kate' ? ['anbau', 'hof', 'stiege', 'halb', 'gaube', 'doppel', 'hof', 'anbau'] : ['treppe', 'turm', 'gaube', 'stiege', 'doppel', 'tor', 'hof', 'treppe', 'anbau']); if (f === 'turm' && reich < .4) f = 'gaube';
+      switch (f) {
+        case 'treppe': H(i0, j0 + .06, i1, j1 - .06, s, 0, { treppe: 1, da: STROH[da] ? 'schiefer' : da, gauben: reich > .55 ? 2 : 0 }); break;
+        case 'turm': { H(i0, j0, i1 - .3, j1 - .3, s, 0, { gauben: reich > .6 ? 1 : 0 }); rundturm(i1 - .46, j1 - .46, .42, 3 * S + s * STK + 7 * S, n, wa, STROH[da] ? 'schiefer' : da); break }
+        case 'gaube': H(i0, j0 + r(4) * .1, i1 - r(5) * .1, j1 - r(6) * .1, s, 0, { gauben: 1 + (n & 1) }); break;
+        case 'stiege': { const k = r(2) < .5 ? 0 : 1, e = s > 1 ? 0 : .02, x1 = i1 - (k ? .42 : 0), y1 = j1 - (k ? 0 : .42); H(i0, j0, x1, y1, Math.max(2, s), 0, { tuer: false }); const q = { i0, j0, i1: x1, j1: y1 }, L = (k ? y1 - j0 : x1 - i0), z = 3 * S + STK - 2 * S; stiege(q, k, .2, L * .6, .34, z, 'stein'); vor(q, k, L * .6, L * .6 + .5, .34, z - 2 * S, z, G2, glatt(4), 'stein'); an(q, k, L * .6 + .12, L * .6 + .12 + 5 * S / A, z, z + 8.5 * S, reich > .5 ? 'rot' : 'holz', u => u < 1 ? .8 : 2); Z.NR = b.nr; break }
+        case 'doppel': { const g = .46 + r(3) * .1, d2 = Math.max(1, s - 1); if (quer) { H(i0, j0, i0 + w * g, j1, s, 0, { quer: true }); H(i0 + w * g, j0 + .1, i1, j1 - .18, d2, 1, { quer: true, da: anderes, wa: wa === 'kalk' ? 'stein' : 'kalk' }) } else { H(i0, j0, i1, j0 + h * g, s, 0, { quer: false }); H(i0 + .1, j0 + h * g, i1 - .18, j1, d2, 1, { quer: false, da: anderes, wa: wa === 'kalk' ? 'stein' : 'kalk' }) } break }
+        case 'tor': H(i0, j0, i1, j1, Math.max(2, s), 0, { tor: r(2) < .5 ? 0 : 1, tuer: false, gauben: 1 }); break;
+        case 'halb': { bod(2, 'erde'); const y = j0 + h * .52; ruine(i0 + .1, y, i1 - .12, j1 - .05, 15 * S, n, wa); H(i0, j0, i1, y, s, 0, { quer: false, reich: .1 }); break }
+        case 'hof': { bod(2.4, r(1) < .5 ? 'gras' : 'erde'); H(i0, j0, i1, j0 + 1.05, s, 0, { gauben: reich > .5 ? 1 : 0 }); r(2) < .6 ? H(i0, j0 + 1.05, i0 + .85, j1 - .1, Math.max(1, s - 1), 1, { quer: true }) : scheite(i0 + .1, j0 + 1.15, .7, 6 * S, true); trockenmauer(i0 + .9, j1 - .12, i1 - .55, j1); trockenmauer(i1 - .12, j0 + 1.1, i1, j1); r(3) < .4 ? heu(ci + .45, cj + .5, .28) : r(3) < .7 ? leine(ci + .1, cj + .75, i1 - .2, cj + .3, 9 * S, n) : (Z.gruen(ci + .5, cj + .5, .5, n), Z.NR = b.nr); break }
+        default: { const k = r(2) < .5 ? 0 : 1, t = .55, x1 = i1 - (k ? t : 0), y1 = j1 - (k ? 0 : t), q = { i0, j0, i1: x1, j1: y1 }, L = k ? y1 - j0 : x1 - i0; H(i0, j0, x1, y1, s, 0, {}); vor(q, k, .1, L * .7, t - .1, 0, 7 * S, mauer(L * .6 * A, n + 2, { stock: 1, rw: 'stein', tuer: 1, reich }), null, 'stein'); pult(q, k, .1, L * .7, t - .08, 7 * S, 13 * S, arm ? 'schindel' : anderes, n); Z.NR = b.nr; scheite(k ? x1 + .08 : i0 + L * .76, k ? j0 + .06 : y1 + .1, .36, 6 * S, !!k) } } return }
+    if (art === 'mietshaus') { const lang = h > w, P = (a, e, st_, k, x) => lang ? H(i0, j0 + h * a - (a ? .05 : 0), i1 - (x.ein || 0), e === 1 ? j1 : j0 + h * e - .05, st_, k, x) : H(i0 + w * a - (a ? .05 : 0), j0, e === 1 ? i1 : i0 + w * e - .05, j1 - (x.ein || 0), st_, k, x);
+      switch (wahl(b, ['reihe', 'tor', 'zwei', 'turm', 'hof', 'zwei', 'reihe', 'stiege'])) {
+        case 'reihe': for (let k = 0; k < 3; k++) P(k / 3, (k + 1) / 3, s - (r(k + 3) < .45 ? 1 : 0), k, { quer: !lang, ein: r(k + 9) * .22, da: r(k + 6) < .4 ? anderes : da, wa: ['stein', 'kalk', 'grau'][(k + n) % 3], treppe: reich > .45 && k === (n % 3) }); break;
+        case 'tor': P(0, 1, s, 0, { tor: lang ? 1 : 0, tuer: false, gauben: 3, esse: 1 }); break;
+        case 'turm': { P(0, 1, s, 0, { ein: .34, gauben: reich > .5 ? 2 : 0 }); const f = 3 * S + s * STK + 5 * S; lang ? rundturm(i1 - .42, cj, .38, f, n, wa, STROH[da] ? 'schiefer' : da) : rundturm(ci, j1 - .42, .38, f, n, wa, STROH[da] ? 'schiefer' : da); break }
+        case 'hof': bod(2.2, 'erde'); H(i0, j0, i1, j0 + 1.05, s, 0, { gauben: 1 }); H(i0, j0 + 1.05, i0 + .95, j1, s - 1, 1, {}); if (lang) { H(i0 + .95, j1 - .85, i1, j1, 1, 2, { quer: false, esse: false }); leine(i0 + 1.05, cj + .3, i1 - .15, cj - .1, 11 * S, n) } else { H(i1 - .85, j0 + 1.05, i1, j1, 1, 2, { quer: true, esse: false }); leine(ci - .35, j1 - .2, ci + .5, j1 - .35, 11 * S, n) } break;
+        case 'stiege': { P(0, 1, s, 0, { ein: .4, tuer: false, esse: 1 }); const k = lang ? 1 : 0, q = { i0, j0, i1: i1 - (lang ? .4 : 0), j1: j1 - (lang ? 0 : .4) }, z = STK + S; stiege(q, k, .15, 1.3, .32, z, 'stein'); vor(q, k, 1.3, 2.5, .32, z - 2 * S, z, G2, glatt(4), 'holz'); for (const a of [1.36, 1.9, 2.44]) stuetze(q, k, a, .3, 0, z - 2 * S, 'holz'); vor(q, k, 1.3, 2.5, .33, z + 3.6 * S, z + 4.6 * S, G2, null, 'holz'); an(q, k, 1.6, 1.6 + 5 * S / A, z, z + 8 * S, 'rot', 2); break }
+        default: { const g = .46 + r(2) * .12; P(0, g, r(3) < .5 ? s : s - 1, 0, { gauben: r(5) < .5 ? 1 : 0 }); P(g, 1, r(3) < .5 ? s - 1 : s, 1, { ein: r(4) * .2, da: anderes, treppe: reich > .5 }) } } return }
+    // Domus, Villa, Palazzo: Gutshof mit Mauer und Garten
+    const gross = art !== 'domus', P = art === 'palazzo'; bod(2.6, 'gras'); const g = P ? 1.6 : gross ? 1.35 : 1.1, da2 = STROH[da] ? 'schiefer' : da, f = wahl(b, ['ell', 'turm', 'u']), top = 3 * S + s * STK;
+    H(i0, j0, i1, j0 + g, s + (P ? 1 : 0), 0, { da: gross ? da2 : da, gauben: Math.round(w * .7), treppe: reich > .5 || gross, esse: 1 });
+    if (f !== 'turm' || gross) H(i0, j0 + g, i0 + g * .95, j1 - (f === 'ell' ? 0 : .3), s, 1, { quer: true, da: gross ? da2 : da, gauben: gross ? 2 : 0 }); else rundturm(i0 + .62, j0 + g + .45, .52, top + 12 * S, n, wa, da2);
+    if (f === 'u' || P) H(i1 - g * .8, j0 + g, i1, j1 - g * .55, Math.max(1, s - 1), 2, { quer: true });
+    if (gross) { rundturm(i0 + .7, j1 - .7, .62, top + 15 * S, n + 1, wa, da2); if (P) { rundturm(i1 - .7, j0 + .8, .66, top + 24 * S, n + 2, wa, da2); rundturm(i1 - .6, j1 - .6, .5, top, n + 3, wa, da2); kasten(ci - .75, j0 + .1, ci + .75, j0 + 1.6, 0, 50 * S, zinne(50 * S, 3), glatt(2.6), F[wa]) } }
+    Z.NR = b.nr; const tx = ci + .35; trockenmauer(i0 + g, j1 - .14, tx, j1, 7); trockenmauer(tx + .6, j1 - .14, i1, j1, 7); trockenmauer(i1 - .14, j0 + g, i1, j1, 7); for (const x of [tx - .1, tx + .56]) kasten(x, j1 - .2, x + .16, j1 + .02, 0, 12 * S, G3, glatt(4.4), F.grau);
+    Z.RR = F.pflaster; fl(tx, j1 - .1, .3, .6, 0, 0, 0, -(h - g - .2), 0, 9, 40, 0, (u, v) => u < 1 || u > 8 ? -99 : 3 + h2(u / 3 | 0, v / 3 | 0));
+    if (gross) { Z.RR = F.wasser; fl(ci + 1, cj + .6, .5, w * .16, 0, 0, 0, -.6, 0, 9, 9, 0, (u, v) => u < 1 || v > 8 ? 1 : 3.6) } else { Z.rund(ci + .9, cj + .95, .2, 0, 5 * S, 8, mauerw(3, 2, 4), F.stein); Z.scheibe(ci + .9, cj + .95, .15, 5 * S, glatt(1), F.wasser) }
+    Z.gruen(ci + .1, cj + .35, gross ? .65 : .5, n); if (gross) { Z.gruen(i1 - .5, cj + .3, .5, n + 1); Z.gruen(ci - .1, j1 - .6, .5, n + 2) } Z.NR = b.nr }
+
   /* Tempel, Größe w × h ab (i, j) */
-  const tempel = (i, j, w, h, n) => { const ci = i + w / 2, cj = j + h / 2;
-    const quer = h >= w, r = Math.min(w, h) / 2, z = 3 * S, ra = F.stein;
+  const tempel = (i, j, w, h, n) => { const ci = i + w / 2, cj = j + h / 2, quer = h >= w, r = Math.min(w, h) / 2, z = 3 * S, ra = F.stein, s = quer ? 1 : 0;
     kasten(i, j, i + w, j + h, S, z, glatt(2.4), glatt(3), F.stein);
-    const a = i + .35, b = j + .35, c = i + w - .35, d = j + h - .35, hh = 28 * S; kasten(a, b, c, d, z, z + hh, wand(n, 2, 'feldstein'), null, ra);
-    giebel(a, b, c, d, z + hh, quer, 1.1, ra, (u, v) => (u - (quer ? c - a : d - b) * A / 2) ** 2 + (v - 7 * S) ** 2 < 14 * S * S ? (Z.RR = F.gold, 3) : (Z.RR = ra, 2.8)); dach(a, b, c, d, z + hh, quer, 1.1, st.ehre, n, false, .26, 1);
-    // Turm
-    const e = r * .36, x = quer ? ci - e : i + .3, y = quer ? j + .3 : cj - e; kasten(x, y, x + 2 * e, y + 2 * e, 0, 62 * S, (u, v) => v > 48 * S && v < 57 * S && Math.abs(u - e * A) < 3 * S ? .3 : mauerw(3)(u, v), null, F.stein); dach(x, y, x + 2 * e, y + 2 * e, 62 * S, false, 2, st.ehre, 4, true, .14) };
+    const a = i + .35, b = j + .35, c = i + w - .35, d = j + h - .35, hh = 28 * S, q = { i0: a, j0: b, i1: c, j1: d }, L = (quer ? d - b : c - a), f = bruch(n, 2.8), nb = Math.max(2, Math.round(L * 1.1)), bb = L * A / nb;
+    const bogen = (u, v) => { const x = Math.abs(u % bb - bb / 2), k = v > 17 * S ? x * x + (v - 17 * S) ** 2 : x * x; Z.RR = ra; if (v > 5 * S && k < 7 * S * S) { Z.RR = F[(u / bb | 0) & 1 ? 'blau' : 'rot']; return x < .6 || (v / (3 * S) | 0) & 1 ? 1.4 : 3.4 } if (v > 4 * S && k < (2.65 * S + 1.4) ** 2) return 5; return v > hh - 2 * S ? 4.6 : f(u, v) }; bogen.w = 1;
+    const br = (quer ? c - a : d - b) * A, tor = (u, v) => { const x = Math.abs(u - br / 2), g = 4.6 * S, k = v > 12 * S ? x * x + (v - 12 * S) ** 2 : x * x; Z.RR = ra; if (k < g * g) { Z.RR = hz; return x < .6 ? .4 : u % 3 < 1 ? 1.4 : 2.4 } if (k < (g + 3) ** 2) return (k | 0) % 9 < 4 ? 5 : 3.8; return f(u, v) }; tor.w = 1;
+    kasten(a, b, c, d, z, z + hh, quer ? tor : bogen, null, ra, null, quer ? bogen : tor);
+    for (let k = 0; k <= nb; k++) vor(q, s, Math.max(0, L * k / nb - .07), Math.min(L, L * k / nb + .07), .22, z, z + 21 * S, mauerw(3.2), glatt(4.6), 'stein'); // Strebepfeiler
+    giebel(a, b, c, d, z + hh, quer, 1.1, ra, (u, v) => { const k = (u - br / 2) ** 2 + (v - 8 * S) ** 2; return k < 15 * S * S ? (Z.RR = F.gold, k < 4 * S * S ? 1.4 : 3.4) : (Z.RR = ra, k < 26 * S * S ? 5 : f(u, v)) }); dach(a, b, c, d, z + hh, quer, 1.1, st.ehre, n, false, .26, 1); first(dachmass(a, b, c, d, z + hh, quer, 1.1, .26), 'gold', 3);
+    // Turm mit Schallfenstern und vier Ecktürmchen
+    const e = r * .36, x = quer ? ci - e : i + .3, y = quer ? j + .3 : cj - e, m = mauerw(3); kasten(x, y, x + 2 * e, y + 2 * e, 0, 62 * S, (u, v) => { const k = Math.abs(u - e * A); return v > 46 * S && v < 57 * S && k < 3 * S ? (v % (3 * S) < 1 ? 1.6 : .2) : v > 59 * S || v > 43 * S && v < 44.5 * S ? 4.6 : m(u, v) }, null, F.stein); dach(x, y, x + 2 * e, y + 2 * e, 62 * S, false, 2, st.ehre, 4, true, .14);
+    for (const [p, q1] of [[x, y + 2 * e], [x + 2 * e, y + 2 * e], [x + 2 * e, y]]) { kasten(p - .1, q1 - .1, p + .1, q1 + .1, 56 * S, 67 * S, G3, null, F.stein); kegel(p, q1, .16, 67 * S, 76 * S, 4, G2, F.schiefer) } };
 
   /* Dach auf einem Turm der Breite s in Höhe z */
   const turmdach = (x, y, s, z, n) => { dach(x, y, x + s, y + s, z, false, 1.3, st.ehre, n, true, .16) };
-  return { haus, tempel, turmdach } } };
+  return { haus, wohnen, tempel, turmdach } } };
 })((typeof self !== 'undefined' ? self : globalThis).AT3STADT);
