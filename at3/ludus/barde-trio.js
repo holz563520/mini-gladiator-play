@@ -13,7 +13,8 @@
 // · Solange sie niemand führt (60 s Ruhe), dösen, meckern und warten sie von selbst; gesungen und gespielt wird erst mit BD13. Singt Tullius, reden sie nicht dazwischen.
 // · Leistung: je Figur ein drawImage; die Kette wird, sobald sie still liegt, einmal in ein kleines Bild gelegt, Blase und Zzz sind vorgezeichnet. Schläft er still, liegt ein ganzer Atemzug (18 Bilder) als Streifen bereit: ein drawImage für alles. Außer Sicht steht alles still.
 // · Ersatzinstrumente auf einem Tuch vor Gluttonius, rechts neben dem Helm: Drehleier, Leier, Rahmentrommel, Knochenflöte (Klangstil barde/stil/spielleute.js). Ein Bild, nur neu gemalt, wenn etwas fehlt:
-//   L4BARDETRIO.ersatz({drehleier:true, …}) nimmt weg, was gerade gespielt wird (für BD13), ersatz() legt alles zurück.
+//   L4BARDETRIO.ersatz({drehleier:true, …}) nimmt weg, was gerade gespielt wird, ersatz() legt alles zurück.
+// · BD20: L4BARDETRIO.spielt({T:'drehleier', G:'rahmentrommel', D:'floete'}) gibt ihnen die neuen Instrumente in die Hand und ruft ersatz() selbst auf, spielt() stellt alles zurück (barde-haende.js).
 // Nichts im Spielstand. Notausschalter ?bd11=0 (dann auch der Pfahl wie in BD3), ?bd3=0, ?bd=0. Texte: sprache/barde-trio-en.json.
 (function(root){
 'use strict';
@@ -50,11 +51,11 @@ function blaseMalen(r){return bild(14,14,2,function(g){g.beginPath();g.arc(7,7,r
 
 // Tuch mit den Ersatzinstrumenten, flach vor Gluttonius neben dem Helm, 32 × 17 Weltpunkte. weg = was gerade gespielt wird
 var TUCH={x:881,y:1500,w:32,h:17,fy:1515};
-function ersatzMalen(weg){return bild(TUCH.w,TUCH.h,2,function(g){var i,a;
+function ersatzMalen(weg,nur){return bild(TUCH.w,TUCH.h,2,function(g){var i,a;
  function rund(x,y,r,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,ry,0,0,7);g.fill()}
  function strich(p,b,c){g.strokeStyle=c;g.lineWidth=b;g.lineCap='round';g.lineJoin='round';g.beginPath();for(var j=0;j<p.length;j+=2)g[j?'lineTo':'moveTo'](p[j],p[j+1]);g.stroke()}
  // Zerlumptes Tuch mit Flicken und ausgefransten Rändern
- [[2,8,28,7,O],[2.6,8.6,26.8,5.8,'#6d3a34'],[3.4,9,24,1,'#85493f'],[20,12,4,2,'#8a7a52']].forEach(function(r){R(g,r[0],r[1],r[2],r[3],r[4])});for(i=0;i<9;i++)R(g,2.5+i*3.1,14.4,1.4,1+(i*5%3)*.6,i%2?'#6d3a34':'#57302b');
+ if(!nur){[[2,8,28,7,O],[2.6,8.6,26.8,5.8,'#6d3a34'],[3.4,9,24,1,'#85493f'],[20,12,4,2,'#8a7a52']].forEach(function(r){R(g,r[0],r[1],r[2],r[3],r[4])});for(i=0;i<9;i++)R(g,2.5+i*3.1,14.4,1.4,1+(i*5%3)*.6,i%2?'#6d3a34':'#57302b')}
  // Leier, liegt links: zwei Arme, Joch, vier Saiten, Schallkasten
  if(!weg.leier){strich([4,9,2.4,5,3.4,1.8],2.4,O);strich([9,9,10.6,5,9.6,1.8],2.4,O);strich([2,2,11,2],2.4,O);strich([4,9,2.4,5,3.4,1.8],1.1,'#c08a4a');strich([9,9,10.6,5,9.6,1.8],1.1,'#a87238');strich([2,2,11,2],1.1,'#d9aa62');for(i=0;i<4;i++)R(g,4.4+i*1.35,2.4,.5,7,'#efe6cc');rund(6.5,9.6,4.6,2.8,O);rund(6.5,9.6,3.8,2,'#8a5a2c');R(g,5,9,3,.6,'#e9dcb4')}
  // Rahmentrommel lehnt rechts hinten, Fell nach vorn
@@ -64,11 +65,13 @@ function ersatzMalen(weg){return bild(TUCH.w,TUCH.h,2,function(g){var i,a;
  // Knochenflöte vorn quer
  if(!weg.floete){strich([12,13.6,24,12.2],2.6,O);strich([12,13.6,24,12.2],1.4,'#efe8d2');rund(11.8,13.6,1.4,1.4,O);rund(11.8,13.6,.8,.8,'#efe8d2');for(i=0;i<4;i++)R(g,15+i*1.9,12.9-i*.22,.6,.6,'#3a2512')}
 })}
-var ERSATZ=null,WEG='';
+var ERSATZ=null,WEG='',EINZELN={};
+function ersatzBild(n){return EINZELN[n]||(EINZELN[n]=ersatzMalen({drehleier:n!=='drehleier',leier:n!=='leier',rahmentrommel:n!=='rahmentrommel',floete:n!=='floete'},true))}      // ein Instrument allein, gleicher Ausschnitt wie das Tuch
+function spielt(w){var H=root.L4BARDEHAENDE,o={};if(H)return H.spielt(w);for(var k in w||{})o[w[k]]=true;ersatz(o);return Promise.resolve(false)}
 function ersatz(w){w=w||{};var k=['drehleier','leier','rahmentrommel','floete'].filter(function(n){return w[n]}).join();if(!ERSATZ)return false;if(k!==WEG){WEG=k;ERSATZ.img=ersatzMalen(w);ERSATZ._zi=null;ERSATZ._zq=null;L4.neuStelle('bd11-ersatz');L4.neuStelle({x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h})}return true}
 function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-ort.y,vorn=wer==='G',I=this;
  this.wer=wer;this.ort=ort;this.mess={bilder:0,ms:0,max:0};this.bogen=null;
- var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};
+ var Z={n:'sitzen',t:0,d:0},E=['sitzen',0],ART=0,HA=null,MUND=0,MT=-1e9,ST=-1e9,SA=600,HAND=0,TAKT=0,AUSSEN=-1e9,NAECHST=0,SPRICHT=-1e9,LETZT={};
  // ── Kette ── Seilrechnung wie bei Tullius; der Boden steigt zum Pfahl hin an
  var KX=new Float32Array(N),KY=new Float32Array(N),AX=new Float32Array(N),AY=new Float32Array(N),KT=0,RUHE=0,STOSS=0,KBILD=null,KOX=0,KOY=0,FERTIG=false,BO=new Float32Array(N);
  for(var b=0;b<N;b++){var bu=b/(N-1);BO[b]=vorn?Math.min(2,-7+bu*22)+(b%3)*.4:Math.min(1,3-bu*2)+(b%3)*.3}
@@ -103,8 +106,9 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
   if(zf()<.62){setze('schlafen');return}if(!still){if(zf()<.5){setze('meckern');sage(spruch('meckern'),4000)}else sage(spruch('sitzen'),3400)}}
  function mundJetzt(t,n){if(t-MT<700)return MUND;if(n==='singen')return[.9,.3,.7,0,.8,.4,0,.6][Math.floor(t/150)%8];if(t<SPRICHT)return[.7,0,.4,.8,0,.5][Math.floor(t/120)%6];return 0}
  function schlagJetzt(t){var a=t-ST,h=HAND,p=SA;if(a>2200){p=600;a=(t-TAKT)%600;h=Math.floor((t-TAKT)/600)&1}return a<Math.min(170,p*.4)?h*2+1:(h^1)*2}      // getroffen, dann holt die andere Hand aus
- function bildNr(){var k=DATEN.col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
- function figurMalen(g,x,y){var d=DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
+ this.haende=function(h){HA=h||null;SART=-1};      // BD20: Bogen mit dem neuen Instrument, null = gewohnt
+ function bildNr(){var k=(HA||DATEN).col[E[0]];return k[0]+Math.min(k[1]-1,E[1])}
+ function figurMalen(g,x,y){var d=HA||DATEN[wer],s=DATEN.sk,i=bildNr(),w=d.cw,h=d.ch,sp=DATEN.spalten;g.drawImage(HA?HA.bogen:I.bogen,(i%sp)*w*s,Math.floor(i/sp)*h*s,w*s,h*s,x-d.ax,y-d.ay,w,h)}
  // Gestank steigt vom Hosenboden auf, fünf Fliegen kreisen, nur bei G, eine Runde alle 3,6 s
  function fliegen(g,x,y,u,p){if(!vorn)return;for(var i=0;i<2;i++){var v=(u+i/2)%1;g.globalAlpha=v<.2?v*3.5:(1-v)*.87;g.drawImage(MB,x+2+i*7,y-22-v*20,8,16)}g.globalAlpha=1;
   for(var j=0;j<5;j++){var w=(u*(1+j%3)+j/3)*6.2832,fx=x+p.h[0]+Math.cos(w)*(11+j%3*2),fy=y+(j>2?-10:p.h[1]+7)+Math.sin(w*(j===1?1:2)+j)*(5+j%3*2),a=j&1?1:0;g.fillStyle='#1b1815';g.fillRect(fx,fy,1.5,1);g.fillStyle='#dfe6e4';g.fillRect(fx-.5+a,fy-.5-(Math.floor(u*36+j)&1)*.5,1,.5)}}
@@ -116,7 +120,8 @@ function Figur(wer){var ort=ORT[wer],N=GLIEDER[wer],rx=RING.x-ort.x,ry=RING.y-or
  this.male=function(g){if(!I.bogen)return;var t0=root.performance.now(),t=jetzt(),n=Z.n;
   if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='sitzen'||n==='schlafen')&&t-AUSSEN>=60000&&nacht()&&n!=='schlafen')setze('schlafen',0);
   selbst(t);n=Z.n;bildVon(n,t-Z.t,Z.d,mundBild(mundJetzt(t,n)),n==='spielen'||n==='singen'?schlagJetzt(t):0,ARTEN[ART],E);
-  var p=DATEN[wer].p[bildNr()],tief=n==='schlafen'&&t-Z.t>NICK,u=tief?((t-Z.t-NICK)%3600)/3600:0;
+  var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff(wer,t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr}else gr=null;
+  var p=(HA||DATEN[wer]).p[bildNr()],tief=gr==null&&n==='schlafen'&&t-Z.t>NICK,u=tief?((t-Z.t-NICK)%3600)/3600:0;
   if(tief&&RUHE>12&&Math.abs(KX[N-1]-p.k[0])<.01&&Math.abs(KY[N-1]-p.k[1])<.01){      // liegt alles still: ein Atemzug als fertiger Streifen, jedes Bild wird beim ersten Mal gemalt und dann nur noch gezeigt
    var f=Math.floor(u*SF),bx=(f%6)*SW*2,by=Math.floor(f/6)*SH*2;if(!SBILD)SBILD=L4._leinwand(SW*12,SH*2*Math.ceil(SF/6));
    if(SART!==ART){SART=ART;SDA=0;SBILD.getContext('2d').clearRect(0,0,SBILD.width,SBILD.height)}
@@ -132,7 +137,7 @@ function aufstellen(){KB=gliederMalen();ZB=zMalen();MB=miefMalen();SB=[1,1.6,2.3
  L4.gehkarte.setze({x:893,y:1476,w:38,h:26},2);
  ERSATZ=L4.bild({id:'bd11-ersatz',x:TUCH.x,y:TUCH.y,w:TUCH.w,h:TUCH.h,fy:TUCH.fy,img:ersatzMalen({})});
  MESS.bytes=(G.bogen.width*G.bogen.height+DO.bogen.width*DO.bogen.height+2*96*96+(66*68+60*96)*4*18+80*20+24*24+6*28*28+4*TUCH.w*TUCH.h)*4;MESS.bereit=true}
-var API=root.L4BARDETRIO={AUSSEHEN:AUSSEHEN,ARTEN:ARTEN,G:G,D:DO,ersatz:ersatz,texte:function(){return TX},mess:MESS,_zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT}};
+var API=root.L4BARDETRIO={AUSSEHEN:AUSSEHEN,ARTEN:ARTEN,G:G,D:DO,ersatz:ersatz,ersatzBild:ersatzBild,spielt:spielt,TUCH:TUCH,jetzt:jetzt,texte:function(){return TX},mess:MESS,_zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT}};
 function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}
 function blatt(n){return new Promise(function(ok,nein){var im=new root.Image();im.onload=function(){var c=L4._leinwand(im.width,im.height);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=function(){nein(Error(n))};im.src=BASIS+n+Q})}
 API.bereit=Promise.all([json(BASIS+'../sprache/barde-trio-en.json'),json(BASIS+'barde-trio.json'),blatt('barde-gluttonius.png'),blatt('barde-dormius.png')])

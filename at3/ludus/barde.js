@@ -35,7 +35,7 @@ function nacht(){if(NACHT!=null)return NACHT;var G=root.L4GEB;return!!(G&&G.nach
 var zn=(Math.random()*1e6)|1;function zf(){zn=(zn*16807)%2147483647;return zn/2147483647}      // nur Darstellung, kein Spielzufall
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function bild(w,h,s,f){var c=L4._leinwand(w*s,h*s),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(s,s);f(g);return c}
-var TX=null,BOGEN=null,DATEN=null,MESS={bereit:false,fehler:'',bilder:0,ms:0,max:0,bytes:0,ruhe:function(){return KRUHE}};
+var TX=null,BOGEN=null,DATEN=null,HA=null,MESS={bereit:false,fehler:'',bilder:0,ms:0,max:0,bytes:0,ruhe:function(){return KRUHE}};
 
 // ── Pfahl, Schild, Zettel, Laterne (ein Bild, hinter ihm) ──
 // BD11: Pfahl für drei, 10 Punkte höher, zweites Schild darunter, Zettel nach links (das NO. rechts, sonst steht der Kranz davor), Laterne ans Schildende, damit Dormius und Gluttonius rechts Platz haben. ?bd11=0: Pfahl wie in BD3
@@ -109,8 +109,9 @@ var TAKTT=0,ZZZ=[0,0,5, 3,1,1, 2,2,1, 1,3,1, 0,4,5];
 function male(g){if(!BOGEN){R(g,ORT.x-11,ORT.y-1,22,3,'rgba(20,16,10,.28)');return}var t0=root.performance.now(),t=jetzt(),n=Z.n;
  if(Z.d&&t-Z.t>=Z.d||t<Z.t)setze(grund(),0);else if(!Z.d&&(n==='stehen'||n==='schlafen')&&t-AUSSEN>=(n==='stehen'?60000:8000)&&n!==grund())setze(grund(),0);
  selbst(t);n=Z.n;var m=mundBild(mundJetzt(t,n));bildVon(n,t-Z.t,Z.d,m,n==='singen'?schlagJetzt(t):0,E);
- var d=DATEN,k=d.col[E[0]],i=k[0]+Math.min(k[1]-1,E[1]),s=d.sk,w=d.cw,h=d.ch,p=d.p[i],x=ORT.x+E[2];      // E[2] auf halbe Weltpunkte: der Bogen hat zwei Bildpunkte je Weltpunkt
- x=Math.round(x*2)/2;g.drawImage(BOGEN,(i%d.spalten)*w*s,Math.floor(i/d.spalten)*h*s,w*s,h*s,x-d.ax,ORT.y-d.ay,w,h);
+ var gr=root.L4BARDEHAENDE?root.L4BARDEHAENDE.griff('T',t):null;if(gr!=null&&HA){E[0]='greifen';E[1]=gr;E[2]=0}      // BD20: Handgriff beim Wechsel, HA ist der Bogen mit dem neuen Instrument
+ var d=HA||DATEN,k=d.col[E[0]],i=k[0]+Math.min(k[1]-1,E[1]),s=d.sk,w=d.cw,h=d.ch,p=d.p[i],x=ORT.x+E[2];      // E[2] auf halbe Weltpunkte: der Bogen hat zwei Bildpunkte je Weltpunkt
+ x=Math.round(x*2)/2;g.drawImage(HA?HA.bogen:BOGEN,(i%d.spalten)*w*s,Math.floor(i/d.spalten)*h*s,w*s,h*s,x-d.ax,ORT.y-d.ay,w,h);
  ketteMalen(g,t,p.k[0]+x-ORT.x,p.k[1]);
  if(n==='schlafen'){for(var j=0;j<3;j++){var u=((t-Z.t)/3600+j/3)%1,a=u<.15?u/.15:u>.75?(1-u)/.25:1,q=.8+u*.8,zx=ORT.x-13-u*14+Math.sin(u*7+j)*2,zy=ORT.y-52-u*22;g.globalAlpha=Math.max(0,a);for(var o=0;o<2;o++){var e=o?0:.35;g.fillStyle=o?'#f3ead0':O;for(var z=0;z<ZZZ.length;z+=3)g.fillRect(zx+ZZZ[z]*q-e,zy+ZZZ[z+1]*q-e,ZZZ[z+2]*q+2*e,q+2*e)}}g.globalAlpha=1}
  t0=root.performance.now()-t0;MESS.bilder++;MESS.ms+=(t0-MESS.ms)/Math.min(MESS.bilder,120);if(t0>MESS.max)MESS.max=t0}
@@ -127,7 +128,7 @@ function aufstellen(){var P=bild(PW,PH,1,pfahlMalen),S=scheinMalen(),i;GLIEDER=g
  MESS.bytes=(P.width*P.height+S.width*S.height+BOGEN.width*BOGEN.height+4*TW*TH*4)*4;MESS.bereit=true;setze(grund(),0);AUSSEN=-1e9}
 // BD8 ersetzt das durch die Karte; bis dahin ein Spruch
 function antippen(){var n=Z.n==='schlafen'?'schlafen':'stehen';sage(spruch(n),3200);return true}
-var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,fuellung:fuellung,tippen:antippen,texte:function(){return TX},
+var API=root.L4BARDE={AUSSEHEN:AUSSEHEN,ort:ORT,topf:TOPF,zuhoerer:ZUHOERER,haltung:haltung,mund:mund,schlag:schlag,blase:blase,fuellung:fuellung,tippen:antippen,haende:function(h){HA=h||null},texte:function(){return TX},
  lage:function(){return{haltung:Z.n,bild:E[1],reihe:E[0],vor:E[2],fuellung:FUELL,nacht:nacht()}},mess:MESS,
  _zeit:function(t){ZEIT=t;return ZEIT},_nacht:function(v){NACHT=v==null?null:!!v;return NACHT},_kette:function(){var s=0;for(var i=1;i<KETTE;i++)s+=Math.hypot(KX[i]-KX[i-1],KY[i]-KY[i-1]);return{laenge:s,x:Array.from(KX),y:Array.from(KY),max:(KETTE-1)*GLIED}}};
 function json(u){return root.fetch(u+Q).then(function(r){if(!r.ok)throw Error(u+' '+r.status);return r.json()})}
