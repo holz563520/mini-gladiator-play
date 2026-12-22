@@ -1,0 +1,146 @@
+/* WAS DIE DATEI TUT: Kampffenster von Arena Theory 3.0 im Stil „Rattenpergament“ (Schritt HU9, HUEHNER_FAHRPLAN.md). Wird in kampffenster.html nach allen Stilblättern aus 1.0 geladen und
+   ändert nur Farben, Rahmen und Schrift: Kampfleiste, Moderator, Urteil, Aufstellung, Ergebnis, Kampfbericht. Ablauf, Anordnung und 1.0 bleiben. Notausschalter ?hu9=0, ?hu=0.
+   Alle Regeln beginnen mit body.at3-kampffenster, damit sie auch gegen später geladene Blätter (aufstellung.css) gewinnen. Farben wie spiel.css, nur die Variablen benutzen.
+   Schrift: „KF Text“ ist AT3 Text, um ein Drittel größer gerechnet; so passen die Schriftgrößen aus 1.0 und keine Zeile wird breiter als vorher (Courier). */
+@font-face{font-family:'KF Text';src:url(fonts/at3-text-vt323.woff) format('woff');font-display:swap;size-adjust:135%}
+body.at3-kampffenster{--papier:#d8c499;--papier2:#b49c6c;--hell:#d8c499;--tinte:#24140a;--tinte2:#5f3d23;--blut:#5d0b07;--rand:#412614;--knopf:#c09a6c;--knopf-an:#f6ecd0;--nacht:#0e0c0b;--gut:#3b5517;--rot:#8c1a10;--blau:#224a63;--schrift:'KF Text','AT3 Text',ui-monospace,monospace;
+ --kante:inset 0 0 0 2px var(--papier2);--druck:inset -2px -2px 0 var(--tinte2),inset 2px 2px 0 var(--knopf-an);
+ --bg:var(--papier);--surface:var(--papier);--raised:var(--hell);--line:var(--rand);--gold:var(--blut);--cream:var(--tinte);--muted:var(--tinte2);--green:var(--gut);--red:var(--rot);
+ color-scheme:light;background:var(--nacht);color:var(--tinte);font-family:var(--schrift);-webkit-font-smoothing:none}
+body.at3-kampffenster :is(#bhud,#battleBottom,#modCard,#alBar,#alBanner,#alLayer,#auf,#app,#modal,#notice,#finaleBanner,#verdictSkip,#kfBoot,#kfZurueck,#kfHinweis,#kfWieder,#kfWiederEnde),
+body.at3-kampffenster :is(#bhud,#battleBottom,#modCard,#alLayer,#auf,#app,#modal,#kfBoot,#kfWiederEnde) *{font-family:var(--schrift);font-weight:normal!important;text-shadow:none;border-radius:0}
+/* Knöpfe */
+body.at3-kampffenster :is(.btn,#kfZurueck,#kfBoot button,#kfWiederEnde button,#auf .a-ico,#auf .a-acts button,#auf .a-row button,#auf .a-go button,#auf .a-buy,.kf-sel,.kf-bar button,.arp-full){color:var(--tinte);background:var(--knopf);border:0;box-shadow:var(--druck);font-weight:normal;letter-spacing:.02em}
+body.at3-kampffenster :is(.btn.primary,#auf .a-go .a-main,#kfZurueck,#kfWiederEnde button){color:var(--knopf-an);background:var(--rot);box-shadow:inset -2px -2px 0 var(--nacht),inset 2px 2px 0 var(--knopf)}
+body.at3-kampffenster :is(.btn,#auf button):active:not(:disabled){background:var(--knopf-an);color:var(--tinte)}
+body.at3-kampffenster .btn.danger{color:var(--rot);background:var(--papier)}
+body.at3-kampffenster :is(#kfZurueck small,.btn small){color:inherit}
+body.at3-kampffenster button:focus-visible{outline-color:var(--rot)}
+/* Laden, Hinweis, Wiederholung */
+body.at3-kampffenster #kfBoot{background:var(--nacht);color:var(--papier)}body.at3-kampffenster #kfBoot b{color:var(--knopf-an);font-weight:normal}
+body.at3-kampffenster #kfBoot .bar{border-color:var(--papier2);background:var(--rand)}body.at3-kampffenster #kfBoot .bar i{background:var(--papier)}
+body.at3-kampffenster :is(#kfHinweis,#kfWieder,#notice){background:var(--papier);color:var(--tinte);border:3px solid var(--rand);box-shadow:var(--kante)}
+body.at3-kampffenster #kfHinweis{font-size:12px;line-height:1.35}
+body.at3-kampffenster #kfWiederEnde{background:var(--nacht);color:var(--tinte)}body.at3-kampffenster #kfWiederEnde>div{background:var(--papier);border-color:var(--rand);box-shadow:var(--kante)}
+body.at3-kampffenster #kfWiederEnde b{color:var(--blut);font-weight:normal}body.at3-kampffenster #kfWiederEnde small{color:var(--tinte2)}
+/* Kampfleiste */
+body.at3-kampffenster #bhud{background:var(--papier);color:var(--tinte);border-color:var(--rand)}
+body.at3-kampffenster .bh-head{background:var(--papier);border-bottom:2px solid var(--rand)}
+body.at3-kampffenster .bh-name b{color:var(--blau);font-weight:normal;font-size:13px}body.at3-kampffenster .bh-name.t1 b{color:var(--rot)}body.at3-kampffenster .bh-name i{color:var(--tinte2);font-size:11px}
+body.at3-kampffenster #bhClock{color:var(--blut);font-weight:normal}
+body.at3-kampffenster .bh-lead{background:var(--rand);border-bottom:2px solid var(--rand);height:18px}
+body.at3-kampffenster #bhLead0{background:var(--blau)}body.at3-kampffenster #bhLead1{background:var(--rot)}body.at3-kampffenster .bh-lead::after{background:var(--papier)}
+body.at3-kampffenster .bh-lead b{color:var(--knopf-an);font-weight:normal;font-size:11px}
+body.at3-kampffenster .bh-stage{background:var(--hell);border-bottom:2px solid var(--rand)}
+body.at3-kampffenster .bh-log h5{color:var(--tinte2);font-weight:normal;font-size:11px}body.at3-kampffenster .bh-log p{color:var(--tinte);font-size:12px}body.at3-kampffenster .bh-log p i{color:var(--blut)}
+body.at3-kampffenster :is(.bh-chip,.t0 .bh-chip){background:var(--hell);color:var(--tinte);border-color:var(--rand);border-left-color:var(--blau)}
+body.at3-kampffenster .t1 .bh-chip{background:var(--hell);border-color:var(--rand);border-right-color:var(--rot)}
+body.at3-kampffenster .bh-chip b{font-weight:normal;font-size:13px}body.at3-kampffenster .bh-chip small{color:var(--tinte2);font-size:11px}
+body.at3-kampffenster .bh-chip canvas{background:var(--papier2);box-shadow:0 0 0 2px var(--blau)}body.at3-kampffenster .t1 .bh-chip canvas{box-shadow:0 0 0 2px var(--rot)}
+body.at3-kampffenster :is(.bh-mini,.bh-bar){background:var(--rand);border-color:var(--rand)}
+body.at3-kampffenster :is(.bh-mini .h,.bh-bar.h i){background:#6f8c39}body.at3-kampffenster :is(.bh-mini .b,.bh-bar.b i){background:var(--rot)}body.at3-kampffenster .bh-bar.e i{background:#8c602e}
+body.at3-kampffenster .bh-bar span{color:var(--knopf-an);font-size:12px}
+body.at3-kampffenster .bh-chip em{background:var(--rot);color:var(--knopf-an)}
+body.at3-kampffenster .bh-chip.hero{outline:2px solid var(--knopf-an);outline-offset:-3px}body.at3-kampffenster .bh-chip.sel{background:var(--knopf-an);outline:2px solid var(--blut);outline-offset:0}
+body.at3-kampffenster .bh-chip.dead{filter:none;opacity:.5}
+body.at3-kampffenster .bh-detail h4{font-weight:normal;color:var(--blut)}body.at3-kampffenster .bh-detail[data-team="0"] h4{color:var(--blau)}body.at3-kampffenster .bh-detail[data-team="1"] h4{color:var(--rot)}
+body.at3-kampffenster .bh-detail header canvas{border-color:var(--blau);background:var(--papier2)}body.at3-kampffenster .bh-detail[data-team="1"] header canvas{border-color:var(--rot)}
+body.at3-kampffenster .bh-detail p{color:var(--tinte2);font-size:12px}body.at3-kampffenster .bh-detail .bh-state{color:var(--blut)}
+body.at3-kampffenster :is(.bh-now,.bh-wounds li){background:var(--hell);border-left-color:var(--papier2);color:var(--tinte)}body.at3-kampffenster .bh-now{border-left-color:var(--blut)}
+body.at3-kampffenster .bh-now span{color:var(--tinte2);font-size:11px}body.at3-kampffenster .bh-now b{color:var(--tinte);font-weight:normal}
+body.at3-kampffenster .bh-wounds li{font-size:12px}body.at3-kampffenster .bh-wounds li i{color:var(--tinte2);font-size:11px}
+body.at3-kampffenster .bh-wounds .g2{border-left-color:#8c602e}body.at3-kampffenster .bh-wounds .g3{border-left-color:#9c6a20}body.at3-kampffenster .bh-wounds :is(.g4,.g5){border-left-color:var(--rot)}body.at3-kampffenster .bh-wounds :is(.g4,.g5) b{color:var(--rot)}
+body.at3-kampffenster .bh-opts{background:var(--papier2);border-top:2px solid var(--rand)}body.at3-kampffenster .bh-opts .btn{font-size:10.5px}
+body.at3-kampffenster #battleBottom{background:var(--papier2);border-top:2px solid var(--rand)}body.at3-kampffenster .fight-controls .btn:not(.primary){background:var(--knopf)}
+body.at3-kampffenster.bhud #battleBottom .btn{font-size:12px}
+body.at3-kampffenster .bh-mod{background:var(--knopf-an);border-top:2px solid var(--rand);border-bottom:2px solid var(--rand)}body.at3-kampffenster .bh-mod p{color:var(--tinte)}
+body.at3-kampffenster :is(.bh-mod,#modCard blockquote)::before{background:var(--blut);color:var(--knopf-an);font-family:var(--schrift);font-size:10px;line-height:14px}
+/* Karten des Moderators, Urteil, Held */
+body.at3-kampffenster :is(#modCard,#modCard.t0,#modCard.t1,#modCard.start,#modCard.drama,#modCard.champ){background:var(--papier);color:var(--tinte)}
+body.at3-kampffenster #modCard.t0{border-left-color:var(--blau)}body.at3-kampffenster #modCard.t1{border-right-color:var(--rot)}
+body.at3-kampffenster :is(.mod-top,#modCard.drama .mod-top span,#modCard.champ .mod-top span){color:var(--blut)}body.at3-kampffenster .mod-top i{color:var(--tinte2)}body.at3-kampffenster .mod-top u{color:var(--tinte)}
+body.at3-kampffenster #modCard.drama:is(.doom,.walk,.exec) .mod-top span{color:var(--rot)}body.at3-kampffenster #modCard.drama.saved .mod-top span{color:var(--gut)}
+body.at3-kampffenster #modCard .mod-main canvas{background:var(--papier2);border-color:var(--blau);box-shadow:none}body.at3-kampffenster #modCard.t1 .mod-main canvas{border-color:var(--rot)}
+body.at3-kampffenster #modCard:is(.weapon,.drama,.champ) .mod-main canvas{border-color:var(--rand)}body.at3-kampffenster #modCard.drama:is(.doom,.walk,.exec) .mod-main canvas{border-color:var(--rot);box-shadow:none}body.at3-kampffenster #modCard.drama.saved .mod-main canvas{border-color:var(--gut);box-shadow:none}
+body.at3-kampffenster .mod-name{background:var(--papier);border-top:3px solid var(--rand);padding:5px 9px}
+body.at3-kampffenster #modCard .mod-name h3{color:var(--blau);font-weight:normal}body.at3-kampffenster #modCard.t1 .mod-name h3{color:var(--rot)}body.at3-kampffenster #modCard:is(.weapon,.start,.drama,.champ) .mod-name h3{color:var(--blut)}
+body.at3-kampffenster .mod-name p{color:var(--tinte2);font-size:12px}body.at3-kampffenster #modCard.start .mod-name{border:0}
+body.at3-kampffenster #modCard .mod-stats span{background:var(--hell);border:2px solid var(--rand)}body.at3-kampffenster #modCard .mod-stats b{color:var(--blut);font-weight:normal}body.at3-kampffenster #modCard .mod-stats small{color:var(--tinte2);font-size:9px;letter-spacing:0}
+body.at3-kampffenster #modCard blockquote::before{top:5px;left:12px}
+body.at3-kampffenster #modCard blockquote{padding-top:24px;background:var(--knopf-an);border:3px solid var(--rand);box-shadow:none}body.at3-kampffenster #modCard blockquote p{color:var(--tinte)}
+body.at3-kampffenster .mod-dots i{background:var(--papier2)}body.at3-kampffenster .mod-dots i.on{background:var(--blut)}
+body.at3-kampffenster .mod-bar{background:var(--papier2)}body.at3-kampffenster .mod-bar i{background:var(--blut)}
+body.at3-kampffenster .mod-odds{background:var(--papier);border:3px solid var(--gut)}body.at3-kampffenster .mod-odds b{color:var(--gut);font-weight:normal}body.at3-kampffenster .mod-odds small{color:var(--tinte2)}
+body.at3-kampffenster .mod-odds.mid{border-color:var(--rand)}body.at3-kampffenster .mod-odds.mid b{color:var(--tinte)}body.at3-kampffenster .mod-odds.bad{border-color:var(--rot)}body.at3-kampffenster .mod-odds.bad b{color:var(--rot)}
+body.at3-kampffenster .mod-verdict{background:var(--papier);font-weight:normal}body.at3-kampffenster .mod-verdict.die{color:var(--rot);border-color:var(--rot)}body.at3-kampffenster .mod-verdict.live{color:var(--gut);border-color:var(--gut)}
+body.at3-kampffenster .mod-meter span:first-child{color:var(--gut)}body.at3-kampffenster .mod-meter span:last-child{color:var(--rot)}body.at3-kampffenster .mod-meter div{background:linear-gradient(90deg,var(--gut),var(--papier2) 50%,var(--rot));border-color:var(--rand)}body.at3-kampffenster .mod-meter i{background:var(--nacht);box-shadow:0 0 0 1px var(--knopf-an)}
+/* Anführer, Banner auf dem Feld */
+body.at3-kampffenster #alBanner,body.at3-kampffenster #alBar,body.at3-kampffenster #finaleBanner{background:var(--papier);color:var(--tinte);border:3px solid var(--rand);box-shadow:var(--kante)}
+body.at3-kampffenster #alBanner b{color:var(--blut);font-weight:normal}body.at3-kampffenster #alBanner small{color:var(--tinte2)}body.at3-kampffenster #finaleBanner *{color:var(--tinte)}
+body.at3-kampffenster #alLayer .al-chant{text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
+body.at3-kampffenster #alBar .btn{white-space:nowrap}
+/* Aufstellung und Ergebnis */
+body.at3-kampffenster #auf{--bg:var(--papier);--surface:var(--papier);--raised:var(--hell);--line:var(--rand);--gold:var(--blut);--cream:var(--tinte);--muted:var(--tinte2);--green:var(--gut);--red:var(--rot);--ink:var(--papier);--sold:#6d440e;--ass:#5e2250;--fern:#3b5517;background:var(--nacht);color:var(--tinte)}
+body.at3-kampffenster #auf .a-top{background:var(--papier);border-bottom:3px solid var(--rand)}body.at3-kampffenster #auf .a-title b{font-weight:normal}
+body.at3-kampffenster #auf :is(.a-eyebrow,.a-fallen){color:var(--papier)}
+body.at3-kampffenster #auf .a-pill{background:var(--hell);border-color:var(--rand);box-shadow:none}body.at3-kampffenster #auf .a-pill b{color:var(--blut);font-weight:normal}
+body.at3-kampffenster #auf .a-box{background:var(--papier);border:3px solid var(--rand);box-shadow:var(--kante)}body.at3-kampffenster #auf .a-box h2{font-weight:normal;font-size:17px}
+body.at3-kampffenster #auf .a-steps span{background:var(--papier2);color:var(--tinte)}body.at3-kampffenster #auf .a-steps span.a-on{background:var(--knopf-an);color:var(--blut);border-color:var(--rand)}
+body.at3-kampffenster #auf :is(.a-card,.a-chip,.a-offer,.a-dog,.a-learn,.a-vow,.a-badge,.a-fighters div){background:var(--hell);box-shadow:none}
+body.at3-kampffenster #auf :is(.a-card.a-in,.a-vow.a-on,.a-badge.a-on,.a-dog.a-on,.a-offer.a-sel){background:var(--knopf-an);border-color:var(--blut)}body.at3-kampffenster #auf .a-offer.a-sel{box-shadow:inset 0 0 0 2px var(--blut)}
+body.at3-kampffenster #auf .a-card .a-nm small{color:var(--tinte2)}body.at3-kampffenster #auf .a-card .a-hp.a-mid{color:#6d440e}body.at3-kampffenster #auf .a-card .a-hp.a-lo{color:var(--rot)}
+body.at3-kampffenster #auf .a-card.a-out{filter:none;opacity:.6}
+body.at3-kampffenster #auf :is(.a-card,.a-foes,.a-mine,.a-lh,.a-chip,.a-fighters) canvas{background:var(--papier2)}body.at3-kampffenster #auf .a-dogpx{background:var(--papier2)}
+body.at3-kampffenster #auf .a-cell{background:var(--papier2);border-color:var(--tinte2)}body.at3-kampffenster #auf .a-grid.a-picking .a-cell{border-color:var(--blut)}body.at3-kampffenster #auf .a-cell.a-hot{background:var(--knopf-an);border-color:var(--blut)}
+body.at3-kampffenster #auf .a-list.a-drop{background:var(--papier2)}
+body.at3-kampffenster #auf :is(.a-meta .a-g b,.a-formula b,td:last-child,.a-res .a-gold){color:var(--blut)}body.at3-kampffenster #auf .a-res .a-won{color:var(--gut)}
+body.at3-kampffenster #auf .a-go{background:var(--papier);border-top:3px solid var(--rand);padding-top:10px}
+body.at3-kampffenster #auf :is(.a-chart,.a-formula,.a-prog,.a-bar .a-bg){background:var(--hell);border-color:var(--rand)}
+body.at3-kampffenster #auf .a-ticker .a-o{color:var(--rot)}body.at3-kampffenster #auf .a-ticker .a-e{color:var(--gut)}
+body.at3-kampffenster #auf .a-dead{border-color:var(--rot)}body.at3-kampffenster #auf .a-learn li{border-top-color:var(--papier2)}
+body.at3-kampffenster #auf .a-toast{background:var(--papier);color:var(--tinte);border:3px solid var(--rand);box-shadow:var(--kante)}
+body.at3-kampffenster #auf .a-sk{color:var(--blut)!important}body.at3-kampffenster #auf .a-dogon{color:var(--blut)}
+body.at3-kampffenster #auf .a-inj0{color:var(--gut)}body.at3-kampffenster #auf :is(.a-inj1,.a-inj2){color:#6d440e}body.at3-kampffenster #auf :is(.a-inj3,.a-inj4){color:var(--rot)}
+body.at3-kampffenster #auf [style*="color:#97aaa8"]{color:var(--tinte2)!important}
+body.at3-kampffenster #auf [style*="background:#88baa6"],body.at3-kampffenster #auf .a-bar i{background:var(--gut)!important}body.at3-kampffenster #auf [style*="background:#d57668"]{background:var(--rot)!important}body.at3-kampffenster #auf [style*="background:#dfb66d"]{background:#8c602e!important}
+body.at3-kampffenster #auf .a-chart [stroke="#88baa6"]{stroke:var(--gut)}body.at3-kampffenster #auf .a-chart [stroke="#d57668"]{stroke:var(--rot)}body.at3-kampffenster #auf .a-chart [stroke="#394b4d"]{stroke:var(--rand)}body.at3-kampffenster #auf .a-chart [stroke="#dfb66d"]{stroke:#8c602e}body.at3-kampffenster #auf .a-chart text{fill:var(--tinte2)}
+body.at3-kampffenster .tal-b{background:var(--rand);opacity:1}
+body.at3-kampffenster .kf-bar:not(.top,.bot){background:var(--papier2);border:2px solid var(--rand);color:var(--tinte);font-family:var(--schrift)}body.at3-kampffenster .kf-t{opacity:1}
+/* Kampfbericht aus 1.0 */
+body.at3-kampffenster #app{background:var(--nacht);min-height:100dvh}
+body.at3-kampffenster #app .content{color:var(--tinte)}
+body.at3-kampffenster #app .report-head{background:var(--papier);border:3px solid var(--rand);box-shadow:var(--kante);padding:15px 10px;margin-bottom:12px}body.at3-kampffenster #app .report-head h1{font-weight:normal;color:var(--blut)}
+body.at3-kampffenster #app :is(.box,.metrics div,.status-box,.shop-card){background:var(--papier);color:var(--tinte);border-color:var(--rand)}body.at3-kampffenster #app .box{border-width:3px;box-shadow:var(--kante)}
+body.at3-kampffenster #app .metrics{background:var(--rand);border:3px solid var(--rand)}body.at3-kampffenster #app :is(.metrics strong,.box h2){font-weight:normal;color:var(--blut)}
+body.at3-kampffenster #app .section-title h2{color:var(--papier);font-weight:normal;font-size:18px}
+body.at3-kampffenster #app :is(.list-row,.stat,.history p){border-bottom-color:var(--papier2)}body.at3-kampffenster #app .stat strong{color:var(--blut);font-weight:normal}
+body.at3-kampffenster #app .tag{background:var(--hell);color:var(--gut);border-color:var(--gut)}body.at3-kampffenster #app .tag.bad{color:var(--rot);border-color:var(--rot);background:var(--hell)}
+body.at3-kampffenster #app .dead-card{background:var(--papier2)}
+/* Fenster darüber */
+body.at3-kampffenster #modal{background:#0e0c0bd9}body.at3-kampffenster .modal-box{background:var(--papier);color:var(--tinte);border:3px solid var(--rand);box-shadow:var(--kante)}body.at3-kampffenster .modal-box h2{color:var(--blut);font-weight:normal}body.at3-kampffenster .modal-box .buttons{background:var(--papier);border-top-color:var(--papier2)}
+/* Geldanzeige, Bühne, Kopf der Fenster */
+body.at3-kampffenster #battleView{background:var(--nacht)}
+body.at3-kampffenster .mg-gold{background:var(--papier);border:3px solid var(--rand);box-shadow:var(--kante);color:var(--blut);font-family:var(--schrift)}body.at3-kampffenster .mg-gold b{color:var(--blut);font-family:var(--schrift);font-weight:normal;text-shadow:none}
+body.at3-kampffenster .dialog-top{background:var(--papier);border-color:var(--papier2)}
+/* Kino-Kamera: Rahmen und Zeile „wer gegen wen“ um die Nahaufnahme, das Bild selbst bleibt */
+body.at3-kampffenster #kinoFilm .kf-pane{background-color:var(--nacht)}body.at3-kampffenster #kinoFilm .kf-edge{background:var(--papier);box-shadow:none}body.at3-kampffenster #kinoFilm .kf-flash{background:var(--knopf-an)}
+body.at3-kampffenster #kinoFilm .kf-who{background:var(--papier);border:2px solid var(--rand);font-family:var(--schrift);text-shadow:none}body.at3-kampffenster #kinoFilm .kf-who *{font-family:var(--schrift);font-weight:normal;text-shadow:none}
+body.at3-kampffenster #kinoFilm .kf-who .t0{color:var(--blau)}body.at3-kampffenster #kinoFilm .kf-who .t1{color:var(--rot)}body.at3-kampffenster #kinoFilm .kf-who em{color:var(--tinte)}
+/* Kleinteile: Rufe des Anführers, Endbanner, Sortierleiste, Felder, aufklappbare Zeilen */
+body.at3-kampffenster #kinoFilm .kf-bar{border:0}
+body.at3-kampffenster #battleView #finaleBanner{background:var(--papier)!important}
+body.at3-kampffenster #alLayer .ow-bubble{background:var(--knopf-an);border-color:var(--rand);color:var(--tinte)}body.at3-kampffenster #alLayer .ow-bubble::after{border-color:var(--rand);background:var(--knopf-an)}body.at3-kampffenster #alLayer .ow-bubble :is(b,span){color:var(--tinte)}body.at3-kampffenster #alLayer .ow-bubble b{color:var(--blut)}
+body.at3-kampffenster #app details{border-color:var(--papier2)}body.at3-kampffenster #app details summary{color:var(--blut)}
+body.at3-kampffenster #app .content>:is(.tiny,.sub,.eyebrow,.gold){color:var(--papier)}
+body.at3-kampffenster #auf .a-box .a-eyebrow{color:var(--tinte2)!important}
+body.at3-kampffenster .select{background:var(--knopf-an);color:var(--tinte);border-color:var(--rand)}
+body.at3-kampffenster #auf .a-sortbar button{background:var(--knopf);border:0;box-shadow:var(--druck);color:var(--tinte)}body.at3-kampffenster #auf .a-sortbar button.a-on{background:var(--knopf-an);color:var(--blut)}body.at3-kampffenster #auf .a-sortbar button small{color:var(--tinte)}
+/* „Back to the world“: bleibt im Fenster, der Bericht darunter lässt Platz dafür und für die Geldanzeige */
+body.at3-kampffenster #kfZurueck{left:auto;max-width:min(360px,calc(100vw - 20px))}body.at3-kampffenster #kfZurueck small{font-size:10.5px}
+body.at3-kampffenster #app{padding-bottom:90px}
+@media(max-width:760px){body.at3-kampffenster #app .report-head{padding-top:56px}}
+/* Sprechendes Gesicht im Feld · Reiter der 1.0-Seiten über dem Bericht (nur am PC zu sehen, führen in den 1.0-Ludus) weg wie die übrigen Ludus-Knöpfe */
+body.at3-kampffenster #sprechFace{background:var(--papier2);border-color:var(--rand)}body.at3-kampffenster #sprechFace b{background:var(--papier);color:var(--tinte);font-family:var(--schrift);font-weight:normal}
+body.at3-kampffenster #app .section-tabs{display:none}
+/* Querformat: Geldanzeige über dem Feld statt über der Karte des Moderators */
+@media(min-aspect-ratio:11/10){body.at3-kampffenster.bhud .mg-gold.floating{right:calc(clamp(300px,34vw,430px) + 12px)}}

@@ -1,0 +1,18 @@
+{
+ "_info": "HU6a (HUEHNER_FAHRPLAN.md): englische Texte für den Markt der Hühnerfrau (hahn/markt.js), Sprüche nach 1.0 (SELLER_LINES). Vorschläge (Regel 11).",
+ "wo": "CHICKEN WOMAN · DAY {d}",
+ "titel": "Three cages, three roosters",
+ "kasse": "{g} gold · {n} of {m} roosters in your coop",
+ "kaefig": "Cage {n}",
+ "mass": "{h} cm · {w} kg · {m} months",
+ "preis": "{p} gold",
+ "weg": "SOLD",
+ "ecke": "BOUGHT · {p} GOLD",
+ "hinweis": "Tap a cage to buy. She won't name the breed, and what he can do only shows after you have paid. Unsold ones leave with her tonight.",
+ "zurueck": "Back to the ludus",
+ "hallo": ["FRESH ROOSTERS! PROUD FIGHTERS!", "WELL, ONE-ARM? BACK AGAIN?", "ESPECIALLY ANGRY SPECIMENS TODAY!", "THE LEFT ONE BEAT UP THE YARD DOG THIS MORNING!"],
+ "verkauft": ["SOLD! TREAT HIM WELL OR I COME AT NIGHT!", "A SPLENDID FELLOW! OR AT LEAST A FELLOW!", "GOOD CHOICE! HE ONLY BITES WHEN HE'S AWAKE!", "TAKE HIM! HE HAS ALREADY PECKED YOU INTO HIS HEART!"],
+ "arm": ["NO GOLD? THEN NO ROOSTER!", "MY ROOSTERS ARE NOT ALMS, YOU FENCE POST!"],
+ "leer": ["SOLD OUT! I BRING NEW ONES TOMORROW!"],
+ "neu": ["NEW DAY, NEW BEAKS! THE OLD ONES WERE DELICIOUS!"]
+}

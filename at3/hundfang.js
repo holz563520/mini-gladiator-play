@@ -199,13 +199,16 @@ function bericht(o,R){var e=o.el,esc=o.esc;if(o.angetippt()!=='fang')return;
 
 // ── N10c2b2b Hauptkern: Rabies kauft an (wie 1.0 Tierhandel: erst „Sell · Preis“, dann „Really sell?“). o wie karren(o), dazu gespeichert() (Zwinger im Spielstand?)
 // und weg() (Kennungen der Hunde, die mit der Meute unterwegs sind). Kein Kauf von Hunden (Regel 24).
-var HVU={arm:'',letzt:null};
+var HVU={arm:'',letzt:null},HU6=!(root.location&&/[?&]hu[236]?=0(?![0-9])/.test(root.location.search||'')),HSRC=root.document&&root.document.currentScript&&root.document.currentScript.src||'';
+function hahnHandel(){return root.AT3HAHNHANDEL?Promise.resolve(root.AT3HAHNHANDEL):new Promise(function(ok,no){var s=root.document.createElement('script');s.src=HSRC.replace(/[^\/]*$/,'hahn/handel.js'+(HSRC.match(/\?.*$/)||[''])[0]);s.onload=function(){ok(root.AT3HAHNHANDEL)};s.onerror=function(){no(new Error('hahn/handel.js'))};root.document.head.appendChild(s)})}
 function verkaufen(o){var e=o.el,esc=o.esc;if(AUS||HV_AUS)return Promise.resolve(false);o.angetippt('verkauf');
  return laden(o.json).then(function(){if(o.angetippt()!=='verkauf')return false;var zw=o.zwinger(),weg=o.weg?o.weg():{},pack=Object.keys(weg).length>0,h='<b>'+esc(tx('hv.titel'))+'</b><br>';
   h+='<span class="leise">'+esc(zw.length?tx('hv.gruss'):tx('hv.leer'))+'</span><br>';
   if(HVU.letzt)h+=esc(HVU.letzt)+'<br>';if(pack)h+='<span class="schlecht">'+esc(tx('hv.pack'))+'</span><br>';
   zw.forEach(function(d){var p=hvPreis(d.stufe,d.hatz),an=HVU.arm===d.id;h+=esc(tx('hv.hund',{name:d.name,stufe:d.stufe|0,hatz:d.hatz|0,biss:d.biss|0}))+' <button class="knopf klein'+(an?' an':'')+'" data-hv="'+esc(d.id)+'"'+(pack?' disabled':'')+'>'+esc(tx(an?'hv.wirklich':'hv.verkaufen',{p:p}))+'</button><br>'});
+  if(HU6)h+='<button class="knopf klein" id="hvHahn">'+esc(tx('hv.haehne'))+'</button><br>';      // HU6c: Hähne verkaufen (hahn/handel.js)
   h+='<span class="leise">'+esc(tx('hv.regel'))+'</span><br><button class="knopf klein" id="hvZu">'+esc(tx('hf.zurueck'))+'</button>';e.innerHTML=h;
+  if(HU6)e.querySelector('#hvHahn').onclick=function(){hahnHandel().then(function(H){return H.verkaufen()}).catch(function(x){console.warn('HU6',x);o.info(tx('hf.fehler'))})};
   e.querySelector('#hvZu').onclick=function(){HVU.arm='';HVU.letzt=null;o.zurueck()};
   Array.prototype.forEach.call(e.querySelectorAll('[data-hv]'),function(b){b.onclick=function(){var id=b.getAttribute('data-hv'),d=zw.filter(function(x){return x.id===id})[0];if(!d)return;
    if(HVU.arm!==id){HVU.arm=id;verkaufen(o);return}HVU.arm='';var p=hvPreis(d.stufe,d.hatz),L=UI.V2||[],s=L.length?L[hash(id)%L.length]:'';

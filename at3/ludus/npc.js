@@ -4,7 +4,7 @@
 //   Gekaufte gehen vom Podest zur Kaserne, ausverkauft oder neuer Tag: Händler (mit den Übrigen) geht durchs Tor. Antippen: Kandidatenkarte mit Kauf über den
 //   vorhandenen Befehl glaKauf (100 Gold, Regeln unverändert), Werte erst nach dem Kauf wie 1.0.
 // · Hühnerfrau (NF1: Originalfigur und Handwagen aus 1.0, HS.art.seller/HS.art.cart aus hs-art.js) zieht ihre drei Hahnkäfige auf einer Runde Marktstand → Tor → Hofplatz (Lage nur aus der Uhr, nichts gespeichert);
-//   Antippen zeigt die drei Hähne des Tages (Klassen und Preis wie 1.0). Kaufen geht erst, wenn AT3 Hähne halten kann (Spielstand fehlt, offen für Thomas).
+//   HU6a (HUEHNER_FAHRPLAN.md): In den Käfigen sitzen die echten drei Hähne des Tages aus dem Weltkern, Verkauftes fehlt; Antippen öffnet den Markt (hahn/markt.js). ?hu6=0: Kärtchen ohne Kauf wie vorher.
 // · Orontes Pfeilkopf im Bogner-Laden (bogner.js-Aussehen), schießt ab und zu auf die Scheibe neben dem Laden; Medicus an seiner Tür; Totengräber vor der Halle der Toten.
 // Figuren: im Spiel zeichnet der Kampfkern die volle 1.0-Figur (KA.knah, figurbild.js nahKarte: Gehen 8, Stehen, Umschauen, beim Totengräber Arbeiten) mit einer
 //   eigenen Palette aus 244 Farben (Palette A plus Farbwürfel, fast volle Farben); hier wird daraus einmal ein Bildstreifen (nur Blick nach rechts, links gespiegelt).
@@ -155,10 +155,20 @@ function originalHolen(){originalArt().then(function(w){var A=w.HS.art,L=[],k,S=
  .catch(function(e){console.warn('NF1 Hühnerfrau: Original nicht ladbar, Ersatzfigur:',e);NF1=false;HUHN.frage=0;WAGEN.bild=null;brauche(HUHN)})}
 // Wagen: je Blickrichtung 4 Radstellungen × 2 Haltungen der Hähne; die Hähne des Tages aus dem 1.0-Hahnenmodell (neuer Tag: einmal neu malen)
 function hahnTag(){var G=glad();return G?(G.heute|0):0}
-function wagenMalen(w){var d=HTAG=hahnTag(),L=[],H=[],vor=Promise.resolve();
+// HU6a: hahn/handel.js und hahn/markt.js erst laden, wenn der Wagen oder der Markt gebraucht wird
+var HU6=!/[?&]hu[236]?=0(?![0-9])/.test(root.location&&root.location.search||''),HU6K=null,HU6M=0,HU6N=0,HU6L={};
+function hu6Datei(n,g){return root[g]?Promise.resolve(root[g]):HU6L[n]||(HU6L[n]=new Promise(function(ok,nein){var s=D.createElement('script');s.src=SKRIPT.replace(/ludus\/[^/]*$/,'hahn/'+n)+(V?'?v='+V:'');s.onload=function(){ok(root[g])};s.onerror=function(){delete HU6L[n];nein(new Error(n))};D.head.appendChild(s)}))}
+// Schleppen und Riesen auf die Käfigöffnung beschneiden (das Hahnenbild ist 30 breit, der Käfig 20), sonst hingen sie neben dem Gitter in der Luft
+function hu6Schnitt(w){var A=w.ArenaArt;if(!A||A.hu6)return;A.hu6=1;var f=A.rooster;A.rooster=function(g,R,o){f.call(A,g,R,o);if(g.canvas.width===30&&g.canvas.height===26){g.clearRect(0,0,7,26);g.clearRect(23,0,7,26);g.clearRect(0,0,30,6)}}}
+function hu6Hole(w){return HU6?hu6Datei('handel.js','AT3HAHNHANDEL').then(function(h){return h.wagen(w)}).catch(function(e){console.warn('HU6 Wagen:',e);return null}):Promise.resolve(null)}
+function hu6Neu(){if(HU6M){HU6N=1;return}HU6M=1;var fertig=function(){HU6M=0;if(HU6N){HU6N=0;hu6Neu()}};originalArt().then(wagenMalen).then(fertig,fertig)}
+if(HU6&&root.addEventListener)root.addEventListener('at3:haehne',function(e){var d=e.detail;if(HU6K&&d&&d.weg&&d.tag+':'+d.weg.map(function(b){return b?1:0}).join('')!==HU6K)hu6Neu()});
+function hu6Markt(line){return hu6Datei('handel.js','AT3HAHNHANDEL').then(function(){return hu6Datei('markt.js','AT3HAHNMARKT')}).then(function(m){return m.oeffnen(originalArt)}).catch(function(e){console.warn('HU6 Markt:',e);huhnKarte(line)})}
+function wagenMalen(w){return hu6Hole(w).then(function(x){if(x)HU6K=x.k;return wagenBilder(w,x)})}
+function wagenBilder(w,x){var d=HTAG=hahnTag(),L=[],H=x?x.haehne:[],weg=x?x.weg:[],vor=Promise.resolve();if(x)hu6Schnitt(w);
  // erst Hahn für Hahn würfeln und einmal malen (je ein eigener Schritt, sonst kostet das erste Wagenbild 30 ms gedrosselt)
- [0,1,2].forEach(function(i){[function(){H[i]=w.CF.createRooster({seed:0x4A11+d*977+i*131})},function(){w.HS.art.roosterSprite(H[i],0,'idle',-1)}].forEach(function(f){vor=vor.then(warte).then(function(){var t0=jetzt();f();NFV.push(jetzt()-t0)})})});
- [-1,1].forEach(function(face){for(var a=0;a<2;a++)for(var k=0;k<4;k++)(function(a,k){L.push(function(g){w.HS.art.cart(g,{x:0,y:0,t:a?1.9:.4,roll:face*k*Math.PI/16,roosters:H,sold:[],face:face,handle:[face*41,-24]})})})(a,k)});
+ [0,1,2].forEach(function(i){[function(){if(!x)H[i]=w.CF.createRooster({seed:0x4A11+d*977+i*131})},function(){w.HS.art.roosterSprite(H[i],0,'idle',-1)}].forEach(function(f){vor=vor.then(warte).then(function(){var t0=jetzt();f();NFV.push(jetzt()-t0)})})});
+ [-1,1].forEach(function(face){for(var a=0;a<2;a++)for(var k=0;k<4;k++)(function(a,k){L.push(function(g){w.HS.art.cart(g,{x:0,y:0,t:a?1.9:.4,roll:face*k*Math.PI/16,roosters:H,sold:weg,face:face,handle:[face*41,-24]})})})(a,k)});
  return vor.then(function(){return streifenMalen(L,92,52,46,46)}).then(function(B){WAGEN.bild=B;if(WAGEN.an)L4.neuZeichnen()})}
 // Notausschalter ?nf1=0 (oder 1.0-Dateien nicht ladbar): Ersatzfigur aus SF6, 1.0-Gladiator mit Kopftuch und Schürze (einmal ins Bild gemalt)
 function huhnKleid(B){var g=B.img.getContext('2d'),sk=B.sk,n=Math.round(B.img.width/B.fw),d=g.getImageData(0,0,B.img.width,B.fh).data,W=B.img.width;
@@ -250,7 +260,7 @@ function tippePerson(p){klickAn();var s=p.spec;
  if(s.rolle==='haendler'||s.rolle==='kandidat'){if(s.rolle==='kandidat')MK=s.i;marktKarte();return}
  if(s.rolle==='lanista')LAN.halt=5;
  var T=TX[s.rolle]||{},z=s.rolle==='lanista'?lanSpruch():T.zeilen||T.klatsch||[],line=z.length?wahl(z):'';if(s.blatt){rede(p,line);medicusHaus(p,T,line);return}blase(p,line);
- if(s.rolle==='huhn'){huhnKarte(line);return}
+ if(s.rolle==='huhn'){if(HU6&&NF1&&root.AT3SPIEL&&root.AT3SPIEL.kern&&root.AT3SPIEL.kern()){hu6Markt(line);return}huhnKarte(line);return}
  karte(p.id,'<b>'+ESC(T.name||s.name)+'</b>'+(T.sub?'<br><span class="leise">'+ESC(T.sub)+'</span>':'')+(line?'<p class="l4schild">“'+ESC(line)+'”</p>':''))}
 
 // NF3: Doktor oder Valeria spricht (winkt kurz dazu); bleibt dabei stehen; es redet immer nur einer von beiden, damit sich die Blasen nicht überdecken
@@ -443,7 +453,7 @@ function graeberAbend(dt){var T=root.L4TOTFANS,s=T&&T.abend?T.abend():0,p=GRAB,a
 var UHR=0,LETZT=0,PAUSE=false,GSTAND=0,RAF=0;
 function schritt(dt){UHR+=dt;dt0=dt;bilderKlein();
  if(!DEMO&&!root.AT3SPIEL)DEMO={tag:1,heute:0,preis:100,gold:250,lot:['Spurius Avarius','Titus Nummius','Aulus Gurgius','Decimus Bulla','Manius Vorax'].map(function(n,i){return{name:n,alter:19+i*3,groesse:168+i*5,gewicht:70+i*6,her:{name:'Mudford'}}})};
- haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
+ haendlerSchritt(dt);huhnSchritt();if(NF1&&HUHN.bild&&!HU6K&&hahnTag()!==HTAG){HTAG=hahnTag();originalArt().then(wagenMalen)}if(LAN)lanSchritt(dt);
  wandern(ORO,OROPK,dt,schuss);if(NF3){wandern(MED,DOKPK,dt,klopfen);wandern(VAL,VALPK,dt,null)}else wandern(MED,MEDPK,dt,null);
  if(!graeberAbend(dt))wandern(GRAB,GRPK,dt,function(p,t,st){if(st){p.pose=p.bild&&p.bild.col.arbeiten?'arbeiten':'umschauen';p.t2=0;return false}p.t2=t*5;if(t>4){p.pose='stehen';return true}return false});
  if(FLUG&&UHR>FLUG.bis){FLUG=null;L4.entferne('sf6-pfeil')}

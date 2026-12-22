@@ -7,6 +7,7 @@
 //   tag = Spieltag, den der Spieler vor sich hatte: Beim Kauf Absage „gone“, wenn die Hühnerfrau schon neue Hähne hat; beim Kampf heilen die Nächte seither nach.
 //   Kämpfe, Siege und Getötete zählt nur der Hof (alter Stand + dieser Kampf), egal was im Hahn steht: 1.0 zählt im Kampf mit, hier darf nichts doppelt zählen.
 // Gründe: off · gold · sold · full · gone (Hahn oder Angebot nicht mehr da) · fight (Kampf k ist schon gebucht) · invalid.
+// HU6c: j = [[Tag, 'k' gekauft | 'v' verkauft, Name, Gold]], nur die letzten drei Tage, für den Tagesbericht (fuerBericht); fehlt in alten Ständen.
 // Kosten: ein Vergleich je Tick; nach Mitternacht ein Hahn je Tick, bis alle geheilt sind. Notausschalter ?hu=0 oder ?hu2=0: kein Kauf, kein Kampf, der Hof im Spielstand bleibt unberührt.
 (function(root){
 'use strict';
@@ -33,6 +34,9 @@ var ANG=null;
 function angebot(z,tag){var s=weltSeed(z),k=s+':'+tag,H=HA();if(ANG&&ANG.k===k&&ANG.H===H)return ANG.L;var L=[];
  for(var i=0;i<D().angebot;i++){var e=mix(s^mix(Math.imul(tag+1,0x9e3779b1)^Math.imul(i+1,0x85ebca6b)^0x4855))||1,R=H.neu(CF(),e,{rasse:H.waehle(mix(e^0x52415353),{}),tag:tag});L.push(H.schlank(R))}
  ANG={k:k,H:H,L:L};return L}
+// HU6c: was heute gekauft und verkauft wurde
+function notiere(h,tag,art,name,gold){h.j=(h.j||[]).filter(function(e){return e[0]>=tag-2}).slice(-119);h.j.push([tag,art,String(name||'?').slice(0,80),gold])}
+function fuerBericht(z,tag){var h=hof(z);if(!h||h.roh)return null;var R={k:[],v:[],x:h.tot.filter(function(e){return e.tag===tag}).slice(0,40).map(function(e){return e.name})};(h.j||[]).forEach(function(e){if(e[0]===tag&&R[e[1]].length<40)R[e[1]].push([e[2],e[3]])});return R.k.length||R.v.length||R.x.length?R:null}
 function wegBits(h,tag){return h&&h.v[0]===tag?h.v[1]:0}
 
 // ── Hof ──
@@ -66,7 +70,7 @@ function befehl(z,art,w){var a=z.gla;if(!a||!eigen(ARTEN,art))return;if(AUS||!a.
  var tag=tagVon(z);
  if(art==='huKauf')kauf(z,w,tag);else if(art==='huErgebnis')ergebnis(z,w,tag);
  else{var h=hof(z),i=finde(h,w.id);if(i<0){melde(z,art,w,'gone');return}
-  var R=heute(h.r[i],tag),p=art==='huVerkauf'?HA().wert(R):0;h.r.splice(i,1);if(p)kasse(z,p);melde(z,art,w,'',{id:w.id,name:R.name,preis:p})}}
+  var R=heute(h.r[i],tag),p=art==='huVerkauf'?HA().wert(R):0;h.r.splice(i,1);if(art==='huVerkauf')notiere(h,tag,'v',R.name,p);if(p)kasse(z,p);melde(z,art,w,'',{id:w.id,name:R.name,preis:p})}}
 function eigen(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function kauf(z,w,tag){var h=hof(z);if(w.tag!=null&&w.tag!==tag){melde(z,'huKauf',w,'gone');return}
  if(wegBits(h,tag)>>w.i&1){melde(z,'huKauf',w,'sold');return}if(h&&h.r.length>=D().platz){melde(z,'huKauf',w,'full');return}
@@ -74,7 +78,7 @@ function kauf(z,w,tag){var h=hof(z);if(w.tag!=null&&w.tag!==tag){melde(z,'huKauf
  var s=kopie(angebot(z,tag)[w.i]),R=auf(s),id=String(R.id);
  if(!h)h=z.gla.hu=neu(tag);
  for(var k=2,b=id;finde(h,id)>=0;k++)id=b+'-'+k;      // zwei gleiche Seeds im Hof: praktisch nie, dann mit Zusatz
- if(h.v[0]!==tag)h.v=[tag,0];h.v[1]|=1<<w.i;kasse(z,-p);h.r.push({id:id,s:s,b:tag,t:tag,p:p});melde(z,'huKauf',w,'',{id:id,name:R.name,preis:p,i:w.i})}
+ if(h.v[0]!==tag)h.v=[tag,0];h.v[1]|=1<<w.i;kasse(z,-p);h.r.push({id:id,s:s,b:tag,t:tag,p:p});notiere(h,tag,'k',R.name,p);melde(z,'huKauf',w,'',{id:id,name:R.name,preis:p,i:w.i})}
 function werteOk(R){return obj(R)&&obj(R.stats)&&obj(R.moves)&&obj(R.body)&&[R.stats,R.moves].every(function(o){return Object.keys(o).every(function(k){return typeof o[k]==='number'&&o[k]>=0&&o[k]<=100})})&&R.blood>=0&&R.blood<=100}
 // Verlauf, Wundenliste und Lernliste sind nur zum Lesen: Beim Buchen bleiben die neuesten (1.0: 100, 24 je Teil, 20), sonst wüchse ein alter Kämpfer auf fast 30 KB
 function kuerze(R){var d=D();for(var k in R.body)if(Array.isArray(R.body[k].wounds))R.body[k].wounds=R.body[k].wounds.slice(0,d.wundenJeTeil);if(Array.isArray(R.history))R.history=R.history.slice(0,d.verlauf);if(Array.isArray(R.learning))R.learning=R.learning.slice(0,d.gelernt);return R}
@@ -104,7 +108,7 @@ function kennung(z){var a=z.gla;return !a||AUS&&!a.huM?'':(a.hu?a.hu.n:-1)+':'+(
 function kurz(z){var h=hof(z),a=z.gla,tag=tagVon(z);if(!a)return null;var b=wegBits(h,tag);return{tag:tag,zahl:h?h.r.length:0,gefallen:h?h.tot.length:0,weg:[0,1,2].map(function(i){return b>>i&1}),meld:a.huM?kopie(a.huM.m):null}}
 
 // ── Spielstand ──
-function stand(h){return h.roh?kopie(h.roh):kopie({format:STAND,n:h.n,t0:h.t0,tag:h.tag,v:h.v,r:h.r.map(function(e){return{id:e.id,s:e.s,b:e.b,t:e.t,p:e.p}}),tot:h.tot,buch:h.buch})}
+function stand(h){if(h.roh)return kopie(h.roh);var S=kopie({format:STAND,n:h.n,t0:h.t0,tag:h.tag,v:h.v,r:h.r.map(function(e){return{id:e.id,s:e.s,b:e.b,t:e.t,p:e.p}}),tot:h.tot,buch:h.buch});if(h.j)S.j=kopie(h.j);return S}
 function abdruck(h,f){f(hash(JSON.stringify(stand(h))))}
 // Verhindert nie das Laden: Kaputtes fällt einzeln weg. Ein Stand aus einer neueren Fassung (anderes format) bleibt unangetastet liegen (roh).
 function ausStand(d){if(!obj(d))return null;var o=neu(0);if(d.format!==STAND){o.roh=kopie(d);return o}
@@ -113,8 +117,9 @@ function ausStand(d){if(!obj(d))return null;var o=neu(0);if(d.format!==STAND){o.
   try{if(!AUS&&da()){var R=auf(e.s);if(!werteOk(R)||e.id!==String(R.id)&&e.id.indexOf(R.id+'-')!==0)return}}catch(x){return}
   schon['$'+e.id]=1;var b=ganz(e.b,0,1e9)?e.b:o.tag;if(b<o.tag)o.tag=b;o.r.push({id:e.id,s:kopie(e.s),b:b,t:ganz(e.t,0,1e9)?e.t:b,p:ganz(e.p,0,1e9)?e.p:0})});
  o.tot=(Array.isArray(d.tot)?d.tot:[]).filter(function(e){return obj(e)&&txt(e.name,80)&&ganz(e.tag,0,1e9)}).slice(-D().gefallene).map(function(e){return{name:e.name,rasse:txt(e.rasse,40)?e.rasse:'',tag:e.tag,ursache:txt(e.ursache,120)?e.ursache:'',toeter:txt(e.toeter,80)?e.toeter:''}});
+ if(Array.isArray(d.j))o.j=d.j.filter(function(e){return Array.isArray(e)&&e.length===4&&ganz(e[0],0,1e9)&&(e[1]==='k'||e[1]==='v')&&txt(e[2],80)&&ganz(e[3],0,1e9)}).slice(-120);
  o.buch=(Array.isArray(d.buch)?d.buch:[]).filter(okId).slice(-BUCH);return o}
 
-var HO={ARTEN:ARTEN,AUS:AUS,befehl:befehl,schritt:schritt,daten:daten,kurz:kurz,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,HA:HA,_angebot:angebot,_leer:function(){ANG=null}};
+var HO={fuerBericht:fuerBericht,ARTEN:ARTEN,AUS:AUS,befehl:befehl,schritt:schritt,daten:daten,kurz:kurz,kennung:kennung,stand:stand,ausStand:ausStand,abdruck:abdruck,HA:HA,_angebot:angebot,_leer:function(){ANG=null}};
 if(NODE)module.exports=HO;else root.AT3HAHNHOF=HO;
 })(typeof self!=='undefined'?self:this);

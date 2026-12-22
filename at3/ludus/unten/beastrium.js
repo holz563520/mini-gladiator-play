@@ -12,6 +12,7 @@
 //   Tier = L4-Leben 'sortiert' (eigene Bildrate: 10 beim Gehen, sonst fast 0), Gitter = vorderer Teil des Käfigs mit späterer Fußlinie: das Gitter liegt immer vor dem Tier.
 // · Antippen eines Käfigs: Tierkarte (Name, Art, Stufe, Herkunft, Kampfbilanz, Wert) und die vorhandenen Knöpfe: Verkaufen für Wildfang (Befehl wfVerkauf wie das Fallenbrett),
 //   Hunde nur am Zwinger (Septimus); Tierkämpfe wählt die Kampfgrube selbst, es gibt keinen Knopf dafür. Leere Käfige: Kreidezahl und welche Arten passen.
+// · HU6b: Hahnenkisten an der freien Wand neben der Treppe kommen aus hahn/kaefige.js (anmelden/abmelden), Notausschalter ?hu=0, ?hu6=0.
 // · Gruft der Tiere: AT3 führt keine gefallenen Tiere, darum leere Nischen, leere Täfelchen und „Waiting list: long“ (ehrlich gemeldet).
 // · Kosten: Boden, Wände, Käfige einmal vorgezeichnet, je Bild nur drawImage; Tierbilder im Worker; Daten alle 5 s nur solange die Karte offen ist; alles beim Verlassen frei.
 // Texte sprache/unten-beastrium-en.json. Notausschalter ?sl8=0 (Abgang zeigt wieder den Spruch aus SF8). Werkzeug tools/sl8-beastrium.cjs.
@@ -241,6 +242,7 @@ function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN
   K.bild({id:'sl8-hinten-'+c.id,x:x,y:fy-c.h,w:c.w,h:c.h+2,fy:fy+1,ebene:'sortiert',fuss:{x:x,y:fy-2,w:c.w,h:3},male:function(g){hinten(g,c)}});
   K.bild({id:'sl8-vorn-'+c.id,x:x-2,y:fy-c.h,w:c.w+4,h:c.h+c.t+3,fy:fy+c.t,ebene:'sortiert',fuss:{x:x,y:fy+c.t-6,w:c.w,h:6},male:function(g){vorne(g,c)}});
   K.ort({id:c.id,name:fuell(T('kaefig.name'),{nr:c.nr}),sub:T('kaefig.'+c.klasse),rect:{x:x,y:fy-c.h,w:c.w,h:c.h+c.t},tuer:{x:x+c.w/2,y:fy+c.t+8},anker:{x:x+c.w/2,y:fy-c.h-6},platzhalter:false})});
+ if(root.AT3HAHNKAEFIG)root.AT3HAHNKAEFIG.anmelden(K);      // HU6b: zwölf Hahnenkisten neben der Treppe
  // Tafel: Kreidestriche „Keepers this month“ (Mitte, links vor den mittleren Käfigen)
  K.bild({id:'sl8-tafel-bild',x:TAFEL.x,y:TAFEL.y,w:22,h:30,fy:FB+1,ebene:'sortiert',male:function(g){R(g,0,0,22,30,HOLZ[2]);R(g,1,1,20,28,'#2b2b2a');R(g,0,0,22,1,HOLZ[1]);
   g.font='4px '+SCHR;g.textAlign='center';g.textBaseline='middle';g.fillStyle=KREIDE;g.fillText(T('tafel.kopf'),11,5,20);g.fillText(T('tafel.monat'),11,10,20);
@@ -253,7 +255,7 @@ function anmelden(Kk){K=Kk;GEN++;UHR=0;TIERE=[];BELEG={};OHNE=[];ERSATZ={};OFFEN
  B.ratte(K,{id:'sl8-ratte-a',x0:30,x1:250,fy:FA+1,seed:9});B.ratte(K,{id:'sl8-ratte-c',x0:770,x1:1000,fy:FC+1,seed:4,periode:17});
  U.takt(takt);
  if(PROBE)neuBelegen(PROBE.slice());else{neuBelegen([]);LETZT_DATEN=0;holen()}}
-function frei(){GEN++;for(var i=0;i<STREIFEN.length;i++){var b=STREIFEN[i];if(b&&b.close)try{b.close()}catch(x){}}STREIFEN=[];WARTE=[];AUFTRAG={};LAUF=0;
+function frei(){if(root.AT3HAHNKAEFIG)root.AT3HAHNKAEFIG.abmelden();GEN++;for(var i=0;i<STREIFEN.length;i++){var b=STREIFEN[i];if(b&&b.close)try{b.close()}catch(x){}}STREIFEN=[];WARTE=[];AUFTRAG={};LAUF=0;
  TIERE.forEach(function(t){t.streifen=null;t.bestellt=0;t.leben=null});TIERE=[];BELEG={};K=null;if(WK){try{WK.terminate()}catch(x){}WK=null}}
 if(root.addEventListener)root.addEventListener('ludus4u:zu',function(e){if(e.detail&&e.detail.id===ID)frei()});
 
@@ -268,7 +270,7 @@ function karteAn(){artenAusPlaetzen();KARTE=U.karte({id:ID,ort:'beastrium',name:
  treppe:{rect:{x:TX0,y:FA-80,w:TW,h:92},tuer:{x:TX0+TW/2,y:FA+22},anker:{x:TX0+TW/2,y:FA-96},text:T('treppe')},boden:bodenMaler(),anmelden:anmelden})}
 // Tierschau-Dateien (nur gelesen): Klassen der Käfige und die Belegungsregel. Ohne sie gelten die gleichen Werte von hier.
 function tsLaden(){var lade=function(n,g){return new Promise(function(ok){if(root[g])return ok();var s=D.createElement('script');s.src=BASIS+'../../'+n+(V?'?v='+V:'');s.onload=ok;s.onerror=ok;D.head.appendChild(s)})};
- return lade('tierschau-plaetze.js','AT3TIERSCHAU_PLAETZE').then(function(){return lade('tierschau.js','AT3TIERSCHAU')})}
+ return lade('tierschau-plaetze.js','AT3TIERSCHAU_PLAETZE').then(function(){return lade('tierschau.js','AT3TIERSCHAU')}).then(function(){return/[?&]hu[236]?=0(?![0-9])/.test(root.location.search||'')?0:lade('hahn/handel.js','AT3HAHNHANDEL').then(function(){return lade('hahn/kaefige.js','AT3HAHNKAEFIG')}).then(function(){return root.AT3HAHNKAEFIG&&root.AT3HAHNKAEFIG.bereit})})}      // HU6b
 root.L4BEAST={KAEFIGE:KAEFIGE,TAFEL:TAFEL,GRUFT:GRUFT,KL:KL,G:G,NETZ:NETZ,mess:M,belegung:belegung,sorteVon:sorteVon,
  probe:function(L){PROBE=L?L.map(function(t,i){return Object.assign({id:'probe-'+i,name:'Sample '+(i+1),stufe:2,preis:40,quelle:'fang',seed:hh('p'+i)},t)}):null;if(PROBE)PROBE.forEach(function(t){t.sorte=t.sorte||sorteVon(t);if(t.weib==null)t.weib=t.art==='katze'?1:0});if(K)neuBelegen(PROBE?PROBE.slice():[]);return PROBE},
  tiere:function(){return TIERE.map(function(t){return{id:t.id,art:t.art,name:t.name,kaefig:t.c.nr,x:t.x,fy:t.fy,st:t.st,bild:!!t.streifen,fehler:!!t.bildFehler}})},ohne:function(){return OHNE.slice()},

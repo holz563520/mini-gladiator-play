@@ -1,0 +1,23 @@
+{
+ "_info": "HU6 (HUEHNER_FAHRPLAN.md): englische Texte für hahn/handel.js, Rabies kauft Hähne, dazu Absagen des Hahnenhofs. Vorschläge (Regel 11), eigener schwarzer Humor.",
+ "wo": "KENNELS · SEPTIMUS RABIES",
+ "titel": "Rabies buys roosters",
+ "gruss": ["“Roosters? For the dogs, yes. They like something that argues.”", "“I don't ask his name. The hounds never do either.”", "“Old, bald, one leg? Perfect. My dogs are not fussy, they are hungry.”"],
+ "leer": ["“No roosters? Then why does your sandal smell like that?”", "“An empty hand. My dogs like those too, by the way.”"],
+ "kasse": "You have {g} gold.",
+ "zeile": "Health {h} % · {s} wins",
+ "knopf": "Sell · {p} g",
+ "wirklich": "Really? {p} g",
+ "verkauft": "{name} has moved to the kennels. For about a minute. +{p} gold.",
+ "spruch": ["“He'll be right at home. Inside.”", "“The feathers you can have back tomorrow.”", "“Such a proud walk. Such a short corridor.”"],
+ "regel": "He pays for quality, health and wins. The breed does not matter to a dog.",
+ "zurueck": "Back",
+ "grund.off": "No rooster trade right now.",
+ "grund.gold": "Not enough gold.",
+ "grund.sold": "Someone was faster. It was you.",
+ "grund.full": "The coop is full. Forty roosters are not a hobby any more.",
+ "grund.gone": "That one is gone. So is yesterday.",
+ "grund.fight": "That fight is already in the books.",
+ "grund.invalid": "That is not a rooster.",
+ "grund.slow": "No answer. Is time standing still? Let the clock run and look again."
+}

@@ -88,6 +88,10 @@
   ],
   "teil.waren": "Into the warehouse",
  "teil.stand": "Market stall",
+ "teil.hahn": "The coop",
+ "hahn.kauf": ["{n} moved in for {g} gold. He has already complained about the crate.", "Bought: {n}, {g} gold. The neighbours would like to know why.", "{n} joined the coop for {g} gold and crowed until everyone regretted it."],
+ "hahn.verkauf": ["{n} went to Rabies for {g} gold. The dogs send their thanks.", "Sold: {n}, {g} gold. Rabies called it a snack.", "{n} left for the kennels. +{g} gold, one crow less at dawn."],
+ "hahn.tot": ["{n} fell in the fight. Soup is served with respect.", "{n} is dead. He never learned to duck.", "{n} will not crow tomorrow. Some neighbours lit a candle, others a stove."],
  "stand": [
   "Stall: {n} pieces sold, {g} gold. Nobody asked about the stains.",
   "Stall: {n} pieces sold, {g} gold. All sales final, as were the previous owners.",
