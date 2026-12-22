@@ -66,6 +66,7 @@ var OEFFNE={
  verkauf:function(){var G=lager();return G?{knopf:'verkauf',text:G.t('knopf.verkauf'),tun:function(){G.zeige('stand')}}:null},   // LB3: Marktstand verkauft aus dem Lager
  ausruestung:function(){var G=root.L4SCHMIEDLADEN;if(G&&G.bereit())return{knopf:'ausruestung',text:G.knopfText(),tun:function(){G.zeige({sofort:true})}};return warenDa()?{knopf:'ausruestung',tun:waren}:null},   // WS5: Laden des Schmieds (schmiede-laden.js)
  waffenkammer:function(){var L=root.AT3WAFFENLISTE;if(L&&L.bereit())return{knopf:'waffenkammer',tun:L.zeige};return warenDa()?{knopf:'waffenkammer',tun:waren}:null},   // WK4: Listen aller Stücke (waffenliste.js)
+ tierschau:function(){var A=root.L4ALBUM;return A&&A.bereit()?{knopf:'album',text:A.t('knopf'),tun:function(){A.auf()}}:null},   // CE4: Liste „Cage 'Em All“ (tieralbum-ui.js)
  welt:function(){return el('welt')?{knopf:'welt',klasse:'l4welt'}:null},
  gladiatoren:function(){return{liste:true}},
  haehne:function(){var N=root.L4NPC,w=N&&N.wagen&&N.wagen();return w&&w.fig&&w.fig.tippen?{knopf:'haehne',tun:function(){L4.fokus({x:w.x,y:w.fy-30});w.fig.tippen(w.fig)}}:null}};   // npc.js übernimmt das Antippen sonst selbst
