@@ -7,7 +7,7 @@
  "zu": "Close",
  "knopf": "Cage 'Em All: the list",
  "prozent": "{p} % caged, {h} of {a} ticks",
- "klasse": {"wolf": "Wolves", "baer": "Bears", "katze": "Cats", "rind": "Cattle", "hund": "Dogs"},
+ "klasse": {"wolf": "Wolves", "baer": "Bears", "katze": "Cats", "rind": "Cattle", "hund": "Dogs", "hahn": "Coop"},
  "filter": {"alle": "All", "fehlt": "Missing", "da": "In the cages"},
  "leer": {"alle": "Nothing here. The keeper finds this relaxing.", "fehlt": "Nothing missing. That is somehow worse.", "da": "Nothing here. The keeper finds this relaxing."},
  "laedt": "Counting teeth …",
@@ -31,5 +31,20 @@
  "geruecht": "Rumours only",
  "ueberall": "Nearly everywhere",
  "fakten": "What the keepers wrote down",
- "faktenLeer": "Nobody has lived long enough to take notes."
+ "faktenLeer": "Nobody has lived long enough to take notes.",
+ "hahn": {
+  "titel": "The Coop",
+  "unter": "Bought, not caught. We do not judge. The bears do.",
+  "voll": "Every breed there is. Nobody sleeps past four.",
+  "null": "Not one rooster. Enjoy the mornings while they last.",
+  "prozent": "{p} % bought, {h} of {a} breeds",
+  "filter": {"alle": "All", "fehlt": "Missing", "da": "In the coop"},
+  "leer": {"alle": "Nothing here. Suspiciously quiet.", "fehlt": "Nothing missing. Except sleep.", "da": "Nobody home. The neighbours send flowers."},
+  "stempel": "Bought",
+  "st": ["not bought yet", "sold", "in the coop"],
+  "gestorben": "Deceased. Unticked. Soup was served.",
+  "frei": "Not bought yet.",
+  "erstmals": "Bought on day {t}.",
+  "masse": "{k} kg, {c} cm"
+ }
 }

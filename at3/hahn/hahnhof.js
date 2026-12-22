@@ -79,7 +79,8 @@ function kauf(z,w,tag){var h=hof(z);if(w.tag!=null&&w.tag!==tag){melde(z,'huKauf
  var s=kopie(angebot(z,tag)[w.i]),R=auf(s),id=String(R.id);
  if(!h)h=z.gla.hu=neu(tag);
  for(var k=2,b=id;finde(h,id)>=0;k++)id=b+'-'+k;      // zwei gleiche Seeds im Hof: praktisch nie, dann mit Zusatz
- if(h.v[0]!==tag)h.v=[tag,0];h.v[1]|=1<<w.i;kasse(z,-p);h.r.push({id:id,s:s,b:tag,t:tag,p:p});notiere(h,tag,'k',R.name,p);melde(z,'huKauf',w,'',{id:id,name:R.name,preis:p,i:w.i})}
+ if(h.v[0]!==tag)h.v=[tag,0];h.v[1]|=1<<w.i;kasse(z,-p);h.r.push({id:id,s:s,b:tag,t:tag,p:p});notiere(h,tag,'k',R.name,p);melde(z,'huKauf',w,'',{id:id,name:R.name,preis:p,i:w.i});
+ if(z.gla.ce&&ALB())ALB().eintragen(z,{klasse:'hahn',rasse:R.rasse})}      // CE6: Haken in „The Coop“ gleich beim Kauf
 function werteOk(R){return obj(R)&&obj(R.stats)&&obj(R.moves)&&obj(R.body)&&[R.stats,R.moves].every(function(o){return Object.keys(o).every(function(k){return typeof o[k]==='number'&&o[k]>=0&&o[k]<=100})})&&R.blood>=0&&R.blood<=100}
 // Verlauf, Wundenliste und Lernliste sind nur zum Lesen: Beim Buchen bleiben die neuesten (1.0: 100, 24 je Teil, 20), sonst wüchse ein alter Kämpfer auf fast 30 KB
 function kuerze(R){var d=D();for(var k in R.body)if(Array.isArray(R.body[k].wounds))R.body[k].wounds=R.body[k].wounds.slice(0,d.wundenJeTeil);if(Array.isArray(R.history))R.history=R.history.slice(0,d.verlauf);if(Array.isArray(R.learning))R.learning=R.learning.slice(0,d.gelernt);return R}
