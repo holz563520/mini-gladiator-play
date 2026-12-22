@@ -12,7 +12,7 @@
 //
 // Schnittstelle:
 //  erzeuge({klasse, sorte, seed, stufe 0–6}) → Kämpfer für kampfanschluss.js. sorte = Kennung im Tierkatalog oder Rasse. Gleiches Tier = gleicher Kämpfer. Was stufe heißt, steht bei der Klasse.
-//  vonTier(klasse, art, tier, seed) → {klasse, sorte, seed, stufe, skulls} aus einem Tier der Welt (tiere.js: Art mit werte und gefahr, Tier mit w und hp)
+//  vonTier(klasse, art, tier, seed) → {klasse, sorte, seed, stufe, skulls} aus einem Tier der Welt (tiere.js: Art mit werte und gefahr, Tier mit w und hp; Hunde kämpfen als ihre rasse)
 //  bau(spec, seed), ergebnis(b, id), rechne(auftrag) · ausgang(erg, {net, stumpf, q}) → {a, tiere:[{key, a, ko}]}, a = fang|tot|flucht|niederlage|totmann|zeit. Ohne Spielzufall.
 // Kosten: nichts, bis das erste Tier kämpft; dann je Klasse einmal nachladen. Nichts je Tick, nichts je Weltgröße. Notausschalter ?tf2=0 und ?tf=0.
 (function(root){
@@ -42,7 +42,7 @@ var STUFE=[[0],[1],[2,3],[4],[5,6]];
 function vonTier(kl,s,t,seed){var n0=NAME[kl];if(!n0)return null;
  var V=s.werte||{},kr=(Array.isArray(V)?V[0]:V.kraft)||[0,100],wi=(Array.isArray(V)?V[3]:V.wild)||[0,100],lo=kr[0]+wi[0],sp=Math.max(1,kr[1]+wi[1]-lo),x=Math.max(0,Math.min(sp,(t.w[0]|0)+(t.w[3]|0)-lo)),
   n=Math.max(1,Math.min(5,(s.gefahr|0)+Math.min(2,Math.floor(x*3/(sp+1)))-Math.floor((100-(t.hp==null?100:t.hp))/34))),S=STUFE[n-1];
- return{klasse:kl,sorte:s.id,seed:(seed>>>0)||1,stufe:DATEI[n0]==='wolf'?S[x*2>=sp?S.length-1:0]:Math.round(x*6/sp),skulls:n}}
+ return{klasse:kl,sorte:n0==='hund'&&t.rasse||s.id,seed:(seed>>>0)||1,stufe:DATEI[n0]==='wolf'?S[x*2>=sp?S.length-1:0]:Math.round(x*6/sp),skulls:n}}
 
 // ---------- Kampf ----------
 var huellen={},drin=false,LEER=function(){};

@@ -1,5 +1,5 @@
 {
-  "_info": "Tierarten von Arena Theory 3.0 (Schritt T1a, AT3_GEBAEUDE.md 9a). Alle Zahlen sind Vorschläge (Regel 11). Biome = Nummern aus weltgen.js BIOM (3 Wüste, 4 Steppe, 5 Wald, 6 Sumpf, 7 Tundra, 8 Fels, 9 Schnee, 13 Grasland, 14 Savanne, 15 Mittelmeer-Buschland, 16 Regenwald, 17 Mangroven). dichte = erwartete Gruppen je Kartenstück (64 × 64 Felder) in Tausendsteln, wenn das ganze Stück passt; anteilig nach passenden Feldern. herde = [min, max] Tiere je Gruppe. werte 0–100 wie Hunde und Bären in 1.0 (kraft, tempo, ausdauer, wild, gehorsam), je [min, max]. beute = Waren aus waren.json beim Erlegen. lebend = Wert lebend (Faktor wie waren.json preis). nachwachsen = Spieltage, bis ein erlegtes oder gefangenes Tier ersetzt ist; heilen = Spieltage, bis eine Wunde verheilt. alter = [min, max] Jahre beim Entstehen, leben = Lebenserwartung. nahMensch: nur in Kartenstücken mit Straße oder Ortsplatz. quelle = Vorbild in 1.0 (Regel 17).",
+  "_info": "Tierarten von Arena Theory 3.0 (Schritt T1a, AT3_GEBAEUDE.md 9a). Alle Zahlen sind Vorschläge (Regel 11). Biome = Nummern aus weltgen.js BIOM (3 Wüste, 4 Steppe, 5 Wald, 6 Sumpf, 7 Tundra, 8 Fels, 9 Schnee, 13 Grasland, 14 Savanne, 15 Mittelmeer-Buschland, 16 Regenwald, 17 Mangroven). dichte = erwartete Gruppen je Kartenstück (64 × 64 Felder) in Tausendsteln, wenn das ganze Stück passt; anteilig nach passenden Feldern. herde = [min, max] Tiere je Gruppe. werte 0–100 wie Hunde und Bären in 1.0 (kraft, tempo, ausdauer, wild, gehorsam), je [min, max]. beute = Waren aus waren.json beim Erlegen. lebend = Wert lebend (Faktor wie waren.json preis). nachwachsen = Spieltage, bis ein erlegtes oder gefangenes Tier ersetzt ist; heilen = Spieltage, bis eine Wunde verheilt. alter = [min, max] Jahre beim Entstehen, leben = Lebenserwartung. nahMensch: nur in Kartenstücken mit Straße oder Ortsplatz. quelle = Vorbild in 1.0 (Regel 17). klasse = Tierklasse für wildnis.js, wenn die Art sie selbst nennt. zuletzt (TF7): Nummern 9 bis 15 liegen vor dem Katalog, werden beim Entstehen aber nach ihm gewürfelt, sonst verschieben sich die Kennungen aller Katalogtiere. Jede neue Art hier braucht zuletzt: true. quelle.nachStaerke: rassen besteht aus drei gleich langen Teilen, das schwache, mittlere und starke Drittel der Tiere bekommt eine Rasse aus seinem Teil (Totenköpfe = gefahr, + 1, + 2, höchstens 5). quelle ohne kampf: nicht in der Mission Hunt Beasts.",
   "fassung": 1,
   "arten": [
     {
@@ -66,6 +66,24 @@
       "quelle": {"datei": "katze.js", "sorte": "masai", "kampf": "lion"}
     },
     {"id":"ungarnrind","name":"Hungarian Grey","gruppe":"jagdwild","info":"A Hungarian grey: walked to the markets of the west for five hundred years and decided to stop. The horns arrived first, the bill later.","biome":[4,13],"dichte":160,"herde":[4,10],"leittier":true,"werte":{"kraft":[68,80],"tempo":[49,61],"ausdauer":[68,80],"wild":[44,56],"gehorsam":[46,58]},"beute":{"meat":64,"hides":3,"bones":3,"tallow":4},"lebend":55,"nachwachsen":40,"heilen":5,"alter":[2,18],"leben":22,"gefahr":2,"quelle":{"datei":"stier.js","rasse":"hungrey","kartei":""}},
-    {"id":"maremmana","name":"Maremmana","gruppe":"jagdwild","info":"A Maremmana: grey cattle of the fever marshes. Outlived the malaria, the landlords and most of the men sent to herd it.","biome":[15,6],"dichte":140,"herde":[4,9],"leittier":true,"werte":{"kraft":[70,82],"tempo":[46,58],"ausdauer":[72,84],"wild":[49,61],"gehorsam":[46,58]},"beute":{"meat":68,"hides":3,"bones":3,"tallow":5},"lebend":55,"nachwachsen":40,"heilen":5,"alter":[2,18],"leben":22,"gefahr":2,"quelle":{"datei":"stier.js","rasse":"maremmana","kartei":""}}
+    {"id":"maremmana","name":"Maremmana","gruppe":"jagdwild","info":"A Maremmana: grey cattle of the fever marshes. Outlived the malaria, the landlords and most of the men sent to herd it.","biome":[15,6],"dichte":140,"herde":[4,9],"leittier":true,"werte":{"kraft":[70,82],"tempo":[46,58],"ausdauer":[72,84],"wild":[49,61],"gehorsam":[46,58]},"beute":{"meat":68,"hides":3,"bones":3,"tallow":5},"lebend":55,"nachwachsen":40,"heilen":5,"alter":[2,18],"leben":22,"gefahr":2,"quelle":{"datei":"stier.js","rasse":"maremmana","kartei":""}},
+    {
+      "id": "hunderudel", "name": "Feral Pack", "gruppe": "verwildert", "klasse": "wildhund", "zuletzt": true,
+      "info": "A feral pack: somebody's good boys, three generations after somebody stopped feeding them. They still know how to sit. They do it around you, in a circle.",
+      "biome": [4, 5, 13, 14, 15], "dichte": 250, "herde": [3, 6], "leittier": true,
+      "werte": {"kraft": [45, 65], "tempo": [60, 75], "ausdauer": [65, 80], "wild": [55, 75], "gehorsam": [5, 20]},
+      "beute": {"meat": 4, "hides": 1}, "lebend": 16,
+      "nachwachsen": 15, "heilen": 3, "alter": [1, 8], "leben": 11, "gefahr": 2,
+      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["lurcher", "barsoi", "deerhound", "taigan", "metzgerhund", "hirtenhund", "schaeferhund", "ridgeback", "saupacker", "alaunt", "komondor", "bullterrier"]}
+    },
+    {
+      "id": "wilddoggen", "name": "Feral Mastiffs", "gruppe": "verwildert", "klasse": "wildhund", "zuletzt": true,
+      "info": "Feral mastiffs, bred to guard an estate. The estate is gone, the owner is gone, and nobody has asked them which went first. They are still on duty.",
+      "biome": [4, 8, 15], "dichte": 120, "herde": [2, 4], "leittier": true,
+      "werte": {"kraft": [72, 88], "tempo": [44, 56], "ausdauer": [48, 62], "wild": [62, 80], "gehorsam": [5, 15]},
+      "beute": {"meat": 8, "hides": 1, "bones": 1}, "lebend": 36,
+      "nachwachsen": 30, "heilen": 4, "alter": [2, 9], "leben": 11, "gefahr": 4,
+      "quelle": {"datei": "hund.js", "nachStaerke": true, "rassen": ["mastiff", "mastino", "corso", "fila", "tosa", "molosser", "boerboel", "presa", "owtscharka"]}
+    }
   ]
 }

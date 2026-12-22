@@ -14,6 +14,14 @@
   "hund": {
    "datei": "hund",
    "sorte": "alaunt"
+  },
+  "hunderudel": {
+   "datei": "hund",
+   "sorte": "metzgerhund"
+  },
+  "wilddoggen": {
+   "datei": "hund",
+   "sorte": "molosser"
   }
  },
  "arten": [

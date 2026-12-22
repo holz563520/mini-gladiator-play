@@ -15,6 +15,7 @@
 //   bis zum Ende mit dem Abschnitt des Läutens, danach gilt sofort wieder der Tagesplan. neuVerteilen() = jetzt nachsehen statt erst beim nächsten halben Sekundenschritt.
 // · UG8: Sind mehr unten, als L4LEUTE.andrang erlaubt, bekommen die Hallen nur eine Auswahl (auswahl(): Paare bleiben zusammen, jede Halle behält Leute, zuerst wer auf Befehl übt). Alle anderen üben
 //   „hinten“: Sie stehen weiter in schicht() und auf der Tafel und lernen wie immer, nur gezeichnet werden sie nicht. zuSehen() = die Auswahl, hinten(id), vorziehen(id) holt einen nach vorn.
+// · NA4: links neben der Treppe die verschlossene Tür zur Nachtschule (nachtschule.js, tuer(K)); wer laut Plan dort übt (nlocks, nfloor, nbeds, nroof), fehlt hier.
 // Texte sprache/unten-keller-en.json. Notausschalter ?ug=0 (alles) und ?ug1=0: Abgang zeigt wieder den Spruch aus SF8.
 (function(root){
 'use strict';
@@ -316,7 +317,7 @@ function umsetzen(V,L,slot){var O={},voll={},heim=[],rest=[];IDS.forEach(functio
  function hin(e,b,p,x){voll[b][p]=1;O[b].push(Object.assign({},e,{bereich:b,platz:p,partner:null,seite:null},x))}
  function frei(b,von,n,e){if(!DEF[b])return-1;var st=hs(e.id,slot>>5,191)*n|0;for(var i=0;i<n;i++){var p=von+(st+i)%n;if(!voll[b][p])return p}return-1}
  function paar(e){if(!DEF.pit)return-1;var st=hs(e.id,slot>>5,192)*8|0;for(var i=0;i<8;i++){var p=(st+i)%8;if(!voll.pit[2*p]&&!voll.pit[2*p+1])return p}return-1}
- L.forEach(function(e){var v=V[e.id];if(v&&DEF[v.bereich]&&v.platz>=0)hin(e,v.bereich,v.platz,v);else heim.push(e)});
+ L.forEach(function(e){var v=V[e.id];if(v&&root.L4NACHTSCHULE&&root.L4NACHTSCHULE.BEREICHE[v.bereich])return;if(v&&DEF[v.bereich]&&v.platz>=0)hin(e,v.bereich,v.platz,v);else heim.push(e)});
  heim.sort(function(a,b){return hs(a.id,slot,193)-hs(b.id,slot,193)||a.id-b.id});var gast=0,k=0;
  while(heim.length){var e=heim.shift(),p=-1;k++;
   if(e.klasse==='Fernkämpfer'&&(p=e.waffe==='crossbow'?frei('range',4,2,e):frei('range',0,6,e))>=0){hin(e,'range',p);continue}
@@ -342,7 +343,7 @@ function naheMelden(K){var LL=root.L4LEUTE,c=K.kamera();if(!LL||!LL.nahe)return;
 function anmelden(K){uhr=0;FIG=[];KAESTEN=[];teile.leeren();B.gehkarte(K,G,[{x:114,y:rect('stairs').y-58,w:28,h:66}]);
  Object.keys(BOGEN).forEach(function(id){var x=BOGEN[id][1],o=rect(BOGEN[id][0]),y=o.y+o.h-10,h=rect(id).y+4-y;K.gehkarte.setze({x:x-8,y:y,w:24,h:h},2);K.gehkarte.setze({x:x+BW-16,y:y,w:24,h:h},2)});   // im Bogen nur die Mitte: niemand steckt im Pfosten
 
- waende(K);eingang(K);var off=Object.keys(DEF);IDS.forEach(function(id){if(id!=='stairs'&&!DEF[id])sperre(K,id)});K.wegnetz(NETZ);B.ratte(K,{id:'ug1-ratte',x0:rect('range').x+16,x1:rect('range').x+600,fy:rect('range').y+1,seed:3});
+ waende(K);eingang(K);if(root.L4NACHTSCHULE)root.L4NACHTSCHULE.tuer(K);var off=Object.keys(DEF);IDS.forEach(function(id){if(id!=='stairs'&&!DEF[id])sperre(K,id)});K.wegnetz(NETZ);B.ratte(K,{id:'ug1-ratte',x0:rect('range').x+16,x1:rect('range').x+600,fy:rect('range').y+1,seed:3});
  off.forEach(function(id){if(DEF[id].male)DEF[id].male(K,rect(id))});blaseAn(K);teileAn(K);var namen=namenAn(K);
  SCHICHT={slot:-1,t:-99,da:false,ruf:0,max:0};WER={};SICHT={};HINTEN={};WUNSCH=0;UEBT=null;OFFENE=off;
  if(root.L4KGRUBE&&root.L4KPLAN)verteilen(K,off,true);else musterLeute(K,off);

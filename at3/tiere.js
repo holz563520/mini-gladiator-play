@@ -15,12 +15,15 @@
 // den Hunderassen (hund.js, Kampf über den Kampfkern G9 „dog“), Braunbär aus den Bärensorten (baer.js „brown“), Text des Rehs aus der Kartei (tier-reh),
 // Ganzzahl-Mischer wie weltgen.js, Haufen wie reisen.js. Die Rehe der Jagdreviere aus G8 (ketten.js) bleiben unverändert, bis T2 sie hierher holt.
 // TF0: lebend() gibt nur die Gruppen zurück, die nach wildnis.js dort leben (fern von Orten, Starke selten); entstehen() und die Kennungen bleiben, wie sie sind.
+// TF7: Arten mit zuletzt (wilde Hunde, Nummern vor dem Katalog) werden nach allen anderen gewürfelt und nehmen nur freie Gruppennummern: alte Kennungen bleiben. Notausschalter ?tf7=0, ?tf=0
+// (die Arten bleiben als Daten stehen, damit Gefangene laden, entstehen aber nicht mehr).
 // Notausschalter ?t1a=0: Befehle werden abgelehnt, nichts entsteht.
 (function(root){
 'use strict';
 var ST=64, FF=ST*ST, SX=9600, SY=4800, GR=16, GL=32, AM=64, TAG=12000, STAND=1, MAX_A=65536, MAX_MELD=64, VERSUCHE=12, STREU=2;
 var CMAX=SX*SY, IDMAX=CMAX*GR*GL*AM;
 var AUS=!!(root.location&&/[?&]t1a=0/.test(root.location.search||''));
+var TF7AUS=!!(root.location&&/[?&]tf7?=0(?![0-9])/.test(root.location.search||''));
 var WERTE=['kraft','tempo','ausdauer','wild','gehorsam'];
 var WEG_MENSCH=[2,3,6,7];                                 // Straße, Brücke, Ortsplatz, Fähre (weltgen.js WEG_ART)
 var DAT=null;
@@ -42,11 +45,14 @@ function daten(j){if(!j||!Array.isArray(j.arten)||!j.arten.length||j.arten.lengt
   if(!ganz(s.nachwachsen,1,3650)||!ganz(s.heilen,1,3650))f('Tage');if(!ganz(s.lebend,0,1e6)||!ganz(s.gefahr|0,0,5))f('Wert');
   var w=[];for(k=0;k<WERTE.length;k++){var r=s.werte&&s.werte[WERTE[k]];if(!bereich(r,0,100))f('Wert '+WERTE[k]);w.push(r)}
   var beute=[];for(var b in s.beute||{}){if(!ganz(s.beute[b],1,1000))f('Beute '+b);beute.push([b,s.beute[b]])}
-  var ras=s.quelle&&Array.isArray(s.quelle.rassen)?s.quelle.rassen.slice():null;
-  nach[s.id]=i;A.push({nr:i,id:s.id,name:s.name,info:s.info||'',gruppe:s.gruppe||'',mask:mask,biome:s.biome.slice(),dichte:s.dichte,herde:s.herde.slice(),
+  var ras=s.quelle&&Array.isArray(s.quelle.rassen)?s.quelle.rassen.slice():null,nst=!!(ras&&s.quelle.nachStaerke);if(nst&&(!ras.length||ras.length%3))f('rassen nach Stärke');
+  nach[s.id]=i;A.push({nr:i,id:s.id,name:s.name,info:s.info||'',gruppe:s.gruppe||'',mask:mask,biome:s.biome.slice(),dichte:s.zuletzt&&TF7AUS?0:s.dichte,herde:s.herde.slice(),
    werte:w,beute:beute,lebend:s.lebend,nachwachsen:s.nachwachsen,heilen:s.heilen,alter:s.alter.slice(),leben:s.leben,gefahr:s.gefahr|0,
-   leit:!!s.leittier,klasse:s.klasse||'',harem:!!s.harem,mensch:!!s.nahMensch,rassen:ras,quelle:s.quelle||null})}
- return{fassung:j.fassung|0,arten:A,nach:nach}}
+   leit:!!s.leittier,klasse:s.klasse||'',harem:!!s.harem,mensch:!!s.nahMensch,rassen:ras,nachStaerke:nst,zuletzt:!!s.zuletzt,quelle:s.quelle||null})}
+ return{fassung:j.fassung|0,arten:A,nach:nach,folge:A.filter(function(s){return !s.zuletzt}).concat(A.filter(function(s){return s.zuletzt}))}}
+// Rasse eines Tiers; nachStaerke: Drittel nach Kraft und Wildheit, dieselbe Teilung wie die Totenköpfe (beastmaster.js schaedel)
+function rasse(s,w,h){var R=s.rassen;if(!s.nachStaerke)return R[h%R.length];var a=s.werte[0],b=s.werte[3],sp=Math.max(1,a[1]+b[1]-a[0]-b[0]),n=R.length/3;
+ return R[Math.min(2,Math.floor((w[0]+w[3]-a[0]-b[0])*3/(sp+1)))*n+h%n]}
 function D(){if(!DAT)DAT=daten(lade());return DAT}
 function setzeDaten(j){DAT=daten(j);return DAT}
 
@@ -66,9 +72,9 @@ function kennung(cx,cy,g,m,a){return(((cy*SX+cx)*GR+g)*GL+m)*AM+a}
 function teile(id){if(!ganz(id,0,IDMAX-1))return null;var a=id%AM,r=(id-a)/AM,m=r%GL;r=(r-m)/GL;var g=r%GR,c=(r-g)/GR;return{c:c,cx:c%SX,cy:Math.floor(c/SX),g:g,m:m,a:a,lok:g*GL+m}}
 
 // ── Entstehen eines Kartenstücks: p = Kartenstück-Bytes aus weltgen.js (Höhe 2 Byte, Biom, Weg je Feld). Liefert die ursprünglichen Gruppen. ──
-function entstehen(seed,cx,cy,p){var d=D(),G=[],hist=new Int32Array(32),mensch=false,q,i,k;if(AUS||!p||p.length<FF*4)return G;
+function entstehen(seed,cx,cy,p){var d=D(),G=[],hist=new Int32Array(32),mensch=false,q,i,k,o;if(AUS||!p||p.length<FF*4)return G;
  for(q=0;q<FF;q++){var b=p[FF*2+q];if(b<32)hist[b]++;var w=p[FF*3+q];if(!mensch&&WEG_MENSCH.indexOf(w)>=0)mensch=true}
- for(k=0;k<d.arten.length&&G.length<GR;k++){var s=d.arten[k];if(s.mensch&&!mensch)continue;
+ for(o=0;o<d.folge.length&&G.length<GR;o++){var s=d.folge[o];k=s.nr;if(s.mensch&&!mensch)continue;
   var pass=0;for(i=0;i<s.biome.length;i++)pass+=hist[s.biome[i]];if(!pass)continue;
   var r=strom(seed,cx,cy,k),e=Math.floor(s.dichte*pass/FF),n=Math.floor(e/1000)+(zz(r)%1000<e%1000?1:0);
   for(var j=0;j<n&&G.length<GR;j++){var lage=-1;for(var v=0;v<VERSUCHE;v++){q=zz(r)&(FF-1);if(s.mask&(1<<p[FF*2+q])){lage=q;break}}
@@ -76,7 +82,7 @@ function entstehen(seed,cx,cy,p){var d=D(),G=[],hist=new Int32Array(32),mensch=f
    for(var m=0;m<z;m++){var x=gx,y=gy;
     if(m){x=gx+zz(r)%(2*STREU+1)-STREU;y=gy+zz(r)%(2*STREU+1)-STREU;x=x<0?0:x>63?63:x;y=y<0?0:y>63?63:y;if(!(s.mask&(1<<p[FF*2+(y<<6|x)]))){x=gx;y=gy}}
     var t={m:m,x:cx*ST+x,y:cy*ST+y,weib:s.harem?(zz(r),m?1:0):zz(r)&1,alter:zw(r,s.alter),w:s.werte.map(function(b){return zw(r,b)})};
-    if(s.rassen)t.rasse=s.rassen[zz(r)%s.rassen.length];L.push(t)}
+    if(s.rassen)t.rasse=rasse(s,t.w,zz(r));L.push(t)}
    G.push({g:G.length,a:k,x:cx*ST+gx,y:cy*ST+gy,biom:p[FF*2+lage],t:L})}}
  return G}
 

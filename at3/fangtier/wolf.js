@@ -4,7 +4,8 @@
 // Fang wie 1.0: Wer sich unterwirft, wird mit Netz sicher gehalten, ohne reißt er sich zur Hälfte los; wer davonläuft, ist weg.
 (function(root){
 'use strict';
-var NAME={wolf:'Wolf',apenninwolf:'Scrub Wolf',polarwolf:'Tundra Wolf',aethiopwolf:'Highland Wolf'};      // hund.js nennt die Rassen deutsch, das Spiel ist englisch
+var NAME={wolf:'Wolf',apenninwolf:'Scrub Wolf',polarwolf:'Tundra Wolf',aethiopwolf:'Highland Wolf',
+ lurcher:'Lurcher',barsoi:'Borzoi',deerhound:'Deerhound',taigan:'Taigan',metzgerhund:"Butcher's Dog",hirtenhund:"Herder's Dog",schaeferhund:'German Shepherd',ridgeback:'Ridgeback',saupacker:'Boar Hound',komondor:'Komondor',bullterrier:'Bull Terrier',mastiff:'Old Mastiff',mastino:'Neapolitan Mastiff',corso:'Cane Corso',alaunt:'Alaunt',molosser:'Molossian',presa:'Presa',fila:'Fila',boerboel:'Boerboel',owtscharka:'Ovcharka',tosa:'Tosa',dogo:'Dogo',dogge:'Great Dane'};      // hund.js nennt die Rassen deutsch, das Spiel ist englisch
 // Istwerte strecken, bis der Kampfwert passt (wie kampfkern.js erzeugeTeams bei Laborhunden)
 function strecke(D,kw){for(var j=0;j<8;j++){var jetzt=root.DOG.kw(D,false),f=Math.max(.6,Math.min(1.6,Math.pow(kw/jetzt,.9))),k;if(Math.abs(jetzt-kw)<1.5)break;
  for(k in D.stats)D.stats[k]=Math.max(3,Math.min(99,Math.round(D.stats[k]*f)));for(k in D.caps)D.caps[k]=Math.max(D.caps[k],D.stats[k])}return D}
