@@ -11,6 +11,7 @@
 // Stand st: 1 Hinweg, 2 wartet auf die Nacht, 3 an der Tür, 4 im Haus, 5 Kampf im Haus, 6 Kampf in der Gasse, 7 Heimweg. wie '' = der Spieler entscheidet, sonst ziel|vorsichtig|gierig.
 // Genau einmal: naTu gilt nur für i = N.n, naErgebnis nur für i = kampf.i. Der Seed hängt an Welt, Ziel und Zahl der Einsätze, nicht an Zeit, Leuten oder Kennung: neu laden ändert keinen Wurf.
 // Beute liegt immer an genau einer Stelle: im Haus, b.v (Trupp, ab dem Heimweg) oder depot (daheim, bis NA12 sie mit nimmDepot(z) abholt). raub und stk merken, was schon geholt wurde (geholt(z) fragt nachtziel.js).
+// NA12: Bei der Heimkehr räumt nachtlauf.js das depot im selben Tick ein (Kasse, Lagerhaus, Waffenkammer), letzt.daheim sagt, was wohin kam. Was keinen Platz hat, bleibt liegen, jede Spielstunde ein neuer Versuch (meld.art 'post', dazu daheim).
 // Warum sie heimgehen (grund): recalled, dead (Ziel tot; im Bericht auch: keiner übrig), away, child, street, own, loading, off, not_ready, dawn (niemand hat entschieden), quiet, escaped, won, beaten, scattered (Kampf ohne Ergebnis).
 // Spielstand z.gla.na, erst mit dem ersten naLos. Ohne ihn ist nichts anders. Kaputter Stand: Der Trupp fällt weg, seine Leute sind wieder daheim, das Spiel lädt.
 // W.wach[k] = Tick, bis zu dem Stadt k nach einem Alarm wachsam ist (auch wachsam(z, k, tag)). Wiederverwendet: Aufbau und Buchungen von wegelager.js (WL3), Reisezeit aus angriffzug.js.
@@ -33,6 +34,7 @@ function BAU(){return mod('AT3BAU','bau.js')}
 function NR(){return mod('AT3NACHTREGELN','nachtregeln.js')}      // NA0
 function ZIEL(){var m=mod('AT3NACHTZIEL','nachtziel.js');return m&&m.haus?m:null}      // NA1
 function LERN(){var m=mod('AT3NACHTLERNEN','nachtlernen.js');return m&&m.bucht?m:null}      // NA5
+function LAUF(){var m=mod('AT3NACHTLAUF','nachtlauf.js');return m&&!m.AUS?m:null}      // NA12
 var STAND=1,TAG=12000,WX=614400,A_ARENA=11,A_FORT=14,M31=2147483647,NRMAX=4194303,BUCH=32,MAX_GEF=60,MAX_HAUS=20000,MAX_RAUB=200;
 var HIN=1,WARTET=2,TUER=3,HAUS=4,KAMPF=5,GASSE=6,HEIMWEG=7;
 var WAHL=['langsam','schnell','treten','schleichen','still','klinge','vorbei','truhe','raus','kampf','flucht','fenster','dach','warten','vorhang','messer','sandsack','reden','e1','e2','e3'],WIE=['','ziel','vorsichtig','gierig','alle'],MAX_UE=20,MAX_OPFER=200;
@@ -127,14 +129,15 @@ function ende(z,b){var W=z.gla.na,N=b.N,zu={},v=b.v;if(N&&b.ids.length){var A=NR
  if(b.ids.length){freigeben(z,b.ids);if(v)W.depot=rein(W.depot||leer(),v)}else v=null;
  W.letzt={q:b.q,k:b.k,nr:b.nr,name:b.name,ort:b.ort,grund:b.grund,tot:b.tot,laut:b.laut,wahlen:N?N.n:0,beute:v?{gold:v.gold,waren:kopie(v.waren),stuecke:v.stuecke.length}:null,rest:b.rest,gelernt:kopie(zu),tote:b.tote,heim:b.ids.length,tag0:Math.floor(b.los/TAG),tag:tagVon(z)};
  if(ganzesHaus(b)){W.letzt.opfer=(b.opfer||[]).map(function(nr){return{nr:nr,name:String(b.haus.namen&&b.haus.namen[nr]||'').slice(0,80)}});W.letzt.ueberraschungen=N.z.ug.slice();W.letzt.ruhm=b.tot&&!N.z.nat&&N.z.nh.indexOf('no-glory')<0?1:0;if(b.brief&&b.ids.length){W.letzt.brief=b.brief;W.brief=(W.brief||[]).concat([[z.tick+TAG,b.brief]]).slice(-MAX_UE)}}
- W.b=null;anders(z);lernen(z,W)}
+ W.b=null;var D12=v&&LAUF()?LAUF().raeume(z,W):null;if(D12)W.letzt.daheim=D12;anders(z);lernen(z,W)}
 function lernen(z,W){var L=W.lern&&LERN(),o={},n=0;if(!L)return;for(var id in W.lern)if(z.gla.per[id]){o[id]=W.lern[id];n++}W.lern=null;if(n)L.bucht(z,o);anders(z)}
-function aufloesen(z,b){b.ids=[];b.v=null;b.grund='dead';if(b.N&&b.st!==HEIMWEG)nachDerNacht(z,b);else if(b.laut>=4)alarmiert(z,b.k);ende(z,b)}
+function aufloesen(z,b){b.ids=[];if(b.v)b.v.stuecke.forEach(function(s){delete z.gla.na.stk[s.id]});b.v=null;b.grund='dead';if(b.N&&b.st!==HEIMWEG)nachDerNacht(z,b);else if(b.laut>=4)alarmiert(z,b.k);ende(z,b)}
 
 var VOR=false;
 function schritt(z){var W=na(z);if(!W||z.tick%20)return;haken();
  if(W.los){freigeben(z,z.per?z.per.p.map(function(c){return c.id}).filter(function(id){return !weg(z,id)&&!GLA().unterwegs(z,id)}):[]);delete W.los}
  if(W.brief){var da=W.brief.filter(function(e){return e[0]<=z.tick});if(da.length){W.depot=W.depot||leer();da.forEach(function(e){W.depot.gold+=e[1]});W.brief=W.brief.filter(function(e){return e[0]>z.tick});if(!W.brief.length)delete W.brief;anders(z)}}
+ if(W.depot&&z.tick%500===0&&LAUF()){var P12=LAUF().raeume(z,W);if(P12){melde(z,'post','','');W.meld.daheim=P12}}      // NA12: Briefgeld, Liegengebliebenes, Beute aus Ständen vor NA12
  if(W.lern)lernen(z,W);var b=W.b;if(!b)return;
  if(!VOR){VOR=true;var V=aus()?null:ZIEL();if(V&&V.bereit)V.bereit().then(null,function(){})}      // NA1: Daten laden, solange der Trupp noch läuft (nach dem Laden eines Spielstands)
  var L=lebende(z,b.ids);if(L.length<b.ids.length){b.ids=L;anders(z)}if(!L.length){aufloesen(z,b);return}

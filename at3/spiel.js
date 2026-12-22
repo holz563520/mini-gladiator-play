@@ -18,7 +18,7 @@
 // Art und Bauzustand und schaltet in 1× das Dach auf/zu. Die Werkzeugleiste mit Wänden, Türen und Dach kommt mit G5c.
 (function(){
 'use strict';
-var V='005a9748', T_SKRIPT=performance.now(), S=window.AT3_64;
+var V='6c98f931', T_SKRIPT=performance.now(), S=window.AT3_64;
 if(/[?&]lasttest\b/.test(location.search)&&!/[?&]nosave\b/.test(location.search)){location.replace(location.pathname+location.search+'&nosave'+location.hash);return}   // N12e0a: Lasttest nur ohne Spielstand
 if(/[?&]mess=1\b/.test(location.search)){(function(){var s=document.createElement('script');s.src='messfeld.js?v='+V;document.head.appendChild(s)})()}   // N7a2b3: Messfeld der Weltkarte nur mit ?mess=1 (messfeld.js)
 var $=function(id){return document.getElementById(id)};
@@ -1170,6 +1170,9 @@ function raubAn(){return !RZ4_AUS&&!ZIEL_AUS&&!!(KARTE&&KERN)&&(RZ4_PROBE||!!win
 // RZ8 (raublauf.js): vom Fernrohr bis zur Heimkehr. Gleich geladen, denn mit der Datei ist Plunder an; rechnet erst mit dem ersten Trupp. Notausschalter ?rz8=0, ?rz=0
 if(!/[?&]rz[1358]?=0(?![0-9])/.test(location.search)&&!RZ4_AUS&&!ZIEL_AUS)(function(){var meld=function(){if(KERN&&window.AT3RAUBLAUF)window.AT3RAUBLAUF.meld(KERN.zustand&&KERN.zustand.raubzug,{kern:KERN,seed:WSEED,json:holeJson,skript:skript,V:V,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})};
  window.addEventListener('at3:raubzug',meld);skript('raublauf.js','AT3RAUBLAUF').then(meld,function(e){console.warn('Raid:',e)})})();
+// NA12 Nachtarbeit (nachtlauf.js, NACHTARBEIT_FAHRPLAN.md): Weg, Haus, Kampf, Heimkehr. Gleich geladen, denn mit der Datei ist „Send someone tonight“ im Stadtprofil an; rechnet erst mit dem ersten Trupp. Notausschalter ?na12=0, ?na=0
+if(!/[?&]na(12?|0|2|8|10)?=0(?![0-9])/.test(location.search))(function(){var meld=function(){if(KERN&&window.AT3NACHTLAUF)window.AT3NACHTLAUF.meld(KERN.zustand&&KERN.zustand.nacht,{kern:KERN,karte:function(){return KARTE},json:holeJson,skript:skript,V:V,esc:esc,sprich:sprich,info:function(s){$('weltInfo').textContent=s}})};
+ window.addEventListener('at3:nacht',meld);skript('nachtlauf.js','AT3NACHTLAUF').then(meld,function(e){console.warn('Night work:',e)})})();
 function raubOrt(r){return ortLaden().then(function(OD){var O=window.AT3ORTE,AP=window.AT3POSTEN;if(!r||!O||!AP||AP.AUS||!r.umg)return null;var b0=O.bilanz(WSEED,r.g0!=null&&r.g0!==r.g?Object.assign({},r,{g:r.g0}):r,OD),PO=AP.posten(WSEED,b0,r.umg,OD,r.punkt,r.fremd)||[],onm=b0.roh&&b0.roh.name||'';
  return{k:r.k,name:onm,posten:PO,namen:PO.map(function(q){return AP.name(q,onm,t)})}})}
 function raubOeffnen(opt){return skript('raubwahl.js','AT3RAUBWAHL').then(function(){return window.AT3RAUBWAHL.spiel({kern:KERN,seed:WSEED,json:holeJson,v:V,anschluss:anschluss,info:function(s){$('weltInfo').textContent=s},glad:function(){return GLAD},heim:function(){return mpParks()[0]||null},

@@ -15,6 +15,8 @@
 // Einzeln geht alles; Getragenes wird dem Mann abgenommen, außer er ist unterwegs oder kämpft gleich (waffen.js nimm).
 // Regale kommen aus waffenkammer.js (AT3KAMMER.regalVon, WK0), solange es fehlt eine eigene Ersatzzuordnung je Sorte (links und rechts zusammen).
 // Kerne: nur Weltkern. Kosten: ein Blick je Spielstunde, Arbeit nur zur Stunde eines Kunden (je Kunde ein Durchgang über die Ware, höchstens 10.000 Stücke).
+// NA12 (NACHTARBEIT_FAHRPLAN.md): Was ein echter Käufer mitnimmt, wird im Ganzen aufgehoben (wv.auf = [[Kauftag, Stück]], optional, höchstens MAX_AUF, zuerst fällt Altes ohne Geschichte weg). Holt es der Nachttrupp zurück,
+// kommt genau dieses Stück heim, mit Zustand, Verbesserungen und Geschichte: aufgehoben(z, Kennung) → Stück oder null, vergiss(z, Kennung). Gerechnet wird damit sonst nirgends, darum nicht im Fingerabdruck.
 // Notausschalter ?wk=0 und ?wk1=0: ruht, die Ware bleibt im Spielstand liegen.
 (function(root){
 'use strict';
@@ -27,7 +29,7 @@ function BAU(){return mod('AT3BAU','bau.js')}
 function FEI(){var f=mod('AT3FEILSCHEN','feilschen.js');return f&&!f.AUS?f:null}      // MV12
 function SOU(){var f=mod('AT3SOUVENIRS','souvenirs.js');return f&&!f.AUS?f:null}      // MV6
 var AUS=!!(root.location&&/[?&]wk1?=0\b/.test(root.location.search||''));
-var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,MAX=10000,MAX_LOG=60,MAX_TAGE=30;
+var STAND=1,TAG=12000,STUNDE=500,M31=2147483647,MAX=10000,MAX_LOG=60,MAX_TAGE=30,MAX_AUF=600;
 var VON=35,BIS=55,MITTE=45,AUF=[1,1.2,1.6,2.5,4,8],LUMP_AB=40,LUMP_N=200,LUMP_PCT=25,LUMP_TAGE=3,LUMP_STUNDE=17,ERSTE=7,LETZTE=19;
 // Kundenarten: Gewicht, Stücke 1 bis max. Die Witwe kommt nur, wenn ein Stück am Stand einen gefallenen Träger hat.
 var ARTEN_K=[['bauer',24,1],['soeldner',24,1],['ehemann',14,1],['witwe',10,1],['schule',16,3],['sammler',12,2]];
@@ -140,12 +142,16 @@ function kaufen(z,wv,k){if(k.mr&&(!MR()||!MR().amMarkt(z,k.mr))){k.kam=0;k.sk=''
  if(F&&!k.best){var sch=P.reduce(function(a,b){return a+b},0);H=F.handel({schild:sch,seed:seedVon(z),tag:d,kunde:k.mr?k.heim+':'+k.pid:k.name,stueck:L[0].p.s.id+(L.length>1?'+'+(L.length-1):''),art:k.art,beutel:k.beutel!=null?k.beutel:k.bud||null});H.was=kurz(L[0].p.s,null);k.handel=H;      // MV12: ein Gespräch, ein Preis für alles zusammen
   if(H.ausgang==='geplatzt'){var gp=strom(z,d,200+k.nr)()*SPRUCH.geplatzt.length|0;k.sk='geplatzt.'+gp;k.spruch=SPRUCH.geplatzt[gp];return}P=F.teilen(H.preis,P)}
  if(k.mr)MR().gekauft(z,k.mr,L.map(function(e,i){var s=e.p.s;return{id:s.id,def:s.def,q:s.q,gold:P[i],name:s.story&&s.story.name||''}}));      // MV1: daheim vermerkt
- L.forEach(function(e,i){weg[e.i]=1;g+=P[i];var s=e.p.s,q={tag:d,um:k.um,art:k.art,name:k.name,heim:k.heim,pid:k.pid,id:s.id,def:s.def,q:s.q,sn:s.story&&s.story.name||'',gold:P[i]};if(H){q.nr=k.nr;q.n=L.length;q.sch=e.v;q.hs=H.schild;q.hg=H.preis;q.aus=H.ausgang}if(k.best)q.bst=k.best.id;if(U&&k.fav){q.np=e.p.preis;q.fav=k.fav.n;q.zt=U.zettel(z,s,k,!!k.sw);if(q.zt.tot!=null)k.trauer=1;U.verkauft(z,k,q,q.zt)}k.kauft.push(kurz(s,null));wv.log.unshift(q)});      // MV6: Echtheitszettel
+ L.forEach(function(e,i){weg[e.i]=1;g+=P[i];var s=e.p.s,q={tag:d,um:k.um,art:k.art,name:k.name,heim:k.heim,pid:k.pid,id:s.id,def:s.def,q:s.q,sn:s.story&&s.story.name||'',gold:P[i]};if(H){q.nr=k.nr;q.n=L.length;q.sch=e.v;q.hs=H.schild;q.hg=H.preis;q.aus=H.ausgang}if(k.best)q.bst=k.best.id;if(U&&k.fav){q.np=e.p.preis;q.fav=k.fav.n;q.zt=U.zettel(z,s,k,!!k.sw);if(q.zt.tot!=null)k.trauer=1;U.verkauft(z,k,q,q.zt)}k.kauft.push(kurz(s,null));wv.log.unshift(q);if(k.pid!=null&&k.heim!=null)aufheben(z,s,d)});      // MV6: Echtheitszettel
  wv.teile=wv.teile.filter(function(p,i){return !weg[i]});
  while(wv.log.length>MAX_LOG)wv.log.pop();
  if(k.beutel!=null)k.beutel-=g;k.gold=g;var sa=k.trauer?'trauer':k.art;k.sk=sa+'.'+k.sp;k.spruch=SPRUCH[sa][k.sp];if(k.lump)wv.lt=d;
  if(!z.bau&&BAU())z.bau=BAU().neu();if(z.bau){z.bau.gold+=g;z.bau.zaehler++}
  wv.erl+=g;var t=wv.tage[0];if(!t||t.tag!==d){t={tag:d,n:0,gold:0};wv.tage.unshift(t);while(wv.tage.length>MAX_TAGE)wv.tage.pop()}t.n+=L.length;t.gold+=g;if(z.gla)z.gla.zaehler++}
+// NA12: verkauftes Stück aufheben, je Kennung einmal
+function vergiss(z,id){var wv=z.wv;if(!wv||!wv.auf)return;wv.auf=wv.auf.filter(function(e){return e[1].id!==id});if(!wv.auf.length)delete wv.auf}
+function aufheben(z,s,d){var wv=z.wv,L,i;vergiss(z,s.id);L=wv.auf||(wv.auf=[]);L.push([d,s]);if(L.length<=MAX_AUF)return;for(i=0;i<L.length-1&&(stufe(L[i][1])>=1||kills(L[i][1]));)i++;L.splice(i<L.length-1?i:0,1)}
+function aufgehoben(z,id){var L=z.wv&&z.wv.auf||[];for(var i=0;i<L.length;i++)if(L[i][1].id===id)return L[i][1];return null}
 // Ein Stück, das (nach Laden eines alten Stands) zugleich in der Kammer liegt, gehört der Kammer
 function aufraeumen(z,wv){var W=WAF();wv.teile=wv.teile.filter(function(p){return !W.stueck(z,p.s.id)});delete wv.pruef}
 // Einmal je Spielstunde (kern.js): fällige Kunden kaufen
@@ -184,7 +190,7 @@ function bericht(z,d){var wv=z.wv;if(!wv)return null;for(var i=0;i<wv.tage.lengt
 function txt(f,s){var h=0x811c9dc5;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);f(h|0)}
 function abdruck(wv,f){f(-5510);f(wv.tag);f(wv.erl);f(wv.lt);f(wv.teile.length);wv.teile.forEach(function(p){txt(f,p.s.id+p.s.def);f(p.s.q);f(Math.round(p.s.durability*100));f(p.preis);f(p.seit)});
  f(wv.kunden.length);wv.kunden.forEach(function(k){txt(f,k.art+k.name);f(k.um);f(k.kam);f(k.gold);f(k.kauft.length)});f(wv.log.length);f(wv.tage.length)}
-function stand(wv){return kopie({format:STAND,teile:wv.teile,kunden:wv.kunden,tag:wv.tag,log:wv.log,tage:wv.tage,erl:wv.erl,lt:wv.lt})}
+function stand(wv){var r={format:STAND,teile:wv.teile,kunden:wv.kunden,tag:wv.tag,log:wv.log,tage:wv.tage,erl:wv.erl,lt:wv.lt};if(wv.auf&&wv.auf.length)r.auf=wv.auf;return kopie(r)}
 function okS(s){var W=WAF()||mod('AT3WAFFEN','waffen.js');return !!s&&typeof s==='object'&&okId(s.id)&&!!W&&!!W.DEF[s.kind]&&Object.prototype.hasOwnProperty.call(W.DEF[s.kind],s.def)&&G(s.q,0,6)&&Z(s.maxDurability,1,10000)&&Z(s.durability,0,s.maxDurability)}
 // Kaputte Einträge fallen einzeln weg, das Spiel lädt immer; ein unlesbarer Abschnitt beginnt leer (die Ware wäre dann verloren, darum nur bei falschem Format)
 function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.length>MAX||!G(d.tag,-1,M31))return null;var wv=neu(),da={};
@@ -193,9 +199,10 @@ function ausStand(d){if(!d||d.format!==STAND||!Array.isArray(d.teile)||d.teile.l
  if(Array.isArray(d.kunden)&&d.kunden.length<=96)d.kunden.forEach(function(k){if(k&&typeof k.art==='string'&&SPRUCH[k.art]&&G(k.um,0,M31)&&G(k.pct,1,100)&&G(k.max,1,LUMP_N)&&G(k.kam,-1,1)&&Array.isArray(k.kauft)){var c=kopie(k),F=mod('AT3FEILSCHEN','feilschen.js');if(c.handel&&!(F&&F.ok(c.handel)&&c.handel.was&&typeof c.handel.was.def==='string'))delete c.handel;wv.kunden.push(c)}});
  if(wv.kunden.length!==(Array.isArray(d.kunden)?d.kunden.length:0)){wv.kunden=[];wv.tag=-1}      // Liste kaputt: der Tag wird neu geplant
  if(Array.isArray(d.log))wv.log=kopie(d.log.slice(0,MAX_LOG));if(Array.isArray(d.tage))wv.tage=kopie(d.tage.slice(0,MAX_TAGE));
+ if(Array.isArray(d.auf)){var hat={},U=d.auf.filter(function(e){return Array.isArray(e)&&G(e[0],0,M31)&&okS(e[1])&&!hat[e[1].id]&&(hat[e[1].id]=1)}).slice(-MAX_AUF);if(U.length)wv.auf=U.map(function(e){return[e[0],kopie(e[1])]})}      // NA12
  wv.pruef=1;return wv}
 
-var S={MAX:MAX,ARTEN:ARTEN,SPRUCH:SPRUCH,AUF:AUF,VON:VON,BIS:BIS,neu:neu,auswahl:auswahl,schaetzung:schaetzung,zahl:zahl,regal:regal,schritt:schritt,befehl:befehl,meld:meld,daten:daten,kunden:kunden,passt:passt,kommt:kommt,bericht:bericht,
+var S={MAX:MAX,ARTEN:ARTEN,SPRUCH:SPRUCH,AUF:AUF,VON:VON,BIS:BIS,neu:neu,auswahl:auswahl,schaetzung:schaetzung,zahl:zahl,regal:regal,schritt:schritt,befehl:befehl,meld:meld,daten:daten,kunden:kunden,passt:passt,kommt:kommt,aufgehoben:aufgehoben,vergiss:vergiss,bericht:bericht,
  abdruck:abdruck,stand:stand,ausStand:ausStand,get AUS(){return AUS},aus:function(v){AUS=!!v}};
 if(typeof module!=='undefined'&&module.exports)module.exports=S;else root.AT3STAND=S;
 })(typeof self!=='undefined'?self:this);

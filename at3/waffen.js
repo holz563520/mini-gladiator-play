@@ -69,7 +69,7 @@ function liste(z){var wk=z.wk;if(!wk)return[];var T=traeger(wk);return wk.teile.
 function okS(s){if(!s||typeof s!=='object'||!def(s)||!G(s.q,0,6)||!Z(s.maxDurability,1,10000)||!Z(s.durability,0,s.maxDurability)||(s.forgeQuality!=null&&!Z(s.forgeQuality,-.1,.1))||(s.id!=null&&(typeof s.id!=='string'||s.id.length>60)))return false;
  return s.kind!=='armor'||['leather','medium','metal'].indexOf(s.material||'leather')>=0}
 function hinzu(wk,s){var m=idx(wk),r=modellOk(kopie(s));['pid','platz','fest'].forEach(function(k){delete r[k]});if(!r.up)r.up={sharp:0,durable:0,balance:0,penetration:0};while(!r.id||m.has(r.id))r.id='w'+wk.nr++;wk.teile.push(r);m.set(r.id,r);wk.neu=1;return r.id}
-function streichen(wk,id){var m=idx(wk),i=wk.teile.indexOf(m.get(id));if(i<0)return null;var s=wk.teile.splice(i,1)[0];m.delete(id);delete wk.fest[id];if(wk.ruhe)delete wk.ruhe[id];wk.neu=1;return s}
+function streichen(wk,id){var m=idx(wk),i=wk.teile.indexOf(m.get(id));if(i<0)return null;var s=wk.teile.splice(i,1)[0];m.delete(id);delete wk.fest[id];if(wk.ruhe){delete wk.ruhe[id];if(!Object.keys(wk.ruhe).length)delete wk.ruhe}wk.neu=1;return s}
 // Neues Stück in die Kammer. Rückgabe: Kennung, '' = abgelehnt oder gleich wieder verkauft. Volle Kammer: das schlechteste freie Stück ohne Geschichte geht zu 42 % weg.
 function rein(z,s){if(!okS(s))return '';var wk=wkVon(z),id=hinzu(wk,s);if(wk.teile.length<=MAX)return id;
  var T=traeger(wk),b=null,bw=0;wk.teile.forEach(function(x){if(T[x.id]||geschuetzt(wk,x))return;var w=wert(x);if(!b||w<bw){b=x;bw=w}});if(!b)return id;      // nur Geschütztes: nichts wird weggeworfen
