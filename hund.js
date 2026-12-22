@@ -748,7 +748,7 @@ function hurtHuman(d,t,kind,partId,dmg){const old=t.taken,wasDead=t.g.dead;
  const ef={...M.effective(d),damage:dmg,range:40,attackKey:'dog-'+kind,partId,w:{id:'dog-'+kind,name:{leap:'Ansprung',grip:'Verbeißen',snap:'Biss',leg:'Beinbiss',throat:'Kehlbiss'}[kind]||'Biss',damage:dmg,range:40,weight:kind==='leap'?7:2,pen:BF.A?0:.35,crit:1.2,bladed:false,ammo:0,block:0}};
  M.hit(d,t,false,ef);const landed=t.taken>old;
  if(BF.A&&kind!=='leap'&&BF.A.r>=2&&(S.battle?.time||0)-(d.clankAt||-9)>1.2){d.clankAt=S.battle?.time||0;M.floater?.(t.x,t.y-46,BF.A.r>=3?'ZÄHNE AUF METALL':'ZÄHNE AUF SCHIENE','#c9c2a8');}
- if(landed){d.bites++;d.mouthBlood=Math.min(1,d.mouthBlood+.16*BF.f);if(kind!=='leap')DOG.shotNote?.({kind:'human',victim:t,attacker:d,part:partId,dmg:t.taken-old,kill:!wasDead&&t.g.dead});const p=t.g.body[partId];if(p)p.bleed=(p.bleed||0)+(.5+dmg*.02)*BF.f;
+ if(landed){d.bites++;d.mouthBlood=Math.min(1,d.mouthBlood+.16*BF.f);if(kind!=='leap')DOG.shotNote?.({kind:'human',victim:t,attacker:d,part:partId,dmg:t.taken-old,kill:!wasDead&&t.g.dead});const p=t.g.body[partId];if(p&&!(t.down&&t.g.lebt3)/* BG1 */)p.bleed=(p.bleed||0)+(.5+dmg*.02)*BF.f;
   try{const pt=M.contactAnchor(t,partId||'chest');spray(d,pt.x,pt.y+8,Math.max(4,t.y-pt.y),7+dmg*.4,1,d.a);}catch{}
   if(!wasDead&&t.g.dead)d.kills++;}
  return landed;}
@@ -810,7 +810,7 @@ function skHash(d,n){let h=2166136261;const t=String(d.id)+'|'+n+'|'+Math.round(
 DOG.flayBreed=D=>{const B=breed(D?.breed);return !!B&&DOG.skullsOf(B.soll)>=DOG.SKALP.skulls;};
 function skHelm(t){try{for(const i of M.armorItems?.(t.g)||[])if(i.def==='helm')return ['leather','medium'].includes(i.material)?'open':'closed';}catch{}return null;}
 DOG.flayChance=t=>{const h=skHelm(t);return h==='closed'?0:DOG.SKALP.chance*(h?.5:1);};DOG.helmArt=skHelm;
-function flayTry(d,v){if(!DOG.skalp||isDog(v)||d.flay||v.flayed||v.g.dead||v.g.body.head?.missing||!DOG.flayBreed(d.dog))return false;
+function flayTry(d,v){if(!DOG.skalp||isDog(v)||d.flay||v.flayed||v.g.dead||v.g.lebt3/* BG1 */||v.g.body.head?.missing||!DOG.flayBreed(d.dog))return false;
  if(!(d.gripPart==='neck'&&(v.fallTimer>0||v.down||v.draggedBy)))return false;DOG.skStats.snaps++;const c=DOG.flayChance(v);if(!c){DOG.skStats.blocked++;return false;}
  if(skHash(d,DOG.skStats.snaps)>=c)return false;
  d.flay={t:0,done:false,from:'neck'};d.gripPart='head';d.gripT=0;d.duration=Math.max(d.duration,d.clock+DOG.SKALP.dauer+.6);d.shaking=0;DOG.skStats.starts++;

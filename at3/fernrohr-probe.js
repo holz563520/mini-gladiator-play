@@ -2,7 +2,7 @@
 // vonTier), dazu einen Trupp echter 1.0-Gladiatoren, ruft AT3FERNROHR.zeige und zeigt die Antwort. Prüffälle, nicht aus der Weltrechnung. Kein Spielstand.
 'use strict';
 (function(){
-var FR=window.AT3FERNROHR,FP=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='a3d1619c',ARTEN={},KL={},saat=1;
+var FR=window.AT3FERNROHR,FP=window.AT3FANGPLATZ,$=function(i){return document.getElementById(i)},V='4b9ff7c5',ARTEN={},KL={},saat=1;
 var MODULE=['data','household','management','scout','sim','benchmark','school','world','weapon-art','schild-art','arena','lion','hahn-engine','hahn-arena','arena-beasts','hund','at3/hundenamen','arena-core','face-shots','hundefang-texte','outside-core','outside-art','hundefang'];
 var NAME={2:'Strand',3:'Wüste',4:'Steppe',5:'Wald',6:'Sumpf',7:'Tundra',8:'Gebirge',9:'Schnee',13:'Grasland',14:'Savanne',15:'Mittelmeer-Busch',16:'Regenwald',17:'Mangroven',gasse:'Gasse',markt:'Markt',dorf:'Dorf',hof:'Hof',friedhof:'Friedhof'},WALD={5:2,15:1,16:3,17:2,6:1},FELS={8:3,3:1,7:1,15:1};
 function skript(n){return new Promise(function(ja,nein){var s=document.createElement('script');s.src='../'+n+'.js?v='+V;s.onload=function(){if(n==='data'&&!window.MG.ui)window.MG.ui={getPage:function(){return'arena'},render:function(){},click:function(){},notify:function(){},modal:function(){},close:function(){},open:function(){}};ja()};s.onerror=function(){nein(new Error(n+'.js fehlt'))};document.body.appendChild(s)})}

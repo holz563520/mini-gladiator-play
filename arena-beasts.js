@@ -124,7 +124,7 @@ function tearCut(l,t,limb,face){if(t.g.body[limb]?.missing||!M.sever?.(l,t,limb)
 function helmArt(t){try{for(const i of M.armorItems?.(t.g)||[])if(i.def==='helm')return ['leather','medium'].includes(i.material)?'open':'closed';}catch{}return null;}
 function flayChance(t){const h=helmArt(t);return h==='closed'?0:BZ.SKALP.chance*(h?.5:1);}
 BZ.flayChance=t=>flayChance(t);BZ.helmArt=t=>helmArt(t);
-function flayTry(l,t,dt){if(l.gripType!=='head'||t.hahn||t.dog||t.lion||t.flayed||t.g.body.head?.missing)return;l.faceClock=(l.faceClock||0)+dt;if(l.faceClock<BZ.SKALP.every)return;l.faceClock=0;BZ.skStats.snaps++;
+function flayTry(l,t,dt){if(l.gripType!=='head'||t.hahn||t.dog||t.lion||t.flayed||t.g.lebt3/* BG1 */||t.g.body.head?.missing)return;l.faceClock=(l.faceClock||0)+dt;if(l.faceClock<BZ.SKALP.every)return;l.faceClock=0;BZ.skStats.snaps++;
  const c=flayChance(t);if(!c){BZ.skStats.blocked++;return;}if(tearRoll(l,3+(BZ.skStats.snaps&15)*8)>=c)return;l.flay={t:0,done:false};BZ.skStats.starts++;log(l.g.name+' schließt das Maul über dem Gesicht von '+nameOf(t)+'.');}
 function flayStep(l,t,dt){const F=l.flay,D=BZ.SKALP.dauer,face=l.gripFace||1;F.t+=dt;l.clock-=dt;l.velocity*=Math.exp(-dt*10);l.moveSpeed=0;alignGrip(l,t,dt);
  const k=F.t/D,pull=k<.4?0:k<BZ.SKALP.at?(k-.4)/(BZ.SKALP.at-.4):1;l.x=cl(l.x-face*pull*6*l.P.size*Math.min(1,dt*10),95,945);t.hit=Math.max(t.hit||0,.08);

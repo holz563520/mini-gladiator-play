@@ -25,7 +25,7 @@
   "nachtleer": ["Nobody home", ["No fight, no blood, no wounds. Almost disappointing.", "Not a soul. The goods are lying there like an apology."]]
  },
  "mann": {"tot": "dead", "unten": "carried home", "schwer": "badly hurt", "verletzt": "hurt", "heil": "not a scratch"},
- "feind": {"tot": "dead", "unten": "down", "steht": "still standing"},
+ "feind": {"tot": "dead", "unten": "down", "boss": "beaten senseless", "steht": "still standing"},
  "zaehl": "{tot} dead, {unten} down, {steht} standing",
  "dauer": "{s} seconds",
  "alle": "Your men: all of them, all well",

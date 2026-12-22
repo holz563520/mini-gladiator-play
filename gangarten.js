@@ -105,7 +105,7 @@ G.PIERCE_BASE=PIERCE_BASE;G.pierceChance=(a,b,w,id,dmg,opt={})=>{const base=PIER
  dmgF=cl((dmg||0)/15,.5,1.6),armF=G.armorF(armor,P.pierceArmor,dmg),thin=['lua','rua','lfa','rfa','lh','rh','lsh','rsh','lf','rf','neck'].includes(id)?1.25:1;
  return cl(base*P.pierceRate*sk*dmgF*armF*thin*(opt.back?P.pierceBack:1),.001,.5);};
 G.thrust=(a,b,dmg,w,id,opt={})=>{
- if(!G.active||!P.pierce||!b?.g||b.g.dead||a.pierceContact||a.swingKind!=='thrust'&&!opt.force||!w||w.ammo)return;const base=PIERCE_BASE[w.id];if(!base)return;const part=b.g.body[id];if(!part||part.missing)return;
+ if(!G.active||!P.pierce||!b?.g||b.g.dead||b.down&&b.g.lebt3/* BG1 */||a.pierceContact||a.swingKind!=='thrust'&&!opt.force||!w||w.ammo)return;const base=PIERCE_BASE[w.id];if(!base)return;const part=b.g.body[id];if(!part||part.missing)return;
  const chance=P.pierceForce||opt.force?1:G.pierceChance(a,b,w,id,dmg,opt);M.learn?.(a,'moves','pierce',.006);if(G.trace){G.trace.elig.pierce=(G.trace.elig.pierce||0)+1;G.trace.exp.pierce=(G.trace.exp.pierce||0)+chance;}if(M.rng()>chance)return;M.recordAttack?.(a,'pierce');M.learn?.(a,'moves','pierce',.05);
  const extra=dmg*(P.pierceDmg-1);part.hp=Math.max(0,part.hp-extra);a.damage+=extra;b.taken+=extra;part.bleed+=2.5;part.deepStabs=(part.deepStabs||0)+1;if(id==='chest'||id==='belly')part.internal??={days:35,severe:true};/* wie sim.js: mit Heiltagen, sonst stürzt das Krankenhaus ab (Thomas 10.11.) */
  M.recordWound?.(b.g,id,'Durchstochen',a.g.name,w.name,dmg+extra);
@@ -116,7 +116,7 @@ G.thrust=(a,b,dmg,w,id,opt={})=>{
  ev('pierce',a,{b,part:id,weapon:w.id,dmg:dmg+extra,down:false,back:!!opt.back});return true;};
 // während der Durchstich hält: kleiner Ausfallschritt hinein, Angreifer hinter dem Getroffenen gezeichnet (Klinge verschwindet im Körper,
 // die Spitze kommt hinten heraus), Blut tritt vorn und hinten aus
-G.pierceStep=(a,dt)=>{const f=a.pierceContact;if(f?.grab){const b=M.s.battle.actors.find(x=>x.id===f.target);if(b)G.grabStep(a,b,f,dt);return;}if(!f?.through)return;const b=M.s.battle.actors.find(x=>x.id===f.target);if(!b)return;f.t=(f.t||0)+dt;const k=f.t/(f.len||.9);
+G.pierceStep=(a,dt)=>{const f=a.pierceContact;if(f?.grab){const b=M.s.battle.actors.find(x=>x.id===f.target);if(b&&b.down&&b.g.lebt3){b.grabbedBy=null;a.pierceContact=null;a.state='guard';return;}/* BG1: am Boden lässt man ihn los */if(b)G.grabStep(a,b,f,dt);return;}if(!f?.through)return;const b=M.s.battle.actors.find(x=>x.id===f.target);if(!b)return;f.t=(f.t||0)+dt;const k=f.t/(f.len||.9);
  const dir=Math.atan2(b.y-a.y,b.x-a.x);G.pierceLunge(a,b,f,dt);
  G.pierceBlood(a,b,f,k,dt,dir);};
 // Blut beim Durchstich: Eintritt vorn, Austritt an der echten Waffenspitze (a.weaponTipX/Y aus arena.js), Tropfen von der Spitze, Schwall beim Herausreißen
@@ -426,10 +426,10 @@ G.finPose=(a,sc,scY)=>{if(G.active&&a.pierceContact?.grab)return grabPose(a,sc,s
  return {lean:-5*u*(1-low)+13*low*bend,drop,main:m,off:shield?{x:-5+3*low,y:-42+6*low}:{x:m.x-3,y:m.y+5},angle:an};};
 G.hold=(a,dt)=>{if(!(a.finHold>0))return;/* wer selbst taumelt, betäubt ist oder fällt, hält die Waffe nicht weiter im Liegenden (sonst drehte sie sich, Thomas 10.11.) */if(a.stagger>0||a.stun>0||a.down||a.fallTimer>0||a.g?.dead){a.finHold=0;a.finisher=null;return;}a.finHold-=dt;a.swing=Math.max(a.swing||0,(a.swingMax||.4)*.5);a.moveSpeed=0;const t=M.s.battle.actors.find(x=>x.id===a.finisher?.target);if(t&&a.contactPoint&&M.rng()<dt*8)M.emit?.(a.contactPoint.x,a.contactPoint.y,2,'#9d2f2a',30);if(a.finHold<=0){a.finisher=null;if(t&&a.contactPoint)M.emit?.(a.contactPoint.x,a.contactPoint.y,12,'#aa3c36',90);M.sound?.('stick');}};
 function finImpact(a,b,dmg,w,id){
- const fin=a.finisher;if(!fin||!b?.g)return;const tipW=G.tipAt(a,b,id);a.contactPoint=tipW||G.anchor(b,id)||a.contactPoint;const part=b.g.body[id];if(!part)return;const B=b.g.body;let what;
+ const fin=a.finisher;if(!fin||!b?.g)return;if(b.down&&b.g.lebt3){a.finisher=null;return;}/* BG1 */const tipW=G.tipAt(a,b,id);a.contactPoint=tipW||G.anchor(b,id)||a.contactPoint;const part=b.g.body[id];if(!part)return;const B=b.g.body;let what;
  // Wucht: mehr Schaden
  const extra=dmg*(P.finDmg-1);part.hp=Math.max(0,part.hp-extra);a.damage+=extra;b.taken+=extra;
- if(CHOP.has(w.id)&&['neck','lua','rua','lt','rt'].includes(id)&&M.rng()<P.finSever+dmg*.004){what=id==='neck'?'beheaded':'severed';M.sever(a,b,id);}
+ if(CHOP.has(w.id)&&['neck','lua','rua','lt','rt'].includes(id)&&!b.g.lebt3/* BG1 */&&M.rng()<P.finSever+dmg*.004){what=id==='neck'?'beheaded':'severed';M.sever(a,b,id);}
  else if(!BLUNT_LIKE(w)&&(PIERCE.has(w.id)||w.bladed&&!AXES.has(w.id))&&!['lua','rua','lt','rt'].includes(id)){what='pierced';part.bleed+=3;part.deepStabs=(part.deepStabs||0)+1;if(id==='chest'||id==='belly')part.internal??={days:35,severe:true};/* wie sim.js: mit Heiltagen, sonst stürzt das Krankenhaus ab (Thomas 10.11.) */M.recordWound?.(b.g,id,'Durchbohrt',a.g.name,w.name,dmg);a.finHold=P.finHold;M.pixelBloodJet?.(b,id,false);}
  else{what=w.bladed?'hacked':'crushed';part.bleed+=w.bladed?2:.5;}
  M.shake=Math.max(M.shake||0,7);const cp=a.contactPoint||{x:b.x,y:b.y-10};M.emit?.(cp.x,cp.y,26,'#aa3c36',120);

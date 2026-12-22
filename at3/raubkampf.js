@@ -15,7 +15,7 @@
 'use strict';
 var D=G.document,Q=G.location&&G.location.search||'',A={VERSION:1,an:!/[?&]rz5?=0(?![0-9])/.test(Q)};
 var Z={renn:235,hutRenn:265,geh:105,budget:4};
-var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'a3d1619c',TX=null,LADT={},DATEN={};
+var NODE=typeof module!=='undefined'&&!!module.exports&&!D,SRC=D&&D.currentScript&&D.currentScript.src||'',BASIS=SRC.replace(/[^/]*$/,''),V=(SRC.match(/[?&]v=([^&#]+)/)||[])[1]||'4b9ff7c5',TX=null,LADT={},DATEN={};
 function kopie(x){return JSON.parse(JSON.stringify(x))}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,0x846ca68b);return(h^h>>>16)>>>0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -131,7 +131,7 @@ function fertig(){if(F.erg)return;var e=F.erg=ergebnis(F.X);e.angesehen=true;e.d
 function tafel(){if(D.getElementById('rkTafel'))return;var e=F.erg,a=F.a,k=e.ausgang,W=TX.aus[k==='leer'&&!a.raub.leute.length?'nachtleer':k],L=[],n={tot:0,unten:0,steht:0},v=D.createElement('div'),gut=k==='sieg'||k==='leer',h=hash(a.id);
  if(k==='leer')L.push('<li><b>'+esc(TX.alle)+'</b></li>');
  e.einheiten.forEach(function(u){if(u.team!==0)return;var z=u.tot?'tot':u.unten?'unten':u.schwer?'schwer':u.verletzt?'verletzt':'heil';L.push('<li><b>'+esc(u.name)+'</b><span'+(u.tot?' class="x"':'')+'>'+esc(TX.mann[z])+'</span></li>')});
- e.einheiten.forEach(function(u){if(u.team!==1)return;var z=u.tot?'tot':u.unten?'unten':'steht';if(u.key===a.raub.boss){L.push('<li class="t"><b>☠ '+esc(u.name)+'</b><span>'+esc(TX.feind[z])+'</span></li>')}else n[z]++});if(n.tot+n.unten+n.steht)L.push('<li class="t"><b>'+esc(TX.gegner.alle)+'</b><span>'+esc(fuell(TX.zaehl,n))+'</span></li>');
+ e.einheiten.forEach(function(u){if(u.team!==1)return;var z=u.tot?'tot':u.unten?'unten':'steht';if(u.key===a.raub.boss){L.push('<li class="t"><b>☠ '+esc(u.name)+'</b><span>'+esc(z==='unten'&&u.g&&u.g.lebt3&&TX.feind.boss||TX.feind[z])+'</span></li>')}else n[z]++});if(n.tot+n.unten+n.steht)L.push('<li class="t"><b>'+esc(TX.gegner.alle)+'</b><span>'+esc(fuell(TX.zaehl,n))+'</span></li>');
  v.className='rk';v.id='rkTafel';v.innerHTML='<div role="dialog" aria-labelledby="rkT"><h2 id="rkT">'+esc(W[0])+'</h2><p>'+esc(W[1][h%W[1].length])+(e.zeit?' <small>('+esc(fuell(TX.dauer,{s:Math.round(e.zeit)}))+')</small>':'')+'</p><ul>'+L.join('')+'</ul><button type="button" class="'+(gut?'haupt':'')+'">'+esc(TX.weiter[gut?'sieg':'sonst'])+'</button></div>';
  D.body.appendChild(v);v.querySelector('button').onclick=function(){if(F.gesendet)return;F.gesendet=true;F.K.melde({art:'ergebnis',ergebnis:e})}}
 A.stand=function(){return F};

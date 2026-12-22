@@ -299,7 +299,7 @@ function tearLimb(b,V,from){const L=limbsFor(b,V,from);if(!L.length)return null;
  for(const id of L){const hp=V.g.body[id].hp??100;if(hp<low-.01){low=hp;best=[id];}else if(hp<low+.01)best.push(id);}return best[Math.floor(rr(b)*best.length)];}
 const tearChance=(b,V,id)=>TEAR_P[cl(b.P.skulls,0,5)]*((M.armorProtection?.(V.g,id)||0)>0?.5:1)*K.OPT.tear;
 function helmOf(V){const h=human(V)?DG()?.armorMat?.(V,'head'):null;return h?{art:h.m==='metal'?'closed':'open',m:h.m}:null;}
-const canFace=(b,V)=>K.OPT.skalp>0&&b.P.skulls>=4&&human(V)&&!V.g.body.head?.missing;
+const canFace=(b,V)=>K.OPT.skalp>0&&b.P.skulls>=4&&human(V)&&!V.g.lebt3/* BG1 */&&!V.g.body.head?.missing;
 function skalpChance(b,V){if(!canFace(b,V)||V.g.flayed)return 0;const h=helmOf(V);return h?.art==='closed'?0:SKALP_P*(h?.5:1)*K.OPT.skalp;}
 K.tearChance=tearChance;K.skalpChance=skalpChance;K.helm=helmOf;K.LIMB_EN=LIMB_EN;K.limbsFor=limbsFor;
 // Schnapper beim Halten und Zerren; trifft der Wurf, beginnt das Abreißen
