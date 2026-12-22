@@ -126,7 +126,7 @@ function liefern(z){var W=rz(z),v=W.voll,L=LAG(),n=v.w.length;if(v.gold){if(!z.b
  if(L)v.w=v.w.filter(function(e){var x=L.zugang(z,e[0],e[3],e[1],e[2],'ein');if(x){var b=z.lag.b||(z.lag.b={});b[e[0]]=Math.min(z.lag.w[e[0]][0],(b[e[0]]|0)+x)}return !x});
  if(!v.w.length&&!v.stk.length&&!v.gold)W.voll=null;if(!W.voll||v.w.length!==n){karrenNeu(z);anders(z)}}
 function ende(z,b){var W=rz(z),v=vorraum(W,b.karren[0].nr);if(b.ids.length)freigeben(z,b.ids);ochsenHeim(z,b);v.ort=b.ziel.name;v.w=v.w.concat(b.w);v.stk=v.stk.concat(b.stue);v.gold+=b.gold;
- W.letzt={q:b.q,schl:b.ziel.schl,k:b.ziel.k,name:b.ziel.name,grund:b.grund,sieg:b.sieg,gold:b.gold,waren:b.w.map(function(e){return[e[0],e[1]]}),verkauft:b.vk,lief:b.lief,stuecke:b.stue.length,nach:b.nach,tote:b.tote,heim:b.ids.length,tag0:Math.floor(b.los/TAG),tag:tagVon(z)};
+ W.letzt={q:b.q,schl:b.ziel.schl,k:b.ziel.k,name:b.ziel.name,grund:b.grund,sieg:b.sieg,gold:b.gold,waren:b.w.map(function(e){return[e[0],e[1]]}),verkauft:b.vk,lief:b.lief,stuecke:b.stue.length,nach:b.nach,tote:b.tote,heim:b.ids.length,wer:b.ids.map(function(i){var r=z.gla.per[i];return String(r&&r.g&&r.g.name||'?').slice(0,80)}),wert:b.w.reduce(function(n,e){return n+e[2]},0),ort:b.ort||'',tag0:Math.floor(b.los/TAG),tag:tagVon(z)};
  W.b=null;liefern(z);karrenNeu(z);anders(z)}
 function berichte(z,L){var W=rz(z),t=tagVon(z),k;L.forEach(function(e){delete W.ber[e.schl];W.ber[e.schl]=e});for(k in W.ber)if(t-W.ber[k].tag>D().bericht)delete W.ber[k];var ks=Object.keys(W.ber);ks.slice(0,Math.max(0,ks.length-MAX_BER)).forEach(function(x){delete W.ber[x]})}
 function gesehen(z,Z){var B=mitVorrat(z,Z);B.tag=tagVon(z);B.nacht=istNacht(z);return B}
@@ -210,7 +210,7 @@ function aufladen(z,W,b,w){var Z=b.ziel,V=vorrat(z,Z),l=w.l.filter(function(e){r
  var N=function(L,e){var x=vonZiel(L,e[0]);return[e[0],e[1],wert(Z,x,e[1]),String(x.name||LAG()&&LAG().huebsch(e[0])||e[0]).slice(0,40)]};b.w=l.map(function(e){return N(Z.waren,e)});b.t=t.map(function(e){return N(Z.tiere,e)});
  b.stue=b.stk.filter(function(x){return S.indexOf(x.id)>=0});b.stk=[];if(l.length||t.length){if(!z.fu)z.fu=FU().neu();BZ().buchen(z.fu,{art:'aussenposten',k:Z.k,id:Z.id,name:Z.name},l.concat(t),z.tick,b.karren[0].nr);
   if(!AUS7){W.mkt.push({q:b.q,ort:Z.k,l:kopie(l.concat(t))});if(W.mkt.length>MAX_MKT)W.mkt.shift()}}
- if(p&&(l.length||t.length)){b.nach=w.nach;ziehe(z,b,STADT,p);if(!b.ids.length)b.an+=D().verwaist}else heim(z,b,g?'loaded':'empty');karrenNeu(z);return''}
+ if(p&&(l.length||t.length)){b.ort=String((orte(z).filter(function(o){return o.k===w.nach})[0]||{}).name||'').slice(0,80);b.nach=w.nach;ziehe(z,b,STADT,p);if(!b.ids.length)b.an+=D().verwaist}else heim(z,b,g?'loaded':'empty');karrenNeu(z);return''}
 
 // ── Am Markt: l = wirklich verkauft (RZ7). Gilt einmal, der Rest fährt mit heim, Tiere laufen davon ──
 function markt(z,b,w){w.l.forEach(function(e){[b.w,b.t].forEach(function(L){L.forEach(function(x){if(x[0]!==e[0]||!e[1])return;var m=Math.min(x[1],e[1]),g=m===e[1]?e[2]:Math.floor(e[2]*m/e[1]);x[2]-=m===x[1]?x[2]:Math.round(x[2]*m/x[1]);x[1]-=m;b.gold+=g;b.vk.push([e[0],m,g])})})});

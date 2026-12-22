@@ -113,6 +113,17 @@ function gutBericht(R){return !!R&&gutAlbum(R.al)&&gutSuche(R.su)&&(R.sd==null||
 function ausStand(d){if(!d||typeof d!=='object'||d.v!==1)return null;return{h:gutTag(d.h)?kopie(d.h):null,p:gutTag(d.p)?kopie(d.p):null,L:Array.isArray(d.L)?kopie(d.L.filter(gutBericht).slice(-MAXL)):[]}}
 function daten(z){return{an:!AUS,L:z&&z.trb?kopie(z.trb.L):[]}}
 
+// ── RZ9: Raubzug im Bericht (raubbericht.js, Felder rb und ru). Alles an dieser einen Stelle: legt sich um die Funktionen oben und um html unten. ?rz9=0 und ?rz=0 aus ──
+if(!AUS&&!(root.location&&/[?&]rz9?=0(?![0-9])/.test(root.location.search||''))){(function(){var s0=sammle,b0=baue,t0=gutTag,g0=gutBericht,h0=html,z0=satz,V=0;
+ function RB(){if(!root.AT3RAUBBERICHT&&!V){V=1;if(typeof module!=='undefined'&&module.exports)root.AT3RAUBBERICHT=require('../raubbericht.js');else if(typeof root.importScripts==='function')try{root.importScripts('raubbericht.js'+(root.location&&root.location.search||''))}catch(e){}}return root.AT3RAUBBERICHT||null}
+ sammle=function(z,a,h,bis){s0(z,a,h,bis);if(a.rz&&RB())RB().sammle(a,h)};
+ baue=function(z,a,p,E){var R=b0(z,a,p,E);if(a.rz&&RB())RB().baue(a,p,R);return R};
+ gutTag=function(h){if(h&&h.rb!=null&&RB())RB().putz(h);return t0(h)};
+ gutBericht=function(R){if(R&&(R.rb!=null||R.ru!=null)&&RB())RB().putz(R);return g0(R)};
+ satz=function(R){return R.rb&&lage(R)==='ruhe'&&RB()&&RB().kopf(R)||z0(R)};
+ html=function(R){var h=h0(R);return(R.rb||R.ru)&&RB()?RB().html(h,R):h};
+ var d=root.document,c=d&&d.currentScript&&d.currentScript.src;if(c){var s=d.createElement('script');s.src=c.replace(/ludus\/bericht\.js/,'raubbericht.js');s.onerror=function(){console.warn('RZ9: raubbericht.js')};d.head.appendChild(s)}})()}
+
 // ── Hauptkern: Karte und Anschlagtafel ──
 var D=root.document,L4=root.L4,TX=null,stat={karten:0,tafel:0,baueMs:0},WARTE=null,UHR=0,ALLE=[];
 var SKRIPT=D&&D.currentScript&&D.currentScript.src||'';
