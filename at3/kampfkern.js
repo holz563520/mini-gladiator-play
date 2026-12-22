@@ -38,12 +38,12 @@ function loewe(listen){if(!KK.l3b||!listen.some(function(l){return (l||[]).some(
  if(!G.AT3LK.start())throw new Error('loewe-katze.js: Katzendateien fehlen');}
 // TF2a (TIERFANG_FAHRPLAN.md): wilde Tiere (fangtier.js, Klassen in fangtier/). Klassen- und Tierdateien kommen erst, wenn eine Klasse gebraucht wird. In Node lädt der Test über KK.ladeFang(pfad ab dist/).
 var fangDa={};
-function fangtier(namen){var lade=function(n){if(fangDa[n])return;if(KK.ladeFang)KK.ladeFang(n);else if(imWorker)importScripts('../'+n+'.js?v='+v);fangDa[n]=1;};
+function fangtier(namen,mehr){var lade=function(n){if(fangDa[n])return;if(KK.ladeFang)KK.ladeFang(n);else if(imWorker)importScripts('../'+n+'.js?v='+v);fangDa[n]=1;};
  if(!G.AT3FANGTIER){lade('at3/fangplatz');lade('at3/fangtier');}var F=G.AT3FANGTIER;if(!F)throw new Error('fangtier.js fehlt');if(F.AUS)throw new Error('fangtier.js ist aus (?tf2=0)');
  // Was andere Teile (Kartenblätter, Löwe) schon geladen haben, nicht noch einmal laden
  if(G.BAER)fangDa.baer=1;if(G.BAER&&G.BAER.COATS&&G.BAER.COATS.brown)fangDa['baer-koepfe']=1;if(G.GLADI_BODEN)fangDa['gladiator-boden']=1;
  ['katze','katze-koepfe','katze-kampf','katze-beinzug'].forEach(function(n){if(KK.katzeDa(n))fangDa[n]=1;});
- namen.forEach(function(k){var n=F.NAME[k];if(!n)throw new Error('fangtier: Klasse '+k+' gibt es nicht');if(!(G.AT3FANGART&&G.AT3FANGART[n]))lade('at3/fangtier/'+F.DATEI[n]);G.AT3FANGART[n].dateien.kern.forEach(lade);});return F;}
+ namen.forEach(function(k){var n=F.NAME[k];if(!n)throw new Error('fangtier: Klasse '+k+' gibt es nicht');if(!(G.AT3FANGART&&G.AT3FANGART[n]))lade('at3/fangtier/'+F.DATEI[n]);G.AT3FANGART[n].dateien.kern.forEach(lade);});(mehr||[]).forEach(lade);return F;}
 // wunsch: ein Tier {klasse, sorte, seed, stufe} oder eine Liste → Kämpfer oder Liste
 KK.fangtier=function(w){vorbereiten();var L=[].concat(w),r=L.map(fangtier(L.map(function(x){return x.klasse;})).erzeuge);return Array.isArray(w)?r:r[0];};
 // Kampf in der Wildnis „nur Ergebnis“, Zufall wie KK.rechne
@@ -59,6 +59,9 @@ KK.hu3=!/[?&]hu3?=0(?![0-9])/.test(G.location&&G.location.search||'');
 function hahn(listen,tag){if(!KK.hu3||!listen.some(function(l){return (l||[]).some(function(u){return u&&u.kind==='rooster';});}))return null;
  if(!G.AT3HAHNAN){if(KK.ladeHahn)KK.ladeHahn();else if(imWorker)importScripts('hahn/anschluss.js?v='+v);}if(!G.AT3HAHNAN)throw new Error('hahn/anschluss.js fehlt');
  return G.AT3HAHNAN.tag(tag);}
+// BT1 (TIERTRAINING_FAHRPLAN.md): Übungskampf Tier gegen Tier, nie tödlich (tieruebung.js). wunsch {seed, sorte, a, b} oder eine Liste davon → Ergebnis oder Liste. Dateien erst bei Bedarf
+KK.tieruebung=function(w){vorbereiten();var L=[].concat(w);fangtier([],['at3/tieruebung']);var U=G.AT3TIERUEBUNG;
+ var r=L.map(function(x){fangtier([x.a.klasse,x.b.klasse],U.dateien(x.sorte));return U.rechne(x);});return Array.isArray(w)?r:r[0];};
 function zusatz(){if(!G.Challenges&&imWorker)importScripts('../'+KK.ZUSATZ+'.js?v='+v);if(!G.Challenges)throw new Error('arena-challenges.js fehlt');}
 
 function vorbereiten(){
@@ -760,7 +763,7 @@ if(imWorker){
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
   if(d.art==='figuren'){try{var r=KK.figuren(d.wunsch),tr=[];r.figuren.forEach(function(x){tr.push(x.voll.buffer,x.p64.buffer);});G.postMessage({nr:d.nr,ergebnis:r},tr);}
    catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}return;}
-  var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='fangtier'?function(){return KK.fangtier(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
+  var f=d.art==='kampf'?function(){return KK.rechne(d.auftrag);}:d.art==='erzeuge'?function(){return KK.erzeuge(d.wunsch);}:d.art==='fangtier'?function(){return KK.fangtier(d.wunsch);}:d.art==='tieruebung'?function(){return KK.tieruebung(d.wunsch);}:d.art==='wuerfle'?function(){return KK.wuerfle(d.wunsch);}:d.art==='karten'?function(){return KK.karten(d.wunsch);}:
   d.art==='arena'?function(){return KK.arena(d.wunsch);}:d.art==='heile'?function(){return KK.heile(d.wunsch);}:d.art==='uebung'?function(){return KK.uebung(d.wunsch);}:d.art==='behandle'?function(){return KK.behandle(d.wunsch);}:d.art==='leutebild'?function(){return KK.leutebild(d.wunsch);}:d.art==='ludusbild'?function(){return KK.ludusbild(d.wunsch);}:d.art==='uebungsbild'?function(){return KK.uebungsbild(d.wunsch);}:d.art==='geisterbild'?function(){return KK.geisterbild(d.wunsch);}:d.art==='waffenbild'?function(){return KK.waffenbild(d.wunsch);}:d.art==='schrumpfkopf'?function(){return KK.schrumpfkopf(d.wunsch);}:null;if(!f)return;
   try{G.postMessage({nr:d.nr,ergebnis:f()});}catch(err){G.postMessage({nr:d.nr,fehler:String(err&&err.stack||err)});}};
  // G9b: Ladezeit und geladene Dateien des Kampfkerns melden (eigene Zeitleiste des Kerns)
