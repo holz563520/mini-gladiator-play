@@ -2,7 +2,7 @@
 // Tierklasse, Trupp bis 10 Mann (einer ist der Lockvogel), wer den Karren zieht, los. Totenköpfe und Gebiet stehen eingeklappt, voreingestellt sucht der Trupp selbst („They will find something“).
 // Rabies sagt offen, wenn es unklug ist. Geht es nicht, ist der Knopf aus und der Grund steht dabei. Auch über die Missionstafel (ludus/missionen.js „Search the Wilds“).
 // Nur Bedienung im Hauptkern: gerechnet wird in suchtrupp.js (TF3a). Befehl suchLos, Antwort über das Ereignis at3:suche (detail.meld). Nichts im Spielstand.
-// Klassen: Wölfe, wilde Hunde (TF7), Bären, Rinder. Raubkatzen schaltet TF10 frei (KLASSEN).
+// Klassen: Wölfe, wilde Hunde (TF7), Bären, Rinder, Raubkatzen (TF10, Notausschalter ?tf10=0 nimmt nur sie vom Brett).
 // Wiederverwendet (Regel 17): Kader und Bewaffnung aus hundfang.js, Gebiete und Regeln aus suchtrupp.js, Rinder aus ochsenstall.js, Rabies-Bild (Originalfigur) aus daten/suchkarte-rabies.json,
 //   Karte des Trupps aus suchkarte.js (TF5). Kosten: nur beim Öffnen und Antippen, nichts je Bild oder Tick; Gebiete je Klasse und Spanne einmal gefragt.
 // Notausschalter ?tf6=0, ?tf=0 (auch ?tf3=0, ?tf3a=0: ohne Suchtrupp kein Brett).
@@ -10,7 +10,7 @@
 'use strict';
 var NODE=typeof module!=='undefined'&&module.exports;if(!NODE&&root.AT3FANGBRETT)return;
 var AUS=/[?&]tf(6|3a?)?=0(?![0-9])/.test(root.location&&root.location.search||'');
-var KLASSEN=['wolf','wildhund','baer','rind'],MANN=10,TEMPO=15,WEIT=5;      // WEIT: Tage einfacher Weg, weiter fährt der Karren nicht (daten/suchtrupp.json weit)
+var KLASSEN=['wolf','wildhund','baer','rind'].concat(/[?&]tf10=0(?![0-9])/.test(root.location&&root.location.search||'')?[]:['katze']),MANN=10,TEMPO=15,WEIT=5;      // WEIT: Tage einfacher Weg, weiter fährt der Karren nicht (daten/suchtrupp.json weit)
 var WUND=60,VIELE=8;                                                                    // Vorschläge (Regel 11): darunter gilt ein Trupp als angeschlagen, ab so vielen Kämpfern spottet Rabies
 
 // ── Reine Rechnung (auch in Node, tests/at3-tf6.cjs) ──

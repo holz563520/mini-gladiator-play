@@ -12,7 +12,7 @@
   "catch-dogs": {"name": "Catch Stray Dogs", "text": "Septimus Rabies rents you the cart. The bites are free."},
   "set-traps": {"name": "Set Traps", "text": "Mamercus Snare’s traps. Whatever steps in is yours, legally speaking."},
   "hunt-beasts": {"name": "Hunt Beasts", "text": "Varro Fang leads the hunt: wolves, strays, lions. Bring spare gladiators."},
-  "search-wilds": {"name": "Search the Wilds", "text": "Rabies takes up to ten people and an ox cart into the wilderness: wolves, wild dogs, bears, cattle. Return tickets sold separately."},
+  "search-wilds": {"name": "Search the Wilds", "text": "Rabies takes up to ten people and an ox cart into the wilderness: wolves, wild dogs, bears, cattle, big cats. Return tickets sold separately."},
   "foreign-arena": {"name": "Away Fixture", "text": "Fight in someone else’s arena (towns of size 5 and up). Their sand, your blood."},
   "visit-town": {"name": "Visit a Town", "text": "See who rules, who works and who might be worth kidnapping. Looking is free."}
  },
