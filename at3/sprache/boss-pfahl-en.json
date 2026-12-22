@@ -1,0 +1,8 @@
+{
+ "_info": "BG8 (GEFAENGNIS_FAHRPLAN.md): der Gast bei den Barden (ludus/boss-pfahl.js). schild = Brett oben, zettel = je nach Gast (er, sie, niemand), höchstens zwei Zeilen zu 13 Buchstaben. brett = Antippen des Schilds, leer = Antippen der leeren Kette, je höchstens 74 Zeichen. Seine eigenen Sätze kommen aus bossrede-*-en.json (Thema pfahl).",
+ "schild": "GUEST VOCALS",
+ "zettel": {"er": ["HE USED TO", "HAVE A CAREER."], "sie": ["SHE USED TO", "HAVE A CAREER."], "leer": ["POSITION", "VACANT."]},
+ "brett": ["Guest Vocals. No autographs. He bites the pen.", "Tonight and every night. He has no other plans.", "Solo artist. Mostly because nobody else wanted the chain."],
+ "brettSie": ["Guest Vocals. No autographs. She bites the pen.", "Tonight and every night. She has no other plans.", "Solo artist. Mostly because nobody else wanted the chain."],
+ "leer": ["Position vacant. Free board, short leash.", "Wanted: one voice. Criminal record preferred.", "The last guest went back to his cell. He called it a step up."]
+}
