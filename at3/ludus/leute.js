@@ -274,8 +274,8 @@ function karte(f){var el=D.querySelector('#ludus4 .l4karte');if(!el)return;var z
 
 // ── Schleife ──
 function update(ts){var t=ts/1000,t0=jetzt(),dt=Math.min(.1,Math.max(0,t-tLetzt)),lang=t-tLetzt>5;tLetzt=t;uhrT=t;var seed=SEEDV;
- if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var kn=root.L4KARREN?L4KARREN.stempel():0,neu=q.per!==quelleAlt||kn!==karrAlt?abgleichen(q):false;quelleAlt=q.per;karrAlt=kn;var slot=Math.floor(q.uhr/45),ruf=rufNr();
-  if(neu||slot!==slotAlt||ruf!==rufAlt||lang){slotAlt=slot;rufAlt=ruf;var R=root.L4PLAN.alle(seed,liste,q.uhr);if(ruf)rufen(R);
+ if(t-tPlan>.5||lang){var q=quelle();if(!q){M.update=0;return}seed=SEEDV=q.seed|0;tPlan=t;var kn=root.L4KARREN?L4KARREN.stempel():0,neu=q.per!==quelleAlt||kn!==karrAlt?abgleichen(q):false;quelleAlt=q.per;karrAlt=kn;var slot=Math.floor(q.uhr/45),ruf=rufNr(),AZ=root.L4AUSZUG,az=AZ?AZ.stempel():0;      // SL9 (auszug.js): Fortgezogene, Ausziehende und Heimkehrer folgen nicht dem Tagesplan
+  if(neu||slot!==slotAlt||ruf!==rufAlt||az!==azAlt||lang){slotAlt=slot;rufAlt=ruf;azAlt=az;var R=root.L4PLAN.alle(seed,liste,q.uhr);if(ruf)rufen(R);if(AZ)AZ.plan(R,liste,q.uhr);
    F.forEach(function(f,n){var l=R[n];if(!l)return;var key=l.tat+'|'+(l.ziel||'')+'|'+(l.platz?l.platz.join(','):'')+'|'+(l.paar||'');
     if(key!==f.planKey||f.mode==='neu'||lang){var schlendernWeiter=!lang&&f.l&&f.l.tat==='schlendern'&&l.tat==='schlendern'&&f.mode==='weg';f.planKey=key;if(schlendernWeiter){f.l=l;return}ziehe(f,l,seed,lang||f.mode==='neu')}else{f.l.slot=l.slot;f.l.gp=l.gp;f.l.gs=l.gs;f.l.gk=l.gk;f.l.wo=l.wo;if(l.seite!=null&&l.seite!==f.l.seite){f.l.seite=l.seite;if(f.mode==='da')ausrichten(f)}}})}
   andrang(neu||lang);if(UG0)sparrer();if(L4.laeuft())laden(q)}
@@ -289,7 +289,7 @@ function start(){bereit=true;ERSATZ=ersatz();blasenAnlegen();tLetzt=-1e9;
 setTimeout(wecken,0);
 
 // ── Drillglocke (UG7) ──
-var RUF={nr:0,an:false,uhr:0,t:0,seed:0},RUF_DAUER=45,RUF_MIN=90000,rufAlt=0;
+var RUF={nr:0,an:false,uhr:0,t:0,seed:0},RUF_DAUER=45,RUF_MIN=90000,rufAlt=0,azAlt=0;
 function rufNr(){if(!RUF.an)return 0;var q=quelle(),um=q?q.uhr-RUF.uhr:-1;if(!q||(q.seed|0)!==RUF.seed||um<0||um>=RUF_DAUER&&jetzt()-RUF.t>=GLOCKE.MIN)RUF.an=false;return RUF.an?RUF.nr:0}
 function ruft(z){return !(z&&(z.ruht||z.hp!=null&&z.hp<50))}
 var GLOCKE={DAUER:RUF_DAUER,MIN:RUF_MIN,nr:rufNr,ruft:ruft,slot:function(){return Math.floor(RUF.uhr/45)},aus:function(){RUF.an=false},
@@ -318,4 +318,5 @@ root.L4LEUTE={mess:M,LB:LB,SPRUCH:SPRUCH,
  nahe:function(ids){var ix={},q=quelle();(ids||[]).forEach(function(id,i){ix[id]=i});NAH={ix:ix,t:jetzt()};if(q&&UG0)laden(q)},
  gespraeche:function(){var a=[];gespr.forEach(function(G,k){a.push({paar:k,a:G.a.id,b:G.b.id,wo:G.wo,pool:G.pool,zeile:G.z,n:G.n,letzt:G.letzt||null})});return{paare:a,zaehl:JSON.parse(JSON.stringify(zaehl)),quelle:root.L4GESPRAECHE?'gespraeche.js':'alt'}},
  blasen:function(){return BL.map(function(B){return{x:B.rect.x,y:B.rect.y,w:B.rect.w,h:B.rect.h,start:B.start,ende:B.ende}})}};
+if(!root.L4AUSZUG&&!/[?&]sl9=0(?![0-9])/.test(SUCHE)){var s9=D.createElement('script');s9.src=BASIS+'auszug.js'+(V?'?v='+V:'');D.head.appendChild(s9)}      // SL9
 })(typeof self!=='undefined'?self:this);
